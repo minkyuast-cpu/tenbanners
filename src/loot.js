@@ -327,7 +327,7 @@ function build(id) {
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
-      else if (k === 'skill') { f.skills = [X.skill]; g.special.push('기술 「' + DS.SKILLS[X.skill].name + '」을 쓸 수 있다'); }
+      else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
       else if (k === 'rng') { f.rng = X.rng; g.special.push('사거리 +' + X.rng); }
