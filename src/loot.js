@@ -186,7 +186,7 @@ var UNIQ = {
   fist: {
     mill:    { n: '돌절구 권갑', pow: 1.05, spd: 0.02, x: { eng: { grind: 0.8 } }, from: 'zone:dawn', lore: '무너진 방앗간의 돌절구를 깎아 낀 권갑. 세 번 찧으면 한 번은 꼭 빻인다. 그록은 아직 모른다.' },
     tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '물비늘 해안 해녀들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
-    cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 위 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 칠 때마다 번개가 옆으로 튄다. 낀 사람은 머리가 좀 섰다.' },
+    cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 치면 번개가 옆으로 튄다. 낀 사람은 머리가 선다.' },
     ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' }
   },
   gi: {
