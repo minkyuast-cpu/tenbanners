@@ -6674,13 +6674,16 @@ DS.GEAR_CAT = {
   gi:    { name: '도복', slot: 'a', A: { n: '도복', def: 1, res: 0.5 }, B: { n: '띠 도복', def: 0.8, res: 0.75, spd: 0.04, note: '행동 회복 +4%' } }
 };
 // 병과에 「맞는」 계열 (2.1.0: 입는 제한이 아니다 — 맞지 않는 계열은 그 장비의 수치가 깎인다: DS.GEAR_OFF, 2.6.0 부터 −50%)
+//   전설 손질: 병과마다 무기 · 방어구가 두 계열 이상 맞는다. 첫째가 그 병과의 주 계열 (기본 차림 · 떨어지는 장비가 먼저 고르는 쪽 — loot.js DS.clsCats)
+//   윗길(x…)은 rise.js 가 바탕 병과의 것을 그대로 쓰고, 옛 마스터(bm · tm · mm)는 그 묶음의 것을 모두 품는다
 DS.CLS_GEAR = {
-  inf: { w: ['sword'], a: ['heavy'] }, cav: { w: ['lance'], a: ['heavy'] }, fly: { w: ['lance'], a: ['light'] }, mar: { w: ['lance'], a: ['heavy'] }, pike: { w: ['lance'], a: ['heavy'] },
-  arc: { w: ['bow'], a: ['light'] }, cle: { w: ['fist'], a: ['gi'] }, mon: { w: ['wand'], a: ['robe'] }, mag: { w: ['staff'], a: ['robe'] }, sha: { w: ['staff'], a: ['robe'] },
-  bm: { w: ['sword', 'lance'], a: ['heavy'] }, tm: { w: ['bow', 'lance'], a: ['light', 'heavy'] }, mm: { w: ['staff', 'wand'], a: ['robe'] }
+  inf: { w: ['sword', 'lance'], a: ['heavy', 'light'] }, cav: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, fly: { w: ['lance', 'bow'], a: ['light', 'heavy'] },
+  mar: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, pike: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, arc: { w: ['bow', 'lance'], a: ['light', 'heavy'] },
+  cle: { w: ['fist', 'wand'], a: ['gi', 'robe'] }, mon: { w: ['wand', 'staff'], a: ['robe', 'light'] }, mag: { w: ['staff', 'wand'], a: ['robe', 'light'] }, sha: { w: ['staff', 'wand'], a: ['robe', 'light'] },
+  bm: { w: ['sword', 'lance', 'bow'], a: ['heavy', 'light'] }, tm: { w: ['bow', 'lance', 'sword'], a: ['light', 'heavy'] }, mm: { w: ['staff', 'wand', 'fist'], a: ['robe', 'light', 'gi'] }
 };
-// 2.2.6: 무투가가 되기 전에 승려가 들던 성구 · 로브도 맞는 계열로 친다 (가방 · 저장의 옛 장비가 깎이지 않게 — 떨어지는 장비는 권갑 · 도복)
-DS.GEAR_ALSO = { cle: { w: ['wand'], a: ['robe'] } };
+// 2.2.6 의 무투가 덤(성구 · 로브)은 전설 손질에서 CLS_GEAR 의 둘째 계열로 들어갔다. 이름만 남긴다 (rise.js · meta.js 가 읽는다)
+DS.GEAR_ALSO = {};
 DS.GEAR_OFF = 0.5;      // 2.6.0: 병과에 맞지 않는 장비는 그 장비가 주는 덤(위력·방어·마방·HP·치명타·행동 회복·마나·강화 몫·옵션 수치)을 절반만 낸다 (2.1.0 ~ 2.5.0 은 0.9, 위력·방어·마방·HP 만). 깎는 값(대가)은 그대로, 기술·특성 같은 효과는 그대로 — meta.js DS.gearAt · loot.js fxOff
 // 강화(무기·방어구): 대장간에서 골드를 내고 한 번 굴린다. rate[n] = +n 으로 올릴 때의 성공 확률(%).
 //   r37 확률: 사용자 「90%부터 10%씩」 + 「50프로를 하한으로」 — +1 90%, +2 80%, +3 70%, +4 60%, +5 부터 끝까지 50%. 실패하면 부서진다(강화 보호 부적이 있으면 그대로).
@@ -6906,10 +6909,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '2.9.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '7.7.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '2.10.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '7.8.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '2.10.0', date: '2026-11-28', tag: '변경', title: '제 얼굴의 전설',
+    lead: '전설 장비마다 그림과 효과가 모두 달라졌습니다. 병과마다 낄 수 있는 장비 계열도 둘 이상으로 늘었습니다.',
+    items: [
+      ['변경', '모든 병과가 무기와 방어구를 두 계열 이상 제값으로 씁니다. 예를 들어 보병은 검과 창, 중갑과 경갑을 모두 씁니다. 상세 창의 「병과 안 맞음」이 훨씬 덜 뜹니다.'],
+      ['안내', '떨어지는 장비는 병과의 대표 계열이 두 배로 자주 나옵니다. 처음 들고 오는 장비도 대표 계열 그대로입니다.'],
+      ['새로', '승려 전설이 생겼습니다. 권갑 넷, 도복 넷이고, 여덟 지역의 전설로 떨어집니다.'],
+      ['변경', '전설 68개가 저마다 다른 효과를 가집니다. 수치만 다르던 전설에 보스와 이야기에 맞는 효과를 하나씩 붙였습니다. 그록의 방아공이는 맞은 적의 피해를 줄이고, 이그나르의 송곳니는 쓰러뜨린 적을 터뜨립니다.'],
+      ['변경', '겹치던 효과는 바꿨습니다. 가주 사냥꾼의 석궁은 사거리 대신 표식을 남기고, 별 보는 탑의 자는 먼 적일수록 피해를 더합니다. 먼동의 깃발은 곁의 가주에게도 힘을 줍니다.'],
+      ['새로', '전설마다 그림이 다릅니다. 강화하거나 옵션이 바뀌어도 그림은 그대로입니다.'],
+      ['안내', '봇 기준으로 장비가 잘 맞게 되어 진행이 한 열 퍼센트쯤 수월해졌습니다.']
+    ] },
   { ver: '2.9.2', date: '2026-11-28', tag: '새로', title: '이름 잃은 영웅',
     lead: '마지막 물결에 이름을 잃은 영웅들이 적으로 섞여 옵니다.',
     items: [
@@ -7529,7 +7543,7 @@ DS.gearAt = function (g, L, cls, te) {
 function powKindCls(cls) { var c = DS.CLASSES[cls]; return !c ? 'atk' : c.martial ? 'both' : (c.dtype === 'magic' || c.kind === 'holy') ? 'mag' : 'atk'; }
 DS.gearPowKind = function (g, cls) {
   if (cls && DS.CLASSES[cls]) return powKindCls(cls);
-  var ks = {}; for (var c in DS.CLS_GEAR) { var G0 = DS.CLS_GEAR[c]; if (g && G0 && G0.w && G0.w.indexOf(g.cat) >= 0) ks[powKindCls(c)] = 1; }
+  var ks = {}; for (var c in DS.CLS_GEAR) { var G0 = DS.CLS_GEAR[c]; if (c === 'bm' || c === 'tm' || c === 'mm') continue; if (g && G0 && G0.w && G0.w.indexOf(g.cat) >= 0) ks[powKindCls(c)] = 1; }      // 옛 마스터는 묶음 전체를 품으니 세지 않는다 (권갑이 「마공」으로 읽히지 않게)
   return ks.both && !ks.atk && !ks.mag ? 'both' : ks.mag && !ks.atk ? 'mag' : 'atk';
 };
 DS.gearPowName = function (g, cls) { return { atk: '공격', mag: '마공', both: '공격, 마공' }[DS.gearPowKind(g, cls)]; };
@@ -8622,7 +8636,7 @@ DS.bountyRoll = function (save, kind, rnd) {
   for (var tries = 0; tries < 8 && !pick; tries++) { var o = Z[Math.floor(rnd() * Math.min(Z.length, 3))]; if (have.indexOf(kind + ':' + o.id) < 0 && !(kind === 'elite' && st.list.some(function (b) { return b.k === 'elite' && b.z === o.id; }))) pick = o; }
   if (!pick) return null;
   var B = DS.BTY, z = pick.Z, mid = Math.round((z.L[0] + z.L[1]) / 2), T = Math.max(z.L[0], Math.min(z.L[1], DS.partyL(save))), b = { id: st.seq++, k: kind, z: pick.id, c: 0, L: T };
-  var who = laggard(save), G = who && DS.CLS_GEAR[who.cls], cats = G ? G.w.concat(G.a) : null;
+  var who = laggard(save), G = who && DS.CLS_GEAR[who.cls], cats = G ? (DS.clsCats ? DS.clsCats(who.cls) : G.w.concat(G.a)) : null;      // 주 계열이 두 배로 잦다
   if (kind === 'hunt' || kind === 'sweep') {
     var P = B[kind]; b.n = P.n[0] + Math.floor(rnd() * (P.n[1] - P.n[0] + 1));
     b.t = z.mobs[Math.floor(rnd() * z.mobs.length)];
@@ -8842,36 +8856,36 @@ function axDesc(A, v, aD) {
 //         · enx 강화 몫 배율(2 = 두 배) · nobrk 강화에 실패해도 부서지지 않는다 · pair '짝이름'(같은 짝의 다른 물건을 다른 가주가 들고 함께 나가면 둘 다 세진다)
 var UNIQ = {
   sword: {
-    grok:    { n: '그록의 방아공이', pow: 1.25, spd: -0.05, from: 'grok', lore: '보증금을 떼인 혹부리가 휘두르던 공이. 아직 밀가루가 묻어 있다.' },
+    grok:    { n: '그록의 방아공이', pow: 1.25, spd: -0.05, x: { eng: { flour: 0.15 } }, from: 'grok', lore: '보증금을 떼인 혹부리가 휘두르던 공이. 아직 밀가루가 묻어 있다. 맞은 놈은 콜록대느라 힘을 못 쓴다.' },
     mire:    { n: '가라앉은 종의 추', pow: 1.0, x: { drain: 0.10, hpm: 0.9 }, from: 'mire', lore: '가라앉은 마을에서 출석 부를 때 치던 종의 추. 칠 때마다 생기를 조금 걷어 온다.' },
-    kardan:  { n: '불가마 대검', pow: 1.3, def: -0.4, from: 'kardan', lore: '불가마 성채에서 한 번도 안 식힌 칼. 쥔 손도 노릇하게 익는다.' },
-    ignar:   { n: '이그나르의 송곳니', pow: 1.2, crit: 0.10, from: 'ignar', lore: '문에 박혔던 불 쐐기의 이빨 하나. 뽑고 나니 문짝이 움직였다.' },
+    kardan:  { n: '불가마 대검', pow: 1.3, def: -0.4, x: { eng: { burnHit: 0.3 } }, from: 'kardan', lore: '불가마 성채에서 한 번도 안 식힌 칼. 쥔 손도 노릇하게 익는다. 베인 쪽은 더 익는다.' },
+    ignar:   { n: '이그나르의 송곳니', pow: 1.2, crit: 0.10, x: { eng: { killBlast: 0.5 } }, from: 'ignar', lore: '문에 박혔던 불 쐐기의 이빨 하나. 뽑고 나니 문짝이 움직였다. 쓰러진 놈은 용암처럼 터진다.' },
     oath:    { n: '맹세의 검', pow: 1.1, crit: 0.05, x: { nobrk: 1 }, from: 'scn:10', lore: '먼동이 다음 사람에게 주라며 달못에 맡긴 검. 닳지 않는다. 주인은 여럿이었다.' },
     thirst:  { n: '목마른 칼', pow: 1.0, x: { eng: { killDrain: 0.03 } }, from: 'zone:stone', lore: '쓰러뜨릴 때마다 한 모금씩 마시는 칼. 씻을 필요가 없다. 구독료도 없다.' },
     blood:   { n: '핏빛 대검', pow: 1.55, x: { eng: { curse: 0.006 } }, from: 'zone:spire', lore: '첨탑 기슭에 꽂혀 있던 대검. 약관을 안 읽고 뽑으면 조금씩 말라 간다.' },
     first:   { n: '대장장이의 첫 칼', pow: 0.9, x: { enx: 2 }, from: 'zone:dawn', lore: '해밀 대장장이가 처음 두드린 칼. 못생겼다. 그래도 두드릴수록 는다.' },
-    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun' }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 달의 창이 곁에 서면 기가 산다.' }
+    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun', eng: { firstHit: 0.4 } }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 해가 뜨듯 첫 칼이 가장 밝다. 달의 창이 곁에 서면 기가 산다.' }
   },
   lance: {
-    heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 미납 장부는 강물에 떠내려갔다.' },
-    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 이제는 사이가 좋다.' },
+    heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, x: { eng: { toll: 0.25 } }, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 곁을 지나가려면 세를 내야 한다. 미납 장부는 강물에 떠내려갔다.' },
+    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 한 머리가 물면 다른 머리도 꼭 문다.' },
     volko:   { n: '선장의 갈고리 작살', pow: 1.05, x: { skill: 'harpoon' }, from: 'volko', lore: '볼코가 아버지에게 물려받아 배마다 걸어 당기던 작살. 빚은 안 딸려 왔다.' },
-    keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 밀린 품삯만큼 무겁다.' },
-    dawn:    { n: '먼동의 깃발', pow: 1.2, x: { lead: { at: 1.10 } }, from: 'duskking', lore: '먼동이 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 든다.' },
-    moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun' }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 해의 칼과 같은 쇠다. 떨어져 있으면 시무룩하다.' },
+    keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, x: { eng: { sunder: 0.06 } }, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 찍을수록 갑옷이 바위처럼 깨진다.' },
+    dawn:    { n: '먼동의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '먼동이 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
+    moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun', eng: { moonPhase: 0.15 } }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 달처럼 차고 기운다. 해의 칼과 떨어져 있으면 시무룩하다.' },
     finish:  { n: '마무리 창', pow: 1.0, x: { eng: { exec: 0.5 } }, from: 'zone:windy', lore: '다 쓰러져 가는 놈만 골라 깊이 찌르는 사냥꾼의 창. 막타 전문이다.' },
     wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' }
   },
   bow: {
-    shara:   { n: '샤라의 꼬리침 활', pow: 0.95, crit: 0.16, from: 'shara', lore: '구독료 받던 전갈 여왕의 꼬리로 시위를 걸었다. 급소만 골라 청구한다.' },
-    hagen:   { n: '가주 사냥꾼의 석궁', pow: 1.2, spd: -0.04, x: { rng: 1 }, from: 'hagen', lore: '사람을 번호로 부르던 사냥꾼 대장의 석궁.' },
-    harpy:   { n: '바람재 깃 활', pow: 0.9, spd: 0.10, from: 'zone:windy', lore: '하피 깃으로 살깃을 단 활. 바람재 바람을 타서 손이 바빠진다.' },
+    shara:   { n: '샤라의 꼬리침 활', pow: 0.95, crit: 0.16, x: { eng: { stackHit: 0.05 } }, from: 'shara', lore: '구독료 받던 전갈 여왕의 꼬리로 시위를 걸었다. 같은 놈에게 쏠수록 청구서가 불어난다.' },
+    hagen:   { n: '가주 사냥꾼의 석궁', pow: 1.2, spd: -0.04, x: { eng: { markHit: 0.12 } }, from: 'hagen', lore: '사람을 번호로 부르던 사냥꾼 대장의 석궁. 맞은 놈 등에 번호표가 붙는다.' },
+    harpy:   { n: '바람재 깃 활', pow: 0.9, spd: 0.10, x: { eng: { hitGauge: 0.15 } }, from: 'zone:windy', lore: '하피 깃으로 살깃을 단 활. 바람재 바람을 타서 손이 바빠진다. 가끔은 쉴 틈 없이 한 발 더.' },
     pierce:  { n: '꿰뚫는 활', pow: 0.95, x: { eng: { pierce: 0.6 } }, from: 'zone:desert', lore: '모래바람을 뚫으라고 만든 활. 화살이 앞사람에서 멈출 줄을 모른다.' },
     gale:    { n: '바람 매 활', pow: 0.85, x: { eng: { atkTick: 0.8 } }, from: 'zone:coast', lore: '매처럼 연달아 내리꽂는다. 시위가 식을 틈이 없다. 팔도 그렇다.' },
     final:   { n: '마지막 한 발', pow: 0.9, crit: 0.08, x: { eng: { critX: 0.5 } }, from: 'zone:mire', lore: '화살이 하나 남았을 때 쓰던 활. 그 한 발이 유난히 아프다.' }
   },
   wand: {
-    tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
+    tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
     king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 삼백 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
     morga:   { n: '역병 성의 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '역병을 피우던 향로. 이제는 적진 쪽으로만 연기를 전달한다.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
@@ -8879,50 +8893,63 @@ var UNIQ = {
     bell:    { n: '새벽 종 메이스', pow: 1.1, x: { dtype: 'holy', eng: { slay: { undead: 0.25, demon: 0.25 } } }, from: 'zone:end', lore: '어스름이 짙을 때마다 치던 종을 녹였다. 망자와 악마는 이 소리를 못 견딘다.' }
   },
   staff: {
-    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 주인도 자주 속인다.' },
-    orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { rng: 1 }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 한 칸 더 멀리 닿는다. 운세는 안 맞는다.' },
-    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, from: 'apostle', lore: '먼동이 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다.' },
+    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
+    orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { eng: { far: 0.05 } }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 멀리 있는 것일수록 정확히 잰다. 운세는 안 맞는다.' },
+    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '먼동이 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
-    lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, mpRegen: 0.004 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
+    lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, killMp: 0.08 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
     spark:   { n: '불티 지팡이', pow: 1.0, x: { eng: { splash: 0.4 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' }
   },
   heavy: {
-    bargan:  { n: '불목 흉갑', def: 1.2, res: 0.7, hp: 0.8, from: 'bargan', lore: '고개지기 바르간이 두르던 쇠판. 아버지 것이라 품이 크다. 아직 따뜻하다.' },
-    warden:  { n: '돌지기의 흉갑', def: 1.35, res: 0.3, spd: -0.06, from: 'warden', lore: '제 이름을 되찾은 돌지기가 벗어 준 돌 흉갑. 무겁고, 잘 안 깨진다.' },
-    gate:    { n: '첨탑 문의 빗장', def: 1.25, res: 0.9, from: 'gatekeeper', lore: '검은 첨탑의 문을 잠그던 빗장을 펴서 가슴에 댔다. 비밀번호는 필요 없다.' },
+    bargan:  { n: '불목 흉갑', def: 1.2, res: 0.7, hp: 0.8, x: { eng: { cover: 0.12 } }, from: 'bargan', lore: '고개지기 바르간이 두르던 쇠판. 아버지 것이라 품이 크다. 곁에 선 사람까지 덮는다. 아직 따뜻하다.' },
+    warden:  { n: '돌지기의 흉갑', def: 1.35, res: 0.3, spd: -0.06, x: { eng: { capHit: 0.5 } }, from: 'warden', lore: '제 이름을 되찾은 돌지기가 벗어 준 돌 흉갑. 무겁고, 세게 맞을수록 잘 안 깨진다.' },
+    gate:    { n: '첨탑 문의 빗장', def: 1.25, res: 0.9, x: { eng: { tauntT: 3 } }, from: 'gatekeeper', lore: '검은 첨탑의 문을 잠그던 빗장을 펴서 가슴에 댔다. 둘레의 적이 자꾸 이 문부터 두드린다.' },
     roen:    { n: '대공의 문장 갑옷', def: 1.1, res: 1.0, x: { lead: { def: 1.10 } }, from: 'roen', lore: '제 후계는 저라던 대공의 갑옷. 결국 막내가 물려받았다.' },
-    wyrm:    { n: '뼈용 비늘 갑옷', def: 1.2, res: 1.2, from: 'bonewyrm', lore: '뼈용에게 남아 있던 마지막 비늘들. 턱 밑의 것은 안 뽑았다.' },
+    wyrm:    { n: '뼈용 비늘 갑옷', def: 1.2, res: 1.2, x: { eng: { shieldLow: 0.25 } }, from: 'bonewyrm', lore: '뼈용에게 남아 있던 마지막 비늘들. 위태로울 때 턱 밑 비늘이 한 번 일어선다.' },
     mirror:  { n: '되받는 방패갑', def: 1.15, res: 0.6, x: { eng: { reflect: 0.25 } }, from: 'zone:stone', lore: '돌마루 석공들이 바위를 깎아 덧댄 갑옷. 맞은 것의 얼마쯤은 꼭 갚는다.' },
     wall:    { n: '마지막 성벽', def: 1.2, res: 0.8, x: { eng: { lone: 0.3 } }, from: 'zone:ash', lore: '무너진 변경 성채에서 끝까지 서 있던 사람의 갑옷. 혼자일수록 단단하다.' },
-    elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro' }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 막내가 곁에 서면 괜히 더 단단해진다.' },
+    elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro', eng: { guardAlly: 0.2 } }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 곁의 동생들이 맞을 매를 나눠 맞는다. 막내가 곁에 서면 괜히 더 단단해진다.' },
     heal:    { n: '아무는 비늘 갑옷', def: 1.1, res: 0.6, x: { eng: { hpRegen: 0.008 } }, from: 'zone:end', lore: '끝의 땅 용암 도마뱀 비늘로 엮었다. 긁혀도 금세 아문다. 좀 가렵긴 하다.' }
   },
   light: {
-    shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 입으면 발이 가볍다.' },
-    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가죽옷인데 돌처럼 단단하다.' },
-    basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다.' },
-    swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { mvm: 0.15 }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 날지는 못해도 걸음이 바람 같다.' },
-    young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro' }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
+    shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
+    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
+    basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
+    swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 파리 몇 마리가 아직 붙어 산다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
+    young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
     trick:   { n: '요술쟁이 망토', def: 0.85, res: 0.7, x: { eng: { eva: 0.15 } }, from: 'zone:windy', lore: '바람재 장터 요술쟁이의 망토. 맞을 때가 되면 가끔 자리에 없다.' },
     rage:    { n: '광전사의 가죽', def: 0.9, res: 0.4, x: { eng: { rage: 0.5 } }, from: 'zone:coast', lore: '해적들이 겁주려고 입던 가죽. 다칠수록 눈빛이 바뀐다. 입은 쪽이.' },
     post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '새벽 들판 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' }
   },
   robe: {
-    nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어진다.' },
-    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다.' },
+    nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, x: { eng: { wash: 0.03 } }, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어지고, 몸에 붙은 것은 물에 씻겨 나간다.' },
+    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
     ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.3, x: { skill: 'slow' }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
-    glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 여름에도 차다.' },
-    ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 가볍고, 조금 춥다.' },
+    glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
+    ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '첨탑 꼭대기에서 별빛을 받아 짠 로브. 죽은 별의 빛이라 그런지 빨리 온다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다. 물은 셀프.' },
     well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.008 } }, from: 'zone:isle', lore: '가온 섬 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' }
+  },
+  // 전설 손질: 무투가의 전설 (권갑 · 도복) — 그 지역의 적 · 깃술 조각 · 칼무덤에서
+  fist: {
+    mill:    { n: '돌절구 권갑', pow: 1.05, spd: 0.02, x: { eng: { grind: 0.8 } }, from: 'zone:dawn', lore: '무너진 방앗간의 돌절구를 깎아 낀 권갑. 세 번 찧으면 한 번은 꼭 빻인다. 그록은 아직 모른다.' },
+    tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '물비늘 해안 해녀들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
+    cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 치면 번개가 옆으로 튄다. 낀 사람은 머리가 선다.' },
+    ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' }
+  },
+  gi: {
+    wind:    { n: '바람재 띠 도복', def: 0.85, res: 0.7, spd: 0.05, x: { eng: { counter: 0.25 } }, from: 'zone:windy', lore: '바람재 고갯마루 도장의 띠 도복. 바람이 밀면 되밀라고 배웠다. 관장님은 일흔이다.' },
+    isle:    { n: '섬 절 도복', def: 0.9, res: 0.9, x: { eng: { healCrit: 0.3 } }, from: 'zone:isle', lore: '가온 섬 절에서 아침마다 마당을 쓸던 도복. 한 대 세게 칠 때마다 누군가 낫는다. 스님도 까닭은 모른다.' },
+    sand:    { n: '모래 수행자 도복', def: 0.95, res: 0.75, hp: 0.3, x: { eng: { ultCleanse: 0.1 } }, from: 'zone:desert', lore: '붉은 모래에서 고행하던 수행자가 벗어 둔 도복. 크게 한 번 털면 모래와 함께 나쁜 기운도 떨어진다.' },
+    spire:   { n: '파계승의 도복', def: 1.0, res: 0.6, x: { eng: { giant: 0.12 } }, from: 'zone:spire', lore: '첨탑에 큰 놈 잡으러 올라갔다가 내려오지 않은 파계승의 도복. 상대가 클수록 신이 난다.' }
   }
 };
 DS.UNIQ = UNIQ;
-// 2.1.0 에 더한 전설 (시험 t46 이 엔진에서 효과를 하나씩 확인한다)
+// 2.1.0 에 더한 전설 (엔진에서 효과를 하나씩 확인한다 — 전설 손질부터는 tools/legfx.js 가 모든 전설을 본다)
 DS.UNIQ_NEW = ['sword.oath', 'sword.thirst', 'sword.blood', 'sword.first', 'sword.sun', 'lance.moon', 'lance.finish', 'lance.wyrm', 'bow.pierce', 'bow.gale', 'bow.final',
   'wand.scale', 'wand.mercy', 'wand.bell', 'staff.echo', 'staff.lamp', 'staff.spark', 'heavy.mirror', 'heavy.wall', 'heavy.elder', 'heavy.heal',
-  'light.young', 'light.trick', 'light.rage', 'light.post', 'robe.star', 'robe.clear', 'robe.well'];
+  'light.young', 'light.trick', 'light.rage', 'light.post', 'robe.star', 'robe.clear', 'robe.well', 'fist.mill', 'fist.tide', 'fist.cloud', 'fist.ember', 'gi.wind', 'gi.isle', 'gi.sand', 'gi.spire'];
 var PAIR_NAME = { sun: ['해의 칼', '달의 창'], bro: ['맏이의 갑옷', '막내의 가죽옷'] };
 // 엔진 fx 칸 → 설명 글 (전설의 대표 효과 줄)
 var ENG_TXT = {
@@ -8949,7 +8976,47 @@ var ENG_TXT = {
   slay: function (v) { var ks = Object.keys(v); return (ks.indexOf('undead') >= 0 && ks.indexOf('demon') >= 0 ? '망자, 악마' : ks.join(', ')) + '에게 주는 피해 +' + pct(v[ks[0]]) + '%'; },
   bossDmg: function (v) { return '보스에게 주는 피해 +' + pct(v) + '%'; },
   teleRes: function (v) { return '예고된(붉은 칸) 기술로 받는 피해 −' + pct(v) + '%'; },
-  stRes: function (v) { return '중독, 둔화에 걸리는 시간 −' + pct(v) + '%'; }
+  stRes: function (v) { return '중독, 둔화에 걸리는 시간 −' + pct(v) + '%'; },
+  // 전설 손질: 전설마다의 대표 효과
+  flour: function (v) { return '기본 공격에 맞은 적은 3초 동안 주는 피해 −' + pct(v) + '%'; },
+  burnHit: function (v) { return '기본 공격이 ' + pct(v) + '% 확률로 화상을 입힌다'; },
+  killBlast: function (v) { return '쓰러뜨린 적이 터져 곁의 적에게 ' + pct(v) + '% 피해'; },
+  firstHit: function (v) { return '싸움마다 처음 치는 적에게 첫 기본 공격 피해 +' + pct(v) + '%'; },
+  toll: function (v) { return '곁에 붙은 적은 초마다 공격의 ' + pct(v) + '%만큼 피해를 낸다 (통행세)'; },
+  critTwin: function (v) { return '치명타가 나면 같은 적을 한 번 더 문다 (' + pct(v) + '% 피해)'; },
+  sunder: function (v) { return '기본 공격이 맞힌 적의 방어 −' + pct(v) + '% (8초, 5번까지 쌓인다)'; },
+  banner: function (v) { return '나와 2칸 안 우리 가주가 주는 피해 +' + pct(v) + '%'; },
+  moonPhase: function (v) { return '8초마다 달이 차고 기운다: 찰 때 주는 피해 +' + pct(v) + '%, 기울 때 받는 피해 −' + pct(v) + '%'; },
+  stackHit: function (v) { return '같은 적을 이어서 칠 때마다 기본 공격 피해 +' + pct(v) + '% (5번까지)'; },
+  markHit: function (v) { return '기본 공격이 맞힌 적에게 표식 (6초, 받는 피해 +' + pct(v) + '%)'; },
+  hitGauge: function (v) { return '기본 공격이 맞으면 ' + pct(v) + '% 확률로 게이지 +25'; },
+  quake: function (v) { return '기본 공격 네 번째마다 땅이 울려 곁의 적 모두에게 ' + pct(v) + '% 피해, 게이지 −10'; },
+  mpRefund: function (v) { return '기술을 쓰면 ' + pct(v) + '% 확률로 든 마나를 돌려받는다'; },
+  far: function (v) { return '멀리 있는 적일수록 주는 피해 +' + pct(v) + '% (한 칸마다, ' + pct(v * 5) + '%까지)'; },
+  mpDmg: function (v) { return '마나가 찰수록 주는 피해가 는다 (가득일 때 +' + pct(v) + '%)'; },
+  killMp: function (v) { return '적을 쓰러뜨리면 마나 ' + pct(v) + '% 회복'; },
+  cover: function (v) { return '곁에 선 우리 편이 받는 피해 −' + pct(v) + '%'; },
+  capHit: function (v) { return '한 번에 최대 HP의 15%가 넘는 피해는 넘는 몫을 ' + pct(v) + '% 덜 받는다'; },
+  tauntT: function (v) { return '싸우는 동안 8초마다 2칸 안의 적을 ' + (Math.round(v * 10) / 10) + '초 동안 도발한다'; },
+  shieldLow: function (v) { return 'HP가 40% 아래로 처음 떨어지면 최대 HP ' + pct(v) + '%의 보호막 (싸움마다 한 번)'; },
+  guardAlly: function (v) { return '2칸 안의 다른 가주가 받는 피해의 ' + pct(v) + '%를 대신 받는다'; },
+  killQuick: function (v) { return '적을 쓰러뜨리면 5초 동안 행동 소모 −' + pct(v) + '%'; },
+  stand: function (v) { return '제자리에 서 있을수록 받는 피해가 준다 (2초마다 −' + pm(v / 4) + '%, ' + pct(v) + '%까지)'; },
+  shed: function (v) { return '12초마다 허물을 벗어 다음에 받는 공격 ' + (v >= 1 ? '하나를 막는다' : '하나의 ' + pct(v) + '%를 막는다'); },
+  gaugeSap: function (v) { return '기본 공격이 맞힌 적의 게이지 −' + Math.round(v); },
+  hurtGauge: function (v) { return '맞을 때마다 게이지 +' + (Math.round(v * 10) / 10); },
+  wash: function (v) { return '싸우는 동안 8초마다 나쁜 상태를 씻고 HP ' + pm(v) + '% 회복'; },
+  manaShield: function (v) { return '받는 피해의 ' + pct(v) + '%를 HP 대신 마나로 받는다'; },
+  chillBack: function (v) { return '붙어서 때린 적을 ' + pct(v) + '% 확률로 둔화시킨다'; },
+  undying: function (v) { return '쓰러질 피해를 받으면 HP 1로 버티고 ' + (Math.round(v * 10) / 10) + '초 동안 맞지 않는다 (싸움마다 한 번)'; },
+  grind: function (v) { return '기본 공격 세 번째마다 한 번 더 친다 (' + pct(v) + '% 피해)'; },
+  knock: function (v) { return '기본 공격이 ' + pct(v) + '% 확률로 적을 한 칸 밀어내고 게이지 −10'; },
+  critChain: function (v) { return '치명타가 나면 번개가 곁의 적 둘에게 튄다 (' + pct(v) + '% 피해)'; },
+  rampUp: function (v) { return '싸움이 길어질수록 달아오른다 (5초마다 주는 피해 +' + pct(v) + '%, ' + pct(v * 6) + '%까지)'; },
+  counter: function (v) { return '붙어서 때린 적에게 ' + pct(v) + '% 확률로 되친다 (60% 피해)'; },
+  ultCleanse: function (v) { return '필살기를 쓰면 3칸 안 우리 편의 나쁜 상태를 씻고 HP ' + pct(v) + '% 회복'; },
+  healCrit: function (v) { return '치명타가 나면 3칸 안 가장 다친 우리 편을 준 피해의 ' + pct(v) + '%만큼 고친다'; },
+  giant: function (v) { return '나보다 최대 HP가 많은 적에게 주는 피해 +' + pct(v) + '%'; }
 };
 // 장비 등급 이름표 (용병 등급 DS.GRADES 와 따로). 보통은 꼬리표를 달지 않는다
 DS.GEAR_GRADE = [null, { name: '보통', tag: '', col: '#efe6d0' }, null, null, { name: '유니크', tag: '유니크', col: '#b181e6' }, { name: '전설', tag: '전설', col: '#f0b64a' }];
@@ -9009,7 +9076,7 @@ function build(id) {
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
-      else if (k === 'skill') { f.skills = [X.skill]; g.special.push('기술 「' + DS.SKILLS[X.skill].name + '」을 쓸 수 있다'); }
+      else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
       else if (k === 'rng') { f.rng = X.rng; g.special.push('사거리 +' + X.rng); }
@@ -9087,6 +9154,10 @@ DS.gearRepair = function (id) {
 };
 DS.gearGrade = function (id) { var g = DS.gear(id); return g ? g.grade : 0; };
 
+// 전설 손질에서 더한 엔진 fx 칸 (점수 · 시험이 읽는다)
+var LEG_FX = ['flour', 'burnHit', 'killBlast', 'firstHit', 'toll', 'critTwin', 'sunder', 'banner', 'moonPhase', 'stackHit', 'markHit', 'hitGauge', 'quake', 'mpRefund', 'far', 'mpDmg', 'killMp', 'cover', 'capHit', 'tauntT',
+  'shieldLow', 'guardAlly', 'killQuick', 'stand', 'shed', 'gaugeSap', 'hurtGauge', 'wash', 'manaShield', 'chillBack', 'undying', 'grind', 'knock', 'critChain', 'rampUp', 'counter', 'ultCleanse', 'healCrit', 'giant'];
+DS.LEG_FX = LEG_FX;
 // 효과 환산 점수: "기본형(A) ≈ 그 레벨 눈금 × 10" 을 지키면서 옵션·강화·특수 효과를 실제 효과만큼 얹는다 (autoEquip·비교용)
 //   ch 를 주면 그 사람의 레벨·병과로 잰다 (맞지 않는 계열의 깎임 — 2.6.0 −50%, 옵션 수치도 — 이 든다). 없으면 지금 부대 레벨·깎임 없음
 DS.gearScore = function (g, ch) {
@@ -9100,6 +9171,7 @@ DS.gearScore = function (g, ch) {
     if ((e = f.eng)) s += (e.slay ? e.slay.undead * 16 : 0) + (e.hitSt ? ((e.hitSt.slow || 0) + (e.hitSt.poison || 0)) * 16 : 0) + (e.reflect || 0) * 20 + (e.killGauge || 0) * 0.15 + (e.teleRes || 0) * 20 + (e.bossDmg || 0) * 40 + (e.stRes || 0) * 6 + (e.mpRegen || 0) * 300
       + (e.killDrain || 0) * 250 + (e.pierce || 0) * 10 + (e.splash || 0) * 12 + (e.echo || 0) * 40 + (e.lone || 0) * 12 + (e.exec || 0) * 8 + (e.rage || 0) * 10 + (e.critX || 0) * 8 + (e.goldUp || 0) * 6
       + (e.healUp || 0) * 10 + (e.hpRegen || 0) * 600 + (e.killHp || 0) * 60 + (e.eva || 0) * 30 + (e.ultUp || 0) * 8 + (e.atkTick ? (1 - e.atkTick) * 40 : 0) + (e.immune ? 4 : 0) + (e.pair ? 3 : 0) - (e.curse || 0) * 800;
+      if (e) for (var nk = 0; nk < LEG_FX.length; nk++) if (e[LEG_FX[nk]]) s += 4;      // 전설 손질의 대표 효과: 하나에 4점 (특성 · 기술 덤과 비슷하게)
   }
   return Math.round(s * 10) / 10;
 };
@@ -9358,11 +9430,17 @@ function rollAffix(rnd, pre, cat, slot, hi) {
   k = pool[Math.floor(rnd() * pool.length)]; A = AFFIX[k];
   return k + (A[3] ? rollDigit(rnd, hi) : '');
 }
+// 전설 손질: 병과마다 맞는 계열이 둘 이상이다. 떨어지는 장비가 계열을 고를 때는 주 계열(목록의 첫째)이 두 배로 잦다 — 무게 2 · 나머지 1 을 그만큼 되풀이한 목록
+DS.clsCats = function (cls) { var G = DS.CLS_GEAR[cls], o = []; if (!G) return o; ['w', 'a'].forEach(function (sl) { (G[sl] || []).forEach(function (k, i) { o.push(k); if (!i) o.push(k); }); }); return o; };
+DS.clsCat = function (cls, sl, rnd) { var G = DS.CLS_GEAR[cls], L = G && G[sl]; if (!L || !L.length) return null; return L.length > 1 && (rnd || Math.random)() >= 2 / (L.length + 1) ? L[1 + Math.floor((rnd || Math.random)() * (L.length - 1))] : L[0]; };
+// 부대 전체의 계열 목록 (한 사람의 몫은 DS.clsCats — 계열마다 가장 무거운 몫만 남긴다)
 function rosterCats(save) {
-  var o = [];
-  DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
+  var w = {}, o = [], k;
+  DS.charList(save).forEach(function (c) { var n = {}; DS.clsCats(c.cls).forEach(function (q) { n[q] = (n[q] || 0) + 1; }); for (k in n) w[k] = Math.max(w[k] || 0, n[k]); });
+  for (k in w) for (var i = 0; i < w[k]; i++) o.push(k);
   return o;
 }
+DS.rosterCats = rosterCats;
 // ───────── 전설 고르기 (2.1.0) ─────────
 // 전설 하나의 식별자 ('sword.thirst'). 얻는 곳(from)이 'zone:지역' 인 것은 그 지역 처치·깃술 조각·현상금이, 보스 것은 그 보스가 준다
 var LEG_IDS = null;
@@ -9438,13 +9516,13 @@ function aimCat(save, need, rnd) {
   var P = DS.DROP.plain, r = rnd(), mem = (save.party || []).map(function (id) { return save.chars[id]; }).filter(Boolean), pick, G, sl;
   if (need && mem.length) {      // 출전 가문 가운데 장비 점수가 가장 낮은 자리
     var lo = null; mem.forEach(function (c) { var C = DS.CLS_GEAR[c.cls]; if (!C) return; ['w', 'a'].forEach(function (s) { var sc = DS.gearScore(DS.gear(c[s]), c) + rnd() * 6; if (!lo || sc < lo.sc) lo = { c: c, s: s, sc: sc }; }); });
-    if (lo) { G = DS.CLS_GEAR[lo.c.cls][lo.s]; return G[Math.floor(rnd() * G.length)]; }
+    if (lo) return DS.clsCat(lo.c.cls, lo.s, rnd);      // 주 계열 먼저 (2/3)
   }
   if (mem.length && r < P.aim[0]) pick = mem[Math.floor(rnd() * mem.length)];
   else if (r < P.aim[0] + P.aim[1]) { var all = DS.charList(save); if (all.length) pick = all[Math.floor(rnd() * all.length)]; }
   if (!pick || !DS.CLS_GEAR[pick.cls]) return null;
-  sl = rnd() < 0.5 ? 'w' : 'a'; G = DS.CLS_GEAR[pick.cls][sl];
-  return G[Math.floor(rnd() * G.length)];
+  sl = rnd() < 0.5 ? 'w' : 'a';
+  return DS.clsCat(pick.cls, sl, rnd);
 }
 DS.rollPlain = function (o, rnd) {
   rnd = rnd || Math.random;
@@ -15774,7 +15852,7 @@ P.unplace = function (u) {
   var w = this.w, W = u.fw || 1, H = u.fh || 1, dx, dy, j;
   for (dy = 0; dy < H; dy++) for (dx = 0; dx < W; dx++) { j = (u.y + dy) * w + u.x + dx; if (j >= 0 && j < this.occ.length && this.occ[j] === u) this.occ[j] = null; }
 };
-P.moveTo = function (u, x, y) { this.unplace(u); u.x = x; u.y = y; this.place(u); };
+P.moveTo = function (u, x, y) { this.unplace(u); u.x = x; u.y = y; this.place(u); u._stT = this.t; };      // _stT: 마지막으로 자리를 옮긴 때 (석수의 갈기)
 // u 의 몸이 (x, y) 에 들어가는가 — 모든 칸이 지도 안 · 그 이동 방식으로 지나갈 수 있는 땅 · 다른 이가 없음 (mode 2 면 다른 편이 선 칸도 셈하지 않는다 — 길 찾기의 「막혔는가」 가리기)
 P.fits = function (u, x, y, mt, mode) {
   var W = u.fw || 1, H = u.fh || 1, w = this.w, c = this.cst[MT[mt || u.mt || 'foot']], blk = this.block, dx, dy, j, o;
@@ -15936,7 +16014,7 @@ P.step = function (u, j) {
     this.occ[fy * w + fx] = o; o.x = fx; o.y = fy; o.swapT = this.t + 0.8; o.busy = Math.max(o.busy, 0.16); o.idle = false;
     this.emit({ t: 'move', id: o.id, x: fx, y: fy, dur: 0.16 });
   } else this.occ[fy * w + fx] = null;
-  this.occ[j] = u; u.x = x; u.y = y; if (x !== fx) u.face = x > fx ? 1 : -1;
+  this.occ[j] = u; u.x = x; u.y = y; if (x !== fx) u.face = x > fx ? 1 : -1; u._stT = this.t;
   u.gauge -= c;
   var fast = !c && !this.paced(u);
   var dur = (fast ? 0.13 : 0.2) * Math.max(0.8, Math.min(1.5, this.cst[MT[u.mt]][j] * u.mv));
@@ -15987,6 +16065,7 @@ P.calc = function (u, v, m, type, stat, flat) {
   if (!flat) A *= this.bf(u, 'atk');
   if (u.trait === 'brave' && u.hp < u.mhp * 0.5) A *= 1.2;
   D *= this.bf(v, 'def');
+  if (type === 'phys' && v._snT > this.t) D *= 1 - Math.min(0.4, v._snN * v._snP);      // 전설 손질: 곡괭이로 깬 방어 (sunder — 맞은 적에게만 남는다)
   var raw = A * m, dmg = Math.max(raw * 0.15, raw - D * 0.5);
   if (type === 'phys') {
     if (DS.COUNTER[u.kind] === v.kind) dmg *= 1.25;
@@ -16008,12 +16087,23 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (u.fx.rage && u.mhp) dmg *= 1 + u.fx.rage * Math.max(0, 1 - u.hp / u.mhp);
     if (u.fx.lone && this.alone(u)) dmg *= 1 + Math.min(0.5, u.fx.lone);
     if (u.fx.pair && this.paired(u)) dmg *= 1.15;
+    // 전설 손질 (공격하는 쪽): 멀리 · 마나 · 달아오름 · 큰 적 · 달
+    if (u.fx.far) { var fdd = dist(u, v); if (fdd > 1) dmg *= 1 + u.fx.far * Math.min(5, fdd - 1); }
+    if (u.fx.mpDmg && u.mmp) dmg *= 1 + u.fx.mpDmg * Math.max(0, Math.min(1, u.mp / u.mmp));
+    if (u.fx.rampUp && u._cbT != null) dmg *= 1 + u.fx.rampUp * Math.min(6, Math.floor((this.t - u._cbT) / 5));
+    if (u.fx.giant && v.mhp > u.mhp) dmg *= 1 + u.fx.giant;
+    if (u.fx.moonPhase && this.moonFull()) dmg *= 1 + u.fx.moonPhase;
   }
+  if (u._flT > this.t) dmg *= 1 - u._flP;      // 전설 손질: 밀가루를 뒤집어쓴 적은 덜 아프게 친다 (flour)
+  if (u.side === 'ally') { var bnl = this.fxNear('banner', 'ally'); for (var bi = 0; bi < bnl.length; bi++) { var bnr = bnl[bi]; if (!bnr.dead && (bnr === u || (u.role === 'cmd' && dist(bnr, u) <= 2))) { dmg *= 1 + Math.min(0.2, bnr.fx.banner); break; } } }      // 깃발 아래 (banner)
   if (v.st && v.st.mark) dmg *= 1 + (v.st.mark.p || 20) / 100;      // 2.2.6 표식 (궁병): 누구에게나 더 아프게 맞는다
   if (v.fx) {      // 2.1.0: 받는 쪽 장비 훅 (홀로·짝)
     if (v.fx.lone && this.alone(v)) dmg *= 1 - Math.min(0.5, v.fx.lone);
     if (v.fx.pair && this.paired(v)) dmg *= 0.9;
+    if (v.fx.moonPhase && !this.moonFull()) dmg *= 1 - v.fx.moonPhase;      // 전설 손질: 기우는 달 · 버티고 선 돌짐승
+    if (v.fx.stand) dmg *= 1 - Math.min(0.4, v.fx.stand) * Math.min(4, Math.floor((this.t - (v._stT || 0)) / 2)) / 4;
   }
+  if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); break; } } }      // 품이 큰 흉갑 (cover)
   dmg *= 0.92 + this.rand() * 0.16;
   return Math.max(1, Math.round(dmg));
 };
@@ -16058,6 +16148,128 @@ P.fxSpread = function (u, v, dmg) {
   }
   if (u.fx.splash) DIR.forEach(function (d) { hit(v.x + d[0], v.y + d[1], Math.min(0.8, u.fx.splash)); });
 };
+// ───────── 전설 손질: 전설마다의 대표 효과 (u.fx 의 새 칸) ─────────
+//   칸이 없으면 아무 일도 없다 (난수도 굴리지 않는다). 엔진 시간(this.t)과 엔진 난수(this.rand)만 쓴다. 싸움마다의 몫(_cbT · _und · _slw …)은 싸움이 끝나면 fxTick 이 비운다
+// fxNear: 이번 틱에 그 칸을 지닌 그 편 유닛들 (깃발 · 흉갑 · 맏이처럼 남을 거드는 칸)
+P.fxNear = function (key, side) {
+  var c = this._fxn;
+  if (!c || c.t !== this.t) c = this._fxn = { t: this.t };
+  var k = key + ':' + side; if (c[k]) return c[k];
+  var o = [], us = this.units; for (var i = 0; i < us.length; i++) { var x = us[i]; if (!x.dead && x.side === side && x.fx && x.fx[key]) o.push(x); }
+  return (c[k] = o);
+};
+P.moonFull = function () { return Math.floor(this.t / 8) % 2 === 0; };      // 달의 창: 8초마다 차고 기운다
+// 기본 공격 한 대의 배율: 처음 치는 적 (firstHit) · 같은 적을 이어 치기 (stackHit)
+P.fxAtkMul = function (u, v) {
+  var f = u.fx, k = 1;
+  if (f.firstHit) { var fh = u._fh || (u._fh = {}); if (!fh[v.id]) { fh[v.id] = 1; k *= 1 + Math.min(1, f.firstHit); } }
+  if (f.stackHit) { var sk = u._sk; if (sk && sk.id === v.id) sk.n = Math.min(5, sk.n + 1); else sk = u._sk = { id: v.id, n: 0 }; k *= 1 + Math.min(0.1, f.stackHit) * sk.n; }
+  return k;
+};
+// 한 칸 밀어내기 (밀물 수투): 보스 · 큰 몸은 밀리지 않는다
+P.push1 = function (u, v) {
+  if (v.dead || v.role === 'boss' || isBig(v)) return false;
+  var un = nearT(u, v.x, v.y), dx = 0, dy = 0;
+  if (Math.abs(v.x - un.x) >= Math.abs(v.y - un.y)) dx = v.x >= un.x ? 1 : -1; else dy = v.y >= un.y ? 1 : -1;
+  var nx = v.x + dx, ny = v.y + dy;
+  if (!this.pass(v.mt, nx, ny) || this.occ[ny * this.w + nx]) return false;
+  this.moveTo(v, nx, ny); v.gauge = Math.max(0, v.gauge - 10);
+  this.emit({ t: 'knock', id: v.id, x: v.x, y: v.y });
+  return true;
+};
+// 기본 공격이 맞은 뒤 (attack 이 부른다 — u.fx 가 있을 때만)
+P.fxOnHit = function (u, v, dmg, crit) {
+  var f = u.fx, t = this.t, self = this, i, x;
+  if (!v.dead) {
+    if (f.flour) { v._flT = t + 3; v._flP = Math.min(0.3, f.flour); }
+    if (f.sunder) { v._snN = v._snT > t ? Math.min(5, v._snN + 1) : 1; v._snT = t + 8; v._snP = Math.min(0.08, f.sunder); }
+    if (f.markHit && !v.st.mark) this.addStatus(v, 'mark', 6, Math.round(Math.min(0.2, f.markHit) * 100), u.side === 'ally' ? u.id : null);
+    if (f.burnHit && this.rand() < Math.min(0.5, f.burnHit)) this.addStatus(v, 'burn', 6, 3, u.side === 'ally' ? u.id : null);
+    if (f.gaugeSap) v.gauge = Math.max(0, v.gauge - (v.role === 'boss' ? f.gaugeSap / 2 : f.gaugeSap));
+    if (f.knock && this.rand() < Math.min(0.4, f.knock)) this.push1(u, v);
+    if (f.critTwin && crit && !this.result) { this.emit({ t: 'gearfx', id: u.id, k: 'critTwin', tid: v.id }); this.hurt(v, Math.max(1, Math.round(dmg * Math.min(1, f.critTwin))), u, { type: u.dtype, crit: true }); }
+    if (f.grind && !v.dead && !this.result) { u._gr = (u._gr || 0) + 1; if (u._gr % 3 === 0) { this.emit({ t: 'gearfx', id: u.id, k: 'grind', tid: v.id }); this.hurt(v, Math.max(1, Math.round(dmg * Math.min(1, f.grind))), u, { type: u.dtype }); } }
+  }
+  if (u.dead || this.result) return;
+  if (f.hitGauge && this.rand() < Math.min(0.3, f.hitGauge)) { u.gauge = Math.min(100, u.gauge + 25); this.emit({ t: 'gearfx', id: u.id, k: 'hitGauge' }); }
+  if (crit && f.critChain) {      // 구름 망루 권갑: 치명타에서 번개가 곁의 적 둘에게
+    var hit = [v], from = v;
+    for (var n = 0; n < 2 && !this.result; n++) {
+      var nx = null, nd = 99;
+      for (i = 0; i < this.units.length; i++) { x = this.units[i]; if (x.dead || x.side === u.side || x.side === 'neutral' || hit.indexOf(x) >= 0) continue; var dd = dist(from, x); if (dd <= 3 && dd < nd) { nd = dd; nx = x; } }
+      if (!nx) break;
+      hit.push(nx); this.emit({ t: 'chain', id: u.id, a: from.id, b: nx.id });
+      this.hurt(nx, Math.max(1, Math.round(dmg * Math.min(1, f.critChain))), u, { type: 'magic' });
+      from = nx;
+    }
+  }
+  if (crit && f.healCrit && !u.dead) { var mt = this.mendTgt(u, 3); if (mt) { this.emit({ t: 'mend', id: u.id, tid: mt.id }); this.heal(mt, dmg * Math.min(0.6, f.healCrit)); } }
+  if (f.quake && !u.dead && !this.result) {      // 울림뿔 메이스: 네 번째마다 곁의 적 모두
+    u._qk = (u._qk || 0) + 1;
+    if (u._qk % 4 === 0) {
+      this.emit({ t: 'gearfx', id: u.id, k: 'quake' });
+      this.units.slice().forEach(function (e) {
+        if (e.dead || e.side === u.side || e.side === 'neutral' || dist(u, e) > 1 || self.result) return;
+        self.hurt(e, self.calc(u, e, (u.basic || 1) * Math.min(1, f.quake)), u, { type: u.dtype });
+        if (!e.dead) e.gauge = Math.max(0, e.gauge - (e.role === 'boss' ? 5 : 10));
+      });
+    }
+  }
+};
+// 맞는 쪽의 장비가 피해를 줄인다 (hurt 가 부른다): 허물 (shed) · 돌 흉갑 (capHit) · 마나로 받기 (manaShield)
+P.fxGuard = function (v, dmg, src, o) {
+  var f = v.fx;
+  if (f.shed && src && src !== v && o.type !== 'poison' && o.type !== 'burn' && this.t >= (v._shT || 0)) {
+    v._shT = this.t + 12; var cut = Math.round(dmg * Math.min(1, f.shed)); dmg -= cut;
+    this.emit({ t: 'gearfx', id: v.id, k: 'shed', v: cut });
+    if (dmg <= 0) { this.emit({ t: 'miss', id: v.id, by: src.id }); return 0; }
+  }
+  if (f.capHit) { var cap = v.mhp * 0.15; if (dmg > cap) dmg = Math.round(cap + (dmg - cap) * (1 - Math.min(0.6, f.capHit))); }
+  if (f.manaShield && v.mmp && v.mp > 0) {
+    var part = dmg * Math.min(0.4, f.manaShield), cost = part / (v.mhp || 1) * v.mmp * 2;
+    if (cost > v.mp) { part *= v.mp / cost; cost = v.mp; }
+    v.mp = Math.max(0, v.mp - cost); dmg = Math.max(0, Math.round(dmg - part));
+  }
+  return dmg;
+};
+// 맏이의 갑옷: 2칸 안의 다른 가주가 받는 피해를 나눠 받는다 (나눠 받은 피해는 다시 나누지 않는다)
+P.fxShare = function (v, dmg, src, o) {
+  var gl = this.fxNear('guardAlly', v.side);
+  for (var i = 0; i < gl.length; i++) {
+    var gd = gl[i]; if (gd === v || gd.dead || gd.role !== 'cmd' || dist(gd, v) > 2) continue;
+    var sh = Math.round(dmg * Math.min(0.3, gd.fx.guardAlly)); if (sh <= 0) break;
+    this.emit({ t: 'gearfx', id: gd.id, k: 'guardAlly', tid: v.id, v: sh });
+    this.hurt(gd, sh, src, { type: o.type, refl: true });
+    return dmg - sh;
+  }
+  return dmg;
+};
+// 필살기를 쓰면 3칸 안 우리 편을 씻고 고친다 (모래 수행자 도복)
+P.fxCleanse = function (u) {
+  var self = this, k = Math.min(0.2, u.fx.ultCleanse);
+  this.emit({ t: 'aura', id: u.id, r: 3 });
+  this.units.forEach(function (f) { if (f.dead || f.side !== u.side || dist(u, f) > 3) return; f.st = {}; for (var b in f.buffs) if (f.buffs[b].p < 0) delete f.buffs[b]; self.heal(f, f.mhp * k); });
+};
+// 싸우는 동안 흐르는 것: 싸움의 시작 · 통행세 · 빗장(도발) · 물빛(씻기). 싸움이 끝나면 싸움마다의 몫을 비운다
+P.fxTick = function (u, peace, dt) {
+  var f = u.fx, self = this;
+  if (peace) { if (u._cbT != null) { u._cbT = null; u._und = 0; u._slw = 0; u._fh = null; u._sk = null; u._qk = 0; u._gr = 0; } return; }
+  if (u._cbT == null) { u._cbT = this.t; u._tnT = this.t + 2; u._wsT = this.t + 8; u._tlA = 0; }
+  if (f.toll) {
+    u._tlA += dt;
+    if (u._tlA >= 1) { u._tlA -= 1; this.units.slice().forEach(function (e) { if (e.dead || e.side === u.side || e.side === 'neutral' || dist(u, e) !== 1 || self.result) return; self.hurt(e, self.calc(u, e, Math.min(0.5, f.toll)), u, { type: u.dtype, refl: true }); }); }
+  }
+  if (f.tauntT && this.t >= u._tnT) {
+    u._tnT = this.t + 8;
+    var tl = this.units.filter(function (e) { return !e.dead && e.side !== u.side && e.side !== 'neutral' && dist(u, e) <= 2; });
+    tl.forEach(function (e) { var d = Math.min(5, f.tauntT); e.hate = u.id; e.hateT = self.t + (e.role === 'boss' ? d / 2 : d); e.hateP = 40; });
+    if (tl.length) this.emit({ t: 'taunt', id: u.id, n: tl.length, ids: tl.map(function (e) { return e.id; }), sk: 1 });
+  }
+  if (f.wash && this.t >= u._wsT) {
+    u._wsT = this.t + 8; u.st = {}; for (var b in u.buffs) if (u.buffs[b].p < 0) delete u.buffs[b];
+    this.emit({ t: 'gearfx', id: u.id, k: 'wash' }); this.heal(u, u.mhp * Math.min(0.06, f.wash));
+  }
+};
 P.rouse = function (e) {
   if (e.aggro || e.side !== 'enemy') return;
   var self = this;
@@ -16070,6 +16282,9 @@ P.rouse = function (e) {
 P.hurt = function (v, dmg, src, o) {
   if (v.dead || v.veil) return;      // 2.9 veil: 막 사이에 물러나 있는 이 (30번 무릎 꿇은 먼동) — 맞지 않는다
   o = o || {};
+  if (v._invT > this.t) return;      // 전설 손질: 안개 수의 — 버틴 뒤 잠깐은 맞지 않는다
+  if (src && !o.refl && v.side === 'ally' && v.role === 'cmd' && dmg > 1) dmg = this.fxShare(v, dmg, src, o);      // 맏이의 갑옷
+  if (v.fx && dmg > 0) { dmg = this.fxGuard(v, dmg, src, o); if (dmg <= 0) return; }
   this._hv = (this._hv || 0) + 1;
   var sb = v.buffs && v.buffs.shd;      // 2.2.6 보호막 (버프 shd — p 가 남은 막는 양): 피해를 먼저 받아 낸다
   if (sb && dmg > 0 && dmg < v.mhp * 50) {
@@ -16079,6 +16294,10 @@ P.hurt = function (v, dmg, src, o) {
     if (dmg <= 0) { if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
   }
   v.hp -= dmg; this.lastHit = this.t;
+  if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
+    if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.say(v, '비늘'); }
+    if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge));
+  }
   if (v.fin && this.fin) this.fin.hurt(this, v);      // 2.9 마지막 싸움: 막의 문턱 (그 아래로는 다음 막이 와야 내려간다)
   if (v.enr && !v.enraged && v.hp > 0 && v.hp <= v.mhp * v.enr.th) this.enrage(v);      // 2.3.0 격노
   if (src && src.side === 'enemy' && v.side === 'ally') src.prov = this.t + 6;      // 우리를 때린 적은 멀어도 내버려 두지 않는다
@@ -16088,10 +16307,15 @@ P.hurt = function (v, dmg, src, o) {
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
   this.emit(he);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
+  if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.say(v, '안개'); this.emit({ t: 'gearfx', id: v.id, k: 'undying' }); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
   if (v.hp <= 0) this.kill(v, src);
   if (src && v.fx && v.fx.reflect && !o.refl && src !== v && !src.dead && !this.result)      // 받은 피해의 일부를 되돌려 준다 (되돌린 피해는 다시 되돌아오지 않는다)
     this.hurt(src, Math.max(1, Math.round(dmg * Math.min(0.4, v.fx.reflect))), v, { type: 'reflect', refl: true });
+  if (src && v.fx && (v.fx.chillBack || v.fx.counter) && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1) {      // 전설 손질: 서리 비늘(둔화) · 띠 도복(되치기)
+    if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) this.addStatus(src, 'slow', 4, 0, v.side === 'ally' ? v.id : null);
+    if (v.fx.counter && !src.dead && this.t - (v._cnT == null ? -9 : v._cnT) >= 0.6 && this.rand() < Math.min(0.4, v.fx.counter)) { v._cnT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id }); this.hurt(src, this.calc(v, src, 0.6), v, { type: v.dtype || 'phys', refl: true }); }
+  }
   // 2.2.5 되치기(버프 ctr — 승려의 「부동심」): 붙어서 때린 적에게 제 공격의 p% 로 한 번 되친다 (0.4초에 한 번까지 · 되친 피해는 다시 되치지 않는다)
   if (src && v.buffs && v.buffs.ctr && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1 && this.t - (v.ctrT == null ? -9 : v.ctrT) >= 0.4) {
     v.ctrT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id });
@@ -16118,6 +16342,13 @@ P.kill = function (v, by) {
     if (by.fx.killHp) this.heal(by, by.mhp * by.fx.killHp);
     if (by.fx.killGauge) by.gauge = Math.min(100, by.gauge + by.fx.killGauge);
     if (by.fx.killDrain) { by.fxK = Math.min(6, (by.fxK || 0) + 1); if (by.fxK <= 6) this.emit({ t: 'gearfx', id: by.id, k: 'killDrain', n: by.fxK }); }      // 2.1.0: 처치 흡혈 쌓기 (싸움이 끝나면 tick 이 비운다)
+    // 전설 손질: 처치의 덤 — 마나 (등불) · 사냥 걸음 (늑대 털가죽) · 터지는 적 (용암 송곳니, 터져서 쓰러진 적은 다시 터지지 않는다)
+    if (by.fx.killMp && by.mmp) by.mp = Math.min(by.mmp, by.mp + by.mmp * Math.min(0.2, by.fx.killMp));
+    if (by.fx.killQuick) { var kqp = Math.round(Math.min(0.3, by.fx.killQuick) * 100), kqb = by.buffs.quick; if (!kqb || kqb.p <= kqp) { by.buffs.quick = { p: kqp, t: 5 }; this.emit({ t: 'buff', id: by.id, s: 'quick', p: kqp }); } }
+    if (by.fx.killBlast && !by._kb && !this.result) {
+      by._kb = true; this.emit({ t: 'gearfx', id: by.id, k: 'killBlast', x: v.x, y: v.y });
+      try { this.units.slice().forEach(function (e) { if (e.dead || e === v || e.side === by.side || e.side === 'neutral' || dist(v, e) > 1 || self.result) return; self.hurt(e, self.calc(by, e, Math.min(1, by.fx.killBlast)), by, { type: 'fire' }); }); } finally { by._kb = false; }
+    }
   }
   this.tele = this.tele.filter(function (t) { if (t.u === v) { self.emit({ t: 'castEnd', tid: t.id, cancel: true }); return false; } return true; });
   this.reDanger();
@@ -16257,9 +16488,10 @@ P.cast = function (u, id, tgt, free) {
     if (S.ult && (u.ult !== id || !((u.uc || 0) >= 100))) return false;      // r32: 필살기는 제 것이고, 게이지가 가득해야 한다
     if (S.item) { var key = id.slice(2); if (!(this.inv[key] > 0)) return false; this.inv[key]--; this.emit({ t: 'inv' }); }
     u.gauge -= c; u.mp -= S.mp || 0;
+    if (u.fx && u.fx.mpRefund && S.mp && this.rand() < Math.min(0.5, u.fx.mpRefund)) { u.mp += S.mp; this.emit({ t: 'gearfx', id: u.id, k: 'mpRefund', sk: id }); }      // 전설 손질: 요술 지팡이가 마나를 돌려준다
   }
   if (S.cd) u.cd[id] = S.cd;
-  if (S.ult) { u.uc = 0; u.ultN = (u.ultN || 0) + 1; this.emit({ t: 'ult', id: u.id, sk: id }); }      // r32: 화면이 컷인을 띄운다
+  if (S.ult) { u.uc = 0; u.ultN = (u.ultN || 0) + 1; this.emit({ t: 'ult', id: u.id, sk: id }); if (u.fx && u.fx.ultCleanse) this.fxCleanse(u); }      // r32: 화면이 컷인을 띄운다      // 전설 손질: 모래 수행자 도복
   u.gcd = 2.2 + this.rand() * 1.5;
   var tx = tgt ? tgt.x : u.x, ty = tgt ? tgt.y : u.y, tiles;
   if (tgt && isBig(tgt)) { var nt0 = nearT(tgt, u.x, u.y); tx = nt0.x; ty = nt0.y; }      // 2.3.0: 큰 몸은 가장 가까운 칸을 겨눈다
@@ -16693,12 +16925,13 @@ P.attack = function (u, v) {
   this.emit({ t: 'atk', id: u.id, tid: v.id, kind: u.atkKind, tx: vt.x, ty: vt.y });
   for (var k = 0; k < n && !v.dead; k++) {
     if (v.fx && v.fx.eva && this.rand() < Math.min(0.35, v.fx.eva)) { this.emit({ t: 'miss', id: v.id, by: u.id }); continue; }      // 회피 (회피 칸이 없는 상대에게는 주사위를 굴리지 않는다)
-    var crit = this.rand() < (u.crit || 0.06), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1));      // critX: 치명타 피해 덤 (장비)
+    var crit = this.rand() < (u.crit || 0.06), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1) * (u.fx && (u.fx.firstHit || u.fx.stackHit) ? this.fxAtkMul(u, v) : 1));      // critX: 치명타 피해 덤 (장비)
     var vx = v.x, vy = v.y;
     this.hurt(v, dmg, u, { crit: crit, type: u.dtype });
     if (this.drainOf(u)) this.leech(u, dmg * this.drainOf(u));
     if (u.fx && (u.fx.pierce || u.fx.splash) && !this.result) this.fxSpread(u, { x: vt.x, y: vt.y, id: v.id, me: v }, dmg);      // 2.1.0: 꿰뚫기·튀기기 (맞힌 적이 쓰러져도 그 자리에서)
     if (u.fx && u.fx.hitSt && !v.dead) for (var sk in u.fx.hitSt) if (this.rand() < Math.min(0.6, u.fx.hitSt[sk])) this.addStatus(v, sk, sk === 'poison' ? 8 : 6, sk === 'poison' ? 3 : 0);      // 적중 시 상태
+    if (u.fx && !this.result && !u.dead) this.fxOnHit(u, v, dmg, crit);      // 전설 손질: 기본 공격의 덤
   }
   u.busy = 0.5;
   return true;
@@ -17691,6 +17924,7 @@ P.tick = function (dt) {
     }
     if (u.dead) continue;
     if (u.life != null) { u.life -= dt; if (u.life <= 0) { this.kill(u); continue; } }
+    if (u.fx) { this.fxTick(u, peace, dt); if (u.dead || this.result) continue; }      // 전설 손질: 싸움의 시작 · 통행세 · 빗장 · 물빛
     // 용암
     u.acc += dt;
     if (u.acc >= 1) {
@@ -18351,6 +18585,7 @@ function bossLeave(sim, F, B) {
   sim.emit({ t: 'fBoss', k: 'leave', name: B.def.name });
 }
 function rosterCats(sv) {
+  if (DS.rosterCats) return DS.rosterCats(sv);      // loot.js: 주 계열이 두 배로 잦은 목록
   var o = [];
   DS.charList(sv).forEach(function (c) { var G = DS.CLS_GEAR && DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
   return o;
@@ -25520,6 +25755,78 @@ var ICON = {
   misc: { ticket: P('ticket', 'gold'), crest: P('banner', 'red'), gold: P('coinbag', 'leather'),
     coffin: P('coffin', 'wood'), rings: P('rings', 'gold'), cradle: P('cradle', 'wood'), fcrest: P('fcrest', 'red'), cane: P('cane', 'wood') }      // r8 가문 화면: DS.icon('misc', 'coffin'|'rings'|'cradle'|'fcrest'|'cane')
 };
+// 전설 손질: 전설마다 제 그림 (12×12 형판 · 색 묶음 · 덧칠). 열쇠 = 계열.형 — specOf · keyOf 가 전설이면 이 그림을 쓴다 (금빛 테두리는 등급이 그대로 준다)
+var LEG = {
+  'sword.grok': ['wood', ['........w.w.', '......w331w.', '.....w33111w', '....w3311112', '....3111112.', '...311112w..', '..31112.....', '..h112......', '.hhH2.......', 'hH..........', 'H...........', '............']],
+  'sword.mire': ['iron', ['..........m.', '.........m.m', '..........m.', '.........o..', '........o...', '.......o....', '....2222....', '...213312...', '...2131e2...', '...2111e2...', '...2ee2e2...', '....2222....'], {'e': '#5a8a2a'}],
+  'sword.kardan': ['ember', ['.........yt.', '........y3tT', '.......y3tT.', '......y3tT..', '.....y3tT...', '....y3tT....', '...y3tT.....', '.kk3tT......', '..kkT.......', '..Rk........', '.R..k.......', 'R...........'], {'k': '#3a3350'}],
+  'sword.ignar': ['bone', ['...........w', '..........w1', '.........w12', '........w12.', '.......w12..', '......312...', '.....312....', '..t.312.....', '.tyt12......', '.tyyr2......', '..trr.......', '...r........']],
+  'sword.oath': ['steel', ['..........w3', '.........w31', '........w312', '.......w312.', '......w312..', '.....w312...', '..g.w312....', '...gu12.....', '....gg......', '...o..g.....', '..o.........', '.u..........']],
+  'sword.thirst': ['steel', ['..........33', '.........331', '........3312', '.......3312.', '......3312..', '.....3r12...', '..R.3r12....', '...Rr2......', '....RR..r...', '...o..R.....', '..o.....r...', '.o..........']],
+  'sword.blood': ['red', ['.........312', '........3112', '.......31k2.', '......3112..', '.....31k2...', '....3112....', '.kkk312.....', '..k312......', '...kk.......', '..R..k......', '.R..........', 'R...........'], {'k': '#262036'}],
+  'sword.first': ['iron', ['..........3.', '.........331', '.........312', '........312.', '.......3112.', '......312...', '.....3112...', '..h.312.....', '...h12......', '....hh...MM.', '...o..h..Mo.', '..o.......o.']],
+  'sword.sun': ['gold', ['..........w3', '.........w31', '........w312', '.......w312.', '......w312..', '.....w312...', '.t.tw312....', '..tyy12.....', '.tyyyt......', '..tyt.......', '.t..t.......', '............']],
+  'lance.heron': ['steel', ['..........w3', '.........331', '........3312', '.......o22..', '......o.....', '.....o......', '....o.......', '...ohh......', '..ohgyh.....', '.o.hyyh.....', 'o...hh......', '............']],
+  'lance.twin': ['bone', ['......w...w.', '......1w..1w', '......11..11', '.......1221.', '........22..', '.......o....', '......o.....', '.....o......', '....o.......', '...o........', '..ee........', '.eE.........']],
+  'lance.volko': ['iron', ['.........33.', '........3313', '.......33..1', '......o32..2', '.....o......', '....o.......', '...o........', '..ol........', '.ol.l.......', 'ol...l......', '.....l......', '....l.......']],
+  'lance.keeper': ['iron', ['...33113....', '..31...113..', '.31...o..13.', '.2...o....2.', '....o.......', '...o........', '..o.........', '.o..........', 'o...........', '............', '............', '............']],
+  'lance.dawn': ['gold', ['..g.........', '..oyyyyt....', '..oyy3yytt..', '..oy333yt...', '..oyy3yyt...', '..otttttt...', '..ot..t.....', '..o.........', '..o.........', '..o.........', '..o.........', '..O.........']],
+  'lance.moon': ['ice', ['........333.', '.......3...3', '..........13', '.........113', '........1132', '.......o222.', '......o.....', '.....o......', '....o.......', '...o........', '..o.........', '.o..........']],
+  'lance.finish': ['steel', ['...........w', '..........w3', '.........w31', '........r12.', '.......rro..', '......rro...', '.....r.o....', '......o.....', '.....o......', '....o.......', '...o........', '..O.........']],
+  'lance.wyrm': ['bone', ['..........w1', '.........w12', '........w12.', '.......1112.', '......1.2...', '.....1......', '....121.....', '...1........', '..121.......', '.1..........', '121.........', '............']],
+  'bow.shara': ['ember', ['...rR.......', '....R2......', '....12y.....', '...12..y....', '..12....y...', '..1.....y...', '..12....y...', '..1.....y...', '..12....y...', '...12..y....', '....12y.....', '....22......']],
+  'bow.hagen': ['wood', ['............', '.M........M.', '.mM......Mm.', '..mM....Mm..', '...myyyym...', '.1111331111.', '....1332....', '....12......', '....12..ll..', '....12..lk..', '.....22.ll..', '............'], {'m': '#cdd5e3', 'M': '#8f9ab3'}],
+  'bow.harpy': ['wood', ['....12c.....', '...1..yc....', '..1....y....', '..1....yw...', '.c1....y....', 'cw1....yc...', '.c1....y....', '..1....yw...', '..1....y....', '...1..yc....', '....12c.....', '............']],
+  'bow.pierce': ['wood', ['....122.....', '...1..y2....', '..1....y....', '..1....y....', '.1.....y....', 'mmmmmmmmmmmw', '.1.....y..w.', '.1.....y....', '..1....y....', '..1....y....', '...1..y2....', '....122.....'], {'m': '#cdd5e3'}],
+  'bow.gale': ['teal', ['....123.....', '...1..y3....', '..1....y.c..', '..1....y..c.', '.1.....y.cc.', '.1.....y....', '.1.....y.c..', '.1.....y..c.', '..1....ycc..', '..1....y....', '...1..y3....', '....123.....']],
+  'bow.final': ['wood', ['....122.....', '...1..y2....', '..1....y....', '..1....y....', '.1.....y....', '.1rrmmmmmmw.', '.1.....y....', '.1.....y....', '..1....y....', '..1....y....', '...1..y2....', '....122.....'], {'m': '#cdd5e3'}],
+  'wand.tormak': ['bone', ['.......3....', '......31....', '.....312.1..', '.....1123...', '.....22113..', '......2222..', '.....o......', '....o.......', '...o........', '..o.........', '.o..........', 'g...........']],
+  'wand.king': ['gold', ['.......g.g.g', '.......ggggg', '.......gpg1g', '........ggg.', '.......2....', '......2.....', '.....1......', '....2.......', '...1........', '..2.........', '.g..........', 'g...........']],
+  'wand.morga': ['iron', ['.....e..e...', '....e.ee.e..', '.....e..e...', '......mm....', '.....m..m...', '....221122..', '...2133112..', '...2e1e1e2..', '...2111112..', '....22222...', '.....2.2....', '............'], {'e': '#9ccc3c'}],
+  'wand.scale': ['gold', ['.....oo.....', '..1111111...', '..2..o..2...', '.2.2.o.2.2..', '2...2o2...2.', '22222o22222.', '.....o......', '.....o......', '.....o......', '....111.....', '...13112....', '...22222....']],
+  'wand.mercy': ['white', ['.....rr.rr..', '....r33r33r.', '....r3333rr.', '.....r33rr..', '......rrr...', '.......g....', '......o.....', '.....o......', '....o.......', '...o........', '..o.........', '.g..........'], {'r': '#ffb0b8', '3': '#ffffff'}],
+  'wand.bell': ['gold', ['........22..', '.......2332.', '......231112', '.....2311112', '......211112', '.....o.2.2..', '....o...y...', '...o........', '..o.........', '.o..........', 'g...........', '............']],
+  'staff.pippin': ['purple', ['........y...', '.y.....yyy..', '......yyyyy.', '.......yyy..', '....y.y.y.y.', '......P.....', '.....P......', '....P...y...', '...P........', '..P.........', '.P......y...', 'P...........']],
+  'staff.orbel': ['paper', ['.........y..', '........yyy.', '.........y..', '........1...', '.......k1...', '.......1....', '......k1....', '......1.....', '.....k1.....', '.....1......', '....k1......', '....2.......'], {'k': '#5e3a22'}],
+  'staff.apostle': ['dark', ['.......y....', '......yty...', '.....ytrty..', '.....trrrt..', '......2r2...', '......1.....', '.....1......', '....3.......', '...1........', '..1.........', '.1..........', '1...........']],
+  'staff.echo': ['blue', ['...3333.....', '..3....3....', '.3..11..3...', '.3.1331.3...', '.3.1331.3...', '.3..11..3...', '..3.o..3....', '...3o33.....', '....o.......', '...o........', '..o.........', '.o..........']],
+  'staff.lamp': ['wood', ['.....111....', '....1..1....', '......kk....', '.....gggg...', '....gyyyyg..', '....gytyyg..', '....gyttyg..', '.....gggg...', '....1..GG...', '...1........', '..1.........', '.2..........']],
+  'staff.spark': ['ember', ['......t..y..', '...y..3t....', '.....3113...', '....t1yy1t..', '.....31132..', '..t...22..y.', '.....o......', '....o.......', '...o........', '..o.........', '.o..........', 'o...........']],
+  'heavy.bargan': ['iron', ['............', '.333....333.', '.3113333113.', '.2111331112.', '..2111t1112.', '..21tttt12..', '..21tyyt12..', '..21ttt112..', '..2111t112..', '..21111112..', '..22222222..', '............']],
+  'heavy.warden': ['stone', ['............', '.333....333.', '.3113333113.', '.2111k31112.', '..2111k112..', '..211k1112..', '..21k11k12..', '..2111k112..', '..21k11112..', '..211k1112..', '..22222222..', '............'], {'k': '#6f6a5c'}],
+  'heavy.gate': ['iron', ['............', '.333....333.', '.3113333113.', '.2111111112.', '.oooooooooo.', '.O21g11g12O.', '..211kk112..', '..211kk112..', '..2111k112..', '..21111112..', '..22222222..', '............']],
+  'heavy.roen': ['steel', ['............', '.ggg....ggg.', '.g11333311g.', '.2111331112.', '..21rrrr12..', '..21rggr12..', '..21rggr12..', '..211rr112..', '..2111r112..', '..21111112..', '..2gggggg2..', '............']],
+  'heavy.wyrm': ['bone', ['............', '.3w3....3w3.', '.3113333113.', '.2121121212.', '..21212121..', '..12121212..', '..21212121..', '..12121212..', '..21212121..', '..12121212..', '..22222222..', '............']],
+  'heavy.mirror': ['steel', ['............', '.333....333.', '.3113333113.', '.2111111112.', '..21cccc12..', '..2cwwcc12..', '..2cwcccc2..', '..2ccccc12..', '..21cccc12..', '..21111112..', '..22222222..', '............']],
+  'heavy.wall': ['stone', ['.3.3....3.3.', '.333....333.', '.3113333113.', '.2111111112.', '..22222222..', '..21121112..', '..22222222..', '..11211121..', '..22222222..', '..21121112..', '..22222222..', '............']],
+  'heavy.elder': ['blue', ['............', '.333....333.', '.3113333113.', '.2111331112.', '..21111112..', '..2111g112..', '..211ggg12..', '..2111g112..', '..21111112..', '..21111112..', '..22222222..', '............']],
+  'heavy.heal': ['green', ['............', '.333....333.', '.3113333113.', '.2131313112.', '..13131312..', '..31rr1r31..', '..1rrrrr12..', '..31rrr131..', '..131r1312..', '..31313131..', '..22222222..', '............']],
+  'light.shewolf': ['grey', ['.3........3.', '.33......33.', '.3133..3313.', '.211133112..', '..2111111...', '..311w1w13..', '..21111112..', '..3111111...', '..21111112..', '..3112112...', '..2.2..2.2..', '............']],
+  'light.tomb': ['stone', ['...tttttt...', '..tt3333tt..', '.tt311113tt.', '.t31h11h13t.', '..t311113t..', '..21h11h12..', '..21111112..', '..2hhhhhh2..', '..21111112..', '..21111112..', '..22222222..', '............'], {'t': '#c08f2c'}],
+  'light.basil': ['green', ['............', '..33....33..', '.3123..3213.', '.21212212121', '..121212121.', '..212121212.', '..121212121.', '..212121212.', '..121212121.', '..212121212.', '..22222222..', '............']],
+  'light.swarm': ['dark', ['.k..k...k...', '...........k', '..3.....3...', '.313...313..', '.3113.3113..', '.31113111p..', '.3111p1113..', '..311p113...', '..31p1p13...', '...31113....', '....222.....', '............'], {'k': '#1b1626', 'p': '#79c267'}],
+  'light.young': ['leather', ['............', '...hh..hh...', '..h11hh11h..', '..h111111h..', '...h1111h...', '...h11g1h...', '...h1ggg1...', '...h11g1h...', '...h1111h...', '...hhhhhh...', '............', '............'], {'h': '#5e3a22'}],
+  'light.trick': ['purple', ['....2222....', '...211112...', '..21dddd12..', '..21dddd12..', '..2y1g11y2..', '.211y11y112.', '.21y1111112.', '.211111y112.', '2111y1111y12', '21y1111y1112', '211111111112', '22.22.22.22.'], {'d': '#2b2440'}],
+  'light.rage': ['red', ['............', '..hh....hh..', '.h11h..h11h.', '.h1k1hh1k1h.', '..hk11111h..', '..h1k1ww1h..', '..h11wkwh...', '..h11ww1kh..', '..h1111k1h..', '..h111111h..', '..hhhhhhhh..', '............'], {'h': '#5e3a22', 'k': '#262036'}],
+  'light.post': ['leather', ['.....c......', '..hhcwc.hh..', '.h11hcch11h.', '.h111hh111h.', '..h1ll111h..', '..hl11l11h..', '..l1111l1h..', '.lllll11lh..', '.lLLLl111h..', '.llll1111h..', '..hhhhhhhh..', '............'], {'h': '#5e3a22'}],
+  'robe.nuri': ['blue', ['....3333....', '...3....3...', '...111111...', '..11111111..', '..1cc1111c..', '..c11cc1c1..', '..1111111...', '.1cc11111c..', '.c11cc11c1..', '.1111111111.', '.2c22c22c22.', '............']],
+  'robe.belmar': ['dark', ['....3333....', '...3....3...', '...111111...', '..11111111..', '..111rr111..', '..11rrrr11..', '..111rr11...', '.1111r1111..', '.111111111..', '.1111111111.', '.gggggggggg.', '............']],
+  'robe.ilva': ['ice', ['.3333333333.', '.3w1w1w1w13.', '.1111111111.', '..11111111..', '..111w1111..', '..1w1w1w11..', '..11www111..', '..1w1w1w11..', '..111w1111..', '.1111111111.', '.2.2.2.2.2..', '............']],
+  'robe.glacia': ['ice', ['....3333....', '...3....3...', '...1w11w1...', '..1w2112w1..', '..w211112w..', '..1w2112w1..', '..11w11w1...', '.1w2112w1...', '.w211112w1..', '.1w2112w111.', '.c2c2c2c2c..', '..c.c.c.c...']],
+  'robe.ghost': ['white', ['....3333....', '...311113...', '..31k11k13..', '..3111111...', '..31111113..', '..3111111...', '.31111111...', '.311111113..', '.3111111113.', '.31111111131', '.31.31.31.3.', '..3..3..3...'], {'k': '#3a3350'}],
+  'robe.star': ['shadow', ['....3333....', '...3....3...', '...111y11...', '..11111111..', '..1y111y11..', '..1111111...', '..11y11111..', '.1111111y1..', '.1y1111111..', '.11111y1111.', '.2222222222.', '............']],
+  'robe.clear': ['teal', ['....3333....', '...3....3...', '...111111...', '..11111111..', '..1111w111..', '..111ww111..', '..11wwww1...', '.111wwww1...', '.1111ww111..', '.1111111111.', '.2222222222.', '............']],
+  'robe.well': ['blue', ['....3333....', '...3.cc.3...', '...1c11c1...', '..111cc111..', '..1111c111..', '..1111111...', '..1ooooo1...', '.11o333o11..', '.111ooo111..', '.1111111111.', '.2222222222.', '............']],
+  'fist.mill': ['stone', ['............', '...33333....', '..3k3k3k3...', '..31111112..', '..311k11112.', '..31111k112.', '...21k11112.', '....2111112.', '.....21112..', '.....2hhh2..', '.....22222..', '............'], {'k': '#6f6a5c'}],
+  'fist.tide': ['blue', ['........c...', '...33333.c..', '..3w3w3w3...', '..31111112..', '..3cc1cc112.', '..3111111c2.', '...2cc1cc12.', '....2111112.', '.....2cc12..', '.....2www2..', '.....22222..', '............']],
+  'fist.cloud': ['steel', ['.ww.....y...', 'w33w...yy...', '.ww33333y...', '..3g3g3gy...', '..311111y2..', '..311111112.', '...21111112.', '....2111112.', '.....21112..', '.....2uuu2..', '.....22222..', '............']],
+  'fist.ember': ['red', ['......y.....', '...y3333t...', '..3y3y3y3...', '..31tt1112..', '..31ytt1112.', '..311tt1112.', '...21111112.', '....2111112.', '.....21112..', '.....2kkk2..', '.....22222..', '............'], {'k': '#262036'}],
+  'gi.wind': ['white', ['............', '..11.33.11..', '.111.33.111.', '.1113..3111.', '..11.33.11..', '..111..111..', '..eeeeeeee..', '..11e11e11..', '..111..111..', 'c.11....11.c', '.c22....22c.', '............']],
+  'gi.isle': ['grey', ['............', '..11.33.11..', '.111h33h111.', '.111h..h111.', '..11.hh.11..', '..111hh111..', '..1111h111..', '..11111111..', '..111..111..', '..11....11..', '..22....22..', '............'], {'h': '#6f4a2c'}],
+  'gi.sand': ['ember', ['...llll.....', '..l11.3l11..', '.111.33.111.', '.1113..3111.', '..11.33.11..', '..111..111..', '..hhhhhhhh..', '..11h11h11..', '..111..111..', '..11....11..', '..22....22..', '............'], {'1': '#e0b878', '2': '#a8754a', '3': '#fff0c8', 'h': '#8a5a36'}],
+  'gi.spire': ['shadow', ['............', '..11.33.11..', '.111.33.111.', '.1113..3111.', '..11.33.11..', '..111..111..', '..rrrrrrrr..', '..11r11r11..', '..111..1.1..', '..11....1...', '..2.2...22..', '............']]
+};
+ICON.leg = {}; for (var lk in LEG) { T['leg:' + lk] = LEG[lk][1]; ICON.leg[lk] = P('leg:' + lk, LEG[lk][0], LEG[lk][2] || null); }
 var PAL0 = null, cache = {}, sheet = null, seq = 0;
 function pal(spec) {
   var b = DS.PAL || {}, p = {}, k, c = C[spec[1]] || C.grey;
@@ -25540,10 +25847,11 @@ function gearSpec(g) {
   if (band === 'gild' || band === 'gold' || band === 'star') ex.g = band === 'star' ? '#e6d4ff' : '#f6cf57';
   return [b[0], b[1], ex];
 }
+function legKey(g) { var k = g && g.uniq ? g.cat + '.' + g.line : ''; return k && ICON.leg[k] ? k : ''; }      // 전설 손질: 그 전설만의 그림이 있으면 그 열쇠
 function specOf(kind, id) {
   var I = ICON[kind] || {}, s = I[id];
   if (s) return s;
-  if (kind === 'gear') { var g = DS.gear && DS.gear(id); if (g && ICON.gear[g.cat]) return gearSpec(g); }
+  if (kind === 'gear') { var g = DS.gear && DS.gear(id), lk = legKey(g); if (lk) return ICON.leg[lk]; if (g && ICON.gear[g.cat]) return gearSpec(g); }
   return null;
 }
 // 12×12 형판 → 14×14 캔버스 (빈칸 중 칠한 칸과 맞닿은 곳에 검은 테두리)
@@ -25563,7 +25871,7 @@ function paint(spec) {
   } catch (e) { /* 실패하면 14×14 그대로 */ }
   return cv;
 }
-function keyOf(kind, id) { if (kind === 'crest') return 'crest:' + id; var g = kind === 'gear' && DS.gear ? DS.gear(id) : null; return kind + ':' + (g ? g.cat + '.' + gearBand(g) : id); }
+function keyOf(kind, id) { if (kind === 'crest') return 'crest:' + id; var g = kind === 'gear' && DS.gear ? DS.gear(id) : null, lk = legKey(g); return kind + ':' + (lk ? 'leg:' + lk : g ? g.cat + '.' + gearBand(g) : id); }      // 전설은 그 전설의 열쇠 (강화 단계 · 옵션과 상관없이 한 그림)
 DS.iconCanvas = function (kind, id) {
   if (kind === 'crest' && DS.crestCanvas) { try { return DS.crestCanvas(id, 2); } catch (e) { return null; } }      // r11: 가문 문장 (DS.icon('crest', 집 이름))
   var key = keyOf(kind, id);
@@ -42751,7 +43059,7 @@ DS.bladesKind = function (rnd, p) {
   return KINDS[KINDS.length - 1];
 };
 function pickW(rnd, list) { var t = 0, i, r; for (i = 0; i < list.length; i++) t += list[i][1]; r = rnd() * t; for (i = 0; i < list.length; i++) { r -= list[i][1]; if (r < 0) return list[i][0]; } return list[list.length - 1][0]; }
-function rosterCats(save) { var o = []; DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); }); return o; }
+function rosterCats(save) { if (DS.rosterCats) return DS.rosterCats(save); var o = []; DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); }); return o; }
 // 전설의 후보: 들판의 전설(얻는 곳 'zone:') 가운데 아직 없는 것. 다 가졌으면 들판 전설 모두. 시나리오 보상 · 보스 고유 장비는 넣지 않는다 (보스 사냥은 보스 사냥대로)
 DS.bladesLegPool = function (save) {
   var dex = DS.legDex ? DS.legDex(save).filter(function (x) { return x.kind === 'zone'; }) : [], free = dex.filter(function (x) { return x.found !== 2; });
