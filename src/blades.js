@@ -35,7 +35,7 @@ DS.bladesKind = function (rnd, p) {
   return KINDS[KINDS.length - 1];
 };
 function pickW(rnd, list) { var t = 0, i, r; for (i = 0; i < list.length; i++) t += list[i][1]; r = rnd() * t; for (i = 0; i < list.length; i++) { r -= list[i][1]; if (r < 0) return list[i][0]; } return list[list.length - 1][0]; }
-function rosterCats(save) { var o = []; DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); }); return o; }
+function rosterCats(save) { if (DS.rosterCats) return DS.rosterCats(save); var o = []; DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); }); return o; }
 // 전설의 후보: 들판의 전설(얻는 곳 'zone:') 가운데 아직 없는 것. 다 가졌으면 들판 전설 모두. 시나리오 보상 · 보스 고유 장비는 넣지 않는다 (보스 사냥은 보스 사냥대로)
 DS.bladesLegPool = function (save) {
   var dex = DS.legDex ? DS.legDex(save).filter(function (x) { return x.kind === 'zone'; }) : [], free = dex.filter(function (x) { return x.found !== 2; });

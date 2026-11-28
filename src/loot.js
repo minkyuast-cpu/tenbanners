@@ -623,11 +623,17 @@ function rollAffix(rnd, pre, cat, slot, hi) {
   k = pool[Math.floor(rnd() * pool.length)]; A = AFFIX[k];
   return k + (A[3] ? rollDigit(rnd, hi) : '');
 }
+// 전설 손질: 병과마다 맞는 계열이 둘 이상이다. 떨어지는 장비가 계열을 고를 때는 주 계열(목록의 첫째)이 두 배로 잦다 — 무게 2 · 나머지 1 을 그만큼 되풀이한 목록
+DS.clsCats = function (cls) { var G = DS.CLS_GEAR[cls], o = []; if (!G) return o; ['w', 'a'].forEach(function (sl) { (G[sl] || []).forEach(function (k, i) { o.push(k); if (!i) o.push(k); }); }); return o; };
+DS.clsCat = function (cls, sl, rnd) { var G = DS.CLS_GEAR[cls], L = G && G[sl]; if (!L || !L.length) return null; return L.length > 1 && (rnd || Math.random)() >= 2 / (L.length + 1) ? L[1 + Math.floor((rnd || Math.random)() * (L.length - 1))] : L[0]; };
+// 부대 전체의 계열 목록 (한 사람의 몫은 DS.clsCats — 계열마다 가장 무거운 몫만 남긴다)
 function rosterCats(save) {
-  var o = [];
-  DS.charList(save).forEach(function (c) { var G = DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
+  var w = {}, o = [], k;
+  DS.charList(save).forEach(function (c) { var n = {}; DS.clsCats(c.cls).forEach(function (q) { n[q] = (n[q] || 0) + 1; }); for (k in n) w[k] = Math.max(w[k] || 0, n[k]); });
+  for (k in w) for (var i = 0; i < w[k]; i++) o.push(k);
   return o;
 }
+DS.rosterCats = rosterCats;
 // ───────── 전설 고르기 (2.1.0) ─────────
 // 전설 하나의 식별자 ('sword.thirst'). 얻는 곳(from)이 'zone:지역' 인 것은 그 지역 처치·깃술 조각·현상금이, 보스 것은 그 보스가 준다
 var LEG_IDS = null;
@@ -703,13 +709,13 @@ function aimCat(save, need, rnd) {
   var P = DS.DROP.plain, r = rnd(), mem = (save.party || []).map(function (id) { return save.chars[id]; }).filter(Boolean), pick, G, sl;
   if (need && mem.length) {      // 출전 가문 가운데 장비 점수가 가장 낮은 자리
     var lo = null; mem.forEach(function (c) { var C = DS.CLS_GEAR[c.cls]; if (!C) return; ['w', 'a'].forEach(function (s) { var sc = DS.gearScore(DS.gear(c[s]), c) + rnd() * 6; if (!lo || sc < lo.sc) lo = { c: c, s: s, sc: sc }; }); });
-    if (lo) { G = DS.CLS_GEAR[lo.c.cls][lo.s]; return G[Math.floor(rnd() * G.length)]; }
+    if (lo) return DS.clsCat(lo.c.cls, lo.s, rnd);      // 주 계열 먼저 (2/3)
   }
   if (mem.length && r < P.aim[0]) pick = mem[Math.floor(rnd() * mem.length)];
   else if (r < P.aim[0] + P.aim[1]) { var all = DS.charList(save); if (all.length) pick = all[Math.floor(rnd() * all.length)]; }
   if (!pick || !DS.CLS_GEAR[pick.cls]) return null;
-  sl = rnd() < 0.5 ? 'w' : 'a'; G = DS.CLS_GEAR[pick.cls][sl];
-  return G[Math.floor(rnd() * G.length)];
+  sl = rnd() < 0.5 ? 'w' : 'a';
+  return DS.clsCat(pick.cls, sl, rnd);
 }
 DS.rollPlain = function (o, rnd) {
   rnd = rnd || Math.random;

@@ -750,13 +750,16 @@ DS.GEAR_CAT = {
   gi:    { name: '도복', slot: 'a', A: { n: '도복', def: 1, res: 0.5 }, B: { n: '띠 도복', def: 0.8, res: 0.75, spd: 0.04, note: '행동 회복 +4%' } }
 };
 // 병과에 「맞는」 계열 (2.1.0: 입는 제한이 아니다 — 맞지 않는 계열은 그 장비의 수치가 깎인다: DS.GEAR_OFF, 2.6.0 부터 −50%)
+//   전설 손질: 병과마다 무기 · 방어구가 두 계열 이상 맞는다. 첫째가 그 병과의 주 계열 (기본 차림 · 떨어지는 장비가 먼저 고르는 쪽 — loot.js DS.clsCats)
+//   윗길(x…)은 rise.js 가 바탕 병과의 것을 그대로 쓰고, 옛 마스터(bm · tm · mm)는 그 묶음의 것을 모두 품는다
 DS.CLS_GEAR = {
-  inf: { w: ['sword'], a: ['heavy'] }, cav: { w: ['lance'], a: ['heavy'] }, fly: { w: ['lance'], a: ['light'] }, mar: { w: ['lance'], a: ['heavy'] }, pike: { w: ['lance'], a: ['heavy'] },
-  arc: { w: ['bow'], a: ['light'] }, cle: { w: ['fist'], a: ['gi'] }, mon: { w: ['wand'], a: ['robe'] }, mag: { w: ['staff'], a: ['robe'] }, sha: { w: ['staff'], a: ['robe'] },
-  bm: { w: ['sword', 'lance'], a: ['heavy'] }, tm: { w: ['bow', 'lance'], a: ['light', 'heavy'] }, mm: { w: ['staff', 'wand'], a: ['robe'] }
+  inf: { w: ['sword', 'lance'], a: ['heavy', 'light'] }, cav: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, fly: { w: ['lance', 'bow'], a: ['light', 'heavy'] },
+  mar: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, pike: { w: ['lance', 'sword'], a: ['heavy', 'light'] }, arc: { w: ['bow', 'lance'], a: ['light', 'heavy'] },
+  cle: { w: ['fist', 'wand'], a: ['gi', 'robe'] }, mon: { w: ['wand', 'staff'], a: ['robe', 'light'] }, mag: { w: ['staff', 'wand'], a: ['robe', 'light'] }, sha: { w: ['staff', 'wand'], a: ['robe', 'light'] },
+  bm: { w: ['sword', 'lance', 'bow'], a: ['heavy', 'light'] }, tm: { w: ['bow', 'lance', 'sword'], a: ['light', 'heavy'] }, mm: { w: ['staff', 'wand', 'fist'], a: ['robe', 'light', 'gi'] }
 };
-// 2.2.6: 무투가가 되기 전에 승려가 들던 성구 · 로브도 맞는 계열로 친다 (가방 · 저장의 옛 장비가 깎이지 않게 — 떨어지는 장비는 권갑 · 도복)
-DS.GEAR_ALSO = { cle: { w: ['wand'], a: ['robe'] } };
+// 2.2.6 의 무투가 덤(성구 · 로브)은 전설 손질에서 CLS_GEAR 의 둘째 계열로 들어갔다. 이름만 남긴다 (rise.js · meta.js 가 읽는다)
+DS.GEAR_ALSO = {};
 DS.GEAR_OFF = 0.5;      // 2.6.0: 병과에 맞지 않는 장비는 그 장비가 주는 덤(위력·방어·마방·HP·치명타·행동 회복·마나·강화 몫·옵션 수치)을 절반만 낸다 (2.1.0 ~ 2.5.0 은 0.9, 위력·방어·마방·HP 만). 깎는 값(대가)은 그대로, 기술·특성 같은 효과는 그대로 — meta.js DS.gearAt · loot.js fxOff
 // 강화(무기·방어구): 대장간에서 골드를 내고 한 번 굴린다. rate[n] = +n 으로 올릴 때의 성공 확률(%).
 //   r37 확률: 사용자 「90%부터 10%씩」 + 「50프로를 하한으로」 — +1 90%, +2 80%, +3 70%, +4 60%, +5 부터 끝까지 50%. 실패하면 부서진다(강화 보호 부적이 있으면 그대로).

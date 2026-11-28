@@ -298,6 +298,7 @@ function bossLeave(sim, F, B) {
   sim.emit({ t: 'fBoss', k: 'leave', name: B.def.name });
 }
 function rosterCats(sv) {
+  if (DS.rosterCats) return DS.rosterCats(sv);      // loot.js: 주 계열이 두 배로 잦은 목록
   var o = [];
   DS.charList(sv).forEach(function (c) { var G = DS.CLS_GEAR && DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
   return o;

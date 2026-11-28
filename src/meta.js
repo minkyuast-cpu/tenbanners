@@ -82,7 +82,7 @@ DS.gearAt = function (g, L, cls, te) {
 function powKindCls(cls) { var c = DS.CLASSES[cls]; return !c ? 'atk' : c.martial ? 'both' : (c.dtype === 'magic' || c.kind === 'holy') ? 'mag' : 'atk'; }
 DS.gearPowKind = function (g, cls) {
   if (cls && DS.CLASSES[cls]) return powKindCls(cls);
-  var ks = {}; for (var c in DS.CLS_GEAR) { var G0 = DS.CLS_GEAR[c]; if (g && G0 && G0.w && G0.w.indexOf(g.cat) >= 0) ks[powKindCls(c)] = 1; }
+  var ks = {}; for (var c in DS.CLS_GEAR) { var G0 = DS.CLS_GEAR[c]; if (c === 'bm' || c === 'tm' || c === 'mm') continue; if (g && G0 && G0.w && G0.w.indexOf(g.cat) >= 0) ks[powKindCls(c)] = 1; }      // 옛 마스터는 묶음 전체를 품으니 세지 않는다 (권갑이 「마공」으로 읽히지 않게)
   return ks.both && !ks.atk && !ks.mag ? 'both' : ks.mag && !ks.atk ? 'mag' : 'atk';
 };
 DS.gearPowName = function (g, cls) { return { atk: '공격', mag: '마공', both: '공격, 마공' }[DS.gearPowKind(g, cls)]; };
@@ -1175,7 +1175,7 @@ DS.bountyRoll = function (save, kind, rnd) {
   for (var tries = 0; tries < 8 && !pick; tries++) { var o = Z[Math.floor(rnd() * Math.min(Z.length, 3))]; if (have.indexOf(kind + ':' + o.id) < 0 && !(kind === 'elite' && st.list.some(function (b) { return b.k === 'elite' && b.z === o.id; }))) pick = o; }
   if (!pick) return null;
   var B = DS.BTY, z = pick.Z, mid = Math.round((z.L[0] + z.L[1]) / 2), T = Math.max(z.L[0], Math.min(z.L[1], DS.partyL(save))), b = { id: st.seq++, k: kind, z: pick.id, c: 0, L: T };
-  var who = laggard(save), G = who && DS.CLS_GEAR[who.cls], cats = G ? G.w.concat(G.a) : null;
+  var who = laggard(save), G = who && DS.CLS_GEAR[who.cls], cats = G ? (DS.clsCats ? DS.clsCats(who.cls) : G.w.concat(G.a)) : null;      // 주 계열이 두 배로 잦다
   if (kind === 'hunt' || kind === 'sweep') {
     var P = B[kind]; b.n = P.n[0] + Math.floor(rnd() * (P.n[1] - P.n[0] + 1));
     b.t = z.mobs[Math.floor(rnd() * z.mobs.length)];
