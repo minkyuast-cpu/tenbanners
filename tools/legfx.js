@@ -116,6 +116,7 @@ let nLeg = 0;
 for (const c in D.UNIQ) for (const l in D.UNIQ[c]) {
   const id = c + '.' + l, U = D.UNIQ[c][l], X = U.x || {}, g = D.gear(id); nLeg++;
   A(!!g && g.grade === 5, id + ' builds as a legendary');
+  { const ch = { cls: 'inf', L: 40 }, sc = D.gearScore(g, ch), sc0 = D.gearScore(g); A(isFinite(sc) && isFinite(sc0) && sc0 > 0, id + ' scores ' + sc0 + ' (off-class ' + sc + ')'); }
   const keys = [];
   for (const k in X) { if (k === 'eng') { for (const e in X.eng) keys.push(e); } else keys.push(k === 'skill' ? 'skill:' + X.skill : k); }
   const own = keys.filter(k => k !== 'pair');

@@ -422,7 +422,7 @@ DS.gearScore = function (g, ch) {
     if ((e = f.eng)) s += (e.slay ? e.slay.undead * 16 : 0) + (e.hitSt ? ((e.hitSt.slow || 0) + (e.hitSt.poison || 0)) * 16 : 0) + (e.reflect || 0) * 20 + (e.killGauge || 0) * 0.15 + (e.teleRes || 0) * 20 + (e.bossDmg || 0) * 40 + (e.stRes || 0) * 6 + (e.mpRegen || 0) * 300
       + (e.killDrain || 0) * 250 + (e.pierce || 0) * 10 + (e.splash || 0) * 12 + (e.echo || 0) * 40 + (e.lone || 0) * 12 + (e.exec || 0) * 8 + (e.rage || 0) * 10 + (e.critX || 0) * 8 + (e.goldUp || 0) * 6
       + (e.healUp || 0) * 10 + (e.hpRegen || 0) * 600 + (e.killHp || 0) * 60 + (e.eva || 0) * 30 + (e.ultUp || 0) * 8 + (e.atkTick ? (1 - e.atkTick) * 40 : 0) + (e.immune ? 4 : 0) + (e.pair ? 3 : 0) - (e.curse || 0) * 800;
-      for (var nk = 0; nk < LEG_FX.length; nk++) if (e[LEG_FX[nk]]) s += 4;      // 전설 손질의 대표 효과: 하나에 4점 (특성 · 기술 덤과 비슷하게)
+      if (e) for (var nk = 0; nk < LEG_FX.length; nk++) if (e[LEG_FX[nk]]) s += 4;      // 전설 손질의 대표 효과: 하나에 4점 (특성 · 기술 덤과 비슷하게)
   }
   return Math.round(s * 10) / 10;
 };
