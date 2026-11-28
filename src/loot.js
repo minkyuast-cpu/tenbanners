@@ -107,36 +107,36 @@ function axDesc(A, v, aD) {
 //         · enx 강화 몫 배율(2 = 두 배) · nobrk 강화에 실패해도 부서지지 않는다 · pair '짝이름'(같은 짝의 다른 물건을 다른 가주가 들고 함께 나가면 둘 다 세진다)
 var UNIQ = {
   sword: {
-    grok:    { n: '그록의 방아공이', pow: 1.25, spd: -0.05, from: 'grok', lore: '보증금을 떼인 혹부리가 휘두르던 공이. 아직 밀가루가 묻어 있다.' },
+    grok:    { n: '그록의 방아공이', pow: 1.25, spd: -0.05, x: { eng: { flour: 0.15 } }, from: 'grok', lore: '보증금을 떼인 혹부리가 휘두르던 공이. 아직 밀가루가 묻어 있다. 맞은 놈은 콜록대느라 힘을 못 쓴다.' },
     mire:    { n: '가라앉은 종의 추', pow: 1.0, x: { drain: 0.10, hpm: 0.9 }, from: 'mire', lore: '가라앉은 마을에서 출석 부를 때 치던 종의 추. 칠 때마다 생기를 조금 걷어 온다.' },
-    kardan:  { n: '불가마 대검', pow: 1.3, def: -0.4, from: 'kardan', lore: '불가마 성채에서 한 번도 안 식힌 칼. 쥔 손도 노릇하게 익는다.' },
-    ignar:   { n: '이그나르의 송곳니', pow: 1.2, crit: 0.10, from: 'ignar', lore: '문에 박혔던 불 쐐기의 이빨 하나. 뽑고 나니 문짝이 움직였다.' },
+    kardan:  { n: '불가마 대검', pow: 1.3, def: -0.4, x: { eng: { burnHit: 0.3 } }, from: 'kardan', lore: '불가마 성채에서 한 번도 안 식힌 칼. 쥔 손도 노릇하게 익는다. 베인 쪽은 더 익는다.' },
+    ignar:   { n: '이그나르의 송곳니', pow: 1.2, crit: 0.10, x: { eng: { killBlast: 0.5 } }, from: 'ignar', lore: '문에 박혔던 불 쐐기의 이빨 하나. 뽑고 나니 문짝이 움직였다. 쓰러진 놈은 용암처럼 터진다.' },
     oath:    { n: '맹세의 검', pow: 1.1, crit: 0.05, x: { nobrk: 1 }, from: 'scn:10', lore: '먼동이 다음 사람에게 주라며 달못에 맡긴 검. 닳지 않는다. 주인은 여럿이었다.' },
     thirst:  { n: '목마른 칼', pow: 1.0, x: { eng: { killDrain: 0.03 } }, from: 'zone:stone', lore: '쓰러뜨릴 때마다 한 모금씩 마시는 칼. 씻을 필요가 없다. 구독료도 없다.' },
     blood:   { n: '핏빛 대검', pow: 1.55, x: { eng: { curse: 0.006 } }, from: 'zone:spire', lore: '첨탑 기슭에 꽂혀 있던 대검. 약관을 안 읽고 뽑으면 조금씩 말라 간다.' },
     first:   { n: '대장장이의 첫 칼', pow: 0.9, x: { enx: 2 }, from: 'zone:dawn', lore: '해밀 대장장이가 처음 두드린 칼. 못생겼다. 그래도 두드릴수록 는다.' },
-    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun' }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 달의 창이 곁에 서면 기가 산다.' }
+    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun', eng: { firstHit: 0.4 } }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 해가 뜨듯 첫 칼이 가장 밝다. 달의 창이 곁에 서면 기가 산다.' }
   },
   lance: {
-    heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 미납 장부는 강물에 떠내려갔다.' },
-    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 이제는 사이가 좋다.' },
+    heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, x: { eng: { toll: 0.25 } }, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 곁을 지나가려면 세를 내야 한다. 미납 장부는 강물에 떠내려갔다.' },
+    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 한 머리가 물면 다른 머리도 꼭 문다.' },
     volko:   { n: '선장의 갈고리 작살', pow: 1.05, x: { skill: 'harpoon' }, from: 'volko', lore: '볼코가 아버지에게 물려받아 배마다 걸어 당기던 작살. 빚은 안 딸려 왔다.' },
-    keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 밀린 품삯만큼 무겁다.' },
-    dawn:    { n: '먼동의 깃발', pow: 1.2, x: { lead: { at: 1.10 } }, from: 'duskking', lore: '먼동이 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 든다.' },
-    moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun' }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 해의 칼과 같은 쇠다. 떨어져 있으면 시무룩하다.' },
+    keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, x: { eng: { sunder: 0.06 } }, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 찍을수록 갑옷이 바위처럼 깨진다.' },
+    dawn:    { n: '먼동의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '먼동이 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
+    moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun', eng: { moonPhase: 0.15 } }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 달처럼 차고 기운다. 해의 칼과 떨어져 있으면 시무룩하다.' },
     finish:  { n: '마무리 창', pow: 1.0, x: { eng: { exec: 0.5 } }, from: 'zone:windy', lore: '다 쓰러져 가는 놈만 골라 깊이 찌르는 사냥꾼의 창. 막타 전문이다.' },
     wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' }
   },
   bow: {
-    shara:   { n: '샤라의 꼬리침 활', pow: 0.95, crit: 0.16, from: 'shara', lore: '구독료 받던 전갈 여왕의 꼬리로 시위를 걸었다. 급소만 골라 청구한다.' },
-    hagen:   { n: '가주 사냥꾼의 석궁', pow: 1.2, spd: -0.04, x: { rng: 1 }, from: 'hagen', lore: '사람을 번호로 부르던 사냥꾼 대장의 석궁.' },
-    harpy:   { n: '바람재 깃 활', pow: 0.9, spd: 0.10, from: 'zone:windy', lore: '하피 깃으로 살깃을 단 활. 바람재 바람을 타서 손이 바빠진다.' },
+    shara:   { n: '샤라의 꼬리침 활', pow: 0.95, crit: 0.16, x: { eng: { stackHit: 0.05 } }, from: 'shara', lore: '구독료 받던 전갈 여왕의 꼬리로 시위를 걸었다. 같은 놈에게 쏠수록 청구서가 불어난다.' },
+    hagen:   { n: '가주 사냥꾼의 석궁', pow: 1.2, spd: -0.04, x: { eng: { markHit: 0.12 } }, from: 'hagen', lore: '사람을 번호로 부르던 사냥꾼 대장의 석궁. 맞은 놈 등에 번호표가 붙는다.' },
+    harpy:   { n: '바람재 깃 활', pow: 0.9, spd: 0.10, x: { eng: { hitGauge: 0.15 } }, from: 'zone:windy', lore: '하피 깃으로 살깃을 단 활. 바람재 바람을 타서 손이 바빠진다. 가끔은 쉴 틈 없이 한 발 더.' },
     pierce:  { n: '꿰뚫는 활', pow: 0.95, x: { eng: { pierce: 0.6 } }, from: 'zone:desert', lore: '모래바람을 뚫으라고 만든 활. 화살이 앞사람에서 멈출 줄을 모른다.' },
     gale:    { n: '바람 매 활', pow: 0.85, x: { eng: { atkTick: 0.8 } }, from: 'zone:coast', lore: '매처럼 연달아 내리꽂는다. 시위가 식을 틈이 없다. 팔도 그렇다.' },
     final:   { n: '마지막 한 발', pow: 0.9, crit: 0.08, x: { eng: { critX: 0.5 } }, from: 'zone:mire', lore: '화살이 하나 남았을 때 쓰던 활. 그 한 발이 유난히 아프다.' }
   },
   wand: {
-    tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
+    tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
     king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 삼백 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
     morga:   { n: '역병 성의 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '역병을 피우던 향로. 이제는 적진 쪽으로만 연기를 전달한다.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
@@ -144,50 +144,63 @@ var UNIQ = {
     bell:    { n: '새벽 종 메이스', pow: 1.1, x: { dtype: 'holy', eng: { slay: { undead: 0.25, demon: 0.25 } } }, from: 'zone:end', lore: '어스름이 짙을 때마다 치던 종을 녹였다. 망자와 악마는 이 소리를 못 견딘다.' }
   },
   staff: {
-    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 주인도 자주 속인다.' },
-    orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { rng: 1 }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 한 칸 더 멀리 닿는다. 운세는 안 맞는다.' },
-    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, from: 'apostle', lore: '먼동이 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다.' },
+    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
+    orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { eng: { far: 0.05 } }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 멀리 있는 것일수록 정확히 잰다. 운세는 안 맞는다.' },
+    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '먼동이 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
-    lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, mpRegen: 0.004 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
+    lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, killMp: 0.08 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
     spark:   { n: '불티 지팡이', pow: 1.0, x: { eng: { splash: 0.4 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' }
   },
   heavy: {
-    bargan:  { n: '불목 흉갑', def: 1.2, res: 0.7, hp: 0.8, from: 'bargan', lore: '고개지기 바르간이 두르던 쇠판. 아버지 것이라 품이 크다. 아직 따뜻하다.' },
-    warden:  { n: '돌지기의 흉갑', def: 1.35, res: 0.3, spd: -0.06, from: 'warden', lore: '제 이름을 되찾은 돌지기가 벗어 준 돌 흉갑. 무겁고, 잘 안 깨진다.' },
-    gate:    { n: '첨탑 문의 빗장', def: 1.25, res: 0.9, from: 'gatekeeper', lore: '검은 첨탑의 문을 잠그던 빗장을 펴서 가슴에 댔다. 비밀번호는 필요 없다.' },
+    bargan:  { n: '불목 흉갑', def: 1.2, res: 0.7, hp: 0.8, x: { eng: { cover: 0.12 } }, from: 'bargan', lore: '고개지기 바르간이 두르던 쇠판. 아버지 것이라 품이 크다. 곁에 선 사람까지 덮는다. 아직 따뜻하다.' },
+    warden:  { n: '돌지기의 흉갑', def: 1.35, res: 0.3, spd: -0.06, x: { eng: { capHit: 0.5 } }, from: 'warden', lore: '제 이름을 되찾은 돌지기가 벗어 준 돌 흉갑. 무겁고, 세게 맞을수록 잘 안 깨진다.' },
+    gate:    { n: '첨탑 문의 빗장', def: 1.25, res: 0.9, x: { eng: { tauntT: 3 } }, from: 'gatekeeper', lore: '검은 첨탑의 문을 잠그던 빗장을 펴서 가슴에 댔다. 둘레의 적이 자꾸 이 문부터 두드린다.' },
     roen:    { n: '대공의 문장 갑옷', def: 1.1, res: 1.0, x: { lead: { def: 1.10 } }, from: 'roen', lore: '제 후계는 저라던 대공의 갑옷. 결국 막내가 물려받았다.' },
-    wyrm:    { n: '뼈용 비늘 갑옷', def: 1.2, res: 1.2, from: 'bonewyrm', lore: '뼈용에게 남아 있던 마지막 비늘들. 턱 밑의 것은 안 뽑았다.' },
+    wyrm:    { n: '뼈용 비늘 갑옷', def: 1.2, res: 1.2, x: { eng: { shieldLow: 0.25 } }, from: 'bonewyrm', lore: '뼈용에게 남아 있던 마지막 비늘들. 위태로울 때 턱 밑 비늘이 한 번 일어선다.' },
     mirror:  { n: '되받는 방패갑', def: 1.15, res: 0.6, x: { eng: { reflect: 0.25 } }, from: 'zone:stone', lore: '돌마루 석공들이 바위를 깎아 덧댄 갑옷. 맞은 것의 얼마쯤은 꼭 갚는다.' },
     wall:    { n: '마지막 성벽', def: 1.2, res: 0.8, x: { eng: { lone: 0.3 } }, from: 'zone:ash', lore: '무너진 변경 성채에서 끝까지 서 있던 사람의 갑옷. 혼자일수록 단단하다.' },
-    elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro' }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 막내가 곁에 서면 괜히 더 단단해진다.' },
+    elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro', eng: { guardAlly: 0.2 } }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 곁의 동생들이 맞을 매를 나눠 맞는다. 막내가 곁에 서면 괜히 더 단단해진다.' },
     heal:    { n: '아무는 비늘 갑옷', def: 1.1, res: 0.6, x: { eng: { hpRegen: 0.008 } }, from: 'zone:end', lore: '끝의 땅 용암 도마뱀 비늘로 엮었다. 긁혀도 금세 아문다. 좀 가렵긴 하다.' }
   },
   light: {
-    shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 입으면 발이 가볍다.' },
-    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가죽옷인데 돌처럼 단단하다.' },
-    basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다.' },
-    swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { mvm: 0.15 }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 날지는 못해도 걸음이 바람 같다.' },
-    young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro' }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
+    shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
+    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
+    basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
+    swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 파리 몇 마리가 아직 붙어 산다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
+    young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
     trick:   { n: '요술쟁이 망토', def: 0.85, res: 0.7, x: { eng: { eva: 0.15 } }, from: 'zone:windy', lore: '바람재 장터 요술쟁이의 망토. 맞을 때가 되면 가끔 자리에 없다.' },
     rage:    { n: '광전사의 가죽', def: 0.9, res: 0.4, x: { eng: { rage: 0.5 } }, from: 'zone:coast', lore: '해적들이 겁주려고 입던 가죽. 다칠수록 눈빛이 바뀐다. 입은 쪽이.' },
     post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '새벽 들판 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' }
   },
   robe: {
-    nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어진다.' },
-    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다.' },
+    nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, x: { eng: { wash: 0.03 } }, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어지고, 몸에 붙은 것은 물에 씻겨 나간다.' },
+    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
     ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.3, x: { skill: 'slow' }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
-    glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 여름에도 차다.' },
-    ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 가볍고, 조금 춥다.' },
+    glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
+    ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '첨탑 꼭대기에서 별빛을 받아 짠 로브. 죽은 별의 빛이라 그런지 빨리 온다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다. 물은 셀프.' },
     well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.008 } }, from: 'zone:isle', lore: '가온 섬 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' }
+  },
+  // 전설 손질: 무투가의 전설 (권갑 · 도복) — 그 지역의 적 · 깃술 조각 · 칼무덤에서
+  fist: {
+    mill:    { n: '돌절구 권갑', pow: 1.05, spd: 0.02, x: { eng: { grind: 0.8 } }, from: 'zone:dawn', lore: '무너진 방앗간의 돌절구를 깎아 낀 권갑. 세 번 찧으면 한 번은 꼭 빻인다. 그록은 아직 모른다.' },
+    tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '물비늘 해안 해녀들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
+    cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 위 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 칠 때마다 번개가 옆으로 튄다. 낀 사람은 머리가 좀 섰다.' },
+    ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' }
+  },
+  gi: {
+    wind:    { n: '바람재 띠 도복', def: 0.85, res: 0.7, spd: 0.05, x: { eng: { counter: 0.25 } }, from: 'zone:windy', lore: '바람재 고갯마루 도장의 띠 도복. 바람이 밀면 되밀라고 배웠다. 관장님은 일흔이다.' },
+    isle:    { n: '섬 절 도복', def: 0.9, res: 0.9, x: { eng: { healCrit: 0.3 } }, from: 'zone:isle', lore: '가온 섬 절에서 아침마다 마당을 쓸던 도복. 한 대 세게 칠 때마다 누군가 낫는다. 스님도 까닭은 모른다.' },
+    sand:    { n: '모래 수행자 도복', def: 0.95, res: 0.75, hp: 0.3, x: { eng: { ultCleanse: 0.1 } }, from: 'zone:desert', lore: '붉은 모래에서 고행하던 수행자가 벗어 둔 도복. 크게 한 번 털면 모래와 함께 나쁜 기운도 떨어진다.' },
+    spire:   { n: '파계승의 도복', def: 1.0, res: 0.6, x: { eng: { giant: 0.12 } }, from: 'zone:spire', lore: '첨탑에 큰 놈 잡으러 올라갔다가 내려오지 않은 파계승의 도복. 상대가 클수록 신이 난다.' }
   }
 };
 DS.UNIQ = UNIQ;
-// 2.1.0 에 더한 전설 (시험 t46 이 엔진에서 효과를 하나씩 확인한다)
+// 2.1.0 에 더한 전설 (엔진에서 효과를 하나씩 확인한다 — 전설 손질부터는 tools/legfx.js 가 모든 전설을 본다)
 DS.UNIQ_NEW = ['sword.oath', 'sword.thirst', 'sword.blood', 'sword.first', 'sword.sun', 'lance.moon', 'lance.finish', 'lance.wyrm', 'bow.pierce', 'bow.gale', 'bow.final',
   'wand.scale', 'wand.mercy', 'wand.bell', 'staff.echo', 'staff.lamp', 'staff.spark', 'heavy.mirror', 'heavy.wall', 'heavy.elder', 'heavy.heal',
-  'light.young', 'light.trick', 'light.rage', 'light.post', 'robe.star', 'robe.clear', 'robe.well'];
+  'light.young', 'light.trick', 'light.rage', 'light.post', 'robe.star', 'robe.clear', 'robe.well', 'fist.mill', 'fist.tide', 'fist.cloud', 'fist.ember', 'gi.wind', 'gi.isle', 'gi.sand', 'gi.spire'];
 var PAIR_NAME = { sun: ['해의 칼', '달의 창'], bro: ['맏이의 갑옷', '막내의 가죽옷'] };
 // 엔진 fx 칸 → 설명 글 (전설의 대표 효과 줄)
 var ENG_TXT = {
@@ -214,7 +227,47 @@ var ENG_TXT = {
   slay: function (v) { var ks = Object.keys(v); return (ks.indexOf('undead') >= 0 && ks.indexOf('demon') >= 0 ? '망자, 악마' : ks.join(', ')) + '에게 주는 피해 +' + pct(v[ks[0]]) + '%'; },
   bossDmg: function (v) { return '보스에게 주는 피해 +' + pct(v) + '%'; },
   teleRes: function (v) { return '예고된(붉은 칸) 기술로 받는 피해 −' + pct(v) + '%'; },
-  stRes: function (v) { return '중독, 둔화에 걸리는 시간 −' + pct(v) + '%'; }
+  stRes: function (v) { return '중독, 둔화에 걸리는 시간 −' + pct(v) + '%'; },
+  // 전설 손질: 전설마다의 대표 효과
+  flour: function (v) { return '기본 공격에 맞은 적은 3초 동안 주는 피해 −' + pct(v) + '%'; },
+  burnHit: function (v) { return '기본 공격이 ' + pct(v) + '% 확률로 화상을 입힌다'; },
+  killBlast: function (v) { return '쓰러뜨린 적이 터져 곁의 적에게 ' + pct(v) + '% 피해'; },
+  firstHit: function (v) { return '싸움마다 처음 치는 적에게 첫 기본 공격 피해 +' + pct(v) + '%'; },
+  toll: function (v) { return '곁에 붙은 적은 초마다 공격의 ' + pct(v) + '%만큼 피해를 낸다 (통행세)'; },
+  critTwin: function (v) { return '치명타가 나면 같은 적을 한 번 더 문다 (' + pct(v) + '% 피해)'; },
+  sunder: function (v) { return '기본 공격이 맞힌 적의 방어 −' + pct(v) + '% (8초, 5번까지 쌓인다)'; },
+  banner: function (v) { return '나와 2칸 안 우리 가주가 주는 피해 +' + pct(v) + '%'; },
+  moonPhase: function (v) { return '8초마다 달이 차고 기운다: 찰 때 주는 피해 +' + pct(v) + '%, 기울 때 받는 피해 −' + pct(v) + '%'; },
+  stackHit: function (v) { return '같은 적을 이어서 칠 때마다 기본 공격 피해 +' + pct(v) + '% (5번까지)'; },
+  markHit: function (v) { return '기본 공격이 맞힌 적에게 표식 (6초, 받는 피해 +' + pct(v) + '%)'; },
+  hitGauge: function (v) { return '기본 공격이 맞으면 ' + pct(v) + '% 확률로 게이지 +25'; },
+  quake: function (v) { return '기본 공격 네 번째마다 땅이 울려 곁의 적 모두에게 ' + pct(v) + '% 피해, 게이지 −10'; },
+  mpRefund: function (v) { return '기술을 쓰면 ' + pct(v) + '% 확률로 든 마나를 돌려받는다'; },
+  far: function (v) { return '멀리 있는 적일수록 주는 피해 +' + pct(v) + '% (한 칸마다, ' + pct(v * 5) + '%까지)'; },
+  mpDmg: function (v) { return '마나가 찰수록 주는 피해가 는다 (가득일 때 +' + pct(v) + '%)'; },
+  killMp: function (v) { return '적을 쓰러뜨리면 마나 ' + pct(v) + '% 회복'; },
+  cover: function (v) { return '곁에 선 우리 편이 받는 피해 −' + pct(v) + '%'; },
+  capHit: function (v) { return '한 번에 최대 HP의 15%가 넘는 피해는 넘는 몫을 ' + pct(v) + '% 덜 받는다'; },
+  tauntT: function (v) { return '싸우는 동안 8초마다 2칸 안의 적을 ' + (Math.round(v * 10) / 10) + '초 동안 도발한다'; },
+  shieldLow: function (v) { return 'HP가 40% 아래로 처음 떨어지면 최대 HP ' + pct(v) + '%의 보호막 (싸움마다 한 번)'; },
+  guardAlly: function (v) { return '2칸 안의 다른 가주가 받는 피해의 ' + pct(v) + '%를 대신 받는다'; },
+  killQuick: function (v) { return '적을 쓰러뜨리면 5초 동안 행동 소모 −' + pct(v) + '%'; },
+  stand: function (v) { return '제자리에 서 있을수록 받는 피해가 준다 (2초마다 −' + pm(v / 4) + '%, ' + pct(v) + '%까지)'; },
+  shed: function (v) { return '12초마다 허물을 벗어 다음에 받는 공격 ' + (v >= 1 ? '하나를 막는다' : '하나의 ' + pct(v) + '%를 막는다'); },
+  gaugeSap: function (v) { return '기본 공격이 맞힌 적의 게이지 −' + Math.round(v); },
+  hurtGauge: function (v) { return '맞을 때마다 게이지 +' + (Math.round(v * 10) / 10); },
+  wash: function (v) { return '싸우는 동안 8초마다 나쁜 상태를 씻고 HP ' + pm(v) + '% 회복'; },
+  manaShield: function (v) { return '받는 피해의 ' + pct(v) + '%를 HP 대신 마나로 받는다'; },
+  chillBack: function (v) { return '붙어서 때린 적을 ' + pct(v) + '% 확률로 둔화시킨다'; },
+  undying: function (v) { return '쓰러질 피해를 받으면 HP 1로 버티고 ' + (Math.round(v * 10) / 10) + '초 동안 맞지 않는다 (싸움마다 한 번)'; },
+  grind: function (v) { return '기본 공격 세 번째마다 한 번 더 친다 (' + pct(v) + '% 피해)'; },
+  knock: function (v) { return '기본 공격이 ' + pct(v) + '% 확률로 적을 한 칸 밀어내고 게이지 −10'; },
+  critChain: function (v) { return '치명타가 나면 번개가 곁의 적 둘에게 튄다 (' + pct(v) + '% 피해)'; },
+  rampUp: function (v) { return '싸움이 길어질수록 달아오른다 (5초마다 주는 피해 +' + pct(v) + '%, ' + pct(v * 6) + '%까지)'; },
+  counter: function (v) { return '붙어서 때린 적에게 ' + pct(v) + '% 확률로 되친다 (60% 피해)'; },
+  ultCleanse: function (v) { return '필살기를 쓰면 3칸 안 우리 편의 나쁜 상태를 씻고 HP ' + pct(v) + '% 회복'; },
+  healCrit: function (v) { return '치명타가 나면 3칸 안 가장 다친 우리 편을 준 피해의 ' + pct(v) + '%만큼 고친다'; },
+  giant: function (v) { return '나보다 최대 HP가 많은 적에게 주는 피해 +' + pct(v) + '%'; }
 };
 // 장비 등급 이름표 (용병 등급 DS.GRADES 와 따로). 보통은 꼬리표를 달지 않는다
 DS.GEAR_GRADE = [null, { name: '보통', tag: '', col: '#efe6d0' }, null, null, { name: '유니크', tag: '유니크', col: '#b181e6' }, { name: '전설', tag: '전설', col: '#f0b64a' }];
@@ -352,6 +405,10 @@ DS.gearRepair = function (id) {
 };
 DS.gearGrade = function (id) { var g = DS.gear(id); return g ? g.grade : 0; };
 
+// 전설 손질에서 더한 엔진 fx 칸 (점수 · 시험이 읽는다)
+var LEG_FX = ['flour', 'burnHit', 'killBlast', 'firstHit', 'toll', 'critTwin', 'sunder', 'banner', 'moonPhase', 'stackHit', 'markHit', 'hitGauge', 'quake', 'mpRefund', 'far', 'mpDmg', 'killMp', 'cover', 'capHit', 'tauntT',
+  'shieldLow', 'guardAlly', 'killQuick', 'stand', 'shed', 'gaugeSap', 'hurtGauge', 'wash', 'manaShield', 'chillBack', 'undying', 'grind', 'knock', 'critChain', 'rampUp', 'counter', 'ultCleanse', 'healCrit', 'giant'];
+DS.LEG_FX = LEG_FX;
 // 효과 환산 점수: "기본형(A) ≈ 그 레벨 눈금 × 10" 을 지키면서 옵션·강화·특수 효과를 실제 효과만큼 얹는다 (autoEquip·비교용)
 //   ch 를 주면 그 사람의 레벨·병과로 잰다 (맞지 않는 계열의 깎임 — 2.6.0 −50%, 옵션 수치도 — 이 든다). 없으면 지금 부대 레벨·깎임 없음
 DS.gearScore = function (g, ch) {
@@ -365,6 +422,7 @@ DS.gearScore = function (g, ch) {
     if ((e = f.eng)) s += (e.slay ? e.slay.undead * 16 : 0) + (e.hitSt ? ((e.hitSt.slow || 0) + (e.hitSt.poison || 0)) * 16 : 0) + (e.reflect || 0) * 20 + (e.killGauge || 0) * 0.15 + (e.teleRes || 0) * 20 + (e.bossDmg || 0) * 40 + (e.stRes || 0) * 6 + (e.mpRegen || 0) * 300
       + (e.killDrain || 0) * 250 + (e.pierce || 0) * 10 + (e.splash || 0) * 12 + (e.echo || 0) * 40 + (e.lone || 0) * 12 + (e.exec || 0) * 8 + (e.rage || 0) * 10 + (e.critX || 0) * 8 + (e.goldUp || 0) * 6
       + (e.healUp || 0) * 10 + (e.hpRegen || 0) * 600 + (e.killHp || 0) * 60 + (e.eva || 0) * 30 + (e.ultUp || 0) * 8 + (e.atkTick ? (1 - e.atkTick) * 40 : 0) + (e.immune ? 4 : 0) + (e.pair ? 3 : 0) - (e.curse || 0) * 800;
+      for (var nk = 0; nk < LEG_FX.length; nk++) if (e[LEG_FX[nk]]) s += 4;      // 전설 손질의 대표 효과: 하나에 4점 (특성 · 기술 덤과 비슷하게)
   }
   return Math.round(s * 10) / 10;
 };
