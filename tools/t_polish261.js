@@ -103,7 +103,7 @@ module.exports = async (page, shot, L, env) => {
   await L.closeAll(page);
   // 글 표(의식 · 넘기기 · 가계 · 훈수 · 그림자 …)를 통째로 훑는다 — 남아도 되는 것은 먼동을 부르는 말과 사냥꾼 대장뿐
   c = await ev(() => { var hits = [], seen = [], skip = { G: 1, NOTES: 1, ui: 1, Audio: 1, OnlineBE: 1, Online: 1 };
-    (function walk(o, p, d) { if (o == null || d > 7) return; if (typeof o === 'string') { var t = o.replace(/대장간|대장장이/g, ''); if (/대장/.test(t)) hits.push(p + ': ' + o.slice(0, 60)); return; } if (typeof o !== 'object' || (typeof Node !== 'undefined' && o instanceof Node) || seen.indexOf(o) >= 0) return; seen.push(o); if (seen.length > 60000) return;
+    (function walk(o, p, d) { if (o == null || d > 7) return; if (typeof o === 'string') { var t = o.replace(/대장간|대장장이|초대장/g, ''); if (/대장/.test(t)) hits.push(p + ': ' + o.slice(0, 60)); return; } if (typeof o !== 'object' || (typeof Node !== 'undefined' && o instanceof Node) || seen.indexOf(o) >= 0) return; seen.push(o); if (seen.length > 60000) return;
       var ks; try { ks = Object.keys(o); } catch (x) { return; } for (var i = 0; i < ks.length; i++) { if (d === 0 && skip[ks[i]]) continue; var v; try { v = o[ks[i]]; } catch (x) { continue; } walk(v, p + '.' + ks[i], d + 1); } })(DS, 'DS', 0);
     return hits; });
   const okDj = /사냥꾼 대장|대장이 안 가셨다|들어가 보겠습니다… 대장|대장이 아직 안에 계신다|대장이 내게 맡기셨다|대장도 우리가 데리고|동짓날입니다, 대장/;
