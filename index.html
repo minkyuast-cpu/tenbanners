@@ -5893,6 +5893,44 @@ html body #app#app #stdrage.warn { border-color: #ffb347; color: #ffe1b0; }
 html body #app#app #stdrage.hot { border-color: #ff4d6d; color: #ffd0d8; background: rgba(60, 6, 16, .88); animation: stdRageP 1.1s ease-in-out infinite; }
 @keyframes stdRageP { 50% { box-shadow: 0 0 10px 1px rgba(255, 60, 90, .55); } }
 @media (prefers-reduced-motion: reduce) { html body #app#app #stdrage.hot { animation: none; } }
+
+/* 2.10.1 남은 해: 노년 연출 (흐려지는 얼굴 + 모래시계) · 가문 칸과 꼬리표의 남은 해 */
+.cine.ck-elder { --fc: #b9b2a6; --cr: linear-gradient(180deg, #4a4540, #2a2622); }
+.cine.ck-elder .celd .spr, .cine.ck-elder .celd canvas, .cine.ck-elder .celd img { filter: grayscale(.55) sepia(.25); animation: cnEldF 3.2s ease-in-out .6s both; }
+.cine .cag { position: relative; display: grid; justify-items: center; gap: 2px; align-self: center; color: #e9dfc8; animation: cnPop .5s cubic-bezier(.2, .9, .3, 1.25) .35s both; }
+.cine .cag b { font: 800 30px/1 var(--f-head, inherit); text-shadow: 0 2px 0 #000; }
+.cine .cag small { font: 600 12px/1 var(--f-ui); opacity: .8; }
+.cine .cag.hot b { color: #ff9c86; }
+.cine .cagg { position: relative; display: block; width: 34px; height: 46px; border-top: 3px solid #c9a96a; border-bottom: 3px solid #c9a96a; }
+.cine .cagt, .cine .cagb { position: absolute; left: 4px; right: 4px; height: 18px; background: rgba(255, 240, 210, .12); }
+.cine .cagt { top: 1px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.cine .cagb { bottom: 1px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cine .cagt::after, .cine .cagb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; background: #e2c27a; }
+.cine .cagt::after { top: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: cnSandT 3s linear .6s both; }
+.cine .cagb::after { top: auto; height: 100%; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform-origin: bottom; animation: cnSandB 3s linear .6s both; }
+.cine .cags { position: absolute; left: 50%; top: 19px; width: 2px; height: 10px; margin-left: -1px; background: #e2c27a; animation: cnSandS .5s linear .6s 6 both; }
+.cine.calm .celd .spr, .cine.calm .cagt::after, .cine.calm .cagb::after, .cine.calm .cags { animation: none; }
+@keyframes cnEldF { from { filter: none; } to { filter: grayscale(.55) sepia(.25); } }
+@keyframes cnSandT { from { transform: scaleY(1); transform-origin: bottom; } to { transform: scaleY(.25); transform-origin: bottom; } }
+@keyframes cnSandB { from { transform: scaleY(.15); } to { transform: scaleY(.85); } }
+@keyframes cnSandS { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }
+html body #app#app .hkf .hkag { position: absolute; left: 2px; bottom: 2px; z-index: 2; padding: 1px 4px; border-radius: 6px; font: 700 10px/1.2 var(--f-ui); font-style: normal; color: #f3e6cc; background: rgba(40, 34, 28, .92); border: 1px solid #b9a27a; pointer-events: none; }
+html body #app#app .hkf .hkag.hot { color: #ffd2c6; background: rgba(110, 30, 22, .95); border-color: #ff8a70; animation: hkagP 1.6s ease-in-out infinite; }
+@keyframes hkagP { 50% { box-shadow: 0 0 8px rgba(255, 120, 90, .8); } }
+.agk.old.hot { color: #ffd2c6; background: rgba(120, 32, 24, .9); border-color: #ff8a70; }
+.lgod .agleft { margin-left: 4px; font-style: normal; font-weight: 700; color: #f0c48a; }
+.lgod .agleft.hot { color: #ff9c86; }
+
+/* 2.10.1 일괄 방출 */
+#hjbar .bselb { float: right; margin-top: -2px; }
+.bselbar { display: grid; gap: 6px; margin: 2px 0 6px; }
+.bqrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.bpick .brow { cursor: pointer; }
+.bpick .brow .bck { flex: none; width: 18px; height: 18px; margin-right: 6px; border-radius: 4px; border: 2px solid var(--line, #6b5f4a); }
+.bpick .brow.on { background: rgba(170, 52, 40, .18); box-shadow: inset 3px 0 0 #d2553f; }
+.bpick .brow.on .bck { border-color: #e06a50; background: #d2553f; box-shadow: inset 0 0 0 3px rgba(20, 10, 8, .85); }
+.bpick .brow.no { opacity: .45; cursor: default; }
+.bselgo { position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 0 4px; background: linear-gradient(180deg, transparent, var(--ink, #15110d) 30%); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -6909,10 +6947,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '2.10.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '7.8.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '2.10.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '7.8.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '2.10.1', date: '2026-11-29', tag: '변경', title: '남은 해',
+    lead: '죽음이 다가오면 미리 알 수 있습니다. 막사의 사람을 여럿 골라 한 번에 내보낼 수 있습니다. 합일해도 수명은 늘지 않습니다.',
+    items: [
+      ['새로', '남은 해가 10년 아래로 내려가 노년이 되면 모래시계 연출과 함께 남은 해를 알려 줍니다. 5년, 3년, 1년이 남았을 때 다시 알립니다.'],
+      ['새로', '노년인 사람은 남은 해가 꼬리표와 가문 카드의 초상에 늘 보입니다. 3년 이하면 붉게 깜빡입니다.'],
+      ['새로', '막사에 「여러 명 방출」이 생겼습니다. 사람을 눌러 고르거나 등급, 가문 없는 이 단추로 한 무리를 한 번에 고릅니다. 잠근 사람은 고를 수 없습니다.'],
+      ['변경', '합일해도 대표의 수명이 늘지 않습니다. 이미 늘어난 수명은 그대로 둡니다.']
+    ] },
   { ver: '2.10.0', date: '2026-11-28', tag: '변경', title: '제 얼굴의 전설',
     lead: '전설 장비마다 그림과 효과가 모두 달라졌습니다. 병과마다 낄 수 있는 장비 계열도 둘 이상으로 늘었습니다.',
     items: [
@@ -8454,7 +8500,7 @@ DS.unionOf = function () { return null; };
 DS.unionName = function () { return ''; };
 DS.fuseState = function (save, fam) { return { done: false, have: [], miss: [], low: [], ok: false }; };
 DS.FUSE_HX = 1000;
-DS.FUSE_LS = 30; DS.FUSE_LS_MAX = 80;      // 2.2.9: 합일한 넋은 오래 산다 — 대표의 수명이 30년에 흡수된 두 가주의 남은 해를 더한 만큼 늘어난다 (많아야 80년, 나이는 그대로)
+DS.FUSE_LS = 0; DS.FUSE_LS_MAX = 0;      // 2.10.1: 합일해도 수명은 그대로다 (2.2.9 의 「수명 +30년에 두 사람의 남은 해」는 없앴다 · 이미 늘어난 수명은 건드리지 않는다)
 DS.houseCmp = function (a, b) { return (+(b && b.hx) || 0) - (+(a && a.hx) || 0) || DS.hRank(b) - DS.hRank(a) || (a ? a.id : 0) - (b ? b.id : 0); };      // 공훈 → 계급 → 합류 차례
 DS.houseOrd = function (a, b) { return DS.hRank(b) - DS.hRank(a) || (a ? a.id : 0) - (b ? b.id : 0); };      // 2.2.3: 보이는 차례 (부대 격자 · 칩 줄 · 결과 창) — 공훈 계급 → 합류 차례. 싸울 때마다 바뀌는 공훈 점수로는 줄을 섞지 않는다
 DS.houseSort = function (save, list) { return (list || DS.charList(save)).slice().sort(DS.houseOrd); };
@@ -8477,11 +8523,8 @@ DS.fzWakeTick = function (save) {
   if (out.length) save.fzWake = (save.fzWake || []).concat(out).filter(function (k, i, a) { return a.indexOf(k) === i; });
   return out;
 };
-DS.fuseLsGain = function (save, who, repId) {      // 미리 보기: 대표가 받는 수명 (년)
-  var hp = DS.heroPs(save), H = DS.fuseRep(save, who, repId), add = 0;
-  (who || []).forEach(function (w) { if (!w || DS.whoHouse(save, w) === H || !DS.ageLife) return; var L0 = DS.ageLife(save, w === hp ? save.chars[save.hero] : w); if (L0 && L0.left != null) add += Math.max(0, Math.round(L0.left)); });
-  return Math.min(DS.FUSE_LS_MAX, DS.FUSE_LS + add);
-};
+DS.fuseLsGain = function () { return 0; };      // 2.10.1: 합일로 수명이 늘지 않는다
+
 // 합일: ids = 사람 열쇠 셋 (가주). opt.rep = 대표 가문 번호. 돌려주는 것: 대표 가주. DS.lastFuse = { ids, who, names, rep, repWho, gone: [{ cls, name, hid }] … }
 DS.fuse = function (save, ids, opt) {
   ids = (ids || []).slice(); opt = opt || {};
@@ -8492,11 +8535,6 @@ DS.fuse = function (save, ids, opt) {
   var trio = [names[ri]].concat(names.filter(function (n, i) { return i !== ri; }));
   rw.L = Math.max(DS.pL(rw), 71); rw.exp = 0; rw.fz = 1; rw.fu3 = trio.slice(); rw.fuG = gen;
   if (H) H.dae = gen;      // 2.6.4: 대표 가문은 이번 세대 동안 「大 ○○ 가문」
-  // 두 넋의 남은 해: 대표의 수명이 FUSE_LS(30)년에 흡수된 두 가주가 살 해를 더한 만큼 는다 (수명 +N년 — 나이는 그대로). 맹주는 대장 줄(ch.ls)에, 가주는 그 사람(m.ls)에
-  var lsAdd = 0; who.forEach(function (w, i) { if (i === ri || !DS.ageLife) return; var e = w === hp ? save.chars[save.hero] : w, L0 = DS.ageLife(save, e); if (L0 && L0.left != null) lsAdd += Math.max(0, Math.round(L0.left)); });
-  lsAdd = Math.min(DS.FUSE_LS_MAX, DS.FUSE_LS + lsAdd);
-  var re = rw === hp ? save.chars[save.hero] : rw;
-  if (lsAdd > 0 && re && +re.ls > 0) { re.ls = Math.round(+re.ls) + lsAdd; delete re.eld; var rp0 = re.pid && save.lin && save.lin.P && save.lin.P[re.pid]; if (rp0) rp0.ls = re.ls; }
   if (H) { if (DS.hAdd) DS.hAdd(save, H, DS.FUSE_HX); else H.hx = (+H.hx || 0) + DS.FUSE_HX; }
   var gone = [], z = save.fzShut = save.fzShut && typeof save.fzShut === 'object' && !Array.isArray(save.fzShut) ? save.fzShut : {};
   houses.forEach(function (h, i) {
@@ -8515,7 +8553,7 @@ DS.fuse = function (save, ids, opt) {
   DS.pSync(save);
   if (DS.sortieFix) { var hold = DS.sortieHold; DS.sortieHold = null; try { DS.sortieFix(save); } finally { DS.sortieHold = hold; } }
   if (DS.partySync) DS.partySync(save);
-  DS.lastFuse = { ls: lsAdd, ids: keys, who: who, names: names, trio: trio, id: keys[ri], name: '', union: null, mercsBack: 0, over: 0, rep: H ? H.id : 0, repCls: H ? H.cls : '', repWho: rw, repName: H ? DS.flagName(H.cls, save) : '', hx: H ? DS.FUSE_HX : 0, moved: 0, succ: [], gone: gone, gen: gen };
+  DS.lastFuse = { ls: 0, ids: keys, who: who, names: names, trio: trio, id: keys[ri], name: '', union: null, mercsBack: 0, over: 0, rep: H ? H.id : 0, repCls: H ? H.cls : '', repWho: rw, repName: H ? DS.flagName(H.cls, save) : '', hx: H ? DS.FUSE_HX : 0, moved: 0, succ: [], gone: gone, gen: gen };
   save.fuN2 = (+save.fuN2 || 0) + 1;
   return rw;
 };
@@ -11075,7 +11113,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 
-DS.AGE = { year: 600, adult: 15, elder: 10, elderMul: 0.95 };      // year: 게임 초 · adult: 성년 · elder: 수명까지 남은 해가 이 이하면 노년 (3.3.0: 덤의 해 bonus 는 없앴다 — 다시 부름은 열다섯 살로 온다)
+DS.AGE = { year: 600, adult: 15, elder: 10, elderMul: 0.95, warn: [1, 3, 5, 10] };      // 2.10.1 warn: 남은 해가 이 아래로 내려갈 때마다 알린다 (노년 10 → 5 → 3 → 1)      // year: 게임 초 · adult: 성년 · elder: 수명까지 남은 해가 이 이하면 노년 (3.3.0: 덤의 해 bonus 는 없앴다 — 다시 부름은 열다섯 살로 온다)
 DS.SEASONS = ['봄', '여름', '가을', '겨울'];
 // 용병 종류별 수명·합류 나이 (없는 종류는 사람). word: 자연사를 부르는 말
 DS.AGE_KIND = {
@@ -11152,6 +11190,11 @@ DS.ageLife = function (s, e) {
   var a = DS.ageOf(s, e), ls = e && e.ls || null;
   return { age: a, ls: ls, left: a != null && ls ? Math.max(0, ls - a) : null, stage: DS.ageStage(s, e), word: e && e.type && DS.AGE_KIND[e.type] && DS.AGE_KIND[e.type].word || '' };
 };
+// 2.10.1: 남은 해 경고 단계 — 남은 해 이상인 가장 작은 문턱 (넘지 않았으면 0)
+function warnAt(left) { var W = DS.AGE.warn || [DS.AGE.elder]; for (var i = 0; i < W.length; i++) if (left <= W[i]) return W[i]; return 0; }
+DS.ageWarnAt = warnAt;
+// 같은 사람에게 문턱마다 한 번: 처음(노년)이든 그 뒤든 사건 하나. e.eldW = 마지막으로 알린 문턱
+function warnEv(s, e, a) { if (!e.ls || a == null) return 0; var left = e.ls - a, w = left > 0 ? warnAt(left) : 0; if (!w || (e.eldW && w >= e.eldW)) return 0; var again = !!e.eldW; e.eldW = w; return { left: left, w: w, again: again }; }
 DS.ageMood = function (s, e) { return e && DS.ageStage(s, e) === 'elder' ? { k: 'elder', name: '노년', desc: '수명이 얼마 남지 않았다. 공격, 마공 −' + Math.round((1 - DS.AGE.elderMul) * 100) + '%' } : null; };
 
 // ── 성년 (미성년 자식은 가계도에만 있다: P.st 'young', P.ya = 용병이 될 때의 사양) ──
@@ -11198,13 +11241,17 @@ DS.ageCheck = function (s, at) {
   DS.charList(s).forEach(function (ch) {
     if (ch.vac || ch.down || ch.by == null) return;
     var a = DS.ageOf(s, ch), st = DS.ageStage(s, ch);
-    if (st === 'elder' && !ch.eld) { ch.eld = 1; var p = DS.linOf ? DS.linOf(s, ch) : null; evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, ev: p ? logE(s, 'elder', p.id) : null }); }
+    var p = DS.linOf ? DS.linOf(s, ch) : null, wv = ch.ls && a < ch.ls ? warnEv(s, ch, a) : 0;
+    if (st === 'elder' && !ch.eld) { ch.eld = 1; evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, left: wv ? wv.left : ch.ls - a, w: wv ? wv.w : DS.AGE.elder, ev: p ? logE(s, 'elder', p.id) : null }); }
+    else if (wv && wv.again) evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, left: wv.left, w: wv.w, again: 1 });      // 2.10.1: 남은 해 5 · 3 · 1
     if (ch.ls && a >= ch.ls) { ch.down = true; ch.nat = 1; }
   });
   s.mercs.slice().forEach(function (m) {
     if (m.by == null) return;
     var a = DS.ageOf(s, m), st = DS.ageStage(s, m), p = m.pid && s.lin && s.lin.P[m.pid];
-    if (st === 'elder' && !m.eld) { m.eld = 1; if (p && p.m === m.id) evs.push({ t: 'elder', mid: m.id, a: p.id, ev: logE(s, 'elder', p.id) }); }
+    var wm = m.ls && a < m.ls ? warnEv(s, m, a) : 0, inLin = !!(p && p.m === m.id), mine = inLin || !!(m.h || m.o);      // 2.10.1: 가계도에 없어도 가주 · 가문원이면 알린다 (막사의 사람은 꼬리표만)
+    if (st === 'elder' && !m.eld) { m.eld = 1; if (mine) evs.push({ t: 'elder', mid: m.id, a: inLin ? p.id : 0, left: wm ? wm.left : m.ls - a, w: wm ? wm.w : DS.AGE.elder, ev: inLin ? logE(s, 'elder', p.id) : null }); }
+    else if (wm && wm.again && mine) evs.push({ t: 'elder', mid: m.id, a: inLin ? p.id : 0, left: wm.left, w: wm.w, again: 1 });      // 2.10.1: 남은 해 5 · 3 · 1
     if (!(m.ls && a >= m.ls)) return;
     var name = (DS.mercCall ? DS.mercCall(m) : '') || m.n || '', kind = DS.mercKind(m), word = (DS.AGE_KIND[m.type] || {}).word || NAT;
     if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 지녔던 물건은 가방으로 (싸우다 쓰러진 것이 아니므로)
@@ -11263,7 +11310,7 @@ if (succ0) DS.linSucceed = function (s, chId, pick, opt) {
   var ch = s.chars[s.hero]; if (!ch) return evs;      // 4.0: 이은 이의 나이·수명은 linSucceed 가 그 부대원에게서 옮겨 놓았다 (⑬ 이면 대장 깃발이 바뀌었다)
   if (ch.by == null || !(+ch.ls > 0)) DS.ageNew(s, ch, 'cmd');
   ch.ls = DS.ageHeadLs(s, ch, ch.pid); ch.lsc = 1;      // 가주 수명 상한 (사람 범위)
-  if (DS.ageStage(s, ch) === 'elder') ch.eld = 1; else delete ch.eld;
+  if (DS.ageStage(s, ch) === 'elder') { ch.eld = 1; var a0 = DS.ageOf(s, ch); ch.eldW = a0 != null && ch.ls > a0 ? warnAt(ch.ls - a0) || DS.AGE.elder : DS.AGE.elder; } else { delete ch.eld; delete ch.eldW; }      // 2.10.1: 이은 이가 이미 노년이면 지금 단계는 알린 것으로 (다음 문턱부터)
   var p = ch.pid && s.lin.P[ch.pid]; if (p) { p.by = ch.by; p.ls = ch.ls; }
   return evs;
 };
@@ -11307,9 +11354,9 @@ DS.ageFix = function (s) {
     if (kind === 'merc' && e.ttl) { e.by = c.t - (15 + Math.floor(hsh(e.id, 51, 7) * 6)) * Y(); }      // 3.0.0 의 자식(이미 막사에서 싸우던 이)은 성년으로
   };
   DS.charList(s).forEach(function (ch) { if (ch.id !== s.hero && ch.pid == null && ch.by == null && ch.hp == null && ch.name == null) return;      // 4.0: 새 모양 깃발 줄에는 나이가 없다 (옛 줄은 DS.bnFix 가 사람 줄로 옮기기 전에 채운다)
-    fix(ch, ch.id === s.hero ? 'hero' : 'cmd'); if (ch.eld && DS.ageStage(s, ch) !== 'elder') delete ch.eld; if (ch.nat && !ch.down) delete ch.nat;
+    fix(ch, ch.id === s.hero ? 'hero' : 'cmd'); if (ch.eld && DS.ageStage(s, ch) !== 'elder') delete ch.eld; if (ch.eldW && DS.ageStage(s, ch) !== 'elder') delete ch.eldW; if (ch.nat && !ch.down) delete ch.nat;
     if (ch.id === s.hero && !ch.lsc && !ch.vac) { ch.ls = DS.ageHeadLs(s, ch, ch.pid, 90); ch.lsc = 1; } });      // ⑳ 이미 앉은 가주의 정해진 수명은 3.3.0 규칙(90) 그대로 — 72 는 대장이 되는 순간부터      // 3.3.0: 가주 수명 상한을 한 번 (깃발 자리 아홉은 손대지 않는다 — 4.0 으로)
-  (s.mercs || []).forEach(function (m) { fix(m, 'merc'); if (m.eld && DS.ageStage(s, m) !== 'elder') delete m.eld; });
+  (s.mercs || []).forEach(function (m) { fix(m, 'merc'); if (m.eld && DS.ageStage(s, m) !== 'elder') delete m.eld; if (m.eldW && DS.ageStage(s, m) !== 'elder') delete m.eldW; });
   var P = s.lin && s.lin.P;
   if (P) for (var k in P) {
     var p = P[k], e = p.st === 'live' ? (p.c ? s.chars[p.c] : p.m ? merc(s, p.m) : null) : null;
@@ -11694,7 +11741,7 @@ function personMerc(s, p, br, ch) {      // 사람 한 줄 → 부대원 (번호
   var m = { id: s.mnid++, type: br.type, g: br.g, o: 0, hp: 1, n: br.n, v: br.v, t: br.t, x: br.x, k: br.k, b: br.b, sn: br.sn || p.sn || '', sx: p.sx === 'f' ? 'f' : 'm', pid: p.id };
   ['q', 'bk', 'sv', 's', 'nk', 'ttl', 'pk'].forEach(function (k) { if (br[k] != null) m[k] = br[k]; });
   if (br.cast) { m.cast = br.cast; m.lk = 1; }
-  if (ch) { m.hp = ch.hp == null ? 1 : Math.max(0.01, Math.min(1, +ch.hp || 1)); if (ch.gr) m.gr = ch.gr; if (ch.eld) m.eld = 1; if (ch.by != null) { m.by = ch.by; m.ls = ch.ls; } }
+  if (ch) { m.hp = ch.hp == null ? 1 : Math.max(0.01, Math.min(1, +ch.hp || 1)); if (ch.gr) m.gr = ch.gr; if (ch.eld) m.eld = 1; if (ch.eldW) m.eldW = ch.eldW; if (ch.by != null) { m.by = ch.by; m.ls = ch.ls; } }
   if (m.by == null && p.by != null && isFinite(+p.by)) { m.by = +p.by; m.ls = +p.ls || 70; }
   if (m.by == null && DS.ageNew && s.cal) DS.ageNew(s, m, 'cmd', s.cal.t);      // 나이를 모르는 이: 번호 해시 (결정적)
   p.k = 'm'; p.c = 0; p.m = m.id; p.st = 'live'; p.type = m.type; p.g = m.g; p.n = m.n; p.sn = m.sn; p.gv = 1;
@@ -34254,6 +34301,8 @@ function famWarn(s, m) {
     return bits.length ? '<p class="mwarn">' + bits.join(', ') + '<br>방출하면 혼인이 끝나고 가문을 떠난다</p>' : '';
   } catch (e) { return ''; }
 }
+// 2.10.1 일괄 방출: 가족이 딸린 사람 수
+function famN(s, list) { var n = list.filter(function (m) { return !!famWarn(s, m); }).length; return n ? '<p class="mwarn">가족이 있는 사람 ' + n + '명<br>방출하면 혼인이 끝나고 가문을 떠난다</p>' : ''; }
 function fireWhy(m) { return m.cast ? '방출 불가: 자기 가문의 사람' : m.h ? '방출 불가: 가주' : !DS.isSb(m) ? '방출 불가: 맹주 집 사람' : m.lk ? '방출 불가: 잠김' : ''; }      // 2.2.0: 내보낼 수 있는 이는 막사의 사람뿐
 // 내보내기 확인 (하나든 여럿이든 같은 창). 확인 단추만 「내보낸다」
 function askFire(ids, done) {
@@ -34266,7 +34315,7 @@ function askFire(ids, done) {
   var its = list.filter(function (m) { return m.it && DS.ITEMS[m.it]; }).length, one = list.length === 1 ? list[0] : null;
   var q = overlay('<div class="result mfirebox"><h2>' + (one ? esc(josa(DS.mercCall(one), '을를')) + ' 방출할까?' : list.length + '명을 방출할까?') + '</h2>' +
     (one ? '<div class="mwho">' + gfM(one, 3, 'l') + '<span>' + mercLine(one) + '<small>함께한 전투 ' + (one.b || 0) + ', 처치 ' + (one.k || 0) + '</small></span></div>' : '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>') +
-    (its ? '<p class="mnote">장착한 물건 ' + its + '개: 가방으로</p>' : '') + (one ? famWarn(s, one) : '') +
+    (its ? '<p class="mnote">장착한 물건 ' + its + '개: 가방으로</p>' : '') + (one ? famWarn(s, one) : famN(s, list)) +
     '<p class="mwarn">되돌릴 수 없음</p><button class="btn red wide" id="yesFire">방출</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   var ids2 = list.map(function (m) { return m.id; });
   $('#yesFire', q).addEventListener('click', function () {
@@ -34669,7 +34718,7 @@ function fuRepBox(s, pick) {
     var on = c === R, w = who[i], dis = !!lock && c !== lock;
     h += '<button class="furbb' + (on ? ' on' : '') + '" data-furep="' + c.id + '"' + (dis ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="' + on + '" style="--fc:' + (DS.FLAG[c.cls] || '#c9a96a') + '">' + crestH(c, 22) + '<b>' + esc(hgShort(c)) + '</b><small>' + esc(c.id === s.hero ? '맹주' : (w.ttl || w.n || '')) + '</small><small>' + esc([fuAge(s, { role: c.id === s.hero ? 'hero' : 'bear', who: w }).replace(/, .*$/, ''), dft && c === dft && !lock ? '공훈 1위' : ''].filter(Boolean).join(', ')) + '</small>' + (on ? '<i class="furk">대표</i>' : '') + '</button>';
   });
-  h += '</div><ul class="fuout"><li class="up">' + crestH(R, 16) + '<span><b>' + esc(DS.flagName(R.cls, s)) + '</b> 가주가 8단 <b>' + esc(x.name || '') + '</b>에 오른다. 공훈 +' + fmtN(DS.FUSE_HX || 0) + ', 수명 +' + DS.fuseLsGain(s, who, R.id) + '년</span></li>' +
+  h += '</div><ul class="fuout"><li class="up">' + crestH(R, 16) + '<span><b>' + esc(DS.flagName(R.cls, s)) + '</b> 가주가 8단 <b>' + esc(x.name || '') + '</b>에 오른다. 공훈 +' + fmtN(DS.FUSE_HX || 0) + '. 수명은 그대로다</span></li>' +
     gone.map(function (c) { var w = who[hs.indexOf(c)]; return '<li class="dn">' + crestH(c, 16) + '<span><b>' + esc(DS.flagName(c.cls, s)) + '</b> 가주 ' + esc(josa(w.ttl || w.n || '', '은는')) + ' 흡수된다. 가문은 다음 세대까지 잠든다</span></li>'; }).join('') +
     '</ul><p class="hint sm">흡수된 가주의 장비는 가방으로 간다. 막사의 그 병과 사람은 기다린다</p></div>';
   return h;
@@ -35659,7 +35708,8 @@ function hgCell(s, ch, cls) {
   }
   var m = hgMeta(s, ch), b = m.b, L = b ? DS.pL(b) : ch.L, rk = DS.hRank(ch), dn = !!ch.down;
   var st = (m.hero ? ' lord' : '') + (dn ? ' down' : '') + (b ? '' : ' vac') + (m.pi >= 0 ? ' in' : b && !dn ? ' rest' : '');
-  var por = '<span class="hkf ' + DS.gfrCls(DS.gradeOfCh(s, ch), { lord: m.hero }) + '" data-gp="' + (m.hero ? 'c' + ch.id : b ? 'm' + b.id : '') + '">' + charSpr(ch, m.hero ? 4 : 3) + (dn ? '<i class="hkx">쓰러짐</i>' : '') + '</span>';
+  var ae = dn ? null : m.hero ? ch : b, ai = ae ? agInfo(ae) : null, ag = ai && ai.old && !ai.dead && ai.left != null ? '<i class="hkag' + (ai.left <= 3 ? ' hot' : '') + '" title="' + esc('남은 해 ' + ai.left + '년') + '">' + ai.left + '년</i>' : '';      // 2.10.1: 노년이면 초상에 남은 해
+  var por = '<span class="hkf ' + DS.gfrCls(DS.gradeOfCh(s, ch), { lord: m.hero }) + '" data-gp="' + (m.hero ? 'c' + ch.id : b ? 'm' + b.id : '') + '">' + charSpr(ch, m.hero ? 4 : 3) + ag + (dn ? '<i class="hkx">쓰러짐</i>' : '') + '</span>';
   var sot = dn || !b ? '' : m.hero ? '<span class="hkso lk" data-solord="1">출전</span>' : '<span class="hkso' + (m.pi >= 0 ? '' : ' rs') + '" role="button" data-sotg="' + ch.id + '" aria-pressed="' + (m.pi >= 0) + '" aria-label="' + esc(m.bn + (m.pi >= 0 ? ' 출전 중, 누르면 쉰다' : ' 쉬는 중, 누르면 출전')) + '">' + (m.pi >= 0 ? '출전' : '쉼') + '</span>';      // 2.2.8 출전 셋 · 2.6.0: 꼬리표가 곧 단추 (누르면 출전 ↔ 쉼)
   var foot = b ? xpBar(dn ? 0 : pFrac(b)) + '<span class="hkw">' + pwNum(m.pw, 'sm') + '</span>' : '<small class="hkv">' + (m.sb ? '막사의 같은 병과 ' + m.sb + '명' : '영웅관에서 모집') + '</small>';
   var gq = hgGear(s, ch, m.hero ? null : b, m.hero);
@@ -35700,10 +35750,27 @@ function fuNear(s) {
 }
 function heroFits(s, m) { var h = s.chars[s.hero]; return !!(h && DS.sbFits && DS.sbFits(h, m)); }      // 맹주 가문과 같은 병과 (가주로 설 가문은 없고, 맹주의 후계 후보)
 // 막사 목록 (부대 탭): 등급 → 레벨 순. 줄을 누르면 사람 창, 「교체」 = 같은 병과 가문의 가주 고르기, 「방출」
+// 2.10.1 일괄 방출: 막사에서 여럿을 골라 한 번에 내보낸다. BSEL = { 사람 번호: 1 } (고르는 중일 때만)
+var BSEL = null;
+function barPick(s, list, w) {
+  var ok = list.filter(function (m) { return !fireWhy(m); }), n = 0, gs = {}, lone = 0;
+  ok.forEach(function (m) { if (BSEL[m.id]) n++; gs[m.g || 0] = (gs[m.g || 0] || 0) + 1; if (!(DS.sbHome && DS.sbHome(s, m)) && !heroFits(s, m)) lone++; });
+  for (var k in BSEL) if (!ok.some(function (m) { return m.id === +k; })) delete BSEL[k];
+  var qk = Object.keys(gs).map(Number).sort(function (a, b) { return a - b; }).map(function (g) { var G0 = DS.GRADES[g]; return G0 ? '<button class="btn small bq" data-bq="g' + g + '">' + esc(G0.name) + ' ' + gs[g] + '</button>' : ''; }).join('') +
+    (lone ? '<button class="btn small bq" data-bq="lone">가문 없는 이 ' + lone + '</button>' : '') + (n ? '<button class="btn small bq" data-bq="none">모두 풀기</button>' : '');
+  return '<div class="bselbar"><p class="hint sm">내보낼 사람을 누른다. 잠근 사람과 내보낼 수 없는 사람은 고를 수 없다. 단추는 그 무리를 한 번에 고르거나 푼다.</p><div class="bqrow">' + qk + '</div></div>' +
+    '<div class="bar2 bpick">' + list.map(function (m) {
+      var why = fireWhy(m), on = !why && BSEL[m.id], hm = DS.sbHome ? DS.sbHome(s, m) : null;
+      return '<div class="row pr2 brow' + (on ? ' on' : '') + (why ? ' no' : '') + '"' + (why ? ' aria-disabled="true"' : ' data-bpick="' + m.id + '" role="checkbox" aria-checked="' + !!on + '"') + '><i class="bck" aria-hidden="true"></i>' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (why ? '<i class="tg dn">' + esc(why.replace('방출 불가: ', '')) + '</i>' : hm ? '<i class="tg">' + esc(hgShort(hm)) + '</i>' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + (m.it && DS.ITEMS[m.it] ? '<i class="tg">물건</i>' : '') + '</small></div></div>';
+    }).join('') + '</div>' +
+    '<div class="bselgo"><button class="btn red" data-bgo="1"' + (n && w !== 'battle' ? '' : ' disabled') + '>' + (n ? n + '명 방출' : '고른 사람 없음') + '</button><button class="btn" data-bend="1">그만</button></div>';
+}
 function barList(s) {
   var list = DS.barracks(s).slice().sort(function (a, b) { return (b.g || 0) - (a.g || 0) || DS.pL(b) - DS.pL(a) || a.id - b.id; }), w = bnWhere();
   var h = '<h4 class="fam" id="hjbar">막사 <i class="own">' + list.length + ' / ' + DS.MERC_MAX + '명</i></h4><p class="hint sm">' + esc('싸우지 않는다. 같은 병과 가주가 얻는 경험치의 ' + Math.round((DS.BAL.sbShare || 0) * 100) + '%를 함께 얻는다. 같은 병과 가문이 비면 저절로 가주가 된다.') + '</p>';
-  if (!list.length) return h + '<p class="hint dimh">비어 있다. 영웅관에서 모집한 사람이 여기서 기다린다</p>';
+  if (!list.length) { BSEL = null; return h + '<p class="hint dimh">비어 있다. 영웅관에서 모집한 사람이 여기서 기다린다</p>'; }
+  if (BSEL) return h + barPick(s, list, w);
+  if (list.filter(function (m) { return !fireWhy(m); }).length > 1) h = h.replace('</h4>', '<button class="btn small bselb" data-bsel="1">여러 명 방출</button></h4>');      // 2.10.1 일괄 방출
   return h + '<div class="bar2">' + list.map(function (m) {
     var hm = DS.sbHome ? DS.sbHome(s, m) : null, pw = hm ? DS.flagPower(s, hm, m) : 0, cant = !hm || w === 'battle', curB = hm ? DS.bearer(s, hm) : null, d = hm && curB ? pw - DS.flagPower(s, hm, curB) : 0;      // 2.6.0: 가주가 되면의 전투력과 지금 가주와의 차이를 줄에서 바로 — 「가주로」 한 번에 바꾼다
     return '<div class="row pr2 brow" data-info="' + m.id + '">' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (hm ? '' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + '</small></div>' +
@@ -35735,6 +35802,15 @@ function partyClick(e, o) {
   var t = e.target, b, s = G.save;
   if (t.closest('[data-gohall]')) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return true; } A('tap'); mercShop(); return true; }
   if (t.closest('[data-fire]')) return true;      // 방출: 문서 손잡이(askFire)가 받는다
+  if (t.closest('[data-bsel]')) { A('tap'); BSEL = {}; o.draw(); return true; }      // 2.10.1 일괄 방출: 고르기 시작
+  if (BSEL && t.closest('[data-bend]')) { A('cancel'); BSEL = null; o.draw(); return true; }
+  if (BSEL && (b = t.closest('[data-bpick]'))) { A('tap'); var pk = +b.dataset.bpick; if (BSEL[pk]) delete BSEL[pk]; else BSEL[pk] = 1; o.draw(); return true; }
+  if (BSEL && (b = t.closest('[data-bq]'))) {
+    var qv = b.dataset.bq, pool = DS.barracks(s).filter(function (m) { return !fireWhy(m); }), grp = qv === 'none' ? [] : pool.filter(function (m) { return qv === 'lone' ? !(DS.sbHome && DS.sbHome(s, m)) && !heroFits(s, m) : 'g' + (m.g || 0) === qv; });
+    if (qv === 'none') BSEL = {}; else { var all1 = grp.every(function (m) { return BSEL[m.id]; }); grp.forEach(function (m) { if (all1) delete BSEL[m.id]; else BSEL[m.id] = 1; }); }
+    A('tap'); o.draw(); return true;
+  }
+  if (BSEL && t.closest('[data-bgo]')) { var ids = Object.keys(BSEL).map(Number); if (!ids.length) return true; A('tap'); askFire(ids, function () { BSEL = null; if (o.isConnected) o.draw(); }); return true; }
   if ((b = t.closest('[data-sbset]'))) { var sk = b.dataset.sbset.split(':'); if (+sk[1] && seatNow(+sk[1], +sk[0]) && o.isConnected) o.draw(); return true; }      // 2.6.0: 막사 줄의 「가주로」 — 고르기 창을 거치지 않고 바로 (다시 누르면 되돌릴 수 있어 묻지 않는다 · 태생이 다르면 한 번만 묻는다)
   if ((b = t.closest('.hgm [data-info], .hkk [data-info], .bar2 [data-info]'))) { A('tap'); mercInfo(+b.dataset.info, o); return true; }
   if (t.closest('[data-hinfo]')) { A('tap'); heroInfo(o); return true; }
@@ -35957,12 +36033,12 @@ function tabHelp() {
       '<b>가주는 제 모습과 능력치로 싸우고, 기술만 가문의 것을 쓴다.</b> 태생 병과가 가문과 맞으면 기술을 제대로 살린다.',
       '<b>합일</b>: 맹세의 깃대가 있으면 교회에서 <b>서로 다른 세 가문의 가주</b>(맹주 포함, 7단 Lv10) 셋을 고른다. 가문원과 막사의 사람은 합일하지 않는다. 「합체!」는 안 외쳐도 된다.',
       '셋 가운데 <b>대표 가문</b>을 고른다. 처음은 공훈이 가장 큰 곳이고, 맹주가 들면 맹주 가문으로 정해진다. 대표의 가주가 그 가문의 8단에 올라 레벨 70을 넘어 자라고, 공훈 +' + DS.FUSE_HX + '을 받는다. 사람, 장비, 나이, 배우자는 그대로다.',
-      '나머지 두 가주는 대표에게 <b>흡수</b>된다. 가계도에는 합일로 남고, 든 장비는 가방으로 간다. 대표의 수명은 30년에 두 사람의 남은 해를 더한 만큼 늘어난다 (많아야 ' + DS.FUSE_LS_MAX + '년).',
+      '나머지 두 가주는 대표에게 <b>흡수</b>된다. 가계도에는 합일로 남고, 든 장비는 가방으로 간다. 합일해도 대표의 수명은 늘지 않는다.',
       '흡수된 두 가문은 <b>이번 세대가 끝날 때까지 잠든다</b>. 영웅관에서 그 병과가 나와도 열리지 않고, 막사의 그 병과 사람은 기다린다. 다음 세대의 장을 열면 깨어나 영웅관에서 다시 열 수 있다. 선 가문이 셋 밑으로 줄면(더 합일할 수 없으면) 일찍 깨어난다.',
       '8단부터는 가문마다 제 윗길(8, 9, 10단)이다. 대표 기술 하나가 바뀌고, 9단과 10단에 고유 기술을 하나씩 익히며, 필살기도 윗길의 것으로 쓴다.',
       '8단 위의 가주가 쓰러지면 그대로 떠난다. 영웅 모집권 10장을 남긴다. 다음 가주는 제 단으로 서고 8단을 잇지 않는다.',
       '합일의 대표 가문은 그 세대 동안 이름 앞에 <b>大</b>가 붙는다. 大 가문의 가주는 합일하지 않아도 7단 Lv10 뒤에 8단으로 자란다. 8단 가주를 잃어도 다음 가주가 다시 8단에 오를 수 있다.',
-      '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다. 늘어난 수명은 그대로다.',
+      '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
       '<b>바닥 없는 갱도</b>는 돌마루 고원 동남쪽에 있고 5단부터 들어간다. 층은 끝이 없다. 깬 층은 몇 번이고 다시 들어가 키를 다진다. 입구에서 「같은 층 다시」, 「다음 층 도전」을 고르거나 층을 직접 고른다. 이기면 결과 창에서 곧장 다음 층이나 같은 층으로 간다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장.',
       '<b>권장</b> 레벨은 열에 여덟 넘게 이기고 쓰러지는 이가 하나 이하인 부대 평균이다. 평균이 권장보다 낮으면 「권장 미달」, 이길 확률이 반도 안 되면 「위험」, 넉넉하면 「여유」로 보인다.',
@@ -35978,8 +36054,8 @@ function tabHelp() {
     ['나이', 0, [
       '모두 함께 나이를 먹는다. 1배속으로 10분이 한 해다.',
       '나이는 인물 정보 위쪽에 크게, 목록과 가문 카드에 작게 표시된다.',
-      '늙으면 <b>노년</b> 표시가 붙고 공격과 마공이 조금 줄어든다. 15살이 안 된 아이는 <b>어린</b>, 72살을 넘기면 <b>장수</b> 표시가 붙는다.',
-      '수명은 아무도 모른다. 노년이 다가오면 후계를 미리 정해 두자. 인수인계는 살아 있을 때 한다.',
+      '남은 해가 10년 아래로 내려가면 <b>노년</b>이 된다. 남은 해가 표시되고, 공격과 마공이 조금 줄어든다. 15살이 안 된 아이는 <b>어린</b>, 72살을 넘기면 <b>장수</b> 표시가 붙는다.',
+      '수명은 노년이 되기 전까지 아무도 모른다. 노년이 되면, 그리고 남은 해가 5년, 3년, 1년이 되면 알려 준다. 그 사이에 후계를 정해 두자. 인수인계는 살아 있을 때 한다.',
       '<b>맹주 넘기기</b>: 맹주 인물 정보 맨 아래에서, 살아 있는 맹주가 자리를 넘길 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
     ['세계', 0, [
       '<b>사람은 두 번 죽는다.</b> 숨이 멎을 때 한 번, 아무도 그 이름을 부르지 않을 때 또 한 번.',
@@ -36051,7 +36127,7 @@ function agBadges(ent, big) {
   var a = agInfo(ent); if (!a) return '';
   var lg = !a.dead && DS.ageLong && lgTry(function () { return DS.ageLong(ent, G.save); });
   return '<span class="agb' + (big ? ' big' : '') + (a.old ? ' old' : '') + (a.young ? ' yg' : '') + '"><b class="num">' + a.y + '</b><small>살</small>' +
-    (a.old ? '<i class="agk old">' + esc(AGL().elderWord || '노년') + '</i>' : '') + (a.young ? '<i class="agk yg">' + esc(pst('young', '어린')) + '</i>' : '') + (lg ? '<i class="agk lg">' + esc(pst('long', '장수')) + '</i>' : '') + '</span>';
+    (a.old ? agOld(a) : '') + (a.young ? '<i class="agk yg">' + esc(pst('young', '어린')) + '</i>' : '') + (lg ? '<i class="agk lg">' + esc(pst('long', '장수')) + '</i>' : '') + '</span>';
 }
 function tabPeople() {
   var s = G.save, hero = heroCh(); if (!hero) return '';
@@ -36320,6 +36396,7 @@ function wedTipTick() {
 var TABS = [['party', '부대', tabParty], ['people', '인물', tabPeople], ['bag', '가방', tabBag], ['map', '지도', tabMap], ['online', '현황', function () { return DS.Online ? DS.Online.tab() : '<p class="hint">여기서는 현황이 안 보입니다.</p>'; }], ['help', '도움말', tabHelp], ['opt', '설정', tabOpt]];      // r4 online: 모험가 현황 (online.js)
 var TAB_IC = { party: 'party', people: 'people', bag: 'bag', map: 'map', online: 'online', help: 'help', opt: 'settings' };
 DS.openMenu = function (tab) {
+  BSEL = null;      // 2.10.1: 창을 새로 열면 일괄 방출 고르기는 풀린다
   var cur = tab || 'party';
   if (cur === 'bag') { var bmn0 = document.getElementById('bMenu'); if (bmn0) bmn0.classList.remove('newdot'); G.bagNew = false; }
   var o = sheet('', function () {
@@ -37230,9 +37307,11 @@ function agTag(ent) {      // r16 person: 「31살」 + 노년 · 어린 · 장�
   var a = agInfo(ent); if (!a) return '';
   var lg = !a.dead && DS.ageLong && lgTry(function () { return DS.ageLong(ent, G.save); });
   return ' <i class="agt' + (a.old ? ' old' : '') + (a.young ? ' yg' : '') + '"' + (a.old ? ' title="' + esc(AGL().elderTitle || '노년') + '"' : '') + '>' + agWord(a) + '</i>' +
-    (a.old && !a.dead ? '<i class="agk old">' + esc(AGL().elderWord || '노년') + '</i>' : '') + (a.young ? '<i class="agk yg">' + esc(pst('young', '어린')) + '</i>' : '') + (lg ? '<i class="agk lg">' + esc(pst('long', '장수')) + '</i>' : '');
+    (a.old && !a.dead ? agOld(a) : '') + (a.young ? '<i class="agk yg">' + esc(pst('young', '어린')) + '</i>' : '') + (lg ? '<i class="agk lg">' + esc(pst('long', '장수')) + '</i>' : '');
 }
-function agTxt(ent) { var a = agInfo(ent); return a ? agWord(a) + (a.old ? ', ' + (AGL().elderWord || '노년') : '') : ''; }
+function agTxt(ent) { var a = agInfo(ent); return a ? agWord(a) + (a.old ? ', ' + (AGL().elderWord || '노년') + (a.left != null && !a.dead ? ', 남은 해 ' + a.left + '년' : '') : '') : ''; }
+// 2.10.1: 노년 꼬리표에 남은 해 (3년 이하면 붉게)
+function agOld(a) { var hot = a.left != null && a.left <= 3; return '<i class="agk old' + (hot ? ' hot' : '') + '" title="' + esc(AGL().elderTitle || '노년') + '">' + (a.left != null && !a.dead ? '남은 해 ' + a.left + '년' : esc(AGL().elderWord || '노년')) + '</i>'; }
 // 지휘관 창·용병 정보의 한 줄: 나이 · 단계 (남은 해는 숫자로 보이지 않는다 — 사람마다 다르고, 노년이 신호다)
 function agRow(ent) {
   var a = agInfo(ent); if (!a) return '';
@@ -37343,12 +37422,19 @@ function agNaturalStory(d, cb) {      // 「○○이 천수를 누리고 잠들
   A2('mourn', 'lose');
   story(lines, cb, W.natTitle || '천수');
 }
+// 2.10.1: 가계도에 없는 사람(가계도를 쓰기 전의 가주 등)도 알림 창에 — 사람 기록에서 얼굴과 이름을 만든다
+function agEldP(e) { var s = G.save, ch = e.ch && s.chars[e.ch], m = !ch && e.mid ? mercById(e.mid) : null; if (ch && !ch.vac && !ch.down) return { name: DS.charName(ch), spr: charSpr(ch, 3), gf: DS.gradeOfCh(s, ch), gp: 'c' + ch.id, lord: ch.id === s.hero, alive: true, ch: ch }; if (m) return { name: DS.mercCall(m) || m.n || '', spr: mercSpr(m, 3), gf: m.g, gp: 'm' + m.id, alive: true, m: m }; return null; }
+// 2.10.1: 남은 해에 따른 한 줄 (10 · 5 · 3 · 1)
+function agEldSub(n) { return n <= 1 ? '올해를 넘기기 어렵다. 지금 정하지 않으면 늦는다' : n <= 3 ? '남은 날을 세기 시작했다. 인수인계는 살아 있을 때 한다' : n <= 5 ? '기력이 눈에 띄게 줄었다. 넘겨줄 것을 챙겨 둔다' : '머리에 서리가 내렸다. 후계를 정해 둘 때다'; }
 function agComingShow(adults, elders, cb, mnats) {
   mnats = mnats || [];
   var all = lgAll(), W = AGL(), L = LORE().lineage || {};
-  var ad = adults.map(function (e) { return all[e.a]; }).filter(Boolean), el = elders.map(function (e) { return all[e.a]; }).filter(function (p) { return p && p.alive; });      // 같은 때에 숨진 이는 노년 줄에서 뺀다
+  var ad = adults.map(function (e) { return all[e.a]; }).filter(Boolean), elv = [], el;
+  elders.forEach(function (e) { var p = all[e.a] || agEldP(e); if (p && p.alive && !elv.some(function (x) { return x.p === p; })) elv.push({ p: p, left: e.left != null ? Math.max(1, Math.round(e.left)) : null, again: !!e.again }); });      // 2.10.1: 남은 해와 몇 번째 알림인가
+  elv.sort(function (a, b) { return (a.left || 99) - (b.left || 99); }); el = elv.map(function (x) { return x.p; });      // 같은 때에 숨진 이는 노년 줄에서 뺀다
   if (!ad.length && !el.length && !mnats.length) { if (cb) cb(); return; }      // (mnats 에는 adultWait 도 섞여 온다)
   if (ad.length && DS.cine && !agComingShow.seen) { DS.cine({ k: 'adult', por: ad.slice(0, 3).map(function (p) { return p.spr || ''; }), pg: ad.slice(0, 3).map(function (p) { return p.gf; }), title: ad.length > 1 ? '아이 ' + ad.length + '명이 성년이 되었다' : josa(ad[0].name, '이가') + ' 성년이 되었다', sub: '이제 한 사람 몫을 한다. 밥은 두 사람 몫을 먹는다' }, function () { agComingShow.seen = 1; try { agComingShow(adults, elders, cb, mnats); } finally { agComingShow.seen = 0; } }); return; }      // 2.2.4: 먼저 연출
+  if (elv.length && DS.cine && !agComingShow.seenE) { var u = elv[0], lf = u.left || DS.AGE.elder; DS.cine({ k: 'elder', por: [u.p.spr || ''], pg: [u.p.gf], n: lf, title: u.p.name + '의 남은 해 ' + lf + '년', sub: agEldSub(lf) + (elv.length > 1 ? ' (그 밖에 ' + (elv.length - 1) + '명)' : '') }, function () { agComingShow.seen = 1; agComingShow.seenE = 1; try { agComingShow(adults, elders, cb, mnats); } finally { agComingShow.seen = 0; agComingShow.seenE = 0; } }); return; }      // 2.10.1: 노년 · 남은 해 5 · 3 · 1 은 연출로 먼저
   A2('birth', 'level');
   var html = '<div class="result lgev agev"><p class="eyebrow">' + esc(W.timeTitle || '세월') + '</p>' + (!ad.length && !el.length ? '<h2>' + esc(W.mnatTitle || '오래 함께한 이들이 잠들었다') + '</h2>' : '');
   if (ad.length) {
@@ -37358,8 +37444,8 @@ function agComingShow(adults, elders, cb, mnats) {
     html += '<p class="dim">' + esc(nSb && !nKn ? sbNote : nSb ? (W.adultNote || '가문원이 되어 맹주를 따라 싸운다.') + ' ' + sbNote : (W.adultNote || '가문원이 되어 맹주를 따라 싸운다.')) + '</p>';
   }
   if (el.length) {
-    html += (ad.length ? '<hr class="lgsep">' : '') + '<h5>' + esc(W.elderHead || '머리에 서리가 내린 이') + '</h5>';
-    el.forEach(function (p) { html += '<div class="lgod">' + lgFr(p) + '<span><b>' + esc(p.name) + ' <i class="agt old">' + esc(agWord(agInfo(p.ch || p.m || LS().P[p.id]))) + '</i></b><small>' + esc(lgFill(lgPick((L.elder || []).slice(1)) || L.elder && L.elder[0] || '', { a: p.name })) + '</small></span></div>'; });
+    html += (ad.length ? '<hr class="lgsep">' : '') + (!ad.length ? '<h2>' + esc(elv.length > 1 ? '남은 해가 얼마 남지 않은 이 ' + elv.length + '명' : el[0].name + '의 남은 해 ' + (elv[0].left || DS.AGE.elder) + '년') + '</h2>' : '') + '<h5>' + esc(elv.every(function (x) { return x.again; }) ? '남은 해가 줄었다' : (W.elderHead || '머리에 서리가 내린 이')) + '</h5>';
+    elv.forEach(function (x) { var p = x.p, hot = x.left != null && x.left <= 3; html += '<div class="lgod">' + lgFr(p) + '<span><b>' + esc(p.name) + ' <i class="agt old">' + esc(agWord(agInfo(p.ch || p.m || LS().P[p.id]))) + '</i>' + (x.left != null ? '<i class="agleft' + (hot ? ' hot' : '') + '">남은 해 ' + x.left + '년</i>' : '') + '</b><small>' + esc(x.again ? agEldSub(x.left || 1) : lgFill(lgPick((L.elder || []).slice(1)) || L.elder && L.elder[0] || '', { a: p.name })) + '</small></span></div>'; });
     html += '<p class="dim">' + esc(W.elderNote || '노년에는 공격, 마공이 조금 줄어든다. 후계자를 정해 둔다.') + '</p>';
   }
   var waits = mnats.filter(function (e) { return e.t === 'adultWait'; }); mnats = mnats.filter(function (e) { return e.t !== 'adultWait'; });
@@ -37589,10 +37675,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var U = DS.ui; if (!U || typeof document === 'undefined') return;
 var G = DS.G, esc = U.esc;
-var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계' };      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
-var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell' };
+var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계', elder: '남은 해' };      // 2.10.1 elder: 노년 · 남은 해 5 · 3 · 1 (모래시계와 남은 햇수)      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
+var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell', elder: 'mourn' };
 var Q = [], cur = null, seenSave = null, tick = 0;
-DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
+DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1, elder: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
 function mode() { var o = G.save && G.save.opt; var m = o && o.cine; return m === 'short' || m === 'off' ? m : 'full'; }
 DS.cineMode = mode;
 var SPR = /^<i class="spr" data-spr="[\w#=.,-]+" data-pal="[^"<>&]*" data-px="[\d.]+"( data-flip="1")?><\/i>$/;
@@ -37684,6 +37770,7 @@ function play(ev) {
       face(ev.old || '<i class="cghost"></i>', 'chvo') + '<span class="cfa chvn">' + (por[1] ? '<span class="chvp was">' + por[1] + '</span>' : '') + '<span class="chvp now">' + (por[0] || '') + '</span></span>' +
       (hn[0] ? '<span class="chvl o">' + esc(hn[0]) + '</span>' : '') + (hn[1] ? '<span class="chvl n">' + esc(hn[1]) + '</span>' : '');
   }
+  else if (k === 'elder') stage = face(por[0] || '', 'celd', PG(0), PL(0)) + '<span class="cag' + (ev.n <= 3 ? ' hot' : '') + '" aria-hidden="true"><i class="cagg"><i class="cagt"></i><i class="cagb"></i><i class="cags"></i></i><b class="num">' + (ev.n || 1) + '</b><small>년</small></span>';      // 2.10.1: 흐려지는 얼굴 곁에 모래가 떨어지는 모래시계와 남은 해
   else if (k === 'reopen') stage = '<span class="cflag rx" aria-hidden="true"><i class="cfl">' + (ev.crest || '') + '</i></span>' + face(por[0] || '', 'cnew', PG(0), PL(0));
   else stage = por.map(function (p, i) { return face(p, 'c' + i, PG(i), PL(i), gone, PW(i)); }).join('');
   var el = U.h('<div class="cine ck-' + k + (calm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (hold ? ' hold' : ' auto') + '" role="dialog" aria-live="assertive" aria-label="' + esc(ev.title || KINDS[k]) + '" style="--dur:' + Math.round(dur) + 'ms;--guard:' + guard + 'ms' + (ev.fc ? ';--fc:' + ev.fc : '') + '">' +
@@ -38003,7 +38090,7 @@ DS.egYear = function (s) {
     else if (ev.t === 'adult') { adults.push(nm(s, ev.a)); ps.na++; }
     else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', t: ['✦ 아이가 태어났다 — ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
     else if (ev.t === 'adultWait') out.push({ k: 'wait', t: lines('pass.line.wait', { a: nm(s, ev.a) }) });
-    else if (ev.t === 'elder' && ev.a) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
+    else if (ev.t === 'elder' && ev.a && !ev.again) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
     else if (ev.t === 'death') {
       ps.nl++; if (ps.dead.indexOf(ev.a) < 0) ps.dead.push(ev.a);
       if (ev.k === 'c') return;      // 깃발 든 이·가주는 멈춤이 말한다
