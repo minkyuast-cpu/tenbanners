@@ -5142,6 +5142,16 @@ html body #app#app .ov.poleov .sheet { height: 100%; max-height: 100%; border-ra
 .result.fell2 .fellmore { display: block; margin: 2px auto 8px; min-height: 36px; padding: 0 12px; color: var(--mute, #a59c8a); }
 .result.fell2 .felldet { margin-top: 0; text-align: left; }
 .result.fell2 .felldet[hidden] { display: none; }
+.result.fell2 .fellhp { list-style: none; width: 100%; box-sizing: border-box; align-self: stretch; margin: 4px 0 6px; padding: 8px 10px; display: grid; gap: 6px; text-align: left; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .08); border-radius: 6px; }
+.result.fell2 .fellhp li { display: grid; grid-template-columns: minmax(0, 6.5em) 1fr auto; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; }
+.result.fell2 .fellhp b { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f1dfb0; }
+.result.fell2 .fellhp b small { margin-left: 4px; font-size: 11px; color: var(--ember, #f0b64a); }
+.result.fell2 .fellhp .fhb { display: block; min-width: 64px; height: 8px; background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .12); border-radius: 4px; overflow: hidden; }
+.result.fell2 .fellhp .fhb u { display: block; height: 100%; background: var(--leaf, #7fcf6a); text-decoration: none; }
+.result.fell2 .fellhp .num { font-size: 12px; color: #d8cdb4; min-width: 5.5em; text-align: right; }
+.result.fell2 .fellhp li.low .fhb u { background: var(--blood, #d6455a); }
+.result.fell2 .fellhp li.lord.low b, .result.fell2 .fellhp li.lord.low .num { color: #ff7a8a; }
+.result.fell2 .felllord { margin: 0 0 6px; color: #ff7a8a; font-weight: 600; }
 /* 엔딩 기록: 이름이 차례로 떠오른다 */
 .names.rise i { animation: stgIn .5s ease both; animation-delay: calc(.9s + var(--i, 0) * .09s); }
 @media (orientation: landscape) and (max-height: 560px) {

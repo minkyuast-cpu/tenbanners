@@ -1659,7 +1659,7 @@ function retreatAsk(fell, goneNm, goneM) {
     html = '<div class="result fell fell2"><span class="fellpic">' + fellFr(fell, goneM) + '</span><h2>' + esc(nm) + ' 쓰러짐</h2>' +
       (lwF ? '<q class="felllw">「' + esc(lwF) + '」</q>' : '') +
       '<p><b>' + esc(josa(nm, '이가')) + ' 쓰러졌다.</b> 돌아오지 못한다.</p>' +
-      '<p>지금 물러나면 남은 사람은 산다.</p>' +
+      '<p>지금 물러나면 남은 사람은 산다.</p>' + fellHp() +
       '<button class="lnk fellmore" data-fellmore="1" aria-expanded="false">자세히 ▸</button>' +
       '<p class="dim felldet" hidden>' + (goneNm ? '' : '맹주의 죽음은 이 싸움이 끝날 때 정해진다. 이기든 물러나든 돌아오지 못한다. ') + '물러나면 남은 가문 ' + live + '개와 가문원은 살아 돌아가고 얻은 경험치와 골드도 남는다. ' + esc(goneNm ? DS.flagName(fell.cls) + '은 막사에 같은 병과가 있으면 그이가 잇고, 없으면 빈 가문이 된다.' : nm + '의 자리는 후계가 잇는다.') + '</p>' +
       '<button class="btn red wide" id="yesRet">퇴각</button><button class="btn wide" data-close>계속 싸우기</button></div>';
@@ -1707,6 +1707,20 @@ function cmdFell(u, gone) {
     '<button class="btn wide" data-close>확인</button></div>', 'modal center');
   fellMore(of);
 }
+// 쓰러짐 창: 남은 가주의 체력 (이름 · 막대 · 수) — 물러날지 정하는 데 쓴다. 맹주가 30% 아래면 붉게 「맹주가 위태롭다」
+function fellHp() {
+  var sv = G.save, sim = G.sim; if (!sim || !sim.cmds) return '';
+  var us = sim.cmds().filter(function (u) { return u.hp > 0 && u.mhp > 0; }); if (!us.length) return '';
+  us.sort(function (a, b) { return (b.ch === sv.hero) - (a.ch === sv.hero); });
+  var lordLow = false;
+  var rows = us.map(function (u) {
+    var r = Math.max(0, Math.min(1, u.hp / u.mhp)), lord = u.ch === sv.hero, low = r < 0.3, ch = sv.chars[u.ch], nm = lord && ch ? DS.charName(ch) : (u.name || (ch ? DS.charName(ch) : ''));
+    if (lord && low) lordLow = true;
+    return '<li class="' + (lord ? 'lord' : '') + (low ? ' low' : '') + '"><b>' + esc(nm) + (lord ? '<small>맹주</small>' : '') + '</b><i class="fhb" aria-hidden="true"><u style="width:' + Math.round(r * 100) + '%"></u></i><span class="num">' + Math.ceil(u.hp) + ' / ' + Math.round(u.mhp) + '</span></li>';
+  }).join('');
+  return '<ul class="fellhp" aria-label="남은 가주의 체력">' + rows + '</ul>' + (lordLow ? '<div class="felllord" role="alert">맹주가 위태롭다</div>' : '');
+}
+DS.fellHp = fellHp;
 // 2.6.0 쓰러짐 창: 마지막 한마디(맹주는 가계 기록, 가주는 그 사람의 기록) · 「자세히」 접기
 function fellLW(ch, gone) { try { var sv = G.save, P = sv.lin && sv.lin.P, p = !gone && P && ch && ch.pid ? P[ch.pid] : null; return String((gone && gone.lw) || (p && p.lw) || ''); } catch (x) { return ''; } }
 function fellMore(o) { var more = $('[data-fellmore]', o); if (more) more.addEventListener('click', function () { var d = $('.felldet', o), on = d.hidden; d.hidden = !on; more.setAttribute('aria-expanded', on ? 'true' : 'false'); more.textContent = on ? '자세히 ▾' : '자세히 ▸'; A('tap'); }); }
