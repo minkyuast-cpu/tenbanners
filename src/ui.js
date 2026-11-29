@@ -1149,7 +1149,7 @@ DS.openGate = function (s, lock) {
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
     (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (자동 회복 안 됨)</p>' : '') +
-    (low ? '<p class="lock">자동 전투: 기운초 안 씀. 위험하면 퇴각</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
+    (low ? '<p class="lock">자동 전투는 기운초를 쓰지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
     (!low && pl < rec && !sv.cleared[s.id] && s.id <= 3 ? '<p class="soft">권장: 들판에서 ' + lv(rec) + '까지</p>' : '') +      // 첫 판들: 안내대로 곧장 들어가 지는 일이 많았다 (QA K9)
     (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     (!s.pit && DS.linHeirRisk && Object.keys(sv.cleared || {}).length >= 5 && DS.linHeirRisk(sv) ? '<p class="soft">맹주의 뒤를 이을 어른 자식도, 막사의 같은 병과도 없다. 다 쓰러지면 대가 끊기고 1번 시나리오부터 다시 걷는다</p>' : '');      // 2.3.2
@@ -1161,6 +1161,8 @@ DS.openGate = function (s, lock) {
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) { var gb = $('.sb.gate', o), top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
   });
+  var goTxt = function () { var gb = $('#goScn', o); if (gb) gb.textContent = rtg && rtg.k === 'risk' ? '위험, 그래도 입장' : '입장'; };      // 「위험」 꼬리표가 붙으면 단추도 그렇게 말한다 (하는 일은 같다)
+  goTxt();
   $('#goScn', o).addEventListener('click', function () {
     A('ok'); o.close();
     var seenK = s.pit ? 'pit' + s.pit : null, skipIntro = s.pit ? !!sv.seen[seenK] : !!sv.cleared[s.id];      // 갱도 층 도입 글은 층마다 한 번만 (QA)
