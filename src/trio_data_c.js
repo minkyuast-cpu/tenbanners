@@ -53,11 +53,11 @@ A('arc+cle+pike', {
   shout: ['몰아라!', '두드려라, 몰아라!', '사방에서 조여라', '산이 통째로 몰린다'],
   open: { form: 'surround', cut: 'burst', snd: 'warn' },
   fin: { by: 'arc', at: 'foe', area: 'dia', r: [2, 2, 3, 3], time: { k: 'implode', gap: 0.2 }, mech: 'pull',
-    eff: [{ t: 'dmg', m: [1.3, 1.6, 1.9, 2.2], by: 'arc' }, { t: 'pullc', n: 1 }, { t: 'status', s: 'mark', dur: 10, p: [15, 20, 20, 25], by: 'arc' }],
+    eff: [{ t: 'dmg', m: [1.0, 1.2, 1.4, 1.6], by: 'arc' }, { t: 'pullc', n: 1 }, { t: 'status', s: 'mark', dur: 10, p: [15, 20, 20, 25], by: 'arc' }],
     fx: { shape: 'cross', parts: 'leaf', motif: ['cle', 'pike', 'arc'] } },
   ride: [{ txt: '몰린 적은 한 칸 더 한가운데로', eff: [{ t: 'pullc', n: 1 }] },
          { txt: '창병이 길목을 닫는다 (둔화 · 게이지 −30)', eff: [{ t: 'status', s: 'slow', dur: 8, by: 'pike' }, { t: 'gauge', v: -30, by: 'pike' }] },
-         { txt: '한가운데의 적에게 파산장 (표식 적에게 1.5배)', eff: [{ t: 'dmg', m: 0.6, by: 'cle', vs: 'mark', vx: 1.5 }] }],
+         { txt: '한가운데의 적에게 파산장 (표식 적에게 1.5배)', eff: [{ t: 'dmg', m: 0.45, by: 'cle', vs: 'mark', vx: 1.5 }] }],
   pas: { mods: [{ to: 'arc', k: 'vs', s: 'slow', v: [4, 6, 8, 10] }, { to: 'cle', k: 'killg', v: [3, 4, 5, 6] }], fl: '궁병은 발 묶인 짐승에 강하고, 승려가 잡으면 게이지가 찬다.' }
 });
 
@@ -205,7 +205,7 @@ A('cav+cle+mon', {
   say: { cav: '비켜라, 의원 행차다', cle: '일단 한 대요. 혈 자리예요', mon: '숨을 불태우십시오' },
   shout: ['의원이다, 비켜라', '밤에도 왕진 간다', '명의가 말을 달린다', '어의 행차요, 길을 열어라'],
   open: { form: 'wedge', cut: 'row', snd: 'buff' },
-  fin: { by: 'cav', at: 'foe', area: 'line', r: [2, 2, 3, 3], time: { k: 'one' }, mech: 'revive',
+  fin: { by: 'cav', at: 'foe', area: 'line', r: [2, 3, 3, 4], time: { k: 'one' }, mech: 'revive',
     eff: [{ t: 'dmg', m: [1.3, 1.6, 1.9, 2.2], by: 'cav' }, { t: 'revive', p: [0.3, 0.35, 0.4, 0.45], m: [1.4, 1.8, 2.2, 2.6], by: 'mon' }, { t: 'mend', r: 6, m: [0.8, 1.0, 1.2, 1.4], to: 'ally', by: 'cle' }],
     fx: { shape: 'line', parts: 'leaf', motif: ['cav', 'mon', 'cle'], sky: '#fffaf0' } },
   ride: [{ txt: '응급: 우리 편 행동 게이지 +30', eff: [{ t: 'gauge', v: 30, to: 'ally', r: 6, by: 'cav' }] },
@@ -418,5 +418,211 @@ A('cle+inf+pike', {
          { txt: '창병의 빗장: 박자마다 둔화', pulse: [{ t: 'status', s: 'slow', dur: 2, by: 'pike' }] },
          { txt: '근속 표창: 셋이 8초 동안 쓰러지지 않는다', eff: [{ t: 'guard', dur: 8 }] }],
   pas: { mods: [{ to: 'pike', k: 'guard', v: [1, 1, 1, 1] }, { to: 'inf', k: 'dr', v: [3, 4, 6, 8] }], fl: '창병은 싸움마다 한 번 버티고, 보병은 덜 다친다.' }
+});
+
+// 25. 승려 · 해병 · 신관 — 등대. 신관의 등불이 꼭대기에 오르고, 승려가 탑처럼 버티고, 해병이 밤바다를 지킨다. 빛줄기가 한 번 번쩍이면 숨어 있던 적이 모두 드러난다 (표식 · 해병 말투)
+A('cle+mar+mon', {
+  name: '등대', names: ['등대지기', '밤바다 등대', '안개 가르는 빛줄기', '천 리를 비추는 등대'],
+  fl: '악! 빛이 닿는 데까지가 해병의 바다라는 것이다!',
+  order: ['mon', 'cle', 'mar'], ph: { mon: 'lantern', cle: 'stance', mar: 'warcry' },
+  say: { mon: '마음을 불태우십시오', cle: '탑은 일단 맞고 섭니다', mar: '악! 등대 사수라는 것이다!' },
+  shout: ['악! 불 밝혀라!', '악! 밤바다 감시!', '악! 안개를 갈라라!', '악! 등대는 꺼지지 않는다!'],
+  open: { form: 'stack', cut: 'burst', snd: 'star' },
+  fin: { by: 'mon', at: 'team', area: 'all', time: { k: 'one' }, mech: 'mark',
+    eff: [{ t: 'dmg', m: [0.9, 1.1, 1.3, 1.5], by: 'mon', type: 'holy', stat: 'mix' }, { t: 'status', s: 'mark', dur: [10, 12, 12, 14], p: [15, 20, 25, 30], by: 'mon' }],
+    fx: { shape: 'orbit', parts: 'spark', motif: ['mon', 'mar', 'cle'], sky: '#14405a' } },
+  ride: [{ txt: '빛줄기에 드러난 적은 발이 느려진다 (둔화)', eff: [{ t: 'status', s: 'slow', dur: 6, by: 'mon' }] },
+         { txt: '악! 등대 밑의 우리 편이 낫는다', eff: [{ t: 'aura', r: 4, m: 1.0, to: 'ally', by: 'cle' }] },
+         { txt: '악! 빛을 따라 해병이 들이친다 (표식 적 1.5배)', eff: [{ t: 'dmg', m: 0.6, by: 'mar', vs: 'mark', vx: 1.5 }] }],
+  pas: { mods: [{ to: 'mar', k: 'vs', s: 'mark', v: [5, 7, 9, 11] }, { to: 'mon', k: 'rng', v: [0, 0, 1, 1] }], fl: '악! 해병은 드러난 적을 더 아프게 치고, 신관의 빛은 멀리 간다!' }
+});
+
+// 26. 승려 · 신관 · 창병 — 산문의 금강역사. 창병이 문을 지키고, 승려가 주먹 쥔 역사가 되고, 신관이 문 안의 등불을 지킨다. 문 앞으로 빨려 들어온 적은 친 만큼 되맞는다
+A('cle+mon+pike', {
+  name: '금강문', names: ['산문 지키기', '천왕문', '금강역사', '사천왕 강림'],
+  fl: '문을 지나려면 셋을 지나야 한다. 셋은 비키지 않는다.',
+  order: ['pike', 'cle', 'mon'], ph: { pike: 'gate', cle: 'palm', mon: 'dawn' },
+  say: { pike: '문 닫았다. 교대 없다', cle: '들어오시려면 일단 한 대요', mon: '등불은 꺼지지 않습니다' },
+  shout: ['산문을 지켜라', '천왕이 눈을 뜬다', '금강의 주먹이다', '사천왕이 내려온다'],
+  open: { form: 'surround', cut: 'mirror', snd: 'ult' },
+  fin: { by: 'cle', at: 'foe', area: 'cross', r: [1, 2, 2, 3], time: { k: 'implode', gap: 0.18 }, mech: 'reflect',
+    eff: [{ t: 'dmg', m: [1.2, 1.5, 1.8, 2.1], by: 'cle' }, { t: 'buff', s: 'ctr', p: [35, 45, 55, 65], dur: 12, to: 'ally', r: 4, by: 'pike' }],
+    fx: { shape: 'gate', parts: 'gold', motif: ['cle', 'pike', 'mon'], sky: '#a8742a' } },
+  ride: [{ txt: '천왕의 눈길: 맞은 적에게 표식 (+20%)', eff: [{ t: 'status', s: 'mark', dur: 10, p: 20, by: 'mon' }] },
+         { txt: '문 안의 등불: 가장 다친 우리 편에게 보호막', eff: [{ t: 'ward', r: 6, m: 1.4, to: 'ally', by: 'mon' }] },
+         { txt: '사천왕이 짓밟는다 (게이지 −40 · 둔화)', eff: [{ t: 'gauge', v: -40, by: 'pike' }, { t: 'status', s: 'slow', dur: 8, by: 'pike' }] }],
+  pas: { mods: [{ to: 'pike', k: 'near', v: [4, 6, 8, 10] }, { to: 'cle', k: 'crit', v: [4, 6, 8, 10] }], fl: '창병은 동료 곁에서 단단하고, 승려의 주먹은 급소를 찾는다.' }
+});
+
+// 27. 비병 · 보병 · 해병 — 접현. 해병이 갈고리로 적을 끌어당기고, 보병이 방패를 다리 삼아 건너고, 비병이 꼭대기에서 뛰어내려 가장 센 놈의 자리를 빼앗는다 (해병 말투)
+A('fly+inf+mar', {
+  name: '접현', names: ['갈고리 던지기', '접현 개시', '난간 넘어 백병전', '배째로 접수한다'],
+  fl: '악! 남의 배도 올라타면 우리 배라는 것이다!',
+  order: ['mar', 'inf', 'fly'], ph: { mar: 'anchor', inf: 'wall', fly: 'stoop' },
+  say: { mar: '악! 갈고리 던진다는 것이다!', inf: '방패 다리다. 건너라', fly: '꼭대기에서 뛰어내린다' },
+  shout: ['악! 걸었다! 당겨라!', '악! 붙었다! 넘어가라!', '악! 백병전이다! 기합!', '악! 이 배는 접수한다!'],
+  open: { form: 'wedge', cut: 'burst', snd: 'warn' },
+  fin: { by: 'mar', at: 'foe', area: 'cross', r: [1, 1, 2, 2], time: { k: 'pull', n: 2, gap: 0.45 }, mech: 'swap',
+    eff: [{ t: 'dmg', m: [1.3, 1.6, 1.9, 2.2], by: 'inf' }, { t: 'swap', by: 'fly' }],
+    fx: { shape: 'cross', parts: 'dust', motif: ['mar', 'fly', 'inf'], sky: '#2a5a86' } },
+  ride: [{ txt: '악! 끌려온 적은 보병을 노린다 (도발)', eff: [{ t: 'taunt', to: 'foe', r: 4, dur: 6, by: 'inf' }] },
+         { txt: '뛰어내린 비병이 내려앉은 자리를 친다 (0.7배)', eff: [{ t: 'dmg', m: 0.7, by: 'fly' }] },
+         { txt: '악! 접수 완료: 적의 게이지를 빼앗아 나눈다', eff: [{ t: 'steal', v: 30, by: 'mar' }] }],
+  pas: { mods: [{ to: 'fly', k: 'open', v: [5, 8, 11, 14], dur: 10 }, { to: 'mar', k: 'near', v: [4, 6, 8, 10] }], fl: '악! 비병은 첫 돌입이 매섭고, 해병은 동료 곁에서 단단하다!' }
+});
+
+// 28. 비병 · 법사 · 해병 — 용오름. 비병이 돌개바람을 일으키고, 법사가 바닷물을 띄우고, 해병이 그 한가운데에 닻을 내린다. 물기둥이 둘레를 안으로 빨아들인다 (해병 말투)
+A('fly+mag+mar', {
+  name: '용오름', names: ['물기둥', '용오름', '쌍 용오름', '바다를 들어 올린 용'],
+  fl: '악! 바다가 하늘로 올라간다는 것이다!',
+  order: ['fly', 'mag', 'mar'], ph: { fly: 'gale', mag: 'bolt', mar: 'anchor' },
+  say: { fly: '바람은 위에서 불어', mag: '물의 순환, 책에 나와요', mar: '악! 닻 내린다! 기합!' },
+  shout: ['악! 물이 솟는다!', '악! 용이 오른다!', '악! 두 마리라는 것이다!', '악! 바다째 들어 올린다!'],
+  open: { form: 'surround', cut: 'diag', snd: 'ultReady' },
+  fin: { by: 'mag', at: 'foe', area: 'dia', r: [2, 3, 3, 4], time: { k: 'implode', gap: 0.16 }, mech: 'pull',
+    eff: [{ t: 'dmg', m: [1.2, 1.45, 1.7, 1.95], by: 'mag', type: 'magic' }, { t: 'pullc', n: 1 }, { t: 'status', s: 'wet', dur: 10 }],
+    fx: { shape: 'spiral', parts: 'foam', motif: ['mar', 'fly', 'mag'], sky: '#2f86a6' } },
+  ride: [{ txt: '물기둥 안의 적은 숨이 막힌다 (게이지 −30)', eff: [{ t: 'gauge', v: -30, by: 'mag' }] },
+         { txt: '악! 해병의 닻이 젖은 적을 두 칸 끌어온다', eff: [{ t: 'pull', n: 2, by: 'mar' }] },
+         { txt: '물기둥이 무너진다 (젖은 적에게 1.5배)', eff: [{ t: 'dmg', m: 0.45, by: 'fly', vs: 'wet', vx: 1.5 }] }],
+  pas: { mods: [{ to: 'fly', k: 'hit', s: 'wet', v: [8, 10, 12, 15] }, { to: 'mag', k: 'vs', s: 'wet', v: [4, 6, 8, 10] }], fl: '악! 비병의 평타가 적을 적시고, 법사는 젖은 적을 더 아프게 친다!' }
+});
+
+// 29. 비병 · 법사 · 신관 — 풍등 축제. 신관이 등에 불을 붙이고, 법사가 띄우고, 비병이 높이 날린다. 풍등이 내려앉은 자리는 한동안 불바다다 (남는 자리)
+A('fly+mag+mon', {
+  name: '풍등', names: ['풍등 하나', '풍등 띄우기', '풍등 축제', '만 개의 풍등'],
+  fl: '소원을 적어 날렸는데, 적이 받았다.',
+  order: ['mon', 'mag', 'fly'], ph: { mon: 'lamp', mag: 'meteor', fly: 'canopy' },
+  say: { mon: '소원과 함께 불태우십시오', mag: '뜨는 원리는 책에 나와요', fly: '높이 날리는 건 내 일이야' },
+  shout: ['풍등을 날려라', '하늘이 등으로 찬다', '축제다, 다 띄워라', '만 개의 소원이 떨어진다'],
+  open: { form: 'scatter', cut: 'stack', snd: 'buff' },
+  fin: { by: 'mag', at: 'foe', area: 'dia', r: [2, 2, 3, 3], time: { k: 'field', dur: 5, gap: 1 }, mech: 'zone',
+    eff: [{ t: 'dmg', m: [0.9, 1.1, 1.3, 1.5], by: 'mag', type: 'magic' }, { t: 'status', s: 'burn', dur: 6, p: 2, by: 'mon' }],
+    pulse: [{ t: 'dmg', m: [0.2, 0.24, 0.28, 0.32], by: 'mon', type: 'holy', stat: 'mix' }],
+    fx: { shape: 'rain', parts: 'ember', motif: ['mon', 'fly', 'mag'], sky: '#f09a4a' } },
+  ride: [{ txt: '내려앉은 풍등이 불길로 남는다', eff: [{ t: 'hazard', k: 'fire', dur: 6, p: 2, every: 2, by: 'mon' }] },
+         { txt: '불빛 아래 우리 편이 빨라진다 (박자마다 게이지 +6)', pulse: [{ t: 'gauge', v: 6, to: 'ally', r: 5, by: 'fly' }] },
+         { txt: '소원이 이루어진다: 박자마다 우리 편 회복', pulse: [{ t: 'heal', m: 0.2, to: 'ally', r: 5, by: 'mon' }] }],
+  pas: { mods: [{ to: 'mon', k: 'gain', v: [5, 7, 9, 12] }, { to: 'mag', k: 'hit', s: 'burn', v: [8, 10, 12, 15] }], fl: '신관이 있으면 게이지가 빨리 차고, 법사의 평타는 불을 붙인다.' }
+});
+
+// 30. 비병 · 해병 · 창병 — 가마우지 고기잡이. 창병이 장대로 몰고, 해병이 배를 몰고, 비병이 물속의 적을 물어 온다. 물고기(게이지)는 사람이 가져간다 (해병 말투)
+A('fly+mar+pike', {
+  name: '가마우지', names: ['물고기 몰기', '가마우지 고기잡이', '밤 횃불 고기잡이', '바다째 건져 올린다'],
+  fl: '악! 새가 잡고, 사람이 먹는다는 것이다!',
+  order: ['pike', 'mar', 'fly'], ph: { pike: 'feast', mar: 'warcry', fly: 'stoop' },
+  say: { pike: '오늘 저녁은 생선이다', mar: '악! 배를 몰아라! 기합!', fly: '높이서 보면 다 보여' },
+  shout: ['악! 물어 와라!', '악! 건져 올려라!', '악! 횃불 밝혀라!', '악! 바다째 건진다는 것이다!'],
+  open: { form: 'scatter', cut: 'row', snd: 'swoosh' },
+  fin: { by: 'fly', at: 'foe', area: 'multi', n: [2, 3, 3, 4], time: { k: 'pull', n: 2, gap: 0.45 }, mech: 'steal',
+    eff: [{ t: 'dmg', m: [1.3, 1.6, 1.9, 2.2], by: 'fly' }, { t: 'steal', v: [20, 25, 30, 35], by: 'mar' }],
+    fx: { shape: 'chase', parts: 'feather', motif: ['fly', 'mar', 'pike'], sky: '#2f86a6' } },
+  ride: [{ txt: '악! 물어 온 적은 젖고 발이 묶인다', eff: [{ t: 'status', s: 'wet', dur: 10 }, { t: 'status', s: 'slow', dur: 6, by: 'pike' }] },
+         { txt: '밤 횃불: 맞은 적에게 표식 (+25%)', eff: [{ t: 'status', s: 'mark', dur: 10, p: 25, by: 'pike' }] },
+         { txt: '악! 만선이다: 젖은 적에게 창병이 1.5배', eff: [{ t: 'dmg', m: 0.7, by: 'pike', vs: 'wet', vx: 1.5 }] }],
+  pas: { mods: [{ to: 'fly', k: 'drain', v: [2, 3, 4, 5] }, { to: 'pike', k: 'vs', s: 'wet', v: [4, 6, 8, 10] }], fl: '악! 비병은 잡은 만큼 먹고, 창병은 젖은 적을 더 아프게 찌른다!' }
+});
+
+// 31. 보병 · 법사 · 신관 — 형설지공. 반딧불 아래서 밤새 책을 판다. 보병이 문을 지키고, 신관이 불을 밝히고, 법사가 약점을 찾아 적어 둔다. 불빛에 불나방처럼 몰려든 적에게 약점이 적힌다
+A('inf+mag+mon', {
+  name: '형설', names: ['밤샘 자습', '반딧불 공부', '형설지공', '만 권 독파'],
+  fl: '책에 나와요. 그 적, 왼쪽 무릎이 약하대요.',
+  order: ['inf', 'mon', 'mag'], ph: { inf: 'wall', mon: 'lantern', mag: 'bolt' },
+  say: { inf: '문 앞은 내가 선다', mon: '불은 제가 밝힙니다', mag: '찾았어요, 책에 나와요' },
+  shout: ['불 켜라, 공부하자', '반딧불을 모아라', '약점은 다 적어 뒀다', '만 권에 다 나와 있다'],
+  open: { form: 'stay', cut: 'row', snd: 'phase' },
+  fin: { by: 'mag', at: 'team', area: 'ring', r: [2, 3, 3, 4], time: { k: 'implode', gap: 0.18 }, mech: 'mark',
+    eff: [{ t: 'dmg', m: [1.1, 1.35, 1.6, 1.85], by: 'mag', type: 'magic' }, { t: 'status', s: 'mark', dur: 12, p: [15, 20, 25, 30], by: 'mag' }],
+    fx: { shape: 'nova', parts: 'snow', motif: ['mag', 'mon', 'inf'], sky: '#e6d6ff' } },
+  ride: [{ txt: '불빛에 몰려든 적은 보병을 노린다 (도발)', eff: [{ t: 'taunt', to: 'foe', r: 4, dur: 6, by: 'inf' }] },
+         { txt: '공부한 만큼 단단해진다: 우리 편 방어 +25%', eff: [{ t: 'buff', s: 'def', p: 25, dur: 12, to: 'ally', r: 4, by: 'mon' }] },
+         { txt: '시험 범위 공개: 맞은 적의 방어 −25% (12초)', eff: [{ t: 'buff', s: 'def', p: -25, dur: 12, by: 'mag' }] }],
+  pas: { mods: [{ to: 'mag', k: 'hit', s: 'mark', v: [8, 10, 12, 15] }, { to: 'inf', k: 'shd', v: [5, 7, 9, 11] }], fl: '법사의 평타는 약점을 적어 두고, 보병은 보호막을 두르고 선다.' }
+});
+
+// 32. 보병 · 신관 · 사교 — 제사. 촛불을 켜고 향이 다 타면 조상님이 오신다. 보병이 상을 지키고, 신관이 초를 밝히고, 사교가 문을 열어 모신다. 조상님은 화가 나 계신다
+A('inf+mon+sha', {
+  name: '제사', names: ['차례상', '기제사', '문중 시제', '종묘 대제'],
+  fl: '조상님은 오셨는데, 기분이 좋지 않으시다.',
+  order: ['mon', 'inf', 'sha'], ph: { mon: 'lamp', inf: 'whirl', sha: 'supper' },
+  say: { mon: '초를 켜십시오', inf: '상 앞은 내가 선다', sha: '무덤보다 제사상이 낫지' },
+  shout: ['절 올려라', '조상님 오신다', '문중이 다 모였다', '종묘의 선대가 납신다'],
+  open: { form: 'line', cut: 'row', snd: 'bossIn' },
+  fin: { by: 'sha', at: 'team', area: 'dia', r: [2, 2, 3, 3], time: { k: 'delay', delay: 1.3 }, mech: 'summon',
+    eff: [{ t: 'summon', type: 'm_spirit', n: [1, 2, 2, 3], dur: 14, k: [0.4, 0.45, 0.5, 0.55], by: 'sha' }, { t: 'dmg', m: [1.0, 1.2, 1.4, 1.6], by: 'sha', type: 'magic' }, { t: 'heal', m: [0.6, 0.8, 1.0, 1.2], to: 'ally', r: 4, by: 'mon' }],
+    fx: { shape: 'bloom', parts: 'ash', motif: ['sha', 'mon', 'inf'], sky: '#d2a8ff' } },
+  ride: [{ txt: '조상님의 꾸지람: 맞은 적의 게이지 −30', eff: [{ t: 'gauge', v: -30, by: 'sha' }] },
+         { txt: '촛불이 우리 편 상태 이상을 털어 낸다', eff: [{ t: 'cleanse', to: 'ally', r: 5, by: 'mon' }] },
+         { txt: '종묘 대제: 조상님까지 보병의 보호막', eff: [{ t: 'buff', s: 'shd', m: 1.2, stat: 'atk', dur: 14, to: 'ally', r: 5, by: 'inf' }] }],
+  pas: { mods: [{ to: 'kin', k: 'kin', v: [5, 7, 9, 11] }, { to: 'inf', k: 'purge', v: [12, 10, 8, 6] }], fl: '부른 조상님이 세지고, 보병은 때마다 탈 하나를 털어 낸다.' }
+});
+
+// 33. 보병 · 창병 · 사교 — 말뚝 숲. 창병이 창을 거꾸로 박고, 사교가 저주를 걸고, 보병이 적을 그 숲으로 민다. 땅을 가르며 솟은 말뚝이 줄지어 지나가고, 숨만 붙은 적은 꿰인 채 끝난다
+A('inf+pike+sha', {
+  name: '말뚝숲', names: ['말뚝 박기', '말뚝 울타리', '가시 숲', '꿰인 자들의 숲'],
+  fl: '들어오는 길은 있다. 나가는 길은 없다.',
+  order: ['pike', 'inf', 'sha'], ph: { pike: 'feast', inf: 'ram', sha: 'veil' },
+  say: { pike: '창 거꾸로 박았다', inf: '앞은 내가 민다', sha: '숲이 조용해지겠군' },
+  shout: ['말뚝을 박아라', '울타리를 쳐라', '숲이 자란다', '이 숲에서 나간 자는 없다'],
+  open: { form: 'wedge', cut: 'stack', snd: 'warn' },
+  fin: { by: 'pike', at: 'foe', area: 'dia', r: [2, 2, 3, 3], time: { k: 'sweep', gap: 0.14 }, mech: 'execute',
+    eff: [{ t: 'dmg', m: [1.3, 1.6, 1.9, 2.2], by: 'pike' }, { t: 'status', s: 'slow', dur: 8, by: 'pike' }, { t: 'exec', p: [0.12, 0.15, 0.18, 0.2], by: 'sha' }],
+    fx: { shape: 'crack', parts: 'ink', motif: ['pike', 'sha', 'inf'], sky: '#1e4a40' } },
+  ride: [{ txt: '저주 걸린 말뚝: 맞은 적이 중독된다', eff: [{ t: 'status', s: 'poison', dur: 8, p: 3, by: 'sha' }] },
+         { txt: '보병이 숲 쪽으로 한 칸 밀어 넣는다', eff: [{ t: 'pullc', n: 1 }] },
+         { txt: '숲이 다시 자란다: 가시가 남는다 (밟으면 중독)', eff: [{ t: 'hazard', k: 'poison', dur: 6, p: 3, s: 'poison', by: 'sha' }] }],
+  pas: { mods: [{ to: 'sha', k: 'hit', s: 'poison', v: [8, 10, 12, 15] }, { to: 'pike', k: 'exec', v: [5, 7, 9, 11] }], fl: '사교의 평타는 독을 묻히고, 창병은 쓰러져 가는 적을 꿴다.' }
+});
+
+// 34. 법사 · 해병 · 창병 — 쇄빙선. 법사가 바다를 얼려 거울로 만들고, 창병이 얼음을 찍고, 해병이 뱃머리로 들이받는다. 금이 적에서 적으로 번지며 붙은 것을 모두 깨뜨린다 (해병 말투)
+A('mag+mar+pike', {
+  name: '쇄빙', names: ['살얼음 깨기', '얼음 바다', '쇄빙선 들이받기', '얼음 대륙 깨부수기'],
+  fl: '악! 얼면 깨고, 깨지면 또 얼린다는 것이다!',
+  order: ['mag', 'pike', 'mar'], ph: { mag: 'frost', pike: 'bar', mar: 'landing' },
+  say: { mag: '어는점은 책에 나와요', pike: '얼음 찍는 건 교대로', mar: '악! 뱃머리 들이받는다!' },
+  shout: ['악! 깨라!', '악! 바다가 언다!', '악! 들이받는다는 것이다!', '악! 대륙째 깨부순다!'],
+  open: { form: 'wedge', cut: 'diag', snd: 'ult' },
+  fin: { by: 'mar', at: 'boss', area: 'dia', r: [1, 2, 2, 3], time: { k: 'chain', n: 5, gap: 0.15 }, mech: 'detonate',
+    eff: [{ t: 'dmg', m: [1.1, 1.35, 1.6, 1.85], by: 'mar' }, { t: 'detonate', m: [0.5, 0.55, 0.6, 0.7], by: 'mag', type: 'magic' }, { t: 'status', s: 'slow', dur: 8, by: 'mag' }, { t: 'status', s: 'wet', dur: 8 }],
+    fx: { shape: 'mirror', parts: 'snow', motif: ['mag', 'mar', 'pike'], sky: '#cfe3ff' } },
+  ride: [{ txt: '깨진 얼음 자리가 서리로 남는다', eff: [{ t: 'hazard', k: 'frost', dur: 5, p: 2, s: 'slow', by: 'mag' }] },
+         { txt: '창병이 금 간 적을 꿰뚫는다 (둔화된 적 1.4배)', eff: [{ t: 'dmg', m: 0.5, by: 'pike', vs: 'slow', vx: 1.4 }] },
+         { txt: '악! 기합에 얼음이 한꺼번에 운다 (게이지 −30)', eff: [{ t: 'gauge', v: -30, by: 'mar' }] }],
+  pas: { mods: [{ to: 'mag', k: 'hit', s: 'slow', v: [8, 10, 12, 15] }, { to: 'mar', k: 'vs', s: 'slow', v: [4, 6, 8, 10] }], fl: '악! 법사의 평타가 얼리고, 해병은 언 적을 깨부순다는 것이다!' }
+});
+
+// 35. 법사 · 신관 · 창병 — 담금질. 신관의 불로 달구고, 법사의 서리로 식히고, 창병이 두드린다. 창병 둘레가 대장간이 되어 불똥이 튀고, 우리 편 창끝은 날이 선다
+A('mag+mon+pike', {
+  name: '담금질', names: ['불에 달군 창', '담금질', '백 번 벼린 창', '신창 벼리기'],
+  fl: '달구고, 식히고, 두드린다. 그 사이에 적이 서 있다.',
+  order: ['mon', 'mag', 'pike'], ph: { mon: 'dawn', mag: 'frost', pike: 'bar' },
+  say: { mon: '불을 올리십시오. 더 세게', mag: '식히는 온도, 책에 나와요', pike: '두드리는 건 교대로' },
+  shout: ['불에 달궈라', '식혀라, 두드려라', '백 번을 두드려라', '신창이 날을 세운다'],
+  open: { form: 'stack', cut: 'mirror', snd: 'ultReady' },
+  fin: { by: 'pike', at: 'self', area: 'dia', r: [2, 2, 3, 3], time: { k: 'field', dur: 5, gap: 1 }, mech: 'burn',
+    eff: [{ t: 'dmg', m: [1.0, 1.2, 1.4, 1.6], by: 'pike' }, { t: 'status', s: 'burn', dur: 8, p: [2, 2, 2, 3], by: 'mon' }, { t: 'buff', s: 'atk', p: [10, 15, 20, 25], dur: 12, to: 'ally', r: 5, by: 'pike' }],
+    pulse: [{ t: 'dmg', m: [0.18, 0.22, 0.26, 0.3], by: 'mon', type: 'holy', stat: 'mix' }],
+    fx: { shape: 'forge', parts: 'spark', motif: ['pike', 'mon', 'mag'], sky: '#8a3a14' } },
+  ride: [{ txt: '식히는 서리: 박자마다 둔화', pulse: [{ t: 'status', s: 'slow', dur: 2, by: 'mag' }] },
+         { txt: '담금질 끝: 탄 적에게 창병이 1.4배', eff: [{ t: 'dmg', m: 0.5, by: 'pike', vs: 'burn', vx: 1.4 }] },
+         { txt: '불똥이 튄다: 박자마다 탄 적을 한 번 더', pulse: [{ t: 'dmg', m: 0.08, by: 'mon', type: 'magic', vs: 'burn', vx: 1.5 }] }],
+  pas: { mods: [{ to: 'pike', k: 'dmg', v: [3, 4, 6, 8] }, { to: 'mon', k: 'hit', s: 'burn', v: [8, 10, 12, 15] }], fl: '창병의 창끝은 날이 서고, 신관의 평타는 불을 붙인다.' }
+});
+
+// 36. 해병 · 창병 · 사교 — 황천 나루. 창병의 창이 노가 되고, 해병이 젓고, 사교가 뱃삯을 받는다. 노가 두 번 물을 가르면 적의 게이지가 뱃삯으로 걷힌다 (해병 말투)
+A('mar+pike+sha', {
+  name: '나루터', names: ['노 젓기', '나루 손님', '황천 뱃사공', '돌아오지 않는 배'],
+  fl: '악! 뱃삯은 선불이라는 것이다!',
+  order: ['pike', 'mar', 'sha'], ph: { pike: 'bar', mar: 'anchor', sha: 'veil' },
+  say: { pike: '노는 교대 없이 내가', mar: '악! 노 저으라는 것이다!', sha: '건너편이 무덤보다 낫지' },
+  shout: ['악! 노 저어라!', '악! 손님 태운다!', '악! 뱃삯은 선불이다!', '악! 돌아오는 배는 없다!'],
+  open: { form: 'line', cut: 'diag', snd: 'phase' },
+  fin: { by: 'sha', at: 'foe', area: 'all', time: { k: 'echo', delay: 1.3, k2: 0.6 }, mech: 'steal',
+    eff: [{ t: 'dmg', m: [1.1, 1.35, 1.6, 1.85], by: 'mar' }, { t: 'steal', v: [20, 25, 30, 35], by: 'sha' }, { t: 'status', s: 'wet', dur: 10 }],
+    fx: { shape: 'wave', parts: 'foam', motif: ['mar', 'sha', 'pike'], sky: '#14405a' } },
+  ride: [{ txt: '악! 뱃전에 매달린 적은 발이 묶인다 (둔화)', eff: [{ t: 'status', s: 'slow', dur: 8, by: 'pike' }] },
+         { txt: '뱃삯을 못 낸 적: 체력 절반 아래면 1.5배', eff: [{ t: 'dmg', m: 0.6, by: 'sha', type: 'magic', vs: 'low', vx: 1.5 }] },
+         { txt: '악! 황천행: 체력 15% 아래인 적은 건너간다', eff: [{ t: 'exec', p: 0.15, by: 'sha' }] }],
+  pas: { mods: [{ to: 'sha', k: 'killg', v: [3, 4, 5, 6] }, { to: 'mar', k: 'drain', v: [2, 3, 4, 5] }], fl: '악! 사교가 손님을 보내면 게이지가 차고, 해병은 준 만큼 낫는다!' }
 });
 })();
