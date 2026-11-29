@@ -1997,7 +1997,7 @@ function tabParty() {
   var bl = bounties(), bd = bl.filter(function (b) { return b.done; }).length, lin = lgOn();
   var lk = function (key, label, cnt) { return '<button class="plk' + (FOLD[key] ? ' on' : '') + '" data-pfold="' + key + '" aria-expanded="' + !!FOLD[key] + '"><b>' + label + '</b><small>' + cnt + '</small></button>'; };
   html += '<div class="plinks">' + (lin ? '<button class="plk" data-lgmenu="1"><b>가계도</b><small>' + (function () { var al = lgAll(), n = 0; for (var k in al) if (al[k].alive) n++; return n + '명'; })() + '</small></button>' : '') +
-    '<button class="plk tw" data-twopen="1"><b>마을 일</b><small>어디서나</small></button>' + (bl.length ? lk('bty', '수배', bl.length + (bd ? ', 달성 ' + bd : '')) : '') + (DS.lgLink ? DS.lgLink(s) : '') + '</div>';      // 2.1.0 「마을 일」      // r33 legacy: 「가문의 유산」 단추
+    '<button class="plk tw" data-twopen="1"><b>마을 일</b><small>어디서나</small></button>' + (bl.length ? lk('bty', '수배', bl.length + (bd ? ', 달성 ' + bd : '')) : '') + (DS.lgLink ? DS.lgLink(s) : '') + (DS.sagaLink ? DS.sagaLink(s) : '') + '</div>';      // 2.1.0 「마을 일」      // r33 legacy: 「가문의 유산」 단추
   if (FOLD.bty && bl.length) html += bountyBoard();
   return html;
 }
