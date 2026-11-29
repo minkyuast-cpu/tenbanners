@@ -253,15 +253,15 @@ V.burst = function (tx, ty, cols, n, o) {
 V.float = function (tx, ty, text, col, o) {
   o = o || {};
   var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: String(text), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
-    s: o.s || 0, pk: o.pk || 0, vx: o.vx || 0, out: o.out || null, slow: !!o.slow, call: !!o.call };      // r26: s 크기 · pk 튀는 크기 · vx 옆으로 · slow 천천히 오름 · call 기술 외침 판
+    s: o.s || 0, pk: o.pk || 0, vx: o.vx || 0, out: o.out || null, slow: !!o.slow, call: !!o.call, leg: o.leg || null, ico: o.ico || null };      // r26: s 크기 · pk 튀는 크기 · vx 옆으로 · slow 천천히 오름 · call 기술 외침 판
   if (!f.num) {      // 2.8.0: 같은 자리에 아직 떠 있는 글자(전리품 이름·말·별명)가 있으면 한 줄 위로 쌓는다 — 서로 포개져 읽히지 않던 것
     for (var k = 0, moved = true; moved && k < 4; k++) { moved = false;
       for (var j = 0; j < this.floats.length; j++) { var q = this.floats[j];
-        if (q.num || q.t > q.life * 0.6) continue;
+        if (q.num || q.t > q.life * 0.6 || !q.leg !== !f.leg) continue;      // 전설 말은 제 줄(숫자 · 외침보다 위)에서 저희끼리만 쌓는다
         if (Math.abs(q.x - f.x) < 28 && Math.abs(q.y - f.y) < 9) { f.y = q.y - 10; moved = true; }
       } }
   }
-  if (this.floats.length > 48) { for (var d = 0; d < this.floats.length; d++) if (!this.floats[d].big && !this.floats[d].call) { this.floats.splice(d, 1); break; } }      // r26: 떠 있는 글자는 48개까지 (오래된 보통 숫자부터)
+  if (this.floats.length > 48) { for (var d = 0; d < this.floats.length; d++) if (!this.floats[d].big && !this.floats[d].call && !this.floats[d].leg) { this.floats.splice(d, 1); break; } }      // r26: 떠 있는 글자는 48개까지 (오래된 보통 숫자부터)
   this.floats.push(f);
   return f;
 };
@@ -725,7 +725,7 @@ V.handle1 = function (e, sim) {
       case 'ctr':      // 2.2.5 되치기 (부동심)
         var tv = self.vu[e.tid]; if (!v || !on) break;
         if (tv) self.shape({ k: 'impact', x: tv.x, y: tv.y, dur: 0.22, c: '#ffd28a', r: 8 });
-        if (self.time - (v.ctrT || -9) > 1.5) { v.ctrT = self.time; self.float(ux, uy, '되치기', '#ffd28a', { dy: -10, life: 0.8 }); }
+        if (!e.g && self.time - (v.ctrT || -9) > 1.5) { v.ctrT = self.time; self.float(ux, uy, '되치기', '#ffd28a', { dy: -10, life: 0.8 }); }
         v.lunge = tv ? { dx: Math.sign(tv.x - v.x) || 0, dy: Math.sign(tv.y - v.y) || 0, t: 0 } : v.lunge; self.sfx('punch'); break;
       case 'cast': self.tele[e.tid] = { tiles: e.tiles, dur: e.dur, t: 0, side: e.side, big: !!(u && fpBig(u)) }; self.sfx('warn'); if (u && fpBig(u) && on && !self.lite) self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.45, c: '#ff6a7a', r: 10 + Math.max(fox(u), foy(u)) * 14 }); break;      // 2.3.0: 큰 몸의 예고는 몸에서 붉은 고리가 한 번 퍼진다
       case 'castEnd': delete self.tele[e.tid]; break;
@@ -761,7 +761,7 @@ V.handle1 = function (e, sim) {
         break;
       case 'taunt':      // 엔진(2차): 방패 용병의 도발
         if (!v || !on) break;
-        self.float(ux, uy, '도발!', '#ff8a5a', { dy: -10, life: 0.9 });
+        if (!e.g) self.float(ux, uy, '도발!', '#ff8a5a', { dy: -10, life: 0.9 });      // 빗장(전설)의 도발은 「빗장 걸기」가 대신 말한다
         self.rings.push({ x: ux, y: uy, t: 0, dur: 0.4, c: '#ff6a5a', r: 14 }); self.rings.push({ x: ux, y: uy, t: -0.1, dur: 0.4, c: '#ffd0c0', r: 22 });
         self.sfx('taunt');
         break;
@@ -784,15 +784,121 @@ V.handle1 = function (e, sim) {
         break;
       case 'split': if (on) { self.burst(ux, uy, ['#9ccc3c', '#6ab85a', '#d6ffb0'], 12, { spd: 36, up: 14, life: 0.5 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#9ccc3c', r: 12 }); self.float(ux, uy, '갈라진다', '#b6f5a0', { dy: -10, life: 0.8 }); } break;
       case 'beat': case 'mark': case 'seqEnd': case 'zone': case 'zoneTick': case 'zoneEnd': if (self.skEv) self.skEv(e, v, u); break;      // 2.7 여러 박자 · 예고 낙하 · 남는 자리 (skfx.js)
+      case 'gearfx': self.legFx(e, v, u, on, sim); break;      // 전설 느낌 (V.legFx)
       case 'auraFx': if (on && v && !self.lite && self.time - (v.auT || -9) > 2.5) { v.auT = self.time; self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.5, c: STC[e.s] || '#9ccc3c', r: 10 + (e.r || 1) * 10 }); } break;
     }
   })();
+};
+
+// ── 전설 느낌: 전설이 일할 때 (엔진 'gearfx') 그 자리에 짧은 말 · 작은 빛 · 소리 ──
+//   LEGW: 칸 → [말, 빛깔, 소리, 자리('u' 든 이 · 't' 맞은 이 · 'x' 쓰러진 자리), 그림, 쉼(초)]
+//   쉼: 같은 사람의 같은 칸은 처음 한 번 보이고, 그 뒤로는 쉼마다 한 번 (그 사이에는 작은 빛만). 늘 걸린 칸(달 · 갈기 · 달아오름 …)은 엔진이 바뀔 때에만 낸다
+//   싸움마다 처음 일하면 그 전설의 그림이 말 위에 잠깐 뜬다. 움직임 줄이기(calm)면 흔들림 · 번쩍임 없이, 가볍게(lite)면 알갱이를 줄이고 고리를 뺀다
+var LEGW = {
+  critTwin: ['두 번 물기', '#9ef08a', 'slash', 't', 'twin', 2], grind: ['빻기', '#e8d6a8', 'punch', 't', 'dust', 2], quake: ['땅울림', '#e8d6a8', 'quakeHit', 'u', 'quake', 2],
+  shed: ['허물 벗기', '#c8f5b0', 'swoosh', 'u', 'flake', 2], knock: ['밀쳐냄', '#8fd0ff', 'water', 't', 'splash', 2.5], critChain: ['번개 사슬', '#cfe6ff', 'zap', 't', 'zap', 2],
+  counter: ['되받기', '#ffd28a', 'kick', 'u', 'impact', 2.5], undying: ['안개', '#e6ecf4', 'blink', 'u', 'fog', 0], shieldLow: ['비늘', '#bfe8ff', 'ward', 'u', 'ward', 0],
+  markHit: ['번호표', '#ff9a8a', 'arrow', 't', 'mark', 2.5], killBlast: ['용암 터짐', '#ffa24a', 'emberPop', 'x', 'blast', 1.5], burnHit: ['노릇노릇', '#ffb35a', 'fire', 't', 'ember', 2.5],
+  healCrit: ['치고 고침', '#9ef08a', 'heal', 'u', 'heal', 2.5], ultCleanse: ['모래 털기', '#f0d49a', 'wind', 'u', 'sand', 0], flour: ['밀가루', '#f4efe2', 'swoosh', 't', 'flour', 3],
+  firstHit: ['첫 칼', '#ffe27a', 'star', 't', 'spark', 3], toll: ['통행세', '#f6cf57', 'coin', 'u', 'coin', 3], sunder: ['갑옷 깨기', '#d6dcea', 'shield', 't', 'chip', 3],
+  banner: ['깃발 아래', '#f6cf57', 'shout', 'u', 'banner', 0], stackHit: ['청구서', '#ffb35a', 'coinTick', 't', 'spark', 3], hitGauge: ['바람 탐', '#e6f6ff', 'wind', 'u', 'gust', 2.5],
+  mpRefund: ['마나 그대로', '#8fc8ff', 'ready', 'u', 'mana', 2.5], far: ['먼 과녁', '#bfe8ff', 'arrow', 't', 'spark', 3], mpDmg: ['불씨 가득', '#ffa24a', 'emberPop', 'u', 'ember', 3],
+  killMp: ['다시 붙음', '#ffd27a', 'heal', 'u', 'glow', 2], killHp: ['다시 붙음', '#ffd27a', 'heal', 'u', 'glow', 2], cover: ['덮어 줌', '#9fd0ff', 'guard', 't', 'ward', 3],
+  capHit: ['안 깨짐', '#d6dcea', 'shield', 'u', 'chip', 3], tauntT: ['빗장 걸기', '#ff9a6a', 'taunt', 'u', 'none', 0], guardAlly: ['대신 맞기', '#ffd0a0', 'shieldUp', 'u', 'link', 3],
+  killQuick: ['사냥 걸음', '#ece4d4', 'swoosh', 'u', 'gust', 2.5], stand: ['돌처럼', '#d0c8b8', 'wallUp', 'u', 'stone', 0], gaugeSap: ['파리 떼', '#b6dc5a', 'poison', 't', 'flies', 3],
+  hurtGauge: ['맞으며 큼', '#ffe27a', 'tab', 'u', 'spark', 3], wash: ['물빛 씻김', '#8fd0ff', 'water', 'u', 'wash', 0], manaShield: ['마나로 받기', '#7fbff0', 'ward', 'u', 'mana', 3],
+  chillBack: ['곱은 손', '#d6fbff', 'frost', 't', 'frost', 2.5], rampUp: ['달아오름', '#ffa24a', 'emberPop', 'u', 'ember', 0], giant: ['큰 놈이다', '#ffb35a', 'shout', 'u', 'spark', 3],
+  moonPhase: ['보름달', '#fff3c4', 'star', 'u', 'moon', 0],
+  // 2.1.0 부터의 전설 칸
+  killDrain: ['한 모금', '#ff8a9a', 'heal', 'u', 'drain', 2], pierce: ['꿰뚫기', '#f4efe2', 'arrow', 't', 'spark', 2.5], splash: ['불티', '#ffb35a', 'emberPop', 't', 'ember', 2.5],
+  echo: ['메아리', '#d2b4ff', 'chant', 'u', 'echo', 0], exec: ['마무리', '#ff8a9a', 'slash', 't', 'spark', 3], critX: ['매운 한 발', '#ffd24a', 'star', 't', 'spark', 2.5],
+  goldUp: ['저울 덤', '#f6cf57', 'coin', 'u', 'coin', 2.5], healUp: ['후한 손', '#9ef08a', 'chant', 'u', 'heal', 2.5], slay: ['종소리', '#fff0a0', 'holy', 't', 'holy', 3],
+  reflect: ['되갚음', '#cfe3ff', 'shield', 'u', 'impact', 3], lone: ['홀로 선다', '#e8d6a8', 'guard', 'u', 'stone', 0], killGauge: ['쉼 없이', '#ffe27a', 'leap', 'u', 'gust', 2.5],
+  eva: ['사라짐', '#d2b4ff', 'blink', 'u', 'fog', 2.5], immune: ['안 묻음', '#d6fbff', 'miss', 'u', 'wash', 3], pair: ['짝이 곁에', '#ffe0a0', 'star', 'u', 'glow', 0]
+};
+DS.LEG_WORD = LEGW;
+var LEG_LIVE = 8;      // 한 화면에 떠 있는 전설 말은 이만큼까지 (넘치면 작은 빛만)
+var legByKey = null;      // 칸 → 그 칸을 지닌 전설 (든 사람의 장비를 모를 때만: 적 영웅 · 무술대회)
+function legOfKey(k) {
+  if (!legByKey) { legByKey = {}; var U = DS.UNIQ || {}, c, l, e; for (c in U) for (l in U[c]) { e = U[c][l].x && U[c][l].x.eng; if (e) for (var q in e) if (!legByKey[q]) legByKey[q] = c + '.' + l; } }
+  return legByKey[k] || null;
+}
+// 그 칸을 준 장비 (든 사람의 무기 · 방어구 가운데). 전설이면 그 그림을 띄운다
+function legGear(u, k) {
+  var S = DS.G && DS.G.save, ch = u && u.ch != null && S && S.chars ? S.chars[u.ch] : null, ids = ch ? [ch.w, ch.a] : [], i, g;
+  if (k === 'killHp') k = 'killMp';
+  for (i = 0; i < ids.length; i++) { g = ids[i] && DS.gear ? DS.gear(ids[i]) : null; if (g && g.fx && g.fx.eng && (g.fx.eng[k] || (k === 'killMp' && g.fx.eng.killHp))) return g.grade >= 5 ? ids[i] : null; }
+  return ch ? null : legOfKey(k);
+}
+V.legFx = function (e, v, u, on, sim) {
+  var W = LEGW[e.k], self = this; if (!W || !v || !u) return;
+  var st = this.legStat || (this.legStat = { shown: {}, muted: {}, log: [] });
+  var tv = e.tid != null ? this.vu[e.tid] : null, at = W[3] === 't' && tv ? tv : v, ax, ay;
+  if (W[3] === 'x' && e.x != null) { ax = e.x; ay = e.y; } else { ax = at.x; ay = at.y; }
+  if (!(on || this.onScreen(ax, ay))) return;
+  var word = W[0], col = W[1], snd = W[2], kind = W[4], gap = W[5], lite = !!this.lite, calm = this.calmN;
+  if (e.k === 'moonPhase' && !e.v) { word = '그믐달'; col = '#c4ccff'; snd = 'runeTick'; }
+  if (e.k === 'rampUp') { if (e.v >= 6) { word = '불주먹'; snd = 'fireRoar'; } else if (e.v !== 1) word = ''; }      // 달아오름: 처음 · 가득 찼을 때만 말
+  if (e.k === 'stackHit' && e.v < 5 && e.v !== 1) word = '';      // 청구서: 처음 붙을 때 · 다섯 장이 찼을 때
+  if (e.k === 'sunder' && e.v === 5) word = '갑옷 부숨';
+  // 그 사람 · 그 칸의 쉼
+  if (v.lgFid !== this.lgFight) { v.lgFid = this.lgFight; v.lgT = {}; v.lgF = {}; }
+  var last = v.lgT[e.k], first = !v.lgF[e.k], live = 0, i;
+  for (i = 0; i < this.floats.length; i++) if (this.floats[i].leg) live++;
+  var show = !!word && (last == null || this.time - last >= Math.max(0.4, gap)) && (live < LEG_LIVE || first);
+  var q = calm ? 0.6 : 1, x = ax, y = ay;
+  if (!show) {      // 쉬는 동안: 알갱이 둘 (가볍게면 그마저 없이)
+    if (!lite) this.burst(x, y, [col, '#ffffff'], 2, { spd: 18, up: 10, life: 0.3 });
+    st.muted[e.k] = (st.muted[e.k] || 0) + 1; return;
+  }
+  v.lgT[e.k] = this.time; v.lgF[e.k] = 1;
+  st.shown[e.k] = (st.shown[e.k] || 0) + 1; st.log.push({ k: e.k, id: e.id, w: word, t: this.time, first: first }); if (st.log.length > 60) st.log.shift();
+  var ico = null; if (first) { try { var gid = legGear(u, e.k); ico = gid && DS.iconCanvas ? DS.iconCanvas('gear', gid) : null; } catch (er) { ico = null; } }
+  var busy = 0, fq; for (i = 0; i < this.floats.length; i++) { fq = this.floats[i]; if (!fq.num && !fq.leg && fq.t < fq.life * 0.6 && Math.abs(fq.x - (x * 16 + 8)) < 28 && Math.abs(fq.y - (y * 16 - 2)) < 30) busy++; }
+  this.float(x, y, word, col, { leg: e.k, ico: ico, life: ico ? 1.6 : 1.3, dy: -10, delay: busy >= 2 ? 0.7 : 0 });      // 필살기 이름 판 · 가호 글자가 몰려 있으면 한 박자 뒤에
+  // 그림: 그 칸의 결에 맞는 작은 빛
+  var R = function (r, c, d, o2) { if (!lite) self.rings.push({ x: x, y: y, t: d || 0, dur: 0.4, c: c || col, r: r, rise: !!o2, inv: o2 === 'inv' }); };
+  var B = function (cs, n, o2) { self.burst(x, y, cs, Math.max(1, Math.round(n * q)), o2); };
+  switch (kind) {
+    case 'twin': this.shape({ k: 'slash', x: x, y: y, a: 0.7, s: 1, dur: 0.2, c: col }); this.shape({ k: 'slash', x: x, y: y, a: -0.7, s: -1, dur: 0.2, c: '#ffffff', d: 0.08 }); B([col, '#ffffff'], 5, { spd: 30, life: 0.3 }); break;
+    case 'dust': case 'stone': B(['#e8d6a8', '#a8754a', '#ffffff'], 7, { up: 20, grav: 90, spd: 24, life: 0.5 }); R(10, '#e8d6a8'); break;
+    case 'quake': B(FXC.quake, 10, { up: 36, grav: 150, spd: 32, life: 0.5, size: 2, spread: 20 }); R(14, '#e8d6a8'); R(22, '#a8754a', -0.1); if (!calm) this.shake = Math.max(this.shake, 0.22); break;
+    case 'flake': B(['#c8f5b0', '#7fcf6a', '#ffffff'], 8, { up: 14, grav: 40, spd: 22, life: 0.6, spread: 12 }); R(11, col, 0, true); break;
+    case 'splash': B(FXC.water, 8, { up: 24, grav: 120, spd: 20, life: 0.45 }); R(10, '#d6fbff'); break;
+    case 'zap': this.shape({ k: 'bolt', x: x, y: y, dur: 0.2, pts: boltPts(x, y) }); B(['#cfe6ff', '#ffffff'], 5, { spd: 40, life: 0.22 }); if (!lite) this.light(x * 16 + 8, y * 16 + 6, 16, '#cfe6ff', 0.45, 0.25); break;
+    case 'impact': this.shape({ k: 'impact', x: x, y: y, dur: 0.22, c: col, r: 8 }); B([col, '#ffffff'], 4, { spd: 26, life: 0.25 }); break;
+    case 'fog': B(['#e6ecf4', '#b6c0d4', '#8f9ab3'], 10, { up: 10, grav: -12, spd: 12, life: 0.8, spread: 14 }); R(12, '#e6ecf4', 0, 'inv'); break;
+    case 'ward': R(10, '#d6ecff'); R(14, col, -0.1); B(['#d6ecff', '#ffffff'], 5, { up: 16, grav: -10, spd: 10, life: 0.5 }); break;
+    case 'mark': R(12, '#ff6a5a', 0, 'inv'); R(8, '#ffd0c0', -0.08, 'inv'); break;
+    case 'blast': this.shape({ k: 'flame', x: x, y: y, dur: 0.45 }); B(FXC.fire, 10, { up: 30, grav: -10, spd: 30, life: 0.5, spread: 12 }); R(16, '#ff9a3c'); if (!calm) this.shake = Math.max(this.shake, 0.15); if (!lite) this.light(x * 16 + 8, y * 16 + 8, 20, '#ff8a2a', 0.5, 0.4); break;
+    case 'ember': B(['#ffb35a', '#ffd75e', '#d9442b'], 6, { up: 26, grav: -24, spd: 10, life: 0.6, spread: 10 }); break;
+    case 'heal': B(FXC.heal, 6, { up: 22, grav: -26, spd: 8, life: 0.6, spread: 12 }); R(9, '#9ef08a', 0, true); break;
+    case 'sand': B(['#f0d49a', '#c8a060', '#ffffff'], 10, { spd: 36, grav: 30, life: 0.55, spread: 18, flat: true }); R(20, '#f0d49a'); break;
+    case 'flour': B(['#ffffff', '#f4efe2', '#e0d8c4'], 9, { up: 10, grav: -6, spd: 16, life: 0.7, spread: 12 }); break;
+    case 'spark': B([col, '#ffffff'], 5, { spd: 30, up: 6, life: 0.3 }); break;
+    case 'coin': B(['#f6cf57', '#fff6d0', '#c89a2a'], 5, { up: 30, grav: 80, spd: 14, life: 0.5 }); break;
+    case 'chip': B(['#d6dcea', '#8f9ab3', '#ffffff'], 6, { spd: 34, grav: 60, life: 0.35, size: 2 }); break;
+    case 'banner': B(['#f6cf57', '#fff6d0'], 8, { up: 30, grav: -20, spd: 10, life: 0.8, spread: 16 }); R(24, '#f6cf57'); R(16, '#fff6d0', -0.12); break;
+    case 'gust': B(['#ffffff', '#cdd5e3'], 6, { spd: 44, grav: 0, life: 0.3, flat: true }); break;
+    case 'mana': B(['#62b0ee', '#d6ecff', '#ffffff'], 6, { up: 20, grav: -20, spd: 8, life: 0.55 }); R(9, '#62b0ee', 0, true); break;
+    case 'glow': B(['#ffd27a', '#fff6d0'], 6, { up: 18, grav: -22, spd: 8, life: 0.7 }); if (!lite) this.light(x * 16 + 8, y * 16 + 6, 14, '#ffd27a', 0.4, 0.5); break;
+    case 'link': if (tv && tv !== v) this.lines.push({ x0: v.x * 16 + 8, y0: v.y * 16 + 6, x1: tv.x * 16 + 8, y1: tv.y * 16 + 6, c: '#ffd0a0', life: 0.25, t: 0, w: 1 }); R(9, '#ffd0a0'); break;
+    case 'flies': B(['#1b1626', '#3a3048', '#b6dc5a'], 7, { spd: 22, grav: -4, life: 0.7, spread: 14 }); break;
+    case 'wash': B(FXC.water, 7, { up: 16, grav: -18, spd: 10, life: 0.6, spread: 12 }); R(11, '#8fd0ff', 0, true); break;
+    case 'frost': B(FXC.frost, 6, { spd: 26, grav: 40, life: 0.4 }); break;
+    case 'moon': B(e.v ? ['#fff3c4', '#ffffff'] : ['#c4ccff', '#7a86c8'], 7, { up: 24, grav: -14, spd: 8, life: 0.8, spread: 14 }); R(13, e.v ? '#fff3c4' : '#c4ccff', 0, true); break;
+    case 'drain': B(['#ff8a9a', '#e0525e'], 6, { up: 18, grav: -20, spd: 10, life: 0.55 }); break;
+    case 'echo': R(10, '#d2b4ff'); R(16, '#d2b4ff', -0.12); R(22, '#e6d4ff', -0.24); break;
+    case 'holy': this.shape({ k: 'pillar', x: x, y: y, dur: 0.3 }); B(['#ffffff', '#fff0a0'], 5, { up: 26, grav: -26, life: 0.5 }); break;
+  }
+  if (snd) this.sfx(snd);
 };
 
 // ── 한 프레임 ──
 V.frame = function (dt, evs) {
   this.time += dt;
   this.calmN = calmFx();      // r26: 움직임 줄이기 (프레임마다 한 번만 읽는다)
+  if (this.sim && !!this.sim.combat !== this._lgC) { this._lgC = !!this.sim.combat; if (this._lgC) this.lgFight = (this.lgFight || 0) + 1; }      // 전설 느낌: 싸움마다 처음 일한 전설은 그림도 띄운다
   var fxl = DS.fxLite(); this.fxK = fxl ? 0.55 : 1; this.lite = fxl || this.lowFx;      // 2.2.5 설정 「효과」 (가볍게: 알갱이 절반 남짓 · 덧그림 없이) · 느린 기기(lowFx)는 덧그림만 줄인다
   // r7: 프레임이 꾸준히 늦으면(평균 28ms↑, 중저가 폰) 이 장면 동안은 덧그림(빛·물비늘·비)을 끈다 — 켰다 껐다 하지 않게 장면 끝까지 유지
   this.ema = (this.ema || 0.016) * 0.97 + dt * 0.03; if (!this.lowFx && this.ema > 0.028 && this.time > 3) this.lowFx = true;
@@ -1899,6 +2005,33 @@ function callPlate(g, p, x, y, W, still) {
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.text, 0, 1.5); g.fillStyle = p.col || '#fff3c4'; g.fillText(p.text, 0, 0.5);
   g.restore();
 }
+// 전설 느낌의 말: 어두운 테 위에 그 칸의 빛깔, 양 끝에 반짝이는 금빛 마름모 · 밑에 펴지는 금줄 (피해 숫자 · 기술 이름 판과 다른 꼴). 숫자보다 높이 떠서 천천히 오른다
+//   싸움에서 처음이면 그 전설의 그림이 말 위에 금테 작은 판으로 뜬다
+function legLabel(g, p, x, y, W, calm) {
+  var a = p.t, L = p.life, pop = calm || a >= 0.12 ? 0 : 1 - a / 0.12, grow = calm ? 1 : Math.min(1, a / 0.2);
+  y = y - 46 - Math.min(1, a / 0.6) * 8 - a * 3;
+  g.font = cvFont(12); var tw = g.measureText(p.text).width, hw = tw / 2 + 12; x = Math.max(hw, Math.min(W - hw, x));
+  var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;
+  g.globalAlpha = a > L * 0.72 ? Math.max(0, (L - a) / (L * 0.28)) : 1;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
+  g.lineWidth = 3; g.strokeStyle = 'rgba(24,14,4,.95)'; g.strokeText(p.text, x, y);
+  g.fillStyle = pop > 0.5 ? '#ffffff' : p.col; g.fillText(p.text, x, y);
+  var uw = Math.round((tw + 8) * grow), tw2 = Math.sin(a * 14) > 0 ? 1 : 0;
+  g.fillStyle = 'rgba(24,14,4,.9)'; g.fillRect(Math.round(x - uw / 2) - 1, Math.round(y + 7), uw + 2, 3);
+  g.fillStyle = '#f0c050'; g.fillRect(Math.round(x - uw / 2), Math.round(y + 8), uw, 1);
+  [-1, 1].forEach(function (sd) {      // 금빛 마름모 (번갈아 반짝)
+    var dx = Math.round(x + sd * (tw / 2 + 7)), dy = Math.round(y);
+    g.fillStyle = 'rgba(24,14,4,.9)'; g.fillRect(dx - 3, dy - 1, 7, 3); g.fillRect(dx - 1, dy - 3, 3, 7);
+    g.fillStyle = (sd > 0) === !!tw2 ? '#fff6d0' : '#f0c050'; g.fillRect(dx - 2, dy, 5, 1); g.fillRect(dx, dy - 2, 1, 5);
+  });
+  if (p.ico) {
+    var s = Math.round(18 * (1 + pop * 0.35)), ix = Math.round(x - s / 2), iy = Math.round(y - 11 - s - Math.min(1, a / 0.3) * 2);
+    g.fillStyle = 'rgba(14,10,7,.9)'; g.fillRect(ix - 2, iy - 2, s + 4, s + 4);
+    g.fillStyle = '#e8b54a'; g.fillRect(ix - 2, iy - 2, s + 4, 1); g.fillRect(ix - 2, iy + s + 1, s + 4, 1); g.fillRect(ix - 2, iy - 2, 1, s + 4); g.fillRect(ix + s + 1, iy - 2, 1, s + 4);
+    var sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(p.ico, ix, iy, s, s); g.imageSmoothingEnabled = sm;
+  }
+  g.globalAlpha = 1;
+}
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
   for (i = 0; i < this.pois.length; i++) {
@@ -1918,6 +2051,7 @@ V.drawText = function (g, dt) {
   for (i = 0; i < this.floats.length; i++) {
     p = this.floats[i]; if (p.num || p.delay > 0) continue;
     if (p.call) { callPlate(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k - 30 * Math.min(1.4, k / 2.4), this.W, calmFx() || this.lowFx); continue; }      // r26: 기술 외침 판
+    if (p.leg) continue;      // 전설 느낌의 말은 맨 위에 따로 (아래)
     var x = (p.x - this.cam.x) * k, y = (p.y - this.cam.y) * k - 16 - Math.min(1, p.t * 3) * 12 - p.t * 6;      // r8: 기술명·외침은 체력 막대보다 한 줄 위에서 뜬다
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
     var fs = p.small ? 10 : p.big ? 13 : 12;
@@ -1925,6 +2059,7 @@ V.drawText = function (g, dt) {
     var hw = g.measureText(p.text).width / 2 + 4;
     label(g, p.text, Math.max(hw, Math.min(this.W - hw, x)), y, p.col, fs);
   }
+  for (i = 0; i < this.floats.length; i++) { p = this.floats[i]; if (p.leg && !(p.delay > 0)) legLabel(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k, this.W, this.calmN); }      // 전설 느낌: 금줄 말 (다른 글자 위에)
   g.globalAlpha = 1;
   // 지휘관 이름표
   // 클래스명은 길어서 붙어 선 지휘관끼리 겹친다 — 고른 지휘관이 먼저 자리를 잡고, 나머지는 겹치면 한 줄 위로 올린다

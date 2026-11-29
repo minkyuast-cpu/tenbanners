@@ -446,7 +446,7 @@ P.push1 = function (u, v) {
 // 기본 공격이 맞은 뒤 (attack 이 부른다 — u.fx 가 있을 때만)
 P.fxOnHit = function (u, v, dmg, crit) {
   var f = u.fx, t = this.t, self = this, i, x;
-  // 화면에 알리기만 하는 것 (값은 calc 가 이미 셌다): 먼 과녁 · 큰 놈 · 마무리 · 망자 사냥 · 아픈 치명타
+  // 화면에 알리기만 하는 것 (값은 calc 가 이미 셌다): 먼 과녁 · 큰 놈 · 마무리 · 망자 사냥 · 매운 치명타
   if (f.far && dist(u, v) >= 3) this.gfx(u, 'far', v.id);
   if (f.giant && v.mhp > u.mhp && u._gtI !== v.id) { u._gtI = v.id; this.gfx(u, 'giant', v.id); }
   if (f.exec && (v.dead ? 0 : v.hp) + dmg < v.mhp * 0.3) this.gfx(u, 'exec', v.id);
