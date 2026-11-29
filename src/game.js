@@ -709,6 +709,7 @@ function churchPos(town) { var z = DS.buildZone(town), p = z.pois.filter(functio
 function onWin() {
   if (G.ending) return; G.ending = true;
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
+  if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
   DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win');
   dangerOff();
   syncVitals();
@@ -769,8 +770,9 @@ function loseWhy() {
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 }
+function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
-  if (G.ending) return; G.ending = true;
+  if (G.ending) return; G.ending = true; lostMark();
   var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down), pitF = G.scn && G.scn.pit ? G.scn.pit : 0;      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
   dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 교회 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
@@ -1438,7 +1440,7 @@ function updateHud(now) {
     c.el.classList.toggle('low', u.hp < u.mhp * 0.35);
     c.el.classList.toggle('danger', !!(dz && dz[u.y * sim.w + u.x]));      // 예고 칸 안에 서 있다
   }
-  if (now - (G.mdT || 0) > 400) { G.mdT = now; mercDots(); vetDots(); chipRsv(); for (id in G.chipEls) { c = G.chipEls[id]; var ur = ultReady(sim, sim.byId[id]); if (ur !== !!c.ur) { c.ur = ur; c.el.classList.toggle('ultrdy', ur); c.el.setAttribute('aria-description', ur ? '필살기 준비됨' : ''); } } }      // r36: 필살기가 가득한 집
+  if (now - (G.mdT || 0) > 400) { G.mdT = now; var qe = $('#quest'); if (qe && !G.scn && ((qe._gate && nearPoi(qe._gate) !== !!qe._near) || (qe._grow && !!qe._hunt === !!sim.hunt))) updateQuest(); mercDots(); vetDots(); chipRsv(); for (id in G.chipEls) { c = G.chipEls[id]; var ur = ultReady(sim, sim.byId[id]); if (ur !== !!c.ur) { c.ur = ur; c.el.classList.toggle('ultrdy', ur); c.el.setAttribute('aria-description', ur ? '필살기 준비됨' : ''); } } }      // r36: 필살기가 가득한 집      // 목표 줄: 입구 앞에 닿았다 · 떠났다, 자동 사냥을 켰다 · 껐다
   // r26: 골드는 한 번에 바뀌지 않고 따라 오른다 (0.35씩) · 쓸 때는 붉게
   var gs = G.goldShown == null ? sv.gold : G.goldShown;
   if (gs !== sv.gold) { var gd = sv.gold - gs, gel = $('#gold'); gs = Math.abs(gd) < 3 || calm() ? sv.gold : gs + Math.ceil(Math.abs(gd) * 0.35) * (gd > 0 ? 1 : -1); G.goldShown = gs; gel.textContent = fmtN(gs);
@@ -1505,7 +1507,7 @@ function updateQuest() {
   var sv = G.save, el = $('#quest'), z = G.zone, n = DS.nextScn(sv), text = '', guide = null, hero = sv.chars[sv.hero];
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
   var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
-  var quit = false;
+  var quit = false, hall = false, huntGo = false, gz = null, near = false;
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
@@ -1516,6 +1518,7 @@ function updateQuest() {
       else if (G.sim && !G.sim.hunt) text += ', 전체 자동으로 사냥';
     }
   }
+  else if (tkStep(sv)) { text = '영웅관에서 모집권을 쓰자 (' + sv.tickets + '장)'; hall = true; }      // 첫 판들: 모집권이 있고 출전이 셋보다 적으면 영웅관부터 (바로 가기 = 영웅관)
   else if (z.town && !G.mercSeen && (slots = emptyHouses(sv)) > 0 && (sv.tickets > 0 || sv.gold >= (DS.recruitPrice ? DS.recruitPrice(sv, 0) : DS.mercCost(DS.heroTier(sv))))) {
     // 2.2.0: 마을에 있는 동안 빈 가문을 먼저 알린다 (영웅관에 한 번 들르면 본래 안내로 돌아간다)
     text = '빈 가문 ' + slots + '곳, 영웅관'; guide = z.pois.filter(function (p) { return p.kind === 'merc'; })[0];
@@ -1541,21 +1544,48 @@ function updateQuest() {
     }
     else text = '다음: ' + n.tier + '단이 되면 ' + n.id + '. ' + n.name;
   }
+  else if ((gz = growPlan(sv, n))) {      // 방금 졌거나 부대 평균이 권장에 못 미친다: 시나리오보다 사냥을 먼저 권한다 (시나리오는 들판의 입구 · 지도에서 그대로 들어간다)
+    text = '힘을 기를 때: ' + (z.id === gz.zone ? '여기서 사냥' : DS.ZONES[gz.zone].name) + ', ' + (gz.low ? lvText(gz.rec) + '까지' : '한 레벨 더');      // 390 폭의 두 줄에 들어가게 짧게 (권장 레벨까지 · 졌으면 한 레벨 더)
+    if (z.id !== gz.zone) { guide = wayTo(z, gz.zone, function () { return false; }); dest = { zone: gz.zone }; }
+    else huntGo = !!(G.sim && !G.sim.hunt);      // 이미 그 들판이면 「자동 사냥」 단추 (켜져 있으면 단추 없음)
+  }
   else {
     text = (n.gen ? n.gen + '대째, ' : '') + '다음: ' + n.id + '. ' + n.name;      // endgame: 장 시나리오면 세대를 붙인다
-    if (z.id === n.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; })[0]; if (DS.partyL(sv) < recL(n)) text += ', 권장 ' + lvText(recL(n)); }      // 그 들판에서 권장에 못 미치면 함께 보여 준다
+    if (z.id === n.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; })[0]; if (DS.partyL(sv) < recL(n)) text += ', 권장 ' + lvText(recL(n)); near = nearPoi(guide); }      // 그 들판에서 권장에 못 미치면 함께 보여 준다 · 입구 바로 앞이면 「길 안내」 대신 「입장」
     else { var to = DS.routeExit(z.id, n.zone); guide = z.pois.filter(function (p) { return p.t === 'exit' && p.to === to; })[0]; if (guide) text += ', ' + DS.ZONES[to].name + ' 쪽'; dest = { zone: n.zone, pick: function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; } }; }
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + esc(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + esc(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
-  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null;
+  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
   el.classList.toggle('stdq', !!G.stand);
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
 DS.updateQuest = updateQuest;
+// 첫 판들의 모집권 안내: 모집권이 있고, 2번을 아직 못 깼고, 출전이 셋보다 적은데 쉬는 가주도 없고, 지금 모집할 수 있다
+function tkStep(sv) {
+  if (!(sv.tickets > 0) || sv.cleared[2] || (DS.recruitWhy && DS.recruitWhy(sv))) return false;
+  var N = DS.PARTY_MAX || 3, n = sv.party.filter(function (id) { return sv.chars[id]; }).length; if (n >= N) return false;
+  var rest = DS.sortieRank ? DS.sortieRank(sv).length - Math.max(0, n - 1) : 0;
+  return rest <= 0;
+}
+// 힘을 기를 때: 그 시나리오에서 방금 졌고(그 뒤로 평균이 오르지 않았다) 또는 평균이 권장 아래 → 사냥할 들판 { zone, rec, low }
+//   들판: 가 본 들판(과 그 시나리오의 들판) 가운데 적 레벨의 시작이 부대 평균을 넘지 않는 가장 높은 곳 (모두 넘으면 가장 낮은 곳). 그 시나리오의 들판보다 높은 곳은 고르지 않는다
+function growPlan(sv, n) {
+  if (!n || n.gen || n.pit || !DS.ZONES[n.zone] || !DS.ZONES[n.zone].L) return null;
+  var pl = DS.partyL(sv), rec = recL(n), lo = G.lostScn, lost = !!(lo && lo.sv === sv && lo.id === n.id && pl <= lo.L);
+  if (!(pl < rec || lost)) return null;
+  var top = DS.ZONES[n.zone].L[0], best = null, low = null;
+  Object.keys(DS.ZONES).forEach(function (id) {
+    var Z = DS.ZONES[id]; if (Z.town || !Z.L || Z.L[0] > top || !(sv.visited[id] || id === n.zone)) return;
+    if (Z.L[0] <= pl && (!best || Z.L[0] > DS.ZONES[best].L[0])) best = id;
+    if (!low || Z.L[0] < DS.ZONES[low].L[0]) low = id;
+  });
+  var zid = best || low; return zid ? { zone: zid, rec: rec, low: pl < rec } : null;
+}
+function nearPoi(p) { var me = p && G.sim && G.sim.byId[G.sel]; return !!(me && !G.scn && Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= 3); }
 // 현상 수배 (기획팀 DS.bountyList): 고른 것을 따라가고, 달성하거나 사라지면 놓는다
 function bountyAll(sv) { var l = null; if (DS.bountyList) { try { l = DS.bountyList(sv); } catch (x) { l = null; } } return l instanceof Array ? l : []; }
 function bountyOpen(sv) { return bountyAll(sv).filter(function (b) { return !b.done; }).length; }
@@ -1604,7 +1634,10 @@ function questGo(e) {
     return;
   }
   if (q._menu) { A('tap'); DS.openMenu(q._menu); return; }
+  if (q._hall) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; } A('tap'); DS.openShop('merc'); if (!G.mercSeen) { G.mercSeen = true; updateQuest(); } return; }      // 모집권 안내: 영웅관 단추와 같은 문지기
+  if (q._hunt) { var bh = $('#bHunt'); if (bh && G.sim && !G.sim.hunt) bh.click(); return; }
   var g = q._guide, me = G.sim.byId[G.sel]; if (!g || !me) return;
+  if (q._gate === g && nearPoi(g)) { if (pressed()) { toast('적이 가까이 있다'); return; } openPoi(g); return; }      // 입구 바로 앞: 걷지 않고 연다
   if (pressed()) { toast('적이 가까이 있다'); return; }
   var wp = warpPlan(q._dest), wfight = wp && G.sim && G.sim.combat;      // r4 map: 가 본 지역까지는 바로 옮기고, 그다음은 걸어서 (싸움이 남아 있으면 지금처럼 걷는다)
   if (wfight) wp = null;
@@ -1645,7 +1678,7 @@ function retreatAsk(fell, goneNm, goneM) {
 }
 // 물러난다: 쓰러진 지휘관이 있으면 그 죽음을 여기서 확정하고(가계도 훅 linEnd — 진 판으로 센다) 후계 의식을 거친 뒤 들판으로. 아무도 쓰러지지 않았으면 예전 그대로.
 function doRetreat() {
-  if (G.ending) return; G.ending = true; DS.Audio.bgm(null);
+  if (G.ending) return; G.ending = true; DS.Audio.bgm(null); lostMark();
   var back = function () { backToField(false); flushPromos(); };
   if (downNames().length && DS.linSettle) { linEnd(false); persist(); var veil = !!(DS.riteVeil && DS.linVacant && DS.linVacant(G.save).length && !(DS.egPassOn && DS.egPassOn(G.save))); if (veil) DS.riteVeil(true, { solid: 1 }); lineageFlush(back, veil); }      // 2.6.0: 맹주를 잃고 물러났으면 의식은 싸움터를 가린 어둑한 장막 위에서 (들판으로 돌아가면 걷힌다)
   else back();
@@ -1779,6 +1812,7 @@ function warpTo(id, pick, open, quiet) {
   var z = DS.buildZone(id), p = pick ? z.pois.filter(pick)[0] || null : null, pos = frontOf(z, p), same = G.zone && G.zone.id === id;
   if (same && !pos) return '지금 있는 곳입니다';
   G.goal = null; G.pendPoi = null; G.warpAt = performance.now();
+  var oc = $('.coach'); if (oc) oc.remove();      // 떠나온 곳의 코치 표시(「마을 위쪽 출구로…」)는 걷는다
   if (same) movePartyTo(pos.x, pos.y); else enterZone(id, null, pos);
   A('ok');
   if (!quiet) toast(p && (p.t === 'gate' || p.t === 'dungeon') ? (same ? '' : z.name + ', ') + (p.label || '입구') + ' 앞에 도착했다' : z.name + '에 도착했다', 2400);
