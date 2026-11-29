@@ -1072,8 +1072,12 @@ function sortieBar(s, where) {
   };
   if (h && h.ps && !h.vac && !h.down) faces += one(h, true);
   cands.forEach(function (ch) { faces += one(ch, false); });
-  if (rest <= 0) for (var i = n; i < N; i++) faces += '<span class="sof none"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></span>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
+  if (rest <= 0) for (var i = n; i < N; i++) faces += '<button class="sof none" data-sohall="1" aria-label="빈 자리, 누르면 영웅관"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></button>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
   return '<div class="sobar ' + where + '">' + head + '<div class="sol">' + faces + '</div></div>';
+}
+function hallFromSlot() {      // 출전 줄의 빈 자리 → 영웅관 (영웅관 단추와 같은 문지기)
+  if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
+  A('tap'); return mercShop();
 }
 DS.sortiePick = function () { return DS.openMenu('party'); };      // 옛 이름: 고르기 창은 없어졌다 — 부대 탭의 가주 카드에서 고른다
 // ───────── 시나리오 입구 ─────────
@@ -1156,10 +1160,12 @@ DS.openGate = function (s, lock) {
   };
   var o = overlay('<header class="sh"><h3>' + (s.pit ? esc(s.name) : '시나리오 ' + s.id) + '</h3></header><div class="sb gate">' + gateBody() +
     '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goScn"' + (lock ? ' disabled' : '') + '>입장</button></div>');
+  var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-go="party"]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
+    if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = redraw; return; }      // 빈 자리를 누르면 영웅관 (닫으면 출전 줄을 다시 그린다)
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
-    var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) { var gb = $('.sb.gate', o), top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
+    var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) redraw();      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
   });
   var goTxt = function () { var gb = $('#goScn', o); if (gb) gb.textContent = rtg && rtg.k === 'risk' ? '위험, 그래도 입장' : '입장'; };      // 「위험」 꼬리표가 붙으면 단추도 그렇게 말한다 (하는 일은 같다)
   goTxt();
@@ -1204,6 +1210,7 @@ DS.openPit = function (lock) {
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg) { if (sortieTap(sg.dataset.sotg)) { draw(); U.hydrate(o); } return; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
+    if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = function () { if (o.isConnected) { draw(); U.hydrate(o); } }; return; }
     var b = e.target.closest('[data-pstep]'); if (b && !b.disabled) { A('tap'); sel = Math.max(1, Math.min(nx, sel + (+b.dataset.pstep))); draw(); return; }
     var q = e.target.closest('[data-pf]'); if (q) { if (lock) { deny(q, '잠김', lock); return; } A('ok'); o.close(); pitGo(+q.dataset.pf); }
   });
