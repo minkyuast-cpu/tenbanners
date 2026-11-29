@@ -11,7 +11,9 @@ module.exports = async (page, shot, L) => {
 
   // ── 머리 없이: 열쇠 · 단계 · 검사 · 없는 짝 ──
   let c = await ev(() => ({ chk: DS.trioCheck(), n: Object.keys(DS.TRIO).length, keys: DS.trioKeys().length, k1: DS.trioKey('pike', 'inf', 'arc'), k2: DS.trioKey('xinf', 'pike', 'arc'), k3: DS.trioKey('bm', 'pike', 'arc'), k4: DS.trioKey('inf', 'inf', 'arc'),
-    st: [1, 3, 3.9, 4, 6.7, 7, 9.9, 10].map(DS.trioStage), fb: DS.trioEntry('fly+mon+sha').fb, fbName: DS.trioName('fly+mon+sha', 2), table: DS.trioTable().split('\n').length }));
+    st: [1, 3, 3.9, 4, 6.7, 7, 9.9, 10].map(DS.trioStage), table: DS.trioTable().split('\n').length }));
+  // 없는 짝: 120짝이 다 쓰였으니 한 짝을 잠시 빼고 본다
+  Object.assign(c, await ev(() => { var k = 'fly+mon+sha', keep = DS.TRIO[k]; delete DS.TRIO[k]; try { return { fb: DS.trioEntry(k).fb, fbName: DS.trioName(k, 2) }; } finally { if (keep) DS.TRIO[k] = keep; } }));
   A(c.chk.length === 0, 'DS.trioCheck() finds no problems in the ' + c.n + ' written trios ' + JSON.stringify(c.chk));
   A(c.n >= 12 && c.keys === 120, '120 keys, ' + c.n + ' written');
   A(c.k1 === 'arc+inf+pike' && c.k2 === 'arc+inf+pike' && c.k3 === 'arc+inf+pike' && c.k4 === null, 'key: sorted class keys, risen / old master count as the house class, duplicates make no trio');
@@ -19,11 +21,13 @@ module.exports = async (page, shot, L) => {
   A(c.fb === 1 && /합공|연환/.test(c.fbName), 'a missing trio gets a generated fallback (' + c.fbName + ')');
   A(c.table > 15, 'DS.trioTable() prints the shape/time/mech/passive table');
   c = await ev(() => { var e = JSON.parse(JSON.stringify(DS.TRIO['arc+inf+pike'])); e.names[1] = '위력 사격'; e.ph.inf = 'nope'; e.shout[0] = '긴 줄표 — 안 됨'; DS.TRIO['zz'] = e; var p = DS.trioCheck(['zz']); delete DS.TRIO['zz'];
-    var d = JSON.parse(JSON.stringify(DS.TRIO['cav+fly+inf'])); DS.TRIO['arc+cav+cle'] = d; var q = DS.trioCheck(); delete DS.TRIO['arc+cav+cle']; return { p: p, q: q.filter(function (x) { return /같다|짝이 쓴다/.test(x); }).length }; });
+    var d = JSON.parse(JSON.stringify(DS.TRIO['cav+fly+inf'])), keep = DS.TRIO['arc+cav+cle']; DS.TRIO['arc+cav+cle'] = d; var q = DS.trioCheck(); if (keep) DS.TRIO['arc+cav+cle'] = keep; else delete DS.TRIO['arc+cav+cle']; return { p: p, q: q.filter(function (x) { return /같다|짝이 쓴다/.test(x); }).length }; });
   A(c.p.length >= 1 && c.q >= 2, 'the validator flags bad keys / text and duplicate recipes, passives and words (' + c.p.length + ', ' + c.q + ')');
 
   // ── 엔진 판 (페이지 안): 몫마다 맞는 사람 · 끝수 효과 · 단계별 덧 · 없는 짝 ──
   const engine = async (key, Lv, o) => ev(([key, Lv, o]) => {
+    var keepE = o && o.fb ? DS.TRIO[key] : null; if (keepE) delete DS.TRIO[key];
+    try {
     var W = 20, H = 14, rows = []; for (var y = 0; y < H; y++) rows.push(new Array(W + 1).join('.'));
     var cs = key.split('+'), us = cs.map(function (c, i) { var ch = { cls: c, L: Lv, id: i + 1 }; DS.stdGear(ch, DS.tierOfL(Lv)); var u = DS.cmdSpec(ch, i === 0, null); u.x = 4 + (i === 2 ? 1 : 0); u.y = 6 + (i === 1 ? 1 : 0); u.auto = true; return u; });
     for (var i = 0; i < 8; i++) { var e = DS.enemySpec('goblin', Lv, { x: 9 + (i % 3), y: 5 + (i / 3 | 0) }); e.aggro = true; e.hp = e.mhp = e.mhp * 6; us.push(e); }
@@ -37,6 +41,7 @@ module.exports = async (page, shot, L) => {
     var fin = evs.filter(function (e) { return e.t === 'trioFin'; })[0];
     return { key: T.key, st: T.st, r: r, auto0: auto0, ph: ph, beats: evs.filter(function (e) { return e.t === 'trioBeat'; }).length, hits: evs.filter(function (e) { return e.t === 'hit' && sim.byId[e.id] && sim.byId[e.id].side === 'enemy'; }).length,
       end: evs.some(function (e) { return e.t === 'trioEnd'; }), stat: st, ride: fin ? fin.ride : -1, fb: !!T.e.fb, g: T.g, pas: sim.units.filter(function (u) { return u.trP; }).length };
+    } finally { if (keepE) DS.TRIO[key] = keepE; }
   }, [key, Lv, o || {}]);
   c = await engine('arc+inf+pike', 15, { idle: true });
   A(c.auto0 === 0, 'auto battle with a full gauge never fires the 삼합기 by itself (20 s of auto units)');
@@ -47,11 +52,12 @@ module.exports = async (page, shot, L) => {
   A(c2.st === 2 && c2.ride === 1 && c2.stat.slow > 0, 'stage 2: the slow rider appears ' + JSON.stringify(c2.stat));
   const c3 = await engine('arc+inf+pike', 75), c4 = await engine('arc+inf+pike', 95);
   A(c3.st === 3 && c3.ride === 2 && c4.st === 4 && c4.ride === 3, 'stage 3 / 4: riders 2 and 3 (' + c3.ride + ', ' + c4.ride + ')');
-  c = await engine('fly+mon+sha', 45);
+  c = await engine('fly+mon+sha', 45, { fb: 1 });
   A(c.fb && c.r === true && c.end && c.ph.length === 3 && c.hits > 0, 'a missing trio fires its fallback without errors');
-  for (const k of ['cav+fly+mar', 'cle+mag+mon', 'mag+mar+sha', 'cav+fly+inf', 'arc+mar+pike', 'cle+mon+sha', 'arc+fly+mag', 'cav+mon+pike', 'cle+inf+sha', 'cle+inf+mar', 'cav+pike+sha']) {
-    const r = await engine(k, 95); A(r.r === true && r.end && r.ph.length === 3 && r.pas === 3 || (r.r === true && r.end && r.ph.length === 3), k + ' fires at stage 4 (' + r.beats + ' beats)');
-  }
+  // 쓰인 짝은 모두 4단계로 한 번씩 (끝수가 나오고 몫 셋이 다 돈다)
+  const wrote = await ev(() => Object.keys(DS.TRIO).filter(function (k) { return k !== 'arc+inf+pike'; }).sort()), failed = [];
+  for (const k of wrote) { const r = await engine(k, 95); if (!(r.r === true && r.end && r.ph.length === 3 && r.beats >= 1)) failed.push(k + ' ' + JSON.stringify({ r: r.r, end: r.end, ph: r.ph.length, beats: r.beats })); }
+  A(failed.length === 0, wrote.length + ' written trios fire at stage 4 (phases, finisher, end)' + (failed.length ? ': ' + failed.join(' | ') : ''));
 
   // ── 게임: 출전 → 짝 · 단계 · 칩 · 자세히 · 도감 · 도움말 ──
   await L.newGame(page, { cls: 'inf', name: '삼합' });
@@ -75,7 +81,7 @@ module.exports = async (page, shot, L) => {
   // 출전을 바꾸면 삼합 효과가 걷힌다
   c = await L.edit(page, function () { DS.houseOpen(s, 'mag'); DS.mercTidy(s); var ids = DS.charList(s).filter(function (c) { return c.cls === 'mag' || c.cls === 'pike'; }).map(function (c) { return c.id; }); DS.sortieSet(s, ids); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 45; } }); DS.pSync(s); });
   c = await ev(() => { var T = DS.G.sim.tri; return { key: T && T.key, arcP: DS.G.sim.units.filter(function (u) { return u.cls === 'arc' && u.trP; }).length, all: DS.G.sim.units.filter(function (u) { return u.trP; }).map(function (u) { return u.trK; }) }; });
-  A(c.key === 'inf+mag+pike' && c.arcP === 0 && c.all.every(k => k === 'inf+mag+pike'), 'sortie changed: old passive removed, new trio (fallback) applied ' + JSON.stringify(c));
+  A(c.key === 'inf+mag+pike' && c.arcP === 0 && c.all.every(k => k === 'inf+mag+pike'), 'sortie changed: old passive removed, new trio applied ' + JSON.stringify(c));
   await setup('inf', ['pike', 'arc'], 45);
   await ev(() => { DS.ui.closeAll(); DS.openMenu('party'); }); await sleep(600);
   c = await ev(() => { var b = document.querySelector('.ov .trchip'); return b ? { t: b.textContent, r: b.getBoundingClientRect().right } : null; });
