@@ -1341,7 +1341,7 @@ DS.showResult = function (s, out, cb) {
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
   for (var k in out.items) html += slot(DS.iconHtml ? DS.iconHtml('item', k, { size: 36 }) : ic('potion', 30), '#86d46a', '×' + out.items[k], esc(DS.ITEMS[k].name));
-  if (out.tickets) html += slot(ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');
+  if (out.tickets) html += slot(DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 36 }) : ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');      // 우편 · 영웅관과 같은 금빛 모집권 그림
   if (out.crest) html += slot(ic('crown', 30), '#f6c65a', '', '맹세의 깃대', 'gr5');
   // 전리품 중 앞의 몇 점은 등급 테를 두른 칸으로 (자세한 줄은 아래 「전리품」에 그대로)
   var dr0 = (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind !== 'bounty' && a.indexOf(d) === i; }).sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });
@@ -2748,7 +2748,8 @@ function lgP(id) { return lgAll()[id] || null; }
 function lgPOf(kind, ref) { var x = kind === 'ch' ? G.save.chars[ref] : mercById(ref), pid = x && x.pid, all = lgAll(); if (pid && all[pid]) return all[pid]; for (var k in all) if (all[k].kind === kind && all[k].ref === ref && all[k].alive) return all[k]; return null; }
 function lgSexTxt(s) { var S = DS.SEX && DS.SEX[s]; return S ? S.name : s === 'f' ? '여' : s === 'm' ? '남' : ''; }
 function lgSexOf(kind, ref) { var x = kind === 'ch' ? G.save.chars[ref] : mercById(ref), p = x && x.pid ? lgP(x.pid) : null; return (x && x.sx) || (p && p.sx) || ''; }
-function lgWhen(o) { return o && o.s != null ? '시나리오 ' + o.s + ' 뒤' : ''; }      // 사건의 s = 그때까지 깬 시나리오 수
+function lgWhen(o) { return o && o.s != null ? (+o.s > 0 ? o.s + '장을 깬 뒤' : '첫 장을 깨기 전') : ''; }      // 사건의 s = 그때까지 깬 시나리오 수 (「시나리오 4 뒤」는 5번에서 잃은 사람을 4번에서 잃은 듯 읽혔다)
+DS.lgWhen = lgWhen;
 function lgDiedTxt(p) { var d = p && p.died; if (!d) return ''; return [lgWhen(d), d.at, d.why].filter(Boolean).join(', '); }
 function lgEvents() {
   var L = LS(); if (!L) return [];

@@ -41,11 +41,21 @@ function toast(msg, ms) {
   var t = $('#toast'); if (!t) return;
   var sg = $('#s-game'), host = sg && sg.hidden ? root() : sg;      // 타이틀에서도 보이게: 게임 화면이 숨어 있으면 #app 에 잠깐 옮겨 단다 (새 판 저장 안내·클라우드 받기)
   if (host && t.parentNode !== host) host.appendChild(t);
-  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
+  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); toastTop(t); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
 }
 function toastOff() { var t = $('#toast'); if (t) { t.classList.remove('on'); clearTimeout(toastT); } }      // r8 hud: 무거운 창(쓰러짐·전멸)이 뜰 때 떠 있던 토스트는 걷는다
-function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) { t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); toastTop(t); } }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+// 창 위의 토스트는 게임 화면이면 위 초상 줄(#chips · 위 막대) 바로 아래에 (맨 위에 붙으면 초상을 가렸다)
+function toastTop(t) {
+  var sg = $('#s-game'), top = null;
+  if (t.classList.contains('over') && sg && t.parentNode === sg && !sg.hidden) {
+    var hr = sg.getBoundingClientRect(), b = 0;
+    ['#chips', '#top .tbar'].forEach(function (q) { var e = $(q, sg), r = e && e.offsetParent !== null ? e.getBoundingClientRect() : null; if (r && r.height) b = Math.max(b, r.bottom); });
+    if (b > hr.top) top = Math.round(b - hr.top + 6) + 'px';
+  }
+  t.style.top = top || '';
+}
 function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
   b.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
