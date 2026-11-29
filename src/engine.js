@@ -368,6 +368,7 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (v.fx.stand) dmg *= 1 - Math.min(0.4, v.fx.stand) * Math.min(4, Math.floor((this.t - (v._stT || 0)) / 2)) / 4;
   }
   if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); this.gfx(cvr, 'cover', v.id); break; } } }      // 품이 큰 흉갑 (cover)
+  if ((u.trP || v.trP) && this.trioMul) dmg *= this.trioMul(u, v);      // 삼합 효과 (trio.js)
   dmg *= 0.92 + this.rand() * 0.16;
   return Math.max(1, Math.round(dmg));
 };
@@ -608,6 +609,7 @@ P.hurt = function (v, dmg, src, o) {
 P.heal = function (v, amt, quiet) {
   if (v.dead || amt <= 0 || v.role === 'shade') return 0;      // 2.5.0: 그림자는 고칠 수 없다
   this._hv = (this._hv || 0) + 1;
+  if (v.trP && v.trP.hr !== 1) amt *= v.trP.hr;      // 삼합 효과: 받는 회복
   var a = Math.min(v.mhp - v.hp, Math.round(amt)); v.hp += a;
   if (a > 0 && !quiet) this.emit({ t: 'heal', id: v.id, v: a });
   return a;
@@ -1034,7 +1036,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
   if (S.zone && (!o || o.last) && !u._echo && !u.dead && !this.result) this.zoneStart(u, id, tiles);      // 남는 자리: 기술(마지막 박자)이 풀린 뒤에 깔린다
   if (o && !o.last) return;
   // 2.1.0 메아리(fx.echo): 필살기·아이템·부르기·순간 이동이 아닌 기술이 확률로 한 번 더 (메아리는 다시 메아리치지 않는다 · 여러 박자 기술은 마지막 박자 뒤에 모든 효과를 한꺼번에)
-  if (u.fx && u.fx.echo && !u._echo && !u.dead && !S.ult && !S.item && !this.result && !S.eff.some(function (e) { return e.t === 'summon' || e.t === 'blink'; }) && this.rand() < Math.min(0.4, u.fx.echo)) {
+  if (u.fx && u.fx.echo && !u._echo && !u.dead && !S.ult && !S.item && !S.trio && !this.result && !S.eff.some(function (e) { return e.t === 'summon' || e.t === 'blink'; }) && this.rand() < Math.min(0.4, u.fx.echo)) {
     u._echo = true; this.emit({ t: 'gearfx', id: u.id, k: 'echo', sk: id });
     try { if (o) this.resolve(u, id, tiles, unitTgt && !unitTgt.dead ? unitTgt : null, { b: -1 }); else this.resolve(u, id, tiles, unitTgt && !unitTgt.dead ? unitTgt : null); } finally { u._echo = false; }
   }
@@ -1210,10 +1212,11 @@ P.attack = function (u, v) {
   this.emit({ t: 'atk', id: u.id, tid: v.id, kind: u.atkKind, tx: vt.x, ty: vt.y });
   for (var k = 0; k < n && !v.dead; k++) {
     if (v.fx && v.fx.eva && this.rand() < Math.min(0.35, v.fx.eva)) { this.emit({ t: 'miss', id: v.id, by: u.id }); this.gfx(v, 'eva', u.id); continue; }      // 회피 (회피 칸이 없는 상대에게는 주사위를 굴리지 않는다)
-    var crit = this.rand() < (u.crit || 0.06), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1) * (u.fx && (u.fx.firstHit || u.fx.stackHit) ? this.fxAtkMul(u, v) : 1));      // critX: 치명타 피해 덤 (장비)
+    var crit = this.rand() < (u.crit || 0.06) + (u.trP ? u.trP.c : 0), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1) * (u.fx && (u.fx.firstHit || u.fx.stackHit) ? this.fxAtkMul(u, v) : 1));      // critX: 치명타 피해 덤 (장비)
     var vx = v.x, vy = v.y;
     this.hurt(v, dmg, u, { crit: crit, type: u.dtype });
     if (this.drainOf(u)) this.leech(u, dmg * this.drainOf(u));
+    if (u.trP && this.trioHit) this.trioHit(u, v, dmg);      // 삼합 효과: 맞힌 상태 · 흡혈 (trio.js)
     if (u.fx && (u.fx.pierce || u.fx.splash) && !this.result) this.fxSpread(u, { x: vt.x, y: vt.y, id: v.id, me: v }, dmg);      // 2.1.0: 꿰뚫기·튀기기 (맞힌 적이 쓰러져도 그 자리에서)
     if (u.fx && u.fx.hitSt && !v.dead) for (var sk in u.fx.hitSt) if (this.rand() < Math.min(0.6, u.fx.hitSt[sk])) this.addStatus(v, sk, sk === 'poison' ? 8 : 6, sk === 'poison' ? 3 : 0);      // 적중 시 상태
     if (u.fx && !this.result && !u.dead) this.fxOnHit(u, v, dmg, crit);      // 전설 손질: 기본 공격의 덤
@@ -1229,7 +1232,7 @@ P.addStatus = function (v, s, dur, p, by) {
 };
 // 흡혈 회복. 때릴 때마다 숫자를 띄우면 화면을 덮으므로 모아 두었다가 1초에 한 번 알린다 (tick 에서).
 P.leech = function (u, amt) { var a = this.heal(u, amt, true); if (a > 0) u.leechAcc = (u.leechAcc || 0) + a; };
-P.reach = function (u) { return u.rng[1] + (u.atkKind === 'arrow' && this.kind[u.y * this.w + u.x] === 'hill' ? 1 : 0); };
+P.reach = function (u) { return u.rng[1] + (u.atkKind === 'arrow' && this.kind[u.y * this.w + u.x] === 'hill' ? 1 : 0) + (u.trP ? u.trP.g : 0); };      // 삼합 효과: 사거리
 // 사거리 안이면 fire(), 아니면 다가간다
 P.engage = function (u, v, r0, r1, fire, max) {
   var d = dist(u, v);
@@ -2191,7 +2194,8 @@ P.tick = function (dt) {
     if (this.shd && this.shadeTick) this.shadeTick();      // 2.5.0: 이름 부르기 — 자동이면 위태로울 때 스스로 (shade.js)
   }
   if (this.std) { this.std.tick(this, dt); if (this.result) return; }
-  if (this.fin) { this.fin.tick(this, dt); if (this.result) return; }      // 2.9 마지막 싸움: 막을 넘기고 막마다의 공격을 건다      // 2.8 마지막 물결 (stand.js): 물결을 부르고 센다 (엔진 시간 · 엔진 난수만)
+  if (this.fin) { this.fin.tick(this, dt); if (this.result) return; }
+  if (this.tri && this.trioTick) { this.trioTick(dt); if (this.result) return; }      // 삼합 (trio.js): 게이지 · 삼합 효과 · 쓰는 중인 삼합기의 차례      // 2.9 마지막 싸움: 막을 넘기고 막마다의 공격을 건다      // 2.8 마지막 물결 (stand.js): 물결을 부르고 센다 (엔진 시간 · 엔진 난수만)
   var peace = !this.combat;
   for (i = 0; i < us.length; i++) {
     u = us[i]; if (u.dead) continue;
@@ -2231,7 +2235,7 @@ P.tick = function (dt) {
     }
     if (u.ult && !peace && !(u.uc >= 100)) u.uc = Math.min(100, (u.uc || 0) + dt * 100 / DS.ULT.charge * this.ultUp(u));      // r32: 싸우는 동안 필살 게이지가 찬다
     if (peace && u.side === 'ally') u.gauge = 100;
-    else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * dt);
+    else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * dt);
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);
   }
