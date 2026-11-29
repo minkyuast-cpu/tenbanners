@@ -798,10 +798,10 @@ var LEGW = {
   critTwin: ['두 번 물기', '#9ef08a', 'slash', 't', 'twin', 2], grind: ['빻기', '#e8d6a8', 'punch', 't', 'dust', 2], quake: ['땅울림', '#e8d6a8', 'quakeHit', 'u', 'quake', 2],
   shed: ['허물 벗기', '#c8f5b0', 'swoosh', 'u', 'flake', 2], knock: ['밀쳐냄', '#8fd0ff', 'water', 't', 'splash', 2.5], critChain: ['번개 사슬', '#cfe6ff', 'zap', 't', 'zap', 2],
   counter: ['되받기', '#ffd28a', 'kick', 'u', 'impact', 2.5], undying: ['안개', '#e6ecf4', 'blink', 'u', 'fog', 0], shieldLow: ['비늘', '#bfe8ff', 'ward', 'u', 'ward', 0],
-  markHit: ['번호표', '#ff9a8a', 'arrow', 't', 'mark', 2.5], killBlast: ['용암 터짐', '#ffa24a', 'emberPop', 'x', 'blast', 1.5], burnHit: ['노릇노릇', '#ffb35a', 'fire', 't', 'ember', 2.5],
+  markHit: ['표식', '#ff9a8a', 'arrow', 't', 'mark', 2.5], killBlast: ['용암 터짐', '#ffa24a', 'emberPop', 'x', 'blast', 1.5], burnHit: ['노릇노릇', '#ffb35a', 'fire', 't', 'ember', 2.5],
   healCrit: ['치고 고침', '#9ef08a', 'heal', 'u', 'heal', 2.5], ultCleanse: ['모래 털기', '#f0d49a', 'wind', 'u', 'sand', 0], flour: ['밀가루', '#f4efe2', 'swoosh', 't', 'flour', 3],
   firstHit: ['첫 칼', '#ffe27a', 'star', 't', 'spark', 3], toll: ['통행세', '#f6cf57', 'coin', 'u', 'coin', 3], sunder: ['갑옷 깨기', '#d6dcea', 'shield', 't', 'chip', 3],
-  banner: ['깃발 아래', '#f6cf57', 'shout', 'u', 'banner', 0], stackHit: ['청구서', '#ffb35a', 'coinTick', 't', 'spark', 3], hitGauge: ['바람 탐', '#e6f6ff', 'wind', 'u', 'gust', 2.5],
+  banner: ['깃발 아래', '#f6cf57', 'shout', 'u', 'banner', 0], stackHit: ['연타', '#ffb35a', 'arrow', 't', 'spark', 3], hitGauge: ['바람 탐', '#e6f6ff', 'wind', 'u', 'gust', 2.5],
   mpRefund: ['마나 그대로', '#8fc8ff', 'ready', 'u', 'mana', 2.5], far: ['먼 과녁', '#bfe8ff', 'arrow', 't', 'spark', 3], mpDmg: ['불씨 가득', '#ffa24a', 'emberPop', 'u', 'ember', 3],
   killMp: ['다시 붙음', '#ffd27a', 'heal', 'u', 'glow', 2], killHp: ['다시 붙음', '#ffd27a', 'heal', 'u', 'glow', 2], cover: ['덮어 줌', '#9fd0ff', 'guard', 't', 'ward', 3],
   capHit: ['안 깨짐', '#d6dcea', 'shield', 'u', 'chip', 3], tauntT: ['빗장 걸기', '#ff9a6a', 'taunt', 'u', 'none', 0], guardAlly: ['대신 맞기', '#ffd0a0', 'shieldUp', 'u', 'link', 3],
@@ -839,7 +839,7 @@ V.legFx = function (e, v, u, on, sim) {
   var word = W[0], col = W[1], snd = W[2], kind = W[4], gap = W[5], lite = !!this.lite, calm = this.calmN;
   if (e.k === 'moonPhase' && !e.v) { word = '그믐달'; col = '#c4ccff'; snd = 'runeTick'; }
   if (e.k === 'rampUp') { if (e.v >= 6) { word = '불주먹'; snd = 'fireRoar'; } else if (e.v !== 1) word = ''; }      // 달아오름: 처음 · 가득 찼을 때만 말
-  if (e.k === 'stackHit' && e.v < 5 && e.v !== 1) word = '';      // 청구서: 처음 붙을 때 · 다섯 장이 찼을 때
+  if (e.k === 'stackHit' && e.v < 5 && e.v !== 1) word = '';      // 연타: 처음 붙을 때 · 다섯 번이 찼을 때
   if (e.k === 'sunder' && e.v === 5) word = '갑옷 부숨';
   // 그 사람 · 그 칸의 쉼
   if (v.lgFid !== this.lgFight) { v.lgFid = this.lgFight; v.lgT = {}; v.lgF = {}; }
