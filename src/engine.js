@@ -367,7 +367,7 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (v.fx.moonPhase && !this.moonFull()) dmg *= 1 - v.fx.moonPhase;      // 전설 손질: 기우는 달 · 버티고 선 돌짐승
     if (v.fx.stand) dmg *= 1 - Math.min(0.4, v.fx.stand) * Math.min(4, Math.floor((this.t - (v._stT || 0)) / 2)) / 4;
   }
-  if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); break; } } }      // 품이 큰 흉갑 (cover)
+  if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); this.gfx(cvr, 'cover', v.id); break; } } }      // 품이 큰 흉갑 (cover)
   dmg *= 0.92 + this.rand() * 0.16;
   return Math.max(1, Math.round(dmg));
 };
@@ -404,13 +404,13 @@ P.ultUp = function (u) { return (u.ultR || 1) * (u.fx && u.fx.ultUp ? 1 + u.fx.u
 P.fxSpread = function (u, v, dmg) {
   var self = this, hit = function (x, y, k) {
     if (!self.inb(x, y)) return; var w = self.occ[y * self.w + x];
-    if (w && !w.dead && w.side !== u.side && w !== v && w !== v.me) { self.hurt(w, Math.max(1, Math.round(dmg * k)), u, { type: u.dtype }); if (self.drainOf(u)) self.leech(u, dmg * k * self.drainOf(u)); }
-  };
+    if (w && !w.dead && w.side !== u.side && w !== v && w !== v.me) { if (!said[k0]) { said[k0] = 1; self.gfx(u, k0, w.id); } self.hurt(w, Math.max(1, Math.round(dmg * k)), u, { type: u.dtype }); if (self.drainOf(u)) self.leech(u, dmg * k * self.drainOf(u)); }
+  }, said = {}, k0 = 'pierce';
   if (u.fx.pierce) {      // 맞힌 적 뒤로 두 칸 안의 첫 적 하나
     var ax = v.x - u.x, ay = v.y - u.y, sx = Math.abs(ax) >= Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0, sy = sx ? 0 : (ay > 0 ? 1 : -1);
     for (var k = 1; k <= 2; k++) { var px = v.x + sx * k, py = v.y + sy * k, pw = this.inb(px, py) ? this.occ[py * this.w + px] : null; if (pw && !pw.dead && pw.side !== u.side && pw !== v.me) { hit(px, py, Math.min(1, u.fx.pierce)); break; } }
   }
-  if (u.fx.splash) DIR.forEach(function (d) { hit(v.x + d[0], v.y + d[1], Math.min(0.8, u.fx.splash)); });
+  k0 = 'splash'; if (u.fx.splash) DIR.forEach(function (d) { hit(v.x + d[0], v.y + d[1], Math.min(0.8, u.fx.splash)); });
 };
 // ───────── 전설 손질: 전설마다의 대표 효과 (u.fx 의 새 칸) ─────────
 //   칸이 없으면 아무 일도 없다 (난수도 굴리지 않는다). 엔진 시간(this.t)과 엔진 난수(this.rand)만 쓴다. 싸움마다의 몫(_cbT · _und · _slw …)은 싸움이 끝나면 fxTick 이 비운다
@@ -423,11 +423,13 @@ P.fxNear = function (key, side) {
   return (c[k] = o);
 };
 P.moonFull = function () { return Math.floor(this.t / 8) % 2 === 0; };      // 달의 창: 8초마다 차고 기운다
+// 전설이 일했다고 화면에 알린다 (그림 · 글 · 소리는 view.js V.legFx). 사건만 내고 난수도 상태도 건드리지 않는다
+P.gfx = function (u, k, tid, v) { var e = { t: 'gearfx', id: u.id, k: k }; if (tid != null) e.tid = tid; if (v != null) e.v = v; this.emit(e); };
 // 기본 공격 한 대의 배율: 처음 치는 적 (firstHit) · 같은 적을 이어 치기 (stackHit)
 P.fxAtkMul = function (u, v) {
   var f = u.fx, k = 1;
-  if (f.firstHit) { var fh = u._fh || (u._fh = {}); if (!fh[v.id]) { fh[v.id] = 1; k *= 1 + Math.min(1, f.firstHit); } }
-  if (f.stackHit) { var sk = u._sk; if (sk && sk.id === v.id) sk.n = Math.min(5, sk.n + 1); else sk = u._sk = { id: v.id, n: 0 }; k *= 1 + Math.min(0.1, f.stackHit) * sk.n; }
+  if (f.firstHit) { var fh = u._fh || (u._fh = {}); if (!fh[v.id]) { fh[v.id] = 1; k *= 1 + Math.min(1, f.firstHit); this.gfx(u, 'firstHit', v.id); } }
+  if (f.stackHit) { var sk = u._sk, sn0 = sk && sk.id === v.id ? sk.n : -1; if (sk && sk.id === v.id) sk.n = Math.min(5, sk.n + 1); else sk = u._sk = { id: v.id, n: 0 }; k *= 1 + Math.min(0.1, f.stackHit) * sk.n; if (sk.n > sn0 && sk.n > 0) this.gfx(u, 'stackHit', v.id, sk.n); }
   return k;
 };
 // 한 칸 밀어내기 (밀물 수투): 보스 · 큰 몸은 밀리지 않는다
@@ -444,13 +446,19 @@ P.push1 = function (u, v) {
 // 기본 공격이 맞은 뒤 (attack 이 부른다 — u.fx 가 있을 때만)
 P.fxOnHit = function (u, v, dmg, crit) {
   var f = u.fx, t = this.t, self = this, i, x;
+  // 화면에 알리기만 하는 것 (값은 calc 가 이미 셌다): 먼 과녁 · 큰 놈 · 마무리 · 망자 사냥 · 아픈 치명타
+  if (f.far && dist(u, v) >= 3) this.gfx(u, 'far', v.id);
+  if (f.giant && v.mhp > u.mhp && u._gtI !== v.id) { u._gtI = v.id; this.gfx(u, 'giant', v.id); }
+  if (f.exec && (v.dead ? 0 : v.hp) + dmg < v.mhp * 0.3) this.gfx(u, 'exec', v.id);
+  if (f.slay) for (var sl in f.slay) if (has(v, sl)) { this.gfx(u, 'slay', v.id); break; }
+  if (f.critX && crit) this.gfx(u, 'critX', v.id);
   if (!v.dead) {
-    if (f.flour) { v._flT = t + 3; v._flP = Math.min(0.3, f.flour); }
-    if (f.sunder) { v._snN = v._snT > t ? Math.min(5, v._snN + 1) : 1; v._snT = t + 8; v._snP = Math.min(0.08, f.sunder); }
-    if (f.markHit && !v.st.mark) this.addStatus(v, 'mark', 6, Math.round(Math.min(0.2, f.markHit) * 100), u.side === 'ally' ? u.id : null);
-    if (f.burnHit && this.rand() < Math.min(0.5, f.burnHit)) this.addStatus(v, 'burn', 6, 3, u.side === 'ally' ? u.id : null);
-    if (f.gaugeSap) v.gauge = Math.max(0, v.gauge - (v.role === 'boss' ? f.gaugeSap / 2 : f.gaugeSap));
-    if (f.knock && this.rand() < Math.min(0.4, f.knock)) this.push1(u, v);
+    if (f.flour) { if (!(v._flT > t)) this.gfx(u, 'flour', v.id); v._flT = t + 3; v._flP = Math.min(0.3, f.flour); }
+    if (f.sunder) { var sn1 = v._snT > t ? v._snN : 0; v._snN = v._snT > t ? Math.min(5, v._snN + 1) : 1; v._snT = t + 8; v._snP = Math.min(0.08, f.sunder); if (v._snN > sn1) this.gfx(u, 'sunder', v.id, v._snN); }
+    if (f.markHit && !v.st.mark) { if (this.addStatus(v, 'mark', 6, Math.round(Math.min(0.2, f.markHit) * 100), u.side === 'ally' ? u.id : null)) this.gfx(u, 'markHit', v.id); }
+    if (f.burnHit && this.rand() < Math.min(0.5, f.burnHit)) { if (this.addStatus(v, 'burn', 6, 3, u.side === 'ally' ? u.id : null)) this.gfx(u, 'burnHit', v.id); }
+    if (f.gaugeSap) { v.gauge = Math.max(0, v.gauge - (v.role === 'boss' ? f.gaugeSap / 2 : f.gaugeSap)); this.gfx(u, 'gaugeSap', v.id); }
+    if (f.knock && this.rand() < Math.min(0.4, f.knock)) { if (this.push1(u, v)) this.gfx(u, 'knock', v.id); }
     if (f.critTwin && crit && !this.result) { this.emit({ t: 'gearfx', id: u.id, k: 'critTwin', tid: v.id }); this.hurt(v, Math.max(1, Math.round(dmg * Math.min(1, f.critTwin))), u, { type: u.dtype, crit: true }); }
     if (f.grind && !v.dead && !this.result) { u._gr = (u._gr || 0) + 1; if (u._gr % 3 === 0) { this.emit({ t: 'gearfx', id: u.id, k: 'grind', tid: v.id }); this.hurt(v, Math.max(1, Math.round(dmg * Math.min(1, f.grind))), u, { type: u.dtype }); } }
   }
@@ -462,12 +470,13 @@ P.fxOnHit = function (u, v, dmg, crit) {
       var nx = null, nd = 99;
       for (i = 0; i < this.units.length; i++) { x = this.units[i]; if (x.dead || x.side === u.side || x.side === 'neutral' || hit.indexOf(x) >= 0) continue; var dd = dist(from, x); if (dd <= 3 && dd < nd) { nd = dd; nx = x; } }
       if (!nx) break;
+      if (!n) this.gfx(u, 'critChain', v.id);
       hit.push(nx); this.emit({ t: 'chain', id: u.id, a: from.id, b: nx.id });
       this.hurt(nx, Math.max(1, Math.round(dmg * Math.min(1, f.critChain))), u, { type: 'magic' });
       from = nx;
     }
   }
-  if (crit && f.healCrit && !u.dead) { var mt = this.mendTgt(u, 3); if (mt) { this.emit({ t: 'mend', id: u.id, tid: mt.id }); this.heal(mt, dmg * Math.min(0.6, f.healCrit)); } }
+  if (crit && f.healCrit && !u.dead) { var mt = this.mendTgt(u, 3); if (mt) { this.gfx(u, 'healCrit', mt.id); this.emit({ t: 'mend', id: u.id, tid: mt.id }); this.heal(mt, dmg * Math.min(0.6, f.healCrit)); } }
   if (f.quake && !u.dead && !this.result) {      // 울림뿔 메이스: 네 번째마다 곁의 적 모두
     u._qk = (u._qk || 0) + 1;
     if (u._qk % 4 === 0) {
@@ -488,11 +497,11 @@ P.fxGuard = function (v, dmg, src, o) {
     this.emit({ t: 'gearfx', id: v.id, k: 'shed', v: cut });
     if (dmg <= 0) { this.emit({ t: 'miss', id: v.id, by: src.id }); return 0; }
   }
-  if (f.capHit) { var cap = v.mhp * 0.15; if (dmg > cap) dmg = Math.round(cap + (dmg - cap) * (1 - Math.min(0.6, f.capHit))); }
+  if (f.capHit) { var cap = v.mhp * 0.15; if (dmg > cap) { dmg = Math.round(cap + (dmg - cap) * (1 - Math.min(0.6, f.capHit))); this.gfx(v, 'capHit'); } }
   if (f.manaShield && v.mmp && v.mp > 0) {
     var part = dmg * Math.min(0.4, f.manaShield), cost = part / (v.mhp || 1) * v.mmp * 2;
     if (cost > v.mp) { part *= v.mp / cost; cost = v.mp; }
-    v.mp = Math.max(0, v.mp - cost); dmg = Math.max(0, Math.round(dmg - part));
+    v.mp = Math.max(0, v.mp - cost); dmg = Math.max(0, Math.round(dmg - part)); if (part >= 1) this.gfx(v, 'manaShield');
   }
   return dmg;
 };
@@ -511,23 +520,33 @@ P.fxShare = function (v, dmg, src, o) {
 // 필살기를 쓰면 3칸 안 우리 편을 씻고 고친다 (모래 수행자 도복)
 P.fxCleanse = function (u) {
   var self = this, k = Math.min(0.2, u.fx.ultCleanse);
-  this.emit({ t: 'aura', id: u.id, r: 3 });
+  this.emit({ t: 'aura', id: u.id, r: 3 }); this.gfx(u, 'ultCleanse');
   this.units.forEach(function (f) { if (f.dead || f.side !== u.side || dist(u, f) > 3) return; f.st = {}; for (var b in f.buffs) if (f.buffs[b].p < 0) delete f.buffs[b]; self.heal(f, f.mhp * k); });
 };
 // 싸우는 동안 흐르는 것: 싸움의 시작 · 통행세 · 빗장(도발) · 물빛(씻기). 싸움이 끝나면 싸움마다의 몫을 비운다
 P.fxTick = function (u, peace, dt) {
   var f = u.fx, self = this;
-  if (peace) { if (u._cbT != null) { u._cbT = null; u._und = 0; u._slw = 0; u._fh = null; u._sk = null; u._qk = 0; u._gr = 0; } return; }
-  if (u._cbT == null) { u._cbT = this.t; u._tnT = this.t + 2; u._wsT = this.t + 8; u._tlA = 0; }
+  if (peace) { if (u._cbT != null) { u._cbT = null; u._und = 0; u._slw = 0; u._fh = null; u._sk = null; u._qk = 0; u._gr = 0; u._mnF = null; u._stM = null; u._rpN = 0; u._mpF = false; u._alF = false; u._gtI = null; } return; }
+  if (u._cbT == null) {
+    u._cbT = this.t; u._tnT = this.t + 2; u._wsT = this.t + 8; u._tlA = 0;
+    if (f.banner) this.gfx(u, 'banner');      // 싸움이 붙을 때 한 번: 깃발 · 짝
+    if (f.pair && this.paired(u)) this.gfx(u, 'pair');
+  }
+  // 늘 걸려 있는 것은 바뀌는 때에만 알린다: 달 · 돌처럼 선 갈기 · 달아오름 · 가득 찬 마나 · 홀로
+  if (f.moonPhase) { var mf = this.moonFull(); if (u._mnF !== mf) { u._mnF = mf; this.gfx(u, 'moonPhase', null, mf ? 1 : 0); } }
+  if (f.stand) { var sl = Math.min(4, Math.floor((this.t - (u._stT || 0)) / 2)); if (sl >= 4 && u._stM !== 4) this.gfx(u, 'stand'); u._stM = sl; }
+  if (f.rampUp) { var rn = Math.min(6, Math.floor((this.t - u._cbT) / 5)); if (rn !== (u._rpN || 0)) { u._rpN = rn; if (rn) this.gfx(u, 'rampUp', null, rn); } }
+  if (f.mpDmg) { var mfl = !!(u.mmp && u.mp >= u.mmp * 0.95); if (mfl && !u._mpF) this.gfx(u, 'mpDmg'); u._mpF = mfl; }
+  if (f.lone) { var lo = this.alone(u); if (lo && !u._alF) this.gfx(u, 'lone'); u._alF = lo; }
   if (f.toll) {
     u._tlA += dt;
-    if (u._tlA >= 1) { u._tlA -= 1; this.units.slice().forEach(function (e) { if (e.dead || e.side === u.side || e.side === 'neutral' || dist(u, e) !== 1 || self.result) return; self.hurt(e, self.calc(u, e, Math.min(0.5, f.toll)), u, { type: u.dtype, refl: true }); }); }
+    if (u._tlA >= 1) { u._tlA -= 1; var tln = 0; this.units.slice().forEach(function (e) { if (e.dead || e.side === u.side || e.side === 'neutral' || dist(u, e) !== 1 || self.result) return; tln++; self.hurt(e, self.calc(u, e, Math.min(0.5, f.toll)), u, { type: u.dtype, refl: true }); }); if (tln && !u.dead) this.gfx(u, 'toll', null, tln); }
   }
   if (f.tauntT && this.t >= u._tnT) {
     u._tnT = this.t + 8;
     var tl = this.units.filter(function (e) { return !e.dead && e.side !== u.side && e.side !== 'neutral' && dist(u, e) <= 2; });
     tl.forEach(function (e) { var d = Math.min(5, f.tauntT); e.hate = u.id; e.hateT = self.t + (e.role === 'boss' ? d / 2 : d); e.hateP = 40; });
-    if (tl.length) this.emit({ t: 'taunt', id: u.id, n: tl.length, ids: tl.map(function (e) { return e.id; }), sk: 1 });
+    if (tl.length) { this.emit({ t: 'taunt', id: u.id, n: tl.length, ids: tl.map(function (e) { return e.id; }), sk: 1, g: 1 }); this.gfx(u, 'tauntT', null, tl.length); }
   }
   if (f.wash && this.t >= u._wsT) {
     u._wsT = this.t + 8; u.st = {}; for (var b in u.buffs) if (u.buffs[b].p < 0) delete u.buffs[b];
@@ -559,8 +578,8 @@ P.hurt = function (v, dmg, src, o) {
   }
   v.hp -= dmg; this.lastHit = this.t;
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
-    if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.say(v, '비늘'); }
-    if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge));
+    if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
+    if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
   }
   if (v.fin && this.fin) this.fin.hurt(this, v);      // 2.9 마지막 싸움: 막의 문턱 (그 아래로는 다음 막이 와야 내려간다)
   if (v.enr && !v.enraged && v.hp > 0 && v.hp <= v.mhp * v.enr.th) this.enrage(v);      // 2.3.0 격노
@@ -571,14 +590,14 @@ P.hurt = function (v, dmg, src, o) {
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
   this.emit(he);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
-  if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.say(v, '안개'); this.emit({ t: 'gearfx', id: v.id, k: 'undying' }); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
+  if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
   if (v.hp <= 0) this.kill(v, src);
   if (src && v.fx && v.fx.reflect && !o.refl && src !== v && !src.dead && !this.result)      // 받은 피해의 일부를 되돌려 준다 (되돌린 피해는 다시 되돌아오지 않는다)
-    this.hurt(src, Math.max(1, Math.round(dmg * Math.min(0.4, v.fx.reflect))), v, { type: 'reflect', refl: true });
+    { this.gfx(v, 'reflect', src.id); this.hurt(src, Math.max(1, Math.round(dmg * Math.min(0.4, v.fx.reflect))), v, { type: 'reflect', refl: true }); }
   if (src && v.fx && (v.fx.chillBack || v.fx.counter) && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1) {      // 전설 손질: 서리 비늘(둔화) · 띠 도복(되치기)
-    if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) this.addStatus(src, 'slow', 4, 0, v.side === 'ally' ? v.id : null);
-    if (v.fx.counter && !src.dead && this.t - (v._cnT == null ? -9 : v._cnT) >= 0.6 && this.rand() < Math.min(0.4, v.fx.counter)) { v._cnT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id }); this.hurt(src, this.calc(v, src, 0.6), v, { type: v.dtype || 'phys', refl: true }); }
+    if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) { if (this.addStatus(src, 'slow', 4, 0, v.side === 'ally' ? v.id : null)) this.gfx(v, 'chillBack', src.id); }
+    if (v.fx.counter && !src.dead && this.t - (v._cnT == null ? -9 : v._cnT) >= 0.6 && this.rand() < Math.min(0.4, v.fx.counter)) { v._cnT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id, g: 1 }); this.gfx(v, 'counter', src.id); this.hurt(src, this.calc(v, src, 0.6), v, { type: v.dtype || 'phys', refl: true }); }
   }
   // 2.2.5 되치기(버프 ctr — 승려의 「부동심」): 붙어서 때린 적에게 제 공격의 p% 로 한 번 되친다 (0.4초에 한 번까지 · 되친 피해는 다시 되치지 않는다)
   if (src && v.buffs && v.buffs.ctr && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1 && this.t - (v.ctrT == null ? -9 : v.ctrT) >= 0.4) {
@@ -604,11 +623,12 @@ P.kill = function (v, by) {
   if (this.fin) this.fin.died(this, v, by);      // 2.9 마지막 싸움: 왕이 쓰러지면 새벽 · 쏟아진 어스름 세기      // 2.8 마지막 물결 (stand.js): 쓰러진 우리 사람은 그 싸움에서만 빠진다. 따르던 가문원은 남은 가주에게, 끝은 물결이 정한다
   if (by && by.fx && !by.dead && by.side !== v.side) {
     if (by.fx.killHp) this.heal(by, by.mhp * by.fx.killHp);
-    if (by.fx.killGauge) by.gauge = Math.min(100, by.gauge + by.fx.killGauge);
+    if (by.fx.killGauge) { by.gauge = Math.min(100, by.gauge + by.fx.killGauge); this.gfx(by, 'killGauge'); }
     if (by.fx.killDrain) { by.fxK = Math.min(6, (by.fxK || 0) + 1); if (by.fxK <= 6) this.emit({ t: 'gearfx', id: by.id, k: 'killDrain', n: by.fxK }); }      // 2.1.0: 처치 흡혈 쌓기 (싸움이 끝나면 tick 이 비운다)
     // 전설 손질: 처치의 덤 — 마나 (등불) · 사냥 걸음 (늑대 털가죽) · 터지는 적 (용암 송곳니, 터져서 쓰러진 적은 다시 터지지 않는다)
     if (by.fx.killMp && by.mmp) by.mp = Math.min(by.mmp, by.mp + by.mmp * Math.min(0.2, by.fx.killMp));
-    if (by.fx.killQuick) { var kqp = Math.round(Math.min(0.3, by.fx.killQuick) * 100), kqb = by.buffs.quick; if (!kqb || kqb.p <= kqp) { by.buffs.quick = { p: kqp, t: 5 }; this.emit({ t: 'buff', id: by.id, s: 'quick', p: kqp }); } }
+    if (by.fx.killMp || by.fx.killHp) this.gfx(by, by.fx.killMp ? 'killMp' : 'killHp');      // 마른 샘 등불: 다시 붙는다
+    if (by.fx.killQuick) { var kqp = Math.round(Math.min(0.3, by.fx.killQuick) * 100), kqb = by.buffs.quick; if (!kqb || kqb.p <= kqp) { by.buffs.quick = { p: kqp, t: 5 }; this.emit({ t: 'buff', id: by.id, s: 'quick', p: kqp }); this.gfx(by, 'killQuick'); } }
     if (by.fx.killBlast && !by._kb && !this.result) {
       by._kb = true; this.emit({ t: 'gearfx', id: by.id, k: 'killBlast', x: v.x, y: v.y });
       try { this.units.slice().forEach(function (e) { if (e.dead || e === v || e.side === by.side || e.side === 'neutral' || dist(v, e) > 1 || self.result) return; self.hurt(e, self.calc(by, e, Math.min(1, by.fx.killBlast)), by, { type: 'fire' }); }); } finally { by._kb = false; }
@@ -622,6 +642,7 @@ P.kill = function (v, by) {
     else if (this.leader === v.id) { var c = this.cmds()[0]; if (c) { this.leader = c.id; this.emit({ t: 'leader', id: c.id }); } }
   }
   if (v.side === 'enemy') {
+    if (v.gold && by && by.side === 'ally' && by.fx && by.fx.goldUp && !by.dead) this.gfx(by, 'goldUp', null, v.id);      // 장사꾼의 저울추
     if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
     if (v.split && !this.result && !v.boomed) this.splitOf(v);      // 2.3.0: 쓰러지며 갈라진다 (갈라진 것은 다시 갈라지지 않는다)
     var g = this.groups.filter(function (g) { return g.id === v.grp; })[0];
@@ -903,7 +924,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           from = nx;
         }
         break;
-      case 'heal': T.forEach(function (v) { self.heal(v, (u.mag * e.m * pw + 8) * hup * hk0); }); break;      // healUp: 자비의 홀 등
+      case 'heal': T.forEach(function (v) { self.heal(v, (u.mag * e.m * pw + 8) * hup * hk0); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
       case 'buff': T.forEach(function (v) {
         if (v.dead) return;
         if (e.s === 'shd') { var amt = self.shdAmt(u, e, S, pw) * hup, ob = v.buffs.shd; v.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: e.dur, mx: amt }; self.emit({ t: 'buff', id: v.id, s: 'shd', p: Math.round(amt) }); return; }      // 2.2.6 보호막: 더 큰 쪽으로 (쌓이지 않는다)
@@ -1014,7 +1035,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
   if (o && !o.last) return;
   // 2.1.0 메아리(fx.echo): 필살기·아이템·부르기·순간 이동이 아닌 기술이 확률로 한 번 더 (메아리는 다시 메아리치지 않는다 · 여러 박자 기술은 마지막 박자 뒤에 모든 효과를 한꺼번에)
   if (u.fx && u.fx.echo && !u._echo && !u.dead && !S.ult && !S.item && !this.result && !S.eff.some(function (e) { return e.t === 'summon' || e.t === 'blink'; }) && this.rand() < Math.min(0.4, u.fx.echo)) {
-    u._echo = true; this.say(u, '메아리'); this.emit({ t: 'gearfx', id: u.id, k: 'echo', sk: id });
+    u._echo = true; this.emit({ t: 'gearfx', id: u.id, k: 'echo', sk: id });
     try { if (o) this.resolve(u, id, tiles, unitTgt && !unitTgt.dead ? unitTgt : null, { b: -1 }); else this.resolve(u, id, tiles, unitTgt && !unitTgt.dead ? unitTgt : null); } finally { u._echo = false; }
   }
 };
@@ -1188,7 +1209,7 @@ P.attack = function (u, v) {
   var vt = isBig(v) ? nearT(v, u.x, u.y) : v;
   this.emit({ t: 'atk', id: u.id, tid: v.id, kind: u.atkKind, tx: vt.x, ty: vt.y });
   for (var k = 0; k < n && !v.dead; k++) {
-    if (v.fx && v.fx.eva && this.rand() < Math.min(0.35, v.fx.eva)) { this.emit({ t: 'miss', id: v.id, by: u.id }); continue; }      // 회피 (회피 칸이 없는 상대에게는 주사위를 굴리지 않는다)
+    if (v.fx && v.fx.eva && this.rand() < Math.min(0.35, v.fx.eva)) { this.emit({ t: 'miss', id: v.id, by: u.id }); this.gfx(v, 'eva', u.id); continue; }      // 회피 (회피 칸이 없는 상대에게는 주사위를 굴리지 않는다)
     var crit = this.rand() < (u.crit || 0.06), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1) * (u.fx && (u.fx.firstHit || u.fx.stackHit) ? this.fxAtkMul(u, v) : 1));      // critX: 치명타 피해 덤 (장비)
     var vx = v.x, vy = v.y;
     this.hurt(v, dmg, u, { crit: crit, type: u.dtype });
@@ -1202,7 +1223,7 @@ P.attack = function (u, v) {
 };
 // 상태이상을 건다. 면역이면 걸리지 않고, 저항만큼 짧아진다. (보스에게는 절반)
 P.addStatus = function (v, s, dur, p, by) {
-  if (v.fx) { if (v.fx.immune && v.fx.immune[s]) return false; if (v.fx.stRes) dur *= 1 - Math.min(0.7, v.fx.stRes); }
+  if (v.fx) { if (v.fx.immune && v.fx.immune[s]) { this.gfx(v, 'immune', null, s); return false; } if (v.fx.stRes) dur *= 1 - Math.min(0.7, v.fx.stRes); }
   v.st[s] = { t: v.role === 'boss' ? dur * 0.5 : dur, p: p || 0, acc: 0 }; if (by) v.st[s].by = by; this.emit({ t: 'status', id: v.id, s: s });      // by: 우리 편이 건 화상 · 중독은 그 사람이 준 피해로 친다 (2.2.6)
   return true;
 };
