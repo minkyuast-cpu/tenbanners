@@ -188,7 +188,7 @@ V.setScene = function (sim, map) {
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
   this.pois = map.pois || []; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
-  this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.lastSk = {};      // r16 fx: 오름 연출은 장면이 바뀌면 끝
+  this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
   this.vig = vignette(this.theme);
   if (this.skReset) this.skReset();      // 2.7 기술 연출: 장면이 바뀌면 걸린 안무 · 그림 조각을 비운다
   // r7: 물(1)·용암(2) 칸 표 — 매 프레임 화면 안 칸만 훑는다. 광원 목록 비우기, 장면 전환(디더 페이드인) 시작
@@ -211,7 +211,7 @@ V.resize = function () {
   this.W = cw; this.H = ch;
   var kb = Math.min(cw / (Math.min(this.mw || 12, 12.5) * 16), ch / (9.5 * 16));      // 2.2.1 까지의 배율 (폭 12.5칸 · 높이 9.5칸)
   var zo = DS.zoomOf ? DS.zoomOf() : 1, ins = this.inset || {}, kf = this.mw ? Math.min(cw / (this.mw * 16), Math.max(ch * 0.5, ch - (ins.top || 0) - (ins.bottom || 0)) / (this.mh * 16)) : 0;      // 2.2.2: 지도 보기(설정) — 보통은 가로·세로 1.3배 칸 · 단 지도 전체가 화면(위아래 판 사이)에 들어오는 배율보다 더 멀리 빼지는 않는다
-  this.k0 = Math.max(kb / zo, Math.min(kb, kf));
+  this.k0 = Math.max(kb / zo, Math.min(kb, kf)); this.kb = kb;      // 2.12.1: kb = 「가까이」 보기의 배율 (큰 기술 연출이 다가갈 곳)
   if (this.sim && this.sim.mode === 'town' && this.mw) {      // 2.6 마을: 지도가 위아래 판 사이를 꽉 채우고(세로 화면) 맹주를 따라 옆으로 민다 — 위아래의 빈 하늘을 메운다. 가로 화면은 폭을 채우고 위아래로 민다
     var kt = Math.max((ch - (ins.top || 0) - (ins.bottom || 0)) / (this.mh * 16), cw / (this.mw * 16));
     this.k0 = Math.max(this.k0, Math.min(kt, kb * 1.5));
@@ -232,6 +232,33 @@ V.tileAt = function (cx, cy) {
   var fx = ((cx - r.left) / this.k + this.cam.x) / 16, fy = ((cy - r.top) / this.k + this.cam.y) / 16;
   return { x: Math.floor(fx), y: Math.floor(fy), fx: fx, fy: fy };      // 2.2.2: fx·fy — 칸 안의 자리 (멀리 볼 때 유닛을 조금 빗맞혀도 고른다)
 };
+// ───────── 2.12.1 큰 기술 연출: 삼합기 · 필살기 · 큰 보스의 비기를 쓰면 1배속으로 늦추고, 멀리 보고 있으면 그쪽으로 다가간다 (실제 시간) ─────────
+//   spotSet({ id | ids | x,y, dur, want, hold }) — want: 「가까이」 보기 배율(kb)에 견준 바라는 배율 (1 = 가까이 보기만큼). 이미 그만큼 가까우면 줌은 없고 늦춤 · 따라가기만
+//   hold: 끝을 spotEnd 가 알린다 (삼합기). 움직임 줄이기면 줌 없이
+var SPOT = { zIn: 0.35, zOut: 0.45, max: 1.6, holdCap: 14 };
+V.spotZ = function (want) { if (calmFx() || !this.kb || !this.k0) return 1; return Math.max(1, Math.min(SPOT.max, (want || 1) * this.kb / this.k0)); };
+V.spotSet = function (o) {
+  var S = this.spot; if (S && S.hold && !o.hold) return false;      // 삼합기가 도는 동안 다른 필살기가 끼어들지 않는다
+  this.spot = { id: o.id, ids: o.ids, x: o.x, y: o.y, t: 0, dur: o.dur || 1.5, z: this.spotZ(o.want), cur: S ? S.cur : 1, hold: !!o.hold };
+  return true;
+};
+V.spotMove = function (x, y, want) { var S = this.spot; if (!S) return; S.x = x; S.y = y; S.id = null; S.ids = null; if (want) S.z = Math.max(S.z, this.spotZ(want)); };
+V.spotEnd = function (after) { var S = this.spot; if (S) { S.hold = false; S.dur = S.t + (after || 0) + SPOT.zOut; } };
+V.spotTick = function (dt) {
+  var S = this.spot; if (!S) return 1;
+  S.t += dt; if (S.hold && S.t > SPOT.holdCap) this.spotEnd();
+  var out = !S.hold && S.t >= S.dur - SPOT.zOut, tgt = out ? 1 : S.z;      // 바라는 배율로 부드럽게 다가가고, 끝날 때 부드럽게 물러난다
+  S.cur += (tgt - S.cur) * Math.min(1, dt * (out ? 7 : 1 / SPOT.zIn * 2));
+  if (!S.hold && S.t >= S.dur) { this.spot = null; return 1; }
+  return S.cur;
+};
+V.spotFocus = function () {
+  var S = this.spot, self = this; if (!S) return null;
+  if (S.ids) { var n = 0, x = 0, y = 0; S.ids.forEach(function (id) { var w = self.vu[id]; if (w && w.dying < 0) { n++; x += w.x; y += w.y; } }); if (n) return { x: x / n, y: y / n }; }
+  if (S.id != null) { var w = this.vu[S.id]; if (w) return w; }
+  return S.x != null ? { x: S.x, y: S.y } : null;
+};
+V.spotOn = function () { return !!this.spot; };
 V.screenOf = function (tx, ty) { return { x: (tx * 16 + 8 - this.cam.x) * this.k, y: (ty * 16 + 8 - this.cam.y) * this.k }; };
 V.casting = function () { return teleHostile(this); };      // r8 gfx: 화면 안에 적 예고가 떠 있다 (game.js mercTalk 가 잡담을 미룰 때 본다)
 
@@ -903,13 +930,14 @@ V.frame = function (dt, evs) {
   // r7: 프레임이 꾸준히 늦으면(평균 28ms↑, 중저가 폰) 이 장면 동안은 덧그림(빛·물비늘·비)을 끈다 — 켰다 껐다 하지 않게 장면 끝까지 유지
   this.ema = (this.ema || 0.016) * 0.97 + dt * 0.03; if (!this.lowFx && this.ema > 0.028 && this.time > 3) this.lowFx = true;
   var Gs = DS.G && DS.G.save; this.spd = DS.spdOf ? DS.spdOf(Gs && Gs.opt && Gs.opt.speed) : 1;      // r36: 1 · 1.5 · 2
+  if (this.spot) this.spd = Math.min(this.spd, 1);      // 2.12.1: 큰 기술 동안은 1배속 (game.js 가 엔진도 1배로 묶는다)
   this.spdV = Math.max(1, Math.min(2, this.spd));      // 1.0.4: 화면의 걸음·예고도 배속을 따른다 (전에는 걸음 그림이 늘 1배속이라 필드에서 배속이 안 먹는 것처럼 보였다)
   if (this.skClock) this.skClock();      // 2.7 기술 연출의 게임 시계 (사건을 받기 전에)
   if (evs && evs.length) this.handle(evs);
   if (this.time - (this.seaT || 0) > 1) { this.seaT = this.time; try { this.seasonTick(); } catch (x) {} }      // 2.6 계절
   if (this.cer) this.cerTick(dt);      // r16 fx: 오름 연출은 실제 시간 (히트스톱·배속과 무관)
   var rnow = typeof performance !== 'undefined' ? performance.now() : Date.now(); this.rdt = this.rLast ? Math.max(0, Math.min(0.1, (rnow - this.rLast) / 1000)) : dt; this.rLast = rnow;      // r30: 참 실제 시간 (dt 는 0.05 로 잘려 느린 폰에서 연출이 늘어졌다)
-  if (this.dzTick && this.k0) this.k = this.k0 * this.dzTick(this.rdt);      // r16 fx: 죽음 연출의 줌(실제 시간)
+  if (this.k0) { var zDz = this.dzTick ? this.dzTick(this.rdt) : 1, zSp = this.spotTick(this.rdt); this.k = this.k0 * Math.max(zDz, zSp); }      // r16 fx 죽음 연출의 줌 · 2.12.1 큰 기술의 줌 (둘 중 큰 쪽)      // r16 fx: 죽음 연출의 줌(실제 시간)
   var fdt = dt;      // 히트스톱 중에는 움직임·이펙트의 시간만 멈춘다
   if (this.stop > 0) { this.stop -= dt; fdt = 0; }
   if (DS.fxFreeze) fdt = 0;      // 2.2.5 시험용: 이펙트 시간을 멈춘다 (한가운데를 찍을 때)
@@ -942,6 +970,7 @@ V.frame = function (dt, evs) {
   var vw = this.W / k, vh = this.H / k, it = this.inset.top / k, ib = this.inset.bottom / k, f = this.vu[this.focus];
   var tx = this.cam.x, ty = this.cam.y;
   var dzf = this.dzFocus ? this.dzFocus() : null; if (dzf) { f = dzf; }      // r16 fx: 죽음 연출 — 그 사람 쪽으로
+  var spf = dzf ? null : this.spotFocus(); if (spf) { f = spf; dzf = spf; }      // 2.12.1: 큰 기술 — 쓰는 쪽 · 떨어지는 곳으로 (손으로 민 화면은 잠깐 무시)
   if (f) { tx = f.x * 16 + 8 - vw / 2 + (dzf ? 0 : this.pan.x); ty = f.y * 16 + 8 - (it + (vh - it - ib) / 2) + (dzf ? 0 : this.pan.y); }
   var mw = this.mw * 16, mh = this.mh * 16;
   tx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));

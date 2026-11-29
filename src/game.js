@@ -2017,7 +2017,7 @@ function onEvents(evs) {
         break;
       case 'aggro': u = sim.byId[e.id]; if (u && u.role === 'boss' && u.obj && !u.fake && G.bossId !== u.id) { showBoss(u); bigCine(u, sim); } break;
       case 'phase': u = sim.byId[e.id]; if (u) { showBoss(u); if (!bigCine(u, sim, '쓰러뜨려도 끝이 아니었다')) banner(u.name, '쓰러뜨려도 끝이 아니었다', 2600); if (G.view && !calm()) G.view.hitStop(0.12); } break;
-      case 'bossUlt': u = sim.byId[e.id]; if (u && SK[e.sk]) bossCut(u, SK[e.sk]); break;      // 2.3.0 큰 보스의 비기: 보스 컷인
+      case 'bossUlt': u = sim.byId[e.id]; if (u && SK[e.sk]) { bossCut(u, SK[e.sk]); spotBig(u, 1, 1.7); } break;      // 2.3.0 큰 보스의 비기: 보스 컷인
       case 'enrage': u = sim.byId[e.id]; if (u) { vban('rage', u.name + ' 격노', (u.enr && u.enr.say) || '', calm() ? 1100 : 1500); A('phase'); if (u.id === G.bossId) { var bel0 = $('#boss'); if (bel0) bel0.classList.add('rage'); } } break;
       case 'wave': vban('wave', e.text || '증원!', '', 1400); A('warn'); break;
       case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
@@ -2211,12 +2211,18 @@ function barkDown(dead) {
 DS.bark = bark;
 // ── r32 필살기 연출 (r38: 컷인은 위 막대 아래의 얇은 이름표 0.7초 — 가운데 띠가 기술 그림을 가렸다). 그 밖의 가솔은 7초에 한 번만 컷인, 나머지는 금빛 외침.
 //   움직임 줄이기면 미끄러짐·흔들림·번쩍임 없이 띠만 짧게.
+// 2.12.1 큰 기술 연출: 그쪽으로 다가가 1배속으로 (view.js spotSet). 여럿이 잇달아 쓰면(마지막 물결 등) 4초에 한 번만 — 싸움이 늘 느려지지 않게
+function spotBig(u, want, dur) {
+  var V = G.view, now = performance.now(); if (!V || !V.spotSet || (G.save && G.save.opt && G.save.opt.cine === 'off')) return;
+  if (now - (G.spotT || 0) < 4000) return;
+  if (V.spotSet({ id: u.id, dur: dur || 1.5, want: want || 1 })) G.spotT = now;
+}
 function ultFx(u, sk) {
   var S = SK[sk]; if (!S || !G.view) return;
   var now = performance.now(), own = u.role === 'cmd' ? u.id : u.owner, mine = own === G.sel, big = u.side === 'ally' && (u.role === 'cmd' || mine || now - (G.ultCutT || 0) > 7000);
   if (!G.view.onScreen(u.x, u.y) && !mine && u.role !== 'cmd') return;
   A('ult');
-  if (big && now - (G.ultCutT || 0) > 1400) { G.ultCutT = now; ultCut(u, S); }
+  if (big && now - (G.ultCutT || 0) > 1400) { G.ultCutT = now; ultCut(u, S); spotBig(u, S.grand ? 1.15 : 1.08, 1.5); }
   else G.view.float(u.x, u.y, S.name, '#f6cf57', { dy: -20, life: 1.3, call: true });
   if (!calm()) { var gx = S.grand ? 1.5 : 1; G.view.flashA = Math.max(G.view.flashA || 0, (big ? 0.06 : 0.04) * gx); G.view.shake = Math.max(G.view.shake || 0, (big ? 0.16 : 0.1) * gx); if (big && G.view.hitStop) G.view.hitStop(0.05); }      // 2.2.9: 윗길 필살기는 조금 더 세게      // r38: 번쩍임·흔들림은 가볍게, 멈춤은 50ms — 기술 그림이 그대로 보이게
   if (u.side === 'ally') setTimeout(function () { if (G.sim && G.sim.byId[u.id] && !u.dead) bark(u, 'skill'); }, 950);
@@ -2471,6 +2477,7 @@ function loop1(now) {
   if (sim) {
     var slw = G.view && G.view.slowMul ? G.view.slowMul() : 1;      // r16 fx: 죽음 연출 동안 잠깐 느리게 (실제 시간으로 짧게)
     var spdM = DS.spdOf(G.save.opt.speed);
+    if ((G.view && G.view.spotOn && G.view.spotOn()) || (sim.tri && sim.tri.run)) spdM = Math.min(spdM, 1);      // 2.12.1: 삼합기 · 필살기 · 비기를 쓰는 동안은 1배속 (연출이 제 빠르기로 보이게)
     if (G.stand && G.stand.fin) spdM = Math.min(spdM, calm() ? 0.5 : 0.25);      // 2.8: 마지막 사람이 쓰러진 뒤 잠깐, 세상이 느려진다      // r36: 1 · 1.5 · 2
     if (DS.Joy) { try { DS.Joy.tick(); } catch (x) { loopErr(x, 'joy'); } }      // r40: 조이스틱이 쥔 걸음을 한 칸 앞씩 고친다
     if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다

@@ -881,6 +881,7 @@ UI.ev = function (e, sim) {
       break; }
     case 'trio':
       K = kit(e, sim); A(e.snd || 'phase');
+      if (V.spotSet && !(g.save && g.save.opt && g.save.opt.cine === 'off')) V.spotSet({ ids: e.ids.slice(), hold: true, want: [1, 1.05, 1.12, 1.2][st - 1] });      // 2.12.1: 세 사람 쪽으로 다가가 1배속으로 (끝날 때까지)
       if (st >= 3) cut(e, sim);
       else { var u0 = sim.byId[e.ids[0]]; if (u0) V.float(u0.x, u0.y, TT.skill + ' 「' + e.name + '」', '#f6cf57', { dy: -26, life: 1.6, call: true, big: st >= 2 }); }
       if (st >= 2 && !calm()) V.skWash = { c: K.sky, a: st >= 4 ? 0.12 : 0.08, t: 0, dur: st >= 4 ? 2.6 : 1.6 };
@@ -895,6 +896,7 @@ UI.ev = function (e, sim) {
       if (st >= 3 && !calm()) V.shake = Math.max(V.shake || 0, 0.08 * st);
       break;
     case 'trioFinPre':
+      if (V.spotMove) V.spotMove(e.x, e.y, [1.05, 1.1, 1.18, 1.28][st - 1]);      // 끝수가 떨어질 곳으로
       K = kit(e, sim); c = ctxOf(V, sim, e, e.by, tier); if (!c) break;
       e.ids.forEach(function (id, i) { var p = posOf(V, sim, id); if (p) c.fx('beam', { x0: p[0], y0: p[1], x1: e.x, y1: e.y, w: 1 + (st >> 1), c: K.P[i] ? K.P[i][0] : '#ffffff', c2: '#ffffff', dur: e.dur + 0.1, d: i * 0.06 }); });
       c.fx('sigil', { x: e.x, y: e.y, r: 16 + st * 5, sides: st >= 3 ? 6 : 3, skip: st >= 3 ? 2 : 1, c: K.P[0][0], c2: K.P[1][1], spin: 2, dur: e.dur + 0.4 });
@@ -931,7 +933,7 @@ UI.ev = function (e, sim) {
     case 'trioExec': { var xw = V.vu[e.id]; if (xw) { V.float(xw.x, xw.y, '끝', '#ff8a9a', { dy: -16, life: 1.2, big: true }); V.burst(xw.x, xw.y, ['#ff3a4a', '#ffffff'], 10, { spd: 40, life: 0.4 }); } break; }
     case 'trioSteal': e.ids.forEach(function (id) { var sw = V.vu[id]; if (sw) V.rings.push({ x: sw.x, y: sw.y, t: 0, dur: 0.4, c: '#ffe27a', r: 10, rise: true }); }); break;
     case 'trioSwap': [e.a, e.b].forEach(function (id) { var ww = V.vu[id]; if (ww) V.rings.push({ x: ww.x, y: ww.y, t: 0, dur: 0.4, c: '#fff6d0', r: 12 }); }); break;
-    case 'trioEnd': UI.K = null; UI.c = null; if (UI.mk) { delete V.tele[UI.mk]; UI.mk = null; } break;
+    case 'trioEnd': if (V.spotEnd) V.spotEnd(0.5); UI.K = null; UI.c = null; if (UI.mk) { delete V.tele[UI.mk]; UI.mk = null; } break;
   }
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'trio:' + e.t); }
 };
