@@ -2282,7 +2282,7 @@ function tabHelp() {
       '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
       '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 막은 물결의 수만큼 평화가 이어진다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 서른 해') + '). 왕은 「스무 해 뒤에 뵙겠습니다」 하고 빠져나갔지만, 언제 다시 문 앞에 앉을지는 물결이 정한다.']]
   ];
-  if (DS.trioHelp) S.push(DS.trioHelp());      // 삼합 (trio.js)
+  if (DS.trioHelp) { var wi = S.map(function (x) { return x[0]; }).indexOf('세계'); S.splice(wi >= 0 ? wi : S.length, 0, DS.trioHelp()); }      // 삼합 (trio.js): 「세계」 앞에
   var LH = LORE().help40;
   if (LH instanceof Array && LH.length) S = LH.filter(function (x) { return x && x.h && x.items; }).map(function (x) { return [esc(x.h), x.short ? esc(x.short) : 0, x.items]; });
   var jump = '<nav class="hjump">' + S.map(function (x, i) { return '<button class="chipbtn" data-hj="' + i + '">' + (x[1] || x[0]) + '</button>'; }).join('') + '</nav>';
