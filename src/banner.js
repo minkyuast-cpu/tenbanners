@@ -368,7 +368,7 @@ function personMerc(s, p, br, ch) {      // 사람 한 줄 → 부대원 (번호
   var m = { id: s.mnid++, type: br.type, g: br.g, o: 0, hp: 1, n: br.n, v: br.v, t: br.t, x: br.x, k: br.k, b: br.b, sn: br.sn || p.sn || '', sx: p.sx === 'f' ? 'f' : 'm', pid: p.id };
   ['q', 'bk', 'sv', 's', 'nk', 'ttl', 'pk'].forEach(function (k) { if (br[k] != null) m[k] = br[k]; });
   if (br.cast) { m.cast = br.cast; m.lk = 1; }
-  if (ch) { m.hp = ch.hp == null ? 1 : Math.max(0.01, Math.min(1, +ch.hp || 1)); if (ch.gr) m.gr = ch.gr; if (ch.eld) m.eld = 1; if (ch.by != null) { m.by = ch.by; m.ls = ch.ls; } }
+  if (ch) { m.hp = ch.hp == null ? 1 : Math.max(0.01, Math.min(1, +ch.hp || 1)); if (ch.gr) m.gr = ch.gr; if (ch.eld) m.eld = 1; if (ch.eldW) m.eldW = ch.eldW; if (ch.by != null) { m.by = ch.by; m.ls = ch.ls; } }
   if (m.by == null && p.by != null && isFinite(+p.by)) { m.by = +p.by; m.ls = +p.ls || 70; }
   if (m.by == null && DS.ageNew && s.cal) DS.ageNew(s, m, 'cmd', s.cal.t);      // 나이를 모르는 이: 번호 해시 (결정적)
   p.k = 'm'; p.c = 0; p.m = m.id; p.st = 'live'; p.type = m.type; p.g = m.g; p.n = m.n; p.sn = m.sn; p.gv = 1;

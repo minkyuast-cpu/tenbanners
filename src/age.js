@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 
-DS.AGE = { year: 600, adult: 15, elder: 10, elderMul: 0.95 };      // year: 게임 초 · adult: 성년 · elder: 수명까지 남은 해가 이 이하면 노년 (3.3.0: 덤의 해 bonus 는 없앴다 — 다시 부름은 열다섯 살로 온다)
+DS.AGE = { year: 600, adult: 15, elder: 10, elderMul: 0.95, warn: [1, 3, 5, 10] };      // 2.10.1 warn: 남은 해가 이 아래로 내려갈 때마다 알린다 (노년 10 → 5 → 3 → 1)      // year: 게임 초 · adult: 성년 · elder: 수명까지 남은 해가 이 이하면 노년 (3.3.0: 덤의 해 bonus 는 없앴다 — 다시 부름은 열다섯 살로 온다)
 DS.SEASONS = ['봄', '여름', '가을', '겨울'];
 // 용병 종류별 수명·합류 나이 (없는 종류는 사람). word: 자연사를 부르는 말
 DS.AGE_KIND = {
@@ -82,6 +82,11 @@ DS.ageLife = function (s, e) {
   var a = DS.ageOf(s, e), ls = e && e.ls || null;
   return { age: a, ls: ls, left: a != null && ls ? Math.max(0, ls - a) : null, stage: DS.ageStage(s, e), word: e && e.type && DS.AGE_KIND[e.type] && DS.AGE_KIND[e.type].word || '' };
 };
+// 2.10.1: 남은 해 경고 단계 — 남은 해 이상인 가장 작은 문턱 (넘지 않았으면 0)
+function warnAt(left) { var W = DS.AGE.warn || [DS.AGE.elder]; for (var i = 0; i < W.length; i++) if (left <= W[i]) return W[i]; return 0; }
+DS.ageWarnAt = warnAt;
+// 같은 사람에게 문턱마다 한 번: 처음(노년)이든 그 뒤든 사건 하나. e.eldW = 마지막으로 알린 문턱
+function warnEv(s, e, a) { if (!e.ls || a == null) return 0; var left = e.ls - a, w = left > 0 ? warnAt(left) : 0; if (!w || (e.eldW && w >= e.eldW)) return 0; var again = !!e.eldW; e.eldW = w; return { left: left, w: w, again: again }; }
 DS.ageMood = function (s, e) { return e && DS.ageStage(s, e) === 'elder' ? { k: 'elder', name: '노년', desc: '수명이 얼마 남지 않았다. 공격, 마공 −' + Math.round((1 - DS.AGE.elderMul) * 100) + '%' } : null; };
 
 // ── 성년 (미성년 자식은 가계도에만 있다: P.st 'young', P.ya = 용병이 될 때의 사양) ──
@@ -128,13 +133,17 @@ DS.ageCheck = function (s, at) {
   DS.charList(s).forEach(function (ch) {
     if (ch.vac || ch.down || ch.by == null) return;
     var a = DS.ageOf(s, ch), st = DS.ageStage(s, ch);
-    if (st === 'elder' && !ch.eld) { ch.eld = 1; var p = DS.linOf ? DS.linOf(s, ch) : null; evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, ev: p ? logE(s, 'elder', p.id) : null }); }
+    var p = DS.linOf ? DS.linOf(s, ch) : null, wv = ch.ls && a < ch.ls ? warnEv(s, ch, a) : 0;
+    if (st === 'elder' && !ch.eld) { ch.eld = 1; evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, left: wv ? wv.left : ch.ls - a, w: wv ? wv.w : DS.AGE.elder, ev: p ? logE(s, 'elder', p.id) : null }); }
+    else if (wv && wv.again) evs.push({ t: 'elder', ch: ch.id, a: p ? p.id : 0, left: wv.left, w: wv.w, again: 1 });      // 2.10.1: 남은 해 5 · 3 · 1
     if (ch.ls && a >= ch.ls) { ch.down = true; ch.nat = 1; }
   });
   s.mercs.slice().forEach(function (m) {
     if (m.by == null) return;
     var a = DS.ageOf(s, m), st = DS.ageStage(s, m), p = m.pid && s.lin && s.lin.P[m.pid];
-    if (st === 'elder' && !m.eld) { m.eld = 1; if (p && p.m === m.id) evs.push({ t: 'elder', mid: m.id, a: p.id, ev: logE(s, 'elder', p.id) }); }
+    var wm = m.ls && a < m.ls ? warnEv(s, m, a) : 0, inLin = !!(p && p.m === m.id), mine = inLin || !!(m.h || m.o);      // 2.10.1: 가계도에 없어도 가주 · 가문원이면 알린다 (막사의 사람은 꼬리표만)
+    if (st === 'elder' && !m.eld) { m.eld = 1; if (mine) evs.push({ t: 'elder', mid: m.id, a: inLin ? p.id : 0, left: wm ? wm.left : m.ls - a, w: wm ? wm.w : DS.AGE.elder, ev: inLin ? logE(s, 'elder', p.id) : null }); }
+    else if (wm && wm.again && mine) evs.push({ t: 'elder', mid: m.id, a: inLin ? p.id : 0, left: wm.left, w: wm.w, again: 1 });      // 2.10.1: 남은 해 5 · 3 · 1
     if (!(m.ls && a >= m.ls)) return;
     var name = (DS.mercCall ? DS.mercCall(m) : '') || m.n || '', kind = DS.mercKind(m), word = (DS.AGE_KIND[m.type] || {}).word || NAT;
     if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 지녔던 물건은 가방으로 (싸우다 쓰러진 것이 아니므로)
@@ -193,7 +202,7 @@ if (succ0) DS.linSucceed = function (s, chId, pick, opt) {
   var ch = s.chars[s.hero]; if (!ch) return evs;      // 4.0: 이은 이의 나이·수명은 linSucceed 가 그 부대원에게서 옮겨 놓았다 (⑬ 이면 대장 깃발이 바뀌었다)
   if (ch.by == null || !(+ch.ls > 0)) DS.ageNew(s, ch, 'cmd');
   ch.ls = DS.ageHeadLs(s, ch, ch.pid); ch.lsc = 1;      // 가주 수명 상한 (사람 범위)
-  if (DS.ageStage(s, ch) === 'elder') ch.eld = 1; else delete ch.eld;
+  if (DS.ageStage(s, ch) === 'elder') { ch.eld = 1; var a0 = DS.ageOf(s, ch); ch.eldW = a0 != null && ch.ls > a0 ? warnAt(ch.ls - a0) || DS.AGE.elder : DS.AGE.elder; } else { delete ch.eld; delete ch.eldW; }      // 2.10.1: 이은 이가 이미 노년이면 지금 단계는 알린 것으로 (다음 문턱부터)
   var p = ch.pid && s.lin.P[ch.pid]; if (p) { p.by = ch.by; p.ls = ch.ls; }
   return evs;
 };
@@ -237,9 +246,9 @@ DS.ageFix = function (s) {
     if (kind === 'merc' && e.ttl) { e.by = c.t - (15 + Math.floor(hsh(e.id, 51, 7) * 6)) * Y(); }      // 3.0.0 의 자식(이미 막사에서 싸우던 이)은 성년으로
   };
   DS.charList(s).forEach(function (ch) { if (ch.id !== s.hero && ch.pid == null && ch.by == null && ch.hp == null && ch.name == null) return;      // 4.0: 새 모양 깃발 줄에는 나이가 없다 (옛 줄은 DS.bnFix 가 사람 줄로 옮기기 전에 채운다)
-    fix(ch, ch.id === s.hero ? 'hero' : 'cmd'); if (ch.eld && DS.ageStage(s, ch) !== 'elder') delete ch.eld; if (ch.nat && !ch.down) delete ch.nat;
+    fix(ch, ch.id === s.hero ? 'hero' : 'cmd'); if (ch.eld && DS.ageStage(s, ch) !== 'elder') delete ch.eld; if (ch.eldW && DS.ageStage(s, ch) !== 'elder') delete ch.eldW; if (ch.nat && !ch.down) delete ch.nat;
     if (ch.id === s.hero && !ch.lsc && !ch.vac) { ch.ls = DS.ageHeadLs(s, ch, ch.pid, 90); ch.lsc = 1; } });      // ⑳ 이미 앉은 가주의 정해진 수명은 3.3.0 규칙(90) 그대로 — 72 는 대장이 되는 순간부터      // 3.3.0: 가주 수명 상한을 한 번 (깃발 자리 아홉은 손대지 않는다 — 4.0 으로)
-  (s.mercs || []).forEach(function (m) { fix(m, 'merc'); if (m.eld && DS.ageStage(s, m) !== 'elder') delete m.eld; });
+  (s.mercs || []).forEach(function (m) { fix(m, 'merc'); if (m.eld && DS.ageStage(s, m) !== 'elder') delete m.eld; if (m.eldW && DS.ageStage(s, m) !== 'elder') delete m.eldW; });
   var P = s.lin && s.lin.P;
   if (P) for (var k in P) {
     var p = P[k], e = p.st === 'live' ? (p.c ? s.chars[p.c] : p.m ? merc(s, p.m) : null) : null;

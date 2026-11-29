@@ -293,7 +293,7 @@ DS.egYear = function (s) {
     else if (ev.t === 'adult') { adults.push(nm(s, ev.a)); ps.na++; }
     else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', t: ['✦ 아이가 태어났다 — ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
     else if (ev.t === 'adultWait') out.push({ k: 'wait', t: lines('pass.line.wait', { a: nm(s, ev.a) }) });
-    else if (ev.t === 'elder' && ev.a) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
+    else if (ev.t === 'elder' && ev.a && !ev.again) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
     else if (ev.t === 'death') {
       ps.nl++; if (ps.dead.indexOf(ev.a) < 0) ps.dead.push(ev.a);
       if (ev.k === 'c') return;      // 깃발 든 이·가주는 멈춤이 말한다

@@ -13,10 +13,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var U = DS.ui; if (!U || typeof document === 'undefined') return;
 var G = DS.G, esc = U.esc;
-var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계' };      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
-var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell' };
+var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계', elder: '남은 해' };      // 2.10.1 elder: 노년 · 남은 해 5 · 3 · 1 (모래시계와 남은 햇수)      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
+var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell', elder: 'mourn' };
 var Q = [], cur = null, seenSave = null, tick = 0;
-DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
+DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1, elder: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
 function mode() { var o = G.save && G.save.opt; var m = o && o.cine; return m === 'short' || m === 'off' ? m : 'full'; }
 DS.cineMode = mode;
 var SPR = /^<i class="spr" data-spr="[\w#=.,-]+" data-pal="[^"<>&]*" data-px="[\d.]+"( data-flip="1")?><\/i>$/;
@@ -108,6 +108,7 @@ function play(ev) {
       face(ev.old || '<i class="cghost"></i>', 'chvo') + '<span class="cfa chvn">' + (por[1] ? '<span class="chvp was">' + por[1] + '</span>' : '') + '<span class="chvp now">' + (por[0] || '') + '</span></span>' +
       (hn[0] ? '<span class="chvl o">' + esc(hn[0]) + '</span>' : '') + (hn[1] ? '<span class="chvl n">' + esc(hn[1]) + '</span>' : '');
   }
+  else if (k === 'elder') stage = face(por[0] || '', 'celd', PG(0), PL(0)) + '<span class="cag' + (ev.n <= 3 ? ' hot' : '') + '" aria-hidden="true"><i class="cagg"><i class="cagt"></i><i class="cagb"></i><i class="cags"></i></i><b class="num">' + (ev.n || 1) + '</b><small>년</small></span>';      // 2.10.1: 흐려지는 얼굴 곁에 모래가 떨어지는 모래시계와 남은 해
   else if (k === 'reopen') stage = '<span class="cflag rx" aria-hidden="true"><i class="cfl">' + (ev.crest || '') + '</i></span>' + face(por[0] || '', 'cnew', PG(0), PL(0));
   else stage = por.map(function (p, i) { return face(p, 'c' + i, PG(i), PL(i), gone, PW(i)); }).join('');
   var el = U.h('<div class="cine ck-' + k + (calm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (hold ? ' hold' : ' auto') + '" role="dialog" aria-live="assertive" aria-label="' + esc(ev.title || KINDS[k]) + '" style="--dur:' + Math.round(dur) + 'ms;--guard:' + guard + 'ms' + (ev.fc ? ';--fc:' + ev.fc : '') + '">' +
