@@ -42,10 +42,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var SK = DS.SKILLS, own = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
 var CFG = DS.TRIO_CFG = {
-  charge: 95,          // 싸우는 동안 시간만으로 가득 차는 초
+  charge: 110,         // 싸우는 동안 시간만으로 가득 차는 초
   hit: 0.15,           // 세 사람이 한 번 때릴 때
   hurt: 16,            // 세 사람이 체력의 100%만큼 맞을 때
-  start: 25,           // 시나리오 · 갱도 · 물결에 처음 들어설 때 (넘겨받은 값이 없으면)
+  start: 15,           // 시나리오 · 갱도 · 물결에 처음 들어설 때 (넘겨받은 값이 없으면)
   pk: [0.45, 0.54, 0.45, 0.52],       // 몫의 세기: 1 · 2단계는 필살기(u_*), 3 · 4단계는 윗길 필살기(ux_*)의 이만큼
   fk: [0.9, 0.9, 0.9, 0.9],                // 끝수 세기 (조율용)
   tier: [3, 4, 4, 5],              // 연출 예산 (skfx.js BUDGET)
