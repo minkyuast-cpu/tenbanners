@@ -1577,13 +1577,16 @@ function showPerk(p, cb) {
 DS.showGiftMail = function (done) {
   var s = G.save, m = s && Array.isArray(s.pmail) ? s.pmail[0] : null; if (!m) { if (done) done(); return null; }
   var o = overlay('<div class="result giftmail"><div class="gm-env" aria-hidden="true"><i class="gm-flap"></i><i class="gm-seal"></i></div><p class="eyebrow">우편 · ' + esc(m.from || '운영진') + '</p><h2>' + esc(m.t) + '</h2><p class="gm-b">' + esc(m.b) + '</p>' +
-    '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>영웅 모집권</b><span class="num">×' + m.tk + '</span></div>' +
+    (m.tk ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>영웅 모집권</b><span class="num">×' + m.tk + '</span></div>' : '') +
+    (m.gold ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'gold', { size: 40 }) : '') + '<b>골드</b><span class="num">' + fmtN(m.gold) + '</span></div>' : '') +
     '<button class="btn gold wide" data-gmtake="1">받기</button></div>', 'modal center gmov');
   A('open');
   o.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gmtake]'); if (!b || b.disabled) return; b.disabled = true;
-    var n = DS.giftTake(G.save, m.id); U.persist(); A('coin');
-    var bx = o.querySelector('.giftmail'); bx.classList.add('taken'); b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000);
+    DS.giftGold = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0; U.persist(); A('coin');
+    var bx = o.querySelector('.giftmail'); bx.classList.add('taken');
+    if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
+    else { b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000); }
     setTimeout(function () { if (o.isConnected) o.close(); }, 1200);
   });
   o.onclose = function () { if (G.save && G.save.pmail && G.save.pmail.length) DS.showGiftMail(done); else if (done) done(); };
