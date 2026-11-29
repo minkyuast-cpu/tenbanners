@@ -8,7 +8,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 // par: 「N초 안에」의 N (봇이 처음 싸운 길이 × 1.4 쯤, 60초 아래는 60초). 다음 세대의 장은 egPar 배
-DS.MSN = { gold: 0.3, tkEvery: 5, egPar: 1.2, hp: 0.5, heroHp: 0.7,
+DS.MSN = { gold: 0.3, tkEvery: 5, egPar: 1.2, hp: 0.5, heroHp: 0.7, early: 5,
   par: { 1: 70, 2: 80, 3: 220, 4: 250, 5: 300, 6: 150, 7: 180, 8: 190, 9: 470, 10: 160, 11: 100, 12: 80, 13: 90, 14: 100, 15: 100, 16: 100, 17: 100, 18: 170, 19: 120, 20: 110,
          21: 90, 22: 60, 23: 60, 24: 120, 25: 80, 26: 110, 27: 60, 28: 120, 29: 60, 30: 90 } };
 DS.MSN_KEYS = ['nofall', 'fast', 'noitem', 'bosshero', 'hp50', 'herohp', 'ult', 'herotop', 'allkill', 'nomerc', 'rest', 'clean'];
@@ -17,6 +17,7 @@ var CAN = {
   bosshero: function (c) { return c.boss; }, ult: function (c) { return c.ult; }, allkill: function (c) { return c.cmds >= 2; },
   herotop: function (c) { return c.cmds >= 2 || c.mercs >= 1; }, nomerc: function (c) { return c.mercs >= 1; }, clean: function (c) { return c.ranged; }
 };
+var EARLY_NO = { noitem: 1, nofall: 1 };
 function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function hstr(t) { t = String(t); var h = 0x811c9dc5 | 0; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) | 0; } return h >>> 0; }
 // 이번 대의 열쇠: 세대(다음 세대의 장) + 대가 끊겨 다시 걸은 수. 판의 선택지(choice.js)도 같은 열쇠를 쓴다
@@ -41,7 +42,8 @@ function seedOf(s) { return (s && s.eg && +s.eg.seed) || (DS.egSeed ? DS.egSeed(
 // 조건 하나를 고른다 (순수 — 시험과 화면이 같은 것을 부른다). n = 그 판에 들어간 수 (없으면 저장의 수)
 DS.msnPick = function (s, id, ctx, n) {
   ctx = ctx || {};
-  var list = DS.MSN_KEYS.filter(function (k) { return !CAN[k] || CAN[k](ctx); });
+  var early = +id >= 1 && +id <= DS.MSN.early;      // 첫 판들(1~5)에는 「아무것도 쓰지 마라」 · 「아무도 쓰러지지 마라」를 내지 않는다 (처음에는 약초와 퇴각을 익힐 때)
+  var list = DS.MSN_KEYS.filter(function (k) { return (!CAN[k] || CAN[k](ctx)) && !(early && EARLY_NO[k]); });
   if (n == null) n = (s && s.msn && s.msn.a && s.msn.a[id]) || 0;
   var h = hstr([seedOf(s), id, n, DS.cycKey(s)].join(':'));
   h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
