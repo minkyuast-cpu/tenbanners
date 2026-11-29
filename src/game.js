@@ -585,9 +585,24 @@ function startScenario(s) {
   G.mournOn = false; DS.Audio.bgm('battle');
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
+  if (s.id === 1 && !s.pit && !s.gen && !sv.seen.autoTip && !sv.opt.hunt) setTimeout(function () { autoTipScn(sim, 0); }, 600);      // 1번 싸움: 첫 적을 잡고 멍하니 서 있지 않게 「전체 자동」을 먼저 밝힌다
 }
 var BEAT_MS = 1200;
 DS.startScenario = startScenario;
+// 「전체 자동」 코치 (저장에서 한 번): 첫 들판 싸움이 끝났을 때, 또는 1번 시나리오 싸움이 막 시작될 때 (띠 · 첫 박자 · 훈수 말풍선이 지나간 뒤)
+function autoTip() {
+  var sv = G.save; if (!sv || sv.seen.autoTip || sv.opt.hunt) return;
+  sv.seen.autoTip = 1; var hb = $('#bHunt'); if (hb) { hb.classList.add('hint'); setTimeout(function () { hb.classList.remove('hint'); }, 5600); }
+  coach(hb, '켜면 모두 알아서 싸운다', { long: '전체 자동을 켜면 모든 가문이 알아서 싸운다. 아래 문장을 누르면 고른 가문만 따로 정한다', ms: 5200 });
+}
+function autoTipScn(sim, n, gap) {
+  var sv = G.save; n = n || 0;
+  if (!sv || sv.seen.autoTip || sv.opt.hunt || G.sim !== sim || !G.scn || G.ending || G.quiet || n > 40) return;
+  if (G.beatArm || G.hold > 0 || $('.ov:not(.ghost)', root()) || $('.coach') || (G.save.seen && !G.save.seen.joy && DS.Joy && DS.Joy.on && DS.Joy.on() && n < 8)) { setTimeout(function () { autoTipScn(sim, n + 1, gap); }, 500); return; }
+  if (!gap) { setTimeout(function () { autoTipScn(sim, n + 1, 1); }, 1800); return; }      // 첫 박자가 끝나고 훈수 말풍선이 지나갈 틈
+  if (sim.hunt) return;
+  G.coachAt = -1e9; autoTip();
+}
 // ───────── 2.8 마지막 물결 (stand.js): 다음 세대로 넘기기 전 어스름의 문 앞에서 끝없는 물결을 막는다 ─────────
 //   G.scn 은 이 싸움의 표(시나리오가 아니다 · stand: 1). 시나리오 중에 막히는 마을 일 · 지도 · 편성이 그대로 막힌다. G.stand = { std, ids, t0, fin, ... }
 //   쓰러진 이는 그 싸움에서만 빠진다: 쓰러짐 · 보상 · 공훈 · 가계의 죽음 처리를 모두 건너뛴다 (standEv 가 사건을 먼저 받는다). 끝나면 DS.standFinale (stand.js) 가 결과 · 맺음 · 창을 잇는다
@@ -2024,7 +2039,7 @@ function onEvents(evs) {
       if (G.gain.exp) setInfo('전투 종료, 경험치 +' + fmtN(G.gain.exp) + ' · +' + fmtN(G.gain.gold) + '골드' + (G.gain.loot && G.gain.loot.length ? ' · 전리품 ' + G.gain.loot.length : ''), 2400);      // r8 hud: 토스트 → 아래 정보 줄 (자동 사냥에서 6초마다 글 상자가 뜨던 것)
       if (G.itemsOpen) { G.itemsOpen = null; }
       // 「자동이 둘」 안내는 첫 들판 싸움이 끝난 뒤에 (들판에 들어서자마자 띄우면 길 안내·첫 전투 안내가 1초 만에 덮었다)
-      if (!sv.seen.autoTip && !sv.cleared[1] && !sv.opt.hunt) { sv.seen.autoTip = 1; var hb = $('#bHunt'); if (hb) { hb.classList.add('hint'); setTimeout(function () { hb.classList.remove('hint'); }, 5600); } coach(hb, '켜면 모두 알아서 싸운다', { long: '전체 자동을 켜면 모든 가문이 알아서 싸운다. 아래 문장을 누르면 고른 가문만 따로 정한다', ms: 5200 }); }
+      if (!sv.seen.autoTip && !sv.cleared[1] && !sv.opt.hunt) autoTip();
       setTimeout(function () { if (!G.scn && !(G.sim && G.sim.combat)) G.gain = { exp: 0, gold: 0, loot: [] }; }, 2500);
       if (G.gain.exp) meritAll(2);
       linEnd(false);      // 필드에서 쓰러진 지휘관도 싸움이 끝나면 숨을 거둔다
