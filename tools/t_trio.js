@@ -109,7 +109,7 @@ module.exports = async (page, shot, L) => {
 
   // ── 단계마다 삼합기 (그림): 세 짝 × 네 단계, 눌러서 쓴다 ──
   const fire = async (tag, lordCls, two, Lv, scn) => {
-    if (lordCls !== (await ev(() => DS.G.save.chars[DS.G.save.hero].cls))) await L.newGame(page, { cls: lordCls, name: '삼합' });
+    await L.newGame(page, { cls: lordCls, name: '삼합' });      // 단계마다 새 판: 앞 싸움에서 쓰러진 사람이 다음 단계의 짝을 깨지 않게
     await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.G.scn = null; DS.enterZone(DS.G.save.town); });
     await setup(lordCls, two, Lv);
     await ev(s => { DS.ui.closeAll(); DS.G.quiet = true; DS.startScenario(DS.scn(s)); }, scn || (Lv < 30 ? 5 : 13));
