@@ -258,6 +258,8 @@ DS.trioCheck = function (keys) {
     }
   });
   var ALLOW = 2, COMMON = { '삼합': 1 };
+  var nm = {}; keys.forEach(function (key) { var e = DS.TRIO[key]; if (!e) return; [e.name].concat(e.names || []).forEach(function (n, i) { if (!n) return; var q = n.replace(/\s+/g, ''); if (!i || q.length >= 3) { var o = nm[q] || (nm[q] = []); if (o.indexOf(key) < 0) o.push(key); } }); });
+  for (var q in nm) if (nm[q].length > 1) P.push('이름 「' + q + '」 이 여러 짝에 있다: ' + nm[q].join(' '));      // 짝 이름 · 단계 이름은 짝마다 제 것
   for (var w in words) if (!COMMON[w] && words[w].length > ALLOW) P.push('낱말 「' + w + '」 을 ' + words[w].length + '짝이 쓴다 (' + ALLOW + '짝까지): ' + words[w].join(' '));
   return P;
 };
