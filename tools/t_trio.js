@@ -20,6 +20,13 @@ module.exports = async (page, shot, L) => {
   A(JSON.stringify(c.st) === '[1,1,1,2,2,3,3,4]', 'stage from the average tier (floor): ' + JSON.stringify(c.st));
   A(c.fb === 1 && /합공|연환/.test(c.fbName), 'a missing trio gets a generated fallback (' + c.fbName + ')');
   A(c.table > 15, 'DS.trioTable() prints the shape/time/mech/passive table');
+  // 2.12.2 쉬운 말 풀이: 120짝 × 네 단계 모두 글이 나오고 빈 곳 · 영어 · 이상한 값이 없다
+  c = await ev(() => { var bad = [], n = 0; DS.trioKeys().forEach(function (k) { for (var st = 1; st <= 4; st++) { var P = DS.trioPlain(k, st), e = DS.TRIO[k]; if (!P) { bad.push(k + ' none'); continue; }
+      var all = P.fin.concat(P.ride.map(function (r) { return r.txt; })).concat(DS.trioPasLines(k, st)); n += all.length;
+      all.forEach(function (t) { if (!t || /undefined|NaN|null|\[object|「[a-z]+」|[a-z]{3,}/.test(t) || /이가|을를|편가|병가 /.test(t)) bad.push(k + '@' + st + ': ' + t); });
+      (e && e.ride || []).forEach(function (r, i) { if (P.ride[i] && P.ride[i].txt === r.txt) bad.push(k + ' ride ' + i + ' not explained: ' + r.txt); });
+      if (P.fin.length < 2) bad.push(k + '@' + st + ' finisher has no effect line'); } }); return { n: n, bad: bad.slice(0, 8), nb: bad.length, ex: DS.trioPlain('cav+fly+mar', 4).fin.join(' / ') }; });
+  A(c.nb === 0 && c.n > 2000, 'plain words for all 120 trios at every stage (' + c.n + ' lines), e.g. 「' + c.ex + '」 ' + JSON.stringify(c.bad));
   c = await ev(() => { var e = JSON.parse(JSON.stringify(DS.TRIO['arc+inf+pike'])); e.names[1] = '위력 사격'; e.ph.inf = 'nope'; e.shout[0] = '긴 줄표 — 안 됨'; DS.TRIO['zz'] = e; var p = DS.trioCheck(['zz']); delete DS.TRIO['zz'];
     var d = JSON.parse(JSON.stringify(DS.TRIO['cav+fly+inf'])), keep = DS.TRIO['arc+cav+cle']; DS.TRIO['arc+cav+cle'] = d; var q = DS.trioCheck(); if (keep) DS.TRIO['arc+cav+cle'] = keep; else delete DS.TRIO['arc+cav+cle']; return { p: p, q: q.filter(function (x) { return /같다|짝이 쓴다/.test(x); }).length }; });
   A(c.p.length >= 1 && c.q >= 2, 'the validator flags bad keys / text and duplicate recipes, passives and words (' + c.p.length + ', ' + c.q + ')');
@@ -89,7 +96,7 @@ module.exports = async (page, shot, L) => {
   await snap('trio_chip');
   await page.click('.ov .trchip'); await sleep(500);
   c = await ev(() => { var o = [...document.querySelectorAll('.ov.trio')].pop(); var R = o.getBoundingClientRect().right, wide = [...o.querySelectorAll('*')].filter(function (x) { return x.getBoundingClientRect().right > R + 0.5; }).map(function (x) { return x.tagName + '.' + x.className; }).slice(0, 5); return o ? { t: o.textContent, sw: o.scrollWidth, w: o.clientWidth, wide: wide } : null; });
-  A(c && /삼합 효과/.test(c.t) && /창벽 일제 사격/.test(c.t) && /눌러서/.test(c.t) && /다음 단계/.test(c.t) && /천 자루 창벽/.test(c.t) && /벽에 부딪친/.test(c.t) && !c.wide.length && await fit() && !(await bad('.ov.trio')), 'details popup: passive, current 삼합기, tap note, next stage ' + JSON.stringify(c));
+  A(c && /삼합 효과/.test(c.t) && /창벽 일제 사격/.test(c.t) && /눌러야/.test(c.t) && /다음 단계/.test(c.t) && /천 자루 창벽/.test(c.t) && /1칸 밀어내요/.test(c.t) && /마무리/.test(c.t) && !/끝수|덧:/.test(c.t) && !c.wide.length && await fit() && !(await bad('.ov.trio')), 'details popup: passive, current 삼합기, tap note, next stage ' + JSON.stringify(c));
   await snap('trio_popup');
   await page.click('.ov.trio [data-triodex]'); await sleep(500);
   c = await ev(() => { var o = [...document.querySelectorAll('.ov.trio')].pop(); return { n: o.querySelectorAll('.trx').length, on: o.querySelectorAll('.trx.on').length, q: [...o.querySelectorAll('.trx:not(.on) b')].every(b => b.textContent === '???'), sw: document.documentElement.scrollWidth }; });
@@ -97,7 +104,7 @@ module.exports = async (page, shot, L) => {
   await snap('trio_dex');
   await ev(() => { DS.ui.closeAll(); DS.openMenu('help'); }); await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov'); return { t: o.textContent, sw: document.documentElement.scrollWidth }; });
-  A(/삼합기/.test(c.t) && /눌러야만 쓴다/.test(c.t) && c.sw <= 390, 'help tab has the 삼합 entry (used by tapping)');
+  A(/삼합기/.test(c.t) && /눌러야만 써요/.test(c.t) && c.sw <= 390, 'help tab has the 삼합 entry (used by tapping)');
   await ev(() => { var h = [...document.querySelectorAll('.ov h4')].filter(x => x.textContent === '삼합')[0]; if (h) h.scrollIntoView(); }); await sleep(200);
   await snap('trio_help');
   await ev(() => DS.ui.closeAll());

@@ -89,20 +89,20 @@ var PARTS = ['spark', 'ember', 'leaf', 'feather', 'foam', 'dust', 'rune', 'petal
 var TEFF = { pullc: 1, knockc: 1, exec: 1, steal: 1, guard: 1, swap: 1, clone: 1, revive: 1, detonate: 1 };
 var EFF_OK = { dmg: 1, heal: 1, buff: 1, status: 1, gauge: 1, knock: 1, pull: 1, taunt: 1, cleanse: 1, chain: 1, hazard: 1, summon: 1, aura: 1, mend: 1, ward: 1 };
 // 삼합 효과의 열쇠: [화면 글 (v = 값 · s = 상태 이름), 단위]
-var PAS = DS.TRIO_PAS = {
-  dmg: ['주는 피해 +{v}%'], dr: ['받는 피해 −{v}%'], spd: ['행동 게이지 차는 빠르기 +{v}%'], crit: ['치명타 +{v}%'], rng: ['사거리 +{v}'],
-  vs: ['{s} 적에게 주는 피해 +{v}%'], exec: ['체력 30% 아래 적에게 +{v}%'], boss: ['보스에게 주는 피해 +{v}%'], open: ['싸움이 붙고 {d}초 동안 주는 피해 +{v}%'],
-  heal: ['받는 회복 +{v}%'], hit: ['평타가 {v}% 확률로 {s}'], drain: ['준 피해의 {v}%만큼 회복'], thorns: ['붙어서 때린 적에게 받은 피해의 {v}%를 되돌린다'],
-  guard: ['싸움마다 한 번, 쓰러질 피해를 체력 1로 버틴다'], near: ['곁에 삼합의 동료가 있으면 받는 피해 −{v}%'], regen: ['싸우는 동안 5초마다 체력 {v}% 회복'],
-  shd: ['싸움이 붙으면 보호막(최대 체력의 {v}%)'], gain: ['삼합 게이지가 {v}% 빨리 찬다'], killg: ['적을 쓰러뜨리면 삼합 게이지 +{v}'], kin: ['따르는 이 · 부른 것의 피해 +{v}%'],
-  purge: ['{v}초마다 상태 이상 하나를 털어 낸다']
+var PAS = DS.TRIO_PAS = {      // 2.12.2: 초등학생도 읽게 — 먼저 쉬운 말, 수치는 괄호
+  dmg: ['더 세게 때려요 (+{v}%)'], dr: ['덜 아파요 (받는 피해 −{v}%)'], spd: ['더 자주 움직여요 (+{v}%)'], crit: ['치명타가 더 자주 터져요 (+{v}%)'], rng: ['더 멀리 닿아요 (+{v}칸)'],
+  vs: ['{s} 적을 더 세게 때려요 (+{v}%)'], exec: ['체력이 30%도 안 남은 적을 더 세게 때려요 (+{v}%)'], boss: ['보스를 더 세게 때려요 (+{v}%)'], open: ['싸움이 시작되고 {d}초 동안 더 세게 때려요 (+{v}%)'],
+  heal: ['회복을 더 많이 받아요 (+{v}%)'], hit: ['그냥 때려도 {v}% 확률로 {s}'], drain: ['때린 피해의 {v}%만큼 체력이 차요'], thorns: ['가까이서 때린 적에게 받은 피해의 {v}%를 돌려줘요'],
+  guard: ['싸울 때마다 한 번, 쓰러질 만큼 맞아도 체력 1로 버텨요'], near: ['동료가 바로 곁에 있으면 덜 아파요 (받는 피해 −{v}%)'], regen: ['싸우는 동안 5초마다 체력이 {v}%씩 차요'],
+  shd: ['싸움이 시작되면 보호막이 생겨요 (최대 체력의 {v}%)'], gain: ['삼합 게이지가 더 빨리 차요 (+{v}%)'], killg: ['적을 쓰러뜨리면 삼합 게이지가 차요 (+{v})'], kin: ['데려온 병사와 불러낸 것이 더 세게 때려요 (+{v}%)'],
+  purge: ['{v}초마다 나쁜 상태를 하나 없애요']
 };
-var ST_NAME = { slow: '둔화된', mark: '표식이 있는', burn: '화상 입은', wet: '젖은', poison: '중독된', low: '체력이 절반 아래인', curse: '약해진' };
-var ST_HIT = { slow: '둔화', mark: '표식', burn: '화상', wet: '젖음', poison: '중독' };
+var ST_NAME = { slow: '느려진', mark: '표식 붙은', burn: '불붙은', wet: '물에 젖은', poison: '독에 걸린', low: '체력이 절반도 안 남은', curse: '약해진' };
+var ST_HIT = { slow: '적을 느리게 해요', mark: '적에게 표식을 붙여요', burn: '적에게 불을 붙여요', wet: '적을 물에 젖게 해요', poison: '적을 독에 걸리게 해요' };
 DS.TRIO_TXT = {
   skill: '삼합기', pas: '삼합 효과', dex: '삼합 도감', stage: '{n}단계', btn: '삼합기',
-  ready: '삼합기를 쓸 수 있다', aim: '삼합기: 칸을 눌러 겨눈다. 빈 곳을 두 번 누르면 취소',
-  why: { none: '삼합이 없다. 서로 다른 병과 셋이 나가야 한다', charge: '삼합 게이지가 아직 덜 찼다', down: '셋이 모두 서 있어야 쓴다', peace: '싸움이 붙어야 쓴다', nofoe: '가까이 적이 없다', run: '삼합기를 쓰는 중이다', end: '싸움이 끝났다' }
+  ready: '삼합기를 쓸 수 있어요', aim: '삼합기: 칠 곳을 눌러요. 빈 곳을 두 번 누르면 그만둬요',
+  why: { none: '삼합이 없어요. 병과가 모두 다른 세 사람이 나가야 해요', charge: '삼합 게이지가 아직 덜 찼어요', down: '세 사람이 모두 서 있어야 써요', peace: '싸움 중에만 쓸 수 있어요', nofoe: '가까이에 적이 없어요', run: '삼합기를 쓰는 중이에요', end: '싸움이 끝났어요' }
 };
 DS.trioBase = function (c) {
   var C = c && DS.CLASSES[c]; if (!C) return null;
@@ -176,12 +176,99 @@ function phaseDur(S) { var B = S.beats || [0], d = (S.fall ? (S.fall.delay == nu
 function pasLines(e, st) {
   return ((e.pas && e.pas.mods) || []).map(function (m) {
     var P = PAS[m.k]; if (!P) return '';
-    var v = n4(m.v, st), who = m.to === 'all' || !m.to ? '셋' : m.to === 'kin' ? '셋을 따르는 이' : DS.trioClsName(m.to);
+    var v = n4(m.v, st), who = m.to === 'all' || !m.to ? '셋 모두' : m.to === 'kin' ? '데려온 병사' : DS.trioClsName(m.to);
     if (m.k === 'rng' && !(v > 0)) return '';
     var t = P[0].replace('{v}', v).replace('{d}', m.dur || 10).replace('{s}', m.k === 'hit' ? (ST_HIT[m.s] || m.s) : (ST_NAME[m.s] || m.s || ''));
-    return who + ': ' + t;
+    return m.k === 'kin' || m.to === 'kin' ? t : who + ': ' + t;
   }).filter(Boolean);
 }
+// ── 2.12.2 쉬운 말 풀이: 효과 표를 읽어 「무엇을 하는지」 문장으로 (부대 탭 자세히 · 도움말 · 시험) ──
+function jong(w) { var c = String(w || '').replace(/[^가-힣0-9]+$/, ''), ch = c.charCodeAt(c.length - 1); if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 > 0; return /[013678]$/.test(c); }
+function jo(w, a, b) { return w + (jong(w) ? a : b); }      // 받침이면 a (이 · 을 · 은 · 으로), 아니면 b
+function pct(x) { return Math.round(Math.abs(x) * 100); }
+function statOf(x, by) { var ty = x.type || (by && DS.CLASSES[by] && DS.CLASSES[by].dtype) || 'phys'; return x.stat === 'mix' ? '공격과 마공' : x.stat === 'atk' ? '공격' : ty === 'phys' ? '공격' : '마공'; }      // engine calc 와 같은 셈
+var HZ = { fire: '불길', frost: '얼음', poison: '독 웅덩이', dark: '어둠' };
+function effTxt(x, st, by, F) {
+  var v = function (q) { return n4(x[q], st); }, cn = function (c) { return DS.trioClsName(c && c !== 'all' ? c : by); };
+  var par = function (a, d) { return a || d ? ' (' + [a, d ? d + '초' : ''].filter(Boolean).join(', ') + ')' : ''; };
+  var foe = !x.to || x.to === 'foe', who = x.to === 'self' ? cn(x.by) : '우리 편';
+  switch (x.t) {
+    case 'dmg': {
+      var t = (F && F.ride ? '한 번 더 때려요' : '적에게 피해를 줘요') + par(statOf(x, x.by && x.by !== 'all' ? x.by : by) + '의 ' + (+v('m')).toFixed(1).replace(/\.0$/, '') + '배' + (x.by === 'all' ? ', 셋이 한 번씩' : ''));
+      if (x.vs) t += '. ' + (ST_NAME[x.vs] || x.vs) + ' 적에게는 ' + (x.vx || 1.5) + '배';
+      if (x.drain) t += '. 준 피해의 ' + pct(v('drain')) + '%만큼 체력이 차요';
+      if (x.share) t += '. 준 피해의 ' + pct(v('share')) + '%로 다친 동료를 고쳐요';
+      return t; }
+    case 'chain': return '번개처럼 옆의 적 ' + v('n') + '명에게 차례로 옮겨 가요';
+    case 'detonate': return '적에게 걸린 불 · 독 · 젖음 · 표식 · 느려짐을 터뜨려요. 하나마다 피해가 더 들어가요';
+    case 'exec': return '체력이 ' + pct(v('p')) + '%도 안 남은 적은 바로 쓰러뜨려요 (보스는 빼고)';
+    case 'buff': {
+      var p = v('p'), nm = { atk: '공격', def: '방어', quick: '빠르기', spd: '빠르기' }[x.s] || x.s;
+      if (x.s === 'shd') return who + '에게 보호막을 씌워요' + par('', v('dur'));
+      if (x.s === 'ctr') return jo(who, '이', '가') + ' 가까이서 맞으면 되받아쳐요' + par('공격의 ' + Math.abs(p) + '%', v('dur'));
+      if (foe) return '적의 ' + jo(nm, '이', '가') + ' 떨어져요' + par('−' + Math.abs(p) + '%', v('dur'));
+      if (x.s === 'quick') return jo(who, '이', '가') + ' 더 빨리 움직여요' + par('+' + p + '%', v('dur'));
+      return who + '의 ' + jo(nm, '이', '가') + ' 올라가요' + par('+' + p + '%', v('dur')); }
+    case 'status': {
+      var d = v('dur');
+      if (x.s === 'slow') return '적을 느리게 만들어요' + par('', d);
+      if (x.s === 'burn') return '적에게 불을 붙여요. 불붙은 적은 계속 조금씩 다쳐요' + par('', d);
+      if (x.s === 'poison') return '적을 독에 걸리게 해요. 계속 조금씩 다쳐요' + par('', d);
+      if (x.s === 'wet') return '적을 물에 젖게 해요' + par('', d);
+      if (x.s === 'mark') return '적에게 표식을 붙여요. 표식 붙은 적은 누구에게 맞아도 ' + (v('p') || 20) + '% 더 아파요' + par('', d);
+      return '적에게 「' + x.s + '」' + par('', d); }
+    case 'gauge': { var g = v('v'); if (x.to === 'ally') return '우리 편 행동 게이지를 채워 줘요 (+' + g + ')'; if (x.to === 'self') return cn(x.by) + '의 행동 게이지가 차요 (+' + g + ')'; return '적의 행동 게이지를 깎아요 (−' + Math.abs(g) + ')'; }
+    case 'steal': return '적의 행동 게이지를 빼앗아 셋이 나눠 가져요 (' + v('v') + '씩)';
+    case 'knock': return '적을 ' + (v('n') || 1) + '칸 밀어내요';
+    case 'knockc': return '가운데에서 바깥으로 적을 ' + (v('n') || 1) + '칸 밀어내요';
+    case 'pull': case 'pullc': return '적을 가운데로 ' + (v('n') || 1) + '칸 끌어와요';
+    case 'taunt': return '근처 적이 ' + cn(x.by) + '만 노려요' + par('', v('dur'));
+    case 'swap': return jo(cn(x.by), '이', '가') + ' 가장 센 적과 자리를 바꿔요';
+    case 'guard': return '셋이 ' + v('dur') + '초 동안 쓰러지지 않아요 (체력 1로 버텨요)';
+    case 'clone': return '셋이 저마다 그림자 병사를 ' + (v('n') || 1) + '명씩 불러요' + par('', v('dur'));
+    case 'summon': { var M = DS.MERCS && DS.MERCS[x.type]; return (M ? M.name : '병사') + ' ' + (v('n') || 1) + '명을 불러내요' + par('', v('dur')); }
+    case 'revive': return '체력이 ' + pct(v('p')) + '%도 안 남은 우리 편을 크게 고치고 나쁜 상태를 없애요';
+    case 'heal': return '둘레의 우리 편 체력을 고쳐요 (마공의 ' + v('m') + '배)';
+    case 'aura': return '둘레 ' + (v('r') || 3) + '칸 안의 우리 편 체력을 고쳐요';
+    case 'mend': return '가장 많이 다친 동료 한 명을 고쳐요';
+    case 'ward': return '가장 많이 다친 동료 한 명에게 보호막을 씌워요';
+    case 'cleanse': return '우리 편의 나쁜 상태를 없애요';
+    case 'hazard': { var hz = HZ[x.k] || '위험한 땅'; return '땅에 ' + jo(hz, '을', '를') + ' ' + v('dur') + '초 동안 남겨요. 그 위의 적은 계속 다쳐요' + (x.s === 'slow' ? ' (느려져요)' : x.s === 'burn' ? ' (불붙어요)' : ''); }
+  }
+  return '';
+}
+var AT_TXT = { foe: '적이 모인 곳', boss: '보스 쪽', self: '자기 둘레', team: '우리 셋 둘레', pick: '내가 누른 곳' };
+var AREA_TXT = { dia: '둥글게', ring: '고리 모양으로', cross: '십자 모양으로', line: '한 줄로 길게', wall: '벽처럼 가로로' };
+function finWhere(f, st) {
+  var a = f.area || 'dia', r = n4(f.r, st);
+  if (a === 'multi') return '가장 센 적 ' + (n4(f.n, st) || 3) + '명을 노려요';
+  if (a === 'all') return '근처의 적을 모두 노려요';
+  return (AT_TXT[f.at] || '적이 모인 곳') + '에 ' + (AREA_TXT[a] || '') + ' 써요' + (a === 'dia' || a === 'ring' ? ' (' + r + '칸)' : '');
+}
+function finHow(f, st) {
+  var t = f.time || { k: 'one' }, n = n4(t.n, st);
+  switch (t.k) {
+    case 'many': return (n || 4) + '번 나눠서 때려요';
+    case 'chain': return '적에서 적으로 ' + (n || 5) + '번 튕겨요';
+    case 'delay': return '표시를 남기고 잠깐 뒤에 터져요';
+    case 'pull': return '적을 끌어모은 다음 때려요';
+    case 'field': return '그 자리에 ' + (t.dur || 5) + '초 동안 남아서 계속 효과를 줘요';
+    case 'wave': return '가운데에서 바깥으로 퍼져 나가요';
+    case 'implode': return '바깥에서 가운데로 조여 와요';
+    case 'sweep': return '한쪽 끝에서 끝까지 쓸고 지나가요';
+    case 'echo': return '한 번 치고, 잠깐 뒤에 한 번 더 울려요';
+  }
+  return '한 번에 크게 쳐요';
+}
+DS.trioPlain = function (key, st) {
+  var e = DS.trioEntry(key); if (!e) return null; st = Math.max(1, Math.min(4, st || 1));
+  var f = e.fin || {}, by = f.by && f.by !== 'all' ? f.by : (e.order || key.split('+'))[2], seen = {}, L = function (list) { return (list || []).map(function (x) { return effTxt(x, st, by, f); }).filter(function (t) { if (!t || seen[t]) return false; seen[t] = 1; return true; }); };
+  var fin = [finWhere(f, st) + '. ' + finHow(f, st) + '.'].concat(L(f.eff));
+  if (f.pulse && f.pulse.length) { var pl = L(f.pulse); if (pl.length) fin.push('머무는 동안 계속: ' + pl.join(', ')); }
+  var LR = function (list) { return (list || []).map(function (x) { return effTxt(x, st, by, { ride: 1 }); }).filter(Boolean); };
+  var ride = (e.ride || []).map(function (r, i) { var t = LR(r.eff); if (r.pulse) { var q = (r.pulse || []).map(function (x) { return effTxt(x, st, by); }).filter(Boolean); if (q.length) t.push('머무는 동안 계속: ' + q.join(', ')); } return { st: i + 2, on: st >= i + 2, txt: t.join('. ') || r.txt }; });
+  return { by: f.by === 'all' ? '셋이 함께' : DS.trioClsName(by), fin: fin, ride: ride };
+};
 DS.trioPasLines = function (key, st) { var e = DS.trioEntry(key); return e ? pasLines(e, st) : []; };
 function rideOf(e, st) { var out = []; (e.ride || []).forEach(function (r, i) { if (r && st >= i + 2) out.push(r); }); return out; }
 DS.trioInfo = function (key, st) {
@@ -710,12 +797,12 @@ P.trioTick = function (dt) {
 // 도움말 · 부대 탭 글 (머리 없이도 읽는다 — 시험이 본다)
 DS.trioHelp = function () {
   return ['삼합', 0, [
-    '<b>삼합</b>: 출전한 셋(맹주와 가주 둘)의 병과 세 짝마다 <b>삼합기</b> 하나와 <b>삼합 효과</b> 하나가 있다. 병과 셋을 고르는 짝은 모두 120이다.',
-    '<b>삼합 효과</b>는 그 셋이 출전해 있는 동안 늘 걸린다. 작다. 출전을 바꾸면 걷히고 새 셋의 것이 걸린다. 부대 탭 출전 줄의 「삼합」 칩을 누르면 자세히 보인다.',
-    '<b>삼합기</b>는 아래 오른쪽 둥근 단추다. 싸우는 동안 게이지가 차고, 셋이 때리고 맞을수록 빨리 찬다. 가득 차면 단추가 빛난다. <b>눌러야만 쓴다.</b> 전체 자동이어도 저절로 쓰지 않는다. 칸을 고르는 삼합기는 한 번 더 칸을 누른다.',
-    '셋이 모두 서 있고 싸움이 붙었을 때만 쓴다. 쓰면 셋이 차례로 제 병과의 몸짓을 하고, 마지막에 셋이 함께 끝수를 친다. 찬 게이지는 줄지 않고 다음 싸움까지 간다.',
-    '<b>단계</b>는 세 사람 단의 평균이다. 1~3단은 1단계, 4~6단은 2단계, 7~9단은 3단계, 10단은 4단계. 단계가 오르면 이름과 수치가 커지고 덧효과가 하나씩 붙는다.',
-    '처음 출전한 짝은 <b>삼합 도감</b>에 남는다. 연무장과 무술대회에는 삼합이 없다.',
+    '<b>삼합</b>은 함께 나간 세 사람(맹주와 가주 둘)의 병과로 정해져요. 세 병과가 모두 달라야 해요. 병과 셋을 고르는 방법은 모두 120가지이고, 저마다 <b>삼합기</b>와 <b>삼합 효과</b>가 달라요.',
+    '<b>삼합 효과</b>는 그 셋이 함께 나가 있으면 늘 붙는 작은 힘이에요. 출전을 바꾸면 새 셋의 것으로 바뀌어요. 부대 탭 출전 줄의 「삼합」을 누르면 무슨 힘인지 보여요.',
+    '<b>삼합기</b>는 오른쪽 아래 둥근 단추예요. 싸우는 동안 게이지가 차고, 셋이 때리거나 맞으면 더 빨리 차요. 다 차면 단추가 빛나요. <b>꼭 눌러야만 써요.</b> 자동 전투에서도 저절로 나가지 않아요. 칠 곳을 고르는 삼합기는 한 번 더 눌러 곳을 정해요.',
+    '세 사람이 모두 서 있고 싸움 중일 때만 쓸 수 있어요. 쓰면 셋이 차례로 기술을 쓰고, 마지막에 큰 마무리를 쳐요. 쓰는 동안은 1배속으로 보여 줘요. 다 찬 게이지는 줄지 않고 다음 싸움까지 남아요.',
+    '<b>단계</b>는 세 사람 단의 평균으로 정해져요. 1~3단은 1단계, 4~6단은 2단계, 7~9단은 3단계, 10단은 4단계예요. 단계가 오르면 이름이 바뀌고, 더 세지고, 효과가 하나씩 더 붙어요.',
+    '처음 함께 나간 셋은 <b>삼합 도감</b>에 남아요. 무술대회와 온라인 대전에는 삼합이 없어요.',
     '세 집이 맞으면 기합도 세 배라고 해병이 말했다. 셈은 틀렸다.']];
 };
 DS.trioChipHtml = function (s) {
@@ -822,7 +909,7 @@ UI.btn = function () {
     b.innerHTML = '<i class="trg" aria-hidden="true"></i><span class="trc" aria-hidden="true"><u></u><u></u><u></u></span><b>' + esc(TT.btn) + '</b><small class="num">0%</small>';
     b.addEventListener('click', function (ev) { ev.stopPropagation(); if (DS.Audio && DS.Audio.unlock) DS.Audio.unlock(); UI.press(); });
     b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-    var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { var s2 = g.sim, T = s2 && s2.tri; if (T) { var I = DS.trioInfo(T.key, T.st); toast(I.title + ' · ' + I.name + ': ' + I.phases.map(function (p) { return p.cn + ' ' + p.name; }).join(', ') + ', 그리고 끝수.', 3600); } }, 480); });
+    var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { var s2 = g.sim, T = s2 && s2.tri; if (T) { var I = DS.trioInfo(T.key, T.st); toast(I.name + ': ' + I.phases.map(function (p) { return p.cn; }).join(' → ') + ' → 마무리. ' + (DS.trioPlain(T.key, T.st).fin[0] || ''), 3600); } }, 480); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { b.addEventListener(k, function () { clearTimeout(lp); }); });
     sg.appendChild(b);
   }
@@ -877,7 +964,7 @@ UI.ev = function (e, sim) {
       var b = document.getElementById('trioBtn'); if (b) { b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping'); }
       A('ultReady'); if (!calm()) V.flashA = Math.max(V.flashA || 0, 0.04);
       var hu = T && sim.trioUnits()[0]; if (hu && !hu.dead) V.float(hu.x, hu.y, TT.btn + '!', '#f6cf57', { dy: -22, life: 1.4, call: true });
-      if (g.save && g.save.seen && !g.save.seen.trio && DS.coach && b) { g.save.seen.trio = 1; setTimeout(function () { if (document.body.contains(b)) DS.coach(b, TT.ready, { long: '삼합기는 눌러야 쓴다. 전체 자동이어도 저절로 쓰지 않는다', ms: 5200 }); }, 500); }
+      if (g.save && g.save.seen && !g.save.seen.trio && DS.coach && b) { g.save.seen.trio = 1; setTimeout(function () { if (document.body.contains(b)) DS.coach(b, TT.ready, { long: '단추를 눌러야 나가요. 자동 전투에서도 저절로 나가지 않아요', ms: 5200 }); }, 500); }
       break; }
     case 'trio':
       K = kit(e, sim); A(e.snd || 'phase');
@@ -946,13 +1033,18 @@ DS.trioOpen = function (parent) {
     var I = DS.trioInfo(t.key, t.st), e = I.e;
     var h = '<div class="trhd"><span class="trd big">' + t.cls.map(function (c) { return '<u style="background:' + PAL[c][0] + '"></u>'; }).join('') + '</span><p><b>' + esc(I.title) + '</b><small>' + esc(t.cls.map(DS.trioClsName).join(' · ') + ' · 평균 ' + (Math.floor(t.avg * 10) / 10) + '단 · ' + t.st + '단계') + '</small></p></div>';
     h += '<p class="trfl">「' + esc(I.fl) + '」</p>';
-    h += '<h4>' + esc(TT.pas) + '</h4><ul class="help">' + I.pas.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + (e.pas && e.pas.fl ? '<li class="trsm">' + esc(e.pas.fl) + '</li>' : '') + '</ul>';
-    h += '<h4>' + esc(TT.skill) + ' 「' + esc(I.name) + '」</h4><ul class="help"><li>아래 오른쪽 둥근 단추를 <b>눌러서</b> 쓴다. 게이지가 가득 차면 빛난다. 전체 자동이어도 저절로 쓰지 않는다.' + (e.fin && e.fin.at === 'pick' ? ' 누른 뒤 칠 칸을 한 번 더 누른다.' : '') + '</li>' +
-      '<li>' + I.phases.map(function (p, i) { return (i + 1) + '. ' + esc(p.cn + ' 「' + p.name + '」'); }).join(' → ') + ' → 끝수</li>' +
-      '<li>외침: 「' + esc(I.shout) + '」</li>' + (I.ride.length ? I.ride.map(function (r) { return '<li>덧: ' + esc(r) + '</li>'; }).join('') : '') + '</ul>';
-    if (I.next) h += '<h4>다음 단계 (평균 ' + I.next.need + '단)</h4><ul class="help"><li>' + esc(TT.skill) + ' 「' + esc(I.next.name) + '」</li>' + (I.next.ride ? '<li>덧이 붙는다: ' + esc(I.next.ride) + '</li>' : '') + '<li>' + esc(TT.pas) + ': ' + esc(I.next.pas.join(', ')) + '</li></ul>';
-    else h += '<p class="trsm">가장 높은 단계다.</p>';
-    if (I.fb) h += '<p class="trsm">이 짝은 아직 제 이름이 없다. 세 집이 처음 맞춘 호흡으로 싸운다.</p>';
+    var PL = DS.trioPlain(t.key, t.st), li = function (x) { return '<li>' + esc(x) + '</li>'; };
+    h += '<h4>' + esc(TT.pas) + '</h4><p class="trsm">이 셋이 함께 나가 있으면 늘 붙어요.</p><ul class="help">' + I.pas.map(li).join('') + '</ul>';
+    h += '<h4>' + esc(TT.skill) + ' 「' + esc(I.name) + '」</h4><ul class="help">' +
+      '<li><b>쓰는 법</b>: 게이지가 다 차면 오른쪽 아래 둥근 단추가 빛나요. <b>눌러야</b> 나가요. 자동 전투에서도 저절로 나가지 않아요.' + (e.fin && e.fin.at === 'pick' ? ' 단추를 누른 다음, 칠 곳을 한 번 더 눌러요.' : '') + '</li>' +
+      '<li><b>순서</b>: ' + I.phases.map(function (p) { return esc(p.cn + ' 「' + p.name + '」'); }).join(' → ') + ' → ' + esc(PL.by) + '의 마무리</li>' +
+      '<li><b>마무리</b>: ' + esc(PL.fin[0]) + '</li>' + PL.fin.slice(1).map(li).join('') +
+      PL.ride.filter(function (r) { return r.on; }).map(function (r) { return '<li><b>' + r.st + '단계부터</b>: ' + esc(r.txt) + '</li>'; }).join('') +
+      '<li class="trsm">외치는 말: 「' + esc(I.shout) + '」</li></ul>';
+    if (I.next) { var nr = PL.ride.filter(function (r) { return r.st === I.next.st; })[0];
+      h += '<h4>다음 단계 (세 사람 평균 ' + I.next.need + '단)</h4><ul class="help"><li>이름이 「' + esc(I.next.name) + '」' + (jong(I.next.name) ? '이' : '가') + ' 돼요</li>' + (nr ? '<li>새로 붙는 것: ' + esc(nr.txt) + '</li>' : '') + '<li>' + esc(TT.pas) + '도 조금 세져요: ' + esc(I.next.pas.join(' / ')) + '</li></ul>'; }
+    else h += '<p class="trsm">가장 높은 단계예요.</p>';
+    if (I.fb) h += '<p class="trsm">이 셋은 아직 제 이름이 없어요. 처음 맞춘 호흡으로 싸워요.</p>';
     return h + '<p class="trdx"><button class="btn" data-triodex="1">' + esc(TT.dex) + ' (' + ((s.trio || []).length) + ' / 120)</button></p>';
   }, 'sub trio');
   o.addEventListener('click', function (ev) { if (ev.target.closest('[data-triodex]')) { A('tap'); DS.trioDex(); } });
@@ -966,7 +1058,7 @@ DS.trioDex = function () {
       var seen = DS.trioSeen(s, k), e = DS.trioEntry(k), cs = k.split('+'); if (seen) n++;
       return '<li class="trx' + (seen ? ' on' : '') + (cur && cur.key === k ? ' cur' : '') + '"><span class="trd">' + cs.map(function (c) { return '<u style="background:' + (seen ? PAL[c][0] : '#3a3f52') + '"></u>'; }).join('') + '</span><b>' + esc(seen ? e.name : '???') + '</b><small>' + esc(cs.map(DS.trioClsName).join(' · ')) + '</small></li>';
     });
-    return '<p class="dexhd"><b class="num">' + n + '</b> / ' + keys.length + ' <small>처음 출전한 짝이 남는다. ???는 아직 함께 나가 보지 않은 셋이다.</small></p><ul class="trxl">' + rows.join('') + '</ul>';
+    return '<p class="dexhd"><b class="num">' + n + '</b> / ' + keys.length + ' <small>함께 나가 본 셋이 남아요. ???는 아직 함께 나가 보지 않은 셋이에요.</small></p><ul class="trxl">' + rows.join('') + '</ul>';
   }, 'sub trio');
 };
 })();
