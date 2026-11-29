@@ -5164,6 +5164,16 @@ html body #app#app .ov.poleov .sheet { height: 100%; max-height: 100%; border-ra
 .result.fell2 .fellmore { display: block; margin: 2px auto 8px; min-height: 36px; padding: 0 12px; color: var(--mute, #a59c8a); }
 .result.fell2 .felldet { margin-top: 0; text-align: left; }
 .result.fell2 .felldet[hidden] { display: none; }
+.result.fell2 .fellhp { list-style: none; width: 100%; box-sizing: border-box; align-self: stretch; margin: 4px 0 6px; padding: 8px 10px; display: grid; gap: 6px; text-align: left; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .08); border-radius: 6px; }
+.result.fell2 .fellhp li { display: grid; grid-template-columns: minmax(0, 6.5em) 1fr auto; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; }
+.result.fell2 .fellhp b { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f1dfb0; }
+.result.fell2 .fellhp b small { margin-left: 4px; font-size: 11px; color: var(--ember, #f0b64a); }
+.result.fell2 .fellhp .fhb { display: block; min-width: 64px; height: 8px; background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .12); border-radius: 4px; overflow: hidden; }
+.result.fell2 .fellhp .fhb u { display: block; height: 100%; background: var(--leaf, #7fcf6a); text-decoration: none; }
+.result.fell2 .fellhp .num { font-size: 12px; color: #d8cdb4; min-width: 5.5em; text-align: right; }
+.result.fell2 .fellhp li.low .fhb u { background: var(--blood, #d6455a); }
+.result.fell2 .fellhp li.lord.low b, .result.fell2 .fellhp li.lord.low .num { color: #ff7a8a; }
+.result.fell2 .felllord { margin: 0 0 6px; color: #ff7a8a; font-weight: 600; }
 /* 엔딩 기록: 이름이 차례로 떠오른다 */
 .names.rise i { animation: stgIn .5s ease both; animation-delay: calc(.9s + var(--i, 0) * .09s); }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -6947,10 +6957,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '2.11.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '7.9.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '2.11.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '7.9.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '2.11.1', date: '2026-11-29', tag: '고침', title: '처음 한 시간',
+    lead: '처음 하는 사람이 막히던 곳을 손봤습니다.',
+    items: [
+      ['변경', '시나리오에서 지거나 권장 레벨에 못 미치면 목표 줄이 먼저 들판 사냥을 권합니다. 바로 가기로 알맞은 들판에 갑니다.'],
+      ['새로', '가주가 쓰러지면 남은 사람들의 체력이 함께 보입니다. 맹주가 위태로우면 붉게 알립니다.'],
+      ['변경', '출전 줄의 빈 자리를 누르면 영웅관이 열립니다. 첫 판에서 모집권이 남아 있으면 목표 줄이 영웅관을 먼저 알려 줍니다.'],
+      ['변경', '1번 싸움을 시작하면 전체 자동을 알려 줍니다. 1~5번 훈수에는 소모품 금지와 아무도 쓰러지지 마라가 나오지 않습니다.'],
+      ['고침', '위험한 장의 입장 단추는 「위험, 그래도 입장」으로 보입니다. 결과 창의 모집권 그림, 겹치던 알림, 기록의 「시나리오 4 뒤」 표기를 고쳤습니다.']
+    ] },
   { ver: '2.11.0', date: '2026-11-29', tag: '새로', title: '손맛과 가문사',
     lead: '전설이 힘을 쓰는 순간이 눈과 귀로 보입니다. 우리 가문의 역사를 한 장으로 볼 수 있습니다.',
     items: [
@@ -31265,11 +31284,21 @@ function toast(msg, ms) {
   var t = $('#toast'); if (!t) return;
   var sg = $('#s-game'), host = sg && sg.hidden ? root() : sg;      // 타이틀에서도 보이게: 게임 화면이 숨어 있으면 #app 에 잠깐 옮겨 단다 (새 판 저장 안내·클라우드 받기)
   if (host && t.parentNode !== host) host.appendChild(t);
-  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
+  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); toastTop(t); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
 }
 function toastOff() { var t = $('#toast'); if (t) { t.classList.remove('on'); clearTimeout(toastT); } }      // r8 hud: 무거운 창(쓰러짐·전멸)이 뜰 때 떠 있던 토스트는 걷는다
-function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) { t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); toastTop(t); } }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+// 창 위의 토스트는 게임 화면이면 위 초상 줄(#chips · 위 막대) 바로 아래에 (맨 위에 붙으면 초상을 가렸다)
+function toastTop(t) {
+  var sg = $('#s-game'), top = null;
+  if (t.classList.contains('over') && sg && t.parentNode === sg && !sg.hidden) {
+    var hr = sg.getBoundingClientRect(), b = 0;
+    ['#chips', '#top .tbar'].forEach(function (q) { var e = $(q, sg), r = e && e.offsetParent !== null ? e.getBoundingClientRect() : null; if (r && r.height) b = Math.max(b, r.bottom); });
+    if (b > hr.top) top = Math.round(b - hr.top + 6) + 'px';
+  }
+  t.style.top = top || '';
+}
 function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
   b.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
@@ -31809,9 +31838,24 @@ function startScenario(s) {
   G.mournOn = false; DS.Audio.bgm('battle');
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
+  if (s.id === 1 && !s.pit && !s.gen && !sv.seen.autoTip && !sv.opt.hunt) setTimeout(function () { autoTipScn(sim, 0); }, 600);      // 1번 싸움: 첫 적을 잡고 멍하니 서 있지 않게 「전체 자동」을 먼저 밝힌다
 }
 var BEAT_MS = 1200;
 DS.startScenario = startScenario;
+// 「전체 자동」 코치 (저장에서 한 번): 첫 들판 싸움이 끝났을 때, 또는 1번 시나리오 싸움이 막 시작될 때 (띠 · 첫 박자 · 훈수 말풍선이 지나간 뒤)
+function autoTip() {
+  var sv = G.save; if (!sv || sv.seen.autoTip || sv.opt.hunt) return;
+  sv.seen.autoTip = 1; var hb = $('#bHunt'); if (hb) { hb.classList.add('hint'); setTimeout(function () { hb.classList.remove('hint'); }, 5600); }
+  coach(hb, '켜면 모두 알아서 싸운다', { long: '전체 자동을 켜면 모든 가문이 알아서 싸운다. 아래 문장을 누르면 고른 가문만 따로 정한다', ms: 5200 });
+}
+function autoTipScn(sim, n, gap) {
+  var sv = G.save; n = n || 0;
+  if (!sv || sv.seen.autoTip || sv.opt.hunt || G.sim !== sim || !G.scn || G.ending || G.quiet || n > 40) return;
+  if (G.beatArm || G.hold > 0 || $('.ov:not(.ghost)', root()) || $('.coach') || (G.save.seen && !G.save.seen.joy && DS.Joy && DS.Joy.on && DS.Joy.on() && n < 8)) { setTimeout(function () { autoTipScn(sim, n + 1, gap); }, 500); return; }
+  if (!gap) { setTimeout(function () { autoTipScn(sim, n + 1, 1); }, 1800); return; }      // 첫 박자가 끝나고 훈수 말풍선이 지나갈 틈
+  if (sim.hunt) return;
+  G.coachAt = -1e9; autoTip();
+}
 // ───────── 2.8 마지막 물결 (stand.js): 다음 세대로 넘기기 전 어스름의 문 앞에서 끝없는 물결을 막는다 ─────────
 //   G.scn 은 이 싸움의 표(시나리오가 아니다 · stand: 1). 시나리오 중에 막히는 마을 일 · 지도 · 편성이 그대로 막힌다. G.stand = { std, ids, t0, fin, ... }
 //   쓰러진 이는 그 싸움에서만 빠진다: 쓰러짐 · 보상 · 공훈 · 가계의 죽음 처리를 모두 건너뛴다 (standEv 가 사건을 먼저 받는다). 끝나면 DS.standFinale (stand.js) 가 결과 · 맺음 · 창을 잇는다
@@ -31933,6 +31977,7 @@ function churchPos(town) { var z = DS.buildZone(town), p = z.pois.filter(functio
 function onWin() {
   if (G.ending) return; G.ending = true;
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
+  if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
   DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win');
   dangerOff();
   syncVitals();
@@ -31993,8 +32038,9 @@ function loseWhy() {
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 }
+function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
-  if (G.ending) return; G.ending = true;
+  if (G.ending) return; G.ending = true; lostMark();
   var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down), pitF = G.scn && G.scn.pit ? G.scn.pit : 0;      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
   dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 교회 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
@@ -32662,7 +32708,7 @@ function updateHud(now) {
     c.el.classList.toggle('low', u.hp < u.mhp * 0.35);
     c.el.classList.toggle('danger', !!(dz && dz[u.y * sim.w + u.x]));      // 예고 칸 안에 서 있다
   }
-  if (now - (G.mdT || 0) > 400) { G.mdT = now; mercDots(); vetDots(); chipRsv(); for (id in G.chipEls) { c = G.chipEls[id]; var ur = ultReady(sim, sim.byId[id]); if (ur !== !!c.ur) { c.ur = ur; c.el.classList.toggle('ultrdy', ur); c.el.setAttribute('aria-description', ur ? '필살기 준비됨' : ''); } } }      // r36: 필살기가 가득한 집
+  if (now - (G.mdT || 0) > 400) { G.mdT = now; var qe = $('#quest'); if (qe && !G.scn && ((qe._gate && nearPoi(qe._gate) !== !!qe._near) || (qe._grow && !!qe._hunt === !!sim.hunt))) updateQuest(); mercDots(); vetDots(); chipRsv(); for (id in G.chipEls) { c = G.chipEls[id]; var ur = ultReady(sim, sim.byId[id]); if (ur !== !!c.ur) { c.ur = ur; c.el.classList.toggle('ultrdy', ur); c.el.setAttribute('aria-description', ur ? '필살기 준비됨' : ''); } } }      // r36: 필살기가 가득한 집      // 목표 줄: 입구 앞에 닿았다 · 떠났다, 자동 사냥을 켰다 · 껐다
   // r26: 골드는 한 번에 바뀌지 않고 따라 오른다 (0.35씩) · 쓸 때는 붉게
   var gs = G.goldShown == null ? sv.gold : G.goldShown;
   if (gs !== sv.gold) { var gd = sv.gold - gs, gel = $('#gold'); gs = Math.abs(gd) < 3 || calm() ? sv.gold : gs + Math.ceil(Math.abs(gd) * 0.35) * (gd > 0 ? 1 : -1); G.goldShown = gs; gel.textContent = fmtN(gs);
@@ -32729,7 +32775,7 @@ function updateQuest() {
   var sv = G.save, el = $('#quest'), z = G.zone, n = DS.nextScn(sv), text = '', guide = null, hero = sv.chars[sv.hero];
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
   var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
-  var quit = false;
+  var quit = false, hall = false, huntGo = false, gz = null, near = false;
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
@@ -32740,6 +32786,7 @@ function updateQuest() {
       else if (G.sim && !G.sim.hunt) text += ', 전체 자동으로 사냥';
     }
   }
+  else if (tkStep(sv)) { text = '영웅관에서 모집권을 쓰자 (' + sv.tickets + '장)'; hall = true; }      // 첫 판들: 모집권이 있고 출전이 셋보다 적으면 영웅관부터 (바로 가기 = 영웅관)
   else if (z.town && !G.mercSeen && (slots = emptyHouses(sv)) > 0 && (sv.tickets > 0 || sv.gold >= (DS.recruitPrice ? DS.recruitPrice(sv, 0) : DS.mercCost(DS.heroTier(sv))))) {
     // 2.2.0: 마을에 있는 동안 빈 가문을 먼저 알린다 (영웅관에 한 번 들르면 본래 안내로 돌아간다)
     text = '빈 가문 ' + slots + '곳, 영웅관'; guide = z.pois.filter(function (p) { return p.kind === 'merc'; })[0];
@@ -32765,21 +32812,48 @@ function updateQuest() {
     }
     else text = '다음: ' + n.tier + '단이 되면 ' + n.id + '. ' + n.name;
   }
+  else if ((gz = growPlan(sv, n))) {      // 방금 졌거나 부대 평균이 권장에 못 미친다: 시나리오보다 사냥을 먼저 권한다 (시나리오는 들판의 입구 · 지도에서 그대로 들어간다)
+    text = '힘을 기를 때: ' + (z.id === gz.zone ? '여기서 사냥' : DS.ZONES[gz.zone].name) + ', ' + (gz.low ? lvText(gz.rec) + '까지' : '한 레벨 더');      // 390 폭의 두 줄에 들어가게 짧게 (권장 레벨까지 · 졌으면 한 레벨 더)
+    if (z.id !== gz.zone) { guide = wayTo(z, gz.zone, function () { return false; }); dest = { zone: gz.zone }; }
+    else huntGo = !!(G.sim && !G.sim.hunt);      // 이미 그 들판이면 「자동 사냥」 단추 (켜져 있으면 단추 없음)
+  }
   else {
     text = (n.gen ? n.gen + '대째, ' : '') + '다음: ' + n.id + '. ' + n.name;      // endgame: 장 시나리오면 세대를 붙인다
-    if (z.id === n.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; })[0]; if (DS.partyL(sv) < recL(n)) text += ', 권장 ' + lvText(recL(n)); }      // 그 들판에서 권장에 못 미치면 함께 보여 준다
+    if (z.id === n.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; })[0]; if (DS.partyL(sv) < recL(n)) text += ', 권장 ' + lvText(recL(n)); near = nearPoi(guide); }      // 그 들판에서 권장에 못 미치면 함께 보여 준다 · 입구 바로 앞이면 「길 안내」 대신 「입장」
     else { var to = DS.routeExit(z.id, n.zone); guide = z.pois.filter(function (p) { return p.t === 'exit' && p.to === to; })[0]; if (guide) text += ', ' + DS.ZONES[to].name + ' 쪽'; dest = { zone: n.zone, pick: function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; } }; }
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + esc(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + esc(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
-  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null;
+  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
   el.classList.toggle('stdq', !!G.stand);
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
 DS.updateQuest = updateQuest;
+// 첫 판들의 모집권 안내: 모집권이 있고, 2번을 아직 못 깼고, 출전이 셋보다 적은데 쉬는 가주도 없고, 지금 모집할 수 있다
+function tkStep(sv) {
+  if (!(sv.tickets > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
+  var N = DS.PARTY_MAX || 3, n = sv.party.filter(function (id) { return sv.chars[id]; }).length; if (n >= N) return false;
+  var rest = DS.sortieRank ? DS.sortieRank(sv).length - Math.max(0, n - 1) : 0;
+  return rest <= 0;
+}
+// 힘을 기를 때: 그 시나리오에서 방금 졌고(그 뒤로 평균이 오르지 않았다) 또는 평균이 권장 아래 → 사냥할 들판 { zone, rec, low }
+//   들판: 가 본 들판(과 그 시나리오의 들판) 가운데 적 레벨의 시작이 부대 평균을 넘지 않는 가장 높은 곳 (모두 넘으면 가장 낮은 곳). 그 시나리오의 들판보다 높은 곳은 고르지 않는다
+function growPlan(sv, n) {
+  if (!n || n.gen || n.pit || !DS.ZONES[n.zone] || !DS.ZONES[n.zone].L) return null;
+  var pl = DS.partyL(sv), rec = recL(n), lo = G.lostScn, lost = !!(lo && lo.sv === sv && lo.id === n.id && pl <= lo.L);
+  if (!(pl < rec || lost)) return null;
+  var top = DS.ZONES[n.zone].L[0], best = null, low = null;
+  Object.keys(DS.ZONES).forEach(function (id) {
+    var Z = DS.ZONES[id]; if (Z.town || !Z.L || Z.L[0] > top || !(sv.visited[id] || id === n.zone)) return;
+    if (Z.L[0] <= pl && (!best || Z.L[0] > DS.ZONES[best].L[0])) best = id;
+    if (!low || Z.L[0] < DS.ZONES[low].L[0]) low = id;
+  });
+  var zid = best || low; return zid ? { zone: zid, rec: rec, low: pl < rec } : null;
+}
+function nearPoi(p) { var me = p && G.sim && G.sim.byId[G.sel]; return !!(me && !G.scn && Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= 3); }
 // 현상 수배 (기획팀 DS.bountyList): 고른 것을 따라가고, 달성하거나 사라지면 놓는다
 function bountyAll(sv) { var l = null; if (DS.bountyList) { try { l = DS.bountyList(sv); } catch (x) { l = null; } } return l instanceof Array ? l : []; }
 function bountyOpen(sv) { return bountyAll(sv).filter(function (b) { return !b.done; }).length; }
@@ -32828,7 +32902,10 @@ function questGo(e) {
     return;
   }
   if (q._menu) { A('tap'); DS.openMenu(q._menu); return; }
+  if (q._hall) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; } A('tap'); DS.openShop('merc'); if (!G.mercSeen) { G.mercSeen = true; updateQuest(); } return; }      // 모집권 안내: 영웅관 단추와 같은 문지기
+  if (q._hunt) { var bh = $('#bHunt'); if (bh && G.sim && !G.sim.hunt) bh.click(); return; }
   var g = q._guide, me = G.sim.byId[G.sel]; if (!g || !me) return;
+  if (q._gate === g && nearPoi(g)) { if (pressed()) { toast('적이 가까이 있다'); return; } openPoi(g); return; }      // 입구 바로 앞: 걷지 않고 연다
   if (pressed()) { toast('적이 가까이 있다'); return; }
   var wp = warpPlan(q._dest), wfight = wp && G.sim && G.sim.combat;      // r4 map: 가 본 지역까지는 바로 옮기고, 그다음은 걸어서 (싸움이 남아 있으면 지금처럼 걷는다)
   if (wfight) wp = null;
@@ -32850,7 +32927,7 @@ function retreatAsk(fell, goneNm, goneM) {
     html = '<div class="result fell fell2"><span class="fellpic">' + fellFr(fell, goneM) + '</span><h2>' + esc(nm) + ' 쓰러짐</h2>' +
       (lwF ? '<q class="felllw">「' + esc(lwF) + '」</q>' : '') +
       '<p><b>' + esc(josa(nm, '이가')) + ' 쓰러졌다.</b> 돌아오지 못한다.</p>' +
-      '<p>지금 물러나면 남은 사람은 산다.</p>' +
+      '<p>지금 물러나면 남은 사람은 산다.</p>' + fellHp() +
       '<button class="lnk fellmore" data-fellmore="1" aria-expanded="false">자세히 ▸</button>' +
       '<p class="dim felldet" hidden>' + (goneNm ? '' : '맹주의 죽음은 이 싸움이 끝날 때 정해진다. 이기든 물러나든 돌아오지 못한다. ') + '물러나면 남은 가문 ' + live + '개와 가문원은 살아 돌아가고 얻은 경험치와 골드도 남는다. ' + esc(goneNm ? DS.flagName(fell.cls) + '은 막사에 같은 병과가 있으면 그이가 잇고, 없으면 빈 가문이 된다.' : nm + '의 자리는 후계가 잇는다.') + '</p>' +
       '<button class="btn red wide" id="yesRet">퇴각</button><button class="btn wide" data-close>계속 싸우기</button></div>';
@@ -32869,7 +32946,7 @@ function retreatAsk(fell, goneNm, goneM) {
 }
 // 물러난다: 쓰러진 지휘관이 있으면 그 죽음을 여기서 확정하고(가계도 훅 linEnd — 진 판으로 센다) 후계 의식을 거친 뒤 들판으로. 아무도 쓰러지지 않았으면 예전 그대로.
 function doRetreat() {
-  if (G.ending) return; G.ending = true; DS.Audio.bgm(null);
+  if (G.ending) return; G.ending = true; DS.Audio.bgm(null); lostMark();
   var back = function () { backToField(false); flushPromos(); };
   if (downNames().length && DS.linSettle) { linEnd(false); persist(); var veil = !!(DS.riteVeil && DS.linVacant && DS.linVacant(G.save).length && !(DS.egPassOn && DS.egPassOn(G.save))); if (veil) DS.riteVeil(true, { solid: 1 }); lineageFlush(back, veil); }      // 2.6.0: 맹주를 잃고 물러났으면 의식은 싸움터를 가린 어둑한 장막 위에서 (들판으로 돌아가면 걷힌다)
   else back();
@@ -32898,6 +32975,20 @@ function cmdFell(u, gone) {
     '<button class="btn wide" data-close>확인</button></div>', 'modal center');
   fellMore(of);
 }
+// 쓰러짐 창: 남은 가주의 체력 (이름 · 막대 · 수) — 물러날지 정하는 데 쓴다. 맹주가 30% 아래면 붉게 「맹주가 위태롭다」
+function fellHp() {
+  var sv = G.save, sim = G.sim; if (!sim || !sim.cmds) return '';
+  var us = sim.cmds().filter(function (u) { return u.hp > 0 && u.mhp > 0; }); if (!us.length) return '';
+  us.sort(function (a, b) { return (b.ch === sv.hero) - (a.ch === sv.hero); });
+  var lordLow = false;
+  var rows = us.map(function (u) {
+    var r = Math.max(0, Math.min(1, u.hp / u.mhp)), lord = u.ch === sv.hero, low = r < 0.3, ch = sv.chars[u.ch], nm = lord && ch ? DS.charName(ch) : (u.name || (ch ? DS.charName(ch) : ''));
+    if (lord && low) lordLow = true;
+    return '<li class="' + (lord ? 'lord' : '') + (low ? ' low' : '') + '"><b>' + esc(nm) + (lord ? '<small>맹주</small>' : '') + '</b><i class="fhb" aria-hidden="true"><u style="width:' + Math.round(r * 100) + '%"></u></i><span class="num">' + Math.ceil(u.hp) + ' / ' + Math.round(u.mhp) + '</span></li>';
+  }).join('');
+  return '<ul class="fellhp" aria-label="남은 가주의 체력">' + rows + '</ul>' + (lordLow ? '<div class="felllord" role="alert">맹주가 위태롭다</div>' : '');
+}
+DS.fellHp = fellHp;
 // 2.6.0 쓰러짐 창: 마지막 한마디(맹주는 가계 기록, 가주는 그 사람의 기록) · 「자세히」 접기
 function fellLW(ch, gone) { try { var sv = G.save, P = sv.lin && sv.lin.P, p = !gone && P && ch && ch.pid ? P[ch.pid] : null; return String((gone && gone.lw) || (p && p.lw) || ''); } catch (x) { return ''; } }
 function fellMore(o) { var more = $('[data-fellmore]', o); if (more) more.addEventListener('click', function () { var d = $('.felldet', o), on = d.hidden; d.hidden = !on; more.setAttribute('aria-expanded', on ? 'true' : 'false'); more.textContent = on ? '자세히 ▾' : '자세히 ▸'; A('tap'); }); }
@@ -33003,6 +33094,7 @@ function warpTo(id, pick, open, quiet) {
   var z = DS.buildZone(id), p = pick ? z.pois.filter(pick)[0] || null : null, pos = frontOf(z, p), same = G.zone && G.zone.id === id;
   if (same && !pos) return '지금 있는 곳입니다';
   G.goal = null; G.pendPoi = null; G.warpAt = performance.now();
+  var oc = $('.coach'); if (oc) oc.remove();      // 떠나온 곳의 코치 표시(「마을 위쪽 출구로…」)는 걷는다
   if (same) movePartyTo(pos.x, pos.y); else enterZone(id, null, pos);
   A('ok');
   if (!quiet) toast(p && (p.t === 'gate' || p.t === 'dungeon') ? (same ? '' : z.name + ', ') + (p.label || '입구') + ' 앞에 도착했다' : z.name + '에 도착했다', 2400);
@@ -33200,7 +33292,7 @@ function onEvents(evs) {
       if (G.gain.exp) setInfo('전투 종료, 경험치 +' + fmtN(G.gain.exp) + ' · +' + fmtN(G.gain.gold) + '골드' + (G.gain.loot && G.gain.loot.length ? ' · 전리품 ' + G.gain.loot.length : ''), 2400);      // r8 hud: 토스트 → 아래 정보 줄 (자동 사냥에서 6초마다 글 상자가 뜨던 것)
       if (G.itemsOpen) { G.itemsOpen = null; }
       // 「자동이 둘」 안내는 첫 들판 싸움이 끝난 뒤에 (들판에 들어서자마자 띄우면 길 안내·첫 전투 안내가 1초 만에 덮었다)
-      if (!sv.seen.autoTip && !sv.cleared[1] && !sv.opt.hunt) { sv.seen.autoTip = 1; var hb = $('#bHunt'); if (hb) { hb.classList.add('hint'); setTimeout(function () { hb.classList.remove('hint'); }, 5600); } coach(hb, '켜면 모두 알아서 싸운다', { long: '전체 자동을 켜면 모든 가문이 알아서 싸운다. 아래 문장을 누르면 고른 가문만 따로 정한다', ms: 5200 }); }
+      if (!sv.seen.autoTip && !sv.cleared[1] && !sv.opt.hunt) autoTip();
       setTimeout(function () { if (!G.scn && !(G.sim && G.sim.combat)) G.gain = { exp: 0, gold: 0, loot: [] }; }, 2500);
       if (G.gain.exp) meritAll(2);
       linEnd(false);      // 필드에서 쓰러진 지휘관도 싸움이 끝나면 숨을 거둔다
@@ -35033,8 +35125,12 @@ function sortieBar(s, where) {
   };
   if (h && h.ps && !h.vac && !h.down) faces += one(h, true);
   cands.forEach(function (ch) { faces += one(ch, false); });
-  if (rest <= 0) for (var i = n; i < N; i++) faces += '<span class="sof none"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></span>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
+  if (rest <= 0) for (var i = n; i < N; i++) faces += '<button class="sof none" data-sohall="1" aria-label="빈 자리, 누르면 영웅관"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></button>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
   return '<div class="sobar ' + where + '">' + head + '<div class="sol">' + faces + '</div></div>';
+}
+function hallFromSlot() {      // 출전 줄의 빈 자리 → 영웅관 (영웅관 단추와 같은 문지기)
+  if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
+  A('tap'); return mercShop();
 }
 DS.sortiePick = function () { return DS.openMenu('party'); };      // 옛 이름: 고르기 창은 없어졌다 — 부대 탭의 가주 카드에서 고른다
 // ───────── 시나리오 입구 ─────────
@@ -35110,18 +35206,22 @@ DS.openGate = function (s, lock) {
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
     (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (자동 회복 안 됨)</p>' : '') +
-    (low ? '<p class="lock">자동 전투: 기운초 안 씀. 위험하면 퇴각</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
+    (low ? '<p class="lock">자동 전투는 기운초를 쓰지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
     (!low && pl < rec && !sv.cleared[s.id] && s.id <= 3 ? '<p class="soft">권장: 들판에서 ' + lv(rec) + '까지</p>' : '') +      // 첫 판들: 안내대로 곧장 들어가 지는 일이 많았다 (QA K9)
     (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     (!s.pit && DS.linHeirRisk && Object.keys(sv.cleared || {}).length >= 5 && DS.linHeirRisk(sv) ? '<p class="soft">맹주의 뒤를 이을 어른 자식도, 막사의 같은 병과도 없다. 다 쓰러지면 대가 끊기고 1번 시나리오부터 다시 걷는다</p>' : '');      // 2.3.2
   };
   var o = overlay('<header class="sh"><h3>' + (s.pit ? esc(s.name) : '시나리오 ' + s.id) + '</h3></header><div class="sb gate">' + gateBody() +
     '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goScn"' + (lock ? ' disabled' : '') + '>입장</button></div>');
+  var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-go="party"]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
+    if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = redraw; return; }      // 빈 자리를 누르면 영웅관 (닫으면 출전 줄을 다시 그린다)
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
-    var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) { var gb = $('.sb.gate', o), top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
+    var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) redraw();      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
   });
+  var goTxt = function () { var gb = $('#goScn', o); if (gb) gb.textContent = rtg && rtg.k === 'risk' ? '위험, 그래도 입장' : '입장'; };      // 「위험」 꼬리표가 붙으면 단추도 그렇게 말한다 (하는 일은 같다)
+  goTxt();
   $('#goScn', o).addEventListener('click', function () {
     A('ok'); o.close();
     var seenK = s.pit ? 'pit' + s.pit : null, skipIntro = s.pit ? !!sv.seen[seenK] : !!sv.cleared[s.id];      // 갱도 층 도입 글은 층마다 한 번만 (QA)
@@ -35163,6 +35263,7 @@ DS.openPit = function (lock) {
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg) { if (sortieTap(sg.dataset.sotg)) { draw(); U.hydrate(o); } return; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
+    if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = function () { if (o.isConnected) { draw(); U.hydrate(o); } }; return; }
     var b = e.target.closest('[data-pstep]'); if (b && !b.disabled) { A('tap'); sel = Math.max(1, Math.min(nx, sel + (+b.dataset.pstep))); draw(); return; }
     var q = e.target.closest('[data-pf]'); if (q) { if (lock) { deny(q, '잠김', lock); return; } A('ok'); o.close(); pitGo(+q.dataset.pf); }
   });
@@ -35293,7 +35394,7 @@ DS.showResult = function (s, out, cb) {
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
   for (var k in out.items) html += slot(DS.iconHtml ? DS.iconHtml('item', k, { size: 36 }) : ic('potion', 30), '#86d46a', '×' + out.items[k], esc(DS.ITEMS[k].name));
-  if (out.tickets) html += slot(ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');
+  if (out.tickets) html += slot(DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 36 }) : ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');      // 우편 · 영웅관과 같은 금빛 모집권 그림
   if (out.crest) html += slot(ic('crown', 30), '#f6c65a', '', '맹세의 깃대', 'gr5');
   // 전리품 중 앞의 몇 점은 등급 테를 두른 칸으로 (자세한 줄은 아래 「전리품」에 그대로)
   var dr0 = (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind !== 'bounty' && a.indexOf(d) === i; }).sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });
@@ -36700,7 +36801,8 @@ function lgP(id) { return lgAll()[id] || null; }
 function lgPOf(kind, ref) { var x = kind === 'ch' ? G.save.chars[ref] : mercById(ref), pid = x && x.pid, all = lgAll(); if (pid && all[pid]) return all[pid]; for (var k in all) if (all[k].kind === kind && all[k].ref === ref && all[k].alive) return all[k]; return null; }
 function lgSexTxt(s) { var S = DS.SEX && DS.SEX[s]; return S ? S.name : s === 'f' ? '여' : s === 'm' ? '남' : ''; }
 function lgSexOf(kind, ref) { var x = kind === 'ch' ? G.save.chars[ref] : mercById(ref), p = x && x.pid ? lgP(x.pid) : null; return (x && x.sx) || (p && p.sx) || ''; }
-function lgWhen(o) { return o && o.s != null ? '시나리오 ' + o.s + ' 뒤' : ''; }      // 사건의 s = 그때까지 깬 시나리오 수
+function lgWhen(o) { return o && o.s != null ? (+o.s > 0 ? o.s + '장을 깬 뒤' : '첫 장을 깨기 전') : ''; }      // 사건의 s = 그때까지 깬 시나리오 수 (「시나리오 4 뒤」는 5번에서 잃은 사람을 4번에서 잃은 듯 읽혔다)
+DS.lgWhen = lgWhen;
 function lgDiedTxt(p) { var d = p && p.died; if (!d) return ''; return [lgWhen(d), d.at, d.why].filter(Boolean).join(', '); }
 function lgEvents() {
   var L = LS(); if (!L) return [];
@@ -41903,7 +42005,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 // par: 「N초 안에」의 N (봇이 처음 싸운 길이 × 1.4 쯤, 60초 아래는 60초). 다음 세대의 장은 egPar 배
-DS.MSN = { gold: 0.3, tkEvery: 5, egPar: 1.2, hp: 0.5, heroHp: 0.7,
+DS.MSN = { gold: 0.3, tkEvery: 5, egPar: 1.2, hp: 0.5, heroHp: 0.7, early: 5,
   par: { 1: 70, 2: 80, 3: 220, 4: 250, 5: 300, 6: 150, 7: 180, 8: 190, 9: 470, 10: 160, 11: 100, 12: 80, 13: 90, 14: 100, 15: 100, 16: 100, 17: 100, 18: 170, 19: 120, 20: 110,
          21: 90, 22: 60, 23: 60, 24: 120, 25: 80, 26: 110, 27: 60, 28: 120, 29: 60, 30: 90 } };
 DS.MSN_KEYS = ['nofall', 'fast', 'noitem', 'bosshero', 'hp50', 'herohp', 'ult', 'herotop', 'allkill', 'nomerc', 'rest', 'clean'];
@@ -41912,6 +42014,7 @@ var CAN = {
   bosshero: function (c) { return c.boss; }, ult: function (c) { return c.ult; }, allkill: function (c) { return c.cmds >= 2; },
   herotop: function (c) { return c.cmds >= 2 || c.mercs >= 1; }, nomerc: function (c) { return c.mercs >= 1; }, clean: function (c) { return c.ranged; }
 };
+var EARLY_NO = { noitem: 1, nofall: 1 };
 function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function hstr(t) { t = String(t); var h = 0x811c9dc5 | 0; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) | 0; } return h >>> 0; }
 // 이번 대의 열쇠: 세대(다음 세대의 장) + 대가 끊겨 다시 걸은 수. 판의 선택지(choice.js)도 같은 열쇠를 쓴다
@@ -41936,7 +42039,8 @@ function seedOf(s) { return (s && s.eg && +s.eg.seed) || (DS.egSeed ? DS.egSeed(
 // 조건 하나를 고른다 (순수 — 시험과 화면이 같은 것을 부른다). n = 그 판에 들어간 수 (없으면 저장의 수)
 DS.msnPick = function (s, id, ctx, n) {
   ctx = ctx || {};
-  var list = DS.MSN_KEYS.filter(function (k) { return !CAN[k] || CAN[k](ctx); });
+  var early = +id >= 1 && +id <= DS.MSN.early;      // 첫 판들(1~5)에는 「아무것도 쓰지 마라」 · 「아무도 쓰러지지 마라」를 내지 않는다 (처음에는 약초와 퇴각을 익힐 때)
+  var list = DS.MSN_KEYS.filter(function (k) { return (!CAN[k] || CAN[k](ctx)) && !(early && EARLY_NO[k]); });
   if (n == null) n = (s && s.msn && s.msn.a && s.msn.a[id]) || 0;
   var h = hstr([seedOf(s), id, n, DS.cycKey(s)].join(':'));
   h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
