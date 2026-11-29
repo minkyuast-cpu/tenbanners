@@ -361,6 +361,7 @@ P.trioPas = function () {
   mods.forEach(function (m) {
     var v = +n4(m.v, st) || 0; if (!v) return;
     var who = m.to === 'kin' || m.k === 'kin' ? self.units.filter(function (x) { return !x.dead && x.side === 'ally' && x.role !== 'cmd' && T.ids.indexOf(x.owner) >= 0; }) : us.filter(function (u) { return !m.to || m.to === 'all' || DS.trioBase(u.cls) === m.to; });
+    if (m.k === 'gain') { if (who.length) M.gain = (M.gain || 0) + v; return; }      // 게이지는 하나: 사람 수만큼 겹치지 않는다
     who.forEach(function (u) {
       var p = grab(u);
       switch (m.k) {
@@ -378,7 +379,6 @@ P.trioPas = function () {
         case 'guard': p.gd = 1; break;
         case 'near': p.nr = v / 100; break;
         case 'regen': case 'shd': case 'purge': (M[m.k] || (M[m.k] = {}))[u.id] = v; break;
-        case 'gain': M.gain = (M.gain || 0) + v; break;
         case 'killg': (M.killg || (M.killg = {}))[u.id] = v; break;
       }
     });
@@ -527,7 +527,8 @@ P.trioTiles = function (f, st, cx, cy, by) {
   if (a === 'cross') { out.push([cx, cy]); for (i = 1; i <= r + 1; i++) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (self.inb(cx + d[0] * i, cy + d[1] * i)) out.push([cx + d[0] * i, cy + d[1] * i]); }); return out; }
   var dx = by ? cx - by.x : 1, dy = by ? cy - by.y : 0, sx = 0, sy = 0;
   if (Math.abs(dx) >= Math.abs(dy)) sx = dx >= 0 ? 1 : -1; else sy = dy > 0 ? 1 : -1;
-  if (a === 'line') { var x0 = by ? by.x : cx - sx * (r + 1), y0 = by ? by.y : cy - sy * (r + 1); for (i = 1; i <= r * 2 + 2; i++) if (this.inb(x0 + sx * i, y0 + sy * i)) out.push([x0 + sx * i, y0 + sy * i]); return out; }
+  if (a === 'line') { var x0 = cx - sx * (r + 2), y0 = cy - sy * (r + 2);      // 맡은 이 쪽에서 가운데를 꿰뚫는 줄 (맡은 이와 줄이 어긋나도 과녁은 맞는다)
+    for (i = 1; i <= r * 2 + 2; i++) if (this.inb(x0 + sx * i, y0 + sy * i)) out.push([x0 + sx * i, y0 + sy * i]); return out; }
   if (a === 'wall') { for (k = 0; k < 2; k++) for (i = -r; i <= r; i++) { var x = cx + (sy ? i : 0) + sx * k, y = cy + (sx ? i : 0) + sy * k; if (this.inb(x, y)) out.push([x, y]); } return out; }
   return out;
 };
@@ -596,8 +597,8 @@ P.trioFinStart = function () {
   var T = this.tri, R = T.run, e = T.e, st = T.st, f = e.fin, tm = f.time || { k: 'one' }, E = effsOf(e, st), L = E.eff, rest = L.filter(function (x) { return !isDmg(x); }), B = [], i, n, g;
   R.bt0 = R.t;
   switch (tm.k) {
-    case 'many': n = tm.n || 4; g = tm.gap || 0.22; for (i = 0; i < n; i++) B.push({ at: i * g, eff: split(L, 1 / n).concat(i === n - 1 ? rest : []) }); break;
-    case 'chain': n = tm.n || 5; g = tm.gap || 0.18; for (i = 0; i < n; i++) B.push({ at: i * g, eff: split(L, i ? Math.pow(0.82, i) : 1).concat(rest.filter(function (x) { return x.to !== 'ally' && x.to !== 'self'; })), hop: i }); B[B.length - 1].eff = B[B.length - 1].eff.concat(rest.filter(function (x) { return x.to === 'ally' || x.to === 'self'; })); B[B.length - 1].allyOnly = true; break;
+    case 'many': n = Math.round(+n4(tm.n, st)) || 4; g = tm.gap || 0.22; for (i = 0; i < n; i++) B.push({ at: i * g, eff: split(L, 1 / n).concat(i === n - 1 ? rest : []) }); break;
+    case 'chain': n = Math.round(+n4(tm.n, st)) || 5; g = tm.gap || 0.18; for (i = 0; i < n; i++) B.push({ at: i * g, eff: split(L, i ? Math.pow(0.82, i) : 1).concat(rest.filter(function (x) { return x.to !== 'ally' && x.to !== 'self'; })), hop: i }); B[B.length - 1].eff = B[B.length - 1].eff.concat(rest.filter(function (x) { return x.to === 'ally' || x.to === 'self'; })); B[B.length - 1].allyOnly = true; break;
     case 'delay': this.emit({ t: 'trioMark', key: T.key, tiles: R.tiles, x: R.cx, y: R.cy, dur: tm.delay || 1.2 }); B.push({ at: tm.delay || 1.2, eff: L }); break;
     case 'pull': B.push({ at: 0, eff: [{ t: 'pullc', n: tm.n || 2 }], pre: 1 }); B.push({ at: tm.gap || 0.45, eff: L }); break;
     case 'field': B.push({ at: 0, eff: L }); n = Math.max(1, Math.round((tm.dur || 5) / (tm.gap || 1))); for (i = 1; i <= n; i++) B.push({ at: i * (tm.gap || 1), eff: E.pulse, pulse: i }); break;
@@ -605,8 +606,9 @@ P.trioFinStart = function () {
       var r = Math.max(1, Math.round(+n4(f.r, st) || 2)), rings = [], by = this.byId[R.by], ox = tm.k === 'sweep' && by ? by.x : R.cx, oy = tm.k === 'sweep' && by ? by.y : R.cy;
       R.tiles.forEach(function (t) { var d = Math.abs(t[0] - ox) + Math.abs(t[1] - oy), k = tm.k === 'sweep' ? Math.min(3, Math.floor(d / Math.max(1, Math.ceil((r * 2 + 2) / 4)))) : Math.min(r, d); (rings[k] || (rings[k] = [])).push(t); });
       rings = rings.filter(Boolean); if (tm.k === 'implode') rings.reverse();
-      g = tm.gap || 0.16; rings.forEach(function (tl, j) { B.push({ at: j * g, eff: split(L, 1).concat(j === rings.length - 1 ? rest : []), tiles: tl, ring: j, restAll: j === rings.length - 1 }); });
-      if (tm.k === 'implode') B.unshift({ at: 0, eff: [{ t: 'pullc', n: 1 }], pre: 1 });
+      g = tm.gap || 0.16; var dm = L.filter(isDmg); rings.forEach(function (tl, j) { var lastR = j === rings.length - 1; B.push({ at: j * g, eff: split(dm, 1), tiles: tl, ring: j, rest: lastR ? rest : null }); });      // 피해는 고리마다 그 고리만 · 나머지 효과는 마지막 고리에서 모두에게 한 번
+      if (!rings.length) B.push({ at: 0, eff: L });      // 칸 없는 넓이(multi · all): 한 번에
+      else if (tm.k === 'implode') B.unshift({ at: 0, eff: [{ t: 'pullc', n: 1 }], pre: 1 });
       break;
     case 'echo': B.push({ at: 0, eff: L }); B.push({ at: tm.delay || 1.4, eff: split(L, tm.k2 || 0.5), echo: 1 }); break;
     default: B.push({ at: 0, eff: L });
@@ -617,8 +619,8 @@ P.trioFinStart = function () {
 P.trioBeat = function (B) {
   var T = this.tri, R = T.run, e = T.e, st = T.st, f = e.fin, self = this, cen = { x: R.cx, y: R.cy };
   var tiles = B.tiles || R.tiles, vs;
-  if (B.restAll) { var sub = this.trioVict(tiles, f, st, cen); vs = this.trioVict(R.tiles, f, st, cen); vs = sub.concat(vs.filter(function (v) { return sub.indexOf(v) < 0; })); }
-  else vs = this.trioVict(tiles, f, st, cen);
+  vs = this.trioVict(tiles, f, st, cen);
+  var vAll = B.rest ? this.trioVict(R.tiles, f, st, cen) : null; if (vAll) vAll = vs.concat(vAll.filter(function (v) { return vs.indexOf(v) < 0; }));
   if (B.hop != null) {      // 튕김: 한 박자에 하나씩, 앞의 것에서 가까운 아직 안 맞은 적
     var last = R.hit.length ? this.byId[R.hit[R.hit.length - 1]] : null, pool = this.trioVict(R.tiles, f, st, cen).concat(this.trioFoes().filter(function (v) { return v.aggro && last && dist(v, last) <= 3; }));
     pool = pool.filter(function (v, i) { return pool.indexOf(v) === i && R.hit.indexOf(v.id) < 0 && !v.dead; });
@@ -631,6 +633,7 @@ P.trioBeat = function (B) {
   this.emit({ t: 'trioBeat', key: T.key, i: R.nb - R.beats.length - 1, n: R.nb, tiles: tiles, ids: vs.map(function (v) { return v.id; }), x: R.cx, y: R.cy, by: by ? by.id : null, shape: f.fx.shape, pulse: B.pulse || 0, echo: B.echo || 0, ring: B.ring, pre: B.pre || 0, last: !R.beats.length });
   if (!by) return;
   this.trioApply(B.eff, vs, tiles, by, cen);
+  if (B.rest && B.rest.length) this.trioApply(B.rest, vAll, R.tiles, by, cen);
 };
 P.trioApply = function (L, vs, tiles, by, cen) {
   var self = this, fid = finSk(this.tri.key), us = this.trioUnits().filter(function (u) { return !u.dead; });
