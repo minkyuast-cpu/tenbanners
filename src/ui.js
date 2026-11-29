@@ -1065,7 +1065,8 @@ function sortieBar(s, where) {
   DS.partySync(s);
   var N = DS.PARTY_MAX || 3, n = s.party.filter(function (id) { return s.chars[id]; }).length, kin = DS.mercsOf ? DS.mercsOf(s, s.hero).length : 0, cands = DS.sortieRank(s), rest = cands.length - Math.max(0, n - 1);
   var head = '<div class="soh"><b>출전 <i class="num">' + n + ' / ' + N + '</i></b><small>' + (n < N && rest > 0 ? '<em class="sogap">자리 ' + (N - n) + '개가 비었다</em>, ' + (where === 'party' ? '카드의 「출전」으로 채운다' : '쉬는 얼굴을 눌러 채운다') : where === 'party' ? (cands.length > N - 1 ? '「쉬기」로 자리를 비우고 「출전」으로 채운다' : cands.length ? '가주가 모두 나간다' : '가주가 없다. 영웅관에서 모집한다') : (rest > 0 ? '나간 얼굴을 누르면 쉰다. 빈 자리에 다른 얼굴을 넣는다' : '')) + (kin ? (where === 'party' || rest > 0 ? ', ' : '') + '가문원 ' + kin + '명도 함께' : '') + '</small></div>';
-  if (where === 'party') return '<div class="sobar party">' + head + '</div>';
+  var tri = DS.trioChipHtml ? DS.trioChipHtml(s) : '';      // 삼합 (trio.js): 출전 셋의 짝 · 단계 — 누르면 자세히
+  if (where === 'party') return '<div class="sobar party">' + head + tri + '</div>';
   var h = s.chars[s.hero], faces = '', one = function (ch, hero) {
     var b = hero ? ch.ps : DS.bearer(s, ch), on = hero || s.party.indexOf(ch.id) >= 0, nm = hero ? DS.charName(ch) : b ? (b.ttl || b.n || '') : '', L = b ? DS.pL(b) : ch.L;
     return '<button class="sof' + (hero ? ' lord' : '') + (on ? ' in' : ' rest') + '"' + (hero ? ' data-solord="1"' : ' data-sotg="' + ch.id + '"') + ' aria-pressed="' + on + '" aria-label="' + esc(nm + ', ' + (on ? '출전' : '쉼')) + '">' + gfC(ch, 2) + '<b>' + esc(nm) + '</b><small class="num">' + DS.tierOfL(L) + '단 ' + DS.lvOfL(L) + '</small><i class="sot">' + (on ? '출전' : '쉼') + '</i></button>';
@@ -1073,7 +1074,7 @@ function sortieBar(s, where) {
   if (h && h.ps && !h.vac && !h.down) faces += one(h, true);
   cands.forEach(function (ch) { faces += one(ch, false); });
   if (rest <= 0) for (var i = n; i < N; i++) faces += '<button class="sof none" data-sohall="1" aria-label="빈 자리, 누르면 영웅관"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></button>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
-  return '<div class="sobar ' + where + '">' + head + '<div class="sol">' + faces + '</div></div>';
+  return '<div class="sobar ' + where + '">' + head + '<div class="sol">' + faces + '</div>' + tri + '</div>';
 }
 function hallFromSlot() {      // 출전 줄의 빈 자리 → 영웅관 (영웅관 단추와 같은 문지기)
   if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
@@ -1163,6 +1164,7 @@ DS.openGate = function (s, lock) {
   var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-go="party"]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
+    if (e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩
     if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = redraw; return; }      // 빈 자리를 누르면 영웅관 (닫으면 출전 줄을 다시 그린다)
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg && sortieTap(sg.dataset.sotg)) redraw();      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
@@ -1210,6 +1212,7 @@ DS.openPit = function (lock) {
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg) { if (sortieTap(sg.dataset.sotg)) { draw(); U.hydrate(o); } return; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
+    if (e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩
     if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = function () { if (o.isConnected) { draw(); U.hydrate(o); } }; return; }
     var b = e.target.closest('[data-pstep]'); if (b && !b.disabled) { A('tap'); sel = Math.max(1, Math.min(nx, sel + (+b.dataset.pstep))); draw(); return; }
     var q = e.target.closest('[data-pf]'); if (q) { if (lock) { deny(q, '잠김', lock); return; } A('ok'); o.close(); pitGo(+q.dataset.pf); }
@@ -2279,6 +2282,7 @@ function tabHelp() {
       '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
       '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 막은 물결의 수만큼 평화가 이어진다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 서른 해') + '). 왕은 「스무 해 뒤에 뵙겠습니다」 하고 빠져나갔지만, 언제 다시 문 앞에 앉을지는 물결이 정한다.']]
   ];
+  if (DS.trioHelp) S.push(DS.trioHelp());      // 삼합 (trio.js)
   var LH = LORE().help40;
   if (LH instanceof Array && LH.length) S = LH.filter(function (x) { return x && x.h && x.items; }).map(function (x) { return [esc(x.h), x.short ? esc(x.short) : 0, x.items]; });
   var jump = '<nav class="hjump">' + S.map(function (x, i) { return '<button class="chipbtn" data-hj="' + i + '">' + (x[1] || x[0]) + '</button>'; }).join('') + '</nav>';
@@ -2633,6 +2637,7 @@ DS.openMenu = function (tab) {
     var s = G.save, t = e.target.closest('[data-tab]'), c = e.target.closest('[data-ch]'), z = e.target.closest('[data-z]'), op = e.target.closest('[data-opt]');
     if (t && t.dataset.tab === 'bag') { var bmn = $('#bMenu'); if (bmn) bmn.classList.remove('newdot'); G.bagNew = false; }      // r26: 가방을 보면 붉은 점을 걷는다
     if (t) { var ti0 = TABS.map(function (x) { return x[0]; }).indexOf(cur), ti1 = TABS.map(function (x) { return x[0]; }).indexOf(t.dataset.tab); if (ti0 === ti1) return; cur = t.dataset.tab; A('tab'); o.draw(); var sb0 = $('.sb', o); sb0.scrollTop = 0; if (!(U.calm && U.calm())) { sb0.style.setProperty('--dir', ti1 > ti0 ? '1' : '-1'); sb0.classList.remove('tsl'); void sb0.offsetWidth; sb0.classList.add('tsl'); } return; }      // r26: 탭 소리 + 가는 쪽으로 미끄러진다
+    if (cur === 'party' && e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩 (trio.js)
     if (cur === 'party' && partyClick(e, o)) return;      // r12: 깃발 카드 칸 · 막사 여럿 고르기
     if (cur === 'people' && peopleClick(e, o)) return;      // r16 person: 인물 탭
     if (e.target.closest('.sfoot [data-loot-sellsel]') && DS.lootUI && DS.lootUI.sellSel) { A('tap'); DS.lootUI.sellSel(function () { if (o.isConnected) o.draw(); }); return; }

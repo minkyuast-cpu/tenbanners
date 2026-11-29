@@ -253,6 +253,7 @@ DS.standBuild = function (s, o) {
   sim.leader = first ? first.id : null; sim.hunt = true;
   var std = std0 = new Std(s, sim, specs, o);
   sim.std = std;
+  if (DS.trioArm) DS.trioArm(sim, s, { carry: o.trioCarry });      // 삼합 (trio.js): 맹주와 출전한 가주 둘의 짝 (모든 가주가 싸워도 삼합은 출전 셋)
   return { sim: sim, std: std, specs: specs };
 };
 // 봇 · 시험: 끝까지 (머리 없이). 돌려주는 것: 기록 { g, w 막은 물결, r 닿은 물결, b 쓰러뜨린 보스, k 무리, last 끝까지 선 이, t 엔진 초, p 평화의 해 }

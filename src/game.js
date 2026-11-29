@@ -422,6 +422,7 @@ function placeParty(sim, x, y, starts) {
   });
   G.sel = (keep && sim.byId[keep]) ? keep : (first && first.id);
   sim.leader = G.sel;
+  if (DS.trioArm) DS.trioArm(sim, s, { carry: G.trioCarry });      // 삼합 (trio.js): 출전 셋의 짝 · 게이지는 앞 판에서 이어 받는다
 }
 // 용병 태세('side' = 곁에, 없음 = 앞장)를 살아 있는 지휘관 유닛에 적는다.
 // 엔진의 u.st 는 지금 상태 이상 표(객체)라서 덮어쓰면 안 된다 — 그 칸이 비어 있을 때만 약속대로 u.st 에도 적고, 늘 u.stance 에 적어 둔다.
@@ -622,7 +623,7 @@ function startStand(seed, cb) {
   syncVitals(); closeAll();
   if (DS.stageClear) DS.stageClear(true);
   G.ret = { zone: sv.town, pos: null }; G.keepRet = null;
-  var B = DS.standBuild(sv, { seed: seed }), sim = B.sim;
+  var B = DS.standBuild(sv, { seed: seed, trioCarry: G.trioCarry }), sim = B.sim;
   G.sim = sim; G.scn = STD_SCN; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   G.stand = { std: B.std, ids: [], t0: performance.now(), fin: 0, cb: cb || null, n0: B.specs.length, falls: 0 };
@@ -949,6 +950,7 @@ function onTap(t) {
   var sim = G.sim, me = sim.byId[G.sel], u = sim.at(t.x, t.y) || (poiAt(t) ? null : tapUnit(t));
   DS.Audio.unlock();
   if (!me || me.dead || G.ending) return;
+  if (DS.trioUI && DS.trioUI.tap(t)) return;      // 삼합기를 겨누는 중 (trio.js)
   if (G.aim) return aimTap(t, u);
   if (u && u.id === me.id && !G.scn) { var ps = poiAt(t); if (ps && ps.t !== 'npc' && ps.t !== 'arena' && Math.abs(me.x - ps.x) + Math.abs(me.y - ps.y) <= 0) { A('tap'); openPoi(ps); return; } }      // 가게 문 칸에 선 채 자기 칸을 눌렀다: 선택이 아니라 문을 연다 (QA)
   if (u && u.side === 'ally') { A('tap'); select(u.role === 'cmd' ? u.id : u.owner); if (u.role !== 'cmd') setInfo(unitLine(u), 2600); return; }
@@ -1381,6 +1383,7 @@ function updateUlt(e, me) {
   e.b.classList.toggle('rsv', !!me.rsvU);      // 2.2.3: 필살기 예약
 }
 function updateActs() {
+  if (DS.trioUI) DS.trioUI.upd();      // 삼합기 단추 (trio.js)
   var me = G.sim && G.sim.byId[G.sel], els = G.actEls; if (!me || !els) return;
   var q = G.sim.q(me), o = me.order;
   for (var i = 0; i < els.length; i++) {
@@ -2018,6 +2021,7 @@ function onEvents(evs) {
       case 'enrage': u = sim.byId[e.id]; if (u) { vban('rage', u.name + ' 격노', (u.enr && u.enr.say) || '', calm() ? 1100 : 1500); A('phase'); if (u.id === G.bossId) { var bel0 = $('#boss'); if (bel0) bel0.classList.add('rage'); } } break;
       case 'wave': vban('wave', e.text || '증원!', '', 1400); A('warn'); break;
       case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
+      case 'trio': case 'trioSet': case 'trioReady': case 'trioPhase': case 'trioFinPre': case 'trioFin': case 'trioBeat': case 'trioMark': case 'trioEnd': case 'trioGuard': case 'trioExec': case 'trioSteal': case 'trioSwap': if (DS.trioUI) DS.trioUI.ev(e, sim); break;      // 삼합기 (trio.js)
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;
       case 'cast':
         if (e.id === G.bossId && SK[e.sk]) G.bcast = { tid: e.tid, name: SK[e.sk].name, dur: e.dur, t0: sim.t };
