@@ -52,7 +52,7 @@ var AFFIX = {
   deadly: [1, '치명적인', 'w', [0.15, 0.40], { eng: 'critX' }, '치명타 피해 +{p}% (기본 150%)'],
   greedy: [1, '탐욕스러운', 'w', [0.10, 0.25], { eng: 'goldUp' }, '쓰러뜨린 적의 골드 +{p}%'],
   spear:  [1, '꿰뚫는', ['bow', 'lance'], [0.20, 0.45], { eng: 'pierce' }, '기본 공격이 맞힌 적 뒤(두 칸 안)의 적도 {p}% 피해로 꿰뚫는다'],
-  quick:  [1, '재빠른', 'w', [0.05, 0.15], { eng: 'atkTick' }, '기본 공격에 드는 틱 −{p}%'],
+  quick:  [1, '재빠른', 'w', [0.05, 0.15], { eng: 'atkTick' }, '기본 공격에 드는 게이지 −{p}%'],
   spark:  [1, '불꽃 튀는', ['staff', 'wand', 'fist'], [0.20, 0.40], { eng: 'splash' }, '기본 공격이 맞힌 적 둘레의 적에게도 {p}% 피해'],
 
   fang:   [0, '늑대 이빨', 'w', [0.03, 0.08], { drain: 1 }, '준 피해의 {p}%만큼 HP 회복'],
@@ -65,7 +65,7 @@ var AFFIX = {
   moon:   [0, '물비늘', 'wa', null, { passive: 'marine' }, '물 위에서 공격 +25%, 받는 피해 −25%'],
   ember:  [0, '불목', 'a', null, { passive: 'fireborn' }, '용암에서 화상을 입지 않는다'],
   ford:   [0, '물길', 'a', null, { mt: 'swim' }, '물 위를 걷는다', 1],
-  gale:   [0, '맞바람', 'a', [0.06, 0.18], { mvm: 1 }, '이동에 드는 틱 −{p}%'],
+  gale:   [0, '맞바람', 'a', [0.06, 0.18], { mvm: 1 }, '이동에 드는 게이지 −{p}%'],
   holy:   [0, '축성', ['wand', 'fist'], null, { dtype: 'holy' }, '기본 공격이 신성 속성이 된다 (망자, 악마에게 1.5배)'],
   whirl:  [0, '회오리', ['sword', 'lance'], null, { skill: 'whirl' }, '기술 「선풍」을 쓸 수 있다'],
   bolt:   [0, '뇌운', ['lance', 'sword', 'bow'], null, { skill: 'thunder' }, '기술 「번개」를 쓸 수 있다'],
@@ -221,7 +221,7 @@ var ENG_TXT = {
   killGauge: function (v) { return '적을 쓰러뜨리면 게이지 +' + Math.round(v); },
   reflect: function (v) { return '받은 피해의 ' + pct(v) + '%를 때린 적에게 돌려준다'; },
   eva: function (v) { return '적의 기본 공격을 ' + pct(v) + '% 확률로 피한다'; },
-  atkTick: function (v) { return '기본 공격에 드는 틱 −' + pct(1 - v) + '%'; },
+  atkTick: function (v) { return '기본 공격에 드는 게이지 −' + pct(1 - v) + '%'; },
   mpRegen: function (v) { return '싸우는 동안 마나가 초마다 최대치의 ' + pm(v) + '% 더 찬다'; },
   immune: function (v) { return Object.keys(v).map(function (q) { return (DS.STATUS[q] || { name: q }).name; }).join(', ') + '에 걸리지 않는다'; },
   slay: function (v) { var ks = Object.keys(v); return (ks.indexOf('undead') >= 0 && ks.indexOf('demon') >= 0 ? '망자, 악마' : ks.join(', ')) + '에게 주는 피해 +' + pct(v[ks[0]]) + '%'; },
@@ -331,7 +331,7 @@ function build(id) {
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
       else if (k === 'rng') { f.rng = X.rng; g.special.push('사거리 +' + X.rng); }
-      else if (k === 'mvm') { f.mvm = 1 - X.mvm; g.special.push('이동에 드는 틱 −' + pct(X.mvm) + '%'); }
+      else if (k === 'mvm') { f.mvm = 1 - X.mvm; g.special.push('이동에 드는 게이지 −' + pct(X.mvm) + '%'); }
       else if (k === 'dtype') { f.dtype = X.dtype; g.special.push('기본 공격이 ' + (X.dtype === 'holy' ? '신성' : X.dtype) + ' 속성이 된다'); }
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');

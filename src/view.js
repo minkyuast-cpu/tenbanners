@@ -2066,6 +2066,40 @@ function legLabel(g, p, x, y, W, calm) {
   }
   g.globalAlpha = 1;
 }
+// 2.14.0 들판 표시 (drawText 가 한 번 부른다). 둘 다 화면 안의 것만 그린다.
+//   ① 쉬고 있는 무리의 발밑에 「3단 Lv2」 — 빛깔은 지금 부대에게 얼마나 센가 (흰 = 할 만하다 · 노랑 = 권장 미달 · 빨강 = 위험. 작은 지도의 점과 같은 규칙)
+//   ② 화면 밖의 시나리오 입구 · 갱도: 그쪽 화면 가장자리에 작은 마름모와 번호 (길 안내 화살표가 가리키는 곳은 뺀다)
+var packTxt = {};
+V.drawFieldMarks = function (g) {
+  var k = this.k, W = this.W, top = this.inset.top + 12, bot = this.H - this.inset.bottom - 12, sv = DS.G && DS.G.save, pl = sv && DS.partyL ? DS.partyL(sv) : 0, P = {}, id, v, u, a, s, i, p;
+  for (id in this.vu) {
+    v = this.vu[id]; u = v.u;
+    if (u.side !== 'enemy' || u.grp == null || u.aggro || u.dead || v.dying >= 0) continue;
+    a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0 };
+    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L;
+  }
+  for (id in P) {
+    a = P[id]; s = this.screenOf(a.x / a.n, a.y);
+    if (s.x < 24 || s.x > W - 24 || s.y < top || s.y + 8 * k + 8 > bot) continue;
+    var t = packTxt[a.L] || (packTxt[a.L] = DS.tierOfL(a.L) + '단 Lv' + DS.lvOfL(a.L));
+    label(g, t, s.x, s.y + 8 * k + 8, DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10);
+  }
+  var gd = this.guide;
+  for (i = 0; i < this.pois.length; i++) {
+    p = this.pois[i]; if (p.t !== 'gate' && p.t !== 'dungeon') continue;
+    s = this.screenOf(p.x, p.y);
+    if (s.x > 0 && s.x < W && s.y > top - 12 && s.y < bot + 12) continue;
+    if (gd && gd.x === p.x && Math.abs(gd.y - p.y) <= 1) continue;
+    var ex = Math.max(14, Math.min(W - 14, s.x)), ey = Math.max(top + 4, Math.min(bot - 4, s.y)), col = p.t === 'dungeon' ? '#b58cff' : p.state === 'next' ? '#ffe27a' : '#f0b64a';
+    if (ey < top + 100) ex = Math.max(104, Math.min(W - 108, ex));      // 위쪽 띠: 왼쪽의 우편 알림 · 오른쪽의 작은 지도 밑에 숨지 않게 가운데로
+    g.globalAlpha = 0.85;
+    g.beginPath(); g.moveTo(ex, ey - 7); g.lineTo(ex + 7, ey); g.lineTo(ex, ey + 7); g.lineTo(ex - 7, ey); g.closePath(); g.fillStyle = '#14101e'; g.fill();
+    g.beginPath(); g.moveTo(ex, ey - 5); g.lineTo(ex + 5, ey); g.lineTo(ex, ey + 5); g.lineTo(ex - 5, ey); g.closePath(); g.fillStyle = col; g.fill();
+    var side = s.x < 0 || s.x > W;      // 옆 가장자리면 번호를 안쪽 옆에, 위아래 가장자리면 안쪽 위아래에
+    if (p.ids) label(g, p.ids.join('·'), Math.max(26, Math.min(W - 26, ex + (side ? (ex < W / 2 ? 16 : -16) : 0))), ey + (side ? 0 : ey < (top + bot) / 2 ? 14 : -14), col, 10);
+    g.globalAlpha = 1;
+  }
+};
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
   for (i = 0; i < this.pois.length; i++) {
@@ -2158,6 +2192,7 @@ V.drawText = function (g, dt) {
     for (ti = 0; ti < mtags.length; ti++) label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9);
     g.globalAlpha = 1;
   }
+  if (this.sim && this.sim.mode === 'zone') this.drawFieldMarks(g);      // 2.14.0: 무리 레벨 꼬리표 · 화면 밖 입구 표시 (아래 새 함수)
   // 목표 방향 화살표
   if (this.guide) {
     s = this.screenOf(this.guide.x, this.guide.y);

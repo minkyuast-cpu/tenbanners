@@ -136,7 +136,7 @@ module.exports = async function (page, shot, L, env) {
   A(!/\dG\b/.test(c.txt), 'forge: no 「G」 prices');
   await shot('keeper_forge');
   c = await sheetOf('church');
-  A(/교회지기/.test(c.keep) && /체력은 저절로 차지 않습니다/.test(c.keep), 'church keeper (nobody lost yet): ' + c.keep);
+  A(/교회지기/.test(c.keep) && /체력은 쉬어도 아주 천천히 돌아옵니다/.test(c.keep), 'church keeper (nobody lost yet): ' + c.keep);
   A(/합일\s*7단 Lv10 가주 셋이 모이면 열린다 \(0\/3\)/.test(c.txt.replace(/\n/g, ' ')) && !/흡수된다/.test(c.txt), 'church at the start: one locked row instead of the 합일 paragraph');
   await shot('church_locked');
   await L.edit(page, function () { s.fallen = (s.fallen || []).concat([{ n: '돌쇠', at: '새벽 들판', t: 'm_sword', g: 2 }]); });

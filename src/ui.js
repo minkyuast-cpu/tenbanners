@@ -33,7 +33,7 @@ function sheetReuse(kind) {
 var KEEPER = {
   '대장간': { n: '대장장이', spr: 'npc_1', say: function (s) { return DS.ENH && !DS.ENH.safe ? '부서지면 제 탓 아닙니다. 확률 탓입니다.' : '두드리는 건 제가, 운은 손님이 맡습니다.'; } },
   '잡화점': { n: '잡화점 주인', spr: 'npc_2', say: function (s) { return !((s.items || {}).herb > 0) ? '약초가 하나도 없으시네요. 용감하십니다.' : '약초는 넉넉히. 관보다 값이 싸요.'; } },
-  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : '체력은 저절로 차지 않습니다. 들렀다 가세요.'; } },
+  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
   '칼무덤': { n: '무덤지기', spr: 'npc_0', say: function (s) { var B = DS.BLADES, left = DS.bladesLeft ? DS.bladesLeft(s) : 10; return !B ? '' : left <= 1 ? '오래 기다리셨네요. 다음 칼은 손이 먼저 압니다.' : s.gold < B.price ? '칼은 외상으로 안 뽑힙니다. 칼 주인들이 깐깐해요.' : '고르지 마세요. 손에 걸리는 놈이 손님 칼입니다.'; } },
   '영웅관': { n: '영웅관 접수원', spr: 'npc_0', say: function (s) { var c = DS.recruitPrice(s, 0), heat = DS.recruitHeat(s); return (s.tickets || 0) > 0 ? '모집권 가져오셨네요. 그건 값이 안 오릅니다.' : s.gold < c ? (heat > 0 ? '이름값이 올랐어요. 계절이 바뀌면 내립니다.' : '외상은 안 됩니다. 골드를 모아 오세요.') : '한 번에 한 분씩 모십니다. 병과는 그날 운이에요.'; } }
 };
@@ -956,7 +956,7 @@ function church() {
   var o = sheet('교회', function () {
     var s = G.save, html = '';      // 3.3.0: 「부활」 줄은 없앴다 (지휘관은 쓰러지면 돌아오지 않는다 — 관과 다시 부름은 아래 「관」)
     var hurt = partyHp(), fee = 20 * DS.heroTier(s);
-    html += '<div class="row"><span class="ico i-herb"></span><div class="tx"><b>치료 <i class="own">부대 체력 ' + Math.round(hurt * 100) + '%</i></b><small>부대 모두의 체력과 마나를 채운다. 체력은 저절로 차지 않는다.</small></div>' +
+    html += '<div class="row"><span class="ico i-herb"></span><div class="tx"><b>치료 <i class="own">부대 체력 ' + Math.round(hurt * 100) + '%</i></b><small>부대 모두의 체력과 마나를 채운다. 쉬면 아주 천천히 차지만 여기가 빠르다.</small></div>' +
       (hurt < 0.995 ? '<button class="btn small gold" data-act="heal">' + coin(fee) + '</button>' : '<span class="why">치료 불필요</span>') + '</div>';
     html += lgChurchRow();      // r4 가문: 관
     // r38: 「맹주의 필살기」 바꾸기 줄은 없앴다 — 필살기는 고르는 것이 아니라 타고난다 (사람 창의 「타고난 필살기」)
@@ -1153,7 +1153,7 @@ DS.openGate = function (s, lock) {
     '<dt>적</dt><dd class="foes">' + foes + '</dd>' + (moves.length ? '<dt>보스의 기술</dt><dd class="moves">' + moves.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</dd>' : '') + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
-    (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (자동 회복 안 됨)</p>' : '') +
+    (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</p>' : '') +
     (low ? '<p class="lock">자동 전투는 기운초를 쓰지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
     (!low && pl < rec && !sv.cleared[s.id] && s.id <= 3 ? '<p class="soft">권장: 들판에서 ' + lv(rec) + '까지</p>' : '') +      // 첫 판들: 안내대로 곧장 들어가 지는 일이 많았다 (QA K9)
     (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
@@ -1206,7 +1206,7 @@ DS.openPit = function (lock) {
       '<dt>권장</dt><dd>' + esc(DS.recText(sc)) + ' <small class="dim">적 ' + lv(sc.L) + (DS.pitK(sel) > 1 ? ', 힘 ×' + DS.pitK(sel).toFixed(2) : '') + '</small></dd>' +
       '<dt>우리 부대</dt><dd class="' + tg.cls + '">' + DS.partySpecs(sv).length + '명, 평균 ' + lv(pl) + (tg.tag ? ' <i class="tagw ' + tg.tc + '">' + esc(tg.tag) + '</i>' : '') + '</dd>' +
       '<dt>보상</dt><dd>' + esc(fmtN(DS.scnGold(sc)) + '골드' + (sel > best ? ', 첫 돌파 +' + fmtN(DS.scnGold(sc)) + (sel % DS.PIT.ticketEvery === 0 ? ', 영웅 모집권 ×1' : '') : '') + ', 적 경험치') + '</dd>' +
-      (hp < 0.6 ? '<dt></dt><dd class="warn">부대 체력 ' + Math.round(hp * 100) + '% (자동 회복 안 됨)</dd>' : '');
+      (hp < 0.6 ? '<dt></dt><dd class="warn">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</dd>' : '');
   }
   draw(); U.hydrate(o);
   o.addEventListener('click', function (e) {
@@ -1835,7 +1835,7 @@ function charSheet(id, parent) {
     if (FOLD.csk) {
       c.skills.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
-        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + S.mp + '</i><i>틱 ' + S.tick + '</i></span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
+        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + S.mp + '</i><i>게이지 ' + S.tick + '</i></span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
       });
       if (c.passive) html += '<div class="row sk"><div class="tx"><b>' + DS.PASSIVES[c.passive].name + ' <i class="own">특성</i></b><small>' + DS.PASSIVES[c.passive].desc + '</small></div></div>';
     }
@@ -2078,6 +2078,7 @@ function mapScnWhy(sc) {
 }
 function tabMap() {
   var s = G.save, id, next = DS.nextScn(s), here = G.zone && !G.scn ? G.zone.id : null, tier = DS.partyTier(s), bty = {}, cells = '', minR = 99, used = {};
+  var egZ = !!(DS.egActive && DS.egActive(s)), pin = DS.pinScn ? DS.pinScn(s) : null;      // 2.14.0: 고른 목표
   bounties().forEach(function (b) { if (!b.done && b.zone) bty[b.zone] = (bty[b.zone] || 0) + 1; });
   for (id in DS.ZONE_POS) { var q = DS.ZONE_POS[id]; used[q[0] + ',' + q[1]] = 1; if (q[1] < minR) minR = q[1]; }
   for (id in DS.ZONE_POS) {
@@ -2087,11 +2088,12 @@ function tabMap() {
     if (Z.town) sub = '마을';
     else { var zt = mapZoneT(id), a = zt[0], b = zt[1]; sub = (a === b ? '' : a + '~') + b + '단'; if (tier < a) cls += ' hard'; else if (tier > b) cls += ' easy'; }
     if (id === here) cls += ' here';
-    if (next && next.zone === id) cls += ' goal';
+    if (pin ? pin.zone === id : next && next.zone === id) cls += ' goal';
     var zs = DS.SCENARIOS.filter(function (sc) { return sc.zone === id; }), zall = zs.length > 0 && zs.every(function (sc) { return s.cleared[sc.id]; });      // 2.6.1: 그 지역의 판을 모두 끝냈으면 깃발
+    var zleft = zs.filter(function (sc) { return !(egZ ? s.eg.c[sc.id] : s.cleared[sc.id]); }).length;      // 2.14.0: 그 지역에 남은 판 수
     if (zall) cls += ' zdone';
     cells += '<button class="' + cls + link + '" style="grid-column:' + (p[0] + 1) + ';grid-row:' + (p[1] + 1) + '" data-z="' + id + '"' + (id === here ? ' aria-current="location"' : '') + ' aria-label="' + esc(Z.name) + '">' +
-      mapThumb(id) + (zall ? '<i class="mzflag" title="이 지역의 시나리오를 모두 끝냈다" aria-label="모두 끝냄"></i>' : '') + (id === here ? '<i class="mzhere">여기</i>' : '') + (bty[id] ? '<i class="mzbty" title="현상 수배">수배' + (bty[id] > 1 ? ' ' + bty[id] : '') + '</i>' : '') +
+      mapThumb(id) + (zall ? '<i class="mzflag" title="이 지역의 시나리오를 모두 끝냈다" aria-label="모두 끝냄"></i>' : '') + (id === here ? '<i class="mzhere">여기</i>' : '') + (bty[id] ? '<i class="mzbty" title="현상 수배">수배' + (bty[id] > 1 ? ' ' + bty[id] : '') + '</i>' : '') + (zleft && !zall ? '<i class="mzleft num" title="남은 시나리오 ' + zleft + '" aria-label="남은 시나리오 ' + zleft + '">' + zleft + '</i>' : '') +
       '<b>' + esc(Z.name) + '</b><small>' + (DS.zoneDanger && DS.zoneDanger(id) ? '⚠ ' : '') + sub + '</small></button>';
   }
   // 빈 왼쪽 위(지역이 없는 칸들)에 지금 위치·다음 목표 카드 — 칸 배치가 바뀌어 자리가 없으면 지도 위에 따로 둔다
@@ -2100,11 +2102,12 @@ function tabMap() {
     nowS = G.scn ? '끝내거나 물러나면 지도로 간다' : G.zone ? (G.zone.town ? '마을' : '필드, 권장 ' + mapZoneT(G.zone.id)[0] + '~' + mapZoneT(G.zone.id)[1] + '단') + ', 지금 부대 ' + tier + '단' : '',
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
   var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
-    (next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
+    (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
     (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (busy() ? ' warn">싸우는 중. 끝나면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
   var html = (fit ? '' : card) + '<div class="mapgrid' + (busy() || G.ending ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:1/4"') : '') + cells + '</div>' +
-    '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>다음 시나리오</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span></p>' +
-    '<p class="hint">싸우는 중에는 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다.</p>';
+    '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>' + (pin ? '목표' : '다음 시나리오') + '</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span></p>' +
+    '<p class="hint">싸우는 중에는 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다. 칸 구석의 금빛 숫자는 그 지역에 남은 시나리오 수다.</p>' +
+    (DS.miniHtml ? DS.miniHtml() : '');      // 2.14.0: 지금 선 들판의 큰 지도 (minimap.js)
   // 시나리오: 다음 것 먼저 크게, 끝낸 것은 누르면 그 입구 앞으로, 잠긴 것은 한 줄로 줄인다
   var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
   var egA = !!(DS.egActive && DS.egActive(s)), isDone = function (sc) { return egA ? !!s.eg.c[sc.id] : !!s.cleared[sc.id]; };      // 다음 세대의 장이 열려 있으면 그 장에서 깬 것으로 가른다
@@ -2112,24 +2115,28 @@ function tabMap() {
   // 2.6.1: 줄마다 보스 얼굴 · 이번 대의 훈수 · 3 · 13 · 24번에서 고른 길 · 보스 전리품(찾았으면 그림, 아니면 ?). 읽기만 한다 (저장 칸 없음)
   function scRow(sc, isNext, open) {
     var why = mapScnWhy(sc), z = DS.ZONES[sc.zone], hereG = G.zone && !G.scn && G.zone.id === sc.zone, B = sc.boss && DS.BOSSES[sc.boss], tg = '';
-    if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : '<i class="mt">훈수</i>';
+    var isPin = !!(pin && pin.id === sc.id), rt = (isNext || open) && DS.recTag ? DS.recTag(s, sc) : null;      // 2.14.0: 고른 목표 · 지금 부대에게 어떤가 (입구 창과 같은 꼬리표)
+    if (isPin) tg += '<i class="mt goal">목표</i>';
+    if (rt && rt.tag) tg += '<i class="mt rk ' + rt.k + '">' + rt.tag + '</i>';
+    if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : open ? '' : '<i class="mt">훈수</i>';
     var ck = DS.chPick ? DS.chPick(s, sc.id) : '', CT = DS.CHOICE_TXT && DS.CHOICE_TXT[sc.id];
     if (ck && CT && CT[ck] && CT[ck].tag) tg += '<i class="mt ch">' + esc(CT[ck].tag) + '</i>';
     var uq = DS.bossUniq ? DS.bossUniq(sc) : [], got = uq.filter(function (u) { return DS.legFound && DS.legFound(s, u); });
     if (uq.length) tg += got.length ? '<i class="mt lt ok">' + (DS.iconHtml ? DS.iconHtml('gear', got[0], { size: 18 }) : '') + '전리품 ✓</i>' : '<i class="mt lt">전리품 ?</i>';
-    return '<button class="msl' + (isNext ? ' next' : ' done') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext || open ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
+    return '<button class="msl' + (isNext ? ' next' : ' done') + (isPin ? ' pin' : '') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext || open ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
       '<span class="go">' + (why ? '싸움 중' : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
-  html += '<h4>시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
+  html += '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
     (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + s.runs.best + '번까지 갔다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
-  if (rest.length) { rows += '<p class="mshd">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
+  if (rest.length) { rows += '<p class="mshd" id="hjrest">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나. 누르면 그 판이 목표가 된다</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
   var pz = mapPitZone();
   if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + '</small></span><span class="go">' + (pw ? '싸움 중' : '바로 가기') + '</span></button>'; }
-  if (done.length) { rows += '<p class="mshd">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
-  return html + rows + '</div>';
+  if (done.length) { rows += '<p class="mshd" id="hjdone">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
+  var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">' + (pin ? '목표 ' + pin.id : next ? '다음 ' + next.id : '시나리오') + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + '</nav>';      // 2.14.0: 긴 목록으로 건너뛰는 단추
+  return jump + html + rows + '</div>';
 }
 // 지도에서 누른 것: 지역 칸(data-z)·시나리오 줄(data-scn)·갱도(data-wpit). 확인 없이 한 번에 옮기고, 못 가면 까닭을 토스트로. 지금 있는 지역은 눌러도 아무 일 없다.
 function mapTap(el, o) {
@@ -2153,6 +2160,7 @@ function mapTap(el, o) {
   if (!el.dataset.scn && DS.dangerGate && DS.dangerGate(id)) return;      // 4.0.6: 위험한 곳은 한 번 경고, 다시 누르면 간다
   o.close();
   G.gateWant = el.dataset.scn ? +el.dataset.scn : null;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다 (못 가면 남기지 않는다)
+  if (el.dataset.scn && DS.pinSet && !(DS.egActive && DS.egActive(s) ? s.eg.c[+el.dataset.scn] : s.cleared[+el.dataset.scn])) DS.pinSet(s, +el.dataset.scn);      // 2.14.0: 남은 판을 고르면 그 판이 목표 (「다음」을 고르면 풀린다 · 끝낸 판은 그대로)
   var r = DS.warpTo(id, pick, open);
   if (r) toast(r, 2600);
 }
@@ -2173,6 +2181,7 @@ function tabOpt() {
     (DS.fieldOptRow ? DS.fieldOptRow(o) : '') +      // r47: 들판 습격 (field.js)
     '<div class="row"><div class="tx"><b>지도 보기</b><small>한 화면에 보이는 땅. 멀리 볼수록 그림이 작아진다</small></div><div class="seg" role="group" aria-label="지도 보기">' +
       DS.ZOOM_KEYS.map(function (x) { return '<button data-zoom="' + x[0] + '"' + ((o.zoom || 'mid') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="row"><div class="tx"><b>작은 지도</b><small>들판 화면 오른쪽 위에 작은 지도를 띄운다. 누르면 지도가 열린다</small></div><button class="btn small' + (o.mini !== false ? ' gold' : '') + '" data-opt="mini">' + (o.mini !== false ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>가문원 이름표</b><small>필드에서 가문원 발밑에 이름 표시</small></div><div class="seg" role="group" aria-label="가문원 이름표">' +
       [['sel', '선택 가문'], ['all', '모두'], ['off', '끔']].map(function (x) { return '<button data-mtag="' + x[0] + '"' + ((o.mtag || 'sel') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>공지사항 <i class="own">v' + DS.VERSION + '</i></b><small>버전별 변경 사항과 저장 안내</small></div><button class="btn small" data-opt="notes">보기</button></div>' +
@@ -2229,9 +2238,11 @@ function tabHelp() {
       '목표 줄을 누르면 <b>길 안내</b>가 시작된다. 지도에서 어느 지역이든 눌러 바로 이동한다. 위험한 곳은 ⚠ 표시가 붙고, 한 번 경고한 뒤 다시 누르면 들어간다.',
       '위, 위, 아래, 아래, 왼쪽, 오른쪽… 같은 비밀 명령은 없다. 가문은 데리고 나가야 큰다.']],
     ['전투', 0, [
-      '<b>틱</b>이 차야 이동하고 공격한다. 한 칸 이동에 약 12, 공격에 40, 기술은 버튼에 적힌 만큼 든다.',
-      '<b>체력과 마나는 저절로 차지 않는다.</b> 약초, 치유 기술, 교회의 치료로 채운다. 기합으로는 안 찬다.',
-      '<b>붉게 깜빡이는 칸</b>은 곧 공격이 떨어질 자리다. 틱이 남아 있으면 부대가 알아서 피한다.',
+      '<b>행동 게이지</b>가 차야 움직이고 공격한다. 한 칸 이동에 약 12, 공격에 40, 기술은 단추에 적힌 만큼 든다. 아래 정보 줄 오른쪽 모래시계가 지금 고른 가문의 게이지다.',
+      '<b>행동 게이지는 싸움이 끝나도 그대로다.</b> 쉬면 천천히 차고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
+      '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 교회의 치료로 채운다. 기합으로는 안 찬다.',
+      '<b>붉게 깜빡이는 칸</b>은 곧 공격이 떨어질 자리다. 게이지가 남아 있으면 부대가 알아서 피한다.',
+      '들판의 적은 <b>들어온 길에서 멀수록 세다</b>. 쉬고 있는 무리의 발밑에 단과 레벨이 뜬다. 글자가 노란색이면 권장에 못 미치고, 붉은색이면 지금 부대에 위험하다.',
       '상성은 보병 ▶ 창병 ▶ 기병 ▶ 보병. 화살은 나는 적에게, 신성 공격은 망자와 악마에게 1.5배.',
       '들판에서는 가끔 <b>기습</b>이 온다. 무리가 사방에서 한꺼번에 몰려온다. 모두 물리치면 골드와 경험치를 더 준다.',
       '<b>맹주가 쓰러지면</b> 전투가 끝난 뒤에 누가 이을지 고른다. 시나리오 중이면 시나리오가 끝난 뒤에. 고르기 전에 게임을 꺼도 다시 켜면 그 창이 돌아온다.']],
@@ -2627,6 +2638,7 @@ DS.openMenu = function (tab) {
     var T0 = TABS.filter(function (t) { return t[0] === cur; })[0] || TABS[0], h3 = $('.sh h3', ov); if (h3 && h3.textContent !== T0[1]) h3.textContent = T0[1];      // r26: 창 머리 붉은 리본에 지금 탭 이름
     var box = cur === 'bag' && DS.lootUI && DS.lootUI.bind ? $('.lootbag', body) : null;      // 아이템팀의 가방 구역: 그릴 때마다 새 상자에 손잡이를 단다
     if (box) DS.lootUI.bind(box, function () { if (ov.isConnected) ov.draw(); });
+    if (cur === 'map' && DS.miniPaint) DS.miniPaint(body);      // 2.14.0: 「이 들판」 큰 지도 (minimap.js)
   });
   // r12: 창 아래 줄 — 막사에서 고른 사람이 있으면 붉은 「n명 내보내기」, 가방에서 고른 장비가 있으면 붉은 「n점 판매」
   o.foot = function () {
@@ -2667,6 +2679,7 @@ DS.openMenu = function (tab) {
       if (k === 'fev') { s.opt.fev = s.opt.fev === false; A('tap'); U.persist(); o.draw(); return; }      // r47: 들판 습격 (기본 켬)
       if (k === 'bark') { s.opt.bark = s.opt.bark === false; if (s.opt.bark === false && G.view) G.view.barks = []; A('tap'); U.persist(); o.draw(); return; }      // r32 전투 대사: 기본 켬      // r16 fx: 기본 켬
       if (k === 'calm') { s.opt.calm = !(DS.calmFx && DS.calmFx()); if (DS.applyCalm) DS.applyCalm(); A('tap'); U.persist(); o.draw(); return; }      // r26: 움직임 줄이기 (DS.calmFx · html.calm)
+      if (k === 'mini') { s.opt.mini = s.opt.mini === false; if (DS.miniTick) DS.miniTick(); A('tap'); U.persist(); o.draw(); return; }      // 2.14.0: 작은 지도 (기본 켬)
       if (k === 'wake') { s.opt.wake = s.opt.wake === false; if (DS.wakeSync) DS.wakeSync(); A('tap'); U.persist(); o.draw(); return; }      // 2.1.2: 화면 켜 두기 (기본 켬)
       if (k === 'hap') { s.opt.hap = s.opt.hap === false; if (s.opt.hap && U.haptic) U.haptic(20); A('tap'); U.persist(); o.draw(); return; }
       if (k === 'notes') { A('tap'); DS.openNotes(); return; }
