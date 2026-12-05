@@ -227,10 +227,11 @@ DS.funeralInfo = function () { return cur && cur.isConnected ? cur.fun.info() : 
 // 막 떠난 가주: 추모 기록에 가주로 남았고(f.f) 아직 장례를 치르지 않았으며, 떠난 지 오래지 않은 이 (놀이 시간 DS.FUN.late 초 안).
 //   평화의 창에서 떠난 이는 여기 들지 않는다 (그 창이 다룬다): 이 대의 장을 연 때(eg.t0)보다 뒤 · 이 세션에서 그 창을 닫은 때보다 뒤에 떠난 이만.
 var passEnd = { s: null, tm: 0 };
+var tried = new WeakSet();      // 기록을 남기려다 못 남긴 줄 (같은 줄을 들판에서 거듭 다시 묻지 않는다)
 function dueHeads(s) {
   if (!s) return [];
   var now = num(s.time, 0), t0 = s.eg && num(s.eg.gen, 1) > 1 ? num(s.eg.t0, 0) : -1, t1 = passEnd.s === s ? passEnd.tm : -1, P = K.P(s);
-  return (Array.isArray(s.fallen) ? s.fallen : []).filter(function (f) { return f && typeof f === 'object' && f.f && !f.fn && f.tm != null && isFinite(+f.tm) && +f.tm > t0 && +f.tm > t1 && now - (+f.tm) <= DS.FUN.late && !(f.pid && P[f.pid] && P[f.pid].fn); });
+  return (Array.isArray(s.fallen) ? s.fallen : []).filter(function (f) { return f && typeof f === 'object' && f.f && !f.fn && !tried.has(f) && f.tm != null && isFinite(+f.tm) && +f.tm > t0 && +f.tm > t1 && now - (+f.tm) <= DS.FUN.late && !(f.pid && P[f.pid] && P[f.pid].fn); });
 }
 DS.funeralDue = function () { var s = G.save; if (!s || G.stand || (DS.egPassOn && DS.egPassOn(s))) return false; return dueHeads(s).length > 0; };
 function lapsed(s, pid) { var lg = s.lin && Array.isArray(s.lin.log) ? s.lin.log : []; for (var i = lg.length - 1; i >= Math.max(0, lg.length - 12); i--) if (lg[i] && lg[i].t === 'lapse' && lg[i].b === pid) return true; return false; }
@@ -245,7 +246,7 @@ DS.funeralWrap = function (cb, mine) {
     var list = [], P = K.P(s), show = [];
     lords.forEach(function (pid) { var p = P[pid]; if (!p || p.fn || p.st === 'live' || p.st === 'young') return; if (lapsed(s, pid)) return; list.push({ pid: pid }); });
     dueHeads(s).sort(function (a, b) { return num(b.g, 0) - num(a.g, 0); }).forEach(function (f) { list.push({ f: f }); });
-    list.forEach(function (who) { var rec = tryF(function () { return DS.funeralHold(s, who, { party: party, house: who.pid ? house0 : '' }); }, null); if (rec && show.length < DS.FUN.scenes) show.push(who); });
+    list.forEach(function (who) { var rec = tryF(function () { return DS.funeralHold(s, who, { party: party, house: who.pid ? house0 : '' }); }, null); if (who.f) tried.add(who.f); if (rec && show.length < DS.FUN.scenes) show.push(who); });
     if (list.length) { try { if (U.persist) U.persist(); } catch (x) {} }
     if (!show.length || !sceneOn()) { if (cb) cb(); return; }
     var i = 0; (function next() { if (i >= show.length) { if (cb) cb(); return; } DS.funeral(show[i++], next); })();
