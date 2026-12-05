@@ -26,7 +26,7 @@ var T = DS.MUS_TXT = {
   recH: '가문이 세운 기록', recWave: '마지막 물결 최고', recWaveV: '{ww}', recWaveS: '{g}대째', recRank: '가문의 등급', recKids: '아이가 가장 많은 사람', recKidsV: '{a}, {n}명', recOld: '가장 오래 산 사람', recOldV: '{a}, {age}살', recOldL: '{a}, {age}살 (살아 있다)',
   recWk: '주간 도전 최고', recWkV: '{s}점', recGen: '이어 온 대', recGenV: '{g}대',
   recNone: '아직 세운 기록이 없다. 첫 줄은 지금 대가 쓴다.', sumH: '모두 합쳐', boonAllH: '가문의 가호', boonN: '{n} ×{c}',
-  nemH: '우리 사람을 쓰러뜨린 적', nemLive: '아직 들판을 떠돈다', nemGone: '자취를 감췄다', nemPaid: '{y}년에 갚았다', nemPaidBy: '{y}년에 {a}{이가} 갚았다', nemVic: '쓰러뜨린 사람: {a}', nemLv: '레벨 {l}',
+  nemH: '우리 사람을 쓰러뜨린 적', nemLive: '아직 들판을 떠돈다', nemGone: '자취를 감췄다', nemPaid: '{y}년에 갚았다', nemPaidBy: '{y}년에 {a}{이가} 갚았다', nemVic: '쓰러진 이: {a}', nemLv: '레벨 {l}',
   link: '박물관', linkSub: '대마다 한 방', rowN: '가문 박물관', rowSub: '지나온 대를 방으로 걷는다',
   prev: '앞 방', next: '다음 방', close: '나가기', of: '{i} / {n}'
 };

@@ -236,7 +236,7 @@ module.exports = async function (page, shot, L) {
     Object.keys(DS.ULTS).forEach(function (k) { if (DS.ULTS[k].fl != null) chk(DS.ULTS[k].fl, 'ult.' + k, 34); });
     Object.keys(DS.ULTX || {}).forEach(function (k) { var X = DS.SKILLS[DS.ULTX[k]] || DS.SKILLS[k]; if (X && X.fl != null) chk(X.fl, 'ultx.' + k, 34); });
     // 연대기 · 대 끊김 · 나이 · 출신
-    var V = { a: '가람 스카이워커', b: '나래 스카이워커', house: '스카이워커 가문', union: '타르가르옌 대가문', kid: '다솜', at: '붉은 모래 사막', y1: 123, 'new': '아트레이데스 가문', t: 3, n: 4, c: 12, g: 2 };
+    var V = { a: '가람 스카이워커', b: '나래 스카이워커', full: '가람 스카이워커', house: '스카이워커 가문', union: '타르가르옌 대가문', kid: '다솜', at: '붉은 모래 사막', y1: 123, 'new': '아트레이데스 가문', t: 3, n: 4, c: 12, g: 2 };
     each(DS.LIN_TXT, 'chronicle', 90, V); each(DS.AGE_TXT, 'ageTxt', 60, V); each(DS.LAPSE_TXT, 'lapse', 60, V);
     ['heirSb', 'succ', 'lead', 'fuseH', 'recall', 'bury', 'hand', 'house', 'castHeir', 'lapse'].forEach(function (k) { if (!DS.LIN_TXT[k]) bad.push('연대기 글 없음 ' + k); });
     ['wed', 'part', 'widow', 'gone', 'birth', 'death', 'heir', 'adopt', 'kin', 'fuse', 'fuseIn', 'fuseU', 'coffin', 'revive', 'deathNat', 'adult', 'elder'].forEach(function (k) {      // lore.js 가 맡은 연대기 줄 (lineage.js · age.js 의 옛 기본 글을 걷은 자리)
