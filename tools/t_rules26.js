@@ -50,7 +50,8 @@ module.exports = async (page, shot, L) => {
   A(Math.abs(c.drain[1] - c.drain[0] / 2) < 1e-9 && c.drain[0] > 0 && c.skill[0] && !c.skill[1], 'option numbers are halved (흡혈 ' + c.drain[0] + ' → ' + c.drain[1] + '), on/off effects stay (기술 「둔화」 still granted)');
   A(c.sc[1] < c.sc[0] * 0.6 && c.txt === '병과 안 맞음 −50%' && /50%만 든다/.test(c.note), 'score ' + c.sc[0] + ' → ' + c.sc[1] + ' · tag 「' + c.txt + '」 · note: ' + c.note);
   // 화면: 맹주(보병)가 지팡이를 들었다 — 장비 칸 · 고르기 창 · 가방 자세히
-  await L.edit(page, function () { var h = s.chars[s.hero]; s.gear['staff.A+3'] = 1; s.gear['sword.A+1'] = 1; s.gear['bow.gale'] = 1; DS.equip(s, h, 'staff.A+3'); });
+  await L.edit(page, function () { var h = s.chars[s.hero]; Object.keys(s.gear).forEach(function (k) { delete s.gear[k]; });      // 판 보상으로 떨어진 장비는 판마다 달라서 비운다
+  }); await L.edit(page, function () { var h = s.chars[s.hero]; s.gear['staff.A+3'] = 1; s.gear['sword.A+1'] = 1; s.gear['bow.gale'] = 1; DS.equip(s, h, 'staff.A+3'); });
   await ev(() => { DS.heroInfo(); }); await sleep(500);
   c = await ev(() => { var t = document.querySelector('.gt2.sl-w'), g = t && t.querySelector('.goff.g50'), a = document.querySelector('.gt2.sl-a .goff'); return { t: g ? g.textContent : '', col: g ? getComputedStyle(g).color : '', armour: !!a }; });
   A(c.t === '병과 안 맞음 −50%' && /rgb\(255, 1[0-9]{2}, 1[0-9]{2}\)/.test(c.col) && !c.armour, 'gear tile: red tag 「' + c.t + '」 on the staff (' + c.col + '), none on the fitting armour');
