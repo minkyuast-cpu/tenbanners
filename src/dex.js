@@ -1,0 +1,56 @@
+// 전민 2.14.0 몬스터 도감 (화면): 만난 몬스터를 지역마다 모아 본다. 셈과 보상은 play.js (DS.dexHit · DS.dexList · DS.dexWeak).
+//   종류는 DS.ZONES 의 무리 목록과 DS.ENEMIES 만 읽는다 — 몬스터가 늘어도 여기는 고칠 것이 없다.
+//   여는 곳: 메뉴 설정 탭의 「몬스터 도감」 줄 (play.js 가 DS.fieldOptRow 뒤에 붙인다 · data-mdex), 또는 DS.dexOpen()
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+DS.dexOpen = function () {
+  var U = DS.ui, G = DS.G; if (!U || !U.sheet || !G || !G.save || !DS.dexList) return null;
+  var pick = '';
+  var o = U.sheet('몬스터 도감', function () {
+    var s = G.save, list = DS.dexList(s), c = DS.dexCount(s), K = DS.PLAY.dex.know, sel = list.filter(function (x) { return x.type === pick; })[0];
+    var html = '<p class="dexhd"><b class="num">' + c.n + '</b> / ' + c.of + ' <small>처음 잡으면 골드를 받는다. ' + K + '마리를 잡으면 약점이 적힌다. 한 지역의 몬스터를 모두 만나면 소모품을 받는다.</small></p>';
+    html += '<div class="dexsel' + (sel ? (sel.n ? ' on' : ' no') : '') + '" aria-live="polite">' + (sel
+      ? '<b>' + esc(sel.n ? sel.name : '???') + '</b><small>' + (sel.n ? '잡은 수 ' + sel.n.toLocaleString() + '마리' : '아직 만나지 못했다') + (sel.zone && DS.ZONES[sel.zone] ? ' · ' + esc(DS.ZONES[sel.zone].name) : '') + '</small>' +
+        '<p>' + esc(sel.n ? sel.info : '이 지역 어딘가에 있다.') + (sel.n ? (sel.weak ? ' 약점: ' + esc(sel.weak) + '.' : ' ' + (K - sel.n) + '마리를 더 잡으면 약점이 적힌다.') : '') + '</p>'
+      : '<small>칸을 누르면 여기에 뜬다.</small>') + '</div>';
+    var zones = [], by = {};
+    list.forEach(function (x) { var z = x.zone || '_'; if (!by[z]) { by[z] = []; zones.push(z); } by[z].push(x); });
+    zones.forEach(function (z) {
+      var l = by[z], all = z === '_' ? l.map(function (x) { return x.type; }) : DS.ZONES[z].mobs.filter(function (k) { return DS.ENEMIES[k]; }), n = all.filter(function (k) { return s.dex && s.dex[k] > 0; }).length;      // 지역의 수는 그 지역에 나오는 모든 종류로 센다 (칸은 처음 나오는 지역에 한 번만)
+      html += '<h4 class="fam">' + esc(z === '_' ? '그 밖의 곳' : DS.ZONES[z].name) + ' <i class="own">' + (n >= all.length ? '다 만났다' : n + ' / ' + all.length) + '</i></h4><div class="dexg">';
+      l.forEach(function (x) {
+        html += '<button class="dexc' + (x.n ? ' on' : ' no') + (x.type === pick ? ' cur' : '') + '" data-mdx="' + esc(x.type) + '" aria-label="' + esc(x.n ? x.name + ', ' + x.n + '마리' : '아직 만나지 못한 몬스터') + '">' +
+          '<span class="dexi">' + (x.n && x.sprite && DS.SPR && DS.SPR[x.sprite] ? U.sprTag(x.sprite, '', 2) : '<b aria-hidden="true">?</b>') + '</span><b>' + esc(x.n ? x.name : '???') + '</b><small>' + (x.n ? x.n.toLocaleString() + '마리' + (x.weak ? ' · 약점' : '') : '') + '</small></button>';
+      });
+      html += '</div>';
+    });
+    return html;
+  }, 'sub dex mdex');
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mdx]'); if (!b) return;
+    if (U.A) U.A('tap'); pick = b.dataset.mdx; var sb = U.$('.sb', o), top = sb ? sb.scrollTop : 0; o.draw(); if (sb) sb.scrollTop = top;
+  });
+  return o;
+};
+// 낮은 레벨 도전 보상 (play.js DS.dareInfo): 입구 창의 몸판 끝에 한 줄 — 출전을 바꿔 몸판이 다시 그려지면 다시 붙인다
+var og0 = DS.openGate;
+if (og0) DS.openGate = function (s, lock) {
+  var r = og0.apply(this, arguments);
+  try {
+    var all = document.querySelectorAll('.ov'), o = all[all.length - 1], G = DS.G;
+    var put = function () {
+      var sb = o && o.isConnected ? o.querySelector('.sb') || o.querySelector('.sheet') : null, d = sb && !lock && DS.dareInfo && G && G.save ? DS.dareInfo(G.save, s) : null, old = sb && sb.querySelector('.dareln');
+      if (old && (!d || old.textContent !== d.text)) { old.remove(); old = null; }
+      if (d && !old) { var f = sb.querySelector('.facts'); (f || sb).insertAdjacentHTML(f ? 'afterend' : 'beforeend', '<p class="soft dareln">' + esc(d.text) + '</p>'); }
+    };
+    put(); if (o) o.addEventListener('click', function () { setTimeout(put, 60); });
+  } catch (x) {}
+  return r;
+};
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-mdex]') : null; if (!b) return;
+  e.stopPropagation(); if (DS.ui && DS.ui.A) DS.ui.A('tap'); DS.dexOpen();
+});
+})();

@@ -1142,7 +1142,7 @@ DS.pitFarm = function (save) { var pl = DS.partyL(save) - DS.REC.farm, nx = DS.p
 // save.bty = { list: [현상금…], n: 달성 수, seq: 다음 번호 }. 현상금 = { id, k: 'hunt'|'elite'|'sweep', z: 지역, t: 적 종류, n: 필요 수, c: 센 수, L, r: 보상 {…}, … }
 // 진행은 처치마다(loot.js 의 DS.rollDrop 이 DS.bountyHit 을 부른다) — 화면·봇이 이미 처치마다 rollDrop 을 부르므로 따로 훅이 필요 없다.
 function hasOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
-function btyOn(save) { return !!(save && DS.BTY.mul > 0 && save.cleared && (save.cleared[DS.BTY.from] || save.crest)); }      // 2.14.0: 깃대가 있으면 20번을 다시 안 깨도 (대가 끊긴 뒤 순서 없이 걸을 때)
+function btyOn(save) { return !!(save && DS.BTY.mul > 0 && save.cleared && (save.cleared[DS.BTY.from] || save.crest || Object.keys(save.cleared).filter(function (k) { return save.cleared[k]; }).length >= DS.BTY.from)); }      // 2.14.0: 2번부터 (2번을 건너뛰어도 두 판을 끝냈으면 · 깃대가 있으면)      // 2.14.0: 깃대가 있으면 20번을 다시 안 깨도 (대가 끊긴 뒤 순서 없이 걸을 때)
 function btxt(k, f) { var L = DS.LORE && DS.LORE.bounty && DS.LORE.bounty[k]; return (L && typeof L[f] === 'string' && L[f]) || ''; }      // 2.4.1: 글은 lore.js 한 곳에만 (가려져 쓰이지 않던 data.js 의 옛 기본 글을 걷었다)
 function fill(t, b) { return String(t).replace(/\{zone\}/g, (DS.ZONES && DS.ZONES[b.z] && DS.ZONES[b.z].name) || b.z).replace(/\{mob\}/g, (DS.ENEMIES[b.t] || {}).name || '적').replace(/\{n\}/g, b.n).replace(/\{name\}/g, b.name || ''); }
 // 갈 수 있는 필드(가 본 곳)를 부대 평균 레벨에 가까운 쪽으로 고른다
@@ -1160,6 +1160,36 @@ var zoneCache = {};
 function zoneOf(id) { if (!zoneCache[id] && DS.buildZone) { try { zoneCache[id] = DS.buildZone(id); } catch (x) { zoneCache[id] = null; } } return zoneCache[id]; }
 // 가장 처진 출전 지휘관 (보상 장비의 주인 — 드랍 목표)
 function laggard(save) { var w = null; save.party.forEach(function (id) { var c = save.chars[id]; if (c && (!w || c.L < w.L)) w = c; }); return w || DS.charList(save)[0]; }
+// 그 들판의 무리에 정말 있는 종류 (많은 것부터)
+function zoneKinds(id) {
+  var zz = zoneOf(id), n = {}; if (!zz || !zz.spawns) return [];
+  zz.spawns.forEach(function (sp) { sp.list.forEach(function (t) { if (hasOwn(DS.ENEMIES, t)) n[t] = (n[t] || 0) + 1; }); });
+  return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; });
+}
+// 2.14.0: 저장된 수배가 지금의 들판과 맞는가 — 2.13.0 이 들판을 넓혔고 2.14.0 이 무리의 종류를 다시 골라, 옛 정예 수배의 무리(g · x · y)와 종류(t)가 어긋난다.
+//   정예: 그 무리가 그 자리 · 그 종류 그대로면 둔다. 아니면 같은 종류가 이끄는 가장 가까운 레벨의 무리로 옮긴다 (없으면 가까운 레벨의 무리로 옮기고 이름의 종류를 바꾼다). 보상은 그대로, 센 수는 0.
+//   사냥: 그 들판에 그 종류가 없으면 그 들판에 가장 많은 종류로 바꾼다 (센 수는 그대로).
+//   옮길 무리가 하나도 없으면 약속한 골드를 주고 지운다 (false) — 빈자리는 bountyState 가 새로 채운다.
+function btyFit(save, st, b) {
+  var zz = zoneOf(b.z);
+  if (!zz || !zz.spawns || !zz.spawns.length) { if (b.r && b.r.gold > 0) save.gold = (+save.gold || 0) + b.r.gold; return false; }
+  if (b.k === 'hunt') { var ks = zoneKinds(b.z); if (ks.length && ks.indexOf(b.t) < 0) b.t = ks[0]; return true; }
+  if (b.k !== 'elite') return true;
+  var cur = zz.spawns.filter(function (sp) { return sp.id === b.g; })[0];
+  if (cur && !cur.lair && cur.x === b.x && cur.y === b.y && cur.list[0] === b.t) { b.gn = cur.list.length; return true; }
+  var used = {}; st.list.forEach(function (o) { if (o !== b && o.k === 'elite' && o.z === b.z) used[o.g] = 1; });
+  var pool = zz.spawns.filter(function (sp) { return !sp.lair && !used[sp.id] && sp.list.length && hasOwn(DS.ENEMIES, sp.list[0]); }), L0 = +b.L || 1;
+  function near(a, c) { return Math.abs(a.L - L0) - Math.abs(c.L - L0); }
+  var same = pool.filter(function (sp) { return sp.list[0] === b.t; }).sort(near), sp = same[0] || pool.slice().sort(near)[0];
+  if (!sp) { if (b.r && b.r.gold > 0) save.gold = (+save.gold || 0) + b.r.gold; return false; }
+  if (sp.list[0] !== b.t) {
+    var old = (DS.ENEMIES[b.t] || {}).name || '', nm = String(b.name || ''), tl = (DS.LORE && DS.LORE.bounty && DS.LORE.bounty.titles) || ['이름난'];
+    var pre = old && nm.slice(-old.length) === old ? nm.slice(0, nm.length - old.length).trim() : '';
+    b.t = sp.list[0]; b.name = (pre || tl[b.id % tl.length]) + ' ' + DS.ENEMIES[b.t].name;
+  }
+  b.g = sp.id; b.gn = sp.list.length; b.x = sp.x; b.y = sp.y; b.L = sp.L; b.c = 0; delete b.gm;
+  return true;
+}
 DS.bountyRoll = function (save, kind, rnd) {
   rnd = rnd || Math.random;
   var st = save.bty, Z = btyZones(save); if (!Z.length) return null;
@@ -1170,17 +1200,18 @@ DS.bountyRoll = function (save, kind, rnd) {
   var who = laggard(save), G = who && DS.CLS_GEAR[who.cls], cats = G ? (DS.clsCats ? DS.clsCats(who.cls) : G.w.concat(G.a)) : null;      // 주 계열이 두 배로 잦다
   if (kind === 'hunt' || kind === 'sweep') {
     var P = B[kind]; b.n = P.n[0] + Math.floor(rnd() * (P.n[1] - P.n[0] + 1));
-    b.t = z.mobs[Math.floor(rnd() * z.mobs.length)];
+    var here = zoneKinds(pick.id); if (!here.length) here = z.mobs;      // 2.14.0: 그 들판에 정말 서 있는 종류만 (목록에만 있고 무리에 없는 종류를 잡아 오라던 것)
+    b.t = here[Math.floor(rnd() * here.length)];
     b.r = { gold: Math.round(DS.killGoldL(T) * P.gold * b.n / 100) * 10 };      // r12: 레벨은 처치 골드 곡선(DS.killGoldL)으로
     if (kind === 'hunt' && cats) { b.r.cat = cats[Math.floor(rnd() * cats.length)]; b.r.grade = P.grade; b.r.who = who.id; }
     if (kind === 'sweep') b.r.item = 1;
   } else {      // 정예: 그 지역 무리 하나(부대 평균에 가까운 레벨)를 골라 우두머리를 세운다
-    var zz = zoneOf(pick.id), sp = zz && zz.spawns && zz.spawns.slice().sort(function (a, c) { return Math.abs(a.L - T) - Math.abs(c.L - T); })[Math.floor(rnd() * 3)];
+    var zz = zoneOf(pick.id), sp = zz && zz.spawns && zz.spawns.filter(function (a) { return !a.lair; }).sort(function (a, c) { return Math.abs(a.L - T) - Math.abs(c.L - T); })[Math.floor(rnd() * 3)];
     if (!sp || !sp.list || !sp.list.length) return null;
     var tl = (DS.LORE && DS.LORE.bounty && DS.LORE.bounty.titles) || ['이름난'];
     b.g = sp.id; b.gn = sp.list.length; b.t = sp.list[0]; b.L = sp.L; b.n = 1; b.x = sp.x; b.y = sp.y;
     b.name = tl[Math.floor(rnd() * tl.length)] + ' ' + DS.ENEMIES[b.t].name;
-    b.r = { gold: Math.round(DS.killGoldL(sp.L) * B.elite.gold / 10) * 10, grade: B.elite.grade, ticket: B.elite.ticket, cat: cats ? cats[Math.floor(rnd() * cats.length)] : null, who: who ? who.id : 0 };
+    b.r = { gold: Math.round(DS.killGoldL(sp.L) * B.elite.gold / 10) * 10, grade: save.crest ? B.elite.grade : Math.min(3, B.elite.grade), ticket: B.elite.ticket, cat: cats ? cats[Math.floor(rnd() * cats.length)] : null, who: who ? who.id : 0 };
   }
   st.list.push(b);
   return b;
@@ -1193,6 +1224,7 @@ DS.bountyState = function (save, rnd) {
   st.list = st.list.filter(function (b) { return b && (b.k === 'hunt' || b.k === 'elite' || b.k === 'sweep') && b.r && typeof b.r === 'object' && +b.n >= 1 && DS.ZONES && hasOwn(DS.ZONES, b.z) && hasOwn(DS.ENEMIES, b.t); });      // 보상 칸(r)이 없으면 게시판·달성 처리가 넘어진다
   st.n = Math.max(0, Math.round(+st.n || 0)); st.sh = Math.max(0, Math.round(+st.sh || 0)); st.seq = Math.max(1, Math.round(+st.seq || 1));
   st.list.forEach(function (b) { b.c = Math.max(0, +b.c || 0); if (+b.id >= st.seq) st.seq = +b.id + 1; });
+  st.list = st.list.filter(function (b) { return btyFit(save, st, b); });      // 2.14.0: 들판이 바뀌어 어긋난 수배는 맞는 무리 · 종류로 다시 건다
   if (!btyOn(save)) return st;
   var kinds = ['hunt', 'elite', 'sweep'], guard = 0;
   while (st.list.length < DS.BTY.slots && guard++ < 6) {
@@ -1218,7 +1250,7 @@ DS.bountyList = function (save) {
 function flagPick(save) { return DS.legNext ? DS.legNext(save, save.zone) : null; }
 DS.bountyShard = function (save) {
   var st = save && save.bty, id = save && flagPick(save), g = id && DS.gear(id);
-  return { have: (st && st.sh) || 0, need: DS.BTY.shard.need, next: g ? g.short : '' };
+  return { have: (st && st.sh) || 0, need: save && save.crest ? DS.BTY.shard.need : 0, next: g ? g.short : '' };      // 2.14.0: 깃대를 얻기 전에는 조각이 없다 (need 0 — 게시판이 조각 줄을 그리지 않는다)
 };
 // 조각이 다 모였으면 전설 장비 식별자를 돌려준다 (가방에 넣기·보호 부적은 loot.js DS.bountyReward 가 한다). 남은 전설이 없으면 골드를 주고 null
 DS.bountyFlag = function (save) {
@@ -1248,7 +1280,7 @@ DS.bountyHit = function (save, e, rnd) {
   });
   done.forEach(function (b) {
     st.list.splice(st.list.indexOf(b), 1); st.n++;
-    st.sh = (st.sh || 0) + (b.k === 'elite' ? DS.BTY.shard.elite : 1);      // 깃술 조각 (모이면 DS.bountyFlag 가 전설 장비로 바꾼다)
+    if (save.crest) st.sh = (st.sh || 0) + (b.k === 'elite' ? DS.BTY.shard.elite : 1);      // 2.14.0: 깃술 조각은 깃대를 얻은 뒤부터 (수배는 2번부터 열린다)      // 깃술 조각 (모이면 DS.bountyFlag 가 전설 장비로 바꾼다)
     save.gold += b.r.gold || 0;
     if (b.r.ticket) save.tickets = (save.tickets || 0) + b.r.ticket;
     var mer = DS.BTY.merit + (b.k === 'elite' ? DS.BTY.elite.merit : 0);      // r42: 싸우는 가문 모두의 공훈 (2.2.0: 가솔이 없어 가문마다 두 몫)
