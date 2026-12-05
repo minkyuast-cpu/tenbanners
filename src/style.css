@@ -6245,3 +6245,23 @@ html.calm .pfold > i { transition: none; }
 /* 13. 부대 단추의 노란 점이 테두리에 걸치던 것: 단추 안쪽으로 */
 html body #app#app #s-game .tb.bardot::before { top: 8px; left: 8px; width: 7px; height: 7px; }
 /* ════════ 2.15.0 gfx5 끝 ════════ */
+
+/* ════════ 2.15.1 가방: 등급으로 한꺼번에 고르기 ════════ */
+html body #app#app .lootbag .ltools .lt3 { display: grid; gap: 6px; margin: 0; }
+html body #app#app .lootbag .ltools .lt3 > span { margin-left: 0; }
+html body #app#app .lootbag .bpk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; }
+html body #app#app .lootbag .bpk > i { flex: none; min-width: 6.2em; font-style: normal; font-size: var(--fs-s); color: var(--mute); }
+html body #app#app .lootbag .bpk button { min-height: 36px; padding: 0 12px; }
+html body #app#app .lootbag .bpk .bpx::before { content: ''; display: inline-block; width: 10px; height: 6px; margin: 0 7px 3px 0; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: .25; }
+html body #app#app .lootbag .bpk .bpx[aria-checked="true"]::before { opacity: 1; }
+html body #app#app .lootbag .bpn { font-size: var(--fs-s); }
+html body #app#app .lootbag .bpn.dim { color: var(--mute); }
+/* ════════ 2.15.1 끝 ════════ */
+
+/* ════════ 2.15.1 삼합기 고리 위의 기술 이름 ════════ */
+#trioBtn .trn { position: absolute; right: 0; bottom: calc(100% - 5px); max-width: 46vw; padding: 3px 8px 2px; border: 1px solid #8a6f2e; border-radius: 9px; background: rgba(12, 14, 26, .9); color: #fff3c4; font: normal var(--fs-s) / 1.25 var(--f-11); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#trioBtn .trn:empty { display: none; }
+#trioBtn.ready .trn { border-color: #f6cf57; color: #ffe9a0; box-shadow: 0 0 8px rgba(246, 207, 87, .55); }
+#trioBtn.off .trn { color: #d9cfae; }
+#trioBtn.run .trn { opacity: 0; }
+/* ════════ 2.15.1 삼합기 이름 끝 ════════ */

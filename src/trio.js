@@ -906,7 +906,7 @@ UI.btn = function () {
   var b = document.getElementById('trioBtn');
   if (!b) {
     b = document.createElement('button'); b.id = 'trioBtn'; b.className = 'trb off'; b.type = 'button';
-    b.innerHTML = '<i class="trg" aria-hidden="true"></i><span class="trc" aria-hidden="true"><u></u><u></u><u></u></span><b>' + esc(TT.btn) + '</b><small class="num">0%</small>';
+    b.innerHTML = '<i class="trg" aria-hidden="true"></i><span class="trc" aria-hidden="true"><u></u><u></u><u></u></span><b>' + esc(TT.btn) + '</b><small class="num">0%</small><em class="trn" aria-hidden="true"></em>';      // 2.15.1: 고리 위에 지금 단계의 삼합기 이름
     b.addEventListener('click', function (ev) { ev.stopPropagation(); if (DS.Audio && DS.Audio.unlock) DS.Audio.unlock(); UI.press(); });
     b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
     var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { var s2 = g.sim, T = s2 && s2.tri; if (T) { var I = DS.trioInfo(T.key, T.st); toast(I.name + ': ' + I.phases.map(function (p) { return p.cn; }).join(' → ') + ' → 마무리. ' + (DS.trioPlain(T.key, T.st).fin[0] || ''), 3600); } }, 480); });
@@ -947,7 +947,7 @@ UI.upd = function () {
   g.trioCarry = { key: T.key, g: T.g };
   var p = Math.floor(T.g), w = why(sim), st = T.run ? 'run' : w === '' ? 'on' : T.g >= 100 ? 'full' : 'off';
   if (p !== UI.p) { UI.p = p; b.style.setProperty('--p', p + '%'); var sm = b.querySelector('small'); if (sm) sm.textContent = T.run ? '' : p >= 100 ? '가득' : p + '%'; }
-  if (T.key + T.st !== UI.k) { UI.k = T.key + T.st; var us = b.querySelectorAll('.trc u'); (T.e.order || T.cls).forEach(function (c, i) { if (us[i]) us[i].style.background = PAL[c][0]; }); b.setAttribute('aria-label', TT.btn + ' ' + T.e.names[T.st - 1]); b.dataset.st = T.st; }
+  if (T.key + T.st !== UI.k) { UI.k = T.key + T.st; var us = b.querySelectorAll('.trc u'); (T.e.order || T.cls).forEach(function (c, i) { if (us[i]) us[i].style.background = PAL[c][0]; }); b.setAttribute('aria-label', TT.btn + ' ' + T.e.names[T.st - 1]); b.dataset.st = T.st; var nm = b.querySelector('.trn'); if (nm) nm.textContent = T.e.names[T.st - 1] || ''; }
   if (st !== UI.s) { UI.s = st; b.classList.toggle('ready', st === 'on'); b.classList.toggle('full', st === 'full'); b.classList.toggle('off', st === 'off'); b.classList.toggle('run', st === 'run'); }
 };
 UI.off = function () { var b = document.getElementById('trioBtn'); if (b) b.hidden = true; UI.aimOff(); ['triocut', 'trioplate'].forEach(function (k) { var el = document.getElementById(k); if (el) el.classList.remove('on'); }); };

@@ -1232,13 +1232,28 @@ function bagIds(save) {
   });
   return ids;
 }
-function sellList(save, withPlain) {
-  var ids = [], gold = 0, n = 0;
-  Object.keys(save.gear).forEach(function (id) {
-    var g = DS.gear(id); if (!g || save.lock[id] || g.grade >= 5 || (g.enh || 0) >= 1 || (g.grade === 1 && !withPlain) || (DS.hlOf && DS.hlOf(save, id))) return;      // 2.5.0: 유품은 「정리할 것」에 들지 않는다      // 잠근 것·전설·강화한 것(+1 이상)은 일괄 판매에서 빼 둔다
-    ids.push(id); n += save.gear[id]; gold += g.sell * save.gear[id];
+// 2.15.1 등급으로 한꺼번에 고르기: 잠근 것 · 유품은 늘 빼고, 「강화한 것」「지금 것보다 좋은 것」은 빼기 칩이 켜져 있으면 뺀다 (처음에는 둘 다 켜져 있다 — opt.bpe · opt.bpu 가 있으면 넣는다)
+var PICK_GRADES = [1, 4];      // 전설은 칩이 없다 — 직접 고른다
+function pickIds(save, grade) {
+  var o = save.opt || {};
+  return Object.keys(save.gear).filter(function (id) {
+    var g = DS.gear(id); if (!g || !(save.gear[id] > 0) || save.lock[id] || g.grade !== grade || (DS.hlOf && DS.hlOf(save, id))) return false;
+    if (!o.bpe && (g.enh || 0) >= 1) return false;
+    if (!o.bpu && better(save, g)) return false;
+    return true;
   });
-  return { ids: ids, n: n, gold: gold };
+}
+function pickLine(save, si) {
+  var o = save.opt || {}, h = '<span class="chips2 bpk"><i>한꺼번에 고르기</i>';
+  PICK_GRADES.forEach(function (gr) {
+    var ids = pickIds(save, gr), n = 0, on = ids.length > 0 && ids.every(function (id) { return BSEL[id]; }), G = DS.GEAR_GRADE[gr];
+    ids.forEach(function (id) { n += save.gear[id]; });
+    h += '<button data-loot-pg="' + gr + '" aria-pressed="' + on + '"' + (on ? ' aria-current="true"' : '') + (n ? '' : ' disabled') + (gr > 1 ? ' style="--gc:' + G.col + '"' : '') + '>' + G.name + ' <b class="num">' + n + '</b></button>';
+  });
+  h += '</span><span class="chips2 bpk"><i>고를 때 빼기</i>' + [['enh', 'bpe', '강화한 것'], ['up', 'bpu', '지금 것보다 좋은 것']].map(function (x) {
+    var on = !o[x[1]]; return '<button class="bpx" data-loot-px="' + x[0] + '" role="switch" aria-checked="' + on + '"' + (on ? ' aria-current="true"' : '') + '>' + x[2] + '</button>';
+  }).join('') + '</span>';
+  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택 <button class="lnk" data-loot-pick="none">해제</button></span>' : '<span class="bpn dim">잠근 것과 유품은 빠진다. 전설은 직접 고른다.</span>');
 }
 var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 동안만
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
@@ -1247,13 +1262,13 @@ DS.lootUI = {
   // 가방 탭의 장비 구역 (HTML). r12: 줄 문법 = [고르기] 그림 · 눈금 이름 · 수치 · 줄 끝 「장착」 하나. 줄을 누르면 자세히. 파는 것은 창 아래 붉은 단추 하나
   bag: function (save) {
     lootState(save);
-    var ids = bagIds(save), fancy = fancyCount(save), sl = sellList(save, true), si = bselInfo(save), h = '';
+    var ids = bagIds(save), fancy = fancyCount(save), si = bselInfo(save), h = '';
     var dex = DS.legDex(save), dn = dex.filter(function (x) { return x.found; }).length;      // 2.6.1: 소지 한도 옆에 전설 도감으로 가는 단추
     h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
-      (si.n ? '<b class="num">' + si.n + '</b>점 선택 <button class="lnk" data-loot-pick="none">해제</button>' : '여럿 골라 한꺼번에 판다') + (sl.n ? ' <button class="lnk" data-loot-pick="all">정리할 ' + sl.n + '점 선택</button>' : ''));
+      pickLine(save, si));
     var row = function (id) {
       var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
       return '<div class="row lrow grow' + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '"><button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="선택"' + (lk ? ' disabled' : '') + '></button>' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
@@ -1273,7 +1288,7 @@ DS.lootUI = {
   },
   // 창 아래 줄의 으뜸 행동(붉은 판매 단추). 고른 것이 없으면 ''
   sellSel: function (redraw) { sellSel(redraw); },
-  sellFoot: function (save) { var si = bselInfo(save); return si.n ? '<button class="btn red" data-loot-sellsel="1">' + si.n + '점 판매 +' + si.gold + '</button>' : ''; },
+  sellFoot: function (save) { var si = bselInfo(save); return si.n ? '<button class="btn red" data-loot-sellsel="1">' + si.n + '점 판매 +' + (+si.gold).toLocaleString() + '</button>' : ''; },
   // root = 가방이 그려지는 창(다시 그려도 남는 요소), redraw = 다시 그리는 함수. 한 번만 묶인다.
   bind: function (root, redraw) {
     if (!root || root._lootBound) return; root._lootBound = true;
@@ -1284,7 +1299,17 @@ DS.lootUI = {
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-low]'))) { lowOpen = !lowOpen; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else BSEL[id] = 1; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-pick]'))) { if (b.dataset.lootPick === 'none') BSEL = {}; else sellList(s, true).ids.forEach(function (i) { BSEL[i] = 1; }); U.A('tap'); redraw(); return; }
+      if ((b = t.closest('[data-loot-pick]'))) { BSEL = {}; U.A('tap'); redraw(); return; }
+      if ((b = t.closest('[data-loot-pg]'))) {      // 2.15.1: 그 등급을 모두 고른다 · 이미 모두 골랐으면 푼다. 접힌 줄 안의 것을 골랐으면 펼쳐서 보여 준다
+        var pg = pickIds(s, +b.dataset.lootPg), pall = pg.length > 0 && pg.every(function (i) { return BSEL[i]; });
+        pg.forEach(function (i) { if (pall) delete BSEL[i]; else BSEL[i] = 1; }); if (!pall && pg.length) lowOpen = true;
+        U.A('tap'); redraw(); return;
+      }
+      if ((b = t.closest('[data-loot-px]'))) {      // 빼기 칩: 켜면 이미 고른 것 가운데 그런 것도 풀린다
+        var pk = b.dataset.lootPx === 'enh' ? 'bpe' : 'bpu';
+        if (s.opt[pk]) { delete s.opt[pk]; Object.keys(BSEL).forEach(function (i) { var g = DS.gear(i); if (g && (pk === 'bpe' ? (g.enh || 0) >= 1 : !!better(s, g))) delete BSEL[i]; }); } else s.opt[pk] = 1;
+        U.A('tap'); U.persist(); redraw(); return;
+      }
       if ((b = t.closest('[data-loot-sellsel]'))) { U.A('tap'); sellSel(redraw); return; }
       if (t.closest('[data-wearpick]')) return;      // 줄 끝 「장착」은 ui.js 가 받는다
       if ((b = t.closest('[data-loot-open]'))) { U.A('tap'); detail(b.dataset.lootOpen, redraw); return; }

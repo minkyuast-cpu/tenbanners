@@ -54,7 +54,8 @@ function toastLift(t) {
     var hr = sg.getBoundingClientRect(), tr = $('#acts .arow.it.tray', sg), ring = $('#trioBtn', sg), top = 1e9, r, me;
     if (tr && tr.offsetParent !== null) top = tr.getBoundingClientRect().top;
     var fc = $('#fbcard', sg); if (fc && fc.offsetParent !== null) top = Math.min(top, fc.getBoundingClientRect().top);      // 필드 보스 카드의 단추를 덮지 않는다
-    if (ring && !ring.hidden && ring.offsetParent !== null) { r = ring.getBoundingClientRect(); me = t.getBoundingClientRect(); if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) top = r.top; }
+    if (ring && !ring.hidden && ring.offsetParent !== null) { r = ring.getBoundingClientRect(); me = t.getBoundingClientRect();
+      if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) { top = r.top; var nm = $('.trn', ring), nr = nm && nm.textContent ? nm.getBoundingClientRect() : null; if (nr && nr.height && nr.top < top) top = nr.top; } }      // 2.15.1: 고리 위 이름표도 덮지 않는다
     if (top < 1e9) b = Math.round(hr.bottom - top + 8) + 'px';
   }
   t.style.bottom = b;

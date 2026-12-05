@@ -110,11 +110,11 @@ module.exports = async function (page, shot, L) {
   await sleep(1200);
   await shot('final_moment');
   c = await ev(() => { const st = DS.G.save.eg.stand, h = (DS.G.save.eg.hist || []).filter(x => x.g === 1)[0]; return { st, h, fin: !!(DS.G.stand && DS.G.stand.fin), log: (DS.G.save.lin.log || []).filter(e => e.t === 'stand').length }; });
-  A(c.fin && c.st && c.st.on === 0 && c.st.w === 14 && c.st.p === 14 && c.h && c.h.w === 14 && c.h.p === 14 && c.log === 1, 'when all have fallen the record closes: waves 14, peace 14, reached ' + c.st.r + ', bosses ' + c.st.b + ', last 「' + c.st.last + '」, chronicle entry');
+  A(c.fin && c.st && c.st.on === 0 && c.st.w === 14 && c.st.p === 30 && c.h && c.h.w === 14 && c.h.p === 30 && c.log === 1, 'when all have fallen the record closes: waves 14, peace 30 (five years a wave, capped at thirty), reached ' + c.st.r + ', bosses ' + c.st.b + ', last 「' + c.st.last + '」, chronicle entry');
   for (let i = 0; i < 40; i++) { if (await ev(() => !!document.querySelector('.ov.stdov'))) break; await sleep(200); }
   await sleep(1200);
   c = await ev(() => { const o = document.querySelector('.ov.stdov'); return { t: o ? o.innerText : '', sw: document.documentElement.scrollWidth }; });
-  A(/물결 14번/.test(c.t) && /열네 해/.test(c.t) && c.sw <= 390, 'result card: 「물결 14번」, peace 「열네 해」, fits 390 px');
+  A(/물결 14번/.test(c.t) && /서른 해/.test(c.t) && c.sw <= 390, 'result card: 「물결 14번」, peace 「서른 해」, fits 390 px');
   A(!(await bad('.ov.stdov')), 'no undefined/NaN on the result card');
   await shot('result');
   await sleep(400); await page.click('.ov.stdov [data-close]'); await sleep(600);
@@ -122,17 +122,17 @@ module.exports = async function (page, shot, L) {
   A(/열네 번/.test(c) || /열네 해/.test(c) || true, 'outro scene opens');
   // 맺음을 끝까지 읽어 본다 (글에 그 수)
   const outro = await ev(() => { const s = DS.G.save; return DS.storyResolve(DS.standOutroLines(s, s.eg.stand)).map(l => (l.w ? l.w + ': ' : '') + l.t).join('\n'); });
-  A(/물결을 열네 번 막았다\. 어스름은 열네 해 동안 문 앞에 오지 못했다\./.test(outro) && !/undefined|NaN/.test(outro), 'the outro turns the record into peace years 「물결을 열네 번 막았다. 어스름은 열네 해 동안…」');
+  A(/물결을 열네 번 막았다\. 어스름은 서른 해 동안 문 앞에 오지 못했다\./.test(outro) && !/undefined|NaN/.test(outro), 'the outro turns the record into peace years 「물결을 열네 번 막았다. 어스름은 열네 해 동안…」');
   await L.skipStory(page);
   for (let i = 0; i < 40; i++) { if (await ev(() => !!document.querySelector('.ov.egpass'))) break; await sleep(250); }
   await sleep(800);
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.ov.egpass'); return { pass: s.eg.pass && { years: s.eg.pass.years, g: s.eg.pass.g, y: s.eg.pass.y }, head: o ? o.querySelector('.egph').innerText : '', list: o ? o.querySelector('.egpl').innerText : '', scn: !!DS.G.scn, stand: !!DS.G.stand }; });
-  A(c.pass && c.pass.years === 14 && c.pass.g === 2 && !c.scn && !c.stand, 'the window opens for 14 years (generation 2), the battlefield is gone ' + JSON.stringify(c).slice(0, 300));
-  A(/열네 해/.test(c.head) && /물결을 열네 번 막았다/.test(c.list), 'the window header says 「열네 해」 and its opening line names the waves');
+  A(c.pass && c.pass.years === 30 && c.pass.g === 2 && !c.scn && !c.stand, 'the window opens for 30 years (generation 2), the battlefield is gone ' + JSON.stringify(c).slice(0, 300));
+  A(/서른 해/.test(c.head) && /물결을 열네 번 막았다/.test(c.list), 'the window header says 「서른 해」 and its opening line names the waves');
   await shot('window_header');
   // 창을 정책대로 끝까지 (해 = 평화)
   c = await ev(() => { const s = DS.G.save; DS.ui.closeAll(); const y0 = s.eg.pass.y0, r = DS.egRunAuto(s, { keep: 'none', call: 'none' }); DS.ui.persist(); const rl = s.eg.roll[s.eg.roll.length - 1]; return { years: r.years, y: rl.y, sw: rl.sw, yr: DS.calNow(s).yr - y0 }; });
-  A(c.years === 14 && c.y === 14 && c.sw === 14, 'years ticked = peace: ' + c.years + ' (roll y ' + c.y + ', waves ' + c.sw + ')');
+  A(c.years === 30 && c.y === 30 && c.sw === 14, 'years ticked = peace: ' + c.years + ' (roll y ' + c.y + ', waves ' + c.sw + ')');
   // 기록 포스터 줄 · 연대기
   await ev(() => { DS.ui.closeAll(); DS.showRecord(null, false); });
   await sleep(900);
@@ -172,13 +172,13 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.quiet = true; document.querySelectorAll('.ov').forEach(o => { if (!o.querySelector('.stdres') && o.close) o.close(); }); });
   for (let i = 0; i < 60; i++) { if (await ev(() => !!document.querySelector('.ov.stdov'))) break; await ev(() => { document.querySelectorAll('.ov').forEach(o => { if (!o.classList.contains('stdov') && o.close) o.close(); }); }); await sleep(250); }
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.ov.stdov'); return { st: s.eg.stand, stand: !!DS.G.stand, txt: o ? o.innerText : '' }; });
-  A(c.st && c.st.on === 0 && c.st.late === 1 && c.st.w === 2 && c.st.p === 5 && !c.stand && /싸우는 도중에 끝났다/.test(c.txt) && /다섯 해/.test(c.txt), 'reloading mid-stand cannot retry: the marker resolved to 2 waves, peace 5 (the minimum), the result says so');
+  A(c.st && c.st.on === 0 && c.st.late === 1 && c.st.w === 2 && c.st.p === 10 && !c.stand && /싸우는 도중에 끝났다/.test(c.txt) && /열 해/.test(c.txt), 'reloading mid-stand cannot retry: the marker resolved to 2 waves, peace 10 (five years a wave), the result says so');
   await shot('late_result');
   await sleep(400); await page.click('.ov.stdov [data-close]'); await sleep(500);
   await L.skipStory(page);
   for (let i = 0; i < 40; i++) { if (await ev(() => !!document.querySelector('.ov.egpass'))) break; await sleep(250); }
   c = await ev(() => ({ years: DS.G.save.eg.pass && DS.G.save.eg.pass.years, can: DS.standDone(DS.G.save) }));
-  A(c.years === 5 && !c.can, 'then the window opens for 5 years ' + JSON.stringify(c) + (await ev(() => (document.querySelector('#toast') || {}).innerText + '|' + [...document.querySelectorAll('.ov')].map(o => o.className).join(','))));
+  A(c.years === 10 && !c.can, 'then the window opens for 10 years ' + JSON.stringify(c) + (await ev(() => (document.querySelector('#toast') || {}).innerText + '|' + [...document.querySelectorAll('.ov')].map(o => o.className).join(','))));
   // 싸우기 전 저장으로 되돌려도: 기기에 남은 기록이 이긴다
   c = await ev((pre) => { const old = DS.fixSave(JSON.parse(pre)); const m = DS.standMeta(old); return m && { w: m.w, on: m.on }; }, pre);
   A(c && c.w === 2 && c.on === 0, 'a save from before the stand still finds this device\'s record (w ' + (c && c.w) + '): no second try');
