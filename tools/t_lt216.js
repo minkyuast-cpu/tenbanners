@@ -241,8 +241,18 @@ module.exports = async function (page, shot, L) {
   A(c.g1.lord && c.g1.lord.n && c.g1.wave && c.g1.wave.w === 14 && c.g1.boons.length === 1 && c.g1.ev.length >= 2 && c.g1.heir.length >= 1 && c.g1.end && c.g2.wave.w === 9 && c.g2.boons.length === 1, 'room 1: lord ' + c.g1.lord.n + ', ' + c.g1.years + ', 「' + c.g1.end + '」, wave ' + c.g1.wave.w + ', boon ' + c.g1.boons[0].n + ', events ' + c.g1.ev.map(e => e.h).join('/') + ', heirloom ' + c.g1.heir[0].n);
   A(c.rec.rec.some(r => r.k === 'wave' && /열네 번/.test(r.v)) && c.rec.rec.some(r => r.k === 'rank') && c.rec.rec.some(r => r.k === 'old') && c.rec.rec.some(r => r.k === 'wk') && c.nem.rows.length === 2 && /아직 들판/.test(c.nem.rows[0].sub) && /한울/.test(c.nem.rows[1].sub), 'records: ' + c.rec.rec.map(r => r.h + ' ' + r.v).join(' · ') + ' | nemeses: ' + c.nem.rows.map(r => r.n + ' (' + r.sub + ')').join(' · '));
   await ev(() => { DS.ui.closeAll(); DS.musOpen('g1'); }); await sleep(1000);
-  c = await ev(() => { const o = document.querySelector('.ov.mus'), r = o.querySelector('.musroom[data-key="g1"]'), box = o.querySelector('#musRooms'); return { at: o.musAt(), t: o.querySelector('#musT').textContent, n: o.querySelector('#musN').textContent, txt: r.innerText.replace(/\s+/g, ' '), film: !!r.querySelector('[data-musfilm]'), sw: document.documentElement.scrollWidth, over: [].some.call(r.querySelectorAll('.musin *'), e => e.getBoundingClientRect().right > innerWidth + 1) }; });
-  A(c.at === 1 && c.t === '1대째의 방' && c.n === '2 / 6' && /마지막 물결/.test(c.txt) && /열네 번/.test(c.txt) && /이 대가 남긴 가호/.test(c.txt) && /남긴 유품/.test(c.txt) && !c.film && c.sw <= 390 && !c.over, 'room 1 on screen (no film button without the chronicle package): ' + c.txt.slice(0, 200));
+  c = await ev(() => { const o = document.querySelector('.ov.mus'), r = o.querySelector('.musroom[data-key="g1"]'), box = o.querySelector('#musRooms'); return { at: o.musAt(), t: o.querySelector('#musT').textContent, n: o.querySelector('#musN').textContent, txt: r.innerText.replace(/\s+/g, ' '), film: !!r.querySelector('[data-musfilm]'), want: !!(DS.chronFilmGens && DS.chronFilm && DS.chronFilmGens(DS.G.save).some(x => x.g === 1)), sw: document.documentElement.scrollWidth, over: [].some.call(r.querySelectorAll('.musin *'), e => e.getBoundingClientRect().right > innerWidth + 1) }; });
+  A(c.at === 1 && c.t === '1대째의 방' && c.n === '2 / 6' && /마지막 물결/.test(c.txt) && /열네 번/.test(c.txt) && /이 대가 남긴 가호/.test(c.txt) && /남긴 유품/.test(c.txt) && c.film === c.want && c.sw <= 390 && !c.over, 'room 1 on screen (film button only when the chronicle package has a film for it: ' + c.want + '): ' + c.txt.slice(0, 200));
+  if (c.want) {      // 영상 꾸러미가 함께 있을 때: 단추가 진짜 영상을 연다 · 닫으면 박물관으로 돌아온다
+    const ff = await ev(() => { const v = DS.filmForce; DS.filmForce = true; return v; });
+    await page.click('.musroom[data-key="g1"] [data-musfilm]'); await sleep(900);
+    c = await ev(() => ({ film: !!document.querySelector('.ov.filmov'), sw: document.documentElement.scrollWidth }));
+    A(c.film && c.sw <= 390, 'the 「연대기 보기」 button opens the real chronicle film');
+    await shot('mus_film');
+    await ev(() => { const b = document.querySelector('.ov.filmov [data-close]'); if (b) b.click(); }); await sleep(900);
+    c = await ev(f => { DS.filmForce = f; return { film: !!document.querySelector('.ov.filmov'), mus: !!document.querySelector('.ov.mus') }; }, ff);
+    A(!c.film && c.mus, 'closing the film returns to the museum');
+  }
   await ev(() => { const t = document.querySelector('#toast'); if (t) t.classList.remove('on'); }); await shot('mus_room1');
   await ev(() => { const r = document.querySelector('.musroom[data-key="g1"]'); r.scrollTop = r.scrollHeight; }); await sleep(400);
   await shot('mus_room1_floor');
