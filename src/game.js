@@ -462,6 +462,7 @@ var UNIT_KEYS = ['L', 'tier', 'look', 'mhp', 'mmp', 'atk', 'def', 'mag', 'res', 
 var UNIT_LIVE = { id: 1, side: 1, role: 1, x: 1, y: 1, hp: 1, mp: 1, st: 1, buffs: 1, cd: 1, gauge: 1, order: 1, dead: 1, owner: 1, ch: 1, mid: 1, auto: 1, home: 1 };      // 전투 중의 상태는 사양으로 덮지 않는다
 function refreshUnits(full) {
   var sim = G.sim, s = G.save; if (!sim) return;
+  if (G.stand && G.stand.x && G.stand.x.fixed) return;      // 2.16.0 lt: 주간 도전의 맞춘 능력치는 싸움 내내 그대로
   sim.units.forEach(function (u) {
     if (u.side !== 'ally' || u.dead) return;
     var spec = null;
@@ -665,15 +666,15 @@ function autoTipScn(sim, n, gap) {
 //   G.scn 은 이 싸움의 표(시나리오가 아니다 · stand: 1). 시나리오 중에 막히는 마을 일 · 지도 · 편성이 그대로 막힌다. G.stand = { std, ids, t0, fin, ... }
 //   쓰러진 이는 그 싸움에서만 빠진다: 쓰러짐 · 보상 · 공훈 · 가계의 죽음 처리를 모두 건너뛴다 (standEv 가 사건을 먼저 받는다). 끝나면 DS.standFinale (stand.js) 가 결과 · 맺음 · 창을 잇는다
 var STD_SCN = { id: 0, stand: 1, name: '마지막 물결', boss: null, mobs: [], L: 1, theme: 'nether', tier: 0, reward: {} };
-function startStand(seed, cb) {
+function startStand(seed, cb, X) {      // 2.16.0 lt: X = 같은 틀을 빌리는 다른 싸움 (주간 도전 weekly.js — build · ev · quit · leave · scene · name · sub · ban). 없으면 마지막 물결 그대로
   var sv = G.save;
   syncVitals(); closeAll();
   if (DS.stageClear) DS.stageClear(true);
   G.ret = { zone: sv.town, pos: null }; G.keepRet = null;
-  var B = DS.standBuild(sv, { seed: seed, trioCarry: G.trioCarry }), sim = B.sim;
-  G.sim = sim; G.scn = STD_SCN; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
+  var B = X && X.build ? X.build(sv, seed) : DS.standBuild(sv, { seed: seed, trioCarry: G.trioCarry }), sim = B.sim;
+  G.sim = sim; G.scn = X && X.scn ? X.scn : STD_SCN; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
-  G.stand = { std: B.std, ids: [], t0: performance.now(), fin: 0, cb: cb || null, n0: B.specs.length, falls: 0 };
+  G.stand = { std: B.std, ids: [], t0: performance.now(), fin: 0, cb: cb || null, n0: B.specs.length, falls: 0, x: X || null };
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
   sim.units.forEach(function (u) {
     if (u.side !== 'ally') return;
@@ -682,18 +683,20 @@ function startStand(seed, cb) {
   });
   sim.hunt = !!sv.opt.hunt; if (sim.hunt) sim.cmds().forEach(function (c) { c.auto = true; });
   G.sel = 'c' + sv.hero; if (!sim.byId[G.sel]) G.sel = sim.leader; sim.leader = G.sel;
-  G.view.setScene(sim, { rows: DS.STAND_MAP, theme: 'nether', seed: 30 });
-  if (DS.standView) DS.standView(G.view, B.std);
+  G.view.setScene(sim, X && X.scene ? X.scene : { rows: DS.STAND_MAP, theme: 'nether', seed: 30 });
+  if (DS.standView) DS.standView(G.view, X ? null : B.std);
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
-  $('#zName').textContent = '어스름의 문'; $('#zSub').textContent = DS.STAND_TXT ? DS.STAND_TXT.sub : '마지막 물결'; if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
+  $('#zName').textContent = X && X.name ? X.name : '어스름의 문'; $('#zSub').textContent = X && X.sub ? X.sub : DS.STAND_TXT ? DS.STAND_TXT.sub : '마지막 물결'; if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
   $('#boss').hidden = true; layoutInsets();
   G.mournOn = false; DS.Audio.bgm('battle');
+  if (X) bannerSoon(X.name || '', X.ban || '', 2600); else
   bannerSoon(DS.STAND_TXT ? DS.STAND_TXT.title : '마지막 물결', DS.STAND_TXT ? DS.STAND_TXT.ban : '', 2600);
   persist();
 }
 DS.standScene = startStand;
 function standEv(e) {      // 돌려주는 것: 이 사건을 여기서 다 다뤘는가 (그러면 원래 손은 건너뛴다)
   var S = G.stand, sim = G.sim, sv = G.save, T = DS.STAND_TXT || {}, u;
+  if (S.x && S.x.ev) { var xr = S.x.ev(e); if (xr != null) return xr; }      // 2.16.0 lt: 틀을 빌린 싸움이 먼저 받는다
   switch (e.t) {
     case 'die':
       u = G.view.vu[e.id] && G.view.vu[e.id].u; if (!u) u = sim.byId[e.id];
@@ -748,16 +751,18 @@ function standEv(e) {      // 돌려주는 것: 이 사건을 여기서 다 다�
 }
 // 마지막 물결을 떠난다: 체력은 가득 (싸움에서만 빠졌다) · 장면을 걷고 마을로 (창은 enterZone 이 연다)
 function standLeave() {
+  var X = G.stand && G.stand.x; if (X && X.leave) X.leave();      // 2.16.0 lt: 틀을 빌린 싸움은 제 뒷정리를 먼저 (진짜 저장으로 돌아온다 · 체력은 들어갈 때 그대로)
   var sv = G.save; if (!sv) return;
-  DS.charList(sv).forEach(function (c) { if (c.hp != null) c.hp = 1; c.mp = 1; }); (sv.mercs || []).forEach(function (m) { m.hp = 1; }); if (sv.chars[sv.hero] && sv.chars[sv.hero].ps) sv.chars[sv.hero].ps.hp = 1;
+  if (!X) { DS.charList(sv).forEach(function (c) { if (c.hp != null) c.hp = 1; c.mp = 1; }); (sv.mercs || []).forEach(function (m) { m.hp = 1; }); if (sv.chars[sv.hero] && sv.chars[sv.hero].ps) sv.chars[sv.hero].ps.hp = 1; }
   G.stand = null; G.scn = null; G.ending = false; G.sim = null; G.bossId = null;
   if (G.view && DS.standView) DS.standView(G.view, null);
   var cvD = $('#cv'); if (cvD) cvD.classList.remove('defeat');
-  enterZone(sv.town, null, churchPos(sv.town));
+  enterZone(sv.town, null, (X && X.back) || churchPos(sv.town));
 }
 DS.standLeave = standLeave;
 function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (지금까지 막은 물결로 끝난다)
   var S = G.stand, T = DS.STAND_TXT || {}; if (!S || S.fin) return;
+  if (S.x && S.x.quit) { S.x.quit(); return; }      // 2.16.0 lt
   var o = overlay('<div class="result"><h2>' + esc(T.quitH || '칼을 내려놓을까?') + '</h2><p>' + esc((T.quitP || '지금까지 막은 물결 {w}번이 이 대의 기록이 된다. 다시 싸울 수 없다.').replace('{w}', S.std.w)) + '</p><button class="btn red wide" id="stdQuit">' + esc(T.quitY || '내려놓는다') + '</button><button class="btn wide" data-close>' + esc(T.quitN || '더 싸운다') + '</button></div>', 'modal center');
   $('#stdQuit', o).addEventListener('click', function () { o.close(); if (!G.stand || G.stand.fin) return; G.stand.std.end(G.sim, null); onEvents(G.sim.drain()); });
 }
@@ -1032,6 +1037,7 @@ function openPoi(p) {
   if (p.fp && DS.playOpen) { if (pressed()) toast('적이 가까이 있다. 물리치고 연다'); else DS.playOpen(p); return; }      // 2.14.0: 들판 볼거리 (play.js)
   if (pressed()) { toast('적이 가까이 있어 들어갈 수 없다'); return; }
   if (p.kind === 'pole' && DS.poleOpen) { A('ok'); DS.poleOpen(); return; }      // 2.6.0: 마을 한가운데의 깃대 (stage.js)
+  if (p.kind === 'visit' && DS.visitOpen) { A('ok'); DS.visitOpen(p); return; }      // 2.16.0 lt: 마을에 들른 길손 (visit.js)
   if (p.t === 'npc') { A('tap'); var nsp = p.sprite || 'npc_' + (p.look % 4); story((npcLine(p.look) || [p.text]).map(function (l) { return l && typeof l === 'object' ? (l.c ? l : { w: l.w, c: nsp, t: l.t }) : { w: '', c: nsp, t: l }; }), null, '마을 사람'); return; }      // 2.6: 마을 사람은 제 얼굴로 말한다 (초상 = 지도에 선 그 모습)
   if (p.t === 'arena') { if (DS.arenaOpen) { A('ok'); DS.arenaOpen(); } return; }      // r39 연무장
   if (p.t === 'shop') {
@@ -1683,7 +1689,7 @@ function updateQuest() {
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
   el._qsText = text; questFit(el);
   if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
