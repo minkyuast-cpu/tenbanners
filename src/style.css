@@ -6097,3 +6097,74 @@ html body #app#app .gpick .btn:not(.on) { opacity: .72; }
 .giftmail .gm-gift.leg { border-color: #f0b64a; box-shadow: 0 0 16px rgba(240, 182, 74, .35); }
 .giftmail .gm-gift.leg b { color: #ffd77a; }
 .gacha .gtk.leg + .gbtn .btn { width: 100%; }
+
+/* ════════ 2.15.0 gfx5 (P5: UI · 글자 판 · 아이콘 · 그린 지도 · 눈으로 본 버그) — P5 의 새 규칙은 이 덩이 안에만 덧붙인다 ════════ */
+/* ── 그린 세계 지도 (지도 탭): 낡은 양피지 판 · 지역 칸의 작은 풍경(.mzimg, ui.js 가 CSS 규칙으로 꽂는다) · 그린 길 · 마을의 놋쇠 핀 ── */
+.mapgrid { position: relative; gap: 9px 8px; padding: 13px 9px 10px; margin: 10px 0 6px; border-radius: 10px; border: 1px solid #6f5124;
+  background: radial-gradient(120% 80% at 22% 12%, rgba(255, 226, 160, .11), transparent 62%), radial-gradient(90% 70% at 88% 92%, rgba(0, 0, 0, .3), transparent 70%), repeating-linear-gradient(115deg, rgba(255, 240, 200, .02) 0 3px, transparent 3px 9px), linear-gradient(180deg, #3b2f20, #2a2118);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 22px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 236, 190, .08); }
+.mz { min-height: 76px; padding: 26px 2px 4px; align-content: end; border: 1.5px solid #8a6a36; border-radius: 7px; background: #1c1610; isolation: isolate; box-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.mz .mzth { top: 0; bottom: 0; height: auto; border-radius: 5px; z-index: -2; image-rendering: auto; box-shadow: none;
+  background: radial-gradient(circle at 78% 112%, var(--th) 0 24px, transparent 24.5px), radial-gradient(circle at 18% 122%, var(--tt) 0 22px, transparent 22.5px), linear-gradient(180deg, var(--tl), var(--tb) 55%, var(--td)); }
+.mz .mzimg { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 5px; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
+.mz .mzimg::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(180deg, rgba(14, 10, 7, 0) 0%, rgba(14, 10, 7, .05) 38%, rgba(14, 10, 7, .7) 70%, rgba(14, 10, 7, .9) 100%); }
+.mz b, .mz small { position: relative; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 7px rgba(0, 0, 0, .9); }
+.mz b { color: #f6eeda; } .mz small { color: #dccfb2; }
+.mz.town { background: #1c1610; border-color: #6fa06a; }
+.mz.unseen { background: #1c1610; border-style: dashed; border-color: #6a5a40; }
+.mz.unseen .mzth { opacity: .55; filter: saturate(.3) brightness(.8); }
+.mz.unseen .mzimg { filter: grayscale(.9) brightness(.55) contrast(.85); }
+.mz.unseen .mzimg::after { background: repeating-linear-gradient(135deg, rgba(20, 16, 12, .5) 0 5px, rgba(46, 40, 32, .3) 5px 10px), linear-gradient(180deg, rgba(14, 10, 7, .25), rgba(14, 10, 7, .92) 70%); }
+.mz.unseen b { color: #b9ad94; } .mz.unseen small { color: #a3977e; }
+.mz.hard small { color: #ff9aa8; } .mz.easy small { color: #b5a98e; }
+.mz.zdone { border-color: #b79a54; }
+.mz.goal { border-color: var(--ember); box-shadow: 0 0 0 1px rgba(240, 182, 74, .55), 0 0 12px rgba(240, 182, 74, .4), 0 2px 0 rgba(0, 0, 0, .5); }
+.mz.here { border-color: var(--azure); box-shadow: 0 0 0 2px rgba(95, 196, 214, .35), 0 0 12px rgba(95, 196, 214, .35), 0 2px 0 rgba(0, 0, 0, .5); }
+/* 길: 이웃 칸 사이를 흙길로 잇는다 (안 가 본 쪽은 점선 오솔길) */
+.mz.lE::after { right: -10.5px; top: calc(50% - 4px); width: 10px; height: 8px; background: repeating-linear-gradient(90deg, #7a6038 0 2px, transparent 2px 5px) center / 100% 1px no-repeat, linear-gradient(180deg, #d0b47c, #b0925c); box-shadow: 0 -1.5px 0 #2a1c0c, 0 1.5px 0 #2a1c0c; z-index: -3; }
+.mz.lS::before { bottom: -11.5px; left: calc(50% - 4px); width: 8px; height: 11px; background: repeating-linear-gradient(180deg, #7a6038 0 2px, transparent 2px 5px) center / 1px 100% no-repeat, linear-gradient(90deg, #d0b47c, #b0925c); box-shadow: -1.5px 0 0 #2a1c0c, 1.5px 0 0 #2a1c0c; z-index: -3; }
+.mz.ldE::after { top: calc(50% - 1.5px); height: 3px; background: repeating-linear-gradient(90deg, #9a8a66 0 3px, transparent 3px 6px); box-shadow: none; opacity: .7; }
+.mz.ldS::before { left: calc(50% - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, #9a8a66 0 3px, transparent 3px 6px); box-shadow: none; opacity: .7; }
+/* 마을의 놋쇠 핀 · 「여기」 깃발 */
+.mz .mzpin { position: absolute; left: 50%; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, #3a2a14 0 2px, transparent 2.6px), linear-gradient(135deg, #8a6a30, #d8a64a 45%, #ffe9a8); box-shadow: 0 0 0 1px #2a1c0c, -1px 1px 2px rgba(0, 0, 0, .6); }
+.mz.unseen .mzpin { filter: grayscale(.7) brightness(.75); }
+.mz.here .mzpin { display: none; }
+.mzhere { box-shadow: 0 0 0 1px #12262c, 0 1px 2px rgba(0, 0, 0, .6); }
+.mzhere::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--azure); }
+/* 「지금 있는 곳」 카드: 오른쪽에 지금 선 땅의 그림 (ui.js mtHere), 글은 왼쪽의 어두운 쪽에 */
+.mapgrid .mapnow.infit { border: 1.5px solid #8a6a36; border-radius: 8px; background-color: #1a130c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 2px 0 rgba(0, 0, 0, .5); }
+.mapgrid .mapnow.infit > * { text-shadow: 0 1px 0 #000, 0 0 5px rgba(0, 0, 0, .9); max-width: 78%; }
+.mapgrid .mapnow.infit .mtip { color: #b9ad94; }
+.mapgrid.off .mz:not(.here) { filter: saturate(.5) brightness(.8); }
+@media (max-height: 520px) {
+  .mapgrid { gap: 7px; padding: 10px 8px 8px; }
+  .mz { min-height: 48px; padding: 12px 2px 3px; }
+  .mz.lE::after { right: -8.5px; width: 8px; } .mz.lS::before { bottom: -8.5px; height: 8px; }
+  .mz .mzpin { display: none; }
+}
+/* ── 눈으로 본 버그 (검수 4장) ── */
+/* 1. 기술 단추의 NEW 표가 게이지 · 마나 숫자를 덮던 것: 숫자 줄과 이름 사이, 그림 위에 얹는다 */
+html body #app#app #s-game #bot .act > .newb { top: 20px; }
+/* 7. 지역 이름이 길 때 계절이 점 하나만 남던 것: 해는 접고 계절 이름은 남긴다 (그래도 모자라면 점만: .tight2) */
+.zcal.tight .zct { display: inline; } .zcal.tight .zyr { display: none; }
+.zcal.tight2 .zct { display: none; }
+/* 8. 결과 창: 경험치 판이 아래 줄에 뚝 잘려 보이던 것: 스크롤 칸의 아래 끝을 흐리게 걷는다 (더 있다는 뜻) */
+html body #app#app .result.rsplit > .rbody { padding-bottom: 30px; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); }
+@media (max-height: 700px) { html body #app#app .result.rsplit > .rbody { padding-bottom: 26px; } }
+/* 9. 쓰러짐 알림이 훈수 줄과 한자리에 겹치던 것: 훈수 줄(창)이 떠 있으면 그 아래로 */
+#s-game:has(#msn:not([hidden])) #mourn { top: calc(var(--top-h, 157px) + 30px); }
+#s-game:has(#msn.pop:not([hidden])) #mourn { top: calc(var(--top-h, 157px) + 64px + var(--msn-dy, 0px)); }
+/* 11. 훈수 창이 맵 맨 위의 보스(와 왕좌)를 덮던 것: 창을 두 줄로 낮추고(머리글 옆에 보상), 그래도 보스를 덮으면 보스 발밑으로 내린다 (--msn-dy, ui.js) */
+#msn.pop { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: baseline; padding: 6px 11px 7px; top: calc(var(--top-h, 120px) + 2px + var(--msn-dy, 0px)); }
+#msn.pop[hidden] { display: none; }
+#msn.pop .mh { grid-column: 1; grid-row: 1; } #msn.pop .mr { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#msn.pop .mt { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-m); line-height: 1.3; }
+#s-game:has(#msn.pop:not([hidden])) #shadecut { top: calc(var(--top-h, 157px) + 124px + var(--msn-dy, 0px)); }
+/* 12. 접는 줄 · 도감 줄의 작은 픽셀 화살표(▸ ▾): 글자 대신 그린 꺾쇠 */
+.pfold > i { font-size: 0; width: 8px; height: 8px; margin: 0 6px 0 4px; border-right: 2px solid var(--a-gold, #c9a15a); border-top: 2px solid var(--a-gold, #c9a15a); transform: rotate(45deg); opacity: .85; transition: transform .15s; }
+.pfold.on > i { transform: rotate(135deg) translate(-2px, 2px); }
+html.calm .pfold > i { transition: none; }
+/* 13. 부대 단추의 노란 점이 테두리에 걸치던 것: 단추 안쪽으로 */
+html body #app#app #s-game .tb.bardot::before { top: 8px; left: 8px; width: 7px; height: 7px; }
+/* ════════ 2.15.0 gfx5 끝 ════════ */

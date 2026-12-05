@@ -2073,8 +2073,92 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
 // r4 map: 지도 탭 — 가 본 지역·시나리오 입구를 누르면 바로 이동 (game.js DS.warpTo). 칸: 이름·권장 단·여기·현상 수배·다음 시나리오
 function mapThumb(id) {      // 2.6.1: 지역 칸 위쪽의 땅 빛깔 띠 (그 지역 타일 테마의 바닥 · 언덕 · 나무 색)
   var Z = DS.ZONES[id], T = Z && DS.THEMES && DS.THEMES[Z.theme]; if (!T) return '';
-  return '<i class="mzth" aria-hidden="true" style="--tb:' + T.b + ';--td:' + T.d + ';--tl:' + T.l + ';--th:' + (T.hill || T.l) + ';--tt:' + (Z.town ? (T.wall || '#8a6a48') : (T.tree || T.d)) + '"></i>';
+  return '<i class="mzth" aria-hidden="true" style="--tb:' + T.b + ';--td:' + T.d + ';--tl:' + T.l + ';--th:' + (T.hill || T.l) + ';--tt:' + (Z.town ? (T.wall || '#8a6a48') : (T.tree || T.d)) + '"></i><i class="mzimg" aria-hidden="true"></i>' + (Z.town ? '<i class="mzpin" aria-hidden="true"></i>' : '');      // 2.15.0: 띠 위에 그 땅의 작은 풍경(.mzimg, 구워지면 뜬다) · 마을은 놋쇠 핀
 }
+// 2.15.0 그린 세계 지도: 지역 칸마다 그 땅의 작은 풍경. 구운 지도(tiles.js DS.paintMap)의 한 조각(가로세로 10칸: 그 지역의 입구 그림이나 마을 한복판)을 줄여 쓴다.
+//   지역 · 계절 · 그림 모드마다 한 번만 굽는다. 지금 선 지역만 바로 굽고, 나머지는 쉬는 틈에 하나씩 (그동안은 땅 빛깔 띠 .mzth 가 보인다).
+//   그림은 CSS 규칙(<style id="mapThumbs">)으로 꽂는다: 지도 탭을 다시 그려도 그대로 남고, 늦게 구워진 그림도 열려 있는 칸에 바로 뜬다.
+var MT = { c: {}, q: [], pre: {}, run: 0, sheet: null, idx: {}, n: 0, ms: 0, max: 0, here: null };
+function mtKey(id) { var Z = DS.ZONES[id], se = Z && DS.seasonLand && DS.seasonNow && DS.seasonLand(Z.theme) === 2 ? DS.seasonNow() : null; return (se == null ? 'x' : se) + '|' + (DS.ART || '') + '|' + (DS.TOON === false ? 0 : 1); }
+function mtRow(r, x, w) { return typeof r === 'string' ? r.substr(x, w) : r.slice(x, x + w); }
+function mtWin(z, W, H) {      // 어느 조각을 보일까: 마을은 가게들의 한복판, 들판은 입구 그림 가운데 땅 모양이 가장 여러 가지인 곳
+  var zw = z.rows[0].length, zh = z.rows.length, cl = function (v, m) { return Math.max(0, Math.min(m, Math.round(v))); }, best = null, cand = [], i, x, y;
+  var shops = z.pois.filter(function (p) { return p.t === 'shop' && p.bx != null; });
+  if (shops.length) { var sx = 0, sy = 0; shops.forEach(function (p) { sx += p.bx + 1.5; sy += p.by + 1; }); cand.push([sx / shops.length, sy / shops.length]); }
+  else z.pois.forEach(function (p) { if (p.t === 'gate' || p.t === 'dungeon') cand.push([p.x + 0.5, p.y - 0.5]); });
+  cand.push([zw / 2, zh / 2]);
+  for (i = 0; i < cand.length; i++) {
+    var x0 = cl(cand[i][0] - W / 2, zw - W), y0 = cl(cand[i][1] - H / 2, zh - H), seen = {}, n = 0, ch;
+    for (y = y0; y < y0 + H; y++) for (x = x0; x < x0 + W; x++) { ch = z.rows[y][x]; if (!seen[ch]) { seen[ch] = 1; n += ch === 'M' ? 0.5 : 1; } else if (ch === 'w' || ch === 'L' || ch === 'f') n += 0.02; }
+    if (!best || n > best.n + 0.001) best = { x: x0, y: y0, n: n };
+  }
+  return best;
+}
+function mtBake(id) {
+  var t0 = performance.now(), z = DS.buildZone(id), W = Math.min(10, z.rows[0].length), H = Math.min(10, z.rows.length), o = mtWin(z, W, H), rows = [], y, Z = DS.ZONES[id];
+  for (y = 0; y < H; y++) rows.push(mtRow(z.rows[o.y + y], o.x, W));
+  var pois = [];
+  z.pois.forEach(function (p) {
+    if ((p.t === 'gate' || p.t === 'dungeon') && p.x - 1 >= o.x && p.x + 1 < o.x + W && p.y - 2 >= o.y && p.y < o.y + H) pois.push({ t: p.t, icon: p.icon, x: p.x - o.x, y: p.y - o.y });
+    else if (p.t === 'shop' && p.bx >= o.x && p.bx + 3 <= o.x + W && p.by >= o.y && p.by + 2 <= o.y + H) pois.push({ t: 'shop', kind: p.kind, x: p.x - o.x, y: p.y - o.y, bx: p.bx - o.x, by: p.by - o.y });
+  });
+  var m = { rows: rows, theme: z.theme, seed: z.seed || (Z && Z.seed) || 1, pois: pois, w: W, h: H };
+  if (DS.seasonLand && DS.seasonNow && DS.seasonLand(z.theme)) { var se = DS.seasonNow(); if (se != null) m.season = se; }
+  var big = DS.paintMap(m, 0), c = document.createElement('canvas'), g; c.width = 160; c.height = Math.round(160 * H / W); g = c.getContext('2d');
+  g.imageSmoothingEnabled = DS.TOON !== false; g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, c.width, c.height);
+  big._src = null; big._lit = null; big.width = big.height = 1;      // 큰 장은 바로 놓는다
+  var url = c.toDataURL('image/jpeg', 0.86), ms = performance.now() - t0;
+  MT.n++; MT.ms += ms; if (ms > MT.max) MT.max = ms;
+  return url;
+}
+function mtSheet() { if (!MT.sheet) { var st = document.createElement('style'); st.id = 'mapThumbs'; document.head.appendChild(st); MT.sheet = st.sheet; } return MT.sheet; }
+function mtRule(name, css) { var sh = mtSheet(), i = MT.idx[name]; if (i == null) { i = MT.idx[name] = sh.cssRules.length; sh.insertRule(css, i); } else { sh.deleteRule(i); sh.insertRule(css, i); } }
+function mtMake(id) {
+  var k = mtKey(id);
+  try { mtRule(id, '.mapgrid .mz[data-z="' + id + '"] .mzimg { background-image: url(' + mtBake(id) + '); }'); MT.c[id] = k; } catch (x) { MT.c[id] = k; if (DS.DEBUG) throw x; }      // 실패해도 다시 굽지 않는다 (띠가 그대로 남는다)
+}
+function mtPump() {
+  if (MT.run) return; if (!MT.q.length) return; MT.run = 1;
+  var go = function () {
+    MT.run = 0;
+    if (!document.querySelector('.mapgrid')) return;      // 지도 탭이 닫혔으면 멈춘다 (싸우는 동안 굽지 않는다). 다시 열면 이어서
+    var id = MT.q[0];
+    if (id && MT.c[id] !== mtKey(id)) {
+      if (!MT.pre[id]) { MT.pre[id] = 1; try { DS.buildZone(id); } catch (x) {} mtPump(); return; }      // 한 틈에는 지역 짜기만 (넓은 들판은 이것만 20~30ms), 그림은 다음 틈에
+      mtMake(id);
+    }
+    MT.q.shift(); mtPump();
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 220 }); else setTimeout(go, 90);      // 쉬는 틈마다 한 지역씩
+}
+// 지도 탭이 그려질 때 부른다: here = 지금 선 지역 (그것만 바로 굽는다). 안 가 본 곳은 굽지 않는다 (안개 낀 땅 빛깔 그대로)
+function mtNeed(here) {
+  if (typeof document === 'undefined' || !DS.paintMap || !DS.buildZone || DS.mapThumbs === false) return;
+  var s = G.save, id;
+  for (id in DS.ZONE_POS) {
+    if (MT.c[id] === mtKey(id) || !(s.visited[id] || id === here)) continue;
+    if (id === here) mtMake(id); else if (MT.q.indexOf(id) < 0) MT.q.push(id);
+  }
+  mtPump();
+}
+// 「지금 있는 곳」 카드의 큰 그림: 지금 화면의 지도에서 부대 둘레를 오려 쓴다 (새로 굽지 않는다)
+function mtHere() {
+  if (typeof document === 'undefined' || DS.mapThumbs === false) return;
+  var v = G.view, mp = v && v.maps && v.maps[0], sim = G.sim, me = sim && (sim.byId[G.sel] || (sim.cmds && sim.cmds()[0])); if (!mp || !me || !v.map || !v.map.rows) return;
+  var tw = v.map.rows[0].length, th = v.map.rows.length, px = mp.width / tw, W = Math.min(13, tw), H = Math.min(9.5, th);
+  var x0 = Math.max(0, Math.min(tw - W, me.x + 0.5 - W * 0.62)), y0 = Math.max(0, Math.min(th - H, me.y + 0.5 - H / 2));
+  var key = (G.scn ? 's' + G.scn.id : G.zone ? G.zone.id : '') + '|' + Math.round(x0) + ',' + Math.round(y0) + '|' + (v.map.season == null ? 'x' : v.map.season) + '|' + (DS.ART || '');
+  if (MT.here === key) return; MT.here = key;
+  var c = document.createElement('canvas'), g; c.width = 416; c.height = Math.round(416 * H / W); g = c.getContext('2d'); g.imageSmoothingEnabled = DS.TOON !== false; g.imageSmoothingQuality = 'high';
+  g.drawImage(mp, x0 * px, y0 * px, W * px, H * px, 0, 0, c.width, c.height);
+  var k = c.width / W, cx = (me.x + 0.5 - x0) * k, cy = (me.y + 0.6 - y0) * k;      // 부대가 선 자리에 작은 깃발 핀
+  g.fillStyle = 'rgba(10,8,6,.45)'; g.beginPath(); g.ellipse(cx, cy, 9, 4, 0, 0, 6.2832); g.fill();
+  g.fillStyle = '#2a1c0c'; g.fillRect(cx - 2, cy - 30, 4, 31); g.fillStyle = '#d8b46a'; g.fillRect(cx - 1, cy - 29, 2, 29);
+  g.beginPath(); g.moveTo(cx + 1, cy - 30); g.lineTo(cx + 19, cy - 25); g.lineTo(cx + 13, cy - 20.5); g.lineTo(cx + 19, cy - 16); g.lineTo(cx + 1, cy - 14); g.closePath(); g.fillStyle = '#5fc4d6'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#12262c'; g.stroke();
+  g.beginPath(); g.arc(cx, cy - 31, 3, 0, 6.2832); g.fillStyle = '#f6cf57'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#2a1c0c'; g.stroke();
+  try { mtRule('@here', '.mapgrid .mapnow.infit { background-image: linear-gradient(98deg, rgba(20, 14, 9, .95) 0%, rgba(20, 14, 9, .86) 44%, rgba(20, 14, 9, .28) 78%, rgba(20, 14, 9, .12) 100%), url(' + c.toDataURL('image/jpeg', 0.84) + '); background-size: cover; background-position: right center; }'); } catch (x) {}
+}
+DS.mapThumbStat = function () { var have = 0, id; for (id in MT.c) have++; return { baked: MT.n, have: have, queue: MT.q.length, ms: Math.round(MT.ms), max: Math.round(MT.max), here: MT.here }; };      // 시험 · 잼
 function mapPitZone() { for (var id in DS.ZONES) if ((DS.ZONES[id].gates || []).some(function (g) { return g.dungeon; })) return id; return null; }
 function mapRecT(L) { var v = DS.recOfL ? DS.recOfL(L) : L; return DS.tierOfL(v > 0 ? Math.round(v) : L); }
 function mapZoneT(id) { var r = DS.zoneRec ? DS.zoneRec(id) : [1, 1]; return [DS.tierOfL(r[0]), DS.tierOfL(r[1])]; }      // 2.2.3: 들판의 권장 단 (잰 표)
@@ -2095,6 +2179,7 @@ function tabMap() {
   var egZ = !!(DS.egActive && DS.egActive(s)), pin = DS.pinScn ? DS.pinScn(s) : null;      // 2.14.0: 고른 목표
   var ask = !!(DS.bossAsk && DS.bossAsk()), held = ask || !!(DS.travelHeld && DS.travelHeld());      // 싸우는 중 · 필드 보스가 맞설지 묻는 중: 지도로 옮기지 못한다
   bounties().forEach(function (b) { if (!b.done && b.zone) bty[b.zone] = (bty[b.zone] || 0) + 1; });
+  try { mtNeed(here); mtHere(); } catch (mx) { if (DS.DEBUG) throw mx; }      // 2.15.0: 지역 칸의 풍경 그림 (지금 지역만 바로, 나머지는 쉬는 틈에)
   for (id in DS.ZONE_POS) { var q = DS.ZONE_POS[id]; used[q[0] + ',' + q[1]] = 1; if (q[1] < minR) minR = q[1]; }
   for (id in DS.ZONE_POS) {
     var p = DS.ZONE_POS[id], Z = DS.ZONES[id], seen = !!s.visited[id], cls = 'mz' + (Z.town ? ' town' : ' field'), sub = '', link = '';
@@ -3602,6 +3687,26 @@ function agTick() {
   agSeen.ages = now; if (c && inTown) agYear = c.yr;
   if (newYear && inTown && U.banner) U.banner(agCalText(c), lgPick(W.newYear) || '한 해가 지났다', 2600);
 }
+// 2.15.0: 훈수 창(#msn.pop, mission.js)이 맵 맨 위의 보스를 덮으면 보스 발밑으로 내린다 (CSS 변수 --msn-dy). 창이 뜬 직후와 1초 뒤, 두 번만 잰다
+var msnDg = 0;
+function msnDodge() {
+  var e = document.getElementById('msn'), host = document.getElementById('s-game'); if (!e || !host) return;
+  if (e.hidden || !e.classList.contains('pop')) { if (msnDg) { msnDg = 0; host.style.removeProperty('--msn-dy'); } return; }
+  msnDg++; if (msnDg !== 1 && msnDg !== 4) return;
+  var V = G.view, sim = G.sim, cv = document.getElementById('cv'); if (!V || !sim || !cv || !V.screenOf) return;
+  var cur = parseFloat(host.style.getPropertyValue('--msn-dy')) || 0, r = e.getBoundingClientRect(), c = cv.getBoundingClientRect(), top0 = r.top - cur, dy = 0, i, u, v, s, k = V.k || 2;
+  for (i = 0; i < sim.units.length; i++) {
+    u = sim.units[i]; if (u.role !== 'boss' || u.dead || u.side !== 'enemy') continue;
+    v = V.vu && V.vu[u.id]; if (!v) continue;
+    s = V.screenOf(v.x, v.y);
+    var bx = c.left + s.x, hw = (u.big ? 14 : 9) * k, bt = c.top + s.y - (u.big ? 22 : 15) * k, bb = c.top + s.y + 9 * k;
+    if (bx + hw < r.left || bx - hw > r.right || bb < top0 || bt > top0 + r.height) continue;
+    dy = Math.max(dy, bb + 6 - top0);
+  }
+  if (dy > c.height * 0.3) dy = 0;      // 너무 멀리 내려야 하면 그대로 둔다
+  if (Math.abs(dy - cur) > 1) { if (dy) host.style.setProperty('--msn-dy', Math.round(dy) + 'px'); else host.style.removeProperty('--msn-dy'); }
+}
+if (typeof document !== 'undefined') setInterval(function () { try { msnDodge(); } catch (x) {} }, 300);
 // r35 위 띠의 달력: 지역 이름 옆에 「23년 가을」과 계절 그림 (「가문력」은 소리 읽기·풀이 글에). 계절·해가 바뀌면 그 자리에서 짧게 알린다
 //   알림은 60초에 한 번까지, 창이 열려 있으면 미룬다. 움직임 줄이기면 움직이지 않고 나타났다 사라진다. 마을의 새해 띠(agTick)와 겹치면 띠에 맡긴다
 var hcSeen = null, hcLast = 0, hcWait = null;
@@ -3613,11 +3718,17 @@ function hudCal() {
   if (el.hidden) el.hidden = false;
   if (el.dataset.k !== key) {
     el.dataset.k = key; el.className = 'zcal s' + (c.season | 0);
-    $('.zct', el).innerHTML = '<span class="zcy">' + esc(nm) + ' </span>' + c.yr + '년 ' + esc(c.sname || AG_SEASON[c.season] || '');
+    $('.zct', el).innerHTML = '<span class="zcy">' + esc(nm) + ' </span><span class="zyr">' + c.yr + '년 </span>' + esc(c.sname || AG_SEASON[c.season] || '');      // 2.15.0: 해(.zyr)만 따로 접을 수 있게
     el.setAttribute('aria-label', nm + ' ' + c.yr + '년 ' + (c.sname || '')); el.title = nm + ' ' + c.yr + '년 ' + (c.sname || '');
   }
   var nmEl = document.getElementById('zName'), zl = el.parentNode;      // 지역 이름이 잘리면 글은 접고 계절 그림만 (이름이 먼저다)
-  if (nmEl && zl && zl.clientWidth) { if (!el.classList.contains('tight')) el._w = el.offsetWidth; var tight = nmEl.scrollWidth + (el._w || 0) + 6 > zl.clientWidth + 0.5; if (tight !== el.classList.contains('tight')) el.classList.toggle('tight', tight); }
+  if (nmEl && zl && zl.clientWidth) {      // 2.15.0: 좁으면 먼저 해를 접고(「봄」만), 그래도 모자라면 글을 다 접는다 (전에는 바로 점만 남았다)
+    var yrEl = $('.zyr', el);
+    if (!el.classList.contains('tight')) { el._w = el.offsetWidth; el._wy = yrEl ? yrEl.offsetWidth : 0; }
+    var room = zl.clientWidth + 0.5 - nmEl.scrollWidth - 6, tight = (el._w || 0) > room, tight2 = tight && (el._w || 0) - (el._wy || 0) > room;
+    if (tight !== el.classList.contains('tight')) el.classList.toggle('tight', tight);
+    if (tight2 !== el.classList.contains('tight2')) el.classList.toggle('tight2', tight2);
+  }
   if (!hcSeen || hcSeen.save !== G.save) { hcSeen = { save: G.save, yr: c.yr, se: c.season }; hcWait = null; return; }
   if (hcSeen.yr !== c.yr || hcSeen.se !== c.season) {
     var jump = (c.yr - hcSeen.yr) * 4 + (c.season - hcSeen.se), ny = c.yr > hcSeen.yr;

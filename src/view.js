@@ -2282,6 +2282,15 @@ V.drawText = function (g, dt) {
   }
   for (i = 0; i < this.floats.length; i++) { p = this.floats[i]; if (p.leg && !(p.delay > 0)) legLabel(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k, this.W, this.calmN); }      // 전설 느낌: 금줄 말 (다른 글자 위에)
   g.globalAlpha = 1;
+  // 2.15.0: 말풍선(전투 대사 · 마지막 말, death.js bubble 과 같은 자리 셈)이 떠 있으면 그 밑에 깔리는 이름표는 그동안 그리지 않는다
+  var bub = [], bi, bw0;
+  if ((this.barks && this.barks.length) || this.dz) {
+    g.font = cvFont(12);
+    var addBub = function (wx, wy, text) { var bs = self.screenOf(wx, wy), w = Math.round(g.measureText(text).width + 18), hy = bs.y - 13 * k, x0 = Math.max(6, Math.min(self.W - w - 6, bs.x - w / 2)), y0 = Math.max(((self.inset && self.inset.top) || 0) + 6, hy - 31); bub.push(x0 - 2, y0 - 2, x0 + w + 2, y0 + 24); };
+    if (this.barks) for (bi = 0; bi < this.barks.length; bi++) { bw0 = this.vu[this.barks[bi].id]; if (bw0 && !(bw0.dying >= 0)) addBub(bw0.x, bw0.y, this.barks[bi].text); }
+    if (this.dz) for (var did in this.vu) { var dds = this.vu[did].ds; if (dds && dds.last && !dds.wait && !dds.brief) addBub(dds.x, dds.y, dds.last); }
+  }
+  var underBub = function (x, y, w) { for (var q = 0; q < bub.length; q += 4) if (x + w / 2 > bub[q] && x - w / 2 < bub[q + 2] && y + 7 > bub[q + 1] && y - 7 < bub[q + 3]) return true; return false; };
   // 지휘관 이름표
   // 클래스명은 길어서 붙어 선 지휘관끼리 겹친다 — 고른 지휘관이 먼저 자리를 잡고, 나머지는 겹치면 한 줄 위로 올린다
   var tags = [], ti, tj, tg;
@@ -2307,7 +2316,7 @@ V.drawText = function (g, dt) {
       tg.y -= 12;
     }
   }
-  for (ti = tags.length - 1; ti >= 0; ti--) { if (plates) txDraw(g, txSprite(tags[ti].t, tags[ti].col, 10, 'n', tags[ti].sel ? 'sel' : ''), tags[ti].x, tags[ti].y); else label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }      // 2.15.0: 지휘관 이름은 작은 어두운 판 위에
+  for (ti = tags.length - 1; ti >= 0; ti--) { if (bub.length && underBub(tags[ti].x, tags[ti].y, tags[ti].w + 10)) continue; if (plates) txDraw(g, txSprite(tags[ti].t, tags[ti].col, 10, 'n', tags[ti].sel ? 'sel' : ''), tags[ti].x, tags[ti].y); else label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }      // 2.15.0: 지휘관 이름은 작은 어두운 판 위에
   // 정예 우두머리 이름 (「외눈 가고일」): 머리 위에 주황 글자 — 필드에서 누가 현상금 대상인지 보이게
   g.font = cvFont(10);
   for (var eid in this.vu) {
@@ -2321,6 +2330,7 @@ V.drawText = function (g, dt) {
       if (enj >= boxes.length) break;
       eny -= 13;
     }
+    if (bub.length && underBub(es.x, eny, enw)) continue;
     label(g, eu.name, es.x, eny, '#ffb070', 10); boxes.push(es.x, eny, enw);
   }
   for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)
@@ -2348,7 +2358,7 @@ V.drawText = function (g, dt) {
       for (tj = 0, tg2 = 0; tj < ti && tg2 < 40; tj++) if (Math.abs(mtags[tj].x - mtags[ti].x) < (mtags[tj].w + mtags[ti].w) / 2 + 2 && Math.abs(mtags[tj].y - mtags[ti].y) < 9.5) { mtags[ti].y = mtags[tj].y + 10; tj = -1; tg2++; }      // 2.2.5: (y + 10) − y 가 부동소수로 10 에 못 미치면 같은 자리를 끝없이 되풀이해 화면이 멈췄다 — 9.5 로 견주고 40번에서 멈춘다
     }
     g.globalAlpha = this.sim && this.sim.combat ? 0.8 : 0.95;
-    for (ti = 0; ti < mtags.length; ti++) { label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9); boxes.push(mtags[ti].x, mtags[ti].y, mtags[ti].w); }
+    for (ti = 0; ti < mtags.length; ti++) { if (bub.length && underBub(mtags[ti].x, mtags[ti].y, mtags[ti].w)) continue; label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9); boxes.push(mtags[ti].x, mtags[ti].y, mtags[ti].w); }
     g.globalAlpha = 1;
   }
   // 목표 방향 화살표의 자리 (화면 밖일 때): 먼저 정해 두고, 가장자리의 입구 표시가 그 자리를 비켜 앉게 한다
