@@ -1,5 +1,5 @@
 // 전민 2.8 「마지막 물결」: 다음 세대로 넘기기 전, 옛 맹주의 마지막 싸움. 어스름의 문 앞에서 끝없이 밀려오는 물결을 막는다.
-//   막은 물결의 수가 그 대의 기록이고, 다음 세대의 평화가 그만큼 이어진다 (2.15.1: 평화의 해 = clamp(막은 물결 × perW, minY, maxY) · 물결 하나에 다섯 해 · 스무 해 창의 길이).
+//   막은 물결의 수가 그 대의 기록이고, 다음 세대의 평화가 그만큼 이어진다 (2.15.1: 물결 하나에 다섯 해, 서른 해를 넘으면 물결 하나에 한 해씩, 많아야 예순 해 · 스무 해 창의 길이 — DS.standPeace).
 //   누가 싸우는가: 맹주, 가주가 선 모든 가문, 맹주의 어른 가문원. 쓰러진 이는 그 싸움에서만 빠진다 (영영 죽지 않는다 · 저장의 사람은 건드리지 않는다).
 //   한 대에 한 번: 싸우기 전에 저장에 「치르는 중」 표(save.eg.stand.on)를 남긴다. 싸우다 창을 닫으면 다시 열 때 그때까지 막은 물결로 끝난다 (DS.standFix).
 //     기기에도 같은 기록(메타 egs)을 남겨, 싸우기 전 저장으로 되돌려도 다시 싸우지 않는다.
@@ -11,7 +11,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 
 // ── 표: 숫자는 모두 여기 ──
 var ST = DS.STAND = {
-  minY: 5, maxY: 30, perW: 5,           // 2.15.1 평화의 해 = clamp(막은 물결 × perW, minY, maxY): 물결 하나에 다섯 해, 여섯 물결이면 서른 해
+  minY: 5, maxY: 60, perW: 5, fastY: 30,      // 2.15.1 평화의 해: 물결 하나에 perW 해, fastY(서른 해 = 여섯 물결)를 넘으면 물결 하나에 한 해씩, 많아야 maxY (서른여섯 물결)
   boss0: 1, bossEvery: 3, bossMax: 6,   // B(n) = min(bossMax, boss0 + floor((n - 1) / bossEvery))
   mob0: 4, mobPer: 2, mobMax: 60,       // M(n) = min(mobMax, mob0 + mobPer · n)
   live: 34,                             // 한꺼번에 서 있는 적 (넘는 몫은 줄을 서서 자리가 나면 들어온다)
@@ -31,11 +31,14 @@ var ST = DS.STAND = {
 };
 
 // ── 수 · 말 ──
-var ONE = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른'];
-DS.numKo = function (n) { n = Math.round(+n); if (!(n >= 1 && n <= 39)) return String(n); if (n === 20) return '스무'; return TEN[Math.floor(n / 10)] + ONE[n % 10]; };      // 매김말 (열일곱 해 · 스무 해 · 서른 번)
-DS.standYW = function (y) { y = Math.round(+y); return y >= 1 && y <= 39 ? DS.numKo(y) + ' 해' : y + '년'; };
+var ONE = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른', '마흔', '쉰', '예순'];
+DS.numKo = function (n) { n = Math.round(+n); if (!(n >= 1 && n <= 69)) return String(n); if (n === 20) return '스무'; return TEN[Math.floor(n / 10)] + ONE[n % 10]; };      // 매김말 (열일곱 해 · 스무 해 · 서른 번)
+DS.standYW = function (y) { y = Math.round(+y); return y >= 1 && y <= 69 ? DS.numKo(y) + ' 해' : y + '년'; };
 DS.standWW = function (w) { w = Math.round(+w); return w >= 1 && w <= 39 ? DS.numKo(w) + ' 번' : w + '번'; };
-DS.standPeace = function (w) { return Math.max(ST.minY, Math.min(ST.maxY, Math.round(+w || 0) * (ST.perW || 1))); };
+DS.standPeace = function (w) {      // 여섯 물결까지는 다섯 해씩(서른 해), 그 뒤로는 한 해씩
+  w = Math.max(0, Math.round(+w || 0)); var per = ST.perW || 1, fast = ST.fastY || ST.maxY, nf = Math.floor(fast / per), y = w <= nf ? w * per : fast + (w - nf);
+  return Math.max(ST.minY, Math.min(ST.maxY, y));
+};
 DS.standB = function (n) { return Math.min(ST.bossMax, ST.boss0 + Math.floor((n - 1) / ST.bossEvery)); };
 DS.standM = function (n) { return Math.min(ST.mobMax, ST.mob0 + ST.mobPer * n); };
 function genK(g) { var C = DS.EG || { step: 0.35, cap: 2 }; return Math.min(C.cap, 1 + C.step * (Math.max(1, g) - 1)); }
@@ -346,7 +349,7 @@ var TX = DS.STAND_TXT = {
   rBest: '가문의 기록이다. 지난 기록은 {b}번.', rBest1: '가문의 첫 기록이다.', rBestKeep: '가문의 기록은 {n}대째의 {b}번.', rLate: '싸우는 도중에 끝났다. 그때까지 막은 물결로 적는다.', rGo: '계속',
   rMeta: '이 대의 마지막 물결은 이미 치렀다. 그때의 기록으로 이어 간다.',
   // 확인 창
-  cH: '마지막 물결', cL: ['싸우는 이 {k}명. 맹주와 가주 {c}, 가문원 {m}.', '물결마다 보스와 무리가 는다. 한 대에 한 번뿐이다.', '한 물결을 35초 안에 막지 못하면 적이 광폭해진다. 12초마다 한 단계씩, 20%씩 더 세진다.', '쓰러져도 죽지 않는다. 그 싸움에서만 빠진다.', '물결 하나를 막을 때마다 평화가 {pw}씩 는다. {lo}에서 {hi}까지.'],
+  cH: '마지막 물결', cL: ['싸우는 이 {k}명. 맹주와 가주 {c}, 가문원 {m}.', '물결마다 보스와 무리가 는다. 한 대에 한 번뿐이다.', '한 물결을 35초 안에 막지 못하면 적이 광폭해진다. 12초마다 한 단계씩, 20%씩 더 세진다.', '쓰러져도 죽지 않는다. 그 싸움에서만 빠진다.', '물결 하나를 막을 때마다 평화가 {pw}씩 는다. {fy}부터는 한 해씩 는다. 가장 길면 {hi}.'],
   // 연대기
   chron: '{a}{이가} 어스름의 문 앞에서 물결을 {ww} 막았다. 평화 {yw}.', chron0: '{a}{이가} 어스름의 문 앞에 섰다. 물결은 금방 넘쳤다. 평화 {yw}.',
   poster: '물결 {w}', posterBest: '마지막 물결 최고'
@@ -364,8 +367,9 @@ if (ev0) DS.linEvText = function (s, e) {
 DS.standWaveTitle = function (n) { return fillT(TX.wave, { n: n }); };
 DS.standWaveLine = function (n) {
   var L = TX.waveL, ln = L[Math.min(L.length - 1, n - 1)], per = ST.perW || 1;
-  if (n * per <= ST.maxY) return ln + ' · ' + fillT(TX.waveM, { yw: DS.standYW(DS.standPeace(n)) });      // 2.15.1: 해가 느는 물결마다 「막으면 n 해」
-  return n % 5 === 0 ? TX.waveX : ln;
+  if (n * per <= (ST.fastY || ST.maxY)) return ln + ' · ' + fillT(TX.waveM, { yw: DS.standYW(DS.standPeace(n)) });      // 2.15.1: 다섯 해씩 느는 물결마다 「막으면 n 해」
+  if (n % 5 === 0) return DS.standPeace(n) < ST.maxY || DS.standPeace(n - 1) < ST.maxY ? fillT(TX.waveM, { yw: DS.standYW(DS.standPeace(n)) }) : TX.waveX;      // 그 뒤로는 다섯 물결마다
+  return ln;
 };
 DS.standQuest = function (std) {
   if (!std) return TX.title;
@@ -417,7 +421,7 @@ DS.standOutroLines = function (s, rec) {
   if (rec.last) out.push(fillT('{a}{이가} 끝까지 서 있었다.', v));
   if (w > 0) out.push(fillT('물결을 {ww} 막았다. 어스름은 {yw} 동안 문 앞에 오지 못했다.', v));
   else out.push(fillT('물결을 한 번도 막지 못했다. 그래도 문은 {yw} 동안 닫혀 있었다.', v));
-  if (w >= ST.maxY) out.push(say('chat', '…셀 손가락이 모자란다. 장부에 굵게 써라.'));
+  if (w >= 30) out.push(say('chat', '…셀 손가락이 모자란다. 장부에 굵게 써라.'));
   else if (w >= 20) out.push(say('chat', fillT('{ww}. 장부에 굵게 쓴다.', v)));
   else if (w >= 10) out.push(say('chat', fillT('{ww}. 나쁘지 않다. 우리 때보다 낫다.', v)));
   else out.push(say('chat', 'ㅋㅋ 짧다. 그래도 적어 둔다. 다음 대는 더 막는다.'));
@@ -532,7 +536,7 @@ DS.standOnHero = function (std, e) {
   if (e.first) setTimeout(function () { U.toast(TX.heroF, 2600); }, 1900);
 };
 // 확인 창에 한 칸 (endgame.js confirmHtml 이 부른다)
-DS.standConfirm = function (s) { var C = DS.standCount(s); return { h: TX.cH, L: TX.cL.map(function (t) { return fillT(t, { k: C.all, c: C.cmd, m: C.kin, lo: DS.standYW(ST.minY), hi: DS.standYW(ST.maxY), pw: DS.standYW(ST.perW || 1) }); }) }; };
+DS.standConfirm = function (s) { var C = DS.standCount(s); return { h: TX.cH, L: TX.cL.map(function (t) { return fillT(t, { k: C.all, c: C.cmd, m: C.kin, lo: DS.standYW(ST.minY), hi: DS.standYW(ST.maxY), pw: DS.standYW(ST.perW || 1), fy: DS.standYW(ST.fastY || ST.maxY) }); }) }; };
 
 // ── 장면의 결: 물결이 오를수록 하늘이 어두워진다 · 누가 쓰러지면 가장자리가 잿빛으로 조인다 · 남은 이가 적으면 심장이 뛴다 · 마지막에는 어둠이 내려앉는다 ──
 DS.standView = function (v, std) { if (!v) return; v.std = std || null; v.stdN = 0; v.stdDark = 0; v.stdHit = 0; v.stdFin = null; v.stdBeat = 0; };

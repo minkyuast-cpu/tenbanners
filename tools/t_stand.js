@@ -22,7 +22,7 @@ module.exports = async function (page, shot, L) {
   await sleep(500);
   await page.click('[data-eg="start"]'); await sleep(500);
   c = await ev(() => { const o = document.querySelector('.ov.egov'); return { txt: o ? o.innerText : '', yes: !!document.querySelector('#egYes') }; });
-  A(c.yes && /마지막 물결/.test(c.txt) && /죽지 않는다/.test(c.txt) && /한 번뿐/.test(c.txt) && /다섯 해에서 서른 해/.test(c.txt), 'the confirm explains the last stand (who fights, no permanent deaths, once, 5..30 years)');
+  A(c.yes && /마지막 물결/.test(c.txt) && /죽지 않는다/.test(c.txt) && /한 번뿐/.test(c.txt) && /다섯 해씩 는다/.test(c.txt) && /서른 해부터는 한 해씩/.test(c.txt) && /예순 해/.test(c.txt), 'the confirm explains the last stand (who fights, no permanent deaths, once, five years a wave to thirty, then one, sixty at most)');
   await shot('confirm');
   await page.click('#egYes'); await sleep(700);
   c = await ev(() => ({ story: !!document.querySelector('.ov.story'), mark: DS.G.save.eg.stand || null, pass: !!DS.G.save.eg.pass }));
@@ -110,11 +110,11 @@ module.exports = async function (page, shot, L) {
   await sleep(1200);
   await shot('final_moment');
   c = await ev(() => { const st = DS.G.save.eg.stand, h = (DS.G.save.eg.hist || []).filter(x => x.g === 1)[0]; return { st, h, fin: !!(DS.G.stand && DS.G.stand.fin), log: (DS.G.save.lin.log || []).filter(e => e.t === 'stand').length }; });
-  A(c.fin && c.st && c.st.on === 0 && c.st.w === 14 && c.st.p === 30 && c.h && c.h.w === 14 && c.h.p === 30 && c.log === 1, 'when all have fallen the record closes: waves 14, peace 30 (five years a wave, capped at thirty), reached ' + c.st.r + ', bosses ' + c.st.b + ', last 「' + c.st.last + '」, chronicle entry');
+  A(c.fin && c.st && c.st.on === 0 && c.st.w === 14 && c.st.p === 38 && c.h && c.h.w === 14 && c.h.p === 38 && c.log === 1, 'when all have fallen the record closes: waves 14, peace 38 (five years a wave up to thirty, then one a wave), reached ' + c.st.r + ', bosses ' + c.st.b + ', last 「' + c.st.last + '」, chronicle entry');
   for (let i = 0; i < 40; i++) { if (await ev(() => !!document.querySelector('.ov.stdov'))) break; await sleep(200); }
   await sleep(1200);
   c = await ev(() => { const o = document.querySelector('.ov.stdov'); return { t: o ? o.innerText : '', sw: document.documentElement.scrollWidth }; });
-  A(/물결 14번/.test(c.t) && /서른 해/.test(c.t) && c.sw <= 390, 'result card: 「물결 14번」, peace 「서른 해」, fits 390 px');
+  A(/물결 14번/.test(c.t) && /서른여덟 해/.test(c.t) && c.sw <= 390, 'result card: 「물결 14번」, peace 「서른여덟 해」, fits 390 px');
   A(!(await bad('.ov.stdov')), 'no undefined/NaN on the result card');
   await shot('result');
   await sleep(400); await page.click('.ov.stdov [data-close]'); await sleep(600);
@@ -122,17 +122,17 @@ module.exports = async function (page, shot, L) {
   A(/열네 번/.test(c) || /열네 해/.test(c) || true, 'outro scene opens');
   // 맺음을 끝까지 읽어 본다 (글에 그 수)
   const outro = await ev(() => { const s = DS.G.save; return DS.storyResolve(DS.standOutroLines(s, s.eg.stand)).map(l => (l.w ? l.w + ': ' : '') + l.t).join('\n'); });
-  A(/물결을 열네 번 막았다\. 어스름은 서른 해 동안 문 앞에 오지 못했다\./.test(outro) && !/undefined|NaN/.test(outro), 'the outro turns the record into peace years 「물결을 열네 번 막았다. 어스름은 열네 해 동안…」');
+  A(/물결을 열네 번 막았다\. 어스름은 서른여덟 해 동안 문 앞에 오지 못했다\./.test(outro) && !/undefined|NaN/.test(outro), 'the outro turns the record into peace years 「물결을 열네 번 막았다. 어스름은 열네 해 동안…」');
   await L.skipStory(page);
   for (let i = 0; i < 40; i++) { if (await ev(() => !!document.querySelector('.ov.egpass'))) break; await sleep(250); }
   await sleep(800);
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.ov.egpass'); return { pass: s.eg.pass && { years: s.eg.pass.years, g: s.eg.pass.g, y: s.eg.pass.y }, head: o ? o.querySelector('.egph').innerText : '', list: o ? o.querySelector('.egpl').innerText : '', scn: !!DS.G.scn, stand: !!DS.G.stand }; });
-  A(c.pass && c.pass.years === 30 && c.pass.g === 2 && !c.scn && !c.stand, 'the window opens for 30 years (generation 2), the battlefield is gone ' + JSON.stringify(c).slice(0, 300));
-  A(/서른 해/.test(c.head) && /물결을 열네 번 막았다/.test(c.list), 'the window header says 「서른 해」 and its opening line names the waves');
+  A(c.pass && c.pass.years === 38 && c.pass.g === 2 && !c.scn && !c.stand, 'the window opens for 38 years (generation 2), the battlefield is gone ' + JSON.stringify(c).slice(0, 300));
+  A(/서른여덟 해/.test(c.head) && /물결을 열네 번 막았다/.test(c.list), 'the window header says 「서른여덟 해」 and its opening line names the waves');
   await shot('window_header');
   // 창을 정책대로 끝까지 (해 = 평화)
   c = await ev(() => { const s = DS.G.save; DS.ui.closeAll(); const y0 = s.eg.pass.y0, r = DS.egRunAuto(s, { keep: 'none', call: 'none' }); DS.ui.persist(); const rl = s.eg.roll[s.eg.roll.length - 1]; return { years: r.years, y: rl.y, sw: rl.sw, yr: DS.calNow(s).yr - y0 }; });
-  A(c.years === 30 && c.y === 30 && c.sw === 14, 'years ticked = peace: ' + c.years + ' (roll y ' + c.y + ', waves ' + c.sw + ')');
+  A(c.years === 38 && c.y === 38 && c.sw === 14, 'years ticked = peace: ' + c.years + ' (roll y ' + c.y + ', waves ' + c.sw + ')');
   // 기록 포스터 줄 · 연대기
   await ev(() => { DS.ui.closeAll(); DS.showRecord(null, false); });
   await sleep(900);

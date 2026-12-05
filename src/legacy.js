@@ -1,6 +1,6 @@
 // r33 legacy: 「가문의 위업」 — 세대를 거듭할수록 가문이 자란다는 것을 눈으로 느끼게 한다.
 //   ① 결산: 메인 맺음(1대)과 다음 세대의 장을 마칠 때마다 점수 줄(깬 장, 우두머리, 어스름의 왕, 살아남은 가주, 아이, 한계 돌파, 바친 재물, 잃은 사람)을 세어 올린다.
-//      누계가 문턱을 넘으면 가문 등급이 오른다 (이름 없는 집 → 이름난 집 → 명문 → 대명문 → 전설의 가문, 그 뒤로는 별). 오를 때마다 가호 셋 가운데 하나를 고른다 (쌓인다).
+//      누계가 문턱을 넘으면 가문 등급이 오른다 (이름 없는 집 → 이름난 집 → 명문 → 대명문 → 전설의 가문, 그 뒤로는 별). 2.15.1: 세대를 끝낼 때마다 가호 셋 가운데 하나를 고른다 (쌓인다 · 등급이 한꺼번에 여럿 오르면 그만큼).
 //   ② 보이는 것: 맹주 가문 문장의 테(동 → 은 → 금 → 보석), 「n대째」 표, 타이틀의 가문 이름과 등급, 「가문의 유산」 창.
 //   ③ 대마다 새것: 돌아온 어스름의 왕의 비틀기(대마다 하나씩 쌓인다), 장을 마칠 때 맹주 가문 이름·칭호가 열린다, 등급만큼 장의 적이 조금 세진다.
 //   한계 돌파: 레벨 100 위로 넘친 경험치는 레벨을 올리지 않고 「돌파」로 모여 다음 결산의 점수가 된다 (레벨 표·단 이름을 건드리지 않는 가장 안전한 길).
@@ -82,7 +82,12 @@ DS.lgFix = function (s) {
   var d = L.don; if (!d || typeof d !== 'object') d = L.don = {}; d.g = Math.max(1, Math.round(num(d.g, 1))); d.gold = Math.max(0, Math.round(num(d.gold, 0))); d.pts = Math.max(0, Math.round(num(d.pts, 0)));
   L.ovx = Math.max(0, num(L.ovx, 0)); L.brk = Math.max(0, Math.round(num(L.brk, 0))); L.brkT = Math.max(L.brk, Math.round(num(L.brkT, 0)));
   L.gens = Math.max(0, Math.round(num(L.gens, 0)));
-  L.owe = Math.max(0, Math.min(DS.lgSteps(L.pts) - L.picks.length, Math.round(num(L.owe, 0))));
+  // 2.15.1: 가호는 세대를 끝낼 때마다 하나 (등급이 오르면 그 몫, 안 올라도 하나). bon = 등급과 상관없이 받은 몫.
+  //   bon 이 없는 옛 저장은 한 번 채운다: 끝낸 세대 수(gens)보다 덜 받았으면 그만큼 더 고르게 한다
+  var owe0 = Math.round(num(L.owe, 0));
+  if (L.bon == null) { L.bon = Math.max(0, Math.min(40, L.gens - DS.lgSteps(L.pts))); owe0 += L.bon; }
+  L.bon = Math.max(0, Math.min(40, Math.round(num(L.bon, 0))));
+  L.owe = Math.max(0, Math.min(DS.lgSteps(L.pts) + L.bon - L.picks.length, 40 - L.picks.length, owe0));
   if (L.s1 !== 1) delete L.s1;
   if (L.att && !(typeof L.att === 'object' && +L.att.g >= 2 && +L.att.id >= 1 && +L.att.n >= 0)) delete L.att;
   if (fresh && DS.egOn && DS.egOn(s)) lgRetro(s);      // 맺음을 이미 본 옛 저장: 지난 세대들을 한 번에 센다
@@ -148,7 +153,8 @@ DS.lgSettle = function (s, g, k, gens) {
   rows.forEach(function (r) { tot += r[2]; });
   tot = Math.max(0, tot);
   var p0 = L.pts, p1 = p0 + tot, before = DS.lgSteps(p0), after = DS.lgSteps(p1);
-  L.pts = p1; L.owe += Math.max(0, after - before);
+  L.pts = p1; var up = Math.max(0, after - before), give = k === 'retro' ? up : Math.max(1, up);      // 2.15.1: 세대를 끝낼 때마다 적어도 하나
+  L.bon = (L.bon || 0) + (give - up); L.owe += give;
   L.brk = 0; L.don.pts = 0; L.don.gold = 0;
   L.gens += k === 'retro' ? Math.max(1, gens || 1) : 1;
   if (k === 'main') L.s1 = 1;

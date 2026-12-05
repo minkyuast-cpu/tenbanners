@@ -21,7 +21,7 @@ function RICH() {
   hs = DS.charList(s).filter(function (c) { return c.id !== s.hero; }); tick(300); killBearer(hs[0], '달못');
   for (id = 13; id <= 30; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   h = s.chars[s.hero]; h.ls = DS.ageOf(s, h) + 6;
-  tick(200); DS.standMark(s, 7); DS.standClose(s, { w: 14, r: 14, b: 5, last: '' });
+  tick(200); DS.standMark(s, 7); DS.standClose(s, { w: 14, r: 14, b: 5, p: 14, last: '' });      // 2.15.1: 평화의 길이는 이 시험의 이야기에 맞춰 적어 준다 (물결과 해의 셈은 t_stand 가 본다)
   st = DS.egStart(s); out.g2 = st && st.g;
   DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' });
   // 2대째: 합일 · 가주 하나가 첨탑에서 · 맹주가 이을 사람 없이 쓰러져 스무 해 · 다시 서른 판 · 혼인과 아이 · 마지막 물결 아홉 번
@@ -38,7 +38,7 @@ function RICH() {
   tick(300); h.down = true; DS.linSettle(s, '잿빛 변경'); out.lapse = DS.linAutoAll(s).some(function (e) { return e.t === 'lapse'; }); DS.mercTidy(s); DS.pSync(s);
   for (id = 1; id <= 30; id++) { tick(300, id % 4 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   wed(); age(3);
-  tick(200); DS.standMark(s, 9); DS.standClose(s, { w: 9, r: 9, b: 3, last: '' });
+  tick(200); DS.standMark(s, 9); DS.standClose(s, { w: 9, r: 9, b: 3, p: 9, last: '' });
   st = DS.egStart(s); out.g3 = st && st.g;
   DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' });
   // 3대째 (지금): 다섯 판 · 가주 하나가 모래 언덕에서 · 전설
