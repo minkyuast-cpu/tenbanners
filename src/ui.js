@@ -1605,6 +1605,8 @@ setInterval(function () {
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'giftBtn'; b.className = 'giftbtn'; b.setAttribute('aria-label', '우편 받기'); b.innerHTML = '<i class="gb-env" aria-hidden="true"></i><span>우편</span><b class="num"></b>'; b.addEventListener('click', function () { A('tap'); if (!document.querySelector('.ov.gmov')) DS.showGiftMail(null); }); app.appendChild(b); }
   var n = String(s.pmail.length); if (b.querySelector('b').textContent !== n) b.querySelector('b').textContent = n;
+  var tp = document.getElementById('top'), tb = tp && tp.offsetParent !== null ? Math.round(tp.getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 6 : 0, tv = tb > 118 ? tb + 'px' : '';      // 보스 막대가 떠 위 띠가 길어지면 그 아래로 (목표 줄을 덮던 것)
+  if (b.style.top !== tv) b.style.top = tv;
 }, 700);
 DS.showNews = function () {
   var s = G.save; if (DS.giftAuto) setTimeout(DS.giftAuto, 1500);      // 2.7.4: 선물 우편은 소식이 걷히고 다른 창이 없을 때 (다른 창을 가리지 않는다)
@@ -2080,6 +2082,7 @@ function mapScnWhy(sc) {
 function tabMap() {
   var s = G.save, id, next = DS.nextScn(s), here = G.zone && !G.scn ? G.zone.id : null, tier = DS.partyTier(s), bty = {}, cells = '', minR = 99, used = {};
   var egZ = !!(DS.egActive && DS.egActive(s)), pin = DS.pinScn ? DS.pinScn(s) : null;      // 2.14.0: 고른 목표
+  var ask = !!(DS.bossAsk && DS.bossAsk()), held = ask || !!(DS.travelHeld && DS.travelHeld());      // 싸우는 중 · 필드 보스가 맞설지 묻는 중: 지도로 옮기지 못한다
   bounties().forEach(function (b) { if (!b.done && b.zone) bty[b.zone] = (bty[b.zone] || 0) + 1; });
   for (id in DS.ZONE_POS) { var q = DS.ZONE_POS[id]; used[q[0] + ',' + q[1]] = 1; if (q[1] < minR) minR = q[1]; }
   for (id in DS.ZONE_POS) {
@@ -2104,8 +2107,8 @@ function tabMap() {
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
   var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
-    (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (busy() ? ' warn">싸우는 중. 끝나면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
-  var html = (fit ? '' : card) + '<div class="mapgrid' + (busy() || G.ending ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:1/4"') : '') + cells + '</div>' +
+    (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : busy() ? ' warn">싸우는 중. 끝나면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
+  var html = (fit ? '' : card) + '<div class="mapgrid' + (busy() || G.ending || held ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:1/4"') : '') + cells + '</div>' +
     '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>' + (pin ? '목표' : '다음 시나리오') + '</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span></p>' +
     '<p class="hint">싸우는 중에는 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다. 칸 구석의 금빛 숫자는 그 지역에 남은 시나리오 수다.</p>' +
     (DS.miniHtml ? DS.miniHtml() : '');      // 2.14.0: 지금 선 들판의 큰 지도 (minimap.js)
@@ -2125,7 +2128,7 @@ function tabMap() {
     var uq = DS.bossUniq ? DS.bossUniq(sc) : [], got = uq.filter(function (u) { return DS.legFound && DS.legFound(s, u); });
     if (uq.length) tg += got.length ? '<i class="mt lt ok">' + (DS.iconHtml ? DS.iconHtml('gear', got[0], { size: 18 }) : '') + '전리품 ✓</i>' : '<i class="mt lt">전리품 ?</i>';
     return '<button class="msl' + (isNext ? ' next' : ' done') + (isPin ? ' pin' : '') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext || open ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
-      '<span class="go">' + (why ? '싸움 중' : hereG ? '입구로' : '바로 가기') + '</span></button>';
+      '<span class="go">' + (why ? (busy() && !ask ? '싸움 중' : '못 감') : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
   html += '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
@@ -2134,7 +2137,7 @@ function tabMap() {
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
   if (rest.length) { rows += '<p class="mshd" id="hjrest">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나. 누르면 그 판이 목표가 된다</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
   var pz = mapPitZone();
-  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + '</small></span><span class="go">' + (pw ? '싸움 중' : '바로 가기') + '</span></button>'; }
+  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + '</small></span><span class="go">' + (pw ? (busy() && !ask ? '싸움 중' : '못 감') : '바로 가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd" id="hjdone">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
   var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">' + (pin ? '목표 ' + pin.id : next ? '다음 ' + next.id : '시나리오') + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + '</nav>';      // 2.14.0: 긴 목록으로 건너뛰는 단추
   return jump + html + rows + '</div>';

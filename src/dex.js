@@ -19,7 +19,9 @@ DS.dexOpen = function () {
     list.forEach(function (x) { var z = x.zone || '_'; if (!by[z]) { by[z] = []; zones.push(z); } by[z].push(x); });
     zones.forEach(function (z) {
       var l = by[z], all = z === '_' ? l.map(function (x) { return x.type; }) : DS.ZONES[z].mobs.filter(function (k) { return DS.ENEMIES[k]; }), n = all.filter(function (k) { return s.dex && s.dex[k] > 0; }).length;      // 지역의 수는 그 지역에 나오는 모든 종류로 센다 (칸은 처음 나오는 지역에 한 번만)
-      html += '<h4 class="fam">' + esc(z === '_' ? '그 밖의 곳' : DS.ZONES[z].name) + ' <i class="own">' + (n >= all.length ? '다 만났다' : n + ' / ' + all.length) + '</i></h4><div class="dexg">';
+      var here = l.filter(function (x) { return x.n > 0; }).length, more = all.length - l.length;      // 2.14.0: 제목의 수는 아래 칸의 수와 같게 (앞 지역 칸에 이미 있는 종류는 따로 한 줄로)
+      html += '<h4 class="fam">' + esc(z === '_' ? '그 밖의 곳' : DS.ZONES[z].name) + ' <i class="own">' + (n >= all.length ? '다 만났다' : here + ' / ' + l.length) + '</i></h4>' +
+        (more > 0 && n < all.length ? '<p class="dexmore">이 지역에는 앞 지역 칸에 있는 종류도 ' + more + '가지 나온다. 모두 합쳐 ' + n + ' / ' + all.length + '</p>' : '') + '<div class="dexg">';
       l.forEach(function (x) {
         html += '<button class="dexc' + (x.n ? ' on' : ' no') + (x.type === pick ? ' cur' : '') + '" data-mdx="' + esc(x.type) + '" aria-label="' + esc(x.n ? x.name + ', ' + x.n + '마리' : '아직 만나지 못한 몬스터') + '">' +
           '<span class="dexi">' + (x.n && x.sprite && DS.SPR && DS.SPR[x.sprite] ? U.sprTag(x.sprite, '', 2) : '<b aria-hidden="true">?</b>') + '</span><b>' + esc(x.n ? x.name : '???') + '</b><small>' + (x.n ? x.n.toLocaleString() + '마리' + (x.weak ? ' · 약점' : '') : '') + '</small></button>';

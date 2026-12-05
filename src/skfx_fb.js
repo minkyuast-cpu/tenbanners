@@ -12,7 +12,7 @@ var VP = DS.View && DS.View.prototype, X = DS.skfx; if (!VP) return;
 var FXC = (DS.VX && DS.VX.FXC) || {};
 var STC = { poison: '#9ccc3c', slow: '#9fe8ec', burn: '#ff9a3c', mark: '#ff6a5a', wet: '#6fb0e6' };
 var BFC = { atk: '#ff6a7a', def: '#62b0ee', quick: '#f6cf57', ctr: '#ffb35a', shd: '#d6ecff' };
-var FB = DS.fb214 = { stat: { gauge: 0, weak: 0, shd: 0, resist: 0, full: 0, cut: 0, kill: 0, merge: 0, skip: 0, tell: 0, pips: 0, cleanse: 0, end: 0 } };      // 시험이 읽는다 (tools/t_sk214.js)
+var FB = DS.fb214 = { stat: { gauge: 0, weak: 0, shd: 0, resist: 0, full: 0, cut: 0, kill: 0, merge: 0, skip: 0, tell: 0, pips: 0, cleanse: 0, end: 0, drop: 0 } };      // 시험이 읽는다 (tools/t_sk214.js)
 var ST = FB.stat;
 
 // ── 소리 (짧고 작게 — 싸움 소리 위에 얹힌다) ──
@@ -27,6 +27,16 @@ if (X && X.sound) {
   X.sound('warnBig', function (tone) { tone(440, 440, 0.12, 'square', 0.07); tone(440, 440, 0.12, 'square', 0.07, 0.18); }, 1.4);
 }
 
+// 알림 글자 하나. 그 유닛 머리 위에 글자가 이미 셋이면 덜 중요한 것(pri 0)은 버린다. 둘이면 작게, 그리고 한 박자씩 늦춰 차례로 뜬다 (한꺼번에 포개져 읽히지 않던 것). 줄 쌓기는 V.float 가 한다
+function note(V, ux, uy, text, col, o, pri) {
+  var fx = ux * 16 + 8, fy = uy * 16 - 2, n = 0, i, q;
+  for (i = 0; i < V.floats.length; i++) { q = V.floats[i]; if (q.num || q.call || q.leg || q.t > q.life * 0.7) continue; if (Math.abs(q.x - fx) < 12 && q.y < fy + 6 && q.y > fy - 60) n++; }
+  if (n >= 3 && !pri) { ST.drop++; return null; }
+  if (n >= 2) o.small = true;
+  if (n) o.delay = (o.delay || 0) + Math.min(n, 3) * 0.1;
+  return V.float(ux, uy, text, col, o);
+}
+FB.note = note;
 // ── 한 번의 일을 알린다 (view.js handle1) ──
 VP.fb = function (e, v, u, on, ux, uy, sim) {
   if (!v || !u || !on) return;
@@ -39,7 +49,7 @@ VP.fb = function (e, v, u, on, ux, uy, sim) {
         v.ggT = now; ST.gauge++;
         this.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.25, c: '#f6cf57', r: 9, inv: true });
         if (u.role === 'boss' || u.role === 'cmd' || (e.by && e.by === this.sel)) {      // 글자는 보스 · 가주 · 내가 고른 가주가 깎았을 때만
-          this.float(ux, uy, '게이지 −' + (-e.v), u.side === 'ally' ? '#ffb0bc' : '#f6cf57', { dy: -10, life: 0.7, s: 1 });
+          note(this, ux, uy, '게이지 −' + (-e.v), u.side === 'ally' ? '#ffb0bc' : '#f6cf57', { dy: -10, life: 0.7, s: 1 }, u.role === 'boss' || (e.by && e.by === this.sel) ? 1 : 0);
           this.sfx('gaugeCut');
         }
       } else {
@@ -52,17 +62,17 @@ VP.fb = function (e, v, u, on, ux, uy, sim) {
       if (e.k !== 'knock' && e.k !== 'pull') return;
       if (now - (v.rsT == null ? -99 : v.rsT) < 4) return;
       v.rsT = now; ST.resist++;
-      this.float(ux, uy, e.k === 'pull' ? '안 끌림' : '안 밀림', '#c9cfdb', { dy: -10, life: 0.7, s: 1 });
+      note(this, ux, uy, e.k === 'pull' ? '안 끌림' : '안 밀림', '#c9cfdb', { dy: -10, life: 0.7, s: 1 }, 0);
       return;
     case 'healFull':
       ST.full++;
-      this.float(ux, uy, '가득', '#8fd98a', { dy: -8, life: 0.6, s: 1 });
+      note(this, ux, uy, '가득', '#8fd98a', { dy: -8, life: 0.6, s: 1 }, 0);
       return;
     case 'cleanse':      // 상태 이상이 풀렸다 (어느 편이든)
       if (now - (v.clT == null ? -9 : v.clT) < 1) return;
       v.clT = now; ST.cleanse++;
       this.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.35, c: '#ffffff', r: 9, rise: true });
-      if (u.role === 'cmd' || u.role === 'boss') this.float(ux, uy, '풀림', '#e6f6ff', { dy: -8, life: 0.7, s: 1 });
+      if (u.role === 'cmd' || u.role === 'boss') note(this, ux, uy, '풀림', '#e6f6ff', { dy: -8, life: 0.7, s: 1 }, 1);
       return;
     case 'statusEnd': case 'buffEnd':      // 끝났다: 가주와 보스만, 옅은 고리 하나 (글자 · 소리 없이)
       if (lite || this.calmN || !(u.role === 'cmd' || u.role === 'boss')) return;
@@ -80,7 +90,7 @@ VP.fbWeak = function (e, v, u, ux, uy) {
   if (now - (v.wkT == null ? -9 : v.wkT) < 1.2) return;
   v.wkT = now; ST.weak++;
   for (i = 0; i < ks.length; i++) if (STC[ks[i]] && u.st && u.st[ks[i]]) { c = STC[ks[i]]; break; }
-  this.float(ux, uy, '약점', '#ffd75e', { dy: -14, life: 0.7 });
+  note(this, ux, uy, '약점', '#ffd75e', { dy: -14, life: 0.7 }, 1);
   this.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.22, c: c, r: 11 });
   if (!this.lite && !this.calmN) this.shape({ k: 'impact', x: v.x, y: v.y, dur: 0.22, c: c, r: u.big ? 9 : 6 });
   this.sfx('weakPop');
@@ -90,7 +100,7 @@ VP.fbShdBreak = function (v, u, ux, uy) {
   v.sbT = this.time; v.barFlash = Math.max(v.barFlash || 0, 0.1); ST.shd++;
   this.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.3, c: '#d6ecff', r: 13 });
   if (!this.calmN) this.burst(v.x, v.y, ['#d6ecff', '#ffffff', '#9fd0ff'], this.lite ? 4 : 9, { spd: 46, up: 18, life: 0.35 });
-  if (u.role === 'cmd' || u.role === 'boss') { this.float(ux, uy, '보호막 깨짐', '#bfe8ff', { dy: -12, life: 0.8, s: 1 }); this.sfx('shdBreak'); }
+  if (u.role === 'cmd' || u.role === 'boss') { note(this, ux, uy, '보호막 깨짐', '#bfe8ff', { dy: -12, life: 0.8, s: 1 }, 1); this.sfx('shdBreak'); }
 };
 // 시전을 끊었다: 예고 중이던 적을 쓰러뜨려 그 기술이 나가지 않았다 (T = 지워지기 직전의 예고 칸 묶음)
 VP.fbCut = function (T, sim) {
@@ -98,7 +108,7 @@ VP.fbCut = function (T, sim) {
   var cu = sim && sim.byId ? sim.byId[T.uid] : null, cv = this.vu[T.uid], n = 0, i, p;
   if (!cu || !cv || !cu.dead || cu.side !== 'enemy' || !this.onScreen(cu.x, cu.y)) return;      // 격노로 스스로 거둔 시전은 알리지 않는다
   ST.cut++;
-  this.float(cv.x, cv.y, '끊었다!', '#9fe8ec', { dy: -12, life: 0.9 });
+  note(this, cv.x, cv.y, '끊었다!', '#9fe8ec', { dy: -12, life: 0.9 }, 1);
   this.sfx('castCut');
   if (this.lite || this.calmN) return;
   for (i = 0; i < (T.tiles || []).length && n < 6; i += Math.max(1, Math.floor(T.tiles.length / 6))) { p = T.tiles[i]; if (!this.onScreen(p[0], p[1])) continue; this.rings.push({ x: p[0], y: p[1], t: 0, dur: 0.25, c: '#9fe8ec', r: 8, inv: true }); n++; }
@@ -125,16 +135,17 @@ VP.fbStatus = function (e, v, u) {
 VP.fbStNew = function (e, u, f, name) { (this.stAgg || (this.stAgg = {}))[e.s] = { t: this.time, f: f, n: 1, name: name, side: u.side }; };
 
 // ── 머리 위 표시 (drawUnit · drawBig 이 체력 막대를 그린 뒤 부른다). 돌려주는 값 = 그린 표시 수 (보스 표식이 비켜 앉는다) ──
-// 상태는 빛깔만이 아니라 모양으로도 가른다 (5×5 한 칸: 어두운 바탕 + 3×3 무늬). 한 장에 미리 그려 두고 찍는다
-var PIP = { slow: ['x.x', 'x.x', '.x.'], burn: ['.x.', 'xxx', 'xxx'], wet: ['.x.', 'xxx', '.x.'], poison: ['xxx', 'x.x', 'xxx'], mark: ['x.x', '.x.', 'x.x'] };
-var PIDX = { slow: 0, burn: 1, wet: 2, poison: 3, mark: 4 }, atlas = null;
+// 상태는 빛깔만이 아니라 모양으로도 가른다 (7×7 한 칸: 어두운 바탕 + 5×5 무늬: 들판 배율에서도 모양이 읽히게 3×3 에서 키웠다). 한 장에 미리 그려 두고 찍는다
+//   둔화 = 아래로 뾰족한 세모 · 화상 = 위로 뾰족한 세모(불꽃) · 젖음 = 십자 · 중독 = 빈 네모 · 표식 = 가위표
+var PIP = { slow: ['xxxxx', 'xxxxx', '.xxx.', '.xxx.', '..x..'], burn: ['..x..', '.xxx.', '.xxx.', 'xxxxx', 'xxxxx'], wet: ['..x..', '..x..', 'xxxxx', '..x..', '..x..'], poison: ['xxxxx', 'x...x', 'x...x', 'x...x', 'xxxxx'], mark: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'] };
+var PIDX = { slow: 0, burn: 1, wet: 2, poison: 3, mark: 4 }, atlas = null, PW = 7;
 function pipAtlas() {
   if (atlas) return atlas;
-  var c = document.createElement('canvas'), g, k, r, q; c.width = 25; c.height = 5; g = c.getContext('2d');
+  var c = document.createElement('canvas'), g, k, r, q; c.width = PW * 5; c.height = PW; g = c.getContext('2d');
   for (k in PIDX) {
-    g.fillStyle = 'rgba(16,13,24,.85)'; g.fillRect(PIDX[k] * 5, 0, 5, 5);
+    g.fillStyle = 'rgba(16,13,24,.9)'; g.fillRect(PIDX[k] * PW, 0, PW, PW);
     g.fillStyle = STC[k];
-    for (r = 0; r < 3; r++) for (q = 0; q < 3; q++) if (PIP[k][r].charAt(q) === 'x') g.fillRect(PIDX[k] * 5 + 1 + q, 1 + r, 1, 1);
+    for (r = 0; r < 5; r++) for (q = 0; q < 5; q++) if (PIP[k][r].charAt(q) === 'x') g.fillRect(PIDX[k] * PW + 1 + q, 1 + r, 1, 1);
   }
   return (atlas = c);
 }
@@ -144,9 +155,9 @@ VP.fbPips = function (g, u, v, x0, top, w, t) {
   if (v.gFlash > 0) { v.gFlash -= 1 / 60; g.fillStyle = '#ffffff'; g.fillRect(x0, top + 2, w, 1); }      // 게이지가 깎이거나 찬 순간: 게이지 줄이 한 번 하얗게
   for (k in u.st) {
     i = PIDX[k];
-    if (i == null) { g.fillStyle = '#9fe8ec'; g.fillRect(x + 1, top - 5, 3, 3); }
-    else { A = A || pipAtlas(); g.drawImage(A, i * 5, 0, 5, 5, x, top - 6, 5, 5); }
-    x += 5; n++;
+    if (i == null) { g.fillStyle = '#9fe8ec'; g.fillRect(x + 2, top - 6, 3, 3); }
+    else { A = A || pipAtlas(); g.drawImage(A, i * PW, 0, PW, PW, x, top - 8, PW, PW); }
+    x += PW; n++;
     if ((k === 'burn' || k === 'poison') && !this.lite && !this.calmN && t - (v.stP || 0) > 0.9) {      // 타거나 중독된 몸에서 알갱이 하나 (한 프레임에 셋까지)
       if (this._spT !== t) { this._spT = t; this._spN = 0; }
       if (this._spN < 3) { this._spN++; v.stP = t + Math.random() * 0.4; this.burst(v.x, v.y - 0.2, [STC[k]], 1, { up: 14, grav: -8, spd: 5, life: 0.5, spread: 6 }); }
@@ -178,10 +189,12 @@ VP.fbTell = function (g, u, v, px, py, w, h, t) {
   for (i = 0; i < L.length; i++) { S = L[i]; if (u.gauge >= S.tick - 12 && !(u.cd && u.cd[S.id] > 0)) { hit = S; break; } }
   if (!hit) { v.tlOn = 0; return; }
   if (!v.tlOn) { v.tlOn = 1; ST.tell++; if (u.role === 'boss') this.sfx('tellTick'); }
-  var p = this.lite || this.calmN ? 0 : (Math.sin(t * 9 + v.bob) > 0 ? 1 : 0), cy = Math.round(py + h / 2), a = px - 3 + p, b = px + w + 2 - p;
-  g.fillStyle = hit.c; g.globalAlpha = 0.95;
-  g.fillRect(a, cy - 2, 1, 1); g.fillRect(a + 1, cy - 1, 1, 1); g.fillRect(a + 2, cy, 1, 1); g.fillRect(a + 1, cy + 1, 1, 1); g.fillRect(a, cy + 2, 1, 1);
-  g.fillRect(b, cy - 2, 1, 1); g.fillRect(b - 1, cy - 1, 1, 1); g.fillRect(b - 2, cy, 1, 1); g.fillRect(b - 1, cy + 1, 1, 1); g.fillRect(b, cy + 2, 1, 1);
+  // 들판 배율에서도 보이게: 한 줄짜리 꺾쇠(3×5)를 속이 찬 쐐기(4×7)로, 어두운 테를 둘러 밝은 땅에서도 읽힌다
+  var p = this.lite || this.calmN ? 0 : (Math.sin(t * 9 + v.bob) > 0 ? 1 : 0), cy = Math.round(py + h / 2), a = px - 5 + p, b = px + w + 4 - p, i2;
+  g.globalAlpha = 0.95; g.fillStyle = '#14101e';
+  for (i2 = 0; i2 < 5; i2++) { g.fillRect(a - 1 + i2, cy - 4 + i2, 2, 9 - i2 * 2); g.fillRect(b - i2, cy - 4 + i2, 2, 9 - i2 * 2); }
+  g.fillStyle = hit.c;
+  for (i2 = 0; i2 < 4; i2++) { g.fillRect(a + i2, cy - 3 + i2, 1, 7 - i2 * 2); g.fillRect(b - i2, cy - 3 + i2, 1, 7 - i2 * 2); }
   g.globalAlpha = 1;
 };
 // 소리를 낼지: 그 기술의 칸이나 쓴 자리가 화면 안일 때만 (들판의 먼 싸움 소리가 끊임없이 들리지 않게). 칸도 자리도 없으면 낸다

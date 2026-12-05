@@ -179,8 +179,8 @@ DS.playMark = function (z, save, sim) {
     else if (p.t === 'rest') { p.done = !!(pl && pl.rest[p.k]); p.label = '쉼터'; p.sub = ''; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.1; }
     else if (p.t === 'lair') { p.done = DS.fpDone(save, z.id, p.k); p.label = '소굴'; p.sub = ''; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.9; }
     else if (p.t === 'den') {
-      var here = !!(B && B.far && B.den === p && !B.u.dead);
-      p.boss = here ? B.u.name : ''; p.label = here ? B.u.name : '필드 보스의 터'; p.sub = here ? '필드 보스' : ''; p.state = here ? 'next' : 'lock'; p.lx = p.x; p.ly = p.y - 1.5;
+      var here = !!(B && B.far && B.den === p && !B.u.dead), out = !!(B && !B.far && B.den === p && !B.u.dead);      // out = 보스가 터에서 나와 맞서는 중: 표지를 걷는다 (보스 · 말풍선 · 숫자를 덮던 것)
+      p.boss = here ? B.u.name : ''; p.label = here ? B.u.name : out ? '' : '필드 보스의 터'; p.sub = here ? '필드 보스' : ''; p.state = here ? 'next' : 'lock'; p.lx = p.x; p.ly = p.y - 1.5;
     }
   });
 };

@@ -99,6 +99,14 @@ ul { list-style: none; }
 #quest { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; background: rgba(38, 34, 65, .92); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 4px; text-align: left; font-size: var(--fs-m); font-family: var(--f-11); }
 #quest span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #quest b { color: var(--ember); font-size: var(--fs-m); font-family: var(--f-11); white-space: nowrap; }
+#quest .qs { font-style: normal; white-space: nowrap; }      /* 쉼표 사이의 짧은 토막은 한 줄에 (game.js qSeg) */
+#quest.qfree .qs { white-space: normal; }      /* 한 줄에 못 들어가는 토막이 있으면 예전처럼 꺾는다 */
+html body #app#app #s-game #quest:has(.qs) { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 5px; padding-right: 6px; }      /* 글 칸을 17px 넓혀 「다음: 14. 가라앉은 마을,」까지 한 줄에 */
+html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
+@media (orientation: landscape) and (max-height: 560px) {      /* 가로: 목표 줄 칸을 넓히고(가주 칸은 세로 화면보다 여전히 넓다) 글자를 반 치수 줄여 시나리오 이름이 잘리지 않게 */
+  html body #app#app #s-game #top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+  html body #app#app #s-game #top #quest > span { font-size: 11.5px; }
+}
 #boss { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; padding: 5px 10px 5px; background: rgba(60, 14, 28, .9); border: 1px solid var(--blood2); border-radius: 4px; }
 #boss b { font-size: var(--fs-m); font-family: var(--f-11); color: #ffd0d6; white-space: nowrap; }
 #boss em { font-style: normal; font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5258,15 +5266,16 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 38px; height: 38px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 46px) 6px 74px 50px 50px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 40px) 4px 66px 46px 46px; }      /* 넷째 칸이 생긴 만큼 물건 · 부대 단추를 조금씩 줄여 기술 단추를 2.13 너비(80px)로 되돌린다 (이름이 한 글자로 잘리던 것) */
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) .act.item { width: 40px; height: 40px; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #acts .arow.it .act.item.x4 { grid-row: 1; grid-column: 5; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #sys::before { grid-row: 1; grid-column: 6; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bHunt { grid-row: 1; grid-column: 7; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bSpeed { grid-row: 1; grid-column: 8; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bPause { grid-row: 1; grid-column: 9; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden])::after { grid-row: 1; grid-column: 7; }
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 44px) 4px 66px 46px 46px; }
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 44px; height: 44px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 38px) 3px 58px 42px 42px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 38px; height: 38px; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #acts .arow.it .act.item.x4 { grid-column: 6; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #sys::before { grid-column: 7; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bHunt { grid-column: 8; }
@@ -5275,9 +5284,9 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 8; }
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 44px) 4px 66px 46px 46px; }
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 40px) 4px 60px 44px 44px; }
-  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 40px; height: 40px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 40px) 4px 62px 44px 44px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 38px) 3px 56px 42px 42px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 38px; height: 38px; }
 }
 html body #app#app#app #s-game #bot.dock .act.item.mbtn { --ic-a: #c9a66a; border-style: solid; }
 html body #app#app#app #s-game #bot.dock .act.item.mbtn.open { background: radial-gradient(circle at 50% 38%, #3a3020 0%, #1a140c 70%) padding-box, linear-gradient(180deg, #fff3c4, #dcb46a) border-box; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 0 12px rgba(240, 182, 74, .55); }
@@ -5287,7 +5296,8 @@ html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item { gr
 html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item > b.nm { display: block; position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); max-width: 66px; overflow: hidden; white-space: nowrap; font: 600 10.5px/1.1 var(--f-ui); letter-spacing: -.04em; color: #e9dcc0; text-shadow: 0 1px 0 #000; pointer-events: none; }
 html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item.off > b.nm { color: #8f8470; }
 @media (orientation: portrait) and (max-width: 379px) { html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { grid-template-columns: repeat(5, 60px); } }
-@media (orientation: landscape) and (max-height: 560px) { html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { left: auto; right: var(--gut-r, 12px); bottom: calc(100% + 30px); } }
+@media (orientation: landscape) and (max-height: 560px) { html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { left: auto; right: calc(var(--gut-r, 12px) + 70px); bottom: calc(100% + 30px); grid-template-columns: repeat(9, 60px); } }      /* 가로: 한 줄로 낮게 (작은 지도에 닿던 것), 삼합기 고리 왼쪽에 */
+@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) { #s-game #trioBtn { bottom: calc(var(--bot-h, 150px) + 10px + var(--tray-h, 0px)); } }      /* 세로: 판이 펴지면 고리가 판 위로 비켜 선다 (판의 오른쪽 칸을 덮던 것) */
 
 /* ═════════ 2.6.0 등급 테 (.gfr gN) — 사람이 보이는 모든 초상의 테두리 ═════════
    색은 DS.GRADES 에서 온다 (data.js DS.gradeVars → --g1…--g5). 테 색 = 그 사람의 등급, 맹주 = 같은 색 + 왕관 표(.lord), 빈 자리 = g0 점선.
@@ -5573,7 +5583,8 @@ html body #app#app #s-game .chip .cn.n3 b { font-size: 11px; letter-spacing: -.0
 .dexg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px; }
 .dexc { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; min-height: 104px; padding: 8px 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink2); text-align: center; }
 .dexc.on { border-color: #6f5c30; background: linear-gradient(180deg, rgba(240, 182, 74, .1), rgba(240, 182, 74, .02)); }
-.dexc.no { border-style: dashed; } .dexc.cur { box-shadow: 0 0 0 2px var(--ember); }
+.dexc.no { border-style: dashed; } .dexc.cur { box-shadow: 0 0 0 2px var(--ember); white-space: normal; align-items: normal; }      /* 공용 .cur(한 줄 · 가운데)이 고른 칸의 글을 한 줄로 늘여 칸 밖으로 밀던 것 */
+.dexmore { margin: -4px 0 8px; font-size: var(--fs-s); line-height: 1.4; color: var(--mute); }
 .dexc b { font-size: var(--fs-s); line-height: 1.25; word-break: keep-all; color: #f3d58a; } .dexc.no b { color: var(--dim); letter-spacing: .08em; }
 .dexc small { font-size: 10.5px; line-height: 1.25; color: var(--mute); word-break: keep-all; }
 .dexc .dexi { width: 40px; height: 40px; display: grid; place-items: center; }
@@ -6049,6 +6060,7 @@ html body #app#app .hkf .hkag.hot { color: #ffd2c6; background: rgba(110, 30, 22
 .maplg.fmlg .k { width: 9px; height: 9px; border-radius: 2px; border: 1px solid #14101e; }
 .maplg.fmlg .k.fme { background: #5fe0f5; } .maplg.fmlg .k.fgt { background: #f0b64a; transform: rotate(45deg); } .maplg.fmlg .k.fex { background: #14101e; border: 2px solid #efe6d0; }
 .maplg.fmlg .k.fsafe { background: #e9e4d6; } .maplg.fmlg .k.flow { background: #f6cf57; } .maplg.fmlg .k.frisk { background: #ff6b6b; }
+.maplg.fmlg .k.fgold { background: #ffd84a; box-shadow: inset 0 0 0 2px #ffd84a, inset 0 0 0 4px #fffbe0; } .maplg.fmlg .k.fpoi { background: #ff9fd6; width: 7px; height: 7px; }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px; }
 .fchips .chipbtn { min-height: 40px; padding: 0 12px; border: 2px solid var(--line); border-radius: 99px; background: var(--ink2); color: var(--bone); font-size: var(--fs-m); font-family: var(--f-11); font-weight: 700; }
 .fchips .chipbtn:active { background: var(--ink3); }
@@ -6057,7 +6069,8 @@ html body #app#app .hkf .hkag.hot { color: #ffd2c6; background: rgba(110, 30, 22
 .fchips .chipbtn.fpit { border-color: #7a5fc0; color: #d9c8ff; }
 .fchips .chipbtn.off { opacity: .55; border-style: dashed; }
 .hjump.mapj { padding-bottom: 8px; }
-.mz .mzleft { position: absolute; right: 2px; bottom: 2px; min-width: 15px; height: 15px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid var(--ember2); background: rgba(20, 16, 30, .9); color: var(--ember); font-style: normal; font-size: 10px; line-height: 1; font-weight: 700; pointer-events: none; }
+.mz .mzleft { position: absolute; right: -5px; top: -6px; z-index: 2; min-width: 15px; height: 15px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid var(--ember2); background: rgba(20, 16, 30, .9); color: var(--ember); font-style: normal; font-size: 10px; line-height: 1; font-weight: 700; pointer-events: none; }
+.mz .mzbty ~ .mzleft { right: auto; left: -5px; }      /* 수배 꼬리표와 한 구석에서 겹치지 않게 (권장 단 글자를 덮던 것은 칸 위쪽 구석으로 옮겼다) */
 .msl .mt.rk { border-style: solid; }
 .msl .mt.rk.risk { color: #ff8a9a; border-color: #b8505e; background: rgba(184, 80, 94, .14); }
 .msl .mt.rk.low { color: #f6cf57; border-color: #8a7440; background: rgba(240, 182, 74, .08); }
