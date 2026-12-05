@@ -224,11 +224,11 @@ DS.SKILLS = {
   // 아이템
 
   // ── 적 전용 ──
-  e_smash:  { name: '내려찍기', mp: 0, tick: 50, rng: [1, 1], tg: 'enemy', fx: 'slash', cd: 8, eff: [{ t: 'dmg', m: 1.5 }] },
-  e_fire:   { name: '화염구', mp: 0, tick: 55, rng: [1, 3], tg: 'tile', area: 'r1', fx: 'fire', cd: 9, eff: [{ t: 'dmg', m: 0.95, type: 'magic' }] },
-  e_heal:   { name: '암흑 치유', mp: 0, tick: 45, rng: [0, 3], tg: 'ally', fx: 'healDark', cd: 6, eff: [{ t: 'heal', m: 2.0 }] },
-  e_drain:  { name: '기운 빨기', mp: 0, tick: 50, rng: [1, 2], tg: 'enemy', fx: 'dark', cd: 7, eff: [{ t: 'dmg', m: 1.15, type: 'magic', drain: 0.5 }] },
-  e_poison: { name: '독침', mp: 0, tick: 45, rng: [1, 1], tg: 'enemy', fx: 'slash', cd: 8, eff: [{ t: 'dmg', m: 1.0 }, { t: 'status', s: 'poison', dur: 10, p: 3 }] },
+  e_smash:  { name: '내려찍기', mp: 0, tick: 50, rng: [1, 1], tg: 'enemy', fx: 'slash', cd: 8, mcd: 12, eff: [{ t: 'dmg', m: 1.5 }] },
+  e_fire:   { name: '화염구', mp: 0, tick: 55, rng: [1, 3], tg: 'tile', area: 'r1', fx: 'fire', cd: 9, mcd: 13, eff: [{ t: 'dmg', m: 0.95, type: 'magic' }] },
+  e_heal:   { name: '암흑 치유', mp: 0, tick: 45, rng: [0, 3], tg: 'ally', fx: 'healDark', cd: 6, mcd: 11, eff: [{ t: 'heal', m: 2.0 }] },
+  e_drain:  { name: '기운 빨기', mp: 0, tick: 50, rng: [1, 2], tg: 'enemy', fx: 'dark', cd: 7, mcd: 10, eff: [{ t: 'dmg', m: 1.15, type: 'magic', drain: 0.5 }] },
+  e_poison: { name: '독침', mp: 0, tick: 45, rng: [1, 1], tg: 'enemy', fx: 'slash', cd: 8, mcd: 14, eff: [{ t: 'dmg', m: 1.0 }, { t: 'status', s: 'poison', dur: 10, p: 3 }] },
   // ── 보스 (cast = 예고 후 발동) ──
   b_charge: { name: '짓밟는 돌격', tick: 50, tg: 'dir', len: 4, cast: 1.8, fx: 'thrust', cd: 10, eff: [{ t: 'dmg', m: 1.4 }, { t: 'knock', n: 1 }] },
   b_boulder:{ name: '바위 던지기', tick: 50, tg: 'unit', area: 'r1', cast: 2.2, fx: 'quake', cd: 10, eff: [{ t: 'dmg', m: 1.3 }, { t: 'status', s: 'slow', dur: 6 }] },
@@ -629,15 +629,15 @@ DS.ENEMIES = {
   goblin:    { name: '고블린', kind: 'inf', mt: 'foot', sprite: 'goblin',
                base: { hp: 30, atk: 11, def: 3, mag: 0, res: 2 }, grow: { hp: 3.4, atk: 1.1, def: 0.6, mag: 0, res: 0.4 }, spd: 10, mv: 1, rng: [1, 1], atk: 'melee', info: '떼로 몰려다니는 약탈자.' },
   gobArcher: { name: '고블린 궁수', kind: 'arc', mt: 'foot', sprite: 'gobArcher',
-               base: { hp: 24, atk: 10, def: 2, mag: 0, res: 2 }, grow: { hp: 2.8, atk: 1.05, def: 0.45, mag: 0, res: 0.4 }, spd: 10, mv: 1, rng: [2, 3], atk: 'arrow', info: '멀리서 쏜다.' },
+               base: { hp: 24, atk: 10, def: 2, mag: 0, res: 2 }, grow: { hp: 2.8, atk: 1.05, def: 0.45, mag: 0, res: 0.4 }, spd: 10, mv: 1, rng: [2, 3], atk: 'arrow', info: '멀리서 쏜다. 붙으면 약하다.' },
   wolf:      { name: '늑대', kind: 'beast', mt: 'foot', sprite: 'wolf',
-               base: { hp: 26, atk: 11, def: 2, mag: 0, res: 2 }, grow: { hp: 3.0, atk: 1.1, def: 0.45, mag: 0, res: 0.4 }, spd: 13, mv: 0.8, rng: [1, 1], atk: 'melee', info: '빠르다.' },
+               base: { hp: 26, atk: 11, def: 2, mag: 0, res: 2 }, grow: { hp: 3.0, atk: 1.1, def: 0.45, mag: 0, res: 0.4 }, spd: 13, mv: 0.8, rng: [1, 1], atk: 'melee', info: '빠르게 달려든다. 몸은 약하다.' },
   orc:       { name: '오크', kind: 'inf', mt: 'foot', sprite: 'orc', skills: ['e_smash'],
-               base: { hp: 48, atk: 13, def: 6, mag: 0, res: 2 }, grow: { hp: 4.8, atk: 1.2, def: 0.9, mag: 0, res: 0.4 }, spd: 8, mv: 1.2, rng: [1, 1], atk: 'melee', info: '느리지만 단단하다. 마법에 약하다.' },
+               base: { hp: 48, atk: 13, def: 6, mag: 0, res: 2 }, grow: { hp: 4.8, atk: 1.2, def: 0.9, mag: 0, res: 0.4 }, spd: 8, mv: 1.2, rng: [1, 1], atk: 'melee', info: '느리지만 단단하다. 크게 내려찍는다. 마법에 약하다.' },
   skeleton:  { name: '스켈레톤', kind: 'inf', mt: 'foot', sprite: 'skeleton', tags: ['undead'],
                base: { hp: 34, atk: 12, def: 5, mag: 0, res: 2 }, grow: { hp: 3.6, atk: 1.15, def: 0.85, mag: 0, res: 0.35 }, spd: 10, mv: 1, rng: [1, 1], atk: 'melee', info: '망자. 신성 공격에 약하다.' },
   skelArcher:{ name: '해골 궁수', kind: 'arc', mt: 'foot', sprite: 'skelArcher', tags: ['undead'],
-               base: { hp: 26, atk: 12, def: 3, mag: 0, res: 2 }, grow: { hp: 3.0, atk: 1.15, def: 0.55, mag: 0, res: 0.35 }, spd: 10, mv: 1, rng: [2, 4], atk: 'arrow', info: '망자 궁수.' },
+               base: { hp: 26, atk: 12, def: 3, mag: 0, res: 2 }, grow: { hp: 3.0, atk: 1.15, def: 0.55, mag: 0, res: 0.35 }, spd: 10, mv: 1, rng: [2, 4], atk: 'arrow', info: '망자 궁수. 신성 공격에 약하다.' },
   darkMage:  { name: '다크 메이지', kind: 'mage', mt: 'foot', sprite: 'darkMage', skills: ['e_fire'],
                base: { hp: 26, atk: 4, def: 2, mag: 14, res: 7 }, grow: { hp: 2.9, atk: 0.3, def: 0.4, mag: 1.3, res: 0.9 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '범위 화염을 쓴다. 뭉치지 말 것.' },
   harpy:     { name: '하피', kind: 'fly', mt: 'fly', sprite: 'harpy', tags: ['fly'],
@@ -655,9 +655,9 @@ DS.ENEMIES = {
   darkPriest:{ name: '암흑사제', kind: 'holy', mt: 'foot', sprite: 'darkPriest', skills: ['e_heal'],
                base: { hp: 28, atk: 3, def: 3, mag: 12, res: 8 }, grow: { hp: 3.0, atk: 0.2, def: 0.45, mag: 1.15, res: 1.0 }, spd: 11, mv: 1, rng: [1, 2], atk: 'bolt', dtype: 'magic', info: '적을 치료한다. 먼저 쓰러뜨려라.' },
   demon:     { name: '데몬', kind: 'inf', mt: 'foot', sprite: 'demon', tags: ['demon'], skills: ['e_smash'],
-               base: { hp: 54, atk: 16, def: 7, mag: 8, res: 8 }, grow: { hp: 5.1, atk: 1.4, def: 1.0, mag: 0.7, res: 0.9 }, spd: 11, mv: 1, rng: [1, 1], atk: 'melee', info: '지옥의 병사.' },
+               base: { hp: 54, atk: 16, def: 7, mag: 8, res: 8 }, grow: { hp: 5.1, atk: 1.4, def: 1.0, mag: 0.7, res: 0.9 }, spd: 11, mv: 1, rng: [1, 1], atk: 'melee', info: '지옥의 병사. 크게 내려찍는다. 신성 공격에 약하다.' },
   gargoyle:  { name: '가고일', kind: 'fly', mt: 'fly', sprite: 'gargoyle', tags: ['fly', 'demon'],
-               base: { hp: 42, atk: 13, def: 9, mag: 0, res: 5 }, grow: { hp: 4.2, atk: 1.2, def: 1.15, mag: 0, res: 0.6 }, spd: 10, mv: 0.85, rng: [1, 1], atk: 'melee', info: '단단한 석상 악마.' },
+               base: { hp: 42, atk: 13, def: 9, mag: 0, res: 5 }, grow: { hp: 4.2, atk: 1.2, def: 1.15, mag: 0, res: 0.6 }, spd: 10, mv: 0.85, rng: [1, 1], atk: 'melee', info: '단단한 석상 악마. 날아다닌다. 화살에 약하다.' },
   salamander:{ name: '샐러맨더', kind: 'beast', mt: 'foot', sprite: 'salamander', tags: ['fire'], passive: 'fireborn',
                base: { hp: 36, atk: 13, def: 4, mag: 6, res: 6 }, grow: { hp: 3.8, atk: 1.2, def: 0.7, mag: 0.5, res: 0.7 }, spd: 11, mv: 1, rng: [1, 1], atk: 'melee', info: '용암 위를 걸어 다닌다.' },
   soldier:   { name: '제국 병사', kind: 'inf', mt: 'foot', sprite: 'soldier',
@@ -667,9 +667,9 @@ DS.ENEMIES = {
   mummy:     { name: '머미', kind: 'inf', mt: 'foot', sprite: 'mummy', tags: ['undead'], skills: ['e_poison'],
                base: { hp: 44, atk: 13, def: 6, mag: 0, res: 3 }, grow: { hp: 4.5, atk: 1.2, def: 0.9, mag: 0, res: 0.4 }, spd: 9, mv: 1.1, rng: [1, 1], atk: 'melee', info: '사막의 망자. 독을 옮긴다.' },
   scorpion:  { name: '스콜피온', kind: 'beast', mt: 'foot', sprite: 'scorpion', skills: ['e_poison'],
-               base: { hp: 34, atk: 13, def: 7, mag: 0, res: 3 }, grow: { hp: 3.6, atk: 1.2, def: 1.0, mag: 0, res: 0.4 }, spd: 11, mv: 0.9, rng: [1, 1], atk: 'melee', info: '단단한 껍질과 독침.' },
+               base: { hp: 34, atk: 13, def: 7, mag: 0, res: 3 }, grow: { hp: 3.6, atk: 1.2, def: 1.0, mag: 0, res: 0.4 }, spd: 11, mv: 0.9, rng: [1, 1], atk: 'melee', info: '단단한 껍질과 독침. 독이 오래 간다.' },
   iceGolem:  { name: '아이스 골렘', kind: 'giant', mt: 'foot', sprite: 'iceGolem', skills: ['e_smash'],
-               base: { hp: 70, atk: 14, def: 10, mag: 0, res: 6 }, grow: { hp: 6.4, atk: 1.25, def: 1.4, mag: 0, res: 0.6 }, spd: 7, mv: 1.4, rng: [1, 1], atk: 'melee', info: '얼음 몸. 불에 약하다.' }
+               base: { hp: 70, atk: 14, def: 10, mag: 0, res: 6 }, grow: { hp: 6.4, atk: 1.25, def: 1.4, mag: 0, res: 0.6 }, spd: 7, mv: 1.4, rng: [1, 1], atk: 'melee', info: '얼음 몸. 단단하지만 느리다. 마법으로 부숴라.' }
 };
 
 // ───────── 보스 ─────────
