@@ -65,12 +65,28 @@ THEMES.isle = th({ b: '#e3d6a4', d: '#cfc08a', l: '#f0e6bc', hill: '#8ccf8a', hi
 // 평지의 잔장식: 꽃(풀밭) · 자갈(모래·바위땅) · 뼈와 금(어두운 땅) · 얼음 결정(눈)
 var DECO = { grass: 1, meadow: 1, highland: 1, lake: 1, jungle: 1, ruins: 1, isle: 2, coast: 2, desert: 2, tomb: 2, canyon: 2, sky: 2, moon: 2, war: 3, swamp: 3, styx: 3, nether: 3, lava: 3, rot: 3, plague: 3, blood: 3, volcano: 3, palace: 3, snow: 4 };
 for (var tk in THEMES) { THEMES[tk].name = tk; THEMES[tk].deco = DECO[tk] || 0; }
+// 2.14 gfx: 땅마다 다른 잔소품과 나무 꼴. PROPS = 평지에 드문드문 놓이는 것, TREES = 숲 칸의 나무 (0 둥근 · 1 큰+어린 · 2 침엽 · 3 야자 · 4 잎 진 · 5 수정 · 6 선인장 · 7 불탄)
+var PROPS = {
+  grass: ['flower', 'flower', 'tuft', 'bush', 'rock'], meadow: ['flower', 'tuft', 'tuft', 'reed', 'rock'], lake: ['flower', 'tuft', 'reed', 'bush'], highland: ['rock', 'rock', 'heather', 'heather', 'tuft'],
+  ruins: ['flower', 'rock', 'tuft', 'rock'], jungle: ['bush', 'bush', 'flower', 'mush', 'tuft'], coast: ['shell', 'pebble', 'star', 'drift'], isle: ['shell', 'star', 'drift', 'pebble'],
+  desert: ['cactus', 'skull', 'ripple', 'ripple', 'drybush', 'pebble'], tomb: ['skull', 'pot', 'pebble', 'ripple'], canyon: ['drybush', 'rock', 'pebble'], sky: ['pebble'], moon: ['crater', 'crater', 'pebble', 'rock'],
+  war: ['arrow', 'helm', 'bone', 'crack'], swamp: ['reed', 'mush', 'puddle', 'bone'], styx: ['grave', 'reed', 'twig', 'bone', 'puddle'], nether: ['crystal', 'rune', 'crack', 'bone'], palace: ['crystal', 'rune'],
+  lava: ['shard', 'vent', 'embers', 'bone'], blood: ['stump', 'ashpile', 'embers', 'bone'], volcano: ['shard', 'embers', 'vent'], rot: ['mush', 'puddle', 'bone', 'twig'], plague: ['bone', 'mush', 'puddle', 'grave'],
+  snow: ['icex', 'snowmound', 'rock']
+};
+var TREES = {
+  grass: [0, 1, 2], meadow: [0, 1, 0], lake: [0, 1, 2], highland: [2, 0, 2], ruins: [0, 1, 2], jungle: [0, 3, 1, 0], coast: [3, 0, 3], isle: [3, 3, 0], desert: [6, 6, 3], tomb: [3, 6, 4], canyon: [4, 6, 0], sky: [0, 1, 2], moon: [5, 4, 4],
+  war: [4, 0, 2], swamp: [4, 0, 4], styx: [4, 4, 2], nether: [5, 5, 4], palace: [5, 5, 0], lava: [7, 7, 4], blood: [7, 4, 7], volcano: [7, 4, 7], rot: [4, 4, 0], plague: [4, 4, 0], snow: [2, 2, 2]
+};
+var TALLK = { forest: 1, hill: 1, mount: 1, pillar: 1 };
 DS.THEMES = THEMES;
 // ── 2.6 계절: 달력(age.js DS.calNow)의 계절이 온화한 땅(풀밭 · 평원 · 호숫가 · 고원 · 옛터)의 빛깔을 바꾼다 ──
 //   봄 = 그대로 · 여름 = 조금 짙은 풀 · 가을 = 누런 풀과 단풍 든 나무 · 겨울 = 서리 앉은 풀과 눈 얹힌 나무. 바닷가 · 섬은 땅은 그대로 두고 지붕의 눈 · 공기만 (view.js).
 //   m.season (0 봄 ~ 3 겨울) 이 없으면 예전 그대로. DS.seasonNow() = 지금 계절 (저장이 없으면 null)
 var SEASON_OK = { grass: 1, meadow: 1, lake: 1, highland: 1, ruins: 1 }, SEASON_SOFT = { coast: 1, isle: 1 }, seasonC = {};
-function mix(a, b, f) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), r = Math.round((x >> 16) + ((y >> 16) - (x >> 16)) * f), g = Math.round(((x >> 8) & 255) + (((y >> 8) & 255) - ((x >> 8) & 255)) * f), bl = Math.round((x & 255) + ((y & 255) - (x & 255)) * f); return '#' + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1); }
+var mixC = {};
+function mix(a, b, f) { var mk = a + b + f, mv = mixC[mk]; return mv || (mixC[mk] = mix0(a, b, f)); }
+function mix0(a, b, f) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), r = Math.round((x >> 16) + ((y >> 16) - (x >> 16)) * f), g = Math.round(((x >> 8) & 255) + (((y >> 8) & 255) - ((x >> 8) & 255)) * f), bl = Math.round((x & 255) + ((y & 255) - (x & 255)) * f); return '#' + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1); }
 function palOf(m) {
   var th = THEMES[m.theme] ? m.theme : 'grass', T = THEMES[th], se = m.season;
   if (!(se >= 1 && se <= 3) || !SEASON_OK[th]) return T;
@@ -81,7 +97,7 @@ function palOf(m) {
     o.tree = mix(T.tree, '#c2622a', 0.72); o.treeL = mix(T.treeL, '#eaa23c', 0.78); o.treeD = mix(T.treeD, '#7a3418', 0.6); }
   else { o.b = mix(T.b, '#dfe8f0', 0.4); o.d = mix(T.d, '#c5d2df', 0.4); o.l = mix(T.l, '#f4f8fb', 0.5); o.hill = mix(T.hill, '#f4f8fb', 0.6); o.hillD = mix(T.hillD, '#a9bccd', 0.4);
     o.tree = mix(T.tree, '#4a7a6a', 0.6); o.treeL = mix(T.treeL, '#eef5f8', 0.85); o.treeD = mix(T.treeD, '#2c5246', 0.5); o.road = mix(T.road, '#d6d2cc', 0.3); o.roadD = mix(T.roadD, '#b8b2aa', 0.3);
-    o.water = mix(T.water, '#8fc3dc', 0.3); o.waterL = mix(T.waterL, '#e9f7fd', 0.35); o.deco = 0; }
+    o.water = mix(T.water, '#8fc3dc', 0.3); o.waterL = mix(T.waterL, '#e9f7fd', 0.35); o.deco = 0; o.winter = 1; }
   return (seasonC[key] = o);
 }
 DS.seasonNow = function () { try { var s = DS.G && DS.G.save; return s && DS.calNow ? DS.calNow(s).season : null; } catch (e) { return null; } };
@@ -92,7 +108,9 @@ function hash(x, y, s) {
   h = (h ^ (h >>> 13)) * 1274126177 | 0;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-function shade(hex, f) {   // f<0 어둡게, f>0 밝게
+var shC = {};
+function shade(hex, f) { var sk = hex + '|' + f, sv = shC[sk]; return sv || (shC[sk] = shade0(hex, f)); }      // 2.14 gfx: 칸마다 같은 색을 다시 셈하지 않는다
+function shade0(hex, f) {   // f<0 어둡게, f>0 밝게
   var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   function c(v) { return Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); }
   return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')';
@@ -102,21 +120,21 @@ DS.shade = shade;
 function chk(hex, f) { var n = parseInt(hex.slice(1), 16), L = ((n >> 16) * 30 + ((n >> 8) & 255) * 59 + (n & 255) * 11) / 100; return shade(hex, L < 120 ? f * 0.5 : f); }
 
 // 16×16 타일 한 장 그리기
-function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
-  var ox = tx * 16, oy = ty * 16, i, x, y, r, c;
-  function px(x, y, c) { g.fillStyle = c; g.fillRect(ox + x, oy + y, 1, 1); }
-  function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(ox + x, oy + y, w, h); }
+function paintTile(g, kind, T, tx, ty, seed, frame, nb, tall) {
+  var ox = tx * 16, oy = ty * 16, i, x, y, r, c, fs0 = null;
+  function px(x, y, c) { if (c !== fs0) { g.fillStyle = c; fs0 = c; } g.fillRect(ox + x, oy + y, 1, 1); }
+  function rect(x, y, w, h, c) { if (c !== fs0) { g.fillStyle = c; fs0 = c; } g.fillRect(ox + x, oy + y, w, h); }
   function rnd(n) { return hash(tx * 31 + n, ty * 17 + n * 7, seed + n); }
   function ground(base, dk, lt) {
-    rect(0, 0, 16, 16, ((tx + ty) & 1) ? base : chk(base, 0.035));
-    for (i = 0; i < 7; i++) px(Math.floor(rnd(i) * 16), Math.floor(rnd(i + 40) * 16), dk);
-    for (i = 0; i < 4; i++) px(Math.floor(rnd(i + 80) * 16), Math.floor(rnd(i + 120) * 16), lt);
+    rect(0, 0, 16, 16, base);      // 2.14 gfx: 바둑판 무늬를 걷었다 (칸 눈금은 빛 굽기의 모서리 점이 맡는다)
+    for (i = 0; i < 4; i++) px(Math.floor(rnd(i) * 16), Math.floor(rnd(i + 40) * 16), dk);      // 2.14 gfx: 잔점을 줄였다 (칸 모서리 눈금이 묻히지 않게)
+    for (i = 0; i < 3; i++) px(Math.floor(rnd(i + 80) * 16), Math.floor(rnd(i + 120) * 16), lt);
   }
   function joins(k) { return k === 'road' || k === 'bridge' || k === null; }      // 길이 이어지는 이웃 (지도 밖 포함)
   // 둥근 수관: 왼쪽 위가 밝고 오른쪽·아래가 어둡다, 아래쪽에 짙은 테두리
   function blob(bx, by, br, sq, cm, cl, cd, co) {
     for (var yy = Math.floor(by - br - 1); yy <= by + br + 1; yy++) for (var xx = Math.floor(bx - br - 1); xx <= bx + br + 1; xx++) {
-      if (xx < 0 || xx > 15 || yy < 0 || yy > 15) continue;
+      if (xx < -3 || xx > 18 || yy < -9 || yy > 15) continue;      // 2.14 gfx: 수관은 윗칸 · 옆칸으로 조금 넘친다
       var rr2 = Math.sqrt((xx - bx) * (xx - bx) + (yy - by) * (yy - by) * sq);
       if (rr2 <= br) px(xx, yy, (xx < bx + 0.5 && yy < by && rr2 < br * 0.7) ? cl : (yy > by + br * 0.45 || xx > bx + br * 0.65 ? cd : cm));
       else if (rr2 <= br + 0.9 && yy > by - 1) px(xx, yy, co);
@@ -124,7 +142,7 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
   }
   // 둔덕: 위는 밝고 아랫단은 짙다, 발치에 그늘
   function mound(mx, my, rx, ry) {
-    for (var yy = 2; yy < 15; yy++) for (var xx = 0; xx < 16; xx++) {
+    for (var yy = -4; yy < 16; yy++) for (var xx = -3; xx < 19; xx++) {
       var ex = (xx - mx) / rx, ey = (yy - my) / ry, e = ex * ex + ey * ey;
       if (e <= 1) px(xx, yy, yy >= my + ry * 0.62 ? T.hillD : (ey < -0.35 ? shade(T.hill, 0.18) : T.hill));
       else if (e <= 1.4 && yy > my + ry * 0.55) px(xx, yy, shade(T.hillD, -0.3));
@@ -143,12 +161,45 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
       ground(T.b, T.d, T.l);
       if (rnd(200) > 0.6) { x = 2 + Math.floor(rnd(201) * 11); y = 3 + Math.floor(rnd(202) * 10); px(x, y, T.l); px(x + 1, y - 1, T.l); px(x + 2, y, T.l); }
       r = rnd(210);
-      if (r > 0.86 && T.deco) {      // 드문드문 잔장식 — 같은 무늬가 줄지어 보이지 않게
-        x = 2 + Math.floor(rnd(211) * 10); y = 3 + Math.floor(rnd(212) * 9);
-        if (T.deco === 1) { c = ["#ffffff", "#ffe27a", "#ff9db5", "#c9b6ff"][Math.floor(rnd(213) * 4)]; px(x, y, c); px(x + 1, y + 1, T.d); if (r > 0.93) { px(x + 4, y + 2, c); px(x + 4, y + 3, T.d); px(x + 2, y + 4, c); } }
-        else if (T.deco === 2) { rect(x, y, 2, 1, T.rock); px(x, y - 1, T.rockL); px(x + 2, y, T.rockD); if (r > 0.93) { px(x + 5, y + 3, T.rockL); px(x + 6, y + 3, T.rockD); } }
-        else if (T.deco === 3) { if (r > 0.94) { rect(x, y, 3, 2, shade(T.l, 0.45)); px(x, y + 1, T.d); px(x + 2, y + 1, T.d); px(x + 1, y + 2, shade(T.l, 0.45)); } else { px(x, y, shade(T.d, -0.3)); px(x + 1, y + 1, shade(T.d, -0.3)); px(x + 2, y + 1, shade(T.d, -0.3)); px(x + 3, y + 2, shade(T.d, -0.3)); } }
-        else { px(x, y, "#ffffff"); px(x - 1, y, T.d); px(x + 1, y, T.d); px(x, y - 1, T.d); px(x, y + 1, T.d); }
+      var pl = T.winter ? PROPS.snow : PROPS[T.name];
+      if (r > 0.84 && pl && (T.deco || T.winter)) {      // 2.14 gfx: 땅마다 다른 잔소품 — 같은 무늬가 줄지어 보이지 않게 드문드문
+        x = 2 + Math.floor(rnd(211) * 9); y = 4 + Math.floor(rnd(212) * 7);
+        var big = r > 0.93, dkc = shade(T.d, -0.3);
+        switch (pl[Math.floor(rnd(214) * pl.length)]) {
+          case 'flower': c = ["#ffffff", "#ffe27a", "#ff9db5", "#c9b6ff"][Math.floor(rnd(213) * 4)]; px(x, y, c); px(x + 1, y + 1, T.d); if (big) { px(x + 4, y + 2, c); px(x + 4, y + 3, T.d); px(x + 2, y + 4, c); } break;
+          case 'pebble': rect(x, y, 2, 1, T.rock); px(x, y - 1, T.rockL); px(x + 2, y, T.rockD); if (big) { px(x + 5, y + 3, T.rockL); px(x + 6, y + 3, T.rockD); } break;
+          case 'bone': if (big) { rect(x, y, 3, 2, shade(T.l, 0.45)); px(x, y + 1, T.d); px(x + 2, y + 1, T.d); px(x + 1, y + 2, shade(T.l, 0.45)); } else { c = shade(T.l, 0.4); rect(x, y, 4, 1, c); px(x - 1, y - 1, c); px(x - 1, y + 1, c); px(x + 4, y - 1, c); px(x + 4, y + 1, c); } break;
+          case 'crack': px(x, y, dkc); px(x + 1, y + 1, dkc); px(x + 2, y + 1, dkc); px(x + 3, y + 2, dkc); if (big) { px(x + 4, y + 2, dkc); px(x + 2, y + 2, dkc); px(x + 2, y + 3, dkc); } break;
+          case 'icex': px(x, y, "#ffffff"); px(x - 1, y, T.d); px(x + 1, y, T.d); px(x, y - 1, T.d); px(x, y + 1, T.d); break;
+          case 'tuft': rect(x, y, 1, 3, T.l); rect(x + 2, y - 1, 1, 4, T.l); rect(x + 4, y + 1, 1, 2, T.l); px(x + 1, y + 3, T.d); px(x + 3, y + 3, T.d); break;
+          case 'bush': rect(x, y + 4, 6, 1, dkc); blob(x + 2.5, y + 1.5, 2.6, 1.3, T.tree, T.treeL, T.treeD, shade(T.treeD, -0.35)); break;
+          case 'rock': rect(x, y + 4, 6, 1, dkc); rect(x, y + 1, 6, 3, T.rock); rect(x + 1, y, 4, 1, T.rockL); rect(x, y + 1, 2, 1, T.rockL); rect(x + 4, y + 2, 2, 2, T.rockD); if (big) { rect(x + 6, y + 3, 2, 1, T.rock); px(x + 6, y + 2, T.rockL); } break;
+          case 'heather': c = big ? '#d6a8e0' : '#b48ad0'; px(x, y + 1, c); px(x + 2, y, c); px(x + 3, y + 2, c); px(x + 5, y + 1, c); px(x + 1, y + 3, c); rect(x + 1, y + 2, 1, 1, T.d); rect(x + 3, y + 3, 2, 1, T.d); px(x + 4, y, T.l); break;
+          case 'reed': for (i = 0; i < 3; i++) { rect(x + i * 2, y - (i & 1), 1, 5 + (i & 1), T.reed); px(x + i * 2, y - 1 - (i & 1), i === 1 ? '#8a6a3a' : shade(T.reed, 0.3)); } px(x + 1, y + 5, T.d); px(x + 3, y + 5, T.d); break;
+          case 'shell': rect(x, y, 2, 2, '#fbe3d6'); px(x, y, '#ffffff'); px(x + 1, y + 1, '#e8b0a0'); px(x + 2, y + 2, T.d); if (big) { px(x + 5, y + 3, '#fbe3d6'); px(x + 6, y + 4, T.d); } break;
+          case 'star': c = '#f0925a'; rect(x, y + 1, 3, 1, c); rect(x + 1, y, 1, 3, c); px(x + 1, y + 1, '#ffc08a'); px(x + 3, y + 3, T.d); break;
+          case 'drift': rect(x, y, 6, 1, '#8a6a4a'); px(x + 1, y - 1, '#a8855e'); px(x + 4, y - 1, '#8a6a4a'); rect(x + 1, y + 1, 5, 1, T.d); break;
+          case 'cactus': rect(x + 2, y - 2, 2, 7, T.tree); rect(x + 2, y - 2, 1, 7, T.treeL); rect(x, y, 1, 3, T.tree); px(x + 1, y + 2, T.tree); rect(x + 5, y - 1, 1, 3, T.tree); px(x + 4, y + 1, T.tree); rect(x + 1, y + 5, 5, 1, dkc); if (big) px(x + 2, y - 3, '#ff9db5'); break;
+          case 'skull': c = '#efe6d0'; rect(x, y, 4, 3, c); rect(x + 1, y + 3, 2, 1, c); px(x + 1, y + 1, '#3a3030'); px(x + 3, y + 1, '#3a3030'); px(x, y, '#ffffff'); rect(x, y + 4, 5, 1, dkc); if (big) { rect(x + 5, y + 2, 3, 1, c); px(x + 8, y + 1, c); px(x + 8, y + 3, c); } break;
+          case 'ripple': rect(x, y, 7, 1, T.d); rect(x + 1, y - 1, 5, 1, T.l); rect(x + 3, y + 3, 6, 1, T.d); rect(x + 4, y + 2, 4, 1, T.l); break;
+          case 'drybush': c = '#8a6a3a'; px(x + 2, y + 3, c); px(x + 2, y + 2, c); px(x + 1, y + 1, c); px(x, y, c); px(x + 3, y + 1, c); px(x + 4, y, c); px(x + 2, y, c); px(x + 5, y + 2, c); rect(x + 1, y + 4, 4, 1, dkc); break;
+          case 'grave': rect(x, y - 1, 4, 6, T.rock); rect(x + 1, y - 2, 2, 1, T.rock); rect(x, y - 1, 1, 6, T.rockL); px(x + 1, y - 2, T.rockL); rect(x + 3, y, 1, 5, T.rockD); px(x + 2, y, T.rockD); rect(x + 1, y + 1, 3, 1, T.rockD); px(x + 2, y + 2, T.rockD); rect(x - 1, y + 5, 7, 1, dkc); break;
+          case 'twig': c = T.trunk; px(x, y + 3, c); px(x + 1, y + 2, c); px(x + 2, y + 2, c); px(x + 3, y + 1, c); px(x + 4, y, c); px(x + 2, y + 1, c); px(x + 2, y, c); px(x + 5, y + 1, c); break;
+          case 'mush': rect(x, y, 4, 2, '#d8b8a0'); rect(x + 1, y - 1, 2, 1, '#e8cdb8'); px(x + 1, y, '#f6ece0'); rect(x + 1, y + 2, 2, 2, '#efe6d0'); rect(x, y + 4, 4, 1, dkc); if (big) { rect(x + 5, y + 2, 2, 1, '#d8b8a0'); px(x + 5, y + 3, '#efe6d0'); } break;
+          case 'puddle': c = mix(T.b, T.waterD, 0.55); rect(x, y, 7, 2, c); rect(x + 1, y - 1, 5, 1, c); rect(x + 1, y + 2, 5, 1, c); px(x + 2, y, mix(c, '#ffffff', 0.3)); px(x + 3, y, mix(c, '#ffffff', 0.3)); break;
+          case 'crystal': rect(x + 1, y - 2, 2, 7, T.snow); rect(x + 1, y - 2, 1, 7, mix(T.snow, '#ffffff', 0.5)); px(x + 1, y - 3, mix(T.snow, '#ffffff', 0.5)); rect(x + 3, y + 1, 1, 4, T.treeL); if (big) { rect(x + 4, y + 2, 2, 3, T.snow); px(x + 4, y + 1, mix(T.snow, '#ffffff', 0.5)); } rect(x, y + 5, 6, 1, dkc); break;
+          case 'rune': rect(x, y, 5, 4, T.rockD); rect(x, y, 5, 1, T.rockL); rect(x, y + 4, 6, 1, dkc); px(x + 1, y + 2, T.snow); px(x + 3, y + 2, T.snow); px(x + 2, y + 1, mix(T.snow, '#ffffff', 0.5)); break;
+          case 'stump': rect(x, y, 4, 3, '#2a1c1c'); rect(x, y, 4, 1, '#54403a'); px(x + 1, y, '#6a5048'); rect(x, y + 3, 5, 1, dkc); if (big) px(x + 2, y + 1, '#ff9a3c'); break;
+          case 'ashpile': c = shade(T.l, 0.3); rect(x, y + 1, 6, 2, c); rect(x + 1, y, 3, 1, c); px(x + 2, y, shade(T.l, 0.5)); px(x + 4, y + 2, T.d); px(x + 1, y + 2, T.d); break;
+          case 'embers': px(x, y, dkc); px(x + 1, y + 1, dkc); px(x + 2, y + 1, '#ff7a2a'); px(x + 3, y + 2, dkc); px(x + 4, y + 2, '#ffd75e'); px(x + 5, y + 3, dkc); if (big) { px(x + 2, y + 2, dkc); px(x + 2, y + 3, '#ff7a2a'); } break;
+          case 'shard': c = '#1c1418'; for (i = 0; i < 6; i++) rect(x + 2 - (i >> 1), y - 1 + i, 1 + (i >> 1) * 2 - (i > 3 ? 0 : 0), 1, c); rect(x + 2, y - 1, 1, 4, '#8a7a86'); px(x + 1, y + 3, '#5a4c56'); rect(x - 1, y + 5, 7, 1, dkc); break;
+          case 'vent': rect(x, y, 6, 3, '#1a0c0c'); rect(x + 1, y - 1, 4, 1, '#1a0c0c'); rect(x + 1, y + 1, 4, 1, '#ff7a2a'); px(x + 2, y + 1, '#ffd75e'); px(x + 3, y - 3, shade(T.l, 0.3)); break;
+          case 'arrow': c = '#8a7a58'; px(x, y + 4, c); px(x + 1, y + 3, c); px(x + 2, y + 2, c); px(x + 3, y + 1, c); px(x + 4, y, '#e0525e'); px(x + 5, y, '#e0525e'); px(x + 4, y - 1, '#e0525e'); px(x + 1, y + 5, dkc); break;
+          case 'helm': rect(x, y + 1, 4, 3, '#8f9ab3'); rect(x + 1, y, 2, 1, '#8f9ab3'); px(x + 1, y + 1, '#c9d2e4'); rect(x, y + 3, 4, 1, '#5a6478'); rect(x, y + 4, 5, 1, dkc); break;
+          case 'snowmound': rect(x, y + 1, 6, 2, '#ffffff'); rect(x + 1, y, 4, 1, '#ffffff'); rect(x + 1, y + 3, 6, 1, T.d); break;
+          case 'crater': rect(x + 1, y, 4, 1, T.d); rect(x, y + 1, 1, 2, T.d); rect(x + 5, y + 1, 1, 2, T.l); rect(x + 1, y + 3, 4, 1, T.l); break;
+          case 'pot': c = '#b06a4a'; rect(x, y + 1, 4, 4, c); rect(x + 1, y, 2, 1, '#d08a66'); px(x, y + 1, '#d08a66'); px(x + 3, y + 1, T.b); px(x + 3, y + 2, '#7a4630'); rect(x, y + 5, 5, 1, dkc); break;
+        }
       }
       break;
     case 'road':
@@ -168,57 +219,81 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
       if (rr && rd) { rect(14, 15, 2, 1, T.b); px(15, 14, T.b); px(13, 15, eg); px(14, 14, eg); px(15, 13, eg); }
       break;
     case 'forest':
-      ground(T.b, T.d, T.l);
-      var fv = Math.floor(rnd(220) * 3), fo = shade(T.treeD, -0.35);
-      // 이웃 숲 쪽으로 낮은 덤불을 먼저 깔아 수관을 잇는다
-      if (nb.l === 'forest') { blob(-0.5, 9, 3.4, 1.2, T.treeD, T.treeD, T.treeD, fo); }
-      if (nb.r === 'forest') { blob(15.5, 9, 3.4, 1.2, T.tree, T.tree, T.treeD, fo); }
+      if (!tall) { ground(T.b, T.d, T.l); break; }      // 2.14 gfx: 키 큰 것은 둘째 차례에 — 윗칸을 조금 덮어 숲이 겹쳐 보인다
+      var tl = TREES[T.name] || TREES.grass, fv = tl[Math.floor(rnd(220) * tl.length)], fo = shade(T.treeD, -0.35), jx = Math.floor(rnd(221) * 3) - 1, bs = shade(T.d, -0.25);
+      // 이웃 숲 쪽으로 낮은 덤불을 먼저 깔아 수관을 잇는다 (잎이 없는 나무는 빼고)
+      if (fv < 3) { if (nb.l === 'forest') { blob(-0.5, 9, 3.4, 1.2, T.treeD, T.treeD, T.treeD, fo); } if (nb.r === 'forest') { blob(15.5, 9, 3.4, 1.2, T.tree, T.tree, T.treeD, fo); } }
       if (fv === 0) {      // 둥근 큰 나무
-        rect(4, 13, 9, 2, shade(T.d, -0.25)); rect(7, 10, 2, 4, T.trunk);
-        blob(7.5, 6, 5.2, 1.25, T.tree, T.treeL, T.treeD, fo);
-        px(5, 4, shade(T.treeL, 0.25)); px(6, 3, shade(T.treeL, 0.25));
+        rect(4, 13, 9, 2, bs); rect(7 + jx, 8, 2, 6, T.trunk);
+        blob(7.5 + jx, 3, 5.7, 1.2, T.tree, T.treeL, T.treeD, fo);
+        px(5 + jx, 1, shade(T.treeL, 0.25)); px(6 + jx, 0, shade(T.treeL, 0.25));
       } else if (fv === 1) {      // 키 큰 나무와 어린 나무
-        rect(2, 13, 12, 2, shade(T.d, -0.25)); rect(5, 9, 2, 5, T.trunk); rect(11, 11, 1, 3, T.trunk);
+        rect(2, 13, 12, 2, bs); rect(5, 7, 2, 7, T.trunk); rect(11, 11, 1, 3, T.trunk);
         blob(11.5, 9.5, 3, 1.2, T.tree, T.treeL, T.treeD, fo);
-        blob(5.5, 5.5, 4.6, 1.3, T.tree, T.treeL, T.treeD, fo);
-        px(4, 3, shade(T.treeL, 0.25));
-      } else {      // 뾰족한 침엽수
-        rect(4, 13, 9, 2, shade(T.d, -0.25)); rect(7, 11, 2, 3, T.trunk);
-        for (y = 0; y < 12; y++) { var fw = 1 + Math.floor(y * 0.5) + (y % 4 === 3 ? 1 : 0); for (x = 8 - fw; x < 8 + fw; x++) px(x, y + 1, x < 7 && y % 4 < 2 ? T.treeL : (x > 8 || y % 4 === 3 ? T.treeD : T.tree)); px(8 - fw - 1, y + 1, fo); px(8 + fw, y + 1, fo); }
-        px(7, 0, fo); px(8, 0, fo);
+        blob(5.5, 2, 4.9, 1.25, T.tree, T.treeL, T.treeD, fo);
+        px(4, -1, shade(T.treeL, 0.25));
+      } else if (fv === 2) {      // 뾰족한 침엽수
+        rect(4, 13, 9, 2, bs); rect(7 + jx, 11, 2, 3, T.trunk);
+        for (y = 0; y < 15; y++) { var fw = 1 + Math.floor(y * 0.42) + (y % 4 === 3 ? 1 : 0), cxp = 8 + jx; for (x = cxp - fw; x < cxp + fw; x++) px(x, y - 3, x < cxp - 1 && y % 4 < 2 ? T.treeL : (x > cxp || y % 4 === 3 ? T.treeD : T.tree)); px(cxp - fw - 1, y - 3, fo); px(cxp + fw, y - 3, fo); }
+        px(7 + jx, -4, fo); px(8 + jx, -4, fo);
+      } else if (fv === 3) {      // 야자나무
+        rect(5, 13, 8, 2, bs);
+        for (y = 1; y < 14; y++) { x = 8 + jx - (y < 5 ? 1 : 0) + (y > 10 ? 1 : 0); rect(x, y, 2, 1, y % 3 === 0 ? shade(T.trunk, -0.2) : T.trunk); px(x, y, shade(T.trunk, 0.2)); }
+        var fr = [[-1, 0, -1], [-2, -1, -1], [-3, -1, 0], [-4, 0, 1], [-5, 1, 1], [-6, 3, 1], [1, 0, -1], [2, -1, -1], [3, -1, 0], [4, 0, 1], [5, 1, 1], [6, 3, 1], [-1, -2, -1], [-2, -3, 0], [-3, -4, 0], [1, -2, -1], [2, -3, 0], [3, -4, 0], [0, -2, -1], [0, -3, -1]];
+        for (i = 0; i < fr.length; i++) { x = 7 + jx + fr[i][0] + (fr[i][0] > 0 ? 1 : 0); y = 1 + fr[i][1]; rect(x, y, 1, 2, fr[i][2] > 0 ? T.treeD : T.tree); px(x, y, fr[i][2] < 0 ? T.treeL : T.tree); px(x, y + 2, fo); }
+        rect(7 + jx, 0, 2, 2, T.tree); px(7 + jx, 2, '#6a4a2a'); px(8 + jx, 2, '#8a6238');
+      } else if (fv === 4 || fv === 7) {      // 잎 진 나무 (7 = 불탄 나무: 불씨가 남았다). 좌우로 뒤집히고 자리도 조금씩 달라 줄 맞춰 서지 않는다
+        var tk = fv === 7 ? '#2a1a1c' : T.trunk, tkL = fv === 7 ? '#4a3034' : mix(T.trunk, T.treeL, 0.45), ms = rnd(225) > 0.5 ? 1 : -1, dj = Math.floor(rnd(226) * 5) - 2, dy0 = Math.floor(rnd(227) * 3), bxm = 7 + dj + (ms < 0 ? 1 : 0);
+        rect(5 + dj, 13, 7, 2, bs); rect(7 + dj, 3 + dy0, 2, 11 - dy0, tk); rect(7 + dj, 3 + dy0, 1, 11 - dy0, tkL); px(6 + dj, 13, tk); px(9 + dj, 13, tk);
+        var br = [[-1, 6], [-2, 5], [-3, 4], [-3, 3], [-4, 2], [-4, 1], [-5, 0], [-2, 3], [-2, 2], [2, 8], [3, 7], [4, 6], [4, 5], [5, 4], [6, 3], [3, 5], [3, 4], [0, 2], [1, 1], [1, 0], [0, -1], [1, -2], [2, -3], [-1, 0], [-2, -1]];
+        for (i = 0; i < br.length; i++) px(bxm + br[i][0] * ms, br[i][1] + dy0, br[i][0] * ms < 0 ? tkL : tk);
+        if (fv === 7) { px(bxm + 6 * ms, 2 + dy0, '#ff9a3c'); px(bxm - 5 * ms, -1 + dy0, '#ff7a2a'); px(bxm + 2 * ms, -4 + dy0, '#ffd75e'); px(8 + dj, 9, '#ff7a2a'); }
+        else if (rnd(223) > 0.5) { px(bxm - 5 * ms, -1 + dy0, T.treeL); px(bxm + 6 * ms, 2 + dy0, T.treeL); px(bxm + 2 * ms, -4 + dy0, T.treeL); }
+      } else if (fv === 5) {      // 수정 기둥
+        rect(3, 13, 11, 2, bs); var cw = mix(T.snow, '#ffffff', 0.45);
+        for (y = -4; y < 14; y++) { var hw2 = y < 0 ? 1 + ((y + 4) >> 1) : 3; rect(8 + jx - hw2, y, hw2, 1, T.treeL); rect(8 + jx, y, hw2, 1, T.tree); px(8 + jx - hw2, y, cw); px(8 + jx + hw2 - 1, y, T.treeD); }
+        for (y = 5; y < 14; y++) { rect(2 + ((13 - y) >> 3), y, 3, 1, T.treeL); px(2 + ((13 - y) >> 3), y, cw); px(4 + ((13 - y) >> 3), y, T.treeD); }
+        for (y = 7; y < 14; y++) { rect(11, y, 3, 1, T.tree); px(11, y, T.treeL); px(13, y, T.treeD); }
+        px(3, 4, cw); px(12, 6, T.treeL); px(7 + jx, -5, cw); px(6 + jx, -1, T.snow);
+      } else {      // 선인장
+        rect(4, 13, 9, 2, bs);
+        rect(6 + jx, -1, 4, 15, T.tree); rect(6 + jx, -1, 1, 15, T.treeL); rect(9 + jx, 0, 1, 14, T.treeD); rect(7 + jx, -2, 2, 1, T.tree);
+        rect(2 + jx, 3, 2, 5, T.tree); rect(2 + jx, 3, 1, 5, T.treeL); rect(4 + jx, 6, 2, 2, T.tree); px(2 + jx, 2, T.tree); px(3 + jx, 2, T.tree);
+        rect(12 + jx, 1, 2, 6, T.tree); rect(13 + jx, 1, 1, 6, T.treeD); rect(10 + jx, 5, 2, 2, T.tree); px(12 + jx, 0, T.tree); px(13 + jx, 0, T.treeD);
+        for (i = 0; i < 4; i++) px(7 + jx + (i & 1), 2 + i * 3, T.treeD);
+        if (rnd(224) > 0.6) { px(7 + jx, -3, '#ff9db5'); px(8 + jx, -3, '#ffd0dc'); }
       }
       break;
     case 'hill':
-      ground(T.b, T.d, T.l);
-      var hv = Math.floor(rnd(240) * 3), hl = shade(T.hill, 0.18);
-      if (nb.l === 'hill') { rect(0, 9, 3, 3, T.hill); rect(0, 12, 3, 2, T.hillD); rect(0, 9, 3, 1, hl); }      // 옆 언덕과 등성이가 이어진다
-      if (nb.r === 'hill') { rect(13, 9, 3, 3, T.hill); rect(13, 12, 3, 2, T.hillD); rect(13, 9, 3, 1, hl); }
-      if (hv === 1) { mound(5, 8.5, 5.4, 4.6); mound(10.5, 10, 5.4, 4.2); px(4, 7, T.hillD); px(11, 9, hl); }      // 겹친 두 둔덕
-      else if (hv === 2) { mound(8.5, 9, 7, 5); px(4, 8, T.hillD); px(11, 7, T.hillD); px(12, 8, hl); px(7, 6, hl); }
-      else { mound(7.5, 8.5, 7.6, 5.6); px(5, 7, T.hillD); px(10, 9, T.hillD); px(8, 6, shade(T.hill, 0.3)); }
+      if (!tall) { ground(T.b, T.d, T.l); break; }
+      var hv = Math.floor(rnd(240) * 3), hl = shade(T.hill, 0.18), hj = Math.floor(rnd(241) * 5) - 2, hy = Math.floor(rnd(242) * 4) - 2;
+      if (nb.l === 'hill' && rnd(243) > 0.55) { rect(0, 8, 3, 3, T.hill); rect(0, 11, 3, 2, T.hillD); rect(0, 8, 3, 1, hl); }      // 옆 언덕과 등성이가 이어진다 (가끔만 — 줄줄이 이어지면 띠처럼 보인다)
+      if (hv === 1) { mound(5 + hj, 7 + hy, 5.4, 4.8); mound(10.5 + hj, 9.5 + hy, 5.4, 4.2); px(4 + hj, 6 + hy, T.hillD); px(11 + hj, 8 + hy, hl); }      // 겹친 두 둔덕
+      else if (hv === 2) { mound(8.5 + hj, 8 + hy, 6.4, 5); px(4 + hj, 7 + hy, T.hillD); px(11 + hj, 6 + hy, T.hillD); px(12 + hj, 7 + hy, hl); px(7 + hj, 5 + hy, hl); }
+      else { mound(7.5 + hj, 7 + hy, 7.6, 6.4); px(5 + hj, 6 + hy, T.hillD); px(10 + hj, 8 + hy, T.hillD); px(8 + hj, 4 + hy, shade(T.hill, 0.3)); }
       break;
     case 'mount':
-      ground(T.b, T.d, T.l);
-      var mv = Math.floor(rnd(230) * 3), pk = mv === 0 ? [[7.5, 1, 1.9, 1]] : mv === 1 ? [[5.5, 2, 1.9, 1], [11.5, 6, 1.7, 1]] : [[9.5, 1, 1.9, 1], [4, 7, 1.7, 1]];
-      // r8 gfx: 같은 봉우리가 줄 맞춰 찍히지 않게 — 칸마다 봉우리를 좌우 1px·아래로 0~2px 옮기고 비탈 기울기도 조금씩 다르게
-      var mjx = Math.floor(rnd(231) * 3) - 1, mjy = Math.floor(rnd(232) * 3), mjs = 0.92 + rnd(233) * 0.2;
+      if (!tall) { ground(T.b, T.d, T.l); break; }
+      var mv = Math.floor(rnd(230) * 3), pk = mv === 0 ? [[7.5, -2, 1.9, 1]] : mv === 1 ? [[5.5, -1, 1.9, 1], [11.5, 4, 1.7, 1]] : [[9.5, -2, 1.9, 1], [4, 5, 1.7, 1]];
+      // r8 gfx: 같은 봉우리가 줄 맞춰 찍히지 않게 — 칸마다 봉우리를 좌우 1px·아래로 0~2px 옮기고 비탈 기울기도 조금씩 다르게. 2.14: 봉우리가 윗칸으로 3~6px 솟는다
+      var mjx = Math.floor(rnd(231) * 3) - 1, mjy = Math.floor(rnd(232) * 3) - (rnd(234) > 0.7 ? 3 : 0), mjs = 0.92 + rnd(233) * 0.2, mb = nb.d === 'mount' ? 16 : 15;
       for (i = 0; i < pk.length; i++) { pk[i][0] += mjx; pk[i][1] += mjy; pk[i][2] *= mjs; }
-      if (nb.l === 'mount') pk.push([-1.5, 9, 1.5, 0]);      // 능선: 옆 산과 어깨가 맞닿는다
-      if (nb.r === 'mount') pk.push([16.5, 9, 1.5, 0]);
+      if (nb.l === 'mount') pk.push([-1.5, 8, 1.5, 0]);      // 능선: 옆 산과 어깨가 맞닿는다
+      if (nb.r === 'mount') pk.push([16.5, 8, 1.5, 0]);
       var mo = shade(T.rockD, -0.4), sn = shade(T.snow, -0.12);
       for (x = 0; x < 16; x++) {
         var mt = 99, own = null;
         for (i = 0; i < pk.length; i++) { r = pk[i][1] + Math.abs(x + 0.5 - pk[i][0]) * pk[i][2]; if (r < mt) { mt = r; own = pk[i]; } }
         mt = Math.round(mt); if (mt > 14) continue;
-        for (y = mt; y < 15; y++) {
+        for (y = mt; y < mb; y++) {
           c = x + 0.5 < own[0] - (y > own[1] + 6 ? 1 : 0) ? T.rockL : (x + 0.5 > own[0] + 2 ? T.rockD : T.rock);
           if (own[3] && y < own[1] + 4 - ((x + (own[0] | 0)) & 1)) c = x + 0.5 > own[0] + 1 ? sn : T.snow;
           else if ((x * 7 + y * 3 + (seed & 7)) % 11 === 0) c = T.rockD;      // 바위 결
           px(x, y, c);
         }
-        px(x, mt - 1 < 0 ? 0 : mt - 1, mo);
+        px(x, mt - 1, mo);
       }
-      rect(nb.l === 'mount' ? 0 : 1, 15, nb.l === 'mount' ? (nb.r === 'mount' ? 16 : 15) : (nb.r === 'mount' ? 15 : 14), 1, mo);
+      if (mb === 15) rect(nb.l === 'mount' ? 0 : 1, 15, nb.l === 'mount' ? (nb.r === 'mount' ? 16 : 15) : (nb.r === 'mount' ? 15 : 14), 1, shade(T.rockD, -0.25));      // 발치의 짙은 줄은 맨 아랫줄 산에만 (산줄기 속은 아랫산이 덮는다)
       break;
     case 'water': water(T.water, T.waterL, T.waterD); break;
     case 'ford':
@@ -238,20 +313,41 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
         rect(0, 2, 16, 1, T.plankD); rect(0, 13, 16, 1, T.plankD);
       }
       break;
-    case 'wall':
-      rect(0, 0, 16, 16, T.wall);
-      rect(0, 0, 16, 3, T.wallL);
-      for (y = 3; y < 16; y += 4) rect(0, y, 16, 1, T.wallD);
-      for (y = 0; y < 4; y++) { var off = (y & 1) ? 4 : 0; for (x = off; x < 16; x += 8) rect(x, 4 + y * 4, 1, 3, T.wallD); }
-      rect(0, 14, 16, 2, shade(T.wallD, -0.2));
-      for (i = 0; i < 3; i++) px(Math.floor(rnd(i) * 16), 4 + Math.floor(rnd(i + 9) * 9), shade(T.wall, 0.12));
+    case 'wall':      // 2.14 gfx: 벽에 두께 — 아래가 트인 벽은 윗면(밝다) + 앞면(벽돌), 속 벽은 윗면만
+      var wtop = lum(T.wallL) - lum(T.wall) > 55 ? mix(T.wall, '#ffffff', 0.16) : mix(T.wall, T.wallL, 0.72), wj = mix(wtop, T.wallD, 0.28), face = nb.d !== 'wall' && nb.d !== null && nb.d !== 'void';
+      rect(0, 0, 16, 16, wtop);
+      if (!face) {
+        rect(0, 7, 16, 1, wj); rect(((ty & 1) ? 4 : 11), 0, 1, 7, wj); rect(((ty & 1) ? 11 : 4), 8, 1, 8, wj); rect(0, 15, 16, 1, wj);
+        for (i = 0; i < 2; i++) px(1 + Math.floor(rnd(i) * 14), 1 + Math.floor(rnd(i + 9) * 13), mix(wtop, '#ffffff', 0.14));
+      } else {
+        rect(((tx & 1) ? 5 : 10), 0, 1, 6, wj);
+        rect(0, 6, 16, 1, T.wallL); rect(0, 7, 16, 9, T.wall); rect(0, 7, 16, 1, mix(T.wall, T.wallD, 0.45));
+        rect(0, 11, 16, 1, T.wallD); for (x = 3; x < 16; x += 8) rect(x, 8, 1, 3, T.wallD); for (x = 7; x < 16; x += 8) rect(x, 12, 1, 3, T.wallD);
+        rect(0, 15, 16, 1, shade(T.wallD, -0.25));
+        for (i = 0; i < 2; i++) px(Math.floor(rnd(i) * 16), 8 + Math.floor(rnd(i + 9) * 6), shade(T.wall, 0.12));
+        if (nb.torch) { rect(7, 10, 2, 4, '#2a2028'); rect(6, 9, 4, 1, '#2a2028'); rect(7, 7, 2, 2, '#ff9a3c'); px(7 + (frame ? 1 : 0), 6, '#ffd75e'); px(7 + (frame ? 0 : 1), 7, '#ffe9a0'); px(8 - (frame ? 1 : 0), 5, '#ff7a2a'); }      // 벽 횃불 (빛 굽기가 바닥에 불빛을 얹는다)
+      }
+      if (nb.u !== 'wall' && nb.u !== null) rect(0, 0, 16, 1, lum(T.wallL) - lum(T.wall) > 55 ? T.wallL : mix(wtop, '#ffffff', 0.22));
+      if (nb.l !== 'wall' && nb.l !== null) rect(0, 0, 1, face ? 6 : 16, mix(wtop, '#ffffff', 0.12));
+      if (nb.r !== 'wall' && nb.r !== null) rect(15, 0, 1, face ? 6 : 16, wj);
       break;
-    case 'floor':
-      rect(0, 0, 16, 16, ((tx + ty) & 1) ? T.floor : chk(T.floor, 0.05));
+    case 'floor': case 'pillar':
+      if (tall) {      // 기둥: 받침 · 몸 · 머리. 머리가 윗칸으로 6px 솟는다
+        rect(2, 14, 13, 1, shade(T.floorD, -0.3));
+        rect(5, -3, 6, 15, T.wall); rect(5, -3, 2, 15, T.wallL); rect(9, -3, 2, 15, T.wallD); rect(7, -2, 1, 13, mix(T.wall, T.wallD, 0.4));
+        rect(3, 11, 10, 3, T.wall); rect(3, 11, 10, 1, T.wallL); rect(11, 12, 2, 2, T.wallD); rect(3, 14, 10, 1, T.wallD);
+        rect(3, -6, 10, 3, T.wallL); rect(4, -6, 8, 1, mix(T.wallL, '#ffffff', 0.25)); rect(11, -5, 2, 2, T.wall); rect(3, -3, 10, 1, T.wallD);
+        break;
+      }
+      r = rnd(90); c = r < 0.34 ? T.floor : r < 0.67 ? chk(T.floor, 0.05) : mix(T.floor, T.floorD, 0.2);      // 2.14 gfx: 바둑판 대신 닳은 정도가 다른 판석
+      rect(0, 0, 16, 16, c);
       rect(0, 0, 16, 1, T.floorD); rect(0, 0, 1, 16, T.floorD);
       rect(1, 1, 15, 1, T.floorL);
+      if (kind === 'pillar') break;
       for (i = 0; i < 3; i++) px(2 + Math.floor(rnd(i) * 12), 3 + Math.floor(rnd(i + 30) * 11), T.floorD);
-      if (rnd(99) > 0.75) { x = 3 + Math.floor(rnd(98) * 8); y = 4 + Math.floor(rnd(97) * 8); px(x, y, T.floorD); px(x + 1, y + 1, T.floorD); px(x + 2, y + 1, T.floorD); }
+      r = rnd(99);
+      if (r > 0.86) { x = 3 + Math.floor(rnd(98) * 6); y = 4 + Math.floor(rnd(97) * 6); px(x, y, T.floorD); px(x + 1, y + 1, T.floorD); px(x + 2, y + 1, T.floorD); px(x + 3, y + 2, T.floorD); px(x + 3, y + 3, T.floorD); px(x + 4, y + 4, T.floorD); px(x + 2, y + 2, T.floorD); }      // 금 간 판석
+      else if (r > 0.78) { x = 3 + Math.floor(rnd(98) * 8); y = 5 + Math.floor(rnd(97) * 7); rect(x, y, 2, 1, T.floorL); px(x + 1, y + 1, T.floorD); px(x + 2, y + 1, T.floorD); px(x + 3, y - 1, T.floorL); }      // 부스러기
       break;
     case 'lava':
       rect(0, 0, 16, 16, T.lava);
@@ -259,7 +355,8 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
         x = Math.floor(rnd(i + 5) * 12) + (frame ? 1 : 0); y = Math.floor(rnd(i + 15) * 12) + (frame ? 1 : 0);
         rect(x % 13, y % 13, 3, 2, T.lavaL); px((x + 1) % 13, y % 13, T.lavaH);
       }
-      for (i = 0; i < 5; i++) px(Math.floor(rnd(i + 50) * 16), Math.floor(rnd(i + 60) * 16), T.lavaD);
+      for (i = 0; i < 3; i++) px(Math.floor(rnd(i + 50) * 16), Math.floor(rnd(i + 60) * 16), T.lavaD);
+      if (rnd(70) > 0.68) { c = mix(T.lava, T.lavaD, 0.6); x = 1 + Math.floor(rnd(71) * 9); y = 2 + Math.floor(rnd(72) * 9); rect(x, y, 5, 3, c); rect(x + 1, y - 1, 3, 1, c); rect(x + 1, y + 3, 3, 1, c); px(x + 4, y + 3, T.lavaH); px(x + 5, y + 2 - (frame ? 1 : 0), T.lavaH); px(x + 1, y, mix(T.lava, T.lavaD, 0.85)); }      // 2.14 gfx: 굳은 껍질 조각
       break;
     case 'swamp':
       rect(0, 0, 16, 16, T.swamp);
@@ -267,24 +364,14 @@ function paintTile(g, kind, T, tx, ty, seed, frame, nb) {
       for (i = 0; i < 3; i++) { x = 1 + Math.floor(rnd(i + 30) * 13); y = 3 + Math.floor(rnd(i + 40) * 10); rect(x, y, 1, 3, T.reed); px(x, y - 1, shade(T.reed, 0.3)); }
       px(Math.floor(rnd(77) * 14) + 1, Math.floor(rnd(78) * 14) + (frame ? 1 : 0), shade(T.swamp, 0.3));
       break;
-    case 'pillar':
-      rect(0, 0, 16, 16, T.floor); rect(0, 0, 16, 1, T.floorD); rect(0, 0, 1, 16, T.floorD);
-      rect(3, 12, 11, 3, shade(T.floorD, -0.3));
-      rect(4, 4, 8, 10, T.wall); rect(4, 4, 2, 10, T.wallL); rect(10, 4, 2, 10, T.wallD);
-      for (y = 0; y < 6; y++) for (x = 3; x < 13; x++) {
-        r = (x - 7.5) * (x - 7.5) / 22 + (y - 3) * (y - 3) / 7;
-        if (r <= 1) px(x, y, y < 2 ? shade(T.wallL, 0.2) : T.wallL);
-      }
-      rect(3, 13, 10, 1, T.wallD);
-      break;
     case 'ice':
-      rect(0, 0, 16, 16, ((tx + ty) & 1) ? T.ice : shade(T.ice, 0.12));
+      rect(0, 0, 16, 16, T.ice);
       for (i = 0; i < 2; i++) { x = 2 + Math.floor(rnd(i + 4) * 9); y = 2 + Math.floor(rnd(i + 14) * 9); px(x, y + 2, T.iceL); px(x + 1, y + 1, T.iceL); px(x + 2, y, T.iceL); }
       px(Math.floor(rnd(31) * 15), Math.floor(rnd(32) * 15), T.iceD);
       px(Math.floor(rnd(33) * 15), Math.floor(rnd(34) * 15), T.iceD);
       break;
     case 'sand':
-      rect(0, 0, 16, 16, ((tx + ty) & 1) ? T.sand : shade(T.sand, 0.04));
+      rect(0, 0, 16, 16, T.sand);
       for (i = 0; i < 3; i++) { x = Math.floor(rnd(i + 3) * 10); y = 2 + Math.floor(rnd(i + 13) * 12); rect(x, y, 4 + (i & 1) * 2, 1, T.sandD); px(x + 1, y - 1, T.sandL); px(x + 2, y - 1, T.sandL); }
       for (i = 0; i < 4; i++) px(Math.floor(rnd(i + 50) * 16), Math.floor(rnd(i + 60) * 16), T.sandL);
       break;
@@ -477,6 +564,7 @@ DS.bladeMoundCanvas = function (theme, se, frame, o) { var cv = document.createE
 function building(g, kind, ox, oy, theme, frame, hv, se) {
   if (kind === 'blades') return bladeMound(g, ox, oy, theme, frame, se);
   var K = '#1b1626', c = (kind === 'house' && hv >= 0 ? HROOF[hv % 4] : ROOF[kind]) || ROOF.house, W = WALLS[theme] || WALLS.grass, st = theme === 'highland' ? 1 : theme === 'coast' ? 2 : 0, x, y;
+  if (st === 1) c = [mix(c[0], '#66728a', 0.36), mix(c[1], '#3f4a60', 0.36)]; else if (st === 2) c = [mix(c[0], '#e8804c', 0.3), mix(c[1], '#a04e2a', 0.3)];      // 2.14 gfx: 고원 마을은 푸른 돌기와, 바닷가 마을은 붉은 기와 빛이 돈다 (가게 빛깔은 알아볼 만큼 남긴다)
   function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(ox + x, oy + y, w, h); }
   R(2, 30, 44, 2, 'rgba(0,0,0,.3)');
   // 굴뚝과 연기 (교회는 종탑이 따로 있다)
@@ -529,35 +617,84 @@ function cottage(g, ox, oy, n) {
   R(4, 19, 7, 7, K); R(5, 20, 5, 5, '#62b0ee'); R(5, 20, 2, 2, '#a9dcff'); R(7, 20, 1, 5, '#eadcbc'); R(5, 22, 5, 1, '#eadcbc');
   R(21, 19, 7, 7, K); R(22, 20, 5, 5, '#62b0ee'); R(22, 20, 2, 2, '#a9dcff'); R(24, 20, 1, 5, '#c4b48e'); R(22, 22, 5, 1, '#c4b48e');
 }
+// ── 2.14 gfx: 물가 ── 물 · 여울 · 용암 · 늪 칸의 가장자리를 픽셀마다 「뭍까지의 거리」로 칠한다.
+//   물: 위쪽 뭍은 둑(짙은 흙 2px) → 흰 물마루 한 줄 → 얕은 물 두 단. 아래 · 오른쪽 뭍은 물마루가 장마다 한 픽셀 드나들고 뭍 첫 줄이 젖는다.
+//   용암: 굳은 테 → 달아오른 노란 줄 → 밝은 용암 두 단. 늪: 둥근 가장자리와 짙은 테만. 뭍이 두 변에서 만나는 구석은 반지름 5px 로 둥글다.
+var DAMPK = { plain: 1, sand: 1, road: 1, ice: 1, floor: 1 };
+// 벽 횃불 자리: 아래가 바닥인 벽 가운데 드문드문 (그림과 빛 굽기가 같은 자리를 쓴다)
+function torchAt(K, x, y, seed) { return K(x, y) === 'wall' && K(x, y + 1) === 'floor' && (x + y * 2 + (seed | 0)) % 3 === 0 && hash(x * 7 + 3, y * 11 + 5, (seed | 0) + 17) < 0.55; }
+function shorePass(g, T, frame, w, h, K) {
+  var W = w * 16, H = h * 16, img = null, d = null, x, y, i, j, C = {};
+  function u(hex) { return C[hex] || (C[hex] = px32(hx(hex))); }
+  function isWet(t) { return t === 'water' || t === 'ford' || t === 'lava' || t === 'bridge' || t === null; }
+  function isSw(t) { return t === 'swamp' || isWet(t); }
+  function landOf(a, b) { return a === 'sand' || b === 'sand' ? T.sand : a === 'floor' || b === 'floor' ? T.floor : a === 'road' || b === 'road' ? T.road : a === 'ice' || b === 'ice' ? T.ice : T.b; }
+  var bankW = u(mix(T.d, '#241c2c', 0.55)), foamW = u(mix(T.waterL, '#ffffff', 0.6));
+  var P = {
+    water: { bank: bankW, foam: foamW, s1: u(mix(T.water, T.waterL, 0.5)), s2: u(mix(T.water, T.waterL, 0.25)), base: T.water },
+    ford: { bank: bankW, foam: foamW, s1: u(mix(T.ford, '#ffffff', 0.24)), s2: u(mix(T.ford, '#ffffff', 0.11)), base: T.ford },
+    lava: { bank: u(mix(T.lavaD, '#120608', 0.45)), foam: u(T.lavaH), s1: u(T.lavaL), s2: u(mix(T.lava, T.lavaL, 0.45)), base: T.lava },
+    swamp: { bank: 0, foam: u(mix(T.swampD, '#0c1014', 0.3)), s1: 0, s2: 0, base: T.swamp }
+  };
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    var t = K(x, y), pal = P[t]; if (!pal) continue;
+    var wf = t === 'swamp' ? isSw : isWet, ku = K(x, y - 1), kdn = K(x, y + 1), kl = K(x - 1, y), kr = K(x + 1, y);
+    var U = !wf(ku), D = !wf(kdn), L = !wf(kl), R = !wf(kr), UL = !U && !L && !wf(K(x - 1, y - 1)), UR = !U && !R && !wf(K(x + 1, y - 1)), DL = !D && !L && !wf(K(x - 1, y + 1)), DR = !D && !R && !wf(K(x + 1, y + 1));
+    if (!(U || D || L || R || UL || UR || DL || DR)) continue;
+    if (!img) { img = g.createImageData(W, H); d = new Uint32Array(img.data.buffer); }
+    var X = x * 16, Y = y * 16, RR = 5, lava = t === 'lava', sw = t === 'swamp';
+    var cUL = U && L ? u(landOf(ku, kl)) : 0, cUR = U && R ? u(landOf(ku, kr)) : 0, cDL = D && L ? u(landOf(kdn, kl)) : 0, cDR = D && R ? u(landOf(kdn, kr)) : 0;
+    var damp = u(mix(landOf(D ? kdn : kr, R ? kr : kdn), pal.base, 0.42));
+    for (j = 0; j < 16; j++) for (i = 0; i < 16; i++) {
+      var cx = i + 0.5, cy = j + 0.5, dm = 99, sd = 0, lc = 0, q, ax, ay;
+      if (U) { dm = cy; sd = 1; }
+      if (L && cx < dm) { dm = cx; sd = 2; }
+      if (D && 16 - cy < dm) { dm = 16 - cy; sd = 3; }
+      if (R && 16 - cx < dm) { dm = 16 - cx; sd = 3; }
+      if (U && L && cx < RR && cy < RR) { ax = RR - cx; ay = RR - cy; q = RR - Math.sqrt(ax * ax + ay * ay); if (q < dm) { dm = q; sd = 1; lc = cUL; } }
+      if (U && R && cx > 16 - RR && cy < RR) { ax = cx - 16 + RR; ay = RR - cy; q = RR - Math.sqrt(ax * ax + ay * ay); if (q < dm) { dm = q; sd = 1; lc = cUR; } }
+      if (D && L && cx < RR && cy > 16 - RR) { ax = RR - cx; ay = cy - 16 + RR; q = RR - Math.sqrt(ax * ax + ay * ay); if (q < dm) { dm = q; sd = 3; lc = cDL; } }
+      if (D && R && cx > 16 - RR && cy > 16 - RR) { ax = cx - 16 + RR; ay = cy - 16 + RR; q = RR - Math.sqrt(ax * ax + ay * ay); if (q < dm) { dm = q; sd = 3; lc = cDR; } }
+      if (UL) { q = Math.sqrt(cx * cx + cy * cy); if (q < dm) { dm = q; sd = 1; } }
+      if (UR) { q = Math.sqrt((16 - cx) * (16 - cx) + cy * cy); if (q < dm) { dm = q; sd = 1; } }
+      if (DL) { q = Math.sqrt(cx * cx + (16 - cy) * (16 - cy)); if (q < dm) { dm = q; sd = 3; } }
+      if (DR) { q = Math.sqrt((16 - cx) * (16 - cx) + (16 - cy) * (16 - cy)); if (q < dm) { dm = q; sd = 3; } }
+      if (dm >= 8.5) continue;
+      var gx = X + i, gy = Y + j, c = 0;
+      if (dm < 0) c = lc;
+      else if (sw) { if (dm < 1.2) c = pal.foam; }
+      else {
+        var e = dm - (lava ? 1.2 : sd === 1 ? 2 : sd === 2 ? 1 : 0), lap = sd === 3 && frame && !lava ? 1 : 0, wob = (((gx >> 2) * 7 + (gy >> 2) * 13 + (gx >> 2) * (gy >> 2)) % 3) - 1;
+        if (e < 0) c = pal.bank;
+        else if (e < lap) c = damp;
+        else if (e < lap + 1) c = ((gx + gy * 3 + frame * 5) % 13) < 2 ? pal.s1 : pal.foam;
+        else if (e < 3 + wob + frame) c = pal.s1;
+        else if (e < 5.5 + wob + frame * 0.5) c = pal.s2;
+      }
+      if (c) d[gy * W + gx] = c;
+    }
+    // 뭍 쪽 첫 줄: 물가는 젖고, 용암가는 그을린다 (평지 · 모래 · 길 · 얼음 · 바닥만)
+    if (!sw) {
+      var tint = lava ? '#1a0c0c' : T.waterD, tf = lava ? 0.38 : 0.26;
+      if (D && DAMPK[kdn] && y + 1 < h) { c = u(mix(landOf(kdn, kdn), tint, tf)); for (i = 0; i < 16; i++) d[(Y + 16) * W + X + i] = c; }
+      if (R && DAMPK[kr] && x + 1 < w) { c = u(mix(landOf(kr, kr), tint, tf)); for (j = 0; j < 16; j++) d[(Y + j) * W + X + 16] = c; }
+      if (lava && U && DAMPK[ku] && y > 0) { c = u(mix(landOf(ku, ku), tint, tf)); for (i = 0; i < 16; i++) d[(Y - 1) * W + X + i] = c; }
+      if (lava && L && DAMPK[kl] && x > 0) { c = u(mix(landOf(kl, kl), tint, tf)); for (j = 0; j < 16; j++) d[(Y + j) * W + X - 1] = c; }
+    }
+  }
+  if (!img) return;
+  var tc = mkCv(W, H); tc.getContext('2d').putImageData(img, 0, 0); g.drawImage(tc, 0, 0);
+}
 // 지도 한 장 (16px/칸). m: {rows, theme, seed, pois}
 function paintMap1(m, frame) {
   var h = m.rows.length, w = m.rows[0].length;
   var cv = document.createElement('canvas'); cv.width = w * 16; cv.height = h * 16;
   var g = cv.getContext('2d'), T = palOf(m), x, y, hn = 0;
   function k(x, y) { return (x < 0 || y < 0 || x >= w || y >= h) ? null : DS.TILE_CH[m.rows[y][x]]; }
-  function wet(t) { return t === 'water' || t === 'ford' || t === 'lava' || t === 'bridge' || t === null; }
-  function land(a, b) { return a === 'sand' || b === 'sand' ? T.sand : a === 'floor' || b === 'floor' ? T.floor : a === 'road' || b === 'road' ? T.road : T.b; }
-  for (y = 0; y < h; y++) for (x = 0; x < w; x++)
-    paintTile(g, k(x, y), T, x, y, (m.seed || 1) * 7 + 3, frame, { l: k(x - 1, y), r: k(x + 1, y), u: k(x, y - 1), d: k(x, y + 1) });
-  // 물가·용암가: 위·왼쪽은 둑 그림자, 아래·오른쪽은 거품(용암은 달아오른 빛), 뭍이 두 변에서 만나는 구석은 둥글게
-  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
-    var t = k(x, y);
-    if (t !== 'water' && t !== 'ford' && t !== 'lava') continue;
-    var u = k(x, y - 1), d = k(x, y + 1), l = k(x - 1, y), r = k(x + 1, y), X = x * 16, Y = y * 16, lv = t === 'lava';
-    var eu = !wet(u), ed = !wet(d), el = !wet(l), er = !wet(r), dk = lv ? 'rgba(40,10,10,.55)' : 'rgba(20,40,70,.45)';
-    g.fillStyle = dk;
-    if (eu) g.fillRect(X, Y, 16, 2);
-    if (el) g.fillRect(X, Y, 1, 16);
-    g.fillStyle = lv ? 'rgba(255,215,94,.6)' : 'rgba(255,255,255,.42)';
-    if (ed) { g.fillRect(X + 1 + frame * 2, Y + 14, 5, 1); g.fillRect(X + 9 - frame, Y + 15, 5, 1); }
-    if (er) { g.fillRect(X + 15, Y + 2 + frame * 2, 1, 4); g.fillRect(X + 14, Y + 9 - frame, 1, 3); }
-    if (eu) { g.fillRect(X + 3 - frame, Y + 2, 4, 1); g.fillRect(X + 10 + frame, Y + 2, 3, 1); }
-    if (el) { g.fillRect(X + 1, Y + 4 + frame, 1, 3); g.fillRect(X + 1, Y + 11 - frame, 1, 2); }
-    if (eu && el) { g.fillStyle = land(u, l); g.fillRect(X, Y, 3, 1); g.fillRect(X, Y + 1, 2, 1); g.fillRect(X, Y + 2, 1, 1); g.fillStyle = dk; g.fillRect(X + 3, Y, 1, 2); g.fillRect(X + 2, Y + 1, 1, 2); g.fillRect(X + 1, Y + 2, 1, 2); g.fillRect(X, Y + 3, 1, 1); }
-    if (eu && er) { g.fillStyle = land(u, r); g.fillRect(X + 13, Y, 3, 1); g.fillRect(X + 14, Y + 1, 2, 1); g.fillRect(X + 15, Y + 2, 1, 1); g.fillStyle = dk; g.fillRect(X + 12, Y, 1, 2); g.fillRect(X + 13, Y + 1, 1, 2); g.fillRect(X + 14, Y + 2, 1, 2); }
-    if (ed && el) { g.fillStyle = land(d, l); g.fillRect(X, Y + 15, 3, 1); g.fillRect(X, Y + 14, 2, 1); g.fillRect(X, Y + 13, 1, 1); }
-    if (ed && er) { g.fillStyle = land(d, r); g.fillRect(X + 13, Y + 15, 3, 1); g.fillRect(X + 14, Y + 14, 2, 1); g.fillRect(X + 15, Y + 13, 1, 1); }
-  }
+  var sd7 = (m.seed || 1) * 7 + 3, kk;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { kk = k(x, y); paintTile(g, kk, T, x, y, sd7, frame, { l: k(x - 1, y), r: k(x + 1, y), u: k(x, y - 1), d: k(x, y + 1), torch: kk === 'wall' && torchAt(k, x, y, m.seed) }, 0); }
+  try { shorePass(g, T, frame, w, h, k); } catch (e) {}      // 2.14 gfx: 물가 · 용암가 · 늪 가장자리
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { kk = k(x, y); if (TALLK[kk]) paintTile(g, kk, T, x, y, sd7, frame, { l: k(x - 1, y), r: k(x + 1, y), u: k(x, y - 1), d: k(x, y + 1) }, 1); }      // 2.14 gfx: 키 큰 것(나무 · 산 · 언덕 · 기둥)은 위에서 아래로 한 번 더 — 윗칸을 조금 덮는다
   (m.pois || []).forEach(function (p) {
     if (p.t === 'gate' || p.t === 'dungeon') landmark(g, p.icon, (p.x - 1) * 16, (p.y - 2) * 16);
     if (p.t === 'shop') building(g, p.kind, p.bx * 16, p.by * 16, m.theme, frame, p.kind === 'house' ? hn++ : -1, m.season);
@@ -571,8 +708,8 @@ function paintMap1(m, frame) {
 // ── r4 hd: 지도를 2배로 굽는다 ──
 // 16px 그림은 그대로 그린 뒤 Scale2x(EPX)로 늘려 나무 수관·둔덕·산등성이·물가의 계단을 반 픽셀 깎고,
 // 그 위에 반 픽셀 결(풀잎·자갈·나뭇잎 반짝임·바위 결·물비늘)을 한 단계씩 얹는다. 흐린 보간은 쓰지 않는다.
-function epx(src, w, h) {
-  var o = new Uint32Array(w * h * 4), W2 = w * 2, x, y;
+function epx(src, w, h, out) {
+  var o = out || new Uint32Array(w * h * 4), W2 = w * 2, x, y;
   for (y = 0; y < h; y++) {
     var r0 = y * w, ru = (y > 0 ? y - 1 : y) * w, rd = (y < h - 1 ? y + 1 : y) * w;
     for (x = 0; x < w; x++) {
@@ -622,16 +759,19 @@ function fine(o32, src, w, h, m, T, frame) {
 //  2) 밝기가 다른 두 면이 맞닿은 곳의 어두운 쪽 한 줄을 그 색의 짙은 색으로 — 카툰의 윤곽선처럼 (나무 수관·물가·길 가장자리)
 //  3) 면 위쪽 경계 바로 아래 한 줄은 밝게 (빛은 위에서)
 // 가게·민가(keep)는 곧은 선을 지키려고 건드리지 않는다.
+var GCK = new Uint32Array(4096), GCR = new Uint32Array(4096);
 function gradeMap(o) {
   var pv = -1, pr = 0;      // r30: 같은 색이 이어지면 앞의 답을 그대로
+  var ck = GCK, cr = GCR, ci; ck.fill(0);      // 2.14 gfx: 지도의 색은 몇백 가지뿐 — 본 색은 작은 표에서 바로 찾는다 (답은 같다)
   for (var i = 0, n = o.length; i < n; i++) {
     var v = o[i]; if (v === pv) { o[i] = pr; continue; }
+    ci = ((v ^ (v >>> 9) ^ (v >>> 17)) & 4095); if (ck[ci] === v) { pv = v; pr = o[i] = cr[ci]; continue; }
     var a = v >>> 24; if (!a) continue;
     var r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255, l = r * 0.3 + g * 0.59 + b * 0.11;
     r = r + (l - r) * 0.18 + 5; g = g + (l - g) * 0.18 + 1; b = b + (l - b) * 0.18 - 6;
     if (l > 200) { r -= 8; g -= 8; b -= 10; }
     r = r < 0 ? 0 : r > 255 ? 255 : r | 0; g = g < 0 ? 0 : g > 255 ? 255 : g | 0; b = b < 0 ? 0 : b > 255 ? 255 : b | 0;
-    o[i] = (a << 24 | b << 16 | g << 8 | r) >>> 0; pv = v; pr = o[i];
+    o[i] = (a << 24 | b << 16 | g << 8 | r) >>> 0; pv = v; pr = o[i]; ck[ci] = v; cr[ci] = pr;
   }
 }
 function toonMap(o, W, H, keep) {
@@ -642,7 +782,8 @@ function toonMap(o, W, H, keep) {
     b.set(o);
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       i = y * W + x; if (K[i]) continue;
-      var c0 = b[i]; if ((b[i - 1] === c0) + (b[i + 1] === c0) + (b[i - W] === c0) + (b[i + W] === c0) >= 3) continue;      // r30: 가운데+곧은 이웃 셋이 같으면 그 색이 이긴다(8/14) — 바뀌지 않으니 건너뛴다 (지도 굽기 210→?ms)
+      var c0 = b[i], or4 = (b[i - 1] === c0) + (b[i + 1] === c0) + (b[i - W] === c0) + (b[i + W] === c0); if (or4 >= 3) continue;
+      if (or4 === 2 && (b[i - W - 1] === c0) + (b[i - W + 1] === c0) + (b[i + W - 1] === c0) + (b[i + W + 1] === c0) >= 2) continue;      // 2.14 gfx: 가운데 색의 무게가 14 가운데 8 이상이면 어차피 그 색이 이긴다      // r30: 가운데+곧은 이웃 셋이 같으면 그 색이 이긴다(8/14) — 바뀌지 않으니 건너뛴다 (지도 굽기 210→?ms)
       var ns = 0, best = c0, bv = 0;
       for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
         var c = b[i + dy * W + dx], wgt = dx === 0 && dy === 0 ? 2 : (dx && dy ? 1 : 2);
@@ -676,16 +817,26 @@ DS.gfxGen = function () {
 DS.gfxHouse = function () { var S = DS.G && DS.G.save; return S && S.lin && S.lin.sur || null; };
 function townProps(g, m, T) {
   var gen = Math.min(6, DS.gfxGen()), house = DS.gfxHouse(), K = '#1b1626', w = m.rows[0].length, h = m.rows.length, spots = [], x, y;
-  if (gen < 2) return;
-  for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) if (DS.TILE_CH[m.rows[y][x]] === 'plain' && (DS.TILE_CH[m.rows[y + 1][x]] === 'road' || DS.TILE_CH[m.rows[y][x + 1]] === 'road' || DS.TILE_CH[m.rows[y][x - 1]] === 'road')) spots.push([x, y]);
+  function flat(c) { c = DS.TILE_CH[c]; return c === 'plain' || c === 'sand'; }
+  for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) if (flat(m.rows[y][x]) && (DS.TILE_CH[m.rows[y + 1][x]] === 'road' || DS.TILE_CH[m.rows[y][x + 1]] === 'road' || DS.TILE_CH[m.rows[y][x - 1]] === 'road')) spots.push([x, y]);
   var busy = {}; (m.pois || []).forEach(function (p) { if (p.t === 'shop') for (var yy = p.by - 1; yy <= p.by + 2; yy++) for (var xx = p.bx - 1; xx <= p.bx + 3; xx++) busy[xx + ',' + yy] = 1; busy[p.x + ',' + p.y] = 1; });
   spots = spots.filter(function (s) { return !busy[s[0] + ',' + s[1]]; });
   spots.sort(function (a, b) { return hash(a[0], a[1], 91) - hash(b[0], b[1], 91); });
   var far = []; spots.forEach(function (s) { if (far.every(function (f) { return Math.abs(f[0] - s[0]) + Math.abs(f[1] - s[1]) >= 5; })) far.push(s); }); spots = far;      // 한곳에 몰리지 않게
   function R(ox, oy, x, y, w2, h2, c) { g.fillStyle = c; g.fillRect(ox + x, oy + y, w2, h2); }
-  var kinds = ['pot', 'pot', 'banner', 'well', 'lamp', 'lamp', 'statue', 'bunting', 'lamp', 'pot'], want = Math.min(spots.length, [0, 0, 3, 5, 7, 9, 10][gen]);
+  // 2.14 gfx: 마을마다 다른 살림 — 풀밭 마을은 짚단 · 수레 · 꽃밭, 고원 마을은 장작 · 돌탑 · 짚단, 바닷가 마을은 생선 덕장 · 궤짝 · 뭍에 올린 배 (첫 세대부터 있다)
+  var own = m.theme === 'coast' ? ['rack', 'crate', 'boat'] : m.theme === 'highland' ? ['logs', 'cairn', 'hay'] : ['hay', 'cart', 'bed'], nOwn = Math.min(spots.length, own.length);
+  var kinds = own.slice(0, nOwn).concat(['pot', 'pot', 'banner', 'well', 'lamp', 'lamp', 'statue', 'bunting', 'lamp', 'pot']), want = Math.min(spots.length, nOwn + [0, 0, 3, 5, 7, 9, 10][gen]);
   for (var i = 0; i < want; i++) {
     var kd = kinds[i], ox = spots[i][0] * 16, oy = spots[i][1] * 16;
+    if (kd === 'hay') { R(ox, oy, 2, 7, 12, 8, K); R(ox, oy, 3, 8, 10, 6, '#d8b860'); R(ox, oy, 3, 8, 10, 1, '#f0d888'); R(ox, oy, 3, 11, 10, 1, '#b89440'); R(ox, oy, 7, 8, 1, 6, '#b89440'); continue; }
+    if (kd === 'cart') { R(ox, oy, 2, 6, 12, 6, K); R(ox, oy, 3, 7, 10, 4, '#a8754a'); R(ox, oy, 3, 7, 10, 1, '#c9955e'); R(ox, oy, 3, 11, 4, 4, K); R(ox, oy, 4, 12, 2, 2, '#6f4a2c'); R(ox, oy, 10, 11, 4, 4, K); R(ox, oy, 11, 12, 2, 2, '#6f4a2c'); R(ox, oy, 13, 8, 3, 1, K); continue; }
+    if (kd === 'bed') { R(ox, oy, 2, 9, 12, 5, K); R(ox, oy, 3, 10, 10, 3, '#6f4a2c'); R(ox, oy, 4, 10, 8, 1, '#3f8f4c'); R(ox, oy, 4, 9, 1, 1, '#ff9db5'); R(ox, oy, 6, 8, 1, 2, '#ffe27a'); R(ox, oy, 8, 9, 1, 1, '#ffffff'); R(ox, oy, 10, 8, 1, 2, '#c9b6ff'); continue; }
+    if (kd === 'logs') { R(ox, oy, 2, 8, 12, 7, K); R(ox, oy, 3, 9, 10, 2, '#8a5a36'); R(ox, oy, 3, 12, 10, 2, '#8a5a36'); R(ox, oy, 5, 9, 8, 1, '#a8754a'); R(ox, oy, 5, 12, 8, 1, '#a8754a'); R(ox, oy, 3, 9, 2, 2, '#d8b888'); R(ox, oy, 3, 12, 2, 2, '#d8b888'); continue; }
+    if (kd === 'cairn') { R(ox, oy, 3, 10, 10, 5, K); R(ox, oy, 4, 11, 8, 3, '#9a96a6'); R(ox, oy, 4, 11, 8, 1, '#c9c6d6'); R(ox, oy, 5, 6, 6, 5, K); R(ox, oy, 6, 7, 4, 3, '#b3b0c0'); R(ox, oy, 6, 7, 4, 1, '#d6d3e0'); R(ox, oy, 6, 3, 4, 4, K); R(ox, oy, 7, 4, 2, 2, '#9a96a6'); continue; }
+    if (kd === 'rack') { R(ox, oy, 2, 3, 12, 2, K); R(ox, oy, 2, 3, 2, 12, K); R(ox, oy, 12, 3, 2, 12, K); R(ox, oy, 3, 4, 10, 1, '#8a5a36'); R(ox, oy, 3, 5, 1, 9, '#8a5a36'); R(ox, oy, 12, 5, 1, 9, '#8a5a36'); for (var f = 0; f < 3; f++) { R(ox, oy, 5 + f * 2, 5, 2, 5, K); R(ox, oy, 5 + f * 2, 5, 1, 4, f === 1 ? '#c4d8e4' : '#9fc0d6'); } continue; }
+    if (kd === 'crate') { R(ox, oy, 2, 7, 10, 8, K); R(ox, oy, 3, 8, 8, 6, '#c9a56a'); R(ox, oy, 3, 8, 8, 1, '#e0c080'); R(ox, oy, 3, 11, 8, 1, '#8a6a3a'); R(ox, oy, 6, 8, 1, 6, '#8a6a3a'); R(ox, oy, 10, 3, 5, 6, K); R(ox, oy, 11, 4, 3, 4, '#a8754a'); R(ox, oy, 11, 5, 3, 1, '#5e3a22'); continue; }
+    if (kd === 'boat') { R(ox, oy, 0, 9, 16, 5, K); R(ox, oy, 1, 10, 14, 3, '#8a5a36'); R(ox, oy, 1, 10, 14, 1, '#c9955e'); R(ox, oy, 3, 11, 10, 1, '#5e3a22'); R(ox, oy, 2, 6, 11, 2, K); R(ox, oy, 3, 6, 9, 1, '#c9a56a'); continue; }
     if (kd === 'pot') { R(ox, oy, 5, 9, 6, 5, K); R(ox, oy, 6, 10, 4, 3, '#b06a4a'); R(ox, oy, 6, 10, 4, 1, '#d08a66'); R(ox, oy, 6, 7, 1, 2, '#3f8f4c'); R(ox, oy, 8, 6, 1, 3, '#3f8f4c'); R(ox, oy, 6, 6, 1, 1, ['#ff9db5', '#ffe27a', '#c9b6ff'][i % 3]); R(ox, oy, 8, 5, 1, 1, '#ffffff'); }
     else if (kd === 'banner' && gen >= 2) {      // 가문 깃발 기둥: 그 집 문장
       R(ox, oy, 7, 1, 2, 14, K); R(ox, oy, 7.5, 1, 1, 13, '#8a5a36');
@@ -696,6 +847,116 @@ function townProps(g, m, T) {
     else if (kd === 'statue' && gen >= 5) { R(ox, oy, 3, 11, 10, 4, K); R(ox, oy, 4, 12, 8, 2, '#9a96a6'); R(ox, oy, 6, 2, 4, 9, K); R(ox, oy, 7, 3, 2, 8, '#c9c6d6'); R(ox, oy, 6, 0, 4, 3, K); R(ox, oy, 7, 1, 2, 2, '#c9c6d6'); R(ox, oy, 10, 1, 1, 6, K); }
     else if (kd === 'bunting' && gen >= 5) { for (var b = 0; b < 4; b++) { R(ox, oy, b * 4, 2 + (b & 1), 4, 1, K); R(ox, oy, b * 4 + 1, 3 + (b & 1), 2, 2, ['#e0525e', '#f6cf57', '#62b0ee', '#7fcf6a'][b]); } }
   }
+}
+// ── 2.14 gfx: 빛 굽기 ── 지도를 다 구운 뒤 작은 빛 장(칸마다 4px)을 부드럽게 늘려 한 번 얹는다. 프레임마다 드는 품은 없다.
+//   over = 어둡게/밝게 덮는 장 (땅 얼룩 · 깊은 물 · 드리운 그림자), add = 빛을 더하는 장 (용암 빛 · 횃불 · 문 앞 불빛). 칸 눈금은 평지 모서리의 작은 점.
+//   칸 배열만 보고 만든다 (물결 장과 상관없다) — 둘째 장을 덩이로 구울 때(deltaJob)도 같은 빛을 그 덩이에만 다시 얹는다.
+function lum(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * 30 + ((n >> 8) & 255) * 59 + (n & 255) * 11) / 100; }
+var LQ = 4, litSpr = null;
+function mkCv(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
+function litSprites() {
+  if (litSpr) return litSpr;
+  function radial(col, mid) { var c = mkCv(32, 32), g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.5, 'rgba(' + col + ',' + mid + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c; }
+  function lin(col, hz) { var c = mkCv(hz ? 16 : 1, hz ? 1 : 16), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, hz ? 16 : 0, hz ? 0 : 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.55, 'rgba(' + col + ',.35)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 16, 16); return c; }
+  litSpr = { sh: radial('14,10,34', 0.6), gl: radial('255,128,44', 0.45), warm: radial('255,190,104', 0.4), dn: lin('14,10,34', 0), rt: lin('14,10,34', 1) };
+  return litSpr;
+}
+var CUE = { plain: 1, sand: 1, ice: 1 }, WETK = { water: 1, ford: 1, bridge: 1 };
+// 붙박이 불빛: 관문 · 굴 입구 · 가게 문 앞 (칸 좌표)
+function staticLights(m) {
+  var out = [];
+  (m.pois || []).forEach(function (p) {
+    if (p.t === 'gate' || p.t === 'dungeon') out.push({ x: p.x + 0.5, y: p.y + 0.25, r: 2.3, a: 0.6 });
+    else if (p.t === 'shop') out.push({ x: p.bx + 1.5, y: p.by + 2.35, r: 1.6, a: 0.45 });
+  });
+  var h = m.rows.length, w = m.rows[0].length, x, y;
+  function K(x, y) { return x < 0 || y < 0 || x >= w || y >= h ? null : DS.TILE_CH[m.rows[y][x]]; }
+  for (y = 0; y < h - 1; y++) for (x = 0; x < w; x++) if (m.rows[y][x] === '#' && torchAt(K, x, y, m.seed)) out.push({ x: x + 0.5, y: y + 1.15, r: 2.1, a: 0.62, torch: 1 });
+  return out;
+}
+function lightBuild(m, T) {
+  var h = m.rows.length, w = m.rows[0].length, Q = LQ, S = litSprites(), seed = (m.seed || 1) * 131 + 7, x, y, i, k, n;
+  var kd = new Array(w * h); for (y = 0; y < h; y++) for (x = 0; x < w; x++) kd[y * w + x] = DS.TILE_CH[m.rows[y][x]] || 'plain';
+  function K(x, y) { return x < 0 || y < 0 || x >= w || y >= h ? null : kd[y * w + x]; }
+  var Lb = lum(T.b), dark = Lb < 100, pale = Lb > 165;
+  var over = mkCv(w * Q, h * Q), og = over.getContext('2d'); og.imageSmoothingEnabled = true;
+  var c1 = mkCv(w, h), g1 = c1.getContext('2d'); g1.imageSmoothingEnabled = true;      // 칸마다 1px 인 밑장 — 부드럽게 늘리면 칸 사이가 고르게 이어진다
+  // 1) 땅 얼룩: 큰 결 둘 (3칸 · 7칸마다 한 값) — 밝은 곳은 따뜻하게, 어두운 곳은 푸르게
+  function tone(cell, aL, aD, sd) {
+    var nw = Math.ceil(w / cell) + 2, nh = Math.ceil(h / cell) + 2, c = mkCv(nw, nh), g = c.getContext('2d'), v;
+    for (y = 0; y < nh; y++) for (x = 0; x < nw; x++) { v = hash(x, y, seed + sd); g.fillStyle = v > 0.5 ? 'rgba(255,238,196,' + ((v - 0.5) * 2 * aL).toFixed(3) + ')' : 'rgba(18,22,58,' + ((0.5 - v) * 2 * aD).toFixed(3) + ')'; g.fillRect(x, y, 1, 1); }
+    g1.drawImage(c, 0, 0, nw, nh, -cell, -cell, nw * cell, nh * cell);
+  }
+  tone(3, pale ? 0.07 : dark ? 0.07 : 0.085, dark ? 0.055 : 0.12, 0); tone(7, pale ? 0.06 : dark ? 0.07 : 0.08, dark ? 0.05 : 0.11, 57);
+  // 2) 깊은 물: 뭍에서 멀수록 짙게 (용암은 멀수록 밝게)
+  var dep = new Uint8Array(w * h), lav = 0;
+  for (i = 0; i < w * h; i++) { dep[i] = kd[i] === 'water' || kd[i] === 'lava' ? 9 : 0; if (kd[i] === 'lava') lav++; }
+  for (n = 1; n <= 4; n++) for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    i = y * w + x; if (dep[i] !== 9) continue;
+    var me = kd[i], near = false;
+    for (var dy = -1; dy <= 1 && !near; dy++) for (var dx = -1; dx <= 1; dx++) { k = K(x + dx, y + dy); if (k === null) continue; var di = dep[(y + dy) * w + x + dx]; if (n === 1 ? (me === 'lava' ? k !== 'lava' : !WETK[k]) : di === n - 1) { near = true; break; } }
+    if (near) dep[i] = n + 10;
+  }
+  for (i = 0; i < w * h; i++) dep[i] = dep[i] === 9 ? 5 : dep[i] > 10 ? dep[i] - 10 : 0;
+  var wa = [0, 0, 0.1, 0.18, 0.24, 0.28], wk = T.water && lum(T.water) < 80 ? 0.7 : 1;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; if (dep[i] > 1) { g1.fillStyle = kd[i] === 'water' ? 'rgba(6,14,52,' + (wa[dep[i]] * wk).toFixed(3) + ')' : 'rgba(255,214,110,' + (wa[dep[i]] * 0.75).toFixed(3) + ')'; g1.fillRect(x, y, 1, 1); } }
+  og.drawImage(c1, 0, 0, w * Q, h * Q);
+  // 3) 드리운 그림자: 빛은 왼쪽 위에서 — 나무 · 산 · 언덕 · 기둥은 둥근 그림자, 벽 · 집은 아래와 오른쪽으로 띠 그림자
+  var sk = dark ? 0.85 : 1;
+  function blobS(cx, cy, bw, bh, a) { og.globalAlpha = a * sk; og.drawImage(S.sh, (cx - bw / 2) * Q, (cy - bh / 2) * Q, bw * Q, bh * Q); }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    k = kd[y * w + x];
+    if (k === 'forest') blobS(x + 0.64, y + 0.84, 1.45, 0.95, 0.4);
+    else if (k === 'mount') blobS(x + 0.68, y + 0.9, 1.7, 1.15, 0.46);
+    else if (k === 'hill') blobS(x + 0.62, y + 0.88, 1.35, 0.7, 0.26);
+    else if (k === 'pillar') blobS(x + 0.78, y + 0.9, 1.25, 0.8, 0.5);
+    else if (k === 'fence') blobS(x + 0.55, y + 1.0, 1.3, 0.6, 0.3);
+    else if (k === 'wall' || k === 'house') {
+      var kb = K(x, y + 1), kr = K(x + 1, y), wa2 = k === 'wall' ? 0.5 : 0.36;
+      if (kb !== null && kb !== 'wall' && kb !== 'house' && kb !== 'void') { og.globalAlpha = wa2 * sk; og.drawImage(S.dn, x * Q, (y + 1) * Q, Q, Q * 0.7); }
+      if (kr !== null && kr !== 'wall' && kr !== 'house' && kr !== 'void') { og.globalAlpha = wa2 * 0.7 * sk; og.drawImage(S.rt, (x + 1) * Q, y * Q, Q * 0.45, Q); }
+    }
+  }
+  (m.pois || []).forEach(function (p) { if (p.t === 'gate' || p.t === 'dungeon') blobS(p.x + 0.8, p.y + 0.08, 3.5, 1.0, 0.36); });
+  og.globalAlpha = 1; og.globalCompositeOperation = 'destination-out';
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    k = kd[y * w + x]; var er = k === 'lava' || k === 'wall' || k === 'house' ? 1 : k === 'mount' ? 0.45 : k === 'road' || k === 'bridge' ? 0.4 : k === 'void' ? 1 : 0;
+    if (er) { og.fillStyle = 'rgba(0,0,0,' + er + ')'; og.fillRect(x * Q, y * Q, Q, Q); }
+  }
+  og.globalCompositeOperation = 'source-over';
+  // 4) 더하는 빛: 용암 가장자리의 붉은 빛 + 붙박이 불빛. 밝은 땅(모래 · 눈)에서는 약하게
+  var lights = staticLights(m), add = null, lk = pale ? 0.3 : dark ? 1 : 0.6;
+  if (lav || lights.length) {
+    add = mkCv(w * Q, h * Q); var ag = add.getContext('2d'); ag.imageSmoothingEnabled = true;
+    for (y = 0; y < h && lav; y++) for (x = 0; x < w; x++) {
+      i = y * w + x; if (kd[i] !== 'lava') continue;
+      if (dep[i] === 1) { ag.globalAlpha = 0.2; ag.drawImage(S.gl, (x - 1.2) * Q, (y - 1.2) * Q, 3.4 * Q, 3.4 * Q); }
+    }
+    if (lav) { ag.globalAlpha = 1; ag.globalCompositeOperation = 'destination-out'; ag.fillStyle = 'rgba(0,0,0,.65)'; for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (kd[y * w + x] === 'lava') ag.fillRect(x * Q, y * Q, Q, Q); ag.globalCompositeOperation = 'source-over'; }
+    lights.forEach(function (p) { ag.globalAlpha = Math.min(1, p.a * lk); ag.drawImage(S.warm, (p.x - p.r) * Q, (p.y - p.r) * Q, p.r * 2 * Q, p.r * 2 * Q); });
+  }
+  // 5) 칸 눈금: 평지 네 칸이 만나는 모서리마다 작은 점
+  var cue = new Uint8Array(w * h), any = 0;
+  for (y = 1; y < h; y++) for (x = 1; x < w; x++) if (CUE[kd[y * w + x]] && CUE[kd[y * w + x - 1]] && CUE[kd[(y - 1) * w + x]] && CUE[kd[(y - 1) * w + x - 1]]) { cue[y * w + x] = 1; any = 1; }
+  return { w: w, h: h, over: over, add: add, addA: pale ? 0.5 : 0.8, lights: lights.length, cue: any ? cue : null, tick: Lb > 105 ? 'rgba(24,28,58,.24)' : 'rgba(255,255,255,.13)' };
+}
+// r = [x, y, w, h] (32px 지도 좌표) 이면 그 네모 안에만 얹는다
+function lightApply(g, L, r) {
+  var W = L.w * 32, H = L.h * 32, x, y;
+  g.save();
+  if (r) { g.beginPath(); g.rect(r[0], r[1], r[2], r[3]); g.clip(); }
+  g.imageSmoothingEnabled = true;
+  // 네모가 있으면 빛 장에서도 그 둘레(2px 여유)만 늘려 그린다 — 덩이마다 지도 전체를 늘리지 않는다 (결과는 같다)
+  var S = 32 / LQ, sx = 0, sy = 0, sw = L.over.width, sh = L.over.height;
+  if (r) { sx = Math.max(0, Math.floor(r[0] / S) - 2); sy = Math.max(0, Math.floor(r[1] / S) - 2); sw = Math.min(L.over.width, Math.ceil((r[0] + r[2]) / S) + 2) - sx; sh = Math.min(L.over.height, Math.ceil((r[1] + r[3]) / S) + 2) - sy; }
+  g.drawImage(L.over, sx, sy, sw, sh, sx * S, sy * S, sw * S, sh * S);
+  if (L.add) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = L.addA; g.drawImage(L.add, sx, sy, sw, sh, sx * S, sy * S, sw * S, sh * S); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (L.cue) {
+    var x0 = r ? Math.max(1, Math.floor(r[0] / 32)) : 1, y0 = r ? Math.max(1, Math.floor(r[1] / 32)) : 1, x1 = r ? Math.min(L.w - 1, Math.ceil((r[0] + r[2]) / 32)) : L.w - 1, y1 = r ? Math.min(L.h - 1, Math.ceil((r[1] + r[3]) / 32)) : L.h - 1;
+    g.fillStyle = L.tick;
+    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) if (L.cue[y * L.w + x]) g.fillRect(x * 32 - 1, y * 32 - 1, 2, 2);
+  }
+  g.restore();
 }
 // r30: 물결 둘째 장(frame 1)은 첫 장과 다른 칸(물·늪·하늘·굴뚝 연기)만 다시 굽는다 — 전엔 장면이 뜨고 1.5초 뒤 지도 전체를 한 번 더 구워
 //   걷는 중에 300ms 넘게 멈췄다(폰은 1초 가까이). 8×8칸 덩이 가운데 바뀐 덩이만, 둘레 한 칸을 덧대어 굽고 안쪽만 옮긴다 (결과는 통째로 구운 것과 같다).
@@ -713,7 +974,7 @@ function hdPipe(src, w, h, keep) {      // 카툰+새 그림 판의 픽셀 처�
 }
 // 굽기 일감: step() 을 부를 때마다 덩이 하나(대개 5~15ms)씩 — 쉴 때 조금씩 굽는다. done 이면 cv 가 다 된 둘째 장
 function deltaJob(m, frame, base) {
-  var s0 = base._src, J = { done: false, cv: null, dirty: 0, blocks: 0 }, st = 0, src, w, h, keep, list = [], g;
+  var s0 = base._src, J = { done: false, cv: null, dirty: 0, blocks: 0 }, st = 0, src, w, h, keep, list = [], g, Lt = base._lit || null;
   if (!s0) return null;
   J.step = function () {
     if (J.done) return true;
@@ -741,6 +1002,7 @@ function deltaJob(m, frame, base) {
     var img = g.createImageData(iw, ih), d32 = new Uint32Array(img.data.buffer);
     for (yy = 0; yy < ih; yy++) d32.set(o.subarray((oy + yy) * W2 + ox, (oy + yy) * W2 + ox + iw), yy * iw);
     g.putImageData(img, b[0] * 2, b[1] * 2);
+    if (Lt) lightApply(g, Lt, [b[0] * 2, b[1] * 2, iw, ih]);      // 2.14 gfx: 새로 구운 덩이에 빛을 다시 얹는다 (첫 장과 같은 빛)
     if (!list.length) J.done = true;
     return J.done;
   };
@@ -760,7 +1022,7 @@ DS.paintMap = function (m, frame, base) {
   var d1 = c1.getContext('2d').getImageData(0, 0, w, h), src = new Uint32Array(d1.data.buffer);
   var cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2;
   var g = cv.getContext('2d'), img = g.createImageData(w * 2, h * 2), o32 = new Uint32Array(img.data.buffer);
-  o32.set(epx(src, w, h));
+  epx(src, w, h, o32);      // 2.14 gfx: 그림 버퍼에 바로 쓴다 (큰 배열 하나와 복사 한 번을 던다)
   // 가게·민가는 곧은 선(창살·문·처마)이 생명이라 깎지 않고 그대로 2배로 둔다
   var keep = [];
   (m.pois || []).forEach(function (p) { if (p.t === 'shop') keep.push([p.bx * 16, p.by * 16, 48, 32]); });
@@ -799,6 +1061,7 @@ DS.paintMap = function (m, frame, base) {
   if (TOON && DS.ART === 'new') try { gradeMap(o32); } catch (e) {}      // r14 새 그림: 지도 색도 「진중한」 톤으로 (채도 18% 덜고 살짝 따뜻하게) — 새 인물 그림과 결을 맞춘다
   else if (DS.HD2 !== false) try { fine(o32, src, w, h, m, T, frame); } catch (e) {}
   g.putImageData(img, 0, 0);
+  try { var Lt = lightBuild(m, T); lightApply(g, Lt, null); cv._lit = Lt; } catch (e) {}      // 2.14 gfx: 빛 굽기 (그림자 · 깊은 물 · 용암 빛 · 땅 얼룩 · 칸 눈금)
   if (!frame) { cv._src = src; cv._keep = keep; }      // r30: 둘째 장이 다른 칸만 굽도록 첫 장의 16px 바탕을 쥐고 있는다 (둘째 장을 구우면 view 가 놓는다)
   return cv;
 };
