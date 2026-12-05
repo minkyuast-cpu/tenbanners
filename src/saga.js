@@ -398,7 +398,7 @@ function reignHtml(r, big) {
     '<span class="sg-ly">' + esc(bits.join(', ')) + '</span><span class="sg-le e-' + esc((r.end || {}).k || '') + '">' + esc(endText(r)) + '</span>' +
     (fam.length ? '<span class="sg-lf">' + fam.join('') + '</span>' : '') + '</div></div>';
 }
-function genHead(G1) { return '<header class="sg-gh"><b>' + esc(fill(T.gen, { g: G1.g })) + '</b>' + (G1.cur ? '<i class="sg-now">' + esc(T.now) + '</i>' : '') + '<span>' + esc(G1.y0 === G1.y1 ? fill(T.yr, { y: G1.y0 }) : fill(T.yrs, { a: G1.y0, b: G1.y1 })) + '</span></header>'; }
+function genHead(G1) { return '<header class="sg-gh"><b>' + esc(fill(T.gen, { g: G1.g })) + '</b>' + (G1.cur ? '<i class="sg-now">' + esc(T.now) + '</i>' : '') + '<span>' + esc(G1.y0 === G1.y1 ? fill(T.yr, { y: G1.y0 }) : fill(T.yrs, { a: G1.y0, b: G1.y1 })) + '</span>' + (DS.filmBtn ? DS.filmBtn(G1.g) : '') + '</header>'; }      // 2.16.0: 끝난 대의 연대기 영상 단추 (film.js)
 function peaceText(G1) {
   var p = G1.peace; if (!p || !(p.y > 0)) return '';
   var t = p.sw != null && p.sw > 0 ? fill(T.peaceStand, { ww: WW(p.sw), yw: YW(p.y) }) : fill(T.peace, { yw: YW(p.y) });

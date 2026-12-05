@@ -319,6 +319,7 @@ DS.poleOpen = function () {
       (e.role ? '<p class="pc-r">' + esc(e.role) + (e.L ? ', ' + esc(DS.lvText ? DS.lvText(e.L) : 'Lv' + e.L) : '') + '</p>' : '') + '</div></div>' +
       '<dl class="pc-d">' + (e.at ? '<dt>쓰러진 곳</dt><dd>' + esc(e.at) + (e.why && e.why !== '전사' ? ', ' + esc(e.why) : '') + '</dd>' : '') +
       (e.lw ? '<dt>마지막 말</dt><dd class="lw">「' + esc(e.lw) + '」</dd>' : '') +
+      (DS.funeralPole ? DS.funeralPole(s, e) : '') +      // 2.16.0: 장례에 온 이 (funeral.js)
       (e.head ? '' : '<dt>싸움</dt><dd>전투 <b class="num">' + (e.b || 0) + '</b>, 처치 <b class="num">' + (e.k || 0) + '</b></dd>') +
       (hl ? '<dt>유품</dt><dd>' + esc(hl.name) + '<small>' + esc(hl.who ? hl.who + '이 들고 있다' : '가방에 있다') + '</small></dd>' : '') + '</dl>' +
       '<p class="pc-say" aria-live="polite"></p><div class="pc-b"><button class="btn gold" data-pcall="1">이름을 부른다</button><button class="btn" data-pback="1">돌아간다</button></div>';
