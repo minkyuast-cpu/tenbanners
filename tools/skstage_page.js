@@ -110,7 +110,7 @@ var S = window.SKS;
 S.ids = function () {      // 맹주 쪽이 쓰는 기술 130: 열 병과의 기술 · 윗길 기술 · 필살기 · 윗길 필살기
   var out = [], c, C, X;
   for (c in DS.CLASSES) { C = DS.CLASSES[c]; if (C.master) continue; C.skills.forEach(function (s) { if (out.indexOf(s[0]) < 0) out.push(s[0]); }); X = DS.CLASSES[DS.RISE_OF[c]]; if (X) X.skills.forEach(function (s) { if (out.indexOf(s[0]) < 0) out.push(s[0]); }); }
-  Object.keys(DS.ULTS).forEach(function (k) { if (DS.ULTS[k].cls) out.push(k); });
+  Object.keys(DS.ULTS).forEach(function (k) { if (DS.ULTS[k].cls || DS.ULTS[k].pk) out.push(k); });      // 2.14.0: 성격 필살기 여섯도 (제 연출 · 윗길이 생겼다)
   Object.keys(DS.ULTX).forEach(function (k) { out.push(k); });
   return out;
 };

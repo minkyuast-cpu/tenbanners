@@ -13,7 +13,7 @@ module.exports = async (page, shot, L, env) => {
   await page.addScriptTag({ path: path.join(__dirname, 'skstage_page.js') });
   await ev(() => { DS.G.save.opt.speed = 1; DS.Audio.set({ sfx: false, bgm: false }); });
   let ids = await ev(() => SKS.ids());
-  A(ids.length === 130, 'player skills: ' + ids.length + ' (10 classes: class skills + 8단 x-skills + 30 ultimates + 30 ux)');
+  A(ids.length === 142, 'player skills: ' + ids.length + ' (10 classes: class skills + 8단 x-skills + 30 ultimates + 30 ux, and since 2.14.0 the 6 persona ultimates + their 6 ux)');
   if (process.env.ONLY) ids = process.env.ONLY.split(',');
   // ① 설명
   const dbad = await ev((ids) => ids.filter(function (id) { var d = DS.SKILLS[id].desc; return !d || /위력|undefined|NaN|\[object/.test(d) || ((DS.SKFX[id] || DS.skfx.DEFS[id]) && /—|–/.test(d)); }), ids);      // 긴 줄표는 연출을 마친 기술(등록 · 고친 기술)부터 걷는다

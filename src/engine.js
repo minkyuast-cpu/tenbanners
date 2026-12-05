@@ -959,7 +959,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (gd < 0 || (gd > 0 && v.role === 'cmd')) self.emit({ t: 'gauge', id: v.id, v: gd, by: u.id });
         else if (e.v < 0 && gd === 0 && v.role === 'boss') self.emit({ t: 'resist', id: v.id, k: 'gauge' });
       }); break;
-      case 'cleanse': T.forEach(function (v) { v.st = {}; for (var k in v.buffs) if (v.buffs[k].p < 0) delete v.buffs[k]; }); break;
+      case 'cleanse': T.forEach(function (v) { var was = dirty(v); v.st = {}; for (var k in v.buffs) if (v.buffs[k].p < 0) delete v.buffs[k]; if (was && !v.dead) self.emit({ t: 'cleanse', id: v.id }); }); break;      // 2.14.0: 풀린 것이 있으면 알린다
       case 'taunt':      // 2.2.6 도발 (보병): 그 적은 dur 초 동안 쓰는 이를 노린다 (보스는 절반)
         if (u.dead) break;
         var tl = T.filter(function (v) { return !v.dead && v.side !== u.side && v.side !== 'neutral'; });

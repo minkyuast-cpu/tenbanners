@@ -471,7 +471,7 @@ V.grandFx = function (tiles, from, S) {
 };
 V.fx = function (name, tiles, from) {
   var cols = FXC[name] || FXC.slash, self = this, n = 0;
-  this.sfx(FXS[name] || 'skill');
+  if (!this.fbHear || this.fbHear(tiles, from)) this.sfx(this.fbSnd ? this.fbSnd(name, tiles, FXS[name] || 'skill') : FXS[name] || 'skill');      // 2.14.0: 화면 밖 기술은 소리를 내지 않는다 · 넓은 기술은 더 큰 소리
   if (from) this.lastSkill = { x: from[0], y: from[1], t: this.time };
   (tiles || []).forEach(function (t) {
     if (n++ > 30 || !self.onScreen(t[0], t[1])) return;
@@ -695,11 +695,13 @@ V.handle1 = function (e, sim) {
         var ncol = e.crit ? '#ffd24a' : e.type === 'poison' ? '#9ccc3c' : e.type === 'burn' ? '#ff9a3c' : ally ? (self.hot ? '#ffe0e6' : '#ff5a6a') : mineHit ? '#fff3c4' : '#ffffff', lf = v.lastNum;      // r8: 붉은 땅에서는 아군 피해 숫자를 더 밝게 + 굵은 외곽선
         var nS = e.crit ? 2.5 : e.type === 'poison' || e.type === 'burn' ? 1 : mineHit ? 1.75 : 1.5, nP = e.crit ? 3.4 : e.type === 'poison' || e.type === 'burn' ? 1 : mineHit ? 2.4 : ally ? 2 : 2.1;
         var uh = !ally && self.ultHit && e.by === self.ultHit.id && self.time - self.ultHit.t < 0.3;      // 2.2.5: 필살기가 맞힌 숫자는 크게 · 충격 빛
+        var ovk = !!(e.over && mineHit), wkh = !ally && v.wkHit === self.time;      // 2.14.0: 넘치게 끝낸 한 방 · 맞물림이 터진 한 방은 숫자가 크다
+        if (ovk) { nS *= 1.3; nP *= 1.4; if (!calmFx()) self.shake = Math.max(self.shake, 0.15); } else if (wkh && !e.crit) { nS *= 1.2; nP *= 1.3; }
         if (uh) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: self.ultHit.c || '#ffd24a', r: u.big ? 12 : 9 }); }
         // 3배속 난전: 같은 유닛에 아주 짧은 사이로 들어온 보통 피해는 숫자 하나로 합친다 (겹친 숫자 더미 대신 커지는 숫자 하나) — 합칠 때 다시 튄다
         if (uh && !e.crit) ncol = '#fff0b0';
         if (lf && !e.crit && (!lf.big || uh) && lf.col === ncol && lf.t < (self.spd >= 2 ? 0.25 : 0.12) && self.floats.indexOf(lf) >= 0 && /^[0-9]+$/.test(lf.text) && typeof e.v === 'number') { lf.text = String(+lf.text + e.v); lf.t = Math.min(lf.t, 0.04); }
-        else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh, s: nS, pk: nP, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5, ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
+        else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh || ovk, s: nS, pk: nP, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5, ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
         self.burst(ux, uy, ['#ffffff', ally ? '#ff8a9a' : '#ffd75e'], e.crit ? 7 : 3, { spd: 30, life: 0.25 });
         if (!ally && e.by && e.by === self.sel && !e.crit) { self.combo = self.time - (self.comboT || -9) < 1.2 ? Math.min(4, (self.combo || 0) + 1) : 0; self.comboT = self.time; }      // r26: 고른 가문의 연타는 소리가 조금씩 오른다
         self.sfx(e.crit ? 'crit' : 'hit', !e.crit && !ally && e.by === self.sel ? Math.pow(2, (self.combo || 0) * 2 / 12) : 1);
@@ -718,7 +720,7 @@ V.handle1 = function (e, sim) {
       case 'skill': if (self.lastSk) self.lastSk[e.id] = { fx: e.fx, t: self.time };
         var sg = false; if (self.skSkill) { try { sg = self.skSkill(e, v, u); } catch (x) { sg = false; if (DS.loopErr) DS.loopErr(x, 'skfx'); } }      // 2.7: 그 기술만의 연출이 있으면 그것으로 (skfx.js DS.SKFX) — 없으면 아래 공용 연출 그대로
         if (sg) { if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }
-        else if (e.fall) { self.sfx('skill'); if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }      // 예고 낙하(제 연출 없음): 떨어질 때 공용 연출 (skEv 의 beat)
+        else if (e.fall) { if (!self.fbHear || self.fbHear(e.tiles, e.from)) self.sfx('skill'); if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }      // 예고 낙하(제 연출 없음): 떨어질 때 공용 연출 (skEv 의 beat)
         else { self.fx(e.fx, e.tiles, e.from); if (DS.SKILLS && DS.SKILLS[e.sk] && DS.SKILLS[e.sk].grand) self.grandFx(e.tiles, e.from, DS.SKILLS[e.sk]); }
         if (v && on && !sg) { var cc = (FXC[e.fx] || FXC.slash)[0]; v.cast = { t: 0, c: cc }; self.light(v.x * 16 + 8, v.y * 16 + 6, 14, cc, 0.5, 0.45); }      // 2.2.9: 윗길 기술 · 필살기의 금빛 덧빛 (grandFx)
         var SU = DS.SKILLS && DS.SKILLS[e.sk]; if (!sg && SU && SU.ult && u && u.side === 'ally' && (on || u.role === 'cmd')) { try { self.ultBlast(e, SU, u); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'ultBlast'); } }      // 2.2.5 필살기 연출
@@ -742,10 +744,13 @@ V.handle1 = function (e, sim) {
       case 'shd':      // 2.2.6 보호막이 받아 낸 피해: 옅은 푸른 숫자 (작게) · 다 깨지면 조각
         if (!v || !on) break;
         if (u.role === 'cmd' && self.time - (v.shdT || -9) > 0.9) { v.shdT = self.time; self.float(ux, uy, '막음 ' + e.v, '#bfe8ff', { dy: -12, life: 0.7, s: 1 }); }      // 가주만 · 0.9초에 한 번 (난전에서 글자가 쌓이지 않게)
-        if (e.end) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.3, c: '#d6ecff', r: 10 }); self.burst(v.x, v.y, ['#d6ecff', '#ffffff'], 5, { spd: 30, life: 0.3 }); }
+        if (e.end && self.fbShdBreak) self.fbShdBreak(v, u, ux, uy);      // 2.14.0: 조각 · 고리 · (가주) 글자와 소리
+        else if (e.end) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.3, c: '#d6ecff', r: 10 }); self.burst(v.x, v.y, ['#d6ecff', '#ffffff'], 5, { spd: 30, life: 0.3 }); }
         break;
       case 'weak':      // 2.2.6 맞물림 (둔화 · 화상 · 젖음 · 표식을 노린 기술): 금빛 「약점」
-        if (!v || !on || self.time - (v.wkT || -9) < 1.2) break;
+        if (!v || !on) break;
+        if (self.fbWeak) { self.fbWeak(e, v, u, ux, uy); break; }      // 2.14.0: 그 상태 빛깔의 충격 · 고리 · 소리 (skfx_fb.js)
+        if (self.time - (v.wkT || -9) < 1.2) break;
         v.wkT = self.time; self.float(ux, uy, '약점', '#ffd75e', { dy: -14, life: 0.7 }); break;
       case 'chain':      // 2.2.6 연쇄 번개: 맞은 적에서 다음 적으로 번개 줄기
         var ca = self.vu[e.a], cb = self.vu[e.b]; if (!ca || !cb || !(self.onScreen(cb.u.x, cb.u.y))) break;
@@ -757,8 +762,9 @@ V.handle1 = function (e, sim) {
         if (tv) self.shape({ k: 'impact', x: tv.x, y: tv.y, dur: 0.22, c: '#ffd28a', r: 8 });
         if (!e.g && self.time - (v.ctrT || -9) > 1.5) { v.ctrT = self.time; self.float(ux, uy, '되치기', '#ffd28a', { dy: -10, life: 0.8 }); }
         v.lunge = tv ? { dx: Math.sign(tv.x - v.x) || 0, dy: Math.sign(tv.y - v.y) || 0, t: 0 } : v.lunge; self.sfx('punch'); break;
-      case 'cast': self.tele[e.tid] = { tiles: e.tiles, dur: e.dur, t: 0, side: e.side, big: !!(u && fpBig(u)) }; self.sfx('warn'); if (u && fpBig(u) && on && !self.lite) self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.45, c: '#ff6a7a', r: 10 + Math.max(fox(u), foy(u)) * 14 }); break;      // 2.3.0: 큰 몸의 예고는 몸에서 붉은 고리가 한 번 퍼진다
-      case 'castEnd': delete self.tele[e.tid]; break;
+      case 'cast': self.tele[e.tid] = { tiles: e.tiles, dur: e.dur, t: 0, side: e.side, big: !!(u && fpBig(u)), uid: e.id }; if (on || !self.fbHear || self.fbHear(e.tiles, null)) self.sfx(self.fbHear && ((e.tiles || []).length >= 9 || (u && u.role === 'boss')) && DS.Audio.has && DS.Audio.has('warnBig') ? 'warnBig' : 'warn');      // 2.14.0: 화면 밖 예고는 조용히 · 넓은 예고와 보스는 낮고 굵은 소리
+        if (u && fpBig(u) && on && !self.lite) self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.45, c: '#ff6a7a', r: 10 + Math.max(fox(u), foy(u)) * 14 }); break;      // 2.3.0: 큰 몸의 예고는 몸에서 붉은 고리가 한 번 퍼진다
+      case 'castEnd': if (e.cancel && self.fbCut) self.fbCut(self.tele[e.tid], sim); delete self.tele[e.tid]; break;
       case 'buff': case 'status':
         if (!on) break;
         if (e._agg) break;      // 2.6: 쓴 이 머리 위의 한 줄이 대신한다 (V.buffAll)
@@ -766,10 +772,11 @@ V.handle1 = function (e, sim) {
         if (e.t === 'buff' && e.s === 'shd' && u.role !== 'cmd') break;      // 2.2.6: 보호막 글자는 가주에게만 (테가 이미 보인다)
         if (e.t === 'buff' && e.p > 0 && v.bfT && v.bfT[e.s] && self.time - v.bfT[e.s] < 3) break;      // 같은 가호가 3초 안에 다시 걸리면 글자는 한 번만 (호령이 겹칠 때)
         if (e.t === 'buff' && e.p > 0) (v.bfT || (v.bfT = {}))[e.s] = self.time;      // r36: 가장 빠른 배속(2): 용병마다 뜨는 버프 글자는 생략 (고리 연출은 기술 쪽에서 이미 나온다)
+        if (e.t === 'status' && self.fbStatus && self.fbStatus(e, v, u)) break;      // 2.14.0: 다시 걸린 같은 상태는 4초에 한 번 · 여럿에게 건 같은 상태는 한 줄로
         var tn = self.time - v.tnT < 0.8 ? v.tn + 1 : 0;      // 글자도 한 줄씩 위로 쌓는다
         v.tn = tn; v.tnT = self.time;
         if (e.t === 'buff') self.float(ux, uy, (BUFFTXT[e.s] || e.s) + (e.p > 0 ? '↑' : '↓'), e.p > 0 ? '#f6cf57' : '#b181e6', { dy: -4 - Math.min(tn, 3) * 6, delay: 0.15 });
-        else self.float(ux, uy, DS.STATUS[e.s] ? DS.STATUS[e.s].name : e.s, STC[e.s] || '#62b0ee', { dy: -4 - Math.min(tn, 3) * 6, delay: 0.15 });
+        else { var stN = DS.STATUS[e.s] ? DS.STATUS[e.s].name : e.s, stF = self.float(ux, uy, stN + (e.half ? ' (짧게)' : ''), STC[e.s] || '#62b0ee', { dy: -4 - Math.min(tn, 3) * 6, delay: 0.15 }); if (self.fbStNew && !e.half) self.fbStNew(e, u, stF, stN); }      // 2.14.0: 보스는 상태가 절반만 간다고 알린다
         break;
       case 'aggro':
         if (!on) break;
@@ -787,6 +794,7 @@ V.handle1 = function (e, sim) {
           if (mine) self.shape({ k: 'soul', x: v.x, y: v.y, dur: 0.9, c: u.role === 'merc' && u.grade ? DS.GRADES[u.grade].col : '#cdd5e3' });      // 넋이 떠오른다
           if (mine && u.role === 'cmd' && self.fallen.length < 12) self.fallen.push({ id: u.id, x: Math.round(v.x), y: Math.round(v.y), c: DS.FLAG[u.cls] || '#f6cf57', t: self.time });      // r8: 지휘관이 쓰러진 칸에 깃발이 남는다 (장면이 끝날 때까지)
           if (mine || bossDie) self.hitStop(bossDie ? 0.09 : 0.05);
+          if (!mine && self.fbKill) self.fbKill(e, v, u, sim);      // 2.14.0: 내 손으로 끝냈다
         }
         break;
       case 'taunt':      // 엔진(2차): 방패 용병의 도발
@@ -814,7 +822,8 @@ V.handle1 = function (e, sim) {
         break;
       case 'split': if (on) { self.burst(ux, uy, ['#9ccc3c', '#6ab85a', '#d6ffb0'], 12, { spd: 36, up: 14, life: 0.5 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#9ccc3c', r: 12 }); self.float(ux, uy, '갈라진다', '#b6f5a0', { dy: -10, life: 0.8 }); } break;
       case 'beat': case 'mark': case 'seqEnd': case 'zone': case 'zoneTick': case 'zoneEnd': if (self.skEv) self.skEv(e, v, u); break;      // 2.7 여러 박자 · 예고 낙하 · 남는 자리 (skfx.js)
-      case 'gearfx': self.legFx(e, v, u, on, sim); break;      // 전설 느낌 (V.legFx)
+      case 'gearfx': self.legFx(e, v, u, on, sim); break;
+      case 'gauge': case 'resist': case 'healFull': case 'cleanse': case 'statusEnd': case 'buffEnd': if (self.fb) self.fb(e, v, u, on, ux, uy, sim); break;      // 2.14.0 싸움 알림 (skfx_fb.js)      // 전설 느낌 (V.legFx)
       case 'auraFx': if (on && v && !self.lite && self.time - (v.auT || -9) > 2.5) { v.auT = self.time; self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.5, c: STC[e.s] || '#9ccc3c', r: 10 + (e.r || 1) * 10 }); } break;
     }
   })();
@@ -1738,8 +1747,11 @@ V.drawUnit = function (g, v) {
       if (v.barFlash > 0) { v.barFlash -= 1 / 60; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x0, top, w, 2); }
       if (cmd) { g.fillStyle = '#f6cf57'; g.fillRect(x0, top + 2, Math.ceil(w * u.gauge / 100), 1); g.fillStyle = '#62b0ee'; if (u.mmp) g.fillRect(x0, top + 3, Math.ceil(w * u.mp / u.mmp), 1); }
       else if (u.aggro) { g.fillStyle = '#f6cf57'; g.fillRect(x0, top + 2, Math.ceil(w * u.gauge / 100), 1); }
+      if (this.fbPips) n = this.fbPips(g, u, v, x0, top, w, t);      // 2.14.0: 상태는 모양이 있는 표시로 (skfx_fb.js)
+      else {
       for (k in u.buffs) { g.fillStyle = u.buffs[k].p < 0 ? '#b181e6' : k === 'atk' ? '#ff6a7a' : k === 'def' ? '#62b0ee' : '#f6cf57'; g.fillRect(x0 + n * 3, top - 4, 2, 2); n++; }
       for (k in u.st) { g.fillStyle = STC[k] || '#9fe8ec'; g.fillRect(x0 + n * 3, top - 4, 2, 2); n++; }
+      }
       if (u.buffs.shd && u.buffs.shd.p > 0) { g.fillStyle = '#d6ecff'; g.fillRect(x0, top - 1, Math.max(1, Math.min(w, Math.ceil(w * u.buffs.shd.p / u.mhp))), 1); }      // 2.2.6 보호막: 막대 위 흰 줄 (남은 양만큼)
     }
     if (u.side === 'enemy' && (u.elite != null || u.eliteCrew != null)) eliteMark(g, u.elite != null ? (show ? x0 - 10 : px + 4) : (show ? x0 - 6 : px + 6), u.elite != null ? (show ? top - 3 : top - 4) : (show ? top - 2 : top - 1), u.elite != null, t + v.bob);
@@ -1749,6 +1761,7 @@ V.drawUnit = function (g, v) {
       else gradeMark(g, px + 1, py + MARK_Y, u.grade, DS.GRADES[u.grade].col, t + v.bob);
     }
     if (boss) bossMark(g, px + 4, top - 9 - (n > 2 ? 4 : 0), t, this.hot);
+    if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, px - (big ? 4 : 0), py - (big ? 8 : 0), big ? 24 : 16, big ? 24 : 16, t);      // 2.14.0: 예고 없이 나가는 기술이 준비됐다
     if (u.st && u.st.mark) markBrk(g, px, py - (big ? 8 : 0), big ? 24 : 16, t + v.bob, this.calmN);      // 2.2.6 표식: 붉은 꺾쇠 넷
     if (u.side === 'ally' && !big) { if (!v.mdT || t - v.mdT > 1) { v.md = moodOf(u); v.mdT = t; if (cmd) { var wg = DS.unitDress ? DS.unitDress(u) : null, wgG = wg && wg.w && DS.gear ? DS.gear(wg.w) : null; v.leg = !!(wgG && wgG.grade >= 5); } } if (v.md) moodMark(g, x0 - 6, top - 1, v.md, t + v.bob); }      // r11: 비탄·노년 표식      // 버프·상태 점이 셋째부터 표식 자리에 닿는다 — 그때는 표식을 한 줄 올린다
   }
@@ -1825,11 +1838,15 @@ V.drawBig = function (g, v) {
       if (v.hpL > hp + 0.002) { g.fillStyle = '#ffffff'; g.fillRect(x0 + Math.ceil(bw * hp), by, Math.max(0.5, Math.ceil(bw * v.hpL) - Math.ceil(bw * hp)), 2); }
       if (u.enr && !u.enraged) { g.fillStyle = '#ffd0d6'; g.fillRect(Math.round(x0 + bw * u.enr.th), by - 1, 1, 4); }      // 격노 문턱
       if (u.aggro) { g.fillStyle = '#f6cf57'; g.fillRect(x0, by + 2, Math.ceil(bw * u.gauge / 100), 1); }
+      if (this.fbPips) n = this.fbPips(g, u, v, x0, by, bw, t);
+      else {
       for (k2 in u.buffs) { g.fillStyle = u.buffs[k2].p < 0 ? '#b181e6' : k2 === 'atk' ? '#ff6a7a' : k2 === 'def' ? '#62b0ee' : '#f6cf57'; g.fillRect(x0 + n * 3, by - 4, 2, 2); n++; }
       for (k2 in u.st) { g.fillStyle = STC[k2] || '#9fe8ec'; g.fillRect(x0 + n * 3, by - 4, 2, 2); n++; }
+      }
       if (u.buffs.shd && u.buffs.shd.p > 0) { g.fillStyle = '#d6ecff'; g.fillRect(x0, by - 1, Math.max(1, Math.min(bw, Math.ceil(bw * u.buffs.shd.p / u.mhp))), 1); }
     }
     if (boss) bossMark(g, cx - 4.5, by - 9 - (n > 2 ? 4 : 0), t, this.hot);
+    if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, ax, ay, fwP, fhP, t);
     if (u.st && u.st.mark) bracket(g, ax - 1, ay - 1, fwP + 2, fhP + 2, '#ff6a5a', 4);
   }
   g.globalAlpha = 1;
