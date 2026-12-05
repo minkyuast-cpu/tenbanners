@@ -476,14 +476,29 @@ function scnLock(s) {
   if (s.gen && DS.egLock) { var gl = DS.egLock(s, sv); if (gl) return gl; }      // endgame: 평화의 창 · 지난 장
   return null;
 }
+// 2.14.0: 지도에서 고른 목표 시나리오. save.pin = { id, k } (k = 걸음 수 : 장 — 대가 끊기거나 장이 바뀌면 저절로 풀린다). 깼거나 「다음」과 같으면 지운다
+function pinKey(sv) { return ((sv.runs && sv.runs.n) || 0) + ':' + (DS.egActive && DS.egActive(sv) && sv.eg ? sv.eg.gen || 0 : 0); }
+function pinScn(sv) {
+  var pn = sv && sv.pin; if (!pn) return null;
+  var eg = !!(DS.egActive && DS.egActive(sv)), sc = pn.k === pinKey(sv) ? DS.scn(pn.id) : null, nx = sc ? DS.nextScn(sv) : null;
+  if (!sc || !nx || nx.id === sc.id || (eg ? sv.eg.c[sc.id] : sv.cleared[sc.id])) { delete sv.pin; return null; }
+  return eg && DS.egScn ? DS.egScn(sc.id, sv.eg.gen, sv) : sc;
+}
+DS.pinScn = pinScn;
+DS.pinSet = function (sv, id) {      // id 가 없거나 「다음」이면 푼다
+  if (!sv) return; var nx = DS.nextScn(sv);
+  if (id && DS.scn(id) && !(nx && nx.id === id)) sv.pin = { id: +id, k: pinKey(sv) }; else delete sv.pin;
+  pinScn(sv); DS.markPois();
+};
 function markPois() {
-  var z = G.zone, sv = G.save, next = DS.nextScn(sv);
+  var z = G.zone, sv = G.save, next = DS.nextScn(sv), pin = pinScn(sv), goalId = pin ? pin.id : next ? next.id : 0;      // 2.14.0: 지도에서 고른 목표가 있으면 그 입구가 금빛
   z.pois.forEach(function (p) {
     if (p.t === 'gate' || p.t === 'dungeon') {
-      var s = gateScn(p), lock = scnLock(s), done = !s.pit && (s.gen ? sv.eg.c[s.id] : sv.cleared[s.id]);      // endgame: 장 시나리오는 그 장에서 깼는가
-      p.state = lock ? 'lock' : (!s.pit && next && s.id === next.id) ? 'next' : 'open';
+      var s = gateScn(p, pin && p.ids && p.ids.indexOf(pin.id) >= 0 ? pin.id : null), lock = scnLock(s), done = !s.pit && (s.gen ? sv.eg.c[s.id] : sv.cleared[s.id]);      // endgame: 장 시나리오는 그 장에서 깼는가
+      p.state = lock ? 'lock' : (!s.pit && s.id === goalId) ? 'next' : 'open';
       p.label = s.pit ? '바닥 없는 갱도' : s.id + '. ' + s.name; p.lx = p.x; p.ly = p.y - 2.9;
       p.sub = lock ? '잠김' : s.pit ? (sv.pitBest ? '최고 ' + sv.pitBest + '층' : '1층부터') : done ? '완료 (다시 도전)' : '권장 ' + lvText(recL(s));
+      if (!s.pit && p.ids && p.ids.length > 1) p.sub += ', ' + p.ids.filter(function (id) { return id !== s.id; }).join(' · ') + '번도 여기';      // 2.14.0: 한 입구에 여럿이면 나머지 번호도 적는다
     } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.lx = p.bx + 1; p.ly = p.by - 0.55; }
     else if (p.t === 'exit') {
       p.label = (p.side === 'W' ? '← ' : p.side === 'N' ? '↑ ' : '') + DS.ZONES[p.to].name + (p.side === 'E' ? ' →' : p.side === 'S' ? ' ↓' : '');
@@ -1003,6 +1018,7 @@ function openPoi(p) {
 }
 // 2.13.0: 입구 창 — 한 입구에 시나리오가 여럿이면 창 위에 번호 줄 (누르면 그 시나리오로 다시 연다)
 function openGateAt(p, want) {
+  if (want == null && p.ids) { var pn = pinScn(G.save); if (pn && p.ids.indexOf(pn.id) >= 0) want = pn.id; }      // 2.14.0: 고른 목표가 이 입구에 있으면 그 번호로 연다
   var sc = gateScn(p, want); DS.openGate(sc, scnLock(sc));
   if (!p.ids || p.ids.length < 2 || typeof document === 'undefined') return;
   var ov = document.querySelectorAll('.ov .sheet'), sh = ov[ov.length - 1], hd = sh && sh.querySelector('header'); if (!hd || sh.querySelector('.gpick')) return;
@@ -1013,7 +1029,9 @@ function openGateAt(p, want) {
   }).join('') + '</div>');
   sh.querySelector('.gpick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-gp]'); if (!b || +b.dataset.gp === sc.id) return;
-    A('tap'); var o = sh.closest('.ov'); if (o && o.close) o.close(); openGateAt(p, +b.dataset.gp);
+    A('tap'); var o = sh.closest('.ov'); openGateAt(p, +b.dataset.gp);      // 2.14.0: 새 창을 먼저 올리고 옛 창은 그대로 뺀다 (닫혔다 다시 열리는 깜빡임이 없다)
+    var all = document.querySelectorAll('.ov:not(.ghost)'), nw = all[all.length - 1]; if (nw && nw !== o) nw.classList.add('gswap');
+    if (o && o.isConnected) { o.remove(); G.hold = Math.max(0, G.hold - 1); if (o.onclose) o.onclose(); }
   });
 }
 DS.openGateAt = openGateAt; DS.scnLock = scnLock;
@@ -1264,7 +1282,7 @@ function renderActs() {
       var S = SK[id];
       // r26 art: 둥근 소켓(종류 색 빛) + 충전 고리(--p) + 이름 · 위 모서리에 마나 보석과 틱 값
       var ty = skType(S);
-      var b = h('<button class="act" data-sk="' + id + '" style="--k:var(--sk-' + ty + ')" aria-label="' + esc(S.name + ', 마나 ' + S.mp + ', 틱 ' + S.tick) + '"><span class="sock"><i class="cring"></i>' + icon(skIcon(S, ty), 22) + '</span><b>' + esc(S.name) + '</b>' +
+      var b = h('<button class="act" data-sk="' + id + '" style="--k:var(--sk-' + ty + ')" aria-label="' + esc(S.name + ', 마나 ' + S.mp + ', 게이지 ' + S.tick) + '"><span class="sock"><i class="cring"></i>' + icon(skIcon(S, ty), 22) + '</span><b>' + esc(S.name) + '</b>' +
         '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + S.mp + '</span></i><i class="tkc">' + icon('tick', 9) + '<span class="t">' + S.tick + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');
       if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
       b.addEventListener('click', function () {
@@ -1273,7 +1291,7 @@ function renderActs() {
         if (fresh[id]) { delete fresh[id]; b.classList.remove('isnew', 'newp'); var nb0 = $('.newb', b); if (nb0) nb0.remove(); }
         if (me2.auto && rsvTap(me2, id, b)) return;      // 2.2.3: 자동 전투 중 지금 못 쓰는 기술은 예약 (다시 누르면 취소)
         if (me2.mp < S.mp) { deny(b, '마나', '마나가 모자라다. ' + Math.floor(me2.mp) + ' / ' + S.mp); return; }      // r26: 글 상자 대신 흔들림 + 꼬리표 (다시 누르면 글로)
-        if (b.classList.contains('off') && !(G.aim && G.aim.id === id)) setInfo(S.name + ' 예약. 틱 ' + Math.ceil(S.tick * G.sim.q(me2)) + '에 쓴다', 2600);      // r8 hud: 「모자랍니다」가 오류처럼 읽혔다 → r26: 예약은 정보 줄에 (예약 꼬리표가 단추에 뜬다)
+        if (b.classList.contains('off') && !(G.aim && G.aim.id === id)) setInfo(S.name + ' 예약. 게이지 ' + Math.ceil(S.tick * G.sim.q(me2)) + '에 쓴다', 2600);      // r8 hud: 「모자랍니다」가 오류처럼 읽혔다 → r26: 예약은 정보 줄에 (예약 꼬리표가 단추에 뜬다)
         else if (!(G.aim && G.aim.id === id)) { b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); haptic(8); }
         startAim(id);
       });
@@ -1421,7 +1439,7 @@ function updateActs() {
       if (wasOff && !off && e.rdy && G.sim.combat && !calm()) { var tn = performance.now(); e.b.classList.remove('ping'); void e.b.offsetWidth; e.b.classList.add('ping'); if (tn - (G.readyAt || 0) > 900) { G.readyAt = tn; A('ready'); } }      // r26: 다 찬 순간 한 번 튀고 「띵」
       e.rdy = true;
       e.b.classList.toggle('queued', !!(o && o.t === 'skill' && o.id === e.id));
-      var rv = me.rsv === e.id; if (rv !== !!e.rv) { e.rv = rv; e.b.classList.toggle('rsv', rv); e.b.setAttribute('aria-label', e.S.name + ', 마나 ' + e.S.mp + ', 틱 ' + e.S.tick + (rv ? ', 예약됨' : '')); }      // 2.2.3: 예약
+      var rv = me.rsv === e.id; if (rv !== !!e.rv) { e.rv = rv; e.b.classList.toggle('rsv', rv); e.b.setAttribute('aria-label', e.S.name + ', 마나 ' + e.S.mp + ', 게이지 ' + e.S.tick + (rv ? ', 예약됨' : '')); }      // 2.2.3: 예약
     } else {
       var n = G.save.items[e.key] || 0;
       if (n !== e.cnt) { e.cnt = n; e.n.textContent = n; e.b.classList.toggle('off', n <= 0); e.b.setAttribute('aria-label', DS.ITEMS[e.key].name + ' ' + n + '개'); }
@@ -1517,7 +1535,8 @@ function updateHud(now) {
     }
     else {
       var ch = sv.chars[me.ch], o = me.order, busy = sim.combat || G.gain.exp;
-      var doing = me.casting ? '시전 중' : me.saving && sim.combat ? '기술 준비' : o ? ({ move: '이동 중', attack: '공격 명령', skill: (SK[o.id] ? SK[o.id].name : '') + ' 예약', item: (DS.ITEMS[o.key] ? DS.ITEMS[o.key].name : '아이템') + ' 사용', hold: '자리 지킴', call: '이름을 부르는 중' }[o.t] || '명령') : sim.combat ? (me.auto ? '자동 전투' : '수동 (명령 대기)') : '쉬는 중';
+      var doing = me.casting ? '시전 중' : me.saving && sim.combat ? '기술 준비' : o ? ({ move: '이동 중', attack: '공격 명령', skill: (SK[o.id] ? SK[o.id].name : '') + ' 예약', item: (DS.ITEMS[o.key] ? DS.ITEMS[o.key].name : '아이템') + ' 사용', hold: '자리 지킴', call: '이름을 부르는 중' }[o.t] || '명령') : sim.combat ? (me.auto ? '자동 전투' : '수동 (명령 대기)') : sim.mode === 'zone' && me.gauge < 99 ? '쉬는 중, 게이지가 찬다' : '쉬는 중';
+      if (!sv.seen.rest && sim.mode === 'zone' && !sim.combat && !o && !G.hold && me.gauge < 60 && !me.dead) { sv.seen.rest = 1; coach($('#info .tick'), '행동 게이지는 싸움이 끝나도 그대로다. 쉬면 천천히 차고, 마을에 들어가면 가득 찬다.', { ms: 6500 }); }      // 2.14.0: 처음 한 번
       // 싸우는 동안은 짧게: 하는 일과 얻은 것만. 한가할 때는 단·호칭까지.
       putInfo(doing);      // r27 ux: 단·레벨은 위 칩에 있다 — 여기는 지금 하는 일만      // r26: 싸우는 동안 얻는 골드·경험치는 글 대신 날아가는 동전과 위 골드 칸으로 (싸움이 끝나면 한 줄로 모아 보인다)
     }
@@ -1558,7 +1577,7 @@ function updateQuest() {
   var sv = G.save, el = $('#quest'), z = G.zone, n = DS.nextScn(sv), text = '', guide = null, hero = sv.chars[sv.hero];
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
   var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
-  var quit = false, hall = false, huntGo = false, gz = null, near = false;
+  var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
@@ -1573,6 +1592,11 @@ function updateQuest() {
   else if (z.town && !G.mercSeen && (slots = emptyHouses(sv)) > 0 && (sv.tickets > 0 || sv.gold >= (DS.recruitPrice ? DS.recruitPrice(sv, 0) : DS.mercCost(DS.heroTier(sv))))) {
     // 2.2.0: 마을에 있는 동안 빈 가문을 먼저 알린다 (영웅관에 한 번 들르면 본래 안내로 돌아간다)
     text = '빈 가문 ' + slots + '곳, 영웅관'; guide = z.pois.filter(function (p) { return p.kind === 'merc'; })[0];
+  }
+  else if (pin) {      // 2.14.0: 지도에서 고른 목표 — 「다음」 대신 그 판으로 안내한다
+    text = '목표: ' + pin.id + '. ' + pin.name;
+    if (z.id === pin.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(pin.id) >= 0; })[0]; if (DS.partyL(sv) < recL(pin)) text += ', 권장 ' + lvText(recL(pin)); near = nearPoi(guide); }
+    else { var pto = DS.routeExit(z.id, pin.zone); guide = z.pois.filter(function (p) { return p.t === 'exit' && p.to === pto; })[0]; if (guide) text += ', ' + DS.ZONES[pto].name + ' 쪽'; dest = { zone: pin.zone, pick: function (p) { return p.t === 'gate' && p.ids.indexOf(pin.id) >= 0; } }; }
   }
   else if (!n) {      // 엔딩 뒤: 갱도가 남아 있다
     var L = DS.LORE, pz = pitZone();
@@ -2554,6 +2578,7 @@ DS.startGame = function () {
     $('#selCtx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; A('tap'); selPop(!selPopOn()); });
     $('#spX').addEventListener('click', function () { A('close'); selPop(false); });
     document.addEventListener('pointerdown', function (e) { if (!selPopOn()) return; var t = e.target; if (t.closest && (t.closest('#selPop') || t.closest('#selCtx') || t.closest('#chips'))) return; selPop(false); }, true);
+    $('#info .tick').addEventListener('click', function () { A('tap'); toast('행동 게이지. 차야 움직이고 공격한다. 쉬면 천천히 차고, 마을에서는 가득 찬다.', 3600); });      // 2.14.0: 게이지를 누르면 한 줄 설명
     $('#infoFx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; var fx = fxList(me); if (fx.length) toast(fx.map(function (f) { return f[1] + ' ' + f[2] + '초'; }).join(', '), 3000); });
     bs.addEventListener('click', function () {
       var me = G.sim.byId[G.sel], ch = me && G.save.chars[me.ch]; if (!ch) return;
@@ -2586,7 +2611,7 @@ function hudIcons() {
   put('#bSpeed', icon('spd1', 20, 'i-1') + icon('spd2', 20, 'i-2') + icon('spd3', 20, 'i-3'));
   put('#bPause', icon('pause', 20, 'i-off') + icon('play', 20, 'i-on'));
   var cn = $('.tbar .cur .coin'); if (cn) cn.outerHTML = icon('coin', 18, 'coin');
-  var tk = $('#info .tick > i'); if (tk) { tk.innerHTML = icon('tick', 13); tk.setAttribute('aria-label', '틱'); }
+  var tk = $('#info .tick > i'); if (tk) { tk.innerHTML = icon('tick', 13) + '<span class="tkl">게이지</span>'; tk.setAttribute('aria-label', '행동 게이지'); }
 }
 // r26 juice: 누르면 줄었다가(.jp) 떼면 튀어 오른다(.jr) — 앱 전체에 하나의 위임 손잡이
 function pressFx() {

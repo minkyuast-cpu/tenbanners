@@ -102,7 +102,7 @@ module.exports = async function (page, shot, L) {
   A(c.h === '세계' && c.li.length === 7 && /두 번 죽는다/.test(c.li[0]), 'help: the 「세계」 section shows ' + c.li.length + ' items');
   c = await ev(() => { var o = document.querySelector('#app .ov'), h = o.querySelectorAll('h4')[3]; h.scrollIntoView(); return { h: h.textContent, li: [].map.call(h.nextElementSibling.querySelectorAll('li'), function (l) { return l.textContent; }) }; });
   await sleep(300); await shot('help_battle');
-  A(c.h === '전투' && c.li.some(t => /약 12, 공격에 40/.test(t)) && c.li.some(t => /저절로 차지 않는다.*기합으로는 안 찬다/.test(t)) && c.li.some(t => /보병 ▶ 창병 ▶ 기병 ▶ 보병.*1\.5배/.test(t)), 'help: 「전투」 keeps its rules and numbers (tick 12 / 40, 1.5×) with one light line');
+  A(c.h === '전투' && c.li.some(t => /약 12, 공격에 40/.test(t)) && c.li.some(t => /쉬면 아주 천천히 돌아온다.*기합으로는 안 찬다/.test(t)) && c.li.some(t => /보병 ▶ 창병 ▶ 기병 ▶ 보병.*1\.5배/.test(t)), 'help: 「전투」 keeps its rules and numbers (tick 12 / 40, 1.5×) with one light line');
   await ev(() => DS.ui.closeAll());
 
   // ⑦ 성격 한마디: 가문원이 싸움터에서 (진짜 길 — game.js mercTalk)
