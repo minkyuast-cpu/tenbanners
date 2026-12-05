@@ -222,6 +222,7 @@ ul { list-style: none; }
 .pcard b { font-size: var(--fs-m); font-family: var(--f-11);  } .pcard em { font-style: normal; font-size: var(--fs-m); font-family: var(--f-11); color: var(--ember); } .pcard small { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute);  }
 
 /* 입구 */
+.gpick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; } .gpick .btn { flex: 1 1 auto; min-width: 0; font-size: var(--fs-m); } .gpick .btn.on { border-color: #f6cf57; color: #f6cf57; }
 .gate-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px 0 12px; }
 .gate-head h2 { font-size: var(--fs-x); font-family: var(--f-11); font-weight: 700; line-height: 30px;  }
 .gate-head p { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute);  } .gate-head .boss { color: #ff8a9a; }
@@ -6043,7 +6044,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 DS.LV_PER_TIER = 10;      // 단마다 레벨 1~10
 DS.MAX_TIER = 10;
 DS.ENDO = { gauge: 50, cd: 15 };      // 2.3.4: 기운초 — 게이지 +50 (예전 100으로 채움), 부대가 함께 15초 쉰다 (예전엔 쉼 없이 거듭 먹어 기술을 끝없이 썼다)
-DS.TICK = { regen: 11, attack: 40, item: 25, step: 12, quick: 0.65 };   // 틱(행동) 게이지 규칙
+DS.TICK = { regen: 11, attack: 40, item: 25, step: 12, quick: 0.65, rest: 1.5 };   // 틱(행동) 게이지 규칙
 DS.PARTY_MAX = 3;         // 2.2.8: 출전은 셋 — 맹주 + 고른 가주 둘 (meta.js DS.sortieFix · s.party 는 저절로 맞춘 목록). 맹주 가문의 가문원은 따로 함께 싸운다
 
 // 깃발(합일 단위)
@@ -7022,10 +7023,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '2.12.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '7.10.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '2.13.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '7.11.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '2.13.0', date: '2026-12-05', tag: '변경', title: '열린 들판',
+    lead: '들판이 넓어지고 몬스터가 많아졌습니다. 시나리오는 순서 없이 아무 것이나 할 수 있습니다.',
+    items: [
+      ['변경', '행동 게이지가 싸움이 끝나도 가득 차지 않습니다. HP처럼 다음 싸움으로 이어지고, 쉬면 천천히 차오릅니다. 시나리오 안에서도 같습니다. 마을에 들어가면 바로 가득 채워집니다.'],
+      ['변경', '모든 시나리오에 입장 조건이 없습니다. 앞 번호를 깨지 않아도, 단이 모자라도 들어갑니다. 바닥 없는 갱도도 언제든 들어갑니다.'],
+      ['변경', '한 입구에 시나리오가 둘 이상이면 입구 창 위에서 번호를 골라 들어갑니다. 지도 탭에도 남은 시나리오가 모두 나오고, 누르면 그 입구로 갑니다.'],
+      ['변경', '들판이 가로세로 두 배로 넓어졌습니다. 몬스터 무리가 훨씬 많고, 무리도 조금 더 큽니다.'],
+      ['변경', '들판마다 나오는 몬스터 종류가 늘었습니다. 지역마다 7종에서 15종까지 나옵니다.'],
+      ['안내', '다음 세대의 장은 서른 판을 모두 끝낸 뒤에 열립니다.'],
+      ['안내', '난이도는 낮추지 않았습니다. 권장보다 낮을 때 들어가면 그만큼 어렵습니다.']
+    ] },
   { ver: '2.12.3', date: '2026-11-29', tag: '선물', title: '백만 골드',
     lead: '지금 깃발을 들고 있는 맹주님께 100만 골드를 우편으로 보냅니다.',
     items: [
@@ -12662,48 +12674,48 @@ var BLOCK = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1, L: 0 };
 DS.ZONES = {
   haemil: { name: '해밀', town: true, theme: 'grass', gear: [1, 2], exits: [{ side: 'N', to: 'dawn' }],
     npcs: ['들판 한복판 방앗간에 그록 패거리가 눌러앉았다네. 전세 계약서가 있다나.', '맹주 자리를 물려받으셨다면서요. 빚도 같이 왔다던데… 힘내세요.', '싸움이 끝나도 상처는 저절로 안 나아요. 약초를 챙기거나 교회에 들르세요.'] },
-  dawn: { name: '새벽 들판', theme: 'grass', w: 32, h: 34, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
+  dawn: { name: '새벽 들판', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
     exits: [{ side: 'S', at: 0.5, to: 'haemil' }, { side: 'E', at: 0.35, to: 'windy' }],
     gates: [{ ids: [1], fx: 0.5, fy: 0.5, icon: 'village' }, { ids: [2], fx: 0.2, fy: 0.22, icon: 'fort' }],
     terr: { forest: 0.6, hill: 0.7, water: 0.76, mount: 0.8 } },
-  windy: { name: '바람재 평원', theme: 'meadow', w: 34, h: 32, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
+  windy: { name: '바람재 평원', theme: 'meadow', w: 68, h: 64, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
     exits: [{ side: 'W', at: 0.4, to: 'dawn' }, { side: 'N', at: 0.6, to: 'stone' }],
     gates: [{ ids: [3], fx: 0.3, fy: 0.74, icon: 'volcano' }, { ids: [4], fx: 0.72, fy: 0.42, icon: 'camp' }],
     terr: { forest: 0.66, hill: 0.72, water: 0.8, mount: 0.84 } },
-  stone: { name: '돌마루 고원', theme: 'highland', w: 36, h: 34, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
+  stone: { name: '돌마루 고원', theme: 'highland', w: 72, h: 68, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
     exits: [{ side: 'S', at: 0.6, to: 'windy' }, { side: 'W', at: 0.6, to: 'dodam' }, { side: 'E', at: 0.45, to: 'coast' }],
     gates: [{ ids: [5], fx: 0.52, fy: 0.62, icon: 'camp' }, { ids: [6], fx: 0.25, fy: 0.2, icon: 'village' }, { ids: [7], fx: 0.8, fy: 0.2, icon: 'temple' }, { dungeon: true, fx: 0.82, fy: 0.8, icon: 'cave' }],
     terr: { forest: 0.68, hill: 0.6, water: 0.84, mount: 0.76 } },
   dodam: { name: '도담', town: true, theme: 'highland', gear: [3, 5], exits: [{ side: 'E', to: 'stone' }],
-    npcs: ['고원 북서쪽 산마을이 통째로 요술쟁이 것이 됐다네. 다들 약관을 안 읽었다지.', '바닥 없는 갱도는 5단은 돼야 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '카마도 가문 사람은 4단에 오르면 「신속」을 익혀요. 그때부터 싸움이 달라져요.'] },
-  coast: { name: '물비늘 해안', theme: 'coast', w: 36, h: 34, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
+    npcs: ['고원 북서쪽 산마을이 통째로 요술쟁이 것이 됐다네. 다들 약관을 안 읽었다지.', '바닥 없는 갱도는 아무나 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '카마도 가문 사람은 4단에 오르면 「신속」을 익혀요. 그때부터 싸움이 달라져요.'] },
+  coast: { name: '물비늘 해안', theme: 'coast', w: 72, h: 68, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
     exits: [{ side: 'W', at: 0.45, to: 'stone' }, { side: 'S', at: 0.35, to: 'isle' }, { side: 'E', at: 0.5, to: 'desert' }],
     gates: [{ ids: [8], fx: 0.36, fy: 0.72, icon: 'port' }, { ids: [10], fx: 0.6, fy: 0.2, icon: 'lake' }],
     terr: { forest: 0.7, hill: 0.74, water: 0.66, mount: 0.86 } },
-  isle: { name: '가온 섬', theme: 'isle', w: 32, h: 32, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
+  isle: { name: '가온 섬', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
     exits: [{ side: 'N', at: 0.35, to: 'coast' }, { side: 'S', at: 0.6, to: 'gaon', tier: 6 }],
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
   gaon: { name: '가온', town: true, theme: 'coast', gear: [6, 10], special: true, exits: [{ side: 'N', to: 'isle' }],
-    npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 먼동이 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 된 이만 받아요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
-  desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 36, h: 32, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
+    npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 먼동이 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
+  desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 72, h: 64, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
     terr: { forest: 0.9, hill: 0.62, water: 0.9, mount: 0.8 } },
-  mire: { name: '안개 수렁', theme: 'styx', w: 36, h: 34, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
+  mire: { name: '안개 수렁', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
     exits: [{ side: 'W', at: 0.4, to: 'desert' }, { side: 'N', at: 0.5, to: 'spire' }],
     gates: [{ ids: [14, 15], fx: 0.3, fy: 0.72, icon: 'ruin' }, { ids: [16], fx: 0.68, fy: 0.55, icon: 'camp' }, { ids: [17], fx: 0.78, fy: 0.2, icon: 'fort' }],
     terr: { forest: 0.66, hill: 0.74, water: 0.7, mount: 0.84 }, rough: 's' },
-  spire: { name: '검은 첨탑 기슭', theme: 'nether', w: 32, h: 32, seed: 97, L: [56, 70], mobs: ['demon', 'gargoyle', 'darkKnight', 'darkMage', 'ghost'],
+  spire: { name: '검은 첨탑 기슭', theme: 'nether', w: 64, h: 64, seed: 97, L: [56, 70], mobs: ['demon', 'gargoyle', 'darkKnight', 'darkMage', 'ghost'],
     exits: [{ side: 'S', at: 0.5, to: 'mire' }, { side: 'N', at: 0.5, to: 'ash', tier: 8 }],
     gates: [{ ids: [18, 19, 20], fx: 0.5, fy: 0.42, icon: 'tower' }],
     terr: { forest: 0.74, hill: 0.66, water: 0.86, mount: 0.74 } },
-  ash: { name: '잿빛 변경', theme: 'blood', w: 40, h: 36, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
+  ash: { name: '잿빛 변경', theme: 'blood', w: 80, h: 72, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
     exits: [{ side: 'S', at: 0.5, to: 'spire' }, { side: 'N', at: 0.5, to: 'end', tier: 9 }],
     gates: [{ ids: [21], fx: 0.15, fy: 0.72, icon: 'icecastle' }, { ids: [22], fx: 0.85, fy: 0.74, icon: 'volcano' }, { ids: [23], fx: 0.3, fy: 0.45, icon: 'ruin' },
             { ids: [24], fx: 0.7, fy: 0.45, icon: 'fort' }, { ids: [25], fx: 0.2, fy: 0.2, icon: 'castle' }, { ids: [26], fx: 0.82, fy: 0.2, icon: 'cave' }],
     terr: { forest: 0.76, hill: 0.68, water: 0.99, mount: 0.78 }, liquid: 'L', lava: 0.8 },
-  end: { name: '끝의 땅', theme: 'lava', w: 38, h: 34, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
+  end: { name: '끝의 땅', theme: 'lava', w: 76, h: 68, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
     exits: [{ side: 'S', at: 0.5, to: 'ash' }],
     gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.5, fy: 0.2, icon: 'portal' }],
     terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 }
@@ -12714,6 +12726,7 @@ DS.ZONE_POS = { haemil: [0, 5], dawn: [0, 4], windy: [1, 4], stone: [1, 3], doda
 var OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
 var zcache = {};
+DS.FIELD_DEN = 80;      // 2.13.0: 들판에서 몇 칸에 한 무리를 두는가 (예전 105 — 들판도 가로세로 두 배)
 // 2.2.2 들판 무리의 크기: 무리 수는 셋이 싸우던 때에 맞춰져 있다 — 싸우는 유닛(가주 + 가문원) 수에 따라 불린다.
 //   배율 k = 1 + per × (유닛 − base), 1 ~ cap. 무리 목록을 되풀이해 늘린다 (3마리 → 열 유닛 6 · 열여섯 유닛 7).
 //   불어난 만큼 하나하나의 경험치·골드·드랍은 (늘어난 배수)^-0.9 — 무리 전체로는 조금 더 준다 (싸움이 길어진 몫. 봇 12판: 캠페인 6.68 → 6.58시간, 0.8 이면 6.27 · 1.0 이면 6.96)
@@ -12801,18 +12814,18 @@ function buildField(id, Z) {
   }
   // 몬스터 무리
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
-  var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / 105);
+  var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
-  while (spawns.length < want && tries++ < 3000) {
+  while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;
     var ok = true;
     pois.forEach(function (p) { var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < (p.t === 'exit' ? 12 : 9)) ok = false; });
-    spawns.forEach(function (o) { if (Math.abs(o.x - x) + Math.abs(o.y - y) < 8) ok = false; });
+    spawns.forEach(function (o) { if (Math.abs(o.x - x) + Math.abs(o.y - y) < 7) ok = false; });
     if (!ok) continue;
-    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 1.5 : 2.4)), list = [];
-    var ng = null, nd = 1e9; pois.forEach(function (p) { if (p.t !== 'gate') return; var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < nd) { nd = dd; ng = p; } });
-    if (ng) { var gl = gateL[ng.ids[Math.floor(rnd() * ng.ids.length)]]; L = Math.round(gl - 2 + rnd() * 3.4); f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))); }
+    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 2 : 3)), list = [];      // 2.13.0: 무리가 조금 더 크다 (첫 들판 2~3 · 그 뒤 2~4)
+    var ng = null, nd = 1e9; pois.forEach(function (p) { if (p.t !== 'gate') return; var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < nd) { nd = dd; ng = p; } });      // 2.13.0: 입구 둘레(20칸 안)만 그 시나리오의 레벨 — 넓어진 들판의 먼 곳은 거리대로
+    if (ng && nd < 20) { var gl = gateL[ng.ids[Math.floor(rnd() * ng.ids.length)]]; L = Math.round(gl - 2 + rnd() * 3.4); f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))); }
     if (dE < 14) L = Math.min(L, Z.L[0] + 2);
     L = Math.max(Z.L[0], Math.min(Z.L[1], L));
     for (var k = 0; k < n; k++) list.push(Z.mobs[Math.max(0, Math.min(Z.mobs.length - 1, Math.round(f * (Z.mobs.length - 1) + (rnd() * 2.4 - 1.2))))]);
@@ -13439,8 +13452,8 @@ var TOWN = {
             ['다 같이 돌아왔네요. 이제 저녁 하늘이 그냥 저녁이에요.', '먼동 어르신이 떡을 세 접시나 드셨어요. 삼백 년을 굶으셨대요.']]
   },
   dodam: {
-    1: [['바닥 없는 갱도는 5단은 돼야 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.'],
-        ['바닥 없는 갱도는 5단은 돼야 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '갱도 입구는 고원 동남쪽입죠. 등잔은 저희가 대 드립니다.'],
+    1: [['바닥 없는 갱도는 아무나 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.'],
+        ['바닥 없는 갱도는 아무나 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '갱도 입구는 고원 동남쪽입죠. 등잔은 저희가 대 드립니다.'],
         ['갱도 벽에 옛 광부들 일지가 있습죠. 품삯 못 받은 얘기가 태반입니다.', '한 층 깰 때마다 다음 층이 열립죠. 내려갈수록 파수꾼이 셉니다.', '갱도에서 올라온 일꾼한테는 「폭싹 속았수다」 하고 국밥부터 냅죠.'],
         [{ pre: 1, t: '키우기에는 갱도만 한 데가 없습죠. 보수도 층마다 오릅니다.' }, { pre: 1, t: '처진 가문을 데리고 갱도에 드세요. 파수꾼들은 사람을 안 가립니다.' }, { m: 3, t: '합일한 분들 몸 풀기에도 갱도가 좋습죠. 밑바닥지기가 기다립니다.' }, '갱도는 대를 잇는 일입죠. 제 곡괭이도 아버지 겁니다.'],
         ['문은 닫혔는데 갱도 밑은 그대로랍니다. 일감은 안 끊깁죠.', '밀린 품삯은 맹주님 대에 다 못 갚아도 됩니다. 이자만 꼬박꼬박 주십쇼.']],
@@ -13456,9 +13469,9 @@ var TOWN = {
             ['까마귀가 돌아왔어요. 시끄러워도 반갑네요.', '밥 먹고 가는 이들한테 이름을 적고 가라 했어요. 장부가 벌써 두 권이에요.']]
   },
   gaon: {
-    1: [['가온은 6단은 된 이만 받아요. 문 가까이서 싸울 사람만 온다는 뜻이에요.'],
-        ['가온은 6단은 된 이만 받아요. 문 가까이서 싸울 사람만 온다는 뜻이에요.'],
-        ['가온은 6단은 된 이만 받아요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '가온 대장간 망치는 높은 강화도 버텨요. 값은 섬 값이에요.', '돌지기 영감, 아니 나루 영감이 요즘은 제 이름도 불러 줘요.'],
+    1: [['가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.'],
+        ['가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.'],
+        ['가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '가온 대장간 망치는 높은 강화도 버텨요. 값은 섬 값이에요.', '돌지기 영감, 아니 나루 영감이 요즘은 제 이름도 불러 줘요.'],
         ['변경에서 온 피란민이 그래요. 성주 여섯이 다 세월을 멈추려다 저리 됐다고요.', { pre: 1, t: '나루에 배를 대 놓고 기다려요. 합일하고 오시면 북쪽까지 모셔다 드릴게요.' }, { pre: 1, t: '섬사람들은 누가 먼저 합일하나 내기를 걸었어요.' }, { m: 3, t: '배는 언제든 떠요. 북쪽 끝까지 모셔다 드릴게요.' }],
         ['변경 사람들이 돌아간대요. 가기 전에 교회 장부에 이름부터 적고요.', '이 배는 아버지 배예요. 볼코 얘기가 남 일 같지 않더라고요.']],
     f1: [{ pre: 1, t: '한 묶음이 합체했다고 섬이 들썩였어요. 나머지도 곧이겠죠.' }],
@@ -17959,9 +17972,10 @@ P.aiUlt = function (u, foes) {
 P.aiEnemy = function (u) {
   var self = this, allies = this.allies();
   if (!u.aggro) {
-    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false;
-    for (var i = 0; i < allies.length; i++) if (dist(u, allies[i]) <= R) { near = true; break; }
+    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false, md = 1e9;
+    for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
+    if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)
     if (this.mode === 'zone') {
       if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.08);
       if (dist(u, u.home) > 3) { this.goNear(u, u.home.x, u.home.y, 2, 40); return; }
@@ -18140,7 +18154,8 @@ P.tick = function (dt) {
       if (u.leechAcc >= 1) { this.emit({ t: 'heal', id: u.id, v: Math.round(u.leechAcc), drain: true }); u.leechAcc = 0; }
     }
     if (u.ult && !peace && !(u.uc >= 100)) u.uc = Math.min(100, (u.uc || 0) + dt * 100 / DS.ULT.charge * this.ultUp(u));      // r32: 싸우는 동안 필살 게이지가 찬다
-    if (peace && u.side === 'ally') u.gauge = 100;
+    if (peace && u.side === 'ally' && this.mode === 'town') u.gauge = 100;
+    else if (peace && u.side === 'ally') { if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.rest * u.spd / 10 * dt); }      // 2.13.0: 들판에서는 싸움이 끝나도 게이지가 HP 처럼 이어진다 (쉬면 천천히 · 마을에서는 가득)
     else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * dt);
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);
@@ -19193,17 +19208,17 @@ if (DS.LORE) {
 }
 
 // ───────── 지역마다 새 몬스터 (목록의 앞쪽이 낮은 레벨 — world.js 의 무리 고르기) ─────────
-var ZONE_MOBS = {
-  dawn:   ['slime', 'goblin', 'gobArcher', 'bigSlime', 'wolf'],
-  windy:  ['goblin', 'wolf', 'gobArcher', 'gobShaman', 'orc', 'boomer', 'harpy'],
-  stone:  ['orc', 'harpy', 'skeleton', 'skelGuard', 'darkMage', 'golem'],
-  coast:  ['lizard', 'stormcaller', 'harpy', 'skelArcher', 'soldier', 'archer'],
-  isle:   ['lizard', 'toad', 'golem', 'stormcaller', 'harpy', 'archer', 'soldier'],
-  desert: ['scorpion', 'sandworm', 'mummy', 'skeleton', 'skelGuard', 'skelArcher', 'darkMage'],
-  mire:   ['toad', 'ghost', 'skeleton', 'banshee', 'darkPriest', 'gargoyle', 'darkKnight'],
-  spire:  ['demon', 'shade', 'gargoyle', 'darkKnight', 'banshee', 'darkMage', 'ghost'],
-  ash:    ['demon', 'imp', 'boomer', 'iceGolem', 'frostWisp', 'salamander', 'cultist', 'darkKnight', 'darkPriest'],
-  end:    ['hellhound', 'demon', 'gargoyle', 'shade', 'ghost', 'darkMage', 'cultist', 'salamander', 'frostWisp', 'iceGolem']
+var ZONE_MOBS = {      // 2.13.0: 지역마다 종류를 늘렸다 (넓어진 들판에 더 많이 · 더 여러 가지)
+  dawn:   ['slime', 'goblin', 'gobArcher', 'bigSlime', 'gobShaman', 'wolf', 'harpy'],
+  windy:  ['goblin', 'wolf', 'gobArcher', 'bigSlime', 'gobShaman', 'skelArcher', 'orc', 'toad', 'boomer', 'harpy'],
+  stone:  ['gobShaman', 'orc', 'harpy', 'boomer', 'skeleton', 'skelArcher', 'skelGuard', 'darkMage', 'gargoyle', 'iceGolem', 'golem'],
+  coast:  ['toad', 'lizard', 'stormcaller', 'harpy', 'skeleton', 'skelArcher', 'darkPriest', 'skelGuard', 'soldier', 'archer'],
+  isle:   ['lizard', 'toad', 'skelArcher', 'golem', 'stormcaller', 'harpy', 'darkMage', 'salamander', 'archer', 'gargoyle', 'soldier'],
+  desert: ['scorpion', 'boomer', 'sandworm', 'mummy', 'skeleton', 'salamander', 'skelGuard', 'skelArcher', 'cultist', 'darkMage', 'hellhound'],
+  mire:   ['toad', 'ghost', 'skeleton', 'skelArcher', 'banshee', 'mummy', 'imp', 'darkPriest', 'shade', 'gargoyle', 'darkKnight'],
+  spire:  ['imp', 'demon', 'shade', 'skelGuard', 'gargoyle', 'frostWisp', 'darkKnight', 'banshee', 'cultist', 'darkMage', 'hellhound', 'ghost'],
+  ash:    ['demon', 'imp', 'boomer', 'iceGolem', 'frostWisp', 'shade', 'salamander', 'cultist', 'gargoyle', 'darkKnight', 'hellhound', 'darkPriest', 'golem'],
+  end:    ['hellhound', 'imp', 'demon', 'gargoyle', 'shade', 'banshee', 'ghost', 'darkMage', 'skelGuard', 'cultist', 'salamander', 'frostWisp', 'darkKnight', 'iceGolem', 'golem']
 };
 if (DS.ZONES) for (k in ZONE_MOBS) if (DS.ZONES[k] && DS.ZONES[k].mobs) DS.ZONES[k].mobs = ZONE_MOBS[k].filter(function (m) { return EN[m]; });
 // 시나리오: 1~20 은 하나를 더하고, 21~30 은 비슷한 세기의 하나를 바꾼다 (2.2.9 에 이미 출렁이는 판 — 세기를 더 얹지 않는다)
@@ -24016,10 +24031,13 @@ function View(cv) {
 DS.View = View;
 var V = View.prototype;
 
+var MAPC = null;
 V.setScene = function (sim, map) {
   this.sim = sim; this.map = map;
   if (map.season == null && DS.seasonNow && DS.seasonLand && DS.seasonLand(map.theme)) { var sn0 = DS.seasonNow(); if (sn0 != null) map.season = sn0; }      // 2.6 계절: 온화한 땅은 달력의 계절 빛깔로 굽는다 (tiles.js palOf)
-  this.maps = [DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  var mc = MAPC && MAPC.rows === map.rows && MAPC.season === map.season && MAPC.theme === map.theme ? MAPC : null;      // 2.13.0: 넓어진 들판은 굽는 데 네 배가 든다 — 마지막 들판 한 장을 쥐고 있다가 (시나리오 · 마을에서) 돌아오면 그대로 쓴다
+  this.maps = mc ? mc.maps : [DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  if (!mc && sim && sim.mode === 'zone') MAPC = { rows: map.rows, season: map.season, theme: map.theme, maps: this.maps };
   // r30: 둘째 장은 덩이 일감으로 쉴 때 조금씩 (한 번에 굽던 때는 장면이 뜨고 1.5초 뒤 300ms 넘게 멈췄다). 한 조각은 8ms 안쪽, 남으면 다음 쉼에
   var selfM = this, mapM = map, job = null, ric = typeof requestIdleCallback === 'function', bake = function (dl) {
     if (selfM.map !== mapM || selfM.maps[1]) return;
@@ -24846,7 +24864,8 @@ V.frame = function (dt, evs) {
   if (this.fin && this.drawFin) { try { this.drawFin(g, 0, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin0'); } }      // 2.9 마지막 싸움: 밤의 바닥 · 무릎 꿇은 먼동 · 옮겨 설 자리 · 새벽빛 (final.js)
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
-  var list = []; for (id in this.vu) list.push(this.vu[id]);
+  var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
+  for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
   list.sort(function (a, b) { return (a.u && a.u.fh > 1 ? a.y + (a.u.fh - 1) / 2 : a.y) - (b.u && b.u.fh > 1 ? b.y + (b.u.fh - 1) / 2 : b.y) || a.x - b.x; });      // 2.3.0: 큰 몸은 맨 아랫줄로 줄 선다
   if (DS.TOON !== false) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // r13 toon: 카툰 그림(4배 굽기)은 매끈하게 줄여 그린다 — 지도·글자·점 효과는 그대로 픽셀
@@ -25050,6 +25069,7 @@ V.seasonTick = function () {
   var se = DS.seasonNow(); if (se == null || se === m.season) return;
   m.season = se;
   try { this.maps = [DS.paintMap(m, 0), null]; } catch (x) { return; }
+  if (MAPC && MAPC.rows === m.rows) MAPC = sim.mode === 'zone' ? { rows: m.rows, season: m.season, theme: m.theme, maps: this.maps } : null;      // 2.13.0: 계절이 바뀌었으면 쥔 장도 새 장으로
   var self = this, tok = (this.bakeTok = (this.bakeTok || 0) + 1);
   setTimeout(function () { if (self.map !== m || self.bakeTok !== tok || self.maps[1]) return; try { self.maps[1] = DS.paintMap(m, 1, self.maps[0]); if (self.maps[0]) { self.maps[0]._src = null; self.maps[0]._keep = null; } } catch (x) { self.maps[1] = null; } }, 700);
   var am = this.ambA = ambOf(this.theme, se), ai; this.amb = [];
@@ -31517,8 +31537,11 @@ function load() { return DS.Save.load(); }
 // 지금 체력·마나를 저장 쪽에 적어 둔다 (지역을 옮기거나 시나리오에 들어가도 이어지도록)
 function syncVitals() {
   var s = G.save, sim = G.sim; if (!s || !sim) return;
+  if (sim.mode === 'zone') G.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을 · 시나리오에서 오면 가득)
+  else G.gk = null;
   sim.units.forEach(function (u) {
     if (u.side !== 'ally') return;
+    if (G.gk && !u.dead) G.gk[u.id] = u.gauge;
     if (u.role === 'cmd') { var ch = s.chars[u.ch]; if (ch && !u.dead) { var who = vitOf(s, ch); if (who) who.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); ch.mp = u.mmp ? Math.max(0, Math.min(1, u.mp / u.mmp)) : 1; } }      // 4.0: 체력은 사람 것(대장 줄 · 든 부대원), 마나는 깃발 것
     else if (u.role === 'merc' && u.mid) { var m = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (m && !(u.dead && !u.fled)) m.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); }
   });
@@ -31790,6 +31813,7 @@ function placeParty(sim, x, y, starts) {
       if (src) { nu.hp = Math.max(1, Math.round(nu.mhp * (!vt || vt.hp == null ? 1 : vt.hp))); if (nu.role === 'cmd') { nu.mp = Math.round(nu.mmp * (src.mp == null ? 1 : src.mp)); if (nu.ch !== s.hero) nu.mn = nu.name || ''; } else nu.mn = src.n || ''; }      // mn: 필드 이름표(그래픽팀) — 4.0: 깃발 유닛은 든 사람 이름
     }
     if (nu && nu.role === 'cmd') { setStance(nu, s.chars[nu.ch].st); if (!first) first = nu; }
+    if (nu && G.gk && sim.mode === 'zone' && G.gk[nu.id] != null) nu.gauge = Math.max(0, Math.min(100, G.gk[nu.id]));
   });
   G.sel = (keep && sim.byId[keep]) ? keep : (first && first.id);
   sim.leader = G.sel;
@@ -31829,18 +31853,17 @@ function rebuildParty() {
 DS.rebuildParty = rebuildParty; DS.refreshUnits = refreshUnits;
 
 // ───────── 지역 ─────────
-function gateScn(p) {
+function gateScn(p, want) {
   if (p.t === 'dungeon') return DS.pit(DS.pitNext ? DS.pitNext(G.save) : 1);      // 2.2.3: 문 앞의 표시는 다음 층 (들어가면 층 고르기 창)
+  if (want != null && p.ids && p.ids.indexOf(+want) >= 0) return DS.egActive && DS.egActive(G.save) && DS.egScn ? DS.egScn(+want, G.save.eg.gen, G.save) : DS.scn(+want);      // 2.13.0: 한 입구에 여럿이면 고른 것 (입구 창의 번호 · 지도의 줄)
   var eg = DS.egGate ? DS.egGate(p, G.save) : null; if (eg) return eg;      // endgame: 다음 세대의 장 — 그 장의 시나리오
   for (var i = 0; i < p.ids.length; i++) if (!G.save.cleared[p.ids[i]]) return DS.scn(p.ids[i]);
   return DS.scn(p.ids[p.ids.length - 1]);
 }
 function scnLock(s) {
   var sv = G.save, tier = DS.partyTier(sv);
-  if (s.pit) return tier < 5 ? '5단부터 입장 가능' : null;
-  if (s.gen && DS.egLock) { var gl = DS.egLock(s, sv); if (gl) return gl; }      // endgame: 장 안의 앞 번호를 먼저
-  if (s.id > 1 && !sv.cleared[s.id - 1]) { var pv = DS.scn(s.id - 1).name; return '앞 시나리오(' + (s.id - 1) + '. ' + pv + ')' + josa(pv, '을를').slice(pv.length) + ' 먼저 끝내야 합니다'; }
-  if (s.tier > tier) return s.tier + '단 전용 시나리오입니다';
+  if (s.pit) return null;      // 2.13.0: 입장 자격이 없다 — 갱도 · 시나리오 모두 아무 때나 (앞 번호 · 단 제한을 걷었다. 어려우면 어려운 대로)
+  if (s.gen && DS.egLock) { var gl = DS.egLock(s, sv); if (gl) return gl; }      // endgame: 평화의 창 · 지난 장
   return null;
 }
 function markPois() {
@@ -32364,8 +32387,24 @@ function openPoi(p) {
     return;
   }
   if (p.t === 'dungeon' && DS.openPit) { A('ok'); DS.openPit(scnLock(gateScn(p))); return; }      // 2.2.3: 층 고르기 창 (같은 층 다시 · 다음 층 도전)
-  if (p.t === 'gate' || p.t === 'dungeon') { A('ok'); DS.openGate(gateScn(p), scnLock(gateScn(p))); return; }
+  if (p.t === 'gate' || p.t === 'dungeon') { A('ok'); var gw = G.gateWant; G.gateWant = null; openGateAt(p, gw); return; }
 }
+// 2.13.0: 입구 창 — 한 입구에 시나리오가 여럿이면 창 위에 번호 줄 (누르면 그 시나리오로 다시 연다)
+function openGateAt(p, want) {
+  var sc = gateScn(p, want); DS.openGate(sc, scnLock(sc));
+  if (!p.ids || p.ids.length < 2 || typeof document === 'undefined') return;
+  var ov = document.querySelectorAll('.ov .sheet'), sh = ov[ov.length - 1], hd = sh && sh.querySelector('header'); if (!hd || sh.querySelector('.gpick')) return;
+  var sv = G.save, eg = !!(DS.egActive && DS.egActive(sv));
+  hd.insertAdjacentHTML('afterend', '<div class="gpick" role="tablist" aria-label="이 입구의 시나리오">' + p.ids.map(function (id) {
+    var c = DS.scn(id), dn = eg ? sv.eg.c[id] : sv.cleared[id];
+    return '<button class="btn small' + (id === sc.id ? ' on' : '') + '" role="tab" aria-selected="' + (id === sc.id) + '" data-gp="' + id + '"><b class="num">' + id + '</b> ' + esc(c.name) + (dn ? ' ✓' : '') + '</button>';
+  }).join('') + '</div>');
+  sh.querySelector('.gpick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gp]'); if (!b || +b.dataset.gp === sc.id) return;
+    A('tap'); var o = sh.closest('.ov'); if (o && o.close) o.close(); openGateAt(p, +b.dataset.gp);
+  });
+}
+DS.openGateAt = openGateAt; DS.scnLock = scnLock;
 // 마을 사람·민가의 대사: DS.LORE.npc(지역, 번호 또는 'house', 저장) 이 있으면 그것으로
 function npcLine(i) {
   var L = DS.LORE, t = null;
@@ -32941,7 +32980,7 @@ function updateQuest() {
       var pzq = pitZone(), pfl = DS.pitFarm ? DS.pitFarm(sv) : 0, psc = pzq && pfl && !plan.st.miss.length && DS.partyTier(sv) >= 5 ? DS.pit(pfl) : null;      // 2.2.3: 부대 평균에 맞는 가장 깊은 층
       if (psc) { var pk = function (p) { return p.t === 'dungeon'; }; text = '갱도 ' + pfl + '층, 합일 ' + plan.done + '/' + plan.total; menu = null; guide = wayTo(z, pzq, pk); dest = { zone: pzq, pick: pk }; if (!guide) { menu = 'party'; dest = null; text = ptx; } }      // 목적지를 앞에 (390 폭에서 줄 끝의 목적지가 잘려 「어디로」가 안 보였다) — 병과·단 사정은 부대 창에서
     }
-    else text = '다음: ' + n.tier + '단이 되면 ' + n.id + '. ' + n.name;
+    else text = '다음: ' + n.id + '. ' + n.name;      // 2.13.0: 단 제한이 없다 — 권장으로만
   }
   else if ((gz = growPlan(sv, n))) {      // 방금 졌거나 부대 평균이 권장에 못 미친다: 시나리오보다 사냥을 먼저 권한다 (시나리오는 들판의 입구 · 지도에서 그대로 들어간다)
     text = '힘을 기를 때: ' + (z.id === gz.zone ? '여기서 사냥' : DS.ZONES[gz.zone].name) + ', ' + (gz.low ? lvText(gz.rec) + '까지' : '한 레벨 더');      // 390 폭의 두 줄에 들어가게 짧게 (권장 레벨까지 · 졌으면 한 레벨 더)
@@ -35341,7 +35380,7 @@ DS.openGate = function (s, lock) {
   var gateBody = function () {      // 2.6.0: 출전을 그 자리에서 바꾸면 몸판만 다시 그린다 (우리 부대 평균 · 꼬리표가 따라온다)
     pl = DS.partyL(sv); low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2; rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' }; hp = partyHp();
     return '<div class="gate-head">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div></div>' +
-    '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + (s.tier ? ', ' + s.tier + '단 전용' : '') + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
+    '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
     '<dt>적</dt><dd class="foes">' + foes + '</dd>' + (moves.length ? '<dt>보스의 기술</dt><dd class="moves">' + moves.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</dd>' : '') + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
@@ -36266,9 +36305,6 @@ function mapZoneWhy(id) {
   return DS.warpWhy ? DS.warpWhy(id) : (busy() ? '싸우는 중에는 갈 수 없다' : '');
 }
 function mapScnWhy(sc) {
-  var s = G.save, next = DS.nextScn(s), tier = DS.partyTier(s);
-  if (!s.cleared[sc.id] && !(next && next.id === sc.id)) return sc.tier > tier ? sc.tier + '단 전용 시나리오입니다' : '앞 시나리오를 먼저 끝내야 합니다';
-  if (!s.cleared[sc.id] && sc.tier > tier) return sc.tier + '단부터 입장 가능';
   return DS.warpWhy ? DS.warpWhy(sc.zone) : '';
 }
 function tabMap() {
@@ -36301,28 +36337,29 @@ function tabMap() {
     '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>다음 시나리오</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span></p>' +
     '<p class="hint">싸우는 중에는 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다.</p>';
   // 시나리오: 다음 것 먼저 크게, 끝낸 것은 누르면 그 입구 앞으로, 잠긴 것은 한 줄로 줄인다
-  var rows = '', done = [], lockN = 0, lockT = {};
-  DS.SCENARIOS.forEach(function (sc) { if (s.cleared[sc.id]) done.push(sc); else if (!(next && next.id === sc.id)) { lockN++; if (sc.tier) lockT[sc.tier] = (lockT[sc.tier] || 0) + 1; } });
+  var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
+  var egA = !!(DS.egActive && DS.egActive(s)), isDone = function (sc) { return egA ? !!s.eg.c[sc.id] : !!s.cleared[sc.id]; };      // 다음 세대의 장이 열려 있으면 그 장에서 깬 것으로 가른다
+  DS.SCENARIOS.forEach(function (sc) { if (isDone(sc)) done.push(sc); else if (!(next && next.id === sc.id)) rest.push(sc); });
   // 2.6.1: 줄마다 보스 얼굴 · 이번 대의 훈수 · 3 · 13 · 24번에서 고른 길 · 보스 전리품(찾았으면 그림, 아니면 ?). 읽기만 한다 (저장 칸 없음)
-  function scRow(sc, isNext) {
+  function scRow(sc, isNext, open) {
     var why = mapScnWhy(sc), z = DS.ZONES[sc.zone], hereG = G.zone && !G.scn && G.zone.id === sc.zone, B = sc.boss && DS.BOSSES[sc.boss], tg = '';
     if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : '<i class="mt">훈수</i>';
     var ck = DS.chPick ? DS.chPick(s, sc.id) : '', CT = DS.CHOICE_TXT && DS.CHOICE_TXT[sc.id];
     if (ck && CT && CT[ck] && CT[ck].tag) tg += '<i class="mt ch">' + esc(CT[ck].tag) + '</i>';
     var uq = DS.bossUniq ? DS.bossUniq(sc) : [], got = uq.filter(function (u) { return DS.legFound && DS.legFound(s, u); });
     if (uq.length) tg += got.length ? '<i class="mt lt ok">' + (DS.iconHtml ? DS.iconHtml('gear', got[0], { size: 18 }) : '') + '전리품 ✓</i>' : '<i class="mt lt">전리품 ?</i>';
-    return '<button class="msl' + (isNext ? ' next' : ' done') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
-      '<span class="go">' + (why ? '잠김' : hereG ? '입구로' : '바로 가기') + '</span></button>';
+    return '<button class="msl' + (isNext ? ' next' : ' done') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext || open ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
+      '<span class="go">' + (why ? '싸움 중' : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
   html += '<h4>시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
     (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + s.runs.best + '번까지 갔다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
+  if (rest.length) { rows += '<p class="mshd">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
   var pz = mapPitZone();
-  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = tier < 5 ? '5단부터 입장 가능' : (DS.warpWhy ? DS.warpWhy(pz) : ''); rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + (pw && tier < 5 ? '<em>' + pw + '</em>' : '') + '</small></span><span class="go">' + (tier < 5 ? '잠김' : pw ? '잠김' : '바로 가기') + '</span></button>'; }
+  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + '</small></span><span class="go">' + (pw ? '싸움 중' : '바로 가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
-  if (lockN) rows += '<p class="mslock">아직 열리지 않은 시나리오 ' + lockN + '개. 앞 시나리오를 끝내면 하나씩 열린다' + Object.keys(lockT).map(function (t) { return ', ' + t + '단 전용 ' + lockT[t]; }).join('') + '</p>';
   return html + rows + '</div>';
 }
 // 지도에서 누른 것: 지역 칸(data-z)·시나리오 줄(data-scn)·갱도(data-wpit). 확인 없이 한 번에 옮기고, 못 가면 까닭을 토스트로. 지금 있는 지역은 눌러도 아무 일 없다.
@@ -36338,7 +36375,7 @@ function mapTap(el, o) {
     pick = function (p) { return p.t === 'gate' && p.ids.indexOf(sc.id) >= 0; };
   } else if (el.dataset.wpit) {
     id = mapPitZone(); if (!id) return; open = true;
-    why = DS.partyTier(s) < 5 ? '바닥 없는 갱도는 5단부터' : DS.warpWhy ? DS.warpWhy(id) : '';
+    why = DS.warpWhy ? DS.warpWhy(id) : '';
     pick = function (p) { return p.t === 'dungeon'; };
   }
   if (!id) return;
@@ -36346,6 +36383,7 @@ function mapTap(el, o) {
   if (why) { A('cancel'); toast(why, 2800); return; }
   if (!el.dataset.scn && DS.dangerGate && DS.dangerGate(id)) return;      // 4.0.6: 위험한 곳은 한 번 경고, 다시 누르면 간다
   o.close();
+  G.gateWant = el.dataset.scn ? +el.dataset.scn : null;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다 (못 가면 남기지 않는다)
   var r = DS.warpTo(id, pick, open);
   if (r) toast(r, 2600);
 }
@@ -36450,7 +36488,7 @@ function tabHelp() {
       '8단 위의 가주가 쓰러지면 그대로 떠난다. 영웅 모집권 10장을 남긴다. 다음 가주는 제 단으로 서고 8단을 잇지 않는다.',
       '합일의 대표 가문은 그 세대 동안 이름 앞에 <b>大</b>가 붙는다. 大 가문의 가주는 합일하지 않아도 7단 Lv10 뒤에 8단으로 자란다. 8단 가주를 잃어도 다음 가주가 다시 8단에 오를 수 있다.',
       '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
-      '<b>바닥 없는 갱도</b>는 돌마루 고원 동남쪽에 있고 5단부터 들어간다. 층은 끝이 없다. 깬 층은 몇 번이고 다시 들어가 키를 다진다. 입구에서 「같은 층 다시」, 「다음 층 도전」을 고르거나 층을 직접 고른다. 이기면 결과 창에서 곧장 다음 층이나 같은 층으로 간다.',
+      '<b>바닥 없는 갱도</b>는 돌마루 고원 동남쪽에 있고 언제든 들어간다. 층은 끝이 없다. 깬 층은 몇 번이고 다시 들어가 키를 다진다. 입구에서 「같은 층 다시」, 「다음 층 도전」을 고르거나 층을 직접 고른다. 이기면 결과 창에서 곧장 다음 층이나 같은 층으로 간다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장.',
       '<b>권장</b> 레벨은 열에 여덟 넘게 이기고 쓰러지는 이가 하나 이하인 부대 평균이다. 평균이 권장보다 낮으면 「권장 미달」, 이길 확률이 반도 안 되면 「위험」, 넉넉하면 「여유」로 보인다.',
       '맹주가 쓰러지면 어른 자식, 막사의 같은 병과, 다른 가문의 가주 가운데 뒤를 고른다. 막사에서 이은 이는 제 레벨 그대로다. 다른 가문의 가주를 고르면 맹주 자리가 그 가문으로 간다. 그 가문의 장비와 공훈은 그대로다.', '옛 맹주 가문은 보통 가문이 된다. 어른 자식 가운데 레벨이 가장 높은 이가 가주가 되고, 없으면 막사의 같은 병과가, 그도 없으면 빈 가문이 된다. 남은 가족은 그 가문의 병과로 막사에 가고, 아이는 자라면 막사로 간다. 새 맹주를 따르지 않는다. 고를 이가 아무도 없으면 대가 끊기고 스무 해가 흐른다. 깬 시나리오는 모두 사라지고 1번부터 다시다. 가문과 사람, 레벨, 장비는 남고, 다시 깨면 처음 깬 보상을 또 받는다.']],
@@ -38418,7 +38456,7 @@ DS.egLock = function (sc, s) {
   if (DS.egPassOn(s)) return '평화의 창을 먼저 닫아야 합니다';
   if (!sc || !sc.gen || !DS.egActive(s)) return null;
   if (sc.gen !== s.eg.gen) return '지난 장의 시나리오입니다';
-  if (sc.id > 1 && !s.eg.c[sc.id - 1]) { var pv = DS.scn(sc.id - 1).name; return '이 장의 앞 시나리오(' + (sc.id - 1) + '. ' + pv + ')' + jo(pv, '을를') + ' 먼저 끝내야 합니다'; }
+      // 2.13.0: 장 안의 앞 번호 잠금을 걷었다 (아무 번호나 먼저)
   return null;
 };
 
@@ -38426,6 +38464,7 @@ DS.egLock = function (sc, s) {
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
   if (!DS.egOn(s)) return { ok: false, why: '30번 엔딩을 본 뒤에 열린다' };
+  if (DS.SCENARIOS.some(function (c) { return !s.cleared[c.id]; })) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 30번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
   if (DS.egActive(s)) return { ok: false, why: E(s).gen + '대째의 장이 진행 중입니다' };
@@ -38814,7 +38853,8 @@ DS.applyClear = function (save, s) {
   if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
     var e = save.eg; e.c[s.id] = 1;
     out.eg = { g: e.gen, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
-    if (s.id === DS.EG.last) { e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
+    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 30번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
+      e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
   return out;
 };
