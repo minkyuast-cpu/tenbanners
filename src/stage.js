@@ -29,8 +29,33 @@ DS.stageKind = kindOf;
 // ───────── 그림: 도입의 밤 언덕 (타이틀과 같은 붓 — view.js DS.sceneKit) ─────────
 // 열 깃발 가운데 아홉이 하나씩 내려가고 맹주의 깃발 하나만 남는다. 돌려주는 것 { lower(n), stop() }
 var LOW_ORDER = [9, 0, 8, 1, 7, 2, 6, 3, 5, 4];
+// 2.15: 타이틀과 같은 큰 장면(KIT.nightScene)으로 — 화면 폭 × 기기 화소 비로 한 번 굽고, 깃발 · 안개 · 사람만 10 fps 로 다시 그린다. 픽셀 그림 모드는 아래의 옛 그림(prologueArtPx)
 function prologueArt(cv, keep) {
   var KIT = DS.sceneKit; if (!KIT || !cv.getContext) return { lower: function () {}, stop: function () {} };
+  if (DS.ART === 'pixel' || !KIT.nightScene) return prologueArtPx(cv, keep);
+  var TEN = KIT.TEN, kp = Math.max(0, TEN.indexOf(keep)), order = LOW_ORDER.filter(function (n) { return n !== kp; }), want = {}, dn = TEN.map(function () { return 0; });
+  var S = null, off = false, raf = 0, last = 0, t0 = performance.now(), frames = 0, g = cv.getContext('2d');
+  cv.width = 300; cv.height = 192; cv.classList.add('hd');      // 먼저 비율만 — CSS 가 폭(세로 화면) · 높이(가로 화면)를 정한다
+  function build() {
+    var r = cv.getBoundingClientRect(), W = Math.round(r.width) || 360, H = Math.round(W * 0.64), dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    S = KIT.nightScene({ W: W, H: H, dpr: dpr, F: { x: 0, y: H * 0.1, w: W, h: H * 0.86 }, base: 0.8, live: true, keep: 0.66, fade: [0.14, 0.12] });
+  }
+  function draw(now) {
+    if (!S) return; frames++;
+    var still = true, n;
+    for (n = 0; n < 10; n++) { var tg = want[n] ? 1 : 0; dn[n] += (tg - dn[n]) * (quick() ? 1 : 0.26); if (Math.abs(tg - dn[n]) < 0.01) dn[n] = tg; else still = false; }      // 10 fps: 한 번에 넉넉히 다가간다 (1.2초 남짓에 다 내려간다)
+    S.frame(g, (now - t0) / 1000, { dn: dn, kp: kp });
+    return still;
+  }
+  function loop(now) { raf = 0; if (off || !cv.isConnected) return; if (now - last >= 96) { last = now; var still = draw(now); if (still && KIT.calm()) return; } raf = requestAnimationFrame(loop); }      // 움직임 줄이기: 깃발이 다 내려가면 멈춘다
+  function kick() { if (!raf && !off && cv.isConnected) raf = requestAnimationFrame(loop); }
+  try { build(); draw(t0); } catch (x) { S = null; cv.classList.remove('hd'); return prologueArtPx(cv, keep); }
+  kick();
+  return (cv._art = { lower: function (n) { want = {}; order.slice(0, Math.max(0, Math.min(9, n))).forEach(function (k) { want[k] = 1; }); kick(); }, stop: function () { off = true; if (raf) cancelAnimationFrame(raf); raf = 0; S = null; }, down: function () { return Object.keys(want).length; }, on: function () { return !!raf; }, frames: function () { return frames; }, hd: 1 });      // _art: 시험이 읽는다
+}
+function prologueArtPx(cv, keep) {
+  var KIT = DS.sceneKit;
   var W = 180, H = 80; cv.width = W * 2; cv.height = H * 2;
   var g = cv.getContext('2d'), t = 0, r = KIT.sr(11), stars = [], i, off = false, TEN = KIT.TEN, TT = KIT.TEN_T, K = KIT.K;
   var kp = Math.max(0, TEN.indexOf(keep)), order = LOW_ORDER.filter(function (n) { return n !== kp; }), want = {}, dn = TEN.map(function () { return 0; });
