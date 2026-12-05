@@ -133,3 +133,286 @@ DS.icon = function (name, size, opt) {
 DS.ICON_CSS = '.ic{flex:none;display:block}.ic .a{fill:var(--ic-a,currentColor)}.ic .as{stroke:var(--ic-a,currentColor)}';
 if (typeof module !== 'undefined') module.exports = DS;
 })();
+
+// ───────── 2.15.0 벡터 아이콘 (소모품 · 부적 · 재화 · 가문 · 장비 칸) ─────────
+// view.js 의 픽셀 형판(12×12)과 같은 이름 · 같은 색 묶음으로, 유닛 그림과 같은 규칙(색 있는 어두운 선 · 바탕 + 그늘 초승달 + 밝은 초승달)으로 그린다.
+//   DS.ICON_VEC.draw(형판 이름, 색 묶음) → 56×56 캔버스 (12×12 칸 + 테 1칸, 4배). 그림이 없는 형판(전설 고유 그림 등)은 null → 픽셀 그림 그대로.
+//   색 묶음 p: '1' 주색 · '2' 어두운 색 · '3' 밝은 색 + DS.PAL 글자 (o/O 나무 · g/G 금 · m/M 쇠 · l/L 양피지 · h/H 가죽 · w 흰색 · y 연노랑 · t/T 주황 · r/R 빨강 · c 하늘)
+(function () {
+'use strict';
+var X = 4, N = 14;
+function hex(h) { var s = String(h).replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; var v = parseInt(s, 16) || 0; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+function mixc(a, b, f) { a = hex(a); b = hex(b); return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')'; }
+function ink(c) { var v = hex(c); return v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11 < 46 ? mixc(c, '#9a8fc0', 0.42) : mixc(c, '#18111c', 0.78); }      // 아주 어두운 몸(그림자 주머니)은 선을 밝게: 어두운 칸 바탕에 묻히지 않게
+var LW = 0.62;
+// 한 조각: f(g) 가 경로를 만든다. c 바탕 · d 그늘 · l 밝음. o.sd 그늘 폭 · o.hl 밝음 폭 · o.lw 선 굵기 · o.ln 선 색 · o.flat 명암 없이
+function part(g, f, c, d, l, o) {
+  o = o || {}; var sd = o.sd == null ? 1.15 : o.sd, hl = o.hl == null ? 0.5 : o.hl;
+  g.save(); g.beginPath(); f(g);
+  if (o.flat) { g.fillStyle = c; g.fill(); }
+  else {
+    g.fillStyle = d || c; g.fill(); g.clip();
+    g.translate(-sd * 0.55, -sd * 0.8); g.beginPath(); f(g); g.fillStyle = l || c; g.fill(); g.clip();
+    g.translate(hl * 0.6, hl * 0.85); g.beginPath(); f(g); g.fillStyle = c; g.fill();
+  }
+  g.restore();
+  if (o.lw !== 0) { g.beginPath(); f(g); g.lineWidth = o.lw || LW; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = o.ln || ink(d || c); g.stroke(); }
+}
+// 막대 · 끈: 어두운 굵은 선 위에 색 선 (w = 색 선의 굵기)
+function rod(g, pts, c, w, ln) {
+  var i, k;
+  for (k = 0; k < 2; k++) {
+    g.beginPath(); g.moveTo(pts[0], pts[1]);
+    if (pts.length === 6) g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else if (pts.length === 8) g.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); else for (i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = k ? w : w + LW * 1.7; g.strokeStyle = k ? c : (ln || ink(c)); g.stroke();
+  }
+}
+function line(g, pts, c, w) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w || 0.5; g.strokeStyle = c; g.stroke(); }
+function dot(g, x, y, r, c) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = c; g.fill(); }
+// 작은 SVG 경로 읽기 (M L C Q Z H V 절대 좌표만) — Path2D 를 clip · stroke 에 따로 넘기지 않고 지금 경로에 그대로 잇는다
+function svg(g, d) {
+  var t = d.match(/[MLCQZHV]|-?\d*\.?\d+/g), i = 0, c = '', x = 0, y = 0, n = function () { return parseFloat(t[i++]); };
+  while (i < t.length) {
+    if (/[MLCQZHV]/.test(t[i])) c = t[i++];
+    if (c === 'M') { x = n(); y = n(); g.moveTo(x, y); c = 'L'; }
+    else if (c === 'L') { x = n(); y = n(); g.lineTo(x, y); }
+    else if (c === 'H') { x = n(); g.lineTo(x, y); }
+    else if (c === 'V') { y = n(); g.lineTo(x, y); }
+    else if (c === 'C') { var a = n(), b = n(), e = n(), f = n(); x = n(); y = n(); g.bezierCurveTo(a, b, e, f, x, y); }
+    else if (c === 'Q') { var q = n(), r = n(); x = n(); y = n(); g.quadraticCurveTo(q, r, x, y); }
+    else if (c === 'Z') { g.closePath(); }
+    else i++;
+  }
+}
+function S(d) { return function (g) { svg(g, d); }; }
+function circ(x, y, r) { return function (g) { g.arc(x, y, r, 0, 6.2832); }; }
+function ell(x, y, rx, ry, rot) { return function (g) { g.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); }; }
+function rr(x, y, w, h, r) { return function (g) { r = Math.min(r, w / 2, h / 2); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }; }
+function poly(p) { return function (g) { g.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }; }
+function star(x, y, r1, r2, n, rot) { return function (g) { for (var i = 0; i < n * 2; i++) { var a = (rot || 0) + i * Math.PI / n, r = i & 1 ? r2 : r1; if (i) g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }; }
+var SACK = 'M4.6 3.6C2.4 5.2 1.1 7.4 1.2 9.3C1.3 11 2.9 11.5 6 11.5C9.1 11.5 10.7 11 10.8 9.3C10.9 7.4 9.6 5.2 7.4 3.6Z';
+var JAR = 'M3.4 3.6C1.4 4.8 0.9 7.2 1.5 9C2.1 10.8 3.6 11.4 6 11.4C8.4 11.4 9.9 10.8 10.5 9C11.1 7.2 10.6 4.8 8.6 3.6Z';
+var TORSO = 'M2.1 1.3L4.5 1.3C5 2.6 7 2.6 7.5 1.3L9.9 1.3L11.3 4.3L9.6 5.3L9.7 10.9L2.3 10.9L2.4 5.3L0.7 4.3Z';
+var HEATER = 'M6 0.7C7.8 1.5 9.6 1.9 11 1.9C11 6.4 9.5 9.6 6 11.5C2.5 9.6 1 6.4 1 1.9C2.4 1.9 4.2 1.5 6 0.7Z';
+var V = {
+  leaf: function (g, p) {
+    rod(g, [0.9, 11.2, 3.6, 8.6], p.o, 0.9);
+    part(g, S('M11.3 0.7C6.6 0.5 2.5 3.6 2.3 8.3C2.3 9.2 2.7 9.7 3.4 9.8C8.2 9.7 11.4 5.8 11.3 0.7Z'), p[1], p[2], p[3], { sd: 1.6 });
+    line(g, [3.6, 9, 9.7, 2.5], p[2], 0.5); line(g, [5.6, 6.9, 5.4, 4.6], p[2], 0.4); line(g, [7.5, 4.9, 7.4, 3], p[2], 0.4); line(g, [5.2, 7.3, 7.6, 7.4], p[2], 0.4); line(g, [7.1, 5.3, 9.2, 5.3], p[2], 0.4);
+  },
+  bomb: function (g, p) {
+    rod(g, [6.6, 3.4, 7.2, 1.6, 9, 1.5], p.o, 0.6);
+    part(g, star(9.6, 1.4, 1.5, 0.6, 4, 0.3), p.y, p.t, p.w, { sd: 0.6, hl: 0.2, ln: ink(p.t), lw: 0.4 });
+    part(g, circ(5.8, 7.6, 3.9), p[1], p[2], p[3], { sd: 1.7, hl: 0.7 });
+    part(g, rr(4.6, 2.9, 2.6, 1.5, 0.4), p.m, p.M, p.w, { sd: 0.6, hl: 0.2 });
+    dot(g, 4.3, 6.1, 0.6, p[3]);
+  },
+  pouch: function (g, p) {
+    part(g, S('M3.6 0.8L6 2.5L8.4 0.8L7.6 3.9L4.4 3.9Z'), p[1], p[2], p[3], { sd: 0.8 });
+    part(g, S(SACK), p[1], p[2], p[3], { sd: 1.6 });
+    rod(g, [4.3, 3.8, 7.7, 3.8], p.h, 0.7);
+    line(g, [3.2, 6.6, 2.7, 8.6], p[3], 0.5);
+  },
+  jar: function (g, p) {
+    part(g, rr(3.9, 0.5, 4.2, 2.2, 0.9), p.o, p.O, mixc(p.o, '#ffffff', 0.3), { sd: 0.7, hl: 0.3 });
+    part(g, S(JAR), p[1], p[2], p[3], { sd: 1.7, hl: 0.6 });
+    part(g, rr(3.1, 2.5, 5.8, 1.5, 0.6), p[2], mixc(p[2], '#18111c', 0.3), p[1], { sd: 0.6, hl: 0.3 });
+    g.beginPath(); g.ellipse(4, 6.4, 0.7, 1.5, 0.5, 0, 6.2832); g.fillStyle = p[3]; g.fill();
+  },
+  flask: function (g, p) {
+    part(g, rr(4.9, 0.3, 2.2, 1.7, 0.5), p.o, p.O, mixc(p.o, '#ffffff', 0.3), { sd: 0.5, hl: 0.2 });
+    part(g, S('M5.1 2L5.1 4.5C3 5.5 2.1 7.3 2.3 8.8C2.6 10.7 4.2 11.5 6 11.5C7.8 11.5 9.4 10.7 9.7 8.8C9.9 7.3 9 5.5 6.9 4.5L6.9 2Z'), p[1], p[2], p[3], { sd: 1.5, hl: 0.6 });
+    part(g, rr(4.5, 1.8, 3, 1, 0.3), p.m, p.M, p.w, { sd: 0.4, hl: 0.2 });
+    g.beginPath(); g.ellipse(4.3, 7.6, 0.6, 1.3, 0.5, 0, 6.2832); g.fillStyle = p.w; g.fill();
+  },
+  horn: function (g, p) {
+    part(g, S('M0.9 3.4C2.6 8.6 6.6 10.6 10.9 6.4L9.3 2.2C7.4 5.2 4.2 5.2 2 2.6Z'), p[1], p[2], p[3], { sd: 1.3 });
+    part(g, ell(10.1, 4.3, 1.2, 2.4, -0.35), mixc(p[2], '#18111c', 0.45), mixc(p[2], '#18111c', 0.6), p[2], { sd: 0.7, hl: 0.3 });
+    rod(g, [6.6, 4.9, 7.9, 8.2], p.g, 0.8, ink(p.G));
+    rod(g, [1, 3.2, 1.8, 2.6], p.g, 0.7, ink(p.G));
+  },
+  feather: function (g, p) {
+    part(g, S('M11.2 0.7C7.2 0.8 3.6 4 2.6 9.4C3 9.5 3.4 9.5 3.8 9.4L4.2 8.2L5.2 8.8C6 8.4 6.8 7.9 7.5 7.3L7.4 6.1L8.6 6.2C10.2 4.6 11.2 2.6 11.2 0.7Z'), p[1], p[2], p[3], { sd: 1.4 });
+    line(g, [0.7, 11.4, 3.2, 8.8], ink(p[2]), 1.1); line(g, [0.7, 11.4, 9.6, 2.4], p.w, 0.5);
+  },
+  talisman: function (g, p) {
+    rod(g, [4.2, 2.6, 6, 0.7, 7.8, 2.6], p.o, 0.5);
+    part(g, S('M3.2 2.3L8.8 2.3L8.8 10.2L7.6 9.4L6 10.9L4.4 9.4L3.2 10.2Z'), p.l, p.L, p.w, { sd: 1.1, hl: 0.4 });
+    line(g, [6, 3.6, 6, 8.4], p[1], 0.8); line(g, [4.6, 4.5, 7.4, 4.5], p[1], 0.7); line(g, [4.7, 6.4, 7.3, 6.4], p[1], 0.7); line(g, [5.2, 8.2, 6.8, 8.2], p[1], 0.6);
+  },
+  scroll: function (g, p) {
+    part(g, rr(2, 2.2, 8, 7.6, 0.4), p.l, p.L, p.w, { sd: 1.2, hl: 0.4 });
+    line(g, [3.4, 4.9, 8.4, 4.9], p.L, 0.5); line(g, [3.4, 6.4, 6.4, 6.4], p.L, 0.5); line(g, [3.4, 7.9, 5.8, 7.9], p.L, 0.5);
+    part(g, circ(8, 7.4, 1.25), p[1], p[2], p[3], { sd: 0.6, hl: 0.25, lw: 0.4 });
+    part(g, rr(0.7, 0.9, 10.6, 2.1, 1), p.o, p.O, mixc(p.o, '#ffffff', 0.3), { sd: 0.7, hl: 0.3 });
+    part(g, rr(0.7, 9, 10.6, 2.1, 1), p.o, p.O, mixc(p.o, '#ffffff', 0.3), { sd: 0.7, hl: 0.3 });
+  },
+  bell: function (g, p) {
+    g.beginPath(); g.arc(6, 1.5, 0.9, 0, 6.2832); g.lineWidth = 1.5; g.strokeStyle = ink(p[2]); g.stroke(); g.lineWidth = 0.6; g.strokeStyle = p[2]; g.stroke();
+    part(g, circ(6, 10.4, 1.05), p[2], mixc(p[2], '#18111c', 0.3), p[1], { sd: 0.5, hl: 0.2 });
+    part(g, S('M6 2C3.7 2 3.5 5 3.1 7C2.9 8.2 2.1 8.8 1.3 9.5C1.2 9.9 1.4 10.1 1.8 10.1L10.2 10.1C10.6 10.1 10.8 9.9 10.7 9.5C9.9 8.8 9.1 8.2 8.9 7C8.5 5 8.3 2 6 2Z'), p[1], p[2], p[3], { sd: 1.4 });
+    line(g, [2.7, 8.5, 9.3, 8.5], p[2], 0.5);
+  },
+  campfire: function (g, p) {
+    part(g, S('M6 0.5C7.5 2.5 9.7 4.2 9.5 6.7C9.3 8.6 7.8 9.6 6 9.6C4.2 9.6 2.7 8.6 2.5 6.7C2.4 5.3 3.2 4.3 4.1 3.5C4.2 4.5 4.6 5 5.1 5.2C4.8 3.4 5.1 1.9 6 0.5Z'), p.t, p.r, p.y, { sd: 1.3, hl: 0.5, ln: ink(p.R) });
+    part(g, S('M6.2 4.6C7 5.6 7.9 6.4 7.8 7.5C7.7 8.4 7 8.9 6.1 8.9C5.2 8.9 4.5 8.4 4.5 7.5C4.5 6.8 5 6.3 5.5 5.9C5.6 6.3 5.8 6.5 6 6.6C5.9 5.9 6 5.2 6.2 4.6Z'), p.y, p.y, p.w, { lw: 0, sd: 0.4, hl: 0.3 });
+    rod(g, [1.4, 11.2, 10.6, 9], p.o, 1.2, ink(p.O)); rod(g, [1.4, 9, 10.6, 11.2], p.o, 1.2, ink(p.O));
+  },
+  drum: function (g, p) {
+    rod(g, [0.8, 0.8, 3.9, 3.3], p.o, 0.7); rod(g, [11.2, 0.8, 8.1, 3.3], p.o, 0.7);
+    part(g, S('M1.2 4.4L1.2 8.6C1.2 10.1 3.3 11.3 6 11.3C8.7 11.3 10.8 10.1 10.8 8.6L10.8 4.4Z'), p[1], p[2], p[3], { sd: 1.5 });
+    line(g, [2.4, 6.4, 3.8, 9.9, 5.2, 6.8, 6.6, 10.2, 8, 6.8, 9.4, 9.6], p.l, 0.45);
+    part(g, ell(6, 4.4, 4.8, 1.8), p.l, p.L, p.w, { sd: 0.7, hl: 0.3 });
+  },
+  whet: function (g, p) {
+    part(g, poly([1, 6.4, 7, 2.2, 11, 3.6, 11, 5.8, 5, 10, 1, 8.6]), p[2], mixc(p[2], '#18111c', 0.25), p[2], { flat: true });
+    part(g, poly([1, 6.4, 7, 2.2, 11, 3.6, 5, 7.8]), p[1], p[1], p[3], { sd: 0.2, hl: 0.9 });
+    line(g, [5, 7.8, 5, 10], ink(p[2]), 0.45); line(g, [3.2, 6.6, 7.4, 3.8], p[3], 0.4);
+  },
+  shield: function (g, p) {
+    part(g, S(HEATER), p[1], p[2], p[3], { sd: 1.6 });
+    g.save(); g.beginPath(); svg(g, HEATER); g.clip(); g.translate(6, 6); g.scale(0.76, 0.78); g.translate(-6, -6); g.beginPath(); svg(g, HEATER); g.lineWidth = 0.5; g.strokeStyle = p[2]; g.stroke(); g.restore();
+    part(g, circ(6, 5.4, 1.5), p.g, p.G, p.y, { sd: 0.7, hl: 0.3 });
+  },
+  sack: function (g, p) {
+    part(g, S('M4 0.7L5.9 2.3L7.9 0.6L7.5 3.5L4.5 3.5Z'), p[1], p[2], p[3], { sd: 0.8 });
+    part(g, S('M4.6 3.4C2.3 4.8 1 7 1 9.4C1 10.8 2 11.5 3.4 11.5L8.6 11.5C10 11.5 11 10.8 11 9.4C11 7 9.7 4.8 7.4 3.4Z'), p[1], p[2], p[3], { sd: 1.7 });
+    rod(g, [4.4, 3.5, 7.6, 3.5], p.H, 0.7);
+    line(g, [6.6, 7, 8.6, 7], p[2], 0.45); line(g, [6.8, 6.4, 6.8, 7.6], p[2], 0.4); line(g, [7.6, 6.4, 7.6, 7.6], p[2], 0.4); line(g, [8.4, 6.4, 8.4, 7.6], p[2], 0.4);
+  },
+  coinbag: function (g, p) {
+    part(g, S('M4 0.7L5.9 2.3L7.9 0.6L7.5 3.5L4.5 3.5Z'), p[1], p[2], p[3], { sd: 0.8 });
+    part(g, S('M4.6 3.4C2.3 4.8 1.4 7 1.4 9.2C1.4 10.6 2.4 11.3 3.8 11.3L8.6 11.3C10 11.3 11 10.6 11 9.2C11 7 9.7 4.8 7.4 3.4Z'), p[1], p[2], p[3], { sd: 1.7 });
+    rod(g, [4.4, 3.5, 7.6, 3.5], p.H, 0.7);
+    part(g, circ(6.6, 7.4, 1.7), p.g, p.G, p.y, { sd: 0.7, hl: 0.3 }); line(g, [6.6, 6.6, 6.6, 8.2], p.G, 0.5);
+    part(g, ell(2.4, 10.6, 1.9, 1.1), p.g, p.G, p.y, { sd: 0.6, hl: 0.3 }); part(g, ell(4.6, 11, 1.7, 0.9), p.g, p.G, p.y, { sd: 0.6, hl: 0.3 });
+  },
+  boot: function (g, p) {
+    part(g, rr(1.9, 9.8, 9.9, 1.6, 0.6), p.h, p.H, p.o, { sd: 0.5, hl: 0.2 });
+    part(g, S('M2.5 1.2L7 1.2L7 5.9C8.7 6.5 10.6 7.3 11.3 8.7L11.3 10.1L2.5 10.1Z'), p[1], p[2], p[3], { sd: 1.4 });
+    part(g, rr(2.1, 0.6, 5.3, 1.9, 0.5), p.g, p.G, p.y, { sd: 0.6, hl: 0.3 });
+    line(g, [7, 6.4, 5.4, 7.4], p[2], 0.45);
+  },
+  ticket: function (g, p) {
+    part(g, S('M1 2.6L11 2.6L11 4.9C10 5 10 7.4 11 7.5L11 9.8L1 9.8L1 7.5C2 7.4 2 5 1 4.9Z'), p[1], p[2], p[3], { sd: 1.3 });
+    line(g, [8, 3.5, 8, 4.3], p[2], 0.5); line(g, [8, 5.4, 8, 7], p[2], 0.5); line(g, [8, 8.1, 8, 8.9], p[2], 0.5);
+    part(g, star(4.8, 6.2, 1.9, 0.85, 5, -Math.PI / 2), p[3], p[3], p.w, { sd: 0.3, hl: 0.3, lw: 0.4, ln: p[2] });
+  },
+  banner: function (g, p) {
+    part(g, S('M2 1.5C4.8 0.9 7.6 2.1 10.9 1.5L8.9 4.9L10.9 8.3C7.6 8.9 4.8 7.7 2 8.3Z'), p[1], p[2], p[3], { sd: 1.4 });
+    part(g, circ(5.6, 4.9, 1.35), p.w, p.l, p.w, { sd: 0.5, hl: 0.1, lw: 0.4, ln: p[2] });
+    rod(g, [1.5, 1.4, 1.5, 11.5], p.o, 0.9, ink(p.O));
+    part(g, circ(1.5, 0.9, 0.85), p.g, p.G, p.y, { sd: 0.4, hl: 0.2, lw: 0.45 });
+  },
+  fang: function (g, p) {
+    part(g, S('M3 0.8C7 1.5 9.4 5 8.6 11.3C6 9.6 3.4 6.4 3 0.8Z'), p.l, p.L, p.w, { sd: 1.3, hl: 0.4 });
+    part(g, S('M2.4 0.6C4.4 0.4 6.2 1.2 7.2 2.6C6 3.4 4.4 3.5 3 3Z'), p[2] || p.L, mixc(p.L, '#18111c', 0.35), p.l, { sd: 0.5, hl: 0.2 });
+  },
+  gem: function (g, p) {
+    part(g, poly([3, 1.8, 9, 1.8, 11.2, 4.6, 6, 10.9, 0.8, 4.6]), p[1], p[2], p[3], { sd: 1.6, hl: 0.5 });
+    g.save(); g.beginPath(); poly([3, 1.8, 9, 1.8, 7.6, 4.6, 4.4, 4.6])(g); g.fillStyle = p[3]; g.globalAlpha = 0.75; g.fill(); g.restore();
+    line(g, [0.8, 4.6, 11.2, 4.6], p[2], 0.4); line(g, [4.4, 4.6, 6, 10.9, 7.6, 4.6], p[2], 0.4); line(g, [3, 1.8, 4.4, 4.6], p[2], 0.4); line(g, [9, 1.8, 7.6, 4.6], p[2], 0.4);
+  },
+  // ── 가문 화면 ──
+  coffin: function (g, p) {
+    part(g, poly([4, 0.6, 8, 0.6, 10.7, 3.6, 8.7, 11.4, 3.3, 11.4, 1.3, 3.6]), p[1], p[2], p[3], { sd: 1.5 });
+    rod(g, [6, 2.6, 6, 8.6], p.g, 0.7, ink(p.G)); rod(g, [4.4, 4.4, 7.6, 4.4], p.g, 0.7, ink(p.G));
+  },
+  rings: function (g, p) {
+    var ring = function (x, c, d) { g.beginPath(); g.arc(x, 6.6, 2.9, 0, 6.2832); g.lineWidth = 1.9; g.strokeStyle = ink(d); g.stroke(); g.lineWidth = 0.95; g.strokeStyle = c; g.stroke(); };
+    ring(4, p[1], p[2]); ring(8, p[3], p[2]);
+    g.save(); g.beginPath(); g.rect(0, 0, 12, 6.6); g.clip(); ring(4, p[1], p[2]); g.restore();
+    part(g, poly([4, 1.6, 5.2, 2.9, 4, 4.2, 2.8, 2.9]), p.c, mixc(p.c, '#3572b8', 0.5), p.w, { sd: 0.6, hl: 0.3, lw: 0.45 });
+  },
+  cradle: function (g, p) {
+    rod(g, [1.2, 10.8, 6, 12.6, 10.8, 10.8], p.O, 0.7);
+    part(g, S('M1 6.2C1 3.2 2.8 1.2 5.4 1.2L5.4 6.2Z'), p[1], p[2], p[3], { sd: 1.1 });
+    part(g, S('M1 6L11 6C11 9.2 9 10.4 6 10.4C3 10.4 1 9.2 1 6Z'), p[1], p[2], p[3], { sd: 1.4 });
+    part(g, S('M5.4 5.2C7.4 4.4 9.4 4.6 10.9 6L5.4 6Z'), p.w, p.l, p.w, { sd: 0.5, hl: 0.1, lw: 0.45, ln: ink(p.L) });
+  },
+  fcrest: function (g, p) {
+    var d = 'M1.2 0.8L10.8 0.8L10.8 5.6C10.8 8.6 8.6 10.6 6 11.6C3.4 10.6 1.2 8.6 1.2 5.6Z';
+    part(g, S(d), p[1], p[2], p[3], { sd: 1.6 });
+    g.save(); g.beginPath(); svg(g, d); g.clip(); g.beginPath(); g.rect(1.2, 0.8, 2.3, 11); g.fillStyle = p.g; g.fill(); g.beginPath(); g.rect(2.9, 0.8, 0.6, 11); g.fillStyle = p.G; g.fill(); g.restore();
+    g.beginPath(); svg(g, d); g.lineWidth = LW; g.lineJoin = 'round'; g.strokeStyle = ink(p[2]); g.stroke();
+    part(g, circ(7, 5, 1.8), p.w, p.l, p.w, { sd: 0.6, hl: 0.1, lw: 0.45, ln: ink(p[2]) });
+  },
+  cane: function (g, p) {
+    rod(g, [2, 11.4, 8.3, 3.7], p[1], 1, ink(p[2])); rod(g, [8.3, 3.7, 10.4, 0.6, 6.4, 0.2, 5, 3], p[1], 1, ink(p[2]));
+    rod(g, [7.5, 4.7, 8.1, 3.95], p.g, 1.05, ink(p.G));
+  },
+  // ── 장비 칸 ──
+  sword: function (g, p) {
+    part(g, poly([11.7, 0.3, 9.1, 1.1, 3.5, 6.7, 5.3, 8.5, 10.9, 2.9]), p[1], p[2], p[3], { sd: 0.9, hl: 0.5 });
+    line(g, [10.2, 1.8, 5, 7], p[2], 0.35);
+    rod(g, [3.3, 8.7, 1.5, 10.5], p.o, 0.9, ink(p.O));
+    rod(g, [2.1, 5.7, 6.3, 9.9], p.g, 0.95, ink(p.G));
+    part(g, circ(1.1, 10.9, 0.9), p.g, p.G, p.y, { sd: 0.4, hl: 0.2, lw: 0.45 });
+  },
+  spear: function (g, p) {
+    rod(g, [0.7, 11.3, 8.3, 3.7], p.o, 0.9, ink(p.O));
+    part(g, S('M11.5 0.5L10.6 4.9L8.6 3.4L7.1 1.4Z'), p[1], p[2], p[3], { sd: 0.8, hl: 0.4 });
+    rod(g, [7.4, 3.7, 8.3, 4.6], p[2], 0.8);
+    line(g, [10.9, 1.1, 8.9, 3.1], p[2], 0.3);
+  },
+  bow: function (g, p) {
+    line(g, [8.4, 0.9, 8.4, 11.1], ink(p[2]), 0.75); line(g, [8.4, 0.9, 8.4, 11.1], p.y, 0.3);
+    rod(g, [8.4, 0.9, 1.4, 2.6, 1.4, 9.4, 8.4, 11.1], p[1], 1.2, ink(p[2]));
+    g.beginPath(); g.moveTo(8, 1.1); g.bezierCurveTo(1.9, 2.8, 1.9, 9.2, 8, 10.9); g.lineWidth = 0.35; g.strokeStyle = p[3]; g.stroke();
+    rod(g, [3.1, 4.9, 2.9, 6, 3.1, 7.1], p[2], 1.5, ink(p[2]));
+    rod(g, [8.4, 0.9, 8.9, 0.7], p.g, 0.7, ink(p.G)); rod(g, [8.4, 11.1, 8.9, 11.3], p.g, 0.7, ink(p.G));
+  },
+  mace: function (g, p) {
+    rod(g, [1.1, 10.9, 7.3, 4.7], p.o, 0.9, ink(p.O));
+    part(g, circ(0.9, 11.1, 0.8), p.g, p.G, p.y, { sd: 0.4, hl: 0.2, lw: 0.45 });
+    part(g, star(8.7, 3.3, 3.2, 2.2, 6, 0.26), p.m, p[2], p.w, { sd: 1, hl: 0.4 });
+    part(g, circ(8.7, 3.3, 1.5), p.m, p[2], p.w, { sd: 0.6, hl: 0.3, lw: 0.4 });
+  },
+  staff: function (g, p) {
+    rod(g, [0.7, 11.3, 7, 5], p.o, 0.9, ink(p.O));
+    rod(g, [5.6, 3.6, 5.2, 6.4, 8.4, 6.8], p.c, 0.8, ink('#3572b8'));
+    part(g, circ(8.6, 3.2, 2.3), p[1], p[2], p[3], { sd: 1, hl: 0.45 });
+    dot(g, 7.8, 2.4, 0.5, p.w);
+  },
+  plate: function (g, p) {
+    part(g, S(TORSO), p[1], p[2], p[3], { sd: 1.5 });
+    line(g, [6, 2.5, 6, 8.2], p[2], 0.4); line(g, [2.5, 5.3, 4.6, 4.6], p[2], 0.4); line(g, [9.5, 5.3, 7.4, 4.6], p[2], 0.4);
+    part(g, rr(2.3, 8.4, 7.4, 1.3, 0.2), p[2], mixc(p[2], '#18111c', 0.3), p[1], { sd: 0.4, hl: 0.2, lw: 0.4 });
+    dot(g, 4.1, 6.6, 0.5, p.g); dot(g, 7.9, 6.6, 0.5, p.g);
+  },
+  vest: function (g, p) {
+    part(g, S('M3 1.2L4.8 1.2C5.2 2.9 6.8 2.9 7.2 1.2L9 1.2L10.7 3.7L9.4 5.1L9.7 10.9L2.3 10.9L2.6 5.1L1.3 3.7Z'), p[1], p[2], p[3], { sd: 1.5 });
+    line(g, [6, 3, 6, 8], p[2], 0.45); line(g, [5.2, 4.2, 6.8, 5], p.o, 0.4); line(g, [6.8, 4.2, 5.2, 5], p.o, 0.4); line(g, [5.2, 6.2, 6.8, 7], p.o, 0.4); line(g, [6.8, 6.2, 5.2, 7], p.o, 0.4);
+    part(g, rr(2.3, 8.2, 7.4, 1.2, 0.2), p.h, mixc(p.h, '#18111c', 0.3), p.o, { sd: 0.4, hl: 0.2, lw: 0.4 });
+  },
+  robe: function (g, p) {
+    part(g, S('M4.3 0.9L7.7 0.9L9.1 2.9L11.5 7.7L9.6 8.6L9.2 7L9.9 11.3L2.1 11.3L2.8 7L2.4 8.6L0.5 7.7L2.9 2.9Z'), p[1], p[2], p[3], { sd: 1.5 });
+    line(g, [4.6, 1.1, 6, 3.6, 7.4, 1.1], p[3], 0.5); line(g, [6, 3.6, 6, 6], p[2], 0.4);
+    part(g, rr(3, 6, 6, 1.1, 0.2), p.g, p.G, p.y, { sd: 0.4, hl: 0.2, lw: 0.4 });
+    line(g, [4.2, 8.2, 3.9, 10.8], p[2], 0.4); line(g, [7.8, 8.2, 8.1, 10.8], p[2], 0.4);
+  },
+  knuckle: function (g, p) {
+    part(g, rr(4.3, 8, 5.2, 3.2, 0.6), p[2], mixc(p[2], '#18111c', 0.3), p[1], { sd: 0.6, hl: 0.3 });
+    line(g, [4.6, 9.6, 9.2, 9.6], p.g, 0.6);
+    part(g, S('M2.2 4.6C2.2 3.4 3 2.8 4.2 2.8L8.6 2.8C10 2.8 10.9 3.8 10.9 5.2L10.9 7C10.9 8 10.2 8.6 9.2 8.6L4.6 8.6C3.2 8.6 2.2 7.6 2.2 6.2Z'), p[1], p[2], p[3], { sd: 1.3 });
+    line(g, [4.5, 3.2, 4.5, 5.6], p[2], 0.4); line(g, [6.6, 3.2, 6.6, 5.6], p[2], 0.4); line(g, [8.7, 3.2, 8.7, 5.6], p[2], 0.4);
+    [3.4, 5.55, 7.65, 9.7].forEach(function (x) { part(g, circ(x, 2.9, 0.8), p.g, mixc(p.g, '#18111c', 0.4), p.w, { sd: 0.4, hl: 0.2, lw: 0.4 }); });
+  },
+  gi: function (g, p) {
+    part(g, S('M2.8 1.2L5 1.2L6 2.8L7 1.2L9.2 1.2L11.1 4L9.4 5.2L9.5 10.9L2.5 10.9L2.6 5.2L0.9 4Z'), p[1], p[2], p[3], { sd: 1.5 });
+    line(g, [5, 1.3, 7.6, 6.6], p[2], 0.5); line(g, [7, 1.3, 4.4, 6.6], p[2], 0.5);
+    part(g, rr(5.2, 7.6, 1.4, 2.6, 0.3), p.g, mixc(p.g, '#18111c', 0.35), p.g, { sd: 0.4, hl: 0.1, lw: 0.4 });
+    part(g, rr(2.4, 6.5, 7.2, 1.4, 0.3), p.g, mixc(p.g, '#18111c', 0.35), mixc(p.g, '#ffffff', 0.4), { sd: 0.4, hl: 0.2, lw: 0.4 });
+  }
+};
+DS.ICON_VEC = {
+  size: N * X, list: Object.keys(V),
+  has: function (t) { return !!V[t]; },
+  draw: function (t, p) {
+    var f = V[t]; if (!f || typeof document === 'undefined') return null;
+    var cv = document.createElement('canvas'); cv.width = cv.height = N * X; var g = cv.getContext('2d');
+    g.scale(X, X); g.translate(1, 1); f(g, p);
+    return cv;
+  }
+};
+})();

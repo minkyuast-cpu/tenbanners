@@ -2586,6 +2586,8 @@ function specOf(kind, id) {
 }
 // 12×12 형판 → 14×14 캔버스 (빈칸 중 칠한 칸과 맞닿은 곳에 검은 테두리)
 function paint(spec) {
+  // 2.15.0: 벡터 그림이 있는 형판(소모품 · 부적 · 재화 · 가문 · 장비 칸)은 유닛 그림과 같은 선 · 두 톤으로 그린 것을 쓴다 (icons.js DS.ICON_VEC). 픽셀 그림 모드와 전설 고유 그림은 아래 픽셀 형판 그대로
+  if (DS.ICON_VEC && DS.iconVec !== false && DS.ART !== 'pixel' && DS.TOON !== false && DS.ICON_VEC.has(spec[0])) { try { var vc = DS.ICON_VEC.draw(spec[0], pal(spec)); if (vc) return vc; } catch (ve) { /* 실패하면 픽셀 그림 */ } }
   var rows = T[spec[0]], p = pal(spec), cv = document.createElement('canvas'), g, x, y, ch, on = [], k = DS.PAL ? DS.PAL.k : '#1b1626';
   cv.width = 14; cv.height = 14; g = cv.getContext('2d');
   for (y = 0; y < 14; y++) { on.push([]); for (x = 0; x < 14; x++) { ch = (rows[y - 1] || '')[x - 1]; on[y].push(ch && ch !== '.' && ch !== ' ' && p[ch] ? ch : null); } }
@@ -2686,6 +2688,7 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
   try { if (DS.TOON !== false) document.documentElement.classList.add('toon'); } catch (e) {}
 })();
 DS.iconOf = function (kind, id, grade) { return DS.iconHtml(kind, id, grade ? { grade: grade } : null); }; if (!DS.icon) DS.icon = DS.iconOf;      // r26: DS.icon 은 icons.js 의 SVG 아이콘 (옛 이름은 DS.iconOf)      // ui 팀 제안 이름 (같은 것)
+DS.iconFlush = function () { cache = {}; };      // 그림 모드를 바꾼 뒤 다시 굽게 (시험 · DS.setArt)
 DS.ICON_T = T; DS.ICON = ICON;      // 시험용 (모든 형판을 한 장에 그려 보는 도구가 쓴다)
 })();
 
