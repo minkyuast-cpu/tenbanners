@@ -633,7 +633,7 @@ function mercInfo(id, parent) {
     html += trChips(m, bfl) + ultChip(m, key);
     // 2.2.0: 든 물건은 머리의 장비 칸으로 옮겼다 (gearSlots)
     html += lgSpouseRow('merc', m.id);      // r4 가문
-    var rec = '<dl class="kv tr2"><dt>함께한 전투</dt><dd class="num">' + (m.b || 0) + '</dd><dt>처치</dt><dd class="num">' + (m.k || 0) + '</dd>' + natureRow(m) + (og && og.name ? '<dt>출신</dt><dd><b>' + esc(og.name) + '</b>' + (og.desc ? ' <small class="dim">' + esc(og.desc) + '</small>' : '') + '</dd>' : '') + '</dl>' + agRow(m);
+    var rec = '<dl class="kv tr2"><dt>함께한 전투</dt><dd class="num">' + (m.b || 0) + '</dd><dt>처치</dt><dd class="num">' + (m.k || 0) + '</dd>' + natureRow(m) + (m.osn ? '<dt>옛 성</dt><dd>' + esc(m.osn) + '</dd>' : '') + (og && og.name ? '<dt>출신</dt><dd><b>' + esc(og.name) + '</b>' + (og.desc ? ' <small class="dim">' + esc(og.desc) + '</small>' : '') + '</dd>' : '') + '</dl>' + agRow(m);
     var parts = pl.k === 'bear' && ph ? DS.powerParts(s, ph, m) : pl.k === 'fol' && ph ? DS.mercParts(s, ph, m) : null;
     html += personMore(key, seat, m, parts, rec);
     if (DS.rnBtn) html += DS.rnBtn('m', m.id);      // r10 social: 개명권
@@ -3059,7 +3059,7 @@ DS.openLineage = function (tab, focus, parent) {
 // 2.6.2: 가계도 맨 위를 한 줄로 — 달력(가문력 · 계절) + 연맹 이름 + 「연맹 이름」 단추 + 맹주 성별(혼인 전에만 바꾼다). 예전에는 달력 카드와 연맹 카드 두 장이 가계도를 화면 아래로 밀었다
 function lgHead() {
   var s = G.save, hero = s.chars[s.hero], L = LS(), c = agCal(); if (!hero || !L) return agCalRow();
-  var canSur = !!(DS.linSetSurname && DS.SURNAMES), canSex = !!DS.linSetSex && !heroSpouse(), sx = lgSexOf('ch', hero.id);
+  var canSur = !!DS.allySet, canSex = !!DS.linSetSex && !heroSpouse(), sx = lgSexOf('ch', hero.id);      // 2.15.1: 이 단추는 연맹 이름만 바꾼다 (성은 가문 이름을 따른다 — 손으로 바꾸는 길은 없다)
   var old = DS.charList(s).filter(function (ch) { var a = agInfo(ch); return a && a.old; });
   var hn = DS.allyFull ? DS.allyFull(s) : '연맹';
   return '<div class="lghead' + (c ? ' agcal s' + (c.season | 0) : '') + '">' + (c ? '<i class="sea" aria-hidden="true"></i>' : '') +
@@ -3068,10 +3068,10 @@ function lgHead() {
     (canSex ? '<span class="seg" role="group" aria-label="맹주 성별"><button data-lgsex="m"' + (sx === 'm' ? ' aria-pressed="true"' : '') + '>남</button><button data-lgsex="f"' + (sx === 'f' ? ' aria-pressed="true"' : '') + '>여</button></span>' : '') + '</span></div>' +
     (old.length ? '<p class="hint sm lgold">' + esc((AGL().elderCount || '노년에 든 이') + ' ' + old.map(function (ch) { return DS.charName(ch); }).join(', ')) + '</p>' : '');
 }
-// 가계도 맨 위: 주인공 가문의 성과 주인공의 성별 (설계서 linSetSurname·linSetSex)
+// 가계도 맨 위: 연맹 이름과 주인공의 성별 (설계서 linSetSex · 2.15.1: 성은 가문 이름을 따른다)
 function lgHouseBar() {
   var s = G.save, hero = s.chars[s.hero], L = LS(); if (!hero || !L) return '';
-  var canSur = !!(DS.linSetSurname && DS.SURNAMES), canSex = !!DS.linSetSex, sx = lgSexOf('ch', hero.id);
+  var canSur = !!DS.allySet, canSex = !!DS.linSetSex, sx = lgSexOf('ch', hero.id);
   if (!canSur && !canSex) return '';
   var hn = DS.allyFull ? DS.allyFull(s) : '연맹';      // 2.1.0: 이 창의 머리는 연맹 이름 (맹주의 가문 이름은 줄마다 그대로)
   return '<div class="row lgbar"><div class="tx"><b>' + esc(hn) + ' <i class="own">' + esc(DS.charName(hero)) + ', ' + esc(DS.houseName(s)) + '</i></b><small>' + '연맹의 이름은 대가 바뀌어도 그대로다. 「연맹 이름」에서 바꾼다.</small></div><div class="btns">' +
@@ -3299,8 +3299,8 @@ function lgRite(ev, cb, griefs, seen) {
   function cKey(c, i) { return String(c.mid || c.pid || c.kind || '') + ':' + i; }
   // r35 가문이 끊겼을 때: 스무 해 안에 자랄 핏줄 아이 · 글 자리표 · 이름 고르기 상태
   function lpYoung() { var l = DS.linHeirs ? lgTry(function () { return DS.linHeirs(s, chId); }) || [] : []; return l.filter(function (c) { return c.young && c.blood && (c.inY == null || c.inY <= DS.LAPSE.years); })[0] || null; }
-  function lpV(x) { var o = { b: d.name, house: LS().hn || DS.houseOf(LS().sur || '') || '가문', y1: ((agCal() || {}).yr || 0) + DS.LAPSE.years }; for (var k in x || {}) o[k] = x[k]; return o; }
-  var LPH = { k: 'keep', n: '' };
+  function lpV(x) { var o = { b: d.name, house: (DS.houseName && lgTry(function () { return DS.houseName(s); })) || DS.houseOf(LS().sur || '') || '가문', y1: ((agCal() || {}).yr || 0) + DS.LAPSE.years }; for (var k in x || {}) o[k] = x[k]; return o; }
+  var LPH = { n: '' };
   function lpCleared() { var n = 0; for (var k in s.cleared || {}) if (s.cleared[k]) n++; return n; }      // 2.3.2: 대가 끊기면 사라질 깬 시나리오 수
   function lapsePass() {
     var LT = DS.LAPSE_TXT, yk = lpYoung(), v = lpV();
@@ -3313,7 +3313,7 @@ function lgRite(ev, cb, griefs, seen) {
     if (!nm || (DS.nameOK && !DS.nameOK(nm))) { A('cancel'); toast('이름은 한글 1~8자입니다'); return; }
     if (DS.CAST_NAME && Object.keys(DS.CAST_NAME).some(function (k) { return DS.CAST_NAME[k] === nm; })) { A('cancel'); toast('이야기 인물의 이름이다. 다른 이름을 고른다'); return; }
     if (body === 'keep' && DS.linEntomb) lgTry(function () { return DS.linEntomb(s, d.id); });
-    var res = lgTry(function () { return DS.linLapse(s, chId, { name: nm, house: LPH.k }); });
+    var res = lgTry(function () { return DS.linLapse(s, chId, { name: nm }); });
     if (!res) { var still = DS.linVacant ? DS.linVacant(s).some(function (x) { return x.id === chId; }) : false; if (still && DS.linAutoHeir) lgTry(function () { return DS.linAutoHeir(s, chId); }); }      // 갇히지 않게: 어떤 까닭으로 못 하면 자동 후계
     lgCache = null; if (DS.rebuildParty) lgTry(function () { DS.rebuildParty(); }); U.persist(); o.close();
     if (!res) { if (cb) cb(); return; }
@@ -3351,11 +3351,10 @@ function lgRite(ev, cb, griefs, seen) {
         '<li>' + (yk ? esc(josa(yk.name, '이가')) + ' 자라 뒤를 잇는다' : '새 맹주가 옛 깃발을 든다. 이름과 가문 이름을 고른다') + '</li></ul>' +
         '<button class="btn gold wide" data-lgstep="lpass">스무 해를 보낸다</button><button class="btn wide" data-lgstep="mourn">← 추도로</button>';
     } else if (step === 'lname') {
-      var hk = LPH.k, gh = DS.GRAND_HOUSES || [], oldN = LS().hn || DS.houseOf(LS().sur || '');
+      var oldN = lpV().house, oldS = DS.houseSur ? lgTry(function () { return DS.houseSur(s, s.chars[chId]); }) || '' : '';      // 2.15.1: 가문 이름은 고르지 않는다 (2.1.0 부터 대가 끊겨도 그대로였는데 고르는 칸만 남아 있었다). 새 맹주의 성도 이 이름을 따른다
       html = '<p class="eyebrow">새 맹주</p><h2>누가 깃발을 드나</h2>' +
         '<label class="fld lpfld"><span>새 맹주의 이름 (8자까지)</span><input id="lpName" maxlength="8" value="' + esc(LPH.n) + '" autocomplete="off" enterkeyhint="done"></label>' +
-        '<h5>가문 이름</h5><div class="lphouse" role="group"><button data-lphouse="keep"' + (hk === 'keep' ? ' aria-pressed="true"' : '') + '><b>옛 이름을 잇는다</b><small>' + esc(oldN) + '</small></button>' +
-        gh.map(function (g) { return '<button data-lphouse="' + esc(g[0]) + '"' + (hk === g[0] ? ' aria-pressed="true"' : '') + '><b>' + esc(DS.houseOf(g[0])) + '</b><small>' + esc(g[1]) + '</small></button>'; }).join('') + '</div>' +
+        '<p class="hint lpkeep">가문은 「' + esc(oldN) + '」 그대로다.' + (oldS ? ' 새 맹주의 성도 「' + esc(oldS) + '」.' : '') + '</p>' +
         '<p class="lgwarn">정하면 되돌릴 수 없다.</p><button class="btn gold wide" id="lpYes">깃발을 든다</button>';
     } else if (step === 'pick') {      // 2.2.0: 셋 가운데 고른다 — 자식 · 막사(같은 병과) · 다른 가문(맹주 자리가 그 가문으로)
       var list = cands(), g3 = { 1: [], 2: [], 3: [] };
@@ -3369,7 +3368,7 @@ function lgRite(ev, cb, griefs, seen) {
         '<p class="ep">' + esc(adopt ? (H.adoptAsk || '이 이름을 잇겠는가.') : lgFill(kin ? (H.kinAsk || '{house}의 먼 친척이 {a}의 자리를 잇는다.') : (H.childAsk || '{b:이가} {a}의 자리를 잇는다.'), { a: d.name, b: c.name, house: d.sur ? d.sur + ' 가문' : '가문' })) + '</p>' +
         '<ul class="lgafter"><li>' + esc(mvf ? '맹주 자리가 ' + DS.flagName(mvf.cls) + '으로 간다. 그 가문의 장비와 공훈은 그대로다' : (ch ? DS.flagName(ch.cls) : '맹주의 가문') + '을 그대로 잇는다. 공훈은 가문에 남는다. 선대의 장비는 가방으로 돌아왔다. 새 맹주는 장비 없이 시작한다') + '</li>' + (mvf ? '<li>' + esc((ch ? DS.flagName(ch.cls) : '옛 맹주의 가문') + '은 보통 가문이 된다. ' + oldFate()) + '</li>' + (oldFam() ? '<li>' + esc(oldFam()) + '</li>' : '') : '') +      // 2.1.0: 문패는 옮겨 가지 않는다
           (c.why && !cst ? '<li>' + esc(c.why) + '</li>' : '') +
-          (adopt && !mvf ? '<li>' + esc((d.sur ? d.sur + ' ' : '') + '가문의 성을 받는다') + '</li>' : '') + '</ul>' +
+          (adopt && !mvf ? '<li>' + esc((ch && DS.flagHouseRaw ? DS.flagHouseRaw(s, ch.cls) : (d.sur ? d.sur + ' ' : '') + '가문') + '의 성을 받는다') + '</li>' : '') + '</ul>' +
           (mvf ? '<h5>호를 고릅니다</h5><div class="seg2 lgho" role="group">' + [['new', own0 + ' 1세'], ['cont', own0 + ' ' + ((d.gen || 1) + 1) + '세']].map(function (x) { return '<button data-lgho="' + x[0] + '"' + (HO.k === x[0] ? ' aria-pressed="true"' : '') + '><b>' + esc(x[1]) + '</b></button>'; }).join('') +
             '<button data-lgho="free"' + (HO.k === 'free' ? ' aria-pressed="true"' : '') + '><b>직접 입력</b></button></div>' + (HO.k === 'free' ? '<input id="lgHoIn" maxlength="10" placeholder="한글 1~6자 (+ N세)" value="' + esc(HO.t || '') + '">' : '') : '') +
         '<p class="lgwarn">' + esc(adopt ? (H.adoptWarn || '되돌릴 수 없다.') : (H.childWarn || '정하면 되돌릴 수 없다.')) + '</p>' +
@@ -3416,7 +3415,6 @@ function lgRite(ev, cb, griefs, seen) {
   }
   o.addEventListener('click', function (e) {
     var bb = e.target.closest('[data-lgbody]'); if (bb && !bb.disabled) { body = bb.dataset.lgbody; A('tap'); draw(); return; }
-    var lph = e.target.closest('[data-lphouse]'); if (lph) { var ni = $('#lpName', o); if (ni) LPH.n = ni.value; LPH.k = lph.dataset.lphouse; A('tap'); draw(); return; }      // r35
     if (e.target.closest('#lpYes')) { lapseGo(); return; }
     var hob = e.target.closest('[data-lgho]'); if (hob) { var hi = $('#lgHoIn', o), hn0 = $('#lgHnIn', o); if (hi) HO.t = hi.value; if (hn0) HO.hn = hn0.value; HO.k = hob.dataset.lgho; A('tap'); draw(); return; }
     if (e.target.closest('[data-lgmore]')) { more = true; A('tap'); draw(); return; }

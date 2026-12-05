@@ -208,12 +208,12 @@ function askImport(r, how) {
   });
 }
 // 확인한 뒤에만 쓴다: 지금 것 → _preimport, 그다음 save.js 의 peek(판 올림·fixSave — read 와 같은 길, 다만 _bak 을 덮지 않는다) → store
-function sigOf(s) { return s ? String(s.name || '') + '#' + s.hero + '#' + (s.lin && s.lin.sur || '') : ''; }
+function sigOf(s, old) { return s ? String(s.name || '') + '#' + s.hero + '#' + (s.lin && (old && s.lin.osur || s.lin.sur) || '') : ''; }      // old: 성이 가문 이름을 따르기 전(2.15.1 전)의 표식
 function commit(raw, opt) {
   opt = opt || {};
   var cur = lsCur(), o = onl(), last = meta().mvLast;
   if (opt.backup && cur) {
-    var cs = DS.Save.peek(cur), cont = last && lsGet(PRE) && cs && sigOf(cs) === last.sig;      // 지금 진행이 지난번에 가져온 판에서 이어 온 것이면 원래 진행 백업을 지키고 덮지 않는다
+    var cs = DS.Save.peek(cur), cont = last && lsGet(PRE) && cs && (sigOf(cs) === last.sig || sigOf(cs, 1) === last.sig);      // 지금 진행이 지난번에 가져온 판에서 이어 온 것이면 원래 진행 백업을 지키고 덮지 않는다
     if (!cont) { lsSet(PRE, cur); try { localStorage.removeItem(PRE2); } catch (e) {} }
     else lsSet(PRE2, cur);      // 다시 이사: 원래 진행(PRE)은 지키고, 새 집에서 쌓은 지금 진행도 둘째 칸에 남긴다 — 예전엔 백업 없이 사라졌다 (코드 검토 CR-1)
   }

@@ -302,7 +302,7 @@ DS.oldPeople = function (raw) {
 };
 // 고른 사람의 병과: 옛 지휘관이면 그 병과(마스터면 그 묶음의 첫 병과), 용병이면 null (화면이 새 게임 병과 고르기로)
 DS.oldCls = function (o) { if (!o || !o.cls || !DS.CLASSES[o.cls]) return null; var C = DS.CLASSES[o.cls]; return C.master ? DS.FAMILY[C.fam].members[0] : o.cls; };
-// DS.newFromOld(사람, 병과, 옛 판 이름) → 새 저장. 가져오는 것: 이름·성·성별·종류·생김·특성·버릇·등급(없으면 희귀)·별명. 레벨 1 · 공훈 0 · 나이 18 · 장비/유물/혼인/가족 없음
+// DS.newFromOld(사람, 병과, 옛 판 이름) → 새 저장. 가져오는 것: 이름·성(옛 성으로)·성별·종류·생김·특성·버릇·등급(없으면 희귀)·별명. 레벨 1 · 공훈 0 · 나이 18 · 장비/유물/혼인/가족 없음
 DS.newFromOld = function (o, cls, from) {
   cls = cls || DS.oldCls(o) || 'inf';
   var s = DS.newSave(o.n || '맹주', cls), h = s.chars[s.hero], ps = h.ps;
@@ -313,7 +313,7 @@ DS.newFromOld = function (o, cls, from) {
   ps.v = Math.max(0, Math.min(3, +o.v || 0)); if (o.nk) ps.nk = o.nk;
   h.sx = o.sx === 'f' ? 'f' : 'm';
   var p = h.pid && s.lin.P[h.pid]; if (p) p.sx = h.sx;
-  if (o.sn) { s.lin.sur = Array.from(String(o.sn)).slice(0, 6).join(''); if (p) p.sn = s.lin.sur; }
+  if (o.sn && p) { var osn = Array.from(String(o.sn)).slice(0, 6).join(''); if (osn && osn !== p.sn) p.osn = osn; }      // 2.15.1: 성은 새 가문의 이름을 따른다 — 옛 시대의 성은 「옛 성」으로 남는다
   s.lin.from = { n: o.name || o.n, src: o.src, note: o.note || '', ver: from || '' };      // 가계도 머리: 「옛 시대에서 온 이름」
   return s;
 };

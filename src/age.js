@@ -116,6 +116,7 @@ function grow(s, at, evs) {
     var ev = logE(s, 'adult', p.id, 0, ax);      // 호(「민규 2세」)만으로는 형제가 구분되지 않아 성이름을 함께
     evs.push({ t: 'adult', a: p.id, mid: m.id, sb: sb ? 1 : 0, ev: ev });
   });
+  if (DS.surSync) DS.surSync(s);      // 2.15.1: 어른이 되어 가문원(또는 막사)이 된 아이의 성
 }
 function logE(s, t, a, b, x) {
   var e = { t: t, s: scnN(s), tm: Math.round(s.time || 0), a: a || 0 }; if (b) e.b = b; if (x) e.x = x;

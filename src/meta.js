@@ -278,7 +278,7 @@ DS.mercSay = function (m, when, force) {
   if (!m) return null;
   var P = DS.mercPersona(m), L = P && P.say[when]; if (!L || !L.length) return null;
   if (!force && !(Math.random() < (DS.SAY_P[when] == null ? 1 : DS.SAY_P[when]))) return null;
-  var SN = DS.SN_SAY && m.sn && !m.cast && !m.rv && when !== 'mourn' ? DS.SN_SAY[m.sn] : null, SL = SN && SN[when];      // r13: 가문명 버릇 말 (가끔)
+  var SN = DS.SN_SAY && (m.osn || m.sn) && !m.cast && !m.rv && when !== 'mourn' ? DS.SN_SAY[m.osn || m.sn] : null, SL = SN && SN[when];      // 2.15.1: 버릇 말은 제 본디 성(osn)의 것      // r13: 가문명 버릇 말 (가끔)
   if (SL && SL.length && Math.random() < (DS.SN_SAY_P || 0)) return SL[Math.floor(Math.random() * SL.length)];
   return L[Math.floor(Math.random() * L.length)];
 };
@@ -416,7 +416,7 @@ DS.lineOf = function (save, m) {
   return !!((p.hb && !p.ad) || p.hand);
 };
 // 자리 정리 (불변식): 가주는 가문마다 하나(맹주 가문에는 없다) · 가문원은 맹주 가문에 · 그 밖의 사람은 막사(o = 0, sb = 1). 고친 수
-DS.mercTidy = function (save) {
+DS.mercTidy = function (save, raw) {      // raw: 저장 다듬기의 앞쪽(가계도를 고치기 전) — 성 맞추기는 건너뛴다
   var n = 0, hid = +save.hero, bear = {};
   save.mercs.forEach(function (m) {
     if (m.o && !save.chars[m.o]) { m.o = 0; delete m.h; n++; }
@@ -431,6 +431,7 @@ DS.mercTidy = function (save) {
     if (m.o) n++; if (DS.sbNc && !m.nc && !m.cast) DS.sbNc(save, m, m.o ? save.chars[m.o] : null); m.o = 0; m.sb = 1;      // 그 밖의 사람은 막사로
   });
   if (DS.partySync) DS.partySync(save);
+  if (!raw && DS.surSync) DS.surSync(save);      // 2.15.1: 자리가 바뀌면 성도 그 가문의 이름을 따른다 (lineage.js)
   return n;
 };
 DS.popOf = function (save, chId) { return DS.mercsOf(save, chId).length; };

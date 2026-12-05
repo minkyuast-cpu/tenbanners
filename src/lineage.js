@@ -71,7 +71,7 @@ function hsh(a, b, c) { return DS.hash2(a | 0, b | 0, c | 0); }
 function pickOf(list, r) { return list[Math.floor(r * list.length) % list.length]; }
 function merc(s, id) { for (var i = 0; i < s.mercs.length; i++) if (s.mercs[i].id === id) return s.mercs[i]; return null; }
 function L0(s) {
-  if (!s.lin || typeof s.lin !== 'object') s.lin = { v: 1, sur: surOf(s.name), seq: 1, P: {}, log: [], bd: {} };
+  if (!s.lin || typeof s.lin !== 'object') s.lin = { v: 1, sur: heroSur(s) || surOf(s.name), seq: 1, P: {}, log: [], bd: {} };
   return s.lin;
 }
 function surOf(name) { var t = String(name || '대장'), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return DS.SURNAMES[Math.abs(h) % DS.SURNAMES.length]; }
@@ -81,7 +81,50 @@ function callBase(s, ch) { return ch.id === s.hero ? (s.name || '맹주') : DS.t
 // 대장의 호: 「민규 2세」. ⑬ 가문이 옮겨 가며 고른 호는 lin.gb = { b: 이름, o: 대수 기준 } — 그 뒤 「{b} {gen − o}세」 (1세도 적는다)
 function heroName(s, gen) { var gb = s.lin && s.lin.gb; if (gb && typeof gb.b === 'string' && gb.b) return gb.b + ' ' + Math.max(1, gen - (+gb.o || 0)) + '세'; return (s.name || '맹주') + (gen > 1 ? ' ' + gen + '세' : ''); }
 DS.heroName = heroName;
-function houseSn(s, ch) { return L0(s).sur; }      // 4.0: 혼인·출산·후계는 대장 한 집뿐이다
+function houseSn(s, ch) { return heroSur(s) || L0(s).sur; }      // 4.0: 혼인·출산·후계는 대장 한 집뿐이다 · 2.15.1: 아이의 성 = 맹주 가문의 성
+// ── 2.15.1 성은 가문을 따른다 (사용자: 가문명과 성이 달라 헷갈린다 → 성은 늘 가문명을 따른다) ──
+//   산 사람의 성 = 그 사람이 지금 든 가문의 이름에서 「大」 · 「가문」 · 「대가문」을 뗀 말 (DS.houseSur). 가주 = 제가 선 가문, 맹주 · 배우자 · 아이 · 가문원 = 맹주의 가문 (lin.sur 도 늘 그 성).
+//   막사의 사람(가문 밖)은 제 성 그대로. 가문에 들며 바뀐 본디 성은 osn 칸(부대원 줄 · 가계도 줄)에 남고, 가문을 나오면 그 성으로 돌아간다.
+//   떠난 이 · 잠든 이 · 관 · 연대기는 건드리지 않는다. 자리가 바뀌는 곳은 모두 DS.mercTidy 를 거치고, 그 끝에서 DS.surSync 를 부른다 (두 번 돌려도 같다 · 난수를 쓰지 않는다).
+DS.houseSur = function (s, ch) {
+  if (!ch) return '';
+  var hn = ''; try { hn = DS.flagHouseRaw ? DS.flagHouseRaw(s, ch.cls) : ''; } catch (x) { hn = ''; }
+  hn = String(hn || '').replace(/ ?(대가문|가문)$/, '').trim();
+  return hn || (DS.LIN_HOUSE && own(DS.LIN_HOUSE, ch.cls) ? DS.LIN_HOUSE[ch.cls] : '') || '';
+};
+function heroSur(s) { var h = s && s.chars && own(s.chars, s.hero) ? s.chars[s.hero] : null; return h && DS.CLASSES && DS.CLASSES[h.cls] ? DS.houseSur(s, h) : ''; }
+// 그 사람이 지금 든 가문의 성 ('' = 가문 밖 — 막사). who = 부대원 줄 또는 맹주의 사람 줄(ch.ps)
+DS.surOf = function (s, who) {
+  if (!s || !s.chars || !who || typeof who !== 'object') return '';
+  var h = own(s.chars, s.hero) ? s.chars[s.hero] : null;
+  if (h && h.ps === who) return heroSur(s);
+  if (who.sb || !who.o || !own(s.chars, who.o) || !s.chars[who.o]) return '';
+  if (who.h) return DS.houseSur(s, s.chars[who.o]);      // 가주
+  return +who.o === +s.hero ? heroSur(s) : '';      // 가문원
+};
+// o = 부대원 줄(또는 딸린 줄이 없는 가계도 줄), p = 그 사람의 가계도 줄, want = 든 가문의 성 ('' = 가문 밖). 고쳤으면 1
+function surSet(o, p, want) {
+  var str = function (v) { return typeof v === 'string' ? v : ''; }, cur = str(o.sn), org = str(o.osn) || (p ? str(p.osn) : '') || cur;      // org = 가문 밖에서 쓰는 제 성
+  var sn = want || org, osn = want && org && org !== want ? org : '', n = 0; if (!sn) return 0;      // 성을 모르는 줄은 그대로 둔다 (DS.linFix 의 mercFix 가 채운다)
+  [o, p].forEach(function (x) { if (!x) return; if (x.sn !== sn) { x.sn = sn; n = 1; } if (osn) { if (x.osn !== osn) { x.osn = osn; n = 1; } } else if (x.osn != null) { delete x.osn; n = 1; } });
+  return n;
+}
+DS.surSync = function (s) {
+  var n = 0;
+  try {
+    var Lr = s && s.lin, P = Lr && Lr.P; if (!s || !s.chars || !Lr || typeof Lr !== 'object' || !P || typeof P !== 'object') return 0;
+    var h = own(s.chars, s.hero) ? s.chars[s.hero] : null, hs = heroSur(s);
+    if (hs && Lr.sur !== hs) { if (typeof Lr.sur === 'string' && Lr.sur && !Lr.osur) Lr.osur = Lr.sur; Lr.sur = hs; n++; }      // 맹주의 핏줄 성 = 맹주가 선 가문의 성
+    var hp = h && h.pid && P[h.pid]; if (hs && hp && typeof hp === 'object' && hp.c === h.id && hp.st === 'live') n += surSet(hp, null, hs);
+    (Array.isArray(s.mercs) ? s.mercs : []).forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      var p = m.pid && P[m.pid] && typeof P[m.pid] === 'object' && P[m.pid].m === m.id && P[m.pid].st === 'live' ? P[m.pid] : null;
+      n += surSet(m, p, DS.surOf(s, m));
+    });
+    if (hs) for (var k in P) { var q = P[k]; if (q && typeof q === 'object' && q.st === 'young' && q.hb && !q.hx) n += surSet(q, null, hs); }      // 맹주 집의 아이 (옛 맹주 가문의 아이 P.hx 는 태어날 때의 성 그대로)
+  } catch (x) {}
+  return n;
+};
 
 function mkP(s, o) {
   var Lr = L0(s), id = Lr.seq++;
@@ -116,7 +159,7 @@ function mercP(s, m, make) {
   if (!make) return null;
   mercFix(m);
   p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, type: m.type, g: m.g, m: m.id, gv: 1, ttl: m.ttl });
-  m.pid = p.id;
+  m.pid = p.id; if (m.osn) p.osn = m.osn;      // 2.15.1: 본디 성 (가계도의 「옛 성」)
   return p;
 }
 // 참조 {c: 지휘관 id} | {m: 용병 id} | {p: 사람 id} → { ent, p, k }
@@ -223,12 +266,7 @@ DS.linSpouse = function (s, pid) { var p = L0(s).P[pid]; return p && p.sp ? L0(s
 
 // ── 성별·성 ──
 DS.linSetSex = function (s, chId, sx) { var ch = s.chars[chId]; if (!ch || ch.id !== s.hero || (sx !== 'm' && sx !== 'f')) return false; var p = charP(s, ch); if (!p || p.sp) return false; ch.sx = p.sx = sx; return true; };
-DS.linSetSurname = function (s, sn) {
-  sn = Array.from(String(sn || '').trim()).slice(0, 6).join(''); if (!sn) return false;      // r13: 가문명 2~6자 (옛 한 글자 성도 그대로 받는다)
-  var Lr = L0(s), old = Lr.sur; Lr.sur = sn;
-  for (var k in Lr.P) { var p = Lr.P[k]; if (p.sn === old && (p.c === s.hero || (p.pa || []).some(function (x) { return Lr.P[x] && Lr.P[x].sn === sn; }))) { p.sn = sn; var e = entOf(s, p); if (e && e.sn != null) e.sn = sn; } }
-  return true;
-};
+DS.linSetSurname = function (s, sn) { if (s && s.lin) DS.surSync(s); return false; };      // 2.15.1: 성은 손으로 바꾸지 못한다 — 늘 가문의 이름을 따른다 (DS.surSync). 옛 호출이 넘어지지 않게 이름만 남긴다
 
 // ── 혼인 ──
 function bkey(a, b) { return Math.min(a, b) + ':' + Math.max(a, b); }
@@ -253,6 +291,7 @@ DS.linWed = function (s, a, b, opt) {
   A.p.sp = B.p.id; B.p.sp = A.p.id;
   L0(s).bd[bkey(A.p.id, B.p.id)] = { b: 0, h: A.p.id, w: Math.round((s.cal && s.cal.t) || 0), y: 0 };      // ⑲ w = 혼인한 때(달력), y = 굴린 해
   if (B.k === 'm' && B.ent) { B.ent.lk = 1; if (B.ent.sb) { delete B.ent.sb; B.ent.o = s.hero; B.ent.kn = 1; if (DS.mercTidy) DS.mercTidy(s); } else if (!B.ent.h) B.ent.kn = 1; }      // 4.0: 대장의 배우자는 잠겨 온다 · 2.2.0: 막사의 사람이었으면 맹주 가문의 가문원이 되어 함께 싸운다 (가주는 제 가문에 남는다)
+  DS.surSync(s);      // 2.15.1: 맹주 가문의 가문원이 된 배우자는 그 가문의 성을 받는다 (본디 성은 osn)
   return logE(s, 'wed', A.p.id, B.p.id);
 };
 function part(s, p, why) {
@@ -535,9 +574,9 @@ DS.linSucceed = function (s, chId, pick, opt) {
   var sbH = !isB && !ck && sbHeirOk(s, m, ch);      // 2.2.0: 막사의 같은 병과 — 따라잡기 없이 제 레벨 그대로
   var dps = ch.ps || {}, x0 = m.x || 0, nL = fresh || sbH ? DS.pL(m) : heirL(s, m, ch, kind);
   if (!isB) {
-    if (dp && (p.pa || []).indexOf(dp.id) < 0) p.pa = (p.pa || []).concat([dp.id]); p.ad = 1; p.osn = p.sn; p.gen = dgen + 1;
-    if (move) { Lr.osur = Lr.sur; Lr.sur = p.sn || Lr.sur; }      // 2.1.0: 다른 가문의 가주가 맹주가 되면 맹주의 핏줄 성이 그 사람의 성이 된다 (가문 이름·연맹 이름은 그대로)
-    else p.sn = m.sn = Lr.sur;
+    if (dp && (p.pa || []).indexOf(dp.id) < 0) p.pa = (p.pa || []).concat([dp.id]); p.ad = 1; p.osn = m.osn || p.osn || m.sn || p.sn; p.gen = dgen + 1;      // 2.15.1: 옛 성 = 가문에 들기 전의 제 성
+    if (move) { Lr.osur = Lr.sur; Lr.sur = DS.houseSur(s, bf) || p.sn || Lr.sur; }      // 2.1.0: 다른 가문의 가주가 맹주가 되면 맹주의 핏줄 성이 그 가문의 성이 된다 (가문 이름·연맹 이름은 그대로) · 2.15.1: 성 = 그 가문의 이름
+    p.sn = m.sn = Lr.sur; if (p.osn === p.sn) delete p.osn; if (p.osn) m.osn = p.osn; else delete m.osn;
     evs.push({ t: 'adopt', a: p.id, b: dp ? dp.id : 0, ev: logE(s, 'adopt', p.id, dp ? dp.id : 0, { osn: p.osn }) });
   }
   if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 들고 있던 물건은 가방으로
@@ -843,7 +882,7 @@ DS.linHandOver = function (s, mid) {
   // 4.0: 선대는 제 사람 기록(ps — 종류·특성·공훈) 그대로 영웅 등급 부대원으로 곁에 남는다 (난수를 쓰지 않는다)
   var m = { id: s.mnid++, type: type, g: Math.max(4, +ps.g || 1), o: s.hero, kn: 1, hp: ch.hp == null ? 1 : ch.hp, n: A.n, v: +ps.v || 0, t: own(DS.TRAITS, ps.t) ? ps.t : keys[Math.floor(hsh(A.id, 61, 3) * keys.length) % keys.length],
     L: DS.pL(ps), exp: +ps.exp || 0, k: +ps.k || 0, b: +ps.b || 0, sn: A.sn, sx: A.sx, ttl: call, pk: ps.pk || 100000 + A.id };
-  if (ps.fz) m.fz = 1; if (ps.tm) m.tm = ps.tm.slice(); if (ps.pgn) m.pgn = ps.pgn;
+  if (ps.fz) m.fz = 1; if (ps.tm) m.tm = ps.tm.slice(); if (ps.pgn) m.pgn = ps.pgn; if (A.osn) m.osn = A.osn;
   ['q', 'bk', 'sv', 's', 'nk'].forEach(function (k) { if (ps[k] != null) m[k] = ps[k]; });
   if (by != null) { m.by = by; m.ls = ls; }
   s.mercs.unshift(m);
@@ -921,8 +960,8 @@ function surMap(sn) { var c = sn.charCodeAt(0); return DS.SURNAMES[(c * 7 + 3) %
 function linSurMove(s, Lr) {
   if (!DS.SURNAMES || !DS.SURNAMES.length) return;
   if (oldSur(Lr.sur)) { Lr.osur = Lr.osur || Lr.sur; Lr.sur = surMap(Lr.sur); }
-  for (var k in Lr.P) { var p = Lr.P[k]; if (p && typeof p === 'object' && oldSur(p.sn)) p.sn = surMap(p.sn); }
-  (s.mercs || []).forEach(function (m) { if (m && oldSur(m.sn)) m.sn = surMap(m.sn); });
+  for (var k in Lr.P) { var p = Lr.P[k]; if (p && typeof p === 'object') { if (oldSur(p.sn)) p.sn = surMap(p.sn); if (oldSur(p.osn)) p.osn = surMap(p.osn); } }
+  (s.mercs || []).forEach(function (m) { if (m && oldSur(m.sn)) m.sn = surMap(m.sn); if (m && oldSur(m.osn)) m.osn = surMap(m.osn); });      // 2.15.1: 본디 성 칸(osn)도 함께
 }
 function linHouseMove(s, Lr) {
   var O = DS.LIN_HOUSE_OLD, N = DS.LIN_HOUSE; if (!O || !N) return;
@@ -944,7 +983,7 @@ function linMarMove(s, Lr, o, n) {
   if (Lr.sur === o) Lr.sur = n; if (Lr.osur === o) Lr.osur = n; if (Lr.hn === oh) Lr.hn = nh;
   (Array.isArray(Lr.hns) ? Lr.hns : []).forEach(function (h) { if (h && typeof h === 'object') h.n = f(h.n); });
   for (var k in Lr.P) { var p = Lr.P[k]; if (!p || typeof p !== 'object') continue; if (p.sn === o) p.sn = n; if (p.osn === o) p.osn = n; }
-  (s.mercs || []).forEach(function (m) { if (m && m.sn === o) m.sn = n; });
+  (s.mercs || []).forEach(function (m) { if (m && m.sn === o) m.sn = n; if (m && m.osn === o) m.osn = n; });
   (Array.isArray(Lr.log) ? Lr.log : []).forEach(function (e) { var x = e && e.x; if (x && typeof x === 'object') ['osn', 'name', 'old'].forEach(function (q) { if (typeof x[q] === 'string') x[q] = f(x[q]); }); });
   var c = s.coffins; (c && Array.isArray(c.list) ? c.list : []).forEach(function (r) { if (r && typeof r === 'object' && r.sn === o) r.sn = n; });
 }
@@ -957,12 +996,12 @@ DS.linFix = function (s) {
   if (!Lr.P || typeof Lr.P !== 'object' || Array.isArray(Lr.P)) Lr.P = {};
   if (!Array.isArray(Lr.log)) Lr.log = []; Lr.log = Lr.log.filter(function (e) { return e && typeof e === 'object' && typeof e.t === 'string'; }).slice(-300);
   if (!Lr.bd || typeof Lr.bd !== 'object' || Array.isArray(Lr.bd)) Lr.bd = {};
-  if (typeof Lr.sur !== 'string' || !Lr.sur) Lr.sur = surOf(s.name);
+  if (typeof Lr.sur !== 'string' || !Lr.sur) Lr.sur = heroSur(s) || surOf(s.name);
   linHouseMove(s, Lr);      // r13: 아홉 집의 옛 한 글자 성 → 새 가문명 (대장 가문·부대원의 성은 그대로)
   linSurMove(s, Lr);      // 4.0.2: 남은 옛 한 글자 성(대장 가문·부대원·옛 시대에서 온 대장)도 모두 새 가문명으로 — 사용자 「다 개명」
   Lr.log = Lr.log.filter(function (e) { return !evKindBad(e.t); });      // r8 (tech 8)
   var mx = 0;
-  for (var k in Lr.P) { var p = Lr.P[k]; if (!p || typeof p !== 'object' || !(+k >= 1)) { delete Lr.P[k]; continue; } p.id = +k; mx = Math.max(mx, p.id); if (!Array.isArray(p.pa)) p.pa = []; if (p.sx !== 'f') p.sx = 'm'; p.gen = Math.max(1, Math.round(+p.gen || 1)); if (['live', 'dead', 'fused', 'gone', 'coffin', 'young'].indexOf(p.st) < 0) p.st = 'dead'; if (p.sp && !Lr.P[p.sp]) p.sp = 0; }
+  for (var k in Lr.P) { var p = Lr.P[k]; if (!p || typeof p !== 'object' || !(+k >= 1)) { delete Lr.P[k]; continue; } p.id = +k; mx = Math.max(mx, p.id); if (!Array.isArray(p.pa)) p.pa = []; if (p.sx !== 'f') p.sx = 'm'; p.gen = Math.max(1, Math.round(+p.gen || 1)); if (['live', 'dead', 'fused', 'gone', 'coffin', 'young'].indexOf(p.st) < 0) p.st = 'dead'; if (p.sp && !Lr.P[p.sp]) p.sp = 0; if (p.osn != null && !(typeof p.osn === 'string' && p.osn)) delete p.osn; }
   Lr.seq = Math.max(+Lr.seq || 1, mx + 1);
   Lr.log.forEach(function (e) { var q = e.t === 'revive' && Lr.P[e.a]; if (q && !q.rv) q.ret = 1; });      // 3.3.0: 3.2.x 의 골드 부활로 돌아온 이 (연대기가 300줄에서 잘려 못 찾는 이는 표시가 없다)
   DS.charList(s).forEach(function (ch) {
@@ -978,6 +1017,7 @@ DS.linFix = function (s) {
     if (m.pid && !(Lr.P[m.pid] && Lr.P[m.pid].m === m.id)) delete m.pid;
     if (m.gr && !(DS.LIN_MOOD[m.gr.k] && m.gr.n > 0)) delete m.gr;
     if (m.ttl != null && typeof m.ttl !== 'string') delete m.ttl;
+    if (m.osn != null && !(typeof m.osn === 'string' && m.osn)) delete m.osn;
   });
   Object.keys(Lr.bd).forEach(function (key) { var b = Lr.bd[key]; if (!b || typeof b !== 'object' || !Lr.P[b.h]) delete Lr.bd[key]; else b.b = Math.max(0, Math.min(DS.LIN_BOND, Math.round(+b.b || 0))); });
   var c = s.coffins; if (!c || typeof c !== 'object' || Array.isArray(c)) c = s.coffins = { have: 0, list: [] };
@@ -987,6 +1027,7 @@ DS.linFix = function (s) {
   DS.linTidy(s);
   if (!old) { var zz = DS.ZONES && DS.ZONES[s.zone]; DS.linSettle(s, zz && !zz.town ? zz.name : ''); }      // 싸움 중에 꺼진 판: 쓰러진 지휘관은 그대로 죽음이 확정된다 (자리: 사냥터면 그 지역, 시나리오였으면 비워 둔다 → 글은 「전장」)
   DS.linPrune(s);      // r8 (tech 3): 가계도 밖 용병의 임시 사람 가지치기 (옛 저장에 쌓인 것도 여기서 준다)
+  var hc = s.chars[s.hero]; if ((hc && hc.ps) || (s.mercs || []).some(function (m) { return m && m.h; })) DS.surSync(s);      // 2.15.1: 옛 저장의 어긋난 성을 가문 이름에 맞춘다 (본디 성은 osn · 3.x 모양은 DS.bnFix 가 옮긴 뒤 DS.mercTidy 에서)
   // 3.3 (tech 2): 여기서 후계를 자동으로 정하지 않는다 — 빈자리(ch.vac)는 저장에 남고, 이어하기 뒤 교회에서 후계 의식이 뜬다 (game.js startGame). 출전 전 안전망(placeParty)은 그대로.
   return s;
 };
