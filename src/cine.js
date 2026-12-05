@@ -75,6 +75,17 @@ function wakeQ() {      // 2.2.9: 세대가 바뀌어 깨어난 가문 (save.fzW
 }
 setInterval(function () { tick++; if (!cur) wakeQ(); if (!cur && (Q.length || (G.save && G.save.cineQ && G.save !== seenSave))) pump(); }, 700);
 function face(spr, cls, g, lord, dead, who) { return '<span class="cfa' + (cls ? ' ' + cls : '') + (g >= 0 && DS.gfrCls ? ' ' + DS.gfrCls(g, { lord: lord, dead: dead }) : '') + '"' + (who ? ' data-gp="' + who + '"' : '') + '>' + spr + '</span>'; }      // 2.6.0: g 가 있으면 등급 테 (떠난 이는 테 색 그대로, 초상만 잿빛)
+// 2.15 다듬기: 큰 초상(가슴 위 큰 그림 — art3 DS.artBust 가 구운 것을 테에 꽉 차게) · 초상 뒤의 빛살 · 일이 벌어지는 곳의 배경 띠(view.js DS.sceneBack) · 천천히 떠다니는 먼지.
+//   모두 CSS 가 움직인다 (transform · opacity). 움직임 줄이기(.calm)면 빛살은 멈추고 먼지는 없다.
+var BIG = { wed: 1, death: 1, succ: 1, open: 1, reopen: 1, rank: 1, pit: 1, adult: 1, elder: 1 };      // 얼굴 줄이 단순한 종류만 크게 (합일 · 넘기기처럼 자리를 짜 둔 것은 그대로)
+function motes() { var h = '', X = [7, 18, 30, 43, 56, 67, 79, 91, 24, 72], Y = [62, 34, 71, 26, 66, 38, 58, 30, 47, 49]; for (var i = 0; i < 10; i++) h += '<i style="--x:' + X[i] + '%;--y:' + Y[i] + '%;--d:' + (7 + (i % 4) * 1.6) + 's;--dl:' + (i * 0.55).toFixed(2) + 's"></i>'; return h; }
+function dress(el, k) {
+  var cst = el.querySelector('.cst'), bk = el.querySelector('.cbk'); if (!cst || !bk) return;
+  var er = el.getBoundingClientRect(), r = cst.getBoundingClientRect();
+  if (er.height > 0 && r.height > 0) el.style.setProperty('--sy', Math.round(r.top - er.top + r.height / 2) + 'px');      // 빛살과 배경은 얼굴 줄의 한가운데에
+  var cv = DS.sceneBack ? DS.sceneBack(k, Math.max(240, Math.round(Math.min(er.width || 390, 520))), er.height && er.height < 560 ? 180 : 236) : null;
+  if (cv) bk.appendChild(cv); else el.classList.add('nobk');
+}
 function play(ev) {
   var calm = U.calm && U.calm(), md = mode(), C = DS.CINE, k = ev.k, chars = ((ev.title || '') + (ev.sub || '') + (ev.say || '') + (ev.note || '') + (ev.gift || '') + (ev.hl || '') + (ev.gb || '') + (ev.chat || '')).length, guard = (C.guardK && C.guardK[k]) || C.guard;
   var hold = md !== 'short' && !!(C.wait[k] || (ev.say && k !== 'boss'));      // 2.2.5: 읽을 것이 있으면 누를 때까지 (2.3.0 강적 등장은 싸움 한가운데라 저절로 닫힌다)
@@ -111,12 +122,13 @@ function play(ev) {
   else if (k === 'elder') stage = face(por[0] || '', 'celd', PG(0), PL(0)) + '<span class="cag' + (ev.n <= 3 ? ' hot' : '') + '" aria-hidden="true"><i class="cagg"><i class="cagt"></i><i class="cagb"></i><i class="cags"></i></i><b class="num">' + (ev.n || 1) + '</b><small>년</small></span>';      // 2.10.1: 흐려지는 얼굴 곁에 모래가 떨어지는 모래시계와 남은 해
   else if (k === 'reopen') stage = '<span class="cflag rx" aria-hidden="true"><i class="cfl">' + (ev.crest || '') + '</i></span>' + face(por[0] || '', 'cnew', PG(0), PL(0));
   else stage = por.map(function (p, i) { return face(p, 'c' + i, PG(i), PL(i), gone, PW(i)); }).join('');
-  var el = U.h('<div class="cine ck-' + k + (calm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (hold ? ' hold' : ' auto') + '" role="dialog" aria-live="assertive" aria-label="' + esc(ev.title || KINDS[k]) + '" style="--dur:' + Math.round(dur) + 'ms;--guard:' + guard + 'ms' + (ev.fc ? ';--fc:' + ev.fc : '') + '">' +
-    '<div class="cbd"></div><div class="cfx" aria-hidden="true">' + fx + '</div><div class="cin"><p class="cey">' + esc(KINDS[k]) + '</p><div class="cst n' + Math.max(1, por.length) + '">' + stage + '</div>' +
+  var el = U.h('<div class="cine ck-' + k + (calm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (hold ? ' hold' : ' auto') + (BIG[k] && DS.ART !== 'pixel' ? ' cbig' : '') + '" role="dialog" aria-live="assertive" aria-label="' + esc(ev.title || KINDS[k]) + '" style="--dur:' + Math.round(dur) + 'ms;--guard:' + guard + 'ms' + (ev.fc ? ';--fc:' + ev.fc : '') + '">' +
+    '<div class="cbd"></div><div class="cbk" aria-hidden="true"></div><i class="cfan" aria-hidden="true"></i><div class="cmt" aria-hidden="true">' + motes() + '</div><div class="cfx" aria-hidden="true">' + fx + '</div><div class="cin"><p class="cey">' + esc(KINDS[k]) + '</p><div class="cst n' + Math.max(1, por.length) + '">' + stage + '</div>' +
     '<p class="crib"><b>' + esc(ev.title || KINDS[k]) + '</b></p>' + (ev.sub ? '<p class="csub">' + esc(ev.sub) + '</p>' : '') + (ev.say ? '<q class="csay">' + esc(ev.say) + '</q>' : '') + (ev.chat ? '<p class="cchat">' + (ev.by ? '<b>' + esc(ev.by) + '</b>' : '') + '<span>' + esc(ev.chat) + '</span></p>' : '') + (ev.note ? '<small class="cnote">' + esc(ev.note) + '</small>' : '') + (ev.gift ? '<p class="cgift"><span class="cgi" aria-hidden="true"></span>' + esc(ev.gift) + '</p>' : '') + (ev.hl ? '<p class="chl">' + esc(ev.hl) + '</p>' : '') + (ev.gb ? '<p class="cgb">' + esc(ev.gb) + '</p>' : '') +
     '<small class="ctap">누르면 닫힌다</small></div>' + (hold ? '' : '<i class="cbar" aria-hidden="true"></i>') + '</div>');
   var app = document.getElementById('app') || document.body; app.appendChild(el);
   try { U.hydrate(el); } catch (x) {}
+  try { dress(el, k); } catch (x) {}
   G.hold = (G.hold || 0) + 1;
   try { var Au = DS.Audio, sn = SND[k] || 'star'; Au.sfx(Au.has && !Au.has(sn) ? 'star' : sn); } catch (x) {}
   var done = false, t = hold ? 0 : setTimeout(end, dur + 250), born = performance.now(), sts = [];

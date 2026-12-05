@@ -6097,3 +6097,81 @@ html body #app#app .gpick .btn:not(.on) { opacity: .72; }
 .giftmail .gm-gift.leg { border-color: #f0b64a; box-shadow: 0 0 16px rgba(240, 182, 74, .35); }
 .giftmail .gm-gift.leg b { color: #ffd77a; }
 .gacha .gtk.leg + .gbtn .btn { width: 100%; }
+
+/* ═════════ 2.15.0 장면 (P4 — view.js 장면 묶음 · stage.js · cine.js · game.js scnCard) ═════════
+   타이틀 밤 풍경(.tsc) · 도입의 밤 언덕 · 시나리오 카드(#banner.scard) · 사건 연출의 배경과 빛살. 앞 규칙은 두고 여기서 덧씌운다. */
+/* ── 타이틀: 화면 전체가 한 장면. 그림은 내용 뒤에 붙박여 있고(내용이 길어 밀려도 그대로), 옛 띠 그림 칸은 사람들이 설 자리만 잡아 준다 ── */
+html body #app#app #s-title.tsc { isolation: isolate; background: #08080c; }
+#s-title .tsc-bg { position: sticky; top: 0; left: 0; z-index: -1; flex: none; width: 100%; height: 0; pointer-events: none; }
+#s-title .tsc-cv { position: absolute; left: 0; top: 0; display: block; }
+#s-title.tsc .title-art { min-height: 168px; }
+#s-title.tsc .title-art > canvas { display: none; }
+#s-title.tsc .logo .lg-ko::before { text-shadow: 0 3px 6px rgba(0, 0, 0, .85), 0 0 20px rgba(236, 200, 124, .34), 0 0 56px rgba(214, 176, 104, .26); }
+#s-title.tsc .logo-sub, #s-title.tsc .logo-gloss { text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, .8); }
+#s-title.tsc .title-note, #s-title.tsc .tver, #s-title.tsc .mvline { text-shadow: 0 1px 2px #000; }
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app #s-title .tsc-bg { grid-column: 1 / -1; grid-row: 1; align-self: start; }
+  html body #app#app #s-title.tsc .title-art { min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app #s-title.tsc .title-bottom { background: radial-gradient(90% 70% at 50% 50%, rgba(6, 6, 12, .62), rgba(6, 6, 12, 0) 100%); }
+}
+/* ── 도입의 밤 언덕: 큰 장면은 매끈하게 (계단 모양은 그림 안에서 이미 화소에 맞췄다) ── */
+.stg-cv.hd { image-rendering: auto; }
+/* ── 시나리오 카드 (#banner.scard — game.js banner · scnCard): 위아래 검은 띠 사이에 그 땅의 풍경, 보스의 검은 모습이 제목 뒤로 솟는다. 금빛 제목과 붉은 리본은 띠 그대로.
+   카드는 --cd(첫 박자보다 짧다) 안에 다 걷힌다. 싸움이 움직일 때는 화면에 없다 ── */
+html body #app#app #banner.scard { top: 25%; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 10px 128px 26px; gap: 0; justify-items: center; background: none; box-shadow: 0 0 0 100vmax rgba(4, 3, 8, .42); }
+html body #app#app #banner.scard.on { animation: scIn var(--cd, 1000ms) linear both; }
+#banner.scard .sc-bar { grid-column: 1; width: 100%; height: 100%; background: #050409; animation: scBar .16s ease-out both; }
+#banner.scard .sc-bar.t { grid-row: 1; box-shadow: 0 1px 0 rgba(201, 169, 106, .7); }
+#banner.scard .sc-bar.b { grid-row: 3; box-shadow: 0 -1px 0 rgba(201, 169, 106, .7); }
+#banner.scard .sc-strip { grid-row: 2; grid-column: 1; position: relative; width: 100%; height: 100%; overflow: hidden; background: #0a0812; animation: scOpen .22s ease-out both; }
+#banner.scard .sc-strip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 4, 9, 0) 46%, rgba(5, 4, 9, .6) 100%), linear-gradient(90deg, rgba(5, 4, 9, .7), rgba(5, 4, 9, 0) 12%, rgba(5, 4, 9, 0) 88%, rgba(5, 4, 9, .7)); }
+#banner.scard .sc-art { position: absolute; inset: 0; }
+#banner.scard .sc-land { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#banner.scard .sc-foe { position: absolute; left: 50%; bottom: -5px; display: block; transform: translateX(-50%); filter: drop-shadow(0 0 9px color-mix(in srgb, var(--rim, #ff4d6d) 60%, transparent)); animation: scRise .55s cubic-bezier(.2, .8, .3, 1) .05s both; }
+html body #app#app #banner.scard b { grid-row: 2; grid-column: 1; align-self: end; position: relative; z-index: 1; margin: 0 0 22px; animation: scTitle .24s cubic-bezier(.2, .9, .3, 1.2) .1s both; }
+html body #app#app #banner.scard span { grid-row: 2 / 4; grid-column: 1; align-self: end; position: relative; z-index: 1; margin: 0 0 7px; max-width: calc(100% - 24px); animation: scRib .26s ease-out .18s both; }
+@keyframes scIn { 0% { opacity: 0; } 9% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes scBar { from { opacity: 0; transform: scaleX(.3); } }
+@keyframes scOpen { from { clip-path: inset(46% 0 46% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scRise { from { opacity: .2; transform: translate(-50%, 44%); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes scTitle { from { opacity: 0; transform: scale(1.22); } }
+@keyframes scRib { from { opacity: 0; transform: scaleX(.3); } }
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app #banner.scard { top: 22%; grid-template-rows: 8px 92px 22px; }
+  html body #app#app #banner.scard b { font-size: 26px; margin-bottom: 16px; }
+  html body #app#app #banner.scard span { margin-bottom: 4px; }
+}
+html.calm body #app#app #banner.scard :is(.sc-bar, .sc-strip, .sc-foe, b, span) { animation: none; }
+/* ── 사건 연출 다듬기 (cine.js dress · motes): 일이 벌어지는 곳의 배경 띠 · 초상 뒤의 빛살 · 떠다니는 먼지 · 큰 초상. 움직임은 transform · opacity 만 ── */
+.cine .cbk { position: absolute; left: 50%; top: var(--sy, 40%); width: min(100%, 520px); height: 236px; transform: translate(-50%, -50%); pointer-events: none; animation: cnBk .7s ease-out .05s both;
+  -webkit-mask-image: radial-gradient(ellipse 64% 60% at 50% 50%, #000 34%, transparent 100%); mask-image: radial-gradient(ellipse 64% 60% at 50% 50%, #000 34%, transparent 100%); }
+.cine .cbk canvas { display: block; width: 100%; height: 100%; }
+.cine.nobk .cbk { display: none; }
+@keyframes cnBk { from { opacity: 0; } to { opacity: .66; } }
+.cine .cfan { position: absolute; left: 50%; top: var(--sy, 40%); width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--fc) 34%, transparent) 0deg, transparent 8deg, transparent 22deg, color-mix(in srgb, var(--fc) 34%, transparent) 30deg);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .95) 10%, rgba(0, 0, 0, .4) 38%, transparent 68%); mask-image: radial-gradient(circle, rgba(0, 0, 0, .95) 10%, rgba(0, 0, 0, .4) 38%, transparent 68%);
+  animation: cnFanIn .9s ease-out .2s both, cnFanSpin 54s linear infinite; }
+@keyframes cnFanIn { from { opacity: 0; } to { opacity: .5; } }
+@keyframes cnFanSpin { to { transform: rotate(360deg); } }
+.cine:is(.ck-death, .ck-fallx, .ck-lapse, .ck-elder) .cfan { filter: grayscale(.7); animation: cnFanDim 1.4s ease-out .3s both; }      /* 떠나는 일: 빛살은 흐리게, 돌지 않는다 */
+@keyframes cnFanDim { from { opacity: 0; } to { opacity: .2; } }
+.cine:is(.ck-boss, .ck-handover, .ck-fuse, .ck-wake) .cfan { display: none; }      /* 제 빛이 따로 있는 연출 */
+.cine .cmt { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cine .cmt i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: color-mix(in srgb, var(--fc) 50%, #fff6dc); opacity: 0; animation: cnMote var(--d, 9s) ease-in-out var(--dl, 0s) infinite; }
+.cine .cmt i:nth-child(3n) { width: 2px; height: 2px; }
+@keyframes cnMote { 0% { opacity: 0; transform: translate(0, 0); } 18% { opacity: .5; } 50% { opacity: .3; transform: translate(14px, -22px); } 82% { opacity: .42; } 100% { opacity: 0; transform: translate(-8px, -46px); } }
+.cine.calm .cfan, html.calm .cine .cfan { animation: none; opacity: .4; }
+.cine.calm:is(.ck-death, .ck-fallx, .ck-lapse, .ck-elder) .cfan { opacity: .2; }
+.cine.calm .cmt, html.calm .cine .cmt { display: none; }
+.cine.calm .cbk, html.calm .cine .cbk { animation: none; opacity: .66; }
+@media (max-height: 640px) { .cine .cbk { height: 180px; } .cine .cfan { width: 340px; height: 340px; margin: -170px 0 0 -170px; } }
+@media (min-height: 641px) {
+  .cine.cbig .cst { min-height: 136px; }
+  .cine.cbig .cfa { width: 122px; height: 122px; border-radius: 16px; }
+  .cine.cbig:is(.ck-wed, .ck-succ) .cfa { width: 112px; height: 112px; }
+  html body #app#app .cine.cbig .cfa canvas.bust { width: 110px !important; height: 110px !important; max-width: none; max-height: none; image-rendering: auto; }
+  html body #app#app .cine.cbig:is(.ck-wed, .ck-succ) .cfa canvas.bust { width: 100px !important; height: 100px !important; }
+}

@@ -71,9 +71,18 @@ function toastTop(t) {
 }
 function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
-  b.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+  var card = G.pendBan && G.pendBan[3] && G.pendBan[0] === title ? G.pendBan[3] : null, art = card && card.art;      // 2.15: 시나리오 카드 (scnCard). 그림이 없으면(픽셀 그림 모드) 예전 띠 그대로, 길이만 첫 박자 안으로
+  b.innerHTML = (art ? '<i class="sc-bar t"></i><div class="sc-strip"></div><i class="sc-bar b"></i>' : '') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+  b.classList.toggle('scard', !!art); b.classList.toggle('boss', !!(art && card.boss)); b.style.animationDuration = card && !art ? card.ms + 'ms' : '';
+  if (art) { b.style.setProperty('--cd', card.ms + 'ms'); try { $('.sc-strip', b).appendChild(art); } catch (x) {} }
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-  clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); }, ms || 2200);
+  clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); if (art) { b.classList.remove('scard', 'boss'); b.innerHTML = ''; } }, card ? card.ms : ms || 2200);
+}
+// 2.15 시나리오 카드: 가운데 띠 대신 위아래 검은 띠 사이에 그 땅의 풍경과 보스의 검은 모습(view.js DS.cardArt), 금빛 제목과 붉은 리본.
+//   첫 박자(BEAT_MS) 안에 다 걷힌다 — 싸움이 움직이기 시작할 때는 화면에 남지 않는다 (예전 띠는 2.6초라 싸움 위에 반쯤 비쳐 남았다)
+function scnCard(s) {
+  var art = null; try { art = DS.cardArt ? DS.cardArt(s) : null; } catch (x) { art = null; }
+  return { ms: BEAT_MS - 200, art: art, boss: !!(s && s.boss) };
 }
 // ───────── r26 juice: 누름·거절·코인·배너·코치 ─────────
 // 움직임 줄이기: 설정(opt.calm) → DS.gfxOpt.calm → html.calm. 비워 두면 기기 설정(prefers-reduced-motion)을 따른다
@@ -631,6 +640,7 @@ function startScenario(s) {
   $('#boss').hidden = true; layoutInsets();
   G.mournOn = false; DS.Audio.bgm('battle');
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
+  G.pendBan[3] = scnCard(s);
   G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
   if (s.id === 1 && !s.pit && !s.gen && !sv.seen.autoTip && !sv.opt.hunt) setTimeout(function () { autoTipScn(sim, 0); }, 600);      // 1번 싸움: 첫 적을 잡고 멍하니 서 있지 않게 「전체 자동」을 먼저 밝힌다
 }
