@@ -1825,9 +1825,9 @@ V.drawUnit = function (g, v) {
     }
     g.globalAlpha = v.alpha;
   }
-  else if (u.elite != null && u.side === 'enemy' && dq < 0) {      // 정예 우두머리: 발밑을 도는 금빛·주황 기운
-    if (artNew()) { g.globalAlpha = v.alpha * (this.calmN ? 0.9 : 0.75 + 0.2 * Math.sin(t * 5)); decalDraw(g, 'elite', '#f6cf57', px + 8, py + 14, big ? 13.5 : 9.5, 3.4); } else      // 2.15.0: 끊긴 금빛 고리 한 장
-    for (var ei2 = 0; ei2 < 12; ei2++) { var ea2 = t * 1.8 + ei2 * 0.5236; g.globalAlpha = v.alpha * (0.45 + 0.35 * Math.sin(t * 5 + ei2)); g.fillStyle = ei2 % 3 ? '#ff9a3c' : '#f6cf57'; g.fillRect(Math.round(px + 8 + Math.cos(ea2) * (big ? 13 : 9)), Math.round(py + 14 + Math.sin(ea2) * 3), ei2 % 4 ? 1 : 2, 1); }
+  else if ((u.elite != null || u.nmk) && u.side === 'enemy' && dq < 0) {      // 정예 우두머리: 발밑을 도는 금빛·주황 기운 (2.16.0: 숙적은 붉은 고리)
+    if (artNew()) { g.globalAlpha = v.alpha * (this.calmN ? 0.9 : 0.75 + 0.2 * Math.sin(t * 5)); decalDraw(g, 'elite', u.nmk ? '#ff4d6d' : '#f6cf57', px + 8, py + 14, big ? 13.5 : 9.5, 3.4); } else      // 2.15.0: 끊긴 금빛 고리 한 장
+    for (var ei2 = 0; ei2 < 12; ei2++) { var ea2 = t * 1.8 + ei2 * 0.5236; g.globalAlpha = v.alpha * (0.45 + 0.35 * Math.sin(t * 5 + ei2)); g.fillStyle = u.nmk ? (ei2 % 3 ? '#ff4d6d' : '#ffc2cc') : ei2 % 3 ? '#ff9a3c' : '#f6cf57'; g.fillRect(Math.round(px + 8 + Math.cos(ea2) * (big ? 13 : 9)), Math.round(py + 14 + Math.sin(ea2) * 3), ei2 % 4 ? 1 : 2, 1); }
     g.globalAlpha = v.alpha;
   }
   else if (u.eliteCrew != null && u.side === 'enemy' && dq < 0) { g.fillStyle = 'rgba(255,154,60,.8)'; g.fillRect(px + 4, py + 15, 8, 1); }
@@ -1872,8 +1872,8 @@ V.drawUnit = function (g, v) {
   if (live) { liveOf(v, t, fly, boss); g.save(); g.transform(LVX, 0, 0, LVY, (px + lx + 8) * (1 - LVX), (py + ly + bob + 14) * (1 - LVY)); }
   if (EF && dq < 0 && !white && !big && !merc && !cpOn) enhBack(g, v, u, EF, Math.min(10, en), sX, sY, spn, u.face < 0, step, t);
   var breath = !(cv && cv.art) && v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
-  if ((u.elite != null || u.gp) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
-    var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: u.elite != null ? '#ff9a3c' : '#ffd84a', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
+  if ((u.elite != null || u.gp || u.nmk) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
+    var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: u.nmk ? '#ff4d6d' : u.elite != null ? '#ff9a3c' : '#ffd84a', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
     g.globalAlpha = v.alpha * (0.4 + 0.25 * Math.sin(t * 4)); if (ec2.art) g.drawImage(rimOf(ec2), ex2 - 1, ey2 - 1, ew2 + 2, ew2 + 2); else { g.drawImage(ec2, ex2 - 1, ey2, ew2, ew2); g.drawImage(ec2, ex2 + 1, ey2, ew2, ew2); g.drawImage(ec2, ex2, ey2 - 1, ew2, ew2); g.drawImage(ec2, ex2, ey2 + 1, ew2, ew2); } g.globalAlpha = v.alpha;      // 2.15.0: 새 그림은 미리 부풀린 테 한 장
   }
   var sq = dq >= 0.3 && !boss ? 1 - (dq - 0.3) / 0.7 * 0.8 : 1;
@@ -1925,7 +1925,8 @@ V.drawUnit = function (g, v) {
       }
       if (u.buffs.shd && u.buffs.shd.p > 0) { g.fillStyle = '#d6ecff'; g.fillRect(x0, top - 1, Math.max(1, Math.min(w, Math.ceil(w * u.buffs.shd.p / u.mhp))), 1); }      // 2.2.6 보호막: 막대 위 흰 줄 (남은 양만큼)
     }
-    if (u.side === 'enemy' && (u.elite != null || u.eliteCrew != null)) eliteMark(g, u.elite != null ? (show ? x0 - 10 : px + 4) : (show ? x0 - 6 : px + 6), u.elite != null ? (show ? top - 3 : top - 4) : (show ? top - 2 : top - 1), u.elite != null, t + v.bob);
+    if (u.nmk && u.side === 'enemy' && DS.nemMark) DS.nemMark(g, show ? x0 - 10 : px + 4, show ? top - 3 : top - 4, u, t + v.bob);      // 2.16.0: 숙적의 표식 (nemesis.js)
+    else if (u.side === 'enemy' && (u.elite != null || u.eliteCrew != null)) eliteMark(g, u.elite != null ? (show ? x0 - 10 : px + 4) : (show ? x0 - 6 : px + 6), u.elite != null ? (show ? top - 3 : top - 4) : (show ? top - 2 : top - 1), u.elite != null, t + v.bob);
     if (u.role === 'merc' && u.grade) {
       // r8 gfx: 등급 표식은 머리 위가 아니라 자기 칸 안 왼쪽(어깨 높이) — 윗칸 유닛의 발도, 왼칸 유닛의 몸도 덮지 않고, 아랫칸 유닛의 체력 막대 띠(py+10~15)보다 위라 가려지지도 않는다
       if (big) bigMark(g, px - 1, py + 4, u.grade, DS.GRADES[u.grade].col, t + v.bob);
@@ -2739,7 +2740,7 @@ V.drawText = function (g, dt) {
   g.font = cvFont(10);
   for (var eid in this.vu) {
     var evv = this.vu[eid], eu = evv.u;
-    if (eu.elite == null || eu.side !== 'enemy' || evv.dying >= 0 || !eu.name) continue;
+    if ((eu.elite == null && !eu.nmk) || eu.side !== 'enemy' || evv.dying >= 0 || !eu.name) continue;
     var es = this.screenOf(evv.x, evv.y);
     if (es.x < -20 || es.y < this.inset.top + 10 || es.x > this.W + 20 || es.y > this.H - this.inset.bottom) continue;
     var enw = g.measureText(eu.name).width, eny = es.y - (eu.big ? 30 : 22) * k - 6, enl, enj;
@@ -2749,7 +2750,7 @@ V.drawText = function (g, dt) {
       eny -= 13;
     }
     if (bub.length && underBub(es.x, eny, enw)) continue;
-    if (plates) txDraw(g, txSprite(eu.name, '#ffb070', 10, 'n', ''), es.x, eny); else label(g, eu.name, es.x, eny, '#ffb070', 10);      // 2.15.0: 이름 판
+    if (plates) txDraw(g, txSprite(eu.name, eu.nmk ? '#ff8a9a' : '#ffb070', 10, 'n', ''), es.x, eny); else label(g, eu.name, es.x, eny, eu.nmk ? '#ff8a9a' : '#ffb070', 10);      // 2.15.0: 이름 판
     boxes.push(es.x, eny, enw);
   }
   for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)

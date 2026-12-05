@@ -10,7 +10,7 @@ DS.dexOpen = function () {
   var pick = '';
   var o = U.sheet('몬스터 도감', function () {
     var s = G.save, list = DS.dexList(s), c = DS.dexCount(s), K = DS.PLAY.dex.know, sel = list.filter(function (x) { return x.type === pick; })[0];
-    var html = '<p class="dexhd"><b class="num">' + c.n + '</b> / ' + c.of + ' <small>처음 잡으면 골드를 받는다. ' + K + '마리를 잡으면 약점이 적힌다. 한 지역의 몬스터를 모두 만나면 소모품을 받는다.</small></p>';
+    var html = '<p class="dexhd"><b class="num">' + c.n + '</b> / ' + c.of + ' <small>처음 잡으면 골드를 받는다. ' + K + '마리를 잡으면 약점이 적힌다. 한 지역의 몬스터를 모두 만나면 소모품을 받는다.</small></p>' + (DS.nemDexRow ? DS.nemDexRow(s) : '');      // 2.16.0: 숙적 목록으로 가는 줄
     html += '<div class="dexsel' + (sel ? (sel.n ? ' on' : ' no') : '') + '" aria-live="polite">' + (sel
       ? '<b>' + esc(sel.n ? sel.name : '???') + '</b><small>' + (sel.n ? '잡은 수 ' + sel.n.toLocaleString() + '마리' : '아직 만나지 못했다') + (sel.zone && DS.ZONES[sel.zone] ? ' · ' + esc(DS.ZONES[sel.zone].name) : '') + '</small>' +
         '<p>' + esc(sel.n ? sel.info : '이 지역 어딘가에 있다.') + (sel.n ? (sel.weak ? ' 약점: ' + esc(sel.weak) + '.' : ' ' + (K - sel.n) + '마리를 더 잡으면 약점이 적힌다.') : '') + '</p>'

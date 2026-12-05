@@ -76,6 +76,7 @@ function paint(c, z, S, big) {
     else if (p.t === 'dungeon') diamond(g, x, y, r + 2, COL.pit);
     else { if (p.done || p.used) g.globalAlpha = 0.45; dot(g, x, y, r - 1, typeof p.mini === 'string' ? p.mini : COL.etc); g.globalAlpha = 1; }
   }
+  if (DS.nemMini) DS.nemMini(g, sim, S, r, big, c);      // 2.16.0: 숙적 (붉은 마름모, nemesis.js)
   // 길 안내의 목적지: 금빛 테
   if (view && view.guide && !G.scn) {
     x = Math.round((view.guide.x + 0.5) * S); y = Math.round((view.guide.y + 0.5) * S);
@@ -126,7 +127,7 @@ DS.miniHtml = function () {
     else if (p.t === 'exit' && DS.ZONES[p.to]) exits += '<button class="chipbtn fexit' + off + '" data-z="' + p.to + '">' + esc(DS.josa(DS.ZONES[p.to].name, '으로')) + '</button>';
   });
   return '<h4 id="hjfield">이 들판, ' + esc(z.name) + '</h4><div class="fmap"><canvas class="fmapcv" aria-label="' + esc(z.name) + ' 지도"></canvas></div>' +
-    '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span><span><i class="k fgold"></i>금빛 무리</span><span><i class="k fpoi"></i>들를 곳</span></p>' +
+    '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span><span><i class="k fgold"></i>금빛 무리</span>' + (DS.nemLegend ? DS.nemLegend() : '') + '<span><i class="k fpoi"></i>들를 곳</span></p>' +
     (chips || exits ? '<nav class="fchips">' + chips + exits + '</nav>' : '') +      // 입구 먼저, 나가는 길은 뒤에
     '<p class="hint">들어온 길에서 멀수록 무리가 세다. 아래 단추를 누르면 그 앞으로 바로 간다.</p>';
 };

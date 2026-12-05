@@ -2955,6 +2955,7 @@ function lgTree(cur) {
 // ── 한 사람 카드 (가계도에서 누르면)
 function lgNames(ids) { var all = lgAll(); return (ids || []).map(function (i) { var q = all[i]; return q ? '<button class="lgl' + (q.alive ? '' : ' dead') + '" data-lgp="' + esc(q.id) + '">' + esc(q.name) + '</button>' : ''; }).join('') || '<i class="none">없음</i>'; }
 function lgMoodTxt(md) { return md && md.name ? '<em class="lgmood k-' + esc(md.k || '') + '">' + esc(md.name) + (md.n ? ' ' + md.n + '판' : '') + '</em>' : ''; }
+DS.lgCard = function (id, parent) { return lgCard(id, parent); };      // 2.16.0: 숙적 목록에서 사람 창을 연다
 function lgCard(id, parent) {
   var o = sheet('가문 사람', function () {
     var p = lgP(id); if (!p) return '<p class="hint">기록이 없다.</p>';
@@ -2971,7 +2972,7 @@ function lgCard(id, parent) {
       '<dt>부모</dt><dd>' + lgNames(p.pa) + (p.ad ? ' <i class="own">양' + kidW + '</i>' : '') + '</dd>' +
       '<dt>배우자</dt><dd>' + lgNames(p.spouses) + '</dd><dt>자식</dt><dd>' + lgNames(p.kids) + '</dd>' +
       (p.fu ? '<dt>하나가 된 이</dt><dd>' + lgNames(p.fu) + '</dd>' : '') +
-      (p.died && !p.fused ? '<dt>사인</dt><dd>' + esc(p.died.why || '전사') + (p.died.at ? ' — ' + esc(p.died.at) : '') + '</dd>' : '') +
+      (p.died && !p.fused ? '<dt>사인</dt><dd>' + esc(p.died.why || '전사') + (p.died.at ? ' — ' + esc(p.died.at) : '') + (p.died.nb ? ' <i class="own nmby">' + esc(p.died.nb) + '에게 쓰러졌다</i>' : '') + '</dd>' : '') +
       (!p.alive && R.lw ? '<dt>마지막 말</dt><dd class="lw">「' + esc(R.lw) + '」</dd>' : '') +
       (p.m ? '<dt>전공</dt><dd><span class="schips">' + DS.chip('함께한 전투', String(p.m.b || 0)) + DS.chip('쓰러뜨린 적', String(p.m.k || 0)) + (DS.mercTitle && DS.mercTitle(p.m) ? '<span class="sch tag">「' + esc(DS.mercTitle(p.m)) + '」</span>' : '') + '</span></dd>' : '') + '</dl>';
     var ev = lgEvents().filter(function (e) { return e.who.indexOf(String(p.id)) >= 0; });

@@ -324,6 +324,7 @@ function fieldFight() {
     mk: (type, o) => (D.fieldSpec ? D.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, zone: zid, save: s }) : D.enemySpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, diff: 0.72, zone: zid, save: s })) });
   const p = sim.freeNear(g.x, Math.min(z.h - 2, g.y + 5), 'foot', 8) || sim.freeNear(g.x, g.y, 'foot', 10) || { x: g.x, y: g.y };
   place(sim, D.partySpecs(s), null, p.x, p.y); trioArm(sim);
+  if (D.nemBotJoin && D.nemBotJoin(sim, s, zid)) st.nemJoin = (st.nemJoin || 0) + 1;      // 2.16.0 숙적: 그 들판의 숙적이 덮칠 때가 되었으면 이 싸움에 끼어든다 (nemesis.js)
   const t0f = st.simT, r = run(sim, 'zone', zid, 150);
   st.fieldT += st.simT - t0f + FIELD_OVER;
   st.field++; st.over += FIELD_OVER; s.time += FIELD_OVER; D.ageAdvance(s, FIELD_OVER);
@@ -337,6 +338,7 @@ function pitFight(f) {
   const sim = new D.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: (rnd() * 1e6 | 0) + 100 + f, inv: s.items, mode: 'scn' });
   sim.heroId = 'c' + s.hero;
   if (D.linBattleStart) D.linBattleStart(s);
+  if (D.nemArm) D.nemArm(sim, s, { sc: sc });
   place(sim, D.partySpecs(s), b.start); arm(sim);
   const r = run(sim, 'scn', null, 900);
   st.pit = (st.pit || 0) + 1; st.over += PIT_OVER; s.time += PIT_OVER; D.ageAdvance(s, PIT_OVER);
@@ -351,6 +353,7 @@ function scenario(sc) {
   const sim = new D.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: (rnd() * 1e6 | 0) + sc.id, inv: s.items, mode: 'scn' });
   sim.heroId = 'c' + s.hero;
   if (D.linBattleStart) D.linBattleStart(s);
+  if (D.nemArm) D.nemArm(sim, s, { sc: sc });
   place(sim, D.partySpecs(s), b.start); arm(sim);
   const t0s = st.simT, r = run(sim, 'scn', null, 900);
   if (!st.tAt[sc.id]) st.tAt[sc.id] = Math.round(st.simT - t0s);      // 2.2.7: 처음 싸운 길이 (초)
@@ -436,5 +439,6 @@ const out = { cls, seed, main, g2, hours: +H.toFixed(2), choices: st.choices || 
 if (process.env.BOTLOG) { console.log(st.log.join('\n')); console.log(st.perScn.map(p => p.n + ':' + p.h + 'h L' + p.L + ' u' + p.units + ' v' + p.vac + (p.tries > 1 ? ' t' + p.tries : '')).join('  ')); }
 console.log(`${cls} seed${seed}: ${out.cleared}/30 in ${out.hours}h, wipes ${out.wipes}, deaths ${out.deaths} (hero ${out.heroDeaths}, bearer ${out.bearDeaths}, kin ${out.kinDeaths}), recruits ${out.recruits}, kin sent ${out.kinSent}, vacancies max ${out.vacMax}/avg ${out.vacAvg}`);
 if (g2) console.log(`gen2: last stand ${g2.stand ? g2.stand.w + ' waves (reached ' + g2.stand.r + ', bosses ' + g2.stand.b + ', ' + g2.stand.allies + ' fought, ' + g2.stand.t + 's)' : 'skipped'}, peace ${g2.pass.years} years, ${g2.cleared}/30 in ${g2.hours}h, wipes ${g2.wipes}, deaths ${g2.deaths}`);
+if (D.nemStats) out.nem = Object.assign({ join: st.nemJoin || 0, live: D.nemCount(s).live, owe: D.nemCount(s).bg, past: D.nemCount(s).past }, D.nemStats);      // 2.16.0 숙적
 console.log('BOT ' + JSON.stringify(out));
 module.exports = { s, st, out };
