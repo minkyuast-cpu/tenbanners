@@ -87,15 +87,21 @@ var AMB = {
 // 2.6 계절의 공기: 온화한 땅(DS.seasonLand)은 봄에 꽃잎 · 가을에 낙엽 · 겨울에 눈 (여름은 지역의 것 그대로)
 var SEA_AMB = { 0: ['petal', 14, ['#ffd0dc', '#ffb3c6', '#ffffff']], 2: ['leaf', 14, ['#e08a3c', '#c0522a', '#eab04a']], 3: ['snow', 26, ['#ffffff', '#dfe8f0']] };
 function ambOf(theme, season) { return (season != null && SEA_AMB[season] && DS.seasonLand && DS.seasonLand(theme) ? SEA_AMB[season] : null) || AMB[theme]; }
-// 지역의 빛(2.8): 화면 가장자리를 테마 색으로 어둡게 + 아주 옅은 색조. [가장자리 어둠 0~1, 색조 rgba 또는 null]. 장면마다 64×64 한 장을 미리 그려 늘여 쓴다
+// 지역의 빛(2.8): 화면 가장자리를 테마 색으로 어둡게 + 아주 옅은 색조. 장면마다 64×64 한 장을 미리 그려 늘여 쓴다
+// 2.15 gfx 지역의 빛깔: [가장자리 어둠 0~1, 위쪽 빛 [r,g,b,a], 아래쪽 빛 [r,g,b,a], 가장자리 색 [r,g,b] (없으면 남빛)] — 위에서 아래로 흐르는 옅은 빛(합쳐 10% 안쪽)을 같은 한 장에 함께 굽는다 (그리기는 그대로 한 번)
+//   어두운 땅(저승 · 늪 · 잿빛 · 용암)은 가장자리를 덜 어둡게, 검정 대신 그 땅의 빛으로 — 더 어두워지지 않고 따뜻해진다
 var VIG = {
-  grass: [0.18, null], meadow: [0.16, 'rgba(255,240,180,.04)'], lake: [0.18, null], highland: [0.2, null], jungle: [0.26, 'rgba(60,120,40,.05)'], ruins: [0.26, null],
-  coast: [0.16, 'rgba(255,236,190,.04)'], isle: [0.18, 'rgba(180,240,230,.04)'], desert: [0.22, 'rgba(255,170,80,.07)'], canyon: [0.24, 'rgba(255,160,90,.05)'],
-  sky: [0.18, 'rgba(220,235,255,.05)'], tomb: [0.36, 'rgba(255,200,120,.04)'], moon: [0.3, 'rgba(180,190,255,.05)'], snow: [0.2, 'rgba(200,230,255,.06)'],
-  styx: [0.42, 'rgba(90,110,170,.08)'], swamp: [0.4, 'rgba(90,120,70,.08)'], rot: [0.4, 'rgba(120,120,60,.08)'], plague: [0.4, 'rgba(110,130,60,.08)'],
-  nether: [0.44, 'rgba(120,70,170,.08)'], palace: [0.4, 'rgba(140,90,180,.06)'], blood: [0.42, 'rgba(150,50,60,.08)'], war: [0.32, 'rgba(120,100,70,.05)'],
-  lava: [0.46, 'rgba(200,60,30,.09)'], volcano: [0.42, 'rgba(200,80,40,.07)']
+  grass: [0.18, [255, 214, 160, 0.055], [255, 236, 190, 0.03]], meadow: [0.16, [255, 244, 190, 0.06], [200, 235, 170, 0.035]], lake: [0.18, [190, 225, 255, 0.06], [220, 245, 235, 0.03]],
+  highland: [0.2, [200, 220, 255, 0.065], [240, 235, 210, 0.03]], jungle: [0.26, [90, 170, 80, 0.07], [40, 110, 60, 0.04]], ruins: [0.26, [220, 220, 170, 0.05], [150, 170, 120, 0.035]],
+  coast: [0.16, [150, 205, 255, 0.075], [255, 232, 185, 0.04]], isle: [0.18, [150, 235, 225, 0.07], [255, 240, 200, 0.035]], desert: [0.22, [255, 170, 70, 0.09], [255, 205, 130, 0.05]],
+  canyon: [0.24, [255, 150, 80, 0.075], [230, 140, 90, 0.04]], sky: [0.18, [215, 232, 255, 0.07], [255, 250, 235, 0.03]], snow: [0.2, [190, 225, 255, 0.08], [230, 240, 255, 0.04]],
+  tomb: [0.32, [255, 196, 110, 0.06], [200, 150, 90, 0.04], [20, 12, 14]], moon: [0.3, [170, 185, 255, 0.07], [150, 160, 220, 0.04]], war: [0.3, [190, 150, 100, 0.06], [120, 100, 70, 0.04], [18, 12, 12]],
+  styx: [0.36, [90, 150, 130, 0.085], [70, 110, 90, 0.05], [8, 14, 20]], swamp: [0.35, [100, 140, 80, 0.085], [70, 100, 60, 0.05], [10, 14, 12]], rot: [0.35, [140, 135, 70, 0.08], [100, 100, 50, 0.05], [14, 14, 8]],
+  plague: [0.35, [125, 150, 70, 0.08], [90, 110, 50, 0.05], [12, 14, 8]], nether: [0.38, [140, 90, 200, 0.085], [110, 60, 160, 0.05], [14, 6, 26]], palace: [0.35, [160, 110, 200, 0.07], [220, 170, 90, 0.04], [14, 8, 24]],
+  blood: [0.36, [190, 90, 70, 0.075], [150, 70, 60, 0.05], [22, 8, 10]], lava: [0.38, [200, 60, 30, 0.07], [255, 110, 40, 0.09], [26, 6, 6]], volcano: [0.36, [200, 80, 40, 0.065], [255, 120, 50, 0.075], [24, 8, 6]]
 };
+// 계절의 빛 (온화한 땅만): [r, g, b, 위쪽 a, 아래쪽 a] — 봄은 옅은 분홍, 여름은 햇빛, 가을은 노을빛, 겨울은 찬 푸른빛. 계절 빛이 얹히면 지역의 빛은 0.7배로 줄여 합이 넘치지 않게
+var VIG_SEA = [[255, 205, 220, 0.03, 0.01], [255, 240, 150, 0.04, 0.015], [255, 160, 80, 0.055, 0.03], [180, 215, 255, 0.06, 0.035]];
 // r8 gfx: 붉은·보랏빛 땅(용암·화산·저승·궁)은 예고 칸의 붉은 채움을 한 단계 밝게(값 = 채움 r,g,b — 글이 말하는 「붉은 칸」 그대로), 적에게 밝은 윗 테를, 아군 피해 숫자를 더 밝게 — 바닥과 같은 색으로 녹지 않게
 // (잿빛 변경 blood 는 바닥이 재색이 되어 뺐다 — 기본 빨강이 잘 보인다)
 var HOT = { lava: '255,104,128', volcano: '255,104,128', nether: '255,92,84', palace: '255,92,84' };
@@ -142,13 +148,28 @@ function markBrk(g, x, y, w, t, still) {      // 2.2.6 표식이 남은 적: 칸
 }
 function hexA(hex, a) { var h = String(hex).replace('#', ''); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; var n = parseInt(h, 16); if (isNaN(n)) return 'rgba(255,255,255,' + a.toFixed(3) + ')'; return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, a).toFixed(3) + ')'; }
 var HOSTILE_FX = { slash: 1, thrust: 1, fire: 1, thunder: 1, quake: 1, dark: 1, wind: 1, arrowRain: 1, poison: 1, arrow: 1, water: 1, holy: 1, meteor: 1, fist: 1, kick: 1, palm: 1, shield: 1, charge: 1, dive: 1, hook: 1, mark: 1, frost: 1, curse: 1 };
-function vignette(theme) {
-  var v = VIG[theme] || [0.2, null], cv, g, gr;
+var vigC = {};
+function vigA(c, k) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (c[3] * k).toFixed(4) + ')'; }
+function vignette(theme, season) {
+  var v = VIG[theme] || [0.2, null, null], se = season != null && season >= 0 && season <= 3 && DS.seasonLand && DS.seasonLand(theme) ? season : -1, key = theme + ':' + se, cv = vigC[key], g, gr, e = v[3] || [10, 8, 22], S = se >= 0 ? VIG_SEA[se] : null, k = S ? 0.7 : 1;
+  if (cv) return cv;
   try { cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; g = cv.getContext('2d'); } catch (x) { return null; }
-  if (v[1]) { g.fillStyle = v[1]; g.fillRect(0, 0, 64, 64); }
-  gr = g.createRadialGradient(32, 30, 14, 32, 32, 46); gr.addColorStop(0, 'rgba(10,8,22,0)'); gr.addColorStop(1, 'rgba(10,8,22,' + v[0] + ')');
+  if (v[1] && v[2]) { gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, vigA(v[1], k)); gr.addColorStop(1, vigA(v[2], k)); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }      // 지역의 빛깔: 위(먼 쪽)에서 아래(가까운 쪽)로
+  if (S) { gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(' + S[0] + ',' + S[1] + ',' + S[2] + ',' + S[3] + ')'); gr.addColorStop(1, 'rgba(' + S[0] + ',' + S[1] + ',' + S[2] + ',' + S[4] + ')'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }      // 계절의 빛
+  gr = g.createRadialGradient(32, 30, 14, 32, 32, 46); gr.addColorStop(0, 'rgba(' + e[0] + ',' + e[1] + ',' + e[2] + ',0)'); gr.addColorStop(1, 'rgba(' + e[0] + ',' + e[1] + ',' + e[2] + ',' + v[0] + ')');
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return cv;
+  return (vigC[key] = cv);
+}
+// 2.15 gfx: 화면 가득 늘여 그리는 작은 그림(지역의 빛 · 붉은 가장자리)은 화면 절반 크기로 한 번만 부드럽게 늘여 두고, 프레임마다는 보간 없이 그린다
+//   (64×64 를 프레임마다 화면 가득 부드럽게 늘이는 것이 느린 기기에서 프레임의 큰 몫이었다 — 재 보니 보간 없는 그리기의 네댓 배). 그림 · 화면 크기가 바뀔 때만 다시 만든다
+function fitSheet(V, src, slot) {
+  var w = Math.max(1, Math.ceil(V.cv.width / 2)), h = Math.max(1, Math.ceil(V.cv.height / 2)), c = V[slot], g;
+  if (c && c._of === src && c.width === w && c.height === h) return c;
+  try {
+    if (!c) c = document.createElement('canvas'); c.width = w; c.height = h; g = c.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); c._of = src; V[slot] = c;
+  } catch (x) { return src; }
+  return c;
 }
 // 2.3.0 큰 몸: 화면의 자리(v.x · v.y)는 몸의 가운데 칸 (엔진의 u.x · u.y 는 왼쪽 위 칸) — 연출 · 숫자 · 카메라가 몸 한가운데에 선다
 function fox(u) { return u && u.fw > 1 ? (u.fw - 1) / 2 : 0; }
@@ -192,13 +213,20 @@ V.setScene = function (sim, map) {
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
   this.pois = map.pois || []; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
   this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
-  this.vig = vignette(this.theme);
+  this.vig = vignette(this.theme, map.season);      // 2.15 gfx: 지역 · 계절의 빛깔까지 한 장에
   if (this.skReset) this.skReset();      // 2.7 기술 연출: 장면이 바뀌면 걸린 안무 · 그림 조각을 비운다
   // r7: 물(1)·용암(2) 칸 표 — 매 프레임 화면 안 칸만 훑는다. 광원 목록 비우기, 장면 전환(디더 페이드인) 시작
   this.lights = []; this.wet = null; this.wetN = 0; this.lavaN = 0;
   this.rain = []; for (ai = 0; RAIN[this.theme] && ai < RAIN[this.theme]; ai++) this.rain.push({ x: Math.random(), y: Math.random(), s: Math.random() });
   if (DS.TILE_CH) { var wy, wx, wk; this.wet = new Uint8Array(this.mw * this.mh);
     for (wy = 0; wy < this.mh; wy++) for (wx = 0; wx < this.mw; wx++) { wk = DS.TILE_CH[map.rows[wy][wx]]; if (wk === 'water' || wk === 'ford') { this.wet[wy * this.mw + wx] = 1; this.wetN++; } else if (wk === 'lava') { this.wet[wy * this.mw + wx] = 2; this.wetN++; this.lavaN++; } } }
+  // 2.15 gfx 구름 그림자: 탁 트인 땅에서 지도 넓이에 맞춰 몇 장 (지도 자리 기준으로 천천히 흘러 한 바퀴 돈다). 굴 · 성 안(바닥 · 벽이 많은 지도)에는 없다
+  this.clouds = null;
+  if (CLOUD[this.theme] && this.mw * this.mh >= 200) {
+    var inN = 0, cn = Math.max(1, Math.min(6, Math.round(this.mw * this.mh / 650))), cw0;
+    if (DS.TILE_CH) for (ai = 0; ai < this.mh; ai++) { var rw = map.rows[ai], rj; for (rj = 0; rj < rw.length; rj++) if (rw[rj] === '_' || rw[rj] === '#') inN++; }
+    if (inN < this.mw * this.mh * 0.25) for (this.clouds = [], ai = 0; ai < cn; ai++) { cw0 = 150 + Math.random() * 80; this.clouds.push({ x: (this.mw * 16 + 480) * (ai + Math.random() * 0.7) / cn - 240, y: this.mh * 16 * ((ai * 0.618 + Math.random() * 0.25) % 1) - cw0 * 0.3, w: cw0, h: cw0 * 0.62, k: ai % 3, v: 4.5 + Math.random() * 3 }); }
+  }
   this.lowFx = false; this.ema = 0.016;
   this.trans = { t0: (typeof performance !== 'undefined' ? performance.now() : Date.now()) };
   var self = this;
@@ -1029,7 +1057,7 @@ V.frame = function (dt, evs) {
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
   // 화면 좌표 글자
   g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-  if (this.vig) { g.imageSmoothingEnabled = true; g.drawImage(this.vig, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; }      // 지역의 빛 (늘인 작은 그림 한 장)
+  if (this.vig) { var vgS = GO.fit === 0 ? this.vig : fitSheet(this, this.vig, 'vigS'); g.imageSmoothingEnabled = vgS === this.vig; g.drawImage(vgS, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; }      // 지역의 빛 (한 장 · 2.15 gfx: 미리 늘여 둔 것을 보간 없이)
   if (this.flashA > 0.12) this.flashA = 0.12;      // r8: 번쩍임 상한 — 3배속에서 겹쳐 깜빡이지 않게
   if (this.flashA > 0) { g.fillStyle = this.flashC ? hexA(this.flashC, this.flashA) : 'rgba(255,255,255,' + this.flashA.toFixed(3) + ')'; g.fillRect(0, 0, this.W, this.H); this.flashA -= dt * 1.6; if (this.flashA <= 0) this.flashC = null; }      // 치명타·번개의 번쩍임 (r26: 내 기술은 그 색으로)
   if (this.skDraw) this.skDraw(g, 2);      // 2.7 기술 연출: 화면의 겹 (줄기 · 빛 물듦)
@@ -1039,7 +1067,7 @@ V.frame = function (dt, evs) {
     if (this.redVig) {
       var ph = (this.time * 1.25) % 1, beat = Math.exp(-ph * 10) + (ph > 0.2 ? 0.6 * Math.exp(-(ph - 0.2) * 10) : 0), cmv = calmFx();
       g.globalAlpha = cmv ? 0.32 * lo : (0.22 + 0.3 * Math.min(1, beat)) * lo;
-      g.imageSmoothingEnabled = true; g.drawImage(this.redVig, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+      var rvS = GO.fit === 0 ? this.redVig : fitSheet(this, this.redVig, 'redS'); g.imageSmoothingEnabled = rvS === this.redVig; g.drawImage(rvS, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
       if (lo > 0.5 && this.lastPh != null && ph < this.lastPh && (this.beats || 0) < 8) { this.beats = (this.beats || 0) + 1; this.sfx('heart'); }
       this.lastPh = ph;
     }
@@ -1091,8 +1119,35 @@ V.drawTrans = function (g) {
   g.fillStyle = '#0d0b16';
   for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) if (T.th[y * cols + x] >= p) g.fillRect(x * c, y * c, c, c);
 };
+// 2.15 gfx 구름 그림자 · 부드러운 안개: 둥근 빛덩이 몇 개를 겹쳐 구운 작은 그림 (구름 128×80 세 가지 · 안개 자락 96×32). 화면 가득 까는 무늬는 쓰지 않는다
+var blobC = {};
+function blobTex(col, kind) {
+  var key = col + kind, cv = blobC[key], g, gr, i, wisp = kind === 3, W = wisp ? 96 : 128, H = wisp ? 32 : 80, n = wisp ? 4 : 5, sd = 7 + kind * 131;
+  if (cv) return cv;
+  function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+  cv = document.createElement('canvas'); cv.width = W; cv.height = H; g = cv.getContext('2d');
+  for (i = 0; i < n; i++) {
+    var rx = W * (wisp ? 0.2 + rnd() * 0.08 : 0.2 + rnd() * 0.1), ry = H * (wisp ? 0.3 + rnd() * 0.16 : 0.28 + rnd() * 0.18), bx = rx + (W - rx * 2) * (i + rnd() * 0.6) / (n - 0.4), by = ry + (H - ry * 2) * rnd();
+    g.save(); g.translate(bx, by); g.scale(rx / 32, ry / 32); gr = g.createRadialGradient(0, 0, 0, 0, 0, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(0.45, 'rgba(255,255,255,.34)'); gr.addColorStop(0.75, 'rgba(255,255,255,.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(-32, -32, 64, 64); g.restore();
+  }
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, W, H);
+  return (blobC[key] = cv);
+}
+var CLOUD = { grass: 0.15, meadow: 0.15, lake: 0.14, highland: 0.15, ruins: 0.13, coast: 0.13, isle: 0.13, desert: 0.11, canyon: 0.11, sky: 0.1, snow: 0.09, war: 0.1 };      // 구름 그림자가 지나가는 탁 트인 땅 (값 = 가장 짙은 곳의 어둠). 어두운 땅 · 굴 속에는 없다
 // 지역의 공기: 꽃가루·모래바람·안개와 반딧불·떠오르는 빛·재·불티·눈. 화면 기준으로 돌고, 카메라를 따라 조금 밀린다(시차).
 V.drawAmbient = function (g, dt) {
+  var GO = DS.gfxOpt || {}, soft = (!this.lowFx || GO.force) && !DS.fxLite() && DS.ART !== 'pixel';      // 2.15 gfx: 구름 그림자 · 부드러운 안개는 넉넉한 기기의 새 그림에서만 (가볍게 · 느린 기기 · 픽셀 그림은 예전 그대로)
+  if (soft && this.clouds && GO.cloud !== 0) {
+    var cl = this.clouds, ci, c0, mwp = this.mw * 16, vw0 = this.W / this.k, vh0 = this.H / this.k, ca = (CLOUD[this.theme] || 0.1) * (this.map && this.map.season === 3 ? 0.75 : 1);
+    for (ci = 0; ci < cl.length; ci++) {
+      c0 = cl[ci]; if (!this.calmN) { c0.x += dt * c0.v; if (c0.x > mwp + 240) c0.x -= mwp + 480; }
+      if (c0.x + c0.w < this.cam.x || c0.x > this.cam.x + vw0 || c0.y + c0.h < this.cam.y || c0.y > this.cam.y + vh0) continue;      // 화면 안에 걸친 것만
+      g.globalAlpha = ca; g.drawImage(blobTex('#0e1630', c0.k), c0.x, c0.y, c0.w, c0.h);
+    }
+    g.globalAlpha = 1;
+  }
   if (this.rain && this.rain.length && (!this.lowFx || (DS.gfxOpt || {}).force)) this.drawRain(g, dt);
   var A = this.ambA || AMB[this.theme], ps = this.amb;
   if (!A || !ps || !ps.length) return;
@@ -1115,6 +1170,7 @@ V.drawAmbient = function (g, dt) {
     }
     x -= cx / vw * 0.6; y -= cy / vh * 0.6; x -= Math.floor(x); y -= Math.floor(y);      // 화면을 한 바퀴 도는 좌표
     if (a <= 0.02) continue;
+    if (soft && kind === 'fog' && i < 7) { w = Math.min(w * 2.6, vw * 0.5); g.globalAlpha = a * 2; g.drawImage(blobTex(c, 3), cx + (x * 1.4 - 0.35) * vw, cy + (y * 1.2 - 0.1) * vh - h * 1.2, w, h * 3.4); continue; }      // 2.15 gfx: 안개 띠는 네모 대신 부드러운 자락
     g.globalAlpha = a; g.fillStyle = c; g.fillRect(Math.round(cx + (x * 1.4 - 0.35) * vw), Math.round(cy + (y * 1.2 - 0.1) * vh), w, h);
   }
   g.globalAlpha = 1;
@@ -1221,6 +1277,7 @@ V.seasonTick = function () {
   if (MAPC && MAPC.rows === m.rows) MAPC = sim.mode === 'zone' ? { rows: m.rows, season: m.season, theme: m.theme, maps: this.maps } : null;      // 2.13.0: 계절이 바뀌었으면 쥔 장도 새 장으로
   var self = this, tok = (this.bakeTok = (this.bakeTok || 0) + 1);
   setTimeout(function () { if (self.map !== m || self.bakeTok !== tok || self.maps[1]) return; try { self.maps[1] = DS.paintMap(m, 1, self.maps[0]); if (self.maps[0]) { self.maps[0]._src = null; self.maps[0]._keep = null; } } catch (x) { self.maps[1] = null; } }, 700);
+  this.vig = vignette(this.theme, se);      // 2.15 gfx: 계절의 빛깔도 함께 바뀐다
   var am = this.ambA = ambOf(this.theme, se), ai; this.amb = [];
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
 };
@@ -1246,25 +1303,36 @@ function blit(g, cv, x, y, w, h, breath, sq, lean) {
 // ── r7 빛: 4×4 베이어 디더로 구운 둥근 광원 (색마다 한 장), 'lighter' 로 얹는다 ──
 var BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], glowC = {};
 function glowTex(col) {
-  if (glowC[col]) return glowC[col];
-  var cv = document.createElement('canvas'); cv.width = cv.height = 24; var g = cv.getContext('2d'), x, y;
+  var soft = DS.ART !== 'pixel', gk = soft ? '~' + col : col;      // 2.15 gfx: 새 그림에서는 매끈한 둥근 빛 (96px, 가운데에서 가장자리로 고르게 스러진다 — 밝기의 합은 예전 디더와 같다. 넉넉한 크기라 보간 없이 늘여도 곱다). 픽셀 그림은 예전 디더 그대로
+  if (glowC[gk]) return glowC[gk];
+  var cv = document.createElement('canvas'), g, x, y;
+  if (soft) {
+    cv.width = cv.height = 96; g = cv.getContext('2d'); var gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    for (x = 0; x <= 8; x++) gr.addColorStop(x / 8, 'rgba(255,255,255,' + ((1 - x / 8) * (1 - x / 8)).toFixed(3) + ')');
+    g.fillStyle = gr; g.fillRect(0, 0, 96, 96); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, 96, 96);
+    return (glowC[gk] = cv);
+  }
+  cv.width = cv.height = 24; g = cv.getContext('2d');
   for (y = 0; y < 24; y++) for (x = 0; x < 24; x++) {
     var d = Math.sqrt((x - 11.5) * (x - 11.5) + (y - 11.5) * (y - 11.5)) / 12; if (d >= 1) continue;
     var v = (1 - d) * (1 - d) * 4, lv = Math.floor(v + BAY4[(x & 3) + (y & 3) * 4] / 16); if (lv <= 0) continue;      // 네 단계 띠를 디더로 섞는다
     g.globalAlpha = Math.min(1, lv / 4); g.fillStyle = col; g.fillRect(x, y, 1, 1);
   }
-  return (glowC[col] = cv);
+  return (glowC[gk] = cv);
 }
 V.light = function (x, y, r, col, a, life) { if (this.lights.length < 40) this.lights.push({ x: x, y: y, r: r, c: col, a: a, t: 0, life: life || 0.4 }); };
 var RAIN = { styx: 34, swamp: 30, rot: 26, jungle: 22 };      // r7 비: 지역별 빗줄기 수 (3배속에서도 같은 수)
 var DARK = { styx: 1, nether: 1, blood: 1, lava: 1, tomb: 1, palace: 1, swamp: 1, rot: 1, plague: 1, moon: 1 };
+var LPALE = { desert: 0.75, canyon: 0.85, snow: 0.65, sky: 0.78, coast: 0.9, isle: 0.9 };      // 2.15 gfx: 밝은 땅(모래 · 눈)에서는 더하는 빛을 조금 낮춘다 (하얗게 날아가지 않게)
 V.drawLights = function (g, dt) {
   var L = this.lights, i, p, t = this.time, vw = this.W / this.k, vh = this.H / this.k, cx = this.cam.x, cy = this.cam.y, n = 0;
+  var soft = DS.ART !== 'pixel', lk = soft ? LPALE[this.theme] || 1 : 1;      // 매끈한 빛도 예전과 같은 수의 작은 덧그림 (보간 없이 — 그리는 값이 같다)
   g.globalCompositeOperation = 'lighter';
   for (i = L.length - 1; i >= 0; i--) {
     p = L[i]; p.t += dt; if (p.t >= p.life) { L.splice(i, 1); continue; }
     var f = p.t / p.life, a = p.a * (f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85), r = p.r * (0.85 + 0.15 * Math.min(1, f * 4));
-    g.globalAlpha = Math.max(0, a); g.drawImage(glowTex(p.c), Math.round(p.x - r), Math.round(p.y - r), Math.round(r * 2), Math.round(r * 2));
+    g.globalAlpha = Math.max(0, a) * lk;
+    if (soft) g.drawImage(glowTex(p.c), p.x - r, p.y - r, r * 2, r * 2); else g.drawImage(glowTex(p.c), Math.round(p.x - r), Math.round(p.y - r), Math.round(r * 2), Math.round(r * 2));
   }
   // 어두운 지역: 관문·가게 횃불이 깜빡이고, 화면 안 용암 칸이 은은히 빛난다
   if (DARK[this.theme]) for (i = 0; i < this.pois.length && n < 12; i++) {
@@ -1287,11 +1355,83 @@ V.drawLights = function (g, dt) {
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 };
+// ── 2.15 gfx 물 · 용암의 겉: 4배로 구운 작은 그림 몇 장 (빛줄 · 용암 결 · 거품 · 터짐) ──
+var surfC = {};
+function surfTex(k) {
+  var cv = surfC[k], g, gr, i; if (cv) return cv;
+  cv = document.createElement('canvas'); g = cv.getContext('2d');
+  if (k === 'glint') {      // 물비늘: 가운데가 밝고 양끝이 가늘게 스러지는 빛줄 (24×3 칸 픽셀)
+    cv.width = 96; cv.height = 12; g = cv.getContext('2d');
+    gr = g.createLinearGradient(0, 0, 96, 0); gr.addColorStop(0, 'rgba(226,244,255,0)'); gr.addColorStop(0.5, 'rgba(226,244,255,.85)'); gr.addColorStop(1, 'rgba(226,244,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(48, 6, 48, 3.4, 0, 0, 6.2832); g.fill();
+    gr = g.createLinearGradient(20, 0, 76, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(48, 5.4, 28, 1.5, 0, 0, 6.2832); g.fill();
+  } else if (k === 'vein') {      // 용암 결: 굽이치는 밝은 줄 (28×6)
+    cv.width = 112; cv.height = 24; g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
+    gr = g.createLinearGradient(0, 0, 112, 0); gr.addColorStop(0, 'rgba(255,140,40,0)'); gr.addColorStop(0.3, 'rgba(255,140,40,.6)'); gr.addColorStop(0.7, 'rgba(255,140,40,.6)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+    g.strokeStyle = gr; g.lineWidth = 7; g.beginPath(); for (i = 0; i <= 14; i++) g.lineTo(8 + i * 96 / 14, 12 + Math.sin(i * 0.9) * 5); g.stroke();
+    gr = g.createLinearGradient(0, 0, 112, 0); gr.addColorStop(0.1, 'rgba(255,226,130,0)'); gr.addColorStop(0.5, 'rgba(255,226,130,.9)'); gr.addColorStop(0.9, 'rgba(255,226,130,0)');
+    g.strokeStyle = gr; g.lineWidth = 2.4; g.beginPath(); for (i = 0; i <= 14; i++) g.lineTo(8 + i * 96 / 14, 12 + Math.sin(i * 0.9) * 5); g.stroke();
+  } else if (k === 'bub') {      // 용암 거품: 둥근 방울 + 밝은 점
+    cv.width = cv.height = 24; g = cv.getContext('2d');
+    g.fillStyle = '#c8501e'; g.beginPath(); g.arc(12, 12, 11, 0, 6.2832); g.fill(); g.fillStyle = '#ff9a3c'; g.beginPath(); g.arc(12, 11.4, 9.4, 0, 6.2832); g.fill();
+    g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(8.6, 8, 3, 0, 6.2832); g.fill();
+  } else {      // 터지는 거품: 옆으로 퍼지는 고리
+    cv.width = 32; cv.height = 20; g = cv.getContext('2d'); g.strokeStyle = 'rgba(255,215,94,.95)'; g.lineWidth = 2.6; g.beginPath(); g.ellipse(16, 10, 13, 7, 0, 0, 6.2832); g.stroke();
+  }
+  return (surfC[k] = cv);
+}
+function surfHash(a, b) { var h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) | 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; }
+// 가로로 이어진 물 · 용암 칸을 한 줄기로 묶고, 줄기마다 빛줄 몇 개가 천천히 흘러간다 (물가에서 2px 안쪽 — 물가 그림을 건드리지 않는다). 품은 화면 안의 물 넓이를 따른다
+function surfDraw(V, g, x0, y0, x1, y1) {
+  var t = V.time, wet = V.wet, mw = V.mw, calm = V.calmN, lr = V.surfL || (V.surfL = []), ln = 0, n = 0, sm0 = g.imageSmoothingEnabled, sq0 = g.imageSmoothingQuality;
+  var x, y, w, xa, xb, a0, a1, hy, off, j, j1, h, len, X, e, al, i, G = surfTex('glint'), P = 30, ga = DARK[V.theme] ? 0.42 : 0.6;      // 어두운 땅의 물은 빛줄을 낮춘다 (검은 물 위에서 너무 튀지 않게)
+  if (x0 > 0) x0--; if (x1 < mw - 1) x1++;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+  for (y = y0; y <= y1; y++) {
+    x = x0;
+    while (x <= x1) {
+      w = wet[y * mw + x]; if (!w) { x++; continue; }
+      xa = x; do { x++; } while (x <= x1 && wet[y * mw + x] === w); xb = x;
+      if (w === 2) { lr[ln++] = y; lr[ln++] = xa; lr[ln++] = xb; continue; }
+      if (n >= 96) continue;
+      a0 = xa * 16 + 2; a1 = xb * 16 - 2; hy = surfHash(y, 7); off = (calm ? 0 : t * (3.5 + (hy & 3))) + (hy >> 4 & 63); j1 = Math.floor((a1 - off) / P);
+      for (j = Math.floor((a0 - off) / P); j <= j1; j++) {
+        h = surfHash(j, y); if (h & 1) continue;
+        len = 12 + (h >> 1 & 7) * 2; X = j * P + off + (h >> 4 & 15); e = Math.min(X - len / 2 - a0, a1 - X - len / 2); if (e <= 0) continue;
+        al = (0.5 + 0.5 * Math.sin(t * (0.9 + (h >> 8 & 7) * 0.12) + (h >> 11 & 63))) * Math.min(1, e / 8) * ga; if (al < 0.05) continue;
+        g.globalAlpha = al; g.drawImage(G, X - len / 2, y * 16 + 3 + (h >> 17 & 7), len, 1.4 + len / 22); n++;
+      }
+    }
+  }
+  if (ln) {      // 용암: 굽이치는 밝은 결이 숨 쉬듯 밝아졌다 어두워지며 기어간다 (더하는 빛) + 둥근 거품
+    var Vn = surfTex('vein'), Bb = surfTex('bub'), Pp = surfTex('pop'), ph, bx, by, r;
+    g.globalCompositeOperation = 'lighter'; P = 44;
+    for (i = 0; i < ln && n < 150; i += 3) {
+      y = lr[i]; a0 = lr[i + 1] * 16 + 2; a1 = lr[i + 2] * 16 - 2; hy = surfHash(y, 13); off = (calm ? 0 : t * (1.2 + (hy & 3) * 0.5)) + (hy >> 4 & 63); j1 = Math.floor((a1 - off) / P);
+      for (j = Math.floor((a0 - off) / P); j <= j1; j++) {
+        h = surfHash(j, y + 977); if ((h & 3) === 0) continue;
+        len = 20 + (h >> 2 & 7) * 2; X = j * P + off + (h >> 5 & 15); e = Math.min(X - len / 2 - a0, a1 - X - len / 2); if (e <= 0) continue;
+        al = (0.34 + 0.26 * Math.sin(t * (1.2 + (h >> 9 & 7) * 0.15) + (h >> 12 & 63))) * Math.min(1, e / 8); if (al < 0.05) continue;
+        g.globalAlpha = al; g.drawImage(Vn, X - len / 2, y * 16 + 2 + (h >> 18 & 7), len, len * 0.22); n++;
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
+    for (i = 0; i < ln; i += 3) for (y = lr[i], x = lr[i + 1]; x < lr[i + 2]; x++) {
+      h = ((x * 73856093) ^ (y * 19349663)) >>> 0; if (h & 1) continue;
+      ph = (t * 0.6 + (h & 255) / 255) % 1; bx = x * 16 + 3 + (h >> 4 & 7); by = y * 16 + 4 + (h >> 7 & 7);
+      if (ph < 0.75) { r = 0.7 + ph * 1.9; g.globalAlpha = 1; g.drawImage(Bb, bx - r, by - r, r * 2, r * 2); }
+      else { r = 2.4 + (ph - 0.75) * 9; g.globalAlpha = 1 - (ph - 0.75) * 4; g.drawImage(Pp, bx - r, by - r * 0.62, r * 2, r * 1.24); }
+    }
+  }
+  g.globalAlpha = 1; g.imageSmoothingEnabled = sm0; if (sq0) g.imageSmoothingQuality = sq0;
+}
 // ── r7 물·용암 움직임: 지도는 다시 굽지 않고, 화면 안 물/용암 칸에만 흘러가는 물비늘·부풀다 터지는 거품을 얹는다 ──
 V.drawWater = function (g) {
   if (!this.wet || !this.wetN) return;
   var t = this.time, vw = this.W / this.k, vh = this.H / this.k, cx = this.cam.x, cy = this.cam.y;
   var x0 = Math.max(0, Math.floor(cx / 16)), y0 = Math.max(0, Math.floor(cy / 16)), x1 = Math.min(this.mw - 1, Math.ceil((cx + vw) / 16)), y1 = Math.min(this.mh - 1, Math.ceil((cy + vh) / 16)), x, y, w, h, q, ph;
+  if (DS.ART !== 'pixel') { surfDraw(this, g, x0, y0, x1, y1); return; }      // 2.15 gfx: 새 그림은 줄기마다 흘러가는 빛줄 · 용암 결 (픽셀 그림은 아래의 예전 물비늘 그대로)
   for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
     w = this.wet[y * this.mw + x]; if (!w) continue;
     h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -1307,6 +1447,7 @@ V.drawWater = function (g) {
     }
   }
 };
+DS.gfxWorld = { vignette: vignette, glowTex: glowTex, blobTex: blobTex, surfTex: surfTex, VIG: VIG, CLOUD: CLOUD };      // 시험용 (tools/t_gfx2.js)
 // r8 gfx: 보스 곁인가 — 좌우 한 칸, 위로 반 칸 ~ 아래로 down 칸 (아래쪽에 선 유닛의 깃발·이름표가 보스 몸 위로 올라온다)
 function byBoss(view, v, down) {
   var b = view.bossL, i, dx, dy; if (!b) return false;
