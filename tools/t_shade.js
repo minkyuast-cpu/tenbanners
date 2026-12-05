@@ -116,7 +116,7 @@ module.exports = async (page, shot, L) => {
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); DS.enterZone('dawn'); });
   await sleep(600);
   c = await ev(() => ({ btn: !!document.querySelector('#acts .act.item.shade'), shd: !!DS.G.sim.shd, items: document.querySelectorAll('#acts .arow.it .act.item').length }));
-  A(!c.btn && !c.shd && c.items === 3, 'field: no name calling (three item slots)');
+  A(!c.btn && !c.shd && c.items >= 3 && c.items <= 4, 'field: no name calling (three item slots, four when a field item is carried)');
   c = await ev(() => { var s = DS.G.save, a = DS.arenaSpec(s, 'h'), m = DS.arenaRoster ? DS.arenaRoster(s) : []; var b = a ? JSON.parse(JSON.stringify(a)) : null; var d = a && b ? DS.arenaDuel(a, b, { seed: 3 }) : null; return { duel: !!d, shd: !!(d && d.sim.shd), arm: d ? DS.shadeArm(d.sim, s) : 'x' }; });
   A(c.duel && !c.shd && c.arm === null, 'arena duel: no shade, arming refused (' + JSON.stringify(c) + ')');
   // 웹 화면 폭

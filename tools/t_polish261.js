@@ -23,9 +23,10 @@ module.exports = async (page, shot, L, env) => {
   await shot('title_new_portrait');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(600);
   // 화면 틀(#s-title)을 기준으로 잰다 — 시험 쪽은 앱이 8px 테 안에 놓인다
-  c = await ev(() => { var F = document.querySelector('#s-title').getBoundingClientRect(), cv = document.querySelector('.title-art canvas').getBoundingClientRect(), tb = document.querySelector('.title-bottom'), r = tb.getBoundingClientRect(), kids = [].map.call(tb.children, function (k) { var q = k.getBoundingClientRect(); return q.top >= F.top - 1 && q.bottom <= F.bottom + 1 && q.left >= r.left - 1 && q.right <= F.right + 1; });
-    return { art: cv.width > 200 && cv.height > 80 && cv.right <= r.left + 2 && cv.bottom <= F.bottom + 1 && cv.top >= F.top, right: r.left > innerWidth * 0.45, fit: tb.scrollHeight <= tb.clientHeight + 1, kids: kids.every(Boolean), sw: document.documentElement.scrollWidth, sh: document.querySelector('#s-title').scrollHeight, ih: Math.round(F.height) }; });
-  A(c.art && c.right && c.fit && c.kids && c.sw <= 844 && c.sh <= c.ih + 1, 'landscape title (844×390): night art on the left, buttons on the right, nothing cut off ' + JSON.stringify(c));
+  c = await ev(() => { var F = document.querySelector('#s-title').getBoundingClientRect(), sc = document.querySelector('#s-title .tsc-cv'), cv = (sc || document.querySelector('.title-art canvas')).getBoundingClientRect(), tb = document.querySelector('.title-bottom'), r = tb.getBoundingClientRect(), kids = [].map.call(tb.children, function (k) { var q = k.getBoundingClientRect(); return q.top >= F.top - 1 && q.bottom <= F.bottom + 1 && q.left >= r.left - 1 && q.right <= F.right + 1; });
+    return { art: sc ? cv.width >= F.width - 2 && cv.height >= F.height - 2 && cv.left <= F.left + 1 && cv.top <= F.top + 1 : cv.width > 200 && cv.height > 80 && cv.right <= r.left + 2 && cv.bottom <= F.bottom + 1 && cv.top >= F.top,      // 2.15.0: 타이틀은 화면 가득 한 장면
+      right: r.left > innerWidth * 0.45, fit: tb.scrollHeight <= tb.clientHeight + 1, kids: kids.every(Boolean), sw: document.documentElement.scrollWidth, sh: document.querySelector('#s-title').scrollHeight, ih: Math.round(F.height) }; });
+  A(c.art && c.right && c.fit && c.kids && c.sw <= 844 && c.sh <= c.ih + 1, 'landscape title (844×390): night scene fills the page, buttons on the right, nothing cut off ' + JSON.stringify(c));
   await shot('title_new_landscape');
   await page.setViewportSize({ width: env.W || 390, height: env.H || 844 }); await sleep(300);
 
@@ -43,7 +44,7 @@ module.exports = async (page, shot, L, env) => {
   A(c && /새 집으로 옮겼습니다/.test(c.t) && /저장 가지고 이사하기/.test(c.t) && !c.line && /^btnCont mvCard btnNew/.test(c.order), 'title with a save to move: the full card stays between 「이어하기」 and 「새로 시작」 (' + (c && c.order) + ')');
   await shot('title_save_portrait');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(600);
-  c = await ev(() => { var F = document.querySelector('#s-title').getBoundingClientRect(), tb = document.querySelector('.title-bottom'), r = tb.getBoundingClientRect(), cv = document.querySelector('.title-art canvas').getBoundingClientRect(); return { fit: tb.scrollHeight <= tb.clientHeight + 1, in: [].every.call(tb.querySelectorAll('.btn, .mvcard, .tver'), function (k) { var q = k.getBoundingClientRect(); return q.top >= F.top - 1 && q.bottom <= F.bottom + 1 && q.right <= F.right + 1 && q.left >= r.left - 1; }), art: cv.width > 200 && cv.right <= r.left + 2, sw: document.documentElement.scrollWidth }; });
+  c = await ev(() => { var F = document.querySelector('#s-title').getBoundingClientRect(), tb = document.querySelector('.title-bottom'), r = tb.getBoundingClientRect(), sc = document.querySelector('#s-title .tsc-cv'), cv = (sc || document.querySelector('.title-art canvas')).getBoundingClientRect(); return { fit: tb.scrollHeight <= tb.clientHeight + 1, in: [].every.call(tb.querySelectorAll('.btn, .mvcard, .tver'), function (k) { var q = k.getBoundingClientRect(); return q.top >= F.top - 1 && q.bottom <= F.bottom + 1 && q.right <= F.right + 1 && q.left >= r.left - 1; }), art: sc ? cv.width >= F.width - 2 && cv.height >= F.height - 2 : cv.width > 200 && cv.right <= r.left + 2, sw: document.documentElement.scrollWidth }; });
   A(c.fit && c.in && c.art && c.sw <= 844, 'landscape title with the card: everything fits in 390 px height ' + JSON.stringify(c));
   await shot('title_save_landscape');
   await page.setViewportSize({ width: env.W || 390, height: env.H || 844 }); await sleep(300);
