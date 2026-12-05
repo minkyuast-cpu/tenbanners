@@ -227,6 +227,7 @@ DS.fixSave = function (s) {
   var gone = 0;      // r15: 없어진 소모품(폭탄·부적·두루마리 …)은 상점값만큼 골드로. 한 번 알린다 (game.js startGame 의 토스트)
   for (k in DS.GONE_ITEMS || {}) if (own(s.items, k)) { gone += (s.items[k] || 0) * DS.GONE_ITEMS[k].price; delete s.items[k]; }
   if (gone > 0) { s.gold = (+s.gold || 0) + gone; DS.goneGold = (DS.goneGold || 0) + gone; }
+  if (s.flag != null && !(typeof s.flag === 'object' && DS.ZONES[s.flag.z] && !DS.ZONES[s.flag.z].town && isFinite(s.flag.x) && isFinite(s.flag.y))) delete s.flag;      // 2.14.0 길잡이 깃발 { z, x, y } (없어도 된다)
   delete s.relics; if (s.seen && typeof s.seen === 'object') { delete s.seen.rdry; delete s.seen.rsalt; for (k in s.seen) if (/^rpit\d+$/.test(k)) delete s.seen[k]; }      // 2.1.0: 유물은 없어졌다 — 옛 저장의 유물 칸·굴림 기록은 조용히 지운다
   s.name = typeof s.name === 'string' && s.name ? s.name : '맹주';
   if (s.pin !== undefined && !(s.pin && typeof s.pin === 'object' && s.pin.id > 0 && typeof s.pin.k === 'string')) delete s.pin;      // 2.14.0: 지도에서 고른 목표 (없어도 된다 · 꼴이 틀리면 지운다)

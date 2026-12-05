@@ -41,6 +41,16 @@ var P = {
   mana: '<path d="' + BOTTLE + '"/>' + LIQ + '<path d="M9.8 16.8l1.2-1.2" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>',
   stamina: '<path d="' + BOTTLE + '"/>' + LIQ + '<path d="M12.8 9.8l-2.4 4h2.6l-1.6 3.8" stroke-width="1.6"/>',
   potion: '<path d="' + BOTTLE + '"/>' + LIQ,
+  // 2.14.0 들판의 소모품 아홉 (강조색은 단추가 --ic-a 로 준다)
+  it_camp: '<path' + A + ' d="M12 3.5c3 3.2 4.6 5.6 4.6 8.2a4.6 4.6 0 0 1-9.2 0c0-1.6.8-3 2-4.2.2 1.4.8 2.2 1.6 2.6-.2-2.4.2-4.6 1-6.6z"/><path d="M4.5 20.5l15-4.5M4.5 16l15 4.5"/>',
+  it_smoke: '<path' + A + ' d="M7 17.5a3.6 3.6 0 0 1-.6-7.1 4.4 4.4 0 0 1 8.4-1.6 3.6 3.6 0 0 1 3.4 5.2 2.6 2.6 0 0 1-1.6 3.5z"/><path d="M6 20.5h9M17.5 20.5h1.5"/>',
+  it_drum: '<ellipse' + A + ' cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V9M8 11.6l2 6.9M16 11.6l-2 6.9M12 12v7" stroke-width="1.5"/><path d="M5 3.5l4 3.5M19 3.5l-4 3.5"/>',
+  it_hush: '<path' + A + ' d="M8 9.5h8l2.5 6.2a3.6 3.6 0 0 1-3.3 4.8H8.8a3.6 3.6 0 0 1-3.3-4.8z"/><path d="M8 9.5l1.6-3M16 9.5l-1.6-3M9 6.5h6"/><path d="M10 15h4" stroke-width="1.6"/>',
+  it_flag: '<path d="M6 21V3.5"/><path' + A + ' d="M6 4.5h11.5l-3 4 3 4H6z"/><path d="M3.5 21h5"/>',
+  it_salve: '<path' + A + ' d="M6 10.5h12v7a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M5 7h14v3.5H5z"/><path d="M12 13v4.5M9.8 15.2h4.4" stroke-width="1.6"/>',
+  it_horn: '<path' + A + ' d="M3.5 8.5c5 .4 9.8 2.4 13 6.2l2.6-2.4c1.4 2.6 1.6 5 .6 7.2-2.2.8-4.6.4-7-1.2l2.2-2.4C12 13.200 8 11.6 3.5 11.5z"/><path d="M19.5 4.500v2M21.5 8.5h-2" stroke-width="1.5"/>',
+  it_ward: '<path' + A + ' d="M7 3.5h10v15l-5 2.500-5-2.500z"/><path d="M10 8h4M12 8v7M10 15h4" stroke-width="1.6"/>',
+  it_firepot: '<path' + A + ' d="M7.200 11h9.600a6 6 0 0 1-2.800 9.500h-4A6 6 0 0 1 7.200 11z"/><path d="M9 11V8.500h6V11"/><path d="M12 8.500c0-2 1.600-2.400 1.200-5-1.800 1-3 2.600-2.400 5" stroke-width="1.5"/>',
   // ── 지휘 토글 ──
   auto: ARROWS + '<path' + A + ' stroke="none" d="M10 8.8l5.4 3.2-5.4 3.2z"/>',
   auto_off: ARROWS + '<path d="M10.2 9.2v5.6"/><path d="M3.5 3.5l17 17" stroke-width="2.4"/>',

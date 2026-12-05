@@ -806,14 +806,14 @@ function lineageFlush(cb, mine) {
   fin();
 }
 DS.lineageFlush = lineageFlush;
-// r8 hud: 전멸 화면의 까닭 — 레벨 차 · 가장 아팠던 상대 · 남은 소모품 (자동은 폭탄·기운초를 쓰지 않는다)
+// r8 hud: 전멸 화면의 까닭 — 레벨 차 · 가장 아팠던 상대 · 남은 소모품 (2.14.0: 자동도 급하면 기운초를 쓴다)
 function loseWhy() {
   var sv = G.save, s = G.scn, out = [], st = G.stats || {}, it = sv.items || {}, top = null, k;
   try {
     if (s) { var rec = recL(s), pl = G.scnPL && G.scnPL.id === s.id && G.scnPL.pit === (s.pit || 0) && G.scnPL.L > 0 ? G.scnPL.L : DS.partyL(sv); out.push((DS.recText ? DS.recText(s) : '권장 ' + lvText(rec)) + ', 우리 평균 ' + lvText(pl) + (pl < rec ? ', ' + (rec - pl) + '레벨 모자랐다' : '')); }
     for (k in st.hurt || {}) if (!top || st.hurt[k] > st.hurt[top]) top = k;
     if (top && st.hurtAll > 0) out.push('가장 아팠던 상대 ' + top + ', 받은 피해의 ' + Math.round(st.hurt[top] / st.hurtAll * 100) + '%');
-    out.push(it.endo > 0 ? '남은 기운초 ' + it.endo + ' (자동 전투는 안 씀)' : '기운초 없음 (잡화점)');
+    out.push(it.endo > 0 ? '남은 기운초 ' + it.endo + ' (자동 전투는 급할 때만 씀)' : '기운초 없음 (잡화점)');
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 }
@@ -1211,14 +1211,23 @@ function itemKeys() {
   ks = ks.filter(function (k) { return DS.ITEMS[k] && (inv[k] > 0 || ITEM_BASE.indexOf(k) >= 0); });
   return ks.length ? ks : ITEM_BASE;
 }
-// r8 hud: 막대에는 기본 넷만(가진 것만 — 약초는 0개여도 남긴다: 떨어진 줄 알아야 한다), 나머지는 「더 보기」 단추 하나 뒤로.
-//   전투 밖 전용(귀환 두루마리·모닥불 꾸러미)은 싸움·시나리오 중에는 그리지 않는다. 나머지가 한 가지뿐이면 단추 뒤에 숨기지 않고 그대로 깐다.
+// r8 hud: 막대에는 기본 셋만(약초는 0개여도 남긴다: 떨어진 줄 알아야 한다), 나머지는 「물건」 단추 하나 뒤로.
+//   2.14.0: 들판의 소모품(DS.FIELD_ITEMS)을 가졌으면 한 칸이 더 생긴다 — 한 가지뿐이면 그대로 깔고, 둘 이상이면 「물건」 단추가 판(.tray)을 편다. 지금 못 쓰는 것은 흐리게.
 //   칸 수(n)는 싸움 안팎에서 같게 잡는다 — 싸움이 붙고 끝나는 순간에 단추 자리가 밀려 엉뚱한 것을 누르지 않게.
 function itemPlan() {
   var inv = G.save.items, fight = !!(G.scn || (G.sim && G.sim.combat));
-  var base = ITEM_BASE.filter(function (k) { return DS.ITEMS[k]; });      // r15: 늘 세 칸 (0개여도 남긴다 — 떨어진 줄 알아야 한다). 「더 보기」는 없앴다
+  var base = ITEM_BASE.filter(function (k) { return DS.ITEMS[k]; });      // r15: 늘 세 칸 (0개여도 남긴다 — 떨어진 줄 알아야 한다)
+  var ext = Object.keys(DS.FIELD_ITEMS || {}).filter(function (k) { return DS.ITEMS[k] && inv[k] > 0; }), open = !!G.itemsOpen && ext.length > 1;      // 2.14.0 들판의 소모품
   var sh = !!(DS.shadeOn && DS.shadeOn(G.sim));      // 2.5.0: 출전이면 넷째 칸에 「이름 부르기」 (판이 시작될 때 정해져 싸우는 동안 칸 수가 바뀌지 않는다)
-  return { base: base, ext: [], one: false, open: false, aim: null, n: base.length + (sh ? 1 : 0), sh: sh, sig: base.join() + (fight ? '|f' : '') + (sh ? '|s' : '') };
+  return { base: base, ext: ext, one: ext.length === 1, open: open, aim: null, n: base.length + (ext.length ? 1 : 0) + (sh ? 1 : 0), sh: sh, sig: base.join() + '|' + ext.join() + (open ? '|o' : '') + (fight ? '|f' : '') + (sh ? '|s' : '') };
+}
+// 들판의 소모품을 지금 못 쓰는 까닭 ('' = 쓸 수 있다): 겨누지 않는 것(모닥불 · 살금 가루 · 연막 · 북)과 깃발은 들판에서만, 싸움 안팎이 정해져 있다
+function fieldWhy(key) {
+  var it = DS.ITEMS[key], fight = !!(G.sim && G.sim.combat);
+  if (!it || !it.field || !(it.self || it.ctl)) return '';
+  if (G.scn || !G.zone || G.zone.town) return '들판에서만 쓴다';
+  if (key === 'smoke') return fight ? '' : '싸울 때만 쓴다';
+  return key !== 'drum' && fight ? '싸움이 없을 때만 쓴다' : '';
 }
 // 전투 밖 전용 소모품 (아이템팀 DS.useFieldItem — 쓸 수 없으면 까닭을 돌려준다)
 function useCtl(key) {
@@ -1226,11 +1235,15 @@ function useCtl(key) {
   if (why) { var ub = $('#acts .act[data-it="' + key + '"]'); if (ub) deny(ub, '안 됨', it.name + ': ' + why); else { A('deny'); toast(it.name + ': ' + why); } return false; }
   A('ok'); if (it.ctl === 'camp') { toast(it.name + '. 부대의 체력과 마나가 30% 찼다'); if (G.sim) G.sim.cmds().forEach(function (c) { G.view.burst(c.x, c.y, ['#f6cf57', '#ffb36b'], 8, { up: 30, grav: -8, spd: 10, life: 0.8 }); }); syncVitals(); }
   else if (it.ctl === 'recall') toast(it.name + '. ' + josa(DS.ZONES[G.save.town].name, '으로') + ' 돌아왔다');
+  else if (it.ctl === 'flag') { toast('깃발을 꽂았다. 지도에서 이 들판을 누르면 여기로 온다', 3200); renderActs(); }
+  else if (key === 'camp') { toast('모닥불을 피웠다. 모두 기운을 차렸다'); syncVitals(); }      // 가방에서 누른 모닥불 꾸러미 · 살금 가루 (엔진이 처리)
+  else if (key === 'hush') toast(it.name + '. 30초 동안 적이 우리를 잘 못 본다');
   return true;
 }
 DS.useCtl = useCtl;
 // r26 art: 기술 종류 → 아이콘·소켓 빛 (치유 · 지킴 · 강화 · 마법 · 원거리 · 공격)
-var ITEM_IC = { herb: 'herb', mana: 'mana', endo: 'stamina' };
+var ITEM_IC = { herb: 'herb', mana: 'mana', endo: 'stamina', camp: 'it_camp', smoke: 'it_smoke', drum: 'it_drum', hush: 'it_hush', flag: 'it_flag', salve: 'it_salve', horn: 'it_horn', ward: 'it_ward', firepot: 'it_firepot' };
+var ITEM_COL = { camp: '#ffb36b', smoke: '#b9c2d6', drum: '#e0525e', hush: '#a99be0', flag: '#86d46a', salve: '#6fd4c0', horn: '#e8d6a8', ward: '#8fb8ff', firepot: '#ff8a4a' };      // 2.14.0: 들판의 소모품 그림의 강조색 (--ic-a)
 function skIcon(S, ty) { var k = S && S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? 'sk_' + S.ic : 'sk_' + (ty || skType(S)); return k; }      // 2.2.6: 기술마다 그림 (없으면 종류 그림)
 DS.skIcon = skIcon;
 function skType(S) {
@@ -1309,11 +1322,12 @@ function renderActs() {
   var plan = itemPlan(), irow = h('<div class="arow it r8' + (plan.n > 4 ? ' more' : '') + '" style="--n:' + plan.n + '"></div>'), tray = plan.open ? h('<div class="arow it more tray"></div>') : null;
   G.itemSig = plan.sig;
   function itemBtn(key, into) {
-    var nm = DS.ITEMS[key].name, ik = ITEM_IC[key] || 'potion', b = h('<button class="act item ' + ik + (nm.length > 4 ? ' long' : '') + '" data-it="' + key + '" aria-label="' + esc(nm) + '">' + icon(ik, 24) + '<b class="nm">' + esc(nm) + '</b><span class="cnt num"><i class="n">0</i></span></button>');      // r26 art: 둥근 슬롯 · 그림 + 개수 배지 (이름은 길게 누르면)
+    var nm = DS.ITEMS[key].name, ik = ITEM_IC[key] || 'potion', dim = !!fieldWhy(key), b = h('<button class="act item ' + ik + (nm.length > 4 ? ' long' : '') + (dim ? ' off' : '') + '" data-it="' + key + '"' + (ITEM_COL[key] ? ' style="--ic-a:' + ITEM_COL[key] + '"' : '') + ' aria-label="' + esc(nm) + '">' + icon(ik, 24) + '<b class="nm">' + esc(nm) + '</b><span class="cnt num"><i class="n">0</i></span></button>');      // r26 art: 둥근 슬롯 · 그림 + 개수 배지 (이름은 길게 누르면)
     b.addEventListener('click', function () {
       DS.Audio.unlock();
       var me2 = G.sim.byId[G.sel]; if (!me2) return;
       if (!(G.save.items[key] > 0)) { deny(b, '없음', josa(nm, '이가') + ' 없다. 잡화점에서 판다'); return; }
+      var fw = fieldWhy(key); if (fw) { deny(b, '안 됨', nm + ': ' + fw); return; }      // 2.14.0: 들판의 소모품 — 지금 못 쓰면 까닭을 말한다
       // 펼친 판에서 고르면 판부터 닫는다 — 겨누는 동안 판이 전장 아래쪽을 덮어 칸을 볼 수도 누를 수도 없었다 (겨눈 물건 이름은 「더 보기」 단추에 남는다)
       if (into === tray && tray) { G.itemsOpen = null; cancelAim(); if (!DS.ITEMS[key].ctl) { if (SK['i_' + key]) startAim('i_' + key); else if (ITEM_AIM[key]) giveItem(me2, key, me2); else { order(me2, { t: 'item', key: key }); A('ok'); } } else useCtl(key); renderActs(); return; }
       if (DS.ITEMS[key].ctl) { useCtl(key); return; }      // 귀환 두루마리·모닥불 꾸러미: 전투 밖에서 컨트롤러가 처리 (전엔 엔진에 넘어가 개수만 깎였다)
@@ -1327,9 +1341,16 @@ function renderActs() {
     b.addEventListener('pointerdown', function () { lp2 = setTimeout(function () { toast(nm + ': ' + (DS.ITEMS[key].desc || ''), 3500); }, 480); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp2); }); });
     into.appendChild(b);
-    G.actEls.push({ b: b, key: key, n: $('.n', b), cnt: -1 });
+    G.actEls.push({ b: b, key: key, n: $('.n', b), cnt: -1, dim: dim });
   }
   plan.base.forEach(function (key) { itemBtn(key, irow); });
+  if (plan.one) { itemBtn(plan.ext[0], irow); irow.lastChild.classList.add('x4'); }      // 2.14.0: 들판의 소모품이 한 가지면 그대로, 둘 이상이면 「물건」 단추 뒤의 판에
+  else if (plan.ext.length) {
+    var mb = h('<button class="act item mbtn x4' + (plan.open ? ' open' : '') + '" data-more="1" aria-expanded="' + (plan.open ? 'true' : 'false') + '" aria-label="들판 물건 ' + plan.ext.length + '가지">' + icon('bag', 24) + '<b class="nm">물건</b><span class="cnt num"><i class="n">' + plan.ext.length + '</i></span></button>');
+    mb.addEventListener('click', function () { DS.Audio.unlock(); cancelAim(); G.itemsOpen = G.itemsOpen ? null : 1; A('tap'); renderActs(); });
+    irow.appendChild(mb);
+    if (tray) plan.ext.forEach(function (key) { itemBtn(key, tray); });
+  }
   if (plan.sh && DS.shadeUI) DS.shadeUI.btn(irow);      // 2.5.0 이름 부르기 (shade.js)
   box.appendChild(irow); if (tray) box.appendChild(tray);
   updateActs(); layoutInsets();
@@ -1442,7 +1463,7 @@ function updateActs() {
       var rv = me.rsv === e.id; if (rv !== !!e.rv) { e.rv = rv; e.b.classList.toggle('rsv', rv); e.b.setAttribute('aria-label', e.S.name + ', 마나 ' + e.S.mp + ', 게이지 ' + e.S.tick + (rv ? ', 예약됨' : '')); }      // 2.2.3: 예약
     } else {
       var n = G.save.items[e.key] || 0;
-      if (n !== e.cnt) { e.cnt = n; e.n.textContent = n; e.b.classList.toggle('off', n <= 0); e.b.setAttribute('aria-label', DS.ITEMS[e.key].name + ' ' + n + '개'); }
+      if (n !== e.cnt) { e.cnt = n; e.n.textContent = n; e.b.classList.toggle('off', n <= 0 || !!e.dim); e.b.setAttribute('aria-label', DS.ITEMS[e.key].name + ' ' + n + '개'); }
       if (e.key === 'endo') { var cl = Math.max(0, Math.ceil((G.sim.endoT || 0) - G.sim.t)); if (cl !== e.cl) { e.cl = cl; e.b.classList.toggle('cool', cl > 0); var ce = e.b.querySelector('.cdn'); if (!ce && cl) { ce = document.createElement('i'); ce.className = 'cdn num'; ce.setAttribute('aria-hidden', 'true'); e.b.appendChild(ce); } if (ce) ce.textContent = cl ? cl : ''; e.b.style.setProperty('--cdp', (cl / ((DS.ENDO || {}).cd || 15) * 100) + '%'); } }      // 2.3.4: 기운초 쉬는 시간
       if (e.key === 'herb') e.b.classList.toggle('hint', (G.herbHint || 0) > performance.now());      // r8 hud: 지휘관이 위태로울 때 약초 단추가 깜빡인다
       e.b.classList.toggle('queued', !!(o && (o.t === 'item' ? o.key === e.key : o.t === 'skill' && o.id === 'i_' + e.key)));
@@ -1899,12 +1920,16 @@ function movePartyTo(x, y) {      // 같은 지역 안에서 옮기기 (지역�
 function warpTo(id, pick, open, quiet) {
   var why = warpWhy(id); if (why) return why;
   var z = DS.buildZone(id), p = pick ? z.pois.filter(pick)[0] || null : null, pos = frontOf(z, p), same = G.zone && G.zone.id === id;
+  var fl = !pick && quiet == null && !same && G.save.flag && G.save.flag.z === id ? G.save.flag : null;      // 2.14.0 길잡이 깃발: 지도에서 그 들판을 누르면 꽂아 둔 자리로 (한 번 쓰면 사라진다)
+  if (fl && !(fl.x >= 0 && fl.y >= 0 && fl.x < z.w && fl.y < z.h)) { fl = null; delete G.save.flag; }      // 들판의 크기가 바뀌어 밖에 놓인 깃발은 버린다
+  if (fl) { pos = { x: fl.x, y: fl.y }; delete G.save.flag; }
   if (same && !pos) return '지금 있는 곳입니다';
   G.goal = null; G.pendPoi = null; G.warpAt = performance.now();
   var oc = $('.coach'); if (oc) oc.remove();      // 떠나온 곳의 코치 표시(「마을 위쪽 출구로…」)는 걷는다
   if (same) movePartyTo(pos.x, pos.y); else enterZone(id, null, pos);
   A('ok');
-  if (!quiet) toast(p && (p.t === 'gate' || p.t === 'dungeon') ? (same ? '' : z.name + ', ') + (p.label || '입구') + ' 앞에 도착했다' : z.name + '에 도착했다', 2400);
+  if (fl) toast(z.name + ', 깃발 자리에 도착했다', 2400);
+  else if (!quiet) toast(p && (p.t === 'gate' || p.t === 'dungeon') ? (same ? '' : z.name + ', ') + (p.label || '입구') + ' 앞에 도착했다' : z.name + '에 도착했다', 2400);
   if (p && open) setTimeout(function () { if (G.zone && G.zone.id === id && !G.scn && !G.ending && !(G.sim && G.sim.combat) && !G.hold) openPoi(p); }, 420);
   return '';
 }

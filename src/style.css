@@ -5236,6 +5236,58 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden]
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(4, 44px) 4px 66px 46px 46px; }
 }
+/* 2.14.0 들판의 소모품: 아래 띠 셋째 줄의 넷째 칸(.x4 = 한 가지면 그 물건, 둘 이상이면 「물건」 단추). 「이름 부르기」와 함께면 다섯째 칸. 펼친 판(.tray)은 띠 위에 뜬다 */
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: repeat(4, minmax(44px, 48px)) 6px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #acts .arow.it .act.item.x4 { grid-row: 3; grid-column: 4; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #sys::before { grid-column: 5; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bHunt { grid-column: 6; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bSpeed { grid-column: 7; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bPause { grid-column: 8; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden])::after { grid-column: 6; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: repeat(5, 40px) 4px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); --dk-gap: 3px; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 40px; height: 40px; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #acts .arow.it .act.item.x4 { grid-column: 5; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #sys::before { grid-column: 6; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bHunt { grid-column: 7; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bSpeed { grid-column: 8; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bPause { grid-column: 9; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 7; }
+@media (orientation: portrait) and (max-width: 379px) {
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: repeat(4, 44px) 4px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: repeat(5, 38px) 3px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 38px; height: 38px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 46px) 6px 74px 50px 50px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #acts .arow.it .act.item.x4 { grid-row: 1; grid-column: 5; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #sys::before { grid-row: 1; grid-column: 6; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bHunt { grid-row: 1; grid-column: 7; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bSpeed { grid-row: 1; grid-column: 8; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bPause { grid-row: 1; grid-column: 9; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden])::after { grid-row: 1; grid-column: 7; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 44px) 4px 66px 46px 46px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 44px; height: 44px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #acts .arow.it .act.item.x4 { grid-column: 6; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #sys::before { grid-column: 7; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bHunt { grid-column: 8; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bSpeed { grid-column: 9; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bPause { grid-column: 10; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 8; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 44px) 4px 66px 46px 46px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 40px) 4px 60px 44px 44px; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 40px; height: 40px; }
+}
+html body #app#app#app #s-game #bot.dock .act.item.mbtn { --ic-a: #c9a66a; border-style: solid; }
+html body #app#app#app #s-game #bot.dock .act.item.mbtn.open { background: radial-gradient(circle at 50% 38%, #3a3020 0%, #1a140c 70%) padding-box, linear-gradient(180deg, #fff3c4, #dcb46a) border-box; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 0 12px rgba(240, 182, 74, .55); }
+html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { display: grid; position: absolute; left: 8px; right: auto; bottom: calc(100% + 6px); z-index: 6; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; grid-template-columns: repeat(5, 64px); grid-template-rows: none; grid-auto-flow: row; gap: 20px 2px; margin: 0; padding: 10px 6px 22px; overflow: visible;
+  border: 1px solid #5a4630; border-radius: 12px; background: linear-gradient(180deg, rgba(37, 31, 24, .97), rgba(22, 18, 14, .97)); box-shadow: 0 -6px 18px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 238, 204, .08); -webkit-mask-image: none; mask-image: none; animation: none; }
+html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item { grid-row: auto; grid-column: auto; width: 44px; height: 44px; }
+html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item > b.nm { display: block; position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); max-width: 66px; overflow: hidden; white-space: nowrap; font: 600 10.5px/1.1 var(--f-ui); letter-spacing: -.04em; color: #e9dcc0; text-shadow: 0 1px 0 #000; pointer-events: none; }
+html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray .act.item.off > b.nm { color: #8f8470; }
+@media (orientation: portrait) and (max-width: 379px) { html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { grid-template-columns: repeat(5, 60px); } }
+@media (orientation: landscape) and (max-height: 560px) { html body #app#app#app #s-game #bot.dock #acts .arow.it.more.tray { left: auto; right: var(--gut-r, 12px); bottom: calc(100% + 30px); } }
 
 /* ═════════ 2.6.0 등급 테 (.gfr gN) — 사람이 보이는 모든 초상의 테두리 ═════════
    색은 DS.GRADES 에서 온다 (data.js DS.gradeVars → --g1…--g5). 테 색 = 그 사람의 등급, 맹주 = 같은 색 + 왕관 표(.lord), 빈 자리 = g0 점선.

@@ -75,7 +75,7 @@ DS.cmdSpec = function (ch, hero, who) {
   if (T.spd) u.spd = u.spd * T.spd;
   if (T.crit) u.crit = (u.crit || 0.06) + T.crit;
   var I = !hero && who.it && DS.MGEAR && own(DS.MGEAR, who.it) ? DS.MGEAR[who.it] : null;      // 2.2.0: 가주가 든 물건 (숫돌·덧방패 …)
-  if (I) { if (I.hp) { u.hp = u.mhp = Math.max(1, Math.round(u.mhp * I.hp)); } if (I.at) { u.atk = Math.round(u.atk * I.at); u.mag = Math.round(u.mag * I.at); } if (I.def) u.def = Math.round(u.def * I.def); if (I.res) u.res = Math.round(u.res * I.res); if (I.spd) u.spd = u.spd * I.spd; }
+  if (I) { if (I.hp) { u.hp = u.mhp = Math.max(1, Math.round(u.mhp * I.hp)); } if (I.at) { u.atk = Math.round(u.atk * I.at); u.mag = Math.round(u.mag * I.at); } if (I.def) u.def = Math.round(u.def * I.def); if (I.res) u.res = Math.round(u.res * I.res); if (I.spd) u.spd = u.spd * I.spd; if (I.fx) u.fx = DS.fxMerge(u.fx || null, I.fx); }      // 2.14.0 부적: 엔진 효과
   if (who.t === 'survivor') u.survX = true;      // 구사일생: 깃발 유닛에 이미 걸리는 길(장비 효과 survX)을 켠다
   else if ((who.t === 'brave' || who.t === 'medic') && !u.trait) u.trait = who.t;      // 엔진이 읽는 특성 (응급 처치는 물러난 유닛에게만 — 깃발 유닛에서는 저절로 일어나지 않는다)
   if (!hero && who.type && DS.MERCS[who.type] && !DS.bnNative(ch.cls, who)) bnShape(u, ch.cls, who);      // r27: 태생이 다른 가주 — 제 몸의 능력치로 가문의 기술을 쓴다

@@ -89,6 +89,15 @@ const CHK = {
   mpRegen(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null), foe(10, 5)], 0.5); s.byId.c1.mp = 0; s.byId.c2.mp = 0; run(s, 2.1); return [s.byId.c1.mp > s.byId.c2.mp, 'mana ' + s.byId.c2.mp + ' → ' + s.byId.c1.mp]; },
   immune(v, fx) { const s = sim([ally(1, 5, 5, fx)], 0.5); return [Object.keys(v).every(k => !s.addStatus(s.byId.c1, k, 5)), 'immune ' + Object.keys(v)]; },
   slay(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5, { type: 'skeleton' })], 0.5), a = s.byId.c1, e = s.units[1]; const d1 = s.calc(a, e, 1); a.fx = null; const d0 = s.calc(a, e, 1); return [d1 > d0, 'undead ' + d0 + ' → ' + d1]; },
+  // 2.14.0: 들판의 장비 칸 넷 · 기술 봉인 · 옵션에만 있던 칸 셋 (보스 사냥 · 맑은 피 · 파수꾼)
+  fightGauge(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5)], 0.5), a = s.byId.c1; a.gauge = 0; s.tick(0.05); return [a.gauge >= Math.min(60, v) && a.gauge < Math.min(60, v) + 2, 'gauge at fight start ' + a.gauge]; },
+  killRally(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null), ally(3, 12, 9, null), foe(6, 5, { hp: 1 })], 0.5), b = s.byId.c2, c = s.byId.c3; b.gauge = c.gauge = 0; s.attack(s.byId.c1, s.units[3]); return [b.gauge === Math.min(20, v) && c.gauge === 0, 'near ally ' + b.gauge + ', far ally ' + c.gauge]; },
+  itemUp(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null)], 0.5), a = s.byId.c1, b = s.byId.c2; s.inv.herb = 2; a.hp = b.hp = 1; s.useItem(a, 'herb', a); s.useItem(b, 'herb', b); return [a.hp > b.hp * (1 + v * 0.8) && a.gauge > b.gauge, 'herb heals ' + a.hp + ' vs ' + b.hp + ', gauge left ' + a.gauge + ' vs ' + b.gauge]; },
+  restGauge(v, fx) { const s = new D.Sim({ map: rows, units: [ally(1, 5, 5, fx), ally(2, 5, 6, null)], seed: 11, inv: {}, mode: 'zone' }), a = s.byId.c1, b = s.byId.c2; a.gauge = b.gauge = 0; run(s, 4); return [b.gauge > 0 && a.gauge > b.gauge * (1 + v * 0.8), 'rest gauge ' + a.gauge + ' vs ' + b.gauge]; },
+  seal(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5)], 0.5), a = s.byId.c1; return [s.cast(a, 'bash', s.units[1]) === false && s.attack(a, s.units[1]) !== false, 'skills sealed, basic attack works']; },
+  bossDmg(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5, { role: 'boss' }), foe(7, 5)], 0.5), a = s.byId.c1; const b = s.calc(a, s.units[1], 1), n = s.calc(a, s.units[2], 1); return [b > n * (1 + v * 0.8), 'boss ' + b + ' vs mob ' + n]; },
+  stRes(v, fx) { const s = sim([ally(1, 5, 5, fx)], 0.5), a = s.byId.c1; s.addStatus(a, 'poison', 10, 3); return [Math.abs(a.st.poison.t - 10 * (1 - v)) < 1e-6, 'poison lasts ' + a.st.poison.t]; },
+  teleRes(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null), foe(6, 5)], 0.5), a = s.byId.c1, b = s.byId.c2, e = s.units[2]; s._tele = true; s.resolve(e, 'bash', null, a); s.resolve(e, 'bash', null, b); s._tele = false; const t1 = hp(a); s.resolve(e, 'bash', null, a); return [t1 > 0 && t1 < hp(b) * (1 - v * 0.8) && hp(a) - t1 > t1, 'telegraphed ' + t1 + ' vs bare ally ' + hp(b) + ', not telegraphed ' + (hp(a) - t1)]; },
   pair(v, fx) { return [/^(sun|bro)\./.test(v), 'pair key ' + v]; }
 };
 // 엔진 바깥 칸 (DS.charStats 가 모은 gearFx · 장비 자체)

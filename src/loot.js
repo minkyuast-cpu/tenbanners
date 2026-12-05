@@ -54,6 +54,7 @@ var AFFIX = {
   spear:  [1, '꿰뚫는', ['bow', 'lance'], [0.20, 0.45], { eng: 'pierce' }, '기본 공격이 맞힌 적 뒤(두 칸 안)의 적도 {p}% 피해로 꿰뚫는다'],
   quick:  [1, '재빠른', 'w', [0.05, 0.15], { eng: 'atkTick' }, '기본 공격에 드는 게이지 −{p}%'],
   spark:  [1, '불꽃 튀는', ['staff', 'wand', 'fist'], [0.20, 0.40], { eng: 'splash' }, '기본 공격이 맞힌 적 둘레의 적에게도 {p}% 피해'],
+  ready:  [1, '채비한', 'a', [10, 25], { eng: 'fightGauge' }, '싸움이 붙으면 게이지 +{g}'],      // 2.14.0: 방어구 접두에도 엔진 효과
 
   fang:   [0, '늑대 이빨', 'w', [0.03, 0.08], { drain: 1 }, '준 피해의 {p}%만큼 HP 회복'],
   leech:  [0, '수렁 거머리', 'w', [0.08, 0.12], { drain: 1, hpm: 0.9 }, '준 피해의 {p}%만큼 HP 회복, 최대 HP −10%'],
@@ -62,25 +63,25 @@ var AFFIX = {
   last:   [0, '구사일생', 'a', null, { trait: 'survivor' }, '쓰러질 피해를 전투마다 한 번 버틴다', 1],
   hawk:   [0, '매의 눈', ['bow', 'staff', 'lance'], null, { rng: 1 }, '사거리 +1', 1],
   twin:   [0, '쌍두', ['sword', 'lance', 'fist'], null, { passive: 'twin' }, '기본 공격을 두 번 한다 (각 65%)'],
-  moon:   [0, '물비늘', 'wa', null, { passive: 'marine' }, '물 위에서 공격 +25%, 받는 피해 −25%'],
-  ember:  [0, '불목', 'a', null, { passive: 'fireborn' }, '용암에서 화상을 입지 않는다'],
-  ford:   [0, '물길', 'a', null, { mt: 'swim' }, '물 위를 걷는다', 1],
+  moon:   [0, '물비늘', 'wa', null, { passive: 'marine' }, '물 위에서 공격 +25%, 받는 피해 −25% (지형 효과는 한 가지만 켜진다)'],
+  ember:  [0, '불목', 'a', null, { passive: 'fireborn' }, '용암에서 화상을 입지 않는다 (지형 효과는 한 가지만 켜진다)'],
+  ford:   [0, '물길', 'a', null, { mt: 'swim' }, '물 위를 걷는다 (나는 사람에게는 효과 없음)', 1],
   gale:   [0, '맞바람', 'a', [0.06, 0.18], { mvm: 1 }, '이동에 드는 게이지 −{p}%'],
-  holy:   [0, '축성', ['wand', 'fist'], null, { dtype: 'holy' }, '기본 공격이 신성 속성이 된다 (망자, 악마에게 1.5배)'],
+  holy:   [0, '축성', ['wand', 'fist'], null, { dtype: 'holy' }, '기본 공격이 신성 속성이 된다 (망자, 악마에게 1.5배). 마공으로 치고 적의 마방에 막힌다'],
   whirl:  [0, '회오리', ['sword', 'lance'], null, { skill: 'whirl' }, '기술 「선풍」을 쓸 수 있다'],
   bolt:   [0, '뇌운', ['lance', 'sword', 'bow'], null, { skill: 'thunder' }, '기술 「번개」를 쓸 수 있다'],
   hex:    [0, '둔화의 끈', 'w', null, { skill: 'slow' }, '기술 「둔화」를 쓸 수 있다'],
   mend:   [0, '돌봄의 끈', ['wand', 'staff'], null, { skill: 'cure' }, '기술 「정화」를 쓸 수 있다'],
   bone:   [0, '초혼', ['staff', 'wand'], null, { skill: 'summon' }, '기술 「망자 부름」을 쓸 수 있다', 1],
-  bsteel: [0, '강철 매듭', 'wa', [0.04, 0.12], { lead: 'def' }, '방어 +{p}% (깃발 유닛)'],
-  bwind:  [0, '바람 매듭', 'wa', [0.03, 0.08], { lead: 'spd' }, '행동 회복 +{p}% (깃발 유닛)'],
-  bstar:  [0, '별 매듭', 'wa', [0.04, 0.12], { lead: 'at' }, '공격 +{p}% (깃발 유닛)'],
-  wing:   [0, '하피 깃', 'a', null, { tags: 'fly', mt: 'fly' }, '산과 물을 넘는다, 대신 화살에 1.5배로 맞는다', 1],
+  bsteel: [0, '강철 매듭', 'wa', [0.04, 0.12], { lead: 'def' }, '방어 +{p}%'],
+  bwind:  [0, '바람 매듭', 'wa', [0.03, 0.08], { lead: 'spd' }, '행동 회복 +{p}%'],
+  bstar:  [0, '별 매듭', 'wa', [0.04, 0.12], { lead: 'at' }, '공격 +{p}%'],
+  wing:   [0, '하피 깃', 'a', null, { tags: 'fly', mt: 'fly' }, '산과 물을 넘는다, 대신 화살에 1.5배로 맞는다 (이미 나는 사람에게는 효과 없음)', 1],
   breath: [0, '숨 고르기', 'a', [0.003, 0.010], { eng: 'mpRegen' }, '전투 중 마나가 초마다 최대치의 {m}% 더 찬다'],
   rush:   [0, '처치의 기세', 'w', [10, 30], { eng: 'killGauge' }, '적을 쓰러뜨리면 게이지 +{g}'],
   warden: [0, '파수꾼', 'a', [0.10, 0.25], { eng: 'teleRes' }, '예고된(붉은 칸) 기술로 받는 피해 −{p}%'],
   giant:  [0, '거인 잡이', 'w', [0.05, 0.12], { eng: 'bossDmg' }, '보스에게 주는 피해 +{p}%'],
-  pure:   [0, '맑은 피', 'a', [0.30, 0.60], { eng: 'stRes' }, '중독, 둔화에 걸리는 시간 −{p}%'],
+  pure:   [0, '맑은 피', 'a', [0.30, 0.60], { eng: 'stRes' }, '나쁜 상태에 걸리는 시간 −{p}%'],
   // 2.1.0 새 접미 (엔진의 장비 훅)
   echo:   [0, '메아리', ['staff', 'wand', 'fist'], [0.06, 0.15], { eng: 'echo' }, '기술이 {p}% 확률로 한 번 더 나간다 (필살기 제외)'],
   thirst: [0, '피의 갈증', 'w', [0.010, 0.025], { eng: 'killDrain' }, '적을 쓰러뜨릴 때마다 흡혈 +{m}% (그 싸움 동안, 6번까지)'],
@@ -89,7 +90,10 @@ var AFFIX = {
   mercy:  [0, '자비', ['wand', 'staff', 'fist'], [0.10, 0.30], { eng: 'healUp' }, '치유 기술의 회복량 +{p}%'],
   blur:   [0, '아지랑이', ['light', 'robe', 'gi'], [0.04, 0.12], { eng: 'eva' }, '적의 기본 공격을 {p}% 확률로 피한다'],
   feast:  [0, '잔치', 'a', [0.02, 0.06], { eng: 'killHp' }, '적을 쓰러뜨리면 HP {p}% 회복'],
-  surge:  [0, '기세', 'wa', [0.15, 0.40], { eng: 'ultUp' }, '필살 게이지가 {p}% 빨리 찬다 (필살기가 깨어난 사람)']
+  surge:  [0, '기세', 'wa', [0.15, 0.40], { eng: 'ultUp' }, '필살 게이지가 {p}% 빨리 찬다 (필살기가 깨어난 사람)'],
+  // 2.14.0 새 접미
+  herbal: [0, '약초꾼', 'a', [0.10, 0.30], { eng: 'itemUp' }, '약초, 마나초의 효과 +{p}%, 쓸 때 드는 게이지 절반'],
+  rally:  [0, '함성', 'w', [3, 8], { eng: 'killRally' }, '적을 쓰러뜨리면 3칸 안 다른 우리 편의 게이지 +{g}']
 };
 DS.AFFIX = AFFIX;
 DS.AFFIX_NEW = ['cruel', 'angry', 'deadly', 'greedy', 'spear', 'quick', 'spark', 'echo', 'thirst', 'regen', 'alone', 'mercy', 'blur', 'feast', 'surge'];      // 2.1.0 에 더한 옵션 (시험 t46 이 엔진에서 하나씩 확인한다)
@@ -103,19 +107,21 @@ function axDesc(A, v, aD) {
 // ───────── 고유 장비 (전설) ─────────
 // 계열 → 형 → { n 이름, pow·def·res·hp·crit·spd·mp (A/B 형과 같은 뜻 — 계수), x 대표 효과, from 얻는 곳, lore 한 줄 }
 //   from: 보스 키(그 보스를 처음 깨면 준다) · 'zone:지역'(그 지역의 적이 드물게 · 깃술 조각 보상이 그 지역 것을 먼저) · 'scn:번호'(그 시나리오를 처음 깨면)
+//         · 'fb_지역'(2.14.0: 그 들판의 보스가 떨어뜨린다 — DS.BOSSES 의 들판 보스 키. field.js bossDown)
 //   x 칸: lead · skill · drain · hpm · rng · mvm · trait · passive · mt · tags · dtype · basic(기본 공격 배율) · eng(엔진 fx 묶음 — 아래 ENG_TXT 가 글을 만든다)
 //         · enx 강화 몫 배율(2 = 두 배) · nobrk 강화에 실패해도 부서지지 않는다 · pair '짝이름'(같은 짝의 다른 물건을 다른 가주가 들고 함께 나가면 둘 다 세진다)
 var UNIQ = {
   sword: {
     grok:    { n: '그록의 방아공이', pow: 1.25, spd: -0.05, x: { eng: { flour: 0.15 } }, from: 'grok', lore: '보증금을 떼인 혹부리가 휘두르던 공이. 아직 밀가루가 묻어 있다. 맞은 놈은 콜록대느라 힘을 못 쓴다.' },
-    mire:    { n: '가라앉은 종의 추', pow: 1.0, x: { drain: 0.10, hpm: 0.9 }, from: 'mire', lore: '가라앉은 마을에서 출석 부를 때 치던 종의 추. 칠 때마다 생기를 조금 걷어 온다.' },
+    mire:    { n: '가라앉은 종의 추', pow: 1.05, x: { drain: 0.15, hpm: 0.95 }, from: 'mire', lore: '가라앉은 마을에서 출석 부를 때 치던 종의 추. 칠 때마다 생기를 조금 걷어 온다.' },
     kardan:  { n: '불가마 대검', pow: 1.3, def: -0.4, x: { eng: { burnHit: 0.3 } }, from: 'kardan', lore: '불가마 성채에서 한 번도 안 식힌 칼. 쥔 손도 노릇하게 익는다. 베인 쪽은 더 익는다.' },
     ignar:   { n: '이그나르의 송곳니', pow: 1.2, crit: 0.10, x: { eng: { killBlast: 0.5 } }, from: 'ignar', lore: '문에 박혔던 불 쐐기의 이빨 하나. 뽑고 나니 문짝이 움직였다. 쓰러진 놈은 용암처럼 터진다.' },
     oath:    { n: '맹세의 검', pow: 1.1, crit: 0.05, x: { nobrk: 1 }, from: 'scn:10', lore: '먼동이 다음 사람에게 주라며 달못에 맡긴 검. 닳지 않는다. 주인은 여럿이었다.' },
     thirst:  { n: '목마른 칼', pow: 1.0, x: { eng: { killDrain: 0.03 } }, from: 'zone:stone', lore: '쓰러뜨릴 때마다 한 모금씩 마시는 칼. 씻을 필요가 없다. 구독료도 없다.' },
     blood:   { n: '핏빛 대검', pow: 1.55, x: { eng: { curse: 0.006 } }, from: 'zone:spire', lore: '첨탑 기슭에 꽂혀 있던 대검. 약관을 안 읽고 뽑으면 조금씩 말라 간다.' },
     first:   { n: '대장장이의 첫 칼', pow: 0.9, x: { enx: 2 }, from: 'zone:dawn', lore: '해밀 대장장이가 처음 두드린 칼. 못생겼다. 그래도 두드릴수록 는다.' },
-    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun', eng: { firstHit: 0.4 } }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 해가 뜨듯 첫 칼이 가장 밝다. 달의 창이 곁에 서면 기가 산다.' }
+    sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun', eng: { firstHit: 0.4 } }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 해가 뜨듯 첫 칼이 가장 밝다. 달의 창이 곁에 서면 기가 산다.' },
+    ashw:    { n: '재날개 큰칼', pow: 1.0, crit: 0.03, x: { eng: { killRally: 12 } }, from: 'fb_end', lore: '날갯짓 한 번에 모두가 고개를 든다.' }
   },
   lance: {
     heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, x: { eng: { toll: 0.25 } }, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 곁을 지나가려면 세를 내야 한다. 미납 장부는 강물에 떠내려갔다.' },
@@ -125,7 +131,8 @@ var UNIQ = {
     dawn:    { n: '먼동의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '먼동이 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
     moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun', eng: { moonPhase: 0.15 } }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 달처럼 차고 기운다. 해의 칼과 떨어져 있으면 시무룩하다.' },
     finish:  { n: '마무리 창', pow: 1.0, x: { eng: { exec: 0.5 } }, from: 'zone:windy', lore: '다 쓰러져 가는 놈만 골라 깊이 찌르는 사냥꾼의 창. 막타 전문이다.' },
-    wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' }
+    wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' },
+    claw:    { n: '붉은 집게 창', pow: 1.25, x: { eng: { seal: 1, atkTick: 0.65 } }, from: 'fb_desert', lore: '집게는 재주를 부리지 않는다. 그냥 문다.' }
   },
   bow: {
     shara:   { n: '샤라의 꼬리침 활', pow: 0.95, crit: 0.16, x: { eng: { stackHit: 0.05 } }, from: 'shara', lore: '구독료 받던 전갈 여왕의 꼬리로 시위를 걸었다. 같은 놈에게 쏠수록 청구서가 불어난다.' },
@@ -133,7 +140,9 @@ var UNIQ = {
     harpy:   { n: '바람재 깃 활', pow: 0.9, spd: 0.10, x: { eng: { hitGauge: 0.15 } }, from: 'zone:windy', lore: '하피 깃으로 살깃을 단 활. 바람재 바람을 타서 손이 바빠진다. 가끔은 쉴 틈 없이 한 발 더.' },
     pierce:  { n: '꿰뚫는 활', pow: 0.95, x: { eng: { pierce: 0.6 } }, from: 'zone:desert', lore: '모래바람을 뚫으라고 만든 활. 화살이 앞사람에서 멈출 줄을 모른다.' },
     gale:    { n: '바람 매 활', pow: 0.85, x: { eng: { atkTick: 0.8 } }, from: 'zone:coast', lore: '매처럼 연달아 내리꽂는다. 시위가 식을 틈이 없다. 팔도 그렇다.' },
-    final:   { n: '마지막 한 발', pow: 0.9, crit: 0.08, x: { eng: { critX: 0.5 } }, from: 'zone:mire', lore: '화살이 하나 남았을 때 쓰던 활. 그 한 발이 유난히 아프다.' }
+    final:   { n: '마지막 한 발', pow: 0.9, crit: 0.08, x: { eng: { critX: 0.5 } }, from: 'zone:mire', lore: '화살이 하나 남았을 때 쓰던 활. 그 한 발이 유난히 아프다.' },
+    scale:   { n: '검은비늘 활', pow: 0.95, x: { eng: { killBlast: 0.35, pierce: 0.35 } }, from: 'fb_coast', lore: '비늘 하나가 터지면 옆의 비늘도 터진다.' },
+    hunt:    { n: '이달의 사냥꾼 활', pow: 1.0, crit: 0.04, x: { eng: { bossDmg: 0.15, giant: 0.08 } }, from: 'fb_spire', lore: '첨탑은 늘 가장 큰 놈을 골랐다.' }
   },
   wand: {
     tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
@@ -141,7 +150,8 @@ var UNIQ = {
     morga:   { n: '역병 성의 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '역병을 피우던 향로. 이제는 적진 쪽으로만 연기를 전달한다.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
     mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '순례자들이 고원을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
-    bell:    { n: '새벽 종 메이스', pow: 1.1, x: { dtype: 'holy', eng: { slay: { undead: 0.25, demon: 0.25 } } }, from: 'zone:end', lore: '어스름이 짙을 때마다 치던 종을 녹였다. 망자와 악마는 이 소리를 못 견딘다.' }
+    bell:    { n: '새벽 종 메이스', pow: 1.1, x: { dtype: 'holy', eng: { slay: { undead: 0.25, demon: 0.25 } } }, from: 'zone:end', lore: '어스름이 짙을 때마다 치던 종을 녹였다. 망자와 악마는 이 소리를 못 견딘다.' },
+    horn:    { n: '바위뿔 메이스', pow: 1.05, x: { eng: { gaugeSap: 6, knock: 0.2 } }, from: 'fb_windy', lore: '쿠르간은 냄새 나는 놈을 멀리 밀어냈다.' }
   },
   staff: {
     pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
@@ -149,7 +159,8 @@ var UNIQ = {
     apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '먼동이 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
     lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, killMp: 0.08 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
-    spark:   { n: '불티 지팡이', pow: 1.0, x: { eng: { splash: 0.4 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' }
+    spark:   { n: '불티 지팡이', pow: 1.05, x: { eng: { splash: 0.6 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' },
+    lost:    { n: '검은물 지팡이', pow: 1.0, mp: 0.1, x: { eng: { mpDmg: 0.12, mpRefund: 0.2 } }, from: 'fb_mire', lore: '수렁에 빠진 것은 돌아오지 않는다. 마나만 빼고.' }
   },
   heavy: {
     bargan:  { n: '불목 흉갑', def: 1.2, res: 0.7, hp: 0.8, x: { eng: { cover: 0.12 } }, from: 'bargan', lore: '고개지기 바르간이 두르던 쇠판. 아버지 것이라 품이 크다. 곁에 선 사람까지 덮는다. 아직 따뜻하다.' },
@@ -160,7 +171,9 @@ var UNIQ = {
     mirror:  { n: '되받는 방패갑', def: 1.15, res: 0.6, x: { eng: { reflect: 0.25 } }, from: 'zone:stone', lore: '돌마루 석공들이 바위를 깎아 덧댄 갑옷. 맞은 것의 얼마쯤은 꼭 갚는다.' },
     wall:    { n: '마지막 성벽', def: 1.2, res: 0.8, x: { eng: { lone: 0.3 } }, from: 'zone:ash', lore: '무너진 변경 성채에서 끝까지 서 있던 사람의 갑옷. 혼자일수록 단단하다.' },
     elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro', eng: { guardAlly: 0.2 } }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 곁의 동생들이 맞을 매를 나눠 맞는다. 막내가 곁에 서면 괜히 더 단단해진다.' },
-    heal:    { n: '아무는 비늘 갑옷', def: 1.1, res: 0.6, x: { eng: { hpRegen: 0.008 } }, from: 'zone:end', lore: '끝의 땅 용암 도마뱀 비늘로 엮었다. 긁혀도 금세 아문다. 좀 가렵긴 하다.' }
+    heal:    { n: '아무는 비늘 갑옷', def: 1.1, res: 0.6, x: { eng: { hpRegen: 0.014 } }, from: 'zone:end', lore: '끝의 땅 용암 도마뱀 비늘로 엮었다. 긁혀도 금세 아문다. 좀 가렵긴 하다.' },
+    watch:   { n: '만년 파수 갑옷', def: 1.2, res: 0.9, x: { eng: { teleRes: 0.4, stRes: 0.5 } }, from: 'fb_stone', lore: '교대는 오지 않았다. 그래도 서 있었다.' },
+    coal:    { n: '숯불 갑옷', def: 1.1, res: 0.7, hp: 0.4, x: { eng: { counter: 0.2, hurtGauge: 3 } }, from: 'fb_ash', lore: '맞을수록 불씨가 살아난다.' }
   },
   light: {
     shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
@@ -170,24 +183,29 @@ var UNIQ = {
     young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
     trick:   { n: '요술쟁이 망토', def: 0.85, res: 0.7, x: { eng: { eva: 0.15 } }, from: 'zone:windy', lore: '바람재 장터 요술쟁이의 망토. 맞을 때가 되면 가끔 자리에 없다.' },
     rage:    { n: '광전사의 가죽', def: 0.9, res: 0.4, x: { eng: { rage: 0.5 } }, from: 'zone:coast', lore: '해적들이 겁주려고 입던 가죽. 다칠수록 눈빛이 바뀐다. 입은 쪽이.' },
-    post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '새벽 들판 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' }
+    post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '새벽 들판 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' },
+    wolf:    { n: '외눈 늑대 가죽옷', def: 0.9, res: 0.5, spd: 0.05, x: { eng: { fightGauge: 40 } }, from: 'fb_dawn', lore: '늑대왕은 늘 먼저 물었다.' },
+    road:    { n: '먼 길 가죽옷', def: 0.85, res: 0.5, spd: 0.03, x: { mvm: 0.15, eng: { restGauge: 2 } }, from: 'zone:dawn', lore: '쉴 줄 아는 사람이 멀리 간다.' }
   },
   robe: {
     nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, x: { eng: { wash: 0.03 } }, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어지고, 몸에 붙은 것은 물에 씻겨 나간다.' },
     belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
-    ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.3, x: { skill: 'slow' }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
+    ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.4, x: { skill: 'slow', eng: { immune: { slow: 1 } } }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
     glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
     ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '첨탑 꼭대기에서 별빛을 받아 짠 로브. 죽은 별의 빛이라 그런지 빨리 온다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다. 물은 셀프.' },
-    well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.008 } }, from: 'zone:isle', lore: '가온 섬 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' }
+    well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.016 } }, from: 'zone:isle', lore: '가온 섬 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' },
+    moss:    { n: '이끼 두루마기', def: 0.75, res: 1.1, mp: 0.15, x: { eng: { itemUp: 0.5 } }, from: 'fb_isle', lore: '섬지기는 풀 한 포기도 아껴 썼다.' }
   },
   // 전설 손질: 무투가의 전설 (권갑 · 도복) — 그 지역의 적 · 깃술 조각 · 칼무덤에서
   fist: {
     mill:    { n: '돌절구 권갑', pow: 1.05, spd: 0.02, x: { eng: { grind: 0.8 } }, from: 'zone:dawn', lore: '무너진 방앗간의 돌절구를 깎아 낀 권갑. 세 번 찧으면 한 번은 꼭 빻인다. 그록은 아직 모른다.' },
     tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '물비늘 해안 해녀들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
     cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 치면 번개가 옆으로 튄다. 낀 사람은 머리가 선다.' },
-    ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' }
+    ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' },
+    crack:   { n: '바위 가르는 권갑', pow: 1.0, crit: 0.05, x: { eng: { sunder: 0.04, stackHit: 0.04 } }, from: 'zone:stone', lore: '같은 자리를 자꾸 치면 바위도 갈라진다.' },
+    pack:    { n: '몰이꾼 권갑', pow: 1.0, spd: 0.03, x: { eng: { splash: 0.3, killGauge: 15 } }, from: 'zone:spire', lore: '무리는 한꺼번에 몰아야 한다.' }
   },
   gi: {
     wind:    { n: '바람재 띠 도복', def: 0.85, res: 0.7, spd: 0.05, x: { eng: { counter: 0.25 } }, from: 'zone:windy', lore: '바람재 고갯마루 도장의 띠 도복. 바람이 밀면 되밀라고 배웠다. 관장님은 일흔이다.' },
@@ -227,13 +245,19 @@ var ENG_TXT = {
   slay: function (v) { var ks = Object.keys(v); return (ks.indexOf('undead') >= 0 && ks.indexOf('demon') >= 0 ? '망자, 악마' : ks.join(', ')) + '에게 주는 피해 +' + pct(v[ks[0]]) + '%'; },
   bossDmg: function (v) { return '보스에게 주는 피해 +' + pct(v) + '%'; },
   teleRes: function (v) { return '예고된(붉은 칸) 기술로 받는 피해 −' + pct(v) + '%'; },
-  stRes: function (v) { return '중독, 둔화에 걸리는 시간 −' + pct(v) + '%'; },
+  stRes: function (v) { return '나쁜 상태에 걸리는 시간 −' + pct(v) + '%'; },
+  // 2.14.0: 들판의 장비 칸 (싸움 첫머리 · 함성 · 약초 솜씨 · 쉬는 동안) · 기술 봉인의 글
+  fightGauge: function (v) { return '싸움이 붙으면 게이지 +' + Math.round(v); },
+  killRally: function (v) { return '적을 쓰러뜨리면 3칸 안 다른 우리 편의 게이지 +' + Math.round(v); },
+  itemUp: function (v) { return '약초, 마나초의 효과 +' + pct(v) + '%, 쓸 때 드는 게이지 절반'; },
+  restGauge: function (v) { return '쉬는 동안 게이지가 ' + pct(v) + '% 더 빨리 찬다'; },
+  seal: function () { return '기술과 필살기를 쓸 수 없다. 기본 공격과 물건만 쓴다'; },
   // 전설 손질: 전설마다의 대표 효과
   flour: function (v) { return '기본 공격에 맞은 적은 3초 동안 주는 피해 −' + pct(v) + '%'; },
   burnHit: function (v) { return '기본 공격이 ' + pct(v) + '% 확률로 화상을 입힌다'; },
   killBlast: function (v) { return '쓰러뜨린 적이 터져 곁의 적에게 ' + pct(v) + '% 피해'; },
   firstHit: function (v) { return '싸움마다 처음 치는 적에게 첫 기본 공격 피해 +' + pct(v) + '%'; },
-  toll: function (v) { return '곁에 붙은 적은 초마다 공격의 ' + pct(v) + '%만큼 피해를 낸다 (통행세)'; },
+  toll: function (v) { return '곁에 붙은 적에게 초마다 공격의 ' + pct(v) + '%만큼 피해를 준다 (통행세)'; },
   critTwin: function (v) { return '치명타가 나면 같은 적을 한 번 더 문다 (' + pct(v) + '% 피해)'; },
   sunder: function (v) { return '기본 공격이 맞힌 적의 방어 −' + pct(v) + '% (8초, 5번까지 쌓인다)'; },
   banner: function (v) { return '나와 2칸 안 우리 가주가 주는 피해 +' + pct(v) + '%'; },
@@ -332,7 +356,7 @@ function build(id) {
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
       else if (k === 'rng') { f.rng = X.rng; g.special.push('사거리 +' + X.rng); }
       else if (k === 'mvm') { f.mvm = 1 - X.mvm; g.special.push('이동에 드는 게이지 −' + pct(X.mvm) + '%'); }
-      else if (k === 'dtype') { f.dtype = X.dtype; g.special.push('기본 공격이 ' + (X.dtype === 'holy' ? '신성' : X.dtype) + ' 속성이 된다'); }
+      else if (k === 'dtype') { f.dtype = X.dtype; g.special.push('기본 공격이 ' + (X.dtype === 'holy' ? '신성' : X.dtype) + ' 속성이 된다 (마공으로 친다)'); }
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');
       else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다'); }
@@ -407,7 +431,8 @@ DS.gearGrade = function (id) { var g = DS.gear(id); return g ? g.grade : 0; };
 
 // 전설 손질에서 더한 엔진 fx 칸 (점수 · 시험이 읽는다)
 var LEG_FX = ['flour', 'burnHit', 'killBlast', 'firstHit', 'toll', 'critTwin', 'sunder', 'banner', 'moonPhase', 'stackHit', 'markHit', 'hitGauge', 'quake', 'mpRefund', 'far', 'mpDmg', 'killMp', 'cover', 'capHit', 'tauntT',
-  'shieldLow', 'guardAlly', 'killQuick', 'stand', 'shed', 'gaugeSap', 'hurtGauge', 'wash', 'manaShield', 'chillBack', 'undying', 'grind', 'knock', 'critChain', 'rampUp', 'counter', 'ultCleanse', 'healCrit', 'giant'];
+  'shieldLow', 'guardAlly', 'killQuick', 'stand', 'shed', 'gaugeSap', 'hurtGauge', 'wash', 'manaShield', 'chillBack', 'undying', 'grind', 'knock', 'critChain', 'rampUp', 'counter', 'ultCleanse', 'healCrit', 'giant',
+  'fightGauge', 'killRally', 'itemUp', 'restGauge', 'seal'];      // 2.14.0
 DS.LEG_FX = LEG_FX;
 // 효과 환산 점수: "기본형(A) ≈ 그 레벨 눈금 × 10" 을 지키면서 옵션·강화·특수 효과를 실제 효과만큼 얹는다 (autoEquip·비교용)
 //   ch 를 주면 그 사람의 레벨·병과로 잰다 (맞지 않는 계열의 깎임 — 2.6.0 −50%, 옵션 수치도 — 이 든다). 없으면 지금 부대 레벨·깎임 없음
@@ -472,7 +497,7 @@ function gearFx(ch) {
   return f;
 }
 // 엔진이 읽을 fx 칸을 합친다 (INTERFACES 의 "합치는 법" 그대로): 더하기(상한) / 곱하기(하한) / 합집합 / 글(짝 장비 — 먼저 것)
-var FX_CAP = { teleRes: 0.6, reflect: 0.4, eva: 0.35, stRes: 0.7, echo: 0.4, lone: 0.5, pierce: 1, splash: 0.8, killDrain: 0.05, hpRegen: 0.02, exec: 1, rage: 1, critX: 1.2, ultUp: 1, healUp: 1, goldUp: 1 };
+var FX_CAP = { teleRes: 0.6, reflect: 0.4, eva: 0.35, stRes: 0.7, echo: 0.4, lone: 0.5, pierce: 1, splash: 0.8, killDrain: 0.05, hpRegen: 0.02, exec: 1, rage: 1, critX: 1.2, ultUp: 1, healUp: 1, goldUp: 1, fightGauge: 60, killRally: 20, itemUp: 1, restGauge: 3 };
 DS.fxMerge = function (a, b) {
   var o = {}, k, j;
   [a, b].forEach(function (x) {
@@ -529,6 +554,7 @@ DS.mercSpec = function (ch, m) {
   if (rs !== 1) u.res = Math.round(u.res * rs);
   if (sp !== 1) u.spd = u.spd * sp;
   if (hp !== 1) { u.hp = Math.round(u.hp * hp); u.mhp = u.hp; }
+  if (I.fx) u.fx = DS.fxMerge(u.fx || null, I.fx);      // 2.14.0 부적: 든 사람에게 엔진 효과
   return u;
 };
 
@@ -570,15 +596,55 @@ var MGEAR = {
   mg_ration:  { name: '마른 고기 자루', price: 600, max: 9, town: 'dodam', hp: 1.12, desc: '사람에게 장착한다. HP +12%.' },
   mg_boots:   { name: '가벼운 장화', price: 800, max: 9, town: 'gaon', spd: 1.06, desc: '사람에게 장착한다. 행동 회복 +6%.' },
   mg_charm:   { name: '문장 조각 부적', price: 800, max: 9, town: 'gaon', res: 1.25, desc: '사람에게 장착한다. 마방 +25%.' },
-  mg_plume:   { name: '붉은 깃 장식', price: 1200, max: 9, town: 'gaon', at: 1.05, def: 1.05, hp: 1.05, desc: '사람에게 장착한다. 공격, 방어, HP +5%.' }
+  mg_plume:   { name: '붉은 깃 장식', price: 1200, max: 9, town: 'gaon', at: 1.05, def: 1.05, hp: 1.05, desc: '사람에게 장착한다. 공격, 방어, HP +5%.' },
+  // 2.14.0 부적: 배율 대신 엔진 효과(fx)를 얹는다 — 같은 「물건」 칸(m.it), 저장 칸은 그대로. 가문원은 mercSpec, 가주는 banner.js 가 DS.fxMerge 로 합친다
+  mg_bell:    { name: '바람 방울', price: 900, max: 9, fx: { fightGauge: 15 }, desc: '사람에게 장착한다. 싸움이 붙으면 게이지 +15.' },
+  mg_pouch:   { name: '약초 주머니', price: 900, max: 9, fx: { itemUp: 0.25 }, desc: '사람에게 장착한다. 약초, 마나초의 효과 +25%, 쓸 때 드는 게이지 절반.' },
+  mg_fang:    { name: '늑대 이빨 목걸이', price: 1000, max: 9, fx: { killGauge: 8 }, desc: '사람에게 장착한다. 적을 쓰러뜨리면 게이지 +8.' },
+  mg_moss:    { name: '이끼 낀 돌', price: 1000, max: 9, fx: { hpRegen: 0.003 }, desc: '사람에게 장착한다. 싸우는 동안 초마다 최대 HP의 0.3% 회복.' }
 };
 DS.MGEAR = MGEAR;
+// 2.14.0 들판의 소모품 아홉 가지 (NEW_ITEMS 와 같은 꼴). 옛 열쇠(camp · smoke · drum · salve · horn · ward)를 다시 쓴다 — 그림(view.js ICON.item)이 그대로 맞는다
+//   self = 겨누지 않는다: 엔진 P.useItem 이 처리 (자동 전투도 쓴다) · sk = 아이템 기술 (DS.SKILLS.i_키 — 엔진 P.cast 의 S.item 길) · ctl = 싸움 밖에서 조작 쪽이 처리 (DS.useFieldItem)
+//   town: true 어느 마을에서나 · 마을 키(들) · zone 그 들판의 적이 더 자주 떨어뜨린다 (rollItem)
+var FIELD_ITEMS = {
+  camp:    { name: '모닥불 꾸러미', price: 300, max: 3, town: true, self: 1,
+             desc: '싸움이 없을 때 쓴다. 부대 모두 체력과 마나 +30%, 게이지가 가득 찬다.' },
+  smoke:   { name: '연막 주머니', price: 400, max: 2, town: ['dodam', 'gaon'], zone: 'mire', self: 1,
+             desc: '싸움에서 달아난다. 쫓아오던 적이 12초 동안 우리를 놓친다. 보스가 있으면 못 쓴다.' },
+  drum:    { name: '싸움 북', price: 200, max: 3, town: 'gaon', zone: 'spire', self: 1,
+             desc: '9칸 안의 무리를 모두 불러낸다. 불려 온 적은 골드를 30% 더 준다.' },
+  hush:    { name: '살금 가루', price: 250, max: 3, town: ['haemil', 'dodam'], zone: 'dawn', self: 1,
+             desc: '30초 동안 적이 우리를 잘 못 본다. 두 칸까지 다가가야 알아본다. 싸움이 붙으면 끝난다.' },
+  flag:    { name: '길잡이 깃발', price: 200, max: 2, town: true, ctl: 'flag',
+             desc: '싸움이 없을 때 들판에 꽂는다. 지도에서 이 들판을 누르면 깃발 자리로 온다. 한 번 쓰면 사라진다.' },
+  salve:   { name: '해독 연고', price: 90, max: 5, town: true, zone: 'coast',
+             desc: '고른 칸과 그 곁 한 칸에 선 아군의 나쁜 상태를 모두 푼다.',
+             sk: { tick: 20, rng: [0, 2], tg: 'tile', area: 'r1', side: 'ally', fx: 'heal', eff: [{ t: 'cleanse' }] } },
+  horn:    { name: '뿔피리', price: 350, max: 3, town: ['dodam', 'gaon'], zone: 'windy',
+             desc: '모든 아군의 게이지 +35. 한 사람이 45초에 한 번 분다.',
+             sk: { tick: 10, cd: 45, tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', eff: [{ t: 'gauge', v: 35 }] } },
+  ward:    { name: '돌 부적', price: 150, max: 5, town: 'dodam', zone: 'stone',
+             desc: '아군 하나의 방어 +35% (20초).',
+             sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 35, dur: 20 }] } },
+  firepot: { name: '불단지', price: 180, max: 5, town: 'gaon', zone: 'ash',
+             desc: '십자 범위에 불 피해를 주고 6초 동안 화상을 입힌다.',
+             sk: { tick: 25, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'fire', eff: [{ t: 'dmg', m: 1.0, type: 'magic', flat: true }, { t: 'status', s: 'burn', dur: 6, p: 3 }] } }
+};
+DS.FIELD_ITEMS = FIELD_ITEMS;
 // r15: 소모품은 회복 셋(약초·마나초·기운초)만 남긴다. 위의 물건들과 폭탄은 「없어진 물건」 — 표에 싣지 않고, 저장에 남은 것은 save.js fixSave 가 값만큼 골드로 바꾼다.
+// 2.14.0: 들판의 소모품(FIELD_ITEMS)이 돌아왔다 — 그 열쇠는 「없어진 물건」에서 뺀다 (안 빼면 산 것이 불러올 때마다 골드로 바뀐다)
 var BASE_ITEMS = ['herb', 'mana', 'endo'];
 DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
 (function () {
   var k;
-  for (k in NEW_ITEMS) DS.GONE_ITEMS[k] = { name: NEW_ITEMS[k].name, price: NEW_ITEMS[k].price };
+  for (k in NEW_ITEMS) if (!own(FIELD_ITEMS, k)) DS.GONE_ITEMS[k] = { name: NEW_ITEMS[k].name, price: NEW_ITEMS[k].price };
+  for (k in FIELD_ITEMS) {
+    var fi = FIELD_ITEMS[k];
+    DS.ITEMS[k] = { name: fi.name, price: fi.price, desc: fi.desc, max: fi.max, town: fi.town === undefined ? null : fi.town, field: true };
+    if (fi.ctl) DS.ITEMS[k].ctl = fi.ctl; if (fi.self) DS.ITEMS[k].self = 1; if (fi.zone) DS.ITEMS[k].zone = fi.zone;
+    if (fi.sk) DS.SKILLS['i_' + k] = Object.assign({ name: fi.name, mp: 0, item: true, desc: fi.desc }, fi.sk);
+  }
   for (k in MGEAR) DS.ITEMS[k] = { name: MGEAR[k].name, price: MGEAR[k].price, desc: MGEAR[k].desc, max: MGEAR[k].max, town: null, merc: true };      // r37: 잡화점은 소모품 셋만 — 용병 물건도 드랍으로만
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
   //   얻는 곳: 가온 대장간 진열(옛 「귀한 물건」 자리) · 깃술 조각 보상 · 위업 가호. 값은 시나리오를 깰수록 오른다(DS.protPrice)
@@ -587,7 +653,7 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 DS.buyProt = function (save) { var c = DS.protPrice(save); if (!save || save.gold < c || (save.items.prot || 0) >= DS.itemMax('prot')) return false; save.gold -= c; save.items.prot = (save.items.prot || 0) + 1; return true; };
 DS.itemMax = function (k) { var it = DS.ITEMS[k]; return it && it.max ? it.max : Infinity; };
-// 화면에 보일 소모품 키. where 없음 = 전투 막대(가진 것만, 기본 넷은 늘) · 'bag' = 가방(용병 물건 포함) · 마을 키 = 그 마을 잡화점
+// 화면에 보일 소모품 키. where 없음 = 전투 막대(가진 것만, 기본 셋은 늘) · 'bag' = 가방(사람에게 들리는 물건 · 보호 부적 포함) · 마을 키 = 그 마을 잡화점
 DS.itemKeys = function (save, where) {
   var out = BASE_ITEMS.slice(), k, it, has;
   for (k in DS.ITEMS) {
@@ -605,20 +671,24 @@ DS.giveItem = function (save, k, n) {
   if (add) save.items[k] = have + add;
   return add;
 };
-// 귀환 두루마리·모닥불 꾸러미: 전투 밖에서만. 돌려주는 값 '' = 썼다, 글 = 못 쓴 까닭 (조작 쪽이 토스트로 보여 준다)
+// 싸움 밖에서 쓰는 물건 (2.14.0: 길잡이 깃발 · 가방에서 누른 모닥불 꾸러미 · 살금 가루). 돌려주는 값 '' = 썼다, 글 = 못 쓴 까닭 (조작 쪽이 토스트로 보여 준다)
 DS.useFieldItem = function (key) {
   var G = DS.G, s = G && G.save, it = DS.ITEMS[key];
-  if (!s || !it || !it.ctl || !(s.items[key] > 0)) return (it ? it.name : '물건') + '이(가) 없다';
+  if (!s || !it || (!it.ctl && !it.self) || !(s.items[key] > 0)) return (it ? it.name : '물건') + '이(가) 없다';
   if (G.scn || (G.sim && G.sim.combat)) return '싸우는 중에는 쓸 수 없다';
+  var me = G.sim ? (G.sim.byId[G.sel] && !G.sim.byId[G.sel].dead && G.sim.byId[G.sel].side === 'ally' ? G.sim.byId[G.sel] : G.sim.cmds()[0]) : null;
+  if (it.self) {      // 엔진이 처리하는 물건 (모닥불 꾸러미 · 살금 가루): 가방에서 눌러도 같은 길
+    if (!me || (key !== 'camp' && key !== 'hush') || !G.zone || G.zone.town) return '들판에서, 싸움이 없을 때만 쓴다';
+    if (!G.sim.useItem(me, key)) return '지금은 쓸 수 없다';
+    if (DS.ui && DS.ui.persist) DS.ui.persist();
+    return '';
+  }
   if (key === 'recall') {
     if (G.zone && G.zone.id === s.town) return '이미 마을이다';
     s.items[key]--; DS.enterZone(s.town, null, null);
-  } else if (key === 'camp') {
-    var hurt = false;
-    G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead && (u.hp < u.mhp || u.mp < u.mmp)) hurt = true; });
-    if (!hurt) return '모두 멀쩡하다';
-    s.items[key]--;
-    G.sim.units.forEach(function (u) { if (u.side !== 'ally' || u.dead) return; u.hp = Math.min(u.mhp, Math.round(u.hp + u.mhp * 0.3)); if (u.mmp) u.mp = Math.min(u.mmp, Math.round(u.mp + u.mmp * 0.3)); });
+  } else if (key === 'flag') {      // 길잡이 깃발: 지금 선 자리를 저장에 적는다 (save.flag — game.js warpTo 가 읽고 지운다)
+    if (!me || !G.zone || G.zone.town || !DS.ZONES[G.zone.id]) return '여기에는 꽂을 수 없다';
+    s.items[key]--; s.flag = { z: G.zone.id, x: me.x, y: me.y };
   }
   if (DS.ui && DS.ui.persist) DS.ui.persist();
   return '';
@@ -643,7 +713,8 @@ DS.DROP = {
   zl: 0.0004,                                   // 2.1.1: 0.0012 → 0.0004. 2.1.0: 처치 한 번에 그 지역의 전설 하나 (덩치 큰 적 ×2 · 정예 ×6 · 출몰 지역 ×1.6) — 「사냥할 곳」이 고를 거리가 된다
   zlOwn: 0.25,                                  //   이미 가진 전설이면 다시 떨어질 확률 배율 (같은 것을 둘째로)
   uq: { mob: { two: 0.34, hi: 0.08 }, boss: { two: 1, hi: 0.36 } },      // 유니크 굴림: two 옵션 둘 · hi 높은 굴림(눈금 7~9 · 높은 굴림 전용 옵션, 옵션 둘)
-  own: [0.2, 0.04],            // 보스의 고유 장비: 첫 격파 / 다시 깼을 때 (2.1.1: 늘 주던 것을 20% · 4%로)
+  own: [0.2, 0.04],            // 보스의 고유 장비: 첫 격파 / 다시 깼을 때 (2.1.1: 늘 주던 것을 20% · 4%로). 2.14.0: 들판 보스의 전설도 같은 값 (아직 못 받았으면 / 받은 뒤)
+  fieldItem: [0.25, 1],        // 2.14.0: 떨어지는 소모품 가운데 들판의 소모품 하나의 무게 (약초 3 · 마나초 2 · 기운초 1 에 견주어) — 여느 들판 / 제 들판
   tierUp: [0.25, 0.05],        // 2.1.0: 장비에 단이 없다 — 「한 단 위」 굴림은 등급과 옵션의 질만 올린다 (한 번마다 옵션 둘 +15%p · 높은 굴림 +4%p)
   enh: [0.04, 0.015, 0.005],   // 무기·방어구가 +1, +2, +3 인 채로 나올 확률
   bag: 40,                     // 유니크·전설 소지 한도 (가득 차면 높은 굴림이 아닌 유니크는 그 자리에서 판다)
@@ -669,7 +740,7 @@ var FAM = { goblin: ['sword', 'heavy'], orc: ['sword', 'heavy'], soldier: ['swor
   mistFake: ['wand', 'robe'], spireEye: ['wand', 'robe'], iceThorn: ['heavy'], ashGiant: ['heavy'], emberSeer: ['staff', 'robe'] };
 var BIG = { golem: 1, iceGolem: 1, orc: 1, demon: 1, darkKnight: 1, gargoyle: 1, bigSlime: 1, skelGuard: 1, sandworm: 1, crab: 1, iceThorn: 1, ashGiant: 1 };
 var ENG_KEY = { slay: 'slay', slow: 'hitSt', poison: 'hitSt', reflect: 'reflect', mpRegen: 'mpRegen', killGauge: 'killGauge', teleRes: 'teleRes', bossDmg: 'bossDmg', stRes: 'stRes',
-  exec: 'exec', rage: 'rage', critX: 'critX', goldUp: 'goldUp', pierce: 'pierce', atkTick: 'atkTick', splash: 'splash', echo: 'echo', killDrain: 'killDrain', hpRegen: 'hpRegen', lone: 'lone', healUp: 'healUp', eva: 'eva', killHp: 'killHp', ultUp: 'ultUp' };
+  exec: 'exec', rage: 'rage', critX: 'critX', goldUp: 'goldUp', pierce: 'pierce', atkTick: 'atkTick', splash: 'splash', echo: 'echo', killDrain: 'killDrain', hpRegen: 'hpRegen', lone: 'lone', healUp: 'healUp', eva: 'eva', killHp: 'killHp', ultUp: 'ultUp', fightGauge: 'fightGauge', itemUp: 'itemUp', killRally: 'killRally' };
 var engSrc = null;
 // 엔진이 그 fx 칸을 읽는가 (엔진 소스에 칸 이름이 있는지로 본다 — 읽지 않는 옵션이 설명만 달고 떨어지지 않게)
 function engReady(kind) {
@@ -706,6 +777,7 @@ function legOwned(save, id) {
   for (var k in save.gear || {}) if (save.gear[k] > 0 && (k === id || k.indexOf(id + '+') === 0 || k.indexOf(id + '~') === 0)) return true;
   return DS.charList(save).some(function (c) { return [c.w, c.a].some(function (x) { return x && (x === id || x.indexOf(id + '+') === 0 || x.indexOf(id + '~') === 0); }); });
 }
+function fbZone(f) { var B = f && f.indexOf(':') < 0 && DS.BOSSES ? DS.BOSSES[f] : null; return B && B.field ? B.field : ''; }      // 2.14.0: 들판 보스의 것이면 그 들판 키
 function bossScn(b) { for (var i = 0; i < DS.SCENARIOS.length; i++) { var s = DS.SCENARIOS[i], B = DS.BOSSES[s.boss]; if (s.boss === b || (B && B.phase2 === b)) return s.id; } return 0; }
 // 그 판에서 「닿은」 전설인가: 가 본 지역의 것 · 깬 보스의 것 · 깬 시나리오의 것 (save 가 없으면 모두)
 function legReach(save, id) {
@@ -713,6 +785,7 @@ function legReach(save, id) {
   var f = legOf(id).from || '', p = f.split(':');
   if (p[0] === 'zone') return !!(save.visited && save.visited[p[1]]);
   if (p[0] === 'scn') return !!(save.cleared && save.cleared[+p[1]]);
+  if (fbZone(f)) return !!(save.visited && save.visited[fbZone(f)]);      // 2.14.0: 들판 보스의 것 — 그 들판에 가 봤으면
   var n = bossScn(f); return !!(n && save.cleared && save.cleared[n]);
 }
 // 2.6.1 전설 도감 — 저장 칸을 더하지 않는다. 찾았다 = 지금 가졌다(2) · 그 보스에게서 받은 적이 있다(save.lootGot) · 처음 깨면 주는 판을 깼다(1). 들판 것은 지금 가진 것만 안다
@@ -724,11 +797,11 @@ DS.legFound = function (save, id) {
   if (f.indexOf('scn:') === 0) return save.cleared && save.cleared[+f.slice(4)] ? 1 : 0;
   return save.lootGot && save.lootGot[f] ? 1 : 0;
 };
-// 도감의 줄: { id, name, lore, kind 'boss' | 'zone' | 'scn' | 'pit', scn 판 번호, zone 지역, boss 보스 이름, found 0 | 1 | 2 }
+// 도감의 줄: { id, name, lore, kind 'boss' | 'zone' | 'scn' | 'pit' | 'field'(2.14.0 들판 보스), scn 판 번호, zone 지역, boss 보스 이름, found 0 | 1 | 2 }
 DS.legDex = function (save) {
   return legIds().map(function (id) {
-    var L = legOf(id), f = L.from || '', p = f.split(':'), n = p[0] === 'scn' ? +p[1] : p[0] === 'zone' ? 0 : bossScn(f), sc = n && DS.scn ? DS.scn(n) : null;
-    return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
+    var L = legOf(id), f = L.from || '', p = f.split(':'), fz = fbZone(f), n = p[0] === 'scn' ? +p[1] : p[0] === 'zone' || fz ? 0 : bossScn(f), sc = n && DS.scn ? DS.scn(n) : null;
+    return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : fz ? 'field' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : fz ? fz : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
   });
 };
 DS.legPool = function (zone) { return legIds().filter(function (id) { return legOf(id).from === 'zone:' + zone; }); };
@@ -736,13 +809,13 @@ DS.legPool = function (zone) { return legIds().filter(function (id) { return leg
 DS.legNext = function (save, zone, rnd) {      // rnd 가 없으면 정해진 하나 (게시판에 미리 보이는 이름과 받는 것이 같게)
   var nOwn = legIds().filter(function (id) { return legOwned(save, id); }).length;
   rnd = rnd || function () { return ((nOwn * 7 + 3) % 97) / 97; };
-  var free = legIds().filter(function (id) { return !legOwned(save, id) && legOf(id).from.indexOf('scn:') !== 0; });
+  var free = legIds().filter(function (id) { return !legOwned(save, id) && legOf(id).from.indexOf('scn:') !== 0 && !fbZone(legOf(id).from); });      // 2.14.0: 들판 보스의 것은 그 보스에게서만
   var z = free.filter(function (id) { return legOf(id).from === 'zone:' + zone; }), r = free.filter(function (id) { return legReach(save, id); });
   var list = z.length ? z : r.length ? r : free;
   return list.length ? list[Math.floor(rnd() * list.length)] : null;
 };
-function legRoll(o, rnd) {      // 떨어진 장비가 전설일 때: 그 지역 것 절반, 나머지는 닿은 것 가운데 (보스 고유 장비 포함)
-  var z = o.zone ? DS.legPool(o.zone) : [], all = legIds().filter(function (id) { return legOf(id).from.indexOf('scn:') !== 0 && legReach(o.save, id); });
+function legRoll(o, rnd) {      // 떨어진 장비가 전설일 때: 그 지역 것 절반, 나머지는 닿은 것 가운데 (보스 고유 장비 포함 — 들판 보스의 것은 뺀다)
+  var z = o.zone ? DS.legPool(o.zone) : [], all = legIds().filter(function (id) { return legOf(id).from.indexOf('scn:') !== 0 && !fbZone(legOf(id).from) && legReach(o.save, id); });
   var list = z.length && rnd() < 0.5 ? z : all.length ? all : z;
   return list.length ? list[Math.floor(rnd() * list.length)] : null;
 }
@@ -810,6 +883,7 @@ function rollItem(save, zone, rnd, n) {
   var keys = [], w = [], k, it;
   BASE_ITEMS.forEach(function (b, i) { keys.push(b); w.push([3, 2, 1][i]); });
   for (k in MGEAR) { keys.push(k); w.push(0.2); }      // r37: 가게에서 빠져 조금 잦게 (전에는 0.12)
+  for (k in FIELD_ITEMS) { keys.push(k); w.push(FIELD_ITEMS[k].zone && FIELD_ITEMS[k].zone === zone ? DS.DROP.fieldItem[1] : DS.DROP.fieldItem[0]); }      // 2.14.0: 들판의 소모품 — 제 들판에서는 네 배
   for (var tries = 0; tries < 6; tries++) {
     k = keys[pickW(rnd, w)]; it = DS.ITEMS[k];
     var got = DS.giveItem(save, k, n || 1);
@@ -817,6 +891,15 @@ function rollItem(save, zone, rnd, n) {
   }
   return null;      // 다 가득 찼다
 }
+DS.rollItem = rollItem;      // 2.14.0: 시험(t_item214)이 들판마다의 무게를 잰다
+// 2.14.0: 들판의 소모품과 새 부적은 「덤」이다 — 떨어지는 물건의 가짓수가 늘어난 만큼 처치의 소모품 확률을 올려, 약초 · 마나초 · 기운초 · 옛 부적이 떨어지는 빈도는 2.13.0 그대로 둔다
+function itemK(zone) {
+  var w0 = 7.2, w = 6, k;      // w0: 2.13.0 의 무게 (약초 3 · 마나초 2 · 기운초 1 · 옛 부적 여섯 × 0.2)
+  for (k in MGEAR) w += 0.2;
+  for (k in FIELD_ITEMS) w += FIELD_ITEMS[k].zone && FIELD_ITEMS[k].zone === zone ? DS.DROP.fieldItem[1] : DS.DROP.fieldItem[0];
+  return w / w0;
+}
+DS.itemDropK = itemK;
 // 필드·시나리오의 처치 한 번. e = 엔진의 reward 이벤트 (+ 있으면 zone, sum). 굴려서 save 에 넣고 목록을 돌려준다.
 DS.rollDrop = function (save, e, rnd) {
   rnd = rnd || Math.random;
@@ -829,14 +912,14 @@ DS.rollDrop = function (save, e, rnd) {
   if (e.elite != null || e.eliteCrew != null) bm *= e.elite != null ? 6 : 2;      // 정예 무리는 더 잘 떨어뜨린다 (우두머리 장비는 현상금 보상으로 따로)
   var dk = e.dk > 0 ? e.dk : 1; bm *= dk;      // 2.2.2: 큰 부대에 맞춰 불어난 무리는 하나하나가 덜 떨어뜨린다
   DS.gearRefSave(save);
-  if (e.scn) { if (rnd() < R.item * T.mul * bm) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); } return out; }      // 2.1.1: 시나리오 싸움의 처치는 장비를 떨어뜨리지 않는다 — 장비는 승리 보상(bossLoot) 한 번에서만
+  if (e.scn) { if (rnd() < R.item * T.mul * bm * itemK(zone)) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); } return out; }      // 2.1.1: 시나리오 싸움의 처치는 장비를 떨어뜨리지 않는다 — 장비는 승리 보상(bossLoot) 한 번에서만
   if (rnd() < T.zl * T.mul * bm * (BIG[e.type] ? 2 : 1)) {      // 2.1.0: 그 지역의 전설 (가진 것이면 zlOwn 배율로 한 번 더 굴린다)
     var zp = DS.legPool(zone), zid = zp.length ? zp[Math.floor(rnd() * zp.length)] : null;
     if (zid && (!legOwned(save, zid) || rnd() < T.zlOwn)) { d = putGear(save, zid, { at: zoneName(zone) }); if (d) { d.zl = 1; out.push(d); } }
   }
   if (rnd() < R.gear * T.mul * bm) { d = putGear(save, DS.rollGear({ L: e.L, type: e.type, cats: rosterCats(save), zone: zone, save: save }, rnd), { at: zoneName(zone) }); if (d) out.push(d); }
   else if (rnd() < T.plain[BIG[e.type] ? 'big' : 'mob'] * T.mul * Math.min(2, bm)) { d = putGear(save, DS.rollPlain({ L: e.L, type: e.type, save: save }, rnd)); if (d) out.push(d); }      // r37: 보통 장비
-  if (rnd() < R.item * T.mul * bm) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); }
+  if (rnd() < R.item * T.mul * bm * itemK(zone)) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); }
   return out;
 };
 // 현상금 하나를 달성했을 때 화면에 보일 항목들 (골드·모집권·공훈은 DS.bountyHit 이 이미 넣었다). 장비는 여기서 굴려 가방에 넣는다
@@ -863,10 +946,11 @@ function uniqFrom(key) {
   for (var c in UNIQ) for (var l in UNIQ[c]) if (UNIQ[c][l].from === key) return c + '.' + l;
   return null;
 }
+DS.uniqFrom = uniqFrom;      // 2.14.0: field.js 가 들판 보스의 전설을 찾는다
 function bossKeys(scn) { var b = scn && scn.boss, B = b && DS.BOSSES[b], o = []; if (b) o.push(b); if (B && B.phase2) o.push(B.phase2); return o; }
 // 그 시나리오의 보스가 떨어뜨리는 고유 장비 식별자들 (입구 창의 보상 줄에 쓸 수 있다)
 DS.bossUniq = function (scn) { return bossKeys(scn).map(uniqFrom).filter(function (x) { return !!x; }); };
-// 시나리오 승리: 유니크 한 점(DROP.boss 확률 · 옵션 둘) + 소모품 + 그 보스의 고유 장비(첫 격파 100%, 다시 깨면 12%)
+// 시나리오 승리: 유니크 한 점(DROP.boss 확률 · 옵션 둘) + 소모품 + 그 보스의 고유 장비(DROP.own — 첫 격파 20%, 다시 깨면 4%)
 DS.bossLoot = function (save, scn, first, rnd) {
   rnd = rnd || Math.random;
   var T = DS.DROP, out = [], d;

@@ -729,9 +729,9 @@ DS.TERRAIN = {
 
 // ───────── 아이템·장비 ─────────
 DS.ITEMS = {
-  herb:  { name: '약초', price: 30, desc: 'HP +40% (아군 하나, 가문원 포함)' },
-  mana:  { name: '마나초', price: 50, desc: '마나 +50% (가주 하나)' },
-  endo:  { name: '기운초', price: 80, desc: '행동 게이지 +50. 쓰고 나면 15초 쉰다 (부대 함께)' }
+  herb:  { name: '약초', price: 30, desc: '쓰는 사람의 HP +40%' },
+  mana:  { name: '마나초', price: 50, desc: '쓰는 사람의 마나 +50%' },
+  endo:  { name: '기운초', price: 80, desc: '쓰는 사람의 게이지 +50. 쓰고 나면 부대 모두 15초 동안 못 쓴다' }
 };
 DS.gearPrice = function (tier) { return Math.round(10 * Math.pow(tier, 1.9)) * 10; };      // 정가의 바탕 — 2.1.0: 장비에 단이 없어 「단」 자리에 지금 부대 레벨의 눈금(DS.gearTe)을 넣는다. 되팔 값에만 쓴다
 // 장비는 적이 떨어뜨린다(r37: 무기점·방어구점 없음). 가방에 넣고 가문에 입힌다. 2.1.0: 누구나 무엇이든 입는다 — 병과에 맞지 않으면 능력치가 조금 깎인다(DS.GEAR_OFF).
