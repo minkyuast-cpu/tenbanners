@@ -1097,6 +1097,7 @@ function dexWhere(x) {
   if (x.kind === 'pit') return x.found ? '바닥 없는 갱도' : '바닥 없는 갱도 깊은 곳';
   if (x.kind === 'zone') return x.found ? zn + '의 적' : zn + '의 적이 드물게';
   if (x.kind === 'scn') return x.found ? x.scn + '번 ' + (sc ? sc.name : '') + '의 보상' : zn + '의 시나리오 보상';
+  if (x.kind === 'field') return x.found ? zn + '의 들판 보스 ' + (x.boss || '') : zn + '의 들판 보스';      // 2.14.0
   return x.found ? x.scn + '번 ' + (x.boss || (sc ? sc.name : '')) : zn + '의 보스';
 }
 DS.openDex = function () {
@@ -2043,8 +2044,8 @@ function partyClick(e, o) {
 function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한 줄 · 줄 끝 단추 하나
   var s = G.save, gn = Object.keys(s.gear).filter(function (id) { return s.gear[id] > 0; }).length;
   var html = '<nav class="hjump"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b2">장비 ' + gn + '</button></nav><h4 id="hjb0">소모품</h4>';
-  itemKeys().forEach(function (k) {
-    var it = DS.ITEMS[k], use = it.ctl && (s.items[k] || 0) > 0;
+  (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
+    var it = DS.ITEMS[k], use = (it.ctl || k === 'camp' || k === 'hush') && (s.items[k] || 0) > 0;
     html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';

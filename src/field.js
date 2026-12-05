@@ -325,7 +325,13 @@ function bossDown(sim, F, v) {
   F.killGoal = B_.kills[0] + Math.floor(F.rnd() * (B_.kills[1] - B_.kills[0] + 1));
   if (DS.rollGear && sv) {
     var cats = rosterCats(sv);
-    for (var i = 0; i < B_.drops; i++) { var d = giveGear(sv, DS.rollGear({ L: v.L, type: B.def.like, boss: true, cats: cats, grade: i === 0 ? B_.grade : 3 }, F.rnd), B.def.name); if (d) out.push(d); }
+    for (var i = 0; i < B_.drops; i++) { var d = giveGear(sv, DS.rollGear({ L: v.L, type: B.def.like, boss: true, cats: cats, grade: i === 0 ? B_.grade : 3, zone: F.zone, save: sv }, F.rnd), B.def.name); if (d) out.push(d); }
+    // 2.14.0: 들판 보스의 전설 (loot.js UNIQ 의 from 'fb_지역') — 아직 못 받았으면 DROP.own[0], 받은 뒤로는 own[1]
+    var bk = key(F.zone), lg = DS.uniqFrom ? DS.uniqFrom(bk) : null, got = sv.lootGot && typeof sv.lootGot === 'object' ? sv.lootGot[bk] : 0;
+    if (lg && DS.DROP && F.rnd() < DS.DROP.mul * DS.DROP.own[got ? 1 : 0]) {
+      if (!sv.lootGot || typeof sv.lootGot !== 'object') sv.lootGot = {};
+      sv.lootGot[bk] = 1; var d2 = giveGear(sv, lg, B.def.name); if (d2) out.push(d2);
+    }
   }
   var merit = houseMerit(F, B_.merit);
   DS.fieldStats.bossWin++;
