@@ -2098,7 +2098,7 @@ function txSprite(text, col, size, kind, sub, subCol) {
   e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: kind === 'p' && sub ? sub : '', sc: subCol || '#a7a1c2' }; txN++;
   return e;
 }
-// 시험 · 검수 도구가 화면의 글자를 읽는 길: DS.txLog = function (글, 가운데 x, 가운데 y, 글 폭, 글 크기, 색) 을 걸어 두면 판을 찍을 때마다 부른다 (전에는 fillText 를 엿들었다)
+// 시험 · 검수 도구가 화면의 글자를 읽는 길: DS.txLog = function (글, 가운데 x, 가운데 y, 글 폭, 글 크기, 색) 을 걸어 두면 판을 찍을 때마다 부른다 (전에는 fillText 를 가로채 읽었다)
 function txNote(e, x, y) {
   var f = DS.txLog; if (typeof f !== 'function') return;
   if (e.sub) { f(e.t, x, y - e.h / 2 + 10, e.tw, e.fz, e.col); f(e.sub, x, y - e.h / 2 + 24, e.sw, cvSize(10), e.sc); } else f(e.t, x, y, e.tw, e.fz, e.col);
@@ -2336,7 +2336,8 @@ V.drawText = function (g, dt) {
       eny -= 13;
     }
     if (bub.length && underBub(es.x, eny, enw)) continue;
-    label(g, eu.name, es.x, eny, '#ffb070', 10); boxes.push(es.x, eny, enw);
+    if (plates) txDraw(g, txSprite(eu.name, '#ffb070', 10, 'n', ''), es.x, eny); else label(g, eu.name, es.x, eny, '#ffb070', 10);      // 2.15.0: 이름 판
+    boxes.push(es.x, eny, enw);
   }
   for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)
     var shv = this.vu[shid], shu = shv.u;
@@ -2344,7 +2345,8 @@ V.drawText = function (g, dt) {
     var shs = this.screenOf(shv.x, shv.y);
     if (shs.x < -20 || shs.y < this.inset.top || shs.x > this.W + 20 || shs.y > this.H - this.inset.bottom + 20) continue;
     var sha1 = g.globalAlpha; g.globalAlpha = sha1 * Math.max(0, Math.min(1, shv.alpha == null ? 1 : shv.alpha));
-    label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#dfe6ff', 10); g.globalAlpha = sha1;
+    if (plates) txDraw(g, txSprite(shu.name, '#dfe6ff', 10, 'n', ''), shs.x, shs.y - 16 * k * 0.5 - 20); else label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#dfe6ff', 10);
+    g.globalAlpha = sha1;
   }
   // 용병 이름표: 고른 지휘관의 용병에게만(설정 G.view.mtag: 'sel' 기본 · 'all' · 'off'), 작게, 발밑에 등급색으로 — 지휘관 이름표(머리 위)와 자리가 갈린다
   var mt = this.mtag || 'sel';

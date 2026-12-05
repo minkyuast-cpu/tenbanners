@@ -6144,8 +6144,8 @@ html body #app#app .gpick .btn:not(.on) { opacity: .72; }
   .mz .mzpin { display: none; }
 }
 /* ── 눈으로 본 버그 (검수 4장) ── */
-/* 1. 기술 단추의 NEW 표가 게이지 · 마나 숫자를 덮던 것: 숫자 줄과 이름 사이, 그림 위에 얹는다 */
-html body #app#app #s-game #bot .act > .newb { top: 20px; }
+/* 1. 기술 단추의 NEW 표가 게이지 · 마나 숫자를 덮던 것: 숫자 줄과 이름 사이로 내린다 (그림의 아랫단에 걸친다. 단추 밖으로는 잘려서 못 올린다) */
+html body #app#app #s-game #bot .act > .newb { top: 23px; }
 /* 7. 지역 이름이 길 때 계절이 점 하나만 남던 것: 해는 접고 계절 이름은 남긴다 (그래도 모자라면 점만: .tight2) */
 .zcal.tight .zct { display: inline; } .zcal.tight .zyr { display: none; }
 .zcal.tight2 .zct { display: none; }
