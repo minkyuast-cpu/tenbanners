@@ -662,8 +662,12 @@ DS.DROP = {
 };
 var FAM = { goblin: ['sword', 'heavy'], orc: ['sword', 'heavy'], soldier: ['sword', 'lance', 'heavy'], darkKnight: ['lance', 'heavy'], demon: ['sword', 'lance', 'heavy'], lizard: ['lance', 'light'],
   gobArcher: ['bow', 'light'], skelArcher: ['bow', 'light'], archer: ['bow', 'light'], harpy: ['bow', 'light'], gargoyle: ['light', 'heavy'], skeleton: ['sword', 'lance'], mummy: ['wand', 'robe'],
-  darkMage: ['staff', 'robe'], imp: ['staff', 'robe'], ghost: ['staff', 'robe'], darkPriest: ['wand', 'robe'], golem: ['heavy'], iceGolem: ['heavy'] };
-var BIG = { golem: 1, iceGolem: 1, orc: 1, demon: 1, darkKnight: 1, gargoyle: 1 };
+  darkMage: ['staff', 'robe'], imp: ['staff', 'robe'], ghost: ['staff', 'robe'], darkPriest: ['wand', 'robe'], golem: ['heavy'], iceGolem: ['heavy'],
+  // 2.14.0: 2.3.0 의 열둘 · 2.14.0 의 열여섯 (짐승은 옛 짐승처럼 고르게 · 사람형과 정령만 제 계열)
+  gobShaman: ['wand', 'robe'], skelGuard: ['sword', 'heavy'], shade: ['fist', 'gi'], stormcaller: ['staff', 'robe'], frostWisp: ['wand', 'robe'], banshee: ['staff', 'robe'], cultist: ['staff', 'robe'],
+  gobRider: ['lance', 'light'], rockOrc: ['bow', 'heavy'], boneCaller: ['staff', 'robe'], crab: ['heavy'], pirate: ['lance', 'light'], spring: ['wand', 'robe'], sandMage: ['staff', 'robe'],
+  mistFake: ['wand', 'robe'], spireEye: ['wand', 'robe'], iceThorn: ['heavy'], ashGiant: ['heavy'], emberSeer: ['staff', 'robe'] };
+var BIG = { golem: 1, iceGolem: 1, orc: 1, demon: 1, darkKnight: 1, gargoyle: 1, bigSlime: 1, skelGuard: 1, sandworm: 1, crab: 1, iceThorn: 1, ashGiant: 1 };
 var ENG_KEY = { slay: 'slay', slow: 'hitSt', poison: 'hitSt', reflect: 'reflect', mpRegen: 'mpRegen', killGauge: 'killGauge', teleRes: 'teleRes', bossDmg: 'bossDmg', stRes: 'stRes',
   exec: 'exec', rage: 'rage', critX: 'critX', goldUp: 'goldUp', pierce: 'pierce', atkTick: 'atkTick', splash: 'splash', echo: 'echo', killDrain: 'killDrain', hpRegen: 'hpRegen', lone: 'lone', healUp: 'healUp', eva: 'eva', killHp: 'killHp', ultUp: 'ultUp' };
 var engSrc = null;

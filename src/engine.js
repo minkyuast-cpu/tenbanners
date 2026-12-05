@@ -2073,8 +2073,13 @@ P.aiEnemy = function (u) {
     if (dist(u, u.home) > 11 || md > 12 || u.stuck >= 14) { u.aggro = false; u.calmT = this.t + (u.stuck >= 14 ? 10 : 7); u.stuck = 0; this.emit({ t: 'calm', id: u.id }); this.wait(u, 0.3); return; }   // 멀어졌거나, 아무리 해도 닿지 못하면 접는다
   }
   if (this.dodge(u)) return;
-  if (u.skills.length && u.gcd <= 0 && this.enemySkill(u, allies)) { u.owe = false; u.actT = this.t + (u.casting ? u.casting.dur : 0); return; }
-  var v = this.pickTarget(u, allies), save = (u.role === 'boss' || u.std === 'h') && DS.BAL && DS.BAL.bossCast && this.bossSave(u);      // 2.9.1 마지막 물결의 이름 잃은 영웅도 기술을 아껴 쓴다
+  if (u.skills.length && u.gcd <= 0 && this.enemySkill(u, allies)) {
+    u.owe = false; u.actT = this.t + (u.casting ? u.casting.dur : 0);
+    if (u.role !== 'boss') u.skills.forEach(function (id) { var S = SK[id]; if (S && S.mcd && u.cd[id] === S.cd) u.cd[id] = S.mcd; });      // 2.14.0: 보통 몬스터는 제 기술을 더 드물게 (mcd. 보스가 같은 기술을 쓸 때는 cd 그대로)
+    return;
+  }
+  var mob = u.role !== 'boss' && u.std !== 'h' && u.skills.length && u.gcd <= 1 && !(DS.BAL && DS.BAL.mobCast === 0);      // 2.14.0: 보통 몬스터도 쓸 기술이 있으면 게이지를 모은다 (평타 값 40 을 넘는 기술이 영영 안 나가던 것)
+  var v = this.pickTarget(u, allies), save = (u.role === 'boss' || u.std === 'h' || mob) && DS.BAL && DS.BAL.bossCast && this.bossSave(u);      // 2.9.1 마지막 물결의 이름 잃은 영웅도 기술을 아껴 쓴다
   if (v) this.engage(u, v, 1, this.reach(u), function () { if (save) { this.wait(u, 0.2); return true; } if (u.gauge >= this.atkCost(u)) { u.owe = true; u.actT = this.t; } return this.attack(u, v); });
   else this.wait(u, 0.3);
 };

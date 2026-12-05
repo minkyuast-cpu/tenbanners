@@ -83,6 +83,141 @@ function hellhoundP(g, pose, step) {
   part(g, function (g) { poly(g, [hx - 4, hy - 6, hx - 7, hy - 13, hx - 1, hy - 7.6]); }, m('#2a2030'), { sd: 0.6 });
   dot(g, hx + 13, hy + 2, pa > 0 ? 2.4 : 1.2, css(m('#ff9a3c'), 0.8));
 }
+// ═════════ 2.14.0 새 몬스터 열여섯 (같은 64 단위 상자) ═════════
+function boarP(g, pose, step) {      // 들돼지: 낮고 굵은 몸 · 등의 갈기 · 엄니
+  var a = m('#8a5a3c'), d = m('#55331f'), b = m('#c49a6e'), pa = pA(pose), i;
+  curve(g, 11, 41, 5, 38, 8.6, 32, css(d), 1.5);
+  [[19, step === 1 ? 2 : 0], [37, step === 2 ? 2 : 0]].forEach(function (L) { part(g, cap(L[0], 48, L[0] - 0.6, 59 - L[1], 2.8), sh1(a), { sd: 0.8 }); });
+  g.save(); g.translate(pa * 3, pose === 'hit' ? 1 : 0);
+  for (i = 0; i < 7; i++) part(g, function (g) { var x = 14 + i * 4.6, y = 32 - Math.sin((i + 0.6) / 7 * 3.14) * 4.6; poly(g, [x - 2.4, y + 4, x + 0.4, y - 5 - (i % 2) * 1.6, x + 3, y + 4]); }, d, { sd: 0.5, hl: 0 });
+  part(g, function (g) { blob(g, [9, 44, 12, 33, 25, 28.6, 39, 29.6, 48, 36, 48, 47, 39, 53.4, 19, 53.4]); }, a, { sd: 4.4, gl: function (g) { E(g, 21, 34, 4, 1.2, -0.2); } });
+  part(g, function (g) { blob(g, [18, 49, 29, 46.6, 40, 48, 37, 52.6, 22, 52.8]); }, b, { sd: 1, hl: 0 });
+  g.restore();
+  [[24, step === 2 ? 2 : 0], [42, step === 1 ? 2 : 0]].forEach(function (L) { part(g, cap(L[0] + pa * 3, 48, L[0] + pa * 3 + 0.4, 59 - L[1], 3), a, { sd: 1 }); part(g, el(L[0] + pa * 3 + 0.8, 60.2 - L[1], 3.2, 1.6), d, { sd: 0.4 }); });
+  var hx = 48 + pa * 5, hy = 41 + (pose === 'hit' ? 1 : 0) + pa * 1.6;
+  part(g, function (g) { poly(g, [hx - 6, hy - 8, hx - 8.6, hy - 15, hx - 1.6, hy - 9.6]); }, d, { sd: 0.7 });
+  part(g, function (g) { blob(g, [hx - 10, hy - 2, hx - 6, hy - 9, hx + 3, hy - 9, hx + 9, hy - 3, hx + 9, hy + 5, hx + 2, hy + 9, hx - 7, hy + 7]); }, a, { sd: 2.6, hl: 0.7 });
+  part(g, el(hx + 9.4, hy + 3.4, 4.4, 3.8), b, { sd: 1 }); dot(g, hx + 9, hy + 2.6, 0.8, '#2a2030'); dot(g, hx + 11.6, hy + 3.4, 0.8, '#2a2030');
+  part(g, function (g) { g.moveTo(hx + 3, hy + 6.6); g.quadraticCurveTo(hx + 4, hy + 0.6, hx + 8, hy - 3.6); g.quadraticCurveTo(hx + 7.4, hy + 2, hx + 6.4, hy + 7); g.closePath(); }, m('#f6efd8'), { sd: 0.5, hl: 0, ln: 0.6 });
+  line(g, [hx - 3, hy - 5.6, hx + 2.6, hy - 3.4], css(ink(a)), 1.1);
+  eye(g, hx + 0.6, hy - 1.8, 1.5, pa > 0 ? '#ff6a4a' : '#ffd24a', true);
+}
+function gobRiderP(g, pose, step) {      // 늑대 탄 고블린: 갈색 늑대 등에 작은 고블린 (창 대신 굽은 칼)
+  KT.quad(g, { a: '#7a624e', A: '#4e3c2e', b: '#b8a084', x: '#ffd24a' }, {}, pose, step);
+  part(g, function (g) { RR(g, 22, 31, 14, 5.4, 2); }, m('#b8404c'), { sd: 0.8 });      // 안장 깔개
+  B3.rider(g, { head: 'goblin', body: 'tunic', items: ['sword'], pal: { a: '#5a4a7a', A: '#3a2e56', s: '#7aa860', S: '#4a7a40', b: '#d8b450' }, cls: 'cav', tier: 1, sx: 'm', pose: pose, step: 0 }, 28, 34.6, 0.66);
+}
+function gustP(g, pose) {      // 돌개바람: 위가 넓은 회오리 · 감긴 바람 줄 · 휘말린 잎
+  var c = m('#a8dcc0'), w = m('#f2fff6'), d = m('#3e8a6a'), pa = pA(pose), ln = pa * 3, i;
+  dot(g, 32, 36, 21, 'rgba(180,240,205,.15)');
+  part(g, function (g) { g.moveTo(31, 61.4); g.quadraticCurveTo(25, 54, 24, 46); g.quadraticCurveTo(15, 40, 13 + ln, 28); g.quadraticCurveTo(7 + ln, 14, 22 + ln, 9); g.quadraticCurveTo(36 + ln, 4, 50 + ln, 10); g.quadraticCurveTo(58 + ln, 16, 52 + ln, 28); g.quadraticCurveTo(48, 40, 41, 46); g.quadraticCurveTo(40, 55, 34, 61.4); g.closePath(); }, c, { sd: 4.4, hl: 1.2 });
+  [[14 + ln, 17, 32 + ln, 23, 51 + ln, 15, 1.5], [16 + ln * 0.6, 30, 32 + ln * 0.6, 36, 48 + ln * 0.6, 29, 1.3], [24, 43, 32, 47.6, 41, 42.6, 1.1], [27, 52, 32, 55, 37, 52, 0.9]].forEach(function (q) { curve(g, q[0], q[1], q[2], q[3], q[4], q[5], css(w, 0.95), q[6]); });
+  curve(g, 12 + ln, 22, 8 + ln, 12, 20 + ln, 7, css(d, 0.7), 1); curve(g, 52 + ln, 24, 57 + ln, 14, 46 + ln, 8, css(d, 0.7), 1);
+  eye(g, 27 + ln, 20, 2.3, '#1e4a3a', false); eye(g, 38 + ln, 19.6, 2.1, '#1e4a3a', false);
+  if (pa > 0 || pose === 'cast') part(g, el(33 + ln, 26.6, 2.2, 2.8), '#1e4a3a', { sd: 0, hl: 0, ln: 0.5 }); else curve(g, 30 + ln, 25.6, 33 + ln, 27.4, 36 + ln, 25.4, css(d), 0.9);
+  [[9, 44, 0.5], [55, 38, -0.7], [50, 54, 0.9], [14, 56, -0.4]].forEach(function (q, i) { g.save(); g.translate(q[0], q[1]); g.rotate(q[2]); part(g, function (g) { g.moveTo(-3, 0); g.quadraticCurveTo(0, -2.6, 3, 0); g.quadraticCurveTo(0, 2.6, -3, 0); g.closePath(); }, m(i & 1 ? '#c8a040' : '#6aa84a'), { sd: 0, hl: 0, ln: 0.5 }); g.restore(); });
+}
+function crabP(g, pose, step) {      // 가시 게: 넓적한 등딱지 · 가시 · 큰 집게 둘 · 자루눈 (숨으면 눈과 집게를 접는다)
+  var a = m('#d0603a'), d = m('#8a3320'), b = m('#f4d2a4'), pa = pA(pose), hide = pose === 'cast', i;
+  for (i = 0; i < 3; i++) { var up = (step === 1 && i !== 1) || (step === 2 && i === 1) ? 1.4 : 0; line(g, [19 + i * 3, 52, 11 + i * 2, 54 - up, 8 + i * 3.4, 60.6 - up], css(d), 1.9); line(g, [45 - i * 3, 52, 53 - i * 2, 54 - up, 56 - i * 3.4, 60.6 - up], css(sh1(a)), 1.9); }
+  if (!hide) { line(g, [27, 34, 26, 26], css(d), 1.5); line(g, [37, 34, 38, 26], css(d), 1.5); part(g, circ(26, 24.6, 3), b, { sd: 0.8 }); part(g, circ(38, 24.6, 3), b, { sd: 0.8 }); dot(g, 26.6, 24.6, 1.4, '#2a2030'); dot(g, 38.6, 24.6, 1.4, '#2a2030'); }
+  [[-1, 14], [1, 50]].forEach(function (c) {
+    var s = c[0], bx = c[1], cx = hide ? 32 + s * 13 : 32 + s * (23 + pa * 2), cy = hide ? 47 : 33 - pa * 3 - (s > 0 ? 2 : 0);
+    part(g, cap(bx, 46, cx - s * 2, cy + 5, 2.4), d, { sd: 0.8 });
+    part(g, function (g) { g.moveTo(cx - s * 5, cy + 6); g.quadraticCurveTo(cx - s * 8, cy - 4, cx - s * 1, cy - 9); g.quadraticCurveTo(cx + s * 5, cy - 10, cx + s * 6, cy - 3); g.lineTo(cx + s * 1.6, cy - 2.6); g.lineTo(cx + s * 5, cy + 2); g.quadraticCurveTo(cx + s * 1, cy + 8, cx - s * 5, cy + 6); g.closePath(); }, a, { sd: 1.8, gl: function (g) { E(g, cx - s * 3, cy - 3, 1.4, 1, 0.4); } });
+  });
+  part(g, function (g) { blob(g, [10, 50, 13, 40, 23, 33.6, 41, 33.6, 51, 40, 54, 50, 45, 56.4, 19, 56.4]); }, a, { sd: 4.2, gl: function (g) { E(g, 22, 39, 4, 1.4, -0.3); } });
+  part(g, function (g) { blob(g, [18, 52, 32, 49.6, 46, 52, 42, 56, 22, 56]); }, b, { sd: 1, hl: 0 });
+  [[17, 39, -0.5], [25, 34.4, -0.2], [32, 33, 0], [39, 34.4, 0.2], [47, 39, 0.5]].forEach(function (q) { part(g, function (g) { poly(g, [q[0] - 2.6, q[1] + 2.6, q[0] + q[2] * 5, q[1] - 6.4, q[0] + 2.6, q[1] + 2.6]); }, b, { sd: 0.5, hl: 0, ln: 0.6 }); });
+  if (hide) { curve(g, 20, 46, 32, 43.6, 44, 46, css(ink(a)), 1); dot(g, 32, 44, 19, 'rgba(255,220,160,.16)'); }
+  else curve(g, 28, 46, 32, 47.6, 36, 46, css(ink(a)), 0.9);
+}
+function springP(g, pose) {      // 샘 정령: 물웅덩이에서 솟은 물방울 · 머리의 연잎과 꽃
+  var a = m('#4fc4c0'), d = m('#2a8a94'), l = m('#e2fbf8'), pa = pA(pose), cast = pose === 'cast', i;
+  part(g, el(32, 58.6, 21, 4.2), m('#8ad8e0'), { sd: 0.8, hl: 0 }); g.beginPath(); E(g, 32, 58.6, 14, 2.4); g.lineWidth = 0.8; g.strokeStyle = css(l, 0.9); g.stroke();
+  if (cast) { g.beginPath(); E(g, 32, 58.6, 26, 5.2); g.lineWidth = 1; g.strokeStyle = css(l, 0.8); g.stroke(); }
+  part(g, cap(22, 42, 13 - pa * 2, 36 - pa * 5 - (cast ? 6 : 0), 2.6), a, { sd: 1 }); part(g, circ(12.6 - pa * 2, 34.6 - pa * 5 - (cast ? 6 : 0), 3), l, { sd: 0.8 });
+  part(g, cap(42, 42, 51 + pa * 3, 36 - pa * 5 - (cast ? 6 : 0), 2.6), a, { sd: 1 }); part(g, circ(51.6 + pa * 3, 34.6 - pa * 5 - (cast ? 6 : 0), 3), l, { sd: 0.8 });
+  part(g, function (g) { g.moveTo(32, 12); g.quadraticCurveTo(46, 28, 46, 42); g.quadraticCurveTo(46, 57, 32, 57.6); g.quadraticCurveTo(18, 57, 18, 42); g.quadraticCurveTo(18, 28, 32, 12); g.closePath(); }, a, { sd: 4.6, hl: 1.2, gl: function (g) { E(g, 25, 34, 2.2, 5, 0.3); } });
+  part(g, function (g) { blob(g, [24, 50, 32, 46, 40, 50, 37, 55, 27, 55]); }, lt(a, 0.3), { sd: 0.8, hl: 0 });
+  eye(g, 28, 39, 2.2, '#16485a', false); eye(g, 37, 38.8, 2, '#16485a', false);
+  curve(g, 29.6, 45, 32.6, 47 + (pa < 0 ? -2 : 0), 35.6, 45, css(d), 0.9);
+  part(g, function (g) { g.moveTo(32, 15); g.quadraticCurveTo(20, 8, 15, 15); g.quadraticCurveTo(22, 21, 32, 15); g.closePath(); }, m('#5aa84a'), { sd: 1, gl: function (g) { E(g, 22, 13.6, 2.4, 0.8, 0.2); } });
+  part(g, function (g) { g.moveTo(32, 15); g.quadraticCurveTo(43, 9, 47, 16); g.quadraticCurveTo(40, 21, 32, 15); g.closePath(); }, m('#4a9440'), { sd: 1 });
+  for (i = 0; i < 5; i++) { var q = -1.57 + (i - 2) * 0.62; part(g, el(32 + Math.cos(q) * 3.4, 11 + Math.sin(q) * 3.4, 2.2, 1.5), m('#ffb0cc'), { sd: 0, hl: 0, ln: 0.4 }); }
+  dot(g, 32, 11.6, 1.5, css(m('#fff0a0')));
+  [[10, 48], [54, 46], [48, 24]].forEach(function (p) { dot(g, p[0], p[1], 1.3, css(l, 0.9)); });
+}
+function leechP(g, pose, step) {      // 늪 거머리: 일어선 굵은 몸 · 마디 · 둥근 이빨 입
+  var a = m('#a63e5c'), d = m('#5a1c30'), b = m('#eaa8b0'), pa = pA(pose), hx = 43 + pa * 5, hy = 26 - pa * 2 + (pose === 'hit' ? 4 : 0), w = step ? 1 : 0, i;
+  part(g, el(29, 60, 21, 3.2), m('#4e6238'), { sd: 0.6, hl: 0 });
+  part(g, function (g) { g.moveTo(7, 60); g.quadraticCurveTo(6, 49, 18, 46 - w); g.quadraticCurveTo(28, 45, 30, 38); g.quadraticCurveTo(31, 24, hx - 6, hy - 9); g.quadraticCurveTo(hx + 5, hy - 13, hx + 10, hy - 3); g.quadraticCurveTo(hx + 12, hy + 8, 48, 44); g.quadraticCurveTo(46, 58, 34, 60.6); g.quadraticCurveTo(20, 62, 7, 60); g.closePath(); }, a, { sd: 4, gl: function (g) { E(g, 35, 33, 1.6, 5, 0.2); } });
+  part(g, function (g) { g.moveTo(40, 58); g.quadraticCurveTo(46, 50, 46, 42); g.quadraticCurveTo(hx + 8, hy + 12, hx + 7, hy + 6); g.quadraticCurveTo(42, 38, 41, 46); g.quadraticCurveTo(40, 54, 34, 58.6); g.closePath(); }, b, { sd: 0.8, hl: 0 });
+  [[12, 50, 15, 58], [20, 46.6, 22, 59], [30, 42, 39, 44], [31, 35, 41, 37], [33, 28, 42, 30.6]].forEach(function (l) { curve(g, l[0], l[1], (l[0] + l[2]) / 2 + 1, (l[1] + l[3]) / 2 - 1.6, l[2], l[3], css(d, 0.75), 0.8); });
+  part(g, el(hx + 5, hy - 1, 5.2, 5.8), '#2a0d16', { sd: 0, hl: 0, ln: 0.8 });
+  for (i = 0; i < 8; i++) { var q = i / 8 * 6.2832; part(g, function (g) { var x = hx + 5 + Math.cos(q) * 4.6, y = hy - 1 + Math.sin(q) * 5.2; poly(g, [x - Math.sin(q) * 1.1, y + Math.cos(q) * 1.1, x - Math.cos(q) * 2.6, y - Math.sin(q) * 2.6, x + Math.sin(q) * 1.1, y - Math.cos(q) * 1.1]); }, m('#f6efd8'), { sd: 0, hl: 0, ln: 0.4 }); }
+  if (pa > 0) dot(g, hx + 5, hy - 1, 2, css(m('#e0525e')));
+  dot(g, hx - 2.6, hy - 8.4, 1, css(m('#ffd24a'))); dot(g, hx + 1.6, hy - 10, 1, css(m('#ffd24a')));
+}
+function mistFakeP(g, pose) {      // 안개 허깨비: 뭉게뭉게 흩어지는 보랏빛 안개 · 웃는 흰 탈
+  var c = m('#c4b2ea'), w = m('#f4eefc'), d = m('#7a62b0'), pa = pA(pose), dy = pose === 'hit' ? 2 : 0;
+  dot(g, 32, 38, 22, 'rgba(200,180,240,.14)');
+  [[15, 53, 6.4], [49, 51, 7], [32, 57, 6], [11, 40, 4], [54, 37, 4.4]].forEach(function (p) { part(g, circ(p[0], p[1], p[2]), lt(c, 0.2), { sd: 1.2, hl: 0, ln: 0.6 }); });
+  part(g, function (g) { blob(g, [14, 46, 12, 32, 18, 18, 32, 11, 46, 17, 52, 31, 50, 46, 42, 54, 32, 51, 23, 54.6]); }, c, { sd: 4.4, hl: 1.2 });
+  part(g, cap(46, 36, 54 + pa * 3, 30 - pa * 4, 2.6), c, { sd: 1 }); part(g, cap(18, 36, 10 - pa * 2, 31 - pa * 3, 2.6), c, { sd: 1 });
+  part(g, function (g) { g.moveTo(22, 22 + dy); g.quadraticCurveTo(22, 14 + dy, 32, 14 + dy); g.quadraticCurveTo(42, 14 + dy, 42, 22 + dy); g.quadraticCurveTo(42, 37 + dy, 32, 40 + dy); g.quadraticCurveTo(22, 37 + dy, 22, 22 + dy); g.closePath(); }, w, { sd: 1.6, gl: function (g) { E(g, 26.6, 19 + dy, 2, 1, -0.4); } });
+  [[27, 1], [37, -1]].forEach(function (e) { part(g, function (g) { g.moveTo(e[0] - 3, 24.6 + dy); g.quadraticCurveTo(e[0], 20.6 + dy, e[0] + 3, 24.6 + dy); g.quadraticCurveTo(e[0], 23 + dy, e[0] - 3, 24.6 + dy); g.closePath(); }, '#2a1a40', { sd: 0, hl: 0, ln: 0.5 }); });
+  part(g, function (g) { g.moveTo(26, 30 + dy); g.quadraticCurveTo(32, 37 + dy, 38, 30 + dy); g.quadraticCurveTo(32, 33 + dy, 26, 30 + dy); g.closePath(); }, '#2a1a40', { sd: 0, hl: 0, ln: 0.5 });
+  dot(g, 24.6, 29 + dy, 1.7, css(m('#ff8ab0'), 0.9)); dot(g, 39.4, 29 + dy, 1.7, css(m('#ff8ab0'), 0.9));
+  curve(g, 22, 22 + dy, 14, 20, 12, 26, css(d), 0.9); curve(g, 42, 22 + dy, 50, 20, 52, 26, css(d), 0.9);
+  if (pose === 'cast') { g.beginPath(); E(g, 32, 27, 17, 17); g.lineWidth = 1; g.strokeStyle = css(m('#ff8ab0'), 0.7); g.stroke(); }
+}
+function spireEyeP(g, pose) {      // 첨탑의 눈: 박쥐 날개 달린 큰 눈알 · 세로 눈동자 · 꼬리
+  var a = m('#5a2a6a'), d = m('#32143e'), w = m('#f2ead8'), ir = m(pose === 'cast' || pose === 'atk' ? '#ff5a4a' : '#e0408a'), pa = pA(pose), dy = pose === 'hit' ? 2 : 0;
+  B3.membrane(g, d, 26, 34 + dy, 0.92, true);
+  g.save(); g.translate(64, 0); g.scale(-1, 1); B3.membrane(g, a, 28, 33 + dy, 0.92, false); g.restore();
+  B3.membrane(g, a, 28, 33 + dy, 0.92, false);
+  curve(g, 32, 46 + dy, 27, 54, 33, 60, css(d), 2.2); part(g, function (g) { poly(g, [33, 60, 29.6, 62.6, 36, 62.4]); }, d, { sd: 0.4 });
+  part(g, circ(32, 34 + dy, 14), a, { sd: 3.6 });
+  part(g, circ(33, 34.6 + dy, 10.6), w, { sd: 2, gl: function (g) { E(g, 28, 29 + dy, 2.6, 1.6, -0.6); } });
+  [[24, 30, 27, 33], [41, 29, 38.6, 32.6], [25, 41, 28, 38.6], [41, 41, 38.6, 38.6]].forEach(function (l) { line(g, [l[0], l[1] + dy, l[2], l[3] + dy], css(m('#c0525e'), 0.8), 0.6); });
+  dot(g, 34 + pa * 1.6, 34.6 + dy, 8, css(ir, 0.3)); part(g, circ(34 + pa * 1.6, 34.6 + dy, 5.8), ir, { sd: 1.4, hl: 0 });
+  part(g, el(34 + pa * 1.6, 34.6 + dy, 1.6, 4.6), '#1a0a1e', { sd: 0, hl: 0, ln: 0 }); dot(g, 32.4 + pa * 1.6, 32.4 + dy, 1.2, 'rgba(255,250,240,.9)');
+  part(g, function (g) { g.moveTo(18, 33 + dy); g.quadraticCurveTo(19, 20 + dy, 32, 20 + dy); g.quadraticCurveTo(45, 20 + dy, 46, 33 + dy); g.quadraticCurveTo(40, 25 + dy, 33, 25 + dy); g.quadraticCurveTo(24, 25 + dy, 18, 33 + dy); g.closePath(); }, d, { sd: 1 });
+  if (pose === 'cast') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (q) { line(g, [34 + q[0] * 9, 34.6 + q[1] * 9, 34 + q[0] * 26, 34.6 + q[1] * 26], css(m('#ff8a7a'), 0.75), 1.6); });
+}
+function iceThornP(g, pose, step) {      // 서리 가시: 얼음 수정이 고슴도치처럼 돋은 낮은 몸 · 가시 사이의 푸른 눈
+  var a = m('#7ab8e0'), d = m('#3a6aa0'), w = m('#f0fbff'), pa = pA(pose), up = pose === 'cast' ? 4 : pa > 0 ? 2 : 0, sh = step ? 0.6 : 0;
+  part(g, el(32, 60, 22, 3.4), m('#bfe4f4'), { sd: 0.6, hl: 0 });
+  [[12, 50, 2, 30, -0.5, 1], [20, 46, 13, 15, -0.28, 0], [32, 44, 32, 4, 0, 1], [44, 46, 51, 15, 0.28, 0], [52, 50, 62, 31, 0.5, 1]].forEach(function (s, i) {
+    var tx = s[2] + (s[2] - 32) * up * 0.05, ty = s[3] - up - (i === 2 ? sh : 0), bw = 6.4;
+    part(g, function (g) { poly(g, [s[0] - bw, s[1] + 4, tx, ty, s[0] + bw, s[1] + 4]); }, s[5] ? a : lt(a, 0.18), { sd: 2, hl: 0.9 });
+    line(g, [s[0] - 1.6, s[1] + 2, tx, ty], css(w, 0.9), 0.9);
+  });
+  part(g, function (g) { blob(g, [11, 56, 13, 46, 22, 40, 42, 40, 51, 46, 53, 56, 44, 60.6, 20, 60.6]); }, d, { sd: 3.6, gl: function (g) { E(g, 22, 45, 3.6, 1.2, -0.3); } });
+  [[19, 50, 24, 43, 28, 51], [36, 51, 40, 43, 45, 50]].forEach(function (q) { part(g, function (g) { poly(g, q); }, lt(a, 0.3), { sd: 0.6, hl: 0, ln: 0.6 }); });
+  dot(g, 27, 51, 3.6, css(w, 0.3)); dot(g, 37, 51, 3.6, css(w, 0.3)); dot(g, 27, 51, 1.7, css(m('#eaffff'))); dot(g, 37, 51, 1.7, css(m('#eaffff')));
+  line(g, [24, 47.4, 29.6, 48.8], css(ink(d)), 1); line(g, [40, 47.4, 34.4, 48.8], css(ink(d)), 1);
+  if (pose === 'cast') { g.beginPath(); E(g, 32, 58, 29, 5); g.lineWidth = 1.2; g.strokeStyle = css(w, 0.85); g.stroke(); }
+}
+function magmaP(g, pose, step) {      // 용암 덩이: 검게 굳은 겉 · 벌어진 틈의 불빛 · 머리의 불 · 발밑에 흐르는 용암
+  var c = m('#4a2c28'), d = m('#2a1614'), f = m('#ff9a3c'), y = m('#fff0a0'), sq = step ? 1.05 : pose === 'atk' ? 0.92 : pose === 'hit' ? 1.1 : 1, i;
+  part(g, el(32, 60.4, 23, 3.4), m('#e0603a'), { sd: 0.6, hl: 0 }); part(g, el(30, 60.2, 12, 1.6), f, { sd: 0, hl: 0, ln: 0 });
+  for (i = 0; i < 4; i++) part(g, function (g) { var x = 22 + i * 6.6, h = 9 + (i % 2) * 5; g.moveTo(x - 3, 30); g.quadraticCurveTo(x - 3.6, 30 - h * 0.6, x + 0.6, 30 - h); g.quadraticCurveTo(x + 4, 30 - h * 0.5, x + 3.4, 30); g.closePath(); }, i % 2 ? f : m('#e0603a'), { sd: 0.8, hl: 0 });
+  g.save(); g.translate(32, 61); g.scale(sq, 2 - sq); g.translate(-32, -61);
+  part(g, function (g) { blob(g, [10, 58, 10, 44, 18, 33, 31, 27.6, 45, 32, 54, 44, 54, 58, 32, 61.4]); }, c, { sd: 4.6, hl: 0.5 });
+  [[15, 52, 21, 47, 19, 40, 25, 35], [48, 54, 44, 48, 48, 42, 43, 36], [27, 59, 31, 54, 28, 49], [36, 59, 39, 54, 37, 50], [30, 33, 33, 37, 31, 40]].forEach(function (l) { line(g, l, css(f), 1.9); line(g, l, css(y), 0.7); });
+  dot(g, 27, 44, 4.4, css(f, 0.35)); dot(g, 39, 43.6, 4.2, css(f, 0.35));
+  part(g, function (g) { poly(g, [23.6, 42, 30, 44.6, 24.6, 46.6]); }, y, { sd: 0, hl: 0, ln: 0.6 }); part(g, function (g) { poly(g, [42.4, 41.6, 36, 44.4, 41.4, 46.4]); }, y, { sd: 0, hl: 0, ln: 0.6 });
+  part(g, function (g) { g.moveTo(26, 51); g.lineTo(29, 53.6); g.lineTo(32, 51); g.lineTo(35, 53.6); g.lineTo(38, 51); g.lineTo(36, 55.6); g.lineTo(28, 55.6); g.closePath(); }, f, { sd: 0, hl: 0, ln: 0.6 });
+  g.restore();
+  [[12, 28], [52, 24], [46, 14]].forEach(function (p, i) { dot(g, p[0], p[1], 1.5 - i * 0.2, css(i ? f : y, 0.85)); });
+}
+function ashGiantP(g, pose, step) {      // 재 거인: 잿빛 큰 몸 · 불 틈 · 머리 위 연기
+  KT.brute(g, { a: '#77707a', A: '#3c363e', b: '#8a3a2a', x: '#ffb347' }, { head: 'obs', lava: 1, glow: 1, lump: 1, cuff: '#3c363e' }, pose, step);
+  [[30, 6, 4.4], [37, 1.6, 3.4], [25, 0.6, 2.6]].forEach(function (p, i) { part(g, circ(p[0], p[1], p[2]), m(i ? '#b8b2bc' : '#9a949e'), { sd: 0.8, hl: 0, ln: 0.5 }); });
+  [[14, 30], [52, 26], [48, 56], [12, 54]].forEach(function (p, i) { dot(g, p[0], p[1], 1.2, css(m(i & 1 ? '#ffb347' : '#d8d2dc'), 0.85)); });
+}
 // 사람형: 새 그림의 사람 몸에 덧그림
 var MON5 = {
   boomer: { draw16: boomerP },
@@ -101,10 +236,24 @@ var MON5 = {
     function (g, pose) { var pa = pose === 'cast' || pose === 'atk' ? 1 : 0; line(g, [44, 18, 47, 12, 45, 9, 49, 3], css(m('#fff0a0'), 0.6 + pa * 0.4), 1.1); line(g, [44, 18, 47, 12, 45, 9, 49, 3], css(m('#ffffff')), 0.4); dot(g, 49, 3, 1.6 + pa, 'rgba(255,240,160,.5)'); }) },
   banshee: { draw16: function (g, p) { KT.specter(g, { a: '#d8dcec', A: '#9aa2c0', x: '#7a2a4a', z: '#3a2a4a' }, p); part(g, function (g) { g.moveTo(16, 20); g.quadraticCurveTo(8, 34, 10, 52); g.quadraticCurveTo(14, 42, 18, 36); g.quadraticCurveTo(16, 28, 20, 22); g.closePath(); }, m('#b8b0d0'), { sd: 1.4 }); part(g, el(34, 28.6, 2.4, p === 'cast' || p === 'atk' ? 3.4 : 1.6), '#2a1a2a', { sd: 0, hl: 0, ln: 0.5 }); } },
   cultist: { draw16: humD({ head: 'darkhood', body: 'robe', items: ['sstaff'], pal: { a: '#6a1e1e', A: '#3e1010', x: '#ffb347', z: '#1a0e0e', b: '#ff9a3c' }, cls: 'sha', tier: 4, sx: 'm' },
-    function (g, pose) { [[44, 14], [47, 9], [43, 6]].forEach(function (q, i) { dot(g, q[0], q[1], 1.6 - i * 0.3 + (pose === 'cast' ? 0.6 : 0), css(m(i ? '#ff9a3c' : '#ffd24a'), 0.85)); }); }) }
+    function (g, pose) { [[44, 14], [47, 9], [43, 6]].forEach(function (q, i) { dot(g, q[0], q[1], 1.6 - i * 0.3 + (pose === 'cast' ? 0.6 : 0), css(m(i ? '#ff9a3c' : '#ffd24a'), 0.85)); }); }) },
+  // ── 2.14.0 ──
+  boar: { draw16: boarP }, gobRider: { draw16: gobRiderP }, gust: { draw16: gustP }, crab: { draw16: crabP }, spring: { draw16: springP }, leech: { draw16: leechP },
+  mistFake: { draw16: mistFakeP }, spireEye: { draw16: spireEyeP }, iceThorn: { draw16: iceThornP }, magma: { draw16: magmaP }, ashGiant: { draw16: ashGiantP },
+  rockOrc: { draw16: humD({ head: 'orc', body: 'tunic', items: [], pal: { a: '#a89068', A: '#74603e', s: '#5a8a50', S: '#3a6a3a', b: '#4a3428', B: '#4a3428' }, cls: 'arc', tier: 2, sx: 'm' },
+    function (g, pose) { var pa = pA(pose), x = 45 + pa * 5, y = 20 - pa * 7; part(g, function (g) { blob(g, [x - 6.6, y + 1, x - 4, y - 6, x + 3, y - 7, x + 7, y - 1.6, x + 5, y + 5.4, x - 3, y + 6]); }, m('#9a968e'), { sd: 2, gl: function (g) { E(g, x - 2, y - 3, 1.8, 1, -0.4); } }); line(g, [x - 1, y - 3, x + 2, y, x + 1, y + 3], css(m('#5e5a54')), 0.7); part(g, el(24, 47, 4.4, 3.6), m('#5a4030'), { sd: 0.8 }); dot(g, 23, 44.6, 1.6, css(m('#9a968e'))); dot(g, 26, 44.4, 1.4, css(m('#8a867e'))); }) },
+  boneCaller: { draw16: humD({ head: 'darkhood', body: 'robe', items: ['sstaff', 'beads'], pal: { a: '#ddd6c2', A: '#a59e88', x: '#7dffb0', z: '#16201c', b: '#5a6a4a', c: '#7dffb0' }, cls: 'mag', tier: 3, sx: 'm' },
+    function (g, pose) { var gl = pose === 'cast' ? 1 : 0; [[13, 50, 0.5], [51, 54, -0.6]].forEach(function (b) { g.save(); g.translate(b[0], b[1] - gl * 4); g.rotate(b[2]); line(g, [-4, 0, 4, 0], css(m('#efe8d4')), 2); dot(g, -4.4, -1, 1.4, css(m('#efe8d4'))); dot(g, -4.4, 1, 1.4, css(m('#efe8d4'))); dot(g, 4.4, -1, 1.4, css(m('#efe8d4'))); dot(g, 4.4, 1, 1.4, css(m('#efe8d4'))); g.restore(); }); if (gl) dot(g, 32, 58, 16, 'rgba(125,255,176,.18)'); }) },
+  pirate: { draw16: humD({ head: 'tricorn', body: 'tunic', items: ['trident', 'scarf'], pal: { a: '#b23a3e', A: '#742228', h: '#2a2430', H: '#16121c', b: '#e8c45a', q: '#f1ead9' }, cls: 'mar', tier: 3, sx: 'm' },
+    function (g) { part(g, function (g) { RR(g, 33.6, 21.6, 4.6, 3.4, 1); }, '#16121c', { sd: 0, hl: 0, ln: 0.5 }); line(g, [28, 19.6, 40, 22.6], '#16121c', 0.8); }) },
+  sandMage: { draw16: humD({ head: 'veil', body: 'robe', items: ['staff', 'cape'], pal: { a: '#e2c688', A: '#b08e50', q: '#c8703a', Q: '#8a4a26', c: '#7fe3ff', b: '#7a5a34', h: '#f1ead9' }, cls: 'mag', tier: 3, sx: 'm', faded: true },
+    function (g, pose) { var k = pose === 'cast' ? 1 : 0; [[10, 56, 3], [18, 59, 2.2], [50, 57, 2.8], [56, 52, 2], [8, 46 - k * 6, 1.6], [54, 40 - k * 6, 1.6]].forEach(function (p) { dot(g, p[0], p[1], p[2], css(m('#e8d49a'), 0.6)); }); curve(g, 6, 58, 20, 52 - k * 4, 34, 60, css(m('#f4e6b8'), 0.75), 1.2); curve(g, 30, 60, 46, 53 - k * 4, 58, 58, css(m('#f4e6b8'), 0.75), 1.2); }) },
+  emberSeer: { draw16: humD({ head: 'mask', body: 'robe', items: ['orb', 'beads'], pal: { a: '#3e3238', A: '#231a20', x: '#f4ead2', b: '#ff9a3c', c: '#ff9a3c', C: '#ffd24a', h: '#231a20' }, cls: 'mag', tier: 4, sx: 'f' },
+    function (g, pose) { var k = pose === 'cast' || pose === 'atk' ? 1 : 0; [[24, 11, -0.5, '#e0603a'], [30, 8.6, -0.1, '#ff9a3c'], [36, 10, 0.3, '#ffd24a']].forEach(function (f) { g.save(); g.translate(f[0], f[1]); g.rotate(f[2]); part(g, function (g) { g.moveTo(-1.6, 2); g.quadraticCurveTo(-2.6, -6, 0, -11 - k * 2); g.quadraticCurveTo(2.6, -6, 1.6, 2); g.closePath(); }, m(f[3]), { sd: 0.6, hl: 0 }); g.restore(); }); [[12, 20], [52, 12], [56, 34], [8, 40]].forEach(function (q, i) { dot(g, q[0], q[1] + k * 3, 1.5 - (i & 1) * 0.4, css(m(i & 1 ? '#ffd24a' : '#ff9a3c'), 0.85)); line(g, [q[0], q[1] + k * 3 - 2, q[0] + 1, q[1] + k * 3 - 6], css(m('#ff9a3c'), 0.5), 0.7); }); }) }
 };
 // 화면이 픽셀 그림으로 바뀌어도(설정 밖 · 시험) 비슷한 옛 몸으로 보이게
-var PX_ALIAS = { boomer: 'imp', bigSlime: 'slime', gobShaman: 'darkMage', skelGuard: 'skeleton', sandworm: 'scorpion', shade: 'darkMage', stormcaller: 'darkMage', toad: 'slime', frostWisp: 'ghost', banshee: 'ghost', cultist: 'darkPriest', hellhound: 'wolf' };
+var PX_ALIAS = { boomer: 'imp', bigSlime: 'slime', gobShaman: 'darkMage', skelGuard: 'skeleton', sandworm: 'scorpion', shade: 'darkMage', stormcaller: 'darkMage', toad: 'slime', frostWisp: 'ghost', banshee: 'ghost', cultist: 'darkPriest', hellhound: 'wolf',
+  boar: 'wolf', gobRider: 'wolf', gust: 'ghost', rockOrc: 'orc', boneCaller: 'darkPriest', crab: 'scorpion', pirate: 'soldier', spring: 'ghost', sandMage: 'darkMage', leech: 'slime', mistFake: 'ghost', spireEye: 'imp', iceThorn: 'iceGolem', magma: 'slime', ashGiant: 'golem', emberSeer: 'darkPriest' };
 if (DS.SPR) for (var pk in PX_ALIAS) if (!DS.SPR[pk] && DS.SPR[PX_ALIAS[pk]]) DS.SPR[pk] = DS.SPR[PX_ALIAS[pk]];
 
 // ═════════ 큰 보스 ═════════

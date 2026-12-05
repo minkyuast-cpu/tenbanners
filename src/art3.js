@@ -265,6 +265,7 @@ function specOf0(name, palKey, dress) {
     if (ty === 'm_spirit') return { kind: 'golem', P: M_GOL[v] || M_GOL[0], grade: gr, gc: gc };
     return null;
   }
+  if (name === 'darkKnight') return { kind: 'cav', S: mx(base, { head: 'horned', body: 'armor', items: ['spear'], pal: HUM.darkKnight[3], cls: 'cav', tier: 4 }), H: { c: '#2c2636', mane: '#b8404c', cloth: '#3a3350', trim: '#b8404c', helm: '#4a4458' } };      // 2.14.0: 암흑기사는 기병 (말을 탄다)
   if (HUM[name]) { var hl = HUM[name]; return { kind: 'human', S: mx(base, { head: hl[0], body: hl[1], items: hl[2], pal: hl[3], cls: name, tier: 3, sx: NPC_SX[name] || base.sx, age: NPC_AGE[name] || base.age }) }; }
   if (DS.artSpec2) return DS.artSpec2(name, palKey, base);
   return null;
