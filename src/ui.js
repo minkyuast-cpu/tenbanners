@@ -2974,6 +2974,7 @@ function lgCard(id, parent) {
       (p.fu ? '<dt>하나가 된 이</dt><dd>' + lgNames(p.fu) + '</dd>' : '') +
       (p.died && !p.fused ? '<dt>사인</dt><dd>' + esc(p.died.why || '전사') + (p.died.at ? ' — ' + esc(p.died.at) : '') + (p.died.nb ? ' <i class="own nmby">' + esc(p.died.nb) + '에게 쓰러졌다</i>' : '') + '</dd>' : '') +
       (!p.alive && R.lw ? '<dt>마지막 말</dt><dd class="lw">「' + esc(R.lw) + '」</dd>' : '') +
+      (!p.alive && DS.funeralDl ? DS.funeralDl(G.save, p.id) : '') +      // 2.16.0: 장례에 온 이 (funeral.js)
       (p.m ? '<dt>전공</dt><dd><span class="schips">' + DS.chip('함께한 전투', String(p.m.b || 0)) + DS.chip('쓰러뜨린 적', String(p.m.k || 0)) + (DS.mercTitle && DS.mercTitle(p.m) ? '<span class="sch tag">「' + esc(DS.mercTitle(p.m)) + '」</span>' : '') + '</span></dd>' : '') + '</dl>';
     var ev = lgEvents().filter(function (e) { return e.who.indexOf(String(p.id)) >= 0; });
     if (ev.length) html += '<h4>기록</h4>' + lgChronHtml(ev, true);

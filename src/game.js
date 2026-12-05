@@ -826,6 +826,7 @@ function linEnd(win) {
 function lineageFlush(cb, mine) {
   if (!mine && $('#stgkeep.rite')) return;      // 2.6.0: 교회의 의식이 열려 있다 — 그 의식이 대기열을 모두 다룬다 (마을에 들어설 때의 나이 소식도 거기에 실린다)
   if (DS.egPassOn && DS.egPassOn(G.save)) { if (cb) cb(); return; }      // 3.3.0: 스무 해 창 동안은 그 창이 다룬다
+  if (DS.funeralWrap) cb = DS.funeralWrap(cb, mine);      // 2.16.0: 맹주 · 가주가 떠났으면 원래 창이 모두 끝난 뒤 장례 장면이 이어진다 (funeral.js)
   var sv = G.save, q = G.lineageQ || [], fin = function () { G.riteBusy = false; if (DS.linVacant && DS.linVacant(sv).length) (DS.linAutoAll(sv) || []).forEach(function (e) { if (e.ev) later(DS.linEvText(sv, e.ev), 4200); }); if (sv.runs && sv.runs.n !== G.runsN) { G.runsN = sv.runs.n; DS.markPois(); } persist(); if (cb) cb(); };      // 2.3.2: 대가 끊겨 깬 시나리오가 사라졌으면 입구 표시 · 목표 줄을 곧바로
   G.lineageQ = [];
   q.filter(function (e) { return e && e.t === 'streak'; }).forEach(function (e) { later(e.text, 5200); }); q = q.filter(function (e) { return !(e && e.t === 'streak'); });      // 나선 방지: 토스트 한 줄
@@ -2088,6 +2089,7 @@ function onEvents(evs) {
         break;
       case 'die':
         u = G.view.vu[e.id] && G.view.vu[e.id].u;
+        if (DS.cutinDie) DS.cutinDie(e, sim);      // 2.16.0: 결정타 · 혼자 남았다 컷인 (화면만 — cutin.js)
         if (u && u.role === 'boss' && e.id === G.bossId && !e.flee) { var lw = bossQuote(u, 'last'); if (lw) { bossSay(lw); G.bossHold = performance.now() + 3000; } }      // 보스의 마지막 한마디
         if (u && u.side === 'ally' && u.role === 'cmd') {      // 4.0: 대장은 미뤄진 죽음(싸움이 끝나면 DS.linSettle → 후계 의식), 든 사람은 그 자리에서 확정 — 따르는 이와 같은 길 (깃발은 아무것도 잃지 않는다)
           var dch = sv.chars[u.ch], gone = null, dsMs = 0, bm0 = null;
@@ -2187,7 +2189,7 @@ function onEvents(evs) {
       if (G.gain.exp) meritAll(2);
       linEnd(false);      // 필드에서 쓰러진 지휘관도 싸움이 끝나면 숨을 거둔다
       refillMercs(); renderChips(); persist(); flushPromos();
-      if ((G.lineageQ && G.lineageQ.length) || (DS.linVacant && DS.linVacant(sv).length)) lineageFlush(function () { if (!G.scn && !(G.sim && G.sim.combat)) rebuildParty(); persist(); });
+      if ((G.lineageQ && G.lineageQ.length) || (DS.linVacant && DS.linVacant(sv).length) || (DS.funeralDue && DS.funeralDue())) lineageFlush(function () { if (!G.scn && !(G.sim && G.sim.combat)) rebuildParty(); persist(); });
       if (G.goal) setTimeout(resumeGoal, 700);      // 길 안내를 받던 중이었으면 싸움이 끝난 뒤 다시 간다
     }
   }
