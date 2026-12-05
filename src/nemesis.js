@@ -811,7 +811,7 @@ DS.nemOpen = function () {
     L.live.forEach(function (R) {
       html += '<article class="nmc" style="--fc:' + (R.fc || '#ff4d6d') + '"><span class="nmi">' + spr(R.sprite, '', 3) + '<i class="nmx" aria-hidden="true"></i><i class="nmfl" aria-hidden="true"></i></span><div class="nmt"><small class="nme">' + esc(R.ttl) + '</small><h5>' + esc(R.nm) + '</h5>' +
         '<p class="nml"><i class="nmlv r' + R.risk + '">' + esc(lvT(R.L)) + '</i><i>' + esc(R.trait) + '</i>' + (R.grow ? '<i>자람 +' + R.grow + '</i>' : '') + (R.w ? '<i>또 이김 ' + R.w + '</i>' : '') + '</p></div>' +
-        '<dl class="nmd"><dt>쓰러뜨린 이</dt><dd><ul class="nmv">' + R.v.map(function (v) { return vicLine(s, v); }).join('') + '</ul></dd>' +
+        '<dl class="nmd"><dt>쓰러진 이</dt><dd><ul class="nmv">' + R.v.map(function (v) { return vicLine(s, v); }).join('') + '</ul></dd>' +
         '<dt>마지막으로 본 곳</dt><dd>' + esc(zname(R.seen)) + ' <small>' + (R.seenAgo > 0 ? R.seenAgo + '년 전' : '올해') + '</small></dd>' +
         '<dt>특징</dt><dd>' + esc(R.trait) + ' <small>' + esc(R.traitInfo) + '</small></dd>' +
         (R.risk ? '<dt>세기</dt><dd class="nmr r' + R.risk + '">' + (R.risk === 2 ? '지금 부대에게는 위험하다. 덮치지 않고 기다린다' : '권장 레벨에 조금 못 미친다') + '</dd>' : '') + '</dl></article>';
@@ -820,7 +820,7 @@ DS.nemOpen = function () {
     L.bg.forEach(function (B) {
       var sc = B.sc && DS.scn ? DS.scn(B.sc) : null;
       html += '<article class="nmc bg"><span class="nmi">' + spr(B.sprite, B.pal, 2) + '</span><div class="nmt"><small class="nme">' + esc(B.title || '보스') + '</small><h5>' + esc(B.name) + '</h5><p class="nml"><i>' + esc(sc ? '시나리오 ' + sc.id + ' ' + sc.name : B.at || '들판') + '</i></p></div>' +
-        '<dl class="nmd"><dt>쓰러뜨린 이</dt><dd><ul class="nmv">' + B.v.map(function (v) { return vicLine(s, v); }).join('') + '</ul></dd></dl></article>';
+        '<dl class="nmd"><dt>쓰러진 이</dt><dd><ul class="nmv">' + B.v.map(function (v) { return vicLine(s, v); }).join('') + '</ul></dd></dl></article>';
     });
     if (L.past.length) html += '<h4 class="fam">지난 숙적</h4><ul class="nmp">';
     L.past.forEach(function (Q2) {
