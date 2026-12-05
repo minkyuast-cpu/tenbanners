@@ -629,7 +629,7 @@ function shorePass(g, T, frame, w, h, K) {
   function isWet(t) { return t === 'water' || t === 'ford' || t === 'lava' || t === 'bridge' || t === null; }
   function isSw(t) { return t === 'swamp' || isWet(t); }
   function landOf(a, b) { return a === 'sand' || b === 'sand' ? T.sand : a === 'floor' || b === 'floor' ? T.floor : a === 'road' || b === 'road' ? T.road : a === 'ice' || b === 'ice' ? T.ice : T.b; }
-  var bankW = u(mix(T.d, '#241c2c', 0.55)), foamW = u(mix(T.waterL, '#ffffff', 0.6));
+  var bankW = u(mix(T.d, '#241c2c', 0.55)), foamW = u(mix(T.waterL, '#ffffff', lum(T.water) < 80 ? 0.34 : 0.6));      // 어두운 물(수렁)은 물마루도 덜 희게 — 점선 테처럼 튀지 않게
   var P = {
     water: { bank: bankW, foam: foamW, s1: u(mix(T.water, T.waterL, 0.5)), s2: u(mix(T.water, T.waterL, 0.25)), base: T.water },
     ford: { bank: bankW, foam: foamW, s1: u(mix(T.ford, '#ffffff', 0.24)), s2: u(mix(T.ford, '#ffffff', 0.11)), base: T.ford },
@@ -824,7 +824,7 @@ function townProps(g, m, T) {
   spots.sort(function (a, b) { return hash(a[0], a[1], 91) - hash(b[0], b[1], 91); });
   var far = []; spots.forEach(function (s) { if (far.every(function (f) { return Math.abs(f[0] - s[0]) + Math.abs(f[1] - s[1]) >= 5; })) far.push(s); }); spots = far;      // 한곳에 몰리지 않게
   function R(ox, oy, x, y, w2, h2, c) { g.fillStyle = c; g.fillRect(ox + x, oy + y, w2, h2); }
-  // 2.14 gfx: 마을마다 다른 살림 — 풀밭 마을은 짚단 · 수레 · 꽃밭, 고원 마을은 장작 · 돌탑 · 짚단, 바닷가 마을은 생선 덕장 · 궤짝 · 뭍에 올린 배 (첫 세대부터 있다)
+  // 2.14 gfx: 마을마다 다른 살림 — 풀밭 마을은 짚단 · 수레 · 꽃밭, 고원 마을은 장작 · 돌탑 · 짚단, 바닷가 마을은 생선 덕장 · 나무 상자 · 뭍에 올린 배 (첫 세대부터 있다)
   var own = m.theme === 'coast' ? ['rack', 'crate', 'boat'] : m.theme === 'highland' ? ['logs', 'cairn', 'hay'] : ['hay', 'cart', 'bed'], nOwn = Math.min(spots.length, own.length);
   var kinds = own.slice(0, nOwn).concat(['pot', 'pot', 'banner', 'well', 'lamp', 'lamp', 'statue', 'bunting', 'lamp', 'pot']), want = Math.min(spots.length, nOwn + [0, 0, 3, 5, 7, 9, 10][gen]);
   for (var i = 0; i < want; i++) {
