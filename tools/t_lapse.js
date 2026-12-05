@@ -137,7 +137,7 @@ module.exports = async (page, shot, L) => {
   }, pre);
   A(c.done && c.hero && c.cleared === 0 && c.next === 1 && c.runs && c.runs.n === 1 && c.runs.best === 12, 'after the rite: cleared empty, next 1, runs ' + JSON.stringify(c.runs));
   A(/1\. 무너진 방앗간/.test(c.quest), 'goal line points to scenario 1 at once: ' + c.quest.replace(/\s+/g, ' '));
-  A(c.zone === 'stone' && c.sv === 'stone' && /^lock,lock,lock/.test(c.gates), 'player stays in 돌마루 고원 (zones are never locked); gates turned locked at once: ' + pre.gates + ' → ' + c.gates);
+  A(c.zone === 'stone' && c.sv === 'stone' && !/lock/.test(c.gates), 'player stays in 돌마루 고원 (zones are never locked); gates stay open after the restart (2.13.0: no entry limits): ' + pre.gates + ' → ' + c.gates);
   A(c.sbL === pre.sbL && c.gold === Math.round(pre.gold - Math.floor(pre.gold * 0.5 / 10) * 10) && c.tk === pre.tk + 2, '막사 person kept L' + c.sbL + ', gold halved ' + pre.gold + ' → ' + c.gold + ', 2 tickets');
   A(/깃발이 다시 오른다/.test(st2) && /1번 시나리오부터 다시 걷는다/.test(st2) && /금고의 절반/.test(st2), 'after-story: ' + st2.replace(/\s+/g, ' ').slice(-90));
   // 지도 탭 · 기록 · 입구 창

@@ -146,8 +146,11 @@ function load() { return DS.Save.load(); }
 // 지금 체력·마나를 저장 쪽에 적어 둔다 (지역을 옮기거나 시나리오에 들어가도 이어지도록)
 function syncVitals() {
   var s = G.save, sim = G.sim; if (!s || !sim) return;
+  if (sim.mode === 'zone') G.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을 · 시나리오에서 오면 가득)
+  else G.gk = null;
   sim.units.forEach(function (u) {
     if (u.side !== 'ally') return;
+    if (G.gk && !u.dead) G.gk[u.id] = u.gauge;
     if (u.role === 'cmd') { var ch = s.chars[u.ch]; if (ch && !u.dead) { var who = vitOf(s, ch); if (who) who.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); ch.mp = u.mmp ? Math.max(0, Math.min(1, u.mp / u.mmp)) : 1; } }      // 4.0: 체력은 사람 것(대장 줄 · 든 부대원), 마나는 깃발 것
     else if (u.role === 'merc' && u.mid) { var m = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (m && !(u.dead && !u.fled)) m.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); }
   });
@@ -419,6 +422,7 @@ function placeParty(sim, x, y, starts) {
       if (src) { nu.hp = Math.max(1, Math.round(nu.mhp * (!vt || vt.hp == null ? 1 : vt.hp))); if (nu.role === 'cmd') { nu.mp = Math.round(nu.mmp * (src.mp == null ? 1 : src.mp)); if (nu.ch !== s.hero) nu.mn = nu.name || ''; } else nu.mn = src.n || ''; }      // mn: 필드 이름표(그래픽팀) — 4.0: 깃발 유닛은 든 사람 이름
     }
     if (nu && nu.role === 'cmd') { setStance(nu, s.chars[nu.ch].st); if (!first) first = nu; }
+    if (nu && G.gk && sim.mode === 'zone' && G.gk[nu.id] != null) nu.gauge = Math.max(0, Math.min(100, G.gk[nu.id]));
   });
   G.sel = (keep && sim.byId[keep]) ? keep : (first && first.id);
   sim.leader = G.sel;
@@ -458,18 +462,17 @@ function rebuildParty() {
 DS.rebuildParty = rebuildParty; DS.refreshUnits = refreshUnits;
 
 // ───────── 지역 ─────────
-function gateScn(p) {
+function gateScn(p, want) {
   if (p.t === 'dungeon') return DS.pit(DS.pitNext ? DS.pitNext(G.save) : 1);      // 2.2.3: 문 앞의 표시는 다음 층 (들어가면 층 고르기 창)
+  if (want != null && p.ids && p.ids.indexOf(+want) >= 0) return DS.egActive && DS.egActive(G.save) && DS.egScn ? DS.egScn(+want, G.save.eg.gen, G.save) : DS.scn(+want);      // 2.13.0: 한 입구에 여럿이면 고른 것 (입구 창의 번호 · 지도의 줄)
   var eg = DS.egGate ? DS.egGate(p, G.save) : null; if (eg) return eg;      // endgame: 다음 세대의 장 — 그 장의 시나리오
   for (var i = 0; i < p.ids.length; i++) if (!G.save.cleared[p.ids[i]]) return DS.scn(p.ids[i]);
   return DS.scn(p.ids[p.ids.length - 1]);
 }
 function scnLock(s) {
   var sv = G.save, tier = DS.partyTier(sv);
-  if (s.pit) return tier < 5 ? '5단부터 입장 가능' : null;
-  if (s.gen && DS.egLock) { var gl = DS.egLock(s, sv); if (gl) return gl; }      // endgame: 장 안의 앞 번호를 먼저
-  if (s.id > 1 && !sv.cleared[s.id - 1]) { var pv = DS.scn(s.id - 1).name; return '앞 시나리오(' + (s.id - 1) + '. ' + pv + ')' + josa(pv, '을를').slice(pv.length) + ' 먼저 끝내야 합니다'; }
-  if (s.tier > tier) return s.tier + '단 전용 시나리오입니다';
+  if (s.pit) return null;      // 2.13.0: 입장 자격이 없다 — 갱도 · 시나리오 모두 아무 때나 (앞 번호 · 단 제한을 걷었다. 어려우면 어려운 대로)
+  if (s.gen && DS.egLock) { var gl = DS.egLock(s, sv); if (gl) return gl; }      // endgame: 평화의 창 · 지난 장
   return null;
 }
 function markPois() {
@@ -993,8 +996,24 @@ function openPoi(p) {
     return;
   }
   if (p.t === 'dungeon' && DS.openPit) { A('ok'); DS.openPit(scnLock(gateScn(p))); return; }      // 2.2.3: 층 고르기 창 (같은 층 다시 · 다음 층 도전)
-  if (p.t === 'gate' || p.t === 'dungeon') { A('ok'); DS.openGate(gateScn(p), scnLock(gateScn(p))); return; }
+  if (p.t === 'gate' || p.t === 'dungeon') { A('ok'); var gw = G.gateWant; G.gateWant = null; openGateAt(p, gw); return; }
 }
+// 2.13.0: 입구 창 — 한 입구에 시나리오가 여럿이면 창 위에 번호 줄 (누르면 그 시나리오로 다시 연다)
+function openGateAt(p, want) {
+  var sc = gateScn(p, want); DS.openGate(sc, scnLock(sc));
+  if (!p.ids || p.ids.length < 2 || typeof document === 'undefined') return;
+  var ov = document.querySelectorAll('.ov .sheet'), sh = ov[ov.length - 1], hd = sh && sh.querySelector('header'); if (!hd || sh.querySelector('.gpick')) return;
+  var sv = G.save, eg = !!(DS.egActive && DS.egActive(sv));
+  hd.insertAdjacentHTML('afterend', '<div class="gpick" role="tablist" aria-label="이 입구의 시나리오">' + p.ids.map(function (id) {
+    var c = DS.scn(id), dn = eg ? sv.eg.c[id] : sv.cleared[id];
+    return '<button class="btn small' + (id === sc.id ? ' on' : '') + '" role="tab" aria-selected="' + (id === sc.id) + '" data-gp="' + id + '"><b class="num">' + id + '</b> ' + esc(c.name) + (dn ? ' ✓' : '') + '</button>';
+  }).join('') + '</div>');
+  sh.querySelector('.gpick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gp]'); if (!b || +b.dataset.gp === sc.id) return;
+    A('tap'); var o = sh.closest('.ov'); if (o && o.close) o.close(); openGateAt(p, +b.dataset.gp);
+  });
+}
+DS.openGateAt = openGateAt; DS.scnLock = scnLock;
 // 마을 사람·민가의 대사: DS.LORE.npc(지역, 번호 또는 'house', 저장) 이 있으면 그것으로
 function npcLine(i) {
   var L = DS.LORE, t = null;
@@ -1570,7 +1589,7 @@ function updateQuest() {
       var pzq = pitZone(), pfl = DS.pitFarm ? DS.pitFarm(sv) : 0, psc = pzq && pfl && !plan.st.miss.length && DS.partyTier(sv) >= 5 ? DS.pit(pfl) : null;      // 2.2.3: 부대 평균에 맞는 가장 깊은 층
       if (psc) { var pk = function (p) { return p.t === 'dungeon'; }; text = '갱도 ' + pfl + '층, 합일 ' + plan.done + '/' + plan.total; menu = null; guide = wayTo(z, pzq, pk); dest = { zone: pzq, pick: pk }; if (!guide) { menu = 'party'; dest = null; text = ptx; } }      // 목적지를 앞에 (390 폭에서 줄 끝의 목적지가 잘려 「어디로」가 안 보였다) — 병과·단 사정은 부대 창에서
     }
-    else text = '다음: ' + n.tier + '단이 되면 ' + n.id + '. ' + n.name;
+    else text = '다음: ' + n.id + '. ' + n.name + ', ' + n.tier + '단 권장';      // 2.13.0: 단 제한이 없다 — 권장으로만
   }
   else if ((gz = growPlan(sv, n))) {      // 방금 졌거나 부대 평균이 권장에 못 미친다: 시나리오보다 사냥을 먼저 권한다 (시나리오는 들판의 입구 · 지도에서 그대로 들어간다)
     text = '힘을 기를 때: ' + (z.id === gz.zone ? '여기서 사냥' : DS.ZONES[gz.zone].name) + ', ' + (gz.low ? lvText(gz.rec) + '까지' : '한 레벨 더');      // 390 폭의 두 줄에 들어가게 짧게 (권장 레벨까지 · 졌으면 한 레벨 더)

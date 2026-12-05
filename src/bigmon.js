@@ -136,17 +136,17 @@ if (DS.LORE) {
 }
 
 // ───────── 지역마다 새 몬스터 (목록의 앞쪽이 낮은 레벨 — world.js 의 무리 고르기) ─────────
-var ZONE_MOBS = {
-  dawn:   ['slime', 'goblin', 'gobArcher', 'bigSlime', 'wolf'],
-  windy:  ['goblin', 'wolf', 'gobArcher', 'gobShaman', 'orc', 'boomer', 'harpy'],
-  stone:  ['orc', 'harpy', 'skeleton', 'skelGuard', 'darkMage', 'golem'],
-  coast:  ['lizard', 'stormcaller', 'harpy', 'skelArcher', 'soldier', 'archer'],
-  isle:   ['lizard', 'toad', 'golem', 'stormcaller', 'harpy', 'archer', 'soldier'],
-  desert: ['scorpion', 'sandworm', 'mummy', 'skeleton', 'skelGuard', 'skelArcher', 'darkMage'],
-  mire:   ['toad', 'ghost', 'skeleton', 'banshee', 'darkPriest', 'gargoyle', 'darkKnight'],
-  spire:  ['demon', 'shade', 'gargoyle', 'darkKnight', 'banshee', 'darkMage', 'ghost'],
-  ash:    ['demon', 'imp', 'boomer', 'iceGolem', 'frostWisp', 'salamander', 'cultist', 'darkKnight', 'darkPriest'],
-  end:    ['hellhound', 'demon', 'gargoyle', 'shade', 'ghost', 'darkMage', 'cultist', 'salamander', 'frostWisp', 'iceGolem']
+var ZONE_MOBS = {      // 2.13.0: 지역마다 종류를 늘렸다 (넓어진 들판에 더 많이 · 더 여러 가지)
+  dawn:   ['slime', 'goblin', 'gobArcher', 'bigSlime', 'gobShaman', 'wolf', 'harpy'],
+  windy:  ['goblin', 'wolf', 'gobArcher', 'bigSlime', 'gobShaman', 'skelArcher', 'orc', 'toad', 'boomer', 'harpy'],
+  stone:  ['gobShaman', 'orc', 'harpy', 'boomer', 'skeleton', 'skelArcher', 'skelGuard', 'darkMage', 'gargoyle', 'iceGolem', 'golem'],
+  coast:  ['toad', 'lizard', 'stormcaller', 'harpy', 'skeleton', 'skelArcher', 'darkPriest', 'skelGuard', 'soldier', 'archer'],
+  isle:   ['lizard', 'toad', 'skelArcher', 'golem', 'stormcaller', 'harpy', 'darkMage', 'salamander', 'archer', 'gargoyle', 'soldier'],
+  desert: ['scorpion', 'boomer', 'sandworm', 'mummy', 'skeleton', 'salamander', 'skelGuard', 'skelArcher', 'cultist', 'darkMage', 'hellhound'],
+  mire:   ['toad', 'ghost', 'skeleton', 'skelArcher', 'banshee', 'mummy', 'imp', 'darkPriest', 'shade', 'gargoyle', 'darkKnight'],
+  spire:  ['imp', 'demon', 'shade', 'skelGuard', 'gargoyle', 'frostWisp', 'darkKnight', 'banshee', 'cultist', 'darkMage', 'hellhound', 'ghost'],
+  ash:    ['demon', 'imp', 'boomer', 'iceGolem', 'frostWisp', 'shade', 'salamander', 'cultist', 'gargoyle', 'darkKnight', 'hellhound', 'darkPriest', 'golem'],
+  end:    ['hellhound', 'imp', 'demon', 'gargoyle', 'shade', 'banshee', 'ghost', 'darkMage', 'skelGuard', 'cultist', 'salamander', 'frostWisp', 'darkKnight', 'iceGolem', 'golem']
 };
 if (DS.ZONES) for (k in ZONE_MOBS) if (DS.ZONES[k] && DS.ZONES[k].mobs) DS.ZONES[k].mobs = ZONE_MOBS[k].filter(function (m) { return EN[m]; });
 // 시나리오: 1~20 은 하나를 더하고, 21~30 은 비슷한 세기의 하나를 바꾼다 (2.2.9 에 이미 출렁이는 판 — 세기를 더 얹지 않는다)

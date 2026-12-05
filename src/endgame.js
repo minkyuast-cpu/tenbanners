@@ -207,7 +207,7 @@ DS.egLock = function (sc, s) {
   if (DS.egPassOn(s)) return '평화의 창을 먼저 닫아야 합니다';
   if (!sc || !sc.gen || !DS.egActive(s)) return null;
   if (sc.gen !== s.eg.gen) return '지난 장의 시나리오입니다';
-  if (sc.id > 1 && !s.eg.c[sc.id - 1]) { var pv = DS.scn(sc.id - 1).name; return '이 장의 앞 시나리오(' + (sc.id - 1) + '. ' + pv + ')' + jo(pv, '을를') + ' 먼저 끝내야 합니다'; }
+      // 2.13.0: 장 안의 앞 번호 잠금을 걷었다 (아무 번호나 먼저)
   return null;
 };
 
@@ -215,6 +215,7 @@ DS.egLock = function (sc, s) {
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
   if (!DS.egOn(s)) return { ok: false, why: '30번 엔딩을 본 뒤에 열린다' };
+  if (DS.SCENARIOS.some(function (c) { return !s.cleared[c.id]; })) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 30번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
   if (DS.egActive(s)) return { ok: false, why: E(s).gen + '대째의 장이 진행 중입니다' };
@@ -603,7 +604,8 @@ DS.applyClear = function (save, s) {
   if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
     var e = save.eg; e.c[s.id] = 1;
     out.eg = { g: e.gen, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
-    if (s.id === DS.EG.last) { e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
+    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 30번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
+      e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
   return out;
 };

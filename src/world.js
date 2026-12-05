@@ -19,48 +19,48 @@ var BLOCK = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1, L: 0 };
 DS.ZONES = {
   haemil: { name: '해밀', town: true, theme: 'grass', gear: [1, 2], exits: [{ side: 'N', to: 'dawn' }],
     npcs: ['들판 한복판 방앗간에 그록 패거리가 눌러앉았다네. 전세 계약서가 있다나.', '맹주 자리를 물려받으셨다면서요. 빚도 같이 왔다던데… 힘내세요.', '싸움이 끝나도 상처는 저절로 안 나아요. 약초를 챙기거나 교회에 들르세요.'] },
-  dawn: { name: '새벽 들판', theme: 'grass', w: 32, h: 34, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
+  dawn: { name: '새벽 들판', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
     exits: [{ side: 'S', at: 0.5, to: 'haemil' }, { side: 'E', at: 0.35, to: 'windy' }],
     gates: [{ ids: [1], fx: 0.5, fy: 0.5, icon: 'village' }, { ids: [2], fx: 0.2, fy: 0.22, icon: 'fort' }],
     terr: { forest: 0.6, hill: 0.7, water: 0.76, mount: 0.8 } },
-  windy: { name: '바람재 평원', theme: 'meadow', w: 34, h: 32, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
+  windy: { name: '바람재 평원', theme: 'meadow', w: 68, h: 64, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
     exits: [{ side: 'W', at: 0.4, to: 'dawn' }, { side: 'N', at: 0.6, to: 'stone' }],
     gates: [{ ids: [3], fx: 0.3, fy: 0.74, icon: 'volcano' }, { ids: [4], fx: 0.72, fy: 0.42, icon: 'camp' }],
     terr: { forest: 0.66, hill: 0.72, water: 0.8, mount: 0.84 } },
-  stone: { name: '돌마루 고원', theme: 'highland', w: 36, h: 34, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
+  stone: { name: '돌마루 고원', theme: 'highland', w: 72, h: 68, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
     exits: [{ side: 'S', at: 0.6, to: 'windy' }, { side: 'W', at: 0.6, to: 'dodam' }, { side: 'E', at: 0.45, to: 'coast' }],
     gates: [{ ids: [5], fx: 0.52, fy: 0.62, icon: 'camp' }, { ids: [6], fx: 0.25, fy: 0.2, icon: 'village' }, { ids: [7], fx: 0.8, fy: 0.2, icon: 'temple' }, { dungeon: true, fx: 0.82, fy: 0.8, icon: 'cave' }],
     terr: { forest: 0.68, hill: 0.6, water: 0.84, mount: 0.76 } },
   dodam: { name: '도담', town: true, theme: 'highland', gear: [3, 5], exits: [{ side: 'E', to: 'stone' }],
-    npcs: ['고원 북서쪽 산마을이 통째로 요술쟁이 것이 됐다네. 다들 약관을 안 읽었다지.', '바닥 없는 갱도는 5단은 돼야 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '카마도 가문 사람은 4단에 오르면 「신속」을 익혀요. 그때부터 싸움이 달라져요.'] },
-  coast: { name: '물비늘 해안', theme: 'coast', w: 36, h: 34, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
+    npcs: ['고원 북서쪽 산마을이 통째로 요술쟁이 것이 됐다네. 다들 약관을 안 읽었다지.', '바닥 없는 갱도는 아무나 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '카마도 가문 사람은 4단에 오르면 「신속」을 익혀요. 그때부터 싸움이 달라져요.'] },
+  coast: { name: '물비늘 해안', theme: 'coast', w: 72, h: 68, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
     exits: [{ side: 'W', at: 0.45, to: 'stone' }, { side: 'S', at: 0.35, to: 'isle' }, { side: 'E', at: 0.5, to: 'desert' }],
     gates: [{ ids: [8], fx: 0.36, fy: 0.72, icon: 'port' }, { ids: [10], fx: 0.6, fy: 0.2, icon: 'lake' }],
     terr: { forest: 0.7, hill: 0.74, water: 0.66, mount: 0.86 } },
-  isle: { name: '가온 섬', theme: 'isle', w: 32, h: 32, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
+  isle: { name: '가온 섬', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
     exits: [{ side: 'N', at: 0.35, to: 'coast' }, { side: 'S', at: 0.6, to: 'gaon', tier: 6 }],
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
   gaon: { name: '가온', town: true, theme: 'coast', gear: [6, 10], special: true, exits: [{ side: 'N', to: 'isle' }],
     npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 먼동이 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 된 이만 받아요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
-  desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 36, h: 32, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
+  desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 72, h: 64, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
     terr: { forest: 0.9, hill: 0.62, water: 0.9, mount: 0.8 } },
-  mire: { name: '안개 수렁', theme: 'styx', w: 36, h: 34, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
+  mire: { name: '안개 수렁', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
     exits: [{ side: 'W', at: 0.4, to: 'desert' }, { side: 'N', at: 0.5, to: 'spire' }],
     gates: [{ ids: [14, 15], fx: 0.3, fy: 0.72, icon: 'ruin' }, { ids: [16], fx: 0.68, fy: 0.55, icon: 'camp' }, { ids: [17], fx: 0.78, fy: 0.2, icon: 'fort' }],
     terr: { forest: 0.66, hill: 0.74, water: 0.7, mount: 0.84 }, rough: 's' },
-  spire: { name: '검은 첨탑 기슭', theme: 'nether', w: 32, h: 32, seed: 97, L: [56, 70], mobs: ['demon', 'gargoyle', 'darkKnight', 'darkMage', 'ghost'],
+  spire: { name: '검은 첨탑 기슭', theme: 'nether', w: 64, h: 64, seed: 97, L: [56, 70], mobs: ['demon', 'gargoyle', 'darkKnight', 'darkMage', 'ghost'],
     exits: [{ side: 'S', at: 0.5, to: 'mire' }, { side: 'N', at: 0.5, to: 'ash', tier: 8 }],
     gates: [{ ids: [18, 19, 20], fx: 0.5, fy: 0.42, icon: 'tower' }],
     terr: { forest: 0.74, hill: 0.66, water: 0.86, mount: 0.74 } },
-  ash: { name: '잿빛 변경', theme: 'blood', w: 40, h: 36, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
+  ash: { name: '잿빛 변경', theme: 'blood', w: 80, h: 72, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
     exits: [{ side: 'S', at: 0.5, to: 'spire' }, { side: 'N', at: 0.5, to: 'end', tier: 9 }],
     gates: [{ ids: [21], fx: 0.15, fy: 0.72, icon: 'icecastle' }, { ids: [22], fx: 0.85, fy: 0.74, icon: 'volcano' }, { ids: [23], fx: 0.3, fy: 0.45, icon: 'ruin' },
             { ids: [24], fx: 0.7, fy: 0.45, icon: 'fort' }, { ids: [25], fx: 0.2, fy: 0.2, icon: 'castle' }, { ids: [26], fx: 0.82, fy: 0.2, icon: 'cave' }],
     terr: { forest: 0.76, hill: 0.68, water: 0.99, mount: 0.78 }, liquid: 'L', lava: 0.8 },
-  end: { name: '끝의 땅', theme: 'lava', w: 38, h: 34, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
+  end: { name: '끝의 땅', theme: 'lava', w: 76, h: 68, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
     exits: [{ side: 'S', at: 0.5, to: 'ash' }],
     gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.5, fy: 0.2, icon: 'portal' }],
     terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 }
@@ -71,6 +71,7 @@ DS.ZONE_POS = { haemil: [0, 5], dawn: [0, 4], windy: [1, 4], stone: [1, 3], doda
 var OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
 var zcache = {};
+DS.FIELD_DEN = 80;      // 2.13.0: 들판에서 몇 칸에 한 무리를 두는가 (예전 105 — 들판도 가로세로 두 배)
 // 2.2.2 들판 무리의 크기: 무리 수는 셋이 싸우던 때에 맞춰져 있다 — 싸우는 유닛(가주 + 가문원) 수에 따라 불린다.
 //   배율 k = 1 + per × (유닛 − base), 1 ~ cap. 무리 목록을 되풀이해 늘린다 (3마리 → 열 유닛 6 · 열여섯 유닛 7).
 //   불어난 만큼 하나하나의 경험치·골드·드랍은 (늘어난 배수)^-0.9 — 무리 전체로는 조금 더 준다 (싸움이 길어진 몫. 봇 12판: 캠페인 6.68 → 6.58시간, 0.8 이면 6.27 · 1.0 이면 6.96)
@@ -158,18 +159,18 @@ function buildField(id, Z) {
   }
   // 몬스터 무리
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
-  var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / 105);
+  var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
-  while (spawns.length < want && tries++ < 3000) {
+  while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;
     var ok = true;
     pois.forEach(function (p) { var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < (p.t === 'exit' ? 12 : 9)) ok = false; });
-    spawns.forEach(function (o) { if (Math.abs(o.x - x) + Math.abs(o.y - y) < 8) ok = false; });
+    spawns.forEach(function (o) { if (Math.abs(o.x - x) + Math.abs(o.y - y) < 7) ok = false; });
     if (!ok) continue;
-    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 1.5 : 2.4)), list = [];
-    var ng = null, nd = 1e9; pois.forEach(function (p) { if (p.t !== 'gate') return; var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < nd) { nd = dd; ng = p; } });
-    if (ng) { var gl = gateL[ng.ids[Math.floor(rnd() * ng.ids.length)]]; L = Math.round(gl - 2 + rnd() * 3.4); f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))); }
+    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 2 : 3)), list = [];      // 2.13.0: 무리가 조금 더 크다 (첫 들판 2~3 · 그 뒤 2~4)
+    var ng = null, nd = 1e9; pois.forEach(function (p) { if (p.t !== 'gate') return; var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < nd) { nd = dd; ng = p; } });      // 2.13.0: 입구 둘레(20칸 안)만 그 시나리오의 레벨 — 넓어진 들판의 먼 곳은 거리대로
+    if (ng && nd < 20) { var gl = gateL[ng.ids[Math.floor(rnd() * ng.ids.length)]]; L = Math.round(gl - 2 + rnd() * 3.4); f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))); }
     if (dE < 14) L = Math.min(L, Z.L[0] + 2);
     L = Math.max(Z.L[0], Math.min(Z.L[1], L));
     for (var k = 0; k < n; k++) list.push(Z.mobs[Math.max(0, Math.min(Z.mobs.length - 1, Math.round(f * (Z.mobs.length - 1) + (rnd() * 2.4 - 1.2))))]);

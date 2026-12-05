@@ -452,7 +452,7 @@ module.exports = async (page, shot, L) => {
   await L.closeAll(page); await shot('after_lapse');
   // ⑪ 스무 해 창 (빈 가문이 있는 채로 한 대 넘기기)
   c = await ev(() => {
-    var s = DS.G.save; for (var id = 10; id <= 30; id++) s.cleared[id] = 1;
+    var s = DS.G.save; for (var id = 1; id <= 30; id++) s.cleared[id] = 1;      // 2.13.0: 장은 서른 판을 다 끝낸 뒤에 열린다
     var st = DS.egStart(s); if (!st) return { st: false, why: (DS.egCanStart(s) || {}).why };
     var tk0 = s.tickets || 0, lines = [], y0 = DS.egYear;
     DS.egYear = function () { var r = y0.apply(this, arguments); if (r && r.lines) r.lines.forEach(function (l) { lines.push([].concat(l.t || l).join(' ')); }); return r; };

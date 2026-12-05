@@ -200,6 +200,7 @@ ul { list-style: none; }
 .pcard b { font-size: var(--fs-m); font-family: var(--f-11);  } .pcard em { font-style: normal; font-size: var(--fs-m); font-family: var(--f-11); color: var(--ember); } .pcard small { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute);  }
 
 /* 입구 */
+.gpick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; } .gpick .btn { flex: 1 1 auto; min-width: 0; font-size: var(--fs-m); } .gpick .btn.on { border-color: #f6cf57; color: #f6cf57; }
 .gate-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px 0 12px; }
 .gate-head h2 { font-size: var(--fs-x); font-family: var(--f-11); font-weight: 700; line-height: 30px;  }
 .gate-head p { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute);  } .gate-head .boss { color: #ff8a9a; }

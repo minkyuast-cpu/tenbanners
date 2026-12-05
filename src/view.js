@@ -166,10 +166,13 @@ function View(cv) {
 DS.View = View;
 var V = View.prototype;
 
+var MAPC = null;
 V.setScene = function (sim, map) {
   this.sim = sim; this.map = map;
   if (map.season == null && DS.seasonNow && DS.seasonLand && DS.seasonLand(map.theme)) { var sn0 = DS.seasonNow(); if (sn0 != null) map.season = sn0; }      // 2.6 계절: 온화한 땅은 달력의 계절 빛깔로 굽는다 (tiles.js palOf)
-  this.maps = [DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  var mc = MAPC && MAPC.rows === map.rows && MAPC.season === map.season && MAPC.theme === map.theme ? MAPC : null;      // 2.13.0: 넓어진 들판은 굽는 데 네 배가 든다 — 마지막 들판 한 장을 쥐고 있다가 (시나리오 · 마을에서) 돌아오면 그대로 쓴다
+  this.maps = mc ? mc.maps : [DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  if (!mc && sim && sim.mode === 'zone') MAPC = { rows: map.rows, season: map.season, theme: map.theme, maps: this.maps };
   // r30: 둘째 장은 덩이 일감으로 쉴 때 조금씩 (한 번에 굽던 때는 장면이 뜨고 1.5초 뒤 300ms 넘게 멈췄다). 한 조각은 8ms 안쪽, 남으면 다음 쉼에
   var selfM = this, mapM = map, job = null, ric = typeof requestIdleCallback === 'function', bake = function (dl) {
     if (selfM.map !== mapM || selfM.maps[1]) return;
@@ -996,7 +999,8 @@ V.frame = function (dt, evs) {
   if (this.fin && this.drawFin) { try { this.drawFin(g, 0, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin0'); } }      // 2.9 마지막 싸움: 밤의 바닥 · 무릎 꿇은 먼동 · 옮겨 설 자리 · 새벽빛 (final.js)
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
-  var list = []; for (id in this.vu) list.push(this.vu[id]);
+  var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
+  for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
   list.sort(function (a, b) { return (a.u && a.u.fh > 1 ? a.y + (a.u.fh - 1) / 2 : a.y) - (b.u && b.u.fh > 1 ? b.y + (b.u.fh - 1) / 2 : b.y) || a.x - b.x; });      // 2.3.0: 큰 몸은 맨 아랫줄로 줄 선다
   if (DS.TOON !== false) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // r13 toon: 카툰 그림(4배 굽기)은 매끈하게 줄여 그린다 — 지도·글자·점 효과는 그대로 픽셀
@@ -1200,6 +1204,7 @@ V.seasonTick = function () {
   var se = DS.seasonNow(); if (se == null || se === m.season) return;
   m.season = se;
   try { this.maps = [DS.paintMap(m, 0), null]; } catch (x) { return; }
+  if (MAPC && MAPC.rows === m.rows) MAPC = sim.mode === 'zone' ? { rows: m.rows, season: m.season, theme: m.theme, maps: this.maps } : null;      // 2.13.0: 계절이 바뀌었으면 쥔 장도 새 장으로
   var self = this, tok = (this.bakeTok = (this.bakeTok || 0) + 1);
   setTimeout(function () { if (self.map !== m || self.bakeTok !== tok || self.maps[1]) return; try { self.maps[1] = DS.paintMap(m, 1, self.maps[0]); if (self.maps[0]) { self.maps[0]._src = null; self.maps[0]._keep = null; } } catch (x) { self.maps[1] = null; } }, 700);
   var am = this.ambA = ambOf(this.theme, se), ai; this.amb = [];

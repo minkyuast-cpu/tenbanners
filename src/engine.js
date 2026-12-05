@@ -2053,9 +2053,10 @@ P.aiUlt = function (u, foes) {
 P.aiEnemy = function (u) {
   var self = this, allies = this.allies();
   if (!u.aggro) {
-    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false;
-    for (var i = 0; i < allies.length; i++) if (dist(u, allies[i]) <= R) { near = true; break; }
+    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false, md = 1e9;
+    for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
+    if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)
     if (this.mode === 'zone') {
       if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.08);
       if (dist(u, u.home) > 3) { this.goNear(u, u.home.x, u.home.y, 2, 40); return; }
@@ -2234,7 +2235,8 @@ P.tick = function (dt) {
       if (u.leechAcc >= 1) { this.emit({ t: 'heal', id: u.id, v: Math.round(u.leechAcc), drain: true }); u.leechAcc = 0; }
     }
     if (u.ult && !peace && !(u.uc >= 100)) u.uc = Math.min(100, (u.uc || 0) + dt * 100 / DS.ULT.charge * this.ultUp(u));      // r32: 싸우는 동안 필살 게이지가 찬다
-    if (peace && u.side === 'ally') u.gauge = 100;
+    if (peace && u.side === 'ally' && this.mode === 'town') u.gauge = 100;
+    else if (peace && u.side === 'ally') { if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.rest * u.spd / 10 * dt); }      // 2.13.0: 들판에서는 싸움이 끝나도 게이지가 HP 처럼 이어진다 (쉬면 천천히 · 마을에서는 가득)
     else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * dt);
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);
