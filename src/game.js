@@ -1589,7 +1589,7 @@ function updateQuest() {
       var pzq = pitZone(), pfl = DS.pitFarm ? DS.pitFarm(sv) : 0, psc = pzq && pfl && !plan.st.miss.length && DS.partyTier(sv) >= 5 ? DS.pit(pfl) : null;      // 2.2.3: 부대 평균에 맞는 가장 깊은 층
       if (psc) { var pk = function (p) { return p.t === 'dungeon'; }; text = '갱도 ' + pfl + '층, 합일 ' + plan.done + '/' + plan.total; menu = null; guide = wayTo(z, pzq, pk); dest = { zone: pzq, pick: pk }; if (!guide) { menu = 'party'; dest = null; text = ptx; } }      // 목적지를 앞에 (390 폭에서 줄 끝의 목적지가 잘려 「어디로」가 안 보였다) — 병과·단 사정은 부대 창에서
     }
-    else text = '다음: ' + n.id + '. ' + n.name + ', ' + n.tier + '단 권장';      // 2.13.0: 단 제한이 없다 — 권장으로만
+    else text = '다음: ' + n.id + '. ' + n.name;      // 2.13.0: 단 제한이 없다 — 권장으로만
   }
   else if ((gz = growPlan(sv, n))) {      // 방금 졌거나 부대 평균이 권장에 못 미친다: 시나리오보다 사냥을 먼저 권한다 (시나리오는 들판의 입구 · 지도에서 그대로 들어간다)
     text = '힘을 기를 때: ' + (z.id === gz.zone ? '여기서 사냥' : DS.ZONES[gz.zone].name) + ', ' + (gz.low ? lvText(gz.rec) + '까지' : '한 레벨 더');      // 390 폭의 두 줄에 들어가게 짧게 (권장 레벨까지 · 졌으면 한 레벨 더)

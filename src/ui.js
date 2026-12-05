@@ -1149,7 +1149,7 @@ DS.openGate = function (s, lock) {
   var gateBody = function () {      // 2.6.0: 출전을 그 자리에서 바꾸면 몸판만 다시 그린다 (우리 부대 평균 · 꼬리표가 따라온다)
     pl = DS.partyL(sv); low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2; rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' }; hp = partyHp();
     return '<div class="gate-head">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div></div>' +
-    '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + (s.tier ? ', ' + s.tier + '단 권장' : '') + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
+    '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
     '<dt>적</dt><dd class="foes">' + foes + '</dd>' + (moves.length ? '<dt>보스의 기술</dt><dd class="moves">' + moves.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</dd>' : '') + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
@@ -2107,7 +2107,8 @@ function tabMap() {
     '<p class="hint">싸우는 중에는 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다.</p>';
   // 시나리오: 다음 것 먼저 크게, 끝낸 것은 누르면 그 입구 앞으로, 잠긴 것은 한 줄로 줄인다
   var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
-  DS.SCENARIOS.forEach(function (sc) { if (s.cleared[sc.id]) done.push(sc); else if (!(next && next.id === sc.id)) rest.push(sc); });
+  var egA = !!(DS.egActive && DS.egActive(s)), isDone = function (sc) { return egA ? !!s.eg.c[sc.id] : !!s.cleared[sc.id]; };      // 다음 세대의 장이 열려 있으면 그 장에서 깬 것으로 가른다
+  DS.SCENARIOS.forEach(function (sc) { if (isDone(sc)) done.push(sc); else if (!(next && next.id === sc.id)) rest.push(sc); });
   // 2.6.1: 줄마다 보스 얼굴 · 이번 대의 훈수 · 3 · 13 · 24번에서 고른 길 · 보스 전리품(찾았으면 그림, 아니면 ?). 읽기만 한다 (저장 칸 없음)
   function scRow(sc, isNext, open) {
     var why = mapScnWhy(sc), z = DS.ZONES[sc.zone], hereG = G.zone && !G.scn && G.zone.id === sc.zone, B = sc.boss && DS.BOSSES[sc.boss], tg = '';
@@ -2117,7 +2118,7 @@ function tabMap() {
     var uq = DS.bossUniq ? DS.bossUniq(sc) : [], got = uq.filter(function (u) { return DS.legFound && DS.legFound(s, u); });
     if (uq.length) tg += got.length ? '<i class="mt lt ok">' + (DS.iconHtml ? DS.iconHtml('gear', got[0], { size: 18 }) : '') + '전리품 ✓</i>' : '<i class="mt lt">전리품 ?</i>';
     return '<button class="msl' + (isNext ? ' next' : ' done') + (why ? ' off' : '') + '" data-scn="' + sc.id + '"><i class="num">' + sc.id + '</i><span class="mface">' + (B ? sprTag(B.sprite, B.pal, 1.5) : '<i>방어</i>') + '</span><span class="tx"><b>' + esc(sc.name) + '</b><small>' + esc(z.name) + (isNext || open ? ', 권장 ' + lv(DS.recLOf ? DS.recLOf(sc) : sc.L) : '') + (why && isNext ? '<em>' + esc(why.replace(z.name + ' — ', '')) + '</em>' : '') + '</small>' + (tg ? '<span class="mtags">' + tg + '</span>' : '') + '</span>' +
-      '<span class="go">' + (why ? '잠김' : hereG ? '입구로' : '바로 가기') + '</span></button>';
+      '<span class="go">' + (why ? '싸움 중' : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
   html += '<h4>시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
@@ -2126,7 +2127,7 @@ function tabMap() {
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
   if (rest.length) { rows += '<p class="mshd">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
   var pz = mapPitZone();
-  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + (pw && tier < 5 ? '<em>' + pw + '</em>' : '') + '</small></span><span class="go">' + (tier < 5 ? '잠김' : pw ? '잠김' : '바로 가기') + '</span></button>'; }
+  if (pz && s.visited[pz]) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 끝없는 층' : '끝없는 층') + '</small></span><span class="go">' + (pw ? '싸움 중' : '바로 가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
   return html + rows + '</div>';
 }
@@ -2140,7 +2141,7 @@ function mapTap(el, o) {
   } else if (el.dataset.scn) {
     var sc = DS.scn(+el.dataset.scn); if (!sc) return;
     id = sc.zone; open = true; why = mapScnWhy(sc);
-    pick = function (p) { return p.t === 'gate' && p.ids.indexOf(sc.id) >= 0; }; G.gateWant = sc.id;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다
+    pick = function (p) { return p.t === 'gate' && p.ids.indexOf(sc.id) >= 0; };
   } else if (el.dataset.wpit) {
     id = mapPitZone(); if (!id) return; open = true;
     why = DS.warpWhy ? DS.warpWhy(id) : '';
@@ -2151,6 +2152,7 @@ function mapTap(el, o) {
   if (why) { A('cancel'); toast(why, 2800); return; }
   if (!el.dataset.scn && DS.dangerGate && DS.dangerGate(id)) return;      // 4.0.6: 위험한 곳은 한 번 경고, 다시 누르면 간다
   o.close();
+  G.gateWant = el.dataset.scn ? +el.dataset.scn : null;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다 (못 가면 남기지 않는다)
   var r = DS.warpTo(id, pick, open);
   if (r) toast(r, 2600);
 }
