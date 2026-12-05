@@ -435,12 +435,12 @@ DS.returneePerk = function (r) {
 DS.GIFT_MAIL = [{ id: 'ttuk274', fresh: 1, t: '뚝배기의 은총', b: '새로 깃발을 든 맹주님, 어서 오세요. 첫 싸움에서 뚝배기가 깨지지 않기를 빌며 영웅 모집권 10장을 보냅니다. 든든한 동료부터 모으세요.', tk: 10, from: '운영진' },      // 2.7.4: 새로 시작하는 판에 (DS.giftFresh)
   { id: 'thanks273', before: '2.7.3', t: '감사의 선물', b: '전민을 플레이해 주셔서 고맙습니다. 열 가문을 지켜 온 맹주님께 영웅 모집권 50장을 보냅니다. 앞으로도 잘 부탁드립니다.', tk: 50, from: '운영진' },
   { id: 'gold2123', before: '2.12.3', t: '백만 골드', b: '삼합이 열린 것을 축하하며, 지금 깃발을 들고 있는 맹주님께 100만 골드를 보냅니다. 세 집의 호흡을 맞추는 데 보태 쓰세요.', gold: 1000000, from: '운영진' },
-  { id: 'leg2140', before: '2.14.0', t: '전설 영웅 모집권', b: '「살아난 들판」이 나온 것을 축하하며, 지금 깃발을 들고 있는 맹주님께 전설 영웅 모집권 10장을 보냅니다. 영웅관에서 쓰면 전설 등급이 꼭 옵니다.', ltk: 10, from: '운영진' }];      // 2.12.3: 이 판이 나올 때 플레이하던 저장에 한 번 (새로 시작한 판에는 없다)
+  { id: 'leg2140', all: 1, t: '전설 영웅 모집권', b: '깃발을 든 맹주님께 전설 영웅 모집권 10장을 보냅니다. 영웅관에서 쓰면 전설 등급이 꼭 옵니다.', ltk: 10, from: '운영진' }];      // 2.17.0: all = 아직 받지 않은 모든 판에 한 번 (새로 시작한 판에도, 2.14.0 뒤에 시작한 판에도)      // 2.12.3: 이 판이 나올 때 플레이하던 저장에 한 번 (새로 시작한 판에는 없다)
 DS.giftMail = function (s) {
   if (!s || !s.chars) return false;
   var got = Array.isArray(s.gotMail) ? s.gotMail : (s.gotMail = []), pm = Array.isArray(s.pmail) ? s.pmail : [], add = false, v = vnum(s.ver);
   DS.GIFT_MAIL.forEach(function (g) {
-    if (g.fresh || !v || v >= vnum(g.before) || got.indexOf(g.id) >= 0 || pm.some(function (m) { return m && m.id === g.id; })) return;
+    if (g.fresh || (!g.all && (!v || v >= vnum(g.before))) || got.indexOf(g.id) >= 0 || pm.some(function (m) { return m && m.id === g.id; })) return;
     pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }); add = true;
   });
   if (pm.length) s.pmail = pm; else delete s.pmail;
@@ -448,7 +448,7 @@ DS.giftMail = function (s) {
 };
 DS.giftFresh = function (s) {      // 2.7.4: 새로 시작한 판 (화면의 「새로 시작」만 부른다 — 봇 · 시험의 DS.newSave 는 받지 않는다)
   if (!s) return false; var pm = Array.isArray(s.pmail) ? s.pmail : [], got = Array.isArray(s.gotMail) ? s.gotMail : [], add = false;
-  DS.GIFT_MAIL.forEach(function (g) { if (g.fresh && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }); add = true; } });
+  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }); add = true; } });
   if (pm.length) s.pmail = pm; return add;
 };
 DS.giftTake = function (s, id) {      // 받기: 모집권을 더하고 받은 것으로 적는다. 돌려주는 것: 받은 모집권 수
