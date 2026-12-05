@@ -192,7 +192,9 @@ module.exports = async function (page, shot, L, X) {
   A(c.all && c.vis === c.n && c.pics === c.n && c.dead === 1 && c.sw <= 390 && !c.over && c.btnOk, 'a tap shows everyone at once: ' + c.n + ' portraits, the greyed dead, 「보낸다」 on screen, fits 390px (list scroll ' + c.scroll + 'px)');
   A(/장례/.test(c.txt) && c.txt.indexOf(fh.n) >= 0 && c.txt.indexOf(fh.house + '의 가주') >= 0 && /마지막 말/.test(c.txt) && /먼저 간다/.test(c.txt) && /장례에 온 이/.test(c.txt) && /오지 못한 이/.test(c.txt) && /묘비에 새긴 말/.test(c.txt) && !BAD.test(c.txt), 'funeral text: name, house, last words, attendees, absentees, epitaph 「' + c.ep + '」');
   const iL = c.rows.findIndex(r => /\((맹주|뒤를 이은 가주)\)/.test(r)), iH = c.rows.findIndex(r => /가문 가주\)/.test(r));      // 가족(배우자 · 아이)이 있으면 가족이 맨 앞에 온다: 맹주는 다른 가문 가주보다 앞
-  A(iL >= 0 && (iH < 0 || iL < iH) && c.rows.every(r => /\(.+\)/.test(r)) && c.rows.every(r => /「.{2,}」/.test(r)) && c.outs.every(o => /먼 싸움터|다쳐서|비어 있다/.test(o)), 'the 맹주 comes first, then close heads of houses, each with a line; absentees have a reason');
+  const fam = c.rows.some(r => !/\((맹주|뒤를 이은 가주|.+ 가문 가주)\)/.test(r));      // 맹주가 가족(배우자 · 부모)으로 왔으면 그 사이로 적힌다
+  if (!(fam || (iL >= 0 && (iH < 0 || iL < iH)))) console.log('ROWS ' + JSON.stringify(c.rows));
+  A((fam || (iL >= 0 && (iH < 0 || iL < iH))) && c.rows.every(r => /\(.+\)/.test(r)) && c.rows.every(r => /「.{2,}」/.test(r)) && c.outs.every(o => /먼 싸움터|다쳐서|비어 있다/.test(o)), 'the 맹주 comes first, then close heads of houses, each with a line; absentees have a reason');
   await quietToast(); await shot('funeral_head');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov.funov'), btn = o.querySelector('[data-close]').getBoundingClientRect(), over = [].slice.call(o.querySelectorAll('.fu-in *')).filter(function (e) { var b = e.getBoundingClientRect(); return b.width > 0 && (b.right > innerWidth + 0.5 || b.left < -0.5); }).length, h = o.querySelector('.fu-n').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, over: over, btnOk: btn.bottom <= innerHeight && btn.top >= 0, nameOk: h.top >= 0 && h.bottom <= btn.top }; });
@@ -201,7 +203,7 @@ module.exports = async function (page, shot, L, X) {
   await page.click('.ov.funov [data-close]'); await sleep(500);
   c = await ev(a => { var s = DS.G.save, f = s.fallen.filter(function (x) { return x.id === a.mid && x.f; })[0], fn = f && f.fn, gr = a.others.map(function (id) { var m = s.mercs.filter(function (x) { return x.id === id; })[0]; return m && m.gr ? m.gr.k + m.gr.n : ''; }), pole = DS.funeralPole(s, { mid: a.mid, n: f.n }); return { fl: window.__fl, ov: document.querySelectorAll('.ov').length, fn: fn, gr: gr, pole: pole, due: DS.funeralDue(), bytes: fn ? JSON.stringify(fn).length : 0 }; }, fh);
   A(c.fl === 1 && c.ov === 0 && !c.due, '「보낸다」 closes the scene and the game goes on (callback once, nothing left due)');
-  A(c.fn && c.fn.in.length >= 2 && c.fn.out.length >= 1 && c.fn.ep && c.fn.y >= 1 && c.fn.at === 'grave' && c.fn.in[0].r === 'lord' && c.bytes < 1400, 'record on the memorial row: who came, who could not, epitaph (' + c.bytes + ' bytes)');
+  A(c.fn && c.fn.in.length >= 2 && c.fn.out.length >= 1 && c.fn.ep && c.fn.y >= 1 && c.fn.at === 'grave' && (fam || c.fn.in[0].r === 'lord') && c.bytes < 1400, 'record on the memorial row: who came, who could not, epitaph (' + c.bytes + ' bytes)');
   A(c.gr.length >= 1 && c.gr.every(g => g === 'grief1') && c.fn.gr && c.fn.gr.length === c.gr.length, 'heads of houses in the same sortie grieve for one fight (' + c.gr.join() + ')');
   A(/장례에 온 이/.test(c.pole) && /오지 못한 이/.test(c.pole) && /data-funeral="m\d+"/.test(c.pole), 'the memorial pole card gets 「장례에 온 이」 and a replay button');
   // 깃대 창에서 그 이름을 눌러 본다

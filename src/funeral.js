@@ -123,7 +123,8 @@ DS.funeralHold = function (s, who, o) {
   });
   heads.sort(function (a, b) { return b.sc - a.sc || a.ch.id - b.ch.id; });
   heads.forEach(function (h) {
-    if (h.w) { OUT.push({ n: h.b ? str(h.b.ttl || h.b.n, 16) : str(h.hn, 16), w: h.w, sc: h.w === 'hurt' ? 9 : h.w === 'far' ? 5 : 1 }); return; }
+    if (h.w) { var on = h.b ? str(h.b.ttl || h.b.n, 16) : str(h.hn, 16); if (h.b && IN.some(function (x) { return x.n === on; })) return;      // 온 이와 이름이 같은 이는 「오지 못한 이」에 적지 않는다 (같은 이름이 두 줄에 나와 헷갈리지 않게)
+      OUT.push({ n: on, w: h.w, sc: h.w === 'hurt' ? 9 : h.w === 'far' ? 5 : 1 }); return; }
     var near = party.indexOf(h.ch.id) >= 0;      // 같은 출전에서 함께 싸우던 가주
     IN.push({ n: str(h.b.ttl || h.b.n, 16), r: 'head', h: str(h.hn, 16), f: K.lookMerc(s, h.b), s: sayHead(s, D, h.ch, h.b), g: near && !D.nat && !h.b.gr ? h.b.id : 0 });
   });
