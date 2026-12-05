@@ -794,6 +794,8 @@ function mercShop() {
     var tk = s.tickets || 0, nx = tk ? 0 : tkNext(s);      // 2.7.2: 모집권이 구석의 작은 글씨라 몇 장인지 몰랐다 — 카드 맨 위의 큰 칸으로
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b></div>' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '모집할 때 골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
+      (s.ltk > 0 ? '<div class="gtk on leg">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다. 병과는 무작위</small></span></div>' +
+        '<div class="gbtn one"><button class="btn gold bytk legtk" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>전설 모집권으로 모집</span><small>' + (why ? '막사 가득' : '전설 모집권 ' + s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
       '<p class="hint sm">한 번에 한 사람. 병과는 무작위. <b class="warn">쓰러지면 잃는다</b></p>' +
       '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>' +
       '<p class="pity f26why">빈 가문 <b>' + eN + '곳</b>' + (ease > 0 ? ' · 기본값 ' + coin(base) + '까지 ' + ease + '계절' : '') + ' <button class="lnk" data-pfold="gwhy" aria-expanded="' + !!FOLD.gwhy + '">값은 어떻게 정해지나 ' + (FOLD.gwhy ? '▾' : '▸') + '</button></p>' +      // 2.6: 값 풀이는 접어 둔다
@@ -813,13 +815,19 @@ function mercShop() {
   o.addEventListener('click', function (e) { if (e.target.closest('[data-polego]')) { A('tap'); o.close(); DS.poleOpen(); } });
   o.headX = function () { var n = (G.save && G.save.tickets) || 0; return n ? '<span class="tkpill" title="영웅 모집권">' + DS.iconHtml('misc', 'ticket', { size: 18 }) + '<b class="num">' + n + '</b></span>' : ''; };      // 2.7.2: 머리의 골드 옆에도
   o.foot = function () { return '<button class="btn" data-goparty="1">부대</button>'; };  o.draw();
-  function pull() {
+  function pull(leg) {
     var s = G.save, cost = DS.recruitPrice(s, 0), byT = false;
     if (busy()) { no('전투 중', DS.townWorkWhy ? DS.townWorkWhy() : '싸우는 중에는 할 수 없다'); return; }
     var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
+    var r;
+    if (leg) {      // 2.14.0 전설 영웅 모집권: 전설 등급이 꼭 온다. 값도 천장도 건드리지 않는다
+      if (!(s.ltk > 0)) return; var pt0 = s.pity; s.ltk--; A('coin'); r = DS.recruitHero(s, null, { minG: 5 }); s.pity = pt0;
+      if (!r) { s.ltk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.ltk) delete s.ltk;
+    } else {
     if (s.tickets > 0) { s.tickets--; byT = true; A('coin'); } else if (!spend(cost)) return;
     if (!byT) DS.recruitPaid(s, 1);      // r35: 골드로 부르면 다음 값이 오른다 (모집권은 그대로)
-    var r = DS.recruitHero(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
+    r = DS.recruitHero(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
+    }
     r.m.nf = 1;      // 4.0.6: 찾아온 사람은 이름을 한 번 무료로 정한다
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : r.role === 'bear' ? crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(DS.CLASSES[r.ch.cls].name) + ', 같은 병과 가주가 떠나면 잇는다</small>';
     DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();
@@ -833,7 +841,7 @@ function mercShop() {
   o.addEventListener('click', function (e) {
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
-    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(); return; }
+    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'leg'); return; }
   });
   return o;
 }
@@ -1579,14 +1587,16 @@ DS.showGiftMail = function (done) {
   var s = G.save, m = s && Array.isArray(s.pmail) ? s.pmail[0] : null; if (!m) { if (done) done(); return null; }
   var o = overlay('<div class="result giftmail"><div class="gm-env" aria-hidden="true"><i class="gm-flap"></i><i class="gm-seal"></i></div><p class="eyebrow">우편 · ' + esc(m.from || '운영진') + '</p><h2>' + esc(m.t) + '</h2><p class="gm-b">' + esc(m.b) + '</p>' +
     (m.tk ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>영웅 모집권</b><span class="num">×' + m.tk + '</span></div>' : '') +
+    (m.ltk ? '<div class="gm-gift leg">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>전설 영웅 모집권</b><span class="num">×' + m.ltk + '</span></div>' : '') +
     (m.gold ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'gold', { size: 40 }) : '') + '<b>골드</b><span class="num">' + fmtN(m.gold) + '</span></div>' : '') +
     '<button class="btn gold wide" data-gmtake="1">받기</button></div>', 'modal center gmov');
   A('open');
   o.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gmtake]'); if (!b || b.disabled) return; b.disabled = true;
-    DS.giftGold = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0; U.persist(); A('coin');
+    DS.giftGold = 0; DS.giftLtk = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0, lt = DS.giftLtk || 0; U.persist(); A('coin');
     var bx = o.querySelector('.giftmail'); bx.classList.add('taken');
-    if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
+    if (lt) { b.textContent = '전설 모집권 ' + lt + '장을 받았다'; toast('전설 영웅 모집권 +' + lt + '장 (지금 ' + (G.save.ltk || 0) + '장). 영웅관에서 쓴다', 3400); }
+    else if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
     else { b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000); }
     setTimeout(function () { if (o.isConnected) o.close(); }, 1200);
   });
@@ -2051,6 +2061,7 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
     html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
+  if (s.ltk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>전설 영웅 모집권 <i class="own">×' + s.ltk + '</i></b><small>전설 등급 영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
   if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
   var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
