@@ -57,8 +57,14 @@ function hs(i, s) { var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; ret
 function env(f, a, b) { return f < a ? f / a : f > 1 - b ? (1 - f) / b : 1; }      // 들어오고(a) 나가는(b) 세기
 function ease(f) { return 1 - (1 - f) * (1 - f); }
 X.hs = hs; X.env = env; X.ease = ease;
-function ellDots(g, cx, cy, rx, ry, n, w, ph) { for (var i = 0; i < n; i++) { var a = i / n * 6.2832 + (ph || 0); g.fillRect(Math.round(cx + Math.cos(a) * rx - w / 2), Math.round(cy + Math.sin(a) * ry - w / 2), w, w); } }
-function discRows(g, cx, cy, rx, ry) { ry = Math.max(1, Math.round(ry)); for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.5)))); if (w > 0) g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); } }
+var DASH = [3.2, 2.2], NODASH = [];
+function SM() { return !!(VX.sm && VX.sm()); }      // 2.15.0: 새 그림 모드 — 점 고리는 매끈한 한 획, 채운 타원은 한 번의 fill (view.js 의 구운 그림과 같은 결)
+function ellDots(g, cx, cy, rx, ry, n, w, ph, dash) {
+  if (SM()) { if (rx < 0.3 || ry < 0.2) return; if (!dash && VX.thin && VX.thin(g, cx, cy, rx, ry, w * 0.8)) return; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.lineWidth = w * 0.8; g.strokeStyle = g.fillStyle; if (dash) { g.setLineDash(DASH); g.lineDashOffset = -(ph || 0) * rx; } g.stroke(); if (dash) g.setLineDash(NODASH); return; }
+  for (var i = 0; i < n; i++) { var a = i / n * 6.2832 + (ph || 0); g.fillRect(Math.round(cx + Math.cos(a) * rx - w / 2), Math.round(cy + Math.sin(a) * ry - w / 2), w, w); } }
+function discRows(g, cx, cy, rx, ry) {
+  if (SM()) { if (rx < 0.3) return; g.beginPath(); g.ellipse(cx, cy, rx, Math.max(0.5, ry), 0, 0, 6.2832); g.fill(); return; }
+  ry = Math.max(1, Math.round(ry)); for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.5)))); if (w > 0) g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); } }
 // 방패 (보병의 얼굴): kite = 아래가 뾰족한 방패 · tower = 네모난 큰 방패. s = 배율 (1 = 7×11 픽셀)
 var KITE = [5, 7, 7, 7, 7, 7, 5, 5, 3, 3, 1], TOWER = [5, 7, 7, 7, 7, 7, 7, 7, 7, 5];
 function drawShield(g, x, y, s, c, c2, tower, edge) {
@@ -142,6 +148,7 @@ CP.spray = function (x, y, cols, n, ang, spread, o) {
     p.x = x * 16 + 8 + (Math.random() - 0.5) * (o.spread || 6); p.y = y * 16 + 8 + (Math.random() - 0.5) * (o.spread || 6);
     p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp * 0.8 - (o.up || 0); p.g = o.grav == null ? 30 : o.grav;
     p.life = (o.life || 0.45) * (0.6 + Math.random() * 0.6); p.t = 0; p.c = cols[i % cols.length]; p.s = o.size || (Math.random() < 0.4 ? 2 : 1);
+    p.k = VX.pkind ? VX.pkind(p.c, o, i, V.lite ? 999 : V.parts.length) : 0;      // 2.15.0: 알갱이의 모양 (view.js)
     V.parts.push(p);
   }
   return this;
@@ -374,6 +381,14 @@ VP.skZones = function (g) {
 //   공중(유닛 위): beam 빛줄기 · zap 번개 · orb 날아가는 것 · drop 떨어지는 것 · cone 부채꼴 · arc 큰 호 · shield 방패 · spike 솟는 가시 · column 기둥 · dome 둥근 지붕
 //                  cloud 구름 · book 펼친 책 · gate 부서지는 문 · star 반짝임 · rune 룬 글자 · emit 알갱이를 이어 내는 자리
 //   화면: streak 화면을 가르는 줄기 (c.streak) · 빛 물듦 (c.wash)
+function arcSm(g, p, cx, cy, r, k, q) {      // 2.15.0 큰 호 (새 그림 모드): 꼬리 k ~ 머리 q
+  var a0 = p.a0 + p.sw * k, a1 = p.a0 + p.sw * q, ccw = p.sw < 0, w = p.w || 2, ry = r * 0.62;
+  if (Math.abs(a1 - a0) < 0.03) return;
+  g.lineCap = 'round'; g.beginPath(); g.ellipse(cx, cy, r, ry, 0, a0, a1, ccw);
+  g.globalAlpha = 0.6; g.lineWidth = w + 1.4; g.strokeStyle = '#1b1626'; g.stroke(); g.globalAlpha = 0.92; g.lineWidth = w; g.strokeStyle = p.c; g.stroke();
+  if (p.c2 && r > 4) { g.beginPath(); g.ellipse(cx, cy, r - 3, (r - 3) * 0.62, 0, a0 + (a1 - a0) * 0.3, a1, ccw); g.lineWidth = 0.9; g.strokeStyle = p.c2; g.stroke(); }
+  g.globalAlpha = 1; g.beginPath(); g.ellipse(cx, cy, r, ry, 0, a0 + (a1 - a0) * 0.75, a1, ccw); g.lineWidth = w + 0.5; g.strokeStyle = '#ffffff'; g.stroke();
+}
 function drawSk(g, p, f, time, V) {
   var cx = (p.x || 0) * 16 + 8 + (p.ox || 0), cy = (p.y || 0) * 16 + 8 + (p.oy || 0), a, r, n, j, i, w, x, y, q, k, h;
   switch (p.k) {
@@ -381,7 +396,7 @@ function drawSk(g, p, f, time, V) {
       r = (p.r || 16) * (0.5 + 0.5 * Math.min(1, f * 5)); a = env(f, 0.12, 0.3); n = Math.max(16, Math.round(r * 1.5)); q = time * (p.spin || 1.2); w = r >= 13 ? 2 : 1;
       g.globalAlpha = a * 0.35; g.fillStyle = '#1b1626'; ellDots(g, cx, cy + 6, r, r * 0.5, n, w, q);      // 밝은 땅에서도 읽히게 어두운 밑점
       g.globalAlpha = a * 0.95; g.fillStyle = p.c;
-      ellDots(g, cx, cy + 5, r, r * 0.5, n, w, q); ellDots(g, cx, cy + 5, r * 0.72, r * 0.36, Math.round(n * 0.6), 1, -q * 1.4);
+      ellDots(g, cx, cy + 5, r, r * 0.5, n, w, q); ellDots(g, cx, cy + 5, r * 0.72, r * 0.36, Math.round(n * 0.6), 1, -q * 1.4, 1);
       if (p.sides && pxLine) { g.globalAlpha = a * 0.6; for (j = 0; j < p.sides; j++) { k = j / p.sides * 6.2832 + q * 0.5; h = (j + (p.skip || 1)) / p.sides * 6.2832 + q * 0.5; pxLine(g, cx + Math.cos(k) * r * 0.72, cy + 5 + Math.sin(k) * r * 0.36, cx + Math.cos(h) * r * 0.72, cy + 5 + Math.sin(h) * r * 0.36, 1); } }
       g.globalAlpha = a; g.fillStyle = p.c2 || '#ffffff'; n = p.runes == null ? (p.sides || 4) : p.runes;
       for (j = 0; j < n; j++) { k = j / n * 6.2832 + q * 0.5; g.fillRect(Math.round(cx + Math.cos(k) * r * 0.86) - 1, Math.round(cy + 5 + Math.sin(k) * r * 0.43) - 1, 2, 2); }
@@ -389,9 +404,11 @@ function drawSk(g, p, f, time, V) {
     case 'shock':      // r0 → r 로 퍼지는 고리 · w 굵기 · dust 먼지 빛깔
       r = (p.r0 || 2) + ((p.r || 20) - (p.r0 || 2)) * ease(f); a = 1 - f * f; n = Math.max(16, Math.round(r * 1.6));
       if (!p.thin) { g.globalAlpha = a * 0.16; g.fillStyle = p.c; discRows(g, cx, cy + 5, r, r * 0.5); }      // 고리 안의 옅은 빛 (밝은 땅에서도 충격파가 읽힌다)
+      if (SM()) { g.globalAlpha = a; VX.ring(g, p.c, cx, cy + 5, r, r * 0.5, (p.w || 2) > 1); } else {      // 2.15.0: 구운 고리 한 장 (어두운 테 · 빛깔 · 밝은 안쪽 줄이 한 장에)
       g.globalAlpha = a * 0.4; g.fillStyle = '#1b1626'; ellDots(g, cx, cy + 6, r + 1, (r + 1) * 0.5, n, p.w || 2, 0.2);
       g.globalAlpha = a; g.fillStyle = p.c; ellDots(g, cx, cy + 5, r, r * 0.5, n, p.w || 2, 0.2);
       g.globalAlpha = a * 0.7; g.fillStyle = p.c2 || '#ffffff'; if (r > 5) ellDots(g, cx, cy + 5, r - 2.5, (r - 2.5) * 0.5, Math.round(n * 0.6), 1, 0.5);
+      }
       if (p.dust) { g.fillStyle = p.dust; for (j = 0; j < 10; j++) { k = hs(j, p.sd) * 6.2832; q = r - hs(j + 9, p.sd) * 4; g.globalAlpha = a * 0.8; g.fillRect(Math.round(cx + Math.cos(k) * q), Math.round(cy + 5 + Math.sin(k) * q * 0.5 - f * 5 * hs(j + 3, p.sd)), j % 3 ? 1 : 2, j % 3 ? 1 : 2); } }
       break;
     case 'crack':      // r 길이 · n 갈래 · c 달아오른 빛(없으면 검은 금만)
@@ -433,11 +450,13 @@ function drawSk(g, p, f, time, V) {
     case 'cone':      // (x,y)에서 a 쪽으로 · spread 벌어짐(라디안의 절반) · len 길이
       for (k = 0; k < 4; k++) {
         q = f * 1.3 - k * 0.12; if (q <= 0 || q > 1) continue; r = (p.len || 30) * q; g.globalAlpha = (1 - q) * 0.9; g.fillStyle = k % 2 ? (p.c2 || '#ffffff') : p.c; n = Math.max(3, Math.round(r * p.spread * 0.6));
+        if (SM()) { if (r < 0.5) continue; g.beginPath(); g.ellipse(cx, cy - 1, r, r * 0.75, 0, p.a - p.spread, p.a + p.spread); g.lineWidth = k ? 0.9 : 1.8; g.lineCap = 'round'; g.strokeStyle = g.fillStyle; g.stroke(); continue; }      // 2.15.0: 물결 하나가 한 획
         for (j = 0; j <= n; j++) { a = p.a - p.spread + 2 * p.spread * j / n; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy - 1 + Math.sin(a) * r * 0.75), k ? 1 : 2, k ? 1 : 2); }
       }
       break;
     case 'arc':      // 가운데 (x,y) 둘레를 a0 에서 sw 만큼 휩쓰는 큰 호 · r 반지름 · w 굵기
       r = p.r || 16; q = Math.min(1, f * 1.5); k = f > 0.35 ? (f - 0.35) / 0.65 : 0; n = Math.max(8, Math.round(Math.abs(p.sw) * r / 1.4));
+      if (SM()) { arcSm(g, p, cx, cy + 2, r, k, q); break; }      // 2.15.0: 어두운 테 · 빛깔 · 흰 머리, 세 획
       for (j = Math.floor(k * n); j <= Math.ceil(q * n); j++) {
         a = p.a0 + p.sw * j / n; h = (j / n - k) / ((q - k) || 1); w = h > 0.75 ? (p.w || 2) + 1 : h > 0.3 ? (p.w || 2) : 1;
         g.globalAlpha = 0.3 + 0.7 * Math.max(0, h); g.fillStyle = h > 0.82 ? '#ffffff' : p.c;
@@ -465,6 +484,7 @@ function drawSk(g, p, f, time, V) {
     case 'dome':      // 둥근 지붕(보호 · 성역): r 반지름 · c 빛깔 · c2 도는 반짝임
       r = (p.r || 20) * (0.7 + 0.3 * Math.min(1, f * 5)); a = env(f, 0.1, 0.35) * (p.a || 0.9); y = cy + 5; n = Math.max(14, Math.round(r * 1.3));
       g.fillStyle = p.c; g.globalAlpha = a * 0.7; ellDots(g, cx, y, r, r * 0.45, n, 1, time * 0.8);
+      if (SM()) { g.globalAlpha = a * 0.75; g.beginPath(); g.ellipse(cx, y, r, r * 0.85, 0, 3.1416, 6.2832); g.lineWidth = 1; g.strokeStyle = p.c; g.stroke(); g.globalAlpha = a * 0.25; g.beginPath(); g.ellipse(cx, y, r * 0.5, r * 0.85, 0, 3.1416, 6.2832); g.stroke(); } else      // 2.15.0: 지붕의 둥근 선이 한 획
       for (j = 0; j <= n; j++) { k = 3.1416 + j / n * 3.1416; g.globalAlpha = a * ((j + Math.floor(time * 10)) % 5 ? 0.55 : 1); g.fillRect(Math.round(cx + Math.cos(k) * r), Math.round(y + Math.sin(k) * r * 0.85), 1, 1); if (j % 2) { g.globalAlpha = a * 0.3; g.fillRect(Math.round(cx + Math.cos(k) * r * 0.5), Math.round(y + Math.sin(k) * r * 0.85), 1, 1); } }
       g.fillStyle = p.c2 || '#ffffff'; g.globalAlpha = a; for (j = 0; j < 3; j++) { k = 3.1416 + ((time * 0.5 + j / 3) % 1) * 3.1416; g.fillRect(Math.round(cx + Math.cos(k) * r) - 1, Math.round(y + Math.sin(k) * r * 0.85) - 1, 2, 2); }
       break;
@@ -486,6 +506,7 @@ function drawSk(g, p, f, time, V) {
       break;
     case 'star':      // 네 갈래 반짝임: s 크기 · c 빛깔
       r = Math.max(0, (p.s || 4) * Math.sin(3.1416 * f)); x = Math.round(cx); y = Math.round(cy); g.globalAlpha = 1; g.fillStyle = p.c;
+      if (SM()) { if (r > 0.4) VX.star(g, p.c, cx, cy, r + 1); break; }      // 2.15.0: 구운 별 한 장
       g.fillRect(x - Math.round(r), y, Math.round(r) * 2 + 1, 1); g.fillRect(x, y - Math.round(r), 1, Math.round(r) * 2 + 1); g.fillStyle = '#ffffff'; g.fillRect(x - 1, y - 1, 3, 3);
       break;
     case 'rune':      // 룬 글자 하나: ri 무늬(0~3) · s 배율 · up 떠오르는 픽셀

@@ -211,18 +211,19 @@ function duskKing(g, K, pose) {
 }
 function impP(g, K, pose, kind) {
   var a = m(K.a), d = m(K.A), pa = poseA(pose);
-  B3.membrane(g, kind === 2 ? m('#6a7082') : d, 28, 36, 0.8, true);
+  B3.membrane(g, kind === 2 ? m(K.w || '#6a7082') : d, 28, 36, 0.8, true);
   [[27], [36]].forEach(function (L) { part(g, cap(L[0], 48, L[0], 59, 2.4), sh1(a), { sd: 0.8 }); part(g, el(L[0] + 1, 60, 3, 1.6), d, { sd: 0.4 }); });
   part(g, function (g) { g.moveTo(24, 50); g.quadraticCurveTo(12, 54, 10, 46); g.quadraticCurveTo(14, 50, 22, 46); g.closePath(); }, a, { sd: 0.8 });
   part(g, function (g) { blob(g, [22, 42, 25, 35, 38, 35, 41, 42, 38, 51, 25, 51]); }, a, { sd: 2.6 });
   part(g, function (g) { blob(g, [18, 24, 20, 13, 31, 10, 42, 13, 45, 23, 41, 32, 31, 35, 22, 32]); }, a, { sd: 2.6, hl: 0.6 });
-  [[21, -1], [41, 1]].forEach(function (h) { part(g, function (g) { var x = h[0], s = h[1]; g.moveTo(x - s * 2, 15); g.quadraticCurveTo(x + s * 2, 8, x + s * (kind === 1 ? 5 : 2), 2); g.quadraticCurveTo(x + s * 4, 10, x + s * 3, 16); g.closePath(); }, m(kind === 2 ? '#6a7082' : '#e2d6bc'), { sd: 0.8 }); });
+  [[21, -1], [41, 1]].forEach(function (h) { part(g, function (g) { var x = h[0], s = h[1]; g.moveTo(x - s * 2, 15); g.quadraticCurveTo(x + s * 2, 8, x + s * (kind === 1 ? 5 : 2), 2); g.quadraticCurveTo(x + s * 4, 10, x + s * 3, 16); g.closePath(); }, m(kind === 2 ? (K.w || '#6a7082') : '#e2d6bc'), { sd: 0.8 }); });
   eye(g, 32, 22, 1.7, K.x, true); eye(g, 39.6, 21.8, 1.5, K.x, true);
   part(g, function (g) { g.moveTo(32, 28); g.quadraticCurveTo(36, 30.6, 41, 27.6); g.quadraticCurveTo(37, 32, 32, 28); g.closePath(); }, '#3a2228', { sd: 0, hl: 0, ln: 0.6 });
   part(g, function (g) { poly(g, [34, 28.4, 35, 30.4, 36, 28.6]); }, m('#f0e6cc'), { sd: 0, hl: 0, ln: 0.4 });
   if (kind === 1) held(g, 46 + pa * 3, 44 - pa * 3, pa > 0 ? 1.2 : 0, 0.9, { cat: 'lance', kind: 'trident', t: 6, m: ['#d8c8a0', '#a08a50', '#6a5430'], acc: '#8a2a3a', gem: '#ffd24a', grade: 0 });
   part(g, cap(39, 39, 46 + pa * 3, 44 - pa * 3, 2), a, { sd: 0.8 });
-  B3.membrane(g, kind === 2 ? m('#7a8092') : sh1(a), 31, 38, 0.8, false);
+  if (K.crack) [[26, 39, 29.6, 43, 27.6, 48], [36.4, 37, 34, 42, 37, 47.4], [24, 15, 27, 19.4, 25, 23]].forEach(function (l) { line(g, l, css(m(K.crack)), 1.3); line(g, l, css(m('#fff0a0')), 0.5); });      // 2.15.0: 흑요석 몸의 용암 금
+  B3.membrane(g, kind === 2 ? m(K.W || '#7a8092') : sh1(a), 31, 38, 0.8, false);
 }
 function slimeP(g, pose, step) {
   var c = m('#6ab85a'), sq = step ? 1.06 : pose === 'atk' ? 0.9 : pose === 'hit' ? 1.12 : 1;
@@ -287,10 +288,10 @@ var MON = {
   lizard: mon(function (g, p, s) { B3.merman(g, { a: '#6a7a4a', e: '#4f9a86', E: '#2f6a5e', g: '#c8a040' }, s, p, 2, null); }),
   golem: mon(function (g, p, s) { B3.golem(g, { m: '#a9a294', M: '#7d766a', x: '#ffd24a' }, s, p, null); }),
   iceGolem: mon(function (g, p, s) { B3.golem(g, { m: '#a8cce0', M: '#6a98b8', x: '#e8f8ff' }, s, p, null); }),
-  imp: mon(function (g, p) { impP(g, { a: '#b8404c', A: '#7a2834', x: '#ffd24a' }, p, 0); }),
-  demon: mon(function (g, p) { impP(g, { a: '#9a3448', A: '#62203a', x: '#ffd24a' }, p, 1); }),
-  gargoyle: mon(function (g, p) { impP(g, { a: '#8a90a2', A: '#5a6072', x: '#ff4d6d' }, p, 2); }),
-  ghost: mon(function (g, p) { specter(g, { a: '#bcdce4', A: '#88b4c2', x: '#2a4a5a', z: '#e8f6fa' }, p); }),
+  imp: mon(function (g, p, s, K) { impP(g, K || { a: '#b8404c', A: '#7a2834', x: '#ffd24a' }, p, 0); }),
+  demon: mon(function (g, p, s, K) { impP(g, K || { a: '#9a3448', A: '#62203a', x: '#ffd24a' }, p, 1); }),
+  gargoyle: mon(function (g, p, s, K) { impP(g, K || { a: '#8a90a2', A: '#5a6072', x: '#ff4d6d' }, p, 2); }),
+  ghost: mon(function (g, p, s, K) { specter(g, K || { a: '#bcdce4', A: '#88b4c2', x: '#2a4a5a', z: '#e8f6fa' }, p); }),
   salamander: mon(function (g, p, s) { quad(g, { a: '#c8603a', A: '#8a3a24', b: '#f0b060', x: '#fff0a0' }, { lizard: 1 }, p, s); for (var i = 0; i < 3; i++) dot(g, 22 + i * 8, 38 - i, 1.4, css(m('#ffb347'), 0.9)); }),
   slime: mon(function (g, p, s) { slimeP(g, p, s); }),
   scorpion: mon(function (g, p) { scorp(g, { a: '#8a6a3a', A: '#5a4424', x: '#ff4d6d' }, p); }),
@@ -321,16 +322,26 @@ DS.artHeadX = function (g, S) {
 
 // ───────── 묘사 연결 ─────────
 function bigDraw(fn) { return function (g, pose, step, mask) { if (mask) return; g.save(); g.translate(48, 95.5); g.scale(1.42, 1.42); g.translate(-32, -61.5); fn(g, pose, step); g.restore(); }; }
-function smallDraw(fn) { return function (g, pose, step, mask) { if (mask) return; fn(g, pose, step); }; }
+function smallDraw(fn, K) { return function (g, pose, step, mask) { if (mask) return; fn(g, pose, step, K); }; }
 function clone(sp) { var o = {}, k; for (k in sp) o[k] = sp[k]; if (sp.S) { o.S = {}; for (k in sp.S) o.S[k] = sp.S[k]; } return o; }
-function toSpec(d, lw) {
+function toSpec(d, lw, K) {
   if (!d) return null;
   if (d.draw) return { lw: lw, draw: lw > 16 ? bigDraw(d.draw) : smallDraw(d.draw), olw: lw > 16 ? 1.25 : 1.45 };
-  if (d.draw16) return { lw: lw, draw: lw > 16 ? bigDraw(d.draw16) : smallDraw(d.draw16) };
+  if (d.draw16) return { lw: lw, draw: lw > 16 ? bigDraw(d.draw16) : smallDraw(d.draw16, K) };
   var sp = clone(d); sp.lw = lw; if (lw > 16) sp.olw = 1.25;
   if (d.ex && d.ex.ghost) { var S0 = sp.S; sp.draw = function (g, pose, step, mask) { if (mask) return; g.save(); g.translate(48, 95.5); g.scale(1.42, 1.42); g.translate(-32, -61.5); S0.pose = pose; S0.step = step; DS.artHuman(g, S0); g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(30,80,70,.3)'; g.fillRect(0, 0, 999, 999); g.restore(); }; }
   return sp;
 }
+// 2.15.0 지역 빛깔: 늦은 땅 여러 곳에 다시 나오는 괴물은 땅마다 빛깔이 다르고, 그 땅의 바닥에서 도드라진다 (palKey 'z:<땅의 결>' — sprites2.js 의 DS.unitSprite 가 고른다. 표에 없는 땅에서는 제 빛깔)
+//   망각의 늪(styx · 푸른 잿빛 바닥) · 마탑(nether · 짙은 보라) · 잿빛 변경(blood · 재색) · 끝의 땅(lava · 검붉은 바닥)
+var ZV = {
+  imp: { blood: { a: '#b9aca6', A: '#7a6e6a', x: '#ff9a3c' }, lava: { a: '#e8823a', A: '#a8501e', x: '#fff0a0' } },      // 재를 쓴 잿빛 · 불씨 눈 / 불씨 주황
+  demon: { blood: { a: '#6a5552', A: '#3e2f30', x: '#ffb04a', crack: '#ff7a2a' }, lava: { a: '#3e3a52', A: '#24212f', x: '#ff9a3c', crack: '#ff9a3c' } },      // 타다 남은 숯빛에 불씨 금 / 흑요석에 용암 금
+  gargoyle: { styx: { a: '#c9b796', A: '#8e7c5e', x: '#ff4d6d', w: '#9a8866', W: '#a89674' }, nether: { a: '#b49ae6', A: '#7a62b4', x: '#7fe3ff', w: '#8a70c4', W: '#9a80d4' },      // 바랜 사암 / 보랏빛 수정
+    blood: { a: '#d2c8c2', A: '#968c88', x: '#ff9a3c', w: '#a89e9a', W: '#b8aeaa' }, lava: { a: '#b85a3e', A: '#7a3426', x: '#ffd24a', w: '#8a3e2c', W: '#9a4a36' } },      // 흰 재 / 달아오른 벽돌빛
+  ghost: { styx: { a: '#d6f2c4', A: '#9cc88e', x: '#2a4a3a', z: '#f0fbe6' }, nether: { a: '#e6c8f4', A: '#b08ed0', x: '#4a2a5a', z: '#f8ecfc' }, lava: { a: '#ffd9b0', A: '#e0a070', x: '#5a2a1a', z: '#fff2e0' } }      // 도깨비불 연두 / 연보라 / 불빛 살구
+};
+DS.ART_ZV = DS.ART_ZV || {}; (function () { for (var k in ZV) { DS.ART_ZV[k] = {}; for (var t in ZV[k]) DS.ART_ZV[k][t] = 1; } })();
 DS.artSpec2 = function (name, palKey) {
   if (DS.BIG && DS.BIG[name]) {
     var bk = null; if (DS.BOSSES) for (var k in DS.BOSSES) if (DS.BOSSES[k].sprite === name && (DS.BOSSES[k].pal || k) === palKey) { bk = k; break; }
@@ -338,7 +349,7 @@ DS.artSpec2 = function (name, palKey) {
     if (BIGM[name + '|' + palKey]) return toSpec(BIGM[name + '|' + palKey], 24);
     return null;
   }
-  if (MON[name]) return toSpec(MON[name], 16);
+  if (MON[name]) return toSpec(MON[name], 16, palKey && palKey.slice(0, 2) === 'z:' && ZV[name] ? ZV[name][palKey.slice(2)] : null);
   return null;
 };
 DS.ART_BOSS = BOSS; DS.ART_MON = MON;

@@ -556,6 +556,7 @@ DS.lookName = function (cls, tier) {
 DS.unitSprite = function (u) {
   if (u.look && u.look.length === 3) return [u.look[0] + '_' + u.look[1] + '_' + u.look[2], null];      // 용병: 종류_등급_생김새
   if (u.look) return [DS.lookName(u.look[0], u.look[1]), null];
+  if (!u.pal && u.side === 'enemy' && DS.ART === 'new' && DS.ART_ZV && DS.ART_ZV[u.sprite]) { var zt = DS.G && DS.G.view && DS.G.view.theme; if (zt && DS.ART_ZV[u.sprite][zt]) return [u.sprite, 'z:' + zt]; }      // 2.15.0: 늦은 땅에서 다시 나오는 괴물은 그 땅의 빛깔로 (art3 · art4 · art5 의 지역 빛깔 표)
   return [u.sprite, u.pal];
 };
 

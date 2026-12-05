@@ -76,8 +76,8 @@ function wispP(g, pose) {
   curve(g, 29, 49, 32.6, 51 + pa, 36, 49, css(d), 0.8);
   [[14, 26], [52, 30], [20, 14], [50, 52], [12, 50]].forEach(function (p, i) { part(g, function (g) { poly(g, [p[0], p[1] - 2.4, p[0] + 1, p[1], p[0], p[1] + 2.4, p[0] - 1, p[1]]); }, i & 1 ? w : c, { sd: 0, hl: 0, ln: 0.4 }); });
 }
-function hellhoundP(g, pose, step) {
-  KT.quad(g, { a: '#4a2a2e', A: '#2a161c', b: '#8a3a2a', x: '#ff9a3c' }, {}, pose, step);
+function hellhoundP(g, pose, step, K) {
+  KT.quad(g, K || { a: '#4a2a2e', A: '#2a161c', b: '#8a3a2a', x: '#ff9a3c' }, {}, pose, step);
   var pa = pA(pose), hx = 50 + pa * 2, hy = 30 - pa;
   for (var i = 0; i < 5; i++) part(g, function (g) { var x = 16 + i * 6, y = 33 - (i % 2) * 2; g.moveTo(x - 2.6, y + 3); g.quadraticCurveTo(x - 2, y - 5, x + 1, y - 10 - (i % 2) * 3); g.quadraticCurveTo(x + 3, y - 4, x + 3, y + 3); g.closePath(); }, m(i % 2 ? '#ffb347' : '#e0603a'), { sd: 0.8, hl: 0 });      // 등의 불갈기
   part(g, function (g) { poly(g, [hx - 4, hy - 6, hx - 7, hy - 13, hx - 1, hy - 7.6]); }, m('#2a2030'), { sd: 0.6 });
@@ -476,9 +476,12 @@ DS.bigPortrait = function (type, fw, fh, px) {
   return out;
 };
 // 창 속 작은 그림(sprTag 'bb_키'): 큰 보스를 24px 상자에 맞춰 줄인 것 — 갱도 수문장 등 옛 그림이 없는 보스
+var ZV5 = { hellhound: { blood: { a: '#8f6f66', A: '#5c423c', b: '#c85a3a', x: '#ffb347' }, lava: { a: '#8a4030', A: '#52201a', b: '#ff8a3a', x: '#fff0a0' } } };      // 2.15.0: 지옥 사냥개 — 검붉은 바닥에 묻히던 몸을 재빛 · 달아오른 빛으로
+DS.ART_ZV = DS.ART_ZV || {}; DS.ART_ZV.hellhound = { blood: 1, lava: 1 };
 var sp0 = DS.artSpec2;
 DS.artSpec2 = function (name, palKey, base) {
-  if (MON5[name]) return { lw: 16, draw: function (g, pose, step, mask) { if (mask) return; MON5[name].draw16(g, pose, step); } };
+  var K5 = palKey && palKey.slice(0, 2) === 'z:' && ZV5[name] ? ZV5[name][palKey.slice(2)] : null;      // 2.15.0 지역 빛깔 (art4 의 ZV 와 같은 약속)
+  if (MON5[name]) return { lw: 16, draw: function (g, pose, step, mask) { if (mask) return; MON5[name].draw16(g, pose, step, K5); } };
   if (/^bb_/.test(name)) {
     var k = name.slice(3), sp = BIGART[k], B = DS.BOSSES && DS.BOSSES[k]; if (!sp || !B || !B.sz) return null;
     var fw = B.sz[0], fh = B.sz[1], lw = fw * 16 + (sp.side || 6) * 2, lh = fh * 16 + (sp.up || 16) + 2, s = Math.min(96 / (lw * 4), 96 / (lh * 4));
