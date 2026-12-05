@@ -444,7 +444,7 @@ V.drawCer = function (g, front) {      // front: false = 유닛 밑(기둥·바�
 };
 // 글자 (화면 좌표): 레벨업 「Lv 12」, 승급 띠 「4단 → 5단」, 계급 「정예」
 V.drawCerText = function (g) {
-  var k = this.k, id, E, c, v, s, x, y, a, t;
+  var k = this.k, id, E, c, v, s, x, y, a, t; txDp = this.dpr || 1;
   for (id in this.cer) {
     E = this.cer[id]; c = E.c; v = this.vu[id]; if (!c || !v) continue;
     t = c.t; s = this.screenOf(v.x, v.y); var top = s.y - (v.u.big ? 16 : 10) * k;
@@ -452,7 +452,7 @@ V.drawCerText = function (g) {
       var t0 = c.k === 'lv' ? 0.08 : 0.05; if (t < t0) continue; var q = (t - t0) / (c.dur - t0);
       a = q < 0.7 ? 1 : Math.max(0, 1 - (q - 0.7) / 0.3); y = top - 30 - Math.min(1, q * 2.5) * 8;
       var txt = c.k === 'lv' ? 'Lv ' + c.lv : '「' + c.txt + '」', sc = !c.calm && q < 0.12 ? 1 + (1 - q / 0.12) * 0.15 : 1;
-      g.globalAlpha = a; g.save(); g.translate(s.x, y); g.scale(sc, sc); label(g, txt, 0, 0, c.k === 'lv' ? '#ffe27a' : '#fff2b0', c.k === 'lv' ? 12 : 10); g.restore();
+      g.globalAlpha = a; g.save(); g.translate(s.x, y); g.scale(sc, sc); if (sc !== 1) g.imageSmoothingEnabled = true; label(g, txt, 0, 0, c.k === 'lv' ? '#ffe27a' : '#fff2b0', c.k === 'lv' ? 12 : 10); g.restore();
     } else {
       var sw = c.calm ? c.dur * 0.45 : CER_SW; if (t < sw - 0.05) continue;
       var bq = (t - sw + 0.05) / (c.dur - sw + 0.05), op = Math.min(1, bq / 0.14);
@@ -2187,7 +2187,67 @@ V.drawFx = function (g, dt) {
 function cvSize(size) { return (size || 12) <= 10 ? 10 : 12; }
 function cvFont(size) { return cvSize(size) === 10 ? '400 10px "TB Pixel 9", "TB Pixel 11", sans-serif' : '700 12px "TB Pixel 11", "TB Pixel 9", sans-serif'; }
 DS.cvFont = cvFont;
+// 2.15.0 글자 판: 글자 하나(테 두른 글자 · 황동 테 두른 어두운 판)를 작은 캔버스에 한 번 그려 두고, 프레임마다 그림 한 장으로 찍는다 (열쇠 = 꼴 · 크기 · 빛깔 · 글자).
+//   꼴: 't' 테 두른 글자 · 'L' 전설 말(굵은 테) · 'p' 장소 · 출구 판(아랫줄 sub 까지 한 판에) · 'c' 기술 이름 판 · 'n' 지휘관 이름 판
+//   글꼴이 아직 안 왔으면 굽지 않고 예전처럼 바로 그린다 (DS.txPlate = false 로 끄면 늘 예전 그리기).
+var TXC = {}, txN = 0, txDp = 1, txFont = 0, TX_MAX = 260;
+function txOn() {
+  if (DS.txPlate === false || typeof document === 'undefined') return false;
+  if (txFont) return true;
+  try { if (!document.fonts || (document.fonts.check(cvFont(12)) && document.fonts.check(cvFont(10)))) txFont = 1; } catch (e) { txFont = 1; }
+  return !!txFont;
+}
+function txSprite(text, col, size, kind, sub, subCol) {
+  var key = kind + '|' + size + '|' + col + '|' + text + '|' + txDp + (sub ? '|' + sub + '|' + subCol : ''), e = TXC[key];
+  if (e) return e;
+  if (txN >= TX_MAX) { TXC = {}; txN = 0; }      // 가득 차면 통째로 비운다 (다음 프레임에 쓰는 것만 다시 굽는다)
+  var dp = txDp, fz = cvSize(size), cv = document.createElement('canvas'), g = cv.getContext('2d'), tw, sw = 0, w, h, pad, cy;
+  g.font = cvFont(size); tw = g.measureText(text).width;
+  if (sub) { g.font = cvFont(10); sw = g.measureText(sub).width; }
+  if (kind === 'p') { pad = 6; w = Math.max(tw, sw - 2) + pad * 2; h = sub ? 33 : 20; }
+  else if (kind === 'c') { w = tw + 18 + 6; h = 20 + 2; }
+  else if (kind === 'n') { w = tw + 10; h = fz + 5; }
+  else { pad = kind === 'L' ? 4 : 3; w = tw + pad * 2; h = fz + 8; }
+  cv.width = Math.max(2, Math.ceil(w * dp / 2) * 2); cv.height = Math.max(2, Math.ceil(h * dp / 2) * 2); w = cv.width / dp; h = cv.height / dp;
+  g = cv.getContext('2d'); g.scale(dp, dp); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
+  var px = function (v) { return Math.round(v * dp) / dp; }, tx = px((w - tw) / 2), one = Math.max(1, Math.round(dp)) / dp;
+  cy = h / 2;
+  if (kind === 'p') {
+    // 메뉴 창과 같은 결: 어두운 판 · 위아래 황동 줄 · 옆은 짙은 황동 · 네 귀는 한 점씩 비운다
+    g.fillStyle = 'rgba(16,11,8,.9)'; g.fillRect(0, one, w, h - one * 2); g.fillRect(one, 0, w - one * 2, h);
+    g.fillStyle = col === '#f6cf57' ? '#f6cf57' : col === '#a7a1c2' ? '#7d7a8a' : '#c9a15a'; g.fillRect(one, 0, w - one * 2, one);
+    g.fillStyle = col === '#a7a1c2' ? '#4c4858' : '#7a5a28'; g.fillRect(one, h - one, w - one * 2, one); g.fillRect(0, one, one, h - one * 2); g.fillRect(w - one, one, one, h - one * 2);
+    g.fillStyle = 'rgba(255,236,190,.07)'; g.fillRect(one, one, w - one * 2, px(h * 0.42));
+    cy = sub ? 10 : h / 2; g.font = cvFont(size);
+    g.fillStyle = 'rgba(0,0,0,.85)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
+    if (sub) { g.font = cvFont(10); var sx = px((w - sw) / 2); g.fillStyle = 'rgba(0,0,0,.85)'; g.fillText(sub, sx, px(24 + 1)); g.fillStyle = subCol || '#a7a1c2'; g.fillText(sub, sx, px(24)); }
+  } else if (kind === 'c') {
+    var x0 = 3, pw = w - 6, y0 = 1, ph = 20;
+    g.fillStyle = 'rgba(14,10,7,.92)'; g.fillRect(x0, y0, pw, ph);
+    g.fillStyle = '#dcb46a'; g.fillRect(x0, y0, pw, 1); g.fillRect(x0, y0 + ph - 1, pw, 1);
+    g.fillStyle = '#6f5124'; g.fillRect(x0, y0 + 1, 1, ph - 2); g.fillRect(x0 + pw - 1, y0 + 1, 1, ph - 2);
+    g.fillStyle = '#f6c65a'; g.fillRect(x0 - 2, y0 + ph / 2 - 1.5, 3, 3); g.fillRect(x0 + pw - 1, y0 + ph / 2 - 1.5, 3, 3);
+    g.font = cvFont(12); g.fillStyle = '#000'; g.fillText(text, tx, px(y0 + ph / 2 + 1.5)); g.fillStyle = col; g.fillText(text, tx, px(y0 + ph / 2 + 0.5));
+  } else if (kind === 'n') {
+    g.fillStyle = 'rgba(16,11,8,.72)'; g.fillRect(one, 0, w - one * 2, h); g.fillRect(0, one, w, h - one * 2);
+    g.fillStyle = sub === 'sel' ? '#c9a15a' : 'rgba(201,161,90,.45)'; g.fillRect(one * 2, h - one, w - one * 4, one);
+    g.font = cvFont(size); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
+  } else {
+    g.font = cvFont(size); g.lineWidth = kind === 'L' ? 3 : 2; g.strokeStyle = kind === 'L' ? 'rgba(24,14,4,.95)' : 'rgba(20,16,30,.9)'; g.strokeText(text, tx, px(cy));
+    g.fillStyle = col; g.fillText(text, tx, px(cy));
+  }
+  e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: kind === 'p' && sub ? sub : '', sc: subCol || '#a7a1c2' }; txN++;
+  return e;
+}
+// 시험 · 검수 도구가 화면의 글자를 읽는 길: DS.txLog = function (글, 가운데 x, 가운데 y, 글 폭, 글 크기, 색) 을 걸어 두면 판을 찍을 때마다 부른다 (전에는 fillText 를 가로채 읽었다)
+function txNote(e, x, y) {
+  var f = DS.txLog; if (typeof f !== 'function') return;
+  if (e.sub) { f(e.t, x, y - e.h / 2 + 10, e.tw, e.fz, e.col); f(e.sub, x, y - e.h / 2 + 24, e.sw, cvSize(10), e.sc); } else f(e.t, x, y, e.tw, e.fz, e.col);
+}
+function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); if (DS.txLog) txNote(e, x, y); }
+DS.txStat = function () { var k, by = {}; for (k in TXC) by[k.charAt(0)] = (by[k.charAt(0)] || 0) + 1; return { n: txN, on: txOn(), dp: txDp, by: by }; };      // 시험용 (by: 꼴마다 구운 장 수)
 function label(g, text, x, y, col, size, bg) {
+  if (txOn()) { txDraw(g, txSprite(text, col, size, bg ? 'p' : 't'), x, y); return; }
   var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;      // r4 hd: 글자를 장치 픽셀 격자에 맞춰 번지지 않게
   var fz = cvSize(size);
   g.font = cvFont(size); g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -2198,6 +2258,14 @@ function label(g, text, x, y, col, size, bg) {
 // r26: 기술 이름 판 — 금테 두른 어두운 판이 1.4배에서 내려앉고, 끝 30% 에서 흐려진다
 function callPlate(g, p, x, y, W, still) {
   var a = p.t, L = p.life, sc = still || a >= 0.12 ? 1 : 1 + (1 - a / 0.12) * 0.4;
+  if (txOn()) {      // 2.15.0: 판과 글자를 한 장으로 구워 두고 찍는다
+    var e = txSprite(p.text, p.col || '#fff3c4', 12, 'c'), hw = (e.w - 6) / 2 + 4, ga = g.globalAlpha;
+    x = Math.max(hw, Math.min(W - hw, x)); y -= Math.min(1, a / 0.2) * 4;
+    g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
+    if (sc === 1) txDraw(g, e, x, y);
+    else { var sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(e.cv, x - e.w * sc / 2, y - e.h * sc / 2, e.w * sc, e.h * sc); g.imageSmoothingEnabled = sm; if (DS.txLog) txNote(e, x, y); }
+    g.globalAlpha = ga; return;
+  }
   g.save(); g.font = cvFont(12); var tw = g.measureText(p.text).width, w = tw + 18, hgt = 20;
   x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); y -= Math.min(1, a / 0.2) * 4;
   g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
@@ -2214,12 +2282,17 @@ function callPlate(g, p, x, y, W, still) {
 function legLabel(g, p, x, y, W, calm) {
   var a = p.t, L = p.life, pop = calm || a >= 0.12 ? 0 : 1 - a / 0.12, grow = calm ? 1 : Math.min(1, a / 0.2);
   y = y - 46 - Math.min(1, a / 0.6) * 8 - a * 3;
-  g.font = cvFont(12); var tw = g.measureText(p.text).width, hw = tw / 2 + 12; x = Math.max(hw, Math.min(W - hw, x));
+  var le = txOn() ? txSprite(p.text, pop > 0.5 ? '#ffffff' : p.col, 12, 'L') : null, tw;
+  if (le) tw = le.tw; else { g.font = cvFont(12); tw = g.measureText(p.text).width; }
+  var hw = tw / 2 + 12; x = Math.max(hw, Math.min(W - hw, x));
   var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;
   g.globalAlpha = a > L * 0.72 ? Math.max(0, (L - a) / (L * 0.28)) : 1;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
-  g.lineWidth = 3; g.strokeStyle = 'rgba(24,14,4,.95)'; g.strokeText(p.text, x, y);
-  g.fillStyle = pop > 0.5 ? '#ffffff' : p.col; g.fillText(p.text, x, y);
+  if (le) txDraw(g, le, x, y);      // 2.15.0: 글자는 구워 둔 한 장
+  else {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
+    g.lineWidth = 3; g.strokeStyle = 'rgba(24,14,4,.95)'; g.strokeText(p.text, x, y);
+    g.fillStyle = pop > 0.5 ? '#ffffff' : p.col; g.fillText(p.text, x, y);
+  }
   var uw = Math.round((tw + 8) * grow), tw2 = Math.sin(a * 14) > 0 ? 1 : 0;
   g.fillStyle = 'rgba(24,14,4,.9)'; g.fillRect(Math.round(x - uw / 2) - 1, Math.round(y + 7), uw + 2, 3);
   g.fillStyle = '#f0c050'; g.fillRect(Math.round(x - uw / 2), Math.round(y + 8), uw, 1);
@@ -2313,17 +2386,28 @@ V.drawFieldMarks = function (g, boxes, arrow) {
 };
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
+  txDp = this.dpr || 1; var plates = txOn();      // 2.15.0: 구워 둔 글자 판의 해상도
   for (i = 0; i < this.pois.length; i++) {
     p = this.pois[i];
     if (!p.label) continue;
     s = this.screenOf(p.lx != null ? p.lx : p.x, p.ly != null ? p.ly : p.y);
     if (s.x < -20 || s.y < -30 || s.x > this.W + 20 || s.y > this.H + 30) continue;
-    g.font = cvFont(11);
-    var lw = g.measureText(p.label).width / 2 + 8;
-    var lx = Math.max(lw, Math.min(this.W - lw, s.x));
+    var pcol = p.state === 'lock' ? '#a7a1c2' : p.state === 'next' ? '#f6cf57' : '#efe6d0', pe = plates ? txSprite(p.label, pcol, 11, 'p', p.sub || '', p.state === 'next' ? '#fff3c4' : '#a7a1c2') : null, lw;
+    if (pe) lw = pe.tw / 2 + 8; else { g.font = cvFont(11); lw = g.measureText(p.label).width / 2 + 8; }
+    var lx = Math.max(pe ? pe.w / 2 + 1 : lw, Math.min(this.W - (pe ? pe.w / 2 + 1 : lw), s.x));
+    if (pe) for (var hr = hudRects(this), hi = 0; hi < hr.length; hi += 4) {      // 작은 지도 · 우편 알림 밑에 반쯤 가리면 옆으로 비킨다 (긴 띠는 빼고)
+      if (hr[hi + 2] - hr[hi] > this.W * 0.5 || s.y + 12 < hr[hi + 1] || s.y - 12 > hr[hi + 3] || lx + pe.w / 2 < hr[hi] || lx - pe.w / 2 > hr[hi + 2]) continue;
+      var hl = hr[hi] - pe.w / 2 - 3, hx = hr[hi + 2] + pe.w / 2 + 3;
+      if (hl >= pe.w / 2 + 1 && (lx - hl <= hx - lx || hx > this.W - pe.w / 2 - 1)) lx = hl; else if (hx <= this.W - pe.w / 2 - 1) lx = hx;
+    }
     // 고른 지휘관이 표지 밑에 서 있으면 표지를 흐리게 — 부대가 가려지지 않게. 이름표는 표지를 피해 올라간다.
     if (ss && Math.abs(ss.x - lx) < lw + 6 * k && Math.abs(ss.y - s.y) < 9 * k) g.globalAlpha = 0.4;
-    label(g, p.label, lx, s.y, p.state === 'lock' ? '#a7a1c2' : p.state === 'next' ? '#f6cf57' : '#efe6d0', 11, 'rgba(20,16,30,.78)');
+    if (pe) {      // 2.15.0: 황동 테 두른 판 한 장 (아랫줄도 같은 판 안에: 테 두른 작은 글자가 겹쳐 보이던 것)
+      txDraw(g, pe, lx, s.y + (p.sub ? 6.5 : 0)); g.globalAlpha = 1; boxes.push(lx, s.y, lw * 2 - 6);
+      if (p.sub) boxes.push(lx, s.y + 14, Math.max(pe.sw, pe.tw) + 8);
+      continue;
+    }
+    label(g, p.label, lx, s.y, pcol, 11, 'rgba(20,16,30,.78)');
     g.globalAlpha = 1; boxes.push(lx, s.y, lw * 2 - 6);
     if (p.sub) {      // 아랫줄도 화면 안에 (가장자리의 입구에서 「(다시 도전)」이 잘리던 것)
       g.font = cvFont(10);
@@ -2344,6 +2428,15 @@ V.drawText = function (g, dt) {
   }
   for (i = 0; i < this.floats.length; i++) { p = this.floats[i]; if (p.leg && !(p.delay > 0)) legLabel(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k, this.W, this.calmN); }      // 전설 느낌: 금줄 말 (다른 글자 위에)
   g.globalAlpha = 1;
+  // 2.15.0: 말풍선(전투 대사 · 마지막 말, death.js bubble 과 같은 자리 셈)이 떠 있으면 그 밑에 깔리는 이름표는 그동안 그리지 않는다
+  var bub = [], bi, bw0;
+  if ((this.barks && this.barks.length) || this.dz) {
+    g.font = cvFont(12);
+    var addBub = function (wx, wy, text) { var bs = self.screenOf(wx, wy), w = Math.round(g.measureText(text).width + 18), hy = bs.y - 13 * k, x0 = Math.max(6, Math.min(self.W - w - 6, bs.x - w / 2)), y0 = Math.max(((self.inset && self.inset.top) || 0) + 6, hy - 31); bub.push(x0 - 2, y0 - 2, x0 + w + 2, y0 + 24); };
+    if (this.barks) for (bi = 0; bi < this.barks.length; bi++) { bw0 = this.vu[this.barks[bi].id]; if (bw0 && !(bw0.dying >= 0)) addBub(bw0.x, bw0.y, this.barks[bi].text); }
+    if (this.dz) for (var did in this.vu) { var dds = this.vu[did].ds; if (dds && dds.last && !dds.wait && !dds.brief) addBub(dds.x, dds.y, dds.last); }
+  }
+  var underBub = function (x, y, w) { for (var q = 0; q < bub.length; q += 4) if (x + w / 2 > bub[q] && x - w / 2 < bub[q + 2] && y + 7 > bub[q + 1] && y - 7 < bub[q + 3]) return true; return false; };
   // 지휘관 이름표
   // 클래스명은 길어서 붙어 선 지휘관끼리 겹친다 — 고른 지휘관이 먼저 자리를 잡고, 나머지는 겹치면 한 줄 위로 올린다
   var tags = [], ti, tj, tg;
@@ -2369,7 +2462,7 @@ V.drawText = function (g, dt) {
       tg.y -= 12;
     }
   }
-  for (ti = tags.length - 1; ti >= 0; ti--) { label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }
+  for (ti = tags.length - 1; ti >= 0; ti--) { if (bub.length && underBub(tags[ti].x, tags[ti].y, tags[ti].w + 10)) continue; if (plates) txDraw(g, txSprite(tags[ti].t, tags[ti].col, 10, 'n', tags[ti].sel ? 'sel' : ''), tags[ti].x, tags[ti].y); else label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }      // 2.15.0: 지휘관 이름은 작은 어두운 판 위에
   // 정예 우두머리 이름 (「외눈 가고일」): 머리 위에 주황 글자 — 필드에서 누가 현상금 대상인지 보이게
   g.font = cvFont(10);
   for (var eid in this.vu) {
@@ -2383,7 +2476,9 @@ V.drawText = function (g, dt) {
       if (enj >= boxes.length) break;
       eny -= 13;
     }
-    label(g, eu.name, es.x, eny, '#ffb070', 10); boxes.push(es.x, eny, enw);
+    if (bub.length && underBub(es.x, eny, enw)) continue;
+    if (plates) txDraw(g, txSprite(eu.name, '#ffb070', 10, 'n', ''), es.x, eny); else label(g, eu.name, es.x, eny, '#ffb070', 10);      // 2.15.0: 이름 판
+    boxes.push(es.x, eny, enw);
   }
   for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)
     var shv = this.vu[shid], shu = shv.u;
@@ -2391,7 +2486,8 @@ V.drawText = function (g, dt) {
     var shs = this.screenOf(shv.x, shv.y);
     if (shs.x < -20 || shs.y < this.inset.top || shs.x > this.W + 20 || shs.y > this.H - this.inset.bottom + 20) continue;
     var sha1 = g.globalAlpha; g.globalAlpha = sha1 * Math.max(0, Math.min(1, shv.alpha == null ? 1 : shv.alpha));
-    label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#dfe6ff', 10); g.globalAlpha = sha1;
+    if (plates) txDraw(g, txSprite(shu.name, '#dfe6ff', 10, 'n', ''), shs.x, shs.y - 16 * k * 0.5 - 20); else label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#dfe6ff', 10);
+    g.globalAlpha = sha1;
   }
   // 용병 이름표: 고른 지휘관의 용병에게만(설정 G.view.mtag: 'sel' 기본 · 'all' · 'off'), 작게, 발밑에 등급색으로 — 지휘관 이름표(머리 위)와 자리가 갈린다
   var mt = this.mtag || 'sel';
@@ -2410,7 +2506,7 @@ V.drawText = function (g, dt) {
       for (tj = 0, tg2 = 0; tj < ti && tg2 < 40; tj++) if (Math.abs(mtags[tj].x - mtags[ti].x) < (mtags[tj].w + mtags[ti].w) / 2 + 2 && Math.abs(mtags[tj].y - mtags[ti].y) < 9.5) { mtags[ti].y = mtags[tj].y + 10; tj = -1; tg2++; }      // 2.2.5: (y + 10) − y 가 부동소수로 10 에 못 미치면 같은 자리를 끝없이 되풀이해 화면이 멈췄다 — 9.5 로 견주고 40번에서 멈춘다
     }
     g.globalAlpha = this.sim && this.sim.combat ? 0.8 : 0.95;
-    for (ti = 0; ti < mtags.length; ti++) { label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9); boxes.push(mtags[ti].x, mtags[ti].y, mtags[ti].w); }
+    for (ti = 0; ti < mtags.length; ti++) { if (bub.length && underBub(mtags[ti].x, mtags[ti].y, mtags[ti].w)) continue; label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9); boxes.push(mtags[ti].x, mtags[ti].y, mtags[ti].w); }
     g.globalAlpha = 1;
   }
   // 목표 방향 화살표의 자리 (화면 밖일 때): 먼저 정해 두고, 가장자리의 입구 표시가 그 자리를 비켜 앉게 한다
@@ -2648,6 +2744,8 @@ function specOf(kind, id) {
 }
 // 12×12 형판 → 14×14 캔버스 (빈칸 중 칠한 칸과 맞닿은 곳에 검은 테두리)
 function paint(spec) {
+  // 2.15.0: 벡터 그림이 있는 형판(소모품 · 부적 · 재화 · 가문 · 장비 칸)은 유닛 그림과 같은 선 · 두 톤으로 그린 것을 쓴다 (icons.js DS.ICON_VEC). 픽셀 그림 모드와 전설 고유 그림은 아래 픽셀 형판 그대로
+  if (DS.ICON_VEC && DS.iconVec !== false && DS.ART !== 'pixel' && DS.TOON !== false && DS.ICON_VEC.has(spec[0])) { try { var vc = DS.ICON_VEC.draw(spec[0], pal(spec)); if (vc) return vc; } catch (ve) { /* 실패하면 픽셀 그림 */ } }
   var rows = T[spec[0]], p = pal(spec), cv = document.createElement('canvas'), g, x, y, ch, on = [], k = DS.PAL ? DS.PAL.k : '#1b1626';
   cv.width = 14; cv.height = 14; g = cv.getContext('2d');
   for (y = 0; y < 14; y++) { on.push([]); for (x = 0; x < 14; x++) { ch = (rows[y - 1] || '')[x - 1]; on[y].push(ch && ch !== '.' && ch !== ' ' && p[ch] ? ch : null); } }
@@ -2748,6 +2846,7 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
   try { if (DS.TOON !== false) document.documentElement.classList.add('toon'); } catch (e) {}
 })();
 DS.iconOf = function (kind, id, grade) { return DS.iconHtml(kind, id, grade ? { grade: grade } : null); }; if (!DS.icon) DS.icon = DS.iconOf;      // r26: DS.icon 은 icons.js 의 SVG 아이콘 (옛 이름은 DS.iconOf)      // ui 팀 제안 이름 (같은 것)
+DS.iconFlush = function () { cache = {}; };      // 그림 모드를 바꾼 뒤 다시 굽게 (시험 · DS.setArt)
 DS.ICON_T = T; DS.ICON = ICON;      // 시험용 (모든 형판을 한 장에 그려 보는 도구가 쓴다)
 })();
 

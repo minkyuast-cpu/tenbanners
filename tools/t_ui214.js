@@ -40,7 +40,8 @@ module.exports = async function (page, shot, L) {
     var P = CanvasRenderingContext2D.prototype, f0 = P.fillText, got = [];
     if (prep) (new Function(prep))();
     P.fillText = function (t, x, y) { if (this.canvas && this.canvas.id === 'cv') got.push([String(t), String(this.fillStyle), Math.round(x), Math.round(y)]); return f0.apply(this, arguments); };
-    await new Promise(r => setTimeout(r, 500)); P.fillText = f0; return got;
+    DS.txLog = function (t, x, y, w, h, col) { got.push([String(t), String(col), Math.round(x), Math.round(y)]); };      // 2.15.0: 구워 둔 글자 판은 fillText 가 아니라 그림 한 장으로 찍힌다 (같은 글 · 자리 · 색을 여기로 알려 준다)
+    await new Promise(r => setTimeout(r, 500)); P.fillText = f0; DS.txLog = null; return got;
   }, prep || '');
   // 가장 가까운 무리 곁으로 화면을 옮겨 (부대는 그대로) 꼬리표를 본다
   const near = await ev(() => { var sim = DS.G.sim, me = sim.byId[DS.G.sel], g = sim.groups.slice().sort(function (a, b) { return Math.abs(a.x - me.x) + Math.abs(a.y - me.y) - Math.abs(b.x - me.x) - Math.abs(b.y - me.y); })[0]; return { id: g.id, L: g.L, x: g.x, y: g.y, d: Math.abs(g.x - me.x) + Math.abs(g.y - me.y) }; });
@@ -56,9 +57,10 @@ module.exports = async function (page, shot, L) {
   const fight = await ev(() => {      // 같은 장면을 한 번 더 그려 본다: 모두 싸움이 붙었을 때 · 다시 쉴 때
     var P = CanvasRenderingContext2D.prototype, f0 = P.fillText, n = 0, v = DS.G.view, g = document.getElementById('cv').getContext('2d'), en = DS.G.sim.units.filter(function (u) { return u.side === 'enemy'; }), was = en.map(function (u) { return u.aggro; }), o = {};
     P.fillText = function (t) { if (/^\d+단 Lv\d+$/.test(String(t))) n++; return f0.apply(this, arguments); };
+    DS.txLog = function (t) { if (/^\d+단 Lv\d+$/.test(String(t))) n++; };      // 2.15.0: 글자 판
     en.forEach(function (u) { u.aggro = true; }); v.drawFieldMarks(g); o.fight = n; n = 0;
     en.forEach(function (u, i) { u.aggro = false; }); v.drawFieldMarks(g); o.rest = n;
-    en.forEach(function (u, i) { u.aggro = was[i]; }); P.fillText = f0; return o;
+    en.forEach(function (u, i) { u.aggro = was[i]; }); P.fillText = f0; DS.txLog = null; return o;
   });
   A(fight.fight === 0 && fight.rest >= 1, 'packs that are fighting lose the tag ' + JSON.stringify(fight));
   await ev(() => { var sim = DS.G.sim; sim.units.forEach(function (u) { if (u.side === 'enemy') { u.aggro = false; } }); sim.combat = false; DS.G.view.pan = { x: 0, y: 0 }; });
@@ -71,9 +73,10 @@ module.exports = async function (page, shot, L) {
   const dup = await ev(() => {      // 길 안내 화살표가 가리키는 입구는 표시를 겹쳐 그리지 않는다
     var P = CanvasRenderingContext2D.prototype, f0 = P.fillText, got = [], v = DS.G.view, g = document.getElementById('cv').getContext('2d'), g0 = v.guide, p1 = DS.G.zone.pois.filter(function (p) { return p.t === 'gate' && p.ids[0] === 1; })[0], o = {};
     P.fillText = function (t) { got.push(String(t)); return f0.apply(this, arguments); };
+    DS.txLog = function (t) { got.push(String(t)); };      // 2.15.0: 글자 판
     v.guide = null; v.drawFieldMarks(g); o.free = got.indexOf('1') >= 0; got = [];
     v.guide = { x: p1.x, y: p1.y - 1 }; v.drawFieldMarks(g); o.guided = got.indexOf('1') >= 0; o.other = got.indexOf('2') >= 0;
-    v.guide = g0; P.fillText = f0; return o;
+    v.guide = g0; P.fillText = f0; DS.txLog = null; return o;
   });
   A(dup.free && !dup.guided && dup.other, 'the gate the guide arrow already points at gets no second marker ' + JSON.stringify(dup));
   await shot('edge_marker');

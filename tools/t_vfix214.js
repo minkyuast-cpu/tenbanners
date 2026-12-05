@@ -12,7 +12,8 @@ module.exports = async function (page, shot, L) {
   const texts = () => ev(async () => {
     var P = CanvasRenderingContext2D.prototype, f0 = P.fillText, got = [], on = true;
     P.fillText = function (t, x, y) { if (on && this.canvas && this.canvas.id === 'cv') { var m = this.measureText(String(t)), fs = parseFloat((this.font.match(/(\d+(\.\d+)?)px/) || [0, 10])[1]); got.push({ t: String(t), x: x, y: y, w: m.width, h: fs }); } return f0.apply(this, arguments); };
-    await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); on = false; P.fillText = f0;
+    DS.txLog = function (t, x, y, w, h) { if (on) got.push({ t: String(t), x: x, y: y, w: w, h: h }); };      // 2.15.0: 구워 둔 글자 판은 fillText 가 아니라 그림 한 장으로 찍힌다 (같은 글 · 자리 · 크기를 여기로 알려 준다)
+    await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); on = false; P.fillText = f0; DS.txLog = null;
     var seen = {}; return got.filter(function (q) { var k = q.t + '|' + Math.round(q.x / 3) + '|' + Math.round(q.y / 3); if (seen[k]) return false; seen[k] = 1; return true; });
   });
 
