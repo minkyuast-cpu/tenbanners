@@ -6260,3 +6260,133 @@ html body #app#app .lootbag .bpn.dim { color: var(--mute); }
 #trioBtn.off .trn { color: #d9cfae; }
 #trioBtn.run .trn { opacity: 0; }
 /* ════════ 2.15.1 삼합기 이름 끝 ════════ */
+/* ════ 2.16.0 yr ════ */
+/* 세월 (years.js): 평화의 창에서 해가 흐르는 동안의 머리(철 그림 · 맹주 집 · 수) · 태어남과 잠듦의 장면 · 썰 · 끝의 돌아보기 */
+html body #app#app .ov.egpass .egp.yr { position: relative; }
+html body #app#app .egp.yr .egclock { display: grid; justify-items: stretch; gap: 6px; padding: 0; }
+#app#app .yrh { position: relative; height: 80px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(201, 169, 106, .5); background: #1a1620; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+#app#app .yrh::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(8, 6, 10, .05) 0%, rgba(8, 6, 10, .3) 50%, rgba(8, 6, 10, .8) 100%); pointer-events: none; }
+#app#app .yrh-art, #app#app .yrh-fx { position: absolute; inset: 0; pointer-events: none; }
+#app#app .yrh-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; image-rendering: pixelated; animation: yrFade .9s ease both; }
+@keyframes yrFade { from { opacity: 0; } to { opacity: 1; } }
+#app#app .yrh-fx { z-index: 1; overflow: hidden; }
+#app#app .yrh-fx i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 1px; background: #ffd6e2; opacity: .9; animation: yrFall 4.2s linear infinite; }
+#app#app .yrh.se2 .yrh-fx i { background: #e5832c; } #app#app .yrh.se3 .yrh-fx i { background: #fff; border-radius: 50%; }
+#app#app .yrh-fx i:nth-child(1) { left: 12%; animation-delay: -.4s; } #app#app .yrh-fx i:nth-child(2) { left: 30%; animation-delay: -2.1s; } #app#app .yrh-fx i:nth-child(3) { left: 47%; animation-delay: -1.2s; }
+#app#app .yrh-fx i:nth-child(4) { left: 63%; animation-delay: -3.3s; } #app#app .yrh-fx i:nth-child(5) { left: 79%; animation-delay: -.9s; } #app#app .yrh-fx i:nth-child(6) { left: 93%; animation-delay: -2.7s; }
+@keyframes yrFall { from { transform: translate(0, 0); } to { transform: translate(-18px, 92px); } }
+html body #app#app .yrh .egyear { position: relative; z-index: 2; font-size: 30px; min-height: 30px; line-height: 1; }
+#app#app .yrh-se { position: absolute; left: 10px; top: 8px; z-index: 2; font: 700 12px/20px var(--f-11); color: #fff; background: rgba(0, 0, 0, .5); border-radius: 10px; padding: 0 10px; }
+#app#app .yrh-se:empty { display: none; }
+#app#app .yrh-cn { position: relative; z-index: 2; display: grid; gap: 3px; justify-items: end; }
+#app#app .yrcn { display: inline-flex; align-items: center; gap: 5px; font: 12px/20px var(--f-11); color: #f1e8d8; background: rgba(0, 0, 0, .55); border-radius: 10px; padding: 0 9px 0 5px; white-space: nowrap; }
+#app#app .yrcn b { font-family: var(--f-num, monospace); color: var(--a-gold-hi, #f3d58a); min-width: 1ch; text-align: right; }
+#app#app .yrcn.d b { color: #cdd6ea; }
+#app#app .yrcn-i { display: inline-grid; width: 16px; height: 16px; place-items: center; }
+#app#app .yrcn-i canvas { width: 16px; height: 16px; image-rendering: pixelated; display: block; }
+#app#app .yrh-fam { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 5px; max-height: 48px; overflow: hidden; }
+#app#app .yrf { display: inline-flex; align-items: baseline; gap: 4px; font: 12px/20px var(--f-11); padding: 0 8px; border-radius: 10px; background: var(--ink2); border: 1px solid var(--line); color: var(--bone); white-space: nowrap; }
+#app#app .yrf small { color: var(--c-gold); font-size: 11px; } #app#app .yrf b { font-weight: 700; } #app#app .yrf i { font-style: normal; color: var(--mute); font-size: 11px; }
+#app#app .yrf.young { border-style: dashed; } #app#app .yrf.vac { color: var(--blood); } #app#app .yrf.more { color: var(--mute); }
+#app#app .yrh-row { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+html body #app#app .yrh-row .egbar { flex: 1 1 auto; width: auto; }
+#app#app .yrctl { display: flex; gap: 6px; flex: none; } #app#app .yrctl[hidden] { display: none; }
+#app#app .yrb { min-width: 58px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--ink2); color: var(--bone); font: 700 12px/1 var(--f-11); white-space: nowrap; }
+#app#app .yrb.on { background: var(--c-gold); border-color: var(--c-gold); color: #17110a; }
+html body #app#app .egp.yr:has(.egpp:not(:empty)) .yrh { height: 50px; padding: 6px 10px; }
+html body #app#app .egp.yr:has(.egpp:not(:empty)) .yrh-fam, html body #app#app .egp.yr:has(.egpp:not(:empty)) .yrh-se { display: none; }
+html body #app#app .egp.yr:has(.egpp:not(:empty)) .yrh-cn { grid-auto-flow: column; }
+html body #app#app .egp.yr:has(.egpp:not(:empty)) .yrh-row { min-height: 8px; }
+/* 줄 */
+#app#app .egp.yr .egy.yrr > span { display: flex; align-items: center; gap: 8px; }
+#app#app .yrr-p { display: inline-flex; flex-wrap: wrap; gap: 3px; flex: none; max-width: 52%; font-style: normal; }
+#app#app .yrr-t { min-width: 0; overflow-wrap: anywhere; }
+#app#app .egp.yr .egy.k-birth .yrr-t { color: #ffe6a8; }
+#app#app .egp.yr .egy.k-die .yrr-t, #app#app .egp.yr .egy.k-dieKin .yrr-t, #app#app .egp.yr .egy.k-dieTwice .yrr-t { color: #cdd3e0; }
+#app#app .egp.yr .egy.yrg > span { align-items: flex-start; flex-direction: column; gap: 3px; } #app#app .egp.yr .egy.yrg .yrr-p { max-width: 100%; }
+#app#app .yrg-h { color: var(--ember); font-weight: 700; }
+#app#app .egp.yr .egy.yrt { margin: 2px 0; padding: 6px 8px 6px 0; border-radius: 8px; background: rgba(255, 255, 255, .045); box-shadow: inset 3px 0 0 var(--mc, #c9a96a); }
+#app#app .egp.yr .egy.yrt > b { text-align: center; }
+#app#app .egp.yr .egy.yrt > b i { font-style: normal; display: inline-block; font-size: 11px; font-weight: 700; line-height: 18px; padding: 0 7px; border-radius: 9px; background: var(--mc, #c9a96a); color: #17110a; }
+#app#app .egp.yr .egy.yrt > span { color: #f1e9da; word-break: keep-all; }
+#app#app .egp.yr .m-f { --mc: #f0c35a; } #app#app .egp.yr .m-w { --mc: #f39a7a; } #app#app .egp.yr .m-p { --mc: #b7c06a; } #app#app .egp.yr .m-s { --mc: #8fa7c9; } #app#app .egp.yr .m-e { --mc: #a88ad6; } #app#app .egp.yr .m-m { --mc: #e86a5a; }
+#app#app .yrbaby { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; overflow: hidden; border-radius: 50%; border: 2px solid #f6cf57; background: radial-gradient(circle at 50% 40%, #fff3c9 0%, #f1c97a 62%, #a8742e 100%); }
+#app#app .yrbaby canvas { display: block; image-rendering: pixelated; }
+#app#app .yrbaby.s { width: 30px; height: 30px; border-width: 1.5px; } #app#app .yrbaby.s canvas { width: 21px; height: 24px; }
+#app#app .yrbaby.m { width: 44px; height: 44px; } #app#app .yrbaby.m canvas { width: 28px; height: 32px; }
+#app#app .yrbaby.l { width: 72px; height: 72px; } #app#app .yrbaby.l canvas { width: 49px; height: 56px; }
+#app#app .yrbaby.x { width: 104px; height: 104px; border-width: 3px; box-shadow: 0 0 22px rgba(255, 214, 130, .55); } #app#app .yrbaby.x canvas { width: 70px; height: 80px; }
+/* 장면 */
+#app#app .yrst { position: absolute; left: 16px; right: 16px; z-index: 6; border-radius: 12px; overflow: hidden; background: #0f0d14; border: 1px solid rgba(201, 169, 106, .55); box-shadow: 0 8px 26px rgba(0, 0, 0, .65); }
+#app#app .yrst[hidden] { display: none; }
+#app#app .yrst.cover { left: 0; right: 0; border-radius: 0; border: 0; }
+#app#app .yrsc { position: absolute; inset: 0; display: flex; flex-direction: column; animation: yrFade .35s ease both; }
+#app#app .yrsc.birth { background: linear-gradient(180deg, #3a2a1c, #1d1510); } #app#app .yrsc.death { background: linear-gradient(180deg, #171a26, #0c0d14); }
+#app#app .yrsc-bk { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .9; }
+#app#app .yrsc::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#app#app .yrsc.birth::before { background: radial-gradient(ellipse at 50% 34%, rgba(40, 24, 10, .38), rgba(20, 12, 6, .7) 78%); }
+#app#app .yrsc.death::before { background: radial-gradient(ellipse at 50% 34%, rgba(10, 12, 22, .5), rgba(6, 7, 12, .8) 78%); }
+#app#app .yrsc-in { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 16px 4px; text-align: center; overflow: hidden; }
+#app#app .yrsc-in > * { margin: 0; animation: yrIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * .15s); }
+@keyframes yrIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#app#app .yrsc-ey { font: 12px/1.3 var(--f-11); letter-spacing: .1em; color: var(--c-gold); }
+#app#app .yrsc-por { position: relative; display: grid; place-items: center; flex: none; }
+#app#app .yrsc.death .yrsc-por::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 150%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(190, 205, 240, .22), transparent 68%); pointer-events: none; }
+#app#app .yrsc.death .yrsc-por .gfr { position: relative; }
+#app#app .yrsc.birth .yrsc-por .yrbaby { animation: yrRock 2.6s ease-in-out infinite; }
+@keyframes yrRock { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+#app#app .yrsc-nm { font: 700 22px/1.2 var(--f-title, var(--f-11)); color: #fff; text-shadow: 0 2px 0 #000; }
+#app#app .yrsc-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+#app#app .yrsc-tags i { font-style: normal; font: 12px/20px var(--f-11); padding: 0 9px; border-radius: 10px; background: rgba(0, 0, 0, .55); border: 1px solid var(--fc, rgba(201, 169, 106, .55)); color: #f1e8d8; white-space: nowrap; }
+#app#app .yrsc-ln { list-style: none; padding: 0; display: grid; gap: 1px; font: 13px/1.5 var(--f-11); color: #d6cfc0; }
+#app#app .yrsc-lw { font: 15px/1.4 var(--f-11); color: #ffe6a8; }
+#app#app .yrsc-feel { font: 14px/1.55 var(--f-11); color: #f6f1e8; max-width: 26em; word-break: keep-all; overflow-wrap: anywhere; }
+#app#app .yrsc-left { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 5px; }
+#app#app .yrsc-ll { width: 100%; font: 11px/1.3 var(--f-11); color: var(--mute); }
+#app#app .yrch { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 9px 0 0; border-radius: 16px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .13); font: 12px/1.2 var(--f-11); color: #efe6d6; white-space: nowrap; }
+#app#app .yrch b { font-weight: 700; } #app#app .yrch small { color: var(--mute); font-size: 11px; } #app#app .yrch.more { padding: 0 10px; }
+#app#app .yrch > .gfr.s, #app#app .yrch > .yrbaby.s { margin: -1px 0 -1px -1px; }
+#app#app .yrch > b:first-child { padding-left: 10px; }
+#app#app .yrsc-none, #app#app .yrsc-lt, #app#app .yrsc-say { font: 12px/1.5 var(--f-11); color: #b9b3a6; }
+#app#app .yrsc-say b { color: #e6dcc6; font-weight: 700; }
+#app#app .yrsc-tap { position: relative; z-index: 2; flex: none; margin: 0; text-align: center; font: 11px/1.2 var(--f-11); color: rgba(255, 255, 255, .5); padding: 2px 0 9px; }
+#app#app .yrsc-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; background: rgba(0, 0, 0, .5); }
+#app#app .yrsc-bar > i { display: block; width: 100%; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #8a6a2e, #f6cf57); animation: yrBar 4s linear both; }
+@keyframes yrBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+#app#app .yrst.tight .yrsc-in { gap: 4px; padding-top: 8px; }
+#app#app .yrst.tight .yrsc-por { transform: scale(.74); margin: -13px 0; }
+#app#app .yrst.tight .yrsc-ln li:nth-child(n+3), #app#app .yrst.tight .yrsc-say, #app#app .yrst.tight .yrsc-ll { display: none; }
+#app#app .yrst.tight .yrsc-nm { font-size: 19px; } #app#app .yrst.tight .yrsc-feel { font-size: 13px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #app#app .yrst .yrsc-in { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 18px; row-gap: 3px; text-align: left; padding: 8px 22px 2px; }
+  #app#app .yrst .yrsc-por { grid-column: 1; grid-row: 1 / span 7; align-self: center; transform: none; margin: 0; }
+  #app#app .yrst .yrsc-in > :not(.yrsc-por) { grid-column: 2; }
+  #app#app .yrst .yrsc-tags, #app#app .yrst .yrsc-left { justify-content: flex-start; }
+  #app#app .yrst .yrsc-ln li:nth-child(n+3), #app#app .yrst .yrsc-say, #app#app .yrst .yrsc-ll { display: none; }
+  #app#app .yrh { height: 46px; padding: 5px 10px; } #app#app .yrh-fam, #app#app .yrh-se { display: none; } #app#app .yrh-cn { grid-auto-flow: column; }
+}
+/* 끝의 돌아보기 */
+#app#app .yrsum { gap: 7px; }
+#app#app .yrsum .yrs-t { margin: 0; text-align: center; font-size: var(--fs-l, 18px); }
+#app#app .yrsum .egyl { text-align: center; }
+#app#app .yrsum h6 { margin: 6px 0 0; font: 12px/1.3 var(--f-11); letter-spacing: .08em; color: var(--c-gold); text-align: left; }
+#app#app .yrs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#app#app .yrs-st { display: grid; justify-items: center; gap: 1px; padding: 7px 4px 6px; border-radius: 8px; background: rgba(0, 0, 0, .32); border: 1px solid var(--line); }
+#app#app .yrs-st b { font: 700 22px/1 var(--f-num, monospace); color: var(--a-gold-hi, #f3d58a); } #app#app .yrs-st.d b { color: #cdd6ea; }
+#app#app .yrs-st small { font: 11px/1.3 var(--f-11); color: var(--mute); white-space: nowrap; }
+#app#app .yrs-ch { display: flex; flex-wrap: wrap; gap: 4px 5px; }
+#app#app .yrs-row { display: flex; flex-wrap: wrap; gap: 3px; }
+#app#app .yrs-hs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+#app#app .yrs-h { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 0 7px; align-items: center; text-align: left; font: 12px/1.35 var(--f-11); }
+#app#app .yrs-fl { grid-row: 1 / span 2; width: 8px; height: 28px; border-radius: 2px; background: var(--fc, #8a867d); box-shadow: 0 0 0 1px #000; }
+#app#app .yrs-h b { color: var(--bone); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #app#app .yrs-h.lord b { color: var(--a-gold-hi, #f3d58a); }
+#app#app .yrs-h small { grid-column: 2; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #app#app .yrs-h.vac small { color: var(--blood); }
+#app#app .yrs-tl { display: grid; gap: 5px; }
+html body #app#app .egpp .yrs-tale { margin: 0; padding: 5px 9px 6px 11px; border-radius: 7px; background: rgba(255, 255, 255, .045); box-shadow: inset 3px 0 0 var(--mc, #c9a96a); font-size: 13px; line-height: 1.55; word-break: keep-all; }
+#app#app .yrs-tale b { display: block; font-weight: 400; font-size: 11px; color: var(--mute); }
+#app#app .yrsum .m-f { --mc: #f0c35a; } #app#app .yrsum .m-w { --mc: #f39a7a; } #app#app .yrsum .m-p { --mc: #b7c06a; } #app#app .yrsum .m-s { --mc: #8fa7c9; } #app#app .yrsum .m-e { --mc: #a88ad6; } #app#app .yrsum .m-m { --mc: #e86a5a; }
+/* 움직임 줄이기 */
+html.calm #app#app .yrh-art canvas, html.calm #app#app .yrsc, html.calm #app#app .yrsc-in > *, html.calm #app#app .yrsc.birth .yrsc-por .yrbaby, html.calm #app#app .yrsc-bar > i { animation: none; }
+html.calm #app#app .yrh-fx, html.calm #app#app .yrsc-bar { display: none; }
+@media (prefers-reduced-motion: reduce) { #app#app .yrh-art canvas, #app#app .yrsc, #app#app .yrsc-in > *, #app#app .yrsc.birth .yrsc-por .yrbaby, #app#app .yrsc-bar > i { animation: none; } #app#app .yrh-fx, #app#app .yrsc-bar { display: none; } }
+/* ════ 2.16.0 yr 끝 ════ */

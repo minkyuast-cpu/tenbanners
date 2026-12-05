@@ -287,25 +287,25 @@ DS.egYear = function (s) {
   }
   evs = evs.concat(DS.ageSettle ? DS.ageSettle(s, at) || [] : []);
   ps.y += 1;
-  var adults = [], P = LP(s), heroPid = hp ? hp.id : 0;
+  var adults = [], adultP = [], P = LP(s), heroPid = hp ? hp.id : 0;      // 2.16.0: 줄에 사람 번호(p · pp)를 붙인다 (years.js 가 초상과 장면을 얹는다)
   evs.forEach(function (ev) {
     if (!ev) return;
     if (ev.t === 'adult' && ev.sb) { ps.na++; out.push({ k: 'adult', t: lines('pass.line.adultSb', { a: nm(s, ev.a) }) }); }      // 2.2.1: 옛 맹주 가문의 아이는 막사로
-    else if (ev.t === 'adult') { adults.push(nm(s, ev.a)); ps.na++; }
-    else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', t: ['✦ 아이가 태어났다: ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
+    else if (ev.t === 'adult') { adults.push(nm(s, ev.a)); adultP.push(ev.a); ps.na++; }
+    else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', p: ev.a, t: ['✦ 아이가 태어났다: ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
     else if (ev.t === 'adultWait') out.push({ k: 'wait', t: lines('pass.line.wait', { a: nm(s, ev.a) }) });
-    else if (ev.t === 'elder' && ev.a && !ev.again) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
+    else if (ev.t === 'elder' && ev.a && !ev.again) out.push({ k: 'elder', p: ev.a, t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
     else if (ev.t === 'death') {
       ps.nl++; if (ps.dead.indexOf(ev.a) < 0) ps.dead.push(ev.a);
       if (ev.k === 'c') return;      // 깃발 든 이·가주는 멈춤이 말한다
       var q = P[ev.a], a = nm(s, ev.a), w = q && q.type && DS.AGE_KIND && DS.AGE_KIND[q.type] && DS.AGE_KIND[q.type].word;
-      if (q && q.rv) out.push({ k: 'dieTwice', t: lines('pass.line.dieTwice', { a: a }) });
-      else if (q && heroPid && q.lsp === heroPid) out.push({ k: 'dieKin', t: lines('pass.line.dieKin', { a: a, b: nm(s, heroPid) }) });
-      else if (w) out.push({ k: 'die', t: lines('pass.line.dieWord', { a: a, w: w.replace(/감$/, '갔다') }) });
-      else out.push({ k: 'die', t: lines('pass.line.die', { a: a }, h2(ev.a, 3, 17) * 4) });
+      if (q && q.rv) out.push({ k: 'dieTwice', p: ev.a, t: lines('pass.line.dieTwice', { a: a }) });
+      else if (q && heroPid && q.lsp === heroPid) out.push({ k: 'dieKin', p: ev.a, t: lines('pass.line.dieKin', { a: a, b: nm(s, heroPid) }) });
+      else if (w) out.push({ k: 'die', p: ev.a, t: lines('pass.line.dieWord', { a: a, w: w.replace(/감$/, '갔다') }) });
+      else out.push({ k: 'die', p: ev.a, t: lines('pass.line.die', { a: a }, h2(ev.a, 3, 17) * 4) });
     } else if (ev.t === 'mnat') { ps.nl++; out.push({ k: 'die', t: lines('pass.line.die', { a: ev.name || '누군가' }, h2(ev.mid || 0, 3, 17) * 4) }); }
   });
-  if (adults.length) out.unshift({ k: 'adult', t: lines(adults.length > 1 ? 'pass.line.adultN' : 'pass.line.adult', { a: adults.join(', ') }) });
+  if (adults.length) out.unshift({ k: 'adult', pp: adultP, t: lines(adults.length > 1 ? 'pass.line.adultN' : 'pass.line.adult', { a: adults.join(', ') }) });
   if (DS.sbTick) DS.sbTick(s).forEach(function (r) {      // 2.2.0: 가주를 잃은 가문은 그해에 막사의 같은 병과가 잇는다 — 「센주 가문, 난새가 가주가 되었다」 (없으면 빈 가문으로 남는다)
     var ch = s.chars[r.ch], m = r.mid ? mercOf(s, r.mid) : null; if (!ch) return; ps.nb = (ps.nb || 0) + 1;
     var f = DS.flagName(ch.cls), a = m ? (m.ttl || m.n || '') : '';
@@ -313,9 +313,9 @@ DS.egYear = function (s) {
   });
   if (!ps.vw) ps.vw = {};
   DS.charList(s).forEach(function (ch) { if (DS.vacant && DS.vacant(s, ch) && !ps.vw[ch.id]) { ps.vw[ch.id] = 1; out.push({ k: 'refill', t: [DS.flagName(ch.cls) + '의 가주가 없다. 빈 가문으로 남는다.'] }); } });
-  var ls = out.map(function (o) { return passLine(ps, y, o.t.map(String)); });
+  var ls = out.map(function (o) { var l = passLine(ps, y, o.t.map(String)); if (o.k) l.k = o.k; if (o.p) l.p = o.p; if (o.pp) l.pp = o.pp; return l; });
   var st = DS.egStop(s);
-  return { y: ps.y, cy: y, lines: ls, stop: st };
+  return { y: ps.y, cy: y, lines: ls, stop: st, evs: evs };
 };
 // 2.2.0: 스무 해 창이 끝나는 새벽 — 빈 가문(가주도 막사의 같은 병과도 없다)마다 영웅 모집권 한 장, 많아야 EG.tk 장. 한 장에 한 번만 (ps.tk)
 DS.EG.tk = 3;
@@ -773,8 +773,8 @@ DS.egPassOpen = function (S) {
     o.querySelector('.egph').innerHTML = '<p class="egey">' + String(DS.egT1('pass.top', { n: e.gen, y0: y0, y1: y0 + DS.egYears(S) })).split(/,\s*/).map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</p><h2>' + esc(DS.egT1('pass.title')) + '</h2>' + P_(DS.egT1('pass.who', { a: DS.heroCall(S) }), 'dim');
   }
   function lineHtml(l, anim) { return '<div class="egy' + (anim ? ' in' : '') + '"><b>' + esc(l.y + '년') + '</b><span>' + l.t.map(esc).join('<br>') + '</span></div>'; }
-  function redrawLines() { list.innerHTML = ((e.pass && e.pass.L) || []).map(lineHtml).join(''); }
-  function addLines(ls) { (ls || []).forEach(function (l, i) { list.insertAdjacentHTML('beforeend', lineHtml(l, true)); var el = list.lastElementChild; if (el) el.style.animationDelay = (i * 0.18) + 's'; }); yearTick(ls); }
+  function redrawLines() { if (YR) { YR.redraw(); return; } list.innerHTML = ((e.pass && e.pass.L) || []).map(lineHtml).join(''); }
+  function addLines(ls) { if (YR) { YR.lines(ls); yearTick(ls); return; } (ls || []).forEach(function (l, i) { list.insertAdjacentHTML('beforeend', lineHtml(l, true)); var el = list.lastElementChild; if (el) el.style.animationDelay = (i * 0.18) + 's'; }); yearTick(ls); }
   // 1.0.10: 세월이 흐르는 연출 — 해마다 줄이 아래에서 떠올라 위로 흘러가며 바래고, 큰 해 숫자가 넘어간다. 목록은 제 칸 안에서 스크롤된다 (전에는 창 전체가 스크롤되지 않아 진행이 막혔다)
   function yearTick(ls) { var last = ls && ls.length ? ls[ls.length - 1] : null, yb = o.querySelector('.egyear'); if (!last || !yb) return; yb.textContent = last.y + '년'; yb.classList.remove('tick'); void yb.offsetWidth; yb.classList.add('tick'); var bar = o.querySelector('.egbar i'), ps = e.pass || {}, y0 = ps.y0 || yr(S); if (bar) bar.style.width = Math.max(0, Math.min(100, (last.y - y0) / DS.egYears(S) * 100)) + '%'; }
   function scrollEnd() {
@@ -816,14 +816,16 @@ DS.egPassOpen = function (S) {
     if (!e.pass) { finish(); return; }
     var f = e.pass.f;
     if (f === 'years') {
-      var r = DS.egYear(S); persist();
+      var r = DS.egYear(S); if (YR) YR.note(r); persist();
       if (!r) return;
+      if (YR) { YR.year(r, function (ms) { if (!o.isConnected) return; scrollEnd(); if (r.stop) { showStop(r.stop); return; } if (r.done) { step(); return; } pane.innerHTML = ''; tm = setTimeout(step, ms); }); return; }      // 2.16.0 세월 (years.js): 그해의 장면 · 썰이 끝난 뒤에 다음 해로
       addLines(r.lines); scrollEnd();
       if (r.stop) { showStop(r.stop); return; }
       if (r.done) { step(); return; }
       pane.innerHTML = '';
       tm = setTimeout(step, STEP); return;
     }
+    if (YR && YR.sumDue()) { YR.summary(step); return; }      // 2.16.0: 끝의 돌아보기 (한 번)
     if (f === 'keep') { keepFace(); return; }
     if (f === 'hand') { handFace(); return; }
     if (f === 'call') { callFace(); return; }
@@ -884,7 +886,8 @@ DS.egPassOpen = function (S) {
   o.draw = function () { if (e.pass && e.pass.f === 'call') callFace(); };      // 막사 내보내기 창이 닫힌 뒤 ([data-fire])
   o.addEventListener('click', function (ev) {
     var t = ev.target, b = t.closest && t.closest('button');
-    if (!b) { if (e.pass && e.pass.f === 'years' && tm) { trace('ff'); step(); } return; }
+    if (!b) { if (YR && YR.tap()) return; if (e.pass && e.pass.f === 'years' && tm) { trace('ff'); step(); } return; }
+    if (b.dataset.yr) { if (YR) YR.btn(b); return; }
     if (b.closest('.egface.egcall')) return;      // 부름 면은 제 손이 다룬다
     if (b.dataset.more) { U.A('tap'); ui.more = true; if (ui.stop) { pane.innerHTML = stopHtml(ui.stop); scrollEnd(); } return; }
     if (b.dataset.heir != null) {
@@ -909,10 +912,11 @@ DS.egPassOpen = function (S) {
     if (b.dataset.hkid) { if (locked()) return; U.A('tap'); ui.kid = +b.dataset.hkid; trace('press', 'hkid'); handFace(); return; }
     if (b.dataset.go === 'call') { if (locked()) return; U.A('tap'); trace('press', 'handGo'); step(); return; }
   });
-  head(); redrawLines(); yearTick((e.pass && e.pass.L || []).slice(-1)); scrollEnd();
+  var YR = DS.yrAttach ? DS.yrAttach(S, o, { persist: persist, scroll: scrollEnd, trace: trace, kick: function () { if (e.pass && e.pass.f === 'years' && tm) step(); } }) : null;      // 2.16.0 세월: 머리 · 장면 · 썰 (조용한 시험에서는 붙지 않는다 — 창은 옛 모습 그대로)
+  head(); redrawLines(); if (!YR) yearTick((e.pass && e.pass.L || []).slice(-1)); scrollEnd();
   var st0 = e.pass.f === 'years' ? DS.egStop(S) : null;
   if (st0) showStop(st0); else setTimeout(step, e.pass.f === 'years' ? STEP : 0);
-  o.onclose = function () { clearTimeout(tm); };
+  o.onclose = function () { clearTimeout(tm); if (YR) YR.free(); };
   return o;
 };
 // 부름 면 (끝 면 3 · 밀린 새벽): pane 에 그린다. h = { go: 닫기, lock, scroll }
