@@ -286,7 +286,7 @@ if (P) {
     if (v.side !== 'enemy') return r;
     var evs = this.ev.slice(n);
     for (i = 0; i < evs.length; i++) {
-      e = evs[i];
+      e = evs[i]; if (e._pl) continue; e._pl = 1;      // 한 번의 쓰러뜨림 안에서 또 쓰러진 적(터지는 화살)은 안쪽에서 이미 셌다
       if (e.t === 'reward' && v.gp) e.gp = 1;
       if (e.t === 'reward' && b > 0 && !e.sum) { e.gold = Math.round((e.gold || 0) * (1 + b)); e.xb = b; }
       else if (e.t === 'pack') packDown(this, pl, e);

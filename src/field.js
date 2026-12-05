@@ -347,7 +347,7 @@ function bossStep(sim, F, B) {
   if (b.aggro) B.hurtT = Math.max(B.hurtT, sim.lastHit || 0);
   if (B.far) {      // 2.14.0: 터에서 기다리는 중: 건드리지 않으면 가만히 있다. 선두가 가까이 오면(또는 맞으면) 그때 맞설지 묻는다
     var l0 = lead(sim), dd = l0 ? dist(l0, b) : 99;
-    if (b.aggro || (dd <= B_.meet && (!sim.combat || dd <= 5))) { B.far = false; B.t0 = B.hurtT = sim.t; sim.emit({ t: 'fBoss', k: 'in', id: b.id, L: B.L, pl: partyL(F), esc: B.esc.length }); }
+    if (b.aggro || (!F.amb && dd <= B_.meet && (!sim.combat || dd <= 5))) { B.far = false; B.t0 = B.hurtT = sim.t; sim.emit({ t: 'fBoss', k: 'in', id: b.id, L: B.L, pl: partyL(F), esc: B.esc.length }); }
     else if (sim.t - B.t0 > B_.wait) bossLeave(sim, F, B);
     else [b].concat(B.esc).forEach(function (e) { if (!e.dead) e.calmT = sim.t + 1; });
     return;
@@ -365,7 +365,7 @@ function bossStep(sim, F, B) {
 function step(sim, dt) {
   var F = sim.fld; F.t += dt; DS.fieldStats.ft += dt;
   if (F.amb) ambStep(sim, F, F.amb);
-  else if (F.boss) bossStep(sim, F, F.boss);
+  if (F.boss && (!F.amb || F.boss.far)) bossStep(sim, F, F.boss);      // 2.14.0: 기습 중에도 터의 보스는 가만히 기다린다
   if (F.amb || (F.boss && !F.boss.far) || sim.result) return;      // 2.14.0: 보스가 먼 터에서 기다리는 동안에도 기습은 온다
   // 굴림은 1초마다, 들판에 있는 시간 전체로 (자동 사냥은 거의 늘 싸우고 있다) — 걸리면 「차례」를 걸어 두고, 싸움이 없는 첫 순간에 일어난다
   if (!(F.chk > 0)) {

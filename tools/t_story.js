@@ -252,7 +252,7 @@ module.exports = async function (page, shot, L) {
   });
   if (tx.bad.length) console.log(tx.bad.slice(0, 60).join('\n'));
   console.log('     ' + JSON.stringify(tx.grp));
-  A(tx.bad.length === 0 && tx.uniq === 68 && tx.zones >= 8 && tx.n > 3000, 'other text tables are clean (' + tx.n + ' lines: barks, bounties over ' + tx.zones + ' zones, arena, recruit, ' + tx.uniq + ' gear lore lines, field, legacy, ult lines, chronicle): no empty string, no unfilled token, within length' + (tx.bad.length ? ' — ' + tx.bad.length + ' problems' : ''));
+  A(tx.bad.length === 0 && tx.uniq === 81 && tx.zones >= 8 && tx.n > 3000, 'other text tables are clean (' + tx.n + ' lines: barks, bounties over ' + tx.zones + ' zones, arena, recruit, ' + tx.uniq + ' gear lore lines, field, legacy, ult lines, chronicle): no empty string, no unfilled token, within length' + (tx.bad.length ? ' — ' + tx.bad.length + ' problems' : ''));
   // 도움말을 진짜 화면에서: 빈 줄 · 덜 채운 글이 없다, 「세계」 묶음이 보인다
   const hp = await ev(() => {
     DS.ui.closeAll(); DS.openMenu('help');

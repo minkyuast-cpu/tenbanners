@@ -688,6 +688,7 @@ DS.useFieldItem = function (key) {
     s.items[key]--; DS.enterZone(s.town, null, null);
   } else if (key === 'flag') {      // 길잡이 깃발: 지금 선 자리를 저장에 적는다 (save.flag — game.js warpTo 가 읽고 지운다)
     if (!me || !G.zone || G.zone.town || !DS.ZONES[G.zone.id]) return '여기에는 꽂을 수 없다';
+    var fr = G.zone.rows && G.zone.rows[me.y]; if (!fr || !(DS.COST[DS.TILE_CH[fr[me.x]] || 'plain'][0] > 0)) return '걸어서 설 수 있는 땅에 꽂아야 한다';
     s.items[key]--; s.flag = { z: G.zone.id, x: me.x, y: me.y };
   }
   if (DS.ui && DS.ui.persist) DS.ui.persist();

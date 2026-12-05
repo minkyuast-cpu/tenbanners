@@ -1244,10 +1244,10 @@ P.useSelfItem = function (u, key) {
   if (key === 'smoke') {      // 서로 닿지 못해 물러날 때(tick)와 같은 길: 쫓던 적이 모두 가라앉는다. 걸어 둔 예고도 거둔다
     this.units.forEach(function (e) { if (!e.dead && e.side === 'enemy' && e.aggro) { e.aggro = false; e.calmT = self.t + 12; e.stuck = 0; self.emit({ t: 'calm', id: e.id }); } });
     if (this.tele.length) { this.tele = this.tele.filter(function (T) { if (T.u.side === 'enemy') { T.u.casting = null; self.emit({ t: 'castEnd', tid: T.id, cancel: true }); return false; } return true; }); this.reDanger(); }
-    this.combat = false; this.lastHit = this.t;
+    this.combat = false; this.lastHit = this.t; this.hushT = Math.max(this.hushT || 0, this.t + 12);      // 연막 속에서는 다른 무리도 우리를 잘 못 본다 (살금 가루와 같은 길)
   }
   if (key === 'drum') {      // 9칸 안의 조용한 무리를 모두 깨운다. 불려 온 적은 골드를 더 준다 (kill 의 reward 가 gk 를 곱한다)
-    near.forEach(function (e) { e.calmT = 0; e.gk = (e.gk || 1) * 1.3; });
+    near.forEach(function (e) { e.calmT = 0; if (!e.drum) { e.drum = 1; e.gk = (e.gk || 1) * 1.3; } });
     near.forEach(function (e) { self.rouse(e); });
   }
   u.busy = 0.35;
@@ -1275,7 +1275,7 @@ P.aiItems = function (u, foes) {
   var inv = this.inv, self = this, S;
   if (!foes || !foes.length || u.role !== 'cmd') return false;
   if (inv.salve > 0 && (S = SK.i_salve) && (u.st.poison || u.st.burn) && u.hp < u.mhp * 0.6 && u.gauge >= S.tick * this.q(u) && this.cast(u, 'i_salve', u)) return true;
-  if (inv.smoke > 0 && this.mode === 'zone' && u.hp < u.mhp * 0.2 && !(inv.herb > 0) && !foes.some(function (f) { return f.role === 'boss'; }) && this.useItem(u, 'smoke')) return true;
+  if (inv.smoke > 0 && this.mode === 'zone' && u.hp < u.mhp * 0.2 && !(inv.herb > 0) && !foes.some(function (f) { return f.role === 'boss'; }) && this.useItem(u, 'smoke')) { this.fleeT = this.t + 60; this.hushT = this.t + 60; return true; }      // 달아났으면 숨을 고른다 (aiCmd)
   if (inv.mana > 0 && u.mmp && u.mp < u.mmp * 0.25 && u.gauge >= this.itemCost(u) && !(u.fx && u.fx.seal) &&
     (u.skills || []).some(function (k) { return SK[k] && !SK[k].item && SK[k].mp > u.mp; }) && this.useItem(u, 'mana', u)) return true;
   if (inv.endo > 0 && u.gauge < 15 && this.t >= (this.endoT || 0) && (u.hp < u.mhp * 0.5 || foes.some(function (f) { return f.role === 'boss'; })) &&
@@ -1867,6 +1867,7 @@ P.aiCmd = function (u) {
   });
   // 자동 사냥의 선두는 닿지 못해 제쳐 둔 적에게 매달리지 않는다 (닿는 거리에 있거나 우리를 때린 적은 상대한다)
   if (zseek && foes.length) foes = foes.filter(function (f) { return !(f.skipT > self.t) || f.prov > self.t || dist(u, f) <= self.reach(u); });
+  if (this.fleeT > this.t && this.hunt && this.mode === 'zone' && foes.length) foes = foes.filter(function (f) { return f.aggro; });      // 2.14.0: 연막으로 달아나는 동안에는 덤비는 적만 상대한다 (가라앉은 무리를 우리가 다시 깨우지 않는다)
   if (lead && u !== lead && u.auto && dist(u, lead) > 5 && lead.order && lead.order.t === 'move') { if (this.goNear(u, lead.x, lead.y, 2, 60) !== 'here') return; }
   if ((u.rsv || u.rsvU) && this.rsvTry(u, foes)) return;      // 2.2.3: 예약한 기술이 무엇보다 먼저
   if (!u.auto) {   // 수동: 닿는 적만 때린다
@@ -1891,6 +1892,17 @@ P.aiCmd = function (u) {
       var far = null, fd = 9;
       for (var q = 0; q < mates.length; q++) if (mates[q] !== u && dist(mates[q], u) > fd) { fd = dist(mates[q], u); far = mates[q]; }
       if (far && this.goNear(u, far.x, far.y, 3, 60) !== 'here') { u.trail = null; return; }
+    }
+    if (zseek && this.fleeT) {      // 2.14.0: 자동으로 연막을 쓴 뒤에는 적어도 12초, 가주가 HP 절반을 되찾을 때까지(길어야 60초) 다음 무리를 찾지 않는다
+      if (this.t < this.fleeT && (this.t < this.fleeT - 48 || this.cmds().some(function (c) { return !c.dead && c.hp < c.mhp * 0.5; }))) {
+        var fe = null, fd2 = 4;      // 세 칸 안에 적이 있으면 그 반대쪽으로 조금 물러난다. 그동안은 연막에 가려 적이 두 칸까지 와야 알아본다
+        for (var fq = 0; fq < this.units.length; fq++) { var fo = this.units[fq]; if (!fo.dead && fo.side === 'enemy' && dist(u, fo) < fd2) { fd2 = dist(u, fo); fe = fo; } }
+        u.trail = null;
+        if (fe) { var fax = u.x - fe.x, fay = u.y - fe.y, fal = Math.max(1, Math.abs(fax) + Math.abs(fay));
+          if (this.goNear(u, Math.max(1, Math.min(this.w - 2, Math.round(u.x + fax / fal * 4))), Math.max(1, Math.min(this.h - 2, Math.round(u.y + fay / fal * 4))), 1, 60) !== 'here') return; }
+        this.wait(u, 0.4); return;
+      }
+      this.fleeT = 0; if (this.hushT > this.t) this.hushT = this.t;
     }
     if (zseek && DS.huntWait && DS.huntWait(this, u)) { u.trail = null; this.wait(u, 0.4); return; }      // 2.14.0 사냥 수칙 「쉬었다 간다」: 다음 무리를 찾기 전에 숨을 고른다 (play.js — 기본 끔)
     if (seek && this.seek(u)) return;      // 가까운 적이 없으면 먼 적을 찾아 나선다

@@ -554,6 +554,7 @@ function enterZone(id, from, pos) {
   G.zone = z; G.scn = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
   G.goal = null; G.bcast = null; G.mercSeen = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   s.zone = id; s.visited[id] = true; if (z.town) s.town = id;
+  if (!z.town && DS.bountyState) { try { DS.bountyState(s); } catch (eB) {} }      // 2.14.0: 옛 수배는 들판을 짓기 전에 지금 있는 무리로 고쳐 둔다
   if (pos && !(pos.x >= 0 && pos.y >= 0 && pos.x < z.w && pos.y < z.h && DS.COST[DS.TILE_CH[z.rows[pos.y][pos.x]] || 'plain'][0] > 0)) pos = null;
   var start = pos || DS.zoneEntry(z, from);
   var nU = DS.partySpecs ? DS.partySpecs(s).length : 3;      // 2.2.2: 무리는 싸우는 유닛 수만큼 불어난다 (DS.packOf)

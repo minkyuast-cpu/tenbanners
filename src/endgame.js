@@ -77,7 +77,7 @@ DS.egFix = function (s) {
   return s;
 };
 function E(s) { if (!s.eg || typeof s.eg !== 'object') DS.egFix(s); return s.eg; }
-DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 30번만으로는 모른다)
+DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.eg && s.eg.on) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 30번만으로는 모른다)
 DS.egActive = function (s) { return DS.egOn(s) && !!(s.eg && s.eg.on); };      // 장이 진행 중인가
 DS.egGen = function (s) { return s && s.eg ? s.eg.gen || 1 : 1; };
 DS.egDone = function (s) { if (!DS.egActive(s)) return 0; var n = 0; for (var k in s.eg.c) if (s.eg.c[k]) n++; return n; };      // 이 장에서 깬 수
