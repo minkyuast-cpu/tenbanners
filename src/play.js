@@ -4,6 +4,7 @@
 //        'lair' 소굴 (가장 먼 무리 둘 · 셋 — 우두머리와 정예, 대마다 첫 처치에 유니크) · 'den' 필드 보스의 터 (field.js 의 보스가 여기서 기다린다)
 //   ② 원정 보너스: 마을을 나선 뒤 쓰러뜨린 무리 다섯마다 들판 골드 · 드랍 +4% (많아야 +40%). 마을에 들어서거나 가주가 쓰러지면 끝난다
 //   ③ 낮은 레벨 도전 보상 (DS.applyClear 감싸기) · ④ 몬스터 도감의 셈 (화면은 dex.js) · ⑤ 들판 소탕 (대마다 25 · 50 · 100%)
+//   ⑦ 금빛 무리: 들판을 걷다 보면 가끔 나타난다 (기습 · 필드 보스와는 따로 센다)
 //   ⑥ 사냥 수칙 「쉬었다 간다」 (기본 끔 — 엔진의 aiCmd 가 DS.huntWait 를 묻는다)
 //   규칙은 모두 저장(save)만 고치는 순수 함수라 화면 없이 돈다 (tools/load.js). 화면 쪽은 맨 아래 — 게임 루프의 DS.fieldFrame 에 얹혀 엔진 사건 { t: 'play' } 를 읽는다.
 //   저장 칸 (모두 없어도 된다 · DS.playFix 가 지킨다): xp { n } 원정 · fp { k, d } 볼거리 · sw { k, z, r } 소탕 · dex { 종류: 수 } · dexz { 지역: 1 } · gk { 유닛: 게이지 } · opt.hr 사냥 수칙
@@ -24,6 +25,7 @@ DS.PLAY = {
   dare: { gap: 3, gold: 0.1, goldMax: 1.5, uq: 0.05, uqMax: 0.6, prot: 8 },      // 권장보다 gap 레벨 넘게 낮으면: 레벨마다 골드 +10% (많아야 +150%) · 유니크 한 번 더 5%p 씩 (많아야 60%) · 8레벨부터 강화 보호 부적 1
   dex: { gold: 10, know: 30, items: { herb: 1, mana: 1, endo: 1 } },
   sweep: { at: [0.25, 0.5, 1], merit: 20 },
+  gold: { every: [180, 300], p: 0.5, n: [3, 4], dist: [8, 10], gold: 5, drop: 3, life: 40, dL: -1 },      // 금빛 무리: 들판에서 3~5분마다 절반의 확률 (기습과는 따로 센다), 골드 5배 · 드랍 3배, 40초 안에 건드리지 않으면 달아난다
   hunt: { hp: 0.5, hpGo: 0.85, g: 30, gGo: 70 }      // 쉬었다 간다: 평균 HP 50% · 게이지 30 아래면 쉬고, 85% · 70 이 되면 다시 나선다
 };
 var C = DS.PLAY;
@@ -285,6 +287,7 @@ if (P) {
     var evs = this.ev.slice(n);
     for (i = 0; i < evs.length; i++) {
       e = evs[i];
+      if (e.t === 'reward' && v.gp) e.gp = 1;
       if (e.t === 'reward' && b > 0 && !e.sum) { e.gold = Math.round((e.gold || 0) * (1 + b)); e.xb = b; }
       else if (e.t === 'pack') packDown(this, pl, e);
     }
@@ -292,10 +295,44 @@ if (P) {
     return r;
   };
   keepSrc(P.kill, kill0);
+  var tick0 = P.tick;
+  P.tick = keepSrc(function (dt) {
+    tick0.call(this, dt);
+    var pl = this.pl, g = pl && pl.gp, F = this.fld; if (!pl || this.result) return;
+    if (!g) {      // 다음 금빛 무리를 잰다 (싸우는 중 · 기습 · 보스 싸움에는 미룬다, 봇은 부르지 않는다)
+      if (!F || F.bot || this.mode !== 'zone') return;
+      if (pl.gpAt == null) pl.gpAt = this.t + C.gold.every[0] + F.rnd() * (C.gold.every[1] - C.gold.every[0]);
+      if (this.t < pl.gpAt || this.combat || F.amb || (F.boss && !F.boss.far)) return;
+      pl.gpAt = null; if (F.rnd() < C.gold.p) DS.goldPack(this, F);
+      return;
+    }
+    var live = g.us.filter(function (m) { return !m.dead; }), self = this;
+    if (!live.length) { pl.gp = null; say(this, { t: 'play', k: 'goldEnd', win: 1 }); }
+    else if (this.t >= g.until && live.every(function (m) { return !m.aggro; })) { live.forEach(function (m) { self.flee(m); }); pl.gp = null; say(this, { t: 'play', k: 'goldEnd', win: 0 }); }
+  }, tick0);
 }
+// ───────── ⑦ 금빛 무리 ─────────
+DS.goldPack = function (sim, F) {
+  var pl = sim.pl, u = sim.byId[sim.leader] || sim.cmds()[0]; if (!pl || !u || !F) return null;
+  var list = sim.flood(u, 60, 1), w = sim.w, tiles = [], Z = F.def, r = F.rnd, i, K = C.gold;
+  for (i = 0; i < list.length; i++) { var j = list[i], x = j % w, y = (j - x) / w, d = md(x, y, u.x, u.y); if (d >= K.dist[0] && d <= K.dist[1] && !sim.occ[j] && sim.kind[j] !== 'lava') tiles.push([x, y]); }
+  if (!tiles.length) return null;
+  var at = tiles[Math.floor(r() * tiles.length)], L = Math.max(Z.L[0], Math.min(Z.L[1], DS.partyL(pl.save) + K.dL)), n = K.n[0] + Math.floor(r() * (K.n[1] - K.n[0] + 1)), us = [];
+  var f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))), nm = Z.mobs.length;
+  pl.gpN = (pl.gpN || 0) + 1;
+  for (i = 0; i < n; i++) {
+    var type = Z.mobs[Math.max(0, Math.min(nm - 1, Math.round(f * (nm - 1) + (r() * 2.4 - 1.2))))], spec = sim.mk(type, { x: at[0], y: at[1], grp: 'gp' + pl.gpN, L: L });
+    spec.x = at[0]; spec.y = at[1]; spec.hx = at[0]; spec.hy = at[1]; spec.gold = Math.round((spec.gold || 0) * K.gold); spec.name = '금빛 ' + spec.name; spec.gp = 1;
+    var m = sim.add(spec); if (m) us.push(m);
+  }
+  if (!us.length) return null;
+  pl.gp = { us: us, until: sim.t + K.life, x: at[0], y: at[1] };
+  say(sim, { t: 'play', k: 'gold', x: at[0], y: at[1], n: us.length, lx: u.x, ly: u.y });
+  return pl.gp;
+};
 var rd0 = DS.rollDrop;
 if (rd0) DS.rollDrop = function (save, e, rnd) {
-  var out, k = e && e.xb > 0 && DS.DROP ? 1 + e.xb : 1;
+  var out, k = e && e.xb > 0 && DS.DROP ? 1 + e.xb : 1; if (e && e.gp && DS.DROP) k *= C.gold.drop;
   if (k === 1) out = rd0.apply(this, arguments);
   else { var m = DS.DROP.mul; DS.DROP.mul = m * k; try { out = rd0.apply(this, arguments); } finally { DS.DROP.mul = m; } }
   if (save && e) { try { DS.dexHit(save, e); } catch (x) {} }
@@ -396,6 +433,7 @@ DS.playFix = function (s) {
 // ═════════ 화면 ═════════
 function G_() { return DS.G; }
 function later(t, ms) { var G = G_(); if (G) (G.laterQ = G.laterQ || []).push([t, ms || 3200]); }
+function nowT(t, ms) { var G = G_(); DS.ui.toast(t, ms); if (G && typeof performance !== 'undefined') G.laterAt = Math.max(G.laterAt || 0, performance.now() + ms + 300); }      // 바로 띄우고, 밀린 알림이 덮지 않게 그만큼 미룬다
 function snd(n) { if (DS.Audio && DS.Audio.sfx) DS.Audio.sfx(n); }
 DS.playMarkZone = function () { var G = G_(); if (G && G.zone && G.save && !G.scn) DS.playMark(G.zone, G.save, G.sim); };
 // 볼거리를 눌렀다 (game.js openPoi)
@@ -426,6 +464,8 @@ function onPlay(e) {
   var G = G_(), U = DS.ui, v = G && G.view; if (!G || !U) return;
   if (e.k === 'xp') later('원정 ' + e.n + '무리째. 들판의 골드와 전리품 +' + e.pct + '%' + (e.max ? ' (가장 높다)' : ''), 3000);
   else if (e.k === 'rest') { if (e.on) U.toast('숨을 고른다. HP와 게이지가 차면 다시 나선다', 2600); }
+  else if (e.k === 'gold') { snd('rare'); nowT('금빛 무리다! ' + DS.dirWord(e.x - e.lx, e.y - e.ly) + '에 나타났다. 곧 달아난다', 3400); if (v) v.burst(e.x, e.y, ['#f6cf57', '#fff6d0'], 14, { up: 30, grav: -8, spd: 16, life: 0.9 }); }
+  else if (e.k === 'goldEnd') { if (!e.win) nowT('금빛 무리가 달아났다', 2400); }
   else if (e.k === 'lair') {
     snd('rare');
     later('소굴을 무너뜨렸다. ' + e.name + ' 격파. 골드 +' + e.gold.toLocaleString() + (e.drops.length ? ', ' + e.drops.map(function (d) { return d.name; }).join(', ') : ''), 4200);

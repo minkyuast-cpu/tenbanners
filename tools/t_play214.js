@@ -111,6 +111,17 @@ module.exports = async function (page, shot, L) {
   // ── 낮은 레벨 도전 보상 ──
   const dr = await ev(() => { var s = DS.G.save, sc = DS.scn(6), d = DS.dareInfo(s, sc), g0 = s.gold; DS.dareRnd = function () { return 0; }; var out = DS.applyClear(s, sc); DS.dareRnd = null; return { gap: d && d.gap, text: d && d.text, base: DS.scnGold(sc), gold: out.gold, got: s.gold - g0, drop: out.dare && out.dare.drop && out.dare.drop.name, again: !!DS.applyClear(s, sc).dare }; });
   A(dr.gap >= 3 && dr.gold === Math.round(dr.base * (1 + Math.min(1.5, 0.1 * dr.gap))) && dr.got === dr.gold && dr.drop && !dr.again, 'winning under the recommended level pays more, once (' + dr.text + ' · ' + dr.base + ' → ' + dr.gold + ', ' + dr.drop + ')');
+  // 입구 창에 한 줄로 미리 보인다 (다시 그려져도 한 줄)
+  const gl = await ev(async () => { var s = DS.G.save, sc = [7, 8, 9, 10, 11, 12, 13, 14].map(DS.scn).filter(function (x) { return x && !s.cleared[x.id] && DS.dareInfo(s, x); })[0]; if (!sc) return null; DS.ui.closeAll(); DS.openGate(sc, null); await new Promise(function (r) { setTimeout(r, 300); }); var o = document.querySelectorAll('.ov'), ov = o[o.length - 1], el = ov.querySelector('.dareln'), sh = ov.querySelector('.sheet'); if (sh) sh.click(); await new Promise(function (r) { setTimeout(r, 200); }); return { t: el && el.textContent, want: DS.dareInfo(s, sc).text, n: ov.querySelectorAll('.dareln').length }; });
+  A(gl && gl.t === gl.want && gl.n === 1 && /낮다/.test(gl.t) && !/—/.test(gl.t), 'the gate sheet shows the under-level reward line once (' + (gl && gl.t) + ')');
+  await shot('gate_dare');
+  await ev(() => DS.ui.closeAll());
+  // ── 금빛 무리 ──
+  const gp = await ev(async () => { var G = DS.G, sim = G.sim; if (!sim || sim.mode !== 'zone' || !sim.fld) return { mode: sim && sim.mode }; var g = DS.goldPack(sim, sim.fld); await new Promise(function (r) { setTimeout(r, 400); }); var tt = document.getElementById('toast').textContent; var me = sim.cmds()[0], ev0 = sim.ev.length; sim.kill(g.us[0], me); var rw = sim.ev.slice(ev0).filter(function (e) { return e.t === 'reward'; })[0]; g.until = sim.t; return { n: g.us.length, nm: g.us.map(function (m) { return m.name; }).join(', '), gp: rw && rw.gp, toast: tt, paused: !!G.paused, evn: sim.ev.length }; });
+  A(gp.n >= 3 && /^금빛 /.test(gp.nm) && gp.gp === 1 && /금빛 무리다/.test(gp.toast), 'a golden pack shows up with a toast and pays more ' + JSON.stringify(gp));
+  await sleep(1500);
+  const ge = await ev(() => ({ gp: !!DS.G.sim.pl.gp, toast: document.getElementById('toast').textContent }));
+  A(!ge.gp && /달아났다/.test(ge.toast), 'the golden pack runs away when its time is up (' + ge.toast + ')');
   // ── 들판 소탕: 25 · 50 · 100% ──
   const sw = await ev(() => { var s = JSON.parse(JSON.stringify(DS.G.save)), got = []; DS.buildZone('windy').spawns.forEach(function (g) { var r = DS.sweepHit(s, 'windy', g.id); if (r) got = got.concat(r.got); }); return { n: got.length, a: got.map(function (o) { return o.pct; }), gold: got[0] && got[0].gold, d2: !!(got[1] && got[1].drop), d3: !!(got[2] && got[2].drop), merit: got[2] && got[2].merit, info: DS.sweepInfo(s, 'windy'), again: DS.sweepHit(s, 'windy', 'g0').got.length }; });
   A(sw.n === 3 && sw.a.join() === '25,50,100' && sw.gold > 0 && sw.d2 && sw.d3 && sw.merit > 0 && sw.info.pct === 100 && sw.again === 0, 'sweeping a field pays at 25, 50 and 100% once ' + JSON.stringify(sw.info));

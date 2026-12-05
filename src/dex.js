@@ -34,6 +34,21 @@ DS.dexOpen = function () {
   });
   return o;
 };
+// 낮은 레벨 도전 보상 (play.js DS.dareInfo): 입구 창의 몸판 끝에 한 줄 — 출전을 바꿔 몸판이 다시 그려지면 다시 붙인다
+var og0 = DS.openGate;
+if (og0) DS.openGate = function (s, lock) {
+  var r = og0.apply(this, arguments);
+  try {
+    var all = document.querySelectorAll('.ov'), o = all[all.length - 1], G = DS.G;
+    var put = function () {
+      var sb = o && o.isConnected ? o.querySelector('.sb') || o.querySelector('.sheet') : null, d = sb && !lock && DS.dareInfo && G && G.save ? DS.dareInfo(G.save, s) : null, old = sb && sb.querySelector('.dareln');
+      if (old && (!d || old.textContent !== d.text)) { old.remove(); old = null; }
+      if (d && !old) { var f = sb.querySelector('.facts'); (f || sb).insertAdjacentHTML(f ? 'afterend' : 'beforeend', '<p class="soft dareln">' + esc(d.text) + '</p>'); }
+    };
+    put(); if (o) o.addEventListener('click', function () { setTimeout(put, 60); });
+  } catch (x) {}
+  return r;
+};
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-mdex]') : null; if (!b) return;
   e.stopPropagation(); if (DS.ui && DS.ui.A) DS.ui.A('tap'); DS.dexOpen();

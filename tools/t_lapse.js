@@ -59,7 +59,8 @@ module.exports = async (page, shot, L) => {
   });
   A(c.ended && c.lapse && c.lost === 12, 'lapse with 12 cleared (lost ' + c.lost + ')');
   A(c.cleared === 0 && c.next === 1, 'cleared is empty, next scenario is 1');
-  A(c.runs === JSON.stringify({ n: 1, best: 12, hist: [JSON.parse(c.runs).hist[0]] }) && JSON.parse(c.runs).hist[0].c === 12, 'lifetime record ' + c.runs);
+  A(c.runs === JSON.stringify({ n: 1, best: 12, hist: [JSON.parse(c.runs).hist[0]], bc: 12 }) && JSON.parse(c.runs).hist[0].c === 12,      // 2.14.0: bc = 한 걸음에 가장 많이 끝낸 판 수
+    'lifetime record ' + c.runs);
   A(c.zone && c.town && c.hero, 'location still valid (' + c.zone + ', town ' + c.town + ') and the seat is filled');
   A(Object.keys(c.same).every(k => c.same[k] === 1) && c.linGrew && c.bare, 'houses (the new 맹주 brings own level), bearers (level, grade), the other houses\' gear, items, crest, coffins, pit record, seen, visited kept; the fallen 맹주\'s two pieces went to the bag and the new 맹주 starts bare (2.6.0): ' + JSON.stringify(c.same));
   A(c.regain.firsts === 12 && c.regain.gold === c.regain.gold0 && c.regain.tk === c.regain.tk0 && c.regain.tk0 >= 3, 'replaying 1~12 gives first-clear rewards in full again: gold ' + c.regain.gold + ' = ' + c.regain.gold0 + ', tickets ' + c.regain.tk + ' = ' + c.regain.tk0 + (c.regain.gear ? ', gear ' + c.regain.gear : ''));
@@ -143,13 +144,13 @@ module.exports = async (page, shot, L) => {
   // 지도 탭 · 기록 · 입구 창
   await ev(() => DS.openMenu('map')); await L.sleep(600);
   const mp = await ev(() => { var el = document.querySelector('.msl-run'); return el ? el.innerText : ''; });
-  A(/2번째 걸음/.test(mp) && /12번까지/.test(mp), 'map tab: ' + mp);
+  A(/2번째 걸음/.test(mp) && /12판을 끝냈다/.test(mp), 'map tab: ' + mp);      // 2.14.0: 가장 뒤 번호가 아니라 끝낸 판 수
   await ev(() => { var el = document.querySelector('.msl-run'); if (el) el.scrollIntoView({ block: 'center' }); }); await L.sleep(200);
   await vshot('lapse_map');
   await L.closeAll(page);
   await ev(() => DS.showRecord(function () {})); await L.sleep(500);
   const rc = await ev(() => { var el = document.querySelector('.result.record'); return el ? el.innerText : ''; });
-  A(/다시 걸은 길/.test(rc) && /가장 멀리 12번/.test(rc), 'record shows the restart');
+  A(/다시 걸은 길/.test(rc) && /가장 많이 12판/.test(rc), 'record shows the restart');      // 2.14.0: 끝낸 판 수
   await vshot('lapse_record');
   await L.closeAll(page);
   // 입구 창 알림: 깬 시나리오가 다섯 이상일 때만 (사본으로 본다 — 지금은 0)
