@@ -166,10 +166,10 @@ DS.SKILLS = {
   cav_hunt:   { name: '추격', mp: 5, tick: 45, rng: [2, 4], tg: 'enemy', leap: true, fx: 'thrust', ic: 'hunt', eff: [{ t: 'dmg', m: 1.5, vs: 'low', vx: 1.5 }], desc: '2~4칸 밖의 적에게 달려들어 150%. 체력이 절반 아래인 적에게 1.5배.' },
   // 비병 (스카이워커): 치고 빠지기 — 내리꽂고 날아오른다
   fly_dive:   { name: '급강하', mp: 5, tick: 45, rng: [2, 4], tg: 'enemy', leap: true, back: 2, fx: 'dive', ic: 'dive', eff: [{ t: 'dmg', m: 1.4, vs: 'mark', vx: 1.5 }], desc: '2~4칸 밖의 적에게 내리꽂아 140%(표식이 있으면 1.5배), 두 칸 날아오른다.' },
-  fly_gale:   { name: '날개 바람', mp: 7, tick: 50, tg: 'self', area: 'adj', side: 'enemy', back: 2, fx: 'wind', ic: 'gust', eff: [{ t: 'dmg', m: 1.25 }, { t: 'knock', n: 1 }, { t: 'gauge', v: -25 }], desc: '둘레 적에게 125%, 밀어내고 게이지를 깎은 뒤 두 칸 날아오른다.' },
+  fly_gale:   { name: '날개 바람', mp: 7, tick: 50, tg: 'self', area: 'adj', side: 'enemy', back: 2, fx: 'wind', ic: 'gust', eff: [{ t: 'dmg', m: 1.1 }, { t: 'knock', n: 1 }, { t: 'gauge', v: -25 }, { t: 'status', s: 'mark', dur: 6, p: 10 }], desc: '둘레 적에게 110%, 밀어내고 게이지를 깎는다. 맞은 적에게 표식(받는 피해 +10%, 6초)을 남기고 두 칸 날아오른다.' },
   // 해병 (앗쎄이): 물길 — 끌어오고 밀어내고 젖게 한다
-  mar_hook:   { name: '갈고리 작살', mp: 4, tick: 45, rng: [2, 4], tg: 'enemy', fx: 'hook', ic: 'hook', eff: [{ t: 'dmg', m: 1.1 }, { t: 'pull', n: 2 }, { t: 'status', s: 'slow', dur: 6 }], desc: '2~4칸 밖의 적에게 작살 110%, 두 칸 끌어오고 둔화.' },
-  mar_surge:  { name: '파도 밀기', mp: 7, tick: 50, tg: 'dir', len: 3, fx: 'water', ic: 'wave', eff: [{ t: 'dmg', m: 1.5, type: 'magic', stat: 'atk' }, { t: 'knock', n: 1 }, { t: 'status', s: 'wet', dur: 12 }], desc: '직선 3칸에 물보라 150%, 밀어내고 젖게 한다. 젖은 적은 번개에 1.5배로 맞는다.' },
+  mar_hook:   { name: '갈고리 작살', mp: 4, tick: 45, rng: [2, 4], tg: 'enemy', fx: 'hook', ic: 'hook', eff: [{ t: 'dmg', m: 1.0, vs: 'wet', vx: 1.4 }, { t: 'pull', n: 2 }, { t: 'status', s: 'slow', dur: 6 }], desc: '2~4칸 밖의 적에게 작살 100%, 두 칸 끌어오고 둔화. 젖은 적에게는 1.4배.' },
+  mar_surge:  { name: '파도 밀기', mp: 7, tick: 50, tg: 'dir', len: 3, fx: 'water', ic: 'wave', eff: [{ t: 'dmg', m: 1.5, type: 'magic', stat: 'atk' }, { t: 'knock', n: 1 }, { t: 'status', s: 'wet', dur: 12 }], desc: '직선 3칸에 물보라 150%, 밀어내고 젖게 한다. 젖은 적은 번개와 작살에 더 아프게 맞는다.' },
   // 창병 (프레이): 창벽 — 발 묶기 · 꿰뚫기 · 되찌르기
   pike_pin:   { name: '발 묶기', mp: 4, tick: 45, rng: [1, 2], tg: 'enemy', fx: 'thrust', ic: 'pin', eff: [{ t: 'dmg', m: 1.6 }, { t: 'status', s: 'slow', dur: 10 }, { t: 'gauge', v: -20 }], desc: '두 칸 창끝으로 160%, 10초 둔화, 게이지를 깎는다.' },
   pike_skewer:{ name: '꿰뚫기', mp: 6, tick: 50, tg: 'dir', len: 3, fx: 'thrust', ic: 'skewer', eff: [{ t: 'dmg', m: 1.8, vs: 'slow', vx: 1.4 }], desc: '직선 3칸을 꿰뚫어 180%. 둔화된 적에게 1.4배.' },
@@ -188,7 +188,7 @@ DS.SKILLS = {
   mag_bolt:   { name: '연쇄 번개', mp: 12, tick: 55, rng: [1, 4], tg: 'enemy', fx: 'thunder', ic: 'bolt', eff: [{ t: 'dmg', m: 1.3, type: 'magic', stat: 'mix', vs: 'wet|slow', vx: 1.5 }, { t: 'chain', n: 2, r: 2, m: 0.7, type: 'magic', stat: 'mix', vs: 'wet|slow', vx: 1.5 }], desc: '번개 130%, 2칸 안의 두 적에게 옮겨 간다(70%). 얼거나(둔화) 젖은 적에게 1.5배.' },
   mag_meteor: { name: '별똥별', mp: 20, tick: 70, rng: [2, 5], tg: 'tile', area: 'r1', fx: 'meteor', ic: 'meteor', eff: [{ t: 'dmg', m: 1.2, type: 'magic', vs: 'burn', vx: 1.3 }, { t: 'status', s: 'burn', dur: 6, p: 1.5 }], desc: '십자 범위에 운석 120%, 화상. 이미 화상을 입은 적에게 1.3배.' },
   // 사교 (아담스): 저주와 망자 — 생기 나눔 · 저주 · 역병 · 부름
-  sha_drain:  { name: '생기 나눔', mp: 5, tick: 45, rng: [1, 3], tg: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 1.6, type: 'magic', share: 0.6 }], desc: '흑마법 160%. 준 피해의 60%로 4칸 안 가장 다친 아군(자신 포함)을 고친다.' },
+  sha_drain:  { name: '생기 나눔', mp: 5, tick: 45, rng: [1, 3], tg: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 1.5, type: 'magic', share: 0.6, vs: 'poison', vx: 1.25 }], desc: '흑마법 150%, 중독된 적에게는 1.25배. 준 피해의 60%로 4칸 안 가장 다친 아군(자신 포함)을 고친다.' },
   sha_raise:  { name: '망자 부름', mp: 12, tick: 55, cd: 14, tg: 'self', fx: 'dark', ic: 'skull', ai: 'summon', cap: 2, eff: [{ t: 'summon', type: 'm_skeleton', n: 1, dur: 40, k: 0.85, ka: 1.2, kh: 1.3, kd: 1.5 }], desc: '40초 동안 싸울 해골 병사를 부른다 (둘까지).' },
   sha_hex:    { name: '저주', mp: 7, tick: 45, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'curse', ic: 'hex', eff: [{ t: 'dmg', m: 1.2, type: 'magic' }, { t: 'buff', s: 'def', p: -20, dur: 12 }, { t: 'buff', s: 'atk', p: -15, dur: 12 }], desc: '십자 범위에 120%, 방어 −20%, 공격 −15% (12초).' },
   sha_plague: { name: '역병 안개', mp: 12, tick: 55, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'poison', ic: 'plague', eff: [{ t: 'dmg', m: 1.4, type: 'magic', vs: 'curse', vx: 1.4 }, { t: 'status', s: 'poison', dur: 12, p: 3 }], desc: '십자 범위에 독안개 140%, 12초 중독. 저주받은 적에게 1.4배.' },
@@ -250,14 +250,14 @@ DS.SKILLS = {
   b_scythe: { name: '사신의 낫', tick: 50, tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', cd: 9, eff: [{ t: 'dmg', m: 1.3, drain: 0.5 }] },
   b_spikes: { name: '독침 난사', tick: 50, tg: 'multi', n: 4, area: 'single', cast: 1.8, fx: 'poison', cd: 10, eff: [{ t: 'dmg', m: 1.3 }, { t: 'status', s: 'poison', dur: 8, p: 4 }] },
   b_volley: { name: '화살 장막', tick: 50, tg: 'multi', n: 3, area: 'r1', cast: 2.2, fx: 'arrowRain', cd: 10, eff: [{ t: 'dmg', m: 1.2 }] },
-  b_cross:  { name: '지옥의 십자', tick: 55, tg: 'unit', area: 'cross', cast: 2.6, fx: 'dark', cd: 13, eff: [{ t: 'dmg', m: 1.7, type: 'magic' }] },
+  b_cross:  { name: '지옥의 십자', tick: 55, tg: 'unit', area: 'cross', cast: 2.6, fx: 'dark', cd: 13, eff: [{ t: 'dmg', m: 1.7, type: 'magic', vs: 'poison', vx: 1.3 }] },
   b_curse:  { name: '계약의 저주', tick: 45, rng: [1, 4], tg: 'enemy', fx: 'dark', cd: 12, eff: [{ t: 'buff', s: 'atk', p: -25, dur: 15 }, { t: 'status', s: 'poison', dur: 10, p: 3 }] },
   b_plague: { name: '역병', tick: 50, tg: 'self', area: 'all', side: 'enemy', fx: 'poison', ai: 'plague', cd: 18, eff: [{ t: 'status', s: 'poison', dur: 10, p: 3 }] },
   b_cloud:  { name: '부패의 구름', tick: 55, tg: 'unit', area: 'r2', cast: 2.6, fx: 'poison', cd: 13, eff: [{ t: 'dmg', m: 1.2, type: 'magic' }, { t: 'status', s: 'poison', dur: 12, p: 4 }] },
   b_breath: { name: '지옥불', tick: 55, tg: 'dir', len: 4, fx: 'fire', cd: 9, eff: [{ t: 'dmg', m: 1.4, type: 'magic' }] },
   b_judge:  { name: '멸망의 낙인', tick: 60, tg: 'multi', n: 12, area: 'single', cast: 3.0, fx: 'dark', cd: 16, eff: [{ t: 'dmg', m: 1.8, type: 'magic' }] },
   b_meteor: { name: '흑요석 유성', tick: 60, tg: 'unit', area: 'r2', cast: 3.0, fx: 'meteor', cd: 15, eff: [{ t: 'dmg', m: 1.9, type: 'magic' }] },
-  b_dark:   { name: '암흑 파동', tick: 55, tg: 'self', area: 'r2', side: 'enemy', cast: 2.4, fx: 'dark', cd: 12, eff: [{ t: 'dmg', m: 1.5, type: 'magic' }] },
+  b_dark:   { name: '암흑 파동', tick: 55, tg: 'self', area: 'r2', side: 'enemy', cast: 2.4, fx: 'dark', cd: 12, eff: [{ t: 'dmg', m: 1.5, type: 'magic', vs: 'poison', vx: 1.3 }] },
   b_charm:  { name: '유혹', tick: 45, rng: [1, 4], tg: 'enemy', fx: 'dark', cd: 12, eff: [{ t: 'gauge', v: -100 }, { t: 'status', s: 'slow', dur: 8 }] },
   b_frost:  { name: '빙결의 숨결', tick: 55, tg: 'unit', area: 'r2', cast: 2.6, fx: 'water', cd: 13, eff: [{ t: 'dmg', m: 1.4, type: 'magic' }, { t: 'status', s: 'slow', dur: 10 }] }
 };
@@ -532,12 +532,12 @@ DS.ULTS = {
   u_violet:  { cls: 'sha', name: '자줏빛 장막', tick: 40, rng: [1, 4], tg: 'tile', area: 'r2', fx: 'poison', ic: 'plague', eff: [{ t: 'dmg', m: 1.2, type: 'magic' }, { t: 'status', s: 'poison', dur: 12, p: 5 }, { t: 'buff', s: 'def', p: -20, dur: 12 }], fl: '장막 안에서는 숨이 무겁다.', desc: '2칸 반경에 피해와 강한 중독, 방어 −20% (12초).' },
   u_supper:  { cls: 'sha', name: '망자의 저녁', tick: 40, tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 1.6, type: 'magic', share: 0.6 }], fl: '식탁에 빈자리는 없다.', desc: '둘레 2칸 적에게 흑마법 160%. 준 피해의 60%로 가장 다친 아군들을 고친다.' },
   // 성격 몫 (누구의 몸에도 맞는 꼴)
-  u_steady:  { pk: 'plain', name: '늘 하던 대로', tick: 40, tg: 'self', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 40, dur: 15 }, { t: 'buff', s: 'def', p: 30, dur: 15 }, { t: 'gauge', v: 50 }], fl: '특별한 건 없다. 그게 비결이다.', desc: '자기 공격 +40%, 방어 +30% (15초), 게이지 +50.' },
-  u_rally:   { pk: 'chatty', name: '끝나고 한잔', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 30, dur: 15 }, { t: 'gauge', v: 30 }], fl: '술값은 이긴 쪽이 낸다.', desc: '둘레 2칸 아군의 공격 +30% (15초), 게이지 +30.' },
+  u_steady:  { pk: 'plain', name: '늘 하던 대로', tick: 40, tg: 'self', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 40, dur: 15 }, { t: 'buff', s: 'def', p: 30, dur: 15 }, { t: 'gauge', v: 50 }, { t: 'cleanse' }], fl: '특별한 건 없다. 그게 비결이다.', desc: '자기 공격 +40%, 방어 +30% (15초), 게이지 +50. 상태 이상을 털어 낸다.' },
+  u_rally:   { pk: 'chatty', name: '끝나고 한잔', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 30, dur: 15 }, { t: 'buff', s: 'quick', p: 15, dur: 15 }, { t: 'gauge', v: 30 }], fl: '술값은 이긴 쪽이 낸다.', desc: '둘레 2칸 아군의 공격 +30%, 행동 소모 −15% (15초), 게이지 +30.' },
   u_live:    { pk: 'timid', name: '살고 싶다', tick: 40, tg: 'self', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 2.6 }, { t: 'buff', s: 'def', p: 60, dur: 10 }], fl: '무서워서 끝까지 살아남았다.', desc: '자기 체력을 크게 회복, 방어 +60% (10초).' },
-  u_show:    { pk: 'brag', name: '잘 봐 둬라', tick: 40, tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 2.4 }], fl: '큰소리친 만큼은 보여 준다.', desc: '둘레 모든 적에게 240%.' },
-  u_silent:  { pk: 'quiet', name: '말없이 한 번', tick: 40, rng: [1, 2], tg: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 3.2 }], fl: '…', desc: '적 하나에 320%.' },
-  u_cover:   { pk: 'kind', name: '곁을 지킨다', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 1.4 }, { t: 'buff', s: 'def', p: 30, dur: 12 }], fl: '옆 사람이 먼저다.', desc: '둘레 2칸 아군을 회복, 방어 +30% (12초).' }
+  u_show:    { pk: 'brag', name: '잘 봐 둬라', tick: 40, tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 2.4 }, { t: 'taunt', to: 'foe', r: 2, dur: 6 }], fl: '큰소리친 만큼은 보여 준다.', desc: '둘레 모든 적에게 240%. 둘레 2칸 적은 6초 동안 나를 노린다.' },
+  u_silent:  { pk: 'quiet', name: '말없이 한 번', tick: 40, rng: [1, 2], tg: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 3.2 }, { t: 'status', s: 'mark', dur: 10, p: 25 }], fl: '…', desc: '적 하나에 320%. 표식을 남긴다 (받는 피해 +25%, 10초).' },
+  u_cover:   { pk: 'kind', name: '곁을 지킨다', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 1.4 }, { t: 'buff', s: 'def', p: 30, dur: 12 }, { t: 'cleanse' }], fl: '옆 사람이 먼저다.', desc: '둘레 2칸 아군을 회복, 방어 +30% (12초). 상태 이상을 풀어 준다.' }
 };
 (function () { for (var k in DS.ULTS) { var U = DS.ULTS[k]; U.mp = 0; U.ult = true; DS.SKILLS[k] = U; } })();
 // 2.2.5: 없어진 기술 이름 → 새 이름. 옛 저장의 타고난 필살기(ps.ul) · 연무장 기록(ul · sk)을 읽을 때 옮긴다 (save.js DS.fixSave · arena.js). 승려의 치유 · 정화 · 모두 치유는 기술 표에 그대로 있다 (매직마스터 · 장비가 쓴다)

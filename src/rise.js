@@ -105,10 +105,17 @@ var UX = {
   u_icejail: { name: '영겁의 서리', tick: 40, rng: [1, 5], tg: 'tile', area: 'r2', fx: 'frost', ic: 'frost', eff: [{ t: 'dmg', m: 1.9, type: 'magic', vs: 'burn', vx: 1.4 }, { t: 'status', s: 'slow', dur: 14 }, { t: 'gauge', v: -60 }], fl: '시간도 얼려요. 반납 기한은 못 얼렸어요.', desc: '2칸 반경에 190%(화상 입은 적에게 1.4배), 긴 둔화, 게이지를 크게 깎는다.' },
   u_newmoon: { name: '불사의 군단', tick: 40, tg: 'self', fx: 'dark', ic: 'skull', ai: 'summon', cap: 5, eff: [{ t: 'summon', type: 'm_skeleton', n: 5, dur: 35, k: 1.0, ka: 1.3, kh: 1.35, kd: 1.5 }], fl: '집안 어른들이 다 오셨다. 명절이군.', desc: '35초 동안 싸울 불사 병사 다섯을 부른다.' },
   u_violet:  { name: '명계의 장막', tick: 40, rng: [1, 5], tg: 'tile', area: 'r2', fx: 'poison', ic: 'plague', eff: [{ t: 'dmg', m: 1.7, type: 'magic' }, { t: 'status', s: 'poison', dur: 14, p: 6 }, { t: 'buff', s: 'def', p: -30, dur: 14 }], fl: '장막 너머는 명계다. 아늑하지.', desc: '2칸 반경에 피해와 아주 강한 중독, 방어 −30% (14초).' },
-  u_supper:  { name: '망자의 만찬', tick: 40, tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 2.1, type: 'magic', share: 0.8 }], fl: '산 자의 생기로 차린 만찬. 식구는 많을수록 좋다.', desc: '둘레 2칸 적에게 흑마법 210%. 준 피해의 80%로 가장 다친 아군들을 고친다.' }
+  u_supper:  { name: '망자의 만찬', tick: 40, tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 2.1, type: 'magic', share: 0.8 }], fl: '산 자의 생기로 차린 만찬. 식구는 많을수록 좋다.', desc: '둘레 2칸 적에게 흑마법 210%. 준 피해의 80%로 가장 다친 아군들을 고친다.' },
+  // 2.14.0 성격 필살기 여섯도 윗길이 생긴다 (타고난 필살기가 성격 쪽인 사람도 8단부터 한 단계 위를 쓴다)
+  u_steady:  { name: '한결같이', tick: 40, tg: 'self', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 55, dur: 16 }, { t: 'buff', s: 'def', p: 40, dur: 16 }, { t: 'gauge', v: 60 }, { t: 'cleanse' }], fl: '어제처럼 했다. 내일도 그럴 것이다.', desc: '자기 공격 +55%, 방어 +40% (16초), 게이지 +60. 상태 이상을 털어 낸다.' },
+  u_rally:   { name: '오늘은 내가 산다', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 40, dur: 16 }, { t: 'buff', s: 'quick', p: 20, dur: 16 }, { t: 'gauge', v: 40 }], fl: '이기면 내가 산다. 그러니 이기자.', desc: '둘레 2칸 아군의 공격 +40%, 행동 소모 −20% (16초), 게이지 +40.' },
+  u_live:    { name: '꼭 살아서 간다', tick: 40, tg: 'self', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 3.4 }, { t: 'buff', s: 'def', p: 80, dur: 12 }, { t: 'cleanse' }], fl: '무서운 건 그대로다. 그래도 살아서 간다.', desc: '자기 체력을 크게 회복, 방어 +80% (12초). 상태 이상을 털어 낸다.' },
+  u_show:    { name: '똑똑히 봐 둬라', tick: 40, tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 3.1 }, { t: 'taunt', to: 'foe', r: 3, dur: 8 }], fl: '이번엔 큰소리가 아니다.', desc: '둘레 모든 적에게 310%. 둘레 3칸 적은 8초 동안 나를 노린다.' },
+  u_silent:  { name: '말없이 한 번 더', tick: 40, rng: [1, 2], tg: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 4.2 }, { t: 'status', s: 'mark', dur: 12, p: 30 }], fl: '……', desc: '적 하나에 420%. 표식을 남긴다 (받는 피해 +30%, 12초).' },
+  u_cover:   { name: '끝까지 곁에', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 1.9 }, { t: 'buff', s: 'def', p: 40, dur: 14 }, { t: 'cleanse' }], fl: '끝까지 옆에 있겠다.', desc: '둘레 2칸 아군을 크게 회복, 방어 +40% (14초). 상태 이상을 풀어 준다.' }
 };
 DS.ULT_UP = {}; DS.ULT_BASE = {}; DS.ULTX = {};
-for (var u0 in UX) { var id = 'ux_' + u0.slice(2), X = UX[u0], B = DS.ULTS[u0]; if (!B) continue; X.mp = 0; X.ult = true; X.grand = 1; X.rise = 1; X.of = u0; X.up = B.cls; DS.SKILLS[id] = X; DS.ULTX[id] = X; DS.ULT_UP[u0] = id; DS.ULT_BASE[id] = u0; }
+for (var u0 in UX) { var id = 'ux_' + u0.slice(2), X = UX[u0], B = DS.ULTS[u0]; if (!B) continue; X.mp = 0; X.ult = true; X.grand = 1; X.rise = 1; X.of = u0; X.up = B.cls; if (B.pk) X.pk = B.pk; DS.SKILLS[id] = X; DS.ULTX[id] = X; DS.ULT_UP[u0] = id; DS.ULT_BASE[id] = u0; }
 DS.ultUp = function (id, L) { return id && L > 70 && DS.ULT_UP[id] ? DS.ULT_UP[id] : id; };      // 8단(L71)부터 윗길 필살기
 DS.ultBaseOf = function (id) { return id && DS.ULT_BASE[id] ? DS.ULT_BASE[id] : id; };
 // ── 병과 표: 윗길 열 ──

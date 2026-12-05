@@ -589,6 +589,7 @@ P.hurt = function (v, dmg, src, o) {
   if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src));
   var he = { t: 'hit', id: v.id, v: dmg, crit: !!o.crit, type: o.type || 'phys' };
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
+  if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
@@ -612,6 +613,12 @@ P.heal = function (v, amt, quiet) {
   if (v.trP && v.trP.hr !== 1) amt *= v.trP.hr;      // 삼합 효과: 받는 회복
   var a = Math.min(v.mhp - v.hp, Math.round(amt)); v.hp += a;
   if (a > 0 && !quiet) this.emit({ t: 'heal', id: v.id, v: a });
+  return a;
+};
+// 2.14.0 기술로 고칠 때: 체력이 가득이라 안 들어갔으면 알린다 (가주만 · 2초에 한 번 — 흡혈 · 장비 회복은 알리지 않는다)
+P.healSay = function (v, amt) {
+  var a = this.heal(v, amt);
+  if (a === 0 && amt >= 1 && !v.dead && v.role === 'cmd' && v.hp >= v.mhp && this.t - (v._hfT == null ? -9 : v._hfT) >= 2) { v._hfT = this.t; this.emit({ t: 'healFull', id: v.id }); }
   return a;
 };
 P.kill = function (v, by) {
@@ -880,6 +887,13 @@ function vsHit(v, key) {
   return false;
 }
 DS.vsHit = vsHit;
+// 2.14.0 자동 전투가 기술 표를 읽는 법: 맞물림(vs)과 거는 상태를 첫 줄 · 둘째 줄만이 아니라 표 어디에 있든 찾는다 (박자를 나눈 기술은 줄 순서가 다르다)
+function aiVs(S, v) { for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'dmg' && S.eff[i].vs && vsHit(v, S.eff[i].vs)) return true; return false; }
+function aiSt(S) { if (S._ast === undefined) { S._ast = null; for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'status' && !S.eff[i].to) { S._ast = S.eff[i].s; break; } } return S._ast; }
+function aiCl(S) { for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'cleanse') return true; return false; }
+// 풀어 줄 것이 있는가: 상태 이상이나 깎인 능력치 (2.14.0: 중독 · 둔화만 보던 것을 모두)
+function dirty(f) { var k; for (k in f.st) return true; for (k in f.buffs) if (f.buffs[k].p < 0) return true; return false; }
+DS.aiDirty = dirty;
 // 보호막 · 기 전하기 · 생기 나눔의 양: 쓰는 이의 공격 또는 마공 × m (우리 편 보통 기술이면 치유 배율 — 보호막은 그 두 배를 쓴다: 막고 나면 사라진다)
 P.shdAmt = function (u, e, S, pw) { var base = e.stat === 'atk' ? u.atk : u.mag; return Math.round(base * e.m * (pw || 1) + 10); };
 // o (여러 박자): { b: 박자 번호 — 그 박자의 효과(e.b, 없으면 0)만 · last: 마지막 박자 · vs: 미리 고른 대상 · eff: 기술 표 대신 쓸 효과 목록(자리의 맥박) · to: 자리가 겨누는 편 }
@@ -926,7 +940,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           from = nx;
         }
         break;
-      case 'heal': T.forEach(function (v) { self.heal(v, (u.mag * e.m * pw + 8) * hup * hk0); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
+      case 'heal': T.forEach(function (v) { self.healSay(v, (u.mag * e.m * pw + 8) * hup * hk0); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
       case 'buff': T.forEach(function (v) {
         if (v.dead) return;
         if (e.s === 'shd') { var amt = self.shdAmt(u, e, S, pw) * hup, ob = v.buffs.shd; v.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: e.dur, mx: amt }; self.emit({ t: 'buff', id: v.id, s: 'shd', p: Math.round(amt) }); return; }      // 2.2.6 보호막: 더 큰 쪽으로 (쌓이지 않는다)
@@ -938,7 +952,13 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (v.dead) return;
         self.addStatus(v, e.s, e.dur, e.p, by);
       }); break;
-      case 'gauge': T.forEach(function (v) { if (!v.dead) v.gauge = Math.max(0, Math.min(100, v.gauge + (v.role === 'boss' && e.v < 0 ? e.v / 2 : e.v))); }); break;
+      case 'gauge': T.forEach(function (v) {
+        if (v.dead) return;
+        var g0 = v.gauge; v.gauge = Math.max(0, Math.min(100, v.gauge + (v.role === 'boss' && e.v < 0 ? e.v / 2 : e.v)));
+        var gd = Math.round(v.gauge - g0);      // 2.14.0: 게이지가 깎이거나 찬 것을 알린다 (깎임은 누구나 · 참은 가주만 — 호령 한 번에 수백 줄이 나가지 않게)
+        if (gd < 0 || (gd > 0 && v.role === 'cmd')) self.emit({ t: 'gauge', id: v.id, v: gd, by: u.id });
+        else if (e.v < 0 && gd === 0 && v.role === 'boss') self.emit({ t: 'resist', id: v.id, k: 'gauge' });
+      }); break;
       case 'cleanse': T.forEach(function (v) { v.st = {}; for (var k in v.buffs) if (v.buffs[k].p < 0) delete v.buffs[k]; }); break;
       case 'taunt':      // 2.2.6 도발 (보병): 그 적은 dur 초 동안 쓰는 이를 노린다 (보스는 절반)
         if (u.dead) break;
@@ -947,7 +967,8 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (tl.length) self.emit({ t: 'taunt', id: u.id, n: tl.length, ids: tl.map(function (x) { return x.id; }), sk: 1 });
         break;
       case 'pull': T.forEach(function (v) {      // 2.2.6 끌어오기 (해병의 작살): 쓰는 이 쪽으로 n 칸 (붙으면 멈춘다 · 보스는 끌리지 않는다 · 2.3.0 큰 몸도)
-        if (v.dead || v.role === 'boss' || v.side === u.side || isBig(v)) return;
+        if (v.dead || v.side === u.side) return;
+        if (v.role === 'boss' || isBig(v)) { self.emit({ t: 'resist', id: v.id, k: 'pull' }); return; }      // 2.14.0: 끌리지 않았다고 알린다
         for (var n = 0; n < e.n; n++) {
           if (dist(u, v) <= 1) break;
           var un = nearT(u, v.x, v.y), dx = 0, dy = 0, ax = un.x - v.x, ay = un.y - v.y;
@@ -967,7 +988,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (u.dead) break;
         var ak = hk0 * hup, aa = (u.mag * e.m * pw + 8) * ak;
         self.emit({ t: 'aura', id: u.id, r: e.r });
-        self.units.forEach(function (f) { if (!f.dead && f.side === u.side && dist(u, f) <= e.r) self.heal(f, aa); });
+        self.units.forEach(function (f) { if (!f.dead && f.side === u.side && dist(u, f) <= e.r) self.healSay(f, aa); });
         break;
       case 'mend':      // 2.2.5 기 전하기: 쓰는 이 e.r 칸 안에서 가장 많이 다친 우리 편 하나(자신 포함, 체력 90% 아래)를 마공 × m 만큼
         if (u.dead) break;
@@ -975,7 +996,8 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (mt) { self.emit({ t: 'mend', id: u.id, tid: mt.id }); self.heal(mt, (u.mag * e.m * pw + 8) * mk); }
         break;
       case 'knock': T.forEach(function (v) {
-        if (v.dead || v.role === 'boss' || isBig(v) || v.side === u.side) return;      // 2.3.0: 큰 몸은 밀리지 않는다
+        if (v.dead || v.side === u.side) return;
+        if (v.role === 'boss' || isBig(v)) { self.emit({ t: 'resist', id: v.id, k: 'knock' }); return; }      // 2.3.0: 큰 몸은 밀리지 않는다 · 2.14.0: 밀리지 않았다고 알린다
         var dx = 0, dy = 0, un = nearT(u, v.x, v.y), kx = 0;
         if (e.dir === 'down') dy = 1;
         else if (e.dir === 'side' && self._dashD) {      // 2.3.0 돌진: 길에서 옆으로 비켜나게 (길이 가로면 위아래, 세로면 좌우 — 쓰는 이 몸의 가운데에서 먼 쪽)
@@ -1227,7 +1249,10 @@ P.attack = function (u, v) {
 // 상태이상을 건다. 면역이면 걸리지 않고, 저항만큼 짧아진다. (보스에게는 절반)
 P.addStatus = function (v, s, dur, p, by) {
   if (v.fx) { if (v.fx.immune && v.fx.immune[s]) { this.gfx(v, 'immune', null, s); return false; } if (v.fx.stRes) dur *= 1 - Math.min(0.7, v.fx.stRes); }
-  v.st[s] = { t: v.role === 'boss' ? dur * 0.5 : dur, p: p || 0, acc: 0 }; if (by) v.st[s].by = by; this.emit({ t: 'status', id: v.id, s: s });      // by: 우리 편이 건 화상 · 중독은 그 사람이 준 피해로 친다 (2.2.6)
+  var st1 = v.role === 'boss' ? dur * 0.5 : dur, st0 = v.st[s];      // 2.14.0: 같은 상태가 다시 걸리면 센 쪽 · 긴 쪽을 남긴다 (약한 표식이 센 표식을 지우지 않게 · 쌓인 독 피해도 그대로)
+  if (st0) { if (st1 > st0.t) st0.t = st1; if ((p || 0) >= st0.p) { st0.p = p || 0; if (by) st0.by = by; } }
+  else { v.st[s] = { t: st1, p: p || 0, acc: 0 }; if (by) v.st[s].by = by; }
+  var se = { t: 'status', id: v.id, s: s }; if (st0) se.re = 1; if (v.role === 'boss') se.half = 1; this.emit(se);      // by: 우리 편이 건 화상 · 중독은 그 사람이 준 피해로 친다 (2.2.6)
   return true;
 };
 // 흡혈 회복. 때릴 때마다 숫자를 띄우면 화면을 덮으므로 모아 두었다가 1초에 한 번 알린다 (tick 에서).
@@ -1500,8 +1525,8 @@ P.bestSkill = function (u, foes, ord, keep) {
         v = foes[i]; d = dist(u, v); if (d > r1 || d < r0) continue;
         if (e0.t !== 'dmg' && (v.role !== 'boss' || (v.buffs[e0.s] && v.buffs[e0.s].p < 0) || v.st[e0.s])) continue;
         var sc2 = (v.role === 'boss' ? 50 : 0) + v.hp / v.mhp * 10 + (holy && (has(v, 'undead') || has(v, 'demon')) ? 20 : 0);
-        if (e0.vs && vsHit(v, e0.vs)) sc2 += 30;      // 2.2.6: 맞물림을 노린다 (표식 · 둔화 · 화상 …)
-        if (S.eff.length > 1 && S.eff[1].t === 'status' && v.st[S.eff[1].s]) sc2 -= 12;      // 이미 그 상태인 적은 덜 (표식 · 둔화를 새 적에게)
+        if (aiVs(S, v)) sc2 += 30;      // 2.2.6: 맞물림을 노린다 (표식 · 둔화 · 화상 …) · 2.14.0: 첫 효과만이 아니라 기술의 어느 타격이든
+        var se1 = aiSt(S); if (se1 && v.st[se1]) sc2 -= 12;      // 이미 그 상태인 적은 덜 (표식 · 둔화를 새 적에게)
         if (sc2 > bsc) { bsc = sc2; tgt = v; }
       }
       if (!tgt) continue;
@@ -1585,24 +1610,24 @@ P.aiSkill = function (u, foes, dry) {
       if (S.tg === 'ally') {
         var low = 0.6;
         fr.forEach(function (f) { var d = dist(u, f), rt = f.hp / f.mhp - (f.role === 'cmd' ? 0.1 : 0); if (d <= r1 && rt < low && f.hp < f.mhp) { low = rt; tgt = f; } });
-        if (e0.t === 'cleanse' && tgt && !tgt.st.poison && !tgt.st.slow) tgt = null;
+        if (e0.t === 'cleanse' && tgt && !dirty(tgt)) tgt = null;
         if (tgt && cast(id, tgt)) return dry ? dn : true;
       } else {
-        cnt = 0; fr.forEach(function (f) { if (dist(u, f) <= 2 && f.hp / f.mhp < 0.7) cnt++; });
+        var cl0 = aiCl(S); cnt = 0; fr.forEach(function (f) { if (dist(u, f) <= 2 && (f.hp / f.mhp < 0.7 || (cl0 && dirty(f)))) cnt++; });      // 2.14.0: 풀어 줄 이도 센다
         if (cnt >= 2 && cast(id, null)) return dry ? dn : true;
       }
       continue;
     }
     if (posBuff(e0)) {
       if (S.ai === 'boss' && !(boss || foes.length >= 5)) continue;      // 2.2.6: 큰 싸움에서만 거는 가호 (신속)
-      var shd = e0.s === 'shd', all = S.area === 'all', lack = function (f) { var b = f.buffs[e0.s]; return !(b && (shd ? b.p > (b.mx || 0) * 0.35 : (all || b.p >= e0.p) && b.t > 3)); };      // 2.2.6: 더 약한 같은 가호만 있으면 받을 이로 친다 (모두에게 거는 호령은 예전처럼 — 서로 다시 외치지 않게)
+      var shd = e0.s === 'shd', all = S.area === 'all', cln = aiCl(S), lack = function (f) { var b = f.buffs[e0.s]; return !(b && (shd ? b.p > (b.mx || 0) * 0.35 : (all || b.p >= e0.p) && b.t > 3)); };      // 2.2.6: 더 약한 같은 가호만 있으면 받을 이로 친다 (모두에게 거는 호령은 예전처럼 — 서로 다시 외치지 않게)
       if (S.tg === 'self' && (!S.area || S.area === 'single')) {      // 2.2.6 자기에게만 거는 가호 (철벽): 적이 붙어 있을 때
         if (!lack(u)) continue;
         var nf = 0, nb = false; foes.forEach(function (f) { if (dist(u, f) <= 2) { nf++; if (f.role === 'boss') nb = true; } });
         if ((nf >= 2 || nb || (nf && u.hp < u.mhp * 0.7)) && cast(id, null)) return dry ? dn : true;
         continue;
       }
-      if (!big && !(shd && fr.some(function (f) { return f.hp < f.mhp * 0.6 && dist(u, f) <= Math.max(r1, 2); }))) continue;      // 보호막은 작은 싸움에서도 다친 이가 있으면
+      if (!big && !(shd && fr.some(function (f) { return (f.hp < f.mhp * 0.6 || (cln && f.role === 'cmd' && dirty(f))) && dist(u, f) <= Math.max(r1, 2); }))) continue;      // 보호막은 작은 싸움에서도 다친 이가 있으면
       if (bestOn && u.supT > this.t && getB()) continue;      // 방금 가호를 걸었다: 이번 차례는 공격 후보에게 (bestSup 초가 지나도록 못 썼으면 — 치유에 바쁜 지휘관 — 가호를 다시 살핀다)
       if (S.tg === 'self') {
         if (S.area === 'all') {
@@ -1616,9 +1641,10 @@ P.aiSkill = function (u, foes, dry) {
       }
       var bs = -1;
       fr.forEach(function (f) {
-        if ((f.role !== 'cmd' && !(shd && f.role === 'merc')) || dist(u, f) > r1 || dist(u, f) < r0 || !lack(f)) return;
+        var cdt = cln && f.role === 'cmd' && dirty(f);      // 2.14.0: 상태 이상을 푸는 가호(등불 가호)는 풀어 줄 가주에게도
+        if ((f.role !== 'cmd' && !(shd && f.role === 'merc')) || dist(u, f) > r1 || dist(u, f) < r0 || (!lack(f) && !cdt)) return;
         var sc;
-        if (shd) { var adj = 0; foes.forEach(function (x) { if (dist(f, x) <= 1) adj++; }); if (!(f.hp < f.mhp * 0.7 || adj >= 2 || (adj && f.hp < f.mhp * 0.9))) return; sc = (1 - f.hp / f.mhp) * 100 + adj * 12 + (f.role === 'cmd' ? 8 : 0); }      // 2.2.6 보호막: 다쳤거나 적이 붙은 이
+        if (shd) { var adj = 0; foes.forEach(function (x) { if (dist(f, x) <= 1) adj++; }); if (!(f.hp < f.mhp * 0.7 || adj >= 2 || (adj && f.hp < f.mhp * 0.9) || cdt)) return; sc = (1 - f.hp / f.mhp) * 100 + adj * 12 + (f.role === 'cmd' ? 8 : 0) + (cdt ? 25 : 0); }      // 2.2.6 보호막: 다쳤거나 적이 붙은 이
         else sc = e0.s === 'def' ? 200 - Math.min.apply(null, foes.map(function (x) { return dist(f, x); })) * 10 + f.def * 0.1 : Math.max(f.atk, f.mag);
         if (sc > bs) { bs = sc; tgt = f; }
       });
@@ -1709,13 +1735,13 @@ P.rsvTarget = function (u, S, foes) {
     fr = this.friends(u);
     fr.forEach(function (f) {
       d = dist(u, f); if (d > r1 || d < r0) return;
-      var sc = e0.t === 'heal' ? (f.hp < f.mhp ? 1 - f.hp / f.mhp + (f.role === 'cmd' ? 0.1 : 0) : -1) : e0.t === 'cleanse' ? (f.st.poison || f.st.slow ? 1 : -1) : (f.role === 'cmd' && !(f.buffs[e0.s] && f.buffs[e0.s].t > 3) ? Math.max(f.atk, f.mag) : -1);
+      var sc = e0.t === 'heal' ? (f.hp < f.mhp ? 1 - f.hp / f.mhp + (f.role === 'cmd' ? 0.1 : 0) : -1) : e0.t === 'cleanse' ? (dirty(f) ? 1 : -1) : (f.role === 'cmd' && !(f.buffs[e0.s] && f.buffs[e0.s].t > 3) ? Math.max(f.atk, f.mag) : -1);
       if (sc > 0 && sc > bs) { bs = sc; best = f; }
     });
     return best ? { t: best } : null;
   }
   if (S.tg === 'self' || S.tg === 'multi') {
-    if (e0.t === 'heal' || e0.t === 'cleanse') { fr = this.victims(u, S, this.areaTiles(u, S, u.x, u.y)); return fr.some(function (f) { return f.side === u.side && f.hp < f.mhp; }) ? { t: null } : null; }
+    if (e0.t === 'heal' || e0.t === 'cleanse') { var cl1 = aiCl(S); fr = this.victims(u, S, this.areaTiles(u, S, u.x, u.y)); return fr.some(function (f) { return f.side === u.side && (f.hp < f.mhp || (cl1 && dirty(f))); }) ? { t: null } : null; }
     if (posBuff(e0)) return foes.length ? { t: null } : null;
     if (S.tg === 'multi') return foes.length ? { t: null } : null;
     return n(this.victims(u, S, this.areaTiles(u, S, u.x, u.y))) >= 1 ? { t: null } : null;
