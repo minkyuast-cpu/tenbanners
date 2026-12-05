@@ -17,6 +17,8 @@ Contents: 1 files and ownership · 2 the idea in one page · 3 tier ladder and b
 | `src/skfx.js` | Framework: registry `DS.SKFX`, context API, timeline, tier budget, drawing pieces, zone tint | **shared, do not edit in parallel work.** Extend from your own file with `X.kind()` (§5.3) and `X.sound()` (§6). If you really need a framework change, tell the lead. |
 | `src/skfx_<cls>.js` | One class: skill-definition overrides (`X.def`) + signature effects (`X.reg`) | **yours.** One file per class: `skfx_cav.js`, `skfx_fly.js`, `skfx_mar.js`, `skfx_pike.js`, `skfx_arc.js`, `skfx_cle.js`, `skfx_mon.js`, `skfx_sha.js`. They are already listed in `build.js` `ORDER` (missing files are skipped), so you do not edit `build.js`. |
 | `src/engine.js` | Multi-beat primitives (`beats`, `fall`, `zone`) | shared, do not edit. |
+| `src/skfx_pk.js` | 2.14.0: the six persona ultimates (`u_steady` … `u_cover`) and their grand versions, with their own palette `X.PAL.pk` | shared. |
+| `src/skfx_fb.js` | 2.14.0: battle feedback that is the same for every skill and both sides (§7.4.1): gauge cut, payoff pop, status pips, shield break, "did not work", cast cut, kill confirm, ready tell | shared. |
 | `src/view.js`, `src/audio.js` | Hooks and the shared sound pieces | shared, do not edit. |
 | `src/data.js`, `src/rise.js` | The original skill tables | **do not edit.** Change mechanics, numbers and `desc` with `X.def(id, {...})` inside your class file. That is what keeps three people off the same lines. |
 | `tools/skshow.js`, `tools/t_skfx.js`, `tools/skdmg.js`, `tools/skstage_page.js`, `tools/sklvl.js` | Harness, test, balance check, staging, sound levels | shared; they pick up new classes automatically. |
@@ -357,6 +359,24 @@ zone: { dur: 5, every: 1, k: 'frost', to: 'foe' /* or 'ally' */, eff: [{ t: 'gau
 | `zoneEnd` | `zid, cancel` | zone gone |
 
 Battle end (`sim.result` set): the next tick cancels everything pending (`seqEnd`/`zoneEnd` with `cancel`).
+
+#### 7.4.1 Feedback events (2.14.0, handled by `src/skfx_fb.js`, never by a class file)
+
+| Event | Fields | When | What the player sees |
+|---|---|---|---|
+| `gauge` | `id, v, by` | a `gauge` effect really changed a gauge (cuts: anyone; gains: commanders only) | gauge line blinks, inward gold ring, 「게이지 −30」 on bosses, commanders and the chosen commander's targets |
+| `status` | `id, s` + `re` (refresh), `half` (boss) | `addStatus`; a refresh keeps the stronger value and the longer time | one float per status per unit per 4 s; one cast on several units merges into 「표식 x3」; bosses read 「둔화 (짧게)」 |
+| `weak` | `id, k` | a `vs` condition hit | 「약점」 + ring and impact in the status colour + sound; the next damage number is larger |
+| `resist` | `id, k` (`knock`, `pull`, `gauge`) | a boss or big body ignored it | 「안 밀림」 / 「안 끌림」 |
+| `healFull` | `id` | a skill healed a commander at full health | 「가득」 |
+| `cleanse` | `id` | a `cleanse` effect removed something | white rising ring, 「풀림」 on commanders and bosses |
+| `castEnd` | `tid, cancel` | the caster died mid-cast | 「끊었다!」 and inward rings on the telegraphed tiles |
+| `hit` | + `over` | the killing blow was at least twice the remaining health | bigger number for the chosen commander |
+
+Always-on overlays drawn after the health bar: status pips with one shape per status (`V.fbPips`), a small shield
+beside a taunted enemy's bar, and the ready tell (`V.fbTell`): side chevrons in the skill's colour when an enemy
+skill without `cast` (area, leap or debuff) is off cooldown and its gauge is nearly there. Lite mode drops particles
+and extra rings; reduced motion drops hit-stop, shake and the pulse.
 `sim.seqFlush()` resolves all pending beats immediately (tests and tools only).
 
 ### 7.5 `X.def(id, patch)`: changing a skill from your class file

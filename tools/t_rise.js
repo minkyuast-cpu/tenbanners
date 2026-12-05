@@ -135,14 +135,14 @@ module.exports = async (page, shot, L) => {
     await vshot('cutin_' + k);
     await L.sleep(900);
   }
-  // 윗길 기술과 필살기는 진짜 판에서 오류 없이 (서른 필살기 · 스무 고유 기술 · 열 바뀐 기술)
+  // 윗길 기술과 필살기는 진짜 판에서 오류 없이 (서른 필살기 · 스무 고유 기술 · 열 바뀐 기술 · 2.14.0: 성격 필살기의 윗길 여섯)
   c = await ev(() => {
     var sim = DS.G.sim, u = sim.units.filter(function (x) { return x.hero && !x.dead; })[0], bad = [], n = 0;
     var ids = Object.keys(DS.SKILLS).filter(function (k) { return DS.SKILLS[k].rise; });
     ids.forEach(function (id) { var S = DS.SKILLS[id], f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead; })[0]; u.mp = u.mmp = 999; u.gauge = 100; u.cd = {}; u.casting = null; u.uc = 100; if (S.ult) u.ult = id; var tg = S.tg === 'enemy' ? f : S.tg === 'tile' || S.tg === 'dir' ? (f ? { x: f.x, y: f.y } : null) : S.tg === 'ally' ? u : null; try { sim.cast(u, id, tg); n++; } catch (x) { bad.push(id + ':' + x.message); } });
     DS.G.pause = false; return { n: n, bad: bad };
   });
-  A(c.n === 60 && !c.bad.length, 'every rise skill and ultimate casts without error (' + c.n + ')' + c.bad.join(','));
+  A(c.n === 66 && !c.bad.length, 'every rise skill and ultimate casts without error (' + c.n + ')' + c.bad.join(','));
   await L.sleep(800);
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); DS.enterZone(DS.G.save.town); }); await L.sleep(800); await L.closeAll(page);
   // 9단 승급 연출

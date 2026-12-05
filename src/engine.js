@@ -889,7 +889,7 @@ function vsHit(v, key) {
 DS.vsHit = vsHit;
 // 2.14.0 자동 전투가 기술 표를 읽는 법: 맞물림(vs)과 거는 상태를 첫 줄 · 둘째 줄만이 아니라 표 어디에 있든 찾는다 (박자를 나눈 기술은 줄 순서가 다르다)
 function aiVs(S, v) { for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'dmg' && S.eff[i].vs && vsHit(v, S.eff[i].vs)) return true; return false; }
-function aiSt(S) { if (S._ast === undefined) { S._ast = null; for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'status' && !S.eff[i].to) { S._ast = S.eff[i].s; break; } } return S._ast; }
+function aiSt(S) { for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'status' && !S.eff[i].to) return S.eff[i].s; return null; }
 function aiCl(S) { for (var i = 0; i < S.eff.length; i++) if (S.eff[i].t === 'cleanse') return true; return false; }
 // 풀어 줄 것이 있는가: 상태 이상이나 깎인 능력치 (2.14.0: 중독 · 둔화만 보던 것을 모두)
 function dirty(f) { var k; for (k in f.st) return true; for (k in f.buffs) if (f.buffs[k].p < 0) return true; return false; }

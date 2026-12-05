@@ -108,10 +108,10 @@ var UX = {
   u_supper:  { name: '망자의 만찬', tick: 40, tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'drain', eff: [{ t: 'dmg', m: 2.1, type: 'magic', share: 0.8 }], fl: '산 자의 생기로 차린 만찬. 식구는 많을수록 좋다.', desc: '둘레 2칸 적에게 흑마법 210%. 준 피해의 80%로 가장 다친 아군들을 고친다.' },
   // 2.14.0 성격 필살기 여섯도 윗길이 생긴다 (타고난 필살기가 성격 쪽인 사람도 8단부터 한 단계 위를 쓴다)
   u_steady:  { name: '한결같이', tick: 40, tg: 'self', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 55, dur: 16 }, { t: 'buff', s: 'def', p: 40, dur: 16 }, { t: 'gauge', v: 60 }, { t: 'cleanse' }], fl: '어제처럼 했다. 내일도 그럴 것이다.', desc: '자기 공격 +55%, 방어 +40% (16초), 게이지 +60. 상태 이상을 털어 낸다.' },
-  u_rally:   { name: '오늘은 내가 산다', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 40, dur: 16 }, { t: 'buff', s: 'quick', p: 20, dur: 16 }, { t: 'gauge', v: 40 }], fl: '이기면 내가 산다. 그러니 이기자.', desc: '둘레 2칸 아군의 공격 +40%, 행동 소모 −20% (16초), 게이지 +40.' },
+  u_rally:   { name: '내가 사는 날', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'buffRed', eff: [{ t: 'buff', s: 'atk', p: 40, dur: 16 }, { t: 'buff', s: 'quick', p: 20, dur: 16 }, { t: 'gauge', v: 40 }], fl: '이기면 내가 산다. 그러니 이기자.', desc: '둘레 2칸 아군의 공격 +40%, 행동 소모 −20% (16초), 게이지 +40.' },
   u_live:    { name: '꼭 살아서 간다', tick: 40, tg: 'self', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 3.4 }, { t: 'buff', s: 'def', p: 80, dur: 12 }, { t: 'cleanse' }], fl: '무서운 건 그대로다. 그래도 살아서 간다.', desc: '자기 체력을 크게 회복, 방어 +80% (12초). 상태 이상을 털어 낸다.' },
   u_show:    { name: '똑똑히 봐 둬라', tick: 40, tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 3.1 }, { t: 'taunt', to: 'foe', r: 3, dur: 8 }], fl: '이번엔 큰소리가 아니다.', desc: '둘레 모든 적에게 310%. 둘레 3칸 적은 8초 동안 나를 노린다.' },
-  u_silent:  { name: '말없이 한 번 더', tick: 40, rng: [1, 2], tg: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 4.2 }, { t: 'status', s: 'mark', dur: 12, p: 30 }], fl: '……', desc: '적 하나에 420%. 표식을 남긴다 (받는 피해 +30%, 12초).' },
+  u_silent:  { name: '말없이 깊게', tick: 40, rng: [1, 2], tg: 'enemy', fx: 'slash', eff: [{ t: 'dmg', m: 4.2 }, { t: 'status', s: 'mark', dur: 12, p: 30 }], fl: '……', desc: '적 하나에 420%. 표식을 남긴다 (받는 피해 +30%, 12초).' },
   u_cover:   { name: '끝까지 곁에', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'heal', eff: [{ t: 'heal', m: 1.9 }, { t: 'buff', s: 'def', p: 40, dur: 14 }, { t: 'cleanse' }], fl: '끝까지 옆에 있겠다.', desc: '둘레 2칸 아군을 크게 회복, 방어 +40% (14초). 상태 이상을 풀어 준다.' }
 };
 DS.ULT_UP = {}; DS.ULT_BASE = {}; DS.ULTX = {};
