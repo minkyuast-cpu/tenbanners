@@ -41,11 +41,24 @@ function toast(msg, ms) {
   var t = $('#toast'); if (!t) return;
   var sg = $('#s-game'), host = sg && sg.hidden ? root() : sg;      // 타이틀에서도 보이게: 게임 화면이 숨어 있으면 #app 에 잠깐 옮겨 단다 (새 판 저장 안내·클라우드 받기)
   if (host && t.parentNode !== host) host.appendChild(t);
-  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); toastTop(t); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
+  t.textContent = msg; t.classList.toggle('over', !!$('.ov', root()) || host !== sg); toastTop(t); toastLift(t); t.classList.add('on');      // 창이 열려 있으면(또는 타이틀이면) 화면 맨 위에
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
 }
 function toastOff() { var t = $('#toast'); if (t) { t.classList.remove('on'); clearTimeout(toastT); } }      // r8 hud: 무거운 창(쓰러짐·전멸)이 뜰 때 떠 있던 토스트는 걷는다
-function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) { t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); toastTop(t); } }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+function toastPlace() { var t = $('#toast'); if (t && t.classList.contains('on')) { t.classList.toggle('over', !!$('.ov', root()) || t.parentNode !== $('#s-game')); toastTop(t); toastLift(t); } }      // 떠 있는 토스트를 창 위/아래 자리로 옮긴다
+// 2.14.0 아래 자리의 토스트: 펼친 물건 판(.tray)이나 필드 보스 카드가 있으면 그 위로, 삼합기 고리와 옆으로 겹치면 고리 위로 올린다 (판의 둘째 줄 · 고리를 덮던 것)
+function toastLift(t) {
+  var sg = $('#s-game'), b = '';
+  t.style.bottom = '';
+  if (!t.classList.contains('over') && sg && t.parentNode === sg && !sg.hidden) {
+    var hr = sg.getBoundingClientRect(), tr = $('#acts .arow.it.tray', sg), ring = $('#trioBtn', sg), top = 1e9, r, me;
+    if (tr && tr.offsetParent !== null) top = tr.getBoundingClientRect().top;
+    var fc = $('#fbcard', sg); if (fc && fc.offsetParent !== null) top = Math.min(top, fc.getBoundingClientRect().top);      // 필드 보스 카드의 단추를 덮지 않는다
+    if (ring && !ring.hidden && ring.offsetParent !== null) { r = ring.getBoundingClientRect(); me = t.getBoundingClientRect(); if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) top = r.top; }
+    if (top < 1e9) b = Math.round(hr.bottom - top + 8) + 'px';
+  }
+  t.style.bottom = b;
+}
 // 창 위의 토스트는 게임 화면이면 위 초상 줄(#chips · 위 막대) 바로 아래에 (맨 위에 붙으면 초상을 가렸다)
 function toastTop(t) {
   var sg = $('#s-game'), top = null;
@@ -1222,6 +1235,7 @@ function itemPlan() {
   var inv = G.save.items, fight = !!(G.scn || (G.sim && G.sim.combat));
   var base = ITEM_BASE.filter(function (k) { return DS.ITEMS[k]; });      // r15: 늘 세 칸 (0개여도 남긴다 — 떨어진 줄 알아야 한다)
   var ext = Object.keys(DS.FIELD_ITEMS || {}).filter(function (k) { return DS.ITEMS[k] && inv[k] > 0; }), open = !!G.itemsOpen && ext.length > 1;      // 2.14.0 들판의 소모품
+  if (G.itemsOpen && ext.length <= 1) G.itemsOpen = null;      // 판을 펼 것이 없어졌으면 「펴 둠」도 잊는다 (나중에 물건이 다시 늘 때 판이 저절로 펴지던 것)
   var sh = !!(DS.shadeOn && DS.shadeOn(G.sim));      // 2.5.0: 출전이면 넷째 칸에 「이름 부르기」 (판이 시작될 때 정해져 싸우는 동안 칸 수가 바뀌지 않는다)
   return { base: base, ext: ext, one: ext.length === 1, open: open, aim: null, n: base.length + (ext.length ? 1 : 0) + (sh ? 1 : 0), sh: sh, sig: base.join() + '|' + ext.join() + (open ? '|o' : '') + (fight ? '|f' : '') + (sh ? '|s' : '') };
 }
@@ -1358,6 +1372,8 @@ function renderActs() {
   if (plan.sh && DS.shadeUI) DS.shadeUI.btn(irow);      // 2.5.0 이름 부르기 (shade.js)
   box.appendChild(irow); if (tray) box.appendChild(tray);
   updateActs(); layoutInsets();
+  var sgT = $('#s-game'), trH = tray && tray.offsetParent !== null ? tray.offsetHeight + 8 : 0;      // 2.14.0: 펼친 판의 높이: 삼합기 고리가 세로 화면에서 그만큼 비켜 올라간다 (style.css #trioBtn)
+  if (sgT && sgT._trH !== trH) { sgT._trH = trH; sgT.style.setProperty('--tray-h', trH + 'px'); toastPlace(); }
 }
 // r32 필살기 단추: 충전 고리(--p = 필살 게이지) · 「필살」 꼬리표 · 가득 차면 금빛으로 빛난다. 누르면 보통 기술처럼 겨눈다 (차지 않았으면 흔들림)
 // 2.1.0: 필살기 칸은 조작하는 사람(조이스틱이 쥔 고른 가문의 선두) 몫. 누르면 겨누지 않고 바로 쓴다 (대상은 알아서). 조작하지 않는 사람은 스스로 쓰지 않는다
@@ -1656,14 +1672,30 @@ function updateQuest() {
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + esc(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
+  el._qsText = text; questFit(el);
+  if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
   el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
   el.classList.toggle('stdq', !!G.stand);
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
 DS.updateQuest = updateQuest;
+// 2.14.0: 한 줄에 못 들어가는 토막이 있으면(좁은 화면 · 긴 이름) 붙여 두지 않고 예전처럼 자연스럽게 꺾는다. 글이나 너비가 바뀐 때만 잰다
+function questFit(el) {
+  var qsp = el.firstChild && el.firstChild.nextSibling, qcw = qsp && qsp.clientWidth || 0, text = el._qsText;
+  if (!qsp || !qcw || (el._qsT === text && el._qsW === qcw)) return;
+  el._qsT = text; el._qsW = qcw; el.classList.remove('qfree');
+  var qss = qsp.querySelectorAll ? qsp.querySelectorAll('.qs') : [], qwide = false;
+  for (var qi = 0; qi < qss.length; qi++) if (qss[qi].offsetWidth > qcw + 0.5) qwide = true;
+  if (qwide) el.classList.add('qfree');
+}
+// 2.14.0 목표 줄의 줄바꿈: 쉼표 뒤에서만 꺾는다. 짧은 토막(시나리오 이름 · 「○○ 쪽」)은 한 줄에 붙여 둔다 (이름 한가운데서 꺾이던 것). 글자는 그대로다
+function qSeg(t) {
+  var a = String(t).split(', '); if (a.length < 2) return esc(t);
+  return a.map(function (s, i) { var x = esc(s) + (i < a.length - 1 ? ',' : ''); return s.length <= 16 ? '<i class="qs">' + x + '</i>' : x; }).join(' ');
+}
 // 첫 판들의 모집권 안내: 모집권이 있고, 2번을 아직 못 깼고, 출전이 셋보다 적은데 쉬는 가주도 없고, 지금 모집할 수 있다
 function tkStep(sv) {
   if (!(sv.tickets > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
@@ -1741,7 +1773,7 @@ function questGo(e) {
   if (pressed()) { toast('적이 가까이 있다'); return; }
   var wp = warpPlan(q._dest), wfight = wp && G.sim && G.sim.combat;      // r4 map: 가 본 지역까지는 바로 옮기고, 그다음은 걸어서 (싸움이 남아 있으면 지금처럼 걷는다)
   if (wfight) wp = null;
-  if (wp) { warpTo(wp.zone, wp.pick, wp.open, !wp.last); if (!wp.last) { toast(DS.ZONES[wp.zone].name + '에 도착했다. 여기서부터 걸어간다', 2600); setTimeout(function () { if (!G.hold && !G.scn && G.zone.id === wp.zone) questGo('warp'); }, 500); } return; }
+  if (wp) { var wr = warpTo(wp.zone, wp.pick, wp.open, !wp.last); if (wr) { A('cancel'); toast(wr, 2800); return; } if (!wp.last) { toast(DS.ZONES[wp.zone].name + '에 도착했다. 여기서부터 걸어간다', 2600); setTimeout(function () { if (!G.hold && !G.scn && G.zone.id === wp.zone) questGo('warp'); }, 500); } return; }
   // 길 안내의 목적지는 기억해 둔다: 싸움에 휘말려 명령이 끊겨도 끝나면 다시 간다. 다른 곳을 찍으면 잊는다.
   G.guideExit = g.t === 'exit' ? { zone: G.zone.id, to: g.to } : null;      // r8 hud: 출구로 가는 길 안내는 다음 지역에서도 이어 준다 (구역 입구마다 다시 누르던 것)
   A('ok'); G.goal = { x: g.x, y: g.y, poi: g.t === 'exit' || g.t === 'spot' ? null : g, zone: G.zone.id, tries: 0 };
@@ -1900,9 +1932,13 @@ function dangerGate(id) {      // true = 이번에는 멈추고 경고만
 function warpWhy(id) {      // '' = 지금 바로 갈 수 있다, 글 = 못 가는 까닭
   if (G.ending) return '결과를 다 본 뒤에 간다';
   if (G.scn) return '시나리오 안에서는 갈 수 없다. 끝내거나 물러난 뒤에';
+  if (bossAsk()) return '필드 보스가 앞을 막았다. 맞설지 물러날지 먼저 고른다';      // 2.14.0: 맞설지 묻는 동안에는 지도로 빠져나가지 못한다 (물러나는 값을 건너뛰던 길). 둘레의 무리와 싸우는 중이어도 이 까닭이 먼저다
   if (G.sim && G.sim.combat) return '싸우는 중에는 갈 수 없다';
   return warpPlaceWhy(id);
 }
+function bossAsk() { var b = G.sim && G.sim.fld && G.sim.fld.boss; return !!(b && b.ask && !b.far && !G.scn); }
+DS.bossAsk = bossAsk;
+DS.travelHeld = function () { return !!(G.sim && (G.sim.combat || bossAsk())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
 function frontOf(z, p) {
   if (!p) return null;
   if (p.t === 'exit') return { x: p.inx, y: p.iny };
@@ -2578,7 +2614,7 @@ DS.startGame = function () {
   if (!G.view) {
     G.view = new DS.View($('#cv'));
     bindInput($('#cv'));
-    window.addEventListener('resize', function () { if (G.view) { G.view.resize(); layoutInsets(); } });
+    window.addEventListener('resize', function () { if (G.view) { G.view.resize(); layoutInsets(); } try { if (G.sim && G.zone && G.running) updateQuest(); } catch (e) {} });      // 2.14.0: 화면을 돌리면 목표 줄의 줄바꿈을 다시 잰다
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { layoutInsets(); }); ro.observe($('#top')); ro.observe($('#bot')); }      // r18 hud: 목표 줄이 두 줄이 되거나 안내 칩이 붙어 띠 높이가 바뀌면 카메라 여백도 바로 맞춘다
     $('#quest').addEventListener('click', questGo);
     (function () { var q = $('#quest'), lp = null; q.addEventListener('pointerdown', function () { clearTimeout(lp); lp = setTimeout(function () { if (q._qt) toast(q._qt, 3600); }, 520); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { q.addEventListener(ev, function () { clearTimeout(lp); }); }); })();      // r26: 길게 누르면 목표 전문

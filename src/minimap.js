@@ -1,6 +1,6 @@
 // 열 개의 깃발 — 작은 지도 (2.14.0): 들판 화면 오른쪽 위의 작은 지도 + 지도 탭의 「이 들판」 큰 지도
 //   땅은 지역마다 한 번만 그려 둔다 (타일 한 칸 = 1픽셀, 보이지 않는 캔버스). 점(부대 · 무리 · 입구 · 출구)만 1초에 세 번 다시 찍는다.
-//   장소는 그 지역의 pois 를 그대로 읽는다. 모르는 종류(p.t)는 작은 잿빛 점으로 찍는다 (새 장소가 늘어도 여기를 고칠 일이 없다).
+//   장소는 그 지역의 pois 를 그대로 읽는다. 모르는 종류(p.t)는 작은 분홍 점으로 찍는다 (새 장소가 늘어도 여기를 고칠 일이 없다).
 //   장소가 고를 수 있는 것(없어도 된다): p.mini === false 숨김 · p.mini 가 '#rrggbb' 면 그 색 · p.done / p.used 면 흐리게
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -8,7 +8,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 if (typeof document === 'undefined') return;
 var G = DS.G, ter = null, box = null, cv = null, lastKey = '', HUD = 84;
 var KEY = { plain: 'b', road: 'road', forest: 'tree', hill: 'hill', mount: 'rock', water: 'water', ford: 'ford', bridge: 'plank', wall: 'wall', floor: 'floor', lava: 'lava', swamp: 'swamp', pillar: 'wallL', ice: 'ice', sand: 'sand', house: 'wall', fence: 'plankD' };
-var COL = { me: '#5fe0f5', ink: '#14101e', gate: '#f0b64a', next: '#ffe27a', done: '#8fb58a', pit: '#b58cff', exit: '#efe6d0', etc: '#b9c0cc', safe: '#e9e4d6', low: '#f6cf57', risk: '#ff6b6b', elite: '#ff9d4a' };
+var COL = { me: '#5fe0f5', ink: '#14101e', gate: '#f0b64a', next: '#ffe27a', done: '#8fb58a', pit: '#b58cff', exit: '#efe6d0', etc: '#ff9fd6', gold: '#ffd84a', safe: '#e9e4d6', low: '#f6cf57', risk: '#ff6b6b', elite: '#ff9d4a' };
 function rgb(hex, f) { var n = parseInt(String(hex || '#444444').slice(1), 16); if (!(n >= 0)) n = 0x444444; return [Math.round((n >> 16) * f), Math.round(((n >> 8) & 255) * f), Math.round((n & 255) * f)]; }
 // 땅: 지역이 바뀔 때만 다시 굽는다
 function terrain(z) {
@@ -52,6 +52,14 @@ function paint(c, z, S, big) {
       if (el[p.id]) dot(g, x, y, r, COL.elite);
       else { g.fillStyle = dangerCol(p.L, pl); g.fillRect(x - r + 1, y - r + 1, r * 2 - 1, r * 2 - 1); }
     }
+  }
+  // 금빛 무리 (play.js sim.pl.gp: 무리 목록에 없다): 금빛 점에 흰 심, 한 번 걸러 한 번 테가 커진다
+  var gp = sim && sim.pl && sim.pl.gp && sim.mode === 'zone' ? sim.pl.gp : null, gu = null;
+  if (gp && gp.us) for (i = 0; i < gp.us.length && !gu; i++) if (!gp.us[i].dead) gu = gp.us[i];
+  if (gu) {
+    x = Math.round((gu.x + 0.5) * S); y = Math.round((gu.y + 0.5) * S);
+    x = Math.max(r + 2, Math.min(c.width - r - 3, x)); y = Math.max(r + 2, Math.min(c.height - r - 3, y));
+    dot(g, x, y, r + ((Date.now() / 330 | 0) % 2 ? 1 : 0), COL.gold); g.fillStyle = '#fffbe0'; g.fillRect(x - (big ? 1 : 0), y - (big ? 1 : 0), big ? 3 : 1, big ? 3 : 1);
   }
   // 장소
   for (i = 0; i < z.pois.length; i++) {
@@ -110,7 +118,7 @@ DS.miniTick = hud;      // 설정을 바꾼 바로 그때 한 번 (기다리지 
 // 지도 탭: 「이 들판」 구역의 글 (ui.js tabMap 이 부른다). 들판이 아니면 ''
 DS.miniHtml = function () {
   var z = fieldNow(); if (!z) return '';
-  var esc = DS.ui.esc, chips = '', exits = '', off = G.sim && G.sim.combat ? ' off' : '', nx = DS.nextScn(G.save), goal = DS.pinScn ? DS.pinScn(G.save) : null, gid = goal ? goal.id : nx ? nx.id : 0;
+  var esc = DS.ui.esc, chips = '', exits = '', off = (DS.travelHeld ? DS.travelHeld() : G.sim && G.sim.combat) ? ' off' : '', nx = DS.nextScn(G.save), goal = DS.pinScn ? DS.pinScn(G.save) : null, gid = goal ? goal.id : nx ? nx.id : 0;
   z.pois.forEach(function (p) {
     if (!p || p.mini === false) return;
     if (p.t === 'gate' && p.ids) p.ids.forEach(function (id) { var sc = DS.scn(id); if (sc) chips += '<button class="chipbtn fgate' + (id === gid ? ' next' : '') + off + '" data-scn="' + id + '"><b class="num">' + id + '</b> ' + esc(sc.name) + '</button>'; });
@@ -118,7 +126,7 @@ DS.miniHtml = function () {
     else if (p.t === 'exit' && DS.ZONES[p.to]) exits += '<button class="chipbtn fexit' + off + '" data-z="' + p.to + '">' + esc(DS.josa(DS.ZONES[p.to].name, '으로')) + '</button>';
   });
   return '<h4 id="hjfield">이 들판, ' + esc(z.name) + '</h4><div class="fmap"><canvas class="fmapcv" aria-label="' + esc(z.name) + ' 지도"></canvas></div>' +
-    '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span></p>' +
+    '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span><span><i class="k fgold"></i>금빛 무리</span><span><i class="k fpoi"></i>들를 곳</span></p>' +
     (chips || exits ? '<nav class="fchips">' + chips + exits + '</nav>' : '') +      // 입구 먼저, 나가는 길은 뒤에
     '<p class="hint">들어온 길에서 멀수록 무리가 세다. 아래 단추를 누르면 그 앞으로 바로 간다.</p>';
 };

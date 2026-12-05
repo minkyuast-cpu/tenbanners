@@ -25,7 +25,7 @@ module.exports = async function (page, shot, L) {
   // 무리의 점: 무리가 죽으면 점이 사라진다 (살아 있는 무리만)
   const dots = await ev(() => { var sim = DS.G.sim, z = DS.G.zone; return { groups: sim.groups.length, alive: sim.groups.filter(function (g) { return g.alive > 0; }).length, w: z.w, h: z.h }; });
   A(dots.groups >= 45 && dots.alive === dots.groups, 'every pack is alive at the start (' + dots.alive + ' / ' + dots.groups + ')');
-  // 모르는 종류의 장소 (다른 조가 넣을 상자 · 쉼터 · 둥지 …): 잿빛 점으로 찍히고 아무것도 깨지지 않는다
+  // 모르는 종류의 장소 (다른 조가 넣을 상자 · 쉼터 · 둥지 …): 분홍 점(범례의 「들를 곳」)으로 찍히고 아무것도 깨지지 않는다
   const unk = await ev(() => {
     var z = DS.G.zone, c = document.querySelector('#mini canvas'), S = c.width / z.w, err = '';
     z.pois.push({ t: 'zz_new_kind', x: 6, y: 6 }); z.pois.push({ t: 'zz_no_place' }); z.pois.push({ t: 'zz_hidden', x: 9, y: 6, mini: false }); z.pois.push({ t: 'zz_col', x: 12, y: 6, mini: '#00ffff' });
@@ -33,7 +33,7 @@ module.exports = async function (page, shot, L) {
     var g = c.getContext('2d'), at = function (x, y) { var d = g.getImageData(Math.round((x + 0.5) * S), Math.round((y + 0.5) * S), 1, 1).data; return [d[0], d[1], d[2]]; };
     return { err: err, neutral: at(6, 6), hidden: at(9, 6), col: at(12, 6) };
   });
-  A(!unk.err && unk.neutral[0] > 170 && unk.neutral[1] > 180 && unk.neutral[2] > 190 && unk.col[0] < 20 && unk.col[1] > 240 && unk.col[2] > 240 && !(unk.hidden[0] > 170 && unk.hidden[2] > 190), 'an unknown place kind is a small neutral dot (no crash); mini:false hides it, mini:"#0ff" colours it ' + JSON.stringify(unk));
+  A(!unk.err && unk.neutral[0] > 240 && unk.neutral[1] > 140 && unk.neutral[1] < 180 && unk.neutral[2] > 190 && unk.col[0] < 20 && unk.col[1] > 240 && unk.col[2] > 240 && !(unk.hidden[0] > 170 && unk.hidden[2] > 190), 'an unknown place kind is a small pink 「들를 곳」 dot (no crash; it was grey, too close to the white pack dots); mini:false hides it, mini:"#0ff" colours it ' + JSON.stringify(unk));
   await sleep(700);      // 그 장소들이 있는 채로 화면이 몇 번 더 그려진다 (오류가 나면 틀이 잡는다)
   // ── 무리 레벨 꼬리표 · 화면 밖 입구 표시: 한 장면에 그려진 글자를 엿본다 ──
   const spy = (prep) => ev(async (prep) => {

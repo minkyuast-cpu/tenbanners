@@ -280,15 +280,17 @@ V.burst = function (tx, ty, cols, n, o) {
     this.parts.push(p);
   }
 };
+function floatW(t) { for (var i = 0, w = 0; i < t.length; i++) w += t.charCodeAt(i) > 0x2e80 ? 11.5 : 6.5; return w; }      // 화면 픽셀 어림 (12px 글자)
 V.float = function (tx, ty, text, col, o) {
   o = o || {};
   var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: String(text), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
     s: o.s || 0, pk: o.pk || 0, vx: o.vx || 0, out: o.out || null, slow: !!o.slow, call: !!o.call, leg: o.leg || null, ico: o.ico || null };      // r26: s 크기 · pk 튀는 크기 · vx 옆으로 · slow 천천히 오름 · call 기술 외침 판
   if (!f.num) {      // 2.8.0: 같은 자리에 아직 떠 있는 글자(전리품 이름·말·별명)가 있으면 한 줄 위로 쌓는다 — 서로 포개져 읽히지 않던 것
-    for (var k = 0, moved = true; moved && k < 4; k++) { moved = false;
+    f.w = floatW(f.text);      // 2.14.0: 글자 너비(어림)로 견준다: 옆 칸의 긴 글자(「보호막 깨짐」 · 「게이지 −40」)끼리 옆으로 포개지던 것
+    for (var k = 0, moved = true, kk = this.k || 2; moved && k < 6; k++) { moved = false;
       for (var j = 0; j < this.floats.length; j++) { var q = this.floats[j];
         if (q.num || q.t > q.life * 0.6 || !q.leg !== !f.leg) continue;      // 전설 말은 제 줄(숫자 · 외침보다 위)에서 저희끼리만 쌓는다
-        if (Math.abs(q.x - f.x) < 28 && Math.abs(q.y - f.y) < 9) { f.y = q.y - 10; moved = true; }
+        if (Math.abs(q.x - f.x) < Math.max(28, ((q.w || 0) + f.w) / 2 / kk + 3) && Math.abs(q.y - f.y) < 9) { f.y = q.y - 10; moved = true; }
       } }
   }
   if (this.floats.length > 48) { for (var d = 0; d < this.floats.length; d++) if (!this.floats[d].big && !this.floats[d].call && !this.floats[d].leg) { this.floats.splice(d, 1); break; } }      // r26: 떠 있는 글자는 48개까지 (오래된 보통 숫자부터)
@@ -1615,6 +1617,13 @@ V.drawUnit = function (g, v) {
   if (v.gone) return;
   if (v.u.shade && !v.shdIn) { var a0 = v.alpha, gx = v.x * 16 + 8, gy = v.y * 16 + 5; g.globalAlpha = a0 * (0.32 + 0.1 * Math.sin(this.time * 2.2 + v.bob)); g.drawImage(glowTex('#c9d3ff'), gx - 15, gy - 15, 30, 30); v.shdIn = 1; v.alpha = a0 * (0.72 + 0.08 * Math.sin(this.time * 3 + v.bob)); try { this.drawUnit(g, v); } finally { v.alpha = a0; v.shdIn = 0; g.globalAlpha = 1; } return; }      // 2.5.0 이름 부르기의 그림자: 비쳐 보이고 숨 쉬듯 흔들린다 (아래 blit 이 흰빛을 덧씌운다)
   if (v.u.std === 'h' && !(v.ds)) { var ha = v.alpha, hx = v.x * 16 + 8, hy = v.y * 16 + 7; g.globalAlpha = ha * (0.45 + 0.15 * Math.sin(this.time * 3 + v.bob)); g.drawImage(glowTex('#9a4dff'), hx - 14, hy - 14, 28, 28); g.globalAlpha = ha; }      // 2.9.1 이름 잃은 영웅: 발밑에 어스름빛
+  if (v.u.gp && v.u.side === 'enemy' && !(v.dying >= 0)) {      // 2.14.0 금빛 무리: 몸 둘레의 금빛과 반짝이 둘 (무리 하나뿐이라 싸다)
+    var gpa = v.alpha, gpx = v.x * 16 + 8, gpy = v.y * 16 + 8, gpt = this.time * 3 + v.bob;
+    g.globalAlpha = gpa * (0.62 + 0.2 * Math.sin(gpt * 1.4)); g.drawImage(glowTex('#ffd84a'), gpx - 15, gpy - 15, 30, 30);
+    g.globalAlpha = gpa * (0.5 + 0.5 * Math.sin(gpt * 2)); g.fillStyle = '#fffbe0'; g.fillRect(Math.round(gpx + Math.cos(gpt) * 8), Math.round(gpy - 3 + Math.sin(gpt) * 6), 1, 1);
+    g.globalAlpha = gpa * (0.5 + 0.5 * Math.cos(gpt * 2)); g.fillRect(Math.round(gpx - Math.cos(gpt) * 8), Math.round(gpy - 3 - Math.sin(gpt) * 6), 1, 1);
+    g.globalAlpha = gpa;
+  }
   if (fpBig(v.u) && this.drawBig) { this.drawBig(g, v); return; }      // 2.3.0 큰 몸 (art5 · 아래 V.drawBig)
   var u = v.u, t = this.time, px = v.x * 16, py = v.y * 16;
   if (px - this.cam.x < -40 || py - this.cam.y < -40 || px - this.cam.x > this.W / this.k + 40 || py - this.cam.y > this.H / this.k + 40) return;
@@ -1707,8 +1716,8 @@ V.drawUnit = function (g, v) {
   var en = cmd ? (u.enh || 0) : 0, EF = DS.ENH_FX[DS.enhStep(en)] || null, sX = Math.round(px + lx), sY = Math.round(py - 2 + ly + bob);
   if (EF && dq < 0 && !white && !big && !merc && !cpOn) enhBack(g, v, u, EF, Math.min(10, en), sX, sY, spn, u.face < 0, step, t);
   var breath = v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
-  if (u.elite != null && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다
-    var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: '#ff9a3c', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
+  if ((u.elite != null || u.gp) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
+    var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: u.elite != null ? '#ff9a3c' : '#ffd84a', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
     g.globalAlpha = v.alpha * (0.4 + 0.25 * Math.sin(t * 4)); g.drawImage(ec2, ex2 - 1, ey2, ew2, ew2); g.drawImage(ec2, ex2 + 1, ey2, ew2, ew2); g.drawImage(ec2, ex2, ey2 - 1, ew2, ew2); g.drawImage(ec2, ex2, ey2 + 1, ew2, ew2); g.globalAlpha = v.alpha;
   }
   var sq = dq >= 0.3 && !boss ? 1 - (dq - 0.3) / 0.7 * 0.8 : 1;
@@ -1763,7 +1772,7 @@ V.drawUnit = function (g, v) {
       if (big) bigMark(g, px - 1, py + 4, u.grade, DS.GRADES[u.grade].col, t + v.bob);
       else gradeMark(g, px + 1, py + MARK_Y, u.grade, DS.GRADES[u.grade].col, t + v.bob);
     }
-    if (boss) bossMark(g, px + 4, top - 9 - (n > 2 ? 4 : 0), t, this.hot);
+    if (boss) bossMark(g, px + 4, top - 9 - (n ? 6 : 0), t, this.hot);      // 상태 표시(7픽셀) 위로 비켜 앉는다
     if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, px - (big ? 4 : 0), py - (big ? 8 : 0), big ? 24 : 16, big ? 24 : 16, t);      // 2.14.0: 예고 없이 나가는 기술이 준비됐다
     if (u.st && u.st.mark) markBrk(g, px, py - (big ? 8 : 0), big ? 24 : 16, t + v.bob, this.calmN);      // 2.2.6 표식: 붉은 꺾쇠 넷
     if (u.side === 'ally' && !big) { if (!v.mdT || t - v.mdT > 1) { v.md = moodOf(u); v.mdT = t; if (cmd) { var wg = DS.unitDress ? DS.unitDress(u) : null, wgG = wg && wg.w && DS.gear ? DS.gear(wg.w) : null; v.leg = !!(wgG && wgG.grade >= 5); } } if (v.md) moodMark(g, x0 - 6, top - 1, v.md, t + v.bob); }      // r11: 비탄·노년 표식      // 버프·상태 점이 셋째부터 표식 자리에 닿는다 — 그때는 표식을 한 줄 올린다
@@ -1848,7 +1857,7 @@ V.drawBig = function (g, v) {
       }
       if (u.buffs.shd && u.buffs.shd.p > 0) { g.fillStyle = '#d6ecff'; g.fillRect(x0, by - 1, Math.max(1, Math.min(bw, Math.ceil(bw * u.buffs.shd.p / u.mhp))), 1); }
     }
-    if (boss) bossMark(g, cx - 4.5, by - 9 - (n > 2 ? 4 : 0), t, this.hot);
+    if (boss) bossMark(g, cx - 4.5, by - 9 - (n ? 6 : 0), t, this.hot);
     if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, ax, ay, fwP, fhP, t);
     if (u.st && u.st.mark) bracket(g, ax - 1, ay - 1, fwP + 2, fhP + 2, '#ff6a5a', 4);
   }
@@ -2090,33 +2099,74 @@ function legLabel(g, p, x, y, W, calm) {
 //   ① 쉬고 있는 무리의 발밑에 「3단 Lv2」 — 빛깔은 지금 부대에게 얼마나 센가 (흰 = 할 만하다 · 노랑 = 권장 미달 · 빨강 = 위험. 작은 지도의 점과 같은 규칙)
 //   ② 화면 밖의 시나리오 입구 · 갱도: 그쪽 화면 가장자리에 작은 마름모와 번호 (길 안내 화살표가 가리키는 곳은 뺀다)
 var packTxt = {};
-V.drawFieldMarks = function (g) {
-  var k = this.k, W = this.W, top = this.inset.top + 12, bot = this.H - this.inset.bottom - 12, sv = DS.G && DS.G.save, pl = sv && DS.partyL ? DS.partyL(sv) : 0, P = {}, id, v, u, a, s, i, p;
+// 화면 위에 떠 있는 것(작은 지도 · 우편 알림 · 삼합기 · 가로 화면의 정보 줄)의 자리. 0.4초에 한 번만 잰다: 가장자리 표시와 길 안내 화살표가 그 밑에 숨지 않게
+var hudR = [], hudAt = 0;
+function hudRects(V) {
+  var now = Date.now(); if (now - hudAt < 400) return hudR;
+  hudAt = now; hudR = [];
+  if (typeof document === 'undefined' || !V.cv || !V.cv.getBoundingClientRect) return hudR;
+  var c = V.cv.getBoundingClientRect(), ids = ['mini', 'giftBtn', 'trioBtn', 'info'], i, e, r;
+  for (i = 0; i < ids.length; i++) { e = document.getElementById(ids[i]); if (!e || e.hidden || !e.offsetWidth) continue; r = e.getBoundingClientRect(); hudR.push(r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top); }
+  return hudR;
+}
+// 가장자리에 붙은 점 p 가 떠 있는 것 밑이면 가장자리를 따라 화면 가운데 쪽으로 민다 (side = 옆 가장자리의 점). 긴 띠 밑이면 띠 밖으로 뗀다
+function hudSlide(V, p, side, pad) {
+  var R = hudRects(V), i, n, along;
+  for (n = 0; n < 2; n++) for (i = 0; i < R.length; i += 4) {
+    if (p.x < R[i] - pad || p.x > R[i + 2] + pad || p.y < R[i + 1] - pad || p.y > R[i + 3] + pad) continue;
+    along = side ? R[i + 3] - R[i + 1] < V.H * 0.5 : R[i + 2] - R[i] >= V.W * 0.5;      // true = 위아래로 민다
+    if (along) p.y = p.y < V.H / 2 ? R[i + 3] + pad + 1 : R[i + 1] - pad - 1;
+    else p.x = p.x < V.W / 2 ? R[i + 2] + pad + 1 : R[i] - pad - 1;
+  }
+  return p;
+}
+V.drawFieldMarks = function (g, boxes, arrow) {
+  var k = this.k, W = this.W, top = this.inset.top + 12, bot = this.H - this.inset.bottom - 12, sv = DS.G && DS.G.save, pl = sv && DS.partyL ? DS.partyL(sv) : 0, P = {}, id, v, u, a, s, i, p, j;
+  boxes = boxes || [];
   for (id in this.vu) {
     v = this.vu[id]; u = v.u;
-    if (u.side !== 'enemy' || u.grp == null || u.aggro || u.dead || v.dying >= 0) continue;
-    a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0 };
-    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L;
+    if (u.side !== 'enemy' || u.grp == null || (u.aggro && !u.gp) || u.dead || v.dying >= 0) continue;      // 금빛 무리는 싸우는 중에도 꼬리표를 단다
+    a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0, gp: 0 };
+    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1;
   }
+  g.font = cvFont(10);
   for (id in P) {
     a = P[id]; s = this.screenOf(a.x / a.n, a.y);
     if (s.x < 24 || s.x > W - 24 || s.y < top || s.y + 8 * k + 8 > bot) continue;
     var t = packTxt[a.L] || (packTxt[a.L] = DS.tierOfL(a.L) + '단 Lv' + DS.lvOfL(a.L));
-    label(g, t, s.x, s.y + 8 * k + 8, DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10);
+    if (a.gp) t = '금빛 무리 ' + t;
+    // 장소 표지 · 이름표 · 먼저 놓인 꼬리표와 겹치면 한 줄씩 내린다 (세 줄을 내려도 겹치면 이번에는 그리지 않는다)
+    var tw = g.measureText(t).width, ty = s.y + 8 * k + 8, hit = false, n;
+    for (n = 0; n < 4; n++) {
+      for (hit = false, j = 0; j < boxes.length; j += 3) if (Math.abs(boxes[j] - s.x) < (boxes[j + 2] + tw) / 2 + 3 && Math.abs(boxes[j + 1] - ty) < 14) { hit = true; break; }
+      if (!hit) break;
+      ty += 12;
+    }
+    if (hit || ty > bot + 6) continue;
+    label(g, t, s.x, ty, a.gp ? '#ffd84a' : DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10); boxes.push(s.x, ty, tw);
   }
-  var gd = this.guide;
+  var gd = this.guide, put = arrow ? [arrow.x, arrow.y] : [], q, m;
   for (i = 0; i < this.pois.length; i++) {
     p = this.pois[i]; if (p.t !== 'gate' && p.t !== 'dungeon') continue;
     s = this.screenOf(p.x, p.y);
     if (s.x > 0 && s.x < W && s.y > top - 12 && s.y < bot + 12) continue;
     if (gd && gd.x === p.x && Math.abs(gd.y - p.y) <= 1) continue;
     var ex = Math.max(14, Math.min(W - 14, s.x)), ey = Math.max(top + 4, Math.min(bot - 4, s.y)), col = p.t === 'dungeon' ? '#b58cff' : p.state === 'next' ? '#ffe27a' : '#f0b64a';
-    if (ey < top + 100) ex = Math.max(104, Math.min(W - 108, ex));      // 위쪽 띠: 왼쪽의 우편 알림 · 오른쪽의 작은 지도 밑에 숨지 않게 가운데로
+    var side = s.x < 0 || s.x > W;      // 옆 가장자리면 번호를 안쪽 옆에, 위아래 가장자리면 안쪽 위아래에
+    q = hudSlide(this, { x: ex, y: ey }, side, 12);      // 우편 알림 · 작은 지도 · 삼합기 · 정보 줄 밑에 숨지 않게
+    var lx = 0, ly = 0, lw = p.ids ? p.ids.join('·').length * 7 + 4 : 0;
+    for (n = 0; n < 6; n++) {      // 먼저 놓인 표시와 붙거나 번호가 장소 표지 · 꼬리표에 얹히면 가장자리를 따라 가운데 쪽으로 한 칸씩
+      lx = Math.max(26, Math.min(W - 26, q.x + (side ? (q.x < W / 2 ? 16 : -16) : 0))); ly = q.y + (side ? 0 : q.y < (top + bot) / 2 ? 14 : -14);
+      for (m = 0; m < put.length; m += 2) if (Math.abs(put[m] - q.x) < 30 && Math.abs(put[m + 1] - q.y) < 24) break;
+      if (m >= put.length && lw) for (j = 0; j < boxes.length; j += 3) if (Math.abs(boxes[j] - lx) < (boxes[j + 2] + lw) / 2 + 2 && Math.abs(boxes[j + 1] - ly) < 13) { m = -1; break; }
+      if (m >= put.length) break;
+      if (side) q.y += q.y < (top + bot) / 2 ? 26 : -26; else q.x += q.x < W / 2 ? 32 : -32;
+    }
+    ex = q.x; ey = q.y; put.push(ex, ey);
     g.globalAlpha = 0.85;
     g.beginPath(); g.moveTo(ex, ey - 7); g.lineTo(ex + 7, ey); g.lineTo(ex, ey + 7); g.lineTo(ex - 7, ey); g.closePath(); g.fillStyle = '#14101e'; g.fill();
     g.beginPath(); g.moveTo(ex, ey - 5); g.lineTo(ex + 5, ey); g.lineTo(ex, ey + 5); g.lineTo(ex - 5, ey); g.closePath(); g.fillStyle = col; g.fill();
-    var side = s.x < 0 || s.x > W;      // 옆 가장자리면 번호를 안쪽 옆에, 위아래 가장자리면 안쪽 위아래에
-    if (p.ids) label(g, p.ids.join('·'), Math.max(26, Math.min(W - 26, ex + (side ? (ex < W / 2 ? 16 : -16) : 0))), ey + (side ? 0 : ey < (top + bot) / 2 ? 14 : -14), col, 10);
+    if (p.ids) label(g, p.ids.join('·'), lx, ly, col, 10);
     g.globalAlpha = 1;
   }
 };
@@ -2134,7 +2184,11 @@ V.drawText = function (g, dt) {
     if (ss && Math.abs(ss.x - lx) < lw + 6 * k && Math.abs(ss.y - s.y) < 9 * k) g.globalAlpha = 0.4;
     label(g, p.label, lx, s.y, p.state === 'lock' ? '#a7a1c2' : p.state === 'next' ? '#f6cf57' : '#efe6d0', 11, 'rgba(20,16,30,.78)');
     g.globalAlpha = 1; boxes.push(lx, s.y, lw * 2 - 6);
-    if (p.sub) label(g, p.sub, s.x, s.y + 15, p.state === 'next' ? '#fff3c4' : '#a7a1c2', 10);
+    if (p.sub) {      // 아랫줄도 화면 안에 (가장자리의 입구에서 「(다시 도전)」이 잘리던 것)
+      g.font = cvFont(10);
+      var sw = g.measureText(p.sub).width / 2 + 4, sx = Math.max(sw, Math.min(this.W - sw, s.x));
+      label(g, p.sub, sx, s.y + 15, p.state === 'next' ? '#fff3c4' : '#a7a1c2', 10); boxes.push(sx, s.y + 15, sw * 2);
+    }
   }
   for (i = 0; i < this.floats.length; i++) {
     p = this.floats[i]; if (p.num || p.delay > 0) continue;
@@ -2174,7 +2228,7 @@ V.drawText = function (g, dt) {
       tg.y -= 12;
     }
   }
-  for (ti = tags.length - 1; ti >= 0; ti--) label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10);
+  for (ti = tags.length - 1; ti >= 0; ti--) { label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }
   // 정예 우두머리 이름 (「외눈 가고일」): 머리 위에 주황 글자 — 필드에서 누가 현상금 대상인지 보이게
   g.font = cvFont(10);
   for (var eid in this.vu) {
@@ -2182,7 +2236,13 @@ V.drawText = function (g, dt) {
     if (eu.elite == null || eu.side !== 'enemy' || evv.dying >= 0 || !eu.name) continue;
     var es = this.screenOf(evv.x, evv.y);
     if (es.x < -20 || es.y < this.inset.top + 10 || es.x > this.W + 20 || es.y > this.H - this.inset.bottom) continue;
-    label(g, eu.name, es.x, es.y - (eu.big ? 30 : 22) * k - 6, '#ffb070', 10);
+    var enw = g.measureText(eu.name).width, eny = es.y - (eu.big ? 30 : 22) * k - 6, enl, enj;
+    for (enl = 0; enl < 3; enl++) {      // 2.14.0: 「소굴」 같은 장소 표지 · 가주 이름표와 겹치면 한 줄 위로
+      for (enj = 0; enj < boxes.length; enj += 3) if (Math.abs(boxes[enj] - es.x) < (boxes[enj + 2] + enw) / 2 + 2 && Math.abs(boxes[enj + 1] - eny) < 14) break;
+      if (enj >= boxes.length) break;
+      eny -= 13;
+    }
+    label(g, eu.name, es.x, eny, '#ffb070', 10); boxes.push(es.x, eny, enw);
   }
   for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)
     var shv = this.vu[shid], shu = shv.u;
@@ -2209,20 +2269,26 @@ V.drawText = function (g, dt) {
       for (tj = 0, tg2 = 0; tj < ti && tg2 < 40; tj++) if (Math.abs(mtags[tj].x - mtags[ti].x) < (mtags[tj].w + mtags[ti].w) / 2 + 2 && Math.abs(mtags[tj].y - mtags[ti].y) < 9.5) { mtags[ti].y = mtags[tj].y + 10; tj = -1; tg2++; }      // 2.2.5: (y + 10) − y 가 부동소수로 10 에 못 미치면 같은 자리를 끝없이 되풀이해 화면이 멈췄다 — 9.5 로 견주고 40번에서 멈춘다
     }
     g.globalAlpha = this.sim && this.sim.combat ? 0.8 : 0.95;
-    for (ti = 0; ti < mtags.length; ti++) label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9);
+    for (ti = 0; ti < mtags.length; ti++) { label(g, mtags[ti].t, mtags[ti].x, mtags[ti].y, mtags[ti].col, 9); boxes.push(mtags[ti].x, mtags[ti].y, mtags[ti].w); }
     g.globalAlpha = 1;
   }
-  if (this.sim && this.sim.mode === 'zone') this.drawFieldMarks(g);      // 2.14.0: 무리 레벨 꼬리표 · 화면 밖 입구 표시 (아래 새 함수)
+  // 목표 방향 화살표의 자리 (화면 밖일 때): 먼저 정해 두고, 가장자리의 입구 표시가 그 자리를 비켜 앉게 한다
+  var gs = null, gq = null, top = this.inset.top + 14, bot = this.H - this.inset.bottom - 14;
+  if (this.guide) {
+    gs = this.screenOf(this.guide.x, this.guide.y);
+    if (!(gs.x > 14 && gs.x < this.W - 14 && gs.y > top && gs.y < bot)) gq = hudSlide(this, { x: Math.max(18, Math.min(this.W - 18, gs.x)), y: Math.max(top + 4, Math.min(bot - 4, gs.y)) }, gs.x <= 18 || gs.x >= this.W - 18, 14);      // 2.14.0: 작은 지도 · 우편 알림 밑에 숨지 않게
+  }
+  if (this.sim && this.sim.mode === 'zone') this.drawFieldMarks(g, boxes, gq);      // 2.14.0: 무리 레벨 꼬리표 · 화면 밖 입구 표시 (아래 새 함수)
   // 목표 방향 화살표
   if (this.guide) {
-    s = this.screenOf(this.guide.x, this.guide.y);
-    var top = this.inset.top + 14, bot = this.H - this.inset.bottom - 14, bob = Math.sin(this.time * 6) * 3;
+    s = gs;
+    var bob = Math.sin(this.time * 6) * 3;
     g.fillStyle = '#f6cf57'; g.strokeStyle = '#1b1626'; g.lineWidth = 2;
-    if (s.x > 14 && s.x < this.W - 14 && s.y > top && s.y < bot) {
+    if (!gq) {
       g.beginPath(); g.moveTo(s.x, s.y - 20 + bob); g.lineTo(s.x - 7, s.y - 32 + bob); g.lineTo(s.x + 7, s.y - 32 + bob); g.closePath(); g.stroke(); g.fill();
     } else {
       var cx = this.W / 2, cy = (top + bot) / 2, ang = Math.atan2(s.y - cy, s.x - cx);
-      var ex = Math.max(18, Math.min(this.W - 18, s.x)), ey = Math.max(top + 4, Math.min(bot - 4, s.y));
+      var ex = gq.x, ey = gq.y;
       g.save(); g.translate(ex, ey); g.rotate(ang);
       g.beginPath(); g.moveTo(10 + bob, 0); g.lineTo(-4 + bob, -8); g.lineTo(-4 + bob, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
     }
