@@ -6098,8 +6098,8 @@ html body #app#app .gpick .btn:not(.on) { opacity: .72; }
 .giftmail .gm-gift.leg b { color: #ffd77a; }
 .gacha .gtk.leg + .gbtn .btn { width: 100%; }
 
-/* ════════ 2.15.0 gfx5 (P5: UI · 글자 판 · 아이콘 · 그린 지도 · 눈으로 본 버그) — P5 의 새 규칙은 이 덩이 안에만 덧붙인다 ════════ */
-/* ── 그린 세계 지도 (지도 탭): 낡은 양피지 판 · 지역 칸의 작은 풍경(.mzimg, ui.js 가 CSS 규칙으로 꽂는다) · 그린 길 · 마을의 놋쇠 핀 ── */
+/* ════════ 2.15.0 gfx5 (P5: UI · 글자 판 · 아이콘 · 그린 지도 · 눈으로 본 버그): P5 의 새 규칙은 이 덩이 안에만 덧붙인다 ════════ */
+/* ── 그린 세계 지도 (지도 탭): 낡은 양피지 판 · 지역 칸의 작은 풍경(.mzimg, ui.js 가 CSS 규칙으로 꽂는다) · 그린 길 · 마을의 황동 핀 ── */
 .mapgrid { position: relative; gap: 9px 8px; padding: 13px 9px 10px; margin: 10px 0 6px; border-radius: 10px; border: 1px solid #6f5124;
   background: radial-gradient(120% 80% at 22% 12%, rgba(255, 226, 160, .11), transparent 62%), radial-gradient(90% 70% at 88% 92%, rgba(0, 0, 0, .3), transparent 70%), repeating-linear-gradient(115deg, rgba(255, 240, 200, .02) 0 3px, transparent 3px 9px), linear-gradient(180deg, #3b2f20, #2a2118);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 22px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 236, 190, .08); }
@@ -6125,7 +6125,7 @@ html body #app#app .gpick .btn:not(.on) { opacity: .72; }
 .mz.lS::before { bottom: -11.5px; left: calc(50% - 4px); width: 8px; height: 11px; background: repeating-linear-gradient(180deg, #7a6038 0 2px, transparent 2px 5px) center / 1px 100% no-repeat, linear-gradient(90deg, #d0b47c, #b0925c); box-shadow: -1.5px 0 0 #2a1c0c, 1.5px 0 0 #2a1c0c; z-index: -3; }
 .mz.ldE::after { top: calc(50% - 1.5px); height: 3px; background: repeating-linear-gradient(90deg, #9a8a66 0 3px, transparent 3px 6px); box-shadow: none; opacity: .7; }
 .mz.ldS::before { left: calc(50% - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, #9a8a66 0 3px, transparent 3px 6px); box-shadow: none; opacity: .7; }
-/* 마을의 놋쇠 핀 · 「여기」 깃발 */
+/* 마을의 황동 핀 · 「여기」 깃발 */
 .mz .mzpin { position: absolute; left: 50%; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); pointer-events: none;
   background: radial-gradient(circle at 50% 50%, #3a2a14 0 2px, transparent 2.6px), linear-gradient(135deg, #8a6a30, #d8a64a 45%, #ffe9a8); box-shadow: 0 0 0 1px #2a1c0c, -1px 1px 2px rgba(0, 0, 0, .6); }
 .mz.unseen .mzpin { filter: grayscale(.7) brightness(.75); }

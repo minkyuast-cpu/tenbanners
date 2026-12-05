@@ -2046,7 +2046,7 @@ V.drawFx = function (g, dt) {
 function cvSize(size) { return (size || 12) <= 10 ? 10 : 12; }
 function cvFont(size) { return cvSize(size) === 10 ? '400 10px "TB Pixel 9", "TB Pixel 11", sans-serif' : '700 12px "TB Pixel 11", "TB Pixel 9", sans-serif'; }
 DS.cvFont = cvFont;
-// 2.15.0 글자 판: 글자 하나(테 두른 글자 · 놋쇠 테 두른 어두운 판)를 작은 캔버스에 한 번 그려 두고, 프레임마다 그림 한 장으로 찍는다 (열쇠 = 꼴 · 크기 · 빛깔 · 글자).
+// 2.15.0 글자 판: 글자 하나(테 두른 글자 · 황동 테 두른 어두운 판)를 작은 캔버스에 한 번 그려 두고, 프레임마다 그림 한 장으로 찍는다 (열쇠 = 꼴 · 크기 · 빛깔 · 글자).
 //   꼴: 't' 테 두른 글자 · 'L' 전설 말(굵은 테) · 'p' 장소 · 출구 판(아랫줄 sub 까지 한 판에) · 'c' 기술 이름 판 · 'n' 지휘관 이름 판
 //   글꼴이 아직 안 왔으면 굽지 않고 예전처럼 바로 그린다 (DS.txPlate = false 로 끄면 늘 예전 그리기).
 var TXC = {}, txN = 0, txDp = 1, txFont = 0, TX_MAX = 260;
@@ -2072,7 +2072,7 @@ function txSprite(text, col, size, kind, sub, subCol) {
   var px = function (v) { return Math.round(v * dp) / dp; }, tx = px((w - tw) / 2), one = Math.max(1, Math.round(dp)) / dp;
   cy = h / 2;
   if (kind === 'p') {
-    // 메뉴 창과 같은 결: 어두운 판 · 위아래 놋쇠 줄 · 옆은 짙은 놋쇠 · 네 귀는 한 점씩 비운다
+    // 메뉴 창과 같은 결: 어두운 판 · 위아래 황동 줄 · 옆은 짙은 황동 · 네 귀는 한 점씩 비운다
     g.fillStyle = 'rgba(16,11,8,.9)'; g.fillRect(0, one, w, h - one * 2); g.fillRect(one, 0, w - one * 2, h);
     g.fillStyle = col === '#f6cf57' ? '#f6cf57' : col === '#a7a1c2' ? '#7d7a8a' : '#c9a15a'; g.fillRect(one, 0, w - one * 2, one);
     g.fillStyle = col === '#a7a1c2' ? '#4c4858' : '#7a5a28'; g.fillRect(one, h - one, w - one * 2, one); g.fillRect(0, one, one, h - one * 2); g.fillRect(w - one, one, one, h - one * 2);
@@ -2095,11 +2095,16 @@ function txSprite(text, col, size, kind, sub, subCol) {
     g.font = cvFont(size); g.lineWidth = kind === 'L' ? 3 : 2; g.strokeStyle = kind === 'L' ? 'rgba(24,14,4,.95)' : 'rgba(20,16,30,.9)'; g.strokeText(text, tx, px(cy));
     g.fillStyle = col; g.fillText(text, tx, px(cy));
   }
-  e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw }; txN++;
+  e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: kind === 'p' && sub ? sub : '', sc: subCol || '#a7a1c2' }; txN++;
   return e;
 }
-function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); }
-DS.txStat = function () { return { n: txN, on: txOn(), dp: txDp }; };      // 시험용
+// 시험 · 검수 도구가 화면의 글자를 읽는 길: DS.txLog = function (글, 가운데 x, 가운데 y, 글 폭, 글 크기, 색) 을 걸어 두면 판을 찍을 때마다 부른다 (전에는 fillText 를 엿들었다)
+function txNote(e, x, y) {
+  var f = DS.txLog; if (typeof f !== 'function') return;
+  if (e.sub) { f(e.t, x, y - e.h / 2 + 10, e.tw, e.fz, e.col); f(e.sub, x, y - e.h / 2 + 24, e.sw, cvSize(10), e.sc); } else f(e.t, x, y, e.tw, e.fz, e.col);
+}
+function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); if (DS.txLog) txNote(e, x, y); }
+DS.txStat = function () { var k, by = {}; for (k in TXC) by[k.charAt(0)] = (by[k.charAt(0)] || 0) + 1; return { n: txN, on: txOn(), dp: txDp, by: by }; };      // 시험용 (by: 꼴마다 구운 장 수)
 function label(g, text, x, y, col, size, bg) {
   if (txOn()) { txDraw(g, txSprite(text, col, size, bg ? 'p' : 't'), x, y); return; }
   var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;      // r4 hd: 글자를 장치 픽셀 격자에 맞춰 번지지 않게
@@ -2117,7 +2122,7 @@ function callPlate(g, p, x, y, W, still) {
     x = Math.max(hw, Math.min(W - hw, x)); y -= Math.min(1, a / 0.2) * 4;
     g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
     if (sc === 1) txDraw(g, e, x, y);
-    else { var sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(e.cv, x - e.w * sc / 2, y - e.h * sc / 2, e.w * sc, e.h * sc); g.imageSmoothingEnabled = sm; }
+    else { var sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(e.cv, x - e.w * sc / 2, y - e.h * sc / 2, e.w * sc, e.h * sc); g.imageSmoothingEnabled = sm; if (DS.txLog) txNote(e, x, y); }
     g.globalAlpha = ga; return;
   }
   g.save(); g.font = cvFont(12); var tw = g.measureText(p.text).width, w = tw + 18, hgt = 20;
@@ -2256,7 +2261,7 @@ V.drawText = function (g, dt) {
     }
     // 고른 지휘관이 표지 밑에 서 있으면 표지를 흐리게 — 부대가 가려지지 않게. 이름표는 표지를 피해 올라간다.
     if (ss && Math.abs(ss.x - lx) < lw + 6 * k && Math.abs(ss.y - s.y) < 9 * k) g.globalAlpha = 0.4;
-    if (pe) {      // 2.15.0: 놋쇠 테 두른 판 한 장 (아랫줄도 같은 판 안에: 테 두른 작은 글자가 겹쳐 보이던 것)
+    if (pe) {      // 2.15.0: 황동 테 두른 판 한 장 (아랫줄도 같은 판 안에: 테 두른 작은 글자가 겹쳐 보이던 것)
       txDraw(g, pe, lx, s.y + (p.sub ? 6.5 : 0)); g.globalAlpha = 1; boxes.push(lx, s.y, lw * 2 - 6);
       if (p.sub) boxes.push(lx, s.y + 14, Math.max(pe.sw, pe.tw) + 8);
       continue;

@@ -169,7 +169,7 @@ function rod(g, pts, c, w, ln) {
 }
 function line(g, pts, c, w) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w || 0.5; g.strokeStyle = c; g.stroke(); }
 function dot(g, x, y, r, c) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = c; g.fill(); }
-// 작은 SVG 경로 읽기 (M L C Q Z H V 절대 좌표만) — Path2D 를 clip · stroke 에 따로 넘기지 않고 지금 경로에 그대로 잇는다
+// 작은 SVG 경로 읽기 (M L C Q Z H V 절대 좌표만). Path2D 를 clip · stroke 에 따로 넘기지 않고 지금 경로에 그대로 잇는다
 function svg(g, d) {
   var t = d.match(/[MLCQZHV]|-?\d*\.?\d+/g), i = 0, c = '', x = 0, y = 0, n = function () { return parseFloat(t[i++]); };
   while (i < t.length) {
@@ -411,7 +411,7 @@ DS.ICON_VEC = {
   draw: function (t, p) {
     var f = V[t]; if (!f || typeof document === 'undefined') return null;
     var cv = document.createElement('canvas'); cv.width = cv.height = N * X; var g = cv.getContext('2d');
-    g.scale(X, X); g.translate(1, 1); f(g, p);
+    g.scale(X, X); g.translate(1, 1); f(g, p); cv._vec = 1;      // 표: 벡터로 그린 것 (시험이 본다)
     return cv;
   }
 };

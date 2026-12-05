@@ -2073,7 +2073,7 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
 // r4 map: 지도 탭 — 가 본 지역·시나리오 입구를 누르면 바로 이동 (game.js DS.warpTo). 칸: 이름·권장 단·여기·현상 수배·다음 시나리오
 function mapThumb(id) {      // 2.6.1: 지역 칸 위쪽의 땅 빛깔 띠 (그 지역 타일 테마의 바닥 · 언덕 · 나무 색)
   var Z = DS.ZONES[id], T = Z && DS.THEMES && DS.THEMES[Z.theme]; if (!T) return '';
-  return '<i class="mzth" aria-hidden="true" style="--tb:' + T.b + ';--td:' + T.d + ';--tl:' + T.l + ';--th:' + (T.hill || T.l) + ';--tt:' + (Z.town ? (T.wall || '#8a6a48') : (T.tree || T.d)) + '"></i><i class="mzimg" aria-hidden="true"></i>' + (Z.town ? '<i class="mzpin" aria-hidden="true"></i>' : '');      // 2.15.0: 띠 위에 그 땅의 작은 풍경(.mzimg, 구워지면 뜬다) · 마을은 놋쇠 핀
+  return '<i class="mzth" aria-hidden="true" style="--tb:' + T.b + ';--td:' + T.d + ';--tl:' + T.l + ';--th:' + (T.hill || T.l) + ';--tt:' + (Z.town ? (T.wall || '#8a6a48') : (T.tree || T.d)) + '"></i><i class="mzimg" aria-hidden="true"></i>' + (Z.town ? '<i class="mzpin" aria-hidden="true"></i>' : '');      // 2.15.0: 띠 위에 그 땅의 작은 풍경(.mzimg, 구워지면 뜬다) · 마을은 황동 핀
 }
 // 2.15.0 그린 세계 지도: 지역 칸마다 그 땅의 작은 풍경. 구운 지도(tiles.js DS.paintMap)의 한 조각(가로세로 10칸: 그 지역의 입구 그림이나 마을 한복판)을 줄여 쓴다.
 //   지역 · 계절 · 그림 모드마다 한 번만 굽는다. 지금 선 지역만 바로 굽고, 나머지는 쉬는 틈에 하나씩 (그동안은 땅 빛깔 띠 .mzth 가 보인다).
@@ -2158,7 +2158,7 @@ function mtHere() {
   g.beginPath(); g.arc(cx, cy - 31, 3, 0, 6.2832); g.fillStyle = '#f6cf57'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#2a1c0c'; g.stroke();
   try { mtRule('@here', '.mapgrid .mapnow.infit { background-image: linear-gradient(98deg, rgba(20, 14, 9, .95) 0%, rgba(20, 14, 9, .86) 44%, rgba(20, 14, 9, .28) 78%, rgba(20, 14, 9, .12) 100%), url(' + c.toDataURL('image/jpeg', 0.84) + '); background-size: cover; background-position: right center; }'); } catch (x) {}
 }
-DS.mapThumbStat = function () { var have = 0, id; for (id in MT.c) have++; return { baked: MT.n, have: have, queue: MT.q.length, ms: Math.round(MT.ms), max: Math.round(MT.max), here: MT.here }; };      // 시험 · 잼
+DS.mapThumbStat = function () { var have = 0, id; for (id in MT.c) have++; return { baked: MT.n, have: have, queue: MT.q.length, ms: Math.round(MT.ms), max: Math.round(MT.max), here: MT.here }; };      // 시험 · 시간 재기
 function mapPitZone() { for (var id in DS.ZONES) if ((DS.ZONES[id].gates || []).some(function (g) { return g.dungeon; })) return id; return null; }
 function mapRecT(L) { var v = DS.recOfL ? DS.recOfL(L) : L; return DS.tierOfL(v > 0 ? Math.round(v) : L); }
 function mapZoneT(id) { var r = DS.zoneRec ? DS.zoneRec(id) : [1, 1]; return [DS.tierOfL(r[0]), DS.tierOfL(r[1])]; }      // 2.2.3: 들판의 권장 단 (잰 표)
