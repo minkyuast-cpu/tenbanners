@@ -157,10 +157,26 @@ module.exports = async function (page, shot, L, X) {
     DS.lineageFlush(function () { window.__fl++; });
     return { due: due, n: m.ttl || m.n, n0: m.n, mid: m.id, house: DS.flagName(ch.cls, s), others: others.map(function (id) { var o = DS.bearer(s, s.chars[id]); return o ? o.id : 0; }) };
   });
+  // 가주에게 가계 기록이 있으면(배우자 · 아이) 원래의 이별 장면과 추도 창이 먼저 뜬다: 그 창들을 눌러 넘긴다 (장례가 뜨거나 흐름이 끝날 때까지)
+  const walk = async () => {
+    for (let i = 0; i < 60; i++) {
+      const st = await ev(() => ({ fun: !!document.querySelector('.ov.funov'), fl: window.__fl, cine: !!document.querySelector('.cine'), story: !!document.querySelector('.ov.story'), rite: !!document.querySelector('.ov.rite') }));
+      if (st.fun || st.fl) return st;
+      if (st.cine) await page.click('.cine').catch(() => {});
+      else if (st.story) await L.skipStory(page, 5);
+      else if (await page.$('.ov.rite #yesHeir')) await page.click('.ov.rite #yesHeir').catch(() => {});
+      else if (await page.$('.ov.rite [data-lgheir]')) await page.click('.ov.rite [data-lgheir]').catch(() => {});
+      else if (await page.$('.ov.rite [data-lgstep="pick"]')) await page.click('.ov.rite [data-lgstep="pick"]').catch(() => {});
+      else { const b = await page.$('.ov .btn.gold, .ov [data-close]'); if (b) await b.click().catch(() => {}); }
+      await sleep(450);
+    }
+    return null;
+  };
   c = await ev(() => { var s = DS.G.save, a = DS.funeralDue(); s.time += 2000; DS.funeralForce = true; s.mercs.forEach(function (m) { delete m.gr; }); return { a: a, b: DS.funeralDue() }; });
   A(c.a && !c.b, 'a 가주 who fell a moment ago is due a funeral; one who fell long ago (or before this version) is not');
   let fh = await fellHead();
   A(fh.due, 'a 가주 fell for good: a funeral is due (' + fh.n + ', ' + fh.house + ')');
+  await walk();
   A(await until(() => !!document.querySelector('.ov.funov'), 5000), 'after the lineage windows the funeral scene opens');
   await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov.funov'), i = DS.funeralInfo(), ps = [].slice.call(o.querySelectorAll('.fu-p')); return { info: i, fl: window.__fl, vis: ps.filter(function (p) { return +getComputedStyle(p).opacity > 0.5; }).length, n: ps.length }; });
@@ -175,7 +191,8 @@ module.exports = async function (page, shot, L, X) {
   console.log('FUNERAL ' + c.rows.join(' ') + ' | 못 온 이: ' + c.outs.join(', ') + ' | ' + c.ep);
   A(c.all && c.vis === c.n && c.pics === c.n && c.dead === 1 && c.sw <= 390 && !c.over && c.btnOk, 'a tap shows everyone at once: ' + c.n + ' portraits, the greyed dead, 「보낸다」 on screen, fits 390px (list scroll ' + c.scroll + 'px)');
   A(/장례/.test(c.txt) && c.txt.indexOf(fh.n) >= 0 && c.txt.indexOf(fh.house + '의 가주') >= 0 && /마지막 말/.test(c.txt) && /먼저 간다/.test(c.txt) && /장례에 온 이/.test(c.txt) && /오지 못한 이/.test(c.txt) && /묘비에 새긴 말/.test(c.txt) && !BAD.test(c.txt), 'funeral text: name, house, last words, attendees, absentees, epitaph 「' + c.ep + '」');
-  A(/\((맹주|뒤를 이은 가주)\)/.test(c.rows[0]) && c.rows.slice(1).every(r => /\((.+ 가문 가주|맹주)\)/.test(r)) && c.rows.every(r => /「.{2,}」/.test(r)) && c.outs.every(o => /먼 싸움터|다쳐서|비어 있다/.test(o)), 'the 맹주 comes first, then close heads of houses, each with a line; absentees have a reason');
+  const iL = c.rows.findIndex(r => /\((맹주|뒤를 이은 가주)\)/.test(r)), iH = c.rows.findIndex(r => /가문 가주\)/.test(r));      // 가족(배우자 · 아이)이 있으면 가족이 맨 앞에 온다: 맹주는 다른 가문 가주보다 앞
+  A(iL >= 0 && (iH < 0 || iL < iH) && c.rows.every(r => /\(.+\)/.test(r)) && c.rows.every(r => /「.{2,}」/.test(r)) && c.outs.every(o => /먼 싸움터|다쳐서|비어 있다/.test(o)), 'the 맹주 comes first, then close heads of houses, each with a line; absentees have a reason');
   await quietToast(); await shot('funeral_head');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov.funov'), btn = o.querySelector('[data-close]').getBoundingClientRect(), over = [].slice.call(o.querySelectorAll('.fu-in *')).filter(function (e) { var b = e.getBoundingClientRect(); return b.width > 0 && (b.right > innerWidth + 0.5 || b.left < -0.5); }).length, h = o.querySelector('.fu-n').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, over: over, btnOk: btn.bottom <= innerHeight && btn.top >= 0, nameOk: h.top >= 0 && h.bottom <= btn.top }; });
@@ -199,11 +216,11 @@ module.exports = async function (page, shot, L, X) {
   await ev(() => DS.ui.closeAll());
   // 조용한 시험 · 연출 끔: 장면 없이 기록만
   await ev(() => { DS.funeralForce = false; });
-  fh = await fellHead(); await sleep(900);
+  fh = await fellHead(); await sleep(900); await walk(); await sleep(300);
   c = await ev(a => { var s = DS.G.save, f = s.fallen.filter(function (x) { return x.id === a.mid && x.f; })[0]; return { ov: !!document.querySelector('.ov.funov'), fl: window.__fl, fn: !!(f && f.fn && f.fn.in.length) }; }, fh);
   A(!c.ov && c.fl === 1 && c.fn, 'quiet test run: no scene, the flow continues at once, the record is still kept');
   await ev(() => { DS.funeralForce = true; DS.G.save.opt.cine = 'off'; });
-  fh = await fellHead(); await sleep(900);
+  fh = await fellHead(); await sleep(900); await walk(); await sleep(300);
   c = await ev(a => { var s = DS.G.save, f = s.fallen.filter(function (x) { return x.id === a.mid && x.f; })[0]; return { ov: !!document.querySelector('.ov.funov'), fl: window.__fl, fn: !!(f && f.fn) }; }, fh);
   A(!c.ov && c.fl === 1 && c.fn, '「사건 연출: 끔」: no scene, record kept');
   c = await ev(() => { var G = DS.G; G.stand = { on: 1 }; var a = DS.funeralDue(), w = DS.funeralWrap(null, false); G.stand = null; return { a: a, w: w === null }; });
