@@ -187,6 +187,7 @@ module.exports = async function (page, shot, L) {
   A(c.dis && /이미 받았다/.test(c.t) && c.ok, 'the same lord gives no second gift; a tip comes from the fixed list: ' + c.tip);
   await page.click('#vzClose'); await sleep(500);
   // 겨루기: 같은 틀 · 점수도 보상도 없다
+  await ev(() => { window.__vzc = DS.VISIT.chance; DS.VISIT.chance = 0; });      // 세운 길손은 마지막 들른 때를 적지 않는다: 돌아올 때 새 길손이 뽑히지 않게
   const wk0 = await ev(() => JSON.stringify(DS.G.save.wk) + JSON.stringify(DS.G.save.items) + DS.G.save.gold);
   await ev(() => { const v = DS.visitPool(DS.G.save).filter(x => x.name === '도윤')[0]; DS.visitForce(v); DS.G.zone = null; DS.enterZone(DS.G.save.town); DS.ui.closeAll(); const p = DS.G.zone.pois.filter(q => q.kind === 'visit')[0]; DS.visitOpen(p).querySelector('[data-vzdo="spar"]').click(); });
   await sleep(1500);
@@ -203,6 +204,7 @@ module.exports = async function (page, shot, L) {
   await page.click('#wkBack'); await sleep(1500); await L.closeAll(page);
   c = await ev(() => ({ same: JSON.stringify(DS.G.save.wk) + JSON.stringify(DS.G.save.items) + DS.G.save.gold, real: DS.G.save === window.__real, poi: DS.G.zone.pois.filter(q => q.kind === 'visit').length, town: !!DS.G.zone.town }));
   A(c.same === wk0 && c.real && !c.poi && c.town, 'sparring changes nothing in the save (no score, no reward) and the visitor is gone afterwards');
+  await ev(() => { DS.VISIT.chance = window.__vzc; });
   // ── 6. 설정의 끄기 하나 ──
   await ev(() => { DS.ui.closeAll(); DS.openMenu('opt'); }); await sleep(800);
   await ev(() => { const b = document.querySelector('[data-vz="sw"]'); b.scrollIntoView({ block: 'center' }); }); await sleep(300);
