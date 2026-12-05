@@ -54,17 +54,17 @@ DS.FIELD = {
 // 지역마다 하나 (이름은 짧고, 칭호는 그 땅의 주인답게). like = 바탕 몹, sprite·pal = 큰 몸(시나리오 보스와 겹치지 않는 조합)
 DS.FIELD_BOSS = {
   dawn:   { name: '늑대왕 외눈',     title: '은퇴를 못 한 들판의 우두머리',   like: 'wolf',       k: 0.85, sprite: 'b_beast',   pal: 'stone',    skills: ['b_charge', 'b_pounce', 'b_howl'],
-            say: '— 한쪽 눈으로 오래 본다. 후계는 아직 못 정했다.', last: '— 들판 끝을 향해 운다. 어린 늑대가 받아 운다.' },
+            say: '(한쪽 눈으로 오래 본다. 후계는 아직 못 정했다.)', last: '(들판 끝을 향해 운다. 어린 늑대가 받아 운다.)' },
   windy:  { name: '바위뿔 쿠르간',   title: '바람재의 냄새 감별사',     like: 'orc',        k: 1.1, sprite: 'b_brute',   pal: 'hunter',   skills: ['b_quake', 'b_boulder', 'e_smash'],
             say: '바람이 너희 냄새를 실어 왔다. 좀 씻고 다녀라.', last: '바람이… 멎는군.' },
   stone:  { name: '돌파수 무쇠눈',   title: '돌마루 고원의 만년 파수꾼', like: 'golem',   k: 1.0, mul: { hp: 3.0, atk: 1.3, def: 1.0, res: 1.3 }, sprite: 'b_brute',   pal: 'stone',    skills: ['b_boulder', 'b_quake', 'b_harden'],
-            say: '— 이끼 낀 눈이 붉게 켜진다. 교대는 오지 않았다.', last: '— 돌 눈의 불이 천천히 꺼진다. 퇴근이다.' },
+            say: '(이끼 낀 눈이 붉게 켜진다. 교대는 오지 않았다.)', last: '(돌 눈의 불이 천천히 꺼진다. 퇴근이다.)' },
   coast:  { name: '갯구렁 검은비늘', title: '물때만 보고 산 터줏대감',       like: 'lizard',     k: 1.3, sprite: 'b_serpent', pal: 'reaper',   skills: ['b_tide', 'b_venom', 'e_smash'],
-            say: '— 썰물 소리에 섞여 비늘이 긁힌다.', last: '— 검은 비늘이 물로 미끄러져 돌아간다.' },
+            say: '(썰물 소리에 섞여 비늘이 긁힌다.)', last: '(검은 비늘이 물로 미끄러져 돌아간다.)' },
   isle:   { name: '섬지기 이끼바위', title: '예약 손님만 받는 섬지기',   like: 'golem',      k: 1.1, mul: { hp: 3.0, atk: 1.3, def: 1.0, res: 1.3 }, sprite: 'b_brute',   pal: 'jade',     skills: ['b_quake', 'b_boulder', 'e_smash'],
             say: '섬은… 예약 손님만 받는다.', last: '섬을… 부탁한다. 인수인계는… 이게 다다.' },
   desert: { name: '모래귀 붉은집게', title: '붉은 모래 밑에 세 든 것',   like: 'scorpion',   k: 1.25, sprite: 'b_beast',   pal: 'manti',    skills: ['b_spikes', 'b_charge', 'b_pounce'],
-            say: '— 발밑의 모래가 들썩인다.', last: '— 집게를 모래에 박은 채 굳는다.' },
+            say: '(발밑의 모래가 들썩인다.)', last: '(집게를 모래에 박은 채 굳는다.)' },
   mire:   { name: '검은물',           title: '수렁 분실물 보관 담당',         like: 'ghost',      k: 1.1, mul: { hp: 3.0, atk: 1.3, def: 1.2, res: 1.1 }, sprite: 'b_brute',   pal: 'specter',  skills: ['b_dark', 'b_scythe', 'e_drain'],
             say: '여기 빠진 것은 다 내 것이다. 분실물은 안 돌려준다.', last: '물이… 맑아지는구나.' },
   spire:  { name: '잿날개 사냥꾼',   title: '첨탑이 뽑은 이달의 사냥꾼',       like: 'demon',      k: 1.1, sprite: 'b_demon',   pal: 'mephisto', skills: ['b_cross', 'b_dark', 'e_smash'],
@@ -72,7 +72,7 @@ DS.FIELD_BOSS = {
   ash:    { name: '숯불 군주 바하르', title: '잿빛 변경의 마지막 불씨지기',      like: 'salamander', k: 1.3, sprite: 'b_lord',    pal: 'lava',     skills: ['b_erupt', 'b_quake', 'b_breath'],
             say: '재 위에 발자국을 남긴 자, 누구냐.', last: '불씨는… 남는다.' },
   end:    { name: '재날개',           title: '정년이 지나도 맴도는 늙은 용', like: 'demon',      k: 1.6, sprite: 'b_dragon',  pal: 'plague',   skills: ['b_meteor', 'b_breath', 'b_dark'],
-            say: '— 날갯짓 한 번에 재가 하늘을 덮는다.', last: '— 마지막 숨이 재가 되어 흩어진다.' }
+            say: '(날갯짓 한 번에 재가 하늘을 덮는다.)', last: '(마지막 숨이 재가 되어 흩어진다.)' }
 };
 // 외침 (전투 대사 설정을 따른다). 2.4.1: 2.4 의 말투로 — 급한 자리라 짧게, 물러날 때의 말은 진지하게
 DS.FIELD_SAY = {
@@ -148,7 +148,7 @@ DS.fieldAuto = function (F) {
     if (!F_.webdriver && typeof navigator !== 'undefined' && navigator.webdriver) return false;
   }
   if (s.opt && s.opt.fev === false) return false;
-  if (!(s.cleared && s.cleared[F_.minScn])) return false;
+  if (!(s.cleared && (s.cleared[F_.minScn] || Object.keys(s.cleared).filter(function (k) { return s.cleared[k]; }).length >= F_.minScn))) return false;      // 2.14.0: 2번을 건너뛰어도 두 판을 끝냈으면
   if (DS.egPassOn && DS.egPassOn(s)) return false;
   return true;
 };

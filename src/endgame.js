@@ -77,7 +77,7 @@ DS.egFix = function (s) {
   return s;
 };
 function E(s) { if (!s.eg || typeof s.eg !== 'object') DS.egFix(s); return s.eg; }
-DS.egOn = function (s) { return !!(s && s.cleared && s.cleared[DS.EG.last]); };      // 맺음을 보았는가
+DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 30번만으로는 모른다)
 DS.egActive = function (s) { return DS.egOn(s) && !!(s.eg && s.eg.on); };      // 장이 진행 중인가
 DS.egGen = function (s) { return s && s.eg ? s.eg.gen || 1 : 1; };
 DS.egDone = function (s) { if (!DS.egActive(s)) return 0; var n = 0; for (var k in s.eg.c) if (s.eg.c[k]) n++; return n; };      // 이 장에서 깬 수
@@ -214,7 +214,7 @@ DS.egLock = function (sc, s) {
 // ── 장을 연다 ──
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
-  if (!DS.egOn(s)) return { ok: false, why: '30번 엔딩을 본 뒤에 열린다' };
+  if (!(s.cleared && s.cleared[DS.EG.last])) return { ok: false, why: '30번 엔딩을 본 뒤에 열린다' };
   if (DS.SCENARIOS.some(function (c) { return !s.cleared[c.id]; })) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 30번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
@@ -292,7 +292,7 @@ DS.egYear = function (s) {
     if (!ev) return;
     if (ev.t === 'adult' && ev.sb) { ps.na++; out.push({ k: 'adult', t: lines('pass.line.adultSb', { a: nm(s, ev.a) }) }); }      // 2.2.1: 옛 맹주 가문의 아이는 막사로
     else if (ev.t === 'adult') { adults.push(nm(s, ev.a)); ps.na++; }
-    else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', t: ['✦ 아이가 태어났다 — ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
+    else if (ev.t === 'birth') { ps.nb2 = (ps.nb2 || 0) + 1; var bn = nm(s, ev.a); out.push({ k: 'birth', t: ['✦ 아이가 태어났다: ' + bn + '.'] }); }      // ⑲ 스무 해 안에서도 아이가 태어난다
     else if (ev.t === 'adultWait') out.push({ k: 'wait', t: lines('pass.line.wait', { a: nm(s, ev.a) }) });
     else if (ev.t === 'elder' && ev.a && !ev.again) out.push({ k: 'elder', t: lines('pass.line.elder', { a: nm(s, ev.a) }) });
     else if (ev.t === 'death') {

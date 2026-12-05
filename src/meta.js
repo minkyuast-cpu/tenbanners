@@ -767,7 +767,7 @@ DS.enemySpec = function (type, L, o) {
   var AU = (B && B.aura) || (!B && e.aura); if (AU) u.aura = { s: AU.s, r: AU.r || 1, p: AU.p || 0, dur: AU.dur || 3 };
   if (!B && e.split) u.split = { type: e.split.type, n: e.split.n || 2, dL: e.split.dL || 1, hp: e.split.hp || 1 };
   if (!B && e.pri) u.pri = e.pri;
-  if (!B && o.zone && o.save && o.save.cleared && o.save.cleared[DS.KGOLD.from]) u.gold = Math.round(u.gold * DS.killGoldLow(o.save, L) * (DS.KGOLD.zone[o.zone] || 1));      // 들판 적만 (시나리오 적은 o.save 가 없다)
+  if (!B && o.zone && o.save && o.save.cleared && (o.save.cleared[DS.KGOLD.from] || o.save.crest)) u.gold = Math.round(u.gold * DS.killGoldLow(o.save, L) * (DS.KGOLD.zone[o.zone] || 1));      // 들판 적만 (시나리오 적은 o.save 가 없다)
   if (o.x != null) { u.x = o.x; u.y = o.y; }
   if (o.grp != null) u.grp = o.grp;
   return u;
@@ -1142,7 +1142,7 @@ DS.pitFarm = function (save) { var pl = DS.partyL(save) - DS.REC.farm, nx = DS.p
 // save.bty = { list: [현상금…], n: 달성 수, seq: 다음 번호 }. 현상금 = { id, k: 'hunt'|'elite'|'sweep', z: 지역, t: 적 종류, n: 필요 수, c: 센 수, L, r: 보상 {…}, … }
 // 진행은 처치마다(loot.js 의 DS.rollDrop 이 DS.bountyHit 을 부른다) — 화면·봇이 이미 처치마다 rollDrop 을 부르므로 따로 훅이 필요 없다.
 function hasOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
-function btyOn(save) { return !!(save && DS.BTY.mul > 0 && save.cleared && save.cleared[DS.BTY.from]); }
+function btyOn(save) { return !!(save && DS.BTY.mul > 0 && save.cleared && (save.cleared[DS.BTY.from] || save.crest)); }      // 2.14.0: 깃대가 있으면 20번을 다시 안 깨도 (대가 끊긴 뒤 순서 없이 걸을 때)
 function btxt(k, f) { var L = DS.LORE && DS.LORE.bounty && DS.LORE.bounty[k]; return (L && typeof L[f] === 'string' && L[f]) || ''; }      // 2.4.1: 글은 lore.js 한 곳에만 (가려져 쓰이지 않던 data.js 의 옛 기본 글을 걷었다)
 function fill(t, b) { return String(t).replace(/\{zone\}/g, (DS.ZONES && DS.ZONES[b.z] && DS.ZONES[b.z].name) || b.z).replace(/\{mob\}/g, (DS.ENEMIES[b.t] || {}).name || '적').replace(/\{n\}/g, b.n).replace(/\{name\}/g, b.name || ''); }
 // 갈 수 있는 필드(가 본 곳)를 부대 평균 레벨에 가까운 쪽으로 고른다
@@ -1268,7 +1268,7 @@ DS.enemySpec = function (type, L, o) {
   if (!sv || !zone || !sv.bty || !btyOn(sv)) return u;
   var b = sv.bty.list.filter(function (x) { return x.k === 'elite' && x.z === zone && x.g === o.grp; })[0];
   if (!b) return u;
-  var key = zone + ':' + b.id, i = (eliteN[key] = (eliteN[key] || 0) + 1) - 1, E = DS.BTY.elite, M = i % (b.gn || 1) === 0 ? E.boss : E.crew;
+  var key = zone + ':' + b.id, i = (eliteN[key] = (eliteN[key] || 0) + 1) - 1, E = DS.BTY.elite, M = (o.gi != null ? o.gi === 0 : i % (b.gn || 1) === 0) ? E.boss : E.crew;      // 2.14.0: 불어난 무리에서도 우두머리는 하나 (예전엔 열세 유닛이면 셋)
   u.hp = u.mhp = Math.round(u.hp * M.hp); u.atk = Math.round(u.atk * M.atk); u.mag = Math.round(u.mag * M.atk);
   if (M.def) { u.def = Math.round(u.def * M.def); u.res = Math.round(u.res * (M.res || M.def)); }
   u.gold = Math.round(u.gold * M.gold);

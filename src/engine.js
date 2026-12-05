@@ -162,7 +162,7 @@ P.add = function (s) {
 P.spawnGroup = function (g) {
   g.alive = 0; g.deadAt = null;
   for (var i = 0; i < g.list.length; i++) {
-    var s = this.mk(g.list[i], { x: g.x, y: g.y, grp: g.id, L: g.L });
+    var s = this.mk(g.list[i], { x: g.x, y: g.y, grp: g.id, L: g.L, gi: i });      // gi: 무리 안의 차례 (현상 수배의 우두머리는 첫째 하나)
     s.hx = g.x; s.hy = g.y; if (g.ek) { s.ek = g.ek; s.gk = g.gk; s.dk = g.dk; }
     if (this.add(s)) g.alive++;
   }

@@ -41,8 +41,8 @@ DS.LIN_LOSS = {};      // 4.0: 후계 레벨 손실·먼 친척·되찾기 2배�
 DS.LIN_BOND = 3;        // 함께 이긴 시나리오 몇 판마다 아이가 태어나나
 DS.LIN_KIDS = 3;        // 한 집(지휘관)의 살아 있는 혈육 아이 최대
 DS.LIN_MOOD = {
-  grief: { name: '비탄', v: 0.9, n: 2, desc: '가족을 잃은 슬픔 — 공격, 마공 −10%' },
-  will:  { name: '유지(遺志)', v: 1.1, n: 2, desc: '떠난 이의 뜻을 잇는다 — 공격, 마공 +10%' }
+  grief: { name: '비탄', v: 0.9, n: 2, desc: '가족을 잃은 슬픔. 공격, 마공 −10%' },
+  will:  { name: '유지(遺志)', v: 1.1, n: 2, desc: '떠난 이의 뜻을 잇는다. 공격, 마공 +10%' }
 };
 DS.COFFIN_MAX = 10;
 // 3.3.0: 1만 골드 확정 부활(DS.revive·reviveCond·REVIVE_COST)은 없앴다. 관에서 나오는 길은 「다시 부름」(DS.egReturn — 다음 세대의 장, 스무 해 끝 새벽)과 [묻는다](DS.linBury) 둘이다.

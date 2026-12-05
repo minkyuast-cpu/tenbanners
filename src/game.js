@@ -146,11 +146,12 @@ function load() { return DS.Save.load(); }
 // 지금 체력·마나를 저장 쪽에 적어 둔다 (지역을 옮기거나 시나리오에 들어가도 이어지도록)
 function syncVitals() {
   var s = G.save, sim = G.sim; if (!s || !sim) return;
-  if (sim.mode === 'zone') G.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을 · 시나리오에서 오면 가득)
-  else G.gk = null;
+  var gkOn = sim.mode === 'zone';
+  if (gkOn) G.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을에서 오면 가득)
+  else if (sim.mode === 'town') G.gk = null;      // 2.14.0: 시나리오 · 갱도에 들어갔다 나와도 들판의 값 그대로 (들어갔다 물러나 가득 채우던 것)
   sim.units.forEach(function (u) {
     if (u.side !== 'ally') return;
-    if (G.gk && !u.dead) G.gk[u.id] = u.gauge;
+    if (gkOn && !u.dead) G.gk[u.id] = u.gauge;
     if (u.role === 'cmd') { var ch = s.chars[u.ch]; if (ch && !u.dead) { var who = vitOf(s, ch); if (who) who.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); ch.mp = u.mmp ? Math.max(0, Math.min(1, u.mp / u.mmp)) : 1; } }      // 4.0: 체력은 사람 것(대장 줄 · 든 부대원), 마나는 깃발 것
     else if (u.role === 'merc' && u.mid) { var m = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (m && !(u.dead && !u.fled)) m.hp = Math.max(0.01, Math.min(1, u.hp / u.mhp)); }
   });
@@ -531,6 +532,7 @@ function npcAlt(z, p) {
 }
 function enterZone(id, from, pos) {
   var z = DS.buildZone(id), s = G.save;
+  if (!z.town) { var wt0 = document.getElementById('wedtip'); if (wt0) wt0.remove(); }      // 혼인 안내 띠는 마을에서만
   syncVitals();
   if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 교회의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
   G.zone = z; G.scn = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
@@ -544,7 +546,7 @@ function enterZone(id, from, pos) {
   z.pois.forEach(function (p) { if (p.t === 'npc' || p.t === 'arena') { block[p.y * z.w + p.x] = 1; var dc = { x: p.x, y: p.y, sprite: p.sprite || 'npc_' + (p.look % 4), flip: p.look % 2 === 1 }; decor.push(dc);
     if (p.t === 'npc' && z.town) { var ax = npcAlt(z, p); p.ax = ax; p.dx = 0; if (ax != null) { dc.ax = ax; dc.poi = p; block[p.y * z.w + ax] = 1; } } } });      // 2.6: 마을 사람은 옆 칸과 제자리를 오간다 (두 칸 모두 막아 겹치지 않게 — view.js drawDecor)      // r39: 연무장 교관(arena.js)도 마을 사람처럼 선다
   var sim = new DS.Sim({ map: z.rows, mode: z.town ? 'town' : 'zone', spawns: spawns, seed: (Date.now() & 0xffff) + 1, inv: s.items, block: block,
-    mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
+    mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, gi: o.gi, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
   G.sim = sim; G.lost = []; if (DS.shadeUI) DS.shadeUI.off();
   var sbS = [];
   if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 교회의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
@@ -574,6 +576,7 @@ DS.enterZone = enterZone;
 // ───────── 시나리오 ─────────
 function startScenario(s) {
   var sv = G.save, me = G.sim.byId[G.sel];
+  var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
   if (DS.stageClear) DS.stageClear(true);
   G.ret = G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;      // 2.2.3: 갱도 층을 잇달아 들어가면 처음 들어온 자리로 돌아간다
@@ -930,13 +933,13 @@ function aimTap(t, u) {
 // 버프·상태 이상과 남은 초: [[종류, 이름, 초], …]
 function fxList(u) {
   var out = [], k, b;
-  for (k in u.buffs) { b = u.buffs[k]; out.push([b.p < 0 ? 'bad' : k, k === 'quick' ? '신속' : (k === 'atk' ? '공격' : k === 'def' ? '방어' : k === 'ctr' ? '되치기' : k) + (b.p < 0 ? '↓' : '↑'), Math.ceil(b.t), k === 'quick' ? '속' : (k === 'atk' ? '공' : k === 'def' ? '방' : k === 'ctr' ? '되' : k) + (b.p < 0 ? '↓' : '↑')]); }
+  for (k in u.buffs) { b = u.buffs[k]; out.push([b.p < 0 ? 'bad' : k, k === 'quick' ? '신속' : (k === 'atk' ? '공격' : k === 'def' ? '방어' : k === 'ctr' ? '되치기' : k === 'shd' ? '보호막' : k) + (k === 'shd' ? '' : b.p < 0 ? '↓' : '↑'), Math.ceil(b.t), k === 'quick' ? '속' : (k === 'atk' ? '공' : k === 'def' ? '방' : k === 'ctr' ? '되' : k === 'shd' ? '막' : k) + (k === 'shd' ? '' : b.p < 0 ? '↓' : '↑')]); }
   if (u.st && typeof u.st === 'object') for (k in u.st) out.push([k, DS.STATUS[k] ? DS.STATUS[k].name : k, Math.ceil(u.st[k].t), k === 'poison' ? '독' : k === 'slow' ? '둔' : (DS.STATUS[k] ? DS.STATUS[k].name : k).charAt(0)]);
   return out;
 }
 function unitLine(u) {
   var fx = fxList(u).map(function (f) { return f[1] + ' ' + f[2] + '초'; }).join(', ');
-  if (u.side === 'enemy') return (u.role === 'boss' ? '보스 ' : '') + u.name + ', ' + lvText(u.L) + ', HP ' + Math.ceil(u.hp) + '/' + u.mhp + (fx ? ', ' + fx : u.info ? ' — ' + u.info : '');
+  if (u.side === 'enemy') return (u.role === 'boss' ? '보스 ' : '') + u.name + ', ' + lvText(u.L) + ', HP ' + Math.ceil(u.hp) + '/' + u.mhp + (fx ? ', ' + fx : u.info ? ', ' + u.info : '');
   return u.name + ', HP ' + Math.ceil(u.hp) + '/' + u.mhp + (fx ? ', ' + fx : '');
 }
 // 2.2.2: 빈 칸을 눌렀을 때, 눌린 자리에서 화면으로 18px(적어도 0.6칸) 안에 선 유닛 — 지도를 멀리 보면 칸이 작아 손가락이 빗맞는다
@@ -1024,10 +1027,11 @@ function npcLine(i) {
 function campPick(sv) {
   var L = DS.LORE, list = L && L.camp; if (!(list instanceof Array)) return null;
   var masters = DS.fuseUnions ? DS.fuseUnions(sv).length : 0;      // 1.0.1: 함께 오른 묶음 수 (자유 합일)
-  var top = 0; for (var k in sv.cleared) if (sv.cleared[k] && +k > top) top = +k;
+  var top = 0, seq = true; for (var k in sv.cleared) if (sv.cleared[k] && +k > top) top = +k;
+  for (var q = 1; q <= top && seq; q++) if (!sv.cleared[q]) seq = false;      // 2.14.0: 번호를 건너뛰며 걷는 저장은 지난 막간을 넘기지 않는다 (순서가 풀려, 늦게 깬 판의 이야기가 사라지던 것)
   for (var i = 0; i < list.length; i++) {
     var c = list[i], w = c && c.when || {}; if (!c || !c.lines || !c.lines.length || sv.seen['camp_' + c.id]) continue;
-    if (w.cleared != null && sv.cleared[w.cleared] && w.cleared < top - 3 && w.fused == null && !w.ended) { sv.seen['camp_' + c.id] = 1; continue; }      // 한참 지난 막간은 본 것으로 (옛 저장에서 지난 이야기가 마을마다 하나씩 밀려 나오던 것 — QA)
+    if (seq && w.cleared != null && sv.cleared[w.cleared] && w.cleared < top - 3 && w.fused == null && !w.ended) { sv.seen['camp_' + c.id] = 1; continue; }      // 한참 지난 막간은 본 것으로 (옛 저장에서 지난 이야기가 마을마다 하나씩 밀려 나오던 것 — QA)
     if (w.cleared != null && !sv.cleared[w.cleared]) continue;
     if (w.L != null && DS.partyL(sv) < w.L) continue;
     if (w.fused != null && w.fused !== false && !(typeof w.fused === 'string' ? masters >= 1 : masters >= (w.fused === true ? 1 : +w.fused))) continue;
@@ -1646,7 +1650,7 @@ DS.huntGo = function (b) {
   if (!b || !DS.ZONES[b.zone]) return;
   G.hunt = { id: b.id }; G.goal = null; updateQuest();
   var q = $('#quest');
-  if (G.zone.id === b.zone) toast('이 지역이다. ' + (b.title || '') + (G.sim && !G.sim.hunt && !G.scn ? '. AUTO 로 사냥하면 빠르다' : ''), 3200);
+  if (G.zone.id === b.zone) toast('이 지역이다. ' + (b.title || '') + (G.sim && !G.sim.hunt && !G.scn ? '. 전체 자동으로 사냥하면 빠르다' : ''), 3200);
   else if (q && q._guide && !G.scn) questGo();
 };
 // 합일까지 (1.0.1: 묶음은 자유 — 7단 Lv10 가문 아무 셋). 조건은 DS.fuseProg 를 읽기만 한다. 셋을 채울 가문이 모자라면 null

@@ -1241,7 +1241,7 @@ function nextLine() {      // 결과 창 맨 아래 한 줄: 이제 무엇을 �
       if (P.can) return P.ok ? '합일할 수 있다. 교회에서 가주 셋을 고른다' : '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대 필요');
       return '8단 합일: 서로 다른 가문의 7단 Lv10 가주 셋 (교회)';
     }
-    return n.tier + '단이 되면 ' + n.id + '. ' + n.name;
+    return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';
   }
   return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';      // 2.6: 「2. 늑대골 초소 (새벽 들판)」
 }

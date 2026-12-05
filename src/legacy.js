@@ -218,8 +218,9 @@ if (nw0) DS.newSave = function (a, b) { var s = nw0(a, b); if (GH0 && DS.GRAND_H
 // 결산 시점: 메인 30번을 처음 깬 때(1대) · 다음 세대의 장을 마친 때
 var ac0 = DS.applyClear;
 if (ac0) DS.applyClear = function (save, s) {
-  var main = s && !s.gen && !s.pit && s.id === DS.SCENARIOS.length && !(save.cleared && save.cleared[s.id]);
+  var first = s && !s.gen && !s.pit && !(save.cleared && save.cleared[s.id]);
   var out = ac0(save, s);
+  var main = first && !DS.SCENARIOS.some(function (c) { return !save.cleared[c.id]; });      // 2.14.0: 30번을 처음 깬 때가 아니라 서른 판을 모두 끝낸 때 (순서가 풀렸다)
   try {
     var L = LG(save);
     if (L.att && s && L.att.id === s.id) delete L.att;

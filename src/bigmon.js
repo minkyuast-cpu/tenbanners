@@ -130,8 +130,8 @@ DS.BIG_BOSSES = Object.keys(BO).filter(function (k) { return BO[k].sz && (BO[k].
 // 이야기 글 (보스 카드 · 마지막 말)
 if (DS.LORE) {
   DS.LORE.boss = DS.LORE.boss || {};
-  DS.LORE.boss.pitGolem = DS.LORE.boss.pitGolem || { title: '갱도 수문장', say: '— 바위 문이 걸어 나온다. 출입증을 본다.', last: '— 무너진 돌 사이로 아랫길이 보인다.' };
-  DS.LORE.boss.pitWorm = DS.LORE.boss.pitWorm || { title: '갱도 밑바닥에 사는 것', say: '— 바닥이 울더니 입이 열린다.', last: '— 긴 몸이 땅속으로 다시 가라앉는다.' };
+  DS.LORE.boss.pitGolem = DS.LORE.boss.pitGolem || { title: '갱도 수문장', say: '(바위 문이 걸어 나온다. 출입증을 본다.)', last: '(무너진 돌 사이로 아랫길이 보인다.)' };
+  DS.LORE.boss.pitWorm = DS.LORE.boss.pitWorm || { title: '갱도 밑바닥에 사는 것', say: '(바닥이 울더니 입이 열린다.)', last: '(긴 몸이 땅속으로 다시 가라앉는다.)' };
   DS.LORE.boss.pitTitan = DS.LORE.boss.pitTitan || { title: '바닥 없는 갱도의 주인', say: '더 내려온 자는… 없었다…', last: '너희가… 처음이다… 다음 놈에게… 일러 줘라…' };
 }
 
