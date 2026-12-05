@@ -277,6 +277,7 @@ V.burst = function (tx, ty, cols, n, o) {
     p.x = tx * 16 + 8 + (Math.random() - 0.5) * (o.spread || 8); p.y = ty * 16 + 8 + (Math.random() - 0.5) * (o.spread || 8);
     p.vx = Math.cos(a) * sp * (o.flat ? 1 : 0.8); p.vy = Math.sin(a) * sp * 0.8 - (o.up || 0); p.g = o.grav == null ? 30 : o.grav;
     p.life = (o.life || 0.45) * (0.6 + Math.random() * 0.6); p.t = 0; p.c = cols[i % cols.length]; p.s = o.size || (Math.random() < 0.4 ? 2 : 1);
+    p.k = partKind(p.c, o, i, this.lite ? 999 : this.parts.length);      // 2.15.0: 알갱이의 모양 (새 그림 모드 · 픽셀 모드 · 가볍게 · 붐빌 때는 0 = 사각형)
     this.parts.push(p);
   }
 };
@@ -1210,6 +1211,10 @@ V.drawDecor = function (g, d) {
   if (d.sprite === 'pole' && this.drawPole) return this.drawPole(g, d);      // 2.6.0: 마을 한가운데의 깃대 (stage.js)
   var cv = DS.spriteCanvas(d.sprite, null, { flip: flip, hd: 1 });
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x * 16 + 4.5, d.y * 16 + 12.5, 7, 0.5); g.fillRect(x * 16 + 3, d.y * 16 + 13, 10, 2); g.fillRect(x * 16 + 4.5, d.y * 16 + 15, 7, 0.5);
+  if (cv.art) {      // 2.15.0 생기: 새 그림의 마을 사람은 발밑을 축으로 숨 쉰다 (두 장짜리 들썩임 대신 · 움직임 줄이기면 가만히)
+    var lw = lwOf(cv), nb = this.calmN ? 0 : hop ? 0.9 * hop : Math.sin(t * 2.2 + d.x * 1.7 + d.y), nw = lw * (1 - 0.015 * nb), nh = lw * (1 + 0.025 * nb);
+    g.drawImage(cv, x * 16 + (lw - nw) / 2, d.y * 16 - 2 - hop + (lw - nh) * 0.96, nw, nh); return;
+  }
   g.drawImage(cv, x * 16, d.y * 16 - 2 - hop + (hop ? 0 : (Math.floor(t * 1.4 + d.x * 0.37) & 1) ? -1 : 0), lwOf(cv), lwOf(cv));
 };
 // 2.6 계절이 바뀌면(들판 · 마을에서, 싸움 밖일 때) 지도를 그 계절 빛깔로 다시 굽고 공기도 바꾼다
@@ -1646,20 +1651,24 @@ V.drawUnit = function (g, v) {
   else { g.fillRect(px + 4.5, py + 12.5, 7, 0.5); g.fillRect(px + 3, py + 13, 10, 2); g.fillRect(px + 4.5, py + 15, 7, 0.5); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(px + 5, py + 13.5, 6, 1); }      // r4 hd: 반 픽셀로 둥근 그림자, 발밑은 한 단계 짙게
   if (boss && dq < 0) {      // 보스: 발밑의 색 원 + 도는 기운 (r8: 원 그림자를 깔아 난전에서도 자리가 보이게, 붉은 땅에서는 금빛)
     var bcol = this.hot ? '#ffd75e' : '#ff4d6d';
+    if (artNew()) { g.globalAlpha = v.alpha * (this.calmN ? 0.9 : 0.8 + 0.15 * Math.sin(t * 3)); decalDraw(g, 'boss', bcol, px + 8, py + 14.5, 15.5, 5.8); bossTeeth(g, bcol, px + 8, py + 14.5, 15.5, 5.8, this.calmN ? 0 : t * 0.5); } else {      // 2.15.0: 룬 고리 한 장 + 천천히 도는 이빨 (점 서른 개 대신)
     g.fillStyle = bcol; g.globalAlpha = v.alpha * (0.2 + 0.07 * Math.sin(t * 3));
     g.fillRect(px - 2, py + 11, 20, 1); g.fillRect(px - 5, py + 12, 26, 1); g.fillRect(px - 6, py + 13, 28, 3); g.fillRect(px - 5, py + 16, 26, 1); g.fillRect(px - 2, py + 17, 20, 1);
     g.globalAlpha = v.alpha * 0.75; g.fillRect(px - 2, py + 10.5, 20, 0.5); g.fillRect(px - 2, py + 18, 20, 0.5); g.fillRect(px - 7, py + 13, 0.5, 3); g.fillRect(px + 22.5, py + 13, 0.5, 3);
     g.fillRect(px - 5, py + 11.5, 3, 0.5); g.fillRect(px + 18, py + 11.5, 3, 0.5); g.fillRect(px - 5, py + 17, 3, 0.5); g.fillRect(px + 18, py + 17, 3, 0.5); g.fillRect(px - 6, py + 12.5, 1, 0.5); g.fillRect(px + 21, py + 12.5, 1, 0.5); g.fillRect(px - 6, py + 16, 1, 0.5); g.fillRect(px + 21, py + 16, 1, 0.5);
     for (var bi = 0; bi < 10; bi++) { var ba = t * 1.4 + bi * 0.6283; g.globalAlpha = v.alpha * (0.4 + 0.3 * Math.sin(t * 4 + bi)); g.fillRect(Math.round(px + 8 + Math.cos(ba) * 13), Math.round(py + 14 + Math.sin(ba) * 4), bi % 3 ? 1 : 2, 1); }
+    }
     g.globalAlpha = v.alpha;
   }
   var bp = Math.sin(t * 5) > 0 ? 1 : 0;      // 고른 유닛·노린 적의 테두리가 숨 쉬듯 벌어졌다 오므라든다
   // r26: 고른 유닛 = 발밑에 숨 쉬는 금빛 점 고리 (겨누는 동안만 테두리도) · 노린 적 = 도는 붉은 조준 꺾쇠 + 머리 위 작은 ▼
   if (u.id === this.sel && dq < 0) {
     var rs = this.calmN ? 1 : 1 + 0.07 * Math.sin(t * 5), rx = (big ? 12 : 7.5) * rs, ry = (big ? 4 : 3) * rs, sa0 = this.calmN ? 0 : t * 1.4;
+    if (artNew()) { g.globalAlpha = v.alpha * (0.86 + 2 * (rs - 1)); decalDraw(g, 'sel', '#f6cf57', px + 8, py + 14, big ? 12.8 : 8.3, big ? 4.5 : 3.5); g.globalAlpha = v.alpha; } else {      // 2.15.0: 금빛 고리 한 장 (점 열여덟 개 대신 · 크기는 그대로 두고 밝기로 숨 쉰다)
     g.fillStyle = '#1b1626'; g.globalAlpha = v.alpha * 0.5; g.fillRect(px + 8 - rx, py + 14 + ry, rx * 2, 0.5);
     g.fillStyle = '#f6cf57';
     for (var si = 0; si < 18; si++) { var sa = si / 18 * 6.2832 + sa0; g.globalAlpha = v.alpha * (si % 3 ? 0.55 : 1); g.fillRect(Math.round((px + 8 + Math.cos(sa) * rx) * 2) / 2 - 0.5, Math.round((py + 14 + Math.sin(sa) * ry) * 2) / 2 - 0.25, si % 3 ? 1 : 1.5, si % 3 ? 0.5 : 1); }
+    }
     g.globalAlpha = v.alpha;
     if (this.aim) bracket(g, px - 1 - bp, py - 1 - bp, 18 + bp * 2, 18 + bp * 2, '#f6cf57', 5);
   }
@@ -1667,6 +1676,7 @@ V.drawUnit = function (g, v) {
   if (cmd && (bearer || u.id === this.sel)) { g.fillStyle = u.id === this.sel ? '#f6cf57' : '#5fc4d6'; g.fillRect(px + 4, py + 15, 8, 1); }
   else if (merc && big && u.grade >= 3 && dq < 0) {      // 큰 용병(희귀 이상): 발밑에 등급색 타원 — 영웅은 숨 쉬고, 전설은 빛이 돈다
     var gc = DS.GRADES[u.grade].col, ga, gi;
+    if (artNew()) { g.globalAlpha = v.alpha * (u.grade >= 4 ? 0.6 + 0.25 * Math.sin(t * 4 + v.bob) : 0.55); decalDraw(g, 'grade', gc, px + 8, py + 14, 12.5, 3.8); if (u.grade >= 5) { g.globalAlpha = v.alpha; g.fillStyle = '#ffffff'; orbitDots(g, px + 8, py + 14, 12.3, 3.74, t * 2.2, 1, 1.1); orbitDots(g, px + 8, py + 14, 12.3, 3.74, t * 2.2 - 0.2, 1, 0.7); } } else      // 2.15.0: 등급 빛깔 고리 한 장 (전설은 고리를 도는 흰 빛)
     for (gi = 0; gi < 20; gi++) {
       ga = gi / 20 * 6.2832; g.globalAlpha = v.alpha * (u.grade >= 4 ? 0.45 + 0.25 * Math.sin(t * 4 + v.bob) : 0.4);
       if (u.grade >= 5 && Math.abs(((gi / 20 - t * 0.35) % 1 + 1) % 1 - 0.5) < 0.1) { g.globalAlpha = v.alpha; g.fillStyle = '#ffffff'; } else g.fillStyle = gc;
@@ -1675,6 +1685,7 @@ V.drawUnit = function (g, v) {
     g.globalAlpha = v.alpha;
   }
   else if (u.elite != null && u.side === 'enemy' && dq < 0) {      // 정예 우두머리: 발밑을 도는 금빛·주황 기운
+    if (artNew()) { g.globalAlpha = v.alpha * (this.calmN ? 0.9 : 0.75 + 0.2 * Math.sin(t * 5)); decalDraw(g, 'elite', '#f6cf57', px + 8, py + 14, big ? 13.5 : 9.5, 3.4); } else      // 2.15.0: 끊긴 금빛 고리 한 장
     for (var ei2 = 0; ei2 < 12; ei2++) { var ea2 = t * 1.8 + ei2 * 0.5236; g.globalAlpha = v.alpha * (0.45 + 0.35 * Math.sin(t * 5 + ei2)); g.fillStyle = ei2 % 3 ? '#ff9a3c' : '#f6cf57'; g.fillRect(Math.round(px + 8 + Math.cos(ea2) * (big ? 13 : 9)), Math.round(py + 14 + Math.sin(ea2) * 3), ei2 % 4 ? 1 : 2, 1); }
     g.globalAlpha = v.alpha;
   }
@@ -1693,12 +1704,14 @@ V.drawUnit = function (g, v) {
   if (pose) { step = 0; } curPose = pose;
   var CE = this.cer && this.cer[u.id], cp = CE && CE.c && dq < 0 && !white ? cerPose(CE.c) : null, cpOn = !!(cp && (cp.sc < 0.999 || cp.glow > 0.01)), cflip = (u.face < 0) !== !!(cp && cp.sc < 0);      // r16 fx: 오름 연출 중의 몸 (돌기·빛·옛 모습)
   if (cp) { if (cp.old) spn = cp.old; bob -= cp.lift; if (cp.sc < 0.999) { step = 0; lean = 0; } }
-  var cv = DS.spriteCanvas(spn, sp[1], { flip: cflip, tint: white ? '#ffffff' : null, hd: 1, step: step, pose: pose, rim: !white && this.hot && u.side === 'enemy' ? 'e' : undefined });      // r8: 붉은·보랏빛 땅의 적은 밝은 윗 테
+  var cv = DS.spriteCanvas(spn, sp[1], { flip: cflip, tint: white ? '#ffffff' : null, hd: 1, step: step, pose: pose, rim: !white && u.side === 'enemy' ? (this.hot ? 'e' : DARK[this.theme] && DS.ART === 'new' ? 'd' : undefined) : undefined });      // r8: 붉은·보랏빛 땅의 적은 밝은 윗 테
   if (v.cast && dq < 0) {      // r7 시전: 발밑에 도는 작은 마법진, 몸이 반 픽셀 떠오른다
     var cf = v.cast.t, ca = v.alpha * (cf < 0.2 ? cf / 0.2 : 1 - (cf - 0.2) / 0.8), cr = big ? 12 : 8, ci;
     g.fillStyle = v.cast.c;
+    if (artNew()) { g.globalAlpha = ca; decalDraw(g, 'cast', v.cast.c, px + 8, py + 14, cr + 0.5, (cr + 0.5) * 0.37); g.fillStyle = '#ffffff'; orbitDots(g, px + 8, py + 14, cr + 0.5, (cr + 0.5) * 0.37, t * 5, 3, 0.7); } else {      // 2.15.0: 마법진 한 장 + 도는 빛 셋
     for (ci = 0; ci < 16; ci++) { var cang = ci / 16 * 6.2832 + t * 5; g.globalAlpha = ca * (ci % 2 ? 0.55 : 0.95); g.fillRect(px + 8 + Math.cos(cang) * cr - 0.25, py + 14 + Math.sin(cang) * cr * 0.35 - 0.25, ci % 4 ? 0.5 : 1, 0.5); }
     g.globalAlpha = ca * 0.7; g.fillRect(px + 8 - cr * 0.5, py + 14, cr, 0.5);
+    }
     g.globalAlpha = v.alpha; bob -= Math.sin(Math.min(1, cf) * Math.PI) * 1;
   }
   if (bearer && !byBoss(this, v, 1.6)) {      // r11: 깃발을 든 사람은 등에 깃발 — 병과 색 바탕에 가문 문장, 마스터(8단~)는 금테 큰 깃발 (보스 곁에서는 접는다). 따르는 이는 깃발 없이
@@ -1714,11 +1727,13 @@ V.drawUnit = function (g, v) {
     if (u.hero) { g.fillStyle = '#fff6d0'; g.fillRect(fx0, fy0 - 1, 1, 1); }
   }
   var en = cmd ? (u.enh || 0) : 0, EF = DS.ENH_FX[DS.enhStep(en)] || null, sX = Math.round(px + lx), sY = Math.round(py - 2 + ly + bob);
+  var live = !!(cv && cv.art) && !this.calmN && dq < 0 && !cpOn;      // 2.15.0 생기: 새 그림은 발밑을 축으로 숨 쉬고(이어지는 움직임), 내려앉을 때 눌리고, 내디딜 때 늘어난다 (움직임 줄이기면 끈다). 몸에 붙는 윤곽 · 무기 빛도 같이 움직이게 변환으로 감싼다 — 막대 · 표식은 그 밖
+  if (live) { liveOf(v, t, fly, boss); g.save(); g.transform(LVX, 0, 0, LVY, (px + lx + 8) * (1 - LVX), (py + ly + bob + 14) * (1 - LVY)); }
   if (EF && dq < 0 && !white && !big && !merc && !cpOn) enhBack(g, v, u, EF, Math.min(10, en), sX, sY, spn, u.face < 0, step, t);
-  var breath = v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
+  var breath = !(cv && cv.art) && v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
   if ((u.elite != null || u.gp) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
     var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: u.elite != null ? '#ff9a3c' : '#ffd84a', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
-    g.globalAlpha = v.alpha * (0.4 + 0.25 * Math.sin(t * 4)); g.drawImage(ec2, ex2 - 1, ey2, ew2, ew2); g.drawImage(ec2, ex2 + 1, ey2, ew2, ew2); g.drawImage(ec2, ex2, ey2 - 1, ew2, ew2); g.drawImage(ec2, ex2, ey2 + 1, ew2, ew2); g.globalAlpha = v.alpha;
+    g.globalAlpha = v.alpha * (0.4 + 0.25 * Math.sin(t * 4)); if (ec2.art) g.drawImage(rimOf(ec2), ex2 - 1, ey2 - 1, ew2 + 2, ew2 + 2); else { g.drawImage(ec2, ex2 - 1, ey2, ew2, ew2); g.drawImage(ec2, ex2 + 1, ey2, ew2, ew2); g.drawImage(ec2, ex2, ey2 - 1, ew2, ew2); g.drawImage(ec2, ex2, ey2 + 1, ew2, ew2); } g.globalAlpha = v.alpha;      // 2.15.0: 새 그림은 미리 부풀린 테 한 장
   }
   var sq = dq >= 0.3 && !boss ? 1 - (dq - 0.3) / 0.7 * 0.8 : 1;
   if (big) {
@@ -1726,7 +1741,9 @@ V.drawUnit = function (g, v) {
     if (merc && u.grade >= 4 && dq < 0 && !white) {      // 영웅·전설 큰 용병: 등급색 윤곽이 은은히 빛난다
       var oc = DS.spriteCanvas(sp[0], sp[1], { flip: u.face < 0, tint: DS.GRADES[u.grade].col, hd: 1, step: step, pose: pose });
       g.globalAlpha = v.alpha * (0.35 + 0.2 * Math.sin(t * 3 + v.bob));
+      if (oc.art) g.drawImage(rimOf(oc), bx0 - 1, by0 - 1, 24 * bs + 2, 24 * bs + 2); else {
       blit(g, oc, bx0 - 1, by0, 24 * bs, 24 * bs, breath, sq); blit(g, oc, bx0 + 1, by0, 24 * bs, 24 * bs, breath, sq); blit(g, oc, bx0, by0 - 1, 24 * bs, 24 * bs, breath, sq); blit(g, oc, bx0, by0 + 1, 24 * bs, 24 * bs, breath, sq);
+      }
       g.globalAlpha = v.alpha;
     }
     if (cpOn) cerBody(g, cv, bx0, by0, 24 * bs, cp, spn, sp[1], cflip, step, pose, v.alpha); else
@@ -1743,6 +1760,7 @@ V.drawUnit = function (g, v) {
       if (wm && v.leg) legendGlint(g, v, wm, sX, sY, t);
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
+  if (live) g.restore();
   // 체력·틱
   if (v.dying < 0) {
     var top = py - (big ? 13 : 5) + (fly ? -3 : 0), w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
@@ -1803,6 +1821,7 @@ V.drawBig = function (g, v) {
     var bc = this.hot ? '#ffd75e' : '#ff4d6d', per = 2 * (fwP + fhP) + 8, N = Math.round(per / 3), off = (t * 9) % 3;
     if (u.enraged || u.stdE) { g.globalAlpha = v.alpha * (0.14 + 0.1 * Math.sin(t * 7)); g.fillStyle = '#ff2a3a'; g.fillRect(ax + 1, ay + 1, fwP - 2, fhP - 2); }
     g.fillStyle = u.enraged || u.stdE ? '#ff2a3a' : bc;
+    if (artNew()) { g.globalAlpha = v.alpha * (this.calmN ? 0.9 : 0.8 + 0.15 * Math.sin(t * 3)); var bc2 = u.enraged || u.stdE ? '#ff2a3a' : bc, bry = Math.max(7, fhP * 0.31) + 2; decalDraw(g, 'boss', bc2, cx, ay + fhP * 0.66 + 1, fwP / 2 + 8, bry); bossTeeth(g, bc2, cx, ay + fhP * 0.66 + 1, fwP / 2 + 8, bry, this.calmN ? 0 : t * 0.4); } else      // 2.15.0: 발밑의 룬 고리 한 장 + 천천히 도는 이빨 (둘레를 도는 점 대신)
     for (i = 0; i < N; i++) {
       var d = (i * 3 + off) % per, px2, py2, x0 = ax - 1, y0 = ay - 1, w0 = fwP + 2, h0 = fhP + 2;
       if (d < w0) { px2 = x0 + d; py2 = y0; } else if (d < w0 + h0) { px2 = x0 + w0; py2 = y0 + d - w0; } else if (d < 2 * w0 + h0) { px2 = x0 + w0 - (d - w0 - h0); py2 = y0 + h0; } else { px2 = x0; py2 = y0 + h0 - (d - 2 * w0 - h0); }
@@ -1820,6 +1839,8 @@ V.drawBig = function (g, v) {
   var dx0, dy0, cw, ch, top;
   if (cv) {
     dx0 = Math.round(ax + lx) - cv.ox; dy0 = Math.round(ay + ly + bob) - cv.oy; cw = cv.lw; ch = cv.lh; top = dy0 + (cv.pad || 0);
+    var live = !this.calmN && !lite && dq < 0;      // 2.15.0 생기: 큰 몸은 느리게 들썩인다 (발밑이 축 · 가볍게와 느린 기기에서는 끈다 — 미리 줄여 둔 그림을 그대로 찍는 쪽이 싸다)
+    if (live) { liveOf(v, t, fly, true); g.save(); g.transform(LVX, 0, 0, LVY, (cx + lx) * (1 - LVX), (ay + fhP + ly + bob - 2) * (1 - LVY)); }
     if ((u.enraged || u.stdE) && !white && dq < 0) {      // 격노 · 2.9.1 마지막 물결의 광폭: 붉은 윤곽이 숨 쉰다 (가볍게: 한 겹)
       var rc = preScaled(DS.bigCanvas(u, { pose: pose, flip: flip, tint: '#ff3a4a' }), this.k * this.dpr);
       if (rc) { g.globalAlpha = v.alpha * (0.45 + 0.25 * Math.sin(t * 6)); g.drawImage(rc, dx0 - 1.5, dy0 - 1.5, cw + 3, ch + 2); if (!lite) { g.globalAlpha *= 0.5; g.drawImage(rc, dx0 - 2.5, dy0 - 2.5, cw + 5, ch + 3); } }      // 한두 겹 (큰 그림을 네 번 그리면 느린 폰에서 무겁다)
@@ -1827,6 +1848,7 @@ V.drawBig = function (g, v) {
     g.globalAlpha = v.alpha;
     var sq = dq >= 0.35 ? 1 - (dq - 0.35) / 0.65 * 0.5 : 1, pcv = preScaled(cv, this.k * this.dpr);
     if (sq < 1) { var hh = ch * sq; g.drawImage(pcv, dx0, dy0 + ch - hh, cw, hh); } else g.drawImage(pcv, dx0, dy0, cw, ch);
+    if (live) g.restore();
   } else {      // 그림이 없으면 옛 큰 그림을 몸 폭으로 늘려 그린다
     var sp = DS.unitSprite(u), oc = DS.spriteCanvas(sp[0], sp[1], { flip: flip, tint: white ? '#ffffff' : null, hd: 1 }), sw = fwP + 8;
     dx0 = Math.round(ax + lx - 4); dy0 = Math.round(ay + fhP - sw + ly + bob - 2); cw = ch = sw; top = dy0 + sw * 0.15;
@@ -1835,6 +1857,7 @@ V.drawBig = function (g, v) {
   if (v.cast && dq < 0) {      // 시전: 몸 둘레 큰 마법진
     var cf = v.cast.t, ca = v.alpha * (cf < 0.2 ? cf / 0.2 : 1 - (cf - 0.2) / 0.8), rx = fwP / 2 + 6, ry = Math.max(5, fhP * 0.32);
     g.fillStyle = v.cast.c;
+    if (artNew()) { g.globalAlpha = ca; decalDraw(g, 'cast', v.cast.c, cx, ay + fhP - ry * 0.6, rx, ry); g.fillStyle = '#ffffff'; orbitDots(g, cx, ay + fhP - ry * 0.6, rx, ry, t * 4, 4, 0.9); } else
     for (i = 0; i < 24; i++) { var an = i / 24 * 6.2832 + t * 4; g.globalAlpha = ca * (i % 2 ? 0.55 : 0.95); g.fillRect(cx + Math.cos(an) * rx - 0.5, ay + fhP - ry * 0.6 + Math.sin(an) * ry - 0.25, i % 3 ? 1 : 1.5, 0.75); }
     g.globalAlpha = v.alpha;
   }
@@ -1881,8 +1904,218 @@ V.drawHazard = function (g) {
     g.globalAlpha = 1;
   }
 };
-// 픽셀 선: 지도 좌표의 사각형으로 찍는다 (캔버스 선은 번져서 픽셀 그림과 결이 달랐다)
+// ════════ 2.15.0 gfx3: 매끈한 이펙트 그림 ════════
+// 새 그림 모드(DS.ART === 'new')에서는 고리 · 충격 별 · 알갱이 · 발밑 표식을 한 번 구워 두고 drawImage 한 번으로, 베기 호 · 찌르기 줄기는 꼴을 채워 그린다 (프레임마다 점을 수십 개 찍지 않는다).
+// 결은 카툰 그대로: 두 빛깔 채움 + 어두운 테 (흐린 네온이 아니다). 'lighter' 는 불 · 금빛 · 번개 빛깔에만, 그것도 어두운 땅에서만 (밝은 풀밭 · 모래에서는 더한 빛이 빛깔을 바꾸고 하얗게 날린다). 픽셀 모드는 옛 픽셀 그림 그대로.
+// 느린 기기(lowFx 가 걸린 판)에서는 이펙트만 옛 픽셀 그림으로 돌아간다: 재어 보니 소프트웨어로 칠하는 기기에서는 구운 그림 · 매끈한 획이 사각형보다 호출은 훨씬 적어도 칠하는 값이 더 들었다 (기술 한 번에 프레임마다 0.1 ~ 1ms, 4배 느린 기기 기준). 발밑 표식과 몸의 생기는 값이 같거나 싸서 그대로 둔다
+var fxLow = false;
+function fxSm() { return DS.ART === 'new' && !fxLow; }
+function artNew() { return DS.ART === 'new'; }
+var SPR = {}, sprN = 0, c3C = {}, addC = {}, fxGlow = false, addL = [], INK6 = 'rgba(27,22,38,.62)';
+var sprA = 0;      // 구운 그림의 넓이 합 (넘치면 비우고 다시 굽는다)
+function sprC(w, h) { if (sprN > 700 || sprA > 5e6) { SPR = {}; sprN = 0; sprA = 0; } var c = document.createElement('canvas'); c.width = w; c.height = h || w; sprN++; sprA += w * (h || w); return c; }
+function c3(col) {
+  var v = c3C[col], m, s, n; if (v) return v;
+  if ((m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(col))) { s = m[1]; if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; n = parseInt(s, 16); v = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  else if ((m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(col))) v = [+m[1], +m[2], +m[3]];
+  else v = [255, 255, 255];
+  return (c3C[col] = v);
+}
+function cA(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')'; }
+function tone(c, f) { var t = f >= 0 ? [255, 250, 236] : [27, 22, 38], k = Math.abs(f); return [c[0] + (t[0] - c[0]) * k, c[1] + (t[1] - c[1]) * k, c[2] + (t[2] - c[2]) * k]; }
+// 불 · 금빛 · 번개 빛깔인가: 밝고 따뜻하며(빨강 ≥ 초록 ≥ 파랑) 짙은 빛깔만. 흰빛 · 크림빛 · 붉은 피 빛깔은 테 있는 보통 그림으로
+function fxAdd(col) {
+  var v = addC[col]; if (v !== undefined) return v;
+  var c = c3(col), mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
+  return (addC[col] = mx >= 200 && c[0] >= c[1] && c[1] >= c[2] - 10 && (mx - mn) / mx >= 0.45);
+}
+// 구운 그림은 화면 크기에 가깝게 굽고 거르지 않고(가장 가까운 점) 찍는다. 재어 보니(4배 느린 기기) 거르며 늘린 고리 한 장은 127㎲, 안 거른 한 장은 22㎲, 점 스물넷은 35㎲ 였고, 돌려 찍는 그림은 그 여섯 배였다 — 그래서 돌리지 않는다
+var fxSc = 4, fxQ = 32;      // 지도 1px 이 화면 몇 px 인가 (V.drawFx 가 프레임마다 잰다) · 그 여덟 배의 어림 (알갱이 그림의 열쇠)
+function mipOf(d) { return d <= 22 ? 16 : d <= 44 ? 32 : d <= 88 ? 64 : d <= 176 ? 128 : 256; }
+// 고리: 굵기 네 가지(반지름에 견준 몫) × 크기 몇 가지를 색마다 한 장. 그릴 때 늘려 타원으로
+var RINGW = [0.32, 0.18, 0.125, 0.085];
+function ringSpr(col, cls, add, S) {
+  var key = 'R' + cls + (add ? 'a' : 'n') + S + col, cv = SPR[key]; if (cv) return cv;
+  var R = S * 0.4, w = Math.max(1.2, R * RINGW[cls]), c = c3(col), g; cv = sprC(S); g = cv.getContext('2d');
+  function ring(r, lw, st) { g.beginPath(); g.arc(S / 2, S / 2, r, 0, 6.2832); g.lineWidth = lw; g.strokeStyle = st; g.stroke(); }
+  if (add) { ring(R, w + S * 0.085, cA(c, 0.16)); ring(R, w, cA(tone(c, -0.32), 1)); ring(R - w * 0.08, w * 0.42, cA(c, 0.7)); }
+  else { ring(R, w + Math.max(1.4, S * 0.034), INK6); ring(R, w, cA(c, 1)); ring(R - w * 0.2, w * 0.36, cA(tone(c, 0.6), 1)); }
+  return (SPR[key] = cv);
+}
+function ringDraw(g, col, cx, cy, rx, ry, thick) {
+  var q = (thick ? 2.4 : 1.5) / Math.max(0.5, rx), cls = q >= 0.25 ? 0 : q >= 0.15 ? 1 : q >= 0.105 ? 2 : 3, add = fxGlow && fxAdd(col), d = rx * 2.5 * fxSc;
+  if (g.globalAlpha > 0.84) g.globalAlpha = 1;      // 거의 또렷하면 또렷하게 (옅게 찍는 그림은 훨씬 비싸다 — 부른 쪽이 알파를 다시 맞춘다)
+  if (add) g.globalCompositeOperation = 'lighter';
+  if (d > 300) {      // 큰 고리는 그림 한 장이 덮는 넓이가 커서(거의 빈 네모) 획으로 긋는다: 어두운 테 + 빛깔
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832);
+    if (!add) { g.lineWidth = (thick ? 2.4 : 1.5) + 0.9; g.strokeStyle = INK6; g.stroke(); }
+    g.lineWidth = thick ? 2.4 : 1.5; g.strokeStyle = col; g.stroke();
+  } else g.drawImage(ringSpr(col, cls, add, mipOf(d)), cx - rx * 1.25, cy - ry * 1.25, rx * 2.5, ry * 2.5);
+  if (add) g.globalCompositeOperation = 'source-over';
+}
+// 가는 고리 (기술의 마법진 · 점 고리 자리): 지금의 fillStyle 빛깔로 테 없는 한 줄. 작은 것은 구운 한 장(점 고리보다 싸다), 큰 것은 false 를 돌려 부른 쪽이 획으로 긋게 한다
+var THINW = [0.11, 0.07, 0.045, 0.028];
+function thinRing(g, cx, cy, rx, ry, w) {
+  var d = rx * 2.2 * fxSc, col = g.fillStyle, q, cls, S, key, cv, c;
+  if (d > 176 || typeof col !== 'string' || col.charAt(0) !== '#') return false;      // 반투명 빛깔(rgba)은 굽지 않는다 (옅기마다 한 장이 되지 않게)
+  q = w / Math.max(0.5, rx); cls = q >= 0.09 ? 0 : q >= 0.057 ? 1 : q >= 0.036 ? 2 : 3; S = mipOf(d); key = 'E' + cls + S + col; cv = SPR[key];
+  if (!cv) { cv = SPR[key] = sprC(S); c = cv.getContext('2d'); c.beginPath(); c.arc(S / 2, S / 2, S / 2.2, 0, 6.2832); c.lineWidth = Math.max(1.1, S / 2.2 * THINW[cls]); c.strokeStyle = col; c.stroke(); }
+  g.drawImage(cv, cx - rx * 1.1, cy - ry * 1.1, rx * 2.2, ry * 2.2); return true;
+}
+// 충격 별: 네 갈래 큰 별 + 비스듬한 작은 별 + 흰 심
+function starSpr(col, S) {
+  var key = 'S' + S + col, cv = SPR[key]; if (cv) return cv;
+  cv = sprC(S); var g = cv.getContext('2d'), c = c3(col); g.scale(S / 64, S / 64);
+  function star(R, r, rot) { g.beginPath(); for (var i = 0; i < 8; i++) { var a = i * 0.7854 + rot, q = i % 2 ? r : R; if (i) g.lineTo(32 + Math.cos(a) * q, 32 + Math.sin(a) * q); else g.moveTo(32 + Math.cos(a) * q, 32 + Math.sin(a) * q); } g.closePath(); }
+  g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = INK6;
+  star(15, 4.6, 0.7854); g.stroke(); star(28, 5.4, 0); g.stroke();
+  star(15, 4.6, 0.7854); g.fillStyle = cA(tone(c, -0.12), 1); g.fill(); star(28, 5.4, 0); g.fillStyle = cA(c, 1); g.fill();
+  star(15, 3.2, 0); g.fillStyle = '#ffffff'; g.fill();
+  return (SPR[key] = cv);
+}
+function starDraw(g, col, cx, cy, r) { var k = 32 / 28 * r; g.drawImage(starSpr(col, mipOf(k * 2 * fxSc)), cx - k, cy - k, k * 2, k * 2); }
+// 베기 호: 머리가 먼저 돌고 꼬리가 따라 지워지는 여섯 장면의 꼴을 한 번 셈해 두고(오른쪽을 보는 시계 방향 호), 그릴 때 방향만큼 돌려 세 번 채운다: 어두운 테 · 빛깔 · 흰 날. (돌려 찍는 그림보다 싸고 어느 방향이든 또렷하다)
+var SLN = 6, SLG = [null, null];
+function slashGeo(big) {
+  var G = SLG[big ? 1 : 0], R = big ? 10 : 8, N = 9, fi; if (G) return G; G = SLG[big ? 1 : 0] = [];
+  for (fi = 0; fi < SLN; fi++) {
+    var f = (fi + 0.5) / SLN, head = Math.min(1, f * 2.4), tail = f > 0.4 ? (f - 0.4) / 0.6 : 0, TH = (big ? 3.6 : 2.8) * (1 - tail * 0.4);
+    if (head - tail < 0.04) { G.push(null); continue; }
+    var blade = function (u0, k0, k1, e) {      // u0 부터 머리까지, 바깥 반지름에서 두께의 k0 ~ k1 몫 사이 (e = 테의 너비)
+      var P = [], j, u, a, th, r;
+      for (j = 0; j <= N; j++) { u = u0 + (1 - u0) * j / N; a = (tail + (head - tail) * u) * 2.6 - 1.3; th = TH * Math.pow(Math.sin(Math.PI * Math.pow(u, 1.5)), 0.75); r = R - th * k0 + e * Math.min(1, th / 0.7); P.push(Math.cos(a) * r, Math.sin(a) * r); }
+      for (j = N; j >= 0; j--) { u = u0 + (1 - u0) * j / N; a = (tail + (head - tail) * u) * 2.6 - 1.3; th = TH * Math.pow(Math.sin(Math.PI * Math.pow(u, 1.5)), 0.75) * (u0 ? Math.min(1, (u - u0) / 0.25) : 1); r = R - th * k1 - e * Math.min(1, th / 0.7); P.push(Math.cos(a) * r, Math.sin(a) * r); }
+      return P;
+    };
+    G.push([blade(0, 0, 1, 0.45), blade(0, 0, 1, 0), blade(0.3, 0.1, 0.6, 0)]);
+  }
+  return G;
+}
+function polyRot(g, P, cx, cy, ca, sa, s) { var i, x, y; g.beginPath(); for (i = 0; i < P.length; i += 2) { x = P[i]; y = P[i + 1] * s; if (i) g.lineTo(cx + x * ca - y * sa, cy + x * sa + y * ca); else g.moveTo(cx + x * ca - y * sa, cy + x * sa + y * ca); } g.closePath(); }
+function slashDraw(g, col, cx, cy, a, s, big, f) {
+  var G = slashGeo(big)[Math.min(SLN - 1, Math.floor(f * SLN))], ca = Math.cos(a), sa = Math.sin(a); if (!G) return;
+  s = s < 0 ? -1 : 1;
+  polyRot(g, G[0], cx, cy, ca, sa, s); g.fillStyle = INK6; g.fill();
+  polyRot(g, G[1], cx, cy, ca, sa, s); g.fillStyle = col; g.fill();
+  polyRot(g, G[2], cx, cy, ca, sa, s); g.fillStyle = '#ffffff'; g.fill();
+}
+// 찌르기 줄기: 가는 꼬리에서 흰 촉으로 (연 꼴 셋: 어두운 테 · 빛깔 · 흰 촉)
+function kite(g, x, y, ux, uy, L, m, hw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + ux * m - uy * hw, y + uy * m + ux * hw); g.lineTo(x + ux * L, y + uy * L); g.lineTo(x + ux * m + uy * hw, y + uy * m - ux * hw); g.closePath(); }
+function thrustDraw(g, col, x, y, ux, uy, L, hw) {
+  kite(g, x - ux * 0.7, y - uy * 0.7, ux, uy, L + 1.4, L * 0.7 + 0.7, hw + 0.42); g.fillStyle = INK6; g.fill();
+  kite(g, x, y, ux, uy, L, L * 0.7, hw); g.fillStyle = col; g.fill();
+  kite(g, x + ux * L * 0.44, y + uy * L * 0.44, ux, uy, L * 0.53, L * 0.28, hw * 0.46); g.fillStyle = '#ffffff'; g.fill();
+}
+// 알갱이: 색 · 모양마다 여섯 칸짜리 한 줄 (칸 = 남은 시간의 단계: 갈수록 작아지고 옅어진다 — 크기와 옅기를 구워 두어 그릴 때는 늘리지도 알파를 바꾸지도 않는다). 화면 크기 그대로 구워 한 칸씩 찍는다.
+// 모양: dot 둥근 점 · mote 빛 방울 · ember 불티 · spark 반짝임 · shard 조각 · leaf 잎 · puff 연기. 어두운 땅의 ember · spark 는 'lighter' 로 한데 모아 그린다
+var PSN = 6;
+function partArt(g, c, kind) {      // 20×20 칸에 한 알
+  var i, a, q;
+  function disc(x, y, r, st) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = st; g.fill(); }
+  switch (kind) {
+    case 'ember': disc(10, 10, 8.4, cA(c, 0.16)); disc(10, 10, 5.6, cA(c, 0.5)); disc(10, 10, 3.6, cA(c, 1)); disc(10, 10, 1.8, cA(tone(c, 0.75), 1)); break;
+    case 'mote': disc(10, 10, 7.6, cA(c, 0.2)); disc(10, 10, 4.4, cA(c, 1)); disc(9, 9, 1.9, cA(tone(c, 0.7), 1)); break;
+    case 'spark': g.beginPath(); for (i = 0; i < 8; i++) { a = i * 0.7854; q = i % 2 ? 2.2 : 9.4; if (i) g.lineTo(10 + Math.cos(a) * q, 10 + Math.sin(a) * q); else g.moveTo(10 + q, 10); } g.closePath(); g.fillStyle = cA(c, 1); g.fill(); disc(10, 10, 2.2, cA(tone(c, 0.8), 1)); break;
+    case 'shard': case 'shard2': g.beginPath(); g.moveTo(4, 14.5); g.lineTo(8.6, 3.4); g.lineTo(16, 7.4); g.lineTo(11.4, 16.6); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 2.2; g.strokeStyle = INK6; g.stroke(); g.fillStyle = cA(c, 1); g.fill();
+      g.beginPath(); g.moveTo(8.6, 3.4); g.lineTo(16, 7.4); g.lineTo(10.6, 9.4); g.closePath(); g.fillStyle = cA(tone(c, 0.5), 1); g.fill(); break;
+    case 'leaf': case 'leaf2': g.beginPath(); g.moveTo(3.4, 16.6); g.quadraticCurveTo(3.4, 4.4, 16.4, 3.4); g.quadraticCurveTo(15.6, 15.6, 3.4, 16.6); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 1.8; g.strokeStyle = INK6; g.stroke(); g.fillStyle = cA(c, 1); g.fill();
+      g.beginPath(); g.moveTo(5, 15); g.quadraticCurveTo(9, 9, 14.6, 5.2); g.lineWidth = 1; g.strokeStyle = cA(tone(c, 0.55), 1); g.stroke(); break;
+    case 'puff': disc(10, 10.4, 8.4, cA(c, 0.26)); disc(8.6, 9, 5.4, cA(c, 0.34)); disc(12.4, 11.4, 4, cA(tone(c, 0.3), 0.3)); break;
+    default: disc(10, 10, 6.3, INK6); disc(10, 10, 4.9, cA(c, 1)); disc(8.7, 8.7, 2, cA(tone(c, 0.6), 1));
+  }
+}
+function partStrip(col, kind, s) {
+  var key = 'P' + kind + s + '@' + fxQ + col, cv = SPR[key]; if (cv) return cv;
+  var D = kind === 'ember' || kind === 'spark' ? s * 1.7 + 1.6 : s * 1.5 + 1.2, C = Math.ceil(D * 1.25 * fxSc) + 2, c = c3(col), flip = kind === 'shard2' || kind === 'leaf2', tc = document.createElement('canvas'), tg, g, i, pq, d, k;
+  cv = sprC(C * PSN, C); g = cv.getContext('2d'); tc.width = tc.height = C; tg = tc.getContext('2d');
+  for (i = 0; i < PSN; i++) {      // 한 칸을 따로 그려 그 칸의 옅기로 옮긴다 (겹친 테와 몸이 함께 옅어지게)
+    pq = 1 - (i + 0.5) / PSN; d = D * (0.55 + 0.7 * pq) * fxSc; k = d / 20;
+    tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, C, C); tg.setTransform(flip ? -k : k, 0, 0, k, (C - d) / 2 + (flip ? d : 0), (C - d) / 2); partArt(tg, c, kind);
+    g.globalAlpha = Math.min(1, pq * 1.6); g.drawImage(tc, i * C, 0);
+  }
+  cv._c = C; cv._q = fxQ; cv._col = col; cv._k = kind; cv._s = s; cv._w = C / fxSc;
+  return (SPR[key] = cv);
+}
+// 알갱이의 모양 고르기 (V.burst · skfx 의 c.spray 가 부른다 · crowd = 지금 떠 있는 알갱이 수): 위로 오르면 불티 · 빛 방울, 불 빛깔은 불티와 반짝임, 무거운 조각은 모난 조각, 풀빛은 잎, 어두운 빛은 연기
+function partKind(col, o, i, crowd) {
+  if (!fxSm()) return 0;
+  if (crowd >= 150 || (crowd >= 72 && i % 3)) return 0;      // 이미 붐비면(또는 「효과: 가볍게」) 새 알갱이는 값싼 점으로: 모양 있는 알갱이는 한 프레임에 백 남짓까지
+  if (o && o.kind) return o.kind;
+  var add = fxGlow && fxAdd(col), c = c3(col), gv = o && o.grav != null ? o.grav : 30;
+  if (gv < 0) return fxAdd(col) ? 'ember' : 'mote';
+  if (add) return i % 3 === 2 ? 'spark' : 'ember';
+  if (c[1] > c[0] + 24 && c[1] > c[2] + 24 && gv < 60) return i & 1 ? 'leaf' : 'leaf2';
+  if (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 96) return 'puff';
+  if (gv >= 60 || (o && o.size >= 2)) return i & 1 ? 'shard' : 'shard2';
+  return 'dot';
+}
+// 발밑 표식 (보스 룬 고리 · 정예 고리 · 고른 유닛의 금빛 고리 · 등급 고리 · 시전 마법진): 눕힌 타원을 화면 크기 그대로 구워 한 장으로 찍는다 (돌리지 않는다 — 도는 것은 값싼 이빨 · 점으로 따로)
+function decalSpr(kind, col, W, H) {
+  var key = 'D' + kind + W + 'x' + H + col, cv = SPR[key]; if (cv) return cv;
+  var c = c3(col), g, i, a, h = 64, L = cA(tone(c, 0.6), 1);
+  cv = sprC(W, H); g = cv.getContext('2d'); g.scale(W / 128, H / 128); g.lineJoin = 'round';
+  function ring(r, lw, st, dash) { g.beginPath(); g.arc(h, h, r, 0, 6.2832); g.lineWidth = lw; g.strokeStyle = st; if (dash) g.setLineDash(dash); g.stroke(); if (dash) g.setLineDash([]); }
+  function disc(x, y, r, st) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = st; g.fill(); }
+  switch (kind) {
+    case 'boss': disc(h, h, 55, cA(c, 0.17)); ring(56, 6.4, INK6); ring(56, 3.6, cA(c, 1)); ring(57, 1.2, L); ring(41, 1.6, cA(c, 0.85)); break;      // 룬 이빨은 bossTeeth 가 돌려 그린다
+    case 'elite':
+      ring(54, 9, INK6, [33.4, 9]); ring(54, 5.6, cA(c, 1), [33.4, 9]); ring(43, 2.6, 'rgba(255,154,60,.95)');
+      for (i = 0; i < 8; i++) { a = i * 0.7854 + 0.05; g.save(); g.translate(h + Math.cos(a) * 54, h + Math.sin(a) * 54); g.rotate(a + 0.7854); g.fillStyle = '#fff0b0'; g.fillRect(-3, -3, 6, 6); g.restore(); }
+      break;
+    case 'sel':
+      ring(53, 12.4, INK6); ring(53, 8.4, cA(c, 1)); ring(50, 1.8, cA(tone(c, -0.3), 1));
+      for (i = 0; i < 2; i++) { g.beginPath(); g.arc(h, h, 55.4, i * 3.1416 + 3.5, i * 3.1416 + 4.9); g.lineWidth = 2.6; g.strokeStyle = L; g.lineCap = 'round'; g.stroke(); }
+      for (i = 0; i < 4; i++) { a = i * 1.5708 + 0.7854; disc(h + Math.cos(a) * 53, h + Math.sin(a) * 53, 7, 'rgba(27,22,38,.8)'); disc(h + Math.cos(a) * 53, h + Math.sin(a) * 53, 4.8, '#fff6d0'); }
+      break;
+    case 'cast':
+      ring(54, 3.4, cA(c, 1), [11, 6]); ring(40, 2, cA(c, 0.8), [5, 7]);
+      for (i = 0; i < 4; i++) { a = i * 1.5708; g.save(); g.translate(h + Math.cos(a) * 47, h + Math.sin(a) * 47); g.rotate(a + 0.7854); g.fillStyle = L; g.fillRect(-3, -3, 6, 6); g.restore(); }
+      break;
+    default: ring(55, 6, INK6); ring(55, 3.4, cA(c, 1)); ring(56, 1.1, L);      // 'grade': 등급 빛깔의 가는 고리
+  }
+  return (SPR[key] = cv);
+}
+// rx · ry = 고리(그림의 56/64 자리)의 반지름. qz = 크기가 움직이는 표식(커지는 마법진)은 크기를 단계로 어림해 굽는 장수를 줄인다. 유닛을 그리는 동안은 거르기가 켜져 있어 잠깐 끈다
+function decalDraw(g, kind, col, cx, cy, rx, ry, qz) {
+  var w = rx * 2.2857, hh = ry * 2.2857, W = w * fxSc, s0 = g.imageSmoothingEnabled, s;
+  W = Math.max(8, qz ? Math.round(Math.pow(2, Math.ceil(Math.log(W) / 0.17329) * 0.25)) : Math.round(W));
+  s = decalSpr(kind, col, W, Math.max(4, Math.round(W * ry / rx)));
+  if (s0) g.imageSmoothingEnabled = false;
+  g.drawImage(s, cx - w / 2, cy - hh / 2, w, hh);
+  if (s0) g.imageSmoothingEnabled = true;
+}
+// 보스 고리의 룬 이빨 여덟 (한 길, 한 번 채움) + 사이의 밝은 점 여덟: 고리를 따라 천천히 돈다
+function bossTeeth(g, col, cx, cy, rx, ry, rot) {
+  var i, a, ca, sa, kx = rx / 56, ky = ry / 56, d = Math.max(0.5, rx * 0.045);
+  g.beginPath();
+  for (i = 0; i < 8; i++) { a = rot + i * 0.7854; ca = Math.cos(a); sa = Math.sin(a); g.moveTo(cx + (53 * ca + 4.6 * sa) * kx, cy + (53 * sa - 4.6 * ca) * ky); g.lineTo(cx + 43.6 * ca * kx, cy + 43.6 * sa * ky); g.lineTo(cx + (53 * ca - 4.6 * sa) * kx, cy + (53 * sa + 4.6 * ca) * ky); g.closePath(); }
+  g.fillStyle = col; g.fill();
+  g.fillStyle = '#fff6d0'; for (i = 0; i < 8; i++) { a = rot + i * 0.7854 + 0.3927; g.fillRect(cx + Math.cos(a) * 48 * kx - d / 2, cy + Math.sin(a) * 48 * ky - d / 2, d, d); }
+}
+// 고리를 따라 도는 작은 점 n 개 (지금의 fillStyle)
+function orbitDots(g, cx, cy, rx, ry, a, n, s) { for (var i = 0; i < n; i++) { var q = a + i * 6.2832 / n; g.fillRect(cx + Math.cos(q) * rx - s / 2, cy + Math.sin(q) * ry - s / 2, s, s); } }
+// 물든 그림(한 빛깔)을 한 픽셀 부풀린 테 한 장: 윤곽을 네 번 그리던 것을 한 번에 (그 물든 그림에 붙여 둔다)
+function rimOf(tc) {
+  if (tc._rim) return tc._rim;
+  var m = Math.max(1, Math.round(tc.width / lwOf(tc))), W = tc.width + m * 2, cv = document.createElement('canvas'), g; cv.width = cv.height = W; g = cv.getContext('2d');
+  g.drawImage(tc, 0, m); g.drawImage(tc, m * 2, m); g.drawImage(tc, m, 0); g.drawImage(tc, m, m * 2);
+  cv.lw = lwOf(tc) + 2; return (tc._rim = cv);
+}
+// 몸의 생기: 발밑을 축으로 한 가로 · 세로 배율 (숨 · 걸음 · 내려앉기 · 달려들기 · 맞음). 같은 그림을 같은 한 번의 drawImage 로 그리고 그릴 네모만 바뀐다. slow = 보스 · 큰 몸의 느린 숨
+var LVX = 1, LVY = 1;
+function liveOf(v, t, fly, slow) {
+  var sx = 1, sy = 1, q, e;
+  if (v.t < 1) { v.lvM = 1; if (!fly) { q = Math.sin(v.t * Math.PI); sy += 0.05 * q; sx -= 0.03 * q; } }      // 발을 떼면 길어지고
+  else if (v.lvM) { v.lvM = 0; v.lvT = t; }
+  if (v.lvT != null && !fly) { e = t - v.lvT; if (e < 0.32 && e >= 0) { q = Math.exp(-e * 15) * Math.cos(e * 21) * (slow ? 0.07 : 0.11); sy -= q; sx += q * 0.7; } else v.lvT = null; }      // 내려앉으며 눌렸다 되튄다
+  if (v.lunge) { q = Math.sin(Math.min(1, v.lunge.t) * Math.PI); if (Math.abs(v.lunge.dx) >= Math.abs(v.lunge.dy)) { sx += 0.12 * q; sy -= 0.06 * q; } else { sy += 0.1 * q; sx -= 0.05 * q; } }      // 달려드는 쪽으로 늘어난다
+  else if (v.hit && v.hit.t > 0) { q = Math.sin(Math.min(1, v.hit.t) * Math.PI); sy -= 0.12 * q; sx += 0.08 * q; }      // 맞으면 잠깐 납작
+  else if (v.t >= 1 && !fly) { q = Math.sin(t * (slow ? 1.3 : 2.4) + v.bob * 2); sy += (slow ? 0.03 : 0.025) * q; sx -= (slow ? 0.018 : 0.015) * q; }      // 숨
+  LVX = sx; LVY = sy;
+}
+// 픽셀 선: 지도 좌표의 사각형으로 찍는다 (캔버스 선은 번져서 픽셀 그림과 결이 달랐다) · 2.15.0: 새 그림 모드의 비스듬한 선은 매끈한 한 획 (사각형 수십 개 대신 stroke 한 번)
 function pxLine(g, x0, y0, x1, y1, w) {
+  if (fxSm() && Math.abs(x1 - x0) > 0.5 && Math.abs(y1 - y0) > 0.5) { w = w || 1; g.beginPath(); g.moveTo(x0 + w / 2, y0 + w / 2); g.lineTo(x1 + w / 2, y1 + w / 2); g.lineWidth = w; g.lineCap = 'round'; g.strokeStyle = g.fillStyle; g.stroke(); return; }
   x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); w = w || 1;
   if (x0 === x1) { g.fillRect(x0, Math.min(y0, y1), w, Math.abs(y1 - y0) + w); return; }
   if (y0 === y1) { g.fillRect(Math.min(x0, x1), y0, Math.abs(x1 - x0) + w, w); return; }
@@ -1895,11 +2128,15 @@ function pxLine(g, x0, y0, x1, y1, w) {
     if (e2 < dx) { err += dx; y0 += sy; }
   }
 }
-DS.VX = { pxLine: pxLine, hexA: hexA, FXC: FXC, boltPts: boltPts };      // 2.7 기술 연출 틀(skfx.js)이 빌려 쓴다
+DS.VX = { pxLine: pxLine, hexA: hexA, FXC: FXC, boltPts: boltPts, sm: fxSm, ring: ringDraw, star: starDraw, thin: thinRing, pkind: partKind, decal: decalSpr, decalDraw: decalDraw, stat: function () { return { n: sprN, area: sprA, scale: fxSc, keys: Object.keys(SPR) }; } };      // 2.7 기술 연출 틀(skfx.js)이 빌려 쓴다
 function drawShape(g, p, f, time) {
   var cx = p.x * 16 + 8, cy = p.y * 16 + 8, i, j, q, a, r, w, x, y;
   switch (p.k) {
     case 'slash':      // 초승달 호: 머리가 먼저 돌고 꼬리가 따라 지워진다
+      if (fxSm()) {      // 2.15.0: 매끈한 호 (여섯 장면 가운데 하나 · 세 번 채움)
+        if (f > 0.75) g.globalAlpha = (1 - f) / 0.25; slashDraw(g, p.c, cx - Math.cos(p.a) * 5, cy - 1 - Math.sin(p.a) * 5, p.a, p.s, p.big, f); g.globalAlpha = 1;
+        break;
+      }
       var R = p.big ? 10 : 8, N = p.big ? 16 : 12, head = Math.min(1, f * 2.4), tail = f > 0.4 ? (f - 0.4) / 0.6 : 0;
       x = cx - Math.cos(p.a) * 5; y = cy - 1 - Math.sin(p.a) * 5;
       for (j = 0; j <= N; j++) {
@@ -1912,10 +2149,16 @@ function drawShape(g, p, f, time) {
       break;
     case 'thrust':
       var ux = Math.cos(p.a), uy = Math.sin(p.a), h = Math.min(1, f * 3), tl = f > 0.35 ? (f - 0.35) / 0.65 : 0;
+      if (fxSm()) {      // 2.15.0: 매끈한 줄기 (연 꼴 셋)
+        var tL = 15 * h - 14 * tl; if (tL < 0.6) break;
+        thrustDraw(g, p.c, cx - ux * (11 - 14 * tl), cy - 2 - uy * (11 - 14 * tl), ux, uy, tL, p.big ? 1.25 : 0.9);
+        break;
+      }
       g.fillStyle = p.c; pxLine(g, cx - ux * (11 - 14 * tl), cy - 2 - uy * (11 - 14 * tl), cx - ux * (11 - 15 * h), cy - 2 - uy * (11 - 15 * h), p.big ? 2 : 1);
       g.fillStyle = '#ffffff'; g.fillRect(Math.round(cx - ux * (11 - 15 * h)) - 1, Math.round(cy - 2 - uy * (11 - 15 * h)) - 1, 2, 2);
       break;
     case 'impact':
+      if (fxSm()) { g.globalAlpha = 1 - f * f; starDraw(g, p.c, cx, cy - 1, (2.6 + f * (p.r || 5)) * (f < 0.2 ? 0.7 + f * 1.5 : 1)); g.globalAlpha = 1; break; }      // 2.15.0: 구운 별 한 장
       r = Math.round(2 + f * (p.r || 5)); cy -= 1; g.globalAlpha = 1 - f * f; g.fillStyle = p.c;
       g.fillRect(cx - r, cy, r * 2 + 1, 1); g.fillRect(cx, cy - r, 1, r * 2 + 1);
       j = Math.round(r * 0.6); g.fillRect(cx - j, cy - j, 1, 1); g.fillRect(cx + j, cy - j, 1, 1); g.fillRect(cx - j, cy + j, 1, 1); g.fillRect(cx + j, cy + j, 1, 1);
@@ -1924,6 +2167,11 @@ function drawShape(g, p, f, time) {
       break;
     case 'bolt':
       g.globalAlpha = (f < 0.55 ? 1 : (1 - f) / 0.45) * (Math.floor(f * 9) % 3 === 1 ? 0.45 : 1);
+      if (fxSm()) {      // 한 길로 두 번 긋는다: 노란 몸 · 흰 심 (번개는 빛이라 어두운 테를 두르지 않는다)
+        g.beginPath(); g.moveTo(p.pts[0][0] + 0.5, p.pts[0][1] + 0.5); for (i = 1; i < p.pts.length; i++) g.lineTo(p.pts[i][0] + 0.5, p.pts[i][1] + 0.5);
+        g.lineJoin = 'miter'; g.lineCap = 'round'; g.lineWidth = 3.6; g.strokeStyle = '#ffe76a'; g.stroke(); g.lineWidth = 1.3; g.strokeStyle = '#ffffff'; g.stroke();
+        g.globalAlpha = 1; break;
+      }
       for (j = 0; j < 2; j++) {
         g.fillStyle = j ? '#ffffff' : '#ffe76a';
         for (i = 1; i < p.pts.length; i++) pxLine(g, p.pts[i - 1][0] - (j ? 0 : 1), p.pts[i - 1][1], p.pts[i][0] - (j ? 0 : 1), p.pts[i][1], j ? 1 : 3);
@@ -1964,6 +2212,7 @@ function drawShape(g, p, f, time) {
       break;
     case 'sigil':      // 2.2.5 법사의 필살기: 도는 마법진 (점 고리 + 마주 도는 빛 여섯)
       r = (p.r || 18) * (0.55 + 0.45 * Math.min(1, f * 3)); g.globalAlpha = f < 0.7 ? 0.9 : (1 - f) / 0.3 * 0.9; g.fillStyle = p.c;
+      if (fxSm()) { decalDraw(g, 'cast', p.c, cx, cy + 2, r, r * 0.55, 1); decalDraw(g, 'grade', p.c, cx, cy + 2, r * 0.66, r * 0.66 * 0.55, 1); g.fillStyle = '#ffffff'; orbitDots(g, cx, cy + 2, r * 0.83, r * 0.83 * 0.55, -time * 2.6, 6, 1); g.globalAlpha = 1; break; }      // 2.15.0: 구운 마법진 두 장 + 마주 도는 빛 여섯
       for (j = 0; j < 28; j++) { a = j / 28 * 6.2832 + time * 2.6; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + 2 + Math.sin(a) * r * 0.55), 1, 1); }
       for (j = 0; j < 18; j++) { a = j / 18 * 6.2832 - time * 3.4; g.fillRect(Math.round(cx + Math.cos(a) * r * 0.66), Math.round(cy + 2 + Math.sin(a) * r * 0.66 * 0.55), 1, 1); }
       g.fillStyle = '#ffffff'; for (j = 0; j < 6; j++) { a = j / 6 * 6.2832 + time * 4; g.fillRect(Math.round(cx + Math.cos(a) * r * 0.83) - 1, Math.round(cy + 2 + Math.sin(a) * r * 0.83 * 0.55) - 1, 2, 2); }
@@ -1977,13 +2226,16 @@ function drawShape(g, p, f, time) {
   }
 }
 V.drawFx = function (g, dt) {
-  var i, p, f;
+  fxLow = !!this.lowFx && !(DS.gfxOpt || {}).force;
+  var i, p, f, sm = fxSm();      // 2.15.0: 새 그림 모드는 구운 그림으로 (아래 sm 갈래) · 픽셀 모드와 느린 기기는 옛 사각형 그대로
+  fxGlow = !!(DARK[this.theme] || HOT[this.theme]); if (sm) { fxSc = g.getTransform().a || 4; fxQ = Math.round(fxSc * 8); }      // 구운 그림은 화면 크기에 맞춰 (거르지 않고 찍는다)
   for (i = this.rings.length - 1; i >= 0; i--) {
     p = this.rings[i]; p.t += dt; f = p.t / p.dur;
     if (f >= 1) { this.rings.splice(i, 1); continue; }
     if (f < 0) continue;
     var r = p.inv ? p.r * (1 - f) + 2 : p.r * f + 2, cx = p.x * 16 + 8, cy = p.y * 16 + 8 - (p.rise ? f * 10 : 0), rn = p.r > 14 ? 28 : 16, rw = p.w || 1;      // 2.2.5: 큰 고리는 점이 촘촘하고 두껍게(w)
     g.globalAlpha = 1 - f; g.fillStyle = p.c;
+    if (sm) { g.globalAlpha = f < 0.5 ? 1 : (1 - f) * 2; ringDraw(g, p.c, cx, cy, r, r * 0.6, rw > 1); continue; }      // 또렷하게 퍼지다 끝에서 빨리 사라진다 (옅은 그림은 값이 두 배 넘게 든다)
     for (var a = 0; a < rn; a++) g.fillRect(Math.round(cx + Math.cos(a / rn * Math.PI * 2) * r - (rw - 1) / 2), Math.round(cy + Math.sin(a / rn * Math.PI * 2) * r * 0.6 - (rw - 1) / 2), rw, rw);
   }
   g.globalAlpha = 1;
@@ -1997,6 +2249,13 @@ V.drawFx = function (g, dt) {
     p = this.lines[i]; p.t += dt;
     if (p.t >= p.life) { this.lines.splice(i, 1); continue; }
     g.fillStyle = p.c; g.globalAlpha = 1 - p.t / p.life * 0.6;
+    if (sm) {      // 2.15.0: 선 하나는 어두운 테 + 빛깔, 두 획 (꺾인 번개도 한 길로)
+      var lw = p.w || 1, lo = lw / 2, lq;
+      g.beginPath(); g.moveTo(p.x0 + lo, p.y0 + lo);
+      if (p.zig) for (lq = 1; lq <= 5; lq++) g.lineTo((lq === 5 ? p.x1 : p.x0 + (p.x1 - p.x0) * lq / 5 + (lq % 2 ? 4 : -4)) + lo, p.y0 + (p.y1 - p.y0) * lq / 5 + lo); else g.lineTo(p.x1 + lo, p.y1 + lo);
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = lw + 1.2; g.strokeStyle = INK6; g.stroke(); g.lineWidth = lw; g.strokeStyle = p.c; g.stroke();
+      continue;
+    }
     if (p.zig) {
       var zx = p.x0, zy = p.y0, nx, ny;
       for (var z = 1; z <= 5; z++) { nx = z === 5 ? p.x1 : p.x0 + (p.x1 - p.x0) * z / 5 + (z % 2 ? 4 : -4); ny = p.y0 + (p.y1 - p.y0) * z / 5; pxLine(g, zx, zy, nx, ny, p.w || 1); zx = nx; zy = ny; }
@@ -2011,14 +2270,27 @@ V.drawFx = function (g, dt) {
       var ux = p.x1 - p.x0, uy = p.y1 - p.y0, ul = Math.sqrt(ux * ux + uy * uy) || 1;
       g.fillStyle = '#a8754a'; pxLine(g, x - ux / ul * 5, y - uy / ul * 5, x, y, 1);
       g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), 1, 1); g.fillStyle = '#f1ead9'; g.fillRect(Math.round(x - ux / ul * 5), Math.round(y - uy / ul * 5), 1, 1);
-    } else { g.fillStyle = p.c; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); g.fillStyle = '#fff'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
+    } else if (sm) { var os = partStrip(p.c, 'dot', 3), ow = os._w; g.drawImage(os, 0, 0, os._c, os._c, x - ow / 2, y - ow / 2, ow, ow); }      // 2.15.0: 둥근 알 한 장
+    else { g.fillStyle = p.c; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); g.fillStyle = '#fff'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
   }
   var pl = this.parts, pool = this.pfree || (this.pfree = []);
   for (i = pl.length - 1; i >= 0; i--) {
     p = pl[i]; p.t += dt;
     if (p.t >= p.life) { pl[i] = pl[pl.length - 1]; pl.pop(); if (pool.length < PMAX) pool.push(p); continue; }      // 2.2.5: 끝에 것을 이 자리로 (splice 없이) · 다 쓴 것은 모아 둔다
     p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (sm && p.k) {      // 2.15.0: 모양 있는 알갱이 — 남은 시간의 단계에 맞는 칸 하나 (크기와 옅기는 구워져 있다). 불티 · 반짝임은 모아 두었다가 아래에서 'lighter' 로 한꺼번에
+      var pi = (p.t / p.life * PSN) | 0, ps;
+      if (pi >= PSN - 2) { ps = p.s * 0.4 + 0.5; g.globalAlpha = pi === PSN - 2 ? 0.4 : 0.14; g.fillStyle = p.c; g.fillRect(p.x + p.s / 2 - ps / 2, p.y + p.s / 2 - ps / 2, ps, ps); g.globalAlpha = 1; continue; }      // 꺼져 가는 마지막 두 단계는 작고 옅어 모양이 보이지 않는다: 값싼 점 하나로
+      ps = p.st; if (!ps || ps._q !== fxQ || ps._col !== p.c || ps._k !== p.k || ps._s !== p.s) ps = p.st = partStrip(p.c, p.k, p.s);
+      if (fxGlow && (p.k === 'ember' || p.k === 'spark')) { addL.push(p); continue; }
+      g.drawImage(ps, pi * ps._c, 0, ps._c, ps._c, p.x + p.s / 2 - ps._w / 2, p.y + p.s / 2 - ps._w / 2, ps._w, ps._w); continue;
+    }
     g.globalAlpha = Math.min(1, (1 - p.t / p.life) * 1.6); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+  }
+  if (addL.length) {
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < addL.length; i++) { p = addL[i]; var as = p.st; g.drawImage(as, ((p.t / p.life * PSN) | 0) * as._c, 0, as._c, as._c, p.x + p.s / 2 - as._w / 2, p.y + p.s / 2 - as._w / 2, as._w, as._w); }
+    g.globalCompositeOperation = 'source-over'; addL.length = 0;
   }
   g.globalAlpha = 1;
   // 피해 숫자 (지도 좌표, 픽셀 숫자) — 뜨는 순간 한 치수 크게 튀었다가 제 크기로

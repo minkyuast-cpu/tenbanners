@@ -238,6 +238,14 @@ function specOf(name, palKey, dress) {      // 2.6.0: 병과 모습(병과_단)�
   if (sp && sp.S && sp.S.pal && mv && /^[a-z]+_\d+$/.test(name)) sp.S.pal = mx(sp.S.pal, PCUE[+mv[1]]);
   return sp;
 }
+// 2.15.0 암흑기사의 지역 빛깔 (art4 의 ZV 와 같은 약속 — palKey 'z:<땅의 결>'): [갑옷 빛깔 덮어쓰기, 말]
+var DKZ = {
+  styx: [{ a: '#5e7a86', A: '#3c5460', m: '#7e98a4', b: '#c8404c' }, { c: '#3a4650', mane: '#c8404c', cloth: '#4a606c', trim: '#c8404c', helm: '#6a8490' }],      // 녹슨 청강
+  nether: [{ a: '#6a4a9c', A: '#46306c', m: '#8a6cc0', b: '#f0c860' }, { c: '#3a2c50', mane: '#f0c860', cloth: '#5a3e88', trim: '#f0c860', helm: '#7a5cb0' }],      // 보랏빛에 금테
+  blood: [{ a: '#9a9296', A: '#6a6266', m: '#bcb4b8', b: '#d0483a' }, { c: '#5a5256', mane: '#d0483a', cloth: '#7a7276', trim: '#d0483a', helm: '#a8a0a4' }],      // 재를 뒤집어쓴 잿빛
+  lava: [{ a: '#32303e', A: '#1e1c28', m: '#4a4658', b: '#ff8a2a', w: '#ffb060' }, { c: '#26222c', mane: '#ff8a2a', cloth: '#3a3442', trim: '#ff8a2a', helm: '#4a4456' }]      // 흑요석에 용암빛 테
+};
+DS.ART_ZV = DS.ART_ZV || {}; DS.ART_ZV.darkKnight = { styx: 1, nether: 1, blood: 1, lava: 1 };
 function specOf0(name, palKey, dress) {
   var o = dress && DS.dressParse ? DS.dressParse(dress) : {}, m, look;
   var base = { age: o.g || '', sx: o.x || '', faded: !!o.f, w: o.w ? DS.artWDesc(o.w) : null, a: o.a ? aDesc(o.a) : null };
@@ -265,7 +273,7 @@ function specOf0(name, palKey, dress) {
     if (ty === 'm_spirit') return { kind: 'golem', P: M_GOL[v] || M_GOL[0], grade: gr, gc: gc };
     return null;
   }
-  if (name === 'darkKnight') return { kind: 'cav', S: mx(base, { head: 'horned', body: 'armor', items: ['spear'], pal: HUM.darkKnight[3], cls: 'cav', tier: 4 }), H: { c: '#2c2636', mane: '#b8404c', cloth: '#3a3350', trim: '#b8404c', helm: '#4a4458' } };      // 2.14.0: 암흑기사는 기병 (말을 탄다)
+  if (name === 'darkKnight') { var dz = palKey && palKey.slice(0, 2) === 'z:' ? DKZ[palKey.slice(2)] : null; return { kind: 'cav', S: mx(base, { head: 'horned', body: 'armor', items: ['spear'], pal: dz ? mx(HUM.darkKnight[3], dz[0]) : HUM.darkKnight[3], cls: 'cav', tier: 4 }), H: dz ? dz[1] : { c: '#2c2636', mane: '#b8404c', cloth: '#3a3350', trim: '#b8404c', helm: '#4a4458' } }; }      // 2.14.0: 암흑기사는 기병 (말을 탄다)
   if (HUM[name]) { var hl = HUM[name]; return { kind: 'human', S: mx(base, { head: hl[0], body: hl[1], items: hl[2], pal: hl[3], cls: name, tier: 3, sx: NPC_SX[name] || base.sx, age: NPC_AGE[name] || base.age }) }; }
   if (DS.artSpec2) return DS.artSpec2(name, palKey, base);
   return null;

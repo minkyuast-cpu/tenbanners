@@ -87,7 +87,7 @@ function finish(L, lw, o) {
   }
   return tag(out, lw);
 }
-var RIMC = { s: ['#d6e2f2', 0.75], g: ['#f0cf78', 0.85], e: ['#f4e2d6', 0.55] };
+var RIMC = { s: ['#d6e2f2', 0.75], g: ['#f0cf78', 0.85], e: ['#f4e2d6', 0.55], d: ['#dfe9f8', 0.5] };      // 2.15.0: d = 어두운 땅(망각의 늪 · 잿빛 변경 …)의 적 — 달빛 같은 찬 테
 function tag(cv, lw) { cv.lw = lw; cv.toon = 1; cv.art = 1; stat.n++; stat.px += cv.width * cv.height; return cv; }
 function layer(lw) { var c = mk(lw * AX), g = c.getContext('2d'); g.scale(AX / 4, AX / 4); return c; }
 DS.artTools = { mk: mk, tag: tag, stat: stat, part: part, mute: mute, blob: blob, E: E, RR: RR, poly: poly, line: line, curve: curve, dot: dot, finish: finish, layer: layer, mix: mix, rgb: rgb, css: css, sh1: sh1, sh2: sh2, lt: lt, ink: ink };
