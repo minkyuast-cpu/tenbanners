@@ -168,7 +168,14 @@ function pubNote() {      // 첫 공개 때 한 번만 한 줄 알림
 }
 
 // ── 공개 기록: players/<uid>, 바뀌었을 때만, 최소 60초 간격 ──
-function sig(sm) { return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
+// 2.16.0 lt: 덧붙는 칸 x (주간 도전 기록 · 길손 모습 — DS.onlineXP 에 건 함수들이 준다. 작게: 400자 안쪽). 규칙이 모르는 칸을 막는 곳(웹 판)에서는 한 번 거절당하면 그 판 동안 덧붙이지 않는다 (기록 줄은 예전 그대로 올라간다)
+function xOf() {
+  if (!DS.onlineXP || !DS.onlineXP.length || meta().xNo === String(DS.VERSION || '') + BE.name) return null;
+  var out = null; DS.onlineXP.forEach(function (f) { try { var p = f(G().save); if (p && typeof p === 'object') { out = out || {}; for (var k in p) out[k] = p[k]; } } catch (e) {} });
+  try { if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
+  return out;
+}
+function sig(sm) { var x = sm ? xOf() : null; return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') + (x ? '|' + JSON.stringify(x) : '') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
 function pubKick(now) {
   if (!canWrite() || !pubOn() || O.pubErr === 'denied') return;
   pubNote();
@@ -177,18 +184,23 @@ function pubKick(now) {
   var wait = Math.max(0, O.lastPubAt + GAP - Date.now());
   O.pubT = setTimeout(function () { O.pubT = null; pubWrite(); }, wait);
 }
-function pubWrite() {
+function pubWrite(plain) {      // plain: 덧붙는 칸 없이 (2.16.0 lt — 덧붙인 글이 거절당했을 때 한 번)
   if (O.pubBusy) { O.pubT = setTimeout(function () { O.pubT = null; pubWrite(); }, 2000); return; }
   if (!canWrite() || !pubOn()) return;
   var sm = summary(G().save); if (!sm) return;
   var body = { v: SEASON, name: sm.name, cls: sm.cls, tier: sm.tier, cleared: sm.cleared, top: sm.top, merged: sm.merged, time: sm.time, zone: sm.zone, at: Date.now(), ver: String(DS.VERSION || '') };
+  var bx = plain ? null : xOf(); if (bx) body.x = bx;
   O.pubBusy = true; O.lastPubAt = Date.now();
   var s0 = sig(sm);
   safeCall(function () { return O.db.doc('players/' + O.uid).set(body); }).then(function () {
-    O.pubBusy = false; O.pubSig = s0; O.pubErr = ''; O.pubAt = body.at; redraw();
-    if (sig(summary(G().save)) !== s0) pubKick();      // 쓰는 사이에 또 바뀌었으면 60초 뒤 한 번 더
+    O.pubBusy = false; O.pubErr = ''; O.pubAt = body.at;
+    if (plain) setMeta({ xNo: String(DS.VERSION || '') + BE.name });      // 덧붙는 칸만 막혔다: 이 판 동안은 기록 줄만 올린다
+    O.pubSig = plain ? sig(sm) : s0; redraw();
+    if (sig(summary(G().save)) !== O.pubSig) pubKick();      // 쓰는 사이에 또 바뀌었으면 60초 뒤 한 번 더
   }, function (e) {
-    O.pubBusy = false; O.pubErr = kind(e);
+    O.pubBusy = false;
+    if (bx && kind(e) === 'denied') { pubWrite(true); return; }
+    O.pubErr = kind(e);
     redraw();
   });
 }
@@ -303,7 +315,7 @@ function optBody() {
     '<div class="row onl-cloud"><div class="tx"><b>클라우드 저장</b><small>' + cloudLine() + '</small></div>' +
       '<div class="btns"><button class="btn small" data-onl="up"' + (dis || (conf ? ' disabled' : '')) + '>지금 올리기</button><button class="btn small" data-onl="down"' + (dis || (O.cloud ? '' : ' disabled')) + '>불러오기</button></div></div>' +
     '<div class="row"><div class="tx"><b>자동으로 올리기</b><small>저장할 때 1분에 한 번, 화면을 벗어날 때 올립니다. 다른 기기의 더 새 저장은 덮어쓰지 않습니다.</small></div><button class="btn small' + (auto ? ' gold' : '') + '" data-onl="auto"' + dis + '>' + (auto ? '켬' : '끔') + '</button></div>' +
-    hornOpt() + (BE.optMore ? BE.optMore(O) : '');      // r10: 대장간 소문 듣기·내 소식 알리기 / 웹 판 우편함 줄
+    hornOpt() + (DS.visitOpt ? DS.visitOpt() : '') + (BE.optMore ? BE.optMore(O) : '');      // r10: 대장간 소문 듣기·내 소식 알리기 / 웹 판 우편함 줄 · 2.16.0 lt: 길손 (visit.js)
 }
 var drawQ = false;
 function redraw() {

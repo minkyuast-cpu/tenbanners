@@ -1028,6 +1028,7 @@ DS.openTownWork = function (parent) {
     html += row('church', 'scroll', '교회', '치료, 관, 합일');
     if (DS.openBlades) html += row('blades', 'shop_weapon', '칼무덤', '칼 뽑기. 유니크, 전설, 강화 보호 부적');      // blades.js
     if (lgOn && lgOn()) html += row('wed', 'heart', '혼인과 이별', '맹주의 혼인');
+    if (DS.ltTownRows) html += DS.ltTownRows(row, s);      // 2.16.0 lt: 주간 도전 · 가문 박물관 (weekly.js · museum.js)
     if (cf) html += lgBuyRow(cf);
     return html;
   }, 'twork');
@@ -1037,6 +1038,7 @@ DS.openTownWork = function (parent) {
     if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
     var k = b.dataset.tw; A('tap');
     if (k === 'wed') { wedSheet(o); return; }      // 2.6.0: 혼인은 어디서 열어도 같은 창 하나
+    if (DS.ltTownClick && DS.ltTownClick(k, o)) return;      // 2.16.0 lt
     DS.openShop(k, { tw: 1 });
   });
   o.onclose = function () { if (parent && parent.isConnected && parent.draw) parent.draw(); };
@@ -2025,7 +2027,7 @@ function tabParty() {
   var bl = bounties(), bd = bl.filter(function (b) { return b.done; }).length, lin = lgOn();
   var lk = function (key, label, cnt) { return '<button class="plk' + (FOLD[key] ? ' on' : '') + '" data-pfold="' + key + '" aria-expanded="' + !!FOLD[key] + '"><b>' + label + '</b><small>' + cnt + '</small></button>'; };
   html += '<div class="plinks">' + (lin ? '<button class="plk" data-lgmenu="1"><b>가계도</b><small>' + (function () { var al = lgAll(), n = 0; for (var k in al) if (al[k].alive) n++; return n + '명'; })() + '</small></button>' : '') +
-    '<button class="plk tw" data-twopen="1"><b>마을 일</b><small>어디서나</small></button>' + (bl.length ? lk('bty', '수배', bl.length + (bd ? ', 달성 ' + bd : '')) : '') + (DS.lgLink ? DS.lgLink(s) : '') + (DS.sagaLink ? DS.sagaLink(s) : '') + '</div>';      // 2.1.0 「마을 일」      // r33 legacy: 「가문의 유산」 단추
+    '<button class="plk tw" data-twopen="1"><b>마을 일</b><small>어디서나</small></button>' + (bl.length ? lk('bty', '수배', bl.length + (bd ? ', 달성 ' + bd : '')) : '') + (DS.lgLink ? DS.lgLink(s) : '') + (DS.sagaLink ? DS.sagaLink(s) : '') + (DS.ltLinks ? DS.ltLinks(s) : '') + '</div>';      // 2.1.0 「마을 일」      // r33 legacy: 「가문의 유산」 단추
   if (FOLD.bty && bl.length) html += bountyBoard();
   return html;
 }
