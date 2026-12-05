@@ -327,6 +327,7 @@ DS.fixSave = function (s) {
   if (DS.daeFix) DS.daeFix(s);      // 2.6.4: 大 가문 (fzShutFix 가 선 병과의 기록을 지우기 전에 읽는다)
   if (DS.fzShutFix) { DS.fzShutFix(s); if (DS.fzWakeTick) DS.fzWakeTick(s); }      // 2.2.9: 합일로 잠든 가문 (세대가 이미 바뀌었으면 깨운다)
   if (s.fzWake != null && !(Array.isArray(s.fzWake) && s.fzWake.every(function (k) { return typeof k === 'string' && own(DS.CLASSES, k) && !DS.CLASSES[k].master; }))) delete s.fzWake;
+  if (DS.playFix) DS.playFix(s);      // 2.14.0: 들판의 놀거리 칸 (원정 · 볼거리 · 소탕 · 도감 · 게이지 — 모두 없어도 되는 칸, play.js)
   if (soNew) s._soNew = 1;      // 2.2.8: 읽기(Save.read · peek)가 모든 정리(겉의 fixSave 들까지) 뒤에 출전을 새로 고른다 (soFresh)
   return s;
 };

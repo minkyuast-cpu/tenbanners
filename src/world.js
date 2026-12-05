@@ -81,6 +81,7 @@ DS.packOf = function (g, n) {
   var P = DS.PACK, len = g.list.length, m = len ? Math.max(len, Math.round(len * DS.packK(n))) : 0, list = [];
   for (var i = 0; i < m; i++) list.push(g.list[i % len]);
   var o = { id: g.id, x: g.x, y: g.y, L: g.L, list: list };
+  if (g.lair) o.lair = g.lair; if (g.respawn) o.respawn = g.respawn; if (g.Lx) o.Lx = g.Lx;      // 2.14.0: 소굴 · 다시 모이는 무리의 레벨 상한 (play.js)
   if (m > len) { var f = m / len; o.ek = Math.pow(f, -P.exp); o.gk = Math.pow(f, -P.gold); o.dk = Math.pow(f, -P.drop); }
   return o;
 };
@@ -176,6 +177,7 @@ function buildField(id, Z) {
     for (var k = 0; k < n; k++) list.push(Z.mobs[Math.max(0, Math.min(Z.mobs.length - 1, Math.round(f * (Z.mobs.length - 1) + (rnd() * 2.4 - 1.2))))]);
     spawns.push({ id: 'g' + spawns.length, x: x, y: y, L: L, list: list });
   }
+  if (DS.fieldDress) DS.fieldDress(id, Z, { w: w, h: h, g: g, land: land, pois: pois, spawns: spawns, block: BLOCK });      // 2.14.0: 들판 볼거리 · 소굴 · 필드 보스의 터 · 마을 출구 곁 레벨 (play.js — 무리 자리와 종류는 그대로)
   return { w: w, h: h, rows: rowsOf(g), pois: pois, spawns: spawns, seed: s };
 }
 // 마을: 19×17, 가운데 십자 길과 가게들
@@ -513,7 +515,10 @@ DS.runsFix = function (r) {
   var hist = (Array.isArray(r.hist) ? r.hist : []).filter(function (h) { return h && typeof h === 'object'; }).slice(-DS.RUNS_MAX).map(function (h) {
     var o = { c: Math.max(0, Math.round(+h.c || 0)), top: Math.max(0, Math.round(+h.top || 0)), y: Math.round(+h.y || 0), tm: Math.max(0, Math.round(+h.tm || 0)) }; if (+h.g >= 2) o.g = Math.round(+h.g); return o;
   });
-  return n || best || hist.length ? { n: n, best: best, hist: hist } : null;
+  var bc = Math.max(0, Math.min(DS.SCENARIOS.length, Math.round(+r.bc || 0)));      // 2.14.0: 한 걸음에 가장 많이 끝낸 판 수 (best 는 가장 뒤 번호 — 순서 없이 걸으면 둘이 다르다)
+  if (!bc) hist.forEach(function (h) { if (h.c > bc) bc = Math.min(DS.SCENARIOS.length, h.c); });
+  var out = n || best || hist.length ? { n: n, best: best, hist: hist } : null; if (out && bc) out.bc = bc;
+  return out;
 };
 DS.scnTop = function (save) { var t = 0; for (var k in (save && save.cleared) || {}) if (save.cleared[k] && +k > t) t = +k; return t; };
 DS.passedEver = function (save) { return !!(save && ((save.cleared && save.cleared[DS.SCENARIOS.length]) || (save.runs && save.runs.best >= DS.SCENARIOS.length))); };      // 맺음(30번)을 한 번이라도 보았는가 (제목 글씨)
@@ -524,7 +529,7 @@ DS.lapseRestart = function (save) {
   var h = { c: ids.length, top: top, y: DS.calNow ? DS.calNow(save).yr : 0, tm: Math.round(+save.time || 0) };
   var e = save.eg && typeof save.eg === 'object' ? save.eg : null, wasEg = !!(e && e.on);
   if (wasEg) { h.g = e.gen; e.on = 0; e.c = {}; if (e.call && e.call.used === 0) e.call.used = 2; }      // 진행 중인 장은 닫힌다 (세대 수는 그대로)
-  R.n++; R.best = Math.max(R.best, top); R.hist = R.hist.concat([h]).slice(-DS.RUNS_MAX);
+  R.n++; R.best = Math.max(R.best, top); R.bc = Math.max(R.bc || 0, ids.length); R.hist = R.hist.concat([h]).slice(-DS.RUNS_MAX);
   save.runs = R; save.cleared = {};
   if (!DS.ZONES[save.zone]) { save.zone = 'haemil'; save.pos = null; }      // 지역은 시나리오로 잠기지 않는다 (단 경고만) — 엉뚱한 칸만 바로잡는다
   if (!DS.ZONES[save.town] || !DS.ZONES[save.town].town) save.town = 'haemil';

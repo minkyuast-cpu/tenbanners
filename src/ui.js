@@ -1491,10 +1491,10 @@ DS.showRecord = function (cb, ending) {
     (sbest ? '<span><b>' + cu(sbest.w) + '<small>번</small></b><i>마지막 물결 최고</i></span>' : '') +
     '<span class="wide"><b class="ren">' + (be ? '<span class="' + enhCls(be.enh) + '">' + esc(be.name) + '</span>' : '<small>아직 없음</small>') + '</b><i>최고 강화</i></span></div>';
   if (sv.runs && sv.runs.n) {      // 2.3.2 · 2.6.1: 걸음마다 가장 멀리 간 판
-    var hs = sv.runs.hist || [], w0 = sv.runs.n - hs.length, top = DS.scnTop ? DS.scnTop(sv) : cleared;
-    html += '<h5>다시 걸은 길</h5><p class="recw-s">대가 끊겨 <b class="num">' + fmtN(sv.runs.n) + '</b>번 처음부터, 가장 멀리 <b class="num">' + sv.runs.best + '</b>번</p><ol class="recw">' +
-      hs.map(function (h, i) { return '<li><i>' + (w0 + i + 1) + '번째 걸음</i><u><s style="width:' + Math.round(h.top / DS.SCENARIOS.length * 100) + '%"></s></u><b class="num">' + h.top + '번</b></li>'; }).join('') +
-      '<li class="cur"><i>' + (sv.runs.n + 1) + '번째 걸음</i><u><s style="width:' + Math.round(top / DS.SCENARIOS.length * 100) + '%"></s></u><b class="num">' + (top ? top + '번' : '첫 판') + '</b></li></ol>';
+    var hs = sv.runs.hist || [], w0 = sv.runs.n - hs.length;      // 2.14.0: 걸음마다 끝낸 판 수로 (가장 뒤 번호가 아니다 — 순서 없이 걸으면 둘이 다르다)
+    html += '<h5>다시 걸은 길</h5><p class="recw-s">대가 끊겨 <b class="num">' + fmtN(sv.runs.n) + '</b>번 처음부터, 가장 많이 <b class="num">' + (sv.runs.bc || sv.runs.best) + '</b>판</p><ol class="recw">' +
+      hs.map(function (h, i) { return '<li><i>' + (w0 + i + 1) + '번째 걸음</i><u><s style="width:' + Math.round(Math.min(h.c, DS.SCENARIOS.length) / DS.SCENARIOS.length * 100) + '%"></s></u><b class="num">' + h.c + '판</b></li>'; }).join('') +
+      '<li class="cur"><i>' + (sv.runs.n + 1) + '번째 걸음</i><u><s style="width:' + Math.round(Math.min(cleared, DS.SCENARIOS.length) / DS.SCENARIOS.length * 100) + '%"></s></u><b class="num">' + (cleared ? cleared + '판' : '첫 판') + '</b></li></ol>';
   }
   var PI = DS.poleInfo ? DS.poleInfo(sv) : { name: '깃대', where: '깃대에 새긴 이름' };
   html += '<h5>' + esc(PI.where) + (fl.length ? ' ' + fmtN(fl.length) + '명' : '') + '</h5>' +
@@ -2122,7 +2122,7 @@ function tabMap() {
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
   html += '<h4>시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
-    (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + s.runs.best + '번까지 갔다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
+    (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + (s.runs.hist && s.runs.hist.length ? s.runs.hist[s.runs.hist.length - 1].c : s.runs.bc || s.runs.best) + '판을 끝냈다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
   if (rest.length) { rows += '<p class="mshd">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
@@ -3213,7 +3213,7 @@ function lgRite(ev, cb, griefs, seen) {
     if (res.eg) lines.push(lgFill(LT.egEnd, { g: res.eg }));
     if (DS.markPois) lgTry(function () { DS.markPois(); });      // 입구 표시 · 다음 목표를 1번으로
     var rise = function () { A('level'); story(lines, function () { if (cb) cb(); }, '스무 해 뒤'); };
-    if (res.scn && DS.cine) DS.cine({ k: 'lapse', n: res.top, title: LT.backT || '이야기는 처음으로', sub: LT.back, note: lgFill(LT.lost, { c: res.scn }) + ' ' + (LT.backN || ''), gift: LT.backG || '' }, rise);      // 2.3.2: 깬 시나리오가 끝에서부터 하나씩 꺼지고 1번만 남는다
+    if (res.scn && DS.cine) DS.cine({ k: 'lapse', n: res.scn, title: LT.backT || '이야기는 처음으로', sub: LT.back, note: lgFill(LT.lost, { c: res.scn }) + ' ' + (LT.backN || ''), gift: LT.backG || '' }, rise);      // 2.3.2: 깬 시나리오가 끝에서부터 하나씩 꺼지고 1번만 남는다
     else rise();
   }
   function draw() {
@@ -3233,7 +3233,7 @@ function lgRite(ev, cb, griefs, seen) {
       var LT = DS.LAPSE_TXT, lost = Math.floor((s.gold || 0) * DS.LAPSE.gold / 10) * 10, yk = lpYoung();
       html = '<p class="eyebrow">가문이 끊겼다</p><h2>이을 사람이 없다</h2><p class="rn">' + esc(d.name) + '의 자리, ' + esc(d.role) + '</p>' +
         '<p class="ep">' + LT.fall.map(function (l) { return esc(lgFill(l, lpV())); }).join('<br>') + '</p>' +
-        (lpCleared() ? '<div class="lpscn"><p><b>깬 시나리오 ' + lpCleared() + '개</b>가 사라진다. 1번부터 다시</p>' + U.lpStrip(DS.scnTop ? DS.scnTop(s) : lpCleared()) + '</div>' : '') +      // 2.3.2
+        (lpCleared() ? '<div class="lpscn"><p><b>깬 시나리오 ' + lpCleared() + '개</b>가 사라진다. 1번부터 다시</p>' + U.lpStrip(lpCleared()) + '</div>' : '') +      // 2.3.2
         '<ul class="lgafter"><li>스무 해가 흐른다. 모두 스무 살을 더 먹는다</li>' + (lpCleared() ? '<li class="lploss">깬 시나리오는 사라진다. 1번 시나리오부터 다시 걷는다</li>' + (DS.egActive && DS.egActive(s) ? '<li class="lploss">' + DS.egGen(s) + '대째의 장도 닫힌다. 30번을 다시 깨면 다음 장이 열린다</li>' : '') + '<li>다시 깨면 처음 깬 보상(골드, 장비, 모집권)을 또 받는다</li>' : '') + '<li>가문과 사람, 레벨, 장비, 가방, 깃대, 관은 남는다</li><li>금고의 절반을 잃는다' + (lost ? ' (' + U.fmtN(lost) + '골드)' : '') + '</li><li>빈 깃발은 다시 세워야 한다. 모집권 ' + DS.LAPSE.tickets + '장을 받는다</li>' +
         '<li>' + (yk ? esc(josa(yk.name, '이가')) + ' 자라 뒤를 잇는다' : '새 맹주가 옛 깃발을 든다. 이름과 가문 이름을 고른다') + '</li></ul>' +
         '<button class="btn gold wide" data-lgstep="lpass">스무 해를 보낸다</button><button class="btn wide" data-lgstep="mourn">← 추도로</button>';

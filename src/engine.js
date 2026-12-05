@@ -159,11 +159,13 @@ P.add = function (s) {
   if (u.fin === 'herald' && !this.fin && DS.FinalCtl && DS.FINAL && DS.FINAL.on) this.fin = new DS.FinalCtl(this, u);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막을 엔진 안에서 (엔진 시간 · 엔진 난수만)
   return u;
 };
+DS.RESPAWN = { t: 120, up: 1, over: 3 };      // 2.14.0: 들판 무리가 다시 모이는 초(예전 50) · 다시 모일 때마다 오르는 레벨 · 지역 최고 레벨을 넘는 폭
 P.spawnGroup = function (g) {
   g.alive = 0; g.deadAt = null;
   for (var i = 0; i < g.list.length; i++) {
     var s = this.mk(g.list[i], { x: g.x, y: g.y, grp: g.id, L: g.L, gi: i });      // gi: 무리 안의 차례 (현상 수배의 우두머리는 첫째 하나)
     s.hx = g.x; s.hy = g.y; if (g.ek) { s.ek = g.ek; s.gk = g.gk; s.dk = g.dk; }
+    if (g.re && !s.title) s.title = '다시 모인 무리';
     if (this.add(s)) g.alive++;
   }
 };
@@ -648,7 +650,7 @@ P.kill = function (v, by) {
     if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
     if (v.split && !this.result && !v.boomed) this.splitOf(v);      // 2.3.0: 쓰러지며 갈라진다 (갈라진 것은 다시 갈라지지 않는다)
     var g = this.groups.filter(function (g) { return g.id === v.grp; })[0];
-    if (g && g.alive > 0 && !v.summoned) { g.alive--; if (!g.alive) g.deadAt = this.t; }
+    if (g && g.alive > 0 && !v.summoned) { g.alive--; if (!g.alive) { g.deadAt = this.t; if (this.mode === 'zone') this.emit({ t: 'pack', gid: g.id, L: g.L, x: g.x, y: g.y, re: g.re || 0 }); } }      // 2.14.0: 무리 하나를 다 쓰러뜨렸다 (원정 · 소탕 — play.js)
     if (v.obj) {
       if (v.phase2) {
         var s = this.mk(null, { boss: v.phase2, x: v.x, y: v.y, grp: v.grp }); s.obj = true;
@@ -1794,6 +1796,7 @@ P.aiCmd = function (u) {
       for (var q = 0; q < mates.length; q++) if (mates[q] !== u && dist(mates[q], u) > fd) { fd = dist(mates[q], u); far = mates[q]; }
       if (far && this.goNear(u, far.x, far.y, 3, 60) !== 'here') { u.trail = null; return; }
     }
+    if (zseek && DS.huntWait && DS.huntWait(this, u)) { u.trail = null; this.wait(u, 0.4); return; }      // 2.14.0 사냥 수칙 「쉬었다 간다」: 다음 무리를 찾기 전에 숨을 고른다 (play.js — 기본 끔)
     if (seek && this.seek(u)) return;      // 가까운 적이 없으면 먼 적을 찾아 나선다
     if (lead && u !== lead && dist(u, lead) > 2) { if (this.goNear(u, lead.x, lead.y, 2, dist(u, lead) > 12 ? 160 : 40) !== 'here') return; }
     this.wait(u, 0.2); return;
@@ -2186,8 +2189,9 @@ P.tick = function (dt) {
       this.combat = false; this.lastHit = this.t;
     }
     if (this.mode === 'zone') this.groups.forEach(function (g) {
-      if (g.alive || g.deadAt == null || self.t - g.deadAt < (g.respawn || 50)) return;
+      if (g.alive || g.deadAt == null || self.t - g.deadAt < (g.respawn || DS.RESPAWN.t)) return;
       if (self.cmds().some(function (c) { return Math.abs(c.x - g.x) + Math.abs(c.y - g.y) < 10; })) return;
+      g.re = (g.re || 0) + 1; if (g.Lx > g.L) g.L = Math.min(g.Lx, g.L + DS.RESPAWN.up);      // 2.14.0: 다시 모인 무리는 한 레벨 높다 (지역 최고 + 3 까지 — world.js 가 Lx 를 준 들판 무리만)
       self.spawnGroup(g);
     });
     if (this.waves.length && this.waves[0].t != null && this.t >= this.waves[0].t) this.nextWave();

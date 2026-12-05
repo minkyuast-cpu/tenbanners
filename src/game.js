@@ -145,10 +145,11 @@ DS.coach = coach;
 function load() { return DS.Save.load(); }
 // 지금 체력·마나를 저장 쪽에 적어 둔다 (지역을 옮기거나 시나리오에 들어가도 이어지도록)
 function syncVitals() {
-  var s = G.save, sim = G.sim; if (!s || !sim) return;
+  var s = G.save, sim = G.sim; if (!s) return;
+  if (!sim) { if (G.gk == null && s.gk && typeof s.gk === 'object') G.gk = s.gk; return; }      // 2.14.0: 들판에서 끄고 다시 켜도 게이지는 그대로 (저장의 gk — 예전엔 다시 켜면 가득 찼다)
   var gkOn = sim.mode === 'zone';
-  if (gkOn) G.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을에서 오면 가득)
-  else if (sim.mode === 'town') G.gk = null;      // 2.14.0: 시나리오 · 갱도에 들어갔다 나와도 들판의 값 그대로 (들어갔다 물러나 가득 채우던 것)
+  if (gkOn) G.gk = s.gk = {};      // 2.13.0: 들판의 행동 게이지는 지역을 넘어가도 이어진다 (마을에서 오면 가득) · 2.14.0: 저장에도 적는다
+  else if (sim.mode === 'town') { G.gk = null; delete s.gk; }      // 2.14.0: 시나리오 · 갱도에 들어갔다 나와도 들판의 값 그대로 (들어갔다 물러나 가득 채우던 것)
   sim.units.forEach(function (u) {
     if (u.side !== 'ally') return;
     if (gkOn && !u.dead) G.gk[u.id] = u.gauge;
@@ -858,6 +859,7 @@ function poiAt(t) {
     if ((p.t === 'npc' || p.t === 'arena') && (p.x === t.x || (p.ax != null && p.ax === t.x)) && p.y === t.y) return p;
     if ((p.t === 'gate' || p.t === 'dungeon') && Math.abs(t.x - p.x) <= 1 && t.y <= p.y && t.y >= p.y - 2) return p;
     if (p.t === 'shop' && t.x >= p.bx && t.x <= p.bx + 2 && t.y >= p.by && t.y <= p.by + 2) return p;
+    if (p.fp && p.x === t.x && p.y === t.y) return p;      // 2.14.0: 들판 볼거리 (보물 상자 · 선대의 표석 · 쉼터 — play.js)
   }
   return null;
 }
@@ -987,6 +989,7 @@ function pressed() {
 }
 function openPoi(p) {
   G.pendPoi = null;
+  if (p.fp && DS.playOpen) { if (pressed()) toast('적이 가까이 있다. 물리치고 연다'); else DS.playOpen(p); return; }      // 2.14.0: 들판 볼거리 (play.js)
   if (pressed()) { toast('적이 가까이 있어 들어갈 수 없다'); return; }
   if (p.kind === 'pole' && DS.poleOpen) { A('ok'); DS.poleOpen(); return; }      // 2.6.0: 마을 한가운데의 깃대 (stage.js)
   if (p.t === 'npc') { A('tap'); var nsp = p.sprite || 'npc_' + (p.look % 4); story((npcLine(p.look) || [p.text]).map(function (l) { return l && typeof l === 'object' ? (l.c ? l : { w: l.w, c: nsp, t: l.t }) : { w: '', c: nsp, t: l }; }), null, '마을 사람'); return; }      // 2.6: 마을 사람은 제 얼굴로 말한다 (초상 = 지도에 선 그 모습)

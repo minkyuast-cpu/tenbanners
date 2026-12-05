@@ -46,6 +46,7 @@ DS.FIELD = {
     grade: 4, drops: 1,          // 높은 굴림 유니크 하나 보장 (2.1.1: 둘째 유니크는 뺐다 — 귀하게)
     merit: 20,                   // 싸우는 가문마다 가문 공훈 (× 2) — 정예 현상금과 같은 무게
     idle: 40, life: 300,         // 맞선 뒤 이 초 동안 아무도 때리지 않으면 / 나타난 지 이 초가 넘고 진정해 있으면 물러간다
+    meet: 11, wait: 420,         // 2.14.0: 보스는 제 터(play.js 의 'den')에서 기다린다. 선두가 meet 칸 안에 오면 카드가 뜬다. wait 초 동안 아무도 오지 않으면 물러간다
     cd: 240,                     // 한 번 끝난 뒤 다음까지
     fleeGold: 0.03, fleeCap: 60, // 물러날 때 잃는 골드: 가진 것의 3%, 단마다 60 까지
     botGap: 0                    // 봇: 부대 평균이 지역 최고 레벨 - botGap 이상이면 맞선다, 아니면 물러난다
@@ -227,6 +228,7 @@ function bossSpawn(sim, F) {
   var tiles = ring(sim, u, B_.dist[0], B_.dist[1]), en = sim.units.filter(function (e) { return !e.dead && e.side === 'enemy'; });
   var quiet = tiles.filter(function (t) { return sim.pass('foot', t.x, t.y) && !en.some(function (e) { return dist(e, t) <= 3; }); });
   var at = quiet.length ? quiet[Math.floor(r() * quiet.length)] : tiles.length ? tiles[Math.floor(r() * tiles.length)] : null;
+  var den = !F.bot && DS.fieldDen ? DS.fieldDen(sim, F) : null; if (den) at = den;      // 2.14.0: 정해진 터에 나타난다 (봇은 예전처럼 곁에)
   if (!at) return null;
   F.n++;
   var grp = 'fb' + F.n, spec = DS.enemySpec(D.like, L, { boss: key(F.zone), diff: B_.diff * (D.k || 1), x: at.x, y: at.y, grp: grp, zone: F.zone, save: F.save });
@@ -244,6 +246,7 @@ function bossSpawn(sim, F) {
   }
   var B = F.boss = { u: b, esc: esc, t0: sim.t, ask: true, fight: false, L: L, hp0: b.hp, hurtT: sim.t, def: D };
   DS.fieldStats.boss++;
+  if (den && dist(u, at) > B_.meet) { B.far = true; B.den = den.poi; sim.emit({ t: 'fBoss', k: 'far', id: b.id, L: L, x: at.x, y: at.y, lx: u.x, ly: u.y }); return B; }      // 2.14.0: 멀리 터에서 기다린다 (카드는 가까이 갔을 때)
   sim.emit({ t: 'fBoss', k: 'in', id: b.id, L: L, pl: pl, esc: esc.length });
   return B;
 }
@@ -336,6 +339,13 @@ function bossStep(sim, F, B) {
   if (b.dead) { F.boss = null; return; }      // (flee 로 사라졌다 — 쓰러짐은 kill 이 먼저 다룬다)
   if (b.hp < B.hp0) B.hurtT = sim.t; B.hp0 = b.hp;
   if (b.aggro) B.hurtT = Math.max(B.hurtT, sim.lastHit || 0);
+  if (B.far) {      // 2.14.0: 터에서 기다리는 중: 건드리지 않으면 가만히 있다. 선두가 가까이 오면(또는 맞으면) 그때 맞설지 묻는다
+    var l0 = lead(sim), dd = l0 ? dist(l0, b) : 99;
+    if (b.aggro || (dd <= B_.meet && (!sim.combat || dd <= 5))) { B.far = false; B.t0 = B.hurtT = sim.t; sim.emit({ t: 'fBoss', k: 'in', id: b.id, L: B.L, pl: partyL(F), esc: B.esc.length }); }
+    else if (sim.t - B.t0 > B_.wait) bossLeave(sim, F, B);
+    else [b].concat(B.esc).forEach(function (e) { if (!e.dead) e.calmT = sim.t + 1; });
+    return;
+  }
   if (F.bot && B.ask) {      // 봇: 그 자리에서 정한다 — 지역 최고 레벨 이상이면 맞선다
     if (partyL(F) >= F.def.L[1] - B_.botGap) DS.fieldFight(sim);
     else { var r = DS.fieldFlee(sim); if (r && r.spot) DS.fieldTeleport(sim, r.spot.x, r.spot.y); }
@@ -350,18 +360,18 @@ function step(sim, dt) {
   var F = sim.fld; F.t += dt; DS.fieldStats.ft += dt;
   if (F.amb) ambStep(sim, F, F.amb);
   else if (F.boss) bossStep(sim, F, F.boss);
-  if (F.amb || F.boss || sim.result) return;
+  if (F.amb || (F.boss && !F.boss.far) || sim.result) return;      // 2.14.0: 보스가 먼 터에서 기다리는 동안에도 기습은 온다
   // 굴림은 1초마다, 들판에 있는 시간 전체로 (자동 사냥은 거의 늘 싸우고 있다) — 걸리면 「차례」를 걸어 두고, 싸움이 없는 첫 순간에 일어난다
   if (!(F.chk > 0)) {
     F.chk = 1;
     if (!DS.fieldAuto(F)) { F.ambDue = F.bossDue = false; return; }
-    if (!F.bossDue && F.kills >= F.killGoal && F.t >= F.bossNext && DS.FIELD_BOSS[F.zone] && F.rnd() < B_.perMin / 60) F.bossDue = true;
+    if (!F.bossDue && !F.boss && F.kills >= F.killGoal && F.t >= F.bossNext && DS.FIELD_BOSS[F.zone] && F.rnd() < B_.perMin / 60) F.bossDue = true;
     if (!F.ambDue && F.t >= F.ambNext && F.rnd() < A_.perMin / 60) { F.ambDue = true; DS.fieldStats.due++; }
   }
   F.chk -= dt;
   if (sim.combat || !(F.ambDue || F.bossDue) || !lead(sim)) return;
-  if (F.bossDue && hpAvg(sim) >= B_.hpMin) { F.bossDue = false; bossSpawn(sim, F); return; }
-  if (F.ambDue && !F.bossDue && hpAvg(sim) >= A_.hpMin) { F.ambDue = false; ambStart(sim, F); }
+  if (F.bossDue && !F.boss && hpAvg(sim) >= B_.hpMin) { F.bossDue = false; bossSpawn(sim, F); return; }
+  if (F.ambDue && !F.amb && !F.bossDue && hpAvg(sim) >= A_.hpMin) { F.ambDue = false; ambStart(sim, F); }
 }
 // 감싼 함수도 원래 소스를 그대로 내보인다: loot.js 의 engReady 가 엔진 소스(String(P[k]))에서 칸 이름(killGauge·mpRegen …)을 찾아
 //   그 옵션을 굴릴지 정한다 — 감싼 겉껍질만 보이면 그 옵션들이 드랍에서 사라졌다 (봇 시험에서 찾았다)
@@ -537,6 +547,8 @@ function onEv(sim, e) {
       shout('boss', 'cmd', 600);
       if ((u.fw > 1 || u.fh > 1) && DS.bigCine && DS.cineMode && DS.cineMode() !== 'off') { var ec = e; G.hold = (G.hold || 0) + 1; setTimeout(function () { G.hold = Math.max(0, (G.hold || 1) - 1); if (!DS.bigCine(u, sim, '필드 보스 · ' + (u.title || ''))) bossCard(sim, ec); else { var w = setInterval(function () { if (!DS.cineBusy || !DS.cineBusy()) { clearInterval(w); if (sim.fld && sim.fld.boss && sim.fld.boss.ask) bossCard(sim, ec); } }, 200); } }, 900); }      // 2.3.0: 큰 필드 보스는 등장 연출 뒤에 카드
       else bossCard(sim, e);
+    } else if (e.k === 'far' && u) {      // 2.14.0: 먼 터에 나타났다 (가까이 가면 'in')
+      fban('boss', u.name, '필드 보스가 나타났다. ' + (DS.dirWord ? DS.dirWord(e.x - e.lx, e.y - e.ly) + '의 터' : '제 터') + '에서 기다린다', 2800); A('warn');
     } else if (e.k === 'fight') { if (DS.Audio) DS.Audio.bgm('boss'); }
     else if (e.k === 'down') {
       bossHud(null, false);
@@ -564,7 +576,7 @@ DS.fieldFrame = function (now, evs) {
   var B = F.boss;
   if (UI.card && (!B || !B.ask)) cardOff();
   if (UI.card && (G.hold || 0) < 1) G.hold = 1;      // 카드가 떠 있는 동안 들판은 멈춰 있다 (다른 창이 닫히며 hold 를 내려도)
-  if (B && !B.u.dead) { bossHud(B.u, true); if (B.u.aggro && DS.Audio) DS.Audio.bgm('boss'); }
+  if (B && !B.u.dead && !B.far) { bossHud(B.u, true); if (B.u.aggro && DS.Audio) DS.Audio.bgm('boss'); }
 };
 // 설정 줄 (ui.js 설정 탭이 부른다): 「들판 습격」 켬/끔
 DS.fieldOptRow = function (o) {
