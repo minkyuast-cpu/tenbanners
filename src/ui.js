@@ -2041,12 +2041,19 @@ function barPick(s, list, w) {
     }).join('') + '</div>' +
     '<div class="bselgo"><button class="btn red" data-bgo="1"' + (n && w !== 'battle' ? '' : ' disabled') + '>' + (n ? n + '명 방출' : '고른 사람 없음') + '</button><button class="btn" data-bend="1">그만</button></div>';
 }
+var BSORT = 'g', BSORTS = [['g', '등급순'], ['p', '전투력순'], ['x', '레벨순']];      // 2.20 탭 손질: 막사 정렬 (이 판 동안 기억)
+function barPow(s, m) { var hm = DS.sbHome ? DS.sbHome(s, m) : null; return hm ? DS.flagPower(s, hm, m) : 0; }
+function barSort(s, list) {
+  var pw = {}; if (BSORT === 'p') list.forEach(function (m) { pw[m.id] = barPow(s, m); });
+  return list.sort(function (a, b) { return (BSORT === 'p' ? pw[b.id] - pw[a.id] : BSORT === 'x' ? DS.pL(b) - DS.pL(a) : 0) || (b.g || 0) - (a.g || 0) || DS.pL(b) - DS.pL(a) || a.id - b.id; });
+}
 function barList(s) {
-  var list = DS.barracks(s).slice().sort(function (a, b) { return (b.g || 0) - (a.g || 0) || DS.pL(b) - DS.pL(a) || a.id - b.id; }), w = bnWhere();
+  var list = barSort(s, DS.barracks(s).slice()), w = bnWhere();
   var h = '<h4 class="fam" id="hjbar">막사 <i class="own">' + list.length + ' / ' + DS.MERC_MAX + '명</i></h4><p class="hint sm">' + esc('싸우지 않는다. 같은 병과 가주가 얻는 경험치의 ' + Math.round((DS.BAL.sbShare || 0) * 100) + '%를 함께 얻는다. 같은 병과 가문이 비면 저절로 가주가 된다.') + '</p>';
   if (!list.length) { BSEL = null; return h + '<p class="hint dimh">비어 있다. 영웅관에서 모집한 사람이 여기서 기다린다</p>'; }
   if (BSEL) return h + barPick(s, list, w);
   if (list.filter(function (m) { return !fireWhy(m); }).length > 1) h = h.replace('</h4>', '<button class="btn small bselb" data-bsel="1">여러 명 방출</button></h4>');      // 2.10.1 일괄 방출
+  if (list.length > 2) h += '<nav class="chips2 bsort" aria-label="막사 정렬">' + BSORTS.map(function (k) { return '<button data-bsort="' + k[0] + '"' + (BSORT === k[0] ? ' aria-current="true"' : '') + '>' + k[1] + '</button>'; }).join('') + '</nav>';
   return h + '<div class="bar2">' + list.map(function (m) {
     var hm = DS.sbHome ? DS.sbHome(s, m) : null, pw = hm ? DS.flagPower(s, hm, m) : 0, cant = !hm || w === 'battle', curB = hm ? DS.bearer(s, hm) : null, d = hm && curB ? pw - DS.flagPower(s, hm, curB) : 0;      // 2.6.0: 가주가 되면의 전투력과 지금 가주와의 차이를 줄에서 바로 — 「가주로」 한 번에 바꾼다
     return '<div class="row pr2 brow" data-info="' + m.id + '">' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (hm ? '' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + '</small></div>' +
@@ -2060,7 +2067,6 @@ function tabParty() {
   if (emp.length) html += '<p class="lock vacl">빈 가문 ' + emp.length + '곳은 싸우지 않는다. 가문을 눌러 채운다 (영웅관 · 맹주의 아이)</p>';
   html += sortieBar(s, 'party');      // 2.2.8: 출전 셋 · 바꾸기
   html += houseGrid(s);
-  html += barList(s);
   var near = fuNear(s), c = agCal(), eg = '';
   if (DS.egOn && DS.egPartyRow && DS.egOn(s) && DS.egActive && DS.egActive(s)) { var mm = /<b>([\s\S]*?)<\/b>/.exec(DS.egPartyRow(s) || ''); eg = mm ? mm[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : ''; }
   var sub = [eg, c ? agCalText(c) : '', near, s.perk ? s.perk.rank + ' 특전: 경험치 +' + Math.round(s.perk.exp * 100) + '%' : ''].filter(Boolean);
@@ -2071,6 +2077,7 @@ function tabParty() {
   html += '<div class="plinks">' + (lin ? '<button class="plk" data-lgmenu="1"><b>가계도</b><small>' + (function () { var al = lgAll(), n = 0; for (var k in al) if (al[k].alive) n++; return n + '명'; })() + '</small></button>' : '') +
     '<button class="plk tw" data-twopen="1"><b>마을 일</b><small>어디서나</small></button>' + (bl.length ? lk('bty', '수배', bl.length + (bd ? ', 달성 ' + bd : '')) : '') + (DS.lgLink ? DS.lgLink(s) : '') + (DS.sagaLink ? DS.sagaLink(s) : '') + (DS.ltLinks ? DS.ltLinks(s) : '') + '</div>';      // 2.1.0 「마을 일」      // r33 legacy: 「가문의 유산」 단추
   if (FOLD.bty && bl.length) html += bountyBoard();
+  html += barList(s);      // 2.20 탭 손질: 막사는 맨 아래 (길어질 수 있다) — 전투력 요약과 가계도 · 마을 일 단추는 그 위로 올라왔다
   return html;
 }
 // 부대 탭의 손잡이 (openMenu 가 부른다): 처리했으면 true
@@ -2087,6 +2094,7 @@ function partyClick(e, o) {
     A('tap'); o.draw(); return true;
   }
   if (BSEL && t.closest('[data-bgo]')) { var ids = Object.keys(BSEL).map(Number); if (!ids.length) return true; A('tap'); askFire(ids, function () { BSEL = null; if (o.isConnected) o.draw(); }); return true; }
+  if ((b = t.closest('[data-bsort]'))) { if (BSORT !== b.dataset.bsort) { BSORT = b.dataset.bsort; A('tap'); o.draw(); } return true; }      // 2.20: 막사 정렬
   if ((b = t.closest('[data-sbset]'))) { var sk = b.dataset.sbset.split(':'); if (+sk[1] && seatNow(+sk[1], +sk[0]) && o.isConnected) o.draw(); return true; }      // 2.6.0: 막사 줄의 「가주로」 — 고르기 창을 거치지 않고 바로 (다시 누르면 되돌릴 수 있어 묻지 않는다 · 태생이 다르면 한 번만 묻는다)
   if ((b = t.closest('.hgm [data-info], .hkk [data-info], .bar2 [data-info]'))) { A('tap'); mercInfo(+b.dataset.info, o); return true; }
   if (t.closest('[data-hinfo]')) { A('tap'); heroInfo(o); return true; }
@@ -2099,11 +2107,13 @@ function partyClick(e, o) {
 }
 function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한 줄 · 줄 끝 단추 하나
   var s = G.save, gn = Object.keys(s.gear).filter(function (id) { return s.gear[id] > 0; }).length;
-  var html = '<nav class="hjump"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b2">장비 ' + gn + '</button></nav><h4 id="hjb0">소모품</h4>';
+  var html = '<nav class="hjump stk"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b1">모집권</button><button class="chipbtn" data-hj="b2">장비 <b class="num">' + gn + '</b></button></nav>', grp = { heal: '', field: '', merc: '', etc: '' }, gi = 0;
   (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
     var it = DS.ITEMS[k], use = (it.ctl || k === 'camp' || k === 'hush') && (s.items[k] || 0) > 0;
-    html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
+    grp[it.merc ? 'merc' : it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
+  [['heal', '회복'], ['field', '들판 물건'], ['merc', '장착 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
+  html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.ltk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>전설 영웅 모집권 <i class="own">×' + s.ltk + '</i></b><small>전설 등급 영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
@@ -2316,25 +2326,28 @@ function mapTap(el, o) {
 }
 function tabOpt() {
   var o = G.save.opt;
-  return '<div class="row"><div class="tx"><b>효과음</b></div><button class="btn small' + (o.sfx ? ' gold' : '') + '" data-opt="sfx">' + (o.sfx ? '켬' : '끔') + '</button></div>' +
+  return '<nav class="hjump stk ojump">' + [['o1', '소리'], ['o2', '조작'], ['o3', '화면'], ['o4', '들판'], ['o5', '기록']].filter(function (x) { return x[0] !== 'o4' || DS.fieldOptRow; }).map(function (x) { return '<button class="chipbtn" data-hj="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</nav>' +      // 2.20 탭 손질: 설정을 묶고 묶음으로 건너뛴다
+    '<h4 class="ogh" id="hjo1">소리</h4><div class="row"><div class="tx"><b>효과음</b></div><button class="btn small' + (o.sfx ? ' gold' : '') + '" data-opt="sfx">' + (o.sfx ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>배경음</b></div><button class="btn small' + (o.bgm ? ' gold' : '') + '" data-opt="bgm">' + (o.bgm ? '켬' : '끔') + '</button></div>' +
-    '<div class="row"><div class="tx"><b>움직임 줄이기</b><small>흔들림, 튀는 움직임, 번쩍임을 줄인다. 비워 두면 기기 설정을 따른다</small></div><button class="btn small' + (DS.calmFx && DS.calmFx() ? ' gold' : '') + '" data-opt="calm">' + (o.calm == null ? (DS.calmFx && DS.calmFx() ? '켬 (기기)' : '끔') : o.calm ? '켬' : '끔') + '</button></div>' +
+    '<div class="row"><div class="tx"><b>진동</b><small>거절, 기술, 큰 피해에 짧게 떨린다 (안드로이드)</small></div><button class="btn small' + (o.hap !== false ? ' gold' : '') + '" data-opt="hap">' + (o.hap !== false ? '켬' : '끔') + '</button></div>' +
+    '<h4 class="ogh" id="hjo2">조작</h4>' +
     (DS.Joy ? DS.Joy.opt() : '') +      // r40: 이동 방식 조이스틱/터치 · 조이스틱 자리 (joystick.js)
     '<div class="row"><div class="tx"><b>화면 켜 두기</b><small>보고만 있어도 화면이 꺼지지 않는다' + (DS.wakeOk && !DS.wakeOk() ? ' (이 브라우저는 지원하지 않는다)' : '') + '</small></div><button class="btn small' + (o.wake !== false ? ' gold' : '') + '" data-opt="wake">' + (o.wake !== false ? '켬' : '끔') + '</button></div>' +
-    '<div class="row"><div class="tx"><b>진동</b><small>거절, 기술, 큰 피해에 짧게 떨린다 (안드로이드)</small></div><button class="btn small' + (o.hap !== false ? ' gold' : '') + '" data-opt="hap">' + (o.hap !== false ? '켬' : '끔') + '</button></div>' +
+    '<h4 class="ogh" id="hjo3">화면과 연출</h4>' +
+    '<div class="row"><div class="tx"><b>움직임 줄이기</b><small>흔들림, 튀는 움직임, 번쩍임을 줄인다. 비워 두면 기기 설정을 따른다</small></div><button class="btn small' + (DS.calmFx && DS.calmFx() ? ' gold' : '') + '" data-opt="calm">' + (o.calm == null ? (DS.calmFx && DS.calmFx() ? '켬 (기기)' : '끔') : o.calm ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>사건 연출</b><small>혼인, 출생, 죽음, 가문이 열릴 때 같은 큰 일을 보여 준다. 보통은 누르면 닫히고, 짧게는 저절로 닫힌다</small></div><div class="seg" role="group" aria-label="사건 연출">' +
       [['full', '보통'], ['short', '짧게'], ['off', '끔']].map(function (x) { return '<button data-cine="' + x[0] + '"' + ((o.cine || 'full') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>효과</b><small>기술과 필살기의 빛, 불티. 느린 기기라면 가볍게</small></div><div class="seg" role="group" aria-label="효과">' +
       [['full', '보통'], ['lite', '가볍게']].map(function (x) { return '<button data-fxq="' + x[0] + '"' + ((o.fxq === 'lite' ? 'lite' : 'full') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>죽음 연출</b><small>아군이 영영 쓰러질 때 화면을 확대해 마지막 모습을 보여 준다</small></div><button class="btn small' + (o.dfx !== false ? ' gold' : '') + '" data-opt="dfx">' + (o.dfx !== false ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>전투 대사</b><small>싸우는 동안 가끔 가문마다 제 말버릇을 말풍선으로 한다</small></div><button class="btn small' + (o.bark !== false ? ' gold' : '') + '" data-opt="bark">' + (o.bark !== false ? '켬' : '끔') + '</button></div>' +
-    (DS.fieldOptRow ? DS.fieldOptRow(o) : '') +      // r47: 들판 습격 (field.js)
     '<div class="row"><div class="tx"><b>지도 보기</b><small>한 화면에 보이는 땅. 멀리 볼수록 그림이 작아진다</small></div><div class="seg" role="group" aria-label="지도 보기">' +
       DS.ZOOM_KEYS.map(function (x) { return '<button data-zoom="' + x[0] + '"' + ((o.zoom || 'mid') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>작은 지도</b><small>들판 화면 오른쪽 위에 작은 지도를 띄운다. 누르면 지도가 열린다</small></div><button class="btn small' + (o.mini !== false ? ' gold' : '') + '" data-opt="mini">' + (o.mini !== false ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>가문원 이름표</b><small>필드에서 가문원 발밑에 이름 표시</small></div><div class="seg" role="group" aria-label="가문원 이름표">' +
       [['sel', '선택 가문'], ['all', '모두'], ['off', '끔']].map(function (x) { return '<button data-mtag="' + x[0] + '"' + ((o.mtag || 'sel') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
-    '<div class="row"><div class="tx"><b>공지사항 <i class="own">v' + DS.VERSION + '</i></b><small>버전별 변경 사항과 저장 안내</small></div><button class="btn small" data-opt="notes">보기</button></div>' +
+    (DS.fieldOptRow ? '<h4 class="ogh" id="hjo4">들판</h4>' + DS.fieldOptRow(o) : '') +      // r47: 들판 습격 (field.js) · 사냥 수칙 · 몬스터 도감 · 숙적
+    '<h4 class="ogh" id="hjo5">소식과 기록</h4><div class="row"><div class="tx"><b>공지사항 <i class="own">v' + DS.VERSION + '</i></b><small>버전별 변경 사항과 저장 안내</small></div><button class="btn small" data-opt="notes">보기</button></div>' +
     '<div class="row"><div class="tx"><b>기록</b><small>끝낸 시나리오, 쓰러뜨린 적, 깃대에 새긴 이름들</small></div><button class="btn small" data-opt="record">보기</button></div>' +
     (DS.Move ? DS.Move.opt() : '') +      // r7 migrate: 새 집으로 이사 (claude 판) / 이사해 온 저장 (Firebase 판)
     (DS.Online ? DS.Online.opt() : '') +      // r4 online: 공개 기록·클라우드 저장 칸 (online.js)
@@ -2777,17 +2790,20 @@ function wedTipTick() {
 }
 var TABS = [['party', '부대', tabParty], ['people', '인물', tabPeople], ['bag', '가방', tabBag], ['map', '지도', tabMap], ['online', '현황', function () { return DS.Online ? DS.Online.tab() : '<p class="hint">여기서는 현황이 안 보입니다.</p>'; }], ['help', '도움말', tabHelp], ['opt', '설정', tabOpt]];      // r4 online: 모험가 현황 (online.js)
 var TAB_IC = { party: 'party', people: 'people', bag: 'bag', map: 'map', online: 'online', help: 'help', opt: 'settings' };
+function tabCounts(s) { var o = {}; if (!s) return o; o.people = 1 + (s.mercs || []).length; o.bag = Object.keys(s.gear || {}).filter(function (id) { return s.gear[id] > 0 && DS.gear(id); }).length || ''; return o; }
 DS.openMenu = function (tab) {
   BSEL = null;      // 2.10.1: 창을 새로 열면 일괄 방출 고르기는 풀린다
-  var cur = tab || 'party';
+  var cur = tab || 'party', tpos = {};      // tpos: 탭마다 내려 본 자리 (이 창이 열려 있는 동안) — 다른 탭을 보고 돌아와도 그 자리
   if (cur === 'bag') { var bmn0 = document.getElementById('bMenu'); if (bmn0) bmn0.classList.remove('newdot'); G.bagNew = false; }
   var o = sheet('', function () {
     var T = TABS.filter(function (t) { return t[0] === cur; })[0] || TABS[0];
     // r26 art: 아이콘 탭 (그림 + 짧은 이름). 고른 탭은 솟아 몸판과 이어진다. 혼인할 수 있는 사람이 있으면 「인물」에 붉은 점
     var dot = { people: lgTry(function () { return wedCands().length > 0; }), party: lgTry(function () { var f = DS.barFill(G.save); return !!(f.slots && f.can); }), bag: !!G.bagNew };      // 인물 = 혼인 후보 · 2.2.0 부대 = 빈 가문에 보낼 어른 가문원
-    return '<nav class="mtabs gtabs">' + TABS.map(function (t) { return '<button data-tab="' + t[0] + '"' + (t[0] === T[0] ? ' aria-current="true"' : '') + ' aria-label="' + t[1] + '">' + (U.svg ? '<i class="ic2" aria-hidden="true">' + U.svg(TAB_IC[t[0]] || 'scroll', 20) + '</i>' : '') + '<small>' + t[1] + '</small>' + (dot[t[0]] ? '<i class="dot" aria-hidden="true"></i>' : '') + '</button>'; }).join('') + '</nav>' + T[2]();
+    var cnt = tabCounts(G.save);      // 2.20 탭 손질: 탭 위의 작은 수 (인물 = 사람 수 · 가방 = 장비 종류)
+    return '<nav class="mtabs gtabs">' + TABS.map(function (t) { var cn = cnt[t[0]]; return '<button data-tab="' + t[0] + '"' + (t[0] === T[0] ? ' aria-current="true"' : '') + ' aria-label="' + t[1] + (cn ? ' ' + cn : '') + '">' + (U.svg ? '<i class="ic2" aria-hidden="true">' + U.svg(TAB_IC[t[0]] || 'scroll', 20) + '</i>' : '') + '<small>' + t[1] + (cn ? '<b class="tcnt num" aria-hidden="true">' + cn + '</b>' : '') + '</small>' + (dot[t[0]] ? '<i class="dot" aria-hidden="true"></i>' : '') + '</button>'; }).join('') + '</nav>' + T[2]();
   }, 'menu', function (body, ov) {
     var T0 = TABS.filter(function (t) { return t[0] === cur; })[0] || TABS[0], h3 = $('.sh h3', ov); if (h3 && h3.textContent !== T0[1]) h3.textContent = T0[1];      // r26: 창 머리 붉은 리본에 지금 탭 이름
+    var tnv = $('.mtabs', body); if (tnv) { var tt = parseFloat(getComputedStyle(tnv).top) || 0; body.style.setProperty('--tabh', Math.max(0, Math.round(tnv.offsetHeight + tt)) + 'px'); }      // 2.20 탭 손질: 탭 막대 바로 아래에 붙는 머리줄(가방 · 설정 건너뛰기 칩 · 인물 정렬 줄)의 자리
     var box = cur === 'bag' && DS.lootUI && DS.lootUI.bind ? $('.lootbag', body) : null;      // 아이템팀의 가방 구역: 그릴 때마다 새 상자에 손잡이를 단다
     if (box) DS.lootUI.bind(box, function () { if (ov.isConnected) ov.draw(); });
     if (cur === 'map' && DS.miniPaint) DS.miniPaint(body);      // 2.14.0: 「이 들판」 큰 지도 (minimap.js)
@@ -2802,12 +2818,12 @@ DS.openMenu = function (tab) {
   o.addEventListener('click', function (e) {
     var s = G.save, t = e.target.closest('[data-tab]'), c = e.target.closest('[data-ch]'), z = e.target.closest('[data-z]'), op = e.target.closest('[data-opt]');
     if (t && t.dataset.tab === 'bag') { var bmn = $('#bMenu'); if (bmn) bmn.classList.remove('newdot'); G.bagNew = false; }      // r26: 가방을 보면 붉은 점을 걷는다
-    if (t) { var ti0 = TABS.map(function (x) { return x[0]; }).indexOf(cur), ti1 = TABS.map(function (x) { return x[0]; }).indexOf(t.dataset.tab); if (ti0 === ti1) return; cur = t.dataset.tab; A('tab'); o.draw(); var sb0 = $('.sb', o); sb0.scrollTop = 0; if (!(U.calm && U.calm())) { sb0.style.setProperty('--dir', ti1 > ti0 ? '1' : '-1'); sb0.classList.remove('tsl'); void sb0.offsetWidth; sb0.classList.add('tsl'); } return; }      // r26: 탭 소리 + 가는 쪽으로 미끄러진다
+    if (t) { var ti0 = TABS.map(function (x) { return x[0]; }).indexOf(cur), ti1 = TABS.map(function (x) { return x[0]; }).indexOf(t.dataset.tab); if (ti0 === ti1) return; var sbp = $('.sb', o); if (sbp) tpos[cur] = sbp.scrollTop; cur = t.dataset.tab; A('tab'); o.draw(); var sb0 = $('.sb', o); sb0.scrollTop = tpos[cur] || 0; if (!(U.calm && U.calm())) { sb0.style.setProperty('--dir', ti1 > ti0 ? '1' : '-1'); sb0.classList.remove('tsl'); void sb0.offsetWidth; sb0.classList.add('tsl'); } return; }      // r26: 탭 소리 + 가는 쪽으로 미끄러진다
     if (cur === 'party' && e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩 (trio.js)
     if (cur === 'party' && partyClick(e, o)) return;      // r12: 깃발 카드 칸 · 막사 여럿 고르기
     if (cur === 'people' && peopleClick(e, o)) return;      // r16 person: 인물 탭
     if (e.target.closest('.sfoot [data-loot-sellsel]') && DS.lootUI && DS.lootUI.sellSel) { A('tap'); DS.lootUI.sellSel(function () { if (o.isConnected) o.draw(); }); return; }
-    var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o); sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - 6; } A('tap'); return; }
+    var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o), jn = hj.closest('.hjump.stk'); if (jn && getComputedStyle(jn).position !== 'sticky') jn = null; sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - (jn ? jn.offsetHeight : 0) - 6; } A('tap'); return; }
     var zb = e.target.closest('[data-zoom]');
     if (zb) { G.save.opt.zoom = zb.dataset.zoom; if (G.view && G.view.resize) G.view.resize(); A('tap'); U.persist(); o.draw(); return; }      // 2.2.2 지도 보기
     var cn = e.target.closest('[data-cine]');
