@@ -20,6 +20,7 @@ module.exports = async (page, shot, L) => {
   await L.closeAll(page);
   // 2.2.9 영웅 모집 값: 빈 가문(영웅관이 열 수 있는 닫힌 가문) 수에 반비례 — 같은 열기에서 e=1 이면 e=4 의 네 배, 잠든 가문은 세지 않는다
   let pr = await ev(() => {
+    var cap0 = DS.RECRUIT.cap; DS.RECRUIT.cap = 0;      // 2.17.0: 값의 비례는 1만 골드 천장 없이 본다 (천장은 아래에서 따로)
     var s = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))), ks = Object.keys(s.chars).map(Number).filter(function (id) { return id !== s.hero; });
     var drop = function (n) { while (DS.recruitOpenN(s) < n && ks.length) { var id = ks.pop(); s.mercs = s.mercs.filter(function (m) { return m.o !== id; }); delete s.chars[id]; } };
     s.rh = { h: 0, t: DS.calNow ? DS.calNow(s).t : 0 };
@@ -28,9 +29,11 @@ module.exports = async (page, shot, L) => {
     var s1 = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))); s1.rh = { h: 0, t: s.rh.t }; var k1 = Object.keys(s1.chars).map(Number).filter(function (id) { return id !== s1.hero; }); while (DS.recruitOpenN(s1) < 1 && k1.length) { var id = k1.pop(); s1.mercs = s1.mercs.filter(function (m) { return m.o !== id; }); delete s1.chars[id]; }
     var e1 = DS.recruitOpenN(s1), p1 = DS.recruitPrice(s1, 0);
     var s0 = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))); s0.rh = { h: 0, t: s.rh.t }; var p0 = DS.recruitPrice(s0, 0);
-    return { e4: e4, p4: p4, e8: e8, p8: p8, e1: e1, p1: p1, e0: DS.recruitOpenN(s0), p0: p0 };
+    var e0 = DS.recruitOpenN(s0); DS.RECRUIT.cap = cap0; var c1 = DS.recruitPrice(s1, 0), c0 = DS.recruitPrice(s0, 0);
+    return { e4: e4, p4: p4, e8: e8, p8: p8, e1: e1, p1: p1, e0: e0, p0: p0, c1: c1, c0: c0, cap: cap0 };
   });
   A(pr.e4 === 4 && pr.e1 === 1 && Math.abs(pr.p1 / pr.p4 - 4) < 0.05 && Math.abs(pr.p8 / pr.p4 - 0.5) < 0.05 && pr.p0 === pr.p1, 'recruit price ∝ 1/empty houses at the same heat: e=8 ' + pr.p8 + ', e=4 ' + pr.p4 + ', e=1 ' + pr.p1 + ' (×' + (pr.p1 / pr.p4).toFixed(2) + '), e=0 ' + pr.p0);
+  A(pr.cap === 10000 && pr.c1 === Math.min(10000, pr.p1) && pr.c0 <= 10000, 'the price never goes above 10,000 gold: e=1 ' + pr.c1 + ', e=0 ' + pr.c0);
   // ① 합일 규칙 (규칙 함수)
   let c = await ev(() => {
     var s = DS.G.save, cs = DS.fuseCands(s), o = { n: cs.length, roles: cs.map(function (x) { return x.role; }).join() };

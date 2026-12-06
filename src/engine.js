@@ -2348,7 +2348,7 @@ P.tick = function (dt) {
         if (u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.0045 * rg);
       } else if (u.side === 'ally' && u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.002);
       if (!peace && u.fx && u.fx.mpRegen && u.mmp && u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * u.fx.mpRegen);
-      if (peace && u.side === 'ally' && this.mode !== 'town' && u.fx && u.fx.restGauge && u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.rest * Math.min(3, u.fx.restGauge) * u.spd / 10);      // 2.14.0 장비: 쉬는 동안 게이지가 더 빨리 찬다 (초마다 덤)
+      if (peace && u.side === 'ally' && this.mode !== 'town' && u.fx && u.fx.restGauge && u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * Math.min(3, u.fx.restGauge) * u.spd / 10);      // 2.18.0: 덤도 이제 늘 같은 빠르기(TK.regen)에 견준다 (200% = 세 배)      // 2.14.0 장비: 쉬는 동안 게이지가 더 빨리 찬다 (초마다 덤)
       if (!peace && u.fx && u.fx.hpRegen && u.hp < u.mhp) this.heal(u, u.mhp * Math.min(0.02, u.fx.hpRegen), true);      // 2.1.0 장비: 싸우는 동안 HP 가 조금씩 찬다
       if (!peace && u.fx && u.fx.curse && u.hp > u.mhp * 0.3) { u.hp = Math.max(Math.ceil(u.mhp * 0.3), u.hp - Math.max(1, Math.round(u.mhp * u.fx.curse))); u.cursed = (u.cursed || 0) + 1; }      // 2.1.0 저주받은 장비: 초마다 HP 를 잃는다 (30% 아래로는 깎지 않는다 — 쓰러뜨리지 않는다)
       if (peace && u.fxK) u.fxK = 0;      // 처치 흡혈(killDrain) 쌓인 것은 그 싸움까지
