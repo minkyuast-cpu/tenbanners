@@ -115,11 +115,7 @@ DS.wbEchoTxt = function (e) {
   return out.join(', ');
 };
 // 핏줄: 그 사람에게 남은 위인의 피 { i, g } (위인 자신 · 넷째 대부터는 null). 적힌 칸(p.wb)이 먼저, 없으면 부모를 거슬러 올라가 본다
-function wiOfP(s, q) {      // 가계도 줄의 위인 (적힌 칸 · 아직 적히지 않았으면 그 사람의 부대원 줄 · 맹주 줄)
-  if (!q) return ''; if (okId(q.wi)) return q.wi;
-  if (q.st === 'live' || q.st === 'young') { var m = q.m ? mercOf(s, q.m) : null; if (m && okId(m.wi)) return m.wi; var c = q.c != null && s.chars ? s.chars[q.c] : null; if (c && +c.id === +s.hero && c.ps && okId(c.ps.wi)) return c.ps.wi; }
-  return '';
-}
+function wiOfP(s, q) { return DS.wiOfP ? DS.wiOfP(s, q) : (q && okId(q.wi) ? q.wi : ''); }
 function wbOf(s, p) {
   if (!p || typeof p !== 'object' || wiOfP(s, p)) return null;
   if (p.wb && okId(p.wb.i) && p.wb.g >= 1 && p.wb.g <= 3) return { i: p.wb.i, g: p.wb.g };
@@ -170,9 +166,9 @@ if (hm0) DS.hlMake = function (s, ch, who) {
   var r = hm0.apply(this, arguments);
   try {
     if (r && r.id && s && s.gh && s.gh[r.id] && s.gh[r.id].hl) {
-      var p = who && who.p ? LP(s)[who.p] : null, id = p && okId(p.wi) ? p.wi : '';
-      if (!id && ch && +ch.id === +s.hero) { var h = s.chars[s.hero]; if (h && h.ps && okId(h.ps.wi)) id = h.ps.wi; }
-      if (id) { s.gh[r.id].hl.wi = id; if (p && p.wa) s.gh[r.id].hl.wa = 1; }
+      var p = who && who.p ? LP(s)[who.p] : null, id = p && okId(p.wi) ? p.wi : '', wa = !!(p && p.wa);
+      if (!id && DYING && (!who.p || !DYING.p || +DYING.p === +who.p)) { id = DYING.id; wa = !!DYING.wa; }
+      if (id) { s.gh[r.id].hl.wi = id; if (wa) s.gh[r.id].hl.wa = 1; }
     }
   } catch (x) { if (DS.DEBUG) throw x; }
   return r;
@@ -228,25 +224,52 @@ if (P) {
       if (v && v.dead && v.side === 'ally' && v.role === 'cmd' && by) {      // 숙적이 된 적: 쓰러뜨린 이가 위인이면 이름이 바뀐다
         var k = by; for (var n = 0; k && n < 3 && k.summoned && k.owner != null && this.byId[k.owner]; n++) k = this.byId[k.owner];
         var s = this._wbS || (this.nmx && this.nmx.save) || (DS.G && DS.G.sim === this ? DS.G.save : null), w = s ? whoU(s, v) : null;
-        if (k && k.nmk && k.nmN && w && okId(w.wi)) { k.name = jo(W[w.wi].n, '을', '를') + ' 쓰러뜨린 ' + k.nmN; k.wiNv = w.wi; }
+        if (k && k.nmk && k.nmN && w && okId(w.wi)) {
+          k.name = jo(W[w.wi].n, '을', '를') + ' 쓰러뜨린 ' + k.nmN; k.wiNv = w.wi;
+          for (var i = this.ev.length - 1, j = 0; i >= 0 && j < 40; i--, j++) { var e = this.ev[i]; if (e && e.t === 'nem' && e.id === k.id && e.k === 'mark') e.name = k.name; }      // 웃으며 서는 글씨도 같은 이름
+        }
       }
     } catch (x) { if (DS.DEBUG) throw x; }
     return r;
   }, kill1);
 }
-DS.nemWiTitle = function (R) { return R && okId(R.wv) ? jo(W[R.wv].n, '을', '를') + ' 쓰러뜨린' : ''; };
+function rKey(R) { return R ? R.id + ':' + (R.w || 0) + ':' + (R.v ? R.v.length : 0) : ''; }
+// 숙적의 이름 앞: 쓰러뜨린 위인 (적히기 전이면, 지금 가계에 죽음이 적히는 위인 · 이 죽음으로 생기거나 자란 숙적만)
+DS.nemWiTitle = function (R) {
+  var id = R && okId(R.wv) ? R.wv : '';
+  if (!id && R && R.v && DYING && DYING.n0 && DYING.n0.indexOf(rKey(R)) < 0) id = DYING.id;
+  return id ? jo(W[id].n, '을', '를') + ' 쓰러뜨린' : '';
+};
 // 숙적 줄에 쓰러뜨린 위인을 적는다 (가계에 죽음이 적힌 바로 뒤 · 가장 늦게 쓰러진 위인)
 function nemTag(s) {
   var N = s && s.nem; if (!N || !Array.isArray(N.live)) return;
   var P2 = LP(s);
   N.live.forEach(function (R) {
-    if (!R || !Array.isArray(R.v)) return;
+    if (!R || !Array.isArray(R.v) || R.wv) return;
     for (var i = R.v.length - 1; i >= 0; i--) { var p = R.v[i] && P2[R.v[i].pid]; if (p && okId(p.wi)) { R.wv = p.wi; return; } }
   });
 }
+var DYING = null;      // 지금 가계에 죽음이 적히는 위인 (유품이 만들어질 때 읽는다 — 가계도 줄의 wi 는 그 뒤에 적힌다)
 ['linMercDied', 'linSettle'].forEach(function (k) {
   var f = DS[k]; if (!f) return;
-  DS[k] = function (s) { var r = f.apply(this, arguments); try { nemTag(s); } catch (x) { if (DS.DEBUG) throw x; } return r; };
+  DS[k] = function (s, m) {
+    var d0 = DYING, h = s && s.chars && s.chars[s.hero], w = k === 'linMercDied' ? m : h && h.ps;
+    var N0 = s && s.nem && Array.isArray(s.nem.live) ? s.nem.live.map(rKey) : [];
+    DYING = w && okId(w.wi) ? { id: w.wi, wa: w.wa ? 1 : 0, p: w.pid || (k === 'linSettle' && h ? h.pid : 0), n0: N0 } : null;
+    var dy = DYING;
+    try { var r = f.apply(this, arguments); } finally { DYING = d0; }
+    try {      // 이 죽음으로 새로 생기거나 자란 숙적 = 이 위인을 쓰러뜨린 숙적 (가계도 줄이 없는 부대원도)
+      if (dy && s.nem && Array.isArray(s.nem.live)) s.nem.live.forEach(function (R) {
+        if (!R || !R.v || N0.indexOf(rKey(R)) >= 0) return;
+        R.wv = dy.id;
+      });
+    } catch (x) { if (DS.DEBUG) throw x; }
+    try {      // 부대원 줄에 pid 가 없으면 가계도 줄에 위인 id 가 안 적힌다: 죽음 이벤트의 사람에게 적는다
+      if (dy && Array.isArray(r)) { var P3 = LP(s); r.forEach(function (e) { var q = e && e.t === 'death' && P3[e.a]; if (q && !q.wi && (!dy.p || +dy.p === +e.a || k === 'linMercDied')) { q.wi = dy.id; if (dy.wa) q.wa = 1; } }); }
+      nemTag(s);
+    } catch (x) { if (DS.DEBUG) throw x; }
+    return r;
+  };
 });
 
 // ───────── ⑤ 세월의 썰 ─────────
@@ -331,8 +354,8 @@ DS.wbShow = function (B, cb) {
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast('숨은 인연 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B), 3600); return done(); }
   var cm = calm(), md = cmode(), dur = md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full;
-  var faces = B.ids.map(function (id) { return '<span class="wbf">' + lookOf(id, 4) + '<b>' + esc(W[id].n) + '</b></span>'; });
-  if (B.lord) faces.push('<span class="wbf">' + (heroFace(4) || '') + '<b>' + esc(B.lord + ' 맹주') + '</b></span>');
+  var faces = B.ids.map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
+  if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
   if (B.mar) faces.push('<span class="wbf"><i class="wbmar">' + U.sprTag(DS.lookName('mar', 6), '', 4) + '</i><b>해병</b></span>');
   var html = '<div class="wicut wbcut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + '" role="dialog" aria-label="' + esc('숨은 인연 ' + B.n) + '"><div class="wicbd"></div>' +
     '<div class="wicin"><p class="wichd">숨은 인연</p><div class="wbfs">' + faces.join('') + '</div><b class="wicn">' + esc(B.n) + '</b><q class="wicq">' + esc(B.fl) + '</q><p class="wics">' + esc('함께 싸우면 ' + DS.wbPasTxt(B)) + '</p></div>' +
@@ -409,7 +432,9 @@ function wvRoll(s) {
 }
 DS.wivForce = function (id) { var s = G.save, pl = wvPool(s); var pk = pl.filter(function (r) { return !id || r.w.id === id; })[0]; if (!pk) return null; wv = { id: pk.w.id, until: Date.now() + DS.WIV.stay, done: 0 }; return wv; };      // 시험: 세운 뒤 마을에 다시 들어선다 (DS.enterZone)
 function spotOf(z) {
-  var cand = [[8, 9], [13, 9], [7, 12], [15, 11], [10, 13], [4, 10]];
+  var cand = [], cx = z.w / 2, cy = z.h / 2, x0, y0;      // 마을 한가운데에 가까운 빈 땅 (길 · 집 · 가게 · 사람 곁은 피한다)
+  for (y0 = 1; y0 < z.h - 1; y0++) for (x0 = 1; x0 < z.w - 1; x0++) cand.push([x0, y0]);
+  cand.sort(function (a, b) { return (Math.abs(a[0] - cx) + Math.abs(a[1] - cy)) - (Math.abs(b[0] - cx) + Math.abs(b[1] - cy)) || a[1] - b[1] || a[0] - b[0]; });
   for (var i = 0; i < cand.length; i++) {
     var x = cand[i][0], y = cand[i][1]; if (!z.rows[y] || x < 1 || x >= z.w - 1) continue;
     var k = DS.TILE_CH[z.rows[y][x]]; if (k !== 'plain' && k !== 'sand') continue;
@@ -441,6 +466,7 @@ if (bz0) DS.buildZone = function (id) {
   try {
     if (z && z.town && z.pois) {
       var entering = G.zone !== z || !G.sim, s = G.save, lv = DS.wkLive ? DS.wkLive() : null;
+      if (entering && !G.scn && !G.stand && !lv) wvTxtBack();
       if (entering && !G.scn && !G.stand && !lv && s) wvRoll(s);
       if (entering || z.pois.some(function (p) { return p.kind === 'wivisit'; })) wvSync(z, entering);
     }
@@ -460,7 +486,10 @@ DS.wivOpen = function () {
   ov.addEventListener('click', function (e) {
     var b = e.target.closest('[data-wivdo]'); if (!b || b.disabled) return;
     A('ok'); ov.close();
-    var ok = DS.wkSpar && DS.wkSpar({ name: w.n, cls: w.cls, sx: w.look && w.look.sx === 'f' ? 'f' : 'm', v: 0 });
+    var VT = DS.VISIT_TXT || {}, t0 = { sparName: VT.sparName, sparBan: VT.sparBan, sparWinL: VT.sparWinL, sparLoseL: VT.sparLoseL }, ok = false;      // 여는 글씨 · 끝 글씨: 이 한 판만 위인의 것으로
+    VT.sparName = '위인의 시험'; VT.sparBan = jo(w.n, '이', '가') + ' 솜씨를 본다'; VT.sparWinL = '「' + String(w.q || '좋은 솜씨다.').slice(0, 40) + '」'; VT.sparLoseL = '「아직은 함께 갈 때가 아니다.」';
+    try { ok = DS.wkSpar && DS.wkSpar({ name: w.n, cls: w.cls, sx: w.look && w.look.sx === 'f' ? 'f' : 'm', v: 0 }); } finally { if (!ok) for (var k0 in t0) VT[k0] = t0[k0]; }
+    if (ok) wvTxt = t0;
     var L = ok && DS.wkLive ? DS.wkLive() : null;
     if (L && L.plan && L.plan.spar) { L.plan.spar.wi = a.id; L.plan.spar.title = '위인의 시험'; L.plan.spar.ban = jo(w.n, '이', '가') + ' 솜씨를 본다'; a.done = 1; }
   });
@@ -485,10 +514,13 @@ DS.wivJoin = function (s, id) {
   var V = wvRec(s, true); V.g = gen(s); V.id = id; V.n = (V.n || 0) + 1;
   return r;
 };
+var wvTxt = null;      // 시험 동안 바꿔 둔 겨루기 글씨 (떠날 때 되돌린다)
+function wvTxtBack() { var VT = DS.VISIT_TXT, t = wvTxt; wvTxt = null; if (VT && t) for (var k in t) VT[k] = t[k]; }
 var sl0 = DS.standLeave;
 if (sl0) DS.standLeave = function () {
   var L = DS.wkLive ? DS.wkLive() : null, sp = L && L.plan && L.plan.spar, id = sp && okId(sp.wi) ? sp.wi : '', win = !!(id && G.stand && G.stand.std && G.stand.std.win);
   var r = sl0.apply(this, arguments);
+  wvTxtBack();
   if (id) {
     try {
       wv = null;

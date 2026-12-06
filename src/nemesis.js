@@ -93,7 +93,7 @@ function mkTrait(type, a, b) {
   return 'tough';
 }
 function ttlOf(R) {
-  var wt = R.wv && DS.nemWiTitle ? DS.nemWiTitle(R) : ''; if (wt) return wt;      // 2.18 wi2: 위인을 쓰러뜨린 숙적 (「계백을 쓰러뜨린」 · wi_bond.js)
+  var wt = DS.nemWiTitle ? DS.nemWiTitle(R) : ''; if (wt) return wt;      // 2.18 wi2: 위인을 쓰러뜨린 숙적 (「계백을 쓰러뜨린」 · wi_bond.js)
   var v = R.v || [], hero = v.some(function (x) { return x && x.k === 'hero'; });
   if (hero) return v.length >= 3 ? '맹주 사냥꾼' : '맹주 잡이';
   return v.length >= 3 ? '가주 사냥꾼' : v.length === 2 ? '가주 둘 잡이' : '가주 잡이';

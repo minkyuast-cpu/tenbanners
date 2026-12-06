@@ -377,12 +377,24 @@ if (sc0) P.seqClear = function () { var r = sc0.apply(this, arguments); var self
 keep(P.add, add1); keep(P.resolve, res0); keep(P.hurt, hurt0); keep(P.heal, heal0); keep(P.kill, kill0); keep(P.cast, cast0); keep(P.tick, tick0); if (sc0) keep(P.seqClear, sc0);
 
 // ── 아이를 낳지 못하는 위인 (con.noKid): 그 부부의 해는 지나가되 아이는 오지 않는다 ──
-function noKidP(p) { var w = p && typeof p === 'object' && p.wi && W[p.wi]; return w && w.con && w.con.noKid ? w : null; }
+// 가계도 줄의 위인 id: 적힌 칸(p.wi) · 아직 적히지 않은 산 사람이면 그 부대원 줄 · 맹주 줄 (가계도 줄은 혼인 때 늦게 생기기도 한다)
+function own2(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+DS.wiOfP = function (s, p) {
+  if (!p || typeof p !== 'object') return '';
+  if (typeof p.wi === 'string' && own2(W, p.wi)) return p.wi;
+  if (p.st === 'live' || p.st === 'young') {
+    var ms = s && Array.isArray(s.mercs) ? s.mercs : [], i; if (p.m) for (i = 0; i < ms.length; i++) if (ms[i] && ms[i].id === p.m) return typeof ms[i].wi === 'string' && own2(W, ms[i].wi) ? ms[i].wi : '';
+    var c = p.c != null && s && s.chars ? s.chars[p.c] : null; if (c && +c.id === +s.hero && c.ps && typeof c.ps.wi === 'string' && own2(W, c.ps.wi)) return c.ps.wi;
+  }
+  return '';
+};
+var noKidS = null;
+function noKidP(p) { var id = DS.wiOfP(noKidS, p), w = id && W[id]; return w && w.con && w.con.noKid ? w : null; }
 function lordPair(s) {
   var L = s && s.lin, P2 = L && L.P, ch = s && s.chars && s.chars[s.hero], hp = ch && ch.pid && P2 ? P2[ch.pid] : null, sp = hp && hp.sp ? P2[hp.sp] : null;
   return hp && sp ? { hp: hp, sp: sp, L: L } : null;
 }
-DS.wiNoKid = function (s) { var q = lordPair(s); return q ? noKidP(q.hp) || noKidP(q.sp) : null; };
+DS.wiNoKid = function (s) { var q = lordPair(s); noKidS = s; try { return q ? noKidP(q.hp) || noKidP(q.sp) : null; } finally { noKidS = null; } };
 var by0 = DS.linBirthYear;
 if (by0) DS.linBirthYear = function (s) {
   var w = null; try { w = DS.wiNoKid(s); } catch (x) { w = null; }

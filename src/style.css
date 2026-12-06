@@ -6912,7 +6912,7 @@ html body #app#app .wimc.st-dead small::after { content: ' · 떠났다'; color:
 /* 숨은 인연 장면 (wi_bond.js) · .wicut 틀을 그대로 쓴다 */
 .wbcut .wbfs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 2px; animation: wiUp .45s ease-out .3s both; }
 .wbcut .wbf { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; }
-.wbcut .wbf > .spr, .wbcut .wbf .wbmar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .45), rgba(255, 140, 60, .08) 70%); box-shadow: 0 0 0 2px rgba(255, 215, 122, .55); overflow: hidden; }
+.wbcut .wbf .wbmar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .45), rgba(255, 140, 60, .08) 70%); box-shadow: 0 0 0 2px rgba(255, 215, 122, .55); overflow: hidden; }
 .wbcut .wbf b { color: #ffe7b8; font: 700 12px/1.2 var(--f-ui); }
 .wbcut.calm .wbfs, .wbcut.calm .wichd { animation: none; }
 @media (prefers-reduced-motion: reduce) { .wbcut .wbfs { animation: none; } }
