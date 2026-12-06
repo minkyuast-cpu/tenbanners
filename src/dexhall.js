@@ -31,10 +31,11 @@ function host(t, args, hall) {
   pane.className = 'dxpane dxp-' + t.k;
   pane.close = function () { if (hall.close) hall.close(); };
   U.sheet = function (title, render, cls, after) {
+    pane.dxCls = cls || ''; pane.dxTitle = title || '';
     pane.draw = function () { pane.innerHTML = render(); U.hydrate(pane); if (after) after(pane, pane); };
     pane.draw(); return pane;
   };
-  U.overlay = function (html) { pane.innerHTML = html; return pane; };
+  U.overlay = function (html, cls) { pane.dxCls = cls || ''; pane.innerHTML = html; return pane; };
   try { raw[t.fn].apply(null, args || []); } catch (x) { if (DS.DEBUG) throw x; } finally { U.sheet = s0; U.overlay = o0; }
   // 위인: 카드를 눌러 자세히 보거나 목록으로 돌아가면 맨 위부터 (예전 창이 하던 일)
   if (t.k === 'wi') pane.addEventListener('click', function (e) { if (e.target.closest('[data-wiid], [data-wiback]')) setTimeout(function () { var sb = hall.querySelector('.sb'); if (sb) sb.scrollTop = 0; }, 0); });
@@ -45,6 +46,11 @@ function show(hall, k, args) {
   hall.dxKey = t.k; last = t.k;
   var nav = hall.querySelector('.sheet > .dxtab'); if (nav) nav.outerHTML = tabsHtml(t.k);
   hall.pane = host(t, args, hall);
+  // 창에 지금 도감의 이름표(class)를 단다: 예전 창의 이름표(.dex · .mdex · .trio · .nmls · .wiov)로 찾는 코드가 그대로 찾게
+  (hall.dxCls || []).forEach(function (c) { hall.classList.remove(c); });
+  hall.dxCls = String(hall.pane.dxCls || '').split(/\s+/).filter(function (c) { return c && c !== 'sub' && c !== 'dxhall' && !hall.classList.contains(c); });
+  hall.dxCls.forEach(function (c) { hall.classList.add(c); });
+  hall.dxTitle = hall.pane.dxTitle || (t.k === 'wi' ? '위인 도감' : '');
   var sb = hall.querySelector('.sb'); if (sb) { sb.innerHTML = ''; sb.appendChild(hall.pane); sb.scrollTop = 0; }
 }
 var last = 'mon';

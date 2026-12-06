@@ -89,7 +89,7 @@ module.exports = async (page, shot, L, env) => {
 
   // ───────── ① 맹주 인물 정보 · 인물 탭 · 가문 창 · 도움말 · 맹주 넘기기 ─────────
   await ev(() => DS.heroInfo(null)); await sleep(500);
-  c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return { h: o.querySelector('.sh h3').textContent.trim(), t: o.innerText }; });
+  c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return { h: o.dxTitle || o.querySelector('.sh h3').textContent.trim(), t: o.innerText }; });
   A(c.h === '맹주' && noDj(c.t), 'leader sheet: the ribbon says 「' + c.h + '」, no 「대장」 anywhere in it');
   await shot('leader_sheet');
   c = await ev(() => { var b = document.querySelector('.ov [data-nk]'); if (!b) return null; if (!b.disabled) b.click(); return { dis: b.disabled, why: (document.querySelector('.ov .nkwhy') || {}).textContent || '' }; }); await sleep(500);
@@ -132,7 +132,7 @@ module.exports = async (page, shot, L, env) => {
   await ev(() => document.querySelector('.ov [data-loot-dex]').scrollIntoView({ block: 'center' })); await sleep(200); await shot('bag_dex_button');
   await ev(() => document.querySelector('.ov [data-loot-dex]').click()); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), cell = function (id) { var e = o.querySelector('[data-dex="' + id + '"]'); return e ? { on: e.classList.contains('on'), t: e.innerText.replace(/\s+/g, ' '), sil: getComputedStyle(e.querySelector('.ico')).filter } : null; };
-    return { h: o.querySelector('.sh h3').textContent.trim(), n: o.querySelectorAll('.dexc').length, on: o.querySelectorAll('.dexc.on').length, all: DS.legDex(DS.G.save).length, grok: cell('sword.grok'), kardan: cell('sword.kardan'), mire: cell('sword.mire'), blood: cell('sword.first') }; });
+    return { h: o.dxTitle || o.querySelector('.sh h3').textContent.trim(), n: o.querySelectorAll('.dexc').length, on: o.querySelectorAll('.dexc.on').length, all: DS.legDex(DS.G.save).length, grok: cell('sword.grok'), kardan: cell('sword.kardan'), mire: cell('sword.mire'), blood: cell('sword.first') }; });
   A(c.h === '전설 도감' && c.n === c.all && c.on >= 3 && c.grok.on && /그록의 방아공이/.test(c.grok.t) && /1번/.test(c.grok.t) && c.kardan.on && !c.mire.on && /\?\?\? 안개 수렁의 보스/.test(c.mire.t) && /brightness\(0\)/.test(c.mire.sil) && /새벽 들판의 적이 드물게/.test(c.blood.t), 'collection grid: ' + c.on + ' of ' + c.n + ' found; found shows name and origin (「' + c.grok.t + '」), unfound is a silhouette with a hint (「' + c.mire.t + '」 · 「' + c.blood.t + '」)');
   await shot('dex_grid');
   await ev(() => document.querySelector('.ov [data-dex="sword.grok"]').click()); await sleep(300);
