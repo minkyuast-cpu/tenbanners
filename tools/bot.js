@@ -38,6 +38,7 @@ const FIELD_OVER = 14, SCN_OVER = 45, PIT_OVER = 20, MAX_FIELD = 20000, STEP = 0
 let rs = seed * 2654435761 >>> 0; const rnd = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ rs >>> 15, 1 | rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 Math.random = rnd;      // 규칙 함수의 난수도 씨앗에 묶는다 (같은 씨앗이면 같은 판)
 D.BAL.ultAuto = true;
+if (process.env.R2O && D.R2) { const o = JSON.parse(process.env.R2O); Object.keys(o).forEach(k => { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && D.R2[k] && typeof D.R2[k] === 'object') Object.assign(D.R2[k], o[k]); else D.R2[k] = o[k]; }); }      // 2.17.0 r2 조율용: 「두 번째 길」 손잡이 덮어쓰기 (JSON)
 if (process.env.CMDK) D.BN.cmdK = +process.env.CMDK;      // 조율용: 깃발 유닛 배율 덮어쓰기
 if (process.env.KINK) D.BN.kinK = +process.env.KINK;
 const st = { eL: {}, fieldT: 0, simT: 0, over: 0, field: 0, scn: 0, wipes: 0, deaths: 0, kinDeaths: 0, bearDeaths: 0, heroDeaths: 0, recruits: 0, recruitGold: 0, tickets: 0, kinSent: 0, sbSeat: 0, births: 0, vacMax: 0, vacSum: 0, vacN: 0, fuse: 0, lapse: 0, perScn: [], log: [], bdc: {}, dmg: {}, sk: {}, ult: {}, atkN: {}, dAt: {}, wAt: {}, uAt: {}, tAt: {}, ft: {} };
@@ -355,6 +356,7 @@ function scenario(sc) {
   if (D.linBattleStart) D.linBattleStart(s);
   if (D.nemArm) D.nemArm(sim, s, { sc: sc });
   place(sim, D.partySpecs(s), b.start); arm(sim);
+  if (D.r2Arm) D.r2Arm(sim, s, sc);      // 2.17.0 r2: 두 번째 길의 비틀기 (그 길의 판이 아니면 아무것도 하지 않는다)
   const t0s = st.simT, r = run(sim, 'scn', null, 900);
   if (!st.tAt[sc.id]) st.tAt[sc.id] = Math.round(st.simT - t0s);      // 2.2.7: 처음 싸운 길이 (초)
   st.scn++; st.over += SCN_OVER; s.time += SCN_OVER; D.ageAdvance(s, SCN_OVER);
@@ -426,9 +428,17 @@ if (gen2 && !stuck && s.cleared[30]) {      // 다음 세대의 장: 스무 해 
     st.wake = (s.fzWake || []).slice();      // 2.2.9: 세대가 바뀌어 깨어난 가문
     const r = D.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'heavy' }); tidy();
     const w0 = st.wipes, d0 = st.deaths, h0 = (st.simT + st.over) / 3600;
-    const g2r = campaign(n => D.egScn(n, s.eg.gen, s), n => !!(s.eg && s.eg.c && s.eg.c[n]), 'g2.');
+    const dA0 = JSON.parse(JSON.stringify(st.dAt));      // 2.17.0 r2: 이 대에 어디서 쓰러졌는가 (g2.dAt)
+    if (process.env.BOTR2 && D.r2Pick) st.r2 = D.r2Pick(s, true) ? 1 : 0;      // 2.17.0 r2: BOTR2=1 이면 2대째는 「두 번째 길」 (걸음 차례로 · 권장은 그 길의 것). 없으면 묻는 것에 답하지 않는다 = 아는 길 그대로
+    const idAt = n => (st.r2 && D.r2On && D.r2On(s) ? D.r2IdAt(n) : n);
+    const g2r = campaign(n => D.egScn(idAt(n), s.eg.gen, s), n => !!(s.eg && s.eg.c && s.eg.c[idAt(n)]), 'g2.');
     if (g2r === 'lapse') { st.g2lapse = 1; st.restart = 0; campaign(n => D.scn(n), n => !!s.cleared[n], ''); st.restart = 0; }      // 2.3.2: 장 안에서 대가 끊기면 장이 닫힌다 — 본편 1~30 을 다시
     g2 = { gen: s.eg.gen, stand: sr ? { w: sr.w, r: sr.r, b: sr.b, k: sr.k, p: sr.p, t: sr.t, allies: sr.allies, last: sr.last } : null, peace: (s.eg.hist.filter(h => h.g === 1)[0] || {}).p || null, pass: r, cleared: Object.keys((s.eg && s.eg.c) || {}).length, hours: +((st.simT + st.over) / 3600 - h0).toFixed(2), wipes: st.wipes - w0, deaths: st.deaths - d0, units: D.partySpecs(s).length };
+    if (st.r2 || process.env.BOTG2X) {      // 2.17.0 r2: 견줄 칸 (BOTG2X=1 이면 아는 길에서도) — 걸음마다 든 횟수 · 들어간 권장 · 이 대에 쓰러진 곳
+      g2.tries = st.perScn.filter(p => /^g2\./.test(p.n)).map(p => p.tries); g2.eL = st.perScn.filter(p => /^g2\./.test(p.n)).map(p => p.rec);
+      g2.dAt = {}; Object.keys(st.dAt).forEach(k => { const d = st.dAt[k] - (dA0[k] || 0); if (d > 0) g2.dAt[k] = d; });
+      if (st.r2) { g2.r2 = 1; g2.walk = D.r2Walk(s, g2.gen); }
+    }
   }
 }
 const H = (st.simT + st.over) / 3600;
