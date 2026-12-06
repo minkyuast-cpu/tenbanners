@@ -226,6 +226,7 @@ var PROP = {
   },
   beads: function () {}
 };
+var FACE = {}, FRONT = {};      // 2.18: 얼굴(머리 좌표) · 윗몸 앞(윗몸 좌표) — wi_art2.js 가 채운다
 // 바깥 틀 (art2 human 과 같은 자리 · 같은 기울기)
 function frame(S) {
   var pose = S.pose || '', age = S.age || '', child = age === 'child';
@@ -234,6 +235,7 @@ function frame(S) {
 }
 function upperT(g, F) { g.translate(32 + F.dx, 61.5); g.scale(F.bs, F.bs); g.translate(-32, -61.5); g.translate(31, 51); g.rotate(F.lean + F.bend); g.translate(-31, -51); }
 function headT(g, F) { upperT(g, F); g.translate(31, 37); if (F.bend) g.translate(1.2, 1.4); g.rotate(F.pose === 'hit' ? -0.12 : F.pose === 'atk' ? 0.06 : F.bend * 0.4); g.scale(F.hs / F.bs, F.hs / F.bs); g.translate(-31, -37); }
+DS.WI_ART = { HAT: HAT, BACK: BACK, PROP: PROP, FACE: FACE, FRONT: FRONT, REPL: REPL, NONW: NONW, HATHEAD: HATHEAD, band: band, el: el, BLACK: BLACK };      // 2.18: 다른 파일이 그림을 더한다
 var H0 = DS.artHuman;
 DS.artHuman = function (g, S) {
   var w = S && okId(S.wi) ? W[S.wi] : null;
@@ -258,12 +260,14 @@ DS.artHuman = function (g, S) {
   if (BACK[L.back]) { g.save(); upperT(g, F); BACK[L.back](g, S2); g.restore(); }
   H0.call(this, g, S2);
   S._hand = S2._hand; S._ang = S2._ang; S._wd = S2._wd; S.C = S2.C; S._fist = S2._fist;
+  if (FRONT[L.front]) { g.save(); upperT(g, F); FRONT[L.front](g, S2); g.restore(); }      // 2.18: 윗몸 앞 (깃 · 무늬)
   // 앞: 손에 든 것 · 수염 · 머리쓰개
   if (PROP[L.prop] && (!S.bust || REPL[L.prop])) {      // 무기 대신 드는 것(부채 · 등불 · 책)은 초상에도
     g.save(); upperT(g, F); PROP[L.prop](g, S2, S2._hand || [44.5, 47.5]); g.restore(); }
   g.save(); headT(g, F);
   if (L.monkey) { part(g, el(18.4, 25.6, 3, 3.6), '#c8903a', { sd: 0.8 }); part(g, el(44.6, 24, 2.4, 3.2), '#c8903a', { sd: 0.6 }); g.save(); g.globalAlpha = 0.55; part(g, el(37.6, 31, 6.4, 4.2), '#f4dcb4', { sd: 0, hl: 0, ln: 0 }); g.restore(); }
   if (L.beard) beard(g, L.beard, L.beard === 'white' ? '#ece8e0' : L.beard === 'gray' ? '#aaa69e' : hc);
+  if (FACE[L.face]) FACE[L.face](g, S2, hc);      // 2.18: 얼굴 (귀 · 흉터 · 수염 줄)
   if (L.patch) { line(g, [37.6, 24.2, 18.4, 19.4], '#1a1620', 0.7); line(g, [42.4, 24.4, 45.4, 22.2], '#1a1620', 0.7); part(g, el(40.2, 26, 2.6, 2.4), '#1a1620', { sd: 0, hl: 0.3, ln: 0.5 }); }
   if (HAT[hat]) HAT[hat](g, S2);
   g.restore();

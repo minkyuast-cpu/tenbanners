@@ -25,7 +25,7 @@ DS.NEM = {
   amb: { grace: 45, cd: 420, ring: [6, 8], hpMin: 0.5, poi: 7, gap: 3 },      // 덮치기: 들어선 뒤 조용한 초 · 한 번 덮친 뒤 쉬는 초(달력) · 선두에서의 거리 · 부대 체력 · 입구 곁은 피한다 · 숙적이 부대 평균보다 이만큼 넘게 높으면 덮치지 않고 기다린다
   lurk: { poi: 12, lead: 16 },        // 서 있는 자리: 입구 · 나가는 길 · 쉼터에서, 들어선 자리에서 이만큼 떨어진 곳
   moveP: 0.5,                         // 해마다 옆 들판으로 옮길 확률
-  grade: 4, goldK: 40, merit: 20, bloodMerit: 40
+  grade: 4, goldK: 40, merit: 20, bloodMerit: 40, wiK: 1.5      // wiK: 2.18 wi2 위인을 쓰러뜨린 숙적의 복수 보상 배율
 };
 var N = DS.NEM;
 DS.nemStats = { born: 0, more: 0, fade: 0, down: 0, blood: 0, quick: 0, amb: 0, met: 0, bg: 0, bdown: 0 };
@@ -93,6 +93,7 @@ function mkTrait(type, a, b) {
   return 'tough';
 }
 function ttlOf(R) {
+  var wt = R.wv && DS.nemWiTitle ? DS.nemWiTitle(R) : ''; if (wt) return wt;      // 2.18 wi2: 위인을 쓰러뜨린 숙적 (「계백을 쓰러뜨린」 · wi_bond.js)
   var v = R.v || [], hero = v.some(function (x) { return x && x.k === 'hero'; });
   if (hero) return v.length >= 3 ? '맹주 사냥꾼' : '맹주 잡이';
   return v.length >= 3 ? '가주 사냥꾼' : v.length === 2 ? '가주 둘 잡이' : '가주 잡이';
@@ -143,6 +144,7 @@ DS.nemFix = function (s) {
     if (!/^#[0-9a-f]{6}$/i.test(R.fc || '')) delete R.fc;
     if (R.sz != null && !fieldZone(R.sz)) { delete R.sz; delete R.sy; }
     if (R.sy != null) R.sy = num(R.sy, 1, 1e6, R.y);
+    if (R.wv != null && !(DS.wiOk && DS.wiOk(R.wv))) delete R.wv;      // 2.18 wi2: 쓰러뜨린 위인 id
     S.n = Math.max(S.n, R.id);
     return true;
   }).slice(-N.max);
@@ -151,6 +153,7 @@ DS.nemFix = function (s) {
     Q.nm = str(Q.nm, 30) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
     if (Q.by != null) { if (!obj(Q.by)) delete Q.by; else { Q.by.n = str(Q.by.n, 24); Q.by.rel = str(Q.by.rel, 8); Q.by.pid = num(Q.by.pid, 1, 1e9, 0); } }
     if (Q.z != null && !own(DS.ZONES, Q.z)) delete Q.z;
+    if (Q.wv != null && !(DS.wiOk && DS.wiOk(Q.wv))) delete Q.wv;
     return Q.v.length > 0;
   }).slice(-N.pastMax);
   S.bg = S.bg.filter(function (B) {
@@ -541,14 +544,16 @@ function nemDown(sim, v, by) {
     var cg = DS.CLS_GEAR && DS.CLS_GEAR[av.cls], cats = cg ? cg.w.concat(cg.a) : null;
     d = gear(s, { L: v.L, type: R.type, zone: C.zone, cats: cats }, rnd, name); if (d) drops.push(d);
   }
-  var gold = Math.round(DS.killGoldL(v.L) * N.goldK / 10) * 10 * ((DS.BAL && DS.BAL.gold) || 1); s.gold = (+s.gold || 0) + gold;
-  var merit = houseMerit(s, blood ? N.bloodMerit : N.merit);
-  var Q = { id: R.id, type: R.type, nm: name, L: R.L, v: R.v, y0: R.y, y: now.yr, z: C.zone, w: R.w || 0, by: { n: av.n, rel: av.rel, pid: av.pid } };
+  var wk = R.wv && DS.wiOk && DS.wiOk(R.wv) ? (N.wiK || 1.5) : 1;      // 2.18 wi2: 위인을 쓰러뜨린 숙적은 갚는 값이 크다 (장비 하나 더 · 골드 · 공훈 × wiK)
+  if (wk > 1) { d = gear(s, { L: v.L, type: R.type, zone: C.zone }, rnd, name); if (d) drops.push(d); }
+  var gold = Math.round(DS.killGoldL(v.L) * N.goldK * wk / 10) * 10 * ((DS.BAL && DS.BAL.gold) || 1); s.gold = (+s.gold || 0) + gold;
+  var merit = houseMerit(s, Math.round((blood ? N.bloodMerit : N.merit) * wk));
+  var Q = { id: R.id, type: R.type, nm: name, L: R.L, v: R.v, y0: R.y, y: now.yr, z: C.zone, w: R.w || 0, by: { n: av.n, rel: av.rel, pid: av.pid } }; if (wk > 1) Q.wv = R.wv;
   S.past.push(Q); if (S.past.length > N.pastMax) S.past.splice(0, S.past.length - N.pastMax);
   var vp = av.vic && av.vic.pid && s.lin && s.lin.P && s.lin.P[av.vic.pid] ? av.vic.pid : 0;
   if (av.pid && vp) logE(s, 'nemDown', av.pid, vp, { at: name }); else if (av.pid) logE(s, 'nemDownX', av.pid, 0, { at: name });
   ST.down++; if (blood) ST.blood++;
-  sim.emit({ t: 'nem', k: 'down', id: v.id, name: name, type: R.type, L: v.L, x: v.x, y: v.y, av: av, blood: blood, say: sayOf(s, av), years: Math.max(0, now.yr - (av.vic ? av.vic.y : R.y)), vics: R.v, drops: drops, gold: gold, merit: merit, zone: C.zone, fc: R.fc || '' });
+  sim.emit({ t: 'nem', k: 'down', id: v.id, name: name, type: R.type, L: v.L, x: v.x, y: v.y, av: av, blood: blood, say: sayOf(s, av), years: Math.max(0, now.yr - (av.vic ? av.vic.y : R.y)), vics: R.v, drops: drops, gold: gold, merit: merit, zone: C.zone, fc: R.fc || '', wv: wk > 1 ? R.wv : '' });
 }
 function bossChain(k) {      // 그 보스로 이어지는 앞 모습들 (2막 보스를 쓰러뜨리면 1막에 진 빚도 갚는다)
   var out = [k], b; for (b in DS.BOSSES) if (DS.BOSSES[b].phase2 === k) out.push(b);
