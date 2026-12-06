@@ -37,6 +37,7 @@ module.exports = async function (page, shot, L) {
   A(/1층/.test(c.txt) && !/—/.test(c.txt) && !/위력/.test(c.txt), 'entry window starts at floor 1, plain text');
   A((await L.badText(page, '.ov')).length === 0 && (await sw()) <= 390, 'entry window: no NaN/undefined, no sideways scroll at 390');
   await shot('pit_entry');
+  await ev(() => { const s = DS.G.save; DS.charList(s).forEach(c => { c.hp = 0.7; c.mp = 0.5; }); s.mercs.forEach(m => { m.hp = 0.8; }); });      // 들어갈 때의 체력 · 마나 (판이 끝나면 그대로)
   await page.click('.ov #goPit'); await sleep(700); await L.skipStory(page, 6); await sleep(500);
   c = await ev(() => ({ pit: DS.G.scn && DS.G.scn.pit, run: !!DS.G.pitRun, safe: !!DS.G.sim.safe, ret: DS.G.ret && DS.G.ret.zone, n: DS.G.save.pitN }));
   A(c.pit === 1 && c.run && c.safe && c.ret === z0 && c.n === 1, '「입장」 starts a run at floor 1 (return spot ' + c.ret + ')');
@@ -112,11 +113,11 @@ module.exports = async function (page, shot, L) {
   await page.click('.ov .pitres [data-close]'); await sleep(600); await L.settle(page, 20000); await sleep(600);
   c = await ev((f) => {
     const G = DS.G, s = G.save, W = window.__pitw, ch = s.chars[f.ch], me = G.sim.byId[G.sel];
-    return { scn: !!G.scn, run: !!G.pitRun, z: G.zone.id, x: me && me.x, y: me && me.y, best: s.pitBest, hp: DS.charList(s).every(c => c.hp == null || c.hp === 1) && s.mercs.every(m => m.hp === 1), bearer: !!DS.bearer(s, ch), kin: !f.kid || s.mercs.some(m => m.id === f.kid),
+    return { scn: !!G.scn, run: !!G.pitRun, z: G.zone.id, x: me && me.x, y: me && me.y, best: s.pitBest, hp: DS.charList(s).every(c => c.hp >= 0.7 && c.hp < 0.73 && c.mp >= 0.5 && c.mp < 0.53) && s.mercs.every(m => m.hp >= 0.8 && m.hp < 0.83), hpv: JSON.stringify([DS.charList(s).map(c => [c.hp, c.mp]), s.mercs.map(m => m.hp)]), bearer: !!DS.bearer(s, ch), kin: !f.kid || s.mercs.some(m => m.id === f.kid),
       fallen: (s.fallen || []).length, deaths: ((s.lin && s.lin.log) || []).filter(e => e && e.t === 'death').length, nem: DS.nemCount ? DS.nemCount(s).live + DS.nemCount(s).bg : 0, hero: s.hero, heroPid: s.chars[s.hero].pid, down: DS.charList(s).some(c => c.down || c.vac), runs: s.runs ? s.runs.n : 0, mercs: s.mercs.length, W: Object.assign({}, W), fun: !!(DS.funeralDue && DS.funeralDue()), lapse: !!s.lapse };
   }, fell);
   A(!c.scn && !c.run && c.z === z0 && Math.abs(c.x - p0.x) + Math.abs(c.y - p0.y) <= 3, 'back where we entered (' + c.z + ' ' + c.x + ',' + c.y + ')');
-  A(c.best === 3 && c.hp, 'best floor 3 kept, everyone back at full health');
+  A(c.best === 3 && c.hp, 'best floor 3 kept, everyone back with the HP and mana they went in with (no free heal, no loss) ' + c.hpv);
   A(c.bearer && c.kin && c.fallen === before.fallen && c.deaths === before.deaths && c.nem === before.nem && c.hero === before.hero && c.heroPid === before.heroPid && !c.down && c.runs === before.runs && c.mercs === before.mercs && !c.fun && c.lapse === before.lapse,
     'nobody died in the save: same people, no fallen, no death log, no nemesis, same lord, no funeral, no lapse');
   A(c.W.lose === 0 && c.W.settle === 0 && c.W.md === 0 && c.W.ds === 0, 'no death path ran (' + JSON.stringify(c.W) + ')');

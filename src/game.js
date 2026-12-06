@@ -780,7 +780,22 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
 var PIT_RUN = DS.PIT_RUN = { rest: 3600, heal: 0.10, mana: 0.10 };      // 층 사이 숨 돌리기 (실제 ms) · 돌아오는 몫 (마지막 물결의 물결 사이와 같다: DS.STAND.heal · mana)
 function pitRunNew(f, ret) {
   var sv = G.save;
-  return { f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
+  return { vit: pitVit(), f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
+}
+// 들어갈 때의 체력 · 마나 (판이 끝나면 그대로 돌려준다 — 갱도는 공짜 치료도, 잃는 것도 아니다)
+function pitVit() {
+  var sv = G.save, o = { c: {}, m: {}, ps: null }, h = sv.chars[sv.hero];
+  DS.charList(sv).forEach(function (c) { o.c[c.id] = [c.hp, c.mp]; });
+  (sv.mercs || []).forEach(function (m) { o.m[m.id] = m.hp; });
+  if (h && h.ps) o.ps = h.ps.hp;
+  return o;
+}
+function pitVitBack(o) {
+  var sv = G.save, h = sv.chars[sv.hero];
+  function put(x, k, v) { if (v == null) delete x[k]; else x[k] = v; }
+  DS.charList(sv).forEach(function (c) { var v = o.c[c.id]; if (v) { put(c, 'hp', v[0]); put(c, 'mp', v[1]); } });
+  (sv.mercs || []).forEach(function (m) { if (Object.prototype.hasOwnProperty.call(o.m, m.id)) put(m, 'hp', o.m[m.id]); });
+  if (h && h.ps && o.ps != null) h.ps.hp = o.ps;
 }
 function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판이 없으면 여기서 연다 (시험 · 옛 부름도 같은 길)
   var sv = G.save, run = G.pitRun;
@@ -888,7 +903,7 @@ DS.pitEnd = pitEnd;
 function pitLeave(run) {
   lineageFlush(function () {
     var sv = G.save; if (!sv) return;
-    DS.charList(sv).forEach(function (c) { if (c.hp != null) c.hp = 1; c.mp = 1; }); (sv.mercs || []).forEach(function (m) { m.hp = 1; }); if (sv.chars[sv.hero] && sv.chars[sv.hero].ps) sv.chars[sv.hero].ps.hp = 1;      // 쓰러진 이도 살아남은 이도 가득 (마지막 물결을 떠날 때와 같다)
+    if (run.vit) pitVitBack(run.vit);      // 쓰러진 이도 살아남은 이도 들어갈 때의 체력 · 마나로 (드나들기만 해서 낫는 일이 없게)
     if (G.pitRun === run) G.pitRun = null;
     G.ret = run.ret; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
     backToField(false); flushPromos();
