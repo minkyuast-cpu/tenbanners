@@ -54,7 +54,7 @@ module.exports = async function (page, shot, L) {
   await page.waitForSelector('.ov.r2ov', { timeout: 15000 }); await sleep(500); await toastOff();
   c = await ev(() => { const o = document.querySelector('.ov.r2ov'), sh = o.querySelector('.sheet').getBoundingClientRect(); return { txt: o.innerText.replace(/\s+/g, ' '), btn: o.querySelectorAll('[data-r2]').length, close: !!o.querySelector('[data-close]'), fit: sh.bottom <= innerHeight + 1 && sh.right <= innerWidth + 1,
     over: [].some.call(o.querySelectorAll('.r2ask *'), e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') }; });
-  A(/어느 길로 걷는가/.test(c.txt) && /거꾸로/.test(c.txt) && /비틀기/.test(c.txt) && /뒤에서 온다/.test(c.txt) && /12% 세다/.test(c.txt) && /아는 길보다 어렵다/.test(c.txt) && /돌아오지 않는다/.test(c.txt) && /가문 공훈 \+300/.test(c.txt), 'choice sheet says what differs, that it is harder, that deaths are real and what the reward is: ' + c.txt.slice(0, 220));
+  A(/어느 길로 걷는가/.test(c.txt) && /거꾸로/.test(c.txt) && /비틀기/.test(c.txt) && /뒤에서 온다/.test(c.txt) && /12% 더 세다/.test(c.txt) && /2에서 10까지/.test(c.txt) && /아는 길보다 훨씬 어렵다/.test(c.txt) && /몇 배로/.test(c.txt) && /돌아오지 않는다/.test(c.txt) && /가문 공훈 \+300/.test(c.txt), 'choice sheet says what differs, that it is harder, that deaths are real and what the reward is: ' + c.txt.slice(0, 220));
   A(c.btn === 2 && !c.close && c.fit && !c.over && (await sw()) <= 390, 'choice sheet: two buttons, no close button, fits the portrait screen');
   await shot('choice');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(500);
