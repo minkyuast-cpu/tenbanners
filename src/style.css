@@ -4674,18 +4674,15 @@ html body #app#app #s-game .chip.rsv:not(.down) > .crs { display: grid; }
 @media (prefers-reduced-motion: reduce) { html body #app#app #s-game #bot .act.rsv { animation: none !important; box-shadow: inset 0 0 0 2px rgba(255, 196, 96, 1); } }
 /* 2.2.3 「여유」 꼬리표 · 바닥 없는 갱도 층 고르기 창 · 갱도 결과 창의 세 단추 */
 .tagw.ok { color: #9fe08f; border-color: #5f9a52; }
-.pitw .pitq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
-.pitw .pitq .pitb:only-child { grid-column: 1 / -1; }
-.pitw .pitb, .pitrb .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; line-height: 1.15; }
-.pitw .pitb small, .pitrb .btn small { font-size: 12px; opacity: .85; }
-.pitw .pitst { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 4px; }
-.pitw .pitst .btn { min-width: 44px; min-height: 40px; padding: 0 8px; }
-.pitw .pitst .pitsel { min-width: 76px; text-align: center; font-size: 18px; }
 .pitw .gate-head h2 b { font-size: 1.1em; }
-.pitw .tg.pk5 { color: #f0c860; } .pitw .tg.pk10 { color: #ff9d6a; }
-.pitrb { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr; gap: 8px; margin-top: 8px; }
-.pitrb.two { grid-template-columns: 1.4fr 1fr; }
-.rfoot.pitrf .nextl { margin-bottom: 0; }
+/* 2.18.1 갱도 입장 창: 규칙 세 줄 · 한 판의 결과 창 */
+.pitw .pitrule { list-style: none; margin: 2px 0 10px; padding: 9px 10px; display: grid; gap: 5px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .025); }
+.pitw .pitrule li { position: relative; padding-left: 14px; font-size: var(--fs-s); line-height: 1.45; color: var(--bone); overflow-wrap: anywhere; }
+.pitw .pitrule li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; transform: rotate(45deg); background: #c9a96a; }
+.pitres .pitn { margin-top: 8px; }
+.pitres .pitrec { margin: 2px 0 4px; text-align: center; font-size: var(--fs-s); }
+.pitres .pitrec .tg { margin-right: 4px; }
+.pitres .pitback { margin: 0 0 6px; text-align: center; font-size: var(--fs-s); color: #cfe6c4; }
 .result .rfoot { z-index: 6; }      /* 2.2.3: 경험치 판의 단/Lv 알약(z-index)이 아래 단추 위로 올라오던 것 */
 
 /* 2.2.4 결과 창: 위(.rbody)만 스크롤하고 「다음」 줄 · 단추는 그 아래 따로 — 경험치 판 · 「다음」 줄 · 단추가 서로 덮지 않는다 (가주가 많아도 · 667 높이에서도) */
