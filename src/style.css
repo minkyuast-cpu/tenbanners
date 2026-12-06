@@ -6995,3 +6995,17 @@ html body #app#app .ov.menu .sb > .row .tx small { color: var(--a-mute); }
 .logo.lg5 .lg-ko::before, .logo.lg5 .lg-ko::after { left: .02em; }
 html.lookA .logo.lg5 .lg-ko { font-size: 46px; letter-spacing: .02em; }
 @media (max-width: 360px) { .logo.lg5 .lg-ko { font-size: 38px; line-height: 50px; } }
+/* 2.26.0 도감소: 도감 창 맨 위의 탭 줄 (dexhall.js) */
+html body #app#app .ov.dxh .sheet > .dxtab { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px var(--gut-r) 6px var(--gut-l); border-bottom: 1px solid var(--line); background: var(--ink2); }
+.dxtab .dxt0 { flex: none; font-family: var(--f-11); font-size: 13px; color: var(--ember); }
+.dxtab .dxtr { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.dxtab .dxtr::-webkit-scrollbar { display: none; }
+.dxtab .dxt { flex: 1 0 auto; min-width: 50px; min-height: 44px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink); color: var(--bone); }
+.dxtab .dxt b { font-size: 13px; color: var(--mute); font-weight: 400; }
+.dxtab .dxt small { font-size: 11px; color: var(--mute); white-space: nowrap; }
+.dxtab .dxt.on { border-color: var(--ember2); background: rgba(240, 182, 74, .14); }
+.dxtab .dxt.on b { color: var(--ember); font-weight: 700; }
+.dxtab .dxt.on small { color: var(--bone); }
+html body #app#app .ov.dxh > .sheet { min-height: min(82%, 720px); }
+html body #app#app .ov.dxh > .sheet > .sb { flex: 1 1 auto; }
+html body #app#app .ov.dxh .sheet > .dxtab { position: sticky; top: 0; z-index: 3; }
