@@ -17,7 +17,7 @@ function dome(g, c, trim, y) {      // 둥근 쇠 투구 (뺨 가리개는 따�
 }
 // 투구가 머리를 다 덮는 것은 머리카락을 그리지 않는다
 A.HATHEAD.khelm = 'bald'; A.HATHEAD.gladhelm = 'bald'; A.HATHEAD.thelm = 'bald'; A.HATHEAD.grhelm = 'bald'; A.HATHEAD.gohelm = 'bald';
-A.HATHEAD.turban = 'bald'; A.HATHEAD.bowl = ''; A.HATHEAD.chopper = 'bald'; A.HATHEAD.phmask = '';
+A.HATHEAD.turban = 'bald'; A.HATHEAD.chopper = 'bald';
 
 // ── 머리쓰개 ──
 HAT.acrown = function (g, S) {      // 아서 왕: 금빛 띠 관과 붉은 구슬
