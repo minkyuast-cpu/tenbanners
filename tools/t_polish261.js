@@ -107,7 +107,7 @@ module.exports = async (page, shot, L, env) => {
     (function walk(o, p, d) { if (o == null || d > 7) return; if (typeof o === 'string') { var t = o.replace(/대장간|대장장이|초대장/g, ''); if (/대장/.test(t)) hits.push(p + ': ' + o.slice(0, 60)); return; } if (typeof o !== 'object' || (typeof Node !== 'undefined' && o instanceof Node) || seen.indexOf(o) >= 0) return; seen.push(o); if (seen.length > 60000) return;
       var ks; try { ks = Object.keys(o); } catch (x) { return; } for (var i = 0; i < ks.length; i++) { if (d === 0 && skip[ks[i]]) continue; var v; try { v = o[ks[i]]; } catch (x) { continue; } walk(v, p + '.' + ks[i], d + 1); } })(DS, 'DS', 0);
     return hits; });
-  const okDj = /사냥꾼 대장|대장이 안 가셨다|들어가 보겠습니다… 대장|대장이 아직 안에 계신다|대장이 내게 맡기셨다|대장도 우리가 데리고|동짓날입니다, 대장/;
+  const okDj = /사냥꾼 대장|대장이 안 가셨다|들어가 보겠습니다… 대장|대장이 아직 안에 계신다|대장이 내게 맡기셨다|대장도 우리가 데리고|동짓날입니다, 대장|대장금|경비대장|네버랜드의 대장/;      // 2.19.0: 위인 장금의 각성 필살기 이름 (고유 이름)
   A(c.every(h => okDj.test(h)) && c.length >= 5, 'text tables: the only 「대장」 left are the intentional ones (the 부관 and the 단톡방 calling 먼동, 사냥꾼 대장 하겐) — ' + c.length + ' lines' + (c.filter(h => !okDj.test(h)).length ? ' · UNEXPECTED ' + c.filter(h => !okDj.test(h)).join(' | ') : ''));
   c = await ev(() => { var a = DS.storyFit ? 1 : 0; return { calls: /대장/.test(String(DS.storyFit || '')) }; });
 

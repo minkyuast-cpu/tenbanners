@@ -6,6 +6,7 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   await L.newGame(page, { cls: 'inf', name: '시험' });
   await L.edit(page, function () {
+    s.seen.rest = 1;      // 2.18.0 게이지 안내가 토스트 확인과 겹치지 않게
     s.gold = 50000; for (var id = 1; id <= 6; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 4);
     DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 22; b.exp = 0; } });
     ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; });
