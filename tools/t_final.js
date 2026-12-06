@@ -121,7 +121,7 @@ module.exports = async function (page, shot, L) {
   await page.click('.ov.res26 .rfoot .btn.gold');
   c = await until(() => { var o = document.querySelector('.ov.story.stg-end'); return o ? o.innerText.replace(/\n+/g, ' / ').slice(0, 160) : null; }, 8000);
   await sleep(900); await shot('ending');
-  A(c && /김철수가 텄다/.test(c) && !/undefined|NaN|\{/.test(c), 'closing the result opens the ending stage: ' + c);
+  A(c && /먼동이 텄다/.test(c) && !/undefined|NaN|\{/.test(c), 'closing the result opens the ending stage: ' + c);
   for (let i = 0; i < 80 && (await ev(() => !!document.querySelector('.ov.story'))); i++) { await page.click('.ov.story', { position: { x: 195, y: 500 } }).catch(() => {}); await sleep(220); }
   await ev(() => { DS.G.quiet = true; }); await L.settle(page, 20000); await L.closeAll(page);
   // ④ 움직임 줄이기: 막 넘김이 짧고 움직이지 않는다

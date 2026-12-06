@@ -320,7 +320,7 @@ module.exports = async function (page, shot, L, X) {
       if (await ev((n) => { var o = document.querySelector('.ov.story'); return o && o.querySelector('.next').textContent.indexOf((n + 1) + ' / ') === 0; }, idx)) await tapLine();      // 첫 탭이 줄을 마저 띄웠으면 한 번 더
     }
     console.log('     ' + seen.map(l => l.k).join(' ') + ' | sun ' + sun0 + ' → ' + sun1);
-    A(seen.length === st.exp && /김철수가 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
+    A(seen.length === st.exp && /먼동이 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
     A(one && one.a.unread > 0.5 && one.a.re < 0.2 && one.b.unread < 0.1 && one.b.re > 0.9 && one.b.text === 'ㅇㅇ' && /「1」/.test(one.b.line) && /「ㅇㅇ」$/.test(one.b.line) && !/ㅇㅇ/.test(one.b.shown), tag + ': the 「1」 line is a chat bubble — the unread 1 fades, then ' + one.b.who + ' answers 「' + one.b.text + '」');
     if (withDead) A(roll && roll.names.join('|') === exp.dead.join('|') && roll.on === exp.dead.length + 1 && roll.ms >= 400 * exp.dead.length, tag + ': the fallen names rise one by one (' + roll.names.join(' → ') + ' in ' + roll.ms + ' ms) — ' + roll.line);
     else A(!roll && seen.some(l => /한 사람도 잃지 않았다/.test(l.t)), tag + ': no fallen people — no name roll, the 「한 사람도 잃지 않았다」 line plays');

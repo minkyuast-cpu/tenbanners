@@ -281,7 +281,7 @@ module.exports = async function (page, shot, L) {
   exp = await ev(() => { DS.ui.closeAll(); var e = DS.LORE.ending, ls = DS.storyResolve(e); DS.ui.story(e, function () { window.__storyEnd = 'end'; }, '엔딩'); return ls.length; });
   await sleep(450);
   got = await readStory('ending', [0, 1, 3, 7, 8, 10]);
-  A(got.length === exp && got.length >= 10 && /김철수가 텄다/.test(got[0].t) && got.some(l => /넘겨주고 가는/.test(l.t)) && /고맙습니다/.test(got[got.length - 1].t) && (await ev(() => window.__storyEnd)) === 'end',
+  A(got.length === exp && got.length >= 10 && /먼동이 텄다/.test(got[0].t) && got.some(l => /넘겨주고 가는/.test(l.t)) && /고맙습니다/.test(got[got.length - 1].t) && (await ev(() => window.__storyEnd)) === 'end',
     'ending plays to the end (' + got.length + ' lines)');
   // 다음 세대의 장: 장의 도입 창 · 2대째 1번 · 30번 도입
   c = await ev(() => {

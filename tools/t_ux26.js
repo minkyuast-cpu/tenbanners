@@ -25,9 +25,9 @@ module.exports = async (page, shot, L, env) => {
     for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id));
     DS.houseOpenN(s, 9);
     var hero = s.chars[s.hero], osx = hero.sx === 'f' ? 'm' : 'f';
-    DS.charList(s).forEach(function (c, i) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 32 + i * 3; b.exp = 0; if (c.id !== s.hero) b.g = 1 + (i % 4); } });
+    DS.charList(s).forEach(function (c, i) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 32 + i * 3; b.exp = 0; if (c.id !== s.hero) b.g = [1, 2, 4, 4][i % 4]; } });
     var cl = ['arc', 'fly', 'mag', 'sha', 'mar', 'cav'], P = null;
-    for (var i = 0; i < 6; i++) { var m = DS.rollPerson(s, null, 1, DS.heroType(cl[i])); m.g = i === 0 ? 5 : 1 + (i % 4); m.nc = cl[i]; m.sb = 1; m.L = 34 + i * 2; if (i === 0) { m.sx = osx; P = m; } }
+    for (var i = 0; i < 6; i++) { var m = DS.rollPerson(s, null, 1, DS.heroType(cl[i])); m.g = i === 0 ? 5 : [1, 2, 4, 4][i % 4]; m.nc = cl[i]; m.sb = 1; m.L = 34 + i * 2; if (i === 0) { m.sx = osx; P = m; } }
     var kin = DS.addMerc(s, 'm_sword', 2, s.hero); kin.kn = 1; kin.L = 30; kin.sx = hero.sx;
     DS.mercTidy(s); DS.linTidy && DS.linTidy(s); DS.pSync(s);
     return { P: P.id, Pn: P.n, kin: kin.id, hero: s.hero, hsx: hero.sx };
@@ -329,10 +329,10 @@ module.exports = async (page, shot, L, env) => {
   A(seenP.filter(x => x.dead).length >= 4 && alive.every(x => !x.dead), 'dead surfaces only grey the portrait (.dead on ' + seenP.filter(x => x.dead).map(x => x.name).join(' · ') + ')');
   A(seenQ.length >= 7 && seenQ.every(x => x.g === Q.g) && seenQ.every(x => x.col === seenQ[1].col), '가주 Q: same frame (g' + Q.g + ', ' + seenQ[1].col + ') on ' + seenQ.length + ' surfaces: ' + seenQ.map(x => x.name).join(' · '));
   c = await ev(() => { var cs = getComputedStyle(document.documentElement), out = []; for (var g = 1; g <= 5; g++) out.push(cs.getPropertyValue('--g' + g).trim().toLowerCase() === DS.GRADES[g].col.toLowerCase()); return { ok: out.every(Boolean), names: DS.GRADES.slice(1).map(function (G0) { return G0.name + ' ' + G0.col; }).join(', '), uniq: new Set(DS.GRADES.slice(1).map(function (G0) { return G0.col; })).size }; });
-  A(c.ok && c.uniq === 5, 'one source of truth: CSS --g1…--g5 come from DS.GRADES (' + c.names + ')');
+  A(c.ok && c.uniq === 4, '2.22.0: 희귀(3) is gone and reads as 영웅, so four colours. one source of truth: CSS --g1…--g5 come from DS.GRADES (' + c.names + ')');
   // 눈금(색맹 배려): 테 안의 눈금 너비가 등급마다 다르다
-  c = await ev(() => { var h = document.createElement('div'); h.innerHTML = [1, 2, 3, 4, 5].map(function (g) { return DS.gfr(g, '', { cls: 'm' }); }).join(''); document.getElementById('app').appendChild(h); var w = [...h.querySelectorAll('.gfr')].map(function (e) { return parseFloat(getComputedStyle(e, '::after').width); }); h.remove(); return w; });
-  A(c.length === 5 && c.every((w, i) => i === 0 || w > c[i - 1]), 'grade is not colour-only: the pip strip grows with the grade (' + c.join(', ') + 'px)');
+  c = await ev(() => { var h = document.createElement('div'); h.innerHTML = [1, 2, 4, 5].map(function (g) { return DS.gfr(g, '', { cls: 'm' }); }).join(''); document.getElementById('app').appendChild(h); var w = [...h.querySelectorAll('.gfr')].map(function (e) { return parseFloat(getComputedStyle(e, '::after').width); }); h.remove(); return w; });
+  A(c.length === 4 && c.every((w, i) => i === 0 || w > c[i - 1]), '2.22.0 (일반 · 고급 · 영웅 · 전설): grade is not colour-only: the pip strip grows with the grade (' + c.join(', ') + 'px)');
 
   // ───────── ⑥ 가로 화면 (844×390) ─────────
   await page.setViewportSize({ width: 844, height: 390 }); await L.sleep(500);
