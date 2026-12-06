@@ -33,7 +33,7 @@ module.exports = async (page, shot, L, env) => {
   // ───────── ① 새로 시작 창 ─────────
   await page.click('#btnNew'); await page.waitForSelector('#cmdName');
   c = await ev(() => ({ t: document.querySelector('.ov').innerText, v: document.querySelector('#cmdName').value }));
-  A(/맹주의 이름/.test(c.t) && c.v === '맹주' && noDj(c.t), 'new game: 「맹주의 이름」, default name 「' + c.v + '」, no 「대장」');
+  A(/맹주의 이름/.test(c.t) && /^[가-힣]{2,4}$/.test(c.v) && noDj(c.t), 'new game: 「맹주의 이름」, default name 「' + c.v + '」 (2.25.0: a ready Korean name), no 「대장」');
   await shot('newgame');
   await ev(() => DS.ui.closeAll());
 

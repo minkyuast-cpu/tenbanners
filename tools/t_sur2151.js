@@ -18,7 +18,7 @@ module.exports = async function (page, shot, L) {
     return { id: m.id, ch: ch.id, sn0: sn0, pool: pool, bar: bar, sn: m.sn, osn: m.osn, psn: p && p.sn, posn: p && p.osn, house: DS.flagHouse(s, 'cav'), full: DS.fullName(m), of: DS.surOf(s, m) };
   });
   A(c.pool && c.bar === '' && c.sn0 !== '라니스터', 'a hired person waits in 막사 with a pool surname (' + c.sn0 + '), no house');
-  A(c.sn === '라니스터' && c.osn === c.sn0 && c.psn === '라니스터' && c.posn === c.sn0 && c.house === '라니스터 가문' && c.of === '라니스터' && c.full.split(' ').pop() === '라니스터', 'as 가주 the surname becomes the house name: ' + c.full + ' of ' + c.house + ', original 「' + c.osn + '」 remembered (person row and family-tree row)');
+  A(c.sn === '라니스터' && c.osn === c.sn0 && c.psn === '라니스터' && c.posn === c.sn0 && c.house === '라니스터 가문' && c.of === '라니스터' && !/ /.test(c.full), 'as 가주 the house name is 라니스터 (2.25.0: the person shows a Korean full name without the house name): ' + c.full + ' of ' + c.house + ', original 「' + c.osn + '」 remembered (person row and family-tree row)');
   const cav = c;
   await L.closeAll(page);
   await ev((id) => { DS.ui.closeAll(); DS.ui.mercInfo(id); }, cav.id); await sleep(800);
@@ -71,12 +71,11 @@ module.exports = async function (page, shot, L) {
     return { set: set, same: same, rn: !!r, n: m.n, sn: m.sn, full: DS.fullName(m), tk: s.rnt };
   }, cav2);
   A(c.set === false && c.same, 'DS.linSetSurname is locked: nothing changes');
-  A(c.rn && c.n === '새이름' && c.sn === '라니스터' && c.full === '새이름 라니스터' && c.tk === 2, '개명권 changes the given name only: ' + c.full);
+  A(!c.rn && c.n !== '새이름' && c.sn === '라니스터', '2.25.0: nobody can be renamed, the house name stays: ' + c.full);
   await L.closeAll(page);
   await ev((id) => { DS.ui.closeAll(); DS.rnAsk({ k: 'm', id: id }); }, cav2.bid); await sleep(600);
   c = await ev(() => { var o = document.querySelector('.result.rnq'); return { t: o ? o.innerText.replace(/\s+/g, ' ') : '', inputs: o ? o.querySelectorAll('input').length : 0 }; });
-  A(c.inputs === 1 && /성 「라니스터」는 그대로 두고 이름만 바꾼다/.test(c.t), 'rename window has one field (the given name) and says the surname stays: ' + c.t.slice(0, 90));
-  await shot('rename_name_only');
+  A(c.inputs === 0 && !c.t, '2.25.0: the rename window never opens');
   await ev(() => { DS.ui.closeAll(); DS.openLineage('tree'); }); await sleep(900);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), hd = o.querySelector('.lghead'); return { btns: hd ? [].map.call(hd.querySelectorAll('button'), function (b) { return b.innerText.trim(); }).join('|') : '', inputs: o.querySelectorAll('input').length, title: (o.querySelector('.sh h3') || {}).innerText || '', t: o.innerText.replace(/\s+/g, ' '), sw: document.documentElement.scrollWidth }; });
   A(/연맹 이름/.test(c.btns) && !/성\b|가문 이름|가문의 성/.test(c.btns.replace(/연맹 이름/, '').replace(/남|여|\|/g, '')) && c.inputs === 0 && /로저스 가문/.test(c.title) && c.sw <= 390, 'family-tree header: only 「연맹 이름」 and the sex switch (' + c.btns + '), title 「' + c.title.trim() + '」');
@@ -132,11 +131,11 @@ module.exports = async function (page, shot, L) {
     s.mercs.slice().forEach(function (m) { DS.loseMerc(s, m.id); });
     for (var k in s.lin.P) if (s.lin.P[k].st === 'young') s.lin.P[k].st = 'gone';
     DS.linTidy(s); DS.mercTidy(s); h.down = true; DS.linSettle(s, '시험');
-    var r = DS.linLapse(s, s.hero, { name: '새별', house: '스타크' }); if (!r) return { err: 'no lapse' };
+    var r = DS.linLapse(s, s.hero, { name: '김새별', house: '스타크' }); if (!r) return { err: 'no lapse' };
     var p = s.lin.P[s.chars[s.hero].pid];
     return { sur: s.lin.sur, house: DS.houseName(s), psn: p.sn, n: p.n, rh: r.house, old: r.old };
   });
-  A(!c.err && c.sur === '로저스' && c.house === '로저스 가문' && c.psn === '로저스' && c.n === '새별' && c.rh === c.old, 'lapse: the stranger who lifts the banner is 「' + c.n + ' ' + c.psn + '」 of ' + c.house + ' (a house pick is ignored)');
+  A(!c.err && c.sur === '로저스' && c.house === '로저스 가문' && c.psn === '로저스' && c.n === '김새별' && c.rh === c.old, 'lapse: the stranger who lifts the banner is 「' + c.n + ' ' + c.psn + '」 of ' + c.house + ' (a house pick is ignored)');
   // ⑧ 성이 어긋난 옛 저장: 읽을 때 고친다 · 본디 성은 남는다 · 떠난 이는 그대로 · 두 번 읽어도 같다
   const raw = await ev((a) => {
     var t = JSON.parse(JSON.stringify(DS.G.save)), hp = t.lin.P[t.chars[t.hero].pid];

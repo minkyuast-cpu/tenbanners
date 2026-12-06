@@ -21,7 +21,7 @@ module.exports = async function (page, shot, L, X) {
   await ev(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  await page.fill('#cmdName', '새벽'); await page.click('[data-c="cav"]'); await page.click('#goNew');
+  await page.fill('#cmdName', '김새벽'); await page.click('[data-c="cav"]'); await page.click('#goNew');
   await page.waitForSelector('.ov.story.stg-pro', { timeout: 10000 });
   let c = await ev(() => { var o = document.querySelector('.ov.story'), r = o.getBoundingClientRect(), a = document.querySelector('#app').getBoundingClientRect(), e = document.elementFromPoint(a.left + 40, a.top + 30); return { full: r.height >= a.height - 1 && r.width >= a.width - 1, bg: getComputedStyle(o).backgroundColor, over: !!(e && e.closest('.ov.story')), exp: DS.storyResolve(DS.LORE.prologue).length, memo: DS.storyResolve(DS.LORE.prologue).filter(function (l) { return l.w === '전장 메모'; }).length }; });
   A(c.full && c.over && /rgb\(5, 4, 10\)/.test(c.bg), 'prologue opens as a full-screen black stage over the town and HUD (' + c.bg + ')');
@@ -47,7 +47,7 @@ module.exports = async function (page, shot, L, X) {
   A(pro.length === c.exp - c.memo && c.memo >= 1 && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)), 'prologue: ' + pro.length + ' lines play, the ' + c.memo + ' controls memo line is not in the story');
   A(bA.length === 2 && /두 번 죽는다/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
   A(bB.length >= 1 && bB.every(l => l.k === 'nar') && bB[bB.length - 1].down === 9 && bB.every((l, i) => !i || l.down >= bB[i - 1].down) && bB[0].down < 9, 'beat 2: night hill, banners lower step by step over ' + bB.length + ' lines (' + bB.map(l => l.down).join(' → ') + '), one stays');
-  A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '새벽') && bC.some(l => l.log >= 2) && bC.some(l => /새벽/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
+  A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '김새벽') && bC.some(l => l.log >= 2) && bC.some(l => /새벽/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
   await until(() => !document.querySelector('.ov.story'), 4000);
   c = await until(() => { var k = document.querySelector('.coach p'); return k && /출구/.test(k.textContent) ? k.textContent : ''; }, 20000);
   A(/출구/.test(c || ''), 'after the cross-fade the controls line comes as a coach mark on the exit: 「' + c + '」');

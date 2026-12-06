@@ -286,9 +286,9 @@ module.exports = async (page, shot, L) => {
     for (var k in P) if (P[k].st === 'young') P[k].st = 'gone';
     DS.linTidy(s); DS.mercTidy(s);
     window.__mkKid = function (L, nm) { var s = DS.G.save, h = s.chars[s.hero], P = s.lin.P, hp = P[h.pid]; var m = DS.addMerc(s, 'm_sword', 3, s.hero); m.kn = 1; m.L = L; m.exp = 0; m.n = nm; var p = DS.linMkP(s, { k: 'm', sn: s.lin.sur, n: nm, sx: 'm', gen: hp.gen + 1, pa: [hp.id].concat(hp.sp ? [hp.sp] : []), type: m.type, g: 3, m: m.id, gv: 1, hb: 1 }); m.pid = p.id; return m; };
-    var k1 = __mkKid(25, '큰별'), k2 = __mkKid(15, '작은별');
+    var k1 = __mkKid(25, '김큰별'), k2 = __mkKid(15, '김은별');
     function sbP(type, g, L, nc, n) { var m = DS.addMerc(s, type, g, 0); m.sb = 1; m.L = L; m.exp = 0; m.nc = nc; m.n = n; return m; }
-    var sa = sbP('m_sword', 4, 20, h.cls, '바위'), sbb = sbP('m_sword', 2, 33, h.cls, '자갈'); sbP('m_sister', 5, 60, 'cle', '구름');
+    var sa = sbP('m_sword', 4, 20, h.cls, '김바위'), sbb = sbP('m_sword', 2, 33, h.cls, '김자갈'); sbP('m_sister', 5, 60, 'cle', '김구름');
     DS.mercTidy(s); DS.rebuildParty();
     window.__X = { hid: s.hero, k1: k1.id, k2: k2.id, sa: sa.id, sbb: sbb.id };
     h.down = true; var evs = DS.linSettle(s, '시험'); DS.ui.persist();
@@ -313,7 +313,7 @@ module.exports = async (page, shot, L) => {
   c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; return { vac: !!h.vac, rite: !!document.querySelector('.ov.rite') }; });
   A(c.vac && c.rite, 'pending choice survives a reload: 맹주 seat still empty, the choice comes back');
   await ev(() => { window.__X = window.__X || {}; });
-  const X = await ev(() => { var s = DS.G.save, f = function (n, kin) { var m = s.mercs.filter(function (x) { return x.n === n && (kin ? !!DS.kidOf(s, x) : DS.isSb(x)); })[0]; return m ? m.id : 0; }; return { hid: s.hero, k1: f('큰별', 1), k2: f('작은별', 1), sa: f('바위'), sbb: f('자갈') }; });
+  const X = await ev(() => { var s = DS.G.save, f = function (n, kin) { var m = s.mercs.filter(function (x) { return x.n === n && (kin ? !!DS.kidOf(s, x) : DS.isSb(x)); })[0]; return m ? m.id : 0; }; return { hid: s.hero, k1: f('김큰별', 1), k2: f('김은별', 1), sa: f('김바위'), sbb: f('김자갈') }; });
   async function choose(sel) {
     if (!(await page.$('.ov.rite [data-lgheir]'))) { await page.click('.ov.rite [data-lgstep="pick"]').catch(() => {}); await L.sleep(400); }
     await page.click(sel); await L.sleep(1100); await page.click('#yesHeir'); await L.sleep(500);
@@ -322,7 +322,7 @@ module.exports = async (page, shot, L) => {
   }
   // ① 자식
   await choose('.ov.rite .lgcb.k-o1[data-lgheir^="' + X.k1 + ':"]');
-  c = await ev((X) => { var s = DS.G.save, h = s.chars[s.hero], p = s.lin.P[h.pid]; return { same: s.hero === X.hid, vac: !!h.vac, kid: p && p.n === '큰별', L: h.ps.L, gone: !s.mercs.some(function (m) { return m.id === X.k1; }) }; }, X);
+  c = await ev((X) => { var s = DS.G.save, h = s.chars[s.hero], p = s.lin.P[h.pid]; return { same: s.hero === X.hid, vac: !!h.vac, kid: p && p.n === '김큰별', L: h.ps.L, gone: !s.mercs.some(function (m) { return m.id === X.k1; }) }; }, X);
   A(c.same && !c.vac && c.kid && c.gone && c.L >= 25, 'option 1: the chosen adult child becomes 맹주 (L ' + c.L + ')');
   // ② 막사의 같은 병과 (자식이 있어도 고를 수 있다)
   await ev(() => { var s = DS.G.save; s.chars[s.hero].down = true; var evs = DS.linSettle(s, '시험'); DS.openLineageRite(evs, function () {}); }); await L.sleep(500);
@@ -343,7 +343,7 @@ module.exports = async (page, shot, L) => {
     var X = a[0], T = a[1], s = DS.G.save, old = s.chars[X.hid], nb = DS.bearer(s, old, 1), h = s.chars[s.hero];
     return { moved: s.hero === T.id, ps: !!(h.ps && !h.vac), hx: (h.hx || 0) === T.hx, w: h.w === T.w, oldBear: nb && nb.id === X.k2, oldL: old.L, nc: nb && nb.nc === DS.houseCls(old), oldHero: !old.ps && !old.vac, party: DS.sortieCands(s).indexOf(old) >= 0 && DS.partyIds(s).indexOf(s.hero) === 0 && DS.partyIds(s).length === Math.min(3, 1 + DS.sortieCands(s).length), kinOk: DS.mercsOf(s, old.id).length === 0, units: DS.G.sim.units.filter(function (u) { return u.side === 'ally' && !u.dead; }).length, specs: DS.partySpecs(s).length, sel: !!DS.G.sim.byId['c' + s.hero] };
   }, [X, tgt]);
-  A(/보통 가문이 된다/.test(conf) && /작은별/.test(conf), 'option 3 confirm tells what happens to the old 맹주 house (' + conf.replace(/\s+/g, ' ').slice(0, 90) + ')');
+  A(/보통 가문이 된다/.test(conf) && /김은별/.test(conf), 'option 3 confirm tells what happens to the old 맹주 house (' + conf.replace(/\s+/g, ' ').slice(0, 90) + ')');
   A(c.moved && c.ps && c.hx && c.w && c.oldHero, 'option 3: s.hero moves to that house; it keeps its gear and 공훈; the old house holds no 맹주 data');
   A(c.oldBear && c.oldL === 15 && c.nc && c.party && c.kinOk && c.units === c.specs && c.sel, 'option 3: old 맹주 house → its adult blood kin is 가주 at own level (L ' + c.oldL + '), takes the house class, can go out; the new 맹주 leads three');
   {      // 2.2.3: 맹주가 바뀌면 칩 줄의 맨 앞은 새 맹주, 나머지는 부대 탭 격자 차례 (DS.houseOrd)
@@ -363,9 +363,9 @@ module.exports = async (page, shot, L) => {
     if (hp.sp) { var q = P[hp.sp]; hp.sp = 0; if (q) q.sp = 0; }
     var w = DS.linWed(s, { c: s.hero }, { m: sp.id }, { anywhere: true }); hp = P[h.pid];
     function mk(L, nm, g) { var m = DS.addMerc(s, DS.heroType(h.cls), g, s.hero); m.kn = 1; m.L = L; m.exp = 0; m.n = nm; var p = DS.linMkP(s, { k: 'm', sn: s.lin.sur, n: nm, sx: 'm', gen: hp.gen + 1, pa: [hp.id, sp.pid], type: m.type, g: g, m: m.id, gv: 1, hb: 1 }); m.pid = p.id; return m; }
-    var a = mk(31, '해별', 3), b = mk(24, '달별', 4), c = mk(17, '샛별', 2);
+    var a = mk(31, '해별', 3), b = mk(24, '김달별', 4), c = mk(17, '김샛별', 2);
     var y = DS.ageYoung(s, hp, P[sp.pid], DS.heroType(h.cls), 3, Math.random);
-    var yp = DS.linMkP(s, { k: 'm', sn: s.lin.sur, n: '아기별', sx: 'f', gen: hp.gen + 1, pa: [hp.id, sp.pid], type: DS.heroType(h.cls), g: 3, m: 0, gv: 1, hb: 1 }); yp.st = 'young'; y.ya.n = '아기별'; yp.ya = y.ya; yp.by = y.by; yp.ls = 70;
+    var yp = DS.linMkP(s, { k: 'm', sn: s.lin.sur, n: '김아기', sx: 'f', gen: hp.gen + 1, pa: [hp.id, sp.pid], type: DS.heroType(h.cls), g: 3, m: 0, gv: 1, hb: 1 }); yp.st = 'young'; y.ya.n = '김아기'; yp.ya = y.ya; yp.by = y.by; yp.ls = 70;
     DS.mercTidy(s); DS.rebuildParty();
     var kin = DS.mercsOf(s, s.hero).map(function (m) { return m.id; });
     var r = { wed: !!w, hid: s.hero, cls: DS.houseCls(h), a: a.id, b: b.id, c: c.id, sp: sp.id, yp: yp.id, kin: kin.length, L: {} };

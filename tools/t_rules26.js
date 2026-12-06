@@ -322,8 +322,8 @@ module.exports = async (page, shot, L) => {
   await page.click('.ov .gbd [data-gbd]'); await sleep(700);
   c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; return { w: h.w, a: h.a, bonus: DS.hlBonus(s, h) }; });
   A(c.w === snap0.w && c.a && c.bonus && c.bonus.atk > 0, 'closing sheet → 「장비 자동 착용」: the new 맹주 wears the heirloom sword again (+' + Math.round(c.bonus.atk * 100) + '% for the same house)');
-  c = await waitFor(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return o && /이름 정하기/.test(o.innerText) ? 1 : 0; }, null, 5000);
-  A(c === 1, 'then the usual free naming prompt for a new 맹주');
+  c = await waitFor(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return o && /이름 정하기/.test(o.innerText) ? 1 : 0; }, null, 2500);
+  A(c === 0, '2.25.0: no naming prompt for the new 맹주 (names cannot be changed)');
   await L.closeAll(page);
   await ev(() => DS.heroInfo()); await sleep(500);
   c = await ev(() => { var b = document.querySelector('[data-nk]'), w = document.querySelector('.nkwhy'); b.scrollIntoView({ block: 'center' }); return { dis: b.disabled, why: w.textContent }; });

@@ -169,8 +169,8 @@ module.exports = async function (page, shot, L, env) {
   await ev(() => { var s = DS.G.save; s.rnt = 2; DS.ui.closeAll(); DS.rnAsk({ k: 'c', id: s.hero }, null); });
   await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov .rnq'); return o ? { why: o.querySelector('#rnWhy').hidden, dis: o.querySelector('#rnYes').disabled } : null; });
-  A(!!c, 'rename dialog opens');
-  {
+  A(!c, '2.25.0: the rename dialog never opens (names cannot be changed)');
+  if (c) {
     await sleep(300); await page.click('.ov #rnYes', { force: true }).catch(() => {}); await sleep(200);
     const c2 = await ev(() => { var o = document.querySelector('.ov .rnq'); return o ? { why: o.querySelector('#rnWhy').hidden } : null; });
     A(c.why && c.dis && c2 && c2.why, 'rename dialog: no red error before any input (the button is off until a name is typed)');

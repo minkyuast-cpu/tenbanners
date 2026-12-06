@@ -34,7 +34,7 @@ DS.LIN_HOUSE = { inf: '로저스', cav: '라니스터', fly: '스카이워커', 
 // 4.0 까지의 집 성 — 옛 저장의 아홉 집 사람을 새 이름으로 옮길 때만 쓴다 (DS.linFix)
 DS.LIN_HOUSE_OLD = { inf: '한', cav: '백', fly: '하', mar: '해', pike: '도', arc: '류', cle: '서', mon: '진', mag: '윤', sha: '모', bm: '강', tm: '여', mm: '설' };
 // 표시 형식 하나: 이름 + 띄어 쓰기 + 가문명 (성이 없으면 이름만)
-DS.snName = function (sn, n) { sn = sn == null ? '' : String(sn); n = n == null ? '' : String(n); return sn && n ? n + ' ' + sn : (n || sn); };
+DS.snName = function (sn, n) { sn = sn == null ? '' : String(sn); n = n == null ? '' : String(n); if (n && DS.knOK && DS.knOK(n)) return n; return sn && n ? n + ' ' + sn : (n || sn); };      // 2.25.0: 한국식 온이름(성 + 이름)은 그대로 — 가문 이름은 붙이지 않는다 (깃발의 이름)
 DS.houseOf = function (sn) { return sn ? sn + ' 가문' : ''; };      // 「스타크 가문」 (「○○가」는 토씨와 헷갈려 쓰지 않는다)
 DS.castHouse = function (key) { return DS.houseOf((DS.LIN_HOUSE && DS.LIN_HOUSE[key]) || ''); };
 DS.LIN_LOSS = {};      // 4.0: 후계 레벨 손실·먼 친척·되찾기 2배는 없어졌다 (깃발의 레벨은 깎이지 않는다). 옛 화면이 읽어도 0 이 되게 빈 표로 남긴다

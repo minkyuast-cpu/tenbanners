@@ -8,7 +8,7 @@
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (fn, arg) => page.evaluate(fn, arg), A = L.assert, sleep = L.sleep;
-  await L.newGame(page, { cls: 'inf', name: '새벽' });
+  await L.newGame(page, { cls: 'inf', name: '김새벽' });
   await L.edit(page, function () {
     s.gold = 300000; DS.houseOpenN(s, 4); DS.mercTidy(s);
     DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 45; b.exp = 0; } }); DS.pSync(s);
@@ -146,7 +146,7 @@ module.exports = async function (page, shot, L) {
     DS.openLineageRite(evs, function () { window.__rite = 1; });
     return { hl: DS.hlOf(s, W), lock: !!s.lock[W], pre: [u0.atk, uO.atk] };
   }, W);
-  A(c.hl && c.hl.n === '새벽' && c.hl.lw === '뒤를 부탁한다' && c.hl.at === '끓는 고개' && c.hl.N === 1 && c.lock, 'the 맹주 dies holding a unique sword: it becomes 「새벽의 유품」 with last words and place, and is locked (' + JSON.stringify(c.hl) + ')');
+  A(c.hl && c.hl.n === '김새벽' && c.hl.lw === '뒤를 부탁한다' && c.hl.at === '끓는 고개' && c.hl.N === 1 && c.lock, 'the 맹주 dies holding a unique sword: it becomes 「새벽의 유품」 with last words and place, and is locked (' + JSON.stringify(c.hl) + ')');
   let cine = null; for (let i = 0; i < 30 && !cine; i++) { await sleep(200); cine = await ev(() => { var el = document.querySelector('.cine'); return el ? { k: el.className, hl: (el.querySelector('.chl') || {}).textContent || '' } : null; }); }
   A(cine && /유품: 새벽의 /.test(cine.hl), 'farewell cinematic carries the sub-line 「' + (cine && cine.hl) + '」');
   await sleep(2300); await shot('hl_cine');
