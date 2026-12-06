@@ -462,7 +462,7 @@ module.exports = async (page, shot, L) => {
   });
   A(c.st && c.years >= 20 && !c.pass && c.fight >= 1, '20-year generation pass with vacant houses (gen ' + c.gen + ', vacant ' + c.vac + ', fighters ' + c.fight + ')');
   A(c.tk === Math.min(3, c.vac) && c.tk > 0 && /빈 가문 \d+곳/.test(c.line), 'dawn of the next generation: ' + c.tk + ' recruit ticket(s) for vacant houses (max 3) — 「' + c.line + '」');
-  // ⑬ 2.2.3 끝없는 갱도: 층의 세기는 유한하고 늘어난다 · 층 고르기 창(같은 층 다시 · 다음 층 도전) · 결과 창(다음 층 · 같은 층 다시 · 나가기, 경험치 판) · 지면 다시 도전 · 다시 켜도 최고 층 · 옛 저장 옮김
+  // ⑬ 2.2.3 끝없는 갱도: 층의 세기는 유한하고 늘어난다 · 2.18.1 입구 창(1층부터) · 이어서 내려가기 · 한 판에 결과 창 하나 (경험치 판) · 다시 켜도 최고 층 · 옛 저장 옮김
   {
     const V = process.env.V223, vshot = async (n) => { if (V) { try { fs.mkdirSync(V, { recursive: true }); await page.screenshot({ path: path.join(V, n) }); } catch (e) {} } };
     const st = await ev(() => { var o = {}; [1, 50, 500].forEach(function (f) { var sc = DS.pit(f), b = DS.buildScenario(sc, 12, 'inf'), boss = b.units.filter(function (u) { return u.role === 'boss'; })[0], mob = b.units.filter(function (u) { return u.role !== 'boss'; })[0], r = DS.pitRec(f);
@@ -476,22 +476,28 @@ module.exports = async (page, shot, L) => {
     await L.edit(page, function () { s.gold = 500000; for (var id = 1; id <= 15; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 9); for (var kk = 0; kk < 3; kk++) { var km = DS.addMerc(s, 'm_sword', 3, s.hero); km.kn = 1; km.L = 50; } DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); s.visited.stone = true; DS.mercTidy(s); DS.pSync(s); });
     await ev(() => { DS.ui.closeAll(); DS.enterZone('stone'); }); await L.sleep(700); await L.closeAll(page);
     await ev(() => DS.openPit(null)); await L.sleep(500);
-    let w = await ev(() => { var o = document.querySelector('.ov .pitw'); return { same: !!o.querySelector('[data-pf]') && o.querySelectorAll('[data-pf]').length, next: (o.querySelector('.pitb.gold small') || {}).textContent, sel: o.querySelector('.pitsel').textContent, rec: /권장/.test(o.textContent), sw: document.documentElement.scrollWidth }; });
-    A(w.same === 1 && w.next === '1층' && w.sel === '1층' && w.rec && w.sw <= 390, 'pit entry (new save): only 「다음 층 도전」 1층, stepper, 권장 shown');
+    let w = await ev(() => { var o = document.querySelector('.ov .pitw'), ov = o.closest('.ov'); return { pf: !!ov.querySelector('[data-pf], [data-pstep]'), go: !!ov.querySelector('#goPit'), rules: o.querySelectorAll('.pitrule li').length, rec: /권장/.test(o.textContent), one: /1층/.test(o.textContent), sw: document.documentElement.scrollWidth }; });
+    A(!w.pf && w.go && w.rules >= 2 && w.rules <= 3 && w.rec && w.one && w.sw <= 390, 'pit entry (new save): no floor picker, rules (' + w.rules + '), 권장, 「입장」');
     A((await L.badText(page, '.ov')).length === 0, 'pit entry has no NaN/undefined');
-    // 다음 층 도전 → 1층 → 이긴다 → 결과 창
-    const winPit = async () => { await ev(() => { DS.G.quiet = true; DS.G.sim.win(); }); for (let i = 0; i < 60; i++) { await L.sleep(200); await L.skipStory(page, 1); if (await ev(() => !!document.querySelector('.ov.res26 [data-pitgo]'))) break; } await L.sleep(400); };
-    await page.click('.ov .pitw .pitb.gold'); await L.sleep(700); await L.skipStory(page, 5); await L.sleep(300);
-    A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 1)), '「다음 층 도전」 enters floor 1');
-    await winPit();
-    w = await ev(() => { var o = document.querySelector('.ov.res26'), s = DS.G.save; return { next: !!o.querySelector('[data-pitgo="2"]'), same: !!o.querySelector('[data-pitgo="1"]'), out: !!o.querySelector('.pitrb [data-close]'), xb: o.querySelectorAll('.xb [data-v0]').length, best: s.pitBest, cur: s.pitCur, note: (o.querySelector('.pitnote') || {}).textContent || '' }; });
-    A(w.next && w.same && w.out && w.xb >= 5, 'pit win result: 「다음 층」 · 「같은 층 다시」 · 「나가기」 and the exp board (' + w.xb + ' bars)');
-    A(w.best === 1 && w.cur === 1 && /첫 돌파/.test(w.note), 'best floor 1 saved, first-clear note (' + w.note + ')');
+    // 2.18.1 입장 → 1층 → 이기면 결과 창 없이 다음 층이 이어진다
+    const winPit = async (n) => { await ev(() => { DS.G.quiet = true; DS.G.sim.win(); }); let rs = false; for (let i = 0; i < 60; i++) { await L.sleep(200); await L.skipStory(page, 1); rs = rs || await ev(() => !!document.querySelector('.ov.res26')); if (await ev((n) => !!(DS.G.scn && DS.G.scn.pit === n + 1 && DS.G.sim && !DS.G.ending), n)) break; } await L.sleep(400); return rs; };
+    await page.click('.ov #goPit'); await L.sleep(700); await L.skipStory(page, 5); await L.sleep(300);
+    A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 1 && DS.G.pitRun)), '「입장」 enters floor 1');
+    let rs = await winPit(1);
+    w = await ev(() => { var s = DS.G.save; return { pit: DS.G.scn && DS.G.scn.pit, best: s.pitBest, cur: s.pitCur, ret: DS.G.ret && DS.G.ret.zone }; });
+    A(!rs && w.pit === 2 && w.best === 1 && w.ret === 'stone', 'floor 1 won: no result window, floor 2 loads by itself (best ' + w.best + ', return spot ' + w.ret + ')');
+    rs = await winPit(2);
+    A(!rs && await ev(() => !!(DS.G.scn && DS.G.scn.pit === 3)), 'floor 2 won: floor 3 loads by itself');
+    // 모두 쓰러진다 → 한 번만 결과 창
+    await ev(() => { var sim = DS.G.sim; sim.units.filter(function (u) { return u.side === 'ally' && !u.dead; }).forEach(function (u) { sim.kill(u); }); });
+    for (let i = 0; i < 40 && !(await ev(() => !!document.querySelector('.ov.res26.pitro'))); i++) await L.sleep(200);
+    w = await ev(() => { var o = document.querySelector('.ov.res26'); return { n: document.querySelectorAll('.ov .result').length, lose: !!document.querySelector('.ov .result.lose'), txt: o ? o.innerText.replace(/\s+/g, ' ') : '', xb: o ? o.querySelectorAll('.xb [data-v0]').length : 0 }; });
+    A(w.n === 1 && !w.lose && /2층까지/.test(w.txt) && w.xb >= 5, 'pit wipe: one run result window (「2층까지」, ' + w.xb + ' exp bars)');
     await ev(() => DS.xbSkip()); await L.sleep(300); await vshot('pit_result.png'); await shot('pit_result');
     // 2.2.4 결과 창: 위(.rbody)만 스크롤 — 경험치 판 · 「다음」 줄 · 단추가 겹치지 않고 모두 화면 안 (스크롤하면 판 끝까지 보인다)
     const resGeo = (sel) => page.evaluate((sel) => { var o = document.querySelector(sel), b = o.querySelector('.rbody'), f = o.querySelector('.rfoot'), nl = f.querySelector('.nextl'), bt = [...f.querySelectorAll('.btn')], vh = innerHeight;
       var br = b.getBoundingClientRect(), fr = f.getBoundingClientRect(), nr = nl.getBoundingClientRect(), xs = [...b.querySelectorAll('.xb .hk, .xb .xk, .xb .xbs')];
-      b.scrollTop = 1e6; var last = xs.length ? Math.max.apply(null, xs.map(function (e) { return e.getBoundingClientRect().bottom; })) : 0, bb = b.getBoundingClientRect().bottom, top0 = xs.length ? Math.min.apply(null, xs.map(function (e) { return e.getBoundingClientRect().top; })) : 0;
+      b.scrollTop = 1e6; var last = xs.length ? Math.max.apply(null, xs.map(function (e) { return e.getBoundingClientRect().bottom; })) : 0, bb = b.getBoundingClientRect().bottom;
       var ok = br.bottom <= fr.top + 0.5 && nr.top >= fr.top - 0.5 && bt.every(function (x) { var r = x.getBoundingClientRect(); return r.top >= nr.bottom - 0.5 && r.bottom <= vh && r.bottom <= fr.bottom + 0.5 && r.height >= 40; }) && fr.bottom <= vh && last <= bb + 0.5 && b.scrollHeight > b.clientHeight - 1;
       var cells = xs.length; b.scrollTop = 0; return { ok: ok, body: Math.round(br.bottom), foot: Math.round(fr.top), next: [Math.round(nr.top), Math.round(nr.bottom)], btn: bt.map(function (x) { var r = x.getBoundingClientRect(); return Math.round(r.top) + '-' + Math.round(r.bottom); }).join(','), last: Math.round(last), bb: Math.round(bb), vh: vh, cells: cells }; }, sel);
     let rg = await resGeo('.ov.res26');
@@ -503,37 +509,23 @@ module.exports = async (page, shot, L) => {
     await page.setViewportSize({ width: 390, height: 844 }); await L.sleep(400);
     if (process.env.V224) await page.screenshot({ path: path.join(process.env.V224, 'pit_result.png') });
     A((await L.badText(page, '.ov')).length === 0, 'pit result has no NaN/undefined');
-    // 같은 층 다시 → 1층 · 다음 층 → 2층
-    await page.click('.ov.res26 [data-pitgo="1"]'); await L.sleep(900); await L.skipStory(page, 5); await L.closeAll(page).catch(() => {}); await L.sleep(300);
-    A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 1)), '「같은 층 다시」 re-enters floor 1');
-    await winPit();
-    await page.click('.ov.res26 [data-pitgo="2"]'); await L.sleep(900); await L.skipStory(page, 5); await L.sleep(300);
-    w = await ev(() => ({ pit: DS.G.scn && DS.G.scn.pit, cur: DS.G.save.pitCur, ret: DS.G.ret && DS.G.ret.zone }));
-    A(w.pit === 2 && w.cur === 2 && w.ret === 'stone', '「다음 층」 goes straight to floor 2 (return spot kept: ' + w.ret + ')');
-    // 지면: 「다시 도전」 · 「나가기」
-    await ev(() => { var sim = DS.G.sim; sim.units.filter(function (u) { return u.side === 'ally' && !u.dead; }).forEach(function (u) { sim.kill(u); }); });
-    for (let i = 0; i < 30 && !(await ev(() => !!document.querySelector('.ov .result.lose [data-pitre]'))); i++) await L.sleep(200);
-    w = await ev(() => { var o = document.querySelector('.ov .result.lose'); return { re: !!(o && o.querySelector('[data-pitre="2"]')), out: !!(o && o.querySelector('.pitrb [data-close]')) }; });
-    A(w.re && w.out, 'pit loss: 「다시 도전」 and 「나가기」');
-    await shot('pit_lose');
-    await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; DS.G.lineageQ = []; delete h.vac; h.down = false; h.hp = 1; if (h.ps) h.ps.L = 60; DS.pSync(s); });      // 시험: 맹주는 살려 두고 (의식 창 없이) 다시 도전
-    await page.click('.ov .result.lose [data-pitre]'); await L.sleep(1200); await L.skipStory(page, 5); await L.sleep(300);
-    A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 2 && DS.G.sim.units.some(function (u) { return u.side === 'ally' && !u.dead; }))), '「다시 도전」 re-enters floor 2');
-    await winPit();
-    await page.click('.ov.res26 .pitrb [data-close]'); await L.sleep(500); await L.settle(page, 20000); await L.sleep(500);
-    w = await ev(() => ({ scn: !!DS.G.scn, zone: DS.G.zone && DS.G.zone.id, best: DS.G.save.pitBest }));
-    A(!w.scn && w.zone === 'stone' && w.best === 2, '「나가기」 returns to the field where we entered (best ' + w.best + ')');
-    // 다시 켜도 최고 층 · 지금 층
+    await page.click('.ov.res26 [data-close]'); await L.sleep(500); await L.settle(page, 20000); await L.sleep(500);
+    w = await ev(() => { var s = DS.G.save; return { scn: !!DS.G.scn, run: !!DS.G.pitRun, zone: DS.G.zone && DS.G.zone.id, best: s.pitBest, alive: DS.partySpecs(s).length, h: !s.chars[s.hero].down && !s.chars[s.hero].vac }; });
+    A(!w.scn && !w.run && w.zone === 'stone' && w.best === 2 && w.h && w.alive > 3, 'closing the result returns to the field where we entered, nobody lost (best ' + w.best + ', fighters ' + w.alive + ')');
+    // 다시 켜도 최고 층 · 다시 들어가면 1층부터
     await ev(() => DS.ui.persist()); await page.reload(); await page.waitForSelector('#btnCont', { timeout: 30000 }); await page.click('#btnCont'); await L.sleep(1500); await L.skipStory(page); await L.closeAll(page);
-    w = await ev(() => ({ best: DS.G.save.pitBest, cur: DS.G.save.pitCur, v: DS.G.save.pitV }));
-    A(w.best === 2 && w.cur === 2 && w.v === 2, 'best floor survives a reload (best ' + w.best + ', current ' + w.cur + ')');
+    w = await ev(() => ({ best: DS.G.save.pitBest, v: DS.G.save.pitV }));
+    A(w.best === 2 && w.v === 2, 'best floor survives a reload (best ' + w.best + ')');
     await ev(() => DS.openPit(null)); await L.sleep(500);
-    w = await ev(() => { var o = document.querySelector('.ov .pitw'), b = o.querySelectorAll('[data-pf]'); return { n: b.length, same: b[0] && b[0].dataset.pf, next: b[1] && b[1].dataset.pf }; });
-    A(w.n === 2 && w.same === '2' && w.next === '3', 'pit entry after reload: 「같은 층 다시」 2층 · 「다음 층 도전」 3층');
-    await page.click('.ov .pitw [data-pstep="-1"]'); await L.sleep(200);
-    A((await ev(() => document.querySelector('.ov .pitw .pitsel').textContent)) === '2층', 'floor stepper picks a cleared floor');
-    await page.click('.ov .pitw [data-pstep="1"]'); await L.sleep(200);
+    w = await ev(() => { var o = document.querySelector('.ov .pitw'); return { best: /최고\s*2층/.test(o.textContent), pf: !!o.closest('.ov').querySelector('[data-pf]') }; });
+    A(w.best && !w.pf, 'pit entry after reload: 최고 2층 shown, still no floor picker');
     await vshot('pit_entry.png'); await shot('pit_entry');
+    await page.click('.ov #goPit'); await L.sleep(700); await L.skipStory(page, 5); await L.sleep(300);
+    A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 1)), 'a new run starts at floor 1 again');
+    await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.pitQuit(); }); await L.sleep(300); await page.click('.ov #pitQuit');
+    for (let i = 0; i < 40 && !(await ev(() => !!document.querySelector('.ov.res26.pitro'))); i++) await L.sleep(200);
+    await page.click('.ov.res26 [data-close]'); await L.sleep(500); await L.settle(page, 20000); await L.sleep(400);
+    A(await ev(() => !DS.G.scn && DS.G.save.pitBest === 2), '「그만 내려간다」 ends the run, record kept');
     await L.closeAll(page);
   }
   // ⑫ v12 저장 판 올림 (2.1.2 규칙으로 만든 저장 — tools/mkv12.js)

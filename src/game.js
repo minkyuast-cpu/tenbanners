@@ -436,7 +436,9 @@ function placeParty(sim, x, y, starts) {
   if (DS.mercTidy) DS.mercTidy(s);      // 2.2.0: 자리 불변식 · 2.2.8: 출전 목록(s.party) = 맹주 + 출전한 가주 둘
   sortieNote();
   if (!egp && !s.party.some(function (id) { return s.chars[id] && !s.chars[id].down; })) reviveAll();
-  var specs = DS.partySpecs(s), first = null, keep = G.sel, pos = starts && DS.formation ? DS.formation(specs, starts) : null;      // r44 대열: 튼튼한 이가 앞줄
+  var specs = DS.partySpecs(s), first = null, keep = G.sel, pos;
+  if (G.pitRun && G.scn && G.scn.pit) specs = specs.filter(pitIn);      // 2.18.1: 이번 갱도에서 쓰러진 이는 남은 층에 나오지 않는다
+  pos = starts && DS.formation ? DS.formation(specs, starts) : null;      // r44 대열: 튼튼한 이가 앞줄
   specs.forEach(function (u, i) {
     var p = pos ? pos[i] : starts ? starts[i % starts.length] : [x, y];
     u.x = p[0]; u.y = p[1];
@@ -575,7 +577,7 @@ function enterZone(id, from, pos) {
   if (!z.town) { var wt0 = document.getElementById('wedtip'); if (wt0) wt0.remove(); }      // 혼인 안내 띠는 마을에서만
   syncVitals();
   if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 교회의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
-  G.zone = z; G.scn = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
+  G.zone = z; G.scn = null; G.pitRun = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
   G.goal = null; G.bcast = null; G.mercSeen = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   s.zone = id; s.visited[id] = true; if (z.town) s.town = id;
   if (!z.town && DS.bountyState) { try { DS.bountyState(s); } catch (eB) {} }      // 2.14.0: 옛 수배는 들판을 짓기 전에 지금 있는 무리로 고쳐 둔다
@@ -620,13 +622,15 @@ function startScenario(s) {
   var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
   if (DS.stageClear) DS.stageClear(true);
-  G.ret = G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;      // 2.2.3: 갱도 층을 잇달아 들어가면 처음 들어온 자리로 돌아간다
+  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 1층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
+  G.ret = run ? run.ret : G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;
   sortieFree(function () { if (DS.mercTidy) DS.mercTidy(sv); });      // 2.2.8: 출전 목록 = 맹주 + 출전한 가주 둘 (+ 가문원) — 들판 싸움이 막 끝나지 않았어도 들어가기 전에 자리를 채운다
   sortieNote();
-  if (DS.ui && DS.ui.takeSnap) DS.ui.takeSnap(s);      // 2.2.2: 결과 창의 경험치 막대는 이 순간(싸움 직전)부터 — 관문 창을 거치지 않고 들어와도
+  if (DS.ui && DS.ui.takeSnap && !(run && run.n > 1)) DS.ui.takeSnap(s);      // 2.2.2: 결과 창의 경험치 막대는 이 순간(싸움 직전)부터 — 관문 창을 거치지 않고 들어와도 · 2.18.1: 갱도는 첫 층에서만 (한 판의 결과 창이 처음부터 잰다)
   G.scnPL = null; try { G.scnPL = { id: s.id, pit: s.pit || 0, L: DS.partyL(sv) }; } catch (x) {}      // 2.6: 전멸 화면의 「우리 평균」은 들어설 때의 평균 (싸우다 가주가 쓰러지면 그 가문이 1레벨로 내려가, 뒤에 재면 엉뚱하게 「레벨이 모자랐다」고 했다)
   var b = DS.buildScenario(s, DS.partySpecs ? DS.partySpecs(sv).length : sv.party.length, sv.chars[sv.hero] ? sv.chars[sv.hero].cls : 'inf');
   var sim = new DS.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: (Date.now() & 0xffff) + s.id, inv: sv.items, mode: 'scn' });
+  if (run) sim.safe = 1;      // 2.18.1: 이 싸움의 쓰러짐은 진짜가 아니다 (숙적 · 가계가 읽지 않는다)
   G.sim = sim; G.scn = s; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
@@ -642,6 +646,7 @@ function startScenario(s) {
   $('#zName').textContent = s.name; $('#zSub').textContent = s.pit ? '던전' : '시나리오 ' + s.id; if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
   $('#boss').hidden = true; layoutInsets();
   G.mournOn = false; DS.Audio.bgm('battle');
+  if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.pendBan[3] = scnCard(s);
   G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
@@ -767,18 +772,145 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
   var o = overlay('<div class="result"><h2>' + esc(T.quitH || '칼을 내려놓을까?') + '</h2><p>' + esc((T.quitP || '지금까지 막은 물결 {w}번이 이 대의 기록이 된다. 다시 싸울 수 없다.').replace('{w}', S.std.w)) + '</p><button class="btn red wide" id="stdQuit">' + esc(T.quitY || '내려놓는다') + '</button><button class="btn wide" data-close>' + esc(T.quitN || '더 싸운다') + '</button></div>', 'modal center');
   $('#stdQuit', o).addEventListener('click', function () { o.close(); if (!G.stand || G.stand.fin) return; G.stand.std.end(G.sim, null); onEvents(G.sim.drain()); });
 }
-// 2.2.3 갱도 결과 창의 「다음 층 · 같은 층 다시 · 다시 도전」: 들판으로 나가지 않고 곧장 그 층으로 (돌아갈 자리 G.ret 는 처음 들어온 그대로).
-//   진 뒤에는 남은 사람이 있어야 한다 (가문들은 막사에서 잇는다 · 맹주는 의식에서 정한다). 싸울 이가 없거나 층이 잠겼으면 예전처럼 교회 · 들판으로
-function pitChain(lost) {
-  var f = G.pitGo, sv = G.save, r = G.ret; G.pitGo = null;
-  var sc = f ? DS.pit(f) : null, why = sc ? scnLock(sc) : 'none';
-  G.scn = null; G.ending = false;
-  if (!why && DS.sbTick) bnNote(DS.sbTick(sv));
-  sortieFree(function () { if (DS.mercTidy) DS.mercTidy(sv); });      // 2.2.8: 다음 층 앞에서 빈 출전 자리를 채운다
-  if (why || !DS.partySpecs(sv).length) { if (why && why !== 'none') toast(why, 2600); backToField(lost); if (!lost) flushPromos(); return; }
-  G.keepRet = r;
-  if (DS.pitGo) DS.pitGo(f); else startScenario(sc);
+// ───────── 2.18.1 바닥 없는 갱도: 1층부터 이어서 내려간다 (마지막 물결처럼) ─────────
+//   한 판(G.pitRun): 입구에서 1층으로 → 층의 갱도지기를 쓰러뜨리면 결과 창 없이 잠깐 숨을 고르고(물결 사이와 같은 회복) 다음 층이 저절로 열린다
+//   → 모두 쓰러지거나(전멸) 목표 줄의 「그만두기」로 끝 → 한 판의 결과 창 하나 → 들어간 자리(G.ret)로.
+//   쓰러진 이는 그 판에서만 빠진다: 가계 · 추모 · 숙적 · 장례 · 후계 · 가문원 잃기를 모두 건너뛴다 (onEvents 의 'die' · onLose · linEnd 대신 pitFall · pitEnd · pitLin).
+//   층마다 받는 것은 그대로: 처치 경험치 · 골드 · 전리품 · 층 골드 · 첫 돌파 보너스 · 모집권 · DS.pitLoot · 공훈. 판이 끝나면 모두 체력 · 마나가 가득 (마지막 물결과 같다).
+var PIT_RUN = DS.PIT_RUN = { rest: 3600, heal: 0.10, mana: 0.10 };      // 층 사이 숨 돌리기 (실제 ms) · 돌아오는 몫 (마지막 물결의 물결 사이와 같다: DS.STAND.heal · mana)
+function pitRunNew(f, ret) {
+  var sv = G.save;
+  return { f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
 }
+function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판이 없으면 여기서 연다 (시험 · 옛 부름도 같은 길)
+  var sv = G.save, run = G.pitRun;
+  if (!run || run.fin) run = G.pitRun = pitRunNew(s.pit, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
+  run.f = s.pit; run.n++; run.rest = false;
+  sv.pitCur = s.pit;
+  return run;
+}
+DS.pitRunStart = function (f) {      // 입구 창의 「입장」 (ui.js DS.pitGo): 늘 1층부터
+  var me = G.sim && G.sim.byId[G.sel], sv = G.save;
+  if (G.scn || !sv) return false;
+  G.pitRun = pitRunNew(f || 1, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
+  startScenario(DS.pit(f || 1));
+  return true;
+};
+function pitIn(u) { var run = G.pitRun; return !run || !(run.out[u.id] || (u.role === 'merc' && run.out[u.owner])); }
+function pitWall(s) {      // 처음 내려온 층(1~10)의 벽 글 한 줄을 띠의 아랫줄로 (이야기 창 없이 · 층마다 한 번)
+  var sv = G.save, k = 'pit' + s.pit, L = s.pit <= 10 && DS.LORE && DS.LORE.pit && DS.LORE.pit[s.pit];
+  if (!L || sv.seen[k]) return '';
+  sv.seen[k] = 1;
+  var q = L.filter(function (t) { return /^「/.test(t); })[0] || L[0];
+  return String(q || '');
+}
+function pitKills() { var n = 0, k = G.stats && G.stats.kills; if (k) for (var id in k) n += k[id] || 0; return n; }
+function pitBank(run) {      // 이 층에서 얻은 것을 판에 쌓는다 (층이 끝나거나 판이 끝날 때 한 번)
+  if (run.banked === G.sim) return; run.banked = G.sim;
+  run.exp += (G.gain && G.gain.exp) || 0; run.kills += pitKills(); run.t += (G.sim && G.sim.t) || 0;
+  ((G.gain && G.gain.loot) || []).forEach(function (d) { if (d && run.drops.indexOf(d) < 0) run.drops.push(d); });
+}
+function pitLin(win) {      // 가계: 함께 싸운 부부의 정 · 슬픔 판 수만 (죽음 확정 · 나이 · 후계는 건너뛴다)
+  var sv = G.save; if (!DS.linAfterScn || !G.scn) return;
+  try { var pr = DS.linPresent(G.sim); G.lineageQ = (G.lineageQ || []).concat(DS.linAfterScn(sv, { win: !!win, cmds: pr.cmds, mercs: pr.mercs, scn: DS.linScnKey ? DS.linScnKey(G.scn) : G.scn.id }) || []); } catch (x) { if (DS.DEBUG) throw x; }
+}
+// 쓰러졌다: 이 판에서만 빠진다 (마지막 물결의 standEv 'die' 와 같은 말씨). 가주가 빠지면 그 가문원도 함께 물러난다 (엔진이 흩어 보낸다)
+function pitFall(u, e) {
+  var run = G.pitRun, sv = G.save, sim = G.sim; if (!run || !sim) return;
+  run.out[u.id] = 1;
+  if (u.role === 'cmd') sim.units.forEach(function (m) { if (m.role === 'merc' && m.owner === u.id) run.out[m.id] = 1; });
+  if (e.flee) return;
+  run.falls++;
+  var nm = u.role === 'cmd' && u.ch === sv.hero && sv.chars[u.ch] ? DS.charName(sv.chars[u.ch]) : (u.mn || u.name || ''), word = DS.standFallWord ? DS.standFallWord(sv, u, nm, run.falls) : '';
+  if (word && G.view) G.view.float(u.x, u.y, '「' + word + '」', '#e8e0d0', { dy: -22, life: 2.6, delay: 0.2 });
+  if (G.view && !calm()) G.view.burst(u.x, u.y, ['#8f9ab3', '#cdd5e3', '#4a4458'], 10, { spd: 22, up: 16, life: 0.8 });
+  barkDown(u);
+  if (u.role === 'cmd') {
+    A('mourn');
+    var left = sim.cmds().length;
+    if (left > 0) toast(josa(nm, '이가') + ' 쓰러졌다. 이번 갱도에서만 빠진다' + (left <= 2 ? '. 남은 가주 ' + left + '명' : ''), 2600);
+    if (u.id === G.sel) { var nx = sim.cmds()[0]; if (nx) select(nx.id); }
+  }
+  updateQuest();
+}
+// 층을 깼다: 보상은 예전 한 층 그대로, 결과 창 없이 숨을 고르고 다음 층으로
+function pitWin(s) {
+  var sv = G.save, run = G.pitRun, sim = G.sim;
+  if (G.lostScn && G.lostScn.id === s.id) G.lostScn = null;
+  dangerOff(); syncVitals();
+  run.ups = run.ups.concat(meritAll(10) || []);
+  var ulw0 = DS.ultOpen && DS.ultOpen(sv), out = DS.applyClear(sv, s), bl = null;
+  try { bl = DS.pitLoot ? DS.pitLoot(sv, s.pit) : null; } catch (x) { bl = null; }
+  pitBank(run);
+  (bl || []).forEach(function (d) { if (d && run.drops.indexOf(d) < 0) run.drops.push(d); });
+  run.cleared++; run.top = Math.max(run.top, s.pit);
+  if (out.pitFirst) run.first.push(s.pit);
+  if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
+  pitLin(true);
+  barkAny('win', true);
+  persist();
+  // 숨 돌리기: 띠 · 정보 줄 · 살아 있는 이의 체력과 마나가 조금 (마지막 물결의 물결 사이와 같은 몫)
+  var ST = DS.STAND || {}, hk = ST.heal != null ? ST.heal : PIT_RUN.heal, mk = ST.mana != null ? ST.mana : PIT_RUN.mana, rest = G.quiet ? 300 : PIT_RUN.rest;
+  sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead && (u.role === 'cmd' || u.role === 'merc')) { sim.heal(u, u.mhp * hk, true); if (u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * mk); } });
+  run.rest = true;
+  A('ok'); if (DS.Audio.duck) DS.Audio.duck(6, Math.round(rest * 0.9));
+  vban('wave', s.pit + '층 돌파', '숨을 고른다. 다음은 ' + (s.pit + 1) + '층', calm() ? 1300 : 1700);
+  setInfo('숨을 고른다. 곧 ' + (s.pit + 1) + '층으로 내려간다', rest + 400);
+  updateQuest();
+  clearTimeout(run.timer); run.timer = setTimeout(function () { pitNext(run); }, rest);
+}
+function pitNext(run) {
+  if (G.pitRun !== run || run.fin) return;
+  if (G.pause || G.hold > 0 || $('.ov:not(.ghost)', root())) { run.timer = setTimeout(function () { pitNext(run); }, 300); return; }      // 창이 떠 있거나 멈췄으면 닫힌 뒤에
+  var go = function () { if (G.pitRun !== run || run.fin) return; setInfo(''); startScenario(DS.pit(run.f + 1)); };
+  if (DS.stageFade && !G.quiet) DS.stageFade(go, 360); else go();
+}
+// 끝: why = 'wipe' (모두 쓰러졌다) | 'quit' (그만두기). 한 판의 결과 창 하나 → 들어간 자리로
+function pitEnd(why) {
+  var run = G.pitRun, sv = G.save; if (!run || run.fin) return;
+  run.fin = why; clearTimeout(run.timer);
+  G.ending = true; dangerOff(); toastOff(); setInfo('');
+  if (!run.rest) { pitBank(run); pitLin(false); }      // 싸우던 층: 거기까지 얻은 경험치 · 골드 · 전리품은 남는다 (층은 깬 것으로 세지 않는다)
+  run.gold = Math.max(0, (+sv.gold || 0) - run.g0); run.tickets = Math.max(0, (+sv.tickets || 0) - run.tk0);
+  run.best = +sv.pitBest || 0; run.rec = run.best > run.best0;
+  DS.Audio.bgm(null);
+  if (why === 'wipe') { A('lose'); setTimeout(function () { if (G.pitRun === run) { vban('lose', '모두 쓰러졌다', '이번 갱도는 여기까지', 1100); A('slam'); } }, 380); }
+  else A('cancel');
+  persist();
+  setTimeout(function () {
+    if (G.pitRun !== run) return;
+    DS.Audio.bgm('victory');
+    var done = function () { pitLeave(run); };
+    if (DS.pitRunResult) DS.pitRunResult(run, done); else done();
+  }, G.quiet ? 50 : why === 'wipe' ? 1700 : 600);
+}
+DS.pitEnd = pitEnd;
+function pitLeave(run) {
+  lineageFlush(function () {
+    var sv = G.save; if (!sv) return;
+    DS.charList(sv).forEach(function (c) { if (c.hp != null) c.hp = 1; c.mp = 1; }); (sv.mercs || []).forEach(function (m) { m.hp = 1; }); if (sv.chars[sv.hero] && sv.chars[sv.hero].ps) sv.chars[sv.hero].ps.hp = 1;      // 쓰러진 이도 살아남은 이도 가득 (마지막 물결을 떠날 때와 같다)
+    if (G.pitRun === run) G.pitRun = null;
+    G.ret = run.ret; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
+    backToField(false); flushPromos();
+    pitCines(run);
+  });
+}
+function pitCines(run) {      // 판 동안 미뤄 둔 연출: 가문 공훈 계급 · 모집권 · 10층마다 첫 돌파 (창이 모두 닫힌 뒤 cine.js 가 차례로)
+  var sv = G.save; if (!DS.cine || !sv) return;
+  try {
+    (run.ups || []).filter(function (x) { return x && x.ch; }).forEach(function (x) { DS.cine({ k: 'rank', por: [charSpr(x.ch, 4)], pg: [DS.gradeOfCh(sv, x.ch)], pl: x.ch.id === sv.hero ? 0 : -1, fc: DS.FLAG[x.ch.cls] || '', title: DS.flagName(x.ch.cls) + ', ' + DS.hName(x.to), sub: '가문 공훈 계급이 올랐다. 가주가 더 강해진다' }); });
+    if (run.tickets) DS.cine({ k: 'ticket', title: '영웅 모집권 ' + run.tickets + '장', sub: '영웅관에서 한 사람을 부른다' });
+    var ten = run.first.filter(function (f) { return f % 10 === 0; }).pop();
+    if (ten) DS.cine({ k: 'pit', title: '갱도 ' + ten + '층 돌파', sub: '바닥 없는 갱도의 최고 기록. 바닥은 여전히 없다' });
+  } catch (x) { if (DS.DEBUG) throw x; }
+}
+// 목표 줄의 「그만두기」: 마지막 물결의 「칼을 내려놓을까?」처럼 한 번 묻는다
+function pitQuit() {
+  var run = G.pitRun; if (!run || run.fin) return;
+  var n = run.cleared, o = overlay('<div class="result"><h2>그만 내려갈까?</h2><p>' + (n ? '지금까지 깬 층 ' + n + '개로 끝난다.' : '아직 깬 층이 없다. 여기서 끝난다.') + (run.rest ? '' : ' 지금 층은 깬 것으로 세지 않는다.') + '</p><p class="dim">쓰러진 이도 모두 함께 돌아간다.</p><button class="btn red wide" id="pitQuit">그만 내려간다</button><button class="btn wide" data-close>더 내려간다</button></div>', 'modal center');
+  $('#pitQuit', o).addEventListener('click', function () { o.close(); if (G.pitRun === run && !run.fin) pitEnd('quit'); });
+}
+DS.pitQuit = pitQuit;
 function backToField(lost) {
   var r = G.ret || { zone: G.save.town }, cvD = $('#cv'); if (cvD) cvD.classList.remove('defeat');
   if (lost) { enterZone(G.save.town, null, churchPos(G.save.town)); return; }
@@ -787,6 +919,7 @@ function backToField(lost) {
 function churchPos(town) { var z = DS.buildZone(town), p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'church'; })[0]; return p ? { x: p.x, y: p.y + 1 } : null; }
 function onWin() {
   if (G.ending) return; G.ending = true;
+  if (G.scn && G.scn.pit && G.pitRun && !G.pitRun.fin) { pitWin(G.scn); return; }      // 2.18.1: 갱도는 결과 창 없이 다음 층으로
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
   if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
   DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win');
@@ -808,7 +941,7 @@ function onWin() {
   if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
   setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, bh ? 1500 : 380);
   setTimeout(function () {
-    story(out.first && !s.pit ? s.outro : null, function () { DS.saveTick(); persist(); DS.showResult(s, out, function () { lineageFlush(function () { if (G.pitGo) pitChain(false); else { backToField(false); flushPromos(); } }); }); }, s.name);
+    story(out.first && !s.pit ? s.outro : null, function () { DS.saveTick(); persist(); DS.showResult(s, out, function () { lineageFlush(function () { backToField(false); flushPromos(); }); }); }, s.name);
   }, bh ? 3100 : 1900);
 }
 // ───────── 가계도 (2.9) ─────────
@@ -852,8 +985,9 @@ function loseWhy() {
 }
 function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
+  if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 교회로 가지 않는다)
   if (G.ending) return; G.ending = true; lostMark();
-  var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down), pitF = G.scn && G.scn.pit ? G.scn.pit : 0;      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
+  var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down);      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
   dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 교회 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
   setTimeout(function () { if (G.ending) { vban('lose', '전멸', '', 1000); A('slam'); } }, 420);
@@ -863,9 +997,8 @@ function onLose() {
     var o = overlay('<div class="result lose r26">' + (DS.sceneArt ? DS.sceneArt('lose') || '' : '') + '<div class="rhead"><span class="rskull">' + icon('skull', 34) + '</span><h2><span class="gtext">전멸</span></h2></div><p class="gfx-in" style="--i:0">가주 ' + n + '명이 쓰러져 돌아오지 못한다. 가문과 남은 이들이 ' + esc(DS.ZONES[sv.town].name) + ' 교회로 돌아왔다.</p>' +
       (why.length ? '<ul class="why">' + why.map(function (t, i) { return '<li class="gfx-in" style="--i:' + (i + 1) + '">' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="dim">' + (hd ? '교회에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
-      (pitF ? '<div class="pitrb two"><button class="btn gold" data-pitre="' + pitF + '">다시 도전<small class="num">' + pitF + '층</small></button><button class="btn" data-close>나가기<small>교회로</small></button></div></div>' : '<button class="btn gold wide" data-close>교회로</button></div>'), 'modal center');      // 2.2.3: 갱도에서 지면 같은 층 다시 · 나가기
-    if (pitF) o.addEventListener('click', function (e) { if (e.target.closest('[data-pitre]')) { A('ok'); G.pitGo = pitF; o.close(); } });
-    o.onclose = function () { if (G.pitGo || !toChurch()) lineageFlush(function () { if (G.pitGo) pitChain(true); else backToField(true); }); };      // 갱도 「다시 도전」은 그 자리에서 잇는다
+      '<button class="btn gold wide" data-close>교회로</button></div>', 'modal center');
+    o.onclose = function () { if (!toChurch()) lineageFlush(function () { backToField(true); }); };
   }, 1400);
 }
 // 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서. 「교회로」 → 검게 가라앉는다 → 마을의 교회 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
@@ -1640,6 +1773,7 @@ function updateQuest() {
   var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
   var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
+  else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }
@@ -1692,13 +1826,13 @@ function updateQuest() {
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc((G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc(!G.stand ? '그만두기' : (G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
   el._qsText = text; questFit(el);
   if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
   el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
-  el.classList.toggle('stdq', !!G.stand);
+  el.classList.toggle('stdq', !!(G.stand || (G.scn && G.scn.pit && G.pitRun)));
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
 DS.updateQuest = updateQuest;
@@ -1775,6 +1909,7 @@ function questGo(e) {
   if (e !== 'warp' && e !== 'cont' && performance.now() - (G.warpAt || 0) < 700) return;      // r4 map: 바로 이동 직후의 두 번째 탭은 먹는다 (입구 창이 두 번 뜨지 않게)
   var q = $('#quest');
   if (G.stand) { if (q._quit && !G.ending) { A('tap'); standQuit(); } return; }      // 2.8 마지막 물결
+  if (G.scn && G.scn.pit && G.pitRun) { if (q._quit && !G.pitRun.fin && (!G.ending || G.pitRun.rest)) { A('tap'); pitQuit(); } return; }      // 2.18.1 갱도: 숨 돌리는 동안에도 그만둘 수 있다
   if (q._retreat && G.scn && !G.ending) {
     // r8 hud: 줄 전체가 아니라 「퇴각 ▸」 칩만 단추다 (위쪽 적을 누르다 퇴각 창이 뜨던 것)
     var qb = $('b', q), qr = qb && e && e.detail !== 0 && e.clientX != null ? qb.getBoundingClientRect() : null;
@@ -1887,7 +2022,7 @@ function cmdLow(u) {
   if (herb > 0) G.herbHint = now + 6000;
   var nm = u.name, how = herb > 0 ? (sel ? '약초를 누른다' : '초상화를 눌러 고른 뒤 약초를 누른다') : '약초 없음. 퇴각한다';
   setInfo(nm + ' 위험. ' + how, 3600);
-  if (!sv.seen.cdanger && !G.quiet) {
+  if (!sv.seen.cdanger && !G.quiet && !G.pitRun) {      // 2.18.1: 갱도의 쓰러짐은 영영이 아니다. 이 안내는 밖에서
     sv.seen.cdanger = 1; softPause(9000);
     var hr = u.ch === sv.hero, cdl = (hr ? '맹주가 쓰러지면 후계가 잇는다.' : '가주는 쓰러지면 돌아오지 못한다.') + ' 잠깐 멈췄다. ' + how + (G.scn ? '. 어려우면 위의 퇴각' : '');      // 2.6: 「대장」 → 맹주 · 가주
     if (herb > 0 && sel) coach($('#acts [data-it="herb"]'), (hr ? '맹주가' : '가주가') + ' 위험하다. 약초!', { long: cdl, ms: 7000 }); else toast(cdl, 9000);
@@ -2101,6 +2236,7 @@ function onEvents(evs) {
       case 'die':
         u = G.view.vu[e.id] && G.view.vu[e.id].u;
         if (DS.cutinDie) DS.cutinDie(e, sim);      // 2.16.0: 결정타 · 혼자 남았다 컷인 (화면만 — cutin.js)
+        if (G.pitRun && G.scn && G.scn.pit) { var pu = u || sim.byId[e.id]; if (pu && pu.side === 'ally' && (pu.role === 'cmd' || pu.role === 'merc')) { pitFall(pu, e); break; } }      // 2.18.1 갱도: 이 판에서만 빠진다 (쓰러짐 · 죽음 장면 · 가계 · 추모 · 가문원 잃기를 모두 건너뛴다)
         if (u && u.role === 'boss' && e.id === G.bossId && !e.flee) { var lw = bossQuote(u, 'last'); if (lw) { bossSay(lw); G.bossHold = performance.now() + 3000; } }      // 보스의 마지막 한마디
         if (u && u.side === 'ally' && u.role === 'cmd') {      // 4.0: 대장은 미뤄진 죽음(싸움이 끝나면 DS.linSettle → 후계 의식), 든 사람은 그 자리에서 확정 — 따르는 이와 같은 길 (깃발은 아무것도 잃지 않는다)
           var dch = sv.chars[u.ch], gone = null, dsMs = 0, bm0 = null;

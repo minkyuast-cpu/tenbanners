@@ -572,6 +572,7 @@ function bossDown(sim, v, by) {
 function onKill(sim, v, by) {
   if (sim.std || sim.mode === 'town') return;      // 마지막 물결의 쓰러짐은 진짜가 아니다 (그 싸움에서만 빠진다)
   if (v.side === 'ally') {
+    if (sim.safe) return;      // 2.18.1: 갱도의 쓰러짐도 진짜가 아니다 (그 판에서만 빠진다. 적이 웃으며 떠나지도, 숙적이 되지도 않는다)
     if (v.role !== 'cmd' || v.id !== 'c' + v.ch) return;      // 가문 줄의 가주 · 맹주만 (연무장 · 그림자는 아니다)
     var k = killerOf(sim, by);
     if (!k) { delete PEND[v.ch]; return; }
