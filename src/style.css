@@ -6995,21 +6995,28 @@ html body #app#app .ov.menu .sb > .row .tx small { color: var(--a-mute); }
 .logo.lg5 .lg-ko::before, .logo.lg5 .lg-ko::after { left: .02em; }
 html.lookA .logo.lg5 .lg-ko { font-size: 46px; letter-spacing: .02em; }
 @media (max-width: 360px) { .logo.lg5 .lg-ko { font-size: 38px; line-height: 50px; } }
-/* 2.26.0 도감소: 도감 창 맨 위의 탭 줄 (dexhall.js) */
-html body #app#app .ov.dxh .sheet > .dxtab { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px var(--gut-r) 6px var(--gut-l); border-bottom: 1px solid var(--line); background: var(--ink2); }
-.dxtab .dxt0 { flex: none; font-family: var(--f-11); font-size: 13px; color: var(--ember); }
-.dxtab .dxtr { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.dxtab .dxtr::-webkit-scrollbar { display: none; }
-.dxtab .dxt { flex: 1 0 auto; min-width: 50px; min-height: 44px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink); color: var(--bone); }
-.dxtab .dxt b { font-size: 13px; color: var(--mute); font-weight: 400; }
-.dxtab .dxt small { font-size: 11px; color: var(--mute); white-space: nowrap; }
-.dxtab .dxt.on { border-color: var(--ember2); background: rgba(240, 182, 74, .14); }
-.dxtab .dxt.on b { color: var(--ember); font-weight: 700; }
-.dxtab .dxt.on small { color: var(--bone); }
-html body #app#app .ov.dxh > .sheet { min-height: min(82%, 720px); }
-html body #app#app .ov.dxh > .sheet > .sb { flex: 1 1 auto; }
-html body #app#app .ov.dxh .sheet > .dxtab { position: sticky; top: 0; z-index: 3; }
-/* 2.26.0: 바로 가기 단추가 여섯 개를 넘으면 둘째 줄로 (도감소 단추가 늘었다) */
-html body #app#app .plinks { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
-html body #app#app .plinks:has(> .sagalk) { flex-wrap: wrap; }
-html body #app#app .plinks:has(> .sagalk) > .plk:not(.sagalk) { flex: 1 1 64px; }
+/* 2.26.0 도감소 (dexhall.js): 창 하나 · 머리 아래 탭 다섯 · 그 아래에 고른 도감의 속. 탭을 바꿔도 창 높이는 그대로 */
+html body #app#app .ov.dxhall > .sheet { height: min(88%, 780px); max-height: 88%; border-top-color: var(--ember2); }
+html body #app#app .ov.dxhall > .sheet > .sb { flex: 1 1 auto; min-height: 0; }
+html body #app#app .ov.dxhall .sheet > .dxtab { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 10px var(--gut-r) 10px var(--gut-l); border-bottom: 1px solid var(--line); background: var(--ink2); }
+html body #app#app .ov.dxhall .dxt { min-width: 0; min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); }
+html body #app#app .ov.dxhall .dxt b { font-size: 14px; line-height: 1.2; color: var(--bone); font-weight: 600; white-space: nowrap; }
+html body #app#app .ov.dxhall .dxt small { font-size: 11px; line-height: 1.2; color: var(--mute); white-space: nowrap; }
+html body #app#app .ov.dxhall .dxt.on { border-color: var(--ember); background: linear-gradient(180deg, rgba(240, 182, 74, .26), rgba(240, 182, 74, .08)); box-shadow: inset 0 -3px 0 var(--ember); }
+html body #app#app .ov.dxhall .dxt.on b { color: #ffe3a3; }
+html body #app#app .ov.dxhall .dxt.on small { color: var(--bone); }
+html body #app#app .ov.dxhall .dxpane > .dexhd:first-child, html body #app#app .ov.dxhall .dxpane > .nmhd:first-child { margin-top: 2px; }
+/* 위인 칸: 제 닫기 단추와 제목은 빼고 (도감소 창의 닫기 · 탭이 맡는다) */
+html body #app#app .ov.dxhall .dxp-wi .widex > .pbtns, html body #app#app .ov.dxhall .dxp-wi .wixh > b { display: none; }
+html body #app#app .ov.dxhall .dxp-wi .widex { padding: 0; }
+/* 2.26.0 부대 탭 바로 가기: 크기가 같은 칸으로 고르게 (가문사 단추만 좁던 것 · 줄마다 폭이 다르던 것을 없앤다). 개수에 맞춰 한 줄 칸 수를 정한다 */
+html body #app#app .ov .plinks.plinks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(1):last-child) { grid-template-columns: 1fr; }
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(3):last-child),
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(5):last-child),
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(6):last-child),
+html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html body #app#app .ov .plinks.plinks > .plk { min-width: 0; min-height: 52px; padding: 6px 4px; }
+html body #app#app .ov .plinks.plinks > .plk b, html body #app#app .ov .plinks.plinks > .plk small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #app#app .ov.dxhall .dxp-wi .wixh { align-items: flex-start; margin: 2px 0 4px; }

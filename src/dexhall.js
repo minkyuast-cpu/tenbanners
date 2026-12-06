@@ -1,13 +1,13 @@
-// 2.26.0 도감소: 흩어져 있던 도감을 한곳에서 탭으로 본다 (몬스터 · 전설 · 위인 · 삼합 · 숙적)
-//   도감마다 제 창은 그대로 쓰고, 창 맨 위에 탭 줄을 붙인다. 어디서 열든(가방 · 설정 · 삼합 창 …) 같은 탭 줄이 붙는다.
-//   탭을 누르면 지금 도감 창을 닫고 그 도감 창을 연다. 여는 곳: 마을 일의 「도감소」 줄 · 부대 탭의 「도감소」 단추 · DS.dexHallOpen(탭)
+// 2.26.0 도감소: 도감 다섯 개를 창 하나에서 탭으로 본다 (몬스터 · 전설 · 위인 · 삼합 · 숙적)
+//   창은 하나다. 머리 아래 탭 줄, 그 아래에 고른 도감의 속을 그린다. 탭을 누르면 속만 바뀐다 (창을 닫고 열지 않는다).
+//   도감마다 그리는 코드는 제 파일 그대로 쓴다: 그 도감을 열 때 U.sheet / U.overlay 를 잠깐 바꿔 끼워, 새 창 대신 이 창 속의 칸(pane)에 그리게 한다.
+//   어디서 열든(가방 · 설정 · 삼합 창 · 영웅관의 위인 도감 · 몬스터 도감 속 숙적 줄) 도감소의 그 탭으로 열린다. 이미 열려 있으면 탭만 바꾼다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function sv() { return DS.G && DS.G.save; }
 function cnt(f) { try { return f(sv()); } catch (x) { return ''; } }
-// 탭: 키 · 이름 · 여는 함수 이름 · 셈 (작은 글씨)
 var TABS = [
   { k: 'mon', n: '몬스터', fn: 'dexOpen', c: function (s) { var c = DS.dexCount(s); return c.n + '/' + c.of; } },
   { k: 'leg', n: '전설', fn: 'openDex', c: function (s) { var d = DS.legDex(s); return d.filter(function (x) { return x.found; }).length + '/' + d.length; } },
@@ -17,47 +17,57 @@ var TABS = [
 ];
 DS.DEXHALL = TABS;
 var raw = {};
-function strip(cur) {
-  return '<nav class="dxtab" role="tablist" aria-label="도감소"><b class="dxt0" aria-hidden="true">도감소</b><div class="dxtr">' + TABS.filter(function (t) { return raw[t.fn]; }).map(function (t) {
+TABS.forEach(function (t) { if (typeof DS[t.fn] === 'function') raw[t.fn] = DS[t.fn]; });
+function live() { return TABS.filter(function (t) { return raw[t.fn]; }); }
+function tabsHtml(cur) {
+  return '<nav class="dxtab" role="tablist" aria-label="도감">' + live().map(function (t) {
     var on = t.k === cur;
-    return '<button class="dxt' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-dxt="' + t.k + '"><b>' + esc(t.n) + '</b><small class="num">' + esc(cnt(t.c)) + '</small></button>';
-  }).join('') + '</div></nav>';
+    return '<button type="button" class="dxt' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-dxt="' + t.k + '"><b>' + esc(t.n) + '</b><small class="num">' + esc(cnt(t.c)) + '</small></button>';
+  }).join('') + '</nav>';
 }
-function put(o, k) {
-  if (!o || !o.querySelector) return o;
-  var sh = o.querySelector('.sheet'); if (!sh) return o;
-  o.classList.add('dxh'); o.dxKey = k;
-  var old = sh.querySelector(':scope > .dxtab'); if (old) old.remove();
-  sh.insertAdjacentHTML('afterbegin', strip(k));
-  var on = sh.querySelector('.dxt.on'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {} }
-  if (!o.dxWired) {
-    o.dxWired = 1;
-    o.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-dxt]'); if (!b || !o.contains(b)) return;
-      e.stopPropagation();
-      var to = b.dataset.dxt; if (to === o.dxKey) return;
-      DS.dexHallOpen(to, o);
-    });
-  }
-  return o;
+// 도감 하나를 칸에 그린다: 그 도감의 여는 함수를 부르되, 창을 만드는 두 함수를 잠깐 칸으로 바꿔 끼운다
+function host(t, args, hall) {
+  var U = DS.ui, pane = document.createElement('div'), s0 = U.sheet, o0 = U.overlay;
+  pane.className = 'dxpane dxp-' + t.k;
+  pane.close = function () { if (hall.close) hall.close(); };
+  U.sheet = function (title, render, cls, after) {
+    pane.draw = function () { pane.innerHTML = render(); U.hydrate(pane); if (after) after(pane, pane); };
+    pane.draw(); return pane;
+  };
+  U.overlay = function (html) { pane.innerHTML = html; return pane; };
+  try { raw[t.fn].apply(null, args || []); } catch (x) { if (DS.DEBUG) throw x; } finally { U.sheet = s0; U.overlay = o0; }
+  // 위인: 카드를 눌러 자세히 보거나 목록으로 돌아가면 맨 위부터 (예전 창이 하던 일)
+  if (t.k === 'wi') pane.addEventListener('click', function (e) { if (e.target.closest('[data-wiid], [data-wiback]')) setTimeout(function () { var sb = hall.querySelector('.sb'); if (sb) sb.scrollTop = 0; }, 0); });
+  return pane;
 }
-TABS.forEach(function (t) {
-  var f0 = DS[t.fn]; if (typeof f0 !== 'function') return;
-  raw[t.fn] = f0;
-  DS[t.fn] = function () { var o = f0.apply(this, arguments); try { put(o, t.k); } catch (x) { if (DS.DEBUG) throw x; } return o; };
-});
-// 도감소 열기: 탭 키 (없으면 지난번에 본 탭 · 처음이면 몬스터). from = 지금 보던 도감 창 (닫고 바꾼다)
+function show(hall, k, args) {
+  var t = live().filter(function (x) { return x.k === k; })[0] || live()[0]; if (!t) return;
+  hall.dxKey = t.k; last = t.k;
+  var nav = hall.querySelector('.sheet > .dxtab'); if (nav) nav.outerHTML = tabsHtml(t.k);
+  hall.pane = host(t, args, hall);
+  var sb = hall.querySelector('.sb'); if (sb) { sb.innerHTML = ''; sb.appendChild(hall.pane); sb.scrollTop = 0; }
+}
 var last = 'mon';
-DS.dexHallOpen = function (k, from) {
-  var t = TABS.filter(function (x) { return x.k === k && raw[x.fn]; })[0] || TABS.filter(function (x) { return x.k === last && raw[x.fn]; })[0] || TABS.filter(function (x) { return raw[x.fn]; })[0];
-  if (!t || !sv()) return null;
-  [].slice.call(document.querySelectorAll('.ov.dxh:not(.ghost)')).forEach(function (x) { if (x !== from && x.close) x.close(); });
-  if (from && from.close) from.close();
-  last = t.k;
-  return DS[t.fn]();
+// 도감소 열기: 탭 키 (없으면 지난번에 본 탭). args = 그 도감에 넘길 것 (위인 도감의 위인 id 등)
+DS.dexHallOpen = function (k, args) {
+  var U = DS.ui; if (!U || !U.sheet || !sv() || !live().length) return null;
+  k = k || last;
+  var hall = document.querySelector('#app .ov.dxhall:not(.ghost)');
+  if (hall && hall.isConnected) { if (U.A) U.A('tap'); show(hall, k, args); return hall; }
+  hall = U.sheet('도감소', function () { return ''; }, 'dxhall', function (body, o) { if (o.pane && o.pane.parentNode !== body) { body.appendChild(o.pane); if (o.pane.draw) o.pane.draw(); } });
+  var hd = hall.querySelector('.sheet > .sh'); if (hd) hd.insertAdjacentHTML('afterend', tabsHtml(k));
+  hall.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dxt]'); if (!b || !hall.contains(b)) return;
+    if (b.dataset.dxt === hall.dxKey) return;
+    if (U.A) U.A('tap'); show(hall, b.dataset.dxt);
+  });
+  show(hall, k, args);
+  return hall;
 };
+// 옛 문은 모두 도감소의 그 탭으로
+TABS.forEach(function (t) { if (raw[t.fn]) DS[t.fn] = function () { return DS.dexHallOpen(t.k, [].slice.call(arguments)); }; });
 // 마을 일의 줄 · 부대 탭의 단추
-var T = DS.DEXHALL_TXT = { rowN: '도감소', rowSub: '몬스터, 전설, 위인, 삼합, 숙적 도감을 한곳에서', link: '도감소', linkSub: '도감 다섯 개' };
+var T = DS.DEXHALL_TXT = { rowN: '도감소', rowSub: '몬스터, 전설, 위인, 삼합, 숙적 도감', link: '도감소', linkSub: '도감 5개' };
 var rows0 = DS.ltTownRows, click0 = DS.ltTownClick, links0 = DS.ltLinks;
 DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('dxh', 'scroll', T.rowN, T.rowSub); };
 DS.ltTownClick = function (k, o) { if (k === 'dxh') { DS.dexHallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };

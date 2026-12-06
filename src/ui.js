@@ -1123,7 +1123,7 @@ function dexWhere(x) {
 }
 DS.openDex = function () {
   var pick = '';
-  var o = sheet('전설 도감', function () {
+  var o = U.sheet('전설 도감', function () {      // 2.26.0: U.sheet 로 (도감소가 이 창의 속을 제 창 안에 그린다)
     var s = G.save, dex = DS.legDex(s), n = dex.filter(function (x) { return x.found; }).length, sel = dex.filter(function (x) { return x.id === pick; })[0];
     var html = '<p class="dexhd"><b class="num">' + n + '</b> / ' + dex.length + ' <small>그림자는 아직 못 찾은 전설이다. 누르면 나오는 곳이 보인다.</small></p>';
     html += '<div class="dexsel' + (sel ? (sel.found ? ' on' : ' no') : '') + '" aria-live="polite">' + (sel ? '<b>' + esc(sel.found ? sel.name : '???') + '</b><small>' + esc(dexWhere(sel)) + (sel.found === 1 ? ' · 지금은 없다' : '') + '</small><p>' + esc(sel.found ? sel.lore : '아직 찾지 못했다.') + '</p>' : '<small>칸을 누르면 여기에 뜬다.</small>') + '</div><div class="dexg">';
@@ -1132,7 +1132,7 @@ DS.openDex = function () {
     });
     return html + '</div>';
   }, 'sub dex');
-  o.addEventListener('click', function (e) { var b = e.target.closest('[data-dex]'); if (!b) return; A('tap'); pick = b.dataset.dex; var sb = $('.sb', o), top = sb.scrollTop; o.draw(); sb.scrollTop = top; });
+  o.addEventListener('click', function (e) { var b = e.target.closest('[data-dex]'); if (!b) return; A('tap'); pick = b.dataset.dex; var sb = $('.sb', o), top = sb ? sb.scrollTop : 0; o.draw(); if (sb) sb.scrollTop = top; });
   return o;
 };
 function rewardText(s) {
