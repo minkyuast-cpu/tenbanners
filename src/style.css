@@ -943,11 +943,11 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .act.item { min-height: 40px; }
 @media (orientation: portrait) and (max-height: 700px) { .act.item { min-height: 40px; } }
 /* P4 켜고 끄기: 설정의 효과음·배경음, 용병소 자동 보충을 스위치 모양으로 (금색 = 켬) */
-.row .btn.small[data-opt="sfx"], .row .btn.small[data-opt="bgm"], .row .btn.small[data-act="refill"], .row .btn.small[data-opt="dfx"] { position: relative; min-width: 72px; padding: 0 12px; border-radius: 99px; border-bottom-width: 2px; justify-content: flex-start; }
-.row .btn.small[data-opt="sfx"]:not(.gold), .row .btn.small[data-opt="bgm"]:not(.gold), .row .btn.small[data-act="refill"]:not(.gold), .row .btn.small[data-opt="dfx"]:not(.gold) { justify-content: flex-end; color: var(--mute); }
-.row .btn.small[data-opt="sfx"]::after, .row .btn.small[data-opt="bgm"]::after, .row .btn.small[data-act="refill"]::after, .row .btn.small[data-opt="dfx"]::after { content: ""; position: absolute; top: 50%; right: 6px; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #fff6d8; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
-.row .btn.small[data-opt="sfx"]:not(.gold)::after, .row .btn.small[data-opt="bgm"]:not(.gold)::after, .row .btn.small[data-act="refill"]:not(.gold)::after, .row .btn.small[data-opt="dfx"]:not(.gold)::after { right: auto; left: 6px; background: var(--mute); }
-.row .btn.small[data-opt="sfx"]:active, .row .btn.small[data-opt="bgm"]:active, .row .btn.small[data-act="refill"]:active, .row .btn.small[data-opt="dfx"]:active { transform: none; border-bottom-width: 2px; margin-bottom: 0; }
+.row .btn.small[data-opt="sfx"], .row .btn.small[data-opt="bgm"], .row .btn.small[data-act="refill"], .row .btn.small[data-opt="dfx"], .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]) { position: relative; min-width: 72px; padding: 0 12px; border-radius: 99px; border-bottom-width: 2px; justify-content: flex-start; }
+.row .btn.small[data-opt="sfx"]:not(.gold), .row .btn.small[data-opt="bgm"]:not(.gold), .row .btn.small[data-act="refill"]:not(.gold), .row .btn.small[data-opt="dfx"]:not(.gold), .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]):not(.gold) { justify-content: flex-end; color: var(--mute); }
+.row .btn.small[data-opt="sfx"]::after, .row .btn.small[data-opt="bgm"]::after, .row .btn.small[data-act="refill"]::after, .row .btn.small[data-opt="dfx"]::after, .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"])::after { content: ""; position: absolute; top: 50%; right: 6px; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #fff6d8; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.row .btn.small[data-opt="sfx"]:not(.gold)::after, .row .btn.small[data-opt="bgm"]:not(.gold)::after, .row .btn.small[data-act="refill"]:not(.gold)::after, .row .btn.small[data-opt="dfx"]:not(.gold)::after, .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]):not(.gold)::after { right: auto; left: 6px; background: var(--mute); }
+.row .btn.small[data-opt="sfx"]:active, .row .btn.small[data-opt="bgm"]:active, .row .btn.small[data-act="refill"]:active, .row .btn.small[data-opt="dfx"]:active, .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]):active { transform: none; border-bottom-width: 2px; margin-bottom: 0; }
 /* P5 안내 토스트: 덜 덮게 — 좁고 낮게 */
 #toast { max-width: min(340px, calc(100% - 32px)); padding: 7px 12px; font-size: var(--fs-m); font-family: var(--f-11); line-height: 17px; }
 /* P6 목표 줄의 「퇴각 ▸」는 붉은 테로 구분 (습관 탭 방지) */
@@ -6932,3 +6932,57 @@ html body #app#app .wkwi small { display: block; color: var(--mute); font-size: 
 html body #app#app .wkwi b { color: #ffd77a; }
 html body #app#app .wkwi p { margin: 1px 0 0; font-size: 12px; color: var(--bone); }
 /* ════ 2.18 wi2 끝 ════ */
+/* ════ 2.20 탭 손질: 메뉴 탭(부대 · 인물 · 가방 · 설정 …)을 읽기 쉽게 ════ */
+/* 탭 막대 바로 아래에 붙는 머리줄: --tabh = 탭 막대가 덮는 높이 (openMenu 가 잰다) */
+html body #app#app .ov.menu .sb { --pph-top: var(--tabh, 50px); scroll-padding-top: calc(var(--tabh, 50px) + 8px); }
+html body #app#app .ov.menu .sb > .hjump.stk { position: sticky; top: var(--tabh, 50px); z-index: 4; flex-wrap: nowrap; overflow-x: auto; margin: 0 0 4px; padding: 8px 0 6px; background: linear-gradient(180deg, #261f17, #231c15); box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .6); -webkit-mask-image: none; mask-image: none; }
+html body #app#app .ov.menu .sb > .hjump.stk .chipbtn { flex: none; min-height: 38px; padding: 0 14px; }
+html body #app#app .ov.menu .sb > .hjump.stk .chipbtn b.num { margin-left: 3px; color: var(--a-gold); font-weight: 700; }
+html body #app#app .pplv .pph { box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .6); }
+/* 탭 위의 작은 수 (인물 = 사람 수 · 가방 = 장비 종류). 붉은 점은 그 위 귀퉁이에 */
+html body #app#app .mtabs.gtabs .tcnt { margin-left: 2px; font: 700 10px/1 var(--f-num); color: var(--a-gold); opacity: .8; letter-spacing: 0; }
+html body #app#app .mtabs.gtabs button[aria-current="true"] .tcnt { color: var(--a-gold-hi); opacity: 1; }
+/* 묶음 머리: 가방 · 설정의 소제목은 같은 꼴(가운데 금 글씨 + 양옆 줄), 위아래 숨 */
+html body #app#app .sb > h4.bgh, html body #app#app .sb > h4.ogh { margin: 16px 0 8px; }
+html body #app#app .sb > .hjump.stk + h4.bgh, html body #app#app .sb > .hjump.stk + h4.ogh { margin-top: 6px; }
+/* 가방 소모품 줄: 가진 수를 또렷하게, 하나도 없는 기본 셋은 흐리게 */
+html body #app#app .sb .row.irow { min-height: 60px; }
+html body #app#app .sb .row.irow .tx > b .own, html body #app#app .sb > h4.bgh ~ .row .tx > b > .own { margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(220, 180, 106, .3); font: 700 12px/16px var(--f-num); font-style: normal; color: var(--a-gold-hi); white-space: nowrap; }
+html body #app#app .sb .row.irow .tx small { font-size: 12.5px; line-height: 1.45; color: var(--a-mute); }
+html body #app#app .sb .row.irow.none { opacity: .62; }
+html body #app#app .sb .row.irow.none .tx > b .own { color: var(--a-dim); }
+html body #app#app .sb .row.irow > .btn.small { min-height: 44px; min-width: 64px; }
+/* 부대 탭: 막사 정렬 칩 · 줄 단추를 손가락 크기로 · 요약과 바로 가기 단추가 막사 위로 */
+html body #app#app .chips2.bsort { flex-wrap: nowrap; gap: 6px; padding: 0 0 8px; }
+html body #app#app .chips2.bsort button { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0 6px; white-space: nowrap; font-size: 13px; }
+html body #app#app .row.pr2.brow > .bbt .btn.small { min-height: 40px; min-width: 72px; }
+html body #app#app .sb > .pstat { margin-top: 14px; }
+html body #app#app .plinks .plk { min-height: 48px; }
+html body #app#app .sb h4.fam#hjbar { margin-top: 18px; }
+/* 설정: 줄 사이를 조금 띄우고 설명은 한 단계 밝게 */
+html body #app#app .ov.menu .sb > .row .tx small { color: var(--a-mute); }
+/* 넓은 화면(가로 · 태블릿): 막사 줄의 단추를 같은 줄 오른쪽에 */
+@media (min-width: 600px) {
+  html body #app#app .row.pr2.brow { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "s t p b"; column-gap: 12px; }
+  html body #app#app .row.pr2.brow > .bbt { align-self: center; }
+}
+/* 넓은 창: 가문 칸을 한 줄에 넷 (세 줄 → 두 줄 남짓) */
+@media (min-width: 600px) { html body #app#app .ov.menu .hk9 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 가로 화면(키가 낮다): 창을 더 높이, 머리 · 탭 · 아래 줄을 얇게 — 목록이 보이는 자리를 넓힌다 */
+@media (max-height: 500px) and (orientation: landscape) {
+  html body #app#app .ov.menu .sheet { height: calc(100% - 10px); }
+  html body #app#app .ov.menu .sh { height: 34px; min-height: 34px; }
+  html body #app#app .ov.menu .sh h3 { min-height: 28px; font-size: 15px; margin-top: -10px; }
+  html body #app#app .ov.menu .sh .gold { top: 5px; }
+  html body #app#app .sb > .mtabs.gtabs { padding-top: 4px; }
+  html body #app#app .mtabs.gtabs button { display: flex; justify-content: center; align-items: center; gap: 6px; height: 40px; }
+  html body #app#app .mtabs.gtabs button[aria-current="true"] { height: 43px; margin-top: -3px; }
+  html body #app#app .mtabs.gtabs button small { font-size: 12px; }
+  html body #app#app .ov.menu .sheet > .sfoot { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  html body #app#app .ov.menu .sheet > .sfoot .btn { min-height: 42px; }
+  html body #app#app .ov.menu .sb > .hjump.stk { position: static; padding: 2px 0 4px; box-shadow: none; background: none; }      /* 키가 낮으면 건너뛰기 칩은 붙지 않는다 (목록 자리) */
+}
+/* ════ 2.20 탭 손질 끝 ════ */
+/* 2.20 탭 손질: 설정의 켬 · 끔 단추는 모두 같은 스위치 꼴 (예전에는 효과음 · 배경음 · 죽음 연출만) */
+.row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]).gold { padding-right: 36px; }
+.row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]):not(.gold) { padding-left: 36px; }
