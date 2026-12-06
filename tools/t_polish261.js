@@ -113,6 +113,7 @@ module.exports = async (page, shot, L, env) => {
 
   // ───────── ③ 지도 탭 ─────────
   const snapSave = () => ev(() => { var s = DS.G.save, o = {}; ['msn', 'chs', 'lootGot', 'gh', 'runs', 'cleared', 'gear'].forEach(function (k) { o[k] = JSON.stringify(s[k]); }); o.keys = Object.keys(s).sort().join(); return JSON.stringify(o); });
+  await ev(() => { if (DS.WIV) DS.WIV.chance = 0; });      // 마을에 들어설 때 드물게 오는 위인 손님(save.wiv)은 이 탭들과 상관없다: 굴림을 끈다 (네 번 굴려 네 판에 한 판쯤 칸이 생겼다)
   const save0 = await snapSave();
   await ev(() => DS.openMenu('map')); await sleep(600);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), row = function (n) { var r = o.querySelector('.msl[data-scn="' + n + '"]'); return r ? { t: r.innerText.replace(/\s+/g, ' '), face: !!r.querySelector('.mface canvas, .mface img'), msn: !!r.querySelector('.mt.ok:not(.lt)'), ch: (r.querySelector('.mt.ch') || {}).textContent || '', lt: r.querySelector('.mt.lt') ? (r.querySelector('.mt.lt.ok') ? 'ok' : '?') : '', ico: !!r.querySelector('.mt.lt .ico') } : null; };
