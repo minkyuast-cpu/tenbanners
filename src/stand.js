@@ -71,7 +71,7 @@ var HOLD = [7, 9];      // 지키는 자리
 var STARTS = (function () { var a = []; for (var y = 7; y <= 13; y++) for (var x = 2; x <= 12; x++) if (MAP[y].charAt(x) === '_') a.push([x, y]); var d = function (p) { return Math.abs(p[0] - HOLD[0]) + Math.abs(p[1] - HOLD[1]) * 1.3; }; return a.sort(function (p, q) { return d(p) - d(q) || p[1] - q[1] || p[0] - q[0]; }); })();
 var GATE = [[7, 1], [5, 2], [9, 2], [3, 2], [11, 2], [7, 3]];
 
-// 보스: 서른 판의 진짜 보스 (먼동 · 왕은 빼고. 그 둘은 30번의 장치가 있다). 무리는 그 보스가 있던 판의 적
+// 보스: 서른 판의 진짜 보스 (김철수 · 왕은 빼고. 그 둘은 30번의 장치가 있다). 무리는 그 보스가 있던 판의 적
 var POOL = null;
 function pool() { if (POOL) return POOL; POOL = []; (DS.SCENARIOS || []).forEach(function (s) { if (s.boss && s.boss !== 'herald' && s.boss !== 'duskking' && DS.BOSSES[s.boss] && POOL.indexOf(s.boss) < 0) POOL.push(s.boss); }); return POOL; }
 function mobsOf(boss) { var sc = (DS.SCENARIOS || []).filter(function (s) { return s.boss === boss; })[0]; return sc && sc.mobs && sc.mobs.length ? sc.mobs : ['demon', 'gargoyle', 'ghost', 'darkMage']; }
@@ -392,7 +392,7 @@ function persist() { try { U.persist(); } catch (x) {} }
 function calm() { return !!(DS.calmFx && DS.calmFx()); }
 function heroNm(s) { try { return s.name || DS.charName(s.chars[s.hero]); } catch (x) { return '맹주'; } }
 function say(k, t, x) { var l = DS.say ? DS.say(k, t) : { w: k, t: t }; if (x) for (var q in x) l[q] = x[q]; return l; }
-// 문 앞에 서기 전: 선대 단톡방 · 먼동의 메아리 · 줄을 선 가문
+// 문 앞에 서기 전: 선대 단톡방 · 김철수의 메아리 · 줄을 선 가문
 DS.standIntroLines = function (s) {
   var R = DS.standRoster(s), names = R.map(function (u) { return u.stdN || u.name || ''; }).filter(Boolean), kin = R.filter(function (u) { return u.role === 'merc'; }).length, g = DS.egGen(s), hn = heroNm(s), more = Math.max(0, names.length - 10);
   var show = names.slice(0, 10), roll = show.join('. ') + '.' + (more ? ' 그리고 ' + more + '명.' : '');
@@ -401,8 +401,8 @@ DS.standIntroLines = function (s) {
     fillT('{a}{은는} 문 앞에 깃대를 꽂았다. 넘겨주기 전에 할 일이 하나 남았다.', { a: hn }),
     say('chat', '문틈 소리 들리냐. 넘어오려는 거다.'),
     say('chat', '물결로 온다. 막는 만큼 늦게 온다.'),
-    '문틈 너머에서 낯익은 목소리가 울린다. 먼동이 문 안에 있던 날의 메아리다.',
-    { w: '먼동의 메아리', c: 'elder_mundong', t: '…혼자 서지 마라. 혼자 서면 혼자 남는다.' },
+    '문틈 너머에서 낯익은 목소리가 울린다. 김철수가 문 안에 있던 날의 메아리다.',
+    { w: '김철수의 메아리', c: 'elder_mundong', t: '…혼자 서지 마라. 혼자 서면 혼자 남는다.' },
     say('hero', '이번에는 다 같이 섭니다.'),
     '깃발이 줄을 섰다.',
     { t: roll, roll: show },

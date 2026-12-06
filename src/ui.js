@@ -692,7 +692,6 @@ function pullSum(m) { var s = G.save, h = m && m.o && s.chars[m.o] ? s.chars[m.o
 DS.PULL_SAY = {
   5: ['선대 단톡방이 기립했다.', '열에 하나라더니, 그 하나다.'],
   4: ['소문이 맞았다. 이번에는.', '선대가 수군댄다. 「쟤 누구냐.」'],
-  3: ['희귀다. 나쁘지 않다. 좋다는 뜻이다.', '쓸 만한 손이 왔다. 밥값은 한다.'],
   2: ['고급이다. 사람이 온 게 어딘가.', '이름은 고급인데 흔하다. 그래도 귀하다.'],
   1: ['일반이다. 잡초가 될 상이다.', '일반이다. 사람은 다 귀하다. 정말이다.']
 };
@@ -809,7 +808,7 @@ function mercShop() {
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
-      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다. 희귀는 모집에서 나오지 않는다.</p>' : '') : '') + '</div>';      // 2.21.0
+      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다.</p>' : '') : '') + '</div>';      // 2.21.0
     var fl = (s.fallen || []).slice().reverse();
     if (fl.length) {
       if (DS.poleOpen && DS.poleInfo) html += '<button class="pfold polelk" data-polego="1"><b>추모 ' + fl.length + '명</b><small>마을 한가운데 ' + esc(DS.poleInfo(s).name) + '에 새겼다. 가서 읽어 주자</small><i aria-hidden="true">▸</i></button>';      // 2.6.0: 추모는 깃대에서 (stage.js)
@@ -2386,16 +2385,16 @@ function tabHelp() {
       '<b>쓰러진 사람은 돌아오지 않는다.</b> 가주도, 가문원도 그렇다. 많이 다치면 스스로 물러난다. 한 사람 한 사람이 귀하다.',
       '선대 단톡방은 출전 셋에 들지 않는다. 훈수만 둔다.']],
     ['등급, 단, 가문 공훈', 0, [
-      '<b>등급</b>은 타고난 그릇이다. 모집하거나 태어날 때 정해지고 바뀌지 않는다. 등급이 높은 사람이 가주가 되면 가문이 더 강해진다. 맹주 자리는 희귀 밑으로 치지 않는다. 등급이 높을수록 경험치도 빨리 쌓인다.' +      // r45 표 · r44 숫자
+      '<b>등급</b>은 타고난 그릇이다. 모집하거나 태어날 때 정해지고 바뀌지 않는다. 등급이 높은 사람이 가주가 되면 가문이 더 강해진다. 맹주 자리는 영웅 밑으로 치지 않는다. 등급이 높을수록 경험치도 빨리 쌓인다.' +      // r45 표 · r44 숫자
         '<table class="htab"><thead><tr><th>등급</th><th>가문원</th><th>가주일 때</th><th>성장</th></tr></thead><tbody>' + DS.GRADES.slice(1).map(function (q, i) { var pc = DS.potMul ? Math.round((DS.potMul({ pot: i + 1 }) - 1) * 100) : 0; return '<tr><th style="color:' + q.col + '">' + q.name + '</th><td class="num">×' + q.mul.toFixed(2) + '</td><td class="num">×' + DS.BN.gmul[i + 1].toFixed(2) + '</td><td class="num">' + (pc > 0 ? '+' : pc < 0 ? '−' : '±') + Math.abs(pc) + '%</td></tr>'; }).join('') + '</tbody></table>',
       '<b>단과 레벨</b>은 사람마다 따로다. 싸우면 경험치를 얻어 오르고, 10레벨마다 단이 오른다. 단이 오를 때마다 기질에 맞는 능력치가 하나씩 더 오른다. 합일하지 않은 사람은 7단 Lv10에서 멈춘다.',
       '<b>가문 공훈</b>은 가문의 레벨이다. 그 가문의 가주가 싸우고 이길수록 가문에 쌓이고, 계급이 오르면 가주(맹주 가문은 가문원도)가 강해진다. 공훈은 대를 넘어 쌓이고 스무 해가 흘러도 그대로다. 사람의 레벨은 스무 해의 평화 동안 모두 1단 Lv1로 돌아간다. 가문 목록과 위쪽 초상은 맹주 다음에 공훈 계급, 합류 차례로 선다.' +
         '<table class="htab"><thead><tr><th>계급</th><th>공훈</th><th>가주</th><th>가문원</th></tr></thead><tbody>' + DS.HVET.map(function (q, i) { return '<tr><th>' + DS.hName(i) + '</th><td class="num">' + q.at + '</td><td class="num">+' + q.pct + '%</td><td class="num">×' + q.mul.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table>',
-      '가문에서 태어난 아이는 등급이 높을수록 경험치가 빨리 쌓인다. 희귀가 보통이고 일반은 30% 느리고 전설은 30% 빠르다.',
+      '가문에서 태어난 아이는 등급이 높을수록 경험치가 빨리 쌓인다. 고급과 영웅의 가운데가 보통이고, 일반은 30% 느리고 전설은 30% 빠르다.',
       '<b>대물림</b>: 맹주가 바뀌면 다음 맹주는 선대와의 레벨 차이 가운데 일부를 잇는다. 공훈 계급이 높을수록 많이 잇는다.' + '<table class="htab"><thead><tr><th>누가</th><th>신참</th><th>' + esc(DS.hName(DS.HVET.length - 1)) + '</th></tr></thead><tbody>' + [['맹주의 핏줄', 'kid'], ['맹주의 양자', 'adopt']].map(function (r) { var H = DS.HEIR[r[1]]; return '<tr><th>' + r[0] + '</th><td class="num">' + Math.round(H[0] * 100) + '%</td><td class="num">' + Math.round(H[1] * 100) + '%</td></tr>'; }).join('') + '</tbody></table>' + '<small>다른 가문의 가주를 맹주로 세우면 그 사람 가문의 계급으로 양자 몫을 잇는다. 막사에서 저절로 이은 이는 제 레벨 그대로다.</small>',
       '위쪽 초상: 아래 알약은 그 가문 가주의 「단과 레벨」, 오른쪽 위 표식은 <b>가문 공훈</b>이다. 갈매기 하나 숙련, 둘 고참, 셋 정예, 별 용사, 빛나는 별 불멸, 그 위로 명가, 명문, 천하명문.',
       '사람의 등급과 단은 인물 정보의 단계표에서, 가문 공훈은 가문 창 맨 위에서 본다.',
-      '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 희귀는 모집에서 나오지 않는다. 안 나와도 사람은 다 귀하다.']],
+      '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 안 나와도 사람은 다 귀하다.']],
     ['조작', 0, [
       '<b>화면 왼쪽 아래를 누른 채 끌면 조이스틱으로 이동</b>, <b>적을 누르면 공격</b>. 선택한 가문이 앞장서고 나머지가 따라온다. 손을 떼면 그 자리에 선다.',
       '가게, 마을 사람, 시나리오 입구, 지역 출구는 눌러도 그리로 걸어간다. PC에서는 WASD나 방향키로도 걷는다.',
@@ -2464,7 +2463,7 @@ function tabHelp() {
     ['세계', 0, [
       '<b>사람은 두 번 죽는다.</b> 숨이 멎을 때 한 번, 아무도 그 이름을 부르지 않을 때 또 한 번.',
       '<b>어스름의 왕</b>은 죽이지 않고 이름을 지운다. 부를 사람이 없는 이름부터 가져간다.',
-      '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 맹주 <b>먼동</b>은 인수인계 없이 혼자 문 안에 남았다.',
+      '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 인수인계 없이 혼자 문 안에 남았다.',
       '<b>선대 단톡방</b>은 떠난 옛 가주들의 훈수다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
       '<b>맹세의 깃대</b>에는 역대 맹주와 가주의 이름이 새겨져 있다. 맨 끝 줄은 늘 비어 있다. 다음 사람 자리다.',
       '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
@@ -3929,7 +3928,7 @@ function renderTitle() {
   var passed = DS.passedEver ? DS.passedEver(s) : !!(s && s.cleared && s.cleared[30]);      // 2.3.2: 대가 끊겨 처음부터 다시 걸어도 한 번 본 맺음은 남는다
   var arch = !s && DS.Save.archNote && DS.Save.archNote();      // r42: 처음 한 번 「새 시대가 열렸다」 (옛 저장은 보관만 한다)
   el.innerHTML = '<div class="title-top pad">' +
-    '<h1 class="logo" aria-label="전민 ' + (passed ? '傳民' : '戰民') + '"><span class="lg-ko" data-t="전민">전민</span><span class="lg-han' + (passed ? ' passed' : '') + '">' + (passed ? '傳民' : '戰民') + '</span></h1>' +
+    '<h1 class="logo lg5" aria-label="따끄쎄이버"><span class="lg-ko" data-t="따끄쎄이버">따끄쎄이버</span></h1>' +      // 2.22.0: 제목 「따끄쎄이버」 (사용자 결정)
     '<p class="logo-sub">열 가문의 시대</p>' + (passed ? '<p class="logo-gloss">싸우던 사람들이 이제 전하는 사람이 되었다</p>' : '<p class="logo-gloss">삶은 후계로 계승된다</p>') + '</div>' +
     '<div class="title-art"><canvas class="px" width="180" height="80"></canvas></div>' +
     '<div class="title-bottom pad">' +
@@ -4000,8 +3999,8 @@ function eraStart(p, cls, ver) {
   DS.Save.setMeta({ seenVer: DS.VERSION, eraFrom: { n: p.name, ver: ver } });
   U.persist(); DS.startGame();
   var pro = (LORE().prologue && LORE().prologue.length) ? LORE().prologue : ['해밀의 풋내기가 망한 연맹의 맹주 자리를 물려받았다. 빚도 같이 왔다.'];
-  if (DS.stagePrologue) DS.stagePrologue(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '전민 새 시대');
-  else story(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '전민 새 시대');
+  if (DS.stagePrologue) DS.stagePrologue(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '따끄쎄이버 새 시대');
+  else story(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '따끄쎄이버 새 시대');
 }
 // 1.0.9: 맹주 가문 이름이 여덟 이름 밖(옛 판의 홈즈·캐퓰렛 등)이면 반드시 고르게 한다 — 닫을 수 없고, 고를 때까지 접속마다 다시 묻는다 (사용자 「지금 이대로는 없어 반드시 바꿔야해」)
 function askGrand(tries) {
@@ -4080,8 +4079,8 @@ function newGame(hasSave, r) {
     var L0 = LORE(), lore = r && L0.prologueR && L0.prologueR.length ? L0.prologueR : L0.prologue;
     var pro = lore && lore.length ? lore : ['마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
     var after = function () { if (perk) showPerk(perk, null); if (DS.giftAuto) setTimeout(DS.giftAuto, 4500); };      // 2.7.4: 선물 우편은 도입과 조작 안내가 지나간 뒤, 다른 창이 없을 때 (DS.giftAuto) · 늘 왼쪽 위 봉투 단추로도 연다
-    if (DS.stagePrologue) DS.stagePrologue(pro, after, '전민 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
-    else story(pro, after, '전민 열 가문의 시대');
+    if (DS.stagePrologue) DS.stagePrologue(pro, after, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
+    else story(pro, after, '따끄쎄이버 열 가문의 시대');
   });
 }
 function boot() {

@@ -1,11 +1,11 @@
 // 전민 2.9 「마지막 싸움」: 30번 어스름의 문을 다섯 막으로. 막마다 읽히는 생각 하나, 눈에 보이는 막 넘김(짧은 띠 + 한두 마디), 붉은 예고가 먼저 오는 공격.
-//   ① 묶인 먼동: 사슬에 매인 옛 맹주(문에서 사슬 길이 안쪽으로만 나선다) · 칼 휘두르기 · 지옥의 십자. 체력이 절반이면 사슬 하나가 끊어진다.
-//   ② 문이 열린다: 먼동이 문 앞에 무릎 꿇는다(맞지 않는다 · 쉬어 가는 틈). 양옆과 문틈에서 어스름이 쏟아지고, 땅에서 「어스름의 손」이 올라온다(붉은 칸 뒤 낙하). 다 막거나 시간이 다하면 끝.
+//   ① 묶인 김철수: 사슬에 매인 옛 맹주(문에서 사슬 길이 안쪽으로만 나선다) · 칼 휘두르기 · 지옥의 십자. 체력이 절반이면 사슬 하나가 끊어진다.
+//   ② 문이 열린다: 김철수가 문 앞에 무릎 꿇는다(맞지 않는다 · 쉬어 가는 틈). 양옆과 문틈에서 어스름이 쏟아지고, 땅에서 「어스름의 손」이 올라온다(붉은 칸 뒤 낙하). 다 막거나 시간이 다하면 끝.
 //   ③ 어스름의 왕: 큰 몸(2×4)이 걸어 나온다. 줄을 따라 긋는 「멸망의 줄」(붉은 줄 예고) · 어스름 숨(부채꼴) · 「이름 없는 그림자」 부르기.
 //   ④ 밤이 내린다 (왕 체력 절반): 싸움터가 어두워지고 바닥에 검은 땅(남는 자리)이 번진다. 왕이 네 귀퉁이를 오가며(자리에 표식이 먼저) 검은 별비를 떨군다. 비켜 설 칸은 늘 남는다.
-//   ⑤ 마지막 새벽 (왕 체력 2할): 풀려난 먼동이 우리 편으로 일어선다. 왕은 「마지막 어스름」을 센다(초를 센다 — 그 사이 쓰러뜨리거나 버틴다). 끝나기 직전 먼동이 모두에게 새벽 방패. 왕이 쓰러지면 동이 튼다 → 원래 맺음과 엔딩.
+//   ⑤ 마지막 새벽 (왕 체력 2할): 풀려난 김철수가 우리 편으로 일어선다. 왕은 「마지막 어스름」을 센다(초를 센다 — 그 사이 쓰러뜨리거나 버틴다). 끝나기 직전 김철수가 모두에게 새벽 방패. 왕이 쓰러지면 동이 튼다 → 원래 맺음과 엔딩.
 //   규칙은 엔진 안(sim.fin — 엔진 시간과 엔진 난수만)이라 봇(tools/bot.js) · 재기(tools/calib.js) · 화면이 같다. 숫자는 모두 DS.FINAL 에.
-//   위쪽은 순수 (Node 에서도 읽힌다). 「── 화면」 아래는 브라우저에서만: 막 넘김 띠 · 막 표시 · 사슬 · 무릎 꿇은 먼동 · 어둠 · 초 세기 · 새벽빛 · 기술 그림.
+//   위쪽은 순수 (Node 에서도 읽힌다). 「── 화면」 아래는 브라우저에서만: 막 넘김 띠 · 막 표시 · 사슬 · 무릎 꿇은 김철수 · 어둠 · 초 세기 · 새벽빛 · 기술 그림.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -16,12 +16,12 @@ var F = DS.FINAL = {
   on: true,
   gate: { x: 6, y: 1 },               // 문 한가운데 — 사슬이 매인 곳
   anchors: [[4, 1], [8, 1], [6, 1]],  // 사슬 세 가닥이 매인 자리 (그림 · 하나씩 끊어진다)
-  kneel: { x: 6, y: 2 },              // 먼동이 무릎 꿇는 칸
+  kneel: { x: 6, y: 2 },              // 김철수가 무릎 꿇는 칸
   king: { x: 5, y: 3 },               // 왕이 서는 칸 (2×4 의 왼쪽 위)
   lull: 1.6,                          // 막이 바뀔 때 적이 숨을 고르는 엔진 초 (화면은 따로 잠깐 멈춘다)
   rest: 0.12, restMp: 0.1,            // 막이 바뀔 때 우리 편이 돌리는 숨 (최대 체력 · 마나의 몫)
   gap: 2.2,                           // 막의 공격(줄 · 별비 · 손 · 옮겨 감)끼리 적어도 이만큼 띄운다 (엔진 초)
-  genHp: 0.85,                        // 다음 세대의 장(2대째부터): 먼동 · 왕의 체력 배율에 이만큼 더 (대마다 세기가 오르니 싸움 길이는 비슷하게)
+  genHp: 0.85,                        // 다음 세대의 장(2대째부터): 김철수 · 왕의 체력 배율에 이만큼 더 (대마다 세기가 오르니 싸움 길이는 비슷하게)
   p1: { hp: 2.3, atk: 0.85, to: 0.5, leash: 3, skills: ['fin_arc', 'b_cross', 'b_curse'] },
   p2: { waves: 2, per: 6, more: 1.25, gap: 9, dur: 30, live: 10, hands: 3, hand0: 2.5, hand: 5.5, mobHp: 0.55, mobAtk: 0.45, dL: 2 },
   p3: { hp: 3.9, atk: 0.7, mag: 0.95, skills: ['fin_breath', 'fin_sum', 'b_dark', 'e_smash'], judge0: 5, judge: 13, rows: 2 },
@@ -72,7 +72,7 @@ DS.FIN_SK = Object.keys(NEW_SK);
 if (!EN.nameless) EN.nameless = { name: '이름 없는 그림자', kind: 'spirit', mt: 'foot', sprite: EN.shade ? EN.shade.sprite : 'ghost', tags: ['demon'], skills: [],
   base: { hp: 24, atk: 10, def: 3, mag: 0, res: 6 }, grow: { hp: 2.6, atk: 0.8, def: 0.5, mag: 0, res: 0.75 }, spd: 12, mv: 0.85, rng: [1, 1], atk: 'melee', info: '이름이 지워진 자리에 남은 그림자. 약하지만 끈질기다.' };
 
-// ── 판 만들기: 30번(본편 · 다음 세대의 장)만 이 싸움터 · 이 먼동 ──
+// ── 판 만들기: 30번(본편 · 다음 세대의 장)만 이 싸움터 · 이 김철수 ──
 function finScn(s) { return !!(F.on && s && s.boss === 'herald' && !s.pit && !s.stand); }
 DS.finScn = finScn;
 var bs0 = DS.buildScenario;
@@ -153,7 +153,7 @@ CP.go = function (sim, n) {
   sim.units.forEach(function (u) { if (!u.dead && u.side === 'enemy') u.busy = Math.max(u.busy || 0, F.lull); });      // 짧은 틈: 적이 숨을 고른다
   allies(sim).forEach(function (u) { if (u.role === 'cmd' || u.role === 'merc') { sim.heal(u, u.mhp * F.rest, true); if (u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * F.restMp); } });      // 우리 편도 한숨 돌린다
   var focus = h ? h.id : null;
-  if (n === 2 && h) {      // 사슬 하나가 끊어지고 먼동이 문 앞에 무릎 꿇는다
+  if (n === 2 && h) {      // 사슬 하나가 끊어지고 김철수가 문 앞에 무릎 꿇는다
     h.veil = true; h.obj = false; h.chain = 2; h.leash = null; h.order = null;
     if (!(h.x === F.kneel.x && h.y === F.kneel.y)) {
       var p = sim.fits(h, F.kneel.x, F.kneel.y) ? { x: F.kneel.x, y: F.kneel.y } : sim.freeNear(F.kneel.x, F.kneel.y, 'foot', 3);
@@ -177,7 +177,7 @@ CP.go = function (sim, n) {
   } else if (n === 4 && k) {      // 밤이 내린다
     focus = k.id;
     this.at.judge = t + F.lull + F.p4.judge * 0.6; this.at.tp = t + F.lull + F.p4.tp0; this.at.rain = t + F.lull + F.p4.rain0; this.at.zone = t + F.lull + F.p4.zone0;
-  } else if (n === 5 && k) {      // 마지막 새벽: 먼동이 일어서고 왕은 마지막 어스름을 센다
+  } else if (n === 5 && k) {      // 마지막 새벽: 김철수가 일어서고 왕은 마지막 어스름을 센다
     focus = k.id; this.tp = null;
     sim.zn = sim.zn.filter(function (Z) { if (/^fin_dusk/.test(Z.sk)) { sim.emit({ t: 'zoneEnd', zid: Z.id }); return false; } return true; });      // 새벽빛이 검은 땅을 걷는다
     sim.reDanger();
@@ -186,11 +186,11 @@ CP.go = function (sim, n) {
   }
   sim.emit({ t: 'finPhase', n: n, id: focus, k: this.kid, h: this.hid, d: this.did });
 };
-// 먼동이 우리 편으로 (같은 유닛이 편을 바꾼다 — 화면은 spawn 을 받아 새 모습으로 다시 그린다)
+// 김철수가 우리 편으로 (같은 유닛이 편을 바꾼다 — 화면은 spawn 을 받아 새 모습으로 다시 그린다)
 CP.turn = function (sim, h) {
-  if (h.exp || h.gold) { var re = { t: 'reward', exp: h.exp || 0, gold: h.gold || 0, L: h.L, x: h.x, y: h.y, boss: true, type: h.type }; if (sim.mode === 'scn') re.mode = 'scn'; sim.emit(re); }      // 먼동을 풀어 준 몫 (예전에 쓰러뜨리던 몫과 같다)
+  if (h.exp || h.gold) { var re = { t: 'reward', exp: h.exp || 0, gold: h.gold || 0, L: h.L, x: h.x, y: h.y, boss: true, type: h.type }; if (sim.mode === 'scn') re.mode = 'scn'; sim.emit(re); }      // 김철수를 풀어 준 몫 (예전에 쓰러뜨리던 몫과 같다)
   var cm = sim.cmds(), hero = (sim.heroId && sim.byId[sim.heroId] && !sim.byId[sim.heroId].dead) ? sim.byId[sim.heroId] : cm[0], base = hero || h, P = F.p5;
-  h.side = 'ally'; h.role = 'summon'; h.type = 'dawn'; h.name = this.gen >= 2 ? '먼동의 메아리' : '먼동'; h.title = ''; h.sprite = 'elder_mundong'; h.pal = null; h.big = false; h.boss = false;
+  h.side = 'ally'; h.role = 'summon'; h.type = 'dawn'; h.name = this.gen >= 2 ? '김철수의 메아리' : '김철수'; h.title = ''; h.sprite = 'elder_mundong'; h.pal = null; h.big = false; h.boss = false;
   h.owner = base.id; h.veil = false; h.obj = false; h.leash = null; h.fin = 'dawn'; h.chain = 0; h.exp = 0; h.gold = 0;
   h.mhp = h.hp = Math.max(1, Math.round((base.mhp || 100) * P.dawnHp)); h.atk = Math.round((base.atk || 10) * P.dawnK); h.mag = Math.round(Math.max(base.mag || 0, base.atk || 0) * P.dawnK);
   h.def = base.def || 0; h.res = base.res || 0; h.spd = 11; h.mv = 1; h.mt = 'foot'; h.rng = [1, 3]; h.atkKind = 'bolt'; h.dtype = 'magic'; h.kind = 'mage'; h.tags = [];
@@ -260,7 +260,7 @@ CP.tick = function (sim, dt) {
     this.qT = t + 0.45;
     for (var m = 0; m < 2 && this.q.length && this.q[0].at <= t && this.liveAdds(sim) < F.p2.live; m++) this.spawn(sim, this.q.shift());
   }
-  if (d) { var own = sim.byId[d.owner]; if (!own || own.dead) { var c0 = sim.cmds()[0]; if (c0) d.owner = c0.id; } }      // 먼동은 산 가주 곁에
+  if (d) { var own = sim.byId[d.owner]; if (!own || own.dead) { var c0 = sim.cmds()[0]; if (c0) d.owner = c0.id; } }      // 김철수는 산 가주 곁에
   if (this.ph === 2) {
     if (h && t >= this.at.hand && sim.t - this.last >= F.gap * 0.5) {      // 땅에서 손이 올라온다 (우리 편 발밑 · 셋까지)
       var hs = shuffle(sim, allies(sim).slice()).slice(0, F.p2.hands).map(function (u) { return [u.x, u.y]; });
@@ -312,7 +312,7 @@ CP.tick = function (sim, dt) {
     var C = this.cnt; if (!C) return;
     var left = C.end - t, nn = Math.max(0, Math.ceil(left - 1e-6));
     if (nn < C.n) { C.n = nn; if (nn > 0) sim.emit({ t: 'finCount', id: k.id, n: nn }); }
-    if (!C.ward && left <= F.p5.wardAt) {      // 먼동의 새벽 방패 (모두에게 · 먼동이 서 있으면)
+    if (!C.ward && left <= F.p5.wardAt) {      // 김철수의 새벽 방패 (모두에게 · 김철수가 서 있으면)
       C.ward = true;
       if (d) {
         allies(sim).forEach(function (u) { var amt = Math.round(u.mhp * F.p5.ward), ob = u.buffs.shd; u.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: F.p5.wardDur, mx: amt }; sim.emit({ t: 'buff', id: u.id, s: 'shd', p: amt }); });
@@ -365,8 +365,8 @@ var S = null;      // 지금 싸움의 화면 상태 { sim, C, band, seen, cnt, 
 function heroU(sim) { var h = sim.heroId && sim.byId[sim.heroId]; if (h && !h.dead) return h; return sim.cmds()[0] || null; }
 function spk(sim, w) {      // 말하는 이: 유닛 · 이름 · 얼굴
   var C = sim.fin, T = TX(), u = null, nm = '', face = '', ui = U();
-  if (w === 'herald') { u = C && C.herald(sim); nm = T.who.herald || '먼동'; face = ui.sprTag ? ui.sprTag('b_caster', 'jade', 1.2) : ''; }
-  else if (w === 'dawn') { u = C && C.dawn(sim); nm = T.who.dawn || '먼동'; face = ui.sprTag ? ui.sprTag('elder_mundong', '', 1.6) : ''; }
+  if (w === 'herald') { u = C && C.herald(sim); nm = T.who.herald || '김철수'; face = ui.sprTag ? ui.sprTag('b_caster', 'jade', 1.2) : ''; }
+  else if (w === 'dawn') { u = C && C.dawn(sim); nm = T.who.dawn || '김철수'; face = ui.sprTag ? ui.sprTag('elder_mundong', '', 1.6) : ''; }
   else if (w === 'king') { u = C && C.king(sim); nm = T.who.king || '어스름의 왕'; face = ui.sprTag ? ui.sprTag('b_dusk', 'jade2', 0.9) : ''; }
   else if (w === 'hero') { u = heroU(sim); nm = u ? (u.mn || u.name || '') : ''; var sv = G.save, ch = u && u.ch && sv && sv.chars[u.ch]; face = ch && ui.charSpr ? ui.charSpr(ch, 1.6) : ''; }
   return { u: u, nm: nm, face: face };
@@ -394,7 +394,7 @@ DS.finEv = function (e) {
   var sim = G.sim; if (!S || !sim || S.sim !== sim) return false;
   var C = S.C, V = G.view, u;
   switch (e.t) {
-    case 'aggro': if (e.id === C.hid && !S.seen[1] && C.ph === 1) setTimeout(function () { if (S && S.sim === sim && !S.seen[1] && S.C.ph === 1) phase(1, e.id); }, 60); return false;      // 첫 막: 먼동이 깨어날 때 (보스 막대는 game.js 가 먼저)
+    case 'aggro': if (e.id === C.hid && !S.seen[1] && C.ph === 1) setTimeout(function () { if (S && S.sim === sim && !S.seen[1] && S.C.ph === 1) phase(1, e.id); }, 60); return false;      // 첫 막: 김철수가 깨어날 때 (보스 막대는 game.js 가 먼저)
     case 'finPhase': phase(e.n, e.id); return true;
     case 'finAdd': return true;
     case 'finTp':
@@ -504,7 +504,7 @@ if (VP) VP.drawFin = function (g, L, dt) {
     var want = St.dawnT != null ? 0 : ph >= 4 ? (ph === 5 ? 0.34 : 0.46) : ph === 3 ? 0.14 : 0;
     St.dark = (St.dark || 0) + (want - (St.dark || 0)) * Math.min(1, dt * 1.6);
     if (St.dark > 0.01) { g.fillStyle = 'rgba(8,5,20,' + St.dark.toFixed(3) + ')'; g.fillRect(0, 0, this.mw * 16, this.mh * 16); }
-    // 무릎 꿇은 먼동 밑의 어스름 테
+    // 무릎 꿇은 김철수 밑의 어스름 테
     if (h && hv && h.veil && hv.dying < 0) {
       var px = hv.x * 16 + 8, py = hv.y * 16 + 13, rr = 9 + (cm ? 0 : Math.sin(t * 3) * 1.5);
       g.fillStyle = 'rgba(116,70,173,0.28)'; g.fillRect(Math.round(px - rr), Math.round(py - 2), Math.round(rr * 2), 4);
@@ -517,7 +517,7 @@ if (VP) VP.drawFin = function (g, L, dt) {
       g.fillStyle = 'rgba(224,200,255,' + a.toFixed(3) + ')';
       var ins = Math.round((1 - f) * 6); g.fillRect(x0 + ins, y0 + ins, w - ins * 2, 1); g.fillRect(x0 + ins, y0 + hh - ins - 1, w - ins * 2, 1); g.fillRect(x0 + ins, y0 + ins, 1, hh - ins * 2); g.fillRect(x0 + w - ins - 1, y0 + ins, 1, hh - ins * 2);
     } else if (P) St.tp = null;
-    // 새벽: 먼동 둘레의 빛 웅덩이
+    // 새벽: 김철수 둘레의 빛 웅덩이
     var d = C.did && sim.byId[C.did], dv = d && this.vu[d.id];
     if (d && dv && !d.dead) { var gr = 10 + (cm ? 0 : Math.sin(t * 2) * 1.2), gx = dv.x * 16 + 8, gy = dv.y * 16 + 12; g.fillStyle = 'rgba(255,220,140,0.16)'; g.fillRect(Math.round(gx - gr * 1.6), Math.round(gy - gr * 0.5), Math.round(gr * 3.2), Math.round(gr)); g.fillStyle = 'rgba(255,240,200,0.22)'; g.fillRect(Math.round(gx - gr), Math.round(gy - gr * 0.3), Math.round(gr * 2), Math.round(gr * 0.6)); }
     return;
@@ -532,7 +532,7 @@ if (VP) VP.drawFin = function (g, L, dt) {
         g.fillStyle = 'rgba(' + gc + ',' + (pa * 0.22).toFixed(2) + ')'; g.fillRect(sx0 - 6, sy0 + 16, 12, 6); g.fillRect(sx0 - 3, sy0 + 22, 6, 5);
       }
     }
-    // 어스름의 사슬: 매인 자리에서 먼동까지 (끊어진 만큼 줄어든다)
+    // 어스름의 사슬: 매인 자리에서 김철수까지 (끊어진 만큼 줄어든다)
     if (h && hv && !h.dead && h.chain > 0 && ph < 5) {
       var n = Math.min(F.anchors.length, h.chain), hx = hv.x * 16 + 8, hy = hv.y * 16 + 6;
       for (i = 0; i < n; i++) {

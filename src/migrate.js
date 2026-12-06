@@ -406,7 +406,7 @@ function build(q, body, raw, from, s) {
       fb.hidden = false;
       fb.addEventListener('click', function () {
         snd('tap'); var D = new Date(), ymd = D.getFullYear() + ('0' + (D.getMonth() + 1)).slice(-2) + ('0' + D.getDate()).slice(-2);
-        Promise.resolve(dl.save({ filename: 'tenbanners-move-' + ymd + '.txt', data: code + '\n\n전민 이사 코드. ' + host() + ' → 메뉴 → 설정 → 「파일에서 불러오기」로 이 파일을 고르세요.\n' }))
+        Promise.resolve(dl.save({ filename: 'tenbanners-move-' + ymd + '.txt', data: code + '\n\n따끄쎄이버 이사 코드. ' + host() + ' → 메뉴 → 설정 → 「파일에서 불러오기」로 이 파일을 고르세요.\n' }))
           .then(function () { setMeta({ mvAt: Date.now() }); toast('파일로 받았습니다'); }, function (e) { toast(e && e.code === 'declined' ? '받기를 그만두었습니다' : '파일로 받지 못했습니다. 코드를 복사하세요', 3600); });
       });
     });

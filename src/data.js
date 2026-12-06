@@ -307,7 +307,7 @@ DS.MERCS = {
 // 병과 계열마다 잘 맞는 큰 용병
 DS.BIG_MATCH = { inf: ['m2_ogre'], cav: ['m2_ogre'], fly: ['m2_wyvern'], mar: ['m2_ballista'], pike: ['m2_ballista'], arc: ['m2_ballista'], cle: ['m2_abbess'], mon: ['m2_abbess'], mag: ['m2_abbess'], sha: ['m2_abbess'],
                  bm: ['m2_ogre', 'm2_wyvern'], tm: ['m2_ballista'], mm: ['m2_abbess'] };
-// 용병 한 명 한 명의 이름 (순우리말 결). 보스·지명·시나리오 이름, 이야기에 나오는 동료 열한 사람의 이름(바우·우레·제비·너울·서슬·솔개·달래·등불·슬기·그믐·먼동)과 겹치지 않게 고른다.
+// 용병 한 명 한 명의 이름 (순우리말 결). 보스·지명·시나리오 이름, 이야기에 나오는 동료 열한 사람의 이름(바우·우레·제비·너울·서슬·솔개·달래·등불·슬기·그믐·김철수)과 겹치지 않게 고른다.
 // ※ 옛 저장의 용병은 그때 받은 이름을 그대로 지닌다 (도담·가온·누리·새벽·마루·달·별 은 이제 새로 뽑히지 않을 뿐).
 DS.MERC_NAMES = ['가람', '나래', '한결', '다솜', '다온', '라온', '바론', '새론', '아라', '이든', '하람', '미르', '보람', '솔', '아름', '은솔', '재하', '초롱', '해솔', '단비',
   '로운', '마리', '산', '여울', '율', '찬', '태양', '푸름', '하늘', '겨레', '노을', '모아', '봄', '온', '이룸', '잔디', '참', '큰별', '한솔', '휘',
@@ -702,7 +702,7 @@ DS.BOSSES = {
   apostle:  { name: '잿불의 사도', like: 'demon', sprite: 'b_demon', pal: 'avatar', tags: ['demon'], mul: { hp: 4.8, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_cross', 'b_erupt', 'e_smash'], guard: 6 },
   glacia:   { name: '서리용 글라시아', like: 'demon', sprite: 'b_dragon', pal: 'ice', mul: { hp: 5.2, atk: 1.2, def: 1.4, res: 1.5 }, skills: ['b_frost', 'b_breath', 'e_smash'], guard: 6 },
   ignar:    { name: '용암용 이그나르', like: 'demon', sprite: 'b_dragon', pal: 'lava', tags: ['fire'], passive: 'fireborn', mul: { hp: 5.6, atk: 1.25, def: 1.4, res: 1.5 }, skills: ['b_erupt', 'b_breath', 'b_quake'], guard: 6 },
-  herald:   { name: '어스름에 묶인 먼동', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6.5, def: 3.0, res: 1.5, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_meteor', 'b_blink', 'b_curse'], guard: 0, phase2: 'duskking' },
+  herald:   { name: '어스름에 묶인 김철수', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6.5, def: 3.0, res: 1.5, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_meteor', 'b_blink', 'b_curse'], guard: 0, phase2: 'duskking' },
   duskking: { name: '어스름의 왕', like: 'demon', sprite: 'b_dusk', pal: 'jade2', tags: ['demon'], mul: { hp: 5.6, atk: 1.22, def: 1.35, res: 1.5, spd: 1.1 }, skills: ['b_judge', 'b_cross', 'b_breath', 'b_dark', 'e_smash'], guard: 0 },
   keeper:   { name: '갱도지기', like: 'golem', sprite: 'b_brute', pal: 'obsidian', mul: { hp: 2.8, atk: 1.15, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_cavein', 'b_quake', 'e_smash'], guard: 4,
               sets: [['b_cavein', 'b_quake', 'e_smash'], ['b_gloom', 'b_cavein', 'b_harden'], ['b_cavein', 'b_gloom', 'b_sumImp', 'e_smash']] }      // 갱도 1~3층 / 4~6층 / 7~10층의 구성 (meta.js enemySpec 이 레벨로 고른다)

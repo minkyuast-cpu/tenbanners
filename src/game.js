@@ -260,7 +260,7 @@ function speakerSpr(c) {
   }
   if (B) return sprTag(B.sprite, B.pal, 1.5);
   if (E) return sprTag(E.sprite, '', 2);
-  if (DS.SPR && DS.SPR[c]) return sprTag(c, '', 2);      // 이야기 전용 인물 그림 (예: 옛 대장 먼동 elder_mundong)
+  if (DS.SPR && DS.SPR[c]) return sprTag(c, '', 2);      // 이야기 전용 인물 그림 (예: 옛 대장 김철수 elder_mundong)
   return '';
 }
 // 줄을 지금 판에 맞춘다 (화자가 지금도 그 사람인가 · 선대의 훈수). 이야기 창과 시험(tools/t_story.js)이 같은 것을 쓴다.

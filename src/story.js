@@ -95,7 +95,7 @@ DS.storyPrev = function (s) {
 };
 // 2.4.2 이번 대에 먼저 간 사람들 — 가문을 잇다 떠난 이(가문 기록의 후계 줄)가 먼저, 그다음 가주였던 이 · 이름난 이 (저장은 읽기만)
 //   [{ n: 화면 이름, lw: 마지막 한마디('' 가능) }] · 열 가문의 시조 이름과 길에서 이름을 돌려준 이들은 뺀다(30번에서 따로 부른다)
-var DEAD_SKIP = { '나루': 1, '마루': 1, '돌쇠': 1, '평원지기': 1, '벨마르': 1, '먼동': 1, '누군가': 1 };
+var DEAD_SKIP = { '나루': 1, '마루': 1, '돌쇠': 1, '평원지기': 1, '벨마르': 1, '김철수': 1, '누군가': 1 };
 DS.storyDead = function (s, max) {
   var out = [], seen = {}, lwOf = {}, P = s && s.lin && s.lin.P || {}, lg = s && s.lin && s.lin.log || [], fl = (s && s.fallen) || [];
   Object.keys(DS.CAST_NAME || {}).forEach(function (k) { seen[DS.CAST_NAME[k]] = 1; });

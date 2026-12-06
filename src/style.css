@@ -6986,3 +6986,8 @@ html body #app#app .ov.menu .sb > .row .tx small { color: var(--a-mute); }
 /* 2.20 탭 손질: 설정의 켬 · 끔 단추는 모두 같은 스위치 꼴 (예전에는 효과음 · 배경음 · 죽음 연출만) */
 .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]).gold { padding-right: 36px; }
 .row .btn.small:is([data-opt="calm"], [data-opt="wake"], [data-opt="hap"], [data-opt="bark"], [data-opt="mini"], [data-opt="fev"], [data-opt="hr"]):not(.gold) { padding-left: 36px; }
+/* 2.22.0 제목 「따끄쎄이버」: 다섯 글자라 한 줄에 들도록 작게 · 좁게 (한자 띠는 없다) */
+.logo.lg5 .lg-ko { font-size: 44px; line-height: 56px; letter-spacing: .02em; padding-left: .02em; white-space: nowrap; }
+.logo.lg5 .lg-ko::before, .logo.lg5 .lg-ko::after { left: .02em; }
+html.lookA .logo.lg5 .lg-ko { font-size: 46px; letter-spacing: .02em; }
+@media (max-width: 360px) { .logo.lg5 .lg-ko { font-size: 38px; line-height: 50px; } }

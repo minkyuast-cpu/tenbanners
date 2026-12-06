@@ -42,7 +42,7 @@ DS.ZONES = {
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
   gaon: { name: '가온', town: true, theme: 'coast', gear: [6, 10], special: true, exits: [{ side: 'N', to: 'isle' }],
-    npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 먼동이 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
+    npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 김철수가 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
   desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 72, h: 64, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
@@ -238,7 +238,7 @@ Object.defineProperty(Line.prototype, 'toString', { value: function () {
 } });
 // 열 가문의 가주 열 사람 (이야기 글 안에서만 쓰는 이름 — 화면의 지휘관 이름은 클래스명 그대로다)
 DS.CAST_NAME = { inf: '바우', cav: '우레', fly: '제비', mar: '너울', pike: '서슬', arc: '솔개', cle: '달래', mon: '등불', mag: '슬기', sha: '그믐' };
-var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['어스름에 묶인 먼동', 'herald'], far: ['문 안의 목소리'], dawn: ['옛 맹주 먼동', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
+var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['어스름에 묶인 김철수', 'herald'], far: ['문 안의 목소리'], dawn: ['최초의 용사 김철수', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
 // say('cle', '…') → 승려 달래, say('belmar', '…') → 보스 이름, say('memo', '…') → 전장 메모, say('chat', '…') → 선대 단톡방
 DS.say = function (who, t) {
   var p = WHO[who];

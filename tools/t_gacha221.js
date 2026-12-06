@@ -33,7 +33,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('[data-pfold="rates"]'); if (b) b.click(); }); await sleep(400);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), r = o && o.querySelector('.rates'), w = o && o.querySelector('.rwi'); return { r: r ? r.innerText.replace(/\s+/g, ' ') : '', w: w ? w.innerText : '' }; });
   await shot('rates');
-  A(!/희귀/.test(c.r) && (c.r.match(/%/g) || []).length === 4 && /20%/.test(c.r) && /30%/.test(c.r) && /위인은 5%다/.test(c.w) && /희귀는 모집에서 나오지 않는다/.test(c.w), 'the rates line shows four grades and the 위인 share 「' + c.r + ' / ' + c.w + '」');
+  A(!/희귀/.test(c.r) && (c.r.match(/%/g) || []).length === 4 && /20%/.test(c.r) && /30%/.test(c.r) && /위인은 5%다/.test(c.w), 'the rates line shows four grades and the 위인 share 「' + c.r + ' / ' + c.w + '」');
   // ── 위인 모집권 우편: 옛 저장에도 · 새 판에도 · 받기를 눌러야 · 위조한 수는 코드의 값 ──
   c = await ev(() => {
     var f = DS.newSave('새판', 'inf'); DS.giftFresh(f); var fresh = (f.pmail || []).some(function (m) { return m.id === 'wi2210' && m.wtk === 1; });

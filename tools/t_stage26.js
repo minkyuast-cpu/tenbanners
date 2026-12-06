@@ -62,7 +62,7 @@ module.exports = async function (page, shot, L, X) {
   // ── ② 이야기 창의 결 ──
   await ev(() => { DS.ui.closeAll(); document.querySelectorAll('.coach').forEach(function (x) { x.remove(); }); DS.G.quiet = false; });
   const LONG = '타자가 끝나기 전에 누르면 줄이 마저 뜬다. 한 번 더 눌러야 다음 줄로 넘어간다.';
-  await ev((t) => { window.__st = ''; DS.ui.story([t, { w: '옛 맹주 먼동', c: 'elder_mundong', t: '둘째 줄은 먼동이 말한다.' }, { w: '새벽', c: 'cav', t: '셋째 줄은 맹주가 말한다. 조금 길게 써 둔다.' }, '넷째 줄.'], function () { window.__st = 'end'; }, '시험'); }, LONG);
+  await ev((t) => { window.__st = ''; DS.ui.story([t, { w: '최초의 용사 김철수', c: 'elder_mundong', t: '둘째 줄은 김철수가 말한다.' }, { w: '새벽', c: 'cav', t: '셋째 줄은 맹주가 말한다. 조금 길게 써 둔다.' }, '넷째 줄.'], function () { window.__st = 'end'; }, '시험'); }, LONG);
   await sleep(420);
   c = await ev(() => { var o = document.querySelector('.ov.story'), l = o.querySelector('.line'), a = l.querySelector('.tw'), b = l.querySelector('.tw-r'); return { full: l.textContent, on: a ? a.textContent.length : -1, rest: b ? b.textContent.length : -1, vis: b ? getComputedStyle(b).visibility : '', typing: o.querySelector('.story-box').classList.contains('typing') }; });
   await shot('type_mid');
@@ -72,7 +72,7 @@ module.exports = async function (page, shot, L, X) {
   A(c.t === LONG && !/typing/.test(c.box) && /^1 \/ 4/.test(c.next), 'first tap completes the line (still line 1)');
   await sleep(260); await tapLine(); await sleep(150);
   c = await ev(() => { var o = document.querySelector('.ov.story'); return { n: o.querySelector('.next').textContent, pop: o.querySelector('.sp').classList.contains('pop'), back: !o.querySelector('.back').hidden, w: o.querySelector('.who').textContent }; });
-  A(/^2 \/ 4/.test(c.n) && c.pop && c.back && c.w === '옛 맹주 먼동', 'second tap advances; the portrait pops for the new speaker; ◀ is offered');
+  A(/^2 \/ 4/.test(c.n) && c.pop && c.back && c.w === '최초의 용사 김철수', 'second tap advances; the portrait pops for the new speaker; ◀ is offered');
   await sleep(900); await shot('type_line2');
   await page.click('.ov.story .back'); await sleep(120);
   c = await top();
@@ -103,7 +103,7 @@ module.exports = async function (page, shot, L, X) {
       arr: (function () { var r = R({ roll: ['가람', '옹달 2세'] }, '쓰러진 이 2명. 가람. 옹달 2세. 단톡방에 2명이 들어왔다.'); return r ? r.lead + '[' + r.parts.map(function (p) { return p.t; }).join('][') + ']' + r.tail : null; })(),
       bad: R({ roll: 1 }, '') === null && R({ roll: ['없는 이름'] }, '다른 글') === null && R('글', '글') === null }; });
   console.log('     ' + JSON.stringify(c.parsed));
-  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|평원지기\|벨마르\|먼동 \/ lead「뒷줄이 받아 불렀다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
+  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|평원지기\|벨마르\|김철수 \/ lead「뒷줄이 받아 불렀다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
   await sleep(380);
@@ -320,7 +320,7 @@ module.exports = async function (page, shot, L, X) {
       if (await ev((n) => { var o = document.querySelector('.ov.story'); return o && o.querySelector('.next').textContent.indexOf((n + 1) + ' / ') === 0; }, idx)) await tapLine();      // 첫 탭이 줄을 마저 띄웠으면 한 번 더
     }
     console.log('     ' + seen.map(l => l.k).join(' ') + ' | sun ' + sun0 + ' → ' + sun1);
-    A(seen.length === st.exp && /먼동이 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
+    A(seen.length === st.exp && /김철수가 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
     A(one && one.a.unread > 0.5 && one.a.re < 0.2 && one.b.unread < 0.1 && one.b.re > 0.9 && one.b.text === 'ㅇㅇ' && /「1」/.test(one.b.line) && /「ㅇㅇ」$/.test(one.b.line) && !/ㅇㅇ/.test(one.b.shown), tag + ': the 「1」 line is a chat bubble — the unread 1 fades, then ' + one.b.who + ' answers 「' + one.b.text + '」');
     if (withDead) A(roll && roll.names.join('|') === exp.dead.join('|') && roll.on === exp.dead.length + 1 && roll.ms >= 400 * exp.dead.length, tag + ': the fallen names rise one by one (' + roll.names.join(' → ') + ' in ' + roll.ms + ' ms) — ' + roll.line);
     else A(!roll && seen.some(l => /한 사람도 잃지 않았다/.test(l.t)), tag + ': no fallen people — no name roll, the 「한 사람도 잃지 않았다」 line plays');

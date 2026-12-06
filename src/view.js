@@ -1039,7 +1039,7 @@ V.frame = function (dt, evs) {
   this.drawGround(g);
   if (sim.hz && sim.hz.length) this.drawHazard(g);      // 2.3.0 땅의 위험
   if (this.skDraw) this.skDraw(g, 0);      // 2.7 기술 연출: 땅의 겹 (남는 자리 · 마법진 · 갈라진 금 · 잔상)
-  if (this.fin && this.drawFin) { try { this.drawFin(g, 0, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin0'); } }      // 2.9 마지막 싸움: 밤의 바닥 · 무릎 꿇은 먼동 · 옮겨 설 자리 · 새벽빛 (final.js)
+  if (this.fin && this.drawFin) { try { this.drawFin(g, 0, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin0'); } }      // 2.9 마지막 싸움: 밤의 바닥 · 무릎 꿇은 김철수 · 옮겨 설 자리 · 새벽빛 (final.js)
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
   var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
