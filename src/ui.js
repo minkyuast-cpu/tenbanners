@@ -66,7 +66,7 @@ U.sheet = sheet;      // 다른 파일(아이템 등)이 자기 창을 만들 �
 // r12 screen: 등급은 색 글씨가 아니라 깃발 눈금 개수로 (다섯째만 금). 부대원 1~5, 장비 보통 1 · 유니크 4 · 전설 5
 // r45 ui: 사람의 등급은 눈금이 아니라 색 이름표 하나 (「희귀」). 등급 이름을 따로 또 쓰지 않는다. 눈금은 장비(보통·유니크·전설)에만 — label 을 주면 예전 눈금
 function gpips(g, label) { if (label == null) return gbadge(g); return gpipsRaw(g, label); }
-function gbadge(g) { g = Math.max(0, Math.min(5, g | 0)); var G0 = DS.GRADES[g]; return G0 ? '<i class="gbdg g' + g + '" style="--gc:' + G0.col + '" role="img" aria-label="등급 ' + esc(G0.name) + '">' + esc(G0.name) + '</i>' : ''; }
+function gbadge(g, w) { if (w && w.wi && DS.WI_COL) return '<i class="gbdg g5 wi" style="--gc:' + DS.WI_COL + '" role="img" aria-label="등급 위인">위인</i>'; g = Math.max(0, Math.min(5, g | 0)); var G0 = DS.GRADES[g]; return G0 ? '<i class="gbdg g' + g + '" style="--gc:' + G0.col + '" role="img" aria-label="등급 ' + esc(G0.name) + '">' + esc(G0.name) + '</i>' : ''; }
 function gpipsRaw(g, label) { g = Math.max(0, Math.min(5, g | 0)); var h = '<i class="gp" role="img" aria-label="' + esc(label || (DS.GRADES[g] ? DS.GRADES[g].name : '')) + '">'; for (var i = 0; i < g; i++) h += '<b' + (i === 4 ? ' class="g5"' : '') + '></b>'; return h + '</i>'; }
 function gearPips(g) { return gpips(g.grade >= 5 ? 5 : g.grade >= 4 ? 4 : 1, (DS.gearTag && DS.gearTag(g)) || '보통'); }
 function enhCls(n) { return DS.enhClass ? DS.enhClass(n || 0) : 'en en' + DS.enhTier(n || 0); }
@@ -452,6 +452,7 @@ DS.charSheetOpen = function (id) { return charSheet(id); };      // 2.2.0: 위 �
 
 // ───────── 사람 한 줄 · 사람 창 · 영웅관(모집) ─────────
 function gcol(g) { return DS.GRADES[g].col; }
+function wcol(g, w) { return w && w.wi && DS.WI_COL ? DS.WI_COL : gcol(g); }      // 2.24.0: 위인의 이름은 빨강 (전설의 금빛이 아니다)
 function mercSpr(m, px) { var pl = null; if (DS.personLook) { try { pl = DS.personLook(m, G.save); } catch (x) { pl = null; } } if (pl) return sprTag(pl[0], pl[1], (px || 2) * pl[2]); var M = DS.MERCS[m.type]; return M.big ? sprTag(M.sprite, M.pal, (px || 2) * 0.75) : sprTag(m.type + '_' + m.g + '_' + (m.v || 0), '', px || 2); }      // 2.6.0: 사람의 모습은 병과와 단을 따른다 (DS.personLook — 가주 = 가문 병과 · 막사 = 받은 병과 · 가문원 = 따르는 종류)
 U.mercSpr = mercSpr;      // 2.7.1: 스무 해의 평화 연출 (endgame.js)
 function mercById(id) { return G.save.mercs.filter(function (x) { return x.id === id; })[0] || null; }
@@ -622,7 +623,7 @@ function mercInfo(id, parent) {
     var og = null; if (DS.mercOrigin) { try { og = DS.mercOrigin(m); } catch (x) { og = null; } }
     var tag = DS.castTag ? DS.castTag(m) : '', pct = Math.round((DS.BAL.sbShare || 0) * 100);
     var pow = pl.k === 'bear' && ph ? DS.flagPower(s, ph, m) : pl.k === 'fol' && ph ? DS.power(DS.mercSpec(ph, m)) : seatPow(seat, m);
-    var tags = '<i class="rtag r-' + (pl.k || 'bar') + '">' + esc(roleOf(m) || '자리 없음') + '</i>' + gbadge(m.g) + '<i class="ctag">' + esc(DS.MERCS[m.type].name) + '</i>' + (m.sx ? '<i class="ctag sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + agTag(m) + (tag ? '<i class="ctag">' + esc(tag) + '</i>' : '') + (ttl ? '<i class="ttl">' + esc(ttl) + '</i>' : '');
+    var tags = '<i class="rtag r-' + (pl.k || 'bar') + '">' + esc(roleOf(m) || '자리 없음') + '</i>' + gbadge(m.g, m) + '<i class="ctag">' + esc(DS.MERCS[m.type].name) + '</i>' + (m.sx ? '<i class="ctag sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + agTag(m) + (tag ? '<i class="ctag">' + esc(tag) + '</i>' : '') + (ttl ? '<i class="ttl">' + esc(ttl) + '</i>' : '');
     var html = sheetHead({ spr: mercSpr(m, 4), g: m.g, who: 'm' + m.id, name: esc(m.n || ''), sn: m.sn, tags: tags, lv: m, pow: pow, powLab: pl.k === 'sb' ? (ph ? '가주가 되면' : '전투력') : '전투력' });
     html += gearSlots(pl.k === 'bear' && ph ? ph : null, m);      // 2.2.0: 가주면 가문의 장비 + 든 물건, 가문원·막사는 든 물건 (있을 때만)
     html += vitBars(u, m.hp, pl.k === 'bear' && ph ? ph.mp : 1, m);
@@ -659,7 +660,7 @@ function heroInfo(parent) {
   var o = sheet('맹주', function () {
     var s = G.save, ch = s.chars[s.hero]; if (!ch) return '';
     var p = ch.ps || {}, seat = { k: 'hero', ch: ch }, u = null; try { u = seatSpec(seat, p); } catch (x) { u = null; }
-    var tags = '<i class="rtag r-hero">맹주</i>' + gbadge(p.g || 3) + '<i class="ctag">' + (p.type && DS.MERCS[p.type] ? DS.MERCS[p.type].name : '사람') + '</i>' + (ch.sx ? '<i class="ctag sx-' + esc(ch.sx) + '">' + esc(lgSexTxt(ch.sx)) + '</i>' : '') + agTag(ch);
+    var tags = '<i class="rtag r-hero">맹주</i>' + gbadge(p.g || 3, p) + '<i class="ctag">' + (p.type && DS.MERCS[p.type] ? DS.MERCS[p.type].name : '사람') + '</i>' + (ch.sx ? '<i class="ctag sx-' + esc(ch.sx) + '">' + esc(lgSexTxt(ch.sx)) + '</i>' : '') + agTag(ch);
     var html = sheetHead({ spr: charSpr(ch, 4), g: p.g || 3, lord: 1, who: 'c' + ch.id, name: esc(DS.heroCall ? DS.heroCall(s) : DS.charName(ch)), tags: tags, lv: p, pow: DS.flagPower(s, ch, p) });
     html += gearSlots(ch, null);      // 2.2.0: 맹주 가문의 장비
     html += vitBars(u, ch.hp, ch.mp, p);
@@ -1558,7 +1559,7 @@ DS.showRecord = function (cb, ending) {
   }
   var PI = DS.poleInfo ? DS.poleInfo(sv) : { name: '깃대', where: '깃대에 새긴 이름' };
   html += '<h5>' + esc(PI.where) + (fl.length ? ' ' + fmtN(fl.length) + '명' : '') + '</h5>' +
-    (fl.length ? '<p class="names' + (ending ? ' rise' : '') + '">' + fl.map(function (f, i) { return '<i style="color:' + gcol(f.g) + (ending ? ';--i:' + Math.min(i, 40) : '') + '">' + esc(f.n || (DS.MERCS[f.type] ? DS.MERCS[f.type].name : '')) + '</i>'; }).join('') + '</p>' : '<p class="dim">새길 이름이 없다. 한 사람도 잃지 않았다.</p>');
+    (fl.length ? '<p class="names' + (ending ? ' rise' : '') + '">' + fl.map(function (f, i) { return '<i style="color:' + wcol(f.g, f) + (ending ? ';--i:' + Math.min(i, 40) : '') + '">' + esc(f.n || (DS.MERCS[f.type] ? DS.MERCS[f.type].name : '')) + '</i>'; }).join('') + '</p>' : '<p class="dim">새길 이름이 없다. 한 사람도 잃지 않았다.</p>');
   if (!ending && DS.poleOpen && !busy()) html += '<button class="btn wide recpole" data-recpole="1">' + esc(PI.name) + ' 보러 가기</button>';
   html += '<button class="btn gold wide stick" data-close>' + (ending ? '계속' : '닫기') + '</button></div>';
   var o = overlay(html, 'modal center');
@@ -2046,7 +2047,7 @@ function barPick(s, list, w) {
   return '<div class="bselbar"><p class="hint sm">내보낼 사람을 누른다. 잠근 사람과 내보낼 수 없는 사람은 고를 수 없다. 단추는 그 무리를 한 번에 고르거나 푼다.</p><div class="bqrow">' + qk + '</div></div>' +
     '<div class="bar2 bpick">' + list.map(function (m) {
       var why = fireWhy(m), on = !why && BSEL[m.id], hm = DS.sbHome ? DS.sbHome(s, m) : null;
-      return '<div class="row pr2 brow' + (on ? ' on' : '') + (why ? ' no' : '') + '"' + (why ? ' aria-disabled="true"' : ' data-bpick="' + m.id + '" role="checkbox" aria-checked="' + !!on + '"') + '><i class="bck" aria-hidden="true"></i>' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (why ? '<i class="tg dn">' + esc(why.replace('방출 불가: ', '')) + '</i>' : hm ? '<i class="tg">' + esc(hgShort(hm)) + '</i>' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + (m.it && DS.ITEMS[m.it] ? '<i class="tg">물건</i>' : '') + '</small></div></div>';
+      return '<div class="row pr2 brow' + (on ? ' on' : '') + (why ? ' no' : '') + '"' + (why ? ' aria-disabled="true"' : ' data-bpick="' + m.id + '" role="checkbox" aria-checked="' + !!on + '"') + '><i class="bck" aria-hidden="true"></i>' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g, m) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (why ? '<i class="tg dn">' + esc(why.replace('방출 불가: ', '')) + '</i>' : hm ? '<i class="tg">' + esc(hgShort(hm)) + '</i>' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + (m.it && DS.ITEMS[m.it] ? '<i class="tg">물건</i>' : '') + '</small></div></div>';
     }).join('') + '</div>' +
     '<div class="bselgo"><button class="btn red" data-bgo="1"' + (n && w !== 'battle' ? '' : ' disabled') + '>' + (n ? n + '명 방출' : '고른 사람 없음') + '</button><button class="btn" data-bend="1">그만</button></div>';
 }
@@ -2065,7 +2066,7 @@ function barList(s) {
   if (list.length > 2) h += '<nav class="chips2 bsort" aria-label="막사 정렬">' + BSORTS.map(function (k) { return '<button data-bsort="' + k[0] + '"' + (BSORT === k[0] ? ' aria-current="true"' : '') + '>' + k[1] + '</button>'; }).join('') + '</nav>';
   return h + '<div class="bar2">' + list.map(function (m) {
     var hm = DS.sbHome ? DS.sbHome(s, m) : null, pw = hm ? DS.flagPower(s, hm, m) : 0, cant = !hm || w === 'battle', curB = hm ? DS.bearer(s, hm) : null, d = hm && curB ? pw - DS.flagPower(s, hm, curB) : 0;      // 2.6.0: 가주가 되면의 전투력과 지금 가주와의 차이를 줄에서 바로 — 「가주로」 한 번에 바꾼다
-    return '<div class="row pr2 brow" data-info="' + m.id + '">' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (hm ? '' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + '</small></div>' +
+    return '<div class="row pr2 brow" data-info="' + m.id + '">' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g, m) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (hm ? '' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + '</small></div>' +
       '<span class="pra">' + (hm ? '<small class="bhm">' + crestH(hm, 14) + esc(hgShort(hm)) + '</small>' : '') + pwNum(pw, 'sm') + (curB && d ? '<em class="pwdd ' + (d > 0 ? 'up' : 'dn') + ' num">' + (d > 0 ? '+' : '−') + fmtN(Math.abs(d)) + '</em>' : '') + '</span><span class="bbt"><button class="btn small' + (hm && d > 0 ? ' gold' : '') + '" data-sbset="' + m.id + ':' + (hm ? hm.id : 0) + '"' + (cant ? ' disabled' : '') + '>가주로</button><button class="btn small" data-fire="' + m.id + '"' + (m.lk || m.cast ? ' disabled' : '') + '>방출</button></span></div>';
   }).join('') + '</div>';
 }
@@ -2922,7 +2923,7 @@ function lgNorm(r, s) {
   return { id: r.id, kind: r.k === 'c' ? 'ch' : 'merc', ref: ch ? ch.id : m ? m.id : 0, ch: ch, m: m, name: name, full: full !== name ? full : '', sur: r.sn || '', sx: r.sx || (ch && ch.sx) || (m && m.sx) || '',
     gen: r.gen || 0, role: role, grade: cls ? 0 : g || 0, L: L || 0, alive: alive, st: r.st || 'live', pa: (r.pa || []).slice(), ad: !!r.ad, osn: r.osn || '', spouses: [], kids: [], died: r.d || null, fu: r.fu || null,
     fused: r.st === 'fused', into: r.into || 0, coffin: r.st === 'coffin', born: r.born || 0, mood: mood, spr: lgSpr(r, ch, m, cls, type, g, L), young: young, ag: agInfo(ch || m || r),
-    gf: ch ? DS.gradeOfCh(s, ch) : DS.gradeNum(g || (r.k === 'c' ? DS.CAST_G || 3 : 0)), lord: r.k === 'c', gp: ch ? 'c' + ch.id : m ? 'm' + m.id : lgGoneKey(s, r) };      // 2.6.0 등급 테: gf = 테의 등급 (맹주 = ch.ps.g · 떠난 이는 기록의 등급 그대로) · lord = 맹주(였던 이) · gp = 사람 열쇠
+    gf: ch ? DS.gradeOfCh(s, ch) : DS.gradeNum(g || (r.k === 'c' ? DS.CAST_G || 3 : 0)), lord: r.k === 'c', gp: ch ? 'c' + ch.id : m ? 'm' + m.id : lgGoneKey(s, r), wi: (m && m.wi) || (ch && ch.id === s.hero && ch.ps && ch.ps.wi) || r.wi || '' };      // 2.6.0 등급 테: gf = 테의 등급 (맹주 = ch.ps.g · 떠난 이는 기록의 등급 그대로) · lord = 맹주(였던 이) · gp = 사람 열쇠
 }
 function lgGoneKey(s, r) { var fl = s.fallen || [], i; for (i = fl.length - 1; i >= 0; i--) if (fl[i] && fl[i].pid === r.id && fl[i].id) return 'm' + fl[i].id; return 'p' + r.id; }      // 떠난 이의 사람 열쇠: 추모 기록의 옛 번호 (살아 있을 때와 같은 열쇠)
 function lgSpr(r, ch, m, cls, type, g, L) {
@@ -2988,7 +2989,7 @@ function lgGenLabels(body) {
 function lgNode(p, cur) {
   if (!p) return '';
   return '<button class="lgn s-' + (p.sx || 'x') + (p.alive ? '' : ' dead') + (p.young ? ' yg' : '') + (p.ag && p.ag.old && p.alive ? ' old' : '') + (p.fused ? ' fz' : '') + (p.fu ? ' ms' : '') + (p.ad ? ' ad' : '') + (p.kind === 'ch' && p.alive ? ' cmd' : '') + (cur === p.id ? ' cur' : '') + (lgNowPid() === p.id ? ' now' : '') + '" data-lgp="' + esc(p.id) + '" data-gen="' + (p.gen || 0) + '">' +
-    '<span class="ps">' + lgFr(p, 's') + '</span><b' + (p.grade && p.alive ? ' style="color:' + gcol(p.grade) + '"' : '') + '>' + esc(p.name) + '</b>' +
+    '<span class="ps">' + lgFr(p, 's') + '</span><b' + (p.grade && p.alive ? ' style="color:' + wcol(p.grade, p) + '"' : '') + '>' + esc(p.name) + '</b>' +
     '<small class="lgr">' + (p.sx ? '<i class="sx sx-' + esc(p.sx) + '">' + esc(lgSexTxt(p.sx)) + '</i>' : '') + esc(String((p.kind === 'ch' ? p.role : p.full || p.role) || '').replace(/,\s*/g, ' ')) + '</small>' + lgTag(p) + '</button>';
 }
 // 한 집(그 사람 + 배우자들) 아래로 자식들. 양자·양녀는 점선. 마스터는 하나가 된 이들을 위에 단다.
@@ -3243,7 +3244,7 @@ function wedAsk(a, bb, after) {      // 확인 한 번 (이별하면 함께한 �
 }
 function wedRow(c, right, dim) {      // 후보 한 줄: 등급 테 초상 · 이름 · 등급 · 성별 / 자리 · 나이 · 단 / 아이 등급 예상
   var m = c.m, pl = placeOf(m), ph = pl.ch && G.save.chars[pl.ch] ? G.save.chars[pl.ch] : null, a = c.ag;
-  return '<div class="row wedr' + (dim ? ' dim' : '') + '" data-info="' + m.id + '">' + gfM(m, 2) + '<span class="wn"><span class="p1"><b>' + esc(m.n || '') + '</b>' + gbadge(m.g) + (m.sx ? '<i class="psx sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + '</span>' +
+  return '<div class="row wedr' + (dim ? ' dim' : '') + '" data-info="' + m.id + '">' + gfM(m, 2) + '<span class="wn"><span class="p1"><b>' + esc(m.n || '') + '</b>' + gbadge(m.g, m) + (m.sx ? '<i class="psx sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + '</span>' +
     '<small class="pl"><i class="prole r-' + (pl.k || 'bar') + '">' + esc(roleOf(m) || '자리 없음') + '</i>' + (ph && pl.k !== 'fol' ? crestH(ph, 14) + '<span>' + esc(hgShort(ph)) + '</span>' : '') + '<span class="num">' + (a ? a.y + '살, ' : '') + lvS(DS.pL(m)) + '</span></small>' + (dim ? '' : kidPot(m.g)) + '</span>' + right + '</div>';
 }
 function wedSheet(parent) {
@@ -3465,7 +3466,7 @@ function lgRite(ev, cb, griefs, seen) {
     var cls = hf ? hf.cls : ch.cls, pw = lgTry(function () { return hf ? flagPow(hf, m) : flagPow(ch, m); }) || 0;
     var say = c.opt === 1 ? '맹주가 된다. 선대와의 레벨 차이 일부를 받는다' : c.opt === 2 ? '막사에서 나와 맹주가 된다. 제 레벨 그대로' : '맹주 자리가 이 가문으로 간다. 옛 맹주 가문의 가족은 막사로 간다';      // 2.2.1
     var sub = [c.opt === 1 ? (c.sx === 'f' ? '딸' : '아들') : '', DS.CLASSES[cls] ? (hf ? DS.flagName(hf.cls) + ' 가주' : DS.CLASSES[cls].name) : '', lv(DS.pL(m))].filter(Boolean);
-    return '<button class="lgcb lgh k-o' + c.opt + '" data-lgheir="' + esc(c._k) + '">' + c._spr + '<span><span class="lgnm"><b' + (m.g ? ' style="color:' + gcol(m.g) + '"' : '') + '>' + esc(c.name || '') + '</b>' + gbadge(m.g) + '</span><small>' + esc(sub.join(', ')) + '</small><small class="lgsay">' + esc(say) + '</small></span><em class="lgpw">' + pwNum(pw, 'sm') + '<small>전투력</small></em></button>';
+    return '<button class="lgcb lgh k-o' + c.opt + '" data-lgheir="' + esc(c._k) + '">' + c._spr + '<span><span class="lgnm"><b' + (m.g ? ' style="color:' + wcol(m.g, m) + '"' : '') + '>' + esc(c.name || '') + '</b>' + gbadge(m.g, m) + '</span><small>' + esc(sub.join(', ')) + '</small><small class="lgsay">' + esc(say) + '</small></span><em class="lgpw">' + pwNum(pw, 'sm') + '<small>전투력</small></em></button>';
   }
   // 옛 맹주 가문은 어떻게 되나 (다른 가문의 가주를 고를 때): 어른 핏줄 → 막사의 같은 병과 → 빈 가문
   function oldKid() { var ch = s.chars[chId]; return ch ? (s.mercs || []).filter(function (x) { return x.o === ch.id && !x.h && !x.sb && !x.cast && DS.kidOf && DS.kidOf(s, x); }).sort(function (a, b) { return DS.pL(b) - DS.pL(a) || (b.g || 0) - (a.g || 0) || a.id - b.id; })[0] || null : null; }

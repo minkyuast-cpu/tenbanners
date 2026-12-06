@@ -269,7 +269,7 @@ DS.poleData = function (s) {
   if (hc && hc.vac && hc.vac.pid && P[hc.vac.pid] && !seen[hc.vac.pid]) { seen[hc.vac.pid] = 1; heads.push({ pid: hc.vac.pid, tm: (P[hc.vac.pid].d && P[hc.vac.pid].d.tm) || 1e12, wait: 1 }); }      // 방금 떠나 아직 뒤를 정하지 않았다
   heads.forEach(function (h, i) {
     var p = P[h.pid], sn = p.snap || {}, d = p.d || {};
-    gens.push({ g: i + 1, head: pName(s, p), names: [], tm: h.tm, hd: { n: pName(s, p), nk: '맹주', role: '맹주' + (sn.cls && DS.CLASSES[sn.cls] ? ', ' + DS.CLASSES[sn.cls].name : ''), at: d.at || '', why: d.why || '', lw: p.lw || '', L: sn.L || 0, cls: sn.cls || '', pid: p.id, head: 1, gr: 5 } });
+    gens.push({ g: i + 1, head: pName(s, p), names: [], tm: h.tm, hd: { wi: p.wi ? 1 : 0, n: pName(s, p), nk: '맹주', role: '맹주' + (sn.cls && DS.CLASSES[sn.cls] ? ', ' + DS.CLASSES[sn.cls].name : ''), at: d.at || '', why: d.why || '', lw: p.lw || '', L: sn.L || 0, cls: sn.cls || '', pid: p.id, head: 1, gr: 5 } });
   });
   var curName = ''; try { curName = hc && !hc.vac ? DS.charName(hc, s) : ''; } catch (x) { curName = ''; }
   gens.push({ g: gens.length + 1, head: curName, names: [], tm: Infinity, cur: 1 });
@@ -279,7 +279,7 @@ DS.poleData = function (s) {
     var p = f.pid && P[f.pid], tm = p && p.d && p.d.tm != null ? p.d.tm : null;
     if (tm != null) { var k = 0; while (k < gens.length - 1 && tm > gens[k].tm) k++; gi = Math.max(gi, k); }
     var ch = f.f && s.chars && s.chars[f.f], cls = ch ? ch.cls : (f.cast && DS.CLASSES[f.cast] ? f.cast : '');
-    gens[gi].names.push({ n: f.n, nk: f.nk || '', role: [ch ? DS.flagName(ch.cls, s) + ' 가주' : '', DS.MERCS[f.type] ? DS.MERCS[f.type].name : ''].filter(Boolean).join(', '), at: f.at || '', why: (p && p.d && p.d.why) || '', lw: f.lw || (p && p.lw) || '', k: f.k || 0, b: f.b || 0, L: f.L || 0, gr: f.g || 1, cls: cls, type: f.type || '', pid: f.pid || 0, mid: f.id || 0, lord: !!ch });
+    gens[gi].names.push({ wi: f.wi ? 1 : 0, n: f.n, nk: f.nk || '', role: [ch ? DS.flagName(ch.cls, s) + ' 가주' : '', DS.MERCS[f.type] ? DS.MERCS[f.type].name : ''].filter(Boolean).join(', '), at: f.at || '', why: (p && p.d && p.d.why) || '', lw: f.lw || (p && p.lw) || '', k: f.k || 0, b: f.b || 0, L: f.L || 0, gr: f.g || 1, cls: cls, type: f.type || '', pid: f.pid || 0, mid: f.id || 0, lord: !!ch });
   });
   gens.forEach(function (g) { if (g.hd) g.names.push(g.hd); });
   return gens.filter(function (g) { return g.names.length || g.cur; });
@@ -308,13 +308,13 @@ DS.poleOpen = function () {
     data.map(function (g) {
       if (!g.names.length) return '';
       return '<section class="pl-g"><h5><b>' + g.g + '대</b>' + (g.head ? '<span>맹주 ' + esc(g.head) + (g.cur ? '의 때' : '') + '</span>' : '') + '</h5><div class="pl-ns">' +
-        g.names.map(function (e) { return '<button class="pl-n' + (e.head ? ' hd' : e.lord ? ' ld' : '') + '" data-pn="' + e.i + '" style="--gc:' + gcol(e.gr) + '"><span>' + esc(e.n) + '</span></button>'; }).join('') + '</div></section>';
+        g.names.map(function (e) { return '<button class="pl-n' + (e.head ? ' hd' : e.lord ? ' ld' : '') + '" data-pn="' + e.i + '" style="--gc:' + (e.wi && DS.WI_COL ? DS.WI_COL : gcol(e.gr)) + '"><span>' + esc(e.n) + '</span></button>'; }).join('') + '</div></section>';
     }).join('') +
     '<p class="pl-next">' + (I.key === 'pole' ? '맨 끝 줄, 다음 사람 자리' : '자루 끝에는 아직 빈 데가 많다') + '</p></div></div>' +
     '<div class="pl-card" hidden></div></div>';
   var o = U.overlay(html, 'modal poleov'), card = $('.pl-card', o), cur = null, callT = 0;
   function show(e) {
-    cur = e; var hl = heirloomOf(s, e), f = faceOf(e); if (f && DS.gfr) f = DS.gfr(e.gr, f, { who: e.mid ? 'm' + e.mid : '', dead: 1, cls: 'l' });      // 등급 테는 떠난 뒤에도 그 색 그대로 (초상만 잿빛)
+    cur = e; var hl = heirloomOf(s, e), f = faceOf(e); if (f && DS.gfr) f = DS.gfr(e.gr, f, { who: e.mid ? 'm' + e.mid : e.pid ? 'p' + e.pid : '', wi: e.wi || 0, dead: 1, cls: 'l' });      // 등급 테는 떠난 뒤에도 그 색 그대로 (초상만 잿빛)
     card.innerHTML = '<div class="pc-in"><span class="pc-f">' + f + '</span><div class="pc-t"><p class="pc-nk">' + esc([e.nk, e.g + '대'].filter(Boolean).join(' · ')) + '</p><h3 style="color:' + gcol(e.gr) + '">' + esc(e.n) + '</h3>' +
       (e.role ? '<p class="pc-r">' + esc(e.role) + (e.L ? ', ' + esc(DS.lvText ? DS.lvText(e.L) : 'Lv' + e.L) : '') + '</p>' : '') + '</div></div>' +
       '<dl class="pc-d">' + (e.at ? '<dt>쓰러진 곳</dt><dd>' + esc(e.at) + (e.why && e.why !== '전사' ? ', ' + esc(e.why) : '') + '</dd>' : '') +

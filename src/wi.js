@@ -185,12 +185,16 @@ if (fh0) DS.funeralHold = function (s, who, o) {
 };
 // 맹주 자리를 이을 때: 사람 줄의 위인 칸이 맹주의 사람 줄로 따라간다
 var ls0 = DS.linSucceed;
-if (ls0) DS.linSucceed = function (s) {
-  try { (s && Array.isArray(s.mercs) ? s.mercs : []).forEach(function (m) { if (m && m.wi) syncP(s, m); }); } catch (x) {}
+if (ls0) DS.linSucceed = function (s, chId, pick, opt) {
+  var wm = [];
+  try { (s && Array.isArray(s.mercs) ? s.mercs : []).forEach(function (m) { if (m && m.wi) { syncP(s, m); wm.push(m); } }); } catch (x) {}
   var r = ls0.apply(this, arguments);
-  try {
+  try {      // 2.24.0: 가계도 줄이 없던 위인은 이을 때 새 줄을 받는다 (m.pid) — 그 줄에도 위인 칸을 적어야 맹주가 되어도 모습 · 빛깔이 남는다
+    wm.forEach(function (m) { syncP(s, m); });
     var h = s.chars[s.hero], p = h && h.pid && s.lin && s.lin.P ? s.lin.P[h.pid] : null;
-    if (h && h.ps && p && okId(p.wi) && p.st === 'live') { h.ps.wi = p.wi; if (p.wa) h.ps.wa = 1; h.ps.ul = 'w_' + p.wi + (p.wa ? '_x' : ''); if (!h.ps.nk) h.ps.nk = p.wa ? W[p.wi].at : W[p.wi].t; }
+    if (h && h.ps && p && okId(p.wi) && p.st === 'live') { h.ps.wi = p.wi; if (p.wa) h.ps.wa = 1; h.ps.ul = 'w_' + p.wi + (p.wa ? '_x' : ''); if (!h.ps.nk) h.ps.nk = p.wa ? W[p.wi].at : W[p.wi].t;
+      // 2.24.0: 위인은 맹주가 되어도 제 이름 (「한울 2세」가 아니라 「김유신」) · 고른 호가 있으면 그 호
+      if (r && h.name && h.name.indexOf(W[p.wi].n) < 0 && !(opt && opt.ho && opt.ho.k === 'free')) h.name = W[p.wi].n; }
   } catch (x) { if (DS.DEBUG) throw x; }
   return r;
 };
@@ -239,9 +243,20 @@ DS.wiFix = function (s) {
   R.o = O;
   R.h = R.h.filter(function (e) { return e && typeof e === 'object' && okId(e.id) && /^(new|again|up|dup)$/.test(e.k); }).slice(-30).map(function (e) { return { id: e.id, k: e.k, tm: isFinite(+e.tm) ? Math.round(+e.tm) : 0 }; });
   R.t = Math.min(1e9, Math.floor(R.t));
+  try { heal224(s, R); } catch (x) { if (DS.DEBUG) throw x; }
   try { DS.wiSync(s); } catch (x) { if (DS.DEBUG) throw x; }
   return s;
 };
+// 2.24.0 고치기: 2.23.0 까지는 가계도 줄이 없던 위인이 맹주 자리를 이으면 위인 칸을 잃었다 (필살기 이름 ul = 'w_<id>' 만 남았다).
+//   그 맹주를 다시 위인으로 (모습 · 빛깔 · 도감) · 그때 쓰러진 것으로 잘못 센 한 번도 되돌린다.
+function heal224(s, R) {
+  var h = s.chars && s.chars[s.hero], ps = h && h.ps; if (!ps || typeof ps !== 'object' || ps.wi || typeof ps.ul !== 'string') return;
+  var mt = /^w_(.+?)(_x)?$/.exec(ps.ul), id = mt && mt[1]; if (!okId(id) || findLive(s, id)) return;
+  ps.wi = id; if (mt[2]) ps.wa = 1; ps.g = 5; if (!ps.nk) ps.nk = ps.wa ? W[id].at : W[id].t;
+  var P = s.lin && s.lin.P, p = P && h.pid ? P[h.pid] : null;
+  if (p && typeof p === 'object') { p.wi = id; if (ps.wa) p.wa = 1; }
+  var o = R.o[id]; if (o) { if (!o.live && o.d > 0) { o.d--; if (!o.d) delete o.d; } o.live = 1; if (ps.wa) o.a = 1; }
+}
 var fx0 = DS.fixSave;
 if (fx0) DS.fixSave = function (s) { var r = fx0.apply(this, arguments); if (r) { try { DS.wiFix(r); } catch (x) { delete r.wi; if (DS.DEBUG) throw x; } } return r; };
 

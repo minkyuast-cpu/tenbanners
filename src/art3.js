@@ -223,6 +223,7 @@ var M_GRIF = [{ a: '#d8b46a', p: '#a8843f', c: '#f1ead9' }, { a: '#b0a08a', p: '
 var M_MER = [{ a: '#3a6a8a', e: '#62b0ee', E: '#3572b8', g: '#cdd5e3' }, { a: '#2f6b5a', e: '#4fd0a0', E: '#2f9a6a', g: '#f6cf57' }, { a: '#5a4a8a', e: '#9fe8ec', E: '#58a0b0', g: '#e9e2d0' }, { a: '#3a4a6a', e: '#8fa0d0', E: '#5b6aa0', g: '#b5814f' }];
 var M_GOL = [{ m: '#b9a58a', M: '#8a765c', x: '#62e0ff' }, { m: '#9aa8a0', M: '#6b7a72', x: '#b6ff5a' }, { m: '#b08a7a', M: '#7d5a4c', x: '#ffd24a' }, { m: '#8a8aa8', M: '#5c5c7a', x: '#ff9de1' }];
 var PCUE = [null, { s: '#d9a877', S: '#a8754a', _ph: '#4a3020' }, { s: '#f3c9a1', S: '#cf9670', _ph: '#b8863c' }, { s: '#9a6a46', S: '#6e4a30', _ph: '#2a2420' }];      // 2.6.0: 생김새 번호 1~3 의 살빛 · 머리빛 (0 = 병과 그림 그대로)
+var WIC = '#e8503f';      // 2.24.0: 위인의 빨강 (그림 안 · 화면의 테는 DS.WI_COL)
 var GR = [''].concat([1, 2, 3, 4, 5].map(function (g) { return DS.gradeCol ? DS.gradeCol(g) : ['', '#9a7048', '#6aa85a', '#5a92c8', '#9a72c8', '#d8b450'][g]; }));      // 2.6.0: 용병 그림의 등급 장식색도 DS.GRADES 의 색 (등급 테와 같은 빛)
 DS.ART_TABLE = { HUM: HUM, MERC: MERC };
 
@@ -264,10 +265,10 @@ function specOf0(name, palKey, dress) {
     return null;
   }
   if ((m = /^(m_[a-z]+)_(\d)_(\d)$/.exec(name)) || (m = /^(m_[a-z]+)_(\d)$/.exec(name))) {
-    var ty = m[1], gr = +m[2], v = +(m[3] || 0), gc = gr >= 4 ? GR[gr] : null;
+    var ty = m[1], gr = +m[2], v = +(m[3] || 0), gb = base.wi ? WIC : GR[gr], gc = base.wi ? WIC : gr >= 4 ? GR[gr] : null;      // 2.24.0: 위인은 띠 · 장식이 빨강 (전설의 금빛이 아니다)
     base.w = null; base.a = null;
-    if (MERC[ty]) { var lk = MERC[ty][v] || MERC[ty][0]; return { kind: 'human', S: mx(base, { head: lk[0], body: lk[1], items: lk[2], pal: mx(lk[3], { b: GR[gr] }), cls: ty, tier: 1 + gr, grade: gr, gc: gc }) }; }
-    if (ty === 'm_lancer') { var lp = M_LANCER[v] || M_LANCER[0]; return { kind: 'cav', S: mx(base, { head: 'helm', body: 'armor', items: ['spear'], pal: mx(lp, { b: GR[gr] }), cls: ty, tier: 1 + gr, grade: gr, gc: gc }), H: { c: lp.h, mane: '#3a2a20', cloth: gr >= 5 ? '#d8b450' : null, trim: GR[gr] } }; }
+    if (MERC[ty]) { var lk = MERC[ty][v] || MERC[ty][0]; return { kind: 'human', S: mx(base, { head: lk[0], body: lk[1], items: lk[2], pal: mx(lk[3], { b: gb }), cls: ty, tier: 1 + gr, grade: gr, gc: gc }) }; }
+    if (ty === 'm_lancer') { var lp = M_LANCER[v] || M_LANCER[0]; return { kind: 'cav', S: mx(base, { head: 'helm', body: 'armor', items: ['spear'], pal: mx(lp, { b: gb }), cls: ty, tier: 1 + gr, grade: gr, gc: gc }), H: { c: lp.h, mane: '#3a2a20', cloth: base.wi ? WIC : gr >= 5 ? '#d8b450' : null, trim: gb } }; }
     if (ty === 'm_griffin') return { kind: 'griffin', P: mx(M_GRIF[v] || M_GRIF[0], { gc: gc }), grade: gr };
     if (ty === 'm_merman') return { kind: 'merman', P: M_MER[v] || M_MER[0], grade: gr, gc: gc };
     if (ty === 'm_spirit') return { kind: 'golem', P: M_GOL[v] || M_GOL[0], grade: gr, gc: gc };

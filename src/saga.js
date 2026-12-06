@@ -370,7 +370,7 @@ function portrait(f, sz) {
     if (!spr && f.cls && DS.lookName && DS.dressName) spr = U.sprTag(DS.dressName(DS.lookName(f.cls, DS.tierOfL(f.L || 1)), { x: f.sx || '', v: f.v || 0 }), '', px);
     if (!spr && U.goneSpr) spr = U.goneSpr({ type: f.type, g: f.g || 1, v: f.v || 0, L: f.L || 1, cls: f.fb || '' }, px);
   } catch (x) { spr = ''; }
-  return DS.gfr ? DS.gfr(f.g || 0, spr, { lord: !!f.lord, dead: !!f.dead, cls: sz || 'm' }) : spr;
+  return DS.gfr ? DS.gfr(f.g || 0, spr, { lord: !!f.lord, dead: !!f.dead, cls: sz || 'm', who: f.live === 'c' ? 'c' + f.ref : f.live === 'm' ? 'm' + f.ref : f.pid ? 'p' + f.pid : f.mid ? 'm' + f.mid : '', wi: f.wi ? (f.wa ? 2 : 1) : 0 }) : spr;
 }
 function crest(s, size) { return tryF(function () { return DS.lgCrest ? DS.lgCrest(s, size) : ''; }, '') || tryF(function () { var h = heroCh(s); return h && DS.houseCrestOf ? DS.houseCrestOf(s, h, size) : ''; }, ''); }
 function endText(r) {

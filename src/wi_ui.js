@@ -135,13 +135,34 @@ DS.wiRoomHtml = function (R, s) {
   }).join('') + '</div>';
   return h + '</div><div class="musfloor"><button class="btn small" data-widex="1">위인 도감 보기</button></div>';
 };
-// ── 위인 테: 초상(data-gp)과 그 곁의 등급 표에 위인 빛깔 ──
-var scanT = 0, ids = null, idsAt = 0;
+// ── 위인 테: 초상(data-gp)과 그 곁의 등급 표 · 이름에 위인 빛깔 (빨강) ──
+//   2.24.0: 부르는 순간만이 아니라 어디서나 빨강 — 막사 · 맹주 · 쓰러진 이(추모 기록) · 가계도 사람 줄. 테는 그릴 때 바로 (DS.gfr), 등급 표와 이름은 뒤에서 한 번 더 훑는다.
+DS.WI_COL = '#ff6f61';
+var GOLD = {}; try { GOLD[String(DS.GRADES[5].col).toLowerCase()] = 1; } catch (x) {}
+GOLD['#f0b64a'] = 1; GOLD['#f6c65a'] = 1; GOLD['#f6cf57'] = 1; GOLD['#d8b450'] = 1;
+var scanT = 0, ids = null, idsAt = 0, idsS = null;
 function wiIds() {
-  var now = performance.now(); if (ids && now - idsAt < 1000) return ids;
-  var s = sv(), o = {}; idsAt = now;
-  if (s) { (s.mercs || []).forEach(function (m) { if (m && m.wi && W[m.wi]) o['m' + m.id] = m.wa ? 2 : 1; }); var h = s.chars && s.chars[s.hero]; if (h && h.ps && h.ps.wi && W[h.ps.wi]) o['c' + h.id] = h.ps.wa ? 2 : 1; }
+  var s = sv(), h0 = s && s.chars && s.chars[s.hero], sig = s ? [(s.mercs || []).length, (s.fallen || []).length, s.hero, h0 && h0.ps ? (h0.ps.wi || '') + (h0.ps.wa || '') : '', s.wi && s.wi.t, s.wi && s.wi.h && s.wi.h.length ? JSON.stringify(s.wi.h[s.wi.h.length - 1]) + s.wi.h.length : ''].join(':') : '';
+  if (ids && idsS === s && idsAt === sig) return ids;      // 사람이 들고 날 때 · 맹주가 바뀔 때 · 위인을 부를 때 다시 센다
+  var o = {}; idsAt = sig; idsS = s;
+  if (s) {
+    var P = s.lin && s.lin.P && typeof s.lin.P === 'object' ? s.lin.P : {}, k;
+    for (k in P) { var p = P[k]; if (p && p.wi && W[p.wi]) { o['p' + p.id] = p.wa ? 2 : 1; if (p.m) o['m' + p.m] = p.wa ? 2 : 1; } }
+    (Array.isArray(s.fallen) ? s.fallen : []).forEach(function (f) { if (f && f.wi && W[f.wi] && f.id != null) o['m' + f.id] = f.wa ? 2 : 1; });
+    (s.mercs || []).forEach(function (m) { if (m && m.wi && W[m.wi]) o['m' + m.id] = m.wa ? 2 : 1; });
+    var h = s.chars && s.chars[s.hero]; if (h && h.ps && h.ps.wi && W[h.ps.wi]) o['c' + h.id] = h.ps.wa ? 2 : 1;
+  }
   return (ids = o);
+}
+DS.wiKeyOf = function (key) { return key ? wiIds()[String(key)] || 0 : 0; };
+DS.wiKeyFlush = function () { ids = null; };
+// 테를 그릴 때: 사람 열쇠(o.who)가 위인이면 처음부터 빨간 테
+var gc0 = DS.gfrCls;
+if (gc0) DS.gfrCls = function (g, o) { var r = gc0.apply(this, arguments); try { var v = o && (o.wi || (o.who ? wiIds()[String(o.who)] : 0)); if (v && /\bg5\b/.test(r)) r += ' wi' + (v === 2 ? ' wia' : ''); } catch (x) {} return r; };
+function boxOf(e) { return e.closest('.pcard2, .row, .mrow, .card, li, .mi, .bnr, .hcard, button, .chead, .xk, .lgcb, .fcard, .shead') || e.parentElement; }
+function redName(box) {
+  var bs = box.querySelectorAll('b[style*="color"], i[style*="color"]');
+  for (var j = 0; j < bs.length; j++) { var c = String(bs[j].style.color || ''), hx = c; var m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(c); if (m) hx = '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + (+n).toString(16)).slice(-2); }).join(''); if (GOLD[hx.toLowerCase()]) bs[j].style.color = DS.WI_COL; }
 }
 function scan() {
   scanT = 0;
@@ -149,12 +170,17 @@ function scan() {
   var els = document.querySelectorAll(any ? '[data-gp]' : '.gfr.wi');
   for (var i = 0; i < els.length; i++) {
     var e = els[i], v = I[e.getAttribute('data-gp')];
-    if (v) {
+    if (v && e.classList.contains('g5')) {
       if (!e.classList.contains('wi')) e.classList.add('wi');
       e.classList.toggle('wia', v === 2);
-      var box = e.closest('.pcard2, .row, .mrow, .card, li, .mi, .bnr, .hcard') || e.parentElement;
-      if (box) { var b = box.querySelector('.gbdg.g5'); if (b && !b.classList.contains('wi')) { b.classList.add('wi'); b.textContent = '위인'; b.setAttribute('aria-label', '등급 위인'); } }
-    } else if (e.classList.contains('wi')) e.classList.remove('wi', 'wia');
+      var box = boxOf(e);
+      if (box) {
+        var b = box.querySelector('.gbdg.g5'); if (b && !b.classList.contains('wi')) { b.classList.add('wi'); b.textContent = '위인'; b.setAttribute('aria-label', '등급 위인'); }
+        if (box.classList.contains('pcard2') && box.classList.contains('g5')) box.classList.add('wi');
+        var pc = e.closest('.pcard2.g5'); if (pc) pc.classList.add('wi');
+        redName(box);
+      }
+    } else if (e.classList.contains('wi') && !v) e.classList.remove('wi', 'wia');
   }
 }
 DS.wiScan = scan;

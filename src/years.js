@@ -478,7 +478,7 @@ function faceOf(s, pid, sz, dead) {
   var p = LP(s)[pid]; if (!p || !DS.gfr) return '';
   if (p.st === 'young' && (DS.ageOf ? DS.ageOf(s, p) : 0) <= DS.YR.babyAge) return '<span class="yrbaby ' + sz + '" data-bb="' + pid + '"></span>';
   var spr = sprOf(s, pid, sz === 'x' ? 4 : sz === 'l' ? 3 : 2);
-  return spr ? DS.gfr(gradeOfP(s, p), spr, { cls: sz, lord: p.k === 'c' && !!(p.seat || p.c), dead: dead != null ? !!dead : !(p.st === 'live' || p.st === 'young' || !p.st) }) : '';
+  return spr ? DS.gfr(gradeOfP(s, p), spr, { who: 'p' + p.id, cls: sz, lord: p.k === 'c' && !!(p.seat || p.c), dead: dead != null ? !!dead : !(p.st === 'live' || p.st === 'young' || !p.st) }) : '';
 }
 function chipH(s, x, rel) { return '<span class="yrch">' + faceOf(s, x.pid, 's') + '<b>' + esc(x.name) + '</b>' + (rel ? '<small>' + esc(rel) + '</small>' : '') + '</span>'; }
 function sceneHtml(s, d, sc, n) {
