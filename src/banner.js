@@ -137,7 +137,8 @@ DS.kidOf = function (s, m) { var P = s && s.lin && s.lin.P, q = m && m.pid && P 
 //   마을 밖에서 자리를 바꾸면 새로 서는 사람의 체력 비율이 물러나는 이보다 높지 않게 맞춘다 (옛 규칙 그대로).
 //   돌려주는 것: { ok, why, out: 물러난 이 번호(0 = 없음), to: 물러난 이가 간 곳('sb' | 'kin' | ''), nf }
 // r32: 처음 가주가 된 사람은 이름을 한 번 값없이 정한다 (m.nf — social.js 의 무료 1번). m.nfd = 이미 받았다 (두 번 주지 않는다). 아홉 집 사람은 이름이 이야기에 묶여 있다
-DS.nfGive = function (m) { if (!m || m.cast || m.nfd) return false; m.nfd = 1; m.nf = 1; return true; };
+DS.nfGive = function (m) { if (!m || m.cast || m.nfd || DS.RN_OFF !== false) return false;      // 2.25.0: 무료 개명도 없다
+   m.nfd = 1; m.nf = 1; return true; };
 DS.handWhy = function (s, chId, m, opt) {
   var ch = s && s.chars && s.chars[chId], where = (opt && opt.where) || 'town';
   if (!ch) return '가문이 없다';
@@ -243,7 +244,7 @@ DS.migSucc = function (s) {
     var w = hw[k], ch = s.chars[+k];
     if (!ch || ch.id === heroId(s) || DS.bearer(s, ch, 1) || !w || typeof w !== 'object') return;
     var id = s.mnid++, Y = (DS.AGE && DS.AGE.year) || 600, t = (s.cal && s.cal.t) || 0, keys = Object.keys(DS.TRAITS), g = Math.max(1, Math.min(5, Math.round(+w.g || 2))), type = DS.MERCS[w.type] ? w.type : DS.heroType(ch.cls);
-    var b0 = DS.recruitL ? DS.recruitL(s, g) : 1, nm = DS.pickMercName ? DS.pickMercName(s, function () { return hsh(id, 411, 3); }) : '이음';
+    var hsx = hsh(id, 417, 7) < 0.5 ? 'm' : 'f', hn = 0, b0 = DS.recruitL ? DS.recruitL(s, g) : 1, nm = DS.pickMercName ? DS.pickMercName(s, function () { return hsh(id, 411 + 2 * hn++, 3); }, hsx) : '이음';
     var m = { id: id, type: type, g: g, o: ch.id, h: 1, hp: 1, n: nm, v: Math.floor(hsh(id, 413, 3) * 4) % 4, t: keys[Math.floor(hsh(id, 415, 5) * keys.length) % keys.length], L: DS.heirLOf ? DS.heirLOf(b0, w.pre, DS.heirShare('house', ch)) : b0, exp: 0, k: 0, b: 0,
       sn: houseSn(s, ch), sx: hsh(id, 417, 7) < 0.5 ? 'm' : 'f', lk: 1, hk: ch.id, hd: Math.max(2, +w.gen || 2), nc: DS.CLASSES[ch.cls].master ? DS.FAMILY[DS.CLASSES[ch.cls].fam].members[0] : ch.cls };
     if (DS.AGE) { m.by = t - (17 + Math.floor(hsh(id, 419, 9) * 6)) * Y; m.ls = DS.ageLsHuman(id, 421); }

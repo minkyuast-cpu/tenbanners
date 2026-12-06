@@ -342,16 +342,16 @@ function birth(s, hp, sp, rnd) {
   var ps = ch.ps && DS.MERCS[ch.ps.type] && !DS.MERCS[ch.ps.type].pop ? ch.ps.type : DS.baseMercTypes(ch.cls)[0], alt = sp.k === 'm' ? (DS.MERCS[se.type].pop ? null : se.type) : DS.baseMercTypes(se.cls)[0];
   var type = alt && r() < 0.5 ? alt : ps;      // 4.0: 종류 = 배우자의 종류 또는 대장의 사람 종류
   if (DS.ageYoung) {      // 나이(age.js): 갓난아기로 가계도에만 태어나, 15살 성년에 맹주 가문의 가문원으로 (DS.ageCheck)
-    var y = DS.ageYoung(s, hp, sp, type, g, r), ttl = heroName(s, hp.gen + 1);
+    var y = DS.ageYoung(s, hp, sp, type, g, r), ttl = '';      // 2.25.0: 아이는 「한울 2세」 같은 호 없이 제 이름
     var yp = mkP(s, { k: 'm', sn: houseSn(s, ch), n: y.ya.n, sx: y.ya.sx, gen: hp.gen + 1, pa: [hp.id, sp.id], ttl: ttl, type: type, g: g, m: 0, gv: 1, hb: 1 });
-    yp.pot = pot; yp.st = 'young'; yp.ya = y.ya; yp.by = y.by; yp.ls = y.ls; yp.nf = 1;      // 4.0.6: 이름은 처음 한 번 무료로 정한다
+    yp.pot = pot; yp.st = 'young'; yp.ya = y.ya; yp.by = y.by; yp.ls = y.ls;      // 2.25.0: 이름은 바꿀 수 없다 (4.0.6 의 첫 한 번 무료 개명은 없어졌다)
     if (DS.tmBirth) DS.tmBirth(s, yp, hp, sp);      // r41 temper: 부모의 기질을 닮는다 (성년에 DS.tmSync 가 부대원에게 옮긴다)
     return { t: 'birth', a: yp.id, young: 1, pa: [hp.id, sp.id], ev: logE(s, 'birth', yp.id, 0, { pa: [hp.id, sp.id], young: 1 }) };
   }
   var m = DS.addMerc(s, type, g, s.hero);
-  m.kn = 1; m.sx = r() < 0.5 ? 'm' : 'f'; m.sn = houseSn(s, ch); m.ttl = heroName(s, hp.gen + 1); m.lk = 1;
+  m.kn = 1; m.sx = r() < 0.5 ? 'm' : 'f'; m.sn = houseSn(s, ch); m.lk = 1; delete m.ttl; if (DS.knKid) m.n = DS.knKid(s, hp, sp, m.sx, r);
   var p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, gen: hp.gen + 1, pa: [hp.id, sp.id], ttl: m.ttl, type: type, g: g, m: m.id, gv: 1, hb: 1 });
-  m.pid = p.id; m.pot = p.pot = pot; m.nf = 1;
+  m.pid = p.id; m.pot = p.pot = pot;
   if (DS.tmBirth) m.tm = DS.tmBirth(s, p, hp, sp).slice();      // r41 temper
   var e = logE(s, 'birth', p.id, 0, { pa: [hp.id, sp.id] });
   return { t: 'birth', a: p.id, mid: m.id, pa: [hp.id, sp.id], ev: e };
@@ -615,7 +615,6 @@ DS.linSucceed = function (s, chId, pick, opt) {
   delete seat.vac; delete seat.cu;
   if (m.by != null) { seat.by = m.by; seat.ls = m.ls; }
   seat.hp = hpR; seat.down = false; if (seat.mp == null) seat.mp = 1;
-  if (!p.nfd) { p.nfd = 1; p.nf = 1; }      // r32: 새 대장은 이름을 한 번 값없이 정한다 (social.js)
   seat.sx = p.sx; seat.pid = p.id; seat.ps = ps; p.k = 'c'; p.c = seat.id; p.cls = seat.cls; p.L = seat.L; p.st = 'live'; p.hs = Lr.hs || seat.cls;
   if (p.gen <= dgen) p.gen = dgen + 1;
   seat.name = heroName(s, p.gen);
@@ -713,6 +712,9 @@ DS.linLapse = function (s, chId, opt) {
   var hc = s.chars[s.hero], p = hc && hc.pid ? Lr.P[hc.pid] : null; if (!p) return null;
   var nm = DS.rnClean ? DS.rnClean(opt.name) : String(opt.name || '').trim().slice(0, 8);
   if (nm && DS.nameOK && !DS.nameOK(nm)) nm = '';
+  if (nm && DS.knOK && !DS.knOK(nm)) nm = '';      // 2.25.0: 한국식 성 + 이름만
+  if (kid && p.n && DS.knOK && DS.knOK(p.n)) nm = p.n;      // 자란 아이는 제 이름 그대로 (이름은 바꿀 수 없다)
+  if (!nm && DS.knOK && !DS.knOK(p.n || '') && DS.knMake) p.n = DS.knMake('', p.sx, Math.random, DS.knUsed(s));
   if (DS.CAST_NAME && nm && Object.keys(DS.CAST_NAME).some(function (k) { return DS.CAST_NAME[k] === nm; })) nm = '';
   if (!nm) nm = p.n || hc.name || '맹주';
   s.name = nm; p.n = nm; p.gv = 1; delete p.nf; delete p.ttl;

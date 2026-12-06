@@ -3392,6 +3392,7 @@ function lgRite(ev, cb, griefs, seen) {
   function lapseGo() {
     var inp = $('#lpName', o), nm = inp ? DS.rnClean(inp.value) : LPH.n;
     if (!nm || (DS.nameOK && !DS.nameOK(nm))) { A('cancel'); toast('이름은 한글 1~8자입니다'); return; }
+    var kv = DS.knValid ? DS.knValid(nm) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); return; }      // 2.25.0: 성 + 이름 규칙
     if (DS.CAST_NAME && Object.keys(DS.CAST_NAME).some(function (k) { return DS.CAST_NAME[k] === nm; })) { A('cancel'); toast('이야기 인물의 이름이다. 다른 이름을 고른다'); return; }
     if (body === 'keep' && DS.linEntomb) lgTry(function () { return DS.linEntomb(s, d.id); });
     var res = lgTry(function () { return DS.linLapse(s, chId, { name: nm }); });
@@ -3434,7 +3435,7 @@ function lgRite(ev, cb, griefs, seen) {
     } else if (step === 'lname') {
       var oldN = lpV().house, oldS = DS.houseSur ? lgTry(function () { return DS.houseSur(s, s.chars[chId]); }) || '' : '';      // 2.15.1: 가문 이름은 고르지 않는다 (2.1.0 부터 대가 끊겨도 그대로였는데 고르는 칸만 남아 있었다). 새 맹주의 성도 이 이름을 따른다
       html = '<p class="eyebrow">새 맹주</p><h2>누가 깃발을 드나</h2>' +
-        '<label class="fld lpfld"><span>새 맹주의 이름 (8자까지)</span><input id="lpName" maxlength="8" value="' + esc(LPH.n) + '" autocomplete="off" enterkeyhint="done"></label>' +
+        (lpYoung() ? '<p class="lpkid"><b>' + esc(LPH.n) + '</b>, 자란 아이가 제 이름으로 깃발을 든다</p>' : '<label class="fld lpfld"><span>새 맹주의 이름 (성과 이름, 2~4자)</span><input id="lpName" maxlength="8" value="' + esc(LPH.n) + '" autocomplete="off" enterkeyhint="done"></label><p class="hint">예: 김한울, 남궁서연, 이솔</p>') +
         '<p class="hint lpkeep">가문은 「' + esc(oldN) + '」 그대로다.' + (oldS ? ' 새 맹주의 성도 「' + esc(oldS) + '」.' : '') + '</p>' +
         '<p class="lgwarn">정하면 되돌릴 수 없다.</p><button class="btn gold wide" id="lpYes">깃발을 든다</button>';
     } else if (step === 'pick') {      // 2.2.0: 셋 가운데 고른다 — 자식 · 막사(같은 병과) · 다른 가문(맹주 자리가 그 가문으로)
@@ -3450,7 +3451,7 @@ function lgRite(ev, cb, griefs, seen) {
         '<ul class="lgafter"><li>' + esc(mvf ? '맹주 자리가 ' + DS.flagName(mvf.cls) + '으로 간다. 그 가문의 장비와 공훈은 그대로다' : (ch ? DS.flagName(ch.cls) : '맹주의 가문') + '을 그대로 잇는다. 공훈은 가문에 남는다. 선대의 장비는 가방으로 돌아왔다. 새 맹주는 장비 없이 시작한다') + '</li>' + (mvf ? '<li>' + esc((ch ? DS.flagName(ch.cls) : '옛 맹주의 가문') + '은 보통 가문이 된다. ' + oldFate()) + '</li>' + (oldFam() ? '<li>' + esc(oldFam()) + '</li>' : '') : '') +      // 2.1.0: 문패는 옮겨 가지 않는다
           (c.why && !cst ? '<li>' + esc(c.why) + '</li>' : '') +
           (adopt && !mvf ? '<li>' + esc((ch && DS.flagHouseRaw ? DS.flagHouseRaw(s, ch.cls) : (d.sur ? d.sur + ' ' : '') + '가문') + '의 성을 받는다') + '</li>' : '') + '</ul>' +
-          (mvf ? '<h5>호를 고릅니다</h5><div class="seg2 lgho" role="group">' + [['new', own0 + ' 1세'], ['cont', own0 + ' ' + ((d.gen || 1) + 1) + '세']].map(function (x) { return '<button data-lgho="' + x[0] + '"' + (HO.k === x[0] ? ' aria-pressed="true"' : '') + '><b>' + esc(x[1]) + '</b></button>'; }).join('') +
+          (false && mvf ? '<h5>호를 고릅니다</h5><div class="seg2 lgho" role="group">' + [['new', own0 + ' 1세'], ['cont', own0 + ' ' + ((d.gen || 1) + 1) + '세']].map(function (x) { return '<button data-lgho="' + x[0] + '"' + (HO.k === x[0] ? ' aria-pressed="true"' : '') + '><b>' + esc(x[1]) + '</b></button>'; }).join('') +
             '<button data-lgho="free"' + (HO.k === 'free' ? ' aria-pressed="true"' : '') + '><b>직접 입력</b></button></div>' + (HO.k === 'free' ? '<input id="lgHoIn" maxlength="10" placeholder="한글 1~6자 (+ N세)" value="' + esc(HO.t || '') + '">' : '') : '') +
         '<p class="lgwarn">' + esc(adopt ? (H.adoptWarn || '되돌릴 수 없다.') : (H.childWarn || '정하면 되돌릴 수 없다.')) + '</p>' +
         '<button class="btn ' + (adopt ? 'red' : 'gold') + ' wide" id="yesHeir" disabled>' + esc(adopt ? (H.adoptYes || '이 이름을 잇는다') : (H.childYes || '잇게 한다')) + '</button><button class="btn wide" data-lgstep="pick">다시 고른다</button>';
@@ -4052,7 +4053,7 @@ function newGame(hasSave, r) {
   var pick = 'inf', perk = r ? DS.returneePerk(r) : null, ghI = Math.floor(Math.random() * ((DS.GRAND_HOUSES || [1]).length));      // 1.0.7: 맹주 가문 이름을 고른다 (처음엔 무작위 하나)
   var ghName = function () { var g = DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI]; return g ? g[0] : ''; };
   var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
-    '<label class="fld"><span>맹주의 이름</span><input id="cmdName" maxlength="8" value="' + esc((r && r.name) || '맹주') + '" autocomplete="off"></label>' +
+    '<label class="fld"><span>맹주의 이름 (성과 이름, 2~4자)</span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">예: 김한울, 남궁서연, 이솔. 한 번 정하면 바꿀 수 없다.</p>' +
     (DS.GRAND_HOUSES ? '<p class="hint">연맹의 이름</p><div class="gh-pick ngh">' + DS.GRAND_HOUSES.map(function (g, i) { return '<button class="gh' + (i === ghI ? ' on' : '') + '" data-gh="' + i + '"><b>' + esc(g[0]) + '</b><small>' + esc(g[1]) + '</small></button>'; }).join('') + '</div><p class="nghd">' + esc((DS.GRAND_HOUSES[ghI] || [])[1] || '') + '</p>' : '') +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">저장된 진행이 있습니다. 새로 시작하면 덮어씁니다.</p>' : '') + '</div><div class="ngr">' +
@@ -4068,6 +4069,7 @@ function newGame(hasSave, r) {
   });
   $('#goNew', o).addEventListener('click', function () {
     var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
+    var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
     A('ok'); o.close();
     G.save = DS.newSave(name, pick);
     if (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] && DS.allySet) { try { DS.allySet(G.save, DS.GRAND_HOUSES[ghI][0]); } catch (x) {} }      // 2.1.0: 고른 이름은 연맹의 이름 (맹주의 가문은 병과의 가문명)

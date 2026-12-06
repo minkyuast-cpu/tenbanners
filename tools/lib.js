@@ -25,7 +25,9 @@ L.newGame = async function (page, o) {
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  await page.fill('#cmdName', o.name || '시험');
+  // 2.25.0: 맹주 이름은 한국식 성 + 이름만 받는다 — 규칙에 맞지 않는 시험 이름은 앞에 성 「김」을 붙인다 (그래도 안 되면 김한울)
+  const nm0 = o.name || '시험', nm = await page.evaluate((n) => { if (!DS.knValid || DS.knValid(n).ok) return n; var c = ['김' + n, '김' + Array.from(n).slice(0, 2).join(''), '김' + Array.from(n)[0], '김한울']; for (var i = 0; i < c.length; i++) if (DS.knValid(c[i]).ok) return c[i]; return '김한울'; }, nm0);
+  await page.fill('#cmdName', nm);
   if (o.cls) await page.click('[data-c="' + o.cls + '"]');
   await page.click('#goNew');
   await sleep(600);

@@ -93,7 +93,8 @@ DS.ageMood = function (s, e) { return e && DS.ageStage(s, e) === 'elder' ? { k: 
 // lineage.js 의 출산이 부른다: 가계도에 갓난아기로 (15살에 가문원이 된다)
 DS.ageYoung = function (s, hp, sp, type, g, r) {
   var Lr = s.lin, ch = s.chars[hp.c], keys = Object.keys(DS.TRAITS);
-  var ya = { type: type, g: g, t: keys[Math.floor(r() * keys.length) % keys.length], v: Math.floor(r() * 4), sx: r() < 0.5 ? 'm' : 'f', n: DS.pickMercName(s, r) };
+  var ya = { type: type, g: g, t: keys[Math.floor(r() * keys.length) % keys.length], v: Math.floor(r() * 4), sx: r() < 0.5 ? 'm' : 'f' };
+  ya.n = DS.knKid ? DS.knKid(s, hp, sp, ya.sx, r) : DS.pickMercName(s, r);      // 2.25.0: 아버지의 성 · 성별에 맞는 이름
   var qk = DS.rollQuirk ? DS.rollQuirk(type, r) : null; if (qk) ya.q = qk;
   var C = DS.AGE_CMD.life, ls = C[0] + Math.floor(r() * (C[1] - C[0] + 1)); if (r() < DS.AGE_BONUS.p) ls += Math.round(-DS.AGE_BONUS.mean * Math.log(1 - Math.min(0.999999, r())));      // ㉒
   return { ya: ya, by: cal(s).t, ls: ls };      // 4.0: 대장의 아이는 종류와 무관하게 사람 수명으로 태어난다 (돌 정령·해골 병사 가주가 세대교체를 멎게 하지 않게)

@@ -543,7 +543,8 @@ DS.sortieNames = function (save) { return (DS.partySync(save) || []).map(functio
 DS.benched = function (save) { var p = save.party || []; return DS.sortieCands(save).filter(function (ch) { return p.indexOf(ch.id) < 0; }); };      // 2.2.8: 쉬는 가주의 가문
 DS.vacant = function (save, ch) { return !!ch && ch.id !== +save.hero && !(DS.bearer && DS.bearer(save, ch, 1)); };      // 빈 가문: 가주가 없다 (막사에 같은 병과가 있으면 곧 선다)
 // 이름: 지금 명부에 있거나 추모에 남은 이름은 피해서 고른다 (명부 60 + 추모 30 < 이름 수 이므로 늘 남는 이름이 있다)
-DS.pickMercName = function (save, rnd) {
+DS.pickMercName = function (save, rnd, sx, sur) {
+  if (DS.knMake) return DS.knMake(sur || '', sx === 'f' ? 'f' : 'm', rnd || Math.random, DS.knUsed(save));      // 2.25.0: 한국식 성 + 이름 (kname.js)
   var used = {}, r = rnd || Math.random;
   (save.mercs || []).forEach(function (m) { if (m.n) used[m.n] = 1; });
   (save.fallen || []).forEach(function (f) { if (f && f.n) used[f.n] = 1; });
@@ -552,7 +553,7 @@ DS.pickMercName = function (save, rnd) {
 };
 DS.addMerc = function (save, type, g, owner) {
   var keys = Object.keys(DS.TRAITS), r = Math.random;
-  var m = { id: save.mnid++, type: type, g: g, o: owner || 0, hp: 1, n: DS.pickMercName(save, r), v: Math.floor(r() * 4), t: keys[Math.floor(r() * keys.length)], L: DS.recruitL ? DS.recruitL(save, g) : 1, exp: 0, k: 0, b: 0 };      // r42: 개인 레벨 (부대 평균보다 조금 아래)
+  var sx = r() < 0.5 ? 'm' : 'f', m = { id: save.mnid++, type: type, g: g, o: owner || 0, hp: 1, sx: sx, n: DS.pickMercName(save, r, sx), v: Math.floor(r() * 4), t: keys[Math.floor(r() * keys.length)], L: DS.recruitL ? DS.recruitL(save, g) : 1, exp: 0, k: 0, b: 0 };      // r42: 개인 레벨 (부대 평균보다 조금 아래)
   var qk = DS.rollQuirk(type, r); if (qk) m.q = qk;      // 버릇(둘째 특성): 있을 때만 칸이 생긴다
   save.mercs.push(m);
   return m;

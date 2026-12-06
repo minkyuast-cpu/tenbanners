@@ -40,7 +40,9 @@ DS.rnClean = function (v) { return Array.from(String(v == null ? '' : v).replace
 function merc(s, id) { for (var i = 0; i < (s.mercs || []).length; i++) if (s.mercs[i].id === id) return s.mercs[i]; return null; }
 function P(s) { return s.lin && s.lin.P ? s.lin.P : {}; }
 // 참조 { k: 'c'|'m'|'p', id } → 바꿀 수 있는 대상 { kind 'hero'|'merc'|'young', ch, m, p, name, sur } 또는 { why }
+DS.RN_OFF = true;      // 2.25.0: 이름은 아무도 바꿀 수 없다 (위인도 · 맹주도 · 아이도). 처음 맹주 이름만 시작할 때 쓴다
 DS.rnTarget = function (s, ref) {
+  if (DS.RN_OFF) return { why: '이름은 바꿀 수 없다' };
   if (!s || !ref) return { why: '찾을 수 없다' };
   var k = ref.k, id = +ref.id, p = null, m = null, ch = null;
   if (k === 'p') {
