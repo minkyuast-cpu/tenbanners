@@ -383,7 +383,7 @@ function cardHtml(F, c, idx) {      // 한 장면의 무대와 글
   var k = c.c || c.k, n = c.n || [], x = c.x || {}, f = c.f || [], st = '', cap = '', por = porS;
   if (k === 'title') {
     st = '<div class="fm-seal" aria-hidden="true">' + (tryF(function () { return DS.lgCrest ? DS.lgCrest(G.save, 84) : ''; }, '') || tryF(function () { var h = heroCh(G.save); return h && DS.houseCrestOf ? DS.houseCrestOf(G.save, h, 84) : ''; }, '')) + '</div>';
-    cap = '<p class="fm-eye">' + esc(T.eye) + '</p><h2 class="fm-ttl">' + esc(fill(T.title, { g: F.g, a: F.lord })) + '</h2><p class="fm-span">' + esc(F.y1 > F.y0 ? fill(T.span, { a: fmt(F.y0), b: fmt(F.y1) }) : fill(T.span1, { a: fmt(F.y0) })) + '</p>' + (F.ally ? '<p class="fm-ally">' + esc(F.ally) + (F.house ? ', ' + esc(F.house) : '') + '</p>' : '');
+    cap = '<p class="fm-eye">' + esc(T.eye) + '</p><h2 class="fm-ttl">' + esc(fill(T.title, { g: F.g, a: F.lord })) + '</h2><p class="fm-span">' + esc(F.y1 > F.y0 ? fill(T.span, { a: fmt(F.y0), b: fmt(F.y1) }) : fill(T.span1, { a: fmt(F.y0) })) + '</p>' + (F.ally ? '<p class="fm-ally">' + esc(F.ally) + (F.house ? ', ' + esc(F.house) : '') + '</p>' : '') + (DS.r2FilmLine ? tryF(function () { return DS.r2FilmLine(G.save, F.g); }, '') : '');      // 2.17.0 r2: 두 번째 길을 걸은 대
     return { st: st, cap: cap };
   }
   if (k === 'end') {

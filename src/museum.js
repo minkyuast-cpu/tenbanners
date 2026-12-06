@@ -201,6 +201,7 @@ function genHtml(R) {
     (R.film ? '<button class="btn small musfilm" data-musfilm="' + R.g + '">' + esc(T.film) + '</button>' : '') + '</div></div>';
   if (R.lords.length) html += '<div class="muslords"><small>' + esc(T.lords) + '</small><div>' + R.lords.map(function (l) { return '<span>' + portrait(l.face, 2, 'sm') + '<b>' + esc(l.n) + '</b></span>'; }).join('') + '</div></div>';
   html += '<div class="muswave' + (R.wave ? '' : ' none') + '"><small>' + esc(T.waveH) + '</small><b>' + esc(R.wave ? fill(T.wave, { ww: WW(R.wave.w) }) : T.waveNot) + '</b>' + (R.wave && R.wave.p ? '<i>' + esc(fill(T.waveP, { yw: YW(R.wave.p) })) + '</i>' : '') + '</div>';
+  if (DS.r2Plaque) html += DS.r2Plaque(DS.G && DS.G.save, R.g);      // 2.17.0 r2: 두 번째 길을 걸은 대의 패
   html += '<h5>' + esc(T.boonH) + '</h5><div class="musboons">' + (R.boons.length ? R.boons.map(function (b) { return '<span class="musboon" title="' + esc(b.d) + '"><b>' + esc(b.n) + '</b><small>' + esc(b.d) + '</small></span>'; }).join('') : '<p class="musnone">' + esc(T.boonNone) + '</p>') + '</div>';
   html += '<h5>' + esc(T.evH) + '</h5><div class="musevs">' + (R.ev.length ? R.ev.map(function (e) { return '<div class="musev mk-' + e.k + '"><small>' + esc(e.h) + '</small><p>' + esc(e.t) + '</p></div>'; }).join('') : '<p class="musnone">' + esc(R.cur ? T.nowLine : T.evNone) + '</p>') + '</div>';
   if (R.line) html += '<p class="musq">' + esc(R.line) + '</p>';

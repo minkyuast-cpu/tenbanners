@@ -633,6 +633,7 @@ function startScenario(s) {
   sim.heroId = 'c' + sv.hero;
   if (DS.linBattleStart) DS.linBattleStart(sv);      // 갓 숨진 이를 관에 모실 때는 다음 싸움 전까지
   placeParty(sim, 6, 17, b.start);
+  if (DS.r2Arm) DS.r2Arm(sim, sv, s);      // 2.17.0 r2: 두 번째 길의 비틀기 (r2.js — 그 길의 판이 아니면 아무것도 하지 않는다)
   if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });

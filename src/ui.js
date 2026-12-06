@@ -2214,11 +2214,14 @@ function tabMap() {
   var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
   var egA = !!(DS.egActive && DS.egActive(s)), isDone = function (sc) { return egA ? !!s.eg.c[sc.id] : !!s.cleared[sc.id]; };      // 다음 세대의 장이 열려 있으면 그 장에서 깬 것으로 가른다
   DS.SCENARIOS.forEach(function (sc) { if (isDone(sc)) done.push(sc); else if (!(next && next.id === sc.id)) rest.push(sc); });
+  if (DS.r2Sort) rest = DS.r2Sort(s, rest);      // 2.17.0 r2: 두 번째 길은 걸음 차례로
   // 2.6.1: 줄마다 보스 얼굴 · 이번 대의 훈수 · 3 · 13 · 24번에서 고른 길 · 보스 전리품(찾았으면 그림, 아니면 ?). 읽기만 한다 (저장 칸 없음)
   function scRow(sc, isNext, open) {
+    if (DS.r2Row) sc = DS.r2Row(s, sc);      // 2.17.0 r2: 두 번째 길의 판 (레벨 · 권장이 그 길의 것)
     var why = mapScnWhy(sc), z = DS.ZONES[sc.zone], hereG = G.zone && !G.scn && G.zone.id === sc.zone, B = sc.boss && DS.BOSSES[sc.boss], tg = '';
     var isPin = !!(pin && pin.id === sc.id), rt = (isNext || open) && DS.recTag ? DS.recTag(s, sc) : null;      // 2.14.0: 고른 목표 · 지금 부대에게 어떤가 (입구 창과 같은 꼬리표)
     if (isPin) tg += '<i class="mt goal">목표</i>';
+    if (sc.r2 && DS.r2MapTag) tg += DS.r2MapTag(sc);      // 2.17.0 r2: 그 판의 비틀기
     if (rt && rt.tag) tg += '<i class="mt rk ' + rt.k + '">' + rt.tag + '</i>';
     if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : open ? '' : '<i class="mt">훈수</i>';
     var ck = DS.chPick ? DS.chPick(s, sc.id) : '', CT = DS.CHOICE_TXT && DS.CHOICE_TXT[sc.id];
