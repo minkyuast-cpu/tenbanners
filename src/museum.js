@@ -228,7 +228,7 @@ function nemHtml(R) {
   });
   return html + '</div></div><div class="musfloor"></div>';
 }
-function roomHtml(R, s) { return R.k === 'door' ? doorHtml(R, s) : R.k === 'gen' ? genHtml(R) : R.k === 'rec' ? recHtml(R) : nemHtml(R); }
+function roomHtml(R, s) { return R.k === 'door' ? doorHtml(R, s) : R.k === 'gen' ? genHtml(R) : R.k === 'rec' ? recHtml(R) : R.k === 'wi' && DS.wiRoomHtml ? DS.wiRoomHtml(R, s) : nemHtml(R); }
 // 여는 곳. at: 'g3' (그 대의 방) · 'rec' · 'now' (지금 대의 방) · 없으면 들머리
 DS.musOpen = function (at) {
   var s = sv(); if (!s) return null;
