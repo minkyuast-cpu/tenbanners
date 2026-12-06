@@ -572,7 +572,7 @@ var NEW_ITEMS = {
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffGold', eff: [{ t: 'buff', s: 'quick', p: 35, dur: 20 }] } },
   ward:    { name: '돌마루 부적', price: 150, max: 5, town: 'dodam', zone: 'stone', desc: '아군 하나의 방어 +30% (25초). 누구나 쓸 수 있다.',
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 30, dur: 25 }] } },
-  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '전투 중이 아닐 때, 마지막에 들른 마을로 돌아간다.' },
+  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 마지막에 들른 마을로 돌아간다.' },
   venom:   { name: '전갈 독 단지', price: 180, max: 5, town: 'gaon', zone: 'desert', desc: '십자 범위에 독. 12초 동안 2초마다 최대 HP의 4%.',
              sk: { tick: 25, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'poison', eff: [{ t: 'status', s: 'poison', dur: 12, p: 4 }] } },
   bell:    { name: '해골 방울', price: 400, max: 2, town: 'gaon', zone: 'desert', desc: '45초 동안 싸워 줄 해골 병사를 부른다.',
@@ -675,7 +675,9 @@ DS.giveItem = function (save, k, n) {
 DS.useFieldItem = function (key) {
   var G = DS.G, s = G && G.save, it = DS.ITEMS[key];
   if (!s || !it || (!it.ctl && !it.self) || !(s.items[key] > 0)) return (it ? it.name : '물건') + '이(가) 없다';
-  if (G.scn || (G.sim && G.sim.combat)) return '싸우는 중에는 쓸 수 없다';
+  if (G.scn) return '싸우는 중에는 쓸 수 없다';
+  if (key === 'recall') { var hw = DS.hitWait ? DS.hitWait() : 0; if (hw > 0) return '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에 쓸 수 있다'; }      // 2.18.0: 마을로 가는 길은 싸움 중이어도 맞고 3초 뒤면 열린다
+  else if (G.sim && G.sim.combat) return '싸우는 중에는 쓸 수 없다';
   var me = G.sim ? (G.sim.byId[G.sel] && !G.sim.byId[G.sel].dead && G.sim.byId[G.sel].side === 'ally' ? G.sim.byId[G.sel] : G.sim.cmds()[0]) : null;
   if (it.self) {      // 엔진이 처리하는 물건 (모닥불 꾸러미 · 살금 가루): 가방에서 눌러도 같은 길
     if (!me || (key !== 'camp' && key !== 'hush') || !G.zone || G.zone.town) return '들판에서, 싸움이 없을 때만 쓴다';

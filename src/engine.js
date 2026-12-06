@@ -581,7 +581,7 @@ P.hurt = function (v, dmg, src, o) {
     if (sb.p <= 0) { delete v.buffs.shd; this.emit({ t: 'buffEnd', id: v.id, s: 'shd' }); }
     if (dmg <= 0) { if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
   }
-  v.hp -= dmg; this.lastHit = this.t;
+  v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
     if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
     if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
@@ -2355,8 +2355,7 @@ P.tick = function (dt) {
       if (u.leechAcc >= 1) { this.emit({ t: 'heal', id: u.id, v: Math.round(u.leechAcc), drain: true }); u.leechAcc = 0; }
     }
     if (u.ult && !peace && !(u.uc >= 100)) u.uc = Math.min(100, (u.uc || 0) + dt * 100 / DS.ULT.charge * this.ultUp(u));      // r32: 싸우는 동안 필살 게이지가 찬다
-    if (peace && u.side === 'ally' && this.mode === 'town') u.gauge = 100;
-    else if (peace && u.side === 'ally') { if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.rest * u.spd / 10 * dt); }      // 2.13.0: 들판에서는 싸움이 끝나도 게이지가 HP 처럼 이어진다 (쉬면 천천히 · 마을에서는 가득)
+    if (peace && u.side === 'ally' && this.mode === 'town') u.gauge = 100;      // 2.18.0: 들판에서는 싸울 때와 걸을 때를 가르지 않는다. 게이지는 늘 같은 빠르기로 찬다 (예전: 싸움이 끝나면 아주 천천히)
     else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * dt);
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);

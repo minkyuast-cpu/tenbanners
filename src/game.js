@@ -1264,6 +1264,7 @@ function fieldWhy(key) {
   if (!it || !it.field || !(it.self || it.ctl)) return '';
   if (G.scn || !G.zone || G.zone.town) return '들판에서만 쓴다';
   if (key === 'smoke') return fight ? '' : '싸울 때만 쓴다';
+  if (key === 'recall') { var hw = hitWait(); return hw > 0 ? '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에' : ''; }      // 2.18.0: 귀환은 맞고 3초 뒤
   return key !== 'drum' && fight ? '싸움이 없을 때만 쓴다' : '';
 }
 // 전투 밖 전용 소모품 (아이템팀 DS.useFieldItem — 쓸 수 없으면 까닭을 돌려준다)
@@ -1596,7 +1597,7 @@ function updateHud(now) {
     else {
       var ch = sv.chars[me.ch], o = me.order, busy = sim.combat || G.gain.exp;
       var doing = me.casting ? '시전 중' : me.saving && sim.combat ? '기술 준비' : o ? ({ move: '이동 중', attack: '공격 명령', skill: (SK[o.id] ? SK[o.id].name : '') + ' 예약', item: (DS.ITEMS[o.key] ? DS.ITEMS[o.key].name : '아이템') + ' 사용', hold: '자리 지킴', call: '이름을 부르는 중' }[o.t] || '명령') : sim.combat ? (me.auto ? '자동 전투' : '수동 (명령 대기)') : sim.mode === 'zone' && me.gauge < 99 ? '쉬는 중, 게이지가 찬다' : '쉬는 중';
-      if (!sv.seen.rest && sim.mode === 'zone' && !sim.combat && !o && !G.hold && me.gauge < 60 && !me.dead) { sv.seen.rest = 1; coach($('#info .tick'), '행동 게이지는 싸움이 끝나도 그대로다. 쉬면 천천히 차고, 마을에 들어가면 가득 찬다.', { ms: 6500 }); }      // 2.14.0: 처음 한 번
+      if (!sv.seen.rest && sim.mode === 'zone' && !sim.combat && !o && !G.hold && me.gauge < 60 && !me.dead) { sv.seen.rest = 1; coach($('#info .tick'), '행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다. 마을에 들어가면 바로 가득 찬다.', { ms: 6500 }); }      // 2.14.0: 처음 한 번
       // 싸우는 동안은 짧게: 하는 일과 얻은 것만. 한가할 때는 단·호칭까지.
       putInfo(doing);      // r27 ux: 단·레벨은 위 칩에 있다 — 여기는 지금 하는 일만      // r26: 싸우는 동안 얻는 골드·경험치는 글 대신 날아가는 동전과 위 골드 칸으로 (싸움이 끝나면 한 줄로 모아 보인다)
     }
@@ -1952,12 +1953,21 @@ function warpWhy(id) {      // '' = 지금 바로 갈 수 있다, 글 = 못 가�
   if (G.ending) return '결과를 다 본 뒤에 간다';
   if (G.scn) return '시나리오 안에서는 갈 수 없다. 끝내거나 물러난 뒤에';
   if (bossAsk()) return '필드 보스가 앞을 막았다. 맞설지 물러날지 먼저 고른다';      // 2.14.0: 맞설지 묻는 동안에는 지도로 빠져나가지 못한다 (물러나는 값을 건너뛰던 길). 둘레의 무리와 싸우는 중이어도 이 까닭이 먼저다
-  if (G.sim && G.sim.combat) return '싸우는 중에는 갈 수 없다';
+  var hw = hitWait(); if (hw > 0) return '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에 갈 수 있다';      // 2.18.0: 싸움 중이어도 마지막으로 맞고 3초가 지나면 옮긴다
   return warpPlaceWhy(id);
 }
+// 2.18.0: 우리 편이 마지막으로 맞은 뒤 남은 기다림(초). 엔진의 hitT(게임 시간)가 바뀐 순간의 실제 시각을 적어 두고 그때부터 잰다 (창을 연 동안 게임이 멈춰도 시간은 간다 · 그동안은 맞지도 않는다)
+DS.HIT_WAIT = 3;
+function hitSeen(sim) { if (sim && sim.hitT != null && sim.hitT !== sim._hitSeen) { sim._hitSeen = sim.hitT; sim._hitAt = performance.now(); } }
+function hitWait() {
+  var sim = G.sim; if (!sim || sim.mode === 'town' || sim.hitT == null) return 0;
+  hitSeen(sim);
+  return Math.max(0, DS.HIT_WAIT - (performance.now() - sim._hitAt) / 1000);
+}
+DS.hitWait = hitWait;
 function bossAsk() { var b = G.sim && G.sim.fld && G.sim.fld.boss; return !!(b && b.ask && !b.far && !G.scn); }
 DS.bossAsk = bossAsk;
-DS.travelHeld = function () { return !!(G.sim && (G.sim.combat || bossAsk())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
+DS.travelHeld = function () { return !!(G.sim && (hitWait() > 0 || bossAsk())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
 function frontOf(z, p) {
   if (!p) return null;
   if (p.t === 'exit') return { x: p.inx, y: p.iny };
@@ -2613,7 +2623,7 @@ function loop1(now) {
     if ((G.view && G.view.spotOn && G.view.spotOn()) || (sim.tri && sim.tri.run)) spdM = Math.min(spdM, 1);      // 2.12.1: 삼합기 · 필살기 · 비기를 쓰는 동안은 1배속 (연출이 제 빠르기로 보이게)
     if (G.stand && G.stand.fin) spdM = Math.min(spdM, calm() ? 0.5 : 0.25);      // 2.8: 마지막 사람이 쓰러진 뒤 잠깐, 세상이 느려진다      // r36: 1 · 1.5 · 2
     if (DS.Joy) { try { DS.Joy.tick(); } catch (x) { loopErr(x, 'joy'); } }      // r40: 조이스틱이 쥔 걸음을 한 칸 앞씩 고친다
-    if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
+    if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
     else if (G.ending && sim.result) sim.acc = 0;
     evs = sim.drain();
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
@@ -2664,7 +2674,7 @@ DS.startGame = function () {
     $('#selCtx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; A('tap'); selPop(!selPopOn()); });
     $('#spX').addEventListener('click', function () { A('close'); selPop(false); });
     document.addEventListener('pointerdown', function (e) { if (!selPopOn()) return; var t = e.target; if (t.closest && (t.closest('#selPop') || t.closest('#selCtx') || t.closest('#chips'))) return; selPop(false); }, true);
-    $('#info .tick').addEventListener('click', function () { A('tap'); toast('행동 게이지. 차야 움직이고 공격한다. 쉬면 천천히 차고, 마을에서는 가득 찬다.', 3600); });      // 2.14.0: 게이지를 누르면 한 줄 설명
+    $('#info .tick').addEventListener('click', function () { A('tap'); toast('행동 게이지. 차야 움직이고 공격한다. 늘 같은 빠르기로 차고, 마을에서는 가득 찬다.', 3600); });      // 2.14.0: 게이지를 누르면 한 줄 설명
     $('#infoFx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; var fx = fxList(me); if (fx.length) toast(fx.map(function (f) { return f[1] + ' ' + f[2] + '초'; }).join(', '), 3000); });
     bs.addEventListener('click', function () {
       var me = G.sim.byId[G.sel], ch = me && G.save.chars[me.ch]; if (!ch) return;
