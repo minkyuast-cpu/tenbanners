@@ -148,7 +148,7 @@ module.exports = async function (page, shot, L) {
   }, W);
   A(c.hl && c.hl.n === '김새벽' && c.hl.lw === '뒤를 부탁한다' && c.hl.at === '끓는 고개' && c.hl.N === 1 && c.lock, 'the 맹주 dies holding a unique sword: it becomes 「새벽의 유품」 with last words and place, and is locked (' + JSON.stringify(c.hl) + ')');
   let cine = null; for (let i = 0; i < 30 && !cine; i++) { await sleep(200); cine = await ev(() => { var el = document.querySelector('.cine'); return el ? { k: el.className, hl: (el.querySelector('.chl') || {}).textContent || '' } : null; }); }
-  A(cine && /유품: 새벽의 /.test(cine.hl), 'farewell cinematic carries the sub-line 「' + (cine && cine.hl) + '」');
+  A(cine && /유품: 김새벽의 /.test(cine.hl), 'farewell cinematic carries the sub-line 「' + (cine && cine.hl) + '」');
   await sleep(2300); await shot('hl_cine');
   await ev(() => DS.cineSkip()); await sleep(500);
   await ev(() => { DS.ui.closeAll(); var s = DS.G.save; DS.linAutoAll(s); try { DS.rebuildParty(); } catch (x) {} DS.ui.persist(); });

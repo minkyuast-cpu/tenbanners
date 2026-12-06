@@ -16,7 +16,7 @@ if (gn0) DS.gradeNum = function (g) { var n = gn0(g); return n === 3 ? 4 : n; };
 var rr0 = DS.RET_RG;
 if (rr0) DS.RET_RG = function (tier) { var g = rr0(tier); return g === 3 ? (tier <= 4 ? 2 : 4) : g; };
 var po0 = DS.potOf;
-if (po0) DS.potOf = function (s, sp, r, hi) { var p = po0.apply(this, arguments); return p === 3 ? (Math.random() < 0.5 ? 2 : 4) : p; };
+if (po0) DS.potOf = function (s, sp, r, hi) { var p = po0.apply(this, arguments); return p === 3 ? (((+r || 0) * 997) % 1 < 0.5 ? 2 : 4) : p; };      // 2.25.0: 받은 굴림에서 정한다 (공용 Math.random 이면 같은 판이 다르게 흘렀다)
 var am0 = DS.addMerc;
 if (am0) DS.addMerc = function (save, type, g, owner) { return am0.call(this, save, type, Math.round(+g) === 3 ? 4 : g, owner); };
 // 옛 저장 한 번: 사람 기록의 등급 칸 (돌려주는 것: 고친 것이 있나)

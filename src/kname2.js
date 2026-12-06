@@ -19,7 +19,8 @@ if (ls0) DS.linSucceed = function (s) {
 //   그 뒤로는 규칙에 맞지 않는 이름만 (지키는 그물).
 DS.knMigrate = function (s, all) {
   if (!s || typeof s !== 'object' || !DS.knMake) return 0;
-  var P = s.lin && s.lin.P && typeof s.lin.P === 'object' ? s.lin.P : {}, used = DS.knUsed(s), byP = {}, byM = {}, n = 0, rnd = Math.random;
+  var P = s.lin && s.lin.P && typeof s.lin.P === 'object' ? s.lin.P : {}, used = DS.knUsed(s), byP = {}, byM = {}, n = 0, sd = ((+s.mnid || 1) * 2654435761) % 4294967296 || 1;
+  var rnd = function () { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; };      // 제 난수 (공용 Math.random 을 건드리지 않는다 — 불러오기가 싸움 · 해마다의 결과를 흔들지 않게)
   var hero = s.chars && s.chars[s.hero], heroPid = hero && hero.pid;
   var fixedP = function (p) { return !p || p.k === 'c' || +p.id === +heroPid || DS.knFixed(p) || (p.cast); };
   var ids = Object.keys(P).map(Number).filter(function (k) { return P[k] && typeof P[k] === 'object'; }).sort(function (a, b) { return ((P[a].gen || 0) - (P[b].gen || 0)) || a - b; });

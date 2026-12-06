@@ -64,7 +64,10 @@ DS.knUsed = function (s) {
 DS.knLordSur = function (s) {
   var h = s && s.chars && s.chars[s.hero], nm = h ? String(h.name || s.name || '') : String((s && s.name) || '');
   var r = DS.knSur(nm.replace(/\s*\d+세$/, '')); if (r) return r;
-  if (s && s.lin) { if (!s.lin.ks || !(S1[s.lin.ks] || S2[s.lin.ks])) s.lin.ks = DS.knRandSur(Math.random); return s.lin.ks; }
+  if (s && s.lin) {      // 정해 둔 집안의 성 — 공용 난수를 쓰지 않는다 (싸움 · 해마다의 결과가 이 한 번에 흔들리지 않게)
+    if (!s.lin.ks || !(S1[s.lin.ks] || S2[s.lin.ks])) { var hs = 7; Array.from(String(s.name || '') + ':' + (s.hero || 0)).forEach(function (ch) { hs = (hs * 31 + ch.charCodeAt(0)) % 1000003; }); var i = 0; s.lin.ks = pickW(function () { i++; return ((hs * (i * 7919 + 1)) % 1000003) / 1000003; }); }
+    return s.lin.ks;
+  }
   return '김';
 };
 DS.knSurOfP = function (s, p) {
