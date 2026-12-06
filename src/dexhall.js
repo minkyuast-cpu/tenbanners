@@ -62,5 +62,5 @@ var rows0 = DS.ltTownRows, click0 = DS.ltTownClick, links0 = DS.ltLinks;
 DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('dxh', 'scroll', T.rowN, T.rowSub); };
 DS.ltTownClick = function (k, o) { if (k === 'dxh') { DS.dexHallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };
 DS.ltLinks = function (s) { return (links0 ? links0.apply(this, arguments) : '') + (s ? '<button class="plk" data-dxhall="1"><b>' + esc(T.link) + '</b><small>' + esc(T.linkSub) + '</small></button>' : ''); };
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dxhall]'); if (!b) return; if (DS.ui && DS.ui.A) DS.ui.A('tap'); DS.dexHallOpen(); });
+if (typeof document !== 'undefined') document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dxhall]'); if (!b) return; if (DS.ui && DS.ui.A) DS.ui.A('tap'); DS.dexHallOpen(); });
 })();

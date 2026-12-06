@@ -7009,3 +7009,7 @@ html body #app#app .ov.dxh .sheet > .dxtab { flex: none; display: flex; align-it
 html body #app#app .ov.dxh > .sheet { min-height: min(82%, 720px); }
 html body #app#app .ov.dxh > .sheet > .sb { flex: 1 1 auto; }
 html body #app#app .ov.dxh .sheet > .dxtab { position: sticky; top: 0; z-index: 3; }
+/* 2.26.0: 바로 가기 단추가 여섯 개를 넘으면 둘째 줄로 (도감소 단추가 늘었다) */
+html body #app#app .plinks { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+html body #app#app .plinks:has(> .sagalk) { flex-wrap: wrap; }
+html body #app#app .plinks:has(> .sagalk) > .plk:not(.sagalk) { flex: 1 1 64px; }
