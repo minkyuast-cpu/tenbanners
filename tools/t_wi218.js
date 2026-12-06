@@ -5,7 +5,7 @@
 //   ④ 숨은 인연: 셋이 모이면 처음 한 번 장면 (세로 · 가로) · 싸움에 나서면 덤 · 메아리 · 도감의 「숨은 인연」
 //   ⑤ 핏줄: 위인의 아이가 태어나면 표식 · 가계도의 「선덕여왕의 1대손」 · 대마다 옅어지고 넷째 대에 없다
 //   ⑥ 숙적: 위인을 쓰러뜨린 적의 이름 · 그 위인의 유품 (숨결) · 갚으면 보상이 크다  ⑦ 세월의 썰  ⑧ 마을의 위인 손님 → 시험 → 함께 간다 (한 세대에 한 번)
-//   ⑨ 이번 주의 위인 (주간 도전에서만)  ⑩ 마지막 물결의 위인 모습  ⑪ 도감 65 · 옛 저장 · 망가진 새 칸
+//   ⑨ 이번 주의 위인 (주간 도전에서만)  ⑩ 마지막 물결의 위인 모습  ⑪ 도감 100 · 옛 저장 · 망가진 새 칸
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
@@ -35,7 +35,7 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.all === 65 && c.n === 35 && Object.keys(c.cls).length === 10, '65 위인 in all, 35 new across the ten classes ' + JSON.stringify(c.cls));
+  A(c.all === 100 && c.n === 35 && Object.keys(c.cls).length === 10, '100 위인 in all, 35 of the 2.18 batch across the ten classes ' + JSON.stringify(c.cls));
   A(!c.bad.length && !c.long.length && !c.nocon.length, 'new text: no em-dash, no 「위력」, last words ≤ 24, epitaph ≤ 40, three stories, every skill names its 약점' + (c.bad.length + c.long.length + c.nocon.length ? ' (' + c.bad.concat(c.long, c.nocon).join(',') + ')' : ''));
   await ev(() => {
     var U = DS.ui, h = '<div class="sheet" style="padding:6px"><b>새 위인 모습</b><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1px">';
@@ -157,7 +157,7 @@ module.exports = async function (page, shot, L) {
   A(c.ok && c.echo === 2 && c.uc[0] === 22 && c.uc[1] === 32, 'echo: when 유비 casts, the other two gain 필살 게이지 (+12 each → ' + c.uc.join(', ') + ')');
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(700);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, box: o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ') : '', unk: o.querySelectorAll('.wbr.none').length }; });
-  A(c.cards === 65 && /숨은 인연 1\/8/.test(c.box) && /도원결의/.test(c.box) && c.unk === 7, '도감 shows 65 cards and 「숨은 인연 1/8」: 「' + c.box.slice(0, 80) + '」 (7 still 「???」)');
+  A(c.cards === 100 && /숨은 인연 1\/12/.test(c.box) && /도원결의/.test(c.box) && c.unk === 11, '도감 shows 100 cards and 「숨은 인연 1/12」: 「' + c.box.slice(0, 80) + '」 (11 still 「???」)');
   await shot('dex_bonds_portrait');
   await land(); await shot('dex_bonds_land'); A(await noScroll(), 'landscape 도감: no horizontal scroll'); await port();
   await closeAll();
@@ -298,7 +298,7 @@ module.exports = async function (page, shot, L) {
   A(c.ok && !c.f.length && !c.wb && c.n >= 10 && c.sim, 'a 2.16.1 save opens as before: no new fields added (' + c.n + ' mercs) ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(600);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, box: o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ').slice(0, 30) : '' }; });
-  A(c.cards === 65 && /숨은 인연 0\/8/.test(c.box), 'its 도감 shows 65 위인 and 「' + c.box + '」');
+  A(c.cards === 100 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 100 위인 and 「' + c.box + '」');
   await shot('old_save_dex');
   await closeAll();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));
