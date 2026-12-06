@@ -6905,3 +6905,30 @@ html body #app#app .wimc.st-dead { background: rgba(24, 22, 26, .6); border-colo
 html body #app#app .wimc.st-dead .musface { filter: grayscale(1) brightness(.85); }
 html body #app#app .wimc.st-dead small::after { content: ' · 떠났다'; color: var(--dim, #a89c88); }
 /* ════ 2.17.0 wi 끝 ════ */
+/* ════ 2.18 wi2 ════ */
+/* 숨은 인연 장면 (wi_bond.js) · .wicut 틀을 그대로 쓴다 */
+.wbcut .wbfs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 2px; animation: wiUp .45s ease-out .3s both; }
+.wbcut .wbf { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; }
+.wbcut .wbf .wbmar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .45), rgba(255, 140, 60, .08) 70%); box-shadow: 0 0 0 2px rgba(255, 215, 122, .55); overflow: hidden; }
+.wbcut .wbf b { color: #ffe7b8; font: 700 12px/1.2 var(--f-ui); }
+.wbcut.calm .wbfs, .wbcut.calm .wichd { animation: none; }
+@media (prefers-reduced-motion: reduce) { .wbcut .wbfs { animation: none; } }
+html body #app#app .wbbox { margin: 6px 0 2px; }
+html body #app#app .wbrows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+html body #app#app .wbr { display: grid; gap: 1px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink2); min-width: 0; }
+html body #app#app .wbr b { color: var(--ember); font-size: 13px; }
+html body #app#app .wbr small { color: var(--bone); font-size: 11px; overflow-wrap: anywhere; }
+html body #app#app .wbr i { color: var(--mute); font-style: normal; font-size: 10px; }
+html body #app#app .wbr.on { border-color: rgba(255, 215, 122, .7); box-shadow: inset 0 0 0 1px rgba(255, 215, 122, .25); }
+html body #app#app .wbr.none b { color: var(--mute); }
+/* 가계도의 「세종의 2대손」 · 유품의 위인 숨결 */
+html body #app#app .lgn .wbt { display: block; margin-top: 1px; color: #ffd77a; font-size: 9px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html body #app#app .lhlb .wbhl { display: block; color: #ffd77a; }
+/* 마을의 위인 손님 · 이번 주의 위인 */
+html body #app#app .wivface { border-color: rgba(255, 215, 122, .7); background: radial-gradient(circle at 50% 35%, #4a3418, #1a120a 75%); }
+html body #app#app .wkwi { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 6px 8px; border: 1px solid rgba(255, 215, 122, .55); border-radius: 6px; background: var(--ink2); }
+html body #app#app .wkwi .wkwif { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; }
+html body #app#app .wkwi small { display: block; color: var(--mute); font-size: 10px; letter-spacing: .1em; }
+html body #app#app .wkwi b { color: #ffd77a; }
+html body #app#app .wkwi p { margin: 1px 0 0; font-size: 12px; color: var(--bone); }
+/* ════ 2.18 wi2 끝 ════ */

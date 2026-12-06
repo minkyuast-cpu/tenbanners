@@ -325,5 +325,7 @@ if (P) {
     var p0 = u.ultP; u.ultP = (p0 || 1) * u._wiK;
     try { return res0.apply(this, arguments); } finally { u.ultP = p0; }
   };
+  // 2.18 wi2: loot.js engReady 가 엔진 소스에서 fx 칸 이름(healUp 등)을 찾는다. 감싼 함수 밑의 본디 소스도 보이게 (field.js keepSrc 와 같다)
+  [[P.cast, cast0], [P.resolve, res0]].forEach(function (a) { var w = a[0], o = a[1], mine = Function.prototype.toString.call(w); try { Object.defineProperty(w, 'toString', { value: function () { return String(o) + '\n' + mine; }, configurable: true, writable: true }); } catch (x) {} });
 }
 })();

@@ -117,6 +117,7 @@ var V = {
   nostra: { cast: function (c, gr) { rise(c, '#c8b8ff', gr); }, mark: function (c, e) { c.fx('sigil', { x: c.cx, y: c.cy, r: 26, sides: 6, skip: 2, c: '#c8b8ff', dur: e.dur + 0.2 }); for (var k = 0; k < 3; k++) c.fx('drop', { x: c.cx + (k - 1) * 0.9, y: c.cy + (k % 2 ? 0.5 : -0.4), h: 80, head: 'star', s: 1, c: '#c8b8ff', dur: e.dur, d: 0 }); }, beat: function (c, i, l, gr) { impact(c, c.cx, c.cy, '#c8b8ff', GOLD, 40, 'starFall', gr); } }
 };
 DS.WI_VFX = V;
+DS.WI_FXH = { con: con, rise: rise, impact: impact, lineHit: lineHit, allyGlow: allyGlow, oneHit: oneHit, rect: rect, fallback: fallback };      // 2.18: wi_fx2.js 가 같은 도구로 연출을 더한다
 function fallback(S) { return S.tg === 'dir' ? 'kim' : S.tg === 'tile' ? 'napoleon' : S.tg === 'multi' ? 'genghis' : S.tg === 'enemy' ? 'alex' : S.area === 'all' ? 'jeanne' : 'gwang'; }
 DS.WI_LIST.forEach(function (w) {
   ['', '_x'].forEach(function (sfx) {
