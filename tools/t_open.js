@@ -10,15 +10,15 @@ module.exports = async function (page, shot, L) {
   A(fz.dawn.all >= 7 && fz.end.all >= 15 && Object.keys(fz).every(k => fz[k].kinds >= fz[k].all - 1), 'more kinds per field and the packs use them ' + Object.keys(fz).map(k => k + ' ' + fz[k].kinds + '/' + fz[k].all).join(', '));
   await L.newGame(page, { cls: 'inf', name: '열림' });
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; });
-  // ── 게이지: 싸움이 끝나도 가득 차지 않는다 ──
+  // ── 게이지: 싸움이 끝나도 가득 차지 않는다 (2.18.0: 차는 빠르기는 싸울 때와 같다) ──
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.enterZone('dawn'); });
   await sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
   let g = await ev(async () => { var sim = DS.G.sim, c = sim.cmds()[0]; sim.units.forEach(function (u) { if (u.side === 'enemy') u.aggro = false; }); c.gauge = 10; var t0 = sim.t; await new Promise(r => setTimeout(r, 1500)); return { g: c.gauge, dt: sim.t - t0, peace: !sim.combat, id: c.id }; });
-  A(g.peace && g.g > 10 && g.g < 10 + 1.5 * 1.6 * g.dt + 1, 'in the field the gauge refills slowly after a fight (10 → ' + g.g.toFixed(1) + ' over ' + g.dt.toFixed(1) + 's), not to full');
+  A(g.peace && g.g > 10 + 11 * 0.6 * g.dt * 0.7 && g.g < 100, 'in the field the gauge refills at the fighting pace after a fight, not jumping to full (10 → ' + g.g.toFixed(1) + ' over ' + g.dt.toFixed(1) + 's)');      // 2.18.0: 싸움 · 걸음을 가르지 않는다
   const keep = await ev(() => { var c = DS.G.sim.byId[DS.G.sel]; c.gauge = 22; return c.id; });
   await ev(() => DS.enterZone('windy', 'dawn')); await sleep(800); await ev(() => DS.ui.closeAll());
   g = await ev((id) => { var c = DS.G.sim.byId[id]; return c ? c.gauge : -1; }, keep);
-  A(g >= 22 && g < 30, 'the gauge carries over into the next field like HP (' + g.toFixed(1) + ')');
+  A(g >= 22 && g < 60, 'the gauge carries over into the next field like HP, not reset to full (' + g.toFixed(1) + ')');
   await ev(() => DS.enterZone('haemil')); await sleep(800); await ev(() => DS.ui.closeAll());
   g = await ev(async () => { var c = DS.G.sim.cmds()[0]; c.gauge = 5; await new Promise(r => setTimeout(r, 400)); return c.gauge; });
   A(g === 100, 'in town the gauge fills right away (' + g + ')');
