@@ -293,7 +293,7 @@ DS.fixSave = function (s) {
   s.mnid = Math.max(+s.mnid || 1, mid + 1);
   if (s.ltk != null) { s.ltk = Math.max(0, Math.min(999, Math.round(+s.ltk || 0))); if (!s.ltk) delete s.ltk; }      // 2.14.0 전설 영웅 모집권 (없어도 된다)
   if (s.gotMail != null) { if (Array.isArray(s.gotMail)) s.gotMail = s.gotMail.filter(function (x) { return typeof x === 'string' && x.length <= 40; }).slice(-50); else delete s.gotMail; }      // 2.7.3 운영진 선물 우편
-  if (s.pmail != null) { if (Array.isArray(s.pmail)) { s.pmail = s.pmail.filter(function (m) { return m && typeof m === 'object' && typeof m.id === 'string' && DS.GIFT_MAIL.some(function (g) { return g.id === m.id; }); }).map(function (m) { var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0]; return { id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }; }).slice(0, 5); if (!s.pmail.length) delete s.pmail; } else delete s.pmail; }
+  if (s.pmail != null) { if (Array.isArray(s.pmail)) { s.pmail = s.pmail.filter(function (m) { return m && typeof m === 'object' && typeof m.id === 'string' && DS.GIFT_MAIL.some(function (g) { return g.id === m.id; }); }).map(function (m) { var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0]; var o = { id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }; if (m.nw === 1) o.nw = 1; return o; }).slice(0, 5); if (!s.pmail.length) delete s.pmail; } else delete s.pmail; }      // 2.17.0: nw = 새로 시작한 판에 온 우편 (1번을 깬 뒤에 연다)
   s.tickets = Math.max(0, Math.round(+s.tickets || 0)); s.pity = Math.max(0, Math.round(+s.pity || 0)); s.hpity = Math.max(0, Math.round(+s.hpity || 0));      // 2.2.4: hpity = 닫힌 가문을 연달아 못 연 모집 수 (옛 저장은 0)
   if (s.blades !== undefined) {      // 칼무덤 (blades.js): { n 뽑은 수, p 마지막 전설 뒤로 뽑은 수 } — 정수만, p 는 0 ~ 천장 − 1. 모양이 틀리면 버린다
     var bl = s.blades, bn = bl && typeof bl === 'object' && !Array.isArray(bl) ? Math.round(+bl.n) : NaN, bp = bl && typeof bl === 'object' ? Math.round(+bl.p || 0) : 0, bmax = ((DS.BLADES && DS.BLADES.pity) || 10) - 1;
@@ -448,7 +448,7 @@ DS.giftMail = function (s) {
 };
 DS.giftFresh = function (s) {      // 2.7.4: 새로 시작한 판 (화면의 「새로 시작」만 부른다 — 봇 · 시험의 DS.newSave 는 받지 않는다)
   if (!s) return false; var pm = Array.isArray(s.pmail) ? s.pmail : [], got = Array.isArray(s.gotMail) ? s.gotMail : [], add = false;
-  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from }); add = true; } });
+  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, from: g.from, nw: 1 }); add = true; } });
   if (pm.length) s.pmail = pm; return add;
 };
 DS.giftTake = function (s, id) {      // 받기: 모집권을 더하고 받은 것으로 적는다. 돌려주는 것: 받은 모집권 수

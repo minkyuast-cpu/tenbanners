@@ -671,8 +671,9 @@ DS.recruitHeat = function (s) {
 //   k 번째 뒤의 값(「다음」): 이번 모집이 반드시 가문을 연다면(천장 · DS.openOdds = 1) 그 뒤는 e − 1 로, 아니면 지금 e 그대로 셈한다 (열릴지 · 빈 가문을 채울지는 뽑아 봐야 안다)
 DS.recruitOpenN = function (s) { return (DS.closedCls ? DS.closedCls(s).length : 0) + (DS.bnEmpty ? DS.bnEmpty(s).length : 0); };      // 빈 가문 = 영웅관이 열 수 있는 닫힌 가문 + 가주가 없는 가문(영웅이 오면 곧 가주가 된다). 합일로 잠든 가문은 빼고
 DS.recruitEmp = function (s, k) { var e = DS.recruitOpenN(s); if (k > 0 && e > 0 && DS.openOdds && DS.openOdds(s) >= 1) e = Math.max(0, e - Math.min(k, 1)); return (DS.RECRUIT.emp || 1) / Math.max(1, e); };
-DS.recruitBase = function (s) { return Math.round(DS.mercCost(DS.heroTier(s)) * (DS.RECRUIT.k || 1) * DS.recruitEmp(s, 0) / 10) * 10; };      // 기본값 (열기 없이 · 빈 가문 배율은 넣고)
-DS.recruitPrice = function (s, k) { var h = DS.recruitHeat(s) + (k || 0); return Math.round(DS.mercCost(DS.heroTier(s)) * (DS.RECRUIT.k || 1) * DS.recruitEmp(s, k || 0) * (1 + DS.RECRUIT.step * h) / 10) * 10; };      // 2.2.0: 영웅 값 = 기본값 × RECRUIT.k      // k = 지금부터 몇 번째 뒤
+function rcap(v) { var c = DS.RECRUIT.cap; return c > 0 ? Math.min(c, v) : v; }      // 2.17.0: 값의 끝
+DS.recruitBase = function (s) { return rcap(Math.round(DS.mercCost(DS.heroTier(s)) * (DS.RECRUIT.k || 1) * DS.recruitEmp(s, 0) / 10) * 10); };      // 기본값 (열기 없이 · 빈 가문 배율은 넣고)
+DS.recruitPrice = function (s, k) { var h = DS.recruitHeat(s) + (k || 0); return rcap(Math.round(DS.mercCost(DS.heroTier(s)) * (DS.RECRUIT.k || 1) * DS.recruitEmp(s, k || 0) * (1 + DS.RECRUIT.step * h) / 10) * 10); };      // 2.2.0: 영웅 값 = 기본값 × RECRUIT.k      // k = 지금부터 몇 번째 뒤
 DS.recruitTotal = function (s, n) { var t = 0; for (var i = 0; i < n; i++) t += DS.recruitPrice(s, i); return t; };
 DS.recruitPaid = function (s, n) { DS.recruitHeat(s); s.rh.h = Math.min(DS.RECRUIT.max, s.rh.h + (n || 1)); };
 DS.recruitEase = function (s) { var h = DS.recruitHeat(s), e = DS.RECRUIT.ease; return h > 0 && e > 0 ? Math.ceil(h / e) : 0; };      // 기본값으로 돌아올 때까지 남은 계절

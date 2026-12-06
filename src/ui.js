@@ -799,7 +799,7 @@ function mercShop() {
       '<p class="hint sm">한 번에 한 사람. 병과는 무작위. <b class="warn">쓰러지면 잃는다</b></p>' +
       '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>' +
       '<p class="pity f26why">빈 가문 <b>' + eN + '곳</b>' + (ease > 0 ? ' · 기본값 ' + coin(base) + '까지 ' + ease + '계절' : '') + ' <button class="lnk" data-pfold="gwhy" aria-expanded="' + !!FOLD.gwhy + '">값은 어떻게 정해지나 ' + (FOLD.gwhy ? '▾' : '▸') + '</button></p>' +      // 2.6: 값 풀이는 접어 둔다
-      (FOLD.gwhy ? '<p class="gwhy">빈 가문이 많을수록 싸다. 지금 빈 가문 <b>' + eN + '곳</b>. 부를 때마다 오르고 계절마다 내려간다.' + (ease > 0 ? ' <b>기본값 ' + coin(base) + '까지 ' + ease + '계절</b>' : '') + ' 모집권은 시나리오 ' + (DS.TICKET_EVERY || 10) + '개마다, 그리고 2, 3, 4, 5, 6, 7, 9, 11, 13번을 처음 깰 때 한 장.</p>' : '') +
+      (FOLD.gwhy ? '<p class="gwhy">빈 가문이 많을수록 싸다. 지금 빈 가문 <b>' + eN + '곳</b>. 부를 때마다 오르고 계절마다 내려간다. 아무리 올라도 ' + coin(DS.RECRUIT.cap || 10000) + '을 넘지 않는다.' + (ease > 0 ? ' <b>기본값 ' + coin(base) + '까지 ' + ease + '계절</b>' : '') + ' 모집권은 시나리오 ' + (DS.TICKET_EVERY || 10) + '개마다, 그리고 2, 3, 4, 5, 6, 7, 9, 11, 13번을 처음 깰 때 한 장.</p>' : '') +
       heroRoomLine(s) +
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
@@ -1609,7 +1609,7 @@ DS.showGiftMail = function (done) {
 function giftQuiet() { var s = G.save; return !!(s && Array.isArray(s.pmail) && s.pmail.length && !G.quiet && !G.scn && !G.ending && !(G.sim && G.sim.combat) && !document.querySelector('#app .ov:not(.ghost)') && !(DS.cineBusy && DS.cineBusy()) && !!(G.zone && G.zone.town) && !coachOn()); }      // 마을에서만, 조작 안내(코치)가 떠 있지 않을 때
 function coachOn() { var k = document.querySelector('.coach'); return !!(k && !k.hidden && k.offsetParent !== null && (k.textContent || '').trim()); }
 var giftAutoN = 0;
-function giftEarly() { var s = G.save; return !!(s && s.pmail && s.pmail.every(function (m) { var g = (DS.GIFT_MAIL || []).filter(function (x) { return x.id === m.id; })[0]; return g && g.fresh; }) && !(s.cleared && s.cleared[1])); }      // 새로 시작한 판의 첫 우편은 1번을 깨고 마을에 돌아왔을 때 (도입 · 조작 안내 · 첫 걸음을 가리지 않게) — 그동안은 봉투 단추
+function giftEarly() { var s = G.save; return !!(s && s.pmail && s.pmail.every(function (m) { var g = (DS.GIFT_MAIL || []).filter(function (x) { return x.id === m.id; })[0]; return g && (g.fresh || (g.all && m.nw === 1)); }) && !(s.cleared && s.cleared[1])); }      // 2.17.0: 모든 판에 가는 선물(all)도 새 판에서는 1번을 깬 뒤에 (2.16.1 에서 도입 바로 뒤에 우편이 떠 조작 안내를 가리던 것)      // 새로 시작한 판의 첫 우편은 1번을 깨고 마을에 돌아왔을 때 (도입 · 조작 안내 · 첫 걸음을 가리지 않게) — 그동안은 봉투 단추
 DS.giftAuto = function () { if (giftAutoN > 0) return; if (giftEarly()) { setTimeout(DS.giftAuto, 4000); return; } if (!giftQuiet()) { if (G.save && G.save.pmail) setTimeout(DS.giftAuto, 2500); return; } giftAutoN = 1; DS.showGiftMail(null); };
 setInterval(function () {
   var app = document.getElementById('app'); if (!app) return;
