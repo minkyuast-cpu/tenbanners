@@ -579,10 +579,18 @@ DS.mercPower = function (ch, m) {
   return Math.round(Math.sqrt(live * (hit * reach * u.spd / 10 + sup)) * 10 * big);
 };
 // 2.2.0: 사람 하나를 굴린다 (등급은 확률표 · 맹주 자리를 이을 사람이 끝내 없을 때의 값없는 한 사람 — DS.linSucceed 의 'pull'). 저장의 천장(pity)은 건드리지 않는다
+// 2.21.0: 등급 굴림 하나 — 확률표의 합으로 나눈다 (합이 100 이 아니어도 된다). cut5 = 전설 몫에서 뺄 %p (위인이 따로 가져가는 몫 — wi.js)
+DS.gradeRoll = function (rnd, cut5) {
+  var w = [0], sum = 0, i, r, acc = 0;
+  for (i = 1; i <= 5; i++) { w[i] = Math.max(0, +DS.GRADES[i].p || 0); if (i === 5 && cut5 > 0) w[i] = Math.max(0, w[i] - cut5); sum += w[i]; }
+  if (!(sum > 0)) return 1;
+  r = rnd() * sum;
+  for (i = 5; i >= 1; i--) { acc += w[i]; if (w[i] > 0 && r < acc) return i; }
+  return 1;
+};
 DS.rollPerson = function (save, rnd, minG, type) {
   rnd = rnd || Math.random;
-  var r = rnd() * 100, g = 1, acc = 0, i;
-  for (i = 5; i >= 1; i--) { acc += DS.GRADES[i].p; if (r < acc) { g = i; break; } }
+  var g = DS.gradeRoll(rnd);
   if (minG && g < minG) g = minG;
   if (!type) { var hc = save.chars[save.hero], cls = hc ? hc.cls : 'inf'; type = DS.heroType(cls); }
   return DS.addMerc(save, type, g, 0);
@@ -631,8 +639,7 @@ DS.houseOpen = function (save, cls, m, g) {
 DS.recruitHero = function (save, rnd, opt) {
   rnd = rnd || Math.random; opt = opt || {};
   var room = DS.heroRoom(save), shut = opt.ch ? [] : DS.closedCls(save); if (!room.length && !shut.length) return null;
-  var r = rnd() * 100, g = 1, acc = 0, i;
-  for (i = 5; i >= 1; i--) { acc += DS.GRADES[i].p; if (r < acc) { g = i; break; } }
+  var g = DS.gradeRoll(rnd, opt.cut5 || 0);
   var PG = DS.PITY_G || 5;
   save.pity = (save.pity || 0) + 1;
   if (save.pity >= DS.PITY && g < PG) g = PG;

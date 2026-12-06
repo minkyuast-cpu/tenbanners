@@ -10,7 +10,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var LIST = DS.WI_LIST || [], W = DS.WI || {};
-DS.WI_P = { rate: 1, pity: 100, hi: 70, hiK: 1.15 };      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
+DS.WI_P = { rate: 5, pity: 100, hi: 70, hiK: 1.15 };      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function okId(id) { return typeof id === 'string' && own(W, id); }
 DS.wiOk = okId;
@@ -112,9 +112,10 @@ DS.recruitHero = function (save, rnd, opt) {
   if (typeof force === 'string' && !okId(force)) force = null;
   R.t++; R.p++;
   var hit = !!force || R.p >= DS.WI_P.pity || roll(R) < DS.WI_P.rate / 100;
-  if (!hit) return rh0.apply(this, arguments);
+  var oc = {}, kc; for (kc in opt) oc[kc] = opt[kc];
+  if (!hit) { oc.cut5 = DS.WI_P.rate; return rh0.call(this, save, rnd, oc); }      // 2.21.0: 위인 몫(5%)은 전설 몫(20%)에서 나온다 — 위인이 아닌 전설은 15%
   var pk = pickOf(save, R, pool(save), force);
-  if (!pk) { R.p = Math.min(R.p, DS.WI_P.pity - 1); return rh0.apply(this, arguments); }      // 자리가 없으면 다음에 (천장은 그대로 남는다)
+  if (!pk) { R.p = Math.min(R.p, DS.WI_P.pity - 1); return rh0.call(this, save, rnd, oc); }      // 자리가 없으면 다음에 (천장은 그대로 남는다)
   R.p = 0;
   var w = pk.w, o = oRec(R, w.id), r;
   if (pk.L) {      // 겹침: 각성, 그다음은 모집권 한 장

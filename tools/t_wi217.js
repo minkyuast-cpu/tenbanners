@@ -45,7 +45,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.heroHall(); });
   await sleep(500);
   c = await ev(() => { var p = document.querySelector('.wipity'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; });
-  A(/위인까지 100번/.test(c) && /1%/.test(c) && /위인 도감 0\/100/.test(c), '영웅관 shows the pity line: 「' + c + '」');
+  A(/위인까지 100번/.test(c) && /5%/.test(c) && /위인 도감 0\/100/.test(c), '영웅관 shows the pity line: 「' + c + '」');
   await shot('hall_pity');
   // 조용한 시험: 연출 없이 카드
   await ev(() => { DS.G.quiet = true; DS.wiForce = 'zhaoyun'; window.__pull('1'); DS.wiForce = null; });
@@ -90,8 +90,8 @@ module.exports = async function (page, shot, L) {
     }
     return { hit: hit, n: n, leg: leg, legN: legN, free: free };
   });
-  A(c.n >= 1000 && c.hit / c.n > 0.003 && c.hit / c.n < 0.02, 'about 1 in 100: ' + c.hit + ' of ' + c.n + ' pulls (' + (100 * c.hit / c.n).toFixed(2) + '%)');
-  A(c.legN >= 200 && c.leg / c.legN < 0.04, 'the 전설 영웅 모집권 rolls the same way: ' + c.leg + ' of ' + c.legN);
+  A(c.n >= 1000 && c.hit / c.n > 0.025 && c.hit / c.n < 0.09, '2.21.0: about 1 in 20: ' + c.hit + ' of ' + c.n + ' pulls (' + (100 * c.hit / c.n).toFixed(2) + '%)');
+  A(c.legN >= 200 && c.leg / c.legN < 0.12, 'the 전설 영웅 모집권 rolls the same way: ' + c.leg + ' of ' + c.legN);
   A(c.free === 0, 'a recruit with a fixed house (free paths) never rolls a 위인');
   // 전설 모집권 단추 + 천장
   await L.edit(page, function () { s.ltk = 1; s.wi.p = 99; });

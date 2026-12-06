@@ -197,7 +197,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var s = DS.G.save, ws = {}, k0 = DS.wkKey(); for (var i = 0; i < 400; i++) { var w = DS.wkWi(k0 + i); if (w) ws[w.id] = 1; } var n3 = DS.WI3_IDS.filter(function (id) { return ws[id]; }).length; return { n3: n3, all: Object.keys(ws).length }; });
   A(c.n3 >= 10, 'weekly 위인 can be one of the new 35 (' + c.n3 + ' of them seen in 400 weeks, ' + c.all + ' in all)');
   c = await ev(() => { var s = DS.G.save, P = DS.wiPool(s).map(function (r) { return r.w.id; }); return { n3: DS.WI3_IDS.filter(function (id) { return P.indexOf(id) >= 0; }).length, all: P.length, rate: DS.WI_P.rate, pity: DS.WI_P.pity, left: DS.wiPityLeft(s) }; });
-  A(c.rate === 1 && c.pity === 100 && c.n3 >= 30 && c.left > 0 && c.left <= 100, 'recruit: rate 1%, pity 100, and the new 35 are in the pull pool (' + JSON.stringify(c) + ')');
+  A(c.rate === 5 && c.pity === 100 && c.n3 >= 30 && c.left > 0 && c.left <= 100, 'recruit: rate 5% (2.21.0), pity 100, and the new 35 are in the pull pool (' + JSON.stringify(c) + ')');
 
   // 옛 저장
   const old = fs.readFileSync(path.join(__dirname, 'fixtures', 'v2161.json'), 'utf8');

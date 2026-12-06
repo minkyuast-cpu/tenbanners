@@ -788,6 +788,8 @@ function houseOpenShow(r, cb) {
 DS.houseOpenShow = houseOpenShow;
 // 2.7.2: 다음 모집권을 주는 시나리오 (처음 깰 때) — 없으면 0
 function tkNext(s) { for (var i = 1; i <= DS.SCENARIOS.length; i++) { var sc = DS.scn(i); if (sc && !(s.cleared && s.cleared[i]) && DS.scnTickets && DS.scnTickets(sc) > 0) return i; } return 0; }
+function wiTkPool(s) { return DS.wiPool ? DS.wiPool(s).filter(function (r) { return !(r.L && r.L.who && r.L.who.wa); }) : []; }      // 2.21.0 위인 모집권: 새로 오거나 각성할 위인만 (이미 각성한 위인은 빼서 헛장이 없게)
+function wiCan(s) { return wiTkPool(s).length > 0; }
 function mercShop() {
   var o = sheet('영웅관', function () {
     var s = G.save, cost = DS.recruitPrice(s, 0), next = DS.recruitPrice(s, 1), base = DS.recruitBase(s), eN = DS.recruitOpenN(s), html = '', why = DS.recruitWhy(s);
@@ -797,6 +799,8 @@ function mercShop() {
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '모집할 때 골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (s.ltk > 0 ? '<div class="gtk on leg">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다. 병과는 무작위</small></span></div>' +
         '<div class="gbtn one"><button class="btn gold bytk legtk" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>전설 모집권으로 모집</span><small>' + (why ? '막사 가득' : '전설 모집권 ' + s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
+      (s.wtk > 0 ? '<div class="gtk on leg wtk">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다. 누가 올지는 모른다</small></span></div>' +      // 2.21.0 위인 모집권
+        '<div class="gbtn one"><button class="btn gold bytk legtk wtkb" data-pull="wi"' + (why || !wiCan(s) ? ' disabled aria-disabled="true"' : '') + '><span>위인 모집권으로 모집</span><small>' + (why ? '막사 가득' : !wiCan(s) ? '올 위인이 없다' : '위인 모집권 ' + s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<p class="hint sm">한 번에 한 사람. 병과는 무작위. <b class="warn">쓰러지면 잃는다</b></p>' +
       '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>' +
       '<p class="pity f26why">빈 가문 <b>' + eN + '곳</b>' + (ease > 0 ? ' · 기본값 ' + coin(base) + '까지 ' + ease + '계절' : '') + ' <button class="lnk" data-pfold="gwhy" aria-expanded="' + !!FOLD.gwhy + '">값은 어떻게 정해지나 ' + (FOLD.gwhy ? '▾' : '▸') + '</button></p>' +      // 2.6: 값 풀이는 접어 둔다
@@ -805,7 +809,7 @@ function mercShop() {
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
-      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' : '') + '</div>';
+      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다. 희귀는 모집에서 나오지 않는다.</p>' : '') : '') + '</div>';      // 2.21.0
     var fl = (s.fallen || []).slice().reverse();
     if (fl.length) {
       if (DS.poleOpen && DS.poleInfo) html += '<button class="pfold polelk" data-polego="1"><b>추모 ' + fl.length + '명</b><small>마을 한가운데 ' + esc(DS.poleInfo(s).name) + '에 새겼다. 가서 읽어 주자</small><i aria-hidden="true">▸</i></button>';      // 2.6.0: 추모는 깃대에서 (stage.js)
@@ -822,7 +826,10 @@ function mercShop() {
     if (busy()) { no('전투 중', DS.townWorkWhy ? DS.townWorkWhy() : '싸우는 중에는 할 수 없다'); return; }
     var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
     var r;
-    if (leg) {      // 2.14.0 전설 영웅 모집권: 전설 등급이 꼭 온다. 값도 천장도 건드리지 않는다
+    if (leg === 'wi') {      // 2.21.0 위인 모집권: 위인이 꼭 온다. 값도 두 천장도 건드리지 않는다
+      if (!(s.wtk > 0) || !wiCan(s)) { A('cancel'); toast('지금은 올 위인이 없다'); return; } var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0; s.wtk--; A('coin'); var wl = wiTkPool(s), wpk = wl[Math.floor(Math.random() * wl.length)]; r = DS.recruitHero(s, null, { wi: wpk.w.id }); s.pity = pt1; if (R1) R1.p = wp1;
+      if (!r || !r.wi) { s.wtk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.wtk) delete s.wtk;
+    } else if (leg) {      // 2.14.0 전설 영웅 모집권: 전설 등급이 꼭 온다. 값도 천장도 건드리지 않는다
       if (!(s.ltk > 0)) return; var pt0 = s.pity; s.ltk--; A('coin'); r = DS.recruitHero(s, null, { minG: 5 }); s.pity = pt0;
       if (!r) { s.ltk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.ltk) delete s.ltk;
     } else {
@@ -844,7 +851,7 @@ function mercShop() {
   o.addEventListener('click', function (e) {
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
-    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'leg'); return; }
+    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'wi' ? 'wi' : p.dataset.pull === 'leg'); return; }
   });
   return o;
 }
@@ -1631,15 +1638,17 @@ DS.showGiftMail = function (done) {
   var s = G.save, m = s && Array.isArray(s.pmail) ? s.pmail[0] : null; if (!m) { if (done) done(); return null; }
   var o = overlay('<div class="result giftmail"><div class="gm-env" aria-hidden="true"><i class="gm-flap"></i><i class="gm-seal"></i></div><p class="eyebrow">우편 · ' + esc(m.from || '운영진') + '</p><h2>' + esc(m.t) + '</h2><p class="gm-b">' + esc(m.b) + '</p>' +
     (m.tk ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>영웅 모집권</b><span class="num">×' + m.tk + '</span></div>' : '') +
+    (m.wtk ? '<div class="gm-gift leg wtk">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>위인 모집권</b><span class="num">×' + m.wtk + '</span></div>' : '') +
     (m.ltk ? '<div class="gm-gift leg">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>전설 영웅 모집권</b><span class="num">×' + m.ltk + '</span></div>' : '') +
     (m.gold ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'gold', { size: 40 }) : '') + '<b>골드</b><span class="num">' + fmtN(m.gold) + '</span></div>' : '') +
     '<button class="btn gold wide" data-gmtake="1">받기</button></div>', 'modal center gmov');
   A('open');
   o.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gmtake]'); if (!b || b.disabled) return; b.disabled = true;
-    DS.giftGold = 0; DS.giftLtk = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0, lt = DS.giftLtk || 0; U.persist(); A('coin');
+    DS.giftGold = 0; DS.giftLtk = 0; DS.giftWtk = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0, lt = DS.giftLtk || 0, wt = DS.giftWtk || 0; U.persist(); A('coin');
     var bx = o.querySelector('.giftmail'); bx.classList.add('taken');
-    if (lt) { b.textContent = '전설 모집권 ' + lt + '장을 받았다'; toast('전설 영웅 모집권 +' + lt + '장 (지금 ' + (G.save.ltk || 0) + '장). 영웅관에서 쓴다', 3400); }
+    if (wt) { b.textContent = '위인 모집권 ' + wt + '장을 받았다'; toast('위인 모집권 +' + wt + '장 (지금 ' + (G.save.wtk || 0) + '장). 영웅관에서 쓴다', 3400); }
+    else if (lt) { b.textContent = '전설 모집권 ' + lt + '장을 받았다'; toast('전설 영웅 모집권 +' + lt + '장 (지금 ' + (G.save.ltk || 0) + '장). 영웅관에서 쓴다', 3400); }
     else if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
     else { b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000); }
     setTimeout(function () { if (o.isConnected) o.close(); }, 1200);
@@ -2105,6 +2114,7 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
     html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
+  if (s.wtk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>위인 모집권 <i class="own">×' + s.wtk + '</i></b><small>위인이 꼭 오는 모집 1회 (영웅관)</small></div></div>';      // 2.21.0
   if (s.ltk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>전설 영웅 모집권 <i class="own">×' + s.ltk + '</i></b><small>전설 등급 영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
   if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
@@ -2372,7 +2382,7 @@ function tabHelp() {
       '<b>대물림</b>: 맹주가 바뀌면 다음 맹주는 선대와의 레벨 차이 가운데 일부를 잇는다. 공훈 계급이 높을수록 많이 잇는다.' + '<table class="htab"><thead><tr><th>누가</th><th>신참</th><th>' + esc(DS.hName(DS.HVET.length - 1)) + '</th></tr></thead><tbody>' + [['맹주의 핏줄', 'kid'], ['맹주의 양자', 'adopt']].map(function (r) { var H = DS.HEIR[r[1]]; return '<tr><th>' + r[0] + '</th><td class="num">' + Math.round(H[0] * 100) + '%</td><td class="num">' + Math.round(H[1] * 100) + '%</td></tr>'; }).join('') + '</tbody></table>' + '<small>다른 가문의 가주를 맹주로 세우면 그 사람 가문의 계급으로 양자 몫을 잇는다. 막사에서 저절로 이은 이는 제 레벨 그대로다.</small>',
       '위쪽 초상: 아래 알약은 그 가문 가주의 「단과 레벨」, 오른쪽 위 표식은 <b>가문 공훈</b>이다. 갈매기 하나 숙련, 둘 고참, 셋 정예, 별 용사, 빛나는 별 불멸, 그 위로 명가, 명문, 천하명문.',
       '사람의 등급과 단은 인물 정보의 단계표에서, 가문 공훈은 가문 창 맨 위에서 본다.',
-      '전설은 모집의 ' + DS.GRADES[5].p + '%다. 안 나와도 사람은 다 귀하다.']],
+      '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 희귀는 모집에서 나오지 않는다. 안 나와도 사람은 다 귀하다.']],
     ['조작', 0, [
       '<b>화면 왼쪽 아래를 누른 채 끌면 조이스틱으로 이동</b>, <b>적을 누르면 공격</b>. 선택한 가문이 앞장서고 나머지가 따라온다. 손을 떼면 그 자리에 선다.',
       '가게, 마을 사람, 시나리오 입구, 지역 출구는 눌러도 그리로 걸어간다. PC에서는 WASD나 방향키로도 걷는다.',
