@@ -6777,3 +6777,93 @@ html body #s-game #trioplate.cn4 .tpb { visibility: hidden; }
   #cutin.n3 .ci-f { width: 70px; } #cutin.n3 .ci-f canvas { width: 86px; height: 86px; margin: 0 -8px; } #cutin .ci-pl::before { top: 16px; }
 }
 /* ════ 2.16.0 cn 끝 ════ */
+/* ════ 2.17.0 wi ════ */
+/* 위인: 등급 표 · 초상 테 (산호빛과 금) */
+html body #app#app .gbdg.g5.wi { color: #fff1e8; background: linear-gradient(180deg, #ff6f61, #c8443a); box-shadow: inset 0 0 0 1px #ffd77a; text-shadow: 0 1px 0 #6a1a14; }
+html body #app#app .gfr.wi { --gc: #ff6f61; border-color: #ff6f61; box-shadow: 0 0 0 1px #000, 0 0 0 3px rgba(255, 215, 122, .55), 0 0 10px rgba(255, 111, 97, .7); }
+html body #app#app .gfr.wi.wia { box-shadow: 0 0 0 1px #000, 0 0 0 3px #ffd77a, 0 0 14px rgba(255, 215, 122, .9); }
+html body #app#app .wipity { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 8px; margin: 4px 0 2px; }
+html body #app#app .wipity .wipt { color: #ff9a8a; font-weight: 700; }
+html body #app#app .wipity small { color: var(--dim, #a89c88); }
+/* 소환 연출 */
+html body #app#app .ov.wicutov { background: none; z-index: 60; }
+html body #app#app .ov.wicutov > .sheet { position: fixed; inset: 0; max-width: none; width: auto; height: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
+.wicut { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; cursor: pointer; user-select: none; }
+.wicut .wicbd { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(80, 40, 20, .92), rgba(8, 5, 4, .96) 70%); animation: wiFade .35s ease-out both; }
+.wicut .wiccr { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
+.wicut .wiccr i { position: absolute; left: 0; top: 0; width: 46vmax; height: 3px; transform-origin: 0 50%; transform: rotate(calc(var(--i) * 51deg + 8deg)) scaleX(0); background: linear-gradient(90deg, #fff6d0, #ffb84a 30%, rgba(255, 140, 60, 0)); box-shadow: 0 0 8px #ffb84a; animation: wiCrack .5s cubic-bezier(.2, .8, .3, 1) calc(.15s + var(--i) * .04s) both; }
+.wicut .wicray { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
+.wicut .wicray i { position: absolute; left: -9px; bottom: 0; width: 18px; height: 60vmax; transform-origin: 50% 100%; transform: rotate(calc(var(--i) * 30deg)); background: linear-gradient(0deg, rgba(255, 220, 120, .55), rgba(255, 220, 120, 0) 70%); opacity: 0; animation: wiRay 1.6s ease-out .55s both, wiSpin 14s linear .55s infinite; }
+.wicut .wicin { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: min(92vw, 420px); padding: 0 16px; text-align: center; }
+.wicut .wichd { margin: 0; font: 700 13px/1.2 var(--f-ui); letter-spacing: .3em; color: #ffd77a; text-shadow: 0 0 8px #ff8a3a; animation: wiUp .4s ease-out .5s both; }
+.wicut .wicpor { position: relative; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .65), rgba(255, 140, 60, .18) 55%, rgba(0, 0, 0, 0) 72%); animation: wiPor .6s cubic-bezier(.2, 1.4, .4, 1) .45s both; }
+.wicut .wicpor::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid rgba(255, 215, 122, .7); box-shadow: 0 0 14px rgba(255, 111, 97, .8), inset 0 0 12px rgba(255, 215, 122, .5); }
+.wicut .wicpor .spr { transform: scale(1.05); }
+.wicut .wictx { display: flex; flex-direction: column; align-items: center; gap: 3px; animation: wiUp .45s ease-out .8s both; }
+.wicut .wict { color: #ffb8a8; font: 600 13px/1.3 var(--f-ui); }
+.wicut .wicn { color: #fff6e0; font: 800 30px/1.15 var(--f-title, var(--f-ui)); text-shadow: 0 2px 0 #6a1a14, 0 0 16px rgba(255, 140, 60, .8); }
+.wicut .wicq { display: block; max-width: 34ch; margin: 4px 0 0; color: #f4ead8; font: 500 15px/1.45 var(--f-ui); quotes: '「' '」'; }
+.wicut .wics { margin: 2px 0 0; color: #d8c8a8; font-size: 12px; }
+.wicut .wictap { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 240, 220, .6); font-size: 11px; animation: wiFade .4s 1.4s both; }
+.wicut.aw .wicbd { background: radial-gradient(circle at 50% 42%, rgba(120, 90, 20, .92), rgba(8, 6, 2, .96) 70%); }
+.wicut.short .wicray i { animation-duration: 1s, 14s; }
+.wicut.calm *, .wicut.calm *::after { animation: none !important; }
+.wicut.calm .wiccr i { transform: rotate(calc(var(--i) * 51deg + 8deg)) scaleX(.55); }
+.wicut.calm .wicray i { opacity: .5; }
+@keyframes wiFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wiCrack { 0% { transform: rotate(calc(var(--i) * 51deg + 8deg)) scaleX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(calc(var(--i) * 51deg + 8deg)) scaleX(1); opacity: .35; } }
+@keyframes wiRay { from { opacity: 0; } to { opacity: .8; } }
+@keyframes wiSpin { to { rotate: 360deg; } }
+@keyframes wiPor { from { opacity: 0; transform: scale(.3); filter: brightness(4); } to { opacity: 1; transform: scale(1); filter: none; } }
+@keyframes wiUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .wicut .wicin { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 92vw; gap: 4px 18px; }
+  .wicut .wichd { flex-basis: 100%; }
+  .wicut .wicpor { width: 128px; height: 128px; }
+  .wicut .wictx { align-items: flex-start; text-align: left; max-width: 52vw; }
+  .wicut .wicn { font-size: 26px; }
+}
+/* 도감 */
+html body #app#app .wiov .widex { padding: 2px 0 6px; }
+html body #app#app .wixh { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 6px; }
+html body #app#app .wixh b { font-size: 18px; color: #ffd0c4; }
+html body #app#app .wixh small { color: var(--dim, #a89c88); }
+html body #app#app .wigh { margin: 10px 0 4px; }
+html body #app#app .wigrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+html body #app#app .wicard { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 6px 4px; border: 1px solid rgba(255, 111, 97, .35); border-radius: 8px; background: rgba(40, 24, 18, .6); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+html body #app#app .wicard b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+html body #app#app .wicard small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #ffb8a8; }
+html body #app#app .wicard .wist { font-style: normal; font-size: 10px; color: var(--dim, #a89c88); }
+html body #app#app .wicard .wipor { display: grid; place-items: center; width: 52px; height: 52px; }
+html body #app#app .wicard.st-none .wipor { filter: brightness(0) opacity(.55); }
+html body #app#app .wicard.st-dead .wipor { filter: grayscale(1) opacity(.7); }
+html body #app#app .wicard.aw { border-color: #ffd77a; box-shadow: 0 0 8px rgba(255, 215, 122, .45); }
+html body #app#app .widet { display: flex; flex-direction: column; gap: 8px; }
+html body #app#app .widh { display: flex; align-items: center; gap: 10px; }
+html body #app#app .widh > div { display: flex; flex-direction: column; min-width: 0; }
+html body #app#app .widh b { font-size: 20px; color: #fff0e0; }
+html body #app#app .widh small { color: #ffb8a8; }
+html body #app#app .widh em { font-style: normal; font-size: 11px; color: var(--dim, #a89c88); }
+html body #app#app .wipor.big { display: grid; place-items: center; width: 92px; height: 92px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 120, .35), rgba(0, 0, 0, 0) 70%); }
+html body #app#app .wiq { display: block; margin: 0; padding: 6px 10px; border-left: 3px solid #ff6f61; color: #f4ead8; quotes: '「' '」'; }
+html body #app#app .wisk, html body #app#app .wian, html body #app#app .wiend { padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .25); }
+html body #app#app .wisk small, html body #app#app .wian small, html body #app#app .wiend small { display: block; color: var(--dim, #a89c88); font-size: 11px; }
+html body #app#app .wisk b { color: #ffd77a; }
+html body #app#app .wisk p, html body #app#app .wian p, html body #app#app .wiend p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; }
+html body #app#app .wisk.aw { opacity: .7; } html body #app#app .wisk.aw.on { opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 215, 122, .5); }
+html body #app#app .wicon b { color: #9ab4d8; }
+html body #app#app .wiback { align-self: flex-start; margin: 0 0 6px; }
+/* 박물관 · 위인의 방 */
+html body #app#app .wimus { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+html body #app#app .wimc { display: flex; gap: 8px; align-items: flex-start; min-width: 0; padding: 8px; border-radius: 8px; background: rgba(40, 24, 18, .55); border: 1px solid rgba(255, 111, 97, .3); }
+html body #app#app .wimc.aw { border-color: #ffd77a; }
+html body #app#app .wimc > div { display: flex; flex-direction: column; min-width: 0; }
+html body #app#app .wimc small { color: #ffb8a8; font-size: 10px; }
+html body #app#app .wimc b { font-size: 14px; }
+html body #app#app .wimc em { font-style: normal; font-size: 10px; color: var(--dim, #a89c88); }
+html body #app#app .wimc q { margin-top: 3px; font-size: 11px; line-height: 1.4; quotes: '「' '」'; overflow-wrap: anywhere; }
+html body #app#app .wimc .wiep { font-style: normal; font-size: 10px; color: var(--dim, #a89c88); }
+html body #app#app .wimc.st-dead { background: rgba(24, 22, 26, .6); border-color: rgba(168, 156, 136, .35); }
+html body #app#app .wimc.st-dead .musface { filter: grayscale(1) brightness(.85); }
+html body #app#app .wimc.st-dead small::after { content: ' · 떠났다'; color: var(--dim, #a89c88); }
+/* ════ 2.17.0 wi 끝 ════ */

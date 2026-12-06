@@ -735,6 +735,7 @@ function showPull(list, cb, notes) {      // 2.2.0: notes[i] = 카드 밑 한 �
   } else done();
   o.onclose = function () { timers.forEach(clearTimeout); if (cb) cb(); };
 }
+U.showPull = showPull;      // 2.17.0 위인 (wi_ui.js)
 // 목록 위 한 줄 문법 (막사·가방 같은 자리): 정렬 seg · 거르기 chip · 고르기 줄
 function listTools(sortBtns, chips, selLine) {
   return '<div class="ltools"><div class="lt1"><span>정렬</span><div class="seg" role="group" aria-label="정렬">' + sortBtns + '</div></div>' + (chips ? '<nav class="chips2 lt2" aria-label="필터">' + chips + '</nav>' : '') + '<p class="lt3">' + selLine + '</p></div>';
@@ -802,6 +803,7 @@ function mercShop() {
       (FOLD.gwhy ? '<p class="gwhy">빈 가문이 많을수록 싸다. 지금 빈 가문 <b>' + eN + '곳</b>. 부를 때마다 오르고 계절마다 내려간다.' + (ease > 0 ? ' <b>기본값 ' + coin(base) + '까지 ' + ease + '계절</b>' : '') + ' 모집권은 시나리오 ' + (DS.TICKET_EVERY || 10) + '개마다, 그리고 2, 3, 4, 5, 6, 7, 9, 11, 13번을 처음 깰 때 한 장.</p>' : '') +
       heroRoomLine(s) +
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
+      (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
       (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' : '') + '</div>';
     var fl = (s.fallen || []).slice().reverse();
@@ -828,6 +830,7 @@ function mercShop() {
     if (!byT) DS.recruitPaid(s, 1);      // r35: 골드로 부르면 다음 값이 오른다 (모집권은 그대로)
     r = DS.recruitHero(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
     }
+    if (r.wi && DS.wiPullShow) { DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw(); DS.wiPullShow(r, function () { if (o.isConnected) o.draw(); }); return; }      // 2.17.0 위인: 소환 연출 → 카드
     r.m.nf = 1;      // 4.0.6: 찾아온 사람은 이름을 한 번 무료로 정한다
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : r.role === 'bear' ? crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(DS.CLASSES[r.ch.cls].name) + ', 같은 병과 가주가 떠나면 잇는다</small>';
     DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();

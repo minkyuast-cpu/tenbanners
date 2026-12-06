@@ -248,7 +248,7 @@ var DKZ = {
 DS.ART_ZV = DS.ART_ZV || {}; DS.ART_ZV.darkKnight = { styx: 1, nether: 1, blood: 1, lava: 1 };
 function specOf0(name, palKey, dress) {
   var o = dress && DS.dressParse ? DS.dressParse(dress) : {}, m, look;
-  var base = { age: o.g || '', sx: o.x || '', faded: !!o.f, w: o.w ? DS.artWDesc(o.w) : null, a: o.a ? aDesc(o.a) : null };
+  var base = { age: o.g || '', sx: o.x || '', faded: !!o.f, w: o.w ? DS.artWDesc(o.w) : null, a: o.a ? aDesc(o.a) : null, wi: o.wi || '', wa: o.wa ? 1 : 0 };
   if ((m = /^([a-z]+)_(\d+)$/.exec(name))) {
     var cls = m[1], t = +m[2];
     look = (DS.LOOKP && DS.LOOKP[name]) || HUM[name];

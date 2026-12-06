@@ -2421,6 +2421,7 @@ function dieAge(u, rec) { var age = ''; try { var dr = DS.unitDress ? DS.unitDre
 function keepLW(u, rec) {
   if (rec && rec.lw) return rec.lw;
   var lw = ''; try { var ck = rec && rec.cast; lw = ck && DS.CAST_LAST && DS.CAST_LAST[ck] || ''; } catch (x) { lw = ''; }      // r24: 아홉(그 집을 이은 이도)의 마지막 한마디
+  if (!lw && DS.wiLW) { try { lw = DS.wiLW(u, rec) || ''; } catch (x) { lw = ''; } }      // 2.17.0 위인의 마지막 말
   if (!lw) { try { lw = lastWords(u, rec, dieAge(u, rec)); } catch (x) { lw = ''; } }      // r30: 그 밖의 모두 — 성격·가족·가문에 맞춘 한마디
   lw = Array.from(String(lw || '')).slice(0, 24).join('');
   try {
