@@ -362,6 +362,7 @@ function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + '
 function webOn() { return !!(CH.mock || (DS.OnlineBE && DS.OnlineBE.name === 'firebase')); }
 function sprOf(e, px) {
   var Ui = U(), s = G().save;
+  if (e.lk && DS.SPR && DS.SPR[e.lk[0]]) return Ui.sprTag(e.lk[0], e.lk[1] || '', px * (e.lk[2] || 1));      // 2.27.0 전당 챔프: 굳힌 모습
   if (e.champ) return Ui.sprTag(DS.lookName(e.champ.cls, e.champ.tier), '', px);
   if (e.key === 'h') return Ui.charSpr(heroOf(s), px);
   if (e.seat === 'bear') return Ui.charSpr(e.ch, px, null, e.m);
@@ -378,10 +379,11 @@ function crestOf(e, sz) {
 }
 function gradeCol(g) { return DS.gradeCol ? DS.gradeCol(g) : (DS.GRADES[g] || {}).col || '#a9a59b'; }      // 2.6.0: 등급색의 출처는 DS.GRADES 하나
 function entry(key) {
+  if (ST && ST.ext && own(ST.ext, key)) return ST.ext[key];      // 2.27.0 전당 결투: 밖에서 건넨 두 사람
   if (key && key.indexOf('c:') === 0) { var r = (CH.list || []).filter(function (x) { return 'c:' + x.id === key; })[0]; return r ? { key: key, champ: r, name: r.name, house: r.house, place: '다른 맹주 · ' + r.tier + '단', g: r.g, pow: r.pow, rec: null } : null; }
   return (ST.roster || []).filter(function (e) { return e.key === key; })[0] || null;
 }
-function specFor(key) { if (key && key.indexOf('c:') === 0) { var e = entry(key); return e ? DS.arenaChampSpec(e.champ) : null; } return specOf(G().save, key); }
+function specFor(key) { if (ST && ST.ext && own(ST.ext, key)) return clone(ST.ext[key].spec); if (key && key.indexOf('c:') === 0) { var e = entry(key); return e ? DS.arenaChampSpec(e.champ) : null; } return specOf(G().save, key); }
 
 DS.arenaCan = function () {
   var g = G(); if (!g || !g.save || !g.sim || !g.zone) return '아직 갈 수 없다';
@@ -409,12 +411,15 @@ DS.arenaClose = function () { if (ST && ST.ov && ST.ov.close) { A('close'); ST.o
 function closeUp() {
   if (!ST) return;
   stopLoop();
+  if (ST.hall && !ST.hallRes && ST.D) { try { ST.D.run(); hallSettle(ST.D); } catch (x) { if (DS.DEBUG) throw x; } }      // 2.27.0: 싸우다 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다)
+  var hallAfter = ST.hall && ST.hall.after;
   if (ST.T && ST.M && !ST.M.w && ST.D && ST.bet && ST.bet.locked) { try { ST.D.run(); var D = ST.D; tResolve(ST.M, (D.win === 'arA' ? D.A : D.B).arKey); } catch (x) {} }      // 싸우다 닫으면 그 판은 끝까지 돌려 배팅을 정산한다 (닫아서 돌려받는 길은 없다)
   var g = G();
   if (ST.viewOff && g.view) delete g.view.frame;
   g.last = performance.now();
   try { if (DS.Audio && g.zone) DS.Audio.bgm(DS.Audio.zoneTrack ? DS.Audio.zoneTrack(g.zone) : 'town'); } catch (x) {}
   ST = null;
+  if (hallAfter) { try { hallAfter(); } catch (x) { if (DS.DEBUG) throw x; } }
 }
 function stopLoop() { if (ST && ST.raf) { cancelAnimationFrame(ST.raf); ST.raf = 0; } if (ST) { clearTimeout(ST.tm); clearTimeout(ST.tm2); } }
 
@@ -459,7 +464,7 @@ function fightHtml() {
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
-    '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy" data-ar="spd"><b>' + ST.spd + '×</b><small>속도</small></button>' + (ST.T ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
+    '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy" data-ar="spd"><b>' + ST.spd + '×</b><small>속도</small></button>' + (ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
     introHtml(a, b) + '<div class="ar-res" hidden></div></div>';
 }
 function card(e, i) {
@@ -469,13 +474,14 @@ function card(e, i) {
 }
 function introHtml(a, b) {
   return '<div class="ar-intro" data-ar="skip">' + (ST.T && ST.M ? '<p class="ar-itag">' + LT.title + ' · ' + DS.tourneyRoundName(ST.T, ST.M.r) + (ST.M.r < ST.T.R.length - 1 ? ' ' + (ST.M.i + 1) + '경기' : '') + '</p>' : '') +
-    card(a, 0) + '<i class="ar-ivs">VS</i>' + card(b, 1) + '<b class="ar-go">대결!</b>' + (b.champ ? '<p class="ar-inote">' + L.champ + '</p>' : '') + (ST.T && ST.bet && ST.bet.locked ? '<p class="ar-inote">' + betLine(ST.bet) + '</p>' : '') + '</div>';
+    card(a, 0) + '<i class="ar-ivs">VS</i>' + card(b, 1) + '<b class="ar-go">대결!</b>' + (ST.hall ? '<p class="ar-inote">' + esc(ST.hall.note || '') + '</p>' : b.champ ? '<p class="ar-inote">' + L.champ + '</p>' : '') + (ST.T && ST.bet && ST.bet.locked ? '<p class="ar-inote">' + betLine(ST.bet) + '</p>' : '') + '</div>';
 }
 
 function onClick(ev) {
   var t = ev.target.closest('[data-ar]'); if (!t || !ST) return;
   var k = t.dataset.ar;
   if (k === 'x') { DS.arenaClose(); return; }
+  if (k === 'tskip' && ST.hall) { var Dh = ST.D; if (!Dh || ST.phase === 'ko' || ST.phase === 'done') return; A('tap'); if (ST.phase === 'intro') begin(); Dh.run(); Dh.sim.drain(); return; }      // 2.27.0 전당 결투: 결과만
   if (k === 'mode' || k.charAt(0) === 't' && k !== 'tab') { if (tClick(k, t)) return; }
   if (k === 'slot') { ST.slot = +t.dataset.s; if (ST.slot === 0 && ST.tab === 'champ') ST.tab = 'own'; A('tap'); draw(); return; }
   if (k === 'tab') { ST.tab = t.dataset.t; if (ST.tab === 'champ') ST.slot = 1; A('tap'); if (ST.tab === 'champ' && CH.state === 'err') CH.state = 'idle'; draw(); return; }
@@ -577,7 +583,8 @@ function finish() {
   var cvs = ST.root.querySelector('.ar-cv'); if (cvs && !U().calm()) cvs.classList.add('ko');
   // 재미 기록 (저장에 남는 유일한 것). 다른 맹주는 기록에 이름을 남기지 않는다 — 내 쪽 승패와 「다른 맹주 상대」 합만
   var wk = win.arKey, lk = lose.arKey, champ = wk.indexOf('c:') === 0 ? 'lose' : lk.indexOf('c:') === 0 ? 'win' : null;
-  if (ST.T) tResolve(ST.M, wk);      // 무술대회: 대진표와 배팅만 (1:1 재미 기록에는 넣지 않는다)
+  if (ST.hall) hallSettle(D);      // 2.27.0 전당 결투: 전당 기록만 (연무장 재미 기록에는 넣지 않는다)
+  else if (ST.T) tResolve(ST.M, wk);      // 무술대회: 대진표와 배팅만 (1:1 재미 기록에는 넣지 않는다)
   else try { recAdd(s, wk, lk, champ); U().persist(); } catch (x) {}
   ST.res = { win: win, lose: lose, how: D.how, t: D.t, dmg: D.dmg, ults: D.ults };
   castSay(ST.T && ST.lastR && ST.lastR.m === ST.M && ST.lastR.cast ? ST.lastR.cast : sayIn(L.duel, D.how === 'ko' ? 'ko' : 'time', { w: nameOf(win), l: nameOf(lose) }));
@@ -588,6 +595,7 @@ function result() {
   var R = ST.res, s = G().save, el = ST.root.querySelector('.ar-res'); if (!el) return;
   ST.phase = 'done';
   if (ST.T) { tResult(el, R); return; }
+  if (ST.hall) { hallResult(el, R); return; }
   var we = entry(R.win.arKey), le = entry(R.lose.arKey), rw = R.win.arKey.charAt(0) !== 'c' ? recOf(s, R.win.arKey) : null;
   var ko = ST.root.querySelector('.ar-ko'); if (ko) ko.hidden = true;
   function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + '</span></li>'; }
@@ -598,6 +606,38 @@ function result() {
     '<p class="ar-rnote">승부는 기록에만 남는다. 다친 이도 얻은 것도 없다. 자존심만 빼고.</p>' +
     '<div class="ar-rbtn"><button class="btn gold" data-ar="again">다시</button><button class="btn" data-ar="other">다른 대결</button><button class="btn" data-ar="x">나가기</button></div></div>';
   U().hydrate(el); el.hidden = false; void el.offsetWidth; el.classList.add('on'); A('win');
+}
+
+// ───────── 2.27.0 전설의 전당 결투: 밖(hall.js)에서 두 사람을 건네받아 이 화면으로 한 판 ─────────
+//   o = { a: 내 쪽 { key:'x:a', name, house, place, g, pow, champ, lk, spec }, b: 상대 쪽, note: 소개 카드 한 줄, onDone(res{win}) → 결과 정보, line(정보) → 결과 카드 한 줄, back: 단추 글, after() }
+DS.arenaHallDuel = function (o) {
+  var why = DS.arenaCan(); if (why) { if (U()) U().toast(why); return null; }
+  if (ST && ST.ov && ST.ov.isConnected) DS.arenaClose();
+  var g = G();
+  ST = { scr: 'fight', mode: 'duel', tab: 'own', slot: 1, hall: o, ext: { 'x:a': o.a, 'x:b': o.b }, sel: ['x:a', 'x:b'], roster: [], spd: 1, pause: false, raf: 0 };
+  var ov = U().overlay('<div class="ar-root"></div>', 'arena arhall');
+  ST.ov = ov; ST.root = ov.querySelector('.ar-root');
+  if (g.view && !own(g.view, 'frame')) { g.view.frame = function () {}; ST.viewOff = true; }
+  ov.onclose = closeUp;
+  ST.root.addEventListener('click', onClick);
+  start();
+  return ov;
+};
+function hallSettle(D) {
+  if (!ST || !ST.hall || ST.hallRes) return;
+  var r = null; try { r = ST.hall.onDone({ win: D.win === 'arA', how: D.how, t: D.t }); } catch (x) { if (DS.DEBUG) throw x; }
+  ST.hallRes = r || { win: D.win === 'arA', off: false };
+}
+function hallResult(el, R) {
+  var o = ST.hall, info = ST.hallRes || {}, me = entry('x:a'), th = entry('x:b'), won = R.win === ST.D.A;
+  var ko = ST.root.querySelector('.ar-ko'); if (ko) ko.hidden = true;
+  function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + '</span></li>'; }
+  var we = won ? me : th;
+  el.innerHTML = '<div class="ar-rcard ' + (won ? 'hlwin' : 'hllose') + '"><small class="ar-rk">' + (R.how === 'ko' ? '쓰러뜨려 끝났다' : '판정으로 끝났다') + '</small><span class="ar-rsp">' + sprOf(we, 4) + '</span><span class="ar-rcr">' + crestOf(we, 28) + '</span>' +
+    '<h2>' + (won ? '승리' : '패배') + '</h2><p class="ar-rsub">' + esc(we.name) + ' 승 · ' + esc(o.line ? o.line(info) : '') + '</p>' +
+    '<ul class="ar-rl">' + line(ST.D.A, me) + line(ST.D.B, th) + '<li class="ar-rt"><span>걸린 시간</span><b class="num">' + mmss(R.t) + '</b></li></ul>' +
+    '<div class="ar-rbtn one"><button class="btn gold" data-ar="x">' + esc(o.back || '나가기') + '</button></div></div>';
+  U().hydrate(el); el.hidden = false; void el.offsetWidth; el.classList.add('on'); A(won ? 'win' : 'cancel');
 }
 
 // ───────── r43 천하제일 무술대회 화면: 참가자 → 대진표(배팅) → 경기(관람 · 결과만) → 시상 ─────────
@@ -645,7 +685,7 @@ function say(kind, m) {
 }
 function modeHtml() {
   var t = ST.mode === 'tour';
-  return '<nav class="ar-mode" role="tablist"><button data-ar="mode" data-m="duel"' + (t ? '' : ' aria-selected="true"') + '>' + LT.duel + '</button><button data-ar="mode" data-m="tour"' + (t ? ' aria-selected="true"' : '') + '><i>天</i>' + LT.title + '</button></nav>';
+  return '<nav class="ar-mode" role="tablist"><button data-ar="mode" data-m="duel"' + (t ? '' : ' aria-selected="true"') + '>' + LT.duel + '</button><button data-ar="mode" data-m="tour"' + (t ? ' aria-selected="true"' : '') + '><i>天</i>' + LT.title + '</button>' + (DS.hallOpen ? '<button data-ar="mode" data-m="hall"><i>殿</i>전설의 전당</button>' : '') + '</nav>';
 }
 function isChamp(e) { return !!(e && e.champ); }
 function pool() {
@@ -822,7 +862,7 @@ function tResult(el, R) {
 }
 function tClick(k, t) {
   var s = G().save, ts = ST.ts;
-  if (k === 'mode') { var m = t.dataset.m; if (m === (ST.mode || 'duel')) return true; A('tap'); stopLoop(); if (m === 'tour') tSetup(); else { ST.mode = 'duel'; ST.scr = 'pick'; ST.T = null; ST.roster = DS.arenaRoster(s); } draw(); return true; }
+  if (k === 'mode') { var m = t.dataset.m; if (m === 'hall') { A('tap'); DS.arenaClose(); DS.hallOpen(); return true; } if (m === (ST.mode || 'duel')) return true; A('tap'); stopLoop(); if (m === 'tour') tSetup(); else { ST.mode = 'duel'; ST.scr = 'pick'; ST.T = null; ST.roster = DS.arenaRoster(s); } draw(); return true; }
   if (k === 'tauto') { ts.auto = t.dataset.v === '1'; if (ts.auto) ts.keys = autoKeys(); A('tap'); draw(); return true; }
   if (k === 'tent') { var key = t.dataset.k, i = ts.keys.indexOf(key); ts.auto = false; if (i >= 0) ts.keys.splice(i, 1); else if (ts.keys.length < TN.max) ts.keys.push(key); else { A('deny'); U().toast('16명까지 나간다'); return true; } A('tap'); draw(); return true; }
   if (k === 'tmix') { ts.keys = shuffle(ts.keys); A('tap'); draw(); return true; }

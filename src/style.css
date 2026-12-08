@@ -7020,3 +7020,102 @@ html body #app#app .ov .plinks.plinks:has(> .plk:nth-child(9):last-child) { grid
 html body #app#app .ov .plinks.plinks > .plk { min-width: 0; min-height: 52px; padding: 6px 4px; }
 html body #app#app .ov .plinks.plinks > .plk b, html body #app#app .ov .plinks.plinks > .plk small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html body #app#app .ov.dxhall .dxp-wi .wixh { align-items: flex-start; margin: 2px 0 4px; }
+/* ═════ 2.27.0 전설의 전당 (hall.js) ═════ */
+html body #app#app .hallov .hlnote { margin: 4px 0 8px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+html body #app#app .hlst { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border: 1px solid rgba(240, 182, 74, .45); border-radius: 12px; background: radial-gradient(120% 90% at 20% 0%, rgba(240, 182, 74, .18), transparent 60%), var(--ink2); }
+html body #app#app .hlped { position: relative; display: grid; place-items: end center; height: 104px; }
+html body #app#app .hlspr { position: relative; z-index: 1; display: grid; place-items: end center; margin-bottom: 14px; filter: drop-shadow(0 0 8px rgba(255, 214, 120, .35)); }
+html body #app#app .hlbase { position: absolute; bottom: 0; left: 8px; right: 8px; height: 18px; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #d9cdb4, #8f846f); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), 0 3px 0 #4a4436; }
+html body #app#app .hlinfo { display: grid; gap: 4px; min-width: 0; }
+html body #app#app .hlk { color: var(--mute); font-size: 12px; }
+html body #app#app .hlnm { display: flex; align-items: center; gap: 6px; font-size: 18px; color: #ffe3a3; min-width: 0; overflow-wrap: anywhere; }
+html body #app#app .hlcr { flex: none; display: inline-grid; }
+html body #app#app .hlpw { color: var(--bone); font-size: 13px; }
+html body #app#app .hlpw b { color: var(--ember); }
+html body #app#app .hlrec { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--mute); }
+html body #app#app .hlrec i { font-style: normal; } html body #app#app .hlrec b { color: var(--bone); }
+html body #app#app .hlbtns { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; flex-wrap: wrap; }
+html body #app#app .hlhint { color: var(--mute); font-size: 12px; }
+html body #app#app .hlempty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 16px 12px; border: 1px dashed rgba(240, 182, 74, .45); border-radius: 12px; }
+html body #app#app .hlempty b { color: var(--bone); font-size: 15px; } html body #app#app .hlempty small { color: var(--mute); font-size: 13px; line-height: 1.5; }
+html body #app#app .hlcode { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ink2); }
+html body #app#app .hlc { font-size: 26px; letter-spacing: .18em; color: #ffe3a3; user-select: all; -webkit-user-select: all; }
+html body #app#app .hladd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
+html body #app#app .hlin { min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); color: var(--bone); font: inherit; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; }
+html body #app#app .hlin::placeholder { letter-spacing: 0; text-transform: none; color: var(--mute); }
+html body #app#app .hladd .btn { min-height: 44px; }
+html body #app#app .hlfr, html body #app#app .hlnews, html body #app#app .hlpick { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+html body #app#app .hlrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ink2); text-align: left; color: var(--bone); }
+html body #app#app .hlsp { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; }
+html body #app#app .hlq { font-style: normal; color: var(--mute); font-size: 20px; }
+html body #app#app .hltx { display: grid; gap: 2px; min-width: 0; }
+html body #app#app .hltx b { font-size: 14px; overflow-wrap: anywhere; } html body #app#app .hltx small { color: var(--mute); font-size: 12px; line-height: 1.4; }
+html body #app#app .hlsub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+html body #app#app .hltag { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid; }
+html body #app#app .hltag.off { color: #ffd27a; border-color: rgba(255, 210, 122, .6); } html body #app#app .hltag.pr { color: var(--mute); border-color: var(--line); }
+html body #app#app .hlact { display: grid; gap: 4px; justify-items: end; }
+html body #app#app .hlx { min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--mute); font-size: 12px; }
+html body #app#app .hlnw { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--ink2); border: 1px solid transparent; }
+html body #app#app .hlnw.nw { border-color: rgba(240, 182, 74, .5); }
+html body #app#app .hlnw i, html body #app#app .hlaway i { font-style: normal; padding: 0 4px; border-radius: 4px; font-size: 12px; }
+html body #app#app i.good { color: #0e1a10; background: #8fd18a; } html body #app#app i.bad { color: #fff; background: #c4473c; }
+html body #app#app .hlpk { min-height: 60px; }
+html body #app#app .hlcost { display: grid; justify-items: end; color: var(--ember); font-size: 14px; } html body #app#app .hlcost small { color: var(--mute); font-size: 11px; }
+html body #app#app .hlcost.poor { color: #e0786e; }
+html body #app#app .hlwi { font-style: normal; font-size: 11px; color: #fff; background: var(--wi, #ff6f61); padding: 0 5px; border-radius: 4px; vertical-align: 1px; }
+html body #app#app .hlsay { display: grid; gap: 2px; margin: 6px 0 0; padding: 8px 10px; border-left: 3px solid var(--ember); background: rgba(240, 182, 74, .08); color: var(--bone); font-size: 13px; line-height: 1.5; text-align: left; }
+html body #app#app .hlsay b { color: var(--ember); font-size: 12px; }
+html body #app#app .hlbtn2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; width: 100%; }
+html body #app#app .hlbtn2 .btn { min-height: 46px; }
+html body #app#app .hlaway { text-align: left; justify-items: stretch; }
+html body #app#app .hlaway h2 { text-align: center; }
+html body #app#app .hlsum { text-align: center; color: var(--mute); font-size: 13px; }
+html body #app#app .hlsum b { color: var(--bone); }
+/* 헌액식 */
+html body #app#app .ov.hlcov { align-items: center; justify-content: center; background: radial-gradient(90% 60% at 50% 38%, rgba(70, 48, 14, .9), rgba(4, 3, 8, .97) 70%); }
+html body #app#app .ov.hlcov > .sheet { background: transparent; border: 0; box-shadow: none; max-height: 100%; height: 100%; border-radius: 0; overflow-y: auto; justify-content: center; animation: none; }
+html body #app#app .hlcine { position: relative; display: grid; gap: 10px; justify-items: center; text-align: center; padding: 24px var(--gut-r) calc(24px + env(safe-area-inset-bottom, 0px)) var(--gut-l); max-width: 420px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+html body #app#app .hlrays { position: absolute; left: 50%; top: 120px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .13) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%); mask: radial-gradient(circle, #000 20%, transparent 65%); animation: hlSpin 26s linear infinite; }
+html body #app#app .hltag2, html body #app#app .hltag3 { position: relative; margin: 0; font-family: var(--f-11); font-size: 13px; letter-spacing: .4em; color: #f3d58a; }
+html body #app#app .hlped2 { position: relative; width: 200px; height: 230px; display: grid; place-items: end center; }
+html body #app#app .hlspr2 { position: relative; z-index: 1; margin-bottom: 30px; filter: drop-shadow(0 0 14px rgba(255, 214, 120, .55)); animation: hlRise 1.2s cubic-bezier(.2, .8, .3, 1) .5s both; }
+html body #app#app .hlbase2 { position: absolute; bottom: 0; left: 26px; right: 26px; height: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #efe3c6, #9a8d73); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .22), 0 5px 0 #4a4436, 0 10px 30px rgba(0, 0, 0, .6); }
+html body #app#app .hlcloth { position: absolute; z-index: 2; left: 30px; right: 30px; top: 0; bottom: 30px; border-radius: 40% 40% 8px 8px; background: linear-gradient(90deg, #5a1414, #9e2a22 30%, #6d1a17 55%, #a3322a 80%, #5a1414); box-shadow: inset 0 -10px 18px rgba(0, 0, 0, .45); transform-origin: 50% 0; animation: hlCloth 1s cubic-bezier(.6, 0, .4, 1) .3s both; }
+html body #app#app .hldust { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(2px 2px at 20% 30%, #ffe9a8, transparent), radial-gradient(2px 2px at 70% 20%, #ffe9a8, transparent), radial-gradient(1.5px 1.5px at 40% 60%, #fff3c4, transparent), radial-gradient(2px 2px at 85% 55%, #ffe9a8, transparent), radial-gradient(1.5px 1.5px at 30% 80%, #fff3c4, transparent), radial-gradient(2px 2px at 60% 75%, #ffe9a8, transparent); animation: hlDust 2.4s ease-out 1s both; }
+html body #app#app .hlnm2 { position: relative; margin: 6px 0 0; font-family: var(--f-14, inherit); font-size: 30px; line-height: 1.2; color: #ffe3a3; text-shadow: 0 2px 0 #4a3510, 0 0 18px rgba(255, 200, 90, .45); }
+html body #app#app .hlnm2 span { display: inline-block; animation: hlCarve .45s ease-out both; animation-delay: calc(1.4s + var(--i) * .12s); }
+html body #app#app .hlsub2 { position: relative; margin: 0; color: var(--bone); font-size: 13px; animation: hlFade .5s ease-out 1.9s both; }
+html body #app#app .hldone { position: relative; margin: 0; color: #f3d58a; font-size: 15px; animation: hlFade .5s ease-out 2.1s both; }
+html body #app#app .hlcine .hlsay, html body #app#app .hlcine .btn { position: relative; animation: hlFade .5s ease-out 2.3s both; width: 100%; }
+html body #app#app .hlcine.calm *, html body #app#app .hlletter.calm * { animation: none !important; }
+html body #app#app .hlcine.calm .hlcloth { display: none; }
+@keyframes hlSpin { to { transform: rotate(360deg); } }
+@keyframes hlCloth { 0% { transform: scaleY(1); opacity: 1; } 70% { opacity: 1; } 100% { transform: scaleY(0) translateY(-40px); opacity: 0; } }
+@keyframes hlRise { from { transform: translateY(18px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hlDust { from { transform: translateY(10px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-50px); opacity: 0; } }
+@keyframes hlCarve { from { transform: translateY(-8px) scale(1.4); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes hlFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* 도전장 */
+html body #app#app .ov.hllov { align-items: center; justify-content: center; padding: 12px var(--gut-r) 12px var(--gut-l); background: rgba(4, 3, 8, .86); }
+html body #app#app .ov.hllov > .sheet { background: transparent; border: 0; box-shadow: none; max-width: 420px; max-height: 96%; overflow-y: auto; border-radius: 0; animation: none; }
+html body #app#app .hlletter { display: grid; gap: 12px; }
+html body #app#app .hlscroll { position: relative; display: grid; transform-origin: 50% 0; animation: hlUnroll .6s cubic-bezier(.3, .9, .3, 1) both; }
+html body #app#app .hlrod { display: block; height: 16px; margin: 0 -8px; border-radius: 8px; background: linear-gradient(180deg, #8b5a2b, #4b2e14); box-shadow: 0 3px 6px rgba(0, 0, 0, .5); }
+html body #app#app .hlpaper { display: grid; gap: 10px; justify-items: center; padding: 16px 14px; background: linear-gradient(180deg, #efe1bd, #e2cf9f); color: #3a2a14; box-shadow: inset 0 0 30px rgba(120, 80, 20, .25); text-align: center; }
+html body #app#app .hlpaper .hltag3 { color: #7a1f16; font-size: 20px; letter-spacing: .5em; }
+html body #app#app .hlvs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; width: 100%; }
+html body #app#app .hlside { display: grid; gap: 2px; justify-items: center; min-width: 0; }
+html body #app#app .hlside b { font-size: 15px; color: #2a1a08; overflow-wrap: anywhere; } html body #app#app .hlside small { font-size: 12px; color: #6a5434; }
+html body #app#app .hlside.L { animation: hlInL .5s ease-out .35s both; } html body #app#app .hlside.R { animation: hlInR .5s ease-out .35s both; }
+html body #app#app .hlsp2 { display: grid; place-items: end center; min-height: 56px; }
+html body #app#app .hlvsx { font-style: normal; font-family: var(--f-11); font-size: 26px; color: #a3261c; text-shadow: 0 2px 0 rgba(0, 0, 0, .2); animation: hlStamp .4s cubic-bezier(.2, 1.6, .4, 1) .8s both; }
+html body #app#app .hlrule { margin: 0; font-size: 13px; line-height: 1.5; padding: 6px 8px; border-radius: 6px; }
+html body #app#app .hlrule.off { color: #6b1a12; background: rgba(163, 38, 28, .12); } html body #app#app .hlrule.pr { color: #5a4a30; background: rgba(90, 74, 48, .1); }
+html body #app#app .hlpaper .hlsay { background: rgba(122, 31, 22, .08); border-left-color: #7a1f16; color: #3a2a14; width: 100%; box-sizing: border-box; }
+html body #app#app .hlpaper .hlsay b { color: #7a1f16; }
+@keyframes hlUnroll { from { transform: scaleY(.08); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes hlInL { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hlInR { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hlStamp { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 결투 결과 */
+html body #app#app .ar-rcard.hlwin h2 { color: #ffe3a3; } html body #app#app .ar-rcard.hllose h2 { color: #e0786e; }

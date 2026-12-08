@@ -1,0 +1,494 @@
+// 2.27.0 「전설의 전당」 (첫 판): 내 챔프 하나를 전당에 올리고(헌액), 친구 코드로 친구를 찾아 그 챔프와 1:1 로 겨룬다.
+//   · 헌액: 맹주나 가주 한 사람을 그 순간 그대로 굳혀 올린다 (병과 · 단 · 레벨 · 능력치 · 기술 · 필살기 · 장비 · 모습). 칸은 하나. 다시 올리는 건 7일에 한 번. 헌액금 = 단 × 1000 골드.
+//     굳힌 챔프는 그 사람이 나중에 죽어도 전당에 남는다.
+//   · 친구: 친구 코드(6글자)로 찾는다. 코드는 계정 번호에서 정해진다 (바뀌지 않는다). 친구는 20명까지.
+//   · 결투: 내 챔프 대 친구의 챔프. 연무장 엔진(DS.arenaDuel) 그대로 · 상대가 꺼져 있어도 그 챔프를 AI 가 움직인다 (비동기).
+//     전투력이 비슷하면(약한 쪽이 강한 쪽의 80% 이상) 공식 결투: 기록에 남고 상대에게도 알려진다. 아니면 연습 결투: 아무것도 남지 않는다.
+//     공식 결투는 한 상대에게 하루 3번까지 (한국 시간). 싸우다 창을 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다).
+//   · 떠나 있는 동안 생긴 일: 남이 내 챔프에게 도전한 결과를 그 사람의 전당 문서에서 읽어 와 알려 준다. 뚫린 판에는 복수전 한 번 (하루 횟수를 쓰지 않는다).
+//   · 저장소: hall/{uid} 한 문서 (공개 읽기 · 본인만 쓰기). 남이 쓴 것은 믿지 않는다: 이름은 거르개 · 챔프는 연무장의 거르개(DS.arenaChampRow)로 병과 · 레벨 기준치에 묶는다.
+//     결과는 도전한 쪽이 제 문서에 적는다 (남의 문서에는 못 쓴다). 지금은 친구끼리의 판이라 그 정도로 믿는다.
+//   · 저장에 남는 것: s.hall = { v, c 굳힌 챔프, ck 그 사람 키, cn 이름, at 처음 올린 때, ra 마지막으로 올린 때, w/l 공식 도전 승패, dw/dl 막은 · 뚫린 수, fr 친구, lg 소식, dy 하루 횟수, r 내 최근 결과 }
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var H = DS.HALL = { cost: 1000, reGap: 7 * 864e5, range: 0.8, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
+var T = DS.HALL_TXT = {
+  title: '전설의 전당', keeper: '전당지기', rowSub: '챔프를 올리고 친구의 챔프와 겨룬다',
+  none: '아직 전당에 올린 사람이 없다.', noneSub: '맹주나 가주 한 사람을 지금 모습 그대로 올린다. 친구가 그 챔프와 겨룬다.',
+  induct: '헌액하기', reinduct: '다시 올리기', pickT: '전당에 올릴 사람', pickHint: '지금 모습 그대로 굳어서 올라간다. 칸은 하나다.',
+  cost: function (n) { return '헌액금 ' + n.toLocaleString() + '골드'; }, poor: '골드가 모자란다.', wait: function (d) { return d + '일 뒤에 다시 올릴 수 있다.'; },
+  ask: function (nm, n) { return DS.josa(nm, '을를') + ' 전당에 올릴까? 헌액금 ' + n.toLocaleString() + '골드. 올린 모습은 바뀌지 않는다.'; },
+  myCode: '내 친구 코드', copy: '복사', copied: '친구 코드를 복사했다.', copyNo: '복사하지 못했다. 코드를 길게 눌러 복사한다.',
+  add: '친구 찾기', addPh: '친구 코드 6글자', addGo: '찾기', addBad: '친구 코드는 영어와 숫자 6글자다.', addMe: '내 코드다.', addNo: '그 코드의 전당을 찾지 못했다. 친구가 챔프를 올리고 게임을 켜 두었는지 물어본다.',
+  addFull: '친구는 20명까지다.', addHas: '이미 친구다.', added: function (n) { return n + '의 전당을 친구로 등록했다.'; },
+  friends: '친구의 전당', noFriends: '아직 친구가 없다. 친구 코드를 주고받는다.', gone: '오래 접속하지 않았다', noChamp: '아직 챔프를 올리지 않았다',
+  fight: '도전', practice: '연습', official: '공식', today: function (n) { return '오늘 ' + n + '/' + H.daily; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
+  news: '소식', noNews: '아직 소식이 없다.', rev: '복수전',
+  off: '전당은 온라인에 로그인해야 열린다. 헌액은 지금도 할 수 있다.', load: '전당 문서를 펼치는 중', err: '전당 문서를 불러오지 못했다.', shut: '전당 문이 아직 닫혀 있다 (저장소 준비 중).',
+  needChamp: '먼저 내 챔프를 전당에 올린다.', limit: '이 상대와는 오늘 공식 결투를 다 했다. 연습 결투는 할 수 있다.',
+  dw: '막음', dl: '뚫림', rec: '도전',
+  rangeNo: '전투력 차이가 커서 연습 결투가 된다. 기록에 남지 않는다.', rangeOk: '전투력이 비슷하다. 공식 결투다. 기록에 남는다.',
+  letter: '도전장', go: '겨룬다', back: '그만두기',
+  away: '자리를 비운 사이', awayHeld: '막았다', awayLost: '뚫렸다', ok: '확인',
+  resWin: '승리', resLose: '패배', resOff: function (w, l) { return '공식 결투 · 도전 ' + w + '승 ' + l + '패'; }, resPr: '연습 결투 · 기록에 남지 않는다', resBack: '전당으로',
+  cineTag: '전설의 전당', cineDone: '이름이 돌에 새겨졌다',
+  say: {
+    induct: ['이름이 돌에 박혔습니다! 이제 지면 친구들이 압니다!', '헌액 완료입니다! 동상 닦는 건 제 몫입니다!', '전당에 올랐습니다! 지금 모습 그대로 영원히 남습니다!'],
+    letter: ['도전장 접수했습니다! 상대는 자고 있어도 기록이 대신 싸웁니다!', '도전장 날아갑니다! 물러설 곳은 없습니다!', '봐주기 없습니다! 전당의 명예가 걸렸습니다!'],
+    away: ['자리를 비운 사이 손님이 왔습니다! 결과 보고드립니다!', '전당에 도전장이 꽂혀 있었습니다! 보고드립니다!']
+  }
+};
+function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+function G() { return DS.G; }
+function sv() { return DS.G && DS.G.save; }
+function U() { return DS.ui; }
+function A(n) { try { U().A(n); } catch (x) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function clean(v, n) { return Array.from(String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>&"']/g, '').trim()).slice(0, n).join(''); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function int(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d; }
+function okId(id) { return typeof id === 'string' && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id) && id !== '.' && id !== '..'; }
+function kstDay(ms) { return Math.floor(((ms == null ? Date.now() : ms) + 32400000) / 86400000); }
+function persist() { try { if (U() && U().persist) U().persist(); } catch (x) {} }
+function nameOK(n) { try { return !!(n && DS.nameOK && DS.nameOK(n)); } catch (x) { return false; } }
+function josa(n, j) { try { return U().josa(n, j); } catch (x) { return n + j; } }
+
+// ───────── 저장 칸 ─────────
+function box(s, make) {
+  var b = s && s.hall;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) { if (!make || !s) return null; b = s.hall = { v: 1 }; }
+  if (b.c && typeof b.c !== 'object') b.c = null;
+  ['w', 'l', 'dw', 'dl', 'at', 'ra'].forEach(function (k) { b[k] = Math.max(0, +b[k] || 0); });
+  if (!Array.isArray(b.fr)) b.fr = []; if (!Array.isArray(b.lg)) b.lg = []; if (!Array.isArray(b.r)) b.r = [];
+  if (!b.dy || typeof b.dy !== 'object' || Array.isArray(b.dy)) b.dy = {};
+  b.fr = b.fr.filter(function (f) { return f && okId(f.id); }).slice(0, H.friends);
+  return b;
+}
+DS.hallBox = box;
+
+// ───────── 챔프 굳히기 ─────────
+function heroOf(s) { return s && s.chars ? s.chars[s.hero] || null : null; }
+function mercOf(s, id) { for (var i = 0; i < (s.mercs || []).length; i++) if (s.mercs[i] && s.mercs[i].id === id) return s.mercs[i]; return null; }
+function houseOf(s) { try { return String(DS.houseName ? DS.houseName(s) : '').replace(/ 가문$/, ''); } catch (x) { return ''; } }
+// 올릴 수 있는 사람: 맹주와 가주 (막사의 사람 · 가문원은 아니다). → [{ key, name, place, g, pow, tier, ch, m }]
+DS.hallCands = function (s) {
+  var out = []; if (!s || !DS.arenaRoster) return out;
+  DS.arenaRoster(s).forEach(function (e) {
+    if (e.key !== 'h' && !(e.seat === 'bear' && e.place && !/막사/.test(e.place))) return;
+    var u = DS.arenaSpec(s, e.key); if (!u) return;
+    out.push({ key: e.key, name: e.name, place: e.place, g: e.g, pow: Math.round(e.pow), tier: DS.tierOfL ? DS.tierOfL(u.L || 1) : 1, ch: e.ch, m: e.m, wi: !!(e.m && e.m.wi) });
+  });
+  return out;
+};
+function lookOf(s, key) {
+  try {
+    if (key === 'h') { var hero = heroOf(s), k = DS.charSprite ? DS.charSprite(hero, s) : null; return [k || DS.lookName(hero.cls, DS.tierOfL(hero.L)), '', 1]; }
+    var m = mercOf(s, +key.slice(1)), e = (DS.arenaRoster(s) || []).filter(function (x) { return x.key === key; })[0];
+    var cl = e && e.ch && DS.charLook ? DS.charLook(e.ch, s, 0, m) : null; if (cl) return [String(cl[0]), String(cl[1] || ''), +cl[2] || 1];
+    var pl = DS.personLook ? DS.personLook(m, s) : null; if (pl) return [String(pl[0]), String(pl[1] || ''), +pl[2] || 1];
+  } catch (x) {}
+  return null;
+}
+// 굳힌 모양 (연무장의 맹주 기록과 같은 칸 + 모습 lk · 자리 k · 위인 wi)
+DS.hallSnap = function (s, key) {
+  var c = DS.hallCands(s).filter(function (x) { return x.key === key; })[0]; if (!c) return null;
+  var u = DS.arenaSpec(s, key); if (!u) return null;
+  var hero = heroOf(s), isH = key === 'h', ch = isH ? hero : c.ch, m = c.m;
+  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).slice(0, 8).join(',');
+  var ul = u.ult && DS.ULTS && own(DS.ULTS, DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) ? (DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) : '';
+  var cls = u.cls && own(DS.CLASSES, u.cls) ? u.cls : ch.cls;
+  var hs = isH ? (s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls) : ch.cls;
+  var gearOf = function (k) { var g = (isH ? hero[k] : ch[k]) || (m && m[k]) || ''; return typeof g === 'string' ? clean(g, 40) : ''; };
+  var d = { name: clean(c.name, 12) || '이름 없는 챔프', house: clean(isH ? houseOf(s) : (m && m.sn) || '', 16), cls: cls, hs: hs, L: Math.max(1, Math.min(100, u.L | 0)), g: Math.max(1, Math.min(5, c.g | 0 || 3)),
+    pow: Math.max(0, Math.min(1e7, Math.round(DS.power(u)))), hp: u.mhp | 0, mp: u.mmp | 0, atk: Math.round(u.atk), def: Math.round(u.def), mag: Math.round(u.mag), res: Math.round(u.res),
+    spd: Math.round((+u.spd || 10) * 100), cr: Math.round((+u.crit || 0) * 1000), dr: Math.round((+u.drain || 0) * 1000), r0: (u.rng && u.rng[0]) | 0, r1: (u.rng && u.rng[1]) | 0, bs: Math.round((+u.basic || 1) * 100),
+    sk: sk, ul: ul, up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: gearOf('w'), a: gearOf('a'), k: isH ? 'lord' : 'cmd', pl: clean(c.place, 16) };
+  var lk = lookOf(s, key); if (lk && /^[A-Za-z0-9_~.+-]{1,64}$/.test(lk[0])) d.lk = [lk[0], /^[A-Za-z0-9_#-]{0,24}$/.test(lk[1]) ? lk[1] : '', Math.max(0.5, Math.min(1, +lk[2] || 1))];
+  if (m && m.wi && DS.WI && own(DS.WI, m.wi)) d.wi = m.wi;
+  return d;
+};
+// 굳힌 모양 → 믿을 수 있는 줄 (내 것이든 남의 것이든 같은 거르개)
+function champRow(id, c) {
+  if (!c || typeof c !== 'object' || !DS.arenaChampRow) return null;
+  var d = {}; for (var k in c) if (own(c, k)) d[k] = c[k]; d.v = 1; d.at = 0;
+  var r = null; try { r = DS.arenaChampRow(String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 128) || 'x', d); } catch (x) { r = null; }
+  if (!r) return null;
+  r.k = c.k === 'lord' ? 'lord' : 'cmd'; r.pl = clean(c.pl, 16) || (r.k === 'lord' ? '맹주' : '가주');
+  if (Array.isArray(c.lk) && typeof c.lk[0] === 'string' && /^[A-Za-z0-9_~.+-]{1,64}$/.test(c.lk[0])) r.lk = [c.lk[0], typeof c.lk[1] === 'string' && /^[A-Za-z0-9_#-]{0,24}$/.test(c.lk[1]) ? c.lk[1] : '', Math.max(0.5, Math.min(1, +c.lk[2] || 1))];
+  if (typeof c.wi === 'string' && DS.WI && own(DS.WI, c.wi)) r.wi = c.wi;
+  return r;
+}
+DS.hallChampRow = champRow;
+function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; return u; }
+
+// ───────── 친구 코드 (계정 번호에서) ─────────
+var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+DS.hallCode = function (uid) {
+  if (!uid) return '';
+  var h1 = 2166136261, h2 = 5381, s = String(uid), i;
+  for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = (Math.imul(h2, 33) + c) >>> 0; }
+  var out = '', x = h1, y = h2;
+  for (i = 0; i < 6; i++) { var v = (i < 3 ? x : y) % 32; out += ABC.charAt(v); if (i < 3) x = Math.floor(x / 32); else y = Math.floor(y / 32); }
+  return out;
+};
+function codeNorm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/I/g, '1').slice(0, 6); }
+
+// ───────── 저장소 (hall/{uid}) ─────────
+var MOCK = null;
+var HS = DS.HALL_STATE = { rows: [], at: 0, state: 'idle', werr: '', rerr: '', wSig: '', wAt: 0, fresh: 0, busy: false, waiters: [] };
+function onlineBE() {
+  var O = DS.Online; if (!O || O.st !== 'ready' || !O.db || !O.uid) return null;
+  var to = function (p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej({ code: 'timeout' }); }, ms || 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); };
+  return {
+    me: O.uid,
+    list: function () { return to(O.db.collection('hall').orderBy('at', 'desc').limit(H.scanN).get()).then(function (snap) { return ((snap && snap.docs) || []).filter(function (d) { return d.exists !== false; }).map(function (d) { return { id: d.id, d: d.data() }; }); }); },
+    put: function (doc) { return to(O.db.doc('hall/' + O.uid).set(doc)); }
+  };
+}
+function mockBE() {
+  return {
+    me: MOCK.me,
+    list: function () { if (MOCK.fail) return Promise.reject({ code: MOCK.fail }); var a = Object.keys(MOCK.docs).map(function (k) { return { id: k, d: JSON.parse(JSON.stringify(MOCK.docs[k])) }; }); a.sort(function (x, y) { return (+y.d.at || 0) - (+x.d.at || 0); }); return Promise.resolve(a); },
+    put: function (doc) { if (MOCK.wfail) return Promise.reject({ code: MOCK.wfail }); MOCK.docs[MOCK.me] = JSON.parse(JSON.stringify(doc)); MOCK.writes = (MOCK.writes || 0) + 1; return Promise.resolve(); }
+  };
+}
+function be() { return MOCK ? mockBE() : onlineBE(); }
+function meId() { var b = be(); return b ? b.me : null; }
+DS.hallMe = meId;
+// 시험: 가짜 저장소 { me, docs: { uid: 문서 } } (null 이면 걷는다)
+DS.hallMock = function (m) { MOCK = m || null; HS.rows = []; HS.at = 0; HS.state = 'idle'; HS.werr = ''; HS.rerr = ''; HS.wSig = ''; HS.wAt = 0; HS.fresh = 0; return MOCK; };
+function denied(e) { var c = (e && e.code) || ''; return /denied|unauthenticated|not_granted|invalid/.test(c); }
+// 남의 문서 → 믿을 수 있는 줄
+DS.hallRow = function (id, d) {
+  if (!okId(id) || !d || typeof d !== 'object' || d.v !== 1) return null;
+  var c = champRow(id, d.c), nm = clean(d.name, 12);
+  var at = +d.at; if (!(at > 1.6e12 && at < Date.now() + 864e5)) at = 0;
+  var r = (Array.isArray(d.r) ? d.r : []).slice(0, H.keepR).map(function (e) {
+    if (!e || typeof e !== 'object' || !okId(e.t)) return null; var t = +e.at; if (!(t > 1.6e12 && t < Date.now() + 864e5)) return null;
+    return { t: e.t, at: t, w: e.w ? 1 : 0, p: int(e.p, 0, 1e7, 0), q: int(e.q, 0, 1e7, 0) };
+  }).filter(Boolean);
+  var dr = Array.isArray(d.dr) ? [int(d.dr[0], 0, 1e6, 0), int(d.dr[1], 0, 1e6, 0)] : [0, 0];
+  return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: clean(d.house, 16), champ: c, r: r, dr: dr, wl: Array.isArray(d.wl) ? [int(d.wl[0], 0, 1e6, 0), int(d.wl[1], 0, 1e6, 0)] : [0, 0], at: at };
+};
+// 내 문서
+function myDoc(s) {
+  var b = box(s, false), me = meId(); if (!b || !me) return null;
+  var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k)) c[k] = b.c[k]; }
+  var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
+  return { v: 1, fc: DS.hallCode(me), name: nm, house: clean(houseOf(s), 16), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l],
+    r: b.r.slice(0, H.keepR).map(function (e) { return { t: e.t, at: e.at, w: e.w ? 1 : 0, p: e.p | 0, q: e.q | 0 }; }), t: b.r.slice(0, H.keepR).map(function (e) { return e.t; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), at: Date.now() };
+}
+function sigOf(doc) { if (!doc) return ''; var d = {}; for (var k in doc) if (k !== 'at') d[k] = doc[k]; return JSON.stringify(d); }
+// 올리기 (바뀌었거나 오래됐을 때만). now: 기다리지 않고 (결투 · 헌액 뒤)
+DS.hallPublish = function (now) {
+  var s = sv(), b = s && box(s, false), B = be(); if (!b || !B || HS.werr === 'denied') return Promise.resolve(false);
+  if (!b.c && !b.fr.length) return Promise.resolve(false);
+  var doc = myDoc(s); if (!doc) return Promise.resolve(false);
+  var sig = sigOf(doc), t = Date.now();
+  if (sig === HS.wSig && t - HS.wAt < H.stale) return Promise.resolve(false);
+  if (!now && t - HS.wAt < H.wGap) return Promise.resolve(false);
+  HS.wAt = t;
+  return B.put(doc).then(function () { HS.wSig = sig; HS.werr = ''; return true; }, function (e) { HS.werr = denied(e) ? 'denied' : 'later'; return false; });
+};
+// 읽기: 전당 문서들을 한 번에 (최근 것부터). cb(줄들)
+DS.hallRefresh = function (cb, force) {
+  var done = function () { if (cb) { try { cb(HS.rows); } catch (x) { if (DS.DEBUG) throw x; } } };
+  var B = be(); if (!B) { HS.state = 'off'; done(); return; }
+  if (!force && HS.at && Date.now() - HS.at < H.readGap) { done(); return; }
+  HS.waiters.push(done); if (HS.busy) return;
+  HS.busy = true; if (!HS.at) HS.state = 'load';
+  B.list().then(function (docs) {
+    var rows = []; (docs || []).forEach(function (x) { try { var r = DS.hallRow(x.id, x.d); if (r) rows.push(r); } catch (e) {} });
+    HS.rows = rows; HS.at = Date.now(); HS.state = 'ok'; HS.rerr = '';
+    try { scan(); } catch (e) { if (DS.DEBUG) throw e; }
+  }, function (e) { HS.state = HS.at ? 'ok' : 'err'; HS.rerr = denied(e) ? 'denied' : 'later'; }).then(function () {
+    HS.busy = false; var w = HS.waiters; HS.waiters = []; w.forEach(function (f) { f(); });
+    if (DS.hallRedraw) DS.hallRedraw();
+  });
+};
+function rowOf(id) { return HS.rows.filter(function (r) { return r.id === id; })[0] || null; }
+DS.hallRowOf = rowOf;
+// 떠나 있는 동안 생긴 일: 남의 문서에서 나를 겨눈 결과를 찾아 소식에 더한다
+function scan() {
+  var s = sv(), b = s && box(s, false), me = meId(); if (!b || !me || !b.c) return 0;
+  var have = {}; b.lg.forEach(function (g) { have[g.k] = 1; });
+  var n = 0, now = Date.now();
+  HS.rows.forEach(function (row) {
+    if (row.id === me) return;
+    row.r.forEach(function (e) {
+      if (e.t !== me || e.at < now - H.rAge || e.at < (b.at || 0) - 60000) return;
+      var k = row.id + ':' + e.at; if (have[k]) return; have[k] = 1;
+      b.lg.unshift({ k: k, id: row.id, n: row.name, cn: row.champ ? row.champ.name : '', w: e.w ? 1 : 0, at: e.at, nw: 1, rv: 0, d: 1 });
+      if (e.w) b.dl++; else b.dw++;
+      n++;
+    });
+  });
+  if (n) { b.lg.sort(function (x, y) { return y.at - x.at; }); b.lg = b.lg.slice(0, H.keepLog); HS.fresh += n; persist(); DS.hallPublish(true); }
+  return n;
+}
+DS.hallScan = scan;
+
+// ───────── 결투 ─────────
+function dayCount(b, id) { var e = b.dy[id]; return Array.isArray(e) && e[0] === kstDay() ? e[1] | 0 : 0; }
+function myRow(s) { var b = box(s, false); return b && b.c ? champRow(meId() || 'me', b.c) : null; }
+DS.hallMyRow = function (s) { return myRow(s || sv()); };
+// 이 상대와 겨룰 수 있나: { ok, why, off (공식), rev, left, mine, them }
+DS.hallCan = function (s, id, revKey) {
+  var b = box(s, false), mine = myRow(s), row = rowOf(id), out = { ok: false, why: '', off: false, rev: false, left: 0, mine: mine, them: row && row.champ };
+  if (!mine) { out.why = T.needChamp; return out; }
+  if (!row || !row.champ) { out.why = row ? T.noChamp : T.gone; return out; }
+  if (id === meId()) { out.why = T.addMe; return out; }
+  var lo = Math.min(mine.pow, row.champ.pow), hi = Math.max(mine.pow, row.champ.pow);
+  var inRange = hi <= 0 || lo / hi >= H.range;
+  var g = revKey ? b.lg.filter(function (x) { return x.k === revKey && x.id === id && x.w && !x.rv; })[0] : null;
+  out.left = Math.max(0, H.daily - dayCount(b, id));
+  out.rev = !!g; out.off = inRange && (out.rev || out.left > 0); out.ok = true;
+  out.why = !inRange ? T.rangeNo : !out.off ? T.limit : T.rangeOk;
+  return out;
+};
+function entryOf(r, key, mine) {
+  return { key: key, champ: r, lk: r.lk, name: r.name, house: r.house, place: r.pl + ' · ' + r.tier + '단', g: r.g, pow: Math.round(r.pow), spec: specOfRow(r, key), mine: !!mine };
+}
+// 결과 적기. res = { win: 내가 이겼나 }
+function settle(s, id, can, res, revKey) {
+  var b = box(s, true), row = rowOf(id), now = Date.now();
+  var out = { win: !!res.win, off: can.off, w: b.w, l: b.l };
+  if (!can.off) return out;
+  if (res.win) b.w++; else b.l++;
+  if (can.rev) { b.lg.forEach(function (x) { if (x.k === revKey) x.rv = 1; }); }
+  else b.dy[id] = [kstDay(), dayCount(b, id) + 1];
+  for (var k in b.dy) if (!Array.isArray(b.dy[k]) || b.dy[k][0] !== kstDay()) delete b.dy[k];
+  b.r.unshift({ t: id, at: now, w: res.win ? 1 : 0, p: Math.round(can.mine.pow), q: Math.round(can.them.pow) }); b.r = b.r.slice(0, H.keepR);
+  b.lg.unshift({ k: 'me:' + now, id: id, n: row ? row.name : '', cn: row && row.champ ? row.champ.name : '', w: res.win ? 1 : 0, at: now, nw: 0, rv: can.rev ? 1 : 0, d: 0 }); b.lg = b.lg.slice(0, H.keepLog);
+  out.w = b.w; out.l = b.l;
+  persist(); DS.hallPublish(true);
+  return out;
+}
+// 화면 없이 한 판 (시험 · 결과만). → { win, off, w, l } 또는 null
+DS.hallQuick = function (id, revKey, seed) {
+  var s = sv(), can = DS.hallCan(s, id, revKey); if (!can.ok) return null;
+  var D = DS.arenaDuel(specOfRow(can.mine, 'x:a'), specOfRow(can.them, 'x:b'), { seed: seed || 1 + Math.floor(Math.random() * 65000) }); if (!D) return null;
+  D.run(); return settle(s, id, can, { win: D.win === 'arA' }, revKey);
+};
+// 화면으로 한 판: 도전장 → 연무장 결투 → 결과
+DS.hallChallenge = function (id, revKey) {
+  var s = sv(), can = DS.hallCan(s, id, revKey); if (!can.ok) { A('deny'); U().toast(can.why); return null; }
+  var why = DS.arenaCan ? DS.arenaCan() : null; if (why) { A('deny'); U().toast(why); return null; }
+  return letter(can, id, function () {
+    var a = entryOf(can.mine, 'x:a', true), bb = entryOf(can.them, 'x:b', false), row = rowOf(id);
+    return DS.arenaHallDuel({ a: a, b: bb, note: (row && row.name ? row.name + '의 ' : '') + '챔프다. 본인은 자리에 없고, 기록이 대신 싸운다.',
+      onDone: function (res) { return settle(sv(), id, can, res, revKey); },
+      line: function (o) { return o.off ? T.resOff(o.w, o.l) : T.resPr; }, back: T.resBack, after: function () { if (DS.hallRedraw) DS.hallRedraw(); } });
+  });
+};
+
+// ───────── 화면 ─────────
+if (typeof window === 'undefined' || typeof document === 'undefined') return;
+function sprOf(r, px) {
+  var Ui = U(); if (!r) return '';
+  if (r.lk && DS.SPR && DS.SPR[r.lk[0]]) return Ui.sprTag(r.lk[0], r.lk[1] || '', px * (r.lk[2] || 1));
+  return Ui.sprTag(DS.lookName(r.cls, r.tier), '', px);
+}
+DS.hallSpr = sprOf;
+function crestOf(r, sz) { try { return DS.houseCrest(r.hs, sz, { lord: r.k === 'lord' ? 1 : 0 }); } catch (x) { return ''; } }
+function fmt(n) { return (+n || 0).toLocaleString(); }
+function ago(t) { var d = Math.max(0, Date.now() - t) / 1000; return d < 3600 ? Math.max(1, Math.floor(d / 60)) + '분 전' : d < 86400 ? Math.floor(d / 3600) + '시간 전' : Math.floor(d / 86400) + '일 전'; }
+function costOf(c) { return H.cost * Math.max(1, c.tier | 0); }
+var SH = null, FOLD = { del: '' };
+function statue(r, b) {
+  return '<div class="hlst"><div class="hlped"><span class="hlspr">' + sprOf(r, 4) + '</span><i class="hlbase"></i></div><div class="hlinfo"><small class="hlk">' + esc(r.pl) + ' · ' + r.tier + '단 ' + esc(DS.CLASSES[r.cls] ? DS.CLASSES[r.cls].name : '') + '</small>' +
+    '<b class="hlnm"><span class="hlcr">' + crestOf(r, 18) + '</span>' + esc(r.name) + '</b><span class="hlpw">전투력 <b class="num">' + fmt(r.pow) + '</b></span>' +
+    (b ? '<span class="hlrec"><i>' + T.dw + ' <b class="num">' + b.dw + '</b></i><i>' + T.dl + ' <b class="num">' + b.dl + '</b></i><i>' + T.rec + ' <b class="num">' + b.w + '승 ' + b.l + '패</b></i></span>' : '') + '</div></div>';
+}
+function bodyHtml() {
+  var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
+  var h = '';
+  if (!on) h += '<p class="hlnote">' + T.off + '</p>';
+  else if (HS.werr === 'denied' || HS.rerr === 'denied') h += '<p class="hlnote">' + T.shut + '</p>';
+  // ① 내 챔프
+  h += '<h4 class="fam">내 챔프</h4>';
+  if (mine) {
+    var left = Math.ceil((b.ra + H.reGap - Date.now()) / 864e5);
+    h += statue(mine, b) + '<div class="hlbtns"><button class="btn small" data-hl="pick"' + (left > 0 ? ' disabled' : '') + '>' + T.reinduct + '</button><small class="hlhint">' + (left > 0 ? T.wait(left) : '지금 모습으로 바꿔 올릴 수 있다.') + '</small></div>';
+  } else h += '<div class="hlempty"><b>' + T.none + '</b><small>' + T.noneSub + '</small><button class="btn gold wide" data-hl="pick">' + T.induct + '</button></div>';
+  if (on) {
+    // ② 친구 코드
+    var code = DS.hallCode(me);
+    h += '<h4 class="fam">' + T.myCode + '</h4><div class="hlcode"><b class="hlc num" aria-label="친구 코드 ' + esc(code.split('').join(' ')) + '">' + esc(code) + '</b><button class="btn small" data-hl="copy">' + T.copy + '</button></div>';
+    // ③ 친구 찾기
+    h += '<div class="hladd"><input id="hlCode" class="hlin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + T.addPh + '" aria-label="' + T.addPh + '"><button class="btn small" data-hl="add">' + T.addGo + '</button></div>';
+    // ④ 친구 목록
+    h += '<h4 class="fam">' + T.friends + ' <i class="own">' + b.fr.length + ' / ' + H.friends + '</i></h4>';
+    if (HS.state === 'load' && !HS.rows.length) h += '<p class="hint">' + T.load + '</p>';
+    else if (HS.state === 'err' && HS.rerr !== 'denied') h += '<p class="hint">' + T.err + '</p>';
+    if (!b.fr.length) h += '<p class="hint">' + T.noFriends + '</p>';
+    else h += '<ul class="hlfr">' + b.fr.map(function (f) {
+      var row = rowOf(f.id), c = row && row.champ, can = c ? DS.hallCan(s, f.id) : null;
+      var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
+      return '<li class="hlrow"><span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + esc(c ? c.name : (row && row.name) || f.n || '???') + '</b><small>' +
+        esc(row ? (row.name ? row.name + '의 전당' : '전당') + (c ? ' · ' + c.tier + '단 · ' + fmt(c.pow) : ' · ' + T.noChamp) : f.n ? f.n + ' · ' + T.gone : T.gone) + '</small>' +
+        (c ? '<small class="hlsub">' + tag + (can && can.off && !can.rev ? T.today(H.daily - can.left) : '') + ' · ' + T.dw + ' ' + row.dr[0] + ' ' + T.dl + ' ' + row.dr[1] + '</small>' : '') + '</span>' +
+        '<span class="hlact">' + (c ? '<button class="btn small' + (can && can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(f.id) + '">' + (can && can.off ? T.fight : T.practice) + '</button>' : '') +
+        '<button class="hlx" data-hl="del" data-id="' + esc(f.id) + '" aria-label="' + T.del + '">' + (FOLD.del === f.id ? T.delAgain : '✕') + '</button></span></li>';
+    }).join('') + '</ul>';
+  }
+  // ⑤ 소식
+  h += '<h4 class="fam">' + T.news + '</h4>';
+  if (!b.lg.length) h += '<p class="hint">' + T.noNews + '</p>';
+  else h += '<ul class="hlnews">' + b.lg.slice(0, 20).map(newsRow).join('') + '</ul>';
+  return h;
+}
+function newsRow(g) {
+  var who = esc(g.n || '누군가'), ch = esc(g.cn || '챔프');
+  var txt = g.d ? who + '의 ' + esc(g.cn ? josa(g.cn, '이가') : '챔프가') + ' 도전했다.' : who + '의 ' + ch + '에게 도전했다.';
+  var res = g.d ? (g.w ? '<i class="bad">' + T.awayLost + '</i>' : '<i class="good">' + T.awayHeld + '</i>') : (g.w ? '<i class="good">' + T.resWin + '</i>' : '<i class="bad">' + T.resLose + '</i>');
+  var rv = g.d && g.w && !g.rv && rowOf(g.id) && rowOf(g.id).champ ? '<button class="btn small gold" data-hl="rev" data-id="' + esc(g.id) + '" data-k="' + esc(g.k) + '">' + T.rev + '</button>' : '';
+  return '<li class="hlnw' + (g.nw ? ' nw' : '') + '"><span class="hltx"><b>' + res + ' ' + txt + '</b><small>' + ago(g.at) + (g.rv ? ' · 복수전' : '') + '</small></span>' + rv + '</li>';
+}
+DS.hallOpen = function () {
+  var s = sv(); if (!s || !U() || !U().sheet) return null;
+  box(s, true);
+  var o0 = document.querySelector('#app .ov.hallov:not(.ghost)'); if (o0 && o0.draw) { o0.draw(); return o0; }
+  var o = U().sheet(T.title, bodyHtml, 'hallov');
+  SH = o;
+  o.addEventListener('click', onClick);
+  o.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'hlCode') { e.preventDefault(); addFriend(); } });
+  o.onclose = function () { SH = null; var b = box(sv(), false); if (b) { var ch = false; b.lg.forEach(function (g) { if (g.nw) { g.nw = 0; ch = true; } }); if (ch) persist(); } HS.fresh = 0; };
+  DS.hallRefresh(null, true); DS.hallPublish(false);
+  return o;
+};
+DS.hallRedraw = function () { if (SH && SH.isConnected && SH.draw) { var inp = SH.querySelector('#hlCode'), v = inp ? inp.value : ''; SH.draw(); var i2 = SH.querySelector('#hlCode'); if (i2 && v) i2.value = v; } };
+function onClick(e) {
+  var t = e.target.closest && e.target.closest('[data-hl]'); if (!t || !SH || !SH.contains(t)) return;
+  var k = t.dataset.hl, s = sv(), b = box(s, true);
+  if (k !== 'del' && FOLD.del) { FOLD.del = ''; }
+  if (k === 'pick') { A('tap'); pickSheet(); return; }
+  if (k === 'copy') { copyCode(); return; }
+  if (k === 'add') { addFriend(); return; }
+  if (k === 'fight') { A('tap'); DS.hallChallenge(t.dataset.id); return; }
+  if (k === 'rev') { A('tap'); DS.hallChallenge(t.dataset.id, t.dataset.k); return; }
+  if (k === 'del') {
+    var id = t.dataset.id; if (FOLD.del !== id) { FOLD.del = id; A('tap'); DS.hallRedraw(); return; }
+    FOLD.del = ''; b.fr = b.fr.filter(function (f) { return f.id !== id; }); A('cancel'); persist(); DS.hallRedraw(); return;
+  }
+}
+function copyCode() {
+  var code = DS.hallCode(meId()); A('tap');
+  var fail = function () { U().toast(T.copyNo); var el = SH && SH.querySelector('.hlc'); if (el && window.getSelection) { try { var r = document.createRange(); r.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (x) {} } };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { U().toast(T.copied); }, fail); else fail(); } catch (x) { fail(); }
+}
+DS.hallAddCode = function (raw, cb) {
+  var s = sv(), b = box(s, true), code = codeNorm(raw), me = meId();
+  var fin = function (ok, msg) { if (cb) cb(ok, msg); };
+  if (!/^[A-Z2-9]{6}$/.test(code)) return fin(false, T.addBad);
+  if (me && code === DS.hallCode(me)) return fin(false, T.addMe);
+  if (b.fr.length >= H.friends) return fin(false, T.addFull);
+  var look = function () { return HS.rows.filter(function (r) { return r.fc === code && r.id !== me; })[0]; };
+  var go = function () {
+    var r = look(); if (!r) return fin(false, T.addNo);
+    if (b.fr.some(function (f) { return f.id === r.id; })) return fin(false, T.addHas);
+    b.fr.push({ id: r.id, n: r.name, at: Date.now() }); persist(); DS.hallPublish(true);
+    fin(true, T.added(r.name || '그 친구'));
+  };
+  if (look()) go(); else DS.hallRefresh(go, true);
+};
+function addFriend() {
+  var inp = SH && SH.querySelector('#hlCode'); if (!inp) return;
+  DS.hallAddCode(inp.value, function (ok, msg) { A(ok ? 'ok' : 'deny'); U().toast(msg, 3200); if (ok) { inp.value = ''; DS.hallRedraw(); } });
+}
+// 헌액할 사람 고르기 → 확인 → 헌액식
+function pickSheet() {
+  var s = sv(), b = box(s, true), left = Math.ceil((b.ra + H.reGap - Date.now()) / 864e5);
+  if (b.c && left > 0) { A('deny'); U().toast(T.wait(left)); return; }
+  var o = U().sheet(T.pickT, function () {
+    var L = DS.hallCands(sv());
+    return '<p class="hint sm">' + T.pickHint + '</p><ul class="hlpick">' + L.map(function (c) {
+      var cost = costOf(c);
+      return '<li><button class="hlrow hlpk" data-hp="' + esc(c.key) + '"><span class="hlsp">' + (c.key === 'h' ? U().charSpr(heroOf(s), 2) : c.ch ? U().charSpr(c.ch, 2, null, c.m) : '') + '</span><span class="hltx"><b>' + esc(c.name) + (c.wi ? ' <i class="hlwi">위인</i>' : '') + '</b><small>' + esc(c.place) + ' · ' + c.tier + '단 · 전투력 ' + fmt(c.pow) + '</small></span><span class="hlcost' + (s.gold < cost ? ' poor' : '') + '">' + fmt(cost) + '<small>골드</small></span></button></li>';
+    }).join('') + '</ul>';
+  }, 'sub hlpicko');
+  o.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-hp]'); if (!t) return;
+    var c = DS.hallCands(sv()).filter(function (x) { return x.key === t.dataset.hp; })[0]; if (!c) return;
+    var cost = costOf(c); if (sv().gold < cost) { A('deny'); U().toast(T.poor); return; }
+    A('tap'); askInduct(c, cost, function () { o.close(); });
+  });
+}
+function askInduct(c, cost, closePick) {
+  var q = U().overlay('<div class="result hlask"><h2>' + T.induct + '</h2><p>' + esc(T.ask(c.name, cost)) + '</p><button class="btn gold wide" data-hl2="yes">' + T.cost(cost) + '</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
+  q.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-hl2="yes"]')) return;
+    q.close(); var r = DS.hallInduct(sv(), c.key); if (!r.ok) { A('deny'); U().toast(r.why); return; }
+    if (closePick) closePick(); persist(); DS.hallRedraw(); cineInduct(sv());
+  });
+}
+// 헌액 (화면 없이도) → { ok, why }
+DS.hallInduct = function (s, key) {
+  var b = box(s, true), c = DS.hallCands(s).filter(function (x) { return x.key === key; })[0];
+  if (!c) return { ok: false, why: '그 사람은 올릴 수 없다.' };
+  if (b.c && b.ra + H.reGap > Date.now()) return { ok: false, why: T.wait(Math.ceil((b.ra + H.reGap - Date.now()) / 864e5)) };
+  var cost = costOf(c); if ((s.gold || 0) < cost) return { ok: false, why: T.poor };
+  var snap = DS.hallSnap(s, key); if (!snap || !champRow('me', snap)) return { ok: false, why: '그 사람은 올릴 수 없다.' };
+  s.gold -= cost; b.c = snap; b.ck = key; b.cn = snap.name; b.ra = Date.now(); if (!b.at) b.at = b.ra;
+  DS.hallPublish(true);
+  return { ok: true, why: '', cost: cost };
+};
+// ── 연출: 헌액식 ──
+function calmOrOff() { var s = sv(); return !!(U().calm && U().calm()) || !!(s && s.opt && s.opt.cine === 'off'); }
+function cineInduct(s) {
+  var r = myRow(s); if (!r) return null;
+  var quiet = calmOrOff();
+  var o = U().overlay('<div class="hlcine' + (quiet ? ' calm' : '') + '"><i class="hlrays" aria-hidden="true"></i><p class="hltag2">' + T.cineTag + '</p>' +
+    '<div class="hlped2"><span class="hlspr2">' + sprOf(r, 6) + '</span><i class="hlcloth" aria-hidden="true"></i><i class="hlbase2" aria-hidden="true"></i><i class="hldust" aria-hidden="true"></i></div>' +
+    '<h2 class="hlnm2">' + Array.from(r.name).map(function (ch, i) { return '<span style="--i:' + i + '">' + esc(ch) + '</span>'; }).join('') + '</h2>' +
+    '<p class="hlsub2">' + esc(r.pl) + ' · ' + r.tier + '단 · 전투력 ' + fmt(r.pow) + '</p><p class="hldone">' + T.cineDone + '</p>' +
+    '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.induct)) + '</p><button class="btn gold wide" data-close>' + T.ok + '</button></div>', 'modal hlcov');
+  A('slam'); setTimeout(function () { A('win'); }, quiet ? 0 : 1100);
+  return o;
+}
+DS.hallCineInduct = cineInduct;
+// ── 연출: 도전장 ──
+function letter(can, id, go) {
+  var row = rowOf(id), me = can.mine, th = can.them, quiet = calmOrOff();
+  var side = function (r, who, cls) { return '<div class="hlside ' + cls + '"><span class="hlcr2">' + crestOf(r, 26) + '</span><span class="hlsp2">' + sprOf(r, 3) + '</span><b>' + esc(r.name) + '</b><small>' + esc(who) + '</small><small class="num">' + r.tier + '단 · ' + fmt(r.pow) + '</small></div>'; };
+  var o = U().overlay('<div class="hlletter' + (quiet ? ' calm' : '') + '"><div class="hlscroll"><i class="hlrod T" aria-hidden="true"></i><div class="hlpaper"><p class="hltag3">' + T.letter + '</p>' +
+    '<div class="hlvs">' + side(me, '나', 'L') + '<i class="hlvsx">VS</i>' + side(th, row && row.name ? row.name + '의 챔프' : '친구의 챔프', 'R') + '</div>' +
+    '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(H.daily - can.left) : can.rev ? ' 복수전이라 하루 횟수를 쓰지 않는다.' : '') + '</p>' +
+    '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.letter)) + '</p></div><i class="hlrod B" aria-hidden="true"></i></div>' +
+    '<div class="hlbtn2"><button class="btn" data-close>' + T.back + '</button><button class="btn gold" data-hl3="go">' + T.go + '</button></div></div>', 'modal hllov');
+  A('open');
+  o.addEventListener('click', function (e) { if (!e.target.closest('[data-hl3="go"]')) return; A('slam'); o.close(); go(); });
+  return o;
+}
+// ── 떠나 있는 동안 생긴 일 ──
+DS.hallAway = function (force) {
+  var s = sv(), b = box(s, false); if (!b) return null;
+  var L = b.lg.filter(function (g) { return g.nw && g.d; }); if (!L.length && !force) { HS.fresh = 0; return null; }
+  var o = U().overlay('<div class="result hlaway"><h2>' + T.away + '</h2><p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.away)) + '</p><ul class="hlnews">' + L.slice(0, 8).map(newsRow).join('') + '</ul>' +
+    '<p class="hlsum">' + T.dw + ' <b class="num">' + b.dw + '</b> · ' + T.dl + ' <b class="num">' + b.dl + '</b></p><div class="hlbtn2"><button class="btn" data-hl4="hall">' + T.title + '</button><button class="btn gold" data-close>' + T.ok + '</button></div></div>', 'modal center hlawov');
+  L.forEach(function (g) { g.nw = 0; }); HS.fresh = 0; persist(); A('open');
+  o.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-hl="rev"]'); if (r) { o.close(); DS.hallOpen(); DS.hallChallenge(r.dataset.id, r.dataset.k); return; }
+    if (e.target.closest('[data-hl4="hall"]')) { o.close(); DS.hallOpen(); }
+  });
+  return o;
+};
+// 가끔: 읽기 · 올리기 · 소식 띄우기 (싸움 · 다른 창 · 이야기 중이면 기다린다)
+function quietNow() {
+  var g = G(); if (!g || !g.save || g.scn || g.ending || !g.sim || g.sim.combat) return false;
+  return !document.querySelector('#app .ov:not(.ghost)') && !document.hidden;
+}
+var lastPoll = 0;
+function tick() {
+  var s = sv(), b = s && box(s, false); if (!b || (!b.c && !b.fr.length)) return;
+  if (be()) { DS.hallPublish(false); if (Date.now() - lastPoll > 5 * 60000) { lastPoll = Date.now(); DS.hallRefresh(null, true); } }
+  if (HS.fresh > 0 && quietNow()) DS.hallAway();
+}
+DS.hallTick = tick;
+setTimeout(function () { tick(); setInterval(tick, 20000); }, 15000);
+// 마을 일의 줄 · 연무장의 셋째 탭 (arena.js 의 data-m="hall")
+var rows0 = DS.ltTownRows, click0 = DS.ltTownClick;
+DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('hall', 'crown', T.title, T.rowSub); };
+DS.ltTownClick = function (k, o) { if (k === 'hall') { DS.hallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };
+})();
