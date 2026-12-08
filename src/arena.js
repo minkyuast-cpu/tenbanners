@@ -202,7 +202,7 @@ DS.arenaChampSnap = function (s) {
   var hero = heroOf(s), u = specOf(s, 'h'); if (!hero || !u) return null;
   var hs = s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls;
   var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).slice(0, 8).join(',');
-  return { v: 1, name: clean(DS.charName ? DS.charName(hero) : s.name, 12) || '맹주', house: clean(houseOf(s), 16), cls: hero.cls, hs: hs, L: Math.max(1, Math.min(100, hero.L | 0)), g: Math.max(1, Math.min(5, (hero.ps && hero.ps.g) | 0 || 3)),
+  return { v: 1, name: clean(DS.charName ? DS.charName(hero) : s.name, 12) || '맹주', house: clean(houseOf(s), 16), cls: hero.cls, hs: hs, L: Math.max(1, Math.min(hero.tk && DS.ascCls(hero.tk) ? 110 : 100, hero.L | 0)), tk: hero.L > 100 && hero.tk && DS.ascCls(hero.tk) ? hero.tk : undefined, g: Math.max(1, Math.min(5, (hero.ps && hero.ps.g) | 0 || 3)),
     pow: Math.max(0, Math.min(1e7, Math.round(DS.power(u)))), hp: u.mhp | 0, mp: u.mmp | 0, atk: Math.round(u.atk), def: Math.round(u.def), mag: Math.round(u.mag), res: Math.round(u.res),
     spd: Math.round((+u.spd || 10) * 100), cr: Math.round((+u.crit || 0) * 1000), dr: Math.round((+u.drain || 0) * 1000), r0: (u.rng && u.rng[0]) | 0, r1: (u.rng && u.rng[1]) | 0, bs: Math.round((+u.basic || 1) * 100),
     sk: sk, ul: u.ult && own(DS.ULTS, DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) ? (DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) : '', up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: clean(hero.w || '', 40), a: clean(hero.a || '', 40), ver: String(DS.VERSION || '').slice(0, 16) };
@@ -213,9 +213,11 @@ DS.arenaChampRow = function (id, d) {
   if (typeof d.cls !== 'string' || !own(DS.CLASSES, d.cls)) return null;
   if (DS.OLD_MASTER && own(DS.OLD_MASTER, d.cls)) { var d2 = {}; for (var dk in d) if (own(d, dk)) d2[dk] = d[dk]; d2.cls = DS.oldMasterBase(d.cls, d.hs); d = d2; }      // 2.2.9: 옛 마스터 기록 → 그 묶음의 병과 (8단 위면 제 윗길)
   if (DS.CLASSES[d.cls].rise) return null;      // 윗길 키는 병과가 아니다 (가문 병과로 올린다)
-  var C = DS.CLASSES[d.cls], Lv = Math.round(num(d.L, 1, DS.LV_PER_TIER * DS.MAX_TIER, 1)), tier = DS.tierOfL(Lv);
+  var C = DS.CLASSES[d.cls], Lv = Math.round(num(d.L, 1, DS.LV_PER_TIER * DS.MAX_TIER, 1));
+  var tk = typeof d.tk === 'string' && DS.ascCls && DS.ascCls(d.tk) && d.tk.split('+').indexOf(d.cls) >= 0 ? d.tk : null; if (!tk && Lv > 100) Lv = 100; if (!(Lv > 100)) tk = null;      // 2.28.0: 11단은 짝 열쇠가 맞을 때만
+  var tier = DS.tierOfL(Lv);
   if (C.start && tier < C.start) return null;
-  var ref = { cls: d.cls, L: Lv }, rs; try { DS.stdGear(ref, tier); rs = DS.charStats(ref); } catch (x) { return null; }
+  var ref = { cls: d.cls, L: Lv, tk: tk }, rs; try { DS.stdGear(ref, tier); rs = DS.charStats(ref); } catch (x) { return null; }
   var top = Math.max(rs.atk, rs.mag), wall = Math.max(rs.def, rs.res);
   // 2.2.5 · 2.2.6: 옛 판이 올린 기록의 기술 → 그 병과의 새 기술 (DS.SK_OLD — 승려의 치유 · 정화 · 모두 치유도), 필살기 이름은 DS.skAlias
   var sk = (typeof d.sk === 'string' ? d.sk.slice(0, 200).split(',') : []).map(function (k) { return DS.skOld ? DS.skOld(k, d.cls) : k; }).filter(function (k, i, a) { return a.indexOf(k) === i && skAllowed(k, tier); }).slice(0, 8);
@@ -225,14 +227,15 @@ DS.arenaChampRow = function (id, d) {
     atk: Math.round(num(d.atk, 1, top * 3.5 + 20, rs.atk)), mag: Math.round(num(d.mag, 1, top * 3.5 + 20, rs.mag)), def: Math.round(num(d.def, 0, wall * 4 + 30, rs.def)), res: Math.round(num(d.res, 0, wall * 4 + 30, rs.res)),
     spd: num(+d.spd / 100, C.spd * 0.5, C.spd * 1.6, C.spd), crit: num(+d.cr / 1000, 0, 0.6, 0.06), drain: num(+d.dr / 1000, 0, 0.5, 0), rng: [r0, r1], basic: num(+d.bs / 100, 0.5, 3, C.basic || 1),
     skills: sk, ult: typeof d.ul === 'string' && own(DS.ULTS, DS.skAlias(d.ul)) ? (DS.ultUp ? DS.ultUp(DS.skAlias(d.ul), Lv) : DS.skAlias(d.ul)) : null, ultP: num(+d.up / 100, 1, 2.5, 1), ultR: num(+d.ur / 100, 0.5, 2.5, 1),
-    at: +d.at || 0, w: typeof d.w === 'string' && DS.gear && DS.gear(d.w) ? d.w : '', a: typeof d.a === 'string' && DS.gear && DS.gear(d.a) ? d.a : '' };
+    tk: tk || undefined, at: +d.at || 0, w: typeof d.w === 'string' && DS.gear && DS.gear(d.w) ? d.w : '', a: typeof d.a === 'string' && DS.gear && DS.gear(d.a) ? d.a : '' };
   if (!(row.at > 1.6e12 && row.at < Date.now() + 864e5)) row.at = 0;
+  if (tk && row.ult) row.ult = DS.ASC[tk].ul;      // 11단의 필살기
   row.pow = DS.power(DS.arenaChampSpec(row));      // 올린 전투력은 믿지 않는다 — 걸러 낸 값으로 다시 잰다
   return row;
 };
 DS.arenaChampSpec = function (r) {
   var C = DS.CLASSES[r.cls];
-  return { side: 'ally', role: 'cmd', name: r.name, L: r.L, tier: r.tier, cls: r.cls, look: [r.cls, r.tier], hp: r.hp, mhp: r.hp, mp: r.mp, mmp: r.mp, atk: r.atk, def: r.def, mag: r.mag, res: r.res,
+  return { side: 'ally', role: 'cmd', name: r.name, L: r.L, tier: r.tier, cls: r.cls, look: r.tk && DS.ascCls(r.tk) ? [DS.ascCls(r.tk), 11] : [r.cls, r.tier], tk: r.tk, hp: r.hp, mhp: r.hp, mp: r.mp, mmp: r.mp, atk: r.atk, def: r.def, mag: r.mag, res: r.res,
     spd: r.spd, mv: C.mv, mt: C.mt, rng: r.rng.slice(), atkKind: C.atk, dtype: C.dtype, kind: C.kind, tags: (C.tags || []).slice(), basic: r.basic, passive: C.passive, skills: r.skills.slice(),
     drain: r.drain, crit: r.crit, hero: true, ult: r.ult, ultP: r.ultP, ultR: r.ultR, house: r.hs, arKey: 'c:' + r.id };
 };
@@ -363,7 +366,7 @@ function webOn() { return !!(CH.mock || (DS.OnlineBE && DS.OnlineBE.name === 'fi
 function sprOf(e, px) {
   var Ui = U(), s = G().save;
   if (e.lk && DS.SPR && DS.SPR[e.lk[0]]) return Ui.sprTag(e.lk[0], e.lk[1] || '', px * (e.lk[2] || 1));      // 2.27.0 전당 챔프: 굳힌 모습
-  if (e.champ) return Ui.sprTag(DS.lookName(e.champ.cls, e.champ.tier), '', px);
+  if (e.champ) return Ui.sprTag(DS.lookName(e.champ.cls, e.champ.tier, e.champ.tk), '', px);
   if (e.key === 'h') return Ui.charSpr(heroOf(s), px);
   if (e.seat === 'bear') return Ui.charSpr(e.ch, px, null, e.m);
   var pl = DS.personLook ? DS.personLook(e.m, s) : null; if (pl) return Ui.sprTag(pl[0], pl[1], px * pl[2]);      // 2.6.0: 모습은 병과와 단을 따른다

@@ -396,7 +396,7 @@ function fixPs(ps) {
   if (!own(DS.MERCS, ps.type)) ps.type = 'm_sword';
   ps.g = Math.max(1, Math.min(5, Math.round(+ps.g || 1)));
   if (!own(DS.TRAITS, ps.t)) delete ps.t;
-  ps.x = Math.max(0, +ps.x || 0); if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
+  ps.x = Math.max(0, +ps.x || 0); if (ps.tz != null || ps.tk != null) { if (DS.ascOk && DS.ascOk(ps)) { ps.tz = 1; ps.fz = 1; } else { delete ps.tz; delete ps.tk; } } if (ps.as3 != null && !(Array.isArray(ps.as3) && ps.tz)) delete ps.as3; if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
   if (ps.q != null && !(DS.QUIRKS && own(DS.QUIRKS, ps.q))) delete ps.q;
   if (ps.s != null && !own(DS.SKILLS, ps.s)) delete ps.s;
   return ps;
@@ -658,7 +658,7 @@ DS.houseTitle = function (s, ch) {
   if (!ch) return { name: '가문', sub: '', cls: '' };
   var C = DS.CLASSES[ch.cls] || {}, hero = !!(s && s.chars && ch.id === hid(s));
   var hn = houseOfCls(s, ch.cls);
-  return { name: hn || (C.name ? C.name + ' 가문' : '가문'), sub: (C.name || '') + (ch.L ? ' ' + DS.tierOfL(ch.L) + '단 ' + (C.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L)) + ' ' : '') + 'Lv' + DS.lvOfL(ch.L) : ''), cls: C.name || '' };
+  return { name: hn || (C.name ? C.name + ' 가문' : '가문'), sub: (C.name || '') + (ch.L ? ' ' + DS.tierOfL(ch.L) + '단 ' + (C.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) + ' ' : '') + 'Lv' + DS.lvOfL(ch.L) : ''), cls: C.name || '' };
 };
 DS.flagTitle = DS.houseTitle;      // 앞서 쓰던 이름
 DS.flagName = function (cls, s) { s = s || (DS.G && DS.G.save); var hn = houseOfCls(s, cls), C = DS.CLASSES[cls]; return hn || (C && !C.master ? C.name + ' 가문' : C ? fn0(cls) : '가문'); };      // r16 words: 판이 없을 때도 「보병 가문」 꼴 (옛 「보병 깃발」은 flagNameOld)

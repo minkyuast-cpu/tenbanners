@@ -34,8 +34,8 @@ function h(html) { var t = document.createElement('template'); t.innerHTML = htm
 function charSpr(ch, px, tier, who) {      // r27: 부대원이 가주인 가문은 그 사람의 모습 (DS.charLook) — 칩·가문 카드·가문 창·결과 창이 모두 이 길
   var pl = null; if (DS.charLook) { try { pl = DS.charLook(ch, G.save, tier, who); } catch (e) { pl = null; } }
   if (pl) return sprTag(pl[0], pl[1], (px || 2) * pl[2]);
-  if (tier) return sprTag(DS.lookName(ch.cls, tier), '', px || 2);
-  var k = null; if (DS.charSprite) { try { k = DS.charSprite(ch, G.save); } catch (e) { k = null; } } return sprTag(k || DS.lookName(ch.cls, DS.tierOfL(ch.L)), '', px || 2); }      // r12: 그래픽 2차 — 초상에도 장비·나이 (DS.charSprite)
+  if (tier) return sprTag(DS.lookName(ch.cls, tier, ch.tk), '', px || 2);
+  var k = null; if (DS.charSprite) { try { k = DS.charSprite(ch, G.save); } catch (e) { k = null; } } return sprTag(k || DS.lookName(ch.cls, DS.tierOfL(ch.L), ch.tk), '', px || 2); }      // r12: 그래픽 2차 — 초상에도 장비·나이 (DS.charSprite)
 var toastT = null;
 function toast(msg, ms) {
   var t = $('#toast'); if (!t) return;
@@ -2557,7 +2557,7 @@ function ultCut(u, S) {
   var grand = !!(S.grand || (u.tier >= 8 && u.role === 'cmd'));      // 2.2.9: 8단 위 — 금 테 · 긴 이름 띠 · 더 큰 빛 (빠른 배속이면 그만큼 짧게)
   var spd = DS.spdOf ? DS.spdOf(sv.opt && sv.opt.speed) : 1, ud = Math.round((spd >= 2 ? 620 : spd >= 1.5 ? 720 : 850) * (grand ? 1.18 : 1));      // 2.2.5: 빠른 배속이면 더 짧게 (싸움은 멈추지 않는다)
   el.style.setProperty('--fc', fc); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = DS.ultCls ? DS.ultCls(S, u) : '';
-  var tn = grand && ch ? u.tier + '단 ' + DS.tierName(ch.cls, u.tier) : '';
+  var tn = grand && ch ? u.tier + '단 ' + DS.tierName(ch.cls, u.tier, ch.tk) : '';
   el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc([tn, hn, who].filter(Boolean).join(', ')) + '</small><span class="ucn"><i>' + (grand ? '오의' : '필살') + '</i><b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 가문과 이름 · 기술 이름 · 속도선
   try {
     var sp = DS.unitSprite(u), cv = DS.spriteCanvas(sp[0], sp[1], { hd: 1 }), c2 = document.createElement('canvas'), W = 72;

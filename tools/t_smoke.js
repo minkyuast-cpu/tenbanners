@@ -243,7 +243,7 @@ module.exports = async (page, shot, L) => {
         var ev = sim.ev.slice(), has = function (t) { return ev.some(function (e) { return e.t === t; }); }, want = [];
         S.eff.forEach(function (e) { var w = e.t === 'dmg' ? 'hit' : e.t === 'buff' ? 'buff' : e.t === 'status' ? 'status' : e.t === 'taunt' ? 'taunt' : e.t === 'summon' ? 'spawn' : e.t === 'heal' ? null : e.t === 'pull' || e.t === 'knock' ? 'knock' : e.t === 'chain' ? 'chain' : e.t === 'ward' || e.t === 'mend' ? null : null; if (w && want.indexOf(w) < 0) want.push(w); });
         if (S.dash || S.leap || S.back) want.push('leap');
-        var miss = want.filter(function (w) { return !has(w) && !(w === 'leap' && S.back && !S.leap && !S.dash) && !(w === 'spawn' && has('skill')) && !(w === 'chain' && fs.length < 2) && !(w === 'knock' && !has('hit')); });
+        var miss = want.filter(function (w) { return !has(w) && !(w === 'leap' && S.back && !S.leap && !S.dash) && !(w === 'spawn' && has('skill')) && !(w === 'chain' && (fs.length < 2 || (function () { var ce = S.eff.filter(function (e) { return e.t === 'chain'; })[0], hd = function (f) { return ev.some(function (e) { return e.t === 'hit' && e.id === f.id; }); }, hs = fs.filter(hd); return !fs.some(function (f) { return !hd(f) && hs.some(function (h) { return Math.abs(h.x - f.x) + Math.abs(h.y - f.y) <= ce.r; }); }); })())) && !(w === 'knock' && !has('hit')); });
         out.push(id + (ok && has('skill') ? '' : ':NOCAST') + (miss.length ? ':miss ' + miss.join('/') : '') + (S.ult ? (has('ult') ? '' : ':NOULT') : ''));
       });
       DS.G.pause = false;
@@ -351,6 +351,6 @@ module.exports = async (page, shot, L) => {
   A(f225.allies === 3 && f225.t >= 4, '2.2.5 save fights in the field with 3 out (' + f225.allies + ' houses, ' + f225.t + ' s)');
   await ev(() => { DS.G.sim.hunt = false; DS.G.save.opt.hunt = false; DS.ui.closeAll(); });
   const notes = await ev(() => DS.NOTES[0].ver + ' ' + DS.NOTES[0].title + ' / ' + DS.VERSION + ' / ' + DS.BUILD);
-  A(/^2\.27\.1 [^/]+ \/ 2\.27\.1 \/ 7\.25\.1$/.test(notes), 'version ' + notes);
+  A(/^2\.28\.0 [^/]+ \/ 2\.28\.0 \/ 7\.26\.0$/.test(notes), 'version ' + notes);
   console.log('smoke done');
 };

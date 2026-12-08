@@ -582,6 +582,7 @@ DS.linSucceed = function (s, chId, pick, opt) {
   if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 들고 있던 물건은 가방으로
   var ps = { type: m.type, g: m.g, t: m.t, v: m.v || 0, L: nL, exp: nL > DS.pL(m) ? 0 : +m.exp || 0, k: m.k || 0, b: m.b || 0 };      // r42: 제 레벨 + 계승 몫
   if (m.fz) ps.fz = 1; if (m.pot) ps.pot = m.pot;
+  if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; }      // 2.28.0: 11단은 맹주가 되어도 11단
   var ub = DS.ultBorn ? DS.ultBorn(m) : null; if (ub) { ps.ul = ub; ps.ulr = 1; }      // 2.1.0: 타고난 필살기는 맹주가 되어도 제 것 (5단에 깨어난다)
   ['q', 'bk', 'sv', 's', 'nk', 'pk'].forEach(function (k) { if (m[k] != null) ps[k] = m[k]; });
   if (DS.tmCarry) { DS.tmCarry(m, ps); p.tm = ps.tm.slice(); if (dp && !dp.tm && dps.tm) dp.tm = dps.tm.slice(); }      // r41 temper: 기질·받은 성장은 사람을 따라간다
@@ -792,6 +793,21 @@ DS.fuse = function (s, ids, opt) {      // 2.2.9: 대표 가주 한 줄(fuse) + 
   return m;
 };
 
+// 2.28.0 초월(11단): asc.js 의 DS.ascend 가 사람을 옮긴 뒤 부른다. 흡수된 두 가주는 합일처럼 명부에 「fused」로 남고(죽음이 아니다), 연대기에 fuseIn · fuse 줄 (x.asc = 짝 열쇠)
+DS.linAscRec = function (s, LA) {
+  if (!s || !LA) return;
+  var hp = DS.heroPs ? DS.heroPs(s) : null, rw = LA.repWho;
+  var rp = rw ? (rw === hp ? charP(s, s.chars[s.hero]) : mercP(s, rw, true)) : null, ins = [];
+  (LA.gone || []).forEach(function (g) {
+    var q = g.m ? mercP(s, g.m, true) : null; if (!q) return;
+    q.snap = snapMerc(g.m); q.st = 'fused'; q.m = 0; q.into = rp ? rp.id : 0; q.fuAt = { s: scnN(s), tm: Math.round(s.time || 0), cls: g.cls, rep: LA.repCls || '', asc: LA.tk };
+    if (q.sp) part(s, q, '초월');
+    logE(s, 'fuseIn', q.id, rp ? rp.id : 0, { cls: g.cls, names: (LA.trio || []).slice(), asc: LA.tk });
+    ins.push(q.id);
+  });
+  if (rp) { rp.as3 = (LA.trio || []).slice(); rp.asIn = ins; logE(s, 'fuse', rp.id, 0, { ids: (LA.ids || []).slice(), names: (LA.trio || []).slice(), rep: LA.repCls || '', shut: (LA.gone || []).map(function (g) { return g.cls; }), asc: LA.tk }); }
+};
+
 // ── 전투 사양: 슬픔·유지, 아이의 이름표 ──
 var cs0 = DS.cmdSpec;
 DS.cmdSpec = function (ch, hero, who) {
@@ -884,6 +900,7 @@ DS.linHandOver = function (s, mid) {
   // 4.0: 선대는 제 사람 기록(ps — 종류·특성·공훈) 그대로 영웅 등급 부대원으로 곁에 남는다 (난수를 쓰지 않는다)
   var m = { id: s.mnid++, type: type, g: Math.max(4, +ps.g || 1), o: s.hero, kn: 1, hp: ch.hp == null ? 1 : ch.hp, n: A.n, v: +ps.v || 0, t: own(DS.TRAITS, ps.t) ? ps.t : keys[Math.floor(hsh(A.id, 61, 3) * keys.length) % keys.length],
     L: DS.pL(ps), exp: +ps.exp || 0, k: +ps.k || 0, b: +ps.b || 0, sn: A.sn, sx: A.sx, ttl: call, pk: ps.pk || 100000 + A.id };
+  if (DS.ascOk && DS.ascOk(ps)) { m.tz = 1; m.tk = ps.tk; }      // 2.28.0: 물러난 11단도 11단
   if (ps.fz) m.fz = 1; if (ps.tm) m.tm = ps.tm.slice(); if (ps.pgn) m.pgn = ps.pgn; if (A.osn) m.osn = A.osn;
   ['q', 'bk', 'sv', 's', 'nk'].forEach(function (k) { if (ps[k] != null) m[k] = ps[k]; });
   if (by != null) { m.by = by; m.ls = ls; }

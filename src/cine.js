@@ -13,10 +13,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var U = DS.ui; if (!U || typeof document === 'undefined') return;
 var G = DS.G, esc = U.esc;
-var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계', elder: '남은 해' };      // 2.10.1 elder: 노년 · 남은 해 5 · 3 · 1 (모래시계와 남은 햇수)      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
-var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell', elder: 'mourn' };
+var KINDS = { wed: '혼인', birth: '출생', adult: '성년', death: '이별', succ: '잇다', open: '새 가문', rank: '공훈', ticket: '모집권', pit: '갱도', fuse: '합일', ascend: '승급', fallx: '합일한 넋', wake: '깨어남', reopen: '다시 열린 가문', boss: '강적', lapse: '스무 해', handover: '인수인계', elder: '남은 해', trans: '초월' };      // 2.28.0 trans: 11단 초월      // 2.10.1 elder: 노년 · 남은 해 5 · 3 · 1 (모래시계와 남은 햇수)      // 2.6.0 handover: 살아서 맹주 자리를 넘긴다 (옛 맹주의 기운이 후계에게 건너가고, 옛 맹주는 눈을 감는다)      // 2.3.2 lapse: 대가 끊겨 이야기가 처음으로 (깬 시나리오 띠가 끝에서부터 꺼진다)      // 2.3.0 boss: 큰 몸의 보스가 처음 깨어날 때      // 2.2.9: 합일 · 9 · 10단 · 8단 위의 죽음 · 세대가 바뀌어 깨어남 · 잠들었던 가문이 다시 열림
+var SND = { wed: 'wed', birth: 'birth', adult: 'level', death: 'mourn', succ: 'promo', open: 'promo', rank: 'level', ticket: 'coin', pit: 'star', fuse: 'fuse', ascend: 'fuse', fallx: 'mourn', wake: 'holy', reopen: 'fuse', boss: 'bossIn', lapse: 'mourn', handover: 'swell', elder: 'mourn', trans: 'fuse' };
 var Q = [], cur = null, seenSave = null, tick = 0;
-DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1, elder: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
+DS.CINE = { full: 5000, fullMax: 6500, perCh: 28, short: 3500, shortMax: 4200, guard: 700, guardK: { handover: 1600 }, max: 6, wait: { wed: 1, birth: 1, death: 1, succ: 1, open: 1, fuse: 1, ascend: 1, fallx: 1, wake: 1, reopen: 1, lapse: 1, handover: 1, elder: 1, trans: 1 } };      // 2.6.0 guardK: 종류마다 다른 막는 시간 (넘기기는 길게 누르던 손이 연출을 넘기지 않게 길게)      // 2.2.5: full · short = 저절로 닫히는 것의 시간(ms, 글자마다 perCh 더 · Max 까지) · wait = 누를 때까지 기다리는 종류
 function mode() { var o = G.save && G.save.opt; var m = o && o.cine; return m === 'short' || m === 'off' ? m : 'full'; }
 DS.cineMode = mode;
 var SPR = /^<i class="spr" data-spr="[\w#=.,-]+" data-pal="[^"<>&]*" data-px="[\d.]+"( data-flip="1")?><\/i>$/;
@@ -29,7 +29,7 @@ function clean(ev, raw) {      // 저장에 남는 꼴 (얼굴은 sprTag 글만)
   var sp = raw ? function (x) { return typeof x === 'string' ? x : ''; } : okSpr;
   var col = function (c) { return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : ''; };
   return { k: ev.k, title: str(ev.title, 40), sub: str(ev.sub, 80), say: str(ev.say, 90), note: str(ev.note, 60), gift: str(ev.gift, 40), hl: str(ev.hl, 40), gb: str(ev.gb, 40), chat: str(ev.chat, 60), by: str(ev.by, 24), por: (Array.isArray(ev.por) ? ev.por : []).map(sp).filter(Boolean).slice(0, 3), old: sp(ev.old), fc: col(ev.fc), crest: okSvg(ev.crest), id: ev.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-    crests: (Array.isArray(ev.crests) ? ev.crests : []).map(okSvg).slice(0, 4), fcs: (Array.isArray(ev.fcs) ? ev.fcs : []).map(col).slice(0, 4), neo: sp(ev.neo), skill: str(ev.skill, 24), names: (Array.isArray(ev.names) ? ev.names : []).map(function (n) { return str(n, 16); }).filter(Boolean).slice(0, 3), n: Math.max(0, Math.min(99, Math.round(+ev.n || 0))),
+    crests: (Array.isArray(ev.crests) ? ev.crests : []).map(okSvg).slice(0, 4), fcs: (Array.isArray(ev.fcs) ? ev.fcs : []).map(col).slice(0, 4), neo: sp(ev.neo), skill: str(ev.skill, 24), ult: str(ev.ult, 24), names: (Array.isArray(ev.names) ? ev.names : []).map(function (n) { return str(n, 16); }).filter(Boolean).slice(0, 3), n: Math.max(0, Math.min(99, Math.round(+ev.n || 0))),
     pg: (Array.isArray(ev.pg) ? ev.pg : []).map(gnum).slice(0, 3), og: gnum(ev.og), pl: ev.pl === 0 || ev.pl === 1 || ev.pl === 2 ? ev.pl : -1, ol: ev.ol ? 1 : 0, pw: (Array.isArray(ev.pw) ? ev.pw : []).map(function (w) { return typeof w === 'string' && /^[cmp]\d{1,9}$/.test(w) ? w : ''; }).slice(0, 3) };      // 2.6.0 등급 테: pg = 얼굴(por)마다의 등급 (0~5 · −1 = 모름 → 예전 테) · og = 떠난 이(old) · pl = 얼굴 가운데 맹주의 자리 · ol = 떠난 이가 맹주 · pw = 얼굴마다의 사람 열쇠 ('m12' · 'c1' · 'p3' — 같은 사람의 테를 화면마다 견주는 시험용)      // 2.3.2 n: 깬 시나리오 가운데 가장 뒤 번호 (lapse)      // 2.2.9: 문장 여럿 · 그 빛깔 · 새 모습 · 새 기술 · 세 이름
 }
 function store() { var s = G.save; if (!s) return; var q = Q.filter(function (e) { return !e.now; }).slice(0, DS.CINE.max).map(function (e) { var c = clean(e); return c; }); if (q.length) s.cineQ = q; else delete s.cineQ; }
@@ -93,7 +93,7 @@ function play(ev) {
   if (k === 'boss') dur = md === 'short' || calm ? 2400 : 3800;
   if (k === 'handover') dur = calm ? Math.max(dur, 4200) : 9000;      // 2.6.0: 「짧게」여도 기운이 다 건너가고 글이 뜰 때까지는 둔다
   var por = ev.por || [], fx = '', pg = ev.pg || [], PG = function (i) { return pg[i] == null ? -1 : pg[i]; }, PL = function (i) { return ev.pl === i; }, PW = function (i) { return (ev.pw || [])[i] || ''; }, gone = k === 'death' || k === 'fallx';
-  for (var n = 0; n < (k === 'death' || k === 'fallx' || k === 'lapse' ? 7 : k === 'fuse' || k === 'ascend' ? 12 : 10); n++) fx += '<i style="--i:' + n + '"></i>';
+  for (var n = 0; n < (k === 'death' || k === 'fallx' || k === 'lapse' ? 7 : k === 'fuse' || k === 'ascend' || k === 'trans' ? 12 : 10); n++) fx += '<i style="--i:' + n + '"></i>';
   var stage = '';
   if (k === 'wed') stage = face(por[0] || '', 'cl', PG(0), PL(0), false, PW(0)) + '<span class="cring" aria-hidden="true"><i></i><i></i></span>' + face(por[1] || '', 'cr', PG(1), PL(1), false, PW(1));
   else if (k === 'birth') stage = (por[1] ? face(por[1], 'cp cl', PG(1), PL(1)) : '') + face(por[0] || '<i class="cbaby"></i>', 'cb', por[0] ? PG(0) : -1) + (por[2] ? face(por[2], 'cp cr', PG(2), PL(2)) : '');
@@ -105,6 +105,12 @@ function play(ev) {
     var cr = ev.crests || [], fcs = ev.fcs || [];
     stage = '<span class="cfz" aria-hidden="true"><i class="cfzl"></i>' + [0, 1, 2].map(function (i) { return '<span class="cfzb b' + i + '" style="--bc:' + (fcs[i] || ev.fc || '#f6cf57') + '"><i class="cfl">' + (cr[i] || '') + '</i></span>'; }).join('') + '</span>' +
       [0, 1, 2].map(function (i) { return face(por[i] || '', 'cfzf f' + i, PG(i), PL(i)); }).join('') + face(ev.neo || por[0] || '', 'cneo');
+  }
+  else if (k === 'trans') {      // 2.28.0 초월: 세 얼굴이 셋의 빛 고리 속으로 휘말려 들고 → 흰 빛기둥 · 번쩍 → 11단의 모습이 크게 오른다 · 11단 기술과 필살기 이름
+    var tc = ev.fcs || [];
+    stage = '<span class="ctz" aria-hidden="true"><i class="ctzp"></i>' + [0, 1, 2].map(function (i) { return '<i class="ctzr r' + i + '" style="--bc:' + (tc[i] || '#ffffff') + '"></i>'; }).join('') + '<i class="ctzw"></i></span>' +
+      [0, 1, 2].map(function (i) { return face(por[i] || '', 'ctzf f' + i, PG(i), PL(i)); }).join('') + face(ev.neo || por[0] || '', 'ctzn') +
+      (ev.skill || ev.ult ? '<span class="ctzk" aria-hidden="true">' + (ev.skill ? '<span class="cskl"><i>11단 기술</i><b>' + esc(ev.skill) + '</b></span>' : '') + (ev.ult ? '<span class="cskl u"><i>필살기</i><b>' + esc(ev.ult) + '</b></span>' : '') + '</span>' : '');
   }
   else if (k === 'ascend') stage = face(ev.old || '', 'cold', ev.og, !!ev.ol) + face(por[0] || '', 'cneo') + (ev.skill ? '<span class="cskl" aria-hidden="true"><i>새 기술</i><b>' + esc(ev.skill) + '</b></span>' : '');      // 9 · 10단: 새 모습과 새 고유 기술
   else if (k === 'fallx') stage = '<span class="cxr" aria-hidden="true"><i></i><i></i><i></i></span>' + face(por[0] || '', 'cxf', PG(0), PL(0), true, PW(0)) + (ev.names && ev.names.length ? '<span class="cx3">' + ev.names.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</span>' : '');      // 8단 위의 죽음: 금 테가 갈라지고 세 이름이 흩어진다

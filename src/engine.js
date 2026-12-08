@@ -748,7 +748,10 @@ P.areaTiles = function (u, S, tx, ty) {
   if (S.tg === 'dir') {
     var dx = tx - u.x, dy = ty - u.y, sx = 0, sy = 0;
     if (Math.abs(dx) >= Math.abs(dy)) sx = dx >= 0 ? 1 : -1; else sy = dy > 0 ? 1 : -1;
-    for (i = 1; i <= S.len; i++) { if (!this.inb(u.x + sx * i, u.y + sy * i)) break; out.push([u.x + sx * i, u.y + sy * i]); }
+    for (i = 1; i <= S.len; i++) {
+      if (!this.inb(u.x + sx * i, u.y + sy * i)) break; out.push([u.x + sx * i, u.y + sy * i]);
+      if (S.fan) for (var fw = 1; fw <= Math.min(2, Math.floor(i / 2)); fw++) [-fw, fw].forEach(function (o) { var fx = u.x + sx * i + (sx ? 0 : o), fy = u.y + sy * i + (sy ? 0 : o); if (self.inb(fx, fy)) out.push([fx, fy]); });      // 2.28.0 fan: 나아갈수록 넓어지는 부채꼴 (두 칸마다 한 칸씩, 양쪽 2칸까지)
+    }
     return out;
   }
   if (S.tg === 'row') { for (i = 0; i < this.w; i++) out.push([i, ty]); return out; }
@@ -1023,6 +1026,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         self.emit({ t: 'knock', id: v.id, x: v.x, y: v.y });
       }); break;
       case 'summon':
+        if (e.cap && self.units.filter(function (m) { return !m.dead && m.owner === u.id && m.role === 'summon'; }).length >= e.cap) break;      // 2.28.0: 덧효과로 부르는 것은 cap 까지
         for (var n = 0; n < e.n; n++) {
           var s;
           if (u.side === 'ally') {

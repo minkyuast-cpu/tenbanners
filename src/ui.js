@@ -970,8 +970,104 @@ function fuAsk(s, pick, rep, closeFn) {
     else reveal();
   });
 }
+// ───────── 2.28.0 초월(11단): 서로 다른 세 병과의 10단 Lv10 가주 셋 → 한 사람이 11단 ─────────
+var ASCREP = { key: '', rep: '' };
+function ascCls3(s, pick) { return pick.map(function (k) { var w = DS.pByKey(s, k), h = w && DS.whoHouse(s, w); return h ? h.cls : ''; }); }
+function ascRepNow(s, pick) { var key = pick.slice().sort().join(); return DS.ascRepKey(s, pick, ASCREP.key === key ? ASCREP.rep : null); }
+function ascWho(s, w) { return w === DS.heroPs(s) ? DS.charName(s.chars[s.hero]) : (w.ttl || w.n || ''); }
+function ascRole(r) { return (r || []).map(function (c) { return DS.CLASSES[c] ? DS.CLASSES[c].name : c; }).join(' · '); }
+DS.ascSprOf = function (tk, px) { var A = DS.ASC[tk]; return A ? sprTag(A.cls + '_11', '', px || 3) : ''; };
+function ascCard(A, big) {
+  var sk = DS.SKILLS[A.sk], ul = DS.SKILLS[A.ul];
+  return '<div class="ascard' + (big ? ' big' : '') + '"><span class="ascf">' + DS.ascSprOf(A.key, big ? 4 : 3) + '</span><div class="asct"><p class="ascn"><i>11단</i><b>' + esc(A.t) + '</b></p><p class="ascl">' + esc(A.fl) + '</p><p class="ascr">' + esc(ascRole(A.role)) + '</p></div>' +
+    '<ul class="ascs"><li><i>11단 기술</i><b>' + esc(sk.name) + '</b><small>' + esc(sk.desc) + '</small></li><li class="u"><i>필살기</i><b>' + esc(ul.name) + '</b><small>' + esc(ul.desc) + '</small>' + (A.ulfl ? '<q>' + esc(A.ulfl) + '</q>' : '') + '</li></ul></div>';
+}
+function ascPreview(s, pick) {
+  var cls = ascCls3(s, pick), tk = DS.ascKey(cls), A = DS.ASC[tk];
+  if (!A || cls.filter(function (c, i) { return cls.indexOf(c) === i; }).length < 3) return '<p class="hint sm warn">서로 다른 세 병과의 가주를 고른다</p>';
+  var who = pick.map(function (k) { return DS.pByKey(s, k); }), rk = ascRepNow(s, pick), rw = DS.pByKey(s, rk), hp = DS.heroPs(s), lock = who.indexOf(hp) >= 0;
+  var h = ascCard(A, true) + '<div class="furep2 ascrep"><p class="fuhd">11단이 될 사람 <small>' + (lock ? '맹주가 들어 맹주로 정해졌다' : '누르면 바꾼다') + '</small></p><div class="furb">';
+  who.forEach(function (w, i) {
+    var on = w === rw, hs = DS.whoHouse(s, w), dis = lock && w !== hp;
+    h += '<button class="furbb' + (on ? ' on' : '') + '" data-ascrep="' + pick[i] + '"' + (dis ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="' + on + '" style="--fc:' + (DS.FLAG[hs.cls] || '#c9a96a') + '">' + crestH(hs, 22) + '<b>' + esc(hgShort(hs)) + '</b><small>' + esc(ascWho(s, w)) + '</small>' + (on ? '<i class="furk">11단</i>' : '') + '</button>';
+  });
+  h += '</div><ul class="fuout"><li class="up"><span><b>' + esc(ascWho(s, rw)) + '</b>' + esc(josa(ascWho(s, rw), '이가').slice(-1)) + ' 11단 <b>' + esc(A.t) + '</b>' + esc(josa(A.t, '이가').slice(-1)) + ' 된다. 공훈 +' + fmtN(DS.ASC_HX) + '</span></li>' +
+    who.filter(function (w) { return w !== rw; }).map(function (w) { var hs = DS.whoHouse(s, w); return '<li class="dn">' + crestH(hs, 16) + '<span><b>' + esc(ascWho(s, w)) + '</b>' + esc(josa(ascWho(s, w), '은는').slice(-1)) + ' 사라진다. ' + esc(hgShort(hs)) + ' 가문은 다음 세대까지 잠든다</span></li>'; }).join('') +
+    '</ul><p class="hint sm">사라진 가주의 장비는 가방으로 간다. 이름은 가계도와 박물관에 남는다</p></div><button class="btn gold wide" data-ascgo="1">초월</button>';
+  return h;
+}
+function ascSection(s, st) {
+  var P = DS.ascProg(s), cands = P.ready, done = P.done, html = '';
+  var lock = !cands.length && !done.length && !DS.persons(s).some(function (p) { return DS.pL(p.who) > 90; });
+  if (lock) return '<div class="row f26lock ascl"><span class="lk" aria-hidden="true">' + (U.svg ? U.svg('lock', 18) : '') + '</span><div class="tx"><b>초월</b><small>서로 다른 병과의 10단 Lv10 가주 셋이 모이면 열린다 (' + cands.length + '/' + DS.ASC_N + ')</small></div></div>';
+  var seen = s.ascSeen ? Object.keys(s.ascSeen).length : 0;
+  html += '<h4 class="asch">초월 <i class="own' + (P.ok ? ' ok' : '') + '">10단 Lv10 가주 ' + cands.length + '명</i></h4>' +
+    '<p class="hint">서로 다른 세 병과의 10단 Lv10 가주를 고른다. 셋이 하나가 되어 11단이 된다. 어떤 세 병과를 고르느냐에 따라 120가지 가운데 하나가 된다. 한 사람만 남고, 나머지 둘은 사라진다.</p>' +
+    '<p class="hint sm warn">11단은 레벨 하나에 10단 전체만큼 경험치가 든다. 11단 Lv10까지</p>' +
+    '<button class="btn small ascdexb" data-ascdex="1">11단 도감 <b class="num">' + seen + ' / ' + DS.ASC_ORD.length + '</b></button>';
+  if (done.length) html += '<div class="ascdone">' + done.map(function (d) { return '<div class="row ascd"><span class="fusp">' + DS.ascSprOf(d.A.key, 1.2) + '</span><span class="tx"><b>' + esc(ascWho(s, d.who)) + ' <i class="tg">11단 ' + esc(d.A.t) + '</i></b><small>' + lv(DS.pL(d.who)) + '</small></span></div>'; }).join('') + '</div>';
+  st.pick = st.pick.filter(function (k) { return cands.some(function (c) { return c.key === k; }); });
+  if (cands.length) {
+    html += '<p class="fuhd">고른 가주 <b class="num">' + st.pick.length + ' / ' + DS.ASC_N + '</b></p>';
+    cands.forEach(function (c) { html += fuPickRow(s, c, st.pick.indexOf(c.key) >= 0).replace('class="row fupick', 'class="row fupick ascpick').replace('data-fupick=', 'data-ascpick='); });
+    if (st.pick.length === DS.ASC_N) html += ascPreview(s, st.pick);
+  } else html += '<p class="hint sm">초월: 10단 Lv10 가주 0/' + DS.ASC_N + '</p>';
+  return html;
+}
+function ascDex() {
+  var s = G.save, seen = s.ascSeen || {};
+  var o = sheet('11단 도감', function () {
+    var n = Object.keys(seen).length;
+    return '<p class="hint">세 병과의 짝마다 11단이 하나씩, 모두 ' + DS.ASC_ORD.length + '가지. 오른 적이 있는 11단만 모습이 보인다 (' + n + '/' + DS.ASC_ORD.length + ')</p><div class="ascdex">' +
+      DS.ASC_ORD.map(function (k) { var A = DS.ASC[k], on = !!seen[k]; return '<button class="ascx' + (on ? ' on' : '') + '" data-ascx="' + k + '">' + (on ? '<span class="ascxf">' + DS.ascSprOf(k, 2) + '</span><b>' + esc(A.t) + '</b>' : '<span class="ascxf q">?</span><b>???</b>') + '<small>' + esc(A.cs.map(function (c) { return DS.CLASSES[c].name; }).join(' ')) + '</small></button>'; }).join('') + '</div>';
+  }, 'ascdexs');
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ascx]'); if (!b) return;
+    var A0 = DS.ASC[b.dataset.ascx]; if (!A0) return; A('tap');
+    if (!seen[A0.key]) { toast(ascRole(A0.cs) + '. 아직 아무도 이 길에 오르지 않았다', 2600); return; }
+    overlay('<div class="result ascpop">' + ascCard(A0, true) + '<q class="say">' + esc(A0.say) + '</q><button class="btn wide" data-close>닫기</button></div>', 'modal center');
+  });
+}
+DS.ascDex = ascDex;
+function ascAsk(s, pick, rk, closeFn) {
+  var cls = ascCls3(s, pick), tk = DS.ascKey(cls), A0 = DS.ASC[tk], who = pick.map(function (k) { return DS.pByKey(s, k); }), rw = DS.pByKey(s, rk); if (!A0 || !rw) return;
+  var q = overlay('<div class="result fuask ascask"><h2>초월할까?</h2><div class="fuaskr">' + who.map(function (w) { var hs = DS.whoHouse(s, w); return '<span class="' + (w === rw ? 'up' : 'dn') + '">' + crestH(hs, 26) + '<b>' + esc(hgShort(hs)) + '</b><small>' + esc(ascWho(s, w)) + '</small></span>'; }).join('') + '</div>' +
+    '<div class="ascaskf">' + DS.ascSprOf(tk, 4) + '</div><p class="mnote">' + esc(ascWho(s, rw)) + esc(josa(ascWho(s, rw), '이가').slice(-1)) + ' 11단 ' + esc(A0.t) + esc(josa(A0.t, '이가').slice(-1)) + ' 된다</p><p class="mnote">' + esc(who.filter(function (w) { return w !== rw; }).map(function (w) { return ascWho(s, w); }).join(', ')) + '. 둘은 사라진다</p>' +
+    '<p class="mwarn">되돌릴 수 없음</p><button class="btn gold wide" id="yesAsc">초월</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
+  $('#yesAsc', q).addEventListener('click', function () {
+    if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
+    if (!DS.ascOk3(s, pick, { rep: rk }).ok) return;
+    var hp = DS.heroPs(s), pgs = who.map(function (w) { return w === hp ? DS.gradeOfCh(s, s.chars[s.hero]) : DS.gradeNum(w.g || 3); }), hlord = who.map(function (w) { return w === hp; });
+    var por = who.map(function (w) { return w === hp ? charSpr(s.chars[s.hero], 4) : mercSpr(w, 4); }), fcs = who.map(function (w) { var hs = DS.whoHouse(s, w); return DS.TRIO_PAL && DS.TRIO_PAL[hs.cls] ? DS.TRIO_PAL[hs.cls][0] : DS.FLAG[hs.cls] || '#ffffff'; }), ri = who.indexOf(rw);
+    var m = DS.ascend(s, pick.slice(), { rep: rk }); if (!m) return;
+    if (closeFn) closeFn();
+    DS.rebuildParty(); DS.updateQuest(); U.persist();
+    var LA = DS.lastAsc || {}, H = s.chars[LA.rep], A = LA.A || A0, trio = LA.trio || [];
+    var ord = [ri].concat([0, 1, 2].filter(function (i) { return i !== ri; }));
+    var gone = (LA.gone || []).map(function (g) { return g.name; }).join(', ');
+    var reveal = function () { if (H) DS.showAsc(H.id, LA, null); else toast('11단 ' + A.t, 4200); };
+    var V0 = G.view; if (V0 && V0.cere && H) { var fu = G.sim && G.sim.byId['c' + H.id]; if (fu) V0.cere(fu.id, 'fuse', { to: 11 }); }
+    if (DS.cine && DS.cineMode() !== 'off') DS.cine({ k: 'trans', por: ord.map(function (i) { return por[i]; }), pg: ord.map(function (i) { return pgs[i]; }), pl: ord.map(function (i) { return hlord[i]; }).indexOf(true), fcs: ord.map(function (i) { return fcs[i]; }), neo: H ? charSpr(H, 5) : DS.ascSprOf(A.key, 5), fc: DS.TRIO_PAL && DS.TRIO_PAL[A.role[2]] ? DS.TRIO_PAL[A.role[2]][1] : '', title: '11단 ' + A.t, sub: trio.join(', ') + ', 셋이 하나가 되었다', say: A.say, skill: A.sn, ult: A.un, note: gone + '. 둘은 사라졌다. 이름은 박물관에 남는다' }, reveal);
+    else reveal();
+  });
+}
+// 초월 뒤 창: 11단의 모습 · 능력(10단 Lv10 과 견줘) · 11단 기술 · 필살기 · 얻은 10단 기술
+DS.showAsc = function (hid, LA, cb) {
+  var s = G.save, ch = s.chars[hid]; if (!ch || !LA || !LA.A) { if (cb) cb(); return; }
+  var A = LA.A, now = DS.charStats(ch), was = withChange(ch, { L: 100, tk: null }), mk = mainKey(ch);
+  var cells = [['hp', 'HP'], [mk, SNAME[mk]], ['def', '방어'], ['res', '마방']].map(function (k) { var d = now[k[0]] - was[k[0]]; return d > 0 ? '<span class="f26up"><i>' + k[1] + '</i><b class="num">+' + fmtN(d) + '</b><small class="num">' + fmtN(was[k[0]]) + ' → ' + fmtN(now[k[0]]) + '</small></span>' : '<span><i>' + k[1] + '</i><b class="num">' + fmtN(now[k[0]]) + '</b></span>'; }).join('');
+  var sig = DS.charSkills(ch).filter(function (k) { return DS.SKILLS[k] && /^x\w+_/.test(k) && A.cs.some(function (c) { return c !== ch.cls && DS.RISE_SIG[c] && DS.RISE_SIG[c][1] === k; }); }).map(function (k) { return DS.SKILLS[k].name; });
+  A2('fuse', 'phase');
+  var o = overlay('<div class="result promo res2 ascres"><p class="eyebrow">세 가주 초월</p><h2>11단 ' + esc(A.t) + '</h2><div class="evo">' + DS.gfr(DS.gradeOfCh(s, ch), charSpr(ch, 5), { lord: ch.id === s.hero, cls: 'x' }) + '</div>' +
+    '<p class="rn">' + esc(DS.charName(ch)) + '. 두 가주를 받아들여 하나가 되었다</p><p class="say">' + esc(A.fl) + '</p>' +
+    '<div class="stats grow">' + cells + '</div><p class="dim">10단 Lv10과 견준 능력</p>' +
+    '<ul class="loot"><li class="hl"><b>' + esc(A.sn) + '</b> 습득. ' + esc(DS.SKILLS[A.sk].desc) + '</li><li class="hl"><b>' + esc(A.un) + '</b> (필살기). ' + esc(DS.SKILLS[A.ul].desc) + '</li>' + (sig.length ? '<li><b>' + esc(sig.join(', ')) + '</b> 습득. 사라진 두 가주의 10단 기술</li>' : '') + '</ul>' +
+    '<p class="nextl"><i>앞으로</i>11단은 레벨 하나에 10단 전체만큼 경험치가 든다. 11단 Lv10까지</p>' +
+    '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
+  o.onclose = function () { if (cb) cb(); };
+};
 function church() {
-  var pick = null;      // 고른 가문 번호들 (창이 열려 있는 동안)
+  var pick = null, ast = { pick: [] };      // ast: 2.28.0 초월에서 고른 사람들      // 고른 가문 번호들 (창이 열려 있는 동안)
   var o = sheet('교회', function () {
     var s = G.save, html = '';      // 3.3.0: 「부활」 줄은 없앴다 (지휘관은 쓰러지면 돌아오지 않는다 — 관과 다시 부름은 아래 「관」)
     var hurt = partyHp(), fee = 20 * DS.heroTier(s);
@@ -997,6 +1093,7 @@ function church() {
     }
     var zz = DS.fzShutList ? DS.fzShutList(s) : [];
     if (zz.length) html += '<p class="hint sm fzz">합일로 잠든 가문: ' + zz.map(function (k) { return esc(hgShort(null, k)); }).join(', ') + '. 다음 세대에 다시 열 수 있다</p>';
+    html += ascSection(s, ast);      // 2.28.0 초월
     return html;
   });
   o.foot = function () { var s = G.save, ok = pick && DS.fuseOk(s, pick, { rep: fuRepNow(s, pick) }).ok; return pick && DS.fuseCands(s).length ? '<button class="btn gold' + (ok ? '' : ' poor') + '" data-fugo="1">합일</button>' : ''; };
@@ -1009,6 +1106,16 @@ function church() {
       DS.charList(s).forEach(function (c) { if (!c.down) { c.hp = 1; c.mp = 1; } }); s.mercs.forEach(function (m) { m.hp = 1; });
       G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { u.hp = u.mhp; u.mp = u.mmp; } });
       A('heal'); U.persist(); o.draw(); return;
+    }
+    if (e.target.closest('[data-ascdex]')) { A('tap'); ascDex(); return; }
+    var ap = e.target.closest('[data-ascpick]');
+    if (ap) { var aid = ap.dataset.ascpick, ai = ast.pick.indexOf(aid); if (ai >= 0) ast.pick.splice(ai, 1); else if (ast.pick.length < DS.ASC_N) ast.pick.push(aid); else { A('cancel'); toast('가주는 ' + DS.ASC_N + '명까지 고른다'); return; } A('tap'); o.draw(); return; }
+    var ar = e.target.closest('[data-ascrep]');
+    if (ar) { if (ar.disabled) { A('cancel'); toast('맹주가 들면 맹주가 11단이 된다'); return; } ASCREP.rep = ar.dataset.ascrep; ASCREP.key = ast.pick.slice().sort().join(); A('tap'); o.draw(); return; }
+    if (e.target.closest('[data-ascgo]')) {
+      if (busy()) { no('전투 중', '싸우는 중에는 할 수 없다'); return; }
+      var ark = ascRepNow(s, ast.pick), achk = DS.ascOk3(s, ast.pick, { rep: ark }); if (!achk.ok) { A('cancel'); toast(achk.why); return; }
+      ascAsk(s, ast.pick.slice(), ark, function () { o.close(); }); return;
     }
     var pk = e.target.closest('[data-fupick]');
     if (pk) {
@@ -1594,7 +1701,7 @@ DS.showPromo = function (p, cb) {
   else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 교회에서 합일한다';
   var pl = bw && DS.keepsBody && DS.keepsBody(bw) && p.to < 8 ? 1 : null;      // 2.6.0: 승급하면 옷이 바뀐다 (가문 병과의 그 단 모습). 제 몸을 지닌 종족 · 큰 용병만 제 모습 그대로 — 테두리 빛만 오른다
   var pgq = DS.gradeOfCh(G.save, ch), pfr = function (spr) { return DS.gfr(pgq, spr, { lord: ch.id === G.save.hero, who: ch.id === G.save.hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', cls: 'x' }); };
-  var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to)) + '</h2>' +
+  var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to, ch.tk)) + '</h2>' +
     '<div class="evo' + (pl ? ' keep' : '') + '">' + (p.fused ? '' : pfr(charSpr(ch, 4, p.from)) + '<span class="arr">▶</span>') + pfr(charSpr(ch, 5, p.to)) + '</div>' +
     '<p class="rn">' + esc(DS.charName(ch)) + (p.fused ? '. 두 가주를 받아들여 하나가 되었다' : pl && p.to < 8 ? '. 단이 올랐다' : '. 모습이 바뀌었다') + '</p>' +
     (t7 ? '<p class="say">' + esc(t7) + '</p>' : '') +
@@ -1706,10 +1813,10 @@ function rankBlock(who, merc, follow) {
   var h = '<div class="rkbox">';
   h += '<div class="rkhd"><span class="rkk">등급</span><b style="color:' + (G0.col || '#efe6d0') + '">' + esc(G0.name || '') + '</b><small class="schips">' + gEff + '</small></div>';
   h += '<ol class="rkl">' + DS.GRADES.slice(1).map(function (q, i) { var k = i + 1; return '<li class="' + (k === g ? 'on' : k < g ? 'past' : '') + '" style="--rc:' + q.col + '">' + esc(q.name) + '</li>'; }).join('') + '</ol>';
-  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((who.fz ? (who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 교회에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
+  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((DS.ascOk(who) ? '11단 ' + DS.ASC[who.tk].t + '. 레벨 110까지. 한 레벨에 10단 전체만큼 경험치가 든다' : who.fz ? (L >= 100 ? '10단 Lv10. 가주면 교회에서 초월해 11단에 오른다' : who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 교회에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
   var lord = !!(DS.ultFor && DS.ultFor(G.save, who)), uv = {}; if (lord && DS.ULT && DS.ULT.vetP) DS.ULT.vetP.forEach(function (q) { uv[DS.tierOfL(q[0])] = q[1]; });      // 맹주: 5단 · 8단 = 필살기 +15%
   var pgl = DS.pgList ? DS.pgList(who) : [], st = DS.vetStars(L);
-  h += '<ol class="rkl v t10">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (k) { var uu = uv[k], gg = k > 1 ? pgl[k - 2] : null, sk = lord && DS.ULT && DS.ULT.stars.indexOf((k - 1) * 10 + 1) >= 0; return '<li class="' + (k === t ? 'on' : k < t ? 'past' : '') + (uu || sk ? ' ult' : '') + '">' + k + '단' + (uu ? '<i class="rku">필살 +' + Math.round(uu * 100) + '%</i>' : '') + (sk ? '<i class="rku ust">✦</i>' : '') + (gg ? '<i class="rkg">' + esc(DS.pgText(gg)) + '</i>' : '') + '</li>'; }).join('') + '</ol>';
+  h += '<ol class="rkl v t10' + (t >= 11 ? ' t11' : '') + '">' + (t >= 11 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(function (k) { var uu = uv[k], gg = k > 1 ? pgl[k - 2] : null, sk = lord && DS.ULT && DS.ULT.stars.indexOf((k - 1) * 10 + 1) >= 0; return '<li class="' + (k === t ? 'on' : k < t ? 'past' : '') + (uu || sk ? ' ult' : '') + '">' + k + '단' + (uu ? '<i class="rku">필살 +' + Math.round(uu * 100) + '%</i>' : '') + (sk ? '<i class="rku ust">✦</i>' : '') + (gg ? '<i class="rkg">' + esc(DS.pgText(gg)) + '</i>' : '') + '</li>'; }).join('') + '</ol>';
   if (DS.ULT && lord && st) h += '<p class="rkgs">' + esc('필살기 강화 ✦' + st + '. ✦마다 필살기 세기 +' + Math.round(DS.ULT.starP * 100) + '%, 충전 +' + Math.round(DS.ULT.starR * 100) + '%') + '</p>';
   return h + '</div>';
 }
@@ -1847,6 +1954,7 @@ function flagPast(ch) {
 // 합일 조건 진행: ■■□ (7단 Lv10 가문 수 / 셋). 묶음에 들었으면 그 이름
 function fuseLine(s, ch) {      // r42: 그 가문 가주의 합일 (사람 셋)
   var C = DS.CLASSES[ch.cls], b = ch.id === s.hero ? DS.heroPs(s) : DS.bearer(s, ch); if (C.master || !DS.fuseProg || !b) return '';
+  if (DS.ascOk(b)) return '<p class="fzl asz"><i>11단</i><small>' + esc(DS.ASC[b.tk].t) + '. 셋이 하나가 되었다. 레벨 110까지</small></p>';      // 2.28.0
   if (b.fz) return b.fu3 ? '<p class="fzl"><i>합일</i><small>가주가 합일했다. 레벨 100까지</small></p>' : '<p class="fzl"><i>大 가문</i><small>합일 없이 8단에 올랐다. 레벨 100까지</small></p>';
   if (b.dx) return '<p class="fzl"><i>大 가문</i><small>이번 세대에 합일한 가문. 가주는 합일 없이 7단 Lv10을 넘어 8단으로 자란다</small></p>';      // 2.6.4
   var L = DS.pL(b), P = DS.fuseProg(s), ok = P.n, n = P.of, near = L >= DS.FUSE_MIN || DS.FUSE_MIN - L <= FUSE_NEAR; if (!P.can || (!near && !ok)) return '';
@@ -1867,7 +1975,7 @@ function charSheet(id, parent) {
     var c = DS.CLASSES[ch.cls], hero = id === s.hero, bw = hero ? (ch.vac ? null : ch.ps) : DS.bearer(s, ch), inP = s.party.indexOf(ch.id) >= 0, vacH = !hero && !bw, w = bnWhere();
     var seat = hero ? { k: 'hero', ch: ch } : { k: 'bear', ch: ch }, u = null; if (bw) { try { u = seatSpec(seat, bw); } catch (x) { u = null; } }
     var r = DS.hRank(ch), st = ch.down ? ['dn', '쓰러짐'] : vacH ? ['dn', '빈 가문'] : inP ? ['ok', '싸운다'] : ['', '쉰다'];
-    var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i>' + (bw && c.tiers ? '<i class="ctag tn">' + esc(DS.tierName(ch.cls, DS.tierOfL(DS.pL(bw)))) + '</i>' : '') + '<i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
+    var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i>' + (bw && c.tiers ? '<i class="ctag tn">' + esc(DS.tierName(ch.cls, DS.tierOfL(DS.pL(bw)), bw.tk)) + '</i>' : '') + '<i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
     var html = sheetHead({ spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(DS.flagName(ch.cls)), tags: tags, lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
     html += gearSlots(ch, hero ? null : bw);      // 2.2.0: 장비는 머리에 (누르면 고르기)
     if (bw) html += hero ? '<div class="duty in so"><span><b>출전</b><small>맹주는 늘 나간다</small></span></div>' : inP ? '<div class="duty in so"><span><b>출전</b><small>맹주와 함께 싸운다</small></span><button class="btn small" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>쉬기</button></div>' :
@@ -2002,7 +2110,7 @@ function hgCell(s, ch, cls) {
   return '<button class="hk hgh' + st + '" data-ch="' + ch.id + '" style="--fc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '" aria-label="' + esc(hgShort(ch) + ' 가문, ' + (b ? m.bn + ' ' + lv(L) : '빈 가문') + (m.pi >= 0 ? ', 출전' : b ? ', 쉼' : '') + (dn ? ', 쓰러짐' : '') + (gq.names.length ? ', ' + gq.names.join(', ') : '')) + '">' + gq.html +
     '<span class="hkh">' + DS.houseCrestOf(s, ch, m.hero ? 16 : 14) + '<small>' + esc(hgShort(ch)) + '</small>' + (m.hero ? '<i class="hkt">맹주</i>' : '') + '</span>' +
     (rk >= 1 ? '<span class="hkr" title="' + esc(DS.hName(rk)) + '">' + DS.vetBadge(rk) + '</span>' : '') + por + (b ? lvPill(L) : '') +
-    '<b class="hkn' + (b ? '' : ' dim') + '">' + esc(b ? m.bn : '빈 가문') + '</b>' + (b && DS.CLASSES[ch.cls] ? '<small class="hkc">' + esc(DS.tierName(ch.cls, DS.tierOfL(L))) + '</small>' : '') + foot + sot + '</button>';
+    '<b class="hkn' + (b ? '' : ' dim') + '">' + esc(b ? m.bn : '빈 가문') + '</b>' + (b && DS.CLASSES[ch.cls] ? '<small class="hkc">' + esc(DS.tierName(ch.cls, DS.tierOfL(L), ch.tk)) + '</small>' : '') + foot + sot + '</button>';
 }
 // 2.2.4: 칸 안의 장비 — 초상 오른쪽에 무기 · 방어구(그리고 가주가 든 물건) 작은 그림 (가문 창의 장비 칸과 같은 그림 · 등급 테). 빈 칸은 흐리게
 function hgGear(s, ch, b, big) {

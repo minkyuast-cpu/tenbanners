@@ -663,7 +663,7 @@ DS.charLook = function (ch, save, tier, who) {      // who: 그 사람을 직접
   var p = linP(S, who), bl = bearerLook0 && DS.keepsBody(who) ? bearerLook0(who) : null;
   if (bl && bl.big) return [bl.sprite, bl.pal, 0.75];
   if (bl && !(t >= 8 && DS.RISE_OF && DS.RISE_OF[ch.cls])) return [DS.dressName(bl.look.join('_'), { g: ageWord(S, who), x: (p && p.sx) || '', f: !!(p && (p.rv || p.ret)), r: DS.rimOf ? DS.rimOf(t) : '' }), '', 1];
-  return [DS.dressName(DS.lookName(ch.cls, t), { w: ch.w, a: ch.a, g: ageWord(S, who), x: (p && p.sx) || who.sx || '', f: !!(p && (p.rv || p.ret)), v: who.v }), '', 1];
+  return [DS.dressName(DS.lookName(ch.cls, t, ch.tk), { w: ch.w, a: ch.a, g: ageWord(S, who), x: (p && p.sx) || who.sx || '', f: !!(p && (p.rv || p.ret)), v: who.v }), '', 1];
 };
 // 사람 하나(용병 기록)의 초상 → [그림 이름, 빛깔, 크기 배율]. 가주면 가문의 모습, 막사면 받은 병과의 제 단 모습, 그 밖(맹주 가문원 · 제 몸의 종족)은 종류의 모습
 DS.personLook = function (m, save) {
@@ -679,7 +679,7 @@ DS.personLook = function (m, save) {
   return own;
 };
 DS.charSprite = function (ch, save) {      // 화면(초상·가계도)용: 지휘관 한 사람의 옷 입은 모습 이름 (game.js charSpr 이 이것을 쓰면 장비·나이가 초상에도 보인다)
-  var S = save || (DS.G && DS.G.save), base = DS.lookName(ch.cls, DS.tierOfL ? DS.tierOfL(ch.L) : 1), p = linP(S, ch);
+  var S = save || (DS.G && DS.G.save), base = DS.lookName(ch.cls, DS.tierOfL ? DS.tierOfL(ch.L) : 1, ch.tk), p = linP(S, ch);
   return DS.dressName(base, { w: ch.w, a: ch.a, g: ageWord(S, ch), x: p && p.sx || '', f: !!(p && (p.rv || p.ret)), v: ch.ps && ch.ps.v });      // 2.6.0 v: 맹주가 된 이의 제 살빛
 };
 

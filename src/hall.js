@@ -100,7 +100,7 @@ DS.hallSnap = function (s, key) {
   var cls = u.cls && own(DS.CLASSES, u.cls) ? u.cls : ch.cls;
   var hs = isH ? (s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls) : ch.cls;
   var gearOf = function (k) { var g = (isH ? hero[k] : ch[k]) || (m && m[k]) || ''; return typeof g === 'string' ? clean(g, 40) : ''; };
-  var d = { name: clean(c.name, 12) || '이름 없는 챔프', house: clean(isH ? houseOf(s) : (m && m.sn) || '', 16), cls: cls, hs: hs, L: Math.max(1, Math.min(100, u.L | 0)), g: Math.max(1, Math.min(5, c.g | 0 || 3)),
+  var d = { name: clean(c.name, 12) || '이름 없는 챔프', house: clean(isH ? houseOf(s) : (m && m.sn) || '', 16), cls: cls, hs: hs, L: Math.max(1, Math.min(ch && ch.tk && DS.ascCls(ch.tk) ? 110 : 100, u.L | 0)), tk: ch && ch.tk && u.L > 100 && DS.ascCls(ch.tk) ? ch.tk : undefined, g: Math.max(1, Math.min(5, c.g | 0 || 3)),
     pow: Math.max(0, Math.min(1e7, Math.round(DS.power(u)))), hp: u.mhp | 0, mp: u.mmp | 0, atk: Math.round(u.atk), def: Math.round(u.def), mag: Math.round(u.mag), res: Math.round(u.res),
     spd: Math.round((+u.spd || 10) * 100), cr: Math.round((+u.crit || 0) * 1000), dr: Math.round((+u.drain || 0) * 1000), r0: (u.rng && u.rng[0]) | 0, r1: (u.rng && u.rng[1]) | 0, bs: Math.round((+u.basic || 1) * 100),
     sk: sk, ul: ul, up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: gearOf('w'), a: gearOf('a'), k: isH ? 'lord' : 'cmd', pl: clean(c.place, 16) };
@@ -288,7 +288,7 @@ if (typeof window === 'undefined' || typeof document === 'undefined') return;
 function sprOf(r, px) {
   var Ui = U(); if (!r) return '';
   if (r.lk && DS.SPR && DS.SPR[r.lk[0]]) return Ui.sprTag(r.lk[0], r.lk[1] || '', px * (r.lk[2] || 1));
-  return Ui.sprTag(DS.lookName(r.cls, r.tier), '', px);
+  return Ui.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', px);
 }
 DS.hallSpr = sprOf;
 function crestOf(r, sz) { try { return DS.houseCrest(r.hs, sz, { lord: r.k === 'lord' ? 1 : 0 }); } catch (x) { return ''; } }

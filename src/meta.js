@@ -25,17 +25,20 @@ DS.BAL = { ehp: 1.5, eatk: 0.75, edef: 1.0, exp: 1.0, gold: 1.0, bench: 0.05, so
 DS.tierOfL = function (L) { return Math.min(DS.MAX_TIER, Math.floor((L - 1) / DS.LV_PER_TIER) + 1); };
 DS.lvOfL = function (L) { return (L - 1) % DS.LV_PER_TIER + 1; };
 // 단이 오를수록 한 레벨에 드는 경험치가 가파르게 는다
-DS.EXP_TIER = [1.1, 2.09, 2.62, 3.3, 4.2, 5.6, 6.8, 8.4, 9.4, 10.0, 10.8];      // r42 (2.0.0): 사람마다 경험치를 받고 합일이 사람 셋이라 5단부터 가파르게 — 봇 3시드 3.7~4.5시간 (1.4.0: 4.3~4.6)
+DS.EXP_TIER = [1.1, 2.09, 2.62, 3.3, 4.2, 5.6, 6.8, 8.4, 9.4, 10.0, 10.8, 102];      // 2.28.0: 11단(초월)은 한 레벨에 10단 전체(L91~100)만큼 (≈ 17.8만 ~ 19.4만)      // r42 (2.0.0): 사람마다 경험치를 받고 합일이 사람 셋이라 5단부터 가파르게 — 봇 3시드 3.7~4.5시간 (1.4.0: 4.3~4.6)
 DS.expNeed = function (L) { return Math.round((30 + 17 * L) * DS.EXP_TIER[DS.tierOfL(L)]); };
 // ⑮ 합일: 7단 10레벨 가문 셋(1.0.1: 아무 셋)이 하나로 합쳐지지 않고 각각 8단(L71~)으로 함께 오른다. 8단 뒤의 모습·기술은 제 계열 마스터의 것. 「오른 깃발」 = 마스터 아닌 병과로 L > 70
 DS.risen = function (ch) { return !!ch && !DS.CLASSES[ch.cls].master && ch.L > 70; };
 // 2.2.9: 8단 뒤의 세기 · 기술 · 단 이름 · 모습은 제 가문 병과의 윗길 (rise.js DS.RISE_OF — 성벽기사 · 뇌전기사 …). 옛 마스터 줄(ch.cls 가 bm · tm · mm)은 그대로
-DS.riseCls = function (ch) { var c = DS.CLASSES[ch.cls]; if (c.master || !(ch.L > 70)) return ch.cls; var x = DS.RISE_OF && DS.RISE_OF[ch.cls]; if (x && DS.CLASSES[x]) return x; var F = DS.FAMILY[c.fam]; return F ? F.master : ch.cls; };
-DS.lineCls = function (cls, tier) { var c = DS.CLASSES[cls]; if (!c || c.master || !(tier >= 8)) return cls; var x = DS.RISE_OF && DS.RISE_OF[cls]; return x && DS.CLASSES[x] ? x : DS.FAMILY[c.fam] ? DS.FAMILY[c.fam].master : cls; };      // 그 단의 길 (8단부터 윗길)
+DS.ascOk = function (w) { return !!(w && w.tz && w.tk && DS.ASC && Object.prototype.hasOwnProperty.call(DS.ASC, w.tk)); };      // 2.28.0 초월(11단)한 사람 · 가문 줄 (tz · tk = 세 병과 짝 열쇠)
+DS.ascCls = function (tk) { var A = tk && DS.ASC && Object.prototype.hasOwnProperty.call(DS.ASC, tk) ? DS.ASC[tk] : null; return A && DS.CLASSES[A.cls] ? A.cls : null; };
+DS.riseCls = function (ch) { if (ch && ch.L > 100 && ch.tk) { var zc = DS.ascCls(ch.tk); if (zc) return zc; } var c = DS.CLASSES[ch.cls]; if (c.master || !(ch.L > 70)) return ch.cls; var x = DS.RISE_OF && DS.RISE_OF[ch.cls]; if (x && DS.CLASSES[x]) return x; var F = DS.FAMILY[c.fam]; return F ? F.master : ch.cls; };
+DS.lineCls = function (cls, tier, tk) { if (tier >= 11 && tk) { var zc = DS.ascCls(tk); if (zc) return zc; } var c = DS.CLASSES[cls]; if (!c || c.master || !(tier >= 8)) return cls; var x = DS.RISE_OF && DS.RISE_OF[cls]; return x && DS.CLASSES[x] ? x : DS.FAMILY[c.fam] ? DS.FAMILY[c.fam].master : cls; };      // 그 단의 길 (8단부터 윗길)
 DS.RISE = { mul: 1 };      // 오른 깃발의 세기 배율 (셋이 동시에 생기므로 21~30번을 다시 재어 맞춘다)
-DS.capL = function (ch) { return DS.CLASSES[ch.cls].master || ch.L > 70 ? 100 : 70; };
-DS.tierName = function (cls, tier) {
+DS.capL = function (ch) { return ch.tk && DS.ascCls(ch.tk) ? 110 : DS.CLASSES[ch.cls].master || ch.L > 70 ? 100 : 70; };
+DS.tierName = function (cls, tier, tk) {
   var c = DS.CLASSES[cls];
+  if (tier >= 11 && tk && DS.ascCls(tk)) return DS.CLASSES[DS.ascCls(tk)].tiers[0];      // 2.28.0: 11단은 그 짝의 이름
   if (!c.master && tier >= 8) c = DS.CLASSES[DS.lineCls(cls, tier)];      // 8단부터는 윗길의 단 이름 (2.2.9)
   var i = Math.max(0, Math.min(c.tiers.length - 1, tier - c.start));
   return c.tiers[i];
@@ -45,12 +48,12 @@ DS.tierName = function (cls, tier) {
 DS.charName = function (ch, s) {
   s = s || (DS.G && DS.G.save);
   if (s && s.chars && s.chars[ch.id] === ch && DS.bearer) {
-    if (ch.id === s.hero) return ch.name || s.name || DS.tierName(ch.cls, DS.tierOfL(ch.L));
+    if (ch.id === s.hero) return ch.name || s.name || DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk);
     var b = DS.bearer(s, ch); return b ? (b.ttl || b.n || DS.flagName(ch.cls)) : DS.flagName(ch.cls);
   }
-  return ch.name || DS.tierName(ch.cls, DS.tierOfL(ch.L));
+  return ch.name || DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk);
 };
-DS.charTitle = function (ch) { var t = DS.tierOfL(ch.L); return t + '단 ' + DS.tierName(ch.cls, t); };
+DS.charTitle = function (ch) { var t = DS.tierOfL(ch.L); return t + '단 ' + DS.tierName(ch.cls, t, ch.tk); };
 
 DS.wAtk = function (t) { return t ? 2 + 3 * t : 0; };
 DS.aDef = function (t) { return t ? 1 + 2.5 * t : 0; };
@@ -63,7 +66,7 @@ DS.aDef = function (t) { return t ? 1 + 2.5 * t : 0; };
 //   g.pow·g.def·g.res·g.hp·g.stat 은 「지금 부대 레벨」(DS.gearRefL) 기준으로 읽히는 값이다 (가방·대장간 줄의 글). 능력치 셈은 늘 gearAt 을 쓴다.
 DS.enhAdTxt = function (ad) { var p = Math.round(ad * 100); return '방어, 마방 +' + p + '%, 방어구 HP +' + p + '%'; };      // 강화한 방어구의 능력치 글
 DS.GEAR_TE0 = 2.7;      // 눈금의 바닥: 옛 판에서 드랍이 적의 단보다 한 단쯤 앞서 나오던 것을 그대로 (봇으로 맞춘 값)
-DS.gearTe = function (L) { return DS.GEAR_TE0 + (Math.max(1, Math.min(100, +L || 1)) - 1) / 10; };
+DS.gearTe = function (L) { return DS.GEAR_TE0 + (Math.max(1, Math.min(110, +L || 1)) - 1) / 10; };      // 2.28.0: 11단은 110 까지
 var refSave = null;      // 저장을 받는 장비 함수가 마지막으로 본 판 (화면 밖 — 봇·시험 — 의 기준 레벨)
 DS.gearRefSave = function (s) { if (s && s.chars) refSave = s; return refSave; };
 DS.gearRefL = function () { var s = (DS.G && DS.G.save) || refSave; return s && s.party && s.chars && DS.partyL ? DS.partyL(s) : 1; };
@@ -184,7 +187,7 @@ DS.charStats = function (ch) {
     atk: c.base.atk + c.grow.atk * k, def: c.base.def + c.grow.def * k,
     mag: c.base.mag + c.grow.mag * k, res: c.base.res + c.grow.res * k
   };
-  if (DS.CLASSES[ch.cls].martial && c !== DS.CLASSES[ch.cls] && !c.rise) { s.atk = s.mag; s.mag *= 0.65; }      // 2.2.5: 8단 뒤 무투가가 옛 마스터(매직마스터)의 줄을 쓸 때만 — 마공 줄을 공격으로 (2.2.9 윗길 금강권은 제 줄 그대로)
+  if (DS.CLASSES[ch.cls].martial && c !== DS.CLASSES[ch.cls] && !c.rise && !c.asc) { s.atk = s.mag; s.mag *= 0.65; }      // 2.2.5: 8단 뒤 무투가가 옛 마스터(매직마스터)의 줄을 쓸 때만 — 마공 줄을 공격으로 (2.2.9 윗길 금강권은 제 줄 그대로)
   if (rise !== 1) { s.hp = Math.round(s.hp * rise); s.atk *= rise; s.def *= rise; s.mag *= rise; s.res *= rise; }
   var c0 = DS.CLASSES[ch.cls]; if (c0 !== c) { magic = (c0.dtype === 'magic' || c0.kind === 'holy') && !c0.martial; c = { rng: c0.rng, spd: c.spd }; }      // 사거리·공격 결은 제 병과 그대로
   var W = DS.gearAt(DS.gear(ch.w), ch.L, ch.cls, ch.gt), A = DS.gearAt(DS.gear(ch.a), ch.L, ch.cls, ch.gt), w = W ? W.pow : 0, crit = 0.06, spd = 1, mp = 1;
@@ -198,6 +201,7 @@ DS.charStats = function (ch) {
   return s;
 };
 DS.charSkills = function (ch) {
+  if (ch.L > 100 && ch.tk && DS.ascCls(ch.tk) && DS.ascSkills) return DS.ascSkills(ch);      // 2.28.0: 11단 (asc.js)
   var c = DS.CLASSES[ch.cls], t = DS.tierOfL(ch.L);
   var out = c.skills.filter(function (s) { return t >= s[1]; }).map(function (s) { return s[0]; });
   if (DS.risen(ch)) {
@@ -835,8 +839,8 @@ DS.kit = function (save, o) {
 // 가문 줄(save.chars)의 L·exp 는 지금 가주의 개인 레벨을 비춘 것이다 (DS.pSync). 2.2.0: 가주를 잃은 가문은 레벨·단도 잃는다 (L 1 · 새 가주는 제 레벨 그대로 — 따라잡기 없음).
 //   바깥(시험 도구·옛 코드)이 가문 줄의 L 을 직접 바꾸면 그 값이 가주에게로 간다 (ch.Ls = 마지막으로 맞춘 값).
 DS.PEXP = { catchCap: 1.5, recruit: { k: 0.9, d: 3 }, kid: 0.8, heir: { kid: 0.5, adopt: 0.25 } };      // 2.2.0: kid 0.5 → 0.8 — 어른이 된 아이는 바로 싸움에 나선다
-DS.pL = function (who) { return who ? Math.max(1, Math.min(100, Math.round(+who.L || 1))) : 1; };
-DS.pCap = function (who) { return who && (who.fz || +who.L > 70 || who.dx) ? 100 : 70; };      // 2.6.4: dx = 大 가문의 가주 (합일 없이 70 을 넘는다 — DS.daeSync)
+DS.pL = function (who) { return who ? Math.max(1, Math.min(DS.ascOk(who) ? 110 : 100, Math.round(+who.L || 1))) : 1; };      // 2.28.0: 11단은 110 까지
+DS.pCap = function (who) { return DS.ascOk(who) ? 110 : who && (who.fz || +who.L > 70 || who.dx) ? 100 : 70; };      // 2.6.4: dx = 大 가문의 가주 (합일 없이 70 을 넘는다 — DS.daeSync)
 // ───────── 2.6.4 大 가문 ─────────
 //   합일의 대표 가문은 그 세대 동안 「大 ○○ 가문」이다 (ch.dae = 합일한 세대 · DS.genNow). 8단 위의 가주가 서 있는 가문도 大 로 부른다.
 //   大 가문의 가주는 합일하지 않아도 7단 Lv10 뒤에 8단으로 자란다 (who.dx → DS.pCap 100). 합일한 가주가 쓰러져도 그 가문은 이번 세대에 다시 8단에 닿을 수 있다 —
@@ -866,10 +870,11 @@ DS.whoHouse = function (s, who) {      // 그 사람이 선 가문 (맹주 = 대
 };
 DS.pSyncRow = function (ch, b, vac) {      // vac: 맹주 가문이 아닌 빈 가문 — 가주와 함께 레벨·단을 잃는다
   if (!ch) return;
-  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } ch.Ls = ch.L; return; }
+  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } if (ch.L > 100 || vac) delete ch.tk; if (ch.L > 100 && !ch.tk) ch.L = 100; ch.Ls = ch.L; return; }
   if (b.L == null || !(+b.L >= 1)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }
   else if (ch.L !== b.L && (ch.Ls == null || ch.L !== ch.Ls)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }      // 바깥이 가문 줄의 레벨을 바꿨다 → 가주에게
   b.L = DS.pL(b); ch.L = b.L; ch.exp = +b.exp || 0; ch.Ls = ch.L;
+  if (DS.ascOk(b)) ch.tk = b.tk; else delete ch.tk;      // 2.28.0: 가문 줄은 11단 가주의 짝을 비춘다
 };
 DS.pSync = function (s) {
   if (!s || !s.chars) return s;
@@ -914,7 +919,7 @@ DS.gainExp = function (save, amount, eL) {
       gain = 0; DS.charList(save).forEach(function (ch) { if (got[ch.id] > gain && DS.sbFits && DS.sbFits(ch, w)) gain = got[ch.id]; });
       gain *= DS.BAL.sbShare || 0;
     } else {
-      var d = (eL || w.L) - w.L, f = d >= 0 ? Math.min(1.5, 1 + d * 0.08) : Math.max(0.25, 1 + d * 0.075);
+      var wl = Math.min(100, w.L), d = (eL || wl) - wl, f = d >= 0 ? Math.min(1.5, 1 + d * 0.08) : Math.max(0.25, 1 + d * 0.075);
       var rest = !p.dep && p.role === 'bear' && p.ch && !p.ch.down && !p.ch.vac;      // 2.2.8: 쉬는 가주는 DS.BAL.sortieExp
       f *= (p.dep ? 1 : rest ? DS.BAL.sortieExp : DS.BAL.bench) * DS.BAL.exp * (1 + Math.min(DS.PEXP.catchCap, Math.max(0, top - w.L - 2) * 0.15)) * (1 + perk) * (DS.potMul ? DS.potMul(w) : 1);
       gain = amount * f;

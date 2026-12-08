@@ -367,7 +367,7 @@ if (ge0) DS.gainExp = function (save, amount, eL) {
   if (L && DS.capL && DS.egOn && DS.egOn(save)) {
     var add = 0;
     (DS.persons ? DS.persons(save) : []).forEach(function (q) {      // r42: 레벨 100 에 닿은 사람마다
-      if (DS.pL(q.who) < 100 || q.role === 'bench' || q.role === 'sb' || !q.dep) return;
+      if (DS.pL(q.who) < (DS.ascOk && DS.ascOk(q.who) ? 110 : 100) || q.role === 'bench' || q.role === 'sb' || !q.dep) return;
       add += amount * DS.BAL.exp / (q.role === 'kin' ? 3 : 1);      // 2.2.0: 가주·맹주는 가문 하나의 몫, 가문원은 셋에 하나 (옛: 가솔까지 셋으로 나눴다)
     });
     if (add > 0) {

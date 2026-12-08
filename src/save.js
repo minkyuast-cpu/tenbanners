@@ -238,7 +238,7 @@ DS.fixSave = function (s) {
     var c = s.chars[id], C = c && typeof c === 'object' && own(DS.CLASSES, c.cls) && DS.CLASSES[c.cls];
     if (!C || !(+id >= 1)) { delete s.chars[id]; continue; }
     c.id = +id; maxId = Math.max(maxId, c.id); n++;
-    c.L = Math.max(1, Math.min(100, Math.round(+c.L || 1))); c.exp = Math.max(0, +c.exp || 0);      // r42: 가문 줄의 레벨은 가주의 개인 레벨을 비춘다 (맞춤은 끝의 DS.pSync)
+    c.L = Math.max(1, Math.min(110, Math.round(+c.L || 1))); if (c.tk != null && !(DS.ascCls && DS.ascCls(c.tk))) delete c.tk; c.exp = Math.max(0, +c.exp || 0);      // r42: 가문 줄의 레벨은 가주의 개인 레벨을 비춘다 (맞춤은 끝의 DS.pSync)
     c.hx = Math.max(0, +c.hx || 0); if (!c.hx) delete c.hx;      // r42: 가문 공훈
     ['w', 'a'].forEach(function (sl) { if (c[sl] && DS.gearRepair) c[sl] = DS.gearRepair(c[sl]); var gd = DS.gear(c[sl]); if (!gd || gd.slot !== sl) c[sl] = null; });      // 2.1.0: 누구나 무엇이든 입는다 (칸만 맞으면)
     delete c.mc; delete c.mg; delete c.relic; delete c.gt;      // 2.1.0: 유물 칸은 없어졌다
@@ -261,7 +261,7 @@ DS.fixSave = function (s) {
     if (!own(DS.TRAITS, m.t)) { var tk = Object.keys(DS.TRAITS); m.t = tk[(Math.abs(m.id) * 5 + 1) % tk.length]; }
     delete m.x; m.k = Math.max(0, Math.round(+m.k || 0)); m.b = Math.max(0, Math.round(+m.b || 0));
     if (m.L == null && m.o && own(s.chars, m.o)) { m.L = +s.chars[m.o].L || 1; if (m.L > 70) m.fz = 1; }      // 레벨 칸이 없는 줄(시험용 옛 저장): 선 가문의 레벨에서 (이어 하기는 Save.read 가 이미 막는다)
-    if (m.fz != null) { if (m.fz) m.fz = 1; else delete m.fz; } m.L = Math.max(1, Math.min(m.fz ? 100 : 70, Math.round(+m.L || 1))); m.exp = Math.max(0, +m.exp || 0);      // r42: 개인 단·레벨
+    if (m.fz != null) { if (m.fz) m.fz = 1; else delete m.fz; } if (m.tz != null || m.tk != null) { if (m.fz && DS.ascOk && DS.ascOk(m)) m.tz = 1; else { delete m.tz; delete m.tk; } } m.L = Math.max(1, Math.min(m.fz ? (m.tz ? 110 : 100) : 70, Math.round(+m.L || 1))); m.exp = Math.max(0, +m.exp || 0);      // r42: 개인 단·레벨
     if (m.q != null && !(DS.QUIRKS && own(DS.QUIRKS, m.q))) delete m.q;
     if (m.s != null && !own(DS.SKILLS, DS.skOld ? (m.s = DS.skOld(m.s, DS.mClsOf ? DS.mClsOf(m) : null)) : DS.skAlias ? (m.s = DS.skAlias(m.s)) : m.s)) delete m.s;      // 2.2.6: 옛 깃발의 기술 → 그 병과의 새 기술 (DS.SK_OLD)
     if (m.ul != null) { m.ul = DS.skAlias ? DS.skAlias(m.ul) : m.ul; if (!own(DS.ULTS, m.ul)) delete m.ul; }      // 2.2.5: 옛 필살기 이름
@@ -273,6 +273,7 @@ DS.fixSave = function (s) {
     if (m.kn != null) { if (m.kn) m.kn = 1; else delete m.kn; }      // 2.2.0: 맹주 집 사람 (가문원)
     if (m.nc != null && !(own(DS.CLASSES, m.nc) && !DS.CLASSES[m.nc].master)) delete m.nc;      // 2.2.0: 받은 가문 병과
     delete m.gm;
+    if (m.as3 != null) { if (Array.isArray(m.as3) && m.tz) m.as3 = m.as3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.as3; }      // 2.28.0: 초월한 셋의 이름
     if (m.fu3 != null) { if (Array.isArray(m.fu3) && m.fz) m.fu3 = m.fu3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.fu3; }      // 2.2.9: 합일한 셋의 이름 (대표 가주에게만)
     mid = Math.max(mid, m.id);
     return m.id > 0;

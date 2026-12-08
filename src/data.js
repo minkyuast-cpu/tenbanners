@@ -4,7 +4,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 
 DS.LV_PER_TIER = 10;      // 단마다 레벨 1~10
-DS.MAX_TIER = 10;
+DS.MAX_TIER = 11;      // 2.28.0: 11단(초월) — 10단 Lv10 셋이 하나로 (asc.js)
 DS.ENDO = { gauge: 50, cd: 15 };      // 2.3.4: 기운초 — 게이지 +50 (예전 100으로 채움), 부대가 함께 15초 쉰다 (예전엔 쉼 없이 거듭 먹어 기술을 끝없이 썼다)
 DS.TICK = { regen: 11, attack: 40, item: 25, step: 12, quick: 0.65, rest: 1.5 };   // 틱(행동) 게이지 규칙
 DS.PARTY_MAX = 3;         // 2.2.8: 출전은 셋 — 맹주 + 고른 가주 둘 (meta.js DS.sortieFix · s.party 는 저절로 맞춘 목록). 맹주 가문의 가문원은 따로 함께 싸운다

@@ -278,7 +278,7 @@ function tabBody() {
   html += '<div class="onl-list">';
   list.forEach(function (r, i) {
     var me = r.id === O.uid, live = !!on.ids[r.id] || (me && hasLive() && (!BE.onlineSet || pubOn())), spr = '';
-    try { spr = U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier), '', 2) : ''; } catch (e) { spr = ''; }
+    try { spr = U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''; } catch (e) { spr = ''; }
     html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + esc(r.name) +
       (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
