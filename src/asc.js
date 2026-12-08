@@ -107,6 +107,48 @@ function mkLook(role) {
   return [head, B[1], items, p];
 }
 DS.ascMkLook = mkLook;
+// 2.28.2 이름에 맞춘 모습: lk { k: human|horse|peg|dragon|hawk, head, body, wpn, sh, wing, cape, scarf, a, q, m, b, Y, mc, mm, horn }
+function hx(c) { var n = parseInt(String(c).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function hs(r) { return '#' + r.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+function dk(c, f) { return hs(hx(c).map(function (v) { return v * (1 - (f || 0.38)); })); }
+function lt(c, f) { return hs(hx(c).map(function (v) { return v + (255 - v) * (f || 0.5); })); }
+var K_CLOTH = [3, 9, ['hqqqqqqh', 'hqQqqQqh', 'hbbbbbbh']], K_HEAD = [10, 4, ['.kmMk', 'kmmhk']], K_CAPE = [0, 6, ['..kq', '.kqq', 'kqQk']], K_LANCE = [9, 7, ['iiiiiiw']], K_CROWN = [5, 0, ['i..i', 'irii']], K_HORN = [14, 1, ['.w', 'w.']],
+    K_WING2 = [0, 0, ['k', 'wk', 'wwk', 'wwwk', 'kwmwk', 'kwmmk', '.kwmk', '..kw']];
+var H_WING = [0, 3, ['kk..........kk', 'khk........khk', 'khhk......khhk']], H_BAND = [1, 6, ['b............b', '.b..........b.']], H_SPEAR = [11, 0, ['w', 'w', 'o', 'o', 'o']], H_TAIL = [5, 13, ['kTTTTk', 'kTkkTk', '.k..k.']], H_CROWN = [6, 0, ['i..i', 'iiii']];
+function over(rows, pats) {
+  var g = rows.map(function (r) { return r.split(''); });
+  pats.forEach(function (p) { p[2].forEach(function (r, dy) { for (var dx = 0; dx < r.length; dx++) { var y = p[1] + dy, x = p[0] + dx; if (r[dx] !== '.' && g[y] && x >= 0 && x < g[y].length) g[y][x] = r[dx] === '_' ? '.' : r[dx]; } }); });
+  return g.map(function (r) { return r.join(''); });
+}
+function lkOf(L, role) {
+  var base = mkLook(role) || ['helm', 'armor', [], {}], p = cp(base[3]);
+  p.a = L.a; p.A = dk(L.a); p.u = lt(L.a, 0.35); p.U = L.a;
+  p.q = L.q; p.Q = dk(L.q);
+  p.m = L.m; p.M = dk(L.m, 0.3); p.w = lt(L.m, 0.6); p.g = L.b;
+  p.b = L.b; p.B = dk(L.b); p.i = L.b; p.I = dk(L.b, 0.25); p.r = L.b; p.R = dk(L.b);
+  p.Y = L.Y; p.c = L.Y; p.C = dk(L.Y, 0.3); p.x = L.Y;
+  var items = ['aura3'];
+  if (L.wing === 2) items.push('mwing2'); else if (L.wing === 1) items.push('mwing');
+  if (L.cape) items.push('cape'); if (L.scarf) items.push('scarf');
+  items.push(L.wpn); if (L.sh && L.wpn !== 'bow' && L.wpn !== 'lbow') items.push('shield');
+  var look = [L.head, L.body, items, p], out = { look: look, art: null, pix: null };
+  var P = DS.SPRP, RAW = P && P.RAW;
+  if (L.k === 'horse') {
+    out.art = { kind: 'cav', H: { c: L.mc, mane: L.mm, cloth: L.q, trim: L.b, helm: L.m, horn: L.horn ? L.b : 0, wings: L.wing ? L.mm : 0 } };
+    if (RAW && RAW.knight) out.pix = [over(RAW.knight, [K_CROWN, K_CAPE, K_CLOTH, K_HEAD, K_LANCE].concat(L.wing ? [K_WING2] : []).concat(L.horn ? [K_HORN] : []).concat([[0, 0, P.ITEM.aura3[2]]])),
+      { a: L.a, A: dk(L.a), h: L.mc, H: dk(L.mc), m: L.mm, M: dk(L.mm), q: L.q, Q: dk(L.q), b: L.b, i: L.m, r: L.b, w: lt(L.mm, 0.4), Y: L.Y }];
+  } else if (L.k === 'peg' || L.k === 'dragon' || L.k === 'hawk') {
+    var F = L.k === 'dragon' ? { mount: 'dragon', c: L.mc, wing: L.mm, belly: lt(L.mc, 0.6), eye: L.Y, horn: L.b, cr: L.mm }
+      : L.k === 'hawk' ? { mount: 'hawk', c: L.mc, w: L.mm, cr: L.b, wing: L.mm }
+      : { mount: 'peg', c: L.mc, mane: L.mm, w: L.mm, horn: L.horn ? L.b : 0 };
+    out.art = { kind: 'fly', F: F };
+    if (RAW && RAW.hawk) out.pix = [over(RAW.hawk, [H_CROWN, H_WING, H_BAND, H_SPEAR, H_TAIL, [0, 0, P.ITEM.aura3[2]]]),
+      { a: L.a, A: dk(L.a), b: L.b, h: L.mc, H: dk(L.mc), y: lt(L.mc, 0.6), T: L.mm, i: L.b, w: lt(L.m, 0.5), Y: L.Y, o: '#6f4a2c' }];
+  }
+  return out;
+}
+DS.ASC_ART = DS.ASC_ART || {};
+
 // 내용 한 짝을 넣는다 (asc_data_*.js)
 DS.ascAdd = function (key, e) {
   if (!e || typeof key !== 'string' || own(DS.ASC, key)) return;
@@ -115,6 +157,7 @@ DS.ascAdd = function (key, e) {
   var id = idOf(key), zc = 'z' + id, st = statOf(cs, e.lean), X0 = DS.CLASSES[DS.RISE_OF[role[0]]];
   var sk = mkSkill(role[0], role[1], role[2], false), ul = mkSkill(role[2], role[0], role[1], true);
   sk.name = e.sk; ul.name = e.ul; ul.fl = e.ulfl || ''; sk.zk = key; ul.zk = key;
+  if (e.fx) sk.fx = e.fx; if (e.ufx) ul.fx = e.ufx; if (e.ic) sk.ic = e.ic; if (e.uic) ul.ic = e.uic;      // 2.28.2 이름에 맞춘 기술 그림 (효과는 그대로)
   DS.SKILLS['zs_' + id] = sk; DS.SKILLS['uz_' + id] = ul;
   var spd = Math.max.apply(null, st.X.map(function (x) { return x.spd || 1; }));
   var C = { name: e.t, short: e.t, asc: key, start: 11, kind: X0.kind, mt: X0.mt, master: true, tiers: [e.t], base: st.base, grow: st.grow, spd: spd, mv: X0.mv, rng: X0.rng.slice(), atk: X0.atk, dtype: X0.dtype,
@@ -123,9 +166,13 @@ DS.ascAdd = function (key, e) {
   DS.CLS_GEAR[zc] = DS.CLS_GEAR[role[0]]; if (DS.GEAR_ALSO && DS.GEAR_ALSO[role[0]]) DS.GEAR_ALSO[zc] = DS.GEAR_ALSO[role[0]];
   DS.FLAG[zc] = DS.FLAG[role[0]]; if (DS.ORDER && DS.ORDER[role[0]]) DS.ORDER[zc] = DS.ORDER[role[0]];
   if (DS.RISE_BASE) DS.RISE_BASE[zc] = role[0];
-  var lk = mkLook(role), P = DS.SPRP;
+  var P = DS.SPRP, LK = null;
+  try { LK = e.lk && e.lk.head ? lkOf(e.lk, role) : null; } catch (x) { LK = null; }
+  var lk = LK ? LK.look : mkLook(role);
   if (lk && DS.LOOKP) DS.LOOKP[zc + '_11'] = lk;
-  if (lk && P && DS.SPR) { try { DS.SPR[zc + '_11'] = P.def(P.compose(lk[0], lk[1], lk[2]), lk[3]); } catch (x) { /* 그림이 없는 곳(시험 도구) */ } }
+  if (LK && LK.art) DS.ASC_ART[zc + '_11'] = LK.art;
+  if (lk && P && DS.SPR) { try { DS.SPR[zc + '_11'] = LK && LK.pix ? P.def(LK.pix[0], LK.pix[1]) : P.def(P.compose(lk[0], lk[1], lk[2]), lk[3]); } catch (x) { /* 그림이 없는 곳(시험 도구) */ } }
+  if (LK && LK.art) { var MC = DS.CLASSES[DS.RISE_OF[LK.art.kind === 'cav' ? 'cav' : 'fly']]; if (MC) { C.kind = MC.kind; C.mt = MC.mt; C.mv = Math.max(C.mv || 0, MC.mv || 0); } }      // 탈것을 탄 모습이면 움직임도 탈것대로
   DS.ASC[key] = { key: key, id: id, cls: zc, t: e.t, fl: e.fl || '', role: role, lean: e.lean, sk: 'zs_' + id, ul: 'uz_' + id, sn: e.sk, un: e.ul, ulfl: e.ulfl || '', say: e.say || '', cs: cs };
   DS.ASC_ORD.push(key);
 };

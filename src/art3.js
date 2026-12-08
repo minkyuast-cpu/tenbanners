@@ -253,6 +253,11 @@ function specOf0(name, palKey, dress) {
   if ((m = /^([a-z]+)_(\d+)$/.exec(name))) {
     var cls = m[1], t = +m[2];
     look = (DS.LOOKP && DS.LOOKP[name]) || HUM[name];
+    if (DS.ASC_ART && DS.ASC_ART[name] && DS.LOOKP && DS.LOOKP[name]) {      // 2.28.2 11단: 말 · 날개 말 · 용 · 큰 새를 탄 모습
+      var Z = DS.ASC_ART[name], zl = DS.LOOKP[name], za = DS.auraOf ? DS.auraOf(zl[2], zl[3]) : null, zi = zl[2].filter(function (n) { return !/^mwing/.test(n); });
+      if (Z.kind === 'cav') return { kind: 'cav', S: mx(base, { head: zl[0], body: 'armor', items: zi, pal: zl[3], cls: 'cav', tier: t }), H: Z.H, aura: za };
+      return { kind: 'fly', S: mx(base, { head: zl[0], body: 'armor', items: zi, pal: mx(zl[3], { r: zl[3].b }), cls: 'fly', tier: t }), F: Z.F, aura: za };
+    }
     if (look) return { kind: 'human', S: mx(base, { head: look[0], body: look[1], items: look[2], pal: look[3], cls: cls, tier: t }), aura: DS.auraOf ? DS.auraOf(look[2], look[3]) : null };      // 2.2.9: 윗길의 오라
     if ((cls === 'xcav' || cls === 'xfly') && DS.RISE_ART) {      // 2.2.9 윗길: 뇌전기사(말) · 폭풍기수(용)
       var X = DS.RISE_ART[cls === 'xcav' ? 'cav' : 'fly'][Math.max(0, Math.min(2, t - 8))], au = DS.auraOf(X.items, X.pal);

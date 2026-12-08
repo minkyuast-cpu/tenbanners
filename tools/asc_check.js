@@ -29,6 +29,31 @@ Object.keys(R).forEach(function (k) {
   ['t', 'sk', 'ul'].forEach(function (f) { var v = e[f]; if (!v) return; if (seen[f][v]) bad.push(k + ' ' + f + ': 「' + v + '」 이 ' + seen[f][v] + ' 와 겹친다'); else seen[f][v] = k; });
   if (e.sk && e.sk === e.ul) bad.push(k + ': 기술과 필살기 이름이 같다');
 });
+
+// 2.28.2 모습 · 기술 그림: lk { k, head, body, wpn, sh, wing, cape, scarf, a, q, m, b, Y, mc, mm, horn } · fx / ufx · ic / uic
+var FX = 'slash buffRed buffBlue thunder wind arrow water dark thrust buffGold arrowRain heal holy fire meteor poison chi fist kick palm shield guard cover charge quake dive hook brace mark ward sanct frost curse healDark'.split(' ');
+var IC = 'shieldbash bulwark cover charge hoof hunt dive gust hook wave pin skewer brace mark retreat lamp ward haste sanct flame frost bolt meteor drain skull hex plague volley star sun horn fist'.split(' ');
+var HEADS = 'helm plume darkhood hood wizhat bald band knot circlet mitre tricorn goblin skull orc crown tiara veil horned mask bandage'.split(' ');
+var BODIES = 'armor robe tunic gi bones'.split(' ');
+var WPNS = 'sword bow staff cross trident club axe gsword spear halberd lbow orb mace wand sstaff kunai gaunt fists beads'.split(' ');
+var KINDS = ['human', 'horse', 'peg', 'dragon', 'hawk'];
+var HEX = /^#[0-9a-f]{6}$/;
+function lkCheck(k, e) {
+  ['fx', 'ufx'].forEach(function (f) { if (FX.indexOf(e[f]) < 0) bad.push(k + ' ' + f + ': ' + FX.join('|') + ' 가운데 하나 「' + e[f] + '」'); });
+  ['ic', 'uic'].forEach(function (f) { if (IC.indexOf(e[f]) < 0) bad.push(k + ' ' + f + ': ' + IC.join('|') + ' 가운데 하나 「' + e[f] + '」'); });
+  var L = e.lk; if (!L || typeof L !== 'object') { bad.push(k + ' lk: 없음'); return; }
+  if (KINDS.indexOf(L.k) < 0) bad.push(k + ' lk.k: ' + KINDS.join('|'));
+  if (L.k === 'horse' && k.split('+').indexOf('cav') < 0) bad.push(k + ' lk.k: horse 는 기병(cav)이 낀 짝만');
+  if (/^(peg|dragon|hawk)$/.test(L.k) && k.split('+').indexOf('fly') < 0) bad.push(k + ' lk.k: ' + L.k + ' 는 비병(fly)이 낀 짝만');
+  if (HEADS.indexOf(L.head) < 0) bad.push(k + ' lk.head: ' + HEADS.join('|'));
+  if (BODIES.indexOf(L.body) < 0) bad.push(k + ' lk.body: ' + BODIES.join('|'));
+  if (WPNS.indexOf(L.wpn) < 0) bad.push(k + ' lk.wpn: ' + WPNS.join('|'));
+  ['sh', 'cape', 'scarf', 'horn'].forEach(function (f) { if (L[f] != null && L[f] !== 0 && L[f] !== 1) bad.push(k + ' lk.' + f + ': 0 | 1'); });
+  if (L.wing != null && [0, 1, 2].indexOf(L.wing) < 0) bad.push(k + ' lk.wing: 0 | 1 | 2');
+  ['a', 'q', 'm', 'b', 'Y'].forEach(function (f) { if (!HEX.test(L[f] || '')) bad.push(k + ' lk.' + f + ': #rrggbb (소문자)'); });
+  if (L.k !== 'human') ['mc', 'mm'].forEach(function (f) { if (!HEX.test(L[f] || '')) bad.push(k + ' lk.' + f + ': 탈것 빛 #rrggbb'); });
+}
+Object.keys(R).forEach(function (k) { lkCheck(k, R[k]); });
 dup.forEach(function (k) { bad.push(k + ': 두 번 적었다'); });
 if (bad.length) { console.log(bad.join('\n')); console.log('FAIL ' + bad.length); process.exit(1); }
 console.log('OK ' + Object.keys(R).length);

@@ -5,302 +5,362 @@ var DS = globalThis.DS = globalThis.DS || {};
 var A = DS.ascAdd; if (!A) return;
 A('arc+mar+mon', {
   t: '폴라리스',
-  fl: '먼바다 배들이 이 불을 보고 집에 온다.',
+  fl: '밤바다 배들이 길을 잃으면 올려다보는 별.',
   role: ['mon', 'arc', 'mar'],
   lean: 'res',
-  sk: '빛 낚시',
-  ul: '수평선 비추기',
-  ulfl: '불이 닿는 데까지 다 표적이다.',
-  say: '불은 내가 지킨다. 다들 집에 가자.'
+  sk: '별빛 닻줄',
+  ul: '붙박이별 빛살',
+  ulfl: '내가 북쪽이다. 길 잃지 마라!',
+  say: '어디서든 나를 보면 집에 갈 수 있어.',
+  fx: 'hook', ufx: 'holy', ic: 'hook', uic: 'star',
+  lk: { k: 'human', head: 'circlet', body: 'robe', wpn: 'lbow', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#dfe8ff', q: '#1c2a5a', m: '#cfd8e8', b: '#fff4a8', Y: '#bcd6ff' }
 });
 A('arc+mar+pike', {
   t: '트라이던트',
-  fl: '활이 몰고 물이 가두고 창이 조이는 산 그물.',
+  fl: '바다를 다스리는 세 갈래 창.',
   role: ['pike', 'arc', 'mar'],
   lean: 'atk',
-  sk: '창살 그물',
-  ul: '바다째 건지기',
-  ulfl: '한 마리도 놓치지 않는다.',
-  say: '자, 걷어 올린다. 오늘은 풍어다.'
+  sk: '세 갈래 물기둥',
+  ul: '삼지창 해일',
+  ulfl: '세 갈래가 바다를 가른다!',
+  say: '창끝이 셋이면 빠져나갈 틈도 없다.',
+  fx: 'thrust', ufx: 'water', ic: 'skewer', uic: 'wave',
+  lk: { k: 'human', head: 'crown', body: 'armor', wpn: 'trident', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#2a8a9a', q: '#0f3d55', m: '#d9c27a', b: '#7ff0e0', Y: '#3ac0d8' }
 });
 A('arc+mar+sha', {
   t: '팬텀',
-  fl: '짙은 바다 안개 속에서 이름 없는 배가 온다.',
+  fl: '보이는데 잡히지 않는, 벽을 지나는 그림자.',
   role: ['mar', 'sha', 'arc'],
   lean: 'mag',
-  sk: '검은 물안개',
-  ul: '유령선 일제사격',
-  ulfl: '악! 노 젓는 소리가 들리면 늦었다는 것이다!',
-  say: '안개를 걷지 마라. 우리가 다 보인다.'
+  sk: '스르륵 통과',
+  ul: '유령 물결 행렬',
+  ulfl: '뒤를 봐. 아니, 거기 말고.',
+  say: '나를 잡으려면 먼저 나를 봐야지.',
+  fx: 'dark', ufx: 'water', ic: 'drain', uic: 'skull',
+  lk: { k: 'human', head: 'mask', body: 'robe', wpn: 'bow', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#e8ecf2', q: '#2a2f3a', m: '#9aa4b8', b: '#b0c8ff', Y: '#8a7cff' }
 });
 A('arc+mon+pike', {
   t: '루나',
-  fl: '손잡고 돌며 원을 좁히니 바다도 속았다.',
+  fl: '밤마다 모양을 바꾸며 어둠을 비추는 달.',
   role: ['mon', 'pike', 'arc'],
   lean: 'res',
-  sk: '둥글게 둥글게',
-  ul: '보름달 화살',
-  ulfl: '달이 차면 원도 닫힌다.',
-  say: '손 놓지 마. 한 바퀴만 더.'
+  sk: '달무리 둘러치기',
+  ul: '은빛 보름 화살',
+  ulfl: '보름달이 떴다. 숨을 데는 없다!',
+  say: '오늘은 보름이야. 내가 가장 밝은 날.',
+  fx: 'mark', ufx: 'holy', ic: 'mark', uic: 'volley',
+  lk: { k: 'human', head: 'tiara', body: 'robe', wpn: 'spear', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#c8d0e8', q: '#3a3f78', m: '#e8eaf5', b: '#fff2c0', Y: '#d8e0ff' }
 });
 A('arc+mon+sha', {
   t: '잭오랜턴',
-  fl: '등불에 넋을 담아 쏘아 올리면 밤이 웃는다.',
+  fl: '속을 파낸 호박에 불을 켜고 밤길을 떠도는 넋.',
   role: ['arc', 'sha', 'mon'],
   lean: 'mag',
-  sk: '넋불 화살',
-  ul: '도깨비 잔치',
-  ulfl: '하늘이 다 터지면 잔치가 시작된다.',
-  say: '불 붙였다! 다들 귀 막아!'
+  sk: '호박등 넋불',
+  ul: '호박등 천 개',
+  ulfl: '사탕 안 주면 장난칠 거야!',
+  say: '불 켜졌다! 오늘 밤은 길다!',
+  fx: 'dark', ufx: 'arrowRain', ic: 'lamp', uic: 'flame',
+  lk: { k: 'human', head: 'goblin', body: 'tunic', wpn: 'bow', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#ff8a1e', q: '#2a5a1a', m: '#5a3a1a', b: '#ffd23a', Y: '#ffa040' }
 });
 A('arc+pike+sha', {
   t: '스케어크로우',
-  fl: '밤의 들판에 선 것들은 다 나를 닮았다.',
+  fl: '밭 한가운데 서서 밤이면 움직이는 허수아비.',
   role: ['pike', 'arc', 'sha'],
   lean: 'hp',
-  sk: '허수아비 세우기',
-  ul: '모두 나를 본다',
-  ulfl: '고개를 돌리면, 하나 더 늘어 있다.',
-  say: '까마귀는 쫓았다. 이제 너희 차례다.'
+  sk: '짚단 일으키기',
+  ul: '까마귀 들판',
+  ulfl: '까악! 이 밭에 들어온 건 너희다!',
+  say: '낮엔 서 있고, 밤엔 걷는다.',
+  fx: 'curse', ufx: 'mark', ic: 'hex', uic: 'ward',
+  lk: { k: 'human', head: 'bandage', body: 'tunic', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#d8b04a', q: '#6a4a2a', m: '#8a8a8a', b: '#3a2a1a', Y: '#7a5ac0' }
 });
 A('cav+cle+fly', {
   t: '토네이도',
-  fl: '한 번 띄우면 땅을 다시 보는 적이 없다.',
+  fl: '들판을 휩쓸며 모든 것을 하늘로 감아올리는 바람.',
   role: ['cle', 'fly', 'cav'],
   lean: 'atk',
-  sk: '공중 네 연타',
-  ul: '착지 금지',
-  ulfl: '땅에 닿기 전엔 아직 내 차례다.',
-  say: '일단 한 대 맞고요. 내려오지는 못해요.'
+  sk: '회오리 네 바퀴',
+  ul: '깔때기 돌풍',
+  ulfl: '빨려 들어가면 못 나온다!',
+  say: '바람 분다. 날아가기 싫으면 엎드려.',
+  fx: 'wind', ufx: 'charge', ic: 'gust', uic: 'haste',
+  lk: { k: 'hawk', head: 'band', body: 'gi', wpn: 'fists', sh: 0, wing: 2, cape: 0, scarf: 1, a: '#a8c8d0', q: '#4a6a78', m: '#e0e8ee', b: '#ffffff', Y: '#b8f0ff', mc: '#6a7a88', mm: '#d0e0ea', horn: 0 }
 });
 A('cav+cle+inf', {
   t: '가디언',
-  fl: '방패는 맞고 주먹은 받고 말은 장부를 쓴다.',
+  fl: '맨 앞에 서서 동료를 끝까지 지키는 수호자.',
   role: ['inf', 'cle', 'cav'],
   lean: 'def',
-  sk: '약관 낭독',
-  ul: '전원 가입 권유',
-  ulfl: '맞을수록 이득입니다. 서명은 여기.',
-  say: '사고 나셨죠? 걱정 마세요, 다 보장돼요.'
+  sk: '지킴이 손바닥',
+  ul: '모두 내 뒤로',
+  ulfl: '내 뒤에 있으면 아무도 못 다친다!',
+  say: '걱정 마. 내가 앞에 선다.',
+  fx: 'palm', ufx: 'cover', ic: 'bulwark', uic: 'cover',
+  lk: { k: 'horse', head: 'helm', body: 'armor', wpn: 'sword', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#4a7ac8', q: '#1a2a5a', m: '#d8dde8', b: '#ffd54a', Y: '#8ab8ff', mc: '#f0ece0', mm: '#c8b890', horn: 0 }
 });
 A('cav+cle+mag', {
   t: '알케미스트',
-  fl: '쇠를 두드려 금을 만들고, 그 값을 장부에 적는다.',
+  fl: '끓는 플라스크로 쇠를 금으로 바꾸려는 연금술사.',
   role: ['cle', 'mag', 'cav'],
   lean: 'mag',
-  sk: '풀무 주먹',
-  ul: '갑옷을 금으로',
-  ulfl: '녹인 갑옷은 내 장부로 간다.',
-  say: '책에 나와요. 세게 치면 금이 돼요.'
+  sk: '플라스크 네 방',
+  ul: '갑옷 녹이는 물약',
+  ulfl: '이 물약 한 방울이면 갑옷도 녹는다!',
+  say: '조금만 섞으면 돼. 펑 하고 터지기 전에.',
+  fx: 'fire', ufx: 'poison', ic: 'flame', uic: 'plague',
+  lk: { k: 'horse', head: 'wizhat', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3aa060', q: '#5a2a7a', m: '#c8a050', b: '#ffdc60', Y: '#7aff9a', mc: '#8a5a3a', mm: '#3a2a1a', horn: 0 }
 });
 A('cav+cle+mar', {
   t: '헤라클레스',
-  fl: '깨고, 외치고, 돈을 받는 장터의 세 사람.',
+  fl: '열두 가지 어려운 일을 해낸 힘센 영웅.',
   role: ['cle', 'mar', 'cav'],
   lean: 'hp',
-  sk: '기왓장 네 장',
-  ul: '손님 모시기',
-  ulfl: '악! 입장료는 나갈 때 받는다는 것이다!',
-  say: '자, 구경 오세요! 기왓장 들고 오세요!'
+  sk: '열두 과업 연타',
+  ul: '사자 가죽 돌진',
+  ulfl: '악! 힘이면 다 된다는 것이다!',
+  say: '무거운 거 있으면 다 가져와.',
+  fx: 'fist', ufx: 'charge', ic: 'fist', uic: 'charge',
+  lk: { k: 'human', head: 'circlet', body: 'tunic', wpn: 'club', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#c88a4a', q: '#8a5a20', m: '#7a5a3a', b: '#ffcc66', Y: '#ffb040' }
 });
 A('cav+cle+mon', {
   t: '켄타우로스',
-  fl: '아군은 살리고 청구서는 적에게 보내는 의원.',
+  fl: '위는 사람, 아래는 말. 숲을 지키는 현명한 궁수.',
   role: ['cav', 'mon', 'cle'],
   lean: 'res',
-  sk: '급한 왕진',
-  ul: '침 여섯 대',
-  ulfl: '아픈 건 잠깐. 청구서는 적에게.',
-  say: '아픈 분 누구예요? 진료비는 저쪽이 내요.'
+  sk: '숲속 말발굽',
+  ul: '네 굽 여섯 차기',
+  ulfl: '네 다리가 다 무기다!',
+  say: '다친 친구는 내 등에 타.',
+  fx: 'holy', ufx: 'kick', ic: 'hoof', uic: 'bolt',
+  lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'bow', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#b07a4a', q: '#3a6a3a', m: '#c0b090', b: '#e8d8a0', Y: '#a0ffb0', mc: '#8a5a30', mm: '#3a2410', horn: 0 }
 });
 A('cav+cle+pike', {
   t: '게이트키퍼',
-  fl: '세상 모든 길목에 빗장을 걸고 값을 매긴다.',
+  fl: '허락 없이는 아무도 지나갈 수 없는 문의 지킴이.',
   role: ['pike', 'cle', 'cav'],
   lean: 'def',
-  sk: '다리 빗장',
-  ul: '통행료 걷기',
-  ulfl: '지나가려면 내라. 안 내면 두 배.',
-  say: '여기는 내 다리다. 빚은 장부에 남는다.'
+  sk: '문지기 호통',
+  ul: '닫히는 큰 문',
+  ulfl: '암호를 대라! 틀리면 못 지나간다!',
+  say: '여기서부터는 내 허락이 있어야 해.',
+  fx: 'palm', ufx: 'guard', ic: 'ward', uic: 'brace',
+  lk: { k: 'horse', head: 'plume', body: 'armor', wpn: 'halberd', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#6a6a78', q: '#7a1a1a', m: '#c8ccd8', b: '#d8a83a', Y: '#ffe08a', mc: '#3a3a40', mm: '#1a1a1a', horn: 0 }
 });
 A('cav+cle+sha', {
   t: '데스나이트',
-  fl: '그가 지나간 길에는 풀도 다시 나지 않는다.',
+  fl: '죽어서도 칼을 놓지 않은 검은 기사.',
   role: ['cav', 'sha', 'cle'],
   lean: 'atk',
-  sk: '창백한 질주',
-  ul: '여섯 번의 종',
-  ulfl: '종이 여섯 번 울리면 다 끝난다.',
-  say: '내 이름을 묻지 마라. 이미 알잖나.'
+  sk: '해골말 돌진',
+  ul: '죽음의 여섯 칼',
+  ulfl: '살아 있는 것은 모두 멈춰라!',
+  say: '나는 이미 죽었다. 그래서 겁도 없다.',
+  fx: 'dark', ufx: 'slash', ic: 'drain', uic: 'skull',
+  lk: { k: 'horse', head: 'skull', body: 'armor', wpn: 'gsword', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#2a2a34', q: '#3a0a2a', m: '#9ab0b8', b: '#6aff9a', Y: '#4aff8a', mc: '#1a1a1a', mm: '#6aff9a', horn: 0 }
 });
 A('cav+fly+inf', {
   t: '워로드',
-  fl: '방패가 열고 눈이 찾고 말이 꿰뚫는 쇠의 군대.',
+  fl: '수많은 군대를 거느리고 땅을 휘어잡은 장수.',
   role: ['inf', 'fly', 'cav'],
   lean: 'def',
-  sk: '무쇠 문 열기',
-  ul: '세 깃발 돌격',
-  ulfl: '열고, 보고, 꿰뚫는다. 끝.',
-  say: '길은 내가 연다. 따라오기만 해.'
+  sk: '군기 휘두르기',
+  ul: '전군 돌격 명령',
+  ulfl: '전군, 내 깃발을 따라라!',
+  say: '오늘부터 이 땅은 내 깃발 아래다.',
+  fx: 'buffRed', ufx: 'charge', ic: 'horn', uic: 'shieldbash',
+  lk: { k: 'horse', head: 'orc', body: 'armor', wpn: 'axe', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#8a2a1a', q: '#3a1a10', m: '#a8a8a8', b: '#e8b040', Y: '#ff5a3a', mc: '#2a1a14', mm: '#8a2a1a', horn: 0 }
 });
 A('cav+fly+mag', {
   t: '코메트',
-  fl: '별이 떨어지면 그 꼬리를 타고 달린다.',
+  fl: '긴 빛꼬리를 끌며 밤하늘을 가로지르는 별.',
   role: ['fly', 'mag', 'cav'],
   lean: 'mag',
-  sk: '별똥 내리꽂기',
-  ul: '꼬리별 질주',
-  ulfl: '다음에 볼 땐 일흔여섯 해 뒤다.',
-  say: '늦지 마. 이 길은 한 번만 열린다.'
+  sk: '꼬리불 낙하',
+  ul: '하늘 긴 꼬리',
+  ulfl: '소원 빌 틈도 없을 거야!',
+  say: '다음에 언제 올지는 나도 몰라.',
+  fx: 'meteor', ufx: 'charge', ic: 'meteor', uic: 'star',
+  lk: { k: 'peg', head: 'hood', body: 'robe', wpn: 'wand', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#3a4ab8', q: '#1a1a4a', m: '#e0e8ff', b: '#ffe27a', Y: '#7ad8ff', mc: '#e8f0ff', mm: '#8ad0ff', horn: 1 }
 });
 A('cav+fly+mar', {
   t: '코만도',
-  fl: '하늘로 내려 바다를 열고 땅까지 밀고 간다.',
+  fl: '밤에 몰래 들어가 일을 끝내고 나오는 특공대.',
   role: ['fly', 'mar', 'cav'],
   lean: 'atk',
-  sk: '상륙 강하',
-  ul: '해안 돌파',
-  ulfl: '악! 해안은 우리가 먼저 밟는다는 것이다!',
-  say: '작전 시작. 셋 셀 때 내린다.'
+  sk: '낙하산 기습',
+  ul: '야간 침투 작전',
+  ulfl: '악! 들킨 적은 한 번도 없다는 것이다!',
+  say: '조용히 들어가서 조용히 끝낸다.',
+  fx: 'dive', ufx: 'thrust', ic: 'dive', uic: 'pin',
+  lk: { k: 'hawk', head: 'band', body: 'tunic', wpn: 'kunai', sh: 0, wing: 2, cape: 0, scarf: 1, a: '#4a5a3a', q: '#2a3020', m: '#5a5a5a', b: '#c8b060', Y: '#9aff6a', mc: '#5a4a3a', mm: '#3a3020', horn: 0 }
 });
 A('cav+fly+mon', {
   t: '플레어',
-  fl: '해를 끄는 마차의 고삐를 쥔, 아니 놓친 이.',
+  fl: '해가 크게 터지며 뿜어내는 눈부신 불빛.',
   role: ['cav', 'mon', 'fly'],
   lean: 'mag',
-  sk: '햇살 마차',
-  ul: '한낮 추락',
-  ulfl: '고삐를 놓쳤다. 그래도 해는 뜬다.',
-  say: '마음을 불태우십시오! 고삐는 어디 갔지?'
+  sk: '번쩍 햇불 질주',
+  ul: '눈부신 섬광탄',
+  ulfl: '눈 감아! 늦었으면 어쩔 수 없고!',
+  say: '너무 밝아서 미안. 원래 이래.',
+  fx: 'holy', ufx: 'thunder', ic: 'sun', uic: 'lamp',
+  lk: { k: 'peg', head: 'crown', body: 'robe', wpn: 'staff', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#ffb020', q: '#c84a10', m: '#fff0b0', b: '#ffffff', Y: '#ffe040', mc: '#fff4d0', mm: '#ffb040', horn: 0 }
 });
 A('cav+fly+pike', {
   t: '히포그리프',
-  fl: '말에서 날개로, 날개에서 창으로 소식이 간다.',
+  fl: '독수리의 날개에 말의 다리를 가진 하늘 짐승.',
   role: ['cav', 'fly', 'pike'],
   lean: 'atk',
-  sk: '파발 질주',
-  ul: '사방 전갈',
-  ulfl: '교대! 소식은 멈추지 않는다.',
-  say: '급보다! 길 비켜!'
+  sk: '반쪽 독수리 질주',
+  ul: '부리와 말굽 창',
+  ulfl: '발톱과 말굽, 둘 다 맛봐라!',
+  say: '하늘도 땅도 내 달리기 길이다.',
+  fx: 'wind', ufx: 'thunder', ic: 'hunt', uic: 'skewer',
+  lk: { k: 'hawk', head: 'helm', body: 'armor', wpn: 'spear', sh: 0, wing: 2, cape: 0, scarf: 0, a: '#b07838', q: '#5a3a1a', m: '#d0d0d8', b: '#f0f0f0', Y: '#ffd27a', mc: '#8a5a2a', mm: '#f4f0e8', horn: 0 }
 });
 A('cav+fly+sha', {
   t: '나이트메어',
-  fl: '무덤 벽에 그려진 말이 천 년 만에 일어섰다.',
+  fl: '잠든 사람의 꿈속을 달리는 검은 불꽃 말.',
   role: ['fly', 'cav', 'sha'],
   lean: 'hp',
-  sk: '구름 박차기',
-  ul: '벽화의 말발굽',
-  ulfl: '천 년 묵은 빚, 오늘 갚는다.',
-  say: '갚을 빚이 남았다. 아직 눕지 않는다.'
+  sk: '잠결 말발굽',
+  ul: '깨지 않는 밤',
+  ulfl: '깨어나도 꿈이다. 소리쳐 봐!',
+  say: '눈 감아. 이제부터 내 시간이다.',
+  fx: 'curse', ufx: 'dark', ic: 'hoof', uic: 'hex',
+  lk: { k: 'peg', head: 'darkhood', body: 'robe', wpn: 'sstaff', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#1a1a2a', q: '#3a0a4a', m: '#6a6a8a', b: '#ff3a8a', Y: '#a03aff', mc: '#120a18', mm: '#ff4a2a', horn: 1 }
 });
 A('cav+inf+mag', {
   t: '저거너트',
-  fl: '수레 만 대로 들판 한가운데 성을 쌓는다.',
+  fl: '한번 굴러가기 시작하면 아무도 못 막는 쇳덩이.',
   role: ['cav', 'inf', 'mag'],
   lean: 'def',
-  sk: '수레 굴리기',
-  ul: '화약 수레',
-  ulfl: '세우면 벽, 굴리면 성, 터지면 끝.',
-  say: '바퀴 고정! 오늘은 여기가 성이다.'
+  sk: '못 멈추는 몸통',
+  ul: '쇳덩이 대폭주',
+  ulfl: '비켜! 브레이크는 없다!',
+  say: '나는 안 멈춘다. 비키는 건 너희다.',
+  fx: 'charge', ufx: 'quake', ic: 'charge', uic: 'bolt',
+  lk: { k: 'horse', head: 'mask', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#5a5a62', q: '#3a3a42', m: '#e07a2a', b: '#ffb030', Y: '#ff7a20', mc: '#4a4a52', mm: '#2a2a30', horn: 1 }
 });
 A('cav+inf+mar', {
   t: '타이탄',
-  fl: '바다도 넘지 못한 둑, 그 위를 말이 달린다.',
+  fl: '산보다 크고 바위보다 단단한 옛 거인.',
   role: ['inf', 'mar', 'cav'],
   lean: 'hp',
-  sk: '파도 받아치기',
-  ul: '파도 타고 돌격',
-  ulfl: '악! 둑은 무너지지 않는다는 것이다!',
-  say: '파도야 와라. 여긴 안 넘어간다.'
+  sk: '산만 한 발걸음',
+  ul: '하늘 떠받치기',
+  ulfl: '악! 하늘도 내가 들고 있다는 것이다!',
+  say: '작아서 안 보였다. 미안하다.',
+  fx: 'quake', ufx: 'brace', ic: 'wave', uic: 'bulwark',
+  lk: { k: 'human', head: 'bald', body: 'armor', wpn: 'gaunt', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#8a7a6a', q: '#4a3a2a', m: '#b8a890', b: '#e0c890', Y: '#c0a070' }
 });
 A('cav+inf+mon', {
   t: '샴페인',
-  fl: '이기기도 전에 개선문부터 세우는 사람.',
+  fl: '이긴 날 펑 하고 터지는 금빛 거품.',
   role: ['mon', 'inf', 'cav'],
   lean: 'hp',
-  sk: '꽃가루 뿌리기',
-  ul: '미리 개선 행진',
-  ulfl: '이기는 건 행진 끝나고 해도 된다.',
-  say: '나팔 불어라! 이긴 걸로 치자!'
+  sk: '펑 마개 따기',
+  ul: '거품 축배 행진',
+  ulfl: '건배! 오늘은 우리가 이겼다!',
+  say: '흔들지 마. 터지면 책임 못 져.',
+  fx: 'buffGold', ufx: 'heal', ic: 'star', uic: 'sanct',
+  lk: { k: 'horse', head: 'plume', body: 'armor', wpn: 'orb', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#f0d870', q: '#7a1a3a', m: '#fff6d0', b: '#ffffff', Y: '#ffe890', mc: '#f8f4e8', mm: '#e8c860', horn: 0 }
 });
 A('cav+inf+pike', {
   t: '불도저',
-  fl: '말이 끌고 방패가 누르고 창날이 땅을 가른다.',
+  fl: '앞을 막는 건 뭐든 밀어 버리는 쇠삽날.',
   role: ['cav', 'pike', 'inf'],
   lean: 'atk',
-  sk: '밭갈이 돌진',
-  ul: '땅 뒤집기',
-  ulfl: '갈아엎은 자리에 새싹이 난다.',
-  say: '올해 농사는 적 진영에 짓는다.'
+  sk: '삽날 밀어내기',
+  ul: '땅 갈아엎기',
+  ulfl: '평평하게 다 밀어 주마!',
+  say: '공사 중입니다. 적은 돌아가세요.',
+  fx: 'thrust', ufx: 'quake', ic: 'shieldbash', uic: 'brace',
+  lk: { k: 'horse', head: 'knot', body: 'armor', wpn: 'halberd', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#f0b020', q: '#3a3a3a', m: '#9a9aa0', b: '#2a2a2a', Y: '#ffcc30', mc: '#6a5030', mm: '#2a1a10', horn: 0 }
 });
 A('cav+inf+sha', {
   t: '트로이목마',
-  fl: '밤새 도는 목마 위에서 아무도 내리지 못한다.',
+  fl: '선물인 줄 알았던 큰 나무 말, 그 속에 병사들.',
   role: ['sha', 'cav', 'inf'],
   lean: 'hp',
-  sk: '빙글빙글 목마',
-  ul: '태엽 끝까지',
-  ulfl: '음악이 멈춰도 목마는 돈다.',
-  say: '한 바퀴 더 탈래? 싫어도 타.'
+  sk: '목마 배 열기',
+  ul: '선물이라더니',
+  ulfl: '선물 고마웠지? 이제 열어 볼까!',
+  say: '쉿. 다들 숨 참아. 곧 문이 열린다.',
+  fx: 'thunder', ufx: 'poison', ic: 'cover', uic: 'drain',
+  lk: { k: 'horse', head: 'darkhood', body: 'tunic', wpn: 'kunai', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#8a5a2a', q: '#5a3a1a', m: '#b0b0b0', b: '#d8b878', Y: '#7a4aa0', mc: '#a0703a', mm: '#5a3a1a', horn: 0 }
 });
 A('cav+mag+mar', {
   t: '노마드',
-  fl: '바다를 얼려 길을 내고 그 위로 말을 달린다.',
+  fl: '집을 말에 싣고 바람 따라 떠도는 초원 사람.',
   role: ['cav', 'mar', 'mag'],
   lean: 'mag',
-  sk: '얼음길 질주',
-  ul: '대양 얼리기',
-  ulfl: '악! 미끄러지는 건 적이라는 것이다!',
-  say: '책에 나와요. 바다도 얼면 길이에요.'
+  sk: '초원 바람 질주',
+  ul: '모래폭풍 몰이',
+  ulfl: '바람이 부는 쪽이 우리 집이다!',
+  say: '오늘 밤은 어디서 잘까? 저쪽 진영 어때?',
+  fx: 'wind', ufx: 'thunder', ic: 'haste', uic: 'gust',
+  lk: { k: 'horse', head: 'band', body: 'tunic', wpn: 'lbow', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#c8783a', q: '#2a6a8a', m: '#a08060', b: '#e8d0a0', Y: '#ffd090', mc: '#9a6a3a', mm: '#2a1a10', horn: 0 }
 });
 A('cav+mag+mon', {
   t: '마이스터',
-  fl: '천 번 구워 하나 남은 푸른 그릇의 주인.',
+  fl: '평생 쇠를 두드려 최고의 물건만 만드는 장인.',
   role: ['mon', 'mag', 'cav'],
   lean: 'mag',
-  sk: '가마 불 지피기',
-  ul: '유약 바르기',
-  ulfl: '깨진 건 다 값을 물어야 한다.',
-  say: '이 빛깔이 나오기까지 천 번 깼다.'
+  sk: '불가마 망치질',
+  ul: '명품 한 자루',
+  ulfl: '이게 바로 장인의 한 방이다!',
+  say: '대충은 없다. 다시 두드린다.',
+  fx: 'fire', ufx: 'buffGold', ic: 'flame', uic: 'star',
+  lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'mace', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#8a4a2a', q: '#3a2a20', m: '#d0d0d0', b: '#ffb040', Y: '#ff8030', mc: '#5a4030', mm: '#1a1410', horn: 0 }
 });
 A('cav+mag+pike', {
   t: '베히모스',
-  fl: '창으로 땅의 혈을 짚으면 산이 운다.',
+  fl: '땅을 울리며 걷는, 산만 한 짐승.',
   role: ['pike', 'mag', 'cav'],
   lean: 'atk',
-  sk: '땅심 찌르기',
-  ul: '산맥 가르기',
-  ulfl: '땅이 우는 소리, 들리나?',
-  say: '여기다. 땅이 여기서 숨 쉰다.'
+  sk: '땅울림 엄니',
+  ul: '큰 짐승의 진군',
+  ulfl: '쿵! 쿵! 땅이 내 발에 운다!',
+  say: '작은 것들은 밟히기 전에 비켜라.',
+  fx: 'quake', ufx: 'charge', ic: 'horn', uic: 'hoof',
+  lk: { k: 'horse', head: 'orc', body: 'armor', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#6a5a3a', q: '#3a2a1a', m: '#e8e0c8', b: '#a08050', Y: '#c06a2a', mc: '#5a4a3a', mm: '#2a2018', horn: 1 }
 });
 A('cav+mag+sha', {
   t: '미라지',
-  fl: '횃불 셋으로 만 기를 보여 준 사람.',
+  fl: '사막 열기 속에 떠오르는, 있는 듯 없는 풍경.',
   role: ['mag', 'cav', 'sha'],
   lean: 'mag',
-  sk: '가짜 깃발',
-  ul: '만 기의 불그림자',
-  ulfl: '본 대로 믿어라. 그게 너희 몫이다.',
-  say: '셋이면 넉넉하다. 저들은 만으로 본다.'
+  sk: '가짜 오아시스',
+  ul: '타오르는 아지랑이',
+  ulfl: '가까이 와 봐. 아무것도 없을걸?',
+  say: '내가 보여? 그건 내가 아니야.',
+  fx: 'buffBlue', ufx: 'fire', ic: 'retreat', uic: 'sun',
+  lk: { k: 'horse', head: 'veil', body: 'robe', wpn: 'wand', sh: 0, wing: 0, cape: 1, scarf: 1, a: '#e8c890', q: '#c8608a', m: '#f0e0b0', b: '#8ae8ff', Y: '#ffb0e0', mc: '#e0c090', mm: '#c89060', horn: 0 }
 });
 A('cav+mar+mon', {
   t: '바이킹',
-  fl: '기합에 불이 붙어 온 전장이 뜨거워진다.',
+  fl: '뿔 투구 쓰고 큰 배로 바다를 건너온 뱃사람.',
   role: ['mon', 'mar', 'cav'],
   lean: 'hp',
-  sk: '물보라 기합',
-  ul: '함성 돌격',
-  ulfl: '악! 심장이 뛰면 이긴다는 것이다!',
-  say: '다들 크게! 목이 쉬어도 크게!'
+  sk: '뱃머리 박치기',
+  ul: '용머리배 상륙',
+  ulfl: '악! 노를 저어라! 해변이 보인다는 것이다!',
+  say: '배 대라! 오늘은 육지 구경이다!',
+  fx: 'water', ufx: 'holy', ic: 'shieldbash', uic: 'horn',
+  lk: { k: 'human', head: 'horned', body: 'armor', wpn: 'axe', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#7a5a3a', q: '#2a5a8a', m: '#c0c4cc', b: '#e8c050', Y: '#8ad0ff' }
 });
 A('cav+mar+pike', {
   t: '코사크',
-  fl: '물이 빠지면 길이 지워지고 적만 남는다.',
+  fl: '말 위에서 춤추듯 싸우는 초원의 기마 무사.',
   role: ['mar', 'pike', 'cav'],
   lean: 'def',
-  sk: '밀물 덮치기',
-  ul: '진흙 말발굽',
-  ulfl: '악! 말도 빠지고 적도 빠진다는 것이다!',
-  say: '물때 맞췄다. 이제 다 발이 묶였다.'
+  sk: '휘파람 창끝',
+  ul: '강물 건너 돌격',
+  ulfl: '말아, 달려라! 강물쯤이야!',
+  say: '말 위가 내 집이다. 내려올 일 없다.',
+  fx: 'thrust', ufx: 'water', ic: 'pin', uic: 'charge',
+  lk: { k: 'horse', head: 'hood', body: 'tunic', wpn: 'sword', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#8a1a2a', q: '#2a2a3a', m: '#d8d8e0', b: '#e8c060', Y: '#ff7a6a', mc: '#3a2418', mm: '#120c08', horn: 0 }
 });
 })();
