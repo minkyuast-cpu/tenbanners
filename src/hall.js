@@ -16,25 +16,25 @@ var H = DS.HALL = { cost: 1000, reGap: 7 * 864e5, range: 0.8, daily: 3, friends:
 var T = DS.HALL_TXT = {
   title: '전설의 전당', keeper: '전당지기', rowSub: '챔프를 올리고 친구의 챔프와 겨룬다',
   none: '아직 전당에 올린 사람이 없다.', noneSub: '맹주나 가주 한 사람을 지금 모습 그대로 올린다. 친구가 그 챔프와 겨룬다.',
-  induct: '헌액하기', reinduct: '다시 올리기', pickT: '전당에 올릴 사람', pickHint: '지금 모습 그대로 굳어서 올라간다. 칸은 하나다.',
-  cost: function (n) { return '헌액금 ' + n.toLocaleString() + '골드'; }, poor: '골드가 모자란다.', wait: function (d) { return d + '일 뒤에 다시 올릴 수 있다.'; },
-  ask: function (nm, n) { return DS.josa(nm, '을를') + ' 전당에 올릴까? 헌액금 ' + n.toLocaleString() + '골드. 올린 모습은 바뀌지 않는다.'; },
+  induct: '전당에 올리기', reinduct: '다시 올리기', pickT: '전당에 올릴 사람', pickHint: '지금 모습 그대로 굳어서 올라간다. 칸은 하나다.',
+  cost: function (n) { return n.toLocaleString() + '골드 내고 올리기'; }, poor: '골드가 모자란다.', wait: function (d) { return d + '일 뒤에 다시 올릴 수 있다.'; },
+  ask: function (nm, n) { return DS.josa(nm, '을를') + ' 전당에 올릴까? 값은 ' + n.toLocaleString() + '골드다. 올린 모습은 바뀌지 않는다.'; },
   myCode: '내 친구 코드', copy: '복사', copied: '친구 코드를 복사했다.', copyNo: '복사하지 못했다. 코드를 길게 눌러 복사한다.',
   add: '친구 찾기', addPh: '친구 코드 6글자', addGo: '찾기', addBad: '친구 코드는 영어와 숫자 6글자다.', addMe: '내 코드다.', addNo: '그 코드의 전당을 찾지 못했다. 친구가 챔프를 올리고 게임을 켜 두었는지 물어본다.',
   addFull: '친구는 20명까지다.', addHas: '이미 친구다.', added: function (n) { return n + '의 전당을 친구로 등록했다.'; },
   friends: '친구의 전당', noFriends: '아직 친구가 없다. 친구 코드를 주고받는다.', gone: '오래 접속하지 않았다', noChamp: '아직 챔프를 올리지 않았다',
   fight: '도전', practice: '연습', official: '공식', today: function (n) { return '오늘 ' + n + '/' + H.daily; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
   news: '소식', noNews: '아직 소식이 없다.', rev: '복수전',
-  off: '전당은 온라인에 로그인해야 열린다. 헌액은 지금도 할 수 있다.', load: '전당 문서를 펼치는 중', err: '전당 문서를 불러오지 못했다.', shut: '전당 문이 아직 닫혀 있다 (저장소 준비 중).',
+  off: '전당은 온라인에 로그인해야 열린다. 챔프는 지금도 올릴 수 있다.', load: '전당을 불러오는 중', err: '전당을 불러오지 못했다.', shut: '전당 문이 아직 닫혀 있다 (저장소 준비 중).',
   needChamp: '먼저 내 챔프를 전당에 올린다.', limit: '이 상대와는 오늘 공식 결투를 다 했다. 연습 결투는 할 수 있다.',
-  dw: '막음', dl: '뚫림', rec: '도전',
+  def: '방어', rec: '도전', wl: function (w, l) { return w + '승 ' + l + '패'; },
   rangeNo: '전투력 차이가 커서 연습 결투가 된다. 기록에 남지 않는다.', rangeOk: '전투력이 비슷하다. 공식 결투다. 기록에 남는다.',
   letter: '도전장', go: '겨룬다', back: '그만두기',
-  away: '자리를 비운 사이', awayHeld: '막았다', awayLost: '뚫렸다', ok: '확인',
+  away: '자리를 비운 사이', awayHeld: '지켰다', awayLost: '졌다', ok: '확인',
   resWin: '승리', resLose: '패배', resOff: function (w, l) { return '공식 결투 · 도전 ' + w + '승 ' + l + '패'; }, resPr: '연습 결투 · 기록에 남지 않는다', resBack: '전당으로',
   cineTag: '전설의 전당', cineDone: '이름이 돌에 새겨졌다',
   say: {
-    induct: ['이름이 돌에 박혔습니다! 이제 지면 친구들이 압니다!', '헌액 완료입니다! 동상 닦는 건 제 몫입니다!', '전당에 올랐습니다! 지금 모습 그대로 영원히 남습니다!'],
+    induct: ['이름이 돌에 박혔습니다! 이제 지면 친구들이 압니다!', '전당 등록 완료입니다! 동상 닦는 건 제 몫입니다!', '전당에 올랐습니다! 지금 모습 그대로 영원히 남습니다!'],
     letter: ['도전장 접수했습니다! 상대는 자고 있어도 기록이 대신 싸웁니다!', '도전장 날아갑니다! 물러설 곳은 없습니다!', '봐주기 없습니다! 전당의 명예가 걸렸습니다!'],
     away: ['자리를 비운 사이 손님이 왔습니다! 결과 보고드립니다!', '전당에 도전장이 꽂혀 있었습니다! 보고드립니다!']
   }
@@ -299,7 +299,7 @@ var SH = null, FOLD = { del: '' };
 function statue(r, b) {
   return '<div class="hlst"><div class="hlped"><span class="hlspr">' + sprOf(r, 4) + '</span><i class="hlbase"></i></div><div class="hlinfo"><small class="hlk">' + esc(r.pl) + ' · ' + r.tier + '단 ' + esc(DS.CLASSES[r.cls] ? DS.CLASSES[r.cls].name : '') + '</small>' +
     '<b class="hlnm"><span class="hlcr">' + crestOf(r, 18) + '</span>' + esc(r.name) + '</b><span class="hlpw">전투력 <b class="num">' + fmt(r.pow) + '</b></span>' +
-    (b ? '<span class="hlrec"><i>' + T.dw + ' <b class="num">' + b.dw + '</b></i><i>' + T.dl + ' <b class="num">' + b.dl + '</b></i><i>' + T.rec + ' <b class="num">' + b.w + '승 ' + b.l + '패</b></i></span>' : '') + '</div></div>';
+    (b ? '<span class="hlrec"><i>' + T.def + ' <b class="num">' + T.wl(b.dw, b.dl) + '</b></i><i>' + T.rec + ' <b class="num">' + T.wl(b.w, b.l) + '</b></i></span>' : '') + '</div></div>';
 }
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
@@ -328,7 +328,7 @@ function bodyHtml() {
       var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
       return '<li class="hlrow"><span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + esc(c ? c.name : (row && row.name) || f.n || '???') + '</b><small>' +
         esc(row ? (row.name ? row.name + '의 전당' : '전당') + (c ? ' · ' + c.tier + '단 · ' + fmt(c.pow) : ' · ' + T.noChamp) : f.n ? f.n + ' · ' + T.gone : T.gone) + '</small>' +
-        (c ? '<small class="hlsub">' + tag + (can && can.off && !can.rev ? T.today(H.daily - can.left) : '') + ' · ' + T.dw + ' ' + row.dr[0] + ' ' + T.dl + ' ' + row.dr[1] + '</small>' : '') + '</span>' +
+        (c ? '<small class="hlsub">' + tag + (can && can.off && !can.rev ? T.today(H.daily - can.left) : '') + ' · ' + T.def + ' ' + T.wl(row.dr[0], row.dr[1]) + '</small>' : '') + '</span>' +
         '<span class="hlact">' + (c ? '<button class="btn small' + (can && can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(f.id) + '">' + (can && can.off ? T.fight : T.practice) + '</button>' : '') +
         '<button class="hlx" data-hl="del" data-id="' + esc(f.id) + '" aria-label="' + T.del + '">' + (FOLD.del === f.id ? T.delAgain : '✕') + '</button></span></li>';
     }).join('') + '</ul>';
@@ -466,7 +466,7 @@ DS.hallAway = function (force) {
   var s = sv(), b = box(s, false); if (!b) return null;
   var L = b.lg.filter(function (g) { return g.nw && g.d; }); if (!L.length && !force) { HS.fresh = 0; return null; }
   var o = U().overlay('<div class="result hlaway"><h2>' + T.away + '</h2><p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.away)) + '</p><ul class="hlnews">' + L.slice(0, 8).map(newsRow).join('') + '</ul>' +
-    '<p class="hlsum">' + T.dw + ' <b class="num">' + b.dw + '</b> · ' + T.dl + ' <b class="num">' + b.dl + '</b></p><div class="hlbtn2"><button class="btn" data-hl4="hall">' + T.title + '</button><button class="btn gold" data-close>' + T.ok + '</button></div></div>', 'modal center hlawov');
+    '<p class="hlsum">' + T.def + ' <b class="num">' + T.wl(b.dw, b.dl) + '</b></p><div class="hlbtn2"><button class="btn" data-hl4="hall">' + T.title + '</button><button class="btn gold" data-close>' + T.ok + '</button></div></div>', 'modal center hlawov');
   L.forEach(function (g) { g.nw = 0; }); HS.fresh = 0; persist(); A('open');
   o.addEventListener('click', function (e) {
     var r = e.target.closest('[data-hl="rev"]'); if (r) { o.close(); DS.hallOpen(); DS.hallChallenge(r.dataset.id, r.dataset.k); return; }

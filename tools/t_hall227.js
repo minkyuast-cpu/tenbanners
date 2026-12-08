@@ -1,4 +1,4 @@
-// 2.27.0 시험: 전설의 전당 — 챔프 헌액 · 친구 코드 · 비동기 1:1 결투 (공식/연습) · 하루 3판 · 복수전 · 떠나 있는 동안 생긴 일
+// 2.27.0 시험: 전설의 전당 — 챔프 등록 · 친구 코드 · 비동기 1:1 결투 (공식/연습) · 하루 3판 · 복수전 · 떠나 있는 동안 생긴 일
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_hall227.js
 'use strict';
 module.exports = async function (page, shot, L) {
@@ -7,7 +7,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'inf', name: '김전당' });
   await ev(() => { DS.G.quiet = true; }); await L.skipStory(page);
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.cineQ = []; s.news = []; s.gold = 50000; delete s.hall; });
-  // 가짜 저장소 (나 + 친구 셋은 헌액 뒤에 채운다)
+  // 가짜 저장소 (나 + 친구 셋은 등록 뒤에 채운다)
   await ev(() => { DS.hallMock({ me: 'uMe00001', docs: {} }); });
   // ── 마을 일 줄 · 빈 전당 ──
   let c = await ev(() => { var s = DS.G.save; return { rows: DS.ltTownRows(function (k, ic, t, sub) { return '[' + k + ':' + t + ']'; }, s), cands: DS.hallCands(s).map(function (x) { return x.key + ':' + x.tier; }), code: DS.hallCode('uMe00001') }; });
@@ -17,7 +17,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = document.querySelector('#app .ov.hallov'); return { has: !!o, empty: !!(o && o.querySelector('.hlempty [data-hl="pick"]')), code: o ? (o.querySelector('.hlc') || {}).textContent : '', inp: !!(o && o.querySelector('#hlCode')), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('empty');
   A(c.has && c.empty && c.code === await ev(() => DS.hallCode('uMe00001')) && c.inp && c.sw <= c.vw, 'the hall opens with an empty statue spot, my code and a code box ' + JSON.stringify(c));
-  // ── 헌액: 고르기 → 확인 → 헌액식 ──
+  // ── 등록: 고르기 → 확인 → 등록 연출 ──
   await page.click('#app .ov.hallov [data-hl="pick"]'); await sleep(400);
   c = await ev(() => { var o = document.querySelector('#app .ov.hlpicko'); return { n: o ? o.querySelectorAll('[data-hp]').length : 0, cost: o ? (o.querySelector('.hlcost') || {}).textContent : '' }; });
   await shot('pick');
@@ -31,9 +31,9 @@ module.exports = async function (page, shot, L) {
       c: !!b.c, ck: b.ck, k: b.c && b.c.k, pow: b.c && b.c.pow, gold: s.gold, ra: b.ra > 0, fit: !!(r && r.left >= 0 && r.right <= innerWidth + .5), sw: document.documentElement.scrollWidth, vw: innerWidth, writes: DS.hallMock && 0 }; });
   await shot('cine');
   const tier = await ev(() => DS.hallMyRow().tier);
-  A(c.cine && c.nm.length > 0 && c.spans === Array.from(c.nm).length && c.spr && c.say.length > 4, 'the 헌액식 plays: statue, the name carved letter by letter, the keeper speaks ' + JSON.stringify(c));
+  A(c.cine && c.nm.length > 0 && c.spans === Array.from(c.nm).length && c.spr && c.say.length > 4, 'the 등록 연출 plays: statue, the name carved letter by letter, the keeper speaks ' + JSON.stringify(c));
   A(c.c && c.ck === 'h' && c.k === 'lord' && c.pow > 0 && c.ra && gold0 - c.gold === 1000 * tier, 'induction freezes the lord and takes tier × 1000 gold (' + (gold0 - c.gold) + ' for tier ' + tier + ')');
-  A(c.fit && c.sw <= c.vw, 'the 헌액식 fits 390px');
+  A(c.fit && c.sw <= c.vw, 'the 등록 연출 fits 390px');
   await page.click('#app .ov.hlcov [data-close]'); await sleep(300);
   // 다시 올리기는 7일 뒤
   c = await ev(() => { var s = DS.G.save, r = DS.hallInduct(s, 'h'); return { ok: r.ok, why: r.why, gold: s.gold, btn: (document.querySelector('#app .ov.hallov [data-hl="pick"]') || {}).disabled }; });
@@ -130,7 +130,7 @@ module.exports = async function (page, shot, L) {
   A(c, 'the arena tab opens the hall');
   // ── 연출 끔 · 저장소 거절 ──
   c = await ev(() => { DS.ui.closeAll(); DS.G.save.opt.cine = 'off'; var o = DS.hallCineInduct(DS.G.save); var calm = o && !!o.querySelector('.hlcine.calm'); if (o) o.close(); DS.G.save.opt.cine = 'on'; return calm; });
-  A(c, 'with cinematics off the 헌액식 shows still (no animation)');
+  A(c, 'with cinematics off the 등록 연출 shows still (no animation)');
   c = await ev(() => { DS.hallMock({ me: 'uMe00001', docs: {}, wfail: 'permission-denied', fail: 'permission-denied' }); DS.G.save.hall.r.unshift({ t: 'uFr00001', at: Date.now(), w: 1, p: 1, q: 1 }); return DS.hallPublish(true).then(function (ok) { return new Promise(function (res) { DS.hallRefresh(function () { DS.hallOpen(); setTimeout(function () { var o = document.querySelector('#app .ov.hallov'); res({ ok: ok, werr: DS.HALL_STATE.werr, note: o ? (o.querySelector('.hlnote') || {}).textContent : '' }); }, 300); }, true); }); }); });
   A(!c.ok && c.werr === 'denied' && c.note.length > 4, 'when the store says no, the hall says so plainly ' + JSON.stringify(c));
   // 오프라인
