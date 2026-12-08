@@ -4,7 +4,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var A = DS.ascAdd; if (!A) return;
 A('arc+mar+mon', {
-  t: '파로시아',
+  t: '폴라리스',
   fl: '먼바다 배들이 이 불을 보고 집에 온다.',
   role: ['mon', 'arc', 'mar'],
   lean: 'res',
@@ -14,7 +14,7 @@ A('arc+mar+mon', {
   say: '불은 내가 지킨다. 다들 집에 가자.'
 });
 A('arc+mar+pike', {
-  t: '레티쿨',
+  t: '트라이던트',
   fl: '활이 몰고 물이 가두고 창이 조이는 산 그물.',
   role: ['pike', 'arc', 'mar'],
   lean: 'atk',
@@ -24,7 +24,7 @@ A('arc+mar+pike', {
   say: '자, 걷어 올린다. 오늘은 풍어다.'
 });
 A('arc+mar+sha', {
-  t: '브루메르',
+  t: '팬텀',
   fl: '짙은 바다 안개 속에서 이름 없는 배가 온다.',
   role: ['mar', 'sha', 'arc'],
   lean: 'mag',
@@ -34,7 +34,7 @@ A('arc+mar+sha', {
   say: '안개를 걷지 마라. 우리가 다 보인다.'
 });
 A('arc+mon+pike', {
-  t: '실바룬',
+  t: '루나',
   fl: '손잡고 돌며 원을 좁히니 바다도 속았다.',
   role: ['mon', 'pike', 'arc'],
   lean: 'res',
@@ -44,7 +44,7 @@ A('arc+mon+pike', {
   say: '손 놓지 마. 한 바퀴만 더.'
 });
 A('arc+mon+sha', {
-  t: '이그니르',
+  t: '잭오랜턴',
   fl: '등불에 넋을 담아 쏘아 올리면 밤이 웃는다.',
   role: ['arc', 'sha', 'mon'],
   lean: 'mag',
@@ -54,7 +54,7 @@ A('arc+mon+sha', {
   say: '불 붙였다! 다들 귀 막아!'
 });
 A('arc+pike+sha', {
-  t: '셰이드런',
+  t: '스케어크로우',
   fl: '밤의 들판에 선 것들은 다 나를 닮았다.',
   role: ['pike', 'arc', 'sha'],
   lean: 'hp',
@@ -64,7 +64,7 @@ A('arc+pike+sha', {
   say: '까마귀는 쫓았다. 이제 너희 차례다.'
 });
 A('cav+cle+fly', {
-  t: '에어리크',
+  t: '토네이도',
   fl: '한 번 띄우면 땅을 다시 보는 적이 없다.',
   role: ['cle', 'fly', 'cav'],
   lean: 'atk',
@@ -74,7 +74,7 @@ A('cav+cle+fly', {
   say: '일단 한 대 맞고요. 내려오지는 못해요.'
 });
 A('cav+cle+inf', {
-  t: '가란티오',
+  t: '가디언',
   fl: '방패는 맞고 주먹은 받고 말은 장부를 쓴다.',
   role: ['inf', 'cle', 'cav'],
   lean: 'def',
@@ -84,7 +84,7 @@ A('cav+cle+inf', {
   say: '사고 나셨죠? 걱정 마세요, 다 보장돼요.'
 });
 A('cav+cle+mag', {
-  t: '크리솔드',
+  t: '알케미스트',
   fl: '쇠를 두드려 금을 만들고, 그 값을 장부에 적는다.',
   role: ['cle', 'mag', 'cav'],
   lean: 'mag',
@@ -94,7 +94,7 @@ A('cav+cle+mag', {
   say: '책에 나와요. 세게 치면 금이 돼요.'
 });
 A('cav+cle+mar', {
-  t: '마르카도',
+  t: '헤라클레스',
   fl: '깨고, 외치고, 돈을 받는 장터의 세 사람.',
   role: ['cle', 'mar', 'cav'],
   lean: 'hp',
@@ -104,7 +104,7 @@ A('cav+cle+mar', {
   say: '자, 구경 오세요! 기왓장 들고 오세요!'
 });
 A('cav+cle+mon', {
-  t: '메디반',
+  t: '켄타우로스',
   fl: '아군은 살리고 청구서는 적에게 보내는 의원.',
   role: ['cav', 'mon', 'cle'],
   lean: 'res',
@@ -114,7 +114,7 @@ A('cav+cle+mon', {
   say: '아픈 분 누구예요? 진료비는 저쪽이 내요.'
 });
 A('cav+cle+pike', {
-  t: '폰테락',
+  t: '게이트키퍼',
   fl: '세상 모든 길목에 빗장을 걸고 값을 매긴다.',
   role: ['pike', 'cle', 'cav'],
   lean: 'def',
@@ -124,7 +124,7 @@ A('cav+cle+pike', {
   say: '여기는 내 다리다. 빚은 장부에 남는다.'
 });
 A('cav+cle+sha', {
-  t: '그림발',
+  t: '데스나이트',
   fl: '그가 지나간 길에는 풀도 다시 나지 않는다.',
   role: ['cav', 'sha', 'cle'],
   lean: 'atk',
@@ -134,7 +134,7 @@ A('cav+cle+sha', {
   say: '내 이름을 묻지 마라. 이미 알잖나.'
 });
 A('cav+fly+inf', {
-  t: '페로딘',
+  t: '워로드',
   fl: '방패가 열고 눈이 찾고 말이 꿰뚫는 쇠의 군대.',
   role: ['inf', 'fly', 'cav'],
   lean: 'def',
@@ -144,7 +144,7 @@ A('cav+fly+inf', {
   say: '길은 내가 연다. 따라오기만 해.'
 });
 A('cav+fly+mag', {
-  t: '코메티아',
+  t: '코메트',
   fl: '별이 떨어지면 그 꼬리를 타고 달린다.',
   role: ['fly', 'mag', 'cav'],
   lean: 'mag',
@@ -154,7 +154,7 @@ A('cav+fly+mag', {
   say: '늦지 마. 이 길은 한 번만 열린다.'
 });
 A('cav+fly+mar', {
-  t: '발하르',
+  t: '코만도',
   fl: '하늘로 내려 바다를 열고 땅까지 밀고 간다.',
   role: ['fly', 'mar', 'cav'],
   lean: 'atk',
@@ -164,7 +164,7 @@ A('cav+fly+mar', {
   say: '작전 시작. 셋 셀 때 내린다.'
 });
 A('cav+fly+mon', {
-  t: '파에른',
+  t: '플레어',
   fl: '해를 끄는 마차의 고삐를 쥔, 아니 놓친 이.',
   role: ['cav', 'mon', 'fly'],
   lean: 'mag',
@@ -174,7 +174,7 @@ A('cav+fly+mon', {
   say: '마음을 불태우십시오! 고삐는 어디 갔지?'
 });
 A('cav+fly+pike', {
-  t: '메르쿠스',
+  t: '히포그리프',
   fl: '말에서 날개로, 날개에서 창으로 소식이 간다.',
   role: ['cav', 'fly', 'pike'],
   lean: 'atk',
@@ -184,7 +184,7 @@ A('cav+fly+pike', {
   say: '급보다! 길 비켜!'
 });
 A('cav+fly+sha', {
-  t: '무랄토',
+  t: '나이트메어',
   fl: '무덤 벽에 그려진 말이 천 년 만에 일어섰다.',
   role: ['fly', 'cav', 'sha'],
   lean: 'hp',
@@ -194,7 +194,7 @@ A('cav+fly+sha', {
   say: '갚을 빚이 남았다. 아직 눕지 않는다.'
 });
 A('cav+inf+mag', {
-  t: '카로스트',
+  t: '저거너트',
   fl: '수레 만 대로 들판 한가운데 성을 쌓는다.',
   role: ['cav', 'inf', 'mag'],
   lean: 'def',
@@ -204,7 +204,7 @@ A('cav+inf+mag', {
   say: '바퀴 고정! 오늘은 여기가 성이다.'
 });
 A('cav+inf+mar', {
-  t: '다이케른',
+  t: '타이탄',
   fl: '바다도 넘지 못한 둑, 그 위를 말이 달린다.',
   role: ['inf', 'mar', 'cav'],
   lean: 'hp',
@@ -214,7 +214,7 @@ A('cav+inf+mar', {
   say: '파도야 와라. 여긴 안 넘어간다.'
 });
 A('cav+inf+mon', {
-  t: '트리움보',
+  t: '샴페인',
   fl: '이기기도 전에 개선문부터 세우는 사람.',
   role: ['mon', 'inf', 'cav'],
   lean: 'hp',
@@ -224,7 +224,7 @@ A('cav+inf+mon', {
   say: '나팔 불어라! 이긴 걸로 치자!'
 });
 A('cav+inf+pike', {
-  t: '아라토르',
+  t: '불도저',
   fl: '말이 끌고 방패가 누르고 창날이 땅을 가른다.',
   role: ['cav', 'pike', 'inf'],
   lean: 'atk',
@@ -234,7 +234,7 @@ A('cav+inf+pike', {
   say: '올해 농사는 적 진영에 짓는다.'
 });
 A('cav+inf+sha', {
-  t: '클로키아',
+  t: '트로이목마',
   fl: '밤새 도는 목마 위에서 아무도 내리지 못한다.',
   role: ['sha', 'cav', 'inf'],
   lean: 'hp',
@@ -244,7 +244,7 @@ A('cav+inf+sha', {
   say: '한 바퀴 더 탈래? 싫어도 타.'
 });
 A('cav+mag+mar', {
-  t: '이베르나',
+  t: '노마드',
   fl: '바다를 얼려 길을 내고 그 위로 말을 달린다.',
   role: ['cav', 'mar', 'mag'],
   lean: 'mag',
@@ -254,7 +254,7 @@ A('cav+mag+mar', {
   say: '책에 나와요. 바다도 얼면 길이에요.'
 });
 A('cav+mag+mon', {
-  t: '제이델',
+  t: '마이스터',
   fl: '천 번 구워 하나 남은 푸른 그릇의 주인.',
   role: ['mon', 'mag', 'cav'],
   lean: 'mag',
@@ -264,7 +264,7 @@ A('cav+mag+mon', {
   say: '이 빛깔이 나오기까지 천 번 깼다.'
 });
 A('cav+mag+pike', {
-  t: '텔루른',
+  t: '베히모스',
   fl: '창으로 땅의 혈을 짚으면 산이 운다.',
   role: ['pike', 'mag', 'cav'],
   lean: 'atk',
@@ -274,7 +274,7 @@ A('cav+mag+pike', {
   say: '여기다. 땅이 여기서 숨 쉰다.'
 });
 A('cav+mag+sha', {
-  t: '팔레아스',
+  t: '미라지',
   fl: '횃불 셋으로 만 기를 보여 준 사람.',
   role: ['mag', 'cav', 'sha'],
   lean: 'mag',
@@ -284,7 +284,7 @@ A('cav+mag+sha', {
   say: '셋이면 넉넉하다. 저들은 만으로 본다.'
 });
 A('cav+mar+mon', {
-  t: '클라모르',
+  t: '바이킹',
   fl: '기합에 불이 붙어 온 전장이 뜨거워진다.',
   role: ['mon', 'mar', 'cav'],
   lean: 'hp',
@@ -294,7 +294,7 @@ A('cav+mar+mon', {
   say: '다들 크게! 목이 쉬어도 크게!'
 });
 A('cav+mar+pike', {
-  t: '마레하운',
+  t: '코사크',
   fl: '물이 빠지면 길이 지워지고 적만 남는다.',
   role: ['mar', 'pike', 'cav'],
   lean: 'def',

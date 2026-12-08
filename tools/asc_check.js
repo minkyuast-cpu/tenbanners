@@ -21,7 +21,7 @@ function txt(k, f, s, lo, hi) {
 Object.keys(R).forEach(function (k) {
   var e = R[k], cs = k.split('+');
   if (cs.length !== 3 || cs.some(function (c) { return C.indexOf(c) < 0; }) || cs.slice().sort().join('+') !== k) bad.push(k + ': 열쇠가 틀렸다 (병과 셋을 영문 순으로)');
-  txt(k, 't', e.t, 2, 5); if (e.t && !/^[가-힣]+$/.test(e.t)) bad.push(k + ' t: 한글만 「' + e.t + '」');
+  txt(k, 't', e.t, 2, 6); if (e.t && !/^[가-힣]+$/.test(e.t)) bad.push(k + ' t: 한글만 「' + e.t + '」');
   if (TEN.indexOf(e.t) >= 0) bad.push(k + ' t: 10단 이름과 같다');
   txt(k, 'fl', e.fl, 6, 40); txt(k, 'sk', e.sk, 2, 10); txt(k, 'ul', e.ul, 2, 10); txt(k, 'ulfl', e.ulfl, 4, 30); txt(k, 'say', e.say, 4, 30);
   if (!Array.isArray(e.role) || e.role.length !== 3 || e.role.slice().sort().join('+') !== k) bad.push(k + ' role: 세 병과의 순열이어야 한다 ' + JSON.stringify(e.role));

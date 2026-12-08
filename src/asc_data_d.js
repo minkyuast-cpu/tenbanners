@@ -3,64 +3,64 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var A = DS.ascAdd; if (!A) return;
-A('fly+mag+mar', { t: '히드락스', fl: '바닷물을 감고 하늘로 솟는 용이 되었다.', role: ['mar', 'fly', 'mag'], lean: 'mag',
+A('fly+mag+mar', { t: '이무기', fl: '바닷물을 감고 하늘로 솟는 용이 되었다.', role: ['mar', 'fly', 'mag'], lean: 'mag',
   sk: '물보라 발톱', ul: '솟구친 바다', ulfl: '악! 비가 아래에서 솟는다는 것이다!', say: '구름 위까지 바다를 끌고 왔다.' });
-A('fly+mag+mon', { t: '보레알', fl: '세상 끝 밤하늘에 빛의 커튼을 거는 이.', role: ['mag', 'fly', 'mon'], lean: 'res',
+A('fly+mag+mon', { t: '오로라', fl: '세상 끝 밤하늘에 빛의 커튼을 거는 이.', role: ['mag', 'fly', 'mon'], lean: 'res',
   sk: '색동 불꽃', ul: '밤하늘 커튼', ulfl: '오늘 공연은 여기까지. 막을 내린다.', say: '조명 켜라. 이제 내 차례다.' });
-A('fly+mag+pike', { t: '볼타크', fl: '가장 높은 창끝에 서서 번개를 부른다.', role: ['fly', 'mag', 'pike'], lean: 'atk',
+A('fly+mag+pike', { t: '썬더볼트', fl: '가장 높은 창끝에 서서 번개를 부른다.', role: ['fly', 'mag', 'pike'], lean: 'atk',
   sk: '벼락 꽂기', ul: '번개 창숲', ulfl: '번개는 늘 가장 높은 곳에 떨어진다.', say: '내가 제일 높다. 그러니 번개도 내 거다.' });
-A('fly+mag+sha', { t: '니그레도', fl: '한낮에 해를 가리고 그림자로 선 이.', role: ['sha', 'mag', 'fly'], lean: 'mag',
+A('fly+mag+sha', { t: '이클립스', fl: '한낮에 해를 가리고 그림자로 선 이.', role: ['sha', 'mag', 'fly'], lean: 'mag',
   sk: '해무리 불꽃', ul: '정오의 밤', ulfl: '해가 꺼진 동안만 나는 보인다.', say: '그림자가 셋이다. 하나는 내 것이 아니다.' });
-A('fly+mar+mon', { t: '마리넬', fl: '하늘에서 바다까지, 다친 사람은 다 건진다.', role: ['mar', 'mon', 'fly'], lean: 'hp',
+A('fly+mar+mon', { t: '알바트로스', fl: '하늘에서 바다까지, 다친 사람은 다 건진다.', role: ['mar', 'mon', 'fly'], lean: 'hp',
   sk: '구명 물결', ul: '전원 구조', ulfl: '악! 마지막 한 명까지 데려간다는 것이다!', say: '다 탔나? 그럼 출발한다.' });
-A('fly+mar+pike', { t: '할시온', fl: '새가 물고, 창이 꿰고, 바다가 통째로 따라온다.', role: ['fly', 'pike', 'mar'], lean: 'atk',
+A('fly+mar+pike', { t: '펠리컨', fl: '새가 물고, 창이 꿰고, 바다가 통째로 따라온다.', role: ['fly', 'pike', 'mar'], lean: 'atk',
   sk: '자맥질 부리', ul: '바다 통째 삼키기', ulfl: '악! 오늘 저녁은 바다 전체라는 것이다!', say: '목줄은 풀었다. 잡은 건 다 내 거다.' });
-A('fly+mar+sha', { t: '드라우겐', fl: '가라앉은 배를 몰고 하늘로 돌아온 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
+A('fly+mar+sha', { t: '플라잉더치맨', fl: '가라앉은 배를 몰고 하늘로 돌아온 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
   sk: '망자의 물살', ul: '유령선 내리꽂기', ulfl: '악! 죽어도 승선은 한다는 것이다!', say: '닻을 올려라. 이번 바다는 구름이다.' });
-A('fly+mon+pike', { t: '헤르말트', fl: '산꼭대기에서 불을 올려 온 나라를 깨우는 이.', role: ['mon', 'fly', 'pike'], lean: 'res',
+A('fly+mon+pike', { t: '프로메테우스', fl: '산꼭대기에서 불을 올려 온 나라를 깨우는 이.', role: ['mon', 'fly', 'pike'], lean: 'res',
   sk: '불씨 신호', ul: '다섯 봉우리', ulfl: '불이 다섯. 싸움이다.', say: '불을 올려라. 오늘은 다섯 개다.' });
-A('fly+mon+sha', { t: '루루카', fl: '하늘에서 다음 술래를 고르는 아이 귀신.', role: ['fly', 'sha', 'mon'], lean: 'atk',
+A('fly+mon+sha', { t: '폴터가이스트', fl: '하늘에서 다음 술래를 고르는 아이 귀신.', role: ['fly', 'sha', 'mon'], lean: 'atk',
   sk: '너 잡았다', ul: '못 찾겠다 꾀꼬리', ulfl: '머리카락 보인다. 다 보인다.', say: '이번 판도 너희가 술래야.' });
-A('fly+pike+sha', { t: '상귀나르', fl: '천 년 된 성에서 붉은 잔을 든 밤의 주인.', role: ['fly', 'sha', 'pike'], lean: 'hp',
+A('fly+pike+sha', { t: '뱀파이어', fl: '천 년 된 성에서 붉은 잔을 든 밤의 주인.', role: ['fly', 'sha', 'pike'], lean: 'hp',
   sk: '박쥐 송곳니', ul: '꼬챙이 숲', ulfl: '손님, 앉으세요. 꼬챙이 위에.', say: '천 년을 기다렸다. 목이 마르군.' });
-A('inf+mag+mar', { t: '클리페르', fl: '방패 하나 타고 바다를 몰고 온 사나이.', role: ['mar', 'mag', 'inf'], lean: 'def',
+A('inf+mag+mar', { t: '레비아탄', fl: '방패 하나 타고 바다를 몰고 온 사나이.', role: ['mar', 'mag', 'inf'], lean: 'def',
   sk: '끓는 파도', ul: '바다 내려찍기', ulfl: '악! 파도 앞에도 내가 선다는 것이다!', say: '방패 위에 서면 바다도 길이다.' });
-A('inf+mag+mon', { t: '반디엘', fl: '반딧불과 눈빛에 기대어 책 만 권을 다 읽었다.', role: ['inf', 'mag', 'mon'], lean: 'mag',
+A('inf+mag+mon', { t: '지니어스', fl: '반딧불과 눈빛에 기대어 책 만 권을 다 읽었다.', role: ['inf', 'mag', 'mon'], lean: 'mag',
   sk: '책상 쾅', ul: '만 권 등불', ulfl: '시험 범위는 전장 전체다.', say: '책에 나와요. 다음 장도 제가 알아요.' });
-A('inf+mag+pike', { t: '누메라', fl: '가로도 세로도 대각선도 막아서는 숫자의 수호자.', role: ['pike', 'mag', 'inf'], lean: 'def',
+A('inf+mag+pike', { t: '스핑크스', fl: '가로도 세로도 대각선도 막아서는 숫자의 수호자.', role: ['pike', 'mag', 'inf'], lean: 'def',
   sk: '십자 덧셈', ul: '가로세로 대각선', ulfl: '어느 줄로 더해도 너는 진다.', say: '답은 늘 열다섯이에요. 세어 보세요.' });
-A('inf+mag+sha', { t: '마스카렌', fl: '음산한 저택의 무대, 오늘도 손님이 사라진다.', role: ['inf', 'sha', 'mag'], lean: 'mag',
+A('inf+mag+sha', { t: '피에로', fl: '음산한 저택의 무대, 오늘도 손님이 사라진다.', role: ['inf', 'sha', 'mag'], lean: 'mag',
   sk: '상자 톱질', ul: '조수 바꿔치기', ulfl: '박수 주세요. 조수는 이제 당신입니다.', say: '자, 이 상자에 들어가실 분?' });
-A('inf+mar+mon', { t: '에키노르', fl: '셋이 등을 맞대니 사방이 가시가 되었다.', role: ['inf', 'mar', 'mon'], lean: 'def',
+A('inf+mar+mon', { t: '포트리스', fl: '셋이 등을 맞대니 사방이 가시가 되었다.', role: ['inf', 'mar', 'mon'], lean: 'def',
   sk: '가시 세우기', ul: '건드려 봐', ulfl: '악! 다가오면 다 찔린다는 것이다!', say: '만지지 마세요. 진짜 아파요.' });
-A('inf+mar+pike', { t: '하르펜', fl: '적선에 갈고리를 걸고 맨 먼저 넘어가는 이.', role: ['inf', 'pike', 'mar'], lean: 'hp',
+A('inf+mar+pike', { t: '코르세어', fl: '적선에 갈고리를 걸고 맨 먼저 넘어가는 이.', role: ['inf', 'pike', 'mar'], lean: 'hp',
   sk: '뱃전 붙이기', ul: '돌격 승선', ulfl: '악! 남의 배도 내 배라는 것이다!', say: '갈고리 걸어라. 넘어간다!' });
-A('inf+mar+sha', { t: '수투라곤', fl: '번개 치는 밤, 수술대 위에서 다시 눈을 떴다.', role: ['inf', 'sha', 'mar'], lean: 'hp',
+A('inf+mar+sha', { t: '좀비', fl: '번개 치는 밤, 수술대 위에서 다시 눈을 떴다.', role: ['inf', 'sha', 'mar'], lean: 'hp',
   sk: '꿰맨 주먹', ul: '일어나라 거인', ulfl: '악! 심장은 발전기로 돈다는 것이다!', say: '살아 있다. 그런데 이 팔은 누구 거지?' });
-A('inf+mon+pike', { t: '사크렌', fl: '꺼지지 않는 불을 지키는 마지막 문지기.', role: ['pike', 'mon', 'inf'], lean: 'def',
+A('inf+mon+pike', { t: '케르베로스', fl: '꺼지지 않는 불을 지키는 마지막 문지기.', role: ['pike', 'mon', 'inf'], lean: 'def',
   sk: '빛의 빗장', ul: '성문 닫기', ulfl: '빗장 안은 안전하다. 바깥은 모른다.', say: '여기부터는 성소다. 신발 벗어라.' });
-A('inf+mon+sha', { t: '프리모르', fl: '제삿날마다 오시는 조상님을 모시는 맏이.', role: ['sha', 'inf', 'mon'], lean: 'res',
+A('inf+mon+sha', { t: '오라클', fl: '제삿날마다 오시는 조상님을 모시는 맏이.', role: ['sha', 'inf', 'mon'], lean: 'res',
   sk: '큰절 받기', ul: '조상님 오신다', ulfl: '조상님이 화나셨다. 다 같이 엎드려라.', say: '절 두 번. 그리고 싸운다.' });
-A('inf+pike+sha', { t: '칼렌도르', fl: '죽은 자의 이름을 하나씩 부르는 저승의 담임.', role: ['inf', 'sha', 'pike'], lean: 'res',
+A('inf+pike+sha', { t: '그림리퍼', fl: '죽은 자의 이름을 하나씩 부르는 저승의 담임.', role: ['inf', 'sha', 'pike'], lean: 'res',
   sk: '저승 판결', ul: '출석 부르기', ulfl: '대답 없는 자는 결석이다. 영원히.', say: '출석 부른다. 너희 이름도 있다.' });
-A('mag+mar+mon', { t: '플라마르', fl: '바람을 빌려 적 함대를 불바다로 만든 제독.', role: ['mar', 'mag', 'mon'], lean: 'mag',
+A('mag+mar+mon', { t: '어드미럴', fl: '바람을 빌려 적 함대를 불바다로 만든 제독.', role: ['mar', 'mag', 'mon'], lean: 'mag',
   sk: '불배 물결', ul: '동남풍 부르기', ulfl: '악! 바람은 빌렸고 갚을 생각은 없다는 것이다!', say: '바람 방향 좋다. 배에 불 붙여라.' });
-A('mag+mar+pike', { t: '브리스칼', fl: '얼음 바다를 뱃머리로 가르며 나아가는 이.', role: ['pike', 'mar', 'mag'], lean: 'atk',
+A('mag+mar+pike', { t: '아이스버그', fl: '얼음 바다를 뱃머리로 가르며 나아가는 이.', role: ['pike', 'mar', 'mag'], lean: 'atk',
   sk: '얼음 송곳', ul: '빙하 깨부수기', ulfl: '악! 빙하도 길을 비켜야 한다는 것이다!', say: '얼음이 단단하군. 깨기 좋겠다.' });
-A('mag+mar+sha', { t: '닉셀', fl: '한번 잡은 발목은 무덤까지 끌고 간다.', role: ['mag', 'sha', 'mar'], lean: 'mag',
+A('mag+mar+sha', { t: '버뮤다', fl: '한번 잡은 발목은 무덤까지 끌고 간다.', role: ['mag', 'sha', 'mar'], lean: 'mag',
   sk: '발목 잡기', ul: '물귀신 작전', ulfl: '혼자는 안 간다. 너도 같이 간다.', say: '물이 차갑지? 곧 익숙해진다.' });
-A('mag+mon+pike', { t: '쿠시아르', fl: '산적을 잡아 산적을 굽는 솜씨 좋은 요리사.', role: ['pike', 'mag', 'mon'], lean: 'atk',
+A('mag+mon+pike', { t: '살라맨더', fl: '산적을 잡아 산적을 굽는 솜씨 좋은 요리사.', role: ['pike', 'mag', 'mon'], lean: 'atk',
   sk: '꼬치 굽기', ul: '잔칫상 차리기', ulfl: '마음을 불태우십시오. 고기는 제가 굽습니다.', say: '오늘 저녁 메뉴가 쳐들어왔다.' });
-A('mag+mon+sha', { t: '템포르', fl: '해와 달을 손으로 붙잡아 하루를 멈춘 이.', role: ['sha', 'mag', 'mon'], lean: 'res',
+A('mag+mon+sha', { t: '크로노스', fl: '해와 달을 손으로 붙잡아 하루를 멈춘 이.', role: ['sha', 'mag', 'mon'], lean: 'res',
   sk: '그믐달 고리', ul: '멈춘 하루', ulfl: '오늘은 끝나지 않는다. 너희에게는.', say: '해는 내가 붙잡고 있다. 서둘러라.' });
-A('mag+pike+sha', { t: '세리카', fl: '하늘까지 줄을 치고 걸린 것을 기다린다.', role: ['pike', 'sha', 'mag'], lean: 'atk',
+A('mag+pike+sha', { t: '타란툴라', fl: '하늘까지 줄을 치고 걸린 것을 기다린다.', role: ['pike', 'sha', 'mag'], lean: 'atk',
   sk: '독 거미줄', ul: '하늘 거미집', ulfl: '걸렸다. 이제 천천히 먹으면 된다.', say: '줄에 손대지 마. 아, 늦었네.' });
-A('mar+mon+pike', { t: '페룸바', fl: '쇠 지붕 배를 몰고 좁은 물목을 지키는 선장.', role: ['mon', 'mar', 'pike'], lean: 'def',
+A('mar+mon+pike', { t: '드레드노트', fl: '쇠 지붕 배를 몰고 좁은 물목을 지키는 선장.', role: ['mon', 'mar', 'pike'], lean: 'def',
   sk: '쇠못 지붕', ul: '용머리 불꽃', ulfl: '악! 노는 팔이 아니라 기합으로 젓는다는 것이다!', say: '배는 작아도 지붕은 쇠다.' });
-A('mar+mon+sha', { t: '녹틸루카', fl: '밤바다 전체가 빛나며 쏘아 댄다.', role: ['mar', 'sha', 'mon'], lean: 'mag',
+A('mar+mon+sha', { t: '세이렌', fl: '밤바다 전체가 빛나며 쏘아 댄다.', role: ['mar', 'sha', 'mon'], lean: 'mag',
   sk: '쏘는 물결', ul: '밤바다 불빛', ulfl: '악! 예쁘다고 만지면 쏜다는 것이다!', say: '반짝이는 건 다 나다. 만지지 마라.' });
-A('mar+pike+sha', { t: '오볼론', fl: '건너간 사람은 있어도 돌아온 사람은 없는 나루의 사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
+A('mar+pike+sha', { t: '카론', fl: '건너간 사람은 있어도 돌아온 사람은 없는 나루의 사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
   sk: '삿대 찌르기', ul: '마지막 배', ulfl: '악! 돌아오는 표는 안 판다는 것이다!', say: '타시오. 내릴 곳은 하나뿐이오.' });
-A('mon+pike+sha', { t: '쿠르펜', fl: '종이 스물여덟 번 울리면 거리는 그의 것이 된다.', role: ['sha', 'pike', 'mon'], lean: 'res',
+A('mon+pike+sha', { t: '미드나잇', fl: '종이 스물여덟 번 울리면 거리는 그의 것이 된다.', role: ['sha', 'pike', 'mon'], lean: 'res',
   sk: '밤길 막기', ul: '스물여덟 번 종', ulfl: '새벽종 칠 때까지 아무도 못 나간다.', say: '해 졌다. 다들 집에 들어가라.' });
 })();

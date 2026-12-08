@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var A = DS.ascAdd; if (!A) return;
 
 A('cav+mar+sha', {
-  t: '아우리나',
+  t: '엘도라도',
   fl: '금화 한 닢에 바다 밑 왕국이 통째로 말에 올랐다.',
   role: ['cav', 'mar', 'sha'],
   lean: 'atk',
@@ -16,7 +16,7 @@ A('cav+mar+sha', {
 });
 
 A('cav+mon+pike', {
-  t: '다웬로스',
+  t: '센추리온',
   fl: '등불과 말과 창이 함께 새벽길을 연다.',
   role: ['pike', 'mon', 'cav'],
   lean: 'def',
@@ -27,7 +27,7 @@ A('cav+mon+pike', {
 });
 
 A('cav+mon+sha', {
-  t: '야시렌',
+  t: '블랙마켓',
   fl: '등불 아래 망자들이 흥정하는 밤 장터의 주인.',
   role: ['cav', 'sha', 'mon'],
   lean: 'res',
@@ -38,7 +38,7 @@ A('cav+mon+sha', {
 });
 
 A('cav+pike+sha', {
-  t: '벨라도른',
+  t: '미노타우로스',
   fl: '손님은 문으로 들어왔지만 나가는 문은 없다.',
   role: ['sha', 'pike', 'cav'],
   lean: 'atk',
@@ -49,7 +49,7 @@ A('cav+pike+sha', {
 });
 
 A('cle+fly+inf', {
-  t: '몬수르',
+  t: '아틀라스',
   fl: '날개는 지붕, 방패는 벽, 사람은 기둥이 되었다.',
   role: ['inf', 'cle', 'fly'],
   lean: 'def',
@@ -60,7 +60,7 @@ A('cle+fly+inf', {
 });
 
 A('cle+fly+mag', {
-  t: '시프란',
+  t: '텔레포터',
   fl: '한 걸음에 십 리, 두 걸음이면 적의 등 뒤다.',
   role: ['cle', 'mag', 'fly'],
   lean: 'atk',
@@ -71,7 +71,7 @@ A('cle+fly+mag', {
 });
 
 A('cle+fly+mar', {
-  t: '아비소르',
+  t: '메갈로돈',
   fl: '하늘 끝에서 뛰어 바다 밑바닥까지 들어간다.',
   role: ['fly', 'cle', 'mar'],
   lean: 'hp',
@@ -82,7 +82,7 @@ A('cle+fly+mar', {
 });
 
 A('cle+fly+mon', {
-  t: '에스피라',
+  t: '지니',
   fl: '천 개의 소원을 안고 밤하늘로 올라간 사람.',
   role: ['cle', 'fly', 'mon'],
   lean: 'res',
@@ -93,7 +93,7 @@ A('cle+fly+mon', {
 });
 
 A('cle+fly+pike', {
-  t: '세레노',
+  t: '장승',
   fl: '천 년을 한자리에 서서 하늘에 말을 전했다.',
   role: ['pike', 'cle', 'fly'],
   lean: 'res',
@@ -104,7 +104,7 @@ A('cle+fly+pike', {
 });
 
 A('cle+fly+sha', {
-  t: '셀레스타르',
+  t: '콘도르',
   fl: '땅에 묻지 않고 새에게 맡겨 하늘로 보낸다.',
   role: ['cle', 'sha', 'fly'],
   lean: 'res',
@@ -115,7 +115,7 @@ A('cle+fly+sha', {
 });
 
 A('cle+inf+mag', {
-  t: '리브라크',
+  t: '바실리스크',
   fl: '책장 넘기는 소리마저 멈추게 하는 사람.',
   role: ['mag', 'cle', 'inf'],
   lean: 'mag',
@@ -126,7 +126,7 @@ A('cle+inf+mag', {
 });
 
 A('cle+inf+mar', {
-  t: '바르간트',
+  t: '커맨더',
   fl: '훈련소를 세 번 마치고 조교가 되어 돌아왔다.',
   role: ['mar', 'cle', 'inf'],
   lean: 'hp',
@@ -137,7 +137,7 @@ A('cle+inf+mar', {
 });
 
 A('cle+inf+mon', {
-  t: '포르티안',
+  t: '해치',
   fl: '절 문 앞에 서서 나쁜 것은 한 발짝도 들이지 않는다.',
   role: ['inf', 'cle', 'mon'],
   lean: 'def',
@@ -148,7 +148,7 @@ A('cle+inf+mon', {
 });
 
 A('cle+inf+pike', {
-  t: '프레센토',
+  t: '센티넬',
   fl: '사람은 바뀌어도 그 자리는 백 년 동안 빈 적이 없다.',
   role: ['inf', 'pike', 'cle'],
   lean: 'hp',
@@ -159,7 +159,7 @@ A('cle+inf+pike', {
 });
 
 A('cle+inf+sha', {
-  t: '오스텔',
+  t: '언데드',
   fl: '무덤에서 걸어 나와 다시 맨 앞줄에 섰다.',
   role: ['inf', 'cle', 'sha'],
   lean: 'hp',
@@ -170,7 +170,7 @@ A('cle+inf+sha', {
 });
 
 A('cle+mag+mar', {
-  t: '카스카레',
+  t: '나이아가라',
   fl: '폭포 밑에서 십 년, 이제 폭포가 거꾸로 선다.',
   role: ['mar', 'cle', 'mag'],
   lean: 'mag',
@@ -181,7 +181,7 @@ A('cle+mag+mar', {
 });
 
 A('cle+mag+mon', {
-  t: '칸델로르',
+  t: '이프리트',
   fl: '심지에 불을 붙이고, 그 주먹으로 해를 삼켰다.',
   role: ['cle', 'mag', 'mon'],
   lean: 'atk',
@@ -192,7 +192,7 @@ A('cle+mag+mon', {
 });
 
 A('cle+mag+pike', {
-  t: '이스카르',
+  t: '알카트라즈',
   fl: '창살은 얼음, 자물쇠는 주먹, 열쇠는 없다.',
   role: ['pike', 'cle', 'mag'],
   lean: 'def',
@@ -203,7 +203,7 @@ A('cle+mag+pike', {
 });
 
 A('cle+mag+sha', {
-  t: '그리모란',
+  t: '판도라',
   fl: '셋이 함께 연 책을 끝내 혼자 덮었다.',
   role: ['mag', 'sha', 'cle'],
   lean: 'mag',
@@ -214,7 +214,7 @@ A('cle+mag+sha', {
 });
 
 A('cle+mar+mon', {
-  t: '에오시엔',
+  t: '호라이즌',
   fl: '천 년 만의 첫 해를 바다 한가운데서 맞았다.',
   role: ['cle', 'mar', 'mon'],
   lean: 'res',
@@ -225,7 +225,7 @@ A('cle+mar+mon', {
 });
 
 A('cle+mar+pike', {
-  t: '녹투른',
+  t: '스카우트',
   fl: '삼 년 동안 한 번도 눈을 감지 않은 초소.',
   role: ['mar', 'pike', 'cle'],
   lean: 'atk',
@@ -236,7 +236,7 @@ A('cle+mar+pike', {
 });
 
 A('cle+mar+sha', {
-  t: '셈페르',
+  t: '셈퍼파이',
   fl: '죽어서도 전역하지 못한 해병의 넋.',
   role: ['cle', 'sha', 'mar'],
   lean: 'hp',
@@ -247,7 +247,7 @@ A('cle+mar+sha', {
 });
 
 A('cle+mon+pike', {
-  t: '칼리온',
+  t: '빅벤',
   fl: '세게 칠수록 더 멀리, 천 리 밖까지 운다.',
   role: ['cle', 'pike', 'mon'],
   lean: 'res',
@@ -258,7 +258,7 @@ A('cle+mon+pike', {
 });
 
 A('cle+mon+sha', {
-  t: '스티갈',
+  t: '오르페우스',
   fl: '저승 강을 건너던 배를 딱 한 번 되돌렸다.',
   role: ['mon', 'cle', 'sha'],
   lean: 'res',
@@ -269,7 +269,7 @@ A('cle+mon+sha', {
 });
 
 A('cle+pike+sha', {
-  t: '고반테',
+  t: '체크메이트',
   fl: '살 길을 다 막고 나서야 조용히 돌을 거둔다.',
   role: ['sha', 'cle', 'pike'],
   lean: 'mag',
@@ -280,7 +280,7 @@ A('cle+pike+sha', {
 });
 
 A('fly+inf+mag', {
-  t: '도미나크',
+  t: '스트라이크',
   fl: '툭 한 번 밀면 적진 끝까지 줄줄이 넘어간다.',
   role: ['inf', 'mag', 'fly'],
   lean: 'atk',
@@ -291,7 +291,7 @@ A('fly+inf+mag', {
 });
 
 A('fly+inf+mar', {
-  t: '반데론',
+  t: '뱅가드',
   fl: '하늘에서 내려와 적진 한가운데 깃발을 꽂았다.',
   role: ['fly', 'inf', 'mar'],
   lean: 'hp',
@@ -302,7 +302,7 @@ A('fly+inf+mar', {
 });
 
 A('fly+inf+mon', {
-  t: '보칼리스',
+  t: '마에스트로',
   fl: '목이 쉬도록 외치면 온 판이 일어선다.',
   role: ['inf', 'fly', 'mon'],
   lean: 'res',
@@ -313,7 +313,7 @@ A('fly+inf+mon', {
 });
 
 A('fly+inf+pike', {
-  t: '알티마르',
+  t: '시타델',
   fl: '셋이 다 높으니 이 성은 한 번도 무너진 적이 없다.',
   role: ['pike', 'fly', 'inf'],
   lean: 'def',
@@ -324,7 +324,7 @@ A('fly+inf+pike', {
 });
 
 A('fly+inf+sha', {
-  t: '플로리엘',
+  t: '아리랑',
   fl: '마지막 길은 외롭지 않게, 꽃을 뿌리며 함께 간다.',
   role: ['inf', 'sha', 'fly'],
   lean: 'hp',
