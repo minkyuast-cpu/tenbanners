@@ -144,13 +144,16 @@ function render() {
   var s = G.save, R = T().rate, left = DS.bladesLeft(s), b = s.blades || { n: 0, p: 0 }, pi = poolInfo(s), p = Math.min(T().pity - 1, b.p | 0), pips = '', i;
   for (i = 0; i < T().pity; i++) pips += '<i class="' + (i < p ? 'on' : i === T().pity - 1 ? 'end' : '') + '"></i>';
   var h = '<div class="bldhead"><img class="bldimg" alt="" aria-hidden="true" src="' + moundSrc(false) + '"><p class="bldfl">먼저 간 이들의 칼이 꽂힌 언덕. 값을 치르고 손을 뻗으면 한 자루가 뽑힌다.</p></div>';
-  h += '<div class="bldboard" role="note"><p class="bldbt">알림판</p><p class="bldline">' + esc(DS.bladesBoard()) + '</p><ul>' +
+  // 2.30.0: 뽑기 단추가 위로. 알림판(확률 풀이)은 한 줄 요약 뒤에 접어 둔다
+  var F = (U.FOLD || {}), on = !!F.bldodds;
+  h += '<div class="bldpity"><p><b>전설까지 ' + left + '번</b>' + (left === 1 ? '<small>다음 한 자루는 반드시 전설</small>' : '<small>지금까지 ' + fmtN(b.n || 0) + '자루</small>') + '</p><span class="bldpips" aria-hidden="true">' + pips + '</span></div>';
+  h += '<div class="bldbtns">' + pullBtn(s, 1) + pullBtn(s, T().many) + '</div>';
+  h += '<button class="bldodds' + (on ? ' on' : '') + '" data-pfold="bldodds" aria-expanded="' + on + '"><span><i>일반</i><b class="num">' + R.plain + '%</b></span><span class="k-uq"><i>유니크</i><b class="num">' + R.uq + '%</b></span><span class="k-leg"><i>전설</i><b class="num">' + R.leg + '%</b></span><span><i>부적</i><b class="num">' + R.prot + '%</b></span><em aria-hidden="true">' + (on ? '▾' : '▸') + '</em></button>';
+  if (on) h += '<div class="bldboard" role="note"><p class="bldbt">알림판</p><p class="bldline">' + esc(DS.bladesBoard()) + '</p><ul>' +
     '<li><b>일반 장비</b><i class="num">' + R.plain + '%</i><small>부대의 누군가에게 쓸모 있는 것</small></li>' +
     '<li><b class="lg lg4">유니크</b><i class="num">' + R.uq + '%</i><small>' + T().uq.map(function (u) { return DS.BLADES_UQ[u[0]] + ' ' + u[1] + '%'; }).join(', ') + '</small></li>' +
     '<li><b class="lg lg5">전설</b><i class="num">' + R.leg + '%</i><small>들판의 전설 가운데 아직 없는 것부터 (' + pi.have + ' / ' + pi.all + ' 가짐)</small></li>' +
     '<li><b>강화 보호 부적</b><i class="num">' + R.prot + '%</i><small>' + T().protN + '장. 못 들면 한 장에 ' + fmtN(refundOf(DS.G && DS.G.save)) + '골드로 돌려준다</small></li></ul></div>';
-  h += '<div class="bldpity"><p><b>전설까지 ' + left + '번</b>' + (left === 1 ? '<small>다음 한 자루는 반드시 전설</small>' : '<small>지금까지 ' + fmtN(b.n || 0) + '자루</small>') + '</p><span class="bldpips" aria-hidden="true">' + pips + '</span></div>';
-  h += '<div class="bldbtns">' + pullBtn(s, 1) + pullBtn(s, T().many) + '</div>';
   h += '<button class="row bldlink" data-bdex="1"><span class="tx"><b>전설 도감</b><small>' + pi.found + ' / ' + pi.dex + ' 찾음</small></span><i class="go" aria-hidden="true">›</i></button>';
   return h;
 }

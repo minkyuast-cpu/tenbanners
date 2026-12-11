@@ -70,7 +70,7 @@ var TX = DS.WK_TXT = {
   boardH: '이번 주 기록판', boardMe: '나', boardNone: '아직 다른 기록이 없다. 첫 줄의 주인이 될 수 있다.', boardOff: '온라인이 아니어서 내 기록만 보인다.', boardShare: '설정에서 나누기를 켜면 다른 맹주의 기록이 보인다.', boardLoad: '기록을 읽는 중이다',
   rank: '{n}위', rankOf: '{n}명 가운데 {r}위', anon: '이름 없는 맹주', pts: '{s}점', sec: '{t}',
   go: '도전한다', again: '다시 도전', back: '마을로', lockScn: '시나리오 3을 깨면 열린다', lockTown: '마을에서 도전할 수 있다', lockHero: '맹주가 서 있어야 도전할 수 있다', lockBusy: '지금은 도전할 수 없다',
-  rowN: '주간 도전', rowSub: '이번 주 최고 {s}점', rowSubNone: '모두 같은 싸움, 점수 겨루기', rowLock: '시나리오 3을 깬 뒤',
+  rowN: '주간 도전', rowSub: '이번 주 최고 {s}점', rowSubNone: '한 주에 하나, 점수 겨루기', rowLock: '시나리오 3을 깬 뒤',
   ban: '능력치는 모두 같다. 솜씨로 겨룬다.',
   quest: '주간 도전: 물결 {n}/{N}, 선 사람 {k}', questWait: '주간 도전: 곧 첫 물결이 온다', questEnd: '주간 도전: 끝났다', quitB: '그만두기',
   quitH: '여기서 그만둘까?', quitP: '지금까지 막은 물결 {w}번으로 점수를 센다.', quitY: '그만둔다', quitN: '더 싸운다',

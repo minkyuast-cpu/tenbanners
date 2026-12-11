@@ -14,7 +14,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var H = DS.HALL = { cost: 1000, reGap: 7 * 864e5, range: 0.8, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
 var T = DS.HALL_TXT = {
-  title: '전설의 전당', keeper: '전당지기', rowSub: '챔프를 올리고 친구의 챔프와 겨룬다',
+  title: '전설의 전당', keeper: '전당지기', rowSub: '챔프끼리 겨루기',
   none: '아직 전당에 올린 사람이 없다.', noneSub: '맹주나 가주 한 사람을 지금 모습 그대로 올린다. 친구가 그 챔프와 겨룬다.',
   induct: '전당에 올리기', reinduct: '다시 올리기', pickT: '전당에 올릴 사람', pickHint: '지금 모습 그대로 굳어서 올라간다. 칸은 하나다.',
   cost: function (n) { return n.toLocaleString() + '골드 내고 올리기'; }, poor: '골드가 모자란다.', wait: function (d) { return d + '일 뒤에 다시 올릴 수 있다.'; },

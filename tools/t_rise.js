@@ -103,7 +103,8 @@ module.exports = async (page, shot, L) => {
   });
   A(c.before === 0 && c.after === c.n && c.early && c.q === c.n, 'safety valve: with fewer than 3 houses the sleeping houses wake early and can be reopened (' + c.after + '/' + c.n + ')');
   await ev(() => { DS.openShop('merc'); }); await L.sleep(500);
-  A(await ev(() => /합일로 잠듦/.test(document.querySelector('.ov').textContent)), '영웅관 lists the sleeping houses');
+  const zsum = await ev(() => { var gb = document.querySelector('.ov [data-pfold="ghouse"]'), t = gb ? gb.innerText.replace(/\s+/g, ' ') : ''; if (gb && gb.getAttribute('aria-expanded') !== 'true') gb.click(); return t; }); await L.sleep(300);      // 2.30.0: 가문 자리는 한 줄로 접혀 있다
+  A(await ev(() => /합일로 잠듦/.test(document.querySelector('.ov').textContent)) && (/잠든 가문 \d+곳/.test(zsum) || !zsum), '영웅관 lists the sleeping houses 「' + zsum + '」');
   await L.closeAll(page);
   await ev(() => { DS.openMenu('party'); }); await L.sleep(600);
   c = await ev(() => { var z = document.querySelectorAll('.ov .hk.fzs'); if (z[0]) z[0].scrollIntoView({ block: 'center' }); return { n: z.length, t: z[0] ? z[0].textContent : '' }; });

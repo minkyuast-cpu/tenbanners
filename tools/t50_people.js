@@ -169,6 +169,8 @@ module.exports = async (page, shot, L) => {
   A(c.allOpen && c.oddsAll === 0, 'with every house open pulls behave as before (no open odds)');
   // 영웅관 화면: 닫힌 가문 칸 · 열 확률 → 반드시 여는 모집 → 가문이 열리는 연출 → 부대 탭에 그 가문
   await ev(() => { var s = DS.G.save; s.tickets = 3; s.hpity = DS.HOUSE_OPEN.pity; s.opt.cine = 'full'; DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(500);
+  const gsum = await ev(() => { var gb = document.querySelector('.ov [data-pfold="ghouse"]'), t = gb ? gb.innerText.replace(/\s+/g, ' ') : ''; if (gb && gb.getAttribute('aria-expanded') !== 'true') gb.click(); return t; }); await L.sleep(300);      // 2.30.0: 가문 자리는 한 줄로 접혀 있다
+  A(/닫힌 가문 \d+곳, 이번에 꼭 연다/.test(gsum), 'hall: the folded line already says the next pull opens a house 「' + gsum + '」');
   c = await ev(() => { var o = document.querySelector('.ov'), s = DS.G.save; return { chips: o.querySelectorAll('.hshut .hrm.shut').length, shut: DS.closedCls(s).length, sure: /반드시/.test((o.querySelector('.hshut') || {}).textContent || ''), n0: DS.charList(s).length }; });
   A(c.chips === c.shut && c.shut >= 1 && c.sure, 'hall lists ' + c.chips + ' closed houses and the pity line');
   if (process.env.V224) { fs.mkdirSync(process.env.V224, { recursive: true }); await page.screenshot({ path: path.join(process.env.V224, 'hall_closed.png') }); }

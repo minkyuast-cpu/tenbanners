@@ -73,7 +73,7 @@ DS.dexHallOpen = function (k, args) {
 // 옛 문은 모두 도감소의 그 탭으로
 TABS.forEach(function (t) { if (raw[t.fn]) DS[t.fn] = function () { return DS.dexHallOpen(t.k, [].slice.call(arguments)); }; });
 // 마을 일의 줄 · 부대 탭의 단추
-var T = DS.DEXHALL_TXT = { rowN: '도감소', rowSub: '몬스터, 전설, 위인, 삼합, 숙적 도감', link: '도감소', linkSub: '도감 5개' };
+var T = DS.DEXHALL_TXT = { rowN: '도감소', rowSub: '도감 5개 모음', link: '도감소', linkSub: '도감 5개' };
 var rows0 = DS.ltTownRows, click0 = DS.ltTownClick, links0 = DS.ltLinks;
 DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('dxh', 'scroll', T.rowN, T.rowSub); };
 DS.ltTownClick = function (k, o) { if (k === 'dxh') { DS.dexHallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };

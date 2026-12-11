@@ -71,7 +71,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.openShop('merc'); }); await sleep(600);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('[data-pull="leg"]'), r = o && o.querySelector('.gtk.leg'); return { btn: b ? b.innerText.replace(/\s+/g, ' ') : '', row: r ? r.innerText.replace(/\s+/g, ' ') : '', plain: !!(o && o.querySelector('[data-pull="1"]')) }; });
   await shot('leg_hall');
-  A(/전설 모집권으로 모집/.test(c.btn) && /10장 → 9장/.test(c.btn) && /전설 영웅 모집권/.test(c.row) && c.plain, 'hero hall shows the legend ticket row and its own button beside the normal one 「' + c.btn + '」');
+  A(/모집/.test(c.btn) && /10장 → 9장/.test(c.btn) && /전설 영웅 모집권/.test(c.row) && c.plain, 'hero hall shows the legend ticket row and its own button beside the normal one 「' + c.btn + '」');
   c = await ev(async () => { var s = DS.G.save, n0 = (s.mercs || []).length, p0 = s.pity, g0 = s.gold, t0 = s.tickets; var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.querySelector('[data-pull="leg"]').click(); await new Promise(function (r) { setTimeout(r, 600); });
     var m = s.mercs[s.mercs.length - 1]; return { n: s.mercs.length - n0, g: m && m.g, ltk: s.ltk, pity: s.pity === p0, gold: s.gold === g0, tk: s.tickets === t0 }; });
   await sleep(600); await shot('leg_pull');

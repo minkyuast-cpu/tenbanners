@@ -26,6 +26,8 @@ module.exports = async (page, shot, L, X) => {
   }
   A(opened, 'tapping the 칼무덤 door opens its window');
   // ── 창 ──
+  const odds0 = await ev(() => { var o = document.querySelector('.ov.bldsh'), b = o.querySelector('[data-pfold="bldodds"]'), r = { board: !!o.querySelector('.bldboard'), t: b ? b.innerText.replace(/\s+/g, ' ') : '', order: !!(o.querySelector('.bldbtns').compareDocumentPosition(b) & 4) }; b.click(); return r; }); await sleep(300);
+  A(!odds0.board && /일반 37%/.test(odds0.t) && /전설 25%/.test(odds0.t) && odds0.order, 'window: the draw buttons come first; the rate board is folded behind a one-line summary 「' + odds0.t + '」');
   let w = await ev(() => { var o = document.querySelector('.ov.bldsh'); return { title: o.querySelector('header h3').textContent, line: o.querySelector('.bldline').textContent, fl: o.querySelector('.bldfl').textContent, pity: o.querySelector('.bldpity b').textContent, b1: o.querySelector('[data-bpull="1"]').innerText.replace(/\s+/g, ' '), b10: o.querySelector('[data-bpull="10"]').innerText.replace(/\s+/g, ' '), dis: [].map.call(o.querySelectorAll('[data-bpull]'), function (b) { return b.disabled; }), dex: !!o.querySelector('[data-bdex]'), keep: (o.querySelector('.f26keep') || {}).innerText || '', sw: document.documentElement.scrollWidth, txt: o.innerText }; });
   A(w.title === '칼무덤' && w.fl === '먼저 간 이들의 칼이 꽂힌 언덕. 값을 치르고 손을 뻗으면 한 자루가 뽑힌다.', 'window: title and flavour line');
   A(w.line === '일반 장비 37%, 유니크 30%, 전설 25%, 강화 보호 부적 8%. 전설이 아홉 번 나오지 않으면 열 번째는 전설.', 'window: rate board 「' + w.line + '」');

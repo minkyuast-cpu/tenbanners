@@ -59,7 +59,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.openShop('merc'); }); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('[data-pull="wi"]'), r = o && o.querySelector('.gtk.wtk'); return { btn: b ? b.innerText.replace(/\s+/g, ' ') : '', dis: b ? b.disabled : null, row: r ? r.innerText.replace(/\s+/g, ' ') : '' }; });
   await shot('wi_hall');
-  A(/위인 모집권으로 모집/.test(c.btn) && /1장 → 0장/.test(c.btn) && c.dis === false && /위인이 꼭 온다/.test(c.row), 'hero hall shows the 위인 ticket row and button 「' + c.btn + '」');
+  A(/모집/.test(c.btn) && /1장 → 0장/.test(c.btn) && c.dis === false && /위인 모집권/.test(c.row) && /위인이 꼭 온다/.test(c.row), 'hero hall shows the 위인 ticket row and button 「' + c.btn + '」');
   c = await ev(async () => {
     var s = DS.G.save; s.wi = s.wi || {}; s.wi.p = 37; s.pity = 7; var g0 = s.gold, t0 = s.tickets || 0, h0 = (s.wi.h || []).length;
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.querySelector('[data-pull="wi"]').click(); await new Promise(function (r) { setTimeout(r, 700); });
