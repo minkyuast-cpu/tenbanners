@@ -91,10 +91,12 @@ function play(ev) {
   var hold = md !== 'short' && !!(C.wait[k] || (ev.say && k !== 'boss'));      // 2.2.5: 읽을 것이 있으면 누를 때까지 (2.3.0 강적 등장은 싸움 한가운데라 저절로 닫힌다)
   var dur = md === 'short' ? Math.min(C.shortMax, C.short + chars * C.perCh * 0.4) : Math.min(C.fullMax, C.full + chars * C.perCh);
   if (k === 'boss') dur = md === 'short' || calm ? 2400 : 3800;
-  if (k === 'handover') dur = calm ? Math.max(dur, 4200) : 9000;      // 2.6.0: 「짧게」여도 기운이 다 건너가고 글이 뜰 때까지는 둔다
+  if (k === 'handover') dur = calm ? Math.max(dur, 4200) : 9000;
+  var TS = k === 'trans' && !calm ? (md === 'short' ? 0.6 : 1) : 0, SEQ = TS * 7300;      // 2.29.0 초월 진화: 장면이 다 흐르는 데 걸리는 때 (짧게 = 0.6배)
+  if (TS && !hold) dur = Math.max(dur, SEQ + 1600);      // 2.6.0: 「짧게」여도 기운이 다 건너가고 글이 뜰 때까지는 둔다
   var por = ev.por || [], fx = '', pg = ev.pg || [], PG = function (i) { return pg[i] == null ? -1 : pg[i]; }, PL = function (i) { return ev.pl === i; }, PW = function (i) { return (ev.pw || [])[i] || ''; }, gone = k === 'death' || k === 'fallx';
   for (var n = 0; n < (k === 'death' || k === 'fallx' || k === 'lapse' ? 7 : k === 'fuse' || k === 'ascend' || k === 'trans' ? 12 : 10); n++) fx += '<i style="--i:' + n + '"></i>';
-  var stage = '';
+  var stage = '', back = '';
   if (k === 'wed') stage = face(por[0] || '', 'cl', PG(0), PL(0), false, PW(0)) + '<span class="cring" aria-hidden="true"><i></i><i></i></span>' + face(por[1] || '', 'cr', PG(1), PL(1), false, PW(1));
   else if (k === 'birth') stage = (por[1] ? face(por[1], 'cp cl', PG(1), PL(1)) : '') + face(por[0] || '<i class="cbaby"></i>', 'cb', por[0] ? PG(0) : -1) + (por[2] ? face(por[2], 'cp cr', PG(2), PL(2)) : '');
   else if (k === 'succ') stage = face(ev.old || '<i class="cghost"></i>', 'cold', ev.old ? ev.og : -1, !!ev.ol, true) + face(por[0] || '', 'cnew', PG(0), PL(0), false, PW(0));
@@ -106,10 +108,14 @@ function play(ev) {
     stage = '<span class="cfz" aria-hidden="true"><i class="cfzl"></i>' + [0, 1, 2].map(function (i) { return '<span class="cfzb b' + i + '" style="--bc:' + (fcs[i] || ev.fc || '#f6cf57') + '"><i class="cfl">' + (cr[i] || '') + '</i></span>'; }).join('') + '</span>' +
       [0, 1, 2].map(function (i) { return face(por[i] || '', 'cfzf f' + i, PG(i), PL(i)); }).join('') + face(ev.neo || por[0] || '', 'cneo');
   }
-  else if (k === 'trans') {      // 2.28.0 초월: 세 얼굴이 셋의 빛 고리 속으로 휘말려 들고 → 흰 빛기둥 · 번쩍 → 11단의 모습이 크게 오른다 · 11단 기술과 필살기 이름
-    var tc = ev.fcs || [];
-    stage = '<span class="ctz" aria-hidden="true"><i class="ctzp"></i>' + [0, 1, 2].map(function (i) { return '<i class="ctzr r' + i + '" style="--bc:' + (tc[i] || '#ffffff') + '"></i>'; }).join('') + '<i class="ctzw"></i></span>' +
-      [0, 1, 2].map(function (i) { return face(por[i] || '', 'ctzf f' + i, PG(i), PL(i)); }).join('') + face(ev.neo || por[0] || '', 'ctzn') +
+  else if (k === 'trans') {      // 2.29.0 초월 진화: 세 사람이 선다 → 빛의 그림자가 되어 돈다 → 빛의 알로 뭉친다 → 금이 가고 번쩍 → 새 모습이 흰 그림자로 솟아 빛깔을 얻는다 → 이름이 찍힌다
+    var tc = ev.fcs || [], tn = ev.names || [];
+    back = '<i class="cevsl" aria-hidden="true"><i></i></i><i class="cevw" aria-hidden="true"></i>';
+    stage = '<span class="cev" aria-hidden="true" style="--c0:' + (tc[0] || '#ffffff') + ';--c1:' + (tc[1] || '#ffffff') + ';--c2:' + (tc[2] || '#ffffff') + '"><i class="cevray"></i><i class="cevhalo"></i><i class="cevgnd"></i>' +
+      [0, 1, 2].map(function (i) { return '<i class="cevring r' + i + '" style="--bc:' + (tc[i] || '#ffffff') + '"></i>'; }).join('') + '<i class="cevorb"></i><i class="cevcrk"></i><i class="cevsh s0"></i><i class="cevsh s1"></i></span>' +
+      '<span class="cevcap" aria-hidden="true"><b class="a">셋이 모인다</b><b class="b">하나로</b></span>' +
+      [0, 1, 2].map(function (i) { return '<span class="cevf f' + i + '" style="--bc:' + (tc[i] || '#ffffff') + '">' + (por[i] || '') + (tn[i] ? '<b class="cevnm">' + esc(tn[i]) + '</b>' : '') + '</span>'; }).join('') +
+      '<span class="cevn">' + (ev.neo || por[0] || '') + '</span>' +
       (ev.skill || ev.ult ? '<span class="ctzk" aria-hidden="true">' + (ev.skill ? '<span class="cskl"><i>11단 기술</i><b>' + esc(ev.skill) + '</b></span>' : '') + (ev.ult ? '<span class="cskl u"><i>필살기</i><b>' + esc(ev.ult) + '</b></span>' : '') + '</span>' : '');
   }
   else if (k === 'ascend') stage = face(ev.old || '', 'cold', ev.og, !!ev.ol) + face(por[0] || '', 'cneo') + (ev.skill ? '<span class="cskl" aria-hidden="true"><i>새 기술</i><b>' + esc(ev.skill) + '</b></span>' : '');      // 9 · 10단: 새 모습과 새 고유 기술
@@ -129,7 +135,7 @@ function play(ev) {
   else if (k === 'reopen') stage = '<span class="cflag rx" aria-hidden="true"><i class="cfl">' + (ev.crest || '') + '</i></span>' + face(por[0] || '', 'cnew', PG(0), PL(0));
   else stage = por.map(function (p, i) { return face(p, 'c' + i, PG(i), PL(i), gone, PW(i)); }).join('');
   var el = U.h('<div class="cine ck-' + k + (calm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (hold ? ' hold' : ' auto') + (BIG[k] && DS.ART !== 'pixel' ? ' cbig' : '') + '" role="dialog" aria-live="assertive" aria-label="' + esc(ev.title || KINDS[k]) + '" style="--dur:' + Math.round(dur) + 'ms;--guard:' + guard + 'ms' + (ev.fc ? ';--fc:' + ev.fc : '') + '">' +
-    '<div class="cbd"></div><div class="cbk" aria-hidden="true"></div><i class="cfan" aria-hidden="true"></i><div class="cmt" aria-hidden="true">' + motes() + '</div><div class="cfx" aria-hidden="true">' + fx + '</div><div class="cin"><p class="cey">' + esc(KINDS[k]) + '</p><div class="cst n' + Math.max(1, por.length) + '">' + stage + '</div>' +
+    '<div class="cbd"></div>' + back + '<div class="cbk" aria-hidden="true"></div><i class="cfan" aria-hidden="true"></i><div class="cmt" aria-hidden="true">' + motes() + '</div><div class="cfx" aria-hidden="true">' + fx + '</div><div class="cin"><p class="cey">' + esc(KINDS[k]) + '</p><div class="cst n' + Math.max(1, por.length) + '">' + stage + '</div>' +
     '<p class="crib"><b>' + esc(ev.title || KINDS[k]) + '</b></p>' + (ev.sub ? '<p class="csub">' + esc(ev.sub) + '</p>' : '') + (ev.say ? '<q class="csay">' + esc(ev.say) + '</q>' : '') + (ev.chat ? '<p class="cchat">' + (ev.by ? '<b>' + esc(ev.by) + '</b>' : '') + '<span>' + esc(ev.chat) + '</span></p>' : '') + (ev.note ? '<small class="cnote">' + esc(ev.note) + '</small>' : '') + (ev.gift ? '<p class="cgift"><span class="cgi" aria-hidden="true"></span>' + esc(ev.gift) + '</p>' : '') + (ev.hl ? '<p class="chl">' + esc(ev.hl) + '</p>' : '') + (ev.gb ? '<p class="cgb">' + esc(ev.gb) + '</p>' : '') +
     '<small class="ctap">누르면 닫힌다</small></div>' + (hold ? '' : '<i class="cbar" aria-hidden="true"></i>') + '</div>');
   var app = document.getElementById('app') || document.body; app.appendChild(el);
@@ -139,6 +145,9 @@ function play(ev) {
   try { var Au = DS.Audio, sn = SND[k] || 'star'; Au.sfx(Au.has && !Au.has(sn) ? 'star' : sn); } catch (x) {}
   var done = false, t = hold ? 0 : setTimeout(end, dur + 250), born = performance.now(), sts = [];
   if (k === 'handover' && !calm) [[900, 'qi'], [3900, 'mourn'], [4600, 'promo']].forEach(function (x) { sts.push(setTimeout(function () { try { DS.Audio.sfx(x[1]); } catch (e) {} }, x[0])); });      // 기운이 건너가고 · 쓰러지고 · 테가 켜진다
+  if (TS) [[1200, 'swell'], [3400, 'qi'], [4400, 'bossIn'], [4900, 'fuse'], [6000, 'promo']].forEach(function (x) { sts.push(setTimeout(function () { try { DS.Audio.sfx(x[1]); } catch (e) {} }, x[0] * TS)); });      // 돈다 · 뭉친다 · 번쩍 · 새 모습 · 이름
+  var finAt = 0;
+  function fin() { finAt = performance.now(); el.classList.add('fin'); sts.forEach(clearTimeout); try { DS.Audio.sfx('promo'); } catch (e) {} }      // 누르면 끝 장면으로 건너뛴다 (한 번 더 누르면 닫힌다)
   function end() {
     if (done) return; done = true; clearTimeout(t); sts.forEach(clearTimeout); cur = null;
     G.hold = Math.max(0, (G.hold || 1) - 1);
@@ -146,7 +155,12 @@ function play(ev) {
     if (ev.cb) { try { ev.cb(); } catch (x) { if (DS.DEBUG) throw x; } }
     setTimeout(pump, 60);
   }
-  el.addEventListener('click', function (e) { e.stopPropagation(); if (performance.now() - born > guard) end(); });      // 2.2.5: 뜬 뒤 잠깐은 누름을 받지 않는다
+  el.addEventListener('click', function (e) {
+    e.stopPropagation(); var now = performance.now(); if (now - born <= guard) return;
+    if (TS && !finAt && now - born < SEQ) { fin(); return; }
+    if (finAt && now - finAt < 450) return;
+    end();
+  });      // 2.2.5: 뜬 뒤 잠깐은 누름을 받지 않는다
   cur = { ev: ev, el: el, end: end, hold: hold, dur: hold ? 0 : dur, born: born };
 }
 })();

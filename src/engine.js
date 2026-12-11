@@ -370,7 +370,7 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (v.fx.stand) dmg *= 1 - Math.min(0.4, v.fx.stand) * Math.min(4, Math.floor((this.t - (v._stT || 0)) / 2)) / 4;
   }
   if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); this.gfx(cvr, 'cover', v.id); break; } } }      // 품이 큰 흉갑 (cover)
-  if ((u.trP || v.trP) && this.trioMul) dmg *= this.trioMul(u, v);      // 삼합 효과 (trio.js)
+  if ((u.trP || v.trP || (this.tri && this.tri.solo)) && this.trioMul) dmg *= this.trioMul(u, v);      // 삼합 효과 (trio.js)
   dmg *= 0.92 + this.rand() * 0.16;
   return Math.max(1, Math.round(dmg));
 };

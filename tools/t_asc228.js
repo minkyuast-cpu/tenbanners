@@ -31,6 +31,7 @@ module.exports = async function (page, shot, L) {
     var hc = s.chars[s.hero]; out.st100 = DS.charStats(hc); out.chars0 = DS.charList(s).length;
     out.three = [hero, o2[0], o2[1]].map(function (x) { var t = DS.charStats(x.ch); return { hp: t.hp, main: Math.max(t.atk, t.mag) }; });      // 2.28.3: 하나가 되기 전 세 사람
     var gid = o2.map(function (x) { return x.ch.id; }), gcls = o2.map(function (x) { return x.cls; });
+    var wid = DS.WI_LIST[0].id; o2[0].who.wi = wid; o2[0].who.ul = DS.wiUlt(wid); out.wul = DS.wiUlt(wid);      // 2.29.0: 둘째는 위인 — 그 사람만의 필살기를 가져온다
     out.ux = keys.map(function (k) { return DS.ultFor(s, DS.pByKey(s, k)); });      // 2.28.3: 하나가 되기 전 세 사람의 필살기
     var rw = DS.ascend(s, keys); out.ok = !!rw; out.tk = DS.ascKey([hero.cls].concat(gcls));
     out.rw = rw ? { L: rw.L, tz: rw.tz, tk: rw.tk, exp: rw.exp, as3: rw.as3 } : null;
@@ -60,6 +61,7 @@ module.exports = async function (page, shot, L) {
   A(c.skills[0] === c.A.sk && c.skills.length === 4, '11단 skill first, then three more: ' + c.skills.join(', '));
   A(c.ux.every(Boolean) && c.asU.join() === c.ux.join() && c.rowU.join() === c.ux.join(), 'the three ultimates they had before merging are kept: ' + c.ux.join(', '));
   A(c.xs.length === 3 && c.xs.every((x, i) => x.k === 'xu_' + c.ux[i] && !x.ult && x.mp === DS_UX.mp && x.cd === DS_UX.cd && x.from === c.ux[i] && x.name === x.uname), 'those ultimates are now normal skills (mp ' + DS_UX.mp + ', cd ' + DS_UX.cd + '): ' + c.xs.map(x => x.name).join(', '));
+  A(c.ux[1] === c.wul && c.skills.indexOf('xu_' + c.wul) >= 0 && c.xs[1].name === c.xs[1].uname, 'a great person brings their own ultimate as a skill: ' + c.xs[1].name + ' (' + c.wul + ')');
   A(c.oldN === 4, 'an old 11단 save with no stored ultimates still gets three (one per class)');
   A(c.arena === 3, 'arena champion record keeps the three ultimate skills (' + c.arena + ')');
   A(c.look[0] === c.A.cls && c.look[1] === 11 && c.tier === 11 && /^11단 /.test(c.title) && c.name === c.A.t && c.spr.indexOf(c.A.cls + '_11') === 0, 'battle look, title and portrait use the pair: ' + c.title + ' / ' + c.spr.split('|')[0]);
@@ -83,6 +85,24 @@ module.exports = async function (page, shot, L) {
   A(c.badKey.L === 100 && !c.badKey.tz && c.badKey.row === 100, 'an unknown pair key falls back to 10단 Lv10');
   // 120 짝의 기술 · 필살기가 진짜 판에서 오류 없이
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.rebuildParty(); DS.enterZone('windy'); }); await sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
+  // 2.29.0 혼자 삼합: 11단은 하나가 되기 전 세 병과의 삼합기를 혼자 쓴다 (삼합 단추)
+  c = await ev(() => {
+    var sim = DS.G.sim, s = DS.G.save, u = sim && sim.units.filter(function (x) { return x.hero && !x.dead; })[0]; if (!u) return { err: 'no sim' };
+    var T = sim.tri, A = DS.ASC[s.chars[s.hero].tk], sv = DS.trioOfSave(s), f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead && !x.obj; }).sort(function (a, b) { return (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)); })[0];
+    var out = { T: !!T, solo: T && T.solo, uid: u.id, key: T && T.key, want: DS.trioKey(A.cs), st: T && T.st, sv: sv && { key: sv.key, solo: sv.solo, st: sv.st }, hero: +s.hero, pas: !!u.trP, btn: !!document.getElementById('trioBtn') && !document.getElementById('trioBtn').hidden, chip: /삼합/.test(DS.trioChipHtml(s)) };
+    if (T && f) { var p = sim.freeNear(u.x + 2, u.y, f.mt, 4); if (p) sim.moveTo(f, p.x, p.y); sim.rouse(f); f.aggro = true; f.hp = f.mhp = 9e6; sim.combat = true; T.g = 100; T.rdy = true; out.why = sim.trioWhy(); var cl = sim.trioCluster(u); out.fire = DS.trioUI.fire(sim.trioPick() ? { x: f.x, y: f.y } : null); out.run = !!T.run; out.name = T.e.names[T.st - 1]; }
+    return out;
+  });
+  A(c.T && c.solo === c.uid && c.key === c.want && c.st === 4 && c.pas && c.btn, 'an 11단 arms the trio of its three old classes by itself (' + c.key + ', stage ' + c.st + ', button shown)');
+  A(c.sv && c.sv.key === c.want && c.sv.solo === c.hero && c.chip, 'the party tab shows that trio for the lone 11단');
+  A(c.why === '' && c.fire === true && c.run, 'the 11단 fires the trio skill alone: 「' + c.name + '」 (' + c.why + ')');
+  await sleep(650); await shot('asc_trio_solo');
+  c = await ev(() => { var el = document.getElementById('triocut'); return { cut: !!el && /solo/.test(el.className), txt: el ? el.textContent : '', pics: el ? el.querySelectorAll('.tcf canvas').length : 0 }; });
+  A(c.cut && /혼자/.test(c.txt) && c.pics === 3, 'the trio band shows the 11단 alone with three class lights: ' + c.txt.slice(0, 40));
+  await sleep(3200); await shot('asc_trio_solo_fin');
+  for (let i = 0; i < 40; i++) { if (!(await ev(() => !!(DS.G.sim.tri && DS.G.sim.tri.run)))) break; await sleep(500); }
+  c = await ev(() => { var T = DS.G.sim.tri; return { run: !!(T && T.run), n: T && T.n, g: T && Math.round(T.g) }; });
+  A(!c.run && c.n === 1 && c.g < 100, 'the lone trio runs to its finish and the gauge starts over (' + c.g + '%)');
   c = await ev(() => {
     var sim = DS.G.sim, u = sim && sim.units.filter(function (x) { return x.hero && !x.dead; })[0], bad = [], n = 0; if (!u) return { err: 'no sim' };
     DS.G.pause = true;
@@ -126,7 +146,11 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var q = document.querySelector('.ascask'); return q ? { t: q.querySelector('h2').textContent, warn: !!q.querySelector('.mwarn') } : null; });
   A(c && /초월할까/.test(c.t) && c.warn, 'confirm window: 「' + (c && c.t) + '」 with the cannot-undo warning');
   await shot('asc_ask');
-  await page.click('#yesAsc'); await sleep(3900);
+  await page.click('#yesAsc');
+  // 2.29.0 진화 연출: 셋이 모인다 → 빛이 된다 → 하나로 → 알이 깨진다 → 새 모습 → 이름
+  for (const [ms, nm] of [[900, 'a_gather'], [1500, 'b_orbit'], [1300, 'c_light'], [900, 'd_egg'], [800, 'e_crack'], [900, 'f_neo'], [2600, 'g_title']]) { await sleep(ms); await shot('asc_cine_' + nm); }
+  c = await ev(() => { var el = document.querySelector('.cine.ck-trans'); return el ? { f: el.querySelectorAll('.cevf').length, nm: [...el.querySelectorAll('.cevnm')].map(x => x.textContent).filter(Boolean).length, neo: !!el.querySelector('.cevn canvas, .cevn img, .cevn .spr'), sw: document.documentElement.scrollWidth } : null; });
+  A(c && c.f === 3 && c.nm === 3 && c.sw <= 390, 'evolution cinematic: three people with their names merge into one new form (' + (c && c.f) + ' portraits)');
   c = await ev(() => { var el = document.querySelector('.cine.ck-trans'); return el ? { t: el.querySelector('.crib').textContent, say: (el.querySelector('.csay') || {}).textContent || '', k: [...el.querySelectorAll('.ctzk b')].map(b => b.textContent), hold: el.classList.contains('hold') } : null; });
   A(c && /^11단 /.test(c.t) && c.say && c.k.length === 2 && c.hold, 'cinematic 「초월」: ' + (c && c.t) + ' / 「' + (c && c.say) + '」 / ' + (c && c.k.join(', ')));
   await shot('asc_cine');
@@ -139,7 +163,7 @@ module.exports = async function (page, shot, L) {
   A(c.L === 101 && c.tk === c.want && c.seen.indexOf(c.want) >= 0, 'the lord is 11단 Lv1 and the dex marks the pair as seen');
   // 사람 창의 단 사다리 · 도감
   await ev(() => { DS.ui.closeAll(); DS.openShop('church'); }); await sleep(600);
-  c = await ev(() => { var o = document.querySelector('.ov'); return { done: o.querySelectorAll('.ascd').length, dexN: o.querySelector('[data-ascdex] b').textContent }; });
+  c = await ev(() => { var o = document.querySelector('.ov'); return { done: o.querySelectorAll('.mgdn').length, dexN: o.querySelector('[data-ascdex] b').textContent }; });
   A(c.done === 1 && /^1 \/ 120$/.test(c.dexN), 'church lists the 11단 person, dex counter ' + c.dexN);
   await page.click('.ov [data-ascdex]'); await sleep(600);
   c = await ev(() => { var o = [...document.querySelectorAll('.ov')].pop(); return { n: o.querySelectorAll('.ascx').length, on: o.querySelectorAll('.ascx.on').length, sw: document.documentElement.scrollWidth }; });
@@ -149,4 +173,13 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => !!document.querySelector('.ascpop .ascard')), 'tapping a revealed cell shows its card');
   await shot('asc_dex_card');
   await L.closeAll(page);
+  c = await ev(async () => {
+    var LA = DS.lastAsc, A = LA.A, spr = DS.ascSprOf(A.key, 4), z = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, done = 0;
+    DS.cine({ k: 'trans', names: LA.trio.slice(0, 3), por: [spr, spr, spr], pg: [3, 3, 3], pl: 0, fcs: ['#e0b060', '#60a0e0', '#c070e0'], neo: DS.ascSprOf(A.key, 5), fc: '#fff', title: '11단 ' + A.t, sub: 'x', say: A.say, skill: A.sn, ult: A.un, note: 'y' }, function () { done = 1; });
+    await z(1300); var el = document.querySelector('.cine.ck-trans'); if (!el) return { err: 'no cine' };
+    el.click(); await z(120); var fin = el.classList.contains('fin'), still = !!document.querySelector('.cine.ck-trans');
+    await z(700); el.click(); await z(700);
+    return { fin: fin, still: still, gone: !document.querySelector('.cine.ck-trans'), done: done };
+  });
+  A(c.fin && c.still && c.gone && c.done === 1, 'a tap jumps the evolution to its last scene, a second tap closes it');
 };
