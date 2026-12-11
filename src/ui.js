@@ -986,6 +986,7 @@ function ascPreview(s, pick) {
   var cls = ascCls3(s, pick), tk = DS.ascKey(cls), A = DS.ASC[tk];
   if (!A || cls.filter(function (c, i) { return cls.indexOf(c) === i; }).length < 3) return '<p class="hint sm warn">서로 다른 세 병과의 가주를 고른다</p>';
   var who = pick.map(function (k) { return DS.pByKey(s, k); }), rk = ascRepNow(s, pick), rw = DS.pByKey(s, rk), hp = DS.heroPs(s), lock = who.indexOf(hp) >= 0;
+  var ux = [rw].concat(who.filter(function (w) { return w !== rw; })).map(function (w) { var id = null; try { id = DS.ultFor(s, w); } catch (x) { id = null; } return DS.ascUltOk && DS.ascUltOk(id) ? DS.SKILLS[id].name : ''; }).filter(Boolean);      // 2.28.3: 셋의 필살기 → 11단의 기술
   var h = ascCard(A, true) + '<div class="furep2 ascrep"><p class="fuhd">11단이 될 사람 <small>' + (lock ? '맹주가 들어 맹주로 정해졌다' : '누르면 바꾼다') + '</small></p><div class="furb">';
   who.forEach(function (w, i) {
     var on = w === rw, hs = DS.whoHouse(s, w), dis = lock && w !== hp;
@@ -993,7 +994,7 @@ function ascPreview(s, pick) {
   });
   h += '</div><ul class="fuout"><li class="up"><span><b>' + esc(ascWho(s, rw)) + '</b>' + esc(josa(ascWho(s, rw), '이가').slice(-1)) + ' 11단 <b>' + esc(A.t) + '</b>' + esc(josa(A.t, '이가').slice(-1)) + ' 된다. 공훈 +' + fmtN(DS.ASC_HX) + '</span></li>' +
     who.filter(function (w) { return w !== rw; }).map(function (w) { var hs = DS.whoHouse(s, w); return '<li class="dn">' + crestH(hs, 16) + '<span><b>' + esc(ascWho(s, w)) + '</b>' + esc(josa(ascWho(s, w), '은는').slice(-1)) + ' 사라진다. ' + esc(hgShort(hs)) + ' 가문은 다음 세대까지 잠든다</span></li>'; }).join('') +
-    '</ul><p class="hint sm">사라진 가주의 장비는 가방으로 간다. 이름은 가계도와 박물관에 남는다</p></div><button class="btn gold wide" data-ascgo="1">초월</button>';
+    '</ul>' + (ux.length ? '<p class="hint sm ascux">세 사람의 필살기 <b>' + esc(ux.join(', ')) + '</b>' + esc(josa(ux[ux.length - 1], '은는').slice(-1)) + ' 11단의 기술이 된다</p>' : '') + '<p class="hint sm">사라진 가주의 장비는 가방으로 간다. 이름은 가계도와 박물관에 남는다</p></div><button class="btn gold wide" data-ascgo="1">초월</button>';
   return h;
 }
 function ascSection(s, st) {
@@ -1002,7 +1003,7 @@ function ascSection(s, st) {
   if (lock) return '<div class="row f26lock ascl"><span class="lk" aria-hidden="true">' + (U.svg ? U.svg('lock', 18) : '') + '</span><div class="tx"><b>초월</b><small>서로 다른 병과의 10단 Lv10 가주 셋이 모이면 열린다 (' + cands.length + '/' + DS.ASC_N + ')</small></div></div>';
   var seen = s.ascSeen ? Object.keys(s.ascSeen).length : 0;
   html += '<h4 class="asch">초월 <i class="own' + (P.ok ? ' ok' : '') + '">10단 Lv10 가주 ' + cands.length + '명</i></h4>' +
-    '<p class="hint">서로 다른 세 병과의 10단 Lv10 가주를 고른다. 셋이 하나가 되어 11단이 된다. 어떤 세 병과를 고르느냐에 따라 120가지 가운데 하나가 된다. 한 사람만 남고, 나머지 둘은 사라진다.</p>' +
+    '<p class="hint">서로 다른 세 병과의 10단 Lv10 가주를 고른다. 셋이 하나가 되어 11단이 된다. 어떤 세 병과를 고르느냐에 따라 120가지 가운데 하나가 된다. 한 사람만 남고, 나머지 둘은 사라진다. 세 사람의 필살기는 11단의 기술이 된다.</p>' +
     '<p class="hint sm warn">11단은 레벨 하나에 10단 전체만큼 경험치가 든다. 11단 Lv10까지</p>' +
     '<button class="btn small ascdexb" data-ascdex="1">11단 도감 <b class="num">' + seen + ' / ' + DS.ASC_ORD.length + '</b></button>';
   if (done.length) html += '<div class="ascdone">' + done.map(function (d) { return '<div class="row ascd"><span class="fusp">' + DS.ascSprOf(d.A.key, 1.2) + '</span><span class="tx"><b>' + esc(ascWho(s, d.who)) + ' <i class="tg">11단 ' + esc(d.A.t) + '</i></b><small>' + lv(DS.pL(d.who)) + '</small></span></div>'; }).join('') + '</div>';
@@ -1051,17 +1052,17 @@ function ascAsk(s, pick, rk, closeFn) {
     else reveal();
   });
 }
-// 초월 뒤 창: 11단의 모습 · 능력(10단 Lv10 과 견줘) · 11단 기술 · 필살기 · 얻은 10단 기술
+// 초월 뒤 창: 11단의 모습 · 능력(10단 Lv10 과 견줘) · 11단 기술 · 필살기 · 기술이 된 세 필살기
 DS.showAsc = function (hid, LA, cb) {
   var s = G.save, ch = s.chars[hid]; if (!ch || !LA || !LA.A) { if (cb) cb(); return; }
   var A = LA.A, now = DS.charStats(ch), was = withChange(ch, { L: 100, tk: null }), mk = mainKey(ch);
   var cells = [['hp', 'HP'], [mk, SNAME[mk]], ['def', '방어'], ['res', '마방']].map(function (k) { var d = now[k[0]] - was[k[0]]; return d > 0 ? '<span class="f26up"><i>' + k[1] + '</i><b class="num">+' + fmtN(d) + '</b><small class="num">' + fmtN(was[k[0]]) + ' → ' + fmtN(now[k[0]]) + '</small></span>' : '<span><i>' + k[1] + '</i><b class="num">' + fmtN(now[k[0]]) + '</b></span>'; }).join('');
-  var sig = DS.charSkills(ch).filter(function (k) { return DS.SKILLS[k] && /^x\w+_/.test(k) && A.cs.some(function (c) { return c !== ch.cls && DS.RISE_SIG[c] && DS.RISE_SIG[c][1] === k; }); }).map(function (k) { return DS.SKILLS[k].name; });
+  var sig = (LA.ults || []).filter(function (k) { return DS.SKILLS[k]; }).map(function (k) { return DS.SKILLS[k].name; });      // 2.28.3: 하나가 되기 전 세 사람의 필살기
   A2('fuse', 'phase');
   var o = overlay('<div class="result promo res2 ascres"><p class="eyebrow">세 가주 초월</p><h2>11단 ' + esc(A.t) + '</h2><div class="evo">' + DS.gfr(DS.gradeOfCh(s, ch), charSpr(ch, 5), { lord: ch.id === s.hero, cls: 'x' }) + '</div>' +
     '<p class="rn">' + esc(DS.charName(ch)) + '. 두 가주를 받아들여 하나가 되었다</p><p class="say">' + esc(A.fl) + '</p>' +
     '<div class="stats grow">' + cells + '</div><p class="dim">10단 Lv10과 견준 능력</p>' +
-    '<ul class="loot"><li class="hl"><b>' + esc(A.sn) + '</b> 습득. ' + esc(DS.SKILLS[A.sk].desc) + '</li><li class="hl"><b>' + esc(A.un) + '</b> (필살기). ' + esc(DS.SKILLS[A.ul].desc) + '</li>' + (sig.length ? '<li><b>' + esc(sig.join(', ')) + '</b> 습득. 사라진 두 가주의 10단 기술</li>' : '') + '</ul>' +
+    '<ul class="loot"><li class="hl"><b>' + esc(A.sn) + '</b> 습득. ' + esc(DS.SKILLS[A.sk].desc) + '</li><li class="hl"><b>' + esc(A.un) + '</b> (필살기). ' + esc(DS.SKILLS[A.ul].desc) + '</li>' + (sig.length ? '<li><b>' + esc(sig.join(', ')) + '</b> 습득. 세 사람의 필살기를 이제 기술로 쓴다</li>' : '') + '</ul>' +
     '<p class="nextl"><i>앞으로</i>11단은 레벨 하나에 10단 전체만큼 경험치가 든다. 11단 Lv10까지</p>' +
     '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
   o.onclose = function () { if (cb) cb(); };

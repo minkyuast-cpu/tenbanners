@@ -582,7 +582,7 @@ DS.linSucceed = function (s, chId, pick, opt) {
   if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 들고 있던 물건은 가방으로
   var ps = { type: m.type, g: m.g, t: m.t, v: m.v || 0, L: nL, exp: nL > DS.pL(m) ? 0 : +m.exp || 0, k: m.k || 0, b: m.b || 0 };      // r42: 제 레벨 + 계승 몫
   if (m.fz) ps.fz = 1; if (m.pot) ps.pot = m.pot;
-  if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; }      // 2.28.0: 11단은 맹주가 되어도 11단
+  if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; if (Array.isArray(m.asU)) ps.asU = m.asU.slice(); }      // 2.28.0: 11단은 맹주가 되어도 11단
   var ub = DS.ultBorn ? DS.ultBorn(m) : null; if (ub) { ps.ul = ub; ps.ulr = 1; }      // 2.1.0: 타고난 필살기는 맹주가 되어도 제 것 (5단에 깨어난다)
   ['q', 'bk', 'sv', 's', 'nk', 'pk'].forEach(function (k) { if (m[k] != null) ps[k] = m[k]; });
   if (DS.tmCarry) { DS.tmCarry(m, ps); p.tm = ps.tm.slice(); if (dp && !dp.tm && dps.tm) dp.tm = dps.tm.slice(); }      // r41 temper: 기질·받은 성장은 사람을 따라간다
@@ -900,7 +900,7 @@ DS.linHandOver = function (s, mid) {
   // 4.0: 선대는 제 사람 기록(ps — 종류·특성·공훈) 그대로 영웅 등급 부대원으로 곁에 남는다 (난수를 쓰지 않는다)
   var m = { id: s.mnid++, type: type, g: Math.max(4, +ps.g || 1), o: s.hero, kn: 1, hp: ch.hp == null ? 1 : ch.hp, n: A.n, v: +ps.v || 0, t: own(DS.TRAITS, ps.t) ? ps.t : keys[Math.floor(hsh(A.id, 61, 3) * keys.length) % keys.length],
     L: DS.pL(ps), exp: +ps.exp || 0, k: +ps.k || 0, b: +ps.b || 0, sn: A.sn, sx: A.sx, ttl: call, pk: ps.pk || 100000 + A.id };
-  if (DS.ascOk && DS.ascOk(ps)) { m.tz = 1; m.tk = ps.tk; }      // 2.28.0: 물러난 11단도 11단
+  if (DS.ascOk && DS.ascOk(ps)) { m.tz = 1; m.tk = ps.tk; if (Array.isArray(ps.asU)) m.asU = ps.asU.slice(); }      // 2.28.0: 물러난 11단도 11단
   if (ps.fz) m.fz = 1; if (ps.tm) m.tm = ps.tm.slice(); if (ps.pgn) m.pgn = ps.pgn; if (A.osn) m.osn = A.osn;
   ['q', 'bk', 'sv', 's', 'nk'].forEach(function (k) { if (ps[k] != null) m[k] = ps[k]; });
   if (by != null) { m.by = by; m.ls = ls; }

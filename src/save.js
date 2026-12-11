@@ -238,7 +238,7 @@ DS.fixSave = function (s) {
     var c = s.chars[id], C = c && typeof c === 'object' && own(DS.CLASSES, c.cls) && DS.CLASSES[c.cls];
     if (!C || !(+id >= 1)) { delete s.chars[id]; continue; }
     c.id = +id; maxId = Math.max(maxId, c.id); n++;
-    c.L = Math.max(1, Math.min(110, Math.round(+c.L || 1))); if (c.tk != null && !(DS.ascCls && DS.ascCls(c.tk))) delete c.tk; c.exp = Math.max(0, +c.exp || 0);      // r42: 가문 줄의 레벨은 가주의 개인 레벨을 비춘다 (맞춤은 끝의 DS.pSync)
+    c.L = Math.max(1, Math.min(110, Math.round(+c.L || 1))); if (c.tk != null && !(DS.ascCls && DS.ascCls(c.tk))) delete c.tk; if (c.asU != null) { var cu = c.tk && DS.ascUFix ? DS.ascUFix(c.asU) : null; if (cu) c.asU = cu; else delete c.asU; } c.exp = Math.max(0, +c.exp || 0);      // r42: 가문 줄의 레벨은 가주의 개인 레벨을 비춘다 (맞춤은 끝의 DS.pSync)
     c.hx = Math.max(0, +c.hx || 0); if (!c.hx) delete c.hx;      // r42: 가문 공훈
     ['w', 'a'].forEach(function (sl) { if (c[sl] && DS.gearRepair) c[sl] = DS.gearRepair(c[sl]); var gd = DS.gear(c[sl]); if (!gd || gd.slot !== sl) c[sl] = null; });      // 2.1.0: 누구나 무엇이든 입는다 (칸만 맞으면)
     delete c.mc; delete c.mg; delete c.relic; delete c.gt;      // 2.1.0: 유물 칸은 없어졌다
@@ -273,6 +273,7 @@ DS.fixSave = function (s) {
     if (m.kn != null) { if (m.kn) m.kn = 1; else delete m.kn; }      // 2.2.0: 맹주 집 사람 (가문원)
     if (m.nc != null && !(own(DS.CLASSES, m.nc) && !DS.CLASSES[m.nc].master)) delete m.nc;      // 2.2.0: 받은 가문 병과
     delete m.gm;
+    if (m.asU != null) { var mu = m.tz && DS.ascUFix ? DS.ascUFix(m.asU) : null; if (mu) m.asU = mu; else delete m.asU; }      // 2.28.3: 하나가 되기 전 세 사람의 필살기
     if (m.as3 != null) { if (Array.isArray(m.as3) && m.tz) m.as3 = m.as3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.as3; }      // 2.28.0: 초월한 셋의 이름
     if (m.fu3 != null) { if (Array.isArray(m.fu3) && m.fz) m.fu3 = m.fu3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.fu3; }      // 2.2.9: 합일한 셋의 이름 (대표 가주에게만)
     mid = Math.max(mid, m.id);

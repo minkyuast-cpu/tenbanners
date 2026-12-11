@@ -6027,6 +6027,12 @@ html body #app#app .hkf .hkag.hot { color: #ffd2c6; background: rgba(110, 30, 22
 #trioplate .tpb em { font: var(--fs-l) / 1.2 var(--f-11); font-style: normal; color: #fff3c4; }
 #trioplate.on .tpb { animation: tpIn .5s cubic-bezier(.2, .9, .3, 1.2) both; }
 #trioplate.calm.on, #trioplate.calm.on .tpr, #trioplate.calm.on .tpb { animation-duration: .01s; }
+/* 2.28.3: 11단 필살기 — 삼합기 이름판보다 크고 길다. 세 빛의 테 */
+#trioplate.asc.on { animation-duration: 2.3s; }
+#trioplate.asc.on .tpr { animation-duration: 2.3s; inset: -40%; }
+#trioplate.asc .tpb { border: 3px solid transparent; background: linear-gradient(rgba(6, 6, 14, .86), rgba(6, 6, 14, .86)) padding-box, linear-gradient(90deg, var(--c1), #fff6dc, var(--c2), #fff6dc, var(--c3)) border-box; box-shadow: 0 0 34px color-mix(in srgb, var(--c1) 70%, transparent), 0 0 60px color-mix(in srgb, var(--c3) 45%, transparent); padding: 16px 24px; }
+#trioplate.asc .tpb b { font-size: 34px; text-shadow: 0 0 12px var(--c1), 0 0 22px var(--c2), 0 2px 0 #000; }
+#trioplate.asc.calm.on, #trioplate.asc.calm.on .tpr, #trioplate.asc.calm.on .tpb { animation-duration: .01s; }
 @keyframes tpFade { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes tpSpin { from { transform: rotate(0); } to { transform: rotate(40deg); } }
 @keyframes tpIn { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }

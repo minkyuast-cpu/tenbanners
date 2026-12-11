@@ -14,6 +14,9 @@ DS.ASC_ORD = [];
 DS.ASC_MIN = 100;      // 10단 Lv10
 DS.ASC_N = 3;
 DS.ASC_K = 1.45; DS.ASC_LEAN = 1.12; DS.ASC_G = 3;
+DS.ASC_SUM = 2; DS.ASC_SUMH = 1.3; DS.ASC_SPD = 1.6;      // 2.28.3: 주 공격(공격 · 마법 가운데 큰 쪽)은 셋의 합 × ASC_SUM, HP 는 셋의 합 × ASC_SUMH — 11단 하나가 10단 Lv10 셋보다 세다
+DS.ASC_UM = 1.8;      // 2.28.3: 11단 필살기 배율 — 10단 셋의 삼합기(4단계)보다 세다
+DS.ASC_UB = { beats: [0, 0.3, 0.6, 1.0, 1.5], pre: 0.45, post: 0.6 };      // 2.28.3: 11단 필살기는 다섯 박자 — 세 사람의 몫으로 세 번, 크게 한 번, 여진 한 번
 DS.ASC_HX = 2000;      // 대표 가문의 공훈
 var CLS = ['inf', 'cav', 'fly', 'mar', 'pike', 'arc', 'cle', 'mon', 'mag', 'sha'];
 var NM = { inf: '보병', cav: '기병', fly: '비병', mar: '해병', pike: '창병', arc: '궁병', cle: '승려', mon: '신관', mag: '법사', sha: '사교' };
@@ -62,14 +65,20 @@ function r2(v) { return Math.round(v * 100) / 100; }
 function pc(m) { return Math.round(m * 100) + '%'; }
 // 기술 하나: sh = 모양 병과, mn = 주피해 병과, rd = 덧효과 병과, big = 필살기인가
 function mkSkill(sh, mn, rd, big) {
-  var S = SHAPE[sh][big ? 1 : 0], M = MAIN[mn], R = RIDER[rd], o = cp(S.s), eff = [], m = S.m * M.k, i;
+  var S = SHAPE[sh][big ? 1 : 0], M = MAIN[mn], R = RIDER[rd], o = cp(S.s), eff = [], m = S.m * M.k * (big ? DS.ASC_UM : 1), i;
   if (S.hits) { var per = r2(m / S.hits); for (i = 0; i < S.hits; i++) { var dd = cp(M.dm); dd.t = 'dmg'; dd.m = per; eff.push(dd); } }
   else { var d0 = cp(M.dm); d0.t = 'dmg'; d0.m = r2(m); eff.push(d0); }
   M.add.forEach(function (e) { eff.push(cp(e)); });
   R.add.forEach(function (e) { eff.push(cp(e)); });
+  if (big) {      // 2.28.3: 다섯 박자 (박자마다 대상을 다시 잰다)
+    var UB = DS.ASC_UB; eff.forEach(function (e) { e.b = 3; });
+    [0, 1, 2, 4].forEach(function (b) { var dx = cp(M.dm); dx.t = 'dmg'; dx.m = r2(m * (b === 4 ? UB.post : UB.pre)); dx.b = b; eff.push(dx); });
+    o.beats = UB.beats.slice();
+  }
   o.eff = eff; o.fx = S.fx || M.fx; o.ic = M.ic; o.grand = 1; o.asc = 1;
-  if (big) { o.tick = 40; o.mp = 0; o.ult = true; } else { o.mp = 24; o.tick = 60; o.cd = 6; }
+  if (big) { o.tick = 40; o.mp = 0; o.ult = true; } else { o.mp = 24; o.tick = 45; o.cd = 4; }
   var head = S.d + (S.d2 ? ' ' + S.d2 : '') + ' ' + M.w + ' ' + pc(m) + (M.x ? ' (' + M.x + ')' : '') + '.';
+  if (big) head = (S.hits ? '붙은 적을 ' + M.w + ' ' + pc(m * DS.ASC_UB.pre) + '씩 세 번 치고, ' + ({ 4: '네', 6: '여섯' }[S.hits] || S.hits) + ' 번 몰아쳐 모두 ' : S.d + (S.d2 ? ' ' + S.d2 : '') + ' ' + M.w + ' ' + pc(m * DS.ASC_UB.pre) + '씩 세 번, 크게 ') + pc(m) + (M.x ? ' (' + M.x + ')' : '') + ', 여진 ' + pc(m * DS.ASC_UB.post) + '.';
   o.desc = [head, M.d, R.d].filter(Boolean).join(' ');
   return o;
 }
@@ -77,14 +86,19 @@ DS.ascMkSkill = mkSkill;
 function idOf(key) { return key.split('+').join(''); }
 // 세기: 세 윗길의 L100 값
 function statOf(cs, lean) {
-  var X = cs.map(function (c) { return DS.CLASSES[DS.RISE_OF[c]]; }), base = {}, grow = {};
+  var X = cs.map(function (c) { return DS.CLASSES[DS.RISE_OF[c]]; }), base = {}, grow = {}, raw = {};
   ['hp', 'mp', 'atk', 'def', 'mag', 'res'].forEach(function (st) {
     var v = X.map(function (x) { return x.base[st] + x.grow[st] * 99; }), g = X.map(function (x) { return x.grow[st]; });
     var mx = Math.max.apply(null, v), av = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
     var v101 = (0.6 * mx + 0.4 * av) * DS.ASC_K * (st === lean ? DS.ASC_LEAN : 1);
+    if (st === 'hp' || st === 'mp') v101 = Math.max(v101, v.reduce(function (a, b) { return a + b; }, 0) * DS.ASC_SUMH);
     grow[st] = r2(Math.max.apply(null, g) * DS.ASC_G);
-    base[st] = r2(v101 - grow[st] * 100);
+    raw[st] = v101;
   });
+  // 주 공격: 셋이 저마다 낼 수 있던 큰 쪽(공격 · 마법)의 합 × ASC_SUM 에 맞춘다 (모양 — 어느 쪽이 큰지 — 는 그대로)
+  var O = X.reduce(function (a, x) { return a + Math.max(x.base.atk + x.grow.atk * 99, x.base.mag + x.grow.mag * 99); }, 0) * DS.ASC_SUM, top = Math.max(raw.atk, raw.mag), f = top > 0 ? O / top : 1;
+  if (f > 1) { raw.atk *= f; raw.mag *= f; }
+  for (var k in raw) base[k] = r2(raw[k] - grow[k] * 100);
   return { base: base, grow: grow, X: X };
 }
 // 모습: 몸은 역할 순서에서 말을 타지 않는 첫 병과의 10단 모습, 무기는 다른 병과의 것, 빛깔은 셋의 빛
@@ -159,7 +173,7 @@ DS.ascAdd = function (key, e) {
   sk.name = e.sk; ul.name = e.ul; ul.fl = e.ulfl || ''; sk.zk = key; ul.zk = key;
   if (e.fx) sk.fx = e.fx; if (e.ufx) ul.fx = e.ufx; if (e.ic) sk.ic = e.ic; if (e.uic) ul.ic = e.uic;      // 2.28.2 이름에 맞춘 기술 그림 (효과는 그대로)
   DS.SKILLS['zs_' + id] = sk; DS.SKILLS['uz_' + id] = ul;
-  var spd = Math.max.apply(null, st.X.map(function (x) { return x.spd || 1; }));
+  var spd = r2(Math.max.apply(null, st.X.map(function (x) { return x.spd || 1; })) * DS.ASC_SPD);      // 2.28.3: 세 몸이 하던 일을 한 몸이 — 더 빨리 움직인다
   var C = { name: e.t, short: e.t, asc: key, start: 11, kind: X0.kind, mt: X0.mt, master: true, tiers: [e.t], base: st.base, grow: st.grow, spd: spd, mv: X0.mv, rng: X0.rng.slice(), atk: X0.atk, dtype: X0.dtype,
     skills: [['zs_' + id, 11]], aura: (DS.TRIO_PAL && DS.TRIO_PAL[role[2]] ? DS.TRIO_PAL[role[2]][1] : '#ffffff'), kit: {}, blurb: e.fl || '', role: role, lean: e.lean };
   DS.CLASSES[zc] = C;
@@ -179,10 +193,34 @@ DS.ascAdd = function (key, e) {
 DS.ascKey = function (cls3) { var a = (cls3 || []).slice().sort(); return a.length === 3 ? a.join('+') : ''; };
 DS.ascOf = function (w) { return DS.ascOk && DS.ascOk(w) ? DS.ASC[w.tk] : null; };
 // 11단 기술: 제 10단까지의 기술 + 다른 두 병과의 10단 고유 기술 + 11단 기술(맨 앞 — 자동 전투가 앞쪽부터 살핀다)
+// 2.28.3: 11단의 기술 = 11단 기술 + 하나가 된 세 사람의 필살기 (필살기 게이지가 아니라 마나 · 재사용 대기로 쓰는 기술)
+DS.ASC_UX = { mp: 30, cd: 10, tick: 45 };
+DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].zk; };
+DS.ascUltSk = function (id) {      // 필살기 → 기술로 쓰는 짝 (xu_<필살기>)
+  if (!DS.ascUltOk(id)) return null;
+  var k = 'xu_' + id; if (own(DS.SKILLS, k)) return k;
+  var U = DS.SKILLS[id], S = JSON.parse(JSON.stringify(U)); ['ult', 'cls', 'rise', 'of', 'up', 'pk'].forEach(function (f) { delete S[f]; });
+  S.mp = DS.ASC_UX.mp; S.cd = DS.ASC_UX.cd; S.tick = DS.ASC_UX.tick; S.asx = id;
+  DS.SKILLS[k] = S; return k;
+};
+DS.ascUFix = function (a) {      // 저장된 필살기 셋을 고른다 (없으면 null)
+  if (!Array.isArray(a)) return null;
+  var o = a.slice(0, 3).map(function (x) { return DS.skAlias ? DS.skAlias(x) : x; }).filter(DS.ascUltOk);
+  return o.length ? o : null;
+};
+DS.ascUlts = function (w) {      // 그 사람이 가져온 필살기 셋 (옛 저장: 병과마다 첫 필살기)
+  var A = w && DS.ASC[w.tk]; if (!A) return [];
+  var a = Array.isArray(w.asU) ? w.asU.filter(DS.ascUltOk) : [];
+  if (a.length < 3) A.cs.forEach(function (c) {
+    if (a.some(function (id) { var b = DS.ULT_BASE && DS.ULT_BASE[id] || id; return DS.ULTS[b] && DS.ULTS[b].cls === c; })) return;
+    var f = Object.keys(DS.ULTS).filter(function (k) { return DS.ULTS[k].cls === c && !(DS.ULT_BASE && DS.ULT_BASE[k]); })[0];
+    if (f) { var u = DS.ultUp ? DS.ultUp(f, 100) : f; if (DS.ascUltOk(u)) a.push(u); }
+  });
+  return a.slice(0, 3);
+};
 DS.ascSkills = function (ch) {
-  var A = DS.ASC[ch.tk], base = DS.charSkills({ cls: ch.cls, L: Math.min(100, ch.L) }), sig = [];
-  A.cs.forEach(function (c) { if (c === ch.cls) return; var S = DS.RISE_SIG && DS.RISE_SIG[c]; if (S && S[1] && base.indexOf(S[1]) < 0) sig.push(S[1]); });
-  return [A.sk].concat(sig, base);
+  var A = DS.ASC[ch.tk];
+  return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean));
 };
 // ── 이름 · 모습: 11단은 그 짝의 것 ──
 var ln0 = DS.lookName;
@@ -241,7 +279,8 @@ DS.ascend = function (s, keys, opt) {
   var houses = who.map(function (w) { return DS.whoHouse(s, w); }), ri = who.indexOf(rw), H = houses[ri], names = who.map(nameOf);
   var trio = [names[ri]].concat(names.filter(function (n, i) { return i !== ri; }));
   var from = { L: DS.pL(rw), tier: DS.tierOfL(DS.pL(rw)) };
-  rw.tz = 1; rw.tk = chk.tk; rw.fz = 1; rw.L = 101; rw.exp = 0; rw.as3 = trio.slice(); rw.asG = gen;
+  var ulx = [rw].concat(who.filter(function (w) { return w !== rw; })).map(function (w) { var id = null; try { id = DS.ultFor(s, w); } catch (x) { id = null; } return id; }).filter(DS.ascUltOk);      // 세 사람의 필살기 (하나가 되기 전, 10단의 것)
+  rw.tz = 1; rw.tk = chk.tk; rw.fz = 1; rw.L = 101; rw.exp = 0; rw.as3 = trio.slice(); rw.asG = gen; rw.asU = ulx;
   if (H) { H.dae = gen; if (DS.hAdd) DS.hAdd(s, H, DS.ASC_HX); else H.hx = (+H.hx || 0) + DS.ASC_HX; }
   var gone = [], z = s.fzShut = s.fzShut && typeof s.fzShut === 'object' && !Array.isArray(s.fzShut) ? s.fzShut : {};
   houses.forEach(function (h, i) {
@@ -260,7 +299,7 @@ DS.ascend = function (s, keys, opt) {
   DS.pSync(s);
   if (DS.sortieFix) { var hold = DS.sortieHold; DS.sortieHold = null; try { DS.sortieFix(s); } finally { DS.sortieHold = hold; } }
   if (DS.partySync) DS.partySync(s);
-  DS.lastAsc = { tk: chk.tk, A: DS.ASC[chk.tk], ids: keys, rk: rk, repWho: rw, rep: H ? H.id : 0, repCls: H ? H.cls : '', trio: trio, names: names, gone: gone, gen: gen, from: from, hx: DS.ASC_HX };
+  DS.lastAsc = { tk: chk.tk, A: DS.ASC[chk.tk], ults: DS.ascUlts(rw), ids: keys, rk: rk, repWho: rw, rep: H ? H.id : 0, repCls: H ? H.cls : '', trio: trio, names: names, gone: gone, gen: gen, from: from, hx: DS.ASC_HX };
   if (DS.linAscRec) { try { DS.linAscRec(s, DS.lastAsc); } catch (x) { /* 가계도 기록이 없어도 초월은 그대로 */ } }
   s.ascN = (+s.ascN || 0) + 1; (s.ascSeen = s.ascSeen && typeof s.ascSeen === 'object' && !Array.isArray(s.ascSeen) ? s.ascSeen : {})[chk.tk] = 1;      // 도감
   return rw;

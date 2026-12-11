@@ -396,7 +396,7 @@ function fixPs(ps) {
   if (!own(DS.MERCS, ps.type)) ps.type = 'm_sword';
   ps.g = Math.max(1, Math.min(5, Math.round(+ps.g || 1)));
   if (!own(DS.TRAITS, ps.t)) delete ps.t;
-  ps.x = Math.max(0, +ps.x || 0); if (ps.tz != null || ps.tk != null) { if (DS.ascOk && DS.ascOk(ps)) { ps.tz = 1; ps.fz = 1; } else { delete ps.tz; delete ps.tk; } } if (ps.as3 != null && !(Array.isArray(ps.as3) && ps.tz)) delete ps.as3; if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
+  ps.x = Math.max(0, +ps.x || 0); if (ps.tz != null || ps.tk != null) { if (DS.ascOk && DS.ascOk(ps)) { ps.tz = 1; ps.fz = 1; } else { delete ps.tz; delete ps.tk; } } if (ps.as3 != null && !(Array.isArray(ps.as3) && ps.tz)) delete ps.as3; if (ps.asU != null) { var pu = ps.tz && DS.ascUFix ? DS.ascUFix(ps.asU) : null; if (pu) ps.asU = pu; else delete ps.asU; } if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
   if (ps.q != null && !(DS.QUIRKS && own(DS.QUIRKS, ps.q))) delete ps.q;
   if (ps.s != null && !own(DS.SKILLS, ps.s)) delete ps.s;
   return ps;

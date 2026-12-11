@@ -898,6 +898,28 @@ function plate(e) {
   el.classList.remove('on'); void el.offsetWidth; if (calm()) el.classList.add('calm'); el.classList.add('on');
   clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 1700);
 }
+// 2.28.3: 11단 필살기 — 삼합기 4단계보다 큰 판. 하나가 된 세 병과의 빛 · 화면 가운데 이름판 · 어둠 · 흔들림 · 빛 · 멈춤 (연출 예산 6)
+DS.ascUltShow = function (u, id) {
+  var g = G(), V = g && g.view, sim = g && g.sim, S = SK[id]; if (!V || !sim || !u || !S || !S.zk) return false;
+  var cs = S.zk.split('+').map(function (c) { return DS.trioBase(c); }), P = cs.map(function (c) { return PAL[c] || PAL.inf; }), cine = !(g.save && g.save.opt && g.save.opt.cine === 'off');
+  while (P.length < 3) P.push(PAL.inf);
+  var A0 = DS.ASC && DS.ASC[S.zk], sg = document.getElementById('s-game');
+  if (sg && cine) setTimeout(function () {
+    var el = document.getElementById('trioplate'); if (!el) { el = document.createElement('div'); el.id = 'trioplate'; el.setAttribute('aria-hidden', 'true'); sg.appendChild(el); }
+    el.style.setProperty('--c1', P[0][0]); el.style.setProperty('--c2', P[1][0]); el.style.setProperty('--c3', P[2][0]);
+    el.innerHTML = '<i class="tpr"></i><div class="tpb"><small>' + esc('11단 ' + (A0 ? A0.t : '') + ' · 필살기') + '</small><b>' + esc(S.name) + '</b>' + (S.fl ? '<em>' + esc(S.fl) + '</em>' : '') + '</div>';
+    el.classList.remove('on', 'asc', 'calm'); void el.offsetWidth; if (calm()) el.classList.add('calm'); el.classList.add('asc', 'on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on', 'asc'); }, 2300);
+  }, 320);
+  if (cine && V.spotSet) V.spotSet({ id: u.id, dur: 2.4, want: 1.3 });
+  if (!X || !X.Ctx) return true;
+  var c = new X.Ctx(V, { sk: id, id: u.id, tiles: [[u.x, u.y]], from: [u.x, u.y] }, S, u, V.vu[u.id], 6); c.on = c.on || V.onScreen(u.x, u.y); c.mine = true;
+  c.dim(2.6); c.wash(P[0][0], 0.15, 2.8); c.flash('#ffffff', 0.12); c.shake(0.4); c.light(u.x, u.y, 58, '#fff6d0', 0.95, 1.8); c.streak(18, -0.5, P[1][1], 0.8, 0.35);
+  for (var i = 0; i < 3; i++) { c.ring(u.x, u.y, 16 + i * 12, P[i][0], { d: i * 0.1, dur: 0.7, w: 3 }); c.burst(u.x, u.y, [P[i][0], P[i][1], '#ffffff'], 14, { spd: 46, up: 26, life: 0.9 }); }
+  cs.forEach(function (k, i) { var a = i / 3 * 6.2832 - 1.57; if (MOT[k]) MOT[k](c, u.x + Math.cos(a) * 1.6, u.y + Math.sin(a) * 1.1, 4, i); });
+  setTimeout(function () { if (!V.vu[u.id]) return; c.shake(0.6); c.flash(P[2][1], 0.15); for (var j = 0; j < 3; j++) c.ring(u.x, u.y, 30 + j * 16, P[j][1], { d: j * 0.08, dur: 0.6, w: 2, inv: true }); if (!calm() && V.hitStop) V.hitStop(0.13); }, 520);
+  A('bossIn'); return true;
+};
 // ── 단추 ──
 var UI = DS.trioUI = { aim: false, n: 0 };
 function why(sim) { return sim && sim.trioWhy ? sim.trioWhy() : 'none'; }

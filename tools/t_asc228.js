@@ -29,13 +29,19 @@ module.exports = async function (page, shot, L) {
     out.dupCls = DS.ascOk3(s, [hero.key, o2[0].key, hero.key]).ok;
     out.badRep = DS.ascOk3(s, keys, { rep: o2[0].key }).ok;
     var hc = s.chars[s.hero]; out.st100 = DS.charStats(hc); out.chars0 = DS.charList(s).length;
+    out.three = [hero, o2[0], o2[1]].map(function (x) { var t = DS.charStats(x.ch); return { hp: t.hp, main: Math.max(t.atk, t.mag) }; });      // 2.28.3: 하나가 되기 전 세 사람
     var gid = o2.map(function (x) { return x.ch.id; }), gcls = o2.map(function (x) { return x.cls; });
+    out.ux = keys.map(function (k) { return DS.ultFor(s, DS.pByKey(s, k)); });      // 2.28.3: 하나가 되기 전 세 사람의 필살기
     var rw = DS.ascend(s, keys); out.ok = !!rw; out.tk = DS.ascKey([hero.cls].concat(gcls));
     out.rw = rw ? { L: rw.L, tz: rw.tz, tk: rw.tk, exp: rw.exp, as3: rw.as3 } : null;
     out.gone = gid.every(function (id) { return !s.chars[id]; }); out.chars1 = DS.charList(s).length;
     out.shut = gcls.every(function (c) { return DS.fzShut(s, c); });
     out.row = { L: hc.L, tk: hc.tk }; out.st101 = DS.charStats(hc);
-    out.skills = DS.charSkills(hc); out.A = DS.ASC[out.tk];
+    out.skills = DS.charSkills(hc); out.A = DS.ASC[out.tk]; out.asU = (rw && rw.asU || []).slice(); out.rowU = (hc.asU || []).slice();
+    out.ux3 = DS.ASC_UX; out.sum = ['hp', 'atk', 'mag'].reduce(function (o, k) { o[k] = 0; return o; }, {}); out.ulB = (DS.SKILLS[DS.ASC[out.tk].ul].beats || []).length;
+    out.xs = out.skills.slice(1).map(function (k) { var S = DS.SKILLS[k]; return S ? { k: k, ult: !!S.ult, mp: S.mp, cd: S.cd, name: S.name, from: S.asx, uname: DS.SKILLS[S.asx] && DS.SKILLS[S.asx].name } : { k: k }; });
+    var old = JSON.parse(JSON.stringify(hc)); delete old.asU; out.oldN = DS.charSkills(old).length;
+    var ar = DS.arenaChampSnap ? DS.arenaChampSnap(s) : null, rr = ar && DS.arenaChampRow ? DS.arenaChampRow('t1', ar) : null; out.arena = rr ? rr.skills.filter(function (k) { return /^xu_/.test(k); }).length : -1;
     var u = DS.cmdSpec(hc, true, DS.heroPs(s)); out.look = u.look; out.tier = u.tier; out.title = DS.charTitle(hc); out.name = DS.tierName(hc.cls, 11, hc.tk);
     out.spr = DS.charSprite(hc, s);
     var lg = (s.lin && s.lin.log) || []; out.fuseIn = lg.filter(function (e) { return e.t === 'fuseIn' && e.x && e.x.asc === out.tk; }).length; out.fuse = lg.filter(function (e) { return e.t === 'fuse' && e.x && e.x.asc === out.tk; }).length;
@@ -48,7 +54,14 @@ module.exports = async function (page, shot, L) {
   A(c.gone && c.chars1 === c.chars0 - 2 && c.shut, 'the other two houses close for this generation (' + c.chars0 + ' → ' + c.chars1 + ' houses)');
   A(c.row.L === 101 && c.row.tk === c.tk, 'the lord house row mirrors L101 and the pair key');
   A(['hp', 'atk', 'def', 'mag', 'res'].every(k => c.st101[k] > c.st100[k]) && c.st101.hp > c.st100.hp * 1.3 && c.st101.atk > c.st100.atk * 1.3, '11단 stats jump past 10단 Lv10 (hp ' + c.st100.hp + ' → ' + c.st101.hp + ', atk ' + c.st100.atk + ' → ' + c.st101.atk + ')');
-  A(c.skills[0] === c.A.sk && c.skills.length >= 5, '11단 skill first, then the other two classes\' 10단 signatures: ' + c.skills.slice(0, 4).join(', '));
+  const DS_UX = c.ux3, sH = c.three.reduce((a, t) => a + t.hp, 0), sM = c.three.reduce((a, t) => a + t.main, 0), m101 = Math.max(c.st101.atk, c.st101.mag);
+  A(c.st101.hp > sH && m101 > sM * 1.5, 'one 11단 Lv1 outweighs the three 10단 Lv10 together (hp ' + c.st101.hp + ' vs ' + sH + ', attack ' + m101 + ' vs ' + sM + ')');
+  A(c.ulB === 5, 'the 11단 ultimate strikes in five beats');
+  A(c.skills[0] === c.A.sk && c.skills.length === 4, '11단 skill first, then three more: ' + c.skills.join(', '));
+  A(c.ux.every(Boolean) && c.asU.join() === c.ux.join() && c.rowU.join() === c.ux.join(), 'the three ultimates they had before merging are kept: ' + c.ux.join(', '));
+  A(c.xs.length === 3 && c.xs.every((x, i) => x.k === 'xu_' + c.ux[i] && !x.ult && x.mp === DS_UX.mp && x.cd === DS_UX.cd && x.from === c.ux[i] && x.name === x.uname), 'those ultimates are now normal skills (mp ' + DS_UX.mp + ', cd ' + DS_UX.cd + '): ' + c.xs.map(x => x.name).join(', '));
+  A(c.oldN === 4, 'an old 11단 save with no stored ultimates still gets three (one per class)');
+  A(c.arena === 3, 'arena champion record keeps the three ultimate skills (' + c.arena + ')');
   A(c.look[0] === c.A.cls && c.look[1] === 11 && c.tier === 11 && /^11단 /.test(c.title) && c.name === c.A.t && c.spr.indexOf(c.A.cls + '_11') === 0, 'battle look, title and portrait use the pair: ' + c.title + ' / ' + c.spr.split('|')[0]);
   A(c.fuseIn === 2 && c.fuse === 1 && c.fusedP === 2, 'family record keeps the two who merged (st fused, chronicle lines)');
   // 필살기 · 경험치 · 저장
@@ -59,14 +72,14 @@ module.exports = async function (page, shot, L) {
     var L0 = hp.L; DS.G.save.party = DS.G.save.party || []; out.cap = DS.pCap(hp);
     DS.gainExp(s, DS.expNeed(101) * 0.5, 100); out.L1 = hp.L; out.exp1 = hp.exp;
     for (var i = 0; i < 40; i++) DS.gainExp(s, 4000000, 100); out.L2 = hp.L; out.row2 = hc.L; out.tier2 = DS.tierOfL(hp.L);
-    var f = DS.fixSave(JSON.parse(JSON.stringify(s))); out.re = { L: f.chars[f.hero].ps.L, tz: f.chars[f.hero].ps.tz, tk: f.chars[f.hero].ps.tk, rowL: f.chars[f.hero].L, rowTk: f.chars[f.hero].tk };
+    var f = DS.fixSave(JSON.parse(JSON.stringify(s))); out.re = { L: f.chars[f.hero].ps.L, tz: f.chars[f.hero].ps.tz, tk: f.chars[f.hero].ps.tk, rowL: f.chars[f.hero].L, rowTk: f.chars[f.hero].tk, u: (f.chars[f.hero].ps.asU || []).length, ru: (f.chars[f.hero].asU || []).length };
     var g = JSON.parse(JSON.stringify(s)); g.chars[g.hero].ps.tk = 'zzz+bad+key'; g = DS.fixSave(g); out.badKey = { L: g.chars[g.hero].ps.L, tz: g.chars[g.hero].ps.tz, row: g.chars[g.hero].L };
     return out;
   });
   A(c.ult === c.want && c.uUlt === c.want, 'the 11단 ultimate replaces the innate one: ' + c.want);
   A(c.cap === 110 && c.L1 === 101 && c.exp1 > 0, 'half a level of EXP does not level up (L' + c.L1 + ', exp ' + Math.round(c.exp1) + ')');
   A(c.L2 === 110 && c.row2 === 110 && c.tier2 === 11, 'it caps at 11단 Lv10 (L110)');
-  A(c.re.L === 110 && c.re.tz === 1 && c.re.tk === c.re.rowTk && c.re.rowL === 110, 'save and load keep 11단');
+  A(c.re.L === 110 && c.re.tz === 1 && c.re.tk === c.re.rowTk && c.re.rowL === 110 && c.re.u === 3 && c.re.ru === 3, 'save and load keep 11단 and its three ultimate skills');
   A(c.badKey.L === 100 && !c.badKey.tz && c.badKey.row === 100, 'an unknown pair key falls back to 10단 Lv10');
   // 120 짝의 기술 · 필살기가 진짜 판에서 오류 없이
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.rebuildParty(); DS.enterZone('windy'); }); await sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
@@ -80,10 +93,16 @@ module.exports = async function (page, shot, L) {
       try { sim.cast(u, id, tg); n++; } catch (x) { bad.push(id + ':' + x.message); }
       sim.units.forEach(function (x) { if (x.role === 'summon' && x.owner === u.id) x.dead = true; });
     }); });
+    var own3 = u.skills.filter(function (k) { return /^xu_/.test(k); }), ok3 = 0, xn = 0, xbad = [];
+    own3.forEach(function (id) { var f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead; })[0], S = DS.SKILLS[id]; u.mp = u.mmp = 999; u.gauge = 100; u.cd = {}; u.casting = null; u.dead = false; u.hp = u.mhp; var tg = S.tg === 'enemy' ? f : S.tg === 'tile' || S.tg === 'dir' ? (f ? { x: f.x, y: f.y } : null) : null; try { if (sim.cast(u, id, tg) !== false) ok3++; } catch (x) { xbad.push(id + ':' + x.message); } });
+    Object.keys(DS.SKILLS).filter(DS.ascUltOk).forEach(function (b) { var id = DS.ascUltSk(b), S = DS.SKILLS[id], f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead; })[0]; u.mp = u.mmp = 999; u.gauge = 100; u.cd = {}; u.casting = null; u.dead = false; u.hp = u.mhp; if (u.skills.indexOf(id) < 0) u.skills.push(id);
+      var tg = S.tg === 'enemy' ? f : S.tg === 'tile' || S.tg === 'dir' ? (f ? { x: f.x, y: f.y } : null) : null; try { sim.cast(u, id, tg); xn++; } catch (x) { xbad.push(id + ':' + x.message); } sim.units.forEach(function (x) { if (x.role === 'summon' && x.owner === u.id) x.dead = true; }); });
     var fan = sim.areaTiles(u, { tg: 'dir', len: 6, fan: true }, u.x + 6, u.y).length, line = sim.areaTiles(u, { tg: 'dir', len: 6 }, u.x + 6, u.y).length;
-    DS.G.pause = false; return { n: n, bad: bad, fan: fan, line: line };
+    DS.G.pause = false; return { n: n, bad: bad, fan: fan, line: line, own3: own3.length, ok3: ok3, xn: xn, xbad: xbad };
   });
   A(c.n === 240 && !c.bad.length, 'all 240 skills and ultimates cast without error (' + c.n + ') ' + (c.bad || [c.err]).slice(0, 3).join(','));
+  A(c.own3 === 3 && c.ok3 === 3, 'in battle the 11단 has the three ultimate skills and can cast them (' + c.ok3 + '/' + c.own3 + ')');
+  A(c.xn > 100 && !c.xbad.length, 'every ultimate works as a normal skill copy (' + c.xn + ') ' + (c.xbad || []).slice(0, 3).join(','));
   A(c.fan > c.line, 'fan shape is wider than a line (' + c.fan + ' vs ' + c.line + ')');
   await shot('asc_battle');
 
@@ -98,7 +117,8 @@ module.exports = async function (page, shot, L) {
   // 맹주와 서로 다른 두 병과를 고른다
   c = await ev(() => { var s = DS.G.save, cs = DS.ascCands(s), h = cs.filter(x => x.role === 'hero')[0], o2 = cs.filter(x => x.role !== 'hero' && x.cls !== h.cls).slice(0, 2); window.__pk = [h.key, o2[0].key, o2[1].key]; window.__tk = DS.ascKey([h.cls, o2[0].cls, o2[1].cls]); return window.__pk; });
   for (const k of c) { await page.click('.ov [data-ascpick="' + k + '"]'); await sleep(250); }
-  c = await ev(() => { var o = document.querySelector('.ov'), card = o.querySelector('.ascard'), A = DS.ASC[window.__tk]; return { card: !!card, name: card && card.querySelector('.ascn b').textContent, want: A.t, sk: card && card.querySelector('.ascs li b').textContent, wantSk: A.sn, go: !!o.querySelector('[data-ascgo]'), lockRep: o.querySelectorAll('[data-ascrep][disabled]').length, sw: document.documentElement.scrollWidth }; });
+  c = await ev(() => { var o = document.querySelector('.ov'), card = o.querySelector('.ascard'), A = DS.ASC[window.__tk]; return { card: !!card, name: card && card.querySelector('.ascn b').textContent, want: A.t, sk: card && card.querySelector('.ascs li b').textContent, wantSk: A.sn, ux: (o.querySelector('.ascux b') || {}).textContent || '', go: !!o.querySelector('[data-ascgo]'), lockRep: o.querySelectorAll('[data-ascrep][disabled]').length, sw: document.documentElement.scrollWidth }; });
+  A(c.ux.split(', ').length === 3, 'preview names the three ultimates that become skills: ' + c.ux);
   A(c.card && c.name === c.want && c.sk === c.wantSk && c.go && c.lockRep === 2 && c.sw <= 390, 'preview card shows the 11단 they will become: 「' + c.name + '」, skill 「' + c.sk + '」 (lord locked as the one who rises)');
   await ev(() => { var b = document.querySelector('.ov [data-ascgo]'); b.scrollIntoView({ block: 'center' }); }); await sleep(200);
   await shot('church_asc_preview');
@@ -112,7 +132,7 @@ module.exports = async function (page, shot, L) {
   await shot('asc_cine');
   await ev(() => DS.cineSkip()); await sleep(700);
   c = await ev(() => { var o = document.querySelector('.ascres'); return o ? { h: o.querySelector('h2').textContent, up: o.querySelectorAll('.f26up').length, li: o.querySelectorAll('.loot li').length, sw: document.documentElement.scrollWidth } : null; });
-  A(c && /^11단 /.test(c.h) && c.up >= 3 && c.li >= 3 && c.sw <= 390, 'result window: ' + (c && c.h) + ', stats up vs 10단 Lv10, skill + ultimate + inherited 10단 skills');
+  A(c && /^11단 /.test(c.h) && c.up >= 3 && c.li >= 3 && c.sw <= 390, 'result window: ' + (c && c.h) + ', stats up vs 10단 Lv10, skill + ultimate + the three ultimates as skills');
   await shot('asc_result');
   await L.closeAll(page);
   c = await ev(() => { var s = DS.G.save, hc = s.chars[s.hero]; return { L: hc.L, tk: hc.tk, seen: Object.keys(s.ascSeen || {}), want: window.__tk, saved: JSON.parse(localStorage.getItem(Object.keys(localStorage).filter(k => /save/i.test(k))[0]) || 'null') }; });

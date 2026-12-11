@@ -16,7 +16,8 @@ X.BUDGET = {
   2: { dur: 0.9, parts: 28, shapes: 14, light: [22, 0.50], shake: 0.12, stop: 0.03, flash: 0.04, wash: 0,    decal: 1, ghost: 0, dim: 0, streak: 0,  snd: 2 },
   3: { dur: 1.4, parts: 48, shapes: 22, light: [28, 0.60], shake: 0.22, stop: 0.05, flash: 0.06, wash: 0.05, decal: 2, ghost: 2, dim: 0, streak: 0,  snd: 3 },
   4: { dur: 2.0, parts: 70, shapes: 30, light: [36, 0.75], shake: 0.32, stop: 0.07, flash: 0.08, wash: 0.08, decal: 3, ghost: 3, dim: 1, streak: 6,  snd: 4 },
-  5: { dur: 2.8, parts: 96, shapes: 40, light: [44, 0.85], shake: 0.45, stop: 0.09, flash: 0.10, wash: 0.10, decal: 4, ghost: 5, dim: 1, streak: 12, snd: 5 }
+  5: { dur: 2.8, parts: 96, shapes: 40, light: [44, 0.85], shake: 0.45, stop: 0.09, flash: 0.10, wash: 0.10, decal: 4, ghost: 5, dim: 1, streak: 12, snd: 5 },
+  6: { dur: 3.6, parts: 130, shapes: 52, light: [58, 0.95], shake: 0.6, stop: 0.13, flash: 0.15, wash: 0.15, decal: 5, ghost: 7, dim: 1, streak: 18, snd: 5 }      // 2.28.3: 11단 필살기 (삼합기 4단계보다 크다)
 };
 X.CAP = { fx: 56, q: 96, rings: 64, lines: 56 };      // 온 화면의 상한: 새 그림 조각 · 기다리는 안무 · 고리 · 선 (알갱이 240 · 모양 48 은 view.js)
 X.stat = { runs: {}, err: 0, fx: 0, parts: 0, shapes: 0, rings: 0, lines: 0, q: 0, over: 0 };      // 시험이 읽는다 (tools/t_skfx.js): 돈 횟수 · 오류 · 가장 많았던 때의 수
@@ -27,6 +28,8 @@ X.tierOf = function (id) {
   var S = DS.SKILLS[id], F = DS.SKFX[id], t = 1, lo = 99, c, L, i;
   if (!S) return 1;
   if (F && F.tier) t = F.tier;
+  else if (S.asc) t = S.ult ? 6 : 5;      // 2.28.3: 11단 기술 · 필살기
+  else if (S.asx) t = Math.max(4, X.tierOf(S.asx));      // 2.28.3: 11단이 기술로 쓰는 필살기 — 필살기 그대로의 크기
   else if (/^ux_/.test(id)) t = 5; else if (S.ult) t = 4; else if (S.rise) t = 3;
   else {
     for (c in DS.CLASSES) { if (DS.CLASSES[c].master) continue; L = DS.CLASSES[c].skills || []; for (i = 0; i < L.length; i++) if (L[i][0] === id && L[i][1] < lo) lo = L[i][1]; }
