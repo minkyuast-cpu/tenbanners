@@ -7883,6 +7883,8 @@ html body #app#app .mt.stars { display: inline-flex; gap: 1px; align-items: cent
 html body #app#app .msl-run .mstars { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; width: 100%; margin-top: 6px; font-size: 12.5px; color: var(--bone, #ece2cc); }
 html body #app#app .msl-run .mstars b { color: #f3d58a; }
 html body #app#app .msl-run .mstars small { margin-left: 6px; color: var(--mute, #b9ab90); }
+/* 4.3.0: 별 셋을 다 받은 판은 금빛 칸 */
+html body #app#app .mt.stars.all { padding: 1px 6px; border-radius: 99px; background: rgba(232, 192, 112, .14); box-shadow: inset 0 0 0 1px rgba(232, 192, 112, .55); }
 /* 4.3.0 별의 길: 선물 일곱 칸 */
 html body #app#app .msl-run .mstars .mst-h { display: inline-flex; align-items: center; gap: 4px; }
 html body #app#app .msl-run .mstars .mst-track { position: relative; display: block; flex: 0 0 calc(100% - 24px); height: 28px; margin: 4px 12px 2px; }

@@ -50,7 +50,7 @@ var U = DS.ui, G = DS.G, esc = U.esc || String, fmtN = U.fmtN || String;
 function ic(n, sz) { return U.svg ? U.svg(n, sz) : ''; }
 function starRow(n, sz) { var h = ''; for (var i = 0; i < K.per; i++) h += '<i class="stm' + (i < n ? '' : ' off') + '">' + ic('star', sz || 12) + '</i>'; return h; }
 // 지도 탭: 끝낸 판의 꼬리표 · 머리 줄
-DS.starsTag = function (sv, id) { var n = DS.starsOf(sv, id); return n ? '<i class="mt stars" role="img" aria-label="별 ' + n + '개">' + starRow(n, 12) + '</i>' : ''; };
+DS.starsTag = function (sv, id) { var n = DS.starsOf(sv, id); return n ? '<i class="mt stars' + (n >= K.per ? ' all' : '') + '" role="img" aria-label="별 ' + n + '개">' + starRow(n, 12) + '</i>' : ''; };
 // 4.3.0 「별의 길」: 선물 일곱 칸이 한 줄에 선다. 받은 칸은 표시, 닿은 칸은 빛난다
 function track(t, pd) {
   var max = DS.starsMax() || 1, h = '<span class="mst-track" role="img" aria-label="선물 ' + K.steps.length + '칸 가운데 ' + pd + '칸 받음"><i class="mst-bar"><u style="width:' + Math.min(100, Math.round(t / max * 1000) / 10) + '%"></u></i>';
