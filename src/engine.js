@@ -99,8 +99,16 @@ DS.skMp = function (S) { var m = (S && S.mp) || 0; return m && !S.item && DS.BAL
 P.skFree = function (u, S) { return !!(S && !S.item && DS.BAL.skFree !== false && (u.side === 'ally' || u.role === 'cmd' || u.role === 'merc')); };
 DS.skMpU = function (u, S) { return P.skFree(u, S) ? DS.skMp(S) : (S && S.mp) || 0; };      // 그 사람이 내는 마나: 가주 · 용병은 1.5배, 몬스터 · 보스는 예전 값 그대로
 P.skCost = function (u, S) { return this.skFree(u, S) ? 0 : S.tick * this.q(u); };
-P.skCd = function (u, S) { var c = S.cd || 0; if (S.tick && !S.ult && this.skFree(u, S)) c = Math.max(c, Math.round(S.tick / TK.regen * (DS.BAL.skCdK || 1) * this.q(u) * 10) / 10); return c; };
-P.bf = function (u, s) { var b = u.buffs[s]; return b ? 1 + b.p / 100 : 1; };
+P.skCd = function (u, S) { var c = S.cd || 0; if (S.tick && !S.ult && this.skFree(u, S)) c = Math.max(c, Math.round(S.tick / TK.regen * (DS.BAL.skCdK || 1) * this.q(u) * 10) / 10); if (c && this.tac && !S.ult && !S.item) c = Math.round(c * this.tk(u, 'cd') * 10) / 10; return c; };
+P.bf = function (u, s) { var b = u.buffs[s], k = b ? 1 + b.p / 100 : 1, T = this.tac; if (T) k *= this.tk(u, s); return k; };
+// 3.3.0 작전 카드 (tactic.js): 이 싸움에만 걸리는 편 전체의 배율. sim.tac = { a: { atk, def, spd, cd, ult, heroAtk, heroTake, mercAtk, cmdAtk }, e: { atk, def, spd } }. 없으면 1.
+//   편 전체에 걸려서 뒤에 오는 물결 · 싸우다 레벨이 올라 다시 읽힌 사양에도 그대로 듣는다 (버프 칸은 기술이 덮어쓴다).
+P.tk = function (u, s) {
+  var T = this.tac; if (!T) return 1; var m = u.side === 'ally' ? T.a : T.e, k = 1; if (!m) return 1;
+  if (m[s]) k *= m[s];
+  if (s === 'atk' && u.side === 'ally') { if (m.heroAtk && u.id === this.heroId) k *= m.heroAtk; if (m.mercAtk && u.role === 'merc') k *= m.mercAtk; if (m.cmdAtk && u.role === 'cmd') k *= m.cmdAtk; }
+  return k;
+};
 
 // 빈 칸 찾기 (x,y 에서 가까운 순)
 P.freeNear = function (x, y, mt, maxR) {
@@ -413,7 +421,7 @@ P.ultSelf = function (u) {
   if (DS.BAL.ultSelf === false || !u.auto || u.arena || u.side !== 'ally' || u.role !== 'cmd') return false;
   return !(this.t - (this._ultT == null ? -1e9 : this._ultT) < (DS.ULT.autoGap || 0));
 };
-P.ultUp = function (u) { return (u.ultR || 1) * (u.fx && u.fx.ultUp ? 1 + u.fx.ultUp : 1); };      // 필살 게이지가 차는 빠르기 (별빛 로브 등)
+P.ultUp = function (u) { return (u.ultR || 1) * (u.fx && u.fx.ultUp ? 1 + u.fx.ultUp : 1) * (this.tac ? this.tk(u, 'ult') : 1); };      // 필살 게이지가 차는 빠르기 (별빛 로브 등)
 // 기본 공격이 맞힌 자리에서 번지는 피해: pierce = 맞힌 적 뒤 두 칸 안의 첫 적 · splash = 맞힌 적의 둘레 네 칸
 P.fxSpread = function (u, v, dmg) {
   var self = this, hit = function (x, y, k) {
@@ -581,6 +589,7 @@ P.rouse = function (e) {
 P.hurt = function (v, dmg, src, o) {
   if (v.dead || v.veil) return;      // 2.9 veil: 막 사이에 물러나 있는 이 (30번 무릎 꿇은 김철수) — 맞지 않는다
   o = o || {};
+  if (this.tac && this.tac.a && this.tac.a.heroTake && v.id === this.heroId && dmg > 0 && !o.refl) dmg = Math.round(dmg * this.tac.a.heroTake);      // 3.3.0 작전 카드 「선봉」
   if (v._invT > this.t) return;      // 전설 손질: 안개 수의 — 버틴 뒤 잠깐은 맞지 않는다
   if (src && !o.refl && v.side === 'ally' && v.role === 'cmd' && dmg > 1) dmg = this.fxShare(v, dmg, src, o);      // 맏이의 갑옷
   if (v.fx && dmg > 0) { dmg = this.fxGuard(v, dmg, src, o); if (dmg <= 0) return; }
@@ -2374,7 +2383,7 @@ P.tick = function (dt) {
     }
     if (u.ult && !peace && !(u.uc >= 100)) u.uc = Math.min(100, (u.uc || 0) + dt * 100 / DS.ULT.charge * this.ultUp(u));      // r32: 싸우는 동안 필살 게이지가 찬다
     if (peace && u.side === 'ally' && this.mode === 'town') u.gauge = 100;      // 2.18.0: 들판에서는 싸울 때와 걸을 때를 가르지 않는다. 게이지는 늘 같은 빠르기로 찬다 (예전: 싸움이 끝나면 아주 천천히)
-    else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * dt);
+    else if (u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * u.spd / 10 * (slow ? 0.6 : 1) * (u.trP ? u.trP.s : 1) * (this.tac ? this.tk(u, 'spd') : 1) * dt);
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);
   }

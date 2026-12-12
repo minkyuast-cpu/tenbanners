@@ -7614,3 +7614,35 @@ html.calm #s-title .logo .lg-ko.lgs, html.calm .w3 .w3-rays::before, html.calm #
 #acts .arow.sk .act .sock { position: relative; }
 #acts .arow.sk .act .skcd { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; border-radius: 50%; background: rgba(6, 6, 12, .6); color: #fff; font: 700 15px/1 var(--f-num, inherit); font-style: normal; text-shadow: 0 1px 2px #000; }
 #acts .arow.sk .act.cool .skcd { display: grid; }
+
+/* ───────── 3.3.0 작전 카드 (tactic.js): 입장 창의 석 장 · 싸움 첫머리의 카드 ───────── */
+.tacg { margin: 10px 0 2px; }
+.tacg h4 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tacg h4 small { font-size: 12px; font-weight: 400; color: #a9b0c6; }
+.tacrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; perspective: 700px; }
+.tacc { position: relative; min-width: 0; min-height: 132px; padding: 22px 6px 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; text-align: center; border-radius: 10px; border: 2px solid #4a5a86; background: linear-gradient(180deg, #2b3557 0%, #1d2238 100%); color: #eef1fa; font: inherit; cursor: pointer; overflow: hidden; }
+.tacc.b { border-color: #8a5a34; background: linear-gradient(180deg, #4a2d22 0%, #261a1c 100%); }
+.tacc .tkd { position: absolute; left: 0; right: 0; top: 0; padding: 2px 0 3px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; background: #4a5a86; color: #fff; }
+.tacc.b .tkd { background: #a8632c; }
+.tacc b { font-size: 15px; line-height: 1.15; word-break: keep-all; }
+.tacc .up, .tacc .dn { font-size: 12px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.tacc .up { color: #9be28a; } .tacc .dn { color: #ff9c8a; }
+.tacc.on { border-color: #f6cf57; box-shadow: 0 0 0 2px rgba(246, 207, 87, .35), 0 6px 16px rgba(0, 0, 0, .45); transform: translateY(-3px); }
+.tacc.on::after { content: "고름"; position: absolute; right: 4px; bottom: 4px; padding: 1px 6px; border-radius: 99px; background: #f6cf57; color: #2a1d05; font-size: 11px; font-weight: 700; }
+.tacg.in .tacc { animation: tacflip .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 110ms + 60ms); }
+@keyframes tacflip { 0% { transform: rotateY(88deg) translateY(10px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.tacsel { margin: 6px 0 0; font-size: 12px; color: #a9b0c6; min-height: 16px; }
+#tacin { position: absolute; inset: 0; z-index: 30; pointer-events: none; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(8, 8, 18, .55) 0%, rgba(8, 8, 18, 0) 62%); animation: tacinbg 2.2s ease both; }
+#tacin .tacbig { position: relative; width: min(64%, 230px); padding: 34px 14px 16px; display: flex; flex-direction: column; gap: 7px; text-align: center; border-radius: 14px; border: 3px solid #6f86c8; background: linear-gradient(180deg, #33406c 0%, #1b2036 100%); color: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 0 6px rgba(111, 134, 200, .18); animation: tacbig 2.2s cubic-bezier(.2, .9, .3, 1) both; overflow: hidden; }
+#tacin.b .tacbig { border-color: #e08a3c; background: linear-gradient(180deg, #5a3324 0%, #2a1a1c 100%); box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 0 6px rgba(224, 138, 60, .2); }
+#tacin .tkd { position: absolute; left: 0; right: 0; top: 0; padding: 4px 0 5px; font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: .2em; background: #6f86c8; }
+#tacin.b .tkd { background: #c8742c; }
+#tacin b { font-size: 26px; line-height: 1.1; }
+#tacin .up { font-size: 14px; color: #a8f098; } #tacin .dn { font-size: 14px; color: #ffab9a; }
+#tacin .tacbig::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 45%; background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 100%); transform: skewX(-18deg); animation: tacshine 2.2s ease both; }
+@keyframes tacbig { 0% { transform: rotateY(90deg) scale(.6); opacity: 0; } 18% { transform: rotateY(0) scale(1.08); opacity: 1; } 26% { transform: scale(1); } 78% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-36px) scale(.9); opacity: 0; } }
+@keyframes tacshine { 0%, 22% { left: -60%; } 55%, 100% { left: 130%; } }
+@keyframes tacinbg { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+#tacin.calm, #tacin.calm .tacbig, #tacin.calm .tacbig::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tacg.in .tacc, #tacin, #tacin .tacbig, #tacin .tacbig::after { animation: none; } }
+@media (orientation: landscape) and (max-height: 480px) { .tacc { min-height: 96px; } #tacin .tacbig { padding: 28px 12px 10px; gap: 4px; } #tacin b { font-size: 20px; } }

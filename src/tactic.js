@@ -1,0 +1,125 @@
+// 전민 3.3.0 「작전 카드」 (tactic.js): 시나리오에 들어가기 전, 세 장 가운데 한 장을 고른다. 안 골라도 된다.
+//   카드는 두 가지다. 「작전」은 얻는 것과 잃는 것이 함께 있다 (선봉: 맹주 공격 +40%, 맹주가 받는 피해 +25%).
+//   「내기」는 적을 세게 만들고, 이기면 그 판의 골드를 더 받는다 (성난 적: 적 공격 +25%, 골드 +50%). 지면 아무것도 없다.
+//   세 장은 (저장 씨앗 · 시나리오 번호 · 그 판에 들어간 수 · 이번 대의 열쇠)로 정해진다: 창을 다시 열어도 같은 석 장, 한 번 싸우고 오면 바뀐다. 작전 둘 + 내기 하나.
+//   규칙: 엔진의 sim.tac (engine.js P.tk) — 편 전체에 걸리는 배율이라 뒤에 오는 물결에도 듣는다. 적 체력만 유닛마다 고친다 (sim.add 를 감싼다).
+//   어디서: 시나리오 입장 창 (ui.js DS.openGate 가 DS.tacGate 를 그린다). 갱도 · 마지막 물결 · 주간 도전에는 없다. 시험이 DS.startScenario 를 바로 부르면 카드 없이 싸운다.
+//   저장: save.tac = { n: { 시나리오 번호: 들어간 수 }, bw: 내기에서 이긴 수 } (없으면 그때 만든다).
+(function () {
+'use strict';
+var DS = globalThis.DS = globalThis.DS || {};
+var C = DS.TAC = {
+  vanguard: { n: '선봉', k: 't', up: '맹주의 공격 +40%', dn: '맹주가 받는 피해 +25%', a: { heroAtk: 1.4, heroTake: 1.25 } },
+  allout: { n: '배수진', k: 't', up: '모두의 공격 +20%', dn: '이 판에서 가방을 못 쓴다', a: { atk: 1.2 }, noitem: 1 },
+  swift: { n: '속전속결', k: 't', up: '모두 20% 더 자주 움직인다', dn: '모두의 방어 -20%', a: { spd: 1.2, def: 0.8 } },
+  wall: { n: '철벽', k: 't', up: '모두의 방어 +35%', dn: '모두의 공격 -15%', a: { def: 1.35, atk: 0.85 } },
+  focus: { n: '한 호흡', k: 't', up: '기술을 35% 빨리 다시 쓴다', dn: '필살 게이지가 절반 빠르기로 찬다', a: { cd: 0.65, ult: 0.5 } },
+  burst: { n: '필살의 날', k: 't', up: '필살 게이지가 2배 빨리 찬다', dn: '기술을 다시 쓰는 시간 +40%', a: { ult: 2, cd: 1.4 } },
+  kin: { n: '식구의 힘', k: 't', up: '가문원의 공격 +35%', dn: '가주의 공격 -10%', a: { mercAtk: 1.35, cmdAtk: 0.9 } },
+  b_rage: { n: '성난 적', k: 'b', up: '이기면 골드 +50%', dn: '적의 공격 +25%', e: { atk: 1.25 }, gold: 0.5 },
+  b_fast: { n: '빠른 적', k: 'b', up: '이기면 골드 +40%', dn: '적이 20% 더 자주 움직인다', e: { spd: 1.2 }, gold: 0.4 },
+  b_thick: { n: '질긴 적', k: 'b', up: '이기면 골드 +40%', dn: '적의 체력 +30%', e: { hp: 1.3 }, gold: 0.4 },
+  b_bare: { n: '빈 가방', k: 'b', up: '이기면 골드 +35%', dn: '이 판에서 가방을 못 쓴다', noitem: 1, gold: 0.35 },
+  b_all: { n: '큰 내기', k: 'b', up: '이기면 골드 2배', dn: '적의 공격 +20%, 체력 +20%', e: { atk: 1.2, hp: 1.2 }, gold: 1 }
+};
+var TK = DS.TAC_T = Object.keys(C).filter(function (k) { return C[k].k === 't'; }), BK = DS.TAC_B = Object.keys(C).filter(function (k) { return C[k].k === 'b'; });
+function hstr(t) { t = String(t); var h = 0x811c9dc5 | 0; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) | 0; } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15; return h >>> 0; }
+function seedOf(s) { return (s && s.eg && +s.eg.seed) || (DS.egSeed ? DS.egSeed(s) : 7); }
+function st(s) { var t = s.tac; if (!t || typeof t !== 'object') t = s.tac = { n: {}, bw: 0 }; if (!t.n || typeof t.n !== 'object') t.n = {}; t.bw = Math.max(0, Math.round(+t.bw || 0)); return t; }
+DS.tacCan = function (sc) { return !!(sc && !sc.pit && !sc.stand && sc.id >= 1); };
+// 이 판에 내놓는 석 장: 작전 둘 (서로 다른 것) + 내기 하나
+DS.tacOffer = function (s, sc, n) {
+  if (!DS.tacCan(sc)) return [];
+  if (n == null) n = (s && s.tac && s.tac.n && s.tac.n[sc.id]) || 0;
+  var key = [seedOf(s), sc.id, n, DS.cycKey ? DS.cycKey(s) : ''].join(':'), a = hstr(key + ':a') % TK.length, b = hstr(key + ':b') % (TK.length - 1), c = hstr(key + ':c') % BK.length;
+  if (b >= a) b++;
+  return [TK[a], TK[b], BK[c]];
+};
+DS.tacBonus = function (sc, key, first) { var c = C[key]; if (!c || !c.gold || !DS.scnGold) return 0; return Math.max(1, Math.round(DS.scnGold(sc) * (first ? 1 : 0.35) * c.gold)); };
+// 싸움에 건다 (엔진만 — 화면 없이도 쓴다: 시험 · 재기)
+DS.tacApply = function (sim, key) {
+  var c = C[key]; if (!sim || !c) return null;
+  var T = sim.tac = { a: {}, e: {} }, k;
+  for (k in c.a || {}) T.a[k] = c.a[k];
+  for (k in c.e || {}) if (k !== 'hp') T.e[k] = c.e[k];
+  sim.tacKey = key;
+  if (c.noitem) sim.inv = {};      // 가방은 그대로다. 이 싸움에서 못 쓸 뿐
+  var hk = c.e && c.e.hp;
+  if (hk) {
+    var up = function (u) { if (u && u.side === 'enemy' && !u._tacHp) { u._tacHp = 1; u.mhp = Math.round(u.mhp * hk); u.hp = Math.round(u.hp * hk); } };
+    sim.units.forEach(up);
+    var a0 = sim.add; sim.add = function (s) { var u = a0.call(this, s); up(u); return u; };
+  }
+  return T;
+};
+
+// ── 화면 (브라우저에서만) ──
+if (typeof document === 'undefined' || !DS.ui) return;
+var U = DS.ui, G = DS.G, esc = U.esc;
+var pick = null;      // 입장 창에서 고른 것 { id: 시나리오 번호, key }
+var cur = null;       // 지금 싸움에 건 것 { sim, key, scn }
+var shown = '';       // 입장 창의 석 장이 한 번 뒤집혀 들어온 판 (다시 그릴 때는 가만히)
+DS.tacPicked = function (sc) { return pick && sc && pick.id === sc.id ? pick.key : ''; };
+DS.tacCur = function () { return cur && cur.sim === G.sim ? cur.key : ''; };
+DS.tacTap = function (sc, key) { if (!DS.tacCan(sc) || DS.tacOffer(G.save, sc).indexOf(key) < 0) return false; pick = pick && pick.id === sc.id && pick.key === key ? null : { id: sc.id, key: key }; return true; };
+DS.tacGate = function (s, sc) {
+  if (!DS.tacCan(sc)) return '';
+  var of = DS.tacOffer(s, sc), sel = DS.tacPicked(sc), sig = sc.id + ':' + ((s.tac && s.tac.n && s.tac.n[sc.id]) || 0), fresh = shown !== sig; shown = sig;
+  if (sel && of.indexOf(sel) < 0) { pick = null; sel = ''; }
+  var h = '<section class="tacg' + (fresh ? ' in' : '') + '"><h4>작전 카드 <small>하나만 고른다. 안 골라도 된다</small></h4><div class="tacrow">';
+  of.forEach(function (k, i) {
+    var c = C[k], bet = c.k === 'b';
+    h += '<button class="tacc ' + (bet ? 'b' : 't') + (sel === k ? ' on' : '') + '" data-tac="' + k + '" style="--i:' + i + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '" aria-label="' + esc((bet ? '내기 ' : '작전 ') + c.n + '. ' + c.up + '. ' + c.dn) + '">' +
+      '<i class="tkd">' + (bet ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
+  });
+  return h + '</div><p class="tacsel">' + (sel ? esc('「' + C[sel].n + '」을 들고 들어간다. 다시 누르면 내려놓는다') : '고르지 않으면 평소대로 싸운다') + '</p></section>';
+};
+function mode() { return DS.cineMode ? DS.cineMode() : 'full'; }
+function cutin(key) {
+  if ((G.quiet && !DS.tacForce) || mode() === 'off') return;
+  var host = document.getElementById('s-game'), c = C[key]; if (!host || !c) return;
+  var old = document.getElementById('tacin'); if (old) old.remove();
+  var el = document.createElement('div'); el.id = 'tacin'; el.className = (c.k === 'b' ? 'b' : 't') + (U.calm && U.calm() ? ' calm' : ''); el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="tacbig"><i class="tkd">' + (c.k === 'b' ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + '</span><span class="dn">' + esc(c.dn) + '</span></div>';
+  host.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.remove(); }, mode() === 'short' ? 1500 : 2300);
+  if (DS.Audio && DS.Audio.sfx) try { DS.Audio.sfx('ready'); } catch (x) {}
+}
+function arm(sc) {
+  var sv = G.save, sim = G.sim; cur = null;
+  var host = document.getElementById('s-game'); if (host) host.classList.remove('r2-noitem', 'tac-noitem');
+  if (!sv || !sim || !DS.tacCan(sc)) { pick = null; return; }
+  var pk = pick; pick = null;
+  var t = st(sv); t.n[sc.id] = Math.min(9999, (t.n[sc.id] || 0) + 1);
+  if (!pk || pk.id !== sc.id || !C[pk.key]) return;
+  DS.tacApply(sim, pk.key); cur = { sim: sim, key: pk.key, scn: sc };
+  if (C[pk.key].noitem && host) host.classList.add('r2-noitem', 'tac-noitem');
+  var zs = document.getElementById('zSub'); if (zs) zs.textContent = zs.textContent + ' · ' + (C[pk.key].k === 'b' ? '내기 ' : '작전 ') + C[pk.key].n;
+  if (DS.renderActs) try { DS.renderActs(); } catch (x) {}
+  setTimeout(function () { if (cur && cur.sim === G.sim) cutin(pk.key); }, G.quiet ? 0 : 500);
+}
+var st0 = DS.startScenario;
+if (st0) DS.startScenario = function (sc) { var r = st0.apply(this, arguments); try { arm(sc); } catch (x) { if (DS.DEBUG) throw x; } return r; };
+setInterval(function () {      // 싸움이 끝나 다른 곳으로 가면 「가방 못 씀」 표시를 걷는다
+  try { if (cur && cur.sim !== G.sim) { cur = null; var host = document.getElementById('s-game'); if (host && host.classList.contains('tac-noitem')) host.classList.remove('r2-noitem', 'tac-noitem'); } } catch (x) {}
+}, 500);
+// 결과 창: 내기에서 이겼으면 골드를 얹고 한 줄
+DS.tacLast = null;
+var sr0 = DS.showResult;
+if (sr0) DS.showResult = function (s, out, cb) {
+  var m = cur, sv = G.save, res = null;
+  if (m && s && m.scn === s && out && !out.tac && C[m.key]) {
+    var c = C[m.key], g = DS.tacBonus(s, m.key, !!out.first);
+    if (g) { sv.gold = (sv.gold || 0) + g; st(sv).bw++; }
+    res = out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = res; cur = null;
+    if (g && U.persist) U.persist();
+  }
+  var r = sr0.apply(this, arguments);
+  if (res) {
+    var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot'), c2 = C[res.key];
+    if (ft) ft.insertAdjacentHTML('afterbegin', '<p class="msnres tacres ok"><b>' + esc((res.bet ? '내기 ' : '작전 ') + '「' + c2.n + '」') + '</b><span>' + esc(res.bet ? '내기에서 이겼다' : c2.up + ', ' + c2.dn) + '</span>' + (res.gold ? '<em>+' + U.fmtN(res.gold) + '골드</em>' : '') + '</p>');
+    if (res.gold) { var gb = document.getElementById('gold'); if (gb) gb.textContent = U.fmtN(sv.gold); }
+  }
+  return r;
+};
+})();
