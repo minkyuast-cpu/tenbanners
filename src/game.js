@@ -175,6 +175,7 @@ function carryLocks(sim) {
   ['manaT', 'endoT'].forEach(function (k) { var left = (+p[k] || 0) - (+p.t || 0); if (left > 0) sim[k] = (+sim.t || 0) + left; });
 }
 function keepLocks() { var p = G.sim, o = {}, any = false; if (!p) return; ['manaT', 'endoT'].forEach(function (k) { var left = (+p[k] || 0) - (+p.t || 0); if (left > 0) { o[k] = left; any = true; } }); G.lockKeep = any ? o : null; }
+DS.keepLocks = keepLocks;
 function syncVitals() {
   var s = G.save, sim = G.sim; if (!s) return;
   if (!sim) { if (G.gk == null && s.gk && typeof s.gk === 'object') G.gk = s.gk; return; }      // 2.14.0: 들판에서 끄고 다시 켜도 게이지는 그대로 (저장의 gk — 예전엔 다시 켜면 가득 찼다)
@@ -688,7 +689,7 @@ function startStand(seed, cb, X) {      // 2.16.0 lt: X = 같은 틀을 빌리�
   if (DS.stageClear) DS.stageClear(true);
   G.ret = { zone: sv.town, pos: null }; G.keepRet = null;
   var B = X && X.build ? X.build(sv, seed) : DS.standBuild(sv, { seed: seed, trioCarry: G.trioCarry }), sim = B.sim;
-  G.sim = sim; G.scn = X && X.scn ? X.scn : STD_SCN; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
+  carryLocks(sim); G.sim = sim; G.scn = X && X.scn ? X.scn : STD_SCN; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   G.stand = { std: B.std, ids: [], t0: performance.now(), fin: 0, cb: cb || null, n0: B.specs.length, falls: 0, x: X || null };
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
@@ -2836,6 +2837,7 @@ DS.loopErr = loopErr;
 function loop(now) {
   if (!G.running) return;
   if (!G.save) { G.running = false; return; }      // 저장을 지운 뒤에는 멈춘다
+  if (G.saveStale) { G.last = now; requestAnimationFrame(loop); return; }      // 4.3.0: 다른 창이 이 게임을 잡았다. 알림 뒤에서 싸움이 흐르지 않게 통째로 멈춘다 (guard.js)
   try { loop1(now); } catch (x) { loopErr(x, 'loop'); }
   if (G.running) requestAnimationFrame(loop);
 }

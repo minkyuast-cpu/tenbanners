@@ -15,10 +15,11 @@ module.exports = async function (page, shot, L) {
       script: '<svg><script>window.__x=1</scr' + 'ipt></svg>', link: '<svg><a href="javascript:window.__x=1"><rect width="9" height="9"/></a></svg>',
       use: '<svg><use href="data:image/svg+xml,x"/></svg>', anim: '<svg><animate attributeName="x" onbegin="window.__x=1"/></svg>',
       style: '<svg><rect style="background:url(https://example.com/x)"/></svg>', url: '<svg><rect fill="url(https://example.com/x)"/></svg>',
-      ent: '<svg><rect fill="&#106;avascript:1"/></svg>', notsvg: '<div>hi</div>', big: '<svg>' + new Array(7000).join('a') + '</svg>'
+      ent: '<svg><rect fill="&#106;avascript:1"/></svg>', lpar: '<svg><rect fill="url&lpar;https://example.com/x)" width="9" height="9"/></svg>', cls: '<svg class="ov modal" viewBox="0 0 9 9"><rect width="9" height="9"/></svg>', cls2: '<svg class="crest ov"><rect/></svg>', nul: '<svg><g\u0000script>1</g\u0000script></svg>', notsvg: '<div>hi</div>', big: '<svg>' + new Array(7000).join('a') + '</svg>'
     }, out = { pass: [], real: 0, realBad: 0 };
     Object.keys(bad).forEach(function (k) { if (f(bad[k])) out.pass.push(k); });
     Object.keys(DS.CLASSES).forEach(function (cl) { var x; try { x = DS.houseCrest(cl, 52); } catch (e) { return; } if (typeof x === 'string' && x) { out.real++; if (f(x) !== x) out.realBad++; } });
+    [1, 2, 3, 4].forEach(function (fr) { ['inf', 'bm'].forEach(function (cl) { var x; try { x = DS.houseCrest(cl, 52, { frame: fr, lord: 1, title: '시험 가문' }); } catch (e) { return; } if (typeof x === 'string' && x) { out.real++; if (f(x) !== x) out.realBad++; } }); });      // 4.3.0: 테두리 · 맹주 표시가 붙은 문장도
     out.okUrl = f('<svg viewBox="0 0 9 9"><defs><linearGradient id="g"><stop offset="0"/></linearGradient></defs><rect fill="url(#g)" width="9" height="9"/></svg>') !== '';
     return out;
   });
@@ -67,6 +68,38 @@ module.exports = async function (page, shot, L) {
   });
   A(c.plain === 0 && c.pend === c.n && c.otherGen === 0, 'a pending choice is offered again, only in its own generation (' + JSON.stringify(c) + ')');
   A(c.cleared && c.after === 0, 'choosing clears the pending mark and the choice is not offered twice');
+
+  // ── ④-b (4.3.0) 저장 글 안의 첫 need 가 옛 것이어도, 맨 바깥 need 가 더 새 판이면 덮지 않는다 ──
+  c = await ev(() => {
+    var K = DS.Save.KEY, raw0 = localStorage.getItem(K), o = JSON.parse(raw0), n = {}, out = {};
+    Object.keys(o).forEach(function (k, i) { if (k === 'need') return; n[k] = o[k]; if (i === 0) n.aa = { need: '1.0.0' }; });
+    n.need = '99.0.0'; n.gold = 515151; var theirs = JSON.stringify(n);
+    out.firstOld = /"need":"1\.0\.0"/.test(theirs) && theirs.indexOf('"need":"1.0.0"') < theirs.indexOf('"need":"99.0.0"') && /^\{"v":/.test(theirs);
+    localStorage.setItem(K, theirs);
+    out.ok = DS.Save.store(DS.G.save); out.why = DS.Save.why; out.kept = localStorage.getItem(K) === theirs;
+    localStorage.setItem(K, raw0); out.back = DS.Save.store(DS.G.save);
+    return out;
+  });
+  A(c.firstOld && c.ok === false && c.why === 'newer' && c.kept && c.back !== false, 'a newer top-level need is honoured even when an older nested one comes first (' + JSON.stringify(c) + ')');
+
+  // ── ④-c (4.3.0) 「이 게임은 이 창이 한다」: 다른 창이 게임을 시작하면 이 창이 멈춘다. 저장소 비우기는 남의 저장이 아니다 ──
+  c = await ev(() => {
+    var out = {}, mine = localStorage.getItem('tenbanners_own');
+    out.claimed = !!mine && /^[a-z0-9]+:\d+$/.test(mine);
+    out.self = DS.tabStale({ key: 'tenbanners_own', newValue: mine, oldValue: null });
+    out.cleared = DS.tabStale({ key: null, newValue: null, oldValue: null });
+    out.calm = !DS.G.saveStale && !document.querySelector('.tabstale');
+    out.hit = DS.tabStale({ key: 'tenbanners_own', newValue: 'zzother:' + Date.now(), oldValue: mine });
+    out.stale = !!DS.G.saveStale; var el = document.querySelector('.tabstale'); out.ov = !!el; out.z = el ? getComputedStyle(el).zIndex : '';
+    out.t0 = DS.G.save.time || 0;
+    return out;
+  });
+  await sleep(700);
+  const t1 = await ev(() => { var o = { t: DS.G.save.time || 0 }; DS.openBag && 0; var all = document.querySelectorAll('.ov'); o.top = all.length ? all[all.length - 1].classList.contains('tabstale') : false; DS.G.saveStale = false; var el = document.querySelector('.tabstale'); if (el) el.remove(); return o; });
+  A(c.claimed && c.self === false && c.cleared === false && c.calm, 'starting the game claims it for this window; own claim and a cleared storage do not stop it (' + JSON.stringify(c) + ')');
+  A(c.hit && c.stale && c.ov && c.z === '60', 'another window starting the game stops this one, with the notice above every other window (' + JSON.stringify(c) + ')');
+  A(t1.t === c.t0 && t1.top, 'a stopped window does not keep playing behind the notice (' + c.t0 + ' -> ' + t1.t + ')');
+  await sleep(300);
 
   // ── ⑤ 다른 창이 저장을 바꿨다: 이 창은 저장을 멈추고 새로 고침만 남긴다 ──
   c = await ev(() => {

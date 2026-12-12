@@ -416,8 +416,9 @@ DS.Save = {
     if (!s || newerOf(s)) { DS.Save.why = 'newer'; return false; }
     var cur = get(KEY), m = cur && /^\{"v":(\d+)[,}]/.exec(cur);      // 이 칸에 더 새 판의 저장이 있으면 덮어쓰지 않는다 (옛 판 탭이 새 판 저장을 지우지 않게. 맨 앞 "v" 만 싸게 본다)
     if (m && +m[1] > DS.SAVE_V) { DS.Save.why = 'newer'; return false; }
-    var nd = cur && /"need":"(\d+\.\d+\.\d+)"/.exec(cur);      // 4.2.0: 저장 번호는 같아도 더 새 판이 쓴 저장(need)이면 덮지 않는다 (싸게 먼저 보고, 걸리면 제대로 읽어 확인)
-    if (nd && needNewer(nd[1]) && newerOf(cur)) { DS.Save.why = 'newer'; return false; }
+    var nre = /"need":"(\d+\.\d+\.\d+)"/g, nd, hit = false;      // 4.2.0: 저장 번호는 같아도 더 새 판이 쓴 저장(need)이면 덮지 않는다 (싸게 먼저 보고, 걸리면 제대로 읽어 확인). 4.3.0: 글 안의 모든 need 를 본다
+    while (cur && !hit && (nd = nre.exec(cur))) if (needNewer(nd[1])) hit = true;
+    if (hit && newerOf(cur)) { DS.Save.why = 'newer'; return false; }
     s.ver = DS.VERSION; var ok = set(KEY, JSON.stringify(s)); if (!ok) DS.Save.why = 'full'; return ok;
   },
   newer: function (raw) { return newerOf(raw); },      // 저장 글·객체가 더 새 판이면 그 판 번호, 아니면 0

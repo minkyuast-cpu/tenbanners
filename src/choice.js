@@ -107,7 +107,7 @@ DS.chOpen = function (n, sc, cb) {
 var ac0 = DS.applyClear;
 if (ac0) DS.applyClear = function (save, s) {
   var out = ac0.apply(this, arguments);
-  try { if (save && save === G.save && G.sim && G.scn === s && s && !s.gen && !s.pit && out && out.first && DS.chDue(save, s, out)) save.chPend = { n: s.id, k: key(save) }; } catch (x) { if (DS.DEBUG) throw x; }
+  try { if (save && save === G.save && G.sim && G.scn === s && s && !s.pit && out && (out.first || s.gen) && DS.chDue(save, s, out)) { save.chPend = { n: s.id, k: key(save) }; if (s.gen) save.chPend.g = s.gen; } } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0: 다음 세대의 장에서도 적는다 (g = 그 세대)
   return out;
 };
 var pendBusy = false;
@@ -115,8 +115,9 @@ setInterval(function () {
   try {
     var sv = G.save, p = sv && sv.chPend; if (!p || pendBusy) return;
     if (typeof p !== 'object' || DS.CHOICE_IDS.indexOf(+p.n) < 0 || p.k !== key(sv) || DS.chPick(sv, +p.n)) { delete sv.chPend; return; }
+    if (p.g && !(DS.egActive && DS.egActive(sv) && sv.eg.gen === p.g && DS.egScn)) { delete sv.chPend; return; }      // 그 장이 이미 끝났다
     var sg = document.getElementById('s-game'); if (!sg || sg.hidden || G.scn || G.ending || !G.sim || G.sim.combat || document.querySelector('.ov, .story, .cine')) return;      // 들판에 서 있고 아무 창도 없을 때만
-    pendBusy = true; DS.chOpen(+p.n, DS.scn(+p.n), function () { pendBusy = false; });
+    pendBusy = true; DS.chOpen(+p.n, p.g ? DS.egScn(+p.n, p.g, sv) : DS.scn(+p.n), function () { pendBusy = false; });
     setTimeout(function () { if (pendBusy && !document.querySelector('.ov.chov, .story')) pendBusy = false; }, 4000);      // 고르지 않고 닫혔으면 다시 묻는다
   } catch (x) { pendBusy = false; if (DS.DEBUG) throw x; }
 }, 1500);

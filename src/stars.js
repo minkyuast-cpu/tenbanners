@@ -10,7 +10,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var K = DS.STARS = {
   per: 3,
   steps: [{ n: 10, tk: 1, gold: 3000 }, { n: 20, tk: 1, gold: 6000 }, { n: 30, tk: 1, gold: 10000 }, { n: 45, tk: 2, gold: 20000 }, { n: 60, tk: 2, gold: 40000 }, { n: 75, tk: 2, gold: 70000 }, { n: 90, tk: 3, gold: 150000 }],
-  why: { 3: '아무도 잃지 않았다', 2: '쓰러진 가문원이 있다', 1: '떠난 이가 있다' }
+  why: { 3: '아무도 잃지 않았다', 2: '쓰러진 사람이 있다', 1: '떠난 이가 있다' }
 };
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function okId(id) { var s = DS.scn ? DS.scn(+id) : null; return !!(s && !s.pit && !s.gen && +s.id === +id); }

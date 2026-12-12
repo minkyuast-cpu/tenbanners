@@ -473,7 +473,7 @@ function apply(raw, at, fromTitle) {
   var s = null; try { s = DS.Save.read(raw); } catch (e) { s = null; }
   if (!s) { toast('클라우드 저장을 읽지 못했습니다. 이 기기 저장은 그대로입니다', 4200); return false; }
   O.mute = true; var ok = DS.Save.store(s); O.mute = false;
-  if (ok === false) { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인하세요', 4200); return false; }
+  if (ok === false) { toast(DS.Save.why === 'newer' && DS.NEWER_MSG ? DS.NEWER_MSG : '이 기기에 저장하지 못했습니다. 저장 공간을 확인하세요', 4200); return false; }
   setMeta({ cloudAt2: at }); O.conflict = null; O.lastRaw = lsGet(KEY); O.dirty = false;
   var g = G();
   if (fromTitle || !g.running) {

@@ -7919,6 +7919,8 @@ html body #app#app .result.r26.r3s .rstars::after { content: ""; position: absol
 @keyframes r3sDust { 0% { transform: scale(.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
 html.calm body #app#app .result.r26.r3s .rstars::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .result.r26.r3s .rstars::after { animation: none; } }
+/* 4.3.0: 「창 둘」 · 가져오기 알림은 어떤 창보다 위 (뒤에 뜬 창이 덮지 않게) */
+.ov.tabstale, .ov.mvsig { z-index: 60; }
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)

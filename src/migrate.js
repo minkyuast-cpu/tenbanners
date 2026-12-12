@@ -241,6 +241,7 @@ window.addEventListener('storage', function (e) {
   if (e.key !== SIG || !e.newValue || e.newValue === mine) return;
   try { var g = G(); g.save = null; } catch (x) {}
   try { U().closeAll(); } catch (x) {}
+  if (document.querySelector('.tabstale')) return;      // 4.3.0: 「창 둘」 알림이 이미 떠 있으면 겹쳐 띄우지 않는다 (guard.js)
   var q = ov('<h2>다른 탭에서 저장을 바꿨습니다</h2><p>이 탭이 그 저장을 덮지 않게 멈췄습니다.</p><button class="btn gold wide" id="mvReload">새로 고침</button>', 'mvsig');
   if (q) { q.close = function () {}; var b = q.querySelector('#mvReload'); b.addEventListener('click', function () { location.reload(); }); }
 });

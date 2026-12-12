@@ -347,10 +347,13 @@ function hudPlace() {
   if (!(G.scn && G.scn.r2) || G.ending) { hudOff(); return; }
   var host = el.parentNode.getBoundingClientRect(), qr = q && !q.hidden ? q.getBoundingClientRect() : null;
   var top = qr && qr.height ? qr.bottom - host.top : 96, er = el.getBoundingClientRect();
-  ['foes', 'msn'].forEach(function (id) {      // 4.2.0: 「적 N」 칸(과 훈수 풍선)에 가려지던 것. 가로로 겹치는 칸이 있으면 그 아래 줄에 선다
+  var obs = [];      // 4.2.0: 「적 N」 칸(과 훈수 풍선)에 가려지던 것. 4.3.0: 연속 처치 칸도 본다. 가로로 겹치는 칸 가운데 세로로 닿는 것이 있을 때만 그 아래로 내린다
+  ['foes', 'msn', 'streak'].forEach(function (id) {
     var x = document.getElementById(id), r = x && !x.hidden ? x.getBoundingClientRect() : null;
-    if (r && r.height && r.right > er.left - 4 && r.left < er.right + 4) top = Math.max(top, r.bottom - host.top);
+    if (r && r.height && r.width && r.right > er.left - 4 && r.left < er.right + 4) obs.push({ t: r.top - host.top, b: r.bottom - host.top });
   });
+  obs.sort(function (a, b2) { return a.t - b2.t; });
+  for (var gi = 0; gi < 4; gi++) { var moved = false; obs.forEach(function (o) { if (top + 4 < o.b && top + 4 + er.height > o.t - 2) { top = o.b; moved = true; } }); if (!moved) break; }
   el.style.top = Math.round(top + 4) + 'px';
 }
 DS.r2Hud = function (sim, sc) {

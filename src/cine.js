@@ -23,9 +23,12 @@ var SPR = /^<i class="spr" data-spr="[\w#=.,-]+" data-pal="[^"<>&]*" data-px="[\
 function okSpr(x) { return typeof x === 'string' && SPR.test(x) ? x : ''; }
 // 4.2.0: 저장에 실려 오는 글이라 엄하게 거른다. 그림 태그만, 사건 속성(on…) · 바깥 주소 · 글자 참조는 없다 (예전: 「onerror =」 처럼 띄어 쓰면 통과해 남이 준 저장이 스크립트를 돌릴 수 있었다)
 var SVG_OK = { svg: 1, g: 1, path: 1, rect: 1, circle: 1, ellipse: 1, polygon: 1, polyline: 1, line: 1, defs: 1, lineargradient: 1, radialgradient: 1, stop: 1, clippath: 1, mask: 1, title: 1, pattern: 1 };
+var SVG_CLS = / class="(?:crest|lord|lgc[1-4]?|lgfr|lgf[1-4]|lgglint)(?: (?:crest|lord|lgc[1-4]?|lgfr|lgf[1-4]|lgglint))*"/g;      // 문장 그림이 스스로 쓰는 이름만 (crest.js · legacy.js)
 function okSvg(x) {
   if (typeof x !== 'string' || !/^<svg[\s>]/.test(x) || x.length >= 6000) return '';
-  if (/\bon\w*\s*=|javascript:|data:|&#|<!|<\?|\bhref\b|\bstyle\s*=|@import|expression\(/i.test(x)) return '';
+  if (/\bon\w*\s*=|javascript:|data:|&|<!|<\?|\bhref\b|\bstyle\s*=|@import|expression\(/i.test(x)) return '';
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/.test(x)) return '';      // 보이지 않는 글자가 섞인 것 (이름표를 속인다)
+  if (/\bclass\s*=/i.test(x.replace(SVG_CLS, ''))) return '';      // 4.3.0: 글자 참조(&…;)는 이름 붙은 것도 모두 받지 않는다. class 는 문장 그림이 쓰는 이름만 (게임 화면의 모양을 빌려 쓰지 못하게)
   if (/url\(\s*(?!['"]?#)/i.test(x)) return '';      // url(#…) 만
   var re = /<\s*\/?\s*([a-zA-Z][\w:.-]*)/g, m;
   while ((m = re.exec(x))) if (!SVG_OK[m[1].toLowerCase()]) return '';

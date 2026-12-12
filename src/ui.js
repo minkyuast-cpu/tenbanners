@@ -4156,7 +4156,7 @@ function renderTitle() {
   if (s) { U.hydrate($('#btnCont')); $('#btnCont').addEventListener('click', function () {
     if (G.titleStale) { G.titleStale = false; renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.2.0 (guard.js): 이 화면이 그려진 뒤 다른 창이 저장을 바꿨다. 옛 저장으로 이어 하지 않는다
     DS.Audio.unlock(); A('ok'); DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm });
-    function go(notes) { G.save = s; DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); if (notes) setTimeout(function () { if (!$('.ov')) DS.openNotes(); }, 500); }
+    function go(notes) { if (G.titleStale) { G.titleStale = false; var s2 = U.load(); if (s2) s = s2; } G.save = s; DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); if (notes) setTimeout(function () { if (!$('.ov')) DS.openNotes(); }, 500); }
     if (w4 && DS.welcome4) { w4 = false; w3 = false; DS.welcome4(s, go); } else if (w3 && DS.welcome3) { w3 = false; DS.welcome3(s, go); } else go();
   }); }
   var be = $('#btnEra'); if (be) be.addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNewEra(DS.Save.oldRaw(), !!s); });

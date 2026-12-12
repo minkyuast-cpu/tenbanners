@@ -513,7 +513,7 @@ function finish() {
   var L = LIVE, S = G.stand; if (!L || !S) return;
   if (L.plan.spar) { var w0 = S.std.win; setTimeout(function () { if (LIVE === L && G.stand === S) sparEnd(w0); }, G.quiet ? 0 : U.calm() ? 400 : 1100); return; }
   var rec = S.std.rec(), out = DS.wkSubmit(L.real, rec, L.key);
-  try { DS.Save.store(L.real); } catch (x) {}
+  try { if (!G.saveStale) DS.Save.store(L.real); } catch (x) {}      // 4.3.0: 멈춘 창은 여기서도 쓰지 않는다 (guard.js)
   var wait = G.quiet ? 0 : U.calm() ? 500 : 1300;
   setTimeout(function () { if (LIVE === L && G.stand === S) resultOpen(rec, out); }, wait);
 }
@@ -533,7 +533,7 @@ function resultOpen(rec, out) {
   U.$('#wkBack', o).addEventListener('click', function () { o.close(); DS.standLeave(); });
   U.$('#wkAgain', o).addEventListener('click', function () {
     o.close(); var real = L.real, back = L.back;
-    swapBack(); G.stand = null; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
+    if (DS.keepLocks) DS.keepLocks(); swapBack(); G.stand = null; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
     begin(real, DS.wkKey(), DS.wkPlan(DS.wkKey()), back);
   });
   if (DS.peersGet && DS.ltShare(s)) DS.peersGet(function () { var b = U.$('#wkBoard', o); if (b && o.isConnected && LIVE === L) { b.innerHTML = boardHtml(s, L.key, 6); } }, true);
