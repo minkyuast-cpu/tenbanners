@@ -2485,7 +2485,14 @@ function tabMap() {
   if (pz) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 1층부터' : '1층부터 내려간다') + '</small></span><span class="go">' + (pw ? (held && !ask && !G.scn ? '잠시 뒤' : '못 감') : '바로 들어가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd" id="hjdone">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
   var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">' + (pin ? '목표 ' + pin.id : next ? '다음 ' + next.id : '시나리오') + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + (pz ? '<button class="chipbtn" data-wpit="1">갱도</button>' : '') + '</nav>';      // 2.18.0: 갱도는 맨 위 칩 하나로 바로      // 2.14.0: 긴 목록으로 건너뛰는 단추
-  return jump + html + rows + '</div>';
+  // 4.0.0: 갱도로 가는 큰 칸 (지도 맨 위). 예전에는 작은 칩 하나와 목록 아래쪽 한 줄뿐이라 무엇인지 잘 보이지 않았다
+  var pitCard = '';
+  if (pz) {
+    var pf2 = s.pitBest || 0, pw2 = DS.warpWhy ? DS.warpWhy(pz) : '', kp = DS.BOSSES && DS.BOSSES.keeper;
+    pitCard = '<button class="mpit' + (pw2 ? ' off' : '') + '" data-wpit="1" aria-label="바닥 없는 갱도로 간다">' + (kp ? '<span class="mpit-f" aria-hidden="true">' + sprTag(kp.sprite, kp.pal, 2) + '</span>' : '') +
+      '<span class="mpit-t"><b>바닥 없는 갱도</b><small>' + (pf2 ? '최고 ' + pf2 + '층. ' : '') + '1층부터 끝없이 내려간다. 세 층마다 카드 한 장</small></span><span class="mpit-go">' + (pw2 ? '지금은 못 감' : '들어가기') + '</span></button>';
+  }
+  return jump + pitCard + html + rows + '</div>';
 }
 // 지도에서 누른 것: 지역 칸(data-z)·시나리오 줄(data-scn)·갱도(data-wpit). 확인 없이 한 번에 옮기고, 못 가면 까닭을 토스트로. 지금 있는 지역은 눌러도 아무 일 없다.
 function mapTap(el, o) {

@@ -124,7 +124,7 @@ module.exports = async (page, shot, L) => {
     await setup(lordCls, two, Lv);
     await ev(s => { DS.ui.closeAll(); DS.G.quiet = true; DS.startScenario(DS.scn(s)); }, scn || (Lv < 30 ? 5 : 13));
     await sleep(700); await L.skipStory(page, 5); await sleep(2600);
-    await ev(() => { var sim = DS.G.sim; sim.units.forEach(function (u) { if (u.side === 'enemy' && !u.dead) sim.rouse(u); }); sim.tri.g = 100; });
+    await ev(() => { var sim = DS.G.sim; sim.units.forEach(function (u) { if (u.side === 'enemy' && !u.dead) { sim.rouse(u); u.mhp = Math.round(u.mhp * 40); u.hp = u.mhp; } }); sim.tri.g = 100; });      // 4.0.0: 적을 질기게 (기술이 마나만 쓰게 된 뒤로 부대가 삼합기 끝수 전에 싸움을 끝내 버리곤 했다 — 이기면 삼합기는 거기서 멈춘다)
     let w = '';
     for (let i = 0; i < 80; i++) { w = await ev(() => DS.G.sim.trioWhy()); if (!w) break; await sleep(150); }
     const st = await ev(() => DS.G.sim.tri.st);
