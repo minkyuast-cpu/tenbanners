@@ -30,8 +30,8 @@ module.exports = async function (page, shot, L) {
     G.wsBase = { sim: {}, down: {}, pre: { 1: 1 }, stars: 3 }; o.other = DS.resultStars();
     G.lineageQ = q0; G.lost = l0; G.wsBase = b0; return o; });
   A(c.one === 3 && c.ten === 0 && c.five === 0 && c.three === 2 && c.total === 5, 'odd keys in the star map are dropped, not read as other scenarios (' + JSON.stringify(c) + ')');
-  c = await ev(() => { var s = DS.G.save, st0 = s.stars, c0 = s.cleared, o = {}; s.stars = {}; s.cleared = { '01': 1, ' 3': 1, '4.0': 1, '5e0': 1, '0x6': 1, '2': 1 }; o.total = DS.starsTotal(s); o.two = DS.starsOf(s, 2); o.one = DS.starsOf(s, 1); s.stars = st0; s.cleared = c0; return o; });
-  A(c.total === 1 && c.two === 1 && c.one === 0, '4.3.3: odd keys in the cleared map give no stars (' + JSON.stringify(c) + ')');
+  const cK = await ev(() => { var s = DS.G.save, st0 = s.stars, c0 = s.cleared, o = {}; s.stars = {}; s.cleared = { '01': 1, ' 3': 1, '4.0': 1, '5e0': 1, '0x6': 1, '2': 1 }; o.total = DS.starsTotal(s); o.two = DS.starsOf(s, 2); o.one = DS.starsOf(s, 1); s.stars = st0; s.cleared = c0; return o; });
+  A(cK.total === 1 && cK.two === 1 && cK.one === 0, '4.3.3: odd keys in the cleared map give no stars (' + JSON.stringify(cK) + ')');
   A(c.pre === 3 && c.other === 1, 'a commander who was already down before this battle does not cost its stars; the note of another battle does not apply (' + JSON.stringify(c) + ')');
 
   // ── ② 별 선물: 두 단계가 밀려 있으면 단추 옆에 둘을 더한 것 ──
