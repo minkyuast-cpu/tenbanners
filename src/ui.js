@@ -1592,7 +1592,9 @@ DS.showResult = function (s, out, cb) {
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
-  for (var k in out.items) html += slot(DS.iconHtml ? DS.iconHtml('item', k, { size: 36 }) : ic('potion', 30), '#86d46a', '×' + out.items[k], esc(DS.ITEMS[k].name));
+  var dropN = {};      // 4.3.1: 보상 칸의 물건을 싸우다 또 주웠으면 한 칸에 더해서 보여 준다 (예전: 약초 칸이 둘)
+  (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind === 'item' && a.indexOf(d) === i; }).forEach(function (d) { dropN[d.id] = (dropN[d.id] || 0) + (d.n || 1); });
+  for (var k in out.items) html += slot(DS.iconHtml ? DS.iconHtml('item', k, { size: 36 }) : ic('potion', 30), '#86d46a', '×' + (out.items[k] + (dropN[k] || 0)), esc(DS.ITEMS[k].name));
   if (out.tickets) html += slot(DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 36 }) : ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');      // 우편 · 영웅관과 같은 금빛 모집권 그림
   if (out.crest) html += slot(ic('crown', 30), '#f6c65a', '', '맹세의 깃대', 'gr5');
   // 전리품 중 앞의 몇 점은 등급 테를 두른 칸으로 (자세한 줄은 아래 「전리품」에 그대로)
@@ -4360,9 +4362,11 @@ function newGame(hasSave, r) {
     var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
     var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
     if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
+      if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
       A('tap');
       var q = overlay('<div class="result ngask"><h2>새로 시작할까?</h2><p>지금 하던 판이 지워진다. 되돌릴 수 없다.</p><button class="btn red wide" id="ngYes">지우고 새로 시작</button><button class="btn wide" data-close>그만두기</button></div>', 'modal center');
       var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { o._ngOk = true; q.close(); $('#goNew', o).click(); });
+      try { var nb0 = $('[data-close]', q); if (nb0) nb0.focus(); } catch (x) {}
       return;
     }
     A('ok'); o.close();

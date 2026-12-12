@@ -32,10 +32,12 @@ var U = DS.ui, G = DS.G, esc = U.esc || String, fmtN = U.fmtN || String;
 var FLAME = '<svg class="wsf" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2.5c.8 3.5 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.2 1-3.7 2.2-4.8.1 1.9.9 2.8 1.7 2.8C9.9 8 10.4 4.7 12 2.500z"/></svg>';
 function countable(s) { return !!(s && !s.stand && DS.starsCount && DS.starsCount(s)); }      // 별이 세어지는 판만 (stars.js 와 같은 잣대)
 // 이긴 자리 (game.js onWin: DS.starsAtWin 바로 뒤)
+function wsUnqueue() { var q = G.laterQ || [], n0 = q.length; G.laterQ = q.filter(function (e) { return !(e && e[2] === 'ws'); }); return G.laterQ.length < n0; }
 DS.winsAtWin = function (s, out) {
   if (!s || !out || out.ws || !out.star || !G.save) return null;      // out.star = 이 판의 별을 적었다 (stars.js). 없으면 세지 않는 판
   var res = DS.winsPut(G.save, out.star.won, out.gold); if (res) out.ws = res;
-  var m = G.wsMid; if (res && !res.up && !res.broke && m && m.sim === G.sim && m.was >= K.from) res.broke = m.was;      // 싸우는 중에 이미 끊긴 판 (winsMid)
+  var m = G.wsMid; if (res && !res.up && !res.broke && m && m.sim === G.sim && m.was >= K.from) res.broke = m.was;
+  wsUnqueue();      // 결과 창이 같은 말을 한다 (아직 뜨지 않은 알림은 걷는다)      // 싸우는 중에 이미 끊긴 판 (winsMid)
   return res;
 };
 // 싸우는 중 (game.js persist · doRetreat): 누가 쓰러져 별 셋이 이미 깨졌으면 그 자리에서 연승을 끊는다.
@@ -52,7 +54,7 @@ DS.winsMid = function (say) {
   if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac && !b0.down[id]); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
   if (DS.winsOf(sv) >= 1 && fell) {
     was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was };
-    if (was >= K.from && !say && !sim.result) { G.wsMid.said = true; try { (G.laterQ = G.laterQ || []).push(['연승이 ' + was + '에서 끊겼다', 3200]); } catch (x) {} }      // 4.3.1: 싸우는 중에 바로 알린다 (쓰러짐 알림 다음 차례로)
+    if (was >= K.from && !say && !sim.result) { G.wsMid.said = true; try { (G.laterQ = G.laterQ || []).unshift(['연승이 ' + was + '에서 끊겼다', 3200, 'ws']); } catch (x) {} }      // 4.3.1: 싸우는 중에 바로 알린다 (쓰러짐 알림 다음 차례로)
   }
   var m = G.wsMid;
   if (say && m && m.sim === sim && m.was >= K.from && !m.said) { m.said = true; try { U.toast('연승이 ' + m.was + '에서 끊겼다', 3200); } catch (x) {} }
@@ -63,7 +65,8 @@ setInterval(function () { try { if (G.scn && G.sim && !G.sim.result && !G.ending
 // 진 자리 (game.js onLose)
 DS.winsAtLose = function (s) {
   if (!G.save || !countable(s) || !G.sim || G.sim.mode !== 'scn') return 0;
-  var was = DS.winsBreak(G.save), m = G.wsMid && G.wsMid.sim === G.sim ? G.wsMid : null, n = was || (m && !m.said ? m.was : 0);
+  var pend = wsUnqueue();      // 줄 서 있기만 하고 아직 뜨지 않은 알림은 여기서 바로 말한다
+  var was = DS.winsBreak(G.save), m = G.wsMid && G.wsMid.sim === G.sim ? G.wsMid : null, n = was || (m && (!m.said || pend) ? m.was : 0);
   if (m) m.said = true;
   if (n >= K.from) try { U.toast('연승이 ' + n + '에서 끊겼다', 3200); } catch (x) {}      // 4.3.0: 진 자리에서도 말한다
   return was;

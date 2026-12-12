@@ -7950,13 +7950,12 @@ html.calm body #app#app .result .wsl .wsf { animation: none; }
   html body #app#app .result.rsplit > .rfoot { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
   html body #app#app .result.rsplit > .rfoot > .btn[data-close] { position: sticky; bottom: 0; z-index: 2; }
 }
-/* 4.3.1: 낮은 세로 화면(740px 안팎)에서 「새 집」 카드가 「새로 시작」을 화면 밖으로 밀어내던 것. 단추 둘을 먼저, 카드는 그 아래 */
-@media (orientation: portrait) and (max-height: 780px) {
+/* 4.3.1: 낮은 세로 화면(830px 아래)에서 「새 집」 카드가 「새로 시작」을 화면 밖으로 밀어내던 것. 단추 둘을 먼저, 카드는 그 아래 */
+@media (orientation: portrait) and (max-height: 830px) {
   html body #app#app #s-title .title-bottom > #btnCont { order: -2; }
   html body #app#app #s-title .title-bottom > #btnNew { order: -1; }
 }
-/* 4.3.1: 이어하기 카드의 별 · 연승 칩 */
-#btnCont.tcont .tc-m i.tc-st { background: rgba(20, 14, 6, .34); color: #fff1c9; box-shadow: inset 0 0 0 1px rgba(255, 233, 180, .38); }
+/* 4.3.1: 이어하기 카드의 별 · 연승 칩은 단 · 레벨 칩과 같은 모양 (따로 칠하지 않는다) */
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)

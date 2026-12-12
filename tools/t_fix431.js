@@ -37,10 +37,20 @@ module.exports = async function (page, shot, L) {
   await page.reload(); await sleep(1500);
   c = await ev(() => { var b = document.querySelector('#btnCont'), st = b && b.querySelector('.tc-st'), r = b.getBoundingClientRect(), n = document.querySelector('#btnNew').getBoundingClientRect(); return { st: st ? st.innerText : '', in: st ? st.getBoundingClientRect().right <= r.right : false, sw: document.documentElement.scrollWidth, vw: innerWidth, newIn: n.bottom <= innerHeight }; });
   A(c.st === '별 24, 연승 5' && c.in && c.sw <= c.vw && c.newIn, 'the continue card shows the stars and the running streak (' + JSON.stringify(c) + ')');
+  // 키가 작은 화면: 「새로 시작」이 화면 안에 있다 (「새 집」 카드가 있으면 그 위에 선다)
+  const vp0 = page.viewportSize();
+  for (const [w, h] of [[360, 740], [320, 790]]) {
+    await page.setViewportSize({ width: w, height: h }); await sleep(500);
+    c = await ev(() => { var n = document.querySelector('#btnNew').getBoundingClientRect(), b = document.querySelector('#btnCont').getBoundingClientRect(), mv = document.querySelector('#mvCard'), m = mv ? mv.getBoundingClientRect() : null; return { n: [Math.round(n.top), Math.round(n.bottom)], vh: innerHeight, in: n.bottom <= innerHeight && n.top >= 0, cont: b.bottom <= innerHeight, card: !!m, above: !m || n.bottom <= m.top + 1 }; });
+    A(c.in && c.cont && c.above, w + 'x' + h + ': 「이어하기」 and 「새로 시작」 are both in view (' + JSON.stringify(c) + ')');
+  }
+  await page.setViewportSize(vp0); await sleep(400);
   await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김둘째'); await page.click('[data-c="inf"]');
   await page.click('#goNew'); await sleep(400);
   c = await ev(() => { var q = document.querySelector('.ngask'); if (!q) return {}; var r = q.getBoundingClientRect(), y = q.querySelector('#ngYes').getBoundingClientRect(); return { t: q.innerText.replace(/\s+/g, ' '), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, yh: Math.round(y.height), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }; });
   A(/새로 시작할까/.test(c.t || '') && /지워진다/.test(c.t) && c.in && c.yh >= 44 && c.disk === 4321 && !c.game && !bad(c.t), 'with a game in progress 「출발」 asks first and nothing is erased yet (' + JSON.stringify(c) + ')');
+  await page.keyboard.press('Enter'); await sleep(200); await ev(() => document.querySelector('#goNew').click()); await sleep(300);
+  A(await ev(() => document.querySelectorAll('.ngask').length) === 1 && await ev(() => JSON.parse(localStorage.getItem('tenbanners_v5')).gold) === 4321, 'pressing 「출발」 again while the question is up does not stack a second one or erase anything');
   await shot('ask');
   await ev(() => document.querySelector('.ngask [data-close]').click()); await sleep(400);
   c = await ev(() => ({ ask: !!document.querySelector('.ngask'), form: !!document.querySelector('#cmdName'), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }));
