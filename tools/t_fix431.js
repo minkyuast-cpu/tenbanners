@@ -21,6 +21,17 @@ module.exports = async function (page, shot, L) {
     G.lineageQ = q0; G.lost = l0; return o; });
   A(c.nat === 3 && c.natN === 1 && c.nat2 === 3 && c.war === 1 && c.both === 1 && c.natLost === 2, 'a natural death after the fight does not cost stars; a death in the fight still does (' + JSON.stringify(c) + ')');
 
+  // ── ①-c 4.3.2: 별 장부는 반듯한 번호만 읽는다 · 이 싸움 전에 이미 쓰러져 있던 지휘관은 별에 세지 않는다 ──
+  c = await ev(() => { var s = DS.G.save, st0 = s.stars, o = {};
+    s.stars = { '1': 7, '01': 2, '1e1': 3, ' 5': 3, 'x': 2, '-1': 3, '0': 3, '2.5': 3, '3': 2 }; o.one = DS.starsOf(s, 1); o.ten = DS.starsOf(s, 10); o.five = DS.starsOf(s, 5); o.three = DS.starsOf(s, 3); o.total = DS.starsTotal(s);
+    s.stars = st0;
+    var G = DS.G, q0 = G.lineageQ, l0 = G.lost, b0 = G.wsBase; G.lost = [];
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1 }]; G.wsBase = { sim: G.sim, down: {}, pre: { 1: 1 }, stars: 3 }; o.pre = DS.resultStars();
+    G.wsBase = { sim: {}, down: {}, pre: { 1: 1 }, stars: 3 }; o.other = DS.resultStars();
+    G.lineageQ = q0; G.lost = l0; G.wsBase = b0; return o; });
+  A(c.one === 3 && c.ten === 0 && c.five === 0 && c.three === 2 && c.total === 5, 'odd keys in the star map are dropped, not read as other scenarios (' + JSON.stringify(c) + ')');
+  A(c.pre === 3 && c.other === 1, 'a commander who was already down before this battle does not cost its stars; the note of another battle does not apply (' + JSON.stringify(c) + ')');
+
   // ── ② 별 선물: 두 단계가 밀려 있으면 단추 옆에 둘을 더한 것 ──
   await ev(() => { var s = DS.G.save; s.stars = s.stars || {}; for (var i = 1; i <= 8; i++) { s.cleared[i] = 1; s.stars[i] = 3; } DS.ui.persist(); DS.openMenu('map'); }); await sleep(900);
   c = await ev(() => { var o = document.querySelector('#app .ov.menu'), ms = o.querySelector('.mstars'), b = ms.querySelector('.stclaim'), w = ms.querySelector('.stwhat'), sb = o.querySelector('.sb'), now = o.querySelector('.mapnow');

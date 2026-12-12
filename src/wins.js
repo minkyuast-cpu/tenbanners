@@ -49,7 +49,7 @@ DS.winsMid = function (say) {
   var was = 0;
   var stars = DS.resultStars(), fell = false;
   var b0 = G.wsBase;      // 이 싸움에 들어올 때 이미 쓰러져 있던 이는 세지 않는다 (전 싸움의 일로 이 판의 연승을 끊지 않는다)
-  if (!b0 || b0.sim !== sim) { b0 = G.wsBase = { sim: sim, down: {}, stars: stars }; (sv.party || []).forEach(function (id) { var c = sv.chars && sv.chars[id]; if (c && c.down) b0.down[id] = 1; }); }
+  if (!b0 || b0.sim !== sim) { b0 = G.wsBase = { sim: sim, down: {}, pre: {}, stars: 3 }; (sv.party || []).forEach(function (id) { var c = sv.chars && sv.chars[id]; if (c && c.down) b0.down[id] = 1; }); try { DS.charList(sv).forEach(function (c) { if (c && c.down && !c.vac && !sim.result && (sim.t || 0) < 2) b0.pre[c.id] = 1; }); } catch (x) {} b0.stars = stars = DS.resultStars(); }      // pre: 들어올 때 이미 쓰러져 있던 지휘관 (출전 목록에서 빠져 있어도). ui.js deathPre 가 읽는다
   fell = stars < b0.stars;
   if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac && !b0.down[id]); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
   if (DS.winsOf(sv) >= 1 && fell) {

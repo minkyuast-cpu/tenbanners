@@ -1562,11 +1562,13 @@ function xbRun(o) {
 }
 DS.xbSkip = function () { var o = document.querySelector('.ov.res26 .xb'); if (o) o.click(); };      // 시험용
 // 4.2.0: 결과 창의 별과 같은 셈 (떠난 지휘관이 있으면 하나, 쓰러진 가문원이 있으면 둘, 아니면 셋). 이긴 자리(onWin, linEnd 뒤)에서 stars.js 가 부른다
+// 4.3.2: 이 싸움에 들어오기 전에 이미 쓰러져 있던 지휘관 (들판에서 쓰러진 채 들어왔다). 그 죽음은 이 판의 별과 연승에 세지 않는다 (wins.js 가 싸움 첫머리에 적어 둔다)
+function deathPre(e) { var b = G.wsBase; return !!(e && b && b.sim === G.sim && b.pre && b.pre[e.ch]); }
 function deathNat(e) { return !!(e && (e.nat || (e.ev && e.ev.x && /천수/.test(e.ev.x.why || '')))); }      // 싸움 뒤의 천수
 DS.resultStars = function () {
   var dead = 0, seen = {};
   var nat = 0;
-  if (lgOn()) (G.lineageQ || []).forEach(function (e) { if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || seen[e.ch]) return; seen[e.ch] = 1; if (deathNat(e)) nat++; else dead++; });      // 4.3.1: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸움에서 잃은 것이 아니다. 예전: 별 하나가 되고 연승이 끊겼다)
+  if (lgOn()) (G.lineageQ || []).forEach(function (e) { if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || seen[e.ch]) return; seen[e.ch] = 1; if (deathNat(e)) nat++; else if (!deathPre(e)) dead++; });      // 4.3.1: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸움에서 잃은 것이 아니다. 예전: 별 하나가 되고 연승이 끊겼다)
   DS.resultNat = nat;
   return dead ? 1 : (G.lost && G.lost.length) ? 2 : 3;
 };
@@ -1574,15 +1576,15 @@ DS.showResult = function (s, out, cb) {
   var sv = G.save, sn = snap && snap.key === (s.pit ? 'p' + s.pit : 's' + s.id) ? snap : null, st = G.stats || null, kills = st && st.kills ? st.kills : null;
   // r8 menus (newbie 1): 지휘관을 잃었으면 제목 바로 아래에 — 금색 「승리」 밑 스크롤 끝에 묻히지 않게
   // 죽음 사건이 싣고 온 지휘관 자리(e.ch)로 잡는다 — 결과 창이 뜰 때는 linSettle 이 이미 그 사람을 떠난 이로 바꿔 놓아 lgP(..).ref 가 0 이다. e.nat = 싸움 뒤의 천수
-  var deadCh = {}, deadNames = [], natNames = [];
+  var deadCh = {}, deadNames = [], natNames = [], warDead = 0;
   if (lgOn()) (G.lineageQ || []).forEach(function (e) {
     if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || deadCh[e.ch]) return;
     var p = lgP(e.a), nm = (p && p.name) || (sv.chars[e.ch] ? DS.charName(sv.chars[e.ch]) : ''), nat = deathNat(e);
-    deadCh[e.ch] = nat ? 2 : 1; (nat ? natNames : deadNames).push(nm);
+    deadCh[e.ch] = nat ? 2 : 1; (nat ? natNames : deadNames).push(nm); if (!nat && !deathPre(e)) warDead++;
   });
   var anyDead = deadNames.length + natNames.length;
   // r26 art: 월계 + 별 셋(아무도 잃지 않으면 셋) + 금빛 「승리」 + 붉은 리본, 그 아래 전리품 칸·수치 홈. 줄은 차례로 떠오르고 숫자는 차오른다
-  var lostM = G.lost ? G.lost.length : 0, stars = deadNames.length ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;      // 같은 셈: DS.resultStars (stars.js 가 이긴 자리에서 먼저 적는다)
+  var lostM = G.lost ? G.lost.length : 0, stars = warDead ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;      // 같은 셈: DS.resultStars (stars.js 가 이긴 자리에서 먼저 적는다)
   var killsN = 0; if (kills) for (var kk in kills) killsN += kills[kk] || 0;
   var html = '<div class="result res2 r26 rsplit' + (anyDead ? ' rdead' : '') + (stars === 3 && !anyDead ? ' r3s' : '') + '"><div class="rbody"><p class="eyebrow">' + (s.pit ? '갱도' : '시나리오 ' + s.id) + '</p>' + scene('win') +
     '<div class="rhead"><svg class="laurel" width="250" height="64" viewBox="0 0 250 64" aria-hidden="true"><g fill="none" stroke="#dcb46a" stroke-width="2" stroke-linecap="round"><path d="M70 50C40 48 18 34 8 12M180 50c30-2 52-16 62-38"/></g><g fill="#b38a45"><path d="M14 22l-8 2 4-7zM24 32l-9 1 5-7zM36 40l-9-1 6-6zM50 46l-8-2 7-5z"/><path d="M236 22l8 2-4-7zM226 32l9 1-5-7zM214 40l9-1-6-6zM200 46l8-2-7-5z"/></g></svg>' +
@@ -2478,7 +2480,7 @@ function tabMap() {
     if (isPin) tg += '<i class="mt goal">목표</i>';
     if (sc.r2 && DS.r2MapTag) tg += DS.r2MapTag(sc);      // 2.17.0 r2: 그 판의 비틀기
     if (rt && rt.tag) tg += '<i class="mt rk ' + rt.k + '">' + rt.tag + '</i>';
-    if (!isNext && !open && DS.starsTag) tg += DS.starsTag(s, sc.id);      // 4.2.0 별 모으기 (stars.js)
+    if (DS.starsTag && ((!isNext && !open) || (DS.starsOf && DS.starsOf(s, sc.id)))) tg += DS.starsTag(s, sc.id);      // 4.2.0 별 모으기 (stars.js)
     if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : open ? '' : '<i class="mt">훈수</i>';
     var ck = DS.chPick ? DS.chPick(s, sc.id) : '', CT = DS.CHOICE_TXT && DS.CHOICE_TXT[sc.id];
     if (ck && CT && CT[ck] && CT[ck].tag) tg += '<i class="mt ch">' + esc(CT[ck].tag) + '</i>';
