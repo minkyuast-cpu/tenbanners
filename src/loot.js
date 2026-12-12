@@ -1223,7 +1223,7 @@ function diffHtml(ch, g) {
 }
 DS.gearDiffHtml = diffHtml;
 var sortBy = 'grade';
-var lowOpen = false, LOW_FOLD = 5, TOP_MAX = 12;      // r8 menus: 가방의 「지금 것보다 좋지 않은」 장비가 이보다 많으면 한 줄로 접는다 (이 판 동안 기억)
+var lowOpen = false, bulkOpen = false, LOW_FOLD = 5, TOP_MAX = 12;      // r8 menus: 가방의 「지금 것보다 좋지 않은」 장비가 이보다 많으면 한 줄로 접는다 (이 판 동안 기억)
 function bagIds(save) {
   var ids = Object.keys(save.gear).filter(function (id) { return DS.gear(id) && save.gear[id] > 0; });
   ids.sort(function (x, y) {
@@ -1269,8 +1269,9 @@ DS.lootUI = {
     h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
+    var bo = bulkOpen || si.n > 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
-      pickLine(save, si));
+      bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">한꺼번에 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
     var row = function (id) {
       var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
       return '<div class="row lrow grow' + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '"><button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="선택"' + (lk ? ' disabled' : '') + '></button>' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
@@ -1300,6 +1301,7 @@ DS.lootUI = {
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-low]'))) { lowOpen = !lowOpen; U.A('tap'); redraw(); return; }
+      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) BSEL = {}; U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
       if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else BSEL[id] = 1; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-pick]'))) { BSEL = {}; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-pg]'))) {      // 2.15.1: 그 등급을 모두 고른다 · 이미 모두 골랐으면 푼다. 접힌 줄 안의 것을 골랐으면 펼쳐서 보여 준다
@@ -1366,17 +1368,15 @@ function detail(id, redraw) {
   var U = DS.ui, s = DS.G.save;
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
-    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '"><h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2><p class="lsub">' + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>' +
-      '<p class="lscale">' + (g.slot === 'w' ? '무기의 수치는 입은 사람의 공격(마법 병과는 마공)에 그대로 더해진다. ' : '') + '수치는 입은 사람의 레벨을 따른다 (지금 부대 Lv ' + DS.gearRefL() + ' 기준). 아래는 입었을 때 바뀌는 능력치</p>';
+    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '"><h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2><p class="lsub">' + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
     if (gs.length || gc) h += '<p class="lher">' + tagsH(gs.map(esc), 'gh') + (gs.length && gc ? '<br>' : '') + esc(gc) + '</p>';
     if (DS.hlHtml && DS.hlOf(s, id)) h += '<p class="lhlp">' + DS.hlHtml(s, id, null) + '</p>';      // 2.5.0 유품: 누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤
     (g.affix || []).forEach(function (a) { h += '<p class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</p>'; });
     (g.special || []).forEach(function (t) { h += '<p class="lax"><i>고유</i> ' + esc(t) + '</p>'; });
-    if (g.lore) h += '<p class="llore">' + esc(g.lore) + '</p>';
     var list = DS.charList(s).filter(function (c) { return DS.canEquip(c, id); });
     list.sort(function (a, b) { var ia = s.party.indexOf(a.id), ib = s.party.indexOf(b.id); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || a.id - b.id; });
-    h += '<div class="lcmp">';
+    h += '<div class="lcmp"><h4 class="lcmph">누가 입을까 <i class="own">입으면 바뀌는 능력치, 부대 Lv ' + DS.gearRefL() + ' 기준</i></h4>';
     if (list.some(function (ch) { return !DS.gearFits(ch.cls, g); })) h += '<p class="goffn">' + esc(offTxt()) + ': ' + esc(DS.gearOffNote()) + ' 아래 화살표와 수치는 깎인 뒤의 값이다.</p>';      // 2.6.0
     list.forEach(function (ch) {
       var cur = DS.gear(ch[g.slot]), gain = DS.gearScore(g, ch) - DS.gearScore(cur, ch), dtx = diffHtml(ch, g), off = !DS.gearFits(ch.cls, g);
@@ -1386,7 +1386,7 @@ function detail(id, redraw) {
     });
     var er = DS.forgeOpen && DS.enhRate ? DS.enhRate(g) : 0;      // r4 forge: 무기·방어구는 여기서 바로 강화 (확률·부서짐을 단추 곁에)
     var ec = er && DS.enhCost ? DS.enhCost(g) : 0;      // r37: 강화 값 (골드)
-    h += '</div>' + (er ? '<button class="btn wide' + (s.gold < ec ? ' poor' : '') + '" data-loot-enh="1">강화 ' + er + '% <small class="bsub"><i>+' + g.enh + ' → +' + (g.enh + 1) + '</i><i>' + (s.gold < ec ? '골드 부족 ' : '') + ec.toLocaleString() + '골드</i></small></button>' : '') +
+    h += '</div>' + (g.lore ? '<p class="llore">' + esc(g.lore) + '</p>' : '') + (er ? '<button class="btn wide' + (s.gold < ec ? ' poor' : '') + '" data-loot-enh="1">강화 ' + er + '% <small class="bsub"><i>+' + g.enh + ' → +' + (g.enh + 1) + '</i><i>' + (s.gold < ec ? '골드 부족 ' : '') + ec.toLocaleString() + '골드</i></small></button>' : '') +
       '<button class="btn wide" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠금') + '</button>' +
       '<div class="dangerz one"><button class="btn red wide" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + g.sell + '</button></div>' +
       '<button class="btn wide" data-close>닫기</button></div>';

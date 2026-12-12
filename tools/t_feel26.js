@@ -25,7 +25,8 @@ module.exports = async function (page, shot, L, env) {
   await sleep(300); await shot('town_before_zoom');
   await ev(() => { DS.G.view.resize(); }); await sleep(300);
   await shot('town_after_zoom');
-  A(c.k / kOld >= 1.45, 'town: sprites are ' + (c.k / kOld).toFixed(2) + '× larger than 2.5.0 (k ' + kOld.toFixed(2) + ' → ' + c.k.toFixed(2) + ')');
+  A(c.k / kOld >= 1.4,      // 3.0.0: 시험 쪽 바깥 여백(8px)을 없애 실제 화면과 같아졌다 (1.44배)
+     'town: sprites are ' + (c.k / kOld).toFixed(2) + '× larger than 2.5.0 (k ' + kOld.toFixed(2) + ' → ' + c.k.toFixed(2) + ')');
   // 사람들이 오간다: 14초 동안 그림 자리를 본다
   const xs = {};
   for (let i = 0; i < 28; i++) { const r = await ev(() => DS.G.zone.pois.filter(function (p) { return p.t === 'npc'; }).map(function (p) { return [p.look, +(p.dx || 0).toFixed(2)]; })); r.forEach(([k, dx]) => { (xs[k] = xs[k] || new Set()).add(dx); }); await sleep(500); }

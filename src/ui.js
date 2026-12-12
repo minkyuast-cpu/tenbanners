@@ -752,8 +752,8 @@ function showPull(list, cb, notes) {      // 2.2.0: notes[i] = 카드 밑 한 �
 }
 U.showPull = showPull;      // 2.17.0 위인 (wi_ui.js)
 // 목록 위 한 줄 문법 (막사·가방 같은 자리): 정렬 seg · 거르기 chip · 고르기 줄
-function listTools(sortBtns, chips, selLine) {
-  return '<div class="ltools"><div class="lt1"><span>정렬</span><div class="seg" role="group" aria-label="정렬">' + sortBtns + '</div></div>' + (chips ? '<nav class="chips2 lt2" aria-label="필터">' + chips + '</nav>' : '') + '<p class="lt3">' + selLine + '</p></div>';
+function listTools(sortBtns, chips, selLine, extra) {      // 3.0.0: extra = 정렬 줄 오른쪽 끝의 단추 (가방의 「한꺼번에 팔기」)
+  return '<div class="ltools"><div class="lt1"><span>정렬</span><div class="seg" role="group" aria-label="정렬">' + sortBtns + '</div>' + (extra || '') + '</div>' + (chips ? '<nav class="chips2 lt2" aria-label="필터">' + chips + '</nav>' : '') + (selLine ? '<p class="lt3">' + selLine + '</p>' : '') + '</div>';
 }
 U.listTools = listTools;
 // 2.2.0: 막사는 없어졌다. 메뉴 단추(☰ 부대)의 작은 배지 = 빈 가문이 있고 보낼 수 있는 어른 가문원이 있다
@@ -1387,8 +1387,8 @@ DS.PIT_RULES = ['1층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
-    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>층마다 갱도지기. 바닥은 없다</p></div></div>' +
-    '<ul class="pitrule">' + DS.PIT_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>층마다 갱도지기. 바닥은 없다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
+    '<ul class="pitrule" hidden>' + DS.PIT_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
     '<div class="pitso"></div><dl class="facts pitf"></dl>' + (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + '>입장</button></div>');
   function draw() {
@@ -1401,6 +1401,7 @@ DS.openPit = function (lock) {
   }
   draw(); U.hydrate(o);
   o.addEventListener('click', function (e) {
+    var ph = e.target.closest('[data-pithelp]'); if (ph) { var ru = o.querySelector('.pitrule'); ru.hidden = !ru.hidden; ph.classList.toggle('on', !ru.hidden); ph.setAttribute('aria-expanded', String(!ru.hidden)); A('tap'); return; }      // 3.0.0: 규칙은 「?」 뒤에
     if (e.target.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return; }
     var sg = e.target.closest('[data-sotg]'); if (sg) { if (sortieTap(sg.dataset.sotg)) { draw(); U.hydrate(o); } return; }      // 2.6.0: 얼굴을 누르면 그 자리에서 출전 ↔ 쉼
     if (e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩
@@ -2447,8 +2448,8 @@ function tabMap() {
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
     (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : held ? ' warn">방금 맞았다. 3초 동안 안 맞으면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
   var html = (fit ? '' : card) + '<div class="mapgrid' + (G.scn || G.ending || held ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:1/4"') : '') + cells + '</div>' +
-    '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>' + (pin ? '목표' : '다음 시나리오') + '</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span></p>' +
-    '<p class="hint">맞고 3초 동안은 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다. 칸 구석의 금빛 숫자는 그 지역에 남은 시나리오 수다.</p>' +
+    '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>' + (pin ? '목표' : '다음 시나리오') + '</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span><button class="mgq sm' + (FOLD.maphelp ? ' on' : '') + '" data-pfold="maphelp" aria-expanded="' + !!FOLD.maphelp + '" aria-label="지도 읽는 법">?</button></p>' +
+    (FOLD.maphelp ? '<p class="hint maphelp">맞고 3초 동안은 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다. 칸 구석의 금빛 숫자는 그 지역에 남은 시나리오 수다.</p>' : '') +      // 3.0.0: 읽는 법은 「?」 뒤로
     (DS.miniHtml ? DS.miniHtml() : '');      // 2.14.0: 지금 선 들판의 큰 지도 (minimap.js)
   // 시나리오: 다음 것 먼저 크게, 끝낸 것은 누르면 그 입구 앞으로, 잠긴 것은 한 줄로 줄인다
   var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
@@ -2604,7 +2605,7 @@ function tabHelp() {
       '<b>강화</b>는 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 가온 대장간에서 사거나, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
       '<b>칼무덤</b>은 마을마다 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 장비는 드랍처럼 가방으로 가고, 가방이 가득 차면 그 자리에서 팔린다. 「마을 일」에서는 어디서나 뽑는다.',
-      '가방의 장비는 여럿을 골라 한꺼번에 판다. <b>보통</b>, <b>유니크</b> 칩을 누르면 그 등급이 모두 골라진다. 강화한 것과 지금 것보다 좋은 것은 빼고 고른다(칩으로 끌 수 있다). 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 골라지지 않는다.']],
+      '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르면 칩이 나온다. <b>보통</b>, <b>유니크</b> 칩을 누르면 그 등급이 모두 골라진다. 강화한 것과 지금 것보다 좋은 것은 빼고 고른다(칩으로 끌 수 있다). 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 골라지지 않는다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',

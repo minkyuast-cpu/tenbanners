@@ -19,7 +19,10 @@ module.exports = async function (page, shot, L) {
     return { g1: chip('[data-loot-pg="1"]'), g4: chip('[data-loot-pg="4"]'), g5: !!o.querySelector('[data-loot-pg="5"]'), xe: chip('[data-loot-px="enh"]'), xu: chip('[data-loot-px="up"]'), on: on, old: !!o.querySelector('[data-loot-pick="all"]'),
       line: (o.querySelector('.lt3 .bpn') || {}).innerText, foot: ((o.querySelector('.sfoot [data-loot-sellsel]') || {}).innerText || '').replace(/\s+/g, ' '), sw: document.documentElement.scrollWidth, opt: [s.opt.bpe || 0, s.opt.bpu || 0], gold: s.gold };
   });
-  let c = await st();
+  let c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-loot-bulk]'); return { b: !!b, ex: b && b.getAttribute('aria-expanded'), chips: !!o.querySelector('[data-loot-pg]'), l3: !!o.querySelector('.lt3') }; });
+  A(c.b && c.ex === 'false' && !c.chips && !c.l3, '3.0.0: the bulk-sell chips stay behind 「한꺼번에 팔기」 until asked ' + JSON.stringify(c));
+  await page.click('[data-loot-bulk]'); await sleep(350);
+  c = await st();
   A(c.g1 && c.g4 && !c.g5 && !c.old && c.xe.on && c.xu.on && c.sw <= 390, 'bag tools: 「보통」「유니크」 chips, no legend chip, no old 「정리할 n점」 link, both exclude chips on — ' + ids + ' ' + JSON.stringify(c));
   A(/^보통 3$/.test(c.g1.t) && /^유니크 2$/.test(c.g4.t) && !c.on && !c.foot, 'counts leave out the enhanced, the locked and the legend: ' + c.g1.t + ' / ' + c.g4.t);
   await shot('bag_tools');

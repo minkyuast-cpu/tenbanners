@@ -95,6 +95,9 @@ module.exports = async (page, shot, L) => {
   A(c && /창벽/.test(c.t) && /2단계/.test(c.t) && c.r <= 390 && await fit(), 'party tab sortie bar shows the chip 「' + (c && c.t) + '」');
   await snap('trio_chip');
   await page.click('.ov .trchip'); await sleep(500);
+  c = await ev(() => { var o = [...document.querySelectorAll('.ov.trio')].pop(); return { help: !!o.querySelector('.tr3help'), nx: !!o.querySelector('.tr3nx'), q: !!o.querySelector('[data-trhelp]'), f: !!o.querySelector('[data-pfold="trnext"]'), faces: o.querySelectorAll('.tr3hd .tr3f').length, seq: o.querySelectorAll('.tr3seq > *').length }; });
+  A(c.q && c.f && !c.help && !c.nx && c.faces === 3 && c.seq >= 4, '3.0.0: window opens short (how-to behind 「?」, next stage folded), three faces and the four-step order on top ' + JSON.stringify(c));
+  await page.click('.ov.trio [data-trhelp]'); await sleep(300); await page.click('.ov.trio [data-pfold="trnext"]'); await sleep(300);
   c = await ev(() => { var o = [...document.querySelectorAll('.ov.trio')].pop(); var R = o.getBoundingClientRect().right, wide = [...o.querySelectorAll('*')].filter(function (x) { return x.getBoundingClientRect().right > R + 0.5; }).map(function (x) { return x.tagName + '.' + x.className; }).slice(0, 5); return o ? { t: o.textContent, sw: o.scrollWidth, w: o.clientWidth, wide: wide } : null; });
   A(c && /삼합 효과/.test(c.t) && /창벽 일제 사격/.test(c.t) && /눌러야/.test(c.t) && /다음 단계/.test(c.t) && /천 자루 창벽/.test(c.t) && /1칸 밀어내요/.test(c.t) && /마무리/.test(c.t) && !/끝수|덧:/.test(c.t) && !c.wide.length && await fit() && !(await bad('.ov.trio')), 'details popup: passive, current 삼합기, tap note, next stage ' + JSON.stringify(c));
   await snap('trio_popup');

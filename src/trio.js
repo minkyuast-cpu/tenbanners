@@ -1067,29 +1067,40 @@ UI.ev = function (e, sim) {
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'trio:' + e.t); }
 };
 // ── 부대 탭: 자세히 · 도감 ──
+var TRH = false;      // 3.0.0: 「?」 쓰는 법
 DS.trioOpen = function (parent) {
   var sh = U().sheet; if (!sh) return null;
+  TRH = false;
   var o = sh('삼합', function () {
-    var s = G().save, t = DS.trioOfSave(s);
+    var s = G().save, t = DS.trioOfSave(s), F = U().FOLD || {};
     if (!t) return '<p class="hint">' + esc(TT.why.none) + '</p><p class="trdx"><button class="btn" data-triodex="1">' + esc(TT.dex) + '</button></p>';
-    var I = DS.trioInfo(t.key, t.st), e = I.e;
-    var h = '<div class="trhd"><span class="trd big">' + t.cls.map(function (c) { return '<u style="background:' + PAL[c][0] + '"></u>'; }).join('') + '</span><p><b>' + esc(I.title) + '</b><small>' + esc(t.cls.map(DS.trioClsName).join(' · ') + (t.solo ? ' · 11단 ' + t.A.t + ' 혼자 · ' : ' · 평균 ' + (Math.floor(t.avg * 10) / 10) + '단 · ') + t.st + '단계') + '</small></p></div>';
+    var I = DS.trioInfo(t.key, t.st), e = I.e, PL = DS.trioPlain(t.key, t.st), li = function (x) { return '<li>' + esc(x) + '</li>'; };
+    // 3.0.0: 글 벽 대신 한눈에. 누가 · 몇 단계 → 늘 붙는 효과 → 삼합기 순서 → 마무리. 쓰는 법은 「?」, 다음 단계는 접어 둔다
+    var seenId = {}, faces = t.ids.filter(function (id) { if (seenId[id]) return false; seenId[id] = 1; return true; }).map(function (id, i) { var ch = s.chars[id]; return '<i class="tr3f" style="--c:' + PAL[t.solo ? t.cls[1] : t.cls[i]][0] + '">' + (ch && U().charSpr ? U().charSpr(ch, 2) : '') + '</i>'; }).join('');
+    var pips = ''; for (var k = 1; k <= 4; k++) pips += '<u class="' + (k <= t.st ? 'on' : '') + '"></u>';
+    var h = '<div class="tr3hd' + (t.solo ? ' solo' : '') + '"><span class="tr3fs">' + faces + '</span><p><b>' + esc(I.title) + '</b><small>' + esc(t.cls.map(DS.trioClsName).join(' · ')) + '</small>' +
+      '<span class="tr3st"><span class="tr3pp" aria-hidden="true">' + pips + '</span><em>' + t.st + '단계</em><i>' + esc(t.solo ? '11단 ' + t.A.t + ' 혼자' : '평균 ' + (Math.floor(t.avg * 10) / 10) + '단') + '</i></span></p>' +
+      '<button class="mgq' + (TRH ? ' on' : '') + '" data-trhelp="1" aria-expanded="' + TRH + '" aria-label="쓰는 법">?</button></div>';
     h += '<p class="trfl">「' + esc(I.fl) + '」</p>';
-    var PL = DS.trioPlain(t.key, t.st), li = function (x) { return '<li>' + esc(x) + '</li>'; };
-    h += '<h4>' + esc(TT.pas) + '</h4><p class="trsm">' + (t.solo ? '11단이 나가 있으면 세 몫을 혼자 다 받아요.' : '이 셋이 함께 나가 있으면 늘 붙어요.') + '</p><ul class="help">' + I.pas.map(li).join('') + '</ul>';
-    h += '<h4>' + esc(TT.skill) + ' 「' + esc(I.name) + '」</h4><ul class="help">' +
-      '<li><b>쓰는 법</b>: 게이지가 다 차면 오른쪽 아래 둥근 단추가 빛나요. <b>눌러야</b> 나가요. 자동 전투에서도 저절로 나가지 않아요.' + (e.fin && e.fin.at === 'pick' ? ' 단추를 누른 다음, 칠 곳을 한 번 더 눌러요.' : '') + '</li>' +
-      '<li><b>순서</b>: ' + I.phases.map(function (p) { return esc(p.cn + ' 「' + p.name + '」'); }).join(' → ') + ' → ' + esc(PL.by) + '의 마무리</li>' +
-      '<li><b>마무리</b>: ' + esc(PL.fin[0]) + '</li>' + PL.fin.slice(1).map(li).join('') +
-      PL.ride.filter(function (r) { return r.on; }).map(function (r) { return '<li><b>' + r.st + '단계부터</b>: ' + esc(r.txt) + '</li>'; }).join('') +
-      '<li class="trsm">외치는 말: 「' + esc(I.shout) + '」</li></ul>';
-    if (I.next) { var nr = PL.ride.filter(function (r) { return r.st === I.next.st; })[0];
-      h += '<h4>다음 단계 (세 사람 평균 ' + I.next.need + '단)</h4><ul class="help"><li>이름이 「' + esc(I.next.name) + '」' + (jong(I.next.name) ? '이' : '가') + ' 돼요</li>' + (nr ? '<li>새로 붙는 것: ' + esc(nr.txt) + '</li>' : '') + '<li>' + esc(TT.pas) + '도 조금 세져요: ' + esc(I.next.pas.join(' / ')) + '</li></ul>'; }
+    if (TRH) h += '<div class="mghelp tr3help"><p><b>쓰는 법</b>: 게이지가 다 차면 오른쪽 아래 둥근 단추가 빛나요. <b>눌러야</b> 나가요. 자동 전투에서도 저절로 나가지 않아요.' + (e.fin && e.fin.at === 'pick' ? ' 단추를 누른 다음, 칠 곳을 한 번 더 눌러요.' : '') + '</p>' +
+      '<p>' + (t.solo ? '11단이 나가 있으면 삼합 효과 세 몫을 혼자 다 받아요.' : '삼합 효과는 이 셋이 함께 나가 있으면 늘 붙어요.') + '</p><p>세 사람의 평균 단이 오르면 단계가 올라요. 단계마다 이름이 바뀌고 효과가 더 붙어요.</p></div>';
+    h += '<h4>' + esc(TT.pas) + ' <i class="own">' + (t.solo ? '혼자 다 받아요' : '함께 나가면 늘') + '</i></h4><ul class="tr3pas">' + I.pas.map(li).join('') + '</ul>';
+    h += '<h4>' + esc(TT.skill) + ' 「' + esc(I.name) + '」</h4>' +
+      '<ol class="tr3seq">' + I.phases.map(function (p) { return '<li style="--c:' + PAL[p.cls][0] + '"><small>' + esc(p.cn) + '</small><b>' + esc(p.name) + '</b></li>'; }).join('') + '<li class="fin"><small>' + esc(PL.by) + '</small><b>마무리</b></li></ol>' +
+      '<ul class="tr3fin"><li class="hd">' + esc(PL.fin[0]) + '</li>' + PL.fin.slice(1).map(li).join('') +
+      PL.ride.filter(function (r) { return r.on; }).map(function (r) { return '<li class="ride"><i>' + r.st + '단계부터</i>' + esc(r.txt) + '</li>'; }).join('') + '</ul>' +
+      '<p class="trsm tr3sh">외치는 말: 「' + esc(I.shout) + '」</p>';
+    if (I.next) { var nr = PL.ride.filter(function (r) { return r.st === I.next.st; })[0], on = !!F.trnext;
+      h += '<button class="pfold' + (on ? ' on' : '') + '" data-pfold="trnext" aria-expanded="' + on + '"><b>다음 단계</b><small>세 사람 평균 ' + I.next.need + '단이면 「' + esc(I.next.name) + '」</small><i aria-hidden="true">' + (on ? '▾' : '▸') + '</i></button>';
+      if (on) h += '<ul class="tr3fin tr3nx">' + (nr ? '<li class="ride"><i>새로 붙어요</i>' + esc(nr.txt) + '</li>' : '') + '<li>' + esc(TT.pas) + '도 조금 세져요: ' + esc(I.next.pas.join(' / ')) + '</li></ul>'; }
     else h += '<p class="trsm">가장 높은 단계예요.</p>';
     if (I.fb) h += '<p class="trsm">이 셋은 아직 제 이름이 없어요. 처음 맞춘 호흡으로 싸워요.</p>';
     return h + '<p class="trdx"><button class="btn" data-triodex="1">' + esc(TT.dex) + ' (' + ((s.trio || []).length) + ' / 120)</button></p>';
   }, 'sub trio');
-  o.addEventListener('click', function (ev) { if (ev.target.closest('[data-triodex]')) { A('tap'); DS.trioDex(); } });
+  o.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-trhelp]')) { TRH = !TRH; A('tap'); o.draw(); return; }
+    if (ev.target.closest('[data-triodex]')) { A('tap'); DS.trioDex(); }
+  });
   return o;
 };
 DS.trioDex = function () {

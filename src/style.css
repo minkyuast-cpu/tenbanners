@@ -11,7 +11,7 @@
  color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
+html, body { height: 100%; margin: 0; }      /* 3.0.0: 어느 틀에 올려도 바깥 여백 없이 */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: var(--night); color: var(--bone); font-size: var(--fs-m); font-family: var(--f-11); line-height: 18px; font-synthesis: none; word-break: keep-all;
  overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
@@ -7370,3 +7370,80 @@ html body #app#app .twork .lgbuy { margin-top: 10px; }
 .gacha .gmain .gbtn.one .btn { width: 100%; }
 html body #app .ov.bldsh .bldlink { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
 html body #app .ov.bldsh .bldlink .tx { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+
+/* ── 3.0.0 화면 재편 2: 삼합 · 갱도 · 주간 도전 · 지도 · 현황 · 가방 · 도움말 ── */
+.ov.trio .tr3hd { --mg: #e8c070; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.ov.trio .tr3fs { display: inline-flex; }
+.ov.trio .tr3f { position: relative; display: grid; place-items: center; width: 52px; height: 52px; margin-left: -10px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 45%, #15131f), #15131f 75%); box-shadow: 0 0 0 2px var(--c), 0 0 0 4px #14110d; }
+.ov.trio .tr3f:first-child { margin-left: 0; }
+.ov.trio .tr3hd.solo .tr3f { width: 64px; height: 64px; }
+.ov.trio .tr3f canvas, .ov.trio .tr3f .spr { display: block; }
+.ov.trio .tr3hd p { display: grid; gap: 3px; margin: 0; min-width: 0; }
+.ov.trio .tr3hd p > b { font: var(--fs-l) / 1.15 var(--f-14); color: #fff3c4; }
+.ov.trio .tr3hd p > small { font-size: var(--fs-s); color: var(--mute); }
+.ov.trio .tr3st { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: 12px; }
+.ov.trio .tr3pp { display: inline-flex; gap: 3px; }
+.ov.trio .tr3pp u { width: 14px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); }
+.ov.trio .tr3pp u.on { background: #e8c070; box-shadow: 0 0 6px rgba(232, 192, 112, .6); }
+.ov.trio .tr3st em { font-style: normal; font-weight: 800; color: #ffe2a0; }
+.ov.trio .tr3st i { font-style: normal; color: var(--mute); }
+.ov.trio .tr3help { --mg: #e8c070; margin: 0 0 6px; }
+.ov.trio h4 .own { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--mute); }
+.ov.trio .tr3pas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ov.trio .tr3pas li { padding: 7px 10px; border-radius: 9px; font-size: 14px; line-height: 1.4; color: var(--bone); background: rgba(110, 170, 80, .1); box-shadow: inset 0 0 0 1px rgba(150, 200, 110, .28); }
+.ov.trio .tr3seq { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ov.trio .tr3seq li { position: relative; display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 58px; padding: 6px 4px; border-radius: 10px; text-align: center; background: color-mix(in srgb, var(--c, #e8c070) 14%, rgba(0, 0, 0, .3)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #e8c070) 55%, transparent); }
+.ov.trio .tr3seq li + li::before { content: "›"; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); color: var(--mute); font-size: 15px; }
+.ov.trio .tr3seq li small { font-size: 11px; color: var(--mute); }
+.ov.trio .tr3seq li b { font-size: 13px; line-height: 1.25; color: var(--bone); word-break: keep-all; }
+.ov.trio .tr3seq li.fin { --c: #e8c070; background: linear-gradient(180deg, rgba(232, 192, 112, .3), rgba(232, 192, 112, .1)); }
+.ov.trio .tr3seq li.fin b { color: #ffe2a0; }
+.ov.trio .tr3fin { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-radius: 10px; background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.ov.trio .tr3fin li { padding: 7px 10px; font-size: 13.5px; line-height: 1.45; color: var(--bone); border-top: 1px solid rgba(255, 255, 255, .05); }
+.ov.trio .tr3fin li:first-child { border-top: 0; }
+.ov.trio .tr3fin li.hd { color: #fff3c4; font-weight: 700; }
+.ov.trio .tr3fin li.ride i { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 8px; font: 800 11px/1.6 var(--f-ui); font-style: normal; color: #1a1206; background: #e8c070; vertical-align: 1px; }
+.ov.trio .tr3fin.tr3nx { margin-top: 6px; }
+.ov.trio .tr3sh { margin: 6px 2px 0; }
+.ov.trio .pfold > small { white-space: normal; }
+.mgq.sm { width: 26px; height: 26px; font-size: 13px; margin-left: auto; --mg: #e8c070; position: relative; }
+.mgq.sm::after { content: ""; position: absolute; inset: -9px; }
+.maplg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.maphelp { margin-top: 4px; }
+.gate-head:has(.mgq) { grid-template-columns: auto minmax(0, 1fr) auto; --mg: #e8c070; }
+.pitw .pitrule[hidden] { display: none; }
+.lt1 .bulkb { margin-left: auto; min-height: 40px; padding: 0 12px; border-radius: var(--k-r2, 8px); font-size: var(--fs-m); font-family: var(--f-11); color: var(--bone); background: var(--ink2); box-shadow: 0 0 0 1px var(--line); white-space: nowrap; }
+.lt1 .bulkb.on { color: #ffe2a0; box-shadow: 0 0 0 1px rgba(232, 192, 112, .6); }
+.result.ldet .lcmph { margin: 10px 0 4px; }
+.result.ldet .lcmph .own { display: block; margin-top: 2px; font-size: var(--fs-s); font-style: normal; font-weight: 400; color: var(--mute); letter-spacing: 0; }
+.result.ldet .llore { margin: 8px 0; }
+.onl-off.v3 { padding-top: 18px; gap: 12px; }
+.onl-off.v3 .onl-what { text-align: center; }
+.onl-off.v3 .onl-no { text-align: center; }
+.wks .pfold > small { white-space: normal; }
+.ov.trio .tr3fin { grid-template-columns: minmax(0, 1fr); }
+.ov.trio .tr3fin li { white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+
+/* ── 3.0.0 다듬기: 작은 글씨는 10px 위로, 누르는 곳은 넉넉하게 ── */
+html body #app#app #s-game .chip > em.lv { font-size: 10px; height: 14px; letter-spacing: -.02em; }
+html body #app#app #s-game .chip > em.lv i { font-size: 10px; }
+html body #app#app #s-game .chip .agc { font-size: 10px; }
+html body #app#app #s-game #bot .act > .newb { font-size: 10px; }
+html body #app#app .hk .hkh > i.hkt, html body #app#app .hk > i.hkp.num, html body #app#app .hk > i.hkp.num > b { font-size: 10px; }
+html body #app#app .fzl > small, html body #app#app .kpot > small { font-size: 10px; }
+html body #app#app .sof > small.num { font-size: 10px; }
+html body #app#app .mgq:not(.sm) { width: 36px; height: 36px; }
+html body #app#app .ck { position: relative; }
+html body #app#app .ck::before { content: ""; position: absolute; inset: -8px; }
+html body #app#app nav.phs > button { min-height: 36px; }
+html body #app#app .pplv .pph .pph1 button { min-height: 34px; }
+html body #app#app .pplv .pph > button { min-height: 36px; }
+html body #app#app .hk .hkso { min-height: 30px; line-height: 30px; border-radius: 15px; }
+.giftbtn { min-height: 36px; }
+/* 인물 줄: 가문 이름이 다 안 들어가면 잘라 쓰지 않고 문장만 남긴다 */
+html body #app#app .row.ppl.pgrid .pn .pl { flex-wrap: wrap; max-height: 18px; row-gap: 6px; }
+html body #app#app .row.ppl.pgrid .pl > span.phn { flex: 0 0 auto; overflow: visible; text-overflow: clip; }
+/* 네 글자 이름은 두 줄로 고르게 (「사공지 / 호」가 아니라 「사공 / 지호」) */
+html body #app#app #s-game .chip .cn.two b { text-wrap: balance; }
+/* 결과 창: 쉰 가주·가문원 칸을 넓혀 이름이 잘리지 않게 */
+html body #app#app .xbkl { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }

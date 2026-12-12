@@ -61,7 +61,7 @@ var TX = DS.WK_TXT = {
   week: '{m}월 {d}일 주', left: '새 도전까지 {t}', leftD: '{d}일 {h}시간', leftH: '{h}시간 {m}분', leftM: '{m}분',
   stageH: '이번 주의 싸움', waves: '물결 {n}번', limit: '제한 {t}', boss: '우두머리', mid: '가운데 보스',
   twistH: '이번 주의 비틀기',
-  ruleH: '겨루는 법',
+  ruleH: '겨루는 법', ruleSub: '모두 같은 조건, 몇 번이든 다시',
   rules: ['맹주와 출전한 가주 둘이 나선다. 모두 제 병과의 10단 10레벨, 기본 장비로 맞춘다.', '가방은 정해진 꾸러미를 쓴다. 약초 {h}, 마나초 {m}, 기운초 {e}.', '쓰러져도 잃는 것이 없다. 몇 번이든 다시 할 수 있다.', '점수는 막은 물결, 남은 시간, 선 사람, 넘치게 친 몫으로 센다.'],
   kitNo: '이번 주는 가방을 쓸 수 없다.',
   whoH: '나서는 사람',
@@ -408,10 +408,12 @@ function entryHtml() {
   html += '<p class="wkleft">' + esc(DS.wkLeft()) + '</p>';
   html += '<h5 class="wkh">' + esc(TX.twistH) + '</h5><div class="wktw">' + plan.tw.map(function (k) { return '<div class="wkt"><b>' + esc(TW[k].n) + '</b><small>' + esc(TW[k].d) + '</small></div>'; }).join('') + '</div>';
   html += '<h5 class="wkh">' + esc(TX.whoH) + '</h5><div class="wkwho">' + DS.wkIds(s).map(function (id) { var ch = s.chars[id], who = DS.bearer ? DS.bearer(s, ch, 1) : null, nm = id === +s.hero ? (s.name || DS.charName(ch)) : ((who && (who.ttl || who.n)) || DS.charName(ch)); return '<div class="wkp"><span aria-hidden="true">' + face(s, ch) + '</span><b>' + esc(nm) + '</b><small>' + esc(DS.tierName(ch.cls, DS.tierOfL(WK.L))) + '</small></div>'; }).join('') + '</div>';
-  html += '<h5 class="wkh">' + esc(TX.ruleH) + '</h5><ul class="wkrule">' + TX.rules.map(function (t, i) { return '<li>' + esc(i === 1 && DS.wkHas(plan, 'noitem') ? TX.kitNo : fillT(t, { h: WK.kit.herb, m: WK.kit.mana, e: WK.kit.endo })) + '</li>'; }).join('') + '</ul>';
   html += '<h5 class="wkh">' + esc(TX.bestH) + '</h5><p class="wkbest">' + (w && w.best ? '<b>' + esc(fillT(TX.best, { s: U.fmtN ? U.fmtN(w.best.s) : w.best.s })) + '</b> · ' + esc(fillT(TX.tries, { n: w.n })) : esc(TX.bestNone)) + (w && w.pb ? '<br><small>' + esc(fillT(TX.pb, { s: U.fmtN ? U.fmtN(w.pb) : w.pb })) + '</small>' : '') + '</p>';
   var gp = !!(w && w.got && w.got.p === key), gb = !!(w && w.got && w.got.b === key);
   html += '<h5 class="wkh">' + esc(TX.rwH) + '</h5><ul class="wkrw"><li class="' + (gp ? 'got' : '') + '">' + esc(fillT(TX.rwPart, { r: itemsTxt(WK.rw.part) })) + (gp ? '<i>' + esc(TX.got) + '</i>' : '') + '</li><li class="' + (gb ? 'got' : '') + '">' + esc(fillT(TX.rwBest, { r: itemsTxt(WK.rw.best, DS.wkGoldOf(s)) })) + (gb ? '<i>' + esc(TX.got) + '</i>' : '') + '</li></ul>';
+  var fon = !!(U.FOLD && U.FOLD.wkrule);      // 3.0.0: 겨루는 법은 접어 둔다
+  html += '<button class="pfold' + (fon ? ' on' : '') + '" data-pfold="wkrule" aria-expanded="' + fon + '"><b>' + esc(TX.ruleH) + '</b><small>' + esc(TX.ruleSub) + '</small><i aria-hidden="true">' + (fon ? '▾' : '▸') + '</i></button>';
+  if (fon) html += '<ul class="wkrule">' + TX.rules.map(function (t, i) { return '<li>' + esc(i === 1 && DS.wkHas(plan, 'noitem') ? TX.kitNo : fillT(t, { h: WK.kit.herb, m: WK.kit.mana, e: WK.kit.endo })) + '</li>'; }).join('') + '</ul>';
   html += '<h5 class="wkh">' + esc(TX.boardH) + '</h5>' + boardHtml(s, key, 8);
   return html;
 }

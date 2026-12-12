@@ -72,8 +72,8 @@ function cloudSum(d) { var r = d && d.sum && typeof d.sum === 'object' ? row('x'
 var T = {
   nope: '<p class="hint onl-no">여기서는 현황이 안 보입니다. 로그인한 상태로 열면 보입니다. 게임은 그대로 됩니다.</p>',
   // 2.6.1: 현황을 못 불러올 때 — 이 탭이 무엇을 보여 주는지와 볼 수 있는 길 (noWhat · noWhy · noBtn 새 집 열기)
-  noWhat: '현황은 다른 모험가들의 진행을 보는 곳입니다. 누가 몇 번 시나리오까지 갔는지, 지금 누가 접속해 있는지 보입니다.',
-  noWhy: '지금은 계정 없이 열려 있어 목록을 불러오지 못합니다. 새 집에서 구글로 로그인하면 현황이 보이고, 저장도 계정에 올라갑니다. 게임은 여기서도 그대로 됩니다.',
+  noWhat: '현황은 다른 모험가들의 진행을 보는 곳입니다. 누가 어디까지 갔는지, 지금 누가 들어와 있는지 보입니다.',
+  noWhy: '지금은 계정 없이 열려 있어 목록을 못 불러옵니다. 새 집에서 구글로 로그인하면 현황이 보이고 저장도 계정에 올라갑니다. 게임은 여기서도 그대로 됩니다.',
   noBtn: '새 집에서 로그인하기 ↗',
   pubNoId: '이 보기에서는 계정을 몰라 못 올립니다. 목록은 보입니다.',
   pubOff: '로그인한 상태로 열면 내 기록도 올라갑니다.',
@@ -258,7 +258,7 @@ var NOPE = T.nope;
 function offBody() {
   var btn = BE.loginHtml ? BE.loginHtml() : '', url = DS.WEB_URL || '';
   if (!btn && T.noBtn && url && BE.name !== 'firebase') btn = '<a class="btn gold wide onl-go" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T.noBtn) + '</a>';
-  return '<div class="onl-off"><div class="onl-demo" aria-hidden="true"><i></i><i></i><i></i></div><p class="onl-what">' + esc(T.noWhat) + '</p><p class="hint onl-no">' + esc(T.noWhy) + '</p>' + btn + '</div>';
+  return '<div class="onl-off v3"><p class="onl-what">' + esc(T.noWhat) + '</p>' + btn + '<p class="hint sm onl-no">' + esc(T.noWhy) + '</p></div>';      // 3.0.0: 빈 뼈대 그림을 빼고 단추를 위로
 }
 function hasLive() { return BE.onlineSet ? true : !!O.room; }
 function tabBody() {
