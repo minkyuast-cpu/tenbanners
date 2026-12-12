@@ -1207,7 +1207,7 @@ DS.openTownWork = function (parent) {
     html += '<h4 class="twh">가게</h4><div class="twgrid">';
     html += row('forge', 'sword', '대장간', '장비 강화');
     html += row('merc', 'party', '영웅관', '영웅 모집', sp ? '모집권 ' + sp : '');      // 2.7.2: 모집권 수
-    html += row('item', 'bag', '상점', '약초, 소모품');
+    html += row('item', 'bag', '잡화점', '약초, 소모품');
     html += row('church', 'scroll', '교회', '치료, 합일, 초월', AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : '');
     if (DS.openBlades) html += row('blades', 'shop_weapon', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     html += '</div><h4 class="twh">가문 일</h4><div class="twgrid">';
@@ -1824,6 +1824,7 @@ DS.showGiftMail = function (done) {
     DS.giftGold = 0; DS.giftLtk = 0; DS.giftWtk = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0, lt = DS.giftLtk || 0, wt = DS.giftWtk || 0; U.persist(); A('coin');
     var bx = o.querySelector('.giftmail'); bx.classList.add('taken');
     if (wt) { b.textContent = '위인 모집권 ' + wt + '장을 받았다'; toast('위인 모집권 +' + wt + '장 (지금 ' + (G.save.wtk || 0) + '장). 영웅관에서 쓴다', 3400); }
+    else if (lt && n) { b.textContent = '모집권 ' + n + '장, 전설 모집권 ' + lt + '장을 받았다'; toast('영웅 모집권 +' + n + '장, 전설 영웅 모집권 +' + lt + '장. 영웅관에서 쓴다', 3400); }      // 3.1.0: 둘을 함께 주는 우편
     else if (lt) { b.textContent = '전설 모집권 ' + lt + '장을 받았다'; toast('전설 영웅 모집권 +' + lt + '장 (지금 ' + (G.save.ltk || 0) + '장). 영웅관에서 쓴다', 3400); }
     else if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
     else { b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000); }
@@ -4105,6 +4106,8 @@ function renderTitle() {
   var fresh = meta.seenVer !== DS.VERSION, nv = !s && DS.Save.newerLocal ? DS.Save.newerLocal() : 0;      // 더 새 판의 저장: 읽지 않고, 덮어쓸 「새로 시작」도 내지 않는다
   // 제목 「전민 戰民」, 부제 「열 개의 깃발」. 맺음(30번)을 본 저장이면 한자가 「傳民」(전할 전)으로 바뀐다 — 싸우던 백성이 다음 대에 전하는 백성이 된다.
   var passed = DS.passedEver ? DS.passedEver(s) : !!(s && s.cleared && s.cleared[30]);      // 2.3.2: 대가 끊겨 처음부터 다시 걸어도 한 번 본 맺음은 남는다
+  var w3 = !!s && !meta.w3 && (!!meta.w3p || !meta.seenVer || vnum3(meta.seenVer) < 3001000);
+  if (w3 && !meta.w3p) meta = DS.Save.setMeta({ w3p: 1 });      // 첫 화면에서 공지를 먼저 읽어도(seenVer 가 올라가도) 맞이는 남는다      // 3.1.0: 3판을 처음 맞는 기기 (하던 판이 있을 때만) → 이어하기를 누르면 「3판 맞이」 한 번
   var arch = !s && DS.Save.archNote && DS.Save.archNote();      // r42: 처음 한 번 「새 시대가 열렸다」 (옛 저장은 보관만 한다)
   el.innerHTML = '<div class="title-top pad">' +
     '<h1 class="logo lg5" aria-label="따끄쎄이버"><span class="lg-ko" data-t="따끄쎄이버">따끄쎄이버</span></h1>' +      // 2.22.0: 제목 「따끄쎄이버」 (사용자 결정)
@@ -4114,21 +4117,87 @@ function renderTitle() {
     (nv ? '<p class="welcome warnbox"><b>' + esc(DS.NEWER_MSG) + '.</b> 이 기기의 저장은 더 최신 버전(' + nv + ')이라 읽지 않고 그대로 둡니다.</p><button class="btn gold wide" id="btnReload">새로 고침</button>' : '') +
     (!s && !nv && brokenSave() ? '<p class="welcome warnbox"><b>저장을 읽지 못했습니다.</b> 깨진 저장은 지우지 않고 따로 두었습니다. 새로 시작하면 새로 저장합니다.</p>' : '') +
     (r && !s ? '<p class="welcome"><b>회귀자로 맞이합니다.</b> 예전 기록에 따라 특전을 드립니다. 진행은 처음부터입니다.</p>' : '') +
-    (s ? '<button class="btn gold wide" id="btnCont">이어하기 <small>' + esc(s.name) + ', ' + DS.ZONES[s.zone].name + '</small></button>' : '') +
+    (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(s.name) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w3) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
-    '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span></div>' +
+    '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">3판</em></div>' +
     '<p class="title-note">저장은 이 브라우저에 남습니다.</p></div>';
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
   if (DS.titleArt) { try { DS.titleArt($('canvas', el)); } catch (x) { drawTitleArt($('canvas', el)); } } else drawTitleArt($('canvas', el)); if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm('title');
-  if (s) $('#btnCont').addEventListener('click', function () { DS.Audio.unlock(); A('ok'); G.save = s; DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm }); DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); });
+  if (s) { U.hydrate($('#btnCont')); $('#btnCont').addEventListener('click', function () {
+    DS.Audio.unlock(); A('ok'); DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm });
+    function go(notes) { G.save = s; DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); if (notes) setTimeout(function () { if (!$('.ov')) DS.openNotes(); }, 500); }
+    if (w3 && DS.welcome3) { w3 = false; DS.welcome3(s, go); } else go();
+  }); }
   var be = $('#btnEra'); if (be) be.addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNewEra(DS.Save.oldRaw(), !!s); });
   if (!nv) $('#btnNew').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); newGame(!!s, r); });
   else { $('#btnReload').addEventListener('click', function () { try { location.reload(); } catch (e) {} }); setTimeout(function () { toast(DS.NEWER_MSG, 4200); }, 300); }
   $('#btnNotes').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNotes(); });
   if (arch) DS.Save.archSeen();
-  if (fresh && (s || r || arch)) setTimeout(function () { if (!$('.ov') && !$('#s-title').hidden) DS.openNotes(); }, 500);   // 판이 바뀐 뒤 처음이면 공지를 먼저 보여 준다
+  var tin = titleIntro(el);      // 3.1.0: 첫 화면 연출 (한 번 · 움직임 줄이기면 없다) → 걸리는 시간(ms)
+  if (fresh && !w3 && (s || r || arch)) setTimeout(function () { if (!$('.ov') && !$('#s-title').hidden) DS.openNotes(); }, 500 + tin);   // 판이 바뀐 뒤 처음이면 공지를 먼저 보여 준다 (3판 맞이가 기다리면 그쪽에서 안내한다)
 }
+// ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ─────────
+function vnum3(t) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
+function tcHero(s) { var hh = s && s.chars && s.chars[s.hero]; return hh && !hh.vac && DS.CLASSES[hh.cls] ? hh : null; }
+function tcFace(s) {
+  var hh = tcHero(s), g0 = G.save, f = ''; if (!hh) return '';
+  try { G.save = s; f = charSpr(hh, 3); } catch (x) { f = ''; } G.save = g0;      // 초상은 그 저장의 장비 · 나이로 그린다 (잠깐 빌려 쓰고 되돌린다)
+  return f ? '<span class="tc-face" aria-hidden="true">' + f + '</span>' : '';
+}
+function tcMeta(s, w3) {
+  var hh = tcHero(s), L = hh ? (DS.pL ? DS.pL(hh) : Math.max(1, Math.round(+hh.L || 1))) : 0;
+  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">3판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + '</span>';
+}
+// 제목 다섯 글자가 하나씩 내려앉고 → 빛이 한 번 훑고 → 부제 · 깃발 · 단추가 차례로 올라온다. 한 번만, 아무 데나 누르면 바로 끝난다.
+//   글자 낱개는 제목을 다섯 벌 겹쳐 한 글자씩만 보이게 오려 낸 것이다 (꾸밈 규칙을 그대로 물려받는다) — 끝나면 지운다
+var titleIntroSeen = false;
+function titleIntro(el) {
+  var lg = $('.logo .lg-ko', el); if (!lg) return 0;
+  var calm = U.calm && U.calm(), h1 = lg.parentNode, n = 5, i, c, done = false, T = 2300;
+  var sh = lg.cloneNode(true); sh.className += ' lgs'; sh.setAttribute('aria-hidden', 'true'); if (!calm) h1.appendChild(sh);      // 제목 위를 가끔 훑는 빛 (첫 화면에 머무는 동안 내내)
+  if (titleIntroSeen || calm) return 0;
+  titleIntroSeen = true;
+  var box = document.createElement('span'); box.className = 'lg-drop'; box.setAttribute('aria-hidden', 'true');
+  for (i = 0; i < n; i++) {
+    c = lg.cloneNode(true); c.className += ' lgc'; c.style.setProperty('--i', i);
+    c.style.clipPath = 'inset(-45% ' + (i === n - 1 ? -25 : (n - 1 - i) * 20) + '% -45% ' + (i === 0 ? -25 : i * 20) + '%)';
+    c.style.transformOrigin = (i * 20 + 10) + '% 60%'; box.appendChild(c);
+  }
+  h1.appendChild(box); el.classList.add('tin');
+  function finish() { if (done) return; done = true; clearTimeout(tm); el.classList.remove('tin'); el.classList.add('tin-end'); if (box.parentNode) box.parentNode.removeChild(box); el.removeEventListener('pointerdown', skip, true); setTimeout(function () { el.classList.remove('tin-end'); }, 600); }
+  function skip() { finish(); }
+  var tm = setTimeout(finish, T);
+  el.addEventListener('pointerdown', skip, true);
+  return T;
+}
+DS.titleIntroReset = function () { titleIntroSeen = false; };      // 시험용
+DS.titleShow = function () { renderTitle(); U.show('s-title'); };      // 시험용: 첫 화면을 다시 그린다
+// 3판 맞이: 3판을 처음 맞는 기기에서 이어하기를 누르면 한 번. 큰 「3」 → 열 깃발 → 바뀐 것 셋 → 선물 → 「깃발을 든다」. 누르면 남은 대목이 바로 나온다.
+DS.welcome3 = function (s, done) {
+  DS.Save.setMeta({ w3: 1, seenVer: DS.VERSION });
+  var calm = U.calm && U.calm(), ks = startClasses().slice(0, 10), gift = (DS.GIFT_MAIL || []).filter(function (g) { return g.id === 'v3open'; })[0];
+  var got = gift && s && Array.isArray(s.pmail) && s.pmail.some(function (m) { return m && m.id === 'v3open'; });
+  var o = overlay('<div class="result w3' + (calm ? ' w3-all' : '') + '"><i class="w3-rays" aria-hidden="true"></i>' +
+    '<p class="eyebrow w3-eye">따끄쎄이버</p>' +
+    '<div class="w3-num" aria-hidden="true"><b>3</b><span>판</span></div>' +
+    '<h2 class="w3-h">세 번째 판이 열렸다</h2>' +
+    '<p class="w3-sub">' + esc(s && s.name || '') + ' 맹주님, 하던 판은 그대로 이어집니다.</p>' +
+    '<div class="w3-flags" aria-hidden="true">' + ks.map(function (k, i) { return '<i class="w3f" style="--c:' + (DS.FLAG[k] || '#c9a96a') + ';--i:' + i + '">' + (DS.houseCrest ? DS.houseCrest(k, 26) : '') + '</i>'; }).join('') + '</div>' +
+    '<ul class="w3-new"><li><b>마을</b><span>아래 줄에서 가게로 바로 갑니다</span></li><li><b>전투</b><span>남은 적 수와 위험을 바로 봅니다</span></li><li><b>첫 화면</b><span>열 가문의 깃발이 맞이합니다</span></li></ul>' +
+    (got ? '<p class="w3-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 28 }) : '') + '<span><b>맞이 선물이 우편으로 왔습니다</b><small>영웅 모집권 ' + (gift.tk || 0) + '장, 전설 영웅 모집권 ' + (gift.ltk || 0) + '장</small></span></p>' : '') +
+    '<div class="w3-btns"><button class="btn gold wide" data-w3go="1">깃발을 든다</button><button class="lnk" data-w3go="2">바뀐 것 모두 보기</button></div></div>', 'modal center w3ov');
+  o.classList.add('nodismiss'); U.hydrate(o);
+  var box = $('.w3', o), notes = false, t0 = performance.now(), tm = [];
+  if (!calm) { A('swell'); tm.push(setTimeout(function () { if (o.isConnected) A('level'); }, 420)); tm.push(setTimeout(function () { if (o.isConnected && !box.classList.contains('w3-all')) A('coin'); }, 3300)); tm.push(setTimeout(function () { box.classList.add('w3-all'); }, 4600)); }
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-w3go]');
+    if (!box.classList.contains('w3-all')) { if (performance.now() - t0 > 350) box.classList.add('w3-all'); return; }      // 연출 중에 누르면 남은 것이 바로 나온다 (단추는 그다음에)
+    if (!b) return; notes = b.dataset.w3go === '2'; A('ok'); o.close();
+  });
+  o.onclose = function () { tm.forEach(clearTimeout); if (done) done(notes); };
+  return o;
+};
 // ㉑ 새 시대를 연다: 옛 저장(읽기 전용)의 사람 목록에서 한 사람 → 새 판의 대장(1세, 레벨 1). 옛 지휘관이면 그 병과, 용병이면 병과를 고른다
 function oldEra() { return false; }      // r42 (2.0.0): 옛 저장에서 사람을 데려오는 길은 닫았다 — 보관만 한다 (DS.Save.archNote)
 // r12 screen: 옛 사람 목록(초상 · 이름 · 옛 자리 · 등급 눈금)을 갈래별로 → 한 사람을 고르면 아래 줄에 「이 사람으로 시작」 또는 병과 둘 → 시작. 맨 아래 「처음 사람으로」

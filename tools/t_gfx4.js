@@ -7,7 +7,7 @@ module.exports = async function (page, shot, L, X) {
   const inked = (sel) => ev((sel) => { var c = document.querySelector(sel); if (!c || c.width < 8) return 0; var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = {}, n = 0; for (var i = 0; i < d.length; i += 4 * 97) { var k = (d[i] >> 3) + ',' + (d[i + 1] >> 3) + ',' + (d[i + 2] >> 3) + ',' + (d[i + 3] > 8 ? 1 : 0); if (!seen[k]) { seen[k] = 1; n++; } } return n; }, sel);
   // ── ① 타이틀: 화면 전체가 밤 풍경 ──
   await ev(() => { try { localStorage.clear(); } catch (e) {} });
-  await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 }); await sleep(700);
+  await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 }); await sleep(2700);      // 3.1.0: 첫 화면 연출(2.3초)이 끝난 뒤에 본다
   let t = await ev(() => { var h = document.querySelector('#s-title'), c = h.querySelector('.tsc-cv'), a = h._tsc, S = a && a.scene(), r = c && c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     function hit(id) { var e = document.querySelector(id); if (!e) return null; var q = e.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { in: q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1, top: !!top && (top === e || e.contains(top)) }; }
     return { tsc: h.classList.contains('tsc'), cw: c ? c.width : 0, ch: c ? c.height : 0, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, hw: h.clientWidth, hh: h.clientHeight, dpr: dpr, slots: S ? S.slots.length : 0, on: a ? a.on() : null, old: getComputedStyle(h.querySelector('.title-art canvas')).display,

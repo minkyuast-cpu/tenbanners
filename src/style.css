@@ -2694,6 +2694,7 @@ html body #app #s-game #bot.dock #tickN { width: 20px; font-size: 12px; text-ali
   }
   html body #app #s-game #bot.dock #info { position: static; grid-row: 1; grid-column: 1 / -1; }
   html body #app #s-game #bot.dock #acts .arow.sk { grid-row: 2; grid-column: 1 / -1; }
+  html body #app #s-game #bot.dock #acts .arow.tw { grid-row: 2; grid-column: 1 / -1; }      /* 3.1.0 마을 가게 줄: 기술 줄 자리 그대로 */
   html body #app #s-game #bot.dock #acts .arow.it .act.item { grid-row: 3; }
   html body #app #s-game #bot.dock #acts .arow.it .act.item:nth-child(1) { grid-column: 1; }
   html body #app #s-game #bot.dock #acts .arow.it .act.item:nth-child(2) { grid-column: 2; }
@@ -2725,6 +2726,7 @@ html body #app #s-game #bot.dock #tickN { width: 20px; font-size: 12px; text-ali
   }
   html body #app #s-game #bot.dock #info { position: absolute; left: var(--gut-l, 12px); right: var(--gut-r, 12px); bottom: calc(100% + 2px); }
   html body #app #s-game #bot.dock #acts .arow.sk { grid-row: 1; grid-column: 1; max-width: none; flex: none; }
+  html body #app #s-game #bot.dock #acts .arow.tw { grid-row: 1; grid-column: 1; max-width: none; flex: none; }      /* 3.1.0 마을 가게 줄: 기술 줄 자리 그대로 */
   html body #app #s-game #bot.dock #acts .arow.it .act.item { grid-row: 1; scroll-snap-align: none; }
   html body #app #s-game #bot.dock #acts .arow.it .act.item:nth-child(1) { grid-column: 2; }
   html body #app #s-game #bot.dock #acts .arow.it .act.item:nth-child(2) { grid-column: 3; }
@@ -2747,7 +2749,9 @@ html body #app #s-game #bot.dock #tickN { width: 20px; font-size: 12px; text-ali
 /* r25 dock: 마을에서는 「전체 자동」이 없다 — 그 칸을 빈 칸 자국으로 남겨 속도·멈춤 자리가 움직이지 않게 */
 html body #app #s-game #bot.dock:has(#bHunt[hidden])::after { content: ""; display: block; position: static; border: 1px dashed rgba(236, 220, 186, .1); border-radius: var(--dk-r); background: rgba(0, 0, 0, .14); pointer-events: none; }
 @media (orientation: portrait), (orientation: landscape) and (min-height: 561px) { html body #app #s-game #bot.dock:has(#bHunt[hidden])::after { grid-row: 3; grid-column: 8; } }
+@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) { html body #app #s-game #bot.dock:has(#bHunt[hidden]) #bGo { grid-row: 3; grid-column: 8; } }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 @media (orientation: landscape) and (max-height: 560px) { html body #app #s-game #bot.dock:has(#bHunt[hidden])::after { grid-row: 1; grid-column: 9; } }
+@media (orientation: landscape) and (max-height: 560px) { html body #app #s-game #bot.dock:has(#bHunt[hidden]) #bGo { grid-row: 1; grid-column: 9; } }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 
 /* r26-begin */
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -3401,6 +3405,7 @@ html body #app#app#app #s-game #bot.dock #bHunt { grid-column: 5; width: auto; }
 html body #app#app#app #s-game #bot.dock #bSpeed { grid-column: 6; }
 html body #app#app#app #s-game #bot.dock #bPause { grid-column: 7; }
 html body #app#app#app #s-game #bot.dock:has(#bHunt[hidden])::after { grid-column: 5; }
+html body #app#app#app #s-game #bot.dock:has(#bHunt[hidden]) #bGo { grid-column: 5; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 @media (orientation: portrait) and (max-width: 379px) {
   html body #app#app#app #s-game #bot.dock { grid-template-columns: repeat(3, minmax(44px, 46px)) 4px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
   html body #app#app#app #s-game #bot.dock .act.item { width: 44px; height: 44px; }
@@ -3416,6 +3421,7 @@ html body #app#app#app #s-game #bot.dock:has(#bHunt[hidden])::after { grid-colum
   html body #app#app#app #s-game #bot.dock #bSpeed { grid-row: 1; grid-column: 7; }
   html body #app#app#app #s-game #bot.dock #bPause { grid-row: 1; grid-column: 8; }
   html body #app#app#app #s-game #bot.dock:has(#bHunt[hidden])::after { grid-row: 1; grid-column: 6; }
+  html body #app#app#app #s-game #bot.dock:has(#bHunt[hidden]) #bGo { grid-row: 1; grid-column: 6; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
   html body #app#app#app #s-game #bot.dock { grid-template-columns: minmax(0, 1fr) repeat(3, 44px) 4px 66px 46px 46px; }
@@ -5221,6 +5227,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.shade) #bHunt { grid-colu
 html body #app#app#app #s-game #bot.dock:has(.act.item.shade) #bSpeed { grid-column: 7; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.shade) #bPause { grid-column: 8; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 6; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden]) #bGo { grid-column: 6; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 @media (orientation: portrait) and (max-width: 379px) {
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade) { grid-template-columns: repeat(4, 44px) 4px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -5232,6 +5239,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden]
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade) #bSpeed { grid-row: 1; grid-column: 8; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade) #bPause { grid-row: 1; grid-column: 9; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden])::after { grid-row: 1; grid-column: 7; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.shade):has(#bHunt[hidden]) #bGo { grid-row: 1; grid-column: 7; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
   html body #app#app#app #s-game #bot.dock:has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(4, 44px) 4px 66px 46px 46px; }
@@ -5244,6 +5252,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bHunt { grid-column:
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bSpeed { grid-column: 7; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bPause { grid-column: 8; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden])::after { grid-column: 6; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden]) #bGo { grid-column: 6; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: repeat(5, 40px) 4px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); --dk-gap: 3px; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 40px; height: 40px; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #acts .arow.it .act.item.x4 { grid-column: 5; }
@@ -5252,6 +5261,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) 
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bSpeed { grid-column: 8; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bPause { grid-column: 9; }
 html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 7; }
+html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden]) #bGo { grid-column: 7; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 @media (orientation: portrait) and (max-width: 379px) {
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: repeat(4, 44px) 4px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: repeat(5, 38px) 3px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
@@ -5266,6 +5276,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bSpeed { grid-row: 1; grid-column: 8; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) #bPause { grid-row: 1; grid-column: 9; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden])::after { grid-row: 1; grid-column: 7; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(#bHunt[hidden]) #bGo { grid-row: 1; grid-column: 7; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) { grid-template-columns: minmax(0, 1fr) repeat(5, 38px) 3px 58px 42px 42px; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item { width: 38px; height: 38px; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #acts .arow.it .act.item.x4 { grid-column: 6; }
@@ -5274,6 +5285,7 @@ html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bSpeed { grid-column: 9; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) #bPause { grid-column: 10; }
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden])::after { grid-column: 8; }
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade):has(#bHunt[hidden]) #bGo { grid-column: 8; }      /* 3.1.0 마을 「출전」 단추: 빈 칸 자리 그대로 */
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 740px) {
   html body #app#app#app #s-game #bot.dock:has(.act.item.x4) { grid-template-columns: minmax(0, 1fr) repeat(4, 40px) 4px 62px 44px 44px; }
@@ -7447,3 +7459,153 @@ html body #app#app .row.ppl.pgrid .pl > span.phn { flex: 0 0 auto; overflow: vis
 html body #app#app #s-game .chip .cn.two b { text-wrap: balance; }
 /* 결과 창: 쉰 가주·가문원 칸을 넓혀 이름이 잘리지 않게 */
 html body #app#app .xbkl { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+
+/* ───────── 3.1.0 마을의 아래 판 ─────────
+   마을에서는 기술 줄 자리에 가게 다섯 칸, 빈 칸 자리에 금빛 「출전」 단추. 높이는 싸움 때와 같다. */
+html body #app#app #s-game #bot.dock.town #acts .arow.sk { display: none; }
+html body #app#app #s-game #bot.dock .arow.tw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: var(--dk-sk, var(--dk-h)); gap: var(--dk-gap, 4px); padding-top: 4px; margin-top: -4px; min-width: 0; }
+html body #app#app #s-game #bot.dock .twt { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 2px; min-width: 0; padding: 4px 2px 3px; border: 1px solid #000; border-radius: 10px;
+  background: linear-gradient(180deg, #3a2d1c, #241b10); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .14), inset 0 0 0 1px rgba(220, 180, 106, .22), 0 2px 0 #000; color: var(--a-bone, #ece2cc); }
+html body #app#app #s-game #bot.dock .twt .sock { display: grid; place-items: center; width: 30px; height: 26px; color: #f3d58a; filter: drop-shadow(0 1px 0 #000); }
+html body #app#app #s-game #bot.dock .twt > b { font: 700 11.5px/13px var(--f-head); letter-spacing: -.02em; white-space: nowrap; text-shadow: 0 1px 0 #000; }
+html body #app#app #s-game #bot.dock .twt:active { transform: translateY(1px); filter: brightness(1.2); }
+html body #app#app #s-game #bot.dock .twt.hot { box-shadow: inset 0 1px 0 rgba(255, 236, 190, .2), inset 0 0 0 1px rgba(246, 207, 87, .75), 0 0 10px rgba(246, 207, 87, .28), 0 2px 0 #000; }
+html body #app#app #s-game #bot.dock .twt .twtb { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); z-index: 2; max-width: calc(100% + 6px); padding: 1px 6px 2px; border-radius: 8px; font: 700 10px/12px var(--f-ui); font-style: normal; letter-spacing: -.03em; white-space: nowrap;
+  color: #2a1906; background: linear-gradient(180deg, #ffe9a8, #e0b04a); border: 1px solid #5a3f18; box-shadow: 0 1px 0 #000; pointer-events: none; }
+/* 금빛 「출전」: 목표 줄과 같은 일을 엄지 자리에서 */
+html body #app#app#app #s-game #bot.dock #bGo { width: auto; min-width: 0; padding: 3px 4px 2px; gap: 1px; align-content: center; justify-items: center; border: 1px solid #5a3f18; border-radius: 10px; color: #2a1906;
+  background: linear-gradient(180deg, #ffe9a8 0%, #f1c860 46%, #c9953a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 0 0 1px #000, 0 2px 0 #000, 0 0 12px rgba(246, 207, 87, .35); text-shadow: none; overflow: hidden; }
+html body #app#app#app #s-game #bot.dock #bGo > b { font: 800 13.5px/15px var(--f-head); letter-spacing: .02em; color: #2a1906; white-space: nowrap; }
+html body #app#app#app #s-game #bot.dock #bGo > b::after { content: " ▸"; font-size: 11px; }
+html body #app#app#app #s-game #bot.dock #bGo > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; max-height: 22px; font: 600 10px/11px var(--f-ui); letter-spacing: -.03em; color: #4a3210; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden; text-align: center; }
+html body #app#app#app #s-game #bot.dock #bGo:active { transform: translateY(1px); filter: brightness(1.08); }
+html body #app#app#app #s-game #bot.dock #bGo.scn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); animation: goShine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes goShine { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+html.calm body #app#app#app #s-game #bot.dock #bGo.scn::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { html body #app#app#app #s-game #bot.dock #bGo.scn::before { animation: none; } }
+html body #app#app#app #s-game #bot.dock:has(#bGo:not([hidden]))::after { display: none; }
+/* 마을에서는 게이지가 뜻이 없다 */
+html body #app#app #s-game #bot.dock.town #info .tick { visibility: hidden; }
+html body #app#app#app #s-game #bot.dock #bGo::after { display: none; }
+
+/* ───────── 3.1.0 전투 화면 ─────────
+   기술 단추: 게이지 · 마나 값이 그림을 덮지 않게 그림 양옆에 세로로 (왼쪽 게이지, 오른쪽 마나). NEW 표는 맨 위 가운데 */
+@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {
+  html body #app#app#app #s-game #bot.dock .arow.sk .act :is(.mpb, .tkc) { top: 13px; flex-direction: column; justify-content: center; gap: 1px; width: 19px; height: 26px; padding: 0; border: 0; border-radius: 0; background: none; font: 700 10.5px/1 var(--f-num); letter-spacing: -.04em; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act .tkc { left: 1px; right: auto; color: #f6dc9a; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act .mpb { right: 1px; left: auto; color: #a9d6ff; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act :is(.mpb, .tkc) .ic { width: 10px; height: 10px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act.nomp .mpb { background: none; border: 0; color: #ff8f80; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act .sock { width: 36px; height: 36px; margin-top: -2px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act .sock .ic { width: 21px; height: 21px; }
+  html body #app#app#app #s-game #bot .act > .newb { top: -1px; padding: 1px 5px 2px; }
+}
+/* 남은 적: 시나리오에서 오른쪽 위 */
+#foes { position: absolute; right: var(--gut-r, 10px); top: calc(var(--top-h, 120px) + 2px); z-index: 6; display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 99px; pointer-events: none;
+  background: rgba(40, 12, 16, .82); border: 1px solid rgba(255, 138, 154, .45); color: #ffd0d6; font: 600 11px/14px var(--f-ui); white-space: nowrap; }
+#foes[hidden] { display: none; }
+#foes .fi { display: grid; place-items: center; color: #ff9aa6; font-style: normal; }
+#foes b { min-width: 12px; text-align: right; font: 700 13px/14px var(--f-num); color: #fff; }
+#foes.few { background: rgba(60, 44, 12, .88); border-color: rgba(246, 207, 87, .7); color: #ffe9a8; } #foes.few .fi { color: #f6cf57; }
+#foes.tick b { animation: foeTick .35s ease-out; }
+@keyframes foeTick { 0% { transform: scale(1.7); color: #ffe9a8; } 100% { transform: scale(1); } }
+/* 위험: 맹주(조작하는 가주)의 체력이 세 할 아래면 화면 가장자리가 붉게 뛴다 */
+#s-game.peril::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; box-shadow: inset 0 0 70px 14px rgba(210, 24, 36, .55), inset 0 0 0 2px rgba(255, 90, 90, .35); animation: perilBeat 1s ease-in-out infinite; }
+@keyframes perilBeat { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+html.calm #s-game.peril::after { animation: none; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { #s-game.peril::after { animation: none; opacity: .6; } #foes.tick b { animation: none; } }
+
+/* ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ───────── */
+/* 제목 글자: 다섯 벌을 겹쳐 한 글자씩 오려 낸 것이 차례로 내려앉는다 (ui.js titleIntro) */
+#s-title .logo { position: relative; }
+#s-title .logo .lg-drop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#s-title .logo .lg-ko.lgc { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; animation: lgDrop .5s cubic-bezier(.3, .9, .3, 1) both; animation-delay: calc(.3s + var(--i) * .14s); }
+#s-title.tin .logo > .lg-ko:not(.lgs) { visibility: hidden; }
+@keyframes lgDrop {
+  0% { opacity: 0; transform: translateY(-58px) scale(2.2) rotate(-7deg); filter: blur(3px) brightness(2.4); }
+  52% { opacity: 1; transform: translateY(4px) scale(.93) rotate(0); filter: brightness(2); }
+  72% { transform: translateY(-2px) scale(1.04); filter: brightness(1.35); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+/* 제목 위를 훑는 빛: 글자 모양으로 오려 낸 흰 띠. 첫 등장 때 한 번, 그 뒤로는 가끔 */
+#s-title .logo .lg-ko.lgs { position: absolute; left: 0; top: 0; pointer-events: none; }
+#s-title .logo .lg-ko.lgs::before { display: none; }
+#s-title .logo .lg-ko.lgs::after { background: linear-gradient(104deg, transparent 43%, rgba(255, 252, 238, .95) 50%, transparent 57%) 140% 0 / 280% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; animation: lgSheen 7s ease-in-out 1.2s infinite both; }
+@keyframes lgSheen { 0% { background-position: 140% 0; } 13% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+/* 등장 차례: 밤 풍경 → 글자 → 부제 → 가문 줄 → 단추 */
+#s-title.tin .tsc-cv, #s-title.tin .title-art > canvas { animation: tinBg 1.7s ease-out both; }
+#s-title.tin .logo-sub { animation: tinSub .7s cubic-bezier(.2, .8, .3, 1) 1.15s both; }
+#s-title.tin .logo-gloss { animation: tinFade .6s ease-out 1.45s both; }
+#s-title.tin .lgxtitle { animation: tinUp .5s ease-out 1.6s both; }
+#s-title.tin .title-bottom { animation: tinUp .55s cubic-bezier(.2, .8, .3, 1) 1.7s both; pointer-events: none; }
+@keyframes tinBg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tinSub { from { opacity: 0; transform: scaleX(1.5); } to { opacity: 1; transform: none; } }
+@keyframes tinFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tinUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* 버전 옆의 「3판」 */
+.tver .t3 { font-style: normal; font-size: 11px; line-height: 16px; padding: 0 7px; border-radius: 99px; color: #17120a; background: linear-gradient(180deg, #f0d696, #c9a35c); font-weight: 700; letter-spacing: .04em; margin-left: -6px; }
+/* 이어하기 카드: 맹주 얼굴 · 이름과 있는 곳 · 단과 레벨 */
+html body #app#app #s-title #btnCont.tcont { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; text-align: left; padding: 8px 14px 8px 10px; min-height: 66px; letter-spacing: 0; }
+#btnCont.tcont .tc-face { width: 50px; height: 50px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(255, 244, 214, .5), rgba(60, 40, 14, .32) 72%); box-shadow: inset 0 0 0 1px rgba(40, 26, 8, .45), 0 1px 0 rgba(255, 244, 214, .35); }
+#btnCont.tcont .tc-face .spr, #btnCont.tcont .tc-face canvas { display: block; }
+#btnCont.tcont .tc-t { display: grid; gap: 2px; min-width: 0; }
+#btnCont.tcont .tc-t b { font-size: 17px; line-height: 22px; letter-spacing: .1em; }
+#btnCont.tcont .tc-t small { display: block; font-size: 12px; line-height: 16px; opacity: .82; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+#btnCont.tcont .tc-m { display: grid; gap: 4px; justify-items: end; }
+#btnCont.tcont .tc-m i { font-style: normal; font-size: 12px; line-height: 18px; padding: 0 8px; border-radius: 99px; background: rgba(20, 14, 6, .2); box-shadow: inset 0 0 0 1px rgba(20, 14, 6, .28); white-space: nowrap; font-weight: 700; }
+#btnCont.tcont .tc-new { font-style: normal; font-size: 11px; line-height: 17px; padding: 0 8px; border-radius: 99px; color: #fff4d6; background: #8c2f2a; box-shadow: 0 0 0 1px rgba(255, 230, 190, .5), 0 0 10px rgba(255, 120, 90, .5); white-space: nowrap; font-weight: 700; animation: tcNew 1.6s ease-in-out infinite; }
+@keyframes tcNew { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } }
+#btnCont.tcont:not(:has(.tc-face)) { grid-template-columns: minmax(0, 1fr) auto; padding-left: 16px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app #s-title #btnCont.tcont { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+  #btnCont.tcont .tc-face { width: 42px; height: 42px; }
+}
+/* 3판 맞이 (ui.js DS.welcome3): 어두운 판 위에 큰 「3」 → 제목 → 열 깃발 → 바뀐 것 셋 → 선물 → 단추 */
+.ov.w3ov { background: radial-gradient(90% 60% at 50% 30%, rgba(74, 52, 20, .55), rgba(6, 5, 10, .97) 70%), #06050a; padding: 0; }
+.ov.w3ov .sheet { background: none; border: 0; box-shadow: none; max-width: 440px; width: 100%; max-height: 100%; animation: none; }
+.result.w3 { position: relative; gap: 8px; padding: 22px 20px 20px; overflow-x: hidden; }
+.w3 > * { position: relative; z-index: 1; }
+.w3 .w3-rays { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; animation: w3In .9s ease-out .25s both; }
+.w3 .w3-rays::before { content: ""; position: absolute; left: 50%; top: 96px; width: 620px; height: 620px; margin: -310px 0 0 -310px; border-radius: 50%; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 220, 150, .2) 0deg 6deg, transparent 6deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, .5) 34%, transparent 66%); mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, .5) 34%, transparent 66%); animation: w3Spin 40s linear infinite; }
+.w3 .w3-eye { letter-spacing: .3em; color: #cdbf9f; animation: w3In .5s ease-out .1s both; }
+.w3 .w3-num { display: flex; align-items: baseline; justify-content: center; gap: 4px; height: 118px; margin: -4px 0 -2px; animation: w3Stamp .62s cubic-bezier(.2, 1.1, .3, 1) .4s both; }
+.w3 .w3-num b { font-family: var(--f-title, serif); font-size: 124px; line-height: 118px; font-weight: 700; background: linear-gradient(180deg, #fff3cf 0%, #f0cf86 38%, #b98a45 72%, #6f5127 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #2a1a08) drop-shadow(0 0 26px rgba(240, 190, 100, .55)); }
+.w3 .w3-num span { font-family: var(--f-title, serif); font-size: 34px; line-height: 40px; font-weight: 700; color: #f0d696; text-shadow: 0 2px 0 #2a1a08, 0 0 14px rgba(240, 190, 100, .5); }
+.w3 .w3-h { margin: 0; font-size: 22px; line-height: 30px; color: #f6e7c0; letter-spacing: .04em; animation: w3Up .5s ease-out 1s both; }
+.w3 .w3-sub { margin: 0; font-size: 13px; line-height: 19px; color: #cdbf9f; animation: w3Up .5s ease-out 1.2s both; word-break: keep-all; }
+.w3 .w3-flags { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 380px; height: 58px; margin: 8px 0 4px; align-items: start; }
+.w3 .w3f { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 5px; height: 52px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); transform-origin: 50% 0; animation: w3Flag .55s cubic-bezier(.2, 1, .3, 1) both, w3Wave 3.2s ease-in-out infinite; animation-delay: calc(1.5s + var(--i) * .07s), calc(2.2s + var(--i) * .18s); }
+.w3 .w3f > * { display: block; max-width: 100%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
+.w3 .w3-new { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; width: 100%; max-width: 380px; }
+.w3 .w3-new li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 240, 210, .06); box-shadow: inset 0 0 0 1px rgba(236, 200, 124, .22); text-align: left; animation: w3Side .45s ease-out both; }
+.w3 .w3-new li:nth-child(1) { animation-delay: 2.3s; } .w3 .w3-new li:nth-child(2) { animation-delay: 2.55s; } .w3 .w3-new li:nth-child(3) { animation-delay: 2.8s; }
+.w3 .w3-new b { color: #f0d696; font-size: 14px; line-height: 20px; }
+.w3 .w3-new span { color: #e9dfc8; font-size: 13px; line-height: 19px; word-break: keep-all; }
+.w3 .w3-gift { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 4px 0 0; padding: 8px 14px; width: 100%; max-width: 380px; border-radius: 10px; text-align: left; background: rgba(224, 192, 136, .14); box-shadow: inset 0 0 0 1px #e0c088, 0 0 18px rgba(240, 182, 74, .25); animation: w3Stamp .5s cubic-bezier(.2, 1.1, .3, 1) 3.3s both; }
+.w3 .w3-gift span { display: grid; gap: 1px; } .w3 .w3-gift b { color: #ffe2a0; font-size: 14px; line-height: 20px; } .w3 .w3-gift small { color: #e9dfc8; font-size: 12px; line-height: 17px; }
+.w3 .w3-btns { display: grid; gap: 4px; width: 100%; max-width: 380px; margin-top: 8px; justify-items: center; animation: w3Up .5s ease-out 3.9s both; }
+.w3 .w3-btns .btn { min-height: 50px; font-size: var(--fs-l); letter-spacing: .1em; }
+.w3 .w3-btns .lnk { min-height: 40px; padding: 0 14px; color: #cdbf9f; }
+.w3:not(.w3-all) .w3-btns { pointer-events: none; }
+.w3.w3-all > *, .w3.w3-all .w3f, .w3.w3-all .w3-new li { animation: none; }
+@keyframes w3In { from { opacity: 0; } to { opacity: var(--o, 1); } }
+@keyframes w3Up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes w3Side { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes w3Stamp { 0% { opacity: 0; transform: scale(2.6); filter: blur(4px); } 60% { opacity: 1; transform: scale(.94); filter: none; } 100% { opacity: 1; transform: none; } }
+@keyframes w3Flag { from { opacity: 0; transform: translateY(-30px) scaleY(.2); } to { opacity: 1; transform: none; } }
+@keyframes w3Wave { 0%, 100% { transform: none; } 50% { transform: skewX(-4deg) scaleY(1.03); } }
+@keyframes w3Spin { to { transform: rotate(360deg); } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .ov.w3ov .sheet { max-width: 760px; }
+  .result.w3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); column-gap: 18px; padding: 10px 18px; align-items: center; gap: 4px 18px; }
+  .w3 .w3-eye, .w3 .w3-num, .w3 .w3-h, .w3 .w3-sub, .w3 .w3-flags { grid-column: 1; }
+  .w3 .w3-new, .w3 .w3-gift, .w3 .w3-btns { grid-column: 2; }
+  .w3 .w3-new { grid-row: 1 / span 3; align-self: end; } .w3 .w3-gift { grid-row: 4; } .w3 .w3-btns { grid-row: 5; }
+  .w3 .w3-num { height: 84px; } .w3 .w3-num b { font-size: 88px; line-height: 84px; } .w3 .w3-num span { font-size: 26px; }
+  .w3 .w3-rays::before { left: 24%; top: 50%; }
+  .w3 .w3-flags { height: 44px; margin: 4px 0 0; } .w3 .w3f { height: 40px; }
+  .w3 .w3-btns .btn { min-height: 44px; }
+}
+html.calm #s-title .logo .lg-ko.lgs, html.calm .w3 .w3-rays::before, html.calm #btnCont.tcont .tc-new { animation: none; }
+@media (prefers-reduced-motion: reduce) { #s-title .logo .lg-ko.lgs::after, .w3 .w3-rays::before, .w3 .w3f, #btnCont.tcont .tc-new { animation: none; } }

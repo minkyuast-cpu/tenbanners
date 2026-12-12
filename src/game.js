@@ -1462,10 +1462,39 @@ function skFresh(me) {
   if (was) me.skills.forEach(function (id) { if (was.indexOf(id) < 0 && SK[id] && !SK[id].ult) { nw[id] = now; got = true; } });
   G.skSeen[key] = me.skills.slice();
   for (k in nw) if (now - nw[k] > 45000 || me.skills.indexOf(k) < 0) delete nw[k];
-  if (got) { A('ready'); var sv = G.save; setTimeout(function () { var b = $('#acts .act.isnew'); if (!b) return; if (!sv.seen.skNew && !G.quiet) { sv.seen.skNew = 1; coach(b, '새 기술. 눌러서 쓴다', { ms: 5000 }); } }, 350); }
+  if (got) { A('ready'); var sv = G.save; setTimeout(function () { var b = $('#acts .act.isnew'); if (!b || b.offsetParent === null) return; if (!sv.seen.skNew && !G.quiet) { sv.seen.skNew = 1; coach(b, '새 기술. 눌러서 쓴다', { ms: 5000 }); } }, 350); }
   return nw;
 }
 DS.nextSkill = nextSkill;
+// 3.1.0 마을의 아래 판: 싸울 일이 없는 마을에서는 기술 대신 가게 다섯 칸과 금빛 「출전」 단추. 높이는 그대로 (지도가 튀지 않는다)
+function townDock() { return !!(G.zone && G.zone.town && !G.scn && !G.stand && !G.ending); }
+DS.townDock = townDock;
+function dockMode(on) { var bt = $('#bot'); if (bt && bt.classList.contains('town') !== !!on) bt.classList.toggle('town', !!on); }
+function townBadges(s) {
+  var sp = (s.tickets || 0) + (s.ltk || 0) + (s.wtk || 0), FP = null, AP = null, bl = 0;
+  try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
+  var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
+  var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
+  return { merc: sp ? '모집권 ' + sp : '', church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', more: bl === 1 ? '칼무덤' : '' };
+}
+DS.townBadges = townBadges;
+var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['more', 'house', '마을 일']];
+function townRow() {
+  var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="가게 바로 가기"></div>');
+  TOWN_TILES.forEach(function (t) {
+    var b = h('<button class="twt' + (bd[t[0]] ? ' hot' : '') + '" data-twd="' + t[0] + '" aria-label="' + esc(t[2] + (bd[t[0]] ? ', ' + bd[t[0]] : '')) + '"><span class="sock">' + icon(t[1], 22) + '</span><b>' + esc(t[2]) + '</b>' + (bd[t[0]] ? '<em class="twtb">' + esc(bd[t[0]]) + '</em>' : '') + '</button>');
+    b.addEventListener('click', function () {
+      DS.Audio.unlock();
+      if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
+      A('tap'); cancelAim();
+      if (t[0] === 'more') DS.openTownWork(); else { DS.openShop(t[0]); if (t[0] === 'merc' && !G.mercSeen) { G.mercSeen = true; updateQuest(); } }
+    });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    row.appendChild(b);
+  });
+  G.twSig = JSON.stringify(bd);
+  return row;
+}
 function renderActs() {
   var box = $('#acts'), me = G.sim && G.sim.byId[G.sel]; if (!box) return; box.innerHTML = ''; G.actEls = [];
   // r25 dock: 기술 줄은 늘 자리를 잡는다(기술이 없으면 「기술 없음」 빈 칸) — 마을·필드·싸움에서 아래 띠 높이가 같아 지도가 튀지 않는다
@@ -1473,6 +1502,8 @@ function renderActs() {
   G.ultSig = ultSig();
   var nx = me ? nextSkill(me) : null;      // 2.6: 빈 기술 줄에는 다음에 배울 기술을 흐리게 보여 준다 (「기술 없음」 빈 상자 대신)
   if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b>다음 기술 「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
+  var twn = townDock(); dockMode(twn);      // 3.1.0: 마을에서는 기술 줄 자리에 가게 줄 (기술 줄은 감춘다 — style.css #bot.town)
+  if (twn) box.appendChild(townRow());
   if (!me) return;
   var fresh = skFresh(me);
   if (n) {
@@ -1659,6 +1690,22 @@ function updateActs() {
   }
   if (itemPlan().sig !== G.itemSig || ultSig() !== G.ultSig) renderActs();      // r36: 맹주가 필살기를 고르거나 쓰러지면 금테 칸도 다시      // 새 소모품을 줍거나 다 쓰거나, 싸움이 붙고 끝나면 버튼 줄을 다시 짠다
 }
+// 3.1.0 전투 화면: 시나리오에서는 오른쪽 위에 지금 서 있는 적의 수, 맹주(또는 조작하는 가주)의 체력이 세 할 아래면 화면 가장자리가 붉게 뛴다
+function battleHud() {
+  var sg = $('#s-game'), sim = G.sim; if (!sg || !sim) return;
+  var fe = $('#foes'); if (!fe) { fe = h('<div id="foes" hidden><i class="fi" aria-hidden="true">' + icon('skull', 12) + '</i><span>적</span><b class="num">0</b></div>'); sg.appendChild(fe); }
+  var n = 0; if (G.scn && !G.ending && !G.hold) sim.units.forEach(function (u) { if (u.side === 'enemy' && !u.dead) n++; });
+  if (fe.hidden === (n > 0)) fe.hidden = !(n > 0);
+  if (n > 0 && fe._n !== n) { var was = fe._n; fe._n = n; $('b', fe).textContent = n; fe.classList.toggle('few', n <= 3); fe.setAttribute('aria-label', '남은 적 ' + n); if (was > n && !calm()) { fe.classList.remove('tick'); void fe.offsetWidth; fe.classList.add('tick'); } }
+  if (!(n > 0)) fe._n = 0;
+  var pr = false; if (sim.combat && !townDock() && !G.ending) [heroU(), sim.byId[G.sel]].forEach(function (u) { if (u && !u.dead && u.side === 'ally' && u.mhp > 0 && u.hp / u.mhp <= 0.3) pr = true; });
+  if (sg.classList.contains('peril') !== pr) sg.classList.toggle('peril', pr);
+}
+DS.battleHud = battleHud;
+function townSync() {      // 3.1.0: 마을 ↔ 들판 · 싸움이 바뀌었거나 알림 딱지가 달라졌으면 아래 판을 다시 그린다
+  var twOn = townDock(), btEl = $('#bot'); if (!btEl || !G.save) return;
+  if (btEl.classList.contains('town') !== twOn || (twOn && G.twSig !== JSON.stringify(townBadges(G.save)))) { renderActs(); updateQuest(); }
+}
 function renderSys() {
   var me = G.sim && G.sim.byId[G.sel], sv = G.save; if (!sv) return;
   // r20 house: 왼쪽 묶음(#selSeg) = 고른 가문 하나(문장 + 조작 자동/수동 + 가문원 돌격/호위), 오른쪽 = 부대 전체(전체 자동 켜짐/꺼짐 · 속도 · 멈춤). 글자는 「지금 상태」를 쓴다
@@ -1679,6 +1726,7 @@ function renderSys() {
     if (!me && selPopOn()) selPop(false);
   }
   $('#bHunt').classList.toggle('on', !!G.sim.hunt); $('#bHunt').hidden = !!(G.zone && G.zone.town && !G.scn);
+  townSync();
   $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; $('#bHunt').setAttribute('aria-label', (G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
   var spd = DS.spdOf(sv.opt.speed), bsp = $('#bSpeed'); $('#bSpeed b').textContent = spd + '배속'; bsp.dataset.s = DS.SPEEDS.indexOf(spd) + 1;      // r36: 그림 ▶ ▶▶ ▶▶▶ = 1 · 1.5 · 2배속
   bsp.classList.toggle('on', spd > 1); bsp.setAttribute('aria-label', '속도 ' + spd + '배');      // r26: 아이콘이 ▶ ▶▶ ▶▶▶ 로 바뀐다
@@ -1708,6 +1756,8 @@ function mercDots() {
 }
 function updateHud(now) {
   var sim = G.sim, sv = G.save, id, c, u, i, dz = sim.dz && sim.dz.ally;
+  if (now - (G.twT || 0) > 700) { G.twT = now; townSync(); }
+  if (now - (G.bhT || 0) > 250) { G.bhT = now; battleHud(); }      // 3.1.0: 남은 적 수 · 위험할 때 화면 가장자리      // 3.1.0: 마을 아래 판의 알림 딱지 (모집권을 쓰고 나오면 숫자가 준다)
   for (id in G.chipEls) {
     c = G.chipEls[id]; u = sim.byId[id];
     if (!u || u.dead) { c.el.classList.add('down'); c.el.classList.remove('danger'); continue; }
@@ -1787,6 +1837,7 @@ function updateQuest() {
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
   var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
   var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
+  var goScn = null;      // 3.1.0: 안내가 가리키는 시나리오 (마을 아래 판의 「출전」 단추)
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
@@ -1804,7 +1855,7 @@ function updateQuest() {
     text = '빈 가문 ' + slots + '곳, 영웅관'; guide = z.pois.filter(function (p) { return p.kind === 'merc'; })[0];
   }
   else if (pin) {      // 2.14.0: 지도에서 고른 목표 — 「다음」 대신 그 판으로 안내한다
-    text = '목표: ' + pin.id + '. ' + pin.name;
+    text = '목표: ' + pin.id + '. ' + pin.name; goScn = pin;
     if (z.id === pin.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(pin.id) >= 0; })[0]; if (DS.partyL(sv) < recL(pin)) text += ', 권장 ' + lvText(recL(pin)); near = nearPoi(guide); }
     else { var pto = DS.routeExit(z.id, pin.zone); guide = z.pois.filter(function (p) { return p.t === 'exit' && p.to === pto; })[0]; if (guide) text += ', ' + DS.ZONES[pto].name + ' 쪽'; dest = { zone: pin.zone, pick: function (p) { return p.t === 'gate' && p.ids.indexOf(pin.id) >= 0; } }; }
   }
@@ -1836,6 +1887,7 @@ function updateQuest() {
   }
   else {
     text = (n.gen ? n.gen + '대째, ' : '') + '다음: ' + n.id + '. ' + n.name;      // endgame: 장 시나리오면 세대를 붙인다
+    goScn = n;
     if (z.id === n.zone) { guide = z.pois.filter(function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; })[0]; if (DS.partyL(sv) < recL(n)) text += ', 권장 ' + lvText(recL(n)); near = nearPoi(guide); }      // 그 들판에서 권장에 못 미치면 함께 보여 준다 · 입구 바로 앞이면 「길 안내」 대신 「입장」
     else { var to = DS.routeExit(z.id, n.zone); guide = z.pois.filter(function (p) { return p.t === 'exit' && p.to === to; })[0]; if (guide) text += ', ' + DS.ZONES[to].name + ' 쪽'; dest = { zone: n.zone, pick: function (p) { return p.t === 'gate' && p.ids.indexOf(n.id) >= 0; } }; }
   }
@@ -1847,6 +1899,15 @@ function updateQuest() {
   if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
   el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
+  // 3.1.0: 마을 아래 판의 금빛 단추 — 목표 줄과 같은 일을 엄지 자리에서 한다. 시나리오로 가는 길이면 「출전」, 아니면 목표 줄의 단추 글 그대로
+  var go = $('#bGo');
+  if (go) {
+    var act = retreat || quit ? '' : hall ? '영웅관' : near ? '입장' : (wp || guide) && goScn ? '출전' : (wp || guide) && gz ? '사냥터' : wp ? '바로 가기' : guide ? '길 안내' : huntGo ? '자동 사냥' : menu ? '부대' : '';
+    var on = townDock() && !!act, sub = goScn && (near || wp || guide) ? goScn.id + '. ' + goScn.name : hall ? '모집권 ' + (sv.tickets || 0) + '장' : gz ? DS.ZONES[gz.zone].name + (gz.low ? ', ' + lvText(gz.rec) + '까지' : '') : text.replace(/^(다음|목표|수배): /, '');
+    if (go.hidden === on) go.hidden = !on;
+    if (on) { var gb = $('b', go), gs = $('small', go); if (gb.textContent !== act) gb.textContent = act; if (gs.textContent !== sub) gs.textContent = sub; go.setAttribute('aria-label', act + ': ' + sub); go.classList.toggle('scn', act === '출전' || act === '입장'); }
+    dockMode(townDock());
+  }
   el.classList.toggle('stdq', !!(G.stand || (G.scn && G.scn.pit && G.pitRun)));
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
@@ -2810,6 +2871,7 @@ DS.startGame = function () {
       var me = G.sim.byId[G.sel]; if (!me) return;
       me.auto = !me.auto; G.save.chars[me.ch].manual = !me.auto; A('tap'); renderSys();      // r27 ux: 뜻은 판의 단추 아래 한 줄에 (토스트 없음)
     });
+    $('#bGo').addEventListener('click', function () { DS.Audio.unlock(); if (!townDock()) return; questGo(); });      // 3.1.0: 마을 아래 판의 「출전」 = 목표 줄을 누른 것과 같다
     $('#bHunt').addEventListener('click', function () {
       G.sim.hunt = !G.sim.hunt; G.save.opt.hunt = G.sim.hunt; A('tap'); renderSys(); if (!G.sim.hunt && !G.sim.combat) setTimeout(flushPromos, 300);      // 미뤄 둔 승급 창
       if (G.sim.hunt) G.sim.cmds().forEach(function (c) { c.auto = true; G.save.chars[c.ch].manual = false; });

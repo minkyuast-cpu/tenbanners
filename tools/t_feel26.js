@@ -96,6 +96,7 @@ module.exports = async function (page, shot, L, env) {
 
   // ── ④ 다음 기술 · NEW · 승급 ──
   await L.edit(page, function () { var h = s.chars[s.hero]; h.ps.L = 3; h.ps.exp = 0; DS.pSync(s); });
+  await ev(() => { DS.G.quiet = true; DS.enterZone('dawn'); }); await sleep(900);      // 3.1.0: 마을에서는 아래 줄이 가게 칸이다. 기술 줄은 들판에서 본다
   await ev(() => { DS.G.quiet = true; DS.renderActs(); }); await sleep(250);
   c = await ev(() => { var e = document.querySelector('#acts .sknone.f26nx'); if (!e) return null; var u = e.querySelector('.nxbar u'), r = e.getBoundingClientRect(); return { t: e.innerText.replace(/\n/g, ' | '), bar: u.getBoundingClientRect().width / e.querySelector('.nxbar').getBoundingClientRect().width, icon: !!e.querySelector('.nxi svg'), w: r.width, row: document.querySelector('#acts .arow.sk').getBoundingClientRect().width }; });
   A(c && /다음 기술 「방패 치기」 · 2단에 배운다/.test(c.t) && /Lv 3\/10/.test(c.t) && c.icon && Math.abs(c.bar - 0.2) < 0.03 && c.w > c.row - 4, 'empty skill bar shows what comes next: ' + (c && c.t) + ' (bar ' + (c && Math.round(c.bar * 100)) + '%)');
@@ -110,6 +111,7 @@ module.exports = async function (page, shot, L, env) {
   await ev(() => { DS.G.quiet = true; var co = document.querySelector('.coach'); if (co) co.remove(); });
   await page.click('#acts .act.isnew'); await sleep(200);
   A(await ev(() => !document.querySelector('#acts .act.isnew') && !document.querySelector('#acts .newb')), 'the badge is gone once the skill is tapped');
+  await ev(() => { DS.G.quiet = true; DS.G.aim = null; DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(900);
   await ev(() => { DS.G.aim = null; try { DS.ui.closeAll(); } catch (e) {} });
   // 승급 창
   await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; DS.G.promos.length = 0; DS.showPromo({ id: h.id, from: 1, to: 2, cls: h.cls }, null); });
