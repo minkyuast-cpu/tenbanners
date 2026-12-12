@@ -11,7 +11,7 @@ module.exports = async function (page, shot, L) {
     return { tin: t.classList.contains('tin'), lgc: t.querySelectorAll('.logo .lg-ko.lgc').length, lgs: t.querySelectorAll('.logo .lg-ko.lgs').length, first: t.querySelector('.logo .lg-ko').textContent, hitBtn: !!(hit && hit.closest('#btnNew')), t3: (t.querySelector('.tver .t3') || {}).textContent, ver: t.querySelector('.tver .num').textContent, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('title_intro');
   A(c.tin && c.lgc === 5 && c.lgs === 1 && c.first === '따끄쎄이버' && !c.hitBtn, 'title intro: five letter layers drop in, buttons cannot be pressed meanwhile ' + JSON.stringify(c));
-  A(c.t3 === '3판' && /^v\d+\.\d+\.\d+$/.test(c.ver) && c.sw <= c.vw, 'the title shows the 「3판」 mark beside the version, no sideways scroll ' + JSON.stringify(c));
+  A(c.t3 === '4판' && /^v\d+\.\d+\.\d+$/.test(c.ver) && c.sw <= c.vw, 'the title shows the 「3판」 mark beside the version, no sideways scroll ' + JSON.stringify(c));
   await page.mouse.click(195, 420); await sleep(200);
   c = await ev(() => { var t = document.querySelector('#s-title'), b = document.querySelector('#btnNew'), r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { tin: t.classList.contains('tin'), lgc: t.querySelectorAll('.logo .lg-ko.lgc').length, hitBtn: !!(hit && hit.closest('#btnNew')), ov: !!document.querySelector('.ov'), vis: getComputedStyle(t.querySelector('.logo .lg-ko')).visibility }; });
@@ -71,7 +71,7 @@ module.exports = async function (page, shot, L) {
   // ── 이어하기 카드 · 3판 맞이 (3판을 처음 맞는 기기) ──
   await ev(() => { var g = DS.G; g.quiet = true; DS.ui.closeAll(); if (g.scn && DS.quitScenario) { try { DS.quitScenario(); } catch (x) {} } });
   await ev(() => { var s = DS.G.save; DS.G.scn = null; DS.G.ending = null; DS.enterZone('haemil'); }); await sleep(1200); await L.closeAll(page);
-  await ev(() => { var s = DS.G.save; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2140', 'wi2210']); s.pmail = (s.pmail || []).filter(function (m) { return m.id === 'v3open'; }); DS.ui.persist(); DS.Save.setMeta({ seenVer: '3.0.0', w3: 0 }); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleIntroReset(); DS.titleShow(); });
+  await ev(() => { var s = DS.G.save; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2140', 'wi2210', 'v4open']); s.pmail = (s.pmail || []).filter(function (m) { return m.id === 'v3open'; }); DS.ui.persist(); DS.Save.setMeta({ seenVer: '3.0.0', w3: 0, w4: 1 }); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleIntroReset(); DS.titleShow(); });
   await sleep(3300);
   c = await ev(() => { var b = document.querySelector('#btnCont'), r = b.getBoundingClientRect(), f = b.querySelector('.tc-face'), fr = f && f.getBoundingClientRect(); return { card: b.classList.contains('tcont'), face: !!(f && f.querySelector('canvas, .spr') && fr.width >= 40), t: b.innerText.replace(/\s+/g, ' '), nw: !!b.querySelector('.tc-new'), h: Math.round(r.height), ov: !!document.querySelector('.ov'), tin: document.querySelector('#s-title').classList.contains('tin'), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('title_card');
@@ -114,7 +114,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var b = document.querySelector('#bot'), tw = [].slice.call(document.querySelectorAll('#acts .arow.tw .twt')), go = document.querySelector('#bGo'), r = go.getBoundingClientRect(); return { town: b.classList.contains('town'), n: tw.length, minW: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().width; })), minH: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().height; })), go: !go.hidden, goIn: r.right <= innerWidth && r.bottom <= innerHeight, sw: document.documentElement.scrollWidth, vw: innerWidth, sh: document.documentElement.scrollHeight, vh: innerHeight }; });
   await shot('town_dock_land');
   A(c.town && c.n === 5 && c.minW >= 56 && c.minH >= 40 && c.go && c.goIn && c.sw <= c.vw, 'landscape town dock: five tiles and 「출전」 fit ' + JSON.stringify(c));
-  await ev(() => { var s = DS.G.save; s.gotMail = (s.gotMail || []).filter(function (x) { return x !== 'v3open'; }); s.pmail = [{ id: 'v3open', t: '', b: '', tk: 30, ltk: 3 }]; DS.Save.setMeta({ seenVer: '3.0.0', w3: 0 }); DS.ui.persist(); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleShow(); }); await sleep(500);
+  await ev(() => { var s = DS.G.save; s.gotMail = (s.gotMail || []).filter(function (x) { return x !== 'v3open'; }); s.pmail = [{ id: 'v3open', t: '', b: '', tk: 30, ltk: 3 }]; DS.Save.setMeta({ seenVer: '3.0.0', w3: 0, w4: 1 }); DS.ui.persist(); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleShow(); }); await sleep(500);
   await page.click('#btnCont'); await sleep(400); await page.mouse.click(420, 120); await sleep(300);
   c = await ev(() => { var w = document.querySelector('.ov .w3'); if (!w) return null; var b = w.querySelector('[data-w3go="1"]').getBoundingClientRect(); return { fit: w.scrollHeight <= w.clientHeight + 1, gift: !!w.querySelector('.w3-gift'), btnIn: b.bottom <= innerHeight && b.top >= 0, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('welcome3_land');

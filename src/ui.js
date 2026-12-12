@@ -2593,6 +2593,7 @@ function tabHelp() {
     ['전투', 0, [
       '<b>행동 게이지</b>가 차야 움직이고 공격한다. 한 칸 이동에 약 12, 공격에 40이 든다. 아래 정보 줄 오른쪽 모래시계가 지금 고른 가문의 게이지다.',
       '<b>기술은 게이지를 쓰지 않는다.</b> 마나만 들고, 한 번 쓰면 몇 초 뒤에 다시 쓸 수 있다. 남은 초는 단추 그림 위에 뜬다. 마나초는 한 번 쓰면 부대 모두 ' + ((DS.MANA_POT || {}).cd || 30) + '초 동안 못 쓴다.',
+      '<b>어스름의 거래</b>: 갱도에서 세 층을 깰 때마다 카드 석 장 가운데 한 장을 받는다. 그 갱도가 끝날 때까지 힘이 쌓인다. 받을 때마다 적도 조금 세지고 층 골드가 10% 는다.',
       '<b>연계</b>: 한 가주의 기술이 맞은 적에게 3초 안에 다른 가주의 기술이 맞으면 20% 더 아프다. 셋째 가주까지 이으면 40%. 기술 단추가 빛나며 「연계 기회」 가 뜰 때 쓰면 된다.',
       '<b>작전 카드</b>: 시나리오 입장 창에서 세 장 가운데 하나를 고를 수 있다. 「작전」은 얻는 것과 잃는 것이 함께 있고, 「내기」는 적이 세지는 대신 이기면 골드를 더 받는다. 안 골라도 된다.',
       '<b>행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다.</b> 싸움이 끝나도 비워지지 않고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
@@ -4113,6 +4114,8 @@ function renderTitle() {
   var passed = DS.passedEver ? DS.passedEver(s) : !!(s && s.cleared && s.cleared[30]);      // 2.3.2: 대가 끊겨 처음부터 다시 걸어도 한 번 본 맺음은 남는다
   var w3 = !!s && !meta.w3 && (!!meta.w3p || !meta.seenVer || vnum3(meta.seenVer) < 3001000);
   if (w3 && !meta.w3p) meta = DS.Save.setMeta({ w3p: 1 });      // 첫 화면에서 공지를 먼저 읽어도(seenVer 가 올라가도) 맞이는 남는다      // 3.1.0: 3판을 처음 맞는 기기 (하던 판이 있을 때만) → 이어하기를 누르면 「3판 맞이」 한 번
+  var w4 = !!s && !meta.w4 && (!!meta.w4p || !meta.seenVer || vnum3(meta.seenVer) < 4000000);      // 4.0.0: 4판을 처음 맞는 기기 → 「4판 맞이」 한 번 (welcome4.js). 3판 맞이가 남아 있어도 이것 하나만
+  if (w4 && !meta.w4p) meta = DS.Save.setMeta({ w4p: 1 });
   var arch = !s && DS.Save.archNote && DS.Save.archNote();      // r42: 처음 한 번 「새 시대가 열렸다」 (옛 저장은 보관만 한다)
   el.innerHTML = '<div class="title-top pad">' +
     '<h1 class="logo lg5" aria-label="따끄쎄이버"><span class="lg-ko" data-t="따끄쎄이버">따끄쎄이버</span></h1>' +      // 2.22.0: 제목 「따끄쎄이버」 (사용자 결정)
@@ -4122,17 +4125,17 @@ function renderTitle() {
     (nv ? '<p class="welcome warnbox"><b>' + esc(DS.NEWER_MSG) + '.</b> 이 기기의 저장은 더 최신 버전(' + nv + ')이라 읽지 않고 그대로 둡니다.</p><button class="btn gold wide" id="btnReload">새로 고침</button>' : '') +
     (!s && !nv && brokenSave() ? '<p class="welcome warnbox"><b>저장을 읽지 못했습니다.</b> 깨진 저장은 지우지 않고 따로 두었습니다. 새로 시작하면 새로 저장합니다.</p>' : '') +
     (r && !s ? '<p class="welcome"><b>회귀자로 맞이합니다.</b> 예전 기록에 따라 특전을 드립니다. 진행은 처음부터입니다.</p>' : '') +
-    (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(s.name) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w3) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
+    (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(s.name) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
-    '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">3판</em></div>' +
+    '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
     '<p class="title-note">저장은 이 브라우저에 남습니다.</p></div>';
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
   if (DS.titleArt) { try { DS.titleArt($('canvas', el)); } catch (x) { drawTitleArt($('canvas', el)); } } else drawTitleArt($('canvas', el)); if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm('title');
   if (s) { U.hydrate($('#btnCont')); $('#btnCont').addEventListener('click', function () {
     DS.Audio.unlock(); A('ok'); DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm });
     function go(notes) { G.save = s; DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); if (notes) setTimeout(function () { if (!$('.ov')) DS.openNotes(); }, 500); }
-    if (w3 && DS.welcome3) { w3 = false; DS.welcome3(s, go); } else go();
+    if (w4 && DS.welcome4) { w4 = false; w3 = false; DS.welcome4(s, go); } else if (w3 && DS.welcome3) { w3 = false; DS.welcome3(s, go); } else go();
   }); }
   var be = $('#btnEra'); if (be) be.addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNewEra(DS.Save.oldRaw(), !!s); });
   if (!nv) $('#btnNew').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); newGame(!!s, r); });
@@ -4140,7 +4143,7 @@ function renderTitle() {
   $('#btnNotes').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNotes(); });
   if (arch) DS.Save.archSeen();
   var tin = titleIntro(el);      // 3.1.0: 첫 화면 연출 (한 번 · 움직임 줄이기면 없다) → 걸리는 시간(ms)
-  if (fresh && !w3 && (s || r || arch)) setTimeout(function () { if (!$('.ov') && !$('#s-title').hidden) DS.openNotes(); }, 500 + tin);   // 판이 바뀐 뒤 처음이면 공지를 먼저 보여 준다 (3판 맞이가 기다리면 그쪽에서 안내한다)
+  if (fresh && !w3 && !w4 && (s || r || arch)) setTimeout(function () { if (!$('.ov') && !$('#s-title').hidden) DS.openNotes(); }, 500 + tin);   // 판이 바뀐 뒤 처음이면 공지를 먼저 보여 준다 (3판 맞이가 기다리면 그쪽에서 안내한다)
 }
 // ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ─────────
 function vnum3(t) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
@@ -4152,7 +4155,7 @@ function tcFace(s) {
 }
 function tcMeta(s, w3) {
   var hh = tcHero(s), L = hh ? (DS.pL ? DS.pL(hh) : Math.max(1, Math.round(+hh.L || 1))) : 0;
-  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">3판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + '</span>';
+  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">' + (w3 === 4 ? 4 : 3) + '판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + '</span>';
 }
 // 제목 다섯 글자가 하나씩 내려앉고 → 빛이 한 번 훑고 → 부제 · 깃발 · 단추가 차례로 올라온다. 한 번만, 아무 데나 누르면 바로 끝난다.
 //   글자 낱개는 제목을 다섯 벌 겹쳐 한 글자씩만 보이게 오려 낸 것이다 (꾸밈 규칙을 그대로 물려받는다) — 끝나면 지운다

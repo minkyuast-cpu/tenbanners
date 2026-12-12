@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
   // ── 위인 모집권 우편: 옛 저장에도 · 새 판에도 · 받기를 눌러야 · 위조한 수는 코드의 값 ──
   c = await ev(() => {
     var f = DS.newSave('새판', 'inf'); DS.giftFresh(f); var fresh = (f.pmail || []).some(function (m) { return m.id === 'wi2210' && m.wtk === 1; });
-    var o = DS.newSave('옛판', 'inf'); o.ver = '2.20.0'; o.gotMail = ['thanks273', 'ttuk274', 'gold2123', 'leg2140', 'v3open']; DS.giftMail(o); var old = (o.pmail || []).map(function (m) { return m.id; }).join();
+    var o = DS.newSave('옛판', 'inf'); o.ver = '2.20.0'; o.gotMail = ['thanks273', 'ttuk274', 'gold2123', 'leg2140', 'v3open', 'v4open']; DS.giftMail(o); var old = (o.pmail || []).map(function (m) { return m.id; }).join();
     var before = o.wtk || 0; o.pmail[0].wtk = 999; DS.giftTake(o, 'wi2210'); var again = DS.giftMail(o);
     return { fresh: fresh, old: old, before: before, after: o.wtk, again: again, got: o.gotMail.indexOf('wi2210') >= 0 };
   });

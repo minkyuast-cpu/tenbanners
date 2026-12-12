@@ -19,10 +19,13 @@ function strip(sim, e) {
   setTimeout(function () { if (el.parentNode) el.remove(); }, 1500);
 }
 DS.comboLast = null;
+var lastF = null;
 function see(sim, e) {
   var v = sim.byId[e.id]; if (!v) return;
   DS.comboLast = { n: e.n, id: e.id, by: e.by, from: e.from, t: sim.t };
   var big = e.n >= 3;
+  if (lastF && lastF.sim === sim && lastF.by === e.by && lastF.n === e.n && sim.t - lastF.t < 0.4) return;      // 4.0.0: 한 기술이 여럿을 맞혀도 글은 한 번만 뜬다 (화면이 어지럽지 않게)
+  lastF = { sim: sim, by: e.by, n: e.n, t: sim.t };
   if (G.view && G.view.float) G.view.float(v.x, v.y, '연계 ' + e.n + (big ? '!' : ''), big ? '#ffd35a' : '#ffe9a8', { dy: -26, life: big ? 1.5 : 1.15, big: big, pk: big ? 1.5 : 1.25 });
   if (big && G.view && G.view.burst && !(U.calm && U.calm())) G.view.burst(v.x, v.y, ['#ffd35a', '#fff3c4', '#ff9d4a'], 12, { spd: 30, up: 18, life: 0.7 });
   if (DS.Audio && DS.Audio.sfx) try { DS.Audio.sfx(big ? 'slam' : 'star'); } catch (x) {}

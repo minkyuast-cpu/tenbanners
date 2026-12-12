@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 const D = require('./load.js')();
 D.BAL.ultAuto = true;
-if (process.env.COMBO === '0') D.BAL.combo = null; if (process.env.COMBOK) D.BAL.combo.k = process.env.COMBOK.split(',').map(Number); if (process.env.SKFREE === '0') D.BAL.skFree = false; if (process.env.SKMP) D.BAL.skMp = +process.env.SKMP; if (process.env.MANACD) D.MANA_POT.cd = +process.env.MANACD; if (process.env.SKCDK) D.BAL.skCdK = +process.env.SKCDK; if (process.env.MPK) Object.keys(D.SKILLS).forEach(k => { const S = D.SKILLS[k]; if (S.mp && !S.item) S.mp = Math.round(S.mp * +process.env.MPK); });      // 3.2.0: 예전 규칙(기술이 게이지를 쓴다)과 견줄 때
+if (process.env.DEALE && D.DEAL) { D.DEAL.e.atk = +process.env.DEALE.split(',')[0]; D.DEAL.e.hp = +process.env.DEALE.split(',')[1]; } if (process.env.COMBO === '0') D.BAL.combo = null; if (process.env.COMBOK) D.BAL.combo.k = process.env.COMBOK.split(',').map(Number); if (process.env.SKFREE === '0') D.BAL.skFree = false; if (process.env.SKMP) D.BAL.skMp = +process.env.SKMP; if (process.env.MANACD) D.MANA_POT.cd = +process.env.MANACD; if (process.env.SKCDK) D.BAL.skCdK = +process.env.SKCDK; if (process.env.MPK) Object.keys(D.SKILLS).forEach(k => { const S = D.SKILLS[k]; if (S.mp && !S.item) S.mp = Math.round(S.mp * +process.env.MPK); });      // 3.2.0: 예전 규칙(기술이 게이지를 쓴다)과 견줄 때
 const STEP = 0.5, PACKS = +(process.env.PACKS || 2);
 function rng(seed) { let rs = seed >>> 0; return () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ rs >>> 15, 1 | rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function snaps(dir) { return fs.readdirSync(dir).filter(f => /^[a-z]+_\d+_\d+\.json$/.test(f)).map(f => { const m = /^([a-z]+)_(\d+)_(\d+)\.json$/.exec(f); return { f: path.join(dir, f), cls: m[1], seed: +m[2], n: +m[3] }; }); }
@@ -60,6 +60,7 @@ function fightScn(s, sc, seed) {
   const sim = new D.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: seed * 131 + (sc.id || 0), inv: s.items, mode: 'scn' });
   sim.heroId = 'c' + s.hero;
   place(sim, D.partySpecs(s), b.start);
+  if (process.env.DEALS && sc.pit && D.dealApply) { const ks = process.env.DEALK ? process.env.DEALK.split(',') : Object.keys(D.DEAL.up), l = []; for (let i = 0; i < +process.env.DEALS; i++) l.push(ks[Math.floor(Math.random() * ks.length)]); D.dealApply(sim, l); }      // 4.0.0: 거래 n장을 든 채로
   return run(sim, 'scn', 900);
 }
 const zc = {};

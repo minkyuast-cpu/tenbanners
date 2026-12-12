@@ -632,6 +632,7 @@ function startScenario(s) {
   var sim = new DS.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: (Date.now() & 0xffff) + s.id, inv: sv.items, mode: 'scn' });
   if (run) sim.safe = 1;      // 2.18.1: 이 싸움의 쓰러짐은 진짜가 아니다 (숙적 · 가계가 읽지 않는다)
   G.sim = sim; G.scn = s; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
+  if (run && run.deals && run.deals.length && DS.dealApply) DS.dealApply(sim, run.deals);      // 4.0.0 어스름의 거래 (pitdeal.js): 든 카드를 이 층에 건다
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
   sim.heroId = 'c' + sv.hero;
@@ -863,6 +864,7 @@ function pitWin(s) {
   if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
   pitLin(true);
   barkAny('win', true);
+  if (DS.pitDealWin) try { DS.pitDealWin(run, s); } catch (x) { if (DS.DEBUG) throw x; }      // 4.0.0 어스름의 거래 (pitdeal.js): 든 카드만큼 층 골드 덤 · 세 층째면 카드 석 장
   persist();
   // 숨 돌리기: 띠 · 정보 줄 · 살아 있는 이의 체력과 마나가 조금 (마지막 물결의 물결 사이와 같은 몫)
   var ST = DS.STAND || {}, hk = ST.heal != null ? ST.heal : PIT_RUN.heal, mk = ST.mana != null ? ST.mana : PIT_RUN.mana, rest = G.quiet ? 300 : PIT_RUN.rest;
