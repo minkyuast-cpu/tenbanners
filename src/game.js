@@ -2943,7 +2943,7 @@ DS.startGame = function () {
   var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 교회에서 의식을 띄운다
   if (vac) { G.riteBusy = true; sv.zone = sv.town || sv.zone; sv.pos = churchPos(sv.zone); }      // riteBusy: placeParty 의 안전망이 먼저 채우지 않게 (의식이 끝나면 내린다)
   enterZone(sv.zone || 'caosia', null, sv.pos);
-  if (vac) resumeRite(); else setTimeout(function () { resumeFuneral(0); }, 1500);
+  if (vac) resumeRite(); else if (DS.funeralDue && DS.funeralDue()) setTimeout(function () { resumeFuneral(0); }, 1500);      // 4.3.2: 이어 할 때 이미 밀려 있던 장례만 (그 뒤에 생긴 것은 싸움 끝의 원래 길이 다룬다)
   if (!G.running) { G.running = true; G.last = performance.now(); requestAnimationFrame(loop); }
 };
 // r26 art: 위·아래 단추에 아이콘 (판의 글자는 그대로 두고 앞에 끼운다 — 단추 id·글자를 읽는 코드가 그대로)
