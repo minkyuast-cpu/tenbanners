@@ -57,11 +57,11 @@ module.exports = async function (page, shot, L) {
     sim.units.filter(function (u) { return u.side === 'enemy' && !u.dead; }).forEach(function (u) { sim.hurt(u, u.mhp * 9, me, {}); }); return 1; });
   await sleep(160);
   c = await ev(() => { var v = DS.G.view, el = document.getElementById('finfx'), r = el && el.getBoundingClientRect(), cr = v.cv.getBoundingClientRect(), fr = el && el.querySelector('.fr'), rr = fr && fr.getBoundingClientRect();
-    return { n: DS.finishN, last: DS.finishLast, finT: v.finT, k: v.finK, cheer: v.cheer != null && v.cheer > v.time, el: !!el, bars: el ? el.querySelectorAll('.fb').length : 0, inside: !!r && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1, ring: !!rr && rr.left > cr.left - 40 && rr.right < cr.right + 40, pe: el ? getComputedStyle(el).pointerEvents : '', win: DS.G.sim.result }; });
+    return { n: DS.finishN, last: DS.finishLast, finT: v.finT, k: v.finK, cheer: v.cheer != null && v.cheer > v.time, el: !!el, bars: el ? el.querySelectorAll('.fb').length : 0, inside: !!r && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1, hasRing: !!fr, cut: !!(DS.cutinInfo && DS.cutinInfo().on), ring: !!rr && rr.left > cr.left - 40 && rr.right < cr.right + 40, pe: el ? getComputedStyle(el).pointerEvents : '', win: DS.G.sim.result }; });
   await shot('finish');
   A(c.win === 'win' && c.n === 1 && c.last && c.last.zoom, 'the last blow fires once and zooms (' + JSON.stringify(c.last) + ')');
   A(c.finT > 0 && c.finT <= 0.72 && c.k > 0 && c.k < 1 && c.cheer, 'the world slows for a moment and the cheer is set (' + c.finT.toFixed(2) + ' × ' + c.k + ')');
-  A(c.el && c.bars === 2 && c.inside && c.ring && c.pe === 'none', 'bars and ring sit inside the map window and do not take taps');
+  A(c.el && c.bars === 2 && c.inside && (c.hasRing ? c.ring : !!c.cut) && c.pe === 'none', 'bars and ring sit inside the map window and do not take taps (4.3.0: no ring only while the boss cut-in is up; cut-in ' + c.cut + ', ring ' + c.hasRing + ')');
   // 결과 창이 뜰 때까지
   for (let i = 0; i < 60 && !(await ev(() => !!document.querySelector('.ov .result.res2 .strl'))); i++) { await L.skipStory(page, 2).catch(() => {}); await sleep(250); }
   c = await ev(() => { var b = document.querySelector('.ov .result.res2'), sl = b.querySelector('.strl'), sg = b.querySelectorAll('.strg'), s = DS.G.save, raw = ''; try { for (var i = 0; i < localStorage.length; i++) { var v = localStorage.getItem(localStorage.key(i)); if (v && v.indexOf('"starPaid"') >= 0) raw = v; } } catch (x) {}

@@ -7921,7 +7921,7 @@ html body #app#app .result.r26.r3s .rstars::after { content: ""; position: absol
 html.calm body #app#app .result.r26.r3s .rstars::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .result.r26.r3s .rstars::after { animation: none; } }
 /* 4.3.0: 「창 둘」 · 가져오기 알림은 어떤 창보다 위 (뒤에 뜬 창이 덮지 않게) */
-.ov.tabstale, .ov.mvsig { z-index: 60; }
+.ov.tabstale, .ov.mvsig { z-index: 95; }
 /* 4.3.0: 별 선물을 받을 때 터지는 별 */
 .stburst { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
 .stburst b { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: #f0c86a; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); opacity: 0; animation: stBurst .9s cubic-bezier(.2, .7, .3, 1) var(--dl, 0ms) both; }
@@ -7931,13 +7931,25 @@ html.calm .stburst { display: none; }
 /* 4.3.0 화면 검증: 낮은 가로 화면에서 가려지던 것들 */
 @media (orientation: landscape) and (max-height: 480px) {
   .result .mlist { max-height: 22vh; min-height: 52px; }      /* 일괄 팔기 확인: 경고가 두 줄이면 「취소」가 잘렸다 */
-  html body #app#app .result.rsplit > .rfoot { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }      /* 결과 창: 아래 칸이 다 차지해 별 · 선물 · 연승 줄이 좁은 틈으로만 보였다 */
+  html body #app#app .result.rsplit > .rfoot { max-height: 36vh; overflow-y: auto; overscroll-behavior: contain; }      /* 결과 창: 아래 칸이 다 차지해 별 · 선물 · 연승 줄이 좁은 틈으로만 보였다 */
   html body #app#app .result.rsplit > .rfoot > .btn[data-close] { position: sticky; bottom: 0; z-index: 2; }
   #s-game #top:has(#boss:not([hidden])) #boss { padding-right: 110px; }      /* 우두머리 기술 이름과 체력 막대가 목표 칸 밑으로 들어갔다 */
   #s-game #bsay { margin-top: 44px; }      /* 우두머리의 말이 「적 N」 칸에 가려졌다: 그 아래 줄로 */
 }
 html body #app#app .result.rsplit > .rbody { grid-template-columns: minmax(0, 1fr); }      /* 320 너비: 전투력 줄이 칸을 넓혀 옆으로 밀렸다 */
 @media (max-width: 340px) { .result .kv b.num.rpw { white-space: normal; } }
+/* 4.3.0: 연승이 오른 결과 줄의 불꽃이 세 번 일렁인다 */
+html body #app#app .result .wsl:not(.broke) .wsf { transform-origin: 50% 90%; animation: wsFlick .7s ease-in-out 1.7s 3; }
+@keyframes wsFlick { 0%, 100% { transform: scale(1) rotate(0deg); } 30% { transform: scale(1.25, 1.4) rotate(-6deg); } 60% { transform: scale(1.1, 1.2) rotate(5deg); } }
+html.calm body #app#app .result .wsl .wsf { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .result .wsl .wsf { animation: none; } }
+/* 4.3.0: 좁은 화면(360 · 320)에서 첫 화면 제목의 마지막 글자가 잘리던 것. 화면 폭에 맞춰 줄인다 */
+@media (max-width: 400px) { html.lookB body #app#app .logo.lg5 .lg-ko { font-size: calc((100vw - 40px) / 5.05); } }
+/* 4.3.0: 낮은 세로 화면(320x568 등)에서 아래 칸이 길면 「계속」이 잘렸다: 아래 칸을 따로 굴리고 단추는 붙여 둔다 */
+@media (orientation: portrait) and (max-height: 600px) {
+  html body #app#app .result.rsplit > .rfoot { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+  html body #app#app .result.rsplit > .rfoot > .btn[data-close] { position: sticky; bottom: 0; z-index: 2; }
+}
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)

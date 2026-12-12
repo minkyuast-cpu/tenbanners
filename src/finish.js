@@ -33,7 +33,7 @@ DS.finisher = function (s) {
       var ins = v.inset || {}, cr = v.cv.getBoundingClientRect(), gr = sg.getBoundingClientRect(), sp = v.screenOf(p.x, p.y);
       var el = document.createElement('div'); el.id = 'finfx'; el.setAttribute('aria-hidden', 'true');
       el.style.cssText = 'left:' + Math.round(cr.left - gr.left) + 'px;top:' + Math.round(cr.top - gr.top + (ins.top || 0)) + 'px;width:' + Math.round(cr.width) + 'px;height:' + Math.max(0, Math.round(cr.height - (ins.top || 0) - (ins.bottom || 0))) + 'px';
-      var cut = false; try { cut = !!p.boss || !!(DS.cutinInfo && DS.cutinInfo().on); } catch (x) {}      // 4.3.0: 「결정타」 띠가 그 자리를 덮는 판에서는 고리를 그리지 않는다 (띠 밑에 반쯤 가려졌다)
+      var cut = false; try { cut = DS.cutinInfo ? !!DS.cutinInfo().on : !!p.boss; } catch (x) {}      // 4.3.0: 「결정타」 띠가 그 자리를 덮는 판에서는 고리를 그리지 않는다 (띠 밑에 반쯤 가려졌다)
       el.innerHTML = '<i class="fb t"></i><i class="fb b"></i>' + (cut ? '' : '<i class="fr" style="left:' + Math.round(sp.x) + 'px;top:' + Math.round(sp.y - (ins.top || 0)) + 'px"></i>');
       sg.appendChild(el); setTimeout(function () { if (el.parentNode) el.remove(); }, 1300);
       var fr = el.querySelector('.fr'), follow = function () {      // 화면이 그 자리로 다가가는 동안 고리가 쓰러진 자리를 따라간다 (예전: 다가가기 전의 자리에 그려, 가로 화면에서는 화면 밖에 있었다)
@@ -45,7 +45,7 @@ DS.finisher = function (s) {
     }
   } catch (x) { if (DS.DEBUG) throw x; }
   try { U.A('crit'); } catch (x) {}
-  DS.finishN = (DS.finishN || 0) + 1; DS.finishLast = { x: p.x, y: p.y, zoom: zoomed, boss: p.boss };
+  DS.finishN = (DS.finishN || 0) + 1; DS.finishLast = { x: p.x, y: p.y, zoom: zoomed, boss: p.boss, ring: !!document.querySelector('#finfx .fr') };
   return K.extra;
 };
 })();

@@ -8,7 +8,7 @@
 var DS = globalThis.DS = globalThis.DS || {};
 if (typeof window === 'undefined' || typeof document === 'undefined' || !DS.ui || !DS.G || !DS.Save) return;
 var U = DS.ui, G = DS.G, KEY = DS.Save.KEY;
-var OWN = 'tenbanners_own', ME = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ownIv = 0;
+var OWN = 'tenbanners_own', ME = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ownIv = 0, titleIv = 0;
 function show() {
   var old = document.querySelector('.tabstale');
   if (old) { var all = document.querySelectorAll('.ov'); if (all[all.length - 1] === old || !old.parentNode) return; try { old.parentNode.appendChild(old); } catch (x) {} return; }      // 4.3.0: 뒤에 뜬 창이 덮었으면 맨 위로 다시
@@ -39,6 +39,13 @@ DS.tabStale = function (e) {
   if (atTitle) {      // 첫 화면: 저장을 다시 읽는다. 창이 떠 있으면 「이어하기」를 누를 때 다시 읽는다 (ui.js)
     G.titleStale = true;
     if (!document.querySelector('.ov') && DS.titleRedraw) { G.titleStale = false; try { DS.titleRedraw(); } catch (x) {} }
+    else if (!titleIv) titleIv = setInterval(function () {      // 4.3.0: 떠 있던 창이 닫히면 그때 다시 그린다 (예전: 이어하기를 누를 때만 다시 읽어, 「새로 시작」은 옛 화면 그대로였다)
+      try {
+        var t2 = document.getElementById('s-title');
+        if (!G.titleStale || !t2 || t2.hidden) { clearInterval(titleIv); titleIv = 0; return; }
+        if (!document.querySelector('.ov') && DS.titleRedraw) { G.titleStale = false; clearInterval(titleIv); titleIv = 0; DS.titleRedraw(); }
+      } catch (x) {}
+    }, 500);
     return false;
   }
   if (!G.save) return false;

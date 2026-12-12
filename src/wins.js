@@ -45,13 +45,21 @@ DS.winsMid = function (say) {
   var sv = G.save, s = G.scn, sim = G.sim;
   if (!sv || !s || !sim || sim.mode !== 'scn' || !countable(s) || !DS.resultStars || (DS.wkLive && DS.wkLive())) return 0;
   var was = 0;
-  if (DS.winsOf(sv) >= 1 && DS.resultStars() < 3) { was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was }; }
+  var fell = DS.resultStars() < 3;
+  if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
+  if (DS.winsOf(sv) >= 1 && fell) { was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was }; }
   var m = G.wsMid;
   if (say && m && m.sim === sim && m.was >= K.from && !m.said) { m.said = true; try { U.toast('연승이 ' + m.was + '에서 끊겼다', 3200); } catch (x) {} }
   return was;
 };
 // 진 자리 (game.js onLose)
-DS.winsAtLose = function (s) { if (!G.save || !countable(s) || !G.sim || G.sim.mode !== 'scn') return 0; return DS.winsBreak(G.save); };
+DS.winsAtLose = function (s) {
+  if (!G.save || !countable(s) || !G.sim || G.sim.mode !== 'scn') return 0;
+  var was = DS.winsBreak(G.save), m = G.wsMid && G.wsMid.sim === G.sim ? G.wsMid : null, n = was || (m && !m.said ? m.was : 0);
+  if (m) m.said = true;
+  if (n >= K.from) try { U.toast('연승이 ' + n + '에서 끊겼다', 3200); } catch (x) {}      // 4.3.0: 진 자리에서도 말한다
+  return was;
+};
 // 입장 창: 연승 중이면 한 줄
 DS.winsGate = function (sv, sc) {
   var n = DS.winsOf(sv); if (!n || !countable(sc)) return '';

@@ -97,7 +97,7 @@ module.exports = async function (page, shot, L) {
   await sleep(700);
   const t1 = await ev(() => { var o = { t: DS.G.save.time || 0 }; DS.openBag && 0; var all = document.querySelectorAll('.ov'); o.top = all.length ? all[all.length - 1].classList.contains('tabstale') : false; DS.G.saveStale = false; var el = document.querySelector('.tabstale'); if (el) el.remove(); return o; });
   A(c.claimed && c.self === false && c.cleared === false && c.calm, 'starting the game claims it for this window; own claim and a cleared storage do not stop it (' + JSON.stringify(c) + ')');
-  A(c.hit && c.stale && c.ov && c.z === '60', 'another window starting the game stops this one, with the notice above every other window (' + JSON.stringify(c) + ')');
+  A(c.hit && c.stale && c.ov && c.z === '95', 'another window starting the game stops this one, with the notice above every other window (' + JSON.stringify(c) + ')');
   A(t1.t === c.t0 && t1.top, 'a stopped window does not keep playing behind the notice (' + c.t0 + ' -> ' + t1.t + ')');
   await sleep(300);
 
