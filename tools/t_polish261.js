@@ -162,7 +162,7 @@ module.exports = async (page, shot, L, env) => {
   await ev(() => DS.openLineage()); await sleep(800);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), n = o.querySelector('.lgn.now'), s = DS.G.save; if (!n) return null; var r = n.getBoundingClientRect(), w = n.closest('[data-lgwrap]').getBoundingClientRect(), b = o.querySelector('.sb').getBoundingClientRect(), cs = getComputedStyle(n);
     return { pid: +n.dataset.lgp === s.chars[s.hero].pid, inX: r.left >= w.left - 1 && r.right <= w.right + 1, inY: r.top >= b.top - 1 && r.bottom <= b.bottom + 1, ring: cs.boxShadow, labels: [].map.call(n.closest('.lgt').querySelectorAll('.lggens i'), function (e) { return e.textContent; }).join(' '), left: (function () { var g = n.closest('.lgt').querySelector('.lggens').getBoundingClientRect(); return g.left <= r.left; })(), txt: o.innerText }; });
-  A(c && c.pid && c.inX && c.inY && /240, 200, 96/.test(c.ring) && c.labels === '1대 2대' && c.left, 'family tree opens on the current 맹주 (in view, gold ring), row labels on the left: ' + (c && c.labels));
+  A(c && c.pid && c.inX && c.inY && /240, 200, 96|217, 196, 140/.test(c.ring) && c.labels === '1대 2대' && c.left, 'family tree opens on the current 맹주 (in view, gold ring), row labels on the left: ' + (c && c.labels));
   A(noDj(c.txt), 'family window: no 「대장」');
   await shot('lineage_tree');
   // ───────── ⑥ 연대기 ─────────

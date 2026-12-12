@@ -153,7 +153,8 @@ module.exports = async function (page, shot, L) {
   await sleep(1200);
   c = await ev(() => ({ fr: document.querySelectorAll('[data-gp].wi').length, aw: document.querySelectorAll('[data-gp].wia').length, bd: Array.from(document.querySelectorAll('.gbdg.wi')).map(e => e.textContent).join(','), col: (function () { var b = document.querySelector('.gbdg.wi'), g = document.querySelector('.gbdg.g5:not(.wi)'); return b ? getComputedStyle(b).backgroundImage + ' / ' + (g ? getComputedStyle(g).backgroundImage : '-') : ''; })() }));
   A(c.fr >= 2 && c.aw >= 1 && /위인/.test(c.bd), 'party screen: 위인 frames (' + c.fr + ', awakened ' + c.aw + ') and the 「위인」 badge in its own colour (' + c.col + ')');
-  A(/255, 111, 97/.test(c.col.split(' / ')[0]) && !/^(.+) \/ \1$/.test(c.col), 'the 위인 badge has its own red, not the 전설 gold');
+  { const m = (c.col.split(' / ')[0].match(/rgb\((\d+), (\d+), (\d+)\)/) || []).slice(1).map(Number);      // 4.1.0: 그림 느낌에 따라 붉은빛이 조금 다르다 (붉은 쪽이면 된다)
+    A(m.length === 3 && m[0] > 200 && m[0] > m[1] + 90 && m[0] > m[2] + 90 && !/^(.+) \/ \1$/.test(c.col), 'the 위인 badge has its own red, not the 전설 gold (' + m.join() + ')'); }
   await shot('party_badges');
   await closeAll();
   // 모습 한눈에 (도감과 같은 그림, 크게) · 들판

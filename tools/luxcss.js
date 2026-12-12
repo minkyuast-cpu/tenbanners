@@ -46,18 +46,21 @@ function pop(r, g, b, ctx) {
   if (h < 12 || h >= 338) {      // 붉은 쪽
     if (s < 0.2) return [r, g, b];
     if (l < 0.2) return rgb(350, Math.min(0.62, s), l);
-    if (l > 0.72) return rgb(6, s * 0.7, l);      // 옅은 분홍 → 살구빛 분홍
+    if (ctx === 't' && l > 0.5) return [r, g, b];      // 위험 · 손해를 알리는 밝은 붉은 글자는 그대로 (또렷해야 한다)
+    if (l > 0.72) return rgb(6, s * 0.7, l);      // 옅은 분홍 바탕 → 살구빛 분홍
+    if (l > 0.55) return rgb(h, s * 0.9, l);      // 밝은 붉은 표시(위인 표 · 경고 바탕)는 빛깔을 지키고 조금만 가라앉힌다
     return rgb(351, Math.min(0.8, s * 0.96), ctx === 't' ? l : l * 0.96);      // 붉은 옻 → 깊은 붉은빛
   }
   if (h >= 200 && h <= 290 && l < 0.26) return ctx === 't' ? [r, g, b] : rgb(h, l < 0.14 ? Math.min(s, 0.07) : s * 0.45, ctx === 's' ? l * 0.6 : l * 0.9);      // 어두운 남청 → 검정
-  return rgb(h, s * (ctx === 't' ? 0.92 : 0.84), l);      // 풀 · 물 · 보라: 조금 가라앉힌다
+  if (ctx === 't') return [r, g, b];      // 이득(초록) · 마나(파랑) · 등급(보라) 글자는 뜻이 있는 색이라 그대로
+  return rgb(h, s * 0.86, l);      // 풀 · 물 · 보라 바탕: 조금 가라앉힌다
 }
 function ctxOf(prop) {
   prop = prop.trim().toLowerCase();
   if (/^(color|fill|stroke|-webkit-text-fill-color|-webkit-text-stroke(-color)?|caret-color|text-decoration(-color)?)$/.test(prop)) return 't';
   if (/^(border|outline|column-rule)/.test(prop)) return 'l';
   if (/shadow$|^filter$|^backdrop-filter$/.test(prop)) return 's';
-  if (/^--/.test(prop)) return /(txt|text|bone|mute|dim|paper|on-)/.test(prop) ? 't' : /(^--bd|line|edge|frame)/.test(prop) ? 'l' : 'b';
+  if (/^--/.test(prop)) return /(txt|text|bone|mute|dim|paper|on-|leaf|azure|blood)/.test(prop) ? 't'      /* 이득 · 마나 · 위험을 알리는 이름표 색은 글자처럼 다룬다 (또렷하게 둔다) */ : /(^--bd|line|edge|frame)/.test(prop) ? 'l' : 'b';
   return 'b';
 }
 var NAMES = {}, LIST = [], seq = 0;
