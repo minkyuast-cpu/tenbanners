@@ -2943,7 +2943,7 @@ DS.startGame = function () {
   var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 교회에서 의식을 띄운다
   if (vac) { G.riteBusy = true; sv.zone = sv.town || sv.zone; sv.pos = churchPos(sv.zone); }      // riteBusy: placeParty 의 안전망이 먼저 채우지 않게 (의식이 끝나면 내린다)
   enterZone(sv.zone || 'caosia', null, sv.pos);
-  if (vac) resumeRite();
+  if (vac) resumeRite(); else setTimeout(function () { resumeFuneral(0); }, 1500);
   if (!G.running) { G.running = true; G.last = performance.now(); requestAnimationFrame(loop); }
 };
 // r26 art: 위·아래 단추에 아이콘 (판의 글자는 그대로 두고 앞에 끼운다 — 단추 id·글자를 읽는 코드가 그대로)
@@ -2969,6 +2969,13 @@ function pressFx() {
     document.addEventListener(t, function (e) { var b = e.target.closest && e.target.closest('.jp'); if (!b) { if (t !== 'pointerleave') $$('.jp').forEach(function (x) { x.classList.remove('jp'); }); return; } b.classList.remove('jp'); if (t === 'pointerup' && !calm()) { void b.offsetWidth; b.classList.add('jr'); } }, { passive: true, capture: true });
   });
   document.addEventListener('animationend', function (e) { var n = e.animationName, el = e.target; if (!el.classList) return; if (n === 'jRel') el.classList.remove('jr'); else if (n === 'jDeny') el.classList.remove('deny'); else if (n === 'jPing') el.classList.remove('ping'); else if (n === 'jFire') el.classList.remove('fire'); else if (n === 'jChipHit') el.classList.remove('hit'); else if (n === 'jLvTag') el.classList.remove('lvup', 'promo'); }, true);
+}
+// 4.3.2: 가주가 쓰러진 채 게임을 닫았다가 이어 하면 못 치른 장례를 여기서 치른다 (예전: 다음 싸움이 끝나야 치렀고, 마을에 오래 있으면 말없이 지나갔다)
+function resumeFuneral(n) {
+  if (n > 60 || !G.save || G.saveStale || !DS.funeralDue || !DS.funeralDue()) return;
+  var sg = $('#s-game');
+  if (!sg || sg.hidden || G.hold > 0 || G.scn || G.ending || G.riteBusy || (G.sim && G.sim.combat) || document.querySelector('#app .ov:not(.ghost)')) { setTimeout(function () { resumeFuneral(n + 1); }, 700); return; }
+  try { lineageFlush(function () { if (!G.scn && !(G.sim && G.sim.combat)) rebuildParty(); persist(); }); } catch (x) { if (DS.DEBUG) throw x; }
 }
 // 이어하기 직후의 후계 의식: 떠 있는 창(새 소식 등)이 닫히고 싸움이 아닐 때 한 번. 그새 다른 길(안전망·싸움 뒤 의식)로 자리가 찼으면 그만둔다.
 function resumeRite() {

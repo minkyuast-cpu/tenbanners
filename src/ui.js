@@ -1601,6 +1601,7 @@ DS.showResult = function (s, out, cb) {
   if (out.crest) html += slot(ic('crown', 30), '#f6c65a', '', '맹세의 깃대', 'gr5');
   // 전리품 중 앞의 몇 점은 등급 테를 두른 칸으로 (자세한 줄은 아래 「전리품」에 그대로)
   var dr0 = (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind !== 'bounty' && a.indexOf(d) === i && !(d.kind === 'item' && out.items && out.items[d.id]); }).sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });      // 4.3.1: 보상 칸에 이미 있는 물건(약초 등)은 주운 것을 또 한 칸으로 세우지 않는다 (아래 전리품 줄에는 그대로 있다)
+  (function () { var seenI = {}, m = []; dr0.forEach(function (d) { if (d.kind !== 'item') { m.push(d); return; } var q = seenI[d.id]; if (q) q.n += (d.n || 1); else { q = seenI[d.id] = { kind: 'item', id: d.id, n: d.n || 1, grade: d.grade, name: d.name }; m.push(q); } }); dr0 = m; })();      // 4.3.2: 같은 물건을 여러 번 주웠으면 한 칸에 모아 수를 적는다 (예전: 약초 칸이 셋)
   dr0.slice(0, Math.max(0, 4 - (1 + Object.keys(out.items || {}).length + (out.tickets ? 1 : 0) + (out.crest ? 1 : 0)))).forEach(function (d) {
     var gr = Math.max(1, Math.min(5, d.grade || 1)), kind = d.kind === 'item' ? 'item' : 'gear';
     html += slot(DS.iconHtml ? DS.iconHtml(kind, d.id, { size: 36 }) : ic('shop_item', 30), '#dcb46a', d.n > 1 ? '×' + d.n : '', esc(String(d.name || '')), 'gr' + gr);
@@ -4153,7 +4154,7 @@ function renderTitle() {
     (nv ? '<p class="welcome warnbox"><b>' + esc(DS.NEWER_MSG) + '.</b> 이 기기의 저장은 더 최신 버전(' + nv + ')이라 읽지 않고 그대로 둡니다.</p><button class="btn gold wide" id="btnReload">새로 고침</button>' : '') +
     (!s && !nv && brokenSave() ? '<p class="welcome warnbox"><b>저장을 읽지 못했습니다.</b> 깨진 저장은 지우지 않고 따로 두었습니다. 새로 시작하면 새로 저장합니다.</p>' : '') +
     (r && !s ? '<p class="welcome"><b>회귀자로 맞이합니다.</b> 예전 기록에 따라 특전을 드립니다. 진행은 처음부터입니다.</p>' : '') +
-    (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(s.name) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
+    (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(tcName(s)) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
@@ -4180,6 +4181,7 @@ DS.titleRedraw = function () { var t = $('#s-title'); if (t && !t.hidden) render
 // ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ─────────
 function vnum3(t) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
 function tcHero(s) { var hh = s && s.chars && s.chars[s.hero]; return hh && !hh.vac && DS.CLASSES[hh.cls] ? hh : null; }
+function tcName(s) { var hh = tcHero(s), n = ''; try { n = hh ? DS.charName(hh) : ''; } catch (x) { n = ''; } return n || s.name || ''; }      // 4.3.2: 지금 맹주의 이름 (예전: 대를 이은 뒤에도 첫 맹주의 이름)
 function tcFace(s) {
   var hh = tcHero(s), g0 = G.save, f = ''; if (!hh) return '';
   try { G.save = s; f = charSpr(hh, 3); } catch (x) { f = ''; } G.save = g0;      // 초상은 그 저장의 장비 · 나이로 그린다 (잠깐 빌려 쓰고 되돌린다)
@@ -4187,7 +4189,7 @@ function tcFace(s) {
 }
 function tcMeta(s, w3) {
   var hh = tcHero(s), L = hh ? (DS.pL ? DS.pL(hh) : Math.max(1, Math.round(+hh.L || 1))) : 0;
-  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">' + (w3 === 4 ? 4 : 3) + '판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + tcBrag(s) + '</span>';
+  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">' + (w3 === 4 ? 4 : 3) + '판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + (DS.lvOfL ? DS.lvOfL(L) : L) + '</i>' : '') + tcBrag(s) + '</span>';
 }
 // 4.3.1: 이어하기 카드에 모은 별과 지금 연승 (첫 화면에서 자랑거리가 보인다). 별이 없으면 안 보인다
 function tcBrag(s) {

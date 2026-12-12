@@ -7956,6 +7956,8 @@ html.calm body #app#app .result .wsl .wsf { animation: none; }
   html body #app#app #s-title .title-bottom > #btnNew { order: -1; }
 }
 /* 4.3.1: 이어하기 카드의 별 · 연승 칩은 단 · 레벨 칩과 같은 모양 (따로 칠하지 않는다) */
+/* 4.3.2: 아주 좁은 화면(340px 아래)에서는 별 · 연승 칩이 이름 줄을 자르지 않게 접는다 */
+@media (max-width: 340px) { #btnCont.tcont .tc-m i.tc-st { display: none; } }
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)
