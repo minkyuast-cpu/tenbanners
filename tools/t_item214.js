@@ -68,7 +68,7 @@ module.exports = async function (page, shot, L) {
     s = sim([ally(1, 5, 5), ally(2, 5, 6)], 'zone', { ward: 1 }); o.ward = [s.cast(s.byId.c1, 'i_ward', s.byId.c2), JSON.stringify(s.byId.c2.buffs)];
     s = sim([ally(1, 5, 5), foe(8, 5), foe(8, 6), foe(12, 12)], 'zone', { firepot: 1 }); o.fire = [s.cast(s.byId.c1, 'i_firepot', { x: 8, y: 5 }), s.units[1].hp < s.units[1].mhp, !!s.units[2].st.burn, s.units[3].hp === s.units[3].mhp];
     // 효과 칸
-    s = sim([ally(1, 5, 5, { itemUp: 0.5 }), ally(2, 5, 6)], 'zone', { herb: 2, mana: 2 }); a = s.byId.c1; b = s.byId.c2; a.hp = b.hp = 1; a.mp = b.mp = 0; s.useItem(a, 'herb', a); s.useItem(b, 'herb', b); s.useItem(a, 'mana', a); s.useItem(b, 'mana', b);
+    s = sim([ally(1, 5, 5, { itemUp: 0.5 }), ally(2, 5, 6)], 'zone', { herb: 2, mana: 2 }); a = s.byId.c1; b = s.byId.c2; a.hp = b.hp = 1; a.mp = b.mp = 0; s.useItem(a, 'herb', a); s.useItem(b, 'herb', b); s.useItem(a, 'mana', a); s.manaT = 0; s.useItem(b, 'mana', b);      // 3.2.0: 마나초는 부대가 함께 쉰다. 여기서는 효과 칸만 보려고 쉼을 푼다
     o.itemUp = [+(a.hp / a.mhp).toFixed(2), +(b.hp / b.mhp).toFixed(2), a.mp, b.mp, 100 - a.gauge, 100 - b.gauge];
     s = sim([ally(1, 5, 5, { fightGauge: 40 }), ally(2, 5, 7), foe(6, 5)], 'zone', {}); a = s.byId.c1; b = s.byId.c2; a.gauge = b.gauge = 0; s.rouse(s.units[2]); s.tick(0.05); o.fightGauge = [Math.round(a.gauge), Math.round(b.gauge)];
     s = sim([ally(1, 5, 5, { killRally: 12 }), ally(2, 5, 6), ally(3, 15, 12), foe(6, 5, { hp: 1 })], 'zone', {}); b = s.byId.c2; c = s.byId.c3; b.gauge = c.gauge = 0; s.rouse(s.units[3]); s.attack(s.byId.c1, s.units[3]); o.killRally = [b.gauge, c.gauge, s.units[3].dead];

@@ -10,6 +10,7 @@
 const fs = require('fs'), path = require('path');
 const D = require('./load.js')();
 D.BAL.ultAuto = true;
+if (process.env.SKFREE === '0') D.BAL.skFree = false; if (process.env.SKMP) D.BAL.skMp = +process.env.SKMP; if (process.env.MANACD) D.MANA_POT.cd = +process.env.MANACD; if (process.env.SKCDK) D.BAL.skCdK = +process.env.SKCDK; if (process.env.MPK) Object.keys(D.SKILLS).forEach(k => { const S = D.SKILLS[k]; if (S.mp && !S.item) S.mp = Math.round(S.mp * +process.env.MPK); });      // 3.2.0: 예전 규칙(기술이 게이지를 쓴다)과 견줄 때
 const STEP = 0.5, PACKS = +(process.env.PACKS || 2);
 function rng(seed) { let rs = seed >>> 0; return () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ rs >>> 15, 1 | rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function snaps(dir) { return fs.readdirSync(dir).filter(f => /^[a-z]+_\d+_\d+\.json$/.test(f)).map(f => { const m = /^([a-z]+)_(\d+)_(\d+)\.json$/.exec(f); return { f: path.join(dir, f), cls: m[1], seed: +m[2], n: +m[3] }; }); }

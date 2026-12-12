@@ -89,6 +89,17 @@ P.pass = function (mt, x, y) { return this.inb(x, y) && this.cst[MT[mt]][y * thi
 P.live = function (side) { return this.units.filter(function (u) { return !u.dead && (!side || u.side === side); }); };
 P.cmds = function () { return this.units.filter(function (u) { return !u.dead && u.side === 'ally' && u.role === 'cmd'; }); };
 P.q = function (u) { var b = u.buffs.quick; return b ? 1 - b.p / 100 : 1; };
+// 3.2.0: 가주 · 용병(아군 쪽 모두와 겨루기의 상대 가주)의 기술은 행동 게이지를 쓰지 않는다 — 마나와 재사용 시간만 든다 (게이지와 마나 두 값이 헷갈린다는 사용자 말).
+//   예전 게이지 값은 재사용 시간으로 옮겼다: 값 ÷ 11(게이지가 1초에 차는 양) 초, 「행동 소모」 가호(quick)만큼 줄어든다. 필살기는 필살 게이지가 따로 막는다.
+//   아이템으로 푸는 기술(해독약 · 뿔나팔)과 몬스터 · 보스의 기술은 예전대로 게이지를 쓴다. DS.BAL.skFree = false 면 예전 규칙.
+//   그 대신 마나 값이 1.5배다 (DS.skMp · DS.BAL.skMp): 기술이 평타의 게이지를 뺏지 않게 되어 싸움이 40%쯤 짧아지던 것을, 마나로 되돌려 난이도를 예전과 같게 맞췄다 (tools/calib.js at 로 견줌).
+//   잰 값(판마다 40번, 예전 → 지금): 시나리오 14 100→92% · 18 95→92% · 22 90→100% · 26 98→100%, 갱도 30층 L88 88→88% · L82 52→72% · L76 18→50%. 깊은 갱도는 레벨이 모자랄 때 조금 쉬워졌다.
+//   마나 1.75배면 갱도는 예전과 같아지지만 초반(최대 마나 22)에 기술 한 번이 마나의 64%를 먹어 버려 1.5배로 두었다. 마나초 쉼은 30초 → 60초에서 갱도가 조여지고 90초부터는 차이가 없다.
+DS.skMp = function (S) { var m = (S && S.mp) || 0; return m && !S.item && DS.BAL.skFree !== false ? Math.round(m * (DS.BAL.skMp || 1.5)) : m; };
+P.skFree = function (u, S) { return !!(S && !S.item && DS.BAL.skFree !== false && (u.side === 'ally' || u.role === 'cmd' || u.role === 'merc')); };
+DS.skMpU = function (u, S) { return P.skFree(u, S) ? DS.skMp(S) : (S && S.mp) || 0; };      // 그 사람이 내는 마나: 가주 · 용병은 1.5배, 몬스터 · 보스는 예전 값 그대로
+P.skCost = function (u, S) { return this.skFree(u, S) ? 0 : S.tick * this.q(u); };
+P.skCd = function (u, S) { var c = S.cd || 0; if (S.tick && !S.ult && this.skFree(u, S)) c = Math.max(c, Math.round(S.tick / TK.regen * (DS.BAL.skCdK || 1) * this.q(u) * 10) / 10); return c; };
 P.bf = function (u, s) { var b = u.buffs[s]; return b ? 1 + b.p / 100 : 1; };
 
 // 빈 칸 찾기 (x,y 에서 가까운 순)
@@ -787,16 +798,17 @@ P.victims = function (u, S, tiles) {
 P.say = function (u, text) { this.emit({ t: 'say', id: u.id, text: text }); };
 // 기술 사용. tgt = 유닛 또는 {x,y}. 비용이 모자라면 false.
 P.cast = function (u, id, tgt, free) {
-  var S = SK[id], c = S.tick * this.q(u), self = this;
+  var S = SK[id], c = this.skCost(u, S), self = this;
   if (!free) {
     if (u.fx && u.fx.seal && !S.item) return false;      // 기술 봉인: 기본 공격과 아이템만
-    if (u.gauge < c || (u.mp || 0) < (S.mp || 0) || u.cd[id] > 0) return false;
+    if (u.gauge < c || (u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0) return false;
     if (S.ult && (u.ult !== id || !((u.uc || 0) >= 100))) return false;      // r32: 필살기는 제 것이고, 게이지가 가득해야 한다
     if (S.item) { var key = id.slice(2); if (!(this.inv[key] > 0)) return false; this.inv[key]--; this.emit({ t: 'inv' }); }
-    u.gauge -= c; u.mp -= S.mp || 0;
-    if (u.fx && u.fx.mpRefund && S.mp && this.rand() < Math.min(0.5, u.fx.mpRefund)) { u.mp += S.mp; this.emit({ t: 'gearfx', id: u.id, k: 'mpRefund', sk: id }); }      // 전설 손질: 요술 지팡이가 마나를 돌려준다
+    u.gauge -= c; u.mp -= DS.skMpU(u, S);
+    if (u.fx && u.fx.mpRefund && S.mp && this.rand() < Math.min(0.5, u.fx.mpRefund)) { u.mp += DS.skMpU(u, S); this.emit({ t: 'gearfx', id: u.id, k: 'mpRefund', sk: id }); }      // 전설 손질: 요술 지팡이가 마나를 돌려준다
   }
-  if (S.cd) u.cd[id] = S.cd;
+  var cdv = this.skCd(u, S); if (cdv) { u.cd[id] = cdv; (u.cdT || (u.cdT = {}))[id] = cdv; }
+      // 3.2.0: cdT = 그 재사용의 전체 길이 (단추의 테두리가 차오르는 데 쓴다)
   if (S.ult) { u.uc = 0; u.ultN = (u.ultN || 0) + 1; this.emit({ t: 'ult', id: u.id, sk: id }); if (u.fx && u.fx.ultCleanse) this.fxCleanse(u); }      // r32: 화면이 컷인을 띄운다      // 전설 손질: 모래 수행자 도복
   u.gcd = 2.2 + this.rand() * 1.5;
   var tx = tgt ? tgt.x : u.x, ty = tgt ? tgt.y : u.y, tiles;
@@ -1262,13 +1274,14 @@ P.useItem = function (u, key, tgt) {
   if (DS.BAL.fix28 && !ITEM_FX[key]) { this.say(u, '여기서는 쓸 수 없다'); return false; }      // 효과 없이 개수만 깎이던 것 (귀환 두루마리·모닥불 꾸러미가 전투 막대로 들어오면)
   if (key === 'endo') { var EN = DS.ENDO || { gauge: 50, cd: 15 }; if (this.t < (this.endoT || 0)) { this.say(u, '기운초는 ' + Math.ceil(this.endoT - this.t) + '초 뒤'); return false; } this.endoT = this.t + EN.cd; this.inv.endo--; u.gauge = Math.min(100, u.gauge + EN.gauge); this.emit({ t: 'item', id: u.id, key: key, tid: u.id }); this.emit({ t: 'inv' }); u.busy = 0.2; return true; }
   if (ITEM_SELF[key]) return this.useSelfItem(u, key);
+  if (key === 'mana' && this.t < (this.manaT || 0)) { this.say(u, '마나초는 ' + Math.ceil(this.manaT - this.t) + '초 뒤'); return false; }      // 3.2.0: 마나초도 부대가 함께 쉰다 (기술이 마나만 쓰게 된 대신)
   var up = u.fx && u.fx.itemUp ? Math.min(1, u.fx.itemUp) : 0;      // 2.14.0 약초 솜씨: 효과가 늘고 드는 게이지가 절반
   var c = this.itemCost(u); if (u.gauge < c) return false;
   tgt = tgt || u; this.inv[key]--; u.gauge -= c;
   this.emit({ t: 'item', id: u.id, key: key, tid: tgt.id }); this.emit({ t: 'inv' });
   if (up) this.gfx(u, 'itemUp');
   if (key === 'herb') this.heal(tgt, tgt.mhp * 0.4 * (1 + up));
-  if (key === 'mana') { var a = Math.min(tgt.mmp - tgt.mp, Math.round(tgt.mmp * 0.5 * (1 + up))); tgt.mp += a; this.emit({ t: 'mana', id: tgt.id, v: a }); }
+  if (key === 'mana') { var a = Math.min(tgt.mmp - tgt.mp, Math.round(tgt.mmp * 0.5 * (1 + up))); tgt.mp += a; this.emit({ t: 'mana', id: tgt.id, v: a }); this.manaT = this.t + ((DS.MANA_POT || {}).cd || 0); }
   u.busy = 0.35;
   return true;
 };
@@ -1280,8 +1293,8 @@ P.aiItems = function (u, foes) {
   if (!foes || !foes.length || u.role !== 'cmd') return false;
   if (inv.salve > 0 && (S = SK.i_salve) && (u.st.poison || u.st.burn) && u.hp < u.mhp * 0.6 && u.gauge >= S.tick * this.q(u) && this.cast(u, 'i_salve', u)) return true;
   if (inv.smoke > 0 && this.mode === 'zone' && u.hp < u.mhp * 0.2 && !(inv.herb > 0) && !foes.some(function (f) { return f.role === 'boss'; }) && this.useItem(u, 'smoke')) { this.fleeT = this.t + 60; this.hushT = this.t + 60; return true; }      // 달아났으면 숨을 고른다 (aiCmd)
-  if (inv.mana > 0 && u.mmp && u.mp < u.mmp * 0.25 && u.gauge >= this.itemCost(u) && !(u.fx && u.fx.seal) &&
-    (u.skills || []).some(function (k) { return SK[k] && !SK[k].item && SK[k].mp > u.mp; }) && this.useItem(u, 'mana', u)) return true;
+  if (inv.mana > 0 && u.mmp && u.mp < u.mmp * 0.25 && u.gauge >= this.itemCost(u) && this.t >= (this.manaT || 0) && !(u.fx && u.fx.seal) &&
+    (u.skills || []).some(function (k) { return SK[k] && !SK[k].item && DS.skMpU(u, SK[k]) > u.mp; }) && this.useItem(u, 'mana', u)) return true;
   if (inv.endo > 0 && u.gauge < 15 && this.t >= (this.endoT || 0) && (u.hp < u.mhp * 0.5 || foes.some(function (f) { return f.role === 'boss'; })) &&
     foes.some(function (f) { return dist(u, f) <= self.reach(u) + 1; }) && this.useItem(u, 'endo')) return true;
   if (inv.horn > 0 && (S = SK.i_horn) && (foes.length >= 5 || foes.some(function (f) { return f.role === 'boss'; })) && !(u.cd.i_horn > 0) && u.gauge >= S.tick * this.q(u)) {
@@ -1475,8 +1488,9 @@ P.runOrder = function (u) {
     case 'skill':
       S = SK[o.id];
       if (u.fx && u.fx.seal && !S.item) { u.order = null; this.say(u, '기술 봉인'); return false; }
-      if ((u.mp || 0) < (S.mp || 0) || (S.item && !(this.inv[o.id.slice(2)] > 0))) { u.order = null; this.say(u, S.item ? '없다!' : '마나 부족'); return false; }
-      var c = S.tick * this.q(u);
+      if ((u.mp || 0) < DS.skMpU(u, S) || (S.item && !(this.inv[o.id.slice(2)] > 0))) { u.order = null; this.say(u, S.item ? '없다!' : '마나 부족'); return false; }
+      var c = this.skCost(u, S);
+      if (u.cd[o.id] > 0 && this.skFree(u, S)) { this.wait(u); return true; }      // 3.2.0: 재사용을 기다린다 (예전에 게이지가 차기를 기다리던 자리)
       if (S.tg === 'self' || S.tg === 'multi') {      // r36: 여럿을 고르는 필살기(세 갈래 화살)는 겨누지 않는다
         if (u.gauge < c) { this.wait(u); return true; }
         this.cast(u, o.id, null); u.order = null; return true;
@@ -1589,8 +1603,8 @@ P.bestSkill = function (u, foes, ord, keep) {
   }
   for (n = 0; n < ord.length; n++) {
     var id = ord[n], S = SK[id];
-    if (!S || !isOff(S) || (u.mp || 0) < S.mp || u.cd[id] > 0) continue;
-    if (keep && S.mp && u.mp - S.mp < keep) continue;
+    if (!S || !isOff(S) || (u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0) continue;
+    if (keep && S.mp && u.mp - DS.skMpU(u, S) < keep) continue;
     if (u.rsv && this.rsvBlocks(u, id)) continue;      // 2.2.3: 예약한 기술의 마나 · 틱을 쓰지 않는다
     if (S.item && !(this.inv[id.slice(2)] > 0)) continue;
     var e0 = S.eff[0], r1 = S.rng ? S.rng[1] : 0, r0 = S.rng ? S.rng[0] : 0, holy = e0.type === 'holy', tgt = null, val = 0, tp = 0;
@@ -1633,7 +1647,7 @@ P.bestSkill = function (u, foes, ord, keep) {
       else if (ei.t === 'dmg' && ei.share) { var stg = this.mendTgt(u, 4); if (stg) val += Math.min(stg.mhp - stg.hp, val * ei.share * 0.8) * (stg.hp < stg.mhp * 0.5 ? 1.0 : 0.5); }      // 2.2.6 생기 나눔
     }
     if (val / S.tick < this.bestMin * tp / ac) continue;      // 평타만 못하다
-    var sc = val / (S.tick + (S.mp || 0) / mmp * this.bestMana * scarce);
+    var sc = val / (S.tick + DS.skMpU(u, S) / mmp * this.bestMana * scarce);
     if (sc > bs * 1.0001 || (sc >= bs * 0.9999 && val > bv)) { bs = sc; bv = val; best = { id: id, tgt: tgt, val: val }; }
   }
   return best;
@@ -1650,7 +1664,7 @@ P.aiSkill = function (u, foes, dry) {
     return B;
   }
   function cast(id, tgt) {
-    if (dry) { dn = SK[id].tick * q; return true; }
+    if (dry) { dn = self.skCost(u, SK[id]); return true; }
     var ok = self.cast(u, id, tgt), e;
     if (ok && bestOn) { e = SK[id].eff[0]; u.lastOff = isOff(SK[id]); if (posBuff(e)) u.supT = self.t + self.bestSup; else if (u.lastOff) u.supT = 0; }
     return ok;
@@ -1664,21 +1678,21 @@ P.aiSkill = function (u, foes, dry) {
   }
   // cmdCast 일 때 치유를 맡은 지휘관은 치유 몫의 마나를 남긴다 (공격·가호로 마나를 다 쓰고 정작 쓰러져 가는 용병을 못 고치던 것). 끄면 0.
   var keep = 0;
-  if (u.role === 'cmd' && DS.BAL.cmdCast) for (k0 = 0; k0 < ord.length; k0++) { S0 = SK[ord[k0]]; if (S0.tg === 'ally' && (S0.eff[0].t === 'heal' || (S0.eff[0].t === 'buff' && S0.eff[0].s === 'shd' && S0.eff[0].stat !== 'atk'))) { keep = Math.max(S0.mp * 3, u.mmp * 0.3); break; } }      // 2.2.6: 마공으로 보호막을 거는 신관도 (마나가 적은 보병의 수호는 빼고)
+  if (u.role === 'cmd' && DS.BAL.cmdCast) for (k0 = 0; k0 < ord.length; k0++) { S0 = SK[ord[k0]]; if (S0.tg === 'ally' && (S0.eff[0].t === 'heal' || (S0.eff[0].t === 'buff' && S0.eff[0].s === 'shd' && S0.eff[0].stat !== 'atk'))) { keep = Math.max(DS.skMpU(u, S0) * 3, u.mmp * 0.3); break; } }      // 2.2.6: 마공으로 보호막을 거는 신관도 (마나가 적은 보병의 수호는 빼고)
   if (bestOn) u.healer = keep > 0;
   for (var n = 0; n < ord.length; n++) {
     var id = ord[n], S = SK[id];
     if (bestOn && S && isOff(S)) {      // 공격·약화 기술: 목록에서 처음 만난 자리에서 묶음 전체를 견준다
       if (bSeen) continue; bSeen = true;
       if (!getB()) continue;
-      if (dry) return SK[B.id].tick * q;
-      if (u.gauge < SK[B.id].tick * q) continue;      // 게이지만 모자란다: 못한 기술로 때우지 않고 모은다 (cmdFire 가 기다린다). 뒤쪽 가호는 아래에서 살핀다
+      if (dry) return this.skCost(u, SK[B.id]);
+      if (u.gauge < this.skCost(u, SK[B.id])) continue;      // 게이지만 모자란다: 못한 기술로 때우지 않고 모은다 (cmdFire 가 기다린다). 뒤쪽 가호는 아래에서 살핀다
       if (cast(B.id, B.tgt)) return true;
       continue;
     }
-    if (!S || (u.mp || 0) < S.mp || u.cd[id] > 0 || (!dry && u.gauge < S.tick * q)) continue;
+    if (!S || (u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0 || (!dry && u.gauge < this.skCost(u, S))) continue;
     if (u.rsv && this.rsvBlocks(u, id)) continue;      // 2.2.3: 예약
-    if (keep && S.mp && S.eff[0].t !== 'heal' && S.eff[0].t !== 'cleanse' && !(S.tg === 'ally' && S.eff[0].s === 'shd') && u.mp - S.mp < keep) continue;
+    if (keep && S.mp && S.eff[0].t !== 'heal' && S.eff[0].t !== 'cleanse' && !(S.tg === 'ally' && S.eff[0].s === 'shd') && u.mp - DS.skMpU(u, S) < keep) continue;
     if (dry && S.item && !(this.inv[id.slice(2)] > 0)) continue;
     var e0 = S.eff[0], r1 = S.rng ? S.rng[1] : 0, r0 = S.rng ? S.rng[0] : 0, tgt = null, i, v, cnt;
     if (e0.t === 'heal' || e0.t === 'cleanse') {
@@ -1797,7 +1811,7 @@ P.rsvClear = function () { this.units.forEach(function (u) { if (u.rsv || u.rsvU
 P.rsvNever = function (u, sk) {
   var S = SK[sk]; if (!u || u.dead || !S) return '쓸 수 없다';
   if (u.fx && u.fx.seal && !S.item) return '기술 봉인 중';
-  if ((S.mp || 0) > (u.mmp || 0)) return '마나가 최대치(' + Math.round(u.mmp || 0) + ')보다 많이 든다';
+  if (DS.skMpU(u, S) > (u.mmp || 0)) return '마나가 최대치(' + Math.round(u.mmp || 0) + ')보다 많이 든다';
   if (!S.ult && (u.skills || []).indexOf(sk) < 0) return '배우지 않은 기술';
   return '';
 };
@@ -1838,15 +1852,15 @@ P.rsvTarget = function (u, S, foes) {
 // 예약을 살핀다. true = 이번 생각은 예약이 썼다(쓰거나 틱을 모으며 기다림)
 P.rsvTry = function (u, foes) {
   if (u.rsvU && u.ult && (u.uc || 0) >= 100 && foes.length && !(u.fx && u.fx.seal)) {      // 필살기: 가득 차면 보통 자동 겨눔으로 (틱이 모자라면 모은다)
-    if (u.gauge < SK[u.ult].tick * this.q(u)) { u.saving = true; this.wait(u, 0.2); return true; }
+    if (u.gauge < this.skCost(u, SK[u.ult])) { u.saving = true; this.wait(u, 0.2); return true; }
     if (this.aiUlt(u, foes)) { u.rsvU = false; u.saving = false; this.emit({ t: 'rsvCast', id: u.id, sk: u.ult }); return true; }
   }
   var id = u.rsv, S = id && SK[id]; if (!S) { if (id) u.rsv = null; return false; }
   if (u.fx && u.fx.seal) return false;
-  if ((u.mp || 0) < (S.mp || 0) || u.cd[id] > 0) return false;      // 마나 · 재사용을 기다린다 (그동안 aiSkill 이 마나 드는 다른 기술을 막는다)
+  if ((u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0) return false;      // 마나 · 재사용을 기다린다 (그동안 aiSkill 이 마나 드는 다른 기술을 막는다)
   if (u.hp < u.mhp * 0.3 && this.inv.herb > 0 && u.gauge >= TK.item) return false;      // 숨이 넘어가면 제 약초가 먼저
   var tg = this.rsvTarget(u, S, foes); if (!tg) return false;
-  if (u.gauge < S.tick * this.q(u)) { u.saving = true; this.wait(u, 0.2); return true; }
+  if (u.gauge < this.skCost(u, S)) { u.saving = true; this.wait(u, 0.2); return true; }
   if (this.cast(u, id, tg.t)) { u.rsv = null; u.saving = false; u.actT = this.t; u.owe = false; this.emit({ t: 'rsvCast', id: u.id, sk: id }); return true; }
   return false;
 };
@@ -2123,7 +2137,7 @@ P.aiMerc = function (u) {
 P.aiUlt = function (u, foes) {
   var id = u.ult, S = SK[id]; if (!S || !((u.uc || 0) >= 100) || !foes.length) return false;
   if (u.fx && u.fx.seal) return false;
-  if (u.gauge < S.tick * this.q(u)) return false;
+  if (u.gauge < this.skCost(u, S)) return false;
   var nt, self = this, e0 = S.eff[0], boss = foes.some(function (f) { return f.role === 'boss'; }), big = boss || foes.length >= 3, r0 = S.rng ? S.rng[0] : 0, r1 = S.rng ? S.rng[1] : 0, i, v, d;
   function cnt(vs) { var n = 0, b = false; vs.forEach(function (x) { n += x.role === 'boss' ? 2 : 1; if (x.role === 'boss') b = true; }); return { n: n, b: b }; }
   function good(c) { return c.n >= 2; }

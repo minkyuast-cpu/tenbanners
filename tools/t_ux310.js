@@ -52,12 +52,12 @@ module.exports = async function (page, shot, L) {
   // ── 전투 화면: 남은 적 · 위험 · 기술 단추 ──
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.G.save.opt.speed = 1; DS.startScenario(DS.scn(14)); }); await sleep(1500); await L.skipStory(page); await sleep(2600);
   c = await ev(() => { var f = document.querySelector('#foes'), n = 0; DS.G.sim.units.forEach(function (u) { if (u.side === 'enemy' && !u.dead) n++; }); var r = f.getBoundingClientRect(), top = document.querySelector('#top').getBoundingClientRect();
-    var a = document.querySelector('#acts .arow.sk .act[data-sk]:not(.ult)'), so = a && (a.querySelector('.sock svg, .sock canvas, .sock img') || a.querySelector('.sock')), mp = a && a.querySelector('.mpb'), tk = a && a.querySelector('.tkc'), R = function (e) { return e ? e.getBoundingClientRect() : null; }, rs = R(so), rm = R(mp), rt = R(tk);
+    var a = document.querySelector('#acts .arow.sk .act[data-sk]:not(.ult)'), so = a && (a.querySelector('.sock svg, .sock canvas, .sock img') || a.querySelector('.sock')), mp = a && a.querySelector('.mpb'), tk = null, R = function (e) { return e ? e.getBoundingClientRect() : null; }, rs = R(so), rm = R(mp), rt = rm;      // 3.2.0: 게이지 숫자는 없다 (마나만)
     return { shown: !f.hidden, num: +f.querySelector('b').textContent, n: n, l: Math.round(r.left), rgt: Math.round(r.right), t: Math.round(r.top), topB: Math.round(top.bottom), vw: innerWidth, town: document.querySelector('#bot').classList.contains('town'), go: !document.querySelector('#bGo').hidden,
       over: !!(rs && rm && rt && (rm.left < rs.right - 2 && rm.right > rs.left + 2 && rm.top < rs.bottom - 2 && rm.bottom > rs.top + 2 || rt.left < rs.right - 2 && rt.right > rs.left + 2 && rt.top < rs.bottom - 2 && rt.bottom > rs.top + 2)), has: !!(rs && rm && rt), peril: document.querySelector('#s-game').classList.contains('peril') }; });
   await shot('battle');
   A(c.shown && c.num === c.n && c.n > 0 && c.rgt <= c.vw && c.l > c.vw / 2 && !c.town && !c.go, 'battle: 「적 N」 at the top right matches the living enemies (' + c.num + ' / ' + c.n + ')');
-  A(c.has && !c.over, 'portrait: tick and mana numbers sit beside the skill picture, not over it');
+  A(c.has && !c.over, 'portrait: the mana number sits beside the skill picture, not over it');
   await ev(() => { var g = DS.G, u = g.sim.byId[g.sel] || g.sim.units.filter(function (x) { return x.side === 'ally' && !x.dead; })[0]; g.sim.combat = true; window.__pu = u.id; u.hp = Math.max(1, Math.round(u.mhp * 0.2)); DS.battleHud(); });
   c = await ev(() => ({ peril: document.querySelector('#s-game').classList.contains('peril'), sel: DS.G.sel, pu: window.__pu })); await shot('peril');
   const perilOn = c.peril;

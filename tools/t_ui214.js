@@ -87,7 +87,7 @@ module.exports = async function (page, shot, L) {
     var me = DS.G.sim.byId[DS.G.sel]; me.gauge = 30; await new Promise(r => setTimeout(r, 500)); o.info = document.getElementById('infoText').textContent; o.seen = DS.G.save.seen.rest;
     return o;
   });
-  A(gz.lab === '게이지' && gz.aria === '행동 게이지' && /행동 게이지/.test(gz.toast) && /늘 같은 빠르기/.test(gz.toast), 'the gauge is labelled 「게이지」 and a tap explains it (' + gz.toast + ')');
+  A(gz.lab === '게이지' && gz.aria === '행동 게이지' && /행동 게이지/.test(gz.toast) && /기술은 게이지를 쓰지 않고/.test(gz.toast), 'the gauge is labelled 「게이지」 and a tap explains it (' + gz.toast + ')');
   A(/쉬는 중, 게이지가 찬다/.test(gz.info) && gz.seen === 1, 'while resting with a low gauge the info line says so, and the first time a coach line explains it (' + gz.info + ')');
   const tick = await ev(() => {
     var bad = [], scan = function (name, o) { var t = (JSON.stringify(o, function (k, v) { return typeof v === 'function' ? undefined : v; }) || '').replace(/택틱스|조이스틱/g, ''); if (/틱/.test(t)) bad.push(name + ': ' + t.slice(Math.max(0, t.indexOf('틱') - 20), t.indexOf('틱') + 12)); };

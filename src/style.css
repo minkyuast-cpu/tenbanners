@@ -7609,3 +7609,8 @@ html body #app#app #s-title #btnCont.tcont { display: grid; grid-template-column
 }
 html.calm #s-title .logo .lg-ko.lgs, html.calm .w3 .w3-rays::before, html.calm #btnCont.tcont .tc-new { animation: none; }
 @media (prefers-reduced-motion: reduce) { #s-title .logo .lg-ko.lgs::after, .w3 .w3-rays::before, .w3 .w3f, #btnCont.tcont .tc-new { animation: none; } }
+
+/* ───────── 3.2.0 기술은 마나와 재사용 시간만: 재사용 중이면 그림 위에 남은 초 ───────── */
+#acts .arow.sk .act .sock { position: relative; }
+#acts .arow.sk .act .skcd { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; border-radius: 50%; background: rgba(6, 6, 12, .6); color: #fff; font: 700 15px/1 var(--f-num, inherit); font-style: normal; text-shadow: 0 1px 2px #000; }
+#acts .arow.sk .act.cool .skcd { display: grid; }

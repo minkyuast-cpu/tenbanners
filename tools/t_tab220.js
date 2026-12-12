@@ -16,7 +16,9 @@ module.exports = async function (page, shot, L) {
     for (var i = 0; i < 6; i++) { try { DS.recruitHero(s, Math.random); } catch (x) {} }
     ['herb', 'camp', 'flag', 'salve', 'mg_bell'].forEach(function (k) { if (DS.ITEMS[k]) s.items[k] = 1; });
     var n = 0; for (var j = 0; j < 30 && n < 10; j++) { var g = DS.rollGear({ L: 20, save: s, zone: 'dawn', grade: j % 3 ? 1 : 4 }, Math.random); if (g) { s.gear[g] = (s.gear[g] || 0) + 1; n++; } }
-    DS.mercTidy(s); DS.pSync(s);
+    DS.mercTidy(s);
+    for (var k = 0; k < 30 && DS.barracks(s).length < 3; k++) { try { DS.recruitHero(s, Math.random); } catch (x) {} DS.mercTidy(s); }      // 막사 정렬 칩은 막사에 셋 넘게 있어야 뜬다 — 뽑기 운에 맡기지 않는다
+    DS.pSync(s);
     ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; });
   });
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(900); await L.closeAll(page);

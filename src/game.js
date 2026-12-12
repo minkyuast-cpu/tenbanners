@@ -1467,6 +1467,7 @@ function skFresh(me) {
 }
 DS.nextSkill = nextSkill;
 // 3.1.0 마을의 아래 판: 싸울 일이 없는 마을에서는 기술 대신 가게 다섯 칸과 금빛 「출전」 단추. 높이는 그대로 (지도가 튀지 않는다)
+function skAria(S, u) { var cd = G.sim && u && G.sim.skCd ? G.sim.skCd(u, S) : S.cd || 0; return S.name + ', 마나 ' + DS.skMp(S) + (cd ? ', 재사용 ' + (Math.round(cd * 10) / 10) + '초' : ''); }      // 3.2.0: 기술 값은 마나와 재사용 시간
 function townDock() { return !!(G.zone && G.zone.town && !G.scn && !G.stand && !G.ending); }
 DS.townDock = townDock;
 function dockMode(on) { var bt = $('#bot'); if (bt && bt.classList.contains('town') !== !!on) bt.classList.toggle('town', !!on); }
@@ -1512,16 +1513,16 @@ function renderActs() {
       var S = SK[id];
       // r26 art: 둥근 소켓(종류 색 빛) + 충전 고리(--p) + 이름 · 위 모서리에 마나 보석과 틱 값
       var ty = skType(S);
-      var b = h('<button class="act" data-sk="' + id + '" style="--k:var(--sk-' + ty + ')" aria-label="' + esc(S.name + ', 마나 ' + S.mp + ', 게이지 ' + S.tick) + '"><span class="sock"><i class="cring"></i>' + icon(skIcon(S, ty), 22) + '</span><b>' + esc(S.name) + '</b>' +
-        '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + S.mp + '</span></i><i class="tkc">' + icon('tick', 9) + '<span class="t">' + S.tick + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');
+      var b = h('<button class="act" data-sk="' + id + '" style="--k:var(--sk-' + ty + ')" aria-label="' + esc(skAria(S, me)) + '"><span class="sock"><i class="cring"></i>' + icon(skIcon(S, ty), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(S.name) + '</b>' +
+        '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + DS.skMp(S) + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');      // 3.2.0: 기술은 게이지를 쓰지 않는다. 값은 마나 하나, 재사용 중이면 그림 위에 남은 초
       if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
       b.addEventListener('click', function () {
         DS.Audio.unlock();
         var me2 = G.sim.byId[G.sel]; if (!me2) return;
         if (fresh[id]) { delete fresh[id]; b.classList.remove('isnew', 'newp'); var nb0 = $('.newb', b); if (nb0) nb0.remove(); }
         if (me2.auto && rsvTap(me2, id, b)) return;      // 2.2.3: 자동 전투 중 지금 못 쓰는 기술은 예약 (다시 누르면 취소)
-        if (me2.mp < S.mp) { deny(b, '마나', '마나가 모자라다. ' + Math.floor(me2.mp) + ' / ' + S.mp); return; }      // r26: 글 상자 대신 흔들림 + 꼬리표 (다시 누르면 글로)
-        if (b.classList.contains('off') && !(G.aim && G.aim.id === id)) setInfo(S.name + ' 예약. 게이지 ' + Math.ceil(S.tick * G.sim.q(me2)) + '에 쓴다', 2600);      // r8 hud: 「모자랍니다」가 오류처럼 읽혔다 → r26: 예약은 정보 줄에 (예약 꼬리표가 단추에 뜬다)
+        if (me2.mp < DS.skMp(S)) { deny(b, '마나', '마나가 모자라다. ' + Math.floor(me2.mp) + ' / ' + DS.skMp(S)); return; }      // r26: 글 상자 대신 흔들림 + 꼬리표 (다시 누르면 글로)
+        if (b.classList.contains('off') && !(G.aim && G.aim.id === id)) setInfo(S.name + ' 예약. ' + Math.max(1, Math.ceil(me2.cd[id] || 0)) + '초 뒤에 쓴다', 2600);      // r8 hud: 「모자랍니다」가 오류처럼 읽혔다 → r26: 예약은 정보 줄에 (예약 꼬리표가 단추에 뜬다)
         else if (!(G.aim && G.aim.id === id)) { b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); haptic(8); }
         startAim(id);
       });
@@ -1550,6 +1551,7 @@ function renderActs() {
       if (DS.ITEMS[key].ctl) { useCtl(key); return; }      // 귀환 두루마리·모닥불 꾸러미: 전투 밖에서 컨트롤러가 처리 (전엔 엔진에 넘어가 개수만 깎였다)
       if (SK['i_' + key]) { startAim('i_' + key); return; }      // 폭탄처럼 기술로 풀리는 소모품 (엔진이 일반 처리)
       if (key === 'endo' && G.sim.t < (G.sim.endoT || 0)) { deny(b, Math.ceil(G.sim.endoT - G.sim.t) + '초', '기운초는 ' + Math.ceil(G.sim.endoT - G.sim.t) + '초 뒤에 다시 쓴다'); return; }      // 2.3.4: 부대가 함께 쉰다
+      if (key === 'mana' && G.sim.t < (G.sim.manaT || 0)) { deny(b, Math.ceil(G.sim.manaT - G.sim.t) + '초', '마나초는 ' + Math.ceil(G.sim.manaT - G.sim.t) + '초 뒤에 다시 쓴다'); return; }      // 3.2.0
       if (!ITEM_AIM[key]) { cancelAim(); order(me2, { t: 'item', key: key }); A('ok'); return; }      // 기운초처럼 바로 쓰는 것
       // 2.3.3: 약초·마나초는 겨누지 않는다 — 누르면 조작하는 이가 바로 먹는다
       cancelAim(); giveItem(me2, key, me2);
@@ -1607,7 +1609,7 @@ function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까
 //   지금 쓸 수 있으면 예전 그대로(겨누기 · 바로 쓰기). 다시 누르면 취소. 영영 못 쓰면(봉인 · 마나 값이 최대 마나를 넘음) 짧은 토스트만. 돌려주는 것: 처리했는가
 function rsvNow(u, id) {      // 지금 바로 쓸 수 있는가 (예전 흐름으로 넘긴다)
   var sim = G.sim, S = SK[id]; if (!sim || !S || !u || u.dead) return false;
-  if (u.casting || (u.mp || 0) < (S.mp || 0) || u.cd[id] > 0 || u.gauge < S.tick * sim.q(u)) return false;
+  if (u.casting || (u.mp || 0) < DS.skMp(S) || u.cd[id] > 0 || u.gauge < sim.skCost(u, S)) return false;
   if (S.ult && !((u.uc || 0) >= 100)) return false;
   return !!sim.rsvTarget(u, S, sim.foes(u));
 }
@@ -1672,18 +1674,21 @@ function updateActs() {
     if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 이름 부르기
     if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
     if (e.S) {
-      var need = e.S.tick * q, nomp = me.mp < e.S.mp, p = Math.round(Math.min(1, me.gauge / need) * 20) * 5;
-      if (p !== e.p) { e.p = p; e.b.style.setProperty('--p', p + '%'); }      // 버튼 바탕에 게이지가 차오른다
-      var wasOff = e.b.classList.contains('off'), off = nomp || me.gauge < need;
+      // 3.2.0: 기술은 게이지를 쓰지 않는다 — 단추는 마나와 재사용만 본다. 테두리(--p)는 재사용이 풀리는 만큼 차오르고, 그림 위에 남은 초가 뜬다
+      var cdL = me.cd[e.id] > 0 ? me.cd[e.id] : 0, cdA = cdL > 0 ? Math.max(cdL, (me.cdT && me.cdT[e.id]) || G.sim.skCd(me, e.S) || cdL) : 0, need = G.sim.skCost(me, e.S), nomp = me.mp < DS.skMp(e.S);
+      var p = cdL > 0 ? Math.round((1 - cdL / cdA) * 20) * 5 : need > 0 ? Math.round(Math.min(1, me.gauge / need) * 20) * 5 : 100;
+      if (p !== e.p) { e.p = p; e.b.style.setProperty('--p', p + '%'); }
+      var cdS = cdL > 0 ? Math.ceil(cdL) : 0; if (cdS !== e.cdS) { e.cdS = cdS; if (!e.cdE) e.cdE = e.b.querySelector('.skcd'); if (e.cdE) e.cdE.textContent = cdS || ''; e.b.classList.toggle('cool', cdS > 0); }
+      var wasOff = e.b.classList.contains('off'), off = nomp || cdL > 0 || me.gauge < need;
       e.b.classList.toggle('nomp', nomp); e.b.classList.toggle('off', off);
       if (wasOff && !off && e.rdy && G.sim.combat && !calm()) { var tn = performance.now(); e.b.classList.remove('ping'); void e.b.offsetWidth; e.b.classList.add('ping'); if (tn - (G.readyAt || 0) > 900) { G.readyAt = tn; A('ready'); } }      // r26: 다 찬 순간 한 번 튀고 「띵」
       e.rdy = true;
       e.b.classList.toggle('queued', !!(o && o.t === 'skill' && o.id === e.id));
-      var rv = me.rsv === e.id; if (rv !== !!e.rv) { e.rv = rv; e.b.classList.toggle('rsv', rv); e.b.setAttribute('aria-label', e.S.name + ', 마나 ' + e.S.mp + ', 게이지 ' + e.S.tick + (rv ? ', 예약됨' : '')); }      // 2.2.3: 예약
+      var rv = me.rsv === e.id; if (rv !== !!e.rv) { e.rv = rv; e.b.classList.toggle('rsv', rv); e.b.setAttribute('aria-label', skAria(e.S, me) + (rv ? ', 예약됨' : '')); }      // 2.2.3: 예약
     } else {
       var n = G.save.items[e.key] || 0;
       if (n !== e.cnt) { e.cnt = n; e.n.textContent = n; e.b.classList.toggle('off', n <= 0 || !!e.dim); e.b.setAttribute('aria-label', DS.ITEMS[e.key].name + ' ' + n + '개'); }
-      if (e.key === 'endo') { var cl = Math.max(0, Math.ceil((G.sim.endoT || 0) - G.sim.t)); if (cl !== e.cl) { e.cl = cl; e.b.classList.toggle('cool', cl > 0); var ce = e.b.querySelector('.cdn'); if (!ce && cl) { ce = document.createElement('i'); ce.className = 'cdn num'; ce.setAttribute('aria-hidden', 'true'); e.b.appendChild(ce); } if (ce) ce.textContent = cl ? cl : ''; e.b.style.setProperty('--cdp', (cl / ((DS.ENDO || {}).cd || 15) * 100) + '%'); } }      // 2.3.4: 기운초 쉬는 시간
+      if (e.key === 'endo' || e.key === 'mana') { var cl = Math.max(0, Math.ceil(((e.key === 'mana' ? G.sim.manaT : G.sim.endoT) || 0) - G.sim.t)); if (cl !== e.cl) { e.cl = cl; e.b.classList.toggle('cool', cl > 0); var ce = e.b.querySelector('.cdn'); if (!ce && cl) { ce = document.createElement('i'); ce.className = 'cdn num'; ce.setAttribute('aria-hidden', 'true'); e.b.appendChild(ce); } if (ce) ce.textContent = cl ? cl : ''; e.b.style.setProperty('--cdp', (cl / (e.key === 'mana' ? (DS.MANA_POT || {}).cd || 30 : (DS.ENDO || {}).cd || 15) * 100) + '%'); } }      // 3.2.0: 마나초도 부대가 함께 쉰다      // 2.3.4: 기운초 쉬는 시간
       if (e.key === 'herb') e.b.classList.toggle('hint', (G.herbHint || 0) > performance.now());      // r8 hud: 지휘관이 위태로울 때 약초 단추가 깜빡인다
       e.b.classList.toggle('queued', !!(o && (o.t === 'item' ? o.key === e.key : o.t === 'skill' && o.id === 'i_' + e.key)));
     }
@@ -2889,7 +2894,7 @@ DS.startGame = function () {
     $('#selCtx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; A('tap'); selPop(!selPopOn()); });
     $('#spX').addEventListener('click', function () { A('close'); selPop(false); });
     document.addEventListener('pointerdown', function (e) { if (!selPopOn()) return; var t = e.target; if (t.closest && (t.closest('#selPop') || t.closest('#selCtx') || t.closest('#chips'))) return; selPop(false); }, true);
-    $('#info .tick').addEventListener('click', function () { A('tap'); toast('행동 게이지. 차야 움직이고 공격한다. 늘 같은 빠르기로 차고, 마을에서는 가득 찬다.', 3600); });      // 2.14.0: 게이지를 누르면 한 줄 설명
+    $('#info .tick').addEventListener('click', function () { A('tap'); toast('행동 게이지. 차야 움직이고 공격한다. 기술은 게이지를 쓰지 않고 마나만 쓴다. 마을에서는 가득 찬다.', 3800); });      // 2.14.0: 게이지를 누르면 한 줄 설명
     $('#infoFx').addEventListener('click', function () { var me = G.sim && G.sim.byId[G.sel]; if (!me) return; var fx = fxList(me); if (fx.length) toast(fx.map(function (f) { return f[1] + ' ' + f[2] + '초'; }).join(', '), 3000); });
     bs.addEventListener('click', function () {
       var me = G.sim.byId[G.sel], ch = me && G.save.chars[me.ch]; if (!ch) return;

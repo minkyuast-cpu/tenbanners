@@ -2079,7 +2079,7 @@ function charSheet(id, parent) {
     if (FOLD.csk) {
       c.skills.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
-        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + S.mp + '</i><i>게이지 ' + S.tick + '</i></span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
+        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
       });
       if (c.passive) html += '<div class="row sk"><div class="tx"><b>' + DS.PASSIVES[c.passive].name + ' <i class="own">특성</i></b><small>' + DS.PASSIVES[c.passive].desc + '</small></div></div>';
     }
@@ -2589,7 +2589,8 @@ function tabHelp() {
       '목표 줄을 누르면 <b>길 안내</b>가 시작된다. 지도에서 어느 지역이든 눌러 바로 이동한다. 위험한 곳은 ⚠ 표시가 붙고, 한 번 경고한 뒤 다시 누르면 들어간다.',
       '위, 위, 아래, 아래, 왼쪽, 오른쪽… 같은 비밀 명령은 없다. 가문은 데리고 나가야 큰다.']],
     ['전투', 0, [
-      '<b>행동 게이지</b>가 차야 움직이고 공격한다. 한 칸 이동에 약 12, 공격에 40, 기술은 단추에 적힌 만큼 든다. 아래 정보 줄 오른쪽 모래시계가 지금 고른 가문의 게이지다.',
+      '<b>행동 게이지</b>가 차야 움직이고 공격한다. 한 칸 이동에 약 12, 공격에 40이 든다. 아래 정보 줄 오른쪽 모래시계가 지금 고른 가문의 게이지다.',
+      '<b>기술은 게이지를 쓰지 않는다.</b> 마나만 들고, 한 번 쓰면 몇 초 뒤에 다시 쓸 수 있다. 남은 초는 단추 그림 위에 뜬다. 마나초는 한 번 쓰면 부대 모두 ' + ((DS.MANA_POT || {}).cd || 30) + '초 동안 못 쓴다.',
       '<b>행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다.</b> 싸움이 끝나도 비워지지 않고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
       '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 교회의 치료로 채운다. 기합으로는 안 찬다.',
       '<b>붉게 깜빡이는 칸</b>은 곧 공격이 떨어질 자리다. 게이지가 남아 있으면 부대가 알아서 피한다.',

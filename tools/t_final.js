@@ -98,7 +98,7 @@ module.exports = async function (page, shot, L) {
   c = await until(() => { var el = document.querySelector('#fincount.on'), k = DS.G.sim.byId[DS.G.sim.fin.kid]; return el && k.casting ? { n: +el.querySelector('b').textContent, t: el.innerText.replace(/\n/g, ' / '), boss: (document.querySelector('#boss em') || {}).textContent } : null; }, 6000);
   await sleep(400); await shot('p5_count');
   A(c && c.n >= 8 && /마지막 어스름/.test(c.t), 'the last stand counts down on screen: 「' + (c && c.t) + '」 (king channels, boss bar 「' + (c && c.boss) + '」)');
-  await ev(() => { var sim = DS.G.sim, F = sim.fin; F.cnt.end = sim.t + 2.6; sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) u.hp = u.mhp; }); });
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; F.cnt.end = sim.t + 2.6; k.hp = Math.max(k.hp, Math.round(k.mhp * 0.2)); sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) u.hp = u.mhp; }); });      // 3.2.0: 세는 동안 왕이 먼저 쓰러지면 폭발을 못 본다 (기술이 게이지를 안 써서 부대가 더 빨리 친다) — 왕의 체력을 5막 첫 값으로 돌려 둔다
   c = await until(() => { var F = DS.G.sim.fin; return F.n.ward >= 1 ? DS.G.sim.units.filter(function (u) { return u.side === 'ally' && !u.dead && u.buffs.shd; }).length : null; }, 4000);
   await sleep(300); await shot('p5_ward');
   A(c >= 3, '김철수 raises the dawn shield on everyone just before it lands (' + c + ' shielded)');

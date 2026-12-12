@@ -617,7 +617,7 @@ if (nw0) DS.newSave = function (a, b) { var s = nw0(a, b); DS.egFix(s); return s
 var msp0 = DS.mercSpec;
 if (msp0) DS.mercSpec = function (ch, m) {
   var u = msp0(ch, m);
-  if (m && m.rv && u.skills && u.skills.length) { var S = DS.SKILLS[u.skills[0]]; if (S && S.mp > 0) { u.mmp = u.mp = S.mp * 4; } }
+  if (m && m.rv && u.skills && u.skills.length) { var S = DS.SKILLS[u.skills[0]]; if (S && S.mp > 0) { u.mmp = u.mp = (DS.skMp ? DS.skMp(S) : S.mp) * 4; } }
   return u;
 };
 
