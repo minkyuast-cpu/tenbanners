@@ -14,7 +14,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.quiet = true; DS.streakForce = 1; DS.ui.closeAll(); DS.G.save.opt.speed = 1; DS.startScenario(DS.scn(14)); }); await sleep(1500); await L.skipStory(page); await sleep(1500);
   let c = await ev(async () => { var g = DS.G, sim = g.sim, me = sim.byId[g.sel], o = {}; g.pause = true; await new Promise(function (r) { setTimeout(r, 400); });
     var foes = function () { return sim.units.filter(function (u) { return u.side === 'enemy' && !u.dead && u.role !== 'boss'; }); }, k = function () { var f = foes()[0]; sim.hurt(f, f.mhp * 5, me, {}); }, el = function () { return document.getElementById('streak'); };
-    o.n0 = foes().length; sim.t += 6; k(); k(); o.two = !!(el() && !el().hidden); k();
+    o.n0 = foes().length; sim.t += 6; if (el()) el().hidden = true; k(); k(); o.two = !!(el() && !el().hidden); k();
     var e = el(), r = e && e.getBoundingClientRect(); o.three = e && !e.hidden ? e.innerText.replace(/\s+/g, ' ') : ''; o.cls3 = e ? e.className : ''; o.inView = r ? r.right <= innerWidth && r.left >= 0 && r.top > 0 : false; o.pe = e ? getComputedStyle(e).pointerEvents : '';
     k(); k(); o.five = e.innerText.replace(/\s+/g, ' '); o.cls5 = e.className; o.one = document.querySelectorAll('#streak').length; o.now = DS.streakNow();
     sim.t += 5; k(); o.after = DS.streakNow(); return o; });

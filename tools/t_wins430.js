@@ -71,6 +71,17 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.startScenario(DS.scn(12)); }); await sleep(1500); await L.skipStory(page); await sleep(900);
   c = await ev(() => { var n0 = DS.winsOf(DS.G.save); var keep = DS.winsAtLose({ id: 12, pit: 3 }), keep2 = DS.winsOf(DS.G.save); return { n0: n0, pit: keep, n1: keep2 }; });
   A(c.n0 === 2 && c.pit === 0 && c.n1 === 2, 'a pit floor never touches the run');
+  // 아무도 쓰러지지 않았으면 저장도 퇴각도 연승을 건드리지 않는다. 누가 쓰러지면 그 자리(다음 저장)에서 끊긴다
+  c = await ev(() => { var g = DS.G, sv = g.save, o = {}; o.clean = DS.winsMid(false); DS.ui.persist(); o.n1 = DS.winsOf(sv); o.stars0 = DS.resultStars();
+    var keep = g.lost; g.lost = [{ n: '시험' }]; o.stars1 = DS.resultStars(); DS.ui.persist(); o.n2 = DS.winsOf(sv); o.best = DS.winsBest(sv); o.disk = JSON.parse(localStorage.getItem(DS.Save.KEY)).ws.n;
+    o.again = DS.winsMid(true); o.toast = (document.querySelector('#toast') || {}).textContent || '';
+    var out = { gold: 100, star: { won: 2 } }; DS.winsAtWin(g.scn, out); o.broke = out.ws ? out.ws.broke : -1;
+    g.lost = keep; g.wsMid = null; sv.ws.n = 2; return o; });
+  A(c.clean === 0 && c.n1 === 2 && c.stars0 === 3, 'saving or retreating with nobody down keeps the run (' + JSON.stringify(c) + ')');
+  A(c.stars1 === 2 && c.n2 === 0 && c.best === 2 && c.disk === 0, 'once someone is down the run ends at the next save, so retreating or reopening cannot keep it (' + JSON.stringify(c) + ')');
+  A(/연승이 2에서 끊겼다/.test(c.toast) && c.again === 0 && c.broke === 2, 'the retreat says so once, and a later win of that battle still shows where the run ended');
+  c = await ev(() => { var sv = { ws: { n: 1e9, best: 5 } }; DS.winsFix && DS.winsFix(sv); var r = DS.winsPut(sv, 3, 100); return { n: r.n, g: r.gold }; });
+  A(c.n <= 9999 && c.g === 25, 'the run never counts past its cap (' + JSON.stringify(c) + ')');
   c = await ev(() => { var was = DS.winsAtLose(DS.G.scn); return { was: was, n: DS.winsOf(DS.G.save), best: DS.winsBest(DS.G.save) }; });
   A(c.was === 2 && c.n === 0 && c.best === 2, 'a defeat ends the run and keeps the best (' + JSON.stringify(c) + ')');
 

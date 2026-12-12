@@ -116,6 +116,7 @@ setInterval(function () {
     var sv = G.save, p = sv && sv.chPend; if (!p || pendBusy) return;
     if (typeof p !== 'object' || DS.CHOICE_IDS.indexOf(+p.n) < 0 || p.k !== key(sv) || DS.chPick(sv, +p.n)) { delete sv.chPend; return; }
     if (p.g && !(DS.egActive && DS.egActive(sv) && sv.eg.gen === p.g && DS.egScn)) { delete sv.chPend; return; }      // 그 장이 이미 끝났다
+    if (p.g ? !(sv.eg.c && sv.eg.c[+p.n]) : !(sv.cleared && sv.cleared[+p.n])) { delete sv.chPend; return; }      // 깨지 않은 판의 것은 받지 않는다 (손댄 저장)
     var sg = document.getElementById('s-game'); if (!sg || sg.hidden || G.scn || G.ending || !G.sim || G.sim.combat || document.querySelector('.ov, .story, .cine')) return;      // 들판에 서 있고 아무 창도 없을 때만
     pendBusy = true; DS.chOpen(+p.n, p.g ? DS.egScn(+p.n, p.g, sv) : DS.scn(+p.n), function () { pendBusy = false; });
     setTimeout(function () { if (pendBusy && !document.querySelector('.ov.chov, .story')) pendBusy = false; }, 4000);      // 고르지 않고 닫혔으면 다시 묻는다

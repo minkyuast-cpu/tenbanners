@@ -197,6 +197,7 @@ function persist() {
   syncVitals();
   var me = G.sim && G.sim.byId[G.sel];
   if (me && !G.scn) s.pos = { x: me.x, y: me.y };
+  if (DS.winsMid) try { DS.winsMid(false); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0: 누가 쓰러졌으면 연승은 그 자리에서 끊긴다 (wins.js)
   var ok = DS.Save.store(s);
   if (ok === false) { var t = Date.now(); if (!G.saveFailAt || t - G.saveFailAt > 60000) { G.saveFailAt = t; toast(DS.Save.why === 'newer' ? DS.NEWER_MSG : '저장하지 못했다. 브라우저 저장 공간이 가득 찼거나 막혀 있다.', 4200); } }      // 2.8.0: 말없이 실패하던 것
   else { G.saveFailAt = 0; if (G.tickDue) { var due = G.tickDue; G.tickDue = 0; if (performance.now() < due) savedTick(); } }
@@ -2065,6 +2066,7 @@ function retreatAsk(fell, goneNm, goneM) {
 // 물러난다: 쓰러진 지휘관이 있으면 그 죽음을 여기서 확정하고(가계도 훅 linEnd — 진 판으로 센다) 후계 의식을 거친 뒤 들판으로. 아무도 쓰러지지 않았으면 예전 그대로.
 function doRetreat() {
   if (G.ending) return; G.ending = true; DS.Audio.bgm(null); lostMark();
+  if (DS.winsMid) try { DS.winsMid(true); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0: 누가 쓰러진 뒤의 퇴각은 연승을 끊는다. 아무도 잃지 않은 퇴각은 그대로
   var back = function () { backToField(false); flushPromos(); };
   if (downNames().length && DS.linSettle) { linEnd(false); persist(); var veil = !!(DS.riteVeil && DS.linVacant && DS.linVacant(G.save).length && !(DS.egPassOn && DS.egPassOn(G.save))); if (veil) DS.riteVeil(true, { solid: 1 }); lineageFlush(back, veil); }      // 2.6.0: 맹주를 잃고 물러났으면 의식은 싸움터를 가린 어둑한 장막 위에서 (들판으로 돌아가면 걷힌다)
   else back();

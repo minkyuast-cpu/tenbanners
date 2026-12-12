@@ -7892,7 +7892,8 @@ html body #app#app .msl-run .mstars .mst-bar { position: absolute; left: 0; righ
 html body #app#app .msl-run .mstars .mst-bar u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #b8893a, #f3d58a); text-decoration: none; }
 html body #app#app .msl-run .mstars .mst-n { position: absolute; top: 3px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; display: grid; place-items: center; font: 700 10px/1 var(--f-num); font-style: normal; background: #1a140e; color: #b9ab90; box-shadow: inset 0 0 0 1px rgba(232, 192, 112, .4); }
 html body #app#app .msl-run .mstars .mst-n.got { background: #e8c070; color: #1c130b; box-shadow: none; }
-html body #app#app .msl-run .mstars .mst-n.due { background: #2a1f10; color: #f3d58a; box-shadow: inset 0 0 0 1.5px #f3d58a, 0 0 8px rgba(243, 213, 138, .7); animation: stClaim 1.4s ease-in-out infinite; }
+html body #app#app .msl-run .mstars .mst-n.due { background: #2a1f10; color: #f3d58a; box-shadow: inset 0 0 0 1.5px #f3d58a, 0 0 8px rgba(243, 213, 138, .7); animation: stDue 1.4s ease-in-out infinite; }
+@keyframes stDue { 0%, 100% { box-shadow: inset 0 0 0 1.5px #f3d58a, 0 0 0 0 rgba(232, 192, 112, 0); } 50% { box-shadow: inset 0 0 0 1.5px #f3d58a, 0 0 0 5px rgba(232, 192, 112, .3); } }      /* 4.3.0: 빛나는 동안에도 테두리는 남는다 (stClaim 을 빌려 쓰면 테두리가 지워졌다) */
 html.calm body #app#app .msl-run .mstars .mst-n.due { animation: none; }
 @media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .msl-run .mstars .mst-n.due { animation: none; } }
 /* 4.3.0 연승 */
@@ -7921,6 +7922,22 @@ html.calm body #app#app .result.r26.r3s .rstars::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .result.r26.r3s .rstars::after { animation: none; } }
 /* 4.3.0: 「창 둘」 · 가져오기 알림은 어떤 창보다 위 (뒤에 뜬 창이 덮지 않게) */
 .ov.tabstale, .ov.mvsig { z-index: 60; }
+/* 4.3.0: 별 선물을 받을 때 터지는 별 */
+.stburst { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
+.stburst b { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: #f0c86a; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); opacity: 0; animation: stBurst .9s cubic-bezier(.2, .7, .3, 1) var(--dl, 0ms) both; }
+@keyframes stBurst { 0% { transform: translate(0, 0) scale(.3) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(160deg); opacity: 0; } }
+html.calm .stburst { display: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.nocalm) .stburst { display: none; } }
+/* 4.3.0 화면 검증: 낮은 가로 화면에서 가려지던 것들 */
+@media (orientation: landscape) and (max-height: 480px) {
+  .result .mlist { max-height: 22vh; min-height: 52px; }      /* 일괄 팔기 확인: 경고가 두 줄이면 「취소」가 잘렸다 */
+  html body #app#app .result.rsplit > .rfoot { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }      /* 결과 창: 아래 칸이 다 차지해 별 · 선물 · 연승 줄이 좁은 틈으로만 보였다 */
+  html body #app#app .result.rsplit > .rfoot > .btn[data-close] { position: sticky; bottom: 0; z-index: 2; }
+  #s-game #top:has(#boss:not([hidden])) #boss { padding-right: 110px; }      /* 우두머리 기술 이름과 체력 막대가 목표 칸 밑으로 들어갔다 */
+  #s-game #bsay { margin-top: 44px; }      /* 우두머리의 말이 「적 N」 칸에 가려졌다: 그 아래 줄로 */
+}
+html body #app#app .result.rsplit > .rbody { grid-template-columns: minmax(0, 1fr); }      /* 320 너비: 전투력 줄이 칸을 넓혀 옆으로 밀렸다 */
+@media (max-width: 340px) { .result .kv b.num.rpw { white-space: normal; } }
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)

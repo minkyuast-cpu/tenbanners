@@ -69,13 +69,26 @@ DS.starsClaim = function (sv) {
   while (sv.starPaid < K.steps.length && total >= K.steps[sv.starPaid].n) { var s = K.steps[sv.starPaid]; sv.starPaid++; sv.tickets = (sv.tickets || 0) + s.tk; sv.gold = (sv.gold || 0) + s.gold; got.push(s); }
   return got;
 };
+// 4.3.0: 선물을 받는 순간 단추에서 별이 터진다 (차분한 화면에서는 없다)
+function burst(el) {
+  try {
+    if (!el || (U.calm && U.calm())) return;
+    var r = el.getBoundingClientRect(); if (!r.width) return;
+    var w = document.createElement('i'), h = ''; w.className = 'stburst'; w.setAttribute('aria-hidden', 'true');
+    w.style.left = Math.round(r.left + r.width / 2) + 'px'; w.style.top = Math.round(r.top + r.height / 2) + 'px';
+    for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2 + (i % 2) * 0.3, d = 44 + (i % 3) * 18; h += '<b style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d - 12) + 'px;--dl:' + (i % 4) * 30 + 'ms"></b>'; }
+    w.innerHTML = h; document.body.appendChild(w); setTimeout(function () { try { w.remove(); } catch (x) {} }, 1200);
+  } catch (x) {}
+}
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-starclaim]') : null; if (!b || b.disabled) return;
   b.disabled = true;
   try {
-    var sv = G.save, got = DS.starsClaim(sv); if (!got.length) return;
+    var L = DS.wkLive && DS.wkLive(), sv = L && L.real ? L.real : G.save, got = DS.starsClaim(sv); if (!got.length) return;      // 4.3.0: 주간 도전 중에는 진짜 저장에 준다 (예전: 버려지는 사본에 주고 「받았다」고 했다)
+    if (sv !== G.save && G.save) G.save.starPaid = sv.starPaid;
     var tk = 0, gold = 0; got.forEach(function (g) { tk += g.tk; gold += g.gold; });
     try { U.A('coinLand'); } catch (x) {}
+    burst(b);
     if (U.toast) U.toast('별 ' + got[got.length - 1].n + '개 선물: 모집권 ' + tk + '장, ' + fmtN(gold) + '골드를 받았다', 4200);
     var line = b.closest('.mstars'); if (line) line.outerHTML = DS.starsLine(sv);
     if (DS.hudRepaint) DS.hudRepaint(); if (U.persist) U.persist();

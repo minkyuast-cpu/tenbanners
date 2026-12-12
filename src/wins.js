@@ -18,7 +18,7 @@ DS.winsPut = function (sv, stars, gold) {
   if (!sv) return null;
   var w = st(sv), was = w.n, out = { was: was, n: 0, pct: 0, gold: 0, up: false, broke: 0, rec: false };
   if (+stars >= 3) {
-    w.n = was + 1; out.n = w.n; out.up = true; out.pct = DS.winsPct(w.n);
+    w.n = Math.min(9999, was + 1); out.n = w.n; out.up = true; out.pct = DS.winsPct(w.n);
     out.gold = out.pct ? Math.max(0, Math.round((+gold || 0) * out.pct / 100)) : 0;
     if (out.gold) sv.gold = (sv.gold || 0) + out.gold;
     if (w.n > w.best) { w.best = w.n; out.rec = w.n >= K.from; }
@@ -35,7 +35,20 @@ function countable(s) { return !!(s && !s.stand && DS.starsCount && DS.starsCoun
 DS.winsAtWin = function (s, out) {
   if (!s || !out || out.ws || !out.star || !G.save) return null;      // out.star = 이 판의 별을 적었다 (stars.js). 없으면 세지 않는 판
   var res = DS.winsPut(G.save, out.star.won, out.gold); if (res) out.ws = res;
+  var m = G.wsMid; if (res && !res.up && !res.broke && m && m.sim === G.sim && m.was >= K.from) res.broke = m.was;      // 싸우는 중에 이미 끊긴 판 (winsMid)
   return res;
+};
+// 싸우는 중 (game.js persist · doRetreat): 누가 쓰러져 별 셋이 이미 깨졌으면 그 자리에서 연승을 끊는다.
+//   예전: 이기거나 져야 끊겨서, 누가 쓰러진 뒤 물러나거나 게임을 다시 열면 연승이 그대로 남았다 (거의 이긴 싸움을 버리는 쪽이 이득이었다)
+//   아무도 쓰러지지 않고 물러나는 것은 그대로 연승을 지킨다. say = 끊겼으면 한 줄 알린다 (물러날 때)
+DS.winsMid = function (say) {
+  var sv = G.save, s = G.scn, sim = G.sim;
+  if (!sv || !s || !sim || sim.mode !== 'scn' || !countable(s) || !DS.resultStars || (DS.wkLive && DS.wkLive())) return 0;
+  var was = 0;
+  if (DS.winsOf(sv) >= 1 && DS.resultStars() < 3) { was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was }; }
+  var m = G.wsMid;
+  if (say && m && m.sim === sim && m.was >= K.from && !m.said) { m.said = true; try { U.toast('연승이 ' + m.was + '에서 끊겼다', 3200); } catch (x) {} }
+  return was;
 };
 // 진 자리 (game.js onLose)
 DS.winsAtLose = function (s) { if (!G.save || !countable(s) || !G.sim || G.sim.mode !== 'scn') return 0; return DS.winsBreak(G.save); };
@@ -56,7 +69,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
     var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], at = box && (box.querySelector('.strl') || box.querySelector('.rhead'));
     if (!at || box.querySelector('.wsl')) return r;
     var html = x.broke ? '<p class="wsl broke"><span>연승이 ' + x.broke + '에서 끊겼다</span></p>'
-      : '<p class="wsl' + (x.rec ? ' rec' : '') + '"><b class="wsn">' + FLAME + '연승 <i class="num">' + x.n + '</i></b>' + (x.gold ? '<span>골드 +' + fmtN(x.gold) + '</span>' : '') + (x.rec ? '<em>가장 긴 연승</em>' : '') + '</p>';
+      : '<p class="wsl' + (x.rec ? ' wsrec' : '') + '"><b class="wsn">' + FLAME + '연승 <i class="num">' + x.n + '</i></b>' + (x.gold ? '<span>골드 +' + fmtN(x.gold) + '</span>' : '') + (x.rec ? '<em>가장 긴 연승</em>' : '') + '</p>';
     var last = at; while (last.nextElementSibling && /\bstrg\b/.test(last.nextElementSibling.className)) last = last.nextElementSibling;
     last.insertAdjacentHTML('afterend', html);
     if (x.gold) { var gb = document.getElementById('gold'); if (gb && G.save) gb.textContent = fmtN(G.save.gold); }
