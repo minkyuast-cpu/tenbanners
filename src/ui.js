@@ -2323,7 +2323,7 @@ function mapThumb(id) {      // 2.6.1: 지역 칸 위쪽의 땅 빛깔 띠 (그 
 //   지역 · 계절 · 그림 모드마다 한 번만 굽는다. 지금 선 지역만 바로 굽고, 나머지는 쉬는 틈에 하나씩 (그동안은 땅 빛깔 띠 .mzth 가 보인다).
 //   그림은 CSS 규칙(<style id="mapThumbs">)으로 꽂는다: 지도 탭을 다시 그려도 그대로 남고, 늦게 구워진 그림도 열려 있는 칸에 바로 뜬다.
 var MT = { c: {}, q: [], pre: {}, run: 0, sheet: null, idx: {}, n: 0, ms: 0, max: 0, here: null };
-function mtKey(id) { var Z = DS.ZONES[id], se = Z && DS.seasonLand && DS.seasonNow && DS.seasonLand(Z.theme) === 2 ? DS.seasonNow() : null; return (se == null ? 'x' : se) + '|' + (DS.ART || '') + '|' + (DS.TOON === false ? 0 : 1); }
+function mtKey(id) { var Z = DS.ZONES[id], se = Z && DS.seasonLand && DS.seasonNow && DS.seasonLand(Z.theme) === 2 ? DS.seasonNow() : null; return (se == null ? 'x' : se) + '|' + (DS.ART || '') + '|' + (DS.TOON === false ? 0 : 1) + (DS.LUX ? '|P' : ''); }
 function mtRow(r, x, w) { return typeof r === 'string' ? r.substr(x, w) : r.slice(x, x + w); }
 function mtWin(z, W, H) {      // 어느 조각을 보일까: 마을은 가게들의 한복판, 들판은 입구 그림 가운데 땅 모양이 가장 여러 가지인 곳
   var zw = z.rows[0].length, zh = z.rows.length, cl = function (v, m) { return Math.max(0, Math.min(m, Math.round(v))); }, best = null, cand = [], i, x, y;
@@ -2391,7 +2391,7 @@ function mtHere() {
   var v = G.view, mp = v && v.maps && v.maps[0], sim = G.sim, me = sim && (sim.byId[G.sel] || (sim.cmds && sim.cmds()[0])); if (!mp || !me || !v.map || !v.map.rows) return;
   var tw = v.map.rows[0].length, th = v.map.rows.length, px = mp.width / tw, W = Math.min(13, tw), H = Math.min(9.5, th);
   var x0 = Math.max(0, Math.min(tw - W, me.x + 0.5 - W * 0.62)), y0 = Math.max(0, Math.min(th - H, me.y + 0.5 - H / 2));
-  var key = (G.scn ? 's' + G.scn.id : G.zone ? G.zone.id : '') + '|' + Math.round(x0) + ',' + Math.round(y0) + '|' + (v.map.season == null ? 'x' : v.map.season) + '|' + (DS.ART || '');
+  var key = (G.scn ? 's' + G.scn.id : G.zone ? G.zone.id : '') + '|' + Math.round(x0) + ',' + Math.round(y0) + '|' + (v.map.season == null ? 'x' : v.map.season) + '|' + (DS.ART || '') + (DS.LUX ? '|P' : '');
   if (MT.here === key) return; MT.here = key;
   var c = document.createElement('canvas'), g; c.width = 416; c.height = Math.round(416 * H / W); g = c.getContext('2d'); g.imageSmoothingEnabled = DS.TOON !== false; g.imageSmoothingQuality = 'high';
   g.drawImage(mp, x0 * px, y0 * px, W * px, H * px, 0, 0, c.width, c.height);
@@ -2532,6 +2532,8 @@ function tabOpt() {
     '<div class="row"><div class="tx"><b>화면 켜 두기</b><small>보고만 있어도 화면이 꺼지지 않는다' + (DS.wakeOk && !DS.wakeOk() ? ' (이 브라우저는 지원하지 않는다)' : '') + '</small></div><button class="btn small' + (o.wake !== false ? ' gold' : '') + '" data-opt="wake">' + (o.wake !== false ? '켬' : '끔') + '</button></div>' +
     '<h4 class="ogh" id="hjo3">화면과 연출</h4>' +
     '<div class="row"><div class="tx"><b>움직임 줄이기</b><small>흔들림, 튀는 움직임, 번쩍임을 줄인다. 비워 두면 기기 설정을 따른다</small></div><button class="btn small' + (DS.calmFx && DS.calmFx() ? ' gold' : '') + '" data-opt="calm">' + (o.calm == null ? (DS.calmFx && DS.calmFx() ? '켬 (기기)' : '끔') : o.calm ? '켬' : '끔') + '</button></div>' +
+    '<div class="row"><div class="tx"><b>그림 느낌</b><small>고급은 검정과 아이보리, 가는 금빛 선, 누빔 무늬로 그린다. 예전 그림으로 돌릴 수 있다</small></div><div class="seg" role="group" aria-label="그림 느낌">' +
+      [['1', '고급'], ['0', '예전']].map(function (x) { return '<button data-lux="' + x[0] + '"' + ((DS.LUX ? '1' : '0') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>사건 연출</b><small>혼인, 출생, 죽음, 가문이 열릴 때 같은 큰 일을 보여 준다. 보통은 누르면 닫히고, 짧게는 저절로 닫힌다</small></div><div class="seg" role="group" aria-label="사건 연출">' +
       [['full', '보통'], ['short', '짧게'], ['off', '끔']].map(function (x) { return '<button data-cine="' + x[0] + '"' + ((o.cine || 'full') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="row"><div class="tx"><b>효과</b><small>기술과 필살기의 빛, 불티. 느린 기기라면 가볍게</small></div><div class="seg" role="group" aria-label="효과">' +
@@ -2619,7 +2621,7 @@ function tabHelp() {
       '<b>강화</b>는 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 가온 대장간에서 사거나, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
       '<b>칼무덤</b>은 마을마다 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 장비는 드랍처럼 가방으로 가고, 가방이 가득 차면 그 자리에서 팔린다. 「마을 일」에서는 어디서나 뽑는다.',
-      '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르면 칩이 나온다. <b>보통</b>, <b>유니크</b> 칩을 누르면 그 등급이 모두 골라진다. 강화한 것과 지금 것보다 좋은 것은 빼고 고른다(칩으로 끌 수 있다). 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 골라지지 않는다.']],
+      '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',
@@ -3027,6 +3029,8 @@ DS.openMenu = function (tab) {
     var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o), jn = hj.closest('.hjump.stk'); if (jn && getComputedStyle(jn).position !== 'sticky') jn = null; sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - (jn ? jn.offsetHeight : 0) - 6; } A('tap'); return; }
     var zb = e.target.closest('[data-zoom]');
     if (zb) { G.save.opt.zoom = zb.dataset.zoom; if (G.view && G.view.resize) G.view.resize(); A('tap'); U.persist(); o.draw(); return; }      // 2.2.2 지도 보기
+    var pp = e.target.closest('[data-lux]');
+    if (pp) { if (DS.setLux) DS.setLux(pp.dataset.lux === '1'); A('tap'); o.draw(); return; }      // 4.1.0 그림 느낌 (고급 · 예전)
     var cn = e.target.closest('[data-cine]');
     if (cn) { G.save.opt.cine = cn.dataset.cine; A('tap'); U.persist(); o.draw(); return; }      // 2.2.4 사건 연출
     var fq = e.target.closest('[data-fxq]');
@@ -3961,7 +3965,7 @@ function agTick() {
 var msnDg = 0;
 function msnDodge() {
   var e = document.getElementById('msn'), host = document.getElementById('s-game'); if (!e || !host) return;
-  if (e.hidden || !e.classList.contains('pop')) { if (msnDg) { msnDg = 0; host.style.removeProperty('--msn-dy'); } return; }
+  if (e.hidden || !e.classList.contains('lux')) { if (msnDg) { msnDg = 0; host.style.removeProperty('--msn-dy'); } return; }
   msnDg++; if (msnDg !== 1 && msnDg !== 4) return;
   var V = G.view, sim = G.sim, cv = document.getElementById('cv'); if (!V || !sim || !cv || !V.screenOf) return;
   var cur = parseFloat(host.style.getPropertyValue('--msn-dy')) || 0, r = e.getBoundingClientRect(), c = cv.getBoundingClientRect(), top0 = r.top - cur, dy = 0, i, u, v, s, k = V.k || 2;

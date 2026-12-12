@@ -61,7 +61,7 @@ module.exports = async function (page, shot, L) {
   A(c.b && c.ex === 'false' && !c.chips && !c.l3 && c.rows >= 3, 'bag: bulk-sell chips are behind 「한꺼번에 팔기」, ' + c.rows + ' gear rows');
   await tap('[data-loot-bulk]');
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { ex: o.querySelector('[data-loot-bulk]').getAttribute('aria-expanded'), chips: o.querySelectorAll('[data-loot-pg], [data-loot-px]').length }; });
-  A(c.ex === 'true' && c.chips >= 3 && (await sw()) <= 390, 'bag: the button opens ' + c.chips + ' chips');
+  A(c.ex === 'true' && c.chips >= 2 && (await sw()) <= 390, 'bag: the button opens ' + c.chips + ' chips');
   await shot('bag_bulk');
   await tap('[data-loot-bulk]');
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { chips: o.querySelectorAll('[data-loot-pg], [data-loot-px]').length, on: o.querySelectorAll('.lrow.on').length }; });

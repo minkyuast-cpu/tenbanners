@@ -398,13 +398,15 @@ function bubble(g, V0, ds, txt, full, al) {
   g.font = DS.cvFont ? DS.cvFont(12) : '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   var tw = g.measureText(full).width, bw = Math.round(tw + 18), bh = 22, hy = s.y - 13 * k;      // 머리 위
   var bx = Math.max(6, Math.min(W - bw - 6, s.x - bw / 2)), by = Math.max(top + 6, hy - bh - 9), tx = Math.max(bx + 10, Math.min(bx + bw - 10, s.x));
-  g.fillStyle = 'rgba(16,12,24,.9)'; g.strokeStyle = 'rgba(239,230,208,.75)'; g.lineWidth = 1;
+  var pop = !!DS.LUX;      // 4.1.0 고급: 아이보리 종이 말풍선 + 가는 검정 선 + 검정 글자 (명함처럼)
+  g.fillStyle = pop ? '#f3eee4' : 'rgba(16,12,24,.9)'; g.strokeStyle = pop ? '#0b0b0d' : 'rgba(239,230,208,.75)'; g.lineWidth = pop ? 1.25 : 1; g.lineJoin = 'round';
+  if (pop) { var a0 = g.globalAlpha; g.globalAlpha = a0 * 0.3; g.fillStyle = '#000'; g.beginPath(); if (g.roundRect) g.roundRect(bx + 1, by + 2.5, bw, bh, 5); else g.rect(bx + 1, by + 2.5, bw, bh); g.fill(); g.globalAlpha = a0; g.fillStyle = '#f3eee4'; }
   g.beginPath(); var r = 5;
   g.moveTo(bx + r, by); g.lineTo(bx + bw - r, by); g.quadraticCurveTo(bx + bw, by, bx + bw, by + r); g.lineTo(bx + bw, by + bh - r); g.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
   if (by + bh < hy) { g.lineTo(tx + 5, by + bh); g.lineTo(tx, Math.min(hy, by + bh + 8)); g.lineTo(tx - 5, by + bh); }      // 꼬리
   g.lineTo(bx + r, by + bh); g.quadraticCurveTo(bx, by + bh, bx, by + bh - r); g.lineTo(bx, by + r); g.quadraticCurveTo(bx, by, bx + r, by); g.closePath();
   g.fill(); g.stroke();
-  g.textAlign = 'left'; g.fillStyle = '#efe6d0'; g.fillText(txt, Math.round(bx + 9), Math.round(by + bh / 2 + 1));
+  g.textAlign = 'left'; g.fillStyle = pop ? '#111113' : '#efe6d0'; g.fillText(txt, Math.round(bx + 9), Math.round(by + bh / 2 + 1));
   g.restore();
 }
 // r32 전투 대사: 유닛 머리 위의 짧은 말풍선 (죽음 장면의 말풍선과 같은 꼴). 실제 시간 life 초, 0.15초에 떠서 끝 0.3초에 걷힌다. 한 번에 둘까지.

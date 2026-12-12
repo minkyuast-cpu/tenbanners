@@ -1,4 +1,4 @@
-// 2.15.1 가방: 등급으로 한꺼번에 고르기(보통 · 유니크 칩) · 빼기 칩(강화한 것 · 지금 것보다 좋은 것) · 잠근 것과 유품은 늘 빠진다 · 삼합기 고리 위의 기술 이름
+// 2.15.1 → 4.1.0 가방: 등급으로 모아 보고 한꺼번에 고르기(보통 · 유니크 칩) · 쓸 만한 것은 남기고 「남긴 것도 고르기」 · 잠근 것과 유품은 늘 빠진다 · 삼합기 고리 위의 기술 이름
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_bag2151.js
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
@@ -23,46 +23,52 @@ module.exports = async function (page, shot, L) {
   A(c.b && c.ex === 'false' && !c.chips && !c.l3, '3.0.0: the bulk-sell chips stay behind 「한꺼번에 팔기」 until asked ' + JSON.stringify(c));
   await page.click('[data-loot-bulk]'); await sleep(350);
   c = await st();
-  A(c.g1 && c.g4 && !c.g5 && !c.old && c.xe.on && c.xu.on && c.sw <= 390, 'bag tools: 「보통」「유니크」 chips, no legend chip, no old 「정리할 n점」 link, both exclude chips on — ' + ids + ' ' + JSON.stringify(c));
-  A(/^보통 3$/.test(c.g1.t) && /^유니크 2$/.test(c.g4.t) && !c.on && !c.foot, 'counts leave out the enhanced, the locked and the legend: ' + c.g1.t + ' / ' + c.g4.t);
+  const rows = () => ev(() => [].map.call(document.querySelectorAll('.lootbag .lrow [data-loot-ck]'), function (b) { return b.dataset.lootCk; }).sort().join(' '));
+  // 4.1.0: 칩의 수 = 그 등급에서 팔 수 있는 것 모두 (잠근 것 · 유품만 뺀다). 빼기 칩은 없다
+  A(c.g1 && c.g4 && !c.g5 && !c.old && !c.xe && !c.xu && c.sw <= 390, 'bag tools: 「보통」「유니크」 chips, no legend chip, no exclude switches — ' + ids + ' ' + JSON.stringify(c));
+  A(/^보통 4$/.test(c.g1.t) && /^유니크 3$/.test(c.g4.t) && !c.on && !c.foot && !c.g1.on && !c.g4.on, 'chip counts are everything sellable of the grade (enhanced too, locked and legend out): ' + c.g1.t + ' / ' + c.g4.t);
+  A(/등급을 누르면/.test(c.line || ''), 'a one-line hint tells what the chips do: ' + c.line);
   await shot('bag_tools');
-  await page.click('[data-loot-pg="1"]'); await sleep(350); c = await st();
-  A(c.on === 'lance.A' && c.g1.on && !c.g4.on && /3점 판매/.test(c.foot) && /3점 선택/.test(c.line), '「보통」 picks every plain piece that is not enhanced or locked: ' + c.on + ' → ' + c.foot);
-  await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st();
-  A(c.on === 'lance.A lance.A~hex' && c.g4.on && /5점 판매/.test(c.foot), '「유니크」 adds the uniques: ' + c.on + ' → ' + c.foot);
-  await page.click('[data-loot-px="enh"]'); await sleep(350); c = await st();
-  A(!c.xe.on && c.opt[0] === 1 && /^보통 4$/.test(c.g1.t) && /^유니크 3$/.test(c.g4.t) && !c.g1.on && !c.g4.on && c.on === 'lance.A lance.A~hex', 'exclude chip off: enhanced pieces count too (' + c.g1.t + ', ' + c.g4.t + '), the pick itself stays');
-  await page.click('[data-loot-pg="1"]'); await sleep(350); c = await st();
-  A(/lance\.A\+2/.test(c.on) && c.g1.on, 'now 「보통」 also takes the +2: ' + c.on);
+  await page.click('[data-loot-pg="1"]'); await sleep(350); c = await st(); let rw = await rows();
+  A(c.on === 'lance.A' && c.g1.on && !c.g4.on && /3점 판매/.test(c.foot), '「보통」 picks every plain piece except the enhanced and the locked: ' + c.on + ' → ' + c.foot);
+  A(rw === 'lance.A lance.A+2 lance.B', '「보통」 shows only the plain pieces, unfolded: ' + rw);
+  A(/보통 4점 가운데 3점 선택/.test(c.line) && /남긴 1점은 강화했거나 지금 것보다 좋다/.test(c.line) && /남긴 것도 고르기/.test(c.line), 'the line says how many were picked and why one was left: ' + c.line);
+  await shot('bag_grade1');
+  await page.click('[data-loot-pick="rest"]'); await sleep(350); c = await st();
+  A(c.on === 'lance.A lance.A+2' && /4점 판매/.test(c.foot) && /보통 4점 가운데 4점 선택/.test(c.line) && !/남긴 것도/.test(c.line), '「남긴 것도 고르기」 adds the enhanced one: ' + c.on + ' → ' + c.line);
+  await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st(); rw = await rows();
+  A(c.g4.on && !c.g1.on && rw === 'lance.A~hex lance.A~hex+1' && /6점 판매/.test(c.foot), '「유니크」 switches the view to the uniques and adds them: ' + rw + ' → ' + c.foot);
+  A(/유니크 3점 가운데 2점 선택/.test(c.line) && /다른 등급 4점도 골라 두었다/.test(c.line), 'the line also counts what is picked in other grades: ' + c.line);
   await shot('bag_picked');
-  await page.click('[data-loot-px="enh"]'); await sleep(350); c = await st();
-  A(c.xe.on && c.opt[0] === 0 && c.on === 'lance.A lance.A~hex' && /5점 판매/.test(c.foot), 'exclude chip back on: the enhanced pieces leave the pick (' + c.on + ')');
-  await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st();
-  A(c.on === 'lance.A' && !c.g4.on, 'a pressed grade chip un-picks that grade: ' + c.on);
+  await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st(); rw = await rows();
+  A(!c.g4.on && /4점 판매/.test(c.foot) && /lance\.B/.test(rw) && /bow\.gale/.test(rw), 'a pressed grade chip un-picks that grade and shows everything again: ' + rw);
   await page.click('[data-loot-pick="none"]'); await sleep(350); c = await st();
   A(!c.on && !c.foot, '「해제」 clears the pick');
-  // 더 좋은 것: 맹주의 무기를 벗기면 가방의 무기가 「더 좋은 것」이 된다
+  // 더 좋은 것: 맹주의 무기를 벗기면 가방의 무기가 「더 좋은 것」이 된다 → 수는 그대로, 고를 때만 남긴다
   const up = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; window.__w = h.w; h.w = null; DS.pSync(s); var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.draw(); return 1; }); await sleep(400);
   c = await st(); const better = await ev(() => document.querySelectorAll('.lootbag .lrow .lup').length);
   A(better > 0, 'with no weapon on the 맹주, bag weapons show 「더 좋다」 (' + better + ')');
+  A(/^보통 4$/.test(c.g1.t) && /^유니크 3$/.test(c.g4.t), 'the counts do not shrink when pieces are better than what is worn (' + c.g1.t + ' ' + c.g4.t + ')');
   {
-    const n1 = +c.g1.t.replace(/\D/g, ''); await page.click('[data-loot-px="up"]'); await sleep(350); const d = await st();
-    A(+d.g1.t.replace(/\D/g, '') + +d.g4.t.replace(/\D/g, '') > n1 + +c.g4.t.replace(/\D/g, '') && d.opt[1] === 1, 'pieces better than what is worn are left out until the chip is turned off (' + c.g1.t + ' ' + c.g4.t + ' → ' + d.g1.t + ' ' + d.g4.t + ')');
-    await page.click('[data-loot-px="up"]'); await sleep(350);
+    await page.click('[data-loot-pg="4"]'); await sleep(350); const d = await st();
+    A(!d.on && /유니크 3점 가운데 0점 선택/.test(d.line) && /남긴 3점/.test(d.line), 'better pieces are left out but the line says so: ' + d.line);
+    await page.click('[data-loot-pick="rest"]'); await sleep(350); const d2 = await st();
+    A(d2.on === 'lance.A~hex lance.A~hex+1' && /3점 판매/.test(d2.foot), 'one more tap takes them all: ' + d2.on);
+    await page.click('[data-loot-pick="none"]'); await sleep(300); await page.click('[data-loot-pg="4"]'); await sleep(300);
   }
   // 판매: 확인 창 하나 · 골드 · 남는 것
   await ev(() => { var s = DS.G.save; s.chars[s.hero].w = window.__w; DS.pSync(s); var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.draw(); }); await sleep(300);
   c = await st();
   await page.click('[data-loot-pg="1"]'); await sleep(300); await page.click('[data-loot-pg="4"]'); await sleep(300);
   const pre = await st();
+  A(pre.on === 'lance.A~hex' && /5점 판매/.test(pre.foot) && /다른 등급 3점도/.test(pre.line), 'both grades picked before the sale: ' + pre.on + ' / ' + pre.foot + ' / ' + pre.line);
   await page.click('.sfoot [data-loot-sellsel]'); await sleep(500); await shot('bag_confirm');
   const q = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), warn: !!o.querySelector('.mwarn') }; });
   A(/팔까\?/.test(q.t) && !q.warn && /판매 \+/.test(q.t), 'one confirm window, no warning when nothing enhanced or legendary is in it — ' + q.t.slice(0, 80));
   await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.querySelector('[data-loot-yes]').click(); }); await sleep(600);
   c = await st(); const left = await ev(() => { var s = DS.G.save; return Object.keys(s.gear).filter(function (k) { return s.gear[k] > 0; }).sort().join(' '); });
   A(c.gold > pre.gold && /lance\.A\+2/.test(left) && /lance\.B/.test(left) && /lance\.A~hex\+1/.test(left) && !/lance\.A( |$)/.test(left) && !/lance\.A~hex( |$)/.test(left), 'sold: gold ' + pre.gold + ' → ' + c.gold + ', the enhanced and the locked stay — ' + left);
-  const persisted = await ev(() => { var s = DS.G.save; s.opt.bpe = 1; DS.ui.persist(); var raw = JSON.stringify(s); var t = JSON.parse(raw); DS.fixSave(t); return t.opt.bpe === 1; });
-  A(persisted, 'the exclude choice survives a save round trip');
+  A(!c.g1.on && !c.g4.on && /lance\.B/.test(await rows()), 'after the sale the view is back to everything');
   await L.closeAll(page);
 
   // ───────── 삼합기 고리 위의 기술 이름 ─────────

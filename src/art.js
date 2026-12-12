@@ -29,7 +29,15 @@ function lum(c) { return c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; }
 var muteC = {};
 function mute(h) {      // 진중한 톤: 채도 25% 덜고 살짝 따뜻하게, 아주 밝은 색은 양피지 쪽으로
   var key = typeof h === 'string' ? h : h.join(','); if (muteC[key]) return muteC[key];
-  var c = rgb(h), l = lum(c), m = mix(c, [l, l, l], 0.25);
+  var c = rgb(h), l = lum(c), m;
+  if (DS.LUX) {      // 4.1.0 고급: 채도는 조금만 덜고(예전 25% → 10%) 밝고 어두움을 또렷이. 밝은 색은 아이보리, 어두운 색은 검정 쪽으로
+    m = mix(c, [l, l, l], 0.1);
+    m = [(m[0] - 124) * 1.05 + 124, (m[1] - 124) * 1.05 + 124, (m[2] - 124) * 1.05 + 124];
+    if (l > 205) m = mix(m, [244, 239, 228], 0.32);
+    if (l < 40) m = mix(m, [14, 14, 18], 0.4);
+    return (muteC[key] = [Math.max(0, Math.min(255, m[0])), Math.max(0, Math.min(255, m[1])), Math.max(0, Math.min(255, m[2]))]);
+  }
+  m = mix(c, [l, l, l], 0.25);
   m = mix(m, [m[0] + 8, m[1] + 3, m[2] - 8], 0.6);
   if (l > 205) m = mix(m, [232, 222, 198], 0.3);
   if (l < 40) m = mix(m, [42, 34, 46], 0.3);
@@ -39,8 +47,9 @@ function shT(c) { return [c[0] * 0.34 + 14, c[1] * 0.32 + 12, c[2] * 0.44 + 32];
 function sh1(c) { return mix(c, shT(c), 0.42); }
 function sh2(c) { return mix(c, shT(c), 0.74); }
 function lt(c, f) { return mix(c, [255, 244, 220], f == null ? 0.3 : f); }
-function ink(c) { return mix(c, [24, 17, 28], 0.74); }      // 색 있는 어두운 선
-var INK = [30, 22, 32];
+function ink(c) { return DS.LUX ? mix(c, [12, 12, 16], 0.86) : mix(c, [24, 17, 28], 0.74); }      // 색 있는 어두운 선 (고급: 검정에 가깝게)
+var INK = [30, 22, 32], INKP = [12, 12, 16];
+DS.artLuxFlush = function () { muteC = {}; };
 
 // ───────── 경로 도우미 ─────────
 function E(g, x, y, rx, ry, r) { g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), r || 0, 0, 6.2832); }
@@ -75,8 +84,9 @@ function dot(g, x, y, r, col, a) { g.beginPath(); E(g, x, y, r, r); g.fillStyle 
 // ───────── 굽기: 그림 층 → 색 있는 바깥 윤곽 + 테 빛 ─────────
 function mk(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
 function finish(L, lw, o) {
-  o = o || {}; var W = L.width, out = mk(W), g = out.getContext('2d'), r = o.r || (o.olw || 1.45) * AX / 4;
-  var T = mk(W), tg = T.getContext('2d'); tg.drawImage(L, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(' + INK.join(',') + ',0.86)'; tg.fillRect(0, 0, W, W);
+  o = o || {}; var W = L.width, out = mk(W), g = out.getContext('2d'), r = o.r || (o.olw || 1.45) * AX / 4, pop = !!DS.LUX;
+  if (pop) r *= 1.08;      // 4.1.0 고급: 바깥 윤곽은 또렷한 검정 한 줄 (옷의 검은 선 두름처럼)
+  var T = mk(W), tg = T.getContext('2d'); tg.drawImage(L, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = pop ? 'rgb(' + INKP.join(',') + ')' : 'rgba(' + INK.join(',') + ',0.86)'; tg.fillRect(0, 0, W, W);
   for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832; g.drawImage(T, Math.cos(a) * r, Math.sin(a) * r); }
   g.drawImage(L, 0, 0);
   var rim = o.rim && RIMC[o.rim];

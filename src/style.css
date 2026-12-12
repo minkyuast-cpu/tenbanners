@@ -4395,9 +4395,7 @@ html body #app#app #s-game .chip .vet.v8 { color: #fff; background: radial-gradi
 /* 2.1.1: 귀한 장비 획득 — 화면 가운데 큰 카드 (유니크 보랏빛 · 전설 금빛 빛살). 싸움은 멈추지 않고, 누르면 닫힌다 */
 html body #app#app .lootcall { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px var(--gut-r, 16px) 16px var(--gut-l, 16px); background: radial-gradient(closest-side, color-mix(in srgb, var(--lc) 26%, transparent), rgba(6,4,12,.55) 70%, rgba(6,4,12,.72)); animation: lcIn .28s ease-out both; cursor: pointer; overflow: hidden; }
 html body #app#app .lootcall.out { animation: lcOut .26s ease-in both; }
-.lootcall .lcrays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; pointer-events: none; opacity: .55;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--lc) 55%, transparent) 0deg 6deg, transparent 6deg 18deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 12%, transparent 34%); mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 12%, transparent 34%); animation: lcSpin 9s linear infinite; }
+.lootcall .lcrays { position: absolute; left: 50%; top: 50%; width: 106vmax; height: 106vmax; margin: -53vmax 0 0 -53vmax; pointer-events: none; opacity: .55; will-change: transform; animation: lcSpin 9s linear infinite; }      /* 4.1.0: 빛살은 game.js lcRays 가 작은 그림 한 장에 그린다 (가림막 · 큰 판 없이 돌리기만) */
 .lootcall.uq .lcrays { opacity: .38; }
 .lootcall .lccard { position: relative; display: grid; justify-items: center; gap: 6px; min-width: min(300px, 86vw); max-width: min(360px, 92vw); padding: 18px 18px 12px; text-align: center; border-radius: 12px;
   background: linear-gradient(180deg, #2a2236, #17121f); border: 2px solid var(--lc); box-shadow: 0 0 0 1px #000, 0 0 28px color-mix(in srgb, var(--lc) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.08); animation: lcPop .5s cubic-bezier(.2,1.4,.4,1) both; }
@@ -7674,10 +7672,16 @@ html.calm #s-title .logo .lg-ko.lgs, html.calm .w3 .w3-rays::before, html.calm #
 .deal .deal-sub { margin: 0; color: #e6dcf6; font-size: 13px; line-height: 19px; word-break: keep-all; animation: dealUp .45s ease-out .3s both; }
 .deal .deal-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 10px 0 4px; perspective: 700px; }
 .dealc { position: relative; display: block; padding: 0; min-height: 168px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: dealFlip .55s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: calc(.38s + var(--i) * .17s); }
-.dealc .dealc-in { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; height: 100%; padding: 14px 6px 10px; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #1b1528), #120e1c 78%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 14px rgba(0, 0, 0, .5); transition: transform .16s ease-out, box-shadow .16s ease-out; }
+.dealc .dealc-in { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; height: 100%; padding: 14px 6px 10px; border-radius: 12px; overflow: hidden;
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--c) 9%, transparent) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--c) 9%, transparent) 0 1px, transparent 1px 8px), radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 20%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #1b1528), #120e1c 78%);      /* 4.1.0: 카드 뒤에 마름모 격자 무늬 */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 14px rgba(0, 0, 0, .5); transition: transform .16s ease-out, box-shadow .16s ease-out; }
 .dealc .dealc-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .34) 50%, transparent 62%); transform: translateX(-120%); animation: dealShine 1s ease-out both; animation-delay: calc(.9s + var(--i) * .17s); pointer-events: none; }
-.dealc .deal-ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--c); background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 70%, transparent)); }
+.dealc .deal-ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--c); background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--c) 60%, transparent)); }
+/* 4.1.0 카드에 정성: 안쪽 실선 틀 · 모서리 작은 문양 · 문양 받침(점선 고리와 네 방향 마름모) · 이름 아래 점 하나와 가는 선 */
+.dealc .dealc-in::before { content: ""; position: absolute; inset: 4px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
+.dealc .deal-pip { position: absolute; display: grid; place-items: center; width: 12px; height: 12px; color: var(--c); opacity: .85; pointer-events: none; }
+.dealc .deal-pip.tl { left: 9px; top: 9px; } .dealc .deal-pip.br { right: 9px; bottom: 9px; transform: rotate(180deg); }
 .dealc b { color: #fff; font-size: 15px; line-height: 20px; word-break: keep-all; }
+.dealc b::after { content: ""; display: block; width: 44px; height: 5px; margin: 4px auto 0; background: radial-gradient(circle, var(--c) 0 1.6px, transparent 2.1px) center / 5px 5px no-repeat, linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 75%, transparent)) left center / 16px 1px no-repeat, linear-gradient(270deg, transparent, color-mix(in srgb, var(--c) 75%, transparent)) right center / 16px 1px no-repeat; }
 .dealc .dealc-in > span { color: #f1e9ff; font-size: 13px; line-height: 18px; word-break: keep-all; min-height: 36px; }
 .dealc small { margin-top: auto; padding: 1px 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: color-mix(in srgb, var(--c) 70%, #fff); font-size: 12px; line-height: 17px; }
 .dealc.on .dealc-in { transform: translateY(-8px) scale(1.04); box-shadow: inset 0 0 0 2px var(--c), 0 0 22px color-mix(in srgb, var(--c) 70%, transparent), 0 10px 18px rgba(0, 0, 0, .55); }
@@ -7717,7 +7721,7 @@ html.calm #s-title .logo .lg-ko.lgs, html.calm .w3 .w3-rays::before, html.calm #
 @media (orientation: landscape) and (max-height: 520px) {
   .result.deal { padding: 4px 14px 4px; gap: 3px; } .deal .deal-h { font-size: 22px; line-height: 27px; } .deal .deal-row { margin: 4px 0 2px; } .deal .deal-btns { margin-top: 2px; }
   .dealc { min-height: 0; } .dealc .dealc-in { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; column-gap: 8px; padding: 8px 10px; }
-  .dealc .deal-ic { grid-row: 1 / span 3; width: 44px; height: 44px; } .dealc .dealc-in > span { min-height: 0; } .dealc small { margin-top: 0; }
+  .dealc .deal-ic { grid-row: 1 / span 3; width: 44px; height: 44px; } .dealc .deal-ic svg { width: 44px; height: 44px; } .dealc b::after, .dealc .deal-pip { display: none; } .dealc .dealc-in > span { min-height: 0; } .dealc small { margin-top: 0; }
   .deal .deal-btns { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .deal .deal-btns .btn { min-height: 44px; }
   .ov.dealov .sheet { max-width: 720px; }
 }
@@ -7836,3 +7840,124 @@ html.calm .w4 *, html.calm .w4 { animation: none !important; }
 .mpit:active { transform: translateY(1px); }
 html.calm .mpit::after { animation: none; }
 @keyframes mpitShine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/*LUX-RAW*/
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)
+   ・철학: 덜어 낸다. 색은 검정 · 아이보리 · 샴페인 금 셋 (붉은빛은 위험과 큰 순간에만). 굵은 테 대신 가는 금빛 실선,
+           나뭇결 대신 누빔 무늬(마름모 박음질), 딱딱한 그림자 대신 낮고 부드러운 그림자, 꾸밈 꺾쇠는 뗀다.
+   ・색은 빌드 때 tools/luxcss.js 가 한꺼번에 옮긴다 (var(--qN)). 여기는 이름표와 재질(누빔 · 실선 · 그림자)만 손으로 맞춘다.
+   ・크기 · 자리 · 글꼴은 건드리지 않는다. 상표 · 로고는 쓰지 않는다.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+html.lux {
+  --x-ink: #0b0b0d; --x-n1: #121214; --x-n2: #18181b; --x-n3: #222226;
+  --x-iv: #f3eee4; --x-iv2: #d9d3c7; --x-gr: #a39e94;
+  --x-ch: #cbb682; --x-ch-hi: #e9dcb4; --x-ch-lo: #8f7d52; --x-rg: #b3152d;
+  --x-quilt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 .9L22 22.9M22 .9L0 22.9' stroke='%23000' stroke-opacity='.34' stroke-width='.8' fill='none'/%3E%3Cpath d='M0 0L22 22M22 0L0 22' stroke='%23fff' stroke-opacity='.04' stroke-width='.7' fill='none'/%3E%3Ccircle cx='11' cy='11' r='.85' fill='%23cbb682' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='0' r='.85' fill='%23cbb682' fill-opacity='.16'/%3E%3Ccircle cx='22' cy='0' r='.85' fill='%23cbb682' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='22' r='.85' fill='%23cbb682' fill-opacity='.16'/%3E%3Ccircle cx='22' cy='22' r='.85' fill='%23cbb682' fill-opacity='.16'/%3E%3C/svg%3E");
+  --x-c-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M16.5 10H24M10 16.5V24' stroke='%23cbb682' stroke-opacity='.8'/%3E%3Cpath d='M17.5 12.8h4.5M12.8 17.5v4.5' stroke='%23cbb682' stroke-opacity='.4' stroke-width='.7'/%3E%3Cpath d='M10 4.8L15.2 10 10 15.2 4.8 10z' fill='%230e0e10' stroke='%23cbb682' stroke-width='.9'/%3E%3Cpath d='M10 7.7L12.3 10 10 12.3 7.7 10z' fill='%23e9dcb4'/%3E%3C/g%3E%3C/svg%3E");
+  --x-c-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cg transform='translate(24 0) scale(-1 1)'%3E%3Cpath d='M16.5 10H24M10 16.5V24' stroke='%23cbb682' stroke-opacity='.8'/%3E%3Cpath d='M17.5 12.8h4.5M12.8 17.5v4.5' stroke='%23cbb682' stroke-opacity='.4' stroke-width='.7'/%3E%3Cpath d='M10 4.8L15.2 10 10 15.2 4.8 10z' fill='%230e0e10' stroke='%23cbb682' stroke-width='.9'/%3E%3Cpath d='M10 7.7L12.3 10 10 12.3 7.7 10z' fill='%23e9dcb4'/%3E%3C/g%3E%3C/svg%3E");
+  --x-c-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cg transform='translate(0 24) scale(1 -1)'%3E%3Cpath d='M16.5 10H24M10 16.5V24' stroke='%23cbb682' stroke-opacity='.8'/%3E%3Cpath d='M17.5 12.8h4.5M12.8 17.5v4.5' stroke='%23cbb682' stroke-opacity='.4' stroke-width='.7'/%3E%3Cpath d='M10 4.8L15.2 10 10 15.2 4.8 10z' fill='%230e0e10' stroke='%23cbb682' stroke-width='.9'/%3E%3Cpath d='M10 7.7L12.3 10 10 12.3 7.7 10z' fill='%23e9dcb4'/%3E%3C/g%3E%3C/svg%3E");
+  --x-c-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cg transform='translate(24 24) scale(-1 -1)'%3E%3Cpath d='M16.5 10H24M10 16.5V24' stroke='%23cbb682' stroke-opacity='.8'/%3E%3Cpath d='M17.5 12.8h4.5M12.8 17.5v4.5' stroke='%23cbb682' stroke-opacity='.4' stroke-width='.7'/%3E%3Cpath d='M10 4.8L15.2 10 10 15.2 4.8 10z' fill='%230e0e10' stroke='%23cbb682' stroke-width='.9'/%3E%3Cpath d='M10 7.7L12.3 10 10 12.3 7.7 10z' fill='%23e9dcb4'/%3E%3C/g%3E%3C/svg%3E");
+  --x-dia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M2.5 0L5 2.5 2.5 5 0 2.5z' fill='%23cbb682'/%3E%3C/svg%3E");
+  --x-weave: repeating-linear-gradient(45deg, rgba(143, 125, 82, .07) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(143, 125, 82, .07) 0 1px, transparent 1px 4px);
+  --x-frame4: linear-gradient(rgba(203, 182, 130, .26), rgba(203, 182, 130, .26)) 5px 5px / calc(100% - 10px) 1px no-repeat padding-box,
+              linear-gradient(rgba(203, 182, 130, .22), rgba(203, 182, 130, .22)) 5px calc(100% - 5px) / calc(100% - 10px) 1px no-repeat padding-box,
+              linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) 5px 5px / 1px calc(100% - 10px) no-repeat padding-box,
+              linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) calc(100% - 5px) 5px / 1px calc(100% - 10px) no-repeat padding-box;
+  --x-frame: linear-gradient(rgba(203, 182, 130, .26), rgba(203, 182, 130, .26)) 5px 5px / calc(100% - 10px) 1px no-repeat padding-box,
+             linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) 5px 5px / 1px calc(100% - 5px) no-repeat padding-box,
+             linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) calc(100% - 5px) 5px / 1px calc(100% - 5px) no-repeat padding-box;
+}
+html.lux.lookB {
+  --a-grain: var(--x-quilt); --k-grain: var(--x-quilt);
+  --a-ink: var(--x-ink); --a-gold-edge: #6f6243; --a-on-gold: #111113;
+  --a-gold-hi: #f1e6c4; --a-gold: var(--x-ch); --a-gold-mid: #b8a26c; --a-gold-lo: var(--x-ch-lo);
+  --a-rim: linear-gradient(180deg, #e9dcb4 0%, #cbb682 42%, #8f7d52 100%);
+  --a-rim-dim: linear-gradient(180deg, #6a6455 0%, #37352f 100%);
+  --a-goldfill: linear-gradient(180deg, #ecdfb8 0%, #cbb682 52%, #b39d68 100%);
+  --a-goldtext: linear-gradient(180deg, #fffdf7 0%, #f1e8cf 46%, #cbb682 100%);
+  --a-hi: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --a-bevel: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 -1px 0 rgba(0, 0, 0, .42);
+  --a-glow: 0 0 0 1px #e9dcb4, 0 0 14px rgba(233, 220, 180, .32);
+  --g-gold: linear-gradient(180deg, #ecdfb8 0%, #cbb682 52%, #b39d68 100%);
+  --g-red: linear-gradient(180deg, #c21c36 0%, #8e1024 100%);
+  --bd-acc: var(--x-ch);
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 -1px 0 rgba(0, 0, 0, .4);
+  --bevel-gold: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(143, 125, 82, .5);
+  --acc: var(--x-ch); --acc-txt: #e2d3a6; --acc-tint: rgba(203, 182, 130, .12);
+  --r-1: 2px; --r-2: 3px; --r-3: 5px;
+}
+/* 창: 누빔 무늬가 옅게 깔린 검정 판 + 금빛 실선 한 줄 + 안쪽에 한 줄 더. 꾸밈 꺾쇠는 뗀다 */
+html.lux body #app#app .ov:not(.story) .sheet { border-radius: 6px 6px 0 0;
+  background: var(--x-frame), var(--x-quilt) padding-box, linear-gradient(180deg, #1a1a1d 0%, #131315 46%, #0e0e10 100%) padding-box, var(--a-rim) border-box;
+  box-shadow: var(--a-bevel), 0 -12px 34px rgba(0, 0, 0, .6); }
+html.lux body #app#app .ov.center:not(.story) .sheet { border-radius: 6px; box-shadow: var(--a-bevel), 0 18px 48px rgba(0, 0, 0, .66); }
+html.lux body #app#app .ov:not(.story) .sheet::after { background: var(--x-c-tl) top left / 24px no-repeat, var(--x-c-tr) top right / 24px no-repeat; }      /* 안쪽 틀의 모서리마다 작은 마름모 보석 */
+html.lux body #app#app .ov.center:not(.story) .sheet { background: var(--x-frame4), var(--x-quilt) padding-box, linear-gradient(180deg, #1a1a1d 0%, #131315 46%, #0e0e10 100%) padding-box, var(--a-rim) border-box; }
+html.lux body #app#app .ov.center:not(.story) .sheet::after { background: var(--x-c-tl) top left / 24px no-repeat, var(--x-c-tr) top right / 24px no-repeat, var(--x-c-bl) bottom left / 24px no-repeat, var(--x-c-br) bottom right / 24px no-repeat; }
+html.lux body #app#app .ov:not(.story) .sh { border-radius: 5px 5px 0 0; border-bottom: 1px solid rgba(203, 182, 130, .24); background: none; box-shadow: none; }
+/* 구분선: 글자 쪽 끝에 작은 마름모 */
+html.lux.lookB .sb h4::before { height: 5px; background: var(--x-dia) right center / 5px 5px no-repeat, linear-gradient(270deg, rgba(203, 182, 130, .5), rgba(203, 182, 130, 0)) left center / calc(100% - 9px) 1px no-repeat; }
+html.lux.lookB .sb h4::after { height: 5px; background: var(--x-dia) left center / 5px 5px no-repeat, linear-gradient(90deg, rgba(203, 182, 130, .5), rgba(203, 182, 130, 0)) right center / calc(100% - 9px) 1px no-repeat; }
+/* 제목 이름표: 옷 안쪽의 검정 띠 (골이 진 천 + 위아래 금빛 실선 + 아이보리 글자) */
+html.lux body #app#app .ov:not(.story) .sh h3 { color: var(--x-iv); text-shadow: none; clip-path: none; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px), linear-gradient(180deg, #202024 0%, #0b0b0d 100%);
+  box-shadow: 0 0 0 1px var(--x-ch-lo), 0 4px 10px rgba(0, 0, 0, .5); }
+html.lux body #app#app .ov:not(.story) .sh h3 { background: radial-gradient(circle, #e9dcb4 0 1px, transparent 1.4px) 3px 50% / 4px 4px no-repeat, radial-gradient(circle, #e9dcb4 0 1px, transparent 1.4px) calc(100% - 3px) 50% / 4px 4px no-repeat,
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px), linear-gradient(180deg, #202024 0%, #0b0b0d 100%); }      /* 이름표 양 끝의 박음질 한 땀 */
+html.lux body #app#app .ov:not(.story) .sh h3::before { inset: 3px 10px; border-top-color: rgba(233, 220, 180, .55); border-bottom-color: rgba(233, 220, 180, .38); }
+/* 단추: 검정 판에 금빛 실선. 으뜸 단추는 아이보리에 검정 글자 + 안쪽 금빛 실선. 딱딱한 턱은 낮춘다 */
+html.lux body #app#app .btn:not(:disabled):not([aria-disabled="true"]):not(.poor) { box-shadow: var(--a-bevel), 0 2px 0 rgba(0, 0, 0, .6); text-shadow: none; }
+html.lux body #app#app .btn.gold:not(:disabled):not([aria-disabled="true"]):not(.poor) { color: #111113; text-shadow: none;
+  background: linear-gradient(180deg, #fbf8f1 0%, #f1ebde 55%, #e3dbc9 100%) padding-box, linear-gradient(180deg, #e9dcb4, #8f7d52) border-box;
+  box-shadow: inset 0 0 0 2px #f3eee4, inset 0 0 0 3px rgba(143, 125, 82, .5), 0 2px 0 rgba(0, 0, 0, .6); }
+html.lux body #app#app .btn.red:not(:disabled):not([aria-disabled="true"]):not(.poor) { color: #f7f1e6;
+  background: linear-gradient(180deg, #bd1a33 0%, #8e1024 100%) padding-box, linear-gradient(180deg, #e08a96, #5c0a17) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 0 rgba(0, 0, 0, .6); }
+/* 손질: 검정 단추에는 공단 같은 윗빛, 아이보리 단추에는 짜임 무늬, 고른 칸과 그림 칸에는 실선 한 줄 더 */
+html.lux body #app#app .btn:not(.gold):not(.red):not(:disabled):not([aria-disabled="true"]):not(.poor) { box-shadow: var(--a-bevel), inset 0 14px 12px -12px rgba(255, 255, 255, .09), inset 0 0 0 1px rgba(255, 255, 255, .02), 0 2px 0 rgba(0, 0, 0, .6); }
+html.lux body #app#app .btn.gold:not(:disabled):not([aria-disabled="true"]):not(.poor) { background: var(--x-weave), linear-gradient(180deg, #fbf8f1 0%, #f1ebde 55%, #e3dbc9 100%) padding-box, linear-gradient(180deg, #e9dcb4, #8f7d52) border-box; }
+html.lux body #app#app .btn.red:not(:disabled):not([aria-disabled="true"]):not(.poor) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 14px 12px -12px rgba(255, 255, 255, .16), inset 0 0 0 2px rgba(142, 16, 36, .0), inset 0 0 0 3px rgba(255, 220, 225, .16), 0 2px 0 rgba(0, 0, 0, .6); }
+html.lux body #app#app .seg button[aria-pressed="true"] { background-image: var(--x-weave), linear-gradient(180deg, #ecdfb8 0%, #cbb682 58%, #b8a26c 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 0 0 2px rgba(143, 125, 82, .4); }
+html.lux body #app#app .ico.gi { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(203, 182, 130, .14), 0 0 0 1px rgba(203, 182, 130, .22); }
+/* 첫 화면: 아이보리 로고 (위는 흰빛 · 아래는 샴페인 금), 밤 그림은 조금 가라앉히고, 가는 틀 선 두 줄 */
+html.lux .logo .lg-ko::before, html.lux #s-title.tsc .logo .lg-ko::before { color: #08080a; -webkit-text-stroke: 3px #08080a; text-shadow: 0 3px 10px rgba(0, 0, 0, .78), 0 0 40px rgba(233, 220, 180, .16); }
+html.lux .logo .lg-ko::after { background: linear-gradient(180deg, #ffffff 0%, #f6f1e6 44%, #dccb9f 80%, #b39d68 100%); -webkit-background-clip: text; background-clip: text; }
+html.lux #s-title .tsc-cv, html.lux #s-title .title-art > canvas { filter: saturate(.78) contrast(1.05) brightness(1.02); }
+html.lux #s-title .tsc-bg::after { content: ""; position: absolute; left: 9px; right: 9px; top: 9px; height: calc(100vh - 18px); height: calc(100dvh - 18px); box-sizing: border-box; pointer-events: none;
+  border: 1px solid rgba(203, 182, 130, .42); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(203, 182, 130, .16);
+  background: var(--x-c-tl) -6px -6px / 24px no-repeat, var(--x-c-tr) calc(100% + 6px) -6px / 24px no-repeat, var(--x-c-bl) -6px calc(100% + 6px) / 24px no-repeat, var(--x-c-br) calc(100% + 6px) calc(100% + 6px) / 24px no-repeat; }
+html.lux #s-title .logo-sub { color: var(--x-iv); text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+/* 결정적 한 방 컷인: 검정 띠 + 금빛 실선 + 아이보리 글자. 마지막 한 방은 뒤집어서 아이보리 띠에 검정 글자 */
+html.lux #cutin .ci-pl { background: var(--x-quilt), linear-gradient(100deg, rgba(8, 8, 10, .97) 0%, color-mix(in srgb, var(--cc) 12%, rgba(16, 16, 19, .97)) 46%, rgba(8, 8, 10, .96) 100%); }
+html.lux #cutin .ci-pl::before, html.lux #cutin .ci-pl::after { height: 1.5px; background: linear-gradient(90deg, rgba(203, 182, 130, .2), #e9dcb4 50%, rgba(203, 182, 130, .2)); }
+html.lux #cutin .ci-ln { background: repeating-linear-gradient(100deg, transparent 0 34px, rgba(233, 220, 180, .06) 34px 35px, transparent 35px 61px, rgba(233, 220, 180, .04) 61px 62px); }
+html.lux #cutin .ci-f { background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 26%, #1c1c20), #0b0b0d); filter: drop-shadow(1px 0 0 rgba(203, 182, 130, .8)) drop-shadow(-1px 0 0 rgba(203, 182, 130, .45)); }
+html.lux #cutin .ci-foe { background: linear-gradient(180deg, #2c2c31, #0b0b0d); filter: drop-shadow(1px 0 0 rgba(141, 142, 147, .7)) drop-shadow(-1px 0 0 rgba(141, 142, 147, .4)); }
+html.lux #cutin .ci-t small { color: var(--x-ch); }
+html.lux #cutin .ci-t b { color: var(--x-iv); text-shadow: 0 1px 0 #000, 0 0 16px color-mix(in srgb, var(--cc) 40%, transparent); }
+html.lux #cutin .ci-t em { color: var(--x-iv2); }
+html.lux #cutin.k-last .ci-pl { background: linear-gradient(100deg, #ebe4d5 0%, #fbf8f1 48%, #e6dfcf 100%); }
+html.lux #cutin.k-last .ci-pl::before, html.lux #cutin.k-last .ci-pl::after { background: #0b0b0d; }
+html.lux #cutin.k-last .ci-ln { background: repeating-linear-gradient(100deg, transparent 0 34px, rgba(11, 11, 13, .05) 34px 35px, transparent 35px 61px, rgba(11, 11, 13, .035) 61px 62px); }
+html.lux #cutin.k-last .ci-f, html.lux #cutin.k-last .ci-foe { filter: drop-shadow(1px 0 0 #0b0b0d) drop-shadow(-1px 0 0 #0b0b0d); }
+html.lux #cutin.k-last .ci-t small { color: var(--x-rg); }
+html.lux #cutin.k-last .ci-t b { color: #0b0b0d; text-shadow: none; }
+html.lux #cutin.k-last .ci-t em { color: #5c5138; }
+/* 귀한 장비 획득: 빛살은 옅게 */
+html.lux .lootcall .lcrays { opacity: .3; } html.lux .lootcall.uq .lcrays { opacity: .2; }
+/* 사건 연출: 빛살 없이 조용한 조명 하나, 얼굴 칸은 금빛 실선 두 줄, 띠는 가라앉힌 빛깔에 실선 */
+html.lux .cine .cbd { background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--fc) 9%, rgba(52, 52, 60, .5)), transparent 62%), rgba(7, 7, 9, .97); }
+html.lux .cine .cfa { border-radius: 3px; background: var(--x-dia) 4px 4px / 5px 5px no-repeat, var(--x-dia) calc(100% - 4px) 4px / 5px 5px no-repeat, var(--x-dia) 4px calc(100% - 4px) / 5px 5px no-repeat, var(--x-dia) calc(100% - 4px) calc(100% - 4px) / 5px 5px no-repeat, radial-gradient(circle at 50% 36%, rgba(243, 238, 228, .14), rgba(11, 11, 13, .92) 72%); box-shadow: 0 0 0 3px #0b0b0d, 0 0 0 4px rgba(203, 182, 130, .55), 0 14px 34px rgba(0, 0, 0, .62); }
+html.lux .cine .crib b { color: var(--x-iv); text-shadow: 0 1px 0 rgba(0, 0, 0, .5); clip-path: none; border-radius: 1px; box-shadow: inset 0 3px 0 -2px rgba(233, 220, 180, .7), inset 0 -3px 0 -2px rgba(233, 220, 180, .45); filter: saturate(.82) drop-shadow(0 4px 9px rgba(0, 0, 0, .5)); }
+html.lux .cine .cey { color: var(--x-ch); opacity: 1; text-shadow: none; }
+html.lux .cine .ctap { background: rgba(11, 11, 13, .72); color: var(--x-iv2); box-shadow: inset 0 0 0 1px rgba(203, 182, 130, .45); }
+/* 연속 처치: 아이보리 숫자 + 낮은 금빛 빛무리. 가장 높은 단만 붉은빛 */
+html.lux #streak b { color: var(--x-iv); text-shadow: 0 2px 0 #0b0b0d, 0 0 16px rgba(233, 220, 180, .45); }
+html.lux #streak.t2 b { color: var(--x-ch-hi); }
+html.lux #streak.t3 b { color: #fff; text-shadow: 0 2px 0 #0b0b0d, 0 0 18px rgba(179, 21, 45, .85); }
+html.lux #streak span { background: #0b0b0d; color: var(--x-iv); box-shadow: 0 0 0 1px rgba(203, 182, 130, .6); }
+html.lux #streak.t3 span { background: var(--x-rg); color: #f7f1e6; box-shadow: 0 0 0 1px #0b0b0d; }
+/* 큰 글자(승리 · 큰 제목): 아이보리에서 샴페인 금으로, 그림자는 낮고 부드럽게 */
+html.lux .gtext { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .88)) drop-shadow(0 0 10px rgba(233, 220, 180, .26)); }
+html.lux body #app#app .result.lose.r26 h2 .gtext { background: linear-gradient(180deg, #d9d3c7, #8d8e93 55%, #4a4a50); -webkit-background-clip: text; background-clip: text; }

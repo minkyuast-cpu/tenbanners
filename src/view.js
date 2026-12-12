@@ -10,6 +10,7 @@ var DIG = {
 };
 function drawNum(g, str, cx, cy, s, col, out, ow) {
   var w = str.length * 4 * s - s, x0 = cx - w / 2, i, j; ow = ow || 0.5;      // r8: ow = 외곽선 두께(글자 칸의 배수). 붉은 땅의 아군 피해 숫자는 1
+  if (DS.LUX) { out = '#0b0b0d'; if (ow < 0.75) ow = 0.75; }      // 4.1.0 고급: 검정 테를 조금 굵게 (어느 땅에서도 또렷이)
   for (var pass = 0; pass < 2; pass++) {
     g.fillStyle = pass ? col : out;
     for (i = 0; i < str.length; i++) {
@@ -208,6 +209,7 @@ V.setScene = function (sim, map) {
   if (ric) requestIdleCallback(bake, { timeout: 1500 }); else setTimeout(bake, 400);
   this.mw = map.rows[0].length; this.mh = map.rows.length;
   this.vu = {}; this.parts = []; this.floats = []; this.projs = []; this.lines = []; this.rings = []; this.shapes = []; this.tele = {};
+  this.luxs = []; this.luxAt = -9;
   this.lastAtk = {}; this.lastSkill = null; this.stop = 0; this.flashA = 0; this.theme = map.theme || null; this.hotC = HOT[this.theme] || null; this.hot = !!this.hotC;
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
@@ -826,6 +828,7 @@ V.handle1 = function (e, sim) {
           if (mine && u.role === 'cmd' && self.fallen.length < 12) self.fallen.push({ id: u.id, x: Math.round(v.x), y: Math.round(v.y), c: DS.FLAG[u.cls] || '#f6cf57', t: self.time });      // r8: 지휘관이 쓰러진 칸에 깃발이 남는다 (장면이 끝날 때까지)
           if (mine || bossDie) self.hitStop(bossDie ? 0.09 : 0.05);
           if (!mine && self.fbKill) self.fbKill(e, v, u, sim);      // 2.14.0: 내 손으로 끝냈다
+          if (!mine && DS.LUX && self.luxKill) self.luxKill(v.x, v.y, bossDie);      // 4.1.0 고급: 쓰러뜨린 자리에 작은 별 하나
         }
         break;
       case 'taunt':      // 엔진(2차): 방패 용병의 도발
@@ -1285,6 +1288,36 @@ V.seasonTick = function () {
   this.vig = vignette(this.theme, se);      // 2.15 gfx: 계절의 빛깔도 함께 바뀐다
   var am = this.ambA = ambOf(this.theme, se), ai; this.amb = [];
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
+};
+// 4.1.0 고급: 그림 느낌을 바꾸면 지금 지도를 다시 굽는다 (계절 바뀜과 같은 길)
+V.repaint = function () {
+  var m = this.map, sim = this.sim; if (!m) return;
+  try { this.maps = [DS.paintMap(m, 0), null]; } catch (x) { return; }
+  if (MAPC && MAPC.rows === m.rows) MAPC = sim && sim.mode === 'zone' ? { rows: m.rows, season: m.season, theme: m.theme, maps: this.maps } : null; else MAPC = null;
+  var self = this, tok = (this.bakeTok = (this.bakeTok || 0) + 1);
+  setTimeout(function () { if (self.map !== m || self.bakeTok !== tok || self.maps[1]) return; try { self.maps[1] = DS.paintMap(m, 1, self.maps[0]); if (self.maps[0]) { self.maps[0]._src = null; self.maps[0]._keep = null; } } catch (x) { self.maps[1] = null; } }, 300);
+};
+DS.luxViewFlush = function () { TXC = {}; txN = 0; MAPC = null; var vw = DS.G && DS.G.view; if (vw && vw.repaint) vw.repaint(); };
+// 4.1.0 고급: 적을 쓰러뜨린 자리에 가는 별 하나와 금빛 고리. 한꺼번에 셋까지, 0.16초에 하나 (우두머리는 늘, 더 크게)
+V.luxKill = function (x, y, boss) {
+  var P = this.luxs || (this.luxs = []), now = this.time || 0;
+  if (!boss && (P.length >= 3 || now - (this.luxAt || -9) < 0.16)) return;
+  this.luxAt = now; this.luxN = (this.luxN || 0) + 1;
+  P.push({ x: x * 16 + 8, y: y * 16 + 3, t: 0, life: boss ? 0.85 : 0.48, k: boss ? 1 : 0, s: boss ? 1.7 : 1, r: ((this.luxN * 37) % 7 - 3) * 0.05 });
+};
+V.drawLux = function (g, dt) {
+  var P = this.luxs, i, p, cv, a, f, sc, w, al;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  for (i = P.length - 1; i >= 0; i--) {
+    p = P[i]; p.t += dt; if (p.t >= p.life) { P.splice(i, 1); continue; }
+    try { cv = DS.luxStar(p.k); } catch (x) { cv = null; } if (!cv) continue;
+    a = p.t; f = a / p.life; sc = this.calmN ? 0.9 : f < 0.22 ? 0.35 + (f / 0.22) * 0.75 : 1.1 - (f - 0.22) * 0.35;
+    w = 30 * p.s * sc; al = f > 0.55 ? Math.max(0, (1 - f) / 0.45) : 1;
+    g.globalAlpha = al;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r + (this.calmN ? 0 : f * 0.5)); g.drawImage(cv, -w / 2, -w / 2, w, w); g.restore();
+    if (!this.calmN) { g.globalAlpha = al * 0.7; g.strokeStyle = '#d8c69a'; g.lineWidth = 0.6; g.beginPath(); g.arc(p.x, p.y, (5 + f * 13) * p.s, 0, 6.2832); g.stroke(); }
+  }
+  g.globalAlpha = 1; g.imageSmoothingEnabled = false;
 };
 var shadowC = null;
 function softShadow() {      // r13 toon: 가운데가 짙고 가장자리로 흐려지는 타원 그림자 한 장 (64×24)
@@ -2435,6 +2468,7 @@ V.drawFx = function (g, dt) {
     g.globalCompositeOperation = 'source-over'; addL.length = 0;
   }
   g.globalAlpha = 1;
+  if (this.luxs && this.luxs.length) this.drawLux(g, dt);      // 4.1.0 고급: 별 반짝임 (숫자 아래)
   // 피해 숫자 (지도 좌표, 픽셀 숫자) — 뜨는 순간 한 치수 크게 튀었다가 제 크기로
   for (i = this.floats.length - 1; i >= 0; i--) {
     p = this.floats[i];
@@ -2471,7 +2505,7 @@ function txOn() {
   return !!txFont;
 }
 function txSprite(text, col, size, kind, sub, subCol) {
-  var key = kind + '|' + size + '|' + col + '|' + text + '|' + txDp + (sub ? '|' + sub + '|' + subCol : ''), e = TXC[key];
+  var pop = !!DS.LUX, key = kind + '|' + size + '|' + col + '|' + text + '|' + txDp + (sub ? '|' + sub + '|' + subCol : '') + (pop ? '|P' : ''), e = TXC[key];
   if (e) return e;
   if (txN >= TX_MAX) { TXC = {}; txN = 0; }      // 가득 차면 통째로 비운다 (다음 프레임에 쓰는 것만 다시 굽는다)
   var dp = txDp, fz = cvSize(size), cv = document.createElement('canvas'), g = cv.getContext('2d'), tw, sw = 0, w, h, pad, cy;
@@ -2487,26 +2521,26 @@ function txSprite(text, col, size, kind, sub, subCol) {
   cy = h / 2;
   if (kind === 'p') {
     // 메뉴 창과 같은 결: 어두운 판 · 위아래 황동 줄 · 옆은 짙은 황동 · 네 귀는 한 점씩 비운다
-    g.fillStyle = 'rgba(16,11,8,.9)'; g.fillRect(0, one, w, h - one * 2); g.fillRect(one, 0, w - one * 2, h);
-    g.fillStyle = col === '#f6cf57' ? '#f6cf57' : col === '#a7a1c2' ? '#7d7a8a' : '#c9a15a'; g.fillRect(one, 0, w - one * 2, one);
-    g.fillStyle = col === '#a7a1c2' ? '#4c4858' : '#7a5a28'; g.fillRect(one, h - one, w - one * 2, one); g.fillRect(0, one, one, h - one * 2); g.fillRect(w - one, one, one, h - one * 2);
+    g.fillStyle = pop ? 'rgba(11,11,13,.93)' : 'rgba(16,11,8,.9)'; g.fillRect(0, one, w, h - one * 2); g.fillRect(one, 0, w - one * 2, h);
+    g.fillStyle = col === '#f6cf57' ? (pop ? '#e9dcb4' : '#f6cf57') : col === '#a7a1c2' ? '#7d7a8a' : pop ? '#cbb682' : '#c9a15a'; g.fillRect(one, 0, w - one * 2, one);
+    g.fillStyle = col === '#a7a1c2' ? '#4c4858' : pop ? '#6f6243' : '#7a5a28'; g.fillRect(one, h - one, w - one * 2, one); g.fillRect(0, one, one, h - one * 2); g.fillRect(w - one, one, one, h - one * 2);
     g.fillStyle = 'rgba(255,236,190,.07)'; g.fillRect(one, one, w - one * 2, px(h * 0.42));
     cy = sub ? 10 : h / 2; g.font = cvFont(size);
     g.fillStyle = 'rgba(0,0,0,.85)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
     if (sub) { g.font = cvFont(10); var sx = px((w - sw) / 2); g.fillStyle = 'rgba(0,0,0,.85)'; g.fillText(sub, sx, px(24 + 1)); g.fillStyle = subCol || '#a7a1c2'; g.fillText(sub, sx, px(24)); }
   } else if (kind === 'c') {
     var x0 = 3, pw = w - 6, y0 = 1, ph = 20;
-    g.fillStyle = 'rgba(14,10,7,.92)'; g.fillRect(x0, y0, pw, ph);
-    g.fillStyle = '#dcb46a'; g.fillRect(x0, y0, pw, 1); g.fillRect(x0, y0 + ph - 1, pw, 1);
-    g.fillStyle = '#6f5124'; g.fillRect(x0, y0 + 1, 1, ph - 2); g.fillRect(x0 + pw - 1, y0 + 1, 1, ph - 2);
-    g.fillStyle = '#f6c65a'; g.fillRect(x0 - 2, y0 + ph / 2 - 1.5, 3, 3); g.fillRect(x0 + pw - 1, y0 + ph / 2 - 1.5, 3, 3);
+    g.fillStyle = pop ? 'rgba(11,11,13,.94)' : 'rgba(14,10,7,.92)'; g.fillRect(x0, y0, pw, ph);
+    g.fillStyle = pop ? '#cbb682' : '#dcb46a'; g.fillRect(x0, y0, pw, 1); g.fillRect(x0, y0 + ph - 1, pw, 1);
+    g.fillStyle = pop ? '#6f6243' : '#6f5124'; g.fillRect(x0, y0 + 1, 1, ph - 2); g.fillRect(x0 + pw - 1, y0 + 1, 1, ph - 2);
+    g.fillStyle = pop ? '#f3eee4' : '#f6c65a'; g.fillRect(x0 - 2, y0 + ph / 2 - 1.5, 3, 3); g.fillRect(x0 + pw - 1, y0 + ph / 2 - 1.5, 3, 3);
     g.font = cvFont(12); g.fillStyle = '#000'; g.fillText(text, tx, px(y0 + ph / 2 + 1.5)); g.fillStyle = col; g.fillText(text, tx, px(y0 + ph / 2 + 0.5));
   } else if (kind === 'n') {
-    g.fillStyle = 'rgba(16,11,8,.72)'; g.fillRect(one, 0, w - one * 2, h); g.fillRect(0, one, w, h - one * 2);
-    g.fillStyle = sub === 'sel' ? '#c9a15a' : 'rgba(201,161,90,.45)'; g.fillRect(one * 2, h - one, w - one * 4, one);
+    g.fillStyle = pop ? 'rgba(11,11,13,.78)' : 'rgba(16,11,8,.72)'; g.fillRect(one, 0, w - one * 2, h); g.fillRect(0, one, w, h - one * 2);
+    g.fillStyle = sub === 'sel' ? (pop ? '#cbb682' : '#c9a15a') : pop ? 'rgba(203,182,130,.45)' : 'rgba(201,161,90,.45)'; g.fillRect(one * 2, h - one, w - one * 4, one);
     g.font = cvFont(size); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
   } else {
-    g.font = cvFont(size); g.lineWidth = kind === 'L' ? 3 : 2; g.strokeStyle = kind === 'L' ? 'rgba(24,14,4,.95)' : 'rgba(20,16,30,.9)'; g.strokeText(text, tx, px(cy));
+    g.font = cvFont(size); g.lineWidth = kind === 'L' ? 3 : pop ? 2.5 : 2; g.strokeStyle = pop ? 'rgba(11,11,13,.96)' : kind === 'L' ? 'rgba(24,14,4,.95)' : 'rgba(20,16,30,.9)'; g.strokeText(text, tx, px(cy));
     g.fillStyle = col; g.fillText(text, tx, px(cy));
   }
   e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: kind === 'p' && sub ? sub : '', sc: subCol || '#a7a1c2' }; txN++;

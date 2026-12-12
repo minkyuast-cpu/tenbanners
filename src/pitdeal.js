@@ -49,6 +49,15 @@ if (typeof document === 'undefined' || !DS.ui || !DS.G) return;
 var U = DS.ui, G = DS.G, esc = U.esc;
 function calm() { return (U.calm && U.calm()) || (DS.cineMode && DS.cineMode() === 'off'); }
 function emb(c, sz) { return '<svg viewBox="0 0 32 32" width="' + sz + '" height="' + sz + '" aria-hidden="true"><path d="' + c.p + '" fill="currentColor"/></svg>'; }
+// 4.1.0 카드의 큰 문양: 점선 고리 · 실선 고리 · 네 방향 마름모 받침 위에, 문양은 그림자 · 위에서 아래로 빛 · 흰 윤곽 세 겹으로
+function embRich(c, k) {
+  var id = 'dg' + k;
+  return '<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".72"/></linearGradient></defs>' +
+    '<circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".9" stroke-dasharray=".6 3"/>' +
+    '<circle cx="24" cy="24" r="18.6" fill="rgba(0,0,0,.3)" stroke="currentColor" stroke-opacity=".75" stroke-width="1"/>' +
+    '<path d="M24 .6l1.7 2.9-1.7 2.9-1.7-2.9zM24 41.6l1.7 2.9-1.7 2.9-1.7-2.9zM.6 24l2.9-1.7 2.9 1.7-2.9 1.7zM41.6 24l2.9-1.7 2.9 1.7-2.9 1.7z" fill="currentColor"/>' +
+    '<g transform="translate(11.8 11.4) scale(.76)"><path d="' + c.p + '" fill="#000" fill-opacity=".5" transform="translate(0 1.8)"/><path d="' + c.p + '" fill="url(#' + id + ')"/><path d="' + c.p + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linejoin="round"/></g></svg>';
+}
 function chip() {
   var host = document.getElementById('s-game'), run = G.pitRun, n = run && !run.fin && G.scn && G.scn.pit && run.deals ? run.deals.length : 0, el = document.getElementById('dealchip');
   if (!host) return;
@@ -100,7 +109,7 @@ function open(run, s, of) {
     '<p class="deal-sub">한 장을 받는다. 이번 갱도가 끝날 때까지 간다.</p><div class="deal-row">';
   of.forEach(function (k, i) {
     var c = D.up[k], n = cnt(have, k);
-    h += '<button class="dealc" data-deal="' + k + '" style="--i:' + i + ';--c:' + c.c + '" aria-pressed="false" aria-label="' + esc(c.n + '. ' + c.t) + '"><span class="dealc-in"><i class="deal-ic">' + emb(c, 34) + '</i><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span>' +
+    h += '<button class="dealc" data-deal="' + k + '" style="--i:' + i + ';--c:' + c.c + '" aria-pressed="false" aria-label="' + esc(c.n + '. ' + c.t) + '"><span class="dealc-in"><i class="deal-pip tl" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-pip br" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-ic">' + embRich(c, k) + '</i><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span>' +
       '<small>' + (n ? n + '겹 → ' + (n + 1) + '겹' : '새 카드') + '</small></span></button>';
   });
   h += '</div><p class="deal-cost">받으면 적도 조금 세진다 (공격 +' + pct(D.e.atk) + '%, 체력 +' + pct(D.e.hp) + '%). 층 골드는 10% 는다.</p>' +

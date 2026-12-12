@@ -1234,28 +1234,32 @@ function bagIds(save) {
   });
   return ids;
 }
-// 2.15.1 등급으로 한꺼번에 고르기: 잠근 것 · 유품은 늘 빼고, 「강화한 것」「지금 것보다 좋은 것」은 빼기 칩이 켜져 있으면 뺀다 (처음에는 둘 다 켜져 있다 — opt.bpe · opt.bpu 가 있으면 넣는다)
-var PICK_GRADES = [1, 4];      // 전설은 칩이 없다 — 직접 고른다
-function pickIds(save, grade) {
-  var o = save.opt || {};
-  return Object.keys(save.gear).filter(function (id) {
-    var g = DS.gear(id); if (!g || !(save.gear[id] > 0) || save.lock[id] || g.grade !== grade || (DS.hlOf && DS.hlOf(save, id))) return false;
-    if (!o.bpe && (g.enh || 0) >= 1) return false;
-    if (!o.bpu && better(save, g)) return false;
-    return true;
-  });
+// 4.1.0 등급으로 모아 보고 한꺼번에 고르기 (2.15.1 의 칩을 고쳤다):
+//   · 「보통」「유니크」 칩의 수 = 그 등급에서 팔 수 있는 것 모두 (잠근 것 · 유품만 뺀다). 예전에는 강화한 것 · 더 좋은 것을 말없이 빼고 세어서 "유니크가 다 안 골라진다"로 보였다.
+//   · 칩을 누르면 ① 그 등급만 모아 보여 주고 ② 쓸 만한 것(강화한 것 · 지금 것보다 좋은 것)만 남기고 모두 고른다. 남긴 것이 있으면 몇 점인지 말하고 「남긴 것도 고르기」를 준다.
+//   · 켜고 끄는 「빼기」 칩은 없앴다 (누를 것이 하나 줄었다). 전설은 칩이 없다 — 직접 고른다.
+var PICK_GRADES = [1, 4], pickG = 0;      // pickG = 지금 모아 보는 등급 (0 = 모두)
+function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모두
+  return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
+function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
+function pickIds(save, grade) { return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
+function cnt(save, ids) { var n = 0; ids.forEach(function (id) { n += save.gear[id] || 0; }); return n; }
 function pickLine(save, si) {
-  var o = save.opt || {}, h = '<span class="chips2 bpk"><i>한꺼번에 고르기</i>';
+  var h = '<span class="chips2 bpk"><i>등급 모아 보기</i>';
   PICK_GRADES.forEach(function (gr) {
-    var ids = pickIds(save, gr), n = 0, on = ids.length > 0 && ids.every(function (id) { return BSEL[id]; }), G = DS.GEAR_GRADE[gr];
-    ids.forEach(function (id) { n += save.gear[id]; });
+    var n = cnt(save, sellIds(save, gr)), on = pickG === gr, G = DS.GEAR_GRADE[gr];
     h += '<button data-loot-pg="' + gr + '" aria-pressed="' + on + '"' + (on ? ' aria-current="true"' : '') + (n ? '' : ' disabled') + (gr > 1 ? ' style="--gc:' + G.col + '"' : '') + '>' + G.name + ' <b class="num">' + n + '</b></button>';
   });
-  h += '</span><span class="chips2 bpk"><i>고를 때 빼기</i>' + [['enh', 'bpe', '강화한 것'], ['up', 'bpu', '지금 것보다 좋은 것']].map(function (x) {
-    var on = !o[x[1]]; return '<button class="bpx" data-loot-px="' + x[0] + '" role="switch" aria-checked="' + on + '"' + (on ? ' aria-current="true"' : '') + '>' + x[2] + '</button>';
-  }).join('') + '</span>';
-  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택 <button class="lnk" data-loot-pick="none">해제</button></span>' : '<span class="bpn dim">잠근 것과 유품은 빠진다. 전설은 직접 고른다.</span>');
+  h += '</span>';
+  var none = si.n ? ' <button class="lnk" data-loot-pick="none">해제</button>' : '';
+  if (pickG) {
+    var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
+    return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
+      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 다른 등급 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
+      (rest.length ? ' <button class="lnk" data-loot-pick="rest">남긴 것도 고르기</button>' : '') + none + '</span>';
+  }
+  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 그 등급만 모아 보고 한꺼번에 고른다. 잠근 것과 유품은 팔 수 없다. 전설은 직접 고른다.</span>');
 }
 var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 동안만
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
@@ -1270,6 +1274,7 @@ DS.lootUI = {
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
     var bo = bulkOpen || si.n > 0;
+    if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
       bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">한꺼번에 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
     var row = function (id) {
@@ -1279,6 +1284,7 @@ DS.lootUI = {
         '<small class="lmeta"><i class="lcnt">×' + save.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
         '<button class="btn small' + (bt ? ' gold' : '') + '" data-wearpick="' + esc(id) + '">장착</button></div>';
     };
+    if (pickG) { ids.forEach(function (id) { if (DS.gear(id).grade === pickG) h += row(id); }); return h; }      // 4.1.0: 한 등급만 모아 본다 (접지 않는다)
     var cut = 4, top = [], low = [], open = function (id) { var g = DS.gear(id); return (cut === 4 ? g.grade >= 4 : g.grade >= 5 || !!save.lock[id]) || !!better(save, g); };
     if (ids.filter(open).length > TOP_MAX) cut = 5;
     ids.forEach(function (id) { (open(id) ? top : low).push(id); });
@@ -1301,18 +1307,17 @@ DS.lootUI = {
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-low]'))) { lowOpen = !lowOpen; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) BSEL = {}; U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
+      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) { BSEL = {}; pickG = 0; } U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
       if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else BSEL[id] = 1; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-pick]'))) { BSEL = {}; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-pg]'))) {      // 2.15.1: 그 등급을 모두 고른다 · 이미 모두 골랐으면 푼다. 접힌 줄 안의 것을 골랐으면 펼쳐서 보여 준다
-        var pg = pickIds(s, +b.dataset.lootPg), pall = pg.length > 0 && pg.every(function (i) { return BSEL[i]; });
-        pg.forEach(function (i) { if (pall) delete BSEL[i]; else BSEL[i] = 1; }); if (!pall && pg.length) lowOpen = true;
+      if ((b = t.closest('[data-loot-pick]'))) {      // 「해제」 = 고른 것을 모두 푼다 · 「남긴 것도 고르기」 = 모아 보는 등급에서 팔 수 있는 것을 모두 고른다
+        if (b.dataset.lootPick === 'rest' && pickG) sellIds(s, pickG).forEach(function (i) { BSEL[i] = 1; }); else BSEL = {};
         U.A('tap'); redraw(); return;
       }
-      if ((b = t.closest('[data-loot-px]'))) {      // 빼기 칩: 켜면 이미 고른 것 가운데 그런 것도 풀린다
-        var pk = b.dataset.lootPx === 'enh' ? 'bpe' : 'bpu';
-        if (s.opt[pk]) { delete s.opt[pk]; Object.keys(BSEL).forEach(function (i) { var g = DS.gear(i); if (g && (pk === 'bpe' ? (g.enh || 0) >= 1 : !!better(s, g))) delete BSEL[i]; }); } else s.opt[pk] = 1;
-        U.A('tap'); U.persist(); redraw(); return;
+      if ((b = t.closest('[data-loot-pg]'))) {      // 4.1.0: 그 등급만 모아 보고 쓸 만한 것만 남기고 고른다 · 다시 누르면 그 등급을 풀고 모두 보기로
+        var gr = +b.dataset.lootPg;
+        if (pickG === gr) { sellIds(s, gr).forEach(function (i) { delete BSEL[i]; }); pickG = 0; }
+        else { pickG = gr; pickIds(s, gr).forEach(function (i) { BSEL[i] = 1; }); }
+        U.A('tap'); redraw(); return;
       }
       if ((b = t.closest('[data-loot-sellsel]'))) { U.A('tap'); sellSel(redraw); return; }
       if (t.closest('[data-wearpick]')) return;      // 줄 끝 「장착」은 ui.js 가 받는다
@@ -1433,7 +1438,7 @@ function sellSel(redraw) {      // 고른 것을 판다: 확인 창 하나, 확�
     if (!e.target.closest('[data-loot-yes]') || q.dataset.done) return; q.dataset.done = '1';
     var L = bselInfo(s);
     L.ids.forEach(function (id) { delete s.gear[id]; });
-    BSEL = {}; DS.ghTidy(s); s.gold += L.gold; U.A('coin'); U.persist(); q.close(); U.toast(L.n + '점을 팔아 ' + (+L.gold).toLocaleString() + '골드를 받았다.'); redraw();
+    BSEL = {}; pickG = 0; DS.ghTidy(s); s.gold += L.gold; U.A('coin'); U.persist(); q.close(); U.toast(L.n + '점을 팔아 ' + (+L.gold).toLocaleString() + '골드를 받았다.'); redraw();
   });
 }
 })();

@@ -1281,6 +1281,7 @@ function vetBadge(r) {
 }
 DS.vetBadge = vetBadge;
 function chipNameW(t) { var w = 0; Array.from(String(t || '')).forEach(function (c) { w += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1 : c === ' ' ? 0.3 : /[A-Z0-9mwMW]/.test(c) ? 0.66 : 0.55; }); return w; }      // 이름의 너비 (한글 한 자 = 1)
+DS.hudRepaint = function () { try { if (G.sim && G.save) { renderChips(); renderActs(); } } catch (x) { if (DS.DEBUG) throw x; } };      // 4.1.0 고급: 그림 느낌을 바꾸면 위 띠의 얼굴 · 기술 칸도 새 그림으로
 function renderChips() {
   var box = $('#chips'), sv = G.save, sim = G.sim; box.innerHTML = ''; G.chipEls = {};
   if (DS.partyOrder) sv.party = DS.partyOrder(sv, sv.party);      // 2.2.3: 맹주 → 다른 가문(부대 탭 격자 차례). 덧붙여진 낡은 차례를 바로잡는다
@@ -2447,6 +2448,16 @@ DS.lootCall = function (list, o) {
   lcQ.sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });
   if (!lcCur) setTimeout(lcNext, (o && o.delay) || 0);
 };
+// 4.1.0: 빛살은 작은 그림 한 장에 한 번만 그리고 그 그림을 돌린다 (예전에는 화면 두 배 크기의 판을 가림막과 함께 매번 다시 그려서 느린 기기에서 화면이 굳었다)
+function lcRays(cv, col) {
+  if (!cv || !cv.getContext) return;
+  var g = cv.getContext('2d'), R = 256, i, gr;
+  g.fillStyle = col; g.globalAlpha = 0.55;
+  for (i = 0; i < 20; i++) { g.beginPath(); g.moveTo(R, R); g.arc(R, R, R, i * 0.31416, i * 0.31416 + 0.10472); g.closePath(); g.fill(); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+  gr = g.createRadialGradient(R, R, 0, R, R, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.35, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = 'source-over';
+}
 function lcNext() {
   if (lcCur) return;
   var d = lcQ.shift(), host = $('#app'); if (!d || !host) return;
@@ -2454,10 +2465,11 @@ function lcNext() {
   var ic = ''; try { ic = DS.iconHtml ? DS.iconHtml('gear', d.id, { size: 56 }) : ''; } catch (x) { ic = ''; }
   var lore = g && (g.lore || (g.def && g.def.lore)) || '', st = g ? String(g.stat || '') : '';
   var el = document.createElement('div'); el.className = 'lootcall ' + (leg ? 'lg' : 'uq'); el.setAttribute('role', 'status'); el.style.setProperty('--lc', col);
-  el.innerHTML = '<i class="lcrays"></i><div class="lccard"><small class="lctag">' + (leg ? '전설 장비' : '유니크 장비') + (d.sold ? ' · 가방이 가득 차 팔았다' : '') + '</small>' +
+  el.innerHTML = '<canvas class="lcrays" width="512" height="512" aria-hidden="true"></canvas><div class="lccard"><small class="lctag">' + (leg ? '전설 장비' : '유니크 장비') + (d.sold ? ' · 가방이 가득 차 팔았다' : '') + '</small>' +
     '<span class="lcic">' + ic + '</span><b class="lcnm">' + esc(String((g && g.short) || d.name || '')) + '</b>' +
     (g && g.name && g.short && g.name !== g.short ? '<em class="lcsuf">' + esc(g.name.slice(g.short.length).trim()) + '</em>' : '') +
     (st ? '<span class="lcst">' + esc(st) + '</span>' : '') + (lore ? '<q class="lclore">' + esc(lore) + '</q>' : '') + '<small class="lcok">눌러서 닫기</small></div>';
+  try { lcRays(el.querySelector('.lcrays'), col); } catch (x2) {}
   host.appendChild(el);
   var cm = calm(), done = false;
   var close = function () { if (done) return; done = true; clearTimeout(t); el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); lcCur = null; lcNext(); }, 260); };

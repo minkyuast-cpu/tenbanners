@@ -105,7 +105,7 @@ module.exports = async function (page, shot, L) {
   A(!c.run && c.n === 1 && c.g < 100, 'the lone trio runs to its finish and the gauge starts over (' + c.g + '%)');
   c = await ev(() => {
     var sim = DS.G.sim, u = sim && sim.units.filter(function (x) { return x.hero && !x.dead; })[0], bad = [], n = 0; if (!u) return { err: 'no sim' };
-    DS.G.pause = true;
+    DS.G.pause = true; var sk0 = u.skills.slice();      // 4.1.0: 시험이 달아 준 240개 기술은 끝에 뗀다 (3.2.0 부터 기술이 늘 쓸 수 있는 상태라 단추 240개가 한꺼번에 반짝여 화면이 굳었다)
     DS.ASC_ORD.forEach(function (k) { [DS.ASC[k].sk, DS.ASC[k].ul].forEach(function (id) {
       var S = DS.SKILLS[id], f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead; })[0]; u.mp = u.mmp = 999; u.gauge = 100; u.cd = {}; u.casting = null; u.uc = 100; u.dead = false; u.hp = u.mhp; if (S.ult) u.ult = id;
       if (u.skills.indexOf(id) < 0 && !S.ult) u.skills.push(id);
@@ -118,6 +118,7 @@ module.exports = async function (page, shot, L) {
     Object.keys(DS.SKILLS).filter(DS.ascUltOk).forEach(function (b) { var id = DS.ascUltSk(b), S = DS.SKILLS[id], f = sim.units.filter(function (x) { return x.side === 'enemy' && !x.dead; })[0]; u.mp = u.mmp = 999; u.gauge = 100; u.cd = {}; u.casting = null; u.dead = false; u.hp = u.mhp; if (u.skills.indexOf(id) < 0) u.skills.push(id);
       var tg = S.tg === 'enemy' ? f : S.tg === 'tile' || S.tg === 'dir' ? (f ? { x: f.x, y: f.y } : null) : null; try { sim.cast(u, id, tg); xn++; } catch (x) { xbad.push(id + ':' + x.message); } sim.units.forEach(function (x) { if (x.role === 'summon' && x.owner === u.id) x.dead = true; }); });
     var fan = sim.areaTiles(u, { tg: 'dir', len: 6, fan: true }, u.x + 6, u.y).length, line = sim.areaTiles(u, { tg: 'dir', len: 6 }, u.x + 6, u.y).length;
+    u.skills = sk0; if (DS.hudRepaint) DS.hudRepaint();
     DS.G.pause = false; return { n: n, bad: bad, fan: fan, line: line, own3: own3.length, ok3: ok3, xn: xn, xbad: xbad };
   });
   A(c.n === 240 && !c.bad.length, 'all 240 skills and ultimates cast without error (' + c.n + ') ' + (c.bad || [c.err]).slice(0, 3).join(','));
