@@ -1562,9 +1562,12 @@ function xbRun(o) {
 }
 DS.xbSkip = function () { var o = document.querySelector('.ov.res26 .xb'); if (o) o.click(); };      // 시험용
 // 4.2.0: 결과 창의 별과 같은 셈 (떠난 지휘관이 있으면 하나, 쓰러진 가문원이 있으면 둘, 아니면 셋). 이긴 자리(onWin, linEnd 뒤)에서 stars.js 가 부른다
+function deathNat(e) { return !!(e && (e.nat || (e.ev && e.ev.x && /천수/.test(e.ev.x.why || '')))); }      // 싸움 뒤의 천수
 DS.resultStars = function () {
   var dead = 0, seen = {};
-  if (lgOn()) (G.lineageQ || []).forEach(function (e) { if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || seen[e.ch]) return; seen[e.ch] = 1; dead++; });
+  var nat = 0;
+  if (lgOn()) (G.lineageQ || []).forEach(function (e) { if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || seen[e.ch]) return; seen[e.ch] = 1; if (deathNat(e)) nat++; else dead++; });      // 4.3.1: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸움에서 잃은 것이 아니다. 예전: 별 하나가 되고 연승이 끊겼다)
+  DS.resultNat = nat;
   return dead ? 1 : (G.lost && G.lost.length) ? 2 : 3;
 };
 DS.showResult = function (s, out, cb) {
@@ -1574,14 +1577,14 @@ DS.showResult = function (s, out, cb) {
   var deadCh = {}, deadNames = [], natNames = [];
   if (lgOn()) (G.lineageQ || []).forEach(function (e) {
     if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || deadCh[e.ch]) return;
-    var p = lgP(e.a), nm = (p && p.name) || (sv.chars[e.ch] ? DS.charName(sv.chars[e.ch]) : ''), nat = !!(e.nat || (e.ev && e.ev.x && /천수/.test(e.ev.x.why || '')));
+    var p = lgP(e.a), nm = (p && p.name) || (sv.chars[e.ch] ? DS.charName(sv.chars[e.ch]) : ''), nat = deathNat(e);
     deadCh[e.ch] = nat ? 2 : 1; (nat ? natNames : deadNames).push(nm);
   });
   var anyDead = deadNames.length + natNames.length;
   // r26 art: 월계 + 별 셋(아무도 잃지 않으면 셋) + 금빛 「승리」 + 붉은 리본, 그 아래 전리품 칸·수치 홈. 줄은 차례로 떠오르고 숫자는 차오른다
-  var lostM = G.lost ? G.lost.length : 0, stars = anyDead ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;      // 같은 셈: DS.resultStars (stars.js 가 이긴 자리에서 먼저 적는다)
+  var lostM = G.lost ? G.lost.length : 0, stars = deadNames.length ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;      // 같은 셈: DS.resultStars (stars.js 가 이긴 자리에서 먼저 적는다)
   var killsN = 0; if (kills) for (var kk in kills) killsN += kills[kk] || 0;
-  var html = '<div class="result res2 r26 rsplit' + (anyDead ? ' rdead' : '') + (stars === 3 ? ' r3s' : '') + '"><div class="rbody"><p class="eyebrow">' + (s.pit ? '갱도' : '시나리오 ' + s.id) + '</p>' + scene('win') +
+  var html = '<div class="result res2 r26 rsplit' + (anyDead ? ' rdead' : '') + (stars === 3 && !anyDead ? ' r3s' : '') + '"><div class="rbody"><p class="eyebrow">' + (s.pit ? '갱도' : '시나리오 ' + s.id) + '</p>' + scene('win') +
     '<div class="rhead"><svg class="laurel" width="250" height="64" viewBox="0 0 250 64" aria-hidden="true"><g fill="none" stroke="#dcb46a" stroke-width="2" stroke-linecap="round"><path d="M70 50C40 48 18 34 8 12M180 50c30-2 52-16 62-38"/></g><g fill="#b38a45"><path d="M14 22l-8 2 4-7zM24 32l-9 1 5-7zM36 40l-9-1 6-6zM50 46l-8-2 7-5z"/><path d="M236 22l8 2-4-7zM226 32l9 1-5-7zM214 40l9-1-6-6zM200 46l8-2-7-5z"/></g></svg>' +
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
@@ -1593,7 +1596,7 @@ DS.showResult = function (s, out, cb) {
   if (out.tickets) html += slot(DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 36 }) : ic('ticket', 30), '#e0c088', '×' + out.tickets, '모집권');      // 우편 · 영웅관과 같은 금빛 모집권 그림
   if (out.crest) html += slot(ic('crown', 30), '#f6c65a', '', '맹세의 깃대', 'gr5');
   // 전리품 중 앞의 몇 점은 등급 테를 두른 칸으로 (자세한 줄은 아래 「전리품」에 그대로)
-  var dr0 = (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind !== 'bounty' && a.indexOf(d) === i; }).sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });
+  var dr0 = (out.drops || []).concat(G.gain && G.gain.loot && G.gain.loot !== out.drops ? G.gain.loot : []).filter(function (d, i, a) { return d && typeof d === 'object' && d.kind !== 'bounty' && a.indexOf(d) === i && !(d.kind === 'item' && out.items && out.items[d.id]); }).sort(function (a, b) { return (b.grade || 0) - (a.grade || 0); });      // 4.3.1: 보상 칸에 이미 있는 물건(약초 등)은 주운 것을 또 한 칸으로 세우지 않는다 (아래 전리품 줄에는 그대로 있다)
   dr0.slice(0, Math.max(0, 4 - (1 + Object.keys(out.items || {}).length + (out.tickets ? 1 : 0) + (out.crest ? 1 : 0)))).forEach(function (d) {
     var gr = Math.max(1, Math.min(5, d.grade || 1)), kind = d.kind === 'item' ? 'item' : 'gear';
     html += slot(DS.iconHtml ? DS.iconHtml(kind, d.id, { size: 36 }) : ic('shop_item', 30), '#dcb46a', d.n > 1 ? '×' + d.n : '', esc(String(d.name || '')), 'gr' + gr);

@@ -11,6 +11,16 @@ module.exports = async function (page, shot, L) {
   let c = await ev(() => { var s = DS.G.save, o = {}; s.tickets = 2; s.ltk = 10; s.wtk = 1; o.a = DS.townBadges(s).merc; s.tickets = 0; o.b = DS.townBadges(s).merc; s.ltk = 0; s.wtk = 0; o.c = DS.townBadges(s).merc; s.tickets = 2; return o; });
   A(c.a === '모집권 2' && c.b === '모집권 11' && c.c === '', 'the hall tag counts ordinary tickets when there are any, special ones only when there are none (' + JSON.stringify(c) + ')');
 
+  // ── ①-b 별의 셈: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸우다 떠난 이는 별 하나) ──
+  c = await ev(() => { var G = DS.G, q0 = G.lineageQ, l0 = G.lost, o = {}; G.lost = [];
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1, nat: 1 }]; o.nat = DS.resultStars(); o.natN = DS.resultNat;
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1, ev: { x: { why: '천수를 누림' } } }]; o.nat2 = DS.resultStars();
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1 }]; o.war = DS.resultStars();
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1, nat: 1 }, { t: 'death', k: 'c', ch: 2 }]; o.both = DS.resultStars();
+    G.lineageQ = [{ t: 'death', k: 'c', ch: 1, nat: 1 }]; G.lost = [{}]; o.natLost = DS.resultStars();
+    G.lineageQ = q0; G.lost = l0; return o; });
+  A(c.nat === 3 && c.natN === 1 && c.nat2 === 3 && c.war === 1 && c.both === 1 && c.natLost === 2, 'a natural death after the fight does not cost stars; a death in the fight still does (' + JSON.stringify(c) + ')');
+
   // ── ② 별 선물: 두 단계가 밀려 있으면 단추 옆에 둘을 더한 것 ──
   await ev(() => { var s = DS.G.save; s.stars = s.stars || {}; for (var i = 1; i <= 8; i++) { s.cleared[i] = 1; s.stars[i] = 3; } DS.ui.persist(); DS.openMenu('map'); }); await sleep(900);
   c = await ev(() => { var o = document.querySelector('#app .ov.menu'), ms = o.querySelector('.mstars'), b = ms.querySelector('.stclaim'), w = ms.querySelector('.stwhat'), sb = o.querySelector('.sb'), now = o.querySelector('.mapnow');

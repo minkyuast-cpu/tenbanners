@@ -121,7 +121,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
     if (!rs || !hd || box.querySelector('.strl')) return r;
     var n = rs.querySelectorAll('.st:not(.off)').length, res = out && out.star && out.star.won === n ? out.star : DS.starPut(G.save, s.id, n);      // 이긴 자리에서 적은 것과 창의 별이 같으면 그것을 그린다 (다르면 창의 별로 한 번 더: 오를 수만 있다)
     if (!res) return r;
-    var html = '<p class="strl' + (res.won > res.prev ? ' new' : '') + '"><span class="strw1">' + esc(K.why[res.won] || '') + '</span>' + (res.won > res.prev && !(out && out.first) ? '<em>새 기록</em>' : '') +
+    var html = '<p class="strl' + (res.won > res.prev ? ' new' : '') + '"><span class="strw1">' + esc(res.won === 3 && n === 3 && box.classList.contains('rdead') ? '싸움에서는 아무도 잃지 않았다' : K.why[res.won] || '') + '</span>' + (res.won > res.prev && !(out && out.first) ? '<em>새 기록</em>' : '') +
       '<span class="strt"><i class="stm">' + ic('star', 13) + '</i>모은 별 <b class="num">' + res.total + '</b> / ' + res.max + '</span></p>';
     res.got.forEach(function (g) { html += '<p class="strg"><b>별 ' + g.n + '개를 모았다</b><span>' + rewardText(g) + '</span></p>'; });
     hd.insertAdjacentHTML('afterend', html);
