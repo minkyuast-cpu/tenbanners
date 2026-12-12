@@ -342,6 +342,23 @@ P.goNear = function (u, tx, ty, r, max) {
   }, max);
 };
 
+// 3.4.0 연계: 서로 다른 가주(맹주)의 기술이 같은 적에게 win 초 안에 이어 맞으면 그 기술이 더 아프다 (둘째 +20%, 셋째부터 +40%).
+//   적마다 v.cmb = { n: 이어진 수, by: 마지막에 이은 이, t: 그때 }. 같은 사람이 거듭 쳐도 수는 오르지 않는다 (제가 이은 단계의 덤은 창이 닫힐 때까지 받는다).
+//   기본 공격 · 아이템 기술 · 가문원 · 적은 잇지 않는다. 끄기: DS.BAL.combo = null. 화면(뜨는 글 · 단추의 빛)은 combo.js 가 'combo' 사건을 듣는다.
+if (DS.BAL.combo === undefined) DS.BAL.combo = { win: 3, k: [0, 0.2, 0.4], max: 3 };
+P.combo = function (u, v, S) {
+  var B = DS.BAL.combo; if (!B || !S || S.item || u.side !== 'ally' || u.role !== 'cmd' || v.side !== 'enemy') return 1;
+  var c = v.cmb, t = this.t;
+  if (c && t - c.t <= B.win) {
+    if (c.by === u.id) return 1 + (B.k[c.n - 1] || 0);
+    var n = Math.min(B.max, c.n + 1); v.cmb = { n: n, by: u.id, t: t, from: c.by };
+    this.cmbN = (this.cmbN || 0) + 1; if (n > (this.cmbTop || 0)) this.cmbTop = n;
+    this.emit({ t: 'combo', id: v.id, by: u.id, from: c.by, n: n });
+    return 1 + (B.k[n - 1] || 0);
+  }
+  v.cmb = { n: 1, by: u.id, t: t };
+  return 1;
+};
 // ───────── 피해·회복 ─────────
 P.calc = function (u, v, m, type, stat, flat) {
   type = type || u.dtype || 'phys';
@@ -956,6 +973,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
       case 'dmg': T.forEach(function (v) {
         if (v.dead) return;
         var d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
+        if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
         if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
         self.hurt(v, d, u, { type: e.type || u.dtype });
         if (e.drain) self.heal(u, d * e.drain);
