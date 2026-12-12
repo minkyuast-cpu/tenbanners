@@ -20,7 +20,8 @@ module.exports = async function (page, shot, L) {
     o.cm = cm.length; delete foe.cmb; delete foe2.cmb; sim.cmbN = 0; sim.cmbTop = 0; var evs = [], e0 = sim.emit; sim.emit = function (e) { if (e && e.t === 'combo') evs.push(e.n); return e0.call(this, e); };
     o.a1 = sim.combo(cm[0], foe, S); o.a1b = sim.combo(cm[0], foe, S);            // 첫 사람: 덤 없음, 거듭 쳐도 그대로
     o.b = sim.combo(cm[1], foe, S); o.bb = sim.combo(cm[1], foe, S);              // 둘째 사람: +20%, 제 덤은 이어 받는다
-    o.c = sim.combo(cm[2] || cm[0], foe, S);                                       // 셋째: +40%
+    delete foe2.cmb; sim.combo(cm[0], foe2, S); sim.combo(cm[1], foe2, S); o.alt = sim.combo(cm[0], foe2, S); o.alt2 = sim.combo(cm[1], foe2, S); o.altN = foe2.cmb.n; delete foe2.cmb;      // 4.2.0: 둘이 번갈아 쳐도 둘째 단계
+    o.c = sim.combo(cm[2], foe, S);                                                // 셋째: +40%
     o.d = sim.combo(cm[1], foe, S);                                                // 넷째도 +40% (더 오르지 않는다)
     o.n = foe.cmb.n; o.evs = evs.join(); o.cnt = sim.cmbN; o.top = sim.cmbTop;
     o.merc = mc ? sim.combo(mc, foe2, S) : 1; o.mercSt = !!foe2.cmb;               // 가문원은 잇지 않는다
@@ -30,7 +31,8 @@ module.exports = async function (page, shot, L) {
     var keep = DS.BAL.combo; DS.BAL.combo = null; delete foe2.cmb; o.off = sim.combo(cm[0], foe2, S); o.offSt = !!foe2.cmb; DS.BAL.combo = keep;
     sim.emit = e0; delete foe.cmb; delete foe2.cmb; sim.cmbN = 0; sim.cmbTop = 0; return o; });
   A(c.cm >= 3 && c.a1 === 1 && c.a1b === 1 && c.b === 1.2 && c.bb === 1.2 && c.c === 1.4 && c.d === 1.4 && c.n === 3, 'different lords chain on one foe: ×1, ×1.2, ×1.4 (and it stops at three) ' + JSON.stringify([c.a1, c.b, c.c, c.d]));
-  A(c.evs === '2,3,3' && c.cnt === 3 && c.top === 3, 'each link is announced (' + c.evs + ') and counted');
+  A(c.alt === 1.2 && c.alt2 === 1.2 && c.altN === 2, 'two lords taking turns stay at the second step (' + c.alt + ' ' + c.alt2 + ' n ' + c.altN + ')');
+  A(c.evs === '2,2,3,3' && c.cnt === 4 && c.top === 3, 'each link is announced (' + c.evs + ') and counted');
   A(c.merc === 1 && !c.mercSt && c.item === 1 && !c.itemSt && c.foe === 1, 'household members, item skills and enemies do not chain');
   A(c.late === 1 && c.lateN === 1 && c.off === 1 && !c.offSt, 'after three seconds the chain starts over; with the rule off nothing happens');
 

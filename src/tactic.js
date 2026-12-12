@@ -33,6 +33,13 @@ DS.tacOffer = function (s, sc, n) {
   if (n == null) n = (s && s.tac && s.tac.n && s.tac.n[sc.id]) || 0;
   var key = [seedOf(s), sc.id, n, DS.cycKey ? DS.cycKey(s) : ''].join(':'), a = hstr(key + ':a') % TK.length, b = hstr(key + ':b') % (TK.length - 1), c = hstr(key + ':c') % BK.length;
   if (b >= a) b++;
+  // 4.2.0: 두 번째 길의 뒤틀림이 이미 거는 값을 다시 거는 카드는 내놓지 않는다 (값 없이 덤만 받던 것). 그 자리는 다음 카드로
+  var tw = sc.r2 && sc.r2.tw, dup = function (k) { return (tw === 'noitem' && !!C[k].noitem) || (tw === 'noult' && !!(C[k].a && C[k].a.ult)); };
+  if (tw === 'noitem' || tw === 'noult') {
+    var g = 0; while (g++ < TK.length && dup(TK[a])) { a = (a + 1) % TK.length; if (a === b) a = (a + 1) % TK.length; }
+    g = 0; while (g++ < TK.length && dup(TK[b])) { b = (b + 1) % TK.length; if (b === a) b = (b + 1) % TK.length; }
+    g = 0; while (g++ < BK.length && dup(BK[c])) c = (c + 1) % BK.length;
+  }
   return [TK[a], TK[b], BK[c]];
 };
 DS.tacBonus = function (sc, key, first) { var c = C[key]; if (!c || !c.gold || !DS.scnGold) return 0; return Math.max(1, Math.round(DS.scnGold(sc) * (first ? 1 : 0.35) * c.gold)); };
@@ -85,36 +92,61 @@ function cutin(key) {
   setTimeout(function () { if (el.parentNode) el.remove(); }, mode() === 'short' ? 1500 : 2300);
   if (DS.Audio && DS.Audio.sfx) try { DS.Audio.sfx('ready'); } catch (x) {}
 }
+var armed = null, markSim = null;
+function count(sv, sim) { if (!armed || armed.sim !== sim || !sv) return; var t = st(sv); t.n[armed.id] = Math.min(9999, (t.n[armed.id] || 0) + 1); armed = null; }
+function unmark(sc) { var host = document.getElementById('s-game'); if (host && host.classList.contains('tac-noitem')) { host.classList.remove('tac-noitem'); if (!(sc && sc.r2 && sc.r2.tw === 'noitem')) host.classList.remove('r2-noitem'); } markSim = null; }
 function arm(sc) {
-  var sv = G.save, sim = G.sim; cur = null;
+  var sv = G.save, sim = G.sim; cur = null; armed = null;
   var host = document.getElementById('s-game');
-  if (host && host.classList.contains('tac-noitem')) { host.classList.remove('tac-noitem'); if (!(sc && sc.r2 && sc.r2.tw === 'noitem')) host.classList.remove('r2-noitem'); }      // 4.0.0 고침: 두 번째 길의 「빈 가방」 표시(r2.js 가 건 것)는 건드리지 않는다
+  unmark(sc);      // 4.0.0 고침: 두 번째 길의 「빈 가방」 표시(r2.js 가 건 것)는 건드리지 않는다
   if (!sv || !sim || !DS.tacCan(sc)) { pick = null; return; }
   var pk = pick; pick = null;
-  var t = st(sv); t.n[sc.id] = Math.min(9999, (t.n[sc.id] || 0) + 1);
+  st(sv); armed = { sim: sim, id: sc.id };      // 4.2.0: 석 장은 판이 가려졌을 때(이기거나 졌을 때) 바뀐다. 들어갔다 바로 물러나면 그대로 (예전: 들어가기만 해도 바뀌어 공짜로 다시 뽑았다)
   if (!pk || pk.id !== sc.id || !C[pk.key]) return;
   DS.tacApply(sim, pk.key); cur = { sim: sim, key: pk.key, scn: sc };
-  if (C[pk.key].noitem && host) host.classList.add('r2-noitem', 'tac-noitem');
+  if (C[pk.key].noitem && host) { host.classList.add('r2-noitem', 'tac-noitem'); markSim = sim; }
   var zs = document.getElementById('zSub'); if (zs) zs.textContent = zs.textContent + ' · ' + (C[pk.key].k === 'b' ? '내기 ' : '작전 ') + C[pk.key].n;
   if (DS.renderActs) try { DS.renderActs(); } catch (x) {}
   setTimeout(function () { if (cur && cur.sim === G.sim) cutin(pk.key); }, G.quiet ? 0 : 500);
 }
 var st0 = DS.startScenario;
 if (st0) DS.startScenario = function (sc) { var r = st0.apply(this, arguments); try { arm(sc); } catch (x) { if (DS.DEBUG) throw x; } return r; };
-setInterval(function () {      // 싸움이 끝나 다른 곳으로 가면 「가방 못 씀」 표시를 걷는다
-  try { if (cur && cur.sim !== G.sim) { cur = null; var host = document.getElementById('s-game'); if (host && host.classList.contains('tac-noitem')) host.classList.remove('r2-noitem', 'tac-noitem'); } } catch (x) {}
+setInterval(function () {      // 싸움이 끝나 다른 곳으로 가면 「가방 못 씀」 표시를 걷는다 · 진 판은 여기서 센다 (이긴 판은 applyClear 에서)
+  try {
+    if (armed && armed.sim && armed.sim.result === 'lose') { count(G.save, armed.sim); if (U.persist) U.persist(); }
+    if (armed && armed.sim !== G.sim) armed = null;
+    if (cur && cur.sim !== G.sim) cur = null;
+    var host = document.getElementById('s-game'); if (host && host.classList.contains('tac-noitem') && markSim !== G.sim) unmark(G.scn);      // 4.2.0 고침: 이긴 뒤에도 걷는다 (예전: 이기면 표시가 들판 · 갱도까지 남았다)
+  } catch (x) {}
 }, 500);
+// 4.2.0: 내기의 골드는 이긴 그 자리에서 받는다 (결과 창을 보기 전에 창을 닫아도 남는다). 결과 창은 한 줄만 그린다
+var ac0 = DS.applyClear;
+if (ac0) DS.applyClear = function (save, s) {
+  var out = ac0.apply(this, arguments);
+  try {
+    if (save && save === G.save && G.sim && armed && armed.sim === G.sim && s && armed.id === s.id) count(save, G.sim);
+    var m = cur;
+    if (m && out && s && m.scn === s && m.sim === G.sim && save === G.save && C[m.key] && !out.tac) {
+      var c = C[m.key], g = DS.tacBonus(s, m.key, !!out.first);
+      if (g) { save.gold = (save.gold || 0) + g; st(save).bw++; }
+      out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = out.tac;
+    }
+  } catch (x) { if (DS.DEBUG) throw x; }
+  return out;
+};
 // 결과 창: 내기에서 이겼으면 골드를 얹고 한 줄
 DS.tacLast = null;
 var sr0 = DS.showResult;
 if (sr0) DS.showResult = function (s, out, cb) {
   var m = cur, sv = G.save, res = null;
-  if (m && s && m.scn === s && out && !out.tac && C[m.key]) {
+  if (out && out.tac && C[out.tac.key]) res = out.tac;      // 이긴 자리에서 이미 받았다 (위 applyClear)
+  else if (m && s && m.scn === s && out && C[m.key]) {
     var c = C[m.key], g = DS.tacBonus(s, m.key, !!out.first);
     if (g) { sv.gold = (sv.gold || 0) + g; st(sv).bw++; }
-    res = out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = res; cur = null;
+    res = out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = res;
     if (g && U.persist) U.persist();
   }
+  if (m && s && m.scn === s) { cur = null; try { unmark(s); } catch (x) {} }
   var r = sr0.apply(this, arguments);
   if (res) {
     var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot'), c2 = C[res.key];

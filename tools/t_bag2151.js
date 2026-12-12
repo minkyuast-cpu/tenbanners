@@ -38,7 +38,7 @@ module.exports = async function (page, shot, L) {
   A(c.on === 'lance.A lance.A+2' && /4점 판매/.test(c.foot) && /보통 4점 가운데 4점 선택/.test(c.line) && !/남긴 것도/.test(c.line), '「남긴 것도 고르기」 adds the enhanced one: ' + c.on + ' → ' + c.line);
   await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st(); rw = await rows();
   A(c.g4.on && !c.g1.on && rw === 'lance.A~hex lance.A~hex+1' && /6점 판매/.test(c.foot), '「유니크」 switches the view to the uniques and adds them: ' + rw + ' → ' + c.foot);
-  A(/유니크 3점 가운데 2점 선택/.test(c.line) && /다른 등급 4점도 골라 두었다/.test(c.line), 'the line also counts what is picked in other grades: ' + c.line);
+  A(/유니크 3점 가운데 2점 선택/.test(c.line) && /그 밖에 4점도 골라 두었다/.test(c.line), 'the line also counts what is picked in other grades: ' + c.line);
   await shot('bag_picked');
   await page.click('[data-loot-pg="4"]'); await sleep(350); c = await st(); rw = await rows();
   A(!c.g4.on && /4점 판매/.test(c.foot) && /lance\.B/.test(rw) && /bow\.gale/.test(rw), 'a pressed grade chip un-picks that grade and shows everything again: ' + rw);
@@ -61,7 +61,7 @@ module.exports = async function (page, shot, L) {
   c = await st();
   await page.click('[data-loot-pg="1"]'); await sleep(300); await page.click('[data-loot-pg="4"]'); await sleep(300);
   const pre = await st();
-  A(pre.on === 'lance.A~hex' && /5점 판매/.test(pre.foot) && /다른 등급 3점도/.test(pre.line), 'both grades picked before the sale: ' + pre.on + ' / ' + pre.foot + ' / ' + pre.line);
+  A(pre.on === 'lance.A~hex' && /5점 판매/.test(pre.foot) && /그 밖에 3점도/.test(pre.line), 'both grades picked before the sale: ' + pre.on + ' / ' + pre.foot + ' / ' + pre.line);
   await page.click('.sfoot [data-loot-sellsel]'); await sleep(500); await shot('bag_confirm');
   const q = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), warn: !!o.querySelector('.mwarn') }; });
   A(/팔까\?/.test(q.t) && !q.warn && /판매 \+/.test(q.t), 'one confirm window, no warning when nothing enhanced or legendary is in it — ' + q.t.slice(0, 80));

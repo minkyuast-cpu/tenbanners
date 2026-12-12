@@ -70,6 +70,19 @@ DS.gearTe = function (L) { return DS.GEAR_TE0 + (Math.max(1, Math.min(110, +L ||
 var refSave = null;      // 저장을 받는 장비 함수가 마지막으로 본 판 (화면 밖 — 봇·시험 — 의 기준 레벨)
 DS.gearRefSave = function (s) { if (s && s.chars) refSave = s; return refSave; };
 DS.gearRefL = function () { var s = (DS.G && DS.G.save) || refSave; return s && s.party && s.chars && DS.partyL ? DS.partyL(s) : 1; };
+// 4.2.0: 팔 때의 기준 레벨 = 맹주와, 나머지 가문 가운데 레벨이 높은 순으로 (출전 자리 수 - 1) 만큼의 평균. 누구를 출전시키든 쉬게 하든 같다
+//   (예전: 출전한 부대만 세어, 낮은 가문을 쉬게 하면 값이 뛰었다. 이제 가장 잘 짠 출전의 값으로 늘 같다)
+DS.gearSellL = function () {
+  var s = (DS.G && DS.G.save) || refSave; if (!s || !s.chars || !DS.charList) return DS.gearRefL();
+  var N = DS.PARTY_MAX || 3, hero = s.chars[s.hero], ls = [], rest = [];
+  if (hero) ls.push(+hero.L || 1);
+  DS.charList(s).forEach(function (c) { if (c && c !== hero) rest.push(+c.L || 1); });
+  rest.sort(function (a, b) { return b - a; });
+  while (ls.length < N && rest.length) ls.push(rest.shift());
+  if (!ls.length) return 1;
+  var t = 0; ls.forEach(function (L) { t += L; });
+  return Math.round(t / ls.length);
+};
 DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && ((G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
 // 입은 사람 기준의 수치. L = 입은 사람의 레벨, cls = 그 병과 (없으면 깎지 않는다), te = 눈금을 바로 줄 때 (기본 장비 stdGear 의 단 — 용병·연무장 기준치)
 DS.gearAt = function (g, L, cls, te) {

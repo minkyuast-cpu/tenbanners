@@ -49,13 +49,14 @@ function give(s, n, k, sc) {
 DS.chSet = function (s, n, k, sc) {
   if (!s || DS.CHOICE_IDS.indexOf(+n) < 0 || (k !== 'a' && k !== 'b') || DS.chPick(s, n)) return null;
   var c = s.chs; if (!c || typeof c !== 'object' || c.k !== key(s)) c = s.chs = { k: key(s) };
-  c[n] = k;
+  c[n] = k; if (s.chPend && +s.chPend.n === +n) delete s.chPend;
   return give(s, n, k, sc || (DS.scn ? DS.scn(n) : null));
 };
 // 지금 물어야 하는가 (결과 창 앞): 그 판을 이 대에 처음 깼고 아직 안 골랐다
 DS.chDue = function (s, sc, out) {
   if (!s || !sc || sc.pit || DS.CHOICE_IDS.indexOf(sc.id) < 0 || DS.chPick(s, sc.id)) return 0;
   if (sc.gen) return DS.egActive && DS.egActive(s) && s.eg.gen === sc.gen ? sc.id : 0;
+  var p = s.chPend; if (p && typeof p === 'object' && +p.n === sc.id && p.k === key(s)) return sc.id;      // 4.2.0: 이긴 뒤 고르기 전에 창을 닫았던 판
   return out && out.first ? sc.id : 0;
 };
 DS.chAuto = function (s, sc, out) { var n = DS.chDue(s, sc, out || { first: true }); return n ? DS.chSet(s, n, 'a', sc) : null; };      // 봇: 묻지 않고 a
@@ -101,6 +102,24 @@ DS.chOpen = function (n, sc, cb) {
   });
   return o;
 };
+// 4.2.0: 처음 깬 그 자리에서 「아직 고르지 않았다」를 저장에 적는다 (onWin 의 저장보다 앞). 결과 창 앞에서 게임을 닫아도 다시 열면 이어 묻는다
+//   (예전: 깬 것만 저장되어, 다시 열면 그 대에는 영영 고를 수 없었다)
+var ac0 = DS.applyClear;
+if (ac0) DS.applyClear = function (save, s) {
+  var out = ac0.apply(this, arguments);
+  try { if (save && save === G.save && G.sim && G.scn === s && s && !s.gen && !s.pit && out && out.first && DS.chDue(save, s, out)) save.chPend = { n: s.id, k: key(save) }; } catch (x) { if (DS.DEBUG) throw x; }
+  return out;
+};
+var pendBusy = false;
+setInterval(function () {
+  try {
+    var sv = G.save, p = sv && sv.chPend; if (!p || pendBusy) return;
+    if (typeof p !== 'object' || DS.CHOICE_IDS.indexOf(+p.n) < 0 || p.k !== key(sv) || DS.chPick(sv, +p.n)) { delete sv.chPend; return; }
+    var sg = document.getElementById('s-game'); if (!sg || sg.hidden || G.scn || G.ending || !G.sim || G.sim.combat || document.querySelector('.ov, .story, .cine')) return;      // 들판에 서 있고 아무 창도 없을 때만
+    pendBusy = true; DS.chOpen(+p.n, DS.scn(+p.n), function () { pendBusy = false; });
+    setTimeout(function () { if (pendBusy && !document.querySelector('.ov.chov, .story')) pendBusy = false; }, 4000);      // 고르지 않고 닫혔으면 다시 묻는다
+  } catch (x) { pendBusy = false; if (DS.DEBUG) throw x; }
+}, 1500);
 var sr0 = DS.showResult;
 if (sr0) DS.showResult = function (s, out, cb) {
   var self = this, args = arguments, n = 0; try { n = DS.chDue(G.save, s, out); } catch (x) { n = 0; }

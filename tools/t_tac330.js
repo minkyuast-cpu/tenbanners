@@ -64,9 +64,9 @@ module.exports = async function (page, shot, L) {
   // ── ④ 들어간다: 싸움에 걸리고, 첫머리에 카드가 뜬다 ──
   const gold0 = await ev(() => DS.G.save.gold), n0 = await ev(() => (DS.G.save.tac && DS.G.save.tac.n[14]) || 0);
   await ev(() => { DS.tacForce = 1; }); await page.click('#goScn'); await sleep(700); await L.skipStory(page); await sleep(900);
-  c = await ev((k) => { var sim = DS.G.sim, el = document.getElementById('tacin'), C = DS.TAC[k]; return { key: sim.tacKey, cur: DS.tacCur(), tac: JSON.stringify(sim.tac), zs: document.getElementById('zSub').textContent, cut: el ? el.innerText.replace(/\n/g, ' ') : '', n: DS.G.save.tac.n[14], noitem: document.getElementById('s-game').classList.contains('tac-noitem'), wantNo: !!C.noitem, inv: Object.keys(sim.inv).length, pe: el ? getComputedStyle(el).pointerEvents : '' }; }, betKey);
+  c = await ev((k) => { var sim = DS.G.sim, el = document.getElementById('tacin'), C = DS.TAC[k]; return { key: sim.tacKey, cur: DS.tacCur(), tac: JSON.stringify(sim.tac), zs: document.getElementById('zSub').textContent, cut: el ? el.innerText.replace(/\n/g, ' ') : '', n: (DS.G.save.tac && DS.G.save.tac.n[14]) || 0, noitem: document.getElementById('s-game').classList.contains('tac-noitem'), wantNo: !!C.noitem, inv: Object.keys(sim.inv).length, pe: el ? getComputedStyle(el).pointerEvents : '' }; }, betKey);
   await shot('cutin');
-  A(c.key === betKey && c.cur === betKey && c.n === n0 + 1 && new RegExp('내기 ').test(c.zs), 'the wager rides into the battle (' + c.zs + ', ' + c.tac + ')');
+  A(c.key === betKey && c.cur === betKey && c.n === n0 && new RegExp('내기 ').test(c.zs), 'the wager rides into the battle (' + c.zs + ', ' + c.tac + ')');
   A(/내기/.test(c.cut) && c.pe === 'none' && c.noitem === c.wantNo && (c.wantNo ? c.inv === 0 : c.inv > 0), 'the card shows at the start without blocking taps: ' + c.cut);
   await sleep(2600);
   A(await ev(() => !document.getElementById('tacin')), 'the card leaves by itself');
@@ -74,9 +74,11 @@ module.exports = async function (page, shot, L) {
   for (let i = 0; i < 120 && !(await ev(() => DS.G.sim && DS.G.sim.result)); i++) { await ev(() => { var sim = DS.G.sim, me = sim.byId[DS.G.sel]; sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) u.hp = u.mhp; }); sim.units.filter(function (u) { return u.side === 'enemy' && !u.dead; }).forEach(function (u) { sim.hurt(u, u.mhp * 3, me, {}); }); }); await sleep(350); }
   A(await ev(() => DS.G.sim.result === 'win'), 'the battle is won');
   for (let i = 0; i < 40 && !(await ev(() => !!document.querySelector('.ov .result.res2 .tacres'))); i++) { await L.skipStory(page, 2).catch(() => {}); await sleep(250); }
-  c = await ev((k) => { var r = document.querySelector('.ov .result.res2 .tacres'), s = DS.G.save; return { t: r ? r.innerText.replace(/\n/g, ' ') : '', gold: s.gold, want: DS.tacBonus(DS.scn(14), k, true), bw: s.tac.bw, last: DS.tacLast }; }, betKey);
+  c = await ev((k) => { var r = document.querySelector('.ov .result.res2 .tacres'), s = DS.G.save; return { t: r ? r.innerText.replace(/\n/g, ' ') : '', gold: s.gold, want: DS.tacBonus(DS.scn(14), k, true), bw: s.tac.bw, last: DS.tacLast, n: s.tac.n[14], mark: document.getElementById('s-game').classList.contains('tac-noitem') || document.getElementById('s-game').classList.contains('r2-noitem') }; }, betKey);
   await shot('result');
   A(/내기/.test(c.t) && /내기에서 이겼다/.test(c.t) && c.want > 0 && new RegExp('\\+' + c.want.toLocaleString('en-US') + '골드').test(c.t) && c.bw === 1 && !bad(c.t), 'the result window pays the wager: ' + c.t);
+  A(c.n === n0 + 1, 'the three cards turn over once the battle is decided, not on entry (' + n0 + ' → ' + c.n + ')');
+  A(!c.mark, 'the no-bag mark is gone by the time the result shows');
   A(c.gold - gold0 >= c.want, 'gold went up by at least the wager bonus (+' + (c.gold - gold0) + ', bonus ' + c.want + ')');
 
   // ── ⑤ 다시 들어가려 하면 석 장이 바뀌어 있고, 고른 것은 남지 않는다 ──
@@ -87,6 +89,8 @@ module.exports = async function (page, shot, L) {
   await page.click('#goScn'); await sleep(700); await L.skipStory(page); await sleep(700);
   c = await ev(() => ({ tac: DS.G.sim.tac || null, key: DS.G.sim.tacKey || '', zs: document.getElementById('zSub').textContent, cut: !!document.getElementById('tacin') }));
   A(!c.tac && !c.key && !/작전|내기/.test(c.zs) && !c.cut, 'without a card the battle is the usual one (' + c.zs + ')');
+  c = await ev(() => DS.G.save.tac.n[14]);
+  A(c === n0 + 1, 'walking in does not turn the cards over (a retreat brings the same three back): ' + c);
 
   // ── ⑥ 가로 화면 ──
   await ev(() => { DS.G.sim.units.forEach(function (u) { if (u.side === 'ally') u.hp = u.mhp; }); DS.G.pause = true; });

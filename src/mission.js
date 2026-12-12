@@ -185,17 +185,27 @@ function who(sv, line, plain) {
   return '단톡방 · ' + d[hstr(line) % d.length].n;
 }
 DS.msnLast = null;
+// 4.2.0: 판정과 보상은 이긴 그 자리에서 (applyClear · onWin 의 저장보다 앞). 결과 창은 그리기만 한다
+//   (예전: 결과 창이 뜰 때 주어서, 그 앞에서 게임을 닫으면 그 판의 훈수 보상이 사라졌다)
+function settle(m, sv, s, out) {
+  var ok = false; try { ok = DS.msnJudge(m, m.sim); } catch (x) { ok = false; }
+  var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v });
+  var got = ok ? DS.msnGive(sv, s, m.rw) : null;
+  var res = out.msn = { key: m.key, ok: ok, line: line, who: who(sv, line, !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
+  DS.msnLast = res; M = null; var e = document.getElementById('msn'); if (e) e.hidden = true;
+  return res;
+}
+var ac0 = DS.applyClear;
+if (ac0) DS.applyClear = function (save, s) {
+  var out = ac0.apply(this, arguments);
+  try { var m = M; if (m && out && !out.msn && save && save === G.save && s && !s.pit && m.scn === s && G.scn === s && m.sim === G.sim && G.sim.result === 'win') settle(m, save, s, out); } catch (x) { if (DS.DEBUG) throw x; }
+  return out;
+};
 var sr0 = DS.showResult;
 if (sr0) DS.showResult = function (s, out, cb) {
   var m = M, sv = G.save, res = null;
-  if (m && s && !s.pit && m.scn === s && out && !out.msn) {
-    var ok = false; try { ok = DS.msnJudge(m, m.sim); } catch (x) { ok = false; }
-    var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v });
-    var got = ok ? DS.msnGive(sv, s, m.rw) : null;
-    res = out.msn = { key: m.key, ok: ok, line: line, who: who(sv, line, !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
-    DS.msnLast = res; M = null; var e = document.getElementById('msn'); if (e) e.hidden = true;
-    if (got) U.persist();
-  }
+  if (out && out.msn && out.msn.line != null) res = out.msn;      // 이긴 자리에서 이미 끝냈다
+  else if (m && s && !s.pit && m.scn === s && out && !out.msn) { res = settle(m, sv, s, out); if (res.got) U.persist(); }      // 물림: 그 길을 거치지 않은 결과 창
   var r = sr0.apply(this, arguments);
   if (res) {
     var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');

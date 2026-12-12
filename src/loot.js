@@ -304,10 +304,11 @@ var LEAD_TXT = { at: '공격', def: '방어', spd: '행동 회복', hp: 'HP', re
 // ───────── DS.gear 감싸기 ─────────
 var gear0 = DS.gear, cache = Object.create(null), cacheN = 0;
 function refTe() { return DS.gearTe(DS.gearRefL()); }
+function sellTe() { return DS.gearTe(DS.gearSellL ? DS.gearSellL() : DS.gearRefL()); }      // 4.2.0: 팔 때는 출전과 상관없는 기준 레벨 (meta.js DS.gearSellL: 쉬게 해도 그대로)
 // r37: 보통 장비는 가게가 없어 「값」은 되팔 때만 — 정가의 10%
 function plain(g) {
   g.grade = 1; g.affix = []; g.special = []; g.lore = ''; g.uniq = false; g.fx = null;
-  Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.max(1, Math.round(g.price * (DS.DROP && DS.DROP.plain ? DS.DROP.plain.sell : 0.1))); } });
+  Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.max(1, Math.round(Math.round(DS.gearPrice(sellTe()) * (g.pk || 1) * (1 + g.enh * 0.5) / 10) * 10 * (DS.DROP && DS.DROP.plain ? DS.DROP.plain.sell : 0.1))); } });
   return g;
 }
 function uniqOf(id) {
@@ -404,7 +405,7 @@ function build(id) {
   // 값: 유니크·전설은 상점에 없으니 "값"은 되팔 때만 쓰인다 (ui 의 price/2 와 맞물린다). 정가의 단 자리는 지금 부대 레벨의 눈금
   if (g.grade >= 4) {
     var gk = U ? 3 : 1.2 + (g.hi ? 0.4 : 0); g.affix.forEach(function (a) { gk += a.roll ? 0.08 * a.roll : 0.5; });
-    Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.round(DS.gearPrice(refTe()) * 0.15 * gk * (1 + en * 0.5)); } });
+    Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.round(DS.gearPrice(sellTe()) * 0.15 * gk * (1 + en * 0.5)); } });
     Object.defineProperty(g, 'price', { enumerable: true, configurable: true, get: function () { return g.sell * 2; } });
   } else plain(g);
   return g;
@@ -872,13 +873,15 @@ function putGear(save, id, src) {
   var g = DS.gear(id); if (!g) return null;
   lootState(save); DS.gearRefSave(save);
   var d = { kind: 'gear', id: id, n: 1, grade: g.grade, name: g.name };
-  if (g.grade === 4 && !g.hi && fancyCount(save) >= DS.DROP.bag) { save.gold += g.sell; d.sold = g.sell; return d; }
+  if (g.grade === 4 && !g.hi && fancyCount(save) >= DS.DROP.bag && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 지금 것보다 좋으면 한도를 넘어도 남긴다 (보통 장비와 같게)
+  if (g.grade < 4 && DS.hlOf && DS.hlOf(save, id) && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 보통 유품과 같은 물건은 겹치지 않는다 (겹치면 모두 유품이 된다). 지금 입은 것보다 좋으면 남긴다
   if (g.grade < 2 && plainCount(save) >= DS.DROP.plain.bag && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // r37: 보통 장비가 넘치면 쓸 데 없는 것은 그 자리에서 판다
   save.gear[id] = (save.gear[id] || 0) + 1;
   if (g.hi || g.grade >= 5) save.lock[id] = 1;      // 높은 굴림의 유니크와 전설은 잠긴 채로 들어온다 (잘못 파는 일을 막는다)
   if (g.grade >= 4) ghNew(save, id, src);
   return d;
 }
+DS.lootBetter = function (save, g) { return better(save, g); };      // 4.2.0: 시험 · 다른 화면이 「지금 것보다 좋은가」를 물을 때
 DS.lootPut = putGear;      // world.js applyClear 의 정해진 보상 전설
 function zoneName(z) { return z && DS.ZONES && DS.ZONES[z] ? DS.ZONES[z].name : ''; }
 function bossName(b) { return b && DS.BOSSES && DS.BOSSES[b] ? DS.BOSSES[b].name : ''; }
@@ -1090,6 +1093,7 @@ DS.enhance = function (save, ref, rnd) {
   var res = enh0.apply(this, arguments);
   if (res && r) {
     if (res.ok && res.to && !own(save.gh, res.to.id)) save.gh[res.to.id] = JSON.parse(JSON.stringify(r));
+    else if (res.ok && res.to && r.hl && save.gh[res.to.id] && typeof save.gh[res.to.id] === 'object' && !save.gh[res.to.id].hl) save.gh[res.to.id].hl = JSON.parse(JSON.stringify(r.hl));      // 4.2.0
     if (!held(save, id)) delete save.gh[id];
   }
   return res;
@@ -1238,7 +1242,7 @@ function bagIds(save) {
 //   · 「보통」「유니크」 칩의 수 = 그 등급에서 팔 수 있는 것 모두 (잠근 것 · 유품만 뺀다). 예전에는 강화한 것 · 더 좋은 것을 말없이 빼고 세어서 "유니크가 다 안 골라진다"로 보였다.
 //   · 칩을 누르면 ① 그 등급만 모아 보여 주고 ② 쓸 만한 것(강화한 것 · 지금 것보다 좋은 것)만 남기고 모두 고른다. 남긴 것이 있으면 몇 점인지 말하고 「남긴 것도 고르기」를 준다.
 //   · 켜고 끄는 「빼기」 칩은 없앴다 (누를 것이 하나 줄었다). 전설은 칩이 없다 — 직접 고른다.
-var PICK_GRADES = [1, 4], pickG = 0;      // pickG = 지금 모아 보는 등급 (0 = 모두)
+var PICK_GRADES = [1, 4], pickG = 0, pickDone = {};      // pickDone = 이미 한 번 골라 준 등급 (4.2.0: 다시 돌아와도 손으로 뺀 것을 도로 고르지 않는다)      // pickG = 지금 모아 보는 등급 (0 = 모두)
 function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모두
   return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
@@ -1249,17 +1253,17 @@ function pickLine(save, si) {
   var h = '<span class="chips2 bpk"><i>등급 모아 보기</i>';
   PICK_GRADES.forEach(function (gr) {
     var n = cnt(save, sellIds(save, gr)), on = pickG === gr, G = DS.GEAR_GRADE[gr];
-    h += '<button data-loot-pg="' + gr + '" aria-pressed="' + on + '"' + (on ? ' aria-current="true"' : '') + (n ? '' : ' disabled') + (gr > 1 ? ' style="--gc:' + G.col + '"' : '') + '>' + G.name + ' <b class="num">' + n + '</b></button>';
+    h += '<button data-loot-pg="' + gr + '" aria-pressed="' + on + '"' + (on ? ' aria-current="true"' : '') + (n || on ? '' : ' disabled') + (gr > 1 ? ' style="--gc:' + G.col + '"' : '') + '>' + G.name + ' <b class="num">' + n + '</b></button>';
   });
   h += '</span>';
   var none = si.n ? ' <button class="lnk" data-loot-pick="none">해제</button>' : '';
   if (pickG) {
     var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
-      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 다른 등급 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
+      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
       (rest.length ? ' <button class="lnk" data-loot-pick="rest">남긴 것도 고르기</button>' : '') + none + '</span>';
   }
-  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 그 등급만 모아 보고 한꺼번에 고른다. 잠근 것과 유품은 팔 수 없다. 전설은 직접 고른다.</span>');
+  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 그 등급만 모아 보고 한꺼번에 고른다. 잠근 것은 팔 수 없다. 전설과 유품은 직접 고른다.</span>');
 }
 var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 동안만
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
@@ -1297,6 +1301,7 @@ DS.lootUI = {
   },
   // 창 아래 줄의 으뜸 행동(붉은 판매 단추). 고른 것이 없으면 ''
   sellSel: function (redraw) { sellSel(redraw); },
+  reset: function () { BSEL = {}; pickG = 0; pickDone = {}; bulkOpen = false; },      // 4.2.0: 창을 새로 열 때 (지난번에 고른 것이 남아 몰래 불어나지 않게)
   sellFoot: function (save) { var si = bselInfo(save); return si.n ? '<button class="btn red" data-loot-sellsel="1">' + si.n + '점 판매 +' + (+si.gold).toLocaleString() + '</button>' : ''; },
   // root = 가방이 그려지는 창(다시 그려도 남는 요소), redraw = 다시 그리는 함수. 한 번만 묶인다.
   bind: function (root, redraw) {
@@ -1307,16 +1312,16 @@ DS.lootUI = {
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-low]'))) { lowOpen = !lowOpen; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) { BSEL = {}; pickG = 0; } U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
+      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) { BSEL = {}; pickG = 0; pickDone = {}; } U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
       if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else BSEL[id] = 1; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-pick]'))) {      // 「해제」 = 고른 것을 모두 푼다 · 「남긴 것도 고르기」 = 모아 보는 등급에서 팔 수 있는 것을 모두 고른다
-        if (b.dataset.lootPick === 'rest' && pickG) sellIds(s, pickG).forEach(function (i) { BSEL[i] = 1; }); else BSEL = {};
+        if (b.dataset.lootPick === 'rest' && pickG) sellIds(s, pickG).forEach(function (i) { BSEL[i] = 1; }); else { BSEL = {}; pickDone = {}; }
         U.A('tap'); redraw(); return;
       }
       if ((b = t.closest('[data-loot-pg]'))) {      // 4.1.0: 그 등급만 모아 보고 쓸 만한 것만 남기고 고른다 · 다시 누르면 그 등급을 풀고 모두 보기로
         var gr = +b.dataset.lootPg;
-        if (pickG === gr) { sellIds(s, gr).forEach(function (i) { delete BSEL[i]; }); pickG = 0; }
-        else { pickG = gr; pickIds(s, gr).forEach(function (i) { BSEL[i] = 1; }); }
+        if (pickG === gr) { sellIds(s, gr).forEach(function (i) { delete BSEL[i]; }); pickG = 0; delete pickDone[gr]; }
+        else { pickG = gr; if (!pickDone[gr]) { pickDone[gr] = 1; pickIds(s, gr).forEach(function (i) { BSEL[i] = 1; }); } }
         U.A('tap'); redraw(); return;
       }
       if ((b = t.closest('[data-loot-sellsel]'))) { U.A('tap'); sellSel(redraw); return; }
@@ -1393,7 +1398,7 @@ function detail(id, redraw) {
     var ec = er && DS.enhCost ? DS.enhCost(g) : 0;      // r37: 강화 값 (골드)
     h += '</div>' + (g.lore ? '<p class="llore">' + esc(g.lore) + '</p>' : '') + (er ? '<button class="btn wide' + (s.gold < ec ? ' poor' : '') + '" data-loot-enh="1">강화 ' + er + '% <small class="bsub"><i>+' + g.enh + ' → +' + (g.enh + 1) + '</i><i>' + (s.gold < ec ? '골드 부족 ' : '') + ec.toLocaleString() + '골드</i></small></button>' : '') +
       '<button class="btn wide" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠금') + '</button>' +
-      '<div class="dangerz one"><button class="btn red wide" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + g.sell + '</button></div>' +
+      '<div class="dangerz one"><button class="btn red wide" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>' +
       '<button class="btn wide" data-close>닫기</button></div>';
     return h;
   }
@@ -1425,20 +1430,21 @@ function detail(id, redraw) {
 // 화면 안의 확인 창 (confirm 은 쓰지 못한다)
 function ask(title, html, yes, fn) {
   var U = DS.ui, q = U.overlay('<div class="result ldet"><h2>' + title + '</h2><p>' + html + '</p><button class="btn red wide" data-loot-yes="1">' + yes + '</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
-  q.addEventListener('click', function (e) { if (e.target.closest('[data-loot-yes]')) { q.close(); fn(); } });
+  q.addEventListener('click', function (e) { if (e.target.closest('[data-loot-yes]') && !q.dataset.done) { q.dataset.done = '1'; q.close(); fn(); } });
 }
 function sellSel(redraw) {      // 고른 것을 판다: 확인 창 하나, 확인 단추만 「판다 +n골드」
   var U = DS.ui, s = DS.G.save, si = bselInfo(s);
   if (!si.n) return;
   var fancy = si.ids.filter(function (id) { var g = DS.gear(id); return g.grade >= 5 || (g.enh || 0) >= 1 || (DS.hlOf && DS.hlOf(s, id)); });
+  var up = si.ids.filter(function (id) { return !!better(s, DS.gear(id)); });
   var q = U.overlay('<div class="result ldet"><h2>' + si.n + '점을 팔까?</h2><ul class="mlist">' + si.ids.slice(0, 12).map(function (id) { return '<li>' + DS.gearTitle(DS.gear(id)) + (s.gear[id] > 1 ? ' ×' + s.gear[id] : '') + '</li>'; }).join('') + (si.ids.length > 12 ? '<li>그 외 ' + (si.ids.length - 12) + '종</li>' : '') + '</ul>' +
-    (fancy.length ? '<p class="mwarn">전설이나 강화한 장비, 유품 ' + fancy.length + '점이 들어 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
+    (fancy.length ? '<p class="mwarn">전설이나 강화한 장비, 유품 ' + cnt(s, fancy) + '점이 들어 있다.</p>' : '') + (up.length ? '<p class="mwarn">지금 입은 것보다 좋은 장비 ' + cnt(s, up) + '점이 들어 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
     '<button class="btn red wide" data-loot-yes="1">판매 +' + (+si.gold).toLocaleString() + '골드</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   q.addEventListener('click', function (e) {
     if (!e.target.closest('[data-loot-yes]') || q.dataset.done) return; q.dataset.done = '1';
-    var L = bselInfo(s);
+    var L = bselInfo(s); if (!L.n) { q.close(); redraw(); return; }
     L.ids.forEach(function (id) { delete s.gear[id]; });
-    BSEL = {}; pickG = 0; DS.ghTidy(s); s.gold += L.gold; U.A('coin'); U.persist(); q.close(); U.toast(L.n + '점을 팔아 ' + (+L.gold).toLocaleString() + '골드를 받았다.'); redraw();
+    BSEL = {}; pickG = 0; pickDone = {}; DS.ghTidy(s); s.gold += L.gold; U.A('coin'); U.persist(); q.close(); U.toast(L.n + '점을 팔아 ' + (+L.gold).toLocaleString() + '골드를 받았다.'); redraw();
   });
 }
 })();

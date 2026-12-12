@@ -21,7 +21,17 @@ function mode() { var o = G.save && G.save.opt; var m = o && o.cine; return m ==
 DS.cineMode = mode;
 var SPR = /^<i class="spr" data-spr="[\w#=.,-]+" data-pal="[^"<>&]*" data-px="[\d.]+"( data-flip="1")?><\/i>$/;
 function okSpr(x) { return typeof x === 'string' && SPR.test(x) ? x : ''; }
-function okSvg(x) { return typeof x === 'string' && /^<svg[\s>]/.test(x) && !/<script|on\w+=|javascript:/i.test(x) && x.length < 6000 ? x : ''; }
+// 4.2.0: 저장에 실려 오는 글이라 엄하게 거른다. 그림 태그만, 사건 속성(on…) · 바깥 주소 · 글자 참조는 없다 (예전: 「onerror =」 처럼 띄어 쓰면 통과해 남이 준 저장이 스크립트를 돌릴 수 있었다)
+var SVG_OK = { svg: 1, g: 1, path: 1, rect: 1, circle: 1, ellipse: 1, polygon: 1, polyline: 1, line: 1, defs: 1, lineargradient: 1, radialgradient: 1, stop: 1, clippath: 1, mask: 1, title: 1, pattern: 1 };
+function okSvg(x) {
+  if (typeof x !== 'string' || !/^<svg[\s>]/.test(x) || x.length >= 6000) return '';
+  if (/\bon\w*\s*=|javascript:|data:|&#|<!|<\?|\bhref\b|\bstyle\s*=|@import|expression\(/i.test(x)) return '';
+  if (/url\(\s*(?!['"]?#)/i.test(x)) return '';      // url(#…) 만
+  var re = /<\s*\/?\s*([a-zA-Z][\w:.-]*)/g, m;
+  while ((m = re.exec(x))) if (!SVG_OK[m[1].toLowerCase()]) return '';
+  return x;
+}
+DS.cineOkSvg = okSvg;
 function str(x, n) { return typeof x === 'string' ? x.slice(0, n || 80) : ''; }
 function gnum(g) { g = Math.round(+g); return g >= 0 && g <= 5 ? g : -1; }      // 2.6.0: 등급 테의 등급 (숫자만 받는다)
 function clean(ev, raw) {      // 저장에 남는 꼴 (얼굴은 sprTag 글만). raw: 흐름 안의 것(저장하지 않는다) — 얼굴 HTML 을 그대로 (가계도 얼굴 등)

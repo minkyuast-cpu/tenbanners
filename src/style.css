@@ -58,6 +58,7 @@ ul { list-style: none; }
 .title-art { flex: 1; display: grid; align-content: center; } .title-art canvas { width: 100%; height: auto; }
 .title-bottom { display: grid; gap: 10px; padding-bottom: 22px; }
 .title-note { font-size: var(--fs-m); font-family: var(--f-11); color: var(--dim); text-align: center; line-height: 18px; max-width: 320px; justify-self: center; word-break: keep-all; }
+.title-note.warn { color: #ff8a9a; }
 
 /* ── 게임 화면 ── */
 #s-game { background: #0d0b16; }
@@ -7850,6 +7851,38 @@ html body #app#app .twork .twrow.hot .twic { box-shadow: inset 0 0 0 1px #f3d58a
 .lid.cofi, .cofs:not(.none) .lid:not(.tr) { background: linear-gradient(#d9b46a, #d9b46a) 8px 8px / 2px 13px no-repeat, linear-gradient(#d9b46a, #d9b46a) 5px 12px / 8px 2px no-repeat, linear-gradient(90deg, rgba(255, 240, 210, .16), rgba(255, 240, 210, 0) 42%, rgba(0, 0, 0, .32)), linear-gradient(180deg, #6a5238, #3b2d1f); }
 .mz.unseen .mzimg::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23cbb682' stroke-opacity='.42'/%3E%3Cpath d='M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5L2.500 12l7.5-2z' fill='%23cbb682' fill-opacity='.38'/%3E%3Ccircle cx='12' cy='12' r='1.3' fill='%23171310'/%3E%3C/svg%3E") 50% 24% / 20px 20px no-repeat, repeating-linear-gradient(135deg, rgba(20, 16, 12, .5) 0 5px, rgba(46, 40, 32, .3) 5px 10px), linear-gradient(180deg, rgba(14, 10, 7, .25), rgba(14, 10, 7, .92) 70%); }
 .mz.town.unseen .mzimg::after { background-size: 0 0, auto, auto; }
+/* ── 4.2.0 마지막 일격 (finish.js) · 별 모으기 (stars.js) ── */
+#finfx { position: absolute; z-index: 5; pointer-events: none; overflow: hidden; }
+#finfx .fb { position: absolute; left: 0; right: 0; height: 26px; background: #000; }
+#finfx .fb.t { top: 0; box-shadow: 0 1px 0 rgba(232, 192, 112, .75); animation: finT 1.15s cubic-bezier(.2, .8, .2, 1) both; }
+#finfx .fb.b { bottom: 0; box-shadow: 0 -1px 0 rgba(232, 192, 112, .75); animation: finB 1.15s cubic-bezier(.2, .8, .2, 1) both; }
+#finfx .fr { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .95), 0 0 18px rgba(255, 240, 200, .8); animation: finR .7s ease-out both; }
+@keyframes finT { 0% { transform: translateY(-110%); } 16%, 74% { transform: none; } 100% { transform: translateY(-110%); } }
+@keyframes finB { 0% { transform: translateY(110%); } 16%, 74% { transform: none; } 100% { transform: translateY(110%); } }
+@keyframes finR { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(10); opacity: 0; } }
+.stm { display: inline-grid; line-height: 0; color: #f3d58a; --ic-a: #f3d58a; }
+.stm.off { color: rgba(236, 220, 186, .3); --ic-a: transparent; }
+html body #app#app .result .strl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 6px 0 2px; font-size: 12.5px; line-height: 1.4; color: var(--mute, #b9ab90); }
+html body #app#app .result .strl .strw1 { color: var(--bone, #ece2cc); font-weight: 600; }
+html body #app#app .result .strl em { font-style: normal; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #e8c070; color: #1c130b; animation: strPop .5s cubic-bezier(.2, 1.6, .4, 1) .9s both; }
+html body #app#app .result .strl .strt { display: inline-flex; align-items: center; gap: 3px; }
+html body #app#app .result .strl .strt b { color: #f3d58a; }
+html body #app#app .result .strg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; background: rgba(232, 192, 112, .12); box-shadow: inset 0 0 0 1px rgba(232, 192, 112, .5); font-size: 13px; animation: strPop .5s cubic-bezier(.2, 1.6, .4, 1) 1.1s both; }
+html body #app#app .result .strg b { color: #f3d58a; }
+@keyframes strPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+html.calm body #app#app .result .strl em, html.calm body #app#app .result .strg { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .result .strl em, html:not(.nocalm) body #app#app .result .strg { animation: none; } }
+html body #app#app .msl-run .mstars .stclaim { margin-left: 8px; min-height: 30px; padding: 3px 12px; border-radius: 99px; border: 1px solid #e8c070; background: #e8c070; color: #1c130b; font: 700 12.5px/1.2 var(--f-ui); cursor: pointer; animation: stClaim 1.4s ease-in-out infinite; }
+html body #app#app .msl-run .mstars .stclaim:disabled { opacity: .5; animation: none; }
+@keyframes stClaim { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 192, 112, .0); } 50% { box-shadow: 0 0 0 5px rgba(232, 192, 112, .28); } }
+html.calm body #app#app .msl-run .mstars .stclaim { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.nocalm) body #app#app .msl-run .mstars .stclaim { animation: none; } }
+html body #app#app .facts dd.gstars { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; }
+html body #app#app .facts dd.gstars small { margin-left: 6px; color: var(--mute, #b9ab90); font-size: 12px; }
+html body #app#app .mt.stars { display: inline-flex; gap: 1px; align-items: center; padding: 2px 5px; }
+html body #app#app .msl-run .mstars { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; width: 100%; margin-top: 6px; font-size: 12.5px; color: var(--bone, #ece2cc); }
+html body #app#app .msl-run .mstars b { color: #f3d58a; }
+html body #app#app .msl-run .mstars small { margin-left: 6px; color: var(--mute, #b9ab90); }
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    4.1.0 고급 「검정과 아이보리」 (html.lux · 기본 켬 · 설정 「그림 느낌」에서 예전 그림으로)
@@ -7979,3 +8012,11 @@ html body #app#app #s-game #bot.dock .arow.sk .skg:not(.f26nx) { background-imag
 /* 현황 빈 화면: 문장 하나 */
 .onl-off.v3::before { content: ''; justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8c070' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23e8c070' stroke='none'/%3E%3Cpath d='M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8'/%3E%3C/svg%3E") center / 30px 30px no-repeat, radial-gradient(circle at 50% 34%, rgba(255, 255, 255, .1), rgba(0, 0, 0, .3) 72%); box-shadow: inset 0 0 0 1px rgba(232, 192, 112, .6), inset 0 0 0 3px rgba(0, 0, 0, .38), inset 0 0 0 4px rgba(232, 192, 112, .2); }
 html.lux .onl-off.v3::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbb682' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23e9dcb4' stroke='none'/%3E%3Cpath d='M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8'/%3E%3C/svg%3E") center / 30px 30px no-repeat, radial-gradient(circle at 50% 34%, rgba(243, 238, 228, .1), rgba(0, 0, 0, .3) 72%); box-shadow: inset 0 0 0 1px rgba(203, 182, 130, .7), inset 0 0 0 3px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(203, 182, 130, .22); }
+/* 4.2.0 고침 (밤샘 검토): 금 바탕 위의 글자가 안 읽히던 곳들 */
+html.lux body #app#app .seg button[aria-pressed="true"] { color: #111113; text-shadow: none; }
+html.lux .cine.ck-fuse .crib b, html.lux .cine.ck-ascend .crib b, html.lux .cine.ck-reopen .crib b { color: #111113; text-shadow: none; }
+html.lux .tver .t3 { background: linear-gradient(180deg, #ecdfb8, #cbb682); }
+@media (max-height: 480px) { html.lux #s-title .tsc-bg::after { border-top-color: transparent; box-shadow: none; } }
+/* 필살기가 다 찼을 때: 검은 판에 밝은 테만 남던 것 → 샴페인 금 테와 은은한 빛 */
+html.lux body #app#app #s-game #bot.dock .arow.sk .act.ult.full { background: linear-gradient(180deg, #2a2a30, #121215) padding-box, linear-gradient(180deg, #f3e9c8, #d7c597 50%, #a8935c) border-box; box-shadow: 0 0 0 1px rgba(233, 220, 180, .35), 0 0 12px rgba(215, 197, 151, .45), inset 0 1px 0 rgba(255, 255, 255, .12); }
+html.lux body #app#app #s-game #bot.dock .arow.sk .act.ult.full > b { color: #f3e9c8; text-shadow: 0 0 6px rgba(215, 197, 151, .6), 0 1px 0 #000; }

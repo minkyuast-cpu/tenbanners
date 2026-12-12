@@ -263,7 +263,7 @@ function forgeOpen(ref, opt) {
     var lk = !ref.ch && s.lock && s.lock[ref.id], had = !ref.ch ? (s.gear[ref.id] || 0) : 0;
     var res = DS.enhance(s, ref); if (!res) { rolling = false; toast('강화할 수 없다'); return; }
     if (res.cost) A('coin');
-    if (lk) { if (res.ok && res.to) s.lock[res.to.id] = 1; if (had <= 1) delete s.lock[ref.id]; }      // 잠금이 새 식별자(+1)를 따라간다 (QA)
+    if (lk) { if (res.ok && res.to) s.lock[res.to.id] = 1; if (had <= 1 && !(s.gear[ref.id] > 0)) delete s.lock[ref.id]; }      // 잠금이 새 식별자(+1)를 따라간다 (QA)
     var own = x.own;
     if (!own) ref = res.ok ? { id: res.to.id } : ref;
     ref.prot = false;      // 다음 굴림 앞에 go() 가 다시 정한다
@@ -288,7 +288,7 @@ function forgeOpen(ref, opt) {
         } else dn.insertAdjacentHTML('beforeend', '<p class="enhnext">최고 단계다.</p>');
       } else if (res.kept) {      // r37: 안전 구간(+3 까지)의 실패 — 골드만 들고 그대로
         box.classList.add('fail', 'kept');
-        $('.fr', o).textContent = '실패, 그대로다'; $('.fr2', o).textContent = res.from.name + '. 부서지지 않았다. ' + (res.prot ? DS.ITEMS.prot.name + '가 지켰다. 남은 부적 ' + (s.items.prot || 0) + '개.' : res.from.nobrk ? '닳지 않는 장비다.' : '+' + DS.ENH.safe + '까지는 실패해도 남는다.');
+        $('.fr', o).textContent = '실패, 그대로다'; $('.fr2', o).textContent = res.from.name + '. 부서지지 않았다. ' + (res.prot ? DS.ITEMS.prot.name + '이 지켰다. 남은 부적 ' + (s.items.prot || 0) + '개.' : res.from.nobrk ? '닳지 않는 장비다.' : '+' + DS.ENH.safe + '까지는 실패해도 남는다.');
         A('cancel');
         var ak = $('#againEnh', o), rk2 = DS.enhRate(res.from);
         dn.innerHTML = '<p class="enhnext">다시 <b class="' + enhCls(res.from.enh + 1) + '">+' + (res.from.enh + 1) + '</b> <span class="sch"><i>성공</i><b>' + rk2 + '%</b></span></p>'; dn.hidden = false;
@@ -1346,7 +1346,7 @@ DS.openGate = function (s, lock) {
     pl = DS.partyL(sv); low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2; rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' }; hp = partyHp();
     return '<div class="gate-head">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div></div>' +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
-    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + (moves.length ? '<dt>보스의 기술</dt><dd class="moves">' + moves.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</dd>' : '') + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + '</dl>' +
+    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + (moves.length ? '<dt>보스의 기술</dt><dd class="moves">' + moves.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</dd>' : '') + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (DS.starsGate ? DS.starsGate(sv, s) : '') + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (DS.tacGate ? DS.tacGate(sv, s) : '') +      // 3.3.0 작전 카드 (tactic.js): 세 장 가운데 하나
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
@@ -1561,6 +1561,12 @@ function xbRun(o) {
   return res;
 }
 DS.xbSkip = function () { var o = document.querySelector('.ov.res26 .xb'); if (o) o.click(); };      // 시험용
+// 4.2.0: 결과 창의 별과 같은 셈 (떠난 지휘관이 있으면 하나, 쓰러진 가문원이 있으면 둘, 아니면 셋). 이긴 자리(onWin, linEnd 뒤)에서 stars.js 가 부른다
+DS.resultStars = function () {
+  var dead = 0, seen = {};
+  if (lgOn()) (G.lineageQ || []).forEach(function (e) { if (!e || e.t !== 'death' || e.k !== 'c' || e.ch == null || seen[e.ch]) return; seen[e.ch] = 1; dead++; });
+  return dead ? 1 : (G.lost && G.lost.length) ? 2 : 3;
+};
 DS.showResult = function (s, out, cb) {
   var sv = G.save, sn = snap && snap.key === (s.pit ? 'p' + s.pit : 's' + s.id) ? snap : null, st = G.stats || null, kills = st && st.kills ? st.kills : null;
   // r8 menus (newbie 1): 지휘관을 잃었으면 제목 바로 아래에 — 금색 「승리」 밑 스크롤 끝에 묻히지 않게
@@ -1573,7 +1579,7 @@ DS.showResult = function (s, out, cb) {
   });
   var anyDead = deadNames.length + natNames.length;
   // r26 art: 월계 + 별 셋(아무도 잃지 않으면 셋) + 금빛 「승리」 + 붉은 리본, 그 아래 전리품 칸·수치 홈. 줄은 차례로 떠오르고 숫자는 차오른다
-  var lostM = G.lost ? G.lost.length : 0, stars = anyDead ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;
+  var lostM = G.lost ? G.lost.length : 0, stars = anyDead ? 1 : lostM ? 2 : 3, ic = U.svg || function () { return ''; }, gi = 0;      // 같은 셈: DS.resultStars (stars.js 가 이긴 자리에서 먼저 적는다)
   var killsN = 0; if (kills) for (var kk in kills) killsN += kills[kk] || 0;
   var html = '<div class="result res2 r26 rsplit' + (anyDead ? ' rdead' : '') + '"><div class="rbody"><p class="eyebrow">' + (s.pit ? '갱도' : '시나리오 ' + s.id) + '</p>' + scene('win') +
     '<div class="rhead"><svg class="laurel" width="250" height="64" viewBox="0 0 250 64" aria-hidden="true"><g fill="none" stroke="#dcb46a" stroke-width="2" stroke-linecap="round"><path d="M70 50C40 48 18 34 8 12M180 50c30-2 52-16 62-38"/></g><g fill="#b38a45"><path d="M14 22l-8 2 4-7zM24 32l-9 1 5-7zM36 40l-9-1 6-6zM50 46l-8-2 7-5z"/><path d="M236 22l8 2-4-7zM226 32l9 1-5-7zM214 40l9-1-6-6zM200 46l8-2-7-5z"/></g></svg>' +
@@ -2467,6 +2473,7 @@ function tabMap() {
     if (isPin) tg += '<i class="mt goal">목표</i>';
     if (sc.r2 && DS.r2MapTag) tg += DS.r2MapTag(sc);      // 2.17.0 r2: 그 판의 비틀기
     if (rt && rt.tag) tg += '<i class="mt rk ' + rt.k + '">' + rt.tag + '</i>';
+    if (!isNext && !open && DS.starsTag) tg += DS.starsTag(s, sc.id);      // 4.2.0 별 모으기 (stars.js)
     if (!isNext) tg += DS.msnDone && DS.msnDone(s, sc.id) ? '<i class="mt ok">훈수 ✓</i>' : open ? '' : '<i class="mt">훈수</i>';
     var ck = DS.chPick ? DS.chPick(s, sc.id) : '', CT = DS.CHOICE_TXT && DS.CHOICE_TXT[sc.id];
     if (ck && CT && CT[ck] && CT[ck].tag) tg += '<i class="mt ch">' + esc(CT[ck].tag) + '</i>';
@@ -2476,7 +2483,7 @@ function tabMap() {
       '<span class="go">' + (why ? (held && !ask && !G.scn ? '잠시 뒤' : '못 감') : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
-  html += '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' +
+  html += '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' + (DS.starsLine ? DS.starsLine(s) : '') +
     (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + (s.runs.hist && s.runs.hist.length ? s.runs.hist[s.runs.hist.length - 1].c : s.runs.bc || s.runs.best) + '판을 끝냈다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
@@ -2996,6 +3003,7 @@ var TAB_IC = { party: 'party', people: 'people', bag: 'bag', map: 'map', online:
 function tabCounts(s) { var o = {}; if (!s) return o; o.people = 1 + (s.mercs || []).length; o.bag = Object.keys(s.gear || {}).filter(function (id) { return s.gear[id] > 0 && DS.gear(id); }).length || ''; return o; }
 DS.openMenu = function (tab) {
   BSEL = null;      // 2.10.1: 창을 새로 열면 일괄 방출 고르기는 풀린다
+  if (DS.lootUI && DS.lootUI.reset) DS.lootUI.reset();      // 4.2.0: 가방의 한꺼번에 팔기 고르기도 풀린다
   var cur = tab || 'party', tpos = {};      // tpos: 탭마다 내려 본 자리 (이 창이 열려 있는 동안) — 다른 탭을 보고 돌아와도 그 자리
   if (cur === 'bag') { var bmn0 = document.getElementById('bMenu'); if (bmn0) bmn0.classList.remove('newdot'); G.bagNew = false; }
   var o = sheet('', function () {
@@ -4117,7 +4125,9 @@ function drawTitleArt(cv) {
 }
 // 저장 칸에 글이 있는데 읽지 못했다 (save.js 가 _broken 으로 따로 떠 둔다) — 아무 말 없이 「새로 시작」만 보이던 것 (QA)
 function brokenSave() { try { var K = (DS.Save && DS.Save.KEY) || 'tenbanners_v1'; return !!(localStorage.getItem(K) && localStorage.getItem(K + '_broken')); } catch (e) { return false; } }
+function storeOk() { try { localStorage.setItem('tb_probe', '1'); localStorage.removeItem('tb_probe'); return true; } catch (e) { return false; } }
 function renderTitle() {
+  var stOk = storeOk();
   var s = U.load(), el = $('#s-title'), r = DS.Save.legacy(), meta = DS.Save.meta();
   if (!s && !r && !meta.seenVer) meta = DS.Save.setMeta({ seenVer: DS.VERSION });     // 처음 온 분께는 NEW 표시를 띄우지 않는다
   var fresh = meta.seenVer !== DS.VERSION, nv = !s && DS.Save.newerLocal ? DS.Save.newerLocal() : 0;      // 더 새 판의 저장: 읽지 않고, 덮어쓸 「새로 시작」도 내지 않는다
@@ -4140,10 +4150,11 @@ function renderTitle() {
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
-    '<p class="title-note">저장은 이 브라우저에 남습니다.</p></div>';
+    (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
   if (DS.titleArt) { try { DS.titleArt($('canvas', el)); } catch (x) { drawTitleArt($('canvas', el)); } } else drawTitleArt($('canvas', el)); if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm('title');
   if (s) { U.hydrate($('#btnCont')); $('#btnCont').addEventListener('click', function () {
+    if (G.titleStale) { G.titleStale = false; renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.2.0 (guard.js): 이 화면이 그려진 뒤 다른 창이 저장을 바꿨다. 옛 저장으로 이어 하지 않는다
     DS.Audio.unlock(); A('ok'); DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm });
     function go(notes) { G.save = s; DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); if (notes) setTimeout(function () { if (!$('.ov')) DS.openNotes(); }, 500); }
     if (w4 && DS.welcome4) { w4 = false; w3 = false; DS.welcome4(s, go); } else if (w3 && DS.welcome3) { w3 = false; DS.welcome3(s, go); } else go();
@@ -4156,6 +4167,7 @@ function renderTitle() {
   var tin = titleIntro(el);      // 3.1.0: 첫 화면 연출 (한 번 · 움직임 줄이기면 없다) → 걸리는 시간(ms)
   if (fresh && !w3 && !w4 && (s || r || arch)) setTimeout(function () { if (!$('.ov') && !$('#s-title').hidden) DS.openNotes(); }, 500 + tin);   // 판이 바뀐 뒤 처음이면 공지를 먼저 보여 준다 (3판 맞이가 기다리면 그쪽에서 안내한다)
 }
+DS.titleRedraw = function () { var t = $('#s-title'); if (t && !t.hidden) renderTitle(); };
 // ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ─────────
 function vnum3(t) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
 function tcHero(s) { var hh = s && s.chars && s.chars[s.hero]; return hh && !hh.vac && DS.CLASSES[hh.cls] ? hh : null; }

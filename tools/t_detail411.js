@@ -47,8 +47,8 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var e = document.querySelector('#bot .arow.sk .skg:not(.f26nx)'); return e ? getComputedStyle(e).backgroundImage.indexOf('data:image/svg') >= 0 : 'none'; });
   A(c === true || c === 'none', 'an empty skill slot shows a small diamond (' + c + ')');
   // ── ⑦ 공지 ──
-  c = await ev(() => { var n = DS.NOTES[0]; return { ver: n.ver, v: DS.VERSION, txt: n.title + ' ' + n.lead + ' ' + n.items.map(function (x) { return x[1]; }).join(' '), tags: n.items.map(function (x) { return x[0]; }).join() }; });
-  A(c.ver === '4.1.1' && c.v === '4.1.1' && !bad(c.txt) && /마을 일/.test(c.txt), 'the 4.1.1 note is there and clean');
+  c = await ev(() => { var n = DS.NOTES.filter(function (x) { return x.ver === '4.1.1'; })[0]; return { ver: n.ver, v: DS.VERSION, txt: n.title + ' ' + n.lead + ' ' + n.items.map(function (x) { return x[1]; }).join(' '), tags: n.items.map(function (x) { return x[0]; }).join() }; });
+  A(c.ver === '4.1.1' && /^4\.\d+\.\d+$/.test(c.v) && !bad(c.txt) && /마을 일/.test(c.txt), 'the 4.1.1 note is there and clean');
   A(c.tags.split(',').every(function (t) { return /^(새로|변경|고침|선물|안내|확인)$/.test(t); }), 'note tags are valid (' + c.tags + ')');
   console.log('PASS');
 };

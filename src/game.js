@@ -167,6 +167,14 @@ function coach(target, text, o) {
 DS.coach = coach;
 function load() { return DS.Save.load(); }
 // 지금 체력·마나를 저장 쪽에 적어 둔다 (지역을 옮기거나 시나리오에 들어가도 이어지도록)
+// 4.2.0: 마나초 · 기운초의 남은 대기 시간은 싸움터가 바뀌어도 이어진다 (예전: 갱도의 층이나 지역이 바뀌면 처음부터 다시 쓸 수 있었다)
+function carryLocks(sim) {
+  var p = G.sim; if (!sim || p === sim) return;
+  if (!p) { var kp = G.lockKeep; G.lockKeep = null; if (kp) ['manaT', 'endoT'].forEach(function (k) { if (kp[k] > 0) sim[k] = (+sim.t || 0) + kp[k]; }); return; }      // 갱도 · 마지막 물결에서 나올 때는 싸움터를 먼저 비운다 (keepLocks)
+  G.lockKeep = null;
+  ['manaT', 'endoT'].forEach(function (k) { var left = (+p[k] || 0) - (+p.t || 0); if (left > 0) sim[k] = (+sim.t || 0) + left; });
+}
+function keepLocks() { var p = G.sim, o = {}, any = false; if (!p) return; ['manaT', 'endoT'].forEach(function (k) { var left = (+p[k] || 0) - (+p.t || 0); if (left > 0) { o[k] = left; any = true; } }); G.lockKeep = any ? o : null; }
 function syncVitals() {
   var s = G.save, sim = G.sim; if (!s) return;
   if (!sim) { if (G.gk == null && s.gk && typeof s.gk === 'object') G.gk = s.gk; return; }      // 2.14.0: 들판에서 끄고 다시 켜도 게이지는 그대로 (저장의 gk — 예전엔 다시 켜면 가득 찼다)
@@ -184,11 +192,12 @@ DS.syncVitals = syncVitals;
 function vitOf(s, ch) { return !ch ? null : ch.id === s.hero ? ch : (DS.bearer ? DS.bearer(s, ch) : ch); }      // 깃발 유닛의 체력을 지닌 이
 function persist() {
   var s = G.save; if (!s) return;
+  if (G.saveStale) { if (DS.tabStaleShow) DS.tabStaleShow(); return; }      // 4.2.0: 다른 창이 저장을 바꿨다. 이 창은 더 쓰지 않는다 (guard.js)
   syncVitals();
   var me = G.sim && G.sim.byId[G.sel];
   if (me && !G.scn) s.pos = { x: me.x, y: me.y };
   var ok = DS.Save.store(s);
-  if (ok === false) { var t = Date.now(); if (!G.saveFailAt || t - G.saveFailAt > 60000) { G.saveFailAt = t; toast('저장하지 못했다. 브라우저 저장 공간이 가득 찼거나 막혀 있다.', 4200); } }      // 2.8.0: 말없이 실패하던 것
+  if (ok === false) { var t = Date.now(); if (!G.saveFailAt || t - G.saveFailAt > 60000) { G.saveFailAt = t; toast(DS.Save.why === 'newer' ? DS.NEWER_MSG : '저장하지 못했다. 브라우저 저장 공간이 가득 찼거나 막혀 있다.', 4200); } }      // 2.8.0: 말없이 실패하던 것
   else { G.saveFailAt = 0; if (G.tickDue) { var due = G.tickDue; G.tickDue = 0; if (performance.now() < due) savedTick(); } }
 }
 // 2.6 「저장됨」: 의식 · 구매 · 결과 뒤에 메뉴 단추 곁에 1초 (저장이 실제로 된 때만). 부르는 쪽은 DS.saveTick() 뒤에 저장한다
@@ -590,7 +599,7 @@ function enterZone(id, from, pos) {
     if (p.t === 'npc' && z.town) { var ax = npcAlt(z, p); p.ax = ax; p.dx = 0; if (ax != null) { dc.ax = ax; dc.poi = p; block[p.y * z.w + ax] = 1; } } } });      // 2.6: 마을 사람은 옆 칸과 제자리를 오간다 (두 칸 모두 막아 겹치지 않게 — view.js drawDecor)      // r39: 연무장 교관(arena.js)도 마을 사람처럼 선다
   var sim = new DS.Sim({ map: z.rows, mode: z.town ? 'town' : 'zone', spawns: spawns, seed: (Date.now() & 0xffff) + 1, inv: s.items, block: block,
     mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, gi: o.gi, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
-  G.sim = sim; G.lost = []; if (DS.shadeUI) DS.shadeUI.off();
+  carryLocks(sim); G.sim = sim; G.lost = []; if (DS.shadeUI) DS.shadeUI.off();
   var sbS = [];
   if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 교회의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
   placeParty(sim, start.x, start.y);
@@ -631,7 +640,7 @@ function startScenario(s) {
   var b = DS.buildScenario(s, DS.partySpecs ? DS.partySpecs(sv).length : sv.party.length, sv.chars[sv.hero] ? sv.chars[sv.hero].cls : 'inf');
   var sim = new DS.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: (Date.now() & 0xffff) + s.id, inv: sv.items, mode: 'scn' });
   if (run) sim.safe = 1;      // 2.18.1: 이 싸움의 쓰러짐은 진짜가 아니다 (숙적 · 가계가 읽지 않는다)
-  G.sim = sim; G.scn = s; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
+  carryLocks(sim); G.sim = sim; G.scn = s; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   if (run && run.deals && run.deals.length && DS.dealApply) DS.dealApply(sim, run.deals);      // 4.0.0 어스름의 거래 (pitdeal.js): 든 카드를 이 층에 건다
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
@@ -761,7 +770,7 @@ function standLeave() {
   var X = G.stand && G.stand.x; if (X && X.leave) X.leave();      // 2.16.0 lt: 틀을 빌린 싸움은 제 뒷정리를 먼저 (진짜 저장으로 돌아온다 · 체력은 들어갈 때 그대로)
   var sv = G.save; if (!sv) return;
   if (!X) { DS.charList(sv).forEach(function (c) { if (c.hp != null) c.hp = 1; c.mp = 1; }); (sv.mercs || []).forEach(function (m) { m.hp = 1; }); if (sv.chars[sv.hero] && sv.chars[sv.hero].ps) sv.chars[sv.hero].ps.hp = 1; }
-  G.stand = null; G.scn = null; G.ending = false; G.sim = null; G.bossId = null;
+  keepLocks(); G.stand = null; G.scn = null; G.ending = false; G.sim = null; G.bossId = null;
   if (G.view && DS.standView) DS.standView(G.view, null);
   var cvD = $('#cv'); if (cvD) cvD.classList.remove('defeat');
   enterZone(sv.town, null, (X && X.back) || churchPos(sv.town));
@@ -780,8 +789,9 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
 //   층마다 받는 것은 그대로: 처치 경험치 · 골드 · 전리품 · 층 골드 · 첫 돌파 보너스 · 모집권 · DS.pitLoot · 공훈. 판이 끝나면 모두 체력 · 마나가 가득 (마지막 물결과 같다).
 var PIT_RUN = DS.PIT_RUN = { rest: 3600, heal: 0.10, mana: 0.10 };      // 층 사이 숨 돌리기 (실제 ms) · 돌아오는 몫 (마지막 물결의 물결 사이와 같다: DS.STAND.heal · mana)
 function pitRunNew(f, ret) {
-  var sv = G.save;
-  return { vit: pitVit(), f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
+  var sv = G.save, v0 = pitVit();
+  try { var pv = { c: {}, m: {}, ps: v0.ps == null ? null : v0.ps }, k; for (k in v0.c) pv.c[k] = [v0.c[k][0] == null ? null : v0.c[k][0], v0.c[k][1] == null ? null : v0.c[k][1]]; for (k in v0.m) pv.m[k] = v0.m[k] == null ? null : v0.m[k]; sv.pitVit = pv; } catch (x) {}      // 4.2.0: 저장에도 적어 둔다 (갱도 안에서 새로 고치면 save.js 가 이것으로 되돌린다)
+  return { vit: v0, f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
 }
 // 들어갈 때의 체력 · 마나 (판이 끝나면 그대로 돌려준다 — 갱도는 공짜 치료도, 잃는 것도 아니다)
 function pitVit() {
@@ -906,8 +916,9 @@ function pitLeave(run) {
   lineageFlush(function () {
     var sv = G.save; if (!sv) return;
     if (run.vit) pitVitBack(run.vit);      // 쓰러진 이도 살아남은 이도 들어갈 때의 체력 · 마나로 (드나들기만 해서 낫는 일이 없게)
+    delete sv.pitVit;
     if (G.pitRun === run) G.pitRun = null;
-    G.ret = run.ret; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
+    keepLocks(); G.ret = run.ret; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
     backToField(false); flushPromos();
     pitCines(run);
   });
@@ -952,14 +963,16 @@ function onWin() {
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
   barkAny('win', true);      // r32 전투 대사
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
+  try { if (DS.starsAtWin) DS.starsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
   persist();
   // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
   var bh = G.bossHold > performance.now();
   if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
-  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, bh ? 1500 : 380);
+  var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
+  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
   setTimeout(function () {
     story(out.first && !s.pit ? s.outro : null, function () { DS.saveTick(); persist(); DS.showResult(s, out, function () { lineageFlush(function () { backToField(false); flushPromos(); }); }); }, s.name);
-  }, bh ? 3100 : 1900);
+  }, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
 // 싸움이 끝났다: 시나리오면 슬픔 판 수·부부의 정·출산(이겼을 때), 그리고 쓰러진 지휘관의 죽음 확정 → 사건을 G.lineageQ 에

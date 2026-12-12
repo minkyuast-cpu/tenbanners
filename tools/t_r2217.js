@@ -121,8 +121,14 @@ module.exports = async function (page, shot, L) {
     return { hud: h ? h.innerText.replace(/\s+/g, ' ') : '', under: !!(hr && qr && hr.top >= qr.bottom - 1 && hr.right <= innerWidth), inv: JSON.stringify(sim.inv), items: JSON.stringify(s.items), dim: row ? +getComputedStyle(row).opacity : 1, shade: sh ? +getComputedStyle(sh).opacity : -1, toast: (document.querySelector('#toast') || {}).textContent || '', clash: !!(hr && mr && hr.left < mr.right && mr.left < hr.right && hr.top < mr.bottom && mr.top < hr.bottom), herb: s.items.herb, r2: sim.r2, waves: sim.waves.map(w => [w.t, w.units.length]), scn: DS.G.scn.id }; });
   A(/두 번째 길/.test(c.hud) && /빈 가방/.test(c.hud) && c.under, 'fight HUD shows the road and the twist under the goal line: ' + c.hud);
   A(c.inv === '{}' && /herb/.test(c.items) && c.dim < 0.5 && c.shade !== c.dim && /빈 가방/.test(c.toast) && c.herb === 4 && !c.clash && c.r2.tw === 'noitem', 'empty bag: nothing can be used in this fight, the real bag is untouched (' + c.items + '), item buttons are dimmed and say why, the hint pill is not covered ' + JSON.stringify([c.dim, c.shade, c.toast, c.herb, c.clash]));
+  await L.sleep(900);
+  c = await ev(() => { const h = document.querySelector('#r2Hud'), f = document.querySelector('#foes'), a = h && h.getBoundingClientRect(), b = f && !f.hidden ? f.getBoundingClientRect() : null; return { foes: !!b, clash: !!(a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) }; });
+  A(c.foes && !c.clash, '4.2.0: the second-road chip stands clear of the enemy counter (' + JSON.stringify(c) + ')');
   await shot('fight_hud');
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(700); await toastOff();
+  await L.sleep(900);
+  c = await ev(() => { const h = document.querySelector('#r2Hud'), f = document.querySelector('#foes'), a = h && h.getBoundingClientRect(), b = f && !f.hidden ? f.getBoundingClientRect() : null; return { foes: !!b, clash: !!(a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) }; });
+  A(!c.clash, '4.2.0: the second-road chip is not covered by the enemy counter (' + JSON.stringify(c) + ')');
   c = await ev(() => { const h = document.querySelector('#r2Hud'), r = h && h.getBoundingClientRect(); return { ok: !!(r && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 40), w: document.documentElement.scrollWidth }; });
   A(c.ok && c.w <= 844, 'fight HUD band fits in landscape');
   await shot('fight_hud_land');

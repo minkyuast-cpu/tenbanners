@@ -8,7 +8,7 @@ module.exports = async function (page, shot, L) {
   let c = await ev(() => { var lg = document.querySelector('#s-title .logo .lg-ko'), st = lg ? getComputedStyle(lg, '::before') : null; return { pop: DS.LUX, cls: document.documentElement.classList.contains('lux'), look: document.documentElement.classList.contains('lookB'), stroke: st ? st.webkitTextStrokeWidth : '', y: getComputedStyle(document.documentElement).getPropertyValue('--x-ch').trim(), ver: DS.VERSION }; });
   A(c.pop === true && c.cls && c.look, 'the new look is on by default and html has the lux class (' + JSON.stringify(c) + ')');
   A(c.y === '#cbb682' && parseFloat(c.stroke) <= 3.5, 'the palette is champagne and the title logo keeps a thin outline (' + c.y + ', ' + c.stroke + ')');
-  A(/^4\.1\.\d+$/.test(c.ver), 'version 4.1.x (' + c.ver + ')');
+  A(/^4\.\d+\.\d+$/.test(c.ver), 'version 4.x (' + c.ver + ')');
   await shot('lux_title');
   await L.newGame(page, '시험', 'inf');
   await L.edit(page, function () { for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 3); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); DS.pSync(s); s.opt.cine = 'full'; });

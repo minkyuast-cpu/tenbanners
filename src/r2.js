@@ -346,7 +346,12 @@ function hudPlace() {
   var el = document.getElementById('r2Hud'), q = document.getElementById('quest'); if (!el) return;
   if (!(G.scn && G.scn.r2) || G.ending) { hudOff(); return; }
   var host = el.parentNode.getBoundingClientRect(), qr = q && !q.hidden ? q.getBoundingClientRect() : null;
-  el.style.top = Math.round((qr && qr.height ? qr.bottom - host.top : 96) + 4) + 'px';
+  var top = qr && qr.height ? qr.bottom - host.top : 96, er = el.getBoundingClientRect();
+  ['foes', 'msn'].forEach(function (id) {      // 4.2.0: 「적 N」 칸(과 훈수 풍선)에 가려지던 것. 가로로 겹치는 칸이 있으면 그 아래 줄에 선다
+    var x = document.getElementById(id), r = x && !x.hidden ? x.getBoundingClientRect() : null;
+    if (r && r.height && r.right > er.left - 4 && r.left < er.right + 4) top = Math.max(top, r.bottom - host.top);
+  });
+  el.style.top = Math.round(top + 4) + 'px';
 }
 DS.r2Hud = function (sim, sc) {
   if (G.sim !== sim) return;

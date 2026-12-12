@@ -233,6 +233,16 @@ DS.fixSave = function (s) {
   if (s.pin !== undefined && !(s.pin && typeof s.pin === 'object' && s.pin.id > 0 && typeof s.pin.k === 'string')) delete s.pin;      // 2.14.0: 지도에서 고른 목표 (없어도 된다 · 꼴이 틀리면 지운다)
   if (s.perk && typeof s.perk === 'object') s.perk.exp = Math.max(0, Math.min(0.2, +s.perk.exp || 0)); else s.perk = null;
   if (!Array.isArray(s.news)) s.news = [];
+  if (s.pitVit != null) {      // 4.2.0: 갱도 안에서 창을 닫았거나 새로 고쳤다. 들어갈 때의 체력 · 마나로 되돌린다 (갱도는 공짜 치료도, 잃는 것도 아니다). 값 다듬기보다 앞에 둔다: 되돌린 값도 아래에서 0~1 로 다듬어진다
+    try { var pv = s.pitVit, pvPut = function (x, k, v) { if (v == null) delete x[k]; else if (isFinite(+v)) x[k] = +v; }, pvOwn = function (o, k) { return !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k); };
+      if (pv && typeof pv === 'object') {
+        Object.keys(s.chars || {}).forEach(function (id) { var c = s.chars[id], v = pvOwn(pv.c, id) ? pv.c[id] : null; if (c && typeof c === "object" && Array.isArray(v)) { if (v[0] == null || c.hp != null) pvPut(c, "hp", v[0]); pvPut(c, "mp", v[1]); } });
+        (s.mercs || []).forEach(function (m) { if (m && pvOwn(pv.m, m.id)) pvPut(m, "hp", pv.m[m.id]); });
+        var hh = s.chars && s.chars[s.hero]; if (hh && hh.ps && pv.ps != null && isFinite(+pv.ps)) hh.ps.hp = Math.max(0, Math.min(1, +pv.ps));
+      }
+    } catch (x) {}
+    delete s.pitVit;
+  }
   var maxId = 0, n = 0;
   for (id in s.chars) {
     var c = s.chars[id], C = c && typeof c === 'object' && own(DS.CLASSES, c.cls) && DS.CLASSES[c.cls];
@@ -323,6 +333,7 @@ DS.fixSave = function (s) {
   if (DS.linFix) DS.linFix(s);
   if (DS.lootFix) DS.lootFix(s);      // 장비 내력(save.gh): 깨진 칸·지니지 않는 기록을 걷는다. 옛 저장은 빈 칸 (SAVE_V 그대로)
   if (DS.hlFix) DS.hlFix(s);      // 2.5.0 유품(save.gh[식별자].hl): 깨진 칸은 걷는다. 옛 저장은 없음 (heirloom.js)
+  if (DS.starsFix && (s.stars != null || s.starPaid != null)) DS.starsFix(s);      // 4.2.0 별 모으기 (stars.js): 깨진 칸은 걷는다. 옛 저장은 칸이 없다 (깬 판은 읽을 때 별 하나로 센다)
   if (DS.r26Fix) DS.r26Fix(s, was26);      // 2.6.0: 떠난 이의 장비 수(P.d.gb) · 넘기고 떠난 표시(P.d.nk) · 맹주 자리에 앉은 때(P.sat). 옛 저장은 없음 — 소급하지 않는다 (handover.js)
   if (DS.msnFix) DS.msnFix(s);      // 2.5.0 선대의 훈수(save.msn): 이번 대의 열쇠 · 보상 받은 판 · 들어간 수 (mission.js)
   if (DS.chFix) DS.chFix(s);      // 2.5.0 판의 선택지(save.chs): 이번 대에 고른 것 (choice.js)
@@ -400,10 +411,13 @@ DS.Save = {
     } catch (e) { return null; }
   },
   store: function (s) {
-    if (!s || newerOf(s)) return false;
+    DS.Save.why = '';
+    if (!s || newerOf(s)) { DS.Save.why = 'newer'; return false; }
     var cur = get(KEY), m = cur && /^\{"v":(\d+)[,}]/.exec(cur);      // 이 칸에 더 새 판의 저장이 있으면 덮어쓰지 않는다 (옛 판 탭이 새 판 저장을 지우지 않게. 맨 앞 "v" 만 싸게 본다)
-    if (m && +m[1] > DS.SAVE_V) return false;
-    s.ver = DS.VERSION; return set(KEY, JSON.stringify(s));
+    if (m && +m[1] > DS.SAVE_V) { DS.Save.why = 'newer'; return false; }
+    var nd = cur && /"need":"(\d+\.\d+\.\d+)"/.exec(cur);      // 4.2.0: 저장 번호는 같아도 더 새 판이 쓴 저장(need)이면 덮지 않는다 (싸게 먼저 보고, 걸리면 제대로 읽어 확인)
+    if (nd && needNewer(nd[1]) && newerOf(cur)) { DS.Save.why = 'newer'; return false; }
+    s.ver = DS.VERSION; var ok = set(KEY, JSON.stringify(s)); if (!ok) DS.Save.why = 'full'; return ok;
   },
   newer: function (raw) { return newerOf(raw); },      // 저장 글·객체가 더 새 판이면 그 판 번호, 아니면 0
   newerLocal: function () { return newerOf(get(KEY)); },      // 이 기기 저장이 더 새 판인가

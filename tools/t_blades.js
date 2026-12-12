@@ -92,9 +92,9 @@ module.exports = async (page, shot, L, X) => {
   r = await ev(() => { var sv = JSON.parse(JSON.stringify(DS.G.save)), k = 0; sv.gold = 0; for (var i = 0; k < DS.DROP.bag + 2 && i < 4000; i++) { var id = DS.rollGear({ L: 30, grade: 3, save: sv }, DS.rng(900 + i)); if (!sv.gear[id]) { sv.gear[id] = 1; k++; } }
     var seq = [0.5, 0.0], j = 0, rr = function () { return j < 2 ? seq[j++] : 0.0; };      // 유니크 · 옵션 하나
     var u = DS.bladesRoll(sv, rr), gold = sv.gold, before = Object.keys(sv.gear).length, l = DS.bladesRoll(sv, function () { return 0.68; });
-    return { k: u.k, gr: u.gr, sold: u.sold, gold: gold, inBag: !!sv.gear[u.id], lk: l.k, lIn: sv.gear[l.id] > 0, lLock: !!sv.lock[l.id], gh: sv.gh && sv.gh[l.id] && sv.gh[l.id].at };
+    return { k: u.k, gr: u.gr, sold: u.sold, gold: gold, inBag: !!sv.gear[u.id], bt: !!(DS.lootBetter && u.id && DS.gear(u.id) && DS.lootBetter(sv, DS.gear(u.id))), lk: l.k, lIn: sv.gear[l.id] > 0, lLock: !!sv.lock[l.id], gh: sv.gh && sv.gh[l.id] && sv.gh[l.id].at };
   });
-  A(r.k === 'uq' && r.gr === 2 && r.sold > 0 && r.gold === r.sold && !r.inBag, 'bag full: a unique is sold on the spot for ' + r.sold + ' gold');
+  A(r.k === 'uq' && r.gr === 2 && (r.bt ? r.inBag && !r.sold && r.gold === 0 : !r.inBag && r.sold > 0 && r.gold === r.sold), 'bag full: a unique is sold on the spot (' + r.sold + ' gold) unless it beats what is worn (kept: ' + r.inBag + ')');      // 4.2.0: 지금 것보다 좋으면 남긴다
   A(r.lk === 'leg' && r.lIn && r.lLock && r.gh === '칼무덤', 'bag full: a legendary still goes in, locked, its history says 「' + r.gh + '」');
   // 저장: 왕복 · 바로잡기
   r = await ev(() => {

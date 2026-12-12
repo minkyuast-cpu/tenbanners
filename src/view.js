@@ -214,7 +214,7 @@ V.setScene = function (sim, map) {
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
   this.pois = map.pois || []; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
-  this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
+  this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.finT = 0; this.cheer = null; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
   this.vig = vignette(this.theme, map.season);      // 2.15 gfx: 지역 · 계절의 빛깔까지 한 장에
   if (this.skReset) this.skReset();      // 2.7 기술 연출: 장면이 바뀌면 걸린 안무 · 그림 조각을 비운다
   // r7: 물(1)·용암(2) 칸 표 — 매 프레임 화면 안 칸만 훑는다. 광원 목록 비우기, 장면 전환(디더 페이드인) 시작
@@ -991,6 +991,7 @@ V.frame = function (dt, evs) {
   if (this.stop > 0) { this.stop -= dt; fdt = 0; }
   if (DS.fxFreeze) fdt = 0;      // 2.2.5 시험용: 이펙트 시간을 멈춘다 (한가운데를 찍을 때)
   if (this.slowF && this.slowF < 1) fdt *= this.slowF;      // r16 fx: 죽음 연출 동안 세상이 느려진다 (장면 자체는 실제 시간)
+  if (this.finT > 0) { this.finT -= this.rdt || dt; fdt *= this.finK || 0.3; }      // 4.2.0 마지막 일격 (finish.js): 실제 시간으로 잠깐
   if (this.skFrame) this.skFrame(fdt);      // 2.7 기술 연출: 때가 된 안무 · 그림 조각의 시간
   var id, v, i, k = this.k, g = this.g, sim = this.sim;
   if (!sim) return;
@@ -1817,6 +1818,7 @@ V.drawUnit = function (g, v) {
   if (v.skp) { lx += v.skp.ox; ly += v.skp.oy; }      // 2.7 기술 연출의 몸짓 (skfx.js c.pose)
   var bob = fly ? Math.round(Math.sin(t * 4 + v.bob) * 1.5) - 3 : (v.t < 1 ? -Math.abs(Math.sin(v.t * Math.PI)) * 1.5 : 0);
   var dq = v.dying >= 0 && !v.flee ? 1 - v.dying / v.dieDur : -1;      // 쓰러지는 중: 0 → 1
+  if (this.cheer != null && u.side === 'ally' && !u.dead && dq < 0 && !fly && v.t >= 1) { var ct = t - this.cheer - (v.bob % 1) * 0.3; if (ct > 0 && ct < 0.9) bob -= Math.abs(Math.sin(ct * Math.PI / 0.45)) * (ct < 0.45 ? 4 : 2.5); }      // 4.2.0 이긴 뒤의 환호 (finish.js): 살아남은 아군이 두 번 폴짝
   if (dq >= 0 && boss) lx += Math.random() * 2 - 1;
   g.globalAlpha = v.alpha * (u.fakeGhost ? 0.6 : 1);
   g.fillStyle = 'rgba(0,0,0,.3)';
