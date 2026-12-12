@@ -75,7 +75,7 @@ TABS.forEach(function (t) { if (raw[t.fn]) DS[t.fn] = function () { return DS.de
 // 마을 일의 줄 · 부대 탭의 단추
 var T = DS.DEXHALL_TXT = { rowN: '도감소', rowSub: '도감 5개 모음', link: '도감소', linkSub: '도감 5개' };
 var rows0 = DS.ltTownRows, click0 = DS.ltTownClick, links0 = DS.ltLinks;
-DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('dxh', 'scroll', T.rowN, T.rowSub); };
+DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('dxh', 'tw_book', T.rowN, T.rowSub); };
 DS.ltTownClick = function (k, o) { if (k === 'dxh') { DS.dexHallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };
 DS.ltLinks = function (s) { return (links0 ? links0.apply(this, arguments) : '') + (s ? '<button class="plk" data-dxhall="1"><b>' + esc(T.link) + '</b><small>' + esc(T.linkSub) + '</small></button>' : ''); };
 if (typeof document !== 'undefined') document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dxhall]'); if (!b) return; if (DS.ui && DS.ui.A) DS.ui.A('tap'); DS.dexHallOpen(); });

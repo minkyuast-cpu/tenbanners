@@ -1205,13 +1205,13 @@ DS.openTownWork = function (parent) {
     var html = '<p class="hint sm">' + esc(here ? z.def.name + '에서 본다' : '어디서나 볼 수 있다. 진열은 ' + (z.def.name || '마을') + ' 것') + '</p>';
     var FP = DS.fuseProg ? DS.fuseProg(s) : null, AP = DS.ascProg ? DS.ascProg(s) : null, sp = (s.tickets || 0) + (s.ltk || 0) + (s.wtk || 0);
     html += '<h4 class="twh">가게</h4><div class="twgrid">';
-    html += row('forge', 'sword', '대장간', '장비 강화');
-    html += row('merc', 'party', '영웅관', '영웅 모집', sp ? '모집권 ' + sp : '');      // 2.7.2: 모집권 수
-    html += row('item', 'bag', '잡화점', '약초, 소모품');
-    html += row('church', 'scroll', '교회', '치료, 합일, 초월', AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : '');
-    if (DS.openBlades) html += row('blades', 'shop_weapon', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
+    html += row('forge', 'tw_anvil', '대장간', '장비 강화');
+    html += row('merc', 'shop_merc', '영웅관', '영웅 모집', sp ? '모집권 ' + sp : '');      // 2.7.2: 모집권 수
+    html += row('item', 'shop_item', '잡화점', '약초, 소모품');
+    html += row('church', 'church', '교회', '치료, 합일, 초월', AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : '');
+    if (DS.openBlades) html += row('blades', 'tw_grave', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     html += '</div><h4 class="twh">가문 일</h4><div class="twgrid">';
-    if (lgOn && lgOn()) html += row('wed', 'heart', '혼인과 이별', '맹주의 혼인');
+    if (lgOn && lgOn()) html += row('wed', 'tw_rings', '혼인과 이별', '맹주의 혼인');
     if (DS.ltTownRows) html += DS.ltTownRows(row, s);      // 2.16.0 lt: 주간 도전 · 가문 박물관 (weekly.js · museum.js)
     html += '</div>';
     if (cf) html += lgBuyRow(cf);

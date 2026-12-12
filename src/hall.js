@@ -489,6 +489,6 @@ DS.hallTick = tick;
 setTimeout(function () { tick(); setInterval(tick, 20000); }, 15000);
 // 마을 일의 줄 · 연무장의 셋째 탭 (arena.js 의 data-m="hall")
 var rows0 = DS.ltTownRows, click0 = DS.ltTownClick;
-DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('hall', 'crown', T.title, T.rowSub); };
+DS.ltTownRows = function (row, s) { return (rows0 ? rows0.apply(this, arguments) : '') + row('hall', 'tw_trophy', T.title, T.rowSub); };
 DS.ltTownClick = function (k, o) { if (k === 'hall') { DS.hallOpen(); return true; } return click0 ? click0.apply(this, arguments) : false; };
 })();

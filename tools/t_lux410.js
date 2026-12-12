@@ -8,7 +8,7 @@ module.exports = async function (page, shot, L) {
   let c = await ev(() => { var lg = document.querySelector('#s-title .logo .lg-ko'), st = lg ? getComputedStyle(lg, '::before') : null; return { pop: DS.LUX, cls: document.documentElement.classList.contains('lux'), look: document.documentElement.classList.contains('lookB'), stroke: st ? st.webkitTextStrokeWidth : '', y: getComputedStyle(document.documentElement).getPropertyValue('--x-ch').trim(), ver: DS.VERSION }; });
   A(c.pop === true && c.cls && c.look, 'the new look is on by default and html has the lux class (' + JSON.stringify(c) + ')');
   A(c.y === '#cbb682' && parseFloat(c.stroke) <= 3.5, 'the palette is champagne and the title logo keeps a thin outline (' + c.y + ', ' + c.stroke + ')');
-  A(c.ver === '4.1.0', 'version 4.1.0 (' + c.ver + ')');
+  A(/^4\.1\.\d+$/.test(c.ver), 'version 4.1.x (' + c.ver + ')');
   await shot('lux_title');
   await L.newGame(page, '시험', 'inf');
   await L.edit(page, function () { for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 3); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); DS.pSync(s); s.opt.cine = 'full'; });
@@ -71,7 +71,7 @@ module.exports = async function (page, shot, L) {
   A(c.thr === 1 && c.boss === 2, 'two kills in the same moment show one star, a boss always shows (' + JSON.stringify(c) + ')');
   A(c2 === 0, 'with the old look no star is added (' + c2 + ')');
   // ── ⑤ 공지 ──
-  c = await ev(() => { var n = DS.NOTES[0]; return { ver: n.ver, title: n.title, txt: n.lead + ' ' + n.items.map(function (x) { return x[0] + ' ' + x[1]; }).join(' '), tags: n.items.map(function (x) { return x[0]; }).join() }; });
+  c = await ev(() => { var n = DS.NOTES.filter(function (x) { return x.ver === '4.1.0'; })[0]; return { ver: n.ver, title: n.title, txt: n.lead + ' ' + n.items.map(function (x) { return x[0] + ' ' + x[1]; }).join(' '), tags: n.items.map(function (x) { return x[0]; }).join() }; });
   A(c.ver === '4.1.0' && c.title === '검정과 아이보리' && !bad(c.txt) && /그림 느낌/.test(c.txt), 'the 4.1.0 note is there and clean');
   A(c.tags.split(',').every(function (t) { return /^(새로|변경|고침|선물|안내|확인)$/.test(t); }), 'note tags are valid (' + c.tags + ')');
   console.log('PASS');

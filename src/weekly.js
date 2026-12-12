@@ -568,7 +568,7 @@ function sparEnd(win) {
 var rows0 = DS.ltTownRows, click0 = DS.ltTownClick, links0 = DS.ltLinks;
 DS.ltTownRows = function (row, s) {
   var html = rows0 ? rows0.apply(this, arguments) : '', lock = DS.wkCan(s), w = DS.wkOf(s, DS.wkKey(), false);
-  return html + row('wk', 'star', TX.rowN, lock === 'lockScn' ? TX.rowLock : w && w.best ? fillT(TX.rowSub, { s: U.fmtN ? U.fmtN(w.best.s) : w.best.s }) : TX.rowSubNone);
+  return html + row('wk', 'tw_medal', TX.rowN, lock === 'lockScn' ? TX.rowLock : w && w.best ? fillT(TX.rowSub, { s: U.fmtN ? U.fmtN(w.best.s) : w.best.s }) : TX.rowSubNone);
 };
 DS.ltTownClick = function (k, o) {
   if (k === 'wk') { if (DS.wkCan(G.save) === 'lockScn') { U.toast(TX.lockScn, 2600); return true; } U.A('tap'); DS.wkOpen(); return true; }

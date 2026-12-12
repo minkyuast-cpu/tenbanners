@@ -52,9 +52,9 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { const sim = DS.G.sim, std = sim.std, H = []; ['mag', 'sha', 'inf'].forEach((cl, i) => { const u = DS.standHeroSpec(cl, DS.standK(1, 1)); u.id = 'shT' + i; const p = std.spot(sim); u.x = p.x; u.y = 3 + i; u.stdW = 1; const nu = sim.add(u); if (nu) { nu.busy = 2; H.push(nu); std.h++; sim.emit({ t: 'stdHero', id: nu.id, n: 1, k: i, first: i === 0 }); } });
     const SK = DS.SKILLS; return H.map(u => ({ side: u.side, L: u.L, nm: u.name, cls: u.cls, sk: u.skills, ok: u.skills.length > 0 && u.skills.every(k => SK[k].eff[0].t === 'dmg' && !SK[k].eff.some(e => e.t === 'summon')), ch: u.ch, look: u.look })); });
   A(c.length === 3 && c.every(h => h.side === 'enemy' && h.L === 100 && /^이름 잃은 /.test(h.nm) && h.ok && h.ch == null && h.look && h.look[1] === 10), 'nameless heroes join the foes: ' + c.map(h => h.nm + ' [' + h.sk.join(',') + ']').join(' / '));
-  await ev(() => { DS.G.sim.units.forEach(u => { if (u.side === 'enemy' && !u.dead) u.hp = u.mhp; }); DS.G.pause = false; }); await sleep(2300);      // 3.2.0: 기술이 게이지를 안 써서 부대가 더 빨리 친다 — 보는 동안 물결 1이 끝나 버리지 않게 적의 체력을 채워 둔다
+  await ev(() => { const fill = () => { DS.G.sim.units.forEach(u => { if (u.side === 'enemy' && !u.dead) u.hp = u.mhp; }); }; fill(); window.__fill = setInterval(fill, 60); DS.G.pause = false; }); await sleep(2300);      // 3.2.0: 기술이 게이지를 안 써서 부대가 더 빨리 친다 — 보는 동안 물결 1이 끝나 버리지 않게 적의 체력을 채워 둔다
   c = await ev(() => ({ toast: window.__toasts.join(' / '), live: DS.G.sim.units.filter(u => !u.dead && u.std === 'h').length }));
-  await ev(() => { DS.G.pause = true; });
+  await ev(() => { DS.G.pause = true; clearInterval(window.__fill); });      // 4.1.1: 보는 동안 적의 체력을 계속 채운다 (물결 1이 먼저 끝나 버리던 경합)
   A(/이름을 잃은 영웅/.test(c.toast), 'the first nameless hero is announced: 「' + c.toast.replace(/\s+/g, ' ').slice(0, 60) + '」');
   await shot('heroes');
   c = await ev(() => { const sim = DS.G.sim, std = sim.std, wv = std.open[std.open.length - 1]; wv.t0 = sim.t - DS.STAND.rage.lim - DS.STAND.rage.every * 2 - 0.1; sim.units.forEach(u => { if (u.side === 'enemy' && !u.dead) u.hp = u.mhp; }); return 1; });
@@ -102,9 +102,9 @@ module.exports = async function (page, shot, L) {
   c = await ev((c) => { const s = DS.G.save, ch = s.chars[c.ch], b = DS.bearer(s, ch), p = c.pid && s.lin && s.lin.P[c.pid]; return { alive: !!b && b.id === c.bid, st: p ? p.st : 'live', down: !!ch.down, vac: !!ch.vac, n: s.mercs.length, n0: c.n0, fell: (DS.G.stand.std.fall || []).length }; }, c);
   A(c.alive && c.st === 'live' && !c.down && !c.vac && c.n === c.n0 && c.fell >= 1, 'a fallen head is out of the stand but not dead (still the bearer, st ' + c.st + ', mercs ' + c.n + ')');
   // 모두 쓰러진다 → 끝 (마지막 순간 · 결과 · 맺음 · 창)
-  await ev(() => { const sim = DS.G.sim; sim.units.filter(x => x.side === 'ally' && !x.dead && (x.role === 'cmd' || x.role === 'merc')).forEach(function (u, i, a) { if (i < a.length - 1) sim.kill(u, null); }); });
+  await ev(() => { const sim = DS.G.sim; sim.units.filter(x => x.side === 'ally' && !x.dead && (x.role === 'cmd' || x.role === 'merc')).forEach(function (u, i, a) { if (i < a.length - 1) sim.kill(u, null); }); window.__keep = setInterval(function () { sim.units.forEach(function (x) { if (x.side === 'ally' && !x.dead) x.hp = x.mhp; }); }, 30); });      // 4.1.1: 남은 한 사람이 보는 사이에 쓰러지지 않게 (경합)
   await sleep(400);
-  c = await ev(() => ({ live: DS.G.sim.units.filter(x => x.side === 'ally' && !x.dead && (x.role === 'cmd' || x.role === 'merc')).length, done: DS.G.sim.std.done }));
+  c = await ev(() => ({ k: clearInterval(window.__keep), live: DS.G.sim.units.filter(x => x.side === 'ally' && !x.dead && (x.role === 'cmd' || x.role === 'merc')).length, done: DS.G.sim.std.done }));
   A(c.live === 1 && !c.done, 'one ally still stands, the stand goes on');
   await ev(() => { const sim = DS.G.sim; sim.units.filter(x => x.side === 'ally' && !x.dead && (x.role === 'cmd' || x.role === 'merc')).forEach(u => sim.kill(u, null)); });
   await sleep(1200);
