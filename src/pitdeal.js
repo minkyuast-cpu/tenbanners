@@ -3,6 +3,7 @@
 //   값은 어느 카드나 같다: 한 장 받을 때마다 적의 공격과 체력이 조금 오르고 (DS.DEAL.e), 층 골드가 10% 는다. 안 받고 지나가도 된다 (그러면 예전 갱도 그대로).
 //   규칙: 엔진의 sim.tac (engine.js P.tk — 3.3.0 작전 카드와 같은 길. 갱도에는 작전 카드가 없으니 겹치지 않는다). 적 체력만 유닛마다 고친다.
 //   어디서: game.js pitWin 이 DS.pitDealWin(run, s) 을 부른다 → 층 골드 덤 · 세 층째면 창. 창이 떠 있는 동안 다음 층은 기다린다 (pitNext 가 .ov 를 본다).
+//   덤: 지난 최고 층을 넘는 첫 순간에 「새 기록」 띠가 한 번 지나간다 (#pitnew).
 //   저장하지 않는다: 한 판(G.pitRun.deals)만의 것. 시험(G.quiet)에서는 DS.dealForce 가 있을 때만 창이 뜬다.
 (function () {
 'use strict';
@@ -68,8 +69,22 @@ DS.dealList = function () {
     '<p class="deal-note">이번 갱도가 끝나면 모두 사라진다.</p><button class="btn gold wide" data-close>닫기</button></div>', 'center dealov');
 };
 // 층을 깼다 (game.js pitWin): 든 카드만큼 층 골드를 더 받고, 세 층째면 카드를 내놓는다
+// 지난 최고 층을 넘은 첫 순간: 띠 하나 (한 판에 한 번. 처음 내려온 판에는 없다)
+DS.pitRecLast = 0;
+function record(run, s) {
+  if (run.recShown || !run.best0 || !(s.pit > run.best0)) return;
+  run.recShown = 1; DS.pitRecLast = s.pit;
+  if ((G.quiet && !DS.dealForce) || (DS.cineMode && DS.cineMode() === 'off')) return;
+  var host = document.getElementById('s-game'); if (!host) return;
+  var old = document.getElementById('pitnew'); if (old) old.remove();
+  var el = document.createElement('div'); el.id = 'pitnew'; el.className = calm() ? 'calm' : ''; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div><b>새 기록</b><span class="num">' + s.pit + '층</span></div>'; host.appendChild(el);
+  setTimeout(function () { try { U.A('level'); } catch (x) {} }, 250);
+  setTimeout(function () { if (el.parentNode) el.remove(); }, 2000);
+}
 DS.pitDealWin = function (run, s) {
   var sv = G.save; if (!run || !s || !sv) return;
+  try { record(run, s); } catch (x) { if (DS.DEBUG) throw x; }
   if (!run.deals) run.deals = [];
   var g = DS.dealGold(s, run.deals.length);
   if (g) { sv.gold = (sv.gold || 0) + g; run.dealGold = (run.dealGold || 0) + g; }

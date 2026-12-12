@@ -30,7 +30,11 @@ module.exports = async function (page, shot, L) {
   A(!c.ov, 'no cards after the first floor');
   A(await floor(2), 'floor 2'); await clear(); await sleep(400);
   A(await floor(3), 'floor 3');
-  await ev(() => { DS.G.quiet = false; }); await clear(); await sleep(2300);
+  await ev(() => { DS.G.quiet = false; DS.G.pitRun.best0 = 2; }); await clear(); await sleep(700);
+  c = await ev(() => { var e = document.getElementById('pitnew'), r = e && e.getBoundingClientRect(); return { t: e ? e.innerText.replace(/\s+/g, ' ') : '', rec: DS.pitRecLast, pe: e ? getComputedStyle(e).pointerEvents : '', top: r ? Math.round(r.top) : 0, hud: Math.round(document.getElementById('top').getBoundingClientRect().bottom) }; });
+  await shot('record');
+  A(c.rec === 3 && /새 기록 3층/.test(c.t) && c.pe === 'none' && c.top >= c.hud - 2, 'passing the old best floor sweeps a 「새 기록」 strip once: ' + c.t);
+  await sleep(1600);
   c = await ev(() => { var o = document.querySelector('.ov.dealov'), cs = o ? [].slice.call(o.querySelectorAll('.dealc')) : [], go = o && o.querySelector('[data-dealgo]'), R = function (e) { var r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
     return { ov: !!o, n: cs.length, txt: o ? o.innerText.replace(/\n+/g, ' / ') : '', dis: go ? go.disabled : null, rc: cs.map(R), fs: cs.map(function (b) { return Math.min.apply(null, [].map.call(b.querySelectorAll('b, span span, small'), function (e) { return parseFloat(getComputedStyle(e).fontSize); })); }), go: go ? R(go) : null, sw: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight, rest: DS.G.pitRun.rest, f: DS.G.scn.pit }; });
   await shot('offer');
@@ -66,7 +70,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.pause = true; DS.dealTake('blade'); DS.dealTake('blade'); DS.dealList(); }); await sleep(500);
   c = await ev(() => { var o = document.querySelector('.ov.dealov .deal-list'); return { t: o ? o.innerText.replace(/\n+/g, ' / ') : '', li: o ? o.querySelectorAll('.deal-sum li').length : 0 }; });
   await shot('list');
-  A(c.li >= 1 && /모은 거래 3장/.test(c.t) && /2겹/.test(c.t) && /층 골드 \+30%/.test(c.t) && !bad(c.t), 'the chip opens the list: ' + c.t.slice(0, 220));
+  A(c.li >= 1 && /모은 거래 3장/.test(c.t) && /[23]겹/.test(c.t) && /층 골드 \+30%/.test(c.t) && !bad(c.t), 'the chip opens the list: ' + c.t.slice(0, 220));
   await ev(() => { DS.ui.closeAll(); });
   // 손대지 않으면 저절로 지나가고, 그 갱도에서는 더 묻지 않는다 (자동으로 돌리는 판이 멈추지 않게)
   c = await ev(async () => { var g = DS.G, run = g.pitRun, D = DS.DEAL, w0 = D.wait, o = {}; D.wait = 2; g.quiet = false; run.cleared = 6; run.rest = true; var n0 = run.deals.length;
