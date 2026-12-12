@@ -110,6 +110,7 @@ module.exports = async function (page, shot, L) {
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(900);
   await moveNem([[5, 0], [6, -1], [6, 1], [5, 1], [5, -1], [-5, 0], [-6, 1], [-6, -1], [4, 2], [4, -2], [7, 0]]); await sleep(900);
   await shot('field_land');
+  await ev(() => { DS.G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { u.mhp = Math.max(u.mhp, 9e6); u.hp = u.mhp; } }); });      // 4.0.0: 습격 싸움에서 아군이 쓰러져 장례 창이 장면 뒤에 끼어들지 않게
   const a0 = await ev(() => { var why = DS.nemForce('amb'), G = DS.G, X = G.sim.nmF, me = G.sim.cmds()[0]; return { why: why, d: Math.abs(X.u.x - me.x) + Math.abs(X.u.y - me.y), aggro: !!X.u.aggro, amb: X.amb }; });
   A(a0.why === '' && a0.aggro && a0.d >= 3 && a0.d <= 10 && a0.amb === 1, 'the 숙적 can ambush: it appears ' + a0.d + ' tiles away and attacks');
   await sleep(500);
