@@ -18,7 +18,7 @@ module.exports = async function (page, shot, L) {
   await page.reload(); await sleep(1200);
   A(await ev(() => !document.querySelector('.welcome.arch')), 'the note shows only once');
   // 새로 시작하면 새 키에만 쓴다
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김새판'); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(600);
+  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김새판'); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(300); if (await page.evaluate(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes'); await sleep(600);
   await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await sleep(300);
   await ev(() => DS.ui.persist());
   c = await ev(() => ({ k5: !!localStorage.getItem('tenbanners_v5'), v: JSON.parse(localStorage.getItem('tenbanners_v5') || '{}').v, k4same: localStorage.getItem('tenbanners_v4').length > 1000 }));

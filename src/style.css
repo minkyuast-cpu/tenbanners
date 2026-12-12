@@ -4636,7 +4636,7 @@ html body #app#app .xb .hk.lord .xg { font-size: 12px; }
 html body #app#app .xb .hk.down .hkf { background: #120c0a; }
 html body #app#app .xpop { position: absolute; left: 50%; top: 30px; z-index: 3; padding: 1px 6px; border-radius: 4px; font: 700 10.5px/15px var(--f-num); font-style: normal; white-space: nowrap; color: #2a1804; background: var(--a-goldfill, linear-gradient(#ffe08a, #d39a2c)); box-shadow: 0 0 0 1px #000, 0 0 10px rgba(255, 214, 110, .7);
   transform: translate(-50%, 0) scale(0); opacity: 0; pointer-events: none; }
-html body #app#app .xup { position: absolute; top: 24px; left: calc(50% + 16px); z-index: 2; display: none; padding: 0 3px; border-radius: 3px; font: 700 9px/13px var(--f-num); font-style: normal; white-space: nowrap; color: #2a1804; background: #ffd75e; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255, 214, 94, .6); }
+html body #app#app .xup { position: absolute; top: 24px; left: calc(50% + 16px); z-index: 2; display: none; padding: 0 3px; border-radius: 3px; font: 700 10px/13px var(--f-num); font-style: normal; white-space: nowrap; color: #2a1804; background: #ffd75e; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255, 214, 94, .6); }
 html body #app#app .hk.lord .xup { top: 34px; left: calc(50% + 30px); }
 html body #app#app .hk.lvd .xup { display: block; }
 html body #app#app .hk.lvf .xup { animation: xUpIn .25s ease-out .9s both; }
@@ -7949,6 +7949,11 @@ html.calm body #app#app .result .wsl .wsf { animation: none; }
 @media (orientation: portrait) and (max-height: 600px) {
   html body #app#app .result.rsplit > .rfoot { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
   html body #app#app .result.rsplit > .rfoot > .btn[data-close] { position: sticky; bottom: 0; z-index: 2; }
+}
+/* 4.3.1: 낮은 세로 화면(740px 안팎)에서 「새 집」 카드가 「새로 시작」을 화면 밖으로 밀어내던 것. 단추 둘을 먼저, 카드는 그 아래 */
+@media (orientation: portrait) and (max-height: 780px) {
+  html body #app#app #s-title .title-bottom > #btnCont { order: -2; }
+  html body #app#app #s-title .title-bottom > #btnNew { order: -1; }
 }
 /*LUX-RAW*/
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════

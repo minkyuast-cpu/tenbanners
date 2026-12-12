@@ -1491,7 +1491,7 @@ function townDock() { return !!(G.zone && G.zone.town && !G.scn && !G.stand && !
 DS.townDock = townDock;
 function dockMode(on) { var bt = $('#bot'); if (bt && bt.classList.contains('town') !== !!on) bt.classList.toggle('town', !!on); }
 function townBadges(s) {
-  var sp = (s.tickets || 0) + (s.ltk || 0) + (s.wtk || 0), FP = null, AP = null, bl = 0;
+  var sp = (s.tickets || 0) || ((s.ltk || 0) + (s.wtk || 0)), FP = null, AP = null, bl = 0;
   try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
   var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지

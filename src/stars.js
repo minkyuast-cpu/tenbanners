@@ -57,10 +57,12 @@ function track(t, pd) {
   K.steps.forEach(function (st, i) { h += '<i class="mst-n' + (i < pd ? ' got' : t >= st.n ? ' due' : '') + '" style="left:' + Math.round(st.n / max * 1000) / 10 + '%">' + (i < pd ? ic('check', 10) : st.n) + '</i>'; });
   return h + '</span>';
 }
+// 4.3.1: 지금 받을 수 있는 단계를 모두 더한 것 (단추 옆에 무엇을 받는지 보여 준다)
+function dueSum(sv, t) { var o = { tk: 0, gold: 0 }, i; for (i = paid(sv); i < K.steps.length && t >= K.steps[i].n; i++) { o.tk += K.steps[i].tk; o.gold += K.steps[i].gold; } return o; }
 DS.starsLine = function (sv) {
   var t = DS.starsTotal(sv), nx = DS.starsNext(sv), due = !!nx && t >= nx.n;
   return '<span class="mstars' + (due ? ' due' : '') + '"><span class="mst-h"><i class="stm">' + ic('star', 14) + '</i>모은 별 <b class="num">' + t + '</b> / ' + DS.starsMax() + (DS.winsTag ? DS.winsTag(sv) : '') + '</span>' + track(t, paid(sv)) +
-    (due ? '<button type="button" class="stclaim" data-starclaim>선물 받기</button>' : nx ? '<small>' + nx.n + '개에 ' + rewardText(nx) + '</small>' : '<small>모두 받았다</small>') + '</span>';
+    (due ? '<button type="button" class="stclaim" data-starclaim>선물 받기</button><small class="stwhat">' + rewardText(dueSum(sv, t)) + '</small>' : nx ? '<small>' + nx.n + '개에 ' + rewardText(nx) + '</small>' : '<small>모두 받았다</small>') + '</span>';
 };
 // 이미 닿은 단계의 선물을 받는다 (별은 바꾸지 않는다). 돌려주는 것: 받은 단계들
 DS.starsClaim = function (sv) {
@@ -89,7 +91,7 @@ document.addEventListener('click', function (e) {
     var tk = 0, gold = 0; got.forEach(function (g) { tk += g.tk; gold += g.gold; });
     try { U.A('coinLand'); } catch (x) {}
     burst(b);
-    if (U.toast) U.toast('별 ' + got[got.length - 1].n + '개 선물: 모집권 ' + tk + '장, ' + fmtN(gold) + '골드를 받았다', 4200);
+    if (U.toast) U.toast((got.length > 1 ? '별 선물 ' + got.length + '개: 모집권 ' : '별 ' + got[0].n + '개 선물: 모집권 ') + tk + '장, ' + fmtN(gold) + '골드를 받았다', 4200);
     var line = b.closest('.mstars'); if (line) line.outerHTML = DS.starsLine(sv);
     if (DS.hudRepaint) DS.hudRepaint(); if (U.persist) U.persist();
   } catch (x) { if (DS.DEBUG) throw x; }

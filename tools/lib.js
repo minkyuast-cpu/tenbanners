@@ -30,6 +30,8 @@ L.newGame = async function (page, o) {
   await page.fill('#cmdName', nm);
   if (o.cls) await page.click('[data-c="' + o.cls + '"]');
   await page.click('#goNew');
+  await sleep(250);
+  if (await page.evaluate(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes');      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다
   await sleep(600);
   await page.evaluate(() => { DS.G.quiet = true; });
   await L.skipStory(page);

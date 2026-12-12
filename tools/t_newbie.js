@@ -124,7 +124,7 @@ module.exports = async (page, shot, L) => {
   await ev(() => DS.openGate(DS.scn(5))); await sleep(400);
   c = await ev(() => { var o = document.querySelector('#app .ov'); return { tag: (o.querySelector('.tagw') || {}).textContent || '', btn: o.querySelector('#goScn').textContent, lock: [].map.call(o.querySelectorAll('.lock'), function (p) { return p.textContent; }).join(' | ') }; });
   A(c.tag === '위험' && c.btn === '위험, 그래도 입장', 'scenario 5 entry shows 위험 and the button reads 「' + c.btn + '」');
-  A(/자동 전투는 기운초를 쓰지 않는다\. 위태로우면 직접 퇴각하자/.test(c.lock) && !/위험하면 퇴각/.test(c.lock), 'the auto line is advice: 「' + c.lock + '」');
+  A(/자동 전투는 스스로 물러나지 않는다\. 위태로우면 직접 퇴각하자/.test(c.lock) && !/위험하면 퇴각/.test(c.lock), 'the auto line is advice: 「' + c.lock + '」');
   await page.evaluate(() => { var sb = document.querySelector('#app .ov .sb.gate'); sb.scrollTop = sb.scrollHeight; }); await sleep(200);
   await shot('s5_entry_risk');
   await L.closeAll(page);

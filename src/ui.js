@@ -818,7 +818,7 @@ function mercShop() {
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
-      '<p class="hint sm gwarn"><b class="warn">쓰러지면 잃는다</b></p></div>' +
+      '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
       (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다. 병과는 무작위</small></span>' +
         '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
       (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다. 누가 올지는 모른다</small></span>' +      // 2.21.0 위인 모집권
@@ -1203,7 +1203,7 @@ DS.openTownWork = function (parent) {
     // 2.30.0: 긴 줄 목록 대신 두 줄 타일. 지금 할 일이 있는 곳에는 알림 딱지
     var row = function (k, ic, nm, sub, bd) { return '<button class="row twrow' + (bd ? ' hot' : '') + '" data-tw="' + k + '">' + (U.svg ? '<i class="twic" aria-hidden="true">' + U.svg(ic, 22) + '</i>' : '') + '<span class="tx"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' + (bd ? '<em class="twbd">' + esc(bd) + '</em>' : '') + '<i class="twgo" aria-hidden="true">›</i></button>'; };
     var html = '<p class="hint sm">' + esc(here ? z.def.name + '에서 본다' : '어디서나 볼 수 있다. 진열은 ' + (z.def.name || '마을') + ' 것') + '</p>';
-    var FP = DS.fuseProg ? DS.fuseProg(s) : null, AP = DS.ascProg ? DS.ascProg(s) : null, sp = (s.tickets || 0) + (s.ltk || 0) + (s.wtk || 0);
+    var FP = DS.fuseProg ? DS.fuseProg(s) : null, AP = DS.ascProg ? DS.ascProg(s) : null, sp = (s.tickets || 0) || ((s.ltk || 0) + (s.wtk || 0));
     html += '<h4 class="twh">가게</h4><div class="twgrid">';
     html += row('forge', 'tw_anvil', '대장간', '장비 강화');
     html += row('merc', 'shop_merc', '영웅관', '영웅 모집', sp ? '모집권 ' + sp : '');      // 2.7.2: 모집권 수
@@ -1351,7 +1351,7 @@ DS.openGate = function (s, lock) {
     (DS.tacGate ? DS.tacGate(sv, s) : '') +      // 3.3.0 작전 카드 (tactic.js): 세 장 가운데 하나
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
     (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</p>' : '') +
-    (low ? '<p class="lock">자동 전투는 기운초를 쓰지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
+    (low ? '<p class="lock">자동 전투는 스스로 물러나지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
     (!low && pl < rec && !sv.cleared[s.id] && s.id <= 3 ? '<p class="soft">권장: 들판에서 ' + lv(rec) + '까지</p>' : '') +      // 첫 판들: 안내대로 곧장 들어가 지는 일이 많았다 (QA K9)
     (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     (!s.pit && DS.linHeirRisk && Object.keys(sv.cleared || {}).length >= 5 && DS.linHeirRisk(sv) ? '<p class="soft">맹주의 뒤를 이을 어른 자식도, 막사의 같은 병과도 없다. 다 쓰러지면 대가 끊기고 1번 시나리오부터 다시 걷는다</p>' : '');      // 2.3.2
@@ -2451,7 +2451,7 @@ function tabMap() {
   // 빈 왼쪽 위(지역이 없는 칸들)에 지금 위치·다음 목표 카드 — 칸 배치가 바뀌어 자리가 없으면 지도 위에 따로 둔다
   var fit = true, x, y; for (y = 0; y < 3; y++) for (x = 0; x < 4; x++) if (used[x + ',' + y]) fit = false;
   var nowT = G.scn ? (G.scn.pit ? esc(G.scn.name) : '시나리오 ' + G.scn.id + ' 진행 중') : G.zone ? esc(G.zone.name) : '',
-    nowS = G.scn ? '끝내거나 물러나면 지도로 간다' : G.zone ? (G.zone.town ? '마을' : '필드, 권장 ' + mapZoneT(G.zone.id)[0] + '~' + mapZoneT(G.zone.id)[1] + '단') + ', 지금 부대 ' + tier + '단' : '',
+    nowS = G.scn ? '끝내거나 물러나면 지도로 간다' : G.zone ? (G.zone.town ? '마을' : '들판, 권장 ' + (mapZoneT(G.zone.id)[0] === mapZoneT(G.zone.id)[1] ? mapZoneT(G.zone.id)[0] : mapZoneT(G.zone.id)[0] + '~' + mapZoneT(G.zone.id)[1]) + '단') + ', 지금 부대 ' + tier + '단' : '',
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
   var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
@@ -2558,7 +2558,7 @@ function tabOpt() {
     (DS.Move ? DS.Move.opt() : '') +      // r7 migrate: 새 집으로 이사 (claude 판) / 이사해 온 저장 (Firebase 판)
     (DS.Online ? DS.Online.opt() : '') +      // r4 online: 공개 기록·클라우드 저장 칸 (online.js)
     '<h4>게임 정보</h4><p class="hint">고전 실시간 전술 RPG에서 영감을 받아 새로 만든 게임입니다. 저장은 이 브라우저에 남고, 로그인하면 계정에도 올라갑니다.</p>' +
-    '<p class="credit">글꼴 Pretendard © Kil Hyung-jin, Galmuri © Lee Minseo — 모두 SIL Open Font License 1.1 (이름을 바꾼 부분 집합)</p>' +
+    '<p class="credit">글꼴 Pretendard © Kil Hyung-jin, Galmuri © Lee Minseo, 모두 SIL Open Font License 1.1 (이름을 바꾼 부분 집합)</p>' +
     '<div class="dangerz one"><button class="btn red wide" data-opt="reset">처음부터 다시 시작</button></div>';
 }
 // 도움말: 시나리오팀 글(DS.LORE.help = [{ h, short?, items }])을 그린다. 묶음 제목 칩을 누르면 그 묶음으로 건너뛴다.
@@ -4334,7 +4334,7 @@ function newGame(hasSave, r) {
     '<label class="fld"><span>맹주의 이름 (성과 이름, 2~4자)</span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">예: 김한울, 남궁서연, 이솔. 한 번 정하면 바꿀 수 없다.</p>' +
     (DS.GRAND_HOUSES ? '<p class="hint">연맹의 이름</p><div class="gh-pick ngh">' + DS.GRAND_HOUSES.map(function (g, i) { return '<button class="gh' + (i === ghI ? ' on' : '') + '" data-gh="' + i + '"><b>' + esc(g[0]) + '</b><small>' + esc(g[1]) + '</small></button>'; }).join('') + '</div><p class="nghd">' + esc((DS.GRAND_HOUSES[ghI] || [])[1] || '') + '</p>' : '') +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
-    (hasSave ? '<p class="lock">저장된 진행이 있습니다. 새로 시작하면 덮어씁니다.</p>' : '') + '</div><div class="ngr">' +
+    (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
     '<p class="hint">첫 가문의 병과를 고르세요. 나머지 아홉 집은 시나리오를 깨며 모입니다.</p><div class="pick ten">' +
     startClasses().map(function (k) { return startCard(k, k === pick); }).join('') +
     '</div><div class="ndet" aria-live="polite">' + startDetail(pick, ghName()) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">출발</button></div>', 'ngov');
@@ -4349,6 +4349,12 @@ function newGame(hasSave, r) {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
     var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
     var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
+    if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
+      A('tap');
+      var q = overlay('<div class="result ngask"><h2>새로 시작할까?</h2><p>지금 하던 판이 지워진다. 되돌릴 수 없다.</p><button class="btn red wide" id="ngYes">지우고 새로 시작</button><button class="btn wide" data-close>그만두기</button></div>', 'modal center');
+      var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { o._ngOk = true; q.close(); $('#goNew', o).click(); });
+      return;
+    }
     A('ok'); o.close();
     G.save = DS.newSave(name, pick);
     if (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] && DS.allySet) { try { DS.allySet(G.save, DS.GRAND_HOUSES[ghI][0]); } catch (x) {} }      // 2.1.0: 고른 이름은 연맹의 이름 (맹주의 가문은 병과의 가문명)
@@ -4360,7 +4366,7 @@ function newGame(hasSave, r) {
     DS.startGame();
     // 도입: 시나리오팀의 글(LORE.prologue, 회귀자는 prologueR)이 있으면 그것으로 — 마지막 줄이 조작 안내다. 없으면 예전 문장
     var L0 = LORE(), lore = r && L0.prologueR && L0.prologueR.length ? L0.prologueR : L0.prologue;
-    var pro = lore && lore.length ? lore : ['마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
+    var pro = lore && lore.length ? lore : ['준비되면 마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
     var after = function () { if (perk) showPerk(perk, null); if (DS.giftAuto) setTimeout(DS.giftAuto, 4500); };      // 2.7.4: 선물 우편은 도입과 조작 안내가 지나간 뒤, 다른 창이 없을 때 (DS.giftAuto) · 늘 왼쪽 위 봉투 단추로도 연다
     if (DS.stagePrologue) DS.stagePrologue(pro, after, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
     else story(pro, after, '따끄쎄이버 열 가문의 시대');
