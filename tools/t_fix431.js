@@ -1,0 +1,48 @@
+// 4.3.1 「밤샘 손질」: 하던 판이 있으면 새로 시작 전에 한 번 더 묻는다 · 영웅관 딱지의 모집권 수 = 보통 모집권 수
+//   · 별 선물 단추 옆에 받을 것 (여러 단계면 모두 더한 것) · 출전 창의 자동 전투 글 · 지도의 「들판」
+module.exports = async function (page, shot, L) {
+  const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
+  const bad = (t) => /위력|—|–|대장(?!간|장이)|undefined|NaN|\[object/.test(t);
+  await sleep(600);
+  await L.newGame(page, '김하나', 'inf');
+  await ev(() => { DS.G.save.gold = 4321; DS.ui.persist(); });
+
+  // ── ① 딱지의 모집권 수 ──
+  let c = await ev(() => { var s = DS.G.save, o = {}; s.tickets = 2; s.ltk = 10; s.wtk = 1; o.a = DS.townBadges(s).merc; s.tickets = 0; o.b = DS.townBadges(s).merc; s.ltk = 0; s.wtk = 0; o.c = DS.townBadges(s).merc; s.tickets = 2; return o; });
+  A(c.a === '모집권 2' && c.b === '모집권 11' && c.c === '', 'the hall tag counts ordinary tickets when there are any, special ones only when there are none (' + JSON.stringify(c) + ')');
+
+  // ── ② 별 선물: 두 단계가 밀려 있으면 단추 옆에 둘을 더한 것 ──
+  await ev(() => { var s = DS.G.save; s.stars = s.stars || {}; for (var i = 1; i <= 8; i++) { s.cleared[i] = 1; s.stars[i] = 3; } DS.ui.persist(); DS.openMenu('map'); }); await sleep(900);
+  c = await ev(() => { var o = document.querySelector('#app .ov.menu'), ms = o.querySelector('.mstars'), b = ms.querySelector('.stclaim'), w = ms.querySelector('.stwhat'), sb = o.querySelector('.sb'), now = o.querySelector('.mapnow');
+    return { t: ms.innerText.replace(/\s+/g, ' '), w: w ? w.innerText : '', fit: !sb || sb.scrollWidth <= sb.clientWidth + 1, in: w ? w.getBoundingClientRect().right <= innerWidth : false, btn: !!b, now: now ? now.innerText.replace(/\s+/g, ' ') : '' }; });
+  A(c.btn && c.w === '모집권 2장, 9,000골드' && c.fit && c.in && !bad(c.t), 'two steps are due: the button says what both give together (' + c.t + ')');
+  A(!/필드/.test(c.now), 'the map card does not say 「필드」 (' + c.now + ')');
+  await shot('star_due');
+  c = await ev(() => { window.__t = []; var t0 = DS.ui.toast; DS.ui.toast = function (m) { window.__t.push(String(m)); return t0.apply(this, arguments); }; var s = DS.G.save, g0 = s.gold, t0k = s.tickets; document.querySelector('#app .ov.menu .stclaim').click(); return { dg: s.gold - g0, dt: s.tickets - t0k, paid: s.starPaid, toast: window.__t.join('|'), t: document.querySelector('#app .ov.menu .mstars').innerText.replace(/\s+/g, ' ') }; });
+  A(c.dg === 9000 && c.dt === 2 && c.paid === 2 && /^별 선물 2개: 모집권 2장, 9,000골드를 받았다$/.test(c.toast) && /30개에 모집권/.test(c.t) && !bad(c.toast), 'the claim pays what the label said and the toast counts the gifts (' + c.toast + ')');
+  await ev(() => { DS.G.save.gold = 4321; DS.ui.persist(); }); await L.closeAll(page);
+
+  // ── ③ 하던 판이 있는데 새로 시작: 한 번 더 묻는다. 그만두면 그대로, 누르면 새 판 ──
+  await ev(() => { DS.G.save.ws = { n: 5, best: 7 }; DS.ui.persist(); });
+  await page.reload(); await sleep(1500);
+  c = await ev(() => { var b = document.querySelector('#btnCont'), st = b && b.querySelector('.tc-st'), r = b.getBoundingClientRect(), n = document.querySelector('#btnNew').getBoundingClientRect(); return { st: st ? st.innerText : '', in: st ? st.getBoundingClientRect().right <= r.right : false, sw: document.documentElement.scrollWidth, vw: innerWidth, newIn: n.bottom <= innerHeight }; });
+  A(c.st === '별 24, 연승 5' && c.in && c.sw <= c.vw && c.newIn, 'the continue card shows the stars and the running streak (' + JSON.stringify(c) + ')');
+  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김둘째'); await page.click('[data-c="inf"]');
+  await page.click('#goNew'); await sleep(400);
+  c = await ev(() => { var q = document.querySelector('.ngask'); if (!q) return {}; var r = q.getBoundingClientRect(), y = q.querySelector('#ngYes').getBoundingClientRect(); return { t: q.innerText.replace(/\s+/g, ' '), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, yh: Math.round(y.height), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }; });
+  A(/새로 시작할까/.test(c.t || '') && /지워진다/.test(c.t) && c.in && c.yh >= 44 && c.disk === 4321 && !c.game && !bad(c.t), 'with a game in progress 「출발」 asks first and nothing is erased yet (' + JSON.stringify(c) + ')');
+  await shot('ask');
+  await ev(() => document.querySelector('.ngask [data-close]').click()); await sleep(400);
+  c = await ev(() => ({ ask: !!document.querySelector('.ngask'), form: !!document.querySelector('#cmdName'), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }));
+  A(!c.ask && c.form && c.disk === 4321 && !c.game, '「그만두기」 keeps the old game and stays on the form (' + JSON.stringify(c) + ')');
+  await page.click('#goNew'); await sleep(400); await page.click('#ngYes'); await sleep(900);
+  await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await sleep(400); await ev(() => DS.ui.persist());
+  c = await ev(() => ({ name: DS.charName(DS.G.save.chars[DS.G.save.hero]), gold: DS.G.save.gold, ask: !!document.querySelector('.ngask'), game: !document.querySelector('#s-game').hidden }));
+  A(/둘째/.test(c.name) && c.gold !== 4321 && !c.ask && c.game, '「지우고 새로 시작」 starts the new game (' + JSON.stringify(c) + ')');
+
+  // ── ④ 저장이 없으면 묻지 않는다 ──
+  await ev(() => { DS.G.save = null; DS.G.running = false; localStorage.clear(); }); await page.reload(); await sleep(600); await ev(() => { localStorage.clear(); }); await page.reload(); await sleep(1500);      // 떠날 때의 저장이 다시 쓰지 않게 두 번
+  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김셋째'); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(700);
+  c = await ev(() => ({ ask: !!document.querySelector('.ngask'), game: !document.querySelector('#s-game').hidden }));
+  A(!c.ask && c.game, 'without a save there is no question (' + JSON.stringify(c) + ')');
+};

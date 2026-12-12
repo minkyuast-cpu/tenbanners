@@ -4180,7 +4180,14 @@ function tcFace(s) {
 }
 function tcMeta(s, w3) {
   var hh = tcHero(s), L = hh ? (DS.pL ? DS.pL(hh) : Math.max(1, Math.round(+hh.L || 1))) : 0;
-  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">' + (w3 === 4 ? 4 : 3) + '판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + '</span>';
+  return '<span class="tc-m">' + (w3 ? '<em class="tc-new">' + (w3 === 4 ? 4 : 3) + '판 맞이</em>' : '') + (hh ? '<i class="num">' + DS.tierOfL(L) + '단 Lv ' + L + '</i>' : '') + tcBrag(s) + '</span>';
+}
+// 4.3.1: 이어하기 카드에 모은 별과 지금 연승 (첫 화면에서 자랑거리가 보인다). 별이 없으면 안 보인다
+function tcBrag(s) {
+  try {
+    var st = DS.starsTotal ? DS.starsTotal(s) : 0, ws = DS.winsOf ? DS.winsOf(s) : 0; if (!(st > 0)) return '';
+    return '<i class="num tc-st">별 ' + st + (ws >= 2 ? ', 연승 ' + ws : '') + '</i>';
+  } catch (x) { return ''; }
 }
 // 제목 다섯 글자가 하나씩 내려앉고 → 빛이 한 번 훑고 → 부제 · 깃발 · 단추가 차례로 올라온다. 한 번만, 아무 데나 누르면 바로 끝난다.
 //   글자 낱개는 제목을 다섯 벌 겹쳐 한 글자씩만 보이게 오려 낸 것이다 (꾸밈 규칙을 그대로 물려받는다) — 끝나면 지운다
