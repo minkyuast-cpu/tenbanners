@@ -47,11 +47,16 @@ DS.winsMid = function (say) {
   var was = 0;
   var fell = DS.resultStars() < 3;
   if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
-  if (DS.winsOf(sv) >= 1 && fell) { was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was }; }
+  if (DS.winsOf(sv) >= 1 && fell) {
+    was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was };
+    if (was >= K.from && !say && !sim.result) { G.wsMid.said = true; try { (G.laterQ = G.laterQ || []).push(['연승이 ' + was + '에서 끊겼다', 3200]); } catch (x) {} }      // 4.3.1: 싸우는 중에 바로 알린다 (쓰러짐 알림 다음 차례로)
+  }
   var m = G.wsMid;
   if (say && m && m.sim === sim && m.was >= K.from && !m.said) { m.said = true; try { U.toast('연승이 ' + m.was + '에서 끊겼다', 3200); } catch (x) {} }
   return was;
 };
+// 4.3.1: 싸우는 동안 1초마다 본다 (저장을 기다리지 않고 쓰러진 그 자리에서 끊고 알린다)
+setInterval(function () { try { if (G.scn && G.sim && !G.sim.result && !G.ending && !G.saveStale) DS.winsMid(false); } catch (x) { if (DS.DEBUG) throw x; } }, 1000);
 // 진 자리 (game.js onLose)
 DS.winsAtLose = function (s) {
   if (!G.save || !countable(s) || !G.sim || G.sim.mode !== 'scn') return 0;
