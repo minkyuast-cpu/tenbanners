@@ -68,7 +68,6 @@ DS.dealList = function () {
     '<p class="deal-cost">적의 공격 +' + pct(m.e.atk) + '%, 체력 +' + pct(m.e.hp) + '%. 층 골드 +' + Math.round(D.gold * 100 * m.n) + '%</p>' +
     '<p class="deal-note">이번 갱도가 끝나면 모두 사라진다.</p><button class="btn gold wide" data-close>닫기</button></div>', 'center dealov');
 };
-// 층을 깼다 (game.js pitWin): 든 카드만큼 층 골드를 더 받고, 세 층째면 카드를 내놓는다
 // 지난 최고 층을 넘은 첫 순간: 띠 하나 (한 판에 한 번. 처음 내려온 판에는 없다)
 DS.pitRecLast = 0;
 function record(run, s) {
@@ -82,6 +81,7 @@ function record(run, s) {
   setTimeout(function () { try { U.A('level'); } catch (x) {} }, 250);
   setTimeout(function () { if (el.parentNode) el.remove(); }, 2000);
 }
+// 층을 깼다 (game.js pitWin): 든 카드만큼 층 골드를 더 받고, 세 층째면 카드를 내놓는다
 DS.pitDealWin = function (run, s) {
   var sv = G.save; if (!run || !s || !sv) return;
   try { record(run, s); } catch (x) { if (DS.DEBUG) throw x; }
