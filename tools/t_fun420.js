@@ -105,6 +105,6 @@ module.exports = async function (page, shot, L) {
 
   // ── ⑤ 공지 ──
   c = await ev(() => { var n = DS.NOTES.filter(function (x) { return x.ver === '4.2.0'; })[0]; return { ver: DS.VERSION, n: n ? JSON.stringify(n) : '', tags: n ? n.items.map(function (i) { return i[0]; }).join() : '' }; });
-  A(/^4\.2\.\d+$/.test(c.ver) && c.n && !bad(c.n) && c.tags.split(',').every(function (t) { return ['새로', '변경', '고침', '선물', '안내', '확인'].indexOf(t) >= 0; }), 'the 4.2.0 note is there and clean (' + c.tags + ')');
+  A(/^4\.\d+\.\d+$/.test(c.ver) && c.n && !bad(c.n) && c.tags.split(',').every(function (t) { return ['새로', '변경', '고침', '선물', '안내', '확인'].indexOf(t) >= 0; }), 'the 4.2.0 note is there and clean (' + c.tags + ')');
   console.log('PASS');
 };

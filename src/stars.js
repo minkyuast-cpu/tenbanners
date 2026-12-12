@@ -26,6 +26,7 @@ function view(sv) {
 function paid(sv) { var max = K.steps.length, p = Math.round(+(sv && sv.starPaid) || 0); return p < 0 ? 0 : p > max ? max : p; }
 // 저장을 고친다 (불러올 때 · 별을 적을 때만)
 DS.starsFix = function (sv) { if (!sv) return {}; sv.stars = view(sv); sv.starPaid = paid(sv); return sv.stars; };
+DS.starsCount = function (sc) { return !!(sc && !sc.pit && okId(sc.id)); };      // 별이 세어지는 판인가 (wins.js 도 이 잣대를 쓴다)
 DS.starsOf = function (sv, id) { return view(sv)[+id] || 0; };
 DS.starsTotal = function (sv) { var st = view(sv), n = 0, k; for (k in st) n += st[k]; return n; };
 DS.starsMax = function () { var n = 0; (DS.SCENARIOS || []).forEach(function (s) { if (s && !s.pit && !s.gen) n++; }); return n * K.per; };
@@ -50,9 +51,15 @@ function ic(n, sz) { return U.svg ? U.svg(n, sz) : ''; }
 function starRow(n, sz) { var h = ''; for (var i = 0; i < K.per; i++) h += '<i class="stm' + (i < n ? '' : ' off') + '">' + ic('star', sz || 12) + '</i>'; return h; }
 // 지도 탭: 끝낸 판의 꼬리표 · 머리 줄
 DS.starsTag = function (sv, id) { var n = DS.starsOf(sv, id); return n ? '<i class="mt stars" role="img" aria-label="별 ' + n + '개">' + starRow(n, 12) + '</i>' : ''; };
+// 4.3.0 「별의 길」: 선물 일곱 칸이 한 줄에 선다. 받은 칸은 표시, 닿은 칸은 빛난다
+function track(t, pd) {
+  var max = DS.starsMax() || 1, h = '<span class="mst-track" role="img" aria-label="선물 ' + K.steps.length + '칸 가운데 ' + pd + '칸 받음"><i class="mst-bar"><u style="width:' + Math.min(100, Math.round(t / max * 1000) / 10) + '%"></u></i>';
+  K.steps.forEach(function (st, i) { h += '<i class="mst-n' + (i < pd ? ' got' : t >= st.n ? ' due' : '') + '" style="left:' + Math.round(st.n / max * 1000) / 10 + '%">' + (i < pd ? ic('check', 10) : st.n) + '</i>'; });
+  return h + '</span>';
+}
 DS.starsLine = function (sv) {
   var t = DS.starsTotal(sv), nx = DS.starsNext(sv), due = !!nx && t >= nx.n;
-  return '<span class="mstars' + (due ? ' due' : '') + '"><i class="stm">' + ic('star', 14) + '</i>모은 별 <b class="num">' + t + '</b> / ' + DS.starsMax() +
+  return '<span class="mstars' + (due ? ' due' : '') + '"><span class="mst-h"><i class="stm">' + ic('star', 14) + '</i>모은 별 <b class="num">' + t + '</b> / ' + DS.starsMax() + (DS.winsTag ? DS.winsTag(sv) : '') + '</span>' + track(t, paid(sv)) +
     (due ? '<button type="button" class="stclaim" data-starclaim>선물 받기</button>' : nx ? '<small>' + nx.n + '개에 ' + rewardText(nx) + '</small>' : '<small>모두 받았다</small>') + '</span>';
 };
 // 이미 닿은 단계의 선물을 받는다 (별은 바꾸지 않는다). 돌려주는 것: 받은 단계들
