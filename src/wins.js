@@ -45,8 +45,11 @@ DS.winsMid = function (say) {
   var sv = G.save, s = G.scn, sim = G.sim;
   if (!sv || !s || !sim || sim.mode !== 'scn' || !countable(s) || !DS.resultStars || (DS.wkLive && DS.wkLive())) return 0;
   var was = 0;
-  var fell = DS.resultStars() < 3;
-  if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
+  var stars = DS.resultStars(), fell = false;
+  var b0 = G.wsBase;      // 이 싸움에 들어올 때 이미 쓰러져 있던 이는 세지 않는다 (전 싸움의 일로 이 판의 연승을 끊지 않는다)
+  if (!b0 || b0.sim !== sim) { b0 = G.wsBase = { sim: sim, down: {}, stars: stars }; (sv.party || []).forEach(function (id) { var c = sv.chars && sv.chars[id]; if (c && c.down) b0.down[id] = 1; }); }
+  fell = stars < b0.stars;
+  if (!fell && sv.party && sv.chars) fell = sv.party.some(function (id) { var c = sv.chars[id]; return !!(c && c.down && !c.vac && !b0.down[id]); });      // 쓰러진 맹주 · 가주는 싸움이 끝나야 장부에 오른다 (game.js downNames 와 같은 잣대)
   if (DS.winsOf(sv) >= 1 && fell) {
     was = DS.winsBreak(sv); G.wsMid = { sim: sim, was: was };
     if (was >= K.from && !say && !sim.result) { G.wsMid.said = true; try { (G.laterQ = G.laterQ || []).push(['연승이 ' + was + '에서 끊겼다', 3200]); } catch (x) {} }      // 4.3.1: 싸우는 중에 바로 알린다 (쓰러짐 알림 다음 차례로)
