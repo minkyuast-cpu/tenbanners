@@ -20,7 +20,7 @@ function view(sv) {
   var out = {}, k; if (!sv) return out;
   var st = sv.stars;
   if (st && typeof st === 'object' && !Array.isArray(st)) for (k in st) if (own(st, k) && String(+k) === k && okId(k) && cl(st[k]) > 0) out[+k] = cl(st[k]);      // 4.3.2: 반듯한 번호만 (「01」 · 「1e1」 · 「 5」 같은 열쇠가 다른 판의 별로 읽히던 것)
-  if (sv.cleared && typeof sv.cleared === 'object') for (k in sv.cleared) if (own(sv.cleared, k) && sv.cleared[k] > 0 && okId(k) && !out[+k]) out[+k] = 1;
+  if (sv.cleared && typeof sv.cleared === 'object') for (k in sv.cleared) if (own(sv.cleared, k) && String(+k) === k && sv.cleared[k] > 0 && okId(k) && !out[+k]) out[+k] = 1;
   return out;
 }
 function paid(sv) { var max = K.steps.length, p = Math.round(+(sv && sv.starPaid) || 0); return p < 0 ? 0 : p > max ? max : p; }

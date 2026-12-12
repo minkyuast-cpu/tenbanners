@@ -208,7 +208,7 @@ DS.curse = function (s, top) {
   s.mercs.push({ id: s.mnid++, type: DS.baseMercTypes(hero.cls)[0], g: 5, o: hero.id, hp: 1 });
   s.cursed = { from: top, ver: '2.3.0' };
   s.news = (s.news || []).concat([
-    '되감기의 저주 — 미안합니다. 지난 판은 성장이 너무 빨랐습니다. 균형을 바로잡느라, ' + top + '단까지 올랐던 부대를 2단으로 되돌렸습니다.',
+    '되감기의 저주: 미안합니다. 지난 판은 성장이 너무 빨랐습니다. 균형을 바로잡느라, ' + top + '단까지 올랐던 부대를 2단으로 되돌렸습니다.',
     '동료와 골드, 가방의 장비는 그대로입니다. 이야기는 그 무렵의 시나리오부터 다시 이어집니다.',
     '사과의 뜻으로 전설 용병 한 명을 맹주 곁에 보냈습니다. 쓰러지면 돌아오지 않습니다.']);
 };
@@ -491,7 +491,7 @@ DS.grantReturnee = function (s, r, late) {
   s.gold = (s.gold || 0) + p.gold;
   for (k in p.items) s.items[k] = (s.items[k] || 0) + p.items[k];
   s.tickets = (s.tickets || 0) + p.tickets;
-  if (late) s.news = (s.news || []).concat(['회귀자 특전 — 1.0 판을 해 주셔서 고맙습니다. 골드 ' + p.gold + ', 소모품, 영웅 모집권 ' + p.tickets + '장, 경험치 +' + Math.round(p.exp * 100) + '%를 드렸습니다.']);
+  if (late) s.news = (s.news || []).concat(['회귀자 특전: 1.0 판을 해 주셔서 고맙습니다. 골드 ' + p.gold + ', 소모품, 영웅 모집권 ' + p.tickets + '장, 경험치 +' + Math.round(p.exp * 100) + '%를 드렸습니다.']);
   return p;
 };
 })();

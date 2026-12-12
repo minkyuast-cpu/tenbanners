@@ -1655,7 +1655,7 @@ DS.showResult = function (s, out, cb) {
     html += '<ul class="loot">';
     out.joins.forEach(function (ch) {
       var cast = LORE().cast && LORE().cast[ch.cls], heard = cast && cast.join && s && s.outro && JSON.stringify(s.outro).indexOf(cast.join) >= 0;      // 맺음 이야기에서 방금 한 말이면 되풀이하지 않는다
-      var say = cast && cast.join && !heard ? (cast.w ? lt(cast.w) + ' — ' : '') + '"' + lt(cast.join) + '"' : '';
+      var say = cast && cast.join && !heard ? (cast.w ? lt(cast.w) + ': ' : '') + '"' + lt(cast.join) + '"' : '';
       html += '<li class="join">' + gfC(ch, 3, 'l') + '<span><b><i class="tg ok">새 가문</i> ' + esc(DS.flagName(ch.cls)) + '</b>' + DS.charTitle(ch) + ' Lv' + DS.lvOfL(ch.L) + (say ? '<q>' + esc(say) + '</q>' : '') + '<small>' + DS.CLASSES[ch.cls].blurb + '</small></span></li>';
     });
     html += '</ul>';
@@ -1779,7 +1779,7 @@ DS.showPromo = function (p, cb) {
     return d > 0 ? '<span class="f26up"><i>' + k[1] + '</i><b class="num">+' + fmtN(d) + '</b><small class="num">' + fmtN(was[k[0]]) + ' → ' + fmtN(now[k[0]]) + '</small></span>'      // 2.6: 오른 만큼을 초록 「+78」로 크게, 그 밑에 전 → 후
       : '<span><i>' + k[1] + '</i><b class="num">' + fmtN(now[k[0]]) + '</b></span>';
   }).join('');
-  var cast = LORE().cast && LORE().cast[ch.cls], t7 = !p.fused && p.to === 7 && cast && cast.t7 && ch.id !== G.save.hero ? (cast.w ? lt(cast.w) + ' — ' : '') + '"' + lt(cast.t7) + '"' : '';
+  var cast = LORE().cast && LORE().cast[ch.cls], t7 = !p.fused && p.to === 7 && cast && cast.t7 && ch.id !== G.save.hero ? (cast.w ? lt(cast.w) + ': ' : '') + '"' + lt(cast.t7) + '"' : '';
   var tail = '';
   if (nextSk && DS.SKILLS[nextSk[0]]) tail = '다음 기술: ' + nextSk[1] + '단에 「' + DS.SKILLS[nextSk[0]].name + '」';
   else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 교회에서 합일한다';
@@ -3255,11 +3255,11 @@ function lgCard(id, parent) {
       '<p class="chsub">' + (p.sx ? '<i class="csx sx-' + esc(p.sx) + '">' + esc(lgSexTxt(p.sx)) + '</i>' : '') + (p.role ? '<i class="ccls">' + esc(String(p.role).replace(/,\s*/g, ' ')) + '</i>' : '') + (p.L ? '<i class="ccls">' + lvS(p.L) + '</i>' : '') + (p.gen ? '<i class="ccls">' + p.gen + '대</i>' : '') + agTag(p.ch || p.m || LS().P[p.id]) + ' ' + lgMoodTxt(p.mood) + '</p>' +
       (p.alive ? '' : '<small class="dd">' + esc(p.fused ? (LGU().fuseTag || '함께 오름') + (p.fusedInto && all[p.fusedInto] ? ' → ' + all[p.fusedInto].name : '') : p.coffin ? '관에 모심, ' + lgDiedTxt(p) : lgDiedTxt(p)) + '</small>') + '</div></div>';
     html += '<dl class="facts lgf"><dt>이름, 성</dt><dd>' + esc(p.full || p.name) + (p.osn ? ' <i class="own">옛 성 ' + esc(p.osn) + '</i>' : '') + '</dd>' +
-      (p.ag ? '<dt>나이</dt><dd>' + esc(agWord(p.ag) + (p.ag.old && p.alive ? ', ' + (AGL().elderWord || '노년') : '') + (p.young ? ' — ' + (AGL().youngHint || '15살에 가문원이 되어 함께 싸운다.') : '')) + '</dd>' : '') +
+      (p.ag ? '<dt>나이</dt><dd>' + esc(agWord(p.ag) + (p.ag.old && p.alive ? ', ' + (AGL().elderWord || '노년') : '') + (p.young ? ', ' + (AGL().youngHint || '15살에 가문원이 되어 함께 싸운다.') : '')) + '</dd>' : '') +
       '<dt>부모</dt><dd>' + lgNames(p.pa) + (p.ad ? ' <i class="own">양' + kidW + '</i>' : '') + '</dd>' +
       '<dt>배우자</dt><dd>' + lgNames(p.spouses) + '</dd><dt>자식</dt><dd>' + lgNames(p.kids) + '</dd>' +
       (p.fu ? '<dt>하나가 된 이</dt><dd>' + lgNames(p.fu) + '</dd>' : '') +
-      (p.died && !p.fused ? '<dt>사인</dt><dd>' + esc(p.died.why || '전사') + (p.died.at ? ' — ' + esc(p.died.at) : '') + (p.died.nb ? ' <i class="own nmby">' + esc(p.died.nb) + '에게 쓰러졌다</i>' : '') + '</dd>' : '') +
+      (p.died && !p.fused ? '<dt>사인</dt><dd>' + esc(p.died.why || '전사') + (p.died.at ? ', ' + esc(p.died.at) : '') + (p.died.nb ? ' <i class="own nmby">' + esc(p.died.nb) + '에게 쓰러졌다</i>' : '') + '</dd>' : '') +
       (!p.alive && R.lw ? '<dt>마지막 말</dt><dd class="lw">「' + esc(R.lw) + '」</dd>' : '') +
       (!p.alive && DS.funeralDl ? DS.funeralDl(G.save, p.id) : '') +      // 2.16.0: 장례에 온 이 (funeral.js)
       (p.m ? '<dt>전공</dt><dd><span class="schips">' + DS.chip('함께한 전투', String(p.m.b || 0)) + DS.chip('쓰러뜨린 적', String(p.m.k || 0)) + (DS.mercTitle && DS.mercTitle(p.m) ? '<span class="sch tag">「' + esc(DS.mercTitle(p.m)) + '」</span>' : '') + '</span></dd>' : '') + '</dl>';
@@ -4181,7 +4181,7 @@ DS.titleRedraw = function () { var t = $('#s-title'); if (t && !t.hidden) render
 // ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ─────────
 function vnum3(t) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
 function tcHero(s) { var hh = s && s.chars && s.chars[s.hero]; return hh && !hh.vac && DS.CLASSES[hh.cls] ? hh : null; }
-function tcName(s) { var hh = tcHero(s), n = ''; try { n = hh ? DS.charName(hh) : ''; } catch (x) { n = ''; } return n || s.name || ''; }      // 4.3.2: 지금 맹주의 이름 (예전: 대를 이은 뒤에도 첫 맹주의 이름)
+function tcName(s) { var hh = tcHero(s), h0 = s && s.chars && s.chars[s.hero], n = ''; try { n = hh ? DS.charName(hh, s) : (h0 && typeof h0.name === 'string' && h0.name) || ''; } catch (x) { n = ''; } return n || s.name || ''; }      // 4.3.2: 지금 맹주의 이름 (예전: 대를 이은 뒤에도 첫 맹주의 이름)
 function tcFace(s) {
   var hh = tcHero(s), g0 = G.save, f = ''; if (!hh) return '';
   try { G.save = s; f = charSpr(hh, 3); } catch (x) { f = ''; } G.save = g0;      // 초상은 그 저장의 장비 · 나이로 그린다 (잠깐 빌려 쓰고 되돌린다)
