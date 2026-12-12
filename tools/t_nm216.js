@@ -129,7 +129,9 @@ module.exports = async function (page, shot, L) {
   A(sc.top >= 0 && sc.bot <= sc.H && sc.left >= 0 && sc.right <= sc.W, 'landscape: the scene fits the screen (' + [sc.top, sc.bot, sc.H].join('/') + ')');
   await fonts(); await shot('revenge_land');
   await page.mouse.click(420, 200); await sleep(500);
-  A(await ev(() => !document.querySelector('.nmsc') && DS.G.hold === 0), 'a tap closes it and the fight goes on');
+  // 4.3.1: 앞서 들판에서 가주가 쓰러졌으면 싸움이 끝나는 대로 장례 창이 이어서 뜬다 (장면을 닫은 직후일 수도 있다). 그때 멈춰 있는 것은 그 창 때문이다
+  A(await ev(() => !document.querySelector('.nmsc') && (DS.G.hold === 0 || !!document.querySelector('.ov.funov'))), 'a tap closes it and the fight goes on (or the pending funeral follows)');
+  for (let i = 0; i < 6 && await ev(() => !!document.querySelector('.ov.funov')); i++) { await ev(() => { var b = document.querySelector('.ov.funov [data-close]'); if (b) b.click(); }); await sleep(700); }
   c = await st();
   const g1 = await ev(() => { var s = DS.G.save, P = s.lootP || s.prov || null; return { gold: s.gold, bag: Object.keys(s.gear).reduce(function (a, k) { return a + (s.gear[k] > 0 ? s.gear[k] : 0); }, 0), e: DS.nemLastDown ? { drops: DS.nemLastDown.drops.map(function (d) { return d.name + ':' + d.grade; }), merit: DS.nemLastDown.merit, gold: DS.nemLastDown.gold } : null }; });
   A(c.live.length === 0 && c.past.length === 1 && c.past[0].nm === b0.name && !c.past[0].gone && c.stats.down >= 1, 'it moves to the past list as avenged: ' + JSON.stringify(c.past[0]));
