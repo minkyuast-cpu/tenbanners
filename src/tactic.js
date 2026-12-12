@@ -87,7 +87,8 @@ function cutin(key) {
 }
 function arm(sc) {
   var sv = G.save, sim = G.sim; cur = null;
-  var host = document.getElementById('s-game'); if (host) host.classList.remove('r2-noitem', 'tac-noitem');
+  var host = document.getElementById('s-game');
+  if (host && host.classList.contains('tac-noitem')) { host.classList.remove('tac-noitem'); if (!(sc && sc.r2 && sc.r2.tw === 'noitem')) host.classList.remove('r2-noitem'); }      // 4.0.0 고침: 두 번째 길의 「빈 가방」 표시(r2.js 가 건 것)는 건드리지 않는다
   if (!sv || !sim || !DS.tacCan(sc)) { pick = null; return; }
   var pk = pick; pick = null;
   var t = st(sv); t.n[sc.id] = Math.min(9999, (t.n[sc.id] || 0) + 1);
