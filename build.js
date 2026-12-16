@@ -3,13 +3,21 @@
 const fs = require('fs'), path = require('path');
 const WEB = process.env.TARGET === 'web';
 const SRC = path.join(__dirname, 'src');
-const ORDER = ['data', 'lux', 'kname', 'rise', 'notes', 'meta', 'loot', 'lineage', 'age', 'banner', 'temper', 'crest', 'icons', 'tune', 'world', 'lore', 'story2', 'story', 'save', 'engine', 'shade', 'field', 'bigmon', 'sprites', 'sprites2', 'art', 'art2', 'art3', 'rise_art', 'art4', 'art5', 'tiles', 'view', 'play', 'nemesis', 'death', 'audio', 'skfx', 'skfx_inf', 'skfx_cav', 'skfx_fly', 'skfx_mar', 'skfx_pike', 'skfx_arc', 'skfx_cle', 'skfx_mon', 'skfx_mag', 'skfx_sha', 'skfx_pk', 'skfx_fb', 'game', 'joystick', 'ui', 'minimap', 'dex', 'cine', 'endgame', 'years_txt', 'years', 'stand', 'final', 'social', 'legacy', 'arena', 'mission', 'tactic', 'combo', 'pitdeal', 'streak', 'stars', 'wins', 'finish', 'guard', 'welcome4', 'banter', 'heirloom', 'choice', 'handover', 'stage', 'blades', 'saga', 'trio', 'trio_data_a', 'trio_data_b', 'trio_data_c', 'trio_data_d', 'asc', 'asc_data_a', 'asc_data_b', 'asc_data_c', 'asc_data_d', 'film', 'funeral', 'cutin', 'peers', 'weekly', 'museum', 'visit', 'r2', 'wi_data', 'wi_data2', 'wi_data3', 'wi', 'wi2', 'wi3', 'wi_art', 'wi_art2', 'wi_art3', 'wi_fx', 'wi_fx2', 'wi_fx3', 'wi_ui', 'wi_bond', 'norare', 'dexhall', 'hall', 'kname2'];
+const ORDER = ['data', 'lux', 'bl3d', 'kname', 'rise', 'notes', 'meta', 'loot', 'lineage', 'age', 'banner', 'temper', 'crest', 'icons', 'tune', 'world', 'lore', 'story2', 'story', 'save', 'engine', 'shade', 'field', 'bigmon', 'sprites', 'sprites2', 'art', 'art2', 'art3', 'rise_art', 'art4', 'art5', 'tiles', 'view', 'play', 'nemesis', 'death', 'audio', 'skfx', 'skfx_inf', 'skfx_cav', 'skfx_fly', 'skfx_mar', 'skfx_pike', 'skfx_arc', 'skfx_cle', 'skfx_mon', 'skfx_mag', 'skfx_sha', 'skfx_pk', 'skfx_fb', 'game', 'joystick', 'ui', 'minimap', 'dex', 'cine', 'endgame', 'years_txt', 'years', 'stand', 'final', 'social', 'legacy', 'arena', 'mission', 'tactic', 'combo', 'pitdeal', 'streak', 'stars', 'wins', 'finish', 'guard', 'welcome4', 'banter', 'heirloom', 'choice', 'handover', 'stage', 'blades', 'saga', 'trio', 'trio_data_a', 'trio_data_b', 'trio_data_c', 'trio_data_d', 'asc', 'asc_data_a', 'asc_data_b', 'asc_data_c', 'asc_data_d', 'film', 'funeral', 'cutin', 'peers', 'weekly', 'museum', 'visit', 'r2', 'wi_data', 'wi_data2', 'wi_data3', 'wi', 'wi2', 'wi3', 'wi_art', 'wi_art2', 'wi_art3', 'wi_fx', 'wi_fx2', 'wi_fx3', 'wi_ui', 'wi_bond', 'norare', 'dexhall', 'hall', 'kname2'];
 const list = ORDER.concat(WEB ? ['online_fb', 'online'] : ['online']).concat(['migrate']).filter(f => fs.existsSync(path.join(SRC, f + '.js')));
 const js = '\n' + list.map(f => fs.readFileSync(path.join(SRC, f + '.js'), 'utf8')).join('\n');
 const css = require('./tools/luxcss.js')(fs.readFileSync(path.join(SRC, 'style.css'), 'utf8'));      // 4.1.0 고급: 색 글자를 var() 로 바꾸고 html.lux 색 표를 붙인다
+// 4.4.0 블렌더 렌더: assets/bl/*.webp 를 CSS 변수(--bl-이름)로 끼운다. 그림은 파일에 한 번만 들어간다 (JS 는 DS.blUrl(이름) 으로 같은 것을 읽는다).
+const BLD = path.join(__dirname, 'assets', 'bl');
+const BLN = fs.existsSync(BLD) ? fs.readdirSync(BLD).filter(f => /\.webp$/.test(f)).sort() : [];
+const blCss = BLN.length ? ':root{' + BLN.map(f => '--bl-' + f.replace(/\.webp$/, '').replace(/_/g, '-') + ':url(data:image/webp;base64,' + fs.readFileSync(path.join(BLD, f)).toString('base64') + ')').join(';') + '}\n' : '';
+// ic_<아이콘 이름>.webp 가 있으면 고급 차림에서 그 선 아이콘(svg.ic-이름) 대신 3D 렌더를 보여 준다 (JS 는 그대로 — 선 그림은 숨기고 바탕에 렌더를 깐다)
+const blIcons = BLN.filter(f => /^ic_/.test(f) && !/^ic_star_off/.test(f)).map(f => f.replace(/\.webp$/, '').slice(3));
+const blIcCss = blIcons.map(n => 'html.lux svg.ic.ic-' + n + ':not(.icsm){background:var(--bl-ic-' + n.replace(/_/g, '-') + ') center/contain no-repeat}html.lux svg.ic.ic-' + n + ':not(.icsm)>*{visibility:hidden}').join('') + (blIcons.length ? '\n' : '');
+const blJs = '\nvar DS = globalThis.DS = globalThis.DS || {}; DS.BLN = ' + JSON.stringify(BLN.map(f => f.replace(/\.webp$/, ''))) + ';\n';
 let html = fs.readFileSync(path.join(__dirname, 'tmpl', WEB ? 'web.html' : 'art.html'), 'utf8');
 html = html.replace(/@F:([A-Za-z0-9-]+)@/g, (m, n) => fs.readFileSync(path.join(__dirname, 'fonts', n + '.woff2')).toString('base64'));
-html = html.split('@CSS@').join(css).split('@JS@').join(js);
+html = html.split('@CSS@').join(blCss + css + blIcCss).split('@JS@').join(blJs + js);
 const OUT = path.join(__dirname, '..', 'dist');
 fs.mkdirSync(OUT, { recursive: true });
 if (WEB) {

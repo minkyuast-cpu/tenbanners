@@ -7985,6 +7985,36 @@ html.lux {
              linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) 5px 5px / 1px calc(100% - 5px) no-repeat padding-box,
              linear-gradient(rgba(203, 182, 130, .2), rgba(203, 182, 130, .2)) calc(100% - 5px) 5px / 1px calc(100% - 5px) no-repeat padding-box;
 }
+/* 4.4.0 블렌더 렌더 재질: 누빔 가죽(빛 받은 진짜 굴곡)과 모서리 보석(금 테 + 진주 알). 그림은 빌드가 --bl-* 로 넣는다 */
+html.lux { --x-quilt: var(--bl-quilt) 0 0 / 28px 28px;
+  --x-c-tl: var(--bl-jewel-tl); --x-c-tr: var(--bl-jewel-tr); --x-c-bl: var(--bl-jewel-bl); --x-c-br: var(--bl-jewel-br);
+  --x-weave: var(--bl-weave) 0 0 / 7px 7px; }      /* 아이보리 단추의 짜임: 날실 · 씨실이 엇갈린 천 */
+/* 3D 아이콘은 물건 그림에만 쓴다. 한 줄에 선 그림과 섞이는 자리(메뉴 탭 · 윗줄의 부대/지도 단추)는 선 그림 그대로 둔다 */
+html.lux body #app#app .mtabs svg.ic, html.lux body #app#app #bMenu svg.ic, html.lux body #app#app #bMap svg.ic { background: none; }
+html.lux body #app#app .mtabs svg.ic > *, html.lux body #app#app #bMenu svg.ic > *, html.lux body #app#app #bMap svg.ic > * { visibility: visible; }
+/* 우편: 붉은 밀랍으로 봉한 아이보리 봉투 (선물 창의 큰 봉투 · 우편 단추의 작은 봉투) */
+html.lux .giftmail .gm-env { width: 124px; height: 100px; margin: 0 auto 6px; border-radius: 0; background: var(--bl-set-mail) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); animation: gmEnv3 .6s cubic-bezier(.2, 1.3, .4, 1) .15s both; }
+html.lux .giftmail .gm-flap, html.lux .giftmail .gm-seal { display: none; }
+@keyframes gmEnv3 { from { transform: translateY(-10px) scale(.82) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+html.lux .giftbtn .gb-env { width: 26px; height: 21px; border-radius: 0; background: var(--bl-set-mail) center / contain no-repeat; } html.lux .giftbtn .gb-env::after { content: none; }
+/* 아이보리 단추 위의 동전: 바탕과 섞이지 않게 가는 그늘 */
+html.lux body #app#app .btn.gold svg.ic.ic-coin { filter: drop-shadow(0 0 .6px rgba(60, 44, 12, .9)) drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
+/* 3D 아이콘은 선 그림보다 조금 크게 놓는다 (같은 무게로 보이게): 마을 일의 둥근 칸 · 아래 가게 단추 */
+html.lux body #app#app .twrow .twic svg.ic { width: 32px; height: 32px; }
+html.lux body #app#app #s-game #bot.dock .twt .sock { width: 34px; height: 30px; margin-top: -3px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+html.lux body #app#app #s-game #bot.dock .twt .sock svg.ic { width: 30px; height: 30px; }
+/* 아무도 잃지 않은 승리(별 셋): 금 월계관이 별과 「승리」를 감싼다 */
+html.lux body #app#app .result.r26.r3s .rhead { position: relative; padding-top: 6px; }
+html.lux body #app#app .result.r26.r3s .rhead > :not(.laurel) { position: relative; z-index: 1; }
+html.lux body #app#app .result.r26.r3s .laurel { position: absolute; left: 50%; top: -16px; width: 268px; height: 208px; margin: 0 0 0 -134px; max-width: none; opacity: 1; background: var(--bl-set-laurel) center / contain no-repeat; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); animation: lauIn .7s cubic-bezier(.2, 1.2, .4, 1) .05s both; }
+html.lux body #app#app .result.r26.r3s .laurel > * { visibility: hidden; }
+@keyframes lauIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: .92; } }
+html.calm.lux body #app#app .result.r26.r3s .laurel { animation: none; opacity: .92; }
+/* 결과 창의 별: 깎은 금 별 (못 받은 별은 검은 쇠 별) */
+html.lux body #app#app .result.r26 .rstars { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)) drop-shadow(0 0 9px rgba(233, 220, 180, .34)); }
+html.lux body #app#app .result.r26 .rstars .st.off svg.ic.ic-star { background-image: var(--bl-ic-star-off); }
+html.lux body #app#app .result.r26 .rstars .st svg.ic.ic-star { width: 38px; height: 38px; }
+html.lux body #app#app .result.r26 .rstars .st:nth-child(2) svg.ic.ic-star { width: 52px; height: 52px; }
 html.lux.lookB {
   --a-grain: var(--x-quilt); --k-grain: var(--x-quilt);
   --a-ink: var(--x-ink); --a-gold-edge: #6f6243; --a-on-gold: #111113;
@@ -8035,7 +8065,7 @@ html.lux body #app#app .btn.red:not(:disabled):not([aria-disabled="true"]):not(.
 html.lux body #app#app .btn:not(.gold):not(.red):not(:disabled):not([aria-disabled="true"]):not(.poor) { box-shadow: var(--a-bevel), inset 0 14px 12px -12px rgba(255, 255, 255, .09), inset 0 0 0 1px rgba(255, 255, 255, .02), 0 2px 0 rgba(0, 0, 0, .6); }
 html.lux body #app#app .btn.gold:not(:disabled):not([aria-disabled="true"]):not(.poor) { background: var(--x-weave), linear-gradient(180deg, #fbf8f1 0%, #f1ebde 55%, #e3dbc9 100%) padding-box, linear-gradient(180deg, #e9dcb4, #8f7d52) border-box; }
 html.lux body #app#app .btn.red:not(:disabled):not([aria-disabled="true"]):not(.poor) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 14px 12px -12px rgba(255, 255, 255, .16), inset 0 0 0 2px rgba(142, 16, 36, .0), inset 0 0 0 3px rgba(255, 220, 225, .16), 0 2px 0 rgba(0, 0, 0, .6); }
-html.lux body #app#app .seg button[aria-pressed="true"] { background-image: var(--x-weave), linear-gradient(180deg, #ecdfb8 0%, #cbb682 58%, #b8a26c 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 0 0 2px rgba(143, 125, 82, .4); }
+html.lux body #app#app .seg button[aria-pressed="true"] { background: var(--x-weave), linear-gradient(180deg, #ecdfb8 0%, #cbb682 58%, #b8a26c 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 0 0 2px rgba(143, 125, 82, .4); }
 html.lux body #app#app .ico.gi { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(203, 182, 130, .14), 0 0 0 1px rgba(203, 182, 130, .22); }
 /* 첫 화면: 아이보리 로고 (위는 흰빛 · 아래는 샴페인 금), 밤 그림은 조금 가라앉히고, 가는 틀 선 두 줄 */
 html.lux .logo .lg-ko::before, html.lux #s-title.tsc .logo .lg-ko::before { color: #08080a; -webkit-text-stroke: 3px #08080a; text-shadow: 0 3px 10px rgba(0, 0, 0, .78), 0 0 40px rgba(233, 220, 180, .16); }

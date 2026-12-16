@@ -3091,6 +3091,9 @@ DS.iconGrade = function (kind, id) {
   }
   return kind === 'misc' && id === 'crest' ? 5 : 2;
 };
+// 4.4.0: 소모품의 3D 렌더 (assets/bl/ic_*.webp). 약초 · 물약은 아래 단추의 그림과 같은 것을 쓴다
+var BL3_ITEM = { herb: 'ic-herb', mana: 'ic-mana', endo: 'ic-stamina', camp: 'ic-it-camp', smoke: 'ic-it-smoke', drum: 'ic-it-drum', hush: 'ic-it-hush', flag: 'ic-it-flag', salve: 'ic-it-salve', horn: 'ic-it-horn', ward: 'ic-it-ward', firepot: 'ic-it-firepot' };
+function bl3Of(kind, id) { var n = kind === 'item' ? BL3_ITEM[id] : kind === 'misc' && id === 'ticket' ? 'ic-ticket' : kind === 'misc' && id === 'gold' ? 'ic-coin' : ''; return n && DS.blHas && DS.blHas(n) ? n : ''; }
 function cssClass(kind, id) {
   var key = keyOf(kind, id), cv = DS.iconCanvas(kind, id), e = cache[key];
   if (!cv || !e) return null;
@@ -3099,6 +3102,7 @@ function cssClass(kind, id) {
     if (!sheet) { var st = document.createElement('style'); st.id = 'gfxIcons'; document.head.appendChild(st); sheet = st.sheet; }
     e.cls = 'gi-' + (++seq);
     sheet.insertRule('.gi.' + e.cls + ' { background-image: url(' + cv.toDataURL() + '); }', sheet.cssRules.length);
+    var b3 = bl3Of(kind, id); if (b3) sheet.insertRule('html.lux .gi.' + e.cls + ' { background-image: var(--bl-' + b3 + '); }', sheet.cssRules.length);      // 4.4.0: 3D 렌더가 있으면 고급 차림에서는 그것으로
   } catch (x) { e.cls = null; }
   return e.cls;
 }
@@ -3124,6 +3128,7 @@ DS.iconAutoCss = function () {
       var url = cv.toDataURL();
       sheet.insertRule('.ico.i-' + k + ' { width: 32px; height: 32px; flex: none; box-sizing: border-box; border: 2px solid ' + GCOL[DS.iconGrade('item', k)] + '; border-radius: 7px; background: #1a1629 url(' + url + ') center / 28px 28px no-repeat; image-rendering: ' + (DS.TOON !== false ? 'auto' : 'pixelated') + '; font-size: 0; color: transparent; }', sheet.cssRules.length);
       sheet.insertRule('.ico.i-' + k + '::after { content: none; }', sheet.cssRules.length);
+      var b3 = bl3Of('item', k); if (b3) { sheet.insertRule('html.lux .ico.i-' + k + ' { background-image: var(--bl-' + b3 + '); }', sheet.cssRules.length); sheet.insertRule('html.lux .act.item[data-it="' + k + '"] .num::before { background-image: var(--bl-' + b3 + '); }', sheet.cssRules.length + 0); }
       sheet.insertRule('.act.item[data-it="' + k + '"] .num::before { content: ""; display: inline-block; width: 14px; height: 14px; margin: 0 3px -2px 0; background: url(' + url + ') center / 14px 14px no-repeat; image-rendering: ' + (DS.TOON !== false ? 'auto' : 'pixelated') + '; }', sheet.cssRules.length);      // 전투 아이템 버튼: 개수 앞에 작은 그림
       n++;
     }
@@ -3428,15 +3433,20 @@ function nightScene(o) {
   g.globalAlpha = 1;
   var back2 = mk(W * dpr, H * dpr), g2 = back2.getContext('2d'); g2.scale(dpr, dpr);      // 먼 산줄기는 따로 그려 달 위에 얹는다 (달이 산 뒤에서 뜬다)
   var r0 = ridgeHD(g2, W, H, yH - 22 * u * kr, 12 * u * kr, 0.034, 0.011, 2.6, '#2b234a', u, '#342b58');
-  var mR = 10, mx = q(F.x + F.w * (o.moonX == null ? 0.8 : o.moonX)), my = q(Math.max(F.y - 2 * u, Math.min(F.y + F.h * 0.26, r0(mx) - (mR + 4) * u)));
+  var bl3 = DS.blOn && DS.blOn() && DS.blImg ? { moon: DS.blImg('sc-moon'), castle: DS.blImg('sc-castle'), cloud: DS.blImg('sc-cloud') } : {};      // 4.4.0: 3D 로 렌더한 달 · 성 · 구름 (고급 차림, 그림이 읽힌 뒤에만. 아니면 예전 그림)
+  var mR = bl3.moon ? 13 : 10, mx = q(F.x + F.w * (o.moonX == null ? 0.8 : o.moonX)), my = q(Math.max(F.y - 2 * u, Math.min(F.y + F.h * 0.26, r0(mx) - (mR + 4) * u)));
   glowAt(g, mx, my, mR * u * 8, '#8f88cc', 0.17); glowAt(g, mx, my, mR * u * 3.1, '#fff3c4', 0.2);
+  if (bl3.moon) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(bl3.moon, mx - mR * u, my - mR * u, 2 * mR * u, 2 * mR * u); }
+  else {
   discHD(g, mx - u / 2, my - u / 2, mR, u, '#eee8d0', '#cbc1a0');
   g.fillStyle = '#cbc1a0'; g.fillRect(mx - 5 * u, my - 5 * u, 3 * u, 2 * u); g.fillRect(mx - 4 * u, my - 3 * u, u, u); g.fillRect(mx + 2 * u, my + 3 * u, 3 * u, u); g.fillRect(mx - 2 * u, my + 4 * u, 2 * u, u); g.fillRect(mx - 7 * u, my + u, u, 2 * u);
+  }
   g.drawImage(back2, 0, 0, W, H);
   vgrad(g, 0, yH - 40 * u * kr, W, 40 * u * kr, ['rgba(120,108,184,0)', 'rgba(120,108,184,.16)']);
   var r1 = ridgeHD(g, W, H, yH - 10 * u * kr, 7.5 * u * kr, 0.06, 0.017, 1.3, '#1e1938', u, '#262044');
   var cs = Math.max(1, Math.round(u * 1.5 * dpr)) / dpr, cx = q(F.x + F.w * 0.15);
-  castleHD(g, cx, Math.max(r1(cx + 2 * cs), r1(cx + 24 * cs)) + u, cs, '#0f0c1e', true);
+  if (bl3.castle) { var cwd = 31 * cs, chh = cwd * bl3.castle.naturalHeight / bl3.castle.naturalWidth, cby = Math.max(r1(cx + 2 * cs), r1(cx + 24 * cs)) + 2.5 * u; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(bl3.castle, cx - 2.5 * cs, cby - chh, cwd, chh); }
+  else castleHD(g, cx, Math.max(r1(cx + 2 * cs), r1(cx + 24 * cs)) + u, cs, '#0f0c1e', true);
   vgrad(g, 0, yH - 22 * u, W, 24 * u, ['rgba(112,102,176,0)', 'rgba(112,102,176,.15)']);
   ridgeHD(g, W, H, yH - 1 * u, 5 * u * kr, 0.09, 0.031, 0.4, '#17132c', u, '#211c3c');
   vgrad(g, 0, yH - 8 * u, W, 16 * u, ['rgba(96,104,160,0)', 'rgba(96,104,160,.12)']);
@@ -3462,7 +3472,7 @@ function nightScene(o) {
   function feet(G2, s) { G2.fillStyle = 'rgba(0,0,0,.34)'; G2.fillRect(s.x + 3 * uh, s.y + 14.6 * uh, 10 * uh, 1.6 * uh); G2.fillStyle = '#0c0a15'; G2.fillRect(s.poleX, s.poleTop, uh, s.poleBot - s.poleTop); G2.fillStyle = 'rgba(180,192,240,.3)'; G2.fillRect(s.poleX + uh - 1 / dpr, s.poleTop, 1 / dpr, s.poleBot - s.poleTop); }
   order.forEach(function (n) { feet(f, slots[n]); if (!o.live) hero(f, slots[n], o.keep == null ? 0.22 : o.keep); });
   // ── 움직이는 것: 깃발 · 안개 ──
-  var fogS = fogSprite(), bw = Math.max(W * 0.95, 320);
+  var fogS = bl3.cloud || fogSprite(), bw = Math.max(W * 0.95, 320);
   var far = [{ y: yH - 13 * u, h: 22 * u, sp: 4, a: 0.5, off: 40 }, { y: yH - 2 * u, h: 18 * u, sp: -6.5, a: 0.4, off: bw * 0.55 }], near = [{ y: yB + 2 * u, h: 26 * u, sp: 9, a: 0.26, off: bw * 0.3 }];
   function fog(G2, t, bands) { for (var b = 0; b < bands.length; b++) { var B = bands[b], x0 = ((B.off + t * B.sp) % bw + bw) % bw - bw; G2.globalAlpha = B.a; for (; x0 < W; x0 += bw) G2.drawImage(fogS, x0, B.y, bw, B.h); } G2.globalAlpha = 1; }
   function flag(G2, n, t, d) {      // 천은 열두 줄로 나눠 물결친다 (줄마다 높이가 반 화소씩 어긋난다). d: 내려간 만큼
@@ -3477,7 +3487,7 @@ function nightScene(o) {
     G2.globalAlpha = 1; G2.fillStyle = d > 0.6 ? '#6b6880' : '#e9c765'; G2.fillRect(s.poleX - hf / 2, s.poleTop - uh, uh + hf, uh);
   }
   return {
-    u: u, uh: uh, slots: slots, yB: yB, yH: yH, moon: [mx, my, mR * u],
+    u: u, uh: uh, slots: slots, yB: yB, yH: yH, moon: [mx, my, mR * u], bl3: { moon: !!bl3.moon, castle: !!bl3.castle, cloud: !!bl3.cloud },
     frame: function (G2, t, st) {
       var dn = (st && st.dn) || null, n;
       G2.setTransform(1, 0, 0, 1, 0, 0); G2.globalAlpha = 1; G2.globalCompositeOperation = 'source-over'; G2.drawImage(back, 0, 0);
@@ -3506,7 +3516,7 @@ DS.titleArt = function (cv) {
   if (DS.ART === 'pixel' || !host || !box || typeof requestAnimationFrame === 'undefined') { if (host) host.classList.remove('tsc'); return titleArtPx(cv); }
   var wrap = document.createElement('div'), sc = document.createElement('canvas');
   wrap.className = 'tsc-bg'; wrap.setAttribute('aria-hidden', 'true'); sc.className = 'tsc-cv'; wrap.appendChild(sc); host.insertBefore(wrap, host.firstChild); host.classList.add('tsc');
-  var S = null, key = '', raf = 0, last = 0, t0 = performance.now(), dead = false, frames = 0, builds = 0, pend = 0, ro = null, mo = null;
+  var S = null, key = '', raf = 0, last = 0, t0 = performance.now(), dead = false, frames = 0, builds = 0, pend = 0, ro = null, mo = null, blAsk = 0;
   function shown() { return sc.isConnected && !host.hidden; }
   function draw(now) { if (!S) return; frames++; S.frame(sc.getContext('2d'), (now - t0) / 1000, null); }
   function loop(now) { raf = 0; if (dead || !S || !shown()) return; if (now - last >= 96) { last = now; draw(now); } raf = requestAnimationFrame(loop); }
@@ -3519,11 +3529,12 @@ DS.titleArt = function (cv) {
     var F = { x: ar.left - hr.left, y: ar.top - hr.top + host.scrollTop, w: ar.width, h: ar.height };
     if (F.w < 60 || F.h < 60) F = { x: 0, y: H * 0.3, w: W, h: H * 0.4 };      // 그림 칸이 없는 배치: 화면 가운데에
     var dpr = Math.min(3, window.devicePixelRatio || 1); while (dpr > 1 && W * H * dpr * dpr > 3.4e6) dpr -= 0.5;
-    var k = [W, H, dpr, Math.round(F.x), Math.round(F.y), Math.round(F.w), Math.round(F.h), DS.ART].join(',');
+    var k = [W, H, dpr, Math.round(F.x), Math.round(F.y), Math.round(F.w), Math.round(F.h), DS.ART, DS.blOn && DS.blOn() ? 1 : 0].join(',');
     if (k !== key || !S) {
       key = k; builds++;
       sc.width = Math.round(W * dpr); sc.height = Math.round(H * dpr); sc.style.width = W + 'px'; sc.style.height = H + 'px';
       try { S = nightScene({ W: W, H: H, dpr: dpr, F: F }); } catch (e) { S = null; }
+      if (S && DS.blOn && DS.blOn() && DS.blWhen && !blAsk) { blAsk = 1; if (!DS.blWhen(['sc-moon', 'sc-castle', 'sc-cloud'], function () { if (!dead) { key = ''; build(); } })) { /* 읽히면 다시 굽는다 */ } }
       if (!S) { api.stop(); host._tsc = null; host.classList.remove('tsc'); if (wrap.parentNode) wrap.parentNode.removeChild(wrap); titleArtPx(cv); return; }      // 새 장면을 못 그리면 옛 띠 그림으로
       draw(performance.now());
     }

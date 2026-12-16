@@ -1,0 +1,68 @@
+// 따끄쎄이버 — 4.4.0 「입체 그림」 검사: 3D 로 렌더한 그림이 들어 있고, 고급 차림에서만 쓰이며, 예전 그림 느낌에서는 한 점도 끼지 않는다.
+//   H=844 OUT=qa_out/bl440 node tools/shot.js tools/t_bl440.js
+'use strict';
+module.exports = async (page, shot, L) => {
+  const A = L.assert, ev = (f, a) => page.evaluate(f, a);
+  // ① 그림은 CSS 변수로 한 번씩 들어 있고, 모두 읽힌다
+  let c = await ev(async () => {
+    const names = (DS.BLN || []).map(n => n.replace(/_/g, '-'));
+    const bad = names.filter(n => !/^data:image\/webp;base64,/.test(DS.blUrl(n)));
+    await new Promise(r => { if (DS.blWhen(names, r)) r(); });
+    const unread = names.filter(n => !DS.blImg(n));
+    const html = document.documentElement.outerHTML.length;
+    return { n: names.length, bad, unread, html, has: ['quilt', 'weave', 'jewel-tl', 'sc-moon', 'sc-castle', 'sc-cloud', 'ic-coin', 'ic-star', 'ic-star-off', 'ic-herb', 'ic-mana', 'ic-stamina'].filter(n => !DS.blHas(n)) };
+  });
+  A(c.n >= 20 && !c.bad.length && !c.unread.length && !c.has.length, 'rendered images are embedded once as CSS variables and all decode (' + c.n + ' images, missing: ' + JSON.stringify(c.bad.concat(c.unread, c.has)) + ')');
+  A(c.html < 12e6, 'the page stays well under the size limit (' + Math.round(c.html / 1e5) / 10 + ' MB of text)');
+  // ② 첫 화면: 고급 차림이면 3D 달 · 성 · 구름으로 굽는다. 예전 그림이면 예전 그림
+  await L.sleep(900);
+  c = await ev(() => { const h = document.querySelector('#s-title'), s = h && h._tsc && h._tsc.scene(); return { lux: !!DS.LUX, bl: s && s.bl3, moonR: s && s.moon[2], u: s && s.u }; });
+  A(c.lux && c.bl && c.bl.moon && c.bl.castle && c.bl.cloud, 'the title night scene uses the rendered moon, castle and cloud (' + JSON.stringify(c) + ')');
+  await shot('title');
+  c = await ev(async () => { DS.setLux(false); DS.titleRedraw(); await new Promise(r => setTimeout(r, 700)); const h = document.querySelector('#s-title'), s = h && h._tsc && h._tsc.scene(); const r = { lux: !!DS.LUX, bl: s && s.bl3 }; DS.setLux(true); DS.titleRedraw(); await new Promise(r2 => setTimeout(r2, 500)); return r; });
+  A(!c.lux && c.bl && !c.bl.moon && !c.bl.castle && !c.bl.cloud, 'with the old look the title scene is drawn the old way (' + JSON.stringify(c) + ')');
+  // ③ 아이콘: 고급 차림에서는 선 그림을 숨기고 렌더를 깐다. 예전 그림에서는 선 그림 그대로. 메뉴 탭 · 윗줄 단추는 늘 선 그림
+  await L.newGame(page, { cls: 'mag', name: '연기' });
+  await ev(() => { DS.G.save.opt.cine = 'off'; });
+  await L.sleep(500);
+  const look = () => ev(() => {
+    const q = (sel) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e), k = e.firstElementChild; return { bg: /^url\(/.test(cs.backgroundImage), line: k ? getComputedStyle(k).visibility !== 'hidden' : null, w: Math.round(e.getBoundingClientRect().width) }; };
+    return { coin: q('#top svg.ic-coin, #s-game svg.ic-coin'), menu: q('#bMenu svg.ic'), map: q('#bMap svg.ic'), slot: q('#bot svg.ic-mana, #bot svg.ic-herb') };
+  });
+  c = await look();
+  A(c.coin && c.coin.bg && c.coin.line === false && c.coin.w >= 12, 'the gold coin in the HUD is the rendered coin, its line drawing hidden (' + JSON.stringify(c.coin) + ')');
+  A(c.menu && !c.menu.bg && c.menu.line && c.map && !c.map.bg && c.map.line, 'the top menu and map buttons keep their line icons (' + JSON.stringify([c.menu, c.map]) + ')');
+  A(!c.slot || (c.slot.bg && c.slot.line === false), 'the item buttons show rendered herbs and potions (' + JSON.stringify(c.slot) + ')');
+  await shot('town');
+  await ev(() => DS.setLux(false)); await L.sleep(200);
+  c = await look();
+  A(c.coin && !c.coin.bg && c.coin.line, 'with the old look the coin is the line icon again (' + JSON.stringify(c.coin) + ')');
+  await ev(() => DS.setLux(true)); await L.sleep(200);
+  // ④ 창: 누빔 가죽 · 모서리 보석 · 짜임, 메뉴 탭은 선 그림
+  await ev(() => DS.openMenu('bag')); await L.sleep(400);
+  c = await ev(() => {
+    const sh = document.querySelector('.ov .sheet'), cs = sh && getComputedStyle(sh), af = sh && getComputedStyle(sh, '::after');
+    const tabs = Array.from(document.querySelectorAll('.mtabs svg.ic')).map(e => ({ bg: /^url\(/.test(getComputedStyle(e).backgroundImage), line: e.firstElementChild ? getComputedStyle(e.firstElementChild).visibility !== 'hidden' : null }));
+    const root = getComputedStyle(document.documentElement);
+    return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage), tabs: tabs.length, tabBad: tabs.filter(t => t.bg || !t.line).length, weave: /--bl-weave/.test(root.getPropertyValue('--x-weave')) || /image\/webp/.test(root.getPropertyValue('--x-weave')) };
+  });
+  A(c.quilt && c.jewel, 'windows wear the rendered quilted leather and corner jewels (' + JSON.stringify(c) + ')');
+  A(c.tabs >= 5 && c.tabBad === 0, 'every menu tab keeps its line icon (' + c.tabs + ' tabs, ' + c.tabBad + ' changed)');
+  await shot('bag');
+  await ev(() => DS.setLux(false)); await L.sleep(200);
+  c = await ev(() => { const sh = document.querySelector('.ov .sheet'), cs = sh && getComputedStyle(sh); return { webp: !!cs && /image\/webp/.test(cs.backgroundImage) }; });
+  A(!c.webp, 'with the old look the window has no rendered texture');
+  await ev(() => { DS.setLux(true); DS.ui.closeAll(); }); await L.sleep(200);
+  // ⑤ 소모품 그림: 가게와 가방의 칸도 같은 렌더를 쓴다 (고급 차림)
+  await ev(() => DS.openShop('item')); await L.sleep(500);
+  c = await ev(() => { const e = Array.from(document.querySelectorAll('.ov .gi, .ov .ico')).map(x => getComputedStyle(x).backgroundImage); return { n: e.length, webp: e.filter(b => /image\/webp/.test(b)).length }; });
+  A(c.n >= 3 && c.webp >= 3, 'shop rows show rendered item icons (' + JSON.stringify(c) + ')');
+  await shot('shop');
+  await ev(() => DS.ui.closeAll());
+  // ⑥ 결과 창의 별: 받은 별은 금 별, 못 받은 별은 검은 쇠 별
+  await ev(() => { const d = document.createElement('div'); d.id = 'blT'; d.innerHTML = '<div class="result r26"><span class="rstars">' + [0, 1, 2].map(i => '<i class="st' + (i < 2 ? '' : ' off') + '" style="--i:' + i + '">' + DS.icon('star', 30) + '</i>').join('') + '</span></div>'; document.querySelector('#app').appendChild(d); });
+  await L.sleep(900);
+  c = await ev(() => { const s = Array.from(document.querySelectorAll('#blT .st svg')).map(e => getComputedStyle(e).backgroundImage); const r = { on: s[0].slice(0, 40), off: s[2].slice(0, 40), same: s[0] === s[2] }; document.querySelector('#blT').remove(); return r; });
+  A(/image\/webp/.test(c.on) && /image\/webp/.test(c.off) && !c.same, 'result stars are rendered: gold for earned, dark for missed (' + JSON.stringify([c.on.slice(0, 30), c.off.slice(0, 30), c.same]) + ')');
+  console.log('bl440 done');
+};

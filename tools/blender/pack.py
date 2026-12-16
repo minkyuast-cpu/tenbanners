@@ -1,0 +1,65 @@
+# 4.4.0 렌더(PNG) → 게임에 넣을 그림(assets/bl/*.webp).   python pack.py <렌더 폴더> <assets/bl 폴더> [이름 …]
+#   icon: 투명 여백을 잘라 정사각으로 맞추고 줄인다 · overlay: 잿빛 렌더를 「검정/흰 비침」으로 바꾼다(어떤 바탕색 위에도 얹힌다) · plain: 그대로 줄인다
+import sys, os
+import numpy as np
+from PIL import Image
+SRC, DST = sys.argv[1], sys.argv[2]; ONLY = set(sys.argv[3:])
+os.makedirs(DST, exist_ok=True)
+
+def icon(src, size, pad=0.04, q=88, square=True):
+    im = Image.open(os.path.join(SRC, src)).convert('RGBA'); bb = im.getbbox(); im = im.crop(bb)
+    w, h = im.size
+    if square:
+        s = int(max(w, h) * (1 + pad * 2)); c = Image.new('RGBA', (s, s), (0, 0, 0, 0)); c.paste(im, ((s - w) // 2, (s - h) // 2)); im = c
+        im = im.resize((size, size), Image.LANCZOS)
+    else:
+        im = im.resize((size, max(1, round(size * h / w))), Image.LANCZOS)
+    return im, q
+
+def overlay(src, size, ks=1.0, kh=1.0, studs=None, q=84):
+    a = np.asarray(Image.open(os.path.join(SRC, src)).convert('L')).astype(np.float32)
+    base = float(np.median(a)); out = np.zeros(a.shape + (4,), np.float32)
+    dark = np.clip((base - a) / max(1.0, base) * ks, 0, 1); lite = np.clip((a - base) / max(1.0, 255 - base) * kh, 0, 1)
+    out[..., 0:3] = np.where(lite[..., None] > 0, 255, 0); out[..., 3] = np.maximum(dark, lite) * 255
+    im = Image.fromarray(out.astype(np.uint8), 'RGBA')
+    if studs:
+        s = Image.open(os.path.join(SRC, studs)).convert('RGBA'); im.alpha_composite(s)
+    return im.resize((size, size), Image.LANCZOS), q
+
+def plain(src, w, q=80, h=None, blur=0):
+    im = Image.open(os.path.join(SRC, src)); im = im.convert('RGBA' if im.mode in ('RGBA', 'LA') else 'RGB')
+    if blur:
+        from PIL import ImageFilter
+        im = im.filter(ImageFilter.GaussianBlur(blur))
+    return im.resize((w, h or round(w * im.size[1] / im.size[0])), Image.LANCZOS), q
+
+SPEC = {}
+def add(name, fn, *a, **k): SPEC[name] = (fn, a, k)
+add('weave', overlay, 'weave.png', 48, 0.55, 0.5)
+add('quilt', overlay, 'quilt.png', 96, 0.62, 0.3, 'quilt_studs.png')
+for f in sorted(os.listdir(SRC)):      # 아이콘(ic_*.png)은 112px, 큰 장식(set_*.png)은 256px
+    n = f[:-4]
+    if f.startswith('ic_') and f.endswith('.png'): add(n, icon, f, 112, 0.02)
+    elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 256, 0.02, 86)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다
+add('sc_moon', icon, 'sc_moon.png', 256, 0.0, 90)
+add('sc_castle', icon, 'sc_castle.png', 340, 0.0, 86, False)
+add('sc_cloud', plain, 'sc_cloud.png', 384, 60, None, 2.2)
+def corner(src, flipx, flipy, S=4, q=90):
+    """창 모서리 장식(24×24 칸): 금빛 실선 두 줄 + 렌더한 보석. 선만 뒤집고 보석의 빛 방향은 그대로 둔다"""
+    from PIL import ImageDraw
+    im = Image.new('RGBA', (24 * S, 24 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.line([(16.5 * S, 10 * S), (24 * S, 10 * S)], fill=(203, 182, 130, 204), width=S); d.line([(10 * S, 16.5 * S), (10 * S, 24 * S)], fill=(203, 182, 130, 204), width=S)
+    d.line([(17.5 * S, 12.8 * S), (22 * S, 12.8 * S)], fill=(203, 182, 130, 102), width=max(1, round(S * 0.7))); d.line([(12.8 * S, 17.5 * S), (12.8 * S, 22 * S)], fill=(203, 182, 130, 102), width=max(1, round(S * 0.7)))
+    if flipx: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if flipy: im = im.transpose(Image.FLIP_TOP_BOTTOM)
+    j, _ = icon(src, round(13.5 * S), 0.0); cx = (24 - 10 if flipx else 10) * S; cy = (24 - 10 if flipy else 10) * S
+    im.alpha_composite(j, (round(cx - j.size[0] / 2), round(cy - j.size[1] / 2))); return im, q
+for nm, fx, fy in (('jewel_tl', 0, 0), ('jewel_tr', 1, 0), ('jewel_bl', 0, 1), ('jewel_br', 1, 1)): add(nm, corner, 'jewel.png', fx, fy)
+
+tot = 0
+for name, (fn, a, k) in SPEC.items():
+    if ONLY and name not in ONLY: continue
+    if not os.path.exists(os.path.join(SRC, a[0])): print('skip (no render)', name); continue
+    im, q = fn(*a, **k); p = os.path.join(DST, name + '.webp')
+    im.save(p, 'WEBP', quality=q, method=6, alpha_quality=92); tot += os.path.getsize(p); print(name, im.size, os.path.getsize(p))
+print('total', tot)
