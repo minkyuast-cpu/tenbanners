@@ -534,7 +534,7 @@ function markPois() {
     if (p.t === 'gate' || p.t === 'dungeon') {
       var s = gateScn(p, pin && p.ids && p.ids.indexOf(pin.id) >= 0 ? pin.id : null), lock = scnLock(s), done = !s.pit && (s.gen ? sv.eg.c[s.id] : sv.cleared[s.id]);      // endgame: 장 시나리오는 그 장에서 깼는가
       p.state = lock ? 'lock' : (!s.pit && s.id === goalId) ? 'next' : 'open';
-      p.label = s.pit ? '바닥 없는 갱도' : s.id + '. ' + s.name; p.lx = p.x; p.ly = p.y - 2.9;
+      p.label = s.pit ? '바닥 없는 갱도' : s.id + '. ' + s.name; p.lx = p.x; p.ly = p.y - 2.9; p.lyw = DS.w3LmLy ? DS.w3LmLy(p) : null;
       p.sub = lock ? '잠김' : s.pit ? (sv.pitBest ? '최고 ' + sv.pitBest + '층' : '1층부터') : done ? '완료 (다시 도전)' : '권장 ' + lvText(recL(s));
       if (!s.pit && p.ids && p.ids.length > 1) p.sub += ', ' + p.ids.filter(function (id) { return id !== s.id; }).join(' · ') + '번도 여기';      // 2.14.0: 한 입구에 여럿이면 나머지 번호도 적는다
     } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.lx = p.bx + 1; p.ly = p.by - 0.55; }

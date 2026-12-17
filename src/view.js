@@ -1064,10 +1064,14 @@ V.frame = function (dt, evs) {
     for (var oj = 0; oj < on0 && !hit; oj++) { var ou = list[oj], ux = ou.x * 16, uy = ou.y * 16; if (ou.y < oc.front && ux + 14 > oc.bx0 && ux + 2 < oc.bx1 && uy + 15 > oc.by0 && uy - 8 < oc.by1) hit = true; }
     if (hit) list.push({ occ: oc, y: oc.front - 0.01, x: -1 });
   }
+  if (mp0 && mp0._w3tall && DS.w3TallAt) for (var tj = 0; tj < on0; tj++) {      // 5.0: 바로 아랫칸의 나무 · 산 · 기둥 머리가 유닛의 발치를 살짝 가린다
+    var tu = list[tj]; if (tu.decor || !tu.u || tu.u.fh > 1) continue;
+    var tl = DS.w3TallAt(mp0, Math.round(tu.x), Math.round(tu.y) + 1); if (tl) list.push({ tall: tl, y: tu.y + 0.004, x: tu.x + 0.001 });
+  }
   list.sort(function (a, b) { return (a.u && a.u.fh > 1 ? a.y + (a.u.fh - 1) / 2 : a.y) - (b.u && b.u.fh > 1 ? b.y + (b.u.fh - 1) / 2 : b.y) || a.x - b.x; });      // 2.3.0: 큰 몸은 맨 아랫줄로 줄 선다
   if (DS.TOON !== false) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // r13 toon: 카툰 그림(4배 굽기)은 매끈하게 줄여 그린다 — 지도·글자·점 효과는 그대로 픽셀
   if (this.cer) for (var cid0 in this.cer) { this.drawCer(g, false); break; }      // r16 fx: 오름 연출의 기둥·고리는 유닛 밑에
-  for (i = 0; i < list.length; i++) { if (list[i].occ) { g.globalAlpha = 0.66; g.drawImage(list[i].occ.cv, list[i].occ.x, list[i].occ.y, list[i].occ.w, list[i].occ.h); g.globalAlpha = 1; } else if (list[i].decor) this.drawDecor(g, list[i].decor); else this.drawUnit(g, list[i]); }
+  for (i = 0; i < list.length; i++) { if (list[i].occ || list[i].tall) { var oq = list[i].occ || list[i].tall; g.globalAlpha = list[i].occ ? 0.66 : 0.36; if (oq.flip) { g.save(); g.translate(oq.cx * 2, 0); g.scale(-1, 1); g.drawImage(oq.cv, oq.x, oq.y, oq.w, oq.h); g.restore(); } else g.drawImage(oq.cv, oq.x, oq.y, oq.w, oq.h); g.globalAlpha = 1; } else if (list[i].decor) this.drawDecor(g, list[i].decor); else this.drawUnit(g, list[i]); }
   g.imageSmoothingEnabled = false;
   if (this.ultDim) { g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.drawUltDim(g); g.setTransform(s, 0, 0, s, ox, oy); }      // 2.2.5 필살기의 어둠 — 유닛 위, 이펙트 아래
   this.drawFx(g, fdt);
@@ -2717,7 +2721,7 @@ V.drawText = function (g, dt) {
   for (i = 0; i < this.pois.length; i++) {
     p = this.pois[i];
     if (!p.label) continue;
-    s = this.screenOf(p.lx != null ? p.lx : p.x, p.ly != null ? p.ly : p.y);
+    s = this.screenOf(p.lx != null ? p.lx : p.x, p.lyw != null && this.maps[0] && this.maps[0]._w3 ? p.lyw : p.ly != null ? p.ly : p.y);      // 5.0: 3D 세계에서는 입구 이름표를 명소 그림의 머리 위로 (그림을 가리지 않게)
     if (s.x < -20 || s.y < -30 || s.x > this.W + 20 || s.y > this.H + 30) continue;
     var pcol = p.state === 'lock' ? '#a7a1c2' : p.state === 'next' ? '#f6cf57' : '#efe6d0', pe = plates ? txSprite(p.label, pcol, 11, 'p', p.sub || '', p.state === 'next' ? '#fff3c4' : '#a7a1c2') : null, lw;
     if (pe) lw = pe.tw / 2 + 8; else { g.font = cvFont(11); lw = g.measureText(p.label).width / 2 + 8; }

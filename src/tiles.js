@@ -1087,6 +1087,6 @@ function townPropList(m) {
   for (var i = 0; i < want; i++) { var kd = kinds[i]; if ((kd === 'banner' && gen < 2) || (kd === 'well' && gen < 3) || (kd === 'lamp' && gen < 4) || ((kd === 'statue' || kd === 'bunting') && gen < 5)) continue; out.push({ x: spots[i][0], y: spots[i][1], kind: kd, i: i }); }
   return out;
 }
-DS.w3T = { palOf: palOf, hash: hash, shade: shade, mix: mix, TREES: TREES, PROPS: PROPS, TALLK: TALLK, townPropList: townPropList, torchAt: torchAt };
+DS.w3T = { palOf: palOf, hash: hash, shade: shade, mix: mix, TREES: TREES, PROPS: PROPS, TALLK: TALLK, townPropList: townPropList, torchAt: torchAt, lum: lum, staticLights: staticLights };
 DS.landmarkCanvas = function (icon) { var cv = document.createElement('canvas'); cv.width = 48; cv.height = 32; landmark(cv.getContext('2d'), icon, 0, 0); return cv; };
 })();

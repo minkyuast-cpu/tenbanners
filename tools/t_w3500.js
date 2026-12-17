@@ -30,6 +30,40 @@ module.exports = async (page, shot, L) => {
     const o = { spring: avg(0), autumn: avg(2), winter: avg(3) }; DS.w3Flush(); return o;
   });
   A(c.autumn[0] > c.spring[0] + 8 && c.winter[2] > c.spring[2] + 25, 'seasons recolour the 3D map: autumn is warmer, winter is frosted (' + JSON.stringify(c) + ')');
+  // 검토 뒤 손본 것들: 실내 지도의 횃불 빛 · 하늘 · 다리 · 이름표 자리 · 키 큰 것의 가림 · 낱칸 민가
+  c = await ev(() => {
+    const scnMap = (id) => { const s = DS.scn(id), b = DS.buildScenario(s, 3, 'mag'); return { rows: b.map, theme: b.theme || s.theme, seed: b.seed }; };
+    const px = (cv, x, y) => Array.from(cv.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data);
+    const o = {};
+    // 실내: 횃불 밑 바닥이 횃불 없는 곳보다 붉고 밝다
+    let m = scnMap(19), cv = DS.w3Paint(m, 0), S = cv.width / m.rows[0].length, lights = DS.w3T.staticLights(m).filter(l => l.torch);
+    o.torches = lights.length;
+    if (lights.length) { const l = lights[0], lit = px(cv, l.x * S, (l.y + 0.2) * S); let far = null; for (let y = 2; y < m.rows.length - 2 && !far; y++) for (let x = 2; x < m.rows[0].length - 2; x++) if (m.rows[y][x] === '_' && lights.every(q => Math.hypot(q.x - x - 0.5, q.y - y - 0.5) > 4.5)) { far = px(cv, (x + 0.5) * S, (y + 0.5) * S); break; } o.lit = lit; o.far = far; }
+    // 하늘: 빈 곳이 검지 않고 하늘빛
+    m = scnMap(17); cv = DS.w3Paint(m, 0); S = cv.width / m.rows[0].length; o.sky = null;
+    for (let y = 0; y < m.rows.length && !o.sky; y++) for (let x = 0; x < m.rows[0].length; x++) if (DS.TILE_CH[m.rows[y][x]] === 'void' && (y === 0 || DS.TILE_CH[m.rows[y - 1][x]] === 'void')) { o.sky = px(cv, (x + 0.5) * S, (y + 0.5) * S); break; }
+    // 다리: 다리 그림 없이도(손으로 그린다) 다리 칸이 나무빛
+    m = scnMap(8); cv = DS.w3Paint(m, 0); S = cv.width / m.rows[0].length; o.bridge = null; o.brNeed = DS.w3Miss(m).length;
+    for (let y = 0; y < m.rows.length && !o.bridge; y++) for (let x = 0; x < m.rows[0].length; x++) if (DS.TILE_CH[m.rows[y][x]] === 'bridge') { o.bridge = px(cv, (x + 0.5) * S, (y + 0.5) * S); break; }
+    o.brArt = (DS.BLN || []).filter(n => /bridge/.test(n)).length;
+    // 낱칸 민가: 민가 칸마다 무언가 그려져 있다 (맨땅 빛이 아니다)
+    m = scnMap(1); cv = DS.w3Paint(m, 0); S = cv.width / m.rows[0].length; o.house = 0; o.bare = 0;
+    const g0 = px(cv, 4, 4);
+    for (let y = 0; y < m.rows.length; y++) for (let x = 0; x < m.rows[0].length; x++) if (m.rows[y][x] === 'H') { o.house++; const p = px(cv, (x + 0.5) * S, (y + 0.45) * S); if (Math.abs(p[0] - g0[0]) + Math.abs(p[1] - g0[1]) + Math.abs(p[2] - g0[2]) < 40 && p[1] > p[0] + 20) o.bare++; }
+    // 이름표: 명소가 있는 입구는 이름표가 예전(−2.9칸)보다 위로
+    o.ly = DS.w3LmLy({ icon: 'fort', y: 15 }); o.lyNone = DS.w3LmLy({ icon: 'nope', y: 15 });
+    // 키 큰 것: 숲 칸을 물으면 그림자 뺀 그림이 온다, 평지는 없다
+    m = DS.buildZone('dawn'); cv = DS.w3Paint(m, 0); let ft = null, pl = null;
+    for (let y = 0; y < m.rows.length && !(ft && pl); y++) for (let x = 0; x < m.rows[0].length; x++) { const k = DS.TILE_CH[m.rows[y][x]]; if (k === 'forest' && !ft) ft = [x, y]; if (k === 'plain' && !pl) pl = [x, y]; }
+    const ta = DS.w3TallAt(cv, ft[0], ft[1]); o.tall = !!(ta && ta.cv && ta.w > 0); o.tallPlain = !!DS.w3TallAt(cv, pl[0], pl[1]);
+    DS.w3Flush(); return o;
+  });
+  A(c.torches > 0 && c.lit && c.far && c.lit[0] > c.far[0] + 12 && c.lit[0] - c.lit[2] > c.far[0] - c.far[2], 'indoor maps have torches and the floor under a torch is warmer and brighter (' + JSON.stringify([c.torches, c.lit, c.far]) + ')');
+  A(c.sky && c.sky[2] > 150 && c.sky[2] > c.sky[0] + 30, 'the void on the sky map is sky, not black (' + JSON.stringify(c.sky) + ')');
+  A(c.bridge && c.bridge[0] > c.bridge[2] + 40 && c.brNeed === 0 && c.brArt === 0, 'bridges are drawn as wooden decks with no bridge sprite needed (' + JSON.stringify([c.bridge, c.brNeed, c.brArt]) + ')');
+  A(c.house > 0 && c.bare === 0, 'every house tile on a battle map shows a building, no bare ground (' + c.house + ' tiles, bare ' + c.bare + ')');
+  A(c.ly < 15 - 2.9 && c.lyNone === null, 'a gate with a landmark gets its label above the landmark (' + c.ly + ')');
+  A(c.tall && !c.tallPlain, 'tall things (trees) can be drawn over a unit standing behind them, plain ground has none');
   // ③ 들판과 싸움터의 화면
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.enterZone('dawn'); }); await L.sleep(2200);
   c = await info();
