@@ -8141,13 +8141,13 @@ html.lux body #app#app .facts dd.gwins .wsn { color: #f3e9c8; }
    · 숫자 · 딱지에 쓰던 픽셀 글꼴을 본문 글꼴로 (3D 그림 옆에서 픽셀 글자가 거칠어 보였다). 숫자는 폭이 같은 숫자로.
    · 누빔은 창 바탕에만 깐다. 카드 · 단추 · 아래 줄은 민판 (무늬 위에 무늬가 겹치지 않게). */
 html.lux { --f-num: "TB Body B", "TB Sans", Pretendard, system-ui, sans-serif; }
-html.lux body #app#app { font-variant-numeric: tabular-nums; }
+/* 글꼴에 없는 기호(▸ 같은)는 픽셀 글꼴 대신 기기의 글꼴로 */
+html.lux.lookB:root { --f-11: "TB Body B", system-ui, sans-serif; --f-9: "TB Body B", system-ui, sans-serif; --f-14: "TB Body B", system-ui, sans-serif; --f-title: "TB Title B", "TB Body B", system-ui, sans-serif; }
 html.lux.lookB:root { --a-grain: none; --k-grain: none; }
 /* 위 · 아래 줄의 글자: 검은 판 위라 테와 겹그림자가 필요 없다 */
 html.lux body #app#app #s-game #bot.dock :is(b, small, span, i, em), html.lux body #app#app #s-game .tbar :is(b, small, span, i, em), html.lux body #app#app #s-game .chip :is(b, small, span, i, em) { text-shadow: none; -webkit-text-stroke: 0; }
-/* 알림 딱지가 그림을 가리지 않게: 딱지는 단추 위로 조금 더 올리고 그림은 내린다 */
-html.lux body #app#app #s-game #bot.dock .twt .twtb { top: -9px; }
-html.lux body #app#app #s-game #bot.dock .twt.hot .sock { margin-top: 3px; }
+/* 알림 딱지가 붙은 단추: 그림을 한 점만 내린다 (이름 줄은 옆 단추와 나란히) */
+html.lux body #app#app #s-game #bot.dock .twt.hot .sock { margin-top: -2px; }
 /* 창 이름표: 박음질 점과 안쪽 겹줄을 덜고, 검은 판에 금빛 실선 한 줄만 */
-html.lux body #app#app .ov:not(.story) .sh h3 { background: linear-gradient(180deg, #1c1c20 0%, #0b0b0d 100%); box-shadow: 0 0 0 1px rgba(203, 182, 130, .55), 0 4px 10px rgba(0, 0, 0, .45); letter-spacing: .08em; }
+html.lux body #app#app .ov:not(.story) .sh h3 { background: linear-gradient(180deg, #1c1c20 0%, #0b0b0d 100%); box-shadow: 0 0 0 1px rgba(203, 182, 130, .55), 0 4px 10px rgba(0, 0, 0, .45); }
 html.lux body #app#app .ov:not(.story) .sh h3::before { border-top-color: transparent; border-bottom-color: transparent; }

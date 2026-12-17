@@ -3105,9 +3105,9 @@ DS.iconGrade = function (kind, id) {
 var BL3_ITEM = { herb: 'ic-herb', mana: 'ic-it-mana', endo: 'ic-it-endo', camp: 'ic-it-camp', smoke: 'ic-it-smoke', drum: 'ic-it-drum', hush: 'ic-it-hush', flag: 'ic-it-flag', salve: 'ic-it-salve', horn: 'ic-it-horn', ward: 'ic-it-ward', firepot: 'ic-it-firepot' };
 function bl3Of(kind, id) {
   var n = kind === 'item' ? BL3_ITEM[id] : kind === 'misc' && id === 'ticket' ? 'ic-ticket' : kind === 'misc' && id === 'gold' ? 'ic-coin' : '';
-  if (kind === 'gear') {      // 4.5.0 장비: 계열마다 한 모델, 빛깔은 재질 단계(iron … gold) 또는 그 전설의 색 (tools/blender/gear_*.py · gear_look.py)
+  if (kind === 'gear') {      // 4.5.0 장비: 계열마다 한 모델, 빛깔은 재질 단계(iron · steel · gild · star) (tools/blender/gear_*.py · gear_look.py)
     var g = DS.gear && DS.gear(id), lk = g ? legKey(g) : '';
-    if (g && ICON.gear[g.cat]) n = 'gr-' + g.cat + '-' + (lk ? 'l-' + ICON.leg[lk][1] : gearBand(g));
+    if (g && ICON.gear[g.cat] && !lk) n = 'gr-' + g.cat + '-' + gearBand(g);      // 전설은 저마다 제 그림이 있어 그대로 둔다 (한 모델에 빛깔만 바꾸면 서로 구분이 안 된다)
   }
   return n && DS.blHas && DS.blHas(n) ? n : '';
 }

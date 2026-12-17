@@ -79,6 +79,6 @@ module.exports = async (page, shot, L) => {
     ids.forEach(id => { let g = null; try { g = DS.gear(id); } catch (x) { g = null; } if (!g) return; const k = g.cat + '|' + (g.uniq ? g.line : g.mat || 1); if (seen[k]) return; seen[k] = 1; if (g.uniq) out.uniq++; d.innerHTML = DS.iconHtml('gear', id, { size: 56 }); const e = d.firstElementChild; out.n++; if (/image\/webp/.test(getComputedStyle(e).backgroundImage)) out.webp++; else if (out.miss.length < 6) out.miss.push(id); });
     d.remove(); return out;
   });
-  A(c.n >= 40 && c.uniq >= 20 && c.webp === c.n, '4.5.0: every gear icon is a render (' + JSON.stringify(c) + ')');
+  A(c.n >= 40 && c.uniq >= 20 && c.webp === c.n - c.uniq, '4.5.0: every plain gear icon is a render and every legend keeps its own art (' + JSON.stringify(c) + ')');
   console.log('bl440 done');
 };
