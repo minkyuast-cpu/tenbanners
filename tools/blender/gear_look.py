@@ -51,10 +51,10 @@ def look(v):
         L.metal = B.steel(0.26); L.metal_d = _col('metal_d', (0.3, 0.31, 0.35, 1), True, 0.36); L.trim = B.steel(0.3)
         L.cloth = _col('cloth', lin('#cdd5e3'), False, 0.7); L.cloth_d = _col('cloth_d', lin('#8f9ab3'), False, 0.75); L.gem = B.steel(0.2)
     elif v == 'gild':
-        L.metal = B.steel(0.22); L.metal_d = _col('metal_d', (0.34, 0.35, 0.4, 1), True, 0.34); L.trim = B.gold(0.24)
+        L.metal = _col('metal', (0.82, 0.74, 0.56, 1), True, 0.22); L.metal_d = _col('metal_d', (0.42, 0.36, 0.26, 1), True, 0.34); L.trim = B.gold(0.22, (0.9, 0.62, 0.2, 1))      # 금 테 단계: 강철과 한눈에 갈리게 몸통도 따뜻한 빛
         L.cloth = _col('cloth', lin('#e6e0d0'), False, 0.65); L.cloth_d = _col('cloth_d', lin('#b9ae96'), False, 0.7); L.gem = B.gold(0.2)
     elif v == 'star':
-        L.metal = _col('metal', lin('#c9b8ff'), True, 0.2); L.metal_d = _col('metal_d', lin('#7446ad'), True, 0.3); L.trim = B.gold(0.22)
+        L.metal = _col('metal', lin('#a584ff'), True, 0.2); L.metal_d = _col('metal_d', lin('#5a2fa8'), True, 0.3); L.trim = B.gold(0.22)      # 별빛 단계: 짙은 보랏빛
         L.cloth = _col('cloth', lin('#b181e6'), False, 0.6); L.cloth_d = _col('cloth_d', lin('#7446ad'), False, 0.65); L.gem = B.emit(lin('#c9a8ff'), 0.9)
     elif v == 'gold':
         L.metal = B.gold(0.2, (0.86, 0.62, 0.24, 1)); L.metal_d = B.gold(0.32, (0.55, 0.36, 0.12, 1)); L.trim = B.gold_hi(0.2)
