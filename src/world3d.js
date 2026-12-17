@@ -7,11 +7,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var TT = null;      // tiles.js 의 도우미 (DS.w3T)
+if (globalThis.__W3_OFF) DS.W3 = false;      // 시험용 스위치: 옛 지도 그리기를 검사하는 시험은 page.addInitScript 로 이것을 켠다
 function mk(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 // 그 땅의 맨바닥 무늬
 var GROUND = { grass: 'grass', meadow: 'grass', lake: 'grass', highland: 'grass', ruins: 'grass', jungle: 'grass', sky: 'grass', coast: 'sand', isle: 'sand', desert: 'sand', canyon: 'sand', tomb: 'sand',
   moon: 'rock', war: 'dirt', swamp: 'mud', styx: 'mud', nether: 'rock', palace: 'cobble', lava: 'rock', blood: 'dirt', volcano: 'rock', rot: 'mud', plague: 'dirt', snow: 'snow' };
-var TEX = ['grass', 'dirt', 'sand', 'cobble', 'rock', 'snow', 'mud', 'planks', 'lava', 'water', 'water2'];
+var TEX = ['grass', 'dirt', 'sand', 'cobble', 'rock', 'snow', 'mud', 'water', 'water2'];
 // 평지의 잔소품 → 조각 이름 (없는 것은 그리지 않는다: 금 · 물결 무늬 같은 바닥 자국)
 var DECO = { flower: ['flower0', 'flower1'], pebble: ['pebble'], bone: ['bone', 'bonepile'], tuft: ['tuft'], bush: ['bush'], rock: ['rock0', 'rock1'], heather: ['heather'], reed: ['reed'], shell: ['shell'], star: ['star'], drift: ['drift'],
   cactus: ['cactus'], skull: ['skull'], drybush: ['drybush'], grave: ['grave'], twig: ['twig'], mush: ['mush'], puddle: ['puddle'], crystal: ['crystal'], rune: ['rune'], stump: ['stump'], ashpile: ['ashpile'], embers: ['embers'],
@@ -92,7 +93,22 @@ function sprite(base, col) {
   }
   sprN++; return (sprC[key] = c);
 }
-DS.w3Flush = function () { texC = {}; sprC = {}; sprN = 0; };
+// 가림 겹: 큰 조각(건물 · 명소)의 땅 그림자를 뺀 그림과 몸통의 범위 [x0, y0, x1, y1] (0~1). 화면이 그 뒤에 선 유닛 위에 반투명으로 다시 그린다
+var occC = {};
+function solid(base, col) {
+  var key = base + '|' + (col || ''), o = occC[key]; if (o !== undefined) return o;
+  var sp = sprite(base, col); if (!sp) return (occC[key] = null);
+  var w = sp.width, h = sp.height, c = mk(w, h), g = c.getContext('2d'); g.drawImage(sp, 0, 0);
+  var x0 = w, y0 = h, x1 = 0, y1 = 0;
+  try {
+    var id = g.getImageData(0, 0, w, h), d = id.data, i, x, y;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = (y * w + x) * 4; if (d[i + 3] < 250 && Math.max(d[i], d[i + 1], d[i + 2]) < 46) d[i + 3] = 0; else if (d[i + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    g.putImageData(id, 0, 0);
+  } catch (e) { return (occC[key] = null); }
+  if (x1 <= x0) return (occC[key] = null);
+  return (occC[key] = { cv: c, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] });
+}
+DS.w3Flush = function () { texC = {}; sprC = {}; sprN = 0; occC = {}; };
 
 // ── 가면: 그 지형의 칸들을 모서리가 둥근 덩이로 (낮은 해상도로 그려 부드럽게 늘린다) ──
 function maskOf(w, h, S, is, grow, round) {
@@ -164,7 +180,17 @@ DS.w3Paint = function (m, frame) {
   // ④ 용암 · 빈 곳
   if (has0.lava) {
     layer(g, W, H, maskOf(w, h, S, isK('lava'), 0.14, 0.5), '#2a0f0a', 0.7, tmp);
-    layer(g, W, H, maskOf(w, h, S, isK('lava'), 0.03, 0.42), pat(texRaw('lava', P)), 1, tmp);
+    // 용암은 무늬를 이어 붙이지 않고 지도 전체에 한 번 그린다 (같은 무늬가 줄지어 보이지 않게): 끓는 바탕 · 밝은 얼룩 · 크고 작은 검은 껍질
+    var lv = mk(W, H), lg = lv.getContext('2d'), li, lx, ly, lr, lgr, ln = Math.round(w * h * 1.3);
+    lg.fillStyle = '#cf3d18'; lg.fillRect(0, 0, W, H);
+    for (li = 0; li < ln; li++) { if (K(Math.floor((lx = hash(li, 1, sd + 31) * W) / S), Math.floor((ly = hash(li, 2, sd + 37) * H) / S)) !== 'lava') continue; lr = (0.5 + hash(li, 3, sd + 41) * 0.9) * S; lgr = lg.createRadialGradient(lx, ly, 0, lx, ly, lr); lgr.addColorStop(0, 'rgba(255,196,84,.62)'); lgr.addColorStop(0.5, 'rgba(255,128,36,.3)'); lgr.addColorStop(1, 'rgba(255,90,20,0)'); lg.fillStyle = lgr; lg.fillRect(lx - lr, ly - lr, lr * 2, lr * 2); }
+    for (li = 0; li < ln * 1.5; li++) {
+      lx = hash(li, 5, sd + 43) * W; ly = hash(li, 6, sd + 47) * H; if (K(Math.floor(lx / S), Math.floor(ly / S)) !== 'lava') continue;
+      var q0 = hash(li, 7, sd + 53); lr = (0.12 + q0 * q0 * 0.34) * S; var nv = 5 + Math.floor(hash(li, 8, sd + 59) * 4), a0 = hash(li, 9, sd + 61) * 6.28, vi;
+      lg.beginPath(); for (vi = 0; vi < nv; vi++) { var va = a0 + vi * 6.2832 / nv, vr = lr * (0.72 + hash(li, 10 + vi, sd + 67) * 0.5); if (vi) lg.lineTo(lx + Math.cos(va) * vr * 1.15, ly + Math.sin(va) * vr * 0.85); else lg.moveTo(lx + Math.cos(va) * vr * 1.15, ly + Math.sin(va) * vr * 0.85); } lg.closePath();
+      lg.fillStyle = q0 > 0.8 ? 'rgba(70,24,16,.9)' : 'rgba(34,15,13,.93)'; lg.fill(); lg.lineWidth = Math.max(1, S / 40); lg.strokeStyle = 'rgba(255,150,60,.35)'; lg.stroke();
+    }
+    layer(g, W, H, maskOf(w, h, S, isK('lava'), 0.03, 0.42), lg.createPattern(lv, 'no-repeat'), 1, tmp);
   }
   if (has0['void']) layer(g, W, H, maskOf(w, h, S, isK('void'), 0.02, 0.1), '#07060c', 1, tmp);
   // 칸 눈금: 걸을 수 있는 땅의 모서리마다 옅은 점 (자리를 가늠하게)
@@ -186,9 +212,9 @@ DS.w3Paint = function (m, frame) {
   }
   // ⑥ 조각: 위에서 아래로 (아래 칸의 것이 위 칸의 것을 덮는다)
   var items = [];
-  function put(base, col, cx, cy, tiles, oy, sc, flip, sy) {      // cx, cy = 발밑 자리(칸 단위) · tiles = 그림의 가로 칸 수 · oy = 원점의 세로 자리 · sy = 세로로 늘리는 배수
+  function put(base, col, cx, cy, tiles, oy, sc, flip, sy, front) {      // cx, cy = 발밑 자리(칸 단위) · tiles = 그림의 가로 칸 수 · oy = 원점의 세로 자리 · sy = 세로로 늘리는 배수 · front = 이 줄부터는 앞에 선 것 (가림 겹)
     var sp = sprite(base, col); if (!sp) return;
-    items.push({ y: cy, sp: sp, cx: cx, cy: cy, tiles: tiles * (sc || 1), oy: oy, flip: !!flip, sy: sy || 1 });
+    items.push({ y: cy, sp: sp, cx: cx, cy: cy, tiles: tiles * (sc || 1), oy: oy, flip: !!flip, sy: sy || 1, base: base, col: col, front: front });
   }
   var trees = TT.TREES[th] || TT.TREES.grass, pl = T.winter ? TT.PROPS.snow : TT.PROPS[th];
   for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
@@ -208,10 +234,10 @@ DS.w3Paint = function (m, frame) {
   }
   // 시나리오 지도의 민가 (H 칸 2×2 덩이)
   if (!m.pois) for (y = 0; y < h - 1; y++) for (x = 0; x < w - 1; x++)
-    if (m.rows[y][x] === 'H' && m.rows[y][x + 1] === 'H' && m.rows[y + 1][x] === 'H' && (x === 0 || m.rows[y][x - 1] !== 'H') && (y === 0 || m.rows[y - 1][x] !== 'H')) put('cottage' + ((x * 3 + y * 5 + (m.seed || 0)) % 3), null, x + 1, y + 1.05, 4, 0.72, 1, false);
+    if (m.rows[y][x] === 'H' && m.rows[y][x + 1] === 'H' && m.rows[y + 1][x] === 'H' && (x === 0 || m.rows[y][x - 1] !== 'H') && (y === 0 || m.rows[y - 1][x] !== 'H')) put('cottage' + ((x * 3 + y * 5 + (m.seed || 0)) % 3), null, x + 1, y + 1.05, 4, 0.72, 1, false, 1, y + 1.5);
   (m.pois || []).forEach(function (p) {
-    if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, 1, false);
-    if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) put('lm-' + p.icon, p.icon === 'oasis' ? T.sand : p.icon === 'pyramid' ? T.sandD : T.rock, p.x + 0.5, p.y - 0.9, 4, 0.72, 0.94, false);
+    if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, 1, false, 1, p.by + 1.5);
+    if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) put('lm-' + p.icon, p.icon === 'oasis' ? T.sand : p.icon === 'pyramid' ? T.sandD : T.rock, p.x + 0.5, p.y - 0.9, 4, 0.72, 0.94, false, 1, p.y - 0.5);
   });
   if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) TT.townPropList(m).forEach(function (q) { if (PROP[q.kind]) put(PROP[q.kind], null, q.x + 0.5, q.y + 0.62, 2, 0.78, 1, false); });
   items.sort(function (a, b) { return a.y - b.y; });
@@ -219,7 +245,15 @@ DS.w3Paint = function (m, frame) {
     var it = items[i], dw = it.tiles * S, dh = dw * it.sp.height / it.sp.width * it.sy, dx = it.cx * S - dw / 2, dy = it.cy * S - dh * it.oy;
     if (it.flip) { g.save(); g.translate(it.cx * S * 2, 0); g.scale(-1, 1); g.drawImage(it.sp, dx, dy, dw, dh); g.restore(); } else g.drawImage(it.sp, dx, dy, dw, dh);
   }
-  cv._w3 = 1;
+  // 가림 겹 목록 (지도 단위: 한 칸 = 16): 화면이 유닛을 그릴 때, 그 뒤에 선 유닛 위에 반투명으로 다시 그린다
+  var occ = [];
+  for (i = 0; i < items.length; i++) {
+    var io = items[i]; if (io.front == null) continue;
+    var so = solid(io.base, io.col); if (!so) continue;
+    var ow = io.tiles * 16, oh = ow * io.sp.height / io.sp.width * io.sy, ox = io.cx * 16 - ow / 2, oyy = io.cy * 16 - oh * io.oy;
+    occ.push({ cv: so.cv, x: ox, y: oyy, w: ow, h: oh, front: io.front, bx0: ox + ow * so.box[0], by0: oyy + oh * so.box[1], bx1: ox + ow * so.box[2], by1: oyy + oh * so.box[3] });
+  }
+  cv._w3 = 1; cv._w3occ = occ;
   return cv;
 };
 // 세계 그림은 처음에 한가할 때 미리 읽어 둔다 (지도를 구울 때 기다리지 않게)

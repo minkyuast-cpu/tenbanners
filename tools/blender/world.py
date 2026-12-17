@@ -119,33 +119,19 @@ def tx_planks():
     B.cam_ortho(1.0, 90, 0, (0.5, 0.5, 0)); B.render(OUT + '/tx_planks.png')
 
 def tx_lava():
-    B.reset(TX, 64, transparent=False); B.world((0.1, 0.05, 0.03, 1), 0.5); sun(1.2); 
-    bpy.ops.mesh.primitive_plane_add(size=3.4, location=(0.5, 0.5, -0.012)); o = bpy.context.object; B.put(o, B.emit((1.0, 0.2, 0.02, 1), 1.5))
-    n = 5; r = random.Random(13); jit = {}
-    def J(i, k):
-        key = (i % n, k % n)
-        if key not in jit: jit[key] = (r.random() - 0.5, r.random() - 0.5, r.random())
-        return jit[key]
-    crust = B.mat('crust', (0.07, 0.035, 0.03, 1), 0.0, 0.8)
-    for i in range(-2, n + 2):
-        for k in range(-2, n + 2):
-            jx, jy, q = J(i, k); cx = (i + 0.5 + jx * 0.5) / n; cy = (k + 0.5 + jy * 0.5) / n
-            bpy.ops.mesh.primitive_cylinder_add(vertices=5 + int(q * 3), radius=(0.5 + q * 0.14) / n, depth=0.03, location=(cx, cy, 0), rotation=(0, 0, q * 6)); o = bpy.context.object; B.bevel(o, 0.008, 2); B.put(o, crust, False)
+    """용암: 붉게 끓는 바탕 위에 크고 작은 검은 껍질이 드문드문 떠 있다 (고른 무늬로 보이지 않게 크기와 빈자리를 섞는다)"""
+    B.reset(TX, 64, transparent=False); B.world((0.1, 0.05, 0.03, 1), 0.5); sun(1.0)
+    bpy.ops.mesh.primitive_plane_add(size=3.4, location=(0.5, 0.5, -0.012)); o = bpy.context.object
+    m = bpy.data.materials.new('lava'); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
+    bs.inputs['Base Color'].default_value = (1.0, 0.22, 0.02, 1); bs.inputs['Emission Color'].default_value = (1.0, 0.24, 0.03, 1); bs.inputs['Emission Strength'].default_value = 1.25
+    o.data.materials.append(m)
+    crust = B.mat('crust', (0.075, 0.04, 0.035, 1), 0.0, 0.85); hot = B.mat('hot', (0.3, 0.07, 0.03, 1), 0.0, 0.7)
+    def plate(x, y, r):
+        q = r.random(); rad = 0.035 + q * q * 0.11
+        bpy.ops.mesh.primitive_cylinder_add(vertices=5 + int(r.random() * 4), radius=rad, depth=0.028, location=(x, y, 0), rotation=(0, 0, r.random() * 6)); p = bpy.context.object
+        p.scale = (1 + (r.random() - 0.5) * 0.5, 1 + (r.random() - 0.5) * 0.4, 1); B.bevel(p, 0.007, 2); B.put(p, crust if r.random() > 0.2 else hot, False)
+    tiled(plate, 58, 41)
     B.cam_ortho(1.0, 90, 0, (0.5, 0.5, 0)); B.render(OUT + '/tx_lava.png')
-
-def tx_water(name='tx_water', ph=0.0):
-    B.reset(TX, 64, transparent=False); B.world((0.5, 0.5, 0.5, 1), 0.9); sun(2.2, 58, -38, 30)
-    N = 160; bm = bmesh.new(); vs = {}
-    def h(x, y):
-        t = 2 * math.pi
-        return 0.006 * (math.sin(t * (2 * x + y) + ph) + math.sin(t * (x - 3 * y) + 1.3 + ph * 1.3) * 0.8 + math.sin(t * (4 * x + 3 * y) + 2.1 - ph) * 0.45 + math.sin(t * (5 * y - 2 * x) + 0.4 + ph * 0.7) * 0.35)
-    for i in range(N + 1):
-        for j in range(N + 1):
-            x = -1 + 3 * i / N; y = -1 + 3 * j / N; vs[(i, j)] = bm.verts.new((x, y, h(x, y)))
-    for i in range(N):
-        for j in range(N): bm.faces.new((vs[(i, j)], vs[(i + 1, j)], vs[(i + 1, j + 1)], vs[(i, j + 1)]))
-    me = bpy.data.meshes.new('w'); bm.to_mesh(me); bm.free(); o = B.obj('w', me); B.put(o, B.mat('w', (0.5, 0.5, 0.5, 1), 0.0, 0.18, Coat_Weight=1.0, Coat_Roughness=0.05))
-    B.cam_ortho(1.0, 90, 0, (0.5, 0.5, 0)); B.render(OUT + '/' + name + '.png')
 
 # ── 지형 조각 시험: 공용 틀(world_lib)로 ──
 import world_lib as W

@@ -53,8 +53,8 @@ for f in sorted(os.listdir(SRC)):      # 아이콘(ic_*.png)은 112px, 큰 장�
     n = f[:-4]
     if f.startswith('ic_') and f.endswith('.png') and n != 'ic_shop_armor': add(n, icon, f, 160, 0.02, 86)      # 갑옷 가게 아이콘은 쓰는 곳이 없다. 4.5.0: 112 → 160px (3배 화면의 52px 칸까지 또렷하게)
     elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 720 if n == 'set_laurel' else 320, 0.02, 82)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다. 4.5.0: 월계관 512 · 봉투 320px
-    elif f.startswith('tx_') and f.endswith('.png'): add(n, plain, f, 256, 84)      # 5.0 땅 무늬 (4칸 × 4칸)
-    elif f.startswith('sp_') and f.endswith('.png') and (f.endswith('_b.png') or f.endswith('_t.png')): add(n, world, f)      # 5.0 세계 조각: 틀을 자르지 않는다 (원점 자리가 정해져 있다)
+    elif f.startswith('tx_') and f.endswith('.png') and n not in ('tx_lava', 'tx_planks'): add(n, plain, f, 256, 84)      # 5.0 땅 무늬 (4칸 × 4칸)
+    elif f.startswith('sp_') and f.endswith('.png') and (f.endswith('_b.png') or f.endswith('_t.png')) and n.rsplit('_', 1)[0] not in ('sp_cottage', 'sp_tree', 'sp_fence_h', 'sp_fence_v'): add(n, world, f)      # 5.0 세계 조각: 틀을 자르지 않는다 (원점 자리가 정해져 있다)
     elif f.startswith('gr_') and f.endswith('.png') and n.split('_')[-1] in ('iron', 'steel', 'gild', 'star') and '_l_' not in n: add(n, icon, f, 144, 0.03, 82)      # 4.5.0 장비 아이콘 (113장이라 조금 작게: 3배 화면의 42px 칸까지 또렷)
 add('sc_moon', icon, 'sc_moon.png', 320, 0.0, 90)
 add('sc_castle', icon, 'sc_castle.png', 340, 0.0, 86, False)

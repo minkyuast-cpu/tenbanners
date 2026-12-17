@@ -1056,10 +1056,18 @@ V.frame = function (dt, evs) {
   var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
   for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
+  // 5.0: 건물 · 명소 뒤에 선 유닛은 그 건물에 가려진다 (지붕 위에 선 것처럼 보이지 않게). 다만 아주 가리지는 않고 비쳐 보이게 반투명으로 덮는다
+  var occL = mp0 && mp0._w3occ, on0 = list.length;
+  if (occL && occL.length) for (var oi = 0; oi < occL.length; oi++) {
+    var oc = occL[oi], hit = false;
+    if (oc.bx1 < this.cam.x - 8 || oc.bx0 > this.cam.x + vw + 8 || oc.by1 < this.cam.y - 8 || oc.by0 > this.cam.y + vh + 8) continue;
+    for (var oj = 0; oj < on0 && !hit; oj++) { var ou = list[oj], ux = ou.x * 16, uy = ou.y * 16; if (ou.y < oc.front && ux + 14 > oc.bx0 && ux + 2 < oc.bx1 && uy + 15 > oc.by0 && uy - 8 < oc.by1) hit = true; }
+    if (hit) list.push({ occ: oc, y: oc.front - 0.01, x: -1 });
+  }
   list.sort(function (a, b) { return (a.u && a.u.fh > 1 ? a.y + (a.u.fh - 1) / 2 : a.y) - (b.u && b.u.fh > 1 ? b.y + (b.u.fh - 1) / 2 : b.y) || a.x - b.x; });      // 2.3.0: 큰 몸은 맨 아랫줄로 줄 선다
   if (DS.TOON !== false) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // r13 toon: 카툰 그림(4배 굽기)은 매끈하게 줄여 그린다 — 지도·글자·점 효과는 그대로 픽셀
   if (this.cer) for (var cid0 in this.cer) { this.drawCer(g, false); break; }      // r16 fx: 오름 연출의 기둥·고리는 유닛 밑에
-  for (i = 0; i < list.length; i++) { if (list[i].decor) this.drawDecor(g, list[i].decor); else this.drawUnit(g, list[i]); }
+  for (i = 0; i < list.length; i++) { if (list[i].occ) { g.globalAlpha = 0.66; g.drawImage(list[i].occ.cv, list[i].occ.x, list[i].occ.y, list[i].occ.w, list[i].occ.h); g.globalAlpha = 1; } else if (list[i].decor) this.drawDecor(g, list[i].decor); else this.drawUnit(g, list[i]); }
   g.imageSmoothingEnabled = false;
   if (this.ultDim) { g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.drawUltDim(g); g.setTransform(s, 0, 0, s, ox, oy); }      // 2.2.5 필살기의 어둠 — 유닛 위, 이펙트 아래
   this.drawFx(g, fdt);

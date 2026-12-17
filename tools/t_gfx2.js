@@ -3,6 +3,7 @@
 //   H=844 OUT=<폴더> PAGE=$PWD/../dist/test.html node tools/shot.js tools/t_gfx2.js
 'use strict';
 module.exports = async function (page, shot, L) {
+  await page.addInitScript(() => { globalThis.__W3_OFF = 1; }); await page.evaluate(() => { DS.W3 = false; if (DS.luxViewFlush) DS.luxViewFlush(); });      // 5.0: 이 시험은 옛 픽셀 지도 그리기를 본다 (3D 세계는 t_w3500 이 본다)
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   await L.newGame(page, { cls: 'inf', name: '빛깔' });
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.opt.fxq = ''; });

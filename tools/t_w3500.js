@@ -24,6 +24,12 @@ module.exports = async (page, shot, L) => {
     return out;
   });
   A(c.zones >= 13 && c.scns === 30 && !c.miss.length && !c.err.length && !c.big.length && !c.changed.length, 'all ' + c.zones + ' zones and ' + c.scns + ' scenario maps bake in 3D with no missing art, no error, bounded size, tiles untouched (' + JSON.stringify([c.miss, c.err, c.big, c.changed]) + ')');
+  // 계절: 가을 풀밭은 봄보다 누렇고(붉은 기가 는다), 겨울 풀밭은 서리로 밝다 (그 땅의 빛깔로 물들이므로 계절도 따라온다)
+  c = await ev(() => {
+    const avg = (se) => { const m = DS.buildZone('haemil'); m.season = se; const cv = DS.w3Paint(m, 0), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 64) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; } return [Math.round(r / n), Math.round(gg / n), Math.round(b / n)]; };
+    const o = { spring: avg(0), autumn: avg(2), winter: avg(3) }; DS.w3Flush(); return o;
+  });
+  A(c.autumn[0] > c.spring[0] + 8 && c.winter[2] > c.spring[2] + 25, 'seasons recolour the 3D map: autumn is warmer, winter is frosted (' + JSON.stringify(c) + ')');
   // ③ 들판과 싸움터의 화면
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.enterZone('dawn'); }); await L.sleep(2200);
   c = await info();

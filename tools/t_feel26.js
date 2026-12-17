@@ -9,6 +9,7 @@
 // ⑦ 소리: 혼인 · 출생 · 이별 소리와 애도 곡이 있다 · 연출 중 배경음 낮춤 손잡이
 'use strict';
 module.exports = async function (page, shot, L, env) {
+  await page.addInitScript(() => { globalThis.__W3_OFF = 1; }); await page.evaluate(() => { DS.W3 = false; if (DS.luxViewFlush) DS.luxViewFlush(); });      // 5.0: 이 시험은 옛 픽셀 지도 그리기를 본다 (3D 세계는 t_w3500 이 본다)
   const ev = (fn, arg) => page.evaluate(fn, arg), A = L.assert, sleep = L.sleep;
   await L.newGame(page, { cls: 'inf', name: '새벽' });
   await L.closeAll(page);
