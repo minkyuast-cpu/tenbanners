@@ -352,7 +352,7 @@ def set_chest(opened=False):
     done('chest_open' if opened else 'chest', True, elev=22, azim=-28, also=both)
 
 def set_laurel():
-    B.reset(RS, 128); B.rig()
+    B.reset(880, 128); B.rig()      # 4.5.0: 결과 창에서 268px 로 크게 보이므로 880px 로 렌더
     g = B.gold(0.3, (0.76, 0.52, 0.18, 1)); gh = B.gold(0.27, (0.84, 0.6, 0.21, 1))                # 깎인 면이 하얗게 뜨지 않게 조금 거친 금
     R0 = 1.0
     for side in (-1, 1):

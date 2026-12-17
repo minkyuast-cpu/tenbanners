@@ -10,6 +10,10 @@ var DIG = {
 };
 function drawNum(g, str, cx, cy, s, col, out, ow) {
   var w = str.length * 4 * s - s, x0 = cx - w / 2, i, j; ow = ow || 0.5;      // r8: ow = 외곽선 두께(글자 칸의 배수). 붉은 땅의 아군 피해 숫자는 1
+  if (DS.LUX && DS.ART !== 'pixel' && DS.numSmooth !== false) {      // 4.5.0: 고급 차림에서는 피해 숫자도 화면과 같은 매끈한 글꼴 (검정 테 + 제 빛깔)
+    g.save(); g.font = '700 ' + (6.8 * s) + 'px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(1.4, s * (1 + ow)); g.strokeStyle = '#0b0b0d'; g.strokeText(str, cx, cy + 5 * s); g.fillStyle = col; g.fillText(str, cx, cy + 5 * s); g.restore(); return;
+  }
   if (DS.LUX) { out = '#0b0b0d'; if (ow < 0.75) ow = 0.75; }      // 4.1.0 고급: 검정 테를 조금 굵게 (어느 땅에서도 또렷이)
   for (var pass = 0; pass < 2; pass++) {
     g.fillStyle = pass ? col : out;
@@ -2494,7 +2498,10 @@ V.drawFx = function (g, dt) {
 };
 // 캔버스 글씨도 Galmuri 한 가족: 10px 이하는 Galmuri9 10px, 그 위는 Galmuri11 굵게 12px (설계 크기 밖으로 키우지 않는다)
 function cvSize(size) { return (size || 12) <= 10 ? 10 : 12; }
-function cvFont(size) { return cvSize(size) === 10 ? '400 10px "TB Pixel 9", "TB Pixel 11", sans-serif' : '700 12px "TB Pixel 11", "TB Pixel 9", sans-serif'; }
+function cvFont(size) {
+  if (DS.LUX) return cvSize(size) === 10 ? '600 10.5px "TB Body B", sans-serif' : '600 12.5px "TB Body B", sans-serif';      // 4.5.0: 고급 차림에서는 지도 위 글자도 화면과 같은 매끈한 글꼴 (픽셀 글꼴이 3D 그림 옆에서 거칠어 보였다)
+  return cvSize(size) === 10 ? '400 10px "TB Pixel 9", "TB Pixel 11", sans-serif' : '700 12px "TB Pixel 11", "TB Pixel 9", sans-serif';
+}
 DS.cvFont = cvFont;
 // 2.15.0 글자 판: 글자 하나(테 두른 글자 · 황동 테 두른 어두운 판)를 작은 캔버스에 한 번 그려 두고, 프레임마다 그림 한 장으로 찍는다 (열쇠 = 꼴 · 크기 · 빛깔 · 글자).
 //   꼴: 't' 테 두른 글자 · 'L' 전설 말(굵은 테) · 'p' 장소 · 출구 판(아랫줄 sub 까지 한 판에) · 'c' 기술 이름 판 · 'n' 지휘관 이름 판
@@ -3093,7 +3100,14 @@ DS.iconGrade = function (kind, id) {
 };
 // 4.4.0: 소모품의 3D 렌더 (assets/bl/ic_*.webp). 가게 · 가방의 마나초 · 기운초는 예전처럼 푸른 잎 · 누런 잎 (아래 단추는 예전처럼 병)
 var BL3_ITEM = { herb: 'ic-herb', mana: 'ic-it-mana', endo: 'ic-it-endo', camp: 'ic-it-camp', smoke: 'ic-it-smoke', drum: 'ic-it-drum', hush: 'ic-it-hush', flag: 'ic-it-flag', salve: 'ic-it-salve', horn: 'ic-it-horn', ward: 'ic-it-ward', firepot: 'ic-it-firepot' };
-function bl3Of(kind, id) { var n = kind === 'item' ? BL3_ITEM[id] : kind === 'misc' && id === 'ticket' ? 'ic-ticket' : kind === 'misc' && id === 'gold' ? 'ic-coin' : ''; return n && DS.blHas && DS.blHas(n) ? n : ''; }
+function bl3Of(kind, id) {
+  var n = kind === 'item' ? BL3_ITEM[id] : kind === 'misc' && id === 'ticket' ? 'ic-ticket' : kind === 'misc' && id === 'gold' ? 'ic-coin' : '';
+  if (kind === 'gear') {      // 4.5.0 장비: 계열마다 한 모델, 빛깔은 재질 단계(iron … gold) 또는 그 전설의 색 (tools/blender/gear_*.py · gear_look.py)
+    var g = DS.gear && DS.gear(id), lk = g ? legKey(g) : '';
+    if (g && ICON.gear[g.cat]) n = 'gr-' + g.cat + '-' + (lk ? 'l-' + ICON.leg[lk][1] : gearBand(g));
+  }
+  return n && DS.blHas && DS.blHas(n) ? n : '';
+}
 function cssClass(kind, id) {
   var key = keyOf(kind, id), cv = DS.iconCanvas(kind, id), e = cache[key];
   if (!cv || !e) return null;

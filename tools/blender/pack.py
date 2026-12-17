@@ -36,12 +36,13 @@ def plain(src, w, q=80, h=None, blur=0):
 SPEC = {}
 def add(name, fn, *a, **k): SPEC[name] = (fn, a, k)
 add('weave', overlay, 'weave.png', 48, 0.55, 0.5)
-add('quilt', overlay, 'quilt.png', 96, 0.62, 0.3, 'quilt_studs.png')
+add('quilt', overlay, 'quilt.png', 112, 0.46, 0.22, 'quilt_studs.png')
 for f in sorted(os.listdir(SRC)):      # 아이콘(ic_*.png)은 112px, 큰 장식(set_*.png)은 256px
     n = f[:-4]
-    if f.startswith('ic_') and f.endswith('.png') and n != 'ic_shop_armor': add(n, icon, f, 112, 0.02)      # 갑옷 가게 아이콘은 쓰는 곳이 없다
-    elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 256, 0.02, 86)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다
-add('sc_moon', icon, 'sc_moon.png', 256, 0.0, 90)
+    if f.startswith('ic_') and f.endswith('.png') and n != 'ic_shop_armor': add(n, icon, f, 160, 0.02, 86)      # 갑옷 가게 아이콘은 쓰는 곳이 없다. 4.5.0: 112 → 160px (3배 화면의 52px 칸까지 또렷하게)
+    elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 720 if n == 'set_laurel' else 320, 0.02, 82)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다. 4.5.0: 월계관 512 · 봉투 320px
+    elif f.startswith('gr_') and f.endswith('.png'): add(n, icon, f, 128, 0.03, 78)      # 4.5.0 장비 아이콘 (113장이라 조금 작게: 3배 화면의 42px 칸까지 또렷)
+add('sc_moon', icon, 'sc_moon.png', 320, 0.0, 90)
 add('sc_castle', icon, 'sc_castle.png', 340, 0.0, 86, False)
 add('sc_cloud', plain, 'sc_cloud.png', 384, 60, None, 2.2)
 def corner(src, flipx, flipy, S=4, q=90):

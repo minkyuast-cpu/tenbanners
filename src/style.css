@@ -8009,7 +8009,6 @@ html.lux body #app#app .btn.gold svg.ic.ic-coin { filter: drop-shadow(0 0 .6px r
 html.lux body #app#app .twrow .twic svg.ic { width: 32px; height: 32px; }
 html.lux body #app#app #s-game #bot.dock .twt .sock { width: 34px; height: 30px; margin-top: -3px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 html.lux body #app#app #s-game #bot.dock .twt .sock svg.ic { width: 27px; height: 27px; }
-html.lux body #app#app #s-game #bot.dock .twt.hot .sock { margin-top: 1px; }      /* 알림 딱지가 붙은 단추: 그림이 딱지에 가리지 않게 조금 내린다 */
 /* 아무도 잃지 않은 승리(별 셋): 금 월계관이 별과 「승리」를 감싼다 */
 html.lux body #app#app .result.r26.r3s .rhead { position: relative; padding-top: 6px; }
 html.lux body #app#app .result.r26.r3s .rhead > :not(.laurel) { position: relative; z-index: 1; }
@@ -8138,3 +8137,17 @@ html.lux body #app#app .result .wsl .wsn .wsf, html.lux body #app#app .msl-run .
 html.lux body #app#app .msl-run .mstars .wstag { background: #141416; color: #d7c597; box-shadow: inset 0 0 0 1px rgba(215, 197, 151, .45); }
 html.lux body #app#app .msl-run .mstars .wstag b { color: #f3e9c8; }
 html.lux body #app#app .facts dd.gwins .wsn { color: #f3e9c8; }
+/* ═══ 4.5.0 「매끈하게」: 글꼴을 하나로, 꾸밈을 덜어 낸다 (고급 차림) ═══
+   · 숫자 · 딱지에 쓰던 픽셀 글꼴을 본문 글꼴로 (3D 그림 옆에서 픽셀 글자가 거칠어 보였다). 숫자는 폭이 같은 숫자로.
+   · 누빔은 창 바탕에만 깐다. 카드 · 단추 · 아래 줄은 민판 (무늬 위에 무늬가 겹치지 않게). */
+html.lux { --f-num: "TB Body B", "TB Sans", Pretendard, system-ui, sans-serif; }
+html.lux body #app#app { font-variant-numeric: tabular-nums; }
+html.lux.lookB:root { --a-grain: none; --k-grain: none; }
+/* 위 · 아래 줄의 글자: 검은 판 위라 테와 겹그림자가 필요 없다 */
+html.lux body #app#app #s-game #bot.dock :is(b, small, span, i, em), html.lux body #app#app #s-game .tbar :is(b, small, span, i, em), html.lux body #app#app #s-game .chip :is(b, small, span, i, em) { text-shadow: none; -webkit-text-stroke: 0; }
+/* 알림 딱지가 그림을 가리지 않게: 딱지는 단추 위로 조금 더 올리고 그림은 내린다 */
+html.lux body #app#app #s-game #bot.dock .twt .twtb { top: -9px; }
+html.lux body #app#app #s-game #bot.dock .twt.hot .sock { margin-top: 3px; }
+/* 창 이름표: 박음질 점과 안쪽 겹줄을 덜고, 검은 판에 금빛 실선 한 줄만 */
+html.lux body #app#app .ov:not(.story) .sh h3 { background: linear-gradient(180deg, #1c1c20 0%, #0b0b0d 100%); box-shadow: 0 0 0 1px rgba(203, 182, 130, .55), 0 4px 10px rgba(0, 0, 0, .45); letter-spacing: .08em; }
+html.lux body #app#app .ov:not(.story) .sh h3::before { border-top-color: transparent; border-bottom-color: transparent; }

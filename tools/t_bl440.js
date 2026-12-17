@@ -64,5 +64,21 @@ module.exports = async (page, shot, L) => {
   await L.sleep(900);
   c = await ev(() => { const s = Array.from(document.querySelectorAll('#blT .st svg')).map(e => getComputedStyle(e).backgroundImage); const r = { on: s[0].slice(0, 40), off: s[2].slice(0, 40), same: s[0] === s[2] }; document.querySelector('#blT').remove(); return r; });
   A(/image\/webp/.test(c.on) && /image\/webp/.test(c.off) && !c.same, 'result stars are rendered: gold for earned, dark for missed (' + JSON.stringify([c.on.slice(0, 30), c.off.slice(0, 30), c.same]) + ')');
+  // ⑦ 4.5.0: 고급 차림의 숫자 글꼴은 본문 글꼴, 예전 그림은 픽셀 글꼴 · 지도 위 글자도 같다 · 장비 아이콘은 렌더
+  c = await ev(() => {
+    const f = () => getComputedStyle(document.documentElement).getPropertyValue('--f-num');
+    const lux = { num: f(), cv: DS.cvFont(12) }; DS.setLux(false); const old = { num: f(), cv: DS.cvFont(12) }; DS.setLux(true);
+    return { lux, old };
+  });
+  A(/TB Body B/.test(c.lux.num) && !/Pixel/.test(c.lux.num) && /TB Body B/.test(c.lux.cv) && !/Pixel/.test(c.lux.cv), '4.5.0: with the premium look numbers and map labels use the body font (' + JSON.stringify(c.lux) + ')');
+  A(/Pixel/.test(c.old.num) && /Pixel/.test(c.old.cv), '4.5.0: with the old look they keep the pixel font (' + JSON.stringify(c.old) + ')');
+  c = await ev(() => {
+    const out = { n: 0, webp: 0, uniq: 0, miss: [] }, d = document.createElement('div'); d.id = 'blG'; document.querySelector('#app').appendChild(d);
+    const ids = []; Object.keys(DS.GEAR_CAT).forEach(c => { for (let e = 0; e <= 20; e += 2) ids.push(c + '.A' + (e ? '+' + e : '')); const U = (DS.UNIQ || {})[c]; (Array.isArray(U) ? U.map(x => (x && (x.line || x.id)) || x) : Object.keys(U || {})).forEach(l => ids.push(String(l).indexOf('.') > 0 ? String(l) : c + '.' + l)); });
+    const seen = {};
+    ids.forEach(id => { let g = null; try { g = DS.gear(id); } catch (x) { g = null; } if (!g) return; const k = g.cat + '|' + (g.uniq ? g.line : g.mat || 1); if (seen[k]) return; seen[k] = 1; if (g.uniq) out.uniq++; d.innerHTML = DS.iconHtml('gear', id, { size: 56 }); const e = d.firstElementChild; out.n++; if (/image\/webp/.test(getComputedStyle(e).backgroundImage)) out.webp++; else if (out.miss.length < 6) out.miss.push(id); });
+    d.remove(); return out;
+  });
+  A(c.n >= 40 && c.uniq >= 20 && c.webp === c.n, '4.5.0: every gear icon is a render (' + JSON.stringify(c) + ')');
   console.log('bl440 done');
 };
