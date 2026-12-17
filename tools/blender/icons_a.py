@@ -44,8 +44,24 @@ def bottle(name, col, shape='round'):
     e = B.parent_all(); e.rotation_euler = (math.radians(-12), math.radians(8), 0)
     B.cam_ortho(2.7, 0, 0, (0, 0, 0.08)); B.render(OUT + '/ic_' + name + '.png')
 
+def lamp():
+    """등불: 금 뚜껑과 받침, 유리 통 속의 따뜻한 불빛, 고리 손잡이"""
+    B.reset(R, 128); B.rig(1.0)
+    g = B.gold(0.24)
+    B.put(B.cyl(0.62, 0.16, (0, 0, -0.78), bev=0.04), g); B.put(B.cyl(0.5, 0.1, (0, 0, -0.66), bev=0.03), B.lacquer())
+    o = B.lathe([(0.46, -0.6), (0.56, -0.2), (0.56, 0.2), (0.42, 0.5)]); md = o.modifiers.new('sol', 'SOLIDIFY'); md.thickness = 0.04; B.put(o, B.glass((1.0, 0.95, 0.85, 1)))
+    B.put(B.sphere(0.3, (0, 0, -0.12), (0.8, 0.8, 1.35)), B.emit((1.0, 0.5, 0.1, 1), 4.5))                                   # 불빛
+    B.area((0, -0.3, -0.1), 60, 0.6, (1.0, 0.6, 0.2), (0, -2, 0))
+    B.put(B.lathe([(0.5, 0.5), (0.56, 0.58), (0.3, 0.8), (0.14, 0.86), (0.0, 0.86)]), g)                                        # 뚜껑
+    for a in range(4):
+        an = math.pi / 4 + a * math.pi / 2; B.put(B.cyl(0.035, 1.12, (0.56 * math.cos(an), 0.56 * math.sin(an), -0.05), verts=12), g)   # 살 네 개
+    B.put(B.torus(0.22, 0.045, (0, 0, 1.02), (math.pi / 2, 0, 0)), g)                                                          # 고리
+    e = B.parent_all(); e.rotation_euler = (math.radians(-12), 0, math.radians(18))
+    B.cam_ortho(2.5, 0, 0, (0, 0, 0.1)); B.render(OUT + '/ic_it_lamp.png')
+
 JOBS = {
     'coin': coin,
+    'lamp': lamp,
     'star': lambda: star('star', True),
     'star_off': lambda: star('star_off', False),
     'mana': lambda: bottle('mana', (0.10, 0.36, 0.95, 1), 'round'),

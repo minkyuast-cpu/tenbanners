@@ -128,18 +128,18 @@ def leaf(L, w, fold=0.5, curl=0.1):
     for p in o.data.polygons: p.use_smooth = True; p.material_index = 0 if p.index % 10 < 5 else 1   # 잎맥을 사이에 둔 두 빛
     return o
 
-def herb():
+def herb(name='herb', c1=(0.018, 0.19, 0.042, 1), c2=(0.04, 0.36, 0.07, 1), c3=(0.05, 0.26, 0.08, 1)):      # 약초(초록) · 마나초(푸른 잎) · 기운초(누런 잎): 같은 잎, 빛깔만 다르다
     B.reset(R, S); B.rig()
-    g = B.mat('leaf', (0.018, 0.19, 0.042, 1), 0.0, 0.4, Coat_Weight=0.3, Coat_Roughness=0.2)
-    gl = B.mat('leaf_hi', (0.04, 0.36, 0.07, 1), 0.0, 0.36, Coat_Weight=0.3, Coat_Roughness=0.2)
-    g2 = B.mat('stem', (0.05, 0.26, 0.08, 1), 0.0, 0.4)
+    g = B.mat('leaf', c1, 0.0, 0.4, Coat_Weight=0.3, Coat_Roughness=0.2)
+    gl = B.mat('leaf_hi', c2, 0.0, 0.36, Coat_Weight=0.3, Coat_Roughness=0.2)
+    g2 = B.mat('stem', c3, 0.0, 0.4)
     bx, by = -0.5, -0.7
     a = leaf(2.0, 0.62); a.location = (bx, by, 0); a.rotation_euler = (0, 0, radians(-42)); a.data.materials.append(g); a.data.materials.append(gl)
     b = leaf(1.0, 0.38); b.location = (bx, by, 0.02); b.rotation_euler = (0, 0, radians(58)); b.data.materials.append(g); b.data.materials.append(gl)
     B.put(tube([(bx + 0.2, by + 0.2, 0.03), (bx, by, 0.03), (bx - 0.5, by - 0.5, 0.03)], 0.09), g2)
     for k in (0.14, 0.3):
         B.put(B.torus(0.12, 0.075, (bx - k, by - k, 0.03), (pi / 2, 0, -pi / 4)), B.gold(0.28))
-    fin('herb', (72, 0, -6))
+    fin(name, (72, 0, -6))
 
 # ── 물약 (붉은 것, 깎은 세모 병) ──────────────────────────────────────────
 def potion():
@@ -318,6 +318,8 @@ def house():
     fin('house', (75, -10, -8))
 
 JOBS = {'ticket': ticket, 'herb': herb, 'potion': potion, 'crown': crown, 'lock': lock, 'heart': heart, 'drop': drop, 'tick': tick,
-        'bag': bag, 'scroll': scroll, 'map': map_, 'party': party, 'house': house}
+        'bag': bag, 'scroll': scroll, 'map': map_, 'party': party, 'house': house,
+        'it_mana': lambda: herb('it_mana', (0.012, 0.07, 0.36, 1), (0.04, 0.2, 0.62, 1), (0.03, 0.12, 0.42, 1)),
+        'it_endo': lambda: herb('it_endo', (0.42, 0.26, 0.012, 1), (0.72, 0.5, 0.05, 1), (0.5, 0.33, 0.03, 1))}
 for k, f in JOBS.items():
     if not ONLY or k in ONLY: f(); print('DONE', k)

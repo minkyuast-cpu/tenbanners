@@ -23,7 +23,7 @@ def overlay(src, size, ks=1.0, kh=1.0, studs=None, q=84):
     out[..., 0:3] = np.where(lite[..., None] > 0, 255, 0); out[..., 3] = np.maximum(dark, lite) * 255
     im = Image.fromarray(out.astype(np.uint8), 'RGBA')
     if studs:
-        s = Image.open(os.path.join(SRC, studs)).convert('RGBA'); im.alpha_composite(s)
+        s = Image.open(os.path.join(SRC, studs)).convert('RGBA'); s.putalpha(s.getchannel('A').point(lambda v: int(v * 0.42))); im.alpha_composite(s)      # 금 징은 옅게 (글 밑에서 마침표처럼 보이지 않게)
     return im.resize((size, size), Image.LANCZOS), q
 
 def plain(src, w, q=80, h=None, blur=0):
@@ -39,7 +39,7 @@ add('weave', overlay, 'weave.png', 48, 0.55, 0.5)
 add('quilt', overlay, 'quilt.png', 96, 0.62, 0.3, 'quilt_studs.png')
 for f in sorted(os.listdir(SRC)):      # 아이콘(ic_*.png)은 112px, 큰 장식(set_*.png)은 256px
     n = f[:-4]
-    if f.startswith('ic_') and f.endswith('.png'): add(n, icon, f, 112, 0.02)
+    if f.startswith('ic_') and f.endswith('.png') and n != 'ic_shop_armor': add(n, icon, f, 112, 0.02)      # 갑옷 가게 아이콘은 쓰는 곳이 없다
     elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 256, 0.02, 86)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다
 add('sc_moon', icon, 'sc_moon.png', 256, 0.0, 90)
 add('sc_castle', icon, 'sc_castle.png', 340, 0.0, 86, False)

@@ -3091,8 +3091,8 @@ DS.iconGrade = function (kind, id) {
   }
   return kind === 'misc' && id === 'crest' ? 5 : 2;
 };
-// 4.4.0: 소모품의 3D 렌더 (assets/bl/ic_*.webp). 약초 · 물약은 아래 단추의 그림과 같은 것을 쓴다
-var BL3_ITEM = { herb: 'ic-herb', mana: 'ic-mana', endo: 'ic-stamina', camp: 'ic-it-camp', smoke: 'ic-it-smoke', drum: 'ic-it-drum', hush: 'ic-it-hush', flag: 'ic-it-flag', salve: 'ic-it-salve', horn: 'ic-it-horn', ward: 'ic-it-ward', firepot: 'ic-it-firepot' };
+// 4.4.0: 소모품의 3D 렌더 (assets/bl/ic_*.webp). 가게 · 가방의 마나초 · 기운초는 예전처럼 푸른 잎 · 누런 잎 (아래 단추는 예전처럼 병)
+var BL3_ITEM = { herb: 'ic-herb', mana: 'ic-it-mana', endo: 'ic-it-endo', camp: 'ic-it-camp', smoke: 'ic-it-smoke', drum: 'ic-it-drum', hush: 'ic-it-hush', flag: 'ic-it-flag', salve: 'ic-it-salve', horn: 'ic-it-horn', ward: 'ic-it-ward', firepot: 'ic-it-firepot' };
 function bl3Of(kind, id) { var n = kind === 'item' ? BL3_ITEM[id] : kind === 'misc' && id === 'ticket' ? 'ic-ticket' : kind === 'misc' && id === 'gold' ? 'ic-coin' : ''; return n && DS.blHas && DS.blHas(n) ? n : ''; }
 function cssClass(kind, id) {
   var key = keyOf(kind, id), cv = DS.iconCanvas(kind, id), e = cache[key];
@@ -3516,7 +3516,7 @@ DS.titleArt = function (cv) {
   if (DS.ART === 'pixel' || !host || !box || typeof requestAnimationFrame === 'undefined') { if (host) host.classList.remove('tsc'); return titleArtPx(cv); }
   var wrap = document.createElement('div'), sc = document.createElement('canvas');
   wrap.className = 'tsc-bg'; wrap.setAttribute('aria-hidden', 'true'); sc.className = 'tsc-cv'; wrap.appendChild(sc); host.insertBefore(wrap, host.firstChild); host.classList.add('tsc');
-  var S = null, key = '', raf = 0, last = 0, t0 = performance.now(), dead = false, frames = 0, builds = 0, pend = 0, ro = null, mo = null, blAsk = 0;
+  var S = null, key = '', raf = 0, last = 0, t0 = performance.now(), dead = false, frames = 0, builds = 0, pend = 0, ro = null, mo = null, blAsk = 0, blGo = 0;
   function shown() { return sc.isConnected && !host.hidden; }
   function draw(now) { if (!S) return; frames++; S.frame(sc.getContext('2d'), (now - t0) / 1000, null); }
   function loop(now) { raf = 0; if (dead || !S || !shown()) return; if (now - last >= 96) { last = now; draw(now); } raf = requestAnimationFrame(loop); }
@@ -3526,6 +3526,10 @@ DS.titleArt = function (cv) {
     pend = 0; if (dead) return; if (!shown()) { rest(); return; }
     var hr = host.getBoundingClientRect(), W = Math.round(host.clientWidth), H = Math.round(host.clientHeight), ar = box.getBoundingClientRect();
     if (W < 60 || H < 60) return;
+    if (DS.blOn && DS.blOn() && DS.blWhen && !blGo) {      // 4.4.0: 3D 달 · 성 · 구름이 읽힌 뒤에 처음 굽는다 (느린 기기에서 옛 달이 잠깐 보였다가 바뀌지 않게). 0.6초 안에 안 읽히면 옛 그림으로 먼저
+      if (!blAsk) { blAsk = 1; if (DS.blWhen(['sc-moon', 'sc-castle', 'sc-cloud'], function () { var late = blGo; blGo = 1; if (!dead) { if (late) key = ''; build(); } })) blGo = 1; else setTimeout(function () { if (!blGo) { blGo = 1; if (!dead) build(); } }, 600); }
+      if (!blGo) return;
+    }
     var F = { x: ar.left - hr.left, y: ar.top - hr.top + host.scrollTop, w: ar.width, h: ar.height };
     if (F.w < 60 || F.h < 60) F = { x: 0, y: H * 0.3, w: W, h: H * 0.4 };      // 그림 칸이 없는 배치: 화면 가운데에
     var dpr = Math.min(3, window.devicePixelRatio || 1); while (dpr > 1 && W * H * dpr * dpr > 3.4e6) dpr -= 0.5;
@@ -3534,7 +3538,7 @@ DS.titleArt = function (cv) {
       key = k; builds++;
       sc.width = Math.round(W * dpr); sc.height = Math.round(H * dpr); sc.style.width = W + 'px'; sc.style.height = H + 'px';
       try { S = nightScene({ W: W, H: H, dpr: dpr, F: F }); } catch (e) { S = null; }
-      if (S && DS.blOn && DS.blOn() && DS.blWhen && !blAsk) { blAsk = 1; if (!DS.blWhen(['sc-moon', 'sc-castle', 'sc-cloud'], function () { if (!dead) { key = ''; build(); } })) { /* 읽히면 다시 굽는다 */ } }
+
       if (!S) { api.stop(); host._tsc = null; host.classList.remove('tsc'); if (wrap.parentNode) wrap.parentNode.removeChild(wrap); titleArtPx(cv); return; }      // 새 장면을 못 그리면 옛 띠 그림으로
       draw(performance.now());
     }
