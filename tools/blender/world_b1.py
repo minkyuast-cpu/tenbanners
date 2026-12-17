@@ -74,6 +74,7 @@ def TR(loc=(0, 0, 0), rot=(0, 0, 0), size=(1, 1, 1)):
     return Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((size[0], size[1], size[2], 1))
 
 def xf(objs, mx):
+    bpy.context.view_layer.update()      # 방금 만든 물체의 자리(loc)가 행렬에 들어가게 한다
     for o in objs: o.matrix_world = mx @ o.matrix_world
     return objs
 
@@ -151,6 +152,15 @@ def tiles(mb, p0, u, d, Wd, L, tw=0.18, step=0.2, th=0.035, style='slate', jit=0
     if style == 'barrel': stagger = False
     for i in range(rows):
         off = 0.5 if (stagger and i % 2) else 0.0
+        if style == 'thatch':      # 짚: 켜마다 두툼한 한 장(아래 끝이 들쭉날쭉) + 그 위에 돋은 짚 가닥
+            s1 = (i + 1) * step; c = p0 + u * (Wd / 2) + d * s1 + n * (th * 1.5) - dp * (Lt / 2); k = max(6, int(Wd / 0.07)); pts = [(-Wd / 2, -Lt / 2), (Wd / 2, -Lt / 2)]
+            for q in range(k + 1): pts.append((Wd / 2 - q * Wd / k, Lt / 2 + (0.03 if q % 2 else -0.025) + R.uniform(-0.02, 0.02)))
+            mb.prism(pts, basis(u, dp, nq * th, c))
+            for j in range(cols):
+                if R.random() < 0.38: continue
+                ll = Lt * R.uniform(0.35, 0.8); cc = p0 + u * ((j + 0.5 + R.uniform(-0.2, 0.2)) * w) + d * (s1 + R.uniform(-0.03, 0.02)) + n * (th * 1.5) - dp * (ll / 2) + nq * (th * 0.42)
+                mb.cyl(0.5, 1.0, mx=basis(u * w * 0.8, nq * th * 0.5, dp * ll, cc), verts=6, r2=0.35)
+            continue
         for j in range(cols + (1 if off else 0)):
             xa = max(0.0, (j - off) * w); xb = min(Wd, (j - off + 1) * w)
             if xb - xa < 0.035: continue
@@ -168,7 +178,6 @@ def tiles(mb, p0, u, d, Wd, L, tw=0.18, step=0.2, th=0.035, style='slate', jit=0
             if style == 'scallop': mb.prism(SCALLOP, basis(u * ww, dp * lt, nq * th, c))
             elif style == 'point': mb.prism(POINT, basis(u * ww, dp * lt, nq * th, c))
             elif style == 'barrel': mb.prism(ARCH, basis(u * (xb - xa) * 0.96, nq * th * 2.0, dp * lt, c - nq * th * 0.5))
-            elif style == 'thatch': mb.cyl(0.5, 1.0, mx=basis(u * (xb - xa) * 1.12, nq * th * 1.15, dp * lt, c), verts=6, r2=0.4)
             else: mb.boxm(basis(u * ww, dp * lt, nq * th, c))
 
 def prism6(x0, x1, y0, y1, z0, rise, axis, mat, hip=0.0):
@@ -547,7 +556,7 @@ def sp_shop_forge():
     for (w, zz, hh, t) in ((0.56, 2.34, 0.09, 0.14), (0.46, 2.42, 0.08, 0.1)):
         for s in (-1, 1): mc.box((w, t, hh), (cx, cy + s * (w - t) / 2, zz)); mc.box((t, w - 2 * t, hh), (cx + s * (w - t) / 2, cy, zz))
     mc.done(stone_mat('#7d7872', 0.1), 0.018, 2, 'cap')
-    P(B.box((0.26, 0.26, 0.02), (cx, cy, 2.31)), EM('#ff5a14', 5.0)); P(B.box((0.34, 0.34, 0.3), (cx, cy, 2.14)), M('#1a1512', 0.9))
+    P(B.box((0.26, 0.26, 0.02), (cx, cy, 2.31)), EM('#ff4a10', 2.4)); P(B.box((0.34, 0.34, 0.3), (cx, cy, 2.14)), M('#1a1512', 0.9))
     me = MB()
     for (dx, dy, dz, rr) in ((-0.05, 0.0, 0.12, 0.026), (0.07, 0.03, 0.24, 0.02), (0.0, -0.05, 0.36, 0.014)): me.ball(rr, (cx + dx, cy + dy, 2.46 + dz), seg=8)
     me.done(EM('#ffb040', 9.0), 0)
@@ -601,6 +610,7 @@ def sp_shop_armor():
     window(0.67, yF, 0.48, 0.32, 0.32, bars=(1, 1), glow='#ffc468')
     gable_roof(-1.2, 1.2, -0.84, 0.98, 1.0, 1.0, 'y', '#8a2a28', 'scallop', tw=0.15, step=0.17, th=0.04, capcol='#6e2020', var=0.16, front=yF + 0.02)
     barge(-1.2, 1.2, -0.86, 1.0, 1.0, '#4e3423', 0.11, 0.07, finial=0.3, drop=0.015)
+    chimney(-0.62, 0.36, 1.2, 1.86, 0.26, 0.24, col='#8f8a84', pot=True)
     # 간판: 방패와 투구
     P(B.box((0.06, 0.26, 0.06), (0, yF - 0.13, 1.78), bev=0.01), IRON())
     sign('shield', 0, yF - 0.2, 1.45, 0.24, 24, board='#8a2a28', hang=0.05)
@@ -632,7 +642,7 @@ def dummy(x, y):
 
 def sp_shop_merc():
     start('big')
-    yF = -0.72; xa, xb = -1.35, 1.35; pl = '#ebdfc4'; blue = '#2f4f9a'; tim = '#4a3324'
+    yF = -0.72; xa, xb = -1.35, 1.35; pl = '#ebdfc4'; blue = '#2d4a8e'; tim = '#4a3324'
     foundation(xa, xb, yF, 0.85, 0.16)
     plaster(xa, xb, yF, 0.85, 0.1, 1.15, pl)
     stone_wall(xa, xb, yF, 0.16, 0.42, col='#a29c92', holes=[(-0.7, 0.7, 0, 1.0)], bh=0.13, bw=0.27, dep=0.05)
@@ -734,7 +744,7 @@ def sp_shop_item():
 # ═════════════════════════ 예배당 ═════════════════════════
 def sp_shop_church():
     start('big')
-    iv = '#ddd2b8'; ivd = '#c6ba9c'; plum = '#56487a'; sm = stone_mat(iv, 0.1); smd = stone_mat(ivd, 0.06)
+    iv = '#d3c8ac'; ivd = '#bdb092'; plum = '#56487a'; sm = stone_mat(iv, 0.12); smd = stone_mat(ivd, 0.06)
     yN = -0.34; nx = 0.95      # 본당 앞벽 · 반 너비
     yT = -0.76; tw_ = 0.44; tz = 1.6      # 종탑 앞면 · 반 너비 · 높이
     N = dict(x0=-1.1, x1=1.1, z0=0.78, rise=0.88)
@@ -792,7 +802,7 @@ def sp_shop_church():
 # ═════════════════════════ 영주의 집 ═════════════════════════
 def sp_shop_house():
     start('big')
-    yF = -0.66; yU = -0.74; xa, xb = -1.2, 1.2; pl = '#efe2c4'; tim = '#4e3524'; terra = '#a84e2c'
+    yF = -0.66; yU = -0.74; xa, xb = -1.2, 1.2; pl = '#efe2c4'; tim = '#4e3524'; terra = '#a04a2c'
     foundation(xa, xb, yF, 0.85, 0.15)
     plaster(xa, xb, yF, 0.85, 0.1, 0.84, '#e6d6b4'); plaster(xa - 0.04, xb + 0.04, yU, 0.88, 0.8, 1.62, pl)
     stone_wall(xa, xb, yF, 0.15, 0.36, col='#a39c90', holes=[(-0.3, 0.3, 0, 0.8)], bh=0.105, bw=0.24, dep=0.045)
@@ -863,7 +873,6 @@ def sp_blades():
         q = 1 - (x / ax) ** 2 - (y / ay) ** 2
         return hz * math.sqrt(q) if q > 0 else 0.0
     P(B.sphere(1.0, (0, 0, 0), (ax, ay, hz), 48), M('#6a4e36', 0.95), True)
-    P(B.sphere(1.0, (0.05, 0.05, 0.1), (ax * 0.62, ay * 0.62, hz * 0.86), 32), M('#7a5c40', 0.95), True)
     # 흙더미의 결: 흙덩이 · 돌
     for (col, cnt, lo, hi) in (('#7e6044', 40, 0.02, 0.95), ('#5c4330', 22, 0.3, 0.98)):
         mcl = MB()
@@ -878,22 +887,20 @@ def sp_blades():
     mst.done(stone_mat('#8f8a82', 0.16), 0)
     # 꼭대기의 큰 칼 (붉은 천)
     mx = sword(0.0, 0.08, hz - 0.16, (rad(3), rad(-5), 0), 1.12, 0.15, grip='#3a2a3a')
-    ribbon(mx @ TR((0.0, 0, 1.15)), '#b8322c', 0.55, 1, 0.075); ribbon(mx @ TR((0.0, 0, 1.15)), '#b8322c', 0.38, -1, 0.07)
+    ribbon(mx @ TR((0.03, 0, 1.15)), '#b8322c', 0.6, 1, 0.08); ribbon(mx @ TR((0.0, 0, 1.13)), '#9a2824', 0.36, 1, 0.07)
     # 꽂힌 헌 칼들 (녹슨 것도 섞여 있다)
-    spots = [(-0.92, -0.2, 0.6, 14, -22), (-0.7, 0.32, 0.66, -8, -12), (-0.52, -0.46, 0.56, 20, 9), (-0.36, 0.1, 0.72, 6, -15), (-0.2, -0.5, 0.6, 18, 14), (0.3, -0.5, 0.62, 22, -7),
-             (0.42, 0.06, 0.74, 4, 15), (0.64, -0.3, 0.64, 14, 20), (0.8, 0.3, 0.6, -10, 18), (0.98, -0.1, 0.56, 10, 26), (-0.12, 0.5, 0.62, -16, 5), (0.36, 0.5, 0.56, -14, -10), (0.04, -0.62, 0.5, 26, -3), (-1.04, 0.12, 0.5, 0, -28)]
+    spots = [(-0.92, -0.2, 0.6, -4, -22), (-0.7, 0.32, 0.66, -8, -12), (-0.52, -0.46, 0.58, -10, 10), (-0.36, 0.1, 0.72, -2, -15), (-0.2, -0.52, 0.62, -12, 16), (0.3, -0.5, 0.64, -8, -9),
+             (0.42, 0.06, 0.74, -3, 15), (0.64, -0.3, 0.64, -6, 20), (0.8, 0.3, 0.6, -10, 18), (0.98, -0.1, 0.56, -4, 26), (-0.12, 0.5, 0.62, -16, 5), (0.36, 0.5, 0.56, -14, -10), (0.04, -0.64, 0.54, -14, -4), (-1.04, 0.12, 0.5, 0, -28)]
     rust = M('#8a6a52', 0.6, 0.0, 0.7); cols = ('#d0cab8', '#b8322c', '#3a5a9a', '#d0cab8')
     for i, (x, y, L, rx, ry) in enumerate(spots):
         mx = sword(x, y, zs(x, y) - 0.12, (rad(rx), rad(ry), R.uniform(-0.4, 0.4)), L, R.uniform(0.07, 0.085), old=True, steel=rust if i % 5 == 2 else None)
         if i % 3 == 1: ribbon(mx @ TR((0, 0, L + 0.03)), cols[(i // 3) % 4], 0.26, 1 if x < 0 else -1, 0.05)
-    for (x, y, L, rx, ry) in ((-0.84, 0.04, 1.05, 5, -14), (0.72, 0.02, 1.0, 8, 12), (0.2, 0.34, 1.15, -6, 6), (-0.48, 0.44, 0.95, -8, -6)):
+    for (x, y, L, rx, ry) in ((-0.84, 0.04, 1.05, -3, -14), (0.72, 0.02, 1.0, -4, 12), (0.2, 0.34, 1.15, -6, 6), (-0.48, 0.44, 0.95, -8, -6)):
         mx = spear(x, y, zs(x, y) - 0.12, (rad(rx), rad(ry), 0), L, old=True)
         if x > 0: ribbon(mx @ TR((0, 0, L - 0.05)), '#d0cab8', 0.3, 1, 0.05)
     # 반쯤 묻힌 방패와 투구
     shield_round(0.8, -0.5, zs(0.8, -0.5) + 0.03, 0.16, '#566884', 50, 0.3, deco='#a49e90', rim=M('#8f959c', 0.5, 0.0, 0.9))
-    hx_, hy_ = -0.62, -0.62; hz_ = zs(hx_, hy_)
-    mh = MB(); mh.ball(0.09, (hx_, hy_, hz_ + 0.03), (1, 1, 1.0), 12, (0.25, 0.15, 0)); mh.cyl(0.1, 0.022, (hx_, hy_ - 0.005, hz_ + 0.015), (0.25, 0.15, 0), 14); mh.box((0.026, 0.03, 0.09), (hx_, hy_ - 0.088, hz_ + 0.02), (0.25, 0, 0))
-    mh.done(M('#8f959c', 0.45, 0.0, 0.9), 0.004, 1)
+    shield_heater(-0.64, -0.56, zs(-0.64, -0.56) + 0.06, 0.15, '#8a4038', 48, -0.35, band='#a49e90', rim=M('#8f959c', 0.5, 0.0, 0.9))
     # 둘레의 풀 포기 (그 땅의 빛깔로 물든다)
     for i in range(24):
         a = 2 * PI * i / 24 + R.uniform(-0.1, 0.1); q = R.uniform(0.99, 1.1); tuft(ax * q * math.cos(a), ay * q * math.sin(a), R.uniform(0.85, 1.3))
@@ -926,11 +933,11 @@ def sp_cottage0():
     P(B.box((0.5, 0.16, 0.05), (-0.3, yF - 0.11, 0.025), bev=0.015), M('#8d8983', 0.85))
     window(0.36, yF, 0.3, 0.24, 0.24, shut='#4f7f86', box=True)
     # 짚 지붕
-    th_ = '#b3924a'
-    gable_roof(-0.96, 0.96, -0.72, 0.84, 0.7, 0.72, 'x', th_, 'thatch', tw=0.062, step=0.24, th=0.075, jit=0.16, gap=1.0, capcol='#96783a', var=0.24, capr=0.11, hue=0.015, rough=0.95)
+    th_ = '#a2874e'
+    gable_roof(-0.96, 0.96, -0.72, 0.84, 0.7, 0.72, 'x', th_, 'thatch', tw=0.06, step=0.3, th=0.095, jit=0.0, gap=1.0, capcol='#8c7036', var=0.14, capr=0.12, hue=0.012, rough=0.95, under='#7c6230')
     mr = MB()
     for x in (-0.7, -0.35, 0.0, 0.35, 0.7):
-        for s in (-1, 1): mr.box((0.035, 0.42, 0.03), (x, s * 0.14 + 0.06, 1.44), (s * rad(-46), 0, 0))
+        for s in (-1, 1): mr.box((0.035, 0.42, 0.03), (x, s * 0.14 + 0.06, 1.47), (s * rad(-46), 0, 0))
     mr.done(M(tim, 0.85), 0.006, 1, 'pegs')
     chimney(0.5, 0.36, 0.9, 1.62, 0.24, 0.22, col='#8f8a84', pot=False)
     woodpile(0.52, -0.82, 3)
@@ -994,24 +1001,23 @@ def s2(axis, a, b, z): return (a, b, z) if axis == 'h' else (b, a, z)
 
 def fence(axis, name):
     start('small')
-    wd = '#8a6238'
     mp = MB()
     for a in (-0.5, 0.5):
-        mp.box((0.095, 0.095, 0.46), q2(axis, a, 0, 0.23)); mp.cyl(0.07, 0.07, q2(axis, a, 0, 0.495), verts=4, r2=0.012, smooth=False, rot=(0, 0, PI / 4))
-    mp.box((0.07, 0.07, 0.36), q2(axis, 0.0, 0, 0.18))
-    mp.done(M('#7a5630', 0.85, 0.1), 0.014, 2, 'posts')
+        mp.box((0.1, 0.1, 0.47), q2(axis, a, 0, 0.235)); mp.cyl(0.074, 0.07, q2(axis, a, 0, 0.5), verts=4, r2=0.014, smooth=False, rot=(0, 0, PI / 4))
+    mp.box((0.07, 0.07, 0.37), q2(axis, 0.0, 0, 0.185))
+    mp.done(M('#6b4a2c', 0.85, 0.1), 0.014, 2, 'posts')
     mr = MB()
-    for (z, off, tl) in ((0.33, -0.012, 0.012), (0.16, 0.012, -0.01)):
+    for (z, tl) in ((0.33, 0.012), (0.16, -0.01)):
         for (a0, a1) in ((-0.5, 0.0), (0.0, 0.5)):
-            dz = R.uniform(-0.012, 0.012)
-            if axis == 'h': mr.box((a1 - a0, 0.04, 0.075), ((a0 + a1) / 2, -0.055, z + dz), (0, R.uniform(-0.02, 0.02), 0))
-            else: mr.box((0.04, a1 - a0, 0.075), (-0.055, (a0 + a1) / 2, z + dz), (R.uniform(-0.02, 0.02), 0, 0))
-    mr.done(M(wd, 0.85, 0.16, 0.0, 0.01), 0.012, 2, 'rails')
+            dz = R.uniform(-0.012, 0.012); t = R.uniform(-0.025, 0.025); hh = R.uniform(0.068, 0.082)
+            if axis == 'h': mr.box((a1 - a0, 0.042, hh), ((a0 + a1) / 2, -0.058, z + dz), (0, t, 0))
+            else: mr.box((0.046, a1 - a0, hh), (-0.06, (a0 + a1) / 2, z + dz), (t, 0, 0))
+    mr.done(M('#a07a4a', 0.85, 0.18, 0.0, 0.012), 0.012, 2, 'rails')
     mn = MB()
-    for a in (-0.46, -0.04, 0.04, 0.46):
+    for a in (-0.455, -0.045, 0.045, 0.455):
         for z in (0.33, 0.16):
-            if axis == 'h': mn.cyl(0.012, 0.02, (a, -0.078, z), (PI / 2, 0, 0), 6)
-            else: mn.cyl(0.012, 0.02, (-0.078, a, z), (0, PI / 2, 0), 6)
+            if axis == 'h': mn.cyl(0.013, 0.02, (a, -0.082, z), (PI / 2, 0, 0), 6)
+            else: mn.cyl(0.013, 0.02, (-0.086, a, z), (0, PI / 2, 0), 6)
     mn.done(IRON(), 0)
     W.finish(name, OUT)
 

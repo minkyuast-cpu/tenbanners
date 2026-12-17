@@ -187,11 +187,13 @@ def ground(o, sink=0.0):
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg); me = ev.to_mesh()
     mz = min((ev.matrix_world @ v.co).z for v in me.vertices); ev.to_mesh_clear(); o.location.z -= mz + sink; return o
 
-def fin(name):
-    """모든 조각의 수정자를 굳히고 땅 밑(z<0)을 잘라낸 뒤 찍는다 (물드는 그림에는 땅이 없어 밑이 비치므로)"""
+def fin(name, k=1.0):
+    """모든 조각의 수정자를 굳히고 땅 밑(z<0)을 잘라낸 뒤 찍는다 (물드는 그림에는 땅이 없어 밑이 비치므로). k = 통째로 줄이는 배율"""
     for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
         B.active(o); bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         me = o.data
+        if k != 1.0:
+            for v in me.vertices: v.co *= k
         if len(me.vertices) and min(v.co.z for v in me.vertices) < -1e-4:
             bm = bmesh.new(); bm.from_mesh(me)
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
@@ -213,6 +215,7 @@ def flowerhead(c, d, r, pm, cm, n=5, pw=0.9, pl=0.55, pt=0.2, cup=0.4, dist=0.45
 
 GREEN_D = (0.045, 0.17, 0.045); GREEN = (0.09, 0.28, 0.06); GREEN_L = (0.19, 0.40, 0.09)
 BONE = (0.64, 0.58, 0.45); BONE_D = (0.44, 0.38, 0.27)
+def gmat(v1, v2, scale=14.0, rough=0.8, bump=0.3): return nmat((v1, v1, v1), (v2, v2, v2), scale, rough, bump=bump)      # 물드는 부분의 얼룩진 잿빛 (0.6~0.9)
 def bonemat(): return nmat(BONE_D, BONE, 7, 0.55, bump=0.12, lo=0.3, hi=0.6)
 def stonemat(a=(0.30, 0.31, 0.33), b=(0.50, 0.50, 0.48), s=9): return nmat(a, b, s, 0.85, bump=0.35)
 
@@ -337,7 +340,7 @@ def sp_drift():
     sph(0.022, (-0.2, -0.115, 0.132), (1, 1, 0.5), cut, 12); sph(0.034, (0.05, -0.045, 0.1), (1, 0.6, 1), wood, 12); sph(0.016, (0.05, -0.066, 0.1), (1, 0.4, 1), dk, 10)
     sph(0.045, (-0.368, 0.043, 0.062), (0.3, 1, 1), cut, 14, rot=(0, 0, -0.45)); sph(0.022, (-0.375, 0.046, 0.062), (0.3, 1, 1), dk, 12, rot=(0, 0, -0.45))
     for (x, y, z, a) in ((-0.1, -0.055, 0.1, 0.2), (0.16, -0.08, 0.085, -0.3), (-0.26, -0.04, 0.1, -0.5)): sph(0.045, (x, y, z), (1, 0.12, 0.1), dk, 10, rot=(0, 0, a))
-    fin('sp_drift')
+    fin('sp_drift', 0.85)
 
 def ribbed(r, ribs=10, depth=0.13, zs=0.95, steps=80, nj=22):
     def fn(j, th):
@@ -413,10 +416,10 @@ def sp_grave():
     st = stonemat(); st2 = stonemat((0.24, 0.25, 0.27), (0.42, 0.42, 0.41)); moss = nmat((0.07, 0.18, 0.05), (0.16, 0.30, 0.08), 20, 0.9, bump=0.5); dirt = nmat((0.14, 0.09, 0.05), (0.24, 0.16, 0.09), 14, 0.9, bump=0.5)
     slab = B.extrude(arch(0.38, 0.54), 0.11, 0.025, 3, rot=(PI / 2, 0, 0)); slab.data.materials.append(st)
     fr = B.extrude(arch(0.31, 0.46, 0.04), 0.135, 0.008, 2, rot=(PI / 2, 0, 0), holes=[arch(0.235, 0.385, 0.078)]); fr.data.materials.append(st2)
-    em = B.extrude([(0, 0.065), (0.045, 0), (0, -0.065), (-0.045, 0)], 0.135, 0.008, 2, loc=(0, 0, 0.31), rot=(PI / 2, 0, 0)); em.data.materials.append(st2)
-    em2 = B.extrude(B.circle_pts(0.02, 16), 0.135, 0.006, 2, loc=(0, 0, 0.19), rot=(PI / 2, 0, 0)); em2.data.materials.append(st2)
+    em = B.extrude([(0, 0.075), (0.055, 0), (0, -0.075), (-0.055, 0)], 0.135, 0.008, 2, loc=(0, 0, 0.28), rot=(PI / 2, 0, 0), holes=[[(0, 0.035), (0.026, 0), (0, -0.035), (-0.026, 0)]]); em.data.materials.append(st2)
+    em2 = em
     m1 = blob(0.085, (-0.12, -0.01, 0.47), (1.1, 0.75, 0.6), 4, 0.25, 2.5, m=moss); m2 = blob(0.06, (0.15, -0.03, 0.14), (0.7, 0.8, 1.2), 5, 0.25, 2.5, m=moss)
-    g = group([slab, fr, em, em2, m1, m2]); g.rotation_euler = (-0.13, 0.07, 0.1); g.location = (0.0, 0.14, -0.03)
+    g = group([slab, fr, em, m1, m2]); g.rotation_euler = (-0.13, 0.07, 0.1); g.location = (0.0, 0.14, -0.03)
     blob(0.2, (0.0, -0.1, 0), (0.95, 1.0, 0.5), 6, 0.3, 2.4, m=dirt); blob(0.09, (0.1, -0.24, 0), (1.1, 0.9, 0.5), 8, 0.3, 2.4, m=dirt); rock(0.04, (-0.1, -0.27, 0.01), (1, 1, 0.7), 4, m=st)
     rock(0.09, (-0.21, 0.1, 0.02), (1.1, 0.9, 0.7), 1, m=st2, rot=(0, 0, 0.4)); rock(0.07, (0.22, 0.08, 0.015), (1, 0.9, 0.7), 2, m=st, rot=(0, 0, 1.0)); rock(0.045, (0.26, -0.06, 0.01), (1, 1, 0.7), 3, m=st2)
     blob(0.07, (-0.14, 0.0, 0.03), (1.2, 0.9, 0.6), 7, 0.25, 2.5, m=moss)
@@ -467,7 +470,7 @@ def sp_crystal():
 
 def sp_rune():
     W.begin('small', SAMPLES); rr = random.Random(17)
-    st = stonemat((0.27, 0.28, 0.31), (0.47, 0.47, 0.46)); glow = B.emit((0.18, 0.85, 0.75, 1), 1.7); moss = nmat((0.07, 0.18, 0.05), (0.16, 0.30, 0.08), 20, 0.9, bump=0.5)
+    st = stonemat((0.27, 0.28, 0.31), (0.47, 0.47, 0.46)); glow = B.emit((0.08, 0.62, 0.58, 1), 1.5); moss = nmat((0.07, 0.18, 0.05), (0.16, 0.30, 0.08), 20, 0.9, bump=0.5)
     xs = [(-0.13, -0.08), (0.13, -0.08), (0.18, -0.03), (0.175, 0.05), (0.09, 0.095), (-0.09, 0.095), (-0.175, 0.05), (-0.18, -0.03)]
     lv = [(0.0, 1.03), (0.22, 1.0), (0.44, 0.9), (0.6, 0.7), (0.68, 0.4)]; bm = bmesh.new(); rings = []
     for (z, s) in lv:
@@ -527,7 +530,7 @@ def sp_ashpile():
 
 def sp_embers():
     W.begin('small', SAMPLES); rr = random.Random(20)
-    rk = nmat((0.03, 0.03, 0.035), (0.10, 0.095, 0.10), 10, 0.8, bump=0.5); lava = lavamat(11, 1.7, w=0.13, hot=(1.0, 0.42, 0.07)); bed = lavamat(9, 1.5, crust=(0.12, 0.03, 0.01), w=0.4, hot=(1.0, 0.3, 0.04)); hot = B.emit((1.0, 0.28, 0.04, 1), 1.8)
+    rk = nmat((0.03, 0.03, 0.035), (0.10, 0.095, 0.10), 10, 0.8, bump=0.5); lava = lavamat(15, 1.7, w=0.2, hot=(1.0, 0.4, 0.06)); bed = lavamat(9, 1.5, crust=(0.12, 0.03, 0.01), w=0.4, hot=(1.0, 0.3, 0.04)); hot = B.emit((1.0, 0.28, 0.04, 1), 1.8)
     rock(0.21, (-0.14, 0.06, 0), (1.2, 1, 0.36), 1, m=rk, rot=(0, 0, 0.3)); rock(0.19, (0.18, 0.02, 0), (1.1, 1, 0.42), 2, m=rk, rot=(0, 0, 1.1)); rock(0.15, (0.0, -0.17, 0), (1.25, 0.9, 0.36), 3, m=rk, rot=(0, 0, 0.7)); rock(0.11, (0.06, 0.2, 0), (1.1, 0.9, 0.4), 4, m=rk)
     blob(0.17, (0.01, -0.01, 0), (1.1, 0.85, 0.5), 5, 0.1, m=bed)
     for i in range(10):
@@ -592,27 +595,27 @@ def sp_helm():
 
 def sp_snowmound():
     W.begin('small', SAMPLES)
-    snow = M((0.43, 0.47, 0.56), 0.6); straw = [M((0.62, 0.50, 0.24), 0.7), M((0.48, 0.38, 0.18), 0.7)]
+    snow = M((0.54, 0.57, 0.63), 0.6); straw = [M((0.62, 0.50, 0.24), 0.7), M((0.48, 0.38, 0.18), 0.7)]
     blob(0.27, (-0.05, 0.03, 0), (1.2, 0.85, 0.72), 3, 0.16, 1.4, 3, 2, snow); blob(0.18, (0.19, -0.08, 0), (1.15, 0.9, 0.62), 4, 0.16, 1.5, 3, 2, snow); blob(0.13, (-0.28, -0.09, 0), (1.1, 0.9, 0.6), 5, 0.16, 1.5, 3, 2, snow)
     blob(0.07, (0.02, -0.24, 0), (1.2, 0.9, 0.6), 6, 0.14, 1.3, 2, 2, snow); blob(0.05, (0.34, 0.07, 0), (1.1, 0.9, 0.6), 7, 0.14, 1.3, 2, 2, snow)
     for i, (az, L, ln) in enumerate(((0.3, 0.26, 0.5), (1.2, 0.2, 0.3), (-0.4, 0.22, 0.7), (2.4, 0.16, 0.4))):
         blade((0.25 + 0.012 * i, 0.02, 0.03), az, L, 0.035, ln, 0.6, straw[i % 2], thick=0.012)
-    fin('sp_snowmound')
+    fin('sp_snowmound', 0.8)
 
 def sp_crater():
     W.begin('small', SAMPLES); rr = random.Random(26)
-    pr = [(0.31, 0.0), (0.285, 0.03), (0.25, 0.075), (0.225, 0.11), (0.2, 0.118), (0.175, 0.095), (0.15, 0.05), (0.12, 0.026), (0.06, 0.02)]
+    pr = [(0.31, 0.0), (0.285, 0.035), (0.25, 0.09), (0.225, 0.14), (0.2, 0.155), (0.18, 0.13), (0.16, 0.06), (0.13, 0.026), (0.06, 0.02)]
     def fn(j, th):
         r, z = pr[j]; d = (cos(th), sin(th), 0.3)
         return (r * (1 + 0.07 * nz(d, 1.6, 3)), z * (1 + 0.35 * nz(d, 2.6, 5)))
     o = revolve(fn, len(pr), 64, True, lambda j: 0 if j < 4 else 1, 1); o.scale = (1, 0.8, 1)
-    o.data.materials.append(W.grey(0.84, 0.8)); o.data.materials.append(W.grey(0.6, 0.85)); B.subsurf(o, 1); W.tint(o)
+    o.data.materials.append(gmat(0.62, 0.8, 16, 0.85, 0.4)); o.data.materials.append(gmat(0.6, 0.66, 16, 0.9, 0.4)); B.subsurf(o, 1); W.tint(o)
     for i in range(7):
         a = 2 * PI * i / 7 + rr.uniform(-0.3, 0.3); q = rr.uniform(0.35, 0.42)
-        W.tint(rock(rr.uniform(0.025, 0.05), (cos(a) * q, sin(a) * q * 0.8, 0.01), (1.1, 1, 0.7), i, bev=0.006, m=W.grey(rr.uniform(0.66, 0.9), 0.8)))
+        W.tint(rock(rr.uniform(0.025, 0.05), (cos(a) * q, sin(a) * q * 0.8, 0.01), (1.1, 1, 0.7), i, bev=0.006, m=W.grey(rr.uniform(0.62, 0.8), 0.8)))
     for i in range(4):
         a = 2 * PI * i / 4 + 0.6; W.tint(rock(0.025, (cos(a) * 0.07, sin(a) * 0.055, 0.025), (1, 1, 0.6), 20 + i, bev=0.005, m=W.grey(0.72, 0.8)))
-    fin('sp_crater')
+    fin('sp_crater', 0.85)
 
 def sp_pot():
     W.begin('small', SAMPLES)
@@ -635,9 +638,9 @@ def sp_pot():
 
 def sp_pebble():
     W.begin('small', SAMPLES)
-    specs = [(-0.08, 0.04, 0.14, 0.86, 0.3), (0.13, 0.07, 0.105, 0.70, 1.2), (0.06, -0.11, 0.09, 0.92, 2.0), (-0.21, -0.09, 0.065, 0.64, 0.7), (0.24, -0.07, 0.055, 0.80, 2.6), (-0.03, 0.2, 0.06, 0.74, 1.6), (-0.07, -0.2, 0.04, 0.78, 0.2)]
+    specs = [(-0.08, 0.04, 0.14, 0.72, 0.3), (0.13, 0.07, 0.105, 0.62, 1.2), (0.06, -0.11, 0.09, 0.80, 2.0), (-0.21, -0.09, 0.065, 0.60, 0.7), (0.24, -0.07, 0.055, 0.70, 2.6), (-0.03, 0.2, 0.06, 0.64, 1.6), (-0.07, -0.2, 0.04, 0.68, 0.2)]
     for i, (x, y, r, v, a) in enumerate(specs):
-        W.tint(blob(r, (x, y, r * 0.4), (1.2, 0.95, 0.62), i + 1, 0.16, 1.3, 2, 2, W.grey(v, 0.55), rot=(0, 0, a)))
+        W.tint(blob(r, (x, y, r * 0.45), (1.2, 0.95, 0.7), i + 1, 0.16, 1.3, 2, 2, gmat(v - 0.0 if v < 0.62 else v - 0.02, min(0.9, v + 0.1), 22, 0.6, 0.25), rot=(0, 0, a)))
     fin('sp_pebble')
 
 def sp_puddle():
@@ -655,7 +658,7 @@ def sp_puddle():
     o = B.torus(0.05, 0.007, (0.12, 0.03, 0.04)); o.scale = (1, 0.68, 0.3); o.data.materials.append(hi)
     blade((-0.17, -0.06, 0.044), 0.5, 0.11, 0.07, 1.45, 0.25, lf, pf=leafpf, thick=0.008)
     for (x, y, r, s) in ((0.32, -0.18, 0.035, 1), (-0.36, 0.1, 0.03, 2), (0.26, 0.22, 0.025, 3)): blob(r, (x, y, r * 0.3), (1.2, 1, 0.6), s, 0.2, 1.5, 2, 1, mud)
-    fin('sp_puddle')
+    fin('sp_puddle', 0.88)
 
 def sp_bonepile():
     W.begin('small', SAMPLES)

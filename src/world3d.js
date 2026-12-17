@@ -67,7 +67,7 @@ function tex(name, col, P) {
   var im = img('tx-' + name); if (!im) return null;
   c = mk(P, P); var g = c.getContext('2d');
   g.fillStyle = col; g.fillRect(0, 0, P, P);
-  g.globalCompositeOperation = 'overlay'; g.imageSmoothingQuality = 'high'; g.globalAlpha = name === 'grass' ? 0.72 : name === 'rock' ? 0.42 : name === 'mud' ? 0.65 : 0.9; g.drawImage(im, 0, 0, P, P); g.globalAlpha = 1;
+  g.globalCompositeOperation = 'overlay'; g.imageSmoothingQuality = 'high'; g.globalAlpha = name === 'grass' ? 0.72 : name === 'rock' ? 0.42 : name === 'mud' ? 0.65 : name.indexOf('water') === 0 ? 0.7 : 0.9; g.drawImage(im, 0, 0, P, P); g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   return (texC[key] = c);
 }
@@ -146,7 +146,7 @@ DS.w3Paint = function (m, frame) {
   if (has0.sand && GROUND[th] !== 'sand') layer(g, W, H, maskOf(w, h, S, isK('sand'), 0.1, 0.42), pat(tex('sand', T.sand, P)), 1, tmp);
   if (has0.road) {
     var rm = maskOf(w, h, S, isK('road'), 0.0, 0.34);
-    layer(g, W, H, maskOf(w, h, S, isK('road'), 0.07, 0.4), shade(T.roadD, -0.18), 0.45, tmp);      // 길가의 짙은 테
+    layer(g, W, H, maskOf(w, h, S, isK('road'), 0.07, 0.4), shade(T.roadD, -0.18), GROUND[th] === 'sand' ? 0.16 : 0.4, tmp);      // 길가의 짙은 테 (모래땅에서는 옅게: 금 그은 듯 보인다)
     layer(g, W, H, rm, pat(tex('dirt', T.road, P)), 1, tmp);
   }
   if (has0.floor || has0.wall || has0.pillar) layer(g, W, H, maskOf(w, h, S, isK('floor', 'wall', 'pillar'), 0.02, 0.12), pat(tex('cobble', T.floor, P)), 1, tmp);
@@ -186,9 +186,9 @@ DS.w3Paint = function (m, frame) {
   }
   // ⑥ 조각: 위에서 아래로 (아래 칸의 것이 위 칸의 것을 덮는다)
   var items = [];
-  function put(base, col, cx, cy, tiles, oy, sc, flip) {      // cx, cy = 발밑 자리(칸 단위) · tiles = 그림의 가로 칸 수 · oy = 원점의 세로 자리
+  function put(base, col, cx, cy, tiles, oy, sc, flip, sy) {      // cx, cy = 발밑 자리(칸 단위) · tiles = 그림의 가로 칸 수 · oy = 원점의 세로 자리 · sy = 세로로 늘리는 배수
     var sp = sprite(base, col); if (!sp) return;
-    items.push({ y: cy, sp: sp, cx: cx, cy: cy, tiles: tiles * (sc || 1), oy: oy, flip: !!flip });
+    items.push({ y: cy, sp: sp, cx: cx, cy: cy, tiles: tiles * (sc || 1), oy: oy, flip: !!flip, sy: sy || 1 });
   }
   var trees = TT.TREES[th] || TT.TREES.grass, pl = T.winter ? TT.PROPS.snow : TT.PROPS[th];
   for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
@@ -200,7 +200,7 @@ DS.w3Paint = function (m, frame) {
     else if (k === 'mount') put('mount' + Math.floor(rnd(x, y, 240) * 3), th === 'snow' ? T.snow : T.rock, x + 0.5, y + 0.74, 2, 0.78, 1.02 + rnd(x, y, 241) * 0.16, rnd(x, y, 242) > 0.5);
     else if (k === 'pillar') put('pillar', T.wallL, x + 0.5, y + 0.7, 2, 0.78, 1, false);
     else if (k === 'fence') put('hedge', T.tree, x + 0.5, y + 0.56, 2, 0.78, 1, rnd(x, y, 250) > 0.5);      // 이 놀이의 「울타리」 칸은 산울타리다
-    else if (k === 'bridge') { var bh = K(x, y - 1) === 'water' || K(x, y + 1) === 'water' || K(x - 1, y) === 'bridge' || K(x + 1, y) === 'bridge'; put(bh ? 'bridge-h' : 'bridge-v', null, x + 0.5, y + 0.5, 2, 0.78, 1, false); }
+    else if (k === 'bridge') { var bh = K(x, y - 1) === 'water' || K(x, y + 1) === 'water' || K(x - 1, y) === 'bridge' || K(x + 1, y) === 'bridge'; put(bh ? 'bridge-h' : 'bridge-v', null, x + 0.5, y + 0.5, 2, 0.78, 1, false, bh ? 1 : 1.27); }      // 세로 다리: 비스듬한 시점이라 깊이가 79% 로 찍힌다 → 한 칸을 채우게 늘린다
     else if (k === 'plain' && pl && (T.deco || T.winter)) {
       var r = rnd(x, y, 210);
       if (r > 0.84) { var dn = DECO[pl[Math.floor(rnd(x, y, 214) * pl.length)]]; if (dn) { var db = dn[Math.floor(rnd(x, y, 215) * dn.length)]; put(db, DECO_TINT[db] ? T[DECO_TINT[db]] : null, x + 0.3 + rnd(x, y, 211) * 0.4, y + 0.4 + rnd(x, y, 212) * 0.4, 2, 0.78, r > 0.93 ? 1.1 : 0.9, rnd(x, y, 216) > 0.5); } }
@@ -216,7 +216,7 @@ DS.w3Paint = function (m, frame) {
   if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) TT.townPropList(m).forEach(function (q) { if (PROP[q.kind]) put(PROP[q.kind], null, q.x + 0.5, q.y + 0.62, 2, 0.78, 1, false); });
   items.sort(function (a, b) { return a.y - b.y; });
   for (i = 0; i < items.length; i++) {
-    var it = items[i], dw = it.tiles * S, dh = dw * it.sp.height / it.sp.width, dx = it.cx * S - dw / 2, dy = it.cy * S - dh * it.oy;
+    var it = items[i], dw = it.tiles * S, dh = dw * it.sp.height / it.sp.width * it.sy, dx = it.cx * S - dw / 2, dy = it.cy * S - dh * it.oy;
     if (it.flip) { g.save(); g.translate(it.cx * S * 2, 0); g.scale(-1, 1); g.drawImage(it.sp, dx, dy, dw, dh); g.restore(); } else g.drawImage(it.sp, dx, dy, dw, dh);
   }
   cv._w3 = 1;

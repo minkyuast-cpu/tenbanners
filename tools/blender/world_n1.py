@@ -116,11 +116,12 @@ def rock(bm, c, size, seed, n=7, mfn=None, rot=0.0, lean=0.18):
     return hull(bm, pts, mfn)
 
 def rock_mats(lo=0.62, mid=0.76, hi=0.9, rough=0.8): return [G(mid, rough), G(hi, rough), G(lo, rough), G((mid + hi) / 2, rough)]
-def rock_mfn(seed, top=0.55):
+def rock_mfn(seed, top=0.55, kd=0.3):
     rr = random.Random(seed)
     def f(face):
         if face.normal.z > top: return 1 if rr.random() < 0.8 else 3
-        return rr.choice((0, 0, 2, 3))
+        k = face.normal.x * 0.8 + face.normal.y * 0.4      # 해를 등진 면(오른쪽 · 뒤)은 어둡게, 해를 보는 면은 밝게: 깎인 면이 또렷해진다
+        return 2 if k > kd else (3 if k < -0.45 else rr.choice((0, 0, 0, 2, 3)))
     return f
 
 def tuft(bm, p, seed, h=0.12, n=6, w=0.022, spread=0.05):
@@ -262,7 +263,7 @@ def branch(bm, p, d, L, r, depth, rr, kink=0.35, shrink=0.7, lshrink=0.78, rmin=
 
 def sp_tree4():
     begin(); bm = bmesh.new(); rr = random.Random(int(os.environ.get('SEED4', '17')))
-    bark = (0.125, 0.105, 0.092)
+    bark = (0.12, 0.104, 0.08)
     trunk(bm, [(0, 0, -0.02), (0.04, 0, 0.22), (-0.03, 0, 0.45), (0.02, 0, 0.68)], [0.16, 0.13, 0.115, 0.105], seed=4, roots=5, root_len=0.14, root_r=0.058, ridge=0.12, twist=0.12)
     branch(bm, (0.0, 0, 0.6), (-0.8, 0.0, 1), 0.5, 0.095, 3, rr, kink=0.4, spread=0.75, rmin=0.03)
     branch(bm, (0.03, 0, 0.62), (0.7, 0.05, 1), 0.52, 0.1, 3, rr, kink=0.4, spread=0.75, rmin=0.03)
@@ -461,6 +462,10 @@ def crag(bm, c, rx, ry, h, seed, sides=6, apex=(0.0, 0.0), prof=None, jit=0.07, 
         zc = (f.calc_center_median().z - c[2]) / h
         if zc > cap + (rr.random() - 0.5) * 0.08: f.material_index = 1
         elif f.normal.z > 0.7: f.material_index = 1 if rr.random() < 0.75 else 3
+        else:
+            k = f.normal.x * 0.8 + f.normal.y * 0.4
+            if k > 0.35: f.material_index = 2
+            elif k < -0.5 and f.material_index == 2: f.material_index = 3
     return fs
 
 def mountain(name, crags, rocks, seed):
@@ -538,8 +543,8 @@ def sp_bush():
 
 def rocks(name, spec, seed, chips=()):
     begin(); bm = bmesh.new()
-    for i, (c, size, n, rot) in enumerate(spec): rock(bm, c, size, seed * 11 + i, n, mfn=rock_mfn(seed * 3 + i, 0.5), rot=rot)
-    o = new_obj(bm, 'rock', False, False, rock_mats(0.6, 0.75, 0.9, 0.8)); B.bevel(o, 0.016, 3, 0.25); W.tint(o)
+    for i, (c, size, n, rot) in enumerate(spec): rock(bm, c, size, seed * 11 + i, n, mfn=rock_mfn(seed * 3 + i, 0.5, 0.1), rot=rot)
+    o = new_obj(bm, 'rock', False, False, rock_mats(0.56, 0.74, 0.9, 0.8)); B.bevel(o, 0.016, 3, 0.25); W.tint(o)
     if chips:
         bm = bmesh.new()
         for i, (x, y, s) in enumerate(chips): rock(bm, (x, y, 0), (s, s * 0.8, s * 0.8), seed * 17 + i, 5, mfn=rock_mfn(seed + i))

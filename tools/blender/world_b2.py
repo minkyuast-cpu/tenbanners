@@ -13,15 +13,16 @@ PI = math.pi
 # ───────── 빛깔 · 재질 ─────────
 def lin(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 def hx(h, k=1.0): h = h.lstrip('#'); return tuple(k * lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1,)
-KD = 0.68      # 해가 세서(윗면은 바탕빛의 세 배쯤) 바탕빛을 낮춰야 적어 둔 빛깔 그대로 보인다
+KD = 0.8      # 해가 세서(윗면은 바탕빛의 세 배쯤) 바탕빛을 낮춰야 적어 둔 빛깔 그대로 보인다
 _M = {}
 def M(h, rough=0.78, metal=0.0, **kw):
     k = ('m', h, rough, metal, tuple(sorted(kw.items())))
     if k not in _M: _M[k] = B.mat('m', hx(h, KD if not metal else 1.0), metal, rough, **kw)
     return _M[k]
+KG = 1.3      # 물들일 잿빛의 밝기 (다른 조각들의 _t 와 밝기를 맞춘다: 찍힌 값의 가운데가 0.85 쯤)
 def G(v, rough=0.82):
     k = ('g', v, rough)
-    if k not in _M: _M[k] = W.grey(v, rough)
+    if k not in _M: _M[k] = W.grey(min(0.92, v * KG), rough)
     return _M[k]
 def E(h, s=2.0):
     k = ('e', h, s)
@@ -30,7 +31,7 @@ def E(h, s=2.0):
 def GOLD(): return M('#d9a84a', 0.32, 1.0)
 def IRON(): return M('#3b3e46', 0.5, 0.6)
 STONE = ('#aaa497', '#989285', '#857f75', '#b6b0a2')
-WOODS = ('#8b5d37', '#74492a', '#9c6c42', '#65402a')
+WOODS = ('#9a6538', '#82512b', '#ad7644', '#6f452a')
 def mats(hs, **kw): return [M(h, **kw) for h in hs]
 
 def begin():
@@ -46,6 +47,7 @@ def shade(o, ang=42):
 def TR(loc, rot=(0, 0, 0), sc=(1, 1, 1)):
     return Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((sc[0], sc[1], sc[2], 1))
 
+# 주의: 겹치는 두 면이 같은 평면에 놓이면 Cycles 가 그 자리를 새까맣게 찍는다 → 겹치는 덩이는 높이 · 두께를 조금씩 다르게 준다.
 class Acc:
     """여러 덩이(상자 · 기둥 · 돌)를 한 메시로 모은다 → 재질 하나, 모깎기 한 번."""
     def __init__(s): s.bm = bmesh.new(); s.n = 0
@@ -84,7 +86,7 @@ class Grp:
         e = bpy.data.objects.new('grp', None); bpy.context.scene.collection.objects.link(e)
         for o in bpy.context.scene.objects:
             if o not in s.before and o is not e and o.parent is None: o.parent = e
-        e.location = s.loc; e.rotation_euler = s.rot; e.scale = (s.sc,) * 3
+        e.location = s.loc; e.rotation_euler = s.rot; e.scale = s.sc if isinstance(s.sc, tuple) else (s.sc,) * 3
 
 def rock(r, loc, seed, sc=(1, 1, 1), sub=2, amp=0.22, mat=None, tint=True, bev=0.02, rz=None, smooth=False):
     """깎인 면이 살아 있는 바위 덩이"""
@@ -183,7 +185,7 @@ def arch_panel(w, h, cx, y, z0, mat, depth=0.04, bev=0.004):
 
 def arch_stones(mu, cx, y, zs, r, n=7, size=(0.11, 0.1, 0.11), a0=0.0, a1=PI):
     for i in range(n):
-        a = a0 + (a1 - a0) * (i + 0.5) / n; mu.pick().box(size, (cx + r * math.cos(a), y, zs + r * math.sin(a)), (0, PI / 2 - a, 0))
+        a = a0 + (a1 - a0) * (i + 0.5) / n; mu.pick().box((size[0], size[1] + 0.012 * (i % 3) - 0.012, size[2]), (cx + r * math.cos(a), y, zs + r * math.sin(a)), (0, PI / 2 - a, 0))
 
 def cloth(w, h, loc, mat, mode='hang', wave=0.03, nw=1.3, tail='v', n=12, m=10, rz=0.0, thick=0.012, ph=0.0, taper=0.0, droop=0.0):
     """천: hang = 위 가장자리(가운데가 loc)에서 아래로 늘어진 깃발 · fly = 깃대(loc 이 위쪽 모서리)에서 +x 로 날리는 깃발"""
@@ -232,7 +234,7 @@ def flame(x, y, z, s=1.0, light=True, cool=False):
     drop(0.05 * s, 0.17 * s, -0.045 * s, -0.03 * s, 0, E(c2, 3.0), 0.25)
     drop(0.036 * s, 0.11 * s, 0, -0.06 * s, 0.0, E(c3, 4.0))
     if light:
-        d = bpy.data.lights.new('fl', 'POINT'); d.energy = 9 * s * s; d.color = (1.0, 0.55, 0.2) if not cool else (0.4, 0.7, 1.0); d.shadow_soft_size = 0.08
+        d = bpy.data.lights.new('fl', 'POINT'); d.specular_factor = 0.0; d.energy = 9 * s * s; d.color = (1.0, 0.55, 0.2) if not cool else (0.4, 0.7, 1.0); d.shadow_soft_size = 0.08
         o = bpy.data.objects.new('fl', d); bpy.context.scene.collection.objects.link(o); o.location = (x, y - 0.12 * s, z + 0.2 * s)
 
 def barrel(x, y, z=0.0, s=1.0, col='#8b5d37'):
@@ -246,9 +248,9 @@ def crate(x, y, z=0.0, s=0.2, rz=0.0, col='#a07848'):
         B.put(B.box((s * 0.9, s * 0.9, s * 0.9), (0, 0, s / 2), bev=0.006), M(col, 0.75), False)
         a = Acc()
         for sx in (-1, 1):
-            a.box((s * 0.12, s, s), (sx * s * 0.44, 0, s / 2)); a.box((s, s * 0.12, s), (0, sx * s * 0.44, s / 2))
-        a.box((s, s, s * 0.1), (0, 0, s * 0.95)); a.box((s, s, s * 0.1), (0, 0, s * 0.05))
-        a.box((s * 1.2, 0.012, s * 0.1), (0, -s * 0.5, s / 2), (0, PI / 4, 0))
+            for sy in (-1, 1): a.box((s * 0.14, s * 0.14, s * 0.96), (sx * s * 0.43, sy * s * 0.43, s * 0.48))
+        a.box((s * 1.04, s * 1.04, s * 0.1), (0, 0, s * 0.95)); a.box((s * 1.04, s * 1.04, s * 0.1), (0, 0, s * 0.05))
+        a.box((s * 1.1, 0.012, s * 0.1), (0, -s * 0.47, s / 2), (0, PI / 4, 0))
         a.make(M('#7a5632', 0.75), bev=0.006)
 
 def plank_door(cx, y, z0, w, h, rz=0.0, hinge=0, col=('#8b5d37', '#7a4f2d', '#96683f'), rnd=None, arch=False):
@@ -271,7 +273,7 @@ def window(cx, y, z, w=0.16, h=0.22, glow='#ffd27a', frame='#5d3d24', arch=True,
     if arch: arch_panel(w + 0.05, h + 0.05, cx, y, z - h / 2 - 0.025, M(frame, 0.7), 0.035); arch_panel(w, h, cx, y - 0.012, z - h / 2, E(glow, es), 0.03)
     else:
         B.put(B.box((w + 0.05, 0.035, h + 0.05), (cx, y, z), bev=0.006), M(frame, 0.7), False); B.put(B.box((w, 0.03, h), (cx, y - 0.012, z)), E(glow, es), False)
-    a = Acc(); a.box((0.014, 0.02, h), (cx, y - 0.026, z)); a.box((w, 0.02, 0.014), (cx, y - 0.026, z - h * 0.05))
+    a = Acc(); a.box((0.014, 0.02, h), (cx, y - 0.026, z)); a.box((w, 0.024, 0.014), (cx, y - 0.026, z - h * 0.05))
     if sill: a.box((w + 0.09, 0.06, 0.025), (cx, y - 0.02, z - h / 2 - 0.03))
     a.make(M(frame, 0.7), bev=0.003, seg=1)
     if shut:
@@ -334,8 +336,8 @@ def sp_lm_fort():
         p.make(M('#74492a', 0.8), bev=0, smooth=True)
         br = Acc()
         for zz, ln in ((0.38, 0.62), (0.85, 0.62)):
-            br.box((ln, 0.035, 0.05), (cx, cy - 0.235, zz), (0, 0.72, 0)); br.box((ln, 0.035, 0.05), (cx, cy - 0.235, zz), (0, -0.72, 0))
-        for zz in (0.12, 0.62): br.box((0.5, 0.04, 0.055), (cx, cy - 0.235, zz))
+            br.box((ln, 0.035, 0.05), (cx, cy - 0.235, zz), (0, 0.72, 0)); br.box((ln, 0.045, 0.05), (cx, cy - 0.235, zz), (0, -0.72, 0))
+        for zz in (0.12, 0.62): br.box((0.5, 0.055, 0.055), (cx, cy - 0.235, zz))
         br.make(M('#8b5d37', 0.8), bev=0.008)
         fl = Multi(mats(WOODS[:3], rough=0.8), r)
         for k in range(6): fl.pick().box((0.108, 0.68, 0.05), (cx - 0.285 + k * 0.114, cy, 1.13))      # 마루
@@ -343,22 +345,22 @@ def sp_lm_fort():
             fl.pick().box((0.1, 0.035, 0.27 + r.uniform(-0.02, 0.02)), (cx - 0.285 + k * 0.114, cy - 0.33, 1.28)); fl.pick().box((0.1, 0.035, 0.27), (cx - 0.285 + k * 0.114, cy + 0.33, 1.28))
             fl.pick().box((0.035, 0.1, 0.27), (cx - 0.33, cy - 0.285 + k * 0.114, 1.28)); fl.pick().box((0.035, 0.1, 0.27), (cx + 0.33, cy - 0.285 + k * 0.114, 1.28))
         fl.make(bev=0.008)
-        cap = Acc(); cap.box((0.72, 0.045, 0.035), (cx, cy - 0.33, 1.43)); cap.box((0.72, 0.045, 0.035), (cx, cy + 0.33, 1.43)); cap.box((0.045, 0.72, 0.035), (cx - 0.33, cy, 1.43)); cap.box((0.045, 0.72, 0.035), (cx + 0.33, cy, 1.43))
+        cap = Acc(); cap.box((0.72, 0.045, 0.035), (cx, cy - 0.33, 1.43)); cap.box((0.72, 0.045, 0.035), (cx, cy + 0.33, 1.43)); cap.box((0.045, 0.72, 0.043), (cx - 0.33, cy, 1.43)); cap.box((0.045, 0.72, 0.043), (cx + 0.33, cy, 1.43))
         cap.make(M('#5f3d24', 0.8), bev=0.008)
         rf = [Acc(), Acc()]
-        for i in range(4):
-            t0 = i / 4; t1 = (i + 1) / 4; R0 = 0.56 * (1 - t0) + 0.04; R1 = 0.56 * (1 - t1) * 0.95
-            rf[i % 2].cyl(R0, 0.135, (cx, cy, 1.72 + 0.125 * i + 0.0675), r2=max(R1, 0.012), n=4, rot=(0, 0, PI / 4))
-        rf[0].make(M('#4c6e4a', 0.62), bev=0.014); rf[1].make(M('#587c54', 0.62), bev=0.014)
-        B.put(B.sphere(0.04, (cx, cy, 2.24), seg=12), GOLD())
-    flagpole(1.12, -0.72, 2.24, 0.42, '#8f1f1f', 0.36, 0.2, r=0.014, tail='flat', trim=False)
-    # 안뜰: 통나무 집, 깃대, 상자 · 통
-    with Grp((0.45, 0.36, 0), 0.08): ridge_tent(0.62, 0.6, 0.5, stripe='#4c6e4a')
-    flagpole(-0.5, 0.25, 0, 2.25, '#8f1f1f', 0.66, 0.4, r=0.026)
+        for i in range(5):
+            t0 = i / 5; t1 = (i + 1) / 5; R0 = 0.54 * (1 - t0) ** 1.15 + 0.04; R1 = 0.54 * (1 - t1) ** 1.15 * 0.95
+            rf[i % 2].cyl(R0, 0.175, (cx, cy, 1.72 + 0.16 * i + 0.0875), r2=max(R1, 0.012), n=4, rot=(0, 0, PI / 4))
+        rf[0].make(M('#3f6242', 0.62), bev=0.014); rf[1].make(M('#4a7049', 0.62), bev=0.014)
+        B.put(B.sphere(0.04, (cx, cy, 2.56), seg=12), GOLD()); B.put(B.cyl(0.012, 0.14, (cx, cy, 2.64), verts=8, r2=0.002), GOLD())
+    # 안뜰: 깃대, 모닥불, 보급품
+    flagpole(0.0, 0.3, 0, 2.3, '#8f1f1f', 0.66, 0.4, r=0.026)
     st = Acc()
-    for k in range(7): st.ico(0.05, (-0.5 + 0.09 * math.cos(k * 0.9), 0.25 + 0.09 * math.sin(k * 0.9), 0.02), (1, 1, 0.7), rnd=r, amp=0.2)
+    for k in range(7): st.ico(0.05, (0.09 * math.cos(k * 0.9), 0.3 + 0.09 * math.sin(k * 0.9), 0.02), (1, 1, 0.7), 1, rnd=r, amp=0.2)
     st.make(M('#8f8a80', 0.9), bev=0.008)
-    crate(-0.05, -0.1, 0, 0.2, 0.3); crate(0.14, -0.2, 0, 0.17, -0.2); crate(-0.04, -0.09, 0.2, 0.15, 0.6); barrel(0.34, -0.1); barrel(-0.82, -0.2, s=1.05); barrel(-0.9, 0.0)
+    campfire(-0.55, 0.1, 0.9, rnd=r)
+    crate(0.5, 0.22, 0, 0.21, 0.3); crate(0.72, 0.12, 0, 0.18, -0.2); crate(0.52, 0.23, 0.21, 0.15, 0.6); barrel(0.82, 0.38); barrel(0.36, -0.05, s=0.95); barrel(-0.86, 0.42, s=1.05)
+    sk = Acc(); sk.ico(0.08, (-0.85, -0.2, 0.05), (1.2, 0.9, 0.8), 2); sk.ico(0.07, (-0.74, -0.28, 0.045), (1.1, 0.9, 0.75), 2); sk.make(M('#c9b68a', 0.95), bev=0, smooth=True)
     W.finish('sp_lm_fort', OUT)
 
 # ───────── 2. 돌 성 ─────────
@@ -398,6 +400,10 @@ def sp_lm_castle():
     merlons_line(mer, -0.5, 0.5, gy - 0.02, gh + 0.06, 5, (0.12, 0.08, 0.14)); merlons_line(mer, -0.5, 0.5, gy + 0.44, gh + 0.06, 5, (0.12, 0.08, 0.14))
     for sx in (-1, 1): mer.box((0.08, 0.12, 0.14), (sx * 0.46, gy + 0.12, gh + 0.13)); mer.box((0.08, 0.12, 0.14), (sx * 0.46, gy + 0.32, gh + 0.13))
     for sx in (-1, 1): hang_banner(sx * 0.355, gy - 0.05, 1.0, 0.15, 0.5, ph=sx)
+    ht = Multi(mats(WOODS[:3], rough=0.8), r)
+    for k in range(4): ht.pick().box((0.065, 0.24, 0.03), (-0.1 + k * 0.068, gy + 0.24, gh + 0.075))
+    ht.make(bev=0.005, seg=1); B.put(B.torus(0.025, 0.007, (0.0, gy + 0.18, gh + 0.093)), IRON())
+    barrel(0.28, gy + 0.28, gh + 0.065, 0.8)
     # 본채 (뒤 가운데)
     kx, ky, kw, kd, kh = 0.0, 0.0, 0.92, 0.6, 1.72
     B.put(B.box((kw, kd, kh), (kx, ky + kd / 2, kh / 2)), core, False)
@@ -457,9 +463,9 @@ def ring_mesh(rf, prof, ys=1.0, N=56, loc=(0, 0, 0), seed=0, amp=0.0):
 
 def pool_pts(rf, ys=1.0, dr=0.0, N=56): return [((rf(2 * PI * i / N) + dr) * math.cos(2 * PI * i / N), (rf(2 * PI * i / N) + dr) * math.sin(2 * PI * i / N) * ys) for i in range(N)]
 
-def water(rf, ys, z, col='#3aa2c4', shallow='#7fd3d6', loc=(0, 0, 0), dr=0.0):
+def water(rf, ys, z, col='#3aa2c4', shallow='#7fd3d6', loc=(0, 0, 0), dr=0.0, rough=0.1):
     o = B.extrude(pool_pts(rf, ys, dr + 0.03), 0.02, 0.004, 1, loc=(loc[0], loc[1], z - 0.006)); B.put(o, M(shallow, 0.2), False)
-    o = B.extrude(pool_pts(rf, ys, dr - 0.07), 0.02, 0.004, 1, loc=(loc[0], loc[1], z)); B.put(o, M(col, 0.1, 0.0, Coat_Weight=1.0, Coat_Roughness=0.05), False)
+    o = B.extrude(pool_pts(rf, ys, dr - 0.07), 0.02, 0.004, 1, loc=(loc[0], loc[1], z)); B.put(o, M(col, rough, 0.0, Coat_Weight=1.0, Coat_Roughness=max(0.05, rough * 0.8)), False)
     return o
 
 def ripple(x, y, z, R, col='#dff4f6', ys=0.75, th=0.008):
@@ -507,7 +513,7 @@ def ridge_tent(w, d, h, canvas='#dccdaa', stripe='#8f1f1f', nst=2):
             ax, az = sx * abs(p[0]), p[1]; bx, bz = sx * abs(q[0]), q[1]; ln = math.hypot(bx - ax, bz - az); ang = math.atan2(bz - az, bx - ax)
             for k in range(nst):
                 yy = -d / 2 + d * (k + 0.5) / nst; st.box((ln + 0.01, d / nst * 0.42, 0.045), ((ax + bx) / 2, yy, (az + bz) / 2), (0, -ang, 0))
-            tr.box((ln + 0.02, 0.035, 0.03), ((ax + bx) / 2, -d / 2 - 0.004, (az + bz) / 2), (0, -ang, 0)); tr.box((ln + 0.02, 0.035, 0.03), ((ax + bx) / 2, d / 2 + 0.004, (az + bz) / 2), (0, -ang, 0))
+            tr.box((ln + 0.02, 0.035 + 0.004 * sx + (0.003 if p is pts[0] else 0), 0.03), ((ax + bx) / 2, -d / 2 - 0.004, (az + bz) / 2), (0, -ang, 0)); tr.box((ln + 0.02, 0.035 + 0.004 * sx + (0.003 if p is pts[0] else 0), 0.03), ((ax + bx) / 2, d / 2 + 0.004, (az + bz) / 2), (0, -ang, 0))
     st.make(M(stripe, 0.8), bev=0.004, seg=1); tr.make(M(stripe, 0.8), bev=0.006, seg=1)
     o = B.extrude([(-w * 0.17, 0), (w * 0.17, 0), (0, h * 0.74)], 0.02, 0.003, 1, loc=(0, -d / 2 - 0.006, 0), rot=(PI / 2, 0, 0)); B.put(o, M('#1d1410', 1.0), False)
     for sx in (-1, 1):      # 걷어 올린 문자락
@@ -582,7 +588,7 @@ def ice(h, e=0.1): return M(h, 0.22, 0.0, Coat_Weight=0.5, Emission_Color=hx(h),
 def sp_lm_icecastle():
     begin(); r = random.Random(31)
     ICE = ('#9bcdea', '#84bce2', '#b4dff3', '#73aad6'); im = [ice(c) for c in ICE]
-    snow = M('#c3cfe0', 0.6); deep = ice('#5d9ccd'); sn = Acc(); spk = Acc(); led = Acc()
+    snow = M('#e6eef8', 0.6); deep = ice('#5d9ccd'); sn = Acc(); dr = Acc(); spk = Acc(); led = Acc()
     def spire(cx, cy, rad, h, th, m=0, rz=0.0, n=6, band=True):
         a = Acc(); a.cyl(rad, h, (cx, cy, h / 2), r2=rad * 0.82, n=n, rot=(0, 0, rz)); a.make(im[m % 4], bev=0.02, ang=0.5)
         rt = rad * 0.82 + 0.045
@@ -620,7 +626,7 @@ def sp_lm_icecastle():
     o = B.extrude([(x * 0.55, z * 0.6) for x, z in ap], 0.02, 0.003, 1, loc=(0, gy + 0.0, 0), rot=(PI / 2, 0, 0)); B.put(o, E('#2c6ea8', 0.9), False)      # 문 안의 푸른 빛
     for i in range(len(ap) - 1):
         (ax, az), (bx, bz) = ap[i], ap[i + 1]; ln = math.hypot(bx - ax, bz - az); an = math.atan2(bz - az, bx - ax)
-        mu.pick().box((ln + 0.03, 0.11, 0.085), ((ax + bx) / 2 * 1.2, gy - 0.012, (az + bz) / 2 + (0.04 if abs(ax + bx) < 0.3 else 0.0)), (0, -an, 0))
+        mu.pick().box((ln + 0.03, 0.1 + 0.008 * (i % 3), 0.085), ((ax + bx) / 2 * 1.2, gy - 0.012, (az + bz) / 2 + (0.04 if abs(ax + bx) < 0.3 else 0.0)), (0, -an, 0))
     mu.make(bev=0.016)
     B.put(B.box((0.92, 0.44, 0.08), (0, gy + 0.19, 1.05), bev=0.03), snow, False)
     for k in range(7): spk.cyl(0.022, 0.1 + 0.07 * r.random(), (-0.36 + k * 0.12, gy - 0.03, 0.97), r2=0.003, n=5, rot=(PI, 0, 0))
@@ -628,10 +634,10 @@ def sp_lm_icecastle():
     spk.make(im[2], bev=0.006, seg=1, ang=0.5); led.make(deep, bev=0.012, ang=0.5)
     # 눈 더미 · 얼음 조각
     for (x, y, s) in ((-0.62, -0.74, 0.14), (0.66, -0.76, 0.12), (-1.36, -0.2, 0.13), (1.38, -0.1, 0.14), (-0.82, -0.86, 0.09), (0.86, -0.9, 0.08), (-1.3, -0.82, 0.1), (1.32, -0.8, 0.11), (0.0, 0.92, 0.16), (-0.7, 0.86, 0.13), (0.72, 0.88, 0.12)):
-        sn.ico(s, (x, y, s * 0.2), (1.5, 1.1, 0.75), 2, rnd=r, amp=0.14); sn.ico(s * 0.6, (x + s * 0.9, y - 0.03, s * 0.12), (1.3, 1.0, 0.7), 2, rnd=r, amp=0.14)
-    sn.make(snow, bev=0, smooth=True)
+        dr.ico(s, (x, y, s * 0.3), (1.45, 1.1, 1.0), 2, rnd=r, amp=0.14); dr.ico(s * 0.62, (x + s * 0.95, y - 0.04, s * 0.2), (1.3, 1.0, 0.95), 2, rnd=r, amp=0.14); dr.ico(s * 0.5, (x - s * 0.8, y - 0.05, s * 0.15), (1.3, 1.0, 0.9), 2, rnd=r, amp=0.14)
+    sn.make(snow, bev=0, smooth=True); dr.make(M('#d5deeb', 0.7), bev=0, smooth=True)
     for ob in bpy.context.scene.objects:
-        if ob.type == 'MESH' and ob.data.materials and ob.data.materials[0] == snow and ob.name.startswith('acc') and not ob.modifiers: B.subsurf(ob, 1)
+        if ob.type == 'MESH' and ob.data.materials and ob.name.startswith('acc') and not ob.modifiers and len(ob.data.polygons) > 300 and ob.data.polygons[0].use_smooth: B.subsurf(ob, 1)
     sh = Acc()
     for (x, y, s, t) in ((-1.42, -0.55, 0.22, 0.3), (1.44, -0.52, 0.2, -0.3), (-0.55, -0.92, 0.14, 0.4), (0.56, -0.94, 0.13, -0.35)): sh.cyl(0.05, s, (x, y, s / 2 - 0.01), r2=0.004, n=5, rot=(0, t, 0))
     sh.make(im[0], bev=0.006, seg=1, ang=0.5)
@@ -752,7 +758,7 @@ def sp_lm_temple():
     ry.make(GOLD(), bev=0)
     ang = math.atan2(ph, hw); ln = math.hypot(hw, ph)
     rk = Acc()
-    for sx in (-1, 1): rk.box((ln + 0.1, 0.16, 0.05), (sx * hw / 2, -0.62, pz + ph / 2 + 0.035), (0, sx * ang, 0))
+    for sx in (-1, 1): rk.box((ln + 0.1, 0.16 + 0.006 * sx, 0.05), (sx * hw / 2, -0.62, pz + ph / 2 + 0.035), (0, sx * ang, 0))
     rk.make(mb, bev=0.012)
     with Grp((0, 0, pz + 0.02), PI / 2): gable_roof(1.26, hw * 2, ph, 0, ('#b55a3c', '#a34e34', '#c26a47'), over=0.03, rows=7, rnd=r, thick=0.045)
     for (x, z) in ((0, pz + ph + 0.1), (-hw - 0.02, pz + 0.06), (hw + 0.02, pz + 0.06)):      # 지붕 끝 장식
@@ -800,10 +806,10 @@ def sp_lm_volcano():
     B.put(B.cyl(Rt * 0.78, 0.03, (0, 0, H - 0.13), verts=28), E('#ff6a14', 2.6)); bpy.context.object.scale = (1, ys, 1)
     lv = B.sphere(Rt * 0.42, (0.02, -0.01, H - 0.125), (1, ys, 0.12), 20); B.put(lv, E('#ffd060', 3.2))
     for k in range(4): an = k * 1.7 + 0.4; o = B.sphere(0.05, (Rt * 0.5 * math.cos(an), Rt * 0.5 * ys * math.sin(an), H - 0.118), (1.4, 0.8, 0.2), 10); B.put(o, E('#8a1c08', 0.8))
-    d = bpy.data.lights.new('lv', 'POINT'); d.energy = 30; d.color = (1.0, 0.45, 0.15); d.shadow_soft_size = 0.2; lo = bpy.data.objects.new('lv', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, 0, H + 0.1)
+    d = bpy.data.lights.new('lv', 'POINT'); d.specular_factor = 0.0; d.energy = 30; d.color = (1.0, 0.45, 0.15); d.shadow_soft_size = 0.2; lo = bpy.data.objects.new('lv', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, 0, H + 0.1)
     # 흘러내리는 용암 줄기
     def streak(a0, t_end, w0, w1, wig, seedk):
-        for (wk, off, mat) in ((1.55, 0.03, E('#7a1606', 1.0)), (1.0, 0.042, E('#ff6a12', 2.4)), (0.4, 0.052, E('#ffc94a', 3.2))):
+        for (wk, off, mat) in ((1.5, 0.03, E('#5a1206', 0.7)), (1.0, 0.042, E('#ff6a12', 2.4)), (0.4, 0.052, E('#ffc94a', 3.2))):
             b2 = bmesh.new(); prev = None; S = 22
             for s in range(S + 1):
                 u = s / S; t = 1.0 - (1.0 - t_end) * u; a = a0 + wig * math.sin(5.0 * u + seedk) * u; w = (w0 + (w1 - w0) * u ** 1.5) * wk * (1 + 0.3 * math.sin(11 * u + seedk) + 0.15 * math.sin(23 * u + seedk * 2))
@@ -815,7 +821,7 @@ def sp_lm_volcano():
                 prev = cur
             m2 = bpy.data.meshes.new('lava'); b2.to_mesh(m2); b2.free(); so = B.obj('lava', m2); md = so.modifiers.new('s', 'SOLIDIFY'); md.thickness = 0.03; md.offset = -1; B.put(so, mat, True)
         t = t_end; a = a0 + wig * math.sin(5.0 + seedk); p = P(t, a, 0.03)
-        B.put(B.sphere(w1 * 1.25, tuple(p), (1.4, 1.0, 0.4), 12), E('#ff6a12', 2.4)); B.put(B.sphere(w1 * 1.9, tuple(p), (1.4, 1.0, 0.28), 12), E('#7a1606', 1.0))
+        B.put(B.sphere(w1 * 1.0, tuple(p), (1.3, 1.0, 0.4), 12), E('#ff6a12', 2.4)); B.put(B.sphere(w1 * 1.35, tuple(p), (1.3, 1.0, 0.3), 12), E('#5a1206', 0.7))
     streak(-PI / 2 - 0.55, 0.36, 0.045, 0.08, 0.3, 1.0); streak(-PI / 2 + 0.1, 0.12, 0.055, 0.11, 0.26, 2.3); streak(-PI / 2 + 0.8, 0.5, 0.04, 0.07, 0.24, 4.0); streak(-PI / 2 + 0.34, 0.62, 0.03, 0.05, 0.2, 0.3)
     # 기슭의 바위 · 식은 용암 덩이
     for i, (x, y, s) in enumerate(((-1.25, -0.6, 0.16), (-0.95, -0.82, 0.1), (1.2, -0.65, 0.17), (0.85, -0.86, 0.09), (-0.5, -0.92, 0.08), (1.42, -0.2, 0.1), (-1.44, -0.1, 0.11), (0.45, -0.9, 0.07))):
@@ -892,8 +898,8 @@ def cottage(w, d, h, roof, rnd, rise=0.4, chimney=True, plaster='#eadcc0', timbe
     B.put(B.box((w, d, h), (0, 0, h / 2), bev=0.008), M(plaster, 0.85), False)
     tb = Acc(); fy = -d / 2 - 0.008
     for sx in (-1, 1): tb.box((0.05, 0.05, h - 0.1), (sx * (w / 2 - 0.02), fy, 0.1 + (h - 0.1) / 2))
-    tb.box((w + 0.02, 0.05, 0.05), (0, fy, h - 0.02)); tb.box((w, 0.045, 0.04), (0, fy, 0.125))
-    tb.box((0.045, 0.045, h - 0.12), (doorx + 0.13, fy, 0.11 + (h - 0.12) / 2)); tb.box((0.045, 0.045, h - 0.12), (doorx - 0.13, fy, 0.11 + (h - 0.12) / 2))
+    tb.box((w + 0.02, 0.062, 0.05), (0, fy, h - 0.02)); tb.box((w, 0.056, 0.04), (0, fy, 0.125))
+    tb.box((0.045, 0.04, h - 0.12), (doorx + 0.13, fy, 0.11 + (h - 0.12) / 2)); tb.box((0.045, 0.04, h - 0.12), (doorx - 0.13, fy, 0.11 + (h - 0.12) / 2))
     rod(tb, (w / 2 - 0.04, fy, 0.14), (w / 2 - 0.2, fy, h - 0.04), 0.02, 4); rod(tb, (-w / 2 + 0.04, fy, 0.14), (-w / 2 + 0.16, fy, h - 0.04), 0.02, 4)
     tb.make(M(timber, 0.8), bev=0.006, seg=1)
     plank_door(doorx, fy - 0.01, 0.02, 0.2, min(0.42, h - 0.1), rnd=rnd)
@@ -988,9 +994,9 @@ def sp_lm_cave():
 def sp_lm_tower():
     begin(); r = random.Random(111)
     cx, cy = 0.0, 0.05; indigo = ('#4b4384', '#564d95', '#413a74')
-    for i, (x, y, s, sc) in enumerate(((-0.55, -0.1, 0.3, (1.2, 1, 0.75)), (0.6, 0.0, 0.32, (1.2, 1, 0.7)), (0.0, 0.42, 0.4, (1.6, 0.9, 0.6)), (-0.3, -0.42, 0.2, (1.3, 1, 0.6)), (0.42, -0.4, 0.18, (1.3, 1, 0.6)), (-0.95, 0.2, 0.2, (1.2, 1, 0.8)), (1.0, -0.3, 0.16, (1.2, 1, 0.8)))):
+    for i, (x, y, s, sc) in enumerate(((-0.56, -0.02, 0.22, (1.2, 1, 0.8)), (0.58, 0.05, 0.25, (1.2, 1, 0.75)), (0.0, 0.45, 0.3, (1.6, 0.9, 0.6)), (-0.4, -0.4, 0.13, (1.3, 1, 0.7)), (0.5, -0.36, 0.14, (1.3, 1, 0.7)), (-0.9, 0.25, 0.14, (1.2, 1, 0.8)), (0.95, -0.2, 0.12, (1.2, 1, 0.8)))):
         rock(s, (cx + x, cy + y, s * 0.3), 120 + i, sc, 2, 0.2, G(0.4 + 0.05 * (i % 3)), bev=0.02)
-    stone_tower(cx, cy, 0.42, 1.5, r, n=12, bh=0.115, taper=0.17, z0=0.1)
+    stone_tower(cx, cy, 0.42, 1.42, r, n=12, bh=0.118, taper=0.2, z0=0.1)
     # 문 + 층계
     stp = Multi(mats(STONE), r)
     for k, (rr, zz) in enumerate(((0.3, 0.04), (0.22, 0.11))): stp.pick().cyl(rr, 0.08, (cx, cy - 0.42, zz), n=10, sc=(1, 0.7, 1))
@@ -998,16 +1004,16 @@ def sp_lm_tower():
     arch_panel(0.3, 0.52, cx, cy - 0.425, 0.14, M('#3b2a1c', 0.8), 0.05); plank_door(cx, cy - 0.455, 0.15, 0.22, 0.44, rnd=r, arch=True)
     # 창 (돌아 올라가며)
     for (an, z) in ((-PI / 2 + 0.75, 0.82), (-PI / 2 - 0.7, 1.12)):
-        rr = 0.42 * (1 - 0.17 * (z - 0.1) / 1.5) + 0.005; x = cx + rr * math.cos(an); y = cy + rr * math.sin(an)
+        rr = 0.42 * (1 - 0.2 * (z - 0.1) / 1.42) + 0.005; x = cx + rr * math.cos(an); y = cy + rr * math.sin(an)
         with Grp((x, y, z), an + PI / 2): arch_panel(0.12, 0.2, 0, 0, -0.1, M('#3b2a1c', 0.8), 0.04); arch_panel(0.075, 0.15, 0, -0.012, -0.075, E('#ffd27a', 1.6), 0.04)
     # 옆에 붙은 작은 탑
-    tx, ty = cx - 0.4, cy - 0.12
-    B.put(B.cyl(0.05, 0.22, (tx, ty, 0.84), verts=12, r2=0.17), M('#857f75', 0.85))
-    mu = Multi(mats(STONE), r); ring_blocks(mu, tx, ty, 0.17, 0.95, 1.4, 8, 0.09, 0.06); mu.make(bev=0.01); B.put(B.cyl(0.13, 0.45, (tx, ty, 1.175), verts=12), M('#6f6a62', 0.9))
-    cone_roof(tx, ty, 1.4, 0.21, 0.42, indigo, rows=4, n=10)
-    with Grp((tx, ty - 0.172, 1.2)): arch_panel(0.06, 0.13, 0, 0, -0.065, E('#ffd27a', 1.6), 0.03)
+    tx, ty = cx - 0.42, cy - 0.16
+    B.put(B.cyl(0.05, 0.22, (tx, ty, 0.6), verts=12, r2=0.17), M('#857f75', 0.85))
+    mu = Multi(mats(STONE), r); ring_blocks(mu, tx, ty, 0.17, 0.71, 1.1, 8, 0.09, 0.06); mu.make(bev=0.01); B.put(B.cyl(0.13, 0.4, (tx, ty, 0.9), verts=12), M('#6f6a62', 0.9))
+    cone_roof(tx, ty, 1.1, 0.21, 0.4, indigo, rows=4, n=10)
+    with Grp((tx, ty - 0.172, 0.93)): arch_panel(0.06, 0.13, 0, 0, -0.065, E('#ffd27a', 1.6), 0.03)
     # 윗방: 흰 벽 + 나무 뼈대, 밖으로 내민다
-    z0 = 1.6; hh = 0.44; R = 0.5
+    z0 = 1.52; hh = 0.44; R = 0.47
     br = Acc()
     for k in range(12): an = 2 * PI * k / 12; rod(br, (cx + 0.34 * math.cos(an), cy + 0.34 * math.sin(an), z0 - 0.26), (cx + (R - 0.02) * math.cos(an), cy + (R - 0.02) * math.sin(an), z0 - 0.02), 0.03, 4)
     br.make(M('#5f3d24', 0.85), bev=0)
@@ -1023,12 +1029,12 @@ def sp_lm_tower():
     with Grp((cx, cy - R + 0.01, z0 + 0.22)):      # 빛나는 큰 창
         arch_panel(0.24, 0.3, 0, 0, -0.15, M('#5f3d24', 0.8), 0.05); arch_panel(0.18, 0.24, 0, -0.016, -0.12, E('#ffd98a', 2.4), 0.04)
         a = Acc(); a.box((0.016, 0.02, 0.24), (0, -0.04, 0.0)); a.box((0.18, 0.02, 0.016), (0, -0.04, -0.02)); a.box((0.3, 0.07, 0.03), (0, -0.03, -0.16)); a.make(M('#5f3d24', 0.8), bev=0.003, seg=1)
-    d = bpy.data.lights.new('w', 'POINT'); d.energy = 5; d.color = (1.0, 0.75, 0.4); d.shadow_soft_size = 0.1; lo = bpy.data.objects.new('w', d); bpy.context.scene.collection.objects.link(lo); lo.location = (cx, cy - R - 0.25, z0 + 0.15)
-    cone_roof(cx, cy, z0 + hh + 0.03, R + 0.14, 0.78, indigo, rows=7, n=16, p=1.35, finial=False)
-    top = z0 + hh + 0.03 + 0.78
-    B.put(B.cyl(0.016, 0.1, (cx, cy, top + 0.04), verts=8), GOLD()); B.put(B.sphere(0.06, (cx, cy, top + 0.13), seg=16), E('#8ff0ff', 3.0)); B.put(B.torus(0.085, 0.01, (cx, cy, top + 0.13), (0.5, 0.3, 0)), GOLD())
+    d = bpy.data.lights.new('w', 'POINT'); d.specular_factor = 0.0; d.energy = 5; d.color = (1.0, 0.75, 0.4); d.shadow_soft_size = 0.1; lo = bpy.data.objects.new('w', d); bpy.context.scene.collection.objects.link(lo); lo.location = (cx, cy - R - 0.25, z0 + 0.15)
+    cone_roof(cx, cy, z0 + hh + 0.03, R + 0.08, 0.68, indigo, rows=6, n=16, p=1.2, finial=False)
+    top = z0 + hh + 0.03 + 0.68
+    B.put(B.cyl(0.016, 0.1, (cx, cy, top + 0.04), verts=8), GOLD()); B.put(B.sphere(0.06, (cx, cy, top + 0.13), seg=16), E('#59d8ff', 1.8)); B.put(B.torus(0.085, 0.01, (cx, cy, top + 0.13), (0.5, 0.3, 0)), GOLD())
     # 지붕 창 · 굴뚝
-    B.put(B.cyl(0.045, 0.3, (cx + 0.3, cy + 0.05, z0 + hh + 0.3), verts=8), M('#857f75', 0.85), False); B.put(B.cyl(0.06, 0.04, (cx + 0.3, cy + 0.05, z0 + hh + 0.46), verts=8, bev=0.006), M('#6f6a62', 0.85), False)
+    B.put(B.cyl(0.04, 0.3, (cx + 0.28, cy + 0.05, z0 + hh + 0.26), verts=8), M('#857f75', 0.85), False); B.put(B.cyl(0.055, 0.04, (cx + 0.28, cy + 0.05, z0 + hh + 0.42), verts=8, bev=0.006), M('#6f6a62', 0.85), False)
     leaves([(cx + 0.36, cy - 0.3, 0.5), (cx + 0.4, cy - 0.24, 0.8), (cx + 0.3, cy - 0.33, 0.25), (cx + 0.36, cy - 0.22, 1.1), (cx + 0.3, cy - 0.34, 0.95)], 7, 9, 0.04, 0.09)
     # 등불 기둥 · 덤불
     B.put(B.cyl(0.018, 0.42, (cx + 0.34, cy - 0.6, 0.21), verts=7), M('#3b3e46', 0.6), False); B.put(B.box((0.07, 0.07, 0.09), (cx + 0.34, cy - 0.6, 0.46), bev=0.01), E('#ffd27a', 2.2), False); B.put(B.cyl(0.065, 0.05, (cx + 0.34, cy - 0.6, 0.53), verts=4, r2=0.01, rot=(0, 0, PI / 4)), M('#3b3e46', 0.6), False)
@@ -1077,7 +1083,6 @@ def sp_lm_statue():
     # 깃발 (돌)
     B.put(B.cyl(0.022, 1.74, (px, py, z0 + 0.87), verts=10), M('#6e4d2c', 0.4, 0.85)); B.put(B.sphere(0.04, (px, py, z0 + 1.76), seg=12), GOLD()); B.put(B.cyl(0.03, 0.15, (px, py, z0 + 1.86), verts=4, r2=0.003), GOLD())
     cloth(0.62, 0.42, (px - 0.02, py, z0 + 1.7), mb, 'fly', wave=0.05, nw=1.15, tail='v', rz=PI, thick=0.035, droop=0.12, ph=0.5)
-    cloth(0.62 * 0.92, 0.05, (px - 0.03, py - 0.004, z0 + 1.7 - 0.185), GOLD(), 'fly', wave=0.05, nw=1.15 * 0.92, tail='flat', rz=PI, thick=0.045, droop=0.12 * 0.92 * 0.92, ph=0.5, n=10, m=1)
     # 발치의 꽃다발 · 풀
     B.put(B.torus(0.11, 0.035, (-0.3, -0.56, 0.3), (1.1, 0, 0.2)), M('#4f8f45', 0.8))
     fl = Acc()
@@ -1121,7 +1126,7 @@ def sp_lm_pyramid():
         B.put(B.cyl(0.062, 0.1, (x, -1.08, 0.55), verts=4, r2=0.004, rot=(0, 0, PI / 4)), GOLD(), False)
     for i, (x, y, s, rz) in enumerate(((1.3, -0.9, 0.16, 0.3), (-1.32, -0.78, 0.13, 0.8), (1.42, -0.55, 0.1, 1.2))):
         o = B.box((s * 1.5, s, s * 0.8), (x, y, s * 0.36), (0.1, 0.08, rz), bev=0.014); B.put(o, G(0.44), False); W.tint(o)
-    for i, (x, y, s) in enumerate(((-1.2, -0.95, 0.24), (1.25, 0.9, 0.26), (-1.3, 0.85, 0.22), (0.9, -1.02, 0.16), (-0.75, -1.05, 0.12))): blob(s, (x, y, 0.0), 140 + i, (1.6, 1.0, 0.32), 0.1, G(0.4 + 0.03 * (i % 2)), True)
+    for i, (x, y, s) in enumerate(((-1.12, -0.9, 0.2), (1.14, -0.86, 0.17), (-1.2, 0.6, 0.16), (1.22, 0.3, 0.15))): blob(s, (x, y, 0.0), 140 + i, (1.35, 1.0, 0.5), 0.16, G(0.36 + 0.04 * (i % 2)), True)
     W.finish('sp_lm_pyramid', OUT)
 #<< sp_lm_pyramid
 
@@ -1131,14 +1136,16 @@ def sp_lm_portal():
     begin(); r = random.Random(141)
     SL = ('#7c8190', '#6d7281', '#8b909e', '#626776'); ax, bz, zc = 0.82, 1.12, 1.36
     # 받침 (둥근 두 단)
-    st = Multi(mats(STONE), r)
-    for (R, z, n) in ((1.16, 0.05, 16), (0.9, 0.15, 12)):
-        for i in range(n):
-            a = 2 * PI * (i + 0.5) / n; wd = 2 * R * math.tan(PI / n)
-            st.pick().box((wd - 0.012, 0.34, 0.1), ((R - 0.17) * math.cos(a), (R - 0.17) * math.sin(a) * 0.74, z), (0, 0, a + PI / 2))
-    st.make(bev=0.014)
-    B.put(B.cyl(1.0, 0.09, (0, 0, 0.045), verts=24), M('#857f75', 0.9), False); bpy.context.object.scale = (1, 0.74, 1)
-    B.put(B.cyl(0.74, 0.1, (0, 0, 0.15), verts=24), M('#989285', 0.9), False); bpy.context.object.scale = (1, 0.74, 1)
+    with Grp(sc=(1.0, 0.74, 1.0)):
+        st = Multi(mats(STONE), r)
+        for (R, z, n, dp) in ((1.16, 0.05, 18, 0.3), (0.88, 0.15, 14, 0.3)):
+            for i in range(n):
+                a = 2 * PI * (i + 0.5) / n; wd = 2 * (R - dp) * math.tan(PI / n)
+                st.pick().box((dp, wd - 0.01, 0.1 + 0.005 * (i % 3)), ((R - dp / 2) * math.cos(a), (R - dp / 2) * math.sin(a), z), (0, 0, a))
+        st.make(bev=0.014)
+        B.put(B.cyl(1.12, 0.07, (0, 0, 0.035), verts=36), M('#6f6a62', 0.9), False); B.put(B.cyl(0.86, 0.17, (0, 0, 0.085), verts=28), M('#6f6a62', 0.9), False)
+        B.put(B.cyl(0.6, 0.212, (0, 0, 0.106), verts=28, bev=0.01), M('#aaa497', 0.9), False)
+        B.put(B.torus(0.42, 0.012, (0, 0, 0.214)), E('#8ff0ff', 1.6))
     # 고리: 같은 길이로 나눈 돌 16 개
     pts = [(ax * math.cos(2 * PI * i / 720), bz * math.sin(2 * PI * i / 720)) for i in range(721)]; cum = [0.0]
     for i in range(720): cum.append(cum[-1] + math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]))
@@ -1149,9 +1156,9 @@ def sp_lm_portal():
         j = min(range(721), key=lambda q: abs(cum[q] - tgt)); th = 2 * PI * j / 720
         x, z = ax * math.cos(th), bz * math.sin(th); tx, tz = -ax * math.sin(th), bz * math.cos(th); ang = math.atan2(tz, tx)
         big = abs(th - PI / 2) < 0.2
-        mu.pick().box((seg - 0.016, 0.3 if not big else 0.36, 0.27 if not big else 0.34), (x, 0, zc + z), (0, -ang, 0))
+        mu.pick().box((seg - 0.016, (0.3 if not big else 0.36) + 0.012 * (k % 3), 0.27 if not big else 0.34), (x, 0, zc + z), (0, -ang, 0))
         if z > -bz * 0.8 and not big:      # 빛나는 무늬 (글자가 아닌 선 · 점)
-            kind = k % 3; c = Vector((x, -0.158, zc + z)); t = Vector((math.cos(ang), 0, math.sin(ang))); nn = Vector((-math.sin(ang), 0, math.cos(ang)))
+            kind = k % 3; c = Vector((x, -0.158 - 0.006 * (k % 3), zc + z)); t = Vector((math.cos(ang), 0, math.sin(ang))); nn = Vector((-math.sin(ang), 0, math.cos(ang)))
             if kind == 0: rod(mk, tuple(c - t * 0.1), tuple(c + t * 0.1), 0.014, 4)
             elif kind == 1: rod(mk, tuple(c - t * 0.08 - nn * 0.04), tuple(c + nn * 0.05), 0.013, 4); rod(mk, tuple(c + t * 0.08 - nn * 0.04), tuple(c + nn * 0.05), 0.013, 4)
             else: mk.ico(0.026, tuple(c - t * 0.06), sub=1); mk.ico(0.026, tuple(c + t * 0.06), sub=1)
@@ -1173,12 +1180,12 @@ def sp_lm_portal():
     spk = Acc()
     for k in range(10): spk.ico(r.uniform(0.012, 0.024), (r.uniform(-0.7, 0.7), -0.25 - r.uniform(0, 0.25), r.uniform(0.4, 2.3)), sub=1)
     spk.make(E('#b8f4ff', 3.0), bev=0)
-    d = bpy.data.lights.new('p', 'POINT'); d.energy = 22; d.color = (0.45, 0.75, 1.0); d.shadow_soft_size = 0.3; lo = bpy.data.objects.new('p', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -0.6, 0.9)
+    d = bpy.data.lights.new('p', 'POINT'); d.specular_factor = 0.0; d.energy = 22; d.color = (0.45, 0.75, 1.0); d.shadow_soft_size = 0.3; lo = bpy.data.objects.new('p', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -0.6, 0.9)
     # 양옆의 수정 기둥
     for sx in (-1, 1):
         x, y = sx * 1.22, -0.42; pm = Multi(mats(SL, rough=0.7), r)
         pm.pick().box((0.26, 0.26, 0.1), (x, y, 0.05)); pm.pick().cyl(0.11, 0.5, (x, y, 0.35), r2=0.09, n=6); pm.pick().box((0.22, 0.22, 0.07), (x, y, 0.63)); pm.make(bev=0.014, ang=0.9)
-        c = Acc(); c.cyl(0.075, 0.2, (x, y, 0.86), r2=0.004, n=5); c.cyl(0.075, 0.1, (x, y, 0.71), r2=0.004, n=5, rot=(PI, 0, 0)); c.make(E('#8ff0ff', 2.6), bev=0)
+        c = Acc(); c.cyl(0.075, 0.2, (x, y, 0.86), r2=0.004, n=5); c.cyl(0.075, 0.1, (x, y, 0.71), r2=0.004, n=5, rot=(PI, 0, 0)); c.make(E('#59d8ff', 1.5), bev=0)
     for i, (x, y, s) in enumerate(((-1.3, 0.4, 0.14), (1.32, 0.42, 0.12), (-0.9, 0.7, 0.1), (0.95, 0.72, 0.11))): rock(s, (x, y, s * 0.45), 150 + i, (1.2, 1, 0.8), 1, 0.22, G(0.42 + 0.06 * (i % 2)), bev=0.014)
     for i, (x, y) in enumerate(((-1.4, -0.8), (1.42, -0.85), (-0.6, -0.95), (0.6, -0.97), (1.45, 0.05), (-1.45, 0.0))): tuft(x, y, 1.2, 70 + i)
     W.finish('sp_lm_portal', OUT)
@@ -1202,11 +1209,11 @@ def boat(L=1.0, bw=0.2, hull='#6f4526', deck='#b08a58', trim='#8f1f1f'):
     shade(o, 50)
     a = Acc()
     for t in (-0.45, 0.0, 0.45): a.box((0.07, bw * 1.7 * (1 - abs(t) ** 2.6), 0.025), (L / 2 * t, 0, 0.19 + 0.1 * t * t))
-    a.cyl(0.024, 1.3, (-0.03, 0, 0.14 + 0.65), n=8); a.cyl(0.016, 0.82, (-0.03, 0, 1.3), n=7, rot=(0, PI / 2 - 0.12, 0)); a.cyl(0.014, 0.74, (-0.03, 0, 0.5), n=7, rot=(0, PI / 2, 0))
+    a.cyl(0.024, 1.3, (-0.03, 0, 0.14 + 0.65), n=8); a.cyl(0.016, 0.82, (-0.03, 0, 1.3), n=7, rot=(0, PI / 2, 0)); a.cyl(0.014, 0.74, (-0.03, 0, 0.5), n=7, rot=(0, PI / 2, 0))
     rod(a, (L / 2 - 0.02, 0, 0.3), (L / 2 + 0.16, 0, 0.42), 0.016, 6, 0.008)
     a.make(M('#8b5d37', 0.8), bev=0.005, seg=1, ang=0.9)
-    cloth(0.7, 0.76, (-0.03, -0.01, 1.28), M('#e6dcc0', 0.85), 'hang', wave=0.05, nw=0.5, tail='flat', ph=0.2, n=10, m=10, thick=0.014).rotation_euler = (0, -0.12, 0)
-    for zz in (0.22, 0.47): cloth(0.7, 0.09, (-0.03 - zz * 0.12, -0.022 - 0.05 * math.sin(PI * (zz + 0.045) / 0.76 + 0.2) * (zz + 0.045) / 0.76, 1.28 - zz), M(trim, 0.8), 'hang', wave=0.0, tail='flat', n=4, m=1, thick=0.01)
+    cloth(0.7, 0.76, (-0.03, -0.01, 1.28), M('#e6dcc0', 0.85), 'hang', wave=0.05, nw=0.5, tail='flat', ph=0.2, n=10, m=10, thick=0.014)
+    for zz in (0.22, 0.47): cloth(0.7, 0.09, (-0.03, -0.024 + 0.05 * math.sin(0.5 * 2 * PI * (zz + 0.045) / 0.76 + 0.2 + 0.6) * (zz + 0.045) / 0.76, 1.28 - zz), M(trim, 0.8), 'hang', wave=0.0, tail='flat', n=4, m=1, thick=0.012)
     rp = Acc(); rod(rp, (-0.03, 0, 1.42), (L / 2 - 0.04, 0, 0.3), 0.005, 4); rod(rp, (-0.03, 0, 1.42), (-L / 2 + 0.04, 0, 0.3), 0.005, 4); rp.make(M('#c9b07a', 0.9), bev=0)
     B.put(B.sphere(0.03, (-0.03, 0, 1.45), seg=10), GOLD()); cloth(0.24, 0.1, (-0.01, 0, 1.44), M(trim, 0.7), 'fly', wave=0.03, tail='flat', taper=0.05, n=8, m=3)
 
@@ -1226,7 +1233,7 @@ def sp_lm_port():
     B.put(B.box((0.56, 0.12, 0.07), (-0.34, -0.83, 0.035), bev=0.012), M('#989285', 0.9), False); B.put(B.box((0.5, 0.1, 0.07), (-0.34, -0.8, 0.105), bev=0.012), M('#aaa497', 0.9), False)
     # 나무 잔교
     px = -0.34; pl = Multi(mats(WOODS[:3], rough=0.85), r)
-    for k in range(14): pl.pick().box((0.4 + r.uniform(-0.02, 0.02), 0.07, 0.03), (px + r.uniform(-0.008, 0.008), -0.3 + 0.078 * k, 0.215), (0, 0, r.uniform(-0.03, 0.03)))
+    for k in range(14): pl.pick().box((0.4 + r.uniform(-0.02, 0.02), 0.068, 0.03 + 0.004 * (k % 3)), (px + r.uniform(-0.008, 0.008), -0.3 + 0.078 * k, 0.215), (0, 0, r.uniform(-0.02, 0.02)))
     pl.make(bev=0.006, seg=1)
     bmz = Acc()
     for sx in (-1, 1): bmz.box((0.05, 1.12, 0.06), (px + sx * 0.15, 0.22, 0.17))
@@ -1240,7 +1247,7 @@ def sp_lm_port():
     po.make(M('#74492a', 0.85), bev=0, smooth=True); cp.make(M('#3b3e46', 0.6), bev=0.006, seg=1, ang=0.9); rp.make(M('#c9b07a', 0.9), bev=0)
     for (x, y) in posts[:4]: ripple(x, y, 0.062, 0.07, th=0.006)
     # 배
-    with Grp((0.5, 0.3, 0.035), 0.06): boat()
+    with Grp((0.52, 0.3, 0.035), 0.06, 1.15): boat()
     ripple(0.5, 0.3, 0.062, 0.6, ys=0.42, th=0.006)
     rp2 = Acc(); rod(rp2, (0.0, 0.3, 0.3), (-0.13, 0.3, 0.44), 0.007, 4); rp2.make(M('#c9b07a', 0.9), bev=0)
     # 부두 위: 상자 · 통 · 자루 · 등불 기둥 · 밧줄
@@ -1251,12 +1258,12 @@ def sp_lm_port():
     lx, ly = -0.72, -0.48
     B.put(B.cyl(0.024, 0.82, (lx, ly, 0.61), verts=8), M('#3b3e46', 0.6), False); B.put(B.cyl(0.05, 0.05, (lx, ly, 0.225), verts=8, bev=0.008), M('#3b3e46', 0.6), False)
     a = Acc(); a.box((0.22, 0.022, 0.022), (lx + 0.1, ly, 1.0)); rod(a, (lx, ly, 0.86), (lx + 0.14, ly, 1.0), 0.008, 4); a.cyl(0.004, 0.08, (lx + 0.19, ly, 0.96), n=4); a.make(M('#3b3e46', 0.6), bev=0)
-    B.put(B.box((0.085, 0.085, 0.11), (lx + 0.19, ly, 0.86), bev=0.01), E('#ffd27a', 2.6), False)
+    B.put(B.box((0.085, 0.085, 0.11), (lx + 0.19, ly, 0.86), bev=0.01), E('#ffb84a', 1.7), False)
     c = Acc(); c.cyl(0.075, 0.05, (lx + 0.19, ly, 0.94), r2=0.012, n=4, rot=(0, 0, PI / 4)); c.box((0.1, 0.1, 0.015), (lx + 0.19, ly, 0.8))
     for dx in (-1, 1):
         for dy in (-1, 1): c.box((0.012, 0.012, 0.12), (lx + 0.19 + dx * 0.043, ly + dy * 0.043, 0.86))
     c.make(M('#3b3e46', 0.6), bev=0)
-    d = bpy.data.lights.new('l', 'POINT'); d.energy = 5; d.color = (1.0, 0.7, 0.35); d.shadow_soft_size = 0.08; lo = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(lo); lo.location = (lx + 0.19, ly - 0.12, 0.8)
+    d = bpy.data.lights.new('l', 'POINT'); d.specular_factor = 0.0; d.energy = 5; d.color = (1.0, 0.7, 0.35); d.shadow_soft_size = 0.08; lo = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(lo); lo.location = (lx + 0.19, ly - 0.12, 0.8)
     reeds(1.22, 0.7, 6, 7, 0.4); reeds(-0.95, 0.72, 7, 6, 0.36, cat=False)
     for i, (x, y, s) in enumerate(((1.34, 0.2, 0.1), (-1.1, 0.35, 0.09), (0.3, 1.0, 0.08))): rock(s, (x, y, s * 0.4), 160 + i, (1.2, 1, 0.75), 1, 0.2, G(0.42 + 0.07 * (i % 2)), bev=0.012)
     W.finish('sp_lm_port', OUT)
@@ -1304,7 +1311,7 @@ def sp_lm_obelisk():
         for sy in (-1, 1):
             x, y = sx * 0.62, sy * 0.47; c = Acc(); c.cyl(0.075, 0.26, (x, y, 0.27), r2=0.05, n=4, rot=(0, 0, PI / 4)); c.make(M('#414253', 0.6), bev=0.01)
             B.put(B.sphere(0.04, (x, y, 0.43), seg=10), gl2)
-    d = bpy.data.lights.new('o', 'POINT'); d.energy = 10; d.color = (0.6, 0.5, 1.0); d.shadow_soft_size = 0.2; lo = bpy.data.objects.new('o', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -0.7, 1.0)
+    d = bpy.data.lights.new('o', 'POINT'); d.specular_factor = 0.0; d.energy = 10; d.color = (0.6, 0.5, 1.0); d.shadow_soft_size = 0.2; lo = bpy.data.objects.new('o', d); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -0.7, 1.0)
     for i, (x, y, s) in enumerate(((-1.15, 0.3, 0.16), (1.18, 0.2, 0.18), (-1.05, -0.62, 0.11), (1.1, -0.66, 0.12), (0.0, 0.85, 0.13))): rock(s, (x, y, s * 0.5), 170 + i, (1.0, 0.9, 1.5), 1, 0.22, G(0.4 + 0.06 * (i % 2)), bev=0.014)
     for i, (x, y) in enumerate(((-1.4, -0.2), (1.42, -0.3), (-0.5, -0.9), (0.6, -0.92), (0.6, 0.85), (-0.7, 0.8))): tuft(x, y, 1.2, 80 + i)
     W.finish('sp_lm_obelisk', OUT)
@@ -1325,18 +1332,18 @@ def sp_lm_lake():
     begin(); r = random.Random(171)
     rf = lambda a: 1.0 * (1 + 0.08 * math.sin(2 * a + 1.0) + 0.05 * math.sin(3 * a + 0.3)); ys = 0.66
     o = ring_mesh(rf, [(-0.1, -0.02), (-0.02, 0.05), (0.07, 0.09), (0.18, 0.07), (0.3, 0.03), (0.38, 0.0)], ys, seed=7, amp=0.3); B.put(o, G(0.34)); W.tint(o)
-    water(rf, ys, 0.05, '#2b86a8', '#74c9cc')
+    water(rf, ys, 0.05, '#2b86a8', '#74c9cc', rough=0.3)
     # 가운데 작은 섬 + 돌 등
     ix, iy = 0.12, 0.12
     for i, (dx, dy, s, sc) in enumerate(((0, 0, 0.2, (1.4, 1.1, 0.5)), (-0.2, 0.04, 0.12, (1.2, 1, 0.6)), (0.2, -0.04, 0.1, (1.2, 1, 0.6)), (0.05, 0.14, 0.11, (1.2, 1, 0.6)))): rock(s, (ix + dx, iy + dy, 0.05), 180 + i, sc, 2, 0.18, G(0.42 + 0.05 * (i % 2)), bev=0.016)
     SG = ('#928d83', '#847f76', '#a09b90'); ln = Multi(mats(SG, rough=0.85), r); lz = 0.13
-    ln.pick().cyl(0.15, 0.06, (ix, iy, lz + 0.03), n=6); ln.pick().cyl(0.05, 0.3, (ix, iy, lz + 0.2), r2=0.042, n=8); ln.pick().cyl(0.07, 0.04, (ix, iy, lz + 0.35), r2=0.13, n=6); ln.pick().cyl(0.135, 0.035, (ix, iy, lz + 0.385), n=6)
-    for k in range(4): an = PI / 4 + k * PI / 2; ln.pick().box((0.03, 0.03, 0.16), (ix + 0.085 * math.cos(an), iy + 0.085 * math.sin(an), lz + 0.48))
-    ln.pick().cyl(0.26, 0.09, (ix, iy, lz + 0.6), r2=0.11, n=6); ln.pick().cyl(0.275, 0.03, (ix, iy, lz + 0.555), n=6); ln.pick().cyl(0.11, 0.07, (ix, iy, lz + 0.675), r2=0.03, n=6)
+    ln.pick().cyl(0.17, 0.07, (ix, iy, lz + 0.035), n=6); ln.pick().cyl(0.06, 0.36, (ix, iy, lz + 0.24), r2=0.05, n=8); ln.pick().cyl(0.08, 0.05, (ix, iy, lz + 0.43), r2=0.15, n=6); ln.pick().cyl(0.155, 0.04, (ix, iy, lz + 0.47), n=6)
+    for k in range(4): an = PI / 4 + k * PI / 2; ln.pick().box((0.035, 0.035, 0.24), (ix + 0.1 * math.cos(an), iy + 0.1 * math.sin(an), lz + 0.61))
+    ln.pick().cyl(0.225, 0.1, (ix, iy, lz + 0.78), r2=0.09, n=6); ln.pick().cyl(0.235, 0.03, (ix, iy, lz + 0.735), n=6); ln.pick().cyl(0.09, 0.07, (ix, iy, lz + 0.86), r2=0.03, n=6)
     ln.make(bev=0.012, ang=0.9)
-    B.put(B.box((0.12, 0.12, 0.14), (ix, iy, lz + 0.48), bev=0.01), E('#ffd27a', 2.6), False); B.put(B.sphere(0.04, (ix, iy, lz + 0.74), seg=12), M('#928d83', 0.8))
-    d = bpy.data.lights.new('l', 'POINT'); d.energy = 6; d.color = (1.0, 0.72, 0.38); d.shadow_soft_size = 0.08; lo = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(lo); lo.location = (ix, iy - 0.2, lz + 0.46)
-    leaves([(ix - 0.1, iy - 0.12, lz + 0.66), (ix + 0.12, iy - 0.02, lz + 0.64)], 8, 5, 0.03, 0.05)
+    B.put(B.box((0.14, 0.14, 0.22), (ix, iy, lz + 0.6), bev=0.01), E('#ffc45a', 2.0), False); B.put(B.sphere(0.045, (ix, iy, lz + 0.93), seg=12), M('#928d83', 0.8))
+    d = bpy.data.lights.new('l', 'POINT'); d.specular_factor = 0.0; d.energy = 6; d.color = (1.0, 0.72, 0.38); d.shadow_soft_size = 0.08; lo = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(lo); lo.location = (ix, iy - 0.22, lz + 0.6)
+    leaves([(ix - 0.1, iy - 0.1, lz + 0.84), (ix + 0.12, iy - 0.02, lz + 0.82)], 8, 5, 0.03, 0.05)
     B.put(B.cyl(0.05, 0.03, (ix - 0.2, iy - 0.14, 0.155), verts=10, r2=0.065, bev=0.004), M('#b5653f', 0.6), False)      # 작은 그릇
     # 징검돌 (남쪽 둑에서 섬까지)
     sp = Multi(mats(SG, rough=0.85), r)
