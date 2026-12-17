@@ -1039,7 +1039,10 @@ V.frame = function (dt, evs) {
   g.fillStyle = '#0d0b16'; g.fillRect(0, 0, this.cv.width, this.cv.height);
   g.imageSmoothingEnabled = false;
   g.setTransform(s, 0, 0, s, ox, oy);
-  g.drawImage(this.maps[Math.floor(this.time * 2) % 2] || this.maps[0], 0, 0, this.mw * 16, this.mh * 16);
+  var mp0 = this.maps[Math.floor(this.time * 2) % 2] || this.maps[0];
+  if (mp0 && mp0._w3) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // 5.0: 3D 세계는 고운 그림이라 부드럽게 줄이고 늘린다 (픽셀 그림은 그대로 또렷하게)
+  g.drawImage(mp0, 0, 0, this.mw * 16, this.mh * 16);
+  g.imageSmoothingEnabled = false;
   var GO = DS.gfxOpt || {};
   var rich = !this.lowFx || GO.force;
   if (GO.water !== 0 && rich) this.drawWater(g);

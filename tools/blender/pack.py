@@ -26,6 +26,18 @@ def overlay(src, size, ks=1.0, kh=1.0, studs=None, q=84):
         s = Image.open(os.path.join(SRC, studs)).convert('RGBA'); s.putalpha(s.getchannel('A').point(lambda v: int(v * 0.42))); im.alpha_composite(s)      # 금 징은 옅게 (글 밑에서 마침표처럼 보이지 않게)
     return im.resize((size, size), Image.LANCZOS), q
 
+def world(src):
+    """세계 조각: small(384) → 192px, big(640) → 384px. 틀은 자르지 않는다 (원점 자리가 정해져 있다).
+    땅 그림자(검은 반투명)는 옅은 바닥값을 빼고 틀 가장자리로 갈수록 스러지게 한다 (그림자가 틀에서 뚝 잘려 네모로 보이지 않게)."""
+    im = Image.open(os.path.join(SRC, src)).convert('RGBA'); a = np.asarray(im).astype(np.float32)
+    if src.endswith('_b.png'):
+        H, W = a.shape[:2]; al = a[..., 3]; dark = (a[..., :3].max(axis=2) < 46) & (al < 250)
+        yy, xx = np.mgrid[0:H, 0:W]; d = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)) / (0.09 * W); fall = np.clip(d, 0, 1) ** 1.5
+        al2 = np.clip((al - 12) * 1.06, 0, 255) * fall
+        a[..., 3] = np.where(dark, al2, al); im = Image.fromarray(a.astype(np.uint8), 'RGBA')
+    w = 192 if im.size[0] <= 400 else 384
+    return im.resize((w, w), Image.LANCZOS), 80
+
 def plain(src, w, q=80, h=None, blur=0):
     im = Image.open(os.path.join(SRC, src)); im = im.convert('RGBA' if im.mode in ('RGBA', 'LA') else 'RGB')
     if blur:
@@ -41,6 +53,8 @@ for f in sorted(os.listdir(SRC)):      # 아이콘(ic_*.png)은 112px, 큰 장�
     n = f[:-4]
     if f.startswith('ic_') and f.endswith('.png') and n != 'ic_shop_armor': add(n, icon, f, 160, 0.02, 86)      # 갑옷 가게 아이콘은 쓰는 곳이 없다. 4.5.0: 112 → 160px (3배 화면의 52px 칸까지 또렷하게)
     elif f.startswith('set_') and f.endswith('.png') and not f.startswith('set_chest'): add(n, icon, f, 720 if n == 'set_laurel' else 320, 0.02, 82)      # 궤짝(set_chest*)은 아직 쓰는 곳이 없어 넣지 않는다. 4.5.0: 월계관 512 · 봉투 320px
+    elif f.startswith('tx_') and f.endswith('.png'): add(n, plain, f, 256, 84)      # 5.0 땅 무늬 (4칸 × 4칸)
+    elif f.startswith('sp_') and f.endswith('.png') and (f.endswith('_b.png') or f.endswith('_t.png')): add(n, world, f)      # 5.0 세계 조각: 틀을 자르지 않는다 (원점 자리가 정해져 있다)
     elif f.startswith('gr_') and f.endswith('.png'): add(n, icon, f, 128, 0.03, 78)      # 4.5.0 장비 아이콘 (113장이라 조금 작게: 3배 화면의 42px 칸까지 또렷)
 add('sc_moon', icon, 'sc_moon.png', 320, 0.0, 90)
 add('sc_castle', icon, 'sc_castle.png', 340, 0.0, 86, False)

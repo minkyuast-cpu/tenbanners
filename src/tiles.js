@@ -1017,12 +1017,14 @@ function deltaJob(m, frame, base) {
 // 둘째 장 일감: 카툰+새 그림 판이고 첫 장이 바탕을 쥐고 있으면 덩이 일감, 아니면 한 번에 굽는 일감
 DS.paintMapJob = function (m, frame, base) {
   var J = null;
+  if (DS.w3On && DS.w3On(m)) return (J = { done: false, cv: null, step: function () { if (!J.done) { J.cv = frame && base && base._w3 ? base : DS.paintMap(m, frame); J.done = true; } return true; } });      // 5.0: 3D 세계는 한 번에 굽는다. 둘째 장은 첫 장을 그대로 쓴다 (큰 그림을 두 장 쥐지 않는다. 물결은 화면이 따로 그린다)
   if (base && frame && DS.TOON !== false && DS.ART === 'new') { try { J = deltaJob(m, frame, base); } catch (e) { J = null; } }
   if (J) return J;
   J = { done: false, cv: null, step: function () { if (!J.done) { J.cv = DS.paintMap(m, frame); J.done = true; } return true; } };
   return J;
 };
 DS.paintMap = function (m, frame, base) {
+  if (DS.w3On && DS.w3On(m)) { if (frame && base && base._w3) return base; try { var c3 = DS.w3Paint(m, 0); if (c3) return c3; } catch (e3) { if (DS.DEBUG) throw e3; } }      // 5.0 3D 세계 (world3d.js). 못 그리면 아래 옛 그림으로
   if (base && frame) { var J = DS.paintMapJob(m, frame, base); try { while (!J.step()); } catch (e) { J = null; } if (J && J.cv) return J.cv; }      // 한 번에 다 (시험·옛 호출)
   var c1 = paintMap1(m, frame), w = c1.width, h = c1.height;
   var d1 = c1.getContext('2d').getImageData(0, 0, w, h), src = new Uint32Array(d1.data.buffer);
@@ -1071,5 +1073,20 @@ DS.paintMap = function (m, frame, base) {
   if (!frame) { cv._src = src; cv._keep = keep; }      // r30: 둘째 장이 다른 칸만 굽도록 첫 장의 16px 바탕을 쥐고 있는다 (둘째 장을 구우면 view 가 놓는다)
   return cv;
 };
+// 5.0 3D 세계(world3d.js)가 쓰는 것: 그 땅의 빛깔 · 나무 꼴 · 잔소품 표 · 마을 소품 자리
+function townPropList(m) {
+  var gen = Math.min(6, DS.gfxGen()), w = m.rows[0].length, h = m.rows.length, spots = [], x, y, out = [];
+  function flat(c) { c = DS.TILE_CH[c]; return c === 'plain' || c === 'sand'; }
+  for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) if (flat(m.rows[y][x]) && (DS.TILE_CH[m.rows[y + 1][x]] === 'road' || DS.TILE_CH[m.rows[y][x + 1]] === 'road' || DS.TILE_CH[m.rows[y][x - 1]] === 'road')) spots.push([x, y]);
+  var busy = {}; (m.pois || []).forEach(function (p) { if (p.t === 'shop') for (var yy = p.by - 1; yy <= p.by + 2; yy++) for (var xx = p.bx - 1; xx <= p.bx + 3; xx++) busy[xx + ',' + yy] = 1; busy[p.x + ',' + p.y] = 1; });
+  spots = spots.filter(function (s) { return !busy[s[0] + ',' + s[1]]; });
+  spots.sort(function (a, b) { return hash(a[0], a[1], 91) - hash(b[0], b[1], 91); });
+  var far = []; spots.forEach(function (s) { if (far.every(function (f) { return Math.abs(f[0] - s[0]) + Math.abs(f[1] - s[1]) >= 5; })) far.push(s); }); spots = far;
+  var own = m.theme === 'coast' ? ['rack', 'crate', 'boat'] : m.theme === 'highland' ? ['logs', 'cairn', 'hay'] : ['hay', 'cart', 'bed'], nOwn = Math.min(spots.length, own.length);
+  var kinds = own.slice(0, nOwn).concat(['pot', 'pot', 'banner', 'well', 'lamp', 'lamp', 'statue', 'bunting', 'lamp', 'pot']), want = Math.min(spots.length, nOwn + [0, 0, 3, 5, 7, 9, 10][gen]);
+  for (var i = 0; i < want; i++) { var kd = kinds[i]; if ((kd === 'banner' && gen < 2) || (kd === 'well' && gen < 3) || (kd === 'lamp' && gen < 4) || ((kd === 'statue' || kd === 'bunting') && gen < 5)) continue; out.push({ x: spots[i][0], y: spots[i][1], kind: kd, i: i }); }
+  return out;
+}
+DS.w3T = { palOf: palOf, hash: hash, shade: shade, mix: mix, TREES: TREES, PROPS: PROPS, TALLK: TALLK, townPropList: townPropList, torchAt: torchAt };
 DS.landmarkCanvas = function (icon) { var cv = document.createElement('canvas'); cv.width = 48; cv.height = 32; landmark(cv.getContext('2d'), icon, 0, 0); return cv; };
 })();
