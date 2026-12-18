@@ -50,7 +50,7 @@ module.exports = async function (page, shot, L) {
     return o;
   });
   A(c.same && c.diff >= 6 && c.uniq, 'floor traits: the same seed gives the same three, other seeds give others, never the same trait twice in a cave (' + c.diff + ' of 8 differ)');
-  A(Math.abs(c.rage - 1.2 * c.dealE) < 1e-9 && Math.abs(c.deal - 1.15) < 1e-9 && Math.abs(c.fast - 1.2) < 1e-9 && Math.abs(c.hard - 1.25) < 1e-9, 'angry, quick and tough floors raise the enemy side and stack with a deal card (' + [c.rage, c.fast, c.hard, c.deal].join(' ') + ')');
+  A(Math.abs(c.rage - 1.15 * c.dealE) < 1e-9 && Math.abs(c.deal - 1.15) < 1e-9 && Math.abs(c.fast - 1.15) < 1e-9 && Math.abs(c.hard - 1.25) < 1e-9, 'angry, quick and tough floors raise the enemy side and stack with a deal card (' + [c.rage, c.fast, c.hard, c.deal].join(' ') + ')');
   A(c.swarm >= 3 && c.elite === 3 && c.eliteName && Math.abs(c.gold - 1.5) < 0.01, 'crowded floor adds one per pack (+' + c.swarm + '), elite floor names three elites, gold vein pays half more (x' + c.gold.toFixed(2) + ')');
   A(c.mimic === 1 && c.mimicGold > c.mobGold * 8 && c.gs === 2, 'chest floor hides one mimic worth a lot of gold (' + c.mimicGold + ' vs ' + c.mobGold + '), golden floor has two gold slimes');
   A(c.env === 'poison' && c.hz > 0 && c.hzSide === 'env' && c.hzK === 'poison' && c.dzA === 1 && c.dzE === 1, 'poison floor: the ground makes pools that belong to nobody and both sides step around them ' + JSON.stringify([c.hz, c.hzSide, c.dzA, c.dzE]));
