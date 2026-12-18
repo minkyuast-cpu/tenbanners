@@ -1211,7 +1211,7 @@ P.reDanger = function () {
   var a = this.dz.ally, e = this.dz.enemy, w = this.w;
   a.fill(0); e.fill(0);
   this.tele.forEach(function (T) { var z = T.u.side === 'enemy' ? a : e; T.tiles.forEach(function (t) { z[t[1] * w + t[0]] = 1; }); });
-  for (var i = 0; i < this.hz.length; i++) { var h = this.hz[i]; (h.side === 'enemy' ? a : e)[h.y * w + h.x] = 1; }      // 2.3.0: 땅의 위험도 비켜 선다
+  for (var i = 0; i < this.hz.length; i++) { var h = this.hz[i]; if (h.side === 'env') { a[h.y * w + h.x] = 1; e[h.y * w + h.x] = 1; } else (h.side === 'enemy' ? a : e)[h.y * w + h.x] = 1; }      // 2.3.0: 땅의 위험도 비켜 선다
   var mk = function (tl, z) { for (var k = 0; k < tl.length; k++) z[tl[k][1] * w + tl[k][0]] = 1; };
   for (i = 0; i < this.sq.length; i++) if (this.sq[i].dz) mk(this.sq[i].tiles, this.sq[i].side === 'enemy' ? a : e);      // 예고 낙하의 표시
   for (i = 0; i < this.zn.length; i++) if (this.zn[i].dz && this.zn[i].to !== 'ally') mk(this.zn[i].tiles, this.zn[i].side === 'enemy' ? a : e);      // 붉은 칸으로 치는 자리
@@ -2408,6 +2408,7 @@ P.tick = function (dt) {
     if (u.busy > 0) u.busy -= dt;
     if (u.busy <= 0 && !u.casting) this.think(u);
   }
+  if (this.env && this.envTick) this.envTick(dt);      // 5.1.0 갱도의 층 성질: 바닥이 스스로 내는 위험 (pitcave.js)
   if (this.hz.length) this.hazTick(dt);      // 2.3.0 땅의 위험
   if (this.sq.length) this.seqTick(dt);      // 여러 박자 · 예고 낙하
   if (this.zn.length) this.zoneTick(dt);      // 남는 자리

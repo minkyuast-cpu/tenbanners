@@ -8151,3 +8151,18 @@ html.lux body #app#app #s-game #bot.dock .twt.hot .sock { margin-top: -2px; }
 /* 창 이름표: 박음질 점과 안쪽 겹줄을 덜고, 검은 판에 금빛 실선 한 줄만 */
 html.lux body #app#app .ov:not(.story) .sh h3 { background: linear-gradient(180deg, #1c1c20 0%, #0b0b0d 100%); box-shadow: 0 0 0 1px rgba(203, 182, 130, .55), 0 4px 10px rgba(0, 0, 0, .45); }
 html.lux body #app#app .ov:not(.story) .sh h3::before { border-top-color: transparent; border-bottom-color: transparent; }
+
+/* ── 5.1.0 갱도의 굴: 층의 성질 딱지 · 입장 창의 굴 목록 ── */
+#cavechip { position: absolute; left: var(--gut-l, 10px); top: calc(var(--top-h, 120px) + 2px); z-index: 6; display: flex; align-items: center; gap: 5px; min-height: 24px; padding: 3px 10px 3px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--c, #c9a96a) 60%, transparent); background: rgba(22, 18, 32, .88); color: var(--c, #e9dcff); font: 600 11px/14px var(--f-ui); white-space: nowrap; cursor: pointer; }
+#cavechip::before { content: ""; position: absolute; inset: -9px -6px; }
+#cavechip[hidden] { display: none; }
+#cavechip i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, #c9a96a); box-shadow: 0 0 6px var(--c, #c9a96a); }
+#cavechip.good { background: rgba(48, 36, 10, .9); }
+.pitw .cavestrip { list-style: none; margin: 0 0 10px; padding: 0 0 4px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pitw .cavestrip::-webkit-scrollbar { display: none; }
+.pitw .cavestrip li { flex: 0 0 auto; min-width: 86px; padding: 7px 9px 7px 10px; display: grid; gap: 1px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--c, #6a6478); background: rgba(255, 255, 255, .03); }
+.pitw .cavestrip li small { font-size: 10.5px; line-height: 14px; color: var(--mute); }
+.pitw .cavestrip li b { font-size: var(--fs-s); line-height: 18px; color: var(--c, var(--bone)); font-weight: 600; white-space: nowrap; }
+.pitw .cavestrip li span { font-size: 10.5px; line-height: 14px; color: var(--mute); white-space: nowrap; min-height: 14px; }
+.pitw .cavestrip li.off { opacity: .6; }
+.pitres .pitcaves { margin: 0 0 4px; text-align: center; font-size: var(--fs-s); color: var(--mute); overflow-wrap: anywhere; }

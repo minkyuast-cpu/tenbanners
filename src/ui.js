@@ -1385,13 +1385,13 @@ function pitGo() {      // 입장 (1층부터). 1층 벽 글은 처음 한 번�
   story(skip ? null : sc.intro, function () { takeSnap(sc); DS.pitRunStart(1); }, sc.name);
 }
 DS.pitGo = pitGo;
-DS.PIT_RULES = ['1층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
+DS.PIT_RULES = ['1층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
-    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>층마다 갱도지기. 바닥은 없다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
+    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>다섯 층마다 다른 굴. 바닥은 없다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
     '<ul class="pitrule" hidden>' + DS.PIT_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-    '<div class="pitso"></div><dl class="facts pitf"></dl>' + (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
+    (DS.caveStrip ? DS.caveStrip(best) : '') + '<div class="pitso"></div><dl class="facts pitf"></dl>' + (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + '>입장</button></div>');
   function draw() {
     var sc = DS.pit(1), pl = DS.partyL(sv), tg = DS.recTag(sv, sc), hp = partyHp();
@@ -1423,6 +1423,7 @@ DS.pitRunResult = function (run, cb) {
     '<div class="recn pitn"><span><b><b class="num">' + n + '</b><small>층</small></b><i>깬 층</i></span><span><b><b class="num">' + (run.best || 0) + '</b><small>층</small></b><i>최고 기록</i></span>' +
     '<span><b><b class="num">' + (run.kills || 0) + '</b></b><i>쓰러뜨린 적</i></span><span><b><b class="num">' + mm + '</b><small>분 </small><b class="num">' + ss + '</b><small>초</small></b><i>걸린 시간</i></span></div>' +
     (run.rec ? '<p class="pitrec"><i class="tg ok">새 기록</i> 지난 기록은 ' + (run.best0 ? run.best0 + '층' : '없었다') + '</p>' : '<p class="pitrec dim">최고 기록은 그대로 ' + (run.best || 0) + '층</p>') +
+    (run.caves && run.caves.length ? '<p class="pitcaves">지나온 굴: ' + esc(run.caves.join(', ')) + '</p>' : '') +
     (run.falls ? '<p class="pitback">이번 판에 쓰러진 이 ' + run.falls + '명. 모두 돌아왔다.</p>' : '') +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">얻은 것</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };

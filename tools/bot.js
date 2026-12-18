@@ -341,7 +341,7 @@ function pitFight(f) {
   sim.heroId = 'c' + s.hero;
   if (D.linBattleStart) D.linBattleStart(s);
   if (D.nemArm) D.nemArm(sim, s, { sc: sc });
-  place(sim, D.partySpecs(s), b.start); arm(sim);
+  place(sim, D.partySpecs(s), b.start); arm(sim); if (D.caveApply) D.caveApply(sim, sc);      // 5.1.0: 층의 성질
   const r = run(sim, 'scn', null, 900);
   st.pit = (st.pit || 0) + 1; st.over += PIT_OVER; s.time += PIT_OVER; D.ageAdvance(s, PIT_OVER);
   if (r === 'win') { const out = D.applyClear(s, sc); try { D.pitLoot(s, f, rnd); } catch (x) {} st.pitBest = Math.max(st.pitBest || 0, f); if (out.tickets) st.pitTickets = (st.pitTickets || 0) + out.tickets; }
@@ -356,7 +356,7 @@ function scenario(sc) {
   sim.heroId = 'c' + s.hero;
   if (D.linBattleStart) D.linBattleStart(s);
   if (D.nemArm) D.nemArm(sim, s, { sc: sc });
-  place(sim, D.partySpecs(s), b.start); arm(sim);
+  place(sim, D.partySpecs(s), b.start); arm(sim); if (D.caveApply) D.caveApply(sim, sc);      // 5.1.0: 층의 성질
   if (D.r2Arm) D.r2Arm(sim, s, sc);      // 2.17.0 r2: 두 번째 길의 비틀기 (그 길의 판이 아니면 아무것도 하지 않는다)
   const t0s = st.simT, r = run(sim, 'scn', null, 900);
   if (!st.tAt[sc.id]) st.tAt[sc.id] = Math.round(st.simT - t0s);      // 2.2.7: 처음 싸운 길이 (초)

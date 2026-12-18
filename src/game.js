@@ -644,6 +644,7 @@ function startScenario(s) {
   if (run) sim.safe = 1;      // 2.18.1: 이 싸움의 쓰러짐은 진짜가 아니다 (숙적 · 가계가 읽지 않는다)
   carryLocks(sim); G.sim = sim; G.scn = s; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.gain = { exp: 0, gold: 0, loot: [] }; G.wasCombat = false; G.lost = [];
   if (run && run.deals && run.deals.length && DS.dealApply) DS.dealApply(sim, run.deals);      // 4.0.0 어스름의 거래 (pitdeal.js): 든 카드를 이 층에 건다
+  if (s.pit && DS.caveApply) DS.caveApply(sim, s);      // 5.1.0 층의 성질 (pitcave.js): 적 편 배율 · 바닥의 위험
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
   sim.heroId = 'c' + sv.hero;
@@ -655,9 +656,11 @@ function startScenario(s) {
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
-  $('#zName').textContent = s.name; $('#zSub').textContent = s.pit ? '던전' : '시나리오 ' + s.id; if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
+  $('#zName').textContent = s.name; $('#zSub').textContent = s.pit ? (s.caveN || '던전') : '시나리오 ' + s.id; if (DS.caveChip) DS.caveChip(); if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
   $('#boss').hidden = true; layoutInsets();
   G.mournOn = false; DS.Audio.bgm('battle');
+  var cvT = s.pit && s.trait && DS.CAVE_TR ? DS.CAVE_TR[s.trait] : null, cvC = s.pit && DS.caveAt ? DS.caveAt(s.pit).C : null, bossNm = DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기';      // 5.1.0: 띠에 굴 이름 · 층의 성질 · 굴의 주인
+  if (s.pit && s.caveN) bannerSoon(s.pit + '층, ' + s.caveN, cvT ? cvT.n + ': ' + cvT.d : s.caveK === 4 ? '굴의 주인 ' + josa(bossNm, '을를') + ' 쓰러뜨려라' : s.caveK === 0 && cvC ? cvC.d : pitWall(s) || josa(bossNm, '을를') + ' 쓰러뜨려라', cvT || s.caveK === 0 || s.caveK === 4 ? 2800 : 2200); else
   if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.pendBan[3] = scnCard(s);
@@ -793,7 +796,8 @@ var PIT_RUN = DS.PIT_RUN = { rest: 3600, heal: 0.10, mana: 0.10 };      // 층 �
 function pitRunNew(f, ret) {
   var sv = G.save, v0 = pitVit();
   try { var pv = { c: {}, m: {}, ps: v0.ps == null ? null : v0.ps }, k; for (k in v0.c) pv.c[k] = [v0.c[k][0] == null ? null : v0.c[k][0], v0.c[k][1] == null ? null : v0.c[k][1]]; for (k in v0.m) pv.m[k] = v0.m[k] == null ? null : v0.m[k]; sv.pitVit = pv; } catch (x) {}      // 4.2.0: 저장에도 적어 둔다 (갱도 안에서 새로 고치면 save.js 가 이것으로 되돌린다)
-  return { vit: v0, f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0, best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
+  return { seed: G.quiet ? 0 : 1 + Math.floor(Math.random() * 1e9), caves: [], vit: v0, f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0,      // 5.1.0: seed = 이 판의 「층의 성질」 씨앗 (시험에서는 0 = 층 번호로 정해진 것) · caves = 지나온 굴
+    best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
 }
 // 들어갈 때의 체력 · 마나 (판이 끝나면 그대로 돌려준다 — 갱도는 공짜 치료도, 잃는 것도 아니다)
 function pitVit() {
@@ -814,6 +818,7 @@ function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판
   var sv = G.save, run = G.pitRun;
   if (!run || run.fin) run = G.pitRun = pitRunNew(s.pit, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
   run.f = s.pit; run.n++; run.rest = false;
+  if (s.caveN && run.caves && run.caves.indexOf(s.caveN) < 0) run.caves.push(s.caveN);
   sv.pitCur = s.pit;
   return run;
 }
@@ -883,7 +888,8 @@ function pitWin(s) {
   sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead && (u.role === 'cmd' || u.role === 'merc')) { sim.heal(u, u.mhp * hk, true); if (u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * mk); } });
   run.rest = true;
   A('ok'); if (DS.Audio.duck) DS.Audio.duck(6, Math.round(rest * 0.9));
-  vban('wave', s.pit + '층 돌파', '숨을 고른다. 다음은 ' + (s.pit + 1) + '층', calm() ? 1300 : 1700);
+  var nxA = DS.caveAt ? DS.caveAt(s.pit + 1) : null;      // 5.1.0: 굴의 주인을 쓰러뜨리면 「○○ 돌파」, 다음 굴의 이름을 미리 알린다
+  vban('wave', s.caveK === 4 && s.caveN ? s.caveN + ' 돌파' : s.pit + '층 돌파', '숨을 고른다. 다음은 ' + (s.pit + 1) + '층' + (nxA && nxA.k === 0 ? ', ' + nxA.name : nxA && nxA.k === 4 ? ', 굴의 주인' : ''), calm() ? 1300 : 1700);
   setInfo('숨을 고른다. 곧 ' + (s.pit + 1) + '층으로 내려간다', rest + 400);
   updateQuest();
   clearTimeout(run.timer); run.timer = setTimeout(function () { pitNext(run); }, rest);
@@ -1863,7 +1869,7 @@ function updateQuest() {
   var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
   var goScn = null;      // 3.1.0: 안내가 가리키는 시나리오 (마을 아래 판의 「출전」 단추)
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
-  else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
+  else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : (G.scn.caveN || '갱도') + ' ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }

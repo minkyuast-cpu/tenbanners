@@ -2089,7 +2089,7 @@ V.drawHazard = function (g) {
   var t = this.time, x0 = this.cam.x / 16 - 1, y0 = this.cam.y / 16 - 1, x1 = (this.cam.x + this.W / this.k) / 16 + 1, y1 = (this.cam.y + this.H / this.k) / 16 + 1, lite = this.lite, i, h, C, a, px, py, k;
   for (i = 0; i < hz.length; i++) {
     h = hz[i]; if (h.x < x0 || h.x > x1 || h.y < y0 || h.y > y1) continue;
-    C = HZC[h.k] || HZC.fire; a = Math.min(1, h.t) * (h.side === 'enemy' ? 1 : 0.6); px = h.x * 16; py = h.y * 16;
+    C = HZC[h.k] || HZC.fire; a = Math.min(1, h.t) * (h.side === 'ally' ? 0.6 : 1);      // 5.1.0: 바닥이 낸 위험(env)도 적의 것처럼 또렷하게 px = h.x * 16; py = h.y * 16;
     g.fillStyle = C[0] + (0.2 + 0.08 * Math.sin(t * 5 + i)) * a + ')'; g.fillRect(px + 1, py + 1, 14, 14);
     g.fillStyle = C[0] + 0.5 * a + ')'; g.fillRect(px + 1, py + 1, 14, 1); g.fillRect(px + 1, py + 14, 14, 1); g.fillRect(px + 1, py + 2, 1, 12); g.fillRect(px + 14, py + 2, 1, 12);
     if (lite) continue;

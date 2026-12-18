@@ -331,7 +331,7 @@ DS.scnGold = function (s) { if (s.pit) return Math.round(DS.PIT.gold[0] + DS.PIT
 
 var SW = 13, SH = 20;
 function buildMap(s) {
-  var seed = s.id * 37 + 11, rnd = DS.rng(seed), L = s.layout, base = { desert: 'd', oasis: 'd', ice: 'i', moon: '_', hall: '_', deck: 'v', gate: '_' }[L] || '.';
+  var seed = s.id * 37 + 11, rnd = DS.rng(seed), L = s.layout, base = L === 'cave' ? (s.cav && s.cav.base) || '.' : { desert: 'd', oasis: 'd', ice: 'i', moon: '_', hall: '_', deck: 'v', gate: '_' }[L] || '.';
   var g = grid(SW, SH, base), x, y;
   function nz(ch, thr, sc, k, y0, y1) {
     for (var y = (y0 || 0); y <= (y1 == null ? SH - 1 : y1); y++) for (var x = 0; x < SW; x++)
@@ -372,6 +372,10 @@ function buildMap(s) {
       rect(2, 4, 10, 18, '_'); rect(4, 2, 8, 3, '_'); rect(3, 3, 9, 3, '_'); g[7][6] = 'p'; g[13][6] = 'p'; g[10][3] = 'p'; g[10][9] = 'p';
       break;
     case 'moon': nz('h', 0.62, 3, 1); nz('M', 0.78, 3, 2); break;
+    case 'cave':      // 5.1.0 갱도의 굴 (pitcave.js): 둘레는 바위, 안은 굴마다 다른 것 — s.cav = { base, wall, f: [[칸, 문턱, 결, y0, y1] …] }
+      border((s.cav && s.cav.wall) || 'M');
+      ((s.cav && s.cav.f) || []).forEach(function (q, qi) { nz(q[0], q[1], q[2], 20 + qi, q[3] == null ? 3 : q[3], q[4] == null ? 15 : q[4]); });
+      break;
     case 'village':
       [[2, 12], [9, 13], [2, 7], [9, 8], [3, 3]].forEach(function (p) { rect(p[0], p[1], p[0] + 1, p[1] + 1, 'H'); });
       rect(6, 2, 6, 19, 'r'); rect(1, 10, 11, 10, 'r'); nz('f', 0.7, 3, 1); rect(1, 15, 4, 15, 'F'); rect(8, 15, 11, 15, 'F');
@@ -383,16 +387,17 @@ function buildMap(s) {
   for (y = 16; y < SH; y++) for (x = 3; x <= 9; x++) clr(x, y);
   for (y = 1; y <= 3; y++) for (x = 4; x <= 8; x++) clr(x, y);
   // 아래에서 위로 반드시 이어지는 길
-  x = 6;
+  x = 6; var pathX = [];
   for (y = SH - 2; y >= 2; y--) {
     if (L !== 'deck' && rnd() < 0.3) { var nx = Math.max(2, Math.min(SW - 3, x + (rnd() < 0.5 ? -1 : 1))); open(nx, y + 1); x = nx; }
     if ((L === 'fort') && (y === 12 || y === 5)) { x = y === 12 ? (x < 6 ? 3 : 9) : 6; open(x, y + 1); }
     if ((L === 'hall' || L === 'gate') && (y === 11 || y === 6)) { x = y === 11 ? 6 : (x <= 6 ? 2 : 10); open(x, y + 1); }
-    open(x, y);
+    open(x, y); pathX[y] = x;
   }
+  if (L === 'cave') [13, 9, 7].forEach(function (py) { var px = pathX[py] == null ? 6 : pathX[py], qx; for (qx = Math.min(px, 3); qx <= Math.max(px, 9); qx++) open(qx, py); });      // 5.1.0 굴: 초소 무리가 서는 줄(13 · 9 · 7)은 길과 이어 준다 (바위 주머니에 갇히지 않게)
   function open(x, y) {
     var c = g[y][x];
-    if (c === 'w') g[y][x] = L === 'lake' || L === 'oasis' || L === 'swamp' ? '~' : '=';
+    if (c === 'w') g[y][x] = L === 'lake' || L === 'oasis' || L === 'swamp' || L === 'cave' ? '~' : '=';
     else if (BLOCK[c] || c === 'L') g[y][x] = floorCh;
     // 가로로도 한 칸 이어 준다
     if (y < SH - 1 && BLOCK[g[y + 1][x]] && g[y + 1][x] !== undefined) { /* 위 칸에서 처리됨 */ }
@@ -441,8 +446,9 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
   var more7 = H7 && n >= DS.HARD7.more && n <= (DS.HARD7.last || 99) ? DS.HARD7.add || 0 : 0;      // 보스 곁의 무리가 이만큼 더 (곁 무리가 없는 30번은 그대로)
   var h7 = H7 ? DS.scnHard7(s.id) : 1, h7p = 1 + (h7 - 1) * (DS.HARD7.post == null ? 1 : DS.HARD7.post);      // 초소 무리(g0 · g1 · g2)는 그 몫의 post 만큼만 — 세기는 보스 싸움에 모은다
   var TE = !s.pit && !s.gen && DS.TUNE_E && DS.TUNE_E[s.id];      // 4.0 (⑫-3): 판마다 적의 체력·공격을 따로 (1~10 은 덜 아프게·조금 더 길게)
-  var mk = function (type, o) { o = o || {}; o.diff = diff * (o.grp != null && /^g\d/.test(o.grp) ? h7p : h7); if (TE) { o.hm = (o.hm || 1) * TE[0]; o.am = (o.am || 1) * TE[1]; } if (s.xk && s.xk !== 1) o.expMul = (o.expMul == null ? 1 : o.expMul) * s.xk; if (s.pit) o.xpK = DS.PIT.xpK; return DS.enemySpec(type, o.L || s.L, o); };      // 2.2.3 갱도: 경험치만 PIT.xpK 배 (키 다지는 곳)
+  var mk = function (type, o) { o = o || {}; o.diff = diff * (o.grp != null && /^g\d/.test(o.grp) ? h7p : h7); if (TE) { o.hm = (o.hm || 1) * TE[0]; o.am = (o.am || 1) * TE[1]; } if (s.xk && s.xk !== 1) o.expMul = (o.expMul == null ? 1 : o.expMul) * s.xk; if (s.pit) o.xpK = DS.PIT.xpK; if (s.mobK && !o.boss) o.diff *= s.mobK; return DS.enemySpec(type, o.L || s.L, o); };      // 2.2.3 갱도: 경험치만 PIT.xpK 배 (키 다지는 곳)
   if (s.pitKind) size = 4;      // 2.2.3: 갱도 수문장 · 밑바닥 층은 무리마다 하나 더
+  if (s.sizeAdd) size += s.sizeAdd;      // 5.1.0 층의 성질 「우글대는 층」
   function put(type, x, y, grp, o) { o = o || {}; o.x = x; o.y = y; o.grp = grp; var u = mk(type, o); units.push(u); return u; }
   var posts = [[rnd() < 0.5 ? 4 : 8, 13], [0, 9], [6, 7]]; posts[1][0] = posts[0][0] === 4 ? 8 : 4;
   if (s.layout === 'deck') posts = [[6, 12], [6, 9], [6, 6]];

@@ -780,8 +780,8 @@ DS.enemySpec = function (type, L, o) {
     sprite: B ? B.sprite : e.sprite, pal: B ? B.pal : null, big: !!B,
     hp: hp, mhp: hp, mp: 0, mmp: 0, atk: Math.round(st('atk', bal.eatk * d) * am), mag: Math.round(st('mag', bal.eatk * d) * am),
     def: Math.round(st('def', bal.edef * Math.sqrt(d))), res: Math.round(st('res', bal.edef * Math.sqrt(d))),
-    spd: e.spd * (m.spd || 1), mv: e.mv, mt: (B && B.mt) || e.mt, rng: ((B && B.rng) || e.rng).slice(),
-    atkKind: (B && B.atk) || e.atk, dtype: (B && B.dtype) || e.dtype || 'phys', kind: e.kind,
+    spd: e.spd * (m.spd || 1), mv: (B && B.mv) || e.mv, mt: (B && B.mt) || e.mt, rng: ((B && B.rng) || e.rng).slice(),
+    atkKind: (B && B.atk) || e.atk, dtype: (B && B.dtype) || e.dtype || 'phys', kind: (B && B.kind) || e.kind,      // 5.1.0: 보스는 종류(kind) · 걸음(mv)도 제 것으로 (갱도의 굴지기)
     tags: ((B && B.tags) || e.tags || []).slice(), passive: (B && B.passive) || e.passive,
     skills: ((B && (B.sets ? B.sets[Math.max(0, Math.min(B.sets.length - 1, Math.floor((L - 43) / 18)))] : B.skills)) || e.skills || []).slice(), info: B ? B.title : e.info,      // sets: 레벨 구간마다 다른 구성 (갱도지기)
     exp: Math.round((6 + 1.6 * L) * (B ? 8 : 1) * (o.expMul == null ? 1 : o.expMul) * (o.xpK || 1)), gold: Math.round((5 + 1.5 * DS.killGoldL(L)) * (B ? 6 : 1) * (o.expMul == null ? 1 : o.expMul)),

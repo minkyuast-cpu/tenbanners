@@ -489,4 +489,5 @@ DS.artSpec2 = function (name, palKey, base) {
   }
   return sp0 ? sp0(name, palKey, base) : null;
 };
+DS.art5Kit = { fit: fit, both: both, embers: embers, runes: runes, crown: crown, longSerpent: longSerpent, longWyrm: longWyrm, tallTitan: tallTitan, MON5: MON5 };      // 5.1.0: 갱도의 굴(pitcave.js)이 같은 몸으로 새 보스를 그린다
 })();
