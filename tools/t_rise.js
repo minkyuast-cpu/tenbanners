@@ -95,13 +95,16 @@ module.exports = async (page, shot, L) => {
   });
   A(await ev(() => DS.recruitOpenN(DS.G.save) === DS.closedCls(DS.G.save).length + DS.bnEmpty(DS.G.save).length && DS.fzShutList(DS.G.save).every(function (k) { return DS.closedCls(DS.G.save).indexOf(k) < 0; })), 'sleeping houses do not count as empty houses for the price');
   A(c.shut === 2 && c.notClosed && c.bad === 0 && c.pity === 0, 'gacha never opens a fusion-closed house this generation and the pity counter ignores them (opened ' + (c.opened.join(',') || 'none') + ')');
-  c = await ev(() => {      // 선 가문이 셋 밑으로 줄면(더 합일할 수 없으면) 잠든 가문이 일찍 깨어난다 — 8단을 모두 잃은 뒤의 막힘을 막는다
+  c = await ev(() => {      // 5.0.1: 선 가문이 셋 밑으로 줄어도 잠든 가문은 깨어나지 않는다 (다음 세대의 장을 열 때까지). 예전에 일찍 깨어난 가문(woke)은 그대로 깨어 있다
     var s2 = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))), shut = DS.fzShutList(s2).slice(), ids = Object.keys(s2.chars).map(Number).filter(function (id) { return id !== s2.hero; });
     var a = DS.closedCls(s2).filter(function (k) { return shut.indexOf(k) >= 0; }).length;
     while (DS.charList(s2).length >= 3 && ids.length) { var id = ids.pop(); s2.mercs = s2.mercs.filter(function (m) { return m.o !== id; }); delete s2.chars[id]; }
-    var cc = DS.closedCls(s2); return { before: a, after: shut.filter(function (k) { return cc.indexOf(k) >= 0; }).length, n: shut.length, early: shut.every(function (k) { return s2.fzShut[k] && s2.fzShut[k].early; }), q: (s2.fzWake || []).length };
+    var cc = DS.closedCls(s2), tick = DS.fzWakeTick(s2).length, s3 = DS.fixSave(JSON.parse(JSON.stringify(s2)));
+    var o = { before: a, houses: DS.charList(s2).length, after: shut.filter(function (k) { return cc.indexOf(k) >= 0; }).length, n: shut.length, still: DS.fzShutList(s2).length, tick: tick, q: (s2.fzWake || []).length, reload: DS.fzShutList(s3).length };
+    var k0 = shut[0]; s3.fzShut[k0].woke = 1; s3.fzShut[k0].early = 1; var s4 = DS.fixSave(JSON.parse(JSON.stringify(s3))); o.oldWoke = DS.closedCls(s4).indexOf(k0) >= 0 && !DS.fzShut(s4, k0) && DS.fzShutList(s4).length === shut.length - 1;
+    return o;
   });
-  A(c.before === 0 && c.after === c.n && c.early && c.q === c.n, 'safety valve: with fewer than 3 houses the sleeping houses wake early and can be reopened (' + c.after + '/' + c.n + ')');
+  A(c.before === 0 && c.houses < 3 && c.n > 0 && c.after === 0 && c.still === c.n && c.tick === 0 && c.q === 0 && c.reload === c.n && c.oldWoke, 'with fewer than 3 houses the sleeping houses still sleep until the next generation (also after a reload); a house that woke early before 5.0.1 stays awake (' + JSON.stringify(c) + ')');
   await ev(() => { DS.openShop('merc'); }); await L.sleep(500);
   const zsum = await ev(() => { var gb = document.querySelector('.ov [data-pfold="ghouse"]'), t = gb ? gb.innerText.replace(/\s+/g, ' ') : ''; if (gb && gb.getAttribute('aria-expanded') !== 'true') gb.click(); return t; }); await L.sleep(300);      // 2.30.0: 가문 자리는 한 줄로 접혀 있다
   A(await ev(() => /합일로 잠듦/.test(document.querySelector('.ov').textContent)) && (/잠든 가문 \d+곳/.test(zsum) || !zsum), '영웅관 lists the sleeping houses 「' + zsum + '」');

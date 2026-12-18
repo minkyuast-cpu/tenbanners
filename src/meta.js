@@ -628,7 +628,6 @@ DS.heroRoom = function (save) {
   return DS.charList(save).filter(function (ch) { return !full || DS.vacant(save, ch); });
 };
 DS.closedCls = function (save) {      // 닫힌 가문의 병과 (병과 차례 그대로)
-  if (save && save.fzShut && DS.fzWakeTick && DS.fzLow(save)) DS.fzWakeTick(save);      // 2.2.9: 가문이 셋 밑으로 줄면 잠든 가문이 깨어난다
   return Object.keys(DS.CLASSES).filter(function (k) { var C = DS.CLASSES[k], F = DS.FAMILY[C.fam]; return !C.master && !DS.hasClass(save, k) && !(F && DS.hasClass(save, F.master)) && !(DS.fzShut && DS.fzShut(save, k)); });      // 2.2.9: 합일로 잠든 가문은 이번 세대에는 열리지 않는다
 };
 // 다음 모집이 닫힌 가문을 열 확률 (0 ~ 1) · 반드시 열기까지 남은 모집 수 (닫힌 가문이 없으면 0)
@@ -1034,14 +1033,14 @@ DS.fzShutFix = function (save) {      // 저장 칸 다듬기: { 병과: { g, t,
   return z;
 };
 DS.fzShut = function (save, cls) { var z = save && save.fzShut, e = z && Object.prototype.hasOwnProperty.call(z, cls) ? z[cls] : null; return !!(e && !e.woke && e.g >= DS.genNow(save) && !DS.hasClass(save, cls)); };      // 지금 잠들어 있는가
-DS.fzLow = function (save) { return !!(save && save.chars) && DS.charList(save).length < DS.FUSE_N; };      // 2.2.9: 선 가문이 셋 밑 — 다시 합일할 수 없다 (잠든 가문이 일찍 깨어난다: 8단을 모두 잃으면 단 문턱을 넘지 못하던 막힘을 막는다)
+// 5.0.1: 잠든 가문은 다음 세대의 장을 열 때까지 꼭 잠든다. 예전(2.2.9)에는 선 가문이 셋 밑으로 줄면 일찍 깨어났는데, 초월을 하면 거의 늘 그렇게 되어 「다음 세대까지 잠든다」는 말과 어긋났다.
+//   이미 일찍 깨어난 가문(woke · early 표)은 그대로 깨어 있다.
 DS.fzShutList = function (save) { var z = save && save.fzShut, out = []; if (z) for (var k in z) if (DS.fzShut(save, k)) out.push(k); return out; };
 DS.fzWoke = function (save, cls) { var z = save && save.fzShut, e = z && Object.prototype.hasOwnProperty.call(z, cls) ? z[cls] : null; return !!(e && (e.woke || e.g < DS.genNow(save)) && !DS.hasClass(save, cls)); };      // 깨어났지만 아직 다시 열리지 않았다
 // 세대가 바뀌었다: 잠든 가문이 깨어난다 (돌려주는 것: 깨어난 병과 목록 — 한 번만. 화면은 save.fzWake 를 연출로 읽고 비운다)
 DS.fzWakeTick = function (save) {
   var z = save && save.fzShut, g = DS.genNow(save), out = []; if (!z) return out;
-  var low = DS.fzLow(save);
-  for (var k in z) if (z[k] && (z[k].g < g || low) && !z[k].woke && !DS.hasClass(save, k)) { z[k].woke = g; if (low && z[k].g >= g) z[k].early = 1; out.push(k); }
+  for (var k in z) if (z[k] && z[k].g < g && !z[k].woke && !DS.hasClass(save, k)) { z[k].woke = g; out.push(k); }
   if (out.length) save.fzWake = (save.fzWake || []).concat(out).filter(function (k, i, a) { return a.indexOf(k) === i; });
   return out;
 };
