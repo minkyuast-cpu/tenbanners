@@ -33,7 +33,7 @@ module.exports = async function (page, shot, L) {
   // ── 1. 입장 창: 층 고르기 없음 · 규칙 · 입장 ──
   await ev(() => DS.openPit(null)); await sleep(500);
   c = await ev(() => { const o = document.querySelector('.ov .pitw'), ov = o && o.closest('.ov'); return { has: !!o, pf: !!ov.querySelector('[data-pf]'), step: !!ov.querySelector('.pitst, [data-pstep]'), rules: o.querySelectorAll('.pitrule li').length, go: (ov.querySelector('#goPit') || {}).textContent, so: o.querySelectorAll('.sobar.gate .sof').length, txt: o.innerText.replace(/\s+/g, ' ') }; });
-  A(c.has && !c.pf && !c.step && c.rules === 3 && c.go === '입장' && c.so >= 3, 'entry window: no floor picker, three rule lines, sortie strip, 「입장」 (' + c.txt.slice(0, 120) + ')');
+  A(c.has && !c.pf && !c.step && c.rules === 5 && c.go === '입장' && c.so >= 3, 'entry window: no floor picker, five rule lines (5.1.0: two about the caves), sortie strip, 「입장」 (' + c.txt.slice(0, 120) + ')');
   A(/1층/.test(c.txt) && !/—/.test(c.txt) && !/위력/.test(c.txt), 'entry window starts at floor 1, plain text');
   A((await L.badText(page, '.ov')).length === 0 && (await sw()) <= 390, 'entry window: no NaN/undefined, no sideways scroll at 390');
   await shot('pit_entry');

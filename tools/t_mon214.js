@@ -58,7 +58,7 @@ module.exports = async function (page, shot, L, X) {
   A(Object.keys(Z.scnOf).length === 16, 'every new kind also meets the player in a scenario ' + Object.keys(Z.scnOf).map(k => k + ':' + Z.scnOf[k].join('/')).join(' '));
   A(!Z.bothScn.length, 'the mirage mage and the bone caller never share a scenario or pit list ' + Z.bothScn.join(' '));
   A(/stormcaller/.test(Z.s8) && /pirate/.test(Z.s8) && /boar/.test(Z.s2) && /bigSlime/.test(Z.s2), 'a scenario can take two extra kinds (8: ' + Z.s8 + ' · 2: ' + Z.s2 + ')');
-  A(Z.pit.slice(0, 4).join(',') === 'boomer,stormcaller,sandworm,cultist' && Z.pit[4] === 'boneCaller' && Z.pit.indexOf('spireEye') > 0 && Z.pit.indexOf('hellhound') > 0, 'pit floors 7 to 18 keep their extra kind and deeper bands bring new ones (' + Z.pit.join(' ') + ')');
+  A(Z.pit.length === 17 && new Set(Z.pit).size >= 10 && ['rockOrc', 'emberSeer', 'magma', 'mistFake', 'gust', 'sandMage'].every(k => Z.pit.indexOf(k) >= 0), '5.1.0: the pit is twelve caves now and the 2.14 kinds still live there, each in its own cave (' + Z.pit.join(' ') + ')');
   // ── 적의 생각으로 제 기술을 쓴다 (새 열여섯) ──
   const S = await ev(() => {
     var D = DS, out = {}, open = []; for (var y = 0; y < 14; y++) open.push('..............');

@@ -28,7 +28,7 @@ module.exports = async function (page, shot, L) {
   // ── 갱도 ──
   await open(() => DS.openPit());
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), ru = o.querySelector('.pitrule'), q = o.querySelector('[data-pithelp]'); return { q: !!q, hid: ru && ru.hidden, h: ru ? ru.getBoundingClientRect().height : -1, n: ru ? ru.querySelectorAll('li').length : 0 }; });
-  A(c.q && c.hid && c.h === 0 && c.n === 3, 'pit: the three rules are hidden until 「?」 ' + JSON.stringify(c));
+  A(c.q && c.hid && c.h === 0 && c.n === 5, 'pit: the five rules (5.1.0) are hidden until 「?」 ' + JSON.stringify(c));
   await tap('[data-pithelp]');
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), ru = o.querySelector('.pitrule'), q = o.querySelector('[data-pithelp]'); return { hid: ru.hidden, h: ru.getBoundingClientRect().height, ex: q.getAttribute('aria-expanded'), on: q.classList.contains('on') }; });
   A(!c.hid && c.h > 40 && c.ex === 'true' && c.on && (await sw()) <= 390, 'pit: 「?」 opens the rules ' + JSON.stringify(c));
