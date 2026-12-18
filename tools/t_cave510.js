@@ -34,7 +34,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => {
     const o = {}, t = (i, s) => DS.caveTraits(i, s).join();
     o.same = t(0, 7) === t(0, 7) && t(3, 99) === t(3, 99); o.diff = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(s => t(0, s) + '|' + t(1, s))).size;
-    o.uniq = [0, 1, 2, 3, 4, 5].every(i => [1, 2, 3, 4, 5].every(s => new Set(DS.caveTraits(i, s)).size === 3));
+    o.uniq = Array.from({ length: 24 }, (_, i) => i).every(i => Array.from({ length: 40 }, (_, s) => s).every(s => new Set(DS.caveTraits(i, s)).size === 3));
     const mk = (tr) => { DS.pitForce = { trait: tr }; const s = DS.pit(7); const b = DS.buildScenario(s, 6, 'inf'); const sim = new DS.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: 5, mode: 'scn' }); DS.dealApply(sim, ['blade']); DS.caveApply(sim, s); DS.pitForce = null; return { s, b, sim }; };
     const base = mk(''); o.n0 = base.b.units.length; o.gold0 = DS.scnGold(base.s); o.hp0 = base.b.units.filter(u => u.grp === 'g0')[0].hp;
     let x = mk('rage'); o.rage = x.sim.tac.e.atk; o.deal = x.sim.tac.a.atk; o.dealE = DS.DEAL.e.atk;
@@ -57,19 +57,34 @@ module.exports = async function (page, shot, L) {
   // ④ 화면: 입장 창의 굴 목록 · 층에 들 때 굴 이름 · 성질 딱지 · 굴의 주인
   await ev(() => { DS.ui.closeAll(); DS.openPit(); }); await L.sleep(600);
   c = await ev(() => { const o = document.querySelector('.ov .cavestrip'), li = o ? Array.from(o.querySelectorAll('li')) : []; return { n: li.length, t: li.map(x => x.textContent), off: li.filter(x => x.classList.contains('off')).length, rules: document.querySelectorAll('.ov .pitrule li').length }; });
-  A(c.n >= 4 && /버려진 갱도/.test(c.t[0]) && /주인 돌무쇠/.test(c.t[0]) && /도깨비 굴/.test(c.t[1]) && /물 고인 굴/.test(c.t[2]) && /주인 \?\?\?/.test(c.t[2]) && /\?\?\?/.test(c.t[c.n - 1]) && c.off >= 1 && c.rules === 5, 'entry window lists the caves: seen ones by name, the lord once beaten, deeper ones as ??? (' + c.t.join(' | ') + ')');
+  A(c.n >= 4 && /버려진 갱도/.test(c.t[0]) && /주인 돌무쇠/.test(c.t[0]) && /고블린 굴/.test(c.t[1]) && /물 고인 굴/.test(c.t[2]) && /주인 \?\?\?/.test(c.t[2]) && /\?\?\?/.test(c.t[c.n - 1]) && c.off >= 1 && c.rules === 5, 'entry window lists the caves: seen ones by name, the lord once beaten, deeper ones as ??? (' + c.t.join(' | ') + ')');
   await shot('entry');
   await ev(() => { DS.ui.closeAll(); DS.pitForce = { trait: 'chest' }; DS.pitRunStart(1); }); await L.sleep(1500);
-  c = await ev(() => ({ sub: document.querySelector('#zSub').textContent, chip: !!document.querySelector('#cavechip:not([hidden])'), cave: DS.G.scn.caveN, w3: !!DS.G.view.maps[0]._w3, seed: DS.G.pitRun.seed, caves: DS.G.pitRun.caves.join() }));
-  A(c.sub === '버려진 갱도' && !c.chip && c.cave === '버려진 갱도' && c.caves === '버려진 갱도', 'floor 1: the top bar names the cave, no trait chip on the first floor of a cave ' + JSON.stringify(c));
+  c = await ev(() => ({ sub: document.querySelector('#zSub').textContent, chip: !!document.querySelector('#cavechip:not([hidden])'), chipT: (document.querySelector('#cavechip b') || {}).textContent, cave: DS.G.scn.caveN, w3: !!DS.G.view.maps[0]._w3, seed: DS.G.pitRun.seed, caves: DS.G.pitRun.caves.join() }));
+  A(c.sub === '버려진 갱도' && c.chip && c.chipT === '버려진 갱도' && c.cave === '버려진 갱도' && c.caves === '버려진 갱도', 'floor 1: the chip names the cave (no trait on the first floor of a cave) ' + JSON.stringify(c));
   await ev(() => { const G = DS.G; G.pitRun.fin = 'x'; G.pitRun = null; G.scn = null; DS.startScenario(DS.pit(7)); }); await L.sleep(1800);
-  c = await ev(() => { const ch = document.querySelector('#cavechip:not([hidden])'), q = document.querySelector('#quest, .quest'); return { chip: ch ? ch.textContent : '', sub: document.querySelector('#zSub').textContent, boss: DS.G.scn.boss, mimic: DS.G.sim.units.filter(u => u.type === 'mimic').length, trait: DS.G.sim.trait, theme: DS.G.view.theme, lay: DS.G.scn.layout }; });
-  A(c.chip === '궤짝 층' && c.sub === '도깨비 굴' && c.boss === 'pc_gobK' && c.mimic === 1 && c.trait === 'chest' && c.theme === 'canyon' && c.lay === 'cave', 'floor 7 is the goblin cave: its own keeper, ground and map, a trait chip, the mimic is in the fight ' + JSON.stringify(c));
+  c = await ev(() => { const ch = document.querySelector('#cavechip:not([hidden])'), q = document.querySelector('#quest'); if (ch) ch.click(); return { chip: ch ? ch.querySelector('b').textContent : '', line: ch ? ch.querySelector('small').textContent : '', open: !!(ch && ch.classList.contains('open')), quest: q ? q.textContent : '', eliteless: DS.G.sim.units.filter(u => u.pitRare).length, sub: document.querySelector('#zSub').textContent, boss: DS.G.scn.boss, mimic: DS.G.sim.units.filter(u => u.type === 'mimic').length, trait: DS.G.sim.trait, theme: DS.G.view.theme, lay: DS.G.scn.layout }; });
+  A(c.chip === '고블린 굴, 궤짝 층' && /흉내쟁이/.test(c.line) && c.open && /갱도 7층/.test(c.quest) && c.sub === '고블린 굴' && c.boss === 'pc_gobK' && c.mimic === 1 && c.eliteless === 1 && c.trait === 'chest' && c.theme === 'canyon' && c.lay === 'cave', 'floor 7 is the goblin cave: its own keeper, ground and map; the chip names cave and trait and opens with the one-line rule; the mimic is in the fight ' + JSON.stringify(c));
   await shot('gob7');
   await ev(() => { const G = DS.G; DS.pitForce = null; G.pitRun.fin = 'x'; G.pitRun = null; G.scn = null; DS.startScenario(DS.pit(10)); }); await L.sleep(1800);
   c = await ev(() => { const b = DS.G.sim.units.filter(u => u.role === 'boss')[0]; return { name: b.name, fw: b.fw, fh: b.fh, art: !!DS.bigCanvas(b, {}), chip: !!document.querySelector('#cavechip:not([hidden])'), lore: !!(DS.LORE.boss.pc_gobL && DS.LORE.boss.pc_gobL.say) }; });
-  A(c.name === '도깨비 임금 뚝심' && c.fw === 2 && c.fh === 2 && c.art && !c.chip && c.lore, 'floor 10: the goblin king is a big body with its own picture and lines ' + JSON.stringify(c));
+  A(c.name === '고블린 임금 뚝심' && c.fw === 2 && c.fh === 2 && c.art && c.chip && c.lore, 'floor 10: the goblin king is a big body with its own picture and lines ' + JSON.stringify(c));
   await shot('gob10');
+  // 바닥의 위험이 화면에 실제로 그려진다 (5.1.0 검토: 한 줄이 주석에 먹혀 어디서도 안 보였다) · 판이 끝나면 딱지가 사라진다
+  c = await ev(async () => {
+    const G = DS.G, sim = G.sim, v = G.view, me = sim.cmds()[0], cvs = document.querySelector('#cv'), wait = (ms) => new Promise(r => setTimeout(r, ms));
+    G.pause = true; await wait(250);
+    let x = me.x, y = me.y, ok = false;
+    for (let dy = -3; dy <= 3 && !ok; dy++) for (let dx = -3; dx <= 3; dx++) { const tx = me.x + dx, ty = me.y + dy; if (tx > 0 && ty > 0 && tx < sim.w - 1 && ty < sim.h - 1 && sim.pass('foot', tx, ty) && !sim.occ[ty * sim.w + tx] && !sim.hz.some(h => h.x === tx && h.y === ty)) { x = tx; y = ty; ok = true; break; } }
+    const grab = () => { const s = v.screenOf(x, y), k = cvs.width / cvs.getBoundingClientRect().width, im = cvs.getContext('2d').getImageData(Math.round(s.x * k) - 4, Math.round(s.y * k) - 4, 8, 8).data; let R = 0, B = 0; for (let i = 0; i < im.length; i += 4) { R += im[i]; B += im[i + 2]; } return [Math.round(R / 64), Math.round(B / 64)]; };
+    const a = grab(); sim.hazAt(x, y, 'fire', 30, 1, 'burn', { side: 'env', id: 0 }); await wait(350); const b = grab();
+    sim.hz.length = 0; G.pause = false;
+    return { ok, a, b, d: (b[0] - a[0]) - (b[1] - a[1]) };
+  });
+  A(c.ok && c.d > 12, 'a floor hazard is really drawn on the tile (fire turns it red: ' + JSON.stringify(c) + ')');
+  await ev(() => DS.pitEnd('quit')); await L.sleep(1200); await ev(() => DS.ui.closeAll()); await L.sleep(900);
+  c = await ev(() => ({ chip: !!document.querySelector('#cavechip:not([hidden])'), scn: !!DS.G.scn, run: !!DS.G.pitRun }));
+  A(!c.chip && !c.scn, 'after the run ends the cave chip is gone from the field screen ' + JSON.stringify(c));
   // ⑤ 그림: 새 굴지기 · 주인 · 몬스터가 모두 제 그림으로 구워진다 · 예전 그림 느낌에서도 층이 열린다
   c = await ev(() => {
     const miss = [];
@@ -79,7 +94,7 @@ module.exports = async function (page, shot, L) {
   });
   A(!c.length, 'every new keeper, lord and monster bakes its own picture (' + c.join(' ') + ')');
   await ev(() => DS.setLux(false)); await L.sleep(1500);
-  await ev(() => { const G = DS.G; G.pitRun.fin = 'x'; G.pitRun = null; G.scn = null; DS.startScenario(DS.pit(22)); }); await L.sleep(1500);
+  await ev(() => { const G = DS.G; if (G.pitRun) { G.pitRun.fin = 'x'; G.pitRun = null; } G.scn = null; DS.startScenario(DS.pit(22)); }); await L.sleep(1500);
   c = await ev(() => ({ w3: !!DS.G.view.maps[0]._w3, w: DS.G.view.maps[0].width, cols: DS.G.view.mw, cave: DS.G.scn.caveN }));
   A(!c.w3 && c.w === c.cols * 32 && c.cave === '쇳물 굴', 'with the old look a cave floor still opens on the old pixel map ' + JSON.stringify(c));
   await ev(() => DS.setLux(true)); await L.sleep(1200);

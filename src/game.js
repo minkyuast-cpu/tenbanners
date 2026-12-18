@@ -653,6 +653,7 @@ function startScenario(s) {
   if (DS.r2Arm) DS.r2Arm(sim, sv, s);      // 2.17.0 r2: 두 번째 길의 비틀기 (r2.js — 그 길의 판이 아니면 아무것도 하지 않는다)
   if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
+  if (run && run.n > 1 && s.caveK === 0) { try { if (DS.w3Flush) DS.w3Flush(); if (DS.bigFlush) DS.bigFlush(); } catch (x) {} }      // 5.1.0: 굴이 바뀌면 앞 굴의 땅 무늬 · 큰 보스 그림을 내려놓는다 (깊이 내려갈수록 그림이 쌓이지 않게)
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
@@ -660,7 +661,9 @@ function startScenario(s) {
   $('#boss').hidden = true; layoutInsets();
   G.mournOn = false; DS.Audio.bgm('battle');
   var cvT = s.pit && s.trait && DS.CAVE_TR ? DS.CAVE_TR[s.trait] : null, cvC = s.pit && DS.caveAt ? DS.caveAt(s.pit).C : null, bossNm = DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기';      // 5.1.0: 띠에 굴 이름 · 층의 성질 · 굴의 주인
-  if (s.pit && s.caveN) bannerSoon(s.pit + '층, ' + s.caveN, cvT ? cvT.n + ': ' + cvT.d : s.caveK === 4 ? '굴의 주인 ' + josa(bossNm, '을를') + ' 쓰러뜨려라' : s.caveK === 0 && cvC ? cvC.d : pitWall(s) || josa(bossNm, '을를') + ' 쓰러뜨려라', cvT || s.caveK === 0 || s.caveK === 4 ? 2800 : 2200); else
+  var wallL = s.pit && s.caveN ? pitWall(s) : '';      // 처음 내려온 층(1~10)의 벽 글: 띠에 다른 말이 실리면 조금 뒤에 따로 띄운다
+  if (wallL && (cvT || s.caveK === 0 || s.caveK === 4)) setTimeout(function () { if (G.scn === s && !G.ending) toast(wallL, 4200); }, G.quiet ? 50 : 3600);
+  if (s.pit && s.caveN) bannerSoon(s.pit + '층, ' + s.caveN, cvT ? cvT.n + ': ' + cvT.d : s.caveK === 4 ? '굴의 주인 ' + josa(bossNm, '을를') + ' 쓰러뜨려라' : s.caveK === 0 && cvC ? cvC.d : wallL || josa(bossNm, '을를') + ' 쓰러뜨려라', cvT || s.caveK === 0 || s.caveK === 4 ? 2800 : 2200); else
   if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.pendBan[3] = scnCard(s);
@@ -927,7 +930,7 @@ function pitLeave(run) {
     delete sv.pitVit;
     if (G.pitRun === run) G.pitRun = null;
     keepLocks(); G.ret = run.ret; G.scn = null; G.sim = null; G.ending = false; G.bossId = null;
-    backToField(false); flushPromos();
+    backToField(false); flushPromos(); if (DS.caveChip) DS.caveChip();
     pitCines(run);
   });
 }
@@ -1869,7 +1872,7 @@ function updateQuest() {
   var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
   var goScn = null;      // 3.1.0: 안내가 가리키는 시나리오 (마을 아래 판의 「출전」 단추)
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
-  else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : (G.scn.caveN || '갱도') + ' ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
+  else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }

@@ -36,7 +36,7 @@ function mulOf(like, p) {
 var ENR = function (add, say, th) { return { th: th || 0.4, atk: 0.12, spd: 0.15, add: add, say: say || '격노' }; };
 function boss(key, o, p) { o.mul = mulOf(o.like, p); if (o.guard == null) o.guard = 4; if (o.sz) { o.sprite = 'bb_' + key; o.pal = ''; } else { o.sprite = o.sprite || 'b_brute'; o.pal = key; } if (!BO[key]) BO[key] = o; }
 // 굴지기 (한 칸)
-boss('pc_gobK', { name: '꺽다리', title: '도깨비 굴지기', like: 'orc', skills: ['b_charge', 'b_howl', 'e_smash'] }, { def: 0.9, res: 0.9, spd: 1.1 });
+boss('pc_gobK', { name: '꺽다리', title: '고블린 굴지기', like: 'orc', skills: ['b_charge', 'b_howl', 'e_smash'] }, { def: 0.9, res: 0.9, spd: 1.1 });
 boss('pc_wetK', { name: '고인 물', title: '물 고인 굴지기', like: 'stormcaller', sprite: 'b_caster', mt: 'swim', passive: 'marine', kind: 'spirit', skills: ['b_tide', 'e_soak', 'e_chain'] }, { hp: 0.95, def: 0.75, res: 1.4, spd: 1.1 });
 boss('pc_iceK', { name: '서리지기', title: '얼음 굴지기', like: 'iceGolem', skills: ['b_boulder', 'b_harden', 'bb_stomp'], aura: { s: 'slow', r: 1, dur: 3 } }, { res: 1.1 });
 boss('pc_lavaK', { name: '불지기', title: '쇳물 굴지기', like: 'salamander', tags: ['fire'], passive: 'fireborn', skills: ['b_erupt', 'e_firewall', 'e_smash'], aura: { s: 'burn', r: 1, p: 2, dur: 4 } }, { def: 0.85, res: 1.2, mag: 0.8 });
@@ -47,7 +47,7 @@ boss('pc_rotK', { name: '역병지기', title: '썩은 굴지기', like: 'cultis
 boss('pc_bloodK', { name: '피지기', title: '붉은 굴지기', like: 'demon', sprite: 'b_demon', tags: ['demon'], skills: ['b_cross', 'b_breath', 'e_smash'] }, { atk: 0.92, mag: 0.6 });
 boss('pc_duskK', { name: '그림자지기', title: '어스름 굴지기', like: 'shade', sprite: 'b_caster', tags: ['demon'], skills: ['e_shadow', 'b_scythe', 'b_blink'] }, { hp: 0.9, def: 0.85, res: 1.3, spd: 1.1 });
 // 굴의 주인 (큰 몸). 돌무쇠 · 바닥 큰지렁이 · 갱도 거신은 2.3.0 의 것 그대로 (bigmon.js)
-boss('pc_gobL', { name: '도깨비 임금 뚝심', title: '도깨비 굴의 주인', like: 'orc', sz: [2, 2], skills: ['b_sumGob', 'bb_rush', 'b_howl', 'bb_stomp', 'e_smash'], enr: ENR(['bu_horn'], '임금이 방망이를 고쳐 쥔다') }, { hp: 1.2, atk: 1.08, def: 0.95, res: 0.9, spd: 1.05 });
+boss('pc_gobL', { name: '고블린 임금 뚝심', title: '고블린 굴의 주인', like: 'orc', sz: [2, 2], skills: ['b_sumGob', 'bb_rush', 'b_howl', 'bb_stomp', 'e_smash'], enr: ENR(['bu_cataclysm'], '임금이 방망이를 고쳐 쥔다') }, { hp: 1.2, atk: 1.08, def: 0.95, res: 0.9, spd: 1.05 });
 boss('pc_wetL', { name: '늪 임금 꾸룩', title: '물 고인 굴의 주인', like: 'toad', sz: [2, 2], mt: 'swim', passive: 'marine', skills: ['bb_pool', 'b_venom', 'bb_slam'], enr: ENR(['bu_plague'], '울음주머니가 부푼다') }, { hp: 0.82, atk: 0.9, def: 0.9, res: 1.1, mag: 0.75 });
 boss('pc_iceL', { name: '얼음 구렁이 시리', title: '얼음 굴의 주인', like: 'iceThorn', sz: [4, 2], kind: 'beast', mv: 1.1, skills: ['bb_frostbreath', 'bb_burrow', 'bb_tail', 'b_frost'], enr: ENR(['bu_glacier'], '굴이 통째로 언다', 0.35) }, { hp: 0.95, def: 0.95, res: 0.8, mag: 0.75, spd: 0.95 });
 boss('pc_lavaL', { name: '쇳물 거인 부글', title: '쇳물 굴의 주인', like: 'magma', sz: [2, 2], kind: 'giant', tags: ['fire'], passive: 'fireborn', skills: ['b_erupt', 'bb_slam', 'bb_meteor', 'e_smash'], enr: ENR(['bu_inferno'], '쇳물이 넘친다') }, { hp: 0.9, atk: 0.95, res: 0.8, mag: 0.7 });
@@ -56,11 +56,12 @@ boss('pc_gemL', { name: '천 개의 눈', title: '수정 굴의 주인', like: '
 boss('pc_rotL', { name: '파리 어미 윙윙', title: '썩은 굴의 주인', like: 'demon', sz: [2, 2], mt: 'fly', tags: ['demon', 'fly'], skills: ['b_sumImp', 'b_cloud', 'bb_wing', 'b_plague', 'e_smash'], enr: ENR(['bu_plague'], '알이 한꺼번에 깬다', 0.35) }, { hp: 0.95, mag: 0.6, def: 0.9, res: 1.0 });
 boss('pc_bloodL', { name: '굴 용 아가리', title: '붉은 굴의 주인', like: 'demon', sz: [4, 2], kind: 'beast', tags: ['demon'], skills: ['bb_firebreath', 'bb_wing', 'bb_tail', 'b_sumImp'], enr: ENR(['bu_inferno'], '아가리가 끝까지 벌어진다', 0.35) }, { hp: 0.85, atk: 0.95, mag: 0.6, res: 0.9 });
 boss('pc_duskL', { name: '낫 든 그림자', title: '어스름 굴의 주인', like: 'demon', sz: [2, 2], kind: 'spirit', tags: ['demon'], skills: ['b_scythe', 'b_dark', 'b_sumGhost', 'e_drain'], enr: ENR(['bu_dusk'], '등불이 모두 꺼진다', 0.35) }, { hp: 0.85, atk: 0.92, mag: 0.6, def: 0.9, res: 1.2 });
+if (BO.pitGolem) BO.pitGolem.title = '버려진 갱도의 주인'; if (BO.pitWorm) BO.pitWorm.title = '모래 굴의 주인';
 if (DS.BIG_BOSSES) DS.BIG_BOSSES = Object.keys(BO).filter(function (k) { return BO[k].sz && (BO[k].sz[0] > 1 || BO[k].sz[1] > 1); });
 
 // 보스 카드의 글 (이름 밑 한 줄 · 첫마디 · 마지막 말)
 var LB = {
-  pc_gobK: ['도깨비 굴지기', '통행세다. 없으면 몸으로 낸다.', '거스름돈은… 없다…'],
+  pc_gobK: ['고블린 굴지기', '통행세다. 없으면 돌아가라.', '거스름돈은… 없다…'],
   pc_wetK: ['물 고인 굴지기', '(물이 일어선다. 젖은 발자국이 이쪽으로 온다.)', '(물이 도로 눕는다.)'],
   pc_iceK: ['얼음 굴지기', '(얼음 기둥이 고개를 돌린다.)', '(금이 간다. 조용히 무너진다.)'],
   pc_lavaK: ['쇳물 굴지기', '불 꺼뜨리지 마라. 삼백 년째 당번이다.', '교대는… 언제 오나…'],
@@ -70,7 +71,7 @@ var LB = {
   pc_rotK: ['썩은 굴지기', '기침 한 번만 하고 가라. 금방 옮는다.', '약은… 안 듣는다…'],
   pc_bloodK: ['붉은 굴지기', '빚 갚으러 왔나. 이자가 붙었다.', '원금은… 남았다…'],
   pc_duskK: ['어스름 굴지기', '(네 그림자가 너보다 먼저 움직인다.)', '(그림자가 제자리로 돌아온다.)'],
-  pc_gobL: ['도깨비 굴의 주인', '여기 금은 다 내 거다. 네 주머니 것도 포함이다.', '왕관은… 놓고 가라… 빌린 거다…'],
+  pc_gobL: ['고블린 굴의 주인', '여기 금은 다 내 거다. 네 주머니 것도 포함이다.', '왕관은… 놓고 가라… 빌린 거다…'],
   pc_wetL: ['물 고인 굴의 주인', '(늪이 운다. 한 번 울 때마다 물이 찬다.)', '(큰 물방울 하나가 터진다.)'],
   pc_iceL: ['얼음 굴의 주인', '(얼음 밑에서 긴 것이 돈다. 한 바퀴가 굴 전체다.)', '(얼음이 갈라지고, 다시 언다.)'],
   pc_lavaL: ['쇳물 굴의 주인', '식기 전에 쳐라. 그게 대장간 법이다.', '잘… 벼렸다…'],
@@ -80,23 +81,23 @@ var LB = {
   pc_bloodL: ['붉은 굴의 주인', '(굴인 줄 알았던 것이 입을 벌린다.)', '(굴이 다문다.)'],
   pc_duskL: ['어스름 굴의 주인', '등불을 켰구나. 꺼 주마.', '불은… 네가 들고 가라…']
 };
-if (DS.LORE) { DS.LORE.boss = DS.LORE.boss || {}; for (var lk in LB) if (!DS.LORE.boss[lk]) DS.LORE.boss[lk] = { title: LB[lk][0], say: LB[lk][1], last: LB[lk][2] }; }
+if (DS.LORE) { DS.LORE.boss = DS.LORE.boss || {}; if (DS.LORE.boss.pitGolem) DS.LORE.boss.pitGolem.title = '버려진 갱도의 주인'; if (DS.LORE.boss.pitWorm) DS.LORE.boss.pitWorm.title = '모래 굴의 주인'; for (var lk in LB) if (!DS.LORE.boss[lk]) DS.LORE.boss[lk] = { title: LB[lk][0], say: LB[lk][1], last: LB[lk][2] }; }
 
 // ───────── 굴 열둘 ─────────
 //   lay: 층마다의 지도 틀 (굴 안의 1~5번째 층) · cav: 틀 'cave' 의 속 (world.js buildMap) · mk: 무리 세기 배율 · tr: 그 굴에서 잘 나오는 성질
 var NAT = function (base, f) { return { base: base || '.', wall: 'M', f: f }; };
 var CAVES = DS.CAVES = [
   { id: 'mine', n: '버려진 갱도', d: '버팀목이 썩었다. 곡괭이 소리가 아직 난다.', th: 'ruins', lay: ['hall', 'fort', 'gate', 'hall', 'hall'], mobs: ['skeleton', 'golem', 'darkMage', 'skelArcher', 'ghost'], keep: 'keeper', lord: 'pitGolem', tr: ['hard', 'swarm'], mk: 1, c: '#b9a88a' },
-  { id: 'gob', n: '도깨비 굴', d: '누가 먼저 살았는지는 묻지 마라. 지금은 도깨비 것이다.', th: 'canyon', lay: ['cave'], cav: NAT('.', [['h', 0.62, 3], ['M', 0.82, 3], ['p', 0.9, 2, 5, 14]]), mobs: ['goblin', 'gobArcher', 'gobShaman', 'gobRider', 'rockOrc', 'boomer'], keep: 'pc_gobK', lord: 'pc_gobL', tr: ['swarm', 'fast'], mk: 1.06, c: '#8fc46a' },
-  { id: 'wet', n: '물 고인 굴', d: '발목까지 찬다. 물 밑에서 뭔가 본다.', th: 'swamp', lay: ['cave'], cav: NAT('.', [['s', 0.6, 3], ['w', 0.74, 4, 4, 15]]), mobs: ['lizard', 'toad', 'leech', 'stormcaller', 'crab'], keep: 'pc_wetK', lord: 'pc_wetL', tr: ['venom', 'hard'], mk: 0.95, c: '#6fb6c8' },
+  { id: 'gob', n: '고블린 굴', d: '누가 먼저 살았는지는 묻지 마라. 지금은 고블린 것이다.', th: 'canyon', lay: ['cave'], cav: NAT('.', [['h', 0.62, 3], ['M', 0.82, 3], ['p', 0.9, 2, 5, 14]]), mobs: ['goblin', 'gobArcher', 'gobShaman', 'gobRider', 'rockOrc', 'boomer'], keep: 'pc_gobK', lord: 'pc_gobL', tr: ['swarm', 'fast'], mk: 1.06, c: '#8fc46a' },
+  { id: 'wet', n: '물 고인 굴', d: '발목까지 찬다. 물 밑에서 뭔가 본다.', th: 'swamp', lay: ['cave'], cav: NAT('.', [['s', 0.6, 3], ['w', 0.74, 4, 4, 15]]), mobs: ['lizard', 'toad', 'leech', 'stormcaller', 'crab'], keep: 'pc_wetK', lord: 'pc_wetL', tr: ['venom', 'hard'], mk: 0.95, mkL: 0.9, c: '#6fb6c8' },
   { id: 'ice', n: '얼음 굴', d: '숨이 얼어 떨어진다. 미끄러지면 끝이다.', th: 'snow', lay: ['cave'], cav: NAT('.', [['i', 0.5, 4], ['w', 0.78, 3, 4, 15], ['p', 0.87, 2, 4, 15]]), mobs: ['iceGolem', 'frostWisp', 'iceThorn', 'ghost', 'skelGuard'], keep: 'pc_iceK', lord: 'pc_iceL', tr: ['rime', 'hard'], mk: 1, c: '#a8dcf0' },
   { id: 'lava', n: '쇳물 굴', d: '옛 대장간의 불이 아직 안 꺼졌다.', th: 'lava', lay: ['cave'], cav: NAT('.', [['L', 0.66, 3, 4, 15], ['h', 0.72, 4], ['M', 0.86, 3]]), mobs: ['salamander', 'magma', 'boomer', 'hellhound', 'emberSeer', 'cultist'], keep: 'pc_lavaK', lord: 'pc_lavaL', tr: ['ember', 'rage'], mk: 1, c: '#ff9a4a' },
-  { id: 'tomb', n: '잊힌 무덤', d: '광부들이 묻힌 곳이다. 아무도 자지 않는다.', th: 'tomb', lay: ['hall', 'gate', 'fort', 'hall', 'gate'], mobs: ['mummy', 'skelGuard', 'boneCaller', 'banshee', 'scorpion', 'skeleton'], keep: 'pc_tombK', lord: 'pc_tombL', tr: ['swarm', 'elite'], mk: 1, c: '#d8c088' },
-  { id: 'gem', n: '수정 굴', d: '벽이 빛난다. 빛나는 것이 다 보석은 아니다.', th: 'moon', lay: ['cave'], cav: NAT('.', [['f', 0.68, 3], ['p', 0.86, 2, 4, 15], ['h', 0.74, 4]]), mobs: ['gargoyle', 'spireEye', 'golem', 'mistFake', 'shade', 'frostWisp'], keep: 'pc_gemK', lord: 'pc_gemL', tr: ['gold', 'hard'], mk: 0.95, c: '#c9a0ff' },
-  { id: 'sand', n: '모래 굴', d: '바닥이 흐른다. 서 있으면 가라앉는다.', th: 'desert', lay: ['cave'], cav: NAT('d', [['h', 0.64, 4], ['p', 0.87, 2, 5, 15], ['M', 0.86, 3]]), mobs: ['sandworm', 'scorpion', 'sandMage', 'mummy', 'gust'], keep: 'pc_sandK', lord: 'pitWorm', tr: ['fast', 'elite'], mk: 1.15, c: '#e8c878' },
+  { id: 'tomb', n: '잊힌 무덤', d: '광부들이 묻힌 곳이다. 아무도 자지 않는다.', th: 'tomb', lay: ['hall', 'fort', 'hall', 'fort', 'hall'], mobs: ['mummy', 'skelGuard', 'boneCaller', 'banshee', 'scorpion', 'skeleton'], keep: 'pc_tombK', lord: 'pc_tombL', tr: ['swarm', 'elite'], mk: 1, c: '#d8c088' },
+  { id: 'gem', n: '수정 굴', d: '벽이 빛난다. 빛나는 것이 다 보석은 아니다.', th: 'moon', lay: ['cave'], cav: NAT('.', [['f', 0.68, 3], ['p', 0.86, 2, 4, 15], ['h', 0.74, 4]]), mobs: ['gargoyle', 'spireEye', 'golem', 'mistFake', 'shade', 'frostWisp'], keep: 'pc_gemK', lord: 'pc_gemL', tr: ['gold', 'hard'], mk: 0.95, mkL: 0.88, c: '#c9a0ff' },
+  { id: 'sand', n: '모래 굴', d: '바닥이 흐른다. 서 있으면 가라앉는다.', th: 'desert', lay: ['cave'], cav: NAT('d', [['h', 0.64, 4], ['p', 0.87, 2, 5, 15], ['M', 0.86, 3]]), mobs: ['sandworm', 'scorpion', 'sandMage', 'mummy', 'gust'], keep: 'pc_sandK', lord: 'pitWorm', tr: ['fast', 'elite'], mk: 1.08, mkL: 1.15, c: '#e8c878' },
   { id: 'rot', n: '썩은 굴', d: '냄새가 먼저 온다. 그다음이 파리다.', th: 'plague', lay: ['cave'], cav: NAT('.', [['s', 0.58, 3], ['w', 0.82, 4, 4, 15], ['h', 0.76, 4]]), mobs: ['leech', 'toad', 'ghost', 'cultist', 'imp', 'mummy'], keep: 'pc_rotK', lord: 'pc_rotL', tr: ['venom', 'swarm'], mk: 1.08, c: '#a8c860' },
-  { id: 'blood', n: '붉은 굴', d: '벽이 젖어 있다. 물은 아니다.', th: 'blood', lay: ['fort', 'hall', 'gate', 'fort', 'hall'], mobs: ['demon', 'hellhound', 'darkPriest', 'imp', 'darkKnight', 'gargoyle'], keep: 'pc_bloodK', lord: 'pc_bloodL', tr: ['rage', 'ember'], mk: 1.03, c: '#e0606a' },
-  { id: 'dusk', n: '어스름 굴', d: '등불이 스스로 꺼진다. 다시 켜지 마라.', th: 'nether', lay: ['gate', 'hall', 'fort', 'gate', 'hall'], mobs: ['shade', 'banshee', 'ghost', 'darkMage', 'mistFake', 'spireEye'], keep: 'pc_duskK', lord: 'pc_duskL', tr: ['fast', 'rage'], mk: 0.86, c: '#9a8cff' },
+  { id: 'blood', n: '붉은 굴', d: '벽이 젖어 있다. 물은 아니다.', th: 'blood', lay: ['fort', 'hall', 'gate', 'fort', 'hall'], mobs: ['demon', 'hellhound', 'darkPriest', 'imp', 'darkKnight', 'gargoyle'], keep: 'pc_bloodK', lord: 'pc_bloodL', tr: ['rage', 'ember'], mk: 1.03, mkL: 0.9, c: '#e0606a' },
+  { id: 'dusk', n: '어스름 굴', d: '등불이 스스로 꺼진다. 다시 켜지 마라.', th: 'nether', lay: ['hall', 'fort', 'hall', 'fort', 'hall'], mobs: ['shade', 'banshee', 'ghost', 'darkMage', 'mistFake', 'spireEye'], keep: 'pc_duskK', lord: 'pc_duskL', tr: ['fast', 'rage'], mk: 0.95, mkL: 0.85, c: '#9a8cff' },
   { id: 'deep', n: '밑바닥', d: '여기가 바닥이라고 적혀 있다. 그 밑에 또 적혀 있다.', th: 'palace', lay: ['gate', 'fort', 'hall', 'gate', 'gate'], mobs: ['golem', 'demon', 'gargoyle', 'darkKnight', 'skelGuard', 'emberSeer', 'iceThorn'], keep: 'keeper', lord: 'pitTitan', tr: ['elite', 'hard'], mk: 1, c: '#f0c860' }
 ];
 var LOOPN = ['', '깊은 ', '더 깊은 '];
@@ -127,7 +128,7 @@ DS.CAVE_ENV = { every: 6, n: 5, dur: 7, p: 2, first: 4 };      // 바닥의 위�
 DS.caveTraits = function (i, seed) {
   var C = CAVES[i % CAVES.length], rnd = DS.rng((Math.imul((seed || 0) + 1, 2654435761) ^ Math.imul(i + 1, 40503) ^ 0x5bd1e995) >>> 0), pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
   rnd(); rnd(); rnd();
-  var a = rnd() < 0.7 ? C.tr[0] : C.tr[1], rest = TR_ANY.filter(function (k) { return k !== a; }), b = pick(rest), good = rnd() < 0.62 ? pick(TR_GOOD) : null;
+  var a = rnd() < 0.7 ? C.tr[0] : C.tr[1], rest = TR_ANY.filter(function (k) { return k !== a; }), b = pick(rest), good = rnd() < 0.62 ? pick(TR_GOOD.filter(function (k) { return k !== a; })) : null;
   var c = good || pick(rest.filter(function (k) { return k !== b; })), out = [a, b, c], j, t, q;
   for (j = 2; j > 0; j--) { q = Math.floor(rnd() * (j + 1)); t = out[j]; out[j] = out[q]; out[q] = t; }
   return out;
@@ -141,7 +142,7 @@ DS.pit = function (f, seed) {
   for (j = 0; j < 4 && j < M.length; j++) mobs.push(M[(k + j) % M.length]);
   s.cave = C.id; s.caveN = A.name; s.caveK = k; s.caveI = A.i; s.caveC = C.c;
   s.theme = C.th; s.layout = C.lay[k % C.lay.length]; s.cav = s.layout === 'cave' ? C.cav : null;
-  s.mobs = mobs; s.mobK = C.mk || 1;
+  s.mobs = mobs; s.mobK = (k === 4 && C.mkL) || C.mk || 1;      // mkL: 주인 층의 무리 세기 (주인 곁을 지키는 무리까지)
   s.boss = k === 4 ? C.lord : C.keep;
   s.outro = [josa(BO[s.boss] ? BO[s.boss].name : '굴지기') + ' 무너졌다. 아래로 가는 길이 드러났다. 바닥은 아직이다.'];
   var run = DS.G && DS.G.pitRun, sd = seed != null ? seed : run && !run.fin ? run.seed || 0 : DS.pitSeed;      // 걷는 판이 있으면 그 판의 씨앗
@@ -272,7 +273,7 @@ if (AT && KT && B3 && K5 && DS.BIGART) (function () {
   BA.pc_iceL = { draw: K5.longSerpent({ a: '#9fd4ea', A: '#5a94b8', b: '#e8f8ff', x: '#ffffff', fin: '#7fc4e0', breath: '#c9f1ff' }), side: 6, up: 26 };
   BA.pc_lavaL = { draw: both(fit(brute({ a: '#4a4450', A: '#26222c', b: '#3a3036', x: '#fff0a0' }, { head: 'lava', lava: 1, glow: 1, cuff: '#1e1a22' }), 2.15), embers(['#fff0a0', '#ffb347', '#ff6a2a'], 12)), side: 6, up: 20 };
   BA.pc_tombL = { draw: both(fit(function (g, p) { KT.specter(g, { a: '#e0d8b8', A: '#a89c70', x: '#7fe3ff', z: '#1e1a12' }, p, {}); }, 1.9), function (g, W, H) { crown(W / 2, H - 8 - 108, 1.3, '#e8c050', '#7fe3ff')(g); }), side: 9, up: 16 };
-  BA.pc_gemL = { draw: both(fit(function (g, p, s) { if (M5.spireEye) M5.spireEye.draw16(g, p, s); }, 2.7, 0, -4), function (g, W, H) { [[0.2, 0.42], [0.82, 0.36], [0.14, 0.66], [0.86, 0.62], [0.5, 0.16]].forEach(function (q, i) { dot(g, W * q[0], H * q[1], 5, css(m('#e6d0ff'), 0.9)); dot(g, W * q[0], H * q[1], 2.4, css(m(i % 2 ? '#ff4d6d' : '#7a3ad0'))); dot(g, W * q[0] - 1, H * q[1] - 1, 0.9, '#ffffff'); }); }), side: 6, up: 22 };
+  BA.pc_gemL = { draw: both(fit(function (g, p, s) { if (M5.spireEye) M5.spireEye.draw16(g, p, s); }, 2.7, 0, -4), function (g, W, H) { [[0.17, 0.44], [0.84, 0.38], [0.12, 0.68], [0.88, 0.64], [0.5, 0.13], [0.3, 0.22], [0.71, 0.2], [0.24, 0.84], [0.77, 0.84]].forEach(function (q, i) { var r = i < 5 ? 9 : 6.5; dot(g, W * q[0], H * q[1], r + 1.6, css(m('#2a1a40'))); dot(g, W * q[0], H * q[1], r, css(m('#f4ecff'))); dot(g, W * q[0], H * q[1], r * 0.5, css(m(i % 2 ? '#ff4d6d' : '#7a3ad0'))); dot(g, W * q[0], H * q[1], r * 0.2, '#14081e'); dot(g, W * q[0] - r * 0.3, H * q[1] - r * 0.3, r * 0.18, '#ffffff'); }); }), side: 6, up: 22 };
   BA.pc_rotL = { draw: fit(function (g, p) { KT.flyKing(g, { a: '#7a5a8a', A: '#4a3458', b: '#d8ff7a' }, p); }, 2.15, 0, -6), side: 6, up: 22 };
   BA.pc_bloodL = { draw: K5.longWyrm({ a: '#7a1c26', A: '#3e0c14', b: '#c8787a', w: '#2a0a10', x: '#ffd24a', breath: '#ff6a4a', lava: 1 }), side: 6, up: 24 };
   BA.pc_duskL = { draw: both(fit(function (g, p) { KT.specter(g, { a: '#3a3350', A: '#17142a', x: '#b89cff', z: '#050409' }, p, {}); }, 2.15), function (g, W, H, pose) { var a = pose === 'atk' ? 0.5 : 0, x0 = W * 0.8, y0 = H * 0.86, x1 = W * 0.86 - a * 30, y1 = H * 0.18 + a * 30; line(g, [x0, y0, x1, y1], css(m('#6a6a80')), 3); part(g, function (g) { g.moveTo(x1, y1); g.quadraticCurveTo(x1 - 46, y1 - 22, x1 - 74, y1 + 10); g.quadraticCurveTo(x1 - 40, y1 - 4, x1 + 2, y1 + 10); g.closePath(); }, m('#d0d0e8'), { sd: 1.6, hl: 1 }); }), side: 6, up: 20 };
@@ -281,12 +282,18 @@ if (AT && KT && B3 && K5 && DS.BIGART) (function () {
 // ── 화면: 층의 성질 딱지 (싸움 화면 오른쪽 위 · 누르면 무슨 층인지 한 줄) · 굴 목록 (입장 창) ──
 if (!DS.ui || !DS.G) return;
 var U = DS.ui, G = DS.G, esc = U.esc;
+var chipT = 0;
 DS.caveChip = function () {
-  var host = document.getElementById('s-game'), s = G.scn, T = s && s.pit && s.trait && G.pitRun && !G.pitRun.fin ? TR[s.trait] : null, el = document.getElementById('cavechip');
+  var host = document.getElementById('s-game'), s = G.scn, on = !!(s && s.pit && s.caveN && G.pitRun && !G.pitRun.fin), T = on && s.trait ? TR[s.trait] : null, el = document.getElementById('cavechip');
   if (!host) return;
-  if (!T) { if (el) el.hidden = true; return; }
-  if (!el) { el = document.createElement('button'); el.id = 'cavechip'; el.type = 'button'; host.appendChild(el); el.addEventListener('click', function () { var t = G.scn && G.scn.trait && TR[G.scn.trait]; if (t) { U.A('tap'); U.toast(t.n + ': ' + t.d, 2800); } }); }
-  el.hidden = false; el.style.setProperty('--c', T.c || '#c9a96a'); el.className = T.good ? 'good' : ''; el.innerHTML = '<i aria-hidden="true"></i>' + esc(T.n); el.setAttribute('aria-label', '층의 성질 ' + T.n + '. ' + T.d);
+  if (!on) { if (el) el.hidden = true; return; }
+  var line = function () { var sc = G.scn, t = sc && sc.trait && TR[sc.trait], A = sc && sc.pit ? DS.caveAt(sc.pit) : null, B = sc && BO[sc.boss]; return t ? t.d : A && A.k === 4 && B ? '굴의 주인 ' + B.name : A ? A.C.d : ''; };
+  var open = function (ms) { el.querySelector('small').textContent = line(); el.classList.add('open'); clearTimeout(chipT); chipT = setTimeout(function () { el.classList.remove('open'); }, ms); };
+  if (!el) { el = document.createElement('button'); el.id = 'cavechip'; el.type = 'button'; host.appendChild(el); el.addEventListener('click', function () { if (!G.scn || !G.scn.pit) return; U.A('tap'); if (el.classList.contains('open')) { el.classList.remove('open'); clearTimeout(chipT); } else open(5200); }); }
+  el.hidden = false; el.style.setProperty('--c', (T && T.c) || s.caveC || '#c9a96a'); el.classList.toggle('good', !!(T && T.good));
+  el.innerHTML = '<span><i aria-hidden="true"></i><b>' + esc(s.caveN) + (T ? ', ' + esc(T.n) : '') + '</b></span><small></small>';
+  el.setAttribute('aria-label', s.caveN + (T ? '. 층의 성질 ' + T.n + '. ' + T.d : '') + '. 누르면 설명을 본다');
+  if (T || s.caveK === 0 || s.caveK === 4) open(G.quiet ? 1200 : 6500); else el.classList.remove('open');      // 띠는 금방 지나간다: 성질 · 굴의 첫 층 · 주인 층은 딱지가 몇 초 동안 한 줄을 펴 둔다
 };
 // 입장 창의 굴 목록: 가 본 굴(최고 층 + 1 이 닿는 굴)까지는 이름과 주인, 그 아래는 물음표
 DS.caveStrip = function (best) {
