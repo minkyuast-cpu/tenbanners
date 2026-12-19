@@ -29,5 +29,34 @@ module.exports = async function (page, shot, L) {
     if (id === 'starfall') A(/11단/.test(c.warn), 'a 10단 party is warned before 별무덤 (' + c.warn + ')');
     await shot(id);
   }
+  // ④ 마을은 해밀 하나: 도담 · 가온이 없다. 그 마을의 물건은 때가 되면 해밀에 들어온다. 그 마을에 서 있던 저장은 해밀에서 깬다
+  c = await ev(() => { const s = DS.G.save, towns = Object.keys(DS.ZONES).filter(z => DS.ZONES[z].town), bad = []; Object.keys(DS.ZONES).forEach(z => (DS.ZONES[z].exits || []).forEach(e => { if (!DS.ZONES[e.to]) bad.push(z + '→' + e.to); }));
+    const v0 = s.visited, c0 = s.cleared; s.visited = { haemil: 1 }; s.cleared = {}; DS.charList(s).forEach(x => { x.L = 5; }); DS.pSync(s);
+    const a = DS.itemKeys(s, 'haemil'); s.visited.stone = 1; const b = DS.itemKeys(s, 'haemil'); DS.charList(s).forEach(x => { x.L = 60; }); DS.pSync(s); const d = DS.itemKeys(s, 'haemil');
+    const raw = JSON.parse(JSON.stringify(s)); raw.zone = 'gaon'; raw.town = 'gaon'; raw.pos = { x: 3, y: 3 }; const f = DS.fixSave(raw);
+    s.visited = v0; s.cleared = c0; DS.charList(s).forEach(x => { x.L = 100; }); DS.pSync(s);
+    return { towns, bad, pos: Object.keys(DS.ZONE_POS).filter(z => !DS.ZONES[z]), a: a.length, b: b.length, d: d.length, whet: [a.indexOf('ward') >= 0, b.indexOf('ward') >= 0], boots: [b.indexOf('firepot') >= 0, d.indexOf('firepot') >= 0], fz: f.zone, ft: f.town, fp: f.pos }; });
+  A(c.towns.join() === 'haemil' && !c.bad.length && !c.pos.length, 'one town is left (해밀); no road or map cell points at a town that is gone');
+  A(c.a < c.b && c.b < c.d && !c.whet[0] && c.whet[1] && !c.boots[0] && c.boots[1], 'the wares of the two lost towns come to 해밀: 도담\'s after 돌마루 고원, 가온\'s once the party is 6단 (' + c.a + ' → ' + c.b + ' → ' + c.d + ' kinds)');
+  A(c.fz === 'haemil' && c.ft === 'haemil' && !c.fp, 'a save that stood in 가온 wakes up in 해밀');
+  // ④-1 해밀에 전설의 전당 건물이 섰다: 이름표가 붙고, 문 앞에서 누르면 전당이 열린다
+  await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil', null, { x: 7, y: 12 }); }); await L.sleep(1600); await L.closeAll(page);
+  c = await ev(() => { const z = DS.G.zone, p = z.pois.filter(q => q.t === 'shop' && q.kind === 'hall')[0], houses = z.pois.filter(q => q.t === 'shop' && q.kind === 'house').length; return { has: !!p, label: p && p.label, x: p && p.x, y: p && p.y, houses, miss: DS.w3Miss ? DS.w3Miss({ rows: z.rows, theme: z.theme, seed: z.seed, pois: z.pois }) : [] }; });
+  A(c.has && c.label === '전설의 전당' && c.houses === 2 && !c.miss.length, 'the town has a hall building with its name on it (door at ' + c.x + ',' + c.y + '), drawn with real art');
+  await L.sleep(500); await shot('town');
+  await ev(() => DS.openShop('hall')); await L.sleep(500);
+  A(await ev(() => !!document.querySelector('#app .ov.hallov')), 'its door opens the hall');
+  await ev(() => DS.ui.closeAll());
+  // ⑤ 갱도: 층마다 같은 비율로 세진다 · 옛 기록은 같은 세기의 새 층으로
+  c = await ev(() => { const k = f => DS.pit(f).diff, o = { pitV: 2, pitBest: 80, lootPit: 80 }, n = { pitV: 2, pitBest: 0 }; DS.pitFix(o); const first = o.pitBest; DS.pitFix(o); DS.pitFix(n);
+    return { r30: k(31) / k(30), r60: k(61) / k(60), r200: k(201) / k(200), r10: k(11) / k(10), grow: [1, 10, 20, 30, 40, 60].map(f => +k(f).toFixed(2)), map: [10, 30, 50, 80].map(f => DS.pitOldToNew(f)), first, again: o.pitBest, old: o.pitOld, loot: o.lootPit, n: n.pitBest, nOld: n.pitOld, lvl: [DS.pitL(10), DS.pitL(30), DS.pitL(60)] }; });
+  A(Math.abs(c.r60 - 1.05) < 1e-6 && Math.abs(c.r200 - 1.05) < 1e-6 && Math.abs(c.r30 - 1.05) < 0.01 && c.r10 > 1.004 && c.grow.every((v, i) => !i || v > c.grow[i - 1]), 'past floor 30 every floor is 5% stronger than the one above, however deep (60→61 x' + c.r60.toFixed(3) + ', 200→201 x' + c.r200.toFixed(3) + '); strength by floor ' + c.grow.join(' '));
+  A(c.map[0] <= 10 && c.map[1] < 30 && c.map[2] < 50 && c.map[3] < 80 && c.map.every((v, i) => !i || v > c.map[i - 1]) && c.first === c.map[3] && c.again === c.first && c.old === 80 && c.loot === 80 && c.n === 0 && c.nOld == null,
+    'a record under the old rule moves to the floor of the same strength, once (80 → ' + c.first + '), and the old number is kept');
+  await ev(() => { const s = DS.G.save; s.pitBest = 44; s.pitOld = 80; DS.ui.closeAll(); DS.enterZone('stone'); }); await L.sleep(900);
+  await ev(() => { DS.ui.closeAll(); DS.openPit(null); }); await L.sleep(500);
+  c = await ev(() => { const o = document.querySelector('.ov .pitw'); return o ? o.textContent.replace(/\s+/g, ' ') : ''; });
+  A(/예전 기록/.test(c) && /80층/.test(c) && /44층/.test(c), 'the pit window still shows the old number next to the new one');
+  await shot('pit');
   console.log('zone530 done');
 };

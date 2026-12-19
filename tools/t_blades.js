@@ -8,7 +8,7 @@ module.exports = async (page, shot, L, X) => {
   await L.closeAll(page);
 
   // ── 마을: (15, 9) 의 칼무덤 · 이름표 · 두 마을 ──
-  for (const z of ['haemil', 'dodam']) {
+  for (const z of ['haemil']) {      // 5.3.0: 마을은 해밀 하나
     await ev((z) => { DS.G.quiet = true; DS.G.save.visited[z] = true; DS.ui.closeAll(); DS.enterZone(z, null, { x: 16, y: 12 }); }, z);
     await sleep(2600); await L.closeAll(page); await sleep(600);
     const c = await ev(() => { var z = DS.G.zone, p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'blades'; }), h = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'house'; }), pole = z.pois.filter(function (p) { return p.kind === 'pole'; })[0];

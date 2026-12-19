@@ -168,6 +168,6 @@ module.exports = async function (page, shot, L) {
     return { sub: p && p.sub, best: f.pitBest, cur: f.pitCur, n: f.pitN, pit: f.pit, gb: g.pitBest, gc: g.pitCur, gv: g.pitV };
   });
   A(/최고 3층/.test(c.sub || ''), 'pit gate label 「' + c.sub + '」');
-  A(c.best === 4 && c.cur === 5 && c.n === 3 && c.pit === 5 && c.gv === 2 && c.gb >= 0 && c.gc >= 1, 'old saves with pitCur / pitN / pit still load (' + JSON.stringify(c) + ')');
+  A(c.best === 3 && c.cur === 4 && c.n === 3 && c.pit === 4 && c.gv === 2 && c.gb >= 0 && c.gc >= 1, 'old saves with pitCur / pitN / pit still load; a record of 4 under the old rule is floor 3 now (' + JSON.stringify(c) + ')');      // 5.3.0: 옛 기록은 같은 세기의 새 층으로
   A((await sw()) <= 390, 'no sideways scroll');
 };

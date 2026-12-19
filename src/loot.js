@@ -573,7 +573,7 @@ var NEW_ITEMS = {
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffGold', eff: [{ t: 'buff', s: 'quick', p: 35, dur: 20 }] } },
   ward:    { name: '돌마루 부적', price: 150, max: 5, town: 'dodam', zone: 'stone', desc: '아군 하나의 방어 +30% (25초). 누구나 쓸 수 있다.',
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 30, dur: 25 }] } },
-  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 마지막에 들른 마을로 돌아간다.' },
+  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 해밀로 돌아간다.' },
   venom:   { name: '전갈 독 단지', price: 180, max: 5, town: 'gaon', zone: 'desert', desc: '십자 범위에 독. 12초 동안 2초마다 최대 HP의 4%.',
              sk: { tick: 25, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'poison', eff: [{ t: 'status', s: 'poison', dur: 12, p: 4 }] } },
   bell:    { name: '해골 방울', price: 400, max: 2, town: 'gaon', zone: 'desert', desc: '45초 동안 싸워 줄 해골 병사를 부른다.',
@@ -653,6 +653,14 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 DS.buyProt = function (save) { var c = DS.protPrice(save); if (!save || save.gold < c || (save.items.prot || 0) >= DS.itemMax('prot')) return false; save.gold -= c; save.items.prot = (save.items.prot || 0) + 1; return true; };
+// 5.3.0: 마을이 해밀 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 해밀에 들어온다
+//   도담의 것 = 돌마루 고원에 가 봤거나 5번을 깬 뒤 · 가온의 것 = 부대가 6단이거나 예전에 가온에 가 봤다
+DS.townOpen = function (save, t) {
+  if (t === 'haemil') return true; if (!save) return false; var v = save.visited || {}, c = save.cleared || {};
+  if (t === 'dodam') return !!(v.stone || v.dodam || c[5]);
+  if (t === 'gaon') return !!(v.gaon || (DS.partyTier && DS.partyTier(save) >= 6));
+  return false;
+};
 DS.itemMax = function (k) { var it = DS.ITEMS[k]; return it && it.max ? it.max : Infinity; };
 // 화면에 보일 소모품 키. where 없음 = 전투 막대(가진 것만, 기본 셋은 늘) · 'bag' = 가방(사람에게 들리는 물건 · 보호 부적 포함) · 마을 키 = 그 마을 잡화점
 DS.itemKeys = function (save, where) {
@@ -660,7 +668,7 @@ DS.itemKeys = function (save, where) {
   for (k in DS.ITEMS) {
     it = DS.ITEMS[k]; if (out.indexOf(k) >= 0 || !own(DS.ITEMS, k)) continue;
     has = save && save.items && save.items[k] > 0;
-    if (where && where !== 'bag') { if (it.town === where) out.push(k); }
+    if (where && where !== 'bag') { if ([].concat(it.town || []).some(function (t) { return t === where || (where === 'haemil' && DS.townOpen(save, t)); })) out.push(k); }
     else if (where === 'bag') { if (has) out.push(k); }
     else if (has && !it.merc && !it.forge) out.push(k);      // 보호 부적은 대장간에서만
   }

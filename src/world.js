@@ -17,7 +17,8 @@ var BLOCK = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1, L: 0 };
 // 필드: gates = 시나리오 입구 (ids 는 순서대로 열린다), exits = 이웃 지역
 // npcs = 마을 사람의 기본 대사. 진행에 따라 바뀌는 대사는 lore.js 의 DS.LORE.npc 가 내준다
 DS.ZONES = {
-  haemil: { name: '해밀', town: true, theme: 'grass', gear: [1, 2], exits: [{ side: 'N', to: 'dawn' }],
+  // 5.3.0: 마을은 해밀 하나다 (도담 · 가온을 없앴다). 그 두 마을의 물건은 해밀에 들어온다 (loot.js DS.townOpen)
+  haemil: { name: '해밀', town: true, theme: 'grass', gear: [1, 10], special: true, exits: [{ side: 'N', to: 'dawn' }],
     npcs: ['들판 한복판 방앗간에 그록 패거리가 눌러앉았다네. 전세 계약서가 있다나.', '맹주 자리를 물려받으셨다면서요. 빚도 같이 왔다던데… 힘내세요.', '싸움이 끝나도 상처는 저절로 안 나아요. 약초를 챙기거나 교회에 들르세요.'] },
   dawn: { name: '새벽 들판', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
     exits: [{ side: 'S', at: 0.5, to: 'haemil' }, { side: 'E', at: 0.35, to: 'windy' }],
@@ -28,21 +29,17 @@ DS.ZONES = {
     gates: [{ ids: [3], fx: 0.3, fy: 0.74, icon: 'volcano' }, { ids: [4], fx: 0.72, fy: 0.42, icon: 'camp' }],
     terr: { forest: 0.66, hill: 0.72, water: 0.8, mount: 0.84 } },
   stone: { name: '돌마루 고원', theme: 'highland', w: 72, h: 68, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
-    exits: [{ side: 'S', at: 0.6, to: 'windy' }, { side: 'W', at: 0.6, to: 'dodam' }, { side: 'E', at: 0.45, to: 'coast' }],
+    exits: [{ side: 'S', at: 0.6, to: 'windy' }, { side: 'E', at: 0.45, to: 'coast' }],
     gates: [{ ids: [5], fx: 0.52, fy: 0.62, icon: 'camp' }, { ids: [6], fx: 0.25, fy: 0.2, icon: 'village' }, { ids: [7], fx: 0.8, fy: 0.2, icon: 'temple' }, { dungeon: true, fx: 0.82, fy: 0.8, icon: 'cave' }],
     terr: { forest: 0.68, hill: 0.6, water: 0.84, mount: 0.76 } },
-  dodam: { name: '도담', town: true, theme: 'highland', gear: [3, 5], exits: [{ side: 'E', to: 'stone' }],
-    npcs: ['고원 북서쪽 산마을이 통째로 요술쟁이 것이 됐다네. 다들 약관을 안 읽었다지.', '바닥 없는 갱도는 아무나 들여보냅죠. 층마다 돌 파수꾼이 섰습니다.', '카마도 가문 사람은 4단에 오르면 「신속」을 익혀요. 그때부터 싸움이 달라져요.'] },
   coast: { name: '물비늘 해안', theme: 'coast', w: 72, h: 68, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
     exits: [{ side: 'W', at: 0.45, to: 'stone' }, { side: 'S', at: 0.35, to: 'isle' }, { side: 'E', at: 0.5, to: 'desert' }],
     gates: [{ ids: [8], fx: 0.36, fy: 0.72, icon: 'port' }, { ids: [10], fx: 0.6, fy: 0.2, icon: 'lake' }],
     terr: { forest: 0.7, hill: 0.74, water: 0.66, mount: 0.86 } },
   isle: { name: '가온 섬', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
-    exits: [{ side: 'N', at: 0.35, to: 'coast' }, { side: 'S', at: 0.6, to: 'gaon', tier: 6 }],
+    exits: [{ side: 'N', at: 0.35, to: 'coast' }],
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
-  gaon: { name: '가온', town: true, theme: 'coast', gear: [6, 10], special: true, exits: [{ side: 'N', to: 'isle' }],
-    npcs: ['북쪽 하늘을 보게. 저 저녁은 밤이 돼도 안 걷히네. 김철수가 아직 퇴근을 못 했다는 뜻일세.', '가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'] },
   desert: { name: '붉은 모래 사막', theme: 'desert', base: 'd', w: 72, h: 64, seed: 71, L: [36, 47], mobs: ['scorpion', 'mummy', 'skeleton', 'skelArcher', 'darkMage'],
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
@@ -73,7 +70,7 @@ DS.ZONES = {
     terr: { forest: 0.86, hill: 0.6, water: 0.95, mount: 0.72 } }
 };
 // 세계 지도에서의 위치 (열, 행)
-DS.ZONE_POS = { haemil: [0, 5], dawn: [0, 4], windy: [1, 4], stone: [1, 3], dodam: [0, 3], coast: [2, 3], isle: [2, 4], gaon: [2, 5],
+DS.ZONE_POS = { haemil: [0, 5], dawn: [0, 4], windy: [1, 4], stone: [1, 3], coast: [2, 3], isle: [2, 4],
                 desert: [3, 3], mire: [4, 3], spire: [4, 2], ash: [4, 1], end: [4, 0], beyond: [3, 0], starfall: [2, 0] };
 var OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
@@ -190,8 +187,8 @@ function buildField(id, Z) {
 }
 // 마을: 19×17, 가운데 십자 길과 가게들
 // r37: 무기점·방어구점이 없어졌다 — 그 자리는 대장간(강화만) 하나와 민가. 장비는 적이 떨어뜨린다
-var SHOPS = [['forge', 2, 3], ['house', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['house', 6, 9], ['blades', 15, 9]];      // 넷째 민가 자리에 칼무덤 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
-DS.SHOP_NAME = { forge: '대장간', weapon: '대장간', armor: '대장간', item: '잡화점', merc: '영웅관', church: '교회', house: '민가', blades: '칼무덤' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
+var SHOPS = [['forge', 2, 3], ['house', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 칼무덤 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
+DS.SHOP_NAME = { forge: '대장간', weapon: '대장간', armor: '대장간', item: '잡화점', merc: '영웅관', church: '교회', house: '민가', blades: '칼무덤', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
 function buildTown(id, Z) {
   var w = 19, h = 17, g = grid(w, h, Z.theme === 'coast' ? 'd' : '.'), x, y, pois = [], rnd = DS.rng(id.length * 131 + 7);
   for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (x === 0 || y === 0 || x === w - 1 || y === h - 1) g[y][x] = 'F';
@@ -311,13 +308,23 @@ DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if 
 //   경험치는 PIT.xpK 배 (골드 · 드랍은 그대로 — 들판 무리보다 질긴 적을 상대로 들판만큼 키가 자라게, 봇으로 맞춤).
 //   5층마다 「수문장 층」(갱도지기가 더 질기고 무리가 하나 더), 10층마다 「밑바닥 층」(더 질기고 세다 · 첫 돌파에 높은 굴림 유니크).
 //   지도는 네 틀(hall · fort · gate · hall)을 돌려 쓰고, 층 번호로 씨앗이 달라 기둥·벽 자리가 바뀐다. 적 구성도 층 번호로 (세 묶음씩 돌고, 깊을수록 섞인다)
-DS.PIT = { L0: 41, dL: 2, cap: 100, k0: 2.2, dk: 0, over: 0.03, xp: 0.02, xpK: 2.2, gold: [500, 85], boss5: { hp: 1.3, atk: 1.1 }, boss10: { hp: 1.6, atk: 1.2 }, ticketEvery: 25, max: 99999 };      // k0 · dk: 층의 기본 세기 (봇이 닿은 진짜 부대로 재어 권장이 적 레벨 가까이 오게 — 열 가문 · 가문원이 함께 싸우는 2.2 부대 기준)
+// 5.3.0 「층마다 더 세게」: 예전에는 30층(적 레벨 100)을 넘으면 층마다 처음 세기의 3%씩만 더해져, 깊이 갈수록 한 층의 차이가 흐려졌다 (60층 → 61층 +1.6%).
+//   이제 30층까지는 레벨에 더해 층마다 dk 씩, 그 뒤로는 층마다 pow 배씩 곱해진다 (체력 · 공격 모두 — 늘 같은 비율로 세진다). over0 = 예전 식 (옛 기록을 옮길 때만 쓴다)
+DS.PIT = { L0: 41, dL: 2, cap: 100, k0: 2.2, dk: 0.015, pow: 1.05, over0: 0.03, over: 0.03, xp: 0.04, xpK: 2.2, gold: [500, 85], boss5: { hp: 1.3, atk: 1.1 }, boss10: { hp: 1.6, atk: 1.2 }, ticketEvery: 25, max: 99999 };      // k0 · dk: 층의 기본 세기 (봇이 닿은 진짜 부대로 재어 권장이 적 레벨 가까이 오게 — 열 가문 · 가문원이 함께 싸우는 2.2 부대 기준)
 var PIT_MOBS = [['skeleton', 'golem', 'darkMage'], ['ghost', 'darkKnight', 'darkPriest'], ['demon', 'gargoyle', 'imp'], ['lizard', 'golem', 'skelArcher'], ['mummy', 'scorpion', 'darkMage'], ['iceGolem', 'salamander', 'demon']];
 var PIT_LAY = ['hall', 'fort', 'gate', 'hall'], PIT_TH = ['ruins', 'nether', 'blood'];
 DS.pitFloor = function (f) { f = Math.round(+f || 1); return Math.max(1, Math.min(DS.PIT.max, isFinite(f) ? f : 1)); };
 DS.pitL = function (f) { var P = DS.PIT; f = DS.pitFloor(f); return Math.min(P.cap, P.L0 + P.dL * f); };      // 적 레벨
 DS.pitOver = function (f) { var P = DS.PIT; f = DS.pitFloor(f); return Math.max(0, f - Math.ceil((P.cap - P.L0) / P.dL)); };      // 레벨 100 을 넘어선 층 수
-DS.pitK = function (f) { return 1 + DS.PIT.over * DS.pitOver(f); };      // 힘 배율 (100 넘은 층)
+DS.pitK = function (f) { var P = DS.PIT; f = DS.pitFloor(f); var capF = Math.ceil((P.cap - P.L0) / P.dL); return (1 + (P.dk / P.k0) * Math.min(f, capF)) * Math.pow(P.pow || 1, DS.pitOver(f)); };      // 힘 배율 (층마다 조금씩 · 100 넘은 층은 곱으로)
+// 옛 기록(5.2.0 까지의 식으로 깬 층)을 같은 세기의 새 층으로: 그 층보다 세지 않은 가장 깊은 새 층
+DS.pitOldToNew = function (f) {
+  var P = DS.PIT, E = DS.ENEMIES && (DS.ENEMIES.golem || DS.ENEMIES.skeleton); f = DS.pitFloor(f); if (!E || !(f > 0)) return f;
+  var st = function (L) { return (E.base.hp + E.grow.hp * (L - 1)) * (E.base.atk + E.grow.atk * (L - 1)); };
+  var ko = 1 + P.over0 * DS.pitOver(f), So = st(DS.pitL(f)) * ko * ko, g = f;
+  while (g > 1) { var kn = DS.pitK(g); if (st(DS.pitL(g)) * kn * kn <= So * 1.0001) break; g--; }
+  return g;
+};
 DS.pitKind = function (f) { f = DS.pitFloor(f); return f % 10 === 0 ? 10 : f % 5 === 0 ? 5 : 0; };      // 0 보통 · 5 수문장 층 · 10 밑바닥 층
 DS.pit = function (f) {
   f = DS.pitFloor(f);
@@ -327,7 +334,7 @@ DS.pit = function (f) {
   var s = T(100 + f, '바닥 없는 갱도 ' + f + '층', 'stone', 'keeper', DS.pitL(f), PIT_LAY[(f - 1) % PIT_LAY.length], PIT_TH[Math.floor((f - 1) / 3) % PIT_TH.length], mobs, {},
     wall || null, ['갱도지기가 무너졌다. 아래로 가는 길이 드러났다. 바닥은 아직이다.']);
   s.pit = f; s.tier = 5; s.pitKind = kind;
-  s.diff = 0.95 * (P.k0 + P.dk * Math.min(f, Math.ceil((P.cap - P.L0) / P.dL))) * DS.pitK(f);
+  s.diff = 0.95 * P.k0 * DS.pitK(f);
   var B = kind === 10 ? P.boss10 : kind === 5 ? P.boss5 : null;
   s.bossK = B ? [B.hp, B.atk] : null;      // 갱도지기만 (buildScenario)
   s.xk = 1 + P.xp * DS.pitOver(f);      // 100 넘은 층: 경험치·골드도 조금씩 (곧게)

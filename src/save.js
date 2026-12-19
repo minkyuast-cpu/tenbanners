@@ -27,6 +27,11 @@ function pitFix(s) {
     s.pitBest = nb; s.pitCur = Math.max(1, nb); s.lootPit = nb; s.pitV = 2;
   }
   s.pitBest = cl(s.pitBest || 0, 0, M); s.lootPit = cl(s.lootPit || 0, 0, M);
+  if (s.pitG !== 2) {      // 5.3.0: 층마다 세지는 폭이 커졌다. 예전 식으로 깬 기록은 같은 세기의 새 층으로 옮기고, 옛 숫자는 따로 남긴다 (처음 돌파 보상은 받은 데까지 그대로)
+    if (s.pitBest > 0 && DS.pitOldToNew) { var nb2 = DS.pitOldToNew(s.pitBest); if (nb2 < s.pitBest) { s.pitOld = s.pitBest; s.pitBest = nb2; } }
+    s.pitG = 2;
+  }
+  if (s.pitOld != null) s.pitOld = cl(s.pitOld, 0, M);
   s.pitCur = cl(s.pitCur || 1, 1, Math.min(M, s.pitBest + 1)); s.pit = Math.min(M, s.pitBest + 1);
   delete s.pitFrom; if (s.pitSd != null) s.pitSd = cl(s.pitSd, 0, 1e9);      // 5.2.0: 이어하기 층은 pitBest 에서 나온다 · pitSd = 이어하기 씨앗
 }
@@ -201,7 +206,7 @@ DS.curse = function (s, top) {
   for (k in s.cleared) { var sc = DS.SCENARIOS[+k - 1]; if (sc && sc.L > DS.CURSE_L + 2) delete s.cleared[k]; }
   if (!s.cleared[20]) s.crest = false;
   s.pit = 1; s.pitBest = 0; s.pitCur = 1; s.pitV = 2;      // 2.2.3 끝없는 갱도
-  s.town = s.visited && s.visited.dodam ? 'dodam' : 'haemil'; s.zone = s.town; s.pos = null;
+  s.town = 'haemil'; s.zone = s.town; s.pos = null;
   // 미안한 마음으로: 전설 용병 하나
   var hero = s.chars[s.hero] || DS.charList(s)[0];
   var mine = (s.mercs || []).filter(function (x) { return x.o === hero.id; }).sort(function (a, b) { return a.g - b.g; });

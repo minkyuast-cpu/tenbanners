@@ -147,7 +147,7 @@ function pickWearer(id, parent) {
 // 가온(Z.special) 대장간의 「귀한 물건」: 2.1.0 강화 보호 부적 (옛 유물 진열 자리). 값은 깬 시나리오만큼 오른다 (loot.js DS.protPrice)
 function shopZ() { var s = G.save, z = G.zone; if (z && z.town) return { id: z.id, def: z.def || DS.ZONES[z.id] || {} }; var t = (s && s.town) || 'haemil'; return { id: t, def: DS.ZONES[t] || {} }; }      // 2.1.0: 마을 밖에서 연 가게(「마을 일」)는 마지막에 들른 마을의 진열
 function protShelf(s, any) {
-  var Z = shopZ().def; if (!DS.ITEMS.prot || !(any || (Z && Z.special))) return '';
+  var Z = shopZ().def; if (!DS.ITEMS.prot || !(any || (Z && Z.special && DS.townOpen && DS.townOpen(s, 'gaon')))) return '';
   var c = DS.protPrice(s), have = s.items.prot || 0, full = have >= DS.itemMax('prot');
   return '<h4>귀한 물건</h4><div class="row prot">' + icon('item', 'prot') + '<div class="tx"><b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">' + have + '개</i></b><small>' + esc(DS.ITEMS.prot.desc) + '</small></div>' +
     (full ? '<span class="why">가득</span>' : '<button class="btn small' + (s.gold >= c ? ' gold' : ' poor') + '" data-prot="1">' + coin(c) + '</button>') + '</div>';
@@ -895,7 +895,7 @@ function soldHere(k) {      // town: 없으면 드랍 전용(옛 네 가지는 �
   if (t === undefined) return ITEM4.indexOf(k) >= 0;
   if (!t) return false;
   if (t === true || t === 'all') return true;
-  return Array.isArray(t) ? t.indexOf(z) >= 0 : t === z;
+  return [].concat(t).some(function (x) { return x === z || (DS.townOpen && DS.townOpen(G.save, x)); });      // 5.3.0: 도담 · 가온의 물건도 때가 되면 해밀에 들어온다
 }
 function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 부적 칸이 함께)
   var o = sheet('잡화점', function () {
@@ -909,6 +909,7 @@ function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 �
       html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">보유 ' + (it.max ? n + ' / ' + it.max : n) + '</i></b><small>' + it.desc + '</small></div><div class="btns">' +
         '<button class="btn small' + (full || poor ? ' poor' : ' gold') + '" data-it="' + k + '" data-n="1">' + coin(it.price) + '</button><button class="btn small' + (full || s.gold < it.price * 5 ? ' poor' : '') + '" data-it="' + k + '" data-n="5">×5</button></div></div>';
     });
+    if (DS.townOpen && !(DS.townOpen(s, 'dodam') && DS.townOpen(s, 'gaon'))) html += '<p class="hint sm">' + (DS.townOpen(s, 'dodam') ? '부대가 6단이 되면 물건이 더 들어온다.' : '돌마루 고원에 다녀오면 물건이 더 들어온다. 6단이 되면 또 들어온다.') + '</p>';
     if (tw) html += protShelf(s, true);      // 2.1.0: 「마을 일」의 상점 — 강화 보호 부적 칸
     return html;
   });
@@ -1236,6 +1237,7 @@ DS.openShop = function (kind, opt) {
   if (kind === 'item') return itemShop(!!(opt && opt.tw));
   if (kind === 'church') return church();
   if (kind === 'blades') return DS.openBlades ? DS.openBlades() : null;      // 칼무덤 (blades.js)
+  if (kind === 'hall') return DS.hallOpen ? DS.hallOpen() : null;      // 5.3.0 전설의 전당 (hall.js)
   if (kind === 'town') return DS.openTownWork();
 };
 
@@ -1399,6 +1401,7 @@ DS.openPit = function (lock) {
     var pf = DS.pitFrom(sv), sc = DS.pit(pf || 1), pl = DS.partyL(sv), tg = DS.recTag(sv, sc), hp = partyHp();
     o.querySelector('.pitso').innerHTML = sortieBar(sv, 'gate');      // 2.2.8
     o.querySelector('.pitf').innerHTML = (pf ? '<dt>이어하기</dt><dd>' + pf + '층, ' + esc(sc.caveN || '') + ', ' + esc(DS.recText(sc)) + '</dd><dt>처음부터</dt><dd>1층, ' + esc(DS.recText(DS.pit(1))) + '</dd>' : '<dt>시작</dt><dd>1층, ' + esc(DS.recText(sc)) + '</dd>') +
+      (sv.pitOld > best ? '<dt>예전 기록</dt><dd>' + sv.pitOld + '층. 층마다 세지는 폭이 커져, 같은 세기의 ' + best + '층으로 옮겼다</dd>' : '') +
       '<dt>우리 부대</dt><dd class="' + tg.cls + '">' + DS.partySpecs(sv).length + '명, 평균 ' + lv(pl) + (tg.tag ? ' <i class="tagw ' + tg.tc + '">' + esc(tg.tag) + '</i>' : '') + '</dd>' +
       '<dt>보상</dt><dd>층마다 골드와 적 경험치, 처음 깬 층은 골드 한 번 더' + (DS.PIT.ticketEvery ? ', ' + DS.PIT.ticketEvery + '층마다 처음 깨면 모집권' : '') + '</dd>' +
       (hp < 0.6 ? '<dt></dt><dd class="warn">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</dd>' : '');
@@ -2639,7 +2642,7 @@ function tabHelp() {
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 가온 대장간에서 사거나, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
+      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 해밀 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
       '<b>칼무덤</b>은 마을마다 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 장비는 드랍처럼 가방으로 가고, 가방이 가득 차면 그 자리에서 팔린다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [

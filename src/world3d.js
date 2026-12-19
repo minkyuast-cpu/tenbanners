@@ -18,7 +18,7 @@ var DECO = { flower: ['flower0', 'flower1'], pebble: ['pebble'], bone: ['bone', 
   cactus: ['cactus'], skull: ['skull'], drybush: ['drybush'], grave: ['grave'], twig: ['twig'], mush: ['mush'], puddle: ['puddle'], crystal: ['crystal'], rune: ['rune'], stump: ['stump'], ashpile: ['ashpile'], embers: ['embers'],
   shard: ['shard'], vent: ['vent'], arrow: ['arrow'], helm: ['helm'], snowmound: ['snowmound'], crater: ['crater'], pot: ['pot'] };
 var DECO_TINT = { pebble: 'rock', tuft: 'l', bush: 'tree', rock0: 'rock', rock1: 'rock', crystal: 'waterL', crater: 'd' };      // 물들일 층의 빛깔 (그 땅의 색 이름)
-var SHOP = { forge: 'shop-forge', weapon: 'shop-forge', armor: 'shop-armor', merc: 'shop-merc', item: 'shop-item', church: 'shop-church', house: 'shop-house', blades: 'blades' };
+var SHOP = { forge: 'shop-forge', weapon: 'shop-forge', armor: 'shop-armor', merc: 'shop-merc', item: 'shop-item', church: 'shop-church', house: 'shop-house', blades: 'blades', hall: 'lm-temple' };      // 5.3.0: 전설의 전당 = 흰 기둥의 사당 그림
 var PROP = { hay: 'tp-hay', cart: 'tp-cart', bed: 'tp-bed', rack: 'tp-rack', crate: 'tp-crate', boat: 'tp-boat', logs: 'tp-logs', cairn: 'tp-cairn', pot: 'tp-pot', banner: 'tp-banner', well: 'tp-well', lamp: 'tp-lamp', statue: 'tp-statue', bunting: 'tp-bunting' };
 var LM = { fort: 1, castle: 1, icecastle: 1, oasis: 1, ruin: 1, temple: 1, volcano: 1, camp: 1, village: 1, cave: 1, tower: 1, statue: 1, pyramid: 1, portal: 1, port: 1, obelisk: 1, lake: 1 };
 
