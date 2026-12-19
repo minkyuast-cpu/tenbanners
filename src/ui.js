@@ -1384,10 +1384,10 @@ function pitGo(from) {      // 입장: 1층부터, 또는 지난번에 멈춘 �
   sv.pitN = (sv.pitN || 0) + 1; if (f === 1 && sc.intro) sv.seen.pit1 = 1;
   story(skip ? null : sc.intro, function () { takeSnap(sc); DS.pitRunStart(f); }, sc.name);
 }
-// 이어서 내려갈 수 있는 층 (없으면 0): 지난 판이 멈춘 층. 깬 적 없는 층보다 깊이는 못 간다
-DS.pitFrom = function (sv) { var f = Math.round(+(sv && sv.pitFrom) || 0); return f > 1 ? Math.min(f, (+sv.pitBest || 0) + 1) : 0; };
+// 이어서 내려갈 수 있는 층 (없으면 0): 가장 깊이 깬 층의 다음 층. 「1층부터」를 골라도 이 자리는 남는다
+DS.pitFrom = function (sv) { var b = Math.round(+(sv && sv.pitBest) || 0); return b >= 1 ? DS.pitFloor(b + 1) : 0; };
 DS.pitGo = pitGo;
-DS.PIT_RULES = ['1층부터, 또는 지난번에 멈춘 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
+DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
@@ -1446,7 +1446,7 @@ DS.pitRunResult = function (run, cb) {
   }
   var sn = snap && /^p/.test(snap.key) ? snap : null, xb = xpBoard(sv, sn, { joins: [] }, {});
   html = html.replace('<!--xb-->', xb.html ? '<h5 class="xbh">경험치 <small>누르면 바로 끝</small></h5>' + xb.html : '');
-  html += '</div><div class="rfoot"><p class="nextl"><i>다음</i>' + esc('다시 들어가면 1층부터, 최고 ' + (run.best || 0) + '층') + '</p><button class="btn gold wide" data-close>계속' + (U.svg ? U.svg('chev', 16) : '') + '</button></div></div>';
+  html += '</div><div class="rfoot"><p class="nextl"><i>다음</i>' + esc(run.best ? '다음에는 ' + DS.pitFloor(run.best + 1) + '층부터 이어갈 수 있다. 최고 ' + run.best + '층' : '다시 들어가면 1층부터') + '</p><button class="btn gold wide" data-close>계속' + (U.svg ? U.svg('chev', 16) : '') + '</button></div></div>';
   var o = overlay(html, 'modal center res26 pitro');
   var xr = xbRun(o), rareD = drops.filter(function (d) { return d && d.kind === 'gear' && (d.grade || 0) >= 4; });
   if (rareD.length && DS.lootCall) DS.lootCall(rareD, { delay: Math.max(900, xr.ms + 250) });
@@ -2509,7 +2509,7 @@ function tabMap() {
   if (pz) {
     var pf2 = s.pitBest || 0, pw2 = DS.warpWhy ? DS.warpWhy(pz) : '', kp = DS.BOSSES && DS.BOSSES.keeper;
     pitCard = '<button class="mpit' + (pw2 ? ' off' : '') + '" data-wpit="1" aria-label="바닥 없는 갱도로 간다">' + (kp ? '<span class="mpit-f" aria-hidden="true">' + sprTag(kp.sprite, kp.pal, 2) + '</span>' : '') +
-      '<span class="mpit-t"><b>바닥 없는 갱도</b><small>' + (pf2 ? '최고 ' + pf2 + '층. ' : '') + '1층부터 끝없이 내려간다. 세 층마다 카드 한 장</small></span><span class="mpit-go">' + (pw2 ? '지금은 못 감' : '들어가기') + '</span></button>';
+      '<span class="mpit-t"><b>바닥 없는 갱도</b><small>' + (pf2 ? '최고 ' + pf2 + '층. ' : '') + '끝없이 내려간다. 깬 층 다음부터 이어갈 수 있다</small></span><span class="mpit-go">' + (pw2 ? '지금은 못 감' : '들어가기') + '</span></button>';
   }
   return jump + pitCard + html + rows + '</div>';
 }
@@ -2654,7 +2654,7 @@ function tabHelp() {
       '합일의 대표 가문은 그 세대 동안 이름 앞에 <b>大</b>가 붙는다. 大 가문의 가주는 합일하지 않아도 7단 Lv10 뒤에 8단으로 자란다. 8단 가주를 잃어도 다음 가주가 다시 8단에 오를 수 있다.',
       '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
       '<b>바닥 없는 갱도</b>는 돌마루 고원 동남쪽에 있고 언제든 들어간다. 지도 탭의 갱도 줄을 누르면 걸어가지 않고 그 자리에서 바로 들어간다. 끝나면 들어간 자리로 돌아온다.',
-      '갱도는 늘 <b>1층부터</b> 이어서 내려간다. 층을 깨면 결과 창 없이 잠깐 숨을 고르고, 체력과 마나가 조금 찬 뒤 다음 층이 저절로 열린다. 모두 쓰러지거나 목표 줄의 「그만두기」를 누르면 끝나고, 그때 한 판의 결과 창이 하나 뜬다.',
+      '갱도는 <b>1층부터</b>, 또는 <b>가장 깊이 깬 층의 다음 층부터</b> 내려간다. 층을 깨면 결과 창 없이 잠깐 숨을 고르고, 체력과 마나가 조금 찬 뒤 다음 층이 저절로 열린다. 모두 쓰러지거나 목표 줄의 「그만두기」를 누르면 끝나고, 그때 한 판의 결과 창이 하나 뜬다.',
       '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 교회로 가지 않는다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장. 깬 층마다 그 층의 보상을 받으니 깊이 갈수록 많이 얻는다. 가장 깊이 깬 층이 최고 기록이다.',
       '<b>권장</b> 레벨은 열에 여덟 넘게 이기고 쓰러지는 이가 하나 이하인 부대 평균이다. 평균이 권장보다 낮으면 「권장 미달」, 이길 확률이 반도 안 되면 「위험」, 넉넉하면 「여유」로 보인다.',
@@ -3380,10 +3380,14 @@ function lgHouseClick(e, o) {
   A('tap');
   var q = sheet('연맹의 이름', function () {      // 2.1.0: 「가문의 성」 창 → 연맹 이름 고르기 (큰 이름 여덟 + 장을 마치며 연 이름). 가문 이름·사람의 성은 바뀌지 않는다
     var cur = DS.allyName(G.save), btn = function (n) { return '<button class="lgl' + (cur === n ? ' on' : '') + '" data-lgsn="' + esc(n) + '">' + esc(n) + '</button>'; };
-    return '<p class="hint">연맹의 이름을 고른다. 지금은 「' + esc(DS.allyFull(G.save)) + '」. 맹주가 바뀌어도, 대가 넘어가도 이 이름은 그대로다. 가문 이름과 사람의 성은 바뀌지 않는다.</p>' +
+    return '<p class="hint">지금은 「' + esc(DS.allyFull(G.save)) + '」. 직접 적거나 아래에서 고른다. 전당에서는 「' + esc(cur) + ' 가문」으로 보인다. 맹주가 바뀌어도 그대로다. 병과의 가문 이름과 사람의 성은 바뀌지 않는다.</p>' +
+      '<div class="hladd lgally"><input id="lgAllyIn" class="hlin" maxlength="10" autocomplete="off" value="' + esc(cur) + '" aria-label="가문의 이름"><button class="btn small gold" data-lgsnok="1">이 이름으로</button></div>' +
       '<div class="lgsurs">' + (DS.GRAND_HOUSES || []).map(function (g) { return btn(g[0]); }).join('') + '</div>';
   }, 'sub lgs');
-  q.addEventListener('click', function (ev) { var b = ev.target.closest('[data-lgsn]'); if (!b) return; lgTry(function () { return DS.allySet(s, b.dataset.lgsn); }); lgCache = null; A('ok'); U.persist(); q.close(); toast(DS.allyFull(s) + '이 되었다'); });
+  q.addEventListener('click', function (ev) { var b = ev.target.closest('[data-lgsn]'), okb = ev.target.closest('[data-lgsnok]'); if (!b && !okb) return;
+    var nm = b ? b.dataset.lgsn : DS.rnClean ? DS.rnClean(($('#lgAllyIn', q) || {}).value) : String(($('#lgAllyIn', q) || {}).value || '').trim();
+    if (!(DS.nameOK && DS.nameOK(nm))) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 써요. 숫자와 기호는 안 돼요.', 3200); return; }
+    lgTry(function () { return DS.allySet(s, nm); }); if (DS.hallPublish) lgTry(function () { DS.hallPublish(true); }); lgCache = null; A('ok'); U.persist(); q.close(); toast(DS.allyFull(s) + '이 되었다'); });
   q.onclose = function () { if (o.isConnected) o.draw(); };
   return true;
 }
@@ -4348,27 +4352,29 @@ function startDetail(k, gh) {
 }
 DS.startDetail = startDetail;
 function newGame(hasSave, r) {
-  var pick = 'inf', perk = r ? DS.returneePerk(r) : null, ghI = Math.floor(Math.random() * ((DS.GRAND_HOUSES || [1]).length));      // 1.0.7: 맹주 가문 이름을 고른다 (처음엔 무작위 하나)
-  var ghName = function () { var g = DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI]; return g ? g[0] : ''; };
+  var pick = 'inf', perk = r ? DS.returneePerk(r) : null, ghI = Math.floor(Math.random() * ((DS.GRAND_HOUSES || [1]).length));      // 5.2.0: 가문 이름은 직접 적는다 (처음 칸에는 큰 이름 하나가 무작위로 들어 있다). 예전: 여덟 이름에서 고르기
+  var gh0 = (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] ? DS.GRAND_HOUSES[ghI][0] : '') || '새벽';
+  var ghName = function () { var el = o && $('#ghName', o), v = el ? DS.rnClean ? DS.rnClean(el.value) : String(el.value || '').trim() : gh0; return DS.nameOK && DS.nameOK(v) ? v : ''; };
   var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
     '<label class="fld"><span>맹주의 이름 (성과 이름, 2~4자)</span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">예: 김한울, 남궁서연, 이솔. 한 번 정하면 바꿀 수 없다.</p>' +
-    (DS.GRAND_HOUSES ? '<p class="hint">연맹의 이름</p><div class="gh-pick ngh">' + DS.GRAND_HOUSES.map(function (g, i) { return '<button class="gh' + (i === ghI ? ' on' : '') + '" data-gh="' + i + '"><b>' + esc(g[0]) + '</b><small>' + esc(g[1]) + '</small></button>'; }).join('') + '</div><p class="nghd">' + esc((DS.GRAND_HOUSES[ghI] || [])[1] || '') + '</p>' : '') +
+    '<label class="fld"><span>가문의 이름 (한글이나 영어 1~8자)</span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">연맹의 이름이 된다. 전당에서는 「○○ 가문의 누구」로 보인다. 나중에 바꿀 수 있다.</p>' +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
     '<p class="hint">첫 가문의 병과를 고르세요. 나머지 아홉 집은 시나리오를 깨며 모입니다.</p><div class="pick ten">' +
     startClasses().map(function (k) { return startCard(k, k === pick); }).join('') +
-    '</div><div class="ndet" aria-live="polite">' + startDetail(pick, ghName()) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">출발</button></div>', 'ngov');
+    '</div><div class="ndet" aria-live="polite">' + startDetail(pick, gh0) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">출발</button></div>', 'ngov');
   function det() { var d = $('.ndet', o); if (d) d.innerHTML = startDetail(pick, ghName()); }
   o.addEventListener('click', function (e) {
-    var gb = e.target.closest('[data-gh]'); if (gb) { ghI = +gb.dataset.gh; A('tap'); o.querySelectorAll('.gh').forEach(function (b) { b.classList.toggle('on', b === gb); }); var gd = $('.nghd', o); if (gd) gd.textContent = (DS.GRAND_HOUSES[ghI] || [])[1] || ''; det(); return; }
     var c = e.target.closest('[data-c]'); if (!c) return;
     pick = c.dataset.c; A('tap'); $$('.pcard', o).forEach(function (b) { b.classList.toggle('on', b === c); b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); }); det();
     var d = $('.ndet', o); if (d && d.scrollIntoView && e.isTrusted) { try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }
   });
+  var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); det(); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); }
   $('#goNew', o).addEventListener('click', function () {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
     var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
     var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
+    var gname = ghName(); if (!gname) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 써요. 숫자와 기호는 안 돼요.', 3200); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
     if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
       if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
       A('tap');
@@ -4379,7 +4385,7 @@ function newGame(hasSave, r) {
     }
     A('ok'); o.close();
     G.save = DS.newSave(name, pick);
-    if (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] && DS.allySet) { try { DS.allySet(G.save, DS.GRAND_HOUSES[ghI][0]); } catch (x) {} }      // 2.1.0: 고른 이름은 연맹의 이름 (맹주의 가문은 병과의 가문명)
+    if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
     if (r) DS.grantReturnee(G.save, r, false);
     if (DS.giftFresh) DS.giftFresh(G.save);      // 2.7.4: 뚝배기의 은총 (도입이 끝나면 우편이 열린다)

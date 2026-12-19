@@ -83,7 +83,7 @@ module.exports = async function (page, shot, L) {
   await shot('tree_header');
   await page.click('.lghead [data-lgsur]'); await sleep(500);
   c = await top();
-  A(/연맹의 이름을 고른다/.test(c) && /가문 이름과 사람의 성은 바뀌지 않는다/.test(c), 'the button opens the alliance-name picker, which says surnames do not change');
+  A(/직접 적거나 아래에서 고른다/.test(c) && /가문 이름과 사람의 성은 바뀌지 않는다/.test(c), 'the button opens the alliance-name picker, which says surnames do not change');
   await ev(() => { var b = [].filter.call(document.querySelectorAll('[data-lgsn]'), function (x) { return x.dataset.lgsn === '스타크'; })[0]; if (b) b.click(); }); await sleep(600);
   c = await ev(() => { var s = DS.G.save; return { ally: DS.allyName(s), sur: s.lin.sur, house: DS.houseName(s) }; });
   A(c.ally === '스타크' && c.sur === '로저스' && c.house === '로저스 가문', 'picking 「스타크」 renames the alliance only (' + c.ally + ' 연맹, ' + c.house + ', surname ' + c.sur + ')');

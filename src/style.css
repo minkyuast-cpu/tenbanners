@@ -8189,3 +8189,11 @@ html body #app#app .hlrank .hlrow:nth-child(-n+3) .hlno { color: #f6cf57; }
 html body #app#app .hlcode small { color: var(--mute); font-size: 12px; }
 html body #app#app .hlstake { margin: 2px 0 0; text-align: center; font-size: 12.5px; color: #ffd27a; }
 html body #app#app .hlletter .hlstake { color: #7a4a1a; font-weight: 600; }
+
+/* 5.2.0 가문 이름을 직접 적는 칸 */
+html body #app#app .lgally .hlin { letter-spacing: 0; text-transform: none; }
+html body #app#app .lgally { margin: 4px 0 10px; }
+html body #app#app .fld input.bad { border-color: #c4473c; box-shadow: 0 0 0 1px #c4473c; }
+html body #app#app .hlretry .btn { margin-left: 6px; }
+html body #app#app .hlrow .hlfam { font-style: normal; font-weight: 500; font-size: .88em; color: var(--mute); }
+html body #app#app .hlletter .hlpaper .hlside small { color: #5a4526; opacity: 1; }

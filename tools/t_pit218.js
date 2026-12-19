@@ -124,7 +124,7 @@ module.exports = async function (page, shot, L) {
 
   // ── 7. 그만두기: 1층을 깨고 2층에서 「그만두기」 ──
   await ev(() => DS.openPit(null)); await sleep(400);
-  await page.click('.ov #goPit'); await sleep(700); await L.skipStory(page, 4); await sleep(400);
+  await page.click('.ov #goPit1'); await sleep(700); await L.skipStory(page, 4); await sleep(400);      // 5.2.0: 깬 층이 있으면 「1층부터」와 「N층부터」 둘이다
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.G.sim.win(); });
   f2 = false; for (let i = 0; i < 40 && !f2; i++) { await sleep(150); f2 = await ev(() => !!(DS.G.scn && DS.G.scn.pit === 2 && !DS.G.ending)); }
   A(f2, 'second run: floor 1 again, then floor 2');
@@ -148,7 +148,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.openMenu('map')); await sleep(500);
   await ev(() => document.querySelector('.ov .msl.pit').click()); await sleep(500);
   A(await ev(() => !!document.querySelector('.ov .pitw')), 'the map tab pit row opens the entry window in town');
-  await page.click('.ov #goPit'); await sleep(700); await L.skipStory(page, 4); await sleep(300);
+  await page.click('.ov #goPit1'); await sleep(700); await L.skipStory(page, 4); await sleep(300);
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.pitQuit(); }); await sleep(300);
   await page.click('.ov #pitQuit');
   res = false; for (let i = 0; i < 40 && !res; i++) { await sleep(200); res = await ev(() => !!document.querySelector('.ov .pitres')); }

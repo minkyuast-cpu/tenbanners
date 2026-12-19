@@ -147,6 +147,7 @@ DS.pit = function (f, seed) {
   s.outro = [josa(BO[s.boss] ? BO[s.boss].name : '굴지기') + ' 무너졌다. 아래로 가는 길이 드러났다. 바닥은 아직이다.'];
   var run = DS.G && DS.G.pitRun, sd = seed != null ? seed : run && !run.fin ? run.seed || 0 : DS.pitSeed;      // 걷는 판이 있으면 그 판의 씨앗
   var tk = k >= 1 && k <= 3 ? DS.caveTraits(A.i, sd)[k - 1] : null;
+  if (tk && TR[tk] && TR[tk].good && run && !run.fin && seed == null && run.f0 > 1 && s.pit === run.f0) tk = null;      // 5.2.0: 이어서 시작한 첫 층에는 골드 성질이 붙지 않는다 (들어가서 골드만 줍고 나오기를 막는다)
   if (DS.pitForce && k >= 1 && k <= 3) tk = DS.pitForce.trait || null;      // 시험 · 재기: 성질을 하나로 못 박는다 ('' 이면 없음)
   var T = tk && TR[tk];
   if (T) { s.trait = tk; if (T.size) s.sizeAdd = T.size; if (T.goldK) s.goldK = T.goldK; }

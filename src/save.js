@@ -28,7 +28,7 @@ function pitFix(s) {
   }
   s.pitBest = cl(s.pitBest || 0, 0, M); s.lootPit = cl(s.lootPit || 0, 0, M);
   s.pitCur = cl(s.pitCur || 1, 1, Math.min(M, s.pitBest + 1)); s.pit = Math.min(M, s.pitBest + 1);
-  if (s.pitFrom != null) s.pitFrom = cl(s.pitFrom || 1, 1, Math.min(M, s.pitBest + 1));      // 5.2.0: 이어서 내려갈 층
+  delete s.pitFrom; if (s.pitSd != null) s.pitSd = cl(s.pitSd, 0, 1e9);      // 5.2.0: 이어하기 층은 pitBest 에서 나온다 · pitSd = 이어하기 씨앗
 }
 DS.pitFix = pitFix;
 DS.SAVE_MIN = 12;    // 이어 할 수 있는 가장 옛 판 (2.1: 다시 새로 시작한 v12)

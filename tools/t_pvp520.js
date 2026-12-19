@@ -10,7 +10,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => {
     const s = DS.G.save, mine = s.hall.c, docs = window.__m.docs, now = Date.now();
     const names = ['박순위', '이도전', '최약체', '정강자', '한비슷', '오맞수'], mul = [1.0, 0.95, 0.4, 1.8, 1.05, 0.88], pts = [1320, 1110, 960, 1480, 1040, 1001];
-    names.forEach((n, i) => { const c = JSON.parse(JSON.stringify(mine)); c.name = n + '의 검'; ['pow', 'hp', 'atk', 'def', 'mag', 'res'].forEach(k => { c[k] = Math.round(c[k] * mul[i]); }); docs['uFoe0000' + i] = { v: 1, name: n, house: '집', c, dr: [0, 0], wl: [0, 0], pt: pts[i], r: [], at: now - i * 1000 }; });
+    names.forEach((n, i) => { const c = JSON.parse(JSON.stringify(mine)); c.name = n + '의 검'; ['pow', 'hp', 'atk', 'def', 'mag', 'res'].forEach(k => { c[k] = Math.round(c[k] * mul[i]); }); docs['uFoe0000' + i] = { v: 1, name: n, house: '집', c, dr: [0, 0], wl: [20, 5], pt: pts[i], r: [], at: now - i * 1000 }; });
     docs.uOld = { v: 1, name: '옛사람', house: '', c: JSON.parse(JSON.stringify(mine)), dr: [0, 0], wl: [0, 0], r: [], at: now - 9000 };      // 5.1 의 문서: 점수 칸이 없다
   });
   c = await ev(() => new Promise(res => DS.hallRefresh(() => { const s = DS.G.save, f = DS.hallFoes(s), R = DS.hallRank(s); res({ fr: s.hall.fr.length, foes: f.map(r => r.name), first: DS.hallCan(s, f[0].id).off, weak: DS.hallCan(s, 'uFoe00002').off, strong: DS.hallCan(s, 'uFoe00003').off, old: DS.hallRowOf('uOld').pt, rank: R.list.map(x => x.name + ':' + x.pt), mine: R.mine, of: R.of }); }, true)));
@@ -33,6 +33,37 @@ module.exports = async function (page, shot, L) {
     docs.uFoe00001.r = [{ t: 'uMe00001', at: now - 3000, w: 1, p: 1, q: 1, m: 1110 }]; docs.uFoe00004.r = [{ t: 'uMe00001', at: now - 2000, w: 0, p: 1, q: 1, m: 1040 }];
     DS.hallRefresh(() => res({ pt: b.pt, lg: b.lg.filter(g => g.d).map(g => g.w + ':' + g.dp), dl: b.dl, dw: b.dw }), true); }));
   A(c.lg.length === 2 && c.lg.some(x => /^1:-\d+$/.test(x)) && c.lg.some(x => /^0:\d+$/.test(x)) && c.pt !== 1000, 'while I was away: a lost defence takes points, a held one gives some (half weight) ' + JSON.stringify(c));
+  // ②-1 지어낸 점수 · 지어낸 결과를 믿지 않는다
+  c = await ev(() => { const mine = DS.G.save.hall.c, mk = (pt, wl, nm) => DS.hallRow('uX', { v: 1, name: '가짜', house: '집', c: Object.assign(JSON.parse(JSON.stringify(mine)), nm ? { name: nm } : {}), dr: [0, 0], wl, pt, r: [], at: Date.now() });
+    return { big: mk(9999, [0, 0]).pt, str: mk('9999', [50, 0]).pt, arr: mk([5000], [50, 0]).pt, ok: mk(1300, [20, 3]).pt, nm: mk(1000, [0, 0], 'img src=x on').champ.name, nm2: mk(1000, [0, 0], '달빛 검 3호').champ.name,
+      far: DS.hallDelta(1000, 9999), zero: DS.hallDelta(0, 1000), low: DS.hallDelta(1400, 0) }; });
+  A(c.big === 1000 && c.str === 1000 && c.arr === 1000 && c.ok === 1300, 'a score nobody could have won (or one that is not a number) reads as 1000 ' + JSON.stringify([c.big, c.str, c.arr, c.ok]));
+  A(c.nm === '이름 없는 챔프' && c.nm2 === '달빛 검 3호', 'a champ name with odd letters is not shown as written (' + c.nm + ' / ' + c.nm2 + ')');
+  A(c.far.win === 29 && c.far.lose === 3 && c.low.win === 3 && c.low.lose === 29 && c.zero.win > 16, 'the score gap counts up to 400: never 「-0점」, and a score of 0 is 0 ' + JSON.stringify([c.far, c.zero, c.low]));
+  c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs, now = Date.now(), me = 'uMe00001'; b.pt = 1000; b.dd = [0, 0, 0];
+    const p0 = b.pt, seq = [];
+    for (let i = 0; i < 45; i++) b.lg.unshift({ k: 'me:' + (now + i), id: 'uFoe00000', n: 'x', cn: 'y', w: 1, at: now + i, nw: 0, rv: 0, d: 0, dp: 1 }); b.lg = b.lg.slice(0, 40);      // 소식 40줄이 새 것으로 밀려났다
+    const again = n => DS.hallRefresh(() => { seq.push(b.pt); if (n > 1) again(n - 1); else res({ p0, seq, lg: b.lg.length }); }, true); again(4); }));
+  A(c.seq.every(x => x === c.p0), 'old defence results are not counted again when the news log has rolled over ' + JSON.stringify(c.seq));
+  c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs, now = Date.now(), me = 'uMe00001'; b.pt = 1500; b.dd = [0, 0, 0]; b.tr = 4; const d0 = b.dl;
+    docs.uFoe00000.r = Array.from({ length: 10 }, (_, i) => ({ t: me, at: now - 100 - i, w: 1, p: 1, q: 1, m: 1 }));      // 한 사람이 지어낸 「이겼다」 열 줄
+    DS.hallRefresh(() => { const a = { pt: b.pt, n: b.dl - d0 }; for (let k = 1; k < 6; k++) docs['uFoe0000' + k].r = Array.from({ length: 4 }, (_, i) => ({ t: me, at: now - 500 - i, w: 1, p: 1, q: 1, m: 1 }));
+      DS.hallRefresh(() => res({ a, pt: b.pt, n: b.dl - d0, dd: b.dd }), true); }, true); }));
+  A(c.a.n === 4 && c.a.pt >= 1500 - 40 && c.pt === 1500 - 40 && c.dd[2] === 40, 'made-up results: four a day per player at most, and defence moves my score 40 a day at most ' + JSON.stringify(c));
+  c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs, now = Date.now(); b.pt = 1000; b.dd = [0, 0, 0]; b.tr = 0; const g0 = s.gold;
+    ['uGain001', 'uGain002'].forEach((id, j) => { docs[id] = JSON.parse(JSON.stringify(docs.uFoe00004)); docs[id].name = '새손님'; docs[id].at = now - 20000 - j; docs[id].r = Array.from({ length: 4 }, (_, i) => ({ t: 'uMe00001', at: now - 50 - j * 10 - i, w: 0, p: 1, q: 1, m: 1400 })); });
+    DS.hallRefresh(() => { const o = { pt: b.pt, tr: b.tr, gold: s.gold - g0, up: !!DS.HALL_STATE.up }; delete docs.uGain001; delete docs.uGain002; DS.HALL_STATE.up = null; DS.hallRefresh(() => res(o), true); }, true); }));
+  A(c.pt === 1040 && c.tr === 0 && c.gold === 0, 'made-up 「I lost to you」 rows lift my score 40 a day at most (' + c.pt + ')');
+  // ②-2 약한 챔프를 세워 두고 점수만 지킬 수 없다 · 도중에 나가면 진다
+  c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs; b.pt = 1000; docs.uFoe00002.pt = 1049; docs.uFoe00002.wl = [20, 0];
+    DS.hallRefresh(() => { const a = DS.hallCan(s, 'uFoe00002').off; docs.uFoe00002.pt = 1050; DS.hallRefresh(() => { const z = DS.hallCan(s, 'uFoe00002').off; docs.uFoe00002.pt = 960; DS.hallRefresh(() => res({ a, z }), true); }, true); }, true); }));
+  A(!c.a && c.z, 'a far weaker champ is practice, unless its score is 50 or more above mine: then it is official');
+  c = await ev(() => { const s = DS.G.save, b = s.hall; DS.ui.closeAll(); b.pt = 1200; b.dy = {}; const l0 = b.l, r0 = b.r.length;
+    b.pd = { id: 'uFoe00000', k: '', at: Date.now() - 5000, tp: 1320, p: 100, q: 100, n: '박순위', cn: '박순위의 검' };      // 공식 결투를 시작하고 새로 고친 저장
+    const o1 = DS.hallForfeit(), o2 = DS.hallForfeit();
+    return { o1, o2, pd: !!b.pd, pt: b.pt, l: b.l - l0, dy: (b.dy.uFoe00000 || [])[1], lg: b.lg[0], lose: DS.hallDelta(1200, 1320).lose, r: b.r[0] }; });
+  A(c.o1 && !c.o1.win && c.o2 === null && !c.pd && c.pt === 1200 - c.lose && c.l === 1 && c.dy === 1 && c.lg.ff === 1 && c.r.w === 0, 'an official fight that was started but never finished (reload) is written as a loss, once ' + JSON.stringify([c.pt, c.l, c.dy]));
+  await ev(() => { DS.HALL_STATE.ff = 0; DS.G.save.hall.dy = {}; });
   // 저장소가 새 칸을 받지 않으면 예전 모양으로 올린다
   c = await ev(() => { const M = window.__m; let n = 0; M.wfail = null; const put0 = M; DS.hallMock(M); const B = DS.HALL_STATE; const s = DS.G.save; s.hall.pt = 1234;
     const docs = M.docs; Object.defineProperty(M, 'wfail', { configurable: true, get() { return null; } });
@@ -53,8 +84,8 @@ module.exports = async function (page, shot, L) {
   await shot('letter');
   A(c.has && /이기면 \+\d+점, 지면 -\d+점/.test(c.stake) && /의 챔프/.test(c.who), 'the challenge letter shows what is at stake ' + JSON.stringify(c));
   await ev(() => DS.ui.closeAll()); await L.sleep(300);
-  // ④ 갱도 이어하기: 멈춘 층부터 다시
-  await ev(() => { const s = DS.G.save; DS.houseOpenN(s, 3, 4); DS.charList(s).forEach(c => { c.L = 90; }); (s.mercs || []).forEach(m => { m.L = 90; }); DS.pSync(s); s.pitBest = 0; delete s.pitFrom; });
+  // ④ 갱도 이어하기: 가장 깊이 깬 층의 다음 층부터
+  await ev(() => { const s = DS.G.save; DS.houseOpenN(s, 3, 4); DS.charList(s).forEach(c => { c.L = 90; }); (s.mercs || []).forEach(m => { m.L = 90; }); DS.pSync(s); s.pitBest = 0; });
   await ev(() => { DS.ui.closeAll(); DS.openPit(); }); await L.sleep(500);
   c = await ev(() => { const o = document.querySelector('.ov .pitw').closest('.ov'); return { one: !o.querySelector('#goPit1'), go: o.querySelector('#goPit').textContent }; });
   A(c.one && c.go === '입장', 'first visit: one 입장 button, floor 1');
@@ -63,19 +94,35 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ f: DS.G.scn && DS.G.scn.pit, top: DS.G.pitRun && DS.G.pitRun.top, best: DS.G.save.pitBest }));
   A(c.top >= 2 && c.best >= 2, 'the run went down a few floors (cleared ' + c.top + ', now on ' + c.f + ')');
   const top = c.top;
-  await ev(() => DS.pitEnd('quit')); await L.sleep(900); await ev(() => DS.ui.closeAll()); await L.sleep(900);
-  c = await ev(() => ({ from: DS.G.save.pitFrom, pf: DS.pitFrom(DS.G.save), scn: !!DS.G.scn }));
-  A(c.from === top + 1 && c.pf === top + 1 && !c.scn, 'after quitting, the next run may start at the floor where it stopped (' + c.from + ')');
+  await ev(() => DS.pitEnd('quit')); await L.sleep(900);
+  c = await ev(() => { const o = document.querySelector('.ov .pitres'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+  A(new RegExp('다음에는 ' + (top + 1) + '층부터 이어갈 수 있다').test(c) && !/다시 들어가면 1층부터/.test(c), 'the run result says where the next run may start');
+  await ev(() => DS.ui.closeAll()); await L.sleep(900);
+  c = await ev(() => ({ pf: DS.pitFrom(DS.G.save), scn: !!DS.G.scn }));
+  A(c.pf === top + 1 && !c.scn, 'after quitting, the next run may start one floor below the deepest cleared (' + c.pf + ')');
   await ev(() => { DS.ui.closeAll(); DS.openPit(); }); await L.sleep(500);
   c = await ev(() => { const o = document.querySelector('.ov .pitw').closest('.ov'), f = o.querySelector('.sfoot'); return { b1: (o.querySelector('#goPit1') || {}).textContent, go: o.querySelector('#goPit').textContent, facts: o.querySelector('.pitf').textContent.replace(/\s+/g, ' ').slice(0, 60), fit: [...f.querySelectorAll('button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= innerWidth + .5 && r.width > 40; }) }; });
   await shot('pit_entry');
   A(c.b1 === '1층부터' && c.go === (top + 1) + '층부터' && /이어하기/.test(c.facts) && c.fit, 'the entry window offers 「1층부터」 and 「' + (top + 1) + '층부터」 ' + JSON.stringify(c));
+  // 「1층부터」를 골랐다가 바로 나와도 이어하기 자리는 남는다
+  await ev(() => document.querySelector('.ov #goPit1').click()); await L.sleep(1500);
+  c = await ev(() => ({ f: DS.G.scn && DS.G.scn.pit })); A(c.f === 1, '「1층부터」 starts on floor 1');
+  await ev(() => DS.pitEnd('quit')); await L.sleep(900); await ev(() => DS.ui.closeAll()); await L.sleep(900);
+  c = await ev(() => ({ pf: DS.pitFrom(DS.G.save) }));
+  A(c.pf === top + 1, 'picking 「1층부터」 and leaving at once keeps the resume floor (' + c.pf + ')');
+  await ev(() => { DS.ui.closeAll(); DS.openPit(); }); await L.sleep(500);
   await ev(() => document.querySelector('.ov #goPit').click()); await L.sleep(1500);
   c = await ev(() => ({ f: DS.G.scn && DS.G.scn.pit, f0: DS.G.pitRun && DS.G.pitRun.f0 }));
   A(c.f === top + 1 && c.f0 === top + 1, 'the run starts on floor ' + (top + 1));
   await ev(() => { const sim = DS.G.sim; sim.units.forEach(u => { if (u.side === 'ally' && !u.dead) sim.hurt(u, 9e9, null, {}); }); }); await L.sleep(3200);
   await ev(() => DS.ui.closeAll()); await L.sleep(900);
-  c = await ev(() => ({ from: DS.G.save.pitFrom, scn: !!DS.G.scn }));
-  A(c.from === top + 1, 'a wipe on that floor keeps the same floor for the next try (' + c.from + ')');
+  c = await ev(() => ({ pf: DS.pitFrom(DS.G.save), scn: !!DS.G.scn }));
+  A(c.pf === top + 1, 'a wipe on that floor keeps the same floor for the next try (' + c.pf + ')');
+  // 이어하기의 성질: 나갔다 들어와도 같은 층은 같은 성질 · 이어서 시작한 첫 층에는 골드 성질이 없다
+  c = await ev(() => { const G = DS.G, s = G.save, keep = G.pitRun; s.pitBest = 11; const a = DS.pitSeedAt(s), b = DS.pitSeedAt(s); s.pitBest = 12; const d = DS.pitSeedAt(s); const good = [], plain = [];
+    for (let sd = 1; sd < 300; sd++) for (const f of [12, 13, 14, 27, 48]) { G.pitRun = { seed: sd, f0: f, fin: '' }; const t = DS.pit(f).trait; if (t && DS.CAVE_TR[t].good) good.push(f + ':' + t); G.pitRun = { seed: sd, f0: 1, fin: '' }; const t2 = DS.pit(f).trait; if (t2 && DS.CAVE_TR[t2].good) plain.push(t2); }
+    G.pitRun = keep; return { same: a === b && a > 0, moved: d !== a, good: good.length, plain: plain.length }; });
+  A(c.same && c.moved, 'leaving and coming back to the same floor keeps the same run seed (same floor trait); a deeper record changes it');
+  A(c.good === 0 && c.plain > 50, 'a run never starts on a gold trait when it resumes on that floor (a run from floor 1 still meets them: ' + c.plain + ')');
   console.log('pvp520 done');
 };
