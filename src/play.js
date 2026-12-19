@@ -43,7 +43,7 @@ function note(t) { DS.playQ.push(t); if (DS.playQ.length > 20) DS.playQ.shift();
 DS.fieldDress = function (id, Z, o) {
   var w = o.w, h = o.h, g = o.g, land = o.land, pois = o.pois, sp = o.spawns, BL = o.block || {}, entry = pois[0];
   if (!entry || !sp || !sp.length) return;
-  var big = w * h >= C.bigArea, mid = Math.round((Z.L[0] + Z.L[1]) / 2), Lx = Math.min(100, Z.L[1] + ((DS.RESPAWN && DS.RESPAWN.over) || 0));
+  var big = w * h >= C.bigArea, mid = Math.round((Z.L[0] + Z.L[1]) / 2), Lx = Math.min(Math.max(100, Z.L[1]), Z.L[1] + ((DS.RESPAWN && DS.RESPAWN.over) || 0));
   var fixed = pois.slice(), made = [], x, y, i;
   function dFix(x, y) { var d = 1e9; for (var i = 0; i < fixed.length; i++) d = Math.min(d, md(x, y, fixed[i].x, fixed[i].y)); return d; }
   function dPack(x, y) { var d = 1e9; for (var i = 0; i < sp.length; i++) d = Math.min(d, md(x, y, sp[i].x, sp[i].y)); return d; }
@@ -167,7 +167,9 @@ DS.STELE = {
   mire:   ['수렁 끝이다. 신발은 무사하냐.', '내 신발 한 짝이 아직 여기 있다.', '찾지 마라. 검은물이 분실물로 가져갔다.'],
   spire:  ['첨탑 그늘 끝까지 왔다. 여기서부터는 춥다.', '추운 게 아니라 무서운 거다.', '둘 다다. 그래도 왔으니 됐다.'],
   ash:    ['재밖에 없는 땅에 돌 하나 세워 뒀다.', '세운 사람은 못 돌아왔다. 돌만 남았다.', '그러니 너는 돌아가라. 다녀간 건 우리가 안다.'],
-  end:    ['끝의 땅 끝이다. 더 가면 지도가 없다.', '지도는 원래 우리가 그리면서 왔다.', '여기까지 그린 게 우리다. 다음 칸은 네가 그려라.']
+  end:    ['끝의 땅 끝이다. 더 가면 지도가 없다.', '지도는 원래 우리가 그리면서 왔다.', '여기까지 그린 게 우리다. 다음 칸은 네가 그려라.'],
+  beyond:   ['여기는 우리도 안 와 봤다. 이 돌은 네가 세운 거다.', '그럼 이 글은 누가 쓰고 있냐.', '모르는 척해라. 다녀간 사람이 생긴 게 먼저다.'],
+  starfall: ['별이 떨어진 자리마다 돌이 하나씩 있다.', '우리 돌은 아니다. 우리보다 먼저 온 누가 있었다.', '그 사람 이름은 못 읽겠다. 네 이름은 또박또박 써라.']
 };
 // 화면의 표지 글 (지역의 pois 에 적는다 — view.js 가 label · sub · state 를 읽는다)
 DS.playMark = function (z, save, sim) {

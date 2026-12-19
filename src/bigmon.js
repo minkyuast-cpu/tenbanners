@@ -168,7 +168,9 @@ var BIG_FIELD = {
   mire:   { sz: [2, 2], skills: ['b_dark', 'b_scythe', 'bb_pool'], enr: ENR(['bu_plague'], '물이 검어진다') },
   spire:  { sz: [1, 2], skills: ['b_cross', 'b_dark', 'bb_rush'], enr: ENR(['bu_tomb'], '첨탑이 사냥감을 고른다') },
   ash:    { sz: [2, 2], skills: ['b_erupt', 'bb_slam', 'bb_firebreath'], enr: ENR(['bu_inferno'], '재가 불이 된다') },
-  end:    { sz: [4, 2], skills: ['b_meteor', 'bb_firebreath', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '재날개가 날개를 편다') }
+  end:    { sz: [4, 2], skills: ['b_meteor', 'bb_firebreath', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '재날개가 날개를 편다') },
+  beyond:   { sz: [2, 2], skills: ['b_frost', 'bb_slam', 'bb_rush', 'b_howl'], enr: ENR(['bu_moon'], '눈보라가 멎는다') },
+  starfall: { sz: [4, 2], skills: ['b_meteor', 'b_dark', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '별이 하나 더 진다') }
 };
 for (k in BIG_FIELD) { var fb = BO['fb_' + k], fd = DS.FIELD_BOSS && DS.FIELD_BOSS[k], Y = BIG_FIELD[k]; if (fb) { fb.sz = Y.sz; fb.skills = Y.skills.slice(); fb.enr = Y.enr; } if (fd) { fd.sz = Y.sz; fd.skills = Y.skills.slice(); } }
 if (BO.fb_coast) { BO.fb_coast.mt = 'swim'; BO.fb_coast.passive = 'marine'; }
@@ -198,7 +200,9 @@ var ZONE_MOBS = {      // 2.13.0: 지역마다 종류를 늘렸다 (넓어진 �
   mire:   ['toad', 'ghost', 'skeleton', 'skelArcher', 'banshee', 'mistFake', 'mummy', 'imp', 'boneCaller', 'darkPriest', 'shade', 'gargoyle', 'darkKnight', 'leech'],
   spire:  ['imp', 'demon', 'shade', 'skelGuard', 'gargoyle', 'frostWisp', 'darkKnight', 'banshee', 'mistFake', 'cultist', 'darkMage', 'hellhound', 'ghost', 'spireEye'],
   ash:    ['demon', 'imp', 'boomer', 'iceGolem', 'frostWisp', 'shade', 'salamander', 'magma', 'cultist', 'gargoyle', 'iceThorn', 'darkKnight', 'hellhound', 'darkPriest', 'golem'],
-  end:    ['hellhound', 'imp', 'demon', 'gargoyle', 'shade', 'banshee', 'ghost', 'darkMage', 'skelGuard', 'cultist', 'salamander', 'frostWisp', 'magma', 'iceThorn', 'darkKnight', 'emberSeer', 'iceGolem', 'golem', 'ashGiant']
+  end:    ['hellhound', 'imp', 'demon', 'gargoyle', 'shade', 'banshee', 'ghost', 'darkMage', 'skelGuard', 'cultist', 'salamander', 'frostWisp', 'magma', 'iceThorn', 'darkKnight', 'emberSeer', 'iceGolem', 'golem', 'ashGiant'],
+  beyond:   ['frostWisp', 'ghost', 'iceThorn', 'banshee', 'shade', 'skelGuard', 'boneCaller', 'gargoyle', 'darkKnight', 'spireEye', 'golem', 'ashGiant', 'iceGolem'],
+  starfall: ['shade', 'mistFake', 'banshee', 'cultist', 'darkMage', 'emberSeer', 'spireEye', 'magma', 'hellhound', 'darkKnight', 'golem', 'ashGiant', 'demon']
 };
 if (DS.ZONES) for (k in ZONE_MOBS) if (DS.ZONES[k] && DS.ZONES[k].mobs) DS.ZONES[k].mobs = ZONE_MOBS[k].filter(function (m) { return EN[m]; });
 // 시나리오: 1~20 은 하나둘을 더하고, 21~30 은 비슷한 세기의 하나를 바꾼다 (2.2.9 에 이미 출렁이는 판 — 세기를 더 얹지 않는다). 2.14.0: 더하기 · 바꾸기 모두 여럿을 받는다

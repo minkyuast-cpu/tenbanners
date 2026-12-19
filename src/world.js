@@ -61,13 +61,20 @@ DS.ZONES = {
             { ids: [24], fx: 0.7, fy: 0.45, icon: 'fort' }, { ids: [25], fx: 0.2, fy: 0.2, icon: 'castle' }, { ids: [26], fx: 0.82, fy: 0.2, icon: 'cave' }],
     terr: { forest: 0.76, hill: 0.68, water: 0.99, mount: 0.78 }, liquid: 'L', lava: 0.8 },
   end: { name: '끝의 땅', theme: 'lava', w: 76, h: 68, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
-    exits: [{ side: 'S', at: 0.5, to: 'ash' }],
+    exits: [{ side: 'S', at: 0.5, to: 'ash' }, { side: 'W', at: 0.5, to: 'beyond', tier: 10 }],
     gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.5, fy: 0.2, icon: 'portal' }],
-    terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 }
+    terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 },
+  // 5.3.0 지도 밖: 끝의 땅 너머의 고난이도 들판 둘 (시나리오 입구가 없다 — 사냥과 필드 보스만). more = 무리마다 한 마리 더
+  beyond: { name: '지도 밖 설원', theme: 'snow', w: 84, h: 76, seed: 151, L: [98, 106], more: 1, mobs: ['frostWisp', 'iceThorn', 'banshee', 'shade', 'darkKnight', 'gargoyle', 'iceGolem', 'ashGiant'],
+    exits: [{ side: 'E', at: 0.5, to: 'end' }, { side: 'W', at: 0.4, to: 'starfall', tier: 11 }], gates: [],
+    terr: { forest: 0.74, hill: 0.64, water: 0.82, mount: 0.74 } },
+  starfall: { name: '별무덤', theme: 'moon', w: 80, h: 72, seed: 167, L: [106, 116], more: 1, mobs: ['shade', 'cultist', 'spireEye', 'demon', 'hellhound', 'darkKnight', 'golem', 'ashGiant'],
+    exits: [{ side: 'E', at: 0.4, to: 'beyond' }], gates: [],
+    terr: { forest: 0.86, hill: 0.6, water: 0.95, mount: 0.72 } }
 };
 // 세계 지도에서의 위치 (열, 행)
 DS.ZONE_POS = { haemil: [0, 5], dawn: [0, 4], windy: [1, 4], stone: [1, 3], dodam: [0, 3], coast: [2, 3], isle: [2, 4], gaon: [2, 5],
-                desert: [3, 3], mire: [4, 3], spire: [4, 2], ash: [4, 1], end: [4, 0] };
+                desert: [3, 3], mire: [4, 3], spire: [4, 2], ash: [4, 1], end: [4, 0], beyond: [3, 0], starfall: [2, 0] };
 var OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
 var zcache = {};
@@ -169,7 +176,7 @@ function buildField(id, Z) {
     pois.forEach(function (p) { var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < (p.t === 'exit' ? 12 : 9)) ok = false; });
     spawns.forEach(function (o) { if (Math.abs(o.x - x) + Math.abs(o.y - y) < 7) ok = false; });
     if (!ok) continue;
-    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 2 : 3)), list = [];      // 2.13.0: 무리가 조금 더 크다 (첫 들판 2~3 · 그 뒤 2~4)
+    var dE = Math.abs(x - entry.x) + Math.abs(y - entry.y), f = Math.max(0, Math.min(1, dE / far) - 0.18) / 0.82, L = Math.round(Z.L[0] + (Z.L[1] - Z.L[0]) * f), n = 2 + Math.floor(rnd() * (Z.L[0] < 12 ? 2 : 3)) + (Z.more || 0), list = [];      // 2.13.0: 무리가 조금 더 크다 (첫 들판 2~3 · 그 뒤 2~4)
     var ng = null, nd = 1e9; pois.forEach(function (p) { if (p.t !== 'gate') return; var dd = Math.abs(p.x - x) + Math.abs(p.y - y); if (dd < nd) { nd = dd; ng = p; } });      // 2.13.0: 입구 둘레(20칸 안)만 그 시나리오의 레벨 — 넓어진 들판의 먼 곳은 거리대로
     if (ng && nd < 20) { var gl = gateL[ng.ids[Math.floor(rnd() * ng.ids.length)]]; L = Math.round(gl - 2 + rnd() * 3.4); f = Math.max(0, Math.min(1, (L - Z.L[0]) / Math.max(1, Z.L[1] - Z.L[0]))); }
     if (dE < 14) L = Math.min(L, Z.L[0] + 2);

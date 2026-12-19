@@ -29,8 +29,14 @@ DS.bossK7 = function (id) { var B = DS.BOSS7; return id < B.from ? null : B.key[
 // 2.2.7: 들판 무리 — 세기 0.72(예전 그대로)에 체력 × hm · 공격 × am. 싸움은 조금만 길어지고, 맞으면 더 아프다 (거저 주는 경험치가 아니게). 들판 보스(field.js)는 그대로.
 //   무리도 조금 더 불어난다 (world.js DS.PACK — 열 가문이면 세 마리 무리가 아홉)
 //   zk: 지역마다 그 몫의 배율 — 처음 나가는 새벽 들판은 예전 그대로, 바람 언덕은 반만 (배우는 곳)
-DS.FIELD_EN = { diff: 0.72, hm: 1.08, am: 1.35, zk: { dawn: 0, windy: 0.5 } };
+DS.FIELD_EN = { diff: 0.72, hm: 1.08, am: 1.35, zk: { dawn: 0, windy: 0.5 },
+  zx: { beyond: { hm: 5, am: 4.5 }, starfall: { hm: 6, am: 5 } } };      // 지도 밖: 그 위에 한 번 더 곱한다.
+//   재어 본 값 (tools/calib.js zone · 봇이 30번 직전에 닿은 부대 셋을 레벨 100 으로 옮겨, 센 무리 둘과 여섯 번씩 = 18판):
+//   끝의 땅 18승 · 0명 쓰러짐 · 3초 / 설원 5×4 17승 0.9명 · 5×5 13승 1.8명 / 별무덤 5×4 10승 2.6명 · 7×5.5 4승 3.6명 (약한 무리 둘이면 13승)
+//   → 설원은 10단 끝 부대가 열에 여덟쯤 이기는 값, 별무덤은 그 부대로는 반도 못 이기는 값 (11단 부대는 재지 못했다)
 DS.fieldSpec = function (type, L, o) {
   var F = DS.FIELD_EN; o = o || {}; var k = F.zk && o.zone in F.zk ? F.zk[o.zone] : 1;
-  o.diff = F.diff; o.hm = (o.hm || 1) * (1 + (F.hm - 1) * k); o.am = (o.am || 1) * (1 + (F.am - 1) * k); return DS.enemySpec(type, L, o);
+  o.diff = F.diff; o.hm = (o.hm || 1) * (1 + (F.hm - 1) * k); o.am = (o.am || 1) * (1 + (F.am - 1) * k);
+  var X = F.zx && F.zx[o.zone]; if (X) { o.hm *= X.hm; o.am *= X.am; }
+  return DS.enemySpec(type, L, o);
 };

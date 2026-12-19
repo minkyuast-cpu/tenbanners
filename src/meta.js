@@ -763,7 +763,7 @@ DS.partySpecs = function (save) {
 // 처치 골드 곡선 (r12 경제 — 후반 골드가 너무 빨리 쌓이던 것): 레벨 knee 까지는 옛 그대로(5 + 1.5·L — 1~10번 경제 불변), 그 위로는 레벨 하나에 slope 만큼만 더 오른다.
 //   from 판을 깬 뒤로는(합일 준비 사냥부터) 들판에서 부대(평균 레벨)보다 낮은 적의 골드가 경험치처럼 준다: 한 레벨 아래마다 low, 바닥 lowMin (스폰 때의 부대 레벨로 잰다)
 //   zone: 같은 때부터, 8단 사냥터(합일 준비로 오래 머무는 곳)의 들판 적 골드 배율
-DS.KGOLD = { knee: 40, slope: 0.4, from: 20, low: 0.075, lowMin: 0.25, zone: { spire: 0.45, ash: 0.45, end: 0.45 } };
+DS.KGOLD = { knee: 40, slope: 0.4, from: 20, low: 0.075, lowMin: 0.25, zone: { spire: 0.45, ash: 0.45, end: 0.45, beyond: 0.7, starfall: 0.9 } };      // 5.3.0: 지도 밖은 어려운 만큼 더 준다
 DS.killGoldL = function (L) { var K = DS.KGOLD; return L <= K.knee ? L : K.knee + (L - K.knee) * K.slope; };
 DS.killGoldLow = function (save, L) {
   var K = DS.KGOLD; if (!save || !DS.partyL) return 1;

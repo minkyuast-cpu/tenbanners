@@ -708,6 +708,7 @@ DS.giveMercItem = function (save, mercId, key) {
 
 // ───────── 드랍 ─────────
 DS.DROP = {
+  zone: { beyond: 2, starfall: 3 },   // 5.3.0 지도 밖의 들판: 장비 · 소모품 · 그 지역 전설이 떨어질 확률 배율
   mul: 1,                      // 드랍 전체 배율 — 통합 때 캠페인으로 재서 맞춘다 (0 이면 끔)
   minL: -8,                    // 적 레벨 >= 부대 평균 레벨 - 8 일 때만 떨어진다
   mob: { gear: 0.0025, item: 0.04 },            // 2.1.1: 유니크는 처치 400번에 한 점쯤 (2.1.0 0.005)
@@ -916,7 +917,8 @@ DS.rollDrop = function (save, e, rnd) {
   if (!(T.mul > 0) || e.L < DS.partyL(save) + T.minL) return out;              // 한참 약한 적
   var R = BIG[e.type] ? T.big : T.mob, zone = e.zone || save.zone, d, bm = DS.bountyMul ? DS.bountyMul(save, zone, 'drop') : 1;
   if (e.elite != null || e.eliteCrew != null) bm *= e.elite != null ? 6 : 2;      // 정예 무리는 더 잘 떨어뜨린다 (우두머리 장비는 현상금 보상으로 따로)
-  var dk = e.dk > 0 ? e.dk : 1; bm *= dk;      // 2.2.2: 큰 부대에 맞춰 불어난 무리는 하나하나가 덜 떨어뜨린다
+  var dk = e.dk > 0 ? e.dk : 1; bm *= dk;
+  if (T.zone && T.zone[zone]) bm *= T.zone[zone];      // 5.3.0: 지도 밖은 어려운 만큼 더 떨어뜨린다      // 2.2.2: 큰 부대에 맞춰 불어난 무리는 하나하나가 덜 떨어뜨린다
   DS.gearRefSave(save);
   if (e.scn) { if (rnd() < R.item * T.mul * bm * itemK(zone)) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); } return out; }      // 2.1.1: 시나리오 싸움의 처치는 장비를 떨어뜨리지 않는다 — 장비는 승리 보상(bossLoot) 한 번에서만
   if (rnd() < T.zl * T.mul * bm * (BIG[e.type] ? 2 : 1)) {      // 2.1.0: 그 지역의 전설 (가진 것이면 zlOwn 배율로 한 번 더 굴린다)

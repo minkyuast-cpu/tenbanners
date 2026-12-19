@@ -73,7 +73,11 @@ DS.FIELD_BOSS = {
   ash:    { name: '숯불 군주 바하르', title: '잿빛 변경의 마지막 불씨지기',      like: 'salamander', k: 1.3, sprite: 'b_lord',    pal: 'lava',     skills: ['b_erupt', 'b_quake', 'b_breath'],
             say: '재 위에 발자국을 남긴 자, 누구냐.', last: '불씨는… 남는다.' },
   end:    { name: '재날개',           title: '정년이 지나도 맴도는 늙은 용', like: 'demon',      k: 1.6, sprite: 'b_dragon',  pal: 'plague',   skills: ['b_meteor', 'b_breath', 'b_dark'],
-            say: '(날갯짓 한 번에 재가 하늘을 덮는다.)', last: '(마지막 숨이 재가 되어 흩어진다.)' }
+            say: '(날갯짓 한 번에 재가 하늘을 덮는다.)', last: '(마지막 숨이 재가 되어 흩어진다.)' },
+  beyond:   { name: '흰갈기',         title: '지도 밖 첫 칸을 지키는 눈보라', like: 'iceGolem',   k: 2.2, mul: { hp: 3.2, atk: 1.35, def: 1.1, res: 1.3 }, sprite: 'b_beast', pal: 'specter', skills: ['b_frost', 'b_pounce', 'b_howl'],
+            say: '(눈 속에서 흰 갈기가 일어선다. 발자국은 여기서 끊긴다.)', last: '(눈보라가 멎는다. 발자국이 한 줄 더 이어진다.)' },
+  starfall: { name: '별 먹는 것',     title: '떨어진 별을 주워 삼키는 것',   like: 'demon',      k: 2.8, sprite: 'b_dragon', pal: 'mephisto', skills: ['b_meteor', 'b_dark', 'b_cross'],
+            say: '(하늘에서 별 하나가 사라진다. 목 넘기는 소리가 들린다.)', last: '(삼킨 별들이 하나씩 도로 떠오른다.)' }
 };
 // 외침 (전투 대사 설정을 따른다). 2.4.1: 2.4 의 말투로 — 급한 자리라 짧게, 물러날 때의 말은 진지하게
 DS.FIELD_SAY = {
@@ -224,7 +228,7 @@ function ambStep(sim, F, A) {
 // ───────── 필드 보스 ─────────
 function bossSpawn(sim, F) {
   var D = DS.FIELD_BOSS[F.zone], u = lead(sim); if (!D || !u || !DS.BOSSES[key(F.zone)]) return null;
-  var Z = F.def, pl = partyL(F), r = F.rnd, L = Math.min(100, Math.max(Z.L[1] + B_.dL, pl + B_.dP));
+  var Z = F.def, pl = partyL(F), r = F.rnd, L = Math.min(Math.max(100, Z.L[1] + B_.dL), Math.max(Z.L[1] + B_.dL, pl + B_.dP));      // 5.3.0: 지도 밖은 100 을 넘는다
   var tiles = ring(sim, u, B_.dist[0], B_.dist[1]), en = sim.units.filter(function (e) { return !e.dead && e.side === 'enemy'; });
   var quiet = tiles.filter(function (t) { return sim.pass('foot', t.x, t.y) && !en.some(function (e) { return dist(e, t) <= 3; }); });
   var at = quiet.length ? quiet[Math.floor(r() * quiet.length)] : tiles.length ? tiles[Math.floor(r() * tiles.length)] : null;
