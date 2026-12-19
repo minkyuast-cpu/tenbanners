@@ -16,8 +16,10 @@ module.exports = async function (page, shot, L) {
       const docs = window.__fs = {}; let sub = null;
       window.__dbIn = (id, json) => { const o = JSON.parse(json); docs[id] = Object.assign(docs[id] || {}, o); if (sub && docs[id][sub.f] === sub.v) sub.cb({ docs: [{ id, exists: true, data: () => docs[id] }] }); };
       const O = DS.Online; O.st = 'ready'; O.uid = me; O.room = null;
-      O.db = { doc: (path) => ({ update: (o) => { window.__dbPut(path.split('/')[1], JSON.stringify(o)); return Promise.resolve(); } }),
-        collection: () => ({ where: (f, op, v) => ({ onSnapshot: (cb) => { sub = { f, v, cb }; return () => { sub = null; }; } }) }) };
+      const strict = (v, inArr) => { if (v === undefined) throw { code: 'invalid-argument', message: 'undefined' }; if (Array.isArray(v)) { if (inArr) throw { code: 'invalid-argument', message: 'Nested arrays are not supported' }; v.forEach(x => strict(x, true)); } else if (v && typeof v === 'object') Object.keys(v).forEach(k => strict(v[k], false)); };
+      window.__bad = 0;
+      O.db = { doc: (path) => ({ update: (o) => { try { strict(o, false); } catch (e) { window.__bad++; throw e; } window.__dbPut(path.split('/')[1], JSON.stringify(o)); return Promise.resolve(); } }),
+        collection: () => ({ where: (f, op, v) => ({ onSnapshot: (cb) => { sub = { f, v, cb }; setTimeout(() => cb({ docs: [] }), 0); return () => { sub = null; }; } }) }) };
       DS.liveMock(null); DS.liveListen();
     }, [x.me, x.al]);
   }
@@ -37,13 +39,13 @@ module.exports = async function (page, shot, L) {
   c = await until(0, () => !document.querySelector('#app .ov.lvov') && !DS.liveState() ? ((document.querySelector('#toast') || {}).textContent || 'x') : null, 6000);
   A(c && /거절/.test(c), 'B says no: A is told (' + c + ')');
   // ③ 청을 거두면 상대의 묻는 창도 닫힌다
-  await L.sleep(3300);
+  await L.sleep(3300); await both(() => DS.liveReset());
   await ev(0, () => DS.liveAsk('uWebB0002'));
   A(await until(1, () => !!document.querySelector('#app .ov.lvov [data-lv="yes"]'), 6000), 'asked again');
   await ev(0, () => document.querySelector('#app .ov.lvov [data-close]').click());
   A(await until(1, () => !document.querySelector('#app .ov.lvov') && !DS.liveState(), 6000), 'A takes the ask back: the window on B closes');
   // ④ 한 판 (둘 다 자동) · 싸우는 중 전당 문서를 다시 써도 실시간 칸이 남는다
-  await L.sleep(2800);
+  await L.sleep(2800); await both(() => DS.liveReset());
   const w0 = Object.assign({}, writes);
   await ev(0, () => DS.liveAsk('uWebB0002'));
   A(await until(1, () => !!document.querySelector('#app .ov.lvov [data-lv="yes"]'), 6000), 'asked a third time');
@@ -55,6 +57,8 @@ module.exports = async function (page, shot, L) {
   c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000)]);
   A(c[0] && c[1] && c[0].win !== c[1].win, 'over the slow line the fight still ends the same on both (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ')');
   c = await both(() => { const S = DS.liveDbg(); return { tick: S.core.tick, hash: S.D.hash(), bad: S.core.bad, solo: S.core.solo, pt: DS.G.save.hall.pt }; });
+  const bad = await both(() => window.__bad);
+  A(bad[0] === 0 && bad[1] === 0, 'nothing the store would refuse was written (no array inside an array, no undefined)');
   A(c[0].tick === c[1].tick && c[0].hash === c[1].hash && !c[0].bad && !c[1].bad && !c[0].solo && !c[1].solo && c[0].pt + c[1].pt === 2000, 'same last tick, same fight, points moved one way (' + c[0].pt + ' / ' + c[1].pt + ')');
   const secs = c[0].tick / 20, wa = writes.uWebA0001 - w0.uWebA0001, wb = writes.uWebB0002 - w0.uWebB0002;
   A(wa / secs < 3.2 && wb / secs < 3.2, 'writes stay low: ' + wa + ' + ' + wb + ' writes for a ' + secs.toFixed(0) + ' second fight');

@@ -120,6 +120,7 @@ DS.hallSnap = function (s, key) {
     sk: sk, ul: ul, up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: gearOf('w'), a: gearOf('a'), k: isH ? 'lord' : 'cmd', pl: clean(c.place, 16) };
   var lk = lookOf(s, key); if (lk && /^[A-Za-z0-9_~.+-]{1,64}$/.test(lk[0])) d.lk = [lk[0], /^[A-Za-z0-9_#-]{0,24}$/.test(lk[1]) ? lk[1] : '', Math.max(0.5, Math.min(1, +lk[2] || 1))];
   if (m && m.wi && DS.WI && own(DS.WI, m.wi)) d.wi = m.wi;
+  for (var dk in d) if (d[dk] === undefined) delete d[dk];      // 5.3.0: 빈 칸(tk 등)을 undefined 로 남기면 웹 저장소가 문서를 통째로 거절한다
   return d;
 };
 // 굳힌 모양 → 믿을 수 있는 줄 (내 것이든 남의 것이든 같은 거르개)
@@ -190,7 +191,7 @@ DS.hallRow = function (id, d) {
 // 내 문서
 function myDoc(s) {
   var b = box(s, false), me = meId(); if (!b || !me) return null;
-  var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k)) c[k] = b.c[k]; }
+  var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k) && b.c[k] !== undefined) c[k] = b.c[k]; }
   var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
   out0 = { v: 1, fc: DS.hallCode(me), name: nm, house: clean(houseOf(s), 16), al: allyOf(s), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l], pt: b.pt,
@@ -210,10 +211,11 @@ DS.hallPublish = function (now) {
   if (!now && t - HS.wAt < H.wGap) return Promise.resolve(false);
   HS.wAt = t;
   var ok = function () { HS.wSig = sig; HS.werr = ''; return true; }, bad = function (e) { HS.werr = denied(e) ? 'denied' : 'later'; return false; };
-  if (HS.plain) return B.put(plainDoc(doc)).then(ok, bad);
-  return B.put(doc).then(ok, function (e) {      // 5.2.0: 새 칸(pt · r[].m)을 저장소가 받지 않으면 예전 모양으로 한 번 더 (그 저장소에서는 점수가 이 기기에만 남는다)
+  var put = function (d) { try { return Promise.resolve(B.put(d)); } catch (e) { return Promise.reject(e && e.code ? e : { code: 'invalid-argument' }); } };
+  if (HS.plain) return put(plainDoc(doc)).then(ok, bad);
+  return put(doc).then(ok, function (e) {      // 5.2.0: 새 칸(pt · r[].m)을 저장소가 받지 않으면 예전 모양으로 한 번 더 (그 저장소에서는 점수가 이 기기에만 남는다)
     if (!denied(e)) return bad(e);
-    return B.put(plainDoc(doc)).then(function () { HS.plain = 1; return ok(); }, bad);
+    return put(plainDoc(doc)).then(function () { HS.plain = 1; return ok(); }, bad);
   });
 };
 // 읽기: 전당 문서들을 한 번에 (최근 것부터). cb(줄들)
@@ -350,7 +352,7 @@ function forfeit() {
   var s = sv(), b = s && box(s, false); if (!b || !b.pd || LIVE) return null;
   var pd = b.pd, mine = myRow(s);
   if (!mine) { delete b.pd; persist(); return null; }
-  var can = { off: true, rev: !!pd.k, mine: { pow: +pd.p || mine.pow, tier: mine.tier }, them: { pow: +pd.q || 0 }, tp: int(pd.tp, 0, 9999, H.pt0), n: clean(pd.n, 12), cn: clean(pd.cn, 12) };
+  var can = { off: true, rev: !!pd.k, live: pd.lv ? 1 : 0, mine: { pow: +pd.p || mine.pow, tier: mine.tier }, them: { pow: +pd.q || 0 }, tp: int(pd.tp, 0, 9999, H.pt0), n: clean(pd.n, 12), cn: clean(pd.cn, 12) };
   var out = settle(s, pd.id, can, { win: false, ff: 1 }, pd.k || null, +pd.at || Date.now());
   HS.ff = 1;
   return out;
@@ -364,7 +366,7 @@ DS.hallQuick = function (id, revKey, seed) {
 };
 // 화면으로 한 판: 도전장 → 연무장 결투 → 결과
 DS.hallChallenge = function (id, revKey) {
-  if (LIVE || (typeof document !== 'undefined' && document.querySelector('#app .ov.hllov:not(.ghost)'))) return null;      // 도전장이나 결투가 이미 떠 있다 (두 번 누름)
+  if (LIVE || (DS.liveState && DS.liveState()) || (typeof document !== 'undefined' && document.querySelector('#app .ov.hllov:not(.ghost)'))) return null;      // 도전장이나 결투가 이미 떠 있다 (두 번 누름) · 실시간 결투를 청하거나 하는 중
   forfeit();
   var s = sv(), can = DS.hallCan(s, id, revKey); if (!can.ok) { A('deny'); U().toast(can.why); return null; }
   var why = DS.arenaCan ? DS.arenaCan() : null; if (why) { A('deny'); U().toast(why); return null; }
@@ -640,7 +642,7 @@ DS.hallLive = {
     var powOK = mine.pow <= 0 || peer.row.pow >= mine.pow * H.range, inRange = powOK || peer.pt >= b.pt + H.up, left = Math.max(0, H.daily - dayCount(b, peer.id));
     return { ok: true, off: inRange && left > 0, rev: false, live: 1, left: left, mine: mine, them: peer.row, tp: peer.pt, pw: powOK ? dl.win : Math.min(dl.win, H.weakWin), pl: dl.lose, n: peer.fam, cn: peer.row.name };
   },
-  start: function (peer, can) { var b = box(sv(), true); LIVE = 1; if (can.off) { b.pd = { id: peer.id, k: '', at: Date.now(), tp: can.tp, p: Math.round(can.mine.pow), q: Math.round(can.them.pow), n: peer.fam, cn: peer.row.name }; persist(); } },
+  start: function (peer, can) { var b = box(sv(), true); LIVE = 1; if (can.off) { b.pd = { id: peer.id, k: '', at: Date.now(), tp: can.tp, p: Math.round(can.mine.pow), q: Math.round(can.them.pow), n: peer.fam, cn: peer.row.name, lv: 1 }; persist(); } },
   settle: function (peer, can, win) { LIVE = 0; return settle(sv(), peer.id, can, { win: !!win }, null); },
   abort: function () { LIVE = 0; var b = box(sv(), false); if (b && b.pd) { delete b.pd; persist(); } },
   done: function (last) { LIVE = 0; if (DS.hallRedraw) DS.hallRedraw(); gifts(last); },

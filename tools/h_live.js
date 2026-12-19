@@ -46,12 +46,18 @@ function play(o) {
   A(G.bad === 'desync' || H.bad === 'desync', 'a fight that differs on one machine is caught (' + (G.bad || H.bad) + ')'); }
 // ④ 방장이 손님의 명령을 지어내면 손님이 알아챈다 · 지나간 틱의 명령도
 { const Dh = duel('inf', 'mag', 41), Dg = duel('inf', 'mag', 41), G = DS.liveCore('guest', Dg, 6);
-  G.take({ h: 3, ga: 0, c: [[1, 9, 1, 'a', 1, 0, 5]], x: [] }, 100); A(G.bad === 'forge', 'a command for my side that I never sent is refused (' + G.bad + ')');
-  const G2 = DS.liveCore('guest', duel('inf', 'mag', 41), 6); G2.take({ h: 10, ga: 0, c: [], x: [] }, 100); for (let i = 0; i < 12; i++) G2.step(); G2.take({ h: 12, ga: 0, c: [[1, 4, 0, 'u', 0, 0, 0]], x: [] }, 200); A(G2.bad === 'late', 'a command dated before now is refused (' + G2.bad + ')'); }
+  G.take({ h: 3, ga: 0, c: ['1,9,1,a,1,0,5'], x: [] }, 100); A(G.bad === 'forge', 'a command for my side that I never sent is refused (' + G.bad + ')');
+  const G2 = DS.liveCore('guest', duel('inf', 'mag', 41), 6); G2.take({ h: 10, ga: 0, c: [], x: [] }, 100); for (let i = 0; i < 12; i++) G2.step(); G2.take({ h: 12, ga: 0, c: ['1,4,0,u,0,0,0'], x: [] }, 200); A(G2.bad === 'late', 'a command dated before now is refused (' + G2.bad + ')'); }
 // ⑤ 손님은 방장이 알려 준 데까지만 간다 · 소식이 끊기면 혼자 끝낸다
 { const Dg = duel('inf', 'mag', 51), G = DS.liveCore('guest', Dg, 6); G.take({ h: 20, ga: 0, c: [], x: [] }, 1); for (let t = 1; t < 5000; t += 16) G.pump(t);
   A(G.tick === 26 && !Dg.done, 'the guest stops at the last tick the host vouched for (h 20 + 6 → ' + G.tick + ')');
   G.goSolo(); let t = 5000; G.t0 = t - G.tick * 50; for (; t < 400000 && !Dg.done; t += 16) G.pump(t);
   A(Dg.done && !!Dg.win, 'after the line goes dead the guest finishes alone (' + Dg.win + ' ' + Dg.how + ')'); }
+// ⑥ 통로에 싣는 모양: 배열 속의 배열 · undefined 가 없다 (웹 저장소가 받지 않는다) · 이상한 이름의 명령은 버린다
+{ const D = duel('inf', 'mag', 61), H = DS.liveCore('host', D, 6); H.t0 = 0; H.input('k', 1, 0); H.input('m', 3, 4); for (let t = 0; t < 3000; t += 50) H.pump(t);
+  const o = H.out(), flat = v => Array.isArray(v) ? v.every(x => !Array.isArray(x) && x !== undefined && (typeof x !== 'object' || x === null)) : true;
+  A(flat(o.c) && flat(o.x) && o.c.length === 2 && typeof o.c[0] === 'string' && o.x.length > 0 && typeof o.x[0] === 'string' && JSON.stringify(o).indexOf('undefined') < 0, 'what goes on the line has no array inside an array: ' + JSON.stringify(o).slice(0, 90));
+  A(!H.input('constructor', 0, 0) && !H.input('__proto__', 0, 0) && !H.input(['k'], 0, 0), 'odd command names are refused');
+  let n = 0; for (let i = 0; i < 60; i++) if (H.input('m', 2, 2)) n++; A(n <= 40 && H.out().c.length <= 40, 'the host stops taking commands once 40 are waiting for the other side (' + n + ')'); }
 console.log(fail ? 'FAILED ' + fail : 'ALL OK');
 process.exit(fail ? 1 : 0);

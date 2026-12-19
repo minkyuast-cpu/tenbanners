@@ -65,7 +65,7 @@ DS.ZONES = {
     gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.5, fy: 0.2, icon: 'portal' }],
     terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 },
   // 5.3.0 지도 밖: 끝의 땅 너머의 고난이도 들판 둘 (시나리오 입구가 없다 — 사냥과 필드 보스만). more = 무리마다 한 마리 더
-  beyond: { name: '지도 밖 설원', theme: 'snow', w: 84, h: 76, seed: 151, L: [98, 106], more: 1, mobs: ['frostWisp', 'iceThorn', 'banshee', 'shade', 'darkKnight', 'gargoyle', 'iceGolem', 'ashGiant'],
+  beyond: { name: '지도 밖 설원', theme: 'snow', w: 80, h: 72, seed: 151, L: [98, 106], more: 1, mobs: ['frostWisp', 'iceThorn', 'banshee', 'shade', 'darkKnight', 'gargoyle', 'iceGolem', 'ashGiant'],
     exits: [{ side: 'E', at: 0.5, to: 'end' }, { side: 'W', at: 0.4, to: 'starfall', tier: 11 }], gates: [],
     terr: { forest: 0.74, hill: 0.64, water: 0.82, mount: 0.74 } },
   starfall: { name: '별무덤', theme: 'moon', w: 80, h: 72, seed: 167, L: [106, 116], more: 1, mobs: ['shade', 'cultist', 'spireEye', 'demon', 'hellhound', 'darkKnight', 'golem', 'ashGiant'],
@@ -169,6 +169,7 @@ function buildField(id, Z) {
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
   var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
+  if (pois.length < 2) far = Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(별무덤)은 가장 먼 구석까지를 잰다 (예전: 모든 무리가 최고 레벨 · 한 종류)
   while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;

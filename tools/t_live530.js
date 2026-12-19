@@ -54,7 +54,7 @@ module.exports = async function (page, shot, L) {
   A(!c[0].on && !c[1].on && !c[0].st && !c[1].st, 'both are back out with no session left');
 
   // ③ 나가면 진다: B 가 청하고, 싸우는 중에 B 가 창을 닫는다
-  await L.sleep(1800);
+  await L.sleep(1800); await both(() => DS.liveReset());
   const pt0 = await both(() => DS.G.save.hall.pt);
   await ev(1, () => DS.liveAsk('uLiveA001'));
   A(await until(0, () => !!document.querySelector('#app .ov.lvov [data-lv="yes"]'), 5000), 'B asks, A is asked');
@@ -68,6 +68,7 @@ module.exports = async function (page, shot, L) {
   await ev(0, () => { const b = document.querySelector('.ar-res [data-ar="x"]'); if (b) b.click(); }); await L.sleep(1900);
 
   // ④ 두 기기의 싸움이 어긋나면 무효
+  await both(() => DS.liveReset());
   const pt1 = await both(() => DS.G.save.hall.pt);
   await ev(0, () => DS.liveAsk('uLiveB002'));
   A(await until(1, () => !!document.querySelector('#app .ov.lvov [data-lv="yes"]'), 5000), 'third fight: asked');
