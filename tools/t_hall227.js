@@ -10,10 +10,11 @@ module.exports = async function (page, shot, L) {
   // 가짜 저장소 (나 + 친구 셋은 등록 뒤에 채운다)
   await ev(() => { DS.hallMock({ me: 'uMe00001', docs: {} }); });
   // ── 마을 일 줄 · 빈 전당 ──
+  let c2 = null;
   let c = await ev(() => { var s = DS.G.save; return { rows: DS.ltTownRows(function (k, ic, t, sub) { return '[' + k + ':' + t + ']'; }, s), cands: DS.hallCands(s).map(function (x) { return x.key + ':' + x.tier; }), code: DS.hallCode('uMe00001') }; });
   A(/\[hall:전설의 전당\]/.test(c.rows), 'the town list has a 전설의 전당 row ' + c.rows.slice(-60));
   A(c.cands.length >= 1 && /^h:/.test(c.cands[0]) && /^[A-HJ-NP-Z2-9]{6}$/.test(c.code), 'the lord can be inducted and my friend code is 6 clear letters ' + JSON.stringify(c));
-  await ev(() => { DS.ui.closeAll(); DS.hallOpen(); }); await sleep(500);
+  await ev(() => { DS.ui.closeAll(); DS.hallOpen('fr'); }); await sleep(500);
   c = await ev(() => { var o = document.querySelector('#app .ov.hallov'); return { has: !!o, empty: !!(o && o.querySelector('.hlempty [data-hl="pick"]')), code: o ? (o.querySelector('.hlc') || {}).textContent : '', inp: !!(o && o.querySelector('#hlCode')), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('empty');
   A(c.has && c.empty && c.code === await ev(() => DS.hallCode('uMe00001')) && c.inp && c.sw <= c.vw, 'the hall opens with an empty statue spot, my code and a code box ' + JSON.stringify(c));
@@ -35,18 +36,19 @@ module.exports = async function (page, shot, L) {
   A(c.c && c.ck === 'h' && c.k === 'lord' && c.pow > 0 && c.ra && gold0 - c.gold === 1000 * tier, 'induction freezes the lord and takes tier × 1000 gold (' + (gold0 - c.gold) + ' for tier ' + tier + ')');
   A(c.fit && c.sw <= c.vw, 'the 등록 연출 fits 390px');
   await page.click('#app .ov.hlcov [data-close]'); await sleep(300);
-  // 다시 올리기는 7일 뒤
+  // 5.2.0: 다시 올리기에 기다림이 없다 (예전: 7일 뒤)
   c = await ev(() => { var s = DS.G.save, r = DS.hallInduct(s, 'h'); return { ok: r.ok, why: r.why, gold: s.gold, btn: (document.querySelector('#app .ov.hallov [data-hl="pick"]') || {}).disabled }; });
-  A(!c.ok && /일/.test(c.why) && c.btn === true, 're-induction waits 7 days (button off, nothing charged) ' + JSON.stringify(c));
+  A(c.ok && c.btn === false, '5.2.0: re-induction has no waiting time (button on, works right away) ' + JSON.stringify(c));
   // 올린 문서
   c = await ev(() => { var M = DS.hallMock(Object.assign({}, { me: 'uMe00001', docs: {} })); return DS.hallPublish(true).then(function (ok) { var d = M.docs.uMe00001; return { ok: ok, v: d && d.v, fc: d && d.fc, c: !!(d && d.c), lk: d && d.c && d.c.lk, nested: JSON.stringify(d).indexOf('[[') >= 0, row: !!DS.hallRow('uMe00001', d) }; }); });
   A(c.ok && c.v === 1 && c.fc === await ev(() => DS.hallCode('uMe00001')) && c.c && !c.nested && c.row, 'my hall doc is written (no nested lists for Firestore) and reads back as a clean row ' + JSON.stringify(c));
   // ── 친구 셋: 비슷한 놈 · 훨씬 센 놈 · 챔프 없는 놈 ──
   await ev(() => {
     var M = DS.hallMock({ me: 'uMe00001', docs: {} }), b = DS.G.save.hall, now = Date.now();
-    var mk = function (nm, cn, dL) { var c = JSON.parse(JSON.stringify(b.c)); c.name = cn; c.L = Math.max(1, c.L + dL); if (dL) ['hp', 'atk', 'mag', 'def', 'res'].forEach(function (k) { c[k] = Math.round(c[k] * 3); }); delete c.lk; return { v: 1, fc: '', name: nm, house: '', c: c, dr: [0, 0], wl: [0, 0], r: [], at: now - 1000 }; };
+    var mk = function (nm, cn, dL) { var c = JSON.parse(JSON.stringify(b.c)); c.name = cn; c.L = Math.max(1, c.L + dL); if (dL) ['hp', 'atk', 'mag', 'def', 'res'].concat(dL < 0 ? ['pow'] : []).forEach(function (k) { c[k] = Math.round(c[k] * (dL < 0 ? 0.3 : 3)); }); delete c.lk; return { v: 1, fc: '', name: nm, house: '', c: c, dr: [0, 0], wl: [0, 0], r: [], at: now - 1000 }; };
     M.docs.uFr00001 = mk('박친구', '돌쇠', 0); M.docs.uFr00001.fc = DS.hallCode('uFr00001');
-    M.docs.uFr00002 = mk('최강자', '천하무적', 45); M.docs.uFr00002.fc = DS.hallCode('uFr00002');
+    M.docs.uFr00002 = mk('최약자', '허수아비', -1); M.docs.uFr00002.fc = DS.hallCode('uFr00002');
+    M.docs.uFr00004 = mk('최강자', '천하무적', 45); M.docs.uFr00004.fc = DS.hallCode('uFr00004');
     M.docs.uFr00003 = { v: 1, fc: DS.hallCode('uFr00003'), name: '이빈손', house: '', c: null, dr: [0, 0], wl: [0, 0], r: [], at: now - 2000 };
     M.docs.uBad = { v: 2, junk: true };
   });
@@ -57,9 +59,11 @@ module.exports = async function (page, shot, L) {
   A(/^no:/.test(c.bad) && /^no:/.test(c.me) && /^no:/.test(c.none) && /^ok:/.test(c.f1) && /^no:/.test(c.dup) && /^ok:/.test(c.f2) && /^ok:/.test(c.f3) && c.fr.join() === 'uFr00001,uFr00002,uFr00003', 'friend codes: bad, my own, unknown and repeat are refused with a reason; lower case works ' + JSON.stringify(c));
   c = await ev(() => { var s = DS.G.save, a = DS.hallCan(s, 'uFr00001'), b = DS.hallCan(s, 'uFr00002'), e = DS.hallCan(s, 'uFr00003'); return { a: [a.ok, a.off, a.left, Math.round(a.mine.pow), Math.round(a.them.pow)], b: [b.ok, b.off, Math.round(b.them.pow)], bw: b.why, e: [e.ok, e.why] }; });
   A(c.a[0] && c.a[1] && c.a[2] === 3, 'a friend near my power is an official duel with 3 tries today ' + JSON.stringify(c.a));
-  A(c.b[0] && !c.b[1] && c.a[3] / c.b[2] < 0.8 && c.bw.length > 4, 'a friend far stronger (under 80%) is practice only, not recorded ' + JSON.stringify(c));
+  A(c.b[0] && !c.b[1] && c.b[2] / c.a[3] < 0.8 && c.bw.length > 4, '5.2.0: a champ far weaker than mine (under 80%) is practice only, not recorded ' + JSON.stringify(c));
+  c2 = await ev(() => { var s = DS.G.save, x = DS.hallCan(s, 'uFr00004'); return [x.ok, x.off, Math.round(x.them.pow), Math.round(x.mine.pow), x.pw, x.pl]; });
+  A(c2[0] && c2[1] && c2[2] > c2[3] && c2[4] >= 1, '5.2.0: a far stronger champ is always an official duel, friend or not ' + JSON.stringify(c2));
   A(!c.e[0] && c.e[1].length > 2, 'a friend with no champ cannot be fought ' + JSON.stringify(c.e));
-  await ev(() => { DS.ui.closeAll(); DS.hallOpen(); }); await sleep(600);
+  await ev(() => { DS.ui.closeAll(); DS.hallOpen('fr'); }); await sleep(600);
   c = await ev(() => { var o = document.querySelector('#app .ov.hallov'), rows = o ? [].slice.call(o.querySelectorAll('.hlfr .hlrow')) : [];
     return { n: rows.length, tags: rows.map(function (r) { var t = r.querySelector('.hltag'); return t ? t.className.replace('hltag ', '') : '-'; }), fight: rows.map(function (r) { return !!r.querySelector('[data-hl="fight"]'); }), statue: !!(o && o.querySelector('.hlst .hlnm')), sw: document.documentElement.scrollWidth, vw: innerWidth,
       over: rows.some(function (r) { var b = r.getBoundingClientRect(); return b.right > innerWidth + .5; }) }; });
@@ -80,10 +84,10 @@ module.exports = async function (page, shot, L) {
     var M = DS.hallMock({ me: 'uMe00001', docs: {} });
     // 친구 문서들을 다시 (위의 mock 을 새로 만들었으니)
     var b = DS.G.save.hall, now = Date.now();
-    var mk = function (nm, cn, dL, fc) { var c = JSON.parse(JSON.stringify(b.c)); c.name = cn; c.L = Math.max(1, c.L + dL); if (dL) ['hp', 'atk', 'mag', 'def', 'res'].forEach(function (k) { c[k] = Math.round(c[k] * 3); }); delete c.lk; return { v: 1, fc: fc, name: nm, house: '', c: c, dr: [0, 0], wl: [0, 0], r: [], at: now - 1000 }; };
+    var mk = function (nm, cn, dL, fc) { var c = JSON.parse(JSON.stringify(b.c)); c.name = cn; c.L = Math.max(1, c.L + dL); if (dL) ['hp', 'atk', 'mag', 'def', 'res'].concat(dL < 0 ? ['pow'] : []).forEach(function (k) { c[k] = Math.round(c[k] * (dL < 0 ? 0.3 : 3)); }); delete c.lk; return { v: 1, fc: fc, name: nm, house: '', c: c, dr: [0, 0], wl: [0, 0], r: [], at: now - 1000 }; };
     M.docs.uFr00001 = mk('박친구', '돌쇠', 0, DS.hallCode('uFr00001'));
     M.docs.uFr00001.r = [{ t: 'uMe00001', at: now - 5000, w: 1, p: 100, q: 100 }, { t: 'uMe00001', at: now - 9000, w: 0, p: 100, q: 100 }, { t: 'uSomeone', at: now - 4000, w: 1, p: 1, q: 1 }];
-    M.docs.uFr00002 = mk('최강자', '천하무적', 45, DS.hallCode('uFr00002'));
+    M.docs.uFr00002 = mk('최약자', '허수아비', -1, DS.hallCode('uFr00002'));
     var dw0 = b.dw, dl0 = b.dl;
     DS.hallRefresh(function () { res({ lg: b.lg.filter(function (g) { return g.d; }).map(function (g) { return g.w + ':' + g.nw; }), dw: b.dw - dw0, dl: b.dl - dl0, fresh: DS.HALL_STATE.fresh }); }, true);
   }));

@@ -1379,24 +1379,26 @@ DS.openGate = function (s, lock) {
 
 // ───────── 2.18.1 바닥 없는 갱도: 입장 창 · 한 판의 결과 창 ─────────
 // 입장 창: 최고 층 · 규칙 세 줄 · 1층 권장 · 출전 줄 · 「입장」. 층은 고르지 않는다 (늘 1층부터 이어서 내려간다, game.js 의 G.pitRun)
-function pitGo() {      // 입장 (1층부터). 1층 벽 글은 처음 한 번만
-  var sv = G.save, sc = DS.pit(1), skip = !sc.intro || !!sv.seen.pit1;
-  sv.pitN = (sv.pitN || 0) + 1; if (sc.intro) sv.seen.pit1 = 1;
-  story(skip ? null : sc.intro, function () { takeSnap(sc); DS.pitRunStart(1); }, sc.name);
+function pitGo(from) {      // 입장: 1층부터, 또는 지난번에 멈춘 층부터 (5.2.0). 1층 벽 글은 처음 한 번만
+  var sv = G.save, f = from > 1 ? DS.pitFloor(Math.min(from, (+sv.pitBest || 0) + 1)) : 1, sc = DS.pit(f), skip = f > 1 || !sc.intro || !!sv.seen.pit1;
+  sv.pitN = (sv.pitN || 0) + 1; if (f === 1 && sc.intro) sv.seen.pit1 = 1;
+  story(skip ? null : sc.intro, function () { takeSnap(sc); DS.pitRunStart(f); }, sc.name);
 }
+// 이어서 내려갈 수 있는 층 (없으면 0): 지난 판이 멈춘 층. 깬 적 없는 층보다 깊이는 못 간다
+DS.pitFrom = function (sv) { var f = Math.round(+(sv && sv.pitFrom) || 0); return f > 1 ? Math.min(f, (+sv.pitBest || 0) + 1) : 0; };
 DS.pitGo = pitGo;
-DS.PIT_RULES = ['1층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
+DS.PIT_RULES = ['1층부터, 또는 지난번에 멈춘 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
     '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>다섯 층마다 다른 굴. 바닥은 없다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
     '<ul class="pitrule" hidden>' + DS.PIT_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
     (DS.caveStrip ? DS.caveStrip(best) : '') + '<div class="pitso"></div><dl class="facts pitf"></dl>' + (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
-    '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + '>입장</button></div>');
+    '</div><div class="sfoot two' + (DS.pitFrom(sv) ? ' pit3' : '') + '"><button class="btn" data-close>닫기</button>' + (DS.pitFrom(sv) ? '<button class="btn" id="goPit1"' + (lock ? ' disabled' : '') + '>1층부터</button><button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + ' data-from="' + DS.pitFrom(sv) + '">' + DS.pitFrom(sv) + '층부터</button>' : '<button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + '>입장</button>') + '</div>');
   function draw() {
-    var sc = DS.pit(1), pl = DS.partyL(sv), tg = DS.recTag(sv, sc), hp = partyHp();
+    var pf = DS.pitFrom(sv), sc = DS.pit(pf || 1), pl = DS.partyL(sv), tg = DS.recTag(sv, sc), hp = partyHp();
     o.querySelector('.pitso').innerHTML = sortieBar(sv, 'gate');      // 2.2.8
-    o.querySelector('.pitf').innerHTML = '<dt>시작</dt><dd>1층, ' + esc(DS.recText(sc)) + '</dd>' +
+    o.querySelector('.pitf').innerHTML = (pf ? '<dt>이어하기</dt><dd>' + pf + '층, ' + esc(sc.caveN || '') + ', ' + esc(DS.recText(sc)) + '</dd><dt>처음부터</dt><dd>1층, ' + esc(DS.recText(DS.pit(1))) + '</dd>' : '<dt>시작</dt><dd>1층, ' + esc(DS.recText(sc)) + '</dd>') +
       '<dt>우리 부대</dt><dd class="' + tg.cls + '">' + DS.partySpecs(sv).length + '명, 평균 ' + lv(pl) + (tg.tag ? ' <i class="tagw ' + tg.tc + '">' + esc(tg.tag) + '</i>' : '') + '</dd>' +
       '<dt>보상</dt><dd>층마다 골드와 적 경험치, 처음 깬 층은 골드 한 번 더' + (DS.PIT.ticketEvery ? ', ' + DS.PIT.ticketEvery + '층마다 처음 깨면 모집권' : '') + '</dd>' +
       (hp < 0.6 ? '<dt></dt><dd class="warn">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</dd>' : '');
@@ -1409,7 +1411,8 @@ DS.openPit = function (lock) {
     if (e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩
     if (e.target.closest('[data-sohall]')) { var mo = hallFromSlot(); if (mo) mo.onclose = function () { if (o.isConnected) { draw(); U.hydrate(o); } }; return; }
   });
-  o.querySelector('#goPit').addEventListener('click', function () { if (lock) return; A('ok'); o.close(); pitGo(); });
+  o.querySelector('#goPit').addEventListener('click', function () { if (lock) return; A('ok'); var from = +this.dataset.from || 1; o.close(); pitGo(from); });
+  var g1 = o.querySelector('#goPit1'); if (g1) g1.addEventListener('click', function () { if (lock) return; A('ok'); o.close(); pitGo(1); });
   return o;
 };
 // 한 판의 결과 창: 깬 층 · 최고 기록(새 기록) · 얻은 것(골드 · 모집권 · 전리품) · 경험치 판 (입장 때부터) · 쓰러졌다 돌아온 이. 닫으면 cb (들어간 자리로)

@@ -911,6 +911,7 @@ function pitEnd(why) {
   if (!run.rest) { pitBank(run); pitLin(false); }      // 싸우던 층: 거기까지 얻은 경험치 · 골드 · 전리품은 남는다 (층은 깬 것으로 세지 않는다)
   run.gold = Math.max(0, (+sv.gold || 0) - run.g0); run.tickets = Math.max(0, (+sv.tickets || 0) - run.tk0);
   run.best = +sv.pitBest || 0; run.rec = run.best > run.best0;
+  sv.pitFrom = Math.max(1, Math.min(run.best + 1, run.top ? run.top + 1 : run.f0 || 1));      // 5.2.0: 다음에는 여기(멈춘 층 = 마지막으로 깬 층의 다음)부터 이어서 내려갈 수 있다
   DS.Audio.bgm(null);
   if (why === 'wipe') { A('lose'); setTimeout(function () { if (G.pitRun === run) { vban('lose', '모두 쓰러졌다', '이번 갱도는 여기까지', 1100); A('slam'); } }, 380); }
   else A('cancel');

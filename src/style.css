@@ -8170,3 +8170,22 @@ html.lux body #app#app .ov:not(.story) .sh h3::before { border-top-color: transp
 .pitw .cavestrip li span { font-size: 10.5px; line-height: 14px; color: var(--mute); white-space: nowrap; min-height: 14px; }
 .pitw .cavestrip li.off { opacity: .6; }
 .pitres .pitcaves { margin: 0 0 4px; text-align: center; font-size: var(--fs-s); color: var(--mute); overflow-wrap: anywhere; }
+
+/* ── 5.2.0 갱도 이어하기: 입장 창 아래 단추 셋 (닫기 · 1층부터 · N층부터) ── */
+.sheet > .sfoot.two.pit3 { grid-template-columns: auto 1fr 1.4fr; }
+
+/* ── 5.2.0 열린 전당: 탭 · 패 딱지 · 점수 줄 · 순위 번호 ── */
+html body #app#app .hltabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 14px 0 8px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+html body #app#app .hltabs button { position: relative; min-height: 36px; border: 0; border-radius: 8px; background: none; color: var(--mute); font: 600 13px/18px var(--f-ui); cursor: pointer; }
+html body #app#app .hltabs button.on { background: rgba(201, 169, 106, .18); color: var(--bone); box-shadow: inset 0 0 0 1px rgba(201, 169, 106, .5); }
+html body #app#app .hldot { position: absolute; top: 3px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d8475a; color: #fff; font: 600 10.5px/16px var(--f-ui); font-style: normal; }
+html body #app#app .hlbd { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #9a96a6) 70%, transparent); color: var(--c, #9a96a6); font: 600 10.5px/15px var(--f-ui); font-style: normal; white-space: nowrap; }
+html body #app#app .hlpt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; color: var(--bone); }
+html body #app#app .hlpt small { font-size: 11.5px; color: var(--mute); }
+html body #app#app .hlrow.me { border-color: rgba(201, 169, 106, .6); background: rgba(201, 169, 106, .08); }
+html body #app#app .hlrank .hlrow { grid-template-columns: 22px 44px minmax(0, 1fr) auto; }
+html body #app#app .hlno { font-style: normal; text-align: center; color: var(--mute); font: 600 13px/18px var(--f-ui); }
+html body #app#app .hlrank .hlrow:nth-child(-n+3) .hlno { color: #f6cf57; }
+html body #app#app .hlcode small { color: var(--mute); font-size: 12px; }
+html body #app#app .hlstake { margin: 2px 0 0; text-align: center; font-size: 12.5px; color: #ffd27a; }
+html body #app#app .hlletter .hlstake { color: #7a4a1a; font-weight: 600; }
