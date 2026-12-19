@@ -8197,3 +8197,28 @@ html body #app#app .fld input.bad { border-color: #c4473c; box-shadow: 0 0 0 1px
 html body #app#app .hlretry .btn { margin-left: 6px; }
 html body #app#app .hlrow .hlfam { font-style: normal; font-weight: 500; font-size: .88em; color: var(--mute); }
 html body #app#app .hlletter .hlpaper .hlside small { color: #5a4526; opacity: 1; }
+
+/* 5.3.0 실시간 결투 */
+html body #app#app .hlact { display: grid; gap: 4px; justify-items: stretch; align-content: center; }
+html body #app#app .hlact .lvb { border-color: rgba(120, 190, 255, .55); color: #cfe6ff; }
+html body #app#app .hlact .lvb.on { box-shadow: 0 0 0 1px rgba(120, 220, 150, .7); }
+html body #app#app .hlact .lvb.on::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #7ddc8f; vertical-align: 1px; }
+html body #app#app .lvask { display: grid; gap: 10px; text-align: center; }
+html body #app#app .lvask .lvwait { color: var(--mute); font-size: 13px; }
+html body #app#app .lvask .lvwait b { color: var(--gold, #f6cf57); font-size: 16px; margin-left: 4px; }
+html body #app#app .lvask .lvdot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #7ddc8f; animation: lvPulse 1s ease-in-out infinite; }
+html body #app#app .lvask .lvrule { padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; background: rgba(240, 182, 74, .12); border: 1px solid rgba(240, 182, 74, .35); }
+html body #app#app .lvask .lvrule.pr { background: rgba(255, 255, 255, .05); border-color: var(--line); color: var(--mute); }
+@keyframes lvPulse { 50% { opacity: .35; } }
+html body #app#app .ar-ctl.lv { display: block; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 5px; }
+html body #app#app .ar-ctl.lv .lvk { min-width: 0; min-height: 50px; padding: 4px 2px; display: grid; gap: 1px; align-content: center; justify-items: center; }
+html body #app#app .ar-ctl.lv .lvk b { font-size: 12px; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #app#app .ar-ctl.lv .lvk small { font-size: 10.5px; color: var(--mute); }
+html body #app#app .ar-ctl.lv .lvk.on { border-color: #f6cf57; box-shadow: 0 0 0 1px #f6cf57 inset; }
+html body #app#app .ar-ctl.lv .lvk.dim { opacity: .5; }
+html body #app#app .ar-ctl.lv .lvk.lvu.full { border-color: #ff9a5e; box-shadow: 0 0 10px rgba(255, 154, 94, .5); }
+html body #app#app .ar-ctl.lv .lvk.lva.on b { color: #9fe08a; }
+html body #app#app .ar-hp .lvme { font-style: normal; font-size: 10px; padding: 1px 5px; margin-left: 3px; border-radius: 99px; background: #f6cf57; color: #1c1408; vertical-align: 1px; }
+html body #app#app .ar-ctl.lv .lvk.lvq b { color: #ffb0a6; }
+html body #app#app .ar-ctl.lv .lvk.lvq.on { border-color: #ff8a7a; box-shadow: 0 0 0 1px #ff8a7a inset; }
