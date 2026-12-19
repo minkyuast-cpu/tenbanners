@@ -77,7 +77,7 @@ module.exports = async function (page, shot, L) {
     return o;
   });
   A(m0.n === m0.all && m0.th === m0.n && m0.img === m0.n && m0.txt, 'every zone cell has its swatch, picture layer and name ' + JSON.stringify({ n: m0.n, th: m0.th, img: m0.img }));
-  A(m0.towns >= 2 && m0.pins === m0.towns, 'towns carry a pin (' + m0.pins + ')');
+  A(m0.towns >= 1 && m0.pins === m0.towns, 'towns carry a pin (' + m0.pins + ')');
   A(m0.baked === 1 && /^url\("data:image\/jpeg/.test(m0.hereBg) && m0.card, 'only the zone we stand in is baked at once, and the card shows the ground around the party ' + JSON.stringify({ baked: m0.baked, queue: m0.queue, bg: m0.hereBg }));
   A(m0.queue >= 2, 'the other visited zones wait for idle slices (' + m0.queue + ')');
   A(m0.jump.some(x => /^field:이 들판/.test(x)) && m0.jump.some(x => /^scn:/.test(x)) && m0.left > 0 && m0.hereTag === '여기', 'jump chips, remaining counts and the here tag are still there ' + JSON.stringify(m0.jump) + ' left ' + m0.left);

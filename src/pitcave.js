@@ -156,26 +156,53 @@ DS.pit = function (f, seed) {
   if (DS.pitForce && k >= 1 && k <= 3) tk = DS.pitForce.trait || null;      // 시험 · 재기: 성질을 하나로 못 박는다 ('' 이면 없음)
   var T = tk && TR[tk];
   if (T) { s.trait = tk; if (T.size) s.sizeAdd = T.size; if (T.goldK) s.goldK = T.goldK; }
+  var wl = DS.pitWi(s.pit, sd); if (wl.length) s.wi = wl;      // 5.3.0: 굴의 넷째 층에는 위인이 길을 막는다
   return s;
 };
+// ───────── 5.3.0 갱도의 위인: 굴마다 넷째 층(주인 바로 앞)에 위인이 선다. 깊을수록 여럿 (9층 하나 · 29층 둘 · 49층 셋 · 69층 넷) ─────────
+//   영웅관의 위인과 같은 사람 · 같은 필살기. 여기서는 적이다: 그 병과 가주의 몸에 체력 hp 배 · 공격 atk 배, 그 층의 힘 배율(DS.pitK)을 한 번 더 곱한다.
+//   재어 본 값 (tools/calib.js pit · 봇의 끝판 부대 셋을 레벨 100 으로, 아홉 판씩): 28층(위인 없음) 9승 · 29층(위인 둘) 9승에 0.9명 쓰러짐 / 38층(없음) 5승 · 39층(둘) 3승.
+//   처음 값(체력 9 · 공격 1.25 · 층 배율 그대로)은 39층에서 8초 만에 전멸이라 내렸다 (PITWI=hp,atk,kp 로 바꿔 가며 잰다)
+//   누가 나오는지는 씨앗으로 정한다 (아직 못 깬 층은 저장마다 정해져 있다 — 나갔다 들어와 바꿀 수 없다). 쓰러뜨리면 경험치 · 골드를 크게 준다.
+DS.PIT_WI = { from: 9, steps: [[9, 1], [29, 2], [49, 3], [69, 4]], hp: 5, atk: 0.6, kp: 0.5, def: 1.1, exp: 5, gold: 8, uc: 50, sum: { hp: 0.12, atk: 0.5, life: 20 } };      // kp: 공격에 곱하는 층 배율의 지수 (1 = 그대로 · 0.5 = 제곱근)
+DS.pitWiN = function (f) { var W = DS.PIT_WI, A = DS.caveAt(f), n = 0; if (A.k !== 3 || f < W.from) return 0; W.steps.forEach(function (st) { if (f >= st[0]) n = st[1]; }); return n; };
+DS.pitWi = function (f, seed) {
+  var n = DS.pitWiN(f), L = DS.WI_LIST || [], out = []; if (!n || !L.length) return out;
+  var rnd = DS.rng((Math.imul((seed || 0) + 7, 2246822519) ^ Math.imul(f + 3, 3266489917)) >>> 0), i, g = 0; rnd(); rnd();
+  while (out.length < n && g++ < 60) { var w = L[Math.floor(rnd() * L.length) % L.length]; if (w && DS.CLASSES[w.cls] && out.indexOf(w.id) < 0) out.push(w.id); }
+  return out;
+};
+// 위인 한 사람을 적으로 세운다
+function wiFoe(id, s, at, n) {
+  var w = DS.WI && DS.WI[id], W = DS.PIT_WI, C = w && DS.CLASSES[w.cls]; if (!w || !C) return null;
+  var L = s.L, Lc = Math.min(100, L), ch = { id: 0, cls: w.cls, L: Lc }, st = DS.charStats(ch), K = DS.pitK(s.pit) * ((s.mobK || 1) > 1 ? Math.sqrt(s.mobK) : 1);
+  var ref = DS.enemySpec(s.mobs[0], L, { diff: s.diff || 1 });
+  return { id: 'pw' + n, side: 'enemy', role: 'cmd', type: 'wi_' + id, name: w.n, title: w.t, L: L, tier: DS.tierOfL(L), cls: w.cls, look: [w.cls, Math.min(10, DS.tierOfL(L))], wiShow: id, wiFoe: id, pitWi: 1, pitElite: 1,
+    hp: Math.round(st.hp * W.hp * K), mhp: Math.round(st.hp * W.hp * K), mp: st.mp, mmp: st.mp, atk: Math.round(st.atk * W.atk * Math.pow(K, W.kp)), mag: Math.round(st.mag * W.atk * Math.pow(K, W.kp)), def: Math.round(st.def * W.def), res: Math.round(st.res * W.def),
+    spd: st.spd, mv: C.mv, mt: C.mt, rng: st.rng.slice(), atkKind: C.atk, dtype: C.dtype, kind: C.kind, tags: (C.tags || []).slice(), basic: C.basic || 1, passive: C.passive, skills: DS.charSkills(ch).slice(),
+    drain: st.drain, crit: st.crit, ult: 'w_' + id, ultP: 1, ultR: 1, uc: W.uc, auto: true, grp: at.grp, x: at.x, y: at.y + 1 + (n >> 1), exp: Math.round((ref.exp || 0) * W.exp), gold: Math.round((ref.gold || 0) * W.gold), info: w.t };
+}
+
 function josa(w) { var c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가'); }
 var sg0 = DS.scnGold;
 if (sg0) DS.scnGold = function (s) { var g = sg0(s); return s && s.pit && s.goldK ? Math.round(g * s.goldK) : g; };
 // 싸움터를 지은 뒤: 성질이 유닛에 하는 일 (정예 · 금맥의 체력 · 섞여 드는 몬스터)
 var bs1 = DS.buildScenario;
 if (bs1) DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
-  var r = bs1(s, partyN, heroCls, forceDiff), T = s && s.pit && s.trait && TR[s.trait];
-  if (!T || !r || !r.units) return r;
+  var r = bs1(s, partyN, heroCls, forceDiff), T = (s && s.pit && s.trait && TR[s.trait]) || null, WL = (s && s.pit && s.wi) || [];
+  if ((!T && !WL.length) || !r || !r.units) return r;
   var seen = {}, posts = {};
   r.units.forEach(function (u) {
     if (u.side !== 'enemy') return;
     if (/^g\d/.test(u.grp || '')) { if (!posts[u.grp]) posts[u.grp] = u; }
+    if (!T) return;
     if (T.hp) { u.hp = u.mhp = Math.round(u.hp * T.hp); }
     if (T.elite && /^g\d/.test(u.grp || '') && !seen[u.grp]) {
       seen[u.grp] = 1; u.hp = u.mhp = Math.round(u.hp * T.elite.hp); u.atk = Math.round(u.atk * T.elite.atk); u.mag = Math.round(u.mag * T.elite.atk); u.gold = Math.round(u.gold * T.elite.gold); u.name = '정예 ' + u.name; u.pitElite = 1;
     }
   });
-  (T.add || []).forEach(function (type, n) {
+  WL.forEach(function (id, n) { var p = posts[['g1', 'g2', 'g0'][n % 3]] || posts.g0 || posts.g1 || posts.g2, u = p ? wiFoe(id, s, p, n) : null; if (u) r.units.push(u); });
+  ((T && T.add) || []).forEach(function (type, n) {
     var g = ['g1', 'g0', 'g2'][n % 3], p = posts[g] || posts.g0; if (!p || !EN[type]) return;
     var u = r.mk(type, { x: p.x, y: p.y + 1, grp: g, L: s.L }); u.gold = Math.round(u.gold * (DS.PIT_ONLY[type] || 1)); u.pitRare = 1; r.units.push(u);
   });
@@ -183,6 +210,29 @@ if (bs1) DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
 };
 // 싸움에 거는 것: 적 편 배율 (어스름의 거래가 건 sim.tac 위에 곱한다) · 바닥의 위험. game.js startScenario 가 거래 다음에 부른다 (봇 · 시험도 같은 것을)
 DS.caveApply = function (sim, s) {
+  if (sim && s && s.pit && s.wi && s.wi.length && !sim._wiThink) {
+    sim._wiThink = 1; var th0 = sim.think, NOINV = {}, mk0 = sim.mk;
+    // 위인이 부르는 것(사람 편의 소환수)은 적 편 표에 없다: 부른 위인의 몸에 견주어 적 편 소환수로 만든다 (연무장의 홍 쪽과 같은 길)
+    sim.mk = function (type, q) {
+      var M = type && !EN[type] && DS.MERCS && DS.MERCS[type]; if (!M) return mk0.apply(this, arguments);
+      var w = null, i, us = this.units, Sm = DS.PIT_WI.sum; q = q || {};
+      for (i = 0; i < us.length; i++) if (us[i].wiFoe && !us[i].dead && (!w || (us[i].x === q.x && us[i].y === q.y))) w = us[i];
+      if (!w) w = { L: s.L, mhp: 1000, atk: 100, mag: 100, def: 50, res: 50 };
+      var a = Math.round(Math.max(w.atk, w.mag) * Sm.atk);
+      return { side: 'enemy', role: 'summon', type: type, name: M.name, L: w.L, look: [type, 1], hp: Math.round(w.mhp * Sm.hp), mhp: Math.round(w.mhp * Sm.hp), mp: 0, mmp: 0, atk: a, mag: a, def: Math.round(w.def * 0.9), res: Math.round(w.res * 0.7),
+        spd: M.spd, mv: M.mv, mt: M.mt, rng: M.rng.slice(), atkKind: M.atk, dtype: M.dtype, kind: M.kind, tags: (M.tags || []).slice(), life: Sm.life, x: q.x, y: q.y, grp: q.grp };
+    };
+    sim.think = function (u) {
+      if (!u.wiFoe || !u.aggro || u.veil || u.dead) return th0.call(this, u);
+      u.idle = false;
+      if (u.wiSay) { var q0 = u.wiSay; u.wiSay = ''; this.say(u, q0); }      // 싸움이 붙으면 제 말 한마디
+      var al = this.allies(), f = null, fd = 1e9, i, inv0 = this.inv;
+      for (i = 0; i < al.length; i++) { var d = Math.abs(al[i].x - u.x) + Math.abs(al[i].y - u.y); if (!al[i].veil && d < fd) { fd = d; f = al[i]; } }
+      this.inv = NOINV;
+      try { if (f && DS.arenaUltTry && DS.arenaUltTry(this, u, f)) return; return this.aiCmd(u); } finally { this.inv = inv0; }
+    };
+    sim.units.forEach(function (u) { var w = u.wiFoe && DS.WI[u.wiFoe]; if (w && w.q) u.wiSay = w.q; });
+  }
   var T = s && s.pit && s.trait && TR[s.trait]; if (!sim || !T) return null;
   if (T.e) { var tc = sim.tac = sim.tac || {}, e = tc.e = tc.e || {}; for (var k in T.e) e[k] = (e[k] || 1) * T.e[k]; }
   if (T.env) sim.env = { k: T.env.k, s: T.env.s, t: DS.CAVE_ENV.first };

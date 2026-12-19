@@ -166,7 +166,7 @@ function buildField(id, Z) {
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
   var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
-  if (pois.length < 2) far = Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(별무덤)은 가장 먼 구석까지를 잰다 (예전: 모든 무리가 최고 레벨 · 한 종류)
+  if (Z.exits.length < 2) far = Math.max(far, Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y)));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(별무덤 · 마을 길이 없어진 가온 섬)은 가장 먼 구석까지를 잰다 (가까운 입구 하나만 재면 모든 무리가 최고 레벨 · 한두 종류가 된다)
   while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;
@@ -310,18 +310,19 @@ DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if 
 //   지도는 네 틀(hall · fort · gate · hall)을 돌려 쓰고, 층 번호로 씨앗이 달라 기둥·벽 자리가 바뀐다. 적 구성도 층 번호로 (세 묶음씩 돌고, 깊을수록 섞인다)
 // 5.3.0 「층마다 더 세게」: 예전에는 30층(적 레벨 100)을 넘으면 층마다 처음 세기의 3%씩만 더해져, 깊이 갈수록 한 층의 차이가 흐려졌다 (60층 → 61층 +1.6%).
 //   이제 30층까지는 레벨에 더해 층마다 dk 씩, 그 뒤로는 층마다 pow 배씩 곱해진다 (체력 · 공격 모두 — 늘 같은 비율로 세진다). over0 = 예전 식 (옛 기록을 옮길 때만 쓴다)
-DS.PIT = { L0: 41, dL: 2, cap: 100, k0: 2.2, dk: 0.015, pow: 1.05, over0: 0.03, over: 0.03, xp: 0.04, xpK: 2.2, gold: [500, 85], boss5: { hp: 1.3, atk: 1.1 }, boss10: { hp: 1.6, atk: 1.2 }, ticketEvery: 25, max: 99999 };      // k0 · dk: 층의 기본 세기 (봇이 닿은 진짜 부대로 재어 권장이 적 레벨 가까이 오게 — 열 가문 · 가문원이 함께 싸우는 2.2 부대 기준)
+//   capL = 적 레벨이 닿는 끝 (110 = 11단 Lv10 — 30층부터 35층까지 한 층에 두 레벨씩 11단으로 올라선다). 힘의 곱(pow)은 그대로 30층 뒤부터
+DS.PIT = { L0: 41, dL: 2, cap: 100, capL: 110, k0: 2.2, dk: 0.015, pow: 1.05, over0: 0.03, over: 0.03, xp: 0.04, xpK: 2.2, gold: [500, 85], boss5: { hp: 1.3, atk: 1.1 }, boss10: { hp: 1.6, atk: 1.2 }, ticketEvery: 25, max: 99999 };      // k0 · dk: 층의 기본 세기 (봇이 닿은 진짜 부대로 재어 권장이 적 레벨 가까이 오게 — 열 가문 · 가문원이 함께 싸우는 2.2 부대 기준)
 var PIT_MOBS = [['skeleton', 'golem', 'darkMage'], ['ghost', 'darkKnight', 'darkPriest'], ['demon', 'gargoyle', 'imp'], ['lizard', 'golem', 'skelArcher'], ['mummy', 'scorpion', 'darkMage'], ['iceGolem', 'salamander', 'demon']];
 var PIT_LAY = ['hall', 'fort', 'gate', 'hall'], PIT_TH = ['ruins', 'nether', 'blood'];
 DS.pitFloor = function (f) { f = Math.round(+f || 1); return Math.max(1, Math.min(DS.PIT.max, isFinite(f) ? f : 1)); };
-DS.pitL = function (f) { var P = DS.PIT; f = DS.pitFloor(f); return Math.min(P.cap, P.L0 + P.dL * f); };      // 적 레벨
+DS.pitL = function (f) { var P = DS.PIT; f = DS.pitFloor(f); return Math.min(P.capL || P.cap, P.L0 + P.dL * f); };      // 적 레벨 (5.3.0: 100 을 넘어 11단까지)
 DS.pitOver = function (f) { var P = DS.PIT; f = DS.pitFloor(f); return Math.max(0, f - Math.ceil((P.cap - P.L0) / P.dL)); };      // 레벨 100 을 넘어선 층 수
 DS.pitK = function (f) { var P = DS.PIT; f = DS.pitFloor(f); var capF = Math.ceil((P.cap - P.L0) / P.dL); return (1 + (P.dk / P.k0) * Math.min(f, capF)) * Math.pow(P.pow || 1, DS.pitOver(f)); };      // 힘 배율 (층마다 조금씩 · 100 넘은 층은 곱으로)
 // 옛 기록(5.2.0 까지의 식으로 깬 층)을 같은 세기의 새 층으로: 그 층보다 세지 않은 가장 깊은 새 층
 DS.pitOldToNew = function (f) {
   var P = DS.PIT, E = DS.ENEMIES && (DS.ENEMIES.golem || DS.ENEMIES.skeleton); f = DS.pitFloor(f); if (!E || !(f > 0)) return f;
   var st = function (L) { return (E.base.hp + E.grow.hp * (L - 1)) * (E.base.atk + E.grow.atk * (L - 1)); };
-  var ko = 1 + P.over0 * DS.pitOver(f), So = st(DS.pitL(f)) * ko * ko, g = f;
+  var ko = 1 + P.over0 * DS.pitOver(f), So = st(Math.min(P.cap, P.L0 + P.dL * f)) * ko * ko, g = f;
   while (g > 1) { var kn = DS.pitK(g); if (st(DS.pitL(g)) * kn * kn <= So * 1.0001) break; g--; }
   return g;
 };
@@ -481,7 +482,7 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
       for (var k = 0; k < size; k++) put(s.mobs[Math.floor(rnd() * s.mobs.length)], p[0] + (k % 2 ? 1 : -1) * Math.ceil(k / 2), p[1] + (k > 1 ? 1 : 0), grp, { L: Math.max(1, s.L - 1) });
     });
     var B = DS.BOSSES[s.boss], guard = Math.min(B.guard, n <= 1 ? 2 : n <= 4 ? 3 : 9) + (s.pitKind === 10 ? 2 : s.pitKind === 5 ? 1 : 0) + (B.guard > 0 ? more7 : 0);
-    var boss = put(null, 6, 2, 'boss', s.bossK ? { boss: s.boss, L: Math.min(100, s.L + 1), hm: s.bossK[0], am: s.bossK[1] } : BK7 ? { boss: s.boss, L: s.L + 1, hm: BK7[0], am: BK7[1] } : { boss: s.boss, L: s.L + 1 }); boss.obj = true;      // 2.2.3: 갱도 수문장 · 밑바닥 층의 갱도지기
+    var boss = put(null, 6, 2, 'boss', s.bossK ? { boss: s.boss, L: Math.min((DS.PIT && DS.PIT.capL) || 100, s.L + 1), hm: s.bossK[0], am: s.bossK[1] } : BK7 ? { boss: s.boss, L: s.L + 1, hm: BK7[0], am: BK7[1] } : { boss: s.boss, L: s.L + 1 }); boss.obj = true;      // 2.2.3: 갱도 수문장 · 밑바닥 층의 갱도지기
     for (var q = 0; q < guard; q++) put(s.mobs[q % s.mobs.length], 6 + (q % 2 ? 1 : -1) * (1 + Math.floor(q / 2)), 3 + (q % 3 === 2 ? 1 : 0), 'boss', { L: s.L });
   }
   var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]];      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)

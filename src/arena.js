@@ -117,6 +117,7 @@ function recAdd(s, win, lose, champ) {
 
 // ───────── 한 판 (화면 없이도 돈다 — tools/t39_arena.js) ─────────
 var SK = DS.SKILLS, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+DS.arenaUltTry = function (sim, u, foe) { return ultTry(sim, u, foe); };      // 5.3.0: 갱도의 위인도 같은 눈으로 필살기를 쓴다 (pitcave.js)
 function ultTry(sim, u, foe) {
   if (!u.ult || !((u.uc || 0) >= 100) || u.casting || (u.fx && u.fx.seal)) return false;
   var S = SK[u.ult]; if (!S || u.gauge < S.tick * sim.q(u)) return false;

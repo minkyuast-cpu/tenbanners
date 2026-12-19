@@ -663,6 +663,7 @@ function startScenario(s) {
   var cvT = s.pit && s.trait && DS.CAVE_TR ? DS.CAVE_TR[s.trait] : null, cvC = s.pit && DS.caveAt ? DS.caveAt(s.pit).C : null, bossNm = DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기';      // 5.1.0: 띠에 굴 이름 · 층의 성질 · 굴의 주인
   var wallL = s.pit && s.caveN ? pitWall(s) : '';      // 처음 내려온 층(1~10)의 벽 글: 띠에 다른 말이 실리면 조금 뒤에 따로 띄운다
   if (wallL && (cvT || s.caveK === 0 || s.caveK === 4)) setTimeout(function () { if (G.scn === s && !G.ending) toast(wallL, 4200); }, G.quiet ? 50 : 3600);
+  if (s.pit && s.wi && s.wi.length && DS.WI) { var wiN = s.wi.map(function (id) { return DS.WI[id] ? DS.WI[id].n : ''; }).filter(Boolean); if (wiN.length) setTimeout(function () { if (G.scn === s && !G.ending) toast('위인이 길을 막는다: ' + wiN.join(', '), 4600); }, G.quiet ? 80 : wallL ? 8200 : 3400); }      // 5.3.0 갱도의 위인 (pitcave.js)
   if (s.pit && s.caveN) bannerSoon(s.pit + '층, ' + s.caveN, cvT ? cvT.n + ': ' + cvT.d : s.caveK === 4 ? '굴의 주인 ' + josa(bossNm, '을를') + ' 쓰러뜨려라' : s.caveK === 0 && cvC ? cvC.d : wallL || josa(bossNm, '을를') + ' 쓰러뜨려라', cvT || s.caveK === 0 || s.caveK === 4 ? 2800 : 2200); else
   if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
