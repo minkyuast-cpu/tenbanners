@@ -113,7 +113,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = document.querySelector('#app .ov.arhall'), card = o && o.querySelector('.ar-rcard'); var b = DS.G.save.hall, g = b.lg.filter(function (x) { return x.d && x.w; })[0];
     return { card: card ? card.className : '', txt: card ? card.innerText.replace(/\s+/g, ' ').slice(0, 100) : '', back: !!(o && o.querySelector('[data-ar="x"]')), rv: g && g.rv, wl: b.w + b.l, dy: JSON.stringify(b.dy) }; });
   await shot('result');
-  A(/hl(win|lose)/.test(c.card) && c.back && c.rv === 1 && c.wl === 4 && /"uFr00001":\[\d+,3\]/.test(c.dy), 'the result card shows, the revenge is used up, the record counts it, the daily count stays 3 ' + JSON.stringify(c));
+  A(/hl(win|lose)/.test(c.card) && c.back && c.rv === 1 && c.wl === 4 && /"uFr00001":\[\d+,3(,\d+)?\]/.test(c.dy), 'the result card shows, the revenge is used up, the record counts it, the daily count stays 3 ' + JSON.stringify(c));
   await page.click('#app .ov.arhall [data-ar="x"]'); await sleep(500);
   c = await ev(() => { var s = DS.G.save, g = s.hall.lg.filter(function (x) { return x.d && x.w; })[0]; return { can: DS.hallCan(s, 'uFr00001', g.k).rev, hall: !!document.querySelector('#app .ov.hallov') }; });
   A(c.can === false, 'a revenge cannot be used twice ' + JSON.stringify(c));
@@ -124,7 +124,7 @@ module.exports = async function (page, shot, L) {
   await page.click('#app .ov.hllov [data-hl3="go"]'); await sleep(1500);
   await ev(() => { var o = document.querySelector('#app .ov.arhall'); if (o && o.close) o.close(); else DS.ui.closeAll(); }); await sleep(500);
   c = await ev(() => { var b = DS.G.save.hall; return { wl: b.w + b.l, dy: JSON.stringify(b.dy), open: !!document.querySelector('#app .ov.arhall') }; });
-  A(c.wl === wl0 + 1 && /,1\]/.test(c.dy) && !c.open, 'closing mid-duel still finishes and records that duel (no escaping a loss) ' + JSON.stringify(c));
+  A(c.wl === wl0 + 1 && /\[\d+,1(,\d+)?\]/.test(c.dy) && !c.open, 'closing mid-duel still finishes and records that duel (no escaping a loss) ' + JSON.stringify(c));
   // ── 연무장의 셋째 탭 ──
   await ev(() => { DS.ui.closeAll(); }); await sleep(200);
   c = await ev(() => { if (!DS.arenaOpen) return 'noarena'; DS.arenaOpen(); var t = document.querySelector('#app .ov [data-m="hall"]'); return t ? t.textContent : 'none'; }); await sleep(300);

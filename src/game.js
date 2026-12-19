@@ -796,13 +796,10 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
 //   쓰러진 이는 그 판에서만 빠진다: 가계 · 추모 · 숙적 · 장례 · 후계 · 가문원 잃기를 모두 건너뛴다 (onEvents 의 'die' · onLose · linEnd 대신 pitFall · pitEnd · pitLin).
 //   층마다 받는 것은 그대로: 처치 경험치 · 골드 · 전리품 · 층 골드 · 첫 돌파 보너스 · 모집권 · DS.pitLoot · 공훈. 판이 끝나면 모두 체력 · 마나가 가득 (마지막 물결과 같다).
 var PIT_RUN = DS.PIT_RUN = { rest: 3600, heal: 0.10, mana: 0.10 };      // 층 사이 숨 돌리기 (실제 ms) · 돌아오는 몫 (마지막 물결의 물결 사이와 같다: DS.STAND.heal · mana)
-// 5.2.0 이어하기의 씨앗: 같은 층에서 다시 시작하면 층의 성질도 같다 (나갔다 들어와 성질을 다시 뽑을 수 없다). 더 깊이 깨면 바뀐다
-function pitSeedAt(sv) { if (!(sv.pitSd > 0)) sv.pitSd = 1 + Math.floor(Math.random() * 1e9); return 1 + ((Math.imul(sv.pitSd | 0, 2654435761) ^ Math.imul((+sv.pitBest || 0) + 1, 40503)) >>> 0) % 999999937; }
-DS.pitSeedAt = pitSeedAt;
 function pitRunNew(f, ret) {
   var sv = G.save, v0 = pitVit();
   try { var pv = { c: {}, m: {}, ps: v0.ps == null ? null : v0.ps }, k; for (k in v0.c) pv.c[k] = [v0.c[k][0] == null ? null : v0.c[k][0], v0.c[k][1] == null ? null : v0.c[k][1]]; for (k in v0.m) pv.m[k] = v0.m[k] == null ? null : v0.m[k]; sv.pitVit = pv; } catch (x) {}      // 4.2.0: 저장에도 적어 둔다 (갱도 안에서 새로 고치면 save.js 가 이것으로 되돌린다)
-  return { seed: G.quiet ? 0 : f > 1 ? pitSeedAt(sv) : 1 + Math.floor(Math.random() * 1e9), caves: [], vit: v0, f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0,      // 5.1.0: seed = 이 판의 「층의 성질」 씨앗 (시험에서는 0 = 층 번호로 정해진 것) · caves = 지나온 굴
+  return { seed: G.quiet ? 0 : 1 + Math.floor(Math.random() * 1e9), caves: [], vit: v0, f: f, f0: f, n: 0, ret: ret, out: {}, cleared: 0, top: 0,      // 5.1.0: seed = 이 판의 「층의 성질」 씨앗 (시험에서는 0 = 층 번호로 정해진 것) · caves = 지나온 굴
     best0: +sv.pitBest || 0, g0: +sv.gold || 0, tk0: +sv.tickets || 0, exp: 0, kills: 0, t: 0, falls: 0, drops: [], first: [], ups: [], fin: '', rest: false, timer: 0 };
 }
 // 들어갈 때의 체력 · 마나 (판이 끝나면 그대로 돌려준다 — 갱도는 공짜 치료도, 잃는 것도 아니다)

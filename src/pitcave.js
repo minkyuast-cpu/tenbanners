@@ -146,6 +146,11 @@ DS.pit = function (f, seed) {
   s.boss = k === 4 ? C.lord : C.keep;
   s.outro = [josa(BO[s.boss] ? BO[s.boss].name : '굴지기') + ' 무너졌다. 아래로 가는 길이 드러났다. 바닥은 아직이다.'];
   var run = DS.G && DS.G.pitRun, sd = seed != null ? seed : run && !run.fin ? run.seed || 0 : DS.pitSeed;      // 걷는 판이 있으면 그 판의 씨앗
+  var svp = DS.G && DS.G.save;
+  if (seed == null && svp && run && !run.fin && run.seed && s.pit > (+svp.pitBest || 0)) {      // 5.2.0: 아직 못 깬 층의 성질은 저장마다 정해져 있다 (나갔다 다시 들어와 성질을 다시 뽑을 수 없다). 깬 층은 판마다 다르다
+    if (!(svp.pitSd > 0)) svp.pitSd = 1 + Math.floor(Math.random() * 1e9);
+    sd = 1 + ((Math.imul(svp.pitSd | 0, 2654435761) ^ Math.imul(A.i + 1, 40503)) >>> 0) % 999999937;
+  }
   var tk = k >= 1 && k <= 3 ? DS.caveTraits(A.i, sd)[k - 1] : null;
   if (tk && TR[tk] && TR[tk].good && run && !run.fin && seed == null && run.f0 > 1 && s.pit === run.f0) tk = null;      // 5.2.0: 이어서 시작한 첫 층에는 골드 성질이 붙지 않는다 (들어가서 골드만 줍고 나오기를 막는다)
   if (DS.pitForce && k >= 1 && k <= 3) tk = DS.pitForce.trait || null;      // 시험 · 재기: 성질을 하나로 못 박는다 ('' 이면 없음)

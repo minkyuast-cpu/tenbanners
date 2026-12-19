@@ -27,7 +27,8 @@ DS.allyName = function (s) {
   return (DS.GRAND_HOUSES && DS.GRAND_HOUSES[0] && DS.GRAND_HOUSES[0][0]) || '펜드래곤';
 };
 DS.allyFull = function (s) { return DS.allyName(s) + ' 연맹'; };
-DS.allySet = function (s, n) { n = String(n == null ? '' : n).trim(); if (!s || !n || !(DS.nameOK ? DS.nameOK(n) : n.length <= 8)) return false; s.ally = Array.from(n).slice(0, 8).join(''); return true; };
+DS.allyOK = function (n) { n = String(n == null ? '' : n); return !!n && n.indexOf(' ') < 0 && Array.from(n).length <= 8 && (DS.nameOK ? DS.nameOK(n) : true); };      // 5.2.0: 가문(연맹) 이름: 한글이나 영어 1~8자, 붙여서
+DS.allySet = function (s, n) { n = String(n == null ? '' : n).trim(); if (!s || !DS.allyOK(n)) return false; s.ally = Array.from(n).slice(0, 8).join(''); return true; };
 DS.SURNAMES = DS.SURNAME_SRC.reduce(function (a, g) { return a.concat(g[1]); }, []);
 // 아홉 집·세 마스터의 성 (주인공 가문은 save.lin.sur). 각 집의 이야기 속 역할과 맞물리는 이름 — 표는 r13/names.md
 DS.LIN_HOUSE = { inf: '로저스', cav: '라니스터', fly: '스카이워커', mar: '앗쎄이', pike: '프레이', arc: '퀸', cle: '센주', mon: '카마도', mag: '그레인저', sha: '아담스', bm: '타르가르옌', tm: '아트레이데스', mm: '죠스타' };
@@ -477,7 +478,7 @@ DS.houseName = function (s) { var h = s && s.chars && s.chars[s.hero]; if (h && 
 DS.houseDefault = function (s, p, bf) { return (p && (p.osn || p.sn) ? DS.houseOf(p.osn || p.sn) : bf ? DS.castHouse(bf.cls) : '새 가문'); };      // 「스타크 가문」 — 가장 긴 가문명(6자)도 문패 규칙(띄어쓰기 빼고 8자)에 든다
 // ⑱ 이름 규칙 하나 (개명·문패·호): 한글·영문 1~8자(띄어쓰기는 세지 않는다), 금칙어(욕설·운영진 사칭) 거르기
 DS.NAME_BAN = ['운영', '관리자', 'GM', 'gm', 'admin', '개발자', '시발', '씨발', '병신', '좆', '존나', '새끼', 'fuck', 'shit'];
-DS.nameOK = function (t) { t = String(t || '').trim(); var bare = t.replace(/ /g, ''); if (bare.length < 1 || bare.length > 8 || !/^[가-힣A-Za-z ]+$/.test(t)) return false; var low = t.toLowerCase(); return !DS.NAME_BAN.some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; }); };
+DS.nameOK = function (t) { t = String(t || '').trim(); var bare = t.replace(/ /g, ''); if (bare.length < 1 || bare.length > 8 || !/^[가-힣A-Za-z ]+$/.test(t)) return false; var low = bare.toLowerCase(); return !DS.NAME_BAN.some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; }); };      // 5.2.0: 띄어 써서 금칙어를 피하지 못한다
 DS.linHouseOK = function (t) { return DS.nameOK(t); };
 // 돌려주는 줄: { kind:'kid'|'adopt'|'pull', blood, kin(0 핏줄 · 2 가문 밖 · 3 막사·가문원 · 4 다른 가문의 가주 · 5 모집), mid, pid, name, full, sx, g, type, x, o, h(든 깃발 번호), L, loss:0, why, move, house }
 DS.LIN_WHY = { kid: '핏줄. 선대와의 레벨 차이 일부를 잇는다', adopt: '양자. 선대와의 레벨 차이 일부를 잇는다', sb: '막사의 같은 병과. 제 레벨 그대로 잇는다', pull: '이을 사람이 없다. 영웅관이 한 사람을 보낸다.', move: '다른 가문의 가주. 맹주만 바뀌고 가문은 그대로다' };

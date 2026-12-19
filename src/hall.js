@@ -14,7 +14,7 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
+var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
 var T = DS.HALL_TXT = {
   title: '전설의 전당', keeper: '전당지기', rowSub: '누구와나 챔프끼리 겨루기',
   tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 한 상대와 공식 결투는 하루 세 번이다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
@@ -57,6 +57,7 @@ function okId(id) { return typeof id === 'string' && /^[A-Za-z0-9_.~:@+-]{1,200}
 function kstDay(ms) { return Math.floor(((ms == null ? Date.now() : ms) + 32400000) / 86400000); }
 function persist() { try { if (U() && U().persist) U().persist(); } catch (x) {} }
 function shownOK(n) { n = String(n || ''); if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ·.,!?~()\-]{1,16}$/.test(n.replace(/^大 /, ''))) return false; var low = n.toLowerCase(); try { return !(DS.NAME_BAN || []).some(function (w) { return low.indexOf(String(w).toLowerCase()) >= 0; }); } catch (x) { return true; } }      // 남이 적은 글(챔프 이름 · 가문 · 자리)을 보여도 되나
+function allyOK(n) { try { return !!(n && (DS.allyOK ? DS.allyOK(n) : DS.nameOK(n))); } catch (x) { return false; } }
 function nameOK(n) { try { return !!(n && DS.nameOK && DS.nameOK(n)); } catch (x) { return false; } }
 function josa(n, j) { try { return U().josa(n, j); } catch (x) { return n + j; } }
 
@@ -69,8 +70,8 @@ function box(s, make) {
   b.pt = b.pt == null ? H.pt0 : Math.max(0, Math.min(9999, Math.round(+b.pt || 0))); b.tr = Math.max(0, Math.min(H.tiers.length - 1, b.tr | 0)); b.fw = b.fw | 0;      // 5.2.0: 전당 점수 · 선물을 받은 가장 높은 패 · 첫 승리 골드를 받은 날
   if (!Array.isArray(b.fr)) b.fr = []; if (!Array.isArray(b.lg)) b.lg = []; if (!Array.isArray(b.r)) b.r = [];
   if (!b.dy || typeof b.dy !== 'object' || Array.isArray(b.dy)) b.dy = {};
-  if (!b.sn || typeof b.sn !== 'object' || Array.isArray(b.sn)) { b.sn = {}; b.lg.forEach(function (g) { if (g && g.d && typeof g.k === 'string') b.sn[g.k] = +g.at || 0; }); }      // 5.2.0: 이미 센 방어 결과 (소식 줄이 밀려나도 두 번 세지 않는다)
-  b.sf = Math.max(0, +b.sf || 0); if (!Array.isArray(b.dd) || b.dd.length !== 3) b.dd = [0, 0, 0];      // sf: 이보다 옛 결과는 보지 않는다 · dd: [날, 오늘 방어로 오른 점수, 내린 점수]
+  if (!b.sn || typeof b.sn !== 'object' || Array.isArray(b.sn)) { b.sn = {}; var sf0 = 0; b.lg.forEach(function (g) { if (g && g.d && typeof g.k === 'string') { b.sn[g.k] = +g.at || 0; sf0 = Math.max(sf0, (+g.at || 0) - 1); } }); if (!sf0 && b.lg.length >= H.keepLog) sf0 = +b.lg[b.lg.length - 1].at || 0; if (b.sf == null && b.c) b.sf = sf0; }      // 5.2.0: 이미 센 방어 결과 (소식 줄이 밀려나도 두 번 세지 않는다)
+  b.sf = Math.max(0, Math.min(Date.now(), +b.sf || 0)); if (!Array.isArray(b.dd) || b.dd.length !== 3) b.dd = [0, 0, 0]; if (!b.pa || typeof b.pa !== 'object' || Array.isArray(b.pa) || !b.pa.n || typeof b.pa.n !== 'object') b.pa = { d: 0, n: {} };      // pa: 오늘(읽은 날) 한 사람에게서 받아 준 결과 수      // sf: 이보다 옛 결과는 보지 않는다 · dd: [날, 오늘 방어로 오른 점수, 내린 점수]
   if (b.pd && (typeof b.pd !== 'object' || !okId(b.pd.id))) delete b.pd;      // pd: 시작하고 아직 끝나지 않은 공식 결투
   b.fr = b.fr.filter(function (f) { return f && okId(f.id); }).slice(0, H.friends);
   return b;
@@ -184,17 +185,17 @@ DS.hallRow = function (id, d) {
   var dr = Array.isArray(d.dr) ? [int(d.dr[0], 0, 1e6, 0), int(d.dr[1], 0, 1e6, 0)] : [0, 0], wl = Array.isArray(d.wl) ? [int(d.wl[0], 0, 1e6, 0), int(d.wl[1], 0, 1e6, 0)] : [0, 0];
   var pt = typeof d.pt === 'number' ? Math.min(int(d.pt, 0, 9999, H.pt0), H.pt0 + H.K * wl[0] + H.KD * dr[0]) : H.pt0;      // 점수는 제 입으로 적는 것이라, 이긴 판 수로 얻을 수 있는 만큼까지만 믿는다
   if (c) { if (!shownOK(c.name)) c.name = '이름 없는 챔프'; if (c.house && !shownOK(c.house)) c.house = ''; if (!shownOK(c.pl)) c.pl = c.k === 'lord' ? '맹주' : '가주'; }
-  return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: shownOK(clean(d.house, 16)) ? clean(d.house, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
+  return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: allyOK(clean(d.al, 16)) ? clean(d.al, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
 };
 // 내 문서
 function myDoc(s) {
   var b = box(s, false), me = meId(); if (!b || !me) return null;
   var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k)) c[k] = b.c[k]; }
   var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
-  return { v: 1, fc: DS.hallCode(me), name: nm, house: allyOf(s), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l], pt: b.pt,
+  return { v: 1, fc: DS.hallCode(me), name: nm, house: clean(houseOf(s), 16), al: allyOf(s), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l], pt: b.pt,
     r: b.r.slice(0, H.keepR).map(function (e) { return { t: e.t, at: e.at, w: e.w ? 1 : 0, p: e.p | 0, q: e.q | 0, m: e.m | 0 }; }), t: b.r.slice(0, H.keepR).map(function (e) { return e.t; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), at: Date.now() };
 }
-function plainDoc(doc) { var d = {}, k; for (k in doc) if (k !== 'pt') d[k] = doc[k]; d.r = (doc.r || []).map(function (e) { return { t: e.t, at: e.at, w: e.w, p: e.p, q: e.q }; }); return d; }
+function plainDoc(doc) { var d = {}, k; for (k in doc) if (k !== 'pt' && k !== 'al') d[k] = doc[k]; d.r = (doc.r || []).map(function (e) { return { t: e.t, at: e.at, w: e.w, p: e.p, q: e.q }; }); return d; }
 function sigOf(doc) { if (!doc) return ''; var d = {}; for (var k in doc) if (k !== 'at') d[k] = doc[k]; return JSON.stringify(d); }
 // 올리기 (바뀌었거나 오래됐을 때만). now: 기다리지 않고 (결투 · 헌액 뒤)
 DS.hallPublish = function (now) {
@@ -236,7 +237,7 @@ function seenTrim(b, now) {
   for (i = 0; i < ks.length; i++) if (!(b.sn[ks[i]] > lo)) delete b.sn[ks[i]];
   ks = Object.keys(b.sn); if (ks.length <= H.keepSeen) return;
   ks.sort(function (x, y) { return b.sn[x] - b.sn[y]; });
-  for (i = 0; i < ks.length - H.keepSeen; i++) { b.sf = Math.max(b.sf, b.sn[ks[i]]); delete b.sn[ks[i]]; }
+  for (i = 0; i < ks.length - H.keepSeen; i++) { b.sf = Math.min(now, Math.max(b.sf, b.sn[ks[i]])); delete b.sn[ks[i]]; }
 }
 // 패가 처음 오를 때 한 번씩 받는 선물 → { n, gold, tk } 또는 null
 function plate(s, b) {
@@ -249,13 +250,15 @@ function scan() {
   var s = sv(), b = s && box(s, false), me = meId(); if (!b || !me || !b.c) return 0;
   var n = 0, now = Date.now(), day = kstDay(), per = {}, k0;
   if (b.dd[0] !== day) b.dd = [day, 0, 0];
-  for (k0 in b.sn) { var cut = k0.lastIndexOf(':'), pk = k0.slice(0, cut) + '|' + kstDay(+k0.slice(cut + 1)); per[pk] = (per[pk] || 0) + 1; }
+  if (b.pa.d !== day) b.pa = { d: day, n: {} };
+  per = b.pa.n;
   HS.rows.forEach(function (row) {
     if (row.id === me) return;
     row.r.forEach(function (e) {
-      if (e.t !== me || e.at < now - H.rAge || e.at < (b.at || 0) - 60000 || e.at <= b.sf) return;
-      var k = row.id + ':' + e.at; if (b.sn[k]) return; b.sn[k] = e.at;
-      var pk = row.id + '|' + kstDay(e.at); per[pk] = (per[pk] || 0) + 1; if (per[pk] > H.dayIn) return;      // 한 사람이 하루에 걸 수 있는 판 수(공식 셋 + 복수전)보다 많으면 버린다
+      if (e.t !== me || e.at < now - H.rAge || e.at < (b.at || 0) - 60000 || e.at <= b.sf || e.at > now + 300000) return;      // 앞날로 적힌 줄은 받지 않는다
+      var k = row.id + ':' + e.at; if (b.sn[k]) return;
+      if ((per[row.id] | 0) >= H.dayIn) return;      // 한 사람에게서 하루(읽은 날)에 받아 주는 판 수: 공식 셋 + 복수전 하나. 넘는 줄은 다음 날로 미룬다
+      per[row.id] = (per[row.id] | 0) + 1; b.sn[k] = e.at;
       var ea = expect(e.m || row.pt, b.pt), dp = e.w ? -Math.round(H.KD * (1 - ea)) : Math.max(1, Math.round(H.KD * ea));      // 방어: 도전의 절반만큼 점수가 움직인다
       if (dp > 0) { dp = Math.min(dp, Math.max(0, H.defCap - b.dd[1])); b.dd[1] += dp; } else { dp = -Math.min(-dp, Math.max(0, H.defCap - b.dd[2]), b.pt); b.dd[2] -= dp; }      // 방어로 하루에 오르내리는 점수는 defCap 까지
       b.pt = Math.max(0, Math.min(9999, b.pt + dp));
@@ -296,6 +299,7 @@ DS.hallRank = function (s) {
 
 // ───────── 결투 ─────────
 function dayCount(b, id) { var e = b.dy[id]; return Array.isArray(e) && e[0] === kstDay() ? e[1] | 0 : 0; }
+function revCount(b, id) { var e = b.dy[id]; return Array.isArray(e) && e[0] === kstDay() ? e[2] | 0 : 0; }
 function myRow(s) { var b = box(s, false); return b && b.c ? champRow(meId() || 'me', b.c) : null; }
 DS.hallMyRow = function (s) { return myRow(s || sv()); };
 // 이 상대와 겨룰 수 있나: { ok, why, off (공식), rev, left, mine, them }
@@ -304,9 +308,10 @@ DS.hallCan = function (s, id, revKey) {
   if (!mine) { out.why = T.needChamp; return out; }
   if (!row || !row.champ) { out.why = row ? T.noChamp : T.gone; return out; }
   if (id === meId()) { out.why = T.addMe; return out; }
-  var inRange = mine.pow <= 0 || row.champ.pow >= mine.pow * H.range || row.pt >= b.pt + H.up;      // 5.2.0: 나보다 센 상대, 점수가 나보다 꽤 높은 상대와는 공식 결투 (약한 챔프를 세워 두고 점수만 지킬 수 없다)
+  var powOK = mine.pow <= 0 || row.champ.pow >= mine.pow * H.range, inRange = powOK || row.pt >= b.pt + H.up;      // 5.2.0: 나보다 센 상대, 점수가 나보다 꽤 높은 상대와는 공식 결투 (약한 챔프를 세워 두고 점수만 지킬 수 없다)
   var dl = DS.hallDelta(b.pt, row.pt); out.pw = dl.win; out.pl = dl.lose; out.tp = row.pt;
-  var g = revKey ? b.lg.filter(function (x) { return x.k === revKey && x.id === id && x.w && !x.rv; })[0] : null;
+  if (!powOK) out.pw = Math.min(out.pw, H.weakWin);      // 점수만 높고 챔프는 훨씬 약하다: 이겨도 조금만 얻는다 (약한 챔프를 세워 점수를 퍼 줄 수 없다)
+  var g = revKey && revCount(b, id) < 1 ? b.lg.filter(function (x) { return x.k === revKey && x.id === id && x.w && !x.rv; })[0] : null;      // 복수전은 한 상대와 하루 한 번
   out.left = Math.max(0, H.daily - dayCount(b, id));
   out.rev = !!g; out.off = inRange && (out.rev || out.left > 0); out.ok = true;
   out.why = !inRange ? T.rangeNo : !out.off ? T.limit : T.rangeOk;
@@ -321,14 +326,14 @@ function settle(s, id, can, res, revKey, at) {
   var out = { win: !!res.win, off: can.off, w: b.w, l: b.l, d: 0, pt: b.pt };
   delete b.pd;
   if (!can.off) { persist(); return out; }
-  var dlt = DS.hallDelta(b.pt, can.tp == null ? (row ? row.pt : H.pt0) : can.tp), pt0 = b.pt, t0 = tierOf(b.pt);
+  var dlt = can.pw != null && can.pl != null ? { win: can.pw, lose: can.pl } : DS.hallDelta(b.pt, can.tp == null ? (row ? row.pt : H.pt0) : can.tp), pt0 = b.pt, t0 = tierOf(b.pt);
   b.pt = Math.max(0, Math.min(9999, b.pt + (res.win ? dlt.win : -dlt.lose))); out.d = b.pt - pt0; out.pt = b.pt;
   if (res.win && b.fw !== kstDay()) { b.fw = kstDay(); out.gold = H.firstWin * Math.max(1, can.mine.tier | 0); s.gold = (+s.gold || 0) + out.gold; }      // 하루 첫 공식 승리
   var up = res.win ? plate(s, b) : null;      // 패가 처음 오를 때 한 번씩 (진 판에서는 주지 않는다)
   if (up) out.up = up; else if (tierOf(b.pt) > t0) out.up = { n: H.tiers[tierOf(b.pt)].n, gold: 0, tk: 0 };
   if (res.win) b.w++; else b.l++;
-  if (can.rev) { b.lg.forEach(function (x) { if (x.k === revKey) x.rv = 1; }); }
-  else b.dy[id] = [kstDay(), dayCount(b, id) + 1];
+  if (can.rev) { b.lg.forEach(function (x) { if (x.k === revKey) x.rv = 1; }); b.dy[id] = [kstDay(), dayCount(b, id), revCount(b, id) + 1]; }
+  else b.dy[id] = [kstDay(), dayCount(b, id) + 1, revCount(b, id)];
   for (var k in b.dy) if (!Array.isArray(b.dy[k]) || b.dy[k][0] !== kstDay()) delete b.dy[k];
   b.r.unshift({ t: id, at: now, w: res.win ? 1 : 0, p: Math.round(can.mine.pow), q: Math.round(can.them.pow), m: pt0 }); b.r = b.r.slice(0, H.keepR);
   b.lg.unshift({ k: 'me:' + now, id: id, n: can.n != null ? can.n : row ? famOf(row) : '', cn: can.cn != null ? can.cn : row && row.champ ? row.champ.name : '', w: res.win ? 1 : 0, at: now, nw: res.ff ? 1 : 0, rv: can.rev ? 1 : 0, d: 0, dp: out.d, ff: res.ff ? 1 : 0 }); b.lg = b.lg.slice(0, H.keepLog);
@@ -401,7 +406,7 @@ function foeRow(s, row, opt) {
   var c = row.champ, can = !opt.me && c ? DS.hallCan(s, row.id) : null;
   var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
   return '<li class="hlrow' + (opt.me ? ' me' : '') + '">' + (opt.n ? '<i class="hlno num">' + opt.n + '</i>' : '') + '<span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + (c && famOf(row) ? '<i class="hlfam">' + esc(famOf(row)) + '의</i> ' : '') + esc(c ? c.name : row.name || opt.fn || '???') + '</b><small>' +
-    (c ? badge(row.pt) + '<span class="num">' + T.pt(row.pt) + '</span> · ' + (opt.me ? T.me + ' · ' : famOf(row) ? '' : '이름 없는 가문 · ') + c.tier + '단 · ' + fmt(c.pow) : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + T.gone : T.gone)) + '</small>' +
+    (c ? badge(row.pt) + '<span class="num">' + T.pt(row.pt) + '</span> · ' + (opt.me ? T.me + ' · ' : famOf(row) ? '' : '이름 없는 가문 · ') + c.tier + '단 · ' + fmt(c.pow) : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + (opt.blank ? T.err : T.gone) : opt.blank ? T.err : T.gone)) + '</small>' +
     (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(H.daily - can.left)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
     '<span class="hlact">' + (can && can.ok ? '<button class="btn small' + (can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(row.id) + '">' + (can.off ? T.fight : T.practice) + '</button>' : '') +
     (opt.del ? '<button class="hlx" data-hl="del" data-id="' + esc(row.id) + '" aria-label="' + T.del + '">' + (FOLD.del === row.id ? T.delAgain : '✕') + '</button>' : '') + '</span></li>';
@@ -420,7 +425,7 @@ function bodyHtml() {
   if (tabs.indexOf(TAB) < 0) TAB = tabs[0];
   h += '<div class="hltabs" role="tablist">' + tabs.map(function (k) { return '<button role="tab" aria-selected="' + (TAB === k) + '" class="' + (TAB === k ? 'on' : '') + '" data-hl="tab" data-t="' + k + '">' + T.tabs[k] + (k === 'news' && nNew ? '<i class="hldot num">' + nNew + '</i>' : '') + '</button>'; }).join('') + '</div>';
   var blank = !HS.rows.length && (!!HS.rerr || HS.state !== 'ok');      // 아직 읽지 못했다: 빈 목록을 「아무도 없다」로 읽히게 두지 않는다
-  var loading = HS.state === 'load' && !HS.rows.length ? '<p class="hint">' + T.load + '</p>' : HS.rerr && HS.rerr !== 'denied' ? '<p class="hint hlretry">' + (HS.rows.length ? T.stale : T.err) + ' <button class="btn small" data-hl="retry">' + T.retry + '</button></p>' : '';
+  var loading = HS.state === 'load' && !HS.rows.length ? '<p class="hint">' + T.load + '</p>' : HS.rerr ? '<p class="hint hlretry">' + (HS.rows.length ? T.stale : T.err) + ' <button class="btn small" data-hl="retry">' + T.retry + '</button></p>' : '';
   if (TAB === 'foe') {
     var foes = DS.hallFoes(s);
     h += loading + (foes.length ? '<p class="hint sm">' + (mine ? T.foeHint : T.needChamp) + '</p><ul class="hlfr">' + foes.map(function (r) { return foeRow(s, r); }).join('') + '</ul>' : loading || blank ? '' : '<p class="hint">' + T.noFoe + '</p>');
@@ -434,7 +439,7 @@ function bodyHtml() {
     h += '<div class="hladd"><input id="hlCode" class="hlin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + T.addPh + '" aria-label="' + T.addPh + '"><button class="btn small" data-hl="add">' + T.addGo + '</button></div>';
     h += '<h4 class="fam">' + T.friends + ' <i class="own">' + b.fr.length + ' / ' + H.friends + '</i></h4>' + loading;
     if (!b.fr.length) h += '<p class="hint">' + T.noFriends + '</p>';
-    else h += '<ul class="hlfr">' + b.fr.map(function (f) { return foeRow(s, rowOf(f.id) || { id: f.id, name: '', champ: null, pt: H.pt0 }, { del: true, fn: f.n }); }).join('') + '</ul>';
+    else h += '<ul class="hlfr">' + b.fr.map(function (f) { return foeRow(s, rowOf(f.id) || { id: f.id, name: '', champ: null, pt: H.pt0 }, { del: true, fn: f.n, blank: blank }); }).join('') + '</ul>';
   } else {
     if (!b.lg.length) h += '<p class="hint">' + T.noNews + '</p>';
     else h += '<ul class="hlnews">' + b.lg.slice(0, 20).map(newsRow).join('') + '</ul>';
@@ -456,7 +461,7 @@ function newsRow(g) {
   var txt = g.d ? who + '의 ' + esc(g.cn ? josa(g.cn, '이가') : '챔프가') + ' 도전했다.' : who + '의 ' + ch + '에게 도전했다.', dp = g.dp ? ' · ' + (g.dp > 0 ? '+' : '') + g.dp + '점' : '';
   if (g.ff) dp += ' · 도중에 나감';
   var res = g.d ? (g.w ? '<i class="bad">' + T.awayLost + '</i>' : '<i class="good">' + T.awayHeld + '</i>') : (g.w ? '<i class="good">' + T.resWin + '</i>' : '<i class="bad">' + T.resLose + '</i>');
-  var rv = g.d && g.w && !g.rv && rowOf(g.id) && rowOf(g.id).champ ? '<button class="btn small gold" data-hl="rev" data-id="' + esc(g.id) + '" data-k="' + esc(g.k) + '">' + T.rev + '</button>' : '';
+  var bx = box(sv(), false), rv = g.d && g.w && !g.rv && bx && revCount(bx, g.id) < 1 && rowOf(g.id) && rowOf(g.id).champ ? '<button class="btn small gold" data-hl="rev" data-id="' + esc(g.id) + '" data-k="' + esc(g.k) + '">' + T.rev + '</button>' : '';
   return '<li class="hlnw' + (g.nw ? ' nw' : '') + '"><span class="hltx"><b>' + res + ' ' + txt + '</b><small>' + ago(g.at) + dp + (g.rv ? ' · 복수전' : '') + '</small></span>' + rv + '</li>';
 }
 DS.hallOpen = function (tab) {
@@ -514,7 +519,7 @@ DS.hallAddCode = function (raw, cb) {
   if (b.fr.length >= H.friends) return fin(false, T.addFull);
   var look = function () { return HS.rows.filter(function (r) { return r.fc === code && r.id !== me; })[0]; };
   var go = function () {
-    var r = look(); if (!r) return fin(false, T.addNo);
+    var r = look(); if (!r) return fin(false, HS.rerr || !HS.at ? T.err : T.addNo);
     if (b.fr.some(function (f) { return f.id === r.id; })) return fin(false, T.addHas);
     b.fr.push({ id: r.id, n: famOf(r), at: Date.now() }); persist(); DS.hallPublish(true);
     fin(true, T.added(famOf(r) || '그 친구'));

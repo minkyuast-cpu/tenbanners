@@ -1387,7 +1387,7 @@ function pitGo(from) {      // 입장: 1층부터, 또는 지난번에 멈춘 �
 // 이어서 내려갈 수 있는 층 (없으면 0): 가장 깊이 깬 층의 다음 층. 「1층부터」를 골라도 이 자리는 남는다
 DS.pitFrom = function (sv) { var b = Math.round(+(sv && sv.pitBest) || 0); return b >= 1 ? DS.pitFloor(b + 1) : 0; };
 DS.pitGo = pitGo;
-DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 판마다 다르다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
+DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 이미 깬 층은 판마다 달라진다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
@@ -1446,7 +1446,7 @@ DS.pitRunResult = function (run, cb) {
   }
   var sn = snap && /^p/.test(snap.key) ? snap : null, xb = xpBoard(sv, sn, { joins: [] }, {});
   html = html.replace('<!--xb-->', xb.html ? '<h5 class="xbh">경험치 <small>누르면 바로 끝</small></h5>' + xb.html : '');
-  html += '</div><div class="rfoot"><p class="nextl"><i>다음</i>' + esc(run.best ? '다음에는 ' + DS.pitFloor(run.best + 1) + '층부터 이어갈 수 있다. 최고 ' + run.best + '층' : '다시 들어가면 1층부터') + '</p><button class="btn gold wide" data-close>계속' + (U.svg ? U.svg('chev', 16) : '') + '</button></div></div>';
+  html += '</div><div class="rfoot"><p class="nextl"><i>다음</i>' + esc(run.best ? DS.pitFloor(run.best + 1) + '층부터 이어갈 수 있다. 최고 ' + run.best + '층' : '다시 들어가면 1층부터') + '</p><button class="btn gold wide" data-close>계속' + (U.svg ? U.svg('chev', 16) : '') + '</button></div></div>';
   var o = overlay(html, 'modal center res26 pitro');
   var xr = xbRun(o), rareD = drops.filter(function (d) { return d && d.kind === 'gear' && (d.grade || 0) >= 4; });
   if (rareD.length && DS.lootCall) DS.lootCall(rareD, { delay: Math.max(900, xr.ms + 250) });
@@ -3385,9 +3385,10 @@ function lgHouseClick(e, o) {
       '<div class="lgsurs">' + (DS.GRAND_HOUSES || []).map(function (g) { return btn(g[0]); }).join('') + '</div>';
   }, 'sub lgs');
   q.addEventListener('click', function (ev) { var b = ev.target.closest('[data-lgsn]'), okb = ev.target.closest('[data-lgsnok]'); if (!b && !okb) return;
-    var nm = b ? b.dataset.lgsn : DS.rnClean ? DS.rnClean(($('#lgAllyIn', q) || {}).value) : String(($('#lgAllyIn', q) || {}).value || '').trim();
-    if (!(DS.nameOK && DS.nameOK(nm))) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 써요. 숫자와 기호는 안 돼요.', 3200); return; }
+    var nm = b ? b.dataset.lgsn : String(($('#lgAllyIn', q) || {}).value || '').trim();
+    if (!(DS.allyOK && DS.allyOK(nm))) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.', 3600); return; }
     lgTry(function () { return DS.allySet(s, nm); }); if (DS.hallPublish) lgTry(function () { DS.hallPublish(true); }); lgCache = null; A('ok'); U.persist(); q.close(); toast(DS.allyFull(s) + '이 되었다'); });
+  q.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.target && ev.target.id === 'lgAllyIn') { ev.preventDefault(); var ob = $('[data-lgsnok]', q); if (ob) ob.click(); } });
   q.onclose = function () { if (o.isConnected) o.draw(); };
   return true;
 }
@@ -4316,15 +4317,17 @@ function askGrand(tries) {
   if (G.scn || (G.sim && G.sim.combat) || G.ending || document.querySelector('.ov')) { if (tries < 40) setTimeout(function () { askGrand(tries + 1); }, 3000); return; }
   var pick = 0;
   var o = overlay('<div class="result ghask"><p class="eyebrow">연맹</p><h2>연맹의 이름을 정하세요</h2>' +
-    '<p class="dim">가문들이 모인 연맹의 이름입니다. 대가 바뀌어도 그대로입니다.</p>' +
+    '<p class="dim">가문들이 모인 연맹의 이름입니다. 직접 적거나 아래에서 고릅니다. 전당에서는 「○○ 가문」으로 보입니다.</p>' +
+    '<label class="fld"><span>이름 (한글이나 영어 1~8자)</span><input id="ghAskIn" maxlength="10" autocomplete="off" value="' + esc(DS.GRAND_HOUSES[pick][0]) + '"></label>' +
     '<div class="gh-pick">' + DS.GRAND_HOUSES.map(function (g, i) { return '<button class="gh' + (i === pick ? ' on' : '') + '" data-gh="' + i + '"><b>' + esc(g[0]) + '</b><small>' + esc(g[1]) + '</small></button>'; }).join('') + '</div>' +
     '<button class="btn gold wide" data-ghok="1">이 이름으로 정한다</button></div>', 'modal center');
   o.classList.add('nodismiss'); o.onclose = function () { if (G.save && !G.save.ally && !G.save.opt.ghAsked) setTimeout(askGrand, 600); };
   o.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gh]');
-    if (b) { pick = +b.dataset.gh; A('tap'); o.querySelectorAll('.gh').forEach(function (x) { x.classList.toggle('on', x === b); }); return; }
+    if (b) { pick = +b.dataset.gh; A('tap'); o.querySelectorAll('.gh').forEach(function (x) { x.classList.toggle('on', x === b); }); var gi = $('#ghAskIn', o); if (gi) { gi.value = DS.GRAND_HOUSES[pick][0]; gi.classList.remove('bad'); } return; }
     if (e.target.closest('[data-ghok]')) {
-      var nm = DS.GRAND_HOUSES[pick][0];
+      var gin = $('#ghAskIn', o), nm = gin ? String(gin.value || '').trim() : DS.GRAND_HOUSES[pick][0];
+      if (!(DS.allyOK && DS.allyOK(nm))) { A('cancel'); toast('이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.', 3600); if (gin) gin.classList.add('bad'); return; }
       try { DS.allySet(s, nm); } catch (x) {}
       s.opt.ghAsked = 1; lgCache = null; U.persist(); A('ok'); o.close();
       toast(nm + ' 연맹이 되었다', 3200); return;
@@ -4354,7 +4357,7 @@ DS.startDetail = startDetail;
 function newGame(hasSave, r) {
   var pick = 'inf', perk = r ? DS.returneePerk(r) : null, ghI = Math.floor(Math.random() * ((DS.GRAND_HOUSES || [1]).length));      // 5.2.0: 가문 이름은 직접 적는다 (처음 칸에는 큰 이름 하나가 무작위로 들어 있다). 예전: 여덟 이름에서 고르기
   var gh0 = (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] ? DS.GRAND_HOUSES[ghI][0] : '') || '새벽';
-  var ghName = function () { var el = o && $('#ghName', o), v = el ? DS.rnClean ? DS.rnClean(el.value) : String(el.value || '').trim() : gh0; return DS.nameOK && DS.nameOK(v) ? v : ''; };
+  var ghName = function () { var el = o && $('#ghName', o), v = el ? String(el.value || '').trim() : gh0; return DS.allyOK && DS.allyOK(v) ? v : ''; };
   var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
     '<label class="fld"><span>맹주의 이름 (성과 이름, 2~4자)</span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">예: 김한울, 남궁서연, 이솔. 한 번 정하면 바꿀 수 없다.</p>' +
     '<label class="fld"><span>가문의 이름 (한글이나 영어 1~8자)</span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">연맹의 이름이 된다. 전당에서는 「○○ 가문의 누구」로 보인다. 나중에 바꿀 수 있다.</p>' +
@@ -4369,12 +4372,12 @@ function newGame(hasSave, r) {
     pick = c.dataset.c; A('tap'); $$('.pcard', o).forEach(function (b) { b.classList.toggle('on', b === c); b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); }); det();
     var d = $('.ndet', o); if (d && d.scrollIntoView && e.isTrusted) { try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }
   });
-  var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); det(); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); }
+  var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); det(); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); ghIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#goNew', o).click(); } }); }
   $('#goNew', o).addEventListener('click', function () {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
     var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
     var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
-    var gname = ghName(); if (!gname) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 써요. 숫자와 기호는 안 돼요.', 3200); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
+    var gname = ghName(); if (!gname) { A('cancel'); toast('가문 이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.', 3600); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
     if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
       if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
       A('tap');

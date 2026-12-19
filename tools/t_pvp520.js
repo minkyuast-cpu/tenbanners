@@ -56,8 +56,17 @@ module.exports = async function (page, shot, L) {
   A(c.pt === 1040 && c.tr === 0 && c.gold === 0, 'made-up 「I lost to you」 rows lift my score 40 a day at most (' + c.pt + ')');
   // ②-2 약한 챔프를 세워 두고 점수만 지킬 수 없다 · 도중에 나가면 진다
   c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs; b.pt = 1000; docs.uFoe00002.pt = 1049; docs.uFoe00002.wl = [20, 0];
-    DS.hallRefresh(() => { const a = DS.hallCan(s, 'uFoe00002').off; docs.uFoe00002.pt = 1050; DS.hallRefresh(() => { const z = DS.hallCan(s, 'uFoe00002').off; docs.uFoe00002.pt = 960; DS.hallRefresh(() => res({ a, z }), true); }, true); }, true); }));
-  A(!c.a && c.z, 'a far weaker champ is practice, unless its score is 50 or more above mine: then it is official');
+    DS.hallRefresh(() => { const a = DS.hallCan(s, 'uFoe00002').off; docs.uFoe00002.pt = 1050; DS.hallRefresh(() => { const zc = DS.hallCan(s, 'uFoe00002'), z = zc.off; window.__pw = zc.pw; docs.uFoe00002.pt = 960; DS.hallRefresh(() => res({ a, z }), true); }, true); }, true); }));
+  A(!c.a && c.z && await ev(() => window.__pw) === 3, 'a far weaker champ is practice, unless its score is 50 or more above mine: then it is official, for 3 points at most');
+  // 날짜를 바꿔 적어도 한 사람에게서 하루 네 판까지 · 앞날의 줄은 받지 않는다 · 복수전은 한 상대와 하루 한 번
+  c = await ev(() => new Promise(res => { const s = DS.G.save, b = s.hall, docs = window.__m.docs, now = Date.now(), me = 'uMe00001'; b.pt = 1500; b.dd = [0, 0, 0]; b.pa = { d: 0, n: {} }; b.at = now - 20 * 864e5; b.lg = []; const d0 = b.dl;
+    docs.uDay0001 = JSON.parse(JSON.stringify(docs.uFoe00004)); docs.uDay0001.name = '날짜꾼'; docs.uDay0001.r = Array.from({ length: 10 }, (_, i) => ({ t: me, at: now - i * 864e5 - 777, w: 1, p: 1, q: 1, m: 1000 }));
+    docs.uDay0002 = JSON.parse(JSON.stringify(docs.uFoe00004)); docs.uDay0002.name = '앞날꾼'; docs.uDay0002.r = Array.from({ length: 6 }, (_, i) => ({ t: me, at: now + 3600e3 * (i + 1), w: 1, p: 1, q: 1, m: 1000 }));
+    DS.hallRefresh(() => { const cnt = id => b.lg.filter(g => g.d && g.id === id).length, n1 = cnt('uDay0001'), sf = b.sf <= Date.now() && cnt('uDay0002') === 0; DS.hallRefresh(() => { const n2 = cnt('uDay0001'), rv = b.lg.filter(g => g.d && g.w && g.id === 'uDay0001' && !g.rv); if (rv.length < 2) { res({ n1, n2, sf, rv: rv.length, lg: b.lg.map(g => g.id + ':' + g.d + g.w).join(' '), bsf: b.sf - now }); return; }
+      const c1 = DS.hallCan(s, 'uDay0001', rv[0].k); b.dy.uDay0001 = [Math.floor((Date.now() + 32400000) / 86400000), 0, 1]; const c2 = DS.hallCan(s, 'uDay0001', rv[1].k); b.dy = {}; delete docs.uDay0001; delete docs.uDay0002;
+      DS.hallRefresh(() => res({ n1, n2, sf, rv: rv.length, r1: c1.rev, r2: c2.rev }), true); }, true); }, true); }));
+  A(c.n1 === 4 && c.n2 === 4 && c.sf, 'rows written under ten different dates still count four a day from one player, rows dated ahead of now are not taken ' + JSON.stringify(c));
+  A(c.r1 === true && c.r2 === false, 'one revenge fight a day against one player');
   c = await ev(() => { const s = DS.G.save, b = s.hall; DS.ui.closeAll(); b.pt = 1200; b.dy = {}; const l0 = b.l, r0 = b.r.length;
     b.pd = { id: 'uFoe00000', k: '', at: Date.now() - 5000, tp: 1320, p: 100, q: 100, n: '박순위', cn: '박순위의 검' };      // 공식 결투를 시작하고 새로 고친 저장
     const o1 = DS.hallForfeit(), o2 = DS.hallForfeit();
@@ -96,7 +105,7 @@ module.exports = async function (page, shot, L) {
   const top = c.top;
   await ev(() => DS.pitEnd('quit')); await L.sleep(900);
   c = await ev(() => { const o = document.querySelector('.ov .pitres'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-  A(new RegExp('다음에는 ' + (top + 1) + '층부터 이어갈 수 있다').test(c) && !/다시 들어가면 1층부터/.test(c), 'the run result says where the next run may start');
+  A(new RegExp('다음 ?' + (top + 1) + '층부터 이어갈 수 있다').test(c) && !/다음 ?다음/.test(c) && !/다시 들어가면 1층부터/.test(c), 'the run result says where the next run may start');
   await ev(() => DS.ui.closeAll()); await L.sleep(900);
   c = await ev(() => ({ pf: DS.pitFrom(DS.G.save), scn: !!DS.G.scn }));
   A(c.pf === top + 1 && !c.scn, 'after quitting, the next run may start one floor below the deepest cleared (' + c.pf + ')');
@@ -119,10 +128,12 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ pf: DS.pitFrom(DS.G.save), scn: !!DS.G.scn }));
   A(c.pf === top + 1, 'a wipe on that floor keeps the same floor for the next try (' + c.pf + ')');
   // 이어하기의 성질: 나갔다 들어와도 같은 층은 같은 성질 · 이어서 시작한 첫 층에는 골드 성질이 없다
-  c = await ev(() => { const G = DS.G, s = G.save, keep = G.pitRun; s.pitBest = 11; const a = DS.pitSeedAt(s), b = DS.pitSeedAt(s); s.pitBest = 12; const d = DS.pitSeedAt(s); const good = [], plain = [];
-    for (let sd = 1; sd < 300; sd++) for (const f of [12, 13, 14, 27, 48]) { G.pitRun = { seed: sd, f0: f, fin: '' }; const t = DS.pit(f).trait; if (t && DS.CAVE_TR[t].good) good.push(f + ':' + t); G.pitRun = { seed: sd, f0: 1, fin: '' }; const t2 = DS.pit(f).trait; if (t2 && DS.CAVE_TR[t2].good) plain.push(t2); }
-    G.pitRun = keep; return { same: a === b && a > 0, moved: d !== a, good: good.length, plain: plain.length }; });
-  A(c.same && c.moved, 'leaving and coming back to the same floor keeps the same run seed (same floor trait); a deeper record changes it');
+  c = await ev(() => { const G = DS.G, s = G.save, keep = G.pitRun, kb = s.pitBest; s.pitBest = 11; s.pitSd = 4242; const front = new Set(), old = new Set(), good = [], plain = [];
+    for (let sd = 1; sd < 300; sd++) { G.pitRun = { seed: sd, f0: 1, fin: '' }; front.add(DS.pit(13).trait || '-'); old.add(DS.pit(8).trait || '-');
+      for (const f of [12, 13, 14, 27, 48]) { s.pitBest = f - 1; s.pitSd = sd * 7919; G.pitRun = { seed: sd, f0: f, fin: '' }; const t = DS.pit(f).trait; if (t && DS.CAVE_TR[t].good) good.push(f + ':' + t); G.pitRun = { seed: sd, f0: 1, fin: '' }; const t2 = DS.pit(f).trait; if (t2 && DS.CAVE_TR[t2].good) plain.push(t2); }
+      s.pitBest = 11; s.pitSd = 4242; }
+    G.pitRun = keep; s.pitBest = kb; return { front: front.size, old: old.size, good: good.length, plain: plain.length }; });
+  A(c.front === 1 && c.old > 2, 'a floor not yet cleared keeps one trait whatever run reaches it (no re-draw by leaving); cleared floors still change from run to run (' + c.old + ' kinds)');
   A(c.good === 0 && c.plain > 50, 'a run never starts on a gold trait when it resumes on that floor (a run from floor 1 still meets them: ' + c.plain + ')');
   console.log('pvp520 done');
 };
