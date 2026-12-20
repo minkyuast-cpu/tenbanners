@@ -8513,6 +8513,126 @@ html body #app#app .ov.twork .twrow:focus-visible,html body #app#app #s-game #bo
   #s-title .title-bottom:has(#btnCont) .dawn-door span,#s-title .title-bottom:has(#btnCont) .dawn-door:after {display:none}
   html body #app#app #s-title .title-bottom .mvcard {padding:6px 9px;gap:3px}
 }
+/* 자동 전투에서 손이 닿는 아래쪽 세 단추에 서로 다른 색과 상태를 준다. */
+html body #app#app#app #s-game #bot.dock #bWide {display:none}
+@media (orientation:portrait) {
+  html body #app#app#app #s-game #bot.dock #bWide:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:5px;height:44px;min-width:78px;flex:none;padding:0 7px;border-radius:8px;border:1px solid #8c8670;background:linear-gradient(#343947,#1b202a);color:#fff2cb;font-size:12px;font-weight:700;touch-action:manipulation}
+  #bWide:before {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  #bWide[aria-expanded=false]:before {transform:translateY(2px) rotate(225deg)}
+  /* 효과와 게이지를 한 칸에 나눠 두면 좁은 폰에서도 체력과 위험 안내를 읽을 수 있다. */
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) {--dk-info:46px}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #info {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:1fr 1fr;gap:0 5px;padding-right:2px;overflow:visible}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #selCtx {grid-area:1/1/3/2}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #selCtx::before {inset:0}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #selName {flex-direction:column}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #infoText {grid-area:1/2/3/3;font-size:12px;white-space:normal;line-height:1.3;max-height:2.6em;word-break:keep-all;overflow-wrap:anywhere}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #infoFx {grid-area:1/3/2/4;justify-content:center;align-items:center;height:100%}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) .tick {grid-area:2/3/3/4;height:100%;gap:3px}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #infoFx:empty + .tick {grid-row:1/3}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #bWide {grid-area:1/4/3/5}
+  html body #app#app#app #s-game #bot.dock:not(.town).wide-fight {grid-template-rows:var(--dk-info) 0 var(--dk-h)}
+  html body #app#app#app #s-game #bot.dock:not(.town).wide-fight #acts .arow.sk {display:none}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) .tick .tkl {display:none}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #tick {width:30px}
+}
+html.lux body #app#app#app #s-game #bot.dock #bHunt.on {background:linear-gradient(165deg,#176052,#103431);color:#c3ffec;border:1px solid #7edec0;box-shadow:inset 0 1px #c1fff833,0 0 9px #44ffbe22}
+html.lux body #app#app#app #s-game #bot.dock #bHunt.on :is(b,small,.ic2) {color:#cdffea}
+html.lux body #app#app#app #s-game #bot.dock #bSpeed.on {background:linear-gradient(#313a5a,#1d213d);border:1px solid #929ed2;color:#eeeaff}
+html.lux body #app#app#app #s-game #bot.dock #bSpeed.on b {color:#deeaff}
+html.lux body #app#app#app #s-game #bot.dock #bPause.on {background:linear-gradient(#815528,#53301a);border:1px solid #fac77d;color:#fff2c8}
+html.lux body #app#app#app #s-game #bot.dock #bPause.on small {color:#fff2c8}
+html.lux body #app#app#app #s-game #bot.dock:not(.town) #info:not(.danger) {background:linear-gradient(90deg,#1a2633,#10151f);border-color:#414455}
+html.lux body #app#app#app #s-game #bot.dock #info:not(.danger) #infoText {color:#e8ebff}
+html.lux body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act[data-sk]:not(.off):not(.queued):not(.rsv):not(.on) {background:radial-gradient(ellipse at 50% 0%,#36445a,#171822 82%);border-color:#82785e}
+html.lux body #app#app#app #s-game #bot.dock .arow.sk button.act.rsv {border-color:#70f7cf;background:#124138}
+html.lux body #app#app#app #s-game #bot.dock .arow.sk button.act.rsv .rsvb {background:#9dffe1;color:#092c27}
+/* 풍경 띠는 원래의 입장 시간 동안만 보이며 손길은 그대로 통과한다. */
+html body #app#app #banner.arrival {top:28%;gap:3px;background:linear-gradient(90deg,transparent,#09131fba 21%,#0d1b2bd9 50%,#09131fba 79%,transparent);padding:9px 12px 12px}
+html body #app#app #banner.arrival:before,html body #app#app #banner.arrival:after {content:"";position:absolute;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#f1d399,transparent)}
+#banner.arrival:before {top:0}
+#banner.arrival:after {bottom:0}
+html body #app#app #banner.arrival .mz-sky {position:static;width:48px;height:25px;clip-path:polygon(0 100%,0 54%,12% 24%,33% 6%,50% 0,67% 6%,88% 24%,100% 54%,100% 100%);opacity:1}
+html body #app#app #banner.arrival b {font-size:25px;letter-spacing:.15em;padding-left:.15em}
+html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:none;background:none;box-shadow:none;border:none;margin:0;padding:2px;text-shadow:0 1px 3px #000}
+@media(max-height:540px){html body #app#app #banner.arrival .mz-sky {display:none}}
+@media (orientation:portrait) {
+  html body #app#app #banner.arrival {top:max(28%,calc(var(--top-h,110px) + 96px))}
+}
+@media (orientation:portrait) and (max-width:360px) {
+  html body #app#app #s-game #chips .chip:only-child {min-width:98px}
+  html body #app#app#app #s-game #bot.dock #bWide:not([hidden]) {min-width:64px;padding:0 5px;font-size:11.5px}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #tick {width:22px}
+  /* 사이 간격을 줄이면 물건이 다섯 개일 때 각 단추가 34px 이상 남는다. */
+  html body #app#app#app #s-game #bot.dock:has(.act.item:is(.x4,.shade)) {grid-template-columns:repeat(4,40px) 1px minmax(44px,1.4fr) repeat(2,minmax(36px,1fr));column-gap:2px}
+  html body #app#app#app #s-game #bot.dock:has(.act.item:is(.x4,.shade)) .act.item {max-width:100%}
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) {grid-template-columns:repeat(5,36px) 1px minmax(42px,1.2fr) repeat(2,minmax(34px,1fr))}
+  html body #app#app#app #s-game #bot.dock:has(.act.item.x4):has(.act.item.shade) .act.item {width:36px;height:42px}
+}
+/* 세로 화면에서는 오른쪽 단추도 목표 한 줄과 함께 눌린다. 이름과 체력을 먼저 읽게 한다. */
+@media (orientation:portrait) {
+  html body #app#app #s-game #top .tb > span {font-size:11.5px;line-height:13px;font-weight:700;color:#f2e8d5}
+  html body #app#app #s-game #top .tb {gap:4px}
+  html body #app#app #s-game #top :is(.tb,.chip,#quest):focus-visible {outline:2px solid #ffe39e;outline-offset:-3px}
+  html body #app#app #s-game #top #quest {height:44px;grid-template-columns:20px minmax(0,1fr) auto;padding:0 7px;gap:5px;clip-path:none;overflow:hidden;border-radius:8px}
+  html body #app#app #s-game #top #quest .qm {width:16px;height:16px}
+  html body #app#app #s-game #top #quest > span {line-height:14px;-webkit-line-clamp:3;text-wrap:balance;letter-spacing:-.015em}
+  html body #app#app #s-game #top #quest:not(.retreat) > b {min-height:30px;padding:0 3px 0 6px}
+  html body #app#app #s-game #top #quest.retreat > b {min-width:44px;justify-content:center}
+  html body #app#app #s-game #top .chip > .agc {right:5px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(2):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body #app#app #s-game #top .chip:only-child {min-width:110px}
+  html body #app#app #s-game #top .chip .bars {margin-right:3px}
+  html body #app#app #s-game #top .chip .cn:not(.two) {margin-top:5px}
+  html.lux body #app#app #s-game #top .tb {background:linear-gradient(#303547,#171d29) padding-box,linear-gradient(#cfb888,#73614b) border-box}
+  html.lux body #app#app #s-game #top #chips:not(.pick) .chip.sel {background:linear-gradient(135deg,#443826,#252432) padding-box,linear-gradient(#ffdf91,#c68844) border-box;box-shadow:0 0 7px #e0ad5d55,inset 0 0 0 1px #ffdf9340}
+  html.lux body #app#app #s-game #top #chips .chip.sel .cn b {color:#ffecb7}
+  html.lux body #app#app #s-game #top #quest:not(.retreat) {background:linear-gradient(100deg,#282634,#171c27);box-shadow:inset 0 0 0 1px #8d7c60,0 2px 3px #090b1255}
+}
+@media (orientation:portrait) and (max-width:379px) {
+  /* 320 너비에서 세 사람의 이름, 나이와 레벨을 겹치지 않게 나눈다. */
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip {padding:0 2px;grid-template-columns:28px minmax(0,1fr);column-gap:2px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .por {width:28px;height:28px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .por canvas {width:24px!important;height:24px!important}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip > em.lv {left:0;transform:none;padding:0 2px;gap:1px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .agc {right:2px;bottom:1px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .vet {left:21px}
+  html body #app#app #s-game #top #quest {grid-template-columns:16px minmax(0,1fr) auto;padding:0 4px 0 6px;gap:5px}
+  html body #app#app #s-game #top #quest .qm {width:14px;height:14px;margin-left:0}
+  html body #app#app #s-game #top #quest > span {font-size:12px}
+  html body #app#app #s-game #top #quest:not(.retreat) > b {padding:0 2px 0 4px}
+}
+/* 가로 화면은 왼쪽에서 기술을 보며 오른손으로 조작한다. */
+.skill-room .sr-duel header {gap:4px}
+.skill-room .sr-duel header b {flex:1;font-size:16px}
+.skill-room .sr-duel header [data-sr] {font-size:14px;min-height:44px;width:68px}
+.skill-room .sr-duel header [data-sr=freeze] {border:1px solid #687993;background:#132036;color:#f0f4ff}
+.skill-room .sr-duel header [data-sr=freeze][aria-pressed=true] {background:#f2ce87;color:#23190d}
+.skill-room .sr-duel[data-paused=true] .sr-quote {background:#332715;color:#ffe8ab}
+.skill-room .sr-score {grid-template-columns:1fr 72px 1fr;gap:3px}
+.skill-room .sr-score b {font-size:20px;margin:0;padding-bottom:4px}
+.sr-score strong {font-size:13px;justify-self:end;color:#88eed5}
+.sr-score strong+strong {grid-column:3;justify-self:start;color:#ffad99}
+.skill-room .sr-hold[data-mode=again]:after {content:'↻';font:22px/1 sans-serif;border:0;width:auto;height:auto;color:#fff}
+@media (orientation:landscape) and (min-width:540px) and (max-height:560px) {
+  html body #app#app .ov.skill-hall:not(.story)>.sheet {max-width:950px}
+  .skill-room {overflow-anchor:none;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+  .skill-room:has(>.sr-field),.sr-duel {display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,1.1fr);column-gap:10px;align-content:start;align-items:start}
+  .skill-room:has(>.sr-field)>*,.sr-duel>* {grid-column:2}
+  .skill-room>.sr-field {grid-area:1/1/5/2;align-self:start;height:max-content;min-height:max-content}
+  .skill-room>.sr-field .sr-cv {width:100%;max-width:min(100%,72vh)}
+  .skill-room>.sr-keys {grid-area:5/1/6/2;margin:5px 0}
+  .skill-room>.sr-vs {grid-row:5;margin:5px 0}
+  .skill-room>.sr-heroes button {display:flex;justify-content:center}
+  .skill-room>.sr-heroes .px {max-width:22px;max-height:24px}
+  .skill-room>nav button {font-size:12px}
+  .skill-room>.sr-desc,.skill-room>.sr-con,.skill-room>.sr-note,.skill-room>.sr-compare {grid-column:1/-1}
+  .sr-duel .sr-field {grid-area:1/1/7/2}
+  .skill-room .sr-duel .sr-bars+.sr-field .sr-cv {height:min(calc(100vh - 65px),480px)}
+  .sr-duel .sr-keys {margin-top:0}
+  .sr-duel .sr-orders {margin-bottom:0}
+  .sr-duel .sr-desc {align-self:start}
+  .sr-duel .sr-quote {padding:3px;font-size:12px}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -9709,10 +9829,22 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.4.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.4.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.4.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.4.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.4.1', date: '2026-12-21', tag: '변경', title: '싸움 화면 다듬기',
+    lead: '휴대폰에서 싸움 화면의 글과 숫자가 덜 겹치고, 전체 자동일 때 싸움터를 더 넓게 볼 수 있습니다.',
+    items: [
+      ['새로', '전체 자동을 켜면 「넓게 보기」 단추가 생깁니다. 누르면 기술 줄이 접혀 싸움터가 넓어지고, 「기술 보기」를 누르거나 멈추면 다시 펴집니다.'],
+      ['변경', '한꺼번에 맞거나 회복할 때 숫자가 서로 겹치지 않습니다. 먼저 뜬 숫자가 위로 비켜서고, 위쪽 판에 닿으면 옆으로 섭니다.'],
+      ['변경', '기술 이름과 효과 글이 화면 밖으로 나가거나 서로 겹치지 않습니다. 싸우는 동안 고른 가주의 이름표는 발밑에 뜹니다.'],
+      ['변경', '전체 자동일 때 아래 줄에 고른 가주의 체력이 보입니다. 걸린 효과는 그 옆에 따로 보입니다.'],
+      ['변경', '연습 결투에 「멈춤」이 생겼습니다. 멈춘 동안에도 이동과 기술을 미리 정할 수 있습니다. 화면을 돌려도 그림이 다시 맞춰집니다.'],
+      ['변경', '들판에 들어서면 그 지역의 풍경 문양이 이름과 함께 뜹니다. 지역마다 빛이 다르고, 물가가 반짝이고, 걸은 자리에 발자국이 남습니다.'],
+      ['고침', '작은 화면에서 가주 셋의 이름과 나이, 목표 줄이 겹치던 것을 고쳤습니다. 물건이 다섯 칸일 때 단추가 밀리던 것, 지휘 판이 알림을 가리던 것도 고쳤습니다.'],
+      ['고침', '게임 파일을 휴대폰에서 바로 열면 화면 전체가 작게 줄어 보이던 것을 고쳤습니다.']
+    ] },
   { ver: '5.4.0', date: '2026-12-20', tag: '새로', title: '다섯 고개',
     lead: '하루에 한 번 바뀌는 다섯 번의 싸움 「다섯 고개」와 새벽 영웅 열 명이 왔습니다. 지도와 마을, 싸움, 장비 화면도 더 보기 좋아졌습니다.',
     items: [
@@ -31435,6 +31567,29 @@ function drawShape(g, p, f, time) {
       break;
   }
 }
+// 새로 맞은 수치는 원래 자리에 남기고, 그 자리를 덮는 앞선 수치만 띄운다.
+// 움직임이 달라져도 아래로 튀지 않게 한 번 벌린 간격을 유지한다.
+function drawFloatNum(v, g, i, p, x, y, sc, col) {
+  var mid = y + sc * 2.5;
+  p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
+  var top = v.cam.y + v.inset.top / v.k + p.numH / 2, limit = Math.max(top, mid - 36);
+  var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
+  var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);
+  // 화면 밖의 수치를 끌어오지 않고, 위쪽 판 바로 아래에서만 옆으로 자리를 내준다.
+  if (mid >= top - 16 && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
+    cy = Math.max(limit, cy); cx = Math.max(left, Math.min(right, cx));
+    for (var j = v.floats.length - 1; j > i; j--) {
+      var q = v.floats[j]; if (!q.numW || q.t >= q.life * .7) continue;
+      var dy = (p.numH + q.numH) / 2 + 1, dx = (p.numW + q.numW) / 2 + 1;
+      if (Math.abs(cx - q.numX) >= dx || Math.abs(cy - q.numY) >= dy) continue;
+      if (q.numY - dy >= limit) cy = q.numY - dy;
+      else if (q.numX - dx >= left && (cx <= q.numX || q.numX + dx > right)) cx = q.numX - dx;
+      else if (q.numX + dx <= right) cx = q.numX + dx;
+    }
+  }
+  p.numX = cx; p.numY = cy; p.numSlide = cx - x; p.numLift = Math.max(0, mid - cy);
+  drawNum(g, p.text, cx, cy - sc * 2.5, sc, col, p.out || '#1b1626', p.ow || 0);
+}
 V.drawFx = function (g, dt) {
   fxLow = !!this.lowFx && !(DS.gfxOpt || {}).force;
   var i, p, f, sm = fxSm();      // 2.15.0: 새 그림 모드는 구운 그림으로 (아래 sm 갈래) · 픽셀 모드와 느린 기기는 옛 사각형 그대로
@@ -31516,12 +31671,12 @@ V.drawFx = function (g, dt) {
       var rise = p.slow ? Math.min(1, a / 0.6) * 9 + a * 3 : (1 - Math.pow(1 - Math.min(1, a / 0.35), 3)) * 11 + Math.max(0, a - 0.35) * 5;
       var fx = p.x + (this.calmN ? 0 : p.vx * Math.min(a, 0.35));
       g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
-      drawNum(g, p.text, Math.round(fx * 2) / 2, Math.round((p.y - 6 - rise) * 2) / 2 - (sc - base) * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col, p.out || '#1b1626', p.ow || 0);
+      drawFloatNum(this, g, i, p, Math.round(fx * 2) / 2, Math.round((p.y - 6 - rise) * 2) / 2 - (sc - base) * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col);
       continue;
     }
     var fy = p.y - 6 - Math.min(1, p.t * 3) * 8 - p.t * 4, pop = p.t < 0.07 ? 1 : 0;
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
-    drawNum(g, p.text, Math.round(p.x), Math.round(fy) - pop * 2, p.big ? 2 : 1 + pop, pop && p.big ? '#ffffff' : p.col, '#1b1626', p.ow || 0);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
+    drawFloatNum(this, g, i, p, Math.round(p.x), Math.round(fy) - pop * 2, p.big ? 2 : 1 + pop, pop && p.big ? '#ffffff' : p.col);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
   }
   g.globalAlpha = 1;
 };
@@ -31729,6 +31884,32 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     g.globalAlpha = 1;
   }
 };
+// 지도 칸으로 벌린 글자도 화면을 축소하거나 가장자리에 모으면 다시 겹친다.
+// 이미 그린 줄을 피해 위로 올리고, 천장에 닿으면 옆으로 비킨다. 먼저 뜬 말이
+// 사라질 때 남은 말이 제자리로 튀지 않도록 그 말이 떠 있는 동안만 옮긴 거리를 둔다.
+function floatSeat(v, boxes, p, x, y, half, tall) {
+  var left = half + 1, right = v.W - left, top = v.inset.top + tall + 3, bottom = v.H - v.inset.bottom - tall - 3;
+  var a = Math.max(left, Math.min(right, x + (p.seatX || 0))), b = Math.max(top, Math.min(bottom, y + (p.seatY || 0)));
+  var dir = 0;
+  for (var step = 0; step < 6; step++) {
+    var above = b, lo = a, hi = a;
+    for (var j = 0; j < boxes.length; j += 3) {
+      var dx = boxes[j + 2] / 2 + half + 2;
+      if (Math.abs(boxes[j] - a) >= dx - .01 || Math.abs(boxes[j+1] - b) >= tall + 10.99) continue;
+      above = Math.min(above, boxes[j+1] - tall - 11);
+      lo = Math.min(lo, boxes[j] - dx); hi = Math.max(hi, boxes[j] + dx);
+    }
+    if (above === b) break;
+    if (above >= top && y - above < 80) b = above;
+    else if (lo >= left && (dir < 0 || (!dir && (hi > right || a - lo < hi - a)))) { a = lo; dir = -1; }
+    else if (hi <= right && dir >= 0) { a = hi; dir = 1; }
+    else break;
+  }
+  if (a !== Math.max(left, Math.min(right, x))) p.seatX = a - x;
+  if (b < y) p.seatY = b - y;
+  boxes.push(a, b, half * 2);
+  return {x:a,y:b};
+}
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
   txDp = this.dpr || 1; var plates = txOn();      // 2.15.0: 구워 둔 글자 판의 해상도
@@ -31760,16 +31941,27 @@ V.drawText = function (g, dt) {
       label(g, p.sub, sx, s.y + 15, p.state === 'next' ? '#fff3c4' : '#a7a1c2', 10); boxes.push(sx, s.y + 15, sw * 2);
     }
   }
+  // 피해 숫자는 먼저 그려진다. 기술과 이름표도 같은 픽셀 자리를 피한다.
   for (i = 0; i < this.floats.length; i++) {
-    p = this.floats[i]; if (p.num || p.delay > 0) continue;
-    if (p.call) { callPlate(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k - 30 * Math.min(1.4, k / 2.4), this.W, calmFx() || this.lowFx); continue; }      // r26: 기술 외침 판
-    if (p.leg) continue;      // 전설 느낌의 말은 맨 위에 따로 (아래)
-    var x = (p.x - this.cam.x) * k, y = (p.y - this.cam.y) * k - 16 - Math.min(1, p.t * 3) * 12 - p.t * 6;      // r8: 기술명·외침은 체력 막대보다 한 줄 위에서 뜬다
+    p = this.floats[i];
+    if (p.num && p.t > 0 && p.t < p.life * .7 && p.numW) boxes.push((p.numX - this.cam.x) * k, (p.numY - this.cam.y) * k, p.numW * k);
+  }
+  for (i = 0; i < this.floats.length; i++) {
+    p = this.floats[i]; if (p.num || p.delay > 0 || p.leg) continue;
+    var x = (p.x - this.cam.x) * k, y = (p.y - this.cam.y) * k, seat;
+    if (x < -40 || x > this.W + 40 || y < this.inset.top - 60 || y > this.H - this.inset.bottom + 60) continue;
+    if (p.call) {
+      var still = calmFx() || this.lowFx, rise = Math.min(1, p.t / .2) * 4;
+      var sc = still || p.t >= .12 ? 1 : 1 + (1 - p.t / .12) * .4;
+      g.font = cvFont(12);
+      seat = floatSeat(this, boxes, p, x, y - 30 * Math.min(1.4, k / 2.4) - rise, (g.measureText(p.text).width / 2 + 13) * sc, 11 * sc);
+      callPlate(g, p, seat.x, seat.y + rise, this.W, still); continue;
+    }
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
     var fs = p.small ? 10 : p.big ? 13 : 12;
     g.font = cvFont(fs);
-    var hw = g.measureText(p.text).width / 2 + 4;
-    label(g, p.text, Math.max(hw, Math.min(this.W - hw, x)), y, p.col, fs);
+    seat = floatSeat(this, boxes, p, x, y - 16 - Math.min(1, p.t * 3) * 12 - p.t * 6, g.measureText(p.text).width / 2 + 4, 8);
+    label(g, p.text, seat.x, seat.y, p.col, fs);
   }
   for (i = 0; i < this.floats.length; i++) { p = this.floats[i]; if (p.leg && !(p.delay > 0)) legLabel(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k, this.W, this.calmN); }      // 전설 느낌: 금줄 말 (다른 글자 위에)
   g.globalAlpha = 1;
@@ -31789,13 +31981,15 @@ V.drawText = function (g, dt) {
   for (var id in this.vu) {
     var vv = this.vu[id], uu = vv.u;
     if (uu.side !== 'ally' || uu.role !== 'cmd' || vv.dying >= 0) continue;
-    // r8 gfx: 싸우는 중에는 고른 지휘관만 이름표 — 나머지는 깃발색이 병과를 말한다. 보스 곁(옆·아래 두 칸)에서는 고른 지휘관도 발밑으로 내린다
+    // 싸움 중에는 기술과 피해 숫자가 머리 위로 뜨므로 고른 사람의 이름표를 발밑에 둔다.
     var fightN = !!(this.sim && this.sim.combat), nearB = byBoss(this, vv, 2.6);
     if ((fightN || nearB) && uu.id !== this.sel) continue;
     var ns = this.screenOf(vv.x, vv.y);
     if (ns.x < -20 || ns.y < this.inset.top - 10 || ns.x > this.W + 20 || ns.y > this.H - this.inset.bottom + 20) continue;
     var tx = uu.name + (uu.enh ? ' +' + uu.enh : '');
-    tags.push({ t: tx, x: ns.x, y: nearB ? ns.y + 8 * k + 7 : ns.y - 16 * k * 0.5 - 20, low: nearB, w: g.measureText(tx).width, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
+    var tw = g.measureText(tx).width, nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x));
+    var below = (nearB || fightN) && ns.y + 8 * k + 16 <= this.H - this.inset.bottom;
+    tags.push({ t: tx, x: nx, y: below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
   }
   tags.sort(function (a, b) { return (b.sel ? 1 : 0) - (a.sel ? 1 : 0) || b.y - a.y; });
   for (ti = 0; ti < tags.length; ti++) {
@@ -40002,6 +40196,7 @@ function toastLift(t) {
   if (!t.classList.contains('over') && sg && t.parentNode === sg && !sg.hidden) {
     var hr = sg.getBoundingClientRect(), tr = $('#acts .arow.it.tray', sg), ring = $('#trioBtn', sg), top = 1e9, r, me;
     if (tr && tr.offsetParent !== null) top = tr.getBoundingClientRect().top;
+    var sp = $('#selPop', sg); if (sp && sp.offsetParent === sg) top = Math.min(top, hr.top + sp.offsetTop);      // 지휘 판이 올라오는 동안에도 가주 이름을 덮지 않는다
     var fc = $('#fbcard', sg); if (fc && fc.offsetParent !== null) top = Math.min(top, fc.getBoundingClientRect().top);      // 필드 보스 카드의 단추를 덮지 않는다
     if (ring && !ring.hidden && ring.offsetParent !== null) { r = ring.getBoundingClientRect(); me = t.getBoundingClientRect();
       if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) { top = r.top; var nm = $('.trn', ring), nr = nm && nm.textContent ? nm.getBoundingClientRect() : null; if (nr && nr.height && nr.top < top) top = nr.top; } }      // 2.15.1: 고리 위 이름표도 덮지 않는다
@@ -40023,6 +40218,10 @@ function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
   var card = G.pendBan && G.pendBan[3] && G.pendBan[0] === title ? G.pendBan[3] : null, art = card && card.art;      // 2.15: 시나리오 카드 (scnCard). 그림이 없으면(픽셀 그림 모드) 예전 띠 그대로, 길이만 첫 박자 안으로
   b.innerHTML = (art ? '<i class="sc-bar t"></i><div class="sc-strip"></div><i class="sc-bar b"></i>' : '') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+  // 짧은 입장 표시에 지도와 같은 문양을 써서 지역을 알아보기 쉽게 한다.
+  var mark = !card && G.zone && !G.scn && G.zone.name === title && DS.ART !== 'pixel' && DS.landmark && DS.landmark(G.zone.id);
+  b.classList.toggle('arrival',!!mark);
+  if (mark) b.insertAdjacentHTML('afterbegin',mark);
   b.classList.toggle('scard', !!art); b.classList.toggle('boss', !!(art && card.boss)); b.style.animationDuration = card && !art ? card.ms + 'ms' : '';
   if (art) { b.style.setProperty('--cd', card.ms + 'ms'); try { $('.sc-strip', b).appendChild(art); } catch (x) {} }
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
@@ -41674,6 +41873,22 @@ function updateActs() {
   if (itemPlan().sig !== G.itemSig || ultSig() !== G.ultSig) renderActs();      // r36: 맹주가 필살기를 고르거나 쓰러지면 금테 칸도 다시      // 새 소모품을 줍거나 다 쓰거나, 싸움이 붙고 끝나면 버튼 줄을 다시 짠다
 }
 // 3.1.0 전투 화면: 시나리오에서는 오른쪽 위에 지금 서 있는 적의 수, 맹주(또는 조작하는 가주)의 체력이 세 할 아래면 화면 가장자리가 붉게 뛴다
+// 전체 자동을 켠 동안만 기술 줄을 접는다. 명령과 아이템 선택은 그대로 두고 멈추면 바로 펼친다.
+var wideBattle = false;
+function syncWide() {
+  var b = $('#bWide'), bot = $('#bot'), sim = G.sim;
+  if (!b || !bot || !sim) return;
+  var u = sim.byId[G.sel], can = sim.hunt && window.matchMedia('(orientation: portrait)').matches && !townDock() && !G.ending && u && !u.dead && u.auto;
+  var fold = !!(can && wideBattle && !G.pause && !G.aim && !G.itemsOpen);
+  var off = !can || !!G.pause || !!G.aim || !!G.itemsOpen;
+  if (b.hidden !== off) b.hidden = off;
+  if (b.getAttribute('aria-expanded') !== String(!fold)) {
+    b.setAttribute('aria-expanded',String(!fold));
+    b.setAttribute('aria-label',fold ? '기술 보기' : '기술 줄 접고 넓게 보기');
+    b.textContent = fold ? '기술 보기' : '넓게 보기';
+    bot.classList.toggle('wide-fight',fold);
+  }
+}
 function battleHud() {
   var sg = $('#s-game'), sim = G.sim; if (!sg || !sim) return;
   var fe = $('#foes'); if (!fe) { fe = h('<div id="foes" hidden><i class="fi" aria-hidden="true">' + icon('skull', 12) + '</i><span>적</span><b class="num">0</b></div>'); sg.appendChild(fe); }
@@ -41682,6 +41897,7 @@ function battleHud() {
   if (n > 0 && fe._n !== n) { var was = fe._n; fe._n = n; $('b', fe).textContent = n; fe.classList.toggle('few', n <= 3); fe.setAttribute('aria-label', '남은 적 ' + n); if (was > n && !calm()) { fe.classList.remove('tick'); void fe.offsetWidth; fe.classList.add('tick'); } }
   if (!(n > 0)) fe._n = 0;
   var pr = false; if (sim.combat && !townDock() && !G.ending) [heroU(), sim.byId[G.sel]].forEach(function (u) { if (u && !u.dead && u.side === 'ally' && u.mhp > 0 && u.hp / u.mhp <= 0.3) pr = true; });
+  syncWide();
   if (sg.classList.contains('peril') !== pr) sg.classList.toggle('peril', pr);
 }
 DS.battleHud = battleHud;
@@ -41708,18 +41924,20 @@ function renderSys() {
     var spn = $('#spName'); if (spn) { spn.textContent = hn; $('#spCrest').innerHTML = $('#selCrest').innerHTML; var who = sch ? (sch.id === sv.hero ? DS.charName(sch) : DS.bearerName ? DS.bearerName(sv, sch) : '') : ''; $('#spWho').textContent = who ? '가주 ' + who : ''; $('#selPop').style.setProperty('--fc', sch ? (DS.FLAG[sch.cls] || '#c9a96a') : '#5a4a36'); }
     if (!me && selPopOn()) selPop(false);
   }
+  $('#bHunt').setAttribute('aria-pressed',String(!!G.sim.hunt));
   $('#bHunt').classList.toggle('on', !!G.sim.hunt); $('#bHunt').hidden = !!(G.zone && G.zone.town && !G.scn);
   townSync();
   $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; $('#bHunt').setAttribute('aria-label', (G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
   var spd = DS.spdOf(sv.opt.speed), bsp = $('#bSpeed'); $('#bSpeed b').textContent = spd + '배속'; bsp.dataset.s = DS.SPEEDS.indexOf(spd) + 1;      // r36: 그림 ▶ ▶▶ ▶▶▶ = 1 · 1.5 · 2배속
   bsp.classList.toggle('on', spd > 1); bsp.setAttribute('aria-label', '속도 ' + spd + '배');      // r26: 아이콘이 ▶ ▶▶ ▶▶▶ 로 바뀐다
   $('#bPause').classList.toggle('on', G.pause); $('#bPause b').textContent = G.pause ? '▶' : 'Ⅱ'; $('#bPause small').textContent = G.pause ? '재개' : '멈춤'; $('#bPause').setAttribute('aria-label', G.pause ? '재개' : '멈춤');
+  syncWide();
   var sg0 = $('#s-game'); if (sg0) sg0.classList.toggle('paused', !!G.pause);
 }
 var infoT = 0, infoMsg = '', infoShown = null;
 // r27 ux: 고른 가문의 지휘 판 (#selPop) — 정보 줄의 문장을 누르면 뜨고, 바깥을 누르거나 ✕ 로 닫는다
 function selPopOn() { var p = $('#selPop'); return !!(p && !p.hidden); }
-function selPop(on) { var p = $('#selPop'), c = $('#selCtx'); if (!p) return; p.hidden = !on; if (c) { c.classList.toggle('open', !!on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); } if (on) renderSys(); }
+function selPop(on) { var p = $('#selPop'), c = $('#selCtx'); if (!p) return; p.hidden = !on; if (c) { c.classList.toggle('open', !!on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); } if (on) renderSys(); toastPlace(); }
 DS.selPop = selPop;
 function putInfo(text) { if (text === infoShown) return; var el = $('#infoText'); if (!el) return; el.textContent = text; infoShown = text; }
 function setInfo(text, ms) { if (text) { infoMsg = text; infoT = performance.now() + (ms || 60000); putInfo(text); } else infoT = 0; }
@@ -41780,6 +41998,10 @@ function updateHud(now) {
       var doing = me.casting ? '시전 중' : me.saving && sim.combat ? '기술 준비' : o ? ({ move: '이동 중', attack: '공격 명령', skill: (SK[o.id] ? SK[o.id].name : '') + ' 예약', item: (DS.ITEMS[o.key] ? DS.ITEMS[o.key].name : '아이템') + ' 사용', hold: '자리 지킴', call: '이름을 부르는 중' }[o.t] || '명령') : sim.combat ? (me.auto ? '자동 전투' : '수동 (명령 대기)') : sim.mode === 'zone' && me.gauge < 99 ? '쉬는 중, 게이지가 찬다' : '쉬는 중';
       if (!sv.seen.rest && sim.mode === 'zone' && !sim.combat && !o && !G.hold && me.gauge < 60 && !me.dead) { sv.seen.rest = 1; coach($('#info .tick'), '행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다. 마을에 들어가면 바로 가득 찬다.', { ms: 6500 }); }      // 2.14.0: 처음 한 번
       // 싸우는 동안은 짧게: 하는 일과 얻은 것만. 한가할 때는 단·호칭까지.
+      if (sim.hunt && me.auto && !me.dead && !me.casting && !o && me.mhp > 0) {
+        doing = '체력 ' + Math.ceil(100*me.hp/me.mhp) + '%';
+        if (me.rsv && SK[me.rsv]) doing = SK[me.rsv].name + ' 예약';
+      }
       putInfo(doing);      // r27 ux: 단·레벨은 위 칩에 있다 — 여기는 지금 하는 일만      // r26: 싸우는 동안 얻는 골드·경험치는 글 대신 날아가는 동전과 위 골드 칸으로 (싸움이 끝나면 한 줄로 모아 보인다)
     }
   }
@@ -42855,7 +43077,7 @@ DS.startGame = function () {
   if (!G.view) {
     G.view = new DS.View($('#cv'));
     bindInput($('#cv'));
-    window.addEventListener('resize', function () { if (G.view) { G.view.resize(); layoutInsets(); } try { if (G.sim && G.zone && G.running) updateQuest(); } catch (e) {} });      // 2.14.0: 화면을 돌리면 목표 줄의 줄바꿈을 다시 잰다
+    window.addEventListener('resize', function () { if (G.view) { syncWide(); G.view.resize(); layoutInsets(); } try { if (G.sim && G.zone && G.running) updateQuest(); } catch (e) {} });      // 2.14.0: 화면을 돌리면 목표 줄의 줄바꿈을 다시 잰다
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { layoutInsets(); }); ro.observe($('#top')); ro.observe($('#bot')); }      // r18 hud: 목표 줄이 두 줄이 되거나 안내 칩이 붙어 띠 높이가 바뀌면 카메라 여백도 바로 맞춘다
     $('#quest').addEventListener('click', questGo);
     (function () { var q = $('#quest'), lp = null; q.addEventListener('pointerdown', function () { clearTimeout(lp); lp = setTimeout(function () { if (q._qt) toast(q._qt, 3600); }, 520); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { q.addEventListener(ev, function () { clearTimeout(lp); }); }); })();      // r26: 길게 누르면 목표 전문
@@ -42868,10 +43090,17 @@ DS.startGame = function () {
       me.auto = !me.auto; G.save.chars[me.ch].manual = !me.auto; A('tap'); renderSys();      // r27 ux: 뜻은 판의 단추 아래 한 줄에 (토스트 없음)
     });
     $('#bGo').addEventListener('click', function () { DS.Audio.unlock(); if (!townDock()) return; questGo(); });      // 3.1.0: 마을 아래 판의 「출전」 = 목표 줄을 누른 것과 같다
+    var wide = h('<button id="bWide" hidden aria-controls="acts"></button>');
+    $('#info').appendChild(wide);
+    wide.addEventListener('click', function () {
+      wideBattle = !wideBattle; A('tap'); syncWide(); layoutInsets(); toastPlace();
+    });
     $('#bHunt').addEventListener('click', function () {
       G.sim.hunt = !G.sim.hunt; G.save.opt.hunt = G.sim.hunt; A('tap'); renderSys(); if (!G.sim.hunt && !G.sim.combat) setTimeout(flushPromos, 300);      // 미뤄 둔 승급 창
       if (G.sim.hunt) G.sim.cmds().forEach(function (c) { c.auto = true; G.save.chars[c.ch].manual = false; });
-      toast(G.sim.hunt ? (G.scn ? '전체 자동 켜짐. 모든 가문이 알아서 나아간다' : '전체 자동 켜짐. 모든 가문이 알아서 적을 찾아 싸운다') : '전체 자동 꺼짐');
+      if (!G.sim.hunt) wideBattle = false;
+      syncWide();
+      setInfo(G.sim.hunt ? '자동 켜짐' : '자동 꺼짐',1200);
     });
     // 판에 없는 HUD 칸은 여기서 덧붙인다: 버프·상태 칩, 보스 시전 막대와 한마디, 용병 태세 버튼
     $('#info').insertBefore(h('<span id="infoFx"></span>'), $('#info .tick'));
@@ -70296,6 +70525,220 @@ V.drawAmbient = function (g,dt) {
 };
 })();
 
+// 마을과 들판의 바닥에만 빛을 얹는다. 이동 표시와 사람은 이 뒤에 그린다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+if (!DS.View) return;
+var V = DS.View.prototype, ambient = V.drawAmbient;
+var day = ['#102948','#fff4ac','#fffdd2'], autumn = ['#4b203b','#ffbf58','#ffedaa'];
+var frost = ['#212960','#acecff','#f8ffff'], night = ['#160e39','#b197ff','#f6e8ff'];
+var ember = ['#280e37','#ff7835','#ffe179'], bog = ['#14243f','#83ecbe','#d3ffdb'];
+var moods = { desert:autumn, canyon:autumn, war:autumn, tomb:night, nether:night, moon:night,
+  blood:ember, lava:ember, volcano:ember, snow:frost, sky:frost, styx:bog, swamp:bog, plague:bog };
+function surface(w,h) {
+  var c = document.createElement('canvas');
+  c.width=w; c.height=h; return c;
+}
+// 구름 가장자리의 빛과 잎 사이로 떨어지는 작은 빛을 한 장에 담아 이어 붙인다.
+function sky(p) {
+  var c=surface(320,320), g=c.getContext('2d'), seed=843, tau=Math.PI*2;
+  function r() { seed=(seed*25173+13849)%65536; return seed/65536; }
+  function spot(x,y,a,b,color,alpha) {
+    g.save(); g.translate(x,y); g.scale(a,b);
+    var grad=g.createRadialGradient(0,0,0,0,0,1);
+    grad.addColorStop(0,color); grad.addColorStop(.45,color+'b0'); grad.addColorStop(1,color+'00');
+    g.fillStyle=grad; g.globalAlpha=alpha; g.fillRect(-1,-1,2,2); g.restore();
+  }
+  // 대각선으로 길게 드는 빛. 나무 아래의 작은 점은 무리마다 간격을 달리한다.
+  var hot=p===ember || p===night || p===bog;
+  for (var i=0;i<7;i++) {
+    var x=47+107*(i%3)+(i>2?24:0), y=39+113*(i/3|0)+23*Math.cos(i*6.7);
+    var j, u, v, a;
+    spot(x,y,52,35,p[0],.25);
+    for (j=0;j<13;j++) {
+      a=r()*tau; u=Math.cos(a)*31; v=Math.sin(a)*20;
+      spot(x+u,y+v,7+r()*20,5+r()*11,p[0],.10);
+    }
+    spot(x-21,y+37,46,24,p[1],.21);
+    for (j=0;j<35;j++) {
+      a=r()*tau; u=Math.cos(a)*r()*37; v=Math.sin(a)*r()*20;
+      spot(x-22+u,y+29+v,1+r()*5,1+r()*2.2,p[2],.12+r()*.19);
+    }
+  }
+  if (!hot) {
+    g.save(); g.transform(1,0,-.52,1,0,0);
+    [42,55,78,174,194,200,269,298,335,357,365,428].forEach(function(x,i){
+      var w=[3,12,32,5,18,2][i%6], beam=g.createLinearGradient(x-w,0,x+w,0);
+      beam.addColorStop(0,p[1]+'00'); beam.addColorStop(.38,p[1]+'27');
+      beam.addColorStop(.48,p[2]+'2b'); beam.addColorStop(1,p[1]+'00');
+      g.fillStyle=beam; g.fillRect(x-w,0,w*2,320);
+    });
+    g.restore();
+  }
+  g.globalCompositeOperation='destination-in';
+  for (var k=0;k<2;k++) {
+    var fade=g.createLinearGradient(0,0,k?320:0,k?0:320);
+    fade.addColorStop(0,'transparent'); fade.addColorStop(.11,'#fff');
+    fade.addColorStop(.89,'#fff'); fade.addColorStop(1,'transparent');
+    g.fillStyle=fade; g.fillRect(0,0,320,320);
+  }
+  var shade=surface(64,48); g=shade.getContext('2d');
+  spot(31,24,28,20,p[0],.45);
+  for (i=0;i<16;i++) {
+    a=r()*tau; spot(31+17*Math.cos(a),24+10*Math.sin(a),9,6,p[0],.20);
+  }
+  return {color:p,light:c,shade:shade};
+}
+// 지도 크기와 관계없이 눈에 보이는 칸과 바로 옆에 있는 나무만 살핀다.
+function paint(v,g) {
+  var m=v.map, rows=m.rows, p=moods[v.theme] || (m.season===3?frost:m.season===2?autumn:day);
+  var z=v._landLight;
+  if (!z || z.color!==p) z=v._landLight=sky(p);
+  var x0=v.cam.x, y0=v.cam.y, x1=x0+v.W/v.k, y1=y0+v.H/v.k, x,y;
+  var t=v.calmN||DS.fxFreeze ? 0 : v.time;
+  var dx=Math.sin(.16*t)*5, dy=Math.sin(.09*t)*3;
+  var wet=v.rain && v.rain.length;
+  g.imageSmoothingEnabled=true;
+  g.beginPath(); g.rect(0,0,v.mw*16,v.mh*16); g.clip();
+  g.globalAlpha=wet ? .42 : v.sim.mode==='scn' ? .72 : 1;
+  for (y=Math.floor((y0-dy)/320)*320+dy;y<y1;y+=320)
+    for (x=Math.floor((x0-dx)/320)*320+dx;x<x1;x+=320)
+      g.drawImage(z.light,x,y);
+  var sway=1.2*Math.sin(t*.73), top=Math.max(0,Math.floor(y0/16)-2), left=Math.max(0,Math.floor(x0/16)-2);
+  var bottom=Math.min(v.mh,Math.ceil(y1/16)+1), right=Math.min(v.mw,Math.ceil(x1/16)+1);
+  g.globalAlpha=wet ? .35 : .74;
+  for (y=top;y<bottom;y++) for (x=left;x<right;x++) {
+    var ch=rows[y][x];
+    if (ch==='f') g.drawImage(z.shade,x*16+2+sway,y*16+9,29,18);
+    else if (ch==='M' && rows[y+1] && rows[y+1][x]!=='M') g.drawImage(z.shade,x*16-2,y*16+12,27,12);
+  }
+}
+// 고른 사람만 보폭에 맞춰 흔적을 남긴다. 순간 이동과 장면 전환에는 길게 선이 생기지 않는다.
+function steps(v,g) {
+  var u=v.vu && v.vu[v.sel];
+  if (!u || u.dying>=0 || !u.u || u.u.dead || v.calmN || DS.fxFreeze) { v._trail=null; return; }
+  var x=u.x*16+8,y=u.y*16+13,r=v._trail,t=v.time;
+  if (!r || r.owner!==u || t<r.time || Math.abs(x-r.x)+Math.abs(y-r.y)>22) {
+    v._trail={owner:u,x:x,y:y,time:t,foot:1,list:[]}; return;
+  }
+  var dx=x-r.x,dy=y-r.y,d=Math.sqrt(dx*dx+dy*dy);
+  if (d>=6) {
+    var cell=v.wet && v.wet[(u.y|0)*v.mw+(u.x|0)];
+    r.foot=-r.foot;
+    if (!cell || cell===1) r.list.push({x:x-3*dx/d+dy/d*r.foot*2,y:y-3*dy/d-dx/d*r.foot*1.4,angle:Math.atan2(dy,dx),time:t,wet:cell===1});
+    if (r.list.length>10) r.list.shift();
+    r.x=x;r.y=y;r.time=t;
+  }
+  var snow=v.theme==='snow'||v.map.season===3;
+  for (var i=r.list.length-1;i>=0;i--) {
+    var p=r.list[i],a=(t-p.time)/(p.wet ? .58 : snow ? 1.6 : .86);
+    if(a>=1){r.list.splice(i,1);continue;}
+    g.save();g.translate(p.x,p.y);
+    if(p.wet){
+      g.strokeStyle='#cbfaff';g.lineWidth=.7;g.globalAlpha=.87*(1-a);
+      g.beginPath();g.ellipse(0,0,2+6*a,1+3*a,0,0,Math.PI*2);g.stroke();
+    }else{
+      g.rotate(p.angle);g.globalAlpha=.47*(1-a);g.fillStyle=snow?'#324864':'#3c251e';
+      g.fillRect(-2,-.75,1,1.5);g.fillRect(-.6,-1,2,2);
+      g.fillStyle=snow?'#fff':v.theme==='grass'?'#e6f09b':'#ffdb9a';
+      g.globalAlpha=.65*Math.max(0,1-2*a);
+      g.fillRect(-2-6*a,-1-6*a,1.4,.75);g.fillRect(-1-8*a,1+5*a,1,1);
+    }
+    g.restore();
+  }
+}
+V.drawAmbient = function (g,dt) {
+  if (DS.G && this===DS.G.view && this.sim && this.map && this.map.rows &&
+      (this.sim.mode==='town'||this.sim.mode==='zone'||(this.sim.mode==='scn'&&DS.G.scn&&!DS.G.scn.pit)) &&
+      !this.lite && !this.lowFx && !DS.fxLite() && DS.ART!=='pixel' && (!DS.gfxOpt || DS.gfxOpt.cloud!==0)) {
+    g.save();
+    try { paint(this,g); } finally { g.restore(); }
+    steps(this,g);
+  }
+  return ambient.apply(this,arguments);
+};
+})();
+
+// 물가의 작은 생명은 물결 위, 발밑 표시 아래에만 그려서 전투의 신호를 가리지 않는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+if (!DS.View) return;
+var V = DS.View.prototype, draw = V.drawWater;
+var marsh = {grass:1,lake:1,jungle:1,swamp:1,ruins:1,highland:1};
+var dusk = {tomb:1,styx:1,nether:1,plague:1,rot:1,blood:1,palace:1};
+var tint = {moon:'#def2ff',snow:'#cafeff',sky:'#ffe4ff',desert:'#fff0b0',canyon:'#ffdea4',coast:'#fffdeb',swamp:'#dcffa3'};
+function ripple(g,x,y,r,a) {
+  g.globalAlpha = a;
+  g.beginPath();
+  g.ellipse(x,y,r,r*.42,0,.15,2.57);
+  g.moveTo(x-r*.9991,y+r*.0175); g.ellipse(x,y,r,r*.42,0,3.1,5.7);
+  g.stroke();
+}
+function reeds(g,x,y,w) {
+  g.save(); g.translate(x,y);
+  g.globalAlpha=.42; g.fillStyle='#0b3141';
+  g.beginPath(); g.ellipse(0,0,3.3,1,0,0,6.29); g.fill();
+  g.globalAlpha=.60; g.fillStyle='#194c48'; g.beginPath();
+  g.moveTo(-1.7,0);g.lineTo(-3+w,-5);g.lineTo(-.4,-1.9);g.lineTo(.3+w,-7.3);
+  g.lineTo(1,-2);g.lineTo(3.5+w,-4);g.lineTo(1.3,0);g.fill();
+  g.strokeStyle='#a9da72'; g.lineWidth=.55;
+  g.beginPath();g.moveTo(-1,0);g.lineTo(-2+w,-3.9);g.moveTo(.1,0);g.lineTo(.25+w,-6);g.moveTo(1,0);g.lineTo(3+w,-3.7);g.stroke();
+  g.fillStyle='#ffd585';g.beginPath();g.ellipse(w+.25,-6.5,.63,1.15,0,0,6.29);g.fill();g.restore();
+}
+// 두 칸에 걸친 타원을 따라 헤엄친다. 넓은 물에서만 물고기가 나오며, 세로로 긴 강에서는 축을 바꾼다.
+function fish(g,x,y,t,h,vertical,ink) {
+  var a = t*(.48+(h%7)*.047)+h%17, u=Math.sin(a), v=Math.cos(a), tail=Math.sin(t*7+h)*1.25;
+  g.save();g.translate(x,y);
+  if(vertical)g.rotate(1.5708);
+  g.translate(8+8*u,2.1*v);g.rotate(Math.atan2(-2.1*u,8*v));
+  g.fillStyle=ink;g.globalAlpha=.42+.09*u;g.beginPath();
+  g.moveTo(3,0);g.quadraticCurveTo(2,-2.8,-2.6,0);
+  g.lineTo(-4.6,tail-1.6);g.lineTo(-4.1,tail);g.lineTo(-4.6,tail+1.6);
+  g.lineTo(-2.6,.15);g.quadraticCurveTo(2,2.7,3,0);g.fill();
+  g.globalAlpha=.58;g.fillStyle='#b4e7cd';g.beginPath();g.ellipse(1.1,-.5,.76,.3,0,0,6.29);g.fill();
+  g.restore();
+}
+V.drawWater = function(g) {
+  draw.call(this,g);
+  if (!DS.G || DS.G.view!==this || !this.wet || this.wetN<=this.lavaN || this.lowFx || this.lite || DS.ART==='pixel' || DS.gfxOpt && DS.gfxOpt.water===0) return;
+  var wet=this.wet, w=this.mw, m=this.theme, dark=dusk[m], grass=marsh[m], t=this.calmN || DS.fxFreeze ? 0 : this.time;
+  var left=Math.max(0,Math.floor(this.cam.x/16)-1), top=Math.max(0,Math.floor(this.cam.y/16)-1);
+  var right=Math.min(w,Math.ceil((this.cam.x+this.W/this.k)/16)), bottom=Math.min(this.mh,Math.ceil((this.cam.y+this.H/this.k)/16));
+  var i,x,y,h,X,Y,p,s,n=0,f=0;
+  g.save();g.strokeStyle=g.fillStyle=tint[m] || (dark?'#bdabe2':'#b7ffef');g.lineWidth=.43;
+  // 칸마다 발동할 때를 고정해 화면을 움직여도 같은 물결이 이어지게 한다.
+  for(y=top;y<bottom && n<48;y++)for(x=left;x<right && n<48;x++){
+    i=y*w+x;if(wet[i]!==1)continue;
+    h=(Math.imul(x+27,73856093)^Math.imul(y+21,19349663))>>>0;
+    X=x*16+8;Y=y*16+8;
+    if(y>0 && !wet[i-w] && (h&3)!==1){
+      s=Math.sin(t*1.25+(h>>8&31));
+      if(grass && (h&4))reeds(g,X+(h>>6&3)-2,Y-1,.5*s);
+      else {
+        g.globalAlpha=(dark ? .21:.47)+.12*s;
+        g.beginPath();g.moveTo(X-5,Y-5+s);g.quadraticCurveTo(X-2,Y-4+s,X+1,Y-5+s);
+        g.moveTo(X+2,Y-5.5+s);g.lineTo(X+4,Y-6+s);g.stroke();
+      }
+      n++;
+    }
+    if(h%17===1 && f<5 && !dark){
+      if(x+1<w && wet[i+1]===1){fish(g,X,Y,t,h,false,'#072943');f++;}
+      else if(wet[i+w]===1){fish(g,X,Y,t,h,true,'#072943');f++;}
+    }
+    if(h%5!==2)continue;
+    p=(t*.18+(h>>>8)%100*.01)%1;
+    if(p<.43){
+      s=p/.43;ripple(g,X,Y,1+s*6,(dark ? .38:.60)*(1-s));
+      if(s>.28)ripple(g,X,Y,s*5-1,(dark ? .23:.42)*(1-s));
+      n++;
+    }
+  }
+  g.restore();
+};
+})();
+
 // 제목에서도 영웅을 볼 수 있도록 본편 부대와 시계를 바꾸지 않는 작은 싸움터를 둔다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -70428,9 +70871,22 @@ DS.skillHall = function (id) {
   var U = DS.ui, esc = U.esc, w = DS.wiOk(id) ? DS.WI[id] : DS.WI.seongdol;
   var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = false, cls = 'inf', sel = 0;
   var ov = active = U.overlay('<div class="skill-room"></div>','skill-hall'), box = ov.querySelector('.skill-room');
-  var frame, view, slow = false, stopped = false;
+  var frame, view, slow = false, stopped = false, watcher, refresh;
+  // 멈춘 화면에서도 기기를 돌리면 같은 시각의 장면을 새 해상도로 그린다.
+  function watch(v,cv,redraw) {
+    if (!window.ResizeObserver) return;
+    var wide = innerWidth > innerHeight;
+    watcher = new ResizeObserver(function () {
+      if (v!==view || !cv.isConnected || !cv.clientWidth || !cv.clientHeight) return;
+      if (wide !== (innerWidth > innerHeight)) { wide = !wide; box.scrollTop = 0; }
+      if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) redraw();
+    });
+    watcher.observe(cv);
+  }
   function stop() {
     cancelAnimationFrame(frame);
+    if (watcher) { watcher.disconnect(); watcher = null; }
+    refresh = null;
     if (view) { view.map = null; view = null; }
   }
   ov.onclose = function () { stop(); active = null; };
@@ -70448,6 +70904,7 @@ DS.skillHall = function (id) {
       if (held) cancelAnimationFrame(frame);
       else { start = performance.now(); frame = requestAnimationFrame(tick); }
     };
+    bar.style.transform = 'scaleX(0)';
     pause.dataset.mode = 'wait'; pause.setAttribute('aria-label','잠시 멈춤');
     var pair = hero && quips[hero.id], start = performance.now(), fired = false, end = 0;
     var v = view = new DS.View(canvas);
@@ -70479,8 +70936,9 @@ DS.skillHall = function (id) {
         if (pair && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
       }
       if (r.sim.t < 5.5) frame = requestAnimationFrame(tick);
-      else { stopped = true; pause.dataset.mode = 'go'; pause.setAttribute('aria-label','다시 보기'); }
+      else { stopped = true; pause.dataset.mode = 'again'; pause.setAttribute('aria-label','다시 보기'); }
     }
+    watch(v,canvas,function () { paint(0); });
     stopped = false; paint(0); frame = requestAnimationFrame(tick);
   }
   function btn(key,i,label,on) {
@@ -70498,7 +70956,7 @@ DS.skillHall = function (id) {
     function fighter(hero) {
       return '<b>'+face(hero,true)+esc(hero.n)+'<small></small></b>';
     }
-    var h = '<div class="sr-duel"><header><b>새벽 종을 울려라</b>'+btn('back',0,'돌아가기',false)+'</header>';
+    var h = '<div class="sr-duel"><header><b>새벽 종을 울려라</b>'+btn('freeze',0,'멈춤',false)+btn('back',0,'돌아가기',false)+'</header>';
     h += '<div class="sr-pair">'+fighter(w)+'<time></time>'+fighter(foe)+'</div>';
     h += '<div class="sr-bars"><i></i><i></i></div><div class="sr-field"><canvas class="sr-cv px" aria-label="땅을 눌러 이동"></canvas><i class="sr-mark" hidden></i><p class="sr-quote" role="status"></p></div>';
     h += '<div class="sr-keys">'+btn('auto',0,'자동',true)+btn('ult',0,'필살기',false)+btn('fast',0,'결과 보기',false)+'</div>';
@@ -70508,6 +70966,7 @@ DS.skillHall = function (id) {
     var cv = box.querySelector('canvas.sr-cv'), v = view = new DS.View(cv), bars = box.querySelectorAll('.sr-bars i');
     var line = box.querySelector('.sr-quote'), auto = box.querySelector('[data-sr="auto"]'), ult = box.querySelector('[data-sr="ult"]');
     var keys = box.querySelectorAll('[data-sr="order"]'), now = performance.now(), joke = 0, rush = false;
+    var pause = box.querySelector('[data-sr="freeze"]'), held = false, previous;
     var mark = box.querySelector('.sr-mark'), markUntil = 0;
     var life = box.querySelectorAll('.sr-pair small'), clock = box.querySelector('time'), fighters = [D.A,D.B];
     line.textContent = foe.n+' · '+quips[b][0];
@@ -70550,7 +71009,32 @@ DS.skillHall = function (id) {
       mark.classList.toggle('blocked',!open);
       mark.hidden = false; markUntil = D.t+.65;
     });
-    box.querySelector('[data-sr="fast"]').onclick = function () { rush = true; };
+    function paint(dt,events) {
+      if (cv.clientWidth !== v.W || cv.clientHeight !== v.H) { v.resize(); mark.hidden = true; }
+      v.k0=v.kb=v.k=Math.min(v.W/160,v.H/208);
+      v.frame(dt,events);
+    }
+    // 결투를 멈춰도 기술을 미리 고를 수 있게 한다. 명령은 원래 연무장의 순서로 처리된다.
+    refresh = update;
+    pause.onclick = function () {
+      if (rush || D.done) return;
+      held = !held;
+      pause.closest('.sr-duel').dataset.paused = held;
+      press(pause,held);
+      write(pause,held ? '계속' : '멈춤');
+      if (held) {
+        cancelAnimationFrame(frame);
+        previous = line.textContent;
+        line.textContent = '멈춤 · 이동과 기술 예약 가능';
+      } else {
+        line.textContent = previous;
+        now = performance.now(); frame = requestAnimationFrame(tick);
+      }
+    };
+    box.querySelector('[data-sr="fast"]').onclick = function () {
+      if (held) pause.onclick();
+      rush = true;
+    };
     function tick(ts) {
       if (!ov.isConnected || view !== v) return;
       var dt = Math.max(0,Math.min(.06,(ts-now)/1000)); now = ts;
@@ -70558,18 +71042,18 @@ DS.skillHall = function (id) {
         var events = D.step(dt);
         if (!mark.hidden && D.t>=markUntil) mark.hidden = true;
         if (rush && !D.done) { D.run(); events = []; }
-        if (cv.clientWidth !== v.W || cv.clientHeight !== v.H) v.resize();
-        v.k0=v.kb=v.k=Math.min(v.W/160,v.H/208);
-        v.frame(dt,events);
+        paint(dt,events);
         if (D.t >= 1.9 && !joke) { line.textContent = foe.n+' · '+quips[b][1]; joke = 1; }
         events.forEach(function (e) { if (e.t==='ult') line.textContent = D.sim.byId[e.id].name+' · '+DS.SKILLS[e.sk].name+'!'; });
         update();
       }
       if (!D.done) { frame = requestAnimationFrame(tick); return; }
+      pause.remove(); refresh = null; box.scrollTop = 0;
       var won = D.win==='arA', winner = won ? w : foe;
       mark.hidden = true;
       line.textContent = (won?'내 승리':'상대 승리')+' · '+(D.how==='time'?'시간 판정':Math.ceil(D.t)+'초');
       var result = '<div class="sr-score">'+face(winner,true)+'<b>'+esc(winner.n)+' 승리</b>'+
+        '<strong>'+esc(w.n)+'</strong><strong>'+esc(foe.n)+'</strong>'+
         '<span>'+D.dmg.arA+'</span><small>준 피해</small><span>'+D.dmg.arB+'</span>'+
         '<span>'+D.ults.arA+'</span><small>필살기</small><span>'+D.ults.arB+'</span></div>';
       cv.insertAdjacentHTML('afterend',result);
@@ -70578,7 +71062,8 @@ DS.skillHall = function (id) {
       box.querySelector('.sr-orders').remove();
       box.querySelector('.sr-desc').textContent = won ? '종을 울렸다. 마을 사람들이 나왔다. 다들 이불을 들고 있었다.' : '다음에는 필살기를 아꼈다가 써 보자.';
     }
-    update(); frame = requestAnimationFrame(tick);
+    watch(v,cv,function () { paint(0,[]); });
+    paint(0,[]); update(); frame = requestAnimationFrame(tick);
   }
   function draw() {
     fight = null;
@@ -70632,6 +71117,7 @@ DS.skillHall = function (id) {
         fight.cmd('arA','a',0);
         fight.cmd('arA',key === 'ult' ? 'u' : 'k',+i);
       }
+      if (refresh) refresh();
       return;
     }
     if (key === 'close' || key === 'next' && side === 4) { ov.close(); return; }
