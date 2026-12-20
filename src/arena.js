@@ -480,6 +480,7 @@ function rowHtml(e, used) {
 function ago(t) { var d = Math.max(0, Date.now() - t) / 1000; return d < 3600 ? Math.max(1, Math.floor(d / 60)) + '분 전' : d < 86400 ? Math.floor(d / 3600) + '시간 전' : Math.floor(d / 86400) + '일 전'; }
 function pickHtml() {
   var h = '<div class="ar-pick"><div class="ar-head"><b>' + L.title + '</b><small>' + L.sub + '</small><button class="ar-x" data-ar="x" aria-label="닫기">✕</button></div>' + modeHtml();
+  h += '<button class="xe-door" data-ar="exp">다섯 고개 <span>우리 부대의 하루 도전 ›</span></button>';
   h += '<div class="ar-slots">' + slotHtml(0) + '<i class="ar-vs">VS</i>' + slotHtml(1) + '</div>';
   if (webOn()) h += '<nav class="ar-tabs" role="tablist"><button data-ar="tab" data-t="own"' + (ST.tab === 'own' ? ' aria-selected="true"' : '') + '>우리 사람</button><button data-ar="tab" data-t="champ"' + (ST.tab === 'champ' ? ' aria-selected="true"' : '') + '>다른 맹주</button></nav>';
   h += '<p class="ar-hint">' + (ST.tab === 'champ' ? '고른 맹주는 홍 쪽에 선다. 기록으로만 싸운다.' : (ST.slot ? '홍' : '청') + ' 자리에 세울 사람을 누른다') + '</p><ul class="ar-list">';
@@ -516,6 +517,7 @@ function onClick(ev) {
   var t = ev.target.closest('[data-ar]'); if (!t || !ST) return;
   var k = t.dataset.ar;
   if (k === 'x') { DS.arenaClose(); return; }
+  if (k === 'exp') { DS.expOpen(); return; }
   if (k === 'lv' && ST.hall && ST.hall.live) { if (ST.phase === 'fight') ST.hall.live.click(t, ST.D, ST.view); return; }
   if (k === 'tskip' && ST.hall) { var Dh = ST.D; if (!Dh || ST.phase === 'ko' || ST.phase === 'done') return; A('tap'); if (ST.phase === 'intro') begin(); Dh.run(); Dh.sim.drain(); return; }      // 2.27.0 전당 결투: 결과만
   if (k === 'mode' || k.charAt(0) === 't' && k !== 'tab') { if (tClick(k, t)) return; }

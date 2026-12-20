@@ -2460,7 +2460,7 @@ function tabMap() {
     var zleft = zs.filter(function (sc) { return !(egZ ? s.eg.c[sc.id] : s.cleared[sc.id]); }).length;      // 2.14.0: 그 지역에 남은 판 수
     if (zall) cls += ' zdone';
     cells += '<button class="' + cls + link + '" style="grid-column:' + (p[0] + 1) + ';grid-row:' + (p[1] + 1) + '" data-z="' + id + '"' + (id === here ? ' aria-current="location"' : '') + ' aria-label="' + esc(Z.name) + '">' +
-      mapThumb(id) + (zall ? '<i class="mzflag" title="이 지역의 시나리오를 모두 끝냈다" aria-label="모두 끝냄"></i>' : '') + (id === here ? '<i class="mzhere">여기</i>' : '') + (bty[id] ? '<i class="mzbty" title="현상 수배">수배' + (bty[id] > 1 ? ' ' + bty[id] : '') + '</i>' : '') + (zleft && !zall ? '<i class="mzleft num" title="남은 시나리오 ' + zleft + '" aria-label="남은 시나리오 ' + zleft + '">' + zleft + '</i>' : '') +
+      mapThumb(id) + DS.landmark(id) + (zall ? '<i class="mzflag" title="이 지역의 시나리오를 모두 끝냈다" aria-label="모두 끝냄"></i>' : '') + (id === here ? '<i class="mzhere">여기</i>' : '') + (bty[id] ? '<i class="mzbty" title="현상 수배">수배' + (bty[id] > 1 ? ' ' + bty[id] : '') + '</i>' : '') + (zleft && !zall ? '<i class="mzleft num" title="남은 시나리오 ' + zleft + '" aria-label="남은 시나리오 ' + zleft + '">' + zleft + '</i>' : '') +
       '<b>' + esc(Z.name) + '</b><small>' + (DS.zoneDanger && DS.zoneDanger(id) ? '⚠ ' : '') + sub + '</small></button>';
   }
   // 빈 왼쪽 위(지역이 없는 칸들)에 지금 위치·다음 목표 카드 — 칸 배치가 바뀌어 자리가 없으면 지도 위에 따로 둔다
