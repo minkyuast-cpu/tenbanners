@@ -26,8 +26,9 @@ module.exports = async function (page, shot, L) {
     // 그리기 호출을 센다: drawImage · fillRect · stroke · 'lighter' 로 바꾼 횟수 · 그 아래서 그린 장수 · 그릴 때의 세로 배율
     window.__spy = function (fn) {
       var g = DS.G.view.g, o = { img: 0, rect: 0, stroke: 0, fill: 0, sw: 0, lit: 0, imgD: [], rectD: [], tf: [] }, P = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P, 'globalCompositeOperation');
-      g.drawImage = function () { o.img++; if (d.get.call(g) === 'lighter') o.lit++; o.imgD.push(g.getTransform().d); return P.drawImage.apply(g, arguments); };
-      g.fillRect = function () { o.rect++; o.rectD.push(g.getTransform().d); return P.fillRect.apply(g, arguments); };
+      // 폰의 기본 배율은 2나 3일 수 있으므로 몸과 체력 막대의 변화는 그리기 직전 배율을 기준으로 잰다.
+      g.drawImage = function () { o.img++; if (d.get.call(g) === 'lighter') o.lit++; o.imgD.push(g.getTransform().d / m0.d); return P.drawImage.apply(g, arguments); };
+      g.fillRect = function () { o.rect++; o.rectD.push(g.getTransform().d / m0.d); return P.fillRect.apply(g, arguments); };
       g.stroke = function () { o.stroke++; return P.stroke.apply(g, arguments); };
       g.fill = function () { o.fill++; return P.fill.apply(g, arguments); };
       g.transform = function (a, b, c, e) { o.tf.push([a, e]); return P.transform.apply(g, arguments); };
