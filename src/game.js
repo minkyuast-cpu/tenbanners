@@ -74,6 +74,10 @@ function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
   var card = G.pendBan && G.pendBan[3] && G.pendBan[0] === title ? G.pendBan[3] : null, art = card && card.art;      // 2.15: 시나리오 카드 (scnCard). 그림이 없으면(픽셀 그림 모드) 예전 띠 그대로, 길이만 첫 박자 안으로
   b.innerHTML = (art ? '<i class="sc-bar t"></i><div class="sc-strip"></div><i class="sc-bar b"></i>' : '') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+  // 짧은 입장 표시에 지도와 같은 문양을 써서 지역을 알아보기 쉽게 한다.
+  var mark = !card && G.zone && !G.scn && G.zone.name === title && DS.ART !== 'pixel' && DS.landmark && DS.landmark(G.zone.id);
+  b.classList.toggle('arrival',!!mark);
+  if (mark) b.insertAdjacentHTML('afterbegin',mark);
   b.classList.toggle('scard', !!art); b.classList.toggle('boss', !!(art && card.boss)); b.style.animationDuration = card && !art ? card.ms + 'ms' : '';
   if (art) { b.style.setProperty('--cd', card.ms + 'ms'); try { $('.sc-strip', b).appendChild(art); } catch (x) {} }
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
@@ -1725,6 +1729,22 @@ function updateActs() {
   if (itemPlan().sig !== G.itemSig || ultSig() !== G.ultSig) renderActs();      // r36: 맹주가 필살기를 고르거나 쓰러지면 금테 칸도 다시      // 새 소모품을 줍거나 다 쓰거나, 싸움이 붙고 끝나면 버튼 줄을 다시 짠다
 }
 // 3.1.0 전투 화면: 시나리오에서는 오른쪽 위에 지금 서 있는 적의 수, 맹주(또는 조작하는 가주)의 체력이 세 할 아래면 화면 가장자리가 붉게 뛴다
+// 전체 자동을 켠 동안만 기술 줄을 접는다. 명령과 아이템 선택은 그대로 두고 멈추면 바로 펼친다.
+var wideBattle = false;
+function syncWide() {
+  var b = $('#bWide'), bot = $('#bot'), sim = G.sim;
+  if (!b || !bot || !sim) return;
+  var u = sim.byId[G.sel], can = sim.hunt && !townDock() && !G.ending && u && !u.dead && u.auto;
+  var fold = !!(can && wideBattle && !G.pause && !G.aim && !G.itemsOpen);
+  var off = !can || !!G.pause || !!G.aim || !!G.itemsOpen;
+  if (b.hidden !== off) b.hidden = off;
+  if (b.getAttribute('aria-expanded') !== String(!fold)) {
+    b.setAttribute('aria-expanded',String(!fold));
+    b.setAttribute('aria-label',fold ? '기술 보기' : '기술 줄 접고 넓게 보기');
+    b.textContent = fold ? '기술 보기' : '넓게 보기';
+    bot.classList.toggle('wide-fight',fold);
+  }
+}
 function battleHud() {
   var sg = $('#s-game'), sim = G.sim; if (!sg || !sim) return;
   var fe = $('#foes'); if (!fe) { fe = h('<div id="foes" hidden><i class="fi" aria-hidden="true">' + icon('skull', 12) + '</i><span>적</span><b class="num">0</b></div>'); sg.appendChild(fe); }
@@ -1733,6 +1753,7 @@ function battleHud() {
   if (n > 0 && fe._n !== n) { var was = fe._n; fe._n = n; $('b', fe).textContent = n; fe.classList.toggle('few', n <= 3); fe.setAttribute('aria-label', '남은 적 ' + n); if (was > n && !calm()) { fe.classList.remove('tick'); void fe.offsetWidth; fe.classList.add('tick'); } }
   if (!(n > 0)) fe._n = 0;
   var pr = false; if (sim.combat && !townDock() && !G.ending) [heroU(), sim.byId[G.sel]].forEach(function (u) { if (u && !u.dead && u.side === 'ally' && u.mhp > 0 && u.hp / u.mhp <= 0.3) pr = true; });
+  syncWide();
   if (sg.classList.contains('peril') !== pr) sg.classList.toggle('peril', pr);
 }
 DS.battleHud = battleHud;
@@ -1759,12 +1780,14 @@ function renderSys() {
     var spn = $('#spName'); if (spn) { spn.textContent = hn; $('#spCrest').innerHTML = $('#selCrest').innerHTML; var who = sch ? (sch.id === sv.hero ? DS.charName(sch) : DS.bearerName ? DS.bearerName(sv, sch) : '') : ''; $('#spWho').textContent = who ? '가주 ' + who : ''; $('#selPop').style.setProperty('--fc', sch ? (DS.FLAG[sch.cls] || '#c9a96a') : '#5a4a36'); }
     if (!me && selPopOn()) selPop(false);
   }
+  $('#bHunt').setAttribute('aria-pressed',String(!!G.sim.hunt));
   $('#bHunt').classList.toggle('on', !!G.sim.hunt); $('#bHunt').hidden = !!(G.zone && G.zone.town && !G.scn);
   townSync();
   $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; $('#bHunt').setAttribute('aria-label', (G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
   var spd = DS.spdOf(sv.opt.speed), bsp = $('#bSpeed'); $('#bSpeed b').textContent = spd + '배속'; bsp.dataset.s = DS.SPEEDS.indexOf(spd) + 1;      // r36: 그림 ▶ ▶▶ ▶▶▶ = 1 · 1.5 · 2배속
   bsp.classList.toggle('on', spd > 1); bsp.setAttribute('aria-label', '속도 ' + spd + '배');      // r26: 아이콘이 ▶ ▶▶ ▶▶▶ 로 바뀐다
   $('#bPause').classList.toggle('on', G.pause); $('#bPause b').textContent = G.pause ? '▶' : 'Ⅱ'; $('#bPause small').textContent = G.pause ? '재개' : '멈춤'; $('#bPause').setAttribute('aria-label', G.pause ? '재개' : '멈춤');
+  syncWide();
   var sg0 = $('#s-game'); if (sg0) sg0.classList.toggle('paused', !!G.pause);
 }
 var infoT = 0, infoMsg = '', infoShown = null;
@@ -1831,6 +1854,10 @@ function updateHud(now) {
       var doing = me.casting ? '시전 중' : me.saving && sim.combat ? '기술 준비' : o ? ({ move: '이동 중', attack: '공격 명령', skill: (SK[o.id] ? SK[o.id].name : '') + ' 예약', item: (DS.ITEMS[o.key] ? DS.ITEMS[o.key].name : '아이템') + ' 사용', hold: '자리 지킴', call: '이름을 부르는 중' }[o.t] || '명령') : sim.combat ? (me.auto ? '자동 전투' : '수동 (명령 대기)') : sim.mode === 'zone' && me.gauge < 99 ? '쉬는 중, 게이지가 찬다' : '쉬는 중';
       if (!sv.seen.rest && sim.mode === 'zone' && !sim.combat && !o && !G.hold && me.gauge < 60 && !me.dead) { sv.seen.rest = 1; coach($('#info .tick'), '행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다. 마을에 들어가면 바로 가득 찬다.', { ms: 6500 }); }      // 2.14.0: 처음 한 번
       // 싸우는 동안은 짧게: 하는 일과 얻은 것만. 한가할 때는 단·호칭까지.
+      if (sim.hunt && me.auto && !me.dead && !me.casting && !o && me.mhp > 0) {
+        doing = '체력 ' + Math.ceil(100*me.hp/me.mhp) + '%';
+        if (me.rsv && SK[me.rsv]) doing = SK[me.rsv].name + ' 예약';
+      }
       putInfo(doing);      // r27 ux: 단·레벨은 위 칩에 있다 — 여기는 지금 하는 일만      // r26: 싸우는 동안 얻는 골드·경험치는 글 대신 날아가는 동전과 위 골드 칸으로 (싸움이 끝나면 한 줄로 모아 보인다)
     }
   }
@@ -2919,10 +2946,17 @@ DS.startGame = function () {
       me.auto = !me.auto; G.save.chars[me.ch].manual = !me.auto; A('tap'); renderSys();      // r27 ux: 뜻은 판의 단추 아래 한 줄에 (토스트 없음)
     });
     $('#bGo').addEventListener('click', function () { DS.Audio.unlock(); if (!townDock()) return; questGo(); });      // 3.1.0: 마을 아래 판의 「출전」 = 목표 줄을 누른 것과 같다
+    var wide = h('<button id="bWide" hidden aria-controls="acts"></button>');
+    $('#info').appendChild(wide);
+    wide.addEventListener('click', function () {
+      wideBattle = !wideBattle; A('tap'); syncWide(); layoutInsets(); toastPlace();
+    });
     $('#bHunt').addEventListener('click', function () {
       G.sim.hunt = !G.sim.hunt; G.save.opt.hunt = G.sim.hunt; A('tap'); renderSys(); if (!G.sim.hunt && !G.sim.combat) setTimeout(flushPromos, 300);      // 미뤄 둔 승급 창
       if (G.sim.hunt) G.sim.cmds().forEach(function (c) { c.auto = true; G.save.chars[c.ch].manual = false; });
-      toast(G.sim.hunt ? (G.scn ? '전체 자동 켜짐. 모든 가문이 알아서 나아간다' : '전체 자동 켜짐. 모든 가문이 알아서 적을 찾아 싸운다') : '전체 자동 꺼짐');
+      if (!G.sim.hunt) wideBattle = false;
+      syncWide();
+      setInfo(G.sim.hunt ? '자동 켜짐' : '자동 꺼짐',1200);
     });
     // 판에 없는 HUD 칸은 여기서 덧붙인다: 버프·상태 칩, 보스 시전 막대와 한마디, 용병 태세 버튼
     $('#info').insertBefore(h('<span id="infoFx"></span>'), $('#info .tick'));

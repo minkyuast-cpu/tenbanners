@@ -8487,3 +8487,46 @@ html body #app#app .ov.twork .twrow:focus-visible,html body #app#app #s-game #bo
   #s-title .title-bottom:has(#btnCont) .dawn-door span,#s-title .title-bottom:has(#btnCont) .dawn-door:after {display:none}
   html body #app#app #s-title .title-bottom .mvcard {padding:6px 9px;gap:3px}
 }
+/* 자동 전투에서 손이 닿는 아래쪽 세 단추에 서로 다른 색과 상태를 준다. */
+html body #app#app#app #s-game #bot.dock #bWide {display:none}
+@media (orientation:portrait) {
+  html body #app#app#app #s-game #bot.dock #bWide:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:5px;height:30px;min-width:78px;flex:none;padding:0 7px;border-radius:8px;border:1px solid #8c8670;background:linear-gradient(#343947,#1b202a);color:#fff2cb;font-size:12px;font-weight:700;touch-action:manipulation}
+  #bWide:before {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  #bWide[aria-expanded=false]:before {transform:translateY(2px) rotate(225deg)}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) {--dk-info:36px}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #info {gap:4px;padding-right:2px;overflow:visible}
+  html body #app#app#app #s-game #bot.dock:not(.town).wide-fight {grid-template-rows:var(--dk-info) 0 var(--dk-h)}
+  html body #app#app#app #s-game #bot.dock:not(.town).wide-fight #acts .arow.sk {display:none}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) .tick .tkl {display:none}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #tick {width:30px}
+}
+html.lux body #app#app#app #s-game #bot.dock #bHunt.on {background:linear-gradient(165deg,#176052,#103431);color:#c3ffec;border:1px solid #7edec0;box-shadow:inset 0 1px #c1fff833,0 0 9px #44ffbe22}
+html.lux body #app#app#app #s-game #bot.dock #bHunt.on :is(b,small,.ic2) {color:#cdffea}
+html.lux body #app#app#app #s-game #bot.dock #bSpeed.on {background:linear-gradient(#313a5a,#1d213d);border:1px solid #929ed2;color:#eeeaff}
+html.lux body #app#app#app #s-game #bot.dock #bSpeed.on b {color:#deeaff}
+html.lux body #app#app#app #s-game #bot.dock #bPause.on {background:linear-gradient(#815528,#53301a);border:1px solid #fac77d;color:#fff2c8}
+html.lux body #app#app#app #s-game #bot.dock #bPause.on small {color:#fff2c8}
+html.lux body #app#app#app #s-game #bot.dock:not(.town) #info:not(.danger) {background:linear-gradient(90deg,#1a2633,#10151f);border-color:#414455}
+html.lux body #app#app#app #s-game #bot.dock #info:not(.danger) #infoText {color:#e8ebff}
+html.lux body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act[data-sk]:not(.off):not(.queued):not(.rsv):not(.on) {background:radial-gradient(ellipse at 50% 0%,#36445a,#171822 82%);border-color:#82785e}
+html.lux body #app#app#app #s-game #bot.dock .arow.sk button.act.rsv {border-color:#70f7cf;background:#124138}
+html.lux body #app#app#app #s-game #bot.dock .arow.sk button.act.rsv .rsvb {background:#9dffe1;color:#092c27}
+/* 풍경 띠는 원래의 입장 시간 동안만 보이며 손길은 그대로 통과한다. */
+html body #app#app #banner.arrival {top:28%;gap:3px;background:linear-gradient(90deg,transparent,#09131fba 21%,#0d1b2bd9 50%,#09131fba 79%,transparent);padding:9px 12px 12px}
+html body #app#app #banner.arrival:before,html body #app#app #banner.arrival:after {content:"";position:absolute;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#f1d399,transparent)}
+#banner.arrival:before {top:0}
+#banner.arrival:after {bottom:0}
+html body #app#app #banner.arrival .mz-sky {position:static;width:48px;height:25px;clip-path:polygon(0 100%,0 54%,12% 24%,33% 6%,50% 0,67% 6%,88% 24%,100% 54%,100% 100%);opacity:1}
+html body #app#app #banner.arrival b {font-size:25px;letter-spacing:.15em;padding-left:.15em}
+html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:none;background:none;box-shadow:none;border:none;margin:0;padding:2px;text-shadow:0 1px 3px #000}
+@media(max-height:540px){html body #app#app #banner.arrival .mz-sky {display:none}}
+@media (orientation:portrait) {
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) {--dk-info:46px}
+  html body #app#app#app #s-game #bot.dock #bWide:not([hidden]) {height:44px}
+  html body #app#app #banner.arrival {top:max(28%,calc(var(--top-h,110px) + 96px))}
+}
+@media (orientation:portrait) and (max-width:360px) {
+  html body #app#app #s-game #chips .chip:only-child {min-width:98px}
+  html body #app#app#app #s-game #bot.dock #bWide:not([hidden]) {min-width:64px;padding:0 5px;font-size:11.5px}
+  html body #app#app#app #s-game #bot.dock:not(.town):has(#bWide:not([hidden])) #infoText {font-size:11.5px;white-space:normal;line-height:1.2;max-height:2.4em;word-break:keep-all}
+}
