@@ -130,9 +130,22 @@ DS.skillHall = function (id) {
   var U = DS.ui, esc = U.esc, w = DS.wiOk(id) ? DS.WI[id] : DS.WI.seongdol;
   var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = false, cls = 'inf', sel = 0;
   var ov = active = U.overlay('<div class="skill-room"></div>','skill-hall'), box = ov.querySelector('.skill-room');
-  var frame, view, slow = false, stopped = false;
+  var frame, view, slow = false, stopped = false, watcher, refresh;
+  // 멈춘 화면에서도 기기를 돌리면 같은 시각의 장면을 새 해상도로 그린다.
+  function watch(v,cv,redraw) {
+    if (!window.ResizeObserver) return;
+    var wide = innerWidth > innerHeight;
+    watcher = new ResizeObserver(function () {
+      if (v!==view || !cv.isConnected || !cv.clientWidth || !cv.clientHeight) return;
+      if (wide !== (innerWidth > innerHeight)) { wide = !wide; box.scrollTop = 0; }
+      if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) redraw();
+    });
+    watcher.observe(cv);
+  }
   function stop() {
     cancelAnimationFrame(frame);
+    if (watcher) { watcher.disconnect(); watcher = null; }
+    refresh = null;
     if (view) { view.map = null; view = null; }
   }
   ov.onclose = function () { stop(); active = null; };
@@ -150,6 +163,7 @@ DS.skillHall = function (id) {
       if (held) cancelAnimationFrame(frame);
       else { start = performance.now(); frame = requestAnimationFrame(tick); }
     };
+    bar.style.transform = 'scaleX(0)';
     pause.dataset.mode = 'wait'; pause.setAttribute('aria-label','잠시 멈춤');
     var pair = hero && quips[hero.id], start = performance.now(), fired = false, end = 0;
     var v = view = new DS.View(canvas);
@@ -181,8 +195,9 @@ DS.skillHall = function (id) {
         if (pair && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
       }
       if (r.sim.t < 5.5) frame = requestAnimationFrame(tick);
-      else { stopped = true; pause.dataset.mode = 'go'; pause.setAttribute('aria-label','다시 보기'); }
+      else { stopped = true; pause.dataset.mode = 'again'; pause.setAttribute('aria-label','다시 보기'); }
     }
+    watch(v,canvas,function () { paint(0); });
     stopped = false; paint(0); frame = requestAnimationFrame(tick);
   }
   function btn(key,i,label,on) {
@@ -200,7 +215,7 @@ DS.skillHall = function (id) {
     function fighter(hero) {
       return '<b>'+face(hero,true)+esc(hero.n)+'<small></small></b>';
     }
-    var h = '<div class="sr-duel"><header><b>새벽 종을 울려라</b>'+btn('back',0,'돌아가기',false)+'</header>';
+    var h = '<div class="sr-duel"><header><b>새벽 종을 울려라</b>'+btn('freeze',0,'멈춤',false)+btn('back',0,'돌아가기',false)+'</header>';
     h += '<div class="sr-pair">'+fighter(w)+'<time></time>'+fighter(foe)+'</div>';
     h += '<div class="sr-bars"><i></i><i></i></div><div class="sr-field"><canvas class="sr-cv px" aria-label="땅을 눌러 이동"></canvas><i class="sr-mark" hidden></i><p class="sr-quote" role="status"></p></div>';
     h += '<div class="sr-keys">'+btn('auto',0,'자동',true)+btn('ult',0,'필살기',false)+btn('fast',0,'결과 보기',false)+'</div>';
@@ -210,6 +225,7 @@ DS.skillHall = function (id) {
     var cv = box.querySelector('canvas.sr-cv'), v = view = new DS.View(cv), bars = box.querySelectorAll('.sr-bars i');
     var line = box.querySelector('.sr-quote'), auto = box.querySelector('[data-sr="auto"]'), ult = box.querySelector('[data-sr="ult"]');
     var keys = box.querySelectorAll('[data-sr="order"]'), now = performance.now(), joke = 0, rush = false;
+    var pause = box.querySelector('[data-sr="freeze"]'), held = false, previous;
     var mark = box.querySelector('.sr-mark'), markUntil = 0;
     var life = box.querySelectorAll('.sr-pair small'), clock = box.querySelector('time'), fighters = [D.A,D.B];
     line.textContent = foe.n+' · '+quips[b][0];
@@ -252,7 +268,32 @@ DS.skillHall = function (id) {
       mark.classList.toggle('blocked',!open);
       mark.hidden = false; markUntil = D.t+.65;
     });
-    box.querySelector('[data-sr="fast"]').onclick = function () { rush = true; };
+    function paint(dt,events) {
+      if (cv.clientWidth !== v.W || cv.clientHeight !== v.H) { v.resize(); mark.hidden = true; }
+      v.k0=v.kb=v.k=Math.min(v.W/160,v.H/208);
+      v.frame(dt,events);
+    }
+    // 결투를 멈춰도 기술을 미리 고를 수 있게 한다. 명령은 원래 연무장의 순서로 처리된다.
+    refresh = update;
+    pause.onclick = function () {
+      if (rush || D.done) return;
+      held = !held;
+      pause.closest('.sr-duel').dataset.paused = held;
+      press(pause,held);
+      write(pause,held ? '계속' : '멈춤');
+      if (held) {
+        cancelAnimationFrame(frame);
+        previous = line.textContent;
+        line.textContent = '멈춤 · 이동과 기술 예약 가능';
+      } else {
+        line.textContent = previous;
+        now = performance.now(); frame = requestAnimationFrame(tick);
+      }
+    };
+    box.querySelector('[data-sr="fast"]').onclick = function () {
+      if (held) pause.onclick();
+      rush = true;
+    };
     function tick(ts) {
       if (!ov.isConnected || view !== v) return;
       var dt = Math.max(0,Math.min(.06,(ts-now)/1000)); now = ts;
@@ -260,18 +301,18 @@ DS.skillHall = function (id) {
         var events = D.step(dt);
         if (!mark.hidden && D.t>=markUntil) mark.hidden = true;
         if (rush && !D.done) { D.run(); events = []; }
-        if (cv.clientWidth !== v.W || cv.clientHeight !== v.H) v.resize();
-        v.k0=v.kb=v.k=Math.min(v.W/160,v.H/208);
-        v.frame(dt,events);
+        paint(dt,events);
         if (D.t >= 1.9 && !joke) { line.textContent = foe.n+' · '+quips[b][1]; joke = 1; }
         events.forEach(function (e) { if (e.t==='ult') line.textContent = D.sim.byId[e.id].name+' · '+DS.SKILLS[e.sk].name+'!'; });
         update();
       }
       if (!D.done) { frame = requestAnimationFrame(tick); return; }
+      pause.remove(); refresh = null; box.scrollTop = 0;
       var won = D.win==='arA', winner = won ? w : foe;
       mark.hidden = true;
       line.textContent = (won?'내 승리':'상대 승리')+' · '+(D.how==='time'?'시간 판정':Math.ceil(D.t)+'초');
       var result = '<div class="sr-score">'+face(winner,true)+'<b>'+esc(winner.n)+' 승리</b>'+
+        '<strong>'+esc(w.n)+'</strong><strong>'+esc(foe.n)+'</strong>'+
         '<span>'+D.dmg.arA+'</span><small>준 피해</small><span>'+D.dmg.arB+'</span>'+
         '<span>'+D.ults.arA+'</span><small>필살기</small><span>'+D.ults.arB+'</span></div>';
       cv.insertAdjacentHTML('afterend',result);
@@ -280,7 +321,8 @@ DS.skillHall = function (id) {
       box.querySelector('.sr-orders').remove();
       box.querySelector('.sr-desc').textContent = won ? '종을 울렸다. 마을 사람들이 나왔다. 다들 이불을 들고 있었다.' : '다음에는 필살기를 아꼈다가 써 보자.';
     }
-    update(); frame = requestAnimationFrame(tick);
+    watch(v,cv,function () { paint(0,[]); });
+    paint(0,[]); update(); frame = requestAnimationFrame(tick);
   }
   function draw() {
     fight = null;
@@ -334,6 +376,7 @@ DS.skillHall = function (id) {
         fight.cmd('arA','a',0);
         fight.cmd('arA',key === 'ult' ? 'u' : 'k',+i);
       }
+      if (refresh) refresh();
       return;
     }
     if (key === 'close' || key === 'next' && side === 4) { ov.close(); return; }

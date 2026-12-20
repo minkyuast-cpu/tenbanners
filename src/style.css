@@ -8563,3 +8563,35 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
   html body #app#app #s-game #top #quest > span {font-size:12px}
   html body #app#app #s-game #top #quest:not(.retreat) > b {padding:0 2px 0 4px}
 }
+/* 가로 화면은 왼쪽에서 기술을 보며 오른손으로 조작한다. */
+.skill-room .sr-duel header {gap:4px}
+.skill-room .sr-duel header b {flex:1;font-size:16px}
+.skill-room .sr-duel header [data-sr] {font-size:14px;min-height:44px;width:68px}
+.skill-room .sr-duel header [data-sr=freeze] {border:1px solid #687993;background:#132036;color:#f0f4ff}
+.skill-room .sr-duel header [data-sr=freeze][aria-pressed=true] {background:#f2ce87;color:#23190d}
+.skill-room .sr-duel[data-paused=true] .sr-quote {background:#332715;color:#ffe8ab}
+.skill-room .sr-score {grid-template-columns:1fr 72px 1fr;gap:3px}
+.skill-room .sr-score b {font-size:20px;margin:0;padding-bottom:4px}
+.sr-score strong {font-size:13px;justify-self:end;color:#88eed5}
+.sr-score strong+strong {grid-column:3;justify-self:start;color:#ffad99}
+.skill-room .sr-hold[data-mode=again]:after {content:'↻';font:22px/1 sans-serif;border:0;width:auto;height:auto;color:#fff}
+@media (orientation:landscape) and (min-width:540px) and (max-height:560px) {
+  html body #app#app .ov.skill-hall:not(.story)>.sheet {max-width:950px}
+  .skill-room {overflow-anchor:none;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+  .skill-room:has(>.sr-field),.sr-duel {display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,1.1fr);column-gap:10px;align-content:start;align-items:start}
+  .skill-room:has(>.sr-field)>*,.sr-duel>* {grid-column:2}
+  .skill-room>.sr-field {grid-area:1/1/5/2;align-self:start;height:max-content;min-height:max-content}
+  .skill-room>.sr-field .sr-cv {width:100%;max-width:min(100%,72vh)}
+  .skill-room>.sr-keys {grid-area:5/1/6/2;margin:5px 0}
+  .skill-room>.sr-vs {grid-row:5;margin:5px 0}
+  .skill-room>.sr-heroes button {display:flex;justify-content:center}
+  .skill-room>.sr-heroes .px {max-width:22px;max-height:24px}
+  .skill-room>nav button {font-size:12px}
+  .skill-room>.sr-desc,.skill-room>.sr-con,.skill-room>.sr-note,.skill-room>.sr-compare {grid-column:1/-1}
+  .sr-duel .sr-field {grid-area:1/1/7/2}
+  .skill-room .sr-duel .sr-bars+.sr-field .sr-cv {height:min(calc(100vh - 65px),480px)}
+  .sr-duel .sr-keys {margin-top:0}
+  .sr-duel .sr-orders {margin-bottom:0}
+  .sr-duel .sr-desc {align-self:start}
+  .sr-duel .sr-quote {padding:3px;font-size:12px}
+}
