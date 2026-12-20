@@ -34,4 +34,23 @@ module.exports = async function (page,shot,L) {
     return out;
   });
   r.forEach(function (s) { L.assert(s.ok,JSON.stringify(s)); });
+  // 같은 칸에서 함께 뜬 피해와 회복을 첫 장과 튀어 오른 뒤에 다시 잰다.
+  var hits=await page.evaluate(function () {
+    var v=new DS.View(document.createElement('canvas')), log=[];
+    v.W=320; v.H=568; v.k=2;
+    v.float(5,5,'+87','#afa',{num:true,s:1.5,slow:true});
+    v.float(5,5,'295','#fff',{num:true,s:1.5,pk:2.1});
+    v.float(5,5,'91','#ffa',{num:true});
+    [.02,.12,.16].forEach(function (dt) {
+      v.drawFx(v.g,dt);
+      var a=v.floats;
+      log.push({labels:a.map(function (p) { return p.text; }).join('/'),
+        y:a.map(function (p) { return Math.round(p.numY); }),
+        free:a.every(function (p,i) {
+          return a.slice(i+1).every(function (q) { return Math.abs(p.numY-q.numY)>=7; });
+        })});
+    });
+    return log;
+  });
+  hits.forEach(function (h) { L.assert(h.free&&h.labels==='+87/295/91',JSON.stringify(h)); });
 };

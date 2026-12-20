@@ -2422,6 +2422,21 @@ function drawShape(g, p, f, time) {
       break;
   }
 }
+// 새로 맞은 수치는 원래 자리에 남기고, 그 자리를 덮는 앞선 수치만 띄운다.
+// 움직임이 달라져도 아래로 튀지 않게 한 번 벌린 간격을 유지한다.
+function drawFloatNum(v, g, i, p, x, y, sc, col) {
+  var mid = y + sc * 2.5, cy = mid - (p.numLift || 0);
+  p.numX = x; p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
+  for (var j = v.floats.length - 1; j > i; j--) {
+    var q = v.floats[j];
+    if (!q.numW || q.t >= q.life * .7 || Math.abs(q.numX - x) >= (q.numW + p.numW) / 2) continue;
+    var gap = (p.numH + q.numH) / 2 + 1;
+    if (Math.abs(cy - q.numY) < gap) cy = q.numY - gap;
+  }
+  p.numLift = Math.min(36, mid - cy);
+  p.numY = mid - p.numLift;
+  drawNum(g, p.text, x, y - p.numLift, sc, col, p.out || '#1b1626', p.ow || 0);
+}
 V.drawFx = function (g, dt) {
   fxLow = !!this.lowFx && !(DS.gfxOpt || {}).force;
   var i, p, f, sm = fxSm();      // 2.15.0: 새 그림 모드는 구운 그림으로 (아래 sm 갈래) · 픽셀 모드와 느린 기기는 옛 사각형 그대로
@@ -2503,15 +2518,12 @@ V.drawFx = function (g, dt) {
       var rise = p.slow ? Math.min(1, a / 0.6) * 9 + a * 3 : (1 - Math.pow(1 - Math.min(1, a / 0.35), 3)) * 11 + Math.max(0, a - 0.35) * 5;
       var fx = p.x + (this.calmN ? 0 : p.vx * Math.min(a, 0.35));
       g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
-      p.numX = Math.round(fx * 2) / 2; p.numY = Math.round((p.y - 6 - rise) * 2) / 2 + base * 2.5; p.numW = (4 * p.text.length + 1) * sc;
-      drawNum(g, p.text, p.numX, p.numY - sc * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col, p.out || '#1b1626', p.ow || 0);
+      drawFloatNum(this, g, i, p, Math.round(fx * 2) / 2, Math.round((p.y - 6 - rise) * 2) / 2 - (sc - base) * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col);
       continue;
     }
     var fy = p.y - 6 - Math.min(1, p.t * 3) * 8 - p.t * 4, pop = p.t < 0.07 ? 1 : 0;
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
-    var ns = p.big ? 2 : 1 + pop;
-    p.numX = Math.round(p.x); p.numY = Math.round(fy) - pop * 2 + ns * 2.5; p.numW = (4 * p.text.length + 1) * ns;
-    drawNum(g, p.text, p.numX, p.numY - ns * 2.5, ns, pop && p.big ? '#ffffff' : p.col, '#1b1626', p.ow || 0);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
+    drawFloatNum(this, g, i, p, Math.round(p.x), Math.round(fy) - pop * 2, p.big ? 2 : 1 + pop, pop && p.big ? '#ffffff' : p.col);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
   }
   g.globalAlpha = 1;
 };
