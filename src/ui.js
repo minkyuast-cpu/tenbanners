@@ -1200,17 +1200,18 @@ DS.townWorkWhy = function () { return G.scn ? '시나리오 중에는 마을 일
 DS.openTownWork = function (parent) {
   if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
   var o = sheet('마을 일', function () {
-    var s = G.save, cf = lgCoffins ? lgCoffins() : null, z = shopZ(), here = G.zone && G.zone.town;
+    var s = G.save, cf = lgCoffins ? lgCoffins() : null, z = shopZ();
     // 2.30.0: 긴 줄 목록 대신 두 줄 타일. 지금 할 일이 있는 곳에는 알림 딱지
     var row = function (k, ic, nm, sub, bd) { return '<button class="row twrow' + (bd ? ' hot' : '') + '" data-tw="' + k + '">' + (U.svg ? '<i class="twic" aria-hidden="true">' + U.svg(ic, 22) + '</i>' : '') + '<span class="tx"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' + (bd ? '<em class="twbd">' + esc(bd) + '</em>' : '') + '<i class="twgo" aria-hidden="true">›</i></button>'; };
-    var html = '<p class="hint sm">' + esc(here ? z.def.name + '에서 본다' : '어디서나 볼 수 있다. 진열은 ' + (z.def.name || '마을') + ' 것') + '</p>';
-    var FP = DS.fuseProg ? DS.fuseProg(s) : null, AP = DS.ascProg ? DS.ascProg(s) : null, sp = (s.tickets || 0) || ((s.ltk || 0) + (s.wtk || 0));
-    html += '<h4 class="twh">가게</h4><div class="twgrid">';
+    // 아래 줄과 같은 알림을 보여 줘서, 창을 열어도 필요한 가게를 놓치지 않게 한다.
+    var bd = DS.townBadges(s);
+    var html = '<h4 class="twh">' + esc((z.def.name || '마을') + ' 가게') + '</h4><div class="twgrid">';
     html += row('forge', 'tw_anvil', '대장간', '장비 강화');
-    html += row('merc', 'shop_merc', '영웅관', '영웅 모집', sp ? '모집권 ' + sp : '');      // 2.7.2: 모집권 수
-    html += row('item', 'shop_item', '잡화점', '약초, 소모품');
-    html += row('church', 'church', '교회', '치료, 합일, 초월', AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : '');
+    html += row('merc', 'shop_merc', '영웅관', '영웅 모집', bd.merc);
+    html += row('item', 'shop_item', '잡화점', '약초, 소모품', bd.item);
+    html += row('church', 'church', '교회', '치료, 합일, 초월', bd.church);
     if (DS.openBlades) html += row('blades', 'tw_grave', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
+    if (DS.skillHall) html += row('skills', 'sk_attack', '기술 구경', '연습 결투');
     html += '</div><h4 class="twh">가문 일</h4><div class="twgrid">';
     if (lgOn && lgOn()) html += row('wed', 'tw_rings', '혼인과 이별', '맹주의 혼인');
     if (DS.ltTownRows) html += DS.ltTownRows(row, s);      // 2.16.0 lt: 주간 도전 · 가문 박물관 (weekly.js · museum.js)
@@ -1223,6 +1224,7 @@ DS.openTownWork = function (parent) {
     var b = e.target.closest('[data-tw]'); if (!b) return;
     if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
     var k = b.dataset.tw; A('tap');
+    if (k === 'skills') { DS.skillHall(); return; }
     if (k === 'wed') { wedSheet(o); return; }      // 2.6.0: 혼인은 어디서 열어도 같은 창 하나
     if (DS.ltTownClick && DS.ltTownClick(k, o)) return;      // 2.16.0 lt
     DS.openShop(k, { tw: 1 });
@@ -4170,6 +4172,7 @@ function renderTitle() {
     (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(tcName(s)) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
+    '<button id="btnSkillHall" class="dawn-door"><span aria-hidden="true">'+DS.dawnFace(DS.WI.narae,true)+DS.dawnFace(DS.WI.seongdol,true)+'</span><b>기술 구경과 결투</b><small>영웅 10명으로 연습하기</small></button>' +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
     (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
@@ -4185,6 +4188,8 @@ function renderTitle() {
     if (G.titleStale) { G.titleStale = false; renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 다른 창이 그 사이에 게임을 시작했다. 옛 화면 그대로 새로 시작해 그 저장을 덮지 않는다
     DS.Audio.unlock(); A('tap'); newGame(!!s, r); });
   else { $('#btnReload').addEventListener('click', function () { try { location.reload(); } catch (e) {} }); setTimeout(function () { toast(DS.NEWER_MSG, 4200); }, 300); }
+  U.hydrate($('#btnSkillHall'));
+  $('#btnSkillHall').addEventListener('click', function () { DS.Audio.unlock(); DS.skillHall(); });
   $('#btnNotes').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNotes(); });
   if (arch) DS.Save.archSeen();
   var tin = titleIntro(el);      // 3.1.0: 첫 화면 연출 (한 번 · 움직임 줄이기면 없다) → 걸리는 시간(ms)

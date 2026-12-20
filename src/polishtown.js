@@ -64,6 +64,16 @@ function draw(k) {
   else if(k==='blades') {
     poly(steel,[2,30,10,24,25,24,34,31,30,33,5,33]);rect(16,5,4,23,'#9776ff');
     rect(15,12,3,16,ice);rect(18,12,3,15,'#8ca1cf'); goldBar(8,10,20,4);dot(18,4,3,gold);gem(18,12,'#7655ed');spark(22,20);
+  } else if(k==='skills') {
+    // 연습 결투에서 맞서는 두 칼. 두 칼의 빛깔을 달리한다.
+    for(var j=0;j<2;j++){
+      g.save(); if(j){g.translate(36,0);g.scale(-1,1);}
+      poly(ink,[2,2,11,5,27,22,22,27,5,11]);
+      poly(j?steel:'#57c9eb',[4,4,10,6,26,23,23,26,6,10]);
+      poly(ice,[4,4,10,6,26,23,24,24]);poly('#db8545',[23,26,26,23,33,30,30,33]);
+      poly(light,[18,28,28,18,30,20,20,30]);gem(25,25,j?red:'#00bcd4');g.restore();
+    }
+    spark(18,9);
   } else if(k==='wed') {
     [12,24].forEach(function(x){dot(x,21,10,grad(11,20,[light,gold,'#ae5122',light]));dot(x,21,7,'#422436');});
     poly(red,[18,17,9,9,10,5,15,4,18,7,21,4,26,5,27,9]);rect(12,6,3,2,'#ffd9bc');spark(27,14);
@@ -115,7 +125,7 @@ function sunset(){
   return 'url('+c.toDataURL()+')';
 }
 var base='html body #app#app#app ', town=base+'.ov.twork ', dock=base+'#s-game #bot.dock .twt';
-var css='', colors={forge:'#f47847',merc:'#70a3df',item:'#6dc39e',church:'#ac86ed',more:'#e5b25b',blades:'#9287ff',wed:'#ed7c94',wk:'#eea255',mus:'#d3ab72',dxh:'#70c6c8',hall:'#e4ac51',exp:'#ef7553'};
+var css='', colors={forge:'#f47847',merc:'#70a3df',item:'#6dc39e',church:'#ac86ed',more:'#e5b25b',blades:'#9287ff',skills:'#66cde8',wed:'#ed7c94',wk:'#eea255',mus:'#d3ab72',dxh:'#70c6c8',hall:'#e4ac51',exp:'#ef7553'};
 Object.keys(colors).forEach(function(k){
   css+=town+'.twrow[data-tw="'+k+'"],'+dock+'[data-twd="'+k+'"]{--town-art:'+draw(k)+';--tint:'+colors[k]+';--wash:'+colors[k]+'38}';
 });

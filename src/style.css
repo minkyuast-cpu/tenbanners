@@ -8300,3 +8300,190 @@ html.lux body #app#app .ov.xe-ov:not(.story)>.sheet {background:var(--x-frame),l
 .xe-badges .fresh svg {filter:drop-shadow(0 0 6px #ffcf8299)}
 .xe-badges .on,.xe p.xe-aim {color:#ffda89}
 .xe p.xe-aim {text-align:center;font-size:12px;margin:6px 0}
+
+/* 기술 구경은 위인 도감에서 열어도 같은 폭과 색을 유지한다. */
+#btnSkillHall {color:#ffdb8e;min-height:36px}
+.ov.skill-hall {z-index:96;align-items:stretch;background:#08121f}
+html body #app#app .ov.skill-hall:not(.story)>.sheet {width:100%;max-width:500px;height:100%;max-height:100%;margin:auto;border:0;background:linear-gradient(160deg,#192841,#09121e 75%);padding:0}
+.skill-room {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:max(6px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));color:#eef4ff;word-break:keep-all;font-size:14px}
+.skill-room header,.sr-line,.skill-room nav,.sr-heroes,.sr-keys,.sr-choose {display:flex;align-items:center;gap:5px;margin:0 0 9px}
+.skill-room header,.sr-line {justify-content:space-between;font-size:18px;color:#ffda89;min-height:42px}
+.skill-room header {margin-bottom:4px}
+.skill-room button,.skill-room select {flex:1;min-width:0;font:inherit;font-size:13px;font-weight:700;line-height:1.3;border-radius:9px;border:1px solid #415575;color:#dbe8f6;background:#1b2c44;padding:5px 2px;min-height:42px}
+.skill-room nav button {font-size:12px}
+.skill-room select {padding:5px 6px;max-width:65%}
+.skill-room select:first-child {max-width:32%}
+.skill-room header button,.sr-line button {flex:none;width:53px}
+.skill-room header button {border:0;background:none;font-size:18px}
+.skill-room button[aria-pressed=true] {color:#ffe8ab;border-color:#e7b760;background:#423625}
+.sr-heroes button {display:grid;place-items:center;gap:3px;font-size:13px}
+.sr-heroes .px {max-height:38px;max-width:44px;object-fit:contain}
+.sr-line {font-size:16px;margin-bottom:6px}
+.sr-line small {color:#a9c5e4}
+.sr-field {overflow:hidden;border-radius:13px;border:1px solid #475979;background:#111f33}
+.sr-cv {display:block;width:100%;height:auto;aspect-ratio:11/8}
+.sr-quote {margin:0;min-height:49px;display:grid;place-items:center;text-align:center;line-height:1.45;padding:6px 10px;color:#ffe4a1}
+.sr-keys {margin:10px 0}
+.sr-keys button[data-sr="play"] {background:linear-gradient(#ffe3a4,#dab16e);border-color:#ffdc90;color:#2e210d}
+.sr-desc,.sr-con,.sr-note {font-size:14px;line-height:1.55;margin:11px 2px;color:#d1deee}
+.sr-con {color:#ffb499}
+.sr-note {border-top:1px solid #354862;padding-top:12px;color:#b7c9dd}
+@media(max-width:350px){.skill-room {padding-inline:8px}.skill-room nav {gap:3px}.skill-room nav button {font-size:11px}.tver:has(#btnSkillHall){gap:8px}}
+@media(max-height:600px){.sr-cv {width: min(100%, 320px);margin:auto}.sr-heroes button {display:flex;justify-content:center}.sr-heroes .px {max-width:22px;max-height:24px}.sr-quote {min-height:38px;font-size:13px}}
+.sr-line button,.skill-room header [data-sr="back"] {width:76px}
+.sr-vs,.sr-pair,.sr-bars,.sr-orders {display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.sr-vs select {max-width:40%;flex:1}
+.sr-pair b {flex:1;display:flex;align-items:center;gap:8px;color:#83e8cc}
+.sr-pair b:last-child {flex-direction:row-reverse;color:#ffab93}
+.sr-bars {background:#263144}
+.sr-bars i {flex:1;height:6px;background:#66dabc;transform-origin:left}
+.sr-bars i+i {background:#fa8b71;transform-origin:right}
+.sr-bars+.sr-field canvas {width:100%;height:min(55vh,432px);max-width:100%;aspect-ratio:auto}
+.sr-orders {display:grid;grid-template-columns:1fr 1fr}
+.sr-orders:empty {display:none}
+@media(max-height:600px){.skill-room .sr-field .sr-cv {max-width: min(100%, 49vh)}.skill-room .sr-bars+.sr-field .sr-cv {max-width:100%}}
+/* 제목의 연습 입구는 새 판과 분리한다. 좁은 기기에서는 설명만 줄인다. */
+html body #app #s-title .title-bottom {gap:6px;padding-bottom:max(17px,env(safe-area-inset-bottom))}
+#s-title .title-bottom .dawn-door {display:grid;grid-template-columns:84px 1fr 24px;align-items:center;justify-items:start;gap:1px 8px;min-height:58px;background:radial-gradient(ellipse 32% 130% at 12% 110%,#298da7,transparent),linear-gradient(110deg,#1c4155,#172138 62%,#25253d);color:#fbedd1;border:1px solid #938563;border-radius:7px;box-shadow:inset 0 0 0 3px #101421,inset 0 0 0 4px #fbd28d25;padding:6px 12px;text-align:left;font-size:16px;order:-1}
+#s-title .dawn-door span {display:flex;align-items:center;grid-row:1/3;justify-content:center;width:100%;filter:drop-shadow(0 3px 1px #0b122c)}
+#s-title .dawn-door .px {max-height:41px;max-width:42px;object-fit:contain}
+#s-title .dawn-door small {color:#c1d9ef;font-size:12px}
+#s-title .dawn-door:after {content:"";grid-row:1/3;grid-column:3;width:9px;height:9px;border:solid #f4cc8a;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#s-title .dawn-door:active {filter:brightness(1.25)}
+#s-title .tver {flex-wrap:wrap;gap:0 12px}
+#s-title .tver button {min-height:44px}
+#s-title .title-note,#s-title .mvline {margin:0}
+#s-title .mvline a {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;flex-wrap:wrap}
+@media(max-height:680px){
+  html body #app #s-title .title-bottom {gap:2px}
+  #s-title .title-bottom .dawn-door {min-height:45px;padding-block:3px}
+  #s-title .dawn-door small {display:none}
+  #s-title .dawn-door b {grid-row:1/3}
+  #s-title .dawn-door .px {max-height:34px}
+}
+#s-title .title-bottom #btnNew,#s-title .title-bottom #btnCont {order:-2}
+/* 무리마다 깃발 색을 따라가되, 고른 탭은 색 없이도 밑줄로 구별한다. */
+.skill-room {--crest:#ffcf7e;--dye:#533b24;background:radial-gradient(ellipse at 20% 0%,var(--dye),transparent 41%),#0b1220}
+.skill-room[data-group="1"] {--crest:#f4baff;--dye:#402455}
+.skill-room[data-group="2"] {--crest:#7debe7;--dye:#11465b}
+.skill-room[data-group="3"] {--crest:#acccff;--dye:#233d62}
+.skill-room button:active {filter:brightness(1.24)}
+.skill-room button:focus-visible,.skill-room select:focus-visible {outline:2px solid #fff;outline-offset:-3px}
+.skill-room>header {color:#fff2d4;letter-spacing:.04em}
+.skill-room>nav {border-bottom:1px solid #ffffff30;gap:0}
+.skill-room>nav button,.skill-room>nav button[aria-pressed=true] {border:0;border-radius:0;background:transparent;font-size:clamp(11px,3.35vw,14px);color:#e0e5f0;padding:0}
+.skill-room>nav button[aria-pressed=true] {box-shadow:inset 0 -3px var(--crest);color:var(--crest)}
+.skill-room>.sr-heroes button {border-radius:6px;background:linear-gradient(#1a273d,#10182b);border-color:#47566c;min-height:44px}
+.skill-room>.sr-heroes button[aria-pressed=true] {background:radial-gradient(ellipse at center,var(--dye),#121826);border-color:var(--crest);color:var(--crest);box-shadow:inset 0 -3px var(--crest)}
+.skill-room>.sr-heroes .px {filter:drop-shadow(0 2px 2px #000)}
+.skill-room>.sr-line {color:var(--crest)}
+.skill-room>.sr-line button {border-radius:22px;min-height:44px}
+.skill-room>.sr-field {position:relative;border:1px solid #738298;box-shadow:0 4px 13px #0006;border-radius:8px;background:#0c1422}
+.skill-room>.sr-field .sr-quote {background:linear-gradient(90deg,#10192c,var(--dye),#10192c);color:#fff8e3;font-weight:600}
+.skill-room .sr-hold {position:absolute;top:4px;right:4px;width:44px;min-height:44px;display:grid;place-items:center;background:transparent;border:none}
+.sr-hold:before,.sr-hold:after {grid-area:1/1;content:""}
+.sr-hold:before {width:30px;height:30px;border-radius:50%;background:#07111ccd;border:1px solid #fff8}
+.sr-hold:after {width:5px;height:12px;border-inline:3px solid white}
+.sr-hold[data-mode=go]:after {width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid white;margin-left:3px}
+.sr-track {height:3px;background:#1b233a}
+.sr-track i {display:block;height:100%;background:var(--crest);transform-origin:left;transform:scaleX(0)}
+.skill-room>.sr-keys button,.skill-room>.sr-keys button[data-sr=play] {min-height:44px;background:#1a2840;border-color:#40516b;color:#e5effb}
+.skill-room>.sr-keys button[aria-pressed=true] {border-color:var(--crest);color:var(--crest);background:var(--dye)}
+.skill-room>.sr-vs {gap:6px;display:grid;grid-template-columns:1fr 1fr;position:relative}
+.sr-rival {position:absolute;left:6px;pointer-events:none;display:flex}
+.sr-rival .px {max-width:28px;height:auto!important}
+.skill-room .sr-vs select {padding-left:37px;width:100%;max-width:none;min-height:48px}
+.skill-room .sr-vs button {min-height:48px;background:linear-gradient(#ffdfa1,#eab967);border:1px solid #ffe5ad;color:#301c11;font-size:15px;box-shadow:inset 0 -3px #ac753b}
+.skill-room>.sr-desc {color:#f4f6ff;font-size:15px}
+.sr-compare {border-block:1px solid #344459;line-height:1.55;color:#dfe8f7}
+.sr-compare summary {cursor:pointer;color:var(--crest);padding:12px 2px;font-weight:700}
+.sr-compare p {margin:5px 0 12px}
+@media(max-height:600px){
+ .skill-room>.sr-keys {margin:6px 0}
+ .skill-room>.sr-heroes,.skill-room>nav {margin-bottom:5px}
+ .skill-room>.sr-field .sr-cv {max-width:min(100%,47vh)}
+ .skill-room .sr-vs select {font-size:12px}
+}
+/* 결투 중에는 가로로 세 칸씩 써서 다섯 번째 기술도 손 닿는 곳에 둔다. */
+.sr-duel {font-variant-numeric:tabular-nums}
+.sr-duel .sr-pair {gap:5px;margin:0 0 4px}
+.sr-duel .sr-pair b {gap:5px;font-size:15px}
+.sr-duel .sr-pair .px {max-height:35px;max-width:36px;object-fit:contain}
+.sr-duel .sr-pair small {margin-inline-start:auto;font-size:13px}
+.sr-duel .sr-pair b:last-child small {margin:0 auto 0 0}
+.sr-duel time {font-size:15px;font-weight:bold;color:#ffe4a8;min-width:48px;text-align:center;padding:3px;background:#0c1424;border:1px solid #775f39;border-radius:7px}
+.sr-duel .sr-bars {gap:5px;margin-bottom:8px;background:linear-gradient(90deg,#19393c 49%,transparent 49%,transparent 51%,#452e3d 51%);border-radius:3px;overflow:hidden}
+.sr-duel .sr-bars i {height:7px;background:linear-gradient(#bdf7dd,#56c3b1)}
+.sr-duel .sr-bars i+i {background:linear-gradient(#ffcab0,#ea7f73)}
+.sr-duel .sr-field {position:relative;background:repeating-linear-gradient(45deg,#121e30 0 7px,#182437 7px 8px);border-color:#746244}
+.skill-room .sr-duel .sr-bars+.sr-field .sr-cv {height:clamp(185px,calc(100vh - 342px),455px);width:auto;max-width:100%;aspect-ratio:10/13;margin:auto;touch-action:manipulation}
+.sr-duel .sr-quote {background:#101b2c;min-height:41px;border-top:1px solid #62543c;font-size:14px}
+.sr-duel .sr-keys {gap:6px;margin:8px 0}
+.sr-duel .sr-keys button {font-size:14px;min-height:44px}
+.sr-duel .sr-keys [data-sr=auto]:after {content:' ⇄';font-size:15px}
+.sr-duel .sr-keys [data-sr=auto][aria-pressed=false] {background:#133b3d;border-color:#6ed4bb;color:#afffe8}
+.sr-duel .sr-keys [data-sr=ult] {flex:1.45;position:relative;overflow:hidden}
+.sr-duel .sr-keys [data-sr=ult]:after {content:'';position:absolute;bottom:0;left:0;width:var(--charge);height:4px;background:linear-gradient(90deg,#e9a341,#ffffba)}
+.sr-duel .sr-orders {grid-template-columns:repeat(3,1fr);gap:6px}
+.sr-duel .sr-orders button {min-height:48px;padding:4px 0;box-shadow:inset 0 1px #ffffff13}
+.sr-duel .sr-orders small {display:block;font-size:12px;font-weight:500;color:#b0c6e1;margin-top:2px}
+.sr-duel .sr-orders button[aria-pressed=true] small {color:#ffdc83}
+.sr-duel .sr-desc {color:#a9bad4;margin:8px 0 0;font-size:13px}
+.sr-duel .sr-score {position:absolute;inset:0 0 41px;display:grid;grid-template-columns:1fr 85px 1fr;place-items:center;align-content:center;gap:6px;font-size:16px;font-weight:bold;background:linear-gradient(#06101a96,#0a1425f7 40%,#0a1425f5 70%,#06101a96)}
+.sr-score .px,.sr-score b {grid-column:1/-1}
+.sr-score .px {max-height:52px;filter:drop-shadow(0 0 10px #ffd17f99)}
+.sr-score b {color:#ffe4a5;font-size:23px;padding:0 20px 6px;margin-bottom:4px;border-bottom:1px solid #91784c}
+.sr-score span {color:#88eed5;justify-self:end}
+.sr-score small {color:#dfdfeb;font-size:13px}
+.sr-score small+span {color:#ffad99;justify-self:start}
+.sr-duel .sr-keys [data-sr=vs] {background:linear-gradient(#ffe8b0,#dfb568);color:#281b0d;border-color:#f6d189}
+@media(max-height:650px){
+  .skill-room .sr-duel .sr-bars+.sr-field .sr-cv {height:clamp(180px,calc(100vh - 309px),340px)}
+  .sr-duel .sr-orders button {min-height:44px;padding:2px 0}
+  .sr-duel .sr-quote {font-size:12px;padding:4px}
+}
+.sr-duel .sr-mark {position:absolute;pointer-events:none;width:18px;height:18px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #e2fff6;background:#29bb9299;box-shadow:0 0 0 2px #16443a,0 0 8px #fff9}
+.sr-duel .sr-mark.blocked {border-color:#fff0e0;background:#df4545cc;box-shadow:0 0 0 2px #641916}
+/* 마을 안내판과 아래 줄에 같은 금빛 표를 달고, 표가 간판을 덮지 않게 한다. */
+html body #app#app .ov.twork .twh {font-size:15px;margin:14px 0 10px;color:#eed7a3}
+html body #app#app .ov.twork .twh:first-child {margin-top:2px}
+html body #app#app .ov.twork .twgrid {row-gap:11px}
+html body #app#app .ov.twork .twgrid .twrow {min-height:64px;touch-action:manipulation}
+html body #app#app .ov.twork .twgrid .twrow .tx b {font-size:15px;line-height:1.32;color:#fff6e6}
+html body #app#app .ov.twork .twgrid .twrow .tx small {font-size:12.5px;letter-spacing:-.02em;margin-top:3px;line-height:1.3}
+html body #app#app .ov.twork .twgrid .twrow.hot {box-shadow:inset 0 0 20px #ffc66920,0 1px 4px #090b14}
+html body #app#app .ov.twork .twgrid .twrow.hot .tx b {color:#ffe2a3}
+html body #app#app .ov.twork .twbd {top:-8px;right:5px;font-size:11.5px;line-height:16px;box-shadow:0 1px 3px #080a10;background:linear-gradient(#ffeabc,#e7b05c);max-width:90%;overflow:hidden;text-overflow:ellipsis}
+html body #app#app #s-game #bot.dock .twt > b {font-size:12.5px;line-height:14px;color:#fff6e7}
+html body #app#app #s-game #bot.dock .twt.hot > b {color:#ffe3a0}
+html body #app#app #s-game #bot.dock .twt .twtb {font-size:11px;line-height:13px;padding:1px 4px;top:-7px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body #app#app .ov.twork .twgrid .twrow:active {filter:brightness(1.26);transform:translateY(1px)}
+html body #app#app .ov.twork .twrow:focus-visible,html body #app#app #s-game #bot.dock .twt:focus-visible {outline:2px solid #ffe5ad;outline-offset:1px}
+@media(max-width:359px){
+  html body #app#app .ov.twork .twgrid .twrow .tx b {font-size:13px}
+  html body #app#app .ov.twork .twgrid .twrow .tx small {font-size:11.5px}
+}
+@media(max-height:710px){
+  html body #app#app .ov.twork .twh {margin:8px 0}
+  html body #app#app .ov.twork .twgrid .twrow {min-height:55px;padding-block:6px}
+  html body #app#app .ov.twork .twgrid .twrow .tx small {margin-top:1px}
+  html body #app#app #s-game #bot.dock .twt > b {font-size:11.5px;line-height:13px}
+}
+@media(max-height:620px){
+  html body #app#app .ov.twork .sheet .sb {padding:6px 10px}
+  html body #app#app .ov.twork .sheet .sfoot {padding-block:4px}
+  html body #app#app .ov.twork .twh {font-size:13px;line-height:17px;margin:4px 0 8px}
+  html body #app#app .ov.twork .twgrid {row-gap:8px}
+  html body #app#app .ov.twork .twgrid .twrow {min-height:48px;padding-block:3px}
+  html body #app#app .ov.twork .twgrid .twrow .tx small {line-height:1.12;word-break:keep-all}
+  html body #app#app .ov.twork .twbd {top:-6px;font-size:10.5px;line-height:14px}
+}
+/* 저장 옮기기 안내가 함께 떠도 가로 화면의 공지와 저장 안내를 밀어내지 않는다. */
+@media (orientation:landscape) and (max-height:560px), (orientation:portrait) and (max-height:660px) {
+  html body #app#app #s-title .title-bottom:has(#btnCont) {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px;padding-block:3px}
+  #s-title .title-bottom:has(#btnCont)>* {grid-column:1/-1}
+  #s-title .title-bottom:has(#btnCont)>#btnNew {grid-column:1}
+  #s-title .title-bottom:has(#btnCont)>#btnSkillHall {grid-column:2;display:block;font-size:14px;padding:4px;text-align:center}
+  #s-title .title-bottom:has(#btnCont) .dawn-door span,#s-title .title-bottom:has(#btnCont) .dawn-door:after {display:none}
+  html body #app#app #s-title .title-bottom .mvcard {padding:6px 9px;gap:3px}
+}

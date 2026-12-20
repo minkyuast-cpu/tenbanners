@@ -90,6 +90,7 @@ function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
   var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(met ? w.n : '???') + '</b>' +
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
+  if (met || DS.WI_DAWN_IDS.indexOf(w.id) >= 0) h += '<button class="btn wide" data-show-wi="' + w.id + '">기술 구경</button>';
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
   h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p></div>';
   h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b><p>' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
@@ -117,6 +118,7 @@ DS.wiDexOpen = function (at) {
   function redraw() { var b = o.querySelector('.widex'); if (b) { b.innerHTML = body(); U.hydrate(o); var sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = 0; } }
   U.hydrate(o);
   o.addEventListener('click', function (e) {
+    var show = e.target.closest('[data-show-wi]'); if (show) { DS.skillHall(show.dataset.showWi); return; }
     var c = e.target.closest('[data-wiid]'); if (c) { A('tap'); sel = c.dataset.wiid; redraw(); return; }
     if (e.target.closest('[data-wiback]')) { A('tap'); sel = ''; redraw(); }
   });

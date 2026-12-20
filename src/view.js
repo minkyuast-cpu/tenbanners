@@ -3473,6 +3473,26 @@ function nightScene(o) {
   }
   g.drawImage(back2, 0, 0, W, H);
   vgrad(g, 0, yH - 40 * u * kr, W, 40 * u * kr, ['rgba(120,108,184,0)', 'rgba(120,108,184,.16)']);
+  // 제목에서만 먼 산 아래에 등불 켠 마을을 굽는다. 밤 언덕 이야기의 조명과 난수는 그대로 둔다.
+  if (o.village) {
+    var lights = sr(137), step = u / 2;
+    for (var hi = 0; hi < 4; hi++) {
+      var hx = q(F.x + F.w * (.42 + hi * .16)), hy = q(yH - (12 + 3 * Math.sin(hi * 3)) * u);
+      var glow = g.createRadialGradient(hx,hy,0,hx,hy,22*u);
+      glow.addColorStop(0,'rgba(255,153,83,.42)'); glow.addColorStop(1,'rgba(253,115,89,0)');
+      g.fillStyle = glow; g.fillRect(hx-22*u,hy-22*u,44*u,44*u);
+      for (var jh = -3; jh <= 3; jh++) {
+        var xx = hx + jh*5*u, yy = q(hy - (lights()*6 + (jh===0 ? 6 : 0))*u);
+        g.fillStyle = '#26213e'; g.fillRect(xx,yy,5*u,30*u);
+        for (var rt = 0; rt < 4; rt++) {
+          g.fillStyle = rt ? '#241936' : '#ae6370';
+          g.fillRect(xx+(rt-1)*u,yy-rt*u,(7-2*rt)*u,u);
+        }
+        g.fillStyle = '#ffcf80'; g.fillRect(xx+u,yy+u,step,1.5*u);
+        if (lights()>.3) g.fillRect(xx+3*u,yy+u,u,u);
+      }
+    }
+  }
   var r1 = ridgeHD(g, W, H, yH - 10 * u * kr, 7.5 * u * kr, 0.06, 0.017, 1.3, '#1e1938', u, '#262044');
   var cs = Math.max(1, Math.round(u * 1.5 * dpr)) / dpr, cx = q(F.x + F.w * 0.15);
   if (bl3.castle) { var cwd = 31 * cs, chh = cwd * bl3.castle.naturalHeight / bl3.castle.naturalWidth, cby = Math.max(r1(cx + 2 * cs), r1(cx + 24 * cs)) + 2.5 * u; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(bl3.castle, cx - 2.5 * cs, cby - chh, cwd, chh); }
@@ -3567,7 +3587,7 @@ DS.titleArt = function (cv) {
     if (k !== key || !S) {
       key = k; builds++;
       sc.width = Math.round(W * dpr); sc.height = Math.round(H * dpr); sc.style.width = W + 'px'; sc.style.height = H + 'px';
-      try { S = nightScene({ W: W, H: H, dpr: dpr, F: F }); } catch (e) { S = null; }
+      try { S = nightScene({ W: W, H: H, dpr: dpr, F: F, village: true, keep: .53 }); } catch (e) { S = null; }
 
       if (!S) { api.stop(); host._tsc = null; host.classList.remove('tsc'); if (wrap.parentNode) wrap.parentNode.removeChild(wrap); titleArtPx(cv); return; }      // 새 장면을 못 그리면 옛 띠 그림으로
       draw(performance.now());
