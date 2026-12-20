@@ -77,9 +77,11 @@ module.exports = async function (page, shot, L) {
     let x = me.x, y = me.y, ok = false;
     for (let dy = -3; dy <= 3 && !ok; dy++) for (let dx = -3; dx <= 3; dx++) { const tx = me.x + dx, ty = me.y + dy; if (tx > 0 && ty > 0 && tx < sim.w - 1 && ty < sim.h - 1 && sim.pass('foot', tx, ty) && !sim.occ[ty * sim.w + tx] && !sim.hz.some(h => h.x === tx && h.y === ty)) { x = tx; y = ty; ok = true; break; } }
     const grab = () => { const s = v.screenOf(x, y), k = cvs.width / cvs.getBoundingClientRect().width, im = cvs.getContext('2d').getImageData(Math.round(s.x * k) - 4, Math.round(s.y * k) - 4, 8, 8).data; let R = 0, B = 0; for (let i = 0; i < im.length; i += 4) { R += im[i]; B += im[i + 2]; } return [Math.round(R / 64), Math.round(B / 64)]; };
-    const a = grab(); sim.hazAt(x, y, 'fire', 30, 1, 'burn', { side: 'env', id: 0 }); await wait(350); const b = grab();
+    const a = grab(); sim.hazAt(x, y, 'fire', 30, 1, 'burn', { side: 'env', id: 0 });
+    // 불꽃은 깜빡인다. 한 번만 재면 어두운 순간에 걸릴 수 있어 여섯 번 재서 가장 붉은 때를 본다.
+    let b = a, d = -999; for (let i = 0; i < 6; i++) { await wait(170); const g = grab(), di = (g[0] - a[0]) - (g[1] - a[1]); if (di > d) { d = di; b = g; } }
     sim.hz.length = 0; G.pause = false;
-    return { ok, a, b, d: (b[0] - a[0]) - (b[1] - a[1]) };
+    return { ok, a, b, d };
   });
   A(c.ok && c.d > 12, 'a floor hazard is really drawn on the tile (fire turns it red: ' + JSON.stringify(c) + ')');
   await ev(() => DS.pitEnd('quit')); await L.sleep(1200); await ev(() => DS.ui.closeAll()); await L.sleep(900);
