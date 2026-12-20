@@ -12,8 +12,8 @@ module.exports = async function (page, shot, L) {
     window.__errs = []; var le = DS.loopErr; DS.loopErr = function (x, w) { window.__errs.push(w + ': ' + (x && x.message)); if (le) return le.apply(this, arguments); };
     // 그리기 호출을 세는 도우미: f 를 도는 동안 drawImage(그림 크기별) · fillRect 수, 끝난 뒤의 붓 상태
     window.__spy = function (f) {
-      var v = DS.G.view, g = v.g, di = g.drawImage, fr = g.fillRect, o = { img: 0, rect: 0, sizes: {}, amax: 0, lighter: 0 };
-      g.drawImage = function (im) { o.img++; var k = im.width + 'x' + im.height; o.sizes[k] = (o.sizes[k] || 0) + 1; if (g.globalAlpha > o.amax) o.amax = g.globalAlpha; if (g.globalCompositeOperation === 'lighter') o.lighter++; return di.apply(g, arguments); };
+      var v = DS.G.view, g = v.g, di = g.drawImage, fr = g.fillRect, o = { img: 0, rect: 0, sizes: {}, aBy: {}, amax: 0, lighter: 0 };
+      g.drawImage = function (im) { o.img++; var k = im.width + 'x' + im.height; o.sizes[k] = (o.sizes[k] || 0) + 1; if (g.globalAlpha > o.amax) o.amax = g.globalAlpha; if (!(g.globalAlpha <= o.aBy[k])) o.aBy[k] = g.globalAlpha; if (g.globalCompositeOperation === 'lighter') o.lighter++; return di.apply(g, arguments); };
       g.fillRect = function () { o.rect++; return fr.apply(g, arguments); };
       try { f(v, g); } finally { delete g.drawImage; delete g.fillRect; }
       o.op = g.globalCompositeOperation; o.alpha = g.globalAlpha; o.smooth = g.imageSmoothingEnabled;
@@ -102,7 +102,7 @@ module.exports = async function (page, shot, L) {
   const cl = await ev(() => {
     var v = DS.G.view, o = {}, put = function () { v.clouds.forEach(function (c, i) { c.x = v.cam.x + 20 + i * 5; c.y = v.cam.y + 150; }); };
     var run = function () { put(); return __spy(function (v, g) { v.drawAmbient(g, 0.016); }); }, n128 = function (r) { return r.sizes['128x80'] || 0; };
-    o.n = v.clouds.length; var r = run(); o.rich = n128(r); o.amax = r.amax; o.state = r.op + r.alpha;
+    o.n = v.clouds.length; var r = run(); o.rich = n128(r); o.amax = r.aBy['128x80'] || 0; o.state = r.op + r.alpha;      // 5.4.1: 구름 그림자만 잰다 (바닥 빛은 따로 그린다)
     v.clouds[0].x = v.cam.x - 5000; r = __spy(function (v, g) { v.drawAmbient(g, 0.016); }); o.cull = n128(r);
     v.lowFx = true; DS.gfxOpt.force = 0; o.low = n128(run()); v.lowFx = false; DS.gfxOpt.force = 1;
     DS.G.save.opt.fxq = 'lite'; o.lite = n128(run()); DS.G.save.opt.fxq = '';
@@ -126,7 +126,7 @@ module.exports = async function (page, shot, L) {
   await enter('mire');
   const fog = await ev(() => {
     var v = DS.G.view, o = { clouds: v.clouds, amb: v.ambA && v.ambA[0], theme: v.theme }, run = function () { return __spy(function (v, g) { v.drawAmbient(g, 0.016); }); };
-    v.rain = []; var r = run(); o.soft = r.sizes['96x32'] || 0; o.softRect = r.rect; o.amax = r.amax;
+    v.rain = []; var r = run(); o.soft = r.sizes['96x32'] || 0; o.softRect = r.rect; o.amax = r.aBy['96x32'] || 0;
     DS.G.save.opt.fxq = 'lite'; r = run(); o.lite = r.sizes['96x32'] || 0; o.liteRect = r.rect; DS.G.save.opt.fxq = '';
     var art = DS.ART; DS.setArt('pixel'); r = run(); o.px = r.sizes['96x32'] || 0; o.pxRect = r.rect; DS.setArt(art);
     return o;
