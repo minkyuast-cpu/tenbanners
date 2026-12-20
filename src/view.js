@@ -2425,17 +2425,25 @@ function drawShape(g, p, f, time) {
 // 새로 맞은 수치는 원래 자리에 남기고, 그 자리를 덮는 앞선 수치만 띄운다.
 // 움직임이 달라져도 아래로 튀지 않게 한 번 벌린 간격을 유지한다.
 function drawFloatNum(v, g, i, p, x, y, sc, col) {
-  var mid = y + sc * 2.5, cy = mid - (p.numLift || 0);
-  p.numX = x; p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
-  for (var j = v.floats.length - 1; j > i; j--) {
-    var q = v.floats[j];
-    if (!q.numW || q.t >= q.life * .7 || Math.abs(q.numX - x) >= (q.numW + p.numW) / 2) continue;
-    var gap = (p.numH + q.numH) / 2 + 1;
-    if (Math.abs(cy - q.numY) < gap) cy = q.numY - gap;
+  var mid = y + sc * 2.5;
+  p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
+  var top = v.cam.y + v.inset.top / v.k + p.numH / 2, limit = Math.max(top, mid - 36);
+  var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
+  var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);
+  // 화면 밖의 수치를 끌어오지 않고, 위쪽 판 바로 아래에서만 옆으로 자리를 내준다.
+  if (mid >= top - 16 && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
+    cy = Math.max(limit, cy); cx = Math.max(left, Math.min(right, cx));
+    for (var j = v.floats.length - 1; j > i; j--) {
+      var q = v.floats[j]; if (!q.numW || q.t >= q.life * .7) continue;
+      var dy = (p.numH + q.numH) / 2 + 1, dx = (p.numW + q.numW) / 2 + 1;
+      if (Math.abs(cx - q.numX) >= dx || Math.abs(cy - q.numY) >= dy) continue;
+      if (q.numY - dy >= limit) cy = q.numY - dy;
+      else if (q.numX - dx >= left && (cx <= q.numX || q.numX + dx > right)) cx = q.numX - dx;
+      else if (q.numX + dx <= right) cx = q.numX + dx;
+    }
   }
-  p.numLift = Math.min(36, mid - cy);
-  p.numY = mid - p.numLift;
-  drawNum(g, p.text, x, y - p.numLift, sc, col, p.out || '#1b1626', p.ow || 0);
+  p.numX = cx; p.numY = cy; p.numSlide = cx - x; p.numLift = Math.max(0, mid - cy);
+  drawNum(g, p.text, cx, cy - sc * 2.5, sc, col, p.out || '#1b1626', p.ow || 0);
 }
 V.drawFx = function (g, dt) {
   fxLow = !!this.lowFx && !(DS.gfxOpt || {}).force;

@@ -50,7 +50,17 @@ module.exports = async function (page,shot,L) {
           return a.slice(i+1).every(function (q) { return Math.abs(p.numY-q.numY)>=7; });
         })});
     });
+    v.inset.top=130; v.floats=[];
+    [98,63,37].forEach(function (n) { v.float(5,5,n,'#fff',{num:true,s:1.5}); });
+    v.drawFx(v.g,.02);
+    log.push({labels:v.floats.map(function (p) { return p.text; }).join('/'),
+      edge:true, x:v.floats.map(function (p) { return p.numX; }),
+      free:v.floats.every(function (p,i) {
+        return (p.numY-p.numH/2)*v.k>=v.inset.top && v.floats.slice(i+1).every(function (q) {
+          return Math.abs(p.numX-q.numX)>=(p.numW+q.numW)/2 || Math.abs(p.numY-q.numY)>=(p.numH+q.numH)/2;
+        });
+      })});
     return log;
   });
-  hits.forEach(function (h) { L.assert(h.free&&h.labels==='+87/295/91',JSON.stringify(h)); });
+  hits.forEach(function (h) { L.assert(h.free&&h.labels===(h.edge?'98/63/37':'+87/295/91'),JSON.stringify(h)); });
 };
