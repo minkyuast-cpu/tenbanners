@@ -12,7 +12,7 @@ const lib = require('./lib.js');
   fs.mkdirSync(OUT, { recursive: true });
   const url = 'file://' + path.resolve(process.env.PAGE || '/home/user/dist/test.html');
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +process.env.DSF || 1, isMobile: false, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +process.env.DSF || 1, isMobile: process.env.MOBILE === '1', hasTouch: true });
   const page = await ctx.newPage();
   const errs = [];
   page.on('console', m => { if (m.type() === 'error') { const t = m.text(); if (/Failed to load resource|net::ERR_|favicon/.test(t)) return; errs.push(t); console.log('SCRIPT ERROR ' + t); } });
@@ -23,6 +23,11 @@ const lib = require('./lib.js');
   try {
     await page.goto(url);
     await page.waitForFunction(() => window.DS && DS.boot && document.querySelector('#s-title'), null, { timeout: 30000 });
+    // 좁은 데스크톱 창에서는 뷰포트가 빠져 폰에서 전체 화면이 축소되는 문제를 잡지 못한다.
+    if (process.env.MOBILE === '1') {
+      const size = await page.evaluate(() => [innerWidth, visualViewport.scale]);
+      lib.assert(size[0] === W && Math.abs(size[1]-1) < .01, 'phone width and scale '+JSON.stringify(size));
+    }
     const mod = require(path.resolve(test));
     await mod(page, shot, lib, { OUT, W, H, errs });
   } catch (e) { ok = false; console.log('FAIL ' + ((e && e.stack) || e)); try { await shot('fail'); } catch (x) {} }
