@@ -8,6 +8,8 @@ module.exports=async function(page,shot,L) {
   });
   await ev(function(){DS.G.quiet=true;DS.ui.closeAll();DS.enterZone('dawn');});
   await L.sleep(650);await shot('field'); await L.sleep(1450);await L.closeAll(page);
+  // 기기가 바쁘면 필살기 안내 창이 늦게 뜬다. 창이 다 닫힐 때까지 기다린다.
+  for(var w=0;w<12;w++){await L.sleep(300);if(await ev(function(){return !!document.querySelector('.ov:not(.ghost)');}))await L.closeAll(page);else if(w>3)break;}
   async function tap(id){await page.click('#'+id,{timeout:4000});await L.sleep(180);}
   await tap('bHunt');
   await page.waitForSelector('#bWide',{timeout:3000});
