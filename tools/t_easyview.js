@@ -23,6 +23,15 @@ module.exports=async function(page,shot,L) {
       }),bot.scrollWidth<=bot.clientWidth+1,DS.G.view.inset.bottom];
   });
   A(data[0]<height-35&&data[1]&&!data[2]&&data[3]&&data[4]&&data[5]===data[0], 'compact controls '+height+' '+JSON.stringify(data));
+  var portrait=page.viewportSize();
+  await page.setViewportSize({width:portrait.height,height:portrait.width});
+  await page.waitForFunction(function(){
+    return document.querySelector('.arow.sk').offsetHeight>0 && document.querySelector('#bWide').getAttribute('aria-expanded')==='true';
+  },null,{timeout:3500});
+  await page.setViewportSize(portrait);
+  await page.waitForFunction(function(){
+    return !document.querySelector('.arow.sk').offsetHeight && document.querySelector('#bWide').getAttribute('aria-expanded')==='false';
+  },null,{timeout:3500});
   await tap('bSpeed');await tap('bPause');
   A(await ev(function(){return DS.G.pause && document.querySelector('.arow.sk').offsetHeight>0;}),'pause restores skills');
   await tap('bPause');await tap('bWide');await tap('bHunt');

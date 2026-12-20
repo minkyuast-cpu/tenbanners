@@ -53,6 +53,7 @@ function toastLift(t) {
   if (!t.classList.contains('over') && sg && t.parentNode === sg && !sg.hidden) {
     var hr = sg.getBoundingClientRect(), tr = $('#acts .arow.it.tray', sg), ring = $('#trioBtn', sg), top = 1e9, r, me;
     if (tr && tr.offsetParent !== null) top = tr.getBoundingClientRect().top;
+    var sp = $('#selPop', sg); if (sp && sp.offsetParent === sg) top = Math.min(top, hr.top + sp.offsetTop);      // 지휘 판이 올라오는 동안에도 가주 이름을 덮지 않는다
     var fc = $('#fbcard', sg); if (fc && fc.offsetParent !== null) top = Math.min(top, fc.getBoundingClientRect().top);      // 필드 보스 카드의 단추를 덮지 않는다
     if (ring && !ring.hidden && ring.offsetParent !== null) { r = ring.getBoundingClientRect(); me = t.getBoundingClientRect();
       if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) { top = r.top; var nm = $('.trn', ring), nr = nm && nm.textContent ? nm.getBoundingClientRect() : null; if (nr && nr.height && nr.top < top) top = nr.top; } }      // 2.15.1: 고리 위 이름표도 덮지 않는다
@@ -1734,7 +1735,7 @@ var wideBattle = false;
 function syncWide() {
   var b = $('#bWide'), bot = $('#bot'), sim = G.sim;
   if (!b || !bot || !sim) return;
-  var u = sim.byId[G.sel], can = sim.hunt && !townDock() && !G.ending && u && !u.dead && u.auto;
+  var u = sim.byId[G.sel], can = sim.hunt && window.matchMedia('(orientation: portrait)').matches && !townDock() && !G.ending && u && !u.dead && u.auto;
   var fold = !!(can && wideBattle && !G.pause && !G.aim && !G.itemsOpen);
   var off = !can || !!G.pause || !!G.aim || !!G.itemsOpen;
   if (b.hidden !== off) b.hidden = off;
@@ -1793,7 +1794,7 @@ function renderSys() {
 var infoT = 0, infoMsg = '', infoShown = null;
 // r27 ux: 고른 가문의 지휘 판 (#selPop) — 정보 줄의 문장을 누르면 뜨고, 바깥을 누르거나 ✕ 로 닫는다
 function selPopOn() { var p = $('#selPop'); return !!(p && !p.hidden); }
-function selPop(on) { var p = $('#selPop'), c = $('#selCtx'); if (!p) return; p.hidden = !on; if (c) { c.classList.toggle('open', !!on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); } if (on) renderSys(); }
+function selPop(on) { var p = $('#selPop'), c = $('#selCtx'); if (!p) return; p.hidden = !on; if (c) { c.classList.toggle('open', !!on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); } if (on) renderSys(); toastPlace(); }
 DS.selPop = selPop;
 function putInfo(text) { if (text === infoShown) return; var el = $('#infoText'); if (!el) return; el.textContent = text; infoShown = text; }
 function setInfo(text, ms) { if (text) { infoMsg = text; infoT = performance.now() + (ms || 60000); putInfo(text); } else infoT = 0; }
@@ -2933,7 +2934,7 @@ DS.startGame = function () {
   if (!G.view) {
     G.view = new DS.View($('#cv'));
     bindInput($('#cv'));
-    window.addEventListener('resize', function () { if (G.view) { G.view.resize(); layoutInsets(); } try { if (G.sim && G.zone && G.running) updateQuest(); } catch (e) {} });      // 2.14.0: 화면을 돌리면 목표 줄의 줄바꿈을 다시 잰다
+    window.addEventListener('resize', function () { if (G.view) { syncWide(); G.view.resize(); layoutInsets(); } try { if (G.sim && G.zone && G.running) updateQuest(); } catch (e) {} });      // 2.14.0: 화면을 돌리면 목표 줄의 줄바꿈을 다시 잰다
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { layoutInsets(); }); ro.observe($('#top')); ro.observe($('#bot')); }      // r18 hud: 목표 줄이 두 줄이 되거나 안내 칩이 붙어 띠 높이가 바뀌면 카메라 여백도 바로 맞춘다
     $('#quest').addEventListener('click', questGo);
     (function () { var q = $('#quest'), lp = null; q.addEventListener('pointerdown', function () { clearTimeout(lp); lp = setTimeout(function () { if (q._qt) toast(q._qt, 3600); }, 520); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { q.addEventListener(ev, function () { clearTimeout(lp); }); }); })();      // r26: 길게 누르면 목표 전문
