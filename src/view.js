@@ -2503,12 +2503,15 @@ V.drawFx = function (g, dt) {
       var rise = p.slow ? Math.min(1, a / 0.6) * 9 + a * 3 : (1 - Math.pow(1 - Math.min(1, a / 0.35), 3)) * 11 + Math.max(0, a - 0.35) * 5;
       var fx = p.x + (this.calmN ? 0 : p.vx * Math.min(a, 0.35));
       g.globalAlpha = a > L * 0.7 ? Math.max(0, (L - a) / (L * 0.3)) : 1;
-      drawNum(g, p.text, Math.round(fx * 2) / 2, Math.round((p.y - 6 - rise) * 2) / 2 - (sc - base) * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col, p.out || '#1b1626', p.ow || 0);
+      p.numX = Math.round(fx * 2) / 2; p.numY = Math.round((p.y - 6 - rise) * 2) / 2 + base * 2.5; p.numW = (4 * p.text.length + 1) * sc;
+      drawNum(g, p.text, p.numX, p.numY - sc * 2.5, sc, a < 0.05 && p.big ? '#ffffff' : p.col, p.out || '#1b1626', p.ow || 0);
       continue;
     }
     var fy = p.y - 6 - Math.min(1, p.t * 3) * 8 - p.t * 4, pop = p.t < 0.07 ? 1 : 0;
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
-    drawNum(g, p.text, Math.round(p.x), Math.round(fy) - pop * 2, p.big ? 2 : 1 + pop, pop && p.big ? '#ffffff' : p.col, '#1b1626', p.ow || 0);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
+    var ns = p.big ? 2 : 1 + pop;
+    p.numX = Math.round(p.x); p.numY = Math.round(fy) - pop * 2 + ns * 2.5; p.numW = (4 * p.text.length + 1) * ns;
+    drawNum(g, p.text, p.numX, p.numY - ns * 2.5, ns, pop && p.big ? '#ffffff' : p.col, '#1b1626', p.ow || 0);      // 보통 숫자는 커졌다 줄고, 치명타는 흰빛으로 번쩍
   }
   g.globalAlpha = 1;
 };
@@ -2716,6 +2719,32 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     g.globalAlpha = 1;
   }
 };
+// 지도 칸으로 벌린 글자도 화면을 축소하거나 가장자리에 모으면 다시 겹친다.
+// 이미 그린 줄을 피해 위로 올리고, 천장에 닿으면 옆으로 비킨다. 먼저 뜬 말이
+// 사라질 때 남은 말이 제자리로 튀지 않도록 그 말이 떠 있는 동안만 옮긴 거리를 둔다.
+function floatSeat(v, boxes, p, x, y, half, tall) {
+  var left = half + 1, right = v.W - left, top = v.inset.top + tall + 3, bottom = v.H - v.inset.bottom - tall - 3;
+  var a = Math.max(left, Math.min(right, x + (p.seatX || 0))), b = Math.max(top, Math.min(bottom, y + (p.seatY || 0)));
+  var dir = 0;
+  for (var step = 0; step < 6; step++) {
+    var above = b, lo = a, hi = a;
+    for (var j = 0; j < boxes.length; j += 3) {
+      var dx = boxes[j + 2] / 2 + half + 2;
+      if (Math.abs(boxes[j] - a) >= dx - .01 || Math.abs(boxes[j+1] - b) >= tall + 10.99) continue;
+      above = Math.min(above, boxes[j+1] - tall - 11);
+      lo = Math.min(lo, boxes[j] - dx); hi = Math.max(hi, boxes[j] + dx);
+    }
+    if (above === b) break;
+    if (above >= top && y - above < 80) b = above;
+    else if (lo >= left && (dir < 0 || (!dir && (hi > right || a - lo < hi - a)))) { a = lo; dir = -1; }
+    else if (hi <= right && dir >= 0) { a = hi; dir = 1; }
+    else break;
+  }
+  if (a !== Math.max(left, Math.min(right, x))) p.seatX = a - x;
+  if (b < y) p.seatY = b - y;
+  boxes.push(a, b, half * 2);
+  return {x:a,y:b};
+}
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
   txDp = this.dpr || 1; var plates = txOn();      // 2.15.0: 구워 둔 글자 판의 해상도
@@ -2747,16 +2776,27 @@ V.drawText = function (g, dt) {
       label(g, p.sub, sx, s.y + 15, p.state === 'next' ? '#fff3c4' : '#a7a1c2', 10); boxes.push(sx, s.y + 15, sw * 2);
     }
   }
+  // 피해 숫자는 먼저 그려진다. 기술과 이름표도 같은 픽셀 자리를 피한다.
   for (i = 0; i < this.floats.length; i++) {
-    p = this.floats[i]; if (p.num || p.delay > 0) continue;
-    if (p.call) { callPlate(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k - 30 * Math.min(1.4, k / 2.4), this.W, calmFx() || this.lowFx); continue; }      // r26: 기술 외침 판
-    if (p.leg) continue;      // 전설 느낌의 말은 맨 위에 따로 (아래)
-    var x = (p.x - this.cam.x) * k, y = (p.y - this.cam.y) * k - 16 - Math.min(1, p.t * 3) * 12 - p.t * 6;      // r8: 기술명·외침은 체력 막대보다 한 줄 위에서 뜬다
+    p = this.floats[i];
+    if (p.num && p.t > 0 && p.t < p.life * .7 && p.numW) boxes.push((p.numX - this.cam.x) * k, (p.numY - this.cam.y) * k, p.numW * k);
+  }
+  for (i = 0; i < this.floats.length; i++) {
+    p = this.floats[i]; if (p.num || p.delay > 0 || p.leg) continue;
+    var x = (p.x - this.cam.x) * k, y = (p.y - this.cam.y) * k, seat;
+    if (x < -40 || x > this.W + 40 || y < this.inset.top - 60 || y > this.H - this.inset.bottom + 60) continue;
+    if (p.call) {
+      var still = calmFx() || this.lowFx, rise = Math.min(1, p.t / .2) * 4;
+      var sc = still || p.t >= .12 ? 1 : 1 + (1 - p.t / .12) * .4;
+      g.font = cvFont(12);
+      seat = floatSeat(this, boxes, p, x, y - 30 * Math.min(1.4, k / 2.4) - rise, (g.measureText(p.text).width / 2 + 13) * sc, 11 * sc);
+      callPlate(g, p, seat.x, seat.y + rise, this.W, still); continue;
+    }
     g.globalAlpha = Math.min(1, (p.life - p.t) * 4);
     var fs = p.small ? 10 : p.big ? 13 : 12;
     g.font = cvFont(fs);
-    var hw = g.measureText(p.text).width / 2 + 4;
-    label(g, p.text, Math.max(hw, Math.min(this.W - hw, x)), y, p.col, fs);
+    seat = floatSeat(this, boxes, p, x, y - 16 - Math.min(1, p.t * 3) * 12 - p.t * 6, g.measureText(p.text).width / 2 + 4, 8);
+    label(g, p.text, seat.x, seat.y, p.col, fs);
   }
   for (i = 0; i < this.floats.length; i++) { p = this.floats[i]; if (p.leg && !(p.delay > 0)) legLabel(g, p, (p.x - this.cam.x) * k, (p.y - this.cam.y) * k, this.W, this.calmN); }      // 전설 느낌: 금줄 말 (다른 글자 위에)
   g.globalAlpha = 1;
@@ -2776,13 +2816,15 @@ V.drawText = function (g, dt) {
   for (var id in this.vu) {
     var vv = this.vu[id], uu = vv.u;
     if (uu.side !== 'ally' || uu.role !== 'cmd' || vv.dying >= 0) continue;
-    // r8 gfx: 싸우는 중에는 고른 지휘관만 이름표 — 나머지는 깃발색이 병과를 말한다. 보스 곁(옆·아래 두 칸)에서는 고른 지휘관도 발밑으로 내린다
+    // 싸움 중에는 기술과 피해 숫자가 머리 위로 뜨므로 고른 사람의 이름표를 발밑에 둔다.
     var fightN = !!(this.sim && this.sim.combat), nearB = byBoss(this, vv, 2.6);
     if ((fightN || nearB) && uu.id !== this.sel) continue;
     var ns = this.screenOf(vv.x, vv.y);
     if (ns.x < -20 || ns.y < this.inset.top - 10 || ns.x > this.W + 20 || ns.y > this.H - this.inset.bottom + 20) continue;
     var tx = uu.name + (uu.enh ? ' +' + uu.enh : '');
-    tags.push({ t: tx, x: ns.x, y: nearB ? ns.y + 8 * k + 7 : ns.y - 16 * k * 0.5 - 20, low: nearB, w: g.measureText(tx).width, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
+    var tw = g.measureText(tx).width, nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x));
+    var below = (nearB || fightN) && ns.y + 8 * k + 16 <= this.H - this.inset.bottom;
+    tags.push({ t: tx, x: nx, y: below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
   }
   tags.sort(function (a, b) { return (b.sel ? 1 : 0) - (a.sel ? 1 : 0) || b.y - a.y; });
   for (ti = 0; ti < tags.length; ti++) {
