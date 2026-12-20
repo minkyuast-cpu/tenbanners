@@ -342,6 +342,7 @@ DS.fixSave = function (s) {
   if (DS.winsFix) DS.winsFix(s);      // 4.3.0 연승 (wins.js)
   if (DS.starsFix && (s.stars != null || s.starPaid != null)) DS.starsFix(s);      // 4.2.0 별 모으기 (stars.js): 깨진 칸은 걷는다. 옛 저장은 칸이 없다 (깬 판은 읽을 때 별 하나로 센다)
   if (DS.r26Fix) DS.r26Fix(s, was26);      // 2.6.0: 떠난 이의 장비 수(P.d.gb) · 넘기고 떠난 표시(P.d.nk) · 맹주 자리에 앉은 때(P.sat). 옛 저장은 없음 — 소급하지 않는다 (handover.js)
+  if (DS.expFix) DS.expFix(s);      // 5.4.0 다섯 고개(save.exp5): 날짜 · 그날 최고 깃발 · 얻은 문양 (expedition.js)
   if (DS.msnFix) DS.msnFix(s);      // 2.5.0 선대의 훈수(save.msn): 이번 대의 열쇠 · 보상 받은 판 · 들어간 수 (mission.js)
   if (DS.chFix) DS.chFix(s);      // 2.5.0 판의 선택지(save.chs): 이번 대에 고른 것 (choice.js)
   if (DS.ageFix) DS.ageFix(s);      // 나이: 세계 달력·나이·수명 (옛 저장은 결정적으로, SAVE_V 그대로)      // 가계도(2.9): 성별·성·사람 명부·관. 옛 저장은 결정적으로 배정 (SAVE_V 를 올리지 않아도 된다)
