@@ -71,6 +71,18 @@ node tools/h_live.js                            # 마지막 줄 ALL OK (실시�
 W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<시험>.js    # 마지막에 PASS
 ```
 
+배포 파일이 있는 곳:
+
+| 무엇 | 어디 |
+|---|---|
+| 지금 배포된 웹 판 | `main` 가지의 `index.html` (저장소 맨 위). 주소는 https://minkyuast-cpu.github.io/tenbanners/ |
+| 웹 판을 새로 빌드한 것 | `TARGET=web node build.js` 뒤의 `../dist/web/index.html`. 배포 담당이 이 파일을 `main`의 `index.html`로 올린다 |
+| HTML 하나짜리 판 | `node build.js` 뒤의 `../dist/index.html`. 온라인은 Firebase가 아닌 다른 통로를 쓴다 |
+| 시험용 | `../dist/test.html`. `tools/shot.js`가 여는 파일이다 |
+
+`dist`는 저장소 바깥(작업 폴더의 옆)에 생기고 커밋하지 않는다. `main`의 `index.html`은 빌드 결과물이라 손으로 고치지 않는다. 고칠 것은 `source`의 `src/`에 있다.
+
+
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
