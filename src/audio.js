@@ -44,6 +44,7 @@ function tone(f0, f1, dur, type, vol, when, dest) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(dest || sfxG);
   o.start(t); o.stop(t + dur + 0.02);
+  return g;      // 들판의 소리만 창이 열릴 때 잦아들게 한다
 }
 function noise(dur, vol, freq, q, when, type) {
   if (!ctx) return;
@@ -54,6 +55,7 @@ function noise(dur, vol, freq, q, when, type) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(sfxG);
   s.start(t); s.stop(t + dur + 0.02);
+  return g;
 }
 // r26: 같은 소리가 기계처럼 들리지 않게 음높이를 조금씩 돌린다 (난수 대신 차례 — probe 점검이 매번 같게)
 var VAR = [1, 1.03, 0.97, 1.015, 0.985], vi = 0;
@@ -253,7 +255,7 @@ DS.Audio = {
   },
   sfx: function (name, arg) { if (ctx && opt.sfx && SFX[name]) { VOL = LVL[name] || 1; try { SFX[name](arg); } catch (e) {} VOL = 1; } },
   // 2.7 기술 연출: 병과 파일이 제 소리를 더한다 (skfx.js X.sound). fn(tone, noise, 인자) — lvl = 음량 보정 (tools/sklvl.js 가 잰다)
-  def: function (name, fn, lvl) { if (!name || typeof fn !== 'function' || SFX[name]) return false; SFX[name] = function (a) { fn(tone, noise, a); }; if (lvl) LVL[name] = lvl; return true; },
+  def: function (name, fn, lvl) { if (!name || typeof fn !== 'function' || SFX[name]) return false; SFX[name] = function (a) { fn(tone, noise, a, ctx.currentTime + T0); }; if (lvl) LVL[name] = lvl; return true; },
   // 2.7 기술 연출: 단계(1~5)에 맞춰 겹을 얹은 소리 — 같은 소리라도 윗단계일수록 두껍다. 겹마다 0.25초에 한 번까지 (난전에서 쌓이지 않게)
   sk: function (name, tier) {
     if (!ctx || !opt.sfx) return;

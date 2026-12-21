@@ -7516,6 +7516,7 @@ html.calm #s-game.peril::after { animation: none; opacity: .6; }
 
 /* ───────── 3.1.0 첫 화면 연출 · 이어하기 카드 · 3판 맞이 ───────── */
 /* 제목 글자: 다섯 벌을 겹쳐 한 글자씩 오려 낸 것이 차례로 내려앉는다 (ui.js titleIntro) */
+#s-title.tin .title-top { overflow-x: clip; } /* 큰 글자가 내려오는 동안 가로로 밀리지 않게 한다 */
 #s-title .logo { position: relative; }
 #s-title .logo .lg-drop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #s-title .logo .lg-ko.lgc { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; animation: lgDrop .5s cubic-bezier(.3, .9, .3, 1) both; animation-delay: calc(.3s + var(--i) * .14s); }
@@ -8705,3 +8706,26 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 .gbdetail small { color: #c9bdba; font-size: 12px; }
 .gbdetail p { margin: 2px 0; }
 .gbgold { display: block; color: #ffdb88; font: 700 13px/1.35 var(--f-ui); }
+
+/* 작은 지도를 열면 가고 싶은 곳을 바로 고른다. 좁은 폰에서도 한 줄 안에 둔다. */
+.wayplaces { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 8px; }
+.wayplaces:empty { display:none; }
+.wayplaces > div { grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#ffe4ae; }
+.wayplaces > div span { font-size:11px;color:#cccad4; }
+.wayplaces button { display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:49px;font:600 13px/1.3 var(--f-11);letter-spacing:-.02em;color:var(--ink);border-radius:8px;border:1px solid #626174;background:linear-gradient(#303747,#18222d);box-shadow:inset 0 1px #ffffff18; }
+.wayplaces canvas { width:26px;height:26px;image-rendering:pixelated; }
+.wayplaces small { display:block;color:#e4e6ef;font-size:11px; }
+.wayplaces small b { color:#ff9b92; }
+.wayplaces button:disabled { opacity:.55; }
+.wayplaces button:not(:disabled):active { filter:brightness(1.35);border-color:var(--ink); }
+.wayplaces button:focus-visible { outline:2px solid #ffdc89; }
+#quest small { color:#a9f9e1;font-variant-numeric:tabular-nums;font-size:12px; }
+@media(max-width:359px) {
+  .wayplaces button { padding:1px;gap:3px;font-size:12px; }
+  .wayplaces canvas { width:21px;height:21px; }
+}
+@media(max-height:665px) and (orientation:portrait) {
+  html body #app#app .ov.menu .sheet:has(.wayplaces) { height:97%;max-height:97%; }
+  .wayplaces { margin-bottom:0; }
+  .wayplaces + .fmap { padding-top:4px; }
+}

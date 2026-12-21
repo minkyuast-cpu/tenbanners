@@ -1075,6 +1075,7 @@ function toChurch() {
 DS.select = function (id) { return select(id); }; DS.renderActs = function () { return renderActs(); };      // 2.1.0: 시험(t47)이 조작할 사람을 고른다
 function select(id) {
   var sim = G.sim, u = sim && sim.byId[id]; if (!u || u.dead) { u = sim && sim.cmds()[0]; if (!u) return; }
+  if (G.goal && G.goal.trip && G.goal.trip !== u.id) endTrip();
   G.sel = u.id; sim.leader = u.id; G.view.sel = u.id; G.view.focus = u.id; G.view.pan = { x: 0, y: 0 }; G.view.tgt = u.order && u.order.tid || null;
   cancelAim(); renderActs(); renderSys();
   for (var k in G.chipEls) G.chipEls[k].el.classList.toggle('sel', k === u.id);
@@ -1196,10 +1197,10 @@ function onTap(t) {
   var p = poiAt(t);
   if (p) {
     G.pendPoi = p; A('tap');
-    if (Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= (p.t === 'npc' || p.t === 'arena' ? 1 : 0)) { openPoi(p); return; }
+    if (Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= (p.t === 'npc' || p.t === 'arena' ? 1 : 0)) { if (me.order && me.order.trip) sim.setOrder(me.id,null); openPoi(p); return; }
     order(me, { t: 'move', x: p.x, y: p.y }); G.view.mark = { x: p.x, y: p.y, t: 0 }; return;      // 마을 사람이 선 칸은 막혀 있어, 엔진이 닿을 수 있는 가장 가까운 이웃 칸으로 데려다준다 (아래쪽 칸이 막힌 사람도 말을 건다)
   }
-  if (!sim.inb(t.x, t.y)) return;
+  if (!sim.inb(t.x, t.y)) { G.goal = g0; G.guideExit = ge0; return; }
   if (DS.Joy && DS.Joy.on() && !G.scn) { var ex = exitAt(t); if (ex) { G.pendPoi = null; order(me, { t: 'move', x: ex[0], y: ex[1] }); G.view.mark = { x: ex[0], y: ex[1], t: 0 }; A('tap'); return; } }      // r40: 조이스틱 모드에서도 지역 출구는 눌러서 간다
   if (DS.Joy && DS.Joy.on()) { var ne = nearUnit(t, 'enemy'); if (ne) { G.pendPoi = null; order(me, { t: 'attack', tid: ne.id }); setInfo(unitLine(ne), 3500); A('ok'); return; } }      // r40: 조이스틱 모드의 맨땅 누름은 걷지 않으니, 움직이는 적을 한 칸 빗맞혀도 그 적을 친다
   if (DS.Joy && DS.Joy.on()) { G.goal = g0; G.guideExit = ge0; DS.Joy.groundTap(); return; }      // r40: 맨땅 누름은 움직이지 않는다 (조이스틱으로 걷는다 — 설정에서 터치 이동으로 되돌린다)
@@ -1895,6 +1896,7 @@ function showBoss(u) {
   layoutInsets(); DS.Audio.bgm('boss');
   bossSay(bossQuote(u, 'say'));
 }
+var shownTrip = null;
 function updateQuest() {
   var sv = G.save, el = $('#quest'), z = G.zone, n = DS.nextScn(sv), text = '', guide = null, hero = sv.chars[sv.hero];
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
@@ -1904,6 +1906,7 @@ function updateQuest() {
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
   else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
+  else if (G.goal && G.goal.trip) { guide = G.goal.poi; text = guide.label; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }
     else {
@@ -1957,6 +1960,8 @@ function updateQuest() {
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
   var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc(!G.stand ? '그만두기' : (G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  shownTrip = guide && G.goal && G.goal.trip && guide === G.goal.poi ? G.goal : null;
+  if (shownTrip) qh = '<i class="qm" aria-hidden="true">' + icon('chev', 12) + '</i><span>' + esc(text) + ' <small></small></span><b>안내 끄기</b>';
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
   el._qsText = text; questFit(el);
   if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
@@ -2022,6 +2027,7 @@ function huntCur(sv) {
 }
 DS.huntGo = function (b) {
   if (!b || !DS.ZONES[b.zone]) return;
+  if (G.goal && G.goal.trip) endTrip();
   G.hunt = { id: b.id }; G.goal = null; updateQuest();
   var q = $('#quest');
   if (G.zone.id === b.zone) toast('이 지역이다. ' + (b.title || '') + (G.sim && !G.sim.hunt && !G.scn ? '. 전체 자동으로 사냥하면 빠르다' : ''), 3200);
@@ -2045,6 +2051,7 @@ function wayTo(z, zoneId, pick) {
 function later(msg, ms) { (G.laterQ = G.laterQ || []).push([msg, ms]); }
 function bannerSoon(title, sub, ms) { G.pendBan = [title, sub, ms]; G.banAt = performance.now() + 120; }
 function questGo(e) {
+  if (shownTrip) { if (G.goal === shownTrip) { A('tap'); endTrip(); } updateQuest(); return; }
   if (e !== 'warp' && e !== 'cont' && performance.now() - (G.warpAt || 0) < 700) return;      // r4 map: 바로 이동 직후의 두 번째 탭은 먹는다 (입구 창이 두 번 뜨지 않게)
   var q = $('#quest');
   if (G.stand) { if (q._quit && !G.ending) { A('tap'); standQuit(); } return; }      // 2.8 마지막 물결
@@ -2214,9 +2221,51 @@ DS.scoutWalk = function (sim, spot, members) {
   G.view.mark = { x:spot.x, y:spot.y, t:0 };
   return '';
 };
+// 들판의 장소는 걸어서만 간다. 적을 만나면 걸음만 거두고, 원래 쓰던 자동 전투와 수동 명령을 그대로 살린다.
+function endTrip() {
+  var g = G.goal, u = g && G.sim && G.sim.byId[g.trip];
+  if (u && u.order && u.order.trip) G.sim.setOrder(u.id, null);
+  G.goal = null;
+}
+function tripStep(g, me) {
+  order(me, { t:'move', x:g.x, y:g.y, trip:true });
+}
+DS.placeWalk = function (sim, p) {
+  if (!sim || sim !== G.sim || sim.mode !== 'zone' || G.scn || G.ending || G.zone.pois.indexOf(p) < 0 || !p.fp) return '지금은 갈 수 없다';
+  var me = sim.byId[G.sel], why = warpWhy(G.zone.id);
+  if (why) return why;
+  if (sim.combat) return '싸움이 끝나면 갈 수 있다';
+  if (!me || me.dead || !DS.wayOpen(sim, G.zone, p)) return '지금은 갈 수 없다';
+  if (G.aim) cancelAim();
+  G.guideExit = G.pendPoi = null;
+  G.goal = { x:p.x, y:p.y, zone:G.zone.id, poi:p, trip:me.id, tries:0 };
+  tripStep(G.goal, me);
+  updateQuest();
+  return '';
+};
+function tripTick(sim) {
+  var g = G.goal, me = sim.byId[G.sel];
+  if (g && g.trip) {
+    if (!me || me.dead || g.trip !== G.sel || G.ending || G.scn || G.zone.id !== g.zone || !DS.wayOpen(sim, G.zone, g.poi)) endTrip();
+    else if (sim.combat || bossAsk()) {
+      if (me.order && me.order.trip) sim.setOrder(me.id, null);
+    } else if (me.order && !me.order.trip) endTrip();
+    else if (!me.order && !G.hold && !G.pause && !G.aim) {
+      if (Math.abs(me.x - g.x) + Math.abs(me.y - g.y) <= 1) { endTrip(); openPoi(g.poi); }
+      else if (g.tries > 2) { endTrip(); toast('길이 막혔다. 길 안내를 멈춘다'); }
+      else tripStep(g, me);
+    }
+  }
+  if (shownTrip !== (G.goal && G.goal.trip ? G.goal : null)) updateQuest();
+  if (shownTrip && me) {
+    var steps = $('#quest small'), path = me.order && me.order.path;
+    var msg = sim.combat ? '전투 중' : G.pause ? '멈춤' : path && path.length ? path.length + '칸' : '';
+    if (steps && steps.textContent !== msg) steps.textContent = msg;
+  }
+}
 function resumeGoal() {
   var g = G.goal, me = G.sim && G.sim.byId[G.sel];
-  if (!g) return;
+  if (!g || g.trip) return;
   if (!me || me.dead || G.scn || G.ending || g.zone !== G.zone.id) { G.goal = null; return; }
   if (g.scout != null && !G.sim.units.some(function (u) { return u.grp === g.scout && !u.dead && !u.gone && !u.summoned; })) { G.goal = null; return; }
   if (Math.abs(me.x - g.x) + Math.abs(me.y - g.y) <= 1) { G.goal = null; if (g.poi && !G.hold && !(G.sim.combat && pressed())) openPoi(g.poi); return; }      // 싸우다 보니 이미 닿아 있었다: 문을 열어 준다 (전엔 그냥 멈춰 섰다)
@@ -2451,6 +2500,10 @@ function onEvents(evs) {
         }
         break;
       case 'leader': select(e.id); break;
+      case 'item': case 'fBoss':
+        // 연막으로 달아났거나 보스에게서 물러났을 때는 적진으로 되돌아가지 않는다.
+        if (G.goal && G.goal.trip && (e.t === 'item' ? e.key === 'smoke' : e.k === 'flee')) endTrip();
+        break;
       case 'ult': u = sim.byId[e.id]; if (u) ultFx(u, e.sk); break;      // r32 필살기: 컷인 · 번쩍 · 흔들림 · 소리
       case 'taunt':      // 엔진(2.8): 방패 용병의 도발 — 「도발!」 말풍선은 엔진이 say 로 함께 보낸다. 처음 한 번만 무엇인지 알려 준다
         if (!sv.seen.taunt) { sv.seen.taunt = 1; }      // r27 ux: 도발 코치 표시는 뺐다 (전장 글자 「도발」로 충분)
@@ -2458,6 +2511,7 @@ function onEvents(evs) {
       case 'arrive':
         if (e.id === G.sel) {
           var me = sim.byId[G.sel], p = G.pendPoi, g = G.goal, at = function (q) { return me && Math.abs(me.x - q.x) + Math.abs(me.y - q.y) <= 1; };
+          if (g && g.trip) { g.tries++; break; }      // 싸움과 창이 모두 끝난 뒤에 한 번만 연다
           if (p && at(p) && pressed()) { G.goal = { x: p.x, y: p.y, poi: p, zone: G.zone.id, tries: 0 }; toast('적이 가까이 있다. 물리치면 들어간다', 2400); break; }      // 문 앞에서 싸움이 붙었다: 끝나면 연다(전엔 잊고 멈춰 섰다)
           if (p) { if (at(p)) { G.goal = g = null; openPoi(p); } else if (!g) G.pendPoi = null; }
           if (g) { if (at(g)) G.goal = null; else if (!sim.combat) setTimeout(function () { if (G.goal === g) resumeGoal(); }, 500); }      // 싸움 중이면 끝난 뒤에 다시 간다
@@ -2510,7 +2564,7 @@ function onEvents(evs) {
       linEnd(false);      // 필드에서 쓰러진 지휘관도 싸움이 끝나면 숨을 거둔다
       refillMercs(); renderChips(); persist(); flushPromos();
       if ((G.lineageQ && G.lineageQ.length) || (DS.linVacant && DS.linVacant(sv).length) || (DS.funeralDue && DS.funeralDue())) lineageFlush(function () { if (!G.scn && !(G.sim && G.sim.combat)) rebuildParty(); persist(); });
-      if (G.goal) setTimeout(resumeGoal, 700);      // 길 안내를 받던 중이었으면 싸움이 끝난 뒤 다시 간다
+      if (G.goal && !G.goal.trip) setTimeout(resumeGoal, 700);      // 길 안내를 받던 중이었으면 싸움이 끝난 뒤 다시 간다
     }
   }
 }
@@ -2951,6 +3005,7 @@ function loop1(now) {
     evs = sim.drain();
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
     if (evs.length) onEvents(evs);
+    if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);
     if (DS.fieldFrame) { try { DS.fieldFrame(now, evs); } catch (x) { loopErr(x, 'field'); } }      // r47: 기습·필드 보스 연출 (field.js)
     try { if (now - G.hudT > 90) { G.hudT = now; updateHud(now); } if (now - (G.barT || 0) > 1500 && DS.barBadge) { G.barT = now; DS.barBadge(); } } catch (x) { loopErr(x, 'hud'); }      // r38: 메뉴 단추의 막사 배지
     checkExit();

@@ -42,7 +42,8 @@ function gateDone(p) { var sv = G.save, eg = !!(DS.egActive && DS.egActive(sv));
 function paint(c, z, S, big) {
   var g = c.getContext('2d'), T = terrain(z), sim = G.sim, view = G.view, pl = DS.partyL(G.save), r = big ? 4 : 2, i, p, x, y;
   g.imageSmoothingEnabled = false; g.globalAlpha = 1;
-  g.drawImage(T.cv, 0, 0, z.w, z.h, 0, 0, c.width, c.height);
+  g.drawImage(big && DS.atlas ? DS.atlas(z,T.cv) : T.cv, 0, 0, c.width, c.height);
+  if (DS.wayLine) DS.wayLine(g,sim,S,big);
   // 무리: 살아 있는 무리의 자리. 빛깔 = 지금 부대에게 얼마나 센가 (흰 = 할 만하다 · 노랑 = 권장 미달 · 빨강 = 위험 · 주황 = 현상금 무리)
   if (sim && sim.groups && sim.mode === 'zone') {
     var el = eliteSet(z);
@@ -74,6 +75,7 @@ function paint(c, z, S, big) {
       if (big && p.ids) { g.font = '700 ' + Math.round(S * 2.6) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 3; g.strokeStyle = COL.ink; g.strokeText(p.ids.join('·'), x, y - r - 4); g.fillStyle = p.state === 'next' ? COL.next : '#fff3c4'; g.fillText(p.ids.join('·'), x, y - r - 4); }
     }
     else if (p.t === 'dungeon') diamond(g, x, y, r + 2, COL.pit);
+    else if (big && c._places && c._places[p.t] && c._places[p.t].poi === p) DS.wayIcon(g,p.t,x,y,28);
     else { if (p.done || p.used) g.globalAlpha = 0.45; dot(g, x, y, r - 1, typeof p.mini === 'string' ? p.mini : COL.etc); g.globalAlpha = 1; }
   }
   if (DS.nemMini) DS.nemMini(g, sim, S, r, big, c);      // 2.16.0: 숙적 (붉은 마름모, nemesis.js)
@@ -233,7 +235,7 @@ DS.miniHtml = function () {
     else if (p.t === 'dungeon') chips += '<button class="chipbtn fpit' + off + '" data-wpit="1">바닥 없는 갱도</button>';
     else if (p.t === 'exit' && DS.ZONES[p.to]) exits += '<button class="chipbtn fexit' + off + '" data-z="' + p.to + '">' + esc(DS.josa(DS.ZONES[p.to].name, '으로')) + '</button>';
   });
-  return '<h4 id="hjfield">이 들판, ' + esc(z.name) + '</h4><div class="fmap"><canvas class="fmapcv" aria-label="' + esc(z.name) + ' 지도"></canvas></div>' +
+  return '<h4 id="hjfield">이 들판, ' + esc(z.name) + '</h4><div class="wayplaces"></div><div class="fmap"><canvas class="fmapcv" aria-label="' + esc(z.name) + ' 지도"></canvas></div>' +
     scoutStyle + '<div class="scout55"></div>' +
     '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span><span><i class="k fgold"></i>금빛 무리</span>' + (DS.nemLegend ? DS.nemLegend() : '') + '<span><i class="k fpoi"></i>들를 곳</span></p>' +
     (chips || exits ? '<nav class="fchips">' + chips + exits + '</nav>' : '') +      // 입구 먼저, 나가는 길은 뒤에
@@ -244,6 +246,7 @@ DS.miniPaint = function (body) {
   var c = body && body.querySelector ? body.querySelector('.fmapcv') : null, z = fieldNow(); if (!c || !z) return;
   var wide = Math.max(200, Math.min(360, (c.parentNode.clientWidth || 340))), S = Math.max(2, Math.floor(wide / z.w));
   c.width = z.w * S * 2; c.height = z.h * S * 2; c.style.width = z.w * S + 'px'; c.style.height = z.h * S + 'px';
+  if (DS.wayPanel) DS.wayPanel(body.querySelector('.wayplaces'),c,z,G.sim);
   try { paint(c, z, S * 2, true); } catch (e) {}
   scout(c,z,S * 2,body.querySelector('.scout55'));
 };
