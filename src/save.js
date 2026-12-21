@@ -1,8 +1,7 @@
 // 열 개의 깃발 — 저장: 판 올림(이어받기), 손상 복구, 회귀자 기록
 var DS = globalThis.DS = globalThis.DS || {};
-// r36 (1.3.0): 배속은 1 · 1.5 · 2 — 소유자 「게임이 정신없다」. DS.spdOf = 가장 가까운 칸으로 (옛 2·3배속 저장은 2배속)
-DS.SPEEDS = [1, 1.5, 2];
-DS.spdOf = function (v) { v = +v || 1; return v >= 1.75 ? 2 : v >= 1.25 ? 1.5 : 1; };
+// 새로 시작할 때와 옛 저장을 읽을 때 같은 빠르기로 맞춘다. 큰 기술처럼 따로 정한 연출 시간은 살린다.
+DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
 (function () {
 'use strict';
 // 4.0 (㉑): 4.0 은 모두 새로 시작한다 — 새 키 tenbanners_v2 에 새 저장(v10)만 쓰고 읽는다. 옛 저장(tenbanners_v1 과 그 _bak · 클라우드 v9 문서 · 이사 코드)은
@@ -334,7 +333,7 @@ DS.fixSave = function (s) {
   s.visited[s.town] = true; s.visited[s.zone] = true;
   s.gold = Math.max(0, Math.round(+s.gold || 0)); pitFix(s);
   s.kills = Math.max(0, Math.round(+s.kills || 0)); s.time = Math.max(0, +s.time || 0); s.crest = !!s.crest;
-  s.opt.speed = DS.spdOf(s.opt.speed);      // r36: 배속은 1 · 1.5 · 2 (옛 3배속은 2배속으로)
+  s.opt.speed = DS.spdOf();
   s.v = Math.max(+s.v || 2, 2);
   if (DS.linFix) DS.linFix(s);
   if (DS.lootFix) DS.lootFix(s);      // 장비 내력(save.gh): 깨진 칸·지니지 않는 기록을 걷는다. 옛 저장은 빈 칸 (SAVE_V 그대로)

@@ -19,7 +19,7 @@ module.exports=async function(page,shot,L) {
   var data=await ev(function(){
     var bot=document.querySelector('#bot');
     return [bot.offsetHeight, DS.G.sim.hunt, document.querySelector('.arow.sk').offsetHeight,
-      ['bPause','bSpeed','bHunt','bWide'].every(function(k){
+      ['bPause','bHunt','bWide'].every(function(k){
         var b=document.getElementById(k),r=b.getBoundingClientRect();
         return r.width>=32&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
       }),bot.scrollWidth<=bot.clientWidth+1,DS.G.view.inset.bottom];
@@ -34,7 +34,8 @@ module.exports=async function(page,shot,L) {
   await page.waitForFunction(function(){
     return !document.querySelector('.arow.sk').offsetHeight && document.querySelector('#bWide').getAttribute('aria-expanded')==='false';
   },null,{timeout:3500});
-  await tap('bSpeed');await tap('bPause');
+  A(await page.locator('#bSpeed').count()===0,'배속 단추가 없다');
+  await tap('bPause');
   A(await ev(function(){return DS.G.pause && document.querySelector('.arow.sk').offsetHeight>0;}),'pause restores skills');
   await tap('bPause');await tap('bWide');await tap('bHunt');
   A(await ev(function(){return !DS.G.sim.hunt&&document.querySelector('#bWide').hidden&&document.querySelector('.arow.sk').offsetHeight>0;}),'manual mode');

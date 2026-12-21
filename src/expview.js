@@ -1,4 +1,4 @@
-// 원정 싸움은 연무장처럼 따로 그린다. 빠르게 보거나 건너뛰어도 같은 싸움을 끝까지 계산한다.
+// 원정 싸움은 연무장처럼 따로 그린다. 다시 보거나 건너뛰어도 같은 싸움을 끝까지 계산한다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -16,9 +16,9 @@ var css = '.ev-fight{width:100%;max-width:370px;margin:auto;color:#edf3f8;font:6
   '.ev-stop{position:absolute;inset:0;display:grid;place-items:center;color:#ffda89;background:#081724a8;font-size:18px;letter-spacing:2px}' +
   '.ev-stop b{padding:8px 22px;border-block:1px solid currentColor;background:linear-gradient(90deg,transparent,#0a192ce6 25% 75%,transparent);text-shadow:0 1px 3px #000}' +
   '.ev-stop.win{color:#ffe396;font-size:23px}.ev-stop.lose{color:#ffae99;font-size:23px}' +
-  '.ev-keys{display:grid;grid-template-columns:1fr .9fr 1.15fr;gap:7px;padding-top:10px}' +
+  '.ev-keys{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:10px}' +
   '.ev-keys button{min-height:44px;border:1px solid #435969;border-radius:10px;background:#1a3041;color:#eef6ff;font:inherit}' +
-  '.ev-keys button[data-ev=speed]{color:#7bdcc3}.ev-keys button[data-ev=skip],.ev-keys button[data-ev=back]{background:#302b24;border-color:#846942;color:#ffda89}.ev-keys button:active{filter:brightness(1.4)}' +
+  '.ev-keys button[data-ev=skip],.ev-keys button[data-ev=back]{background:#302b24;border-color:#846942;color:#ffda89}.ev-keys button:active{filter:brightness(1.4)}' +
   '.ev-keys button[data-ev=pause]:before{content:"";display:inline-block;width:3px;height:10px;border-inline:3px solid;box-sizing:content-box;margin-right:6px}' +
   '.ev-keys button[data-ev=pause][aria-pressed=true]:before{border:5px solid transparent;border-left:8px solid;width:0;height:0;margin-right:1px}' +
   '@media (max-height:490px) and (min-width:420px){.ev-fight{display:grid;grid-template-columns:minmax(0,1fr) 103px;max-width:min(100%,max(256px,100dvh - 28px))}.ev-top,.ev-track{grid-column:1/-1}.ev-top{padding:4px 8px}.ev-keys{grid-template-columns:1fr;gap:4px;padding:6px 0 0 6px}.ev-map{align-self:center}}';
@@ -38,13 +38,13 @@ DS.expView = function (container, run, hard, done, options) {
   root.className = 'ev-fight';
   root.innerHTML = '<style>' + css + '</style><div class="ev-top">' + team('아군') + '<div class="ev-time"><div class="ev-clock"></div>' + (replay ? '총 ' + (+duration.toFixed(2)) + '초' : '90초 제한') + '</div>' + team('적') + '</div>' +
     '<div class="ev-track"><i></i></div><div class="ev-map"><canvas class="px" aria-label="원정 싸움터"></canvas><div class="ev-stop" role="status" hidden><b>잠시 멈춤</b></div></div>' +
-    '<div class="ev-keys"><button data-ev="pause" aria-pressed="false">멈추기</button><button data-ev="speed">1배속</button>' +
+    '<div class="ev-keys"><button data-ev="pause" aria-pressed="false">멈추기</button>' +
     (replay ? '<button data-ev="back">돌아가기</button>' : '<button data-ev="skip">결과 보기</button>') + '</div>' + historyBox();
   container.appendChild(root);
   var canvas = root.querySelector('canvas'), track = root.querySelector('.ev-track i'), view, current, sim, teams;
   var clock = root.querySelector('.ev-clock'), bars = root.querySelectorAll('.ev-team i b'), counts = root.querySelectorAll('.ev-team span');
-  var stop = root.querySelector('.ev-stop'), pause = root.querySelector('[data-ev=pause]'), speed = root.querySelector('[data-ev=speed]');
-  var rate = 1, paused = false, closed = false, raf = 0, last, observer;
+  var stop = root.querySelector('.ev-stop'), pause = root.querySelector('[data-ev=pause]');
+  var paused = false, closed = false, raf = 0, last, observer;
   var curves = root.querySelectorAll('.ev-history polyline'), timeEnd = root.querySelector('.ev-history small:last-child');
   var hpNow = [0,0], samples;
   function start() {
@@ -67,7 +67,7 @@ DS.expView = function (container, run, hard, done, options) {
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
-  // 같은 전투의 체력 막대에서만 읽는다. 멈춘 채 돌려 보거나 배속을 바꿔도 시간축은 게임 속 초다.
+  // 같은 전투의 체력 막대에서만 읽는다. 다시 볼 때도 시간축은 게임 속 초다.
   function trace() {
     var prev = samples[samples.length-1];
     if (prev && (sim.t === prev[0] || !sim.result && sim.t - prev[0] < .24)) return;
@@ -104,9 +104,7 @@ DS.expView = function (container, run, hard, done, options) {
     // 네모난 창 가운데에 두 줄이 만나도록 남는 숲을 위아래로 나누어 둔다.
     if (view.W !== canvas.clientWidth || view.H !== canvas.clientHeight) view.resize();
     if (view.snap) { view.k = view.k0 = view.W / (16 * view.mw); view.cam.y = (view.mh * 16 - view.H / view.k) / 2; }
-    var prev = DS.spdOf;
-    DS.spdOf = function () { return rate; };
-    try { view.frame(dt, events); } finally { DS.spdOf = prev; }
+    view.frame(dt, events);
     hud();
   }
   function close() {
@@ -135,7 +133,7 @@ DS.expView = function (container, run, hard, done, options) {
   function frame(now) {
     if (closed || !root.isConnected) { close(); return; }
     var dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-    var result = fight.step(current, sim, dt * rate);
+    var result = fight.step(current, sim, dt * DS.spdOf());
     paint(dt, sim.drain());
     if (result) settle(result);
     else raf = requestAnimationFrame(frame);
@@ -152,9 +150,6 @@ DS.expView = function (container, run, hard, done, options) {
       pause.setAttribute('aria-pressed', String(paused));
       if (paused) cancelAnimationFrame(raf);
       else { last = performance.now(); raf = requestAnimationFrame(frame); }
-    } else if (action === 'speed') {
-      rate = rate === 4 ? (replay ? 0.5 : 1) : rate * 2;
-      speed.textContent = rate + '배속';
     } else if (action === 'skip' && !replay) {
       var result;
       do { result = fight.step(run, sim, 0.5); sim.drain(); } while (!result);

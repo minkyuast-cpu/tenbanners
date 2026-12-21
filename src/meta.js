@@ -807,7 +807,7 @@ DS.newSave = function (name, heroCls) {
     gear: {}, mercs: [], mnid: 1, sortie: [], tickets: 2, pity: 0, fallen: [],      // r35: 처음 모집권 1장 (예전 2장) · 2.2.4: 다시 2장 — 가문이 영웅관에서만 열리니 첫 두 가문을 바로 열 수 있게 (초반에 셋이 함께 싸운다)
    
     zone: 'haemil', pos: null, town: 'haemil', crest: false, pit: 1, pitBest: 0, pitCur: 1, pitV: 2, kills: 0, time: 0,
-    opt: { sfx: true, bgm: true, speed: 1, refill: true }, seen: {}, perk: null, news: [], ver: DS.VERSION || ''
+    opt: { sfx: true, bgm: true, speed: DS.spdOf(), refill: true }, seen: {}, perk: null, news: [], ver: DS.VERSION || ''
   };
   s.hero = DS.addChar(s, heroCls, 1, s.name).id;
   s.chars[s.hero].st = 'side';      // 2.2.0: 맹주를 따르는 가문원은 처음부터 「호위」 (아이는 귀하다 — 부대 판에서 「돌격」으로 바꾼다)

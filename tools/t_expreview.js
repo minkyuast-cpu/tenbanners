@@ -40,7 +40,25 @@ module.exports = async function (page, shot, L) {
   A(await fits() && (await page.locator(main+'.xe-pay').allTextContents()).join('/') === '추가 골드 없음/승리 시 +'+amount+'골드','preview only the extra flags');
   A(await page.locator(main+'[data-xe=hard] .xe-enemy').count() === 2,'two kinds of enemies on the hard path');
   await tap(main+'[data-index="4"]');
-  await key('easy'); await tap(main+'[data-ev=skip]');
+  // 기기마다 그림 속도가 달라 한 프레임에서 게임 시간과 그림 시간을 비교한다.
+  await ev(() => {
+    const f = DS.expFight, v = DS.View.prototype, step = f.step, frame = v.frame;
+    let elapsed;
+    window.tempo = { battle:[], review:[] };
+    f.step = function (run, sim, dt) { elapsed = dt; return step.apply(this,arguments); };
+    v.frame = function (dt) {
+      const result = frame.apply(this,arguments);
+      if (dt > 0 && this.sim && this.sim.expRound) {
+        const key = document.querySelector('.xe-review:not(.ghost)') ? 'review' : 'battle';
+        tempo[key].push(Math.abs(elapsed / dt - 1.5) < 1e-6 && this.spd === 1.5);
+      }
+      return result;
+    };
+    window.restoreTempo = () => { f.step = step; v.frame = frame; };
+  });
+  await key('easy');
+  await page.waitForFunction(() => tempo.battle.length > 0);
+  await tap(main+'[data-ev=skip]');
   await page.waitForSelector(main+'.xe-clear');
   A(await fits() && await ev(()=>!!document.querySelector('.xe-flame') && document.querySelector('.xe-aim').innerText.includes('다음 도전')),'camp and missed crest');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -54,10 +72,16 @@ module.exports = async function (page, shot, L) {
   A(frozen===await page.getAttribute(review+'.ev-track i','style') && await fits(),'paused during rotation');
   await shot('rotate');
   await page.setViewportSize(size);
-  await play('speed'); await play('speed'); await play('speed');
-  A(await page.innerText(review+'[data-ev=speed]')==='0.5배속','slow replay');
-  await play('speed'); await play('speed'); await play('speed'); await play('pause');
-  await page.waitForSelector(review+'.ev-stop.win',{timeout:12000});
+  A(await ev(() => {
+    const keys = [...document.querySelectorAll('.xe-review:not(.ghost) .ev-keys button')];
+    return keys.map(b => b.dataset.ev).join() === 'pause,back' && Math.abs(keys[0].clientWidth - keys[1].clientWidth) <= 1;
+  }), 'only pause and back share the replay controls');
+  await play('pause');
+  await page.waitForSelector(review+'.ev-stop.win',{timeout:65000});
+  A(await ev(() => {
+    restoreTempo();
+    return [tempo.battle,tempo.review].every(group => group.length && group.every(Boolean));
+  }),'battle and replay simulation and visuals all run at 1.5x');
   A(await ev(()=>[...document.querySelectorAll('.xe-review .ev-history polyline')].every(p=>p.points.length>2)),'both health curves drawn');
   await shot('replay');
   await play('again'); await play('back');

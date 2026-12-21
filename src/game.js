@@ -1787,8 +1787,6 @@ function renderSys() {
   $('#bHunt').classList.toggle('on', !!G.sim.hunt); $('#bHunt').hidden = !!(G.zone && G.zone.town && !G.scn);
   townSync();
   $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; $('#bHunt').setAttribute('aria-label', (G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
-  var spd = DS.spdOf(sv.opt.speed), bsp = $('#bSpeed'); $('#bSpeed b').textContent = spd + '배속'; bsp.dataset.s = DS.SPEEDS.indexOf(spd) + 1;      // r36: 그림 ▶ ▶▶ ▶▶▶ = 1 · 1.5 · 2배속
-  bsp.classList.toggle('on', spd > 1); bsp.setAttribute('aria-label', '속도 ' + spd + '배');      // r26: 아이콘이 ▶ ▶▶ ▶▶▶ 로 바뀐다
   $('#bPause').classList.toggle('on', G.pause); $('#bPause b').textContent = G.pause ? '▶' : 'Ⅱ'; $('#bPause small').textContent = G.pause ? '재개' : '멈춤'; $('#bPause').setAttribute('aria-label', G.pause ? '재개' : '멈춤');
   syncWide();
   var sg0 = $('#s-game'); if (sg0) sg0.classList.toggle('paused', !!G.pause);
@@ -3035,7 +3033,6 @@ DS.startGame = function () {
     $('#bMenu').addEventListener('click', function () { A('tap'); DS.openMenu('party'); });
     $('#bMap').addEventListener('click', function () { A('tap'); DS.openMenu('map'); });
     $('#bPause').addEventListener('click', function () { G.softUntil = 0; G.pause = !G.pause; A('tap'); renderSys(); if (G.pause) toast('멈춤. 멈춘 채로 명령을 내린다'); });
-    $('#bSpeed').addEventListener('click', function () { sv = G.save; var SP = DS.SPEEDS, si = SP.indexOf(DS.spdOf(sv.opt.speed)); sv.opt.speed = SP[(si + 1) % SP.length]; A('tap'); renderSys(); });      // r36: 1 → 1.5 → 2 → 1
     $('#bAutoU').addEventListener('click', function () {
       var me = G.sim.byId[G.sel]; if (!me) return;
       me.auto = !me.auto; G.save.chars[me.ch].manual = !me.auto; A('tap'); renderSys();      // r27 ux: 뜻은 판의 단추 아래 한 줄에 (토스트 없음)
@@ -3095,7 +3092,6 @@ function hudIcons() {
   put('#bAutoU', icon('manual', 20, 'i-off') + icon('auto', 20, 'i-on'));
   put('#bStance', icon('atk', 20, 'i-off') + icon('def', 20, 'i-on'));
   put('#bHunt', icon('hunt', 20));
-  put('#bSpeed', icon('spd1', 20, 'i-1') + icon('spd2', 20, 'i-2') + icon('spd3', 20, 'i-3'));
   put('#bPause', icon('pause', 20, 'i-off') + icon('play', 20, 'i-on'));
   var cn = $('.tbar .cur .coin'); if (cn) cn.outerHTML = icon('coin', 18, 'coin');
   var tk = $('#info .tick > i'); if (tk) { tk.innerHTML = icon('tick', 13) + '<span class="tkl">게이지</span>'; tk.setAttribute('aria-label', '행동 게이지'); }
