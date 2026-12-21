@@ -14,7 +14,10 @@ DS.isNight = function (save) {
 // ── 5.8.0 붉은 달: 몇 밤에 한 번 붉은 달이 뜬다. 그 밤의 무리는 훨씬 사납고 훨씬 많이 준다. 뜬 동안 잡은 수만큼 상을 받는다 ──
 //   저장: save.moon = { n: 그 달이 뜬 밤의 번호, k: 그 달에 잡은 수, r: 받은 상(비트), best: 한 달에 가장 많이 잡은 수, tk: 처음 끝까지 해낸 모집권을 받았다 }
 //   밤의 번호 = 놀이 시간을 하루(180초)로 나눈 몫. first 번째 밤부터 every 밤마다 뜬다 (9분쯤 뒤 처음, 그 뒤로 15분마다)
-DS.MOON = { first: 3, every: 5, am: 1.3, gold: 2, drop: 2, steps: [8, 16, 26], gold0: [200, 40], pay: [1, 2.5, 0] };
+DS.MOON = { first: 3, every: 5, am: 1.3, gold: 2, drop: 2, steps: [8, 16, 26], gold0: [200, 40], pay: [1, 2.5, 0],
+  // 5.11.0 달 먹는 늑대: at 마리를 잡으면 나타난다 (부대보다 L 레벨 위의 어미늑대 보스).
+  //   hp · atk: [부대 레벨, 배율] 사이를 곧게 잇는다. 부대가 자랄수록 적 체력에 견준 화력이 훨씬 커져서, 싸움이 30초쯤 가도록 진행 단계별 봇 부대로 재서 맞췄다
+  wolf: { at: 8, L: 2, hp: [[1, 2], [21, 7], [34, 12], [45, 10], [59, 22], [77, 36], [110, 34]], atk: [[1, 2.1], [21, 2.6], [60, 3.2], [80, 5], [110, 5]], exp: 4, gold: 8, grade: 4 } };
 DS.nightNo = function (save) { var t = save && +save.time; return t >= 0 && isFinite(t) ? Math.floor(t / DS.NIGHT.day) : -1; };
 DS.isBlood = function (save) {
   var M = DS.MOON, n = DS.nightNo(save);
@@ -25,7 +28,7 @@ DS.moonFix = function (s) {
   var m = s.moon; if (m == null) return s;
   if (typeof m !== 'object' || Array.isArray(m)) { delete s.moon; return s; }
   var i = function (v, hi) { v = Math.round(+v || 0); return v >= 0 && v <= hi ? v : 0; };
-  s.moon = { n: i(m.n, 1e7), k: i(m.k, 9999), r: i(m.r, 7), best: i(m.best, 9999), tk: m.tk ? 1 : 0 };
+  s.moon = { n: i(m.n, 1e7), k: i(m.k, 9999), r: i(m.r, 7), best: i(m.best, 9999), tk: m.tk ? 1 : 0, w: i(m.w, 2), wolves: i(m.wolves, 9999) };      // w: 이번 달의 늑대 (1 나타났다 · 2 잡았다) · wolves: 지금까지 잡은 늑대
   return s;
 };
 DS.moonGold = function (save, step) { var M = DS.MOON; return Math.round((M.gold0[0] + M.gold0[1] * Math.max(1, DS.partyL(save))) * (M.pay[step] || 0)); };
@@ -34,9 +37,9 @@ DS.moonKill = function (save) {
   if (!DS.isBlood(save)) return null;
   DS.moonFix(save);
   var M = DS.MOON, n = DS.nightNo(save), m = save.moon;
-  if (!m || m.n !== n) m = save.moon = { n: n, k: 0, r: 0, best: m ? m.best : 0, tk: m ? m.tk : 0 };
+  if (!m || m.n !== n) m = save.moon = { n: n, k: 0, r: 0, best: m ? m.best : 0, tk: m ? m.tk : 0, w: 0, wolves: m ? m.wolves : 0 };
   m.k++; if (m.k > m.best) m.best = m.k;
-  var out = { k: m.k, step: -1, gold: 0, prot: 0, tk: 0 };
+  var out = { k: m.k, step: -1, gold: 0, prot: 0, tk: 0, wolf: !m.w && m.k >= M.wolf.at };      // wolf: 늑대를 부를 때다 (화면이 불러내고 m.w 를 적는다)
   for (var i = 0; i < M.steps.length; i++) if (m.k >= M.steps[i] && !(m.r & (1 << i))) {
     m.r |= 1 << i; out.step = i;
     var g = DS.moonGold(save, i); if (g) { save.gold = (+save.gold || 0) + g; out.gold += g; }
@@ -46,6 +49,34 @@ DS.moonKill = function (save) {
     }
   }
   return out;
+};
+function curve(a, x) {
+  if (typeof a === 'number') return a;
+  if (x <= a[0][0]) return a[0][1];
+  for (var i = 1; i < a.length; i++) if (x <= a[i][0]) return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * (x - a[i - 1][0]) / (a[i][0] - a[i - 1][0]);
+  return a[a.length - 1][1];
+}
+// 달 먹는 늑대: 부대보다 조금 높은 레벨의 어미늑대 보스 (순수)
+DS.moonWolfSpec = function (save, zone, x, y) {
+  var W = DS.MOON.wolf, pl = Math.max(1, DS.partyL(save)), L = pl + W.L, F = DS.FIELD_EN || {};
+  // 들판의 기본 세기를 받되, 지도 밖의 큰 배율(zx)은 체력에 네제곱근만 받는다 (부대 레벨에 이미 맞춘 보스라 그대로 곱하면 잡을 수 없다)
+  var X = F.zx && F.zx[zone], o = { boss: 'shewolf', x: x, y: y, grp: 'mw', zone: zone, diff: F.diff || 1, hm: (F.hm || 1) * (X ? Math.pow(X.hm, 0.25) : 1), am: F.am || 1 };
+  var u = DS.enemySpec('wolf', L, o);
+  if (!u) return null;
+  var hk = curve(W.hp, pl), ak = curve(W.atk, pl);
+  u.name = '달 먹는 늑대'; u.title = '붉은 달의 사냥꾼'; u.moonWolf = 1; u.night = 1;
+  u.hp = u.mhp = Math.round(u.mhp * hk); u.atk = Math.round(u.atk * ak); if (u.mag) u.mag = Math.round(u.mag * ak);
+  u.exp = Math.round((u.exp || 0) * W.exp); u.gold = Math.round((u.gold || 0) * W.gold);
+  return u;
+};
+// 늑대를 잡았다 (순수): 유니크 장비 하나와 잡은 수. 돌려주는 것: { drops, n }
+DS.moonWolfKill = function (save, e, rnd) {
+  DS.moonFix(save);
+  var m = save.moon || (save.moon = { n: DS.nightNo(save), k: 0, r: 0, best: 0, tk: 0, w: 0, wolves: 0 });
+  m.w = 2; m.wolves = (m.wolves || 0) + 1;
+  var drops = [];
+  if (DS.bountyReward) drops = DS.bountyReward(save, { id: 'mw' + m.n, title: '달 먹는 늑대', L: e.L, z: e.zone || save.zone, r: { grade: DS.MOON.wolf.grade } }, rnd).filter(function (d) { return d && d.kind !== 'bounty'; });
+  return { drops: drops, n: m.wolves };
 };
 var spec0 = DS.fieldSpec;
 if (spec0) DS.fieldSpec = function (type, L, o) {
@@ -65,6 +96,7 @@ if (roll0) DS.rollDrop = function (save, e, rnd) {
     e = c;
   }
   var out = roll0.call(this, save, e, rnd);
+  if (e && e.wolf && save) { var w = DS.moonWolfKill(save, e, rnd || Math.random); out = (out || []).concat(w.drops); if (DS.moonWolfShow) DS.moonWolfShow(w); }
   if (hit && DS.moonShow) DS.moonShow(hit);
   return out;
 };
@@ -111,11 +143,31 @@ function chipDraw(save, on) {
 DS.moonShow = function (hit) {
   var G = DS.G; if (!G || !G.save) return;
   chipSig = '';
+  if (hit.wolf && G.sim && G.sim.mode === 'zone' && !G.scn) wolfDue = G.sim;      // 다음 그림 때 불러낸다 (처치를 세는 도중에 싸움터를 건드리지 않는다)
   if (hit.step < 0) return;
   var bits = []; if (hit.gold) bits.push('골드 +' + U.fmtN(hit.gold)); if (hit.prot) bits.push('강화 보호 부적 +' + hit.prot); if (hit.tk) bits.push('모집권 +1');
   var last = hit.step === DS.MOON.steps.length - 1;
   band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · '), 3000);
   U.A(last ? 'star' : 'rare');
+  if (U.persist) U.persist();
+};
+var wolfDue = null;
+function wolfCome(sim) {
+  var G = DS.G, s = G.save, me = sim.byId[G.sel] || sim.cmds()[0]; if (!me || !s.moon || s.moon.w) return;
+  var spots = [[5, 0], [-5, 0], [0, 5], [0, -5], [4, 3], [-4, 3], [4, -3], [-4, -3]], at = null, i;
+  for (i = 0; i < spots.length && !at; i++) { var x = me.x + spots[i][0], y = me.y + spots[i][1]; if (sim.inb(x, y)) at = sim.freeNear(x, y, 'foot', 2); }
+  if (!at) at = sim.freeNear(me.x, me.y, 'foot', 6);
+  if (!at) return;
+  var u = sim.add(DS.moonWolfSpec(s, G.zone.id, at.x, at.y)); if (!u) return;
+  s.moon.w = 1; u.aggro = true; u.calmT = 0; u.hx = at.x; u.hy = at.y;
+  if (sim.rouse) sim.rouse(u);
+  if (DS.showBoss) DS.showBoss(u);
+  band('born', '붉은 달', '달 먹는 늑대가 나타났다', '쓰러뜨리면 유니크 장비를 떨어뜨린다', 3600); U.A('bossIn');
+  if (U.persist) U.persist();
+}
+DS.moonWolfShow = function (w) {
+  var gear = w.drops.filter(function (d) { return d && d.name; })[0];
+  band('amb', '붉은 달', '달 먹는 늑대를 잡았다', (gear ? gear.name + ' · ' : '') + '늑대 ' + w.n + '마리째', 3600); U.A('star');
   if (U.persist) U.persist();
 };
 function tick(v) {
@@ -129,6 +181,7 @@ function tick(v) {
     var m = s.moon && s.moon.n === lastNo ? s.moon : null;
     if (!G.scn) band('here', '붉은 달', '붉은 달이 졌다', m && m.k ? '사냥 ' + m.k + '마리' + (m.best > m.k ? ' · 최고 ' + m.best : ' · 새 기록') : '이번에는 사냥하지 않았다', 3200);
   }
+  if (wolfDue) { var ws = wolfDue; wolfDue = null; if (ws === G.sim && field) wolfCome(ws); }
   if (on && field && v._moonSim !== G.sim) { v._moonSim = G.sim; stain(G.sim); }      // 들판이 바뀔 때마다 한 번
   else if (on && field && (v._moonT || 0) + 2 < v.time) { v._moonT = v.time; stain(G.sim); }      // 뒤늦게 나온 무리 (2초마다)
   if (!on) v._moonSim = null;
