@@ -15,7 +15,7 @@ module.exports = async function (page, shot, L) {
     const junk = { moon: { n: 'x', k: -5, r: 99, best: 1e9, tk: 'y' } }; DS.moonFix(junk); const arr = { moon: [1] }; DS.moonFix(arr);
     return { steps, one, kept, again, n2: s.moon.n, tk2: (s.tickets || 0) - t0, best: s.moon.best, off: DS.moonKill({ time: 100 }), junk: JSON.stringify(junk.moon), arr: 'moon' in arr }; });
   A(c.steps.map(x => x[0]).join() === '8,16,26' && c.one.gold === c.one.pay[0] + c.one.pay[1] && c.one.tk === 1 && c.one.prot === 1 && c.kept, 'rewards at 8, 16 and 26 kills: ' + c.one.pay.join(' + ') + ' gold, then a charm and (the first time only) a ticket; the record survives a save');
-  A(c.again === 0 && c.n2 === 8 && c.tk2 === 1 && c.best === 30 && c.off === null && c.junk === '{"n":0,"k":0,"r":0,"best":0,"tk":1}' && !c.arr, 'the next red moon starts a new count without a second ticket; nothing counts outside a red moon; junk records are repaired');
+  A(c.again === 0 && c.n2 === 8 && c.tk2 === 1 && c.best === 30 && c.off === null && c.junk === '{"n":0,"k":0,"r":0,"best":0,"tk":1,"w":0,"wolves":0}' && !c.arr, 'the next red moon starts a new count without a second ticket; nothing counts outside a red moon; junk records are repaired');
   // ③ 붉은 달 무리: 공격 +30%, 골드 2배, 체력은 같다
   c = await ev(() => { const mk = t => DS.fieldSpec('goblin', 30, { zone: 'dawn', save: { time: t } }), d = mk(100), b = mk(3 * 180 + 45), fb = DS.fieldSpec('goblin', 30, { zone: 'dawn', save: { time: 3 * 180 + 45 }, grp: 'fb1' });
     return { atk: [d.atk, b.atk], gold: [d.gold, b.gold], hp: d.mhp === b.mhp, mark: [b.blood, b.night, fb.blood], M: DS.MOON }; });

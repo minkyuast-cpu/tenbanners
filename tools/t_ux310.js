@@ -87,7 +87,7 @@ module.exports = async function (page, shot, L) {
   A(/세 번째 판이 열렸다/.test(c.t) && /마을/.test(c.t) && /전투/.test(c.t) && /첫 화면/.test(c.t) && /모집권 30장/.test(c.t) && /전설 영웅 모집권 3장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'welcome text: 「' + c.t.slice(0, 120) + '」');
   await page.click('[data-w3go="1"]'); await sleep(1500);
   c = await ev(() => ({ run: !!DS.G.running, w3: !!document.querySelector('.w3'), notes: !!document.querySelector('.ov .notes, .ov.notes'), pm: (DS.G.save.pmail || []).map(function (m) { return m.id; }).join(), meta: DS.Save.meta(), ver: DS.VERSION }));
-  A(c.run && !c.w3 && c.pm === 'v3open' && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; the gift mail is waiting ' + JSON.stringify(c));
+  A(c.run && !c.w3 && c.pm === 'v3open,parody5110' && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; the gift mail is waiting ' + JSON.stringify(c));
 
   // ── 맞이 선물: 영웅 모집권 30장 + 전설 영웅 모집권 3장 ──
   await L.closeAll(page);
@@ -95,8 +95,9 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.quiet = false; DS.ui.closeAll(); DS.showGiftMail(null); }); await sleep(900); await shot('gift_mail');
   const txt = await ev(() => { var o = document.querySelector('.ov.gmov'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
   await ev(() => document.querySelector('.ov.gmov [data-gmtake]').click()); await sleep(400);
-  const c2 = await ev(() => ({ tk: DS.G.save.tickets || 0, ltk: DS.G.save.ltk || 0, btn: document.querySelector('.ov.gmov [data-gmtake]').textContent, got: (DS.G.save.gotMail || []).indexOf('v3open') >= 0, pm: !!DS.G.save.pmail }));
+  const c2 = await ev(() => ({ tk: DS.G.save.tickets || 0, ltk: DS.G.save.ltk || 0, btn: document.querySelector('.ov.gmov [data-gmtake]').textContent, got: (DS.G.save.gotMail || []).indexOf('v3open') >= 0, pm: (DS.G.save.pmail || []).some(function (m) { return m.id !== 'parody5110'; }) }));      // 5.11.0: 패러디 영웅 우편은 따로 남아 있다
   A(/3판 맞이 선물/.test(txt) && /×30/.test(txt) && /×3/.test(txt) && !bad(txt) && c2.tk === c.tk + 30 && c2.ltk === c.ltk + 3 && c2.got && !c2.pm && /30장/.test(c2.btn) && /3장/.test(c2.btn), 'the welcome gift gives 30 tickets and 3 legend tickets once (' + c.tk + ' → ' + c2.tk + ', ' + c.ltk + ' → ' + c2.ltk + '): 「' + c2.btn + '」');
+  await ev(() => { var s = DS.G.save; if (s.pmail) { (s.gotMail = s.gotMail || []).push('parody5110'); delete s.pmail; } DS.ui.closeAll(); DS.ui.persist(); });      // 5.11.0: 이어서 뜨는 패러디 영웅 우편은 이 시험의 일이 아니다
   await sleep(1500); await L.closeAll(page);
   c = await ev(() => { var t = JSON.parse(localStorage.getItem(DS.Save.KEY)); t.pmail = [{ id: 'v3open', tk: 9999, ltk: 9999 }]; t.gotMail = (t.gotMail || []).filter(function (x) { return x !== 'v3open'; }); t.tickets = 0; t.ltk = 0; var s = DS.Save.read(JSON.stringify(t)); DS.giftTake(s, 'v3open'); var again = DS.giftMail(s); return { tk: s.tickets, ltk: s.ltk, again: again }; });
   A(c.tk === 30 && c.ltk === 3 && !c.again, 'a forged amount still pays the code amount, never twice ' + JSON.stringify(c));

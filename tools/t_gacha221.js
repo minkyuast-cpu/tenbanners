@@ -41,7 +41,7 @@ module.exports = async function (page, shot, L) {
     var before = o.wtk || 0; o.pmail[0].wtk = 999; DS.giftTake(o, 'wi2210'); var again = DS.giftMail(o);
     return { fresh: fresh, old: old, before: before, after: o.wtk, again: again, got: o.gotMail.indexOf('wi2210') >= 0 };
   });
-  A(c.fresh && c.old === 'wi2210' && c.before === 0 && c.after === 1 && !c.again && c.got, 'the 위인 모집권 mail reaches new and old saves, gives exactly 1 on 받기 (forged count ignored), never twice ' + JSON.stringify(c));
+  A(c.fresh && c.old === 'wi2210,parody5110' && c.before === 0 && c.after === 1 && !c.again && c.got, 'the 위인 모집권 mail reaches new and old saves, gives exactly 1 on 받기 (forged count ignored), never twice ' + JSON.stringify(c));
   // 우편 창 (화면)
   await L.edit(page, function () { s.pmail = [{ id: 'wi2210', t: '', b: '', wtk: 1 }]; s.gotMail = (s.gotMail || []).filter(function (x) { return x !== 'wi2210'; }); delete s.wtk; });
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = false; DS.showGiftMail(null); }); await sleep(900);
