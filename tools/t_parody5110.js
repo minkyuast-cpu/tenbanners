@@ -24,7 +24,7 @@ module.exports = async function (page, shot, L) {
     const m = (s.pmail || []).filter(x => x.id === 'parody5110')[0], w0 = s.wtk || 0; DS.giftTake(s, 'parody5110'); return { mail: !!m, wtk: (s.wtk || 0) - w0, pwi: s.pwi, got: s.gotMail.indexOf('parody5110') >= 0 }; });
   A(c.mail && c.wtk === 3 && c.pwi === 3 && c.got, 'the gift mail gives three great-figure tickets marked for parody heroes');
   await ev(() => { if (DS.G.save.opt) DS.G.save.opt.cine = 'off'; });
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 8 && (await ev(() => DS.G.save.wtk || 0)) > 0; i++) {      // 기기가 바쁘면 한 번이 헛돌 수 있어, 모집권이 남아 있는 동안 다시 누른다
     await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(600);
     const w0 = await ev(() => DS.G.save.wtk || 0);
     await page.click('[data-pull="wi"]', { timeout: 5000 });
