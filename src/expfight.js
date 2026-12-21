@@ -22,14 +22,20 @@ F.create = function (save, seed) {
   return { seed: seed >>> 0, round: 1, flags: 0, boons: [], party: party, reserve: reserve, L: DS.partyL(s), state: 'ready' };
 };
 F.preview = function (run, hard) {
-  var boss = run.round === waves.length, key = waves[run.round - 1][0];
-  var enemy = (boss ? DS.BOSSES : DS.ENEMIES)[key];
+  // 길을 고를 때 본 순서대로 세운다. 마지막 고개 맨 앞에만 우두머리가 선다.
+  var row = waves[run.round - 1], lineup = [], count = run.party.length + (hard ? 1 : 0);
+  for (var j = 0; j < count; j++) {
+    var key = row[j ? 1 + (j - 1) % 2 : 0], boss = run.round === waves.length && j === 0;
+    var e = (boss ? DS.BOSSES : DS.ENEMIES)[key];
+    lineup.push({ key: key, boss: boss, name: e.name, sprite: e.sprite, pal: e.pal });
+  }
+  var enemy = lineup[0];
   return { name: enemy.name, sprite: enemy.sprite, pal: enemy.pal, L: run.L,
-    count: run.party.length + (hard ? 1 : 0), flags: hard ? 2 : 1 };
+    count: count, lineup: lineup, attack: hard ? 1.1 : 1, flags: hard ? 2 : 1 };
 };
 F.start = function (run, hard) {
   if (!run || run.state !== 'ready') return null;
-  var p = F.preview(run, hard), i = run.round - 1, row = waves[i], boss = i === waves.length - 1;
+  var p = F.preview(run, hard);
   // 봇 inf 1, mag 2의 1·3·8·12·16·20·25·30판 앞 부대로 씨앗 1~8을 돌려 보았다.
   // 누구든 체력이 절반 밑이면 치료, 아니면 공격을 골랐을 때 다섯 판 통과는 큰길 123/128, 험한 길 77/128.
   var scale = 1 + (p.L - 1) * 0.056;
@@ -43,10 +49,10 @@ F.start = function (run, hard) {
   });
   sim.leader = sim.cmds()[0].id;
   for (var j = 0; j < p.count; j++) {
-    var main = boss && !j;
-    var e = DS.enemySpec(j ? row[1 + (j - 1) % 2] : row[0], p.L, {
-      x: j < 9 ? 7 : 8, y: y(j), grp: 'exp', boss: main ? row[0] : null, small: true, expMul: 0,
-      hm: (main ? 0.83 : 1.42) * scale, am: (main ? 1.5 : 1.85) * (hard ? 1.1 : 1) * Math.pow(scale, 0.28)
+    var unit = p.lineup[j], main = unit.boss;
+    var e = DS.enemySpec(unit.key, p.L, {
+      x: j < 9 ? 7 : 8, y: y(j), grp: 'exp', boss: main ? unit.key : null, small: true, expMul: 0,
+      hm: (main ? 0.83 : 1.42) * scale, am: (main ? 1.5 : 1.85) * p.attack * Math.pow(scale, 0.28)
     });
     sim.add(e).aggro = true;
   }
@@ -71,14 +77,26 @@ F.finish = function (run, sim) {
   run.state = sim.result === 'win' && run.round < waves.length ? 'camp' : 'done';
   return sim.result;
 };
+// 야영을 미리 볼 때와 고른 뒤에 같은 순서로 한 명만 일으킨다.
+F.restPlan = function (run) {
+  var plan = { hp: [], gain: 0, revive: -1 };
+  run.party.forEach(function (u,i) {
+    var hp = u.hp;
+    if (hp || plan.revive < 0) {
+      if (!hp) plan.revive = i;
+      hp = Math.min(u.mhp, hp + Math.ceil(u.mhp / 2));
+    }
+    plan.hp.push(hp);
+    plan.gain += hp - u.hp;
+  });
+  return plan;
+};
 F.boon = function (run, id) {
   if (run.state !== 'camp' || ['atk', 'def', 'heal'].indexOf(id) < 0) return false;
-  var revive = true;
-  run.party.forEach(function (u) {
-    if (id === 'heal') {
-      if (!u.hp && !revive) return;
-      if (!u.hp) revive = false;
-      u.hp = Math.min(u.mhp, u.hp + Math.ceil(u.mhp / 2));
+  var rest = id === 'heal' && F.restPlan(run);
+  run.party.forEach(function (u,i) {
+    if (rest) {
+      u.hp = rest.hp[i];
     } else {
       (id === 'atk' ? ['atk', 'mag'] : ['def', 'res']).forEach(function (k) { u[k] = Math.round(u[k] * 1.2); });
     }
