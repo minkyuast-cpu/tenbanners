@@ -8755,6 +8755,16 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
   .wayplaces { margin-bottom:0; }
   .wayplaces + .fmap { padding-top:4px; }
 }
+
+/* 5.8.0 붉은 달 (nighthunt.js): 위쪽 가운데의 딱지. 뜬 동안만 보인다 */
+#moonchip { position: absolute; right: var(--gut-r, 8px); top: calc(var(--top-h, 120px) + 92px); z-index: 6;      /* 작은 지도 바로 아래. 좁은 화면에서 우편 단추와 겹치지 않는다 */
+  display: flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 13px; white-space: nowrap; pointer-events: none;
+  font: 600 12px/16px var(--f-ui); color: #ffe9ec; background: rgba(58, 7, 20, .88); border: 1px solid #ff5d73; box-shadow: 0 0 12px rgba(255, 60, 90, .35); }
+#moonchip[hidden] { display: none; }
+#moonchip.town { top: calc(var(--top-h, 120px) + 8px); }
+#moonchip i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b57; box-shadow: 0 0 7px #ff3b57; }
+#moonchip b { font-weight: 800; color: #ff9aa9; }
+#moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -9951,10 +9961,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.7.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.7.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.8.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.8.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.8.0', date: '2026-12-21', tag: '새로', title: '붉은 달',
+    lead: '가끔 붉은 달이 뜹니다. 그 밤의 들판은 훨씬 사납고, 잡은 만큼 상을 받습니다.',
+    items: [
+      ['새로', '붉은 달이 뜨면 화면이 붉게 물들고 큰 알림이 뜹니다. 놀이 시간 9분쯤에 처음 뜨고, 그 뒤로 15분마다 뜹니다. 한 번에 1분 남짓입니다.'],
+      ['새로', '붉은 달이 뜬 동안 들판의 무리는 「붉은 달 1단 Lv2」처럼 붉은 이름표를 답니다. 공격이 30% 세고, 골드를 2배로 주고, 장비와 소모품도 훨씬 자주 떨어집니다. 이미 나와 있던 무리도 함께 물듭니다.'],
+      ['새로', '뜬 동안 잡은 수를 셉니다. 8마리와 16마리에서 골드를 받고, 26마리에서 강화 보호 부적을 받습니다. 26마리를 처음 해냈을 때는 영웅 모집권도 한 장 받습니다. 달이 뜰 때마다 다시 처음부터 셉니다.'],
+      ['새로', '작은 지도 아래의 붉은 딱지에 잡은 수와 남은 시간이 보입니다. 달이 지면 몇 마리를 잡았는지, 내 최고 기록을 넘었는지 알려 줍니다.'],
+      ['안내', '보스, 정예 무리, 숙적, 금빛 무리는 물들지 않습니다. 시나리오와 갱도 안에서는 붉은 달이 떠도 아무 일이 없습니다. 달이 진 뒤에도 물든 무리는 그대로 세고 그대로 더 주지만, 잡은 수에는 들어가지 않습니다.'],
+      ['안내', '10단 부대로 지도 밖 설원에서 재 보니 이기는 판 수는 같고, 한 판에 쓰러지는 사람이 1.3명에서 2.1명으로 늘었습니다. 위험한 밤입니다.']
+    ] },
   { ver: '5.7.0', date: '2026-12-21', tag: '새로', title: '밤 사냥',
     lead: '밤의 들판이 달라졌습니다. 밤에 나온 무리는 더 아프게 때리지만 골드와 장비를 더 줍니다.',
     items: [
@@ -19968,6 +19988,7 @@ DS.fixSave = function (s) {
   if (DS.winsFix) DS.winsFix(s);      // 4.3.0 연승 (wins.js)
   if (DS.starsFix && (s.stars != null || s.starPaid != null)) DS.starsFix(s);      // 4.2.0 별 모으기 (stars.js): 깨진 칸은 걷는다. 옛 저장은 칸이 없다 (깬 판은 읽을 때 별 하나로 센다)
   if (DS.r26Fix) DS.r26Fix(s, was26);      // 2.6.0: 떠난 이의 장비 수(P.d.gb) · 넘기고 떠난 표시(P.d.nk) · 맹주 자리에 앉은 때(P.sat). 옛 저장은 없음 — 소급하지 않는다 (handover.js)
+  if (DS.moonFix) DS.moonFix(s);      // 5.8.0 붉은 달(save.moon): 그 달의 번호 · 잡은 수 · 받은 상 · 최고 기록 (nighthunt.js)
   if (DS.expFix) DS.expFix(s);      // 5.4.0 다섯 고개(save.exp5): 날짜 · 그날 최고 깃발 · 얻은 문양 (expedition.js)
   if (DS.msnFix) DS.msnFix(s);      // 2.5.0 선대의 훈수(save.msn): 이번 대의 열쇠 · 보상 받은 판 · 들어간 수 (mission.js)
   if (DS.chFix) DS.chFix(s);      // 2.5.0 판의 선택지(save.chs): 이번 대에 고른 것 (choice.js)
@@ -20832,7 +20853,7 @@ P.kill = function (v, by) {
   }
   if (v.side === 'enemy') {
     if (v.gold && by && by.side === 'ally' && by.fx && by.fx.goldUp && !by.dead) this.gfx(by, 'goldUp', null, v.id);      // 장사꾼의 저울추
-    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.night) re.night = 1; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
+    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.night) re.night = 1; if (v.blood) re.blood = 1; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
     if (v.split && !this.result && !v.boomed) this.splitOf(v);      // 2.3.0: 쓰러지며 갈라진다 (갈라진 것은 다시 갈라지지 않는다)
     var g = this.groups.filter(function (g) { return g.id === v.grp; })[0];
     if (g && g.alive > 0 && !v.summoned) { g.alive--; if (!g.alive) { g.deadAt = this.t; if (this.mode === 'zone') this.emit({ t: 'pack', gid: g.id, L: g.L, x: g.x, y: g.y, re: g.re || 0 }); } }      // 2.14.0: 무리 하나를 다 쓰러뜨렸다 (원정 · 소탕 — play.js)
@@ -31991,7 +32012,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     v = this.vu[id]; u = v.u;
     if (u.side !== 'enemy' || u.grp == null || (u.aggro && !u.gp) || u.dead || v.dying >= 0) continue;      // 금빛 무리는 싸우는 중에도 꼬리표를 단다
     a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0, gp: 0 };
-    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1; if (u.night) a.night = 1;
+    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1; if (u.night) a.night = 1; if (u.blood) a.blood = 1;
   }
   g.font = cvFont(10);
   for (id in P) {
@@ -31999,6 +32020,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     if (s.x < 24 || s.x > W - 24 || s.y < top || s.y + 8 * k + 8 > bot) continue;
     var t = packTxt[a.L] || (packTxt[a.L] = DS.tierOfL(a.L) + '단 Lv' + DS.lvOfL(a.L));
     if (a.gp) t = '금빛 무리 ' + t;
+    else if (a.blood) t = '붉은 달 ' + t;      // 5.8.0
     else if (a.night) t = '밤 ' + t;      // 5.7.0 밤 사냥: 밤에 나온 무리 (더 아프고 더 준다)
     // 장소 표지 · 이름표 · 먼저 놓인 꼬리표와 겹치면 한 줄씩 내린다 (세 줄을 내려도 겹치면 이번에는 그리지 않는다)
     var tw = g.measureText(t).width, ty = s.y + 8 * k + 8, hit = false, n;
@@ -32008,7 +32030,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
       ty += 12;
     }
     if (hit || ty > bot + 6) continue;
-    label(g, t, s.x, ty, a.gp ? '#ffd84a' : DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10); boxes.push(s.x, ty, tw);
+    label(g, t, s.x, ty, a.gp ? '#ffd84a' : a.blood ? '#ff6b7d' : DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10); boxes.push(s.x, ty, tw);
   }
   var gd = this.guide, put = arrow ? [arrow.x, arrow.y] : [], q, m;
   for (i = 0; i < this.pois.length; i++) {
@@ -73051,27 +73073,140 @@ DS.isNight = function (save) {
   if (!(t >= 0) || !isFinite(t)) return false;
   return Math.sin((t % N.day) * Math.PI / (N.day / 2)) > N.from;
 };
+// ── 5.8.0 붉은 달: 몇 밤에 한 번 붉은 달이 뜬다. 그 밤의 무리는 훨씬 사납고 훨씬 많이 준다. 뜬 동안 잡은 수만큼 상을 받는다 ──
+//   저장: save.moon = { n: 그 달이 뜬 밤의 번호, k: 그 달에 잡은 수, r: 받은 상(비트), best: 한 달에 가장 많이 잡은 수, tk: 처음 끝까지 해낸 모집권을 받았다 }
+//   밤의 번호 = 놀이 시간을 하루(180초)로 나눈 몫. first 번째 밤부터 every 밤마다 뜬다 (9분쯤 뒤 처음, 그 뒤로 15분마다)
+DS.MOON = { first: 3, every: 5, am: 1.3, gold: 2, drop: 2, steps: [8, 16, 26], gold0: [200, 40], pay: [1, 2.5, 0] };
+DS.nightNo = function (save) { var t = save && +save.time; return t >= 0 && isFinite(t) ? Math.floor(t / DS.NIGHT.day) : -1; };
+DS.isBlood = function (save) {
+  var M = DS.MOON, n = DS.nightNo(save);
+  return n >= M.first && (n - M.first) % M.every === 0 && DS.isNight(save);
+};
+DS.moonFix = function (s) {
+  if (!s || typeof s !== 'object') return s;
+  var m = s.moon; if (m == null) return s;
+  if (typeof m !== 'object' || Array.isArray(m)) { delete s.moon; return s; }
+  var i = function (v, hi) { v = Math.round(+v || 0); return v >= 0 && v <= hi ? v : 0; };
+  s.moon = { n: i(m.n, 1e7), k: i(m.k, 9999), r: i(m.r, 7), best: i(m.best, 9999), tk: m.tk ? 1 : 0 };
+  return s;
+};
+DS.moonGold = function (save, step) { var M = DS.MOON; return Math.round((M.gold0[0] + M.gold0[1] * Math.max(1, DS.partyL(save))) * (M.pay[step] || 0)); };
+// 붉은 달 무리 하나를 잡았다 (순수). 돌려주는 것: null 또는 { k, step: 새로 넘은 단계(0부터) 또는 -1, gold, prot, tk }
+DS.moonKill = function (save) {
+  if (!DS.isBlood(save)) return null;
+  DS.moonFix(save);
+  var M = DS.MOON, n = DS.nightNo(save), m = save.moon;
+  if (!m || m.n !== n) m = save.moon = { n: n, k: 0, r: 0, best: m ? m.best : 0, tk: m ? m.tk : 0 };
+  m.k++; if (m.k > m.best) m.best = m.k;
+  var out = { k: m.k, step: -1, gold: 0, prot: 0, tk: 0 };
+  for (var i = 0; i < M.steps.length; i++) if (m.k >= M.steps[i] && !(m.r & (1 << i))) {
+    m.r |= 1 << i; out.step = i;
+    var g = DS.moonGold(save, i); if (g) { save.gold = (+save.gold || 0) + g; out.gold += g; }
+    if (i === M.steps.length - 1) {
+      if (DS.giveItem) out.prot += DS.giveItem(save, 'prot', 1) || 0;
+      if (!m.tk) { m.tk = 1; save.tickets = (+save.tickets || 0) + 1; out.tk = 1; }
+    }
+  }
+  return out;
+};
 var spec0 = DS.fieldSpec;
 if (spec0) DS.fieldSpec = function (type, L, o) {
-  var N = DS.NIGHT, night = o && o.save && !o.boss && !/^(nm|fb)/.test(String(o.grp)) && DS.isNight(o.save);
-  if (night) o.am = (o.am || 1) * N.am;
+  var N = DS.NIGHT, M = DS.MOON, night = o && o.save && !o.boss && !/^(nm|fb)/.test(String(o.grp)) && DS.isNight(o.save), blood = night && DS.isBlood(o.save);
+  if (night) o.am = (o.am || 1) * (blood ? M.am : N.am);
   var u = spec0.call(this, type, L, o);
-  if (night && u) { u.night = 1; if (u.gold > 0) u.gold = Math.max(1, Math.round(u.gold * N.gold)); }
+  if (night && u) { u.night = 1; if (blood) u.blood = 1; if (u.gold > 0) u.gold = Math.max(1, Math.round(u.gold * (blood ? M.gold : N.gold))); }
   return u;
 };
 // 전리품: 밤 무리의 처치에는 떨어질 확률을 곱한다 (싸움 엔진이 처치 소식에 night 를 실어 준다)
 var roll0 = DS.rollDrop;
 if (roll0) DS.rollDrop = function (save, e, rnd) {
-  if (e && e.night && !e.boss) { var c = {}; for (var k in e) c[k] = e[k]; c.dk = (e.dk > 0 ? e.dk : 1) * DS.NIGHT.drop; e = c; }
-  return roll0.call(this, save, e, rnd);
+  var hit = null;
+  if (e && e.night && !e.boss) {
+    var c = {}; for (var k in e) c[k] = e[k]; c.dk = (e.dk > 0 ? e.dk : 1) * (e.blood ? DS.MOON.drop : DS.NIGHT.drop);
+    if (e.blood && save && !e.sum) hit = DS.moonKill(save);
+    e = c;
+  }
+  var out = roll0.call(this, save, e, rnd);
+  if (hit && DS.moonShow) DS.moonShow(hit);
+  return out;
 };
 // ── 화면 (브라우저에서만): 밤에 들판에 처음 들어서면 한 번 알려 준다 ──
 if (typeof document === 'undefined' || !DS.ui) return;
+var U = DS.ui;
 DS.nightHello = function (z) {
   var G = DS.G, s = G && G.save;
-  if (!s || !z || z.town || !DS.isNight(s) || (s.seen && s.seen.night)) return;
+  if (!s || !z || z.town || !DS.isNight(s) || DS.isBlood(s) || (s.seen && s.seen.night)) return;
   (s.seen = s.seen || {}).night = 1;
-  setTimeout(function () { if (DS.G.zone === z && !DS.G.scn) DS.ui.toast('밤이다. 밤에 나온 무리는 더 아프지만 골드와 장비를 더 준다', 4200); }, 1600);
+  setTimeout(function () { if (DS.G.zone === z && !DS.G.scn) U.toast('밤이다. 밤에 나온 무리는 더 아프지만 골드와 장비를 더 준다', 4200); }, 1600);
+};
+// 들판에 이미 나와 있던 무리도 붉은 달에 물든다 (보스, 정예, 숙적, 금빛 무리는 그대로)
+function stain(sim) {
+  var N = DS.NIGHT, M = DS.MOON, n = 0;
+  sim.units.forEach(function (u) {
+    if (u.side !== 'enemy' || u.dead || u.blood || u.grp == null || u.role === 'boss' || u.boss || u.summoned || u.elite != null || u.eliteCrew != null || u.nmk || u.gp || /^(nm|fb)/.test(String(u.grp))) return;
+    var k = M.am / (u.night ? N.am : 1), gk = M.gold / (u.night ? N.gold : 1);
+    u.atk = Math.round(u.atk * k); if (u.mag) u.mag = Math.round(u.mag * k);
+    if (u.gold > 0) u.gold = Math.max(1, Math.round(u.gold * gk));
+    u.night = 1; u.blood = 1; n++;
+  });
+  return n;
+}
+DS.moonStain = stain;
+var state = 0, lastNo = -1, chip = null, chipSig = '';
+function band(kind, eye, title, sub, ms) { if (DS.nemBan) DS.nemBan(kind, eye, title, sub, ms); else U.toast(title + '. ' + sub, ms); }
+function left(save) {      // 붉은 달이 질 때까지 남은 초
+  var N = DS.NIGHT, t = save.time % N.day, end = (Math.PI - Math.asin(N.from)) * (N.day / 2) / Math.PI;
+  return Math.max(0, Math.ceil(end - t));
+}
+function chipDraw(save, on) {
+  var host = document.getElementById('s-game'); if (!host) return;
+  if (!chip) { chip = document.createElement('div'); chip.id = 'moonchip'; chip.hidden = true; chip.setAttribute('aria-live', 'off'); host.appendChild(chip); }
+  if (!on) { if (!chip.hidden) { chip.hidden = true; chipSig = ''; } return; }
+  var M = DS.MOON, m = save.moon && save.moon.n === DS.nightNo(save) ? save.moon : { k: 0, r: 0 }, next = -1, i, sec = left(save);
+  for (i = 0; i < M.steps.length; i++) if (!(m.r & (1 << i))) { next = i; break; }
+  var sig = m.k + '/' + next + '/' + sec;
+  if (sig === chipSig && !chip.hidden) return;
+  chipSig = sig; chip.hidden = false; chip.classList.toggle('town', !!(DS.G.zone && DS.G.zone.town));      // 마을에는 작은 지도가 없다
+  chip.innerHTML = '<i aria-hidden="true"></i><b>붉은 달</b><span>사냥 ' + m.k + (next >= 0 ? ' / ' + M.steps[next] : '') + '</span><em>' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + '</em>';
+}
+// 단계를 넘을 때마다 크게 알린다. 그 사이의 처치는 위쪽 딱지의 숫자만 오른다.
+DS.moonShow = function (hit) {
+  var G = DS.G; if (!G || !G.save) return;
+  chipSig = '';
+  if (hit.step < 0) return;
+  var bits = []; if (hit.gold) bits.push('골드 +' + U.fmtN(hit.gold)); if (hit.prot) bits.push('강화 보호 부적 +' + hit.prot); if (hit.tk) bits.push('모집권 +1');
+  var last = hit.step === DS.MOON.steps.length - 1;
+  band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · '), 3000);
+  U.A(last ? 'star' : 'rare');
+  if (U.persist) U.persist();
+};
+function tick(v) {
+  var G = DS.G, s = G && G.save; if (!s || !G.sim || G.ending) return;
+  var on = DS.isBlood(s), no = DS.nightNo(s), field = G.sim.mode === 'zone' && !G.scn && G.zone && !G.zone.town;
+  if (on && (state !== 1 || lastNo !== no)) {
+    state = 1; lastNo = no;
+    if (!G.scn) { band('amb', '붉은 달', '붉은 달이 떴다', field ? '무리가 사나워진다. 잡은 만큼 상을 받는다' : '들판의 무리가 사나워진다. 나가면 사냥이 시작된다', 3800); U.A('bossIn'); }
+  } else if (!on && state === 1) {
+    state = 0;
+    var m = s.moon && s.moon.n === lastNo ? s.moon : null;
+    if (!G.scn) band('here', '붉은 달', '붉은 달이 졌다', m && m.k ? '사냥 ' + m.k + '마리' + (m.best > m.k ? ' · 최고 ' + m.best : ' · 새 기록') : '이번에는 사냥하지 않았다', 3200);
+  }
+  if (on && field && v._moonSim !== G.sim) { v._moonSim = G.sim; stain(G.sim); }      // 들판이 바뀔 때마다 한 번
+  else if (on && field && (v._moonT || 0) + 2 < v.time) { v._moonT = v.time; stain(G.sim); }      // 뒤늦게 나온 무리 (2초마다)
+  if (!on) v._moonSim = null;
+  chipDraw(s, on && !G.scn);
+}
+var V = DS.View && DS.View.prototype, amb0 = V && V.drawAmbient;
+if (V) V.drawAmbient = function (g, dt) {
+  var r = amb0.apply(this, arguments), G = DS.G;
+  if (!G || this !== G.view) return r;
+  try { tick(this); } catch (x) { if (DS.DEBUG) throw x; }
+  // 붉은 달빛: 마을과 들판의 밤을 붉게 물들인다 (한 겹. 그림을 줄인 기기에서도 같다)
+  if (state === 1 && !G.scn && this.sim && (this.sim.mode === 'zone' || this.sim.mode === 'town') && this.cam) {
+    g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.17; g.fillStyle = '#d3122e';
+    g.fillRect(this.cam.x, this.cam.y, this.W / this.k, this.H / this.k); g.restore();
+  }
+  return r;
 };
 })();
 
