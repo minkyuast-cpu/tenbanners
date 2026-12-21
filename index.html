@@ -9951,10 +9951,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.6.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.6.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.7.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.7.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.7.0', date: '2026-12-21', tag: '새로', title: '밤 사냥',
+    lead: '밤의 들판이 달라졌습니다. 밤에 나온 무리는 더 아프게 때리지만 골드와 장비를 더 줍니다.',
+    items: [
+      ['새로', '밤에 들판에 나온 무리는 「밤 1단 Lv2」처럼 이름표 앞에 「밤」이 붙습니다. 공격이 15% 세고, 골드를 30% 더 주고, 장비와 소모품이 더 자주 떨어집니다. 체력은 같습니다.'],
+      ['안내', '밤인지는 무리가 나온 때로 정해집니다. 밤에 나온 무리는 날이 밝아도 그대로이고, 낮에 나온 무리는 밤이 와도 그대로입니다. 밤은 놀이 시간 3분 가운데 1분 남짓입니다.'],
+      ['안내', '들판의 무리만 바뀝니다. 시나리오, 갱도, 필드 보스, 숙적, 다섯 고개는 그대로입니다. 밤의 들판에 처음 들어서면 한 번 알려 줍니다.'],
+      ['안내', '10단 부대로 지도 밖 설원에서 재 보니 이기는 판 수는 같고, 한 판에 쓰러지는 사람이 1.3명에서 1.6명으로 늘었습니다.']
+    ] },
   { ver: '5.6.0', date: '2026-12-21', tag: '새로', title: '살아 있는 들판',
     lead: '해밀과 들판에 낮과 밤이 오고, 동물과 마을 사람이 다닙니다. 지도에서 가까운 곳을 눌러 걸어갈 수 있습니다.',
     items: [
@@ -20824,7 +20832,7 @@ P.kill = function (v, by) {
   }
   if (v.side === 'enemy') {
     if (v.gold && by && by.side === 'ally' && by.fx && by.fx.goldUp && !by.dead) this.gfx(by, 'goldUp', null, v.id);      // 장사꾼의 저울추
-    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
+    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.night) re.night = 1; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
     if (v.split && !this.result && !v.boomed) this.splitOf(v);      // 2.3.0: 쓰러지며 갈라진다 (갈라진 것은 다시 갈라지지 않는다)
     var g = this.groups.filter(function (g) { return g.id === v.grp; })[0];
     if (g && g.alive > 0 && !v.summoned) { g.alive--; if (!g.alive) { g.deadAt = this.t; if (this.mode === 'zone') this.emit({ t: 'pack', gid: g.id, L: g.L, x: g.x, y: g.y, re: g.re || 0 }); } }      // 2.14.0: 무리 하나를 다 쓰러뜨렸다 (원정 · 소탕 — play.js)
@@ -31983,7 +31991,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     v = this.vu[id]; u = v.u;
     if (u.side !== 'enemy' || u.grp == null || (u.aggro && !u.gp) || u.dead || v.dying >= 0) continue;      // 금빛 무리는 싸우는 중에도 꼬리표를 단다
     a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0, gp: 0 };
-    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1;
+    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1; if (u.night) a.night = 1;
   }
   g.font = cvFont(10);
   for (id in P) {
@@ -31991,6 +31999,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     if (s.x < 24 || s.x > W - 24 || s.y < top || s.y + 8 * k + 8 > bot) continue;
     var t = packTxt[a.L] || (packTxt[a.L] = DS.tierOfL(a.L) + '단 Lv' + DS.lvOfL(a.L));
     if (a.gp) t = '금빛 무리 ' + t;
+    else if (a.night) t = '밤 ' + t;      // 5.7.0 밤 사냥: 밤에 나온 무리 (더 아프고 더 준다)
     // 장소 표지 · 이름표 · 먼저 놓인 꼬리표와 겹치면 한 줄씩 내린다 (세 줄을 내려도 겹치면 이번에는 그리지 않는다)
     var tw = g.measureText(t).width, ty = s.y + 8 * k + 8, hit = false, n;
     for (n = 0; n < 4; n++) {
@@ -40916,6 +40925,7 @@ function enterZone(id, from, pos) {
     if (DS.standLateGo && DS.standLate && DS.standLate(s)) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0 || document.querySelector('.ov')) { setTimeout(go, 800); return; } DS.standLateGo(s); }, 1400);      // 2.8: 마지막 물결을 치르다 꺼진 판, 그때까지 막은 물결로 끝났다. 결과를 보이고 창을 연다
     if (DS.egLateNote && DS.egCallOpen && DS.egCallOpen(s) && s.eg.call.late && !s.eg.call.seen) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0) { setTimeout(go, 800); return; } DS.egLateNote(s); }, 1600);      // 3.3.0: 3.2.x 의 진행 중 장 — 밀린 새벽 알림 (한 번)
   }
+  if (DS.nightHello) DS.nightHello(z);      // 5.7.0 밤 사냥: 밤의 들판에 처음 들어서면 한 번 알려 준다 (nighthunt.js)
   persist();
 }
 DS.enterZone = enterZone;
@@ -73025,6 +73035,43 @@ V.drawGround = function (g) {
     swift(g,x,y,this._wayDir || 1,t);
   }
   g.restore();
+};
+})();
+
+// 밤 사냥: 낮과 밤(daylight.js)을 본편과 잇는다. 밤에 들판에 나온 무리는 더 아프게 때리고, 골드와 전리품을 더 준다.
+//   밤인지는 놀이 시간(save.time)으로만 정한다. 해가 지는 그림과 같은 식이라 화면의 밤과 어긋나지 않는다 (그림을 꺼 둔 기기에서도 같다).
+//   표시는 무리에 붙는다: 밤에 나온 무리는 날이 밝아도 그대로 세고 그대로 더 준다. 낮에 나온 무리는 밤이 와도 그대로다.
+//   들판의 무리만이다. 시나리오, 갱도, 필드 보스, 숙적, 다섯 고개에는 없다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+DS.NIGHT = { am: 1.15, gold: 1.3, drop: 1.3, day: 180, from: 0.315 };      // from: 해의 높이(daylight.js 의 height)가 이보다 높으면 한밤. 180초 가운데 72초쯤
+DS.isNight = function (save) {
+  var t = save && +save.time, N = DS.NIGHT;
+  if (!(t >= 0) || !isFinite(t)) return false;
+  return Math.sin((t % N.day) * Math.PI / (N.day / 2)) > N.from;
+};
+var spec0 = DS.fieldSpec;
+if (spec0) DS.fieldSpec = function (type, L, o) {
+  var N = DS.NIGHT, night = o && o.save && !o.boss && !/^(nm|fb)/.test(String(o.grp)) && DS.isNight(o.save);
+  if (night) o.am = (o.am || 1) * N.am;
+  var u = spec0.call(this, type, L, o);
+  if (night && u) { u.night = 1; if (u.gold > 0) u.gold = Math.max(1, Math.round(u.gold * N.gold)); }
+  return u;
+};
+// 전리품: 밤 무리의 처치에는 떨어질 확률을 곱한다 (싸움 엔진이 처치 소식에 night 를 실어 준다)
+var roll0 = DS.rollDrop;
+if (roll0) DS.rollDrop = function (save, e, rnd) {
+  if (e && e.night && !e.boss) { var c = {}; for (var k in e) c[k] = e[k]; c.dk = (e.dk > 0 ? e.dk : 1) * DS.NIGHT.drop; e = c; }
+  return roll0.call(this, save, e, rnd);
+};
+// ── 화면 (브라우저에서만): 밤에 들판에 처음 들어서면 한 번 알려 준다 ──
+if (typeof document === 'undefined' || !DS.ui) return;
+DS.nightHello = function (z) {
+  var G = DS.G, s = G && G.save;
+  if (!s || !z || z.town || !DS.isNight(s) || (s.seen && s.seen.night)) return;
+  (s.seen = s.seen || {}).night = 1;
+  setTimeout(function () { if (DS.G.zone === z && !DS.G.scn) DS.ui.toast('밤이다. 밤에 나온 무리는 더 아프지만 골드와 장비를 더 준다', 4200); }, 1600);
 };
 })();
 
