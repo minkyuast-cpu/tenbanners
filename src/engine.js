@@ -1489,6 +1489,15 @@ P.runOrder = function (u) {
       if (v) return this.attack(u, v);
       this.wait(u, 0.2); return true;
     case 'move':
+      // 비키기는 보였던 짧은 길만 따른다. 게이지를 기다리며 위험이 지나가거나 길이 막히면 그만둔다.
+      if (o.evade && o.path && o.path.length) {
+        var danger = this.dz.ally, last = o.path[o.path.length-1];
+        if (!danger[u.y*this.w+u.x] || danger[last] || !this.adj(u,o.path[0])) { u.order = null; return false; }
+        for (var k=0;k<o.path.length;k++) {
+          var j = o.path[k];
+          if (this.occ[j] || !this.pass(u.mt,j%this.w,Math.floor(j/this.w))) { u.order = null; return false; }
+        }
+      }
       // 사용자가 찍은 이동은 무엇보다 먼저다. 길을 한 번 정하면 끝까지 따라가고, 누가 막아도 명령을 쥔 채 기다렸다가 다시 간다.
       if (o.path && o.path.length && !this.adj(u, o.path[0])) o.path = null;      // 밀려났다(넉백·자리 바꿈): 이웃하지 않은 칸으로 건너뛰지 않고 길을 다시 잡는다
       if (!o.path) this.planMove(u, o);

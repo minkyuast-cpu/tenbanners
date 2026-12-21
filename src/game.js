@@ -1846,7 +1846,10 @@ function updateHud(now) {
     if (sig !== G.fxSig) { G.fxSig = sig; var fe = $('#infoFx'); if (fe) { var bad = fx.filter(function (f) { return f[0] === 'bad' || f[0] === 'poison' || f[0] === 'slow' || (DS.STATUS && DS.STATUS[f[0]]); }), f0 = bad[0] || fx[0]; fe.innerHTML = f0 ? '<i class="fx-' + f0[0] + '" title="' + esc(fx.map(function (f) { return f[1] + ' ' + f[2]; }).join(', ')) + '">' + f0[3] + (fx.length > 1 ? '<sup>+' + (fx.length - 1) + '</sup>' : '') + '</i>' : ''; fe.setAttribute('aria-label', fx.length ? '효과 ' + fx.length + '개, 누르면 목록' : ''); } }      // r27 ux: 효과는 표 하나(나쁜 것이 먼저) + 개수 — 누르면 전부
     var idle = !!(G.scn && !sim.combat && !sim.hunt && !G.ending && !G.pause && !G.hold && !me.order && !me.dead && sim.units.some(function (x) { return x.side === 'enemy' && !x.dead; }));
     if (!idle) G.idleT = 0; else if (!G.idleT) G.idleT = now;
-    if (danger) putInfo('붉은 칸 안이다. 비켜라.');
+    if (danger && me.order && me.order.evade) {
+      var route = me.order.path;
+      putInfo(route && route.length && me.gauge < sim.stepCost(me,route[0]) ? '게이지 대기' : '비키는 중');
+    } else if (danger) putInfo('붉은 칸 안이다. 비켜라.');
     else if (now <= infoT) putInfo(infoMsg);
     else if (G.idleT && now - G.idleT > 4000) {      // r8 hud: 앞 무리를 잡고 서 있을 때 — 다음에 무엇을 하면 되는지
       putInfo('남은 적을 누르거나 전체 자동');
@@ -1878,6 +1881,8 @@ function updateHud(now) {
       var cb = $('.cbar u', bel); if (cb) cb.style.width = cw + '%';
     }
   }
+  if (DS.bossMeter) DS.bossMeter();
+  if (DS.sideHud) DS.sideHud(me, !!danger, order);
   updateActs();
 }
 // 보스의 한마디: 보스 바 바로 아래에 3초 (DS.LORE.boss[key].say / .last 가 있을 때만)
@@ -2530,7 +2535,7 @@ function onEvents(evs) {
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;
       case 'cast':
         if (e.id === G.bossId && SK[e.sk]) G.bcast = { tid: e.tid, name: SK[e.sk].name, dur: e.dur, t0: sim.t };
-        if (e.side === 'enemy' && !sv.seen.tele) { sv.seen.tele = 1; softPause(6000); var tt0 = e.tiles && e.tiles[0]; coach(tt0 ? { x: tt0[0], y: tt0[1] } : null, '붉은 칸을 피해라', { long: '붉게 깜빡이는 칸에 곧 공격이 떨어진다. ' + (DS.Joy && DS.Joy.on() ? '조이스틱으로 붉지 않은 칸으로 비킨다' : '붉지 않은 칸을 눌러 비킨다'), ms: 6000 }); }      // r8 hud: 첫 회만 잠깐 멈춘다 (명령을 내리거나 6초 뒤 다시 흐른다)
+        if (e.side === 'enemy' && !sv.seen.tele) { sv.seen.tele = 1; softPause(6000); var tt0 = e.tiles && e.tiles[0]; coach(tt0 ? { x: tt0[0], y: tt0[1] } : null, '붉은 칸을 피해라', { long: '붉은 칸에 곧 공격이 떨어진다. 비키기를 누르거나 붉지 않은 칸으로 움직인다.', ms: 6000 }); }      // r8 hud: 첫 회만 잠깐 멈춘다 (명령을 내리거나 6초 뒤 다시 흐른다)
         break;
       case 'castEnd': if (G.bcast && G.bcast.tid === e.tid) G.bcast = { name: G.bcast.name, until: performance.now() + 600 }; break;
       case 'win': if (G.scn) onWin(); break;
