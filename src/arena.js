@@ -12,7 +12,6 @@ var AR = DS.ARENA = {
   tmax: 90,            // 엔진 시간 90초가 지나면 판정 (남은 체력 비율)
   ult0: 60,            // 필살 게이지를 반 넘게 채운 채 시작한다 (한 판 안에 한 번은 보이게)
   hpMul: 2.5,          // 연무장 규칙: 둘 다 체력을 2.5배로 (한 방에 끝나지 않고 볼 만하게 — 양쪽이 같아 우열은 그대로). 전투력 숫자는 본래 사양 그대로 보인다
-  spd: [1, 2, 3],
   map: ['FFFFFFFFFF',
         'F.f....f.F',
         'F........F',
@@ -430,7 +429,7 @@ DS.arenaOpen = function (o) {
   if (ST && ST.ov && ST.ov.isConnected) return ST.ov;
   o = o || {};
   var g = G(), s = g.save;
-  ST = { scr: 'pick', tab: 'own', slot: 1, sel: [null, null], roster: DS.arenaRoster(s), spd: 1, pause: false, raf: 0 };
+  ST = { scr: 'pick', tab: 'own', slot: 1, sel: [null, null], roster: DS.arenaRoster(s), pause: false, raf: 0 };
   if (!ST.roster.length) { U().toast('연무장에 설 사람이 없다'); ST = null; return null; }
   ST.sel[0] = ST.roster[0].key;
   var other = ST.roster.slice(1).sort(function (a, b) { return b.pow - a.pow; })[0]; ST.sel[1] = other ? other.key : null; ST.slot = other ? 0 : 1;
@@ -500,7 +499,7 @@ function fightHtml() {
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
-    (ST.hall && ST.hall.live ? '<div class="ar-ctl lv">' + ST.hall.live.ctlHtml() : '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy" data-ar="spd"><b>' + ST.spd + '×</b><small>속도</small></button>') + (ST.hall && ST.hall.live ? '' : ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
+    (ST.hall && ST.hall.live ? '<div class="ar-ctl lv">' + ST.hall.live.ctlHtml() : '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button>') + (ST.hall && ST.hall.live ? '' : ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
     introHtml(a, b) + '<div class="ar-res" hidden></div></div>';
 }
 function card(e, i) {
@@ -532,7 +531,6 @@ function onClick(ev) {
   if (k === 'go') { if (ST.sel[0] && ST.sel[1] && ST.sel[0] !== ST.sel[1]) { A('ok'); start(); } return; }
   if (k === 'skip') { if (ST.phase === 'intro') begin(); return; }
   if (k === 'pause') { ST.pause = !ST.pause; A('tap'); t.querySelector('b').textContent = ST.pause ? '▶' : 'Ⅱ'; t.querySelector('small').textContent = ST.pause ? '잇기' : '멈춤'; return; }
-  if (k === 'spd') { var i = AR.spd.indexOf(ST.spd); ST.spd = AR.spd[(i + 1) % AR.spd.length]; A('tap'); t.querySelector('b').textContent = ST.spd + '×'; return; }
   if (k === 'quit') { A('cancel'); stopLoop(); ST.scr = 'pick'; ST.D = null; ST.view = null; draw(); return; }
   if (k === 'again') { A('ok'); start(); return; }
   if (k === 'other') { A('tap'); stopLoop(); ST.scr = 'pick'; ST.D = null; ST.view = null; ST.roster = DS.arenaRoster(G().save); draw(); return; }
@@ -547,7 +545,7 @@ function start() {
   var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall && ST.hall.seed ? { seed: ST.hall.seed, live: ST.hall.live ? 1 : 0 } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
   var cv = ST.root.querySelector('.ar-cv'), V = new DS.View(cv);
-  ST.view = V; V.mtag = 'all';
+  ST.view = V; V.mtag = 'all'; V.liveDuel = !!D.live;      // 실시간 결투는 두 기기 모두 한 틱에 0.05초
   V.setScene(D.sim, { rows: AR.map, theme: 'highland', seed: 39, pois: [], decor: [] });
   V.focus = null; V.inset = { top: 0, bottom: 0 };
   ST.last = performance.now();
@@ -578,10 +576,9 @@ function loop(now) {
   var D = ST.D, evs = [], slow = 1;
   if (ST.koAt) { var kt = (now - ST.koAt) / 1000; slow = kt < 1.3 ? 0.28 : 1; }
   try {
-    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : D.step(dt * ST.spd);
+    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : D.step(dt * DS.spdOf());
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
-    var f0 = DS.spdOf, sp = ST.spd; DS.spdOf = function () { return sp; };      // 화면의 걸음 그림도 연무장 배속을 따른다
-    try { ST.view.frame(dt * slow, evs); } finally { DS.spdOf = f0; }
+    ST.view.frame(dt * slow, evs);
     if (ST.koAt && ST.loser) ST.view.vu[ST.loser] && (ST.view.vu[ST.loser].alpha = 0.45);
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'arena'); }
   for (var i = 0; i < evs.length; i++) onEv(evs[i]);
@@ -654,7 +651,7 @@ DS.arenaHallDuel = function (o) {
   var why = DS.arenaCan(); if (why) { if (U()) U().toast(why); return null; }
   if (ST && ST.ov && ST.ov.isConnected) DS.arenaClose();
   var g = G();
-  ST = { scr: 'fight', mode: 'duel', tab: 'own', slot: 1, hall: o, ext: { 'x:a': o.a, 'x:b': o.b }, sel: ['x:a', 'x:b'], roster: [], spd: 1, pause: false, raf: 0 };
+  ST = { scr: 'fight', mode: 'duel', tab: 'own', slot: 1, hall: o, ext: { 'x:a': o.a, 'x:b': o.b }, sel: ['x:a', 'x:b'], roster: [], pause: false, raf: 0 };
   var ov = U().overlay('<div class="ar-root"></div>', 'arena arhall');
   ST.ov = ov; ST.root = ov.querySelector('.ar-root');
   if (g.view && !own(g.view, 'frame')) { g.view.frame = function () {}; ST.viewOff = true; }

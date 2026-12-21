@@ -12,7 +12,8 @@ module.exports = async function (page,shot,L) {
   });
   await L.sleep(1400); await L.closeAll(page);
   await page.tap('#bHunt');
-  await page.waitForSelector('#bWide');
+  var portrait=await page.evaluate(function () { return matchMedia('(orientation: portrait)').matches; });
+  if (portrait) await page.waitForSelector('#bWide');
   await page.evaluate(function () {
     var u=DS.G.sim.byId[DS.G.sel];
     u.buffs.def={p:10,t:90}; u.buffs.atk={p:10,t:90};
@@ -21,20 +22,25 @@ module.exports = async function (page,shot,L) {
   async function fit(n) {
     var m=await page.evaluate(function () {
       var info=document.querySelector('#infoText'), bot=document.querySelector('#bot');
-      var btn=Array.from(bot.querySelectorAll('.act.item,#bSpeed,#bPause,#bHunt,#bWide'));
-      return {count:btn.length-4,fx:document.querySelector('#infoFx').clientWidth,
+      var items=Array.from(bot.querySelectorAll('.act.item')), sys=Array.from(bot.querySelectorAll('#sys > button:not([hidden])'));
+      var btn=items.concat(sys), wide=bot.querySelector('#bWide');
+      if (!wide.hidden) btn.push(wide);
+      return {count:items.length,controls:sys.map(function (e) { return e.id; }).join(','),fx:document.querySelector('#infoFx').clientWidth,
         label:info.textContent,width:info.clientWidth,full:info.scrollHeight<=info.clientHeight+1 && info.scrollWidth<=info.clientWidth+1,
         fits:bot.scrollWidth<=bot.clientWidth+1 && btn.every(function (el) {
           var r=el.getBoundingClientRect();
-          return r.left>=0 && r.right<=innerWidth && r.width>=34 && r.height>=40 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          var action=sys.indexOf(el)>=0;
+          return r.left>=0 && r.right<=innerWidth && r.width>=(action ? 44 : 36) && r.height>=(action ? 44 : 40) && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
         })};
     });
     await shot('items'+n);
-    L.assert(m.count===n && m.fx>0 && m.width>=70 && m.full && m.fits,'controls '+JSON.stringify(m));
+    L.assert(m.count===n && m.controls==='bHunt,bPause' && m.fx>0 && m.width>=70 && m.full && m.fits,'controls '+JSON.stringify(m));
   }
   await fit(4);
   await page.evaluate(function () { DS.G.save.items.smoke=DS.G.save.items.camp=2; });
-  await page.waitForSelector('.act.item.x4'); await page.tap('#bWide'); await L.sleep(350);
+  await page.waitForSelector('.act.item.x4');
+  if (portrait) await page.tap('#bWide');
+  await L.sleep(350);
   await fit(5);
   await page.evaluate(function () { DS.ui.toast('출전',4000); });
   await page.tap('#selCtx'); await L.sleep(300);

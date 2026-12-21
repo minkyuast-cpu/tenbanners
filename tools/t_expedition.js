@@ -15,8 +15,11 @@ module.exports = async function (page, shot, L) {
   const before=await ev(()=>JSON.stringify(DS.G.save));
   await hit('easy');
   await page.click(root+'[data-ev="pause"]');
-  await page.click(root+'[data-ev="speed"]');
-  A(await fits(),'battle fits');
+  A(await fits() && await ev(() => {
+    const keys = [...document.querySelectorAll('.ev-keys button')];
+    return keys.map(b => b.dataset.ev).join() === 'pause,skip' && keys[0].getAttribute('aria-pressed') === 'true' &&
+      keys.every(b => b.clientHeight >= 42 && b.scrollWidth <= b.clientWidth + 1);
+  }),'paused battle has only pause and skip, both fit');
   await shot('pause');
   await page.click(root+'[data-ev="skip"]');
   await shot('camp');

@@ -202,7 +202,10 @@ module.exports = async (page, shot, L, env) => {
   A(c && c.T > 40 && c.B > 40 && /gradient/.test(c.bg) && c.lab === '해설' && c.cast.length > 5 && c.under, '1:1 arena: stands fill the bands above and below the ring (' + (c && c.T) + ' px / ' + (c && c.B) + ' px), a 해설 line under the ring: 「' + (c && c.cast) + '」');
   await sleep(1500); await shot('arena_fight');
   const cast0 = c.cast;
-  await ev(() => { var b = document.querySelector('[data-ar="spd"]'); if (b) { b.click(); b.click(); } });
+  A(await ev(() => {
+    const keys = [...document.querySelectorAll('.ar-ctl [data-ar]')];
+    return keys.map(b => b.dataset.ar).join() === 'pause,quit' && DS.arenaState().view.spd === 1.5;
+  }), 'arena runs at 1.5x with pause and quit');
   c = await waitFor(() => { var r = document.querySelector('.ar-res:not([hidden])'); return r ? { cast: document.querySelector('.ar-cast span').textContent, res: r.innerText.replace(/\s+/g, ' ').slice(0, 40) } : null; }, null, 120000);
   A(c && c.cast && c.cast !== cast0 && /(승리|이겼습니다|넘어졌습니다|판정)/.test(c.cast), 'the commentary follows the fight to the end: 「' + (c && c.cast) + '」 (' + (c && c.res) + ')');
   await shot('arena_result');

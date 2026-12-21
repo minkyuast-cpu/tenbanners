@@ -104,9 +104,59 @@ DS.sideHud = function (u,danger,order) {
   info.classList.add('step-now'); btn.hidden = false;
 };
 
+// 공격이 떨어지기 직전에 벗어났을 때만 발끝에 바람이 스친다. 취소된 기술과 다시 밟은 칸은 세지 않는다.
+var one = V.handle1;
+function covers(a,x,y) {
+  for (var i=0;i<a.length;i++) if (a[i][0] === x && a[i][1] === y) return true;
+  return false;
+}
+function follow(v,s) {
+  return v === G.view && s && s === G.sim && (s.mode === 'zone' || s.mode === 'scn') && !s.expRound &&
+    !G.ending && !v.lowFx && !v.lite && !v.calmN && !DS.fxFreeze && DS.ART !== 'pixel';
+}
+V.handle1 = function (e,s) {
+  if ((e.t === 'castEnd' || (e.t === 'move' && e.id === G.sel)) && follow(this,s)) {
+    var v = this.vu[G.sel], u = v && v.u, t, p;
+    if (u && !u.dead && u.side === 'ally' && u.role === 'cmd') {
+      if (e.t === 'move') {
+        for (var id in this.tele) {
+          t = this.tele[id];
+          if (t.side === 'enemy' && covers(t.tiles,v.tx,v.ty) && !covers(t.tiles,e.x,e.y))
+            t.leftBy = {u:u,at:s.t,dx:e.x-v.tx,dy:e.y-v.ty};
+        }
+      } else if (!e.cancel) {
+        t = this.tele[e.tid]; p = t && t.leftBy;
+        if (p && p.u === u && s.t-p.at <= 0.6 && !covers(t.tiles,u.x,u.y) &&
+            !s.dz.ally[u.y*s.w+u.x] && !(this.windUntil > s.t) && this.onScreen(u.x,u.y)) {
+          this.windUntil = s.t+2.5;
+          this.slipWind = {at:s.t,x:u.x*16+8,y:u.y*16+12,a:Math.atan2(p.dy,p.dx)};
+          this.float(u.x,u.y,'아슬아슬!', '#acffe5',{life:0.66,dy:-7});
+        }
+      }
+    }
+  }
+  return one.apply(this,arguments);
+};
+function wind(v,g) {
+  var p = v.slipWind, s = v.sim;
+  if (!p) return;
+  var f = (s.t-p.at)/0.62;
+  if (f < 0 || f >= 1 || !follow(v,s)) { v.slipWind = null; return; }
+  g.save(); g.translate(p.x,p.y); g.rotate(p.a);
+  g.globalAlpha *= (1-f)*(1-f);
+  for (var d=-1;d<=1;d+=2) {
+    g.beginPath(); g.moveTo(-14+15*f,d*1.5);
+    g.quadraticCurveTo(-8+10*f,d*(7+4*f),5+6*f,d*(4+3*f));
+    g.quadraticCurveTo(-6+10*f,d*(9+4*f),-14+15*f,d*1.5);
+    g.fillStyle = d > 0 ? '#8affdf' : '#f1ffdb'; g.fill();
+  }
+  g.restore();
+}
+
 // 길의 꺾이는 곳마다 화살을 돌린다. 끝 칸은 지형 위에 네 귀만 그려 빈 칸이 보이게 둔다.
 V.drawGround = function (g) {
   ground.apply(this,arguments);
+  wind(this,g);
   var p = shown, s = this.sim;
   if (!p || p.s !== s || !available(s,p.u) || p.u.y*s.w+p.u.x !== p.start) return;
   var w = s.w, a = p.start, t = (this.calmN || this.lowFx || this.lite || G.pause || DS.fxFreeze || DS.ART === 'pixel') ? 0 : Math.sin(this.time*6);
