@@ -11,13 +11,13 @@ module.exports = async function (page, shot, L) {
       if ([...w.lw].length > 24 || [...w.ep].length > 40 || w.an.length !== 3) bad.push(id + ':len');
       if (!DS.SKILLS['w_' + id] || !DS.SKILLS['w_' + id + '_x']) bad.push(id + ':ult');
       if (!A.HAT[k] || !A.BACK[k] || !A.PROP[k] || !A.FRONT[k]) bad.push(id + ':art');
-      if (typeof DS.WI_CON[w.con.k] !== 'function' || !/^[pq][A-Z]/.test(w.con.k)) bad.push(id + ':con'); });
-    return { n: ids.length, cls, bad, all: DS.WI_LIST.length }; });
-  A(c.n === 30 && Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 3) && !c.bad.length && c.all === 140, 'thirty parody heroes, three in every class, with clean text, two ultimates, four pictures and a weakness rule each' + (c.bad.length ? ' BAD ' + c.bad : ''));
-  // ② 약점 규칙: 원래 셈을 그대로 쓰고 글만 제 것 (헤엄 못 치는 선장은 물가에서 약하다 · 변호사는 적이 몰리면 약하다)
+      if (typeof DS.WI_CON[w.con.k] !== 'function' || !/^[pqd][A-Z]/.test(w.con.k)) bad.push(id + ':con'); });
+    return { n: ids.length, cls, bad, all: DS.WI_LIST.length, names: new Set(DS.WI_LIST.map(w => w.n)).size }; });
+  A(c.n === 60 && Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 6) && !c.bad.length && c.all === 170 && c.names === 170, 'sixty guest heroes, six in every class, no name used twice, with clean text, two ultimates, four pictures and a weakness rule each' + (c.bad.length ? ' BAD ' + c.bad : ''));
+  // ② 약점 규칙: 원래 셈을 그대로 쓰고 글만 제 것 (길치 검사는 늦게 세진다 · 변호사는 적이 몰리면 약하다)
   c = await ev(() => { const C = DS.WI_CON, sim = { rand: () => 0.9, t: 0, units: [], w: 9, h: 9, kind: [] }; const u = { x: 4, y: 4, hp: 40, mhp: 100, side: 'ally' };
     const pair = (k, base) => { let a, b; try { a = C[k](DS.G.sim, DS.G.sim.cmds()[0]); b = C[base](DS.G.sim, DS.G.sim.cmds()[0]); } catch (x) { return 'ERR ' + x.message; } return [a[0], b[0], a[1]]; };
-    return { swim: pair('pSwim', 'nowater'), lost: pair('pLost', 'time'), grit: pair('pGrit', 'hpLow'), crowd: pair('pCrowd', 'foes') }; });
+    return { swim: pair('pSwim', 'elder'), lost: pair('pLost', 'time'), grit: pair('pGrit', 'duel'), crowd: pair('pCrowd', 'foes') }; });
   A(c.swim[0] === c.swim[1] && c.lost[0] === c.lost[1] && c.grit[0] === c.grit[1] && typeof c.swim[2] === 'string' && (c.crowd[1] > 1 ? c.crowd[0] < 1 : c.crowd[1] < 1 ? c.crowd[0] > 1 : c.crowd[0] === 1), 'weakness rules keep the old numbers with their own words (' + [c.swim[2], c.lost[2], c.crowd[2]].filter(Boolean).join(' / ') + '); the lawyer is the crowd rule turned over');
   // ③ 우편: 위인 모집권 세 장, 모두 패러디 영웅을 데려온다
   c = await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).filter(x => x !== 'parody5110'); delete s.pmail; DS.giftMail(s); DS.giftFresh(s);

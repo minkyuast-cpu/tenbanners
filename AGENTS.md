@@ -57,7 +57,7 @@
 | `src/nighthunt.js` | 밤 사냥과 붉은 달. 밤에 들판에 나온 무리의 세기와 보상(`DS.NIGHT`, `DS.isNight`), 몇 밤에 한 번 뜨는 붉은 달의 사냥(`DS.MOON`, `DS.isBlood`, `save.moon`). 밤인지는 놀이 시간으로만 정한다 |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
-| `src/wi_parody.js`, `src/wi_parody2.js`, `src/wi_parody_art.js`, `src/wi_parody2_art.js` | 패러디 영웅 서른 명(위인). 이름과 기술은 원작을 비틀어 쓰고, 약점 규칙은 원래 셈에 글만 바꾼다 |
+| `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js` | 이야기 글. 말투는 `docs/STORY_BIBLE_2.4.md` |

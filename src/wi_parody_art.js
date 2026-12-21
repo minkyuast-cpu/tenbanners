@@ -8,7 +8,7 @@ if (C && PC) for (ck in PC) C[ck] = PC[ck];
 var A = DS.WI_ART, T = DS.artTools;
 if (!A || !T) return;
 var gold = '#f7c75b', cream = '#fff1b6', ink = '#222039', steel = '#8794b4', white = '#fff8ea', red = '#d8342c', straw = '#e8c56a', strawD = '#b98f3c';
-var green = '#4f9a58', orange = '#f08a24', blue = '#3f7fd0', sky = '#8fd0ff', brown = '#7a4a2c', black = '#22222c', pink = '#ff9db8', yellow = '#f5cf3f';
+var green = '#4f9a58', orange = '#f08a24', blue = '#3f7fd0', sky = '#8fd0ff', brown = '#7a4a2c', black = '#22222c', pink = '#ff9db8', yellow = '#f5cf3f', skin = '#f2d6b0';
 var line = T.line, curve = T.curve, dot = T.dot;
 function face(g, p, c) { T.part(g, function (g) { T.poly(g, p); }, c, { sd: 1, hl: 0.6, ln: 0.65 }); }
 function oval(g, x, y, a, b, c, r) { T.part(g, A.el(x, y, a, b, r), c, { sd: 0.9, hl: 0.55, ln: 0.65 }); }
@@ -22,21 +22,19 @@ function hero(id, hat, back, hand, front) {
     hand(g, S); g.restore();
   };
 }
-// 누피: 밀짚모자와 붉은 띠, 손에는 뼈다귀 고기, 가슴에는 앞을 푼 붉은 조끼. 눈 밑에 꿰맨 자국
+// 가프: 흰 해군 모자와 희끗한 수염, 등에 흰 외투, 손에는 도넛
 hero('nupi', function (g, S) {
-  oval(g, 31, 15, 19, 4.6, straw); oval(g, 31, 11, 11.5, 7.2, straw);
-  line(g, [20, 14.4, 31, 15.6, 42, 14.4], red, 2.2);
-  line(g, [22, 8, 26, 6.4], strawD, 0.7); line(g, [34, 5.6, 39, 7.4], strawD, 0.7); line(g, [14, 15, 19, 16], strawD, 0.7);
-  line(g, [37, 27, 41, 27], ink, 0.8); line(g, [38, 26, 38, 28], ink, 0.6); line(g, [40, 26, 40, 28], ink, 0.6);
-  if (S.wa) { oval(g, 31, 4, 6, 2.4, white); oval(g, 24, 6, 4, 2, white); oval(g, 38, 6, 4, 2, white); }
+  face(g, [18, 14, 44, 14, 43, 6, 19, 6], white); face(g, [18, 14, 46, 14, 50, 17, 18, 17], '#2f4fa8');
+  line(g, [27, 9, 35, 9], '#2f4fa8', 1); line(g, [31, 7, 31, 12], '#2f4fa8', 1);
+  face(g, [30, 30, 45, 30, 44, 37, 38, 40, 32, 37], '#c8c8cc');
+  line(g, [26, 26, 30, 30], ink, 0.7);
+  if (S.wa) { line(g, [47, 8, 51, 5], cream, 1); line(g, [48, 11, 53, 10], cream, 1); }
+}, function (g) { face(g, [23, 21, 9, 25, 5, 47, 22, 47], white); line(g, [9, 27, 7, 46], '#2f4fa8', 1.2); },
+function (g) {
+  dot(g, 0, -8, 6, '#c88a4a'); dot(g, 0, -8, 2.2, '#3b4558'); curve(g, -5, -10, 0, -15, 5, -10, pink, 2);
+  dot(g, -2, -12.6, 0.5, white); dot(g, 2, -12.4, 0.5, yellow); dot(g, 0, -13.4, 0.5, sky);
 }, function (g) {
-  curve(g, 14, 20, 9, 28, 14, 36, strawD, 1.2);
-}, function (g) {
-  line(g, [0, 6, 0, -12], white, 2.6); dot(g, -1.4, -13, 1.8, white); dot(g, 1.4, -13, 1.8, white);
-  oval(g, 0, -4, 5.6, 6.6, brown); oval(g, -1.4, -6, 2, 2.6, '#a86a3e');
-}, function (g) {
-  face(g, [22, 38, 28, 38, 30, 47, 23, 47], red); face(g, [36, 38, 42, 38, 41, 47, 34, 47], red);
-  line(g, [30, 41, 34, 43], ink, 0.7); line(g, [30, 43, 34, 41], ink, 0.7);
+  face(g, [22, 38, 42, 38, 42, 47, 22, 47], '#2f4fa8'); face(g, [28, 38, 36, 38, 34, 47, 30, 47], white); line(g, [32, 40, 32, 46], '#d8342c', 1.2);
 });
 // 소로: 풀빛 머리에 검은 두건, 귀고리 셋, 입에 문 칼 하나, 등에는 칼자루 둘, 배에는 풀빛 복대
 hero('soro', function (g, S) {
@@ -70,24 +68,21 @@ hero('sanji', function (g) {
   face(g, [29, 38, 35, 38, 33.6, 41, 35, 47, 32, 49, 29, 47, 30.4, 41], black);
   line(g, [26, 38, 32, 41, 38, 38], white, 1.4);
 });
-// 나룻토: 삐죽한 노란 머리에 이마 보호대(문양은 소용돌이 어묵), 뺨의 수염 세 줄, 손에는 라면 그릇, 등에는 두루마리
+// 이타치: 뒤로 묶은 긴 검은 머리, 줄이 그어진 이마 보호대, 붉은 눈, 검은 옷의 붉은 구름, 손에는 까마귀
 hero('narutto', function (g, S) {
-  face(g, [16, 16, 14, 7, 20, 11, 22, 3, 27, 9, 31, 1, 35, 9, 40, 3, 42, 11, 48, 7, 46, 16], yellow);
-  face(g, [17, 14.4, 45, 14.4, 45, 19, 17, 19], S.wa ? black : blue);
-  face(g, [25, 14.8, 38, 14.8, 38, 18.6, 25, 18.6], steel);
-  curve(g, 29.6, 16.6, 31.6, 15.2, 33.4, 16.8, pink, 0.8); curve(g, 33.4, 16.8, 31.6, 18.2, 30.6, 16.9, pink, 0.7);
-  line(g, [17, 16, 11, 20], S.wa ? black : blue, 1.6); line(g, [17, 17.6, 12, 23], S.wa ? black : blue, 1.4);
-  line(g, [38, 28, 43, 27.4], ink, 0.7); line(g, [38, 29.8, 43, 29.8], ink, 0.7); line(g, [38, 31.6, 43, 32.2], ink, 0.7);
+  face(g, [15, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 20, 41, 15, 36, 17, 31, 14, 26, 17, 22, 15, 22, 30], black);
+  face(g, [17, 13, 45, 13, 45, 17, 17, 17], '#3a3a48'); face(g, [26, 13.4, 38, 13.4, 38, 16.6, 26, 16.6], steel); line(g, [27, 15, 37, 15], ink, 0.9);
+  dot(g, 30.6, 24.6, 1.4, red); dot(g, 38.4, 24.6, 1.4, red);
+  line(g, [32, 26, 30, 31], ink, 0.6); line(g, [36.6, 26, 38.6, 31], ink, 0.6);
+  if (S.wa) { dot(g, 30.6, 24.6, 0.5, ink); dot(g, 38.4, 24.6, 0.5, ink); }
+}, function (g) { face(g, [17, 22, 13, 24, 11, 44, 16, 44], black); face(g, [23, 21, 10, 25, 6, 47, 22, 47], '#16161e'); },
+function (g, S) {
+  oval(g, 0, -9, 5, 3.6, black); dot(g, 4, -11.6, 2.2, black); face(g, [5.6, -12, 9.6, -11, 5.6, -10.4], '#4a4a58');
+  face(g, [-4, -9, -10, -13, -9, -7], black); dot(g, 4.6, -12, 0.6, red);
+  if (S.pose === 'atk' || S.wa) { face(g, [-2, -12, -6, -19, 2, -13], black); face(g, [2, -12, 4, -20, 5, -12], black); }
 }, function (g) {
-  oval(g, 13, 30, 3.4, 10, cream, 0.25); line(g, [11, 22, 16, 23], red, 1.6); line(g, [10, 37, 15, 38], red, 1.6);
-}, function (g, S) {
-  face(g, [-7, -8, 7, -8, 5, -1, -5, -1], white); line(g, [-7, -8, 7, -8], red, 1.4);
-  curve(g, -4, -9, -2, -12, 0, -9, yellow, 1); curve(g, 0, -9, 2, -12, 4, -9, yellow, 1);
-  dot(g, 2.4, -9.6, 1.5, white); curve(g, 1.6, -9.8, 2.4, -10.6, 3.2, -9.6, pink, 0.6);
-  line(g, [3, -16, 5, -8], brown, 0.9); line(g, [5, -16, 6.4, -8], brown, 0.9);
-  if (S.pose === 'atk') { curve(g, -2, -12, -4, -16, -1, -19, white, 0.8); curve(g, 2, -12, 1, -17, 4, -20, white, 0.8); }
-}, function (g) {
-  face(g, [23, 38, 41, 38, 39, 42, 25, 42], orange); line(g, [32, 38, 32, 47], ink, 0.8);
+  face(g, [22, 38, 42, 38, 42, 47, 22, 47], '#16161e'); oval(g, 32, 43, 5.4, 3, white); oval(g, 32, 43, 4.4, 2.2, red);
+  line(g, [27, 38, 32, 40.4, 37, 38], '#3a3a48', 1.2);
 });
 // 리바위: 가르마 탄 검은 머리, 목에 흰 스카프, 등에 풀빛 망토, 손에는 먼지떨이
 hero('ribawi', function (g) {
@@ -120,21 +115,22 @@ hero('taku', function (g) {
 }, function (g) {
   face(g, [26, 40, 38, 40, 38, 47, 26, 47], white); line(g, [26, 43.5, 38, 43.5], '#d8d2c4', 0.7); line(g, [32, 40, 32, 47], '#d8d2c4', 0.7);
 });
-// 탄지루: 붉은 기 도는 머리와 이마의 흉터, 귀에는 해가 그려진 패, 등에는 나무 상자, 옷은 풀빛과 검은빛 바둑무늬
+// 이노스케: 머리를 다 덮은 멧돼지 탈(엄니와 푸른 눈), 이가 빠진 칼, 맨가슴에 털 허리띠
 hero('tanjiru', function (g) {
-  face(g, [16, 20, 17, 11, 23, 6, 31, 8, 39, 6, 45, 11, 46, 20, 40, 14, 31, 15, 22, 14], '#6a2a2e');
-  face(g, [35, 16.4, 40, 16, 41, 20, 37, 20.6], red);
-  face(g, [18.4, 28, 21.6, 28, 21.6, 35, 18.4, 35], white); dot(g, 20, 30.6, 1.1, red); line(g, [19, 33, 21, 33], red, 0.6);
-}, function (g, S) {
-  face(g, [6, 22, 20, 22, 20, 44, 6, 44], brown); line(g, [6, 27, 20, 27], '#5a3520', 0.9); line(g, [13, 22, 13, 44], '#5a3520', 0.9);
-  if (S.wa) { dot(g, 10, 34, 1.2, pink); dot(g, 16, 34, 1.2, pink); }
-}, function (g, S) {
-  line(g, [0, 8, 0, -30], ink, 2.8); line(g, [0, 8, 0, -30], brown, 1.4);
-  face(g, [-2.4, -30, 0, -40, 2.4, -30], steel);
-  if (S.wa) { curve(g, -6, -30, 0, -44, 6, -32, orange, 1.6); curve(g, -4, -34, 1, -41, 5, -36, gold, 1); }
-  else { curve(g, -7, -27, -1, -36, 6, -29, sky, 1.6); curve(g, -5, -31, 0, -37, 5, -33, white, 0.9); }
+  oval(g, 31, 19, 16, 14.6, '#9a8a7a');
+  face(g, [18, 10, 14, 0, 23, 6], '#8a7a6a'); face(g, [44, 10, 48, 0, 39, 6], '#8a7a6a');
+  oval(g, 37, 26, 6.6, 5, '#c8b8a4'); dot(g, 35, 26, 1, '#6a4a3a'); dot(g, 39, 26, 1, '#6a4a3a');
+  dot(g, 27, 19, 2.4, white); dot(g, 41, 19, 2.4, white); dot(g, 27.4, 19.2, 1.2, '#3f6fd0'); dot(g, 41.4, 19.2, 1.2, '#3f6fd0');
+  face(g, [31, 30, 33, 26, 34.6, 30], white); face(g, [39.4, 30, 41, 26, 43, 30], white);
+  line(g, [22, 8, 28, 12], '#6a5a4a', 0.8); line(g, [31, 5, 31, 11], '#6a5a4a', 0.8);
+}, null, function (g, S) {
+  line(g, [0, 6, 0, -26], ink, 3); line(g, [0, 6, 0, -26], steel, 1.6);
+  for (var i = 0; i < 5; i++) face(g, [0.8, -4 - i * 4.4, 3.4, -6 - i * 4.4, 0.8, -7.6 - i * 4.4], steel);
+  line(g, [-3, 0, 3, 0], '#3a2d26', 2.2);
+  if (S.wa) { g.save(); g.translate(5, 2); g.rotate(0.5); line(g, [0, 6, 0, -22], ink, 3); line(g, [0, 6, 0, -22], steel, 1.6); g.restore(); }
 }, function (g) {
-  for (var r = 0; r < 2; r++) for (var c2 = 0; c2 < 5; c2++) face(g, [22 + c2 * 4, 38 + r * 4.5, 26 + c2 * 4, 38 + r * 4.5, 26 + c2 * 4, 42.5 + r * 4.5, 22 + c2 * 4, 42.5 + r * 4.5], (r + c2) % 2 ? '#1c2a26' : '#2f8a6a');
+  face(g, [22, 38, 42, 38, 42, 44, 22, 44], skin); line(g, [32, 38.6, 32, 43.4], '#d8b890', 0.7);
+  face(g, [22, 44, 42, 44, 42, 47.4, 22, 47.4], '#8a6a4a'); line(g, [24, 44.6, 25, 47], '#6a4a2c', 0.7); line(g, [30, 44.6, 31, 47], '#6a4a2c', 0.7); line(g, [36, 44.6, 37, 47], '#6a4a2c', 0.7);
 });
 // 영이: 양 갈래로 묶은 머리와 가지런한 앞머리, 깜빡이지 않는 큰 눈, 주황 옷에 노란 깃, 활에는 무궁화 한 송이
 hero('youngi', function (g, S) {

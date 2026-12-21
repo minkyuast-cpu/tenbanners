@@ -1,10 +1,10 @@
 // 2.19 「위인」 셋째 묶음 시험 (390×844 · 가로 844×390)
 //   H=844 OUT=<폴더> PAGE=<…/dist/test.html> node tools/shot.js tools/t_wi219.js
-//   ① 표: 140명 · 병과마다 14명 · 새 서른다섯의 글 · 모습 한눈에 (세로 · 가로)
+//   ① 표: 170명 · 병과마다 17명 · 새 서른다섯의 글 · 모습 한눈에 (세로 · 가로)
 //   ② 새 필살기 일흔 (기본 · 각성): 진짜 엔진에서 걸리고, 연출이 남지 않는다 · 그림 몇 장
 //   ③ 새 효과 넷 (소원 · 부하 부르기 · 늦게 터지는 피해 · 체질) · 약점 열 넘게 (몸 · 덧효과 · 형세)
 //   ④ 숨은 인연 넷: 셋이 모이면 맺어진다 · 싸움에서 덤 · 장면 한 장 · 도감 「숨은 인연 n/12」
-//   ⑤ 도감 140장 (병과마다 14명 · 못 만난 이는 그림자) · 글에 NaN/undefined 없음 · 390 폭에서 가로 밀림 없음 · 옛 저장(2.16.1)
+//   ⑤ 도감 170장 (병과마다 17명 · 못 만난 이는 그림자) · 글에 NaN/undefined 없음 · 390 폭에서 가로 밀림 없음 · 옛 저장(2.16.1)
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
@@ -20,7 +20,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'inf', name: '한울' });
   await closeAll();
   await ev(() => { DS.G.quiet = true; DS.Audio && DS.Audio.set && DS.Audio.set({ sfx: false, bgm: false }); });
-  await L.edit(page, function () { s.gold = 900000; s.tickets = 30; s.cineQ = []; s.news = []; s.opt.cine = 'full'; delete s.pmail; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2140']); });
+  await L.edit(page, function () { s.gold = 900000; s.tickets = 30; s.cineQ = []; s.news = []; s.opt.cine = 'full'; delete s.pmail; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2170']); });
 
   // ① 표
   let c = await ev(() => {
@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.all === 140 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 14), '140 위인, fourteen in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
+  A(c.all === 170 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 17), '170 위인, seventeen in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
   A(!c.bad.length && !c.long.length && !c.nocon.length && !c.dj.length, 'new text: no em-dash, no 「위력」, no 「대장」, last words ≤ 24, epitaph ≤ 40, three stories, every skill names its 약점' + (c.bad.length + c.long.length + c.nocon.length + c.dj.length ? ' (' + c.bad.concat(c.long, c.nocon, c.dj).join(',') + ')' : ''));
   c = await ev(() => DS.WI3_IDS.filter(function (id) { return DS.WI[id].cls === 'mar'; }).filter(function (id) { var w = DS.WI[id]; return !/것이다|악!/.test(w.q) || !/것이다|악!/.test(w.sk.fl) || !w.an.every(function (a) { return /것이다/.test(a); }); }));
   A(!c.length, '해병 위인 speak in 해병 말투 (quote, skill line, stories)' + (c.length ? ' — ' + c.join(',') : ''));
@@ -96,7 +96,7 @@ module.exports = async function (page, shot, L) {
   A(c.ks && c.ks.length === 2 && c.ks[0] !== c.ks[1], 'awakened 알라딘: two different wishes (' + JSON.stringify(c.ks) + ')');
   c = await ev(() => window.__w3('w_odysseus', null, function (c, L) { var e = L.filter(function (x) { return x.t === 'wiSummonAt'; })[0], u = c.u, sm = c.sim.units.filter(function (v) { return v.owner === u.id && v.role === 'summon' && !v.dead; }); return { n: e ? e.ids.length : 0, live: sm.length, side: sm.every(function (v) { return v.side === u.side; }), life: sm.length ? Math.round(sm[0].life) : 0 }; }, true, 60));
   A(c.n === 3 && c.live === 3 && c.side, '오디세우스: three soldiers jump out of the wooden horse and fight on his side (' + JSON.stringify(c) + ')');
-  c = await ev(() => window.__w3('w_kenshiro', null, function (c, L) { var d = L.filter(function (e) { return e.t === 'wiDoom'; }).length, x = L.filter(function (e) { return e.t === 'wiDoomEnd'; }); return { doom: d, end: x.length, v: x.length ? x[0].v : 0, at: L.indexOf(x[0]) }; }, true, 140));
+  c = await ev(() => window.__w3('w_kenshiro', null, function (c, L) { var d = L.filter(function (e) { return e.t === 'wiDoom'; }).length, x = L.filter(function (e) { return e.t === 'wiDoomEnd'; }); return { doom: d, end: x.length, v: x.length ? x[0].v : 0, at: L.indexOf(x[0]) }; }, true, 170));
   A(c.doom >= 1 && c.end >= 1 && c.v > 0, '켄시로: the hidden blow goes off a few seconds later (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', function (c) { }, function (c, L) { c.sim.result = 'win'; for (var i = 0; i < 80; i++) { c.sim.acc = 0; c.sim.tick(0.05); } var x = c.sim.drain().filter(function (e) { return e.t === 'wiDoomEnd'; }).length; return { left: (c.sim._wDmL || []).length, x: x }; }, true, 4));
   A(c.left === 0 && c.x === 0, '켄시로: when the fight ends first, nothing goes off later (' + JSON.stringify(c) + ')');
@@ -144,7 +144,7 @@ module.exports = async function (page, shot, L) {
   // ④ 숨은 인연 넷
   const NEWB = { camelot: ['arthur', 'lancelot', 'merlin'], troy: ['hector', 'achilles', 'odysseus'], imjin: ['gwonyul', 'gwakjaeu', 'samyeong'], fists: ['brucelee', 'choibaedal', 'ali'] };
   c = await L.edit(page, function () { var out = []; ['arthur', 'lancelot', 'merlin', 'hector', 'achilles', 'odysseus', 'gwonyul', 'gwakjaeu', 'samyeong', 'brucelee', 'choibaedal', 'ali'].forEach(function (id) { var r = DS.recruitHero(s, null, { wi: id }); out.push(id + ':' + (r && r.wi ? r.wi.k + ':' + r.role : 'none')); }); DS.mercTidy && DS.mercTidy(s); return { out: out, on: DS.wbList(s).map(function (b) { return b.k; }) }; });
-  A(c.out.every(x => /:new:/.test(x)), 'the fourteen join: ' + c.out.join(' '));
+  A(c.out.every(x => /:new:/.test(x)), 'the seventeen join: ' + c.out.join(' '));
   A(['camelot', 'troy', 'imjin', 'fists'].every(k => c.on.indexOf(k) >= 0), 'all four new bonds are on: ' + c.on.join(', '));
   c = await ev((NEWB) => {
     var s = DS.G.save, out = {};
@@ -181,17 +181,17 @@ module.exports = async function (page, shot, L) {
     var box = o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ') : '';
     return { cards: cards.length, per: per, shadow: shadow, met: met, box: box, txt: o.innerText, live: DS.WI_LIST.filter(function (w) { return DS.wiLive(DS.G.save, w.id); }).length };
   });
-  A(c.cards === 140 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 14), '도감: 140 cards, fourteen per class ' + JSON.stringify(c.per));
-  A(c.met === c.live && c.shadow === 140 - c.live, '도감: ' + c.met + ' met, ' + c.shadow + ' still shadows 「???」');
+  A(c.cards === 170 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 17), '도감: 170 cards, seventeen per class ' + JSON.stringify(c.per));
+  A(c.met === c.live && c.shadow === 170 - c.live, '도감: ' + c.met + ' met, ' + c.shadow + ' still shadows 「???」');
   A(/숨은 인연 4\/12/.test(c.box) && /카멜롯/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
   A(!new RegExp(BADS).test(c.txt), '도감 text: no NaN / undefined / em-dash');
-  await shot('dex_140_portrait'); A(await noScroll(), '도감: no horizontal scroll at 390');
+  await shot('dex_170_portrait'); A(await noScroll(), '도감: no horizontal scroll at 390');
   await ev(() => { var b = document.querySelector('.widex .wicard[data-wiid="gandalf"]'); if (b) b.click(); }); await sleep(700);
   c = await ev(() => { var o = document.querySelectorAll('.ov'); var t = o.length ? o[o.length - 1].innerText.replace(/\s+/g, ' ') : ''; return t; });
   A(/간달프|\?\?\?/.test(c) && !new RegExp(BADS).test(c), 'a card opens without junk: 「' + c.slice(0, 80) + '」');
   await closeAll();
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(600);
-  await land(); await shot('dex_140_land'); A(await noScroll(), 'landscape 도감: no horizontal scroll'); await port();
+  await land(); await shot('dex_170_land'); A(await noScroll(), 'landscape 도감: no horizontal scroll'); await port();
   await closeAll();
   // 박물관 · 손님 · 이번 주의 위인이 새 사람도 고른다
   c = await ev(() => { var s = DS.G.save, ws = {}, k0 = DS.wkKey(); for (var i = 0; i < 400; i++) { var w = DS.wkWi(k0 + i); if (w) ws[w.id] = 1; } var n3 = DS.WI3_IDS.filter(function (id) { return ws[id]; }).length; return { n3: n3, all: Object.keys(ws).length }; });
@@ -208,7 +208,7 @@ module.exports = async function (page, shot, L) {
   A(c.ok && c.n >= 10 && c.sim && !c.wtr, 'a 2.16.1 save opens as before ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(600);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, box: o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ').slice(0, 30) : '' }; });
-  A(c.cards === 140 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 140 위인 and 「' + c.box + '」');
+  A(c.cards === 170 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 170 위인 and 「' + c.box + '」');
   await shot('old_save_dex');
   await closeAll();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));
