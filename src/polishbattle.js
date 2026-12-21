@@ -53,7 +53,48 @@ function sparks(g, p, f) {
   }
   g.restore();
 }
+// 예고가 여럿 겹치면 먼저 닿는 것만 본다. 걸음을 옮길 때는 그림 대신 실제로 맞을 칸을 따진다.
+function covers(tiles, u) {
+  for (var i = 0; i < tiles.length; i++) if (tiles[i][0] === u.x && tiles[i][1] === u.y) return true;
+  return false;
+}
+function dangerClocks(view, g) {
+  var sim = view.sim, game = DS.G;
+  if (!sim || !game || game.view !== view || game.sim !== sim || sim.result || sim.expRound ||
+      (sim.mode !== 'scn' && sim.mode !== 'zone') || (!sim.tele.length && !sim.sq.length)) return;
+  for (var i = 0; i < sim.units.length; i++) {
+    var u = sim.units[i], v = view.vu[u.id];
+    if (u.side !== 'ally' || u.role !== 'cmd' || u.dead || !v || !sim.dz.ally[u.y * sim.w + u.x] || !view.onScreen(v.x,v.y)) continue;
+    // 프레임 수를 세면 멈춤이나 배속 때 어긋난다. 시전은 남은 시간, 낙하는 지난 시간이 들어 있다.
+    var left = Infinity, dur = 0, j, p;
+    for (j = 0; j < sim.tele.length; j++) {
+      p = sim.tele[j];
+      if (p.u.side === 'enemy' && !p.u.dead && p.t < left && covers(p.tiles,u)) { left = p.t; dur = p.dur; }
+    }
+    for (j = 0; j < sim.sq.length; j++) {
+      p = sim.sq[j];
+      if (p.dz && !p.end && !p.u.dead && p.side === 'enemy' && p.d0 + p.at[0] - p.t < left && covers(p.tiles,u)) {
+        dur = p.d0 + p.at[0]; left = dur - p.t;
+      }
+    }
+    if (left > 0 && dur > 0) view.dangerDial(g,v,Math.min(1,left/dur),left <= 0.5);
+  }
+}
+// 머리 위 체력과 발밑 이름 사이, 어깨 끝에 작은 시계 하나. 마지막 반초에는 번쩍임 없이 색만 바뀐다.
+V.dangerDial = function (g, v, part, soon) {
+  var s = Math.min(1.25,Math.max(0.85,1.95 / this.k)), a = -tau/4, b = a + tau*part;
+  var x = v.x*16 + 15.2;
+  if ((x + 5*s - this.cam.x)*this.k > this.W) x -= 14.4;
+  g.save(); g.translate(x, v.y*16 + 5.6); g.scale(s,s);
+  g.fillStyle = '#211526'; g.beginPath(); g.arc(0,0,4.95,0,tau); g.fill();
+  g.fillStyle = soon ? '#ea2f36' : '#952436'; g.beginPath(); g.arc(0,0,3.4,0,tau); g.fill();
+  g.strokeStyle = soon ? '#fffceb' : '#ffd865'; g.lineWidth = 1.05;
+  g.beginPath(); g.arc(0,0,3.9,a,b); g.stroke();
+  g.fillStyle = '#fffbe3'; g.fillRect(-0.65,-2.5,1.3,3.1); g.fillRect(-0.65,1.3,1.3,1.2);
+  g.restore();
+};
 V.drawFx = function (g, dt) {
+  dangerClocks(this,g);
   var marks = this.cutMarks;
   if (marks && marks.length) {
     if (!rich(this)) marks.length = 0;

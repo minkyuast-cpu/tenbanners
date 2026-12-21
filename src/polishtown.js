@@ -142,3 +142,102 @@ css+=town+'.sh{background:linear-gradient(90deg,#10131bd1,transparent 54%,#10142
   '@media(max-width:359px){'+town+'.twgrid .twrow{padding-inline:6px;gap:5px}'+town+'.twgrid .twrow .tx b{font-size:13px}}';
 var style=document.createElement('style');style.id='town-paint';style.textContent=css;document.head.appendChild(style);
 })();
+
+// 해밀의 두 갈림길. 바닥과 풀 위에만 찍고, 인물과 간판은 이 위에 그린다.
+(function () {
+'use strict';
+if (typeof document==='undefined'||!DS.View) return;
+var V=DS.View.prototype, ambient=V.drawAmbient;
+var cloth=[
+  ['#872849','#dc4861','#ff9185','#ffc5ce'],
+  ['#174957','#218878','#59d59d','#ffdb56'],
+  ['#7f332b','#c95628','#ffa03c','#ffcc52'],
+  ['#313f75','#4a75ae','#8fcfec','#f4ffff']
+];
+// 계절이 바뀔 때만 작은 그림 한 장을 갈아 끼운다. 밖으로 나가면 마을과 함께 버린다.
+function courtyard(season) {
+  var sheet=document.createElement('canvas'), p=cloth[season]||cloth[0], ink='#472c37', gold='#ffcc68', sun='#fff1ae';
+  sheet.width=240; sheet.height=128;
+  var g=sheet.getContext('2d');
+  g.scale(2,2);
+  function box(x,y,w,h,c) {g.fillStyle=c;g.fillRect(x,y,w,h);}
+  function shape(c,v) {
+    g.fillStyle=c; g.beginPath(); g.moveTo(v[0],v[1]);
+    for (var j=2;j<v.length;j+=2) g.lineTo(v[j],v[j+1]);
+    g.closePath(); g.fill();
+  }
+  function circle(r,c) {g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.fill();}
+  // 길에 박힌 열 조각의 돌과 길잡이별
+  g.save(); g.translate(16,16);
+  circle(14,'#967443'); circle(13.4,'#ffe6a1'); circle(12.6,'#bea069'); circle(9,'#927047'); circle(8.3,'#ffe8a0'); circle(7.3,'#627462');
+  for (var n=0;n<10;n++) {
+    shape(n%2?'#ebcf8b':'#ffecb6',[-3,-12,3,-12,2,-9.5,-2,-9.5]);
+    shape(n%2?'#ad7750':p[0],[-1,-11,0,-12,1,-11,0,-10]);
+    g.rotate(Math.PI/5);
+  }
+  for (n=0;n<4;n++) {
+    shape('#e3ac59',[0,-9,2,-2,0,0]); shape('#fff1b5',[0,-9,-2,-2,0,0]);
+    shape('#ffdc85',[2,-2,5,-5,2.5,-1]); g.rotate(Math.PI/2);
+  }
+  circle(2.4,'#785337'); circle(1.7,p[1]); circle(.8,sun); g.restore();
+
+  // 깃발의 끝만 바람을 따라 움직이고 기둥과 꽃은 제자리에 남긴다.
+  function flag(frame) {
+    var d=[0,1,0,-1][frame], f=[-1,0,1,0][frame];
+    box(3,26,20,2,'#29213644'); box(6,27,11,2,'#21263555');
+    box(9,4,3,21,ink); box(10,4,1,20,'#b4703e');
+    box(8,3,5,2,ink); box(9,2,3,2,gold); box(10,1,1,2,sun);
+    box(5,6,14,2,ink); box(6,6,12,1,gold); box(4,6,2,2,'#d18e40'); box(18,6,2,2,'#d18e40');
+    shape(ink,[6,8,18,8,18+d,15,17+f,21,12+f,18,7+f,21,6+d,15]);
+    shape(gold,[7,8,17,8,17+d,15,16+f,19,12+f,17,8+f,19,7+d,15]);
+    shape(p[1],[8,8,16,8,16+d,15,15+f,17,12+f,16,9+f,17,8+d,15]);
+    box(8,8,2,6,p[2]); box(15,8,1,6,p[0]);
+    shape(sun,[12,9,13,11,15,12,13,13,12,15,11,13,9,12,11,11]);
+    box(11.5,11.5,1,1,p[0]);
+    box(7,23,8,4,'#5a3d40'); box(8,23,6,3,'#a46947'); box(7,23,8,1,gold);
+    for(var j=0;j<6;j++){
+      var x=6+(j*7)%12, y=25+(j*3)%4;
+      box(x-2,y-1,4,2,'#22543b'); box(x-1,y-2,3,1,'#7fa74e');
+      box(x-1,y-2,2,2,p[3]); box(x,y-2,1,1,sun);
+    }
+    if (season===3) { box(6,5,12,1,'#def5ff'); box(7,4,6,1,'white'); }
+  }
+  // 집 앞에 웅크린 고양이는 꼬리를 흔들다 가끔 눈을 감는다.
+  function cat(frame) {
+    var a='#c96c29', b='#ffaa4d', c='#fff0bf', y=[9,8,7,8][frame];
+    box(2,12,16,2,'#27332466');
+    box(1,y,2,12-y,ink); box(2,10,6,3,ink); box(2,y,1,11-y,b); box(3,11,5,1,a); box(1,y-1,2,1,c);
+    box(5,6,10,7,ink); box(4,8,3,4,ink); box(5,8,6,4,a); box(6,7,5,3,b);
+    box(7,7,1,2,a); box(9,7,1,2,a);
+    box(10,3,2,2,ink); box(16,3,2,2,ink); box(10,4,8,6,ink); box(9,6,10,3,ink);
+    box(11,4,1,1,b); box(16,4,1,1,b); box(11,5,6,4,b); box(10,6,8,3,b); box(13,5,2,2,a);
+    box(11,8,6,2,c); box(12,10,4,2,c); box(13,8,2,1,'#965042');
+    box(11,7,1,2,ink); box(16,7,1,2,ink);
+    if (frame===3) {box(11,7,1,1,b);box(16,7,1,1,b);box(11,8,2,1,ink);box(15,8,2,1,ink);}
+    box(9,11,3,1,c); box(15,11,2,1,c);
+  }
+  for (n=0;n<4;n++) {
+    g.save(); g.translate(24*n,32); flag(n); g.restore();
+    g.save(); g.translate(32+n*20,0); cat(n); g.restore();
+  }
+  return {season:season,sheet:sheet};
+}
+V.drawAmbient=function (g,dt) {
+  var result=ambient.apply(this,arguments);
+  if (!DS.G||this!==DS.G.view||!this.map||!this.sim||this.sim.mode!=='town'||this.sim.combat||DS.G.scn||!DS.G.zone||DS.G.zone.id!=='haemil') return result;
+  var art=this._homeLight;
+  if (!art||art.season!==this.map.season) art=this._homeLight=courtyard(this.map.season);
+  var still=this.lite||this.calmN||this.lowFx||DS.fxFreeze||DS.fxLite()||DS.ART==='pixel', t=still?0:this.time;
+  var flag=Math.floor(t*3)%4, cat=t%6>5.64?3:Math.round(1+Math.sin(t*2.8));
+  g.save();
+  try {
+    g.globalAlpha=.68; g.drawImage(art.sheet,0,0,64,64,136,88,32,32);
+    g.globalAlpha=.5; g.drawImage(art.sheet,0,0,64,64,140,188,24,24);
+    g.globalAlpha=1;
+    g.drawImage(art.sheet,48*flag,64,48,64,78,69,20,27);
+    g.drawImage(art.sheet,48*((flag+1)%4),64,48,64,191,69,20,27);
+    g.drawImage(art.sheet,64+40*cat,0,40,32,96,79,17,15);
+  } finally {g.restore();}
+  return result;
+};
+})();

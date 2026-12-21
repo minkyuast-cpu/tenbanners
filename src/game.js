@@ -1047,6 +1047,7 @@ function onLose() {
       '<p class="dim">' + (hd ? '교회에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
       '<button class="btn gold wide" data-close>교회로</button></div>', 'modal center');
     o.onclose = function () { if (!toChurch()) lineageFlush(function () { backToField(true); }); };
+    if (DS.fieldReport) DS.fieldReport(o, G.scn, true);
   }, 1400);
 }
 // 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서. 「교회로」 → 검게 가라앉는다 → 마을의 교회 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
@@ -2184,15 +2185,40 @@ function softPause(ms) {
 }
 function softResume() { if (!G.softUntil) return; var late = performance.now() >= G.softUntil; G.softUntil = 0; if (G.pause) { G.pause = false; renderSys(); } if (!late) toastOff(); }      // 명령을 내려 풀었으면 안내 글도 걷는다
 // 받은 피해: 때린 적의 이름별로 (독·지형처럼 때린 이가 없으면 따로)
-function hurtBy(e) {
+function hurtBy(e, u) {
   var src = e.by ? G.sim.byId[e.by] : null, vu = !src && e.by && G.view.vu[e.by] ? G.view.vu[e.by].u : null, who = src || vu, st = G.stats;
   var k = who ? (who.role === 'boss' ? '보스 ' : '') + who.name : '독, 지형';
   st.hurt = st.hurt || {}; st.hurt[k] = (st.hurt[k] || 0) + e.v; st.hurtAll = (st.hurtAll || 0) + e.v;
+  // 싸움 기록에서 받은 피해와 적의 몫은 같은 명부를 기준으로 센다. 소환수가 맞은 것은 뺀다.
+  if (G.scn && !G.scn.pit && !G.stand && (u.role === 'cmd' || u.role === 'merc')) {
+    var taken = st.taken || (st.taken = {}), threats = st.threats || (st.threats = {});
+    taken[e.id] = (taken[e.id] || 0) + e.v;
+    threats[k] = (threats[k] || 0) + e.v;
+  }
 }
+// 정찰은 이동 명령만 내린다. 메뉴를 열 때 본 무리가 남아 있어야 하고, 자동 사냥 설정은 그대로 둔다.
+DS.scoutWalk = function (sim, spot, members) {
+  if (!sim || sim !== G.sim || sim.mode !== 'zone' || G.scn || G.ending) return '지금은 갈 수 없다';
+  var me = sim.byId[G.sel], why = warpWhy(G.zone.id);
+  if (why) return why;
+  if (sim.combat) return '싸움이 끝나면 갈 수 있다';
+  if (!me || me.dead || !sim.inb(spot.x,spot.y)) return '지금은 갈 수 없다';
+  var target = members.filter(function (u) { return !u.dead && !u.gone && sim.byId[u.id] === u; })[0];
+  if (!target || (target.gp ? !sim.pl || !sim.pl.gp || sim.pl.gp.us.indexOf(target) < 0 :
+      !spot.alive || target.grp !== spot.id || sim.groups.indexOf(spot) < 0)) return '이미 사라진 무리다';
+  if (target.gp) spot = target;
+  if (G.aim) cancelAim();
+  G.guideExit = G.pendPoi = null;
+  G.goal = { x:spot.x, y:spot.y, zone:G.zone.id, poi:null, tries:0, scout:target.grp };
+  order(me,{ t:'move', x:spot.x, y:spot.y });
+  G.view.mark = { x:spot.x, y:spot.y, t:0 };
+  return '';
+};
 function resumeGoal() {
   var g = G.goal, me = G.sim && G.sim.byId[G.sel];
   if (!g) return;
   if (!me || me.dead || G.scn || G.ending || g.zone !== G.zone.id) { G.goal = null; return; }
+  if (g.scout != null && !G.sim.units.some(function (u) { return u.grp === g.scout && !u.dead && !u.gone && !u.summoned; })) { G.goal = null; return; }
   if (Math.abs(me.x - g.x) + Math.abs(me.y - g.y) <= 1) { G.goal = null; if (g.poi && !G.hold && !(G.sim.combat && pressed())) openPoi(g.poi); return; }      // 싸우다 보니 이미 닿아 있었다: 문을 열어 준다 (전엔 그냥 멈춰 섰다)
   if (me.order && me.order.t === 'move' && me.order.x === g.x && me.order.y === g.y) return;      // 아직 가는 중
   if (++g.tries > 6) { G.goal = null; G.pendPoi = null; toast('길이 막혔다. 길 안내를 멈춘다'); return; }
@@ -2356,10 +2382,18 @@ function onEvents(evs) {
           if (ripe) fuseNews(ripe);
         }
         break;
+      case 'heal':
+        // 회복 소식에는 받은 이만 있다. 기술을 쓴 사람의 공으로 잘못 세지 않는다.
+        u = sim.byId[e.id];
+        if (G.scn && !G.scn.pit && !G.stand && u && u.side === 'ally' && (u.role === 'cmd' || u.role === 'merc')) {
+          var healed = G.stats.healed || (G.stats.healed = {});
+          healed[e.id] = (healed[e.id] || 0) + e.v;
+        }
+        break;
       case 'hit':      // 누가 얼마나 때렸나 (엔진이 by 를 실어 줄 때만) · 용병이 위태로우면 한마디
         u = sim.byId[e.id]; if (!u) break;
         if (e.by && u.side === 'enemy') { var hb = statId(e.by); G.stats.dmg[hb] = (G.stats.dmg[hb] || 0) + e.v; }
-        else if (u.side === 'ally' && u.role !== 'shade') hurtBy(e);      // r8 hud: 누구에게 가장 많이 맞았나 (전멸 화면이 읽는다) · 2.5.0: 그림자가 받은 것은 빼고
+        else if (u.side === 'ally' && u.role !== 'shade') hurtBy(e, u);      // r8 hud: 누구에게 가장 많이 맞았나 (전멸 화면이 읽는다) · 2.5.0: 그림자가 받은 것은 빼고
         if (u.side === 'ally' && u.role === 'cmd' && G.chipEls[u.id] && !calm()) { var cel = G.chipEls[u.id].el; cel.classList.remove('hit'); void cel.offsetWidth; cel.classList.add('hit'); if (e.crit && u.id === G.sel) haptic(30); }      // r26: 맞은 가문의 칩이 붉게 떨린다
         if (u.side === 'ally' && !u.dead && (u.role === 'cmd' || u.role === 'merc') && u.hp < u.mhp * 0.3 && !u.barkLow) { if (bark(u, 'low')) u.barkLow = true; } else if (u.side === 'ally' && u.hp > u.mhp * 0.6) u.barkLow = false;      // r32 전투 대사
         if (u.side === 'ally' && u.role === 'cmd' && !u.dead) cmdLow(u);

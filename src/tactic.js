@@ -75,9 +75,9 @@ DS.tacGate = function (s, sc) {
   if (sel && of.indexOf(sel) < 0) { pick = null; sel = ''; }
   var h = '<section class="tacg' + (fresh ? ' in' : '') + '"><h4>작전 카드 <small>하나만 고른다. 안 골라도 된다</small></h4><div class="tacrow">';
   of.forEach(function (k, i) {
-    var c = C[k], bet = c.k === 'b';
+    var c = C[k], bet = c.k === 'b', plus = bet ? DS.tacBonus(sc, k, !s.cleared[sc.id]) : 0;
     h += '<button class="tacc ' + (bet ? 'b' : 't') + (sel === k ? ' on' : '') + '" data-tac="' + k + '" style="--i:' + i + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '" aria-label="' + esc((bet ? '내기 ' : '작전 ') + c.n + '. ' + c.up + '. ' + c.dn) + '">' +
-      '<i class="tkd">' + (bet ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
+      '<i class="tkd">' + (bet ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + (plus ? '<strong class="gbgold">+' + U.fmtN(plus) + '골드</strong>' : '') + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
   });
   return h + '</div><p class="tacsel">' + (sel ? esc('「' + C[sel].n + '」을 들고 들어간다. 다시 누르면 내려놓는다') : '고르지 않으면 평소대로 싸운다') + '</p></section>';
 };

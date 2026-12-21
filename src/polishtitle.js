@@ -33,6 +33,15 @@
   }
   sky += '<path fill="#dcfcff" opacity=".76" d="' + stars + '"/>';
   var skyImage = image(390, 250, sky);
+  // 언덕 위의 등불. 작은 등일수록 오래 떠 있게 해 먼 마을에서 올라오는 깊이를 낸다.
+  var lamp = image(32,32,
+    '<defs><radialGradient id="fire"><stop stop-color="#ffca45"/><stop offset=".34" stop-color="#ff973a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8430" stop-opacity="0"/></radialGradient></defs>' +
+    '<circle cx="16" cy="16" r="16" fill="url(#fire)"/>' +
+    '<path fill="#fa6625" d="M12 9h8v1h2v7h-1v4H11v-4h-1v-7h2Z"/>' +
+    '<path fill="#ffbc43" d="M13 9h6v2h2v4h-1v5h-8v-5h-1v-4h2Z"/>' +
+    '<path fill="#fff5a1" d="M12 10h8v1h-8Zm1 3h6v7h-6Z"/>' +
+    '<path fill="#fffdf3" d="M15 14h2v2h1v4h-4v-4h1Z"/>' +
+    '<path fill="#b44126" d="M12 20h8v2h-8Z"/><path fill="#ffd766" d="M14 20h4v1h-4Zm1 3h2v2h-2Z"/>');
   var style = document.createElement('style');
   style.id = 'dawn-title';
   style.textContent =
@@ -53,5 +62,30 @@
     '@keyframes dawn-veil{from{opacity:.62}to{opacity:1}}' +
     '@media(max-height:610px){#s-title.tsc .tsc-bg:before{background-size:100% 42%,100% 100%,100% 100%,100% 100%}#s-title .title-top:before{display:none}}' +
     '@media(orientation:landscape) and (max-height:560px){#s-title.tsc .tsc-bg:before{background-size:100% 49%,100% 100%,100% 100%,100% 100%;background-position:left top}html body #app#app #s-title.tsc .title-bottom{background:radial-gradient(ellipse at center,#050b1de6 24%,#050b1d99 58%,transparent 75%)}}';
+
+  style.textContent +=
+    '#s-title.tsc .hm-sky{position:absolute;inset:1% 0 41%;overflow:hidden;pointer-events:none}' +
+    '#s-title.tsc .hm-sky i{position:absolute;top:0;height:100%;width:var(--size);background:' + lamp + ' center bottom/100% var(--size) no-repeat;transform:translate(-50%,var(--rise))}' +
+    '@media(prefers-reduced-motion:no-preference){html:not(.calm) #s-title.tsc .hm-sky i{animation:hm-rise var(--flight) linear var(--start) infinite}}' +
+    '@media(max-height:610px){#s-title.tsc .hm-sky{bottom:48%}#s-title.tsc .hm-sky i{width:calc(var(--size)*.8);background-size:100% calc(var(--size)*.8)}}' +
+    '@keyframes hm-rise{0%{transform:translate(-50%,8%);opacity:0}15%,76%{opacity:1}48%{transform:translate(-24%,-35%)}100%{transform:translate(-63%,-86%);opacity:0}}';
   document.head.appendChild(style);
+  var titleArt = DS.titleArt;
+  if (!titleArt) return;
+  DS.titleArt = function (cv) {
+    var result = titleArt.apply(this,arguments), box = cv.parentNode;
+    if (!box) return result;
+    var old = box.querySelector('.hm-sky');
+    if (old) old.remove();
+    if (!box.closest || !box.closest('#s-title.tsc')) return result;
+    var lights = document.createElement('span');
+    lights.className = 'hm-sky'; lights.setAttribute('aria-hidden','true');
+    [[11,21,34],[23,36,47],[33,16,17],[41,22,62],[49,29,20],[58,17,40],[68,20,13],[92,26,49]].forEach(function (p) {
+      var el = document.createElement('i'), duration = 35-p[1]/2;
+      el.style.cssText = 'left:'+p[0]+'%;--size:'+p[1]+'px;--flight:'+duration+'s;--start:'+(-duration*p[2]/100)+'s;--rise:'+(8-p[2]*.9)+'%';
+      lights.appendChild(el);
+    });
+    box.appendChild(lights);
+    return result;
+  };
 })();

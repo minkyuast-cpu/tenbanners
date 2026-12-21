@@ -116,6 +116,113 @@ function hud() {
 }
 setInterval(function () { if (!document.hidden && G.save && G.sim) hud(); }, 330);
 DS.miniTick = hud;      // 설정을 바꾼 바로 그때 한 번 (기다리지 않게)
+// 지도에서 무리를 눌러도 출발하지 않는다. 칸이 촘촘한 곳은 거리 순으로도 같은 무리를 고를 수 있다.
+var scoutStyle = '<style>' +
+  '.fmap .fmapcv{cursor:crosshair;max-width:100%}' +
+  '.scout55{background:linear-gradient(112deg,#132c35,#101e2b 78%);border:1px solid #47606c;color:#eef4f4;padding:9px 10px;border-radius:11px;margin:5px 0 8px;font-size:13px;line-height:1.4;word-break:keep-all}' +
+  '.scout55 .sc-top,.scout55 .sc-head,.scout55 .sc-bot,.scout55 .sc-members,.scout55 .sc-members span{display:flex;align-items:center;gap:6px}' +
+  '.scout55 .sc-top{justify-content:space-between;color:#ffdf99;font-size:14px}.scout55 .sc-top span{font-size:12px;color:#bbd1d8}' +
+  '.scout55 .sc-list{display:flex;gap:5px;overflow-x:auto;padding:6px 0 3px;scrollbar-width:thin;scrollbar-color:#49626b transparent;overscroll-behavior-x:contain}' +
+  '.scout55 button{font:inherit;min-height:44px;color:inherit;border-radius:8px;padding:4px 7px}' +
+  '.scout55 .sc-list button{flex:0 0 28%;min-width:78px;overflow:hidden;background:#ffffff08;border:1px solid #ffffff22;font-size:12px}' +
+  '.scout55 .sc-list b,.scout55 .sc-list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.scout55 .sc-list small{font-size:11px;color:#b7cbd2}.scout55 .sc-list button[aria-pressed=true]{background:#1d4749;border-color:#72daca;color:#90f4de}' +
+  '.scout55 .sc-head{margin-top:5px;flex-wrap:wrap}.scout55 .sc-head b{margin-left:auto}.scout55 .sc-members{flex-wrap:wrap;margin:6px 0;gap:3px 12px}.scout55 .sc-members .sc-elite{color:#ffdb8b}' +
+  '.scout55 .sc-members span{max-width:100%;overflow-wrap:anywhere}.scout55 .sc-members .px{max-height:26px;max-width:26px;object-fit:contain;flex:none}' +
+  '.scout55 .sc-bot{justify-content:space-between;border-top:1px solid #ffffff22;padding-top:6px;font-size:12px;color:#c2d6de}' +
+  '.scout55 .sc-bot button{flex:none;min-width:95px;border:1px solid #ffe1a0;background:linear-gradient(#ffe2a3,#e0b668);font-weight:700;font-size:14px;color:#2a1c0a}' +
+  '.scout55 .sc-bot button:disabled{background:#304454;color:#d5e3ea;border-color:#526878}.scout55 button:active{filter:brightness(1.25)}' +
+  '.scout55 button:focus-visible{outline:2px solid #ffe5a3;outline-offset:-3px}' +
+  '</style>';
+function scout(c, z, S, panel) {
+  var sim = G.sim, me = sim.byId[G.sel], U = DS.ui;
+  if (!panel || !me || me.dead || c._scout) return;
+  var groups = [], units = Object.create(null), el = eliteSet(z), gold = sim.pl && sim.pl.gp, chosen = 0;
+  // 원래 나온 마릿수가 아니라, 지금 지도의 무리에 남은 적만 센다.
+  sim.units.forEach(function (u) {
+    if (u.side === 'enemy' && u.grp != null && !u.dead && !u.gone && !u.summoned) (units[u.grp] || (units[u.grp] = [])).push(u);
+  });
+  function add(point, members, label) {
+    var dx = point.x - me.x, dy = point.y - me.y, d = Math.abs(dx) + Math.abs(dy);
+    var dir = d ? ['동쪽','남동쪽','남쪽','남서쪽','서쪽','북서쪽','북쪽','북동쪽'][(Math.round(Math.atan2(dy,dx) * 4 / Math.PI) + 8) % 8] : '여기';
+    groups.push({ p: point, members: members, label: label, dist: d, dir: dir });
+  }
+  sim.groups.forEach(function (g) {
+    if (g.alive > 0 && units[g.id]) add(g, units[g.id], el[g.id] ? '현상금' : g.lair ? '소굴' : '');
+  });
+  if (gold && gold.us) {
+    var left = gold.us.filter(function (u) { return !u.dead && !u.gone; });
+    if (left.length) add(left[0], left, '금빛 무리');
+  }
+  groups.sort(function (a,b) { return a.dist - b.dist; });
+  if (!groups.length) { panel.textContent = '지금 보이는 무리가 없다.'; return; }
+  c._scout = true;
+  var html = '<div class="sc-top"><b>무리 정찰</b><span>지도에서 누르거나 옆으로 밀기</span></div><div class="sc-list" aria-label="가까운 무리부터">';
+  groups.forEach(function (a,i) {
+    html += '<button data-scout="' + i + '"><b>' + U.esc(a.label || a.members[0].name) + '</b><small>' + a.dir + ' ' + a.dist + '칸</small></button>';
+  });
+  panel.innerHTML = html + '</div><div class="sc-info" aria-live="polite"></div>';
+  var list = panel.querySelector('.sc-list'), info = panel.querySelector('.sc-info');
+  function show(i, tapped) {
+    var a = groups[i], p = a.p, L = p.L, pl = DS.partyL(G.save), color = dangerCol(L,pl);
+    var status = color === COL.risk ? '위험' : color === COL.low ? '권장 미달' : '권장 이상';
+    var kinds = Object.create(null), rows = '';
+    a.members.forEach(function (u) {
+      var k = u.name;
+      if (!kinds[k]) kinds[k] = { unit:u, n:0 };
+      kinds[k].n++;
+    });
+    Object.keys(kinds).forEach(function (k) {
+      var item = kinds[k], face = DS.unitSprite(item.unit);
+      var elite = item.unit.elite != null;
+      rows += (elite ? '<span class="sc-elite">' : '<span>') + U.sprTag(U.esc(face[0]),U.esc(face[1] || ''),1.55,true) + (elite && item.unit.title ? U.esc(item.unit.title) + ' · ' : '') + U.esc(k) + ' ×' + item.n + '</span>';
+    });
+    var held = sim.combat || DS.travelHeld();
+    info.innerHTML = '<div class="sc-head"><strong style="color:' + color + '">' + status + '</strong><span>' + DS.lvText(L) + ' · ' + a.members.length + '마리</span><b>' + a.dir + ' ' + a.dist + '칸</b></div>' +
+      '<div class="sc-members">' + rows + '</div><div class="sc-bot"><span>우리 평균 ' + DS.lvText(pl) + '<br>권장 ' + DS.lvText(DS.recOfL(L)) + '</span>' +
+      '<button data-scout-walk' + (held ? ' disabled' : '') + '>' + (sim.combat ? '싸우는 중' : held ? '이동 불가' : '걸어가기') + '</button></div>';
+    U.hydrate(info);
+    list.children[chosen].setAttribute('aria-pressed','false'); chosen = i;
+    var btn = list.children[i]; btn.setAttribute('aria-pressed','true');
+    if (tapped) {
+      var b = btn.getBoundingClientRect(), lr = list.getBoundingClientRect();
+      if (b.left < lr.left || b.right > lr.right) list.scrollLeft += b.left - lr.left - (lr.width - b.width)/2;
+      var sb = panel.closest('.sb');
+      if (sb) sb.scrollTop += Math.max(0,panel.getBoundingClientRect().bottom - sb.getBoundingClientRect().bottom + 5);
+    }
+    paint(c,z,S,true);
+    var ctx = c.getContext('2d'), x = Math.round((p.x+.5)*S), y = Math.round((p.y+.5)*S);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.strokeStyle = '#0c1e29'; ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = '#83ffde'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  }
+  c.addEventListener('click',function (e) {
+    var rect = c.getBoundingClientRect(), x = e.clientX - rect.left - c.clientLeft, y = e.clientY - rect.top - c.clientTop;
+    var hit = -1, d = 16*16;
+    groups.forEach(function (a,i) {
+      var dx = (a.p.x+.5)*c.clientWidth/z.w - x, dy = (a.p.y+.5)*c.clientHeight/z.h - y;
+      if (dx*dx + dy*dy < d) { d = dx*dx + dy*dy; hit = i; }
+    });
+    // 입구와 출구 바로 위를 눌렀을 때 옆에 붙은 다른 무리가 골라지지 않게 한다.
+    if (hit < 0 || z.pois.some(function (p) {
+      if (!p || p.mini === false || (p.t !== 'gate' && p.t !== 'exit' && p.t !== 'dungeon')) return false;
+      var dx = (p.x+.5)*c.clientWidth/z.w - x, dy = (p.y+.5)*c.clientHeight/z.h - y;
+      return dx*dx + dy*dy <= d;
+    })) return;
+    U.A('tap'); show(hit,true);
+  });
+  panel.addEventListener('click',function (e) {
+    var pick = e.target.closest('[data-scout]');
+    if (pick) { U.A('tap'); show(+pick.dataset.scout,true); return; }
+    if (!e.target.closest('[data-scout-walk]')) return;
+    var menu = panel.closest('.ov.menu'), a = groups[chosen];
+    if (!menu || !menu.isConnected || menu.classList.contains('ghost')) return;
+    var why = z !== fieldNow() || sim !== G.sim ? '들판이 바뀌었다' : DS.scoutWalk(sim,a.p,a.members);
+    if (why) { U.A('cancel'); U.toast(why); return; }
+    menu.close(); U.A('ok'); U.toast(G.pause ? '다시 시작하면 무리로 간다' : '고른 무리로 걸어간다');
+  });
+  show(0,false);
+}
 // 지도 탭: 「이 들판」 구역의 글 (ui.js tabMap 이 부른다). 들판이 아니면 ''
 DS.miniHtml = function () {
   var z = fieldNow(); if (!z) return '';
@@ -127,9 +234,10 @@ DS.miniHtml = function () {
     else if (p.t === 'exit' && DS.ZONES[p.to]) exits += '<button class="chipbtn fexit' + off + '" data-z="' + p.to + '">' + esc(DS.josa(DS.ZONES[p.to].name, '으로')) + '</button>';
   });
   return '<h4 id="hjfield">이 들판, ' + esc(z.name) + '</h4><div class="fmap"><canvas class="fmapcv" aria-label="' + esc(z.name) + ' 지도"></canvas></div>' +
+    scoutStyle + '<div class="scout55"></div>' +
     '<p class="maplg fmlg"><span><i class="k fme"></i>우리 부대</span><span><i class="k fgt"></i>시나리오 입구</span><span><i class="k fex"></i>나가는 길</span><span><i class="k fsafe"></i>무리</span><span><i class="k flow"></i>권장 미달</span><span><i class="k frisk"></i>위험</span><span><i class="k fgold"></i>금빛 무리</span>' + (DS.nemLegend ? DS.nemLegend() : '') + '<span><i class="k fpoi"></i>들를 곳</span></p>' +
     (chips || exits ? '<nav class="fchips">' + chips + exits + '</nav>' : '') +      // 입구 먼저, 나가는 길은 뒤에
-    '<p class="hint">들어온 길에서 멀수록 무리가 세다. 아래 단추를 누르면 그 앞으로 바로 간다.</p>';
+    '<p class="hint">들어온 길에서 멀수록 무리가 세다. 입구나 나가는 길을 누르면 그 앞으로 바로 간다.</p>';
 };
 // 지도 탭을 그린 뒤: 큰 지도 캔버스에 그린다 (ui.js openMenu 의 그린 뒤 할 일에서 한 줄로 부른다)
 DS.miniPaint = function (body) {
@@ -137,5 +245,6 @@ DS.miniPaint = function (body) {
   var wide = Math.max(200, Math.min(360, (c.parentNode.clientWidth || 340))), S = Math.max(2, Math.floor(wide / z.w));
   c.width = z.w * S * 2; c.height = z.h * S * 2; c.style.width = z.w * S + 'px'; c.style.height = z.h * S + 'px';
   try { paint(c, z, S * 2, true); } catch (e) {}
+  scout(c,z,S * 2,body.querySelector('.scout55'));
 };
 })();

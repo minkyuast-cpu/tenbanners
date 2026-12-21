@@ -8679,3 +8679,28 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
   .sr-duel .sr-desc {align-self:start}
   .sr-duel .sr-quote {padding:3px;font-size:12px}
 }
+
+/* 5.5.0 시나리오 입구. 땅에 따라 다른 산등성이와 기술이 닿을 칸 */
+.gate-head.gbland { --ridge: #806197; --sun: #f0bd9d; padding: 12px 10px; margin: 0 0 8px; gap: 10px; border-radius: 10px; overflow: hidden; position: relative; isolation: isolate; background: radial-gradient(circle at 83% 29%,var(--sun) 0 12px,transparent 13px), linear-gradient(122deg,#111824 8%,var(--ridge)); box-shadow: inset 0 0 0 1px #e3c3804d; }
+.gbland.fern { --ridge: #478580; --sun: #ffe9a6; }
+.gbland.ice { --ridge: #5285ad; --sun: #e4faff; }
+.gbland.ember { --ridge: #b4583c; --sun: #ffdf85; }
+.gbland::before,.gbland::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.gbland::before { background: #11192899; clip-path: polygon(0% 84%,23% 50%,49% 72%,72% 28%,80% 54%,89% 39%,100% 61%,100% 100%,0% 100%); }
+.gbland::after { background: linear-gradient(90deg,#11152222,#16141ed9 35%,#17141a14),linear-gradient(transparent 38%,#0d111bec); }
+.gbland>div { min-width: 0; overflow-wrap: anywhere; text-shadow: 0 1px 3px #090811; }
+.gbland h2 { color: #fff1d4; }
+.gbland p { color: #f7ebe2; }
+.gbtitle small { display: block; color: var(--gold); font-size: 12px; }
+.gbmoves button { font: 600 13px/1.25 var(--f-ui); color: #ffcfbf; border: 1px solid #875050; border-radius: 7px; background: linear-gradient(#492932,#291c26); padding: 6px 8px; min-height: 36px; max-width: 100%; overflow-wrap: anywhere; }
+.gbmoves button small { font: 500 12px/1.3 var(--f-ui); color: #f6c66c; margin-right: 3px; }
+.gbmoves button[aria-expanded="true"] { border-color: #ffd18c; color: #fff8e6; background: #7a3f3a; box-shadow: 0 0 9px #ffad7933; }
+.gbdetail:not([hidden]) { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; border: 1px solid #886348; border-radius: 9px; padding: 10px; background: linear-gradient(120deg,#31232c,#171a24); font: 500 13px/1.5 var(--f-ui); color: #faf3e4; word-break: keep-all; overflow-wrap: anywhere; }
+.gbdetail .gbgrid { flex: none; width: 27%; max-width: 90px; height: 84px; fill: #504855; }
+.gbgrid .hit { fill: #f16660; }
+.gbgrid .mark { stroke: #fff8e8; stroke-width: 1.5; }
+.gbgrid .foe { fill: #ffcf76; }
+.gbdetail em { display: inline-block; color: #ffc398; font-style: normal; margin-left: 7px; }
+.gbdetail small { color: #c9bdba; font-size: 12px; }
+.gbdetail p { margin: 2px 0; }
+.gbgold { display: block; color: #ffdb88; font: 700 13px/1.35 var(--f-ui); }
