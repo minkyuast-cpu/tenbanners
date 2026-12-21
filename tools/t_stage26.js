@@ -78,10 +78,27 @@ module.exports = async function (page, shot, L, X) {
   c = await top();
   A(c.t === LONG && /^1 \/ 4/.test(c.next) && !/typing/.test(c.box) && !c.back, '◀ re-reads the previous line (shown at once)');
   await sleep(300);
-  await tapLine(); await sleep(50); await tapLine(); await sleep(500);      // 두 번 누름
+  // 두 번 누름은 페이지 안에서 잰다. 바깥에서 누를 때마다 좌표를 다시 구하면 60ms 간격도 잠금보다 길어졌다.
+  const pair = await ev(async () => {
+    const el = document.querySelector('.ov.story .story-box .line'), start = performance.now();
+    el.click(); await new Promise(resolve => setTimeout(resolve, 50));
+    const dt = performance.now() - start; el.click(); return dt;
+  });
+  A(pair < 220, '새 줄의 잠금 시간 안에 두 번째 탭 (' + Math.round(pair) + 'ms)');
+  await sleep(500);
   c = await top();
   A(/^2 \/ 4/.test(c.next), 'double tap on a finished line moves one line only (now ' + c.next.trim() + ')');
-  await sleep(700); await tapLine(); await sleep(300); await tapLine(); await sleep(60); await tapLine(); await sleep(400);
+  await sleep(700);
+  const gap = await ev(async () => {
+    const box = document.querySelector('.ov.story .story-box'), el = box.querySelector('.line');
+    el.click(); await new Promise(resolve => setTimeout(resolve, 300));
+    const typing = box.classList.contains('typing'), start = performance.now();
+    el.click(); const shown = !box.classList.contains('typing');
+    await new Promise(resolve => setTimeout(resolve, 60));
+    const dt = performance.now() - start; el.click(); return { typing, shown, dt };
+  });
+  A(gap.typing && gap.shown && gap.dt < 140, '타자 도중 탭으로 줄을 마친 뒤 잠금 안에 다시 누름 (' + Math.round(gap.dt) + 'ms)');
+  await sleep(400);
   c = await top();
   A(c && /^3 \/ 4/.test(c.next) && !/typing/.test(c.box), 'a tap right after a line appears does not skip it: the next tap only completes it (' + c.next.trim() + ')');
   await sleep(300); await tapLine(); await sleep(900); await tapLine(); await sleep(300); await tapLine(); await sleep(300);
@@ -106,11 +123,15 @@ module.exports = async function (page, shot, L, X) {
   A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|평원지기\|벨마르\|김철수 \/ lead「뒷줄이 받아 불렀다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
+  // 이름은 520ms마다 바뀐다. 첫 그림을 파일에 쓰는 시간이 두 번째 관찰에 더해지지 않게 한다.
+  const second = ev(async () => {
+    await new Promise(resolve => setTimeout(resolve, 380 + 560));
+    var o = document.querySelector('.ov.story'), c = o.querySelector('.roll-c'); return { name: c ? c.querySelector('b').textContent : '', on: o.querySelectorAll('.line .rn.on').length };
+  });
   await sleep(380);
   let r1 = await ev(() => { var o = document.querySelector('.ov.story'), c = o.querySelector('.roll-c'); return { c: !!c, name: c ? c.querySelector('b').textContent : '', on: o.querySelectorAll('.line .rn.on').length, n: o.querySelectorAll('.line .rn').length, t: o.querySelector('.line').textContent, rolling: o.querySelector('.story-box').classList.contains('rolling') }; });
   await shot('roll_1');
-  await sleep(560);
-  let r2 = await ev(() => { var o = document.querySelector('.ov.story'), c = o.querySelector('.roll-c'); return { name: c ? c.querySelector('b').textContent : '', on: o.querySelectorAll('.line .rn.on').length }; });
+  const r2 = await second;
   await shot('roll_2');
   await sleep(1500);
   let r3 = await ev(() => { var o = document.querySelector('.ov.story'); return { c: !!o.querySelector('.roll-c'), on: o.querySelectorAll('.line .rn.on').length, rolling: o.querySelector('.story-box').classList.contains('rolling'), next: o.querySelector('.next').textContent }; });
