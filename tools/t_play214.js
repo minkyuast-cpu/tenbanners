@@ -65,7 +65,7 @@ module.exports = async function (page, shot, L) {
   A(gid.saved >= 17 && gid.saved < 25, 'the field gauge is written into the save (' + gid.saved + ')');
   await page.reload(); await page.waitForSelector('#btnCont', { timeout: 30000 }); await page.click('#btnCont'); await sleep(1500); await L.skipStory(page, 5); await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   const g2 = await ev((id) => { var c = DS.G.sim.byId[id]; return { g: c ? c.gauge : -1, zone: DS.G.zone.id }; }, gid.id);
-  A(g2.zone === 'dawn' && g2.g >= 17 && g2.g < 40, 'after a reload in the field the gauge is where it was, not full (' + g2.g.toFixed(1) + ')');
+  A(g2.zone === 'dawn' && g2.g >= 17 && g2.g < 60, /* 5.10.0: 1.5배속이라 기다리는 동안 더 찬다 */ 'after a reload in the field the gauge is where it was, not full (' + g2.g.toFixed(1) + ')');
   // ── 필드 보스는 제 터에서 기다린다 ──
   await calmAll();
   const fb = await ev(async () => { var G = DS.G, sim = G.sim, why = DS.fieldForce('boss'), B = sim.fld.boss; await new Promise(function (r) { setTimeout(r, 600); }); var me = sim.byId[G.sel]; return { why: why, far: !!(B && B.far), den: !!(B && B.den && B.den.t === 'den'), d: B ? Math.abs(B.u.x - me.x) + Math.abs(B.u.y - me.y) : -1, card: !!document.getElementById('fbcard'), ban: (document.getElementById('fban') || {}).textContent || '', label: B && B.den ? B.den.label : '', name: B ? B.u.name : '', hud: !document.getElementById('boss').hidden }; });
