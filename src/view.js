@@ -2696,7 +2696,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     v = this.vu[id]; u = v.u;
     if (u.side !== 'enemy' || u.grp == null || (u.aggro && !u.gp) || u.dead || v.dying >= 0) continue;      // 금빛 무리는 싸우는 중에도 꼬리표를 단다
     a = P[u.grp]; if (!a) a = P[u.grp] = { x: 0, y: -1e9, n: 0, L: 0, gp: 0 };
-    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1; if (u.night) a.night = 1;
+    a.x += v.x; a.n++; if (v.y > a.y) a.y = v.y; if (u.L > a.L) a.L = u.L; if (u.gp) a.gp = 1; if (u.night) a.night = 1; if (u.blood) a.blood = 1;
   }
   g.font = cvFont(10);
   for (id in P) {
@@ -2704,6 +2704,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
     if (s.x < 24 || s.x > W - 24 || s.y < top || s.y + 8 * k + 8 > bot) continue;
     var t = packTxt[a.L] || (packTxt[a.L] = DS.tierOfL(a.L) + '단 Lv' + DS.lvOfL(a.L));
     if (a.gp) t = '금빛 무리 ' + t;
+    else if (a.blood) t = '붉은 달 ' + t;      // 5.8.0
     else if (a.night) t = '밤 ' + t;      // 5.7.0 밤 사냥: 밤에 나온 무리 (더 아프고 더 준다)
     // 장소 표지 · 이름표 · 먼저 놓인 꼬리표와 겹치면 한 줄씩 내린다 (세 줄을 내려도 겹치면 이번에는 그리지 않는다)
     var tw = g.measureText(t).width, ty = s.y + 8 * k + 8, hit = false, n;
@@ -2713,7 +2714,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
       ty += 12;
     }
     if (hit || ty > bot + 6) continue;
-    label(g, t, s.x, ty, a.gp ? '#ffd84a' : DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10); boxes.push(s.x, ty, tw);
+    label(g, t, s.x, ty, a.gp ? '#ffd84a' : a.blood ? '#ff6b7d' : DS.packCol ? DS.packCol(a.L, pl) : '#e9e4d6', 10); boxes.push(s.x, ty, tw);
   }
   var gd = this.guide, put = arrow ? [arrow.x, arrow.y] : [], q, m;
   for (i = 0; i < this.pois.length; i++) {

@@ -8729,3 +8729,13 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
   .wayplaces { margin-bottom:0; }
   .wayplaces + .fmap { padding-top:4px; }
 }
+
+/* 5.8.0 붉은 달 (nighthunt.js): 위쪽 가운데의 딱지. 뜬 동안만 보인다 */
+#moonchip { position: absolute; right: var(--gut-r, 8px); top: calc(var(--top-h, 120px) + 92px); z-index: 6;      /* 작은 지도 바로 아래. 좁은 화면에서 우편 단추와 겹치지 않는다 */
+  display: flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 13px; white-space: nowrap; pointer-events: none;
+  font: 600 12px/16px var(--f-ui); color: #ffe9ec; background: rgba(58, 7, 20, .88); border: 1px solid #ff5d73; box-shadow: 0 0 12px rgba(255, 60, 90, .35); }
+#moonchip[hidden] { display: none; }
+#moonchip.town { top: calc(var(--top-h, 120px) + 8px); }
+#moonchip i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b57; box-shadow: 0 0 7px #ff3b57; }
+#moonchip b { font-weight: 800; color: #ff9aa9; }
+#moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
