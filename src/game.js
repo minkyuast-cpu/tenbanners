@@ -629,6 +629,7 @@ function enterZone(id, from, pos) {
     if (DS.standLateGo && DS.standLate && DS.standLate(s)) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0 || document.querySelector('.ov')) { setTimeout(go, 800); return; } DS.standLateGo(s); }, 1400);      // 2.8: 마지막 물결을 치르다 꺼진 판, 그때까지 막은 물결로 끝났다. 결과를 보이고 창을 연다
     if (DS.egLateNote && DS.egCallOpen && DS.egCallOpen(s) && s.eg.call.late && !s.eg.call.seen) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0) { setTimeout(go, 800); return; } DS.egLateNote(s); }, 1600);      // 3.3.0: 3.2.x 의 진행 중 장 — 밀린 새벽 알림 (한 번)
   }
+  if (DS.nightHello) DS.nightHello(z);      // 5.7.0 밤 사냥: 밤의 들판에 처음 들어서면 한 번 알려 준다 (nighthunt.js)
   persist();
 }
 DS.enterZone = enterZone;

@@ -15,6 +15,7 @@ if (process.env.DEALE && D.DEAL) { D.DEAL.e.atk = +process.env.DEALE.split(',')[
 const STEP = 0.5, PACKS = +(process.env.PACKS || 2);
 if (process.env.PITWI) { const p = process.env.PITWI.split(','); D.PIT_WI.hp = +p[0]; D.PIT_WI.atk = +p[1]; D.PIT_WI.kp = +p[2]; }      // 5.3.0: 갱도 위인의 세기를 바꿔 가며 잰다 (PITWI=hp,atk,kp)
 if (process.env.PITX) { const p = process.env.PITX.split(','); D.PIT.dk = +p[0]; D.PIT.over = +p[1]; if (p[2]) D.PIT.pow = +p[2]; }      // 5.3.0: 갱도의 층마다 세지는 폭을 바꿔 가며 잰다 (PITX=dk,over,pow)
+if (process.env.NIGHT != null && D.isNight) { const nn = process.env.NIGHT === '1'; D.isNight = () => nn; }      // 5.7.0: 밤 사냥을 켜고 끄고 잰다 (NIGHT=1 밤 무리만 · NIGHT=0 낮 무리만)
 if (process.env.ZX) process.env.ZX.split(';').forEach(x => { const p = x.split(','); D.FIELD_EN.zx[p[0]] = { hm: +p[1], am: +p[2] }; });      // 5.3.0: 지도 밖의 배율을 바꿔 가며 잰다 (ZX=beyond,2,1.6;starfall,3,2)
 function rng(seed) { let rs = seed >>> 0; return () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ rs >>> 15, 1 | rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function snaps(dir) { return fs.readdirSync(dir).filter(f => /^[a-z]+_\d+_\d+\.json$/.test(f)).map(f => { const m = /^([a-z]+)_(\d+)_(\d+)\.json$/.exec(f); return { f: path.join(dir, f), cls: m[1], seed: +m[2], n: +m[3] }; }); }
