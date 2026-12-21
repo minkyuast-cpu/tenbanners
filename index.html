@@ -8314,8 +8314,9 @@ html.lux body #app#app .ov.xe-ov:not(.story)>.sheet {background:var(--x-frame),l
 .xe-gift svg {flex:none;width:27px;height:27px}
 @media(prefers-reduced-motion:no-preference){
   html:not(.calm) .xe-path .won svg {animation:xePlant .45s ease-out both;transform-origin:bottom left}
-  html:not(.calm) .xe-end {animation:xePlant .55s ease-out both}
+  html:not(.calm) .xe-end {animation:xeRise .55s ease-out both}      /* 5.5.0: 제목 줄은 키우지 않는다. 좁은 화면에서 잠깐 옆으로 넘쳤다 */
 }
+@keyframes xeRise {from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 @keyframes xePlant {from{transform:translateY(-6px) scale(1.08);opacity:0}to{transform:none;opacity:1}}
 .xe-badges {display:grid;grid-template-columns:repeat(5,1fr);padding-top:9px;border-top:1px solid #354451;margin-top:12px}
 .xe-badges button {font-size:11px;color:#c3d3db;white-space:nowrap;padding:4px 0;min-height:54px;border-radius:8px;line-height:1.7}
