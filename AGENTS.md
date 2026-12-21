@@ -57,6 +57,7 @@
 | `src/nighthunt.js` | 밤 사냥과 붉은 달. 밤에 들판에 나온 무리의 세기와 보상(`DS.NIGHT`, `DS.isNight`), 몇 밤에 한 번 뜨는 붉은 달의 사냥(`DS.MOON`, `DS.isBlood`, `save.moon`). 밤인지는 놀이 시간으로만 정한다 |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
+| `src/wi_parody.js`, `src/wi_parody_art.js` | 패러디 영웅 열 명(위인). 이름과 기술은 원작을 비틀어 쓰고, 약점 규칙은 원래 셈에 글만 바꾼다 |
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js` | 이야기 글. 말투는 `docs/STORY_BIBLE_2.4.md` |
@@ -95,7 +96,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 124개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다.
+- 화면 시험은 `tools/t_*.js` 126개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다.
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

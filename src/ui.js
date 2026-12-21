@@ -847,7 +847,7 @@ function mercShop() {
     var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
     var r;
     if (leg === 'wi') {      // 2.21.0 위인 모집권: 위인이 꼭 온다. 값도 두 천장도 건드리지 않는다
-      if (!(s.wtk > 0) || !wiCan(s)) { A('cancel'); toast('지금은 올 위인이 없다'); return; } var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0; s.wtk--; A('coin'); var wl = wiTkPool(s), wpk = wl[Math.floor(Math.random() * wl.length)]; r = DS.recruitHero(s, null, { wi: wpk.w.id }); s.pity = pt1; if (R1) R1.p = wp1;
+      if (!(s.wtk > 0) || !wiCan(s)) { A('cancel'); toast('지금은 올 위인이 없다'); return; } var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0; s.wtk--; A('coin'); var wl = wiTkPool(s); if (+s.pwi > 0 && DS.WI_PARODY_IDS) { var wlp = wl.filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }); if (wlp.length) wl = wlp; s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; } var wpk = wl[Math.floor(Math.random() * wl.length)];      /* 5.11.0: 패러디 영웅이 오는 장 */ r = DS.recruitHero(s, null, { wi: wpk.w.id }); s.pity = pt1; if (R1) R1.p = wp1;
       if (!r || !r.wi) { s.wtk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.wtk) delete s.wtk;
     } else if (leg) {      // 2.14.0 전설 영웅 모집권: 전설 등급이 꼭 온다. 값도 천장도 건드리지 않는다
       if (!(s.ltk > 0)) return; var pt0 = s.pity; s.ltk--; A('coin'); r = DS.recruitHero(s, null, { minG: 5 }); s.pity = pt0;

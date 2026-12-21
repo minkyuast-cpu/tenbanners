@@ -465,6 +465,7 @@ DS.GIFT_MAIL = [{ id: 'ttuk274', fresh: 1, t: '뚝배기의 은총', b: '새로 
   { id: 'leg2140', all: 1, t: '전설 영웅 모집권', b: '깃발을 든 맹주님께 전설 영웅 모집권 10장을 보냅니다. 영웅관에서 쓰면 전설 등급이 꼭 옵니다.', ltk: 10, from: '운영진' },
   { id: 'wi2210', all: 1, t: '위인 모집권', b: '위인 100명이 모두 모인 것을 기념해 위인 모집권 1장을 보냅니다. 영웅관에서 쓰면 위인이 꼭 옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 1, from: '운영진' },
   { id: 'v3open', all: 1, t: '3판 맞이 선물', b: '세 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 30장과 전설 영웅 모집권 3장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 30, ltk: 3, from: '운영진' },
+  { id: 'parody5110', all: 1, t: '어느 채널에서 온 손님', b: '만화와 드라마에서 보던 얼굴들이 영웅관 문을 두드립니다. 위인 모집권 2장을 보냅니다. 이 두 장은 패러디 영웅을 데려옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 2, pwi: 2, from: '운영진' },      // 5.11.0: 모든 판에 한 번 (pwi = 패러디 영웅이 오는 위인 모집권 수)
   { id: 'v4open', all: 1, t: '4판 맞이 선물', b: '네 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 40장과 전설 영웅 모집권 4장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 40, ltk: 4, from: '운영진' }];      // 4.0.0: 모든 판에 한 번      // 3.1.0: 모든 판에 한 번      // 2.21.0: 모든 판에 한 번      // 2.17.0: all = 아직 받지 않은 모든 판에 한 번 (새로 시작한 판에도, 2.14.0 뒤에 시작한 판에도)      // 2.12.3: 이 판이 나올 때 플레이하던 저장에 한 번 (새로 시작한 판에는 없다)
 DS.giftMail = function (s) {
   if (!s || !s.chars) return false;
@@ -488,6 +489,7 @@ DS.giftTake = function (s, id) {      // 받기: 모집권을 더하고 받은 �
   var lt = Math.max(0, Math.round(+(g && g.ltk) || 0));      // 2.14.0 전설 영웅 모집권도 코드의 값
   var wt = Math.max(0, Math.round(+(g && g.wtk) || 0));      // 2.21.0 위인 모집권도 코드의 값
   if (wt) { s.wtk = (+s.wtk || 0) + wt; DS.giftWtk = wt; }
+  var pw = Math.max(0, Math.round(+(g && g.pwi) || 0)); if (pw) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + pw);      // 5.11.0: 다음 위인 모집권 몇 장은 패러디 영웅을 데려온다 (코드의 값)
   if (n) s.tickets = (s.tickets || 0) + n; if (gd) { s.gold = (+s.gold || 0) + gd; DS.giftGold = gd; } if (lt) { s.ltk = (+s.ltk || 0) + lt; DS.giftLtk = lt; } (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
   if (!s.pmail.length) delete s.pmail;
   return n;

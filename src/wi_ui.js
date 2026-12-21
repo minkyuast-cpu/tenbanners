@@ -90,7 +90,7 @@ function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
   var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(met ? w.n : '???') + '</b>' +
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
-  if (met || DS.WI_DAWN_IDS.indexOf(w.id) >= 0) h += '<button class="btn wide" data-show-wi="' + w.id + '">기술 구경</button>';
+  if (met || DS.WI_DAWN_IDS.indexOf(w.id) >= 0 || (DS.WI_PARODY_IDS && DS.WI_PARODY_IDS.indexOf(w.id) >= 0)) h += '<button class="btn wide" data-show-wi="' + w.id + '">기술 구경</button>';      // 5.11.0: 패러디 영웅도 만나기 전에 구경한다
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
   h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p></div>';
   h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b><p>' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
