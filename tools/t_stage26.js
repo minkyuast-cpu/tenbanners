@@ -360,7 +360,17 @@ module.exports = async function (page, shot, L, X) {
       if (s2.h && chain[chain.length - 1] !== s2.h) chain.push(s2.h);
       if (s2.cine) { await sleep(750); await ev(() => DS.cineSkip()); }
       else if (/story/.test(s2.cls)) await L.skipStory(page, 6);
-      else if (/lgxov/.test(s2.cls)) { await ev(() => { DS.G.quiet = true; }); await sleep(1200); const done = await ev(() => { var o = document.querySelector('.ov.lgxov'), b = o && (o.querySelector('.btn.gold:not([disabled])') || o.querySelector('.btn:not([disabled])')), k = o && o.querySelector('[data-lgboon], .lgbn, .boon'); if (k) k.click(); if (b) { b.click(); return b.textContent; } return ''; }); if (!done) await sleep(600); }
+      else if (/lgxov/.test(s2.cls)) {
+        await ev(() => { DS.G.quiet = true; }); await sleep(1200);
+        // 가호를 골라야 받기 단추가 켜진다. 실제 카드의 data-lgb를 누른 뒤에 단추 상태를 읽는다.
+        const done = await ev(() => {
+          const o = document.querySelector('.ov.lgxov:not(.ghost)'); if (!o) return '';
+          const k = o.querySelector('[data-lgb]'); if (k) k.click();
+          const b = o.querySelector('#lgxGo:not([disabled]), #lgxTake:not([disabled])');
+          if (b) { b.click(); return b.textContent; } return '';
+        });
+        if (!done) await sleep(600);
+      }
       else await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), b = o && (o.querySelector('.btn.gold:not([disabled])') || o.querySelector('[data-close]')); if (b) b.click(); });
       await sleep(450);
     }
