@@ -152,7 +152,7 @@ module.exports = async function (page, shot, L) {
       var ids = NEWB[k], rows = []; for (var y = 0; y < 12; y++) rows.push(new Array(17).join('.'));
       var sim = new DS.Sim({ map: rows, units: [], seed: 9, inv: {}, mode: 'scn' }), us = [];
       ids.forEach(function (id, i) { var m = s.mercs.filter(function (x) { return x.wi === id; })[0], ch = s.chars[m.o] || s.chars[s.hero], u = DS.cmdSpec(ch, false, m); u.id = 'c9' + i; u.ch = 900 + i; u.bear = m.id; u.x = 3 + i; u.y = 5; u.ult = 'w_' + id; u.uc = 100; us.push(sim.add(u)); });
-      var e = DS.enemySpec('orc', 30, { x: 7, y: 5 }); e.hp = e.mhp = 99999; var eu = sim.add(e);
+      var e = DS.enemySpec('orc', 30, { x: 7, y: 5 }); e.hp = e.mhp = 99999; e.def = e.res = 0; var eu = sim.add(e);      // 위인의 특색: 방어를 0 으로 두고 잰다. 피해는 공격 − 방어 × 0.5 라서, 공격이 낮은 위인(권율 86%)은 같은 +6% 가 방어에 깎인 뒤에는 +10% 로 보였다
       var arm = DS.wbArm(sim, s).map(function (b) { return b.k; }), a = us[0], B = DS.WI_BOND.filter(function (b) { return b.k === k; })[0];
       var d1 = 0, d0 = 0, i; for (i = 0; i < 300; i++) d1 += sim.calc(a, eu, 1); var wb = a._wb; delete a._wb; for (i = 0; i < 300; i++) d0 += sim.calc(a, eu, 1); a._wb = wb;
       out[k] = { arm: arm.indexOf(k) >= 0, n: us.filter(function (u) { return u._wb && u._wb.k.indexOf(k) >= 0; }).length, dk: Math.round(d1 / d0 * 1000) / 1000, want: 1 + (B.pas.d || 0) / 100, txt: DS.wbPasTxt(B) };
