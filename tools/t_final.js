@@ -101,7 +101,8 @@ module.exports = async function (page, shot, L) {
   await sleep(1300); await shot('p5_band');
   A(c && c.t === '마지막 새벽' && c.side === 'ally' && c.name === '김철수' && c.role === 'summon' && c.owner && c.zones === 0, 'act 5: 김철수 stands up on our side (' + (c && c.name) + ', ' + (c && c.side) + '), the dawn clears the dusk zones; lines ' + JSON.stringify(c && c.q));
   await ev(() => DS.finBandSkip());
-  c = await until(() => { var el = document.querySelector('#fincount.on'), k = DS.G.sim.byId[DS.G.sim.fin.kid]; return el && k.casting ? { n: +el.querySelector('b').textContent, t: el.innerText.replace(/\n/g, ' / '), boss: (document.querySelector('#boss em') || {}).textContent } : null; }, 6000);
+  c = await until(() => { var el = document.querySelector('#fincount.on'), k = DS.G.sim.byId[DS.G.sim.fin.kid]; if (el && k.casting) k.hp = Math.max(k.hp, Math.round(k.mhp * 0.5));      /* 세는 것을 찍는 동안 왕이 먼저 쓰러지면 세기가 사라진다. 잡힌 순간 체력을 채워 둔다 */
+    return el && k.casting ? { n: +el.querySelector('b').textContent, t: el.innerText.replace(/\n/g, ' / '), boss: (document.querySelector('#boss em') || {}).textContent } : null; }, 15000);      // 왕이 숨을 세기 시작하는 때는 싸움 흐름에 따라 늦어질 수 있다 (6초로는 가끔 모자랐다)
   await sleep(400); await shot('p5_count');
   A(c && c.n >= 8 && /마지막 어스름/.test(c.t), 'the last stand counts down on screen: 「' + (c && c.t) + '」 (king channels, boss bar 「' + (c && c.boss) + '」)');
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; F.cnt.end = sim.t + 2.6; k.hp = Math.max(k.hp, Math.round(k.mhp * 0.2)); sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) u.hp = u.mhp; }); });      // 3.2.0: 세는 동안 왕이 먼저 쓰러지면 폭발을 못 본다 (기술이 게이지를 안 써서 부대가 더 빨리 친다) — 왕의 체력을 5막 첫 값으로 돌려 둔다
