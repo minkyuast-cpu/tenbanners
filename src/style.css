@@ -9440,3 +9440,7 @@ html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;d
   .sg-fields section>div {font-size:13px;padding-inline:5px}
   .sg-fields strong {font-size:13px}
 }
+
+/* ── 5.26.0 작품 인연 (wi_bond.js): 도감의 둘째 상자. 아무도 없는 작품은 흐리게 ── */
+html body #app#app .wbr.wk0 b { color: var(--mute); }
+html body #app#app .wbr.wk0 small { color: var(--mute); }
