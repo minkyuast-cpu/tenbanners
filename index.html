@@ -8915,34 +8915,34 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 #moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
 
 /* 5.14 도감소와 길 찾기. 위쪽에는 언제나 창 이름과 이동할 곳, 아래에는 닫기만 둔다. */
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) {
   --nav-night: hsl(226,32%,11%); --nav-dark: hsl(225,28%,15%); --nav-rim: hsl(219,20%,32%);
   --nav-card: linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%));
   --nav-light: hsl(217,29%,80%); --nav-white: hsl(42,47%,94%); --nav-gilt: hsl(40,86%,73%);
   --nav-sea: hsl(172,66%,71%); --nav-deep: linear-gradient(145deg,hsl(181,44%,23%),hsl(201,54%,17%));
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet {
   height: min(94%,920px); max-height: 94%; background: linear-gradient(165deg,hsl(220,28%,18%),var(--nav-night) 40%) !important;
   border-radius: 16px 16px 0 0; border-top: 1px solid hsl(39,46%,59%); box-shadow: 0 -8px 36px hsla(226,60%,3%,.55);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet::before,
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet::after { display:none !important }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet::before,
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet::after { display:none !important }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) > .sheet > .sh {
   height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid var(--nav-rim);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet > .sh {
   background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),var(--nav-dark);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) .sh h3 {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) .sh h3 {
   margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:var(--nav-white);
   background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none;
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) .sh h3::before { display:none }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) .sh h3::before { display:none }
 html body #app#app#app .ov:is(.menu,.twork,.mercs) .sh .gold { position:static; margin:0; flex:none }
 html body #app#app#app .ov:is(.dxhall,.findmenu) .sh .gold { display:none }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
 html body #app#app#app .ov .sh :is(.findgo,.dxtop),html body #app#app#app .ov .findline button {
   display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:0 12px; min-height:40px; border-radius:9px; white-space:nowrap;
   background:var(--nav-deep); border:1px solid hsl(179,35%,46%); color:var(--nav-sea); font-size:14px; font-weight:700;
@@ -9590,7 +9590,7 @@ html body #app#app .wkbox button.wbr.on i { color:#ffda92 }
 html body #app#app .wklink { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:44px; text-align:left; background:#132e3a; border:1px solid #41797c; color:#c4eee8; border-radius:8px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer }
 .wklink b { color:#8aeddc; flex:none }
 html body #app#app .ov.wktrail .sheet { color:#edf4ff; overflow:hidden }
-.wktrail .sh span { color:#8aedde; text-align:right; font-size:14px; word-break:keep-all }
+.wishboard .sh span, .wktrail .sh span { color:#8aedde; text-align:right; font-size:14px; word-break:keep-all }
 .wktrail .wkpanel { display:grid; gap:5px; border-radius:12px; padding:13px; border:1px solid #416b7d; background:linear-gradient(120deg,#18364a,#112039) }
 .wkpanel > div { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .wkpanel b { font-size:19px; word-break:keep-all; color:#ffe0a8 }
@@ -9603,7 +9603,7 @@ html body #app#app .ov.wktrail .sheet { color:#edf4ff; overflow:hidden }
 .wkpanel .wkgain { color:#ffda92; font-weight:700; word-break:keep-all }
 .wkhelp, .wksecret { font-size:12px; color:#bccce1; line-height:1.55; margin:10px 3px; word-break:keep-all }
 .wkpeople { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:7px }
-html body #app#app .wkpeople button {
+html body #app#app .wkpeople [data-wkmember] {
   display:grid; grid-template-columns:46px minmax(0,1fr) auto; gap:7px; padding:7px; align-items:center; min-height:64px;
   border-radius:10px; border:1px solid #3b506a; background:#16253b; color:inherit; font:inherit; cursor:pointer; text-align:left
 }
@@ -9637,6 +9637,41 @@ html body #app#app .wicard.wished { border-color: #ff6f61; }
 .wiwish small { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 .wiwish.on small { color: #ff9a8a; }
 .wicut.wish .wichd { color: #ffb0a4; text-shadow: 0 0 10px #ff6f61; }
+
+/* 5.27.1 모집권 바로 위의 명단과 작품 인연에서 고르는 찜 */
+html body #app#app .mercs .wishbar {
+  width:100%; min-height:44px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px;
+  padding:6px 10px; background:#102e37; color:#99f5e2; border:1px solid #37716f; border-radius:10px; font:inherit; cursor:pointer
+}
+.wishbar em { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font:normal 13px var(--f-11); color:#e5f6ff; text-align:left }
+.wishbar i { font:20px sans-serif }
+.wkrow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px }
+html body #app#app .wkpeople .wkstar {
+  width:49px; padding:3px; line-height:1.3; word-break:keep-all; border:1px solid #37716f; border-radius:10px; background:#14363e; color:#9bf8e9; font:inherit; font-size:14px; cursor:pointer
+}
+.wkpeople .wkstar[hidden], .wkrow:has(.wkstar:not([hidden])) .wkmark { display:none }
+html body #app#app .wkpeople .wkstar[aria-pressed=true] { color:#ffe1a7 }
+html body #app#app#app .ov.wishboard > .sheet { height:auto; color:#edf4ff; overflow:hidden }
+.wishboard .wishbond { color:#95f3e2; word-break:keep-all; overflow-wrap:anywhere }
+.wishboard .sb > p { margin:0 0 14px; color:#c3d9f1; font-size:14px; line-height:1.55; word-break:keep-all }
+.wishslots { display:grid; gap:8px }
+html body #app#app .wishboard :is(.wishnew,[data-wishslot]) {
+  display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:10px; text-align:left;
+  padding:9px; border-radius:11px; border:1px solid #405673; background:#16253b; color:#fff4db; font:inherit; min-height:66px
+}
+html body #app#app .wishboard .wishnew { margin-bottom:15px; border-color:#4f9992; background:linear-gradient(120deg,#18454a,#10273d) }
+.wishboard i { display:grid; place-items:center; min-height:46px; background:#0b1629; border-radius:8px }
+.wishboard b { display:block; font-size:16px; overflow-wrap:anywhere }
+.wishboard small { display:block; color:#c5d5e9; font-size:13px; margin-top:4px }
+.wishboard strong { font-size:14px; color:#96f7e3 }
+.wishboard [data-wishslot] { cursor:pointer }
+.wishboard [data-wishslot] strong { padding:8px; border-radius:8px; background:#263950; color:#ffda8f }
+@media (orientation:landscape) and (max-height:520px) {
+  .wishboard .sb { display:grid; grid-template-columns: minmax(0,1fr) minmax(230px,1.35fr); gap:12px; align-items:start }
+  html body #app#app .wishboard :is(.wishnew,[data-wishslot]) { min-height:54px; padding:4px 6px; gap:6px }
+  .wishboard .wishslots { gap:4px }
+  .wishboard i { min-height:42px }
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -10834,10 +10869,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.27.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.27.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.27.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.27.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.27.1', date: '2026-12-23', tag: '새로', title: '누구 대신?',
+    lead: '“별하도 적어 줘.” “셋만 된다니까. 누구 지워?” 성돌이 한참을 망설이다 연필을 가져갔다. “내 이름은 내가 지울게.”',
+    items: [
+      ['새로', '영웅관에서 모집권 위에 찜한 사람을 적어 뒀어요. 명단을 누르면 처음 만날 사람과 다시 오면 각성할 사람을 볼 수 있어요. 한 명만 더 오면 맺어지는 작품 인연도 알려 줘요.'],
+      ['새로', '작품 인연 명단에서 기술을 구경하고 그 자리에서 찜해 보세요. 따로 이름을 찾을 필요가 없어요.'],
+      ['변경', '셋을 다 찜했어도 새 사람을 고를 수 있어요. 누구 대신 찜할지 정하거나 취소하면 돼요.'],
+      ['고침', '도감에서 찜하고 돌아오면 영웅관에도 바로 반영돼요. 모집 확률과 모집권 수는 그대로예요.']
+    ] },
   { ver: '5.27.0', date: '2026-12-23', tag: '새로', title: '찜해 둔 사람',
     lead: '갖고 싶은 위인을 셋까지 찜해 두세요. 위인이 올 때 절반은 찜한 위인 가운데서 옵니다.',
     items: [
@@ -45990,6 +46033,7 @@ function mercShop() {
     var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0;
     html += firstTeam(s, direct, reserve);
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">한 번에 한 사람, 병과는 무작위</small></div>' +
+      (DS.wiWishBar ? DS.wiWishBar(s) : '') +
       (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다</small></span>' +      // 2.21.0 위인 모집권
         '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
@@ -69228,6 +69272,14 @@ DS.wiWishToggle = function (s, id) {
   if (a.length >= DS.WI_WISH.max) return { on: false, n: a.length, full: true, why: '찜은 ' + DS.WI_WISH.max + '명까지다. 한 명을 풀고 다시 고르자' };
   a.push(id); R.w = a; return { on: true, n: a.length };
 };
+// 먼저 풀고 다시 넣으면 두 번째 동작이 막혔을 때 원래 찜을 잃는다.
+DS.wiWishReplace = function (s, old, id) {
+  var ids = DS.wiWishes(s), i = ids.indexOf(old);
+  if (i < 0 || ids.length !== DS.WI_WISH.max || ids.indexOf(id) >= 0 || DS.wiWishWhy(s, id)) return false;
+  ids[i] = id;
+  s.wi.w = ids;
+  return true;
+};
 function unwish(R, id) { var a = wishFix(R), i = a.indexOf(id); if (i < 0) return false; a.splice(i, 1); if (a.length) R.w = a; else delete R.w; return true; }
 function oRec(R, id) { var o = R.o[id]; if (!o || typeof o !== 'object') o = R.o[id] = { n: 0 }; return o; }
 // 그 사람의 위인 id ('' = 아니다)
@@ -77000,6 +77052,79 @@ function stTxt(r) { return r.st === 'live' ? (r.aw ? '각성 · 함께 있다' :
 function canShow(r) {
   return r.st !== 'none' || DS.WI_DAWN_IDS.indexOf(r.w.id) >= 0 || DS.WI_PARODY_IDS.indexOf(r.w.id) >= 0;
 }
+// 영웅관을 다시 열지 않아도, 도감에서 돌아온 바로 그 자리에서 명단을 확인한다.
+function wishRows(s) {
+  var ids = DS.wiWishes(s), rows = ids.length ? DS.wiDex(s) : [];
+  return ids.map(function (id) { return rows.filter(function (r) { return r.w.id === id; })[0]; });
+}
+function wishName(r) { return canShow(r) ? r.w.n : '???'; }
+function wishLabel(s) {
+  var rows = wishRows(s);
+  return '<b>찜 ' + rows.length + '/' + DS.WI_WISH.max + '</b><em>' +
+    (rows.length ? esc(rows.map(wishName).join(' · ')) : '먼저 위인을 골라 두세요') + '</em><i aria-hidden="true">›</i>';
+}
+DS.wiWishBar = function (s) {
+  return '<button type="button" class="wishbar" data-wishbar>' + wishLabel(s) + '</button>';
+};
+function saveWishes(s, changed, text) {
+  U.persist();
+  document.querySelectorAll('.mercs:not(.ghost) .wipity').forEach(function (el) { el.outerHTML = DS.wiPityHtml(s); });
+  document.querySelectorAll('.mercs:not(.ghost) [data-wishbar]').forEach(function (el) { el.innerHTML = wishLabel(s); });
+  if (changed) changed(text);
+  if (!G.saveFailAt && !document.querySelector('.wktrail:not(.ghost)')) U.toast(text, 2200);
+}
+function wishFace(s, r) {
+  var w = r.w;
+  if (!canShow(r)) return '<i>?</i><span>아직 모르는 위인</span>';
+  var goal = r.aw ? '각성 완료' : r.st === 'live' ? '각성' : r.st === 'dead' ? '재회' : '첫 만남';
+  var work = r.st !== 'live' && DS.wbWorkOf(w.id);
+  var last = work && DS.wbMine(s, work).length === work.need - 1;
+  return '<i>' + lookOf(w, r.aw, 2) + '</i><span><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls)) + ' · ' + goal + '</small>' +
+    (last ? '<small class="wishbond">오면 ' + esc(work.n) + ' 인연 완성</small>' : '') + '</span>';
+}
+// 네 번째 사람을 고를 때도 한 칸만 바꾼다. 취소하거나 명단이 바뀌면 아무도 풀지 않는다.
+function wishBoard(s, opener, next, changed) {
+  var rows = wishRows(s), ids = DS.wiWishes(s);
+  var h = '<header class="sh"><h3>' + (next ? '누구 대신 찜할까요?' : '찜한 위인') + '</h3><span>' + ids.length + '/' + DS.WI_WISH.max + '</span></header>' +
+    '<div class="sb">' + (next ? '<div class="wishnew">' + wishFace(s, next) + '<strong>새로 찜</strong></div>' :
+      '<p>위인이 올 때 ' + DS.WI_WISH.p + '% 확률로 찜한 후보 중 한 명을 골라요. 나머지는 찜한 사람을 포함한 전체 후보에서 골라요.</p>') +
+    '<div class="wishslots">' + rows.map(function (r, i) {
+      var action = next ? '교체' : '찜 풀기';
+      return '<button type="button" data-wishslot="' + i + '">' + wishFace(s, r) + '<strong>' + action + '</strong></button>';
+    }).join('') + '</div></div><div class="sfoot' + (next ? '' : ' two') + '"><button class="btn" data-close>' + (next ? '취소' : '닫기') + '</button>' +
+    (next ? '' : '<button class="btn gold" data-wishfind>도감에서 고르기</button>') + '</div>';
+  var o = U.overlay(h, 'wishboard');
+  U.hydrate(o);
+  o.querySelector('[data-close]').focus({preventScroll:true});
+  o.onclose = function () { if (opener.isConnected) opener.focus({preventScroll:true}); };
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!o.isConnected || !b || (e.isTrusted && performance.now() - o.born < 250)) return;
+    if (b.hasAttribute('data-wishfind')) { o.close(); DS.wiDexOpen('', true); return; }
+    if (!b.hasAttribute('data-wishslot')) return;
+    var i = Number(b.dataset.wishslot), old = ids[i];
+    o.close();
+    if (s !== sv() || G.saveStale || DS.wiWishes(s).join() !== ids.join() || !old ||
+        (next && !DS.wiWishReplace(s, old, next.w.id))) {
+      U.toast('명단이 바뀌었어요. 다시 확인해 주세요.'); return;
+    }
+    if (!next) DS.wiWishToggle(s, old);
+    saveWishes(s, changed, next ? wishName(rows[i]) + ' 대신 ' + U.josa(next.w.n, '을를') + ' 찜했다' : U.josa(wishName(rows[i]), '을를') + ' 찜에서 풀었다');
+  });
+}
+function toggleWish(s, r, opener, changed) {
+  if (!r || !canShow(r) || s !== sv() || G.saveStale) return;
+  var res = DS.wiWishToggle(s, r.w.id);
+  if (res.full) { wishBoard(s, opener, r, changed); return; }
+  if (res.why) { U.toast(res.why, 2600); return; }
+  saveWishes(s, changed, U.josa(r.w.n, '을를') + (res.on ? ' 찜했다 (' + res.n + '/' + DS.WI_WISH.max + ')' : ' 찜에서 풀었다'));
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-wishbar]'), s = sv();
+  if (!b || !s) return;
+  if (DS.wiWishes(s).length) wishBoard(s, b);
+  else DS.wiDexOpen('', true);
+});
 function compact(t) { return t.toLowerCase().replace(/\s+/g, ''); }
 function ridingOf(w) {
   var k = DS.SKILLS[DS.wiUlt(w.id,false)].ride;
@@ -77075,10 +77200,10 @@ function detailHtml(r, s) {
 // 5.27.0 찜하기: 자세히 보기의 단추 한 줄. 이름을 볼 수 있는 위인만, 이미 각성해 함께 있으면 없다.
 function wishHtml(r, s) {
   var w = r.w, list = DS.wiWishes(s), on = list.indexOf(w.id) >= 0;
-  if (!on && (!canShow(r) || DS.wiWishWhy(s, w.id))) return '';
-  var live = r.st === 'live';
-  return '<div class="wiwish' + (on ? ' on' : '') + '"><button class="btn' + (on ? '' : ' gold') + '" data-wiwish="' + w.id + '" aria-pressed="' + on + '">' + (on ? '찜 풀기' : '찜하기') + '</button>' +
-    '<small>' + (on ? '찜했다 (' + list.length + '/' + DS.WI_WISH.max + '). 위인이 올 때 절반은 찜한 위인 가운데서 온다' : live ? '찜하면 다시 올 확률이 오른다. 또 오면 각성한다' : '찜하면 올 확률이 오른다. ' + DS.WI_WISH.max + '명까지 (' + list.length + '/' + DS.WI_WISH.max + ')') + '</small></div>';
+  if (!canShow(r) || (!on && DS.wiWishWhy(s, w.id))) return '';
+  var live = r.st === 'live', full = !on && list.length === DS.WI_WISH.max;
+  return '<div class="wiwish' + (on ? ' on' : '') + '"><button class="btn' + (on ? '' : ' gold') + '" data-wiwish="' + w.id + '" aria-pressed="' + on + '">' + (on ? '찜 풀기' : full ? '찜 바꾸기' : '찜하기') + '</button>' +
+    '<small>' + (on ? '찜했다 (' + list.length + '/' + DS.WI_WISH.max + '). 위인이 올 때 절반은 찜한 위인 가운데서 온다' : full ? '찜이 꽉 찼어요. 바꿀 한 명을 고르세요.' : live ? '찜하면 다시 올 확률이 오른다. 또 오면 각성한다' : '찜하면 올 확률이 오른다. ' + DS.WI_WISH.max + '명까지 (' + list.length + '/' + DS.WI_WISH.max + ')') + '</small></div>';
 }
 // 두 사람의 같은 항목을 같은 높이에서 읽는다. 숨은 이름 대신 도감에 나온 기술을 쓴다.
 function pairHtml(a, b) {
@@ -77104,7 +77229,7 @@ function pairHtml(a, b) {
   }) + '</div>';
 }
 // 모은 수는 실제로 살아 있는 사람만 센다. 아직 공개되지 않은 이름과 얼굴은 그리지 않는다.
-function workBook(B, s, byId, opener) {
+function workBook(B, s, byId, opener, changed) {
   var mine = DS.wbMine(s, B), n = mine.length, on = n >= B.need, chosen = null;
   var roster = B.ids.map(function (id) { return byId[id]; }).filter(canShow);
   var rank = function (r) { return r.st === 'live' ? 0 : r.st === 'dead' ? 2 : 1; };
@@ -77120,11 +77245,12 @@ function workBook(B, s, byId, opener) {
     '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 나머지의 필살 게이지가 ' + DS.WI_BOND_P.echo + ' 올라요. 같은 효과는 가장 큰 것만 받아요.</div>' +
     '<div class="wkpeople">' + roster.map(function (r) {
       var w = r.w, live = r.st === 'live', at = r.who;
-      var where = !live ? (DS.wiWishOn(s, w.id) ? '찜 · ' : '') + (r.st === 'dead' ? '떠남' : '만나기 전') :
+      var where = !live ? (r.st === 'dead' ? '떠남' : '만나기 전') :
         at.lord ? '맹주' : at.m && DS.isSb(at.m) ? '막사' : at.m && at.m.h ? '가주' : '가문원';
-      return '<button type="button" data-wkmember="' + esc(w.id) + '"' + (live ? ' class="here"' : '') + '>' +
+      return '<div class="wkrow"><button type="button" data-wkmember="' + esc(w.id) + '"' + (live ? ' class="here"' : '') + '>' +
         '<i>' + lookOf(w, r.aw, 2) + '</i><span><b>' + esc(w.n) + '</b> <small>' + esc(CLSN(w.cls)) + '</small>' +
-        '<em>' + esc(w.sk.name) + '</em></span><strong>' + (live ? '✓ ' : '') + where + '</strong></button>';
+        '<em>' + esc(w.sk.name) + '</em></span><strong>' + (live ? '✓ ' : '<span class="wkmark"></span>') + where + '</strong></button>' +
+        (!r.aw || DS.wiWishOn(s, w.id) ? '<button type="button" class="wkstar" data-wkstar="' + esc(w.id) + '"></button>' : '') + '</div>';
     }).join('') + '</div>' +
     (roster.length < B.ids.length ? '<p class="wksecret">이름이 숨겨진 위인 ' + (B.ids.length - roster.length) + '명은 만나면 보여요.</p>' : '') + '</div>' +
     '<div class="wktip" role="status"></div><div class="sfoot' + (roster.length > 1 ? ' two' : '') + '"><button class="btn" data-close>닫기</button>' +
@@ -77133,6 +77259,14 @@ function workBook(B, s, byId, opener) {
   U.hydrate(o);
   function sync() {
     tip.textContent = picking ? (chosen ? U.josa(W[chosen].n, '와과') + ' 나란히 볼 위인을 고르세요' : '첫 번째 위인을 고르세요') : '위인을 누르면 기본과 각성 기술을 함께 봐요';
+    o.querySelectorAll('[data-wkstar]').forEach(function (el) {
+      var id = el.dataset.wkstar, on = DS.wiWishOn(s, id), mark = el.parentNode.querySelector('.wkmark');
+      if (mark) mark.textContent = on ? '찜 · ' : '';
+      el.hidden = picking;
+      el.setAttribute('aria-pressed', on);
+      el.textContent = on ? '찜 풀기' : '찜';
+      el.setAttribute('aria-label', W[id].n + (on ? ' 찜 풀기' : ' 찜하기'));
+    });
     if (compare) compare.textContent = picking ? '비교 취소' : '두 기술 비교';
     o.querySelectorAll('[data-wkmember]').forEach(function (el) {
       var selected = chosen === el.dataset.wkmember;
@@ -77147,6 +77281,10 @@ function workBook(B, s, byId, opener) {
     if (!b || !o.contains(b) || b.hasAttribute('data-close')) return;
     A('tap');
     if (b === compare) { chosen = null; picking = !picking; sync(); return; }
+    if (b.dataset.wkstar && !picking) {
+      toggleWish(s, byId[b.dataset.wkstar], b, function (text) { sync(); changed(); tip.textContent = text; });
+      return;
+    }
     var id = b.dataset.wkmember;
     if (!id) return;
     if (picking && (!chosen || chosen === id)) { chosen = chosen ? null : id; sync(); return; }
@@ -77156,7 +77294,7 @@ function workBook(B, s, byId, opener) {
     v.onclose = function () { done(); if (b.isConnected) b.focus({preventScroll: true}); };
   });
 }
-DS.wiDexOpen = function (at) {
+DS.wiDexOpen = function (at, visibleOnly) {
   var s = sv(); if (!s) return null;
   try { DS.wiSync(s); } catch (x) {}
   var rows = DS.wiDex(s), got = rows.filter(function (r) { return r.st !== 'none'; }).length;
@@ -77254,6 +77392,16 @@ DS.wiDexOpen = function (at) {
       if (!anchor.card.disabled) anchor.card.focus({ preventScroll: true });
     }
   }
+  function wishChanged() {
+    if (list.parentNode === page) { filter(); return; }
+    var line = page.querySelector('.wiwish');
+    if (!line) return;
+    var focus = line.contains(document.activeElement);
+    line.outerHTML = wishHtml(current, s);
+    var btn = page.querySelector('[data-wiwish]');
+    if (focus && btn) btn.focus({preventScroll:true});
+  }
+  if (visibleOnly) peek.setAttribute('aria-pressed', 'true');
   filter();
   if (DS.wiOk(at)) { anchor = byId[at]; show(anchor); }
   else U.hydrate(o);
@@ -77264,7 +77412,7 @@ DS.wiDexOpen = function (at) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
     if (b.dataset.work) {
       var work = DS.WI_WORK.filter(function (B) { return B.k === b.dataset.work; })[0];
-      if (work) { A('tap'); workBook(work, s, byId, b); }
+      if (work) { A('tap'); workBook(work, s, byId, b, wishChanged); }
       return;
     }
     if (b.hasAttribute('data-wiboth') && pin && current) { DS.skillPair(pin.w.id,current.w.id); return; }
@@ -77274,12 +77422,7 @@ DS.wiDexOpen = function (at) {
     if (b === peek) { peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
     else if (b.hasAttribute('data-wireset')) { input.value = cls.value = state.value = ''; peek.setAttribute('aria-pressed', 'false'); change(); }
     else if (b.hasAttribute('data-wicancel')) { pin = null; filter(); }
-    else if (b.dataset.wiwish) {      // 5.27.0 찜하기
-      var res = DS.wiWishToggle(s, b.dataset.wiwish), wn = W[b.dataset.wiwish].n;
-      if (res.why) U.toast(res.why, 2600);
-      else { U.persist(); U.toast(res.on ? U.josa(wn, '을를') + ' 찜했다 (' + res.n + '/' + DS.WI_WISH.max + ')' : U.josa(wn, '을를') + ' 찜에서 풀었다', 2200); }
-      if (current) { var box0 = scrollBox(), y0 = box0 ? box0.scrollTop : 0; show(current); if (box0) box0.scrollTop = y0; var nb = page.querySelector('[data-wiwish]'); if (nb) nb.focus({ preventScroll: true }); }
-    }
+    else if (b.dataset.wiwish) toggleWish(s, current, b, wishChanged);
     else if (b.dataset.wiid) { top = scrollBox().scrollTop; anchor = byId[b.dataset.wiid]; show(anchor); }
     else if (b.dataset.wistep) { anchor = matches[matches.indexOf(current) + Number(b.dataset.wistep)]; show(anchor); }
     else if (b.hasAttribute('data-wipick')) {
