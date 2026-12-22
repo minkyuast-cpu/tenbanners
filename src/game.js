@@ -668,6 +668,7 @@ function startScenario(s) {
   sim.hunt = !!sv.opt.hunt;
   if (run && run.n > 1 && s.caveK === 0) { try { if (DS.w3Flush) DS.w3Flush(); if (DS.bigFlush) DS.bigFlush(); } catch (x) {} }      // 5.1.0: 굴이 바뀌면 앞 굴의 땅 무늬 · 큰 보스 그림을 내려놓는다 (깊이 내려갈수록 그림이 쌓이지 않게)
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
+  if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
   $('#zName').textContent = s.name; $('#zSub').textContent = s.pit ? (s.caveN || '던전') : '시나리오 ' + s.id; if (DS.caveChip) DS.caveChip(); if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
@@ -2637,6 +2638,9 @@ function lcRays(cv, col) {
 }
 function lcNext() {
   if (lcCur) return;
+  // 보상은 이미 가방에 있다. 뒤늦게 뜨는 장비 그림이 결정타를 가리지 않게 필름 뒤로 미룬다.
+  var film = lcQ.length && $('.ov.reel:not(.ghost)');
+  if (film) { film.afterFilm = lcNext; return; }
   var d = lcQ.shift(), host = $('#app'); if (!d || !host) return;
   var g = lcInfo(d), leg = (d.grade || 0) >= 5, col = (DS.gearCol && DS.gearCol(d.grade)) || (leg ? '#f0b64a' : '#b181e6');
   var ic = ''; try { ic = DS.iconHtml ? DS.iconHtml('gear', d.id, { size: 56 }) : ''; } catch (x) { ic = ''; }
@@ -3036,6 +3040,7 @@ function loop1(now) {
     if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
     else if (G.ending && sim.result) sim.acc = 0;
     evs = sim.drain();
+    if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
     if (evs.length) onEvents(evs);
     if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);

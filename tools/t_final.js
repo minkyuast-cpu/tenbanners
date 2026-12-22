@@ -83,12 +83,18 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid], dz = sim.dz.ally, safe = 0, all = 0; for (var y = 2; y <= 9; y++) for (var x = 1; x <= 11; x++) { if (!sim.pass('foot', x, y)) continue; if (x >= k.x && x < k.x + k.fw && y >= k.y && y < k.y + k.fh) continue; all++; if (!dz[y * sim.w + x]) safe++; } return { safe: safe, all: all }; });
   A(c.safe >= c.all * 0.5, 'safe tiles remain in the arena (' + c.safe + ' of ' + c.all + ' have no danger)');
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; k.casting = null; sim.tele = sim.tele.filter(function (t) { return t.u !== k; }); F.tp = null; F.at.tp = sim.t; F.last = -99; });
-  c = await until(() => { var F = DS.G.sim.fin, S = DS.finState(); return F.tp ? { x: F.tp.x, y: F.tp.y } : null; }, 5000);
+  // 화면을 찍는 사이 1.2초가 지나기도 한다. 표식과 출발 위치, 지금까지의 이동 횟수를 같은 순간에 읽는다.
+  c = await until(() => {
+    const sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid];
+    return F.tp ? { x:F.tp.x, y:F.tp.y, start:[k.x,k.y], count:F.n.tp } : null;
+  }, 5000);
+  A(c && (c.x !== c.start[0] || c.y !== c.start[1]), '다른 자리에 이동 표식이 먼저 뜬다');
   await sleep(500); await shot('p4_tp_mark');
-  const kx0 = await ev(() => { var k = DS.G.sim.byId[DS.G.sim.fin.kid]; return [k.x, k.y]; });
-  const tpd = await until(() => { var F = DS.G.sim.fin; return F.n.tp >= 1 ? 1 : null; }, 5000);
-  const kx1 = await ev(() => { var k = DS.G.sim.byId[DS.G.sim.fin.kid]; return [k.x, k.y]; });
-  A(c && tpd && (kx1[0] !== kx0[0] || kx1[1] !== kx0[1]), 'the king marks a corner first (' + JSON.stringify(c) + '), then moves there: ' + kx0 + ' → ' + kx1);
+  const kx1 = await until(n => {
+    const sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid];
+    return F.n.tp > n ? [k.x,k.y] : null;
+  }, 5000, c.count);
+  A(kx1 && (kx1[0] !== c.start[0] || kx1[1] !== c.start[1]), 'the king marks a corner first (' + JSON.stringify(c) + '), then moves there: ' + c.start + ' → ' + kx1);
   // ⑤ 마지막 새벽
   await ev(() => { DS.finSkip(DS.G.sim, 5); });
   c = await until(() => { var b = document.querySelector('#finband'), sim = DS.G.sim, F = sim.fin, d = F.did && sim.byId[F.did]; return b && d ? { t: b.querySelector('.fbt').textContent, q: [].map.call(b.querySelectorAll('.fbq'), function (p) { return p.textContent; }), side: d.side, name: d.name, role: d.role, owner: !!sim.byId[d.owner], zones: sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }).length } : null; }, 3000);
