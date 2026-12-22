@@ -395,7 +395,9 @@ module.exports = async (page, shot, L) => {
     return { bw: s.gear[g.aw] || 0, ba: s.gear[g.aa] || 0, held: Object.keys(held).sort().join(), want: pl ? pl.w : '', free: DS.gbWithout(s, function () { var q = DS.gearPlan(s, [h])[0]; return q ? q.w || '' : ''; }), back: (s.gear[g.aw] || 0) }; });
   A(c.bw >= 1 && c.ba >= 1 && c.held === [(await ev(() => window.__g.aw)), (await ev(() => window.__g.aa))].sort().join(), 'A falls in the scenario: both pieces are in the bag and held for the heir (' + c.held + ')');
   A(c.want && !c.free && c.back >= 1, 'without the hold the 맹주 would take the dead 가주\'s weapon (' + c.want + '); with it the plan finds nothing, and the bag is unchanged afterwards');
-  await ev(() => { DS.G.sim.win(); });
+  // 「자동 장착」 단추는 결과 창의 전리품 칸에 뜬다. 5.19.0 부터 들판의 물건이 귀해져서 하나도 줍지 못하는 판이 있다 (그러면 단추도 없다).
+  // 이 검사는 단추의 셈을 보는 것이므로 주운 것이 없으면 약초 한 점을 주운 것으로 해 둔다.
+  await ev(() => { var G = DS.G, id = Object.keys(DS.ITEMS)[0]; if (G.gain && G.gain.loot && !G.gain.loot.length) G.gain.loot.push({ kind: 'item', id: id, n: 1, grade: 1, name: DS.ITEMS[id].name }); G.sim.win(); });
   c = await waitFor(() => { var b = document.querySelector('.ov [data-upg]'); return b ? b.textContent.replace(/\s+/g, ' ') : ''; }, null, 15000);
   const nUp = await ev(() => { var s = DS.G.save, n = function () { return s.party.filter(function (id) { var ch = s.chars[id]; return ch && ['w', 'a'].some(function (sl) { var cur = DS.gearScore(DS.gear(ch[sl]), ch); return Object.keys(s.gear).some(function (gid) { var g = DS.gear(gid); return g && g.slot === sl && s.gear[gid] > 0 && DS.canEquip(ch, gid) && DS.gearScore(g, ch) > cur; }); }); }).length; }; return { held: DS.gbWithout(s, n), all: n(), heldN: Object.keys(DS.gbHeld(s)).length }; });
   A(/자동 장착/.test(c) && c.indexOf('가문 ' + nUp.held + '개') >= 0, 'result screen: 「' + c + '」 — counted without the returned pieces (' + nUp.held + ' houses with the hold, ' + nUp.all + ' if the heir\'s gear were up for grabs; ' + nUp.heldN + ' pieces held)');
