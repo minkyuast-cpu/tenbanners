@@ -117,7 +117,7 @@ module.exports = async function (page, shot, L) {
     var hd = o.querySelector('#hjrest').getBoundingClientRect(), b = sb.getBoundingClientRect();
     return { j: j, left: left, want: want, rk: rk.length, gate: gate, row13: row13, top: sb.scrollTop, hdIn: hd.top >= b.top - 2 && hd.top < b.top + b.height / 2, empty: o.querySelectorAll('.msl[data-scn] .mt:not(.rk):not(.lt):not(.ok):not(.ch):not(.goal)').length };
   });
-  A(mt.j.length === 3 && /이 들판/.test(mt.j[0]) && /다음 1/.test(mt.j[1]) && /남은 29/.test(mt.j[2]) && mt.top > 200 && mt.hdIn, 'jump buttons at the top of the map tab; 「남은 29」 scrolls to that list ' + JSON.stringify(mt.j) + ' top ' + mt.top);
+  A(mt.j.length === 3 && /이 들판/.test(mt.j[0]) && /전체 30/.test(mt.j[1]) && /남은 29/.test(mt.j[2]) && mt.top > 200 && mt.hdIn, 'jump buttons at the top of the map tab; 「남은 29」 scrolls to that list ' + JSON.stringify(mt.j) + ' top ' + mt.top);
   A(JSON.stringify(mt.left) === JSON.stringify(mt.want) || Object.keys(mt.want).every(k => mt.left[k] === mt.want[k]), 'each zone box shows how many scenarios are left there ' + JSON.stringify(mt.left));
   A(mt.rk >= 20 && mt.gate === '위험' && mt.row13 === '위험' && mt.empty === 0, 'open rows carry the same verdict tag as the gate sheet (13: ' + mt.row13 + '), and no empty 「훈수」 tag (' + mt.rk + ' tagged rows)');
   await shot('map_rows');
@@ -130,8 +130,8 @@ module.exports = async function (page, shot, L) {
   let pn = await ev(() => { var s = DS.G.save, o = { pin: s.pin && s.pin.id, st: {} }; DS.G.zone.pois.forEach(function (p) { if (p.t === 'gate') o.st[p.ids[0]] = p.state; }); o.guide = DS.G.view.guide; var g2 = DS.G.zone.pois.filter(function (p) { return p.t === 'gate' && p.ids[0] === 2; })[0]; o.at = g2 && o.guide && o.guide.x === g2.x; return o; });
   A(/목표: 2\./.test(q) && pn.pin === 2 && pn.st[2] === 'next' && pn.st[1] === 'open' && pn.at, 'choosing an open scenario on the map pins it: the quest bar reads 「' + q + '」, its gate turns gold and the guide points there ' + JSON.stringify(pn.st));
   await shot('pinned_goal');
-  pn = await ev(async () => { DS.openMenu('map'); await new Promise(r => setTimeout(r, 300)); var o = document.querySelector('.ov.menu'), r = o.querySelector('.msl.pin'); return { row: r && r.dataset.scn, tag: r && (r.querySelector('.mt.goal') || {}).textContent, j: o.querySelector('.hjump.mapj [data-hj="scn"]').textContent, card: (o.querySelector('.mapnow .mnext') || {}).textContent }; });
-  A(pn.row === '2' && pn.tag === '목표' && /목표 2/.test(pn.j) && /목표 2\./.test(pn.card), 'the map row is tagged 「목표」 ' + JSON.stringify(pn));
+  pn = await ev(async () => { DS.openMenu('map'); await new Promise(r => setTimeout(r, 300)); var o = document.querySelector('.ov.menu'), r = o.querySelector('.msl.pin'); return { target: o.querySelector('[data-maptarget]').dataset.maptarget, row: r && r.dataset.scn, tag: r && (r.querySelector('.mt.goal') || {}).textContent, j: o.querySelector('.hjump.mapj [data-hj="scn"]').textContent, card: (o.querySelector('.mapnow .mnext') || {}).textContent }; });
+  A(pn.row === '2' && pn.tag === '목표' && /전체 30/.test(pn.j) && pn.target === '2' && /목표 2\./.test(pn.card), 'the map row is tagged 「목표」 ' + JSON.stringify(pn));
   // 「다음」 줄을 누르면 풀린다
   await ev(() => document.querySelector('.ov.menu .msl.next[data-scn="1"]').click());
   for (let i = 0; i < 40; i++) { q = await ev(() => document.querySelector('#quest span').textContent); if (/다음: 1\./.test(q) || /힘을 기를 때/.test(q)) break; await sleep(150); }

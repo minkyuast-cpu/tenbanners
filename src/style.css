@@ -8787,34 +8787,34 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 #moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
 
 /* 5.14 도감소와 길 찾기. 위쪽에는 언제나 창 이름과 이동할 곳, 아래에는 닫기만 둔다. */
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) {
   --nav-night: hsl(226,32%,11%); --nav-dark: hsl(225,28%,15%); --nav-rim: hsl(219,20%,32%);
   --nav-card: linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%));
   --nav-light: hsl(217,29%,80%); --nav-white: hsl(42,47%,94%); --nav-gilt: hsl(40,86%,73%);
   --nav-sea: hsl(172,66%,71%); --nav-deep: linear-gradient(145deg,hsl(181,44%,23%),hsl(201,54%,17%));
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet {
   height: min(94%,920px); max-height: 94%; background: linear-gradient(165deg,hsl(220,28%,18%),var(--nav-night) 40%) !important;
   border-radius: 16px 16px 0 0; border-top: 1px solid hsl(39,46%,59%); box-shadow: 0 -8px 36px hsla(226,60%,3%,.55);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet::before,
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet::after { display:none !important }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet::before,
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet::after { display:none !important }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) > .sheet > .sh {
   height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid var(--nav-rim);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sh {
   background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),var(--nav-dark);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) .sh h3 {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) .sh h3 {
   margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:var(--nav-white);
   background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none;
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) .sh h3::before { display:none }
-html body #app#app#app .ov:is(.menu,.twork) .sh .gold { position:static; margin:0; flex:none }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) .sh h3::before { display:none }
+html body #app#app#app .ov:is(.menu,.twork,.mercs) .sh .gold { position:static; margin:0; flex:none }
 html body #app#app#app .ov:is(.dxhall,.findmenu) .sh .gold { display:none }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
 html body #app#app#app .ov .sh :is(.findgo,.dxtop),html body #app#app#app .ov .findline button {
   display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:0 12px; min-height:40px; border-radius:9px; white-space:nowrap;
   background:var(--nav-deep); border:1px solid hsl(179,35%,46%); color:var(--nav-sea); font-size:14px; font-weight:700;
@@ -8922,14 +8922,125 @@ html body #app#app#app :is(.quickways,.findgroup,.dxpane,.dxtab,.sh) button:focu
 html.lux body #app#app#app .ov.menu > .sheet {
   background:var(--x-frame),linear-gradient(180deg,#1a1a1d,#131315 46%,#0e0e10) padding-box,var(--a-rim) border-box !important;
 }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) {
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) {
   --nav-night:hsl(30,32%,9%); --nav-dark:hsl(30,29%,14%); --nav-rim:hsl(35,27%,35%);
   --nav-light:hsl(35,33%,79%); --nav-card:linear-gradient(150deg,hsl(31,29%,22%),hsl(28,26%,15%));
 }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet { background:var(--a-panel) padding-box,var(--a-rim) border-box !important }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sh { background:var(--nav-dark) }
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet { background:var(--a-panel) padding-box,var(--a-rim) border-box !important }
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sh { background:var(--nav-dark) }
 html body #app#app#app .ov.menu .sh h3 { min-height:32px; padding:0 12px; border-radius:6px; background:linear-gradient(180deg,#9a3127,#6e1f19 55%,#4a120e) }
 html.lux body #app#app#app .ov.menu .sh h3 { color:var(--x-iv); background:linear-gradient(180deg,#1c1c20,#0b0b0d); box-shadow:inset 0 0 0 1px rgba(203,182,130,.42) }
 @media (max-width:360px) {
   html body #app#app#app .ov.menu .sh h3 { padding:0 6px; font-size:16px }
+}
+
+/* 5.15.0 첫 출전. 이름과 병과를 한 화면에서 고른다. */
+html body #app#app#app .ngov .ngsb { padding:12px }
+html body #app#app#app .ngov .ngl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px }
+html body #app#app#app .ngov .ngl .fld { grid-row:1; margin:0; display:grid; gap:6px; font-size:14px; color:var(--nav-white); font-weight:700 }
+html body #app#app#app .ngov .ngl .fld small { display:block; margin-top:1px; color:var(--nav-light); font-size:12px; font-weight:400 }
+html body #app#app#app .ngov .ngl .fld input { width:100%; min-width:0; padding:0 10px; height:44px; min-height:44px; margin:0; border:1px solid var(--nav-rim); border-radius:8px; color:var(--nav-white); background:var(--nav-night); font-size:16px }
+html body #app#app#app .ngov .ngl .fld input:focus { border-color:var(--nav-sea) }
+html body #app#app#app .ngov .ngl .fld input.bad { border-color:hsl(5,80%,72%) }
+html body #app#app#app .ngov .ngl .hint.ngnm { margin:0; font-size:11.5px; color:var(--nav-light) }
+html body #app#app#app .ngov .ngl :is(.perkbox,.lock) { grid-column:1/-1 }
+html body #app#app#app .ngov .ngr > .hint { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin:14px 0 8px; font-size:12px; color:var(--nav-light) }
+html body #app#app#app .ngov .ngr > .hint b { color:var(--nav-gilt); font-size:15px }
+html body #app#app#app .ngov .pick.ten .pcard.ncard { background:var(--nav-card); border:1px solid var(--nav-rim); box-shadow:none; border-radius:9px; padding:6px; gap:5px; color:var(--nav-white) }
+html body #app#app#app .ngov .pick.ten .pcard.ncard.on { border-color:var(--nav-sea); background:var(--nav-deep); box-shadow:inset 0 0 0 1px var(--nav-sea) }
+html body #app#app#app .ngov .pick.ten .ncard .nct small { color:var(--nav-light); line-height:1.32; font-size:11.5px }
+html body #app#app#app .ngov .pick.ten .ncard.on .nct :is(b,small) { color:var(--nav-white) }
+html body #app#app#app .ngov .ndet { border:1px solid var(--nav-rim); border-radius:10px; background:var(--nav-dark); padding:10px }
+html body #app#app#app .ngov .ndet .ndj { color:var(--nav-sea); font-size:12px }
+@media (orientation:landscape) and (max-height:550px) {
+  html body #app#app#app .ngov .ngl { display:block }
+  html body #app#app#app .ngov .ngl .hint.ngnm { margin:3px 0 10px }
+  html body #app#app#app .ngov .ngr > .hint { margin:0 0 6px }
+}
+/* 선물 합계와 편지. 한 통이어도 받기 단추는 아래에 둔다. */
+html body #app#app#app .ov.gmov > .sheet { display:flex; flex-direction:column; padding:0; width:100%; max-width:570px; height:auto; max-height:94%; overflow:hidden }
+html body #app#app#app .ov.gmov .gift-count { font-size:14px; color:var(--nav-gilt) }
+html body #app#app#app .ov.gmov .giftmail { padding:12px; text-align:left; overflow:auto }
+html body #app#app#app .ov.gmov .gift-sums { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px }
+html body #app#app#app .ov.gmov .gift-sum { flex:1 1 26%; display:grid; grid-template-columns:auto auto; align-items:center; justify-content:center; gap:5px; border:1px solid var(--nav-rim); border-radius:10px; background:var(--nav-card); padding:10px 3px; font-size:12px }
+html body #app#app#app .ov.gmov .gift-sum b { grid-row:2; grid-column:1/-1; text-align:center; font-size:12px; font-weight:600; color:var(--nav-white) }
+html body #app#app#app .ov.gmov .gift-sum strong { font-size:22px; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+html body #app#app#app .ov.gmov .giftmail :is(.ltk,.gold) { color:var(--nav-gilt) }
+html body #app#app#app .ov.gmov .giftmail .tk { color:var(--nav-sea) }
+html body #app#app#app .ov.gmov .giftmail .wtk { color:hsl(276,95%,84%) }
+html body #app#app#app .ov.gmov .gift-sum.ltk { background:linear-gradient(140deg,hsl(32,35%,24%),var(--nav-dark)); border-color:hsl(37,39%,46%) }
+html body #app#app#app .ov.gmov .gift-sum.wtk { background:linear-gradient(140deg,hsl(263,32%,26%),var(--nav-dark)); border-color:hsl(268,42%,59%) }
+html body #app#app#app .ov.gmov .gift-sum.tk { background:var(--nav-deep); border-color:hsl(175,41%,38%) }
+html body #app#app#app .ov.gmov .gift-sum.gold { flex-basis:100% }
+html body #app#app#app .ov.gmov .letter { border-bottom:1px solid var(--nav-rim); padding:0 10px; color:var(--nav-white) }
+html body #app#app#app .ov.gmov .letter[open] { border:1px solid var(--nav-rim); border-radius:10px; background:var(--nav-card); padding-bottom:10px }
+html body #app#app#app .ov.gmov summary { display:flex; gap:10px; align-items:center; padding:9px 0; cursor:pointer; list-style:none; font-size:15px; text-align:left }
+html body #app#app#app .ov.gmov summary::-webkit-details-marker { display:none }
+html body #app#app#app .ov.gmov summary::after { content:''; margin:0 6px 0 auto; width:8px; height:8px; flex:none; border:solid var(--nav-light); border-width:0 2px 2px 0; transform:rotate(45deg) }
+html body #app#app#app .ov.gmov details[open] summary::after { transform:rotate(225deg) }
+html body #app#app#app .ov.gmov summary small { display:flex; gap:10px; font-size:12px; margin-top:3px }
+html body #app#app#app .ov.gmov summary i { font-style:normal }
+html body #app#app#app .ov.gmov .letter .gm-env { flex:none; width:36px; height:28px; margin:0; background-size:contain; animation:none }
+html:not(.lux) body #app#app#app .ov.gmov .gm-env :is(.gm-seal,.gm-flap) { display:none }
+html body #app#app#app .ov.gmov .letter p { border-top:1px solid var(--nav-rim); margin:0; padding:9px 0; font-size:14px; color:var(--nav-white); line-height:1.55; word-break:keep-all }
+html body #app#app#app .ov.gmov .letter > div { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; color:var(--nav-light) }
+html body #app#app#app .ov.gmov .letter button { padding:6px 12px; font-size:13px; min-height:40px; border:1px solid hsl(175,41%,38%); border-radius:8px; background:var(--nav-deep); color:var(--nav-sea); font-weight:700 }
+html body #app#app#app .ov.gmov button.delivered { opacity:1; filter:none; font-size:13px; white-space:normal }
+html body #app#app#app .ov.gmov .taken .gift-sum { animation:gmTake .6s ease-out both }
+/* 첫 부대와 다음 입구 */
+html body #app#app#app .ov.mercs .first-team { padding:10px; margin-bottom:10px; border:1px solid hsl(179,31%,39%); border-radius:12px; background:var(--nav-deep); color:var(--nav-white) }
+html body #app#app#app .first-team > div { display:flex; align-items:center; gap:5px; font-size:14px }
+html body #app#app#app .first-team b { color:var(--nav-sea); margin-right:auto }
+html body #app#app#app .first-team span { display:flex; justify-content:center; align-items:center; gap:2px; min-height:34px; width:22%; font-size:13px; background:hsla(220,30%,10%,.56); border-radius:7px; border:1px solid transparent }
+html body #app#app#app .first-team .vacant { background:none; border:1px dashed hsl(175,26%,57%); color:var(--nav-light); font-size:12px }
+html body #app#app#app .first-team p { font-size:13px; line-height:1.4; color:var(--nav-white); margin:7px 0 0; word-break:keep-all }
+html body #app#app#app .first-team button { display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:8px; min-height:42px; text-align:left; font-weight:700; font-size:14px; color:var(--nav-white); padding:6px 12px; background:var(--nav-night); border:1px solid hsl(175,31%,43%); border-radius:8px }
+html body #app#app#app .first-team button strong { flex:none; color:var(--nav-gilt) }
+html body #app#app#app .ov.mercs .f26keep { background:none; border:0; padding:0 2px; margin:0 0 10px; box-shadow:none }
+html body #app#app#app .ov.mercs .gacha { background:var(--nav-dark); border:1px solid var(--nav-rim); box-shadow:none }
+html body #app#app#app .ov.menu .map-target { display:flex; width:100%; align-items:center; gap:10px; border-radius:12px; margin:10px 0 8px; padding:10px; background:radial-gradient(ellipse at left center,hsla(177,48%,46%,.18),transparent 65%),var(--nav-deep); border:1px solid hsl(176,43%,48%); color:var(--nav-white); text-align:left }
+html body #app#app#app .map-target .target-face { flex:none; display:grid; place-items:center; width:50px; height:52px; border-radius:10px; background:radial-gradient(ellipse at center,hsl(208,24%,32%),var(--nav-night)); border:1px solid hsl(179,21%,42%) }
+html body #app#app#app .map-target .target-main { flex:1; display:grid; gap:3px }
+html body #app#app#app .map-target b { font-size:17px; font-weight:700; line-height:1.24; word-break:keep-all }
+html body #app#app#app .map-target small { font-size:12px; color:var(--nav-light) }
+html body #app#app#app .map-target small:first-child { color:var(--nav-sea); font-weight:700 }
+html body #app#app#app .map-target em { font-style:normal; color:var(--nav-sea); margin-left:8px; font-weight:700 }
+html body #app#app#app .map-target em:is(.risk,.low) { color:hsl(25,100%,76%) }
+html body #app#app#app .map-target strong { flex:none; padding:12px; background:var(--nav-gilt); color:hsl(34,52%,12%); border-radius:8px; font-size:14px }
+html body #app#app#app .map-target.off strong { background:var(--nav-dark); color:var(--nav-light) }
+html body #app#app#app .ov.menu .hjump.mapj { display:flex; gap:4px; padding:0; margin:0 0 10px; flex-wrap:nowrap; mask-image:none; -webkit-mask-image:none }
+html body #app#app#app .ov.menu .mapj .chipbtn { flex:1 1 auto; min-width:0; min-height:40px; padding:0 4px; font-size:13px; font-weight:600; color:var(--nav-white); background:var(--nav-card); border:1px solid var(--nav-rim); border-radius:8px }
+@media (max-width:355px) {
+  html body #app#app#app .ov.menu .mapj .chipbtn { font-size:12px; padding:0 2px }
+  html body #app#app#app .ov.menu .map-target { gap:6px; padding:8px }
+  html body #app#app#app .map-target strong { padding:12px 8px; font-size:13px }
+  html body #app#app#app .map-target b { font-size:15px }
+  html body #app#app#app .ngov .pick.ten .pcard.ncard { gap:3px; padding:5px 3px }
+  html body #app#app#app .ngov .pick.ten .ncard .nct small { font-size:11px }
+  html body #app#app#app .ov.gmov .gift-sum b { font-size:11px }
+}
+html body #app#app#app .ov.gate-window .gate-head { margin-top:0; border:1px solid var(--nav-rim); border-radius:12px }
+html body #app#app#app .ov.gate-window .facts { padding:10px; border:1px solid var(--nav-rim); background:var(--nav-dark); border-radius:12px; font-size:14px; row-gap:7px }
+html body #app#app#app .ov.gate-window .facts dt { color:var(--nav-light); font-size:13px }
+html body #app#app#app .ov.gate-window .sobar.gate { background:var(--nav-card); border:1px solid var(--nav-rim); border-radius:12px; box-shadow:none }
+html body #app#app#app .ov.gate-window .sobar.gate .soh b { color:var(--nav-sea) }
+html body #app#app#app .ov.gate-window .sobar.gate .sof.in { background:var(--nav-night); border:1px solid hsl(171,30%,50%); box-shadow:none }
+html body #app#app#app .ov.gate-window .sobar.gate .sof.none { opacity:1; border:1px dashed hsl(171,29%,55%); background:var(--nav-deep); color:var(--nav-sea) }
+html body #app#app#app .ov.gate-window .sobar.gate .sof.none :is(b,small) { color:var(--nav-sea) }
+html body #app#app#app .ov.gate-window .sobar.gate .sof.none .gfr { display:grid; place-items:center; font:600 22px/1 sans-serif; color:var(--nav-sea) }
+@media (max-width:355px) {
+  html body #app#app#app .ov.gate-window .gate-head h2 { font-size:21px }
+  html body #app#app#app .ov.gate-window .gate-head p { font-size:12px }
+  html body #app#app#app .first-team > div { gap:3px; font-size:13px }
+  html body #app#app#app .first-team span { font-size:12px; gap:0 }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  html body #app#app#app .ov:is(.ngov,.gmov,.mercs,.gate-window) > .sheet > .sh { height:40px; min-height:40px }
+  html body #app#app#app .ov.ngov .ngl { position:sticky; top:0; align-self:start }
+  html body #app#app#app .ov.ngov .ngl:has(.lock,.perkbox) { position:static }
+  html body #app#app#app .ov.ngov .ngl .fld small { display:inline; margin-left:6px }
+  html body #app#app#app .ov.ngov .ngl .fld { gap:2px }
+  html body #app#app#app .ov.ngov .pick.ten .pcard.ncard { min-height:60px; gap:1px; padding:3px }
+  html body #app#app#app .ov.ngov .ndet { padding:6px 8px }
+  html body #app#app#app .ov.ngov .ndet p { margin-top:3px }
 }

@@ -62,7 +62,7 @@ function toastLift(t) {
   // 큰 메뉴의 제목과 찾기 단추가 가려지지 않도록, 알림을 닫기 바로 위에 띄운다.
   if (t.classList.contains('over')) {
     var ovs = $$('.ov:not(.ghost)', root()), front = ovs[ovs.length - 1];
-    if (front && front.matches('.menu,.dxhall,.findmenu,.twork')) {
+    if (front && front.matches('.menu,.dxhall,.findmenu,.twork,.mercs,.gate-window,.ngov')) {
       t.style.top = 'auto'; b = 'calc(76px + env(safe-area-inset-bottom, 0px))';
     }
   }
@@ -1926,7 +1926,7 @@ function updateQuest() {
       else if (G.sim && !G.sim.hunt) text += ', 전체 자동으로 사냥';
     }
   }
-  else if (tkStep(sv)) { text = '영웅관에서 모집권을 쓰자 (' + sv.tickets + '장)'; hall = true; }      // 첫 판들: 모집권이 있고 출전이 셋보다 적으면 영웅관부터 (바로 가기 = 영웅관)
+  else if (tkStep(sv)) { text = '출전 ' + sv.party.filter(function (id) { return sv.chars[id]; }).length + '/' + (DS.PARTY_MAX || 3) + ' · 동료 모집'; hall = true; }      // 첫 판들: 모집권이 있고 출전이 셋보다 적으면 영웅관부터 (바로 가기 = 영웅관)
   else if (z.town && !G.mercSeen && (slots = emptyHouses(sv)) > 0 && (sv.tickets > 0 || sv.gold >= (DS.recruitPrice ? DS.recruitPrice(sv, 0) : DS.mercCost(DS.heroTier(sv))))) {
     // 2.2.0: 마을에 있는 동안 빈 가문을 먼저 알린다 (영웅관에 한 번 들르면 본래 안내로 돌아간다)
     text = '빈 가문 ' + slots + '곳, 영웅관'; guide = z.pois.filter(function (p) { return p.kind === 'merc'; })[0];

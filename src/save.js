@@ -311,7 +311,7 @@ DS.fixSave = function (s) {
   if (s.ltk != null) { s.ltk = Math.max(0, Math.min(999, Math.round(+s.ltk || 0))); if (!s.ltk) delete s.ltk; }
   if (s.wtk != null) { s.wtk = Math.max(0, Math.min(99, Math.round(+s.wtk || 0))); if (!s.wtk) delete s.wtk; }      // 2.21.0 위인 모집권 (없어도 된다)      // 2.14.0 전설 영웅 모집권 (없어도 된다)
   if (s.gotMail != null) { if (Array.isArray(s.gotMail)) s.gotMail = s.gotMail.filter(function (x) { return typeof x === 'string' && x.length <= 40; }).slice(-50); else delete s.gotMail; }      // 2.7.3 운영진 선물 우편
-  if (s.pmail != null) { if (Array.isArray(s.pmail)) { s.pmail = s.pmail.filter(function (m) { return m && typeof m === 'object' && typeof m.id === 'string' && DS.GIFT_MAIL.some(function (g) { return g.id === m.id; }); }).map(function (m) { var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0]; var o = { id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, wtk: g.wtk, from: g.from }; if (m.nw === 1) o.nw = 1; return o; }).slice(0, 5); if (!s.pmail.length) delete s.pmail; } else delete s.pmail; }      // 2.17.0: nw = 새로 시작한 판에 온 우편 (1번을 깬 뒤에 연다)
+  if (s.pmail != null) { s.pmail = DS.giftInbox(s); if (!s.pmail.length) delete s.pmail; }
   s.tickets = Math.max(0, Math.round(+s.tickets || 0)); s.pity = Math.max(0, Math.round(+s.pity || 0)); s.hpity = Math.max(0, Math.round(+s.hpity || 0));      // 2.2.4: hpity = 닫힌 가문을 연달아 못 연 모집 수 (옛 저장은 0)
   if (s.blades !== undefined) {      // 칼무덤 (blades.js): { n 뽑은 수, p 마지막 전설 뒤로 뽑은 수 } — 정수만, p 는 0 ~ 천장 − 1. 모양이 틀리면 버린다
     var bl = s.blades, bn = bl && typeof bl === 'object' && !Array.isArray(bl) ? Math.round(+bl.n) : NaN, bp = bl && typeof bl === 'object' ? Math.round(+bl.p || 0) : 0, bmax = ((DS.BLADES && DS.BLADES.pity) || 10) - 1;
@@ -466,34 +466,64 @@ DS.GIFT_MAIL = [{ id: 'ttuk274', fresh: 1, t: '뚝배기의 은총', b: '새로 
   { id: 'wi2210', all: 1, t: '위인 모집권', b: '위인 100명이 모두 모인 것을 기념해 위인 모집권 1장을 보냅니다. 영웅관에서 쓰면 위인이 꼭 옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 1, from: '운영진' },
   { id: 'v3open', all: 1, t: '3판 맞이 선물', b: '세 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 30장과 전설 영웅 모집권 3장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 30, ltk: 3, from: '운영진' },
   { id: 'parody5110', all: 1, t: '어느 채널에서 온 손님', b: '만화와 영화, 드라마에서 보던 얼굴 서른 명이 영웅관 문을 두드립니다. 위인 모집권 3장을 보냅니다. 이 세 장은 패러디 영웅을 데려옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 3, pwi: 3, from: '운영진' },      // 5.11.0: 모든 판에 한 번 (pwi = 패러디 영웅이 오는 위인 모집권 수)
-  { id: 'doom5120', all: 1, t: '라트베리아에서 온 초대장', b: '쇠가면 임금과 그를 막으러 모인 서른 명이 영웅관에 왔습니다. 위인 모집권 3장을 보냅니다. 이 세 장도 새로 온 영웅을 데려옵니다.', wtk: 3, pwi: 3, from: '운영진' },      // 5.12.0: 모든 판에 한 번
+  { id: 'doom5120', all: 1, t: '라트베리아에서 온 초대', b: '쇠가면 임금과 그를 막으러 모인 서른 명이 영웅관에 왔습니다. 위인 모집권 3장을 보냅니다. 이 세 장도 새로 온 영웅을 데려옵니다.', wtk: 3, pwi: 3, from: '운영진' },      // 5.12.0: 모든 판에 한 번
   { id: 'v4open', all: 1, t: '4판 맞이 선물', b: '네 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 40장과 전설 영웅 모집권 4장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 40, ltk: 4, from: '운영진' }];      // 4.0.0: 모든 판에 한 번      // 3.1.0: 모든 판에 한 번      // 2.21.0: 모든 판에 한 번      // 2.17.0: all = 아직 받지 않은 모든 판에 한 번 (새로 시작한 판에도, 2.14.0 뒤에 시작한 판에도)      // 2.12.3: 이 판이 나올 때 플레이하던 저장에 한 번 (새로 시작한 판에는 없다)
+function giftLetter(g, fresh) {
+  var m = { id: g.id, t: g.t, b: g.b, from: g.from };
+  ['tk', 'gold', 'ltk', 'wtk'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
+  if (fresh) m.nw = 1;
+  return m;
+}
 DS.giftMail = function (s) {
   if (!s || !s.chars) return false;
-  var got = Array.isArray(s.gotMail) ? s.gotMail : (s.gotMail = []), pm = Array.isArray(s.pmail) ? s.pmail : [], add = false, v = vnum(s.ver);
+  var got = Array.isArray(s.gotMail) ? s.gotMail : (s.gotMail = []), pm = DS.giftInbox(s), add = false, v = vnum(s.ver);
   DS.GIFT_MAIL.forEach(function (g) {
     if (g.fresh || (!g.all && (!v || v >= vnum(g.before))) || got.indexOf(g.id) >= 0 || pm.some(function (m) { return m && m.id === g.id; })) return;
-    pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, wtk: g.wtk, from: g.from }); add = true;
+    pm.push(giftLetter(g)); add = true;
   });
   if (pm.length) s.pmail = pm; else delete s.pmail;
   return add;
 };
 DS.giftFresh = function (s) {      // 2.7.4: 새로 시작한 판 (화면의 「새로 시작」만 부른다 — 봇 · 시험의 DS.newSave 는 받지 않는다)
-  if (!s) return false; var pm = Array.isArray(s.pmail) ? s.pmail : [], got = Array.isArray(s.gotMail) ? s.gotMail : [], add = false;
-  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push({ id: g.id, t: g.t, b: g.b, tk: g.tk, gold: g.gold, ltk: g.ltk, wtk: g.wtk, from: g.from, nw: 1 }); add = true; } });
-  if (pm.length) s.pmail = pm; return add;
+  if (!s) return false; var pm = DS.giftInbox(s), got = Array.isArray(s.gotMail) ? s.gotMail : [], add = false;
+  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push(giftLetter(g, true)); add = true; } });
+  if (pm.length) s.pmail = pm; else delete s.pmail; return add;
 };
-DS.giftTake = function (s, id) {      // 받기: 모집권을 더하고 받은 것으로 적는다. 돌려주는 것: 받은 모집권 수
-  if (!s || !Array.isArray(s.pmail)) return 0;
-  var i = -1; s.pmail.forEach(function (m, k) { if (m && m.id === id) i = k; }); if (i < 0) return 0;
-  var m = s.pmail.splice(i, 1)[0], n = Math.max(0, Math.round(+m.tk || 0)), g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0], gd = Math.max(0, Math.round(+(g && g.gold) || 0));      // 골드는 코드의 값 (저장의 값은 믿지 않는다)
-  var lt = Math.max(0, Math.round(+(g && g.ltk) || 0));      // 2.14.0 전설 영웅 모집권도 코드의 값
-  var wt = Math.max(0, Math.round(+(g && g.wtk) || 0));      // 2.21.0 위인 모집권도 코드의 값
-  if (wt) { s.wtk = (+s.wtk || 0) + wt; DS.giftWtk = wt; }
-  var pw = Math.max(0, Math.round(+(g && g.pwi) || 0)); if (pw) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + pw);      // 5.11.0: 다음 위인 모집권 몇 장은 패러디 영웅을 데려온다 (코드의 값)
-  if (n) s.tickets = (s.tickets || 0) + n; if (gd) { s.gold = (+s.gold || 0) + gd; DS.giftGold = gd; } if (lt) { s.ltk = (+s.ltk || 0) + lt; DS.giftLtk = lt; } (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
+// 5.15.0 새 판에는 일곱 통이 온다. 다섯 통에서 자르면 뒤의 편지가 새 판 표시(nw)를 잃는다.
+// 받은 것과 겹친 것은 빼고, 내용과 수량은 늘 우편 목록에서 읽는다.
+DS.giftInbox = function (s) {
+  var list = [], seen = Array.isArray(s && s.gotMail) ? s.gotMail.slice() : [];
+  if (s && Array.isArray(s.pmail)) s.pmail.forEach(function (m) {
+    if (!m || seen.indexOf(m.id) >= 0) return;
+    var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0];
+    if (!g) return;
+    list.push(giftLetter(g, m.nw === 1)); seen.push(g.id);
+  });
+  return list;
+};
+// 한 통과 모두 받기는 같은 길로 처리한다. 누른 뒤에도 아직 남은 편지만 준다.
+DS.giftClaim = function (s, ids) {
+  var taken = [];
+  if (!s || !Array.isArray(s.pmail)) return taken;
+  s.pmail = DS.giftInbox(s).filter(function (m) {
+    if (ids.indexOf(m.id) < 0) return true;
+    var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0];
+    if (g.tk) s.tickets = (+s.tickets || 0) + g.tk;
+    if (g.gold) s.gold = (+s.gold || 0) + g.gold;
+    if (g.ltk) s.ltk = (+s.ltk || 0) + g.ltk;
+    if (g.wtk) s.wtk = (+s.wtk || 0) + g.wtk;
+    if (g.pwi) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + g.pwi);
+    (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
+    taken.push(m);
+    return false;
+  });
   if (!s.pmail.length) delete s.pmail;
-  return n;
+  return taken;
+};
+DS.giftTake = function (s, id) {
+  var m = DS.giftClaim(s, [id])[0] || {};
+  DS.giftGold = m.gold || 0; DS.giftLtk = m.ltk || 0; DS.giftWtk = m.wtk || 0;
+  return m.tk || 0;
 };
 DS.grantReturnee = function (s, r, late) {
   var p = DS.returneePerk(r), k, h = s.chars[s.hero];

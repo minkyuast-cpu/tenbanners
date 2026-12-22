@@ -26,7 +26,7 @@ module.exports = async (page, shot, L) => {
   await L.closeAll(page);
   await ev(() => DS.updateQuest());
   let q = await quest();
-  A(q.t === '영웅관에서 모집권을 쓰자 (3장)' && q.b === '바로 가기' && q.fit, 'tickets and 1 of 3 in the sortie before 2: the quest says 「' + q.t + '」 [' + q.b + ']');
+  A(q.t === '출전 1/3 · 동료 모집' && q.b === '바로 가기' && q.fit, 'tickets and 1 of 3 in the sortie before 2: the quest says 「' + q.t + '」 [' + q.b + ']');
   await shot('q_ticket');
   await page.click('#quest b').catch(() => {}); await sleep(500);
   let c = await ev(() => !!document.querySelector('#app .ov .gacha'));
@@ -36,13 +36,17 @@ module.exports = async (page, shot, L) => {
 
   await ev(() => DS.openGate(DS.scn(1))); await sleep(400);
   c = await ev(() => [].map.call(document.querySelectorAll('.ov .sof.none'), function (e) { return { tag: e.tagName, hall: e.hasAttribute('data-sohall'), t: e.innerText.replace(/\s+/g, ' ') }; }));
-  A(c.length === 2 && c.every(x => x.tag === 'BUTTON' && x.hall && /빈 자리/.test(x.t)), 'gate: the two empty slots 「빈 자리 / 영웅관에서」 are buttons (' + JSON.stringify(c) + ')');
+  A(c.length === 2 && c.every(x => x.tag === 'BUTTON' && x.hall && /빈 자리/.test(x.t)), 'gate: the two empty slots 「빈 자리 / 영웅관」 are buttons (' + JSON.stringify(c) + ')');
   await shot('gate_empty');
   await page.click('.ov .sof.none').catch(() => {}); await sleep(500);
   c = await ev(() => ({ hall: !!document.querySelector('#app .ov .gacha'), gate: !!document.querySelector('#app .ov .sb.gate') }));
   A(c.hall && c.gate, 'tapping an empty slot opens the 영웅관 over the gate');
   await shot('gate_slot_hall');
-  await page.click('.ov .gacha [data-pull]').catch(() => {}); await sleep(900);
+  // 입구 새로 그리기는 새 가문이 열렸을 때의 시험이다. 같은 병과가 오면 막사로 간다(t_firststeps).
+  const wiOff = await ev(() => { const before = !!DS.WI_OFF; DS.WI_OFF = true; DS.G.save.hpity = DS.HOUSE_OPEN.pity; return before; });
+  await page.click('.ov .gacha [data-pull]');
+  await ev(before => { DS.WI_OFF = before; }, wiOff);
+  await sleep(900);
   const calmDown = async () => { for (let i = 0; i < 30; i++) { const st = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return { cine: !!(DS.cineBusy && DS.cineBusy()) || !!document.querySelector('.cine'), story: !!document.querySelector('.ov.story'), other: !!(o && !o.querySelector('.gacha') && !o.querySelector('.sb.gate')) }; });
     if (st.cine) { await ev(() => { if (DS.cineSkip) DS.cineSkip(); }); await sleep(400); continue; } if (st.story) { await L.skipStory(page, 4); continue; } if (st.other) { await closeTop(); await sleep(300); continue; } if (i > 3) return; await sleep(400); } };
   await calmDown();

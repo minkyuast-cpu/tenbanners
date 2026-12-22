@@ -805,7 +805,24 @@ DS.houseOpenShow = houseOpenShow;
 function tkNext(s) { for (var i = 1; i <= DS.SCENARIOS.length; i++) { var sc = DS.scn(i); if (sc && !(s.cleared && s.cleared[i]) && DS.scnTickets && DS.scnTickets(sc) > 0) return i; } return 0; }
 function wiTkPool(s) { return DS.wiPool ? DS.wiPool(s).filter(function (r) { return !(r.L && r.L.who && r.L.who.wa); }) : []; }      // 2.21.0 위인 모집권: 새로 오거나 각성할 위인만 (이미 각성한 위인은 빼서 헛장이 없게)
 function wiCan(s) { return wiTkPool(s).length > 0; }
+// 5.15.0 첫 출전까지는 모집권 잔액 옆에 실제로 나가는 가주들을 보여 준다.
+function firstTeam(s, direct, reserve) {
+  if (s.cleared[1] || s.lapse || (DS.genNow && DS.genNow(s) > 1)) return '';
+  var team = s.party.map(function (id) { return s.chars[id]; }).filter(Boolean), n = DS.PARTY_MAX || 3;
+  var goal = DS.pinScn(s) || DS.nextScn(s), seats = '';
+  for (var i = 0; i < n; i++) {
+    var ch = team[i];
+    seats += ch ? '<span>' + charSpr(ch, 1.5) + esc(DS.CLASSES[ch.cls].name) + '</span>' : '<span class="vacant">빈자리</span>';
+  }
+  var hint = team.length >= n ? '출전 준비 끝! 입구에서 부대를 확인하세요.' :
+    reserve ? '같은 병과(' + reserve + ')의 동료는 막사에서 기다려요. 다른 병과를 모아 보세요.' :
+    '새 가문이 열리면 빈자리에 합류해요. 지금도 출전할 수 있어요.';
+  return '<section class="first-team"><div><b>출전 ' + team.length + '/' + n + '</b>' + seats + '</div><p>' +
+    esc(hint) + '</p>' +
+    (direct && goal ? '<button data-firstgate="' + goal.id + '">' + goal.id + '. ' + esc(goal.name) + '<strong>입구로 ›</strong></button>' : '') + '</section>';
+}
 function mercShop() {
+  var reserve = '', direct = !document.querySelector('#app .ov:not(.ghost)');
   var o = sheet('영웅관', function () {
     var s = G.save, cost = DS.recruitPrice(s, 0), next = DS.recruitPrice(s, 1), base = DS.recruitBase(s), eN = DS.recruitOpenN(s), html = '', why = DS.recruitWhy(s);
     var pityLeft = Math.max(1, DS.PITY - (s.pity || 0)), ease = DS.recruitEase(s), pg = (DS.GRADES[DS.PITY_G || 5] || {}).name || '', can = !why && (s.tickets > 0 || s.gold >= cost);
@@ -813,6 +830,7 @@ function mercShop() {
     // 2.30.0: 모집 단추가 맨 위. 값 풀이 · 가문 자리 · 확률은 아래에 접어 둔다
     var hr = DS.heroRoom(s), shut = DS.closedCls ? DS.closedCls(s) : [], vacN = hr.filter(function (ch) { return DS.vacant(s, ch); }).length, od = Math.round(DS.openOdds(s) * 100);
     var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0;
+    html += firstTeam(s, direct, reserve);
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">한 번에 한 사람, 병과는 무작위</small></div>' +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
@@ -857,10 +875,13 @@ function mercShop() {
     if (!byT) DS.recruitPaid(s, 1);      // r35: 골드로 부르면 다음 값이 오른다 (모집권은 그대로)
     r = DS.recruitHero(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
     }
-    if (r.wi && DS.wiPullShow) { DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw(); DS.wiPullShow(r, function () { if (o.isConnected) o.draw(); }); return; }      // 2.17.0 위인: 소환 연출 → 카드
-    r.m.nf = 1;      // 4.0.6: 찾아온 사람은 이름을 한 번 무료로 정한다
+    var special = r.wi && DS.wiPullShow;
+    if (!special) r.m.nf = 1;      // 4.0.6: 찾아온 사람은 이름을 한 번 무료로 정한다
+    reserve = r.role === 'sb' ? DS.CLASSES[r.ch.cls].name : '';
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : r.role === 'bear' ? crestH(r.ch, 14) + esc(DS.flagName(r.ch.cls)) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(DS.CLASSES[r.ch.cls].name) + ', 같은 병과 가주가 떠나면 잇는다</small>';
     DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();
+    if ($('.first-team', o)) $('.sb', o).scrollTop = 0;
+    if (special) { DS.wiPullShow(r, function () { if (o.isConnected) o.draw(); }); return; }
     showPull([r.m], function () {
       o.draw();
       var msg = josa(r.m.n || '', '이가') + ' ' + (r.role === 'open' ? DS.flagName(r.ch.cls) + '을 열었다' : r.role === 'bear' ? DS.flagName(r.ch.cls) + '의 가주가 되었다' : '막사에 들었다. ' + DS.CLASSES[r.ch.cls].name);
@@ -869,6 +890,8 @@ function mercShop() {
     }, [note]);
   }
   o.addEventListener('click', function (e) {
+    var gate = e.target.closest('[data-firstgate]');
+    if (gate && o.isConnected) { mapTap(gate, o); return; }
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
     if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'wi' ? 'wi' : p.dataset.pull === 'leg'); return; }
@@ -1277,7 +1300,7 @@ function sortieBar(s, where) {
   };
   if (h && h.ps && !h.vac && !h.down) faces += one(h, true);
   cands.forEach(function (ch) { faces += one(ch, false); });
-  if (rest <= 0) for (var i = n; i < N; i++) faces += '<button class="sof none" data-sohall="1" aria-label="빈 자리, 누르면 영웅관"><span class="gfr g0 m"></span><b>빈 자리</b><small>영웅관에서</small></button>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
+  if (rest <= 0) for (var i = n; i < N; i++) faces += '<button class="sof none" data-sohall="1" aria-label="빈 자리, 누르면 영웅관"><span class="gfr g0 m" aria-hidden="true">+</span><b>빈 자리</b><small>영웅관</small></button>';      // 2.6.3: 쉬는 가주가 있으면 빈 칸을 따로 그리지 않는다 (쉬는 얼굴을 누르면 찬다)
   return '<div class="sobar ' + where + '">' + head + '<div class="sol">' + faces + '</div>' + tri + '</div>';
 }
 function hallFromSlot() {      // 출전 줄의 빈 자리 → 영웅관 (영웅관 단추와 같은 문지기)
@@ -1368,7 +1391,7 @@ DS.openGate = function (s, lock) {
     (!s.pit && DS.linHeirRisk && Object.keys(sv.cleared || {}).length >= 5 && DS.linHeirRisk(sv) ? '<p class="soft">맹주의 뒤를 이을 어른 자식도, 막사의 같은 병과도 없다. 다 쓰러지면 대가 끊기고 1번 시나리오부터 다시 걷는다</p>' : '');      // 2.3.2
   };
   var o = overlay('<header class="sh"><h3>' + (s.pit ? esc(s.name) : '시나리오 ' + s.id) + '</h3></header><div class="sb gate">' + gateBody() +
-    '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goScn"' + (lock ? ' disabled' : '') + '>입장</button></div>');
+    '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goScn"' + (lock ? ' disabled' : '') + '>입장</button></div>', 'gate-window');
   var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   o.addEventListener('click', function (e) {
     var move = e.target.closest('[data-gbm]'); if (move) { A('tap'); DS.gateRead(move, B); return; }
@@ -1843,28 +1866,58 @@ function showPerk(p, cb) {
   o.onclose = function () { if (cb) cb(); };
 }
 // 이어받은 저장에 쌓인 소식 (업데이트 선물 등)
-// 2.7.3 운영진 선물 우편: 이어하기 뒤 소식보다 먼저. 봉투가 열리고 「받기」를 누르면 모집권이 들어간다
-DS.showGiftMail = function (done) {
-  var s = G.save, m = s && Array.isArray(s.pmail) ? s.pmail[0] : null; if (!m) { if (done) done(); return null; }
-  var o = overlay('<div class="result giftmail"><div class="gm-env" aria-hidden="true"><i class="gm-flap"></i><i class="gm-seal"></i></div><p class="eyebrow">우편 · ' + esc(m.from || '운영진') + '</p><h2>' + esc(m.t) + '</h2><p class="gm-b">' + esc(m.b) + '</p>' +
-    (m.tk ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>영웅 모집권</b><span class="num">×' + m.tk + '</span></div>' : '') +
-    (m.wtk ? '<div class="gm-gift leg wtk">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>위인 모집권</b><span class="num">×' + m.wtk + '</span></div>' : '') +
-    (m.ltk ? '<div class="gm-gift leg">' + (DS.iconHtml ? DS.iconHtml('misc', 'ticket', { size: 40 }) : '') + '<b>전설 영웅 모집권</b><span class="num">×' + m.ltk + '</span></div>' : '') +
-    (m.gold ? '<div class="gm-gift">' + (DS.iconHtml ? DS.iconHtml('misc', 'gold', { size: 40 }) : '') + '<b>골드</b><span class="num">' + fmtN(m.gold) + '</span></div>' : '') +
-    '<button class="btn gold wide" data-gmtake="1">받기</button></div>', 'modal center gmov');
-  A('open');
-  o.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-gmtake]'); if (!b || b.disabled) return; b.disabled = true;
-    DS.giftGold = 0; DS.giftLtk = 0; DS.giftWtk = 0; var n = DS.giftTake(G.save, m.id), gd = DS.giftGold || 0, lt = DS.giftLtk || 0, wt = DS.giftWtk || 0; U.persist(); A('coin');
-    var bx = o.querySelector('.giftmail'); bx.classList.add('taken');
-    if (wt) { b.textContent = '위인 모집권 ' + wt + '장을 받았다'; toast('위인 모집권 +' + wt + '장 (지금 ' + (G.save.wtk || 0) + '장). 영웅관에서 쓴다', 3400); }
-    else if (lt && n) { b.textContent = '모집권 ' + n + '장, 전설 모집권 ' + lt + '장을 받았다'; toast('영웅 모집권 +' + n + '장, 전설 영웅 모집권 +' + lt + '장. 영웅관에서 쓴다', 3400); }      // 3.1.0: 둘을 함께 주는 우편
-    else if (lt) { b.textContent = '전설 모집권 ' + lt + '장을 받았다'; toast('전설 영웅 모집권 +' + lt + '장 (지금 ' + (G.save.ltk || 0) + '장). 영웅관에서 쓴다', 3400); }
-    else if (gd) { b.textContent = fmtN(gd) + '골드를 받았다'; toast('골드 +' + fmtN(gd) + ' (지금 ' + fmtN(G.save.gold || 0) + ')', 3000); }
-    else { b.textContent = '모집권 ' + n + '장을 받았다'; toast('영웅 모집권 +' + n + '장 (지금 ' + (G.save.tickets || 0) + '장)', 3000); }
-    setTimeout(function () { if (o.isConnected) o.close(); }, 1200);
+// 5.15.0 선물 우편. 봉투를 열어도 받기를 누르기 전에는 저장을 건드리지 않는다.
+function giftSummary(letters, mode) {
+  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', gold: '골드' }, parts = [];
+  Object.keys(names).forEach(function (k) {
+    var n = letters.reduce(function (a, m) { return a + (m[k] || 0); }, 0);
+    if (!n) return;
+    var label = names[k], qty = k === 'gold' ? fmtN(n) : '×' + n;
+    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml('misc', k === 'gold' ? 'gold' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
+    else if (mode === 'receipt') parts.push(k === 'gold' ? qty + '골드' : label + ' ' + n + '장');
+    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : label.split(' ')[0]) + ' ' + qty + '</i>');
   });
-  o.onclose = function () { if (G.save && G.save.pmail && G.save.pmail.length) DS.showGiftMail(done); else if (done) done(); };
+  return parts.join(mode === 'receipt' ? ', ' : '');
+}
+DS.showGiftMail = function (done) {
+  var s = G.save, letters = DS.giftInbox(s), pending = false;
+  if (!letters.length) { if (done) done(); return null; }
+  giftAutoN = 1;
+  var o = overlay('<header class="sh"><h3>선물 우편</h3><b class="gift-count"></b></header><div class="sb giftmail"></div><div class="sfoot two"></div>', 'modal gmov');
+  function draw() {
+    var many = letters.length > 1, body = $('.sb', o);
+    $('.gift-count', o).textContent = '받을 편지 ' + letters.length + '통';
+    body.innerHTML = '<div class="gift-sums">' + giftSummary(letters, 'total') + '</div>' +
+      letters.map(function (m, i) {
+        return '<details class="letter"' + (i === 0 ? ' open' : '') + '><summary><span class="gm-env" aria-hidden="true"><i class="gm-flap"></i><i class="gm-seal"></i></span>' +
+          '<span><b>' + esc(m.t) + '</b><small>' + giftSummary([m]) + '</small></span></summary><p>' + esc(m.b) + '</p>' +
+          '<div><small>' + esc(m.from || '운영진') + ' 드림</small>' + (many ? '<button data-gmtake="' + m.id + '">이 편지만 받기</button>' : '') + '</div></details>';
+      }).join('');
+    $('.sfoot', o).innerHTML = '<button class="btn" data-close>나중에</button><button class="btn gold" aria-live="polite" ' + (many ? 'data-gmall>모두 받기 · ' + letters.length + '통' : 'data-gmtake="' + letters[0].id + '">선물 받기') + '</button>';
+    body.scrollTop = 0; U.hydrate(body);
+    pending = false;
+  }
+  draw(); A('open');
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gmtake],[data-gmall]');
+    if (!b || pending || !o.isConnected || G.save !== s) return;
+    pending = true;
+    var all = b.hasAttribute('data-gmall'), taken = DS.giftClaim(s, all ? letters.map(function (m) { return m.id; }) : [b.dataset.gmtake]);
+    if (!taken.length) { o.close(); return; }
+    U.persist(); A('coin'); DS.updateQuest();
+    var receipt = giftSummary(taken, 'receipt');
+    $$('.letter button,.sfoot button', o).forEach(function (btn) { btn.disabled = true; });
+    b.classList.add('delivered');
+    b.textContent = all ? taken.length + '통 모두 받았다' : receipt + (taken[0].gold ? '를' : '을') + ' 받았다';
+    if (all && !U.calm()) $('.giftmail', o).classList.add('taken');
+    setTimeout(function () {
+      if (!o.isConnected) return;
+      letters = DS.giftInbox(s);
+      if (letters.length && G.save === s) draw();
+      else { o.close(); if (all && G.save === s) toast(receipt, 2200); }
+    }, 820);
+  });
+  o.onclose = function () { if (done) done(); };
   return o;
 };
 // 2.7.4 선물 우편: 봉투 단추(왼쪽 위, 받을 우편이 있을 때만) · 한 번은 저절로 열린다 — 다른 창 · 이야기 · 시나리오 · 싸움이 없을 때만
@@ -2510,7 +2563,7 @@ function tabMap() {
       '<span class="go">' + (why ? (held && !ask && !G.scn ? '잠시 뒤' : '못 감') : hereG ? '입구로' : '바로 가기') + '</span></button>';
   }
   var scT = DS.SCENARIOS.length, walk = s.runs && s.runs.n ? s.runs.n + 1 : 0;
-  html += '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' + (DS.starsLine ? DS.starsLine(s) : '') +
+  var listHead = '<h4 id="hjscn">시나리오</h4><p class="msl-run"><span class="mrh"><b class="num">' + scT + '</b>판 가운데 <b class="num">' + done.length + '</b>판' + (walk ? ' · ' + walk + '번째 걸음' : '') + '</span><i class="mbar" aria-hidden="true"><u style="width:' + Math.round(done.length / scT * 100) + '%"></u></i>' + (DS.starsLine ? DS.starsLine(s) : '') +
     (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + (s.runs.hist && s.runs.hist.length ? s.runs.hist[s.runs.hist.length - 1].c : s.runs.bc || s.runs.best) + '판을 끝냈다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
@@ -2518,25 +2571,37 @@ function tabMap() {
   var pz = mapPitZone();
   if (pz) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 1층부터' : '1층부터 내려간다') + '</small></span><span class="go">' + (pw ? (held && !ask && !G.scn ? '잠시 뒤' : '못 감') : '바로 들어가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd" id="hjdone">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
-  var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">' + (pin ? '목표 ' + pin.id : next ? '다음 ' + next.id : '시나리오') + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + (pz ? '<button class="chipbtn" data-wpit="1">갱도</button>' : '') + '</nav>';      // 2.18.0: 갱도는 맨 위 칩 하나로 바로      // 2.14.0: 긴 목록으로 건너뛰는 단추
-  // 4.0.0: 갱도로 가는 큰 칸 (지도 맨 위). 예전에는 작은 칩 하나와 목록 아래쪽 한 줄뿐이라 무엇인지 잘 보이지 않았다
+  var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">전체 ' + scT + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + (pz ? '<button class="chipbtn" data-wpit="1">갱도</button>' : '') + '</nav>';      // 2.18.0: 갱도는 맨 위 칩 하나로 바로      // 2.14.0: 긴 목록으로 건너뛰는 단추
+  // 5.15.0: 다음 입구는 맨 위에, 갱도 단추는 지도 위와 아래에 하나씩 둔다.
   var pitCard = '';
   if (pz) {
     var pf2 = s.pitBest || 0, pw2 = DS.warpWhy ? DS.warpWhy(pz) : '', kp = DS.BOSSES && DS.BOSSES.keeper;
     pitCard = '<button class="mpit' + (pw2 ? ' off' : '') + '" data-wpit="1" aria-label="바닥 없는 갱도로 간다">' + (kp ? '<span class="mpit-f" aria-hidden="true">' + sprTag(kp.sprite, kp.pal, 2) + '</span>' : '') +
       '<span class="mpit-t"><b>바닥 없는 갱도</b><small>' + (pf2 ? '최고 ' + pf2 + '층. ' : '') + '끝없이 내려간다. 깬 층 다음부터 이어갈 수 있다</small></span><span class="mpit-go">' + (pw2 ? '지금은 못 감' : '들어가기') + '</span></button>';
   }
-  return jump + pitCard + html + rows + '</div>';
+  var focus = pin || next, target = '';
+  if (focus) {
+    if (DS.r2Row) focus = DS.r2Row(s, focus);
+    var boss = focus.boss && DS.BOSSES[focus.boss], tag = DS.recTag(s, focus), block = mapScnWhy(focus);
+    target = '<button class="map-target' + (block ? ' off' : '') + '" data-maptarget="' + focus.id + '">' +
+      '<span class="target-face" aria-hidden="true">' + (boss ? sprTag(boss.sprite, boss.pal, 2) : U.svg('shield', 26)) + '</span>' +
+      '<span class="target-main"><small>' + (pin ? '고른 목표' : '다음 시나리오') + ' · ' + esc(DS.ZONES[focus.zone].name) + '</small>' +
+      '<b>' + focus.id + '. ' + esc(focus.name) + '</b><small>권장 ' + lv(DS.recLOf ? DS.recLOf(focus) : focus.L) +
+      '<em class="' + tag.k + '">' + esc(tag.tag || '권장 충족') + '</em></small></span>' +
+      '<strong>' + (block ? '못 가는 이유' : '입구로 ›') + '</strong></button>';
+  }
+  return target + jump + html + pitCard + listHead + rows + '</div>';
 }
 // 지도에서 누른 것: 지역 칸(data-z)·시나리오 줄(data-scn)·갱도(data-wpit). 확인 없이 한 번에 옮기고, 못 가면 까닭을 토스트로. 지금 있는 지역은 눌러도 아무 일 없다.
 function mapTap(el, o) {
+  var scenario = el.dataset.scn || el.dataset.maptarget || el.dataset.firstgate;
   var s = G.save, id = null, pick = null, open = false, why = '';
   if (el.dataset.z) {
     id = el.dataset.z;
     if (G.zone && G.zone.id === id && !G.scn) return;      // 실수 방지: 지금 있는 곳은 그대로
     why = mapZoneWhy(id);
-  } else if (el.dataset.scn) {
-    var sc = DS.scn(+el.dataset.scn); if (!sc) return;
+  } else if (scenario) {
+    var sc = DS.scn(+scenario); if (!sc) return;
     id = sc.zone; open = true; why = mapScnWhy(sc);
     pick = function (p) { return p.t === 'gate' && p.ids.indexOf(sc.id) >= 0; };
   } else if (el.dataset.wpit) {      // 2.18.0: 갱도는 걸어가지 않고 그 자리에서 입장 창을 연다 (끝나면 들어간 자리로 돌아온다)
@@ -2548,11 +2613,11 @@ function mapTap(el, o) {
   if (!id) return;
   if (!why && !DS.warpTo) why = '지금은 갈 수 없다';
   if (why) { A('cancel'); toast(why, 2800); return; }
-  if (!el.dataset.scn && DS.dangerGate && DS.dangerGate(id)) return;      // 4.0.6: 위험한 곳은 한 번 경고, 다시 누르면 간다
+  if (!scenario && DS.dangerGate && DS.dangerGate(id)) return;      // 4.0.6: 위험한 곳은 한 번 경고, 다시 누르면 간다
   o.close();
-  G.gateWant = el.dataset.scn ? +el.dataset.scn : null;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다 (못 가면 남기지 않는다)
-  if (el.dataset.scn && DS.pinSet && !(DS.egActive && DS.egActive(s) ? s.eg.c[+el.dataset.scn] : s.cleared[+el.dataset.scn])) DS.pinSet(s, +el.dataset.scn);      // 2.14.0: 남은 판을 고르면 그 판이 목표 (「다음」을 고르면 풀린다 · 끝낸 판은 그대로)
-  var r = DS.warpTo(id, pick, open);
+  G.gateWant = scenario ? +scenario : null;      // 2.13.0: 한 입구에 여럿이면 이 시나리오로 연다 (못 가면 남기지 않는다)
+  if (scenario && DS.pinSet && !(DS.egActive && DS.egActive(s) ? s.eg.c[+scenario] : s.cleared[+scenario])) DS.pinSet(s, +scenario);      // 2.14.0: 남은 판을 고르면 그 판이 목표 (「다음」을 고르면 풀린다 · 끝낸 판은 그대로)
+  var r = DS.warpTo(id, pick, open, scenario ? true : undefined);      // 곧 입구가 열리니 같은 제목을 알림으로 덮지 않는다
   if (r) toast(r, 2600);
 }
 function tabOpt() {
@@ -3081,7 +3146,7 @@ DS.openMenu = function (tab) {
     if (e.target.closest('[data-twopen]')) { A('tap'); DS.openTownWork(o); return; }      // 2.1.0 마을 일
     var wp = e.target.closest('[data-wearpick]'); if (wp) { A('tap'); pickWearer(wp.dataset.wearpick, o); return; }
     if (c) { A('tap'); charSheet(+c.dataset.ch, o); return; }
-    var mz = z || e.target.closest('[data-scn],[data-wpit]'); if (mz) { mapTap(mz, o); return; }      // r4 map: 지도에서 바로 이동
+    var mz = z || e.target.closest('[data-scn],[data-wpit],[data-maptarget]'); if (mz) { mapTap(mz, o); return; }      // r4 map: 지도에서 바로 이동
     if (op) {
       var k = op.dataset.opt;
       if (k === 'dfx') { s.opt.dfx = s.opt.dfx === false; A('tap'); U.persist(); o.draw(); return; }
@@ -4369,7 +4434,7 @@ function startCard(k, on) {
 }
 function startDetail(k, gh) {
   var c = DS.CLASSES[k], hn = (gh ? gh + ' 연맹, ' : '') + (DS.castHouse ? DS.castHouse(k) : '');      // 2.1.0: 연맹 이름 + 그 병과의 가문명
-  var swap = '다른 아홉 가문은 영웅관에서 그 병과의 영웅이 오면 열린다.';      // 2.2.4: 가문은 영웅관에서만 연다
+  var swap = '영웅관에서 새 병과를 모집하면 그 가문이 열린다.';      // 2.2.4: 가문은 영웅관에서만 연다
   return '<div class="ndh">' + (DS.houseCrest ? DS.houseCrest(k, 30, { lord: 1 }) : '') + '<span><b>' + esc(hn ? hn + ', ' : '') + esc(c.name) + ' 가주</b><small>' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + '부터 · 특성 「' + esc(((DS.TRAITS || {})[DS.heroTrait ? DS.heroTrait(k) : ''] || {}).name || '') + '」</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p><p class="ndj">' + esc(swap) + '</p>';
 }
@@ -4379,11 +4444,11 @@ function newGame(hasSave, r) {
   var gh0 = (DS.GRAND_HOUSES && DS.GRAND_HOUSES[ghI] ? DS.GRAND_HOUSES[ghI][0] : '') || '새벽';
   var ghName = function () { var el = o && $('#ghName', o), v = el ? String(el.value || '').trim() : gh0; return DS.allyOK && DS.allyOK(v) ? v : ''; };
   var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
-    '<label class="fld"><span>맹주의 이름 (성과 이름, 2~4자)</span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">예: 김한울, 남궁서연, 이솔. 한 번 정하면 바꿀 수 없다.</p>' +
-    '<label class="fld"><span>가문의 이름 (한글이나 영어 1~8자)</span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">연맹의 이름이 된다. 전당에서는 「○○ 가문의 누구」로 보인다. 나중에 바꿀 수 있다.</p>' +
+    '<label class="fld"><span>맹주의 이름 <small>성 포함 2~4자</small></span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">한 번 정하면 바꿀 수 없다.</p>' +
+    '<label class="fld"><span>가문의 이름 <small>한글·영어 1~8자</small></span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">나중에 바꿀 수 있다.</p>' +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
-    '<p class="hint">첫 가문의 병과를 고르세요. 나머지 아홉 집은 시나리오를 깨며 모입니다.</p><div class="pick ten">' +
+    '<p class="hint"><b>첫 가문의 병과</b> <span>하나를 골라 자세히 보세요.</span></p><div class="pick ten">' +
     startClasses().map(function (k) { return startCard(k, k === pick); }).join('') +
     '</div><div class="ndet" aria-live="polite">' + startDetail(pick, gh0) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">출발</button></div>', 'ngov');
   function det() { var d = $('.ndet', o); if (d) d.innerHTML = startDetail(pick, ghName()); }
