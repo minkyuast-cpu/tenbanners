@@ -9498,3 +9498,13 @@ html body #app#app .mfirebox .wkloss { display:grid; gap:2px; border-left:3px so
   .wktrail .wkpeople button i { min-height:40px }
   .wktrail .wktip { padding:3px }
 }
+
+/* ── 5.27.0 찜하기 (wi.js · wi_ui.js): 도감 카드의 작은 표, 자세히 보기의 단추 한 줄, 찜한 위인이 올 때의 머리글 ── */
+html body #app#app .wicard { position: relative; }
+html body #app#app .wicard.wished::after { content: '찜'; position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 8px; background: #ff6f61; color: #1a0f0a; font: 700 10px/1.4 var(--f-ui); }
+html body #app#app .wicard.wished { border-color: #ff6f61; }
+.wiwish { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; min-width: 0; }
+.wiwish .btn { flex: 0 0 auto; min-width: 92px; padding-inline: 10px; font-size: 14px; }
+.wiwish small { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.wiwish.on small { color: #ff9a8a; }
+.wicut.wish .wichd { color: #ffb0a4; text-shadow: 0 0 10px #ff6f61; }
