@@ -9230,3 +9230,95 @@ html body #app#app .mswapbox .bswact .btn { min-width:0; padding:4px; min-height
   html body #app#app .result.mswapbox h2 { font-size:19px; line-height:1.35; margin:0 }
   html body #app#app .result.mswapbox p { line-height:1.4; margin:0 }
 }
+
+/* 전장의 필름. 휴대폰을 눕혀도 화면과 되감기는 한쪽에 남긴다. */
+html body #app#app#app .reel-link {
+  width:100%; min-width:0; min-height:56px; padding:8px 11px; border:1px solid #987345; border-radius:10px;
+  display:flex; align-items:center; gap:10px; color:#ffe1a3; background:linear-gradient(115deg,#363334,#1d2634 69%); text-align:left;
+  font:700 15px/1.3 var(--f-ui); box-shadow:inset 0 1px #ffe69222;
+}
+.menu .reel-link { margin:8px 0 }
+.reel-link i { width:33px; height:33px; border-radius:50%; background:#ffd189; color:#33222c; display:grid; place-items:center; flex:none }
+.reel-link small { display:block; color:#d0dce9; margin-top:2px; font:500 12px/1.35 var(--f-ui) }
+.reel-link span { margin-left:auto; font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums }
+html body #app#app#app .ov.reel { align-items:center; justify-content:center; padding:var(--sat,0px) 0 var(--sab,0px); background:#030a15d9 }
+html body #app#app#app .ov.reel > .sheet {
+  --line:#35465b; --accent:#ffda91; --ice:#84e8d7;
+  width:100%; max-width:490px; max-height:100%; min-height:0; padding:0;
+  display:flex; flex-direction:column; font:500 14px/1.35 var(--f-ui); color:#f5f4ec; background:#0d1726;
+  border:1px solid #796547; border-radius:18px; overflow:hidden; box-shadow:0 8px 56px #0008;
+}
+html body #app#app#app .reel :is(button,a) {
+  margin:0; border:1px solid var(--line); border-radius:10px; background:#18273b; color:#e1ebf6;
+  box-shadow:none; font:600 14px/1.2 var(--f-ui); padding:0 12px; min-height:44px; text-decoration:none;
+  text-shadow:none; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+}
+html body #app#app#app .reel [hidden] { display:none }
+.reel .rl-head { padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; background:linear-gradient(115deg,#1a293a,#101827); border-bottom:1px solid #6c5840 }
+.reel .rl-head small { color:var(--accent); font-size:12px; letter-spacing:0.05em }
+html body #app#app#app .reel .rl-head h3 { font:700 20px/1.25 var(--f-ui); color:#fff6df; margin:3px 0 0; padding:0 }
+.reel .rl-body { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#506176 #0d1726 }
+.reel .rl-player { padding-bottom:10px; background:#101e2e }
+.reel .rl-stage { position:relative; height:clamp(185px,35vh,386px); overflow:hidden; display:grid; place-items:center; background:#07111d }
+.reel .rl-stage canvas { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; cursor:pointer }
+.reel .rl-clock,.reel .rl-live { position:absolute; background:#071020e0; border-radius:7px; padding:5px 9px; font-size:13px; color:#fff4d9; pointer-events:none }
+.reel .rl-clock { top:10px; left:12px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.04em }
+.reel .rl-live { max-width:95%; bottom:9px; text-align:center; word-break:keep-all; overflow-wrap:anywhere }
+.reel .rl-live:empty { display:none }
+html body #app#app#app .reel [data-rzoom] { position:absolute; top:7px; right:10px; background:#0b1525dc; border-color:#ffffff59; font-size:13px; min-height:38px }
+.reel .rl-seek { position:relative; margin:0 24px; height:36px }
+html body #app#app#app .reel input[type=range] {
+  position:absolute; inset:0 -9px; width:calc(100% + 18px); appearance:none; height:36px; background:transparent;
+  border:0; margin:0; padding:0; cursor:pointer; touch-action:pan-y; box-shadow:none;
+}
+.reel .rl-seek input::-webkit-slider-runnable-track { background:linear-gradient(to right,#ffd17f var(--played),#415169 var(--played)); height:5px; border-radius:5px }
+.reel .rl-seek input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; background:#ffe5ae; border:2px solid #fff8ea; margin-top:-6.5px; border-radius:50%; box-shadow:0 0 0 4px #ffda9124 }
+.reel .rl-seek input::-moz-range-track { background:#415169; height:5px }
+.reel .rl-seek input::-moz-range-progress { background:#ffd17f; height:5px }
+.reel .rl-seek input::-moz-range-thumb { background:#ffe5ae; border:2px solid #fff8ea; border-radius:50% }
+.reel .rl-seek i { position:absolute; top:15px; width:6px; height:6px; pointer-events:none; transform:translateX(-50%) rotate(45deg); background:#73ffe1; outline:1px solid #1b413e }
+.reel .rl-nav { display:grid; grid-template-columns:1fr 1.8fr 1fr; gap:8px; padding:0 14px }
+html body #app#app#app .reel [data-rplay] { background:#263d51; border-color:#547286; color:#fff5df; font-size:16px }
+.reel .rl-chapters { display:grid; gap:6px; padding:12px 14px }
+html body #app#app#app .reel .rl-chapters h4 { display:flex; justify-content:space-between; align-items:center; color:var(--accent); font:700 15px/1.3 var(--f-ui); padding:0; margin:0 0 3px }
+.reel .rl-chapters h4 small { font:500 12px/1.3 var(--f-ui); color:#bfcbde }
+html body #app#app#app .reel [data-shot] { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; padding:8px 12px; min-height:56px; text-align:left; white-space:normal; word-break:keep-all; overflow-wrap:anywhere }
+html body #app#app#app .reel [data-shot][aria-pressed=true] { border-color:#6ad4bd; background:#14393e; color:#eafffc }
+.reel [data-shot] span { color:var(--ice); font:600 13px/1.2 var(--f-ui); font-variant-numeric:tabular-nums }
+.reel [data-shot] small { display:block; font:500 12px/1.35 var(--f-ui); color:#c9d9e8; margin-top:3px }
+.reel [data-shot] svg { color:var(--ice); width:16px }
+.reel .rl-foot { display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px 12px; border-top:1px solid var(--line); flex:none }
+html body #app#app#app .reel [data-rgif] { color:#2a2019; background:linear-gradient(#ffdf9e,#edb661); border-color:#edc683; font-size:15px; flex:1 }
+.reel .rl-foot small { width:100%; text-align:center; font:500 12px/1.4 var(--f-ui); color:#c1d1e6; word-break:keep-all }
+@media (max-height:710px) {
+  .reel .rl-head { padding:6px 12px }
+  .reel .rl-stage { height:clamp(154px,33vh,230px) }
+  .reel .rl-foot { padding:6px 12px }
+  .reel .rl-nav { padding:0 10px }
+  .reel .rl-chapters { padding:9px 10px }
+  .reel .rl-player { padding-bottom:6px }
+}
+@media (max-height:520px) and (min-width:540px) {
+  html body #app#app#app .ov.reel > .sheet { display:grid; grid-template-columns:55% 45%; grid-template-rows:auto minmax(0,1fr) auto; width:min(94%,900px); max-width:900px; height:100% }
+  .reel .rl-head { grid-column:2; grid-row:1 }
+  .reel .rl-body { display:contents }
+  .reel .rl-player { grid-column:1; grid-row:1/4; display:flex; flex-direction:column; min-height:0 }
+  .reel .rl-stage { height:auto; flex:1; min-height:0 }
+  .reel .rl-chapters { grid-column:2; grid-row:2; overflow-y:auto; align-content:start }
+  .reel .rl-foot { grid-column:2; grid-row:3 }
+  html body #app#app#app .reel [data-shot] { padding:6px 9px; gap:8px }
+  html body #app#app#app .reel .rl-head h3 { font-size:16px }
+  html body #app#app#app .reel .rl-foot a { padding:0 7px; font-size:12px }
+}
+html body #app#app#app .ov.reel > .sheet::after { inset:0 }
+@media (min-height:500px) and (max-width:539px), (min-height:521px) {
+  .reel .rl-body { display:flex; flex-direction:column }
+  .reel .rl-player { flex:none }
+  .reel .rl-chapters { min-height:0; overflow-y:auto; scrollbar-width:thin }
+}
+@media (max-height:600px) and (max-width:539px) {
+  .reel .rl-chapters { padding:5px 10px; gap:3px }
+  html body #app#app#app .reel [data-shot] { min-height:44px; padding:4px 10px }
+  .reel [data-shot] small { margin-top:1px }
+  .reel .rl-stage { height:clamp(144px,30vh,175px) }
+}

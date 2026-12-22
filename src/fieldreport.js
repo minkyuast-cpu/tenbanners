@@ -38,6 +38,7 @@ function collect(sim, st) {
 DS.fieldReport = function (ov, scn, lost) {
   var g = DS.G, U = DS.ui;
   if (!g || !g.sim || !g.stats || !scn || g.scn !== scn || scn.pit || scn.stand || g.stand || ov.querySelector('.fr55')) return;
+  if (DS.reelFinish) DS.reelFinish(ov, g.sim, lost);
   var at = ov.querySelector(lost ? '.result.lose [data-close]' : '.rbody > .kv');
   if (!at) return;
   var st = g.stats, data = collect(g.sim, st), first = data.sums.findIndex(function (n) { return n > 0; });
