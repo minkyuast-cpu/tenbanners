@@ -54,7 +54,9 @@ module.exports = async function (page, shot, L) {
   A(await ev(()=>!document.querySelector('.reel [aria-pressed=true]') && document.querySelector('[data-rgif]').textContent.includes('지금')), '되감은 지점을 직접 저장할 수 있다');
   const manual=page.waitForEvent('download',{timeout:30000});
   await tap('[data-rgif]');
-  A((await manual).suggestedFilename().endsWith('-400.gif'), '직접 고른 시각이 그림의 이름과 맞다');
+  // 받는 쪽이 붙이는 이름은 브라우저마다 다르다 (머리 없는 크롬은 한글 이름을 버리고 download 라고 한다). 게임이 정한 이름을 본다
+  await manual;
+  A(await ev(()=>document.querySelector('.reel a[download]').download.endsWith('-400.gif')), '직접 고른 시각이 그림의 이름과 맞다');
   await page.locator('.reel input').fill('350');
   A(await ev(()=>document.querySelector('.reel a').hidden), '한 번 더 되감으면 앞서 만든 그림의 받기 단추를 감춘다');
   await tap('[data-shot="2"]');
