@@ -287,7 +287,6 @@ DS.ascend = function (s, keys, opt) {
     if (h === H || !h) return;
     var w = who[i];
     ['w', 'a'].forEach(function (sl) { var id = h[sl]; if (id) { s.gear[id] = (s.gear[id] || 0) + 1; h[sl] = null; } });      // 든 장비는 가방으로
-    if (w.it && DS.giveMercItem) DS.giveMercItem(s, w.id, null);
     gone.push({ cls: h.cls, name: names[i], hid: h.id, m: w, hx: +h.hx || 0 });
     DS.loseMerc(s, w.id);
     z[h.cls] = { g: gen, t: Math.round(+s.time || 0), by: H ? H.cls : '', rep: names[ri], n: names[i], asc: chk.tk };

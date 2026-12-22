@@ -66,10 +66,10 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.ui.toast('쉬었다. 모두 HP와 마나가 30% 찼다. 게이지도 가득 찼다', 2600)); await sleep(350);
   to = await rect('#toast'); ring = await rect('#trioBtn');
   A(to && (!ring || to[3] <= ring[1] || to[2] <= ring[0] || to[1] >= ring[3]), 'a long toast does not run under the 삼합기 ring ' + JSON.stringify({ toast: to, ring: ring }));
-  await ev(() => { var s = DS.G.save; Object.keys(DS.FIELD_ITEMS).forEach(function (k) { s.items[k] = 0; }); s.items.hush = 1; s.items.camp = 1; DS.G.itemsOpen = null; DS.renderActs(); }); await sleep(300);
+  await ev(() => { var s = DS.G.save; Object.keys(DS.FIELD_ITEMS).forEach(function (k) { s.items[k] = 0; }); s.items.salve = 1; s.items.camp = 1; DS.G.itemsOpen = null; DS.renderActs(); }); await sleep(300);
   await ev(() => document.querySelector('#acts .act.mbtn').click()); await sleep(300);
-  await ev(() => { DS.G.save.items.hush = 0; }); await sleep(1100);
-  await ev(() => { DS.G.save.items.firepot = 1; }); await sleep(1200);
+  await ev(() => { DS.G.save.items.salve = 0; }); await sleep(1100);
+  await ev(() => { DS.G.save.items.horn = 1; }); await sleep(1200);
   const re = await ev(() => ({ tray: !!document.querySelector('#acts .tray'), open: DS.G.itemsOpen || null, more: !!document.querySelector('#acts .act.mbtn') }));
   A(!re.tray && !re.open && re.more, 'the tray does not pop open by itself when a second kind arrives later ' + JSON.stringify(re));
   await ev(() => { var s = DS.G.save; Object.keys(DS.FIELD_ITEMS).forEach(function (k) { s.items[k] = 2; }); DS.renderActs(); });

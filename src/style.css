@@ -4538,7 +4538,6 @@ html body #app#app .row.pr2.brow > .bbt .btn.small { min-height: 34px; min-width
 .lgcb.k-o1 { border-color: var(--ember2); } .lgcb.k-o3 { border-color: rgba(143, 184, 216, .45); }
 /* 2.2.0 머리의 장비 칸 (가문 창 · 사람 창): 무기 · 방어구 · 든 물건 타일 — 누르면 고르기 창 */
 .gsl2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
-.gsl2.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .gsl2.n1 { grid-template-columns: minmax(0, 1fr); max-width: 60%; }
 .gt2 { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 54px; padding: 6px 8px; border: 2px solid var(--gc, rgba(220, 180, 106, .3)); border-radius: 8px; background: rgba(0, 0, 0, .32); text-align: left; color: inherit; font: inherit; cursor: pointer; }
 .gt2 .ico { flex: none; }
 .gt2 .gtx { display: grid; min-width: 0; line-height: 1.25; } .gt2 .gtx b { font-size: var(--fs-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gc, var(--bone, #ece2cc)); } .gt2 .gtx small { font-size: 10px; color: var(--mute, #c4b89e); }
@@ -4547,8 +4546,6 @@ html body #app#app .row.pr2.brow > .bbt .btn.small { min-height: 34px; min-width
 .gt2.empty { border-style: dashed; border-color: rgba(220, 180, 106, .28); background: rgba(0, 0, 0, .18); }
 .gt2.empty .gtx b { color: var(--mute, #c4b89e); }
 .gt2 .gph, .gpk-cur .gph { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--mute, #c4b89e); font-size: 10px; opacity: .8; }
-.gsl2.n3 .gt2 { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 3px; padding: 6px 4px; }
-.gsl2.n3 .gt2 .gtx { justify-items: center; width: 100%; }
 /* 장비 고르기 창 */
 .gpk-cur { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px; border: 1px solid rgba(220, 180, 106, .25); border-radius: 8px; background: rgba(0, 0, 0, .25); margin-bottom: 8px; }
 .gpk-cur .tx { min-width: 0; } .gpk-cur .gpk-b { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
@@ -9135,7 +9132,43 @@ html.calm #dexslip { transition: none; transform: none; }
 html body #app#app#app .dxpane .dexc.dxnew { position: relative; box-shadow: inset 0 0 0 2px #ffd675; }
 html body #app#app#app .dxpane .dexc .dxnewt { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: 8px; background: #ffd675; color: #1c1204; font: 700 11px/15px var(--f-ui); font-style: normal; }
 
-/* ── 5.19.0 보내고 뽑기 (막사 여럿 고르기 아래 줄 · 확인 창) ── */
+/* ── 5.20.0 보내고 뽑기 (막사 여럿 고르기 아래 줄 · 확인 창) ── */
 .bselgo .bswapb { grid-column: 1 / -1; }
 .bselgo .bswapb small { margin-left: 6px; font-size: 12px; opacity: .85; }
 .result p.mgain { color: #ffe2a0; font-size: var(--fs-m); font-family: var(--f-11); font-weight: 700; }
+/* 다음 세대 길잡이와 문 앞 식당 */
+html body #app#app#app .journey .jr-road { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; margin:0 0 10px; color:var(--nav-light); font-size:13px }
+html body #app#app#app .jr-road b { color:var(--nav-gilt); font-size:16px }
+html body #app#app#app .journey .sb .jr-tip { margin:8px 4px; line-height:1.55; font-size:14px; color:var(--nav-light); word-break:keep-all }
+html body #app#app#app .journey .jr-meals { padding:12px; border-radius:12px; border:1px solid #71543d; background:linear-gradient(125deg,#372b27,#231e25) }
+html body #app#app#app .journey .jr-meals h4 { color:#ffdf9e; padding:0; margin:0 0 10px; font-size:16px }
+html body #app#app#app .jr-meals h4 b { color:#eedcc1; font-weight:500 }
+html body #app#app#app .jr-dots { display:flex; gap:4px }
+html body #app#app#app .jr-dots i { flex:1; border-radius:6px; height:5px; background:#5c4d48 }
+html body #app#app#app .jr-dots i.lit { background:#f7c467 }
+html body #app#app#app .jr-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+html body #app#app#app .jr-pages:not(:empty) { margin-top:10px }
+html body #app#app#app .journey .sb .jr-pages button { background:#49352a; padding:6px 3px; word-break:keep-all; color:#ffeac5; border-color:#926746; font-size:13px }
+html body #app#app#app .jr-pages small { color:#fbd079; font-size:12px }
+html body #app#app#app .jr-pages button:only-child { grid-column:1/-1 }
+html body #app#app#app .egcard [data-eg-home] { margin-bottom:8px }
+html body #app#app#app .ov .gear-grain { display:grid; gap:3px; margin:7px 0; padding:8px 10px; border:1px solid #36766e; background:#122f31; border-radius:9px; text-align:left; word-break:keep-all; font:500 13px/1.45 var(--f-head); color:#f2f5f3 }
+html body #app#app#app .gear-grain b { color:#91ead5; font-size:14px }
+html body #app#app#app .gear-grain.next { border-color:#78593a; background:#352718 }
+html body #app#app#app .gear-grain.next b { color:#ffdc93 }
+html body #app#app#app .gear-grain small { color:#dfd6c8; font-size:12px }
+
+/* 영웅관의 위인, 전설 모집권. 좁은 화면에서는 그림 아래에 장수를 둔다. */
+.gacha .gtk.hasb { grid-template-columns: 43px minmax(0,1fr) auto; gap: 1px 9px; padding: 6px 8px; }
+.gacha .gtk.hasb > :first-child { grid-area: 1 / 1; justify-self:center; }
+.gacha .gtk.hasb .gtn { grid-area: 2 / 1; justify-content:center; align-items:center; }
+.gacha .gtk.hasb .gtn b { font-size:19px; }
+.gacha .gtk.hasb .gtn small { font-size:12px; }
+.gacha .gtk.hasb .gtx { grid-area: 1 / 2 / 3 / 3; gap:5px; word-break:keep-all; }
+.gacha .gtk.hasb .gtkb { grid-area: 1 / 3 / 3 / 4; }
+@media (max-width: 360px) {
+  .gacha .gtk.hasb { padding:5px; gap:1px 5px; }
+  .gacha .gtk.hasb .gtkb { min-width:69px; padding:5px; }
+  .gacha .gtk.hasb .gtx b { font-size:13px; }
+  .gacha .gtk.hasb .gtx small { font-size:12px; }
+}

@@ -1004,6 +1004,9 @@ function onWin() {
   setTimeout(function () {
     var lines = out.first && !s.pit ? s.outro : null;
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
+    // 대의 걸음 수로 잇는 이야기는 같은 판을 다시 깨도 두 번 열리지 않는다.
+    var chapter = !G.quiet && out.eg && out.eg.fresh && DS.springChapter(sv, out.eg.n);
+    if (chapter) lines = chapter.lines;
     story(lines, function () {
       DS.saveTick(); persist();
       DS.showResult(s, out, function () {
@@ -1012,7 +1015,7 @@ function onWin() {
           if (out.travel) DS.journeyAfter(sv, out.travel);
         });
       });
-    }, s.name);
+    }, chapter ? chapter.title : s.name);
   }, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
@@ -1466,14 +1469,14 @@ function itemPlan() {
   var sh = !!(DS.shadeOn && DS.shadeOn(G.sim));      // 2.5.0: 출전이면 넷째 칸에 「이름 부르기」 (판이 시작될 때 정해져 싸우는 동안 칸 수가 바뀌지 않는다)
   return { base: base, ext: ext, one: ext.length === 1, open: open, aim: null, n: base.length + (ext.length ? 1 : 0) + (sh ? 1 : 0), sh: sh, sig: base.join() + '|' + ext.join() + (open ? '|o' : '') + (fight ? '|f' : '') + (sh ? '|s' : '') };
 }
-// 들판의 소모품을 지금 못 쓰는 까닭 ('' = 쓸 수 있다): 겨누지 않는 것(모닥불 · 살금 가루 · 연막 · 북)과 깃발은 들판에서만, 싸움 안팎이 정해져 있다
+// 들판의 소모품을 지금 못 쓰는 까닭 ('' = 쓸 수 있다): 겨누지 않는 것(모닥불 · 연막)과 깃발은 들판에서만, 싸움 안팎이 정해져 있다
 function fieldWhy(key) {
   var it = DS.ITEMS[key], fight = !!(G.sim && G.sim.combat);
   if (!it || !it.field || !(it.self || it.ctl)) return '';
   if (G.scn || !G.zone || G.zone.town) return '들판에서만 쓴다';
   if (key === 'smoke') return fight ? '' : '싸울 때만 쓴다';
   if (key === 'recall') { var hw = hitWait(); return hw > 0 ? '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에' : ''; }      // 2.18.0: 귀환은 맞고 3초 뒤
-  return key !== 'drum' && fight ? '싸움이 없을 때만 쓴다' : '';
+  return fight ? '싸움이 없을 때만 쓴다' : '';
 }
 // 전투 밖 전용 소모품 (아이템팀 DS.useFieldItem — 쓸 수 없으면 까닭을 돌려준다)
 function useCtl(key) {
@@ -1482,14 +1485,13 @@ function useCtl(key) {
   A('ok'); if (it.ctl === 'camp') { toast(it.name + '. 부대의 체력과 마나가 30% 찼다'); if (G.sim) G.sim.cmds().forEach(function (c) { G.view.burst(c.x, c.y, ['#f6cf57', '#ffb36b'], 8, { up: 30, grav: -8, spd: 10, life: 0.8 }); }); syncVitals(); }
   else if (it.ctl === 'recall') toast(it.name + '. ' + josa(DS.ZONES[G.save.town].name, '으로') + ' 돌아왔다');
   else if (it.ctl === 'flag') { toast('깃발을 꽂았다. 지도에서 이 들판을 누르면 여기로 온다', 3200); renderActs(); }
-  else if (key === 'camp') { toast('모닥불을 피웠다. 모두 기운을 차렸다'); syncVitals(); }      // 가방에서 누른 모닥불 꾸러미 · 살금 가루 (엔진이 처리)
-  else if (key === 'hush') toast(it.name + '. 30초 동안 적이 우리를 잘 못 본다');
+  else if (key === 'camp') { toast('모닥불을 피웠다. 모두 기운을 차렸다'); syncVitals(); }      // 가방에서 누른 모닥불 꾸러미 (엔진이 처리)
   return true;
 }
 DS.useCtl = useCtl;
 // r26 art: 기술 종류 → 아이콘·소켓 빛 (치유 · 지킴 · 강화 · 마법 · 원거리 · 공격)
-var ITEM_IC = { herb: 'herb', mana: 'mana', endo: 'stamina', camp: 'it_camp', smoke: 'it_smoke', drum: 'it_drum', hush: 'it_hush', flag: 'it_flag', salve: 'it_salve', horn: 'it_horn', ward: 'it_ward', firepot: 'it_firepot' };
-var ITEM_COL = { camp: '#ffb36b', smoke: '#b9c2d6', drum: '#e0525e', hush: '#a99be0', flag: '#86d46a', salve: '#6fd4c0', horn: '#e8d6a8', ward: '#8fb8ff', firepot: '#ff8a4a' };      // 2.14.0: 들판의 소모품 그림의 강조색 (--ic-a)
+var ITEM_IC = { herb: 'herb', mana: 'mana', endo: 'stamina', camp: 'it_camp', smoke: 'it_smoke', flag: 'it_flag', salve: 'it_salve', horn: 'it_horn' };
+var ITEM_COL = { camp: '#ffb36b', smoke: '#b9c2d6', flag: '#86d46a', salve: '#6fd4c0', horn: '#e8d6a8' };      // 2.14.0: 들판의 소모품 그림의 강조색 (--ic-a)
 function skIcon(S, ty) { var k = S && S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? 'sk_' + S.ic : 'sk_' + (ty || skType(S)); return k; }      // 2.2.6: 기술마다 그림 (없으면 종류 그림)
 DS.skIcon = skIcon;
 function skType(S) {
@@ -1531,13 +1533,17 @@ function skAria(S, u) { var cd = G.sim && u && G.sim.skCd ? G.sim.skCd(u, S) : S
 function townDock() { return !!(G.zone && G.zone.town && !G.scn && !G.stand && !G.ending); }
 DS.townDock = townDock;
 function dockMode(on) { var bt = $('#bot'); if (bt && bt.classList.contains('town') !== !!on) bt.classList.toggle('town', !!on); }
+// 영웅관에서 먼저 쓸 수 있는 표와 마을, 길 안내의 수를 맞춘다.
+DS.ticketLabel = function (s) {
+  return s.wtk > 0 ? '위인 ' + s.wtk : s.tickets > 0 ? '모집권 ' + s.tickets : s.ltk > 0 ? '전설 ' + s.ltk : '';
+};
 function townBadges(s) {
-  var sp = (s.tickets || 0) || ((s.ltk || 0) + (s.wtk || 0)), FP = null, AP = null, bl = 0;
+  var FP = null, AP = null, bl = 0;
   try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
   var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
   var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.17.0: 새로 적힌 몬스터 (dexslip.js)
-  return { merc: sp ? '모집권 ' + sp : '', church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '칼무덤' : '' };
+  return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '칼무덤' : '' };
 }
 DS.townBadges = townBadges;
 var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
@@ -1999,7 +2005,7 @@ function updateQuest() {
   var go = $('#bGo');
   if (go) {
     var act = retreat || quit ? '' : hall ? '영웅관' : near ? '입장' : (wp || guide) && goScn ? '출전' : (wp || guide) && gz ? '사냥터' : wp ? '바로 가기' : guide ? '길 안내' : huntGo ? '자동 사냥' : menu ? '부대' : '';
-    var on = townDock() && !!act, sub = goScn && (near || wp || guide) ? goScn.id + '. ' + goScn.name : hall ? '모집권 ' + (sv.tickets || 0) + '장' : gz ? DS.ZONES[gz.zone].name + (gz.low ? ', ' + lvText(gz.rec) + '까지' : '') : text.replace(/^(다음|목표|수배): /, '');
+    var on = townDock() && !!act, sub = goScn && (near || wp || guide) ? goScn.id + '. ' + goScn.name : hall ? (DS.ticketLabel(sv) || '영웅 모집') + (DS.ticketLabel(sv) ? '장' : '') : gz ? DS.ZONES[gz.zone].name + (gz.low ? ', ' + lvText(gz.rec) + '까지' : '') : text.replace(/^(다음|목표|수배): /, '');
     if (go.hidden === on) go.hidden = !on;
     if (on) { var gb = $('b', go), gs = $('small', go); if (gb.textContent !== act) gb.textContent = act; if (gs.textContent !== sub) gs.textContent = sub; go.setAttribute('aria-label', act + ': ' + sub); go.classList.toggle('scn', act === '출전' || act === '입장'); }
     dockMode(townDock());
@@ -2024,7 +2030,7 @@ function qSeg(t) {
 }
 // 첫 판들의 모집권 안내: 모집권이 있고, 2번을 아직 못 깼고, 출전이 셋보다 적은데 쉬는 가주도 없고, 지금 모집할 수 있다
 function tkStep(sv) {
-  if (!(sv.tickets > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
+  if (!(sv.tickets > 0 || sv.wtk > 0 || sv.ltk > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
   var N = DS.PARTY_MAX || 3, n = sv.party.filter(function (id) { return sv.chars[id]; }).length; if (n >= N) return false;
   var rest = DS.sortieRank ? DS.sortieRank(sv).length - Math.max(0, n - 1) : 0;
   return rest <= 0;
@@ -2885,7 +2891,6 @@ DS.lastWords = lastWords;
 // 4.0: 깃발을 든 사람이 쓰러졌다 — 그 자리에서 확정 (명부에서 빠짐 → 추모 기록(들던 깃발 f) → 가계 기록 → 가족의 비탄 · 아홉이면 그 집의 다음 사람). 잃은 사람을 돌려준다
 function bearerFell(u, bm, quiet) {
   var sv = G.save, lnk = ''; if (DS.mercTitle) { try { lnk = DS.mercTitle(bm) || ''; } catch (x) { lnk = ''; } }
-  if (bm.it && DS.giveMercItem) { try { DS.giveMercItem(sv, bm.id, null); } catch (x) {} }      // 든 물건은 가방으로 돌아온다
   var lost = DS.loseMerc(sv, bm.id); if (!lost) return null;
   G.lost.push(lost); G.mdT = 0; G.bearLost = (G.bearLost || []).concat([lost]);
   var fat = G.scn ? G.scn.name : G.zone.name, frec = DS.fallenRecord ? DS.fallenRecord(lost, fat) : { n: lost.n, type: lost.type, g: lost.g, x: lost.x || 0, at: fat, f: lost.o };
@@ -3046,7 +3051,7 @@ DS.startGame = function () {
   setTimeout(function () { if (DS.wakeSync) DS.wakeSync(); }, 0);      // 2.1.2: 화면 켜 두기
   G.ulwArm = !!(DS.ultNeedReveal && G.save && DS.ultNeedReveal(G.save));      // r38: 불러온 저장이 깨어남을 기다린다 (1.3.0 에서 고르지 않은 채 시나리오 3을 넘긴 저장 등)
   var sv = G.save;
-  if (DS.goneGold > 0) { var gg = DS.goneGold; DS.goneGold = 0; setTimeout(function () { toast('쓰지 않게 된 물건을 ' + fmtN(gg) + '골드로 바꿨다', 4200); }, 1800); }
+  if (sv && sv._goneGold > 0) { var gg = sv._goneGold; delete sv._goneGold; setTimeout(function () { if (G.save === sv) toast('쓰지 않게 된 물건을 ' + fmtN(gg) + '골드로 바꿨다', 4200); }, 1800); }
   show('s-game');
   if (!G.view) {
     G.view = new DS.View($('#cv'));

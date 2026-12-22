@@ -1,4 +1,4 @@
-// 5.15.0 첫 출전. 우편을 미뤘다가 받고 영웅관과 지도에서 입구까지 간다.
+// 5.15.0 첫 출전. 위인 모집권을 확인하고 영웅관과 지도에서 입구까지 간다.
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = L.assert;
@@ -13,48 +13,24 @@ module.exports = async function (page, shot, L) {
   A(await fits('.ngov .ngsb,.ngov .ngl,.ngov .ncard') && await ev(() =>
     document.querySelector('.ncard.on').dataset.c === 'arc' && /영웅관/.test(document.querySelector('.ndet').innerText) &&
     !/시나리오를 깨며/.test(document.querySelector('.ngov').innerText)), 'both names, class and recruitment hint fit');
-  await click('#goNew'); await L.sleep(700); await ev(() => { DS.G.quiet = true; });
+  await click('#goNew'); await L.sleep(700); await ev(() => { DS.G.quiet = true; DS.G.save.opt.cine = 'off'; });
   await L.closeAll(page);
-  const before = await ev(() => {
-    const s = DS.G.save, t = DS.Save.read(JSON.stringify(s)), hash = JSON.stringify([s.tickets,s.pmail,s.gotMail]);
-    const nw = t.pmail.length === 7 && t.pmail.every(m => m.nw === 1);
-    const p = JSON.parse(JSON.stringify(t));
-    p.pmail[0].tk = 777; p.pmail.push({ id:'ttuk274', tk:999 },{ id:'bad' });
-    p.gotMail = ['wi2210']; p.tickets = 0; p.wtk = 0;
-    const got = DS.giftClaim(p, ['ttuk274','ttuk274','wi2210','bad']);
-    const again = DS.giftTake(p, 'ttuk274');
+  A(await ev(() => {
+    const s = DS.G.save, t = DS.Save.read(JSON.stringify(s));
     DS.showGiftMail(null);
-    return { nw, hash, tk:s.tickets, clean:got.length === 1 && !again && !p.wtk && p.tickets === 10 && p.pmail.length === 5 };
-  });
-  A(before.nw && before.clean, 'all seven keep their new game flag, forged amounts and duplicate claims are ignored');
-  await see('mail');
-  A(await fits('.gmov .sb,.gmov .gift-sum,.gmov .sfoot,.gmov summary') && await ev(() => {
-    const b = document.querySelector('.gmov [data-gmall]').getBoundingClientRect();
-    return b.height >= 40 && b.bottom <= innerHeight + 1 && document.querySelectorAll('.gmov details').length === 7;
-  }), 'mail and claim button fit');
-  await click('.gmov [data-close]'); await L.sleep(360);
-  A(await ev(h => {
-    DS.giftAuto(); const s = DS.G.save;
-    return !document.querySelector('.ov.gmov') && JSON.stringify([s.tickets,s.pmail,s.gotMail]) === h;
-  }, before.hash), 'later leaves every letter and balance unchanged');
-  await ev(() => { DS.showGiftMail(null); });
-  await click('.letter:nth-of-type(4) summary');
-  await click('.gmov [data-gmtake="v3open"]');
-  await page.waitForSelector('.gmov .letter:nth-of-type(7)', {state:'detached', timeout:5000});
-  A(await ev(n => {
-    const s = DS.G.save;
-    return s.tickets === n+30 && s.ltk === 3 && s.pmail.length === 6 && !s.pmail.some(m => m.id === 'v3open');
-  }, before.tk), 'taking one specific letter leaves the others');
-  await ev(() => { const b = document.querySelector('[data-gmall]'); b.click(); b.click(); });
-  await page.waitForSelector('.gmov', { state:'detached', timeout:5000 });
-  A(await ev(n => {
-    const st = localStorage.getItem(DS.Save.KEY), t = DS.Save.read(st);
-    return [DS.G.save,JSON.parse(st),t,DS.Save.read(JSON.stringify(t))].every(s =>
-      !s.pmail && s.tickets === n+80 && s.wtk === 7 && s.pwi === 6 && s.ltk === 17 && new Set(s.gotMail).size === 7);
-  }, before.tk), 'all balances persist through two reloads, including the reserved tickets');
+    return DS.townBadges(s).merc === '위인 10' && [s,t].every(x => x.wtk === 10 && !x.pmail && !x.ltk && !x.pwi && x.tickets === 2)
+      && !document.querySelector('.gmov,#giftBtn');
+  }), 'ten great hero tickets, no inbox or popup on a fresh start');
   await click('#quest b'); await L.sleep(2000); await see('hall');
   A(await fits('.ov.mercs .sb,.first-team,.first-team>div') && await ev(() =>
     document.querySelectorAll('.first-team .vacant').length === 2 && !!document.querySelector('[data-firstgate="1"]')), 'one member can visit the gate');
+  A(await ev(() => {
+    const btn = document.querySelector('.ov.mercs [data-pull="wi"]');
+    const row = btn.closest('.gtk'), title = row.querySelector('.gtx b');
+    return btn && /10/.test(btn.textContent) && (innerWidth>innerHeight || btn.getBoundingClientRect().top < innerHeight) &&
+      row.scrollWidth<=row.clientWidth+1 && title.getBoundingClientRect().height<=30 && row.getBoundingClientRect().height<112
+      && /위인 10/.test(document.querySelector('.ov.mercs .tkpill').textContent);
+  }), 'starter tickets visible in the hall');
   await click('[data-firstgate]');
   await page.waitForSelector('.gate-window #goScn'); await see('gate');
   A(await fits('.gate-window .sb,.gate-window .facts') && await ev(() =>
@@ -72,6 +48,9 @@ module.exports = async function (page, shot, L) {
     return DS.barracks(s).length === count+1 && s.tickets === prev-1 && s.party.length === 1 &&
       document.querySelectorAll('.first-team .vacant').length === 2 && /궁병.*막사/.test(document.querySelector('.first-team p').textContent);
   }), 'a second archer goes to the barracks and the hint explains the open seats');
+  await L.closeAll(page); await ev(() => DS.openShop('merc')); await L.sleep(400);
+  await click('[data-pull="wi"]');
+  A(await ev(() => DS.G.save.wtk === 9 && DS.Save.read(JSON.stringify(DS.G.save)).wtk === 9), 'one pull spends exactly one ticket');
   await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.cleared[1] = 1; DS.updateQuest(); DS.openMenu('map'); });
   await L.sleep(2300); await see('map');

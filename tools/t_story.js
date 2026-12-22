@@ -39,7 +39,7 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && /두 번 죽는다/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김새벽') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
+  A(pro.length >= 6 && /내일은 제발 문을 닫지 마세요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김새벽') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
     'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 heckles, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);
@@ -258,7 +258,7 @@ module.exports = async function (page, shot, L) {
     DS.ui.closeAll(); DS.openMenu('help');
     var o = document.querySelector('#app .ov'), hs = [].map.call(o.querySelectorAll('h4'), function (h) { return h.textContent; }), li = [].map.call(o.querySelectorAll('ul.help li'), function (l) { return l.textContent; });
     var bad = li.filter(function (t) { return !t.trim() || /undefined|NaN|\{[^}]*\}|\[object|<b>|<\/b>/.test(t); });
-    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /사람은 두 번 죽는다|선대 단톡방은 떠난 옛 가주들의 훈수다|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
+    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /열한 번째 수레|선대 단톡방은 떠난 옛 가주들의 훈수다|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
   });
   await sleep(300); await ev(() => { var h = document.querySelector('#app .ov #hj' + (document.querySelectorAll('#app .ov ul.help').length - 1)); if (h) h.scrollIntoView(); }); await sleep(250); await shot('help_world');
   A(hp.bad.length === 0 && hp.n >= 70 && hp.hs[hp.hs.length - 1] === '세계' && hp.world === 3 && hp.jump === hp.hs.length, 'help tab renders ' + hp.n + ' items in ' + hp.hs.length + ' sections (' + hp.hs.join(' · ') + '), the 「세계」 section is visible, no empty or unfilled item' + (hp.bad.length ? ' — ' + JSON.stringify(hp.bad.slice(0, 3)) : ''));
@@ -310,11 +310,11 @@ module.exports = async function (page, shot, L) {
   await sleep(1200); await L.skipStory(page, 4); await ev(() => DS.ui.closeAll());
   await ev(() => { var sim = DS.G.sim, b = sim.units.filter(function (u) { return u.role === 'boss'; })[0]; DS.G.view.focus = b.id; sim.rouse(b); });
   let cine = null; for (let i = 0; i < 24 && !cine; i++) { await sleep(150); cine = await ev(() => { var el = document.querySelector('.cine.ck-boss'); return el ? { t: el.textContent } : null; }); }
-  A(cine && /잠 못 드는 왕/.test(cine.t) && /퇴근 못 한 왕/.test(cine.t) && /회의 중이다/.test(cine.t), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
+  A(cine && /잠 못 드는 왕/.test(cine.t) && /사과를 깎는 왕/.test(cine.t) && /왕관이라도 써/.test(cine.t), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
   await sleep(700); await shot('boss_cine');
   for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine')); i++) await sleep(200);
   c = await ev(() => ({ b: document.querySelector('#boss b') ? document.querySelector('#boss b').textContent : '', em: document.querySelector('#boss em') ? document.querySelector('#boss em').textContent : '' }));
-  A(/잠 못 드는 왕/.test(c.b) && /퇴근/.test(c.em), 'boss bar: ' + c.b + ' — ' + c.em);
+  A(/잠 못 드는 왕/.test(c.b) && /사과/.test(c.em), 'boss bar: ' + c.b + ' — ' + c.em);
   await shot('boss_bar');
   await ev(() => { DS.G.quiet = true; try { DS.ui.closeAll(); } catch (e) {} });
 
@@ -371,12 +371,12 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 30; n++) {
-        // 5.16.0에서 사연을 늘린 여덟 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
+        // 5.19.0 서른 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
         [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
           var I = st[1][n].i.length, O = st[1][n].o.length;
-          var intro = { 15: 21, 30: 16 }[n], outro = { 11: 19, 14: 22, 20: 20, 25: 20, 29: 18, 30: st[1] === fresh ? 23 : 24 }[n];
-          if (intro ? I !== intro : I < 8 || I > 14) bad.push(st[0] + ' ' + n + '번 도입 ' + I + '줄');
-          if (outro ? O !== outro : O < 8 || O > 17) bad.push(st[0] + ' ' + n + '번 맺음 ' + O + '줄');
+          var counts = '13/12 14/14 13/12 13/11 13/13 12/11 11/10 13/16 12/15 12/16 12/19 12/9 14/14 14/22 21/10 14/17 11/13 13/9 11/9 12/30 12/15 12/11 11/14 12/9 13/20 10/15 11/12 11/9 14/20 16/27'.split(' ');
+          var want = n === 30 && st[1] === open ? '16/28' : counts[n - 1];
+          if (I + '/' + O !== want) bad.push(st[0] + ' ' + n + '번 ' + I + '/' + O + '줄 (' + want + ')');
         });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;

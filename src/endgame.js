@@ -59,6 +59,7 @@ DS.egFix = function (s) {
   e.on = e.on && e.gen > 1 ? 1 : 0;
   if (!e.c || typeof e.c !== 'object' || Array.isArray(e.c)) e.c = {};
   for (var k in e.c) if (!(+k >= 1 && +k <= DS.SCENARIOS.length) || !e.c[k]) delete e.c[k]; else e.c[k] = 1;
+  if (DS.journeyClean) DS.journeyClean(e, e.c);
   e.t0 = Math.max(0, +e.t0 || 0);
   e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
   e.intro = e.intro ? 1 : 0;
@@ -257,7 +258,7 @@ DS.egHouseKids = function (s, alsoYoung) {
 DS.egStart = function (s) {
   if (!DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
-  e.gen += 1; e.on = 1; e.c = {}; e.t0 = Math.round(+s.time || 0);
+  e.gen += 1; e.on = 1; e.c = {}; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
   e.call = { g: e.gen, used: 0 };
@@ -362,7 +363,8 @@ DS.egSeat = function (s, chId, pick) {
   else { var left = ps ? Math.max(0, DS.egYears(s) - ps.y) : 0, hs = DS.egHeirs(s, chId, left), first = hs.filter(function (h) { return !h.young && !h.soon && (h.raw.opt === 1 || h.raw.opt === 2); })[0] || hs.filter(function (h) { return h.kind === 'pull'; })[0]; evs = DS.linSucceed(s, chId, first ? first.raw : null, { nat: 1 }); }
   if (!evs) return null;
   if (head && ps) { if (ps.cord && P[ps.cord]) delete P[ps.cord].cord; delete ps.cord; ps.hd = 1; }
-  var b = nm(s, ch.pid), t = head ? lines('pass.head.done', { a: a, b: b, age: age, c: DS.heroCall(s) }) : lines('pass.seat.done', { a: a, b: b, age: age, f: f });
+  // 다른 가문이 이으면 옛 자리는 비고 맹주도 바뀐다. 새 자리에서 이름을 읽는다.
+  var seat = head ? s.chars[s.hero] : ch, b = nm(s, seat.pid), t = head ? lines('pass.head.done', { a: a, b: b, age: age, c: DS.heroCall(s) }) : lines('pass.seat.done', { a: a, b: b, age: age, f: f });
   var o = ps ? passLine(ps, yr(s), t.map(String)) : { y: yr(s), t: t };
   return { k: 'seated', a: a, b: b, y: o.y, t: o.t, head: head };
 };
@@ -602,8 +604,8 @@ var ac0 = DS.applyClear;
 DS.applyClear = function (save, s) {
   var out = ac0(save, s);
   if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
-    var e = save.eg; e.c[s.id] = 1;
-    out.eg = { g: e.gen, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
+    var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
+    out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
     if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 30번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
       e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
@@ -686,7 +688,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), function () { if (cb) cb(); }, eg.g + '대째의 장'); };
   var r = sr0(s, out, next);
   if (eg) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
-    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres">' + eg.g + '대째의 장, <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
+    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
       var nl = eg.done && ft.querySelector('.nextl'); if (nl) nl.innerHTML = '<i>다음</i>' + esc((eg.g + 1) + '대째의 장은 부대 탭에서 원할 때 연다'); } }
   return r;
 };
@@ -721,9 +723,17 @@ function linesHtml(L, cls) {
   }).join('');
 }
 DS.egIntro = function (cb) {
-  var L = DS.egIntroLines();
+  var L = DS.egIntroLines(), S = sv(), fight = G.sim;
+  var home = G.ending && G.scn && S && DS.ZONES[S.town] && DS.ZONES[S.town].town;
   var o = U.overlay('<div class="result egcard"><p class="eyebrow">엔딩 이후</p><h2>다음 세대</h2>' + linesHtml(L) +
-    P_(DS.egT1('introNote', {}) || '부대 탭 맨 위에서 연다. 서두를 것은 없다.', 'dim') + '<button class="btn gold wide" data-close>계속</button></div>', 'modal center');
+    P_(DS.egT1('introNote', {}) || '부대 탭 맨 위에서 연다. 서두를 것은 없다.', 'dim') +
+    (home ? '<button class="btn gold wide" data-eg-home>마을에서 준비하기</button>' : '') +
+    '<button class="btn wide' + (home ? '' : ' gold') + '" data-close>' + (home ? '들판으로 돌아가기' : '계속') + '</button></div>', 'modal center');
+  if (home) o.querySelector('[data-eg-home]').addEventListener('click', function () {
+    if (S !== sv() || G.sim !== fight || !G.ending || !o.isConnected) return;
+    // 승리 뒤 돌아갈 곳만 바꾼다. 장례와 승계, 가호 선택은 원래 순서로 이어진다.
+    G.ret = { zone: S.town, pos: null }; U.A('tap'); o.close();
+  });
   o.onclose = function () { if (cb) cb(); };
   return o;
 };

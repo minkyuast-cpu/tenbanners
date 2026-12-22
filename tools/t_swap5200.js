@@ -1,4 +1,4 @@
-// 따끄쎄이버 — 5.19.0 「보내고 뽑기」 검사: 막사의 다섯을 보내면 영웅 모집권 한 장 · 다섯이 모두 위인이면 위인 모집권 · 다섯씩이 아니면 못 한다 · 잠근 사람은 못 고른다
+// 따끄쎄이버 — 5.20.0 「보내고 뽑기」 검사: 막사의 다섯을 보내면 영웅 모집권 한 장 · 다섯이 모두 위인이면 위인 모집권 · 다섯씩이 아니면 못 한다 · 잠근 사람은 못 고른다
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
@@ -58,5 +58,5 @@ module.exports = async function (page, shot, L) {
   A(c.fit && !c.small && !c.off, 'at 320 wide the three buttons fit (' + c.t + ')');
   await shot('swap_320');
   await page.setViewportSize(vp); await L.sleep(300);
-  console.log('PASS t_swap5190');
+  console.log('PASS t_swap5200');
 };

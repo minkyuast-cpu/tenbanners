@@ -108,7 +108,7 @@ module.exports = async (page, shot, L) => {
   const fell = async () => {
     const pre = await ev(() => {
       var s = DS.G.save, sim = DS.G.sim, u = sim.units.filter(function (x) { return x.side === 'ally' && x.role === 'cmd' && !x.dead && x.ch !== s.hero; })[0]; if (!u) return null;
-      var ch = s.chars[u.ch], b = DS.bearer(s, ch); b.it = 'mg_whet'; s.coffins.have = Math.max(s.coffins.have || 0, 2);
+      var ch = s.chars[u.ch], b = DS.bearer(s, ch); s.coffins.have = Math.max(s.coffins.have || 0, 2);
       var n = 0; for (var k in s.gear) n += s.gear[k];
       window.__f = { ch: ch.id, w: ch.w, a: ch.a, mid: b.id, n: b.n, bag: n, whet: s.items.mg_whet || 0, hl: Object.keys(s.gh || {}).filter(function (k) { return s.gh[k].hl; }).length };
       return window.__f;
@@ -125,17 +125,17 @@ module.exports = async (page, shot, L) => {
   };
   await ev(() => { DS.G.quiet = true; DS.enterZone('dawn', null, null); }); await sleep(1200); await L.closeAll(page);
   let f = await fell();
-  A(f.pre && f.pre.w && f.pre.a && f.post.w == null && f.post.a == null && f.post.bag === f.pre.bag + 2 && f.post.bw >= 1 && f.post.ba >= 1 && f.post.whet === f.pre.whet + 1,
-    'a 가주 falls in a real field fight: weapon and armour leave the house and land in the bag (' + f.pre.w + ', ' + f.pre.a + '), the held 숫돌 too');
-  A(f.post.hl === f.pre.hl + 1 && f.post.hlW && f.post.lock && f.post.gb === 3 && f.post.q.join() === '3', 'exactly one heirloom is made (the weapon, locked, now in the bag); the death event says 3 pieces came back');
+  A(f.pre && f.pre.w && f.pre.a && f.post.w == null && f.post.a == null && f.post.bag === f.pre.bag + 2 && f.post.bw >= 1 && f.post.ba >= 1 && !f.post.whet && !f.pre.whet,
+    'a 가주 falls in a real field fight: weapon and armour leave the house and land in the bag (' + f.pre.w + ', ' + f.pre.a + '), no third item');
+  A(f.post.hl === f.pre.hl + 1 && f.post.hlW && f.post.lock && f.post.gb === 2 && f.post.q.join() === '2', 'exactly one heirloom is made (the weapon, locked, now in the bag); the death event says 2 pieces came back');
   // 싸움이 끝나면: 이별 연출 → 추도 창 → (막사의 같은 병과가 잇는다) 잇는 연출 → 「장비가 없다」 창
   await ev(() => { var s = DS.G.save, f = window.__f, ch = s.chars[f.ch], m = DS.addMerc(s, DS.baseMercTypes(ch.cls)[0], 4, 0); m.sb = 1; m.nc = DS.houseCls(ch); m.L = 33; m.n = '이음'; DS.mercTidy(s); DS.lineageFlush(function () { DS.bnNote(DS.sbTick(s)); DS.rebuildParty(); DS.ui.persist(); }); });
   c = await waitFor(() => { var el = document.querySelector('.cine.ck-death'); return el ? { gb: (el.querySelector('.cgb') || {}).textContent || '', hl: (el.querySelector('.chl') || {}).textContent || '' } : null; });
-  A(c && c.gb === '장비 3점이 가방으로 돌아왔다' && /유품: /.test(c.hl), 'farewell cinematic: 「' + (c && c.hl) + '」 and 「' + (c && c.gb) + '」');
+  A(c && c.gb === '장비 2점이 가방으로 돌아왔다' && /유품: /.test(c.hl), 'farewell cinematic: 「' + (c && c.hl) + '」 and 「' + (c && c.gb) + '」');
   await sleep(2400); await shot('r2_death_cine');
   await ev(() => DS.cineSkip()); await sleep(700);
   c = await ev(() => { var o = document.querySelector('.ov .lgrite.lgothers'); return o ? { gb: (o.querySelector('.gbl') || {}).textContent || '' } : null; });
-  A(c && c.gb === '장비 3점이 가방으로 돌아왔다', 'mourning window carries the same line');
+  A(c && c.gb === '장비 2점이 가방으로 돌아왔다', 'mourning window carries the same line');
   await shot('r2_mourn');
   await page.click('.ov .lgothers [data-close]'); await sleep(400);
   c = await waitFor(() => { var el = document.querySelector('.cine.ck-succ'); return el ? el.querySelector('.crib').textContent : ''; });
@@ -228,7 +228,11 @@ module.exports = async (page, shot, L) => {
   c = await ev(() => { var b = document.querySelector('[data-nk]'), w = document.querySelector('.nkwhy'); b.scrollIntoView({ block: 'center' }); return { dis: b.disabled, t: b.textContent, why: w.textContent }; });
   A(!c.dis && c.t === '맹주 넘기기' && /넘긴 맹주는 눈을 감는다/.test(c.why), 'hero window: 「' + c.t + '」 at the bottom, with a plain hint (' + c.why + ')');
   await sleep(300); await shot('r1_hero_button');
-  await page.click('[data-nk]'); await sleep(400);
+  await page.click('[data-nk]');
+  // 화면 캡처와 원격 왕복이 잠금 시간을 넘길 수 있어, 창을 열자마자 누른다.
+  await ev(() => { var b = document.querySelector('#nkNext'); if (!b.disabled) throw Error('넘기기 잠금 없음'); b.scrollIntoView({ block: 'center' }); b.click(); }); await sleep(150);
+  A(await ev(() => !!document.querySelector('#nkNext') && !document.querySelector('#nkHold')), 'a tap right after it opens does nothing (first button locked for a moment)');
+  await sleep(250);
   c = await ev(() => {
     var o = document.querySelector('.ov.nkov'), d = o.querySelector('.nkd'), sel = d.querySelector('.nkh[aria-checked="true"]'), nx = d.querySelector('#nkNext');
     return { warn: d.querySelector('.nkw').textContent, modal: o.classList.contains('modal'), rows: [].slice.call(d.querySelectorAll('.nkh')).map(function (r) { return r.dataset.nkheir + ':' + r.className.replace(/.*k-o(\d).*/, '$1'); }), sel: sel ? +sel.dataset.nkheir : 0, nextOff: nx.disabled, cons: [].slice.call(d.querySelectorAll('.nkc li')).map(function (l) { return l.textContent; }), groups: [].slice.call(d.querySelectorAll('h5.nkg')).map(function (x) { return x.textContent.trim(); }) };
@@ -240,9 +244,6 @@ module.exports = async (page, shot, L) => {
   A(/한울은 죽는다\. 되돌릴 수 없다/.test(cons) && /입고 있던 장비 2점은 가방으로 돌아온다 \(날 선 롱소드, 플레이트\)/.test(cons) && /무기 날 선 롱소드는 한울의 유품이 된다/.test(cons) && /새싹이 새 맹주가 된다\. 3단 Lv2 → /.test(cons) && /새 맹주는 장비 없이 시작한다/.test(cons) && /배우자 고운.*사별한다/.test(cons) && /비탄/.test(cons) && /스무 해는 흐르지 않는다/.test(cons),
     'concrete consequences listed: ' + cons);
   await shot('r1_warning');
-  // 뜨자마자 누른 손은 넘어가지 않는다 (단추가 잠겨 있다)
-  await ev(() => { var b = document.querySelector('#nkNext'); b.scrollIntoView({ block: 'center' }); b.click(); }); await sleep(150);
-  A(await ev(() => !!document.querySelector('#nkNext') && !document.querySelector('#nkHold')), 'a tap right after it opens does nothing (first button locked for a moment)');
   // 못 받는 사람과 까닭 · 다른 사람 고르기
   await ev(() => document.querySelector('[data-nkmore]').click()); await sleep(250);
   c = await ev(() => [].slice.call(document.querySelectorAll('.nkno li')).map(function (l) { return l.innerText.replace(/\n/g, ': '); }));

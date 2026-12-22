@@ -258,7 +258,7 @@ var ENG_TXT = {
   killBlast: function (v) { return '쓰러뜨린 적이 터져 곁의 적에게 ' + pct(v) + '% 피해'; },
   firstHit: function (v) { return '싸움마다 처음 치는 적에게 첫 기본 공격 피해 +' + pct(v) + '%'; },
   toll: function (v) { return '곁에 붙은 적에게 초마다 공격의 ' + pct(v) + '%만큼 피해를 준다 (통행세)'; },
-  critTwin: function (v) { return '치명타가 나면 같은 적을 한 번 더 문다 (' + pct(v) + '% 피해)'; },
+  critTwin: function (v) { return '치명타가 나면 같은 적을 한 번 더 친다 (' + pct(v) + '% 피해)'; },
   sunder: function (v) { return '기본 공격이 맞힌 적의 방어 −' + pct(v) + '% (8초, 5번까지 쌓인다)'; },
   banner: function (v) { return '나와 2칸 안 우리 가주가 주는 피해 +' + pct(v) + '%'; },
   moonPhase: function (v) { return '8초마다 달이 차고 기운다: 찰 때 주는 피해 +' + pct(v) + '%, 기울 때 받는 피해 −' + pct(v) + '%'; },
@@ -306,10 +306,36 @@ var gear0 = DS.gear, cache = Object.create(null), cacheN = 0;
 function refTe() { return DS.gearTe(DS.gearRefL()); }
 function sellTe() { return DS.gearTe(DS.gearSellL ? DS.gearSellL() : DS.gearRefL()); }      // 4.2.0: 팔 때는 출전과 상관없는 기준 레벨 (meta.js DS.gearSellL: 쉬게 해도 그대로)
 // r37: 보통 장비는 가게가 없어 「값」은 되팔 때만 — 정가의 10%
+// 세 번 벼리면 장비의 결이 드러난다. 이미 들고 있던 장비도 같은 식별자로 계산한다.
+// 원래 옵션과 합쳐 장비의 병과 보정과 전투 효과 상한을 그대로 거친다.
+// 궁병 씨앗 1, 강화와 드롭 변경 뒤 본편 30판 7.20시간, 2대 아는 길 5.68시간, 두 번째 길 7.34시간.
+// 같은 부대의 5, 15, 25, 30판은 각각 10전 10승 (calib scn, 레벨 보정 0).
+var grain = {
+  sword: ['첫 칼', 'firstHit', 0.08], lance: ['돌파', 'firstHit', 0.08],
+  bow: ['두 발', 'critTwin', 0.10], fist: ['연타', 'critTwin', 0.10],
+  wand: ['잔불', 'mpRefund', 0.06], staff: ['샘물', 'mpRefund', 0.06],
+  heavy: ['마지막 벽', 'shieldLow', 0.04], gi: ['버팀', 'shieldLow', 0.04],
+  light: ['선발', 'fightGauge', 6], robe: ['새벽빛', 'fightGauge', 6]
+};
+var steps = [3, 6, 9, 12, 20];
+function temper(g, next, cls) {
+  var row = g && grain[g.cat];
+  if (!row) return null;
+  var tier = steps.filter(function (n) { return g.enh >= n; }).length + (next ? 1 : 0);
+  if (!tier || tier > steps.length) return null;
+  var off = cls && !DS.gearFits(cls, g), v = row[2] * tier * (off ? DS.GEAR_OFF : 1);
+  return { at: steps[tier - 1], name: row[0], key: row[1], v: v, text: ENG_TXT[row[1]](v) };
+}
+DS.temper = temper;
+function tempered(g) {
+  var x = temper(g);
+  if (x) engAdd(g.fx || (g.fx = {}), x.key, x.v);
+  return g;
+}
 function plain(g) {
   g.grade = 1; g.affix = []; g.special = []; g.lore = ''; g.uniq = false; g.fx = null;
   Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.max(1, Math.round(Math.round(DS.gearPrice(sellTe()) * (g.pk || 1) * (1 + g.enh * 0.5) / 10) * 10 * (DS.DROP && DS.DROP.plain ? DS.DROP.plain.sell : 0.1))); } });
-  return g;
+  return tempered(g);
 }
 function uniqOf(id) {
   var a = id.indexOf('.'); if (a < 1) return null;
@@ -407,8 +433,8 @@ function build(id) {
     var gk = U ? 3 : 1.2 + (g.hi ? 0.4 : 0); g.affix.forEach(function (a) { gk += a.roll ? 0.08 * a.roll : 0.5; });
     Object.defineProperty(g, 'sell', { enumerable: true, configurable: true, get: function () { return Math.round(DS.gearPrice(sellTe()) * 0.15 * gk * (1 + en * 0.5)); } });
     Object.defineProperty(g, 'price', { enumerable: true, configurable: true, get: function () { return g.sell * 2; } });
-  } else plain(g);
-  return g;
+  } else return plain(g);
+  return tempered(g);
 }
 DS.gear = function (id) {
   if (typeof id !== 'string' || (id.indexOf('~') < 0 && !uniqOf(id))) { var g0 = gear0(id); if (g0 && g0.grade === undefined) plain(g0); return g0; }
@@ -545,20 +571,6 @@ DS.cmdSpec = function (ch, hero) {
   if (L) { if (L.at) { u.atk = Math.round(u.atk * L.at); u.mag = Math.round(u.mag * L.at); } if (L.def) u.def = Math.round(u.def * L.def); if (L.res) u.res = Math.round(u.res * L.res); if (L.spd) u.spd = u.spd * L.spd; if (L.hp) { u.hp = Math.round(u.hp * L.hp); u.mhp = u.hp; } }
   return u;
 };
-// 따르는 이(가문원): 그 사람이 든 물건이 배율로 얹힌다 (2.2.0: 주인의 매듭은 주인 자신에게)
-var ms0 = DS.mercSpec;
-DS.mercSpec = function (ch, m) {
-  var u = ms0(ch, m), L = {}, I = (m && m.it && own(MGEAR, m.it) && MGEAR[m.it]) || {};
-  var at = (L.at || 1) * (I.at || 1), df = (L.def || 1) * (I.def || 1), rs = (L.res || 1) * (I.res || 1), sp = (L.spd || 1) * (I.spd || 1), hp = (L.hp || 1) * (I.hp || 1);
-  if (at !== 1) { u.atk = Math.round(u.atk * at); u.mag = Math.round(u.mag * at); }
-  if (df !== 1) u.def = Math.round(u.def * df);
-  if (rs !== 1) u.res = Math.round(u.res * rs);
-  if (sp !== 1) u.spd = u.spd * sp;
-  if (hp !== 1) { u.hp = Math.round(u.hp * hp); u.mhp = u.hp; }
-  if (I.fx) u.fx = DS.fxMerge(u.fx || null, I.fx);      // 2.14.0 부적: 든 사람에게 엔진 효과
-  return u;
-};
-
 // ───────── 소모품 ─────────
 // sk = 아이템 기술 (DS.SKILLS.i_키 로 들어간다 — 엔진의 i_ 처리는 이미 일반적이다). ctl = 전투 밖에서 컨트롤러가 처리 (DS.useFieldItem)
 // max 소지 한도 · town 파는 마을(없으면 드랍 전용) · zone 그 지역의 적이 잘 떨어뜨린다
@@ -590,33 +602,28 @@ var NEW_ITEMS = {
   sc_star: { name: '별똥 두루마리', price: 900, max: 1, zone: 'end', desc: '한 번 읽으면 사라진다. 2칸 반경에 운석.',
              sk: { tick: 40, rng: [2, 5], tg: 'tile', area: 'r2', fx: 'meteor', eff: [{ t: 'dmg', m: 1.8, type: 'magic', flat: true }] } }
 };
-// 사람에게 들려 주는 물건: save.items 에 수량, 사람 줄의 m.it 에 키. 쓰러지면 함께 잃는다. 가문원은 mercSpec, 가주는 banner.js 의 cmdSpec 배율에 곱한다 (2.2.0)
-var MGEAR = {
-  mg_whet:    { name: '숫돌', price: 600, max: 9, town: 'dodam', at: 1.08, desc: '사람에게 장착한다. 공격 +8%.' },
-  mg_buckler: { name: '덧방패', price: 600, max: 9, town: 'dodam', def: 1.12, desc: '사람에게 장착한다. 방어 +12%.' },
-  mg_ration:  { name: '마른 고기 자루', price: 600, max: 9, town: 'dodam', hp: 1.12, desc: '사람에게 장착한다. HP +12%.' },
-  mg_boots:   { name: '가벼운 장화', price: 800, max: 9, town: 'gaon', spd: 1.06, desc: '사람에게 장착한다. 행동 회복 +6%.' },
-  mg_charm:   { name: '문장 조각 부적', price: 800, max: 9, town: 'gaon', res: 1.25, desc: '사람에게 장착한다. 마방 +25%.' },
-  mg_plume:   { name: '붉은 깃 장식', price: 1200, max: 9, town: 'gaon', at: 1.05, def: 1.05, hp: 1.05, desc: '사람에게 장착한다. 공격, 방어, HP +5%.' },
-  // 2.14.0 부적: 배율 대신 엔진 효과(fx)를 얹는다 — 같은 「물건」 칸(m.it), 저장 칸은 그대로. 가문원은 mercSpec, 가주는 banner.js 가 DS.fxMerge 로 합친다
-  mg_bell:    { name: '바람 방울', price: 900, max: 9, fx: { fightGauge: 15 }, desc: '사람에게 장착한다. 싸움이 붙으면 게이지 +15.' },
-  mg_pouch:   { name: '약초 주머니', price: 900, max: 9, fx: { itemUp: 0.25 }, desc: '사람에게 장착한다. 약초, 마나초의 효과 +25%, 쓸 때 드는 게이지 절반.' },
-  mg_fang:    { name: '늑대 이빨 목걸이', price: 1000, max: 9, fx: { killGauge: 8 }, desc: '사람에게 장착한다. 적을 쓰러뜨리면 게이지 +8.' },
-  mg_moss:    { name: '이끼 낀 돌', price: 1000, max: 9, fx: { hpRegen: 0.003 }, desc: '사람에게 장착한다. 싸우는 동안 초마다 최대 HP의 0.3% 회복.' }
+// 5.19.0 장착품과 들판 물건 중 사라진 것. 예전 저장에 적힌 수만큼 옛 가격으로 돌려준다.
+DS.RETIRED_ITEMS = {
+  mg_whet: { name: '숫돌', price: 600 },
+  mg_buckler: { name: '덧방패', price: 600 },
+  mg_ration: { name: '마른 고기 자루', price: 600 },
+  mg_boots: { name: '가벼운 장화', price: 800 },
+  mg_charm: { name: '문장 조각 부적', price: 800 },
+  mg_plume: { name: '붉은 깃 장식', price: 1200 },
+  mg_bell: { name: '바람 방울', price: 900 },
+  mg_pouch: { name: '약초 주머니', price: 900 },
+  mg_fang: { name: '늑대 이빨 목걸이', price: 1000 },
+  mg_moss: { name: '이끼 낀 돌', price: 1000 },
+  drum: { name: '싸움 북', price: 200 },
+  hush: { name: '살금 가루', price: 250 },
+  ward: { name: '돌 부적', price: 150 },
+  firepot: { name: '불단지', price: 180 },
 };
-DS.MGEAR = MGEAR;
-// 2.14.0 들판의 소모품 아홉 가지 (NEW_ITEMS 와 같은 꼴). 옛 열쇠(camp · smoke · drum · salve · horn · ward)를 다시 쓴다 — 그림(view.js ICON.item)이 그대로 맞는다
-//   self = 겨누지 않는다: 엔진 P.useItem 이 처리 (자동 전투도 쓴다) · sk = 아이템 기술 (DS.SKILLS.i_키 — 엔진 P.cast 의 S.item 길) · ctl = 싸움 밖에서 조작 쪽이 처리 (DS.useFieldItem)
-//   town: true 어느 마을에서나 · 마을 키(들) · zone 그 들판의 적이 더 자주 떨어뜨린다 (rollItem)
 var FIELD_ITEMS = {
   camp:    { name: '모닥불 꾸러미', price: 300, max: 3, town: true, self: 1,
              desc: '싸움이 없을 때 쓴다. 부대 모두 체력과 마나 +30%, 게이지가 가득 찬다.' },
   smoke:   { name: '연막 주머니', price: 400, max: 2, town: ['dodam', 'gaon'], zone: 'mire', self: 1,
              desc: '싸움에서 달아난다. 쫓아오던 적이 12초 동안 우리를 놓친다. 보스가 있으면 못 쓴다.' },
-  drum:    { name: '싸움 북', price: 200, max: 3, town: 'gaon', zone: 'spire', self: 1,
-             desc: '9칸 안의 무리를 모두 불러낸다. 불려 온 적은 골드를 30% 더 준다.' },
-  hush:    { name: '살금 가루', price: 250, max: 3, town: ['haemil', 'dodam'], zone: 'dawn', self: 1,
-             desc: '30초 동안 적이 우리를 잘 못 본다. 두 칸까지 다가가야 알아본다. 싸움이 붙으면 끝난다.' },
   flag:    { name: '길잡이 깃발', price: 200, max: 2, town: true, ctl: 'flag',
              desc: '싸움이 없을 때 들판에 꽂는다. 지도에서 이 들판을 누르면 깃발 자리로 온다. 한 번 쓰면 사라진다.' },
   salve:   { name: '해독 연고', price: 90, max: 5, town: true, zone: 'coast',
@@ -625,28 +632,20 @@ var FIELD_ITEMS = {
   horn:    { name: '뿔피리', price: 350, max: 3, town: ['dodam', 'gaon'], zone: 'windy',
              desc: '모든 아군의 게이지 +35. 한 사람이 45초에 한 번 분다.',
              sk: { tick: 10, cd: 45, tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', eff: [{ t: 'gauge', v: 35 }] } },
-  ward:    { name: '돌 부적', price: 150, max: 5, town: 'dodam', zone: 'stone',
-             desc: '아군 하나의 방어 +35% (20초).',
-             sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 35, dur: 20 }] } },
-  firepot: { name: '불단지', price: 180, max: 5, town: 'gaon', zone: 'ash',
-             desc: '십자 범위에 불 피해를 주고 6초 동안 화상을 입힌다.',
-             sk: { tick: 25, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'fire', eff: [{ t: 'dmg', m: 1.0, type: 'magic', flat: true }, { t: 'status', s: 'burn', dur: 6, p: 3 }] } }
 };
 DS.FIELD_ITEMS = FIELD_ITEMS;
-// r15: 소모품은 회복 셋(약초·마나초·기운초)만 남긴다. 위의 물건들과 폭탄은 「없어진 물건」 — 표에 싣지 않고, 저장에 남은 것은 save.js fixSave 가 값만큼 골드로 바꾼다.
-// 2.14.0: 들판의 소모품(FIELD_ITEMS)이 돌아왔다 — 그 열쇠는 「없어진 물건」에서 뺀다 (안 빼면 산 것이 불러올 때마다 골드로 바뀐다)
 var BASE_ITEMS = ['herb', 'mana', 'endo'];
 DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
 (function () {
   var k;
   for (k in NEW_ITEMS) if (!own(FIELD_ITEMS, k)) DS.GONE_ITEMS[k] = { name: NEW_ITEMS[k].name, price: NEW_ITEMS[k].price };
+  for (k in DS.RETIRED_ITEMS) DS.GONE_ITEMS[k] = DS.RETIRED_ITEMS[k];
   for (k in FIELD_ITEMS) {
     var fi = FIELD_ITEMS[k];
     DS.ITEMS[k] = { name: fi.name, price: fi.price, desc: fi.desc, max: fi.max, town: fi.town === undefined ? null : fi.town, field: true };
     if (fi.ctl) DS.ITEMS[k].ctl = fi.ctl; if (fi.self) DS.ITEMS[k].self = 1; if (fi.zone) DS.ITEMS[k].zone = fi.zone;
     if (fi.sk) DS.SKILLS['i_' + k] = Object.assign({ name: fi.name, mp: 0, item: true, desc: fi.desc }, fi.sk);
   }
-  for (k in MGEAR) DS.ITEMS[k] = { name: MGEAR[k].name, price: MGEAR[k].price, desc: MGEAR[k].desc, max: MGEAR[k].max, town: null, merc: true };      // r37: 잡화점은 소모품 셋만 — 용병 물건도 드랍으로만
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
   //   얻는 곳: 가온 대장간 진열(옛 「귀한 물건」 자리) · 깃술 조각 보상 · 위업 가호. 값은 시나리오를 깰수록 오른다(DS.protPrice)
   DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화에 실패해도 장비가 부서지지 않는다. 한 번 쓰면 사라진다.', max: 20, town: null, forge: true };
@@ -677,10 +676,11 @@ DS.itemKeys = function (save, where) {
 // 소지 한도까지만 넣는다. 넣은 수를 돌려준다.
 DS.giveItem = function (save, k, n) {
   var have = save.items[k] || 0, add = Math.max(0, Math.min(n, DS.itemMax(k) - have));
+  if (!own(DS.ITEMS, k)) return 0;
   if (add) save.items[k] = have + add;
   return add;
 };
-// 싸움 밖에서 쓰는 물건 (2.14.0: 길잡이 깃발 · 가방에서 누른 모닥불 꾸러미 · 살금 가루). 돌려주는 값 '' = 썼다, 글 = 못 쓴 까닭 (조작 쪽이 토스트로 보여 준다)
+// 싸움 밖에서 쓰는 물건 (2.14.0: 길잡이 깃발 · 가방에서 누른 모닥불 꾸러미 · 연막 주머니). 돌려주는 값 '' = 썼다, 글 = 못 쓴 까닭 (조작 쪽이 토스트로 보여 준다)
 DS.useFieldItem = function (key) {
   var G = DS.G, s = G && G.save, it = DS.ITEMS[key];
   if (!s || !it || (!it.ctl && !it.self) || !(s.items[key] > 0)) return (it ? it.name : '물건') + '이(가) 없다';
@@ -688,7 +688,7 @@ DS.useFieldItem = function (key) {
   if (key === 'recall') { var hw = DS.hitWait ? DS.hitWait() : 0; if (hw > 0) return '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에 쓸 수 있다'; }      // 2.18.0: 마을로 가는 길은 싸움 중이어도 맞고 3초 뒤면 열린다
   else if (G.sim && G.sim.combat) return '싸우는 중에는 쓸 수 없다';
   var me = G.sim ? (G.sim.byId[G.sel] && !G.sim.byId[G.sel].dead && G.sim.byId[G.sel].side === 'ally' ? G.sim.byId[G.sel] : G.sim.cmds()[0]) : null;
-  if (it.self) {      // 엔진이 처리하는 물건 (모닥불 꾸러미 · 살금 가루): 가방에서 눌러도 같은 길
+  if (it.self) {      // 엔진이 처리하는 물건 (모닥불 꾸러미 · 연막 주머니): 가방에서 눌러도 같은 길
     if (!me || (key !== 'camp' && key !== 'hush') || !G.zone || G.zone.town) return '들판에서, 싸움이 없을 때만 쓴다';
     if (!G.sim.useItem(me, key)) return '지금은 쓸 수 없다';
     if (DS.ui && DS.ui.persist) DS.ui.persist();
@@ -705,25 +705,19 @@ DS.useFieldItem = function (key) {
   if (DS.ui && DS.ui.persist) DS.ui.persist();
   return '';
 };
-// 용병에게 물건을 들려 준다 (key 가 없으면 거둔다). 들고 있던 것은 가방으로 돌아온다.
-DS.giveMercItem = function (save, mercId, key) {
-  var m = save.mercs.filter(function (x) { return x.id === mercId; })[0]; if (!m) return false;
-  if (key && (!own(MGEAR, key) || !(save.items[key] > 0))) return false;
-  if (m.it && own(MGEAR, m.it)) save.items[m.it] = (save.items[m.it] || 0) + 1;
-  if (key) { save.items[key]--; m.it = key; } else delete m.it;
-  return true;
-};
-
 // ───────── 드랍 ─────────
 DS.DROP = {
   zone: { beyond: 2, starfall: 3 },   // 5.3.0 지도 밖의 들판: 장비 · 소모품 · 그 지역 전설이 떨어질 확률 배율
   mul: 1,                      // 드랍 전체 배율 — 통합 때 캠페인으로 재서 맞춘다 (0 이면 끔)
+  // 본편의 첫 보스와 수문장 첫 돌파, 수배 보상과 보스 고유 장비는 유지한다.
+  // 5.19.0 바람재 고블린 10만 회 (궁병 12판, 씨앗 38, 현상금 제외). 장비 1475→794, 물건 6034→2781.
+  // 13판 재도전 5천 회 장비 1935→1141. 18층 5천 회 보상 6367→3775. 100회마다 같은 가방에서 시작.
   minL: -8,                    // 적 레벨 >= 부대 평균 레벨 - 8 일 때만 떨어진다
-  mob: { gear: 0.0025, item: 0.04 },            // 2.1.1: 유니크는 처치 400번에 한 점쯤 (2.1.0 0.005)
-  big: { gear: 0.004, item: 0.06 },             // 덩치 큰 적 (2.1.0 0.008)
-  boss: [0.1, 0.05],                            // 2.1.1: 시나리오 승리의 유니크 한 점 — 첫 격파 10% · 다시 깨면 5% (2.1.0 늘 70%)
+  mob: { gear: 0.0018, item: 0.025 },
+  big: { gear: 0.003, item: 0.04 },
+  boss: [0.1, 0.03],
   leg: { mob: 0.5, boss: 6 },                   // 떨어진 장비가 전설(그 지역 것 먼저 — DS.legPool)일 확률 %
-  zl: 0.0004,                                   // 2.1.1: 0.0012 → 0.0004. 2.1.0: 처치 한 번에 그 지역의 전설 하나 (덩치 큰 적 ×2 · 정예 ×6 · 출몰 지역 ×1.6) — 「사냥할 곳」이 고를 거리가 된다
+  zl: 0.0003,
   zlOwn: 0.25,                                  //   이미 가진 전설이면 다시 떨어질 확률 배율 (같은 것을 둘째로)
   uq: { mob: { two: 0.34, hi: 0.08 }, boss: { two: 1, hi: 0.36 } },      // 유니크 굴림: two 옵션 둘 · hi 높은 굴림(눈금 7~9 · 높은 굴림 전용 옵션, 옵션 둘)
   own: [0.2, 0.04],            // 보스의 고유 장비: 첫 격파 / 다시 깼을 때 (2.1.1: 늘 주던 것을 20% · 4%로). 2.14.0: 들판 보스의 전설도 같은 값 (아직 못 받았으면 / 받은 뒤)
@@ -733,9 +727,9 @@ DS.DROP = {
   bag: 40,                     // 유니크·전설 소지 한도 (가득 차면 높은 굴림이 아닌 유니크는 그 자리에서 판다)
   // r37: 무기점·방어구점이 없어졌다 — 보통 장비(옵션 없음)도 적이 떨어뜨린다. 계열은 주로 출전 가문이 쓰는 것 (2.1.0: 수치는 입은 사람의 레벨)
   plain: {
-    mob: 0.012, big: 0.02,       // 처치 한 번에 보통 장비 (유니크가 안 나왔을 때) — 2.1.1: 0.035·0.06 에서 줄임
-    boss: 0.3, first: 0.55,      // 2.1.1: 시나리오 승리의 보통 장비는 많아야 한 점 — 첫 격파 55% · 다시 깨면 30% (2.1.0: 1점·2점 확정). 장비가 가장 처진 출전 가문 몫
-    pit: 0.5,                    // 갱도 층을 깰 때 보통 장비 한 점의 확률 (2.1.1: 늘 → 50%)
+    mob: 0.006, big: 0.01,
+    boss: 0.15, first: 0.55,
+    pit: 0.3, pitRoll: 0.32, repeatItem: 0.55,
     tierUp: [0.3, 0.06],         // 「한 단 위」 굴림 (보스는 tierUp[0] 이 두 배) — 2.1.0: 한 번마다 강화된 채 나올 확률 ×2
     enh: [0.06, 0.02],           // +1, +2 인 채로 나올 확률
     aim: [0.6, 0.25],            // 출전 가문의 계열 · 가문 누구든의 계열 (나머지는 적이 쓰던 계열이나 아무것)
@@ -897,7 +891,6 @@ function bossName(b) { return b && DS.BOSSES && DS.BOSSES[b] ? DS.BOSSES[b].name
 function rollItem(save, zone, rnd, n) {
   var keys = [], w = [], k, it;
   BASE_ITEMS.forEach(function (b, i) { keys.push(b); w.push([3, 2, 1][i]); });
-  for (k in MGEAR) { keys.push(k); w.push(0.2); }      // r37: 가게에서 빠져 조금 잦게 (전에는 0.12)
   for (k in FIELD_ITEMS) { keys.push(k); w.push(FIELD_ITEMS[k].zone && FIELD_ITEMS[k].zone === zone ? DS.DROP.fieldItem[1] : DS.DROP.fieldItem[0]); }      // 2.14.0: 들판의 소모품 — 제 들판에서는 네 배
   for (var tries = 0; tries < 6; tries++) {
     k = keys[pickW(rnd, w)]; it = DS.ITEMS[k];
@@ -907,10 +900,9 @@ function rollItem(save, zone, rnd, n) {
   return null;      // 다 가득 찼다
 }
 DS.rollItem = rollItem;      // 2.14.0: 시험(t_item214)이 들판마다의 무게를 잰다
-// 2.14.0: 들판의 소모품과 새 부적은 「덤」이다 — 떨어지는 물건의 가짓수가 늘어난 만큼 처치의 소모품 확률을 올려, 약초 · 마나초 · 기운초 · 옛 부적이 떨어지는 빈도는 2.13.0 그대로 둔다
+// 들판마다 다른 물건의 무게를 반영해 회복 세 종류의 출현율을 일정하게 둔다.
 function itemK(zone) {
   var w0 = 7.2, w = 6, k;      // w0: 2.13.0 의 무게 (약초 3 · 마나초 2 · 기운초 1 · 옛 부적 여섯 × 0.2)
-  for (k in MGEAR) w += 0.2;
   for (k in FIELD_ITEMS) w += FIELD_ITEMS[k].zone && FIELD_ITEMS[k].zone === zone ? DS.DROP.fieldItem[1] : DS.DROP.fieldItem[0];
   return w / w0;
 }
@@ -975,7 +967,7 @@ DS.bossLoot = function (save, scn, first, rnd) {
   lootState(save);
   if (first || fresh) {
     if (rnd() < T.mul * (first ? T.boss[0] : T.boss[1])) { d = putGear(save, DS.rollGear({ L: scn.L + 1, type: scn.boss, boss: true, cats: rosterCats(save), zone: scn.zone, save: save }, rnd), { at: scn.name || zoneName(scn.zone) }); if (d) out.push(d); }
-    d = rollItem(save, scn.zone, rnd, 1); if (d) out.push(d);
+    if (first || rnd() < T.plain.repeatItem) { d = rollItem(save, scn.zone, rnd, 1); if (d) out.push(d); }
     if (rnd() < T.mul * (first ? T.plain.first : T.plain.boss)) { d = putGear(save, DS.rollPlain({ L: scn.L, type: scn.boss, boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // 2.1.1: 많아야 한 점      // r37: 보스는 보통 장비도 (처진 가문 몫 먼저, 단이 잘 오른다)
   }
   bossKeys(scn).forEach(function (b) {
@@ -988,7 +980,7 @@ DS.bossLoot = function (save, scn, first, rnd) {
   return out;
 };
 // 갱도 층 (2.2.3 끝없는 층): 처음 깬 5층마다(수문장 층) 유니크 한 점(옵션 둘 · 10층마다는 높은 굴림 보장), 그 밖에는 — 보통 층의 첫 돌파도, 다시 깬 층도 —
-//   적 레벨이 부대 평균 + minL 이상일 때만 절반 확률(× DROP.mul)로 한 점 + 보통 장비 pit 확률. 적 레벨 96 이상(옛 10층)부터 갱도지기의 곡괭이 (처음 · 다시 깨면 own[1] 확률).
+//   적 레벨이 부대 평균 + minL 이상일 때만 plain.pitRoll 확률(× DROP.mul)로 한 점 + 보통 장비 pit 확률. 적 레벨 96 이상(옛 10층)부터 갱도지기의 곡괭이 (처음 · 다시 깨면 own[1] 확률).
 //   장비의 레벨은 적 레벨 + 1 (100 에서 멈춘다) — 깊은 층이라고 드랍이 불어나지 않는다
 DS.pitLoot = function (save, floor, rnd) {
   rnd = rnd || Math.random;
@@ -997,7 +989,7 @@ DS.pitLoot = function (save, floor, rnd) {
   lootState(save);
   var first = floor > (save.lootPit || 0), boss = floor % 5 === 0, fresh = L >= DS.partyL(save) + T.minL, u = uniqFrom('keeper');
   if (first) save.lootPit = floor;
-  if ((first && boss) || (fresh && rnd() < 0.5 * T.mul)) {
+  if ((first && boss) || (fresh && rnd() < T.plain.pitRoll * T.mul)) {
     d = putGear(save, DS.rollGear({ L: L, type: 'golem', boss: true, cats: rosterCats(save), grade: first && floor % 10 === 0 ? 4 : 0, save: save }, rnd), { at: '갱도 ' + floor + '층' }); if (d) out.push(d);
     d = rollItem(save, 'stone', rnd, 1); if (d) out.push(d);
     if (rnd() < T.plain.pit) { d = putGear(save, DS.rollPlain({ L: L, type: 'golem', boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // r37
@@ -1193,12 +1185,22 @@ function offChip() { return '<span class="sch tag goff g50">' + esc(offTxt()) + 
 DS.gearOffChip = offChip;
 // 등급색 이름 + 능력치 + 옵션 설명 + 사연. ui.js 의 gearLine 자리에 그대로 들어간다 (.tx 안의 b·small 들)
 // full: 내력의 거쳐 간 손까지 (지휘관 창의 장비 줄) · ch: 그 사람 기준 수치 (없으면 지금 부대 레벨)
+// 수치는 지금 입을 사람 기준. 가방에서는 온전한 효과를 내는 병과를 보여 준다.
+DS.temperHtml = function (g, ch, next, detail) {
+  var x = temper(g, next, ch && ch.cls);
+  if (!x) return '';
+  var tag = next ? (g.enh + 1 === x.at ? '성공하면' : '다음 효과') : '강화 효과';
+  var names = detail && Object.keys(DS.CAST_NAME).filter(function (k) { return DS.gearFits(k, g); }).map(function (k) { return DS.CLASSES[k].name; });
+  return '<div class="gear-grain' + (next ? ' next' : '') + '"><b>' + tag + ' · +' + x.at + ' ' + esc(x.name) + '</b>' +
+    '<span>' + esc(x.text) + '</span>' + (names && names.length ? '<small>추천 병과 · ' + esc(names.join(', ')) + '</small>' : '') + '</div>';
+};
 DS.gearHtml = function (g, full, ch) {
   if (!g) return '';
   var st = ch ? DS.gearStatTxt(g, DS.gearAt(g, ch.L, ch.cls, ch.gt), ch.cls) : g.stat;      // 2.1.0: 그 사람 기준 수치 · r45: 칩 줄로, 맞지 않는 병과는 붉은 칩 하나 더
   var off = !!ch && !DS.gearFits(ch.cls, g);
   var h = '<b>' + gname(g) + ' <i class="own">' + gtag(g) + g.kind + '</i></b>' + DS.statChips(st, '', off ? offChip() : '') + (off ? '<small class="goffn">' + esc(DS.gearOffNote()) + '</small>' : '') + (g.grade >= 4 ? ghLine(g.id, full) : '') + (DS.hlHtml ? DS.hlHtml(curSave(), g.id, ch) : '');      // 2.6.0: 깎인 수치(칩) + 규칙 한 줄
   (g.affix || []).forEach(function (a) { h += '<small class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</small>'; });
+  h += DS.temperHtml(g, ch, false);
   (g.special || []).forEach(function (t) { h += '<small class="lax"><i>고유</i> ' + esc(t) + '</small>'; });
   if (g.lore) h += '<small class="llore">' + esc(g.lore) + '</small>';
   return h;
@@ -1360,27 +1362,6 @@ DS.lootUI = {
     var col = d.kind === 'gear' ? DS.gearCol(d.grade || 1) : DS.GRADES[d.grade || 1].col;
     if (d.kind === 'item') return { text: d.name + ' +' + d.n, col: '#bfe9a8', sfx: 'coin' };
     return { text: d.name + (d.sold ? ' (판매 +' + d.sold + ')' : ''), col: d.grade <= 1 ? '#efe6d0' : col, sfx: d.grade >= 5 ? 'rare' : d.grade >= 4 ? 'level' : 'star' };
-  },
-  // 용병에게 물건을 들려 주는 창. redraw = 닫힌 뒤 다시 그릴 함수(없어도 된다)
-  mercItem: function (save, mercId, redraw) {
-    var U = DS.ui, m = save.mercs.filter(function (x) { return x.id === mercId; })[0]; if (!m) return null;
-    function body() {
-      var cur = m.it && own(MGEAR, m.it) ? MGEAR[m.it] : null, h = '<div class="result ldet"><h2>' + esc(DS.mercCall(m)) + '의 물건</h2>' +
-        '<p class="rn">' + (cur ? '지금 ' + esc(cur.name) + '. ' + esc(cur.desc.replace('사람에게 장착한다. ', '')) : '장착한 물건이 없다.') + '</p><p class="lock">' + (m.h ? '가주가 떠나면 장착한 물건은 가방으로 돌아온다.' : '쓰러지면 장착한 물건도 함께 잃는다.') + '</p><div class="lcmp">', any = false;
-      Object.keys(MGEAR).forEach(function (k) {
-        var n = save.items[k] || 0; if (!n) return; any = true;
-        h += '<div class="row">' + (DS.iconHtml ? DS.iconHtml('item', k) : '') + '<div class="tx"><b>' + esc(MGEAR[k].name) + ' <i class="own">× ' + n + '</i></b><small>' + esc(MGEAR[k].desc.replace('사람에게 장착한다. ', '')) + '</small></div><button class="btn small gold" data-mg="' + k + '">' + (cur ? '교체' : '장착') + '</button></div>';
-      });
-      if (!any) h += '<p class="hint">가방에 장착할 물건이 없다. 적이 가끔 떨어뜨린다.</p>';
-      return h + '</div>' + (cur ? '<button class="btn wide" data-mg="">해제</button>' : '') + '<button class="btn wide" data-close>닫기</button></div>';
-    }
-    var o = U.overlay(body(), 'modal center');
-    o.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mg]'); if (!b) return;
-      if (DS.giveMercItem(save, mercId, b.dataset.mg || null)) { U.A('ok'); if (DS.refreshUnits) DS.refreshUnits(); U.persist(); o.querySelector('.sheet').innerHTML = body(); }
-    });
-    o.onclose = function () { if (redraw) redraw(); };
-    return o;
   }
 };
 // 한 점 자세히: 설명·사연, 누구에게 입히면 어떻게 바뀌는지, 잠금·판매
@@ -1394,6 +1375,7 @@ function detail(id, redraw) {
     if (DS.hlHtml && DS.hlOf(s, id)) h += '<p class="lhlp">' + DS.hlHtml(s, id, null) + '</p>';      // 2.5.0 유품: 누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤
     (g.affix || []).forEach(function (a) { h += '<p class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</p>'; });
     (g.special || []).forEach(function (t) { h += '<p class="lax"><i>고유</i> ' + esc(t) + '</p>'; });
+    h += DS.temperHtml(g, null, false, true) + DS.temperHtml(g, null, true, !temper(g));
     var list = DS.charList(s).filter(function (c) { return DS.canEquip(c, id); });
     list.sort(function (a, b) { var ia = s.party.indexOf(a.id), ib = s.party.indexOf(b.id); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || a.id - b.id; });
     h += '<div class="lcmp"><h4 class="lcmph">누가 입을까 <i class="own">입으면 바뀌는 능력치, 부대 Lv ' + DS.gearRefL() + ' 기준</i></h4>';
