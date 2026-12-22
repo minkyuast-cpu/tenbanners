@@ -9346,3 +9346,97 @@ html body #app#app#app .rl-copy [hidden] { display:none }
 .skill-room .sr-ride button[aria-pressed=true] { color:#102632; background:#89efd6; border-color:#beffef }
 .skill-room .sr-ride small { display:block; margin-top:4px; font-size:12px; color:#aecbd4 }
 @media(orientation:landscape) and (max-height:520px) { .skill-room>.sr-ride { grid-column:1/-1 } }
+
+/* 위인 찾기와 나란히 보기. 작은 화면에서도 그림과 조작을 함께 둔다. */
+.skill-room header [data-sr=find] {margin-left:auto;width:auto;padding:0 14px;font-size:14px;min-height:44px;background:#243655;border:1px solid #62789b;color:#ffdc94}
+.skill-room .sg-open {width:100%;min-height:44px;color:#ffdfa4;background:#302a27;border:1px solid #916f45;margin:3px 0 7px}
+.winav [data-wiboth] {color:#ffe1a3;background:#382e22;border-color:#967546}
+.winav:has([data-wiboth]) button {min-height:44px;padding-inline:5px;font-size:clamp(12px,3.5vw,14px)}
+html body #app#app .ov.skill-hall.sg-layer {z-index:110;background:#060e1c}
+html body #app#app .ov.skill-hall.sg-stage {z-index:111}
+html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;display:flex;overflow:hidden;border-radius:0;background:#0b1424}
+.sg-book,.sg-pair {display:flex;flex-direction:column;flex:1;width:100%;min-height:0;box-sizing:border-box;padding:max(5px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at top left,#303756,transparent 65%),#091425;color:#f5f7ff;overflow:auto;overscroll-behavior:contain;font:500 14px/1.35 var(--f-ui)}
+.sg-layer [hidden] {display:none!important}
+.sg-layer header {display:flex;align-items:center;gap:10px;min-height:47px;flex:none;color:#ffe3aa}
+.sg-layer header b {font:700 19px var(--f-head)}
+.sg-layer button,.sg-layer input,.sg-layer select {font:700 14px var(--f-ui);border:1px solid #4e6382;min-width:0;min-height:44px;border-radius:9px;color:#edf4ff;background:#192a42;padding:5px 9px;box-sizing:border-box}
+.sg-layer button:focus-visible,.sg-layer input:focus,.sg-layer select:focus {outline:2px solid #ffe098;outline-offset:-2px}
+.sg-layer button:active {filter:brightness(1.28)}
+.sg-layer button[aria-pressed=true] {background:#ffe0a2;color:#292114;border-color:#ffedb8}
+.sg-layer header button {background:transparent;color:#d9e6fc;border:0;padding-left:2px;font-size:15px}
+.sg-query,.sg-filters,.sg-cohort,.sg-count,.sg-actions {display:flex;align-items:center;gap:6px;flex:none}
+.sg-query,.sg-filters,.sg-cohort {margin-top:6px}
+.sg-query input {flex:1;font-size:16px;font-weight:500;background:#081222;padding-inline:11px}
+.sg-query input::placeholder {color:#b7c6dd}
+.sg-filters select {flex:1;max-width:50%}
+.sg-cohort button,.sg-actions button {flex:1;white-space:nowrap;font-size:13px;padding:4px 1px}
+.sg-cohort {gap:4px}
+.sg-cohort button:nth-child(-n+2) {flex:.71}
+.sg-count {min-height:46px;color:#c6d5ed;font-size:13px}
+.sg-count output {margin-right:auto;white-space:nowrap;color:#ffdc98;font-weight:700}
+.sg-count button {padding-inline:6px;border:none;color:#ffe1a4;background:none}
+.sg-list {flex:1;min-height:98px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+.sg-person {display:flex;align-items:center;gap:4px;border-top:1px solid #364761;min-height:88px}
+.sg-person [data-person] {display:flex;text-align:left;gap:10px;align-items:center;flex:1;min-width:0;border:none;background:none;padding:9px 0;min-height:84px}
+.sg-person [data-person] i {flex:none;display:grid;place-items:center;width:48px;height:54px;border-radius:10px;border:1px solid #536282;background:radial-gradient(#3a4860,#0c172a)}
+.sg-person canvas {max-width:43px;max-height:49px;object-fit:contain}
+.sg-person span {flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.sg-person b {color:#fff3d6;font-size:16px}
+.sg-person strong,.sg-person em {display:block;font-weight:500}
+.sg-person small {font-size:12px;color:#c1d0e9}
+.sg-person em {font-style:normal;color:#8ce6d6;font-size:12px}
+.sg-person [data-pin] {color:#ffdc9f;min-width:52px}
+.sg-list.picking [data-pin] {display:none}
+.sg-list.picking [data-person]:disabled {opacity:.55}
+.sg-list.picking [data-person]:not(:disabled):after {content:"선택";color:#ffdc9f}
+.sg-empty {padding:25px 0;text-align:center}
+.sg-empty button {display:block;margin:15px auto}
+.sg-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:none}
+.sg-fields section {overflow:hidden;border:1px solid #817157;border-radius:11px;background:#101f35;--sg:#ffdc90}
+.sg-fields section+section {border-color:#41746f;--sg:#8ce6d6}
+.sg-fields section>div {display:flex;align-items:center;gap:8px;min-height:36px;padding:1px 9px;overflow-wrap:anywhere}
+.sg-fields b {color:var(--sg)}
+.sg-fields strong {font-size:15px}
+.sg-fields canvas {display:block;width:100%;height:clamp(116px,calc(50dvh - 135px),217px);background:#0d1c2e}
+.sg-fields small {display:block;color:var(--sg);text-align:center;padding:5px;font-size:13px}
+.sg-meter {height:4px;flex:none;margin:9px 0;background:#344760}
+.sg-meter i {display:block;width:100%;height:100%;background:linear-gradient(90deg,#ffcd73,#76e5d1);transform-origin:left}
+.sg-actions [data-hold] {background:#ffdd99;color:#241a12;border-color:#ffedb8}
+.sg-detail {flex:none;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;color:#dfebfc}
+.sg-detail p {margin:10px 0}
+.sg-detail b {color:#ffdc90;margin-right:5px}
+.sg-detail p+p b {color:#8ce6d6}
+@media(max-width:355px){
+  .sg-book,.sg-pair {padding-inline:8px}
+  .sg-cohort button,.sg-actions button,.sg-count {font-size:12px}
+  .skill-room header [data-sr=find] {padding-inline:9px}
+}
+@media(orientation:landscape) and (min-width:500px){
+  html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:960px}
+  .sg-book {display:grid;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:4px 12px}
+  .sg-book>* {grid-column:1}
+  .sg-book .sg-list {grid-area:1/2/6/3}
+  .sg-book .sg-count {align-self:start}
+  .sg-book .sg-count span {font-size:12px}
+  .sg-book .sg-cohort {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sg-book .sg-cohort button {grid-column:span 2;font-size:12px}
+  .sg-book .sg-cohort button:nth-child(n+4) {grid-column:span 3}
+  .sg-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sg-fields canvas {height:clamp(96px,calc(100dvh - 198px),270px)}
+  .sg-fields small {font-size:12px}
+  .sg-detail {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+}
+
+.sg-layer button:disabled {opacity:.65}
+.sg-layer header b {overflow-wrap:anywhere}
+.sg-actions [data-step] {color:#97ffeb;border-color:#4fa69c}
+@media(max-height:650px) and (orientation:portrait){
+  .sg-fields canvas {height:clamp(95px,calc(50dvh - 145px),180px)}
+  .sg-fields small {font-size:12px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:340px){
+  .sg-fields canvas {height:clamp(86px,calc(100dvh - 211px),129px)}
+  .sg-fields small {padding:3px}
+  .sg-fields section>div {font-size:13px;padding-inline:5px}
+  .sg-fields strong {font-size:13px}
+}

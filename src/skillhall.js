@@ -350,7 +350,7 @@ DS.skillHall = function (id) {
     box.dataset.group = side;
     stop();
     var army = side === 3, list = army ? skills(cls) : [], sid = army ? list[sel] : DS.wiUlt(w.id,aw);
-    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button aria-label="닫기" data-sr="close">✕</button></header>';
+    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button aria-label="닫기" data-sr="close">✕</button></header>';
     if (side !== 4) h += '<nav>' + groups.map(function (s,i) { return btn('group',i,s,i===side); }).join('') + '</nav>';
     if (army) {
       h += '<div class="sr-choose"><select aria-label="병과" data-sel="cls">' + classes.concat('persona').map(function (k) {
@@ -366,6 +366,7 @@ DS.skillHall = function (id) {
     h += '<div class="sr-line"><b>'+esc(army ? sk.name : w.n+' · '+sk.name)+'</b>'+(army ? '<small>'+(sel+1)+' / '+list.length+'</small>' : btn('awake',0,aw?'기본 보기':'각성 보기',aw))+'</div>';
     h += '<div class="sr-field"><canvas class="sr-cv px"></canvas><button class="sr-hold"></button><div class="sr-track"><i></i></div><p class="sr-quote"></p></div>';
     h += '<div class="sr-keys">'+btn('slow',0,'느리게',slow)+btn('play',0,'다시 보기',false)+btn('next',0,army?'다음 기술':side===4?'목록':'다음 영웅',false)+'</div>';
+    if (!army) h += '<button class="sg-open" data-sr="both">기본과 각성 나란히 보기</button>';
     if (sk.ride) {
       var m = DS.rideBook[sk.ride];
       h += '<div class="sr-ride"><div>'+btn('form',1,m.name,tactics)+btn('form',0,'직선 돌진',!tactics)+'</div><p>'+
@@ -406,6 +407,19 @@ DS.skillHall = function (id) {
       return;
     }
     if (key === 'close' || key === 'next' && side === 4) { ov.close(); return; }
+    if (key === 'find' || key === 'both') {
+      // 위에 비교 화면이 뜰 때는 아래 싸움터의 그림과 소리를 쉬게 한다.
+      var layer = key === 'find' ? DS.skillShelf() : DS.skillPair(w.id);
+      if (layer) {
+        stop();
+        var leave = layer.onclose;
+        layer.onclose = function () {
+          if (leave) leave();
+          if (ov.isConnected) { show(box.dataset.skill); b.focus({preventScroll:true}); }
+        };
+      }
+      return;
+    }
     if (key === 'play') { show(box.dataset.skill); return; }
     if (key === 'form') tactics = i==='1';
     if (key === 'group') {

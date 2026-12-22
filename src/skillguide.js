@@ -1,0 +1,210 @@
+// 기술 구경에서 미리 볼 수 있는 사람을 찾고, 두 필살기를 같은 시계로 돌린다.
+// 본편의 부대와 결투 기록에는 손대지 않는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+if (!DS.ui || typeof document === 'undefined') return;
+var U=DS.ui, esc=U.esc;
+function head(title) {
+  return '<header><button data-close aria-label="뒤로">‹ 뒤로</button><b>'+title+'</b></header>';
+}
+function options(keys,text) {
+  return '<option value="">'+text+'</option>'+keys.map(function(k){
+    return '<option value="'+esc(k)+'">'+esc(DS.CLASSES[k] ? DS.CLASSES[k].name : k)+'</option>';
+  }).join('');
+}
+DS.skillShelf = function () {
+  var rows=DS.wiShelfRows(), types=[], tags=[], pin=null, matches=[];
+  // 효과 선택은 기본 기술만 본다. 각성으로 더해지는 효과는 나란히 볼 때 따로 적는다.
+  rows.forEach(function(r){
+    if(types.indexOf(r.w.cls)<0) types.push(r.w.cls);
+    r.tags.forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
+  });
+  var html=head('위인 찾기')+
+    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 초성 · 기술 찾기"><button data-reset>초기화</button></div>'+
+    '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'</select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
+    '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','기병 전법'].map(function(t,i){
+      return '<button data-set="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>';
+    }).join('')+'</div>'+
+    '<div class="sg-count"><output aria-live="polite"></output><span></span><button data-unpin hidden>취소</button></div>'+
+    '<div class="sg-list" aria-label="기술을 볼 위인"><div class="sg-empty" hidden>맞는 위인이 없어요.<button data-reset>모두 보기</button></div>'+
+    rows.map(function(r){
+      var w=r.w;
+      return '<div class="sg-person"><button data-person="'+esc(w.id)+'"><i>'+DS.dawnFace(w,false)+'</i><span><b>'+esc(w.n)+'</b> <small>'+esc(DS.CLASSES[w.cls].name)+'</small><strong>'+esc(w.sk.name)+'</strong><em>'+esc(r.tags.join(' · ') || '공격')+'</em></span></button>'+
+        '<button data-pin="'+esc(w.id)+'" aria-label="'+esc(w.n)+' 비교">비교</button></div>';
+    }).join('')+'</div>';
+  // 그림은 보이는 줄부터 그린다. 검색할 때 목록을 새로 만들지 않아 한글 조합과 초점이 유지된다.
+  var o=U.overlay('<div class="sg-book"></div>','skill-hall sg-layer'), box=o.querySelector('.sg-book');
+  box.innerHTML=html;
+  var input=box.querySelector('input'), selects=box.querySelectorAll('select'), group=0, list=box.querySelector('.sg-list');
+  var persons=list.querySelectorAll('.sg-person'), status=box.querySelector('.sg-count'), obs;
+  if (window.IntersectionObserver) obs=new IntersectionObserver(function(records){
+    records.forEach(function(entry){
+      if (!entry.isIntersecting) return;
+      obs.unobserve(entry.target);
+      if (entry.target.isConnected) U.hydrate(entry.target);
+    });
+  },{root:list,rootMargin:'120px'});
+  rows.forEach(function(r,i){
+    r.el=persons[i];
+    if (obs) obs.observe(r.el); else U.hydrate(r.el);
+  });
+  o.onclose=function(){ if(obs) obs.disconnect(); };
+  function member(w) {
+    if (!group) return true;
+    if (group===4) return !!DS.SKILLS[DS.wiUlt(w.id,false)].ride;
+    var ids=group===1 ? DS.WI_SCR_IDS : group===2 ? DS.WI_KR_IDS : DS.WI_DAWN_IDS;
+    return ids.indexOf(w.id)>=0;
+  }
+  function filter() {
+    var q=input.value.toLowerCase().replace(/\s+/g,''), cls=selects[0].value, effect=selects[1].value;
+    matches=[];
+    rows.forEach(function(r){
+      var w=r.w, ok=(!q || r.key.indexOf(q)>=0) && (!cls || cls===w.cls) && (!effect || r.tags.indexOf(effect)>=0) &&
+        member(w);
+      r.el.hidden=!ok;
+      if (ok) {
+        r.el.querySelector('[data-person]').disabled=pin===w;
+        if (pin!==w) matches.push(w);
+      }
+    });
+    box.querySelectorAll('[data-set]').forEach(function(b){ b.setAttribute('aria-pressed',+b.dataset.set===group); });
+    list.classList.toggle('picking',!!pin);
+    status.querySelector('output').textContent=matches.length+'명';
+    status.querySelector('span').textContent=pin ? pin.n+' · 상대 선택' : '누르면 기본과 각성을 함께 봐요';
+    status.querySelector('button').hidden=!pin;
+    list.querySelector('.sg-empty').hidden=!!matches.length;
+    list.scrollTop=0;
+  }
+  function reset() { input.value=selects[0].value=selects[1].value=''; group=0; filter(); }
+  function pick(w) {
+    input.blur();
+    var trigger=box.querySelector('[data-person="'+w.id+'"]');
+    var v=DS.skillPair(pin ? pin.id : w.id,pin ? w.id : null);
+    if (!v) return;
+    var done=v.onclose;
+    v.onclose=function(){ done(); if(trigger.isConnected) trigger.focus({preventScroll:true}); };
+  }
+  input.oninput=filter;
+  input.onkeydown=function(e){
+    if (e.key!=='Enter' || e.isComposing) return;
+    if (matches.length===1) pick(matches[0]); else input.blur();
+  };
+  selects[0].onchange=selects[1].onchange=filter;
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if (!b || b.disabled || b.hasAttribute('data-close')) return;
+    U.A('tap');
+    if (b.hasAttribute('data-reset')) { if (!list.contains(b)) pin=null; reset(); }
+    else if (b.hasAttribute('data-set')) { group=+b.dataset.set; filter(); }
+    else if (b.dataset.pin) {
+      pin=DS.WI[b.dataset.pin];
+      if (matches.length===1) reset();
+      else { var top=list.scrollTop; filter(); list.scrollTop=top; }
+    } else if (b.hasAttribute('data-unpin')) { pin=null; filter(); }
+    else if (b.dataset.person) pick(DS.WI[b.dataset.person]);
+  });
+  filter();
+  return o;
+};
+// 각 창에 별도 모의 전장을 두되 두 쪽 모두 같은 순간에 기술을 건다. 피해량은 서로 다른 표적을 합산하지 않는다.
+DS.skillPair = function (id, other) {
+  var a=DS.WI[id], b=other ? DS.WI[other] : a;
+  var choices=DS.wiShelfRows().map(function(r){return r.w;});
+  if (!a || !b || choices.indexOf(a)<0 || choices.indexOf(b)<0) return null;
+  var same=a===b, aw=false, slow=false, paused=false, time=0, last=0, frame, obs, actors=[];
+  var o=U.overlay('<div class="sg-pair">'+head(same?esc(a.n)+' · 기본과 각성':'두 기술 비교')+
+    '<div class="sg-fields"></div><div class="sg-meter"><i></i></div><div class="sg-actions">'+
+    '<button data-speed aria-pressed="false">느리게</button><button data-step hidden aria-label="0.1초 앞으로">0.1초 ▶</button><button data-hold>멈춤</button><button data-again>다시 보기</button>'+
+    (same?'':'<button data-aw>각성 보기</button>')+'</div><div class="sg-detail"></div></div>','skill-hall sg-layer sg-stage');
+  var root=o.querySelector('.sg-pair'), grid=root.querySelector('.sg-fields'), hold=root.querySelector('[data-hold]'), bar=root.querySelector('.sg-meter i');
+  var speed=root.querySelector('[data-speed]'), step=root.querySelector('[data-step]');
+  function controls() {
+    var ended=time>=5.5;
+    speed.hidden=paused && !ended;
+    step.hidden=!speed.hidden;
+    hold.disabled=ended;
+    hold.textContent=ended?'끝':paused?'계속':'멈춤';
+  }
+  function clear() {
+    cancelAnimationFrame(frame);
+    if (obs) obs.disconnect();
+    actors.forEach(function(p){ p.view.map=null; });
+    actors=[];
+  }
+  o.onclose=clear;
+  function draw(p,dt) {
+    var v=p.view, cv=v.cv;
+    if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
+    v.k0=v.kb=v.k=Math.min(v.W/176,v.H/104);
+    v.cam.x=(176-v.W/v.k)/2; v.cam.y=(144-v.H/v.k)/2;
+    v.frame(dt,p.sample.sim.drain());
+  }
+  function advance(dt) {
+    time=Math.min(5.5,time+dt);
+    actors.forEach(function(p){
+      p.sample.sim.update(dt);
+      if(!p.fired && time>=.4) { p.fired=true; p.sample.cast(); }
+      draw(p,dt);
+    });
+    bar.style.transform='scaleX('+(time/5.5)+')';
+    if (time>=5.5) controls();
+  }
+  function tick(now) {
+    if (!o.isConnected || paused) return;
+    var dt=Math.min(.065,Math.max(0,(now-last)/1000))*(slow ? .5 : 1);
+    last=now;
+    if (!document.hidden) advance(dt);
+    if (time<5.5) frame=requestAnimationFrame(tick);
+  }
+  function start() {
+    clear(); time=0; paused=false; controls(); bar.style.transform='scaleX(0)';
+    var notes='';
+    grid.innerHTML=[a,b].map(function(w,i){
+      var up=same ? !!i : aw, sid=DS.wiUlt(w.id,up), s=DS.SKILLS[sid], title=same ? (up?'각성':'기본') : w.n;
+      var tags=DS.wiSkillTags(w,up).join(' · ');
+      notes+='<p><b>'+esc(title)+'</b> '+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
+      return '<section data-move="'+esc(sid)+'"><div><b>'+esc(title)+'</b><strong>'+esc(s.name)+'</strong></div>'+
+        '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
+    }).join('');
+    root.querySelector('.sg-detail').innerHTML=notes;
+    root.scrollTop=0;
+    actors=[a,b].map(function(w,i) {
+      var cell=grid.children[i], sample=DS.skillSample(w.cls,w,cell.dataset.move,true), v=new DS.View(cell.querySelector('canvas'));
+      v.setScene(sample.sim,{rows:sample.rows,theme:'grass',seed:61,pois:[],decor:[]});
+      v.trans=null; v.focus=null;
+      // 이름은 각 화면 위에 있으므로 겹치는 말풍선은 생략하고 소리는 한 쪽만 낸다.
+      var label=v.float;
+      v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,opt) : {};};
+      if(i) v.sfx=function(){};
+      return {view:v,sample:sample,fired:false};
+    });
+    if (window.ResizeObserver) {
+      obs=new ResizeObserver(function(){ actors.forEach(function(p){ draw(p,0); }); });
+      actors.forEach(function(p){ obs.observe(p.view.cv); });
+    }
+    actors.forEach(function(p){draw(p,0);});
+    last=performance.now(); frame=requestAnimationFrame(tick);
+  }
+  hold.onclick=function(){
+    paused=!paused; controls();
+    if(paused) cancelAnimationFrame(frame);
+    else { last=performance.now(); frame=requestAnimationFrame(tick); }
+  };
+  // 멈춘 채 두 전장을 각각 0.05초씩 두 번 그린다. 첫 타격 직후도 천천히 넘겨 볼 수 있다.
+  step.onclick=function(){
+    if (!paused || time>=5.5) return;
+    advance(.05);
+    if(time<5.5) advance(.05);
+  };
+  speed.onclick=function(){
+    slow=!slow; this.setAttribute('aria-pressed',slow);
+    if(time>=5.5) start();
+  };
+  root.querySelector('[data-again]').onclick=start;
+  if (!same) root.querySelector('[data-aw]').onclick=function(){
+    aw=!aw; this.textContent=aw?'기본 보기':'각성 보기';start();
+  };
+  start();
+  return o;
+};
+})();

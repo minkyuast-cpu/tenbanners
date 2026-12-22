@@ -95,17 +95,46 @@ function ridingOf(w) {
   var k = DS.SKILLS[DS.wiUlt(w.id,false)].ride;
   return k && DS.rideBook[k];
 }
+// 도감과 첫 화면에서 같은 기술을 찾는다. 이야기 속 단어와 실제 효과를 구별한다.
+DS.wiSkillTags = function (w, aw) {
+  var s = DS.SKILLS[DS.wiUlt(w.id,aw)], out = [];
+  function add(t) { if (t && out.indexOf(t)<0) out.push(t); }
+  if (s.ride) add(DS.rideBook[s.ride].name);
+  s.eff.forEach(function(e) {
+    if (e.t==='buff') add(({shd:'보호막',atk:'공격 강화',def:'방어 강화'})[e.s]);
+    else if (e.t==='status') add(({burn:'화상',mark:'표식',slow:'둔화',wet:'젖음'})[e.s]);
+    else if (e.t==='gauge') add(e.v>0?'게이지 회복':'게이지 감소');
+    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',taunt:'도발',blink:'순간 이동'})[e.t]);
+  });
+  if (s.dash) add('돌진');
+  if (s.back) add('후퇴');
+  return out;
+};
 function searchKey(r) {
   var w = r.w, sk = w.sk;
   var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
   var ride = ridingOf(w);
   if (ride) words.push('기병 전법 ' + ride.name);
-  if (canShow(r)) words.push(w.n, w.t, w.at);
+  if (canShow(r)) {
+    words.push(w.n, w.t, w.at);
+    if (DS.WI_SCR_IDS.indexOf(w.id)>=0) words.push('극장에서 온 위인');
+    if (DS.WI_KR_IDS.indexOf(w.id)>=0) words.push('우리 만화');
+    if (DS.WI_DAWN_IDS.indexOf(w.id)>=0) words.push('새벽 영웅');
+    words = words.concat(DS.wiSkillTags(w,false),DS.wiSkillTags(w,true));
+  }
   var key = words.map(compact).join('|');
   // 각성한 기술 이름에 본명이 들어 있는 때도 있다.
   if (!canShow(r)) key = key.split(compact(w.n)).join('|');
   return key + '|' + key.replace(/[가-힣]/g, function (ch) { return 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]; });
 }
+// 제목에서는 공개된 위인만, 플레이 중에는 이 저장에서 만난 위인까지. 기록을 고치는 wiSync는 부르지 않는다.
+DS.wiShelfRows = function () {
+  return DS.wiDex(G.running ? sv() : null).filter(canShow).map(function (r) {
+    r.key = searchKey(r);
+    r.tags = DS.wiSkillTags(r.w,false);
+    return r;
+  });
+};
 function cardHtml(r) {
   var w = r.w, met = r.st !== 'none', peek = !met && canShow(r);
   return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
@@ -220,7 +249,10 @@ DS.wiDexOpen = function (at) {
     current = r;
     var i = matches.indexOf(r);
     var nav = '<nav class="winav"><button data-wiback>◀ 목록</button>';
-    if (pin) nav += '<button data-wirepick>다른 위인 고르기</button>';
+    if (pin) {
+      if (canShow(pin) && canShow(r)) nav += '<button data-wiboth>나란히 보기</button>';
+      nav += '<button data-wirepick>다른 위인 고르기</button>';
+    }
     else nav += '<button data-wistep="-1"' + (i <= 0 ? ' disabled' : '') + '>이전</button><small>' + (i + 1) + '/' + matches.length + '</small><button data-wistep="1"' + (i + 1 >= matches.length ? ' disabled' : '') + '>다음</button>';
     // 목록을 잠시 떼어 두면 돌아올 때 170명의 초상을 다시 그리지 않아도 된다.
     page.innerHTML = nav + '</nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
@@ -248,6 +280,7 @@ DS.wiDexOpen = function (at) {
   cls.addEventListener('change', change); state.addEventListener('change', change);
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
+    if (b.hasAttribute('data-wiboth') && pin && current) { DS.skillPair(pin.w.id,current.w.id); return; }
     if (b.hasAttribute('data-show-wi')) { DS.skillHall(b.dataset.showWi); return; }
     if (b.hasAttribute('data-close')) return;
     A('tap');
