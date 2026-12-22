@@ -812,7 +812,7 @@ DS.nemOpen = function () {
   var U = DS.ui, G = DS.G; if (!U || !U.sheet || !G || !G.save) return null;
   var o = U.sheet('숙적', function () {
     var s = G.save, L = DS.nemList(s), html = '<p class="nmhd"><b class="num">' + L.live.length + '</b> / ' + L.max + ' <small>맹주나 가주를 쓰러뜨리고 살아 나간 적은 숙적이 된다. 들판을 떠돌며 해마다 자란다. 쓰러뜨리면 원수를 갚고 좋은 장비를 얻는다. 쓰러진 이의 아이나 뒤를 이은 이가 갚으면 더 얻는다.</small></p>';
-    if (!L.live.length && !L.bg.length && !L.past.length) return html + '<p class="hint">아직 숙적이 없다. 없는 편이 좋다.</p>';
+    if (!L.live.length && !L.bg.length && !L.past.length) return html + '<div class="dxpeace"><i aria-hidden="true">' + U.svg('sk_attack',54) + '</i><b>아직 숙적이 없다.</b><p>없는 편이 좋다.</p></div>';
     if (L.live.length) html += '<h4 class="fam">떠도는 숙적</h4>';
     L.live.forEach(function (R) {
       html += '<article class="nmc" style="--fc:' + (R.fc || '#ff4d6d') + '"><span class="nmi">' + spr(R.sprite, '', 3) + '<i class="nmx" aria-hidden="true"></i><i class="nmfl" aria-hidden="true"></i></span><div class="nmt"><small class="nme">' + esc(R.ttl) + '</small><h5>' + esc(R.nm) + '</h5>' +

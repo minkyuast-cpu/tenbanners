@@ -7511,7 +7511,7 @@ html body #app#app .xbkl { grid-template-columns: repeat(auto-fill, minmax(136px
 /* ───────── 3.1.0 마을의 아래 판 ─────────
    마을에서는 기술 줄 자리에 가게 다섯 칸, 빈 칸 자리에 금빛 「출전」 단추. 높이는 싸움 때와 같다. */
 html body #app#app #s-game #bot.dock.town #acts .arow.sk { display: none; }
-html body #app#app #s-game #bot.dock .arow.tw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: var(--dk-sk, var(--dk-h)); gap: var(--dk-gap, 4px); padding-top: 4px; margin-top: -4px; min-width: 0; }
+html body #app#app #s-game #bot.dock .arow.tw { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: var(--dk-sk, var(--dk-h)); gap: var(--dk-gap, 4px); padding-top: 4px; margin-top: -4px; min-width: 0; }
 html body #app#app #s-game #bot.dock .twt { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 2px; min-width: 0; padding: 4px 2px 3px; border: 1px solid #000; border-radius: 10px;
   background: linear-gradient(180deg, #3a2d1c, #241b10); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .14), inset 0 0 0 1px rgba(220, 180, 106, .22), 0 2px 0 #000; color: var(--a-bone, #ece2cc); }
 html body #app#app #s-game #bot.dock .twt .sock { display: grid; place-items: center; width: 30px; height: 26px; color: #f3d58a; filter: drop-shadow(0 1px 0 #000); }
@@ -8785,3 +8785,136 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 #moonchip i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b57; box-shadow: 0 0 7px #ff3b57; }
 #moonchip b { font-weight: 800; color: #ff9aa9; }
 #moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
+
+/* 5.14 도감소와 길 찾기. 위쪽에는 언제나 창 이름과 이동할 곳, 아래에는 닫기만 둔다. */
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) {
+  --nav-night: hsl(226,32%,11%); --nav-dark: hsl(225,28%,15%); --nav-rim: hsl(219,20%,32%);
+  --nav-card: linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%));
+  --nav-light: hsl(217,29%,80%); --nav-white: hsl(42,47%,94%); --nav-gilt: hsl(40,86%,73%);
+  --nav-sea: hsl(172,66%,71%); --nav-deep: linear-gradient(145deg,hsl(181,44%,23%),hsl(201,54%,17%));
+}
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet {
+  height: min(94%,920px); max-height: 94%; background: linear-gradient(165deg,hsl(220,28%,18%),var(--nav-night) 40%) !important;
+  border-radius: 16px 16px 0 0; border-top: 1px solid hsl(39,46%,59%); box-shadow: 0 -8px 36px hsla(226,60%,3%,.55);
+}
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet::before,
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet::after { display:none !important }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) > .sheet > .sh {
+  height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid var(--nav-rim);
+}
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sh {
+  background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),var(--nav-dark);
+}
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) .sh h3 {
+  margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:var(--nav-white);
+  background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none;
+}
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) .sh h3::before { display:none }
+html body #app#app#app .ov:is(.menu,.twork) .sh .gold { position:static; margin:0; flex:none }
+html body #app#app#app .ov:is(.dxhall,.findmenu) .sh .gold { display:none }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
+html body #app#app#app .ov .sh :is(.findgo,.dxtop),html body #app#app#app .ov .findline button {
+  display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:0 12px; min-height:40px; border-radius:9px; white-space:nowrap;
+  background:var(--nav-deep); border:1px solid hsl(179,35%,46%); color:var(--nav-sea); font-size:14px; font-weight:700;
+}
+html body #app#app#app .ov.menu .sb > .mtabs.gtabs { background:var(--nav-dark); padding:5px 6px 7px; gap:3px; border-bottom:1px solid var(--nav-rim); box-shadow:0 3px 9px hsla(230,60%,3%,.22) }
+html body #app#app#app .ov.menu .mtabs.gtabs button { top:0; border-radius:8px; background:none; color:var(--nav-light); border:1px solid transparent; box-shadow:none; height:51px }
+html body #app#app#app .ov.menu .mtabs.gtabs button[aria-current] { background:var(--nav-deep); border-color:hsl(180,36%,43%); color:var(--nav-sea) }
+html body #app#app#app .ov.menu .mtabs.gtabs button :is(i.ic2,small) { color:inherit }
+html body #app#app#app .ov.menu .quickways { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:9px 0 }
+html body #app#app#app .quickways button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:46px; font-size:15px; font-weight:700; border-radius:9px; color:var(--nav-white); background:var(--nav-card); border:1px solid var(--nav-rim) }
+html body #app#app#app .quickways i,html body #app#app#app .dxbook { color:var(--nav-gilt); --ic-a:var(--nav-white) }
+html body #app#app#app .quickways [data-dxhall] { background:linear-gradient(155deg,hsl(41,80%,77%),hsl(34,67%,61%)); color:hsl(24,62%,12%); border-color:var(--nav-gilt) }
+html body #app#app#app .quickways [data-dxhall] i { color:inherit; --ic-a:hsl(19,64%,27%) }
+html body #app#app#app .ov.findmenu [hidden],html body #app#app#app .ov.dxhall .dxpane [hidden] { display:none!important }
+html body #app#app#app .ov .findline { display:flex; gap:6px; min-width:0 }
+html body #app#app#app .ov.findmenu .findline { position:sticky; z-index:3; top:-10px; background:var(--nav-night); margin:-10px -12px 0; padding:10px 12px }
+html body #app#app#app .ov .findline label { display:flex; align-items:center; gap:6px; flex:1; padding:0 9px; min-width:0; color:var(--nav-light); background:var(--nav-night); border:1px solid var(--nav-rim); border-radius:9px }
+html body #app#app#app .ov .findline label:focus-within { border-color:var(--nav-sea) }
+html body #app#app#app .ov .findline input { user-select:text; -webkit-user-select:text; width:100%; min-width:0; height:42px; padding:0; margin:0; background:none; color:var(--nav-white); border:0; outline:none; font-size:16px }
+html body #app#app#app .ov .findline input::placeholder { color:var(--nav-light); font-size:14px; opacity:1 }
+html body #app#app#app .findline .findglass { flex:none }
+html body #app#app#app .findcount { margin:8px 0 0; color:var(--nav-sea); font-size:14px }
+html body #app#app#app .findcount:empty { display:none }
+html body #app#app#app .findgroup h4,html body #app#app#app .dxpane .fam { display:flex; align-items:center; gap:8px; margin:16px 0 8px; color:var(--nav-gilt); font-size:16px; letter-spacing:0 }
+html body #app#app#app .findgroup h4::after,html body #app#app#app .dxpane .fam::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,hsl(38,31%,41%),transparent) }
+html body #app#app#app .dxpane .fam::before { display:none }
+html body #app#app#app .findgroup > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+html body #app#app#app .findgroup button { display:flex; align-items:center; min-width:0; min-height:62px; gap:9px; padding:8px 9px; text-align:left; border-radius:10px; background:var(--nav-card); border:1px solid var(--nav-rim); word-break:keep-all }
+html body #app#app#app .findgroup i { flex:none; display:grid; place-items:center; width:33px; height:33px; border-radius:50%; color:var(--nav-gilt); background:var(--nav-night); --ic-a:var(--nav-sea) }
+html body #app#app#app .findgroup b { font-size:15px; color:var(--nav-white) }
+html body #app#app#app .findgroup small { display:block; margin-top:3px; font-size:12px; color:var(--nav-light); line-height:1.35 }
+html body #app#app#app .findgroup button:disabled { opacity:.73; background:var(--nav-night) }
+html body #app#app#app .findgroup button:disabled small { color:var(--nav-gilt) }
+html body #app#app#app .ov.dxhall .sheet > .dxtab { gap:5px; padding:8px 10px; background:var(--nav-dark); border-bottom-color:var(--nav-rim) }
+html body #app#app#app .ov.dxhall .dxt { background:none; border:1px solid transparent; gap:3px; color:var(--nav-light); min-height:68px; padding:4px 0 }
+html body #app#app#app .ov.dxhall .dxt b { font-size:15px; color:var(--nav-white) }
+html body #app#app#app .ov.dxhall .dxt small { font-size:12px; color:var(--nav-light); letter-spacing:0 }
+html body #app#app#app .ov.dxhall .dxt.on { background:var(--nav-deep); border-color:hsl(174,40%,48%); color:var(--nav-sea); box-shadow:inset 0 -2px var(--nav-sea) }
+html body #app#app#app .ov.dxhall .dxt.on :is(b,small) { color:var(--nav-sea) }
+html body #app#app#app .dxpane :is(.dexhd,.nmhd) { display:flex; gap:5px; align-items:center; color:var(--nav-light); margin:0 0 10px; white-space:nowrap; font-size:14px }
+html body #app#app#app .dxpane :is(.dexhd,.nmhd) b { color:var(--nav-gilt); font-size:21px }
+html body #app#app#app .dxpane :is(.dexhd,.nmhd) small { margin:0 0 0 5px; padding-left:10px; border-left:1px solid var(--nav-rim); color:var(--nav-light); white-space:normal; font-size:13px; line-height:1.45; word-break:keep-all }
+html body #app#app#app .dxfilter { margin:0 0 10px }
+html body #app#app#app .dxcho,html body #app#app#app .dxstage { display:flex; gap:6px; margin:6px 0 0 }
+html body #app#app#app .dxcho select,html body #app#app#app .dxstage button { flex:1; min-width:0; min-height:42px; font-size:14px; padding:0 6px; border:1px solid var(--nav-rim); border-radius:8px; background:var(--nav-card); color:var(--nav-white); color-scheme:dark }
+html body #app#app#app .dxcho option { background:var(--nav-dark) }
+html body #app#app#app .dxcho select:has(option:checked:not([value=""])),html body #app#app#app .dxstage [aria-pressed="true"] { background:var(--nav-deep); color:var(--nav-sea); border-color:var(--nav-sea) }
+html body #app#app#app .dxpane .dexg,html body #app#app#app .dxpane .trxl { gap:7px; overflow-anchor:none }
+html body #app#app#app .dxpane .dexc,html body #app#app#app .dxpane .trx button { background:var(--nav-card); border:1px solid var(--nav-rim); border-radius:10px; color:var(--nav-light); align-content:center; gap:4px; min-width:0; width:100% }
+html body #app#app#app .dxpane .dexc.on,html body #app#app#app .dxpane .trx.on button { background:linear-gradient(150deg,hsl(38,32%,24%),hsl(228,27%,16%) 90%); border-color:hsl(39,42%,50%) }
+html body #app#app#app .dxpane .dexc .dexi { border-radius:50%; background:radial-gradient(hsl(221,20%,37%),hsl(222,26%,25%) 65%,transparent 69%); color:var(--nav-light) }
+html body #app#app#app .dxp-mon .dexc.no { min-height:92px }
+html body #app#app#app .dxp-mon .dexc.no .dexi canvas { filter:brightness(0) opacity(.76) }
+html body #app#app#app .ov.dxhall .dxp-wi :is(.wifind,.wbbox) { background:var(--nav-dark); border-color:var(--nav-rim) }
+html body #app#app#app .ov.dxhall .wifind :is(input,select,button) { border-radius:8px; color:var(--nav-white); background:var(--nav-card); border-color:var(--nav-rim); color-scheme:dark }
+html body #app#app#app .ov.dxhall .wifind input { background:var(--nav-night) }
+html body #app#app#app .ov.dxhall .wifind input::placeholder { color:var(--nav-light); opacity:1 }
+html body #app#app#app .ov.dxhall .wifind option { background:var(--nav-dark) }
+html body #app#app#app .ov.dxhall .wifind :is([data-wireset],[aria-pressed=true],select:has(option:checked:not([value=""]))) { background:var(--nav-deep); color:var(--nav-sea); border-color:hsl(180,33%,45%) }
+html body #app#app#app .ov.dxhall .wifind [aria-pressed=false] { color:var(--nav-gilt) }
+html body #app#app#app .ov.dxhall .wiclass .wicard.st-none { background:var(--nav-card); border-color:var(--nav-rim) }
+html body #app#app#app .ov.dxhall .wiclass .wicard.st-none small { color:var(--nav-light) }
+html body #app#app#app .ov.dxhall .wiclass .wicard.wican .wist { color:var(--nav-gilt) }
+html body #app#app#app .ov.dxhall .wiclass .wist { font-size:12px }
+html body #app#app#app .dxp-mon .dexc.no .dexi b { font-size:21px; color:var(--nav-light) }
+html body #app#app#app .dxpane :is(.dexc,.trx) b { color:var(--nav-light); font-size:14px; line-height:1.3; white-space:normal; overflow-wrap:anywhere }
+html body #app#app#app .dxpane :is(.dexc,.trx).on b { color:var(--nav-gilt) }
+html body #app#app#app .dxpane :is(.dexc,.trx) small,html body #app#app#app .dxpane .dexmore { color:var(--nav-light); font-size:12px; line-height:1.35; overflow-wrap:anywhere; white-space:normal }
+html body #app#app#app .dxpane .dexc[aria-expanded=true],html body #app#app#app .dxpane .trx button[aria-expanded=true] { border-color:var(--nav-sea); background:var(--nav-deep); box-shadow:inset 0 -2px var(--nav-sea) }
+html body #app#app#app .ov.dxhall .dxpane .dexsel { position:static; grid-column:1/-1; margin:0; padding:12px; gap:4px; border-color:hsl(180,31%,40%); border-left:3px solid var(--nav-sea); background:var(--nav-deep); text-align:left; word-break:keep-all; overflow-wrap:anywhere }
+html body #app#app#app .dxpane .dexsel b { color:var(--nav-sea); font-size:16px }
+html body #app#app#app .dxpane .dexsel small { color:var(--nav-light); font-size:13px }
+html body #app#app#app .dxpane .dexsel p { color:var(--nav-white); font-size:14px; line-height:1.5; margin:2px 0 4px }
+html body #app#app#app .dxpane .trx { display:block; padding:0; background:none; border-radius:10px }
+html body #app#app#app .dxpane .trx button { height:100%; display:grid; justify-items:center; padding:8px 2px }
+html body #app#app#app .dxpane .trx button span { display:flex; gap:4px }
+html body #app#app#app .dxpane .dxpeace { display:grid; justify-items:center; text-align:center; padding:12% 0; color:var(--nav-gilt); background:radial-gradient(ellipse,hsl(219,29%,21%),transparent 70%) }
+html body #app#app#app .dxpeace i { padding:22px; border-radius:50%; border:1px solid var(--nav-rim); box-shadow:0 0 0 6px var(--nav-dark),0 0 0 7px var(--nav-rim); margin:10px 0 24px }
+html body #app#app#app .dxpeace p { margin-top:4px; color:var(--nav-light) }
+html body #app#app#app :is(.quickways,.findgroup,.dxpane,.dxtab,.sh) button:focus-visible { outline:2px solid var(--nav-gilt); outline-offset:-3px }
+@media (max-width:360px) {
+  html body #app#app#app #s-game #bot.dock .twt .twtb { width:max-content; font-size:10px; padding-inline:2px; max-width:calc(100% + 4px) }
+  html body #app#app#app .ov:is(.menu,.twork,.dxhall,.findmenu) .sheet > .sh { padding:0 9px; gap:5px }
+  html body #app#app#app .ov:is(.menu,.twork,.dxhall,.findmenu) .sh h3 { font-size:17px }
+  html body #app#app#app .ov .sh .findgo { padding:0 8px; font-size:13px }
+  html body #app#app#app .findgroup button { padding:6px; gap:6px }
+  html body #app#app#app .findgroup i { width:24px; height:24px; background:none }
+  html body #app#app#app .dxcho select { font-size:13px; padding:0 2px }
+  html body #app#app#app .dxpane .trx small { font-size:11.5px }
+  html body #app#app#app .quickways button { gap:4px; padding:0 3px; font-size:14px }
+}
+@media (min-width:620px) {
+  html body #app#app#app .findgroup > div,html body #app#app#app .dxpane .trxl { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  html body #app#app#app .dxpane .dexg { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  html body #app#app#app .dxfilter { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  html body #app#app#app .dxcho,html body #app#app#app .dxfilter .findcount { margin:0 }
+}
+@media (max-height:510px) {
+  html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.twork) .sheet > .sh { min-height:44px; height:44px }
+  html body #app#app#app .ov.dxhall .dxt { min-height:42px; grid-template-columns:auto auto; align-items:center; justify-content:center; gap:5px }
+  html body #app#app#app .ov.dxhall .dxt i { display:none }
+  html body #app#app#app .ov.dxhall .sheet > .dxtab { padding:3px 6px }
+}

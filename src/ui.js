@@ -1212,25 +1212,30 @@ DS.openTownWork = function (parent) {
     html += row('church', 'church', '교회', '치료, 합일, 초월', bd.church);
     if (DS.openBlades) html += row('blades', 'tw_grave', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     if (DS.skillHall) html += row('skills', 'sk_attack', '기술 구경', '연습 결투');
-    html += '</div><h4 class="twh">가문 일</h4><div class="twgrid">';
+    html += '</div><h4 class="twh">가문과 기록 · 도전</h4><div class="twgrid">';
     if (lgOn && lgOn()) html += row('wed', 'tw_rings', '혼인과 이별', '맹주의 혼인');
     if (DS.ltTownRows) html += DS.ltTownRows(row, s);      // 2.16.0 lt: 주간 도전 · 가문 박물관 (weekly.js · museum.js)
     html += '</div>';
     if (cf) html += lgBuyRow(cf);
     return html;
   }, 'twork');
+  DS.menuFindButton(o);
   o.addEventListener('click', function (e) {
     if (lgCoffinClick && lgCoffinClick(e, o)) return;
     var b = e.target.closest('[data-tw]'); if (!b) return;
-    if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
-    var k = b.dataset.tw; A('tap');
-    if (k === 'skills') { DS.skillHall(); return; }
-    if (k === 'wed') { wedSheet(o); return; }      // 2.6.0: 혼인은 어디서 열어도 같은 창 하나
-    if (DS.ltTownClick && DS.ltTownClick(k, o)) return;      // 2.16.0 lt
-    DS.openShop(k, { tw: 1 });
+    DS.townVisit(b.dataset.tw, o);
   });
   o.onclose = function () { if (parent && parent.isConnected && parent.draw) parent.draw(); };
   return o;
+};
+// 메뉴 찾기에서도 마을 일과 같은 문을 쓴다. 전투 중에는 들어갈 수 없다.
+DS.townVisit = function (k, o) {
+  if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
+  A('tap');
+  if (k === 'skills') { DS.skillHall(); return; }
+  if (k === 'wed') { wedSheet(o); return; }
+  if (DS.ltTownClick && DS.ltTownClick(k, o)) return;
+  DS.openShop(k, { tw: 1 });
 };
 DS.openShop = function (kind, opt) {
   if (kind === 'house') { var hs = LORE().npc ? LORE().npc(G.zone.id, 'house', G.save) : ''; story([hs || '밤마다 북쪽 하늘이 어스름해요. 조심해서 다니세요.'], null, '집주인'); return; }
@@ -1300,17 +1305,20 @@ function dexWhere(x) {
   return x.found ? x.scn + '번 ' + (x.boss || (sc ? sc.name : '')) : zn + '의 보스';
 }
 DS.openDex = function () {
-  var pick = '';
+  var rows, detail;
   var o = U.sheet('전설 도감', function () {      // 2.26.0: U.sheet 로 (도감소가 이 창의 속을 제 창 안에 그린다)
-    var s = G.save, dex = DS.legDex(s), n = dex.filter(function (x) { return x.found; }).length, sel = dex.filter(function (x) { return x.id === pick; })[0];
+    var s = G.save, dex = rows = DS.legDex(s), n = dex.filter(function (x) { return x.found; }).length;
     var html = '<p class="dexhd"><b class="num">' + n + '</b> / ' + dex.length + ' <small>그림자는 아직 못 찾은 전설이다. 누르면 나오는 곳이 보인다.</small></p>';
-    html += '<div class="dexsel' + (sel ? (sel.found ? ' on' : ' no') : '') + '" aria-live="polite">' + (sel ? '<b>' + esc(sel.found ? sel.name : '???') + '</b><small>' + esc(dexWhere(sel)) + (sel.found === 1 ? ' · 지금은 없다' : '') + '</small><p>' + esc(sel.found ? sel.lore : '아직 찾지 못했다.') + '</p>' : '<small>칸을 누르면 여기에 뜬다.</small>') + '</div><div class="dexg">';
+    detail = function (sel) {
+      return '<div class="dexsel' + (sel.found ? ' on' : ' no') + '" role="status">' + '<b>' + esc(sel.found ? sel.name : '???') + '</b><small>' + esc(dexWhere(sel)) + (sel.found === 1 ? ' · 지금은 없다' : '') + '</small><p>' + esc(sel.found ? sel.lore : '아직 찾지 못했다.') + '</p></div>';
+    };
+    html += '<div class="dexg">';
     dex.forEach(function (x) {
-      html += '<button class="dexc' + (x.found ? ' on' : ' no') + (x.found === 1 ? ' had' : '') + (x.id === pick ? ' cur' : '') + '" data-dex="' + esc(x.id) + '" aria-label="' + esc(x.found ? x.name : '아직 못 찾은 전설, ' + dexWhere(x)) + '"><span class="dexi">' + (DS.iconHtml ? DS.iconHtml('gear', x.id, { size: 36 }) : '') + '</span><b>' + esc(x.found ? x.name : '???') + '</b><small>' + esc(dexWhere(x)) + '</small></button>';
+      html += '<button class="dexc' + (x.found ? ' on' : ' no') + (x.found === 1 ? ' had' : '') + '" data-dex="' + esc(x.id) + '" aria-label="' + esc(x.found ? x.name : '아직 못 찾은 전설, ' + dexWhere(x)) + '"><span class="dexi">' + (DS.iconHtml ? DS.iconHtml('gear', x.id, { size: 36 }) : '') + '</span><b>' + esc(x.found ? x.name : '???') + '</b><small>' + esc(dexWhere(x)) + '</small></button>';
     });
     return html + '</div>';
   }, 'sub dex');
-  o.addEventListener('click', function (e) { var b = e.target.closest('[data-dex]'); if (!b) return; A('tap'); pick = b.dataset.dex; var sb = $('.sb', o), top = sb ? sb.scrollTop : 0; o.draw(); if (sb) sb.scrollTop = top; });
+  DS.dexBrowse(o, 'leg', rows, detail);
   return o;
 };
 function rewardText(s) {
@@ -2275,7 +2283,7 @@ function barList(s) {
 }
 // 부대 탭 = 출전 줄(2.2.8 — 맹주 + 가주 둘 · 바꾸기) → 가문 격자 (가주 · 가문원이 칸 안에, 출전 띠) → 막사 목록 → 한 줄 요약 → 아래 단추 줄(가계도 · 마을 일 · 수배)
 function tabParty() {
-  var s = G.save, html = '', emp = DS.bnEmpty ? DS.bnEmpty(s) : [];
+  var s = G.save, html = DS.menuShortcuts(), emp = DS.bnEmpty ? DS.bnEmpty(s) : [];
   html += partyMeta(s, 1);      // 맺음 직후: 「다음 세대의 장」 단추
   if (emp.length) html += '<p class="lock vacl">빈 가문 ' + emp.length + '곳은 싸우지 않는다. 가문을 눌러 채운다 (영웅관 · 맹주의 아이)</p>';
   html += sortieBar(s, 'party');      // 2.2.8: 출전 셋 · 바꾸기
@@ -3038,6 +3046,7 @@ DS.openMenu = function (tab) {
     if (box) DS.lootUI.bind(box, function () { if (ov.isConnected) ov.draw(); });
     if (cur === 'map' && DS.miniPaint) DS.miniPaint(body);      // 2.14.0: 「이 들판」 큰 지도 (minimap.js)
   });
+  DS.menuFindButton(o);
   // r12: 창 아래 줄 — 막사에서 고른 사람이 있으면 붉은 「n명 내보내기」, 가방에서 고른 장비가 있으면 붉은 「n점 판매」
   o.foot = function () {
     if (cur === 'party') { var em = DS.bnEmpty ? DS.bnEmpty(G.save).length : 0, why = DS.recruitWhy ? DS.recruitWhy(G.save) : ''; return '<button class="btn' + (em && !why ? ' gold' : '') + '" data-gohall="1">영웅관' + (em ? ' <small>빈 가문 ' + em + '</small>' : '') + '</button>'; }      // 2.2.0: 막사 입구 자리에 영웅관
@@ -3093,6 +3102,7 @@ DS.openMenu = function (tab) {
       s.opt[k] = !s.opt[k]; var a = {}; a[k] = s.opt[k]; DS.Audio.set(a); A('tap'); U.persist(); o.draw();
     }
   });
+  return o;
 };
 
 // ───────── r4 가문 (lineage_ui): 가계도·연대기·혼인·출생·후계 의식·슬픔·관 ─────────

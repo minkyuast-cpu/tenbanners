@@ -1,4 +1,4 @@
-// 3.1.0 「3판 맞이」: 첫 화면 연출 · 이어하기 카드 · 3판 맞이 · 맞이 선물 · 마을의 아래 판(가게 다섯 칸 + 출전) · 전투 화면(남은 적 · 위험 · 기술 단추)
+// 3.1.0 「3판 맞이」: 첫 화면 연출 · 이어하기 카드 · 3판 맞이 · 맞이 선물 · 마을의 아래 판(마을 여섯 칸 + 출전) · 전투 화면(남은 적 · 위험 · 기술 단추)
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_ux310.js
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
@@ -32,7 +32,7 @@ module.exports = async function (page, shot, L) {
       minW: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().width; })), minH: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().height; })),
       sk: sk ? getComputedStyle(sk).display : 'none', go: !go.hidden, goT: go.textContent, goW: Math.round(r.width), goH: Math.round(r.height), txt: b.innerText, sw: document.documentElement.scrollWidth, vw: innerWidth, dockH: Math.round(b.getBoundingClientRect().height) }; });
   await shot('town_dock');
-  A(c.town && c.n === 5 && c.names === '대장간,영웅관,잡화점,교회,마을 일' && c.sk === 'none', 'town: the bottom row is five shop tiles instead of skills ' + JSON.stringify({ n: c.n, names: c.names, sk: c.sk }));
+  A(c.town && c.n === 6 && c.names === '대장간,영웅관,잡화점,교회,도감소,마을 일' && c.sk === 'none', 'town: the bottom row is six town tiles instead of skills ' + JSON.stringify({ n: c.n, names: c.names, sk: c.sk }));
   A(/모집권 7/.test(c.badges) && /약초 없음/.test(c.badges), 'the tiles carry what to do now (tickets, no herbs): ' + c.badges);
   A(c.minW >= 56 && c.minH >= 44 && c.sw <= c.vw, 'tiles are easy to press (' + Math.round(c.minW) + '×' + Math.round(c.minH) + '), no sideways scroll');
   A(c.go && /출전/.test(c.goT) && /14\./.test(c.goT) && c.goW >= 60 && c.goH >= 44 && !bad(c.txt), 'the gold 「출전」 button names the next scenario: ' + c.goT.replace(/\s+/g, ' '));
@@ -114,7 +114,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(1500); await L.closeAll(page); await sleep(900);
   c = await ev(() => { var b = document.querySelector('#bot'), tw = [].slice.call(document.querySelectorAll('#acts .arow.tw .twt')), go = document.querySelector('#bGo'), r = go.getBoundingClientRect(); return { town: b.classList.contains('town'), n: tw.length, minW: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().width; })), minH: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().height; })), go: !go.hidden, goIn: r.right <= innerWidth && r.bottom <= innerHeight, sw: document.documentElement.scrollWidth, vw: innerWidth, sh: document.documentElement.scrollHeight, vh: innerHeight }; });
   await shot('town_dock_land');
-  A(c.town && c.n === 5 && c.minW >= 56 && c.minH >= 40 && c.go && c.goIn && c.sw <= c.vw, 'landscape town dock: five tiles and 「출전」 fit ' + JSON.stringify(c));
+  A(c.town && c.n === 6 && c.minW >= 56 && c.minH >= 40 && c.go && c.goIn && c.sw <= c.vw, 'landscape town dock: six tiles and 「출전」 fit ' + JSON.stringify(c));
   await ev(() => { var s = DS.G.save; s.gotMail = (s.gotMail || []).filter(function (x) { return x !== 'v3open'; }); s.pmail = [{ id: 'v3open', t: '', b: '', tk: 30, ltk: 3 }]; DS.Save.setMeta({ seenVer: '3.0.0', w3: 0, w4: 1 }); DS.ui.persist(); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleShow(); }); await sleep(500);
   await page.click('#btnCont'); await sleep(400); await page.mouse.click(420, 120); await sleep(300);
   c = await ev(() => { var w = document.querySelector('.ov .w3'); if (!w) return null; var b = w.querySelector('[data-w3go="1"]').getBoundingClientRect(); return { fit: w.scrollHeight <= w.clientHeight + 1, gift: !!w.querySelector('.w3-gift'), btnIn: b.bottom <= innerHeight && b.top >= 0, sw: document.documentElement.scrollWidth, vw: innerWidth }; });

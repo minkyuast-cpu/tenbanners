@@ -1105,13 +1105,25 @@ DS.trioOpen = function (parent) {
 };
 DS.trioDex = function () {
   var sh = U().sheet; if (!sh) return null;
-  return sh(TT.dex, function () {
-    var s = G().save, keys = DS.trioKeys(), n = 0, cur = DS.trioOfSave(s);
-    var rows = keys.map(function (k) {
-      var seen = DS.trioSeen(s, k), e = DS.trioEntry(k), cs = k.split('+'); if (seen) n++;
-      return '<li class="trx' + (seen ? ' on' : '') + (cur && cur.key === k ? ' cur' : '') + '"><span class="trd">' + cs.map(function (c) { return '<u style="background:' + (seen ? PAL[c][0] : '#3a3f52') + '"></u>'; }).join('') + '</span><b>' + esc(seen ? e.name : '???') + '</b><small>' + esc(cs.map(DS.trioClsName).join(' · ')) + '</small></li>';
+  var s = G().save, keys = DS.trioKeys(), cur = DS.trioOfSave(s);
+  var o = sh(TT.dex, function () {
+    var n = 0, rows = keys.map(function (k) {
+      var seen = DS.trioSeen(s, k), cs = k.split('+'); if (seen) n++;
+      return '<li class="trx' + (seen ? ' on' : '') + (cur && cur.key === k ? ' cur' : '') + '"><button data-combo="' + k + '"><span aria-hidden="true">' +
+        cs.map(function (c) { return DS.houseCrest(c, 19); }).join('') + '</span><b>' + esc(seen ? DS.trioEntry(k).name : '???') + '</b><small>' + esc(cs.map(DS.trioClsName).join(' · ')) + '</small></button></li>';
     });
-    return '<p class="dexhd"><b class="num">' + n + '</b> / ' + keys.length + ' <small>함께 나가 본 셋이 남아요. ???는 아직 함께 나가 보지 않은 셋이에요.</small></p><ul class="trxl">' + rows.join('') + '</ul>';
+    return '<p class="dexhd"><b class="num">' + n + '</b> / ' + keys.length + ' <small>병과를 둘까지 고를 수 있어요. 함께 출전한 셋은 단계별 기술도 볼 수 있어요.</small></p><ul class="trxl">' + rows.join('') + '</ul>';
   }, 'sub trio');
+  DS.dexBrowse(o, 'trio', keys, function (k, st) {
+    var cs = k.split('+').map(DS.trioClsName).join(' · ');
+    if (!DS.trioSeen(s, k)) return '<li class="dexsel no" role="status"><b>' + esc(cs) + '</b><p>이 세 병과를 함께 내보내면 삼합의 이름과 기술이 여기에 남아요.</p></li>';
+    st = st || (cur && cur.key === k ? cur.st : 1);
+    var t = DS.trioInfo(k, st), plain = DS.trioPlain(k, st);
+    return '<li class="dexsel on"><b>' + esc(t.title) + '</b><small>' + esc(cs) + '</small><div class="dxstage">' +
+      [1,2,3,4].map(function (i) { return '<button data-stage="' + i + '" aria-pressed="' + (i === st) + '">' + i + '단계</button>'; }).join('') +
+      '</div><div role="status"><small>평균 ' + [1,4,7,10][st - 1] + '단부터</small><p>' + esc(t.pas.join(' · ')) + '</p><b>' + esc(t.name) + '</b><p>' +
+      esc(plain.fin.concat(plain.ride.filter(function (r) { return r.on; }).map(function (r) { return r.txt; })).join(' ')) + '</p></div></li>';
+  });
+  return o;
 };
 })();

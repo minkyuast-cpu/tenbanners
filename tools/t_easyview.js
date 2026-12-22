@@ -40,5 +40,5 @@ module.exports=async function(page,shot,L) {
   await tap('bPause');await tap('bWide');await tap('bHunt');
   A(await ev(function(){return !DS.G.sim.hunt&&document.querySelector('#bWide').hidden&&document.querySelector('.arow.sk').offsetHeight>0;}),'manual mode');
   await ev(function(){DS.ui.closeAll();DS.enterZone('haemil');});await L.sleep(700);await shot('town');
-  A(await page.locator('.arow.tw .twt').count()===5,'all shops');
+  A(await page.locator('.arow.tw .twt').count()===6,'all shops and the book');
 };

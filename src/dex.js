@@ -7,14 +7,18 @@ var DS = globalThis.DS = globalThis.DS || {};
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 DS.dexOpen = function () {
   var U = DS.ui, G = DS.G; if (!U || !U.sheet || !G || !G.save || !DS.dexList) return null;
-  var pick = '';
+  var rows, detail;
   var o = U.sheet('몬스터 도감', function () {
-    var s = G.save, list = DS.dexList(s), c = DS.dexCount(s), K = DS.PLAY.dex.know, sel = list.filter(function (x) { return x.type === pick; })[0];
+    var s = G.save, list = rows = DS.dexList(s), c = DS.dexCount(s), K = DS.PLAY.dex.know;
     var html = '<p class="dexhd"><b class="num">' + c.n + '</b> / ' + c.of + ' <small>처음 잡으면 골드를 받는다. ' + K + '마리를 잡으면 약점이 적힌다. 한 지역의 몬스터를 모두 만나면 소모품을 받는다.</small></p>' + (DS.nemDexRow ? DS.nemDexRow(s) : '');      // 2.16.0: 숙적 목록으로 가는 줄
-    html += '<div class="dexsel' + (sel ? (sel.n ? ' on' : ' no') : '') + '" aria-live="polite">' + (sel
-      ? '<b>' + esc(sel.n ? sel.name : '???') + '</b><small>' + (sel.n ? '잡은 수 ' + sel.n.toLocaleString() + '마리' : '아직 만나지 못했다') + (sel.zone && DS.ZONES[sel.zone] ? ' · ' + esc(DS.ZONES[sel.zone].name) : '') + '</small>' +
-        '<p>' + esc(sel.n ? sel.info : '이 지역 어딘가에 있다.') + (sel.n ? (sel.weak ? ' 약점: ' + esc(sel.weak) + '.' : ' ' + (K - sel.n) + '마리를 더 잡으면 약점이 적힌다.') : '') + '</p>'
-      : '<small>칸을 누르면 여기에 뜬다.</small>') + '</div>';
+    list.forEach(function (x) {
+      x.places = Object.keys(DS.ZONES).filter(function (k) { return (DS.ZONES[k].mobs || []).indexOf(x.type) >= 0; });
+    });
+    detail = function (sel) {
+      return '<div class="dexsel' + (sel.n ? ' on' : ' no') + '" role="status">' + '<b>' + esc(sel.n ? sel.name : '???') + '</b><small>' + (sel.n ? '잡은 수 ' + sel.n.toLocaleString() + '마리' : '아직 만나지 못했다') + '</small>' +
+        (sel.places.length ? '<p>나오는 곳 · ' + esc(sel.places.map(function (k) { return DS.ZONES[k].name; }).join(', ')) + '</p>' : '') +
+        '<p>' + esc(sel.n ? sel.info : '처음 잡으면 이름이 남고 골드를 받는다.') + (sel.n ? (sel.weak ? ' 약점: ' + esc(sel.weak) + '.' : ' ' + (K - sel.n) + '마리를 더 잡으면 약점이 적힌다.') : '') + '</p></div>';
+    };
     var zones = [], by = {};
     list.forEach(function (x) { var z = x.zone || '_'; if (!by[z]) { by[z] = []; zones.push(z); } by[z].push(x); });
     zones.forEach(function (z) {
@@ -23,17 +27,14 @@ DS.dexOpen = function () {
       html += '<h4 class="fam">' + esc(z === '_' ? '그 밖의 곳' : DS.ZONES[z].name) + ' <i class="own">' + (n >= all.length ? '다 만났다' : here + ' / ' + l.length) + '</i></h4>' +
         (more > 0 && n < all.length ? '<p class="dexmore">이 지역에는 앞 지역 칸에 있는 종류도 ' + more + '가지 나온다. 모두 합쳐 ' + n + ' / ' + all.length + '</p>' : '') + '<div class="dexg">';
       l.forEach(function (x) {
-        html += '<button class="dexc' + (x.n ? ' on' : ' no') + (x.type === pick ? ' cur' : '') + '" data-mdx="' + esc(x.type) + '" aria-label="' + esc(x.n ? x.name + ', ' + x.n + '마리' : '아직 만나지 못한 몬스터') + '">' +
-          '<span class="dexi">' + (x.n && x.sprite && DS.SPR && DS.SPR[x.sprite] ? U.sprTag(x.sprite, '', 2) : '<b aria-hidden="true">?</b>') + '</span><b>' + esc(x.n ? x.name : '???') + '</b><small>' + (x.n ? x.n.toLocaleString() + '마리' + (x.weak ? ' · 약점' : '') : '') + '</small></button>';
+        html += '<button class="dexc' + (x.n ? ' on' : ' no') + '" data-mdx="' + esc(x.type) + '" aria-label="' + esc(x.n ? x.name + ', ' + x.n + '마리' : '아직 만나지 못한 몬스터') + '">' +
+          '<span class="dexi">' + (x.sprite && DS.SPR && DS.SPR[x.sprite] ? U.sprTag(x.sprite, '', 2) : '<b aria-hidden="true">?</b>') + '</span><b>' + esc(x.n ? x.name : '???') + '</b><small>' + (x.n ? x.n.toLocaleString() + '마리' + (x.weak ? ' · 약점' : '') : '') + '</small></button>';
       });
       html += '</div>';
     });
     return html;
   }, 'sub dex mdex');
-  o.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-mdx]'); if (!b) return;
-    if (U.A) U.A('tap'); pick = b.dataset.mdx; var sb = U.$('.sb', o), top = sb ? sb.scrollTop : 0; o.draw(); if (sb) sb.scrollTop = top;
-  });
+  DS.dexBrowse(o, 'mon', rows, detail);
   return o;
 };
 // 낮은 레벨 도전 보상 (play.js DS.dareInfo): 입구 창의 몸판 끝에 한 줄 — 출전을 바꿔 몸판이 다시 그려지면 다시 붙인다

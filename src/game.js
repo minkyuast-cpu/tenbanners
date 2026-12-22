@@ -59,6 +59,13 @@ function toastLift(t) {
       if (me.width && me.right > r.left - 4 && me.left < r.right + 4 && r.top < top) { top = r.top; var nm = $('.trn', ring), nr = nm && nm.textContent ? nm.getBoundingClientRect() : null; if (nr && nr.height && nr.top < top) top = nr.top; } }      // 2.15.1: 고리 위 이름표도 덮지 않는다
     if (top < 1e9) b = Math.round(hr.bottom - top + 8) + 'px';
   }
+  // 큰 메뉴의 제목과 찾기 단추가 가려지지 않도록, 알림을 닫기 바로 위에 띄운다.
+  if (t.classList.contains('over')) {
+    var ovs = $$('.ov:not(.ghost)', root()), front = ovs[ovs.length - 1];
+    if (front && front.matches('.menu,.dxhall,.findmenu,.twork')) {
+      t.style.top = 'auto'; b = 'calc(76px + env(safe-area-inset-bottom, 0px))';
+    }
+  }
   t.style.bottom = b;
 }
 // 창 위의 토스트는 게임 화면이면 위 초상 줄(#chips · 위 막대) 바로 아래에 (맨 위에 붙으면 초상을 가렸다)
@@ -1503,7 +1510,7 @@ function skFresh(me) {
   return nw;
 }
 DS.nextSkill = nextSkill;
-// 3.1.0 마을의 아래 판: 싸울 일이 없는 마을에서는 기술 대신 가게 다섯 칸과 금빛 「출전」 단추. 높이는 그대로 (지도가 튀지 않는다)
+// 3.1.0 마을의 아래 판: 싸울 일이 없는 마을에서는 기술 대신 가게와 도감소 여섯 칸과 금빛 「출전」 단추. 높이는 그대로 (지도가 튀지 않는다)
 function skAria(S, u) { var cd = G.sim && u && G.sim.skCd ? G.sim.skCd(u, S) : S.cd || 0; return S.name + ', 마나 ' + DS.skMp(S) + (cd ? ', 재사용 ' + (Math.round(cd * 10) / 10) + '초' : ''); }      // 3.2.0: 기술 값은 마나와 재사용 시간
 function townDock() { return !!(G.zone && G.zone.town && !G.scn && !G.stand && !G.ending); }
 DS.townDock = townDock;
@@ -1516,16 +1523,16 @@ function townBadges(s) {
   return { merc: sp ? '모집권 ' + sp : '', church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', more: bl === 1 ? '칼무덤' : '' };
 }
 DS.townBadges = townBadges;
-var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['more', 'house', '마을 일']];
+var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
 function townRow() {
-  var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="가게 바로 가기"></div>');
+  var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="마을 바로 가기"></div>');
   TOWN_TILES.forEach(function (t) {
     var b = h('<button class="twt' + (bd[t[0]] ? ' hot' : '') + '" data-twd="' + t[0] + '" aria-label="' + esc(t[2] + (bd[t[0]] ? ', ' + bd[t[0]] : '')) + '"><span class="sock">' + icon(t[1], 22) + '</span><b>' + esc(t[2]) + '</b>' + (bd[t[0]] ? '<em class="twtb">' + esc(bd[t[0]]) + '</em>' : '') + '</button>');
     b.addEventListener('click', function () {
       DS.Audio.unlock();
       if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
       A('tap'); cancelAim();
-      if (t[0] === 'more') DS.openTownWork(); else { DS.openShop(t[0]); if (t[0] === 'merc' && !G.mercSeen) { G.mercSeen = true; updateQuest(); } }
+      if (t[0] === 'dxh') DS.dexHallOpen(); else if (t[0] === 'more') DS.openTownWork(); else { DS.openShop(t[0]); if (t[0] === 'merc' && !G.mercSeen) { G.mercSeen = true; updateQuest(); } }
     });
     b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     row.appendChild(b);
