@@ -9475,6 +9475,100 @@ html body #app#app#app .rl-copy [hidden] { display:none }
 .skill-room .sr-ride button[aria-pressed=true] { color:#102632; background:#89efd6; border-color:#beffef }
 .skill-room .sr-ride small { display:block; margin-top:4px; font-size:12px; color:#aecbd4 }
 @media(orientation:landscape) and (max-height:520px) { .skill-room>.sr-ride { grid-column:1/-1 } }
+
+/* 위인 찾기와 나란히 보기. 작은 화면에서도 그림과 조작을 함께 둔다. */
+.skill-room header [data-sr=find] {margin-left:auto;width:auto;padding:0 14px;font-size:14px;min-height:44px;background:#243655;border:1px solid #62789b;color:#ffdc94}
+.skill-room .sg-open {width:100%;min-height:44px;color:#ffdfa4;background:#302a27;border:1px solid #916f45;margin:3px 0 7px}
+.winav [data-wiboth] {color:#ffe1a3;background:#382e22;border-color:#967546}
+.winav:has([data-wiboth]) button {min-height:44px;padding-inline:5px;font-size:clamp(12px,3.5vw,14px)}
+html body #app#app .ov.skill-hall.sg-layer {z-index:110;background:#060e1c}
+html body #app#app .ov.skill-hall.sg-stage {z-index:111}
+html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;display:flex;overflow:hidden;border-radius:0;background:#0b1424}
+.sg-book,.sg-pair {display:flex;flex-direction:column;flex:1;width:100%;min-height:0;box-sizing:border-box;padding:max(5px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at top left,#303756,transparent 65%),#091425;color:#f5f7ff;overflow:auto;overscroll-behavior:contain;font:500 14px/1.35 var(--f-ui)}
+.sg-layer [hidden] {display:none!important}
+.sg-layer header {display:flex;align-items:center;gap:10px;min-height:47px;flex:none;color:#ffe3aa}
+.sg-layer header b {font:700 19px var(--f-head)}
+.sg-layer button,.sg-layer input,.sg-layer select {font:700 14px var(--f-ui);border:1px solid #4e6382;min-width:0;min-height:44px;border-radius:9px;color:#edf4ff;background:#192a42;padding:5px 9px;box-sizing:border-box}
+.sg-layer button:focus-visible,.sg-layer input:focus,.sg-layer select:focus {outline:2px solid #ffe098;outline-offset:-2px}
+.sg-layer button:active {filter:brightness(1.28)}
+.sg-layer button[aria-pressed=true] {background:#ffe0a2;color:#292114;border-color:#ffedb8}
+.sg-layer header button {background:transparent;color:#d9e6fc;border:0;padding-left:2px;font-size:15px}
+.sg-query,.sg-filters,.sg-cohort,.sg-count,.sg-actions {display:flex;align-items:center;gap:6px;flex:none}
+.sg-query,.sg-filters,.sg-cohort {margin-top:6px}
+.sg-query input {flex:1;font-size:16px;font-weight:500;background:#081222;padding-inline:11px}
+.sg-query input::placeholder {color:#b7c6dd}
+.sg-filters select {flex:1;max-width:50%}
+.sg-cohort button,.sg-actions button {flex:1;white-space:nowrap;font-size:13px;padding:4px 1px}
+.sg-cohort {gap:4px}
+.sg-cohort button:nth-child(-n+2) {flex:.71}
+.sg-count {min-height:46px;color:#c6d5ed;font-size:13px}
+.sg-count output {margin-right:auto;white-space:nowrap;color:#ffdc98;font-weight:700}
+.sg-count button {padding-inline:6px;border:none;color:#ffe1a4;background:none}
+.sg-list {flex:1;min-height:98px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+.sg-person {display:flex;align-items:center;gap:4px;border-top:1px solid #364761;min-height:88px}
+.sg-person [data-person] {display:flex;text-align:left;gap:10px;align-items:center;flex:1;min-width:0;border:none;background:none;padding:9px 0;min-height:84px}
+.sg-person [data-person] i {flex:none;display:grid;place-items:center;width:48px;height:54px;border-radius:10px;border:1px solid #536282;background:radial-gradient(#3a4860,#0c172a)}
+.sg-person canvas {max-width:43px;max-height:49px;object-fit:contain}
+.sg-person span {flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.sg-person b {color:#fff3d6;font-size:16px}
+.sg-person strong,.sg-person em {display:block;font-weight:500}
+.sg-person small {font-size:12px;color:#c1d0e9}
+.sg-person em {font-style:normal;color:#8ce6d6;font-size:12px}
+.sg-person [data-pin] {color:#ffdc9f;min-width:52px}
+.sg-list.picking [data-pin] {display:none}
+.sg-list.picking [data-person]:disabled {opacity:.55}
+.sg-list.picking [data-person]:not(:disabled):after {content:"선택";color:#ffdc9f}
+.sg-empty {padding:25px 0;text-align:center}
+.sg-empty button {display:block;margin:15px auto}
+.sg-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:none}
+.sg-fields section {overflow:hidden;border:1px solid #817157;border-radius:11px;background:#101f35;--sg:#ffdc90}
+.sg-fields section+section {border-color:#41746f;--sg:#8ce6d6}
+.sg-fields section>div {display:flex;align-items:center;gap:8px;min-height:36px;padding:1px 9px;overflow-wrap:anywhere}
+.sg-fields b {color:var(--sg)}
+.sg-fields strong {font-size:15px}
+.sg-fields canvas {display:block;width:100%;height:clamp(116px,calc(50dvh - 135px),217px);background:#0d1c2e}
+.sg-fields small {display:block;color:var(--sg);text-align:center;padding:5px;font-size:13px}
+.sg-meter {height:4px;flex:none;margin:9px 0;background:#344760}
+.sg-meter i {display:block;width:100%;height:100%;background:linear-gradient(90deg,#ffcd73,#76e5d1);transform-origin:left}
+.sg-actions [data-hold] {background:#ffdd99;color:#241a12;border-color:#ffedb8}
+.sg-detail {flex:none;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;color:#dfebfc}
+.sg-detail p {margin:10px 0}
+.sg-detail b {color:#ffdc90;margin-right:5px}
+.sg-detail p+p b {color:#8ce6d6}
+@media(max-width:355px){
+  .sg-book,.sg-pair {padding-inline:8px}
+  .sg-cohort button,.sg-actions button,.sg-count {font-size:12px}
+  .skill-room header [data-sr=find] {padding-inline:9px}
+}
+@media(orientation:landscape) and (min-width:500px){
+  html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:960px}
+  .sg-book {display:grid;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:4px 12px}
+  .sg-book>* {grid-column:1}
+  .sg-book .sg-list {grid-area:1/2/6/3}
+  .sg-book .sg-count {align-self:start}
+  .sg-book .sg-count span {font-size:12px}
+  .sg-book .sg-cohort {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sg-book .sg-cohort button {grid-column:span 2;font-size:12px}
+  .sg-book .sg-cohort button:nth-child(n+4) {grid-column:span 3}
+  .sg-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sg-fields canvas {height:clamp(96px,calc(100dvh - 198px),270px)}
+  .sg-fields small {font-size:12px}
+  .sg-detail {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+}
+
+.sg-layer button:disabled {opacity:.65}
+.sg-layer header b {overflow-wrap:anywhere}
+.sg-actions [data-step] {color:#97ffeb;border-color:#4fa69c}
+@media(max-height:650px) and (orientation:portrait){
+  .sg-fields canvas {height:clamp(95px,calc(50dvh - 145px),180px)}
+  .sg-fields small {font-size:12px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:340px){
+  .sg-fields canvas {height:clamp(86px,calc(100dvh - 211px),129px)}
+  .sg-fields small {padding:3px}
+  .sg-fields section>div {font-size:13px;padding-inline:5px}
+  .sg-fields strong {font-size:13px}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -10672,10 +10766,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.25.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.25.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.25.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.25.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.25.1', date: '2026-12-22', tag: '새로', title: '둘이서 하나, 둘, 셋!',
+    lead: '“너 아까 언제 뛰어든 거야?” “종 울릴 때.” “나도 그때 뛰었는데?” 달마루가 종을 멈췄다. “그럼 이번엔 발밑을 봐. 넌 아직 말에서 안 내렸어.”',
+    items: [
+      ['새로', '첫 화면에서 「기술 구경과 결투」를 열고 「위인 찾기」를 눌러 보세요. 「극장」과 「우리 만화」를 누르면 각각 서른 명씩 모아 볼 수 있어요.'],
+      ['새로', '위인을 누르면 기본과 각성 기술이 함께 나가요. 「비교」로 한 사람을 고르고 다른 위인을 누르면 둘이 동시에 기술을 써요. 멈춘 뒤 0.1초씩 넘겨 볼 수도 있어요.'],
+      ['변경', '병과와 기본 효과를 함께 골라요. 이름, 초성, 기술로도 찾을 수 있어요. 도감에서도 「극장」이나 「우리 만화」로 찾고 두 위인의 기술을 나란히 볼 수 있어요.'],
+      ['안내', '기술 구경에선 모집권을 쓰지 않아요. 싸움이나 결투 기록도 남지 않아요. 결투 연습은 새벽 영웅 열 명으로 해요.']
+    ] },
   { ver: '5.25.0', date: '2026-12-22', tag: '새로', title: '극장에서 온 서른 명',
     lead: '배트맨과 슈퍼맨, 해리 포터, 슈렉, 우디와 버즈까지 서른 명이 왔습니다. 위인은 이제 290명, 병과마다 스물아홉 명입니다.',
     items: [
@@ -49287,7 +49389,7 @@ function renderTitle() {
     (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(tcName(s)) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
-    '<button id="btnSkillHall" class="dawn-door"><span aria-hidden="true">'+DS.dawnFace(DS.WI.narae,true)+DS.dawnFace(DS.WI.seongdol,true)+'</span><b>기술 구경과 결투</b><small>영웅 10명으로 연습하기</small></button>' +
+    '<button id="btnSkillHall" class="dawn-door"><span aria-hidden="true">'+DS.dawnFace(DS.WI.narae,true)+DS.dawnFace(DS.WI.seongdol,true)+'</span><b>기술 구경과 결투</b><small>위인 '+(DS.WI_DAWN_IDS.length+DS.WI_PARODY_IDS.length)+'명 · 결투 10명</small></button>' +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
     (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
@@ -76766,17 +76868,46 @@ function ridingOf(w) {
   var k = DS.SKILLS[DS.wiUlt(w.id,false)].ride;
   return k && DS.rideBook[k];
 }
+// 도감과 첫 화면에서 같은 기술을 찾는다. 이야기 속 단어와 실제 효과를 구별한다.
+DS.wiSkillTags = function (w, aw) {
+  var s = DS.SKILLS[DS.wiUlt(w.id,aw)], out = [];
+  function add(t) { if (t && out.indexOf(t)<0) out.push(t); }
+  if (s.ride) add(DS.rideBook[s.ride].name);
+  s.eff.forEach(function(e) {
+    if (e.t==='buff') add(({shd:'보호막',atk:'공격 강화',def:'방어 강화'})[e.s]);
+    else if (e.t==='status') add(({burn:'화상',mark:'표식',slow:'둔화',wet:'젖음'})[e.s]);
+    else if (e.t==='gauge') add(e.v>0?'게이지 회복':'게이지 감소');
+    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',taunt:'도발',blink:'순간 이동'})[e.t]);
+  });
+  if (s.dash) add('돌진');
+  if (s.back) add('후퇴');
+  return out;
+};
 function searchKey(r) {
   var w = r.w, sk = w.sk;
   var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
   var ride = ridingOf(w);
   if (ride) words.push('기병 전법 ' + ride.name);
-  if (canShow(r)) words.push(w.n, w.t, w.at);
+  if (canShow(r)) {
+    words.push(w.n, w.t, w.at);
+    if (DS.WI_SCR_IDS.indexOf(w.id)>=0) words.push('극장에서 온 위인');
+    if (DS.WI_KR_IDS.indexOf(w.id)>=0) words.push('우리 만화');
+    if (DS.WI_DAWN_IDS.indexOf(w.id)>=0) words.push('새벽 영웅');
+    words = words.concat(DS.wiSkillTags(w,false),DS.wiSkillTags(w,true));
+  }
   var key = words.map(compact).join('|');
   // 각성한 기술 이름에 본명이 들어 있는 때도 있다.
   if (!canShow(r)) key = key.split(compact(w.n)).join('|');
   return key + '|' + key.replace(/[가-힣]/g, function (ch) { return 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]; });
 }
+// 제목에서는 공개된 위인만, 플레이 중에는 이 저장에서 만난 위인까지. 기록을 고치는 wiSync는 부르지 않는다.
+DS.wiShelfRows = function () {
+  return DS.wiDex(G.running ? sv() : null).filter(canShow).map(function (r) {
+    r.key = searchKey(r);
+    r.tags = DS.wiSkillTags(r.w,false);
+    return r;
+  });
+};
 function cardHtml(r) {
   var w = r.w, met = r.st !== 'none', peek = !met && canShow(r);
   return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
@@ -76891,7 +77022,10 @@ DS.wiDexOpen = function (at) {
     current = r;
     var i = matches.indexOf(r);
     var nav = '<nav class="winav"><button data-wiback>◀ 목록</button>';
-    if (pin) nav += '<button data-wirepick>다른 위인 고르기</button>';
+    if (pin) {
+      if (canShow(pin) && canShow(r)) nav += '<button data-wiboth>나란히 보기</button>';
+      nav += '<button data-wirepick>다른 위인 고르기</button>';
+    }
     else nav += '<button data-wistep="-1"' + (i <= 0 ? ' disabled' : '') + '>이전</button><small>' + (i + 1) + '/' + matches.length + '</small><button data-wistep="1"' + (i + 1 >= matches.length ? ' disabled' : '') + '>다음</button>';
     // 목록을 잠시 떼어 두면 돌아올 때 170명의 초상을 다시 그리지 않아도 된다.
     page.innerHTML = nav + '</nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
@@ -76919,6 +77053,7 @@ DS.wiDexOpen = function (at) {
   cls.addEventListener('change', change); state.addEventListener('change', change);
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
+    if (b.hasAttribute('data-wiboth') && pin && current) { DS.skillPair(pin.w.id,current.w.id); return; }
     if (b.hasAttribute('data-show-wi')) { DS.skillHall(b.dataset.showWi); return; }
     if (b.hasAttribute('data-close')) return;
     A('tap');
@@ -81440,7 +81575,7 @@ DS.skillHall = function (id) {
     box.dataset.group = side;
     stop();
     var army = side === 3, list = army ? skills(cls) : [], sid = army ? list[sel] : DS.wiUlt(w.id,aw);
-    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button aria-label="닫기" data-sr="close">✕</button></header>';
+    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button aria-label="닫기" data-sr="close">✕</button></header>';
     if (side !== 4) h += '<nav>' + groups.map(function (s,i) { return btn('group',i,s,i===side); }).join('') + '</nav>';
     if (army) {
       h += '<div class="sr-choose"><select aria-label="병과" data-sel="cls">' + classes.concat('persona').map(function (k) {
@@ -81456,6 +81591,7 @@ DS.skillHall = function (id) {
     h += '<div class="sr-line"><b>'+esc(army ? sk.name : w.n+' · '+sk.name)+'</b>'+(army ? '<small>'+(sel+1)+' / '+list.length+'</small>' : btn('awake',0,aw?'기본 보기':'각성 보기',aw))+'</div>';
     h += '<div class="sr-field"><canvas class="sr-cv px"></canvas><button class="sr-hold"></button><div class="sr-track"><i></i></div><p class="sr-quote"></p></div>';
     h += '<div class="sr-keys">'+btn('slow',0,'느리게',slow)+btn('play',0,'다시 보기',false)+btn('next',0,army?'다음 기술':side===4?'목록':'다음 영웅',false)+'</div>';
+    if (!army) h += '<button class="sg-open" data-sr="both">기본과 각성 나란히 보기</button>';
     if (sk.ride) {
       var m = DS.rideBook[sk.ride];
       h += '<div class="sr-ride"><div>'+btn('form',1,m.name,tactics)+btn('form',0,'직선 돌진',!tactics)+'</div><p>'+
@@ -81496,6 +81632,19 @@ DS.skillHall = function (id) {
       return;
     }
     if (key === 'close' || key === 'next' && side === 4) { ov.close(); return; }
+    if (key === 'find' || key === 'both') {
+      // 위에 비교 화면이 뜰 때는 아래 싸움터의 그림과 소리를 쉬게 한다.
+      var layer = key === 'find' ? DS.skillShelf() : DS.skillPair(w.id);
+      if (layer) {
+        stop();
+        var leave = layer.onclose;
+        layer.onclose = function () {
+          if (leave) leave();
+          if (ov.isConnected) { show(box.dataset.skill); b.focus({preventScroll:true}); }
+        };
+      }
+      return;
+    }
     if (key === 'play') { show(box.dataset.skill); return; }
     if (key === 'form') tactics = i==='1';
     if (key === 'group') {
@@ -81512,6 +81661,217 @@ DS.skillHall = function (id) {
     draw();
   });
   draw(); return ov;
+};
+})();
+
+// 기술 구경에서 미리 볼 수 있는 사람을 찾고, 두 필살기를 같은 시계로 돌린다.
+// 본편의 부대와 결투 기록에는 손대지 않는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+if (!DS.ui || typeof document === 'undefined') return;
+var U=DS.ui, esc=U.esc;
+function head(title) {
+  return '<header><button data-close aria-label="뒤로">‹ 뒤로</button><b>'+title+'</b></header>';
+}
+function options(keys,text) {
+  return '<option value="">'+text+'</option>'+keys.map(function(k){
+    return '<option value="'+esc(k)+'">'+esc(DS.CLASSES[k] ? DS.CLASSES[k].name : k)+'</option>';
+  }).join('');
+}
+DS.skillShelf = function () {
+  var rows=DS.wiShelfRows(), types=[], tags=[], pin=null, matches=[];
+  // 효과 선택은 기본 기술만 본다. 각성으로 더해지는 효과는 나란히 볼 때 따로 적는다.
+  rows.forEach(function(r){
+    if(types.indexOf(r.w.cls)<0) types.push(r.w.cls);
+    r.tags.forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
+  });
+  var html=head('위인 찾기')+
+    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 초성 · 기술 찾기"><button data-reset>초기화</button></div>'+
+    '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'</select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
+    '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','기병 전법'].map(function(t,i){
+      return '<button data-set="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>';
+    }).join('')+'</div>'+
+    '<div class="sg-count"><output aria-live="polite"></output><span></span><button data-unpin hidden>취소</button></div>'+
+    '<div class="sg-list" aria-label="기술을 볼 위인"><div class="sg-empty" hidden>맞는 위인이 없어요.<button data-reset>모두 보기</button></div>'+
+    rows.map(function(r){
+      var w=r.w;
+      return '<div class="sg-person"><button data-person="'+esc(w.id)+'"><i>'+DS.dawnFace(w,false)+'</i><span><b>'+esc(w.n)+'</b> <small>'+esc(DS.CLASSES[w.cls].name)+'</small><strong>'+esc(w.sk.name)+'</strong><em>'+esc(r.tags.join(' · ') || '공격')+'</em></span></button>'+
+        '<button data-pin="'+esc(w.id)+'" aria-label="'+esc(w.n)+' 비교">비교</button></div>';
+    }).join('')+'</div>';
+  // 그림은 보이는 줄부터 그린다. 검색할 때 목록을 새로 만들지 않아 한글 조합과 초점이 유지된다.
+  var o=U.overlay('<div class="sg-book"></div>','skill-hall sg-layer'), box=o.querySelector('.sg-book');
+  box.innerHTML=html;
+  var input=box.querySelector('input'), selects=box.querySelectorAll('select'), group=0, list=box.querySelector('.sg-list');
+  var persons=list.querySelectorAll('.sg-person'), status=box.querySelector('.sg-count'), obs;
+  if (window.IntersectionObserver) obs=new IntersectionObserver(function(records){
+    records.forEach(function(entry){
+      if (!entry.isIntersecting) return;
+      obs.unobserve(entry.target);
+      if (entry.target.isConnected) U.hydrate(entry.target);
+    });
+  },{root:list,rootMargin:'120px'});
+  rows.forEach(function(r,i){
+    r.el=persons[i];
+    if (obs) obs.observe(r.el); else U.hydrate(r.el);
+  });
+  o.onclose=function(){ if(obs) obs.disconnect(); };
+  function member(w) {
+    if (!group) return true;
+    if (group===4) return !!DS.SKILLS[DS.wiUlt(w.id,false)].ride;
+    var ids=group===1 ? DS.WI_SCR_IDS : group===2 ? DS.WI_KR_IDS : DS.WI_DAWN_IDS;
+    return ids.indexOf(w.id)>=0;
+  }
+  function filter() {
+    var q=input.value.toLowerCase().replace(/\s+/g,''), cls=selects[0].value, effect=selects[1].value;
+    matches=[];
+    rows.forEach(function(r){
+      var w=r.w, ok=(!q || r.key.indexOf(q)>=0) && (!cls || cls===w.cls) && (!effect || r.tags.indexOf(effect)>=0) &&
+        member(w);
+      r.el.hidden=!ok;
+      if (ok) {
+        r.el.querySelector('[data-person]').disabled=pin===w;
+        if (pin!==w) matches.push(w);
+      }
+    });
+    box.querySelectorAll('[data-set]').forEach(function(b){ b.setAttribute('aria-pressed',+b.dataset.set===group); });
+    list.classList.toggle('picking',!!pin);
+    status.querySelector('output').textContent=matches.length+'명';
+    status.querySelector('span').textContent=pin ? pin.n+' · 상대 선택' : '누르면 기본과 각성을 함께 봐요';
+    status.querySelector('button').hidden=!pin;
+    list.querySelector('.sg-empty').hidden=!!matches.length;
+    list.scrollTop=0;
+  }
+  function reset() { input.value=selects[0].value=selects[1].value=''; group=0; filter(); }
+  function pick(w) {
+    input.blur();
+    var trigger=box.querySelector('[data-person="'+w.id+'"]');
+    var v=DS.skillPair(pin ? pin.id : w.id,pin ? w.id : null);
+    if (!v) return;
+    var done=v.onclose;
+    v.onclose=function(){ done(); if(trigger.isConnected) trigger.focus({preventScroll:true}); };
+  }
+  input.oninput=filter;
+  input.onkeydown=function(e){
+    if (e.key!=='Enter' || e.isComposing) return;
+    if (matches.length===1) pick(matches[0]); else input.blur();
+  };
+  selects[0].onchange=selects[1].onchange=filter;
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if (!b || b.disabled || b.hasAttribute('data-close')) return;
+    U.A('tap');
+    if (b.hasAttribute('data-reset')) { if (!list.contains(b)) pin=null; reset(); }
+    else if (b.hasAttribute('data-set')) { group=+b.dataset.set; filter(); }
+    else if (b.dataset.pin) {
+      pin=DS.WI[b.dataset.pin];
+      if (matches.length===1) reset();
+      else { var top=list.scrollTop; filter(); list.scrollTop=top; }
+    } else if (b.hasAttribute('data-unpin')) { pin=null; filter(); }
+    else if (b.dataset.person) pick(DS.WI[b.dataset.person]);
+  });
+  filter();
+  return o;
+};
+// 각 창에 별도 모의 전장을 두되 두 쪽 모두 같은 순간에 기술을 건다. 피해량은 서로 다른 표적을 합산하지 않는다.
+DS.skillPair = function (id, other) {
+  var a=DS.WI[id], b=other ? DS.WI[other] : a;
+  var choices=DS.wiShelfRows().map(function(r){return r.w;});
+  if (!a || !b || choices.indexOf(a)<0 || choices.indexOf(b)<0) return null;
+  var same=a===b, aw=false, slow=false, paused=false, time=0, last=0, frame, obs, actors=[];
+  var o=U.overlay('<div class="sg-pair">'+head(same?esc(a.n)+' · 기본과 각성':'두 기술 비교')+
+    '<div class="sg-fields"></div><div class="sg-meter"><i></i></div><div class="sg-actions">'+
+    '<button data-speed aria-pressed="false">느리게</button><button data-step hidden aria-label="0.1초 앞으로">0.1초 ▶</button><button data-hold>멈춤</button><button data-again>다시 보기</button>'+
+    (same?'':'<button data-aw>각성 보기</button>')+'</div><div class="sg-detail"></div></div>','skill-hall sg-layer sg-stage');
+  var root=o.querySelector('.sg-pair'), grid=root.querySelector('.sg-fields'), hold=root.querySelector('[data-hold]'), bar=root.querySelector('.sg-meter i');
+  var speed=root.querySelector('[data-speed]'), step=root.querySelector('[data-step]');
+  function controls() {
+    var ended=time>=5.5;
+    speed.hidden=paused && !ended;
+    step.hidden=!speed.hidden;
+    hold.disabled=ended;
+    hold.textContent=ended?'끝':paused?'계속':'멈춤';
+  }
+  function clear() {
+    cancelAnimationFrame(frame);
+    if (obs) obs.disconnect();
+    actors.forEach(function(p){ p.view.map=null; });
+    actors=[];
+  }
+  o.onclose=clear;
+  function draw(p,dt) {
+    var v=p.view, cv=v.cv;
+    if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
+    v.k0=v.kb=v.k=Math.min(v.W/176,v.H/104);
+    v.cam.x=(176-v.W/v.k)/2; v.cam.y=(144-v.H/v.k)/2;
+    v.frame(dt,p.sample.sim.drain());
+  }
+  function advance(dt) {
+    time=Math.min(5.5,time+dt);
+    actors.forEach(function(p){
+      p.sample.sim.update(dt);
+      if(!p.fired && time>=.4) { p.fired=true; p.sample.cast(); }
+      draw(p,dt);
+    });
+    bar.style.transform='scaleX('+(time/5.5)+')';
+    if (time>=5.5) controls();
+  }
+  function tick(now) {
+    if (!o.isConnected || paused) return;
+    var dt=Math.min(.065,Math.max(0,(now-last)/1000))*(slow ? .5 : 1);
+    last=now;
+    if (!document.hidden) advance(dt);
+    if (time<5.5) frame=requestAnimationFrame(tick);
+  }
+  function start() {
+    clear(); time=0; paused=false; controls(); bar.style.transform='scaleX(0)';
+    var notes='';
+    grid.innerHTML=[a,b].map(function(w,i){
+      var up=same ? !!i : aw, sid=DS.wiUlt(w.id,up), s=DS.SKILLS[sid], title=same ? (up?'각성':'기본') : w.n;
+      var tags=DS.wiSkillTags(w,up).join(' · ');
+      notes+='<p><b>'+esc(title)+'</b> '+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
+      return '<section data-move="'+esc(sid)+'"><div><b>'+esc(title)+'</b><strong>'+esc(s.name)+'</strong></div>'+
+        '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
+    }).join('');
+    root.querySelector('.sg-detail').innerHTML=notes;
+    root.scrollTop=0;
+    actors=[a,b].map(function(w,i) {
+      var cell=grid.children[i], sample=DS.skillSample(w.cls,w,cell.dataset.move,true), v=new DS.View(cell.querySelector('canvas'));
+      v.setScene(sample.sim,{rows:sample.rows,theme:'grass',seed:61,pois:[],decor:[]});
+      v.trans=null; v.focus=null;
+      // 이름은 각 화면 위에 있으므로 겹치는 말풍선은 생략하고 소리는 한 쪽만 낸다.
+      var label=v.float;
+      v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,opt) : {};};
+      if(i) v.sfx=function(){};
+      return {view:v,sample:sample,fired:false};
+    });
+    if (window.ResizeObserver) {
+      obs=new ResizeObserver(function(){ actors.forEach(function(p){ draw(p,0); }); });
+      actors.forEach(function(p){ obs.observe(p.view.cv); });
+    }
+    actors.forEach(function(p){draw(p,0);});
+    last=performance.now(); frame=requestAnimationFrame(tick);
+  }
+  hold.onclick=function(){
+    paused=!paused; controls();
+    if(paused) cancelAnimationFrame(frame);
+    else { last=performance.now(); frame=requestAnimationFrame(tick); }
+  };
+  // 멈춘 채 두 전장을 각각 0.05초씩 두 번 그린다. 첫 타격 직후도 천천히 넘겨 볼 수 있다.
+  step.onclick=function(){
+    if (!paused || time>=5.5) return;
+    advance(.05);
+    if(time<5.5) advance(.05);
+  };
+  speed.onclick=function(){
+    slow=!slow; this.setAttribute('aria-pressed',slow);
+    if(time>=5.5) start();
+  };
+  root.querySelector('[data-again]').onclick=start;
+  if (!same) root.querySelector('[data-aw]').onclick=function(){
+    aw=!aw; this.textContent=aw?'기본 보기':'각성 보기';start();
+  };
+  start();
+  return o;
 };
 })();
 
