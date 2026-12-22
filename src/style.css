@@ -8918,3 +8918,18 @@ html body #app#app#app :is(.quickways,.findgroup,.dxpane,.dxtab,.sh) button:focu
   html body #app#app#app .ov.dxhall .dxt i { display:none }
   html body #app#app#app .ov.dxhall .sheet > .dxtab { padding:3px 6px }
 }
+/* 그림 느낌을 바꿔도 찾기 칸과 창 제목의 크기, 자리는 같다. 무늬는 글을 가려 빼고 원래 테와 바탕색을 쓴다. */
+html.lux body #app#app#app .ov.menu > .sheet {
+  background:var(--x-frame),linear-gradient(180deg,#1a1a1d,#131315 46%,#0e0e10) padding-box,var(--a-rim) border-box !important;
+}
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) {
+  --nav-night:hsl(30,32%,9%); --nav-dark:hsl(30,29%,14%); --nav-rim:hsl(35,27%,35%);
+  --nav-light:hsl(35,33%,79%); --nav-card:linear-gradient(150deg,hsl(31,29%,22%),hsl(28,26%,15%));
+}
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet { background:var(--a-panel) padding-box,var(--a-rim) border-box !important }
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu) > .sheet > .sh { background:var(--nav-dark) }
+html body #app#app#app .ov.menu .sh h3 { min-height:32px; padding:0 12px; border-radius:6px; background:linear-gradient(180deg,#9a3127,#6e1f19 55%,#4a120e) }
+html.lux body #app#app#app .ov.menu .sh h3 { color:var(--x-iv); background:linear-gradient(180deg,#1c1c20,#0b0b0d); box-shadow:inset 0 0 0 1px rgba(203,182,130,.42) }
+@media (max-width:360px) {
+  html body #app#app#app .ov.menu .sh h3 { padding:0 6px; font-size:16px }
+}
