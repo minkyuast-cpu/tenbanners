@@ -545,6 +545,38 @@ function askFire(ids, done) {
     if (done) done(now);
   });
 }
+// 5.19.0 보내고 뽑기: 막사의 사람 다섯을 보내면 영웅 모집권 한 장. 다섯이 모두 위인이면 위인 모집권 한 장 (DS.SWAP.n 명에 한 장)
+DS.SWAP = { n: 5 };
+DS.swapReward = function (list) {
+  var n = DS.SWAP.n, all = (list || []).length, wi = (list || []).filter(function (m) { return m && m.wi; }).length;
+  if (!all || all % n) return null;
+  var wtk = Math.floor(wi / n);
+  return { wtk: wtk, tk: all / n - wtk };
+};
+function swapText(r) { return [r.tk ? '영웅 모집권 ' + r.tk + '장' : '', r.wtk ? '위인 모집권 ' + r.wtk + '장' : ''].filter(Boolean).join(', '); }
+function askSwap(ids, done) {
+  var s = G.save; ids = [].concat(ids);
+  if (busy()) { no('전투 중', '전투 중에는 보낼 수 없다'); return; }
+  var list = ids.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r = DS.swapReward(list);
+  if (!r) { A('cancel'); toast(DS.SWAP.n + '명씩 골라야 바꿀 수 있다'); return; }
+  var its = list.filter(function (m) { return m.it && DS.ITEMS[m.it]; }).length;
+  var q = overlay('<div class="result mfirebox mswapbox"><h2>' + list.length + '명을 보내고 새로 뽑을까?</h2>' +
+    '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>' +
+    '<p class="mgain">받는 것: ' + esc(swapText(r)) + '</p>' +
+    (its ? '<p class="mnote">장착한 물건 ' + its + '개: 가방으로</p>' : '') + famN(s, list) +
+    '<p class="mwarn">보낸 사람은 돌아오지 않는다</p><button class="btn gold wide" id="yesSwap">보내고 받는다</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
+  var ids2 = list.map(function (m) { return m.id; });
+  $('#yesSwap', q).addEventListener('click', function () {
+    if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
+    var now = ids2.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r2 = DS.swapReward(now); if (!r2) return;      // 그사이 달라졌으면 하지 않는다
+    var back = fireMercs(s, now);
+    if (r2.tk) s.tickets = (+s.tickets || 0) + r2.tk;
+    if (r2.wtk) s.wtk = (+s.wtk || 0) + r2.wtk;
+    U.persist(); A('rare');
+    toast(now.length + '명을 보냈다. ' + swapText(r2) + '을 받았다. 영웅관에서 쓴다.' + (back.length ? ' 물건 ' + back.length + '개는 가방으로.' : ''), 3600);
+    if (done) done(now, r2);
+  });
+}
 // 어느 창이든 [data-fire] 단추 하나로. 끝나면 그 창을 다시 그리거나(data-fclose 면) 닫는다
 document.addEventListener('click', function (e) {
   var f = e.target && e.target.closest ? e.target.closest('.ov [data-fire]') : null; if (!f) return;
@@ -2335,12 +2367,13 @@ function barPick(s, list, w) {
   for (var k in BSEL) if (!ok.some(function (m) { return m.id === +k; })) delete BSEL[k];
   var qk = Object.keys(gs).map(Number).sort(function (a, b) { return a - b; }).map(function (g) { var G0 = DS.GRADES[g]; return G0 ? '<button class="btn small bq" data-bq="g' + g + '">' + esc(G0.name) + ' ' + gs[g] + '</button>' : ''; }).join('') +
     (lone ? '<button class="btn small bq" data-bq="lone">가문 없는 이 ' + lone + '</button>' : '') + (n ? '<button class="btn small bq" data-bq="none">모두 풀기</button>' : '');
-  return '<div class="bselbar"><p class="hint sm">내보낼 사람을 누른다. 잠근 사람과 내보낼 수 없는 사람은 고를 수 없다. 단추는 그 무리를 한 번에 고르거나 푼다.</p><div class="bqrow">' + qk + '</div></div>' +
+  var sw = DS.SWAP.n, pick = ok.filter(function (m) { return BSEL[m.id]; }), rw = DS.swapReward(pick);
+  return '<div class="bselbar"><p class="hint sm">내보낼 사람을 누른다. 잠근 사람과 내보낼 수 없는 사람은 고를 수 없다. 단추는 그 무리를 한 번에 고르거나 푼다.</p><p class="hint sm bswh">' + sw + '명을 보내면 영웅 모집권 한 장으로 바꿔 새로 뽑을 수 있다. ' + sw + '명이 모두 위인이면 위인 모집권을 받는다.</p><div class="bqrow">' + qk + '</div></div>' +
     '<div class="bar2 bpick">' + list.map(function (m) {
       var why = fireWhy(m), on = !why && BSEL[m.id], hm = DS.sbHome ? DS.sbHome(s, m) : null;
       return '<div class="row pr2 brow' + (on ? ' on' : '') + (why ? ' no' : '') + '"' + (why ? ' aria-disabled="true"' : ' data-bpick="' + m.id + '" role="checkbox" aria-checked="' + !!on + '"') + '><i class="bck" aria-hidden="true"></i>' + gfM(m, 2) + '<div class="tx"><b>' + esc(m.n || '') + ' ' + gbadge(m.g, m) + '</b><small class="msub"><i class="mlv">' + lv(DS.pL(m)) + '</i><i class="mtr">' + esc(DS.nativeName ? DS.nativeName(m) : '') + '</i>' + (why ? '<i class="tg dn">' + esc(why.replace('방출 불가: ', '')) + '</i>' : hm ? '<i class="tg">' + esc(hgShort(hm)) + '</i>' : heroFits(s, m) ? '<i class="tg">맹주의 후계 후보</i>' : '<i class="tg dn">같은 병과 가문 없음</i>') + (m.it && DS.ITEMS[m.it] ? '<i class="tg">물건</i>' : '') + '</small></div></div>';
     }).join('') + '</div>' +
-    '<div class="bselgo"><button class="btn red" data-bgo="1"' + (n && w !== 'battle' ? '' : ' disabled') + '>' + (n ? n + '명 방출' : '고른 사람 없음') + '</button><button class="btn" data-bend="1">그만</button></div>';
+    '<div class="bselgo"><button class="btn gold bswapb" data-bswap="1"' + (rw && w !== 'battle' ? '' : ' disabled') + '>' + (rw ? n + '명 보내고 ' + (rw.tk + rw.wtk) + '번 뽑기' : '보내고 뽑기 <small class="num">' + (n % sw) + ' / ' + sw + '명</small>') + '</button><button class="btn red" data-bgo="1"' + (n && w !== 'battle' ? '' : ' disabled') + '>' + (n ? n + '명 방출' : '고른 사람 없음') + '</button><button class="btn" data-bend="1">그만</button></div>';
 }
 var BSORT = 'g', BSORTS = [['g', '등급순'], ['p', '전투력순'], ['x', '레벨순']];      // 2.20 탭 손질: 막사 정렬 (이 판 동안 기억)
 function barPow(s, m) { var hm = DS.sbHome ? DS.sbHome(s, m) : null; return hm ? DS.flagPower(s, hm, m) : 0; }
@@ -2353,7 +2386,7 @@ function barList(s) {
   var h = '<h4 class="fam" id="hjbar">막사 <i class="own">' + list.length + ' / ' + DS.MERC_MAX + '명</i></h4><p class="hint sm">' + esc('싸우지 않는다. 같은 병과 가주가 얻는 경험치의 ' + Math.round((DS.BAL.sbShare || 0) * 100) + '%를 함께 얻는다. 같은 병과 가문이 비면 저절로 가주가 된다.') + '</p>';
   if (!list.length) { BSEL = null; return h + '<p class="hint dimh">비어 있다. 영웅관에서 모집한 사람이 여기서 기다린다</p>'; }
   if (BSEL) return h + barPick(s, list, w);
-  if (list.filter(function (m) { return !fireWhy(m); }).length > 1) h = h.replace('</h4>', '<button class="btn small bselb" data-bsel="1">여러 명 방출</button></h4>');      // 2.10.1 일괄 방출
+  if (list.filter(function (m) { return !fireWhy(m); }).length > 1) h = h.replace('</h4>', '<button class="btn small bselb" data-bsel="1">여러 명 고르기</button></h4>');      // 2.10.1 일괄 방출
   if (list.length > 2) h += '<nav class="chips2 bsort" aria-label="막사 정렬">' + BSORTS.map(function (k) { return '<button data-bsort="' + k[0] + '"' + (BSORT === k[0] ? ' aria-current="true"' : '') + '>' + k[1] + '</button>'; }).join('') + '</nav>';
   return h + '<div class="bar2">' + list.map(function (m) {
     var hm = DS.sbHome ? DS.sbHome(s, m) : null, pw = hm ? DS.flagPower(s, hm, m) : 0, cant = !hm || w === 'battle', curB = hm ? DS.bearer(s, hm) : null, d = hm && curB ? pw - DS.flagPower(s, hm, curB) : 0;      // 2.6.0: 가주가 되면의 전투력과 지금 가주와의 차이를 줄에서 바로 — 「가주로」 한 번에 바꾼다
@@ -2394,6 +2427,7 @@ function partyClick(e, o) {
     if (qv === 'none') BSEL = {}; else { var all1 = grp.every(function (m) { return BSEL[m.id]; }); grp.forEach(function (m) { if (all1) delete BSEL[m.id]; else BSEL[m.id] = 1; }); }
     A('tap'); o.draw(); return true;
   }
+  if (BSEL && t.closest('[data-bswap]')) { var sids = Object.keys(BSEL).map(Number); if (!sids.length) return true; A('tap'); askSwap(sids, function () { BSEL = null; if (o.isConnected) o.draw(); }); return true; }      // 5.19.0 보내고 뽑기
   if (BSEL && t.closest('[data-bgo]')) { var ids = Object.keys(BSEL).map(Number); if (!ids.length) return true; A('tap'); askFire(ids, function () { BSEL = null; if (o.isConnected) o.draw(); }); return true; }
   if ((b = t.closest('[data-bsort]'))) { if (BSORT !== b.dataset.bsort) { BSORT = b.dataset.bsort; A('tap'); o.draw(); } return true; }      // 2.20: 막사 정렬
   if ((b = t.closest('[data-sbset]'))) { var sk = b.dataset.sbset.split(':'); if (+sk[1] && seatNow(+sk[1], +sk[0]) && o.isConnected) o.draw(); return true; }      // 2.6.0: 막사 줄의 「가주로」 — 고르기 창을 거치지 않고 바로 (다시 누르면 되돌릴 수 있어 묻지 않는다 · 태생이 다르면 한 번만 묻는다)

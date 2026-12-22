@@ -9134,3 +9134,8 @@ html.calm #dexslip { transition: none; transform: none; }
 /* 도감소: 새로 적힌 몬스터 칸 */
 html body #app#app#app .dxpane .dexc.dxnew { position: relative; box-shadow: inset 0 0 0 2px #ffd675; }
 html body #app#app#app .dxpane .dexc .dxnewt { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: 8px; background: #ffd675; color: #1c1204; font: 700 11px/15px var(--f-ui); font-style: normal; }
+
+/* ── 5.19.0 보내고 뽑기 (막사 여럿 고르기 아래 줄 · 확인 창) ── */
+.bselgo .bswapb { grid-column: 1 / -1; }
+.bselgo .bswapb small { margin-left: 6px; font-size: 12px; opacity: .85; }
+.result p.mgain { color: #ffe2a0; font-size: var(--fs-m); font-family: var(--f-11); font-weight: 700; }
