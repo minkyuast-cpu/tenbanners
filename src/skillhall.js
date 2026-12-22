@@ -41,7 +41,8 @@ function sample(cls, hero, sid) {
     var u = DS.cmdSpec(ch,!i);
     delete u.ch;
     u.id = 'test'+i; u.x = xx; u.y = yy; u.skills = []; u.auto = false;
-    if (!i && hero) { u.wiShow = hero.id; u.wiShowA = !!sk.wa; u.arSide = 1; u.sx = hero.look.sx; u.name = hero.n; }
+    if (!i && hero) { if (DS.wiStatApply) DS.wiStatApply(u, hero.id);      // 위인의 특색 (wi_stats.js): 구경하는 몸도 그 위인의 것
+      u.wiShow = hero.id; u.wiShowA = !!sk.wa; u.arSide = 1; u.sx = hero.look.sx; u.name = hero.n; }
     return sim.add(u);
   }
   var caster = actor(0,cls,x,y), ally = actor(1,'pike',x-1,y-1), friend = actor(2,'mon',x-1,y+1);
@@ -69,6 +70,7 @@ function champion(id,aw) {
   DS.stdGear(ch,6);
   var u = DS.cmdSpec(ch,false);
   delete u.ch;
+  if (DS.wiStatApply) DS.wiStatApply(u, id);      // 위인의 특색 (wi_stats.js): 연습 결투의 몸도 그 위인의 것
   u.wiShow = id; u.wiShowA = aw; u.arSide = 1; u.sx = h.look.sx; u.name = h.n;
   u.ult = DS.wiUlt(id,aw); u.ultP = u.ultR = 1;
   return u;

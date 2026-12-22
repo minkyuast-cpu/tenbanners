@@ -31,6 +31,9 @@ function porOf(r, px) {
   return lookOf(w, r.m && r.m.wa, px);
 }
 var CLSN = function (c) { return (DS.CLASSES[c] || {}).name || ''; };
+// 특색 한 줄 (wi_stats.js 가 숫자에서 짓는다)
+function traitTxt(w) { return DS.wiTrait ? DS.wiTrait(w.id) : ''; }
+function traitHtml(w) { var t = traitTxt(w); return t ? '<p class="witrait"><b>특색</b> ' + esc(t) + '</p>' : ''; }
 // ── 소환 연출 ──
 DS.WI_CUT = { full: 6200, short: 3400, guard: 700 };
 DS.wiCut = function (r, cb) {
@@ -45,7 +48,7 @@ DS.wiCut = function (r, cb) {
   var html = '<div class="wicut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (aw ? ' aw' : '') + '" role="dialog" aria-label="' + esc(head + ' ' + w.n) + '">' +
     '<div class="wicbd"></div><div class="wiccr" aria-hidden="true">' + cr + '</div><div class="wicray" aria-hidden="true">' + rays + '</div>' +
     '<div class="wicin"><p class="wichd">' + esc(head) + '</p><div class="wicpor">' + porOf(r, 7) + '</div>' +
-    '<div class="wictx"><small class="wict">' + esc(aw ? w.at : w.t) + '</small><b class="wicn">' + esc(w.n) + '</b><q class="wicq">' + esc(w.q) + '</q><p class="wics">' + esc(sub) + '</p></div></div>' +
+    '<div class="wictx"><small class="wict">' + esc(aw ? w.at : w.t) + '</small><b class="wicn">' + esc(w.n) + '</b><q class="wicq">' + esc(w.q) + '</q><p class="wics">' + esc(sub) + '</p>' + (aw ? '' : '<p class="wics witrait">' + esc('특색 · ' + traitTxt(w)) + '</p>') + '</div></div>' +
     '<small class="wictap">누르면 닫힌다</small></div>';
   var o = U.overlay(html, 'modal wicutov'), t0 = performance.now(), tm = 0;
   U.hydrate(o);
@@ -107,7 +110,7 @@ function detailHtml(r, s) {
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
   h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
-  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p></div>';
+  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) + '</div>';
   h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b><p>' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
   if (met) h += '<div class="wian"><small>이야기</small>' + [0, 1, 2].map(function (i) { return '<p>' + esc(DS.wiAnec(w, s, i)) + '</p>'; }).join('') + '</div>';
   if (r.st === 'dead') h += '<div class="wiend"><small>마지막 말</small><p>「' + esc(w.lw) + '」</p><small>묘비</small><p>' + esc(w.ep) + '</p>' + (r.at ? '<small>쓰러진 곳</small><p>' + esc(r.at) + '</p>' : '') + '</div>';
@@ -121,10 +124,10 @@ function pairHtml(a, b) {
   var h = '<div class="wipair"><div class="wipairhead">' + cells(function (r) {
     return '<span class="wipor">' + lookOf(r.w, r.aw, 2) + '</span><b>' + esc(canShow(r) ? r.w.n : '???') + '</b><small>' + esc(CLSN(r.w.cls) + ' · ' + (r.st === 'none' ? '만나기 전' : stTxt(r))) + '</small>';
   }) + '</div>';
-  ['필살기', '각성', '약점'].forEach(function (label, i) {
+  ['필살기', '각성', '약점', '특색'].forEach(function (label, i) {
     h += '<h5>' + label + '</h5>' + cells(function (r) {
       var sk = i === 0 ? r.w.sk : r.w.sk.aw;
-      return i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
+      return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
     });
   });
   return h + cells(function (r) {

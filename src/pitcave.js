@@ -177,10 +177,11 @@ function wiFoe(id, s, at, n) {
   var w = DS.WI && DS.WI[id], W = DS.PIT_WI, C = w && DS.CLASSES[w.cls]; if (!w || !C) return null;
   var L = s.L, Lc = Math.min(100, L), ch = { id: 0, cls: w.cls, L: Lc }, st = DS.charStats(ch), K = DS.pitK(s.pit) * ((s.mobK || 1) > 1 ? Math.sqrt(s.mobK) : 1);
   var ref = DS.enemySpec(s.mobs[0], L, { diff: s.diff || 1 });
-  return { id: 'pw' + n, side: 'enemy', role: 'cmd', type: 'wi_' + id, name: w.n, title: w.t, L: L, tier: DS.tierOfL(L), cls: w.cls, look: [w.cls, Math.min(10, DS.tierOfL(L))], wiShow: id, wiFoe: id, pitWi: 1, pitElite: 1,
+  var foe = { id: 'pw' + n, side: 'enemy', role: 'cmd', type: 'wi_' + id, name: w.n, title: w.t, L: L, tier: DS.tierOfL(L), cls: w.cls, look: [w.cls, Math.min(10, DS.tierOfL(L))], wiShow: id, wiFoe: id, pitWi: 1, pitElite: 1,
     hp: Math.round(st.hp * W.hp * K), mhp: Math.round(st.hp * W.hp * K), mp: st.mp, mmp: st.mp, atk: Math.round(st.atk * W.atk * Math.pow(K, W.kp)), mag: Math.round(st.mag * W.atk * Math.pow(K, W.kp)), def: Math.round(st.def * W.def), res: Math.round(st.res * W.def),
     spd: st.spd, mv: C.mv, mt: C.mt, rng: st.rng.slice(), atkKind: C.atk, dtype: C.dtype, kind: C.kind, tags: (C.tags || []).slice(), basic: C.basic || 1, passive: C.passive, skills: DS.charSkills(ch).slice(),
     drain: st.drain, crit: st.crit, ult: 'w_' + id, ultP: 1, ultR: 1, uc: W.uc, auto: true, grp: at.grp, x: at.x, y: at.y + 1 + (n >> 1), exp: Math.round((ref.exp || 0) * W.exp), gold: Math.round((ref.gold || 0) * W.gold), info: w.t };
+  return DS.wiStatApply ? DS.wiStatApply(foe, id) : foe;      // 위인의 특색 (wi_stats.js): 적으로 서도 같은 사람이다. 곱이 1 이라 층의 세기는 평균해서 그대로
 }
 
 function josa(w) { var c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가'); }

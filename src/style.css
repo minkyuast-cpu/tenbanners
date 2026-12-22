@@ -6886,6 +6886,8 @@ html body #app#app .wisk b { color: #ffd77a; }
 html body #app#app .wisk p, html body #app#app .wian p, html body #app#app .wiend p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; }
 html body #app#app .wisk.aw { opacity: .7; } html body #app#app .wisk.aw.on { opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 215, 122, .5); }
 html body #app#app .wicon b { color: #9ab4d8; }
+html body #app#app .wisk .witrait b { color: #a8d8a0; }
+.wicut .wics.witrait { color: #c8e8c0; }
 html body #app#app .wiback { align-self: flex-start; margin: 0 0 6px; }
 /* 위인 찾기와 두 기술 비교. 낮은 화면에서는 찾는 칸도 위로 밀어 올릴 수 있다. */
 .wifind { position: relative; z-index: 2; background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin: 8px 0 2px; box-shadow: 0 3px 8px rgba(0,0,0,.25); }

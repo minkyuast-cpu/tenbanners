@@ -144,6 +144,7 @@ DS.wkSpec = function (s, ch, plan) {
   if (a) { u.mhp = Math.round(u.mhp / (1 + a / 100)); }
   if (b && u.spd) u.spd = u.spd / (1 + b / 100);
   u.hp = u.mhp; u.mp = u.mmp;
+  if (who && DS.wiStatApply && DS.wiOk && DS.wiOk(who.wi)) DS.wiStatApply(u, who.wi);      // 위인의 특색 (wi_stats.js): 맞춘 몸에도 그 위인의 결은 남는다 (곱이 1 이라 누구에게도 덤이 아니다)
   u.id = real.id; u.ch = real.ch; u.name = real.name; u.hero = !!hero; u.st = real.st; u.wkN = hero ? (s.name || real.name) : ((who && (who.ttl || who.n)) || real.name);
   ['bear', 'sx', 'plook', 'mn'].forEach(function (k) { if (real[k] != null) u[k] = real[k]; });
   u.trait = null; u.twin = false; u.survX = false; u.fx = null;
