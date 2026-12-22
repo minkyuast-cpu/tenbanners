@@ -55,6 +55,9 @@
 | `src/gatebrief.js`, `src/fieldreport.js`, `src/minimap.js` | 시나리오 입구의 보스 기술 미리 보기, 싸움 뒤 기록, 들판 지도와 정찰 |
 | `src/daylight.js`, `src/fieldlife.js`, `src/townlife.js`, `src/soundscape.js`, `src/wayfinder.js`, `src/atlas.js` | 낮과 밤, 들판 동물과 마을 사람, 주변 소리, 지도에서 눌러 걷는 길 안내, 큰 지도 그림. 보이는 것과 들리는 것만 더한다 |
 | `src/nighthunt.js` | 밤 사냥과 붉은 달. 밤에 들판에 나온 무리의 세기와 보상(`DS.NIGHT`, `DS.isNight`), 몇 밤에 한 번 뜨는 붉은 달의 사냥(`DS.MOON`, `DS.isBlood`, `save.moon`). 밤인지는 놀이 시간으로만 정한다 |
+| `src/navigation.js` | 도감 세 곳의 찾기와 누른 칸 아래 설명(`DS.dexBrowse`, 밖에서 한 칸 펼치기는 `o.dxShow`), 부대 첫 줄의 바로 가기, 「메뉴 찾기」 |
+| `src/dexslip.js` | 도감 쪽지. 들판에서 싸움이 붙으면 그 몬스터의 기록이 먼저 뜬다(`DS.dexSlipInfo`, `DS.dexSlipPush`). 처음 잡음과 약점 확인의 한 줄 알림을 쪽지로 바꾸고, 새로 적힌 종류를 `save.dxn`(많아야 12)에 둬 마을 단추의 「새 기록」과 도감의 「새로」 표에 쓴다. 도감에서 보면 비운다. 쪽지는 누를 수 없게 둔다(지도 누름을 가로채 도감소가 열리던 적이 있다) |
+| `src/journey.js` | 본편을 이긴 가장 짧은 시간 기록(`DS.journeyFix`, `DS.journeyWin`), 지도의 「이야기 다시 보기」(`DS.storybook`)와 「도전 찾기」(`DS.journeyOpen`) |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
 | `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |
@@ -96,7 +99,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 126개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다.
+- 화면 시험은 `tools/t_*.js` 132개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다.
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

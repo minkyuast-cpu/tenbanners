@@ -97,7 +97,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.ui.closeAll());
 
   // ───────── ⑫ 몬스터 도감: 제목의 수 = 아래 칸의 수 ─────────
-  await ev(() => { var s = DS.G.save; ['slime', 'goblin', 'demon'].forEach(function (k) { DS.dexHit(s, { type: k, L: 5 }); }); DS.playQ.length = 0; DS.dexOpen(); }); await sleep(600);
+  await ev(() => { var s = DS.G.save; ['slime', 'goblin', 'demon'].forEach(function (k) { DS.dexHit(s, { type: k, L: 5 }); }); DS.playQ.length = 0; delete s.dxn; DS.dexOpen(); });      // 5.17.0: 새 기록이 있으면 그 칸이 저절로 펼쳐진다. 여기서는 칸 수만 센다 await sleep(600);
   const dx = await ev(() => { var o = document.querySelectorAll('.ov'), sh = o[o.length - 1]; return [].map.call(sh.querySelectorAll('h4.fam'), function (h) { var g = h.nextElementSibling, note = ''; if (g && g.classList.contains('dexmore')) { note = g.textContent; g = g.nextElementSibling; } var m = /(\d+) \/ (\d+)/.exec(h.querySelector('.own').textContent); return { h: h.textContent, n: m ? +m[1] : -1, of: m ? +m[2] : -1, cells: g.children.length, met: g.querySelectorAll('.dexc.on').length, note: note }; }); });
   A(dx.length >= 8 && dx.every(x => x.n < 0 || (x.n === x.met && x.of === x.cells)), 'each bestiary heading counts the cells under it ' + JSON.stringify(dx.filter(x => x.n >= 0 && !(x.n === x.met && x.of === x.cells))));
   A(dx.some(x => /모두 합쳐 \d+ \/ \d+/.test(x.note)), 'a zone that shares kinds with earlier zones says so in one line (' + (dx.filter(x => x.note)[0] || {}).note + ')');

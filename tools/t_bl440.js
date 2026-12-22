@@ -39,6 +39,10 @@ module.exports = async (page, shot, L) => {
   A(c.coin && !c.coin.bg && c.coin.line, 'with the old look the coin is the line icon again (' + JSON.stringify(c.coin) + ')');
   await ev(() => DS.setLux(true)); await L.sleep(200);
   // ④ 창: 누빔 가죽 · 모서리 보석 · 짜임, 메뉴 탭은 선 그림
+  //    5.14.0 부터 부대 메뉴는 글이 잘 보이게 무늬 없는 바탕을 쓴다. 누빔 가죽은 가게 창에서 본다
+  await ev(() => DS.openShop('item')); await L.sleep(400);
+  const lea = await ev(() => { const sh = document.querySelector('.ov:not(.ghost) .sheet'), cs = sh && getComputedStyle(sh), af = sh && getComputedStyle(sh, '::after'); return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage) }; });
+  await ev(() => DS.ui.closeAll()); await L.sleep(300);
   await ev(() => DS.openMenu('bag')); await L.sleep(400);
   c = await ev(() => {
     const sh = document.querySelector('.ov .sheet'), cs = sh && getComputedStyle(sh), af = sh && getComputedStyle(sh, '::after');
@@ -46,7 +50,7 @@ module.exports = async (page, shot, L) => {
     const root = getComputedStyle(document.documentElement);
     return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage), tabs: tabs.length, tabBad: tabs.filter(t => t.bg || !t.line).length, weave: /--bl-weave/.test(root.getPropertyValue('--x-weave')) || /image\/webp/.test(root.getPropertyValue('--x-weave')) };
   });
-  A(c.quilt && c.jewel, 'windows wear the rendered quilted leather and corner jewels (' + JSON.stringify(c) + ')');
+  A(lea.quilt && lea.jewel && c.jewel, 'shop windows wear the rendered quilted leather, and every window keeps its corner jewels (' + JSON.stringify(lea) + ' ' + JSON.stringify(c) + ')');
   A(c.tabs >= 5 && c.tabBad === 0, 'every menu tab keeps its line icon (' + c.tabs + ' tabs, ' + c.tabBad + ' changed)');
   await shot('bag');
   await ev(() => DS.setLux(false)); await L.sleep(200);

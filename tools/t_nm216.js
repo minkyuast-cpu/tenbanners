@@ -50,7 +50,8 @@ module.exports = async function (page, shot, L) {
   await sleep(900);
   const b0 = await ev(() => { var G = DS.G, sim = G.sim, n0 = sim.cmds().length, why = DS.nemForce('born'), k = sim.units.filter(function (u) { return u.nmk; })[0]; if (!k) return { why: why }; var hp = k.hp; sim.hurt(k, 99999, sim.cmds()[0], {}); return { why: why, name: k.name, title: k.title, hp0: hp, hp1: k.hp, dead: k.dead, cmds: [n0, sim.cmds().length], id: k.id }; });
   A(b0.why === '' && /^가주 잡이 /.test(b0.name) && b0.title === '숙적' && b0.hp1 === b0.hp0 && !b0.dead && b0.cmds[1] === b0.cmds[0] - 1, 'the enemy that struck down a 가주 gets a name on the spot (「' + b0.name + '」) and cannot be hurt while it gloats');
-  let bb = ''; for (let i = 0; i < 20 && !/born/.test(bb); i++) { await sleep(120); bb = await ev(() => { var e = document.getElementById('nmban'); return e && /on/.test(e.className) ? e.className + '|' + e.innerText.replace(/\s+/g, ' ').trim() : ''; }); }
+  // 쓰러진 가주가 영웅이면 이별 연출과 추도 창이 먼저 뜨고 띠는 그 뒤에 온다. 둘을 넘기고 넉넉히 기다린다
+  let bb = ''; for (let i = 0; i < 90 && !/born/.test(bb); i++) { await sleep(120); bb = await ev(() => { var ci = DS.cineInfo && DS.cineInfo(); if (ci && ci.hold && ci.age > 800) DS.cineSkip(); var rite = document.querySelector('#app .ov.rite:not(.ghost)'), send = rite && [].filter.call(rite.querySelectorAll('button'), function (x) { return /보낸다/.test(x.textContent); })[0]; if (send) send.click(); var e = document.getElementById('nmban'); return e && /on/.test(e.className) ? e.className + '|' + e.innerText.replace(/\s+/g, ' ').trim() : ''; }); }
   A(/born/.test(bb) && bb.indexOf(b0.name) >= 0 && /을 쓰러뜨리고 달아났다|를 쓰러뜨리고 달아났다/.test(bb), 'a big band tells the player a 숙적 was born: ' + bb);
   await sleep(350); await shot('born_mark'); A(await noScroll(), 'no horizontal scroll with the band up');
   let c = await st();

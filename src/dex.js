@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-DS.dexOpen = function () {
+DS.dexOpen = function (pick) {      // pick: 열자마자 펼칠 몬스터 종류 (도감 쪽지를 눌러 왔을 때)
   var U = DS.ui, G = DS.G; if (!U || !U.sheet || !G || !G.save || !DS.dexList) return null;
   var rows, detail;
   var o = U.sheet('몬스터 도감', function () {
@@ -35,6 +35,7 @@ DS.dexOpen = function () {
     return html;
   }, 'sub dex mdex');
   DS.dexBrowse(o, 'mon', rows, detail);
+  if (DS.dexSlipOpened) DS.dexSlipOpened(o, typeof pick === 'string' ? pick : '');      // 5.17.0: 새로 적힌 칸의 표와 먼저 펼치기 (dexslip.js)
   return o;
 };
 // 낮은 레벨 도전 보상 (play.js DS.dareInfo): 입구 창의 몸판 끝에 한 줄 — 출전을 바꿔 몸판이 다시 그려지면 다시 붙인다
