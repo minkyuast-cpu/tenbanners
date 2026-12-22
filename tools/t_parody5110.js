@@ -13,7 +13,7 @@ module.exports = async function (page, shot, L) {
       if (!A.HAT[k] || !A.BACK[k] || !A.PROP[k] || !A.FRONT[k]) bad.push(id + ':art');
       if (typeof DS.WI_CON[w.con.k] !== 'function' || !/^[pqd][A-Z]/.test(w.con.k)) bad.push(id + ':con'); });
     return { n: ids.length, cls, bad, all: DS.WI_LIST.length, names: new Set(DS.WI_LIST.map(w => w.n)).size }; });
-  A(c.n === 60 && Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 6) && !c.bad.length && c.all === 170 && c.names === 170, 'sixty guest heroes, six in every class, no name used twice, with clean text, two ultimates, four pictures and a weakness rule each' + (c.bad.length ? ' BAD ' + c.bad : ''));
+  A(c.n === 90 && Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 9) && !c.bad.length && c.all === 200 && c.names === 200, 'ninety guest heroes, nine in every class, no name used twice, with clean text, two ultimates, four pictures and a weakness rule each' + (c.bad.length ? ' BAD ' + c.bad : ''));
   // ② 약점 규칙: 원래 셈을 그대로 쓰고 글만 제 것 (길치 검사는 늦게 세진다 · 변호사는 적이 몰리면 약하다)
   c = await ev(() => { const C = DS.WI_CON, sim = { rand: () => 0.9, t: 0, units: [], w: 9, h: 9, kind: [] }; const u = { x: 4, y: 4, hp: 40, mhp: 100, side: 'ally' };
     const pair = (k, base) => { let a, b; try { a = C[k](DS.G.sim, DS.G.sim.cmds()[0]); b = C[base](DS.G.sim, DS.G.sim.cmds()[0]); } catch (x) { return 'ERR ' + x.message; } return [a[0], b[0], a[1]]; };

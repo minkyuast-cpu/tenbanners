@@ -1,6 +1,6 @@
 // 2.17.0 위인 시험 (390×844 · 가로 844×390)
 //   H=844 OUT=<폴더> PAGE=<…/dist/test.html> node tools/shot.js tools/t_wi217.js
-//   ① 표: 170명 · 글 (긴 줄표 · 「위력」 없음 · 마지막 말 24자 · 묘비 40자) · 필살기 설명에 약점
+//   ① 표: 200명 · 글 (긴 줄표 · 「위력」 없음 · 마지막 말 24자 · 묘비 40자) · 필살기 설명에 약점
 //   ② 모집: 영웅관의 「위인까지 n번」 · 정해 둔 굴림(DS.wiForce)으로 진짜 단추 · 조용한 시험에서는 연출이 뜨지 않는다 · 천장 100 · 전설 모집권도 같은 굴림 · 공짜 길(가문을 정해 부르기)은 굴리지 않는다
 //   ③ 소환 연출: 세로 · 가로 · 짧게 · 움직임 줄이기 · 끔 ④ 겹침: 각성(표 · 새 칭호 · 윗길 필살기) → 모집권 한 장 ⑤ 위인 테와 「위인」 표 · 들판의 모습
 //   ⑥ 필살기: 열 사람이 걸고 풀린다 (약점 사건 · 효과 · 남는 것 없음) · 약점 넷 (몸 · 제 피 · 첫 계책 · 물) · 각성 필살기 단계 5
@@ -34,9 +34,9 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.n === 170 && c.ids === 170 && c.ult === 170, '170 위인 in the table, each with its own 필살기 and an awakened one, outside every class or persona pool (' + c.ult + ')');
+  A(c.n === 200 && c.ids === 200 && c.ult === 200, '200 위인 in the table, each with its own 필살기 and an awakened one, outside every class or persona pool (' + c.ult + ')');
   A(!c.bad.length && !c.long.length && !c.nocon.length, 'text: no em-dash, no 「위력」, last words ≤ 24, epitaph ≤ 40, three stories each; every skill text names its 약점' + (c.bad.length + c.long.length + c.nocon.length ? ' (' + c.bad.concat(c.long, c.nocon).join(',') + ')' : ''));
-  A(Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 17), 'seventeen for each of the ten classes (30 + 35 + 35 + 10 + 60) ' + JSON.stringify(c.cls));
+  A(Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 20), 'twenty for each of the ten classes (30 + 35 + 35 + 10 + 90) ' + JSON.stringify(c.cls));
 
   // ② 모집 (진짜 단추)
   await L.edit(page, function () { s.gold = 900000; s.tickets = 30; s.cineQ = []; s.news = []; s.opt.cine = 'full'; delete s.pmail; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2170']); });      // 첫 우편은 받은 셈 (화면을 가리지 않게)
@@ -45,7 +45,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.heroHall(); });
   await sleep(500);
   c = await ev(() => { var p = document.querySelector('.wipity'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; });
-  A(/위인까지 100번/.test(c) && /5%/.test(c) && /위인 도감 0\/170/.test(c), '영웅관 shows the pity line: 「' + c + '」');
+  A(/위인까지 100번/.test(c) && /5%/.test(c) && /위인 도감 0\/200/.test(c), '영웅관 shows the pity line: 「' + c + '」');
   await shot('hall_pity');
   // 조용한 시험: 연출 없이 카드
   await ev(() => { DS.G.quiet = true; DS.wiForce = 'zhaoyun'; window.__pull('1'); DS.wiForce = null; });
@@ -172,7 +172,7 @@ module.exports = async function (page, shot, L) {
   // ⑥ 필살기: 진짜 엔진 · 진짜 화면
   await page.addScriptTag({ path: path.join(__dirname, 'skstage_page.js') });
   await ev(() => { var f = SKS.clsOf; SKS.clsOf = function (id) { var K = DS.SKILLS[id]; return K && K.wi ? { cls: DS.WI[K.wi].cls, tier: 6 } : f(id); }; DS.G.save.opt.speed = 1; });
-  const fire = await ev(() => { var o = []; DS.WI_LIST.forEach(function (w) { o.push(w.id); o.push(w.id + '_x'); }); return o; });      // 170명 모두, 각성한 것까지 340개
+  const fire = await ev(() => { var o = []; DS.WI_LIST.forEach(function (w) { o.push(w.id); o.push(w.id + '_x'); }); return o; });      // 200명 모두, 각성한 것까지 400개
   const bad = [], seen = [];
   for (const k of fire) {
     const id = 'w_' + k;
@@ -228,7 +228,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); });
   await sleep(700);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, live: o.querySelectorAll('.wicard.st-live').length, aw: o.querySelectorAll('.wicard.aw').length, unk: Array.from(o.querySelectorAll('.wicard.st-none b')).filter(function (b) { return b.textContent === '???'; }).length, por: o.querySelectorAll('.wipor .spr, .wipor canvas').length, t: o.querySelector('.wixh').innerText.replace(/\s+/g, ' ') }; });
-  A(c.cards === 170 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 170 - CNT.n && c.por === 170, '도감: 170 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' still 「???」 (' + c.t + ')');
+  A(c.cards === 200 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 200 - CNT.n && c.por === 200, '도감: 200 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' still 「???」 (' + c.t + ')');
   await shot('dex_grid');
   await ev((T) => document.querySelector('.widex [data-wiid="' + T + '"]').click(), T); await sleep(500);
   c = await ev(() => document.querySelector('.widet').innerText.replace(/\s+/g, ' '));
