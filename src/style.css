@@ -8933,3 +8933,25 @@ html.lux body #app#app#app .ov.menu .sh h3 { color:var(--x-iv); background:linea
 @media (max-width:360px) {
   html body #app#app#app .ov.menu .sh h3 { padding:0 6px; font-size:16px }
 }
+
+/* ── 5.15.0 도감 쪽지 (dexslip.js): 왼쪽 위, 우편 단추 아래 · 작은 지도 옆 ── */
+#dexslip { position: absolute; left: var(--gut-l, 8px); top: calc(var(--top-h, 120px) + 52px); z-index: 6; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; max-width: min(248px, calc(100% - 140px)); min-height: 50px; padding: 5px 10px 5px 6px; border: 1px solid rgba(220, 180, 106, .6); border-left: 3px solid #dcb46a; border-radius: 8px; background: rgba(14, 10, 7, .94); color: #f4ead4; text-align: left; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); pointer-events: none; opacity: 0; transform: translateX(-14px); transition: opacity .22s ease-out, transform .22s ease-out; }
+#dexslip[hidden] { display: none; }
+#dexslip.in { opacity: 1; transform: none; }
+#dexslip .dsi { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; background: radial-gradient(#7a6649, #2e2318); overflow: hidden; }
+#dexslip .dsi canvas { max-width: 36px; max-height: 36px; object-fit: contain; image-rendering: pixelated; }
+#dexslip.ds-new .dsi canvas { filter: brightness(0) drop-shadow(0 0 1px rgba(255, 255, 255, .45)); opacity: .85; }
+#dexslip .dsi b { color: #a89c84; font-size: 20px; }
+#dexslip .dst { display: grid; gap: 1px; min-width: 0; }
+#dexslip em { justify-self: start; font: 700 12px/14px var(--f-ui); font-style: normal; color: #cdbb93; }
+#dexslip .dst > b { font-size: 14px; line-height: 17px; color: #ffe2a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dexslip small { font-size: 12px; line-height: 15px; color: #e9dcc0; word-break: keep-all; }
+#dexslip u { display: block; height: 4px; margin-top: 2px; border-radius: 2px; background: #3a3024; overflow: hidden; text-decoration: none; }
+#dexslip u i { display: block; height: 100%; border-radius: 2px; background: #dcb46a; }
+#dexslip.ds-first, #dexslip.ds-weak { border-color: #ffd675; background: linear-gradient(100deg, rgba(74, 52, 16, .96), rgba(22, 15, 8, .93)); box-shadow: 0 0 0 1px rgba(255, 214, 117, .35), 0 0 14px rgba(255, 214, 117, .35); }
+#dexslip.ds-first em, #dexslip.ds-weak em { padding: 0 6px; border-radius: 8px; background: #ffd675; color: #1c1204; }
+html.calm #dexslip { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { #dexslip { transition: none; transform: none; } }
+/* 도감소: 새로 적힌 몬스터 칸 */
+html body #app#app#app .dxpane .dexc.dxnew { position: relative; box-shadow: inset 0 0 0 2px #ffd675; }
+html body #app#app#app .dxpane .dexc .dxnewt { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: 8px; background: #ffd675; color: #1c1204; font: 700 11px/15px var(--f-ui); font-style: normal; }

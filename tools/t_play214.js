@@ -98,7 +98,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => document.querySelector('.ov [data-mdex]').click()); await sleep(500);
   const dx = await ev(() => { var o = document.querySelectorAll('.ov'), sh = o[o.length - 1], cells = sh.querySelectorAll('[data-mdx]'), kinds = {}; Object.keys(DS.ZONES).forEach(function (z) { (DS.ZONES[z].mobs || []).forEach(function (k) { kinds[k] = 1; }); }); return { h: sh.dxTitle || sh.querySelector('header h3').textContent, cells: cells.length, kinds: Object.keys(kinds).length, on: sh.querySelectorAll('.dexc.on').length, met: DS.dexCount(DS.G.save).n, hd: sh.querySelector('.dexhd').textContent.slice(0, 12) }; });
   A(dx.h === '몬스터 도감' && dx.cells >= dx.kinds && dx.on >= 2 && dx.on === dx.met, 'the bestiary lists every field kind read from the data (' + dx.cells + ' cells, ' + dx.on + ' met)');
-  await ev(() => document.querySelector('.ov [data-mdx="goblin"]').click()); await sleep(300);
+  await ev(() => { var b = document.querySelector('.ov [data-mdx="goblin"]'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await sleep(300);      // 5.15.0: 새로 적힌 칸은 이미 펼쳐져 있다 (dexslip.js)
   const dw = await ev(() => { var o = document.querySelectorAll('.ov'), sh = o[o.length - 1]; return sh.querySelector('.dexsel').innerText; });
   A(/고블린/.test(dw) && /약점: /.test(dw) && /3\d마리/.test(dw), 'thirty kills write the weak point (' + dw.replace(/\n/g, ' ') + ')');
   await shot('dex');

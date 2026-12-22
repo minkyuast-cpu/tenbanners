@@ -31,7 +31,7 @@ DS.dexBrowse = function (o, kind, rows, detail) {
   }
   var hint = trio ? '병과나 삼합 이름' : mon ? '몬스터, 지역, 약점' : '장비 이름이나 얻는 곳';
   o.querySelector('.dexhd').insertAdjacentHTML('afterend', '<div class="dxfilter"><div class="findline"><label>' + glass +
-    '<input type="search" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="' + hint + '" placeholder="' + hint + '"></label><button data-clear>초기화</button></div><div class="dxcho">' +
+    '<input type="search" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="' + hint + '" placeholder="' + hint + '"></label><button data-clear>지우기</button></div><div class="dxcho">' +
     select(trio ? '첫 병과' : mon ? '모든 지역' : '얻는 곳', labels) + (trio ? select('둘째 병과', labels) : '') + select('모든 상태', states) + '</div><p class="findcount" role="status"></p></div>');
   var bar = o.querySelector('.dxfilter'), input = bar.querySelector('input'), choices = bar.querySelectorAll('select'), status = choices[choices.length - 1];
   var cards = [].map.call(o.querySelectorAll('[data-mdx],[data-dex],[data-combo]'), function (b) {
@@ -111,6 +111,14 @@ DS.dexBrowse = function (o, kind, rows, detail) {
     var c = cards.find(function (r) { return r.b === b; });
     if (c === selected) clear(); else if (c) expand(c);
   });
+  // 밖에서 한 칸을 바로 펼친다 (도감 쪽지). 조건에 가려진 칸이면 조건을 지우고 펼친다.
+  o.dxShow = function (key) {
+    var c = cards.find(function (r) { return (r.b.dataset.mdx || r.b.dataset.dex || r.b.dataset.combo) === key; });
+    if (!c) return false;
+    if (c.row.hidden) { input.value = ''; choices.forEach(function (s) { s.value = ''; }); filter(); }
+    if (c !== selected) expand(c);
+    return true;
+  };
 };
 DS.menuShortcuts = function () {
   return '<nav class="quickways" aria-label="바로 가기"><button data-dxhall="1">' + icon('tw_book') + '도감소</button><button data-twopen="1">' + icon('house') + '마을 일</button><button data-hj="bar">' + icon('it_camp') + '막사</button></nav>';

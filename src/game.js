@@ -1520,7 +1520,8 @@ function townBadges(s) {
   try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
   var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
-  return { merc: sp ? '모집권 ' + sp : '', church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', more: bl === 1 ? '칼무덤' : '' };
+  var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.15.0: 새로 적힌 몬스터 (dexslip.js)
+  return { merc: sp ? '모집권 ' + sp : '', church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '칼무덤' : '' };
 }
 DS.townBadges = townBadges;
 var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
