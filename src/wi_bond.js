@@ -91,6 +91,11 @@ WORK_DEF.forEach(function (X) {
   if (ids.length >= WORK_NEED) WORK.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: WORK_NEED });
 });
 var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; }); WORK.forEach(function (B) { BK[B.k] = B; });
+// 도감과 기술 구경에서 같은 명단을 쓴다. 별도 이름표로 더한 위인도 빠뜨리지 않는다.
+DS.wbWorkOf = function (id) {
+  for (var i = 0; i < WORK.length; i++) if (WORK[i].ids.indexOf(id) >= 0) return WORK[i];
+  return null;
+};
 // 그 인연의 사람 가운데 지금 이 집에 살아 있는 위인
 DS.wbMine = function (s, B) { return (B && B.ids || []).filter(function (id) { return okId(id) && DS.wiLive && DS.wiLive(s, id); }); };
 function heroCh(s) { var h = s && s.chars && s.chars[s.hero]; return h && !h.vac ? h : null; }
@@ -433,10 +438,15 @@ function workHtml(s) {
   var rows = WORK.map(function (B) { var mine = DS.wbMine(s, B); return { B: B, mine: mine, on: mine.length >= B.need, seen: seenB(s, B.k) }; });
   rows.sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.mine.length - a.mine.length; });
   var on = rows.filter(function (r) { return r.on; });
-  return '<details class="wbbox wkbox"><summary>작품 인연 ' + on.length + '/' + WORK.length + '<small>' + esc(on.map(function (r) { return r.B.n; }).join(' · ') || '같은 작품의 위인 셋이 모이면 맺어진다') + '</small></summary><div class="wbrows">' + rows.map(function (r) {
+  var near = rows.filter(function (r) { return r.mine.length === r.B.need - 1; });
+  var hint = near.length ? '한 명 더 모으면 · ' + near.map(function (r) { return r.B.work; }).join(' · ') : '작품을 눌러 위인 보기';
+  return '<details class="wbbox wkbox"><summary>작품 인연 ' + on.length + '/' + WORK.length + '<small>' + esc(on.map(function (r) { return r.B.n; }).join(' · ') || hint) + '</small></summary>' +
+    '<p class="wkintro">한 집에 셋이면 맺어져요. 작품을 눌러 누가 있는지 보세요.</p><div class="wbrows">' + rows.map(function (r) {
     var B = r.B, names = r.mine.map(function (id) { return W[id].n; }).join(' · ');
-    if (r.on) return '<div class="wbr on"><b>' + esc(B.n) + '</b><small>' + esc(B.work + ' · ' + names) + '</small><i>' + esc('맺어져 있다 · ' + DS.wbPasTxt(B)) + '</i></div>';
-    return '<div class="wbr' + (r.mine.length ? '' : ' wk0') + '"><b>' + esc(B.work) + '</b><small>' + esc(r.mine.length ? names : '아직 아무도 없다') + '</small><i>' + r.mine.length + ' / ' + B.need + '명' + (r.seen ? ' · 흩어졌다' : '') + '</i></div>';
+    var close = r.mine.length === B.need - 1, count = r.mine.length + ' / ' + B.need + '명';
+    return '<button type="button" data-work="' + esc(B.k) + '" class="wbr' + (r.on ? ' on' : close ? ' wknear' : r.mine.length ? '' : ' wk0') + '"><b>' + esc(r.on ? B.n : B.work) + '</b>' +
+      '<small>' + esc((r.on && B.n !== B.work ? B.work + ' · ' : '') + (names || '아직 아무도 없다')) + '</small>' +
+      '<i>' + esc(r.on ? '맺어져 있다 · ' + DS.wbPasTxt(B) : count + (close ? ' · 한 명 더' : '') + (r.seen ? ' · 흩어졌다' : '')) + '</i></button>';
   }).join('') + '</div></details>';
 }
 DS.wbBondHtml = bondHtml;

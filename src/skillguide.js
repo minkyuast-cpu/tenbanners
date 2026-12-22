@@ -21,7 +21,7 @@ DS.skillShelf = function () {
     r.tags.forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
   });
   var html=head('위인 찾기')+
-    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 초성 · 기술 찾기"><button data-reset>초기화</button></div>'+
+    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술, 작품 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 초성 · 기술 · 작품"><button data-reset>초기화</button></div>'+
     '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'</select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
     '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','기병 전법'].map(function(t,i){
       return '<button data-set="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>';

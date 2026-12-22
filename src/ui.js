@@ -515,6 +515,15 @@ function famWarn(s, m) {
 // 2.10.1 일괄 방출: 가족이 딸린 사람 수
 function famN(s, list) { var n = list.filter(function (m) { return !!famWarn(s, m); }).length; return n ? '<p class="mwarn">가족이 있는 사람 ' + n + '명<br>방출하면 혼인이 끝나고 가문을 떠난다</p>' : ''; }
 function fireWhy(m) { return m.cast ? '방출 불가: 자기 가문의 사람' : m.h ? '방출 불가: 가주' : !DS.isSb(m) ? '방출 불가: 맹주 집 사람' : m.lk ? '방출 불가: 잠김' : ''; }      // 2.2.0: 내보낼 수 있는 이는 막사의 사람뿐
+// 보내려는 사람을 모두 뺀 뒤의 명단으로 센다. 네 명 중 한 명만 나갈 때는 인연이 유지된다.
+function workLoss(s, list) {
+  if (!list.some(function (m) { return m.wi; })) return '';
+  var left = { hero: s.hero, chars: s.chars, mercs: s.mercs.filter(function (m) { return list.indexOf(m) < 0; }) };
+  var lost = DS.WI_WORK.filter(function (B) { return DS.wbOn(s, B) && !DS.wbOn(left, B); });
+  return lost.length ? '<div class="wkloss" role="alert"><b>보내면 작품 인연이 풀려요</b>' + lost.map(function (B) {
+    return '<span>' + esc(B.work) + ' · ' + DS.wbMine(s, B).length + '명 → ' + DS.wbMine(left, B).length + '명</span>';
+  }).join('') + '</div>' : '';
+}
 // 내보내기 확인 (하나든 여럿이든 같은 창). 확인 단추만 「내보낸다」
 function askFire(ids, done, changed) {
   var s = G.save; ids = [].concat(ids);
@@ -523,16 +532,16 @@ function askFire(ids, done, changed) {
   var bad = list.filter(function (m) { return fireWhy(m); });
   if (list.length === 1 && bad.length) { A('cancel'); toast(fireWhy(bad[0])); return; }
   list = list.filter(function (m) { return !fireWhy(m); }); if (!list.length) return;
-  var one = list.length === 1 ? list[0] : null;
+  var one = list.length === 1 ? list[0] : null, loss = workLoss(s, list);
   var q = overlay('<div class="result mfirebox"><h2>' + (one ? esc(josa(DS.mercCall(one), '을를')) + ' 방출할까?' : list.length + '명을 방출할까?') + '</h2>' +
     (one ? '<div class="mwho">' + gfM(one, 3, 'l') + '<span>' + mercLine(one) + '<small>함께한 전투 ' + (one.b || 0) + ', 처치 ' + (one.k || 0) + '</small></span></div>' : '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>') +
-    (one ? famWarn(s, one) : famN(s, list)) +
+    (one ? famWarn(s, one) : famN(s, list)) + loss +
     '<p class="mwarn">되돌릴 수 없음</p><button class="btn red wide" id="yesFire">방출</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
-  var ids2 = list.map(function (m) { return m.id; });
+  var ids2 = list.map(function (m) { return m.id; }), beforeWi = list.map(function (m) { return m.wi; });
   $('#yesFire', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
     var now = ids2.map(mercById).filter(function (m) { return m && !fireWhy(m); });
-    if (s !== G.save || G.saveStale || now.length !== ids2.length) { A('cancel'); if (changed && G.save === s) changed(); toast('명단이 바뀌어 보내지 않았어요. 다시 확인하세요.'); return; }
+    if (s !== G.save || G.saveStale || now.length !== ids2.length || now.some(function (m, i) { return m.wi !== beforeWi[i]; }) || workLoss(s, now) !== loss) { A('cancel'); if (changed && G.save === s) changed(); toast('명단이 바뀌어 보내지 않았어요. 다시 확인하세요.'); return; }
     var nm = now.length === 1 ? DS.mercCall(now[0]) : ''; fireMercs(s, now); A('cancel');
     toast((nm ? josa(nm, '을를') : now.length + '명을') + ' 방출했다.');
     if (done) done(now);
@@ -560,17 +569,17 @@ function askSwap(ids, done, changed) {
   if (busy()) { no('전투 중', '전투 중에는 보낼 수 없다'); return; }
   var list = ids.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r = DS.swapReward(list);
   if (!r) { A('cancel'); toast(DS.SWAP.n + '명씩 골라야 바꿀 수 있다'); return; }
-  var warn = swapWarn(list, r);
+  var warn = swapWarn(list, r), loss = workLoss(s, list);
   var q = overlay('<div class="result mfirebox mswapbox"><h2>' + list.length + '명을 보내고 새로 뽑을까?</h2>' +
     '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>' +
     '<p class="mgain">받는 것: ' + esc(swapText(r)) + '</p>' +
-    (warn ? '<p class="mwarn" role="alert">' + esc(warn) + '</p>' : '') + famN(s, list) +
+    (warn ? '<p class="mwarn" role="alert">' + esc(warn) + '</p>' : '') + famN(s, list) + loss +
     '<p class="mwarn">보낸 사람은 돌아오지 않는다</p><div class="bswact"><button class="btn" data-close>취소</button><button class="btn gold" id="yesSwap">보내고 받는다</button></div></div>', 'modal center');
   var ids2 = list.map(function (m) { return m.id; }), wi = list.map(function (m) { return m.wi; });
   $('#yesSwap', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
     var now = ids2.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r2 = DS.swapReward(now);
-    if (s !== G.save || G.saveStale || !r2 || now.length !== ids2.length || now.some(function (m, i) { return m.wi !== wi[i]; }) || r2.tk !== r.tk || r2.wtk !== r.wtk) {
+    if (s !== G.save || G.saveStale || !r2 || now.length !== ids2.length || now.some(function (m, i) { return m.wi !== wi[i]; }) || r2.tk !== r.tk || r2.wtk !== r.wtk || workLoss(s, now) !== loss) {
       A('cancel'); if (changed && G.save === s) changed(); toast('명단이 바뀌어 보내지 않았어요. 다시 확인하세요.'); return;
     }
     fireMercs(s, now, r2); A('rare');
