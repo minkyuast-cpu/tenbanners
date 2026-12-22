@@ -62,7 +62,7 @@ function toastLift(t) {
   // 큰 메뉴의 제목과 찾기 단추가 가려지지 않도록, 알림을 닫기 바로 위에 띄운다.
   if (t.classList.contains('over')) {
     var ovs = $$('.ov:not(.ghost)', root()), front = ovs[ovs.length - 1];
-    if (front && front.matches('.menu,.dxhall,.findmenu,.twork,.mercs,.gate-window,.ngov')) {
+    if (front && front.matches('.menu,.dxhall,.findmenu,.twork,.mercs,.gate-window,.ngov,.journey')) {
       t.style.top = 'auto'; b = 'calc(76px + env(safe-area-inset-bottom, 0px))';
     }
   }
@@ -970,6 +970,12 @@ function backToField(lost) {
   enterZone(r.zone, null, r.pos);
 }
 function churchPos(town) { var z = DS.buildZone(town), p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'church'; })[0]; return p ? { x: p.x, y: p.y + 1 } : null; }
+// 이번 싸움에 쓰러진 이가 있으면 승리 농담을 쉬고 동료부터 살핀다.
+DS.battleLoss = function (g) {
+  return !!((g.lost && g.lost.length) || (g.sim && g.sim.units && g.sim.units.some(function (u) {
+    return u.side === 'ally' && u.role === 'cmd' && u.dead;
+  })));
+};
 function onWin() {
   if (G.ending) return; G.ending = true;
   if (G.scn && G.scn.pit && G.pitRun && !G.pitRun.fin) { pitWin(G.scn); return; }      // 2.18.1: 갱도는 결과 창 없이 다음 층으로
@@ -986,9 +992,9 @@ function onWin() {
   if (bl && bl.length) drops = drops.concat(bl);
   if (out.gear && DS.gear(out.gear)) drops.unshift({ kind: 'gear', id: out.gear, n: 1, grade: DS.gear(out.gear).grade, name: DS.gear(out.gear).name, boss: s.boss || 'scn' });      // 2.1.0: 정해진 보상 전설 (맹세의 검 · 용뼈 창)
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
-  barkAny('win', true);      // r32 전투 대사
+  if (!DS.battleLoss(G)) barkAny('win', true);
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
-  try { if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
+  try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
   persist();
   // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
   var bh = G.bossHold > performance.now();
@@ -996,7 +1002,17 @@ function onWin() {
   var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
   setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
   setTimeout(function () {
-    story(out.first && !s.pit ? s.outro : null, function () { DS.saveTick(); persist(); DS.showResult(s, out, function () { lineageFlush(function () { backToField(false); flushPromos(); }); }); }, s.name);
+    var lines = out.first && !s.pit ? s.outro : null;
+    if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
+    story(lines, function () {
+      DS.saveTick(); persist();
+      DS.showResult(s, out, function () {
+        lineageFlush(function () {
+          backToField(false); flushPromos();
+          if (out.travel) DS.journeyAfter(sv, out.travel);
+        });
+      });
+    }, s.name);
   }, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
@@ -1949,7 +1965,7 @@ function updateQuest() {
     else if (n.tier >= 9 && ms.length) { text = DS.charName(ms[0]) + ' ' + lvText(ms[0].L) + ' → 9단, ' + n.id + '. ' + n.name; menu = 'party'; }
     else if (plan && plan.st.ok) { text = '합일 준비 끝, 교회로'; guide = wayTo(z, z.town ? z.id : sv.town, function (p) { return p.t === 'shop' && p.kind === 'church'; }); dest = { zone: z.town ? z.id : sv.town, pick: function (p) { return p.t === 'shop' && p.kind === 'church'; } }; }
     else if (plan) {
-      text = '합일: 7단 Lv10 가문 ' + plan.done + '/' + plan.total + ', ' + (plan.low.length ? DS.flagName(plan.low[0].cls) + ' ' + lvText(plan.low[0].L) : '맹세의 깃대가 필요하다');
+      text = '합일: 7단 Lv10 가문 ' + plan.done + '/' + plan.total + ', ' + (plan.low.length ? DS.CLASSES[plan.low[0].ch.cls].name + ' ' + lvText(plan.low[0].L) : '맹세의 깃대가 필요하다');
       menu = 'party'; var ptx = text;
       // r8 hud (pace 1): 가장 긴 구간에 목적지를 준다 — 지금 층의 갱도가 부대 평균에 맞으면 그리로 길 안내 (깃발 사정은 글에 그대로, 부대 창은 ☰ 로)
       var pzq = pitZone(), pfl = DS.pitFarm ? DS.pitFarm(sv) : 0, psc = pzq && pfl && !plan.st.miss.length && DS.partyTier(sv) >= 5 ? DS.pit(pfl) : null;      // 2.2.3: 부대 평균에 맞는 가장 깊은 층

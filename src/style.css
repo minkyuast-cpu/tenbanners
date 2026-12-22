@@ -8787,34 +8787,34 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 #moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
 
 /* 5.14 도감소와 길 찾기. 위쪽에는 언제나 창 이름과 이동할 곳, 아래에는 닫기만 둔다. */
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.twork) {
   --nav-night: hsl(226,32%,11%); --nav-dark: hsl(225,28%,15%); --nav-rim: hsl(219,20%,32%);
   --nav-card: linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%));
   --nav-light: hsl(217,29%,80%); --nav-white: hsl(42,47%,94%); --nav-gilt: hsl(40,86%,73%);
   --nav-sea: hsl(172,66%,71%); --nav-deep: linear-gradient(145deg,hsl(181,44%,23%),hsl(201,54%,17%));
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet {
   height: min(94%,920px); max-height: 94%; background: linear-gradient(165deg,hsl(220,28%,18%),var(--nav-night) 40%) !important;
   border-radius: 16px 16px 0 0; border-top: 1px solid hsl(39,46%,59%); box-shadow: 0 -8px 36px hsla(226,60%,3%,.55);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet::before,
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet::after { display:none !important }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet::before,
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet::after { display:none !important }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.twork) > .sheet > .sh {
   height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid var(--nav-rim);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet > .sh {
   background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),var(--nav-dark);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) .sh h3 {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.twork) .sh h3 {
   margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:var(--nav-white);
   background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none;
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.twork) .sh h3::before { display:none }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.twork) .sh h3::before { display:none }
 html body #app#app#app .ov:is(.menu,.twork,.mercs) .sh .gold { position:static; margin:0; flex:none }
 html body #app#app#app .ov:is(.dxhall,.findmenu) .sh .gold { display:none }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
 html body #app#app#app .ov .sh :is(.findgo,.dxtop),html body #app#app#app .ov .findline button {
   display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:0 12px; min-height:40px; border-radius:9px; white-space:nowrap;
   background:var(--nav-deep); border:1px solid hsl(179,35%,46%); color:var(--nav-sea); font-size:14px; font-weight:700;
@@ -8922,12 +8922,12 @@ html body #app#app#app :is(.quickways,.findgroup,.dxpane,.dxtab,.sh) button:focu
 html.lux body #app#app#app .ov.menu > .sheet {
   background:var(--x-frame),linear-gradient(180deg,#1a1a1d,#131315 46%,#0e0e10) padding-box,var(--a-rim) border-box !important;
 }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) {
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) {
   --nav-night:hsl(30,32%,9%); --nav-dark:hsl(30,29%,14%); --nav-rim:hsl(35,27%,35%);
   --nav-light:hsl(35,33%,79%); --nav-card:linear-gradient(150deg,hsl(31,29%,22%),hsl(28,26%,15%));
 }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet { background:var(--a-panel) padding-box,var(--a-rim) border-box !important }
-html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window) > .sheet > .sh { background:var(--nav-dark) }
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet { background:var(--a-panel) padding-box,var(--a-rim) border-box !important }
+html:not(.lux) body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey) > .sheet > .sh { background:var(--nav-dark) }
 html body #app#app#app .ov.menu .sh h3 { min-height:32px; padding:0 12px; border-radius:6px; background:linear-gradient(180deg,#9a3127,#6e1f19 55%,#4a120e) }
 html.lux body #app#app#app .ov.menu .sh h3 { color:var(--x-iv); background:linear-gradient(180deg,#1c1c20,#0b0b0d); box-shadow:inset 0 0 0 1px rgba(203,182,130,.42) }
 @media (max-width:360px) {
@@ -9043,4 +9043,71 @@ html body #app#app#app .ov.gate-window .sobar.gate .sof.none .gfr { display:grid
   html body #app#app#app .ov.ngov .pick.ten .pcard.ncard { min-height:60px; gap:1px; padding:3px }
   html body #app#app#app .ov.ngov .ndet { padding:6px 8px }
   html body #app#app#app .ov.ngov .ndet p { margin-top:3px }
+}
+
+/* 5.16.0 다음 한 판. 목표와 입구를 한 단추에 담는다. */
+html body #app#app#app .ov .jr-open,html body #app#app#app .journey .sb button,html body #app#app#app .gate-window [data-tactics] {
+  color:var(--nav-white); background:var(--nav-card); border:1px solid var(--nav-rim); font:700 14px/1.35 var(--f-head);
+  padding:8px 10px; min-height:44px; border-radius:10px; cursor:pointer
+}
+html body #app#app#app .ov .jr-open { display:flex; align-items:center; gap:7px; width:100%; background:var(--nav-deep); margin:0 0 12px; color:var(--nav-sea) }
+html body #app#app#app .journey .sh b { font-size:13px; color:var(--nav-gilt) }
+html body #app#app#app .journey .sb { padding:12px; color:var(--nav-white); font-family:var(--f-head) }
+html body #app#app#app .journey section { margin-top:17px }
+html body #app#app#app .journey h4 { display:flex; align-items:center; gap:8px; font-size:16px; margin:0 0 8px; color:var(--nav-white) }
+html body #app#app#app .journey h4 b { margin-left:auto; font-size:13px; color:var(--nav-gilt) }
+html body #app#app#app .journey .sb .jr-stage { display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin:0 0 6px; padding:12px }
+html body #app#app#app .journey .sb > .jr-stage { background:var(--nav-deep); border-color:hsl(178,32%,43%) }
+html body #app#app#app .journey .sb > .jr-stage small:first-child { color:var(--nav-sea) }
+html body #app#app#app .journey .jr-face { width:46px; display:grid; place-items:center; flex:none }
+html body #app#app#app .journey .jr-face canvas { max-width:100%; height:auto; image-rendering:pixelated }
+html body #app#app#app .journey .jr-stage span { flex:1; min-width:0; display:grid; gap:3px; word-break:keep-all; overflow-wrap:anywhere }
+html body #app#app#app .journey .jr-stage b { font-size:16px }
+html body #app#app#app .journey .jr-stage small,html body #app#app#app .journey .jr-grow small { color:var(--nav-light); font:500 13px/1.35 var(--f-head) }
+html body #app#app#app .journey .jr-stage strong { text-align:right; color:var(--nav-sea); flex:none }
+html body #app#app#app .journey .jr-stage em { display:block; font-style:normal; margin-bottom:5px; font-size:12px; color:var(--nav-white) }
+html body #app#app#app .journey .jr-stage em.risk { color:hsl(13,95%,79%) }
+html body #app#app#app .journey .jr-retry .jr-stage strong,html body #app#app#app .journey .jr-stage .jr-time { color:var(--nav-gilt) }
+html body #app#app#app .journey :is(.jr-flip,.jr-grow) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+html body #app#app#app .journey .jr-grow > :not(button) { grid-column:1/-1; margin:0 }
+html body #app#app#app .journey .jr-grow > p { line-height:1.5; font-size:13px; color:var(--nav-light); word-break:keep-all }
+html body #app#app#app .journey .jr-grow > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+html body #app#app#app .journey .jr-grow span { display:grid; gap:2px; justify-items:center; text-align:center; padding:7px 3px; border-radius:8px; background:var(--nav-dark); border:1px solid var(--nav-rim); min-width:0 }
+html body #app#app#app .journey .jr-grow span small { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html body #app#app#app .journey .jr-grow span i { width:85%; height:5px; border-radius:3px; background:var(--nav-rim); margin-top:4px }
+html body #app#app#app .journey .jr-grow span u { display:block; height:100%; background:var(--nav-sea); border-radius:3px }
+html body #app#app#app .journey .sb button:active,html body #app#app#app .ov .jr-open:active { filter:brightness(1.3) }
+html body #app#app#app .gate-window [data-tactics] { color:var(--nav-gilt); min-height:40px }
+html body #app#app#app .gate-window [data-tactics].on { color:var(--nav-sea); background:var(--nav-deep) }
+html body #app#app#app .sof small.so-cls { color:#92e5d6; font:700 12px/14px var(--f-head); margin-top:3px }
+html body #app#app#app .sof .so-cls + b { margin-top:0 }
+html body #app#app#app .ov .pace-value { color:#9bead6; font-variant-numeric:tabular-nums }
+html body #app#app#app .ov.res26 .result .rfoot.jr-foot { display:grid; grid-template-columns:.76fr 1fr 1.16fr; gap:5px }
+html body #app#app#app .result .rfoot.jr-foot > :not(.btn) { grid-column:1/-1; margin:0 }
+html body #app#app#app .result .rfoot.jr-foot > .btn {
+  padding:3px; width:100%; min-width:0; min-height:44px; font-size:14px; margin:0; letter-spacing:0; position:sticky; bottom:0; z-index:2;
+  color:#fff1d4!important; background:linear-gradient(#39312a,#231f1e)!important; border:1px solid #78654a!important; text-shadow:none!important; box-shadow:none!important
+}
+html body #app#app#app .result .rfoot.jr-foot > .btn[data-nextgate] { background:linear-gradient(#ffe4a3,#dca14c)!important; color:#39210e!important }
+@media(max-width:360px) {
+  html body #app#app#app .result .rfoot.jr-foot > .btn { font-size:13px }
+  html body #app#app#app .journey .sb .jr-stage { gap:6px; padding:9px }
+  html body #app#app#app .journey .jr-face { width:32px }
+  html body #app#app#app .journey .jr-stage b { font-size:15px }
+}
+html body #app#app#app .menu .jr-links { display:grid; gap:6px; grid-template-columns:1fr 1.15fr }
+html body #app#app#app .menu .jr-open { padding:5px 2px; justify-content:center; font-size:14px }
+html body #app#app#app .menu [data-storybook] { color:var(--nav-gilt); background:var(--nav-card) }
+html body #app#app#app .jr-book .jr-acts { display:flex; flex:none; padding:10px 12px 0; gap:6px }
+html body #app#app#app .jr-book .jr-acts button { flex:1; padding:4px 0; background:var(--nav-deep); border:1px solid var(--nav-rim); color:var(--nav-sea); font:700 14px var(--f-head); border-radius:9px; min-height:40px }
+html body #app#app#app .jr-book .sb p { color:var(--nav-light); margin:0; font-size:13px; text-align:center }
+html body #app#app#app .jr-book h4 { padding-top:12px; font-size:14px; color:var(--nav-gilt) }
+html body #app#app#app .jr-chapter { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:5px; align-items:center; padding:9px 0; border-bottom:1px solid var(--nav-rim); font-size:15px; word-break:keep-all }
+html body #app#app#app .jr-chapter small { display:block; color:var(--nav-gilt); margin-top:4px; font-size:12px }
+html body #app#app#app .jr-book .sb .jr-chapter button { padding:4px 9px; font-size:13px }
+html body #app#app#app .jr-book .sb .jr-end { background:var(--nav-deep); color:var(--nav-sea); margin:12px 0; width:100% }
+@media (max-width:360px) {
+  html body #app#app#app .jr-chapter { font-size:14px }
+  html body #app#app#app .jr-book .sb .jr-chapter button { padding:4px 6px }
+  html body #app#app#app .menu .jr-open { font-size:13px }
 }

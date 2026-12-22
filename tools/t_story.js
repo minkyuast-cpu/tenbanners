@@ -8,7 +8,7 @@
 // ④ 진짜 화면에서: 도입부 · 1 · 13 · 30번 도입 · 엔딩 · 다음 세대의 장 도입 · 보스 등장 연출 · 마을 사람 — 오류 없이 끝까지 넘어간다
 // ⑤ 2.4.1 그 밖의 글 표(성격 말버릇 · 가문명 버릇 말 · 전투 대사 · 마지막 한마디 · 별명 · 현상 수배 · 연무장 · 뽑기 한마디 · 장비 내력 · 들판 · 가문의 유산 · 필살기 한 줄 · 연대기 · 대 끊김 · 출신)도 같은 잣대로:
 //    빈 글이 없다 · 덜 채운 '{…}' 가 없다 · 한 줄 60자 안쪽(머리 위에 뜨는 글은 더 짧게) · 도움말은 진짜 화면에서 빈 줄 · 덜 채운 글이 없고 「세계」 묶음이 보인다
-// ⑧ 2.6.0 판마다 가운데가 있다: 새 판 · 열 가문이 다 열린 판에서 도입 8~14줄 · 맺음 8~17줄 · 맹주가 판마다 입을 연다 · 단톡방 한마디로 끝나는 맺음은 셋에 하나 아래 ·
+// ⑧ 2.6.0 판마다 가운데가 있다: 새 판 · 열 가문이 다 열린 판에서 도입 8~14줄 · 맺음 8~17줄 (5.16에서 늘린 장면은 줄 수를 따로 확인) · 맹주가 판마다 입을 연다 · 단톡방 한마디로 끝나는 맺음은 셋에 하나 아래 ·
 //    「삼백 년」은 정해 둔 판에만 · 「나 때는」은 서른 판에 셋 아래 · 전장 메모 열세 줄은 글자 그대로 · 열 가문이 막마다(1~10 · 11~20 · 21~30) 선대의 입으로도 지금 가주의 입으로도 말한다 · 싸움 도중의 한마디 표
 'use strict';
 module.exports = async function (page, shot, L) {
@@ -371,7 +371,13 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 30; n++) {
-        [['새 판', fresh], ['열 가문', open]].forEach(function (st) { var I = st[1][n].i.length, O = st[1][n].o.length; if (I < 8 || I > 14) bad.push(st[0] + ' ' + n + '번 도입 ' + I + '줄'); if (O < 8 || O > 17) bad.push(st[0] + ' ' + n + '번 맺음 ' + O + '줄'); });
+        // 5.16.0에서 사연을 늘린 여덟 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
+        [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
+          var I = st[1][n].i.length, O = st[1][n].o.length;
+          var intro = { 15: 21, 30: 16 }[n], outro = { 11: 19, 14: 22, 20: 20, 25: 20, 29: 18, 30: st[1] === fresh ? 23 : 24 }[n];
+          if (intro ? I !== intro : I < 8 || I > 14) bad.push(st[0] + ' ' + n + '번 도입 ' + I + '줄');
+          if (outro ? O !== outro : O < 8 || O > 17) bad.push(st[0] + ' ' + n + '번 맺음 ' + O + '줄');
+        });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;
         if (F.some(function (l) { return l.w === '줄수'; })) heroIn++;
@@ -397,7 +403,7 @@ module.exports = async function (page, shot, L) {
   }, MEMO);
   if (v6.bad.length) console.log(v6.bad.slice(0, 30).join('\n'));
   console.log('     도입/맺음 줄 수(새 판) ' + v6.rows.join(' '));
-  A(v6.bad.length === 0 && v6.heroIn === 30 && v6.memo === 13, 'every stage has a middle (intro 8–14, outro 8–17 lines in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「삼백 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
+  A(v6.bad.length === 0 && v6.heroIn === 30 && v6.memo === 13, 'every stage has a middle (original range or exact extended scene length in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「삼백 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
   A(v6.chatEnd <= 10 && v6.na <= 3, 'outros ending on a 단톡방 line: ' + v6.chatEnd + ' of 30 (≤ 10) · 「나 때는」 in the thirty stages: ' + v6.na + ' (≤ 3)');
   A(v6.gate.anc === 1 && v6.gate.live === 1 && v6.gate.hushA === 0 && v6.gate.hushL === 1 && v6.gate.call === 2 && v6.banter >= 100, 'stage 30 reads in both voices (선대 서슬 「교대 왔다, 김철수」 / the living 프레이; the hush line only from a living 아담스; 옥분이네 from either 달래) · ' + v6.banter + ' mid-battle bubbles ≤ 16 chars');
   console.log('story done');

@@ -191,7 +191,9 @@ function settle(m, sv, s, out) {
   var ok = false; try { ok = DS.msnJudge(m, m.sim); } catch (x) { ok = false; }
   var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v });
   var got = ok ? DS.msnGive(sv, s, m.rw) : null;
-  var res = out.msn = { key: m.key, ok: ok, line: line, who: who(sv, line, !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
+  var loss = DS.battleLoss(G);
+  if (loss) line = ok ? '약속은 지켰어. 이제 곁에 있는 사람 손 좀 잡아 줘.' : '오늘 훈수는 여기까지. 너는 어디 다친 데 없니?';
+  var res = out.msn = { key: m.key, ok: ok, line: line, who: who(sv, line, loss || !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
   DS.msnLast = res; M = null; var e = document.getElementById('msn'); if (e) e.hidden = true;
   return res;
 }

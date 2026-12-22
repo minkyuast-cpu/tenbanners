@@ -60,7 +60,7 @@ setInterval(function () {
     var B = cur.B, now = performance.now(), it = B.q[0];
     if (now < it.due) return;
     var u = sim.byId[it.id], dead = !u || u.dead || !(u.hp > 0);
-    if (dead || !on() || now - it.due > DS.BANTER.hold * 1000) { B.q.shift(); return; }      // 말할 사람이 없다 · 너무 늦었다
+    if (dead || (it.who === 'hero' && DS.battleLoss(G)) || !on() || now - it.due > DS.BANTER.hold * 1000) { B.q.shift(); return; }      // 말할 사람이 없다 · 너무 늦었다
     if (busy() || !G.view.onScreen(u.x, u.y)) return;
     B.q.shift();
     G.view.bark(u.id, it.text, DS.BANTER.life);
