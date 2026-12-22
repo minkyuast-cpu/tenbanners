@@ -32,7 +32,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { var g = DS.G; DS.ui.closeAll(); if (g.scn && DS.quitScenario) { try { DS.quitScenario(); } catch (x) {} } });
   await ev(() => { DS.G.scn = null; DS.G.ending = null; DS.enterZone('haemil'); }); await sleep(1200); await L.closeAll(page);
   c = await ev(() => { var s = DS.G.save; return { pm: (s.pmail || []).map(function (m) { return m.id + ':' + (m.tk || 0) + ':' + (m.ltk || 0); }).join(), gift: JSON.stringify((DS.GIFT_MAIL || []).filter(function (g) { return g.id === 'v4open'; }).map(function (g) { return [g.tk, g.ltk, g.all]; })) }; });
-  A(/v4open:40:4/.test(c.pm) && c.gift === '[[40,4,1]]', 'the 4판 gift mail is waiting: 40 tickets and 4 legend tickets');
+  A(!c.pm && c.gift === '[]', 'no expired 4th edition gift or inbox');
   await ev(() => { var s = DS.G.save; DS.G.quiet = false; DS.ui.persist(); DS.Save.setMeta({ seenVer: '3.4.0', w3: 1, w4: 0, w4p: 0 }); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleIntroReset(); DS.titleShow(); });
   await sleep(3300);
   c = await ev(() => { var b = document.querySelector('#btnCont'), n = b.querySelector('.tc-new'); return { nw: n ? n.textContent : '', ov: !!document.querySelector('.ov') }; });
@@ -54,7 +54,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var w = document.querySelector('.ov .w4'), s = w.querySelector('.w4-s[data-s="4"]'), b = w.querySelector('[data-w4go="1"]').getBoundingClientRect(), r = s.getBoundingClientRect(); return { t: s.innerText.replace(/\s+/g, ' '), li: s.querySelectorAll('.w4-new li').length, btnIn: b.bottom <= innerHeight && b.height >= 44, in: r.top >= 0 && r.bottom <= innerHeight, fs: Math.min.apply(null, [].map.call(s.querySelectorAll('h2, p, span, b, small, button'), function (e) { return parseFloat(getComputedStyle(e).fontSize); })), meta: DS.Save.meta(), run: !!DS.G.running }; });
   await shot('w4_5');
   A(c.li === 4 && c.btnIn && c.in && c.fs >= 12 && !c.run && c.meta.w4 === 1, 'the last scene fits the screen: four new things and the button');
-  A(/작전 카드/.test(c.t) && /연계/.test(c.t) && /어스름의 거래/.test(c.t) && /연속 처치/.test(c.t) && /모집권 40장/.test(c.t) && /전설 영웅 모집권 4장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'last scene text: 「' + c.t.slice(0, 160) + '」');
+  A(/작전 카드/.test(c.t) && /연계/.test(c.t) && /어스름의 거래/.test(c.t) && /연속 처치/.test(c.t) && !/선물이 우편|모집권 40장|모집권 4장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'last scene text: 「' + c.t.slice(0, 160) + '」');
   await page.click('[data-w4go="1"]'); await sleep(1500);
   c = await ev(() => ({ run: !!DS.G.running, w4: !!document.querySelector('.w4'), meta: DS.Save.meta(), ver: DS.VERSION }));
   A(c.run && !c.w4 && c.meta.seenVer === c.ver && c.meta.w4 === 1, '「깃발을 든다」 goes on into the game');

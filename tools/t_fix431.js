@@ -1,4 +1,4 @@
-// 4.3.1 「밤샘 손질」: 하던 판이 있으면 새로 시작 전에 한 번 더 묻는다 · 영웅관 딱지의 모집권 수 = 보통 모집권 수
+// 4.3.1 「밤샘 손질」: 하던 판이 있으면 새로 시작 전에 한 번 더 묻는다 · 영웅관 첫 모집권과 마을 딱지의 종류와 수
 //   · 별 선물 단추 옆에 받을 것 (여러 단계면 모두 더한 것) · 출전 창의 자동 전투 글 · 지도의 「들판」
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
@@ -8,8 +8,8 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.G.save.gold = 4321; DS.ui.persist(); });
 
   // ── ① 딱지의 모집권 수 ──
-  let c = await ev(() => { var s = DS.G.save, o = {}; s.tickets = 2; s.ltk = 10; s.wtk = 1; o.a = DS.townBadges(s).merc; s.tickets = 0; o.b = DS.townBadges(s).merc; s.ltk = 0; s.wtk = 0; o.c = DS.townBadges(s).merc; s.tickets = 2; return o; });
-  A(c.a === '모집권 2' && c.b === '모집권 11' && c.c === '', 'the hall tag counts ordinary tickets when there are any, special ones only when there are none (' + JSON.stringify(c) + ')');
+  let c = await ev(() => { var s = DS.G.save, o = {}; s.tickets = 2; s.ltk = 10; s.wtk = 1; o.wi = DS.townBadges(s).merc; s.wtk = 0; o.a = DS.townBadges(s).merc; s.tickets = 0; o.b = DS.townBadges(s).merc; s.ltk = 0; s.wtk = 0; o.c = DS.townBadges(s).merc; s.tickets = 2; return o; });
+  A(c.wi === '위인 1' && c.a === '모집권 2' && c.b === '전설 10' && c.c === '', 'the hall tag names and counts the first available ticket type (' + JSON.stringify(c) + ')');
 
   // ── ①-b 별의 셈: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸우다 떠난 이는 별 하나) ──
   c = await ev(() => { var G = DS.G, q0 = G.lineageQ, l0 = G.lost, o = {}; G.lost = [];

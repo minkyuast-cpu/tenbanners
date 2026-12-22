@@ -804,7 +804,7 @@ DS.newSave = function (name, heroCls) {
   var s = {
     v: DS.SAVE_V || 11, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
     items: { herb: 5, mana: 2, endo: 1 }, cleared: {}, visited: { haemil: true },
-    gear: {}, mercs: [], mnid: 1, sortie: [], tickets: 2, pity: 0, fallen: [],      // r35: 처음 모집권 1장 (예전 2장) · 2.2.4: 다시 2장 — 가문이 영웅관에서만 열리니 첫 두 가문을 바로 열 수 있게 (초반에 셋이 함께 싸운다)
+    gear: {}, mercs: [], mnid: 1, sortie: [], tickets: 2, wtk: 10, pity: 0, fallen: [],      // r35: 처음 모집권 1장 (예전 2장) · 2.2.4: 다시 2장 — 가문이 영웅관에서만 열리니 첫 두 가문을 바로 열 수 있게 (초반에 셋이 함께 싸운다)
    
     zone: 'haemil', pos: null, town: 'haemil', crest: false, pit: 1, pitBest: 0, pitCur: 1, pitV: 2, kills: 0, time: 0,
     opt: { sfx: true, bgm: true, speed: DS.spdOf(), refill: true }, seen: {}, perk: null, news: [], ver: DS.VERSION || ''
@@ -1062,7 +1062,6 @@ DS.fuse = function (save, ids, opt) {
     if (h === H || !h) return;
     var w = who[i];
     ['w', 'a'].forEach(function (sl) { var id = h[sl]; if (id) { save.gear[id] = (save.gear[id] || 0) + 1; h[sl] = null; } });      // 든 장비는 가방으로
-    if (w.it && DS.giveMercItem) DS.giveMercItem(save, w.id, null);      // 든 물건은 소지품으로
     gone.push({ cls: h.cls, name: names[i], hid: h.id, m: w, hx: +h.hx || 0 });
     DS.loseMerc(save, w.id);
     z[h.cls] = { g: gen, t: Math.round(+save.time || 0), by: H ? H.cls : '', rep: names[ri], n: names[i] };

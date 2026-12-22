@@ -604,7 +604,7 @@ P.rouse = function (e) {
     if (o === e || (e.grp != null && o.grp === e.grp && !(o.calmT > self.t))) { o.aggro = true; o.stuck = 0; o.busy = Math.min(o.busy, 0.25 + self.rand() * 0.3); self.emit({ t: 'aggro', id: o.id }); }
   });
   this.combat = true;
-  this.hushT = 0;      // 2.14.0 살금 가루는 싸움이 붙으면 끝난다
+  this.hushT = 0;      // 연막 주머니는 싸움이 붙으면 끝난다
 };
 P.hurt = function (v, dmg, src, o) {
   if (v.dead || v.veil) return;      // 2.9 veil: 막 사이에 물러나 있는 이 (30번 무릎 꿇은 김철수) — 맞지 않는다
@@ -1266,41 +1266,33 @@ P.enrage = function (u) {
   this.emit({ t: 'enrage', id: u.id });
 };
 // 아이템 (약초·마나초·기운초). 폭탄은 기술 i_bomb 으로 처리.
-var ITEM_FX = { herb: 1, mana: 1, endo: 1, camp: 1, smoke: 1, drum: 1, hush: 1 };      // 엔진이 효과를 아는 소모품 (나머지는 기술 i_키 로, 길잡이 깃발은 화면 쪽 DS.useFieldItem 으로)
-var ITEM_SELF = { camp: 1, smoke: 1, drum: 1, hush: 1 };      // 2.14.0: 겨누지 않고 게이지도 들지 않는 들판의 소모품
+var ITEM_FX = { herb: 1, mana: 1, endo: 1, camp: 1, smoke: 1 };      // 엔진이 효과를 아는 소모품 (나머지는 기술 i_키 로, 길잡이 깃발은 화면 쪽 DS.useFieldItem 으로)
+var ITEM_SELF = { camp: 1, smoke: 1 };      // 2.14.0: 겨누지 않고 게이지도 들지 않는 들판의 소모품
 P.itemCost = function (u) { return TK.item * this.q(u) * (u.fx && u.fx.itemUp ? 0.5 : 1); };      // 약초 · 마나초에 드는 게이지 (약초 솜씨 itemUp 이면 절반)
-// 모닥불 꾸러미 · 살금 가루 (싸움이 없을 때) · 연막 주머니 (싸울 때, 보스가 없을 때) · 싸움 북 (곁에 조용한 무리가 있을 때). 들판에서만
+// 모닥불 꾸러미 (싸움이 없을 때) · 연막 주머니 (싸울 때, 보스가 없을 때)
 P.useSelfItem = function (u, key) {
-  var self = this, zone = this.mode === 'zone', near = null;
-  if ((key === 'camp' || key === 'hush') && (this.combat || !zone)) { this.say(u, '싸움이 없을 때만 쓴다'); return false; }
+  var self = this, zone = this.mode === 'zone';
+  if (key !== 'camp' && key !== 'smoke') return false;
+  if (key === 'camp' && (this.combat || !zone)) { this.say(u, '싸움이 없을 때만 쓴다'); return false; }
   if (key === 'smoke') {
     if (!this.combat || !zone) { this.say(u, '싸울 때만 쓴다'); return false; }
     if (this.units.some(function (e) { return !e.dead && e.side === 'enemy' && e.aggro && e.role === 'boss'; })) { this.say(u, '보스 앞에서는 못 쓴다'); return false; }
-  }
-  if (key === 'drum') {
-    near = zone ? this.units.filter(function (e) { return !e.dead && e.side === 'enemy' && !e.aggro && e.role !== 'boss' && dist(u, e) <= 9; }) : [];
-    if (!near.length) { this.say(u, '곁에 무리가 없다'); return false; }
   }
   this.inv[key]--; this.emit({ t: 'item', id: u.id, key: key, tid: u.id }); this.emit({ t: 'inv' });
   if (key === 'camp') this.units.forEach(function (a) {
     if (a.dead || a.side !== 'ally') return;
     self.heal(a, a.mhp * 0.3); if (a.mmp && a.mp < a.mmp) a.mp = Math.min(a.mmp, a.mp + Math.round(a.mmp * 0.3)); a.gauge = 100;
   });
-  if (key === 'hush') this.hushT = this.t + 30;      // aiEnemy 가 읽는다: 그동안 적이 알아보는 거리가 2칸
   if (key === 'smoke') {      // 서로 닿지 못해 물러날 때(tick)와 같은 길: 쫓던 적이 모두 가라앉는다. 걸어 둔 예고도 거둔다
     this.units.forEach(function (e) { if (!e.dead && e.side === 'enemy' && e.aggro) { e.aggro = false; e.calmT = self.t + 12; e.stuck = 0; self.emit({ t: 'calm', id: e.id }); } });
     if (this.tele.length) { this.tele = this.tele.filter(function (T) { if (T.u.side === 'enemy') { T.u.casting = null; self.emit({ t: 'castEnd', tid: T.id, cancel: true }); return false; } return true; }); this.reDanger(); }
     this.combat = false; this.lastHit = this.t; this.hushT = Math.max(this.hushT || 0, this.t + 12);      // 연막 속에서는 다른 무리도 우리를 잘 못 본다 (살금 가루와 같은 길)
   }
-  if (key === 'drum') {      // 9칸 안의 조용한 무리를 모두 깨운다. 불려 온 적은 골드를 더 준다 (kill 의 reward 가 gk 를 곱한다)
-    near.forEach(function (e) { e.calmT = 0; if (!e.drum) { e.drum = 1; e.gk = (e.gk || 1) * 1.3; } });
-    near.forEach(function (e) { self.rouse(e); });
-  }
   u.busy = 0.35;
   return true;
 };
 P.useItem = function (u, key, tgt) {
-  if (!(this.inv[key] > 0)) return false;
+  if (!(this.inv[key] > 0) || (DS.RETIRED_ITEMS && Object.prototype.hasOwnProperty.call(DS.RETIRED_ITEMS, key))) return false;
   if (DS.BAL.fix28 && !ITEM_FX[key]) { this.say(u, '여기서는 쓸 수 없다'); return false; }      // 효과 없이 개수만 깎이던 것 (귀환 두루마리·모닥불 꾸러미가 전투 막대로 들어오면)
   if (key === 'endo') { var EN = DS.ENDO || { gauge: 50, cd: 15 }; if (this.t < (this.endoT || 0)) { this.say(u, '기운초는 ' + Math.ceil(this.endoT - this.t) + '초 뒤'); return false; } this.endoT = this.t + EN.cd; this.inv.endo--; u.gauge = Math.min(100, u.gauge + EN.gauge); this.emit({ t: 'item', id: u.id, key: key, tid: u.id }); this.emit({ t: 'inv' }); u.busy = 0.2; return true; }
   if (ITEM_SELF[key]) return this.useSelfItem(u, key);
@@ -2223,7 +2215,7 @@ P.aiEnemy = function (u) {
   var self = this, allies = this.allies();
   if (!u.aggro) {
     var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false, md = 1e9;
-    if (this.hushT > this.t && u.role !== 'boss') R = 2;      // 2.14.0 살금 가루: 두 칸까지 다가가야 알아본다
+    if (this.hushT > this.t && u.role !== 'boss') R = 2;      // 연막 주머니: 두 칸까지 다가가야 알아본다
     for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
     if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)

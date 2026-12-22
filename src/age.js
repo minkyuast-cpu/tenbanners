@@ -148,7 +148,6 @@ DS.ageCheck = function (s, at) {
     else if (wm && wm.again && mine) evs.push({ t: 'elder', mid: m.id, a: inLin ? p.id : 0, left: wm.left, w: wm.w, again: 1 });      // 2.10.1: 남은 해 5 · 3 · 1
     if (!(m.ls && a >= m.ls)) return;
     var name = (DS.mercCall ? DS.mercCall(m) : '') || m.n || '', kind = DS.mercKind(m), word = (DS.AGE_KIND[m.type] || {}).word || NAT;
-    if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 지녔던 물건은 가방으로 (싸우다 쓰러진 것이 아니므로)
     var lost = DS.loseMerc(s, m.id); if (!lost) return;
     var f = DS.fallenRecord ? DS.fallenRecord(lost, at || '') : { n: lost.n, type: lost.type, g: lost.g, at: at || '' };
     f.why = word; f.age = a;

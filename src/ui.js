@@ -205,7 +205,7 @@ function enhPv(g, own, done) {
     else { h += row(SNAME[k], a[k], b[k]); h += row('치명타', Math.round(a.crit * 100), Math.round(b.crit * 100), '%'); }
   } else if (arm) h += row('방어, 마방', Math.round((g.ad || 0) * 100), Math.round((nx.ad || 0) * 100), '%') + row('방어구 HP', Math.round((g.ad || 0) * 100), Math.round((nx.ad || 0) * 100), '%');
   else h += row('공격, 마공', Math.round(g.amp * 100), Math.round(nx.amp * 100), '%') + row('치명타', Math.round(g.crit * 100), Math.round(nx.crit * 100), '%');
-  return h + '</div>';
+  return h + '</div>' + DS.temperHtml(done ? nx : g, ch, false) + (done ? '' : DS.temperHtml(g, ch, true));
 }
 function enhNextGain(g, own) {      // 「다음 +2 (공격 75→81)」
   var nx = DS.gear(g.base + '+' + (g.enh + 1)), ch = enhWho(g, own); if (!nx || !ch) return '';
@@ -403,31 +403,23 @@ function cmdGearClick(e, chId, o) {
   }
   return false;
 }
-// 2.2.0 머리의 장비 칸 (가문 창 · 가주와 맹주의 사람 창): 무기 · 방어구 타일 (그림 · 등급 테 · +강화). 사람이 든 물건(가주 · 가문원 · 막사)은 셋째 타일 — 있을 때만
-//   누르면 고르기 창(pickGear · 물건은 loot.js 의 mercItem). ch = 가문(장비의 주인) 또는 null, who = 물건을 드는 사람 또는 null
-function hasMItems(s) { return !!(DS.lootUI && DS.lootUI.mercItem && Object.keys(DS.MGEAR || {}).some(function (k) { return (s.items[k] || 0) > 0; })); }
+// 가주와 맹주의 무기와 방어구 두 칸.
 function gTile(sl, lab, g, bb, off) {
   if (!g) return '<button class="gt2 empty sl-' + sl + '" data-gslot="' + sl + '" aria-label="' + lab + ' 비어 있음"><span class="gph" aria-hidden="true">' + lab + '</span><span class="gtx"><b>' + lab + '</b><small>비어 있다</small></span>' + (bb ? '<i class="gup" title="가방에 맞는 것이 있다">▲</i>' : '') + '</button>';
   var gr = Math.max(1, Math.min(5, +g.grade || 1));
   return '<button class="gt2 sl-' + sl + ' lr' + gr + '" data-gslot="' + sl + '" aria-label="' + lab + ': ' + esc(g.name) + (g.enh ? ' +' + g.enh : '') + '" style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', g.id, { size: 36 }) : '') + (g.enh ? '<i class="gen ' + enhCls(g.enh) + '">+' + g.enh + '</i>' : '') +
     '<span class="gtx"><b>' + esc(g.name) + '</b><small>' + lab + (off ? ' <i class="goff g50">' + esc(DS.gearOffTxt()) + '</i>' : '') + '</small></span>' + (bb ? '<i class="gup" title="가방에 더 좋은 것이 있다">▲</i>' : '') + '</button>';      // 2.6.0 off: 병과에 맞지 않는 장비
 }
-function gearSlots(ch, who) {
-  var s = G.save, h = '';
+function gearSlots(ch) {
+  var h = '';
   if (ch) [['w', '무기'], ['a', '방어구']].forEach(function (sl) { var g0 = DS.gear(ch[sl[0]]); h += gTile(sl[0], sl[1], g0, bestInBag(ch, sl[0]), !!g0 && !DS.gearFits(ch.cls, g0)); });
-  if (who && (who.it || hasMItems(s))) {
-    var I = who.it && DS.ITEMS[who.it];
-    h += I ? '<button class="gt2 sl-it lr2" data-gslot="it" aria-label="든 물건: ' + esc(I.name) + '">' + (DS.iconHtml ? DS.iconHtml('item', who.it, { size: 36 }) : '') + '<span class="gtx"><b>' + esc(I.name) + '</b><small>물건</small></span></button>'
-      : '<button class="gt2 empty sl-it" data-gslot="it" aria-label="물건 비어 있음"><span class="gph" aria-hidden="true">물건</span><span class="gtx"><b>물건</b><small>비어 있다</small></span></button>';
-  }
-  return h ? '<div class="gsl2 n' + ((ch ? 2 : 0) + (h.indexOf('data-gslot="it"') >= 0 ? 1 : 0)) + '">' + h + '</div>' + (ch && DS.autoEqBtn ? DS.autoEqBtn(ch) : '') : '';      // 2.6.0: 빈 칸이 있고 가방에 입힐 것이 있으면 「장비 자동 착용」 (handover.js)
+  return h ? '<div class="gsl2 n2">' + h + '</div>' + (ch && DS.autoEqBtn ? DS.autoEqBtn(ch) : '') : '';      // 2.6.0: 빈 칸이 있고 가방에 입힐 것이 있으면 「장비 자동 착용」 (handover.js)
 }
-// 장비 칸을 눌렀다: 처리했으면 true. chId = 장비의 주인 가문, mid = 물건을 드는 사람
-function gearSlotClick(e, chId, mid, o) {
+// 장비 칸을 눌렀다: 처리했으면 true. chId = 장비의 주인 가문
+function gearSlotClick(e, chId, o) {
   if (DS.autoEqClick && DS.autoEqClick(e, chId, o)) return true;      // 2.6.0 「장비 자동 착용」
   var b = e.target.closest('[data-gslot]'); if (!b) return false;
   var sl = b.dataset.gslot; A('tap');
-  if (sl === 'it') { if (mid && DS.lootUI && DS.lootUI.mercItem) DS.lootUI.mercItem(G.save, mid, function () { if (o.isConnected) o.draw(); }); return true; }
   if (chId) pickGear(chId, sl, o);
   return true;
 }
@@ -500,12 +492,9 @@ function mercStatLine(n, base) {
 // ── r12 screen: 부대원 한 줄 · 사람 창 · 고르기 시트 · 막사(여럿 고르기) ──
 // 단추 위치 문법: 줄을 누르면 살펴본다(「살펴보기」 단추 없음) · 명부의 사람 줄 끝에는 단추가 없다 · 맡기는 일은 깃발 카드의 칸에서 · 되돌릴 수 없는 것은 창 맨 아래 붉은 단추 하나
 function mercLine(m) { return '<b>' + esc(DS.mercCall(m) || '') + '</b> ' + gpips(m.g) + ' <i class="own">' + DS.MERCS[m.type].name + ', ' + lv(DS.pL(m)) + '</i>'; }
-// 내보낸다: 들린 물건은 가방으로 (쓰러질 때만 잃는다). 가방으로 돌아온 물건 이름들
 function fireMercs(s, list) {
-  var back = [];
-  list.forEach(function (m) { if (m.it && DS.giveMercItem) { var k = m.it; if (DS.giveMercItem(s, m.id, null) && DS.ITEMS[k]) back.push(DS.ITEMS[k].name); } DS.loseMerc(s, m.id); });
+  list.forEach(function (m) { DS.loseMerc(s, m.id); });
   DS.rebuildParty(); DS.updateQuest(); U.persist();
-  return back;
 }
 // 3.0 가계도: 가족(배우자·자식·부모)인 부대원을 내보내면 혼인이 끝나고 가문을 떠난다
 function famWarn(s, m) {
@@ -531,17 +520,17 @@ function askFire(ids, done) {
   var bad = list.filter(function (m) { return fireWhy(m); });
   if (list.length === 1 && bad.length) { A('cancel'); toast(fireWhy(bad[0])); return; }
   list = list.filter(function (m) { return !fireWhy(m); }); if (!list.length) return;
-  var its = list.filter(function (m) { return m.it && DS.ITEMS[m.it]; }).length, one = list.length === 1 ? list[0] : null;
+  var one = list.length === 1 ? list[0] : null;
   var q = overlay('<div class="result mfirebox"><h2>' + (one ? esc(josa(DS.mercCall(one), '을를')) + ' 방출할까?' : list.length + '명을 방출할까?') + '</h2>' +
     (one ? '<div class="mwho">' + gfM(one, 3, 'l') + '<span>' + mercLine(one) + '<small>함께한 전투 ' + (one.b || 0) + ', 처치 ' + (one.k || 0) + '</small></span></div>' : '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>') +
-    (its ? '<p class="mnote">장착한 물건 ' + its + '개: 가방으로</p>' : '') + (one ? famWarn(s, one) : famN(s, list)) +
+    (one ? famWarn(s, one) : famN(s, list)) +
     '<p class="mwarn">되돌릴 수 없음</p><button class="btn red wide" id="yesFire">방출</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   var ids2 = list.map(function (m) { return m.id; });
   $('#yesFire', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
     var now = ids2.map(mercById).filter(function (m) { return m && !fireWhy(m); }); if (!now.length) return;
-    var nm = now.length === 1 ? DS.mercCall(now[0]) : '', back = fireMercs(s, now); A('cancel');
-    toast((nm ? josa(nm, '을를') : now.length + '명을') + ' 방출했다.' + (back.length ? ' 물건 ' + back.length + '개는 가방으로.' : ''));
+    var nm = now.length === 1 ? DS.mercCall(now[0]) : ''; fireMercs(s, now); A('cancel');
+    toast((nm ? josa(nm, '을를') : now.length + '명을') + ' 방출했다.');
     if (done) done(now);
   });
 }
@@ -639,14 +628,13 @@ function mercInfo(id, parent) {
     var pow = pl.k === 'bear' && ph ? DS.flagPower(s, ph, m) : pl.k === 'fol' && ph ? DS.power(DS.mercSpec(ph, m)) : seatPow(seat, m);
     var tags = '<i class="rtag r-' + (pl.k || 'bar') + '">' + esc(roleOf(m) || '자리 없음') + '</i>' + gbadge(m.g, m) + '<i class="ctag">' + esc(DS.MERCS[m.type].name) + '</i>' + (m.sx ? '<i class="ctag sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + agTag(m) + (tag ? '<i class="ctag">' + esc(tag) + '</i>' : '') + (ttl ? '<i class="ttl">' + esc(ttl) + '</i>' : '');
     var html = sheetHead({ spr: mercSpr(m, 4), g: m.g, who: 'm' + m.id, name: esc(m.n || ''), sn: m.sn, tags: tags, lv: m, pow: pow, powLab: pl.k === 'sb' ? (ph ? '가주가 되면' : '전투력') : '전투력' });
-    html += gearSlots(pl.k === 'bear' && ph ? ph : null, m);      // 2.2.0: 가주면 가문의 장비 + 든 물건, 가문원·막사는 든 물건 (있을 때만)
+    html += gearSlots(pl.k === 'bear' && ph ? ph : null);
     html += vitBars(u, m.hp, pl.k === 'bear' && ph ? ph.mp : 1, m);
     if (pl.k === 'sb') html += '<button class="row place pl2" data-goflag="' + pl.ch + '"' + (pl.ch ? '' : ' disabled') + '>' + (ph ? crestH(ph, 20) : '') + '<span class="tx"><b>막사에서 기다린다</b><small>' + esc((ph ? DS.flagName(ph.cls) + '이 비면 저절로 가주가 된다' : heroFits(s, m) ? '맹주와 같은 병과. 맹주가 쓰러지면 뒤를 이을 수 있다' : '같은 병과 가문이 없다') + '. 같은 병과 가주가 얻는 경험치의 ' + pct + '%를 함께 얻는다') + '</small></span>' + (pl.ch ? '<i class="go" aria-hidden="true">›</i>' : '') + '</button>';
     else if (ph) html += '<button class="row place pl2" data-goflag="' + ph.id + '">' + crestH(ph, 20) + '<span class="tx"><b>' + esc(pl.t) + '</b><small class="fx2">' + hFx(ph, pl.k === 'fol') + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead(key) + statBars(seat, m) + cmpBlock(key, seat, m);
     var bfl = DS.bearsFlag ? DS.bearsFlag(s, m) : null; if (!bfl && pl.k === 'sb' && ph) bfl = ph;      // r27: 태생 병과 (가주·막사면 그 가문과 맞는지)
     html += trChips(m, bfl) + ultChip(m, key);
-    // 2.2.0: 든 물건은 머리의 장비 칸으로 옮겼다 (gearSlots)
     html += lgSpouseRow('merc', m.id);      // r4 가문
     var rec = '<dl class="kv tr2"><dt>함께한 전투</dt><dd class="num">' + (m.b || 0) + '</dd><dt>처치</dt><dd class="num">' + (m.k || 0) + '</dd>' + natureRow(m) + (m.osn ? '<dt>옛 성</dt><dd>' + esc(m.osn) + '</dd>' : '') + (og && og.name ? '<dt>출신</dt><dd><b>' + esc(og.name) + '</b>' + (og.desc ? ' <small class="dim">' + esc(og.desc) + '</small>' : '') + '</dd>' : '') + '</dl>' + agRow(m);
     var parts = pl.k === 'bear' && ph ? DS.powerParts(s, ph, m) : pl.k === 'fol' && ph ? DS.mercParts(s, ph, m) : null;
@@ -661,8 +649,7 @@ function mercInfo(id, parent) {
     if (lgRowClick(e, o)) return;      // r4 가문
     var mm0 = mercById(id); if (mm0 && cmpClick(e, o, 'm' + id, pplSeat(mm0))) return;      // r16 person: 비교
     var gf = e.target.closest('[data-goflag]'); if (gf && +gf.dataset.goflag) { A('tap'); charSheet(+gf.dataset.goflag, o); return; }
-    var gm0 = mercById(id), gch = gm0 && gm0.h && gm0.o && G.save.chars[gm0.o] ? gm0.o : 0; if (gearSlotClick(e, gch, id, o)) return;      // 2.2.0: 머리의 장비 칸
-    if (e.target.closest('[data-act="mitem"]')) { var mm = mercById(id); if (mm && DS.lootUI && DS.lootUI.mercItem) { A('tap'); DS.lootUI.mercItem(G.save, mm.id, function () { if (o.isConnected) o.draw(); }); } return; }
+    var gm0 = mercById(id), gch = gm0 && gm0.h && gm0.o && G.save.chars[gm0.o] ? gm0.o : 0; if (gearSlotClick(e, gch, o)) return;      // 2.2.0: 머리의 장비 칸
     if (e.target.closest('[data-act="lock"]')) { var ml = mercById(id); if (!ml) return; if (ml.lk) delete ml.lk; else ml.lk = 1; A('tap'); U.persist(); o.draw(); return; }
     if (!e.target.closest('[data-act="fire"]')) return;
     A('tap'); askFire(id, function () { o.close(); });
@@ -676,7 +663,7 @@ function heroInfo(parent) {
     var p = ch.ps || {}, seat = { k: 'hero', ch: ch }, u = null; try { u = seatSpec(seat, p); } catch (x) { u = null; }
     var tags = '<i class="rtag r-hero">맹주</i>' + gbadge(p.g || 3, p) + '<i class="ctag">' + (p.type && DS.MERCS[p.type] ? DS.MERCS[p.type].name : '사람') + '</i>' + (ch.sx ? '<i class="ctag sx-' + esc(ch.sx) + '">' + esc(lgSexTxt(ch.sx)) + '</i>' : '') + agTag(ch);
     var html = sheetHead({ spr: charSpr(ch, 4), g: p.g || 3, lord: 1, who: 'c' + ch.id, name: esc(DS.heroCall ? DS.heroCall(s) : DS.charName(ch)), tags: tags, lv: p, pow: DS.flagPower(s, ch, p) });
-    html += gearSlots(ch, null);      // 2.2.0: 맹주 가문의 장비
+    html += gearSlots(ch);      // 2.2.0: 맹주 가문의 장비
     html += vitBars(u, ch.hp, ch.mp, p);
     html += '<button class="row place pl2" data-goflag="' + ch.id + '">' + crestH(ch, 20) + '<span class="tx"><b>' + esc(DS.flagName(ch.cls)) + ' 가주</b><small class="fx2">' + hFx(ch, false) + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead('h') + statBars(seat, p) + cmpBlock('h', seat, p);
@@ -691,7 +678,7 @@ function heroInfo(parent) {
     if (DS.nkClick && DS.nkClick(e, o)) return;      // 2.6.0
     if (lgRowClick(e, o)) return;
     var hc = G.save.chars[G.save.hero]; if (hc && cmpClick(e, o, 'h', { k: 'hero', ch: hc })) return;      // r16 person: 비교
-    if (hc && gearSlotClick(e, hc.id, 0, o)) return;      // 2.2.0: 머리의 장비 칸
+    if (hc && gearSlotClick(e, hc.id, o)) return;      // 2.2.0: 머리의 장비 칸
     if (e.target.closest('[data-gowed]')) { A('tap'); wedSheet(o); return; }
     var gf = e.target.closest('[data-goflag]'); if (gf) { A('tap'); charSheet(+gf.dataset.goflag, o); }
   });
@@ -832,15 +819,15 @@ function mercShop() {
     var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0;
     html += firstTeam(s, direct, reserve);
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">한 번에 한 사람, 병과는 무작위</small></div>' +
+      (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다</small></span>' +      // 2.21.0 위인 모집권
+        '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
-      (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다. 병과는 무작위</small></span>' +
+      (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다</small></span>' +
         '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
-      (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다. 누가 올지는 모른다</small></span>' +      // 2.21.0 위인 모집권
-        '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       (!hr.length && !shut.length ? heroRoomLine(s) :
         foldBtn('ghouse', '가문 자리', (shut.length ? '닫힌 가문 ' + shut.length + '곳, ' + (od >= 100 ? '이번에 꼭 연다' : '열 확률 ' + od + '%') : vacN ? '빈 가문 ' + vacN + '곳' : '모두 찼다') + (zzN ? ' · 잠든 가문 ' + zzN + '곳' : '') + ' · 막사 ' + DS.barracks(s).length + '/' + DS.MERC_MAX) + (FOLD.ghouse ? heroRoomLine(s) : '')) +
@@ -857,7 +844,10 @@ function mercShop() {
     return html;
   }, 'mercs');
   o.addEventListener('click', function (e) { if (e.target.closest('[data-polego]')) { A('tap'); o.close(); DS.poleOpen(); } });
-  o.headX = function () { var n = (G.save && G.save.tickets) || 0; return n ? '<span class="tkpill" title="영웅 모집권">' + DS.iconHtml('misc', 'ticket', { size: 18 }) + '<b class="num">' + n + '</b></span>' : ''; };      // 2.7.2: 머리의 골드 옆에도
+  o.headX = function () {
+    var label = DS.ticketLabel(G.save);
+    return label ? '<span class="tkpill">' + DS.iconHtml('misc', 'ticket', { size: 18 }) + '<b class="num">' + label + '</b></span>' : '';
+  };
   o.foot = function () { return '<button class="btn" data-goparty="1">부대</button>'; };  o.draw();
   function pull(leg) {
     var s = G.save, cost = DS.recruitPrice(s, 0), byT = false;
@@ -1347,7 +1337,7 @@ DS.openDex = function () {
 function rewardText(s) {
   var r = s.reward || {}, out = [], sv = G.save;
   if (s.pit) return fmtN(DS.scnGold(s)) + '골드';
-  if (sv.cleared[s.id]) return fmtN(Math.round(DS.scnGold(s) * 0.35)) + '골드 (다시 도전)';
+  if (sv.cleared[s.id]) return fmtN(Math.round(DS.scnGold(s) * 0.35)) + (s.gen && !sv.eg.c[s.id] ? '골드 (이번 대 첫 도전)' : '골드 (다시 도전)');
   out.push(fmtN(DS.scnGold(s)) + '골드');
   if (r.gear && DS.gear(r.gear)) out.push('전설 「' + DS.gear(r.gear).short + '」');      // 2.1.0: 정해진 보상 전설 장비
   if (r.crest && !sv.crest) out.push('맹세의 깃대');      // 2.3.2: 이미 가진 깃대는 보상으로 적지 않는다
@@ -1381,7 +1371,7 @@ DS.openGate = function (s, lock) {
     var pb = DS.journeyTime(sv, s);
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div></div>' +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
-    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + DS.gateBrief(B) + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (pb ? '<dt>내 최고</dt><dd class="pace-value">' + esc(pb) + '</dd>' : '') + (DS.starsGate ? DS.starsGate(sv, s) : '') + (DS.winsGate ? DS.winsGate(sv, s) : '') + '</dl>' +
+    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + DS.gateBrief(B) + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (pb ? '<dt>' + (s.gen ? '이번 대 최고' : '내 최고') + '</dt><dd class="pace-value">' + esc(pb) + '</dd>' : '') + (DS.starsGate ? DS.starsGate(sv, s) : '') + (DS.winsGate ? DS.winsGate(sv, s) : '') + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     (DS.tacGate ? DS.tacGate(sv, s) : '') +      // 3.3.0 작전 카드 (tactic.js): 세 장 가운데 하나
     (empt ? '<p class="soft">빈 가문 ' + empt + '곳은 싸우지 않는다. <button class="lnk2" data-go="party">부대</button></p>' : '') +
@@ -1713,11 +1703,11 @@ DS.showResult = function (s, out, cb) {
   // r8 menus (trim 7): 결과 창의 「가문」 줄(lgResultRows)은 뺐다 — 지휘관의 죽음은 제목 아래에, 출생·성년은 창을 닫은 뒤의 소식 창 한 곳에서만 (같은 소식을 두 번 듣지 않게)
   if (s.pit) html += '<p class="dim pitnote">' + (out.pitFirst ? '갱도 ' + s.pit + '층 첫 돌파' + (out.bonus ? ', 보너스 ' + fmtN(out.bonus) + '골드' : '') + '. ' : '') + '최고 ' + (sv.pitBest || s.pit) + '층</p>';
   html += '</div>';      // 2.2.4: 위는 따로 스크롤(.rbody), 아래 「다음」 줄과 단추는 그 밖에 — 경험치 판을 덮지 않는다
-  var dest = !s.pit && !s.gen && !DS.egActive(sv) && s.id !== DS.SCENARIOS.length && DS.journeyGoal(sv);
+  var dest = !s.pit && (s.gen ? out.eg && !out.eg.done : !DS.egActive(sv) && s.id !== DS.SCENARIOS.length) && DS.journeyGoal(sv);
   var shortcut = dest && DS.journeyAvailable(sv), chosen = DS.pinScn(sv);
   html += '<div class="rfoot' + (shortcut ? ' jr-foot' : '') + '"><p class="nextl"><i>' + (chosen ? '목표' : '다음') + '</i>' + esc(nextLine()) + '</p>' +
     '<button class="btn gold wide" data-close>계속' + (shortcut ? '' : U.svg ? U.svg('chev', 16) : '') + '</button>' +
-    (shortcut ? '<button class="btn" data-journey>도전 찾기</button><button class="btn" data-nextgate>' + (chosen ? '목표' : dest.id + '번') + ' 입구 ›</button>' : '') + '</div></div>';      // 「다음」과 「계속」은 늘 보이게 아래에 붙여 둔다
+    (shortcut ? '<button class="btn" data-journey>' + (s.gen ? '길잡이' : '도전 찾기') + '</button><button class="btn" data-nextgate>' + (chosen ? '목표' : dest.id + '번') + ' 입구 ›</button>' : '') + '</div></div>';      // 「다음」과 「계속」은 늘 보이게 아래에 붙여 둔다
   var rareD = (out.drops || []).filter(function (d) { return d && d.kind === 'gear' && (d.grade || 0) >= 4; });      // 2.1.1: 승리 보상의 귀한 장비는 결과 창 위에 크게 (소리도 거기서)
   if (gotR.length && !(rareD.length && DS.lootCall)) A2('rare', 'star');
   var o = overlay(html, 'modal center res26');
@@ -2155,7 +2145,7 @@ function charSheet(id, parent) {
     var r = DS.hRank(ch), st = ch.down ? ['dn', '쓰러짐'] : vacH ? ['dn', '빈 가문'] : inP ? ['ok', '싸운다'] : ['', '쉰다'];
     var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i>' + (bw && c.tiers ? '<i class="ctag tn">' + esc(DS.tierName(ch.cls, DS.tierOfL(DS.pL(bw)), bw.tk)) + '</i>' : '') + '<i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
     var html = sheetHead({ spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(bw ? (hero ? DS.charName(ch) : bw.ttl || bw.n) : c.name + ' 빈자리'), tags: tags + '<i class="ctag">' + esc(DS.flagName(ch.cls)) + '</i>', lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
-    html += gearSlots(ch, hero ? null : bw);      // 2.2.0: 장비는 머리에 (누르면 고르기)
+    html += gearSlots(ch);      // 2.2.0: 장비는 머리에 (누르면 고르기)
     if (bw) html += hero ? '<div class="duty in so"><span><b>출전</b><small>맹주는 늘 나간다</small></span></div>' : inP ? '<div class="duty in so"><span><b>출전</b><small>맹주와 함께 싸운다</small></span><button class="btn small" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>쉬기</button></div>' :
       '<div class="duty so"><span><b>쉰다</b><small>싸우지 않는다. 경험치 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%</small></span><button class="btn small gold" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>출전</button></div>';      // 2.2.8: 출전 · 쉬기
     html += vitBars(u, hero ? ch.hp : bw && bw.hp, ch.mp, bw, meritBar(ch)) + fuseLine(s, ch);
@@ -2210,7 +2200,7 @@ function charSheet(id, parent) {
     if (e.target.closest('[data-sotg]')) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return; } var rt = DS.sortieToggle(s, id); if (!rt.ok) { A('cancel'); toast(rt.why); return; } A('ok'); toast(sortieMsg(rt), 2600); DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw(); return; }      // 2.2.8
     var ks = e.target.closest('[data-kinsend]'); if (ks) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return; } A('tap'); kinSend(+ks.dataset.kinsend, o); return; }
     if (e.target.closest('[data-hinfo]')) { A('tap'); heroInfo(o); return; }
-    if (gearSlotClick(e, id, ch && id !== s.hero ? (DS.bearer(s, ch, 1) || {}).id : 0, o)) return;      // 2.2.0: 머리의 장비 칸
+    if (gearSlotClick(e, id, o)) return;      // 2.2.0: 머리의 장비 칸
     if (cmdGearClick(e, id, o)) return;      // r4 forge (강화·바로 장착) — data-info 보다 먼저
     var inf = e.target.closest('[data-info]'); if (inf) { A('tap'); mercInfo(+inf.dataset.info, o); return; }
   });
@@ -2295,7 +2285,7 @@ function hgCell(s, ch, cls) {
     (rk >= 1 ? '<span class="hkr" title="' + esc(DS.hName(rk)) + '">' + DS.vetBadge(rk) + '</span>' : '') + por + (b ? lvPill(L) : '') +
     '<b class="hkn' + (b ? '' : ' dim') + '">' + esc(b ? m.bn : '빈 가문') + '</b>' + (b && DS.CLASSES[ch.cls] ? '<small class="hkc">' + esc(DS.tierName(ch.cls, DS.tierOfL(L), ch.tk)) + '</small>' : '') + foot + sot + '</button>';
 }
-// 2.2.4: 칸 안의 장비 — 초상 오른쪽에 무기 · 방어구(그리고 가주가 든 물건) 작은 그림 (가문 창의 장비 칸과 같은 그림 · 등급 테). 빈 칸은 흐리게
+// 2.2.4: 칸 안의 장비 — 초상 오른쪽에 무기 · 방어구 작은 그림 (가문 창의 장비 칸과 같은 그림 · 등급 테). 빈 칸은 흐리게
 function hgGear(s, ch, b, big) {
   var sz = big ? 22 : 18, h = '', nm = [];
   [['w', '무기'], ['a', '방어구']].forEach(function (sl) {
@@ -2304,7 +2294,6 @@ function hgGear(s, ch, b, big) {
     var gr = Math.max(1, Math.min(5, +g.grade || 1)); nm.push(g.name + (g.enh ? ' +' + g.enh : ''));
     h += '<i class="hgs lr' + gr + '" style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', g.id, { size: sz }) : '') + (g.enh ? '<b class="hge">+' + g.enh + '</b>' : '') + '</i>';
   });
-  var it = b && b.it && DS.ITEMS[b.it]; if (it) { nm.push(it.name); h += '<i class="hgs it lr2">' + (DS.iconHtml ? DS.iconHtml('item', b.it, { size: sz }) : '') + '</i>'; }
   return { html: '<span class="hkg" aria-hidden="true">' + h + '</span>', names: nm };
 }
 function hgKin(s, ch) {      // 맹주 가문의 어른 가문원: 작은 얼굴 줄 (누르면 사람 창)
@@ -2410,10 +2399,10 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
   var s = G.save, gn = Object.keys(s.gear).filter(function (id) { return s.gear[id] > 0; }).length;
   var html = '<nav class="hjump stk"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b1">모집권</button><button class="chipbtn" data-hj="b2">장비 <b class="num">' + gn + '</b></button></nav>', grp = { heal: '', field: '', merc: '', etc: '' }, gi = 0;
   (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
-    var it = DS.ITEMS[k], use = (it.ctl || k === 'camp' || k === 'hush') && (s.items[k] || 0) > 0;
-    grp[it.merc ? 'merc' : it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
+    var it = DS.ITEMS[k], use = (it.ctl || k === 'camp') && (s.items[k] || 0) > 0;
+    grp[it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
-  [['heal', '회복'], ['field', '들판 물건'], ['merc', '장착 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
+  [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
   html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.wtk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>위인 모집권 <i class="own">×' + s.wtk + '</i></b><small>위인이 꼭 오는 모집 1회 (영웅관)</small></div></div>';      // 2.21.0
@@ -2547,8 +2536,9 @@ function tabMap() {
     else { var zt = mapZoneT(id), a = zt[0], b = zt[1]; sub = (a === b ? '' : a + '~') + b + '단'; if (tier < a) cls += ' hard'; else if (tier > b) cls += ' easy'; }
     if (id === here) cls += ' here';
     if (pin ? pin.zone === id : next && next.zone === id) cls += ' goal';
-    var zs = DS.SCENARIOS.filter(function (sc) { return sc.zone === id; }), zall = zs.length > 0 && zs.every(function (sc) { return s.cleared[sc.id]; });      // 2.6.1: 그 지역의 판을 모두 끝냈으면 깃발
+    var zs = DS.SCENARIOS.filter(function (sc) { return sc.zone === id; });
     var zleft = zs.filter(function (sc) { return !(egZ ? s.eg.c[sc.id] : s.cleared[sc.id]); }).length;      // 2.14.0: 그 지역에 남은 판 수
+    var zall = zs.length > 0 && !zleft;      // 깃발과 남은 수는 같은 장에서 센다
     if (zall) cls += ' zdone';
     cells += '<button class="' + cls + link + '" style="grid-column:' + (p[0] + 1) + ';grid-row:' + (p[1] + 1) + '" data-z="' + id + '"' + (id === here ? ' aria-current="location"' : '') + ' aria-label="' + esc(Z.name) + '">' +
       mapThumb(id) + DS.landmark(id) + (zall ? '<i class="mzflag" title="이 지역의 시나리오를 모두 끝냈다" aria-label="모두 끝냄"></i>' : '') + (id === here ? '<i class="mzhere">여기</i>' : '') + (bty[id] ? '<i class="mzbty" title="현상 수배">수배' + (bty[id] > 1 ? ' ' + bty[id] : '') + '</i>' : '') + (zleft && !zall ? '<i class="mzleft num" title="남은 시나리오 ' + zleft + '" aria-label="남은 시나리오 ' + zleft + '">' + zleft + '</i>' : '') +
@@ -2571,10 +2561,10 @@ function tabMap() {
   var rows = '', done = [], rest = [];      // 2.13.0: 잠긴 시나리오가 없다 — 끝내지 않은 것은 모두 「남은 시나리오」로 바로 간다
   var egA = !!(DS.egActive && DS.egActive(s)), isDone = function (sc) { return egA ? !!s.eg.c[sc.id] : !!s.cleared[sc.id]; };      // 다음 세대의 장이 열려 있으면 그 장에서 깬 것으로 가른다
   DS.SCENARIOS.forEach(function (sc) { if (isDone(sc)) done.push(sc); else if (!(next && next.id === sc.id)) rest.push(sc); });
-  if (DS.r2Sort) rest = DS.r2Sort(s, rest);      // 2.17.0 r2: 두 번째 길은 걸음 차례로
+  if (DS.r2Sort) { rest = DS.r2Sort(s, rest); done = DS.r2Sort(s, done); }      // 2.17.0 r2: 두 번째 길은 걸음 차례로
   // 2.6.1: 줄마다 보스 얼굴 · 이번 대의 훈수 · 3 · 13 · 24번에서 고른 길 · 보스 전리품(찾았으면 그림, 아니면 ?). 읽기만 한다 (저장 칸 없음)
   function scRow(sc, isNext, open) {
-    if (DS.r2Row) sc = DS.r2Row(s, sc);      // 2.17.0 r2: 두 번째 길의 판 (레벨 · 권장이 그 길의 것)
+    if (egA && !sc.gen) sc = DS.egScn(sc.id, s.eg.gen, s);      // 2.17.0 r2: 두 번째 길의 판 (레벨 · 권장이 그 길의 것)
     var why = mapScnWhy(sc), z = DS.ZONES[sc.zone], hereG = G.zone && !G.scn && G.zone.id === sc.zone, B = sc.boss && DS.BOSSES[sc.boss], tg = '';
     var isPin = !!(pin && pin.id === sc.id), rt = (isNext || open) && DS.recTag ? DS.recTag(s, sc) : null;      // 2.14.0: 고른 목표 · 지금 부대에게 어떤가 (입구 창과 같은 꼬리표)
     if (isPin) tg += '<i class="mt goal">목표</i>';
@@ -2594,11 +2584,11 @@ function tabMap() {
     (walk ? '<small>대가 끊겨 처음부터 다시 걷는다. 지난 길은 ' + (s.runs.hist && s.runs.hist.length ? s.runs.hist[s.runs.hist.length - 1].c : s.runs.bc || s.runs.best) + '판을 끝냈다</small>' : '') + '</p><div class="mslist">';      // 2.3.2 · 2.6.1: 걸음 수 앞에 「30판 가운데 n판」
   if (next) rows += scRow(next, true);
   else rows += '<p class="hint">모든 시나리오를 마쳤다.</p>';
-  if (rest.length) { rows += '<p class="mshd" id="hjrest">남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나. 누르면 그 판이 목표가 된다</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
+  if (rest.length) { rows += '<p class="mshd" id="hjrest">다음 판 외에 남은 시나리오 ' + rest.length + ', 순서 없이 아무 것이나. 누르면 그 판이 목표가 된다</p>'; rest.forEach(function (sc) { rows += scRow(sc, false, true); }); }
   var pz = mapPitZone();
   if (pz) { var pf = s.pitBest || 0, pw = DS.warpWhy ? DS.warpWhy(pz) : ''; rows += '<button class="msl pit' + (pw ? ' off' : '') + '" data-wpit="1"><i class="num">' + (pf || 1) + '층</i><span class="mface"><i>갱도</i></span><span class="tx"><b>바닥 없는 갱도</b><small>' + esc(DS.ZONES[pz].name) + ', ' + (pf ? '최고 ' + pf + '층, 1층부터' : '1층부터 내려간다') + '</small></span><span class="go">' + (pw ? (held && !ask && !G.scn ? '잠시 뒤' : '못 감') : '바로 들어가기') + '</span></button>'; }
   if (done.length) { rows += '<p class="mshd" id="hjdone">끝낸 시나리오 ' + done.length + (done.length > 1 ? ', 최근 것부터' : '') + '</p>'; done.slice().reverse().forEach(function (sc) { rows += scRow(sc, false); }); }
-  var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">전체 ' + scT + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + rest.length + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + (pz ? '<button class="chipbtn" data-wpit="1">갱도</button>' : '') + '</nav>';      // 2.18.0: 갱도는 맨 위 칩 하나로 바로      // 2.14.0: 긴 목록으로 건너뛰는 단추
+  var jump = '<nav class="hjump mapj">' + (DS.miniHtml && G.zone && !G.zone.town && !G.scn ? '<button class="chipbtn" data-hj="field">이 들판</button>' : '') + '<button class="chipbtn" data-hj="scn">전체 ' + scT + '</button>' + (rest.length ? '<button class="chipbtn" data-hj="rest">남은 ' + (scT - done.length) + '</button>' : '') + (done.length ? '<button class="chipbtn" data-hj="done">끝낸 ' + done.length + '</button>' : '') + (pz ? '<button class="chipbtn" data-wpit="1">갱도</button>' : '') + '</nav>';      // 2.18.0: 갱도는 맨 위 칩 하나로 바로      // 2.14.0: 긴 목록으로 건너뛰는 단추
   // 5.15.0: 다음 입구는 맨 위에, 갱도 단추는 지도 위와 아래에 하나씩 둔다.
   var pitCard = '';
   if (pz) {
@@ -2612,7 +2602,7 @@ function tabMap() {
     var boss = focus.boss && DS.BOSSES[focus.boss], tag = DS.recTag(s, focus), block = mapScnWhy(focus);
     target = '<button class="map-target' + (block ? ' off' : '') + '" data-maptarget="' + focus.id + '">' +
       '<span class="target-face" aria-hidden="true">' + (boss ? sprTag(boss.sprite, boss.pal, 2) : U.svg('shield', 26)) + '</span>' +
-      '<span class="target-main"><small>' + (pin ? '고른 목표' : '다음 시나리오') + ' · ' + esc(DS.ZONES[focus.zone].name) + '</small>' +
+      '<span class="target-main"><small>' + (egA ? s.eg.gen + '대째 · ' + (pin ? '목표' : focus.r2 ? '두 번째 길' : '아는 길') : pin ? '고른 목표' : '다음 시나리오') + ' · ' + esc(DS.ZONES[focus.zone].name) + '</small>' +
       '<b>' + focus.id + '. ' + esc(focus.name) + '</b><small>권장 ' + lv(DS.recLOf ? DS.recLOf(focus) : focus.L) +
       '<em class="' + tag.k + '">' + esc(tag.tag || '권장 충족') + '</em></small></span>' +
       '<strong>' + (block ? '못 가는 이유' : '입구로 ›') + '</strong></button>';
@@ -2740,8 +2730,9 @@ function tabHelp() {
       '들판에서는 가끔 <b>기습</b>이 온다. 무리가 사방에서 한꺼번에 몰려온다. 모두 물리치면 골드와 경험치를 더 준다.',
       '<b>맹주가 쓰러지면</b> 전투가 끝난 뒤에 누가 이을지 고른다. 시나리오 중이면 시나리오가 끝난 뒤에. 고르기 전에 게임을 꺼도 다시 켜면 그 창이 돌아온다.']],
     ['장비', 0, [
-      '장비는 적에게서만 얻는다. 마을에는 장비 가게가 없다. 누구나 어떤 장비든 장착한다. <b>병과에 맞지 않는 장비는 그 장비의 수치와 옵션 수치가 ' + Math.round((1 - DS.GEAR_OFF) * 100) + '% 깎인다.</b> 붉은 「' + esc(DS.gearOffTxt ? DS.gearOffTxt() : '병과 안 맞음') + '」 표시가 붙고, 비교 화살표와 자동 장착은 깎인 값으로 잰다. 기술, 특성, 사거리 같은 효과와 깎는 값은 그대로다.',
+      '맹주와 가주는 <b>무기와 방어구</b>를 하나씩 장착한다. 누구나 어떤 장비든 장착한다. <b>병과에 맞지 않는 장비는 그 장비의 수치와 옵션 수치가 ' + Math.round((1 - DS.GEAR_OFF) * 100) + '% 깎인다.</b> 붉은 「' + esc(DS.gearOffTxt ? DS.gearOffTxt() : '병과 안 맞음') + '」 표시가 붙고, 비교 화살표와 자동 장착은 깎인 값으로 잰다. 기술, 특성, 사거리 같은 효과와 깎는 값은 그대로다.',
       '가문 창과 인물 창 맨 위의 <b>장비 칸</b>을 누르면 가방의 장비가 뜬다. 줄을 한 번 누르면 입고, 「가장 좋은 것」은 가장 나은 것을 입힌다. 강화도 거기서 한다. 위쪽 초상을 한 번 더 누르면 가문 창이 열린다.',
+      '<b>강화 효과</b>는 +3에 생기고 +6, +9, +12, +20에 더 강해진다. 활은 치명타가 터지면 한 발 더 쏘고, 중갑은 체력이 40% 아래로 떨어지면 보호막을 준다. 가방에서 장비를 누르면 다음 효과가 보인다.',
       '장비에는 단이 없다. 공격, 방어 같은 수치는 <b>입은 사람의 레벨</b>을 따라 오르니, 마음에 드는 장비는 끝까지 쓸 수 있다.',
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
@@ -2782,13 +2773,13 @@ function tabHelp() {
       '수명은 노년이 되기 전까지 아무도 모른다. 노년이 되면, 그리고 남은 해가 5년, 3년, 1년이 되면 알려 준다. 그 사이에 후계를 정해 두자. 인수인계는 살아 있을 때 한다.',
       '<b>맹주 넘기기</b>: 맹주 인물 정보 맨 아래에서, 살아 있는 맹주가 자리를 넘길 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
     ['세계', 0, [
-      '<b>사람은 두 번 죽는다.</b> 숨이 멎을 때 한 번, 아무도 그 이름을 부르지 않을 때 또 한 번.',
+      '<b>열한 번째 수레</b>에서 편지가 왔다. 기록에는 수레가 열 대뿐이다.',
       '<b>어스름의 왕</b>은 죽이지 않고 이름을 지운다. 부를 사람이 없는 이름부터 가져간다.',
-      '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 인수인계 없이 혼자 문 안에 남았다.',
+      '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 아이들을 찾아 혼자 문 안에 남았다.',
       '<b>선대 단톡방</b>은 떠난 옛 가주들의 훈수다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
       '<b>맹세의 깃대</b>에는 역대 맹주와 가주의 이름이 새겨져 있다. 맨 끝 줄은 늘 비어 있다. 다음 사람 자리다.',
       '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
-      '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 물결 하나를 막을 때마다 평화가 다섯 해씩 는다. 여섯 물결로 서른 해가 되면 그 뒤로는 물결 하나에 한 해씩 는다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 예순 해') + '). 왕은 「스무 해 뒤에 뵙겠습니다」 하고 빠져나갔지만, 언제 다시 문 앞에 앉을지는 물결이 정한다.']]
+      '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 물결 하나를 막을 때마다 평화가 다섯 해씩 는다. 여섯 물결로 서른 해가 되면 그 뒤로는 물결 하나에 한 해씩 는다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 예순 해') + '). 언제 다시 문 앞에 설지는 마지막 물결이 정한다.']]
   ];
   if (DS.trioHelp) { var wi = S.map(function (x) { return x[0]; }).indexOf('세계'); S.splice(wi >= 0 ? wi : S.length, 0, DS.trioHelp()); }      // 삼합 (trio.js): 「세계」 앞에
   var LH = LORE().help40;
@@ -4467,7 +4458,7 @@ function startCard(k, on) {
 }
 function startDetail(k, gh) {
   var c = DS.CLASSES[k], hn = gh ? gh + ' 연맹' : '';
-  var swap = '영웅관에서 새 병과를 모집하면 그 가문이 열린다.';      // 2.2.4: 가문은 영웅관에서만 연다
+  var swap = '위인 모집권 10장으로 시작합니다. 영웅관에서 동료를 모으세요.';      // 2.2.4: 가문은 영웅관에서만 연다
   return '<div class="ndh">' + (DS.houseCrest ? DS.houseCrest(k, 30, { lord: 1 }) : '') + '<span><b>' + esc(hn ? hn + ', ' : '') + esc(c.name) + ' 가주</b><small>' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + '부터 · 특성 「' + esc(((DS.TRAITS || {})[DS.heroTrait ? DS.heroTrait(k) : ''] || {}).name || '') + '」</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p><p class="ndj">' + esc(swap) + '</p>';
 }
@@ -4509,7 +4500,6 @@ function newGame(hasSave, r) {
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
     if (r) DS.grantReturnee(G.save, r, false);
-    if (DS.giftFresh) DS.giftFresh(G.save);      // 2.7.4: 뚝배기의 은총 (도입이 끝나면 우편이 열린다)
     DS.Save.setMeta({ seenVer: DS.VERSION });
     U.persist();
     DS.startGame();

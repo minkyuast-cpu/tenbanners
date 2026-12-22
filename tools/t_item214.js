@@ -1,29 +1,29 @@
-// 2.14.0 시험: 들판의 소모품 아홉 · 부적 넷 · 들판 보스의 전설 · 자동 전투의 물건 쓰기 · 길잡이 깃발
+// 5.19.0 들판의 다섯 물건, 전설, 자동 전투, 구형 장착품 보상
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_item214.js
 'use strict';
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
-  const NINE = ['camp', 'smoke', 'drum', 'hush', 'flag', 'salve', 'horn', 'ward', 'firepot'];
+  const FIELD = ['camp', 'smoke', 'flag', 'salve', 'horn'];
   const NEWLEG = ['sword.ashw', 'lance.claw', 'bow.scale', 'bow.hunt', 'wand.horn', 'staff.lost', 'fist.crack', 'fist.pack', 'heavy.watch', 'heavy.coal', 'light.wolf', 'light.road', 'robe.moss'];
   // ── 표: 물건 · 부적 · 글 ──
-  const reg = await ev((NINE) => {
+  const reg = await ev((FIELD) => {
     var o = { miss: [], gone: [], sk: [], bad: [], cap: [], mg: {} }, k;
-    NINE.forEach(function (k) { var it = DS.ITEMS[k]; if (!it || !it.field || !(it.max > 0) || !(it.price > 0)) o.miss.push(k); if (DS.GONE_ITEMS[k]) o.gone.push(k); });
-    ['salve', 'horn', 'ward', 'firepot'].forEach(function (k) { var S = DS.SKILLS['i_' + k]; if (!S || !S.item || S.mp !== 0 || !S.eff || !S.eff.length) o.sk.push(k); });
+    FIELD.forEach(function (k) { var it = DS.ITEMS[k]; if (!it || !it.field || !(it.max > 0) || !(it.price > 0)) o.miss.push(k); if (DS.GONE_ITEMS[k]) o.gone.push(k); });
+    ['salve', 'horn'].forEach(function (k) { var S = DS.SKILLS['i_' + k]; if (!S || !S.item || S.mp !== 0 || !S.eff || !S.eff.length) o.sk.push(k); });
     ['herb', 'mana', 'endo'].forEach(function (k) { if (DS.ITEMS[k].max) o.cap.push(k); });
     for (k in DS.ITEMS) if (/틱|위력|—|undefined|NaN/.test(DS.ITEMS[k].name + DS.ITEMS[k].desc)) o.bad.push(k);
-    ['mg_bell', 'mg_pouch', 'mg_fang', 'mg_moss'].forEach(function (k) { var m = DS.MGEAR[k]; o.mg[k] = m && m.fx && DS.ITEMS[k] && DS.ITEMS[k].merc ? Object.keys(m.fx).join() : ''; });
+    o.retired = Object.keys(DS.RETIRED_ITEMS).filter(k => DS.ITEMS[k] || DS.SKILLS['i_' + k] || !DS.GONE_ITEMS[k]); o.count = Object.keys(DS.RETIRED_ITEMS).length;
     o.herb = DS.ITEMS.herb.desc; o.mana = DS.ITEMS.mana.desc;
-    o.icons = NINE.filter(function (k) { return !DS.iconHtml('item', k); }).concat(Object.keys(o.mg).filter(function (k) { return !DS.iconHtml('item', k); }));
-    o.svg = NINE.filter(function (k) { return DS.ICONS.indexOf('it_' + k) < 0; });
+    o.icons = FIELD.filter(function (k) { return !DS.iconHtml('item', k); });
+    o.svg = FIELD.filter(function (k) { return DS.ICONS.indexOf('it_' + k) < 0; });
     return o;
-  }, NINE);
-  A(!reg.miss.length && !reg.gone.length, 'nine field items are registered with a price and a carry limit, and are no longer "gone" items ' + JSON.stringify([reg.miss, reg.gone]));
-  A(!reg.sk.length, 'salve, horn, ward and firepot are plain item skills ' + reg.sk.join());
+  }, FIELD);
+  A(!reg.miss.length && !reg.gone.length, 'five field items are registered with a price and a carry limit, and are no longer "gone" items ' + JSON.stringify([reg.miss, reg.gone]));
+  A(!reg.sk.length, 'salve and horn are plain item skills ' + reg.sk.join());
   A(!reg.cap.length, 'herb, mana and endo keep no carry cap');
   A(!reg.bad.length, 'no item text uses 틱, 위력 or a long dash ' + reg.bad.join());
   A(/쓰는 사람/.test(reg.herb) && /쓰는 사람/.test(reg.mana), 'herb and mana say they heal the one who uses them (' + reg.herb + ')');
-  A(reg.mg.mg_bell === 'fightGauge' && reg.mg.mg_pouch === 'itemUp' && reg.mg.mg_fang === 'killGauge' && reg.mg.mg_moss === 'hpRegen', 'four new charms carry an effect ' + JSON.stringify(reg.mg));
+  A(reg.count === 14 && !reg.retired.length, 'four old field items and ten personal items retired, no skill or loot entry');
   A(!reg.icons.length && !reg.svg.length, 'every new item has a pixel icon and an action bar icon ' + JSON.stringify([reg.icons, reg.svg]));
   // ── 전설 열셋 ──
   const lg = await ev((NEWLEG) => {
@@ -59,14 +59,13 @@ module.exports = async function (page, shot, L) {
     s = sim([ally(1, 5, 5), foe(7, 5), foe(8, 5)], 'zone', { smoke: 2 }); a = s.byId.c1; o.smokePeace = s.useItem(a, 'smoke'); s.rouse(s.units[1]); s.rouse(s.units[2]);
     o.smoke = [s.useItem(a, 'smoke'), s.units[1].aggro, s.combat, s.inv.smoke];
     s = sim([ally(1, 5, 5), foe(7, 5, { role: 'boss' })], 'zone', { smoke: 1 }); s.rouse(s.units[1]); o.smokeBoss = [s.useItem(s.byId.c1, 'smoke'), s.inv.smoke];
-    s = sim([ally(1, 5, 5), foe(12, 5, { grp: 1 }), foe(13, 5, { grp: 1 }), foe(22, 13, { grp: 3 })], 'zone', { drum: 2 }); a = s.byId.c1;
-    o.drum = [s.useItem(a, 'drum'), s.units[1].aggro, s.units[1].gk, s.units[3].aggro, s.inv.drum];
-    s = sim([ally(1, 5, 5), foe(8, 5)], 'zone', { hush: 1 }); a = s.byId.c1; e = s.units[1]; e.busy = 0; o.hush = [s.useItem(a, 'hush'), s.hushT > s.t]; s.aiEnemy(e); o.hush.push(e.aggro); a.x = 6; s.aiEnemy(e); o.hush.push(e.aggro, s.hushT);
+    s = sim([ally(1, 5, 5)], 'zone', { drum: 1, hush: 1, ward: 1, firepot: 1 });
+    o.retired = ['drum','hush','ward','firepot'].every(k => !s.useItem(s.byId.c1,k) && s.inv[k] === 1);
+
     s = sim([ally(1, 5, 5), ally(2, 5, 6), ally(3, 9, 9)], 'zone', { salve: 1 }); a = s.byId.c1; b = s.byId.c2; c = s.byId.c3; [a, b, c].forEach(function (u) { s.addStatus(u, 'poison', 10, 3); });
     o.salve = [s.cast(a, 'i_salve', a), !!a.st.poison, !!b.st.poison, !!c.st.poison, s.inv.salve];
     s = sim([ally(1, 5, 5), ally(2, 15, 10), foe(20, 12)], 'zone', { horn: 2 }); a = s.byId.c1; b = s.byId.c2; a.gauge = 50; b.gauge = 10; o.horn = [s.cast(a, 'i_horn', a), b.gauge, a.cd.i_horn, s.cast(a, 'i_horn', a)];
-    s = sim([ally(1, 5, 5), ally(2, 5, 6)], 'zone', { ward: 1 }); o.ward = [s.cast(s.byId.c1, 'i_ward', s.byId.c2), JSON.stringify(s.byId.c2.buffs)];
-    s = sim([ally(1, 5, 5), foe(8, 5), foe(8, 6), foe(12, 12)], 'zone', { firepot: 1 }); o.fire = [s.cast(s.byId.c1, 'i_firepot', { x: 8, y: 5 }), s.units[1].hp < s.units[1].mhp, !!s.units[2].st.burn, s.units[3].hp === s.units[3].mhp];
+
     // 효과 칸
     s = sim([ally(1, 5, 5, { itemUp: 0.5 }), ally(2, 5, 6)], 'zone', { herb: 2, mana: 2 }); a = s.byId.c1; b = s.byId.c2; a.hp = b.hp = 1; a.mp = b.mp = 0; s.useItem(a, 'herb', a); s.useItem(b, 'herb', b); s.useItem(a, 'mana', a); s.manaT = 0; s.useItem(b, 'mana', b);      // 3.2.0: 마나초는 부대가 함께 쉰다. 여기서는 효과 칸만 보려고 쉼을 푼다
     o.itemUp = [+(a.hp / a.mhp).toFixed(2), +(b.hp / b.mhp).toFixed(2), a.mp, b.mp, 100 - a.gauge, 100 - b.gauge];
@@ -86,11 +85,11 @@ module.exports = async function (page, shot, L) {
   A(eng.camp[0] && eng.camp[1] && eng.camp[2] === 30 && eng.camp[3] === 100 && eng.camp[4] === 100 && eng.camp[5] === 1 && !eng.campFight[0] && eng.campFight[1] === 1, 'camp bundle: +30% HP and mana and a full gauge for all, only out of a fight ' + JSON.stringify([eng.camp, eng.campFight]));
   A(!eng.scn[0] && !eng.scn[1] && !eng.scn[2] && eng.scn[3] === 3, 'camp, smoke and drum are refused in a scenario and nothing is spent ' + JSON.stringify(eng.scn));
   A(!eng.smokePeace && eng.smoke[0] && !eng.smoke[1] && !eng.smoke[2] && eng.smoke[3] === 1 && !eng.smokeBoss[0] && eng.smokeBoss[1] === 1, 'smoke pouch ends a field fight, but not against a boss ' + JSON.stringify([eng.smoke, eng.smokeBoss]));
-  A(eng.drum[0] && eng.drum[1] && eng.drum[2] > 1.29 && !eng.drum[3] && eng.drum[4] === 1, 'war drum calls packs within nine tiles and they pay 30% more gold ' + JSON.stringify(eng.drum));
-  A(eng.hush[0] && eng.hush[1] && !eng.hush[2] && eng.hush[3] && eng.hush[4] === 0, 'quiet powder: enemies notice only from two tiles, and it ends when a fight starts ' + JSON.stringify(eng.hush));
+  A(eng.retired, 'a stale tray cannot spend retired items');
+
   A(eng.salve[0] && !eng.salve[1] && !eng.salve[2] && eng.salve[3] && eng.salve[4] === 0, 'salve cleans the chosen tile and the tiles beside it ' + JSON.stringify(eng.salve));
   A(eng.horn[0] && eng.horn[1] === 45 && eng.horn[2] === 45 && !eng.horn[3], 'horn gives every ally +35 gauge, once per 45 seconds ' + JSON.stringify(eng.horn));
-  A(eng.ward[0] && /def/.test(eng.ward[1]) && eng.fire.every(Boolean), 'stone charm buffs defence, fire pot burns a cross and spares what is far ' + JSON.stringify([eng.ward, eng.fire]));
+
   A(eng.itemUp[0] > eng.itemUp[1] + 0.15 && eng.itemUp[2] === 75 && eng.itemUp[3] === 50 && eng.itemUp[4] < eng.itemUp[5], 'itemUp: stronger herbs and mana for half the gauge ' + JSON.stringify(eng.itemUp));
   A(eng.fightGauge[0] >= 40 && eng.fightGauge[1] < 5, 'fightGauge: +40 gauge when a fight starts ' + JSON.stringify(eng.fightGauge));
   A(eng.killRally[0] === 12 && eng.killRally[1] === 0 && eng.killRally[2], 'killRally: a kill gives +12 gauge to allies within three tiles only ' + JSON.stringify(eng.killRally));
@@ -107,14 +106,14 @@ module.exports = async function (page, shot, L) {
     return { n: n, base: base, w: DS.DROP.fieldItem, k: DS.itemDropK('dawn') };
   });
   A(dr.n.mire > dr.n.dawn * 2 && dr.n.dawn > 0 && dr.base > 2000, 'the smoke pouch drops more often in its own field, and the base three stay the usual drop ' + JSON.stringify(dr));
-  A(Math.abs(dr.base / 4000 * dr.k - 6 / 7.2) < 0.04, 'field items and new charms drop on top: herbs, mana and endo fall as often as before (share ' + (dr.base / 4000).toFixed(3) + ' × ' + dr.k.toFixed(3) + ')');
+  A(Math.abs(dr.base / 4000 * dr.k - 6 / 7.2) < 0.04, 'relative weight of herb, mana and endo verified separately from the lower total rate (share ' + (dr.base / 4000).toFixed(3) + ' × ' + dr.k.toFixed(3) + ')');
   // ── 화면 ──
   await L.newGame(page, { cls: 'inf', name: '물건' });
-  await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.gold = 50000; s.items.camp = 2; s.items.mg_bell = 1; s.items.prot = 1; });
+  await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.gold = 50000; s.items.camp = 2; s.items.prot = 1; });
   const town = await ev(() => DS.G.save.town);
   // 가방: 물건 · 보호 부적도 보인다
-  let bag = await ev(async () => { DS.openMenu('bag'); await new Promise(r => setTimeout(r, 400)); var t = document.querySelector('.ov .sheet').textContent; return { bell: /바람 방울/.test(t) || t.indexOf(DS.ITEMS.mg_bell.name) >= 0, prot: t.indexOf('강화 보호 부적') >= 0, camp: t.indexOf('모닥불 꾸러미') >= 0, use: !!document.querySelector('.ov [data-use="camp"]') }; });
-  A(bag.bell && bag.prot && bag.camp && bag.use, 'the bag lists a charm, the forge talisman and the camp bundle (with a use button) ' + JSON.stringify(bag));
+  let bag = await ev(async () => { DS.openMenu('bag'); await new Promise(r => setTimeout(r, 400)); var t = document.querySelector('.ov .sheet').textContent; return { bell: /바람 방울|장착 물건/.test(t), prot: t.indexOf('강화 보호 부적') >= 0, camp: t.indexOf('모닥불 꾸러미') >= 0, use: !!document.querySelector('.ov [data-use="camp"]') }; });
+  A(!bag.bell && bag.prot && bag.camp && bag.use, 'the bag hides old charms and lists the forge talisman and the camp bundle (with a use button) ' + JSON.stringify(bag));
   await shot('bag');
   // 마을에서 모닥불: 못 쓴다 (까닭)
   const twUse = await ev(() => { var w = DS.useFieldItem('camp'); return { w: w, n: DS.G.save.items.camp }; });
@@ -133,7 +132,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { var sim = DS.G.sim; sim.units.forEach(function (u) { if (u.side === 'enemy') { u.aggro = false; u.calmT = sim.t + 600; } }); });
   let bar = await ev(() => { var q = function (s) { return Array.prototype.map.call(document.querySelectorAll(s), function (b) { return b.dataset.it || 'more'; }); }; return { row: q('#acts .arow.it:not(.tray) .act.item'), off: !!document.querySelector('#acts .act[data-it="camp"].off') }; });
   A(bar.row.join() === 'herb,mana,endo,camp' && !bar.off, 'with one kind of field item it sits right on the bar ' + bar.row.join());
-  await L.edit(page, function () { s.items.flag = 1; s.items.hush = 1; s.items.smoke = 1; s.items.firepot = 2; });
+  await L.edit(page, function () { s.items.flag = 1; s.items.horn = 1; s.items.smoke = 1; s.items.salve = 2; });
   await ev(() => DS.renderActs && DS.renderActs()); await sleep(300);
   bar = await ev(async () => {
     var q = function (s) { return Array.prototype.map.call(document.querySelectorAll(s), function (b) { return b.dataset.it || 'more'; }); }, o = { row: q('#acts .arow.it:not(.tray) .act.item') };
@@ -142,15 +141,15 @@ module.exports = async function (page, shot, L) {
     o.svg = !!document.querySelector('#acts .tray .act[data-it="flag"] svg.ic-it_flag');
     return o;
   });
-  A(bar.row.join() === 'herb,mana,endo,more' && bar.tray.length === 5 && bar.tray.indexOf('firepot') >= 0, 'with several kinds a 「물건」 button opens a tray ' + JSON.stringify(bar));
+  A(bar.row.join() === 'herb,mana,endo,more' && bar.tray.length === 5 && bar.tray.indexOf('salve') >= 0, 'with several kinds a 「물건」 button opens a tray ' + JSON.stringify(bar));
   A(bar.smokeOff && !bar.campOff && bar.svg, 'what cannot be used now is dimmed (smoke at peace), and each has its own icon');
   await shot('tray');
   // 모닥불 (판에서): 게이지가 가득
   const camp = await ev(async () => { var sim = DS.G.sim, c = sim.byId[DS.G.sel] || sim.cmds()[0]; sim.cmds().forEach(function (u) { u.gauge = 3; u.hp = Math.max(1, Math.round(u.mhp * 0.5)); }); document.querySelector('#acts .tray .act[data-it="camp"]').click(); for (var i = 0; i < 30 && DS.G.save.items.camp === 2; i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 200)); return { n: DS.G.save.items.camp, g: c.gauge, hp: c.hp / c.mhp }; });
   A(camp.n === 1 && camp.g >= 99 && camp.hp > 0.75, 'using the camp bundle from the tray fills the gauge and heals ' + JSON.stringify(camp));
-  // 불단지 (판에서): 판이 닫히고 겨눈다
-  const aim = await ev(async () => { document.querySelector('#acts .act.mbtn').click(); await new Promise(r => setTimeout(r, 250)); document.querySelector('#acts .tray .act[data-it="firepot"]').click(); await new Promise(r => setTimeout(r, 250)); var o = { aim: DS.G.aim ? DS.G.aim.id : '', tray: !!document.querySelector('#acts .tray'), box: null }; var b = document.querySelector('#acts .act.mbtn').getBoundingClientRect(), p = document.querySelector('#bPause').getBoundingClientRect(); o.box = [Math.round(b.width), Math.round(b.right), Math.round(p.left), Math.round(p.width)]; DS.G.aim = null; if (DS.G.view) DS.G.view.aim = null; return o; });
-  A(aim.aim === 'i_firepot' && !aim.tray, 'picking the fire pot from the tray closes the tray and starts aiming ' + JSON.stringify(aim));
+  // 해독 연고를 겨눈다
+  const aim = await ev(async () => { document.querySelector('#acts .act.mbtn').click(); await new Promise(r => setTimeout(r, 250)); document.querySelector('#acts .tray .act[data-it="salve"]').click(); await new Promise(r => setTimeout(r, 250)); var o = { aim: DS.G.aim ? DS.G.aim.id : '', tray: !!document.querySelector('#acts .tray'), box: null }; var b = document.querySelector('#acts .act.mbtn').getBoundingClientRect(), p = document.querySelector('#bPause').getBoundingClientRect(); o.box = [Math.round(b.width), Math.round(b.right), Math.round(p.left), Math.round(p.width)]; DS.G.aim = null; if (DS.G.view) DS.G.view.aim = null; return o; });
+  A(aim.aim === 'i_salve' && !aim.tray, 'picking the salve from the tray closes the tray and starts aiming ' + JSON.stringify(aim));
   A(aim.box[0] >= 40 && aim.box[1] <= aim.box[2] && aim.box[3] >= 38, 'the fourth slot fits beside the party buttons ' + JSON.stringify(aim.box));
   // 길잡이 깃발: 꽂고, 마을에 갔다가 지도에서 돌아온다
   const fl = await ev(() => { var sim = DS.G.sim, c = sim.byId[DS.G.sel] || sim.cmds()[0], x0 = c.x, y0 = c.y; DS.fieldTeleport(sim, Math.round(sim.w / 2), Math.round(sim.h / 2)); if (Math.abs(c.x - x0) + Math.abs(c.y - y0) < 10) return { ok: false, f: null, at: { x: c.x, y: c.y } }; var ok = DS.useCtl('flag'); return { ok: ok, f: DS.G.save.flag, at: { x: c.x, y: c.y }, from: { x: x0, y: y0 }, n: DS.G.save.items.flag }; });
@@ -160,15 +159,27 @@ module.exports = async function (page, shot, L) {
   await ev((t) => DS.enterZone(t), town); await sleep(900); await ev(() => DS.ui.closeAll());
   const back = await ev(async () => { var why = DS.warpTo('dawn'); await new Promise(r => setTimeout(r, 1200)); DS.ui.closeAll(); var sim = DS.G.sim, c = sim.cmds()[0]; return { why: why || '', z: DS.G.zone.id, x: c.x, y: c.y, f: DS.G.save.flag || null }; });
   A(back.z === 'dawn' && Math.abs(back.x - fl.at.x) + Math.abs(back.y - fl.at.y) <= 2 && !back.f, 'travelling to that field from the map lands on the flag, and the flag is used up ' + JSON.stringify(back) + ' flag ' + JSON.stringify(fl.at));
-  // 부적: 가주에게 들리면 효과가 붙는다
-  const ch = await ev(() => {
-    var s = JSON.parse(JSON.stringify(DS.G.save)), m = DS.addMerc(s, 'm_sword', 1, s.hero); s.items.mg_bell = 1;
-    var ok = DS.giveMercItem(s, m.id, 'mg_bell'), u = DS.mercSpec(s.chars[s.hero], m);
-    var o = { ok: ok, fx: u.fx ? u.fx.fightGauge : 0, left: s.items.mg_bell || 0 }; DS.giveMercItem(s, m.id, null); o.back = s.items.mg_bell; return o;
+  const migration = await ev(() => {
+    const d = DS, s = d.newSave('가람','arc'), read = x => d.Save.read(JSON.stringify(x));
+    let sum = s.gold = 372;
+    s.ver = '5.17.0'; s.build = '10.17.0'; s.items.herb = 8;
+    for (const [k,v] of Object.entries(d.RETIRED_ITEMS)) {
+      s.items[k] = 2; sum += v.price * 2;
+      if (k.startsWith('mg_')) {
+        d.addMerc(s, 'm_sword', 1, s.hero).it = k;
+        sum += v.price;
+      }
+    }
+    d.addMerc(s, 'm_sword', 1, s.hero).it = 'mg_fake';
+    const rows = [], n = s.mercs.length;
+    for(let g = read(s), i = 0; i < 3; i++, g = read(g)) {
+      rows.push((i === 0 ? g._goneGold === sum-372 : !g._goneGold) && g.gold === sum && g.items.herb === 8 && g.mercs.length === n && !g.mercs.some(m => 'it' in m) &&
+        Object.keys(d.RETIRED_ITEMS).every(k => !g.items[k]));
+    }
+    return rows;
   });
-  A(ch.ok && ch.fx === 15 && ch.left === 0 && ch.back === 1, 'a charm goes through the existing item slot and gives its effect ' + JSON.stringify(ch));
-  const ch2 = await ev(() => { var a = DS.fxMerge(null, DS.MGEAR.mg_pouch.fx), b = DS.fxMerge({ itemUp: 0.9 }, DS.MGEAR.mg_pouch.fx); return [a.itemUp, b.itemUp]; });
-  A(ch2[0] === 0.25 && ch2[1] <= 1, 'charm effects merge with gear effects under the same caps ' + JSON.stringify(ch2));
+  A(migration.every(Boolean), 'refund bag and worn items at list price once, reject fake items, keep every bearer');
+
   // 들판 보스: 제 전설을 떨어뜨린다 (처음 20%, 받은 뒤 4% — 여기서는 확률을 1 로 올려 본다)
   const fb = await ev(async () => {
     var own0 = DS.DROP.own.slice(), s = DS.G.save, sim = DS.G.sim, o = { own: own0 };

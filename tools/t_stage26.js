@@ -45,7 +45,7 @@ module.exports = async function (page, shot, L, X) {
   console.log('     ' + pro.map(l => l.beat + ':' + l.k + ':' + l.down).join(' '));
   const bA = pro.filter(l => l.beat === 'a'), bB = pro.filter(l => l.beat === 'b'), bC = pro.filter(l => l.beat === 'c');
   A(pro.length === c.exp - c.memo && c.memo >= 1 && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)), 'prologue: ' + pro.length + ' lines play, the ' + c.memo + ' controls memo line is not in the story');
-  A(bA.length === 2 && /두 번 죽는다/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
+  A(bA.length === 2 && /내일은 제발 문을 닫지 마세요/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
   A(bB.length >= 1 && bB.every(l => l.k === 'nar') && bB[bB.length - 1].down === 9 && bB.every((l, i) => !i || l.down >= bB[i - 1].down) && bB[0].down < 9, 'beat 2: night hill, banners lower step by step over ' + bB.length + ' lines (' + bB.map(l => l.down).join(' → ') + '), one stays');
   A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '김새벽') && bC.some(l => l.log >= 2) && bC.some(l => /새벽/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
   await until(() => !document.querySelector('.ov.story'), 4000);
@@ -121,7 +121,7 @@ module.exports = async function (page, shot, L, X) {
       arr: (function () { var r = R({ roll: ['가람', '옹달 2세'] }, '쓰러진 이 2명. 가람. 옹달 2세. 단톡방에 2명이 들어왔다.'); return r ? r.lead + '[' + r.parts.map(function (p) { return p.t; }).join('][') + ']' + r.tail : null; })(),
       bad: R({ roll: 1 }, '') === null && R({ roll: ['없는 이름'] }, '다른 글') === null && R('글', '글') === null }; });
   console.log('     ' + JSON.stringify(c.parsed));
-  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|평원지기\|벨마르\|김철수 \/ lead「뒷줄이 받아 불렀다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
+  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「앞서 온 사람들까지 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
   // 이름은 520ms마다 바뀐다. 첫 그림을 파일에 쓰는 시간이 두 번째 관찰에 더해지지 않게 한다.

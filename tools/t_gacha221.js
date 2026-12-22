@@ -34,23 +34,14 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), r = o && o.querySelector('.rates'), w = o && o.querySelector('.rwi'); return { r: r ? r.innerText.replace(/\s+/g, ' ') : '', w: w ? w.innerText : '' }; });
   await shot('rates');
   A(!/희귀/.test(c.r) && (c.r.match(/%/g) || []).length === 4 && /20%/.test(c.r) && /30%/.test(c.r) && /위인은 5%다/.test(c.w), 'the rates line shows four grades and the 위인 share 「' + c.r + ' / ' + c.w + '」');
-  // ── 위인 모집권 우편: 옛 저장에도 · 새 판에도 · 받기를 눌러야 · 위조한 수는 코드의 값 ──
-  c = await ev(() => {
-    var f = DS.newSave('새판', 'inf'); DS.giftFresh(f); var fresh = (f.pmail || []).some(function (m) { return m.id === 'wi2210' && m.wtk === 1; });
-    var o = DS.newSave('옛판', 'inf'); o.ver = '2.20.0'; o.gotMail = ['thanks273', 'ttuk274', 'gold2123', 'leg2140', 'v3open', 'v4open']; DS.giftMail(o); var old = (o.pmail || []).map(function (m) { return m.id; }).join();
-    var before = o.wtk || 0; o.pmail[0].wtk = 999; DS.giftTake(o, 'wi2210'); var again = DS.giftMail(o);
-    return { fresh: fresh, old: old, before: before, after: o.wtk, again: again, got: o.gotMail.indexOf('wi2210') >= 0 };
-  });
-  A(c.fresh && c.old === 'wi2210,parody5110,doom5120' && c.before === 0 && c.after === 1 && !c.again && c.got, 'the 위인 모집권 mail reaches new and old saves, gives exactly 1 on 받기 (forged count ignored), never twice ' + JSON.stringify(c));
-  // 우편 창 (화면)
-  await L.edit(page, function () { s.pmail = [{ id: 'wi2210', t: '', b: '', wtk: 1 }]; s.gotMail = (s.gotMail || []).filter(function (x) { return x !== 'wi2210'; }); delete s.wtk; });
-  await ev(() => { DS.ui.closeAll(); DS.G.quiet = false; DS.showGiftMail(null); }); await sleep(900);
-  c = await ev(() => { var o = document.querySelector('.ov.gmov'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-  await shot('wi_mail');
-  A(/위인 모집권/.test(c) && /×1/.test(c) && !/—|위력/.test(c), 'the mail window shows 위인 모집권 ×1 「' + c.slice(0, 120) + '」');
-  await ev(() => document.querySelector('.ov.gmov [data-gmtake]').click()); await sleep(1200);
-  c = await ev(() => ({ wtk: DS.G.save.wtk || 0, st: (JSON.parse(localStorage.getItem(DS.Save.KEY)) || {}).wtk || 0 }));
-  A(c.wtk === 1 && c.st === 1, '받기 gives 1 위인 모집권 and it is saved ' + JSON.stringify(c));
+  A(await ev(() => {
+    const f = DS.newSave('새판', 'inf'), o = DS.newSave('옛판','inf');
+    o.ver = '2.20.0'; delete o.wtk; o.pmail = [{id:'wi2210',wtk:999}];
+    const t = DS.Save.read(JSON.stringify(o));
+    return !DS.giftFresh(f) && f.wtk === 10 && !f.pmail && !t.wtk && !t.pmail && !DS.giftTake(t,'wi2210') && !t.wtk;
+  }), 'ten starter tickets and no claim for legacy or forged promotions');
+  await L.edit(page, function () { s.wtk = 1; });
+
   // 가방 줄
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; }); await sleep(300);
   c = await ev(() => { DS.ui.openMenu ? DS.ui.openMenu('bag') : null; var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });

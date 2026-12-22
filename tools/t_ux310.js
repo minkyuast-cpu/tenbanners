@@ -24,7 +24,7 @@ module.exports = async function (page, shot, L) {
   await L.edit(page, function () {
     s.gold = 45000; for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 7); DS.mercTidy(s);
     DS.charList(s).forEach(function (c, i) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = [78, 70, 64, 55, 47, 38, 30][i] || 20; b.exp = 0; } });
-    s.tickets = 7; s.items = s.items || {}; s.items.herb = 0; DS.pSync(s); s.opt.cine = 'off';
+    s.tickets = 7; delete s.wtk; s.items = s.items || {}; s.items.herb = 0; DS.pSync(s); s.opt.cine = 'off';
   });
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(1800); await L.closeAll(page); await sleep(900);
   c = await ev(() => { var b = document.querySelector('#bot'), go = document.querySelector('#bGo'), tw = [].slice.call(document.querySelectorAll('#acts .arow.tw .twt')), sk = document.querySelector('#acts .arow.sk'), r = go.getBoundingClientRect();
@@ -41,7 +41,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o ? o.innerText.slice(0, 60) : ''; });
   A(/대장간/.test(c), 'pressing the 대장간 tile opens the forge without walking: 「' + c.replace(/\s+/g, ' ').slice(0, 40) + '」');
   await L.closeAll(page); await sleep(300);
-  await ev(() => { DS.G.save.items.herb = 3; DS.G.save.tickets = 0; }); await sleep(1100);
+  await ev(() => { DS.G.save.items.herb = 3; DS.G.save.tickets = 0; delete DS.G.save.wtk; }); await sleep(1100);
   c = await ev(() => [].slice.call(document.querySelectorAll('#acts .arow.tw .twtb')).map(function (e) { return e.textContent; }).join('|'));
   A(!/모집권|약초/.test(c), 'the badges clear by themselves when the reason is gone: 「' + c + '」');
   await ev(() => document.querySelector('#bGo').click()); await sleep(2200);
@@ -84,23 +84,17 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var w = document.querySelector('.ov .w3'), r = w.getBoundingClientRect(), b = w.querySelector('[data-w3go="1"]').getBoundingClientRect(); return { all: w.classList.contains('w3-all'), run: !!DS.G.running, t: w.innerText.replace(/\s+/g, ' '), flags: w.querySelectorAll('.w3f').length, fit: w.scrollHeight <= w.clientHeight + 1, btnIn: b.bottom <= innerHeight && b.height >= 44, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('welcome3');
   A(c.all && !c.run && c.flags === 10 && c.fit && c.btnIn && c.sw <= c.vw, 'a tap shows the rest at once; ten flags, everything fits without scrolling ' + JSON.stringify({ all: c.all, flags: c.flags, fit: c.fit, btnIn: c.btnIn }));
-  A(/세 번째 판이 열렸다/.test(c.t) && /마을/.test(c.t) && /전투/.test(c.t) && /첫 화면/.test(c.t) && /모집권 30장/.test(c.t) && /전설 영웅 모집권 3장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'welcome text: 「' + c.t.slice(0, 120) + '」');
+  A(/세 번째 판이 열렸다/.test(c.t) && /마을/.test(c.t) && /전투/.test(c.t) && /첫 화면/.test(c.t) && !/선물이 우편|모집권 30장|모집권 3장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'welcome text: 「' + c.t.slice(0, 120) + '」');
   await page.click('[data-w3go="1"]'); await sleep(1500);
   c = await ev(() => ({ run: !!DS.G.running, w3: !!document.querySelector('.w3'), notes: !!document.querySelector('.ov .notes, .ov.notes'), pm: (DS.G.save.pmail || []).map(function (m) { return m.id; }).join(), meta: DS.Save.meta(), ver: DS.VERSION }));
-  A(c.run && !c.w3 && c.pm === 'v3open,parody5110,doom5120' && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; the gift mail is waiting ' + JSON.stringify(c));
+  A(c.run && !c.w3 && c.pm === '' && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; no expired mail ' + JSON.stringify(c));
 
-  // ── 맞이 선물: 영웅 모집권 30장 + 전설 영웅 모집권 3장 ──
   await L.closeAll(page);
-  c = await ev(() => ({ tk: DS.G.save.tickets || 0, ltk: DS.G.save.ltk || 0 }));
-  await ev(() => { DS.G.quiet = false; DS.ui.closeAll(); DS.showGiftMail(null); }); await sleep(900); await shot('gift_mail');
-  const txt = await ev(() => { var o = document.querySelector('.ov.gmov'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-  await ev(() => document.querySelector('.ov.gmov [data-gmtake]').click()); await sleep(400);
-  const c2 = await ev(() => ({ tk: DS.G.save.tickets || 0, ltk: DS.G.save.ltk || 0, btn: document.querySelector('.ov.gmov [data-gmtake]').textContent, got: (DS.G.save.gotMail || []).indexOf('v3open') >= 0, pm: (DS.G.save.pmail || []).some(function (m) { return m.id !== 'parody5110' && m.id !== 'doom5120'; }) }));      // 5.11.0: 패러디 영웅 우편은 따로 남아 있다
-  A(/3판 맞이 선물/.test(txt) && /×30/.test(txt) && /×3/.test(txt) && !bad(txt) && c2.tk === c.tk + 30 && c2.ltk === c.ltk + 3 && c2.got && !c2.pm && /30장/.test(c2.btn) && /3장/.test(c2.btn), 'the welcome gift gives 30 tickets and 3 legend tickets once (' + c.tk + ' → ' + c2.tk + ', ' + c.ltk + ' → ' + c2.ltk + '): 「' + c2.btn + '」');
-  await ev(() => { var s = DS.G.save; if (s.pmail) { (s.gotMail = s.gotMail || []).push('parody5110', 'doom5120'); delete s.pmail; } DS.ui.closeAll(); DS.ui.persist(); });      // 5.11.0: 이어서 뜨는 패러디 영웅 우편은 이 시험의 일이 아니다
-  await sleep(1500); await L.closeAll(page);
-  c = await ev(() => { var t = JSON.parse(localStorage.getItem(DS.Save.KEY)); t.pmail = [{ id: 'v3open', tk: 9999, ltk: 9999 }]; t.gotMail = (t.gotMail || []).filter(function (x) { return x !== 'v3open'; }); t.tickets = 0; t.ltk = 0; var s = DS.Save.read(JSON.stringify(t)); DS.giftTake(s, 'v3open'); var again = DS.giftMail(s); return { tk: s.tickets, ltk: s.ltk, again: again }; });
-  A(c.tk === 30 && c.ltk === 3 && !c.again, 'a forged amount still pays the code amount, never twice ' + JSON.stringify(c));
+  A(await ev(() => {
+    const t = JSON.parse(localStorage.getItem(DS.Save.KEY)); t.pmail = [{id:'v3open',tk:9999,ltk:999}];
+    const s = DS.Save.read(JSON.stringify(t));
+    return !s.pmail && !DS.giftTake(s,'v3open') && s.tickets === t.tickets && (s.ltk||0) === (t.ltk||0);
+  }), 'expired welcome gifts cannot be claimed even if restored by hand');
 
   // ── 그 뒤의 첫 화면: 맞이 표시가 사라지고, 다시 이어 해도 맞이는 없다 ──
   await ev(() => { DS.ui.persist(); DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; DS.titleShow(); }); await sleep(400);
@@ -119,6 +113,6 @@ module.exports = async function (page, shot, L) {
   await page.click('#btnCont'); await sleep(400); await page.mouse.click(420, 120); await sleep(300);
   c = await ev(() => { var w = document.querySelector('.ov .w3'); if (!w) return null; var b = w.querySelector('[data-w3go="1"]').getBoundingClientRect(); return { fit: w.scrollHeight <= w.clientHeight + 1, gift: !!w.querySelector('.w3-gift'), btnIn: b.bottom <= innerHeight && b.top >= 0, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
   await shot('welcome3_land');
-  A(c && c.fit && c.gift && c.btnIn && c.sw <= c.vw, 'landscape welcome (with the gift line) fits without scrolling ' + JSON.stringify(c));
+  A(c && c.fit && !c.gift && c.btnIn && c.sw <= c.vw, 'landscape welcome (without the gift line) fits without scrolling ' + JSON.stringify(c));
   console.log('PASS');
 };

@@ -63,15 +63,6 @@ DS.gbWithout = function (s, fn) {
 };
 DS.gbTxt = function (n) { return n > 0 ? fill(DS.GB_TXT.line, { n: n }) : ''; };
 DS.gbOf = function (s, pid) { var p = s && s.lin && s.lin.P && s.lin.P[pid]; return p && p.d && +p.d.gb > 0 ? Math.round(+p.d.gb) : 0; };
-// 가주가 들던 물건이 방금 가방으로 돌아왔는가 (bearerFell · ageCheck 가 죽음 바로 앞에서 DS.giveMercItem(…, null) 을 부른다) — 같은 순간(save.time)의 같은 사람만 센다
-var itBack = null;
-var gmi0 = DS.giveMercItem;
-if (gmi0) DS.giveMercItem = function (save, mercId, key) {
-  var m = !key ? mercOf(save, mercId) : null, had = m && m.h && m.it ? m.it : '';
-  var r = gmi0.apply(this, arguments);
-  itBack = r && had ? { s: save, id: mercId, t: +save.time || 0 } : null;
-  return r;
-};
 var nkFlag = 0;      // 맹주 넘기기가 진행 중인 가문 번호 (DS.nkDo 가 세우고 내린다 — 죽음의 까닭을 바꾼다)
 var md0 = DS.linMercDied;
 if (md0) DS.linMercDied = function (s, m, at, why) {
@@ -80,8 +71,6 @@ if (md0) DS.linMercDied = function (s, m, at, why) {
   if (!fb) return evs;
   try {
     var back = gearBack(s, fb), n = back.length; holdAdd(s, fb.id, back);
-    if (itBack && itBack.s === s && itBack.id === m.id && itBack.t === (+s.time || 0)) n++;
-    itBack = null;
     var d = (evs || []).filter(function (e) { return e && e.t === 'death'; })[0], p = d && s.lin && s.lin.P ? s.lin.P[d.a] : null;
     if (d) d.gb = n;
     if (p && p.d && n) p.d.gb = n;

@@ -380,7 +380,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   var r = sr0(s, out, next);
   try {
     if (x) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
-      if (ft) ft.insertAdjacentHTML('afterbegin', '<p class="r2res">' + esc(fillT(TX.res, x)) + (x.fin ? '<br><b>' + esc(fillT(TX.fin, { h: x.fin.houses, m: x.fin.merit })) + '</b>' : '') + '</p>'); }
+      if (ft && x.fin) ft.insertAdjacentHTML('afterbegin', '<p class="r2res"><b>' + esc(fillT(TX.fin, { h: x.fin.houses, m: x.fin.merit })) + '</b></p>'); }
   } catch (e) { if (DS.DEBUG) throw e; }
   return r;
 };

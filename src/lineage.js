@@ -580,7 +580,6 @@ DS.linSucceed = function (s, chId, pick, opt) {
     p.sn = m.sn = Lr.sur; if (p.osn === p.sn) delete p.osn; if (p.osn) m.osn = p.osn; else delete m.osn;
     evs.push({ t: 'adopt', a: p.id, b: dp ? dp.id : 0, ev: logE(s, 'adopt', p.id, dp ? dp.id : 0, { osn: p.osn }) });
   }
-  if (m.it && DS.giveMercItem) DS.giveMercItem(s, m.id, null);      // 들고 있던 물건은 가방으로
   var ps = { type: m.type, g: m.g, t: m.t, v: m.v || 0, L: nL, exp: nL > DS.pL(m) ? 0 : +m.exp || 0, k: m.k || 0, b: m.b || 0 };      // r42: 제 레벨 + 계승 몫
   if (m.fz) ps.fz = 1; if (m.pot) ps.pot = m.pot;
   if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; if (Array.isArray(m.asU)) ps.asU = m.asU.slice(); }      // 2.28.0: 11단은 맹주가 되어도 11단
@@ -661,7 +660,6 @@ function oldToSb(s, ch, list) {
 }
 function oldLeave(s, k) {      // 막사에 자리가 없다: 명부에서 빼고 가계도에는 「떠남」으로 남긴다
   var p = mercP(s, k, false);
-  if (k.it && DS.giveMercItem) DS.giveMercItem(s, k.id, null);
   DS.loseMerc(s, k.id);
   if (p) { p.st = 'gone'; p.m = 0; logE(s, 'gone', p.id); }
 }

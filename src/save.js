@@ -223,7 +223,7 @@ DS.fixSave = function (s) {
   var was26 = s.r26 === 1;      // 2.6.0: 「병과에 맞지 않는 장비 −50%」를 이미 아는 저장인가 (채움보다 먼저 — handover.js DS.r26Fix)
   var wasBn = s.bn === 1;      // 4.0: 「표시가 있었나」는 채움보다 먼저 (bn 은 기본값 채움에 걸리지 않는다 — 표시가 틀려도 DS.bnFix 의 불변식이 바로잡는다)
   var def = DS.newSave('맹주', 'inf'), k, id, hid0 = own(s.chars, s.hero) ? +s.hero : 0;
-  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'us' && k !== 'sortie') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
+  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'us' && k !== 'sortie' && k !== 'wtk') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
   ['items', 'opt', 'seen', 'visited', 'cleared'].forEach(function (g) {
     if (!s[g] || typeof s[g] !== 'object' || Array.isArray(s[g])) s[g] = def[g];
     for (var q in def[g]) if (s[g][q] === undefined) s[g][q] = def[g][q];
@@ -231,7 +231,6 @@ DS.fixSave = function (s) {
   for (k in s.items) s.items[k] = Math.max(0, Math.min(9999, Math.round(+s.items[k] || 0)));      // 소모품 수는 0 이상의 정수 (글자가 섞이면 더할 때 이어 붙는다)
   var gone = 0;      // r15: 없어진 소모품(폭탄·부적·두루마리 …)은 상점값만큼 골드로. 한 번 알린다 (game.js startGame 의 토스트)
   for (k in DS.GONE_ITEMS || {}) if (own(s.items, k)) { gone += (s.items[k] || 0) * DS.GONE_ITEMS[k].price; delete s.items[k]; }
-  if (gone > 0) { s.gold = (+s.gold || 0) + gone; DS.goneGold = (DS.goneGold || 0) + gone; }
   if (s.flag != null && !(typeof s.flag === 'object' && own(DS.ZONES, s.flag.z) && !DS.ZONES[s.flag.z].town && Number.isInteger(s.flag.x) && Number.isInteger(s.flag.y) && s.flag.x >= 0 && s.flag.y >= 0)) delete s.flag;      // 2.14.0 길잡이 깃발 { z, x, y } (없어도 된다)
   delete s.relics; if (s.seen && typeof s.seen === 'object') { delete s.seen.rdry; delete s.seen.rsalt; for (k in s.seen) if (/^rpit\d+$/.test(k)) delete s.seen[k]; }      // 2.1.0: 유물은 없어졌다 — 옛 저장의 유물 칸·굴림 기록은 조용히 지운다
   s.name = typeof s.name === 'string' && s.name ? s.name : '맹주';
@@ -280,7 +279,6 @@ DS.fixSave = function (s) {
     if (m.q != null && !(DS.QUIRKS && own(DS.QUIRKS, m.q))) delete m.q;
     if (m.s != null && !own(DS.SKILLS, DS.skOld ? (m.s = DS.skOld(m.s, DS.mClsOf ? DS.mClsOf(m) : null)) : DS.skAlias ? (m.s = DS.skAlias(m.s)) : m.s)) delete m.s;      // 2.2.6: 옛 깃발의 기술 → 그 병과의 새 기술 (DS.SK_OLD)
     if (m.ul != null) { m.ul = DS.skAlias ? DS.skAlias(m.ul) : m.ul; if (!own(DS.ULTS, m.ul)) delete m.ul; }      // 2.2.5: 옛 필살기 이름
-    if (m.it != null && !(DS.MGEAR && own(DS.MGEAR, m.it))) delete m.it;
     if (m.bk != null) m.bk = Math.max(0, Math.round(+m.bk || 0)); if (m.sv != null) m.sv = Math.max(0, Math.round(+m.sv || 0));
     if (m.h != null) { if (m.h && m.o) m.h = 1; else delete m.h; }      // 4.0: 깃발을 든다 (인구를 차지하지 않는다)
     if (m.cast != null && !(DS.CAST_NAME && own(DS.CAST_NAME, m.cast))) delete m.cast;
@@ -296,6 +294,11 @@ DS.fixSave = function (s) {
   });
   // 깨진 저장의 거대한 배열만 막는다 (300). 4.0 (②-2-4): 가계·깃발에 걸린 줄(든 사람 h · 열쇠 cast · 가계도 pid · 잠금 lk · 깃발 밑 o)은 앞으로 모으고, 자를 때는 막사 일반 줄만 자른다
   if (DS.bnCap) DS.bnCap(s, 300); else s.mercs = s.mercs.slice(0, 300);
+  s.mercs.forEach(function (m) {
+    if (typeof m.it === 'string' && m.it.indexOf('mg_') === 0 && own(DS.RETIRED_ITEMS, m.it)) gone += DS.RETIRED_ITEMS[m.it].price;
+    delete m.it;
+  });
+  if (gone > 0) { s.gold = (+s.gold || 0) + gone; Object.defineProperty(s, '_goneGold', { value: gone, configurable: true }); }
   if (s.lock != null && (typeof s.lock !== 'object' || Array.isArray(s.lock))) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
   var soNew = !Array.isArray(s.sortie);      // 2.2.8: 출전 칸이 없던 옛 저장 — 맨 끝(모든 정리 뒤)에 가장 센 둘로
   if (s.sortie != null) {      // 2.2.8 출전 (맹주 밖 가주 둘): [{ h: 가문 번호, m: 가주 번호, n: 이름 }] — 깨진 칸은 걷고, 없으면 DS.sortieFix 가 가장 센 둘로 (옛 저장)
@@ -461,15 +464,8 @@ DS.returneePerk = function (r) {
 // 저장에 특전을 적용한다. late = 이미 진행 중인 저장에 뒤늦게 드리는 경우
 // 2.7.3 운영진 선물 우편: 이 판이 나올 때 이미 플레이하던 저장(마지막으로 저장한 판이 그보다 옛것)에 한 번 — 새로 시작한 판에는 오지 않는다.
 //   s.pmail = 받기 전의 우편 [{ id, t, b, tk }] · s.gotMail = 받은 우편 id. 화면은 이어하기 뒤 DS.showGiftMail 로 연다 (받기를 눌러야 들어간다)
-DS.GIFT_MAIL = [{ id: 'ttuk274', fresh: 1, t: '뚝배기의 은총', b: '새로 깃발을 든 맹주님, 어서 오세요. 첫 싸움에서 뚝배기가 깨지지 않기를 빌며 영웅 모집권 10장을 보냅니다. 든든한 동료부터 모으세요.', tk: 10, from: '운영진' },      // 2.7.4: 새로 시작하는 판에 (DS.giftFresh)
-  { id: 'thanks273', before: '2.7.3', t: '감사의 선물', b: '따끄쎄이버를 플레이해 주셔서 고맙습니다. 열 가문을 지켜 온 맹주님께 영웅 모집권 50장을 보냅니다. 앞으로도 잘 부탁드립니다.', tk: 50, from: '운영진' },
-  { id: 'gold2123', before: '2.12.3', t: '백만 골드', b: '삼합이 열린 것을 축하하며, 지금 깃발을 들고 있는 맹주님께 100만 골드를 보냅니다. 세 집의 호흡을 맞추는 데 보태 쓰세요.', gold: 1000000, from: '운영진' },
-  { id: 'leg2140', all: 1, t: '전설 영웅 모집권', b: '깃발을 든 맹주님께 전설 영웅 모집권 10장을 보냅니다. 영웅관에서 쓰면 전설 등급이 꼭 옵니다.', ltk: 10, from: '운영진' },
-  { id: 'wi2210', all: 1, t: '위인 모집권', b: '위인 100명이 모두 모인 것을 기념해 위인 모집권 1장을 보냅니다. 영웅관에서 쓰면 위인이 꼭 옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 1, from: '운영진' },
-  { id: 'v3open', all: 1, t: '3판 맞이 선물', b: '세 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 30장과 전설 영웅 모집권 3장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 30, ltk: 3, from: '운영진' },
-  { id: 'parody5110', all: 1, t: '어느 채널에서 온 손님', b: '만화와 영화, 드라마에서 보던 얼굴 서른 명이 영웅관 문을 두드립니다. 위인 모집권 3장을 보냅니다. 이 세 장은 패러디 영웅을 데려옵니다. 누가 올지는 열어 봐야 압니다.', wtk: 3, pwi: 3, from: '운영진' },      // 5.11.0: 모든 판에 한 번 (pwi = 패러디 영웅이 오는 위인 모집권 수)
-  { id: 'doom5120', all: 1, t: '라트베리아에서 온 초대', b: '쇠가면 임금과 그를 막으러 모인 서른 명이 영웅관에 왔습니다. 위인 모집권 3장을 보냅니다. 이 세 장도 새로 온 영웅을 데려옵니다.', wtk: 3, pwi: 3, from: '운영진' },      // 5.12.0: 모든 판에 한 번
-  { id: 'v4open', all: 1, t: '4판 맞이 선물', b: '네 번째 판이 열렸습니다. 깃발을 든 맹주님께 영웅 모집권 40장과 전설 영웅 모집권 4장을 보냅니다. 새 판에서도 잘 부탁드립니다.', tk: 40, ltk: 4, from: '운영진' }];      // 4.0.0: 모든 판에 한 번      // 3.1.0: 모든 판에 한 번      // 2.21.0: 모든 판에 한 번      // 2.17.0: all = 아직 받지 않은 모든 판에 한 번 (새로 시작한 판에도, 2.14.0 뒤에 시작한 판에도)      // 2.12.3: 이 판이 나올 때 플레이하던 저장에 한 번 (새로 시작한 판에는 없다)
+// 5.18.0까지의 운영 우편은 모두 종료. 받은 수량과 사용한 표는 저장에 그대로 둔다.
+DS.GIFT_MAIL = [];
 function giftLetter(g, fresh) {
   var m = { id: g.id, t: g.t, b: g.b, from: g.from };
   ['tk', 'gold', 'ltk', 'wtk'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
@@ -478,6 +474,7 @@ function giftLetter(g, fresh) {
 }
 DS.giftMail = function (s) {
   if (!s || !s.chars) return false;
+  if (!DS.GIFT_MAIL.length && !s.pmail) return false;
   var got = Array.isArray(s.gotMail) ? s.gotMail : (s.gotMail = []), pm = DS.giftInbox(s), add = false, v = vnum(s.ver);
   DS.GIFT_MAIL.forEach(function (g) {
     if (g.fresh || (!g.all && (!v || v >= vnum(g.before))) || got.indexOf(g.id) >= 0 || pm.some(function (m) { return m && m.id === g.id; })) return;
@@ -491,7 +488,7 @@ DS.giftFresh = function (s) {      // 2.7.4: 새로 시작한 판 (화면의 「
   DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push(giftLetter(g, true)); add = true; } });
   if (pm.length) s.pmail = pm; else delete s.pmail; return add;
 };
-// 5.15.0 새 판에는 일곱 통이 온다. 다섯 통에서 자르면 뒤의 편지가 새 판 표시(nw)를 잃는다.
+// 목록에서 내린 편지는 예전 저장에 남았어도 받을 수 없다.
 // 받은 것과 겹친 것은 빼고, 내용과 수량은 늘 우편 목록에서 읽는다.
 DS.giftInbox = function (s) {
   var list = [], seen = Array.isArray(s && s.gotMail) ? s.gotMail.slice() : [];

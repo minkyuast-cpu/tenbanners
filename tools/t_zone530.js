@@ -35,9 +35,9 @@ module.exports = async function (page, shot, L) {
     const a = DS.itemKeys(s, 'haemil'); s.visited.stone = 1; const b = DS.itemKeys(s, 'haemil'); DS.charList(s).forEach(x => { x.L = 60; }); DS.pSync(s); const d = DS.itemKeys(s, 'haemil');
     const raw = JSON.parse(JSON.stringify(s)); raw.zone = 'gaon'; raw.town = 'gaon'; raw.pos = { x: 3, y: 3 }; const f = DS.fixSave(raw);
     s.visited = v0; s.cleared = c0; DS.charList(s).forEach(x => { x.L = 100; }); DS.pSync(s);
-    return { towns, bad, pos: Object.keys(DS.ZONE_POS).filter(z => !DS.ZONES[z]), a: a.length, b: b.length, d: d.length, whet: [a.indexOf('ward') >= 0, b.indexOf('ward') >= 0], boots: [b.indexOf('firepot') >= 0, d.indexOf('firepot') >= 0], fz: f.zone, ft: f.town, fp: f.pos }; });
+    return { towns, bad, pos: Object.keys(DS.ZONE_POS).filter(z => !DS.ZONES[z]), a: a.length, b: b.length, d: d.length, open: ['smoke','horn'].every(k => !a.includes(k) && b.includes(k) && d.includes(k)), clean: a.concat(b,d).every(k => !DS.RETIRED_ITEMS[k]), fz: f.zone, ft: f.town, fp: f.pos }; });
   A(c.towns.join() === 'haemil' && !c.bad.length && !c.pos.length, 'one town is left (해밀); no road or map cell points at a town that is gone');
-  A(c.a < c.b && c.b < c.d && !c.whet[0] && c.whet[1] && !c.boots[0] && c.boots[1], 'the wares of the two lost towns come to 해밀: 도담\'s after 돌마루 고원, 가온\'s once the party is 6단 (' + c.a + ' → ' + c.b + ' → ' + c.d + ' kinds)');
+  A(c.a === 3 && c.b === 5 && c.d === 5 && c.open && c.clean, 'smoke and horn unlock in 해밀 and retired wares never return');
   A(c.fz === 'haemil' && c.ft === 'haemil' && !c.fp, 'a save that stood in 가온 wakes up in 해밀');
   // ④-1 해밀에 전설의 전당 건물이 섰다: 이름표가 붙고, 문 앞에서 누르면 전당이 열린다
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil', null, { x: 7, y: 12 }); }); await L.sleep(1600); await L.closeAll(page);

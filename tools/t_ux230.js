@@ -5,7 +5,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, '시험', 'inf');
   await L.edit(page, function () {
     s.gold = 250000; for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 7); DS.mercTidy(s);
-    s.tickets = 7; s.items.prot = 0; DS.pSync(s); s.opt.cine = 'off';
+    s.tickets = 7; delete s.wtk; s.items.prot = 0; DS.pSync(s); s.opt.cine = 'off';
   });
   const top = () => ev(() => { var os = [].slice.call(document.querySelectorAll('#app .ov')); return !!os.length; });
   const open = async (fn) => { await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); }); await page.evaluate(fn); await sleep(450); };
@@ -76,7 +76,7 @@ module.exports = async function (page, shot, L) {
       last: Math.max.apply(null, r.map(function (x) { return x.bottom; })), vh: innerHeight, scroll: sc.length, sw: document.documentElement.scrollWidth, txt: o.innerText, clip: ts.filter(function (b) { var n = b.querySelector('.tx b'); return n.scrollWidth > n.clientWidth + 1; }).length };
   });
   A(c.n >= 8 && c.grids === 2 && c.two && /^forge,merc,item,church/.test(c.keys), 'town work: ' + c.n + ' tiles in two columns, shops first (' + c.keys + ')');
-  A(c.bd === '모집권 4' && c.hot && c.noBd, 'town work: a tag marks where something waits 「' + c.bd + '」');
+  A(c.bd === '위인 1' && c.hot && c.noBd, 'town work: a tag marks where something waits 「' + c.bd + '」');
   A(c.last < c.vh && c.clip === 0 && c.sw <= 390 && !bad(c.txt), 'town work: every tile fits on one screen (last bottom ' + Math.round(c.last) + ' / ' + c.vh + '), no clipped names');
   await shot('town');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-tw="church"]').click(); }); await sleep(500);

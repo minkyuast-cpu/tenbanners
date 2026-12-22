@@ -19,10 +19,13 @@ module.exports = async function (page, shot, L) {
     const pair = (k, base) => { let a, b; try { a = C[k](DS.G.sim, DS.G.sim.cmds()[0]); b = C[base](DS.G.sim, DS.G.sim.cmds()[0]); } catch (x) { return 'ERR ' + x.message; } return [a[0], b[0], a[1]]; };
     return { swim: pair('pSwim', 'elder'), lost: pair('pLost', 'time'), grit: pair('pGrit', 'duel'), crowd: pair('pCrowd', 'foes') }; });
   A(c.swim[0] === c.swim[1] && c.lost[0] === c.lost[1] && c.grit[0] === c.grit[1] && typeof c.swim[2] === 'string' && (c.crowd[1] > 1 ? c.crowd[0] < 1 : c.crowd[1] < 1 ? c.crowd[0] > 1 : c.crowd[0] === 1), 'weakness rules keep the old numbers with their own words (' + [c.swim[2], c.lost[2], c.crowd[2]].filter(Boolean).join(' / ') + '); the lawyer is the crowd rule turned over');
-  // ③ 우편: 위인 모집권 세 장, 모두 패러디 영웅을 데려온다
-  c = await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).filter(x => x !== 'parody5110'); delete s.pmail; DS.giftMail(s); DS.giftFresh(s);
-    const m = (s.pmail || []).filter(x => x.id === 'parody5110')[0], w0 = s.wtk || 0; DS.giftTake(s, 'parody5110'); return { mail: !!m, wtk: (s.wtk || 0) - w0, pwi: s.pwi, got: s.gotMail.indexOf('parody5110') >= 0 }; });
-  A(c.mail && c.wtk === 3 && c.pwi === 3 && c.got, 'the gift mail gives three great-figure tickets marked for parody heroes');
+  // 이미 받은 패러디 위인 모집권은 우편 종료 뒤에도 일반 위인보다 먼저 쓴다.
+  A(await ev(() => {
+    const s = DS.G.save; s.wtk = 3; s.pwi = 3; s.gotMail = ['parody5110'];
+    const t = DS.Save.read(JSON.stringify(s));
+    return !DS.giftFresh(t) && !DS.giftMail(t) && !DS.giftTake(t,'parody5110') && t.wtk === 3 && t.pwi === 3;
+  }), 'three previously claimed parody tickets persist without a second grant');
+
   await ev(() => { if (DS.G.save.opt) DS.G.save.opt.cine = 'off'; });
   for (let i = 0; i < 8 && (await ev(() => DS.G.save.wtk || 0)) > 0; i++) {      // 기기가 바쁘면 한 번이 헛돌 수 있어, 모집권이 남아 있는 동안 다시 누른다
     await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(600);

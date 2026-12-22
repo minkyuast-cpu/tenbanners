@@ -14,7 +14,7 @@ module.exports = async function (page, shot, L) {
     for (var id = 1; id <= 6; id++) DS.applyClear(s, DS.scn(id));
     DS.houseOpenN(s, 5);
     for (var i = 0; i < 6; i++) { try { DS.recruitHero(s, Math.random); } catch (x) {} }
-    ['herb', 'camp', 'flag', 'salve', 'mg_bell'].forEach(function (k) { if (DS.ITEMS[k]) s.items[k] = 1; });
+    ['herb', 'camp', 'flag', 'salve', 'horn'].forEach(function (k) { if (DS.ITEMS[k]) s.items[k] = 1; });
     var n = 0; for (var j = 0; j < 30 && n < 10; j++) { var g = DS.rollGear({ L: 20, save: s, zone: 'dawn', grade: j % 3 ? 1 : 4 }, Math.random); if (g) { s.gear[g] = (s.gear[g] || 0) + 1; n++; } }
     DS.mercTidy(s);
     for (var k = 0; k < 30 && DS.barracks(s).length < 3; k++) { try { DS.recruitHero(s, Math.random); } catch (x) {} DS.mercTidy(s); }      // 막사 정렬 칩은 막사에 셋 넘게 있어야 뜬다 — 뽑기 운에 맡기지 않는다
@@ -56,7 +56,7 @@ module.exports = async function (page, shot, L) {
   // ③ 가방
   await tabTo('bag');
   c = await ev(() => { var sb = document.querySelector('.ov.menu .sb'); return { h: [].map.call(sb.querySelectorAll(':scope > h4'), function (h) { return h.textContent; }), chips: [].map.call(sb.querySelectorAll('.hjump.stk [data-hj]'), function (b) { return b.dataset.hj; }).join(), t: sb.innerText }; });
-  A(c.h.join('|') === '회복|들판 물건|장착 물건|모집권과 기타' && c.chips === 'b0,b1,b2' && !BAD.test(c.t), 'bag: items are grouped ' + c.h.join(' / ') + '; jump chips ' + c.chips);
+  A(c.h.join('|') === '회복|들판 물건|모집권과 기타' && c.chips === 'b0,b1,b2' && !BAD.test(c.t), 'bag: items are grouped ' + c.h.join(' / ') + '; jump chips ' + c.chips);
   await ev(() => document.querySelector('.ov.menu [data-hj="b2"]').click()); await sleep(250);
   tb = await geo('.ov.menu .mtabs'); let jn = await geo('.ov.menu .hjump.stk'), hd = await geo('#hjb2');
   A(Math.abs(jn.top - tb.bot) <= 3 && hd.top >= jn.bot - 1 && hd.top <= jn.bot + 16, 'bag: the jump row sticks under the tabs and 「장비」 lands just below it ' + JSON.stringify({ tabs: tb.bot, jump: [jn.top, jn.bot], head: hd.top }));
