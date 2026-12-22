@@ -9,7 +9,9 @@ module.exports = async function (page, shot, L) {
   A(c.lv.join() === '99,101,105,110,110' && c.tier.join() === '10,11,11' && c.rule === 5 && c.ruleT, 'pit enemies go past level 100: floor 30 is 11단, floor 35 on is 11단 Lv10 (' + c.lv.join(' ') + ')');
   // 29층에 실제로 들어간다: 위인 둘이 서 있고, 정예 표시가 붙는다
   await ev(() => { DS.ui.closeAll(); DS.enterZone('stone'); }); await L.sleep(900);
-  await ev(() => { DS.ui.closeAll(); DS.pitRunStart(29); DS.G.pause = true; }); await L.sleep(1800);      // 멈춰 둔다: 기다리는 동안 싸움이 제멋대로 흘러가면 판마다 결과가 달라진다
+  // 누가 서는지는 씨앗과 명단 크기로 정해져, 위인이 늘 때마다 바뀐다. 필살기를 쓰는지 보는 이 층은 늘 쓰는 둘로 고정한다
+  //   (방패·치료 계열과 몇몇은 이 빈 싸움터에서는 쓸 조건이 안 맞아 쓰지 않는다. 그것은 이 검사가 보려는 것이 아니다)
+  await ev(() => { const pw0 = DS.pitWi; DS.pitWi = function (f, sd) { return f === 29 ? ['naruto', 'brook'] : pw0.apply(this, arguments); }; DS.ui.closeAll(); DS.pitRunStart(29); DS.G.pause = true; DS.pitWi = pw0; }); await L.sleep(1800);      // 멈춰 둔다: 기다리는 동안 싸움이 제멋대로 흘러가면 판마다 결과가 달라진다
   c = await ev(() => { const sim = DS.G.sim, s = DS.G.scn, ws = sim.units.filter(u => u.wiFoe); return { f: s.pit, wi: (s.wi || []).length, n: ws.length, names: ws.map(u => u.name), look: ws.every(u => DS.WI[u.wiFoe] && u.wiShow === u.wiFoe && u.ult === 'w_' + u.wiFoe && u.pitElite), L: ws.map(u => u.L), hp: ws.map(u => u.hp), boss: sim.units.filter(u => u.role === 'boss').length, side: ws.every(u => u.side === 'enemy'), cmds: sim.cmds().some(u => u.wiFoe) }; });
   A(c.f === 29 && c.wi === 2 && c.n === 2 && c.look && c.side && !c.cmds && c.boss >= 1, 'floor 29: two great figures are on the field as enemies with their own looks and ultimates (' + c.names.join(', ') + ')');
   // 싸움을 붙인다: 필살기를 쓰고, 우리 약초는 줄지 않는다 (우리 편이 쓰지 않는 한)
