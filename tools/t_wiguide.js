@@ -25,9 +25,9 @@ module.exports = async function (page, shot, L) {
   const total = await ev(() => DS.WI_LIST.length);
   A(await cards.count() === total && await fit(), 'all cards fit');
   A(await dex.locator('.st-none b').evaluateAll(bs => bs.every(b => b.textContent === '???')), 'unknown names are hidden');
-  await tap('.wbbox summary');
+  await tap('.wbbox:not(.wkbox) summary');
   A(await dex.locator('.wbr:visible').count() === 12, 'twelve bonds expand');
-  await tap('.wbbox summary');
+  await tap('.wbbox:not(.wkbox) summary');
   await shot('list');
   for (const [key, n] of [['met', 3], ['live', 2], ['aw', 1], ['dead', 1], ['none', total - 3]]) {
     await dex.locator('[data-wistate]').selectOption(key);
