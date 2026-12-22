@@ -95,47 +95,47 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => window.__w3('w_aladdin_x', null, function (c, L) { var w = L.filter(function (e) { return e.t === 'wiWish'; })[0]; return { ks: w ? w.ks : null }; }));
   A(c.ks && c.ks.length === 2 && c.ks[0] !== c.ks[1], 'awakened 알라딘: two different wishes (' + JSON.stringify(c.ks) + ')');
   c = await ev(() => window.__w3('w_odysseus', null, function (c, L) { var e = L.filter(function (x) { return x.t === 'wiSummonAt'; })[0], u = c.u, sm = c.sim.units.filter(function (v) { return v.owner === u.id && v.role === 'summon' && !v.dead; }); return { n: e ? e.ids.length : 0, live: sm.length, side: sm.every(function (v) { return v.side === u.side; }), life: sm.length ? Math.round(sm[0].life) : 0 }; }, true, 60));
-  A(c.n === 3 && c.live === 3 && c.side, '오디세우스: three soldiers jump out of the wooden horse and fight on his side (' + JSON.stringify(c) + ')');
+  A(c.n === 3 && c.live === 3 && c.side, '아르민 (odysseus): three soldiers jump out at the signal flare and fight on his side (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', null, function (c, L) { var d = L.filter(function (e) { return e.t === 'wiDoom'; }).length, x = L.filter(function (e) { return e.t === 'wiDoomEnd'; }); return { doom: d, end: x.length, v: x.length ? x[0].v : 0, at: L.indexOf(x[0]) }; }, true, 170));
-  A(c.doom >= 1 && c.end >= 1 && c.v > 0, '켄시로: the hidden blow goes off a few seconds later (' + JSON.stringify(c) + ')');
+  A(c.doom >= 1 && c.end >= 1 && c.v > 0, '이타도리 (kenshiro): the hidden blow goes off a few seconds later (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', function (c) { }, function (c, L) { c.sim.result = 'win'; for (var i = 0; i < 80; i++) { c.sim.acc = 0; c.sim.tick(0.05); } var x = c.sim.drain().filter(function (e) { return e.t === 'wiDoomEnd'; }).length; return { left: (c.sim._wDmL || []).length, x: x }; }, true, 4));
-  A(c.left === 0 && c.x === 0, '켄시로: when the fight ends first, nothing goes off later (' + JSON.stringify(c) + ')');
+  A(c.left === 0 && c.x === 0, '이타도리 (kenshiro): when the fight ends first, nothing goes off later (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_leejema', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.buffs = {}; }); }, function (c) { var u = c.u, r = {}; c.sim.units.forEach(function (v) { if (v.side !== u.side || v.dead || v.role === 'shade') return; var k = v.buffs.def ? 'def' : v.buffs.quick ? 'quick' : v.buffs.atk ? 'atk' : 'heal'; r[v.cls || v.type] = k; }); return r; }, true, 2));
   A(Object.keys(c).length >= 2 && new Set(Object.values(c)).size >= 2, '이제마: each ally gets a different help by class ' + JSON.stringify(c));
   // 약점
   const DB = [];
   c = await ev(() => window.__w3('w_seonnyeo', null, function (c) { var u = c.u, sim = c.sim, f = c.foes.filter(function (v) { return !v.dead; })[0]; f.x = u.x + 1; f.y = u.y; u.hp = u.mhp; sim.hurt(u, 100, f, { type: 'phys' }); var a = u.mhp - u.hp; return { me: a, base: window.__base(c, 'w_gyebaek', function () { u.hp = u.mhp; sim.hurt(u, 100, f, { type: 'phys' }); return u.mhp - u.hp; }) }; }, true, 1));
   A(c.me > c.base && Math.abs(c.me / c.base - 1.15) < 0.04, '선녀 약점 (몸이 여리다): she takes ×1.15 damage (' + c.me + ' vs ' + c.base + ')'); DB.push('seonnyeo');
-  for (const [id, k, nm] of [['spartacus', 0.7, '스파르타쿠스'], ['gumiho', 0.6, '구미호']]) {
+  for (const [id, k, nm] of [['spartacus', 0.7, '에렌 예거'], ['gumiho', 0.6, '구미호']]) {
     c = await ev((id) => window.__w3(id, null, function (c) { var u = c.u, sim = c.sim; u.hp = 1; sim.heal(u, 200, true); var a = u.hp - 1; return { me: a, base: window.__base(c, 'w_gyebaek', function () { u.hp = 1; sim.heal(u, 200, true); return u.hp - 1; }) }; }, true, 1), 'w_' + id);
     A(c.me > 0 && Math.abs(c.me / c.base - k) < 0.04, nm + ' 약점: healing on them is ×' + k + ' (' + c.me + ' of ' + c.base + ')'); DB.push(id);
   }
   c = await ev(() => window.__w3('w_popeye', null, function (c) { var u = c.u, sim = c.sim, f = c.foes.filter(function (v) { return !v.dead; })[0]; f.hp = f.mhp = 99999; sim.hurt(f, 200, u, { type: 'phys' }); var a = 99999 - f.hp; return { me: a, base: window.__base(c, 'w_gyebaek', function () { f.hp = 99999; sim.hurt(f, 200, u, { type: 'phys' }); return 99999 - f.hp; }) }; }, true, 1));
-  A(c.me > 0 && Math.abs(c.me / c.base - 0.85) < 0.03, '뽀빠이 약점 (시금치 전에는 약하다): his blows deal ×0.85 (' + c.me + ' vs ' + c.base + ')'); DB.push('popeye');
+  A(c.me > 0 && Math.abs(c.me / c.base - 0.85) < 0.03, '프랑키 약점 (콜라 전에는 약하다): his blows deal ×0.85 (' + c.me + ' vs ' + c.base + ')'); DB.push('popeye');
   c = await ev(() => ({ wet: window.__w3('w_chopper', function (c) { var sim = c.sim, u = c.u; sim.kind[u.y * sim.w + u.x] = 'water'; }, function (c, L, o) { return o.ok; }, false), dry: window.__w3('w_chopper', null, function (c, L, o) { return o.ok; }, false) }));
   A(c.wet === false && c.dry === true, '쵸파 약점 (악마의 열매): in water the 필살기 does not start (' + c.wet + '), on land it does'); DB.push('chopper');
-  for (const [id, p, nm] of [['choibaedal', 0.1, '최배달'], ['simcheong', 0.2, '심청'], ['simcheong_x', 0.12, '각성 심청'], ['curie', 0.08, '마리 퀴리']]) {
+  for (const [id, p, nm] of [['choibaedal', 0.1, '미도리야'], ['simcheong', 0.2, '심청'], ['simcheong_x', 0.12, '각성 심청'], ['curie', 0.08, '마리 퀴리']]) {
     c = await ev((id) => window.__w3(id, function (c) { c.u.hp = c.u.mhp; }, function (c, L, o) { return { lost: o.after.mhp - o.after.hp, mhp: o.after.mhp }; }, true, 1), 'w_' + id);
     A(Math.abs(c.lost / c.mhp - p) < 0.02, nm + ' 약점: the cast costs ' + Math.round(100 * c.lost / c.mhp) + '% of max HP (want ' + Math.round(p * 100) + '%)'); if (id.indexOf('_x') < 0) DB.push(id);
   }
-  for (const [id, v, nm] of [['donquixote', 2, '돈키호테 (말에서 떨어진다)'], ['medusa', 1.5, '메두사 (눈을 감는다)']]) {
+  for (const [id, v, nm] of [['donquixote', 2, '켄파치 (길을 잃는다)'], ['medusa', 1.5, '핸콕 (내려다본다)']]) {
     c = await ev((id) => window.__w3(id, null, function (c, L, o) { return { busy: o.after.busy }; }, true, 1), 'w_' + id);
     A(c.busy >= v - 0.01, nm + ' 약점: stands still ' + c.busy.toFixed(1) + 's after the cast'); DB.push(id);
   }
   c = await ev(() => window.__w3('w_sindbad', function (c) { c.u.ultR = 1; }, function (c, L, o) { return { r: o.after.ultR }; }, true, 1));
-  A(Math.abs(c.r - 0.5) < 0.01, '신드바드 약점 (항해 뒤에 쉰다): 필살 게이지 fills at ×' + c.r); DB.push('sindbad');
+  A(Math.abs(c.r - 0.5) < 0.01, '아오키지 약점 (쓰고 나면 졸리다): 필살 게이지 fills at ×' + c.r); DB.push('sindbad');
   c = await ev(() => window.__w3('w_jekyll', null, function (c) { var u = c.u, sim = c.sim, b = u.buffs.def; u.hp = 1; sim.heal(u, 200, true); var a = u.hp - 1; delete u._wHc; u.hp = 1; sim.heal(u, 200, true); return { def: b && b.p, me: a, base: u.hp - 1 }; }, true, 6));
-  A(c.def === -30 && Math.abs(c.me / c.base - 0.5) < 0.05, '지킬 박사 약점 (하이드): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
+  A(c.def === -30 && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
   c = await ev(() => window.__w3('w_jeonwoochi', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.gauge = 80; }); }, function (c, L) { var e = L.filter(function (x) { return x.t === 'gauge' && x.by === c.u.id && x.id !== c.u.id; })[0]; return { v: e ? e.v : 0 }; }, true, 1));
   A(c.v === -15, '전우치 약점 (장난이 심하다): the nearest ally loses 15 게이지 (' + c.v + ')'); DB.push('jeonwoochi');
   c = await ev(() => window.__w3('w_aladdin', null, function (c) { var b = c.u.buffs.def; return { p: b && b.p }; }, true, 1));
   A(c.p === -30, '알라딘 약점: after the carpet his defence is −30% (' + c.p + ')'); DB.push('aladdin');
   c = await ev(() => window.__w3('w_schweitzer', function (c) { c.foes.forEach(function (f) { f.hp = Math.max(1, Math.round(f.mhp / 2)); }); window.__h0 = c.foes.map(function (f) { return f.hp; }); }, function (c) { return { up: c.foes.filter(function (f, i) { return !f.dead && f.hp > window.__h0[i]; }).length }; }, true, 2));
-  A(c.up >= 1, '슈바이처 약점 (생명을 귀하게 여긴다): enemies are healed a little too (' + c.up + ' healed)'); DB.push('schweitzer');
+  A(c.up >= 1, '윈리 약점 (적도 고친다): enemies are healed a little too (' + c.up + ' healed)'); DB.push('schweitzer');
   c = await ev(() => { SKS.stage('w_ondal', { side: 'ally' }); var cc = SKS.cur, sim = cc.sim, u = cc.u, r = []; u.ult = 'w_ondal'; [1, 2, 3].forEach(function (n) { u._wiN = n; r.push(DS.wiConOf(sim, u, 'w_ondal').k); }); return r; });
   A(c[0] < 1 && c[1] === 1 && c[2] > 1, '온달 약점 (배울수록 세다): ×' + c.join(' → ×') + ' on the 1st, 2nd and 3rd cast of a fight'); DB.push('ondal');
   c = await ev(() => { SKS.stage('w_hook', { side: 'ally' }); var cc = SKS.cur, sim = cc.sim, u = cc.u; u.ult = 'w_hook'; sim._wCbT = sim.t; var a = DS.wiConOf(sim, u, 'w_hook').k; sim._wCbT = sim.t - 70; var b = DS.wiConOf(sim, u, 'w_hook').k; u.ult = 'w_gandalf'; var g0 = DS.wiConOf(sim, u, 'w_gandalf').k; sim._wCbT = sim.t; var g1 = DS.wiConOf(sim, u, 'w_gandalf').k; return { early: a, late: b, gEarly: g1, gLate: g0 }; });
-  A(c.early > 1 && c.late < 1 && c.gEarly < 1 && c.gLate > 1, '후크 선장 약점 (째깍 소리) ×' + c.early + ' → ×' + c.late + ' as the fight drags on; 간달프 the other way ×' + c.gEarly + ' → ×' + c.gLate); DB.push('hook', 'gandalf');
+  A(c.early > 1 && c.late < 1 && c.gEarly < 1 && c.gLate > 1, '스모커 약점 (시가가 탄다) ×' + c.early + ' → ×' + c.late + ' as the fight drags on; 간달프 the other way ×' + c.gEarly + ' → ×' + c.gLate); DB.push('hook', 'gandalf');
   A(DB.length >= 10, 'drawbacks shown for ' + DB.length + ' new 위인: ' + DB.join(', '));
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); });
   await page.reload(); await sleep(1500);
@@ -162,7 +162,7 @@ module.exports = async function (page, shot, L) {
   A(Object.keys(c).every(k => c[k].arm && c[k].n === 3 && Math.abs(c[k].dk - c[k].want) < 0.03), 'in a fight each new trio gets its bond: ' + Object.keys(c).map(k => k + ' ×' + c[k].dk + ' (' + c[k].txt + ')').join(' · '));
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = false; DS.wbShow(DS.WI_BOND.filter(function (b) { return b.k === 'troy'; })[0]); }); await sleep(1300);
   c = await ev(() => { var o = document.querySelector('.wbcutov'), b = o && o.querySelector('.wicin').getBoundingClientRect(); return { t: o ? o.innerText.replace(/\s+/g, ' ') : '', fit: b ? b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.bottom <= innerHeight + 1 : false, faces: o ? o.querySelectorAll('.wbf canvas').length : 0 }; });
-  A(/숨은 인연/.test(c.t) && /트로이 전쟁/.test(c.t) && /헥토르/.test(c.t) && c.faces === 3 && c.fit && !new RegExp(BADS).test(c.t), 'bond cut-in: 「' + c.t + '」, three faces, it fits');
+  A(/숨은 인연/.test(c.t) && /벽 앞의 세 사람/.test(c.t) && /흰 수염/.test(c.t) && c.faces === 3 && c.fit && !new RegExp(BADS).test(c.t), 'bond cut-in: 「' + c.t + '」, three faces, it fits');
   await shot('bond_troy_portrait');
   await ev(() => { var o = document.querySelector('.wbcutov'); if (o && o.wbEnd) o.wbEnd(); });
   await land();
@@ -183,7 +183,7 @@ module.exports = async function (page, shot, L) {
   });
   A(c.cards === 170 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 17), '도감: 170 cards, seventeen per class ' + JSON.stringify(c.per));
   A(c.met === c.live && c.shadow === 170 - c.live, '도감: ' + c.met + ' met, ' + c.shadow + ' still shadows 「???」');
-  A(/숨은 인연 4\/12/.test(c.box) && /카멜롯/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
+  A(/숨은 인연 4\/12/.test(c.box) && /왕과 두 주술사/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
   A(!new RegExp(BADS).test(c.txt), '도감 text: no NaN / undefined / em-dash');
   await shot('dex_170_portrait'); A(await noScroll(), '도감: no horizontal scroll at 390');
   await ev(() => { var b = document.querySelector('.widex .wicard[data-wiid="gandalf"]'); if (b) b.click(); }); await sleep(700);

@@ -22,7 +22,7 @@ function since(sim) { return Math.max(0, (sim.t || 0) - (sim._wCbT != null ? sim
 
 // ── 새 약점 배율 ──
 CON.learn = function (sim, u) { var n = u._wiN || 0; return n <= 1 ? [0.75, '아직 서툴다'] : n >= 3 ? [1.2, '배운 만큼 세다'] : [1, '']; };
-CON.tick = function (sim) { var s = since(sim); return s < 20 ? [1.2, '막 시작한 싸움'] : s > 60 ? [0.7, '째깍 소리가 들린다'] : [1, '']; };
+CON.tick = function (sim) { var s = since(sim); return s < 20 ? [1.2, '막 시작한 싸움'] : s > 60 ? [0.7, '시가가 다 탔다'] : [1, '']; };
 CON.late = function (sim) { var k = 0.7 + 0.6 * Math.min(1, since(sim) / 40); k = Math.round(k * 100) / 100; return [k, k >= 1.1 ? '마법사가 왔다' : k <= 0.9 ? '아직 오는 중' : '']; };
 
 // ── 새 효과 ──

@@ -211,7 +211,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ full: window.__wiOnce('w_kimyusin')[0], hurt: window.__wiOnce('w_kimyusin', function (c) { c.u.hp = Math.round(c.u.mhp * 0.4); })[0] }));
   A(c.full.k === 1.2 && c.hurt.k === 0.7 && c.hurt.dmg > 0 && c.hurt.dmg / c.full.dmg < 0.7 && c.hurt.dmg / c.full.dmg > 0.45, '김유신 약점 (몸이 다치면 약하다): full HP ×' + c.full.k + ' 「' + c.full.txt + '」 ' + c.full.dmg + ' dmg, at 40% ×' + c.hurt.k + ' 「' + c.hurt.txt + '」 ' + c.hurt.dmg + ' dmg');
   c = await ev(() => window.__wiOnce('w_icarus')[0]);
-  A(c.self > 0 && Math.abs(c.self - Math.round(c.mhp * 0.15)) <= 1 && c.hp < c.hp0, '이카로스 약점 (태양에 데인다): the cast burns his own HP by ' + c.self + ' of ' + c.mhp + ' (' + c.hp0 + ' → ' + c.hp + '), never below 1');
+  A(c.self > 0 && Math.abs(c.self - Math.round(c.mhp * 0.15)) <= 1 && c.hp < c.hp0, '바쿠고 약점 (손이 다친다): the cast burns his own HP by ' + c.self + ' of ' + c.mhp + ' (' + c.hp0 + ' → ' + c.hp + '), never below 1');
   c = await ev(() => { var r = window.__wiOnce('w_icarus', function (c) { c.u.hp = 5; }); return r[0]; });
   A(c.hp >= 1, 'it never kills him: at 5 HP he ends at ' + c.hp);
   c = await ev(() => window.__wiOnce('w_zhugeliang', null, true));

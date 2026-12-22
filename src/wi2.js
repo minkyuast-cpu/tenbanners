@@ -14,7 +14,7 @@
 //   wStasis { dur, k }     적을 멈춘다. 멈춘 동안 받은 피해를 쌓았다가 풀릴 때 (1+k) 배로
 //   wCover  { dur, k, r }  r 칸 안 가장 다친 아군의 피해를 k 배로 대신 받는다
 //   wPurify { b0, per }    나쁜 상태를 걷기 전에 센다: 체력 b0% + 하나마다 per%
-//   wRaise  { life, k, r } 쓰러진 적 하나를 일으켜 아군으로 (없으면 꿰맨 사람). 사라질 때 둘레 아군이 조금 다친다
+//   wRaise  { life, k, r } 쓰러진 적 하나를 일으켜 아군으로 (없으면 부리던 저주령). 사라질 때 둘레 아군이 조금 다친다
 //   wWall   { dur }        겨눈 칸(비었으면) 에 dur 초 바위 벽
 //   wGold   { v }          길 위의 아군 하나마다 골드 조금 (들판 · 시나리오에서만)
 //   wHealPct{ p } · wMhp { p } (그 싸움 동안 최대 체력 +p%, 겹치지 않는다) · wDmgN { m, per, cap } 맞은 수만큼 세지는 피해
@@ -57,7 +57,7 @@ function themeOf(sim) { if (sim.wiTheme) return sim.wiTheme; var G = DS.G; retur
 CON.fewAllies = function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (v !== u && !v.dead && v.side === u.side && (v.role === 'cmd' || v.role === 'merc')) n++; }); return n === 0 ? [1.4, '홀로 남은 결사대'] : n <= 2 ? [1.2, '남은 결사대'] : n >= 5 ? [0.85, '아군이 많다'] : [1, '']; };
 CON.company = function (sim, u) { var n = allyCnt(sim, u, 2); return n === 0 ? [0.5, '깃발이 반만 선다'] : n >= 3 ? [1.15, '사람이 모였다'] : [1, '']; };
 CON.cold = function (sim, u) { if (nearKind(sim, u.x, u.y, 2, function (k) { return k === 'sand' || k === 'lava'; })) return [0.6, '눈이 녹는다']; return nearKind(sim, u.x, u.y, 2, function (k) { return k === 'ice'; }) ? [1.3, '얼음 땅'] : [1, '']; };
-CON.elephant = function (sim, u) { return nearKind(sim, u.x, u.y, 2, isWater) ? [0.65, '코끼리가 겁먹었다'] : [1.15, '마른 땅']; };
+CON.elephant = function (sim, u) { return nearKind(sim, u.x, u.y, 2, isWater) ? [0.65, '전기가 샌다'] : [1.15, '마른 땅']; };
 CON.river = function (sim, u) { return nearKind(sim, u.x, u.y, 2, isWater) ? [1.35, '물길이 열렸다'] : [0.7, '물길이 작다']; };
 CON.fewFoes = function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (!v.dead && !v.veil && v.side === 'enemy' && u.side !== 'enemy' && dist(u, v) <= 6) n++; }); return n >= 5 ? [0.6, '적이 너무 많다'] : n <= 2 ? [1.25, '한 발이면 된다'] : [1, '']; };
 CON.damp = function (sim, u) { return nearKind(sim, u.x, u.y, 1, function (k) { return isWater(k) || k === 'swamp'; }) ? [0.5, '화약이 젖었다'] : [1.1, '마른 화약']; };
@@ -186,7 +186,7 @@ var FX = {
       s.mhp = s.hp; nu = sim.add(s);
     } else {
       var m = DS.MERCS.m_skeleton;
-      if (m) { var s2 = { side: u.side, role: 'summon', owner: u.id, type: 'm_skeleton', name: '꿰맨 사람', L: u.L, look: ['m_skeleton', 1], hp: Math.round(u.mhp * k), mp: 0, mmp: 0, atk: Math.round(u.mag * k), mag: Math.round(u.mag * k), def: Math.round(u.def * (k + 0.2)), res: Math.round(u.res * k), spd: m.spd, mv: m.mv, mt: m.mt, rng: m.rng.slice(), atkKind: m.atk, dtype: m.dtype, kind: m.kind, tags: (m.tags || []).slice(), life: life, x: c.x, y: c.y };
+      if (m) { var s2 = { side: u.side, role: 'summon', owner: u.id, type: 'm_skeleton', name: '부리던 저주령', L: u.L, look: ['m_skeleton', 1], hp: Math.round(u.mhp * k), mp: 0, mmp: 0, atk: Math.round(u.mag * k), mag: Math.round(u.mag * k), def: Math.round(u.def * (k + 0.2)), res: Math.round(u.res * k), spd: m.spd, mv: m.mv, mt: m.mt, rng: m.rng.slice(), atkKind: m.atk, dtype: m.dtype, kind: m.kind, tags: (m.tags || []).slice(), life: life, x: c.x, y: c.y };
         s2.mhp = s2.hp; nu = sim.add(s2); }
     }
     if (nu) { nu.aggro = true; nu.gauge = 50; nu.wiPop = { r: 1, p: 0.06 }; sim.emit({ t: 'wiRaise', id: u.id, tid: nu.id, x: nu.x, y: nu.y, from: best ? best.id : null }); }

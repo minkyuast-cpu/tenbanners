@@ -44,10 +44,10 @@ var BOND = DS.WI_BOND = [
   { k: 'ice', n: '불과 얼음', ids: ['daenerys', 'jonsnow'], lord: '타르가르옌', fl: '용의 불과 북쪽의 눈', pas: { d: 10, r: 4 } },
   { k: 'breath', n: '물의 호흡', ids: ['tanjiro'], lord: '카마도', mar: 1, fl: '카마도의 숨과 바다의 물결', pas: { d: 6, g: 12 } },
   // 2.19: 셋째 묶음
-  { k: 'camelot', n: '카멜롯', ids: ['arthur', 'lancelot', 'merlin'], fl: '둥근 탁자에 앉은 왕과 기사와 마법사', pas: { d: 8, r: 6 } },
-  { k: 'troy', n: '트로이 전쟁', ids: ['hector', 'achilles', 'odysseus'], fl: '성벽 앞에서 만난 세 영웅', pas: { d: 10, g: 6 } },
+  { k: 'camelot', n: '왕과 두 주술사', ids: ['arthur', 'lancelot', 'merlin'], fl: '둥근 탁자에 앉은 왕과 창잡이와 선생님', pas: { d: 8, r: 6 } },
+  { k: 'troy', n: '벽 앞의 세 사람', ids: ['hector', 'achilles', 'odysseus'], fl: '벽 앞에서 물러서지 않은 세 영웅', pas: { d: 10, g: 6 } },
   { k: 'imjin', n: '임진년의 의병', ids: ['gwonyul', 'gwakjaeu', 'samyeong'], fl: '행주의 돌, 붉은 옷, 승병의 주먹', pas: { r: 8, d: 6 } },
-  { k: 'fists', n: '세 주먹', ids: ['brucelee', 'choibaedal', 'ali'], fl: '물과 소와 나비의 주먹', pas: { d: 8, g: 10 } }
+  { k: 'fists', n: '세 주먹', ids: ['brucelee', 'choibaedal', 'ali'], fl: '물과 스매시와 감사의 주먹', pas: { d: 8, g: 10 } }
 ];
 DS.WI_BOND_P = { echo: 12 };
 var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; });

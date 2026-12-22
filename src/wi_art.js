@@ -244,7 +244,7 @@ DS.artHuman = function (g, S) {
   delete pal._ph; if (L.hair) pal.h = L.hair;
   if (L.back === 'tiger') { pal.q = '#d88a2a'; pal.Q = '#9a5a1a'; }
   if (L.back === 'collar') { pal.q = '#1e1a26'; pal.Q = '#a8202a'; }
-  if (L.back === 'wings') pal.w = '#f4efe2';
+  if (L.back === 'wings') pal.w = L.wingc || '#f4efe2';      // wingc: 날개 빛깔 (호크스의 붉은 날개)
   var items = (S.items || []).slice();
   if (L.prop && REPL[L.prop]) items = items.filter(function (k) { return NONW[k]; });
   if ((L.back === 'cape' || L.back === 'tiger' || L.back === 'collar') && items.indexOf('cape') < 0) items.push('cape');

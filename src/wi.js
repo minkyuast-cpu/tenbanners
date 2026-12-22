@@ -282,7 +282,7 @@ var CON = {
   cav: function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (v !== u && !v.dead && v.side === u.side && (v.mt === 'horse' || v.mt === 'fly')) n++; }); return n >= 2 ? [1.25, '기병이 함께'] : n === 0 ? [0.75, '말이 없다'] : [1, '']; },
   boss: function (sim, u, t) { return bossy(t) ? [1.3, '강적 앞에서'] : [0.85, '시시한 상대']; },
   luck: function (sim, u) { return sim.rand() < 1 / 3 ? [0.5, '고장 났다'] : [1.2, '잘 돌아간다']; },
-  sun: function () { return [1.2, '더 높이']; },
+  sun: function () { return [1.2, '더 크게 터진다']; },
   mobs: function (sim, u, t) { var b = bossy(t) || sim.units.some(function (v) { return !v.dead && v.side !== u.side && bossy(v); }); return b ? [0.8, '강적이 버틴다'] : [1.15, '탐관오리 소탕']; },
   water: function (sim, u) { var me = sim.kind[u.y * sim.w + u.x]; if (me === 'sand') return [0.6, '모래땅']; return tilesNear(sim, u, 2, isWater) ? [1.35, '바다가 곁에'] : [0.9, '물이 멀다']; },
   nowater: function (sim, u) { return tilesNear(sim, u, 2, isWater) ? [0.6, '흐르는 물'] : [1.15, '마른 땅']; },
@@ -296,15 +296,15 @@ var CON = {
   far: function (sim, u) { var d = 99; sim.units.forEach(function (v) { if (!v.dead && v.side !== u.side && v.side !== 'neutral') d = Math.min(d, Math.abs(v.x - u.x) + Math.abs(v.y - u.y)); }); return d >= 4 ? [1.25, '멀리서 쏜다'] : d <= 1 ? [0.7, '적이 붙었다'] : [1, '']; },
   healer: function (sim, u) { var b = sim.units.some(function (v) { return v !== u && !v.dead && v.side === u.side && (/mon/.test(v.cls || '') || v.type === 'm_sister') && Math.abs(v.x - u.x) + Math.abs(v.y - u.y) <= 3; }); return b ? [0.75, '머리띠가 조인다'] : [1.2, '거칠 것 없다']; },
   elder: function (sim, u) { var a = ageU(u); return a >= 50 ? [1.25, '늙은 스님의 힘'] : a < 30 ? [0.85, '아직 젊다'] : [1, '']; },
-  young: function (sim, u) { var a = ageU(u); return a < 30 ? [1.25, '거꾸로 젊어진다'] : a >= 50 ? [0.75, '늙어 버렸다'] : [1, '']; },
-  beast: function (sim, u, t) { return t && (t.kind === 'beast' || t.kind === 'giant' || (t.tags || []).indexOf('beast') >= 0) ? [1.4, '범 잡던 주먹'] : [0.9, '범이 아니다']; },
+  young: function (sim, u) { var a = ageU(u); return a < 30 ? [1.25, '한창때의 힘'] : a >= 50 ? [0.75, '늙어 버렸다'] : [1, '']; },
+  beast: function (sim, u, t) { return t && (t.kind === 'beast' || t.kind === 'giant' || (t.tags || []).indexOf('beast') >= 0) ? [1.4, '헌터의 주먹'] : [0.9, '짐승이 아니다']; },
   time: function (sim) { var k = 0.7 + 0.6 * Math.min(1, (sim.t || 0) / 40); return [k, k >= 1.1 ? '진맥이 끝났다' : k <= 0.9 ? '아직 진맥 중' : '']; },
   hurtAllies: function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (!v.dead && v.side === u.side && v.role !== 'summon' && v.hp < v.mhp * 0.6) n++; }); return n >= 3 ? [1.3, '다친 이가 많다'] : n === 0 ? [0.7, '모두 멀쩡하다'] : [1, '']; },
   none: function () { return [1, '']; },
   classes: function (sim, u) { var c = {}; sim.units.forEach(function (v) { if (!v.dead && v.side === u.side && v.role === 'cmd' && v.cls) c[v.cls] = 1; }); var n = Object.keys(c).length; return n >= 4 ? [1.25, '백성이 고루'] : n <= 2 ? [0.8, '한쪽만 익혔다'] : [1, '']; },
   first: function (sim, u) { return (u._wiN || 0) <= 1 ? [1.3, '첫 계책'] : [0.85, '계책이 읽혔다']; },
-  deal: function () { return [1.25, '계약의 힘']; },
-  prophecy: function (sim) { return sim.rand() < 0.4 ? [1.45, '예언이 맞았다'] : [0.8, '예언이 빗나갔다']; }
+  deal: function () { return [1.25, '서약의 힘']; },
+  prophecy: function (sim) { return sim.rand() < 0.4 ? [1.45, '이번 것은 진짜다'] : [0.8, '헛것이었다']; }
 };
 DS.WI_CON = CON;
 DS.wiConOf = function (sim, u, id, tgt) {
