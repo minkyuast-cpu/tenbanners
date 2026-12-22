@@ -65,11 +65,12 @@ module.exports = async function (page, shot, L, X) {
   await ev((t) => { window.__st = ''; DS.ui.story([t, { w: '최초의 용사 김철수', c: 'elder_mundong', t: '둘째 줄은 김철수가 말한다.' }, { w: '새벽', c: 'cav', t: '셋째 줄은 맹주가 말한다. 조금 길게 써 둔다.' }, '넷째 줄.'], function () { window.__st = 'end'; }, '시험'); }, LONG);
   await sleep(420);
   c = await ev(() => { var o = document.querySelector('.ov.story'), l = o.querySelector('.line'), a = l.querySelector('.tw'), b = l.querySelector('.tw-r'); return { full: l.textContent, on: a ? a.textContent.length : -1, rest: b ? b.textContent.length : -1, vis: b ? getComputedStyle(b).visibility : '', typing: o.querySelector('.story-box').classList.contains('typing') }; });
-  await shot('type_mid');
+  // 화면을 파일로 쓰는 동안 타자가 끝나면 첫 탭이 다음 줄로 넘어간다. 먼저 누르고 찍는다.
   A(c.full === LONG && c.on > 5 && c.on < LONG.length && c.rest > 0 && c.vis === 'hidden' && c.typing, 'typewriter: ' + c.on + ' of ' + LONG.length + ' characters shown after 0.4 s, the rest is laid out but hidden, .line still holds the whole text');
   await tapLine(); await sleep(60);
   c = await top();
   A(c.t === LONG && !/typing/.test(c.box) && /^1 \/ 4/.test(c.next), 'first tap completes the line (still line 1)');
+  await shot('type_shown');
   await sleep(260); await tapLine(); await sleep(150);
   c = await ev(() => { var o = document.querySelector('.ov.story'); return { n: o.querySelector('.next').textContent, pop: o.querySelector('.sp').classList.contains('pop'), back: !o.querySelector('.back').hidden, w: o.querySelector('.who').textContent }; });
   A(/^2 \/ 4/.test(c.n) && c.pop && c.back && c.w === '최초의 용사 김철수', 'second tap advances; the portrait pops for the new speaker; ◀ is offered');
@@ -306,6 +307,19 @@ module.exports = async function (page, shot, L, X) {
     st = await ev(() => { var q = function (s) { var e = document.querySelector(s); return e ? getComputedStyle(e).visibility : 'none'; }, k = document.querySelector('#stgkeep'), a = document.querySelector('#app').getBoundingClientRect(), r = k.getBoundingClientRect(); return { top: q('#top'), bot: q('#bot'), quest: q('#quest'), boss: q('#boss'), acts: q('#acts'), msn: q('#msn'), cover: r.width >= a.width - 1 && r.height >= a.height - 1, cv: !!k.querySelector('canvas.stg-cv'), exp: DS.storyResolve(DS.LORE.ending).length }; });
     A(tOpen >= 550 && st.top === 'hidden' && st.bot === 'hidden' && st.quest === 'hidden' && st.acts === 'hidden' && st.boss !== 'visible' && st.cover && st.cv, tag + ': the ending stage opens after ' + tOpen + ' ms with the battle HUD hidden (top ' + st.top + ', quest ' + st.quest + ', boss ' + st.boss + ', acts ' + st.acts + ') and the dawn canvas behind');
     const seen = []; let one = null, roll = null, lastHold = null, sun0 = -1, sun1 = -1;
+    // 이름은 0.52초씩 뜬다. 탭 뒤 두 번 기다리는 사이 첫 이름을 놓치므로 첫 줄부터 실제로 뜬 글을 모은다.
+    await ev(() => {
+      const box = document.querySelector('.ov.story.stg-end');
+      const log = window.__nameRoll = { names: [], start: 0, end: 0 };
+      const watch = new MutationObserver(() => {
+        const b = box.querySelector('.roll-c b');
+        if (b && b.textContent) {
+          if (!log.start) log.start = performance.now();
+          if (log.names[log.names.length - 1] !== b.textContent) log.names.push(b.textContent);
+        } else if (log.start) { log.end = performance.now(); watch.disconnect(); }
+      });
+      watch.observe(box, { childList: true, subtree: true, characterData: true });
+    });
     sun0 = await ev(() => { var cv = document.querySelector('#stgkeep .stg-cv'); return cv._art ? cv._art.p() : -1; });
     for (let i = 0; i < 60; i++) {
       await sleep(200); let l = await top(); if (!l) break;
@@ -320,9 +334,14 @@ module.exports = async function (page, shot, L, X) {
         if (tag === 'end_dead') await land(tag + '_landscape');
       }
       if (/rolling/.test(l.box)) {
-        const names = []; const t1 = Date.now();
-        for (let k = 0; k < 40; k++) { const n = await ev(() => { var c = document.querySelector('.ov.story .roll-c b'); return c ? c.textContent : null; }); if (n == null) break; if (names[names.length - 1] !== n) { names.push(n); if (names.length === 2) await shot(tag + '_roll'); } await sleep(90); }
-        roll = { names: names, ms: Date.now() - t1, on: await ev(() => document.querySelectorAll('.ov.story .line .rn.on').length), line: l.t };
+        await until(() => window.__nameRoll.names.length >= 2 || window.__nameRoll.end, 3200);
+        await shot(tag + '_roll');
+        await until(() => window.__nameRoll.end, 4200);
+        roll = await ev(() => {
+          const log = window.__nameRoll;
+          return { names: log.names, ms: Math.round(log.end - log.start), on: document.querySelectorAll('.ov.story .line .rn.on').length };
+        });
+        roll.line = l.t;
         await sleep(300); await shot(tag + '_roll_done');
       }
       if (/typing/.test(l.box)) { await sleep(800); l = await top() || l; }
