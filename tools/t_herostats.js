@@ -33,7 +33,7 @@ module.exports = async function (page, shot, L) {
     return out;
   });
   if (c.orphan.length) console.log('note: table rows without a hero (renamed ids?): ' + c.orphan.join(', '));
-  A(c.n >= 200 && c.has >= 200, c.has + ' of ' + c.n + ' heroes have their own spread');      // 5.21.0: 이백 명 모두 줄이 있다 (새 위인을 더하는 가지는 줄도 함께 더한다)
+  A(c.n >= 260 && c.has === c.n, c.has + ' of ' + c.n + ' heroes have their own spread');      // 모든 위인에게 줄이 있어야 한다 (새 위인을 더하는 가지는 줄도 함께 더한다. 줄이 없으면 「두루 고르다」로 보인다)
   A(!c.bad.length, 'budget 1.00 ±1% · class means 1.00 ±1.5% · every stat inside 0.80~1.25, speed inside ±8% ' + JSON.stringify(c.bad.slice(0, 8)));
 
   // 덤: 게임의 전투력 셈(DS.power)으로도 누구도 크게 세거나 약하지 않다 (방어·마방은 체력·공격만큼 값지지 않아서 곱만 맞추면 벌어진다)
