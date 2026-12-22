@@ -7,7 +7,7 @@ module.exports = async function (page, shot, L) {
   await page.waitForSelector('#btnSkillHall');
   var before = await ev(function () { return JSON.stringify([DS.G.save, localStorage]); });
   // ① 걸린 것: 서른 명, 기본과 각성 모두 제 연출 (공용 연출은 guest 표시가 없다)
-  var ids = await ev(function () { return DS.WI_PARODY_IDS.filter(function (id) { return DS.WI_DOOM_IDS.indexOf(id) < 0; }); });
+  var ids = await ev(function () { return DS.WI_PARODY_IDS.slice(0, 30); });      // 손님 영웅 목록의 앞 서른 명 (wi_parody · wi_parody2). 뒤에 붙는 묶음은 저마다 제 연출과 검사가 있다
   A(ids.length === 30, 'thirty guest heroes ' + ids.length);
   var reg = await ev(function (ids) {
     var bad = [];
