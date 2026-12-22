@@ -58,12 +58,12 @@ module.exports = async function (page, shot, L) {
     if (canon(r.rng[0]) !== canon(b.sk.rng) || canon(r.rng[1]) !== canon(b.sk.aw.rng || b.sk.rng)) bad.push(id + ':rng');
     if (r.con !== 'function') bad.push(id + ':con'); });
   A(!bad.length, 'id, class, every non-text skill field and the weakness kind are unchanged for all 28' + (bad.length ? ' BAD ' + bad.join(' ') : ''));
-  // ② 이름: 200명 가운데 같은 이름이 없고, 옛 이름은 남아 있지 않다
+  // ② 이름: 230명 가운데 같은 이름이 없고, 옛 이름은 남아 있지 않다
   c = await ev((ids) => { const n = {}, dup = []; DS.WI_LIST.forEach(w => { if (n[w.n]) dup.push(w.n); n[w.n] = 1; });
     const old = ['메두사', '파우스트', '노스트라다무스', '프랑켄슈타인 박사', '지킬 박사', '오페라의 유령', '히포크라테스', '슈바이처', '화타', '무송', '켄시로', '무하마드 알리', '최배달', '윌리엄 텔', '오디세우스', '헥토르', '랜슬롯', '스파르타쿠스', '넬슨', '정화 제독', '신드바드', '후크 선장', '뽀빠이', '이카로스', '아멜리아 에어하트', '한니발', '돈키호테', '멀린'];
     const all = DS.WI_LIST.map(w => [w.n, w.t, w.at, w.q, w.lw, w.ep, w.sk.name, w.sk.desc, w.sk.fl, w.sk.aw.name, w.sk.aw.desc, w.con.d].concat(w.an).join(' ')).join(' ') + ' ' + (DS.WI_BOND || []).map(b => b.n + ' ' + b.fl).join(' ');
     return { all: DS.WI_LIST.length, dup: dup, left: old.filter(o => all.indexOf(o) >= 0), names: ids.map(id => DS.WI[id].n) }; }, ids);
-  A(c.all === 200 && !c.dup.length, 'still 200 heroes and no two share a name' + (c.dup.length ? ' DUP ' + c.dup : ''));
+  A(c.all === 230 && !c.dup.length, 'still 230 heroes and no two share a name' + (c.dup.length ? ' DUP ' + c.dup : ''));
   A(!c.left.length, 'no old name is left in hero text or bond text' + (c.left.length ? ' LEFT ' + c.left : ''));
   console.log('  names: ' + c.names.join(', '));
   // ③ 글의 규칙
