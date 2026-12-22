@@ -375,24 +375,15 @@ DS.wbShow = function (B, cb) {
 };
 // 도감 목록 위에 숨은 인연 (찾은 것만 이름 · 사람)
 function bondHtml(s) {
-  var n = BOND.filter(function (B) { return seenB(s, B.k); }).length;
-  return '<div class="wbbox"><h5 class="wigh">숨은 인연 ' + n + '/' + BOND.length + '</h5><div class="wbrows">' + BOND.map(function (B) {
+  var found = BOND.filter(function (B) { return seenB(s, B.k); });
+  return '<details class="wbbox"><summary>숨은 인연 ' + found.length + '/' + BOND.length + '<small>' + esc(found.map(function (B) { return B.n; }).join(' · ')) + '</small></summary><div class="wbrows">' + BOND.map(function (B) {
     var seen = seenB(s, B.k), on = DS.wbOn(s, B);
     if (!seen) return '<div class="wbr none"><b>???</b><small>함께 모이면 무언가 일어난다</small></div>';
     var who = B.ids.map(function (id) { return W[id].n; }).concat(B.lord ? [B.lord + ' 맹주'] : []).concat(B.mar ? ['해병'] : []).join(' · ');
     return '<div class="wbr' + (on ? ' on' : '') + '"><b>' + esc(B.n) + '</b><small>' + esc(who) + '</small><i>' + esc((on ? '맺어져 있다 · ' : '흩어졌다 · ') + DS.wbPasTxt(B)) + '</i></div>';
-  }).join('') + '</div></div>';
+  }).join('') + '</div></details>';
 }
 DS.wbBondHtml = bondHtml;
-var dx0 = DS.wiDexOpen;
-if (dx0) DS.wiDexOpen = function () {
-  var o = dx0.apply(this, arguments);
-  try {
-    var put = function () { var b = o && o.querySelector('.widex'); if (!b || b.querySelector('.wbbox') || b.querySelector('.widet')) return; var hint = b.querySelector('.hint'); if (hint) hint.insertAdjacentHTML('afterend', bondHtml(G.save)); };
-    put(); if (o) o.addEventListener('click', function () { setTimeout(put, 0); });
-  } catch (x) { if (DS.DEBUG) throw x; }
-  return o;
-};
 // ── ② 가계도: 「세종의 2대손」 ──
 var lgT = 0;
 function lgScan() {

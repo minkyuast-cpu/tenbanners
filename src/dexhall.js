@@ -37,8 +37,6 @@ function host(t, args, hall) {
   };
   U.overlay = function (html, cls) { pane.dxCls = cls || ''; pane.innerHTML = html; return pane; };
   try { raw[t.fn].apply(null, args || []); } catch (x) { if (DS.DEBUG) throw x; } finally { U.sheet = s0; U.overlay = o0; }
-  // 위인: 카드를 눌러 자세히 보거나 목록으로 돌아가면 맨 위부터 (예전 창이 하던 일)
-  if (t.k === 'wi') pane.addEventListener('click', function (e) { if (e.target.closest('[data-wiid], [data-wiback]')) setTimeout(function () { var sb = hall.querySelector('.sb'); if (sb) sb.scrollTop = 0; }, 0); });
   return pane;
 }
 function show(hall, k, args) {

@@ -82,15 +82,30 @@ DS.wiPityHtml = function (s) {
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-widex]'); if (!b) return; A('tap'); DS.wiDexOpen(b.dataset.widex !== '1' ? b.dataset.widex : ''); });
 // ── 도감 ──
 function stTxt(r) { return r.st === 'live' ? (r.aw ? '각성 · 함께 있다' : '함께 있다') : r.st === 'dead' ? '떠났다' : '아직 만나지 못했다'; }
+// 미리 구경할 수 있는 위인은 기술 구경 화면에 이미 이름과 얼굴이 나온다.
+// 나머지는 기술 이름으로 찾을 수 있어도, 처음 만나기 전에는 이름으로 찾을 수 없다.
+function canShow(r) {
+  return r.st !== 'none' || DS.WI_DAWN_IDS.indexOf(r.w.id) >= 0 || DS.WI_PARODY_IDS.indexOf(r.w.id) >= 0;
+}
+function compact(t) { return t.toLowerCase().replace(/\s+/g, ''); }
+function searchKey(r) {
+  var w = r.w, sk = w.sk;
+  var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
+  if (canShow(r)) words.push(w.n, w.t, w.at);
+  var key = words.map(compact).join('|');
+  // 각성한 기술 이름에 본명이 들어 있는 때도 있다.
+  if (!canShow(r)) key = key.split(compact(w.n)).join('|');
+  return key + '|' + key.replace(/[가-힣]/g, function (ch) { return 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]; });
+}
 function cardHtml(r) {
-  var w = r.w, met = r.st !== 'none';
-  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : CLSN(w.cls)) + '</small><i class="wist">' + esc(stTxt(r)) + '</i></button>';
+  var w = r.w, met = r.st !== 'none', peek = !met && canShow(r);
+  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
 }
 function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
-  var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(met ? w.n : '???') + '</b>' +
+  var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(canShow(r) ? w.n : '???') + '</b>' +
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
-  if (met || DS.WI_DAWN_IDS.indexOf(w.id) >= 0 || (DS.WI_PARODY_IDS && DS.WI_PARODY_IDS.indexOf(w.id) >= 0)) h += '<button class="btn wide" data-show-wi="' + w.id + '">기술 구경</button>';      // 5.11.0: 패러디 영웅도 만나기 전에 구경한다
+  h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
   h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p></div>';
   h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b><p>' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
@@ -99,28 +114,140 @@ function detailHtml(r, s) {
   if (r.n > 1) h += '<p class="hint sm">만난 수 ' + r.n + '번' + (r.d ? ', 떠난 수 ' + r.d + '번' : '') + '</p>';
   return h + '</div>';
 }
+// 두 사람의 같은 항목을 같은 높이에서 읽는다. 숨은 이름 대신 도감에 나온 기술을 쓴다.
+function pairHtml(a, b) {
+  var pair = [a, b];
+  function cells(render) { return pair.map(function (r) { return '<div>' + render(r) + '</div>'; }).join(''); }
+  var h = '<div class="wipair"><div class="wipairhead">' + cells(function (r) {
+    return '<span class="wipor">' + lookOf(r.w, r.aw, 2) + '</span><b>' + esc(canShow(r) ? r.w.n : '???') + '</b><small>' + esc(CLSN(r.w.cls) + ' · ' + (r.st === 'none' ? '만나기 전' : stTxt(r))) + '</small>';
+  }) + '</div>';
+  ['필살기', '각성', '약점'].forEach(function (label, i) {
+    h += '<h5>' + label + '</h5>' + cells(function (r) {
+      var sk = i === 0 ? r.w.sk : r.w.sk.aw;
+      return i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
+    });
+  });
+  return h + cells(function (r) {
+    return canShow(r) ? '<button class="btn small" data-show-wi="' + r.w.id + '">기술 구경</button>' : '<small>만나면 구경할 수 있다</small>';
+  }) + '</div>';
+}
 DS.wiDexOpen = function (at) {
   var s = sv(); if (!s) return null;
   try { DS.wiSync(s); } catch (x) {}
-  var rows = DS.wiDex(s), got = rows.filter(function (r) { return r.st !== 'none'; }).length, sel = at || '';
-  function body() {
-    var h = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + ' · 위인까지 ' + DS.wiPityLeft(s) + '번</small></header>';
-    if (sel && W[sel]) { var r = rows.filter(function (x) { return x.w.id === sel; })[0]; h += '<button class="btn small wiback" data-wiback="1">◀ 목록</button>' + detailHtml(r, s); }
-    else {
-      h += '<p class="hint sm">영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다.</p>';
-      Object.keys(DS.CLASSES).filter(function (c) { return !DS.CLASSES[c].master && LIST.some(function (w) { return w.cls === c; }); }).forEach(function (c) {
-        h += '<h5 class="wigh">' + esc(CLSN(c)) + '</h5><div class="wigrid">' + rows.filter(function (r) { return r.w.cls === c; }).map(cardHtml).join('') + '</div>';
+  var rows = DS.wiDex(s), got = rows.filter(function (r) { return r.st !== 'none'; }).length;
+  var groups = [], byId = Object.create(null), byClass = Object.create(null), matches = [], current, pin, top = 0, anchor;
+  rows.forEach(function (r) {
+    byId[r.w.id] = r; r.key = searchKey(r);
+    var c = r.w.cls;
+    if (!byClass[c]) byClass[c] = [];
+    byClass[c].push(r);
+  });
+  function rank(r) { return r.st === 'live' ? 0 : r.st === 'dead' ? 1 : canShow(r) ? 2 : 3; }
+  Object.keys(DS.CLASSES).forEach(function (c) {
+    var people = byClass[c]; if (!people) return;
+    // 이미 만난 사람과 바로 구경할 수 있는 사람부터 보인다.
+    groups.push({ cls: c, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
+  });
+  var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + ' · 위인까지 ' + DS.wiPityLeft(s) + '번</small></header>';
+  var h = '<div class="wilist"><div class="wifind">' +
+    '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술 찾기" placeholder="이름 · 초성 · 기술"><button data-wireset>초기화</button></div>' +
+    '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
+    '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option></select>' +
+    '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
+    '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다.</p></details></div>' +
+    (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
+    '<p class="wiempty" hidden>맞는 위인이 없다.<br>이름은 만났거나 기술을 구경할 수 있는 위인만 찾을 수 있다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
+  groups.forEach(function (g) {
+    h += '<section class="wiclass"><h5 class="wigh">' + DS.houseCrest(g.cls, 20) + esc(CLSN(g.cls)) + '<small></small></h5><div class="wigrid">' + g.rows.map(cardHtml).join('') + '</div></section>';
+  });
+  var o = U.overlay('<div class="widex">' + header + '<div class="wipage">' + h + '</div></div><div class="pbtns"><button class="btn wide" data-close>닫기</button></div></div>', 'wiov');
+  var page = o.querySelector('.wipage'), list = page.firstChild, input = list.querySelector('input'), cls = list.querySelector('[data-wiclass]'), state = list.querySelector('[data-wistate]'), peek = list.querySelector('[data-wipeek]'), banner = list.querySelector('.wipin');
+  var sections = list.querySelectorAll('.wiclass');
+  groups.forEach(function (g, i) {
+    g.el = sections[i];
+    var cards = g.el.querySelectorAll('.wicard');
+    g.rows.forEach(function (r, j) { r.card = cards[j]; });
+  });
+  function scrollBox() { return o.closest('.sb') || o.querySelector('.sheet'); }
+  // 입력하는 동안 목록과 그림을 그대로 둬서 한글을 쓰는 중에도 글자와 커서가 남는다.
+  function filter() {
+    var q = compact(input.value), st = state.value, preview = peek.getAttribute('aria-pressed') === 'true';
+    var showNames = preview || !!q;
+    list.classList.toggle('wishow', showNames);
+    matches = [];
+    groups.forEach(function (g) {
+      var n = 0;
+      g.rows.forEach(function (r) {
+        var ok = (!cls.value || cls.value === g.cls) && (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a)) &&
+          (!preview || canShow(r)) && (!q || r.key.indexOf(q) >= 0);
+        if (r.card.hidden !== !ok) r.card.hidden = !ok;
+        if (!ok) return;
+        if (r.st === 'none' && canShow(r)) {
+          var name = r.card.querySelector('b'), text = showNames ? r.w.n : '???';
+          if (name.textContent !== text) name.textContent = text;
+        }
+        if (r.card.disabled !== (r === pin)) r.card.disabled = r === pin;
+        n++; matches.push(r);
       });
-    }
-    return h + '<div class="pbtns"><button class="btn wide" data-close>닫기</button></div>';
+      g.el.hidden = !n;
+      g.el.querySelector('h5 small').textContent = n + '명';
+    });
+    list.querySelector('output').textContent = matches.length + '명';
+    list.querySelector('.wiempty').hidden = !!matches.length;
+    var bonds = list.querySelector('.wbbox');
+    if (bonds) bonds.hidden = !!(q || st || cls.value || preview || pin);
+    banner.hidden = !pin;
+    if (pin) banner.querySelector('span').textContent = (canShow(pin) ? pin.w.n : pin.w.sk.name) + ' · 비교할 위인을 고르세요';
   }
-  var o = U.overlay('<div class="widex">' + body() + '</div>', 'wiov');
-  function redraw() { var b = o.querySelector('.widex'); if (b) { b.innerHTML = body(); U.hydrate(o); var sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = 0; } }
-  U.hydrate(o);
+  function change() { filter(); scrollBox().scrollTop = 0; }
+  function show(r) {
+    current = r;
+    var i = matches.indexOf(r);
+    var nav = '<nav class="winav"><button data-wiback>◀ 목록</button>';
+    if (pin) nav += '<button data-wirepick>다른 위인 고르기</button>';
+    else nav += '<button data-wistep="-1"' + (i <= 0 ? ' disabled' : '') + '>이전</button><small>' + (i + 1) + '/' + matches.length + '</small><button data-wistep="1"' + (i + 1 >= matches.length ? ' disabled' : '') + '>다음</button>';
+    // 목록을 잠시 떼어 두면 돌아올 때 170명의 초상을 다시 그리지 않아도 된다.
+    page.innerHTML = nav + '</nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
+    U.hydrate(page);
+    var box = scrollBox(); if (box) box.scrollTop = 0;
+  }
+  function back(keep) {
+    if (!keep) pin = null;
+    page.replaceChildren(list); filter();
+    // 이름으로 곧장 연 때는 처음 목록으로 돌아올 때만 초상을 그린다.
+    if (list.querySelector('i[data-spr]')) U.hydrate(list);
+    var box = scrollBox(); box.scrollTop = top;
+    if (anchor && !anchor.card.hidden) {
+      var y = anchor.card.getBoundingClientRect(), bar = list.querySelector('.wifind').getBoundingClientRect(), area = box.getBoundingClientRect();
+      var edge = Math.max(bar.bottom, area.top);
+      if (y.top < edge || y.bottom > area.bottom) box.scrollTop += y.top - edge - 12;
+      if (!anchor.card.disabled) anchor.card.focus({ preventScroll: true });
+    }
+  }
+  filter();
+  if (DS.wiOk(at)) { anchor = byId[at]; show(anchor); }
+  else U.hydrate(o);
+  input.addEventListener('input', change);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
+  cls.addEventListener('change', change); state.addEventListener('change', change);
   o.addEventListener('click', function (e) {
-    var show = e.target.closest('[data-show-wi]'); if (show) { DS.skillHall(show.dataset.showWi); return; }
-    var c = e.target.closest('[data-wiid]'); if (c) { A('tap'); sel = c.dataset.wiid; redraw(); return; }
-    if (e.target.closest('[data-wiback]')) { A('tap'); sel = ''; redraw(); }
+    var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
+    if (b.hasAttribute('data-show-wi')) { DS.skillHall(b.dataset.showWi); return; }
+    if (b.hasAttribute('data-close')) return;
+    A('tap');
+    if (b === peek) { peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
+    else if (b.hasAttribute('data-wireset')) { input.value = cls.value = state.value = ''; peek.setAttribute('aria-pressed', 'false'); change(); }
+    else if (b.hasAttribute('data-wicancel')) { pin = null; filter(); }
+    else if (b.dataset.wiid) { top = scrollBox().scrollTop; anchor = byId[b.dataset.wiid]; show(anchor); }
+    else if (b.dataset.wistep) { anchor = matches[matches.indexOf(current) + Number(b.dataset.wistep)]; show(anchor); }
+    else if (b.hasAttribute('data-wipick')) {
+      pin = current;
+      // 한 명만 찾은 뒤 비교를 누르면 고를 사람이 없으니 조건을 풀어 준다.
+      if (matches.length === 1) { input.value = cls.value = state.value = ''; top = 0; anchor = null; }
+      back(true);
+    }
+    else if (b.hasAttribute('data-wirepick')) back(true);
+    else if (b.hasAttribute('data-wiback')) back(false);
   });
   return o;
 };
