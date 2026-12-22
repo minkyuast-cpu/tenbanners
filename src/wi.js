@@ -73,6 +73,14 @@ DS.wiWishToggle = function (s, id) {
   if (a.length >= DS.WI_WISH.max) return { on: false, n: a.length, full: true, why: '찜은 ' + DS.WI_WISH.max + '명까지다. 한 명을 풀고 다시 고르자' };
   a.push(id); R.w = a; return { on: true, n: a.length };
 };
+// 먼저 풀고 다시 넣으면 두 번째 동작이 막혔을 때 원래 찜을 잃는다.
+DS.wiWishReplace = function (s, old, id) {
+  var ids = DS.wiWishes(s), i = ids.indexOf(old);
+  if (i < 0 || ids.length !== DS.WI_WISH.max || ids.indexOf(id) >= 0 || DS.wiWishWhy(s, id)) return false;
+  ids[i] = id;
+  s.wi.w = ids;
+  return true;
+};
 function unwish(R, id) { var a = wishFix(R), i = a.indexOf(id); if (i < 0) return false; a.splice(i, 1); if (a.length) R.w = a; else delete R.w; return true; }
 function oRec(R, id) { var o = R.o[id]; if (!o || typeof o !== 'object') o = R.o[id] = { n: 0 }; return o; }
 // 그 사람의 위인 id ('' = 아니다)

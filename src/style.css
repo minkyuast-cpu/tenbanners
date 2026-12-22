@@ -8786,34 +8786,34 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
 #moonchip em { font-style: normal; color: #ffd0d6; font-variant-numeric: tabular-nums; }
 
 /* 5.14 도감소와 길 찾기. 위쪽에는 언제나 창 이름과 이동할 곳, 아래에는 닫기만 둔다. */
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) {
   --nav-night: hsl(226,32%,11%); --nav-dark: hsl(225,28%,15%); --nav-rim: hsl(219,20%,32%);
   --nav-card: linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%));
   --nav-light: hsl(217,29%,80%); --nav-white: hsl(42,47%,94%); --nav-gilt: hsl(40,86%,73%);
   --nav-sea: hsl(172,66%,71%); --nav-deep: linear-gradient(145deg,hsl(181,44%,23%),hsl(201,54%,17%));
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet {
   height: min(94%,920px); max-height: 94%; background: linear-gradient(165deg,hsl(220,28%,18%),var(--nav-night) 40%) !important;
   border-radius: 16px 16px 0 0; border-top: 1px solid hsl(39,46%,59%); box-shadow: 0 -8px 36px hsla(226,60%,3%,.55);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet::before,
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet::after { display:none !important }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet::before,
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet::after { display:none !important }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet > .sb { background:none!important; flex:1 1 auto; min-height:0 }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) > .sheet > .sh {
   height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid var(--nav-rim);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) > .sheet > .sh {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) > .sheet > .sh {
   background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),var(--nav-dark);
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) .sh h3 {
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) .sh h3 {
   margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:var(--nav-white);
   background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none;
 }
-html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail,.twork) .sh h3::before { display:none }
+html body #app#app#app .ov:is(.menu,.dxhall,.findmenu,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail,.twork) .sh h3::before { display:none }
 html body #app#app#app .ov:is(.menu,.twork,.mercs) .sh .gold { position:static; margin:0; flex:none }
 html body #app#app#app .ov:is(.dxhall,.findmenu) .sh .gold { display:none }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
-html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wktrail) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) .sheet > .sfoot { background:var(--nav-dark); border-top:1px solid var(--nav-rim); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov:is(.menu,.findmenu,.dxhall,.gmov,.mercs,.ngov,.gate-window,.journey,.wishboard,.wktrail) .sheet > .sfoot .btn:not(.gold,.red,.danger) { background: var(--nav-card); border:1px solid var(--nav-rim); color:var(--nav-white); box-shadow:none; min-height:44px }
 html body #app#app#app .ov .sh :is(.findgo,.dxtop),html body #app#app#app .ov .findline button {
   display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:0 12px; min-height:40px; border-radius:9px; white-space:nowrap;
   background:var(--nav-deep); border:1px solid hsl(179,35%,46%); color:var(--nav-sea); font-size:14px; font-weight:700;
@@ -9461,7 +9461,7 @@ html body #app#app .wkbox button.wbr.on i { color:#ffda92 }
 html body #app#app .wklink { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:44px; text-align:left; background:#132e3a; border:1px solid #41797c; color:#c4eee8; border-radius:8px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer }
 .wklink b { color:#8aeddc; flex:none }
 html body #app#app .ov.wktrail .sheet { color:#edf4ff; overflow:hidden }
-.wktrail .sh span { color:#8aedde; text-align:right; font-size:14px; word-break:keep-all }
+.wishboard .sh span, .wktrail .sh span { color:#8aedde; text-align:right; font-size:14px; word-break:keep-all }
 .wktrail .wkpanel { display:grid; gap:5px; border-radius:12px; padding:13px; border:1px solid #416b7d; background:linear-gradient(120deg,#18364a,#112039) }
 .wkpanel > div { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .wkpanel b { font-size:19px; word-break:keep-all; color:#ffe0a8 }
@@ -9474,7 +9474,7 @@ html body #app#app .ov.wktrail .sheet { color:#edf4ff; overflow:hidden }
 .wkpanel .wkgain { color:#ffda92; font-weight:700; word-break:keep-all }
 .wkhelp, .wksecret { font-size:12px; color:#bccce1; line-height:1.55; margin:10px 3px; word-break:keep-all }
 .wkpeople { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:7px }
-html body #app#app .wkpeople button {
+html body #app#app .wkpeople [data-wkmember] {
   display:grid; grid-template-columns:46px minmax(0,1fr) auto; gap:7px; padding:7px; align-items:center; min-height:64px;
   border-radius:10px; border:1px solid #3b506a; background:#16253b; color:inherit; font:inherit; cursor:pointer; text-align:left
 }
@@ -9508,3 +9508,38 @@ html body #app#app .wicard.wished { border-color: #ff6f61; }
 .wiwish small { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 .wiwish.on small { color: #ff9a8a; }
 .wicut.wish .wichd { color: #ffb0a4; text-shadow: 0 0 10px #ff6f61; }
+
+/* 5.27.1 모집권 바로 위의 명단과 작품 인연에서 고르는 찜 */
+html body #app#app .mercs .wishbar {
+  width:100%; min-height:44px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px;
+  padding:6px 10px; background:#102e37; color:#99f5e2; border:1px solid #37716f; border-radius:10px; font:inherit; cursor:pointer
+}
+.wishbar em { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font:normal 13px var(--f-11); color:#e5f6ff; text-align:left }
+.wishbar i { font:20px sans-serif }
+.wkrow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px }
+html body #app#app .wkpeople .wkstar {
+  width:49px; padding:3px; line-height:1.3; word-break:keep-all; border:1px solid #37716f; border-radius:10px; background:#14363e; color:#9bf8e9; font:inherit; font-size:14px; cursor:pointer
+}
+.wkpeople .wkstar[hidden], .wkrow:has(.wkstar:not([hidden])) .wkmark { display:none }
+html body #app#app .wkpeople .wkstar[aria-pressed=true] { color:#ffe1a7 }
+html body #app#app#app .ov.wishboard > .sheet { height:auto; color:#edf4ff; overflow:hidden }
+.wishboard .wishbond { color:#95f3e2; word-break:keep-all; overflow-wrap:anywhere }
+.wishboard .sb > p { margin:0 0 14px; color:#c3d9f1; font-size:14px; line-height:1.55; word-break:keep-all }
+.wishslots { display:grid; gap:8px }
+html body #app#app .wishboard :is(.wishnew,[data-wishslot]) {
+  display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:10px; text-align:left;
+  padding:9px; border-radius:11px; border:1px solid #405673; background:#16253b; color:#fff4db; font:inherit; min-height:66px
+}
+html body #app#app .wishboard .wishnew { margin-bottom:15px; border-color:#4f9992; background:linear-gradient(120deg,#18454a,#10273d) }
+.wishboard i { display:grid; place-items:center; min-height:46px; background:#0b1629; border-radius:8px }
+.wishboard b { display:block; font-size:16px; overflow-wrap:anywhere }
+.wishboard small { display:block; color:#c5d5e9; font-size:13px; margin-top:4px }
+.wishboard strong { font-size:14px; color:#96f7e3 }
+.wishboard [data-wishslot] { cursor:pointer }
+.wishboard [data-wishslot] strong { padding:8px; border-radius:8px; background:#263950; color:#ffda8f }
+@media (orientation:landscape) and (max-height:520px) {
+  .wishboard .sb { display:grid; grid-template-columns: minmax(0,1fr) minmax(230px,1.35fr); gap:12px; align-items:start }
+  html body #app#app .wishboard :is(.wishnew,[data-wishslot]) { min-height:54px; padding:4px 6px; gap:6px }
+  .wishboard .wishslots { gap:4px }
+  .wishboard i { min-height:42px }
+}
