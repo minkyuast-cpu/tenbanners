@@ -548,21 +548,20 @@ function askSwap(ids, done) {
   if (busy()) { no('전투 중', '전투 중에는 보낼 수 없다'); return; }
   var list = ids.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r = DS.swapReward(list);
   if (!r) { A('cancel'); toast(DS.SWAP.n + '명씩 골라야 바꿀 수 있다'); return; }
-  var its = list.filter(function (m) { return m.it && DS.ITEMS[m.it]; }).length;
   var q = overlay('<div class="result mfirebox mswapbox"><h2>' + list.length + '명을 보내고 새로 뽑을까?</h2>' +
     '<ul class="mlist">' + list.map(function (m) { return '<li>' + mercLine(m) + '</li>'; }).join('') + '</ul>' +
     '<p class="mgain">받는 것: ' + esc(swapText(r)) + '</p>' +
-    (its ? '<p class="mnote">장착한 물건 ' + its + '개: 가방으로</p>' : '') + famN(s, list) +
+    famN(s, list) +
     '<p class="mwarn">보낸 사람은 돌아오지 않는다</p><button class="btn gold wide" id="yesSwap">보내고 받는다</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   var ids2 = list.map(function (m) { return m.id; });
   $('#yesSwap', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
     var now = ids2.map(mercById).filter(function (m) { return m && !fireWhy(m); }), r2 = DS.swapReward(now); if (!r2) return;      // 그사이 달라졌으면 하지 않는다
-    var back = fireMercs(s, now);
+    fireMercs(s, now);
     if (r2.tk) s.tickets = (+s.tickets || 0) + r2.tk;
     if (r2.wtk) s.wtk = (+s.wtk || 0) + r2.wtk;
     U.persist(); A('rare');
-    toast(now.length + '명을 보냈다. ' + swapText(r2) + '을 받았다. 영웅관에서 쓴다.' + (back.length ? ' 물건 ' + back.length + '개는 가방으로.' : ''), 3600);
+    toast(now.length + '명을 보냈다. ' + swapText(r2) + '을 받았다. 영웅관에서 쓴다.', 3600);
     if (done) done(now, r2);
   });
 }
