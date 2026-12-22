@@ -32,11 +32,31 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { const o = document.querySelectorAll('.ov'), q = o[o.length - 1]; return { t: q.innerText.replace(/\s+/g, ' '), n: q.querySelectorAll('.mlist li').length }; });
   A(/5명을 보내고 새로 뽑을까\?/.test(c.t) && /받는 것: 영웅 모집권 1장/.test(c.t) && /돌아오지 않는다/.test(c.t) && c.n === 5 && !/[—–]|위력|undefined/.test(c.t), 'one confirmation names the five and the ticket');
   await shot('swap_confirm');
+  // 실제로 쓴 저장을 다시 읽는다. 떠난 사람이 있으면 그 순간부터 모집권도 함께 있어야 한다.
+  await ev(() => {
+    const store = DS.Save.store;
+    window.swapSaves = [];
+    DS.Save.store = function () {
+      const ok = store.apply(this, arguments), t = DS.Save.read(DS.Save.raw());
+      if (t) window.swapSaves.push([DS.barracks(t).length, t.tickets || 0, t.wtk || 0]);
+      return ok;
+    };
+    window.endSwapWatch = () => { DS.Save.store = store; return window.swapSaves; };
+  });
   await page.click('#yesSwap'); await L.sleep(500);
   c = await ev(() => ({ bar: DS.barracks(DS.G.save).length, tk: DS.G.save.tickets || 0, wtk: DS.G.save.wtk || 0, toast: (document.querySelector('#toast') || {}).textContent || '', picking: !!document.querySelector('.bpick') }));
   A(c.bar === st0.bar - 5 && c.tk === st0.tk + 1 && c.wtk === st0.wtk && /5명을 보냈다\. 영웅 모집권 1장을 받았다/.test(c.toast) && !c.picking, 'five left the barracks and one hero ticket came (' + c.toast + ')');
   // ③ 위인 다섯: 위인 모집권
-  await page.click('[data-bsel]'); await L.sleep(300); await pick(ids.wi); c = await foot();
+  await page.click('[data-bsel]'); await L.sleep(300);
+  // 위인 넷에 일반 한 명을 섞으면, 위인 모집권으로 착각하지 않게 고르는 곳과 확인 창에서 모두 알린다.
+  await pick(ids.wi.slice(0, 4).concat(ids.plain[5])); c = await foot();
+  A(/영웅 모집권 1장/.test(c.hint) && /위인 4명/.test(c.hint) && /위인 모집권은 받지 못해요/.test(c.hint), '혼합 교환의 실제 모집권을 먼저 알린다');
+  await page.click('[data-bswap]'); await L.sleep(400);
+  A(await ev(() => /위인 4명/.test(document.querySelector('.mswapbox [role="alert"]').textContent)), '확인 창에서 위인 손실을 한 번 더 알린다');
+  await shot('mixed');
+  await page.click('.mswapbox [data-close]'); await L.sleep(400);
+  await pick([ids.plain[5], ids.wi[4]]); c = await foot();
+  A(/위인 모집권 1장/.test(c.hint) && !/못해요/.test(c.hint), '위인 다섯을 고르면 모집권 안내가 즉시 바뀐다');
   A(!c.off && c.t === '5명 보내고 1번 뽑기', 'five 위인 picked');
   await page.click('[data-bswap]'); await L.sleep(400);
   c = await ev(() => { const o = document.querySelectorAll('.ov'), q = o[o.length - 1]; return q.innerText.replace(/\s+/g, ' '); });
@@ -44,6 +64,9 @@ module.exports = async function (page, shot, L) {
   await page.click('#yesSwap'); await L.sleep(500);
   c = await ev(() => ({ bar: DS.barracks(DS.G.save).length, tk: DS.G.save.tickets || 0, wtk: DS.G.save.wtk || 0, wi: DS.G.save.mercs.filter(m => m.wi).length }));
   A(c.bar === st0.bar - 10 && c.tk === st0.tk + 1 && c.wtk === st0.wtk + 1 && c.wi === 0, 'the five 위인 left and one 위인 ticket came');
+  const saved = (await ev(() => window.endSwapWatch())).filter(x => x[0] < st0.bar);
+  A(saved.some(x => x[0] === st0.bar - 5) && saved.some(x => x[0] === st0.bar - 10) &&
+    saved.every(([n,t,w]) => t === st0.tk + 1 && w === st0.wtk + (n === st0.bar - 10 ? 1 : 0)), '교환 직후 모든 저장에 모집권이 함께 있다');
   // ④ 취소하면 아무 일도 없다 · 전투 중에는 못 한다
   await ev(() => { const s = DS.G.save; for (let i = 0; i < 4; i++) { const m = DS.addMerc(s, 'm_sword', 1, 0); m.o = 0; m.sb = 1; } DS.mercTidy(s); DS.ui.closeAll(); DS.openMenu('party'); }); await L.sleep(500);
   await page.click('[data-bsel]'); await L.sleep(300);

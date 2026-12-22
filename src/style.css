@@ -9172,3 +9172,61 @@ html body #app#app#app .gear-grain small { color:#dfd6c8; font-size:12px }
   .gacha .gtk.hasb .gtx b { font-size:13px; }
   .gacha .gtk.hasb .gtx small { font-size:12px; }
 }
+
+/* 막사에서 여럿 고를 때는 명단만 움직인다. 보상과 단추가 마지막 사람을 가리지 않게 둔다. */
+html body #app#app#app .ov.menu.bar-select .sheet > .sfoot,
+html body #app#app#app .ov.menu.bar-select .sh .findgo { display:none }
+html body #app#app#app .ov.menu.bar-select .sheet > .sb {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:8px; padding:10px 12px; overflow:hidden;
+}
+.bar-select .bselbar { min-width:0; margin:0; display:block }
+.bar-select .bqrow { overflow-x:auto; flex-wrap:nowrap; padding-bottom:2px; scrollbar-width:thin }
+.bar-select .bqrow button { flex:none; white-space:nowrap }
+html body #app#app#app .bar-select .bqrow .btn { min-height:38px; padding:0 12px; font-size:13px }
+html body #app#app#app .bar-select [data-bq="wi"] { color:#ffb3a4; border-color:#975c53 }
+html body #app#app#app .bar-select .bq[aria-pressed="true"] { background:#173a41; border-color:#63cbb4; color:#b2ffee }
+html body #app#app#app .bar-select .bq[aria-pressed="mixed"] { border-bottom-color:#63cbb4 }
+@media (max-width:360px) {
+  .bar-select .bqrow { gap:4px }
+  html body #app#app#app .bar-select .bqrow .btn { padding:0 6px }
+}
+html body #app#app#app .bar-select .bpick { margin:0; padding:0; gap:6px; align-content:start; grid-auto-rows:max-content; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
+html body #app#app#app .bar-select .bpick .brow {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; padding:9px 11px; margin:0;
+  background:var(--nav-card); color:var(--nav-white); text-align:left; border:1px solid var(--nav-rim); border-radius:10px;
+  box-shadow:none; font:500 14px/1.35 var(--f-ui); width:100%; height:auto; white-space:normal; min-height:64px;
+}
+html body #app#app#app .bar-select .bpick .brow.on { background:#173a41; border-color:#63cbb4; box-shadow:inset 3px 0 #63cbb4 }
+.bar-select .btext { min-width:0; overflow-wrap:anywhere }
+.bar-select .btext b { color:#fff6de; font-size:15px }
+.bar-select .btext small { display:block; margin-top:2px; font-size:12px; color:#c4cede }
+.bar-select .btext .btrait { color:#a1e5d6 }
+.bar-select .bpick .brow .bck { display:grid; place-items:center; margin:0; width:22px; height:22px; border:1px solid #7b8da6; background:#101a29; font:700 16px/1 system-ui }
+.bar-select .bpick .brow.on .bck { color:#132b2e; border-color:#81e1c7; background:#81e1c7; box-shadow:none }
+html body #app#app#app .bar-select .bselgo { position:static; display:grid; grid-template-columns:minmax(0,1fr) auto; padding:0; gap:6px; background:none; min-width:0 }
+.bar-select .bpreview { grid-column:1/-1; background:#101928; border:1px solid var(--nav-rim); border-radius:10px; padding:5px 10px 9px; color:var(--nav-white) }
+.bar-select .bcounts { display:flex; align-items:center; gap:5px; font-size:13px; min-height:34px }
+.bar-select .bcounts b { margin-right:auto }
+html body #app#app#app .bar-select .bcounts button { padding:0 5px; min-height:34px; font:600 12px/1.3 var(--f-ui); color:#cedef5; background:transparent; box-shadow:none; border:none; white-space:nowrap }
+html body #app#app#app .bar-select .bcounts [data-bq="keepwi"] { color:#94ecd8; text-decoration:underline; text-underline-offset:3px }
+.bar-select .bswh { font-size:13px; line-height:1.45; color:#ffdc90; overflow-wrap:anywhere }
+.bar-select .bswh em { display:block; font-style:normal; color:#ffada3 }
+html body #app#app#app .bar-select .bselgo .btn { font-size:15px; min-height:44px; padding:4px 12px }
+html body #app#app#app .bar-select .bselgo [data-bgo] { color:#ffb3a8; border-color:#835353; background:#33232d }
+@media (max-height:480px) and (min-width:560px) {
+  html body #app#app#app .ov.menu.bar-select .sheet > .sb { grid-template-columns:minmax(0,1fr) minmax(262px,.93fr); grid-template-rows:auto minmax(0,1fr); padding:6px 10px }
+  .bar-select .bselbar,.bar-select .bpick { grid-column:1 }
+  html body #app#app#app .bar-select .bselgo { grid-column:2; grid-row:1/3; align-content:center; overflow:auto }
+}
+
+/* 명단이 길어져도 받는 것과 취소 단추까지 한눈에 보이게 한다. */
+html body #app#app .result.mswapbox { display:flex; flex-direction:column; align-items:stretch }
+.result.mswapbox > * { flex:none }
+.result.mswapbox .mlist { flex:0 1 auto; min-height:64px }
+.result.mswapbox .bswact { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.8fr); gap:8px }
+html body #app#app .mswapbox .bswact .btn { min-width:0; padding:4px; min-height:44px; font-size:15px }
+@media (max-height:660px), (max-width:360px) {
+  html body #app#app .result.mswapbox { gap:7px; padding:14px 12px }
+  html body #app#app .result.mswapbox h2 { font-size:19px; line-height:1.35; margin:0 }
+  html body #app#app .result.mswapbox p { line-height:1.4; margin:0 }
+}
