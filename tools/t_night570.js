@@ -16,7 +16,7 @@ module.exports = async function (page, shot, L) {
   // ③ 전리품: 밤 무리의 처치는 더 잘 떨어뜨린다 (같은 난수로 4000번)
   c = await ev(() => { const s0 = JSON.stringify(DS.G.save), run = night => { const s = JSON.parse(s0); s.zone = 'dawn'; let seed = 7, n = 0; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
       for (let i = 0; i < 4000; i++) { const e = { t: 'reward', exp: 40, gold: 10, L: DS.partyL(s) + 2, type: 'goblin', zone: 'dawn' }; if (night) e.night = 1; n += DS.rollDrop(s, e, rnd).length; } return n; };
-    return [run(false), run(true)]; });
+    const out = [run(false), run(true)]; DS.playQ.length = 0; if (DS.G.laterQ) DS.G.laterQ.length = 0; return out; });      // 가짜 처치가 남긴 도감 알림은 걷는다 (뒤의 밤 안내 자리를 차지한다)
   A(c[0] > 100 && c[1] / c[0] > 1.12 && c[1] / c[0] < 1.45, 'night kills drop more: ' + c[0] + ' > ' + c[1] + ' drops in 4000 kills (x' + (c[1] / c[0]).toFixed(2) + ')');
   // ④ 밤의 들판에 들어선다: 무리에 표시와 「밤」 꼬리표, 처치 소식에 night, 안내는 한 번
   await ev(() => { DS.G.save.time = 40; DS.ui.closeAll(); DS.enterZone('dawn'); }); await L.sleep(2400);

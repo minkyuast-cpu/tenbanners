@@ -117,12 +117,13 @@ module.exports = async function (page, shot, L) {
     var hd = o.querySelector('#hjrest').getBoundingClientRect(), b = sb.getBoundingClientRect();
     return { j: j, left: left, want: want, rk: rk.length, gate: gate, row13: row13, top: sb.scrollTop, hdIn: hd.top >= b.top - 2 && hd.top < b.top + b.height / 2, empty: o.querySelectorAll('.msl[data-scn] .mt:not(.rk):not(.lt):not(.ok):not(.ch):not(.goal)').length };
   });
-  A(mt.j.length === 3 && /이 들판/.test(mt.j[0]) && /전체 30/.test(mt.j[1]) && /남은 29/.test(mt.j[2]) && mt.top > 200 && mt.hdIn, 'jump buttons at the top of the map tab; 「남은 29」 scrolls to that list ' + JSON.stringify(mt.j) + ' top ' + mt.top);
+  // 5.19.0 부터 「남은」 수는 다음 판도 센다 (전체 = 남은 + 끝낸). 아직 하나도 안 깼으니 30
+  A(mt.j.length === 3 && /이 들판/.test(mt.j[0]) && /전체 30/.test(mt.j[1]) && /남은 30/.test(mt.j[2]) && mt.top > 200 && mt.hdIn, 'jump buttons at the top of the map tab; 「남은 30」 scrolls to that list ' + JSON.stringify(mt.j) + ' top ' + mt.top);
   A(JSON.stringify(mt.left) === JSON.stringify(mt.want) || Object.keys(mt.want).every(k => mt.left[k] === mt.want[k]), 'each zone box shows how many scenarios are left there ' + JSON.stringify(mt.left));
   A(mt.rk >= 20 && mt.gate === '위험' && mt.row13 === '위험' && mt.empty === 0, 'open rows carry the same verdict tag as the gate sheet (13: ' + mt.row13 + '), and no empty 「훈수」 tag (' + mt.rk + ' tagged rows)');
   await shot('map_rows');
   // ── 고른 목표 ──
-  await ev(() => { DS.G.save.tickets = 0; DS.updateQuest(); });      // 첫 판들의 「영웅관에서 모집권을 쓰자」 안내는 목표보다 먼저다 — 모집권을 비우고 본다
+  await ev(() => { DS.G.save.tickets = 0; DS.G.save.wtk = 0; DS.G.save.ltk = 0; DS.updateQuest(); });      // 첫 판들의 「영웅관에서 모집권을 쓰자」 안내는 목표보다 먼저다 — 모집권을 비우고 본다 (5.19.0 부터 위인 · 전설 모집권도 센다)
   await ev(() => document.querySelector('.ov.menu .msl[data-scn="2"]').click());
   let q = '';
   for (let i = 0; i < 40; i++) { q = await ev(() => document.querySelector('#quest span').textContent); if (/목표: 2\./.test(q)) break; await sleep(150); }

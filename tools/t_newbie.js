@@ -64,7 +64,7 @@ module.exports = async (page, shot, L) => {
   await L.edit(page, function () { s.tickets = 0; });
   await L.closeAll(page);
   await ev(() => { if (DS.G.zone.id !== 'haemil') DS.enterZone('haemil'); }); await sleep(300); await L.closeAll(page);
-  await ev(() => DS.updateQuest());
+  await ev(() => { DS.G.save.wtk = 0; DS.G.save.ltk = 0; DS.updateQuest(); });      // 5.19.0: 새 판은 위인 모집권 10장도 들고 시작한다. 그것도 다 쓴 셈으로 본다
   q = await quest();
   A(/^다음: 1\. /.test(q.t) && q.b === '바로 가기', 'no tickets left: the quest is back to 「' + q.t + '」 [' + q.b + ']');
   await ev(() => { var G = DS.G, z = G.zone, ex = z.pois.filter(function (p) { return p.t === 'exit' && p.side === 'N'; })[0]; G.quiet = false; G.coachAt = -1e9; DS.coach({ x: ex.x, y: ex.y + 1 }, '마을 위쪽 출구로 나가세요', { ms: 20000 }); document.querySelector('#quest').click(); });
