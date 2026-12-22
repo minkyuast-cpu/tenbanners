@@ -9627,6 +9627,16 @@ html body #app#app .mfirebox .wkloss { display:grid; gap:2px; border-left:3px so
   .wktrail .wkpeople button i { min-height:40px }
   .wktrail .wktip { padding:3px }
 }
+
+/* ── 5.27.0 찜하기 (wi.js · wi_ui.js): 도감 카드의 작은 표, 자세히 보기의 단추 한 줄, 찜한 위인이 올 때의 머리글 ── */
+html body #app#app .wicard { position: relative; }
+html body #app#app .wicard.wished::after { content: '찜'; position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 8px; background: #ff6f61; color: #1a0f0a; font: 700 10px/1.4 var(--f-ui); }
+html body #app#app .wicard.wished { border-color: #ff6f61; }
+.wiwish { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; min-width: 0; }
+.wiwish .btn { flex: 0 0 auto; min-width: 92px; padding-inline: 10px; font-size: 14px; }
+.wiwish small { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.wiwish.on small { color: #ff9a8a; }
+.wicut.wish .wichd { color: #ffb0a4; text-shadow: 0 0 10px #ff6f61; }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -10824,10 +10834,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.26.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.26.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.27.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.27.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.27.0', date: '2026-12-23', tag: '새로', title: '찜해 둔 사람',
+    lead: '갖고 싶은 위인을 셋까지 찜해 두세요. 위인이 올 때 절반은 찜한 위인 가운데서 옵니다.',
+    items: [
+      ['새로', '위인 도감에서 위인을 누르면 「찜하기」 단추가 있습니다. 셋까지 찜할 수 있고, 언제든 풀 수 있습니다.'],
+      ['새로', '영웅관에서 위인이 올 때 절반은 찜한 위인 가운데 한 사람이 옵니다. 위인이 오는 확률(한 번에 5%, 100번 안에 반드시)은 그대로입니다.'],
+      ['새로', '찜한 위인이 오면 「찜한 위인이 왔다」 장면이 나오고, 그 사람은 찜에서 빠집니다. 함께 있는 위인을 찜하면 다시 올 때 각성합니다.'],
+      ['새로', '도감 카드에 「찜」 표가 붙고, 「찜한」으로 골라 볼 수 있습니다. 작품 인연 명단에도 찜한 사람이 보여서, 한 명 모자란 작품을 채우기 좋습니다.'],
+      ['안내', '이름이 아직 숨겨진 위인은 만난 뒤에 찜할 수 있습니다. 이미 각성해 함께 있는 위인은 찜할 수 없습니다.']
+    ] },
   { ver: '5.26.1', date: '2026-12-23', tag: '새로', title: '한 자리 남았어',
     lead: '“둘이 먹는데 왜 밥그릇이 셋이야?” 성돌이 물었다. 달마루가 문 쪽을 턱으로 가리켰다. “저기, 아까부터 신발 벗는 척하잖아.” 문밖에서 빛나가 소리쳤다. “끈이 엉켰어! 좀 풀어 줘!”',
     items: [
@@ -69184,6 +69203,32 @@ function rec(s) {
   return R;
 }
 DS.wiRec = rec;
+// ── 5.27.0 찜하기 (save.wi.w: 위인 id 셋까지) ──
+//   위인이 올 때(5% 또는 천장) p% 로 찜한 위인 가운데 올 수 있는 한 사람이 온다. 나머지는 예전처럼 모든 위인 가운데서 고른다.
+//   온 위인은 찜에서 빠진다. 이미 각성해 함께 있는 위인은 찜할 수 없다 (와도 모집권 한 장뿐이라서).
+DS.WI_WISH = { max: 3, p: 50 };
+function wishFix(R) {
+  if (R.w == null) return [];
+  var a = Array.isArray(R.w) ? R.w.filter(function (id, i, L) { return okId(id) && L.indexOf(id) === i; }).slice(0, DS.WI_WISH.max) : [];
+  if (a.length) R.w = a; else delete R.w;
+  return a;
+}
+DS.wiWishes = function (s) { var R = s && s.wi && typeof s.wi === 'object' && !Array.isArray(s.wi) ? s.wi : null; return R ? wishFix(R).slice() : []; };
+DS.wiWishOn = function (s, id) { return DS.wiWishes(s).indexOf(id) >= 0; };
+DS.wiWishWhy = function (s, id) {
+  if (!s || !okId(id)) return '찜할 수 없는 위인이다';
+  var L = findLive(s, id);
+  return L && L.who.wa ? '이미 각성해서 함께 있다' : '';
+};
+DS.wiWishToggle = function (s, id) {
+  if (!s) return { on: false, n: 0, why: '찜할 수 없다' };
+  var R = rec(s), a = wishFix(R), i = a.indexOf(id);
+  if (i >= 0) { a.splice(i, 1); if (a.length) R.w = a; else delete R.w; return { on: false, n: a.length }; }
+  var why = DS.wiWishWhy(s, id); if (why) return { on: false, n: a.length, why: why };
+  if (a.length >= DS.WI_WISH.max) return { on: false, n: a.length, full: true, why: '찜은 ' + DS.WI_WISH.max + '명까지다. 한 명을 풀고 다시 고르자' };
+  a.push(id); R.w = a; return { on: true, n: a.length };
+};
+function unwish(R, id) { var a = wishFix(R), i = a.indexOf(id); if (i < 0) return false; a.splice(i, 1); if (a.length) R.w = a; else delete R.w; return true; }
 function oRec(R, id) { var o = R.o[id]; if (!o || typeof o !== 'object') o = R.o[id] = { n: 0 }; return o; }
 // 그 사람의 위인 id ('' = 아니다)
 DS.wiOf = function (who) { return who && typeof who === 'object' && okId(who.wi) ? who.wi : ''; };
@@ -69237,6 +69282,11 @@ DS.wiPool = pool;
 function pickOf(s, R, list, force) {
   if (typeof force === 'string') { for (var i = 0; i < list.length; i++) if (list[i].w.id === force) return list[i]; return null; }
   if (!list.length) return null;
+  var wish = wishFix(R);
+  if (wish.length) {      // 5.27.0 찜하기: 절반은 찜한 위인 가운데서 (다른 굴림의 차례는 건드리지 않는다)
+    var cand = list.filter(function (x) { return wish.indexOf(x.w.id) >= 0 && !(x.L && x.L.who.wa); });
+    if (cand.length && (DS.hash2 ? DS.hash2(R.t, R.s % 100000, 443) : Math.random()) < DS.WI_WISH.p / 100) return cand[Math.floor((DS.hash2 ? DS.hash2(R.t, R.s % 100000, 557) : Math.random()) * cand.length) % cand.length];
+  }
   var h = DS.hash2 ? DS.hash2(R.t, R.s % 100000, 331) : Math.random();
   return list[Math.floor(h * list.length) % list.length];
 }
@@ -69253,23 +69303,25 @@ DS.recruitHero = function (save, rnd, opt) {
   var pk = pickOf(save, R, pool(save), force);
   if (!pk) { R.p = Math.min(R.p, DS.WI_P.pity - 1); return rh0.call(this, save, rnd, oc); }      // 자리가 없으면 다음에 (천장은 그대로 남는다)
   R.p = 0;
-  var w = pk.w, o = oRec(R, w.id), r;
+  var w = pk.w, o = oRec(R, w.id), r, wished = unwish(R, w.id);
   if (pk.L) {      // 겹침: 각성, 그다음은 모집권 한 장
     var L = pk.L, k = L.who.wa ? 'dup' : 'up';
     if (k === 'up') { awaken(save, L, w); o.a = 1; } else save.tickets = (save.tickets || 0) + 1;
     o.n = (o.n || 0) + 1; hist(R, w.id, k, save);
     var ch = L.ch || (save.chars && save.chars[save.hero]) || null;
-    return { m: L.who, ch: ch, role: 'wi', g: 5, wi: { id: w.id, k: k, lord: L.lord ? 1 : 0 } };
+    var back = { m: L.who, ch: ch, role: 'wi', g: 5, wi: { id: w.id, k: k, lord: L.lord ? 1 : 0 } };
+    if (wished) back.wi.wish = 1;
+    return back;
   }
   var o2 = {}, kk; for (kk in opt) o2[kk] = opt[kk];
   o2.minG = 5; o2.wi = false; if (pk.ch) o2.ch = pk.ch; else o2.cls = pk.cls;
   r = rh0.call(this, save, rnd, o2);
-  if (!r || !r.m) return r;
+  if (!r || !r.m) { if (wished) { var wl = wishFix(R); if (wl.indexOf(w.id) < 0 && wl.length < DS.WI_WISH.max) { wl.push(w.id); R.w = wl; } } return r; }      // 오지 못했으면 찜은 그대로
   var again = (o.n || 0) > 0;
   become(save, r.m, w);
   if (DS.mercTidy) DS.mercTidy(save);
   o.n = (o.n || 0) + 1; o.live = 1; hist(R, w.id, again ? 'again' : 'new', save);
-  r.g = 5; r.wi = { id: w.id, k: again ? 'again' : 'new' };
+  r.g = 5; r.wi = { id: w.id, k: again ? 'again' : 'new' }; if (wished) r.wi.wish = 1;
   return r;
 };
 DS.wiPityLeft = function (s) { var R = s && s.wi && typeof s.wi === 'object' ? s.wi : null, p = R && R.p >= 0 ? Math.floor(R.p) : 0; return Math.max(1, DS.WI_P.pity - p); };
@@ -69379,6 +69431,7 @@ DS.wiFix = function (s) {
   R.o = O;
   R.h = R.h.filter(function (e) { return e && typeof e === 'object' && okId(e.id) && /^(new|again|up|dup)$/.test(e.k); }).slice(-30).map(function (e) { return { id: e.id, k: e.k, tm: isFinite(+e.tm) ? Math.round(+e.tm) : 0 }; });
   R.t = Math.min(1e9, Math.floor(R.t));
+  wishFix(R);      // 5.27.0 찜: 모르는 이름과 겹친 이름을 걷고 셋까지
   try { heal224(s, R); } catch (x) { if (DS.DEBUG) throw x; }
   try { DS.wiSync(s); } catch (x) { if (DS.DEBUG) throw x; }
   return s;
@@ -76897,11 +76950,12 @@ DS.wiCut = function (r, cb) {
   if (!r || !r.wi || !W[r.wi.id]) return done();
   if ((G.quiet && !DS.wiCutForce) || mode() === 'off') return done();
   var w = W[r.wi.id], k = r.wi.k, aw = k === 'up' || k === 'dup', md = mode(), cm = calm(), dur = md === 'short' || cm ? DS.WI_CUT.short : DS.WI_CUT.full;
-  var head = k === 'up' ? '각성' : k === 'dup' ? '다시 만난 위인' : k === 'again' ? '돌아온 위인' : '위인이 왔다';
+  var wish = !!r.wi.wish && k !== 'dup';
+  var head = k === 'up' ? (wish ? '찜한 위인 각성' : '각성') : k === 'dup' ? '다시 만난 위인' : wish ? '찜한 위인이 왔다' : k === 'again' ? '돌아온 위인' : '위인이 왔다';
   var cr = ''; for (var i = 0; i < 7; i++) cr += '<i style="--i:' + i + '"></i>';
   var rays = ''; for (var j = 0; j < 12; j++) rays += '<i style="--i:' + j + '"></i>';
   var sub = k === 'dup' ? '영웅 모집권 한 장을 얻었다' : k === 'up' ? '필살기 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」' : CLSN(w.cls) + ' · ' + (w.era ? w.era.rg + ' · ' + w.era.age : '');
-  var html = '<div class="wicut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (aw ? ' aw' : '') + '" role="dialog" aria-label="' + esc(head + ' ' + w.n) + '">' +
+  var html = '<div class="wicut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (aw ? ' aw' : '') + (wish ? ' wish' : '') + '" role="dialog" aria-label="' + esc(head + ' ' + w.n) + '">' +
     '<div class="wicbd"></div><div class="wiccr" aria-hidden="true">' + cr + '</div><div class="wicray" aria-hidden="true">' + rays + '</div>' +
     '<div class="wicin"><p class="wichd">' + esc(head) + '</p><div class="wicpor">' + porOf(r, 7) + '</div>' +
     '<div class="wictx"><small class="wict">' + esc(aw ? w.at : w.t) + '</small><b class="wicn">' + esc(w.n) + '</b><q class="wicq">' + esc(w.q) + '</q><p class="wics">' + esc(sub) + '</p>' + (aw ? '' : '<p class="wics witrait">' + esc('특색 · ' + traitTxt(w)) + '</p>') + '</div></div>' +
@@ -76923,11 +76977,11 @@ DS.wiPullShow = function (r, cb) {
   var s = sv(), w = W[r.wi.id], k = r.wi.k; ids = null;
   var fin = function (msg) { if (msg) U.toast(msg, 3600); if (cb) cb(); };
   DS.wiCut(r, function () {
-    if (k === 'up') return fin(U.josa(w.n, '이가') + ' 각성했다. 이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
+    if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. 이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
     if (k === 'dup') return fin(U.josa(w.n, '이가') + ' 또 찾아왔다. 이미 각성해서 영웅 모집권 한 장을 받았다');
     var ch = r.ch, cn = ch ? DS.flagName(ch.cls) : '';
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : r.role === 'bear' ? DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(ch ? CLSN(ch.cls) : '') + ', 같은 병과 가주가 떠나면 잇는다</small>';
-    var msg = U.josa(w.n, '이가') + ' ' + (r.role === 'open' ? cn + '을 열었다' : r.role === 'bear' ? cn + '의 가주가 되었다' : '막사에 들었다') + '. 「' + w.q + '」';
+    var msg = (r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' ' + (r.role === 'open' ? cn + '을 열었다' : r.role === 'bear' ? cn + '의 가주가 되었다' : '막사에 들었다') + '. 「' + w.q + '」';
     if (!U.showPull) return fin(msg);
     U.showPull([r.m], function () { if (r.role === 'open' && DS.houseOpenShow) DS.houseOpenShow(r, function () { fin(msg); }); else fin(msg); }, [note]);
   });
@@ -76936,7 +76990,7 @@ DS.wiPullShow = function (r, cb) {
 DS.wiPityHtml = function (s) {
   if (!s) return '';
   var n = DS.wiPityLeft(s), got = DS.wiDex(s).filter(function (r) { return r.st !== 'none'; }).length;
-  return '<p class="pity wipity"><b class="wipt">위인까지 ' + n + '번</b><small>한 번에 ' + DS.WI_P.rate + '%</small> <button class="lnk" data-widex="1">위인 도감 ' + got + '/' + LIST.length + ' ▸</button></p>';
+  return '<p class="pity wipity"><b class="wipt">위인까지 ' + n + '번</b><small>한 번에 ' + DS.WI_P.rate + '%' + (DS.wiWishes(s).length ? ' · 찜 ' + DS.wiWishes(s).length + '명' : '') + '</small> <button class="lnk" data-widex="1">위인 도감 ' + got + '/' + LIST.length + ' ▸</button></p>';
 };
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-widex]'); if (!b) return; A('tap'); DS.wiDexOpen(b.dataset.widex !== '1' ? b.dataset.widex : ''); });
 // ── 도감 ──
@@ -76995,13 +77049,14 @@ DS.wiShelfRows = function () {
 };
 function cardHtml(r) {
   var w = r.w, met = r.st !== 'none', peek = !met && canShow(r);
-  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
+  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + (DS.wiWishOn(sv(), w.id) ? ' wished' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
 }
 function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
   var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(canShow(r) ? w.n : '???') + '</b>' +
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
   h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
+  h += wishHtml(r, s);
   var work = canShow(r) && DS.wbWorkOf(w.id);
   if (work) {
     var count = DS.wbMine(s, work).length;
@@ -77016,6 +77071,14 @@ function detailHtml(r, s) {
   if (r.st === 'dead') h += '<div class="wiend"><small>마지막 말</small><p>「' + esc(w.lw) + '」</p><small>묘비</small><p>' + esc(w.ep) + '</p>' + (r.at ? '<small>쓰러진 곳</small><p>' + esc(r.at) + '</p>' : '') + '</div>';
   if (r.n > 1) h += '<p class="hint sm">만난 수 ' + r.n + '번' + (r.d ? ', 떠난 수 ' + r.d + '번' : '') + '</p>';
   return h + '</div>';
+}
+// 5.27.0 찜하기: 자세히 보기의 단추 한 줄. 이름을 볼 수 있는 위인만, 이미 각성해 함께 있으면 없다.
+function wishHtml(r, s) {
+  var w = r.w, list = DS.wiWishes(s), on = list.indexOf(w.id) >= 0;
+  if (!on && (!canShow(r) || DS.wiWishWhy(s, w.id))) return '';
+  var live = r.st === 'live';
+  return '<div class="wiwish' + (on ? ' on' : '') + '"><button class="btn' + (on ? '' : ' gold') + '" data-wiwish="' + w.id + '" aria-pressed="' + on + '">' + (on ? '찜 풀기' : '찜하기') + '</button>' +
+    '<small>' + (on ? '찜했다 (' + list.length + '/' + DS.WI_WISH.max + '). 위인이 올 때 절반은 찜한 위인 가운데서 온다' : live ? '찜하면 다시 올 확률이 오른다. 또 오면 각성한다' : '찜하면 올 확률이 오른다. ' + DS.WI_WISH.max + '명까지 (' + list.length + '/' + DS.WI_WISH.max + ')') + '</small></div>';
 }
 // 두 사람의 같은 항목을 같은 높이에서 읽는다. 숨은 이름 대신 도감에 나온 기술을 쓴다.
 function pairHtml(a, b) {
@@ -77057,7 +77120,7 @@ function workBook(B, s, byId, opener) {
     '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 나머지의 필살 게이지가 ' + DS.WI_BOND_P.echo + ' 올라요. 같은 효과는 가장 큰 것만 받아요.</div>' +
     '<div class="wkpeople">' + roster.map(function (r) {
       var w = r.w, live = r.st === 'live', at = r.who;
-      var where = !live ? (r.st === 'dead' ? '떠남' : '만나기 전') :
+      var where = !live ? (DS.wiWishOn(s, w.id) ? '찜 · ' : '') + (r.st === 'dead' ? '떠남' : '만나기 전') :
         at.lord ? '맹주' : at.m && DS.isSb(at.m) ? '막사' : at.m && at.m.h ? '가주' : '가문원';
       return '<button type="button" data-wkmember="' + esc(w.id) + '"' + (live ? ' class="here"' : '') + '>' +
         '<i>' + lookOf(w, r.aw, 2) + '</i><span><b>' + esc(w.n) + '</b> <small>' + esc(CLSN(w.cls)) + '</small>' +
@@ -77114,9 +77177,9 @@ DS.wiDexOpen = function (at) {
   var h = '<div class="wilist"><div class="wifind">' +
     '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 전법, 작품 찾기" placeholder="이름 · 초성 · 기술 · 작품"><button data-wireset>지우기</button></div>' +
     '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
-    '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option></select>' +
+    '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
-    '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다.</p></details></div>' +
+    '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.</p></details></div>' +
     (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
     '<p class="wiempty" hidden>맞는 위인이 없다.<br>이름은 만났거나 기술을 구경할 수 있는 위인만 찾을 수 있다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
   groups.forEach(function (g) {
@@ -77133,16 +77196,17 @@ DS.wiDexOpen = function (at) {
   function scrollBox() { return o.closest('.sb') || o.querySelector('.sheet'); }
   // 입력하는 동안 목록과 그림을 그대로 둬서 한글을 쓰는 중에도 글자와 커서가 남는다.
   function filter() {
-    var q = compact(input.value), st = state.value, preview = peek.getAttribute('aria-pressed') === 'true';
-    var showNames = preview || !!q;
+    var q = compact(input.value), st = state.value, preview = peek.getAttribute('aria-pressed') === 'true', wl = DS.wiWishes(s);
+    var showNames = preview || !!q || st === 'wish';      // 찜한 위인은 이름을 아는 사람이다
     list.classList.toggle('wishow', showNames);
     matches = [];
     groups.forEach(function (g) {
       var n = 0;
       g.rows.forEach(function (r) {
-        var ok = (!cls.value || cls.value === g.cls) && (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a)) &&
+        var ok = (!cls.value || cls.value === g.cls) && (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a) || (st === 'wish' && wl.indexOf(r.w.id) >= 0)) &&
           (!preview || canShow(r)) && (!q || r.key.indexOf(q) >= 0);
         if (r.card.hidden !== !ok) r.card.hidden = !ok;
+        r.card.classList.toggle('wished', wl.indexOf(r.w.id) >= 0);
         if (!ok) return;
         if (r.st === 'none' && canShow(r)) {
           var name = r.card.querySelector('b'), text = showNames ? r.w.n : '???';
@@ -77210,6 +77274,12 @@ DS.wiDexOpen = function (at) {
     if (b === peek) { peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
     else if (b.hasAttribute('data-wireset')) { input.value = cls.value = state.value = ''; peek.setAttribute('aria-pressed', 'false'); change(); }
     else if (b.hasAttribute('data-wicancel')) { pin = null; filter(); }
+    else if (b.dataset.wiwish) {      // 5.27.0 찜하기
+      var res = DS.wiWishToggle(s, b.dataset.wiwish), wn = W[b.dataset.wiwish].n;
+      if (res.why) U.toast(res.why, 2600);
+      else { U.persist(); U.toast(res.on ? U.josa(wn, '을를') + ' 찜했다 (' + res.n + '/' + DS.WI_WISH.max + ')' : U.josa(wn, '을를') + ' 찜에서 풀었다', 2200); }
+      if (current) { var box0 = scrollBox(), y0 = box0 ? box0.scrollTop : 0; show(current); if (box0) box0.scrollTop = y0; var nb = page.querySelector('[data-wiwish]'); if (nb) nb.focus({ preventScroll: true }); }
+    }
     else if (b.dataset.wiid) { top = scrollBox().scrollTop; anchor = byId[b.dataset.wiid]; show(anchor); }
     else if (b.dataset.wistep) { anchor = matches[matches.indexOf(current) + Number(b.dataset.wistep)]; show(anchor); }
     else if (b.hasAttribute('data-wipick')) {
