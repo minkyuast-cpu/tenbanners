@@ -4604,11 +4604,16 @@ function newGame(hasSave, r) {
   });
 }
 function boot() {
+  var light = document.getElementById('firstLight');
+  if (light && light.step) light.step(4, '저장 기록을 확인하는 중');
   var hot = window.claude && window.claude.hot;
   function start(data) {
+    // 첫 장면에서 이미 기다린 사람은 제목 연출이 끝나기까지 한 번 더 기다리지 않는다.
+    if (light && performance.now() - light.began >= 1500) titleIntroSeen = true;
     renderTitle(); U.show('s-title');
     var s = data && data.resume ? U.load() : null;     // 페이지가 새로 올라오면 하던 자리에서 잇는다
     if (s) { G.save = s; DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm }); DS.startGame(); DS.showNews(); setTimeout(askGrand, 2500); }
+    if (light && light.step) { light.step(0); light = null; }
   }
   if (hot && hot.snapshot) { try { hot.snapshot(function () { U.persist(); return { resume: !!(G.sim && G.save) }; }); } catch (e) {} }
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { start({}); } } else start((hot && hot.data) || {});

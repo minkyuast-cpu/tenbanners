@@ -68,6 +68,20 @@ module.exports = async function (page, shot, L) {
     bytes[bytes.length-1]===59 && bytes.includes(Buffer.from('NETSCAPE2.0')), '저장된 움직이는 그림을 직접 읽는다');
   A(await fit() && await snap()===before, '그림을 만들어도 전투와 저장이 그대로다');
   await shot('saved');
+  await tap('[data-rgif]');
+  await page.waitForFunction(()=>document.querySelector('.rl-copy img')?.naturalWidth===400);
+  A(await ev(()=> {
+    const img=document.querySelector('.rl-copy img'), btn=document.querySelector('.rl-copy [data-close]');
+    const r=img.getBoundingClientRect(), b=btn.getBoundingClientRect();
+    return img.src===document.querySelector('.reel a').href && img.naturalHeight===440 && r.height>120 &&
+      r.width>120 && r.left>=0 && r.right<=innerWidth+1 && b.bottom<=innerHeight+1 &&
+      document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===btn;
+  }), '필름 안에서 같은 GIF를 열어 보고 돌아갈 수 있다');
+  await shot('preview');
+  await tap('.rl-copy [data-close]');
+  A(await snap()===before && !await page.$('.rl-copy:not(.ghost)'), '그림을 닫아도 저장과 전투는 그대로다');
+  await tap('[data-rzoom]');
+  A(await ev(()=>document.querySelector('.reel a').hidden && !document.querySelector('.reel a').hasAttribute('href')), '화면 너비를 바꾸면 전 장면의 파일을 거둔다');
   await ev(()=>DS.lootCall([{kind:'gear',grade:5,id:'bow.gale'}],{delay:50}));
   await sleep(300);
   A(!await page.$('.lootcall'), '늦게 뜨는 전설 장비가 필름을 가리지 않는다');

@@ -1,6 +1,9 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14110d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>따끄쎄이버</title>
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+@PRELOAD@
+</head><body>
+@FIRST@
 <!-- 글꼴: Galmuri (c) 2019-2025 Lee Minseo (quiple), SIL Open Font License 1.1, https://openfontlicense.org
      원본: https://github.com/quiple/galmuri . 부분 집합으로 고친 판이라 가족 이름을 TB Pixel 로 바꿨다.
      글꼴: Gowun Batang (고운바탕) Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang) · Gowun Dodum (고운돋움) Copyright 2021 The Gowun Dodum Project Authors
@@ -19,13 +22,14 @@
 @font-face{font-family:"TB Pixel 11";font-weight:400;font-style:normal;font-display:block;unicode-range:U+5927;src:url(data:font/woff2;base64,@F:TBHan-Medium@) format("woff2")}
 @font-face{font-family:"TB Pixel 11";font-weight:700;font-style:normal;font-display:block;unicode-range:U+5927;src:url(data:font/woff2;base64,@F:TBHan-Medium@) format("woff2")}
 @font-face{font-family:"TB Pixel 9";font-weight:400;font-style:normal;font-display:block;unicode-range:U+5927;src:url(data:font/woff2;base64,@F:TBHan-Medium@) format("woff2")}</style>
+<script>document.getElementById('firstLight').step(2,'배경과 그림을 불러오는 중')</script>
 <style>
 @CSS@</style>
+<script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-</head><body>
 <script>document.documentElement.classList.add('lookB')</script>
 <div id="app">
   <section id="s-title" class="screen"></section>
@@ -48,5 +52,6 @@
     <div id="selPop" class="spop" hidden role="dialog" aria-label="고른 가문 지휘"><div class="sph"><span id="spCrest"></span><b id="spName"></b><small id="spWho"></small><button id="spX" class="spx" aria-label="닫기">✕</button></div><div id="selSeg" role="group" aria-label="고른 가문"><button id="bAutoU" class="sy"><span class="lb">조작</span><b>자동</b><small>알아서 싸운다</small></button></div><p class="spn">위 초상을 누르면 다른 가문을 고른다</p></div>
   </section>
 </div>
+<script>document.getElementById('firstLight').step(3,'게임을 불러오는 중')</script>
 <script>@JS@</script>
 </body></html>

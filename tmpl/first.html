@@ -1,0 +1,96 @@
+<!-- 첫 장면은 큰 글꼴과 배경보다 먼저 도착해야 한다. 게임의 글꼴, 그림, 외부 파일을 기다리지 않는다. -->
+<style>
+#firstLight{position:fixed;inset:0;z-index:2147483646;background:#07101f;color:#fff1cf;text-align:center;overflow:auto;display:flex;align-items:safe center;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);font:500 15px/1.5 system-ui,sans-serif;word-break:keep-all;box-sizing:border-box;-webkit-text-size-adjust:100%}
+#firstLight .fl-book{width:100%;max-width:580px;position:relative;margin:auto;padding:18px 0}
+#firstLight .fl-name{font:900 clamp(36px,10vw,52px)/1.25 system-ui,sans-serif;letter-spacing:.04em;color:#ffedc4;text-shadow:0 3px #884626,0 0 32px #ec953445}
+#firstLight .fl-era{font-size:13px;letter-spacing:.32em;color:#efc383;display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto 0}
+#firstLight .fl-era:before,#firstLight .fl-era:after{content:"";height:1px;width:45px;background:linear-gradient(90deg,transparent,#f3bc75)}
+#firstLight .fl-era:after{transform:scaleX(-1)}
+#firstLight svg{display:block;width:100%;height:auto;margin:0 auto}
+#firstLight .fl-state{width:min(72%,300px);margin:12px auto 0;color:#e6eefc}
+#firstLight .fl-road{display:flex;gap:5px;margin:0 auto 16px}
+#firstLight i{height:4px;flex:1;border-radius:2px;background:#24364f;overflow:hidden}
+#firstLight i.done{background:#ecb569}
+#firstLight i.now{background:#755234}
+#firstLight i.now:after{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,#ffdc93,transparent);animation:flPass 1.45s ease-in-out infinite}
+#firstLight .fl-lamp{animation:flShine 2.3s ease-in-out alternate infinite}
+#firstLight .fl-wind{animation:flWind 1.2s ease-in-out alternate infinite;transform-origin:63px 69px}
+#firstLight .fl-help{position:absolute;left:0;right:0;top:100%;color:#b5c7df;font-size:13px}
+#firstLight [hidden]{display:none!important}
+#firstLight button{display:block;margin:8px auto 0;min-height:44px;padding:0 20px;background:#172a3c;color:#ffe1a0;border:1px solid #96774c;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
+@keyframes flPass{from{transform:translateX(-90%)}to{transform:translateX(90%)}}
+@keyframes flShine{from{opacity:.35}to{opacity:1}}
+@keyframes flWind{to{transform:skewY(6deg) scaleX(.94)}}
+@media(prefers-reduced-motion:reduce){#firstLight .fl-wind,#firstLight .fl-lamp,#firstLight i.now:after{animation:none}}
+@media(min-width:581px){#firstLight svg{mask-image:linear-gradient(90deg,transparent,black 14%,black 86%,transparent)}}
+@media(max-height:610px){#firstLight .fl-help{position:static;margin-top:12px}}
+@media(orientation:landscape) and (max-height:510px){
+ #firstLight .fl-book{display:grid;grid-template-columns:50% 50%;max-width:900px;align-items:end;row-gap:24px}
+ #firstLight svg{grid-row:1/3;align-self:center;mask-image:linear-gradient(90deg,transparent,black 10%,black 86%,transparent)}
+ #firstLight .fl-name{font-size:clamp(25px,5.4vw,42px)}
+ #firstLight .fl-era{letter-spacing:.15em;gap:8px}
+ #firstLight .fl-state{width:88%;align-self:start;font-size:14px;margin-top:0}
+}
+</style>
+<div id="firstLight">
+ <div class="fl-book">
+  <div><div class="fl-name">따끄쎄이버</div><div class="fl-era">열 가문의 시대</div></div>
+  <svg viewBox="0 0 240 158" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="flSky" x2="0" y2="1"><stop stop-color="#07101f"/><stop offset=".36" stop-color="#234567"/><stop offset=".66" stop-color="#b8756b"/><stop offset=".85" stop-color="#ffb267"/><stop offset="1" stop-color="#ffe8ab"/></linearGradient>
+    <radialGradient id="flSun"><stop stop-color="#fffac2"/><stop offset=".54" stop-color="#ffb568" stop-opacity=".52"/><stop offset="1" stop-color="#ff975c" stop-opacity="0"/></radialGradient>
+    <path id="flFir" d="M0 0l-4 9h2l-5 7h4l-6 8H9l-6-8h4L2 9h2zM-1 23h2v6h-2z"/>
+    <path id="flStar" d="M0-3L.7-.7 3 0 .7.7 0 3-.7.7-3 0-.7-.7Z"/>
+   </defs>
+   <path fill="url(#flSky)" d="M0 0h240v94H0z"/>
+   <circle fill="url(#flSun)" cx="150" cy="73" r="58"/>
+   <circle fill="#fff5c5" cx="150" cy="73" r="19"/>
+   <path fill="#ffd798" d="M18 54h27l4-2h11l3 2h21l-7 1H20zM108 61h18l6-2h8l4 2h14l-11 1h-35zM162 49h26l4-2h9l5 2h22l-10 1h-56zM175 56h15v1h-15zM68 67h24v1H68z"/>
+   <g fill="#ffdf95" class="fl-lamp"><use href="#flStar" x="28" y="37"/><use href="#flStar" x="88" y="22"/><use href="#flStar" x="207" y="26"/></g>
+   <path fill="#becce6" d="M60 20h1v1h-1zM41 16h1v1h-1zM11 26h1v1h-1zM79 33h1v1h-1zM135 19h1v1h-1zM154 36h1v1h-1zM183 30h1v1h-1zM193 18h1v1h-1zM225 39h1v1h-1z"/>
+   <path fill="#434563" d="M0 62l13 3 16-9 8 6 4-1 26 18 11-2 9-6 8 3 12-5 24 13 21-7 13 3 16-12 10 2 22-11 8 3 19-13v53H0z"/>
+   <path fill="#273954" d="M0 63l23 13 19-5 31 13 24-4 20 7 24-5 17 4 35-12 12 1 35-14v43H0z"/>
+   <path fill="#17283e" d="M158 88v-9h5V68h-1l4-7 4 7h-1v5h4V60h-1l5-10 5 10h-1v12h3v-6h-1l4-7 4 7h-1v11h5v8l12 8h-65z"/>
+   <path fill="#932d27" d="M177 52V41l12 2-4 2 4 2-11-1v6z"/>
+   <path fill="#ffd580" d="M165 70h1v3h-1zM176 62h2v4h-2zM176 71h2v3h-2zM187 69h1v2h-1zM185 77h2v2h-2zM171 79h2v3h-2z"/>
+   <path fill="#1b3044" d="M0 80h240v50H0z"/>
+   <path fill="#c88e75" d="M82 88h72l-38 7 37 3 26 9-76 11 45-12-8-5-42-5 34-7z"/>
+   <path fill="#f9cc86" d="M125 90h16l-10 1h-13zM109 95l24 2h-9zM146 102l19 4h-12z"/>
+   <path fill="#102036" d="M0 74l38 12 45 4 28 13-5 15 60-5 74-34v61H0z"/>
+   <g fill="#102036"><use href="#flFir" x="9" y="53"/><use href="#flFir" x="23" y="64"/><use href="#flFir" x="220" y="68"/><use href="#flFir" x="231" y="61"/><use href="#flFir" x="202" y="77"/></g>
+   <path fill="#07101f" d="M0 96l37 9 15-2 12-4h29l8 5 13 2 1 6-6 2 8 8 23 6 27-10 73-20v60H0z"/>
+   <g fill="#07101f"><use href="#flFir" transform="translate(14 65) scale(1.7)"/><use href="#flFir" x="35" y="83"/><use href="#flFir" transform="translate(225 65) scale(2)"/><use href="#flFir" transform="translate(206 81) scale(1.4)"/><use href="#flFir" x="189" y="98"/></g>
+   <path fill="#e4904a" d="M53 103l12-5h29l7 5 14 3-16-1-9-5H66z"/>
+   <path fill="#090f1d" d="M62 102V48l1-4 1 4v54z"/>
+   <g class="fl-wind"><path fill="#a72535" d="M63 49c-11-5-15 6-30 1l7 9-8 5c13 4 20-6 31-2z"/><path fill="#f55a45" d="M63 49c-11-5-15 6-30 1l3 3c13 3 17-6 27-2z"/><path fill="#ffd58b" d="M53 51l4 4-4 5-4-4z"/></g>
+   <path fill="#0c1624" d="M75 100l4-15-3-2v-7l3-3h6l3 3v6l-2 2 5 7-2 1 5 9h-5l-6-7-2 7z"/>
+   <path fill="#ffcb77" d="M78 74l2-2h5l4 4v4h-2v-4l-3-2zM87 84l5 6-1 1-5-6zM92 92l11 5-2 1-10-5z"/>
+   <path fill="#c33532" d="M77 82h10v3l-9 2-2 10-11 1 8-8z"/>
+   <path fill="#ff774a" d="M76 83l9-1-2 2-8 2-6 8z"/>
+   <path fill="#e9ae65" class="fl-lamp" d="M45 94h1v1h-1zM54 84h1v2h-1zM119 113h1v1h-1zM178 106h1v2h-1zM194 115h2v1h-2zM27 117h1v1h-1zM69 109h1v1h-1z"/>
+  </svg>
+  <div class="fl-state">
+   <div class="fl-road" aria-hidden="true"><i class="now"></i><i></i><i></i><i></i></div>
+   <div role="status" aria-live="polite">게임을 불러오는 중</div>
+   <div class="fl-help" hidden>평소보다 오래 걸리고 있어요.<button type="button">다시 불러오기</button></div>
+   <noscript>게임을 열려면 자바스크립트를 켜 주세요.</noscript>
+  </div>
+ </div>
+</div>
+<script>
+(function (el) {
+  var bars=el.querySelectorAll('i'), help=el.querySelector('.fl-help'), timer;
+  el.began=performance.now();
+  el.querySelector('button').onclick=function(){ location.reload(); };
+  // 파일을 실제로 읽은 곳만 표시한다. 기다리게 하려고 시간을 더하지 않는다.
+  el.step=function(n,msg){
+    clearTimeout(timer);
+    if(!n){ el.remove(); return; }
+    help.hidden=true;
+    for(var i=0;i<bars.length;i++) bars[i].className=i+1<n?'done':i+1===n?'now':'';
+    el.querySelector('[role=status]').textContent=msg;
+    timer=setTimeout(function(){help.hidden=false;},12000);
+  };
+  el.step(1,'글꼴을 불러오는 중');
+})(document.getElementById('firstLight'));
+</script>

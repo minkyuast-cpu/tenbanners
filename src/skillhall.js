@@ -29,7 +29,7 @@ function skills(cls) {
   });
   return out;
 }
-function sample(cls, hero, sid) {
+function sample(cls, hero, sid, tactics) {
   var sk = DS.SKILLS[sid], self = sk.tg === 'self', line = sk.tg === 'dir';
   var x = self || sk.tg === 'multi' ? 5 : 3, y = 4;
   var tx = x + (self ? 0 : line ? 1 : sk.rng ? Math.max(sk.rng[0],Math.min(3,sk.rng[1])) : 1);
@@ -48,6 +48,15 @@ function sample(cls, hero, sid) {
   var caster = actor(0,cls,x,y), ally = actor(1,'pike',x-1,y-1), friend = actor(2,'mon',x-1,y+1);
   ally.hp = Math.ceil(ally.mhp*.32); friend.hp = Math.ceil(friend.mhp*.56);
   var ring = line ? [[0,0],[1,0],[2,0],[3,0],[4,0]] : self ? [[1,0],[0,1],[0,-1],[2,0],[-2,0]] : [[0,0],[1,-1],[0,1],[2,0],[1,1]];
+  // 전법과 직선을 같은 위인으로 번갈아 본다. 실제 전투에서 쓰는 판단을 그대로 거친다.
+  var ride = tactics && sk.ride;
+  if (ride==='save') {
+    sim.moveTo(ally,x+2,y);
+    ring=[[2,0],[3,0],[4,0]];
+  } else if (ride==='turn') ring=[[1,0],[1,-1],[1,-2]];
+  else if (ride==='net') ring=[[1,0],[1,1],[1,-1],[2,0]];
+  else if (ride==='split') ring=[[0,0],[1,1],[1,-1],[2,0]];
+  else if (sk.ride==='bait' && !ride) ring=[[2,0],[3,0],[4,0]];
   var enemies = ring.map(function (p,i) {
     var m = DS.enemySpec(i%2 ? 'gobArcher' : 'goblin',50,{x:tx+p[0],y:y+p[1]});
     m.hp = m.mhp *= 8;
@@ -55,6 +64,7 @@ function sample(cls, hero, sid) {
   });
   sim.heroId = sim.leader = caster.id; sim.combat = true;
   sim.units.forEach(function (u) { u.busy = 1e6; u.gauge = 75; u.aggro = u.side === 'enemy'; });
+  if (ride==='save') ally.idle=true;
   caster.mp = caster.mmp = 999; caster.gauge = caster.uc = 100; if (sk.ult) caster.ult = sid;
   var target = sk.tg === 'enemy' ? enemies[0] : sk.tg === 'ally' ? ally : line || sk.tg === 'tile' ? {x:tx,y:y} : null;
   return {sim:sim, rows:rows, cast:function () {
@@ -132,7 +142,7 @@ DS.skillHall = function (id) {
   var U = DS.ui, esc = U.esc, w = DS.wiOk(id) ? DS.WI[id] : DS.WI.seongdol;
   var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = false, cls = 'inf', sel = 0;
   var ov = active = U.overlay('<div class="skill-room"></div>','skill-hall'), box = ov.querySelector('.skill-room');
-  var frame, view, slow = false, stopped = false, watcher, refresh;
+  var tactics = true, frame, view, slow = false, stopped = false, watcher, refresh;
   // 멈춘 화면에서도 기기를 돌리면 같은 시각의 장면을 새 해상도로 그린다.
   function watch(v,cv,redraw) {
     if (!window.ResizeObserver) return;
@@ -154,7 +164,7 @@ DS.skillHall = function (id) {
   function show(sid) {
     stop();
     var hero = side === 3 ? null : w, k = hero ? w.cls : cls === 'persona' ? 'inf' : cls;
-    var r = sample(k,hero,sid), canvas = box.querySelector('canvas.sr-cv'), word = box.querySelector('.sr-quote');
+    var r = sample(k,hero,sid,tactics), canvas = box.querySelector('canvas.sr-cv'), word = box.querySelector('.sr-quote');
     var bar = box.querySelector('.sr-track i'), pause = box.querySelector('.sr-hold'), held = false;
     // 미리보기만 멈춘다. 본편과 결투의 시계는 건드리지 않는다.
     pause.onclick = function () {
@@ -181,8 +191,17 @@ DS.skillHall = function (id) {
       if (v.W !== canvas.clientWidth || v.H !== canvas.clientHeight) v.resize();
       v.k0 = v.kb = v.k = v.W/176;
       v.cam.x = 0; v.cam.y = (144 - v.H/v.k)/2;
-      v.frame(dt,r.sim.drain());
+      var events=r.sim.drain();
+      events.forEach(function(e){
+        if (e.t==='ride') {
+          var m=DS.rideBook[e.kind];
+          word.textContent=m.name+' · '+m.cue;
+          box.dataset.ride=e.kind;
+        }
+      });
+      v.frame(dt,events);
     }
+    delete box.dataset.ride;
     if (pair) word.textContent = pair[0];
     else word.textContent = hero ? hero.q : DS.SKILLS[sid].name;
     function tick(now) {
@@ -194,7 +213,7 @@ DS.skillHall = function (id) {
         if (!fired && r.sim.t >= .4) { r.cast(); fired = true; }
         paint(dt);
         bar.style.transform = 'scaleX('+Math.min(1,r.sim.t/5.5)+')';
-        if (pair && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
+        if (pair && !box.dataset.ride && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
       }
       if (r.sim.t < 5.5) frame = requestAnimationFrame(tick);
       else { stopped = true; pause.dataset.mode = 'again'; pause.setAttribute('aria-label','다시 보기'); }
@@ -347,6 +366,11 @@ DS.skillHall = function (id) {
     h += '<div class="sr-line"><b>'+esc(army ? sk.name : w.n+' · '+sk.name)+'</b>'+(army ? '<small>'+(sel+1)+' / '+list.length+'</small>' : btn('awake',0,aw?'기본 보기':'각성 보기',aw))+'</div>';
     h += '<div class="sr-field"><canvas class="sr-cv px"></canvas><button class="sr-hold"></button><div class="sr-track"><i></i></div><p class="sr-quote"></p></div>';
     h += '<div class="sr-keys">'+btn('slow',0,'느리게',slow)+btn('play',0,'다시 보기',false)+btn('next',0,army?'다음 기술':side===4?'목록':'다음 영웅',false)+'</div>';
+    if (sk.ride) {
+      var m = DS.rideBook[sk.ride];
+      h += '<div class="sr-ride"><div>'+btn('form',1,m.name,tactics)+btn('form',0,'직선 돌진',!tactics)+'</div><p>'+
+        (tactics ? esc(m.text) : '전법을 쓸 자리가 없으면 원래대로 곧게 달려요.')+'</p><small>배치를 바꿔 보세요. 전장에선 자동으로 고르고 결투에선 직선으로 달려요.</small></div>';
+    }
     if (side < 3) {
       if (opponent === w.id) opponent = w.id === 'muyeong' ? 'seongdol' : 'muyeong';
       h += '<div class="sr-vs"><span class="sr-rival">'+face(DS.WI[opponent],true)+'</span><select data-sel="rival" aria-label="상대 영웅">'+DS.WI_DAWN_IDS.filter(function (k) { return k!==w.id; }).map(function (k) {
@@ -383,6 +407,7 @@ DS.skillHall = function (id) {
     }
     if (key === 'close' || key === 'next' && side === 4) { ov.close(); return; }
     if (key === 'play') { show(box.dataset.skill); return; }
+    if (key === 'form') tactics = i==='1';
     if (key === 'group') {
       side = +i; aw = false;
       if (side !== 3) w = DS.WI[DS.WI_DAWN_IDS.filter(function (k) { return DS.WI[k].era.set[0] === groups[side]; })[0]];

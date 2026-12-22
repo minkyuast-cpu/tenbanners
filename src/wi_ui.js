@@ -91,9 +91,15 @@ function canShow(r) {
   return r.st !== 'none' || DS.WI_DAWN_IDS.indexOf(r.w.id) >= 0 || DS.WI_PARODY_IDS.indexOf(r.w.id) >= 0;
 }
 function compact(t) { return t.toLowerCase().replace(/\s+/g, ''); }
+function ridingOf(w) {
+  var k = DS.SKILLS[DS.wiUlt(w.id,false)].ride;
+  return k && DS.rideBook[k];
+}
 function searchKey(r) {
   var w = r.w, sk = w.sk;
   var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
+  var ride = ridingOf(w);
+  if (ride) words.push('기병 전법 ' + ride.name);
   if (canShow(r)) words.push(w.n, w.t, w.at);
   var key = words.map(compact).join('|');
   // 각성한 기술 이름에 본명이 들어 있는 때도 있다.
@@ -110,7 +116,8 @@ function detailHtml(r, s) {
     '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
   h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
-  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) + '</div>';
+  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
+    (S.ride ? '<p class="wi-ride"><b>기병 전법 · '+esc(DS.rideBook[S.ride].name)+'</b>'+esc(DS.rideBook[S.ride].text)+'</p>' : '') + '</div>';
   h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b><p>' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
   if (met) h += '<div class="wian"><small>이야기</small>' + [0, 1, 2].map(function (i) { return '<p>' + esc(DS.wiAnec(w, s, i)) + '</p>'; }).join('') + '</div>';
   if (r.st === 'dead') h += '<div class="wiend"><small>마지막 말</small><p>「' + esc(w.lw) + '」</p><small>묘비</small><p>' + esc(w.ep) + '</p>' + (r.at ? '<small>쓰러진 곳</small><p>' + esc(r.at) + '</p>' : '') + '</div>';
@@ -124,8 +131,14 @@ function pairHtml(a, b) {
   var h = '<div class="wipair"><div class="wipairhead">' + cells(function (r) {
     return '<span class="wipor">' + lookOf(r.w, r.aw, 2) + '</span><b>' + esc(canShow(r) ? r.w.n : '???') + '</b><small>' + esc(CLSN(r.w.cls) + ' · ' + (r.st === 'none' ? '만나기 전' : stTxt(r))) + '</small>';
   }) + '</div>';
-  ['필살기', '각성', '약점', '특색'].forEach(function (label, i) {
+  var labels = ['필살기', '각성', '약점', '특색'];
+  if (pair.some(function (r) { return ridingOf(r.w); })) labels.push('기병 전법');
+  labels.forEach(function (label, i) {
     h += '<h5>' + label + '</h5>' + cells(function (r) {
+      if (label === '기병 전법') {
+        var ride = ridingOf(r.w);
+        return ride ? '<b>' + esc(ride.name) + '</b><p>' + esc(ride.text) + '</p>' : '없음';
+      }
       var sk = i === 0 ? r.w.sk : r.w.sk.aw;
       return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
     });
@@ -153,7 +166,7 @@ DS.wiDexOpen = function (at) {
   });
   var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + ' · 위인까지 ' + DS.wiPityLeft(s) + '번</small></header>';
   var h = '<div class="wilist"><div class="wifind">' +
-    '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술 찾기" placeholder="이름 · 초성 · 기술"><button data-wireset>지우기</button></div>' +
+    '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 전법 찾기" placeholder="이름 · 초성 · 기술 · 전법"><button data-wireset>지우기</button></div>' +
     '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
     '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +

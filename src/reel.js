@@ -396,7 +396,7 @@ function open(r) {
     '<div class="rl-foot"><button data-rgif>선택한 장면 저장 · GIF</button><a hidden download>GIF 받기</a><small role="status">지도에서도 볼 수 있어요. 게임을 다시 열면 사라져요.</small></div>', 'reel');
   var $=function(s){return o.querySelector(s);}, cv=$('canvas'), g=cv.getContext('2d'), slider=$('input'), pb=$('[data-rplay]');
   var clockEl=$('.rl-clock'), live=$('.rl-live'), chapters=o.querySelectorAll('[data-shot]'), exportBtn=$('[data-rgif]'), note=$('[role="status"]'), linkEl=$('a');
-  var reduced=!!(DS.calmFx && DS.calmFx());
+  var reduced=!!(DS.calmFx && DS.calmFx()), gif=null, preview=null;
   function paint() {
     var t=clamp(time,r.start,r.end), key=index<0?null:shots[index].e;
     g.setTransform(2,0,0,2,0,0);
@@ -449,14 +449,37 @@ function open(r) {
   cv.onclick=toggle;
   $('[data-rfirst]').onclick=function(){ mark(-1); time=r.start; paint(); play(true); };
   $('[data-speed]').onclick=function(){ speed=speed===1?0.5:speed===0.5?2:1; this.textContent=speed+'×'; };
-  $('[data-rzoom]').onclick=function(){ wide=!wide; this.textContent=wide?'가까이':'넓게'; paint(); };
+  $('[data-rzoom]').onclick=function(){ wide=!wide; if(href) mark(index); this.textContent=wide?'가까이':'넓게'; paint(); };
   slider.onpointerdown=function(){ play(false); };
   slider.oninput=function(){ play(false); if(index>=0 || href) mark(-1); time=mix(r.start,r.end,+this.value/1000); paint(); };
   o.addEventListener('click',function(e) {
     var b=e.target.closest('[data-shot]');
     if(b) choose(+b.dataset.shot,!reduced);
   });
+  // 창 안에서 다운로드를 막는 곳도 있다. 같은 파일을 그림으로 열어 길게 누르거나 직접 공유할 수 있게 한다.
+  function showGif() {
+    if(!gif || preview) return;
+    var copy=preview=U.overlay('<img alt="전장의 필름 · 움직이는 전투 장면"><div><small role="status">그림을 길게 누르면 기기에 따라 저장할 수 있어요.</small>' +
+      '<button hidden data-rshare>공유</button><button data-close>필름으로</button></div>', 'rl-copy');
+    var img=copy.querySelector('img'), share=copy.querySelector('[data-rshare]'), msg=copy.querySelector('small');
+    img.onerror=function(){ msg.textContent='그림을 열지 못했어요. 필름으로 돌아가 GIF 받기를 눌러 보세요.'; };
+    img.src=href;
+    try {
+      var file=new File([gif],linkEl.download,{type:'image/gif'}), data={files:[file]};
+      if(navigator.share && navigator.canShare && navigator.canShare(data)) {
+        share.hidden=false;
+        share.onclick=function(){
+          function blocked(e){ if(e.name!=='AbortError') msg.textContent='여기서는 공유할 수 없어요. 그림을 길게 눌러 보세요.'; }
+          try { navigator.share(data).catch(blocked); } catch(e) { blocked(e); }
+        };
+      }
+    } catch(e) {}
+    copy.onclose=function(){ preview=null; if(on && href) exportBtn.focus({preventScroll:true}); };
+    copy.querySelector('[data-close]').focus({preventScroll:true});
+  }
   function release() {
+    if(preview) preview.close();
+    gif=null;
     if(href) URL.revokeObjectURL(href);
     href=''; linkEl.hidden=true; linkEl.removeAttribute('href');
   }
@@ -466,6 +489,7 @@ function open(r) {
   }
   exportBtn.onclick=function(){
     if(making) return;
+    if(href) { showGif(); return; }
     play(false); release(); exporting(true);
     var shot=index<0?{custom:true,title:'내가 고른 순간',e:{t:clamp(time,r.start,r.end)}}:shots[index];
     note.textContent='이름과 전투 장면만 이 기기에서 그림으로 만들어요.';
@@ -480,10 +504,12 @@ function open(r) {
       },function(blob){
         if(!on) return;
         if(!blob) return fail();
-        exporting(false); exportBtn.textContent='장면 저장 · GIF';
-        href=URL.createObjectURL(blob); linkEl.href=href; linkEl.download='따끄쎄이버-'+r.sc+'-'+Math.round(shot.e.t*10)+'.gif';
-        linkEl.hidden=false; note.textContent=shot.title+' · 다운로드가 안 되면 GIF 받기를 누르세요.';
-        linkEl.click();
+        try { href=URL.createObjectURL(blob); } catch(e) { fail(); return; }
+        gif=blob; exporting(false); exportBtn.textContent='GIF 보기';
+        linkEl.href=href; linkEl.download='따끄쎄이버-'+r.sc+'-'+Math.round(shot.e.t*10)+'.gif';
+        linkEl.hidden=false; note.textContent=shot.title+' · 저장이 안 되면 GIF 보기를 누르세요.';
+        if(window.self!==window.top) showGif();
+        else linkEl.click();
       });
     } catch(x) { fail(); }
   };

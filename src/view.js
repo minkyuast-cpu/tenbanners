@@ -770,6 +770,22 @@ V.handle1 = function (e, sim) {
           var SN = DS.SKILLS && DS.SKILLS[e.sk]; if (SN && SN.name) self.float(ux, uy, SN.name, '#fff3c4', { dy: -14, life: 1, call: true });
         }
         break;
+      case 'ride':
+        if (on) {
+          var rc = e.kind==='save' ? '#84f5da' : e.kind==='bait' ? '#ffab8b' : '#ffdf85';
+          self.float(ux, uy, DS.rideBook[e.kind].name, rc, {dy:-18, delay:.32, life:1.3});
+          e.tiles.forEach(function(t) {
+            self.rings.push({x:t[0],y:t[1],t:0,dur:.52,c:rc,r:7});
+          });
+          if (e.from[0]!==e.to[0] || e.from[1]!==e.to[1]) {
+            var a=e.from;
+            (e.kind==='turn' ? e.tiles.slice(0,e.tiles.findIndex(function(t){ return t[0]===e.to[0] && t[1]===e.to[1]; })+1) : [e.to]).forEach(function(b){
+              self.lines.push({x0:a[0]*16+8,y0:a[1]*16+8,x1:b[0]*16+8,y1:b[1]*16+8,c:rc,life:.62,t:0,w:2});
+              a=b;
+            });
+          }
+        }
+        break;
       case 'say': if (on) self.float(ux, uy, e.text, u.side === 'ally' ? '#fff3c4' : '#ffb0bc', { dy: -8, life: 1.1 }); break;
       case 'aura': if (v && on && (e.r || 2) < 2) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.4, c: '#9ef08a', r: 14 }); break; }      // 곁 1칸: 작은 고리만 (연환권마다 소리를 내지 않는다)
         if (v && on) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.55, c: '#9ef08a', r: (e.r || 2) * 15 }); self.rings.push({ x: v.x, y: v.y, t: -0.12, dur: 0.5, c: '#fff6d0', r: (e.r || 2) * 10 }); self.burst(v.x, v.y, ['#9ef08a', '#fff6d0'], 6, { up: 22, grav: -20, spd: 12, life: 0.7, spread: 20 }); self.sfx('heal'); } break;      // 2.2.5 기공: 둘레가 낫는다

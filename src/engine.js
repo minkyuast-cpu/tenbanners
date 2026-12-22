@@ -772,7 +772,7 @@ P.rectArea = function (u, area, r0) {
   }
   return out;
 };
-P.areaTiles = function (u, S, tx, ty) {
+P.areaTiles = function (u, S, tx, ty, ride) {
   var out = [], i, self = this;
   if (S.tg === 'dir' && isBig(u)) {      // 2.3.0 큰 몸의 곧은 길: 몸 폭만큼 넓은 띠 (cone 이면 나아갈수록 넓어진다), 몸의 변에서 시작
     var W = u.fw || 1, H = u.fh || 1, ddx = tx - nearT(u, tx, ty).x, ddy = ty - nearT(u, tx, ty).y, bx = 0, by = 0;
@@ -792,7 +792,7 @@ P.areaTiles = function (u, S, tx, ty) {
       if (!this.inb(u.x + sx * i, u.y + sy * i)) break; out.push([u.x + sx * i, u.y + sy * i]);
       if (S.fan) for (var fw = 1; fw <= Math.min(2, Math.floor(i / 2)); fw++) [-fw, fw].forEach(function (o) { var fx = u.x + sx * i + (sx ? 0 : o), fy = u.y + sy * i + (sy ? 0 : o); if (self.inb(fx, fy)) out.push([fx, fy]); });      // 2.28.0 fan: 나아갈수록 넓어지는 부채꼴 (두 칸마다 한 칸씩, 양쪽 2칸까지)
     }
-    return out;
+    return S.ride ? DS.rideTiles(this, u, S, out, ride) : out;
   }
   if (S.tg === 'row') { for (i = 0; i < this.w; i++) out.push([i, ty]); return out; }
   if (S.tg === 'self' && isBig(u) && S.area && S.area !== 'all' && S.area !== 'single') return this.rectArea(u, S.area, S.r0);
@@ -867,7 +867,10 @@ P.cast = function (u, id, tgt, free) {
     });
     if (p) { this.moveTo(u, p[0], p[1]); this.emit({ t: 'leap', id: u.id, x: u.x, y: u.y }); }
     var lt0 = nearT(tgt, u.x, u.y); tiles = [[lt0.x, lt0.y]];
-  } else tiles = this.areaTiles(u, S, tx, ty);
+  } else {
+    var ride = S.ride ? {} : null;
+    tiles = this.areaTiles(u, S, tx, ty, ride);
+  }
   this.say(u, S.name);
   if (S.bult && u.side === 'enemy') this.emit({ t: 'bossUlt', id: u.id, sk: id });      // 2.3.0: 큰 보스의 비기 — 화면이 보스 컷인을 띄운다
   if (S.cast) {
@@ -879,9 +882,10 @@ P.cast = function (u, id, tgt, free) {
   }
   if (S.beats || S.fall) return this.seqStart(u, id, tiles, tgt && tgt.id ? tgt : null, [tx, ty]);      // 여러 박자 · 예고 낙하: 지금은 걸어만 두고 박자마다 푼다
   this._at = [tx, ty];
-  this.resolve(u, id, tiles, tgt && tgt.id ? tgt : null);
+  this.resolve(u, id, tiles, tgt && tgt.id ? tgt : null, ride && ride.kind === 'split' ? { split: ride, last: true } : undefined);
   this._at = null;
-  if (S.dash && tiles && !u.dead) this.dashTo(u, tiles);      // 2.2.6 돌파 (기병): 길 위를 치고 그 끝까지 달려 나간다
+  if (ride && ride.kind && !u.dead) DS.rideFinish(this, u, ride, tiles);
+  else if (S.dash && tiles && !u.dead) this.dashTo(u, tiles);      // 2.2.6 돌파 (기병): 길 위를 치고 그 끝까지 달려 나간다
   if (S.back && !u.dead && !this.result) this.hopBack(u, S.back, tgt && tgt.id ? tgt : null);      // 2.2.6 치고 빠지기 (비병 · 궁병)
   u.busy = 0.55;
   return true;
@@ -950,13 +954,13 @@ DS.aiDirty = dirty;
 // 보호막 · 기 전하기 · 생기 나눔의 양: 쓰는 이의 공격 또는 마공 × m (우리 편 보통 기술이면 치유 배율 — 보호막은 그 두 배를 쓴다: 막고 나면 사라진다)
 P.shdAmt = function (u, e, S, pw) { var base = e.stat === 'atk' ? u.atk : u.mag; return Math.round(base * e.m * (pw || 1) + 10); };
 // o (여러 박자): { b: 박자 번호 — 그 박자의 효과(e.b, 없으면 0)만 · last: 마지막 박자 · vs: 미리 고른 대상 · eff: 기술 표 대신 쓸 효과 목록(자리의 맥박) · to: 자리가 겨누는 편 }
-//   o 가 있으면 'skill' 사건은 내지 않는다 (걸 때 seqStart 가 한 번 냈다 · 자리의 맥박은 'zoneTick')
+//   한 번에 맞히는 기병의 좌우 밀기(o.split)를 빼고 o 가 있으면 'skill' 사건은 내지 않는다 (걸 때 seqStart 가 한 번 냈다 · 자리의 맥박은 'zoneTick')
 P.resolve = function (u, id, tiles, unitTgt, o) {
   var S = SK[id], self = this, vs, pw = S.ult ? (u.ultP || 1) : 1, EF = o && o.eff ? o.eff : S.eff, bi = o && o.b != null ? o.b : -1;      // r32: 필살기의 세기 (별·등급)
   if (o && o.vs) vs = o.vs;
   else if ((S.tg === 'enemy' || S.tg === 'ally') && unitTgt) vs = unitTgt.dead ? [] : [unitTgt];
   else vs = this.victims(u, S, tiles);
-  if (!o) this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y] });
+  if (!o || o.split) this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y] });
   var hk0 = u.side === 'ally' && !S.ult && !S.item ? DS.BAL.healAlly : 1, hup = u.fx && u.fx.healUp ? 1 + u.fx.healUp : 1, by = u.side === 'ally' ? u.id : null, ctr0 = vs[0] || null;
   // 2.2.6 to: 그 덧효과만 다른 무리에게 — 'self' 쓰는 이 · 'ally' / 'foe' 쓰는 이(at: 'tgt' 면 첫 대상) 둘레 r 칸
   function grp(e) {
@@ -1053,7 +1057,11 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (v.dead || v.side === u.side) return;
         if (v.role === 'boss' || isBig(v)) { self.emit({ t: 'resist', id: v.id, k: 'knock' }); return; }      // 2.3.0: 큰 몸은 밀리지 않는다 · 2.14.0: 밀리지 않았다고 알린다
         var dx = 0, dy = 0, un = nearT(u, v.x, v.y), kx = 0;
-        if (e.dir === 'down') dy = 1;
+        if (o && o.split) {      // 길 가운데는 가까운 빈 쪽으로, 양옆은 바깥으로 밀어 길을 낸다
+          if (o.split.dx) dy = v.y >= u.y ? 1 : -1; else dx = v.x >= u.x ? 1 : -1;
+          kx = (o.split.dx ? v.y === u.y : v.x === u.x) ? 1 : 0;
+        }
+        else if (e.dir === 'down') dy = 1;
         else if (e.dir === 'side' && self._dashD) {      // 2.3.0 돌진: 길에서 옆으로 비켜나게 (길이 가로면 위아래, 세로면 좌우 — 쓰는 이 몸의 가운데에서 먼 쪽)
           var cx2 = u.x + ((u.fw || 1) - 1) / 2, cy2 = u.y + ((u.fh || 1) - 1) / 2;
           if (self._dashD[0]) dy = v.y >= cy2 ? 1 : -1; else dx = v.x >= cx2 ? 1 : -1;

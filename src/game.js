@@ -1666,6 +1666,10 @@ function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까
   if (S.tg === 'self' || S.tg === 'multi') return {};
   if (S.tg === 'ally') { var al = G.sim.units.filter(function (v) { return !v.dead && v.side === u.side && v.role === 'cmd'; }).sort(function (a, b) { return a.hp / a.mhp - b.hp / b.mhp; })[0]; return { tid: (al || u).id }; }
   if (!foes.length) return null;
+  if (S.ride && !u.arena) {
+    var ride = DS.rideTarget(G.sim, u, S);
+    return ride ? {x:ride.x, y:ride.y} : null;
+  }
   var boss = foes.filter(function (v) { return v.role === 'boss'; }).sort(function (a, b) { return d(a) - d(b); })[0], f = boss && d(boss) <= 12 ? boss : foes.sort(function (a, b) { return d(a) - d(b); })[0];
   if (S.tg === 'enemy') return { tid: f.id };
   var fn = DS.fpNear ? DS.fpNear(f, u.x, u.y) : f;
@@ -1727,6 +1731,14 @@ function heroU() { var sim = G.sim, sv = G.save; return sim && sv ? sim.byId['c'
 function updateUlt(e, me) {
   var uc = Math.floor(me.uc || 0), full = uc >= 100;
   if (uc !== e.p) { e.p = uc; e.b.style.setProperty('--p', uc + '%'); if (e.pc) e.pc.textContent = full ? '' : uc + '%'; }
+  // 게이지가 가득 차면 지금 쓸 수 있는 전법을 단추에서 바로 보여 준다.
+  if (e.S && e.S.ride && (full || e.rideLabel)) {
+    var target = full && DS.rideTarget(G.sim, me, e.S), kind = target && target.kind;
+    var label = e.b.querySelector('.ulab');
+    if (e.baseLabel == null) e.baseLabel = label.textContent;
+    var name = kind ? DS.rideBook[kind].name : '';
+    if (e.rideLabel !== name) { e.rideLabel = name; label.textContent = name || e.baseLabel; }
+  }
   var was = e.b.classList.contains('full'); e.b.classList.toggle('full', full);
   if (!was && full && e.rdy && G.sim.combat) { e.b.classList.remove('ping'); void e.b.offsetWidth; e.b.classList.add('ping'); A('ultReady'); }
   e.rdy = true;
