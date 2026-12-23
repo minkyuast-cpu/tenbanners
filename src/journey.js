@@ -258,12 +258,25 @@ DS.journeyLink = function (s) {
   if (!DS.journeyAvailable(s)) return book;
   return '<div class="jr-links"><button class="jr-open" data-journey>' + U.svg('star', 17) + '<b>' + (DS.egActive(s) ? s.eg.gen + '대 길잡이' : '도전 찾기') + '</b></button>' + book + '</div>';
 };
+// 이번 대의 짧은 맺음만 곧장 다시 본다. 본편의 긴 다시 보기는 그대로 둔다.
+function nightPage(s,id) {
+  if (!s.eg || !s.eg.c || !DS.egOn(s)) return null;
+  if (!s.eg.c[id] && !(id===29 && s.seen && s.seen['gen'+s.eg.gen+'_29'])) return null;
+  return DS.nightClass(s,id);
+}
+function nightShelf(s) {
+  var buttons = [3,13,24,29].map(function(id){
+    var scene=nightPage(s,id);
+    return scene ? '<button data-night="'+id+'"><small>'+id+'화</small> '+esc(scene.title)+' ›</button>' : '';
+  }).join('');
+  return buttons ? '<section class="jr-meals nc-pages"><h4>밤 학교 <b>'+s.eg.gen+'대째</b></h4><div class="jr-pages">'+buttons+'</div></section>' : '';
+}
 // 이미 지나간 장면만 읽는다. 같은 이야기라도 가주와 선택은 지금 저장을 따른다.
 // 전투, 보상, 선택 처리와 엔딩 기록은 거치지 않는다.
 DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
-  var n = progress(s), rows = n ? mealShelf(s, n, false) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '여섯 분의 끝'];
+  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '여섯 분의 끝'];
   rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
     var start = i * 10 + 1;
@@ -289,6 +302,15 @@ DS.storybook = function () {
     var b = e.target.closest('button');
     if (!b || !o.isConnected || s !== G.save) return;
     var d = b.dataset;
+    if (d.night) {
+      var page=nightPage(s,+d.night);
+      if (page) {
+        U.A('tap');
+        U.story(page.lines, null, DS.scn(+d.night).name, {shot:{id:+d.night,after:+d.night!==29},
+          night:page.pick ? DS.nightShot(s,+d.night,page.pick) : null});
+      }
+      return;
+    }
     if (d.runDrama != null) { U.A('tap'); DS.runDrama(s, o); return; }
     if (d.meal) { readMeal(s, d.meal); return; }
     if (d.act != null) {

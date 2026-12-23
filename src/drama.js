@@ -235,6 +235,7 @@ function cuts(lines,id,after){
 }
 DS.dramaStage = function(lines,who,opt) {
   var shot=opt&&opt.shot;
+  if(!shot&&lines.some(function(l){return l && l.night && l.night.n===29;}))shot={id:29};
   if(!shot&&who==='엔딩')shot={id:31};
   if(!shot&&who){
     var sc=DS.SCENARIOS.find(function(s){return s.name===who;});
@@ -260,12 +261,19 @@ DS.dramaStage = function(lines,who,opt) {
       o.classList.toggle('dr-still',!!still);
       var imprint=(id===17 || id===18) && DS.watchPicture ? DS.watchPicture(id,DS.storyText(l).t) : null;
       if (imprint!=null) key='palm/'+id+'/'+imprint;
+      var night=l && l.night || opt && opt.night;
+      if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
-        view.innerHTML=picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
+        bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) :
+          picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
         view.dataset.cut=key; last=key;
       }
       bar.style.width=(100*(i+1)/plan.length)+'%';
-      if(!back&&!still&&cut.fx) U.A(cut.fx);
+      if(!back&&!still){
+        var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;
+        if(fx) U.A(fx);
+      }
     }};
 };
 })();
