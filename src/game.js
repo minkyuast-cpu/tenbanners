@@ -1029,6 +1029,7 @@ function onWin() {
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
   if (!DS.battleLoss(G)) { DS.homeWin(sv,out); barkAny('win', true); }
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
+  if (G.sim && G.sim.thirdLast && !DS.battleLoss(G)) out.thirdLast=G.sim.thirdLast;
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
   if (!DS.battleLoss(G)) DS.watchWin(G.sim,sv,out);
   DS.mealWin(G, out);
@@ -1183,7 +1184,8 @@ function startAim(id, who) {      // r36: who = 쓰는 이 (맹주의 필살기�
   if (S.tg === 'ally') $('#chips').classList.add('pick');      // 초상을 눌러도 된다는 표시
   G.view.aim = { range: rangeTiles(me, S), area: [] };
   var b = $(S.give ? '#acts .act[data-it="' + id + '"]' : S.item ? '#acts .act[data-it="' + id.slice(2) + '"]' : '#acts .act[data-sk="' + id + '"]'); if (b) b.classList.add('on');
-  if (DS.windSkill(me, S)) setInfo('두 번 터치 · 끌어 쏘기');
+  if (DS.thirdDir(me,S)) setInfo('방향을 누르거나 끌어 쏘기');
+  else if (DS.windSkill(me, S)) setInfo('두 번 터치 · 끌어 쏘기');
   else setInfo(S.name + ': ' + (S.give ? (S.cmdOnly ? '사용할 가문을 누른다' : '사용할 아군을 누른다') + ', 한 번 더 누르면 자신' :
     ({ enemy: '적을 누른다', ally: '아군이나 위쪽 초상을 누른다', tile: '칸을 누르고, 한 번 더 눌러 사용', dir: '방향을 누른다' }[S.tg] || '')));
   A('tap');
@@ -1226,7 +1228,14 @@ function windPoint(t) {
 }
 function windPreview() {
   var a = G.aim, s = G.sim, q = G.view.aim, u = s.byId[G.sel], S = SK[a.id];
-  if (!q || !DS.windSkill(u, S)) return null;
+  if (!q) return null;
+  if (DS.thirdDir(u,S)) {
+    var path=DS.thirdAim(s,u,S,a.pt);
+    q.range=rangeTiles(u,S); q.wind=path; q.area=path ? path.tiles : [];
+    setInfo(path && path.ids.length ? path.ids.length+'명 · 놓기' : '적이 있는 방향으로');
+    return path;
+  }
+  if (!DS.windSkill(u, S)) return null;
   q.range = rangeTiles(u, S);
   var shot = a.pt && (a.lock ? DS.windPlan(s, u, S, s.byId[a.lock]) : DS.windGround(s, u, S, a.pt));
   // 끌어 놓는 사이 적과 카메라가 한 칸 지나갈 수 있다. 원래라면 못 쏘는 칸에서만
@@ -1268,10 +1277,11 @@ function windFire(drag) {
 }
 // 기술에서 전장으로 곧장 끌 때만 한 동작으로 쏜다. 가로 밀기, 길게 읽기, 짧게 누르기는 그대로.
 function bindWind(b, id, S, me, stopRead) {
-  if (!DS.windSkill(me, S)) return;
+  var dir=DS.thirdDir(me,S);
+  if (!dir && !DS.windSkill(me, S)) return;
   var start, skip = false;
   b.style.touchAction = 'pan-x';
-  b.setAttribute('aria-label', b.getAttribute('aria-label') + '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.');
+  b.setAttribute('aria-label', b.getAttribute('aria-label') + (dir ? '. 방향을 누르거나 끌어 놓으세요.' : '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.'));
   b.addEventListener('click', function (e) {
     if (skip && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); skip = false; }
   }, true);
@@ -1289,7 +1299,7 @@ function bindWind(b, id, S, me, stopRead) {
     var a = start.aim, t = G.view.tileAt(e.clientX, e.clientY);
     if (a.pt && Math.abs(a.drag.x-e.clientX) < 4 && Math.abs(a.drag.y-e.clientY) < 4) return;
     a.drag = { x:e.clientX, y:e.clientY };
-    if (over(e) && G.sim.inb(t.x, t.y)) windPoint(t);
+    if (over(e) && G.sim.inb(t.x, t.y)) { if (dir) a.pt=t; else windPoint(t); }
     else { a.pt = null; a.lock = null; }
   }
   b.addEventListener('pointermove', function (e) {
@@ -1732,6 +1742,8 @@ function renderActs() {
       var ty = skType(S);
       var b = h('<button class="act" data-sk="' + id + '" style="--k:var(--sk-' + ty + ')" aria-label="' + esc(skAria(S, me)) + '"><span class="sock"><i class="cring"></i>' + icon(skIcon(S, ty), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(S.name) + '</b>' +
         '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + DS.skMp(S) + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');      // 3.2.0: 기술은 게이지를 쓰지 않는다. 값은 마나 하나, 재사용 중이면 그림 위에 남은 초
+      var owner=S.asx && DS.thirdFriend(G.save,me,id);
+      if (owner) { b.dataset.mentor=owner.name; b.setAttribute('aria-label',owner.name+' · '+b.getAttribute('aria-label')); }
       if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
       b.addEventListener('click', function () {
         DS.Audio.unlock();
@@ -1744,7 +1756,7 @@ function renderActs() {
         startAim(id);
       });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast(S.name + ': ' + S.desc + (DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
+      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast((owner ? owner.name+' · ' : '') + S.name + ': ' + S.desc + (DS.thirdDir(me,S) ? ' 끌어 보면 맞는 적이 보여요.' : DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
       bindWind(b, id, S, me, function () { clearTimeout(lp); });
       row.appendChild(b);
@@ -2026,7 +2038,7 @@ function mercDots() {
 function updateHud(now) {
   var sim = G.sim, sv = G.save, id, c, u, i, dz = sim.dz && sim.dz.ally;
   if (sim.fin && sim.fin.cnt) DS.airHud(G, giveItem);
-  if (G.aim && G.aim.pt && DS.windSkill(sim.byId[G.sel], SK[G.aim.id])) windPreview();
+  if (G.aim && G.aim.pt && (DS.windSkill(sim.byId[G.sel], SK[G.aim.id]) || DS.thirdDir(sim.byId[G.sel], SK[G.aim.id]))) windPreview();
   if (now - (G.twT || 0) > 700) { G.twT = now; townSync(); }
   if (now - (G.bhT || 0) > 250) { G.bhT = now; battleHud(); }      // 3.1.0: 남은 적 수 · 위험할 때 화면 가장자리      // 3.1.0: 마을 아래 판의 알림 딱지 (모집권을 쓰고 나오면 숫자가 준다)
   for (id in G.chipEls) {

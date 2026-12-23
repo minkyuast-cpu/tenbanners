@@ -205,7 +205,11 @@ DS.ascUltSk = function (id) {      // 필살기 → 기술로 쓰는 짝 (xu_<�
 };
 DS.ascUFix = function (a) {      // 저장된 필살기 셋을 고른다 (없으면 null)
   if (!Array.isArray(a)) return null;
-  var o = a.slice(0, 3).map(function (x) { return DS.skAlias ? DS.skAlias(x) : x; }).filter(DS.ascUltOk);
+  // skAlias는 타고난 필살기를 기본 이름으로 돌린다. 초월로 물려받을 때는 셋 모두 이미 10단이었다.
+  var o = a.slice(0, 3).map(function (x) {
+    var id = DS.skAlias ? DS.skAlias(x) : x;
+    return DS.ascUltOk(id) && DS.ultUp ? DS.ultUp(id, DS.ASC_MIN) : id;
+  }).filter(DS.ascUltOk);
   return o.length ? o : null;
 };
 DS.ascUlts = function (w) {      // 그 사람이 가져온 필살기 셋 (옛 저장: 병과마다 첫 필살기)

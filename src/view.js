@@ -760,6 +760,7 @@ V.handle1 = function (e, sim) {
         else if (e.fall) { if (!self.fbHear || self.fbHear(e.tiles, e.from)) self.sfx('skill'); if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }      // 예고 낙하(제 연출 없음): 떨어질 때 공용 연출 (skEv 의 beat)
         else { self.fx(e.fx, e.tiles, e.from); if (DS.SKILLS && DS.SKILLS[e.sk] && DS.SKILLS[e.sk].grand) self.grandFx(e.tiles, e.from, DS.SKILLS[e.sk]); }
         if (v && on && !sg) { var cc = (FXC[e.fx] || FXC.slash)[0]; v.cast = { t: 0, c: cc }; self.light(v.x * 16 + 8, v.y * 16 + 6, 14, cc, 0.5, 0.45); }      // 2.2.9: 윗길 기술 · 필살기의 금빛 덧빛 (grandFx)
+        var echo = DS.thirdEcho && DS.thirdEcho(self,u,e);
         var SU = DS.SKILLS && DS.SKILLS[e.sk]; if (!sg && SU && SU.ult && u && u.side === 'ally' && (on || u.role === 'cmd')) { try { self.ultBlast(e, SU, u); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'ultBlast'); } }      // 2.2.5 필살기 연출
         if (sg && SU && SU.ult && u && u.side === 'ally') self.ultHit = { id: u.id, t: self.time, c: (FXC[e.fx] || FXC.slash)[0] };
         // r26: 내가 고른 가문(또는 수동 가문)의 기술은 더 무겁게 — 멈칫 · 흔들림 · 그 색의 번쩍임 · 머리 위 기술 이름 판
@@ -767,7 +768,7 @@ V.handle1 = function (e, sim) {
           var hostile = HOSTILE_FX[e.fx], cm = calmFx();
           if (!cm && !sg) { self.hitStop(hostile ? 0.05 : 0.03); self.shake = Math.max(self.shake, hostile ? 0.14 : 0.06); }      // 제 연출이 있는 기술은 멈칫 · 흔들림 · 번쩍임을 제 단계 예산으로 정한다
           if (!sg) { self.flashA = Math.max(self.flashA, (hostile ? 0.06 : 0.04) * (cm ? 0.5 : 1)); self.flashC = (FXC[e.fx] || FXC.slash)[0]; }
-          var SN = DS.SKILLS && DS.SKILLS[e.sk]; if (SN && SN.name) self.float(ux, uy, SN.name, '#fff3c4', { dy: -14, life: 1, call: true });
+          var SN = DS.SKILLS && DS.SKILLS[e.sk]; if (SN && SN.name) self.float(ux, uy, (echo ? echo+' · ' : '')+SN.name, '#fff3c4', { dy: -14, life: 1, call: true });
         }
         break;
       case 'ride':
@@ -1097,6 +1098,7 @@ V.frame = function (dt, evs) {
   if (this.fin && this.drawFin) { try { this.drawFin(g, 1, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin1'); } }      // 2.9: 어스름의 사슬
   if (this.cer) for (var cid in this.cer) { this.drawCer(g, true); break; }
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
+  if (this.thirdLight) DS.thirdDraw(this,g);
   if (this.sim && this.sim.duet) DS.duetDraw(this,g);
   // 화면 좌표 글자
   g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

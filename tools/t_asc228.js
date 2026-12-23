@@ -74,13 +74,14 @@ module.exports = async function (page, shot, L) {
     var L0 = hp.L; DS.G.save.party = DS.G.save.party || []; out.cap = DS.pCap(hp);
     DS.gainExp(s, DS.expNeed(101) * 0.5, 100); out.L1 = hp.L; out.exp1 = hp.exp;
     for (var i = 0; i < 40; i++) DS.gainExp(s, 4000000, 100); out.L2 = hp.L; out.row2 = hc.L; out.tier2 = DS.tierOfL(hp.L);
-    var f = DS.fixSave(JSON.parse(JSON.stringify(s))); out.re = { L: f.chars[f.hero].ps.L, tz: f.chars[f.hero].ps.tz, tk: f.chars[f.hero].ps.tk, rowL: f.chars[f.hero].L, rowTk: f.chars[f.hero].tk, u: (f.chars[f.hero].ps.asU || []).length, ru: (f.chars[f.hero].asU || []).length };
+    var f = DS.fixSave(JSON.parse(JSON.stringify(s))); out.re = { ids: f.chars[f.hero].asU, original: s.chars[s.hero].asU, L: f.chars[f.hero].ps.L, tz: f.chars[f.hero].ps.tz, tk: f.chars[f.hero].ps.tk, rowL: f.chars[f.hero].L, rowTk: f.chars[f.hero].tk, u: (f.chars[f.hero].ps.asU || []).length, ru: (f.chars[f.hero].asU || []).length };
     var g = JSON.parse(JSON.stringify(s)); g.chars[g.hero].ps.tk = 'zzz+bad+key'; g = DS.fixSave(g); out.badKey = { L: g.chars[g.hero].ps.L, tz: g.chars[g.hero].ps.tz, row: g.chars[g.hero].L };
     return out;
   });
   A(c.ult === c.want && c.uUlt === c.want, 'the 11단 ultimate replaces the innate one: ' + c.want);
   A(c.cap === 110 && c.L1 === 101 && c.exp1 > 0, 'half a level of EXP does not level up (L' + c.L1 + ', exp ' + Math.round(c.exp1) + ')');
   A(c.L2 === 110 && c.row2 === 110 && c.tier2 === 11, 'it caps at 11단 Lv10 (L110)');
+  A(c.re.ids.join()===c.re.original.join(), '불러온 뒤에도 10단 필살기의 이름과 차례가 같다');
   A(c.re.L === 110 && c.re.tz === 1 && c.re.tk === c.re.rowTk && c.re.rowL === 110 && c.re.u === 3 && c.re.ru === 3, 'save and load keep 11단 and its three ultimate skills');
   A(c.badKey.L === 100 && !c.badKey.tz && c.badKey.row === 100, 'an unknown pair key falls back to 10단 Lv10');
   // 120 짝의 기술 · 필살기가 진짜 판에서 오류 없이

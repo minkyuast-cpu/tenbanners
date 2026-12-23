@@ -1172,9 +1172,12 @@ DS.showAsc = function (hid, LA, cb) {
 //   위: 세 칸 + 화살 + 결과(무엇이 되는지). 세 칸이 차면 칸이 곧 「남는 사람」 단추. 아래: 후보 카드 격자(누르면 들고, 다시 누르면 빠진다). 긴 풀이는 「?」 뒤에.
 var MG = { mode: '', help: false };
 function mgFace(s, c) { return DS.gfr(c.role === 'hero' ? DS.gradeOfCh(s, s.chars[s.hero]) : c.who.g, fuSpr(s, c), { cls: 's', lord: c.role === 'hero', who: c.role === 'hero' ? 'c' + s.hero : c.who.id != null ? 'm' + c.who.id : '' }); }
-function mgChip(s, c, on, attr, sub, dup) {
+function mgChip(s, c, on, attr, sub, dup, path) {
   return '<button class="mgc' + (on ? ' on' : '') + (dup ? ' dup' : '') + '" data-' + attr + '="' + c.key + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (dup ? ' data-dup="1"' : '') + '><span class="mgcf">' + mgFace(s, c) + (c.ch ? '<i class="mgcc">' + crestH(c.ch, 16) + '</i>' : '') + '</span>' +
-    '<b>' + esc(fuWho(s, c)) + '</b><small>' + esc(dup ? '같은 병과' : sub) + '</small><i class="mgck" aria-hidden="true">' + (on ? '✓' : '') + '</i></button>';
+    '<b>' + esc(fuWho(s, c)) + '</b><small>' + esc(dup ? '같은 병과' : sub) + '</small>' +
+    (path && path.old ? '<span class="third-path"><strong>'+esc(path.old)+'</strong><span>물려줄 기술</span></span>' :
+      path ? '<span class="third-path" data-path="'+path.id+'"><strong>'+esc(path.t)+'</strong><span>'+esc(DS.thirdShape(DS.SKILLS[path.sk]))+'</span></span>' : '') +
+    '<i class="mgck" aria-hidden="true">' + (on ? '✓' : '') + '</i></button>';
 }
 // 세 칸: L = [{ face, name, key, rep: 단추 속성, on, dis, fc } | null] · R = { spr, tag, name } | null (아직 모른다)
 function mgStage(L, R, tagOn, full) {
@@ -1220,8 +1223,18 @@ function ascPanel(s, st, both) {
       '<li class="dn"><span><b>' + esc(gone.map(function (w) { return ascWho(s, w); }).join(', ')) + '</b>. 둘은 사라지고, ' + esc(gone.map(function (w) { return unitLabel(DS.whoHouse(s, w)); }).join(', ')) + ' 가문은 다음 세대까지 잠든다</span></li>' +
       (ux.length ? '<li class="sk"><span class="ascux">세 사람의 필살기 <b>' + esc(ux.join(', ')) + '</b>' + esc(josa(ux[ux.length - 1], '은는').slice(-1)) + ' 11단의 기술이 된다</span></li>' : '') + '</ul>' + ascCard(A0, true, true);
   }
-  html += '</div><p class="fuhd mgph">가주 고르기 <b class="num">' + pk.length + ' / ' + DS.ASC_N + '</b></p><div class="mggrid">' +
-    cands.map(function (c) { var on = pk.indexOf(c.key) >= 0; return mgChip(s, c, on, 'ascpick', (DS.CLASSES[c.cls] || {}).name || '', !on && cls.indexOf(c.cls) >= 0); }).join('') + '</div>';
+  var pair=cls.slice(0,2), compare=pair.length===2;
+  html += '</div><div class="third-roster"><p class="fuhd mgph">'+(full?'다른 사람을 누르면 셋째만 교체':compare?'마지막 한 명과 11단 기술':'가주 고르기')+' <b class="num">'+pk.length+' / '+DS.ASC_N+'</b></p>';
+  if (A0) html += '<div class="third-now">'+DS.ascSprOf(A0.key,2)+'<div><b>'+esc(ascWho(s,rw))+' · '+esc(A0.t)+'</b><span>'+esc(A0.sn)+' / '+esc(A0.un)+'</span></div></div>';
+  html += '<div class="mggrid'+(compare?' third-grid':'')+'">'+cands.map(function(c) {
+    var pos=pk.indexOf(c.key), on=pos>=0, dup=!on && pair.indexOf(c.cls)>=0;
+    var path=compare && !dup && (pos===2 || !on) ? DS.thirdPath(pair,c.cls) : null;
+    if (compare && pos>=0 && pos<2) {
+      var id=DS.ultFor(s,c.who);
+      if (DS.ascUltOk(id)) path={old:DS.SKILLS[id].name};
+    }
+    return mgChip(s,c,on,'ascpick',unitLabel(c.ch),dup,path);
+  }).join('')+'</div></div>';
   return html;
 }
 function mgNear(s, c, min, floor) {
@@ -1249,7 +1262,7 @@ function fusePanel(s, st, both) {
         '<li class="dn"><span><b>' + esc(gone.map(function (c) { return unitLabel(c); }).join(', ')) + '</b> 가주는 흡수된다. 두 가문은 다음 세대까지 잠든다</span></li></ul>';
     }
     html += '</div><p class="fuhd mgph">가주 고르기 <b class="num">' + pk.length + ' / ' + DS.FUSE_N + '</b></p><div class="mggrid">' +
-      cands.map(function (c) { return mgChip(s, c, pk.indexOf(c.key) >= 0, 'fupick', [c.ch ? hsShort(c.ch.cls) : '', fuAge(s, c).replace(/살.*$/, '살')].filter(Boolean).join(' · ')); }).join('') + '</div>';
+      cands.map(function (c) { return mgChip(s, c, pk.indexOf(c.key) >= 0, 'fupick', [c.ch ? unitLabel(c.ch) : '', fuAge(s, c).replace(/살.*$/, '살')].filter(Boolean).join(' · ')); }).join('') + '</div>';
   }
   if (cands.length < DS.FUSE_N) {
     var near = P.low.slice(0, DS.FUSE_N - cands.length + 1);
@@ -1305,7 +1318,22 @@ function church() {
     var md = e.target.closest('[data-mgdrop]'); if (md) { [ast.pick, pick].forEach(function (a) { var i = a.indexOf(md.dataset.mgdrop); if (i >= 0) a.splice(i, 1); }); A('tap'); o.draw(); return; }
     if (e.target.closest('[data-ascdex]')) { A('tap'); ascDex(); return; }
     var ap = e.target.closest('[data-ascpick]');
-    if (ap) { var aid = ap.dataset.ascpick, ai = ast.pick.indexOf(aid); if (ai < 0 && ap.dataset.dup) { A('cancel'); toast('서로 다른 병과의 가주를 고른다'); return; } if (ai >= 0) ast.pick.splice(ai, 1); else if (ast.pick.length < DS.ASC_N) ast.pick.push(aid); else { A('cancel'); toast('가주는 ' + DS.ASC_N + '명까지 고른다'); return; } A('tap'); o.draw(); return; }
+    if (ap) { var aid = ap.dataset.ascpick, ai = ast.pick.indexOf(aid); if (ai < 0 && ap.dataset.dup) { A('cancel'); toast('서로 다른 병과의 가주를 고른다'); return; } if (ai >= 0) ast.pick.splice(ai, 1); else if (ast.pick.length < DS.ASC_N) ast.pick.push(aid);
+      else {
+        var next=ast.pick.slice(0,2).concat([aid]);
+        if (!DS.ascOk3(s,next,{rep:ascRepNow(s,next)}).ok) return;
+        // 바꾸지 않은 두 칸에 직접 고른 대표가 있으면 그 사람도 지킨다. 맹주 고정 규칙이 먼저다.
+        var keep=ascRepNow(s,ast.pick);
+        if (next.indexOf(keep)>=0 && next.indexOf('h')<0 && ASCREP.key===ast.pick.slice().sort().join()) {
+          ASCREP.key=next.slice().sort().join(); ASCREP.rep=keep;
+        }
+        ast.pick=next;
+      }
+      A('tap'); o.draw();
+      var pane=$('.sb',o), anchor=ast.pick.length>=2 ? $('.third-roster',o) : null;
+      if (anchor) pane.scrollTop+=anchor.getBoundingClientRect().top-pane.getBoundingClientRect().top-8;
+      return;
+    }
     var ar = e.target.closest('[data-ascrep]');
     if (ar) { if (ar.disabled) { A('cancel'); toast('맹주가 들면 맹주가 11단이 된다'); return; } ASCREP.rep = ar.dataset.ascrep; ASCREP.key = ast.pick.slice().sort().join(); A('tap'); o.draw(); return; }
     if (e.target.closest('[data-ascgo]')) {
@@ -1755,7 +1783,7 @@ DS.showResult = function (s, out, cb) {
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
     (anyDead ? '<p class="rlost">' + (deadNames.length ? '<b>' + deadNames.map(esc).join(', ') + '</b>, 돌아오지 못했다.' : '') + (deadNames.length && natNames.length ? '<br>' : '') + (natNames.length ? '<b>' + natNames.map(esc).join(', ') + '</b>, 천수를 누리고 눈을 감았다.' : '') + '<small>창을 닫으면 떠난 이를 기리고 후계를 정합니다.</small></p>' : '') +
-    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.forgeResult(out.forgeBest)) +
+    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.forgeResult(out.forgeBest) + DS.thirdResult(out.thirdLast)) +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
