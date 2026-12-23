@@ -127,7 +127,8 @@ function wishBoard(s, opener, next, changed) {
   var rows = wishRows(s), ids = DS.wiWishes(s);
   var h = '<header class="sh"><h3>' + (next ? '누구 대신 찜할까요?' : '찜한 위인') + '</h3><span>' + ids.length + '/' + DS.WI_WISH.max + '</span></header>' +
     '<div class="sb">' + (next ? '<div class="wishnew">' + wishFace(s, next) + '<strong>새로 찜</strong></div>' :
-      '<p>위인이 올 때 ' + DS.WI_WISH.p + '% 확률로 찜한 후보 중 한 명을 골라요. 나머지는 찜한 사람을 포함한 전체 후보에서 골라요.</p>') +
+      (DS.WI_P.only ? '<p>한 번 부를 때 ' + DS.WI_WISH.p + '% 확률로 찜한 후보 중 한 명이 와요. ' + DS.WI_WISH.pity + '번 안에는 꼭 와요. 나머지는 찜한 사람을 포함한 전체 후보에서 골라요.</p>' :
+      '<p>위인이 올 때 ' + DS.wiWishP() + '% 확률로 찜한 후보 중 한 명을 골라요. 나머지는 찜한 사람을 포함한 전체 후보에서 골라요.</p>')) +
     '<div class="wishslots">' + rows.map(function (r, i) {
       var action = next ? '교체' : '찜 풀기';
       return '<button type="button" data-wishslot="' + i + '">' + wishFace(s, r) + '<strong>' + action + '</strong></button>';

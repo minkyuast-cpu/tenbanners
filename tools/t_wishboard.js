@@ -56,7 +56,7 @@ module.exports = async function (page, shot, L) {
       return r.wi.w.join() === s.wi.w.join() && s.wtk === 10 && s.tickets === 2 && !s.wi.p && !s.wi.t;
     }), '영웅관을 다시 열지 않아도 맞고 모집 횟수와 표는 그대로다');
   await tap(bar); await L.sleep(1800);
-  A(await fits(board+'.sheet, '+board+'.sb, '+board+'button') && /50%/.test(await page.innerText(board+'.sb')), '위인이 올 때의 확률을 안내한다');
+  A(await fits(board+'.sheet, '+board+'.sb, '+board+'button') && /10% 확률로 찜한 후보 중 한 명이 와요\. 30번 안에는 꼭 와요/.test(await page.innerText(board+'.sb')), '위인이 올 때의 확률을 안내한다');
   await shot('hall');
   await tap(board+'[data-wishslot="1"]');
   A(await wishes() === 'dalma,seongdol' && /찜 2명/.test(await page.innerText('.mercs .wipity')), '모집 전에 한 명만 풀 수 있다');
