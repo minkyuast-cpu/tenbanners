@@ -31,9 +31,9 @@ module.exports = async (page, shot, L, env) => {
   await page.setViewportSize({ width: env.W || 390, height: env.H || 844 }); await sleep(300);
 
   // ───────── ① 새로 시작 창 ─────────
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  c = await ev(() => ({ t: document.querySelector('.ov').innerText, v: document.querySelector('#cmdName').value }));
-  A(/맹주의 이름/.test(c.t) && /^[가-힣]{2,4}$/.test(c.v) && noDj(c.t), 'new game: 「맹주의 이름」, default name 「' + c.v + '」 (2.25.0: a ready Korean name), no 「대장」');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+  c = await ev(() => ({ t: document.querySelector('.ov').innerText, v: !!document.querySelector('#cmdName') }));
+  A(!c.v && /한 사람이 맹주가 돼요/.test(c.t) && noDj(c.t), 'new game: no lord name field (5.36.0: a hero of the class becomes the lord), no 「대장」');
   await shot('newgame');
   await ev(() => DS.ui.closeAll());
 

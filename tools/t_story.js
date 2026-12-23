@@ -20,9 +20,8 @@ module.exports = async function (page, shot, L) {
   await ev(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await shot('title');
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  await page.fill('#cmdName', '김새벽');
-  await page.click('#goNew');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+    await page.click('#goNew');
   await page.waitForSelector('.ov.story', { timeout: 10000 });
   await sleep(500);
   const readStory = async (name, shots) => {      // 이야기 창을 끝까지 넘기며 화자 · 글을 모은다. shots = 찍을 줄 번호들

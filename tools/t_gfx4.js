@@ -31,8 +31,8 @@ module.exports = async function (page, shot, L, X) {
     var a = h._tsc, r = { on: a.on(), fr: a.frames(), S: !!a.scene() }; DS.gfxOpt.calm = was; h.querySelectorAll('.tsc-bg').forEach(function (w) { w.remove(); }); DS.titleArt(cv); return r; });
   A(cm.S && !cm.on && cm.fr >= 1 && cm.fr <= 2, 'reduced motion: the title is one still frame, no loop ' + JSON.stringify(cm));
   // ── ② 도입: 같은 밤 언덕, 깃발이 내려간다 ──
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  await page.fill('#cmdName', '장면'); await page.click('[data-c="inf"]'); await page.click('#goNew');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+  await page.click('[data-c="inf"]'); await page.click('#goNew');
   await sleep(900);
   let hid = await ev(() => { var h = document.querySelector('#s-title'), a = h._tsc; return { hidden: h.hidden, on: a ? a.on() : null, size: a ? a.size() : null, S: a ? !!a.scene() : null }; });
   A(hid.hidden && hid.on === false && hid.S === false && hid.size[0] === 1, 'title hidden: the loop is off and the baked picture is dropped ' + JSON.stringify(hid));

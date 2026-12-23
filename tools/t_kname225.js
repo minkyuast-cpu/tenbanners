@@ -10,20 +10,17 @@ module.exports = async function (page, shot, L) {
   A(c === '김한울:1 이솔:1 남궁서연:1 제갈량:1 한울:1 Kim:0 김 한울:0 뽑기:0 박서준호:0 김:0 김수한무거북:0', 'the name rule: 성 + 이름, two to four letters, four only with a two-letter 성 「' + c + '」');
   // ── 새로 시작: 규칙에 맞지 않으면 받지 않는다 ──
   await ev(() => { try { localStorage.clear(); } catch (e) {} }); await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  c = await ev(() => ({ v: document.querySelector('#cmdName').value, hint: (document.querySelector('.ngnm') || {}).textContent || '' }));
-  A(c.v && (await ev(n => DS.knValid(n).ok, c.v)) && /^시작 후 변경 불가$/.test(c.hint), 'the name field starts with a valid name and says it cannot be changed later ' + JSON.stringify(c));
-  for (const bad of ['Kim', '뽑기', '박서준호']) {
-    await page.fill('#cmdName', bad); await page.click('#goNew'); await sleep(450);
-    c = await ev(() => ({ form: !!document.querySelector('#cmdName'), save: !!(DS.G && DS.G.save), toast: (document.querySelector('#toast') || {}).textContent || '' }));
-    A(c.form && !c.save && /성|한글|두 글자/.test(c.toast), 'a name that breaks the rule is sent back 「' + bad + '」 ' + JSON.stringify(c));
-  }
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+  // 5.36.0 (주인 결정): 맹주의 이름은 쓰지 않는다. 이름 칸이 없고, 고른 병과의 위인이 맹주가 되어 그 이름을 쓴다
+  c = await ev(() => ({ name: !!document.querySelector('#cmdName'), ally: !!document.querySelector('#ghName'), t: document.querySelector('.ngov').innerText }));
+  A(!c.name && c.ally && !/맹주의 이름/.test(c.t) && /위인 \d+명 가운데 한 사람이 맹주가 돼요/.test(c.t), 'the new game form has no lord name field; it says a hero of the class becomes the lord');
   await shot('reject');
-  await page.fill('#cmdName', '김한울'); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(600);
-  await ev(() => { DS.G.quiet = true; }); await L.skipStory(page);
+  await ev(() => { DS.wiStartForce = 'kimyusin'; });
+  await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(600);
+  await ev(() => { DS.G.quiet = true; DS.wiStartForce = null; }); await L.skipStory(page);
+  c = await ev(() => ({ s: DS.G.save.name, h: DS.charName(DS.G.save.chars[DS.G.save.hero]), wi: DS.G.save.chars[DS.G.save.hero].ps.wi }));
+  A(c.s === '김유신' && c.h === '김유신' && c.wi === 'kimyusin', 'the lord is the drawn hero and carries that name ' + JSON.stringify(c));
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.gold = 1e7; s.cineQ = []; s.news = []; });
-  c = await ev(() => ({ s: DS.G.save.name, h: DS.charName(DS.G.save.chars[DS.G.save.hero]) }));
-  A(c.s === '김한울' && c.h === '김한울', 'a good name starts the game ' + JSON.stringify(c));
   // ── 새 사람: 모두 규칙에 맞고, 이름이 성별에 맞는다 ──
   c = await ev(() => {
     var s = DS.G.save, bad = [], sx = [], G = DS.KN.given, all = [];

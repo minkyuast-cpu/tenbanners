@@ -3,11 +3,11 @@ module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
   await ev(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
   let c = await ev(() => { const o = document.querySelector('.ngov'), i = o.querySelector('#ghName'); return { has: !!i, v: i ? i.value : '', list: o.querySelectorAll('.gh-pick .gh').length, det: o.querySelector('.ndet').textContent, lab: i ? i.closest('label').textContent : '', over: o.scrollWidth > innerWidth + 3 }; });
   A(c.has && c.v.length >= 1 && c.list === 0 && /연맹 이름/.test(c.lab) && !/연맹/.test(c.det) && !c.over, 'new game: a box to type the house name (filled with 「' + c.v + '」 to start), no pick list');
   await shot('newgame');
-  await page.fill('#cmdName', '김한울'); await page.fill('#ghName', '찡규민1'); await page.click('#goNew'); await L.sleep(400);
+  await page.fill('#ghName', '찡규민1'); await page.click('#goNew'); await L.sleep(400);
   c = await ev(() => ({ open: !!document.querySelector('.ngov #ghName'), bad: document.querySelector('#ghName').classList.contains('bad'), save: !!(DS.G.save && DS.G.save.lin) }));
   A(c.open && c.bad, 'a name with a number is not taken (the window stays, the box is marked)');
   for (const bad of ['찡규민가문만세다요', '찡 규민', '운 영 자', 'Magma']) { await page.fill('#ghName', bad); await page.click('#goNew'); await L.sleep(250); A(await ev(() => !!document.querySelector('.ngov #ghName') && document.querySelector('#ghName').classList.contains('bad')), 'not taken: 「' + bad + '」 (nothing is cut short without saying so)'); }

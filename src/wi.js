@@ -119,6 +119,22 @@ function awaken(s, L, w) {
   if (L.m) syncP(s, L.m);
   else if (L.ch && L.ch.pid && s.lin && s.lin.P && s.lin.P[L.ch.pid]) s.lin.P[L.ch.pid].wa = 1;
 }
+// ── 5.36.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 시작할 때 고른 병과의 위인 가운데 한 사람이 맹주가 된다 ──
+//   DS.newSave 바로 뒤, 가계도 줄이 생기기 전에 부른다 (이름과 성별이 그 위인을 따른다). 돌려주는 것: 그 위인의 id ('' = 못 했다).
+//   맹주도 다른 위인과 같다: 각성 전에는 능력 × DS.WI_P.raw, 같은 위인이 영웅관에 또 오면 각성한다.
+DS.wiStartPool = function (cls) { return LIST.filter(function (w) { return w.cls === cls; }); };
+DS.wiStart = function (s, cls, rnd, id) {
+  var h = s && s.chars && s.chars[s.hero], ps = h && h.ps; if (!ps || typeof ps !== 'object') return '';
+  var pl = DS.wiStartPool(h.cls); if (!pl.length) return '';
+  if (!okId(id) && okId(DS.wiStartForce)) id = DS.wiStartForce;      // 시험용
+  var w = okId(id) && W[id].cls === h.cls ? W[id] : pl[Math.min(pl.length - 1, Math.floor((rnd || Math.random)() * pl.length))];
+  ps.g = 5; ps.wi = w.id; delete ps.wa; delete ps.wo; ps.nk = w.t; ps.ul = 'w_' + w.id; ps.v = 0;
+  h.sx = w.look && w.look.sx === 'f' ? 'f' : 'm'; h.name = w.n; s.name = w.n;
+  var P = s.lin && s.lin.P, p = P && h.pid ? P[h.pid] : null;
+  if (p && typeof p === 'object') { p.n = w.n; p.sx = h.sx; p.wi = w.id; delete p.wa; delete p.wo; }
+  var R = rec(s), o = oRec(R, w.id); o.n = (o.n || 0) + 1; o.live = 1; hist(R, w.id, 'new', s);
+  return w.id;
+};
 // 굴림: 저장마다 정해진 수열 (넘겨받은 난수를 쓰지 않는다 · 다른 셈의 차례가 바뀌지 않게)
 function roll(R) { return DS.hash2 ? DS.hash2(R.t, R.s % 100000, 217) : Math.random(); }
 // 맞았을 때 고를 수 있는 위인: 새로 올 수 있는 이(그 병과의 가문 자리가 있다) + 살아 있는 이(각성 · 모집권)

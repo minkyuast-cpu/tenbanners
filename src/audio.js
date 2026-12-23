@@ -183,7 +183,7 @@ var LVL = {"tap":3.63,"ok":1.95,"cancel":2.26,"step":1.3,"slash":2.26,"punch":2.
   "shieldSlam":1.5,"shieldUp":2.88,"wallUp":1.81,"quakeHit":1.17,"whirl":2.82,"shout":2.57,"emberPop":3.89,"fireRoar":2.29,"iceShot":3.67,"iceBreak":3.43,"freeze":1.62,"zap":2.83,"thunderBig":0.98,
   "fallWhistle":1.46,"meteorHit":1.06,"starFall":1.62,"chant":1.66,"runeTick":3.43,"skL2":1.53,"skL3":0.99,"skL4":1.1,"skL5":0.8};      // 2.6: 같은 probe 로 혼인 −22 · 출생 −23.5 (오르골은 조금 작게)      // r26: 새 화면 소리 — 같은 probe 로 조작 −32 · 동전 똑딱 −40 · 기대 −27 · 띠 −22 · 심장 −27
 var skT = {};
-var BGV = {"map":1.86,"town":1.6,"battle":1.17,"boss":1.06,"title":1.92,"dark":2.04,"victory":1.35,"ending":1.89,"night":2.0,"mourn":1.93};
+var BGV = {"map":1.86,"town":1.6,"battle":1.17,"boss":1.06,"title":1.92,"dark":2.04,"victory":1.35,"ending":1.89,"night":2.0,"mourn":1.93,"firstday":1.05};
 
 // ── 배경음: 16분음표 시퀀서 ──
 // 음 이름 → 주파수
@@ -222,6 +222,11 @@ var TRACKS = {
   // 2.6 애도 — 전멸 카드 · 의식 · 교회 앞. 느린 여덟 마디 단조 (한 마디에 두 음, 북 없이)
   mourn: { bpm: 60, lead: pat('A4 - - - C5 - - - B4 - - - A4 - - - G4 - - - A4 - - - E4 - - - - - - - F4 - - - A4 - - - G4 - - - E4 - - - F4 - - - E4 - D4 - E4 - - - - - - -'),
     bass: pat('A2 - - - E3 - - - E2 - - - B2 - - - C3 - - - G2 - - - A2 - - - E2 - - - F2 - - - C3 - - - C2 - - - G2 - - - D2 - - - A2 - - - E2 - - - B2 - - -'), lv: 0.036, bv: 0.05, type: 'sine', echo: true },
+  // 5.36.0 첫걸음 — 새 판을 시작하며 맹주가 뽑히는 장면의 곡. 빠른 장조 (마장조), 앞 여덟 마디는 낮게 달리고 뒤 여덟 마디에서 치솟는다.
+  //   우리가 지은 가락이다 (다른 노래의 가락을 옮기지 않는다). harm = 받쳐 주는 화음 줄, rock = 마디마다 킥 둘 · 스네어 둘 · 잔 심벌
+  firstday: { bpm: 164, lead: pat('B4 - E5 - E5 F#5 G#5 - F#5 - E5 - B4 - - - C#5 - E5 - E5 F#5 G#5 - B5 - G#5 - E5 - - - A4 - C#5 - E5 F#5 E5 - C#5 - E5 - A5 - G#5 - F#5 - F#5 G#5 A5 - B5 - B5 - A5 B5 C#6 - D#6 - E6 - - B5 - G#5 B5 - D#6 - - B5 - F#5 B5 - C#6 - - G#5 - E5 G#5 B5 A5 - G#5 A5 C#6 - B5 - E6 - - B5 - G#5 B5 E6 F#6 - D#6 - B5 - D#6 - C#6 - C#6 E6 D#6 - D#6 F#6 E6 - - - B5 - E5 -'),
+    bass: pat('E2 - E2 E2 E3 - E2 E2 E2 - E2 E2 E3 - E2 E2 C#2 - C#2 C#2 C#3 - C#2 C#2 C#2 - C#2 C#2 C#3 - C#2 C#2 A2 - A2 A2 A3 - A2 A2 A2 - A2 A2 A3 - A2 A2 B2 - B2 B2 B3 - B2 B2 B2 - B2 B2 B3 - B2 B2 E2 - E2 E2 E3 - E2 E2 B2 - B2 B2 B3 - B2 B2 C#2 - C#2 C#2 C#3 - C#2 C#2 A2 - A2 A2 A3 - A2 A2 E2 - E2 E2 E3 - E2 E2 B2 - B2 B2 B3 - B2 B2 A2 - A2 A2 B2 - B2 B2 E2 - E2 E2 E3 - B2 E2'),
+    harm: pat('G#4 - - - B4 - - - G#4 - - - B4 - - - E4 - - - G#4 - - - E4 - - - G#4 - - - E4 - - - A4 - - - E4 - - - A4 - - - F#4 - - - B4 - - - F#4 - - - B4 - - - G#4 - - - B4 - - - F#4 - - - B4 - - - E4 - - - G#4 - - - E4 - - - A4 - - - G#4 - - - B4 - - - F#4 - - - B4 - - - E4 - - - F#4 - - - G#4 - - - B4 - - -'), lv: 0.024, bv: 0.05, hv: 0.014, type: 'square', rock: true },
   // 엔딩 — 따뜻한 장조
   ending: { bpm: 80, lead: pat('G4 - B4 - D5 - - - E5 - D5 - B4 - - - C5 - E5 - G5 - - - F#5 - E5 - D5 - - - G4 - B4 - D5 - - - G5 - F#5 - E5 - - - D5 - C5 - B4 - A4 - G4 - - - - - - -'),
     bass: pat('G2 - - - D3 - - - E2 - - - B2 - - - C3 - - - G2 - - - D3 - - - D2 - - - G2 - - - D3 - - - E2 - - - B2 - - - C3 - - - D3 - - - G2 - - - - - - -'), lv: 0.034, bv: 0.05, type: 'triangle', echo: true }
@@ -236,6 +241,14 @@ function schedule(horizon) {
     var l = tr.lead[i], b = tr.bass[i % tr.bass.length];
     if (l !== '-' && N[l]) { tone(N[l], N[l], dur * 1.6, tr.type, tr.lv, when, out); if (tr.echo) tone(N[l], N[l], dur * 1.6, tr.type, tr.lv * 0.35, when + dur * 1.5, out); }
     if (b !== '-' && N[b]) tone(N[b], N[b], dur * 1.8, 'triangle', tr.bv, when, out);
+    if (tr.harm) { var hm = tr.harm[i % tr.harm.length]; if (hm !== '-' && N[hm]) tone(N[hm], N[hm], dur * 3.8, 'triangle', tr.hv || 0.012, when, out); }      // 5.36.0: 받쳐 주는 화음 줄
+    if (tr.rock) {      // 5.36.0: 달리는 북 (킥 1 · 3박, 스네어 2 · 4박, 여덟 분 심벌)
+      if (i % 8 === 0 || i % 8 === 4 || i % 16 === 11) tone(125, 45, 0.09, 'sine', 0.09, when, out);
+      var rt = ctx.currentTime + when, sn = i % 4 === 2, rs = ctx.createBufferSource(), rg = ctx.createGain(), rf = ctx.createBiquadFilter();
+      rs.buffer = noiseBuf; rf.type = 'highpass'; rf.frequency.value = sn ? 2200 : 7000;
+      rg.gain.setValueAtTime(sn ? 0.04 : 0.009, rt); rg.gain.exponentialRampToValueAtTime(0.0001, rt + (sn ? 0.09 : 0.03));
+      rs.connect(rf); rf.connect(rg); rg.connect(out); rs.start(rt); rs.stop(rt + (sn ? 0.11 : 0.05));
+    }
     if (tr.drum && i % 8 === 0) tone(120, 45, 0.09, 'sine', 0.09, when, out);      // 킥
     if (tr.drum && i % 4 === 2) { // 가벼운 스네어 대용
       var t = ctx.currentTime + when, s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
@@ -279,6 +292,7 @@ DS.Audio = {
   },
   // 2.6: 사건 연출(DS.cine)이 떠 있는 동안 배경음을 db 만큼 낮춰 둔다 (닫히면 되돌린다). 아래에서 저절로 부른다
   cineDuck: function (on, db) { if (!ctx || !cineG || on === cineOn) return; cineOn = !!on; try { var t = ctx.currentTime; cineG.gain.cancelScheduledValues(t); cineG.gain.setValueAtTime(cineG.gain.value, t); cineG.gain.setTargetAtTime(on ? Math.pow(10, -(db || 8) / 20) : 1, t, on ? 0.08 : 0.2); } catch (e) {} },
+  now: function () { return seq.name || ''; },      // 5.36.0: 지금 울리는(울릴) 곡의 이름
   has: function (name) { return !!(SFX[name] || TRACKS[name]); },
   names: function () { return { sfx: Object.keys(SFX), bgm: Object.keys(TRACKS) }; },
   // 개발용 점검: 같은 소리 길을 OfflineAudioContext 에 만들어 렌더한다 → Promise(AudioBuffer). 실제 재생 상태는 건드리지 않는다.

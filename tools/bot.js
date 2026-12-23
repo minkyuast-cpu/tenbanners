@@ -49,6 +49,7 @@ const st = { eL: {}, fieldT: 0, simT: 0, over: 0, field: 0, scn: 0, wipes: 0, de
 let where = '';      // 2.2.7: 지금 싸우는 곳 (쓰러짐 · 필살기를 시나리오 · 들판마다 센다) — 's12' · 'f:coast' · 'p40'
 const OLD = D.SAVE_V === 12;      // 2.1.2 규칙 (비교용)
 const s = D.newSave('봇', cls);
+if (process.env.BOTSTARTOLD !== '1' && D.wiStart) { let z = seed * 7919 + cls.length * 131 + cls.charCodeAt(0); D.wiStart(s, cls, () => { z = (z * 16807) % 2147483647; return (z - 1) / 2147483646; }); }      // 5.36.0: 맹주는 고른 병과의 위인 (BOTSTARTOLD=1 = 예전의 이름 있는 맹주)
 D.allySet && D.allySet(s, '펜드래곤');
 const zc = {};
 function zone(id) { return zc[id] || (zc[id] = D.buildZone(id)); }

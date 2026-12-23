@@ -58,7 +58,7 @@ module.exports = async function (page, shot, L) {
     A(c.in && c.cont && c.above, w + 'x' + h + ': 「이어하기」 and 「새로 시작」 are both in view (' + JSON.stringify(c) + ')');
   }
   await page.setViewportSize(vp0); await sleep(400);
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김둘째'); await page.click('[data-c="inf"]');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; }); await page.click('[data-c="inf"]');
   await page.click('#goNew'); await sleep(400);
   c = await ev(() => { var q = document.querySelector('.ngask'); if (!q) return {}; var r = q.getBoundingClientRect(), y = q.querySelector('#ngYes').getBoundingClientRect(); return { t: q.innerText.replace(/\s+/g, ' '), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, yh: Math.round(y.height), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }; });
   A(/새로 시작할까/.test(c.t || '') && /지워진다/.test(c.t) && c.in && c.yh >= 44 && c.disk === 4321 && !c.game && !bad(c.t), 'with a game in progress 「출발」 asks first and nothing is erased yet (' + JSON.stringify(c) + ')');
@@ -66,7 +66,7 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => document.querySelectorAll('.ngask').length) === 1 && await ev(() => JSON.parse(localStorage.getItem('tenbanners_v5')).gold) === 4321, 'pressing 「출발」 again while the question is up does not stack a second one or erase anything');
   await shot('ask');
   await ev(() => document.querySelector('.ngask [data-close]').click()); await sleep(400);
-  c = await ev(() => ({ ask: !!document.querySelector('.ngask'), form: !!document.querySelector('#cmdName'), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }));
+  c = await ev(() => ({ ask: !!document.querySelector('.ngask'), form: !!document.querySelector('#goNew'), disk: JSON.parse(localStorage.getItem('tenbanners_v5')).gold, game: !document.querySelector('#s-game').hidden }));
   A(!c.ask && c.form && c.disk === 4321 && !c.game, '「그만두기」 keeps the old game and stays on the form (' + JSON.stringify(c) + ')');
   await page.click('#goNew'); await sleep(400); await page.click('#ngYes'); await sleep(900);
   await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await sleep(400); await ev(() => DS.ui.persist());
@@ -75,7 +75,7 @@ module.exports = async function (page, shot, L) {
 
   // ── ④ 저장이 없으면 묻지 않는다 ──
   await ev(() => { DS.G.save = null; DS.G.running = false; localStorage.clear(); }); await page.reload(); await sleep(600); await ev(() => { localStorage.clear(); }); await page.reload(); await sleep(1500);      // 떠날 때의 저장이 다시 쓰지 않게 두 번
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName'); await page.fill('#cmdName', '김셋째'); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(700);
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; }); await page.click('[data-c="inf"]'); await page.click('#goNew'); await sleep(700);
   c = await ev(() => ({ ask: !!document.querySelector('.ngask'), game: !document.querySelector('#s-game').hidden }));
   A(!c.ask && c.game, 'without a save there is no question (' + JSON.stringify(c) + ')');
 };

@@ -8,7 +8,7 @@ module.exports = async function (page, shot, L) {
     const nodes = [...document.querySelectorAll(s)];
     return nodes.length > 0 && nodes.every(e => e.scrollWidth <= e.clientWidth + 2 && e.getBoundingClientRect().right <= innerWidth + 1);
   }, sel);
-  await click('#btnNew'); await page.fill('#cmdName', '김한울'); await page.fill('#ghName', '새벽');
+  await click('#btnNew'); await page.fill('#ghName', '새벽');
   await click('.ncard[data-c="arc"]'); await see('start');
   A(await fits('.ngov .ngsb,.ngov .ngl,.ngov .ncard') && await ev(() =>
     document.querySelector('.ncard.on').dataset.c === 'arc' && /영웅관/.test(document.querySelector('.ndet').innerText) &&

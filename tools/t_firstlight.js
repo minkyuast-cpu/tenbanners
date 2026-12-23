@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
     stream.end(html.subarray(html.length-first));
     await page.waitForSelector('#btnNew');
     A(await ev(() => !document.querySelector('#firstLight, #s-title.tin')), '기다린 뒤에는 제목 연출로 조작을 막지 않는다');
-    await page.tap('#btnNew'); await page.waitForSelector('#cmdName');
+    await page.tap('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
     // 단독판이 데이터를 넘겨 주기 전까지는 로딩 상태를 유지한다.
     await page.addInitScript(() => {
       if (sessionStorage.getItem('retry')) return;

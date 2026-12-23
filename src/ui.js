@@ -4638,6 +4638,7 @@ function startDetail(k) {
     '<small>“' + esc(FIRST_WORD[k]) + '”</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p>' +
     '<p class="ndskill">' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + (trait ? ' · 특성 ' + esc(trait) : '') + '</p>' +
+    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' : '') + '</p>' +      // 5.36.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
     '<p class="ndj">영웅관에서 쓸 영웅 모집권 <b>' + DS.START_TICKETS + '장</b>을 드려요.</p>';
 }
 DS.startDetail = startDetail;
@@ -4648,7 +4649,6 @@ function newGame(hasSave, r) {
   var gh0 = names[Math.floor(Math.random() * names.length)];
   var ghName = function () { var el = o && $('#ghName', o), v = el ? String(el.value || '').trim() : gh0; return DS.allyOK && DS.allyOK(v) ? v : ''; };
   var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
-    '<label class="fld"><span>맹주의 이름 <small>성 포함 2~4자</small></span><input id="cmdName" maxlength="8" value="' + esc(r && r.name && (!DS.knOK || DS.knOK(r.name)) ? r.name : DS.knMake ? DS.knMake('', 'm') : '맹주') + '" autocomplete="off"></label><p class="hint ngnm">시작 후 변경 불가</p>' +
     '<label class="fld"><span>연맹 이름 <small>한글·영어 1~8자</small></span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">가계도에서 변경 가능</p>' +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
@@ -4664,8 +4664,6 @@ function newGame(hasSave, r) {
   var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); ghIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#goNew', o).click(); } }); }
   $('#goNew', o).addEventListener('click', function () {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
-    var name = Array.from((($('#cmdName', o).value || '').trim())).slice(0, 8).join('') || '맹주';      // 한글 입력기가 조합 중에 maxlength 를 넘길 수 있다
-    var kv = DS.knValid ? DS.knValid(name) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); var ci = $('#cmdName', o); if (ci) { ci.classList.add('bad'); try { ci.focus(); } catch (x) {} } return; }      // 2.25.0: 성 + 이름 규칙 (맞지 않으면 받지 않는다)
     var gname = ghName(); if (!gname) { A('cancel'); toast('연맹 이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.', 3600); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
     if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
       if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
@@ -4676,7 +4674,8 @@ function newGame(hasSave, r) {
       return;
     }
     A('ok'); o.close();
-    G.save = DS.newSave(name, pick);
+    G.save = DS.newSave('맹주', pick);
+    var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.36.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
     if (r) DS.grantReturnee(G.save, r, false);
@@ -4687,8 +4686,14 @@ function newGame(hasSave, r) {
     var L0 = LORE(), lore = r && L0.prologueR && L0.prologueR.length ? L0.prologueR : L0.prologue;
     var pro = lore && lore.length ? lore : ['준비되면 마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
     var after = function () { if (perk) showPerk(perk, null); if (DS.giftAuto) setTimeout(DS.giftAuto, 4500); };      // 2.7.4: 선물 우편은 도입과 조작 안내가 지나간 뒤, 다른 창이 없을 때 (DS.giftAuto) · 늘 왼쪽 위 봉투 단추로도 연다
-    if (DS.stagePrologue) DS.stagePrologue(pro, after, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
-    else story(pro, after, '따끄쎄이버 열 가문의 시대');
+    var zoneBgm = function () { try { if (DS.Audio && DS.Audio.now && DS.Audio.now() === 'firstday' && !G.scn && !G.ending) DS.Audio.bgm(G.zone && DS.Audio.zoneTrack ? DS.Audio.zoneTrack(G.zone) : 'town'); } catch (x) {} };      // 첫걸음의 곡은 도입이 끝나면 마을의 곡에 자리를 내준다
+    var after2 = function () { zoneBgm(); after(); };
+    var intro = function () {
+      if (DS.stagePrologue) DS.stagePrologue(pro, after2, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
+      else story(pro, after2, '따끄쎄이버 열 가문의 시대');
+    };
+    if (lordId && DS.startDraw) DS.startDraw(G.save, lordId, intro);      // 5.36.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
+    else intro();
   });
 }
 function boot() {

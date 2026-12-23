@@ -20,8 +20,8 @@ module.exports = async function (page, shot, L, X) {
   // ── ① 도입 ──
   await ev(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  await page.fill('#cmdName', '김새벽'); await page.click('[data-c="cav"]'); await page.click('#goNew');
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+  await page.click('[data-c="cav"]'); await page.click('#goNew');
   await page.waitForSelector('.ov.story.stg-pro', { timeout: 10000 });
   let c = await ev(() => { var o = document.querySelector('.ov.story'), r = o.getBoundingClientRect(), a = document.querySelector('#app').getBoundingClientRect(), e = document.elementFromPoint(a.left + 40, a.top + 30); return { full: r.height >= a.height - 1 && r.width >= a.width - 1, bg: getComputedStyle(o).backgroundColor, over: !!(e && e.closest('.ov.story')), exp: DS.storyResolve(DS.LORE.prologue).length, memo: DS.storyResolve(DS.LORE.prologue).filter(function (l) { return l.w === '전장 메모'; }).length }; });
   A(c.full && c.over && /rgb\(5, 4, 10\)|rgb\(6, 6, 7\)/.test(c.bg), 'prologue opens as a full-screen black stage over the town and HUD (' + c.bg + ')');

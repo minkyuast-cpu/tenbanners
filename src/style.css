@@ -9843,3 +9843,84 @@ html body #app#app .oft :is(.oft-stay,.oft-done) {color:#b6f1da;background:#1527
 .oft-link {color:#a9e8d7;font-size:12px;padding-top:2px}
 html body #app#app .oft .oft-done .oft-say {text-align:left;color:#f4e4bf;font-size:13px;padding:5px 0 1px;margin:0}
 .oft-pick:active {filter:brightness(1.26)}
+
+/* ── 5.36.0 첫걸음: 맹주가 뽑히는 시작 장면 (startdraw.js) ── */
+html body #app#app .ov.sdrawov { background: none; z-index: 60; }
+html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: none; width: auto; height: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
+.sdraw { --fc: #ffb84a; position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; cursor: pointer; user-select: none; color: #fff6e0; }
+.sdraw .sdsky { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 108%, color-mix(in srgb, var(--fc) 70%, #ffd9a0) 0%, color-mix(in srgb, var(--fc) 45%, #3a1a3c) 26%, #1a1436 58%, #070812 100%); animation: sdDawn 5.2s ease-out both; }
+.sdraw .sdsky::after { content: ''; position: absolute; left: 50%; bottom: -34vmin; width: 68vmin; height: 68vmin; margin-left: -34vmin; border-radius: 50%; background: radial-gradient(circle, #fff7dc 0%, color-mix(in srgb, var(--fc) 60%, #fff) 34%, rgba(255, 255, 255, 0) 70%); opacity: .75; animation: sdSun 5.2s ease-out both; }
+.sdraw .sdlines { position: absolute; left: 50%; top: 44%; width: 0; height: 0; animation: sdSpin 9s linear infinite; }
+.sdraw .sdlines i { position: absolute; left: 0; top: -1px; width: 80vmax; height: 2px; transform-origin: 0 50%; transform: rotate(calc(var(--i) * 20deg)); background: linear-gradient(90deg, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, .5) 46%, rgba(255, 255, 255, 0) 92%); animation: sdLine 0.9s linear calc(var(--i) * -0.11s) infinite; }
+.sdraw .sdsparks { position: absolute; inset: 0; pointer-events: none; }
+.sdraw .sdsparks i { position: absolute; left: calc(var(--x) * 1%); bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #fff3c8; box-shadow: 0 0 8px var(--fc); opacity: 0; animation: sdSpark var(--d) linear calc(var(--i) * -0.37s) infinite; }
+.sdraw .sdhd { position: absolute; top: max(9vh, calc(env(safe-area-inset-top, 0px) + 26px)); left: 16px; right: 16px; margin: 0; text-align: center; font: 600 14px/1.4 var(--f-ui); letter-spacing: .04em; color: #f3e6cc; text-shadow: 0 1px 6px #000; animation: sdUp .5s ease-out .15s both; }
+.sdraw .sdhd b { color: color-mix(in srgb, var(--fc) 55%, #fff); font-weight: 800; }
+.sdraw .sdreel { position: relative; z-index: 0; width: 176px; height: 214px; margin-top: -4vh; }
+.sdraw .sdcard { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 8px 14px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--fc) 60%, #fff); background: linear-gradient(180deg, rgba(20, 16, 40, .86), rgba(10, 8, 20, .94)); box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 22px color-mix(in srgb, var(--fc) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--fc) 26%, transparent); }
+.sdraw .sdcard.on { display: flex; animation: sdCard .13s cubic-bezier(.2, .9, .3, 1) both; }
+.sdraw .sdcard .sdpor { display: grid; place-items: center; flex: 1; min-height: 0; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.sdraw .sdcard b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 18px/1.2 var(--f-title, var(--f-ui)); color: #fff6e0; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.sdraw .sdflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.sdraw .sdring { position: absolute; left: 50%; top: 44%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 4px solid #fff; opacity: 0; pointer-events: none; }
+.sdraw .sdrays { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: -1; pointer-events: none; animation: sdFade .6s ease-out both, sdSpin 22s linear infinite; }
+.sdraw .sdrays i { position: absolute; left: -11px; bottom: 0; width: 22px; height: 70vmax; transform-origin: 50% 100%; transform: rotate(calc(var(--i) * 30deg)); background: linear-gradient(0deg, color-mix(in srgb, var(--fc) 55%, #fff6c8), rgba(255, 240, 200, 0) 72%); opacity: .5; }
+.sdraw .sdtap { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 240, 220, .62); font-size: 11px; animation: sdFade .4s 1s both; }
+/* 멈춘 순간 */
+.sdraw.hit .sdflash { animation: sdFlash .52s ease-out both; }
+.sdraw.hit .sdring { animation: sdRing .6s cubic-bezier(.1, .7, .3, 1) both; }
+.sdraw.hit .sdlines { animation-duration: 2.2s; }
+.sdraw.hit .sdcard.on { animation: sdHit .5s cubic-bezier(.2, 1.5, .4, 1) both; border-color: #fff; }
+/* 맹주가 정해졌다 */
+.sdraw.won { cursor: default; }
+.sdraw.won .sdreel, .sdraw.won .sdhd { display: none; }
+.sdraw.won .sdlines { opacity: .35; animation-duration: 26s; }
+.sdraw .sdwin { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 420px); padding: 0 16px; text-align: center; }
+.sdraw .sdwin[hidden] { display: none; }
+.sdraw .sdwh { margin: 0 0 2px; font: 700 13px/1.2 var(--f-ui); letter-spacing: .3em; color: color-mix(in srgb, var(--fc) 45%, #fff3c8); text-shadow: 0 0 8px var(--fc); animation: sdUp .4s ease-out .05s both; }
+.sdraw .sdbig { position: relative; display: grid; place-items: center; width: 184px; height: 184px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 210, .72), color-mix(in srgb, var(--fc) 40%, transparent) 54%, rgba(0, 0, 0, 0) 72%); animation: sdPop .62s cubic-bezier(.2, 1.5, .4, 1) both; }
+.sdraw .sdbig::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid rgba(255, 240, 200, .75); box-shadow: 0 0 16px var(--fc), inset 0 0 14px rgba(255, 240, 200, .5); }
+.sdraw .sdt { font: 600 13px/1.3 var(--f-ui); color: color-mix(in srgb, var(--fc) 40%, #ffe9d0); animation: sdUp .4s ease-out .28s both; }
+.sdraw .sdn { font: 800 36px/1.12 var(--f-title, var(--f-ui)); color: #fffaf0; text-shadow: 0 3px 0 rgba(40, 14, 10, .9), 0 0 20px var(--fc); animation: sdName .5s cubic-bezier(.2, 1.3, .4, 1) .22s both; }
+.sdraw .sdq { display: block; max-width: 32ch; margin: 4px 0 0; font: 500 15px/1.45 var(--f-ui); color: #f6ecd8; quotes: '「' '」'; animation: sdUp .45s ease-out .5s both; }
+.sdraw .sds { margin: 1px 0 0; font-size: 12px; color: #dccfb4; animation: sdUp .45s ease-out .62s both; }
+.sdraw .sds.sdu { color: #ffd98a; }
+.sdraw .sds.sdtr { color: #c8e8c0; }
+.sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
+@keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }
+@keyframes sdSun { from { transform: translateY(30vmin); opacity: 0; } to { transform: none; opacity: .75; } }
+@keyframes sdSpin { to { transform: rotate(360deg); } }
+@keyframes sdLine { from { opacity: 0; clip-path: inset(0 100% 0 0); } 30% { opacity: 1; } to { opacity: 0; clip-path: inset(0 0 0 60%); } }
+@keyframes sdSpark { from { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: .9; } to { transform: translateY(-104vh) scale(1.2); opacity: 0; } }
+@keyframes sdCard { from { transform: translateX(46px) rotate(5deg) scale(.94); opacity: .2; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes sdHit { from { transform: scale(1); } 40% { transform: scale(1.22); } to { transform: scale(1.1); } }
+@keyframes sdFlash { from { opacity: .95; } to { opacity: 0; } }
+@keyframes sdRing { from { transform: scale(1); opacity: .95; } to { transform: scale(26); opacity: 0; } }
+@keyframes sdPop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sdName { from { transform: scale(2.3); opacity: 0; letter-spacing: .3em; } to { transform: none; opacity: 1; letter-spacing: 0; } }
+@keyframes sdUp { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sdFade { from { opacity: 0; } to { opacity: 1; } }
+.sdraw.calm *, .sdraw.calm *::after { animation: none !important; }
+.sdraw.calm .sdlines, .sdraw.calm .sdsparks { display: none; }
+@media (max-height: 520px) {
+  .sdraw .sdwin { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 1px; justify-items: start; align-items: center; text-align: left; width: min(92vw, 600px); }
+  .sdraw .sdwin > * { grid-column: 2; }
+  .sdraw .sdwh { grid-column: 1 / -1; justify-self: center; margin-bottom: 4px; }
+  .sdraw .sdbig { grid-column: 1; grid-row: 2 / span 6; width: 150px; height: 150px; }
+  .sdraw .sdbig .spr { transform: scale(.82); }
+  .sdraw .sdn { font-size: 30px; }
+  .sdraw .sdq { margin: 2px 0; }
+  .sdraw .sdgo { grid-column: 1 / -1; justify-self: center; margin-top: 8px; min-height: 44px; }
+  .sdraw .sdreel { width: 150px; height: 176px; margin-top: 0; }
+  .sdraw .sdhd { top: max(6px, env(safe-area-inset-top, 0px)); }
+}
+@media (max-width: 340px) { .sdraw .sdn { font-size: 30px; } .sdraw .sdbig { width: 160px; height: 160px; } }
+@media (prefers-reduced-motion: reduce) { .sdraw *, .sdraw *::after { animation: none !important; } }
+/* 넘어가는 동안: 카드 아래의 빛 고리와 양옆으로 스치는 잔상 */
+.sdraw .sdreel::before { content: ''; position: absolute; left: 50%; bottom: -34px; width: 230px; height: 46px; margin-left: -115px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--fc) 70%, #fff) 0%, color-mix(in srgb, var(--fc) 40%, transparent) 46%, rgba(0, 0, 0, 0) 100%); opacity: .75; animation: sdGlow .46s ease-in-out infinite alternate; }
+.sdraw .sdreel::after { content: ''; position: absolute; z-index: -1; top: 30%; height: 40%; left: -130%; right: -130%; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0) 0 9px, color-mix(in srgb, var(--fc) 50%, #fff) 9px 11px, rgba(255, 255, 255, 0) 11px 22px); -webkit-mask: linear-gradient(90deg, transparent 0%, #000 22%, transparent 38%, transparent 62%, #000 78%, transparent 100%); mask: linear-gradient(90deg, transparent 0%, #000 22%, transparent 38%, transparent 62%, #000 78%, transparent 100%); opacity: .55; pointer-events: none; animation: sdStreak .22s linear infinite; }
+.sdraw.hit .sdreel::after { display: none; }
+.sdraw.hit .sdreel { animation: sdShake .34s linear both; }
+@keyframes sdGlow { from { transform: scale(.9); opacity: .55; } to { transform: scale(1.08); opacity: .9; } }
+@keyframes sdStreak { from { transform: translateX(5%); opacity: .25; } 50% { opacity: .6; } to { transform: translateX(-5%); opacity: .25; } }
+@keyframes sdShake { 0% { transform: translate(0, 0); } 20% { transform: translate(-5px, 3px); } 40% { transform: translate(4px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(2px, 2px); } 100% { transform: none; } }

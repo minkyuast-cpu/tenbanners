@@ -19,22 +19,22 @@ L.closeAll = async function (page) {
   await page.evaluate(() => { try { DS.ui.closeAll(); } catch (e) {} });
   await sleep(200);
 };
-// 새로 시작: #btnNew → 이름 → 병과 → #goNew → 이야기 넘김
+// 새로 시작: #btnNew → 병과 → #goNew → (맹주가 뽑히는 장면은 건너뛴다) → 이야기 넘김
 L.newGame = async function (page, o) {
   o = o || {};
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
-  await page.click('#btnNew'); await page.waitForSelector('#cmdName');
-  // 2.25.0: 맹주 이름은 한국식 성 + 이름만 받는다 — 규칙에 맞지 않는 시험 이름은 앞에 성 「김」을 붙인다 (그래도 안 되면 김한울)
-  const nm0 = o.name || '시험', nm = await page.evaluate((n) => { if (!DS.knValid || DS.knValid(n).ok) return n; var c = ['김' + n, '김' + Array.from(n).slice(0, 2).join(''), '김' + Array.from(n)[0], '김한울']; for (var i = 0; i < c.length; i++) if (DS.knValid(c[i]).ok) return c[i]; return '김한울'; }, nm0);
-  await page.fill('#cmdName', nm);
+  await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
+  // 5.36.0: 맹주의 이름은 쓰지 않는다 (고른 병과의 위인이 맹주다). o.hero = 위인 id 로 맹주를 정한다. o.name 을 준 옛 시험은 시작한 뒤 맹주의 이름만 그 이름으로 바꿔 둔다
+  if (o.hero) await page.evaluate((id) => { DS.wiStartForce = id; }, o.hero);
   if (o.cls) await page.click('[data-c="' + o.cls + '"]');
   await page.click('#goNew');
   await sleep(250);
   if (await page.evaluate(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes');      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다
   await sleep(600);
-  await page.evaluate(() => { DS.G.quiet = true; });
+  await page.evaluate(() => { DS.G.quiet = true; DS.wiStartForce = null; if (DS.startDrawEnd) DS.startDrawEnd(); });
   await L.skipStory(page);
+  if (o.name) await page.evaluate((n) => { const s = DS.G.save, h = s.chars[s.hero]; s.name = n; h.name = n; const p = s.lin && s.lin.P && h.pid ? s.lin.P[h.pid] : null; if (p) p.n = n; try { DS.ui.persist(); } catch (e) {} }, o.name);
   await sleep(300);
 };
 // 저장을 바꾸고 다시 세운다 (마을 · 들판 · 시나리오 밖)
