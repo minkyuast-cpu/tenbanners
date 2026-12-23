@@ -363,7 +363,8 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
   ['intro', 'outro', 'outroAlt'].forEach(function (k) {
     var d = Object.getOwnPropertyDescriptor(sc, k); if (!d || !d.configurable) return;
     var get = d.get ? d.get : function () { return d.value; }, set = d.get ? null : function (v) { d.value = v; };
-    Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { return DS.storyFit(get.call(sc)); }, set: set || undefined });
+    Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { var lines = DS.storyFit(get.call(sc));
+      return (sc.id===17 || sc.id===18) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
   });
 });
 // 다음 세대의 장: 30번의 두 얼굴은 대마다 다르게 말한다 (boss.herald · boss.duskking 의 say/last 에 genSay 배열을 주면 2대째부터 그것을 — 대수에 따라 돌아가며)

@@ -701,6 +701,7 @@ function startScenario(s) {
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
   DS.duetStart(sim, s);
   DS.forgeStart(sim,sv,s);
+  DS.watchStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
@@ -1029,6 +1030,7 @@ function onWin() {
   if (!DS.battleLoss(G)) { DS.homeWin(sv,out); barkAny('win', true); }
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
+  if (!DS.battleLoss(G)) DS.watchWin(G.sim,sv,out);
   DS.mealWin(G, out);
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
@@ -2204,6 +2206,7 @@ function updateQuest() {
     if (on) { var gb = $('b', go), gs = $('small', go); if (gb.textContent !== act) gb.textContent = act; if (gs.textContent !== sub) gs.textContent = sub; go.setAttribute('aria-label', act + ': ' + sub); go.classList.toggle('scn', act === '출전' || act === '입장'); }
     dockMode(townDock());
   }
+  DS.watchHud(G.sim);
   el.classList.toggle('stdq', !!(G.stand || (G.scn && G.scn.pit && G.pitRun)));
   G.view.guide = guide ? { x: guide.x, y: guide.t === 'gate' || guide.t === 'dungeon' ? guide.y - 1 : guide.y } : null;
 }
@@ -2756,7 +2759,10 @@ function onEvents(evs) {
       case 'phase': u = sim.byId[e.id]; if (u) { showBoss(u); if (!bigCine(u, sim, '쓰러뜨려도 끝이 아니었다')) banner(u.name, '쓰러뜨려도 끝이 아니었다', 2600); if (G.view && !calm()) G.view.hitStop(0.12); } break;
       case 'bossUlt': u = sim.byId[e.id]; if (u && SK[e.sk]) { bossCut(u, SK[e.sk]); spotBig(u, 1, 1.7); } break;      // 2.3.0 큰 보스의 비기: 보스 컷인
       case 'enrage': u = sim.byId[e.id]; if (u) { vban('rage', u.name + ' 격노', (u.enr && u.enr.say) || '', calm() ? 1100 : 1500); A('phase'); if (u.id === G.bossId) { var bel0 = $('#boss'); if (bel0) bel0.classList.add('rage'); } } break;
-      case 'wave': vban('wave', e.text || '증원!', '', 1400); A('warn'); break;
+      case 'wave':
+        if (sim.watch) DS.watchChime(sim,e);
+        else vban('wave', e.text || '증원!', '', 1400);
+        A('warn'); break;
       case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
       case 'trio': case 'trioSet': case 'trioReady': case 'trioPhase': case 'trioFinPre': case 'trioFin': case 'trioBeat': case 'trioMark': case 'trioEnd': case 'trioGuard': case 'trioExec': case 'trioSteal': case 'trioSwap': if (DS.trioUI) DS.trioUI.ev(e, sim); break;      // 삼합기 (trio.js)
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;
@@ -3267,6 +3273,7 @@ function loop1(now) {
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
     if (sim.lamps) { try { DS.lampFrame(sim, evs); } catch (x) { loopErr(x, 'lamps'); } }
     if (evs.length) onEvents(evs);
+    if (sim.watch && sim===G.sim) DS.watchHud(sim);
     if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);
     if (DS.fieldFrame) { try { DS.fieldFrame(now, evs); } catch (x) { loopErr(x, 'field'); } }      // r47: 기습·필드 보스 연출 (field.js)
     try { if (now - G.hudT > 90) { G.hudT = now; updateHud(now); } if (now - (G.barT || 0) > 1500 && DS.barBadge) { G.barT = now; DS.barBadge(); } } catch (x) { loopErr(x, 'hud'); }      // r38: 메뉴 단추의 막사 배지

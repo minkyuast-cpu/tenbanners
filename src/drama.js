@@ -132,7 +132,31 @@ function station(kind,p,id,part) {
   }
   return out;
 }
-function picture(kind, hue, id, part) {
+// 손가락에 남은 약속. 같은 손을 밤과 아침에 다시 비춘다.
+function palm(side,dawn) {
+  var ink='#342038', gold='#ffde92', red='#ff5e52', shade='#95545b', skin=dawn?'#feb580':'#de8871';
+  var body='M338 662Q334 544 311 465L263 366C238 315 278 300 309 342L352 395L320 196C314 159 361 148 371 187L404 319L403 148C403 111 451 110 452 151L466 315L488 172C494 132 540 140 535 183L522 341L565 247C582 213 622 232 609 271Q571 378 563 454Q552 504 520 550L539 694Z';
+  var a=path(body,shade,'stroke="'+ink+'" stroke-width="13"')+path(body,skin,'transform="translate(17 20) scale(.95 .94)"');
+  a+=stroke('M278 336Q274 340 281 354L311 414M340 184L350 244M423 143L426 213M507 172L503 224M587 247L563 300',gold,7);
+  a+=stroke('M354 393Q411 431 390 499M394 362Q461 380 529 361M497 487L527 456M335 250L357 245M424 224L441 224M504 245L520 248M571 304L582 313',shade,5);
+  a+=path('M311 578Q419 564 550 587L604 860H300Z',ink)+path('M315 589L545 601L560 688L315 673Z','#35657c')+stroke('M328 611L531 621',gold,7);
+  if (side===0) {
+    a+=stroke('M390 420L446 373L507 419M401 414L398 493L493 490L490 410M476 389V373H488V401',ink,8)+rect(422,423,46,42,gold);
+    a+=stroke('M445 422V464M422 442H468',ink,5)+circle(445,444,75,'url(#dr-glow)');
+    if(dawn)a+=stroke('M421 478H472M446 491V514M435 503H456',ink,5);
+    a=group('translate(900 0) scale(-1 1)',a);
+  } else if (side===1) {
+    a+=circle(449,433,59,'none','stroke="'+ink+'" stroke-width="7"');
+    a+=group('translate(449 433)',repeat(12,function(j){return group('rotate('+j*30+')',rect(-2,-51,4,10,ink));}));
+    if(dawn)a+=stroke('M390 436Q420 407 447 435Q478 402 509 434M407 455L491 453',ink,6);
+  } else {
+    a+=stroke('M556 298L588 311M555 304L585 316',red,6);
+    a+=stroke(dawn?'M586 308Q591 356 632 348M395 457Q404 401 427 444T461 434T489 457Q473 468 431 468':'M582 308C660 346 645 509 744 505S800 399 913 402',red,7);
+    a+=circle(586,310,8,red);
+  }
+  return group('translate(46 51) scale(.90)',a,'data-palm="'+side+'"');
+}
+function picture(kind, hue, id, part, imprint) {
   var p=colors[hue],warm=p[6],ink=p[5],x=part?312:583,y=part?284:245;
   var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice">'+
     '<defs><linearGradient id="dr-air" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset=".52" stop-color="'+p[1]+'"/><stop offset=".83" stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient>'+
@@ -148,6 +172,7 @@ function picture(kind, hue, id, part) {
       (i%3?rect(-9,9,4,9,warm)+rect(-2,9,6,9,warm):''));
   });
   art+=rect(0,635,900,165,p[3])+path('M0 643H900V665L260 686L842 701L900 784V800H0Z',p[4]);
+  if (imprint!=null) return art+palm(imprint,id===18)+'</svg>';
   art+=station(kind,p,id,part);
   if(kind==='roofs'||kind==='snow'||kind==='moon'||kind==='fire'){
     art+=repeat(12,function(i){
@@ -233,8 +258,10 @@ DS.dramaStage = function(lines,who,opt) {
         if(i===plan.length-1 && shot.more) o.querySelector('.next').textContent=(i+1)+' / '+plan.length+'  ▼ 다음 장면';
       }
       o.classList.toggle('dr-still',!!still);
+      var imprint=(id===17 || id===18) && DS.watchPicture ? DS.watchPicture(id,DS.storyText(l).t) : null;
+      if (imprint!=null) key='palm/'+id+'/'+imprint;
       if(last!==key){
-        view.innerHTML=picture(cut.kind,cut.hue,id,cut.part);
+        view.innerHTML=picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
         view.dataset.cut=key; last=key;
       }
       bar.style.width=(100*(i+1)/plan.length)+'%';
