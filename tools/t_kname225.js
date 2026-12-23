@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { try { localStorage.clear(); } catch (e) {} }); await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#cmdName');
   c = await ev(() => ({ v: document.querySelector('#cmdName').value, hint: (document.querySelector('.ngnm') || {}).textContent || '' }));
-  A(c.v && (await ev(n => DS.knValid(n).ok, c.v)) && /바꿀 수 없다/.test(c.hint), 'the name field starts with a valid name and says it cannot be changed later ' + JSON.stringify(c));
+  A(c.v && (await ev(n => DS.knValid(n).ok, c.v)) && /^시작 후 변경 불가$/.test(c.hint), 'the name field starts with a valid name and says it cannot be changed later ' + JSON.stringify(c));
   for (const bad of ['Kim', '뽑기', '박서준호']) {
     await page.fill('#cmdName', bad); await page.click('#goNew'); await sleep(450);
     c = await ev(() => ({ form: !!document.querySelector('#cmdName'), save: !!(DS.G && DS.G.save), toast: (document.querySelector('#toast') || {}).textContent || '' }));

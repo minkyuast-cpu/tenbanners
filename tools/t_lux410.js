@@ -18,13 +18,14 @@ module.exports = async function (page, shot, L) {
   const probe = () => ev(() => {
     var q = function (s) { return document.querySelector(s); }, cs = function (e) { return e ? getComputedStyle(e) : null; }, r = function (e) { var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(); };
     var sheet = q('.ov .sheet'), h3 = q('.ov .sh h3'), btn = q('.ov .sfoot .btn'), row = q('.ov .row'), tab = q('.ov .mtabs button[aria-current]');
-    return { sheetBg: cs(sheet).backgroundImage.length, sheetCol: cs(sheet).backgroundImage.replace(/url\([^)]*\)/g, 'url').slice(0, 200), sheetAll: cs(sheet).backgroundImage.replace(/url\([^)]*\)/g, 'url'), h3Bg: cs(h3).backgroundImage.slice(-90), h3r: r(h3), btnR: r(btn), rowR: r(row), tabR: r(tab), sheetR: r(sheet), btnSh: cs(btn).boxShadow, btnTs: cs(btn).textShadow, h3Col: cs(h3).color, h3Clip: cs(h3).clipPath, txt: cs(row).color };
+    return { fill:cs(sheet).backgroundColor, edge:cs(sheet).borderTopColor, header:cs(h3.parentElement).backgroundColor, sheetBg: cs(sheet).backgroundImage.length, sheetCol: cs(sheet).backgroundImage.replace(/url\([^)]*\)/g, 'url').slice(0, 200), sheetAll: cs(sheet).backgroundImage.replace(/url\([^)]*\)/g, 'url'), h3Bg: cs(h3).backgroundImage.slice(-90), h3r: r(h3), btnR: r(btn), rowR: r(row), tabR: r(tab), sheetR: r(sheet), btnSh: cs(btn).boxShadow, btnTs: cs(btn).textShadow, h3Col: cs(h3).color, h3Clip: cs(h3).clipPath, txt: cs(row).color };
   });
   await ev(() => { DS.openMenu('opt'); }); await sleep(900);
   const P1 = await probe();
-  A(/rgb\(26, 26, 29\)/.test(P1.sheetAll) && /rgb\(14, 14, 16\)/.test(P1.sheetAll), 'the sheet is the black panel (' + P1.sheetAll.slice(-200) + ')');
-  A(/rgba\(203, 182, 130/.test(P1.sheetAll), 'the sheet has the thin gold inner frame');
-  A(/rgb\(32, 32, 36\)|rgb\(11, 11, 13\)/.test(P1.h3Bg) && P1.h3Col === 'rgb(243, 238, 228)' && P1.h3Clip === 'none', 'the title label is a black band with ivory text (' + P1.h3Bg + ' / ' + P1.h3Col + ')');
+  // 5.33.1 무늬와 금테 대신 남색 바탕과 얇은 테, 장식 없는 제목을 쓴다. 예전 그림의 크기와 위치도 아래에서 대조한다.
+  A(P1.sheetAll==='none' && P1.fill==='rgb(16, 21, 35)', 'ink background without a pattern '+JSON.stringify(P1));
+  A(P1.edge==='rgb(57, 69, 91)', 'blue-grey panel edge '+P1.edge);
+  A(P1.header==='rgb(24, 31, 48)' && P1.h3Bg==='none' && P1.h3Col==='rgb(248, 245, 237)' && P1.h3Clip==='none', 'plain ivory heading '+JSON.stringify(P1));
   A(P1.btnTs === 'none' && !/rgb\(10, 8, 6\)/.test(P1.btnSh), 'buttons have no hard text shadow (' + P1.btnTs + ')');
   c = await ev(() => { var row = [].slice.call(document.querySelectorAll('.ov .row')).filter(function (r) { return r.querySelector('[data-lux]'); })[0]; if (row) row.scrollIntoView({ block: 'center' }); return row ? { t: row.innerText.replace(/\s+/g, ' '), on: row.querySelector('[data-lux="1"]').getAttribute('aria-pressed'), h: Math.round(row.querySelector('[data-lux="0"]').getBoundingClientRect().height) } : null; });
   A(c && /그림 느낌/.test(c.t) && /고급/.test(c.t) && /예전/.test(c.t) && c.on === 'true' && !bad(c.t), 'settings has the art style row, the new look pressed (' + JSON.stringify(c) + ')');
