@@ -496,7 +496,6 @@ function fireMercs(s, list, reward) {
   list.forEach(function (m) { DS.loseMerc(s, m.id); });
   // 교환할 때는 사람이 떠나고 모집권이 아직 없는 중간 상태를 저장하지 않는다.
   if (reward && reward.tk) s.tickets = (+s.tickets || 0) + reward.tk;
-  if (reward && reward.wtk) s.wtk = (+s.wtk || 0) + reward.wtk;
   DS.rebuildParty(); DS.updateQuest(); U.persist();
 }
 // 3.0 가계도: 가족(배우자·자식·부모)인 부대원을 내보내면 혼인이 끝나고 가문을 떠난다
@@ -547,23 +546,15 @@ function askFire(ids, done, changed) {
     if (done) done(now);
   });
 }
-// 5.20.0 보내고 뽑기: 막사의 사람 다섯을 보내면 영웅 모집권 한 장. 다섯이 모두 위인이면 위인 모집권 한 장 (DS.SWAP.n 명에 한 장)
+// 5.20.0 보내고 뽑기: 막사의 사람 다섯을 보내면 모집권 한 장 (DS.SWAP.n 명에 한 장 · 5.32.0 부터 모집권은 한 가지)
 DS.SWAP = { n: 5 };
 DS.swapReward = function (list) {
   var n = DS.SWAP.n, all = (list || []).length, wi = (list || []).filter(function (m) { return m && m.wi; }).length;
   if (!all || all % n) return null;
-  var wtk = Math.floor(wi / n);
-  return { wtk: wtk, tk: all / n - wtk };
+  return { wtk: 0, tk: all / n };      // 5.32.0: 모집권은 한 가지 (누구를 보내든 다섯에 한 장 · wtk 칸은 옛 모양을 읽는 곳을 위해 0 으로 둔다)
 };
-function swapText(r) { return [r.tk ? '영웅 모집권 ' + r.tk + '장' : '', r.wtk ? '위인 모집권 ' + r.wtk + '장' : ''].filter(Boolean).join(', '); }
-// 다섯 명을 채워도 위인이 모자라면 영웅 모집권이다. 보내기 전에 바로 알린다.
-function swapWarn(list, r) {
-  if (!r) return '';
-  var n = list.filter(function (m) { return m.wi; }).length, extra = n % DS.SWAP.n;
-  if (!extra) return '';
-  return r.wtk ? '위인 ' + n + '명을 보내도 위인 모집권은 ' + r.wtk + '장만 받아요.' :
-    '위인 ' + n + '명이 포함돼요. 위인 모집권은 받지 못해요.';
-}
+function swapText(r) { return '모집권 ' + r.tk + '장'; }
+function swapWarn(list, r) { return ''; }      // 5.32.0: 모집권이 한 가지라 알릴 것이 없다
 function askSwap(ids, done, changed) {
   var s = G.save; ids = [].concat(ids);
   if (busy()) { no('전투 중', '전투 중에는 보낼 수 없다'); return; }
@@ -844,13 +835,21 @@ DS.houseOpenShow = houseOpenShow;
 // 2.7.2: 다음 모집권을 주는 시나리오 (처음 깰 때) — 없으면 0
 function tkNext(s) { for (var i = 1; i <= DS.SCENARIOS.length; i++) { var sc = DS.scn(i); if (sc && !(s.cleared && s.cleared[i]) && DS.scnTickets && DS.scnTickets(sc) > 0) return i; } return 0; }
 function wiTkPool(s) { return DS.wiPool ? DS.wiPool(s).filter(function (r) { return !(r.L && r.L.who && r.L.who.wa); }) : []; }      // 2.21.0 위인 모집권: 새로 오거나 각성할 위인만 (이미 각성한 위인은 빼서 헛장이 없게)
-function wiCan(s) { return wiTkPool(s).length > 0; }
-// 5.31.0 열 번 모집: 위인 모집권 → 영웅 모집권 → 골드 차례로 열 번. 값과 규칙은 한 번씩 열 번 부를 때와 똑같다 (덤도 에누리도 없다).
+// 5.31.0 열 번 모집: 모집권 → 골드 차례로 열 번 (5.32.0 부터 모집권은 한 가지). 값과 규칙은 한 번씩 열 번 부를 때와 똑같다 (덤도 에누리도 없다).
 DS.TEN = { n: 10 };
 //   골드 값은 부를 때마다 다시 매긴다. 빈 가문이 찰수록 값이 오르므로(DS.recruitEmp) 미리 정확히 알 수 없다 (어느 병과가 올지는 뽑아 봐야 안다).
 //   그래서 단추에는 가장 많이 들 때의 값을 적는다 (gold: 부를 때마다 빈 가문이 하나씩 찬다고 친 값 · 실제로는 그보다 같거나 적게 든다). min = 빈 가문이 그대로일 때.
+// 한 번 부른다. 5.11.0 「패러디 영웅이 오는 장」(save.pwi)이 남아 있으면 그 수만큼은 패러디 위인 가운데서 온다 (예전에는 위인 모집권의 몫이었다)
+function recruit1(s) {
+  if (+s.pwi > 0 && DS.WI_PARODY_IDS) {
+    var wl = wiTkPool(s).filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }), pk = wl[Math.floor(Math.random() * wl.length)];
+    var r = pk ? DS.recruitHero(s, null, { wi: pk.w.id }) : null;
+    if (r) { s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; return r; }
+  }
+  return DS.recruitHero(s);
+}
 function tenPlan(s) {
-  var n = DS.TEN.n, w = wiCan(s) ? Math.min(n, Math.max(0, Math.floor(+s.wtk || 0))) : 0, t = Math.min(n - w, Math.max(0, Math.floor(+s.tickets || 0))), g = n - w - t, gold = 0, min = 0;
+  var n = DS.TEN.n, w = 0, t = Math.min(n, Math.max(0, Math.floor(+s.tickets || 0))), g = n - t, gold = 0, min = 0;
   if (g) {
     var R = DS.RECRUIT, base = DS.mercCost(DS.heroTier(s)) * (R.k || 1), h0 = DS.recruitHeat(s), e0 = DS.recruitOpenN(s), cap = R.cap > 0 ? R.cap : Infinity;
     for (var k = 0; k < g; k++) {
@@ -863,7 +862,7 @@ function tenPlan(s) {
 DS.tenPlan = tenPlan;
 function tenBtn(s, why) {
   var P = tenPlan(s), parts = [];
-  if (P.w) parts.push('위인 모집권 ' + P.w + '장'); if (P.t) parts.push('모집권 ' + P.t + '장'); if (P.g) parts.push((P.gold > P.min ? '최대 ' : '') + coin(P.gold));
+  if (P.t) parts.push('모집권 ' + P.t + '장'); if (P.g) parts.push((P.gold > P.min ? '최대 ' : '') + coin(P.gold));
   return '<button class="btn ten' + (P.ok && !why ? ' gold' : ' poor') + '" data-pull10="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>열 번 모집</span><small>' + (why ? '막사 가득' : parts.join(' + ')) + '</small></button>';
 }
 // 5.15.0 첫 출전까지는 모집권 잔액 옆에 실제로 나가는 가주들을 보여 준다.
@@ -890,19 +889,15 @@ function mercShop() {
     var tk = s.tickets || 0, nx = tk ? 0 : tkNext(s);      // 2.7.2: 모집권이 구석의 작은 글씨라 몇 장인지 몰랐다 — 카드 맨 위의 큰 칸으로
     // 2.30.0: 모집 단추가 맨 위. 값 풀이 · 가문 자리 · 확률은 아래에 접어 둔다
     var hr = DS.heroRoom(s), shut = DS.closedCls ? DS.closedCls(s) : [], vacN = hr.filter(function (ch) { return DS.vacant(s, ch); }).length, od = Math.round(DS.openOdds(s) * 100);
-    var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0, WO = !!(DS.WI_P && DS.WI_P.only);      // 5.29.0 WO: 영웅관에는 위인만 온다
+    var zzN = DS.fzShutList ? DS.fzShutList(s).length : 0, WO = !!(DS.WI_P && DS.WI_P.only);      // 5.29.0 WO: 영웅관에는 위인만 온다
     html += firstTeam(s, direct, reserve);
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">' + (WO ? '한 번에 위인 한 사람, 병과는 무작위' : '한 번에 한 사람, 병과는 무작위') + '</small></div>' +
       (DS.wiWishBar ? DS.wiWishBar(s) : '') +
-      (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>' + (WO ? '이미 각성한 위인은 빼고 온다' : '위인이 꼭 온다') + '</small></span>' +      // 2.21.0 위인 모집권
-        '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
       '<div class="gbtn' + (WO ? ' two' : ' one') + '"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button>' + (WO ? tenBtn(s, why) : '') + '</div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
-      (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>' + (WO ? '위인이 온다' : '전설 등급이 꼭 온다') + '</small></span>' +
-        '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       (!hr.length && !shut.length ? heroRoomLine(s) :
         foldBtn('ghouse', '가문 자리', (shut.length ? '닫힌 가문 ' + shut.length + '곳, ' + (od >= 100 ? '이번에 꼭 연다' : '열 확률 ' + od + '%') : vacN ? '빈 가문 ' + vacN + '곳' : '모두 찼다') + (zzN ? ' · 잠든 가문 ' + zzN + '곳' : '') + ' · 막사 ' + DS.barracks(s).length + '/' + DS.MERC_MAX) + (FOLD.ghouse ? heroRoomLine(s) : '')) +
@@ -925,22 +920,14 @@ function mercShop() {
     return label ? '<span class="tkpill">' + DS.iconHtml('misc', 'ticket', { size: 18 }) + '<b class="num">' + label + '</b></span>' : '';
   };
   o.foot = function () { return '<button class="btn" data-goparty="1">부대</button>'; };  o.draw();
-  function pull(leg) {
+  function pull() {      // 5.32.0: 모집권은 한 가지 (위인 모집권 · 전설 영웅 모집권의 갈래는 걷었다)
     var s = G.save, cost = DS.recruitPrice(s, 0), byT = false;
     if (busy()) { no('전투 중', DS.townWorkWhy ? DS.townWorkWhy() : '싸우는 중에는 할 수 없다'); return; }
     var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
     var r;
-    if (leg === 'wi') {      // 2.21.0 위인 모집권: 위인이 꼭 온다. 값도 두 천장도 건드리지 않는다
-      if (!(s.wtk > 0) || !wiCan(s)) { A('cancel'); toast('지금은 올 위인이 없다'); return; } var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0; s.wtk--; A('coin'); var wl = wiTkPool(s); if (+s.pwi > 0 && DS.WI_PARODY_IDS) { var wlp = wl.filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }); if (wlp.length) wl = wlp; s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; } var wpk = wl[Math.floor(Math.random() * wl.length)];      /* 5.11.0: 패러디 영웅이 오는 장 */ r = DS.recruitHero(s, null, { wi: wpk.w.id }); s.pity = pt1; if (R1) R1.p = wp1;
-      if (!r || !r.wi) { s.wtk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.wtk) delete s.wtk;
-    } else if (leg) {      // 2.14.0 전설 영웅 모집권: 전설 등급이 꼭 온다. 값도 천장도 건드리지 않는다
-      if (!(s.ltk > 0)) return; var pt0 = s.pity; s.ltk--; A('coin'); r = DS.recruitHero(s, null, { minG: 5 }); s.pity = pt0;
-      if (!r) { s.ltk++; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; } if (!s.ltk) delete s.ltk;
-    } else {
     if (s.tickets > 0) { s.tickets--; byT = true; A('coin'); } else if (!spend(cost)) return;
     if (!byT) DS.recruitPaid(s, 1);      // r35: 골드로 부르면 다음 값이 오른다 (모집권은 그대로)
-    r = DS.recruitHero(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
-    }
+    r = recruit1(s); if (!r) { if (byT) s.tickets++; else s.gold += cost; toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
     var special = r.wi && DS.wiPullShow;
     if (!special) r.m.nf = 1;      // 4.0.6: 찾아온 사람은 이름을 한 번 무료로 정한다
     reserve = r.role === 'sb' ? DS.CLASSES[r.ch.cls].name : '';
@@ -955,22 +942,12 @@ function mercShop() {
       if (r.role === 'open') houseOpenShow(r, function () { if (o.isConnected) o.draw(); toast(msg, 3200); }); else toast(msg, 3200);
     }, [note]);
   }
-  // 5.31.0 열 번 모집. 한 번 부르기: 위인 모집권이 있으면 그것부터, 다음은 영웅 모집권, 다음은 골드 (하나씩 부를 때와 같은 값 · 같은 규칙)
+  // 5.31.0 열 번 모집. 한 번 부르기: 모집권이 있으면 그것부터, 다음은 골드 (하나씩 부를 때와 같은 값 · 같은 규칙)
   function draw1(s) {
     var r;
-    if (s.wtk > 0 && wiCan(s)) {
-      var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0, wl = wiTkPool(s);
-      if (+s.pwi > 0 && DS.WI_PARODY_IDS) { var wlp = wl.filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }); if (wlp.length) wl = wlp; }
-      var wpk = wl[Math.floor(Math.random() * wl.length)];
-      r = wpk ? DS.recruitHero(s, null, { wi: wpk.w.id }) : null; s.pity = pt1; if (R1) R1.p = wp1;
-      if (!r || !r.wi) return null;
-      s.wtk--; if (!s.wtk) delete s.wtk;
-      if (+s.pwi > 0) { s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; }
-      return r;
-    }
-    if (s.tickets > 0) { r = DS.recruitHero(s); if (!r) return null; s.tickets--; return r; }
+    if (s.tickets > 0) { r = recruit1(s); if (!r) return null; s.tickets--; return r; }
     var cost = DS.recruitPrice(s, 0); if (!(s.gold >= cost)) return null;
-    r = DS.recruitHero(s); if (!r) return null;
+    r = recruit1(s); if (!r) return null;
     s.gold -= cost; DS.recruitPaid(s, 1);
     return r;
   }
@@ -995,7 +972,7 @@ function mercShop() {
     if (p10) { if (p10.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull10(); return; }
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
-    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'wi' ? 'wi' : p.dataset.pull === 'leg'); return; }
+    if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(); return; }
   });
   return o;
 }
@@ -2567,8 +2544,6 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
   [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
   html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
-  if (s.wtk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>위인 모집권 <i class="own">×' + s.wtk + '</i></b><small>위인이 꼭 오는 모집 1회 (영웅관)</small></div></div>';      // 2.21.0
-  if (s.ltk > 0) html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>전설 영웅 모집권 <i class="own">×' + s.ltk + '</i></b><small>전설 등급 영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
   if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
   var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
