@@ -77,6 +77,34 @@ DS.wiPullShow = function (r, cb) {
     U.showPull([r.m], function () { if (r.role === 'open' && DS.houseOpenShow) DS.houseOpenShow(r, function () { fin(msg); }); else fin(msg); }, [note]);
   });
 };
+// ── 5.31.0 열 번 모집의 결과: 가장 반가운 한 사람의 장면 뒤에 열 사람을 한 장에 ──
+//   반가운 차례: 찜한 위인 → 각성 → 처음 만난 위인. 장면은 한 번만 (열 번을 다 보이면 길다).
+function tenRank(r) { var k = r.wi.k; return (r.wi.wish ? 8 : 0) + (k === 'up' ? 4 : k === 'new' ? 2 : k === 'again' ? 1 : 0); }
+DS.wiTenShow = function (rs, cb) {
+  rs = (rs || []).filter(function (r) { return r && r.wi && W[r.wi.id]; });
+  var done = function () { if (cb) { var f = cb; cb = null; f(); } };
+  if (!rs.length) return done();
+  ids = null;
+  var best = rs.slice().sort(function (a, b) { return tenRank(b) - tenRank(a); })[0];
+  var n = { 'new': 0, again: 0, up: 0, dup: 0 }, wish = 0, open = 0;
+  rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; });
+  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', n.dup ? '모집권 ' + n.dup + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
+  function sheet() {
+    var h = '<div class="result ten r26"><h2>' + (rs.length >= 10 ? '열 사람이 왔다' : rs.length + '명이 왔다') + '</h2><p class="dim tensum">' + esc(sum) + '</p><div class="tenlist">' + rs.map(function (r, i) {
+      var w = W[r.wi.id], k = r.wi.k, ch = r.ch;
+      var where = k === 'up' || k === 'dup' ? '함께 있다' : r.role === 'open' ? '새 가문의 가주' : r.role === 'bear' ? '가주' : '막사';
+      var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? '모집권 1장' : k === 'again' ? '다시' : '새로';
+      return '<button type="button" class="tenrow k-' + k + (r.wi.wish ? ' wish' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
+        '<em class="tentag">' + (r.wi.wish ? '<u>찜</u>' : '') + esc(tag) + '</em></button>';
+    }).join('') + '</div><div class="pbtns"><button class="btn gold wide" data-close>확인</button></div></div>';
+    var o = U.overlay(h, 'modal center pullov tenov');
+    U.hydrate(o); A('pullHi'); if (wish || n.up) setTimeout(function () { if (o.isConnected) A('rare'); }, 260);
+    o.onclose = function () { U.toast(sum, 3200); done(); };
+    return o;
+  }
+  if ((G.quiet && !DS.wiCutForce) || mode() === 'off') return sheet();
+  DS.wiCut(best, function () { sheet(); });
+};
 // ── 영웅관 한 줄: 위인까지 n번 · 도감 ──
 DS.wiPityHtml = function (s) {
   if (!s) return '';

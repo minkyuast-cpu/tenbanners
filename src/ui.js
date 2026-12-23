@@ -845,6 +845,27 @@ DS.houseOpenShow = houseOpenShow;
 function tkNext(s) { for (var i = 1; i <= DS.SCENARIOS.length; i++) { var sc = DS.scn(i); if (sc && !(s.cleared && s.cleared[i]) && DS.scnTickets && DS.scnTickets(sc) > 0) return i; } return 0; }
 function wiTkPool(s) { return DS.wiPool ? DS.wiPool(s).filter(function (r) { return !(r.L && r.L.who && r.L.who.wa); }) : []; }      // 2.21.0 위인 모집권: 새로 오거나 각성할 위인만 (이미 각성한 위인은 빼서 헛장이 없게)
 function wiCan(s) { return wiTkPool(s).length > 0; }
+// 5.31.0 열 번 모집: 위인 모집권 → 영웅 모집권 → 골드 차례로 열 번. 값과 규칙은 한 번씩 열 번 부를 때와 똑같다 (덤도 에누리도 없다).
+DS.TEN = { n: 10 };
+//   골드 값은 부를 때마다 다시 매긴다. 빈 가문이 찰수록 값이 오르므로(DS.recruitEmp) 미리 정확히 알 수 없다 (어느 병과가 올지는 뽑아 봐야 안다).
+//   그래서 단추에는 가장 많이 들 때의 값을 적는다 (gold: 부를 때마다 빈 가문이 하나씩 찬다고 친 값 · 실제로는 그보다 같거나 적게 든다). min = 빈 가문이 그대로일 때.
+function tenPlan(s) {
+  var n = DS.TEN.n, w = wiCan(s) ? Math.min(n, Math.max(0, Math.floor(+s.wtk || 0))) : 0, t = Math.min(n - w, Math.max(0, Math.floor(+s.tickets || 0))), g = n - w - t, gold = 0, min = 0;
+  if (g) {
+    var R = DS.RECRUIT, base = DS.mercCost(DS.heroTier(s)) * (R.k || 1), h0 = DS.recruitHeat(s), e0 = DS.recruitOpenN(s), cap = R.cap > 0 ? R.cap : Infinity;
+    for (var k = 0; k < g; k++) {
+      var h = Math.min(R.max, h0 + k), p = function (e) { return Math.min(cap, Math.round(base * (R.emp || 1) / Math.max(1, e) * (1 + R.step * h) / 10) * 10); };
+      gold += p(e0 - (w + t + k)); min += p(e0);
+    }
+  }
+  return { w: w, t: t, g: g, gold: gold, min: min, ok: (s.gold || 0) >= gold };
+}
+DS.tenPlan = tenPlan;
+function tenBtn(s, why) {
+  var P = tenPlan(s), parts = [];
+  if (P.w) parts.push('위인 모집권 ' + P.w + '장'); if (P.t) parts.push('모집권 ' + P.t + '장'); if (P.g) parts.push((P.gold > P.min ? '최대 ' : '') + coin(P.gold));
+  return '<button class="btn ten' + (P.ok && !why ? ' gold' : ' poor') + '" data-pull10="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>열 번 모집</span><small>' + (why ? '막사 가득' : parts.join(' + ')) + '</small></button>';
+}
 // 5.15.0 첫 출전까지는 모집권 잔액 옆에 실제로 나가는 가주들을 보여 준다.
 function firstTeam(s, direct, reserve) {
   if (s.cleared[1] || s.lapse || (DS.genNow && DS.genNow(s) > 1)) return '';
@@ -878,7 +899,7 @@ function mercShop() {
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
-      '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
+      '<div class="gbtn' + (WO ? ' two' : ' one') + '"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button>' + (WO ? tenBtn(s, why) : '') + '</div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
       (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>' + (WO ? '위인이 온다' : '전설 등급이 꼭 온다') + '</small></span>' +
         '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
@@ -934,9 +955,44 @@ function mercShop() {
       if (r.role === 'open') houseOpenShow(r, function () { if (o.isConnected) o.draw(); toast(msg, 3200); }); else toast(msg, 3200);
     }, [note]);
   }
+  // 5.31.0 열 번 모집. 한 번 부르기: 위인 모집권이 있으면 그것부터, 다음은 영웅 모집권, 다음은 골드 (하나씩 부를 때와 같은 값 · 같은 규칙)
+  function draw1(s) {
+    var r;
+    if (s.wtk > 0 && wiCan(s)) {
+      var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0, wl = wiTkPool(s);
+      if (+s.pwi > 0 && DS.WI_PARODY_IDS) { var wlp = wl.filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }); if (wlp.length) wl = wlp; }
+      var wpk = wl[Math.floor(Math.random() * wl.length)];
+      r = wpk ? DS.recruitHero(s, null, { wi: wpk.w.id }) : null; s.pity = pt1; if (R1) R1.p = wp1;
+      if (!r || !r.wi) return null;
+      s.wtk--; if (!s.wtk) delete s.wtk;
+      if (+s.pwi > 0) { s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; }
+      return r;
+    }
+    if (s.tickets > 0) { r = DS.recruitHero(s); if (!r) return null; s.tickets--; return r; }
+    var cost = DS.recruitPrice(s, 0); if (!(s.gold >= cost)) return null;
+    r = DS.recruitHero(s); if (!r) return null;
+    s.gold -= cost; DS.recruitPaid(s, 1);
+    return r;
+  }
+  function pull10() {
+    var s = G.save;
+    if (busy()) { no('전투 중', DS.townWorkWhy ? DS.townWorkWhy() : '싸우는 중에는 할 수 없다'); return; }
+    var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
+    var P = tenPlan(s); if (!P.ok) { no('골드', '골드가 모자라다. 열 번에 ' + (P.gold > P.min ? '많으면 ' : '') + U.fmtN(P.gold) + ' 골드가 든다 (지금 ' + U.fmtN(s.gold) + ')'); goldShake(); return; }
+    var rs = [], r;
+    while (rs.length < DS.TEN.n) { r = draw1(s); if (!r) break; rs.push(r); }
+    if (!rs.length) { A('cancel'); toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
+    A('coin'); if (DS.saveTick) DS.saveTick();
+    reserve = ''; DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();
+    var after = function () { if (o.isConnected) o.draw(); if (rs.length < DS.TEN.n) toast(rs.length + '명까지 왔다. ' + (DS.recruitWhy(s) || '더 부를 수 없다'), 3600); };
+    if (DS.wiTenShow) DS.wiTenShow(rs, after); else after();
+  }
+  DS.pull10 = pull10;
   o.addEventListener('click', function (e) {
     var gate = e.target.closest('[data-firstgate]');
     if (gate && o.isConnected) { mapTap(gate, o); return; }
+    var p10 = e.target.closest('[data-pull10]');
+    if (p10) { if (p10.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull10(); return; }
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
     if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'wi' ? 'wi' : p.dataset.pull === 'leg'); return; }
