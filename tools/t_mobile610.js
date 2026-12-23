@@ -2,12 +2,12 @@
 module.exports = async function(p,shot,L) {
   var A=L.assert;
   function key(k){return p.click('[data-sr="'+k+'"]',{timeout:5000});}
-  await p.waitForSelector('#s-title:not(.tin) .dawn-door');
+  await p.waitForSelector('#s-title:not(.tin) #btnNew');
   await shot('home');
-  A(await p.evaluate(function(){
-    var r=document.querySelector('.dawn-door').getBoundingClientRect();
-    return r.height>=44 && r.bottom<=innerHeight && document.querySelectorAll('.dawn-door canvas').length===2;
-  }),'title and two portraits');
+  A(await p.evaluate(function(){      // 5.30.0: 첫 화면에 기술 구경 단추가 없다. 새로 시작 단추가 화면 안에 있다
+    var r=document.querySelector('#btnNew').getBoundingClientRect();
+    return r.height>=44 && r.bottom<=innerHeight && !document.querySelector('.dawn-door');
+  }),'title: the start button fits and there is no showcase button');
   await p.evaluate(() => { DS.skillHall(); });
   await p.click('.sr-hold');
   var bar=p.locator('.sr-track i'), pos=await bar.getAttribute('style');

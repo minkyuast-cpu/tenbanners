@@ -26,11 +26,11 @@ module.exports=async function(page,shot,L) {
     };
   });
   await page.evaluate(() => { DS.skillHall(); });await tap('[data-sr=find]');
-  const expected=await ev(()=>[...new Set(DS.WI_PARODY_IDS.concat(DS.WI_DAWN_IDS))].sort().join());
-  A((await ids()).sort().join()===expected,'첫 화면과 도감의 미리 보기 명단이 같다');
+  const expected=await ev(()=>DS.WI_LIST.map(w=>w.id).sort().join());      // 5.30.0: 모든 위인을 미리 본다
+  A((await ids()).sort().join()===expected,'기술 구경의 명단은 위인 모두다');
   const input=page.locator(shelf+'input');
   await input.fill('계백');
-  A(!(await ids()).includes('gyebaek'),'아직 못 만난 위인의 숨은 이름을 드러내지 않는다');
+  A((await ids()).includes('gyebaek'),'아직 못 만난 위인도 이름으로 찾는다 (5.30.0: 모두 미리 본다)');
   await input.fill('<img onerror=alert(1)>');
   A(!(await ids()).length && !await page.locator(shelf+'img').count(),'빈 검색과 글자 입력');
   await tap(shelf+'.sg-empty button');

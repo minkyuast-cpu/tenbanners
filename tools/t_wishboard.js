@@ -77,8 +77,8 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => {
     const s=DS.G.save, before=s.wi.w.join(), secret=DS.wiDex(s).find(r=>r.st==='none' && !DS.wiShelfRows().some(x=>x.w.id===r.w.id));
     const bad=['seongdol','bitna','unknown'].some(id=>DS.wiWishReplace(s,'dalma',id));
-    const clone=DS.Save.read(JSON.stringify(s)); clone.wi.w=[secret.w.id];
-    return !bad && s.wi.w.join()===before && !DS.wiWishReplace(s,'missing','dalma') && !DS.wiWishBar(clone).includes(secret.w.n);
-  }), '각성 완료, 중복, 잘못된 자리는 거절하고 숨은 이름은 지킨다');
+    // 5.30.0: 도감이 모든 위인을 미리 보여 주므로 숨은 이름은 이제 없다
+    return !bad && s.wi.w.join()===before && !DS.wiWishReplace(s,'missing','dalma') && !secret;
+  }), '각성 완료, 중복, 잘못된 자리는 거절한다. 숨은 이름은 이제 없다');
   console.log('PASS t_wishboard');
 };

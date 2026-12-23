@@ -37,12 +37,12 @@ module.exports = async function (page, shot, L) {
   await search.fill('ㅇ ㅅ ㅅ');
   A((await ids()).includes('yisunsin') && await search.evaluate(el => el === document.activeElement), 'initials and focus');
   await search.fill('계백');
-  A(!(await ids()).includes('gyebaek'), 'search cannot expose an uncollected name');
+  A((await ids()).includes('gyebaek'), 'search finds a hero by name before meeting them (5.30.0: the dex previews everyone)');
   await search.fill('<img src=x onerror=alert(1)>');
   A(await cards.count() === 0 && await dex.locator('.wiempty').isVisible() && !await dex.locator('img').count(), 'empty result is safe');
   await tap('.wiempty button');
   await tap('[data-wipeek]');
-  const available = await ev(() => new Set([...DS.WI_DAWN_IDS, ...DS.WI_PARODY_IDS, 'kimyusin', 'yisunsin', 'jeanne']).size);
+  const available = await ev(() => DS.WI_LIST.length);      // 5.30.0: 모두 미리 볼 수 있다
   A(await cards.count() === available, 'preview uses the same rules as the book');
   await dex.locator('[data-wiclass]').selectOption('inf');
   await dex.locator('[data-wistate]').selectOption('none');
@@ -97,11 +97,11 @@ module.exports = async function (page, shot, L) {
   A(Math.abs((await scroll()) - prev) < 3, 'the last row returns to the same position');
   A(await ev(() => JSON.stringify(DS.G.save.wi) === window.beforeWI), 'browsing never changes the collection');
   await ev(() => DS.wiDexOpen('gyebaek'));
-  A(await dex.locator('.widh b').innerText() === '???' && !await dex.locator('[data-show-wi]').count(), 'direct link to hidden hero has no preview');
+  A(await dex.locator('.widh b').innerText() === '계백' && await dex.locator('[data-show-wi]').count() === 1, 'a hero not met yet opens with name and preview (5.30.0: the dex previews everyone)');
   await tap('[data-wipick]');
   A(await dex.locator('.wicard canvas').count() === total, 'direct links also load every portrait on return');
   await tap('[data-wiid="kimyusin"]');
-  A(await dex.locator('[data-show-wi]').count() === 1 && !(await dex.locator('.wipair').innerText()).includes('계백'), 'comparison preserves the locked side');
+  A(await dex.locator('[data-show-wi]').count() === 2 && (await dex.locator('.wipair').innerText()).includes('계백'), 'comparison shows both sides by name, each with a preview');
   await tap('[data-wiback]');
   A(!await dex.locator('.wipin').isVisible() && await fit(), 'back clears comparison');
 };

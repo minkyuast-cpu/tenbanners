@@ -32,14 +32,14 @@ module.exports = async function (page, shot, L) {
   A(await query.inputValue() === '새벽 수호대', '작품과 기술 구경을 닫아도 검색 조건이 남는다');
   await tap(dex+'.wiquery [data-wireset]');
   A(await page.locator(dex+'.wkbox[open]').count() === 1, '조건을 지우면 인연 목록이 다시 펼쳐진다');
-  const unknown = await ev(() => {
-    const known = DS.wiShelfRows().map(r=>r.w.id);
-    const B = DS.WI_WORK.find(b => b.ids.some(id=>!known.includes(id)));
-    return {k:B.k, blocked:B.ids.filter(id=>!known.includes(id)), n:B.ids.filter(id=>known.includes(id)).length};
+  // 5.30.0: 도감이 모든 위인을 미리 보여 준다. 숨은 위인은 없고, 명단에는 그 작품의 모두가 이름과 함께 나온다
+  const whole = await ev(() => {
+    const known = DS.wiShelfRows().map(r=>r.w.id), B = DS.WI_WORK.find(b => b.k === 'w_op');
+    return {k:B.k, n:B.ids.length, all:DS.WI_WORK.every(b => b.ids.every(id=>known.includes(id)))};
   });
-  await tap(dex+'[data-work="'+unknown.k+'"]');
+  await tap(dex+'[data-work="'+whole.k+'"]');
   const shown = await ids(book+'[data-wkmember]');
-  A(shown.length === unknown.n && unknown.blocked.every(id=>!shown.includes(id)) && await page.locator(book+'.wksecret').count(), '숨은 위인은 이름과 초상 없이 수만 알린다');
+  A(whole.all && shown.length === whole.n && shown.includes('luffy') && !await page.locator(book+'.wksecret').count(), '숨은 위인이 없다. 명단에 그 작품의 모두가 나온다');
   await tap(book+'[data-close]');
   const team = await ev(() => {
     DS.ui.closeAll();
