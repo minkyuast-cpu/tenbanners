@@ -45,5 +45,20 @@ module.exports = async (page, shot) => {
   d = await ev(() => ({ dead: !!window.__m.dead, g1: DS.G.save.gold, over: !!DS.G.ending }));
   A(d.dead && d.g1 - c.g0 >= c.gold && !d.over, 'killing it pays at least its gold (' + c.g0 + ' → ' + d.g1 + ') and the fight goes on');
   await shot('treasure');
+  // ③ 5.41.0: 처음 화면에 들어올 때 한 번만 알린다 (조용한 시험에서는 뜨지 않고 봤다고 적지도 않는다)
+  c = await ev(() => ({ seen: DS.G.save.seen.treasure || 0, text: DS.TREASURE_HINT }));
+  A(!c.seen && c.text === '보물 궤짝이 자고 있다. 누르면 싸운다.', 'a quiet run does not mark the hint as seen');
+  await ev(() => { DS.ui.closeAll(); DS.G.save.opt.hunt = false; DS.startScenario(DS.scn(6)); DS.G.sim.hunt = false; });
+  await sleep(1200);
+  await ev(() => { const sim = DS.G.sim, m = sim.units.find(u => u.treasure), h = sim.byId[sim.heroId] || sim.units.find(u => u.side === 'ally'); window.__m = m; sim.unplace && sim.unplace(h); h.x = m.x - 3; h.y = m.y + 1; sim.place && sim.place(h); h.mhp = h.hp = 99999; DS.G.coachAt = -1e9; DS.G.quiet = false; });
+  let got = null;
+  for (let i = 0; i < 24 && !got; i++) { await sleep(300); got = await ev(() => { const k = document.getElementById('toast'), t = k ? (k.textContent || '').trim() : ''; return /보물 궤짝/.test(t) ? { t, fits: k.getBoundingClientRect().right <= innerWidth + 0.5 && k.getBoundingClientRect().left >= -0.5, hole: !!document.querySelector('.coach') } : null; }); }
+  A(got && got.t === c.text && got.fits && !got.hole, 'when the sleeping chest first comes on screen the game says so in one line: 「' + (got && got.t) + '」');
+  await shot('treasure_hint');
+  c = await ev(() => { const m = window.__m; return { seen: DS.G.save.seen.treasure, aggro: !!m.aggro, hp: m.hp === m.mhp }; });
+  A(c.seen === 1 && !c.aggro && c.hp, 'it is remembered in the save and the chest still sleeps');
+  await ev(() => { const k = document.getElementById('toast'); if (k) k.textContent = ''; }); await sleep(1800);
+  A(!(await ev(() => /보물 궤짝/.test((document.getElementById('toast') || {}).textContent || ''))), 'the hint does not come back');
+  await ev(() => { DS.G.quiet = true; });
   console.log('PASS t_treasure');
 };

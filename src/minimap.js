@@ -151,7 +151,7 @@ function scout(c, z, S, panel) {
     groups.push({ p: point, members: members, label: label, dist: d, dir: dir });
   }
   sim.groups.forEach(function (g) {
-    if (g.alive > 0 && units[g.id]) add(g, units[g.id], el[g.id] ? '현상금' : g.lair ? '소굴' : '');
+    if (g.alive > 0 && units[g.id]) add(g, units[g.id], el[g.id] ? '현상금' : g.lair ? '소굴' : units[g.id][0].treasure ? '보물 궤짝' : '');      // 5.41.0: 자는 궤짝은 정찰 목록에서 제 이름으로
   });
   if (gold && gold.us) {
     var left = gold.us.filter(function (u) { return !u.dead && !u.gone; });
