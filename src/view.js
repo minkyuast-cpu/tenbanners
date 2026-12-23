@@ -1333,7 +1333,7 @@ V.drawDecor = function (g, d) {
   var cv = DS.spriteCanvas(d.sprite, null, { flip: flip, hd: 1 });
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x * 16 + 4.5, d.y * 16 + 12.5, 7, 0.5); g.fillRect(x * 16 + 3, d.y * 16 + 13, 10, 2); g.fillRect(x * 16 + 4.5, d.y * 16 + 15, 7, 0.5);
   if (cv.art) {      // 2.15.0 생기: 새 그림의 마을 사람은 발밑을 축으로 숨 쉰다 (두 장짜리 들썩임 대신 · 움직임 줄이기면 가만히)
-    var lw = lwOf(cv), nb = this.calmN ? 0 : hop ? 0.9 * hop : Math.sin(t * 2.2 + d.x * 1.7 + d.y), nw = lw * (1 - 0.015 * nb), nh = lw * (1 + 0.025 * nb);
+    var lw = lwOf(cv), nb = this.calmN || d.still ? 0 : hop ? 0.9 * hop : Math.sin(t * 2.2 + d.x * 1.7 + d.y), nw = lw * (1 - 0.015 * nb), nh = lw * (1 + 0.025 * nb);
     g.drawImage(cv, x * 16 + (lw - nw) / 2, d.y * 16 - 2 - hop + (lw - nh) * 0.96, nw, nh); return;
   }
   g.drawImage(cv, x * 16, d.y * 16 - 2 - hop + (hop ? 0 : (Math.floor(t * 1.4 + d.x * 0.37) & 1) ? -1 : 0), lwOf(cv), lwOf(cv));

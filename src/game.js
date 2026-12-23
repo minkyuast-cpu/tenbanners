@@ -698,7 +698,7 @@ function startScenario(s) {
   if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
   if (run && run.n > 1 && s.caveK === 0) { try { if (DS.w3Flush) DS.w3Flush(); if (DS.bigFlush) DS.bigFlush(); } catch (x) {} }      // 5.1.0: 굴이 바뀌면 앞 굴의 땅 무늬 · 큰 보스 그림을 내려놓는다 (깊이 내려갈수록 그림이 쌓이지 않게)
-  G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
+  G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id, decor: DS.ART === 'new' || DS.ART == null ? b.decor || [] : [] });      // 5.43.0: 방의 소품 (새 그림에서만)
   DS.duetStart(sim, s);
   DS.forgeStart(sim,sv,s);
   DS.watchStart(sim,s);

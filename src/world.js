@@ -552,7 +552,9 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
     if (spot) { var tu = put('mimic', spot[0], spot[1], 'tr', { L: s.L }); tu.gold = Math.round((tu.gold || 0) * CH.gold); tu.pitRare = 1; tu.treasure = 1; tu.calmT = 1e9; }      // calmT: 궤짝인 척 자고 있다. 다가가도 깨지 않고 자동 사냥도 건드리지 않는다. 직접 때려야 깨어난다 (engine.js rouse 가 calmT 를 푼다)
   }
   var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]].map(function (p) { return [p[0], p[1] + (SH - SH0)]; });      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
-  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost) };
+  // 5.43.0 방의 흔적: 초소 사이의 방 구석에 소품 하나씩 (roomprops.js · 그림뿐이라 길과 싸움에 닿지 않는다 · 따로 굴린 씨앗이라 적의 자리는 그대로다)
+  var decor = long && s.boss && s.boss !== 'herald' && !s.pit && !s.gen && DS.scnProps ? DS.scnProps(g, posts.slice(0, nPost), units, s.id) : [];
+  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost), decor: decor };
 };
 // 보상 적용. 돌려주는 값: 화면에 보여 줄 목록
 // 2.2.4: 시나리오로 가문이 합류하던 길(DS.joinOf · DS.joinPlan · DS.startSwap)은 걷었다. 보상의 join 은 이제 「처음 깨면 모집권 한 장 더」와 이야기(5번 맺음 글)만 읽는다
