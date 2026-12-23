@@ -36,7 +36,7 @@ module.exports = async (page, shot) => {
   let d = await ev(() => { const m = window.__m, h = window.__h; return { aggro: !!m.aggro, hp: m.hp === m.mhp, dist: Math.abs(h.x - m.x) + Math.abs(h.y - m.y) }; });
   A(!d.aggro && d.hp, 'standing right next to it with auto hunt on does not wake it and nobody attacks it (the lord has walked off, ' + d.dist + ' tiles away)');
   // 직접 때리면 깨어나 싸운다
-  await ev(() => { const sim = DS.G.sim, m = window.__m, h = window.__h; sim.hunt = false; DS.G.save.opt.hunt = false; sim.unplace && sim.unplace(h); h.x = m.x - 1; h.y = m.y; sim.place && sim.place(h); h.order = { t: 'attack', tid: m.id }; });      // 적을 눌렀을 때 game.js 가 내리는 것과 같은 명령
+  await ev(() => { const sim = DS.G.sim, m = window.__m, h = window.__h; sim.hunt = false; DS.G.save.opt.hunt = false; sim.unplace && sim.unplace(h); h.x = m.x - 1; h.y = m.y; sim.place && sim.place(h); m.atk = 0; m.mag = 0; h.mhp = h.hp = 99999; h.order = { t: 'attack', tid: m.id }; });      // 시험의 맹주는 1레벨이다: 깨운 궤짝에게 먼저 쓰러지지 않게 해 둔다      // 적을 눌렀을 때 game.js 가 내리는 것과 같은 명령
   for (let i = 0; i < 30; i++) { await sleep(250); if (await ev(() => window.__m.hp < window.__m.mhp)) break; }
   d = await ev(() => { const m = window.__m; const r = { aggro: !!m.aggro, calm: m.calmT }; m.hp = 1; DS.G.sim.hunt = true; return r; });
   A(d.aggro && !(d.calm > 0), 'an attack order (what a tap on it gives) wakes it and it fights like any enemy from then on');
