@@ -27,11 +27,11 @@ module.exports = async function (page, shot, L) {
       !DS.battleLoss({sim:{units:[{role:'cmd',side:'enemy',dead:true}]}}) && DS.lossLines(20).length>=3;
     const branch=(choice)=>{
       s.chs={k:DS.cycKey(s),3:choice,13:choice,24:choice};
-      return [8,20,26].map(n=>DS.storyResolve(DS.scn(n).outro).map(l=>l.t).join(' ')).join(' ');
+      return [8,20,25].map(n=>DS.storyResolve(DS.scn(n).outro).map(l=>l.t).join(' ')).join(' ');
     };
     const b=branch('b'),a=branch('a');
-    const qa=/길 알려 주는/.test(a)&&/글씨가 나보다/.test(a)&&/발판/.test(a)&&!/손가락 하나에/.test(a);
-    const qb=/손가락 하나에/.test(b)&&/두 번째 마루/.test(b)&&/열세 번째 당번/.test(b)&&!/길 알려 주는/.test(b);
+    const qa=/길 알려 주는/.test(a)&&/장부에도 읽힐 만큼/.test(a)&&/발판/.test(a)&&!/지게 안에 저거랑/.test(a);
+    const qb=/지게 안에 저거랑/.test(b)&&/저 흥얼대는 양반/.test(b)&&/당번들이 문을 열었다/.test(b)&&!/길 알려 주는/.test(b);
     window.resources=()=>JSON.stringify([s.chs,s.cleared,s.tickets,s.gold,s.bestTenths]);
     window.preRead=window.resources();
     return {fresh,clean,ignored,slower,faster,saved,lost,qa,qb};
@@ -41,7 +41,7 @@ module.exports = async function (page, shot, L) {
   await tap('.menu:not(.ghost) [data-storybook]'); await see('book');
   A(await ev(()=>document.querySelectorAll('.jr-book [data-read]').length===20 && !document.querySelector('[data-read="21"],[data-endstory]')), '깬 이야기만 연다');
   await tap('[data-act="1"]'); await tap('[data-recall="14"]'); await see('story');
-  A(await ev(()=>document.querySelector('.story .line').textContent.includes('이불 한 귀')), '14번 맺음');
+  A(await ev(()=>document.querySelector('.story .line').textContent.includes('누나가 내민 바지를')), '14번 맺음');
   await tap('.story .skip'); await L.sleep(240); await tap('[data-recall="13"]'); await tap('.story .skip'); await L.sleep(240);
   A(await ev(()=>window.preRead===window.resources()&&!document.querySelector('.chov')), '보상과 갈림을 그대로 둔다');
   await tap('.jr-book [data-close]'); await L.sleep(260); await tap('.menu:not(.ghost) [data-journey]'); await see('goals');

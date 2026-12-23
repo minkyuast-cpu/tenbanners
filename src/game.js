@@ -345,16 +345,37 @@ function story(lines, cb, who, opt) {
   if (lines && !(lines instanceof Array)) lines = [lines];
   if (lines) { try { lines = storyLines(lines); } catch (x) {} }
   if (!lines || !lines.length) { if (cb) cb(); return; }
-  var ST = (opt && opt.stage) || null, i = 0, done = false, n = lines.length, rv = null, lockT = 0, lastKey = null, holdT = 0;
+  var ST = (opt && opt.stage) || (DS.dramaStage && DS.dramaStage(lines, who, opt)) || null, i = 0, done = false, n = lines.length, rv = null, lockT = 0, lastKey = null, holdT = 0;
   function inst() { return !!G.quiet || calm(); }
   var o = overlay('<div class="story-box"><span class="sp"></span><p class="who"></p><p class="line"></p>' + (n > 2 ? '<button class="skip">건너뛰기 ▸▸</button>' : '') + '<button class="back" aria-label="앞 줄 다시 보기" hidden>◀</button><span class="next"></span></div>', 'story modal' + (ST ? ' stg ' + (ST.cls || '') : ''));
   var box = $('.story-box', o), lineEl = $('.line', o), whoEl = $('.who', o), sp = $('.sp', o), nextEl = $('.next', o), backEl = $('.back', o);
   if (ST && ST.bg) o.insertBefore(ST.bg, o.firstChild);
   if (ST) { var shS = $('.sheet', o); [$('.skip', o), backEl, nextEl].forEach(function (x) { if (x) shS.appendChild(x); }); }      // 무대: 건너뛰기 · ◀ · 넘김 표시는 글 상자 밖(화면 가장자리)에 — 말풍선이 움직여도 따라가지 않는다
   if (ST && ST.init) { try { ST.init(lines, o); } catch (x) {} }
+  // 자동 읽기는 이 창 안에서만. 마을과 싸움, 보상, 갈림길의 단추는 누르지 않는다.
+  var reading = !!(opt && opt.chain && opt.chain.auto), timer = 0, auto = null, tick = false;
+  if (ST && DS.watchControls) auto = DS.watchControls(o, reading);
+  function schedule() {
+    clearTimeout(timer);
+    if (!reading || done || !o.isConnected) return;
+    var gap = Math.max(2150, Math.min(6700, 1150 + 103 * Array.from(lineEl.textContent).length));
+    timer = setTimeout(function () {
+      if (!o.isConnected || done || !reading) return;
+      if (document.hidden || $$('.ov:not(.ghost)', root()).pop() !== o || performance.now() < lockT) { schedule(); return; }
+      tick = true; o.click(); tick = false;
+    }, gap);
+  }
+  function setReading(on) {
+    reading = on;
+    if (opt && opt.chain) opt.chain.auto = on;
+    if (auto) auto(on);
+    clearTimeout(timer);
+    if (!rv) schedule();
+  }
+  o.onclose = function () { clearTimeout(timer); stop(); };
   var tt = $('#toast'); if (tt) { tt.classList.remove('on'); clearTimeout(toastT); }      // 이야기 창이 열리면 떠 있던 토스트(튜토리얼 등)는 걷는다 — 글 상자가 둘 겹치지 않게 (QA K8)
   function end() {
-    if (done) return; done = true; stop();
+    if (done) return; done = true; clearTimeout(timer); stop();
     var fin = function () { o.close(); if (cb) cb(); };
     if (ST && ST.out && !inst()) { try { ST.out(fin, o); } catch (x) { fin(); } } else fin();
   }
@@ -364,6 +385,7 @@ function story(lines, cb, who, opt) {
     var hold = ST && ST.hold && !inst() ? +ST.hold(i, lines[i]) || 0 : 0;
     lockT = inst() ? 0 : Math.max(lockT, performance.now() + Math.max(hold, byTap ? 140 : 0));
     box.classList.toggle('wait', hold > 0); clearTimeout(holdT);
+    schedule();
     if (hold > 0) holdT = setTimeout(function () { box.classList.remove('wait'); }, hold);
   }
   function typeLine(text) {      // 타자: 보이는 몫(.tw)과 아직 안 보이는 몫(.tw-r, 자리는 차지한다 — 줄바꿈이 흔들리지 않는다)
@@ -406,6 +428,7 @@ function story(lines, cb, who, opt) {
     })();
   }
   function put(noAnim) {
+    clearTimeout(timer);
     var l = lines[i], obj = !!l && typeof l === 'object', pic = '', text = lineText(l), kind = '', quick = !!noAnim || inst();
     stop();
     if (obj && l.c) { try { pic = speakerSpr(l.c); } catch (x) { pic = ''; } }
@@ -433,10 +456,15 @@ function story(lines, cb, who, opt) {
   o.addEventListener('click', function (e) {
     var now = performance.now();
     if (done || now - o.born < 250) return;      // 연 탭의 click 이 넘김으로 읽히지 않게
-    if (e.target.closest && e.target.closest('.skip')) { A('tap'); end(); return; }
+    if (e.target.closest && e.target.closest('.dr-read')) { A('tap'); setReading(!reading); return; }
+    if (e.target.closest && e.target.closest('.skip')) {
+      if (opt && opt.chain) opt.chain.stopped = true;
+      A('tap'); end(); return;
+    }
+    if (!tick && reading) setReading(false);
     if (e.target.closest && e.target.closest('.back')) { if (i > 0) { A('tap'); i--; put(true); } return; }      // ◀ 앞 줄을 다시 본다
     if (now < lockT) return;
-    A('tap');
+    if (!tick) A('tap');
     if (rv) { var r0 = rv; rv = null; r0.fin(); box.classList.remove('rolling'); shown(true); return; }      // 첫 탭: 줄을 마저 띄운다
     if (++i >= n) { i = n - 1; end(); } else put();
   });

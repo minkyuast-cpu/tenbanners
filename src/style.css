@@ -9844,6 +9844,73 @@ html body #app#app .oft :is(.oft-stay,.oft-done) {color:#b6f1da;background:#1527
 html body #app#app .oft .oft-done .oft-say {text-align:left;color:#f4e4bf;font-size:13px;padding:5px 0 1px;margin:0}
 .oft-pick:active {filter:brightness(1.26)}
 
+/* 5.36.0 아홉 시 육 분. 그림과 대사의 자리를 나누고 화면 모서리는 넘김 단추에 남겨 둔다. */
+.ov.story.stg { --dr-foot:max(12px,env(safe-area-inset-bottom,0px)); }
+html body #app .ov.story.stg .sheet > .dr-read {
+  position:absolute; right:max(10px,env(safe-area-inset-right,0px)); bottom:var(--dr-foot);
+  display:flex; align-items:center; justify-content:center; min-height:40px; min-width:78px; padding:0 9px;
+  font:700 13px var(--f-11); color:#eee4c8; background:#111923bd; border:1px solid #ead5a051; border-radius:20px;
+}
+html body #app .ov.story.stg .sheet > .dr-read[aria-pressed="true"] { background:#ffe1a7; border-color:transparent; color:#25171f; }
+html body #app .ov.story.stg .sheet > .next { bottom:calc(var(--dr-foot) + 11px); left:48px; right:82px; font-size:12px; line-height:18px; white-space:nowrap; color:#c5cad4; }
+html body #app .ov.story.stg .sheet > .back { bottom:var(--dr-foot); left:max(6px,env(safe-area-inset-left,0px)); color:#f8e4c4; }
+.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　해밀 방송실　　오후 9시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
+.ov.story.stg.drama { overflow:hidden; padding:0; background:#080c18; --dr-side:clamp(18px,6vw,42px); }
+.dr-frame,.dr-edge,.dr-view { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.dr-view { bottom:26%; }
+.dr-view svg { width:100%; height:100%; display:block; }
+.dr-edge { background:linear-gradient(#060916b0,transparent 25%,transparent 51%,#080c18 74%); }
+.dr-caption { position:absolute; top:max(21px,env(safe-area-inset-top,0px)); left:var(--dr-side); right:115px; color:#fff6e6; text-shadow:0 2px 5px #080c18; text-align:left; }
+.dr-caption small { display:flex; align-items:center; font:700 12px var(--f-11); letter-spacing:.1em; color:#ffe0ad; }
+.dr-caption i { display:inline-block; margin-right:8px; background:#ff725c; width:7px; height:7px; border-radius:50%; box-shadow:0 0 8px #fe7564; }
+.dr-caption strong { display:block; margin-top:7px; font:700 clamp(18px,5vw,24px)/1.3 var(--f-14); word-break:keep-all; }
+.dr-meter { position:absolute; left:var(--dr-side); right:var(--dr-side); bottom:calc(var(--dr-foot) + 49px); height:2px; background:#ebd3b030; }
+.dr-meter b { display:block; height:100%; background:#f1be78; }
+html body #app .ov.story.stg.drama .sheet { box-shadow:none; padding:0 var(--dr-side) calc(var(--dr-foot) + 62px); justify-content:flex-end; }
+html body #app .ov.story.stg.drama .story-box[data-k] {
+  align-self:center; justify-items:start; align-content:start; text-align:left; padding:0; margin:0; min-height:clamp(138px,19vh,178px);
+  width:100%; max-width:530px; border:0; border-radius:0; gap:8px; box-shadow:none; animation:none; background:transparent;
+}
+html body #app .ov.story.stg.drama .story-box[data-k] .who {
+  display:block; justify-self:start; letter-spacing:.05em; margin:0; color:#ffcd89; font:700 16px/1.4 var(--f-14); text-shadow:0 1px 5px #070b15;
+}
+html body #app .ov.story.stg.drama .story-box[data-k="nar"] .who { display:none; }
+html body #app .ov.story.stg.drama .story-box[data-k="hero"] .who { color:#8fe2d1; }
+html body #app .ov.story.stg.drama .story-box[data-k="chat"] .who { color:#cdb7f9; }
+html body #app .ov.story.stg.drama .story-box[data-k] .line {
+  font:600 clamp(17px,4.9vw,21px)/1.55 var(--f-14); color:#fff6e5; text-align:left; text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere; text-shadow:0 1px 5px #080c18;
+}
+html body #app .ov.story.stg.drama .story-box[data-k="nar"] .line { margin-top:13px; color:#ece6dc; }
+html body #app .ov.story.stg.drama .sheet > .skip { background:#070b1578; border-color:#efe3d049; color:#fff5d9; opacity:1; }
+@media(max-height:650px) and (orientation:portrait){
+  .dr-view { bottom:31%; }
+  .dr-edge { background:linear-gradient(#060916b0,transparent 28%,transparent 43%,#080c18 69%); }
+  html body #app .ov.story.stg.drama .story-box[data-k] { min-height:125px; gap:4px; }
+  html body #app .ov.story.stg.drama .story-box[data-k] .line { font-size:16px; line-height:1.48; }
+}
+@media(orientation:landscape) {
+  .dr-view { right:48%; bottom:0; }
+  .dr-edge { background:linear-gradient(90deg,transparent 34%,#080c18 52%),linear-gradient(#060916aa, transparent 31%,transparent 74%,#080c18 100%); }
+  html body #app .ov.story.stg.drama .sheet { justify-content:center; padding:56px max(20px,env(safe-area-inset-right,0px)) calc(55px + var(--dr-foot)) 51%; }
+  html body #app .ov.story.stg.drama .story-box[data-k] { min-height:0; gap:5px; }
+  html body #app .ov.story.stg.drama .story-box[data-k] .line { font-size:clamp(15px,2.25vw,20px); }
+  .dr-caption { left:max(21px,env(safe-area-inset-left,0px)); }
+}
+@keyframes drTurn { to { transform:rotate(360deg); } }
+@keyframes drSwirl { to { transform:translate(-28px,64px); } }
+@keyframes drFlow { to { transform:translateX(42px); } }
+@keyframes drGlint { to { opacity:.23; } }
+@keyframes drSway { from { transform:translate(450px,255px) rotate(-8deg); } to { transform:translate(450px,255px) rotate(8deg); } }
+@keyframes drCut { from { opacity:.58; transform:scale(1.02); } }
+@media(prefers-reduced-motion:no-preference) {
+  .drama:not(.dr-still) .dr-view svg { animation:drCut .5s ease-out both; }
+  .drama:not(.dr-still) .dr-spin { animation:drTurn 17s linear infinite; }
+  .drama:not(.dr-still) .dr-swing { animation:drSway 1.6s ease-in-out infinite alternate; }
+  .drama:not(.dr-still) .dr-mist { animation:drFlow 12s ease-in-out infinite alternate; }
+  .drama:not(.dr-still) .dr-river { animation:drGlint 2s ease-in-out infinite alternate; }
+  .drama:not(.dr-still) .dr-dust { animation:drSwirl 7s linear infinite; }
+  .drama:not(.dr-still) .dr-meter b { transition:width .25s ease; }
+}
 /* ── 5.36.0 첫걸음: 맹주가 뽑히는 시작 장면 (startdraw.js) ── */
 html body #app#app .ov.sdrawov { background: none; z-index: 60; }
 html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: none; width: auto; height: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }

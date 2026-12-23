@@ -33,7 +33,7 @@ module.exports = async (page, shot, L, env) => {
   // ───────── ① 새로 시작 창 ─────────
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
   c = await ev(() => ({ t: document.querySelector('.ov').innerText, v: !!document.querySelector('#cmdName') }));
-  A(!c.v && /한 사람이 맹주가 돼요/.test(c.t) && noDj(c.t), 'new game: no lord name field (5.36.0: a hero of the class becomes the lord), no 「대장」');
+  A(!c.v && /한 사람이 맹주가 돼요/.test(c.t) && noDj(c.t), 'new game: no lord name field (5.37.0: a hero of the class becomes the lord), no 「대장」');
   await shot('newgame');
   await ev(() => DS.ui.closeAll());
 

@@ -52,7 +52,7 @@ module.exports = async function (page, shot, L) {
     'scenario 3: after the outro the story box asks with two buttons — ' + (c && c.b.join(' // ')));
   await shot('choice3');
   await page.click('.ov.chov [data-ch="b"]'); await sleep(450);
-  const readStory = async (name, shotAt) => { const seen = []; for (let i = 0; i < 40; i++) { const l = await ev(() => { var o = document.querySelector('.ov.story'); return o ? { w: o.querySelector('.who').textContent, t: o.querySelector('.line').textContent } : null; }); if (!l) break; seen.push(l); if (shotAt && shotAt(l, i)) await shot(name + '_' + (i + 1)); await page.click('.ov.story .story-box .line', { force: true }).catch(() => {}); await sleep(330); } return seen; };
+  const readStory = async (name, shotAt) => { const seen = []; for (let i = 0; i < 65; i++) { const l = await ev(() => { var o = document.querySelector('.ov.story'); return o ? { w: o.querySelector('.who').textContent, t: o.querySelector('.line').textContent } : null; }); if (!l) break; seen.push(l); if (shotAt && shotAt(l, i)) await shot(name + '_' + (i + 1)); await page.click('.ov.story .story-box .line', { force: true }).catch(() => {}); await sleep(330); } return seen; };
   let st = await readStory('choice3b', (l) => /받았다/.test(l.t));
   A(st.length >= 4 && /통째로 등에 졌다/.test(st[0].t) && /받았다: .*〈불목〉/.test(st[st.length - 1].t), 'picking 「연맹 짐꾼으로 데려간다」 plays its aftermath and states the reward: ' + st.map(l => l.t).slice(-1));
   for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('.ov .result.res2 .msnres'))); i++) await sleep(250);

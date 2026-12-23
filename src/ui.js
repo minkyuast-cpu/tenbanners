@@ -2934,7 +2934,7 @@ function tabHelp() {
       '수명은 노년이 되기 전까지 아무도 모른다. 노년이 되면, 그리고 남은 해가 5년, 3년, 1년이 되면 알려 준다. 그 사이에 후계를 정해 두자. 인수인계는 살아 있을 때 한다.',
       '<b>맹주 넘기기</b>: 맹주 인물 정보 맨 아래에서, 살아 있는 맹주가 자리를 넘길 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
     ['세계', 0, [
-      '<b>열한 번째 수레</b>에서 편지가 왔다. 기록에는 수레가 열 대뿐이다.',
+      '<b>아홉 시 육 분</b>. 내 장례 방송이 울리던 밤, 북쪽 문에서 답이 왔다. 봉투에는 <b>열한 번째 수레</b>의 표가 두 장 들어 있다.',
       '<b>어스름의 왕</b>은 죽이지 않고 이름을 지운다. 부를 사람이 없는 이름부터 가져간다.',
       '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 아이들을 찾아 혼자 문 안에 남았다.',
       '<b>선대 단톡방</b>은 떠난 옛 가주들의 훈수다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
@@ -4638,7 +4638,7 @@ function startDetail(k) {
     '<small>“' + esc(FIRST_WORD[k]) + '”</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p>' +
     '<p class="ndskill">' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + (trait ? ' · 특성 ' + esc(trait) : '') + '</p>' +
-    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' : '') + '</p>' +      // 5.36.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
+    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' : '') + '</p>' +      // 5.37.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
     '<p class="ndj">영웅관에서 쓸 영웅 모집권 <b>' + DS.START_TICKETS + '장</b>을 드려요.</p>';
 }
 DS.startDetail = startDetail;
@@ -4675,7 +4675,7 @@ function newGame(hasSave, r) {
     }
     A('ok'); o.close();
     G.save = DS.newSave('맹주', pick);
-    var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.36.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
+    var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
     if (r) DS.grantReturnee(G.save, r, false);
@@ -4692,7 +4692,7 @@ function newGame(hasSave, r) {
       if (DS.stagePrologue) DS.stagePrologue(pro, after2, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
       else story(pro, after2, '따끄쎄이버 열 가문의 시대');
     };
-    if (lordId && DS.startDraw) DS.startDraw(G.save, lordId, intro);      // 5.36.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
+    if (lordId && DS.startDraw) DS.startDraw(G.save, lordId, intro);      // 5.37.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
     else intro();
   });
 }

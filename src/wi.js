@@ -119,7 +119,7 @@ function awaken(s, L, w) {
   if (L.m) syncP(s, L.m);
   else if (L.ch && L.ch.pid && s.lin && s.lin.P && s.lin.P[L.ch.pid]) s.lin.P[L.ch.pid].wa = 1;
 }
-// ── 5.36.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 시작할 때 고른 병과의 위인 가운데 한 사람이 맹주가 된다 ──
+// ── 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 시작할 때 고른 병과의 위인 가운데 한 사람이 맹주가 된다 ──
 //   DS.newSave 바로 뒤, 가계도 줄이 생기기 전에 부른다 (이름과 성별이 그 위인을 따른다). 돌려주는 것: 그 위인의 id ('' = 못 했다).
 //   맹주도 다른 위인과 같다: 각성 전에는 능력 × DS.WI_P.raw, 같은 위인이 영웅관에 또 오면 각성한다.
 DS.wiStartPool = function (cls) { return LIST.filter(function (w) { return w.cls === cls; }); };
@@ -304,7 +304,7 @@ DS.wiSync = function (s) {
   var R = rec(s), P = (s.lin && s.lin.P) || {};
   Object.keys(R.o).forEach(function (id) {
     var o = R.o[id]; if (!o.live || findLive(s, id)) return;
-    delete o.live; o.d = (o.d || 0) + 1;      // 5.36.0: 0 을 남기면 다음에 읽을 때 사라져 저장이 한 번 더 바뀐다 (맹주가 위인인 판이 흔해져 드러났다)
+    delete o.live; o.d = (o.d || 0) + 1;      // 5.37.0: 0 을 남기면 다음에 읽을 때 사라져 저장이 한 번 더 바뀐다 (맹주가 위인인 판이 흔해져 드러났다)
     for (var k in P) { var p = P[k]; if (p && p.wi === id && p.st !== 'live') { o.at = String((p.d && p.d.at) || o.at || '').slice(0, 16); if (!p.lw) p.lw = String(W[id].lw).slice(0, 24); } }
   });
 };
