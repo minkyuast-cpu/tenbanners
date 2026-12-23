@@ -2,7 +2,7 @@
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_asc228.js
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
-  await L.newGame(page, '시험', 'inf');
+  await L.newGame(page, { cls: 'inf', name: '김시험', plain: true });      // 5.37.0: 목록의 첫 위인을 합일에 쓰는 시험이라 맹주는 위인이 아닌 사람으로 (같은 위인이 둘이면 필살기가 겹친다)
   // 120 짝 모두: 병과 표 · 기술 · 필살기 · 그림 · 글
   let c = await ev(() => {
     var bad = [], names = {}, n = 0;

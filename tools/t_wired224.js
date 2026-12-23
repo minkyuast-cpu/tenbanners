@@ -4,7 +4,7 @@
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
-  await L.newGame(page, { cls: 'inf', name: '한울' });
+  await L.newGame(page, { cls: 'inf', name: '한울', plain: true });      // 5.37.0: 목록의 첫 위인을 새로 데려오는 시험이라 맹주는 위인이 아닌 사람으로
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.gold = 1e7; s.cineQ = []; s.news = []; });
   const tabFr = async (tab) => {
     await ev((tab) => { DS.ui.closeAll(); DS.G.quiet = true; DS.openMenu(tab); }, tab); await sleep(900);

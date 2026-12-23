@@ -42,7 +42,7 @@ module.exports = async function (page, shot, L) {
   A(await ev(()=>document.querySelectorAll('.jr-book [data-read]').length===20 && !document.querySelector('[data-read="21"],[data-endstory]')), '깬 이야기만 연다');
   await tap('[data-act="1"]'); await tap('[data-recall="14"]'); await see('story');
   A(await ev(()=>document.querySelector('.story .line').textContent.includes('누나가 내민 바지를')), '14번 맺음');
-  await tap('.story .skip'); await L.sleep(240); await tap('[data-recall="13"]'); await tap('.story .skip'); await L.sleep(240);
+  await tap('.story .skip'); await L.sleep(240); await tap('[data-recall="13"]'); await L.sleep(320); await tap('.story .skip'); await L.sleep(240);      // 이야기가 뜨자마자 누른 넘김은 먹지 않는다 (빠른 기계에서 늘 걸렸다)
   A(await ev(()=>window.preRead===window.resources()&&!document.querySelector('.chov')), '보상과 갈림을 그대로 둔다');
   await tap('.jr-book [data-close]'); await L.sleep(260); await tap('.menu:not(.ghost) [data-journey]'); await see('goals');
   A(await ev(()=>{const o=document.querySelector('.journey:not(.ghost)');return !!o.querySelector('[data-jsc="21"]') && !!o.querySelector('.jr-grow') && !!o.querySelector('[data-jhunt]') && !/undefined|NaN/.test(o.innerText)&&o.querySelector('.sb').scrollWidth<=o.querySelector('.sb').clientWidth+1;}), '21번과 합일 준비, 수배가 보이고 가로로 넘치지 않는다');
