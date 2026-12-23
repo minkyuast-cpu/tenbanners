@@ -15,7 +15,7 @@ module.exports=async function (p,shot,L) {
   }
   await enter(3);
   var result=await p.evaluate(function () {
-    var G=DS.G, v=G.view, sim=G.sim, scene=G.scn, map=v.map, art=DS.ART, lite=v.lowFx, quality=v.lite, calm=v.calmN;
+    var G=DS.G, v=G.view, sim=G.sim, scene=G.scn, map=v.map, mh0=v.mh, art=DS.ART, lite=v.lowFx, quality=v.lite, calm=v.calmN;
     var out=[], g=document.createElement('canvas').getContext('2d');
     function paint() { v.drawAmbient(g,0); return v._arenaScene; }
     function skip(k) { v._arenaScene=null; if (paint()) out.push(k); }
@@ -27,7 +27,7 @@ module.exports=async function (p,shot,L) {
       for (var n=1; n<=30; n++) {
         G.scn=DS.scn(n);
         var b=DS.buildScenario(G.scn,1,'inf');
-        v.map={theme:b.theme,rows:b.map,seed:n};
+        v.map={theme:b.theme,rows:b.map,seed:n}; v.mh=b.map.length;      // 5.34.0: 싸움터의 길이는 판마다 다르다 (긴 던전 36칸 · 마지막 싸움 20칸)
         var a=paint();
         if (!a||a.rows!==b.map||paint()!==a) out.push('지도 '+n);
       }
@@ -43,7 +43,7 @@ module.exports=async function (p,shot,L) {
       G.scn=null; skip('들판');
       if (state()!==before) out.push('전투 상태');
     } finally {
-      G.save.opt.fxq='full'; G.scn=scene; v.map=map; DS.ART=art; v.lowFx=lite; v.lite=quality; v.calmN=calm; v._arenaScene=null;
+      G.save.opt.fxq='full'; G.scn=scene; v.map=map; v.mh=mh0; DS.ART=art; v.lowFx=lite; v.lite=quality; v.calmN=calm; v._arenaScene=null;
     }
     return out;
   });

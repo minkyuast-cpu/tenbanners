@@ -77,6 +77,7 @@
 | 열 번 모집 | 5.31.0. 영웅관의 「열 번 모집」(`src/ui.js` pull10 · draw1 · `DS.tenPlan`)은 위인 모집권 → 영웅 모집권 → 골드 차례로 한 번씩 열 번 부른다. 값은 부를 때마다 그때의 값(에누리 없음), 단추에는 가장 많이 들 때의 값. 결과는 `src/wi_ui.js` DS.wiTenShow (가장 반가운 한 사람의 장면 + 열 줄 한 장) (`tools/t_ten.js`) |
 | 모집권은 한 가지 | 5.32.0. `save.tickets` 하나만 쓴다. `save.wtk`(위인 모집권) · `save.ltk`(전설 영웅 모집권)는 없다: 옛 저장의 것은 `src/save.js` 가 tickets 로 합치고, 옛 우편의 것도 tickets 로 준다. 새 판은 12장. 새 보상을 만들 때 wtk · ltk 를 쓰지 않는다 (`tools/t_oneticket.js`) |
 | 다시 젊어진다 | 5.33.0 (주인 결정). 이미 각성한 위인이 또 오면 모집권 대신 `DS.WI_YOUNG.years`(10)살 젊어진다 (`src/wi.js` younger: 태어난 때 by 를 옮긴다 · 맹주는 가문 줄, 나머지는 사람 줄 · 가계도 줄도 함께). `DS.WI_YOUNG.min`(16)살 아래로는 내려가지 않고, 더 젊어질 수 없으면 예전처럼 모집권 한 장. 결과의 `wi.young` · `wi.age` 를 장면과 열 번 모집이 읽는다 (`tools/t_young.js`) |
+| 긴 던전 | 5.34.0 (주인 결정). 시나리오의 싸움터는 세로 `DS.SCN_LONG.h`(36)칸이다 (`src/world.js` buildMap · DS.scnH · DS.scnPosts). 예전 그림의 가운데 줄을 Y() 로 늘리고, 초소 무리는 다섯(g0 ~ g4, 1 · 2번은 셋), 탁 트인 곳은 가로막는 줄 둘. 갱도의 굴(`s.pit`)과 마지막 싸움(`s.boss === 'herald'`)은 20칸 그대로. 싸움터의 줄 번호를 숫자로 박지 말고 `DS.buildScenario` 가 주는 `h` · `start` · `posts` 를 읽는다. 길이나 초소 수를 바꾸면 봇으로 다시 잰다 (`BOTSCNH=20` 이 예전) (`tools/t_long.js`) |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
 | `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |
@@ -118,7 +119,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 160개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 161개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

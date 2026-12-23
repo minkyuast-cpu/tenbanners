@@ -213,14 +213,14 @@ if (bs0) DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
     var rear = r.units.filter(function (u) { return u.grp === 'g0'; });
     if (rear.length) {
       r.units = r.units.filter(function (u) { return u.grp !== 'g0'; });
-      rear.forEach(function (u, j) { u.x = clampX(4 + (j % 5)); u.y = 19 - (j > 4 ? 1 : 0); u.grp = 'r2r'; });
+      rear.forEach(function (u, j) { u.x = clampX(4 + (j % 5)); u.y = (r.h || 20) - 1 - (j > 4 ? 1 : 0); u.grp = 'r2r'; });
       waves.push({ n: 2, t: R2.rearT, units: rear, text: TX.rearBan, r2: 'rear' }); added++;
     }
   }
   // 이름 잃은 영웅: heroT 초 뒤 뒤에서 하나
   if (tw === 'hero' && DS.standHeroSpec) {
     var C = R2.heroCls, hu = DS.standHeroSpec(C[(s.id * 7 + (s.gen || 0)) % C.length], R2.heroK * Math.pow(Math.max(1, s.L) / 100, 2) * (s.diff || 1) * X.k);
-    hu.id = 'r2h' + s.id; hu.x = 6; hu.y = 19; hu.grp = 'r2h'; hu.r2tw = 1;
+    hu.id = 'r2h' + s.id; hu.x = 6; hu.y = (r.h || 20) - 1; hu.grp = 'r2h'; hu.r2tw = 1;
     waves.push({ n: 3, t: R2.heroT, units: [hu], text: TX.heroBan, r2: 'hero' }); added++;
   }
   if (added) { waves.sort(function (a, b) { return (a.t == null ? 1e9 : a.t) - (b.t == null ? 1e9 : b.t); }); r.waves = waves; }

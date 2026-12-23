@@ -237,7 +237,7 @@ DS.bigSpot = function (s) {
 if (bs0) DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
   var r = bs0(s, partyN, heroCls, forceDiff), sp = DS.bigSpot(s);
   if (!sp || !r || !r.map) return r;
-  var rows = r.map.map(function (row) { return row.split(''); }), base = rows[18][6], fl = base === 'v' ? '_' : (FLOOR[base] ? '.' : base);
+  var rows = r.map.map(function (row) { return row.split(''); }), base = rows[rows.length - 2][6], fl = base === 'v' ? '_' : (FLOOR[base] ? '.' : base);
   for (var y = sp.y; y < sp.y + sp.h && y < rows.length - 1; y++) for (var x = sp.x; x < sp.x + sp.w && x < rows[0].length - 1; x++) if (FLOOR[rows[y][x]]) rows[y][x] = fl;
   r.map = rows.map(function (row) { return row.join(''); });
   r.units.forEach(function (u) { if (u.obj && u.fw) { u.x = sp.x; u.y = sp.y; } });

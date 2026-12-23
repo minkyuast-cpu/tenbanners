@@ -42,7 +42,7 @@ module.exports = async function (page, shot, L) {
     var V = DS.G.view, a = { on: V.spotOn(), id: V.spot && V.spot.id === u.id, spd: V.spd, z: V.k / V.k0, kb: V.k / V.kb };
     DS.G.ultCutT = 0; var t0 = DS.G.spotT; sim.emit({ t: 'ult', id: u.id, sk: u.ult }); await new Promise(r => setTimeout(r, 100)); a.again = DS.G.spotT !== t0; return a; });
   await shot('ult_zoom');
-  A(!m.none && m.on && m.id && m.spd === 1 && m.z > 1.02 && m.kb > 1.03 && !m.again, 'a 필살기 zooms toward the caster (a little past the near view) at 1x, and not again within 4 s ' + JSON.stringify(m));
+  A(!m.none && m.on && m.id && m.spd === 1 && m.z > 1.02 && m.kb > 0.97 && !m.again, 'a 필살기 zooms toward the caster (to about the near view: on the long 36-row maps of 5.34.0 the base view is as wide as in the fields, and the zoom is capped at 1.6 times that) at 1x, and not again within 4 s ' + JSON.stringify(m));
   await sleep(2000);
   // 움직임 줄이기: 줌 없이 늦춤만 · 연출 끔: 아무것도
   m = await ev(async () => { var V = DS.G.view, sim = DS.G.sim, u = sim.units.filter(function (x) { return x.side === 'ally' && x.role === 'cmd' && x.ult && !x.dead; })[0]; DS.gfxOpt = DS.gfxOpt || {}; var c0 = DS.gfxOpt.calm; DS.gfxOpt.calm = true; DS.G.spotT = 0; DS.G.ultCutT = 0;
