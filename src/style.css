@@ -10023,3 +10023,10 @@ html body #app#app#app .reel-link.duet-cut {
 .duet-walk div { display:grid; grid-template-columns:25% auto; column-gap:6px }
 .duet-walk b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#8ee8e9 }
 .duet-walk div+div b { color:#ffcf89 }
+
+/* ── 5.39.0 도감 목록의 얼굴: 만나기 전의 위인도 얼굴과 이름을 바로 보인다. 만난 위인은 테두리와 빛으로 가른다 ── */
+html body #app#app .wicard.st-none .wipor, html body #app#app .wiclass .wicard.st-none .wipor { filter: none; }
+html body #app#app .wiclass .wicard.st-none .wipor canvas { filter: saturate(.82) brightness(.94); }
+html body #app#app#app .wicard.st-none { border-style: dashed; }
+html body #app#app#app .wicard.st-none b { font-weight: 600; }
+html body #app#app#app .wiclass .wicard.st-live { border-width: 2px; padding: 5px 3px; box-shadow: 0 0 8px rgba(255, 190, 120, .35); }

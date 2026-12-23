@@ -248,7 +248,7 @@ DS.wiShelfRows = function () {
 };
 function cardHtml(r) {
   var w = r.w, met = r.st !== 'none', peek = !met && canShow(r);
-  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + (DS.wiWishOn(sv(), w.id) ? ' wished' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(met ? w.n : '???') + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '기술 구경 가능' : stTxt(r)) + '</i></button>';
+  return '<button class="wicard st-' + r.st + (r.aw ? ' aw' : '') + (peek ? ' wican' : '') + (DS.wiWishOn(sv(), w.id) ? ' wished' : '') + '" data-wiid="' + w.id + '"><span class="wipor">' + lookOf(w, r.aw, 2) + '</span><b>' + esc(w.n) + '</b><small>' + esc(met ? (r.a ? w.at : w.t) : w.sk.name) + '</small><i class="wist">' + esc(peek ? '만나기 전' : stTxt(r)) + '</i></button>';      // 5.39.0: 목록에서도 이름과 얼굴을 바로 보인다 (예전: 검은 그림자와 「???」)
 }
 function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
@@ -433,7 +433,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
         r.card.classList.toggle('wished', wl.indexOf(r.w.id) >= 0);
         if (!ok) return;
         if (r.st === 'none' && canShow(r)) {
-          var name = r.card.querySelector('b'), text = showNames ? r.w.n : '???';
+          var name = r.card.querySelector('b'), text = r.w.n;      // 5.39.0: 이름은 늘 보인다
           if (name.textContent !== text) name.textContent = text;
         }
         if (r.card.disabled !== (r === pin)) r.card.disabled = r === pin;

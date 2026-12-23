@@ -737,10 +737,15 @@ function ev3(V, e) {
   }
 }
 var fr0 = VP.frame;
+// 5.39.0: 사건은 frame 뒤에 훑는다 (둘째 묶음 wi_fx2.js 와 같다). 한순간에 풀리는 기술은 사건이 'skill' 과 같은 틱에 와서,
+//   앞에서 훑으면 아직 그 기술의 연출 맥락(skLast)이 없어 그림과 소원의 글이 빠졌다.
 VP.frame = function (dt, evs) {
-  if (evs && evs.length && this.skLast) {
-    for (var i = 0; i < evs.length; i++) { var e = evs[i], t = e && e.t; if (t === 'wiWish' || t === 'wiDoom' || t === 'wiDoomEnd' || t === 'wiSummonAt') { try { ev3(this, e); } catch (x) { if (DS.DEBUG) throw x; } } }
+  var late = null, i, e, t, r;
+  if (evs && evs.length) {
+    for (i = 0; i < evs.length; i++) { e = evs[i]; t = e && e.t; if (t === 'wiWish' || t === 'wiDoom' || t === 'wiDoomEnd' || t === 'wiSummonAt') (late || (late = [])).push(e); }
   }
-  return fr0.apply(this, arguments);
+  r = fr0.apply(this, arguments);
+  if (late && this.skLast) for (i = 0; i < late.length; i++) { try { ev3(this, late[i]); } catch (x) { if (DS.DEBUG) throw x; } }
+  return r;
 };
 })();

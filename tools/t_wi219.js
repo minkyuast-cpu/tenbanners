@@ -176,13 +176,13 @@ module.exports = async function (page, shot, L) {
   // ⑤ 도감
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(800);
   c = await ev(() => {
-    var o = document.querySelector('.widex'), cards = Array.from(o.querySelectorAll('.wicard')), per = {}, shadow = 0, met = 0;
-    cards.forEach(function (b) { var w = DS.WI[b.getAttribute('data-wiid')]; if (w) per[w.cls] = (per[w.cls] || 0) + 1; if (/\?\?\?/.test(b.innerText)) shadow++; else met++; });
+    var o = document.querySelector('.widex'), cards = Array.from(o.querySelectorAll('.wicard')), per = {}, shadow = 0, met = 0, q3 = 0;
+    cards.forEach(function (b) { var w = DS.WI[b.getAttribute('data-wiid')]; if (w) per[w.cls] = (per[w.cls] || 0) + 1; if (b.classList.contains('st-none')) shadow++; else met++; if (/\?\?\?/.test(b.innerText)) q3++; });
     var box = o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ') : '';
-    return { cards: cards.length, per: per, shadow: shadow, met: met, box: box, txt: o.innerText, live: DS.WI_LIST.filter(function (w) { return DS.wiLive(DS.G.save, w.id); }).length };
+    return { cards: cards.length, per: per, shadow: shadow, met: met, q3: q3, box: box, txt: o.innerText, live: DS.WI_LIST.filter(function (w) { return DS.wiLive(DS.G.save, w.id); }).length };
   });
   A(c.cards === 290 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 29), '도감: 290 cards, twenty-three per class ' + JSON.stringify(c.per));
-  A(c.met === c.live && c.shadow === 290 - c.live, '도감: ' + c.met + ' met, ' + c.shadow + ' still shadows 「???」');
+  A(c.met === c.live && c.shadow === 290 - c.live && c.q3 === 0, '도감: ' + c.met + ' met, ' + c.shadow + ' not met yet, none shown as 「???」 (5.39.0)');
   A(/숨은 인연 4\/12/.test(c.box) && /왕과 두 주술사/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
   A(!new RegExp(BADS).test(c.txt), '도감 text: no NaN / undefined / em-dash');
   await shot('dex_170_portrait'); A(await noScroll(), '도감: no horizontal scroll at 390');

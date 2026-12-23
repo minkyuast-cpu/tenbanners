@@ -230,8 +230,8 @@ module.exports = async function (page, shot, L) {
   // ⑦ 도감 · 박물관
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); });
   await sleep(700);
-  c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, live: o.querySelectorAll('.wicard.st-live').length, aw: o.querySelectorAll('.wicard.aw').length, unk: Array.from(o.querySelectorAll('.wicard.st-none b')).filter(function (b) { return b.textContent === '???'; }).length, por: o.querySelectorAll('.wipor .spr, .wipor canvas').length, t: o.querySelector('.wixh').innerText.replace(/\s+/g, ' ') }; });
-  A(c.cards === 290 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 290 - CNT.n && c.por === 290, '도감: 290 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' still 「???」 (' + c.t + ')');
+  c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, live: o.querySelectorAll('.wicard.st-live').length, aw: o.querySelectorAll('.wicard.aw').length, unk: Array.from(o.querySelectorAll('.wicard.st-none b')).filter(function (b) { return b.textContent && b.textContent !== '???'; }).length, por: o.querySelectorAll('.wipor .spr, .wipor canvas').length, t: o.querySelector('.wixh').innerText.replace(/\s+/g, ' ') }; });
+  A(c.cards === 290 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 290 - CNT.n && c.por === 290, '도감: 290 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' not met yet but named (5.39.0: no 「???」) (' + c.t + ')');
   await shot('dex_grid');
   await ev((T) => document.querySelector('.widex [data-wiid="' + T + '"]').click(), T); await sleep(500);
   c = await ev(() => document.querySelector('.widet').innerText.replace(/\s+/g, ' '));

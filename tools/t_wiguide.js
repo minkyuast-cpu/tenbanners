@@ -24,7 +24,7 @@ module.exports = async function (page, shot, L) {
   await dex.waitFor(); await L.sleep(350);
   const total = await ev(() => DS.WI_LIST.length);
   A(await cards.count() === total && await fit(), 'all cards fit');
-  A(await dex.locator('.st-none b').evaluateAll(bs => bs.every(b => b.textContent === '???')), 'unknown names are hidden');
+  A(await dex.locator('.st-none b').evaluateAll(bs => bs.length > 0 && bs.every(b => b.textContent && b.textContent !== '???')) && await dex.locator('.st-none .wipor canvas').first().evaluate(c => !/brightness\(0\)/.test(getComputedStyle(c).filter) && !/brightness\(0\)/.test(getComputedStyle(c.parentNode).filter)), '5.39.0: heroes not met yet show their name and face in the list');
   await tap('.wbbox:not(.wkbox) summary');
   A(await dex.locator('.wbr:visible').count() === 12, 'twelve bonds expand');
   await tap('.wbbox:not(.wkbox) summary');
