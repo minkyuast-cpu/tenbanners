@@ -9928,6 +9928,28 @@ html body #app#app#app .menu .hgrid .hkso[aria-expanded=true] { color:var(--camp
   html body #app#app#app .ov.ngov .ngl .fld { gap:3px }
   html body #app#app#app .ov.ngov .ngr > .hint { margin:0 0 5px }
 }
+
+/* 돌아올 길. 적 수 아래에 실제 초소 수만큼 불을 놓고, 싸움이 멎은 동안만 안내 자리를 쓴다. */
+#foes.has-lamps {border-radius:10px;padding-bottom:13px}
+#foes .lamps {display:flex;position:absolute;bottom:4px;left:6px;right:6px;gap:2px;justify-content:center}
+#foes .lamps i {height:5px;flex:1;max-width:10px;border:1px solid #bcaba0;background:#241e27;border-radius:2px;box-sizing:border-box}
+#foes .lamps .lit {border-color:#fff2b7;background:#ffc457;box-shadow:0 0 4px #ffbc54}
+#foes .lamps .hot {border-color:#ff927a;background:#da503c}
+html body #app#app#app #s-game #bot.dock #info.lamp-now {overflow:visible}
+html body #app#app#app #s-game #bot.dock #info.lamp-now #infoText {display:none}
+html body #app#app#app #s-game #bot.dock #info #lampGo:not([hidden]) {
+  position:relative;z-index:5;grid-area:1/2/3/3;flex:1 1 0;min-width:0;height:44px;max-width:184px;margin:calc(var(--dk-info,24px) - 46px) auto 0;
+  display:grid;grid-template-columns:10px auto;grid-template-rows:19px 16px;align-content:center;justify-content:center;column-gap:7px;align-items:center;
+  padding:0 2px;white-space:nowrap;touch-action:manipulation;color:#fff1c1;background:linear-gradient(155deg,#3a3440,#222235 64%);
+  border:1px solid #ffd383;border-radius:11px;box-shadow:0 0 0 2px #0b101a,0 3px 6px #060b1266,inset 0 0 0 2px #ffcd6821;text-shadow:0 1px 2px #090816}
+#lampGo i {grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid #ffcc6c;border-width:2px 0 0 2px}
+#lampGo b {font:700 14px/18px var(--f-ui);color:#ffda87}
+#lampGo small {font:600 12px/16px var(--f-ui);color:#fff9df}
+#lampGo:active {filter:brightness(1.25)}
+@media (max-width:359px) {
+  html body #app#app#app #s-game #bot.dock #info #lampGo:not([hidden]) {column-gap:3px}
+  #lampGo b {font-size:13px}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -11125,10 +11147,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.34.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.34.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.34.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.34.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.34.1', date: '2026-12-23', tag: '새로', title: '돌아올 길',
+    lead: '긴 던전에 돌아올 길을 밝힙니다. 다음 싸움까지만 가고 싶을 때는 금빛 화살표를 따라가세요.',
+    items: [
+      ['새로', '전체 자동을 끄고 선두를 고르면, 싸움이 뜸할 때 기술 위에 다음 초소와 걸음 수가 뜹니다. 함께 달려올 적의 발밑에 금빛 표시가 생깁니다. 한 번 누르면 보이는 길로 걷다가 적이 알아볼 거리에서 멈춥니다. 동료가 앞서면 다른 적이 합류할 수 있어요.'],
+      ['새로', '남은 적 수 밑에 초소마다 불이 하나씩 있습니다. 싸우는 곳은 빨갛게, 길이 열린 곳은 금빛으로 빛납니다. 습격을 막는 판에서는 막아 낸 무리를 셉니다.'],
+      ['새로', '3번, 13번, 24번에서 맡긴 일이 바로 다음 판에 찾아옵니다. 다리의 팻말과 지게, 물속의 이름, 역병 성의 창문까지. 길을 연 동료의 말도 들어 보세요.'],
+      ['안내', '지난 저장 그대로 이어 가세요. 예전에 선택을 건너뛴 경우에는 원래 이야기가 이어집니다.']
+    ] },
   { ver: '5.34.0', date: '2026-12-23', tag: '큰 변화', title: '긴 던전',
     lead: '시나리오의 싸움터가 세로로 훨씬 길어졌습니다. 방을 하나씩 지나 보스에게 올라갑니다.',
     items: [
@@ -19826,7 +19856,9 @@ var SCN = {
     ] },
   4: {
     intro: [
-      '통행세 다리 입구에 창구가 두 개였다.',
+      X('3a', '바르간이 다리 입구의 두 창구 사이에 팻말을 박아 놨다.'),
+      X('3b', '다리 입구에 창구가 둘. 바르간의 지게에서 딸랑 소리가 났다.'),
+      X('3-', '통행세 다리 입구에 창구가 두 개였다.'),
       '「가는 분」 쪽은 줄이 길었다. 「오는 분」 쪽에는 거미줄이 쳤다.',
       B('heron', '돌아올 표는 끊지 마. 돈 아까워.'),
       H('오는 쪽으로 열한 명이요. 아니, 한 대요.'),
@@ -19851,7 +19883,9 @@ var SCN = {
       B('heron', '딱 한 장 남겨 놨다. 누가 잘못 적은 건지 나도 알아야겠어.'),
       H('다리 지나서 첫 갈림길이 어디였죠?'),
       B('heron', '뿔 달린 놈이 돌 두드리는 데. 거기서부터는 소리 따라가.'),
-      '구슬 하나가 헤론의 귀에 걸려 있었다. 맹주는 말해 줄까 하다 말았다.'
+      X('3a', '헤론이 팻말 뒤에 한 줄 더 썼다. 「오는 애들은 공짜.」'),
+      X('3b', B('heron', '지게에 든 구슬, 나 하나만 줘. 열한 번째 수레, 도로 적게.')),
+      X('3-', '구슬 하나가 헤론의 귀에 걸려 있었다. 맹주는 말해 줄까 하다 말았다.')
     ] },
   5: {
     intro: [
@@ -20127,7 +20161,9 @@ var SCN = {
   14: {
     intro: [
       '물 아래로 지붕이 다닥다닥 붙어 있었다.',
-      '처마에 널린 빨래는 바람도 없는데 잘도 말랐다.',
+      X('13a', '깃대 끝이 빨랫줄에 걸렸다. 「마루」의 첫 글자에 물방울이 맺혔다.'),
+      X('13b', '물속 빨랫줄이 들썩였다. 왕이 제 이름을 부르던 가락에 맞춰.'),
+      X('13-', '처마에 널린 빨래는 바람도 없는데 잘도 말랐다.'),
       W('나루의 편지', '굴뚝 낮은 집이 옥분이네예요. 거기 가시면 꼭…'),
       '그 뒤는 잉크가 번졌다.',
       H('어떻게 저기까지 들어가지?'),
@@ -20159,7 +20195,9 @@ var SCN = {
       W('옥분의 그림자', '너 웃는 거 쟤한테 얘기할 거야.'),
       H('언제요?'),
       W('옥분의 그림자', '글쎄. 내가 다 커서 할머니 되고, 잠을 아주 푹 자고 나면?'),
-      '아이는 해가 들어오는 자리에 누웠다. 이불이 어깨까지 올라갔다.',
+      X('13a', '아이가 마루에 누웠다. 깃대의 「마루」가 눈부신 데만 가려 줬다.'),
+      X('13b', '맹주가 왕의 콧노래를 흉내 냈다. 두 소절도 못 가서 아이가 잠들었다.'),
+      X('13-', '아이는 해가 들어오는 자리에 누웠다. 이불이 어깨까지 올라갔다.'),
       '남은 반쪽을 기름종이에 싸다가 맹주가 손을 멈췄다.',
       '빨간 실 끝이 지붕들을 거쳐 멀리 탑까지 이어져 있었다.',
       '마지막 집에는 이름표가 하나도 없었다.',
@@ -20502,12 +20540,16 @@ var SCN = {
       '창문 틈으로 새까만 연기가 피어올랐다.',
       W('줄 선 어른', '어, 의원님. 오늘은 좀 어떠세요?'),
       B('morga', '다 나았어요. 켁. 거기서 움직이지 마세요.'),
-      '보랏빛 기침이 성벽의 돌 틈으로 줄줄 샜다.',
+      X('24a', '보랏빛 기침이 새는 창 밑에 막내가 보낸 발판이 놓여 있었다.'),
+      X('24b', '보랏빛 기침이 새는 창마다 협곡 당번이 한 명씩 붙어 있었다.'),
+      X('24-', '보랏빛 기침이 성벽의 돌 틈으로 줄줄 샜다.'),
       H('문부터 열게요. 배운 사람 여기 많아요!'),
       M('역병은 부대 전체에 독을 건다. 정화와 치유를 아끼지 말 것.')
     ],
     outro: [
-      '창문을 열어젖히자 성 안을 덮고 있던 기침이 한꺼번에 터졌다.',
+      X('24a', '발판에 올라선 아이가 창을 활짝 열었다. 「다음 꼬마한테 넘겨요!」'),
+      X('24b', '창문 열두 개가 한꺼번에 열렸다. 이번 달 당번이 열둘이나 나왔다.'),
+      X('24-', '창문을 열어젖히자 성 안을 덮고 있던 기침이 한꺼번에 터졌다.'),
       B('morga', '누가… 저 문 안 잠갔어?'),
       W('줄 선 어른', '그만 좀 하세요. 우리 중에 반은 의원이에요.'),
       '서로 낯을 붉히다가 한 사람씩 앉아서 약을 빻기 시작했다.',
@@ -23483,6 +23525,13 @@ P.runOrder = function (u) {
       if (v) return this.attack(u, v);
       this.wait(u, 0.2); return true;
     case 'move':
+      // 초소까지 가는 길만 맡겼다. 적이 먼저 오거나 선두가 바뀌면 즉시 그만둔다.
+      // 직접 찍은 이동의 제자리 지키기나 10초 기다리기는 붙이지 않는다.
+      if (o.lamp && this.mode === 'scn' && this.lamps) {
+        if (!DS.lampStep(this,u,o)) { u.order = null; return false; }
+        if (this.step(u,o.path[0])) o.path.shift();
+        return true;
+      }
       // 비키기는 보였던 짧은 길만 따른다. 게이지를 기다리며 위험이 지나가거나 길이 막히면 그만둔다.
       if (o.evade && o.path && o.path.length) {
         var danger = this.dz.ally, last = o.path[o.path.length-1];
@@ -24232,11 +24281,14 @@ P.aiUlt = function (u, foes) {
 };
 
 // ───────── 적 ─────────
+// 길에서 멈출 거리도 적이 실제로 알아보는 거리와 같다. 연막과 큰 몸도 같은 셈을 쓴다.
+P.noticeRange = function (u) {
+  return u.role === 'boss' ? 6 : this.hushT > this.t ? 2 : this.mode === 'zone' ? 4 : 5;
+};
 P.aiEnemy = function (u) {
   var self = this, allies = this.allies();
   if (!u.aggro) {
-    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false, md = 1e9;
-    if (this.hushT > this.t && u.role !== 'boss') R = 2;      // 연막 주머니: 두 칸까지 다가가야 알아본다
+    var R = this.noticeRange(u), near = false, md = 1e9;      // 연막 주머니: 두 칸까지 다가가야 알아본다
     for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
     if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)
@@ -42877,6 +42929,7 @@ function startScenario(s) {
   sim.heroId = 'c' + sv.hero;
   if (DS.linBattleStart) DS.linBattleStart(sv);      // 갓 숨진 이를 관에 모실 때는 다음 싸움 전까지
   placeParty(sim, 6, (b.h || 20) - 3, b.start);      // 5.34.0: 싸움터의 길이는 판마다 다르다 (긴 던전 36칸 · 갱도 20칸)
+  DS.lampStart(sim, sv, s, b);
   if (DS.r2Arm) DS.r2Arm(sim, sv, s);      // 2.17.0 r2: 두 번째 길의 비틀기 (r2.js — 그 길의 판이 아니면 아무것도 하지 않는다)
   if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
@@ -44029,6 +44082,7 @@ function battleHud() {
   if (fe.hidden === (n > 0)) fe.hidden = !(n > 0);
   if (n > 0 && fe._n !== n) { var was = fe._n; fe._n = n; $('b', fe).textContent = n; fe.classList.toggle('few', n <= 3); fe.setAttribute('aria-label', '남은 적 ' + n); if (was > n && !calm()) { fe.classList.remove('tick'); void fe.offsetWidth; fe.classList.add('tick'); } }
   if (!(n > 0)) fe._n = 0;
+  DS.lampCount(sim,fe,n);
   var pr = false; if (sim.combat && !townDock() && !G.ending) [heroU(), sim.byId[G.sel]].forEach(function (u) { if (u && !u.dead && u.side === 'ally' && u.mhp > 0 && u.hp / u.mhp <= 0.3) pr = true; });
   syncWide();
   if (sg.classList.contains('peril') !== pr) sg.classList.toggle('peril', pr);
@@ -44155,6 +44209,7 @@ function updateHud(now) {
   }
   if (DS.bossMeter) DS.bossMeter();
   if (DS.sideHud) DS.sideHud(me, !!danger, order);
+  DS.lampHud(sim,me,order,now <= infoT || danger);
   updateActs();
 }
 // 보스의 한마디: 보스 바 바로 아래에 3초 (DS.LORE.boss[key].say / .last 가 있을 때만)
@@ -45284,6 +45339,7 @@ function loop1(now) {
     evs = sim.drain();
     if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
+    if (sim.lamps) { try { DS.lampFrame(sim, evs); } catch (x) { loopErr(x, 'lamps'); } }
     if (evs.length) onEvents(evs);
     if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);
     if (DS.fieldFrame) { try { DS.fieldFrame(now, evs); } catch (x) { loopErr(x, 'field'); } }      // r47: 기습·필드 보스 연출 (field.js)
@@ -86495,6 +86551,296 @@ DS.mealGate = function (s, sc, key) {
 DS.mealResult = function (m) {
   return m ? line((m.from || (m.gen > 1 ? '솔이' : '식당 할머니')) + ' · ' + m.dish, m.reply,
     m.first ? '첫 주문을 적어 뒀다. 다음 대에도 이 맛을 기억하도록.' : '') : '';
+};
+})();
+
+// 돌아올 길. 초소에 켠 불은 이 싸움에만 남는다. 전진은 고른 한 사람이 적에게 보일 때까지다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+function thread(s, n) {
+  var k = n > 24 ? 24 : n > 13 ? 13 : n > 3 ? 3 : 0, p = k && DS.chPick(s,k);
+  return p ? k+p : '';
+}
+DS.lampStart = function (sim, sv, sc, map) {
+  if (!sc || sc.pit || sc.stand || sc.boss === 'herald' || sim.mode !== 'scn' || sim.expRound || !map.posts || !map.posts.length) return;
+  var waves = !sc.boss, count = waves ? 1 + (map.waves || []).filter(function (w) { return !w.r2; }).length : map.posts.length;
+  var posts = [], by = Object.create(null);
+  for (var i=0;i<count;i++) {
+    var g = (waves ? 'w' : 'g') + i, point = waves ? null : map.posts[i];
+    if (!waves && !sim.units.some(function (e) { return e.grp === g; })) continue;      // 뒤로 옮긴 습격은 초소에 없다
+    var a = { key:g, pos:point, n:posts.length+1, lit:false, seen:false };
+    posts.push(a); by[g] = a;
+  }
+  sim.lamps = { id:sc.id, posts:posts, by:by, waves:waves, theme:thread(sv,sc.id), gen:!!sc.gen, lit:0 };
+  DS.lampRead(sim);
+};
+// 서로 다른 두 무리가 한꺼번에 붙거나 한 무리를 건너뛰기도 한다. 아직 안 온 습격이나 보스의 호위는 세지 않는다.
+DS.lampRead = function (s) {
+  var r = s.lamps, lit = 0;
+  r.posts.forEach(function (p) { p.live = 0; p.hot = false; });
+  s.units.forEach(function (e) {
+    var p = e.side === 'enemy' && r.by[e.grp];
+    if (!p || e.fake) return;
+    p.seen = true;
+    if (!e.dead) { p.live++; if (e.aggro) p.hot = true; }
+  });
+  r.posts.forEach(function (p) {
+    p.lit = p.seen && !p.live;
+    if (p.lit) lit++;
+  });
+  r.lit = lit;
+};
+function open(s,u) {
+  return s && s.lamps && !s.hunt && !s.combat && !s.result && u && !u.dead && u.id === s.leader &&
+    u.role === 'cmd' && u.side === 'ally' && !u.veil && !u.casting && !s.dz.ally[u.y*s.w+u.x] &&
+    !(s.tri && s.tri.run) && !s.units.some(function (e) { return !e.dead && e.side === 'enemy' && e.aggro; });
+}
+function danger(s,u,j) {
+  return s.dz.ally[j] || (s.kind[j] === 'lava' && s.burns(u)) ||
+    s.hz.some(function (h) { return h.side !== u.side && h.t > 0 && h.y*s.w+h.x === j; });
+}
+function foes(s) {
+  return s.units.filter(function (v) { return v.side === 'enemy' && !v.dead && !v.veil && !(v.calmT > s.t); });
+}
+function sees(s,v,x,y) { return DS.fpTile(x,y,v) <= s.noticeRange(v); }
+// 동료가 먼저 눈에 띄었으면 적의 다음 차례까지 남은 잠깐도 전진을 권하지 않는다.
+function meeting(s,enemies) {
+  var allies = s.allies();
+  return enemies.some(function (e) {
+    return allies.some(function (a) { return DS.fpDist(e,a) <= s.noticeRange(e); });
+  });
+}
+// 경계선에 닿아 함께 일어날 적. 보이지 않는 증원은 표시하지 않는다.
+function company(s,enemies,x,y) {
+  var near = enemies.filter(function (e) { return sees(s,e,x,y); });
+  return enemies.filter(function (v) {
+    return near.some(function (e) { return e === v || (e.grp != null && e.grp === v.grp); });
+  }).map(function (v) { return v.id; });
+}
+// 평소 이동과 같은 길값 순서. 적 한복판이 아니라 처음 눈이 마주치는 칸에서 멈춘다.
+// 값이 같을 때는 다른 무리까지 한꺼번에 깨우지 않는 쪽을 고른다.
+DS.lampPlan = function (s,u) {
+  if (!open(s,u) || u.order || u.leash) return null;
+  var enemies = foes(s), start = u.y*s.w+u.x, best = null;
+  if (!enemies.length || meeting(s,enemies)) return null;
+  var list = s.flood(u, s.w*s.h*4);
+  for (var i=1;i<list.length;i++) {
+    var j = list[i], x = j%s.w, y = Math.floor(j/s.w), value = s._d[j];
+    if (best && value > best.cost) break;
+    if (s.occ[j]) continue;
+    var first = null, extra = false;
+    for (var k=0;k<enemies.length;k++) {
+      var v = enemies[k];
+      if (!sees(s,v,x,y)) continue;
+      if (!first) first = v;
+      else if (v.grp !== first.grp) extra = true;
+    }
+    if (!first || (best && (extra || !best.extra))) continue;
+    var path = [], p = j;
+    while (p >= 0 && p !== start && !danger(s,u,p)) { path.unshift(p); p = s._p[p]; }
+    if (p !== start || !path.length) continue;
+    var post = s.lamps.by[first.grp];
+    best = { s:s, u:u, start:start, x:x, y:y, cost:value, path:path, extra:extra, target:first.id,
+      label:first.grp === 'boss' ? '보스에게' : !post ? '적에게' : s.lamps.waves ? '습격 맞기' : post.n+'번 초소로' };
+    if (!extra) break;
+  }
+  if (best) best.ids = company(s,enemies,best.x,best.y);
+  return best;
+};
+// 중간에 적이 다가오거나 길이 달라지면 보지 않은 길로 돌아가지 않는다. 전투와 기술 예약은 원래 차례로 이어진다.
+DS.lampStep = function (s,u,o) {
+  var v = s.byId[o.lamp], j = o.path && o.path[0];
+  if (j == null || !open(s,u) || u.leash || !v || v.dead || v.veil || v.calmT > s.t || !s.adj(u,j) || danger(s,u,j)) return false;
+  return (!s.occ[j] || s.canSwap(u,s.occ[j])) && s.pass(u.mt,j%s.w,Math.floor(j/s.w)) &&
+    !meeting(s,foes(s));
+};
+// 표지판과 지게, 이름과 콧노래, 작은 의자와 교대 등불. 한 가지를 고른 다음 판부터 길에 남는다.
+var scenes = {
+  1: ['장화 자국이 한쪽뿐이야.', '나머지 한 짝, 갖다주자.'],
+  2: ['셋 다 따라오나 봐 줘.', '꼬리에 둘. 내 바지에 하나.'],
+  3: ['밧줄 한쪽 잡아 줄래?', '이번엔 안 놓쳐.'],
+  4: {
+    '3a':['저 팻말, 글씨가 왜 뒤에 있지?', '돌아오는 애들 보라고.'],
+    '3b':['지게가 자꾸 딸랑대네.', '바르간, 주머니 좀 뒤져 봐.']
+  },
+  14: {
+    '13a':['깃대에 물이 찼어!', '마루 두 글자만 보송해.'],
+    '13b':['이 노래, 어디서 들었더라?', '왕이 제 이름 부르던 가락이야.']
+  },
+  25: {
+    '24a':['발판에 국새가 찍혔네?', '꼬마도 창문을 열 수 있겠어.'],
+    '24b':['교대 종이 왜 자꾸 울려?', '열둘 다 쉬는 법을 모르네.']
+  }
+};
+DS.lampSay = function (r, who, reply) {
+  var set = scenes[r.id], line = set && (Array.isArray(set) ? set : set[r.theme]);
+  if (who.cls === 'mar' && line && !r.gen) return '악! ' + line[reply ? 1 : 0];
+  if (who.cls === 'mar') return reply ? '악! 맨 뒤까지 다 왔습니다!' : '악! 등불은 제가 듭니다!';
+  if (r.gen) return reply ? '다음 애도 켤 수 있게 낮춰 달자.' : '옛날 심지가 아직 따뜻해.';
+  if (line) return line[reply ? 1 : 0];
+  if (reply) return r.first !== who.id ? '이제 내가 들게. 손 좀 녹여.' : '다음 불은 네 키에 맞췄어.';
+  var voices = {
+    inf:'방패 뒤에 숨겨. 바람 분다.', cav:'말이 불빛만 보면 집인 줄 알아.',
+    fly:'위에서 보니 별이 한 줄이야.', arc:'불빛 밑에 화살표 그려 둘게.',
+    pike:'창 끝에 달까? 다 보이게.', cle:'손 이리 줘. 그을렸네.',
+    mon:'딱 한 집만큼 환해졌네요.', mag:'불은 작게. 알아, 안 태워.',
+    sha:'뒤에서 누가 불을 세고 있어.'
+  };
+  return voices[who.cls] || '돌아올 길도 밝혀 두자.';
+};
+if (typeof document === 'undefined') return;
+var G = DS.G, V = DS.View.prototype, ground = V.drawGround;
+var btn, dock, shown, held, send;
+function ready(s,u) {
+  return s === G.sim && G.scn && u && u.id === G.sel && !G.hold && !G.ending && !G.pause && !G.aim &&
+    !G.itemsOpen && !G.beatArm && performance.now() >= (G.beatT || 0) &&
+    !(DS.Joy && (DS.Joy.live || DS.Joy.steer)) && !(DS.trioUI && DS.trioUI.aim);
+}
+function same(a,b) {
+  return a && b && a.s === b.s && a.u === b.u && a.start === b.start && a.target === b.target && a.path.join() === b.path.join() && a.ids.join() === b.ids.join();
+}
+function hide() {
+  shown = null;
+  if (btn && !btn.hidden) { btn.hidden = true; dock.classList.remove('lamp-now'); }
+}
+function go(e) {
+  e.stopPropagation();
+  var p = shown, down = held; held = null;
+  if (!p || (down && !same(down,p)) || !ready(p.s,p.u) || !same(p,DS.lampPlan(p.s,p.u))) { hide(); return; }
+  G.view.mark = null;
+  send(p.u,{t:'move',x:p.x,y:p.y,path:p.path.slice(),lamp:p.target});
+  hide();
+}
+function init() {
+  dock = document.getElementById('info');
+  btn = document.createElement('button'); btn.id = 'lampGo'; btn.type = 'button'; btn.hidden = true;
+  btn.innerHTML = '<i aria-hidden="true"></i><b></b><small></small>';
+  dock.insertBefore(btn,document.getElementById('infoFx'));
+  btn.addEventListener('pointerdown',function () { held = shown; });
+  btn.addEventListener('pointercancel',function () { held = null; });
+  btn.addEventListener('click',go);
+}
+DS.lampHud = function (s,u,order,busy) {
+  var p = !busy && s.lamps && ready(s,u) && DS.lampPlan(s,u);
+  if (!p) { hide(); return; }
+  if (same(shown,p)) return;
+  if (!btn) init();
+  send = order; shown = p;
+  var dir = p.path[0]-p.start;
+  btn.querySelector('i').style.transform = 'rotate('+(dir === 1 ? 135 : dir === -1 ? -45 : dir > 0 ? 225 : 45)+'deg)';
+  btn.querySelector('b').textContent = p.label;
+  var sub = '적 ' + p.ids.length + ' · ' + p.path.length + '칸';
+  btn.querySelector('small').textContent = sub;
+  btn.setAttribute('aria-label',p.label+' · '+sub+' 이동, 적이 오면 멈춤');
+  dock.classList.add('lamp-now'); btn.hidden = false;
+};
+DS.lampCount = function (s,el,n) {
+  var r = n && s.lamps, bar = el.querySelector('.lamps');
+  if (!r) { if (bar) { bar.remove(); el.classList.remove('has-lamps'); el.setAttribute('aria-label','남은 적 '+n); } return; }
+  if (!bar) {
+    bar = document.createElement('i'); bar.className = 'lamps'; bar.setAttribute('aria-hidden','true');
+    el.appendChild(bar); el.classList.add('has-lamps');
+  }
+  var key = r.posts.map(function (p) { return p.lit ? 'lit' : p.hot ? 'hot' : 'wait'; }).join(' ');
+  if (key !== bar._lamps) {
+    bar._lamps = key;
+    bar.innerHTML = key.split(' ').map(function (k) { return '<i class="'+k+'"></i>'; }).join('');
+  }
+  var text = '남은 적 '+n+', '+(r.waves ? '막은 습격 ' : '지난 초소 ')+r.lit+'/'+r.posts.length;
+  if (el.getAttribute('aria-label') !== text) el.setAttribute('aria-label',text);
+};
+// 첫 불과 중간 불. 직전에 길을 연 사람에게만 말풍선을 준다. 다른 연출이 길면 지난 말을 뒤늦게 띄우지 않는다.
+DS.lampFrame = function (s,evs) {
+  var r = s.lamps, v = G.view, before = r.lit;
+  if (s.result || G.ending) return;
+  if (evs.length) DS.lampRead(s);
+  if (before !== r.lit) G.bhT = 0;      // 다음 길이 뜨는 순간 적 수와 등불도 함께 고친다
+  if (!G.save || G.save.opt.bark === false || r.waves) { r.word = null; return; }
+  if (before < r.lit && (before === 0 || (before < Math.ceil(r.posts.length/2) && r.lit >= Math.ceil(r.posts.length/2)))) {
+    var by = null;
+    evs.forEach(function (e) {
+      var dead = e.t === 'die' && s.byId[e.id], post = dead && r.by[dead.grp];
+      if (post && post.lit) by = s.byId[e.by];
+    });
+    if (by && by.owner) by = s.byId[by.owner];
+    if (by && by.side === 'ally' && by.role === 'cmd' && !by.dead && (!before || r.first)) {
+      r.word = { id:by.id, reply:!!before, until:v.time+3 };
+    }
+  }
+  var a = r.word, u = a && s.byId[a.id];
+  if (!a) return;
+  if (!u || u.dead || v.time > a.until || G.bossId || G.lost.length || G.bearLost.length) { r.word = null; return; }
+  if (G.hold || G.pause || v.dz || v.casting() || !v.onScreen(u.x,u.y) || (v.barks && v.barks.length) || v.time < r.next) return;
+  if (!a.reply) r.first = u.id;
+  v.bark(u.id, DS.lampSay(r,u,a.reply), 2.5);
+  r.next = v.time+3; r.word = null;
+};
+// 불을 놓은 자리는 길을 막지 않는 바닥그림이다. 옛 선택은 매듭·팻말·기둥에도 남는다.
+function lantern(g,p,theme) {
+  var x = p[0]*16+8, y = p[1]*16+9;
+  g.save(); g.translate(x,y);
+  function rect(x,y,w,h,c) { g.fillStyle=c; g.fillRect(x,y,w,h); }
+  var ink='#282032', oak='#a8673a', cream='#ffe38b', gold='#ffac3b', teal='#65dacf';
+  rect(-6,4,12,2,'#1a162667');
+  rect(-3,-9,3,14,ink);rect(-2,-8,1,12,oak);rect(-4,-9,10,2,ink);
+  rect(0,-7,6,7,ink);rect(1,-6,4,5,gold);rect(2,-5,2,3,'#fff6ad');
+  rect(2,0,2,2,'#d14f34');
+  if (theme === '3a') {
+    rect(-8,-5,9,5,ink);rect(-7,-4,7,3,cream);rect(-9,-4,2,3,ink);rect(-8,-3,3,1,cream);
+  } else if (theme === '3b') {
+    rect(-7,-3,6,8,ink);rect(-6,-2,4,6,oak);rect(-6,0,4,1,cream);rect(-5,-3,1,7,cream);
+  } else if (theme === '13a') {
+    rect(-6,-8,5,12,ink);rect(-5,-7,3,10,teal);rect(-4,-6,1,3,ink);rect(-4,-1,1,3,ink);
+  } else if (theme === '13b') {
+    rect(-7,-9,1,6,ink);rect(-9,-4,3,2,ink);rect(-6,-9,2,2,ink);
+    rect(-8,-10,1,6,teal);rect(-10,-5,3,2,teal);rect(-7,-10,2,2,teal);
+  } else if (theme === '24a') {
+    rect(-8,0,8,3,ink);rect(-7,1,6,1,cream);rect(-7,3,2,3,ink);rect(-3,3,2,3,ink);
+  } else if (theme === '24b') {
+    rect(-9,-9,6,2,ink);rect(-9,-7,6,7,ink);rect(-8,-6,4,5,teal);rect(-7,-5,2,3,'#eaffff');
+  }
+  g.fillStyle='rgba(255,193,56,.16)';g.beginPath();g.arc(3,-4,8,0,Math.PI*2);g.fill();
+  g.restore();
+}
+V.drawGround = function (g) {
+  ground.apply(this,arguments);
+  var s=this.sim, r=s && s.lamps;
+  if (!r || this!==G.view || G.sim!==s || G.ending || this.aim || this.dz) return;
+  for (var i=0;i<r.posts.length;i++) {
+    var p=r.posts[i];
+    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme);
+  }
+  var u = s.byId[G.sel];
+  if (!u || u.dead || s.combat || G.hold || G.aim || s.result) return;
+  var o = u.order, from = u.y*s.w+u.x;
+  var path = o && o.lamp ? o.path : !o && shown && shown.s===s && shown.u===u && shown.start===from ? shown.path : null;
+  if (!path || !path.length) return;
+  g.save();
+  // 바닥의 금빛 괄호는 이번 걸음에 반응할 무리. 적이 먼저 움직이거나 다른 명령을 내리면 지운다.
+  if (!o) shown.ids.forEach(function (id) {
+    var e = s.byId[id];
+    if (!e || e.dead || e.veil || e.aggro) return;
+    var x = e.x*16+1, y = e.y*16+12, w = (e.fw || 1)*16-2;
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+3); g.lineTo(x+4,y+3);
+    g.moveTo(x+w,y); g.lineTo(x+w,y+3); g.lineTo(x+w-4,y+3);
+    g.lineWidth=2.6;g.strokeStyle='#301b29';g.stroke();g.lineWidth=1.2;g.strokeStyle='#ffda80';g.stroke();
+  });
+  var a = from;
+  for (var j=0;j<path.length;j++) {
+    var b=path[j], x=b%s.w*16+8, y=Math.floor(b/s.w)*16+8;
+    if (s.dz.ally[b]) break;
+    g.save();g.translate(x,y);
+    g.rotate(b-a===1 ? Math.PI/2 : b-a===-1 ? -Math.PI/2 : b>a ? Math.PI : 0);
+    if (j===path.length-1) {
+      g.fillStyle='#142531cc';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();
+      g.lineWidth=1;g.strokeStyle='#ffda80';g.stroke();
+    }
+    g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(-3,1);g.lineTo(0,-2);g.lineTo(3,1);
+    g.lineWidth=3.4;g.strokeStyle='#2e2131';g.stroke();g.lineWidth=1.6;g.strokeStyle='#ffdd86';g.stroke();
+    g.restore();a=b;
+  }
+  g.restore();
 };
 })();
 
