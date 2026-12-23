@@ -59,6 +59,7 @@ DS.egFix = function (s) {
   e.on = e.on && e.gen > 1 ? 1 : 0;
   if (!e.c || typeof e.c !== 'object' || Array.isArray(e.c)) e.c = {};
   for (var k in e.c) if (!(+k >= 1 && +k <= DS.SCENARIOS.length) || !e.c[k]) delete e.c[k]; else e.c[k] = 1;
+  if ((e.table !== 'bag' && e.table !== 'knot') || e.gen < 2 || !Object.keys(e.c).length) delete e.table;
   if (DS.journeyClean) DS.journeyClean(e, e.c);
   e.t0 = Math.max(0, +e.t0 || 0);
   e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
@@ -258,7 +259,7 @@ DS.egHouseKids = function (s, alsoYoung) {
 DS.egStart = function (s) {
   if (!DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
-  e.gen += 1; e.on = 1; e.c = {}; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
+  e.gen += 1; e.on = 1; e.c = {}; delete e.table; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
   e.call = { g: e.gen, used: 0 };

@@ -1023,7 +1023,7 @@ function onWin() {
   if (bl && bl.length) drops = drops.concat(bl);
   if (out.gear && DS.gear(out.gear)) drops.unshift({ kind: 'gear', id: out.gear, n: 1, grade: DS.gear(out.gear).grade, name: DS.gear(out.gear).name, boss: s.boss || 'scn' });      // 2.1.0: 정해진 보상 전설 (맹세의 검 · 용뼈 창)
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
-  if (!DS.battleLoss(G)) barkAny('win', true);
+  if (!DS.battleLoss(G)) { DS.homeWin(sv,out); barkAny('win', true); }
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
   DS.mealWin(G, out);
   DS.duetWin(G);
@@ -1048,7 +1048,7 @@ function onWin() {
           if (out.travel) DS.journeyAfter(sv, out.travel);
         });
       });
-    }, chapter ? chapter.title : s.name);
+    }, chapter ? chapter.title : s.name, chapter ? { stage:DS.homeStage(sv,chapter,out.eg.n) } : null);
   }, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────

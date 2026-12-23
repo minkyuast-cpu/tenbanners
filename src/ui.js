@@ -1459,10 +1459,12 @@ DS.openGate = function (s, lock) {
   var lb = B && LORE().boss && LORE().boss[s.boss], title = B ? (lb && lb.title ? lt(lb.title) : B.title) : '';
   var empt = DS.bnEmpty ? DS.bnEmpty(sv).length : 0, hp = partyHp();      // 2.2.0: 빈 가문 (가주도 막사의 같은 병과도 없다)
   // r12 screen: 흐름 창 — 닫기 | 입장(금) 아래 한 줄. 경고는 한 줄씩, 권유는 그 자리의 단추로
+  var home = !lock && DS.homeKits(sv,s);
   var gateBody = function () {      // 2.6.0: 출전을 그 자리에서 바꾸면 몸판만 다시 그린다 (우리 부대 평균 · 꼬리표가 따라온다)
     pl = DS.partyL(sv); low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2; rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' }; hp = partyHp();
     var pb = DS.journeyTime(sv, s);
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div></div>' +
+    DS.homeHtml(sv,home) +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
     '<dt>적</dt><dd class="foes">' + foes + '</dd>' + DS.gateBrief(B) + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (pb ? '<dt>' + (s.gen ? '이번 대 최고' : '내 최고') + '</dt><dd class="pace-value">' + esc(pb) + '</dd>' : '') + (DS.starsGate ? DS.starsGate(sv, s) : '') + (DS.winsGate ? DS.winsGate(sv, s) : '') + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
@@ -1490,6 +1492,15 @@ DS.openGate = function (s, lock) {
     body.scrollTop += top;
   }
   o.addEventListener('click', function (e) {
+    var kit = e.target.closest('[data-homekit]');
+    if (kit) {
+      if (!o.isConnected || !home || home.on === +kit.dataset.homekit) return;
+      if (G.save !== sv || G.saveStale) return;
+      if (G.scn || (G.sim && G.sim.combat)) { toast('싸움이 끝나면 갈아입자'); return; }
+      if (DS.homeWear(sv,s,home,+kit.dataset.homekit)) { A('ok'); DS.refreshUnits(); U.persist(); }
+      else { home = DS.homeKits(sv,s); toast('장비가 바뀌어 다시 살폈다'); }
+      redraw(); return;
+    }
     if (e.target.closest('[data-tactics]')) { A('tap'); showTactics(); return; }
     var move = e.target.closest('[data-gbm]'); if (move) { A('tap'); DS.gateRead(move, B); return; }
     if (e.target.closest('[data-go="party"]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
