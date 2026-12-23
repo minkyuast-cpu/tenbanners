@@ -1537,7 +1537,7 @@ DS.townDock = townDock;
 function dockMode(on) { var bt = $('#bot'); if (bt && bt.classList.contains('town') !== !!on) bt.classList.toggle('town', !!on); }
 // 영웅관에서 먼저 쓸 수 있는 표와 마을, 길 안내의 수를 맞춘다.
 DS.ticketLabel = function (s) {
-  return s.wtk > 0 ? '위인 ' + s.wtk : s.tickets > 0 ? '모집권 ' + s.tickets : s.ltk > 0 ? '전설 ' + s.ltk : '';
+  return s.tickets > 0 ? '모집권 ' + s.tickets : '';      // 5.32.0: 모집권은 한 가지
 };
 function townBadges(s) {
   var FP = null, AP = null, bl = 0;
@@ -2059,7 +2059,7 @@ function qSeg(t) {
 }
 // 첫 판들의 모집권 안내: 모집권이 있고, 2번을 아직 못 깼고, 출전이 셋보다 적은데 쉬는 가주도 없고, 지금 모집할 수 있다
 function tkStep(sv) {
-  if (!(sv.tickets > 0 || sv.wtk > 0 || sv.ltk > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
+  if (!(sv.tickets > 0) || sv.cleared[2] || sv.lapse || (DS.genNow && DS.genNow(sv) > 1) || (DS.recruitWhy && DS.recruitWhy(sv))) return false;      // 처음 하는 이만 (대가 끊긴 뒤 · 다음 세대는 늘 하던 대로)
   var N = DS.PARTY_MAX || 3, n = sv.party.filter(function (id) { return sv.chars[id]; }).length; if (n >= N) return false;
   var rest = DS.sortieRank ? DS.sortieRank(sv).length - Math.max(0, n - 1) : 0;
   return rest <= 0;

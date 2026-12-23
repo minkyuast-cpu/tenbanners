@@ -95,11 +95,12 @@ module.exports = async function (page, shot, L) {
   A(c.legN >= 200 && c.leg / c.legN < 0.12, 'the 전설 영웅 모집권 rolls the same way: ' + c.leg + ' of ' + c.legN);
   A(c.free === 0, 'a recruit with a fixed house (free paths) never rolls a 위인');
   // 전설 모집권 단추 + 천장
-  await L.edit(page, function () { s.ltk = 1; s.wi.p = 99; });
-  await ev(() => { DS.ui.closeAll(); DS.heroHall(); window.__pull('leg'); });
+  await L.edit(page, function () { s.wi.p = 99; });      // 5.32.0: 전설 영웅 모집권은 영웅 모집권으로 합쳐졌다. 모집권 한 장으로 본다
+  const tkBefore = await ev(() => DS.G.save.tickets || 0);
+  await ev(() => { DS.ui.closeAll(); DS.heroHall(); window.__pull('1'); });
   await sleep(300);
-  c = await ev(() => { var s = DS.G.save, h = s.wi.h[s.wi.h.length - 1]; return { ltk: s.ltk || 0, h: h, n: s.wi.h.length }; });
-  A(c.ltk === 0 && c.n === 4 && c.h && c.h.k !== 'dup', 'the 전설 모집권 button counts toward the same pity: ' + JSON.stringify(c.h));
+  c = await ev(() => { var s = DS.G.save, h = s.wi.h[s.wi.h.length - 1]; return { ltk: s.tickets || 0, h: h, n: s.wi.h.length }; });
+  A(c.ltk === tkBefore - 1 && c.n === 4 && c.h && c.h.k !== 'dup', 'a ticket pull counts toward the same pity: ' + JSON.stringify(c.h));
   await closeAll();
   // 겹침 시험에 쓸 사람: 가문을 맡은 위인 가운데 아직 각성하지 않은 이 (천장 · 전설 모집권이 누구를 데려왔는지는 굴림이 정한다)
   const T = await ev(() => { var s = DS.G.save, ok = function (id) { var m = s.mercs.filter(function (x) { return x.wi === id; })[0]; return m && !m.wa && m.h ? id : ''; }; return ok('zhaoyun') || ok('yisunsin') || s.mercs.filter(function (m) { return m.wi && !m.wa && m.h; }).map(function (m) { return m.wi; })[0] || ''; });

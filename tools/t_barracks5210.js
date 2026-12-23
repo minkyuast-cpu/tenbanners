@@ -46,7 +46,7 @@ module.exports = async function (page, shot, L) {
   const onlyLegends = v => v.active === 'false' && v.ids.length === 3 && v.ids.every(id => init.legends.includes(id));
   A(onlyLegends(c) && c.off && /2명 더/.test(c.hint), '전설을 고르면 위인은 따라오지 않는다');
   await tap('[data-bq="wi"]'); c = await view();
-  A(c.fit && !c.off && c.active === 'true' && c.ids.length === 10 && /영웅 모집권 1장, 위인 모집권 1장/.test(c.hint) && /위인 7명/.test(c.hint), '열 명 안에 섞인 위인 일곱의 보상을 알린다');
+  A(c.fit && !c.off && c.active === 'true' && c.ids.length === 10 && /모집권 2장/.test(c.hint) && /위인 7명이 포함돼요/.test(c.hint), '열 명을 보내면 모집권 두 장이고, 위인 일곱이 섞였다고 알린다 (5.32.0: 모집권은 한 가지)');
   await shot('ten');
   await tap('[data-bq="keepwi"]');
   A(onlyLegends(await view()), '위인만 빼고 나머지 선택은 그대로 둔다');

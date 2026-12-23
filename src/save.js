@@ -313,6 +313,9 @@ DS.fixSave = function (s) {
   s.mnid = Math.max(+s.mnid || 1, mid + 1);
   if (s.ltk != null) { s.ltk = Math.max(0, Math.min(999, Math.round(+s.ltk || 0))); if (!s.ltk) delete s.ltk; }
   if (s.wtk != null) { s.wtk = Math.max(0, Math.min(99, Math.round(+s.wtk || 0))); if (!s.wtk) delete s.wtk; }      // 2.21.0 위인 모집권 (없어도 된다)      // 2.14.0 전설 영웅 모집권 (없어도 된다)
+  // 5.32.0 모집권은 한 가지다 (영웅관에는 위인만 오므로 영웅 · 위인 · 전설 영웅 모집권이 같은 일을 한다). 옛 저장의 두 표는 영웅 모집권으로 합친다
+  if (s.ltk > 0 || s.wtk > 0) { s.tickets = Math.max(0, Math.round(+s.tickets || 0)) + (s.ltk || 0) + (s.wtk || 0); }
+  delete s.ltk; delete s.wtk;
   if (s.gotMail != null) { if (Array.isArray(s.gotMail)) s.gotMail = s.gotMail.filter(function (x) { return typeof x === 'string' && x.length <= 40; }).slice(-50); else delete s.gotMail; }      // 2.7.3 운영진 선물 우편
   if (s.pmail != null) { s.pmail = DS.giftInbox(s); if (!s.pmail.length) delete s.pmail; }
   s.tickets = Math.max(0, Math.round(+s.tickets || 0)); s.pity = Math.max(0, Math.round(+s.pity || 0)); s.hpity = Math.max(0, Math.round(+s.hpity || 0));      // 2.2.4: hpity = 닫힌 가문을 연달아 못 연 모집 수 (옛 저장은 0)
@@ -511,8 +514,8 @@ DS.giftClaim = function (s, ids) {
     var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0];
     if (g.tk) s.tickets = (+s.tickets || 0) + g.tk;
     if (g.gold) s.gold = (+s.gold || 0) + g.gold;
-    if (g.ltk) s.ltk = (+s.ltk || 0) + g.ltk;
-    if (g.wtk) s.wtk = (+s.wtk || 0) + g.wtk;
+    if (g.ltk) s.tickets = (+s.tickets || 0) + g.ltk;      // 5.32.0: 모집권은 한 가지
+    if (g.wtk) s.tickets = (+s.tickets || 0) + g.wtk;
     if (g.pwi) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + g.pwi);
     (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
     taken.push(m);

@@ -23,20 +23,20 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => {
     const s = DS.G.save; s.wtk = 3; s.pwi = 3; s.gotMail = ['parody5110'];
     const t = DS.Save.read(JSON.stringify(s));
-    return !DS.giftFresh(t) && !DS.giftMail(t) && !DS.giftTake(t,'parody5110') && t.wtk === 3 && t.pwi === 3;
-  }), 'three previously claimed parody tickets persist without a second grant');
+    return !DS.giftFresh(t) && !DS.giftMail(t) && !DS.giftTake(t,'parody5110') && !('wtk' in t) && t.tickets === (s.tickets || 0) + 3 && t.pwi === 3;
+  }), 'three previously claimed parody tickets persist as ordinary tickets (5.32.0) without a second grant');
 
-  await ev(() => { if (DS.G.save.opt) DS.G.save.opt.cine = 'off'; });
-  for (let i = 0; i < 8 && (await ev(() => DS.G.save.wtk || 0)) > 0; i++) {      // 기기가 바쁘면 한 번이 헛돌 수 있어, 모집권이 남아 있는 동안 다시 누른다
+  await ev(() => { const s = DS.G.save; if (s.opt) s.opt.cine = 'off'; delete s.wtk; s.tickets = 3; });      // 5.32.0: 모집권은 한 가지 · 패러디 영웅이 오는 장(pwi)은 모집권으로 이어진다
+  for (let i = 0; i < 8 && (await ev(() => DS.G.save.pwi || 0)) > 0; i++) {      // 기기가 바쁘면 한 번이 헛돌 수 있어, 모집권이 남아 있는 동안 다시 누른다
     await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(600);
-    const w0 = await ev(() => DS.G.save.wtk || 0);
-    await page.click('[data-pull="wi"]', { timeout: 5000 });
-    for (let k = 0; k < 30 && (await ev(() => DS.G.save.wtk || 0)) >= w0; k++) await L.sleep(200);      // 기기가 바쁘면 늦게 줄어든다
+    const w0 = await ev(() => DS.G.save.pwi || 0);
+    await page.click('[data-pull="1"]', { timeout: 5000 });
+    for (let k = 0; k < 30 && (await ev(() => DS.G.save.pwi || 0)) >= w0; k++) await L.sleep(200);      // 기기가 바쁘면 늦게 줄어든다
     await L.sleep(1500);
     if (i === 0) await shot('pulled');
     for (let k = 0; k < 6; k++) { await ev(() => { if (DS.cineSkip) DS.cineSkip(); DS.ui.closeAll(); }); await L.sleep(300); }
   }
-  c = await ev(() => ({ wtk: DS.G.save.wtk || 0, pwi: DS.G.save.pwi || 0, live: DS.WI_PARODY_IDS.filter(id => { const o = DS.wiRec(DS.G.save).o; return o && o[id] && o[id].n > 0; }) }));
+  c = await ev(() => ({ wtk: DS.G.save.tickets || 0, pwi: DS.G.save.pwi || 0, live: DS.WI_PARODY_IDS.filter(id => { const o = DS.wiRec(DS.G.save).o; return o && o[id] && o[id].n > 0; }) }));
   A(c.wtk === 0 && c.pwi === 0 && c.live.length === 3, 'all three tickets brought parody heroes (' + c.live.join(', ') + ')');
   // ④ 도감: 만나지 못한 패러디 영웅도 기술 구경 단추가 있다
   await ev(() => { DS.ui.closeAll(); });

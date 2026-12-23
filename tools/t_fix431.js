@@ -9,7 +9,7 @@ module.exports = async function (page, shot, L) {
 
   // ── ① 딱지의 모집권 수 ──
   let c = await ev(() => { var s = DS.G.save, o = {}; s.tickets = 2; s.ltk = 10; s.wtk = 1; o.wi = DS.townBadges(s).merc; s.wtk = 0; o.a = DS.townBadges(s).merc; s.tickets = 0; o.b = DS.townBadges(s).merc; s.ltk = 0; s.wtk = 0; o.c = DS.townBadges(s).merc; s.tickets = 2; return o; });
-  A(c.wi === '위인 1' && c.a === '모집권 2' && c.b === '전설 10' && c.c === '', 'the hall tag names and counts the first available ticket type (' + JSON.stringify(c) + ')');
+  A(c.wi === '모집권 2' && c.a === '모집권 2' && c.b === '' && c.c === '', 'the hall tag counts the one ticket kind and ignores the old fields (5.32.0) (' + JSON.stringify(c) + ')');
 
   // ── ①-b 별의 셈: 싸움 뒤 천수로 떠난 이는 세지 않는다 (싸우다 떠난 이는 별 하나) ──
   c = await ev(() => { var G = DS.G, q0 = G.lineageQ, l0 = G.lost, o = {}; G.lost = [];

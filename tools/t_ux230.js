@@ -45,14 +45,14 @@ module.exports = async function (page, shot, L) {
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-pfold="ghouse"]').click(); }); await sleep(300);
   A(await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return !!o.querySelector('.hshut, .hroom'); }), 'hall: the fold opens the house list');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-pfold="ghouse"]').click(); });
-  await L.edit(page, function () { s.tickets = 0; s.ltk = 3; s.wtk = 1; });
+  await L.edit(page, function () { s.tickets = 0; });      // 5.32.0: 모집권은 한 가지 (위인 · 전설 영웅 모집권의 줄은 없다)
   await open(() => DS.openShop('merc'));
   c = await ev(() => {
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), q = function (k) { var b = o.querySelector('[data-pull="' + k + '"]'); return b ? { t: b.innerText.replace(/\s+/g, ' '), in: !!b.closest('.gtk'), w: b.getBoundingClientRect().width } : null; };
     return { m: q('1'), l: q('leg'), w: q('wi'), price: (o.querySelector('.gprice') || {}).innerText || '', sw: document.documentElement.scrollWidth, pm: o.querySelector('.gprice').compareDocumentPosition(o.querySelector('[data-pull="1"]')) & 4 };
   });
   A(/골드로 모집/.test(c.m.t) && /지금/.test(c.price) && /다음/.test(c.price) && c.pm, 'hall: without tickets the price sits right above the gold button 「' + c.price.replace(/\s+/g, ' ') + '」');
-  A(c.l && c.l.in && /모집 3장 → 2장/.test(c.l.t) && c.w && c.w.in && /모집/.test(c.w.t) && c.l.w >= 80 && c.sw <= 390, 'hall: special tickets are one row each with their own button 「' + c.l.t + '」 「' + c.w.t + '」');
+  A(!c.l && !c.w && c.sw <= 390, 'hall: there are no special ticket rows any more (5.32.0)');
   await shot('hall_gold');
   // ── 칼무덤 ──
   await open(() => DS.openShop('blades'));
@@ -68,6 +68,7 @@ module.exports = async function (page, shot, L) {
   await shot('blades_odds');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-pfold="bldodds"]').click(); });
   // ── 마을 일 ──
+  await L.edit(page, function () { s.tickets = 1; });      // 5.32.0: 딱지는 모집권 한 가지를 센다
   await open(() => DS.openTownWork());
   c = await ev(() => {
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), ts = [].slice.call(o.querySelectorAll('.twgrid [data-tw]')), r = ts.map(function (b) { return b.getBoundingClientRect(); }), sh = o.querySelector('.sheet') || o;
@@ -76,7 +77,7 @@ module.exports = async function (page, shot, L) {
       last: Math.max.apply(null, r.map(function (x) { return x.bottom; })), vh: innerHeight, scroll: sc.length, sw: document.documentElement.scrollWidth, txt: o.innerText, clip: ts.filter(function (b) { var n = b.querySelector('.tx b'); return n.scrollWidth > n.clientWidth + 1; }).length };
   });
   A(c.n >= 8 && c.grids === 2 && c.two && /^forge,merc,item,church/.test(c.keys), 'town work: ' + c.n + ' tiles in two columns, shops first (' + c.keys + ')');
-  A(c.bd === '위인 1' && c.hot && c.noBd, 'town work: a tag marks where something waits 「' + c.bd + '」');
+  A(c.bd === '모집권 1' && c.hot && c.noBd, 'town work: a tag marks where something waits 「' + c.bd + '」');
   A(c.last < c.vh && c.clip === 0 && c.sw <= 390 && !bad(c.txt), 'town work: every tile fits on one screen (last bottom ' + Math.round(c.last) + ' / ' + c.vh + '), no clipped names');
   await shot('town');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-tw="church"]').click(); }); await sleep(500);

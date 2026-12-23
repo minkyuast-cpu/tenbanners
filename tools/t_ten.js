@@ -1,19 +1,19 @@
-// 따끄쎄이버 — 5.31.0 「열 번 모집」 검사: 위인 모집권 → 영웅 모집권 → 골드 차례로 열 번 · 값은 한 번씩 부를 때와 같다 · 결과는 열 줄 한 장 · 찜과 각성이 눈에 띈다
+// 따끄쎄이버 — 5.31.0 「열 번 모집」 검사: 모집권 → 골드 차례로 열 번 · 값은 한 번씩 부를 때와 같다 · 결과는 열 줄 한 장 · 찜과 각성이 눈에 띈다
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
   const vp = page.viewportSize(), last = "[].slice.call(document.querySelectorAll('#app .ov')).pop()";
   await L.newGame(page, { cls: 'inf', name: '김열번' }); await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; DS.G.quiet = true; s.opt.cine = 'full'; });
-  // ① 새 판: 위인 모집권 열 장으로 열 번
+  // ① 새 판: 처음 받은 모집권으로 열 번 (5.32.0: 모집권은 한 가지, 12장)
   await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(700);
-  let c = await ev(() => { const s = DS.G.save, o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pull10]'), one = o.querySelector('[data-pull="1"]'), r = b.getBoundingClientRect(), r1 = one.getBoundingClientRect(); return { wtk: s.wtk, plan: DS.tenPlan(s), t: b.innerText.replace(/\s+/g, ' '), gold: b.classList.contains('gold'), h: r.height, side: Math.abs(r.top - r1.top) < 2 && r.left > r1.right - 1, fit: r.right <= innerWidth + 0.5, g0: s.gold, n0: s.mercs.filter(m => m.wi).length }; });
-  A(c.wtk === 10 && c.plan.w === 10 && c.plan.t === 0 && c.plan.g === 0 && c.plan.ok && /^열 번 모집 위인 모집권 10장$/.test(c.t) && c.gold && c.h >= 44 && c.side && c.fit, 'a new game can call ten at once with its ten tickets: 「' + c.t + '」, next to the single button');
+  let c = await ev(() => { const s = DS.G.save, o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pull10]'), one = o.querySelector('[data-pull="1"]'), r = b.getBoundingClientRect(), r1 = one.getBoundingClientRect(); return { wtk: s.tickets, plan: DS.tenPlan(s), t: b.innerText.replace(/\s+/g, ' '), gold: b.classList.contains('gold'), h: r.height, side: Math.abs(r.top - r1.top) < 2 && r.left > r1.right - 1, fit: r.right <= innerWidth + 0.5, g0: s.gold, n0: s.mercs.filter(m => m.wi).length }; });
+  A(c.wtk === 12 && c.plan.w === 0 && c.plan.t === 10 && c.plan.g === 0 && c.plan.ok && /^열 번 모집 모집권 10장$/.test(c.t) && c.gold && c.h >= 44 && c.side && c.fit, 'a new game can call ten at once with its ten tickets: 「' + c.t + '」, next to the single button');
   await shot('ten_button');
   const g0 = c.g0;
   await page.click('#app .ov [data-pull10]'); await L.sleep(1500);
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.tenov'), rows = o ? [...o.querySelectorAll('.tenrow')] : [], names = rows.map(r => r.querySelector('b').textContent); const box = o && o.querySelector('.result').getBoundingClientRect();
-    return { n: rows.length, h2: o ? o.querySelector('h2').textContent : '', sum: o ? o.querySelector('.tensum').textContent : '', wi: s.mercs.filter(m => m.wi).length + (s.chars[s.hero].ps && s.chars[s.hero].ps.wi ? 1 : 0), wtk: s.wtk || 0, gold: s.gold, uniq: new Set(names).size, tags: rows.map(r => r.querySelector('.tentag').textContent).join('|'), por: rows.filter(r => r.querySelector('.tenpor canvas, .tenpor .spr, .tenpor img')).length, fit: !!box && box.left >= 0 && box.right <= innerWidth + 0.5 && box.bottom <= innerHeight + 0.5, small: rows.some(r => parseFloat(getComputedStyle(r.querySelector('small')).fontSize) < 11), rh: rows.length ? rows[0].getBoundingClientRect().height : 0, t: o ? o.innerText.replace(/\s+/g, ' ') : '', cut: !!document.querySelector('.wicutov') }; });
+    return { n: rows.length, h2: o ? o.querySelector('h2').textContent : '', sum: o ? o.querySelector('.tensum').textContent : '', wi: s.mercs.filter(m => m.wi).length + (s.chars[s.hero].ps && s.chars[s.hero].ps.wi ? 1 : 0), wtk: (s.tickets || 0) - 2, gold: s.gold, uniq: new Set(names).size, tags: rows.map(r => r.querySelector('.tentag').textContent).join('|'), por: rows.filter(r => r.querySelector('.tenpor canvas, .tenpor .spr, .tenpor img')).length, fit: !!box && box.left >= 0 && box.right <= innerWidth + 0.5 && box.bottom <= innerHeight + 0.5, small: rows.some(r => parseFloat(getComputedStyle(r.querySelector('small')).fontSize) < 11), rh: rows.length ? rows[0].getBoundingClientRect().height : 0, t: o ? o.innerText.replace(/\s+/g, ' ') : '', cut: !!document.querySelector('.wicutov') }; });
   // 한 번에 같은 위인이 두 번 오면 가문에는 한 명만 남고 두 번째 줄은 각성이다.
   const check = await ev(() => {
     const s = DS.G.save, rows = [...document.querySelectorAll('.tenov .tenrow')], count = new Map();

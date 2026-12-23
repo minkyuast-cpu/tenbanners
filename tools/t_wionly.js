@@ -13,10 +13,10 @@ module.exports = async function (page, shot, L) {
   A(c.raw > 0.7 && c.raw < 0.9, 'heroes who have not awakened fight at ×' + c.raw);
   const RAW = c.raw, GAIN = Math.round((1 / RAW - 1) * 100);
   // ② 영웅관 화면: 등급 확률표와 「위인까지 n번」이 없다. 위인만 온다는 한 줄
-  await ev(() => { DS.G.quiet = false; DS.ui.closeAll(); const s = DS.G.save; s.ltk = 1; s.tickets = 2; DS.openShop('merc'); }); await L.sleep(800);
+  await ev(() => { DS.G.quiet = false; DS.ui.closeAll(); const s = DS.G.save; s.tickets = 2; DS.openShop('merc'); }); await L.sleep(800);
   c = await ev(() => { const o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), t = o ? o.innerText.replace(/\s+/g, ' ') : ''; return { t, rates: !!(o && o.querySelector('[data-pfold="rates"], .rates')), only: o && o.querySelector('.wionly') ? o.querySelector('.wionly').textContent : '', wide: o ? o.scrollWidth > o.clientWidth + 1 : true }; });
   A(c.t && !c.rates && !/등급 확률|전설까지|위인까지 \d+번|전설 등급이 꼭/.test(c.t), 'the hall no longer shows grade odds or 「위인까지 n번」');
-  A(/영웅관에는 위인만 온다\. 같은 위인이 또 오면 각성한다\./.test(c.only) && /한 번에 위인 한 사람/.test(c.t) && /전설 영웅 모집권 위인이 온다/.test(c.t) && !c.wide && !/[—–]|위력|undefined/.test(c.t), 'it says so in one line: 「' + c.only + '」');
+  A(/영웅관에는 위인만 온다\. 같은 위인이 또 오면 각성한다\./.test(c.only) && /한 번에 위인 한 사람/.test(c.t) && /영웅 모집권/.test(c.t) && !/전설 영웅 모집권|위인 모집권/.test(c.t) && !c.wide && !/[—–]|위력|undefined/.test(c.t), 'it says so in one line: 「' + c.only + '」');
   await shot('wionly_hall');
   await ev(() => DS.ui.closeAll()); await L.sleep(300);
   // ③ 능력: 새로 온 위인은 각성 전 × raw, 각성하면 그대로. 가주로도 가문원으로도 같다. 보통 사람과 옛 위인은 그대로

@@ -35,41 +35,16 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), r = o && o.querySelector('.rates'), w = o && o.querySelector('.rwi'); return { r: r ? r.innerText.replace(/\s+/g, ' ') : '', w: w ? w.innerText : '' }; });
   await shot('rates');
   A(!/희귀/.test(c.r) && (c.r.match(/%/g) || []).length === 4 && /20%/.test(c.r) && /30%/.test(c.r) && /위인은 5%다/.test(c.w), 'the rates line shows four grades and the 위인 share 「' + c.r + ' / ' + c.w + '」');
+  // 5.32.0: 모집권은 한 가지다. 위인 모집권(2.21.0)의 줄 · 단추 · 가방 줄은 없어졌고, 옛 저장의 것은 영웅 모집권으로 합쳐진다 (자세한 검사는 t_oneticket)
   A(await ev(() => {
     const f = DS.newSave('새판', 'inf'), o = DS.newSave('옛판','inf');
-    o.ver = '2.20.0'; delete o.wtk; o.pmail = [{id:'wi2210',wtk:999}];
+    o.ver = '2.20.0'; o.pmail = [{id:'wi2210',wtk:999}];
     const t = DS.Save.read(JSON.stringify(o));
-    return !DS.giftFresh(f) && f.wtk === 10 && !f.pmail && !t.wtk && !t.pmail && !DS.giftTake(t,'wi2210') && !t.wtk;
-  }), 'ten starter tickets and no claim for legacy or forged promotions');
-  await L.edit(page, function () { s.wtk = 1; });
-
-  // 가방 줄
-  await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; }); await sleep(300);
-  c = await ev(() => { DS.ui.openMenu ? DS.ui.openMenu('bag') : null; var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-  if (c) A(/위인 모집권/.test(c), 'the bag lists the 위인 모집권');
-  // ── 영웅관 단추: 위인이 꼭 온다 · 두 천장 · 골드 · 모집권은 그대로 ──
+    return !DS.giftFresh(f) && f.tickets === 12 && !('wtk' in f) && !f.pmail && !('wtk' in t) && t.tickets === 12 && !t.pmail && !DS.giftTake(t,'wi2210') && t.tickets === 12;
+  }), 'twelve starter tickets of one kind and no claim for legacy or forged promotions');
+  c = await ev(() => { var t = JSON.parse(localStorage.getItem(DS.Save.KEY)), t0 = t.tickets || 0; t.wtk = 'x'; var a = DS.Save.read(JSON.stringify(t)); t.wtk = 5000; var b = DS.Save.read(JSON.stringify(t)); return { a: a.tickets - t0, aw: 'wtk' in a, b: b.tickets - t0, bw: 'wtk' in b }; });
+  A(c.a === 0 && !c.aw && c.b === 99 && !c.bw, 'a broken old 위인 ticket count adds nothing and a huge one is capped at 99 before it becomes tickets ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.openShop('merc'); }); await sleep(500);
-  c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('[data-pull="wi"]'), r = o && o.querySelector('.gtk.wtk'); return { btn: b ? b.innerText.replace(/\s+/g, ' ') : '', dis: b ? b.disabled : null, row: r ? r.innerText.replace(/\s+/g, ' ') : '' }; });
-  await shot('wi_hall');
-  A(/모집/.test(c.btn) && /1장 → 0장/.test(c.btn) && c.dis === false && /위인 모집권/.test(c.row) && /위인이 꼭 온다/.test(c.row), 'hero hall shows the 위인 ticket row and button 「' + c.btn + '」');
-  c = await ev(async () => {
-    var s = DS.G.save; s.wi = s.wi || {}; s.wi.p = 37; s.pity = 7; var g0 = s.gold, t0 = s.tickets || 0, h0 = (s.wi.h || []).length;
-    var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); o.querySelector('[data-pull="wi"]').click(); await new Promise(function (r) { setTimeout(r, 700); });
-    var h = (s.wi.h || [])[(s.wi.h || []).length - 1];
-    return { got: (s.wi.h || []).length === h0 + 1, k: h && h.k, wtk: s.wtk || 0, wp: s.wi.p, pity: s.pity, gold: s.gold === g0, tk: (s.tickets || 0) === t0 };
-  });
-  await sleep(1500); await shot('wi_pull');
-  A(c.got && c.k !== 'dup' && c.wtk === 0 && c.wp === 37 && c.pity === 7 && c.gold && c.tk, 'the 위인 ticket brings a 위인 (not a wasted duplicate), and leaves both pity counts, gold and plain tickets alone ' + JSON.stringify(c));
-  // 이미 각성한 위인은 고르지 않는다: 모두 각성했으면 단추가 잠긴다
-  c = await ev(() => {
-    var s = DS.G.save, P = DS.wiPool(s), saved = DS.wiPool;
-    DS.wiPool = function () { return P.filter(function (r) { return r.L; }).map(function (r) { return { w: r.w, L: { who: { wa: 1 } } }; }); };
-    s.wtk = 1; DS.ui.closeAll(); DS.openShop('merc');
-    var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('[data-pull="wi"]'), r = { dis: b ? b.disabled : null, t: b ? b.innerText.replace(/\s+/g, ' ') : '' };
-    DS.wiPool = saved; delete s.wtk; return r;
-  });
-  A(c.dis === true && /올 위인이 없다/.test(c.t), 'when every 위인 that could come is already awakened, the button is locked 「' + c.t + '」');
-  // 옛 저장: wtk 가 망가져 있으면 버린다
-  c = await ev(() => { var t = JSON.parse(localStorage.getItem(DS.Save.KEY)); t.wtk = 'x'; var a = DS.Save.read(JSON.stringify(t)); t.wtk = 5000; var b = DS.Save.read(JSON.stringify(t)); return { a: a.wtk, b: b.wtk }; });
-  A(c.a == null && c.b === 99, 'a broken 위인 ticket count is dropped and a huge one is capped ' + JSON.stringify(c));
+  c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { wi: !!(o && o.querySelector('[data-pull="wi"], .gtk.wtk, [data-pull="leg"]')), one: !!(o && o.querySelector('[data-pull="1"]')) }; });
+  A(!c.wi && c.one, 'the hall has no 위인 ticket row any more, only the one recruit button');
 };
