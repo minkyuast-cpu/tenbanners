@@ -153,9 +153,10 @@ DS.stagePrologue = function (lines, cb, who) {
       nA = Math.min(2, lead); nB = lead - nA;
     },
     fade: function (i, l, k) { return k !== 'nar' ? 0 : i < nA ? 1200 : 700; },
-    onLine: function (i, l, k, o) {
+    onLine: function (i, l, k, o, re) {
       var beat = i < nA ? 'a' : i < nA + nB ? 'b' : 'c';
       o.dataset.beat = beat;
+      if (!re && i === 0 && !quick()) A('airCall');
       if (!art && beat !== 'a') art = prologueArt($('.stg-cv', o), hero ? hero.cls : 'inf');
       if (art) art.lower(beat === 'b' ? Math.round(9 * (i - nA + 1) / nB) : beat === 'c' ? 9 : 0);
       fillLog(o, LS, i, 3);
@@ -217,6 +218,11 @@ DS.stageEnding = function (lines, cb) {
       hold: function (i) { return i === n - 1 ? 2000 : 0; },      // 마지막 줄은 잠깐 머문다
       onLine: function (i, l, k, o, re) {
         var lg = logOf(o), line = $('.line', o), t = DS.storyText(l), one = k === 'one' && t ? oneOf(l, t.t) : null;
+        if (!re && !quick()) {
+          if (i === 0 || i === n - 1) A('airReply');
+          if (t.t.indexOf('보름 뒤, 해밀 방송실') === 0) A('airCall');
+          if (t.t.indexOf('물컵을 두 번') !== -1) A('airTap');
+        }
         lg.innerHTML = '';
         if (one) {      // 단톡방의 「1」이 사라지고 답장이 온다 (훈수 말풍선과 같은 결)
           if (one.cut != null) line.innerHTML = '<span>' + esc(t.t.slice(0, one.cut)) + '</span><span class="re-src">' + esc(t.t.slice(one.cut)) + '</span>';

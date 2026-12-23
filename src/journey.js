@@ -249,7 +249,8 @@ DS.journeyLink = function (s) {
 DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
-  var n = progress(s), rows = n ? mealShelf(s, n, false) + '<h4>본편</h4>' : '', tabs = '', acts = ['처음 걸은 길', '이름을 찾아서', '문 앞의 사람들'];
+  var n = progress(s), rows = n ? mealShelf(s, n, false) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '여섯 분의 끝'];
+  rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
     var start = i * 10 + 1;
     var part = done.filter(function (sc) { return sc.id >= start && sc.id < start + 10; });
@@ -259,7 +260,7 @@ DS.storybook = function () {
     rows += part.map(function (sc) {
       var pick = DS.chPick(s, sc.id), choice = pick && DS.CHOICE_TXT[sc.id][pick];
       return '<div class="jr-chapter">' + portrait(sc) + '<div><b>' + sc.id + '. ' + esc(sc.name) + '</b>' +
-        (choice ? '<small>내 선택 · ' + esc(choice.tag) + '</small>' : '') + '</div>' +
+        '<small>' + esc(DS.DRAMA_TITLES[sc.id-1]) + '</small>' + (choice ? '<small>내 선택 · ' + esc(choice.tag) + '</small>' : '') + '</div>' +
         '<button data-read="' + sc.id + '" aria-label="' + sc.id + '번 전투 전">전투 전</button>' +
         '<button data-recall="' + sc.id + '" aria-label="' + sc.id + '번 전투 후">전투 후</button></div>';
     }).join('');
@@ -274,6 +275,7 @@ DS.storybook = function () {
     var b = e.target.closest('button');
     if (!b || !o.isConnected || s !== G.save) return;
     var d = b.dataset;
+    if (d.runDrama != null) { U.A('tap'); DS.runDrama(s, o); return; }
     if (d.meal) { readMeal(s, d.meal); return; }
     if (d.act != null) {
       U.A('tap'); o.querySelector('[data-part="' + d.act + '"]').scrollIntoView({ block: 'start' }); return;

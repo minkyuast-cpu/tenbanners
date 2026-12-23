@@ -39,7 +39,7 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && /내일은 제발 문을 닫지 마세요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김새벽') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
+  A(pro.length >= 6 && /오늘 밤 아홉 시, 맹주 김새벽 님이 돌아가셨습니다/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김새벽') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
     'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 heckles, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);
@@ -371,11 +371,11 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 30; n++) {
-        // 5.19.0 서른 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
+        // 5.36.0 서른 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
         [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
           var I = st[1][n].i.length, O = st[1][n].o.length;
-          var counts = '13/12 14/14 13/12 13/11 13/13 12/11 11/10 13/16 12/15 12/16 12/19 12/9 14/14 14/22 21/10 14/17 11/13 13/9 11/9 12/30 12/15 12/11 11/14 12/9 13/20 10/15 11/12 11/9 14/20 16/27'.split(' ');
-          var want = n === 30 && st[1] === open ? '16/28' : counts[n - 1];
+          var counts = '15/15 13/12 13/13 12/11 14/14 12/12 12/13 13/13 12/13 13/13 12/15 12/12 14/14 13/17 16/12 12/12 13/12 12/15 12/12 16/24 14/13 13/13 13/12 13/13 14/12 14/16 12/13 14/13 16/14 17/26'.split(' ');
+          var want = n === 30 && st[1] === open ? '17/27' : counts[n - 1];
           if (I + '/' + O !== want) bad.push(st[0] + ' ' + n + '번 ' + I + '/' + O + '줄 (' + want + ')');
         });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');

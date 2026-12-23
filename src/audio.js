@@ -61,6 +61,21 @@ function noise(dur, vol, freq, q, when, type) {
 var VAR = [1, 1.03, 0.97, 1.015, 0.985], vi = 0;
 function vr() { vi = (vi + 1) % VAR.length; return VAR[vi]; }
 var SFX = {
+  // 해밀 방송실. 짧은 무선 잡음과 장면을 가로지르는 두 음, 마지막 대답.
+  airCall: function () {
+    noise(.23,.043,1700,.8); tone(392,392,.4,'sine',.057,.08); tone(587,587,.58,'sine',.051,.32);
+    tone(1174,1174,.4,'sine',.012,.34);
+  },
+  airSplice: function () {
+    tone(810,784,.2,'sine',.052); tone(671,630,.31,'sine',.05,.22);
+    noise(.066,.058,1790,1,.56);
+    [0,.24].forEach(function(t){ tone(482,689,.21,'triangle',.045,.62+t); tone(938,1048,.17,'sine',.016,.63+t); });
+  },
+  airLamp: function () { tone(493,494,1.08,'sine',.054);tone(739,740,.73,'sine',.024,.15); },
+  airWhistle: function () { tone(924,1080,.24,'sine',.046); tone(1050,826,.33,'sine',.05,.34); },
+  airChorus: function () { SFX.airWhistle(); tone(1220,1250,1.2,'sine',.049,.79); },
+  airTap: function () { [0,.21].forEach(function (t) { noise(.04,.08,790,2,t); tone(310,159,.11,'triangle',.071,t); }); },
+  airReply: function () { [392,587,784].forEach(function (f,i) { tone(f,f,1.28,'sine',.05,i*.33); }); },
   tap:    function () { tone(700, 700, 0.04, 'square', 0.035); },
   // ── r26 화면 소리: 누름·창·탭·거절·준비·동전·카드·띠·심장 ──
   press:    function () { var k = vr(); tone(1250 * k, 950 * k, 0.03, 'triangle', 0.04); noise(0.015, 0.06, 5200, 1.2); },

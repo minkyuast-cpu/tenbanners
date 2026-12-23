@@ -45,7 +45,7 @@ module.exports = async function (page, shot, L, X) {
   console.log('     ' + pro.map(l => l.beat + ':' + l.k + ':' + l.down).join(' '));
   const bA = pro.filter(l => l.beat === 'a'), bB = pro.filter(l => l.beat === 'b'), bC = pro.filter(l => l.beat === 'c');
   A(pro.length === c.exp - c.memo && c.memo >= 1 && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)), 'prologue: ' + pro.length + ' lines play, the ' + c.memo + ' controls memo line is not in the story');
-  A(bA.length === 2 && /내일은 제발 문을 닫지 마세요/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
+  A(bA.length === 2 && /오늘 밤 아홉 시, 맹주 김새벽 님이 돌아가셨습니다/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
   A(bB.length >= 1 && bB.every(l => l.k === 'nar') && bB[bB.length - 1].down === 9 && bB.every((l, i) => !i || l.down >= bB[i - 1].down) && bB[0].down < 9, 'beat 2: night hill, banners lower step by step over ' + bB.length + ' lines (' + bB.map(l => l.down).join(' → ') + '), one stays');
   A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '김새벽') && bC.some(l => l.log >= 2) && bC.some(l => /새벽/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
   await until(() => !document.querySelector('.ov.story'), 4000);
