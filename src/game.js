@@ -700,6 +700,7 @@ function startScenario(s) {
   if (run && run.n > 1 && s.caveK === 0) { try { if (DS.w3Flush) DS.w3Flush(); if (DS.bigFlush) DS.bigFlush(); } catch (x) {} }      // 5.1.0: 굴이 바뀌면 앞 굴의 땅 무늬 · 큰 보스 그림을 내려놓는다 (깊이 내려갈수록 그림이 쌓이지 않게)
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id });
   DS.duetStart(sim, s);
+  DS.forgeStart(sim,sv,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
@@ -1027,6 +1028,7 @@ function onWin() {
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
   if (!DS.battleLoss(G)) { DS.homeWin(sv,out); barkAny('win', true); }
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
+  if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
   DS.mealWin(G, out);
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
@@ -2633,6 +2635,7 @@ function onEvents(evs) {
     e = evs[i];
     try {      // r30: 사건 하나의 오류가 같은 프레임의 나머지 사건(승리·패배·죽음)을 삼키지 않게
     if (G.stand && standEv(e)) continue;      // 2.8 마지막 물결: 쓰러짐 · 보상 · 끝은 그 싸움의 손이 먼저
+    if (sim && e.t === 'gearfx' && sim.forgeBook) DS.forgeEvent(sim,e);
     if (sim && sim.fin && DS.finEv && DS.finEv(e)) continue;      // 2.9 마지막 싸움: 막 넘김 · 초 세기 · 새벽 (final.js)
     switch (e.t) {
       case 'reward':

@@ -191,7 +191,11 @@ function enhRisk(g, ref) {
   return out;
 }
 // 강화 전후: 누가 들었을 때 기준인지 + 단계·주 능력·치명타
-function enhWho(g, own) { if (own) return own; return partyFirst().filter(function (c) { return DS.canEquip(c, g.id); })[0] || null; }
+function enhWho(g, own) {
+  if (own) return own;
+  var list = partyFirst().filter(function (c) { return DS.canEquip(c,g.id); });
+  return list.filter(function (c) { return DS.gearFits(c.cls,g); })[0] || list[0] || null;
+}
 function enhPv(g, own, done) {
   var nx = DS.gear(g.base + '+' + (g.enh + 1)); if (!nx) return '';
   var ch = enhWho(g, own), h = '<div class="enhpv">', row = function (n, a, b, unit) { var d = Math.round((b - a) * 10) / 10; return '<span class="pk">' + n + '</span><b>' + a + (unit || '') + '</b><i>→</i><b class="up">' + b + (unit || '') + '</b><em>' + (d ? '+' + d + (unit || '') : '') + '</em>'; };
@@ -221,6 +225,7 @@ function forgeOpen(ref, opt) {
   if (busy()) { no('전투 중', '싸우는 중에는 강화할 수 없다'); return null; }
   var s = G.save, first = enhGear(ref); if (!first || !DS.enhRate(first.g)) { A('cancel'); toast(first ? '최고 단계다' : '강화할 장비가 없다'); return null; }
   var o = overlay('', 'modal center enhov'), sh = $('.sheet', o), rolling = false, readyAt = 0, protPick = null;
+  var offers = [];
   enhOpen = o;
   // 2.1.0 강화 보호 부적: 가진 것이 있으면 값진 장비(+4 이상·유니크·전설·잠금)에는 저절로 켠다. 단추로 끄고 켠다
   function protOn(g) { if (!(s.items.prot > 0) || (DS.enhSafe && DS.enhSafe(g))) return false; if (protPick != null) return protPick; return g.enh >= 4 || (g.grade || 1) >= 4 || !!(s.lock && s.lock[g.id]); }
@@ -259,7 +264,7 @@ function forgeOpen(ref, opt) {
   function roll() {
     if (rolling) return; var x = enhGear(ref); if (!x || !DS.enhRate(x.g)) return;
     if (s.gold < enhCostOf(x.g)) { no('골드', '골드가 모자라다. ' + fmtN(s.gold) + ' / ' + fmtN(enhCostOf(x.g))); goldShake(); return; }
-    rolling = true;
+    rolling = true; offers = [];
     var lk = !ref.ch && s.lock && s.lock[ref.id], had = !ref.ch ? (s.gear[ref.id] || 0) : 0;
     var res = DS.enhance(s, ref); if (!res) { rolling = false; toast('강화할 수 없다'); return; }
     if (res.cost) A('coin');
@@ -280,6 +285,18 @@ function forgeOpen(ref, opt) {
         $('.fr', o).textContent = '+' + to.enh + ' 성공'; $('.fr2', o).innerHTML = DS.statChips ? DS.statChips(to.stat) : esc(to.stat);
         A(t >= 3 ? 'sword' : t >= 2 ? 'level' : 'star'); if (t >= 2) setTimeout(function () { A('holy'); }, 250);
         dn.innerHTML = enhPv(res.from, own, true); dn.hidden = false;
+        if (!own && to.enh >= 3) offers = DS.forgeHands(s,to);
+        if (offers.length) {
+          box.classList.add('fc-ready');
+          dn.insertAdjacentHTML('beforeend',DS.forgeCards(offers,function (c) {
+            var k = to.slot === 'a' ? 'def' : mainKey(c), change = {};
+            change[to.slot] = to.id;
+            return SNAME[k] + ' ' + DS.charStats(c)[k] + ' → ' + withChange(c,change)[k];
+          }));
+          U.hydrate(dn);
+          var cards = $$('[data-fc]',dn);
+          setTimeout(function () { cards.forEach(function (b) { b.disabled = false; }); },600);
+        }
         var r2 = DS.enhRate(to);
         if (r2) {
           var risk = enhRisk(to, ref), ab = $('#againEnh', o);
@@ -313,6 +330,17 @@ function forgeOpen(ref, opt) {
   ask();
   o.addEventListener('click', function (e) {
     if (rolling) { e.stopPropagation(); return; }
+    var hand = e.target.closest('[data-fc]');
+    if (hand) {
+      e.stopPropagation();
+      if (hand.disabled || performance.now() < readyAt || G.save !== s || busy() || !o.isConnected) return;
+      var choice = offers[+hand.dataset.fc];
+      if (!choice || choice.id !== ref.id || !DS.forgeGive(s,choice)) { toast('장비나 출전 부대가 바뀌었어요.'); return; }
+      offers = [];
+      DS.refreshUnits(); U.persist(); A('ok'); o.close();
+      toast(DS.charName(choice.c) + ' · ' + DS.gear(choice.id).name + ' 장착');
+      return;
+    }
     if (e.target.closest('#yesEnh')) { A('tap'); go(); return; }
     if (e.target.closest('#protEnh')) { var px = enhGear(ref); if (px) { protPick = !protOn(px.g); A('tap'); ask(); } return; }
     if (e.target.closest('#yesRisk')) { A('tap'); roll(); return; }
@@ -1727,7 +1755,7 @@ DS.showResult = function (s, out, cb) {
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
     (anyDead ? '<p class="rlost">' + (deadNames.length ? '<b>' + deadNames.map(esc).join(', ') + '</b>, 돌아오지 못했다.' : '') + (deadNames.length && natNames.length ? '<br>' : '') + (natNames.length ? '<b>' + natNames.map(esc).join(', ') + '</b>, 천수를 누리고 눈을 감았다.' : '') + '<small>창을 닫으면 떠난 이를 기리고 후계를 정합니다.</small></p>' : '') +
-    (anyDead || lostM ? '' : DS.mealResult(out.supper)) +
+    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.forgeResult(out.forgeBest)) +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');

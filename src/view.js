@@ -933,6 +933,8 @@ V.legFx = function (e, v, u, on, sim) {
   if (W[3] === 'x' && e.x != null) { ax = e.x; ay = e.y; } else { ax = at.x; ay = at.y; }
   if (!(on || this.onScreen(ax, ay))) return;
   var word = W[0], col = W[1], snd = W[2], kind = W[4], gap = W[5], lite = !!this.lite, calm = this.calmN;
+  var page = sim && sim.forgeBook && sim.forgeBook[e.id];
+  if (page && page[e.k] && page[e.k].grain) { word = page[e.k].grain.name; col = '#86ffe0'; }
   if (e.k === 'moonPhase' && !e.v) { word = '그믐달'; col = '#c4ccff'; snd = 'runeTick'; }
   if (e.k === 'rampUp') { if (e.v >= 6) { word = '불주먹'; snd = 'fireRoar'; } else if (e.v !== 1) word = ''; }      // 달아오름: 처음 · 가득 찼을 때만 말
   if (e.k === 'stackHit' && e.v < 5 && e.v !== 1) word = '';      // 연타: 처음 붙을 때 · 다섯 번이 찼을 때
@@ -2007,6 +2009,7 @@ V.drawUnit = function (g, v) {
   // 체력·틱
   if (v.dying < 0) {
     var top = py - (big ? 13 : 5) + (fly ? -3 : 0), w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
+    if (!this.aim && u.side === 'enemy' && DS.forgeTip(this.sim,this.sel,u)) DS.forgeDraw(g,x0-3,top+1);
     // 용병의 체력바는 다쳤거나 싸우는 중에만 — 멀쩡히 걸어 다닐 때는 등급 표식만 머리 위에
     var show = u.side === 'ally' ? (cmd || hp < 1) : (u.aggro || hp < 1);      // 2.8: 멀쩡한 용병은 싸움 중에도 등급 표식만 (난전에서 막대 더미가 줄어든다)
     var n = 0, k;
@@ -2108,6 +2111,7 @@ V.drawBig = function (g, v) {
   // 체력 막대 (몸 폭)
   if (v.dying < 0) {
     var bw = Math.max(24, Math.min(fwP + 8, 64)), x0 = cx - bw / 2, by = Math.max(top - 6, dy0 - 2), hp = Math.max(0, u.hp / u.mhp), n = 0, k2;
+    if (!this.aim && u.side === 'enemy' && DS.forgeTip(this.sim,this.sel,u)) DS.forgeDraw(g,x0-3,by+1);
     var show = u.side === 'ally' || u.aggro || hp < 1;
     if (show) {
       g.fillStyle = K; g.fillRect(x0 - 1, by - 1, bw + 2, 5);

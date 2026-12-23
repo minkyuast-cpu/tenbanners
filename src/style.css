@@ -10138,3 +10138,56 @@ html body #app#app #s-game:has(#finband.air:not(.out)) #toast:not(.over){visibil
  #s-game #fincount button:not([hidden]){min-width:96px;max-width:calc(50vw - 153px);padding-inline:4px}
  html body #app#app #s-game:has(#fincount.on) #toast:not(.over){top:42%;left:50%;right:10px;padding:8px 12px;max-width:calc(50% - 16px);word-break:keep-all}
 }
+
+/* 말도 한 표. 강화가 끝난 자리에서만 두 사람을 비교한다. */
+html body #app#app#app .enhov .forge.fc-ready .anvil { height:48px; min-height:44px; margin:3px 0 }
+html body #app#app#app .enhov .forge.fc-ready .anvil .blade { font-size:21px }
+html body #app#app#app .enhov .forge.fc-ready .fr { margin:3px 0 4px; font-size:18px }
+html body #app#app#app .enhov .forge.fc-ready .enhpv { margin:5px 0; padding:5px 10px }
+html body #app#app#app .enhov .forge.fc-ready .gear-grain { margin:5px 0; padding:6px 9px }
+html body #app#app#app .enhov .forge.fc-ready .enhnext { margin:8px 0 3px }
+html body #app#app#app .fc-hands { display:grid; grid-template-columns:repeat(auto-fit,minmax(44%,1fr)); gap:6px; margin-top:8px }
+html body #app#app#app .fc-hands button {
+  display:grid; grid-template-columns:34px minmax(0,1fr); gap:4px; align-items:center; padding:8px 6px 5px;
+  border:1px solid #977647; border-radius:8px; box-shadow:inset 0 1px #ffdf8833;
+  background:radial-gradient(ellipse at 14% 17%,#594027 0%,transparent 50%),linear-gradient(153deg,#312826,#171721 75%);
+  color:#fff2d7; font:inherit; text-align:left; line-height:1.25; overflow-wrap:anywhere; word-break:keep-all; cursor:pointer;
+}
+html body #app#app#app .fc-hands button:disabled { opacity:.68 }
+html body #app#app#app .fc-hands button:active, html body #app#app#app .fc-hands button:focus-visible { background:#49391d; border-color:#ffe6ad }
+html body #app#app#app .fc-hands strong { font-size:14px; display:block }
+html body #app#app#app .fc-hands small { color:#e7bf87; font-size:12px; display:block }
+html body #app#app#app .fc-hands .fc-plan, html body #app#app#app .fc-hands .fc-stat, html body #app#app#app .fc-hands .fc-give { grid-column:1/-1; text-align:center; font-size:12px; color:#f5e8d6 }
+html body #app#app#app .fc-hands .fc-give { align-self:end; border-top:1px solid #96724270; padding-top:5px; color:#ffdc8d; font-weight:700; font-size:13px }
+html body #app#app#app .fc-hands .fc-stat { color:#98ebd6; font-weight:700; font-size:13px }
+html body #app#app#app .fc-hands .fc-give small { display:inline; margin-right:5px; color:#d1c5b6; font-size:12px; font-weight:400 }
+html body #app#app#app .fc-recap {
+  display:grid; grid-template-columns:32px minmax(0,1fr); align-items:center; gap:9px; margin:9px 0; padding:9px 10px;
+  background:linear-gradient(114deg,#193633,#171e26); border:1px solid #417069; border-radius:8px;
+  text-align:left; word-break:keep-all; overflow-wrap:anywhere; color:#fff1d5; font-size:13px; line-height:1.45;
+}
+html body #app#app#app .fc-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1px 6px }
+html body #app#app#app .fc-meta strong { color:#8ff5d7 }
+html body #app#app#app .fc-line { color:#efe8de; margin-top:3px }
+@media (max-height:700px) {
+  html body #app#app#app .enhov .forge.fc-ready { padding:12px; gap:5px; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  html body #app#app#app .enhov .forge.fc-ready .eyebrow, html body #app#app#app .enhov .forge.fc-ready .fr2 { display:none }
+  html body #app#app#app .enhov .forge.fc-ready .anvil { grid-column:1; height:39px; min-height:34px; margin:0 }
+  html body #app#app#app .enhov .forge.fc-ready .fr { grid-column:2; margin:0; font-size:16px }
+  html body #app#app#app .enhov .forge.fc-ready .fdone { grid-column:1/-1; gap:3px }
+  html body #app#app#app .enhov .forge.fc-ready .btn { grid-column:1/-1; margin:0 }
+  html body #app#app#app .enhov .forge.fc-ready .fc-hands { margin-top:1px }
+  html body #app#app#app .enhov .forge.fc-ready .enhnext { margin:3px 0 }
+}
+@media (max-height:610px) {
+  html body #app#app#app .enhov .forge.fc-ready .enhpv { display:none }
+}
+@media (max-height:480px) and (orientation:landscape) {
+  html body #app#app#app .enhov .sheet:has(.fc-ready) { width:min(620px,94vw); max-width:94vw; max-height:96dvh }
+  html body #app#app#app .enhov .forge.fc-ready { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; gap:6px }
+  html body #app#app#app .enhov .forge.fc-ready .btn { grid-column:auto }
+  html body #app#app#app .enhov .forge.fc-ready .fdone { grid-template-columns: 1fr 1.45fr; column-gap:9px }
+  html body #app#app#app .enhov .forge.fc-ready .fc-hands { grid-column:2; grid-row:1/3 }
+  html body #app#app#app .enhov .forge.fc-ready .enhnext { grid-column:1 }
+  html body #app#app#app .enhov .forge.fc-ready .gear-grain { margin:0 }
+}
