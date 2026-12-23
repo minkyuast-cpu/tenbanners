@@ -4376,7 +4376,6 @@ function renderTitle() {
     (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(tcName(s)) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
-    '<button id="btnSkillHall" class="dawn-door"><span aria-hidden="true">'+DS.dawnFace(DS.WI.narae,true)+DS.dawnFace(DS.WI.seongdol,true)+'</span><b>기술 구경과 결투</b><small>위인 '+(DS.WI_DAWN_IDS.length+DS.WI_PARODY_IDS.length)+'명 · 결투 10명</small></button>' +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
     (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
@@ -4392,8 +4391,6 @@ function renderTitle() {
     if (G.titleStale) { G.titleStale = false; renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 다른 창이 그 사이에 게임을 시작했다. 옛 화면 그대로 새로 시작해 그 저장을 덮지 않는다
     DS.Audio.unlock(); A('tap'); newGame(!!s, r); });
   else { $('#btnReload').addEventListener('click', function () { try { location.reload(); } catch (e) {} }); setTimeout(function () { toast(DS.NEWER_MSG, 4200); }, 300); }
-  U.hydrate($('#btnSkillHall'));
-  $('#btnSkillHall').addEventListener('click', function () { DS.Audio.unlock(); DS.skillHall(); });
   $('#btnNotes').addEventListener('click', function () { DS.Audio.unlock(); A('tap'); DS.openNotes(); });
   if (arch) DS.Save.archSeen();
   var tin = titleIntro(el);      // 3.1.0: 첫 화면 연출 (한 번 · 움직임 줄이기면 없다) → 걸리는 시간(ms)

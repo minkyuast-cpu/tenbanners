@@ -8,7 +8,7 @@ module.exports = async function(p,shot,L) {
     var r=document.querySelector('.dawn-door').getBoundingClientRect();
     return r.height>=44 && r.bottom<=innerHeight && document.querySelectorAll('.dawn-door canvas').length===2;
   }),'title and two portraits');
-  await p.click('#btnSkillHall');
+  await p.evaluate(() => { DS.skillHall(); });
   await p.click('.sr-hold');
   var bar=p.locator('.sr-track i'), pos=await bar.getAttribute('style');
   await L.sleep(360); A(await bar.getAttribute('style')===pos,'paused');

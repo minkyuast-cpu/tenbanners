@@ -4,7 +4,7 @@
 'use strict';
 module.exports = async function (page, shot, L) {
   var A = L.assert, ev = function (f, a) { return page.evaluate(f, a); };
-  await page.waitForSelector('#btnSkillHall');
+  await page.waitForSelector('#btnNew');
   var before = await ev(function () { return JSON.stringify([DS.G.save, localStorage]); });
   // ① 걸린 것: 서른 명, 기본과 각성 모두 제 연출 (공용 연출은 guest 표시가 없다)
   var ids = await ev(function () { return DS.WI_PARODY_IDS.slice(0, 30); });      // 손님 영웅 목록의 앞 서른 명 (wi_parody · wi_parody2). 뒤에 붙는 묶음은 저마다 제 연출과 검사가 있다

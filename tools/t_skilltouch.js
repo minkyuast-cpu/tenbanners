@@ -17,7 +17,7 @@ module.exports = async function (p,shot,L) {
       });
     },sel);
   }
-  await p.tap('#btnSkillHall');
+  await p.evaluate(() => { DS.skillHall(); });
   await p.tap('.sr-hold');
   var bar = p.locator('.sr-track i'), frozen = await bar.getAttribute('style');
   await rotate(844,390);

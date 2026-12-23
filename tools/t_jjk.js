@@ -8,7 +8,7 @@ var TPL = { ichigo: 'stibu', giyu: 'wolvie', rengoku: 'gandal', zenitsu: 'cassie
   megumi: 'toru', jogo: 'magneto', rukia: 'elssa', makima: 'mystique', mahito: 'ghost', hisoka: 'tanosu' };
 module.exports = async function (page, shot, L) {
   var A = L.assert, ev = function (f, a) { return page.evaluate(f, a); };
-  await page.waitForSelector('#btnSkillHall');
+  await page.waitForSelector('#btnNew');
   var before = await ev(function () { return JSON.stringify([DS.G.save, localStorage]); });
   var ids = await ev(function () { return DS.WI_JJK_IDS.slice(); });
   // ① 명부: 서른 명, 병과마다 세 명, 이름과 열쇠가 온 명부에서 하나뿐, 손님 영웅 목록에도 들어 있다

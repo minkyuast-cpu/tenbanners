@@ -11,7 +11,7 @@ module.exports=async function(page,shot,L) {
       return r.bottom<=innerHeight+1 && r.left>=-1 && r.right<=innerWidth+1 && r.height>=44 && el.scrollWidth<=el.clientWidth+1;
     });
   });
-  await page.waitForSelector('#s-title:not(.tin) #btnSkillHall');
+  await page.waitForSelector('#s-title:not(.tin) #btnNew');
   const saved=await ev(()=>JSON.stringify([DS.G.save,localStorage]));
   await ev(()=>{
     const sample=DS.skillSample;
@@ -25,7 +25,7 @@ module.exports=async function(page,shot,L) {
       return demo;
     };
   });
-  await tap('#btnSkillHall');await tap('[data-sr=find]');
+  await page.evaluate(() => { DS.skillHall(); });await tap('[data-sr=find]');
   const expected=await ev(()=>[...new Set(DS.WI_PARODY_IDS.concat(DS.WI_DAWN_IDS))].sort().join());
   A((await ids()).sort().join()===expected,'첫 화면과 도감의 미리 보기 명단이 같다');
   const input=page.locator(shelf+'input');

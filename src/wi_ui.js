@@ -87,11 +87,9 @@ DS.wiPityHtml = function (s) {
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-widex]'); if (!b) return; A('tap'); DS.wiDexOpen(b.dataset.widex !== '1' ? b.dataset.widex : ''); });
 // ── 도감 ──
 function stTxt(r) { return r.st === 'live' ? (r.aw ? '각성 · 함께 있다' : '함께 있다') : r.st === 'dead' ? '떠났다' : '아직 만나지 못했다'; }
-// 미리 구경할 수 있는 위인은 기술 구경 화면에 이미 이름과 얼굴이 나온다.
-// 나머지는 기술 이름으로 찾을 수 있어도, 처음 만나기 전에는 이름으로 찾을 수 없다.
-function canShow(r) {
-  return r.st !== 'none' || DS.WI_DAWN_IDS.indexOf(r.w.id) >= 0 || DS.WI_PARODY_IDS.indexOf(r.w.id) >= 0;
-}
+// 5.30.0 (주인 결정): 모든 위인의 이름과 얼굴과 기술을 도감에서 미리 볼 수 있다. 첫 화면의 「기술 구경」을 걷고 도감이 그 자리를 맡는다.
+//   예전에는 새벽 · 패러디 묶음만 미리 볼 수 있었고, 옛 묶음 100명(루피, 고죠, 이순신 …)은 만나기 전에는 「???」였다.
+function canShow(r) { return !!(r && r.w); }
 // 영웅관을 다시 열지 않아도, 도감에서 돌아온 바로 그 자리에서 명단을 확인한다.
 function wishRows(s) {
   var ids = DS.wiWishes(s), rows = ids.length ? DS.wiDex(s) : [];
@@ -367,7 +365,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
     '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">' + (DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다.' : '영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.') + '</p></details></div>' +
     (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
-    '<p class="wiempty" hidden>맞는 위인이 없다.<br>이름은 만났거나 기술을 구경할 수 있는 위인만 찾을 수 있다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
+    '<p class="wiempty" hidden>맞는 위인이 없다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
   groups.forEach(function (g) {
     h += '<section class="wiclass"><h5 class="wigh">' + DS.houseCrest(g.cls, 20) + esc(CLSN(g.cls)) + '<small></small></h5><div class="wigrid">' + g.rows.map(cardHtml).join('') + '</div></section>';
   });

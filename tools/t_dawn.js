@@ -2,9 +2,9 @@
 module.exports = async function (page, shot, L) {
   var A = L.assert, ev = function (f) { return page.evaluate(f); };
   function click(k,i) { return page.click('[data-sr="'+k+'"]'+(i == null ? '' : '[data-i="'+i+'"]'),{timeout:5000}); }
-  await page.waitForSelector('#btnSkillHall');
+  await page.waitForSelector('#btnNew');
   var before = await ev(function () { return JSON.stringify([DS.G.save,localStorage]); });
-  await page.click('#btnSkillHall');
+  await page.evaluate(() => { DS.skillHall(); });
   A(await ev(function () { return DS.WI_DAWN_IDS.length===10 && DS.WI_LIST.length=== 290 && document.querySelector('.skill-room').dataset.skill==='w_seongdol'; }), 'roster and title');
   for(var i=0;i<3;i++) {
     await click('group',i);

@@ -3,9 +3,9 @@
 module.exports = async function(page,shot,L) {
   const ev=f=>page.evaluate(f), A=L.assert;
   const tap=async selector=>{await page.locator(selector).first().tap({timeout:14000});await L.sleep(310);};
-  await page.waitForSelector('#s-title:not(.tin) #btnSkillHall');
+  await page.waitForSelector('#s-title:not(.tin) #btnNew');
   const saved=await ev(()=>JSON.stringify(localStorage));
-  await tap('#btnSkillHall'); await tap('[data-sr="who"][data-i="dalma"]');
+  await page.evaluate(() => { DS.skillHall(); }); await tap('[data-sr="who"][data-i="dalma"]');
   await page.waitForSelector('.skill-room[data-ride="save"]');
   A(await ev(()=>{
     const root=document.querySelector('.skill-room');

@@ -9,8 +9,8 @@ module.exports = async function (page, shot, L) {
     const r = e.getBoundingClientRect();
     return r.left >= -1 && r.right <= innerWidth + 1 && e.scrollWidth <= e.clientWidth + 1;
   }));
-  await page.waitForSelector('#s-title:not(.tin) #btnSkillHall');
-  await tap('#btnSkillHall'); await tap('[data-sr=find]');
+  await page.waitForSelector('#s-title:not(.tin) #btnNew');
+  await page.evaluate(() => { DS.skillHall(); }); await tap('[data-sr=find]');
   await page.locator('.sg-book input').fill('ㅅㅂ ㅅㅎㄷ');
   A((await ids('.sg-book [data-person]:visible')).length === 4, '첫 화면에서 작품 초성으로 찾는다');
   await tap('.sg-book [data-close]'); await tap('[data-sr=close]');

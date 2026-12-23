@@ -3,7 +3,7 @@
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
-  await page.waitForSelector('#btnSkillHall');
+  await page.waitForSelector('#btnNew');
   const before = await ev(() => JSON.stringify(DS.G.save));
   // ① 걸려 있는 것: 서른 명 모두 기본과 각성에 제 연출, 그림 조각도 서른 가지
   let c = await ev(() => { const F = DS.WI_DOOM_FX, bad = [], kinds = {};
