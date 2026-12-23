@@ -1,5 +1,7 @@
 // 새 위인 열 명. 시전 때 보인 표식이 타격 때 전장에 펼쳐진다.
 // 조각마다 하나의 시계를 써서 멈춤과 배속을 따르고, 각성해도 연출 수는 늘지 않게 한다.
+//   한 필살기는 네 장면이다: 쌓기(빛이 표식으로 감겨 든다) → 펼침(그 사람의 그림) → 맞음(맞은 이 머리 위에 표식이 튄다) → 남는 빛(땅에 찍힌 표식과 오르는 알갱이).
+//   표식 그림에는 어두운 테를 둘러 밝은 바닥에서도 읽힌다. 움직임 줄이기는 장면마다 한 장으로 멈추고, 가볍게는 낱개를 줄인다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -9,43 +11,73 @@ var R = H.rect, W = '#fffff1', T = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 function spark(g, x, y, r, col) {
   R(g, x-r, y, r*2+1, 1, col); R(g, x, y-r, 1, r*2+1, col); R(g, x-1, y-1, 3, 3, W);
 }
-// 같은 빛깔이 이어진 가로줄은 한 번에 그린다. 작은 표식도 밝은 바닥에서 읽히도록 테를 둔다.
-function stamp(g, p, x, y, s, flip) {
-  var rows = p.rows, dx = flip ? -s : s, left = x - rows[0].length*dx/2, top = y - rows.length*s/2;
+// 같은 빛깔이 이어진 가로줄은 한 번에 그린다. sy 는 세로 배율(없으면 s), one 은 한 빛깔로 찍을 때.
+// 크게 찍는 표식(두 배부터)과 ol 을 준 표식은 테를 두른 그림(p.orow)으로, 여럿 흩날리는 작은 표식은 테 없이 가볍게 그린다.
+function stamp(g, p, x, y, s, flip, sy, one, ol) {
+  var rows = (s > 1 || ol) && !one ? p.orow : p.rows, dx = flip ? -s : s, zy = sy || s, left = x - rows[0].length*dx/2, top = y - rows.length*zy/2;
   for (var i = 0; i < rows.length; i++) {
     var row = rows[i];
     for (var j = 0, k; j < row.length; j = k) {
-      for (k = j+1; k < row.length && row[k] === row[j]; k++) {}
-      if (row[j] !== '.') R(g, left + j*dx, top + i*s, (k-j)*dx, s, p.ink[row[j]]);
+      if (one) { for (k = j+1; k < row.length && (row[k] === '.') === (row[j] === '.'); k++) {} }
+      else for (k = j+1; k < row.length && row[k] === row[j]; k++) {}
+      if (row[j] !== '.') R(g, left + j*dx, top + i*zy, (k-j)*dx, zy, one || p.ink[row[j]]);
     }
   }
 }
+// 그림과 닿은 빈칸에 어두운 테(0)를 두른다. 한 번만 셈한다.
+function outlined(rows) {
+  var h = rows.length, w = 0, out = [], i, j, r;
+  function at(y, x) { return y >= 0 && y < h && x >= 0 && x < rows[y].length && rows[y].charAt(x) !== '.'; }
+  for (i = 0; i < h; i++) w = Math.max(w, rows[i].length);
+  for (i = -1; i <= h; i++) {
+    for (r = '', j = -1; j <= w; j++) r += at(i, j) ? rows[i].charAt(j) : (at(i-1, j) || at(i+1, j) || at(i, j-1) || at(i, j+1)) ? '0' : '.';
+    out.push(r);
+  }
+  return out;
+}
 function motif(id, palette, rows, sound, pose, target, draw) {
-  var ink = ['#201531', palette[0], palette[1], palette[2], W], name = 'wi_dawn_' + id;
-  X.kind(name, { L: 1, draw: function (g, p, f, time, view, x, y) {
-    g.globalAlpha = X.env(f, .08, .23);
-    if (p.sign) {
-      stamp(g, p, x, y-20-(p.still ? 0 : 6*f), 1);
-      if (p.up) { spark(g, x-11, y-20, 3, ink[1]); spark(g, x+11, y-20, 3, ink[1]); }
+  var ink = ['#201531', palette[0], palette[1], palette[2], W], name = 'wi_dawn_' + id, orow = outlined(rows);
+  X.kind(name, { L: 1, rows: rows, orow: orow, ink: ink, draw: function (g, p, f, time, view, x, y) {
+    var a = X.env(f, .08, .23), q, n, k, u, i;
+    g.globalAlpha = a;
+    if (p.sign) {      // 쌓기: 빛이 감겨 들고, 표식이 크게 찍혔다가 제 크기로 떠오른다
+      q = p.still ? .5 : f; n = p.lean ? 3 : 6;
+      if (q < .6 && !p.still) for (i = 0; i < n; i++) { k = i*T/n + q*6; u = 22*(1 - q/.6); R(g, x+cos(k)*u-1, y-20+sin(k)*u*.6-1, 2, 2, i%2 ? ink[1] : ink[3]); }
+      stamp(g, p, x, y-20-6*q, q < .14 ? 2 : 1, false, 0, null, true);
+      if (p.up) { spark(g, x-12, y-20-6*q, 3, ink[1]); spark(g, x+12, y-20-6*q, 3, ink[1]); }
+    } else if (p.hit) {      // 맞음: 맞은 이 머리 위에 작은 표식이 튀고 빛이 여섯 갈래로 퍼진다
+      q = X.ease(Math.min(1, (p.still ? .4 : f)*4)); u = y-19-5*q;
+      for (i = 0; i < 6; i++) { k = i*T/6 + .5; R(g, x+cos(k)*(5+9*q)-1, u+sin(k)*(5+9*q)-1, 2, 2, i%2 ? ink[1] : W); }
+      stamp(g, p, x, u, 1, false, 0, null, true);
+    } else if (p.glow) {      // 남는 빛: 땅에 납작하게 찍힌 표식이 식어 가고 알갱이가 오른다
+      q = p.still ? .3 : f; n = p.lean ? 3 : 5;
+      g.globalAlpha = a * .4; stamp(g, p, x+1, y+7, 3, false, 1, ink[0]);
+      g.globalAlpha = a * (1 - q*.7); stamp(g, p, x, y+6, 3, false, 1, q < .3 ? ink[1] : ink[2]);
+      for (i = 0; i < n; i++) { u = (q*1.5 + i*.21) % 1; g.globalAlpha = a * (1-u); k = x+(i-(n-1)/2)*8+sin(u*6+i)*2; R(g, k-1, y+2-20*u, 3, 1, ink[1]); R(g, k, y+1-20*u, 1, 3, i%2 ? W : ink[3]); }
     } else draw(g, p, p.still ? .48 : f, x, y, p.up, ink);
     g.globalAlpha = 1;
   } });
-  function emit(c, x, y, up, sign, i) {
-    c.fx(name, { x:x, y:y, rows:rows, ink:ink, up:up, sign:sign, still:c.calm, lean:c.lite,
-      dx:c.dx, dy:c.dy, reach:Math.max(1, c.tiles.length)*16-2, beat:i, dur:sign ? .42 : up ? 1.07 : .87 });
+  // k: 0 펼침 · 1 쌓기 · 2 맞음 · 3 남는 빛
+  function emit(c, x, y, up, k, i, d) {
+    c.fx(name, { x:x, y:y, rows:rows, orow:orow, ink:ink, up:up, sign:k === 1, hit:k === 2, glow:k === 3, still:c.calm, lean:c.lite,
+      dx:c.dx, dy:c.dy, reach:Math.max(1, c.tiles.length)*16-2, beat:i, d:d || 0, L:k === 3 ? 0 : 1,
+      dur:k === 1 ? .5 : k === 2 ? .5 : k === 3 ? 1.5 : up ? 1.07 : .87 });
   }
   var art = V[id] = {
     cast: function (c, up) {
       c.dim(up ? 1.3 : .92).castPose(ink[1]).light(c.ux, c.uy, 29, ink[1], .55, .46);
       if (!c.calm) c.pose(pose, .36, up ? 5 : 3);
-      emit(c, c.ux, c.uy, up, true, 0);
+      emit(c, c.ux, c.uy, up, 1, 0);
     },
     beat: function (c, i, last, up) {
-      var x = target === 'self' || target === 'line' ? c.ux : c.cx;
-      var y = target === 'self' || target === 'line' ? c.uy : c.cy;
+      var own = target === 'self' || target === 'line', x = own ? c.ux : c.cx, y = own ? c.uy : c.cy, n = 0;
       if (target === 'multi' && c.tiles.length) {
-        c.each(function (tx, ty, j) { emit(c, tx, ty, up, false, i+j); }, 4);
-      } else emit(c, x, y, up, false, i);
+        c.each(function (tx, ty, j) { emit(c, tx, ty, up, 0, i+j); if (last && j < (c.lite ? 1 : 2)) emit(c, tx, ty, up, 3, j, .3); }, 4);
+      } else {
+        emit(c, x, y, up, 0, i);
+        c.hits(function (tx, ty, j) { if (Math.abs(tx-c.ux)+Math.abs(ty-c.uy) > .5) emit(c, tx, ty, up, 2, j, .04*j); }, c.lite ? 2 : 4);
+        if (last) { n = target === 'line' ? c.tiles.length/2 : 0; emit(c, x+c.dx*n, y+c.dy*n, up, 3, 0, .3); }
+      }
       c.light(x, y, up ? 43 : 32, ink[1], .7, .55).boom(sound);
       if (last && id !== 'onyu') c.shake(up ? .26 : .15).stop(up ? .05 : .025);
       if (up && last) c.wash(ink[1], .07, .5);
@@ -96,7 +128,7 @@ motif('dalma', ['#76dfff','#3067c9','#b5baff'], [
 motif('narae', ['#ff9ee6','#b44699','#ffe0f5'], [
   '.....111','...11341','..113441','.113411.','..34111.','.3411...','241.....','4.......'
 ], 'whirl', 'rise', 'multi', function (g,p,f,x,y,u,c) {
-  var n = p.lean ? 5 : u ? 12 : 8, r = 6+25*Math.abs(1-2*f);
+  var n = p.lean ? 3 : 5, r = (u ? 8 : 6)+25*Math.abs(1-2*f);
   for (var i=0;i<n;i++) {
     var a = T*(i/n + (p.beat%2 ? -f : f)), b = i%2 ? 1 : -1;
     var xx = x+cos(a)*r, yy = y-8+sin(a)*r*.62+b*(u ? 10 : 5);
