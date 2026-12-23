@@ -31,6 +31,8 @@ DS.startDraw = function (s, id, cb) {
   var pool = DS.wiStartPool ? DS.wiStartPool(w.cls).length : n, work = DS.wbWorkOf ? DS.wbWorkOf(w.id) : null;
   var from = work && work.work ? work.work : w.era ? w.era.rg + ' · ' + w.era.age : '';
   var ult = DS.SKILLS && DS.SKILLS['w_' + w.id] ? DS.SKILLS['w_' + w.id].name : '', trait = DS.wiTrait ? DS.wiTrait(w.id) : '';
+  // 5.42.0: 같은 작품의 위인이 몇인지, 몇이 모이면 인연이 맺어지는지 한 줄 (인연의 이름은 맺을 때까지 아껴 둔다)
+  var bond = work && work.ids && work.ids.length ? '<p class="sds sdbond">' + esc(work.work) + '의 위인 ' + work.ids.length + '명 · ' + (work.need || 3) + '명이 모이면 인연이 맺어진다</p>' : '';
   var lines = '', rays = '', sparks = '', k;
   for (k = 0; k < 18; k++) lines += '<i style="--i:' + k + '"></i>';
   for (k = 0; k < 12; k++) rays += '<i style="--i:' + k + '"></i>';
@@ -44,7 +46,7 @@ DS.startDraw = function (s, id, cb) {
     '<div class="sdwin" hidden><p class="sdwh">맹주가 정해졌다</p><div class="sdbig"><span class="sdrays" aria-hidden="true">' + rays + '</span>' + lookOf(w, 8) + '</div>' +
     '<small class="sdt">' + esc(w.t) + '</small><b class="sdn">' + esc(w.n) + '</b><q class="sdq">' + esc(w.q) + '</q>' +
     '<p class="sds">' + esc((cls.name || '') + (from ? ' · ' + from : '')) + '</p>' +
-    (ult ? '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>' : '') + (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') +
+    (ult ? '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>' : '') + (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
     '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';
   var o = U.overlay(html, 'modal sdrawov'), root = o.querySelector('.sdraw'), t0 = performance.now(), tm = 0, at = -1, shown = false, prev = '';

@@ -37,6 +37,9 @@ module.exports = async (page, shot) => {
   c = await ev(() => { const o = document.querySelector('.sdraw'), w = o.querySelector('.sdwin'); return { t: w.innerText.replace(/\s+/g, ' '), ult: DS.SKILLS.w_lubu.name, reel: getComputedStyle(o.querySelector('.sdreel')).display, tap: o.querySelector('.sdtap').hidden,
     fit: Array.from(w.children).every(e => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5; }), btn: w.querySelector('[data-sdgo]').getBoundingClientRect().height }; });
   A(/^맹주가 정해졌다 /.test(c.t) && / 여포 /.test(c.t) && c.t.indexOf('필살기 「' + c.ult + '」') > 0 && / 함께 간다$/.test(c.t) && c.reel === 'none' && c.tap && c.fit && c.btn >= 44, 'it stops on the drawn hero: 「' + c.t + '」');
+  // 5.42.0: 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (인연의 이름은 보이지 않는다)
+  const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', t: el ? el.innerText : '' }; });
+  A(bd.work ? bd.t === bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다' && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
   await shot('start_won');
   // ④ 맹주는 그 위인이다 (이름 · 성별 · 필살기 · 도감 · 능력 배율)
   c = await ev(() => { const s = DS.G.save, h = s.chars[s.hero], ps = h.ps, w = DS.WI.lubu, L = DS.wiLive(s, 'lubu'); return { name: s.name, cn: DS.charName(h, s), wi: ps.wi, g: ps.g, ul: ps.ul, nk: ps.nk === w.t, sx: h.sx === (w.look && w.look.sx === 'f' ? 'f' : 'm'), lord: !!(L && L.lord), dex: DS.wiDex(s).filter(r => r.st === 'live').map(r => r.w.id).join(), k: DS.wiRawK(ps), hist: s.wi.h.map(e => e.id + ':' + e.k).join(), tk: s.tickets, mercs: s.mercs.length }; });
@@ -56,12 +59,15 @@ module.exports = async (page, shot) => {
   // ⑦ 하던 판이 있을 때: 한 번 더 묻고, 넘어가는 동안 누르면 바로 본다
   await ev(() => { DS.ui.persist(); DS.G.quiet = false; }); await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.click('[data-c="sha"]');
-  await page.click('#goNew'); await sleep(300); await page.click('#ngYes'); await sleep(900);
+  await ev(() => { DS.wiStartForce = 'darthvader'; });      // 작품 인연이 있는 위인으로 (스타워즈)
+  await page.click('#goNew'); await sleep(300); await page.click('#ngYes'); await sleep(900); await ev(() => { DS.wiStartForce = null; });
   c = await ev(() => ({ on: !!document.querySelector('.sdraw'), won: !!document.querySelector('.sdraw.won'), cls: DS.G.save.chars[DS.G.save.hero].cls, wcls: DS.WI[DS.G.save.chars[DS.G.save.hero].ps.wi].cls }));
   A(c.on && !c.won && c.cls === 'sha' && c.wcls === 'sha', 'a new run over an old one draws again (a 사교 hero this time)');
   await page.mouse.click(195, 300); await page.waitForSelector('.sdraw.won', { timeout: 2500 }); await sleep(900);
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.sdraw'); return { n: o.querySelector('.sdn').innerText, name: s.name }; });
   A(c.n === c.name, 'a tap during the flipping shows the drawn hero at once (' + c.n + ')');
+  const bw = await ev(() => { const B = DS.wbWorkOf('darthvader'), el = document.querySelector('.sdraw .sdbond'); return { want: B.work + '의 위인 ' + B.ids.length + '명 · ' + B.need + '명이 모이면 인연이 맺어진다', t: el ? el.innerText : '', name: B.n }; });
+  A(bw.t === bw.want && bw.t.indexOf(bw.name) < 0, 'a hero from a known work gets the line: 「' + bw.t + '」');
   // ⑧ 좁은 화면 (320) 과 눕힌 화면 (844×390)
   for (const [w, h, tag] of [[320, 640, 'narrow'], [844, 390, 'wide']]) {
     await page.setViewportSize({ width: w, height: h }); await sleep(400);
