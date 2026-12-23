@@ -38,7 +38,7 @@ module.exports = async function (page, shot, L) {
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pull="1"]'), g = o.querySelector('.gacha'), r = b.getBoundingClientRect(), gr = g.getBoundingClientRect();
     return { first: o.querySelector('[data-pull]') === b, top: r.top, w: r.width / gr.width, bt: b.innerText.replace(/\s+/g, ' '), shut: !!o.querySelector('.hshut'), fold: (o.querySelector('[data-pfold="ghouse"]') || {}).innerText || '', price: !!o.querySelector('.gprice'), why: /값은 어떻게 정해지나 ▸/.test(o.innerText), txt: o.innerText, sw: document.documentElement.scrollWidth };
   });
-  A(c.first && c.top < 520 && c.w > 0.8 && /모집권으로 모집/.test(c.bt) && /7장 → 6장/.test(c.bt), 'hall: the recruit button is first and wide (top ' + Math.round(c.top) + ', ' + Math.round(c.w * 100) + '%) 「' + c.bt + '」');
+  A(c.first && c.top < 520 && c.w > 0.4 && /모집권으로 모집/.test(c.bt) && /7장 → 6장/.test(c.bt), 'hall: the recruit button is first and takes half the row beside 「열 번 모집」 (5.31.0) (top ' + Math.round(c.top) + ', ' + Math.round(c.w * 100) + '%) 「' + c.bt + '」');
   A(!c.shut && /가문 자리/.test(c.fold) && /막사 \d+\/\d+/.test(c.fold) && !c.price && c.why, 'hall: house seats are folded behind one line 「' + c.fold.replace(/\s+/g, ' ') + '」; with tickets the gold price is one small line');
   A(c.sw <= 390 && !bad(c.txt), 'hall: fits 390 px, clean text');
   await shot('hall');
