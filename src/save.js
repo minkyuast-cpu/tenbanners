@@ -370,6 +370,7 @@ DS.fixSave = function (s) {
 };
 // 2.2.8: 출전 칸이 없던 옛 저장 → 맹주 + 가장 센 가주 둘 (소식 없이). 정리하는 동안 잠깐 채운 것은 버린다
 function soFresh(s) {
+  if (s && DS.duetClean) DS.duetClean(s);
   if (!s || !s._soNew) return s;
   delete s._soNew; delete s.sortie; delete s.sortieNews;
   var hold = DS.sortieHold; DS.sortieHold = null;

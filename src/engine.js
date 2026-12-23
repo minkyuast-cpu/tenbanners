@@ -635,6 +635,7 @@ P.hurt = function (v, dmg, src, o) {
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
   if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
+  if (this.duet) DS.duetHit(this, src, v, he);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
@@ -651,17 +652,21 @@ P.hurt = function (v, dmg, src, o) {
     this.hurt(src, this.calc(v, src, v.buffs.ctr.p / 100), v, { type: v.dtype || 'phys', refl: true });
   }
 };
-P.heal = function (v, amt, quiet) {
+P.heal = function (v, amt, quiet, healer) {
   if (v.dead || amt <= 0 || v.role === 'shade') return 0;      // 2.5.0: 그림자는 고칠 수 없다
   this._hv = (this._hv || 0) + 1;
   if (v.trP && v.trP.hr !== 1) amt *= v.trP.hr;      // 삼합 효과: 받는 회복
   var a = Math.min(v.mhp - v.hp, Math.round(amt)); v.hp += a;
-  if (a > 0 && !quiet) this.emit({ t: 'heal', id: v.id, v: a });
+  if (a > 0 && !quiet) {
+    var event = { t: 'heal', id: v.id, v: a };
+    this.emit(event);
+    if (this.duet && healer) DS.duetHeal(this, healer, v, event);
+  }
   return a;
 };
 // 2.14.0 기술로 고칠 때: 체력이 가득이라 안 들어갔으면 알린다 (가주만 · 2초에 한 번 — 흡혈 · 장비 회복은 알리지 않는다)
-P.healSay = function (v, amt) {
-  var a = this.heal(v, amt);
+P.healSay = function (v, amt, healer) {
+  var a = this.heal(v, amt, false, healer);
   if (a === 0 && amt >= 1 && !v.dead && v.role === 'cmd' && v.hp >= v.mhp && this.t - (v._hfT == null ? -9 : v._hfT) >= 2) { v._hfT = this.t; this.emit({ t: 'healFull', id: v.id }); }
   return a;
 };
@@ -998,7 +1003,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           from = nx;
         }
         break;
-      case 'heal': T.forEach(function (v) { self.healSay(v, (u.mag * e.m * pw + 8) * hup * hk0); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
+      case 'heal': T.forEach(function (v) { self.healSay(v, (u.mag * e.m * pw + 8) * hup * hk0, u); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
       case 'buff': T.forEach(function (v) {
         if (v.dead) return;
         if (e.s === 'shd') { var amt = self.shdAmt(u, e, S, pw) * hup, ob = v.buffs.shd; v.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: e.dur, mx: amt }; self.emit({ t: 'buff', id: v.id, s: 'shd', p: Math.round(amt) }); return; }      // 2.2.6 보호막: 더 큰 쪽으로 (쌓이지 않는다)
@@ -1046,12 +1051,12 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (u.dead) break;
         var ak = hk0 * hup, aa = (u.mag * e.m * pw + 8) * ak;
         self.emit({ t: 'aura', id: u.id, r: e.r });
-        self.units.forEach(function (f) { if (!f.dead && f.side === u.side && dist(u, f) <= e.r) self.healSay(f, aa); });
+        self.units.forEach(function (f) { if (!f.dead && f.side === u.side && dist(u, f) <= e.r) self.healSay(f, aa, u); });
         break;
       case 'mend':      // 2.2.5 기 전하기: 쓰는 이 e.r 칸 안에서 가장 많이 다친 우리 편 하나(자신 포함, 체력 90% 아래)를 마공 × m 만큼
         if (u.dead) break;
         var mt = self.mendTgt(u, e.r), mk = hk0 * hup;
-        if (mt) { self.emit({ t: 'mend', id: u.id, tid: mt.id }); self.heal(mt, (u.mag * e.m * pw + 8) * mk); }
+        if (mt) { self.emit({ t: 'mend', id: u.id, tid: mt.id }); self.heal(mt, (u.mag * e.m * pw + 8) * mk, false, u); }
         break;
       case 'knock': T.forEach(function (v) {
         if (v.dead || v.side === u.side) return;
@@ -1571,6 +1576,8 @@ P.runOrder = function (u) {
       if (dist(u, v) < S.rng[0]) { u.order = null; this.say(u, '너무 가깝다'); return false; }
       return this.engage(u, v, S.rng[0], S.rng[1], function () {
         if (u.gauge < c) { this.wait(u); return true; }
+        // 늦게 떨어지는 한 발은 지시가 풀린 뒤에도 짧게 기다린다.
+        if (this.duet && this.duet.call && this.duet.call.order === o) this.duet.call.until = this.t + 1.5;
         this.cast(u, o.id, v); u.order = null; return true;
       }, 80);
     case 'item':
@@ -1731,7 +1738,11 @@ P.aiSkill = function (u, foes, dry) {
   }
   function cast(id, tgt) {
     if (dry) { dn = self.skCost(u, SK[id]); return true; }
+    var original = tgt;
+    if (self.duet && self.duet.open) tgt = DS.duetTarget(self, u, tgt, SK[id]);
+    var pending = self.duet && self.duet.open;
     var ok = self.cast(u, id, tgt), e;
+    if (ok && pending && pending === self.duet.open && tgt !== original) pending.sent = true;
     if (ok && bestOn) { e = SK[id].eff[0]; u.lastOff = isOff(SK[id]); if (posBuff(e)) u.supT = self.t + self.bestSup; else if (u.lastOff) u.supT = 0; }
     return ok;
   }
@@ -2022,6 +2033,7 @@ P.aiCmd = function (u) {
     else if (this.goNear(u, lead.x, lead.y, 2, 160) !== 'here') return;
   }
   var v = this.pickTarget(u, foes);
+  if (this.duet && this.duet.open) v = DS.duetTarget(this, u, v);
   if (v) {
     this.engage(u, v, 1, this.reach(u), cc ? function () { return this.cmdFire(u, v, foes); } : function () { return this.attack(u, v); }, zseek ? 80 : 0);
     if (zseek && u.stuck >= 4) { v.skipT = this.t + 8; u.stuck = 0; }      // 선두도 닿지 못하는 적은 한동안 제쳐 둔다 (서로 못 닿은 채 서 있던 문제)

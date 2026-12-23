@@ -18,7 +18,8 @@ function member(r, u) {
   if (m || r.cast.length >= 256) return m;
   var face = DS.unitSprite(u);
   m = { i:r.cast.length, name:String(u.mn || u.name || (u.side === 'ally' ? '아군' : '적')), side:u.side,
-    boss:u.role === 'boss', hero:!!u.hero, face:face[0], pal:face[1], big:!!u.big };
+    boss:u.role === 'boss', hero:!!u.hero, face:face[0], pal:face[1], big:!!u.big,
+    dress:u.role === 'cmd' && u.side === 'ally' && DS.unitSpriteName ? DS.unitSpriteName(u) : null };
   r.cast.push(m); r.by[u.id] = m;
   return m;
 }
@@ -44,6 +45,10 @@ DS.reelFrame = function (sim, events) {
       src = e.by && sim.byId[e.by];
       a.push({ t:t, kind:e.t, who:m, from:member(r, src), v:Math.round(e.v || 0), crit:!!e.crit,
         x:cx(u), y:cy(u), sx:src ? cx(src) : cx(u), sy:src ? cy(src) : cy(u) });
+      var moment = sim.duet && sim.duet.best;
+      if (moment && moment.event === e) {
+        r.pair = { e:a[a.length-1], m:moment, first:member(r,sim.byId[moment.a]), second:member(r,sim.byId[moment.b]) };
+      }
     }
     while (a.length && (a[0].t < t - span || a.length > 1536)) a.shift();
     if (t < r.next && !sim.result) return;
@@ -61,6 +66,7 @@ DS.reelFrame = function (sim, events) {
 };
 function selectShots(r) {
   var best = {}, picks = [], lose = r.lost;
+  if (r.duet) picks.push({ e:r.pair.e, title:r.duet.title });
   function mark(k, e, weight, title) {
     if (!best[k] || best[k].weight <= weight) best[k] = { e:e, weight:weight, title:title };
   }
@@ -83,6 +89,8 @@ function selectShots(r) {
   r.shots = picks.sort(function (a,b) { return a.e.t - b.e.t; });
 }
 function caption(e) {
+  if (e.duet) return e.kind === 'heal' ? e.duet.a + ' › ' + e.duet.b + '  ·  체력 +' + e.v :
+    e.duet.a + ' ' + e.duet.first + '  ›  ' + e.duet.b + ' ' + e.v;
   var a = e.from && e.from.name, b = e.who.name;
   if (e.kind === 'heal') return b + '  ·  체력 +' + e.v;
   if (e.kind === 'die') return a ? a + '  ›  ' + b + ' 처치' : b + ' 쓰러짐';
@@ -101,12 +109,17 @@ DS.reelFinish = function (o, sim, lost) {
   var r = tapes.get(sim);
   if (!r || r.finished || !r.frames.length || r.end < 0.3) return;
   r.finished = true; r.lost = lost; r.start = r.frames[0].t;
+  var d = sim.duet, pair = r.pair;
+  if (!lost && d && d.feature && pair && pair.m === d.best && pair.m.start >= r.start && r.events.indexOf(pair.e) >= 0) {
+    r.duet = pair.e.duet = d.feature;
+  }
   selectShots(r);
   if (!r.shots.length) return;
   last.set(G.save, r);
   var at = lost ? o.querySelector('.lose .rhead') : o.querySelector('.rbody .rlost') || o.querySelector('.rbody .rhead');
   if (!at) return;
   at.insertAdjacentHTML('afterend', link(r, false));
+  if (r.duet) DS.duetCard(o.querySelector('[data-reel]'),sim,clock(pair.e.t),playIcon(false));
   o.querySelector('[data-reel]').addEventListener('click',function () { open(r); });
 };
 DS.reelOpen = function () { var r = last.get(G.save); if (r) open(r); };
@@ -264,16 +277,30 @@ function spark(g,x,y,t,heal,crit) {
   }
   g.restore();
 }
+function actorSprite(m, flip, tint) {
+  var opt = {flip:flip,hd:1,tint:tint};
+  return (m.dress && DS.artCanvas && DS.artCanvas(m.dress,m.pal,opt)) || DS.spriteCanvas(m.face,m.pal,opt);
+}
 function stage(r) {
   var bg=ground(r), sprites={};
   track(r);
   return function (g,w,h,t,wide,spot) {
     var p=pose(r,t), ax=p.x, ay=p.y, zoom=wide?0.58:1, i, u;
+    var duo=spot && spot.duet && r.pair, one, two;
+    if (duo) p.cast.forEach(function(a){ if(a.m===duo.first) one=a; if(a.m===duo.second) two=a; });
     if(spot) {
       var f=clamp((3.2-Math.abs(t-spot.t))/2,0,1);
       f=f*f*(3-2*f);
-      ax=mix(ax,(spot.sx+spot.x)/2,f); ay=mix(ay,(spot.sy+spot.y)/2,f);
+      var tx=(spot.sx+spot.x)/2, ty=(spot.sy+spot.y)/2;
       var dist=Math.abs(px(spot.x-spot.sx,spot.y-spot.sy)), rise=Math.abs(py(spot.x-spot.sx,spot.y-spot.sy));
+      if(one && two) {
+        tx=(one.x+two.x+spot.x)/3; ty=(one.y+two.y+spot.y)/3;
+        [one,two,spot].forEach(function(u){
+          dist=Math.max(dist,2*Math.abs(px(u.x-tx,u.y-ty)));
+          rise=Math.max(rise,2*Math.abs(py(u.x-tx,u.y-ty)));
+        });
+      }
+      ax=mix(ax,tx,f); ay=mix(ay,ty,f);
       zoom*=mix(1,Math.min(1.25,260/(dist+1),145/(rise+1)),f);
     }
     g.save(); box(g,'#0e1c2b',0,0,w,h);
@@ -308,12 +335,12 @@ function stage(r) {
       var m=a.m, ally=m.side==='ally', x=px(a.x,a.y), y=py(a.x,a.y);
       var c=fx[m.i]||{}, flip=c.flip!=null?c.flip:(a.step?a.flip:!ally);
       var key=m.i+'_'+(+flip), size=m.big?82:m.boss?66:m.hero?54:48;
-      if(!sprites[key]) sprites[key]=DS.spriteCanvas(m.face,m.pal,{flip:flip,hd:1});
-      var ring=m.hero?'#ffdc7e':ally?'#78f1db':'#ff9787';
+      if(!sprites[key]) sprites[key]=actorSprite(m,flip);
+      var ring=a===one?'#ffcd6a':a===two?'#7dfffb':m.hero?'#ffdc7e':ally?'#78f1db':'#ff9787';
       g.save(); g.translate(x,y);
       if(a.fall!=null) g.globalAlpha=Math.max(0,1-a.fall*1.6);
       oval(g,'#09152e88',3,4,size*0.42,8);
-      if((focus&&(m===spot.from||m===spot.who))||m.hero||m.boss) {
+      if((focus&&(m===spot.from||m===spot.who||a===one||a===two))||m.hero||m.boss) {
         g.strokeStyle=ring; g.lineWidth=2; g.beginPath(); g.ellipse(0,1,size*0.44,10,0,0,tau); g.stroke();
         glow(g,0,-16,size,ring+'35');
       }
@@ -323,7 +350,7 @@ function stage(r) {
       g.drawImage(sprites[key],-size/2,-size+5,size,size);
       if(c.hurt && a.fall==null) {
         g.globalAlpha=c.hurt*0.65;
-        g.drawImage(DS.spriteCanvas(m.face,m.pal,{flip:flip,hd:1,tint:'#fff7ce'}),-size/2,-size+5,size,size);
+        g.drawImage(actorSprite(m,flip,'#fff7ce'),-size/2,-size+5,size,size);
         g.globalAlpha=1;
       }
       if(a.hp) {
@@ -333,6 +360,10 @@ function stage(r) {
       }
       g.restore();
     });
+    if (one && two && t>=spot.t && t<spot.t+0.76 && !DS.calmFx()) {
+      var pos=function(a){return {x:px(a.x,a.y),y:py(a.x,a.y)-18};};
+      DS.duetTrail(g,(t-spot.t)/0.76,pos(one),pos(two),pos(spot),spot.kind==='heal',2,false);
+    }
     var printed=[];
     p.events.slice(0,22).reverse().forEach(function(e){
       var dt=t-e.t;
@@ -411,11 +442,14 @@ function open(r) {
       var a=r.events[j]; if (a.t<=time) { if(time-a.t<1.1) e=a; break; }
     }
     var text=e?caption(e):'';
+    if(key && key.duet && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
     if(live.textContent!==text) live.textContent=text;
   }
   function loop(now) {
     if(!on||!playing) return;
-    if(!document.hidden && prev) time+=Math.min(0.1,(now-prev)/1000)*speed;
+    var beat=index>=0 && shots[index].e;
+    var slow=beat && beat.duet && !reduced && speed===1 && Math.abs(time-beat.t)<0.25 && DS.cineMode()!=='off';
+    if(!document.hidden && prev) time+=Math.min(0.1,(now-prev)/1000)*speed*(slow?0.42:1);
     prev=now;
     var end=index<0?r.end+0.5:shots[index].e.t+0.18;
     if(time>=end) { time=end; play(false); }
@@ -438,7 +472,7 @@ function open(r) {
   }
   function choose(i,auto) {
     mark(i);
-    time=auto?Math.max(r.start,shots[i].e.t-2.8):shots[i].e.t;
+    time=auto?Math.max(r.start,shots[i].e.duet ? Math.min(r.pair.m.start-0.4,shots[i].e.t-1.3) : shots[i].e.t-2.8):shots[i].e.t;
     paint(); play(auto);
   }
   function toggle() {
@@ -527,6 +561,7 @@ function open(r) {
     if(o.afterFilm) o.afterFilm();
   };
   resize();
+  if (r.duet) index=shots.findIndex(function(s){return !!s.e.duet;});
   choose(index,!reduced);
 }
 })();

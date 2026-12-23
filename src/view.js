@@ -1095,6 +1095,7 @@ V.frame = function (dt, evs) {
   if (this.fin && this.drawFin) { try { this.drawFin(g, 1, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin1'); } }      // 2.9: 어스름의 사슬
   if (this.cer) for (var cid in this.cer) { this.drawCer(g, true); break; }
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
+  if (this.sim && this.sim.duet) DS.duetDraw(this,g);
   // 화면 좌표 글자
   g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   if (this.vig) { var vgS = GO.fit === 0 ? this.vig : fitSheet(this, this.vig, 'vigS'); g.imageSmoothingEnabled = vgS === this.vig; g.drawImage(vgS, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; }      // 지역의 빛 (한 장 · 2.15 gfx: 미리 늘여 둔 것을 보간 없이)

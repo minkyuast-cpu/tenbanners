@@ -298,9 +298,9 @@ P.hurt = function (v, dmg, src, o) {
   return hurt0.call(this, v, dmg, src, o);
 };
 var heal0 = P.heal;
-P.heal = function (v, amt, quiet) {
+P.heal = function (v, amt, quiet, healer) {
   if (this._wOn && !v.dead) { var pv = pas(v); if (pv && pv.healK) amt *= pv.healK; if (v._wHc && v._wHc.t > this.t) amt *= v._wHc.k; }
-  return heal0.call(this, v, amt, quiet);
+  return heal0.call(this, v, amt, quiet, healer);
 };
 var kill0 = P.kill;
 P.kill = function (v, by) {
