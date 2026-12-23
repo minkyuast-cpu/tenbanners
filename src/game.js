@@ -1683,7 +1683,8 @@ function rsvNow(u, id) {      // 지금 바로 쓸 수 있는가 (예전 흐름�
   var sim = G.sim, S = SK[id]; if (!sim || !S || !u || u.dead) return false;
   if (u.casting || (u.mp || 0) < DS.skMp(S) || u.cd[id] > 0 || u.gauge < sim.skCost(u, S)) return false;
   if (S.ult && !((u.uc || 0) >= 100)) return false;
-  return !!sim.rsvTarget(u, S, sim.foes(u));
+  var bow = S.ult && DS.bowPlan(sim, u, S);
+  return bow ? !!bow.target : !!sim.rsvTarget(u, S, sim.foes(u));
 }
 function rsvTap(u, id, b) {
   var sim = G.sim, S = SK[id]; if (!sim || !S) return false;
@@ -1703,7 +1704,9 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
   if (!S) { deny(b, '5단부터', (i.born ? SK[i.born].name + ': ' : '') + i.lock); return false; }
   if (u.auto && rsvTap(u, i.id, b)) return false;      // 2.2.3: 덜 찼거나 대상이 없으면 예약 (자동 전투 중)
   if (!((u.uc || 0) >= 100)) { deny(b, '충전 ' + Math.floor(u.uc || 0) + '%', S.name + ': 필살 게이지가 아직 덜 찼다. 싸우는 동안 찬다'); return false; }
-  var t = ultTarget(u, S); if (!t) { deny(b, '대상 없음', S.name + ': 쓸 상대가 없다'); return false; }
+  var bow = DS.bowPlan(G.sim, u, S);
+  if (bow && !bow.target) { deny(b, bow.label, bow.hint); return false; }
+  var t = bow ? bow.target : ultTarget(u, S); if (!t) { deny(b, '대상 없음', S.name + ': 쓸 상대가 없다'); return false; }
   cancelAim(); var o = { t: 'skill', id: i.id }; for (var k in t) o[k] = t[k]; order(u, o); A('ok');
   setTimeout(function () { if (G.sim && G.sim.byId[u.id] === u && u.order === o) { u.order = null; setInfo(S.name + ': 쓸 자리를 못 찾아 거두었다', 2200); } }, 5000);      // 누른 그때 쓰는 것 — 못 쓴 명령이 남아 나중에(전체 자동 중에) 저절로 나가지 않게
   return true;
@@ -1739,6 +1742,17 @@ function updateUlt(e, me) {
     var name = kind ? DS.rideBook[kind].name : '';
     if (e.rideLabel !== name) { e.rideLabel = name; label.textContent = name || e.baseLabel; }
   }
+  var bow = full && !me.rsvU && !(me.order && me.order.t === 'skill') && DS.bowPlan(G.sim, me, e.S);
+  if (bow || e.bowLabel) {
+    var tag = e.b.querySelector('.ulab'), next = bow ? bow.label : '';
+    if (e.baseLabel == null) { e.baseLabel = tag.textContent; e.baseAria = e.b.getAttribute('aria-label'); }
+    if (e.bowLabel !== next) {
+      e.bowLabel = next;
+      tag.textContent = next || e.baseLabel;
+      e.b.setAttribute('aria-label', e.baseAria + (next ? '. ' + (bow.hint || next) : ''));
+    }
+    if (G.view && bow && bow.ids.length) G.view.bow = bow.ids;
+  }
   var was = e.b.classList.contains('full'); e.b.classList.toggle('full', full);
   if (!was && full && e.rdy && G.sim.combat) { e.b.classList.remove('ping'); void e.b.offsetWidth; e.b.classList.add('ping'); A('ultReady'); }
   e.rdy = true;
@@ -1746,6 +1760,7 @@ function updateUlt(e, me) {
   e.b.classList.toggle('rsv', !!me.rsvU);      // 2.2.3: 필살기 예약
 }
 function updateActs() {
+  if (G.view) G.view.bow = null;
   if (DS.trioUI) DS.trioUI.upd();      // 삼합기 단추 (trio.js)
   var me = G.sim && G.sim.byId[G.sel], els = G.actEls; if (!me || !els) return;
   var q = G.sim.q(me), o = me.order;

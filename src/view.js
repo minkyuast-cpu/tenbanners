@@ -217,7 +217,7 @@ V.setScene = function (sim, map) {
   this.lastAtk = {}; this.lastSkill = null; this.stop = 0; this.flashA = 0; this.theme = map.theme || null; this.hotC = HOT[this.theme] || null; this.hot = !!this.hotC;
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
-  this.pois = map.pois || []; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
+  this.pois = map.pois || []; this.bow = null; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
   this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.finT = 0; this.cheer = null; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
   this.vig = vignette(this.theme, map.season);      // 2.15 gfx: 지역 · 계절의 빛깔까지 한 장에
   if (this.skReset) this.skReset();      // 2.7 기술 연출: 장면이 바뀌면 걸린 안무 · 그림 조각을 비운다
@@ -1884,6 +1884,16 @@ V.drawUnit = function (g, v) {
     if (this.aim) bracket(g, px - 1 - bp, py - 1 - bp, 18 + bp * 2, 18 + bp * 2, '#f6cf57', 5);
   }
   else if (u.id === this.tgt && dq < 0) reticle(g, px + 8, py + 8 - (big ? 4 : 0), big, t, this.calmN, py - (big ? 13 : 5) + (fly ? -3 : 0) - 7);
+  // 필살기가 찬 궁병의 예상 표적. 발치만 짚어 체력과 붉은 위험 표시는 가리지 않는다.
+  if (dq < 0 && !this.aim && this.bow && this.bow.indexOf(u.id) >= 0) {
+    g.fillStyle = '#38213a';
+    g.fillRect(px, py + 12, 4, 5); g.fillRect(px + 12, py + 12, 4, 5);
+    g.fillRect(px + 3, py + 14, 10, 3);
+    g.fillStyle = '#ffda65';
+    g.fillRect(px + 1, py + 13, 2, 3); g.fillRect(px + 13, py + 13, 2, 3);
+    g.fillRect(px + 3, py + 15, 10, 1);
+    g.fillStyle = '#fff6c6'; g.fillRect(px + 7, py + 14, 2, 2);
+  }
   if (cmd && (bearer || u.id === this.sel)) { g.fillStyle = u.id === this.sel ? '#f6cf57' : '#5fc4d6'; g.fillRect(px + 4, py + 15, 8, 1); }
   else if (merc && big && u.grade >= 3 && dq < 0) {      // 큰 용병(희귀 이상): 발밑에 등급색 타원 — 영웅은 숨 쉬고, 전설은 빛이 돈다
     var gc = DS.GRADES[u.grade].col, ga, gi;
