@@ -1195,12 +1195,15 @@ function nearUnit(t, side, cmdOnly) {
   return best;
 }
 // 약초·마나초를 대상에게 건넨다 (2칸 안으로 다가가서 쓴다)
-function giveItem(me, key, v) {
+function giveItem(me, key, v, air) {
   var nm = DS.ITEMS[key].name;
   var ib = $('#acts .act[data-it="' + key + '"]'), ce = G.chipEls[v.id];
   if (key === 'mana' && !v.mmp) { deny(ce ? ce.el : ib, '마나 없음', v.name + ': 마나를 쓰지 않는다'); if (!ce) toast(v.name + ': 마나를 쓰지 않는다'); return false; }
   if (key === 'herb' ? v.hp >= v.mhp : v.mp >= v.mmp) { deny(ce ? ce.el : ib, '가득', v.name + ': ' + (key === 'herb' ? '체력이' : '마나가') + ' 가득하다'); return false; }      // r26: 글 상자 대신 그 칩(없으면 단추)이 흔들린다
-  order(me, { t: 'item', key: key, tid: v.id }); A('ok');
+  var o = { t: 'item', key: key, tid: v.id };
+  if (air != null) { o.air = air; softResume(); G.sim.setOrder(me.id, o); }      // 다른 동료의 약초를 건네도 지금 보던 적과 시점은 그대로
+  else order(me, o);
+  A('ok');
   if (v !== me) setInfo(nm + ' → ' + v.name, 1800);
   return true;
 }
@@ -2018,6 +2021,7 @@ function mercDots() {
 }
 function updateHud(now) {
   var sim = G.sim, sv = G.save, id, c, u, i, dz = sim.dz && sim.dz.ally;
+  if (sim.fin && sim.fin.cnt) DS.airHud(G, giveItem);
   if (G.aim && G.aim.pt && DS.windSkill(sim.byId[G.sel], SK[G.aim.id])) windPreview();
   if (now - (G.twT || 0) > 700) { G.twT = now; townSync(); }
   if (now - (G.bhT || 0) > 250) { G.bhT = now; battleHud(); }      // 3.1.0: 남은 적 수 · 위험할 때 화면 가장자리      // 3.1.0: 마을 아래 판의 알림 딱지 (모집권을 쓰고 나오면 숫자가 준다)

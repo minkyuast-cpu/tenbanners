@@ -1583,6 +1583,8 @@ P.runOrder = function (u) {
     case 'item':
       v = o.tid ? this.byId[o.tid] : u;
       if (!v || v.dead || !(this.inv[o.key] > 0)) { u.order = null; return false; }
+      // 마지막 어스름의 약초 단축 명령만 검사한다. 이미 나았거나 멀어지면 뒤따라가지 않는다.
+      if (o.air != null && !DS.airValid(this,u,v,o.air)) { u.order = null; return false; }
       if (o.key === 'endo' || ITEM_SELF[o.key]) { this.useItem(u, o.key); u.order = null; return true; }
       return this.engage(u, v, 0, 2, function () {
         if (u.gauge < this.itemCost(u)) { this.wait(u); return true; }

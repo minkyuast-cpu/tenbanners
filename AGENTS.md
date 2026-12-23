@@ -86,6 +86,7 @@
 | 다시 그린 얼굴 | 5.38.0 (주인 요청 「위인과 기술의 디테일」 · 에이전트 일곱이 나눠 그렸다). 모습: 표(look)로 그리던 옛 위인 72명은 `src/wi_plus_a1.js`(23) · `wi_plus_a2.js`(30) · `wi_plus_a3.js`(19) 가 읽힐 때 look 칸을 제 그림 이름으로 바꾼다 (자료 파일은 고치지 않는다 · 틀은 `wi_refresh_art.js`). 새벽 10명은 `wi_dawn_art.js`, 손님 60명은 `wi_parody_art.js` · `wi_parody2_art.js` · `wi_doom_art.js` 를 그 자리에서. 연출: 첫 묶음 30명은 `wi_fx.js` 의 `DS.WI_HFX`(위인 id → 조각 `wi_h_<id>`), 둘째는 `wi_fx2.js`(`wi2_*`), 셋째는 `wi_fx3.js`, 새벽은 `wi_dawn_fx.js`. `DS.WI_FXH` · `DS.WI_VFX` 의 옛 도구는 그대로다 (다른 묶음이 쓴다). 그림만 바꾼다: 수치 · 맞는 때 · 글은 건드리지 않는다. 가슴 문양 · 상표 · 글자는 그리지 않는다 (손님 묶음에 남아 있던 별 · 숫자 · 거미 같은 것을 이 판에서 모두 걷었다). 한 장으로 보기: `tools/wi_sheet.js` (IDS=쉼표 목록 · cls:inf), `tools/skshow.js` (SK=w_<id>,w_<id>_x) |
 | 도감 목록의 얼굴 | 5.39.0. 위인 도감의 목록(`src/wi_ui.js` cardHtml)은 만나기 전의 위인도 얼굴과 이름을 그대로 보인다 (검은 그림자와 「???」로 되돌리지 않는다). 가르는 것은 테두리: 만나기 전 = 점선, 함께 있다 = 굵은 테와 빛, 각성 = 금빛 |
 | 발자국을 따라 | 5.39.1. `src/lanterns.js`는 들판에서 고른 사냥과 정예 수배만 잠시 sim.warrant에 잇는다. `engine.js` huntPick은 교전과 휴식 뒤 다음 무리를 찾을 때 한 번 구한 길에서 비교한다. 수배 처치와 보상은 meta.js 그대로. `tools/h_lanterns.js`, `tools/t_lanterns.js`. |
+| 마지막 생방송 | 5.39.2. `src/airwaves.js`가 30화 첫 여정에만 3·13·24화 갈림을 다섯 막의 목소리와 강 풍경으로 읽는다. 마지막 어스름의 약초 단축 명령은 현재 시전 중에만 유효하다. `final.js` 막과 초 세기, `game.js` 명령, `engine.js` 사용 직전 재확인. 저장 변경 없음. `tools/h_airwaves.js`, `tools/t_airwaves.js`. |
 | 불씨를 던져라 | 5.37.1. `src/crosswind.js`의 `DS.windPlan`이 직접 겨눈 적을 포함할 수 있는 칸을 찾는다. `game.js`에서 미리 보고 `engine.js`에서 명령을 쓸 때 다시 찾는다. 땅을 두 번 누른 명령에는 표적 번호를 넣지 않는다. 필살기는 궁병의 조준이 먼저다. 자동 전투와 결투는 그대로 둔다. `tools/h_crosswind.js`, `tools/t_crosswind.js`로 검사한다. |
 | 병과 편성 | 5.33.1. 편성 · 인물 · 장비에서는 병과명만 표시한다. 출전이 꽉 차면 부대의 「교체」에서 `DS.trioOfParty(s, ids)`로 두 자리를 미리 보고 고른 뒤에만 `DS.sortieSet`으로 바꾼다. 확인은 `tools/h_lineup.js`, `tools/t_lineup.js`. |
 | 비킨 뒤의 첫 공격 | 5.33.1. `DS.sidePlan`은 걸음, 비용, 공격이 닿는 적 수, 조준과 장비 순으로 견준다. 직접 비킨 뒤 사거리가 맞을 때만 첫 평타의 표적을 잇는다. 확인은 `tools/h_sidestep.js`, `tools/t_sidestep2.js`. |
@@ -130,7 +131,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 171개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 172개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.
