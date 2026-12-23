@@ -145,6 +145,23 @@ function pickOf(s, R, list, force, sure) {
   var h = DS.hash2 ? DS.hash2(R.t, R.s % 100000, 331) : Math.random();
   return list[Math.floor(h * list.length) % list.length];
 }
+// 5.33.0 (주인 결정): 이미 각성한 위인이 또 오면 모집권 대신 젊어진다. years 살만큼, min 살 아래로는 내려가지 않는다.
+//   더 젊어질 수 없으면(이미 min 살 · 나이를 모르는 이) 0 을 돌려주고, 그때는 예전처럼 모집권 한 장이다.
+//   나이는 맹주면 가문 줄(save.chars)에, 나머지는 사람 줄(save.mercs)에 있다 (태어난 때 by · 수명 ls). 가계도 줄의 by 도 함께 옮긴다.
+DS.WI_YOUNG = { years: 10, min: 16 };
+function younger(save, L) {
+  if (!DS.ageOf || !DS.AGE || !L) return 0;
+  var e = L.lord ? L.ch : L.who; if (!e || e.by == null || !isFinite(+e.by)) return 0;
+  var a = DS.ageOf(save, e); if (a == null) return 0;
+  var n = Math.min(DS.WI_YOUNG.years, a - DS.WI_YOUNG.min); if (!(n > 0)) return 0;
+  e.by = +e.by + n * DS.AGE.year;
+  if (DS.ageStage(save, e) !== 'elder') { delete e.eld; delete e.eldW; }      // 노년에서 벗어나면 노년의 표시를 걷는다 (다시 늙으면 다시 알린다)
+  else if (e.eldW && DS.ageWarnAt) e.eldW = DS.ageWarnAt(e.ls - (a - n)) || DS.AGE.elder;
+  var P = save.lin && save.lin.P, p = P && e.pid ? P[e.pid] : null;
+  if (p && typeof p === 'object' && p.by != null && isFinite(+p.by)) p.by = e.by;
+  return n;
+}
+DS.wiYounger = younger;
 var rh0 = DS.recruitHero;
 DS.recruitHero = function (save, rnd, opt) {
   opt = opt || {};
@@ -164,12 +181,15 @@ DS.recruitHero = function (save, rnd, opt) {
   if (!only || wished) R.p = 0; else R.p = Math.min(R.p, DS.WI_WISH.pity - 1);
   if (pk.L) {      // 겹침: 각성, 그다음은 모집권 한 장
     var L = pk.L, k = L.who.wa ? 'dup' : 'up', gain = k === 'up' && !L.who.wo && DS.wiAwGain ? DS.wiAwGain() : 0;      // 5.29.0: 각성하며 오르는 능력 (%)
-    if (k === 'up') { awaken(save, L, w); o.a = 1; } else save.tickets = (save.tickets || 0) + 1;
+    var young = 0;
+    if (k === 'up') { awaken(save, L, w); o.a = 1; }
+    else { young = younger(save, L); if (!young) save.tickets = (save.tickets || 0) + 1; }      // 5.33.0: 각성한 위인이 또 오면 젊어진다 (못 젊어지면 모집권)
     o.n = (o.n || 0) + 1; hist(R, w.id, k, save);
     var ch = L.ch || (save.chars && save.chars[save.hero]) || null;
     var back = { m: L.who, ch: ch, role: 'wi', g: 5, wi: { id: w.id, k: k, lord: L.lord ? 1 : 0 } };
     if (wished) back.wi.wish = 1;
     if (gain) back.wi.gain = gain;
+    if (young) { back.wi.young = young; back.wi.age = DS.ageOf(save, L.lord ? L.ch : L.who); }
     return back;
   }
   var o2 = {}, kk; for (kk in opt) o2[kk] = opt[kk];

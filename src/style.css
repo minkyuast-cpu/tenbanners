@@ -9587,3 +9587,7 @@ html body #app#app .tenlist .tenrow.ten-on { background: linear-gradient(100deg,
   .tacg .tacc { gap:3px; padding-bottom:5px }
   .tacg .tacsel { margin-top:4px }
 }
+
+/* ── 5.33.0 각성한 위인이 또 오면 젊어진다: 열 번 모집의 줄에서 흐리지 않게 ── */
+.tenrow.k-dup.yg { opacity: 1; }
+.tenrow.k-dup.yg .tentag { color: #9be8c4; font-weight: 700; }

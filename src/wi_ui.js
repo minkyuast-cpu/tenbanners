@@ -45,7 +45,7 @@ DS.wiCut = function (r, cb) {
   var head = k === 'up' ? (wish ? '찜한 위인 각성' : '각성') : k === 'dup' ? '다시 만난 위인' : wish ? '찜한 위인이 왔다' : k === 'again' ? '돌아온 위인' : '위인이 왔다';
   var cr = ''; for (var i = 0; i < 7; i++) cr += '<i style="--i:' + i + '"></i>';
   var rays = ''; for (var j = 0; j < 12; j++) rays += '<i style="--i:' + j + '"></i>';
-  var sub = k === 'dup' ? '영웅 모집권 한 장을 얻었다' : k === 'up' ? (r.wi.gain ? '능력 +' + r.wi.gain + '% · ' : '') + '필살기 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」' : CLSN(w.cls) + ' · ' + (w.era ? w.era.rg + ' · ' + w.era.age : '');
+  var sub = k === 'dup' ? (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살' : '영웅 모집권 한 장을 얻었다') : k === 'up' ? (r.wi.gain ? '능력 +' + r.wi.gain + '% · ' : '') + '필살기 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」' : CLSN(w.cls) + ' · ' + (w.era ? w.era.rg + ' · ' + w.era.age : '');
   var html = '<div class="wicut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + (aw ? ' aw' : '') + (wish ? ' wish' : '') + '" role="dialog" aria-label="' + esc(head + ' ' + w.n) + '">' +
     '<div class="wicbd"></div><div class="wiccr" aria-hidden="true">' + cr + '</div><div class="wicray" aria-hidden="true">' + rays + '</div>' +
     '<div class="wicin"><p class="wichd">' + esc(head) + '</p><div class="wicpor">' + porOf(r, 7) + '</div>' +
@@ -69,7 +69,7 @@ DS.wiPullShow = function (r, cb) {
   var fin = function (msg) { if (msg) U.toast(msg, 3600); if (cb) cb(); };
   DS.wiCut(r, function () {
     if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. ' + (r.wi.gain ? '능력 +' + r.wi.gain + '%. ' : '') + '이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
-    if (k === 'dup') return fin(U.josa(w.n, '이가') + ' 또 찾아왔다. 이미 각성해서 영웅 모집권 한 장을 받았다');
+    if (k === 'dup') return fin(U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
     var ch = r.ch, cn = ch ? DS.flagName(ch.cls) : '';
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : r.role === 'bear' ? DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(ch ? CLSN(ch.cls) : '') + ', 같은 병과 가주가 떠나면 잇는다</small>';
     var msg = (r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' ' + (r.role === 'open' ? cn + '을 열었다' : r.role === 'bear' ? cn + '의 가주가 되었다' : '막사에 들었다') + '. 「' + w.q + '」';
@@ -87,8 +87,9 @@ DS.wiTenShow = function (rs, cb) {
   ids = null;
   var best = rs.slice().sort(function (a, b) { return tenRank(b) - tenRank(a); })[0];
   var n = { 'new': 0, again: 0, up: 0, dup: 0 }, wish = 0, open = 0;
-  rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; });
-  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', n.dup ? '모집권 ' + n.dup + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
+  var yg = 0;      // 5.33.0: 각성한 위인이 또 와서 젊어진 수
+  rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; if (r.wi.young) yg++; });
+  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', yg ? '젊어진 위인 ' + yg + '명' : '', n.dup - yg > 0 ? '모집권 ' + (n.dup - yg) + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
   function sheet() {
     var marked = [];
     var h = '<div class="result ten r26"><h2>' + (rs.length >= 10 ? '열 사람이 왔다' : rs.length + '명이 왔다') + '</h2><p class="dim tensum">' + esc(sum) + '</p><div class="tenlist">' + rs.map(function (r, i) {
@@ -98,8 +99,8 @@ DS.wiTenShow = function (rs, cb) {
       var on = ch && marked.indexOf(ch.id) < 0 && sv().party.indexOf(ch.id) >= 0 &&
         (ch.id === sv().hero ? ch.ps : DS.bearer(sv(), ch, 1)) === r.m;
       if (on) { marked.push(ch.id); where = '출전'; }
-      var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? '모집권 1장' : k === 'again' ? '다시' : '새로';
-      return '<button type="button" class="tenrow k-' + k + (on ? ' ten-on' : '') + (r.wi.wish ? ' wish' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
+      var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? (r.wi.young ? r.wi.young + '살 젊어짐' : '모집권 1장') : k === 'again' ? '다시' : '새로';
+      return '<button type="button" class="tenrow k-' + k + (on ? ' ten-on' : '') + (r.wi.wish ? ' wish' : '') + (r.wi.young ? ' yg' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
         '<em class="tentag">' + (r.wi.wish ? '<u>찜</u>' : '') + esc(tag) + '</em></button>';
     }).join('') + '</div><div class="pbtns"><button class="btn gold wide" data-close>확인</button></div></div>';
     var o = U.overlay(h, 'modal center pullov tenov');
@@ -398,7 +399,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
     '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
-    '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">' + (DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다.' : '영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.') + '</p></details></div>' +
+    '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">' + (DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 각성한 위인이 또 오면 ' + DS.WI_YOUNG.years + '살 젊어진다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다.' : '영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.') + '</p></details></div>' +
     (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
     '<p class="wiempty" hidden>맞는 위인이 없다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
   groups.forEach(function (g) {
