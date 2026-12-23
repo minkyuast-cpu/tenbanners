@@ -202,7 +202,7 @@ P.canSwap = function (u, o) {
 };
 // mode 0(기본): 적은 벽, 아군은 지금 자리를 바꿀 수 있을 때만 지나간다 / 1: 아군은 언제든 비켜 준다고 본다 / 2: 적이 선 칸도 지나갈 수 있다고 본다(길이 지형 때문에 막혔는지 유닛 때문에 막혔는지 가릴 때)
 // 힙·결과 버퍼는 지도 크기만큼 한 번만 만들어 다시 쓴다 (부를 때마다 배열 셋을 새로 만들던 것 — 저사양 폰에서 GC 끊김). 돌려주는 목록은 다음 flood 때 덮어써지니 바로 쓴다.
-P.flood = function (u, max, mode) {
+P.flood = function (u, max, mode, danger) {
   var w = this.w, h = this.h, d = this._d, p = this._p, st = this._st, stamp = ++this.stamp, cst = this.cst[MT[u.mt]], blk = this.block;
   if (!this._hk) { this._hk = new Float64Array(w * h * 4 + 8); this._hi = new Int32Array(w * h * 4 + 8); this._out = new Int32Array(w * h); }
   var hk = this._hk, hi = this._hi, out = this._out, hn = 0, on = 0, s = u.y * w + u.x, n, i, k, par, c, big = isBig(u), BW = u.fw || 1, BH = u.fh || 1;
@@ -238,7 +238,7 @@ P.flood = function (u, max, mode) {
         else { if (!mode && !this.canSwap(u, o)) continue; c += 2; }
       }
       }
-      var nd = k + c; if (nd > max) continue;
+      var nd = k + c; if (danger) nd += danger[j]; if (nd > max) continue;
       if (st[j] !== stamp || nd < d[j]) {
         st[j] = stamp; d[j] = nd; p[j] = i;
         n = hn++;
@@ -2043,28 +2043,39 @@ P.aiCmd = function (u) {
 // ── 자동 사냥: 다음 상대를 찾아 나선다 ──
 // 걸어서 닿는 길이 가장 짧은 적을 고른다. (맨해튼 거리로 고르면 산등성이 너머의 적을 골라 그 앞에서 서 있게 된다.)
 // 진정 중이거나 제쳐 둔 적, 닿을 길이 없는 적은 고르지 않는다. 한번 고른 상대는 쉽게 바꾸지 않는다.
-P.huntPick = function (u) {
+P.huntPick = function (u, direct) {
   var self = this, w = this.w, h = this.h, st = this._st, d = this._d, r1 = this.reach(u), t = this.t, best = null, bc = 1e9, bi = -1, prev = u.trail && u.trail.tid;
-  this.flood(u, 160);
+  // 동료 합류, 교전, 휴식이 끝나고 다음 무리를 고를 때만 수배를 읽는다. 같은 길찾기 한 번으로 비교한다.
+  var b = this.hunt && this.mode === 'zone' && this.leader === u.id && this.warrant, rank = 0;
+  var danger = b && !direct && DS.warrantDanger(this,b);
+  this.flood(u, 160, 0, danger);
   var stamp = this.stamp;
   this.units.forEach(function (v) {
-    if (v.dead || v.side !== 'enemy' || v.skipT > t || v.calmT > t) return;
+    if (v.dead || v.side !== 'enemy' || v.skipT > t || v.calmT > t || (b && (v.veil || v.gone))) return;
+    var mark = b ? DS.warrantRank(b, v) : 0;
+    if (mark < rank) return;
+    // 활은 지금 서 있는 곳이 아니라 화살을 놓을 언덕에서 사거리를 잰다.
+    var r = mark && u.atkKind === 'arrow' ? u.rng[1] + 1 + (u.trP ? u.trP.g : 0) : r1;
     var c = 1e9, ci = -1, dx, dy, dd, x, y, j, vw = (v.fw || 1) - 1, vh = (v.fh || 1) - 1;
-    for (dy = -r1; dy <= r1 + vh; dy++) for (dx = -r1; dx <= r1 + vw; dx++) {      // 그 적을 때릴 수 있는 칸 가운데 가장 가까운 칸 (2.3.0: 큰 몸은 가장 가까운 칸까지)
-      x = v.x + dx; y = v.y + dy; dd = vw || vh ? dt(x, y, v) : Math.abs(dx) + Math.abs(dy); if (dd < 1 || dd > r1) continue;
+    for (dy = -r; dy <= r + vh; dy++) for (dx = -r; dx <= r + vw; dx++) {      // 그 적을 때릴 수 있는 칸 가운데 가장 가까운 칸 (2.3.0: 큰 몸은 가장 가까운 칸까지)
+      x = v.x + dx; y = v.y + dy; dd = vw || vh ? dt(x, y, v) : Math.abs(dx) + Math.abs(dy); if (dd < 1 || dd > r) continue;
       if (x < 0 || y < 0 || x >= w || y >= h) continue;
       j = y * w + x; if (st[j] !== stamp || (self.occ[j] && self.occ[j] !== u)) continue;
-      if (d[j] < c) { c = d[j]; ci = j; }
+      if (d[j] < c && (!mark || dd <= self.reachAt(u, x, y))) { c = d[j]; ci = j; }
     }
     if (ci < 0) return;
     if (v.role === 'boss') c += 6;
     if (v.id === prev) c -= 3;
-    if (c < bc) { bc = c; best = v; bi = ci; }
+    if (mark > rank || c < bc) { rank = mark; bc = c; best = v; bi = ci; }
   });
+  // 좁은 길밖에 없어 우회 비용이 탐색 한도를 넘으면 본래 거리로 한 번 더 본다.
+  if (danger && !rank) return this.huntPick(u, true);
   if (!best) return null;
   var path = [], me = u.y * w + u.x;
   for (var k = bi; k >= 0 && k !== me; k = this._p[k]) path.unshift(k);
-  return { tid: best.id, x: best.x, y: best.y, path: path, fail: 0, until: t + 2.5 };
+  var trail = { tid: best.id, x: best.x, y: best.y, path: path, fail: 0, until: t + 2.5 };
+  if (rank) trail.warrant = b.id;
+  return trail;
 };
 // 고른 상대에게 가는 길은 한 번 정하면 끝까지 따라간다. (걸음마다 길을 다시 찾으면, 따라오는 일행을 비켜 가려다 두 칸 사이를 맴돈다.)
 // 길을 가는 선두는 다른 이가 밀어내지 않고(canSwap), 선두는 길 위의 일행과 자리를 바꾸며 나아간다.

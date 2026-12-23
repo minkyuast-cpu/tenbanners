@@ -2308,9 +2308,11 @@ function bountyBoard() {
   var sh = null; if (DS.bountyShard) { try { sh = DS.bountyShard(G.save); } catch (x) { sh = null; } }
   return '<h4 class="fam">현상 수배 <i class="own">' + (sh && sh.need ? '깃술 조각 ' + (sh.have || 0) + ' / ' + sh.need + (sh.next ? ' → ' + esc(sh.next) : '') : '경험치는 그대로, 골드, 모집권, 장비') + '</i></h4><div class="bty">' + l.map(function (b) {
     var p = b.need ? Math.min(100, (b.have || 0) / b.need * 100) : 0;
-    return '<div class="row bt' + (b.done ? ' done' : '') + (cur === b.id ? ' on' : '') + '"><div class="tx"><b><i class="bk k-' + esc(b.kind || '') + '">' + (BKIND[b.kind] || '수배') + '</i>' + esc(b.title || '') + '</b>' +
-      (b.line && !b.done ? '<small class="llore">' + esc(b.line) + '</small>' : '') +      // 2.4.1: 방에 적힌 한 줄 (무엇을 몇 마리 — lore.js bounty.*.line)
-      '<small>' + esc(b.zoneName || (DS.ZONES[b.zone] ? DS.ZONES[b.zone].name : '')) + (b.need ? ', <b class="num">' + (b.have || 0) + ' / ' + b.need + '</b>' : '') + (b.reward ? ', ' + esc(b.reward) : '') + '</small>' +
+    var mob = b.kind !== 'sweep' && DS.ENEMIES[b.type], story = mob ? DS.warrantNote(b.kind, b.type, b.need)[0] : b.line;
+    var art = mob ? '<i class="btArt" aria-hidden="true">' + sprTag(mob.sprite, '', 2) + '</i>' : '';
+    return '<div class="row bt' + (b.done ? ' done' : '') + (cur === b.id ? ' on' : '') + '"><div class="tx">' + art + '<b><i class="bk k-' + esc(b.kind || '') + '">' + (BKIND[b.kind] || '수배') + '</i>' + esc(b.title || '') + '</b>' +
+      (story && !b.done ? '<small class="llore">' + esc(story) + '</small>' : '') +
+      '<small>' + esc(b.zoneName || (DS.ZONES[b.zone] ? DS.ZONES[b.zone].name : '')) + (b.need ? ' · <b class="num">' + (b.kind === 'elite' ? '우두머리 ' : '') + (b.have || 0) + ' / ' + b.need + '</b>' : '') + (b.reward ? ', ' + esc(b.reward) : '') + '</small>' +
       (b.need && !b.done ? '<i class="bar exp"><u style="width:' + p + '%"></u></i>' : '') + '</div>' +
       (b.done ? '<span class="why">달성</span>' : '<button class="btn small' + (cur === b.id ? '' : ' gold') + '" data-bty="' + esc(b.id) + '">' + (cur === b.id ? '안내 중' : '길 안내') + '</button>') + '</div>';
   }).join('') + '</div>';

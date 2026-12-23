@@ -1270,7 +1270,7 @@ DS.bountyList = function (save) {
     if (b.r.grade) r.push((b.r.grade >= 5 ? '전설' : '유니크') + ' ' + (b.r.cat && DS.GEAR_CAT[b.r.cat] ? DS.GEAR_CAT[b.r.cat].name : '장비') + (who ? ' (' + DS.charName(who) + ')' : ''));
     if (b.r.ticket) r.push('모집권 ' + b.r.ticket);
     if (b.r.item) r.push('소모품');
-    return { id: b.id, kind: b.k, title: fill(btxt(b.k, 'title'), b), line: fill(btxt(b.k, 'line'), b), zone: b.z, zoneName: (DS.ZONES[b.z] || {}).name || b.z,
+    return { id: b.id, kind: b.k, type: b.t, title: fill(btxt(b.k, 'title'), b), line: fill(btxt(b.k, 'line'), b), zone: b.z, zoneName: (DS.ZONES[b.z] || {}).name || b.z,
              need: b.n, have: b.c, reward: r.join(', '), who: who ? DS.charName(who) : '', x: b.x, y: b.y };
   });
 };

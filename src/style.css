@@ -10068,3 +10068,29 @@ html body #app#app .wiclass .wicard.st-none .wipor canvas { filter: saturate(.82
 html body #app#app#app .wicard.st-none { border-style: dashed; }
 html body #app#app#app .wicard.st-none b { font-weight: 600; }
 html body #app#app#app .wiclass .wicard.st-live { border-width: 2px; padding: 5px 3px; box-shadow: 0 0 8px rgba(255, 190, 120, .35); }
+/* 발자국을 따라. 전단에 있는 적과 들판의 금테를 맞춘다. */
+.bty .row.bt { gap: 9px; padding-block: 11px; align-items: center; }
+.bty .row.bt .tx:has(.btArt) { grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; }
+.bty .row.bt .tx > :is(small,.bar) { grid-column: 1 / -1; }
+.bty .row.bt .btArt { width: 38px; height: 38px; display: grid; place-items: center; margin: 0; border: 1px solid #cd9951; border-radius: 50%; background: radial-gradient(#8e673b,#261e26 72%); overflow: hidden; }
+.bty .row.bt .tx > b { align-self: center; line-height: 1.4; word-break: keep-all; }
+.bty .row.bt .tx .llore { line-height: 1.45; margin: 3px 0; color: #ebdac1; font-style: normal; }
+.bty .row.bt .tx > small:not(.llore) { display: block; line-height: 1.45; }
+.bty .row.bt button[data-bty] { min-height: 44px; }
+#banner .btReply { margin: 5px 0 1px; color: #ffda94; font-size: var(--fs-m); line-height: 1.5; word-break: keep-all; text-shadow: 0 1px 3px #130c09; }
+#app .lootcall.letter .lccard { gap: 5px; padding: 15px 16px 10px; }
+#app .lootcall.letter .lcic { height: clamp(72px,12vh,100px); }
+.lootcall .btReply { width: 100%; border-top: 1px solid #cfb58155; margin-top: 5px; padding-top: 8px; color: #ffdfab; font-size: 14px; line-height: 1.5; word-break: keep-all; text-wrap: balance; }
+.lootcall .btReply small { display: block; font-size: 12px; color: #ddd3c8; margin-bottom: 4px; }
+@media (max-height: 460px) {
+  #app .lootcall.letter .lccard { grid-template-columns: 72px minmax(0,1fr); column-gap: 12px; max-width: min(490px,92vw); }
+  #app .lootcall.letter .lcic { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
+  #app .lootcall.letter :is(.lctag,.lcnm,.lcsuf,.lcst) { grid-column: 2; }
+  #app .lootcall.letter :is(.lclore,.btReply,.lcok) { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  html body #app#app #s-game #top #quest.tracking { grid-template-columns: minmax(0,1fr) auto; gap: 3px; padding: 0 8px; }
+  html body #app#app #s-game #top #quest.tracking .qm { display: none; }
+  html body #app#app #s-game #top #quest.tracking > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 14px; word-break: keep-all; }
+  html body #app#app #s-game #top #quest.tracking > b { padding-inline: 4px; }
+}

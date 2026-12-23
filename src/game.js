@@ -82,11 +82,13 @@ function banner(title, sub, ms) {
   var b = $('#banner'); if (!b) return;
   var card = G.pendBan && G.pendBan[3] && G.pendBan[0] === title ? G.pendBan[3] : null, art = card && card.art;      // 2.15: 시나리오 카드 (scnCard). 그림이 없으면(픽셀 그림 모드) 예전 띠 그대로, 길이만 첫 박자 안으로
   b.innerHTML = (art ? '<i class="sc-bar t"></i><div class="sc-strip"></div><i class="sc-bar b"></i>' : '') + '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+  var reply = G.pendBan && G.pendBan[0] === title && G.pendBan.reply;
+  if (reply) b.insertAdjacentHTML('beforeend', '<small class="btReply">' + esc(reply) + '</small>');
   // 짧은 입장 표시에 지도와 같은 문양을 써서 지역을 알아보기 쉽게 한다.
   var mark = !card && G.zone && !G.scn && G.zone.name === title && DS.ART !== 'pixel' && DS.landmark && DS.landmark(G.zone.id);
   b.classList.toggle('arrival',!!mark);
   if (mark) b.insertAdjacentHTML('afterbegin',mark);
-  b.classList.toggle('scard', !!art); b.classList.toggle('boss', !!(art && card.boss)); b.style.animationDuration = card && !art ? card.ms + 'ms' : '';
+  b.classList.toggle('scard', !!art); b.classList.toggle('boss', !!(art && card.boss)); b.style.animationDuration = card && !art ? card.ms + 'ms' : reply ? ms + 'ms' : '';
   if (art) { b.style.setProperty('--cd', card.ms + 'ms'); try { $('.sc-strip', b).appendChild(art); } catch (x) {} }
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); if (art) { b.classList.remove('scard', 'boss'); b.innerHTML = ''; } }, card ? card.ms : ms || 2200);
@@ -1988,7 +1990,7 @@ function renderSys() {
   $('#bHunt').setAttribute('aria-pressed',String(!!G.sim.hunt));
   $('#bHunt').classList.toggle('on', !!G.sim.hunt); $('#bHunt').hidden = !!(G.zone && G.zone.town && !G.scn);
   townSync();
-  $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; $('#bHunt').setAttribute('aria-label', (G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
+  $('#bHunt small').textContent = G.sim.hunt ? '켜짐' : '꺼짐'; huntLabel();
   $('#bPause').classList.toggle('on', G.pause); $('#bPause b').textContent = G.pause ? '▶' : 'Ⅱ'; $('#bPause small').textContent = G.pause ? '재개' : '멈춤'; $('#bPause').setAttribute('aria-label', G.pause ? '재개' : '멈춤');
   syncWide();
   var sg0 = $('#s-game'); if (sg0) sg0.classList.toggle('paused', !!G.pause);
@@ -2103,11 +2105,19 @@ function showBoss(u) {
   layoutInsets(); DS.Audio.bgm('boss');
   bossSay(bossQuote(u, 'say'));
 }
+function huntLabel() {
+  var b = $('#bHunt'), track = G.sim && G.sim.warrant && !G.scn;
+  if (!b || !G.sim) return;
+  var label = track ? '추적 사냥' : '전체 자동';
+  if ($('b', b).textContent !== label) $('b', b).textContent = label;
+  b.setAttribute('aria-label', (track ? '추적 사냥: ' : G.scn ? '전체 자동 진행: ' : '전체 자동 사냥: ') + (G.sim.hunt ? '켜짐' : '꺼짐'));
+}
 var shownTrip = null;
 function updateQuest() {
   var sv = G.save, el = $('#quest'), z = G.zone, n = DS.nextScn(sv), text = '', guide = null, hero = sv.chars[sv.hero];
   var huntN = 0, retreat = false, menu = null, slots = 0, dest = null, mc = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master; }).length;
-  var hb = huntCur(sv); huntN = hb ? 0 : bountyOpen(sv);
+  var hb = huntCur(sv), untrack = false; huntN = hb ? 0 : bountyOpen(sv);
+  DS.warrantSync(G.sim, sv, G.scn ? null : hb); huntLabel();
   var quit = false, hall = false, huntGo = false, gz = null, near = false, pin = G.scn || G.stand ? null : pinScn(sv);
   var goScn = null;      // 3.1.0: 안내가 가리키는 시나리오 (마을 아래 판의 「출전」 단추)
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
@@ -2117,9 +2127,13 @@ function updateQuest() {
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }
     else {
-      text = '수배: ' + hb.title + (hb.need ? ' ' + (hb.have || 0) + ' / ' + hb.need : '');
-      if (hb.x != null && hb.y != null) guide = { t: 'spot', x: hb.x, y: hb.y };      // 정예 무리: 그 자리까지 화살표·길 안내
-      else if (G.sim && !G.sim.hunt) text += ', 전체 자동으로 사냥';
+      // 전단 전체 이름은 게시판에 두고, 좁은 목표 줄에는 지금 찾을 적과 남은 수를 보인다.
+      var prey = DS.ENEMIES[hb.type];
+      text = (hb.kind === 'sweep' ? '출몰 · 모든 적' : prey ? (hb.kind === 'elite' ? '정예 ' : '수배 ') + prey.name : hb.title) +
+        (hb.need ? ' ' + (hb.have || 0) + '/' + hb.need : '');
+      if (G.sim && G.sim.hunt) untrack = true;
+      else if (hb.x != null && hb.y != null) guide = { t: 'spot', x: hb.x, y: hb.y };      // 정예 무리: 그 자리까지 화살표·길 안내
+      else if (G.sim) huntGo = true;
     }
   }
   else if (tkStep(sv)) { text = '출전 ' + sv.party.filter(function (id) { return sv.chars[id]; }).length + '/' + (DS.PARTY_MAX || 3) + ' · 동료 모집'; hall = true; }      // 첫 판들: 모집권이 있고 출전이 셋보다 적으면 영웅관부터 (바로 가기 = 영웅관)
@@ -2166,13 +2180,14 @@ function updateQuest() {
   }
   if (menu === 'party' && huntN) text += ', 수배 ' + huntN;      // 합일 준비 구간: 걸려 있는 현상 수배가 있으면 덧붙인다 (누르면 부대 탭 맨 위가 게시판)
   var wp = guide && dest ? warpPlan(dest) : null;      // r4 map: 목적지 쪽에 가 본 지역이 있으면 걷지 않고 바로 (단추 글도 「바로 가기」)
-  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc(!G.stand ? '그만두기' : (G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : huntGo ? '<b>자동 사냥' + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
+  var qh = '<i class="qm" aria-hidden="true">' + (retreat ? icon('skull', 13) : '<i>!</i>') + '</i><span>' + qSeg(text) + '</span>' + (retreat ? '<b>퇴각' + icon('chev', 12) + '</b>' : quit ? '<b>' + esc(!G.stand ? '그만두기' : (G.stand.x && G.stand.x.quitB) || (DS.STAND_TXT && DS.STAND_TXT.quitB) || '내려놓기') + icon('chev', 12) + '</b>' : hall || wp ? '<b>바로 가기' + icon('chev', 12) + '</b>' : near ? '<b>입장' + icon('chev', 12) + '</b>' : guide ? '<b>길 안내' + icon('chev', 12) + '</b>' : untrack ? '<b>안내 끄기</b>' : huntGo ? '<b>' + (G.sim.warrant ? '추적 사냥' : '자동 사냥') + icon('chev', 12) + '</b>' : menu ? '<b>부대' + icon('chev', 12) + '</b>' : '');      // r26 art: 금빛 마름모 표식 + 리본 + 오른쪽 알약 단추
   shownTrip = guide && G.goal && G.goal.trip && guide === G.goal.poi ? G.goal : null;
   if (shownTrip) qh = '<i class="qm" aria-hidden="true">' + icon('chev', 12) + '</i><span>' + esc(text) + ' <small></small></span><b>안내 끄기</b>';
   if (el._qt !== text) { el._qt = text; el.innerHTML = qh; if (!calm()) { el.classList.remove('qnew'); void el.offsetWidth; el.classList.add('qnew'); } } else if (el.innerHTML !== qh) el.innerHTML = qh;
+  el.classList.toggle('tracking', !!(hb && z.id === hb.zone && !G.scn && !shownTrip));
   el._qsText = text; questFit(el);
   if (!el._qsRO && window.ResizeObserver) { el._qsRO = new ResizeObserver(function () { questFit(el); }); el._qsRO.observe(el); }      // 보스 막대가 뜨면 목표 줄이 아래로 내려가 너비가 바뀐다: 그때도 다시 잰다
-  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
+  el._guide = guide || null; el._retreat = retreat; el._quit = quit; el._menu = menu; el._dest = guide ? dest : null; el._hall = hall; el._hunt = huntGo; el._untrack = untrack; el._near = near; el._grow = !!(gz && z.id === gz.zone); el._gate = !G.scn && guide && guide.t === 'gate' ? guide : null;
   el.classList.toggle('retreat', !!retreat);      // r4 polish: 퇴각 단추는 붉게 구분 (style.css)
   // 3.1.0: 마을 아래 판의 금빛 단추 — 목표 줄과 같은 일을 엄지 자리에서 한다. 시나리오로 가는 길이면 「출전」, 아니면 목표 줄의 단추 글 그대로
   var go = $('#bGo');
@@ -2237,7 +2252,7 @@ DS.huntGo = function (b) {
   if (G.goal && G.goal.trip) endTrip();
   G.hunt = { id: b.id }; G.goal = null; updateQuest();
   var q = $('#quest');
-  if (G.zone.id === b.zone) toast('이 지역이다. ' + (b.title || '') + (G.sim && !G.sim.hunt && !G.scn ? '. 전체 자동으로 사냥하면 빠르다' : ''), 3200);
+  if (G.zone.id === b.zone) setInfo(G.sim && G.sim.warrant ? DS.warrantSay(G.sim, G.save) : '이곳의 적을 잡으면 된다.', 3000);
   else if (q && q._guide && !G.scn) questGo();
 };
 // 합일까지 (1.0.1: 묶음은 자유 — 7단 Lv10 가문 아무 셋). 조건은 DS.fuseProg 를 읽기만 한다. 셋을 채울 가문이 모자라면 null
@@ -2275,6 +2290,9 @@ function questGo(e) {
   }
   if (q._menu) { A('tap'); DS.openMenu(q._menu); return; }
   if (q._hall) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; } A('tap'); DS.openShop('merc'); if (!G.mercSeen) { G.mercSeen = true; updateQuest(); } return; }      // 모집권 안내: 영웅관 단추와 같은 문지기
+  if (q._untrack && G.hunt) {
+    A('tap'); G.hunt = null; updateQuest(); setInfo('일반 사냥으로 복귀', 2300); return;
+  }
   if (q._hunt) { var bh = $('#bHunt'); if (bh && G.sim && !G.sim.hunt) bh.click(); return; }
   var g = q._guide, me = G.sim.byId[G.sel]; if (!g || !me) return;
   if (q._gate === g && nearPoi(g)) { if (pressed()) { toast('적이 가까이 있다'); return; } openPoi(g); return; }      // 입구 바로 앞: 걷지 않고 연다
@@ -2779,7 +2797,17 @@ function onEvents(evs) {
 // 3배속 자동 사냥에서도 화면을 덮지 않게: 소모품·보통 장비는 글자만(0.5초에 하나), 유니크·전설(장비 등급 4·5)은 크게 불꽃과 소리.
 var dropT = 0;
 function showDrop(d, x, y, i) {
-  if (d && d.kind === 'bounty') { bannerSoon('현상 수배 달성', String(d.line || d.title || d.name || ''), 2800); A('rare'); return; }      // 글자는 띄우지 않고 배너로 (같은 자리의 보상 장비 글자와 겹치지 않게)
+  if (d && d.kind === 'bounty') {
+    var b = G.sim && G.sim.warrant, reply = b && d.id === 'bty' + b.id && DS.warrantNote(b.k, b.t, b.n)[1];
+    var line = String(d.line || d.title || d.name || '');
+    // 한 번에 두 전단을 마쳐도 추적한 사연과 두 보상을 함께 읽는다.
+    if (G.pendBan && G.pendBan[0] === '현상 수배 달성') {
+      line = G.pendBan[1] + ' · ' + line; reply = reply || G.pendBan.reply;
+    }
+    bannerSoon('현상 수배 달성', line, reply ? 4200 : 2800);
+    if (reply) G.pendBan.reply = reply;
+    A('rare'); return;
+  }      // 글자는 띄우지 않고 배너로 (같은 자리의 보상 장비 글자와 겹치지 않게)
   var g = Math.max(1, Math.min(5, d.grade || 1)), col = (DS.GRADES[g] || {}).col || '#efe6d0', nm = String(d.name || '') + (d.n > 1 ? ' ×' + d.n : ''), now = performance.now();
   if (G.view.lootFx) { try { G.view.lootFx(x, y, g, { kind: d.kind, id: d.id, i: i }); } catch (e) {} }      // 그래픽팀의 아이콘 튀어오름·빛기둥 (없으면 글자만)
   if (g <= 2) { if (now - dropT < 500) return; dropT = now; G.view.float(x, y, nm, col, { dy: -4, life: 0.9, delay: 0.15, small: true }); return; }      // small: 그래픽팀이 작은 글씨를 지원하면 그때 작아진다
@@ -2817,11 +2845,14 @@ function lcNext() {
   var g = lcInfo(d), leg = (d.grade || 0) >= 5, col = (DS.gearCol && DS.gearCol(d.grade)) || (leg ? '#f0b64a' : '#b181e6');
   var ic = ''; try { ic = DS.iconHtml ? DS.iconHtml('gear', d.id, { size: 56 }) : ''; } catch (x) { ic = ''; }
   var lore = g && (g.lore || (g.def && g.def.lore)) || '', st = g ? String(g.stat || '') : '';
-  var el = document.createElement('div'); el.className = 'lootcall ' + (leg ? 'lg' : 'uq'); el.setAttribute('role', 'status'); el.style.setProperty('--lc', col);
+  var el = document.createElement('div'); el.className = 'lootcall ' + (leg ? 'lg' : 'uq') + (d._letter ? ' letter' : ''); el.setAttribute('role', 'status'); el.style.setProperty('--lc', col);
   el.innerHTML = '<canvas class="lcrays" width="512" height="512" aria-hidden="true"></canvas><div class="lccard"><small class="lctag">' + (leg ? '전설 장비' : '유니크 장비') + (d.sold ? ' · 가방이 가득 차 팔았다' : '') + '</small>' +
     '<span class="lcic">' + ic + '</span><b class="lcnm">' + esc(String((g && g.short) || d.name || '')) + '</b>' +
     (g && g.name && g.short && g.name !== g.short ? '<em class="lcsuf">' + esc(g.name.slice(g.short.length).trim()) + '</em>' : '') +
     (st ? '<span class="lcst">' + esc(st) + '</span>' : '') + (lore ? '<q class="lclore">' + esc(lore) + '</q>' : '') + '<small class="lcok">눌러서 닫기</small></div>';
+  if (d._letter) {
+    el.querySelector('.lcok').insertAdjacentHTML('beforebegin', '<div class="btReply"><small>' + esc(d._letter.line) + '</small>' + esc(d._letter.reply) + '</div>');
+  }
   try { lcRays(el.querySelector('.lcrays'), col); } catch (x2) {}
   host.appendChild(el);
   var cm = calm(), done = false;
@@ -2851,7 +2882,20 @@ function onDrops(e) {
   var sv = G.save, drops = null;
   if (G.scn && e && !e.scn) e.scn = 1;      // 2.1.1: 시나리오 싸움에서는 장비가 떨어지지 않는다 (승리 보상에서 한 번)
   if (DS.rollDrop) { try { drops = DS.rollDrop(sv, e); } catch (x) { drops = null; } }
-  if (drops && drops.length) { G.gain.loot = G.gain.loot || []; var k = 0; drops.forEach(function (d) { if (!d) return; G.gain.loot.push(d); showDrop(d, e.x, e.y, d.kind === 'bounty' ? 0 : k++); }); }
+  if (drops && drops.length) {
+    G.gain.loot = G.gain.loot || [];
+    var k = 0, card = null, before = G.pendBan;
+    drops.forEach(function (d) {
+      if (!d) return;
+      G.gain.loot.push(d); showDrop(d, e.x, e.y, d.kind === 'bounty' ? 0 : k++);
+      if (d._lc && (!card || d.grade > card.grade)) card = d;
+    });
+    // 장비가 뜨는 동안 아래쪽 달성 띠는 보이지 않는다. 같은 처치로 받은 첫 장비에 답장을 끼운다.
+    if (card && G.pendBan && G.pendBan !== before && G.pendBan.reply) {
+      card._letter = { line: G.pendBan[1], reply: G.pendBan.reply };
+      G.pendBan = null;
+    }
+  }
 }
 // 지역 배경음: 그래픽팀의 지역 곡 고르기가 있으면 그것으로
 function zoneBgm(z) {
@@ -3226,6 +3270,7 @@ function loop1(now) {
 }
 // 게임 화면 켜기
 DS.startGame = function () {
+  G.hunt = null;      // 다른 저장의 같은 번호를 따라가지 않는다
   setTimeout(function () { if (DS.wakeSync) DS.wakeSync(); }, 0);      // 2.1.2: 화면 켜 두기
   G.ulwArm = !!(DS.ultNeedReveal && G.save && DS.ultNeedReveal(G.save));      // r38: 불러온 저장이 깨어남을 기다린다 (1.3.0 에서 고르지 않은 채 시나리오 3을 넘긴 저장 등)
   var sv = G.save;
@@ -3255,8 +3300,9 @@ DS.startGame = function () {
       G.sim.hunt = !G.sim.hunt; G.save.opt.hunt = G.sim.hunt; A('tap'); renderSys(); if (!G.sim.hunt && !G.sim.combat) setTimeout(flushPromos, 300);      // 미뤄 둔 승급 창
       if (G.sim.hunt) G.sim.cmds().forEach(function (c) { c.auto = true; G.save.chars[c.ch].manual = false; });
       if (!G.sim.hunt) wideBattle = false;
+      if (G.hunt) updateQuest();
       syncWide();
-      setInfo(G.sim.hunt ? '자동 켜짐' : '자동 꺼짐',1200);
+      setInfo(G.sim.hunt ? (G.sim.warrant ? DS.warrantSay(G.sim, G.save) : '자동 켜짐') : '자동 꺼짐', G.sim.warrant ? 2700 : 1200);
     });
     // 판에 없는 HUD 칸은 여기서 덧붙인다: 버프·상태 칩, 보스 시전 막대와 한마디, 용병 태세 버튼
     $('#info').insertBefore(h('<span id="infoFx"></span>'), $('#info .tick'));

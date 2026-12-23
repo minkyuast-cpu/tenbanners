@@ -345,6 +345,28 @@ var BOUNTY = {
            '월세 밀린', '야근하는', '교대 안 온', '약관 안 읽은', '통행료 떼먹은', '읽고 답 없는', '버섯 먹고 커진', '달빛 대신 벌하는']
 };
 // 소문꾼이 하는 현상금 이야기 (DS.bountyList 가 있을 때만)
+// 수배를 붙인 사람의 사연과 일이 끝난 날의 답장. 같은 별명이라도 의뢰를 구분한다.
+DS.warrantNote = function (k, t, n) {
+  if (k === 'elite') return t === 'harpy' ?
+    ['우체부 “우두머리가 답장만 골라 채 가요.”','우체부 “열일곱 통이 다 청혼이에요. 한 집에!”'] :
+    ['화공 “저 우두머리가 제 얼굴을 그려서 방을 붙였어요.”','화공 “제 몸값이 더 비싸던데요?”'];
+  if (t === 'wolf') return ['양치기 “늑대 ' + n + '마리랑 우리 개가 밤새 합창을 해요.”','양치기 “이젠 양이 짖어요. 개는 잘 자고요.”'];
+  if (t === 'slime') return ['빨래꾼 “슬라임 ' + n + '마리가 흰 셔츠를 한 벌씩 입고 달아났어요.”','빨래꾼 “단추 하나까지 말끔하네요. 비누를 뭘 썼지?”'];
+  return ['빵집 “길에 ' + n + '마리나 있다고요? 딸이 첫 배달을 갔는데!”','빵집 “딸이 먼저 왔어요. 댁들 몫도 구워 놨대요.”'];
+};
+DS.warrantSay = function (sim, sv) {
+  var u = sim.byId[sim.leader], c = u && sv.chars[u.ch], el = sim.warrant.k === 'elite';
+  if (!sim.hunt) return el ? '금테가 우두머리야.' : '금테를 찾아봐.';
+  var voice = {
+    arc: el ? '깃털 하나면 돼.' : '저 발끝을 겨눠.',
+    cav: '내 말도 코가 좋거든.',
+    mar: '악! 물길은 제 겁니다!',
+    fly: '내 그림자를 따라와.',
+    mon: '발자국은 기다려 줘요.',
+    mag: '쉿. 풀이 일어섰어.'
+  };
+  return voice[c && c.cls] || (el ? '앞줄은 내게 맡겨.' : '발자국 밟지 마.');
+};
 function bountyTalk(save) {
   if (!DS.bountyList) return null;
   var l = DS.bountyList(save) || [], b = l.filter(function (x) { return x && !x.done && x.title; })[0];

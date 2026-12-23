@@ -62,6 +62,7 @@ function paint(c, z, S, big) {
     x = Math.max(r + 2, Math.min(c.width - r - 3, x)); y = Math.max(r + 2, Math.min(c.height - r - 3, y));
     dot(g, x, y, r + ((Date.now() / 330 | 0) % 2 ? 1 : 0), COL.gold); g.fillStyle = '#fffbe0'; g.fillRect(x - (big ? 1 : 0), y - (big ? 1 : 0), big ? 3 : 1, big ? 3 : 1);
   }
+  if (sim && sim.warrant) DS.warrantMini(g, sim, S, big);
   // 장소
   for (i = 0; i < z.pois.length; i++) {
     p = z.pois[i]; if (!p || p.mini === false || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
