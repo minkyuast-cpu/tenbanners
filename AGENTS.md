@@ -81,6 +81,7 @@
 | 돌아올 길 | `src/lamps.js` (5.34.1). 긴 던전의 초소와 습격은 실제 무리로 세고 지난 선택에 따라 등불과 말풍선이 달라진다. 한 번 전진은 선두가 `noticeRange` 에 닿을 때까지 기존 이동을 쓴다. 전체 자동이나 저장을 바꾸지 않는다 (`tools/h_lamps.js` · `tools/t_lamps.js`). |
 | 긴 던전 | 5.34.0 (주인 결정). 시나리오의 싸움터는 세로 `DS.SCN_LONG.h`(36)칸이다 (`src/world.js` buildMap · DS.scnH · DS.scnPosts). 예전 그림의 가운데 줄을 Y() 로 늘리고, 초소 무리는 다섯(g0 ~ g4, 1 · 2번은 셋), 탁 트인 곳은 가로막는 줄 둘. 갱도의 굴(`s.pit`)과 마지막 싸움(`s.boss === 'herald'`)은 20칸 그대로. 싸움터의 줄 번호를 숫자로 박지 말고 `DS.buildScenario` 가 주는 `h` · `start` · `posts` 를 읽는다. 길이나 초소 수를 바꾸면 봇으로 다시 잰다 (`BOTSCNH=20` 이 예전) (`tools/t_long.js`) |
 | 첫걸음 | 5.37.0 (주인 결정). 맹주의 이름을 쓰지 않는다. 새로 시작에서 병과를 고르면 `DS.wiStart(save, cls)`(`src/wi.js`)가 그 병과의 위인 가운데 한 사람을 맹주로 만든다 (이름 · 성별 · 필살기 · 도감이 그 위인을 따른다 · 각성 전 × `DS.WI_P.raw`). 장면은 `src/startdraw.js` `DS.startDraw`, 곡은 `src/audio.js` 의 `firstday` (우리가 지은 가락 · 다른 노래의 가락을 옮기지 않는다). 시험은 `DS.wiStartForce` 로 맹주를 정하고 `DS.startDrawOff` 로 장면을 건너뛴다 (`tools/lib.js` L.newGame 의 `hero`). 이름 칸을 되살리지 않는다 |
+| 불씨를 던져라 | 5.37.1. `src/crosswind.js`의 `DS.windPlan`이 직접 겨눈 적을 포함할 수 있는 칸을 찾는다. `game.js`에서 미리 보고 `engine.js`에서 명령을 쓸 때 다시 찾는다. 땅을 두 번 누른 명령에는 표적 번호를 넣지 않는다. 필살기는 궁병의 조준이 먼저다. 자동 전투와 결투는 그대로 둔다. `tools/h_crosswind.js`, `tools/t_crosswind.js`로 검사한다. |
 | 병과 편성 | 5.33.1. 편성 · 인물 · 장비에서는 병과명만 표시한다. 출전이 꽉 차면 부대의 「교체」에서 `DS.trioOfParty(s, ids)`로 두 자리를 미리 보고 고른 뒤에만 `DS.sortieSet`으로 바꾼다. 확인은 `tools/h_lineup.js`, `tools/t_lineup.js`. |
 | 비킨 뒤의 첫 공격 | 5.33.1. `DS.sidePlan`은 걸음, 비용, 공격이 닿는 적 수, 조준과 장비 순으로 견준다. 직접 비킨 뒤 사거리가 맞을 때만 첫 평타의 표적을 잇는다. 확인은 `tools/h_sidestep.js`, `tools/t_sidestep2.js`. |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
@@ -124,7 +125,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 167개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 168개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

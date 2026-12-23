@@ -1557,6 +1557,14 @@ P.runOrder = function (u) {
         if (u.gauge < c) { this.wait(u); return true; }
         this.cast(u, o.id, { x: o.x, y: o.y }); u.order = null; return true;
       }
+      // 손으로 찍은 적만 발동 직전 한 번 더 찾는다. 재사용을 기다리다 놓친 적을 쫓아 뛰어들지 않는다.
+      if (o.wind) {
+        var mark = this.byId[o.wind], shot = DS.windPlan(this, u, S, mark);
+        if (shot) { o.x = shot.x; o.y = shot.y; o.approach = false; }
+        else if (!o.approach || !mark || mark.dead || mark.gone || mark.veil || dist(u, o) <= S.rng[1]) {
+          u.order = null; this.say(u, '표적을 놓쳤다'); return false;
+        }
+      }
       v = o.tid ? this.byId[o.tid] : { x: o.x, y: o.y };
       if (!v || v.dead) { u.order = null; return false; }
       if (o.tid && v.side === 'enemy') this.rouseNear(u, v);

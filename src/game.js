@@ -1174,7 +1174,8 @@ function startAim(id, who) {      // r36: who = 쓰는 이 (맹주의 필살기�
   if (S.tg === 'ally') $('#chips').classList.add('pick');      // 초상을 눌러도 된다는 표시
   G.view.aim = { range: rangeTiles(me, S), area: [] };
   var b = $(S.give ? '#acts .act[data-it="' + id + '"]' : S.item ? '#acts .act[data-it="' + id.slice(2) + '"]' : '#acts .act[data-sk="' + id + '"]'); if (b) b.classList.add('on');
-  setInfo(S.name + ': ' + (S.give ? (S.cmdOnly ? '사용할 가문을 누른다' : '사용할 아군을 누른다') + ', 한 번 더 누르면 자신' :
+  if (DS.windSkill(me, S)) setInfo('두 번 터치 · 끌어 쏘기');
+  else setInfo(S.name + ': ' + (S.give ? (S.cmdOnly ? '사용할 가문을 누른다' : '사용할 아군을 누른다') + ', 한 번 더 누르면 자신' :
     ({ enemy: '적을 누른다', ally: '아군이나 위쪽 초상을 누른다', tile: '칸을 누르고, 한 번 더 눌러 사용', dir: '방향을 누른다' }[S.tg] || '')));
   A('tap');
 }
@@ -1203,6 +1204,105 @@ function aimAt(me, id, S, v) {
   if (S.give) { giveItem(me, S.give, v); return; }
   order(me, { t: 'skill', id: id, tid: v.id }); A('ok');
 }
+// 적을 짚으면 그 적이 들어가는 자리를, 빈 땅을 짚으면 바로 그 칸을 보여 준다.
+// 한 칸 안팎을 보정하는 tapUnit은 쓰지 않는다. 작은 화면에서도 둘 사이의 땅을 겨눌 수 있어야 한다.
+function windPoint(t) {
+  var a = G.aim, s = G.sim, v = s.at(t.x, t.y);
+  a.pt = t; a.lock = v && v.side === 'enemy' && !v.dead && !v.veil && !v.gone ? v.id : null;
+  // 처음부터 멀리 있는 적을 두 번 짚으면 원래처럼 그 자리까지만 다가간다.
+  a.walk = !!(a.lock && !a.drag && !DS.windPlan(s, s.byId[G.sel], SK[a.id], v) && DS.fpTile(t.x, t.y, s.byId[G.sel]) > SK[a.id].rng[1]);
+}
+function windPreview() {
+  var a = G.aim, s = G.sim, q = G.view.aim, u = s.byId[G.sel], S = SK[a.id];
+  if (!q || !DS.windSkill(u, S)) return null;
+  q.range = rangeTiles(u, S);
+  var shot = a.pt && (a.lock ? DS.windPlan(s, u, S, s.byId[a.lock]) : DS.windGround(s, u, S, a.pt));
+  // 끌어 놓는 사이 적과 카메라가 한 칸 지나갈 수 있다. 원래라면 못 쏘는 칸에서만
+  // 그 범위 안의 바로 옆 적을 잡는다. 적을 바꿔 쏘거나 다가가지는 않는다.
+  if (a.drag && !a.lock && shot && (shot.far || shot.near)) {
+    for (var i = 0; i < shot.ids.length; i++) {
+      var foe = s.byId[shot.ids[i]];
+      if (DS.fpTile(a.pt.x, a.pt.y, foe) > 1) continue;
+      var edge = DS.windPlan(s, u, S, foe);
+      if (edge) { a.lock = edge.mark; shot = edge; break; }
+    }
+  }
+  if (!shot && a.walk) {
+    var v = s.byId[a.lock];
+    if (v && !v.dead && !v.gone && !v.veil) {
+      var walk = DS.windGround(s, u, S, a.pt);
+      if (walk.far) { shot = walk; shot.mark = a.lock; }
+    }
+  }
+  q.wind = shot; q.area = shot ? shot.tiles : [];
+  var n = shot && shot.ids.length, label = shot ? (a.lock ? '추적 ' : '고정 ') + n + '명' : '';
+  if (!shot) label = a.lock && a.pt ? '표적이 닿지 않아요' : '전장에 끌어 놓기';
+  else if (shot.near) label = '너무 가까워요';
+  else if (shot.far) label = a.drag ? '사거리 밖' : '이동 후 사용';
+  else if (a.drag && !n) label = '적이 있는 곳으로';
+  else label += a.drag ? ' · 놓기' : ' · 한 번 더';
+  setInfo(label);
+  return shot;
+}
+function windFire(drag) {
+  var a = G.aim, u = G.sim.byId[G.sel], shot = windPreview();
+  cancelAim();
+  if (!shot || shot.near || (drag && (shot.far || !shot.ids.length))) {
+    setInfo(shot && shot.near ? '너무 가까워요' : drag ? '조준 취소' : '표적을 놓쳤어요', 1400); A('cancel'); return;
+  }
+  var o = { t:'skill', id:a.id, x:shot.x, y:shot.y };
+  if (shot.mark) { o.wind = shot.mark; if (shot.far) o.approach = true; }
+  order(u, o); A('ok');
+}
+// 기술에서 전장으로 곧장 끌 때만 한 동작으로 쏜다. 가로 밀기, 길게 읽기, 짧게 누르기는 그대로.
+function bindWind(b, id, S, me, stopRead) {
+  if (!DS.windSkill(me, S)) return;
+  var start, skip = false;
+  b.style.touchAction = 'pan-x';
+  b.setAttribute('aria-label', b.getAttribute('aria-label') + '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.');
+  b.addEventListener('click', function (e) {
+    if (skip && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); skip = false; }
+  }, true);
+  b.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || e.button !== 0) return;
+    skip = false;
+    if (G.aim || G.hold || G.ending || me.dead || me.mp < DS.skMp(S) || me.cd[id] > 0 || me.casting || me.rsv === id) return;
+    start = { pointer:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp };
+    b.setPointerCapture(e.pointerId);
+  });
+  function ready() { return !G.hold && !G.ending && G.sim.byId[G.sel] === me && !me.dead && me.mp >= DS.skMp(S) && !(me.cd[id] > 0) && !me.casting; }
+  function over(e) { return document.elementFromPoint(e.clientX, e.clientY) === G.view.cv; }
+  // 손이 멈추면 표적이 움직여도 따라간다. 손가락의 작은 떨림은 새 조준이 아니다.
+  function point(e) {
+    var a = start.aim, t = G.view.tileAt(e.clientX, e.clientY);
+    if (a.pt && Math.abs(a.drag.x-e.clientX) < 4 && Math.abs(a.drag.y-e.clientY) < 4) return;
+    a.drag = { x:e.clientX, y:e.clientY };
+    if (over(e) && G.sim.inb(t.x, t.y)) windPoint(t);
+    else { a.pt = null; a.lock = null; }
+  }
+  b.addEventListener('pointermove', function (e) {
+    if (!start || e.pointerId !== start.pointer) return;
+    if (!start.aim) {
+      var dy = start.y - e.clientY;
+      if (e.timeStamp - start.time >= 480 || Math.abs(e.clientX - start.x) > Math.max(16, dy * 2)) { start = null; return; }
+      if (dy < 14) return;
+      if (!ready() || G.aim) { start = null; return; }
+      skip = true; stopRead(); DS.Audio.unlock(); startAim(id); start.aim = G.aim;
+    }
+    if (G.aim !== start.aim) return;
+    point(e); windPreview();
+  });
+  function end(e) {
+    if (!start || e.pointerId !== start.pointer) return;
+    var a = start.aim;
+    if (a && a === G.aim && e.type === 'pointerup') point(e);
+    start = null;
+    if (!a || a !== G.aim) return;
+    if (e.type !== 'pointerup' || !ready() || !over(e)) { cancelAim(); return; }
+    windFire(true);
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function (k) { b.addEventListener(k, end); });
+}
 function aimTap(t, u) {
   var me = G.sim.byId[(G.aim && G.aim.who) || G.sel], id = G.aim.id, S = aimDef(id);
   if (S.tg === 'enemy' || S.tg === 'ally') {
@@ -1215,6 +1315,13 @@ function aimTap(t, u) {
     return;
   }
   if (S.tg === 'dir') { if (t.x !== me.x || t.y !== me.y) { order(me, { t: 'skill', id: id, x: t.x, y: t.y }); A('ok'); } cancelAim(); return; }
+  if (DS.windSkill(me, S)) {
+    var a = G.aim, here = G.sim.at(t.x, t.y);
+    if (a.drag) return;
+    if (!G.sim.inb(t.x, t.y)) { cancelAim(); return; }
+    if (a.pt && ((a.pt.x === t.x && a.pt.y === t.y) || (a.lock && here && a.lock === here.id))) { windFire(false); return; }
+    windPoint(t); windPreview(); A('tap'); return;
+  }
   // 칸 지정: 두 번 눌러 확정
   if (G.aim.pt && G.aim.pt.x === t.x && G.aim.pt.y === t.y) { order(me, { t: 'skill', id: id, x: t.x, y: t.y }); A('ok'); cancelAim(); return; }
   if (!G.sim.inb(t.x, t.y)) { cancelAim(); return; }
@@ -1625,8 +1732,9 @@ function renderActs() {
         startAim(id);
       });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast(S.name + ': ' + S.desc, 3500); }, 480); });
+      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast(S.name + ': ' + S.desc + (DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
+      bindWind(b, id, S, me, function () { clearTimeout(lp); });
       row.appendChild(b);
       G.actEls.push({ b: b, S: S, id: id, p: -1 });
     });
@@ -1709,11 +1817,12 @@ function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까
 // ───────── 2.2.3 기술 예약 ─────────
 // 자동 전투 중(고른 사람이 자동) 지금 못 쓰는 기술(마나 · 틱 · 재사용 · 닿는 대상 · 시전 중)을 누르면 예약 — 엔진(DS.Sim.rsvTry)이 쓸 수 있게 되는 대로 무엇보다 먼저 쓴다.
 //   지금 쓸 수 있으면 예전 그대로(겨누기 · 바로 쓰기). 다시 누르면 취소. 영영 못 쓰면(봉인 · 마나 값이 최대 마나를 넘음) 짧은 토스트만. 돌려주는 것: 처리했는가
+function manualUlt(sim, u, S) { return DS.bowPlan(sim, u, S) || DS.windUlt(sim, u, S); }
 function rsvNow(u, id) {      // 지금 바로 쓸 수 있는가 (예전 흐름으로 넘긴다)
   var sim = G.sim, S = SK[id]; if (!sim || !S || !u || u.dead) return false;
   if (u.casting || (u.mp || 0) < DS.skMp(S) || u.cd[id] > 0 || u.gauge < sim.skCost(u, S)) return false;
   if (S.ult && !((u.uc || 0) >= 100)) return false;
-  var bow = S.ult && DS.bowPlan(sim, u, S);
+  var bow = S.ult && manualUlt(sim, u, S);
   return bow ? !!bow.target : !!sim.rsvTarget(u, S, sim.foes(u));
 }
 function rsvTap(u, id, b) {
@@ -1734,7 +1843,7 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
   if (!S) { deny(b, '5단부터', (i.born ? SK[i.born].name + ': ' : '') + i.lock); return false; }
   if (u.auto && rsvTap(u, i.id, b)) return false;      // 2.2.3: 덜 찼거나 대상이 없으면 예약 (자동 전투 중)
   if (!((u.uc || 0) >= 100)) { deny(b, '충전 ' + Math.floor(u.uc || 0) + '%', S.name + ': 필살 게이지가 아직 덜 찼다. 싸우는 동안 찬다'); return false; }
-  var bow = DS.bowPlan(G.sim, u, S);
+  var bow = manualUlt(G.sim, u, S);
   if (bow && !bow.target) { deny(b, bow.label, bow.hint); return false; }
   var t = bow ? bow.target : ultTarget(u, S); if (!t) { deny(b, '대상 없음', S.name + ': 쓸 상대가 없다'); return false; }
   cancelAim(); var o = { t: 'skill', id: i.id }; for (var k in t) o[k] = t[k]; order(u, o); A('ok');
@@ -1772,7 +1881,7 @@ function updateUlt(e, me) {
     var name = kind ? DS.rideBook[kind].name : '';
     if (e.rideLabel !== name) { e.rideLabel = name; label.textContent = name || e.baseLabel; }
   }
-  var bow = full && !me.rsvU && !(me.order && me.order.t === 'skill') && DS.bowPlan(G.sim, me, e.S);
+  var bow = full && !me.rsvU && !(me.order && me.order.t === 'skill') && manualUlt(G.sim, me, e.S);
   if (bow || e.bowLabel) {
     var tag = e.b.querySelector('.ulab'), next = bow ? bow.label : '';
     if (e.baseLabel == null) { e.baseLabel = tag.textContent; e.baseAria = e.b.getAttribute('aria-label'); }
@@ -1904,6 +2013,7 @@ function mercDots() {
 }
 function updateHud(now) {
   var sim = G.sim, sv = G.save, id, c, u, i, dz = sim.dz && sim.dz.ally;
+  if (G.aim && G.aim.pt && DS.windSkill(sim.byId[G.sel], SK[G.aim.id])) windPreview();
   if (now - (G.twT || 0) > 700) { G.twT = now; townSync(); }
   if (now - (G.bhT || 0) > 250) { G.bhT = now; battleHud(); }      // 3.1.0: 남은 적 수 · 위험할 때 화면 가장자리      // 3.1.0: 마을 아래 판의 알림 딱지 (모집권을 쓰고 나오면 숫자가 준다)
   for (id in G.chipEls) {
