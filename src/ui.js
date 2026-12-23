@@ -1578,7 +1578,7 @@ DS.pitRunResult = function (run, cb) {
     html += '<h5>전리품 <em>' + drops.length + '점</em></h5>';
     if (DS.lootUI && DS.lootUI.list) html += '<div class="drops"><ul class="loot">' + DS.lootUI.list(drops) + '</ul></div>';
     else html += '<ul class="loot drops">' + drops.map(function (d) { var t = (d && (d.name || d.id)) || ''; return t ? '<li><b>' + esc(t) + '</b>' + (d.n > 1 ? ' ×' + d.n : '') + '</li>' : ''; }).join('') + '</ul>';
-    var nUp = upgradable(); if (nUp) html += '<button class="btn wide upg" data-upg="1">▲ 자동 장착 <small>가문 ' + nUp + '개</small></button>';
+    html += DS.outfitHtml(sv);
   }
   var sn = snap && /^p/.test(snap.key) ? snap : null, xb = xpBoard(sv, sn, { joins: [] }, {});
   html = html.replace('<!--xb-->', xb.html ? '<h5 class="xbh">경험치 <small>누르면 바로 끝</small></h5>' + xb.html : '');
@@ -1590,28 +1590,12 @@ DS.pitRunResult = function (run, cb) {
   setTimeout(function () { $$('[data-cu]', o).forEach(function (el, i) { setTimeout(function () { U.countUp(el, +el.dataset.cu, 650, el.dataset.pre || ''); }, i * 120); }); }, U.calm && U.calm() ? 0 : 420);
   if (run.rec && !(U.calm && U.calm())) A2('rare', 'star');
   o.addEventListener('click', function (e) {
-    var ub = e.target.closest('[data-upg]'); if (!ub) return;
-    var sv2 = G.save, names = [];
-    var eqAll = function () { sv2.party.forEach(function (id) { var c = sv2.chars[id]; if (c && DS.autoEquip(sv2, c)) names.push(DS.charName(c)); }); };
-    if (DS.gbWithout) DS.gbWithout(sv2, eqAll); else eqAll();
-    DS.refreshUnits(); U.persist(); A(names.length ? 'ok' : 'cancel');
-    ub.outerHTML = '<p class="upg done">' + (names.length ? '<b>장비 교체</b>' + pills(names) + '<small>쓰던 것은 가방으로</small>' : '바꿀 장비 없음') + '</p>';
+    DS.outfitClick(e, sv);
   });
   o.onclose = function () { if (cb) cb(); };
   return o;
 };
 // ───────── 결과·승급 ─────────
-// 출전 지휘관 가운데 가방의 장비로 더 좋아질 수 있는 사람 수 (DS.autoEquip 과 같은 셈)
-function upgradable() { var s = G.save; return DS.gbWithout ? DS.gbWithout(s, upgradable0) : upgradable0(); }      // 2.6.1: 죽음으로 막 돌아온 장비는 그 가문의 새 가주에게 먼저 묻는다 — 여기서는 세지 않는다 (handover.js DS.gbWithout)
-function upgradable0() {
-  var s = G.save, n = 0;
-  s.party.forEach(function (id) {
-    var ch = s.chars[id]; if (!ch) return;
-    var up = ['w', 'a'].some(function (sl) { var cur = DS.gearScore(DS.gear(ch[sl]), ch); for (var gid in s.gear) { var g = DS.gear(gid); if (g && g.slot === sl && s.gear[gid] > 0 && DS.canEquip(ch, gid) && DS.gearScore(g, ch) > cur) return true; } return false; });      // 2.6.0: 그 사람의 병과로 잰다 (맞지 않는 장비의 −50% 가 든다 — 자동 장착과 같은 셈)
-    if (up) n++;
-  });
-  return n;
-}
 function nextLine() {      // 결과 창 맨 아래 한 줄: 이제 무엇을 하면 되나
   var sv = G.save, n = DS.journeyGoal(sv);
   if (!n) return LORE().after ? lt(LORE().after) : '모든 시나리오 완료 (남은 곳: 바닥 없는 갱도)';
@@ -1765,8 +1749,7 @@ DS.showResult = function (s, out, cb) {
       var t = typeof d === 'string' ? d : (d && (d.name || d.id)) || '', col = d && d.grade && DS.GRADES[d.grade] ? DS.GRADES[d.grade].col : '';
       return t ? '<li' + (d && d.grade >= 4 ? ' class="hl"' : '') + '><b' + (col ? ' style="color:' + col + '"' : '') + '>' + esc(t) + '</b>' + (d && d.n > 1 ? ' ×' + d.n : '') + '</li>' : '';
     }).join('') + '</ul>';
-    var nUp = upgradable();      // 가방에 출전 지휘관이 입던 것보다 좋은 장비가 생겼으면 여기서 바로 (가방 → 입히기 → 고르기를 건너뛴다)
-    if (nUp) html += '<button class="btn wide upg" data-upg="1">▲ 자동 장착 <small>가문 ' + nUp + '개</small></button>';
+    html += DS.outfitHtml(sv);
   }
   // 2.2.2 경험치 판: 맹주 가문의 가주는 위 가운데, 싸운 다른 가주는 아래 3×3, 어른 가문원은 작은 줄 — 막대가 판 전 자리에서 차오르고, 가득 차면 돌아 레벨업 (xbRun)
   var xb = xpBoard(sv, sn, out, deadCh), anyUp = xb.up, lvHint = '';
@@ -1833,12 +1816,7 @@ DS.showResult = function (s, out, cb) {
   setTimeout(function () { $$('[data-cu]', o).forEach(function (el, i) { setTimeout(function () { U.countUp(el, +el.dataset.cu, 650, el.dataset.pre || ''); }, i * 120); }); }, U.calm && U.calm() ? 0 : 420);
   if (!(U.calm && U.calm())) $$('.rstars .st:not(.off)', o).forEach(function (el, i) { setTimeout(function () { A('star'); }, 160 + i * 140); });
   o.addEventListener('click', function (e) {
-    var ub = e.target.closest('[data-upg]'); if (!ub) return;
-    var sv2 = G.save, names = [];
-    var eqAll = function () { sv2.party.forEach(function (id) { var c = sv2.chars[id]; if (c && DS.autoEquip(sv2, c)) names.push(DS.charName(c)); }); };
-    if (DS.gbWithout) DS.gbWithout(sv2, eqAll); else eqAll();      // 2.6.1: 떠난 가주의 장비는 뒤를 이을 사람 몫으로 남겨 둔다
-    DS.refreshUnits(); U.persist(); A(names.length ? 'ok' : 'cancel');
-    ub.outerHTML = '<p class="upg done">' + (names.length ? '<b>장비 교체</b>' + pills(names) + '<small>쓰던 것은 가방으로</small>' : '바꿀 장비 없음') + '</p>';
+    DS.outfitClick(e, sv);
   });
   o.onclose = function () {
     var done = function () { if (cb) cb(); };

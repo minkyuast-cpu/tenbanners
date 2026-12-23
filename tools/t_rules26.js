@@ -399,10 +399,20 @@ module.exports = async (page, shot, L) => {
   // 이 검사는 단추의 셈을 보는 것이므로 주운 것이 없으면 약초 한 점을 주운 것으로 해 둔다.
   await ev(() => { var G = DS.G, id = Object.keys(DS.ITEMS)[0]; if (G.gain && G.gain.loot && !G.gain.loot.length) G.gain.loot.push({ kind: 'item', id: id, n: 1, grade: 1, name: DS.ITEMS[id].name }); G.sim.win(); });
   c = await waitFor(() => { var b = document.querySelector('.ov [data-upg]'); return b ? b.textContent.replace(/\s+/g, ' ') : ''; }, null, 15000);
-  const nUp = await ev(() => { var s = DS.G.save, n = function () { return s.party.filter(function (id) { var ch = s.chars[id]; return ch && ['w', 'a'].some(function (sl) { var cur = DS.gearScore(DS.gear(ch[sl]), ch); return Object.keys(s.gear).some(function (gid) { var g = DS.gear(gid); return g && g.slot === sl && s.gear[gid] > 0 && DS.canEquip(ch, gid) && DS.gearScore(g, ch) > cur; }); }); }).length; }; return { held: DS.gbWithout(s, n), all: n(), heldN: Object.keys(DS.gbHeld(s)).length }; });
-  A(/자동 장착/.test(c) && c.indexOf('가문 ' + nUp.held + '개') >= 0, 'result screen: 「' + c + '」 — counted without the returned pieces (' + nUp.held + ' houses with the hold, ' + nUp.all + ' if the heir\'s gear were up for grabs; ' + nUp.heldN + ' pieces held)');
+  // 한 점을 여럿이 쓸 수 있어도 미리 본 인원은 실제 교체 인원과 같아야 한다.
+  const beforeUp = await ev(() => {
+    const s = DS.G.save, g = window.__g, held = DS.gbHeld(s);
+    return { held: held[g.aw] === 1 && held[g.aa] === 1, pack: s.party.map(i => [i, s.chars[i].w, s.chars[i].a]) };
+  });
+  const shownN = Number((c.match(/자동 장착 · (\d+)명/) || [])[1]);
+  A(shownN > 0 && beforeUp.held, 'two pieces held for the heir, preview for ' + shownN + ' people: ' + c);
   await shot('r4_result_upg');
   await ev(() => document.querySelector('.ov [data-upg]').click()); await sleep(400);
+  const wornN = await ev(rows => {
+    const s = DS.G.save;
+    return rows.filter(([i,w,a]) => s.chars[i].w !== w || s.chars[i].a !== a).length;
+  }, beforeUp.pack);
+  A(wornN === shownN, 'exactly the previewed number changed equipment: ' + wornN);
   c = await ev(() => { var s = DS.G.save, g = window.__g, h = s.chars[s.hero], worn = DS.charList(s).filter(function (ch) { return ch.w === g.aw || ch.a === g.aa; }).length; return { hw: h.w, ba: s.chars[g.B].a, ba0: g.ba, bw: s.gear[g.aw] || 0, baa: s.gear[g.aa] || 0, worn: worn, done: (document.querySelector('.ov .upg.done') || {}).textContent || '' }; });
   A(c.hw !== (await ev(() => window.__g.aw)) && /장비 교체/.test(c.done) && c.bw === 1 && c.baa === 1 && c.worn === 0, '「장비 교체」 dressed the others and left the dead 가주\'s +6 weapon and armour in the bag for the heir (맹주 took ' + (c.hw || 'nothing') + '): ' + c.done.replace(/\s+/g, ' '));
   // 결과 창을 닫으면: 이별 → 추도 → 막사의 같은 병과가 잇는다 → 「장비가 없다」가 그 장비를 후계에게 먼저 내민다
