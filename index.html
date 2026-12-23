@@ -9675,6 +9675,27 @@ html body #app#app .wishboard .wishnew { margin-bottom:15px; border-color:#4f999
 /* ── 5.29.0 위인만 온다: 도감의 「각성하면 능력 +n%」 한 줄 ── */
 .wisk.aw .wiawg { margin: 2px 0 0; color: #ffd77a; font-size: 12px; }
 .wisk.aw .wiawg b { margin-right: 4px; color: var(--ember); }
+
+/* ── 5.31.0 열 번 모집 (ui.js pull10 · wi_ui.js DS.wiTenShow): 단추 둘이 나란히, 결과는 열 줄 한 장 ── */
+.gacha .gbtn.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gacha .gbtn.two .btn small .cur { display: inline-flex; vertical-align: middle; }
+.tenov .result.ten { width: min(440px, 100%); }
+.tenov .tensum { margin: 2px 0 8px; min-height: 1.4em; font-size: 13px; }
+.tenlist { display: grid; gap: 4px; align-self: stretch; width: 100%; max-height: min(60vh, 520px); overflow-y: auto; padding: 2px; box-sizing: border-box; }
+html body #app#app .tenlist .tenrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 1px 8px; border: 1px solid rgba(255, 111, 97, .4); border-radius: 8px; background: rgba(40, 24, 18, .55); color: inherit; font: inherit; text-align: left; cursor: pointer; animation: tenIn .32s ease-out both; animation-delay: calc(var(--i) * 70ms); }
+.tenrow .tenpor { display: grid; place-items: center; width: 44px; height: 40px; overflow: hidden; }
+.tenrow .tentx { display: grid; min-width: 0; }
+.tenrow .tentx b { color: #ff9a8a; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tenrow .tentx small { color: var(--dim); font-size: 11px; }
+.tenrow .tentag { font-style: normal; font-size: 12px; color: var(--bone); white-space: nowrap; }
+.tenrow .tentag u { margin-right: 5px; padding: 1px 5px; border-radius: 8px; background: #ff6f61; color: #1a0f0a; font-weight: 700; font-size: 10px; text-decoration: none; }
+html body #app#app .tenlist .tenrow.k-up { border-color: #ffd77a; box-shadow: 0 0 8px rgba(255, 215, 122, .4); }
+.tenrow.k-up .tentag { color: #ffd77a; font-weight: 700; }
+html body #app#app .tenlist .tenrow.wish { border-color: #ff6f61; box-shadow: 0 0 8px rgba(255, 111, 97, .45); }
+.tenrow.k-dup { opacity: .8; }
+@keyframes tenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html body #app#app .tenlist .tenrow { animation: none; } }
+html body #app#app .tenov .result.ten h2 { font-size: 26px; letter-spacing: .04em; margin-bottom: 2px; }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -10872,10 +10893,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.30.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.30.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.31.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.31.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.31.0', date: '2026-12-23', tag: '새로', title: '열 사람이 왔다',
+    lead: '영웅관에서 열 번을 한 번에 부릅니다. 가장 반가운 한 사람의 장면이 먼저 나오고, 열 사람이 한 장에 모입니다.',
+    items: [
+      ['새로', '영웅관에 「열 번 모집」 단추가 생겼습니다. 위인 모집권, 영웅 모집권, 골드 차례로 씁니다. 새 판은 처음 받은 위인 모집권 열 장으로 바로 열 사람을 부를 수 있습니다.'],
+      ['새로', '찜한 위인, 각성한 위인, 처음 만난 위인 차례로 가장 반가운 한 사람의 장면이 나옵니다. 그 뒤에 열 사람이 누구이고 어디로 갔는지 한 장에 보입니다. 이름을 누르면 도감이 열립니다.'],
+      ['안내', '값은 한 번씩 열 번 부를 때와 똑같습니다. 덤도 에누리도 없습니다. 빈 가문이 찰수록 값이 오르기 때문에 단추에는 가장 많이 들 때의 값을 적습니다.'],
+      ['안내', '막사가 차거나 골드가 떨어지면 올 수 있는 사람까지만 오고, 온 사람의 값만 냅니다.']
+    ] },
   { ver: '5.30.1', date: '2026-12-23', tag: '새로', title: '화살이 닿는 자리',
     lead: '주몽은 한 줄을, 화살 폭우는 적 사이 빈터를 봅니다. 궁병의 필살기가 차면 맞을 적의 발밑에 금빛 표시가 뜹니다.',
     items: [
@@ -46097,6 +46126,27 @@ DS.houseOpenShow = houseOpenShow;
 function tkNext(s) { for (var i = 1; i <= DS.SCENARIOS.length; i++) { var sc = DS.scn(i); if (sc && !(s.cleared && s.cleared[i]) && DS.scnTickets && DS.scnTickets(sc) > 0) return i; } return 0; }
 function wiTkPool(s) { return DS.wiPool ? DS.wiPool(s).filter(function (r) { return !(r.L && r.L.who && r.L.who.wa); }) : []; }      // 2.21.0 위인 모집권: 새로 오거나 각성할 위인만 (이미 각성한 위인은 빼서 헛장이 없게)
 function wiCan(s) { return wiTkPool(s).length > 0; }
+// 5.31.0 열 번 모집: 위인 모집권 → 영웅 모집권 → 골드 차례로 열 번. 값과 규칙은 한 번씩 열 번 부를 때와 똑같다 (덤도 에누리도 없다).
+DS.TEN = { n: 10 };
+//   골드 값은 부를 때마다 다시 매긴다. 빈 가문이 찰수록 값이 오르므로(DS.recruitEmp) 미리 정확히 알 수 없다 (어느 병과가 올지는 뽑아 봐야 안다).
+//   그래서 단추에는 가장 많이 들 때의 값을 적는다 (gold: 부를 때마다 빈 가문이 하나씩 찬다고 친 값 · 실제로는 그보다 같거나 적게 든다). min = 빈 가문이 그대로일 때.
+function tenPlan(s) {
+  var n = DS.TEN.n, w = wiCan(s) ? Math.min(n, Math.max(0, Math.floor(+s.wtk || 0))) : 0, t = Math.min(n - w, Math.max(0, Math.floor(+s.tickets || 0))), g = n - w - t, gold = 0, min = 0;
+  if (g) {
+    var R = DS.RECRUIT, base = DS.mercCost(DS.heroTier(s)) * (R.k || 1), h0 = DS.recruitHeat(s), e0 = DS.recruitOpenN(s), cap = R.cap > 0 ? R.cap : Infinity;
+    for (var k = 0; k < g; k++) {
+      var h = Math.min(R.max, h0 + k), p = function (e) { return Math.min(cap, Math.round(base * (R.emp || 1) / Math.max(1, e) * (1 + R.step * h) / 10) * 10); };
+      gold += p(e0 - (w + t + k)); min += p(e0);
+    }
+  }
+  return { w: w, t: t, g: g, gold: gold, min: min, ok: (s.gold || 0) >= gold };
+}
+DS.tenPlan = tenPlan;
+function tenBtn(s, why) {
+  var P = tenPlan(s), parts = [];
+  if (P.w) parts.push('위인 모집권 ' + P.w + '장'); if (P.t) parts.push('모집권 ' + P.t + '장'); if (P.g) parts.push((P.gold > P.min ? '최대 ' : '') + coin(P.gold));
+  return '<button class="btn ten' + (P.ok && !why ? ' gold' : ' poor') + '" data-pull10="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>열 번 모집</span><small>' + (why ? '막사 가득' : parts.join(' + ')) + '</small></button>';
+}
 // 5.15.0 첫 출전까지는 모집권 잔액 옆에 실제로 나가는 가주들을 보여 준다.
 function firstTeam(s, direct, reserve) {
   if (s.cleared[1] || s.lapse || (DS.genNow && DS.genNow(s) > 1)) return '';
@@ -46130,7 +46180,7 @@ function mercShop() {
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
-      '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
+      '<div class="gbtn' + (WO ? ' two' : ' one') + '"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button>' + (WO ? tenBtn(s, why) : '') + '</div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
       (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>' + (WO ? '위인이 온다' : '전설 등급이 꼭 온다') + '</small></span>' +
         '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
@@ -46186,9 +46236,44 @@ function mercShop() {
       if (r.role === 'open') houseOpenShow(r, function () { if (o.isConnected) o.draw(); toast(msg, 3200); }); else toast(msg, 3200);
     }, [note]);
   }
+  // 5.31.0 열 번 모집. 한 번 부르기: 위인 모집권이 있으면 그것부터, 다음은 영웅 모집권, 다음은 골드 (하나씩 부를 때와 같은 값 · 같은 규칙)
+  function draw1(s) {
+    var r;
+    if (s.wtk > 0 && wiCan(s)) {
+      var pt1 = s.pity, R1 = DS.wiRec ? DS.wiRec(s) : null, wp1 = R1 ? R1.p : 0, wl = wiTkPool(s);
+      if (+s.pwi > 0 && DS.WI_PARODY_IDS) { var wlp = wl.filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }); if (wlp.length) wl = wlp; }
+      var wpk = wl[Math.floor(Math.random() * wl.length)];
+      r = wpk ? DS.recruitHero(s, null, { wi: wpk.w.id }) : null; s.pity = pt1; if (R1) R1.p = wp1;
+      if (!r || !r.wi) return null;
+      s.wtk--; if (!s.wtk) delete s.wtk;
+      if (+s.pwi > 0) { s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; }
+      return r;
+    }
+    if (s.tickets > 0) { r = DS.recruitHero(s); if (!r) return null; s.tickets--; return r; }
+    var cost = DS.recruitPrice(s, 0); if (!(s.gold >= cost)) return null;
+    r = DS.recruitHero(s); if (!r) return null;
+    s.gold -= cost; DS.recruitPaid(s, 1);
+    return r;
+  }
+  function pull10() {
+    var s = G.save;
+    if (busy()) { no('전투 중', DS.townWorkWhy ? DS.townWorkWhy() : '싸우는 중에는 할 수 없다'); return; }
+    var why = DS.recruitWhy(s); if (why) { A('cancel'); toast(why); return; }
+    var P = tenPlan(s); if (!P.ok) { no('골드', '골드가 모자라다. 열 번에 ' + (P.gold > P.min ? '많으면 ' : '') + U.fmtN(P.gold) + ' 골드가 든다 (지금 ' + U.fmtN(s.gold) + ')'); goldShake(); return; }
+    var rs = [], r;
+    while (rs.length < DS.TEN.n) { r = draw1(s); if (!r) break; rs.push(r); }
+    if (!rs.length) { A('cancel'); toast(DS.recruitWhy(s) || '모집할 수 없다'); return; }
+    A('coin'); if (DS.saveTick) DS.saveTick();
+    reserve = ''; DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();
+    var after = function () { if (o.isConnected) o.draw(); if (rs.length < DS.TEN.n) toast(rs.length + '명까지 왔다. ' + (DS.recruitWhy(s) || '더 부를 수 없다'), 3600); };
+    if (DS.wiTenShow) DS.wiTenShow(rs, after); else after();
+  }
+  DS.pull10 = pull10;
   o.addEventListener('click', function (e) {
     var gate = e.target.closest('[data-firstgate]');
     if (gate && o.isConnected) { mapTap(gate, o); return; }
+    var p10 = e.target.closest('[data-pull10]');
+    if (p10) { if (p10.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull10(); return; }
     var p = e.target.closest('[data-pull]');
     if (e.target.closest('[data-goparty]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
     if (p) { if (p.disabled) { A('cancel'); toast(DS.recruitWhy(G.save) || '모집할 수 없다'); return; } pull(p.dataset.pull === 'wi' ? 'wi' : p.dataset.pull === 'leg'); return; }
@@ -77156,6 +77241,34 @@ DS.wiPullShow = function (r, cb) {
     if (!U.showPull) return fin(msg);
     U.showPull([r.m], function () { if (r.role === 'open' && DS.houseOpenShow) DS.houseOpenShow(r, function () { fin(msg); }); else fin(msg); }, [note]);
   });
+};
+// ── 5.31.0 열 번 모집의 결과: 가장 반가운 한 사람의 장면 뒤에 열 사람을 한 장에 ──
+//   반가운 차례: 찜한 위인 → 각성 → 처음 만난 위인. 장면은 한 번만 (열 번을 다 보이면 길다).
+function tenRank(r) { var k = r.wi.k; return (r.wi.wish ? 8 : 0) + (k === 'up' ? 4 : k === 'new' ? 2 : k === 'again' ? 1 : 0); }
+DS.wiTenShow = function (rs, cb) {
+  rs = (rs || []).filter(function (r) { return r && r.wi && W[r.wi.id]; });
+  var done = function () { if (cb) { var f = cb; cb = null; f(); } };
+  if (!rs.length) return done();
+  ids = null;
+  var best = rs.slice().sort(function (a, b) { return tenRank(b) - tenRank(a); })[0];
+  var n = { 'new': 0, again: 0, up: 0, dup: 0 }, wish = 0, open = 0;
+  rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; });
+  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', n.dup ? '모집권 ' + n.dup + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
+  function sheet() {
+    var h = '<div class="result ten r26"><h2>' + (rs.length >= 10 ? '열 사람이 왔다' : rs.length + '명이 왔다') + '</h2><p class="dim tensum">' + esc(sum) + '</p><div class="tenlist">' + rs.map(function (r, i) {
+      var w = W[r.wi.id], k = r.wi.k, ch = r.ch;
+      var where = k === 'up' || k === 'dup' ? '함께 있다' : r.role === 'open' ? '새 가문의 가주' : r.role === 'bear' ? '가주' : '막사';
+      var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? '모집권 1장' : k === 'again' ? '다시' : '새로';
+      return '<button type="button" class="tenrow k-' + k + (r.wi.wish ? ' wish' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
+        '<em class="tentag">' + (r.wi.wish ? '<u>찜</u>' : '') + esc(tag) + '</em></button>';
+    }).join('') + '</div><div class="pbtns"><button class="btn gold wide" data-close>확인</button></div></div>';
+    var o = U.overlay(h, 'modal center pullov tenov');
+    U.hydrate(o); A('pullHi'); if (wish || n.up) setTimeout(function () { if (o.isConnected) A('rare'); }, 260);
+    o.onclose = function () { U.toast(sum, 3200); done(); };
+    return o;
+  }
+  if ((G.quiet && !DS.wiCutForce) || mode() === 'off') return sheet();
+  DS.wiCut(best, function () { sheet(); });
 };
 // ── 영웅관 한 줄: 위인까지 n번 · 도감 ──
 DS.wiPityHtml = function (s) {
