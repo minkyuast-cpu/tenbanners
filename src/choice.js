@@ -17,7 +17,24 @@ DS.chFix = function (s) {
   if (!s || typeof s !== 'object' || s.chs == null) return s;
   var c = s.chs; if (typeof c !== 'object' || Array.isArray(c) || typeof c.k !== 'string') { delete s.chs; return s; }
   var o = { k: c.k.slice(0, 16) }; DS.CHOICE_IDS.forEach(function (n) { if (c[n] === 'a' || c[n] === 'b') o[n] = c[n]; });
+  if (validBack(c.back)) o.back = c.back;
   s.chs = o; return s;
+};
+// 지난 답은 첫 선택 직전까지는 옛 chs, 그 뒤에는 이번 chs.back에서 읽는다.
+// 세 칸만 옮긴다. 대가 끊겼거나 바로 전 대가 아니면 가져오지 않는다.
+function validBack(x) { return typeof x === 'string' && x.length === 3 && /^[ab-]{3}$/.test(x) && x !== '---'; }
+function back(s) {
+  var c = s && s.chs, g = s && DS.egGen(s);
+  if (!c || !(g > 1)) return '';
+  var now = key(s);
+  if (c.k === now) return validBack(c.back) ? c.back : '';
+  if (c.k !== now.replace(/^g[0-9]+r/, 'g' + (g - 1) + 'r')) return '';
+  var a = DS.CHOICE_IDS.map(function (n) { return c[n] === 'a' || c[n] === 'b' ? c[n] : '-'; }).join('');
+  return validBack(a) ? a : '';
+}
+DS.chOld = function (s, n) {
+  var k = back(s).charAt(DS.CHOICE_IDS.indexOf(+n));
+  return k === 'a' || k === 'b' ? k : '';
 };
 function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function heroCls(s) { var h = s && s.chars && s.chars[s.hero]; return h ? h.cls : 'inf'; }
@@ -48,26 +65,46 @@ function give(s, n, k, sc) {
 // 고른다 (순수 — 화면 · 봇 · 시험이 같은 것). 이 대에 이미 골랐으면 null
 DS.chSet = function (s, n, k, sc) {
   if (!s || DS.CHOICE_IDS.indexOf(+n) < 0 || (k !== 'a' && k !== 'b') || DS.chPick(s, n)) return null;
-  var c = s.chs; if (!c || typeof c !== 'object' || c.k !== key(s)) c = s.chs = { k: key(s) };
+  var c = s.chs;
+  if (!c || typeof c !== 'object' || c.k !== key(s)) {
+    var old = back(s);
+    c = s.chs = { k: key(s) };
+    if (old) c.back = old;
+  }
   c[n] = k; if (s.chPend && +s.chPend.n === +n) delete s.chPend;
   return give(s, n, k, sc || (DS.scn ? DS.scn(n) : null));
 };
+// 순서가 자유로운 장에서는 갈림길이 서른 번째 승리일 수 있다.
+// applyClear에서 이미 장이 닫힌 뒤라 이번 장을 다 깼다는 기록까지 맞춰 본다.
+function completed(s,g) {
+  var e=s.eg;
+  return !!(g>1 && e && e.gen===g && !e.on && e.c && DS.egOn(s) &&
+    e.hist && e.hist.some(function (h) { return h.g===g; }) &&
+    DS.SCENARIOS.every(function (b) { return e.c[b.id]; }));
+}
 // 지금 물어야 하는가 (결과 창 앞): 그 판을 이 대에 처음 깼고 아직 안 골랐다
 DS.chDue = function (s, sc, out) {
   if (!s || !sc || sc.pit || DS.CHOICE_IDS.indexOf(sc.id) < 0 || DS.chPick(s, sc.id)) return 0;
-  if (sc.gen) return DS.egActive && DS.egActive(s) && s.eg.gen === sc.gen ? sc.id : 0;
+  if (sc.gen) {
+    if (DS.egActive(s) && s.eg.gen === sc.gen) return sc.id;
+    var eg=out && out.eg;
+    return eg && eg.fresh && eg.done && eg.g===sc.gen && completed(s,sc.gen) ? sc.id : 0;
+  }
   var p = s.chPend; if (p && typeof p === 'object' && +p.n === sc.id && p.k === key(s)) return sc.id;      // 4.2.0: 이긴 뒤 고르기 전에 창을 닫았던 판
   return out && out.first ? sc.id : 0;
 };
 DS.chAuto = function (s, sc, out) { var n = DS.chDue(s, sc, out || { first: true }); return n ? DS.chSet(s, n, 'a', sc) : null; };      // 봇: 묻지 않고 a
 // 고른 뒤의 줄 (+ 받은 것 메모)
-DS.chAfter = function (n, k, got) {
-  var T = DS.CHOICE_TXT[n], l = (T && T[k] && T[k].after || []).slice();
+DS.chAfter = function (n, k, got, s) {
+  var T = DS.CHOICE_TXT[n], scene = s && DS.nightClass(s, n);
+  var l = scene && scene.pick === k ? scene.lines : (T && T[k] && T[k].after || []).slice();
   if (got && got.txt) l.push(DS.say('memo', String(DS.CHOICE_TXT.got).replace('{r}', got.txt)));
   return l;
 };
 // 다음 세대의 장 29번 도입: 이 장에서 고른 갈림의 뒷모습 (지난 대의 것은 이미 장부에)
 DS.chEgLines = function (s) {
+  var scene = DS.nightClass(s, 29);
+  if (scene) return scene.lines;
   var out = []; DS.CHOICE_IDS.forEach(function (n) { var k = DS.chPick(s, n), T = DS.CHOICE_TXT[n]; if (k && T && T[k] && T[k].eg) out.push(T[k].eg); });
   return out;
 };
@@ -88,16 +125,21 @@ DS.chOpen = function (n, sc, cb) {
   function after(k) {
     var got = DS.chSet(sv, n, k, sc); U.persist();
     if (!got) { if (cb) cb(); return; }
-    var l = DS.chAfter(n, k, got); try { l = DS.storyFit ? DS.storyFit(l, sv) : l; } catch (x) {}
+    var l = DS.chAfter(n, k, got, sv); try { l = DS.storyFit ? DS.storyFit(l, sv) : l; } catch (x) {}
     if (G.quiet && !DS.chUi) { U.toast(String(DS.CHOICE_TXT.got).replace('{r}', got.txt), 2400); if (cb) cb(); return; }
-    U.story(l, cb, T.who);
+    U.story(l, cb, T.who, { night:DS.nightShot(sv, n, k) });
   }
   if (G.quiet && !DS.chUi) { after('a'); return null; }
-  var btn = function (k) { return '<button class="chb" data-ch="' + k + '"><b>' + esc(T[k].l) + '</b>' + (T[k].sub ? '<i>' + esc(T[k].sub) + '</i>' : '') + '<small>보상: ' + esc(DS.chRwText(n, k)) + '</small></button>'; };
-  var o = U.overlay('<div class="story-box talk chbox"><p class="who">' + esc(T.who) + '</p><p class="line">' + esc(egc ? T.qg : T.q) + '</p><div class="chs">' + btn('a') + btn('b') + '</div><p class="chn">고르면 뒷이야기와 보상이 달라진다. 이번 대에 한 번.</p></div>', 'modal chov');
+  var old = egc ? DS.chOld(sv, n) : '', night = DS.nightAsk(n,old);
+  var btn = function (k) { return '<button class="chb" data-ch="' + k + '">' + DS.nightIcon(n,k) + '<b>' + esc(T[k].l) + '</b>' + (T[k].sub ? '<i>' + esc(T[k].sub) + '</i>' : '') + '<small>보상: ' + esc(DS.chRwText(n, k)) + '</small></button>'; };
+  var o = U.overlay('<div class="nc-view" aria-hidden="true">' + DS.nightArt(n, old, 0, true) + '</div>' +
+    '<div class="story-box talk chbox"><div class="nc-head"><p class="who">' + esc(T.who) + '</p><span>' +
+    (old ? '지난 대 · ' + esc(T[old].tag) : n + '화 · 이번 대의 선택') + '</span></div>' +
+    '<p class="line">' + esc(night || (egc ? T.qg : T.q)) + '</p><div class="chs">' + btn('a') + btn('b') +
+    '</div><p class="chn">이번 대에 한 번만 골라요. 뒷이야기가 달라져요.</p></div>', 'modal chov nc-ask');
   var picked = false;
   o.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-ch]'); if (!b || picked || performance.now() - o.born < 300) return;
+    var b = e.target.closest && e.target.closest('[data-ch]'); if (!b || picked || !o.isConnected || G.save !== sv || performance.now() - o.born < 300) return;
     picked = true; U.A('ok'); o.close(); after(b.dataset.ch);
   });
   return o;
@@ -115,7 +157,7 @@ setInterval(function () {
   try {
     var sv = G.save, p = sv && sv.chPend; if (!p || pendBusy) return;
     if (typeof p !== 'object' || DS.CHOICE_IDS.indexOf(+p.n) < 0 || p.k !== key(sv) || DS.chPick(sv, +p.n)) { delete sv.chPend; return; }
-    if (p.g && !(DS.egActive && DS.egActive(sv) && sv.eg.gen === p.g && DS.egScn)) { delete sv.chPend; return; }      // 그 장이 이미 끝났다
+    if (p.g && !(DS.egActive(sv) && sv.eg.gen === p.g) && !completed(sv,p.g)) { delete sv.chPend; return; }
     if (p.g ? !(sv.eg.c && sv.eg.c[+p.n]) : !(sv.cleared && sv.cleared[+p.n])) { delete sv.chPend; return; }      // 깨지 않은 판의 것은 받지 않는다 (손댄 저장)
     var sg = document.getElementById('s-game'); if (!sg || sg.hidden || G.scn || G.ending || !G.sim || G.sim.combat || document.querySelector('.ov, .story, .cine')) return;      // 들판에 서 있고 아무 창도 없을 때만
     pendBusy = true; DS.chOpen(+p.n, p.g ? DS.egScn(+p.n, p.g, sv) : DS.scn(+p.n), function () { pendBusy = false; });

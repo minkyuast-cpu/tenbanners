@@ -3535,7 +3535,9 @@ html body #app#app .ov.egpass .egp:has(.egpp:not(:empty)) .egpp { flex: 1 1 auto
 html body #app#app .ov.egpass .egp:has(.egpp:not(:empty)) .egclock .egyear { font-size: 22px; min-height: 22px; }
 
 /* r33 legacy — 가문의 위업 (결산 · 가호 · 가문의 유산 · 문장의 테 · n대째 표) */
-.ov.lgxov .sheet { max-width: 420px; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+/* 공통 창의 overflow:visible보다 우선해 가로 화면에서도 결산과 가호 단추까지 내릴 수 있게 한다. */
+html body #app#app .ov.lgxov:not(.story) > .sheet { max-width: 420px; max-height: min(100%, calc(100dvh - 24px)); overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; }
+.ov.lgxov .lgx { flex: none; min-width: 0; }
 .lgx { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 14px 12px 12px; }
 .lgx h2 { font-family: var(--f-title, var(--f-11)); font-size: var(--fs-x); color: var(--ember); margin: 0; letter-spacing: .04em; }
 .lgx .dim { color: var(--dim); font-size: var(--fs-s); margin: 0; }
@@ -10345,3 +10347,65 @@ html body #app#app #s-game:has(#bot > .triage) #toast:not(.over) {bottom:calc(va
 @media(orientation:landscape) and (max-height:450px) {
   html body #app#app #s-game:has(#bot > .triage) #toast:not(.over) {top:52px;bottom:auto!important}
 }
+
+/* 밤 학교. 한쪽 손으로 고르던 두 칸, 그 위로 펼쳐지는 지난 대의 풍경. */
+html body #app .ov.nc-ask { background:#0a0f1f; align-items:center; justify-content:center; }
+html body #app#app#app .ov.nc-ask > .sheet {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; overflow:auto;
+  height:100%; max-height:100%; max-width:540px; border:0; border-radius:0; box-shadow:none; padding:0; margin:0; background:#0a0f1f!important;
+}
+.nc-view { flex:1 1 auto; position:relative; overflow:hidden; min-height:0; }
+.nc-view svg { position:absolute; width:100%; height:100%; inset:0; }
+.nc-view::after { content:""; position:absolute; inset:0; background:linear-gradient(#0a0f1f55,transparent 32%,transparent 72%,#0a0f1f); }
+html body #app .nc-ask .chbox {
+  flex:none; display:grid; min-height:0; max-height:100%; overflow-y:auto; gap:12px;
+  padding:8px max(18px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  background:none; margin:0; border:none; border-radius:0; box-shadow:none; width:100%; box-sizing:border-box;
+}
+.nc-ask .chbox::before,.nc-ask .chbox::after {display:none}
+.nc-head {display:flex; gap:8px; align-items:center; justify-content:space-between;}
+html body #app .nc-ask .chbox .who { padding:0; font:700 15px/1.4 var(--f-ui); color:#ffd48b; }
+.nc-head span {font:600 13px/1.4 var(--f-ui); color:#98dacf;}
+html body #app .nc-ask .chbox .line { font:600 18px/1.55 var(--f-ui); color:#fff9ef; word-break:keep-all; overflow-wrap:anywhere; text-align:left; }
+html body #app .nc-ask .chs {display:grid; gap:10px; margin:0;}
+html body #app .nc-ask .chbox .chb {
+  width:100%; height:auto; display:grid; grid-template-columns:28px minmax(0,1fr) 8px; align-items:center; justify-items:start; column-gap:12px; row-gap:3px;
+  text-align:left; padding:13px 14px; margin:0; white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+  border:1px solid #766047; border-radius:12px; background:linear-gradient(110deg,#372a27,#1b1d2e 75%); box-shadow:inset 0 1px #f9d5af15; color:#ffdfa2;
+}
+html body #app .nc-ask .chbox .chb[data-ch=b] {color:#8fd9d2; background:linear-gradient(110deg,#163339,#151e30 75%); border-color:#3e6a74;}
+.nc-ask .chb svg {grid-row:1/4; width:26px; height:26px;}
+html body #app .nc-ask .chb::after {content:""; grid-column:3; grid-row:1/4; width:6px; height:6px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); position:static;}
+html body #app .nc-ask .chb b {grid-column:2; color:#fff9ee; font:700 16px/1.38 var(--f-ui);}
+html body #app .nc-ask .chb :is(i,small) {grid-column:2; font:500 13px/1.42 var(--f-ui); color:inherit;}
+html body #app .nc-ask .chb i {color:#c7c6d2;}
+html body #app .nc-ask .chb:active {filter:brightness(1.4);}
+html body #app .nc-ask .chbox .chn { text-align:center; font:500 12px/1.4 var(--f-ui); color:#b1b7cd;}
+html body #app#app#app .journey .sb .nc-pages .jr-pages button { background:#1b2b42; border-color:#48607a; color:#fcf1dc; }
+@media(max-height:650px),(max-width:355px){
+  html body #app .nc-ask .chbox {gap:8px; padding-inline:13px;}
+  html body #app .nc-ask .chbox .line {font-size:16px; line-height:1.45;}
+  html body #app .nc-ask .chbox .chb {padding:9px 11px; column-gap:8px; row-gap:1px;}
+  html body #app .nc-ask .chb b {font-size:15px;}
+}
+@media(min-aspect-ratio:5/4) and (min-width:480px) {
+  html body #app#app#app .ov.nc-ask > .sheet { flex-direction:row; align-items:center; max-width:1024px; }
+  .nc-view {height:100%;}
+  .nc-view::after {background:linear-gradient(90deg,transparent 72%,#0a0f1f);}
+  html body #app .nc-ask .chbox {width:60%; padding:10px max(13px,env(safe-area-inset-right,0px)) 10px 8px;}
+}
+@media(max-height:365px) {
+  html body #app .nc-ask .chbox, html body #app .nc-ask .chs {gap:5px;}
+  html body #app .nc-ask .chbox .chb {padding-block:6px;}
+  html body #app .nc-ask .chbox .line {font-size:15px;}
+  html body #app .nc-ask .chb :is(i,small) {font-size:12px;}
+}
+@keyframes ncWrite {from {transform:translate(-34px,-5px)} to {transform:translate(0,0)}}
+@keyframes ncLift {from{transform:translateY(5px);opacity:.65}to{transform:translateY(-7px);opacity:1}}
+@media(prefers-reduced-motion:no-preference) {
+  .drama:not(.dr-still) [data-cut^="desk/29/"][data-cut$="/2"] .nc-pencil {animation:ncWrite .68s ease-out both;}
+  html:not(.calm) :is(.nc-ask,.drama:not(.dr-still)) .nc-dust {animation:ncLift 4s ease-in-out infinite alternate;}
+  html:not(.calm) :is(.nc-ask,.drama:not(.dr-still)) .nc-notes {animation:ncLift 2s ease-in-out infinite alternate;}
+  html:not(.calm) :is(.nc-ask,.drama:not(.dr-still)) .nc-light {animation:drGlint 1.4s ease-in-out infinite alternate;}
+}
+html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc-ask > .sheet::after {display:none!important}
