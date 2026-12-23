@@ -6221,6 +6221,12 @@ html body #app#app .result.rsplit > .rbody { padding-bottom: 30px; -webkit-mask-
 #msn.pop .mh { grid-column: 1; grid-row: 1; } #msn.pop .mr { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #msn.pop .mt { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-m); line-height: 1.3; }
 #s-game:has(#msn.pop:not([hidden])) #shadecut { top: calc(var(--top-h, 157px) + 124px + var(--msn-dy, 0px)); }
+/* 낮은 가로 화면에서는 적을 눌러도 훈수 말풍선 아래에 조준선이 가려졌다. 가운데 두 칸은 비운다. */
+@media (orientation:landscape) and (max-height:460px) {
+  #s-game #msn.pop, #s-game #msn.pill { max-width:min(330px, calc(50% - var(--gut-l, 10px) - 48px)); }
+  #s-game #msn.pop { padding:6px 8px; column-gap:5px; }
+  #s-game #msn.pop .mt { word-break:keep-all; overflow-wrap:anywhere; }
+}
 /* 12. 접는 줄 · 도감 줄의 작은 픽셀 화살표(▸ ▾): 글자 대신 그린 꺾쇠 */
 .pfold > i { font-size: 0; width: 8px; height: 8px; margin: 0 6px 0 4px; border-right: 2px solid var(--a-gold, #c9a15a); border-top: 2px solid var(--a-gold, #c9a15a); transform: rotate(45deg); opacity: .85; transition: transform .15s; }
 .pfold.on > i { transform: rotate(135deg) translate(-2px, 2px); }

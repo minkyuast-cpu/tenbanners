@@ -443,14 +443,23 @@ P.ultSelf = function (u) {
 };
 P.ultUp = function (u) { return (u.ultR || 1) * (u.fx && u.fx.ultUp ? 1 + u.fx.ultUp : 1) * (this.tac ? this.tk(u, 'ult') : 1); };      // 필살 게이지가 차는 빠르기 (별빛 로브 등)
 // 기본 공격이 맞힌 자리에서 번지는 피해: pierce = 맞힌 적 뒤 두 칸 안의 첫 적 · splash = 맞힌 적의 둘레 네 칸
+// 활을 쏠 자리와 실제 꿰뚫기가 같은 칸을 보도록 한다. 덩치가 큰 적은 맞힌 칸에서부터 센다.
+P.pierceAt = function (u, x, y, v, me) {
+  var ax = v.x - x, ay = v.y - y, sx = Math.abs(ax) >= Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0, sy = sx ? 0 : (ay > 0 ? 1 : -1);
+  for (var k = 1; k <= 2; k++) {
+    var px = v.x + sx*k, py = v.y + sy*k, pw = this.inb(px,py) ? this.occ[py*this.w+px] : null;
+    if (pw && !pw.dead && pw.side !== u.side && pw !== me) return { x:px, y:py, unit:pw };
+  }
+  return null;
+};
 P.fxSpread = function (u, v, dmg) {
   var self = this, hit = function (x, y, k) {
     if (!self.inb(x, y)) return; var w = self.occ[y * self.w + x];
     if (w && !w.dead && w.side !== u.side && w !== v && w !== v.me) { if (!said[k0]) { said[k0] = 1; self.gfx(u, k0, w.id); } self.hurt(w, Math.max(1, Math.round(dmg * k)), u, { type: u.dtype }); if (self.drainOf(u)) self.leech(u, dmg * k * self.drainOf(u)); }
   }, said = {}, k0 = 'pierce';
   if (u.fx.pierce) {      // 맞힌 적 뒤로 두 칸 안의 첫 적 하나
-    var ax = v.x - u.x, ay = v.y - u.y, sx = Math.abs(ax) >= Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0, sy = sx ? 0 : (ay > 0 ? 1 : -1);
-    for (var k = 1; k <= 2; k++) { var px = v.x + sx * k, py = v.y + sy * k, pw = this.inb(px, py) ? this.occ[py * this.w + px] : null; if (pw && !pw.dead && pw.side !== u.side && pw !== v.me) { hit(px, py, Math.min(1, u.fx.pierce)); break; } }
+    var back = this.pierceAt(u,u.x,u.y,v,v.me);
+    if (back) hit(back.x,back.y,Math.min(1,u.fx.pierce));
   }
   k0 = 'splash'; if (u.fx.splash) DIR.forEach(function (d) { hit(v.x + d[0], v.y + d[1], Math.min(0.8, u.fx.splash)); });
 };
@@ -1555,6 +1564,7 @@ P.runOrder = function (u) {
       if (o.vow && (this.mode!=='zone' || this.leader!==u.id || DS.vowPack(this).indexOf(v)<0)) { u.order=null; return false; }
       if (!v || v.dead) { u.order = null; return false; }
       this.rouseNear(u, v);
+      if (o.footing && DS.footOrder(this,u,v,o)) return true;
       return this.engage(u, v, 1, this.reach(u), function () { return this.attack(u, v); }, 80);
     case 'skill':
       S = SK[o.id];

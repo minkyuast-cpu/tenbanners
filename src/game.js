@@ -1151,7 +1151,10 @@ function select(id) {
   for (var k in G.chipEls) G.chipEls[k].el.classList.toggle('sel', k === u.id);
   chipFollow(u.id);      // 2.2.2: 밀어 보는 칩 줄에서 고른 가문이 보이게 (부드럽게)
 }
-function order(u, o) { softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
+function order(u, o) {
+  // 손으로 적을 짚은 첫 평타만. 자동, 기술, 갱도, 결투에는 명령을 보태지 않는다.
+  if (o && o.t === 'attack' && G.scn && !G.scn.pit && !G.stand && G.sim.mode === 'scn') o.footing = true;
+  softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
 function poiAt(t) {
   var ps = G.zone && !G.scn ? G.zone.pois : [];
   for (var i = 0; i < ps.length; i++) {

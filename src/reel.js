@@ -45,6 +45,8 @@ DS.reelFrame = function (sim, events) {
       src = e.by && sim.byId[e.by];
       a.push({ t:t, kind:e.t, who:m, from:member(r, src), v:Math.round(e.v || 0), crit:!!e.crit,
         x:cx(u), y:cy(u), sx:src ? cx(src) : cx(u), sy:src ? cy(src) : cy(u) });
+      if (e.foot) a[a.length-1].foot=e.foot;
+      if (e.through) a[a.length-1].through=e.through;
       var moment = sim.duet && sim.duet.best;
       if (moment && moment.event === e) {
         r.pair = { e:a[a.length-1], m:moment, first:member(r,sim.byId[moment.a]), second:member(r,sim.byId[moment.b]) };
@@ -78,11 +80,12 @@ function selectShots(r) {
       else if (e.from && e.from.side === 'ally') mark('last', e, e.t + (e.who.boss ? 10000 : 0), e.who.boss ? '보스를 쓰러뜨리다' : '마지막 처치');
     } else if (e.kind === 'heal' && ally) mark('heal', e, e.v, '다시 일어설 힘');
     else if (e.kind === 'hit') {
+      if (e.foot && !ally) mark('foot',e,e.v+e.foot.extra,e.foot.title);
       if (ally) mark('danger', e, e.v, '가장 아픈 한 방');
       else if (e.from && e.from.side === 'ally') mark('hit', e, e.v, '가장 강한 한 방');
     }
   });
-  (lose ? ['fall','danger','hit','heal','last'] : ['last','fall','hit','heal','danger']).forEach(function (k) {
+  (lose ? ['fall','danger','hit','heal','last'] : ['last','fall','foot','hit','heal','danger']).forEach(function (k) {
     var v = best[k];
     if (v && picks.length < 3 && !picks.some(function (p) { return Math.abs(p.e.t - v.e.t) < 0.85; })) picks.push(v);
   });
@@ -93,6 +96,7 @@ function caption(e) {
   if (e.duet) return e.kind === 'heal' ? e.duet.a + ' › ' + e.duet.b + '  ·  체력 +' + e.v :
     e.duet.a + ' ' + e.duet.first + '  ›  ' + e.duet.b + ' ' + e.v;
   var a = e.from && e.from.name, b = e.who.name;
+  if (e.foot) return a+'  ·  '+e.foot.title+'  '+e.v+(e.foot.extra?' + '+e.foot.extra:'');
   if (e.kind === 'heal') return b + '  ·  체력 +' + e.v;
   if (e.kind === 'die') return a ? a + '  ›  ' + b + ' 처치' : b + ' 쓰러짐';
   return (a ? a + '  ›  ' : '') + b + '  ·  ' + (e.crit ? '치명타 ' : '피해 ') + e.v;
@@ -294,6 +298,15 @@ function stage(r) {
       f=f*f*(3-2*f);
       var tx=(spot.sx+spot.x)/2, ty=(spot.sy+spot.y)/2;
       var dist=Math.abs(px(spot.x-spot.sx,spot.y-spot.sy)), rise=Math.abs(py(spot.x-spot.sx,spot.y-spot.sy));
+      if(spot.foot && spot.foot.bx!=null && !duo) {
+        // 관통으로 맞은 뒤쪽 적과 한 걸음 곁으로 간 동료도 함께 담는다.
+        var point=spot.foot;
+        tx=(spot.sx+spot.x+point.bx)/3; ty=(spot.sy+spot.y+point.by)/3;
+        [[spot.sx,spot.sy],[spot.x,spot.y],[point.bx,point.by]].forEach(function(q){
+          dist=Math.max(dist,2*Math.abs(px(q[0]-tx,q[1]-ty)));
+          rise=Math.max(rise,2*Math.abs(py(q[0]-tx,q[1]-ty)));
+        });
+      }
       if(one && two) {
         tx=(one.x+two.x+spot.x)/3; ty=(one.y+two.y+spot.y)/3;
         [one,two,spot].forEach(function(u){
@@ -321,6 +334,15 @@ function stage(r) {
       if(e.kind==='hit' && dt>=0 && dt<0.19) victim.hurt=1-dt/0.19;
       if(e.kind!=='hit'||!e.from || dt< -0.2 || dt>0.16) return;
       var x=px(e.x,e.y), y=py(e.x,e.y)-21, x0=px(e.sx,e.sy), y0=py(e.sx,e.sy)-21;
+      if(e.through){
+        // 뒤의 피해는 두 번째 화살이 아니라 앞에 맞은 한 발의 끝이다.
+        if(dt>=0 && !DS.calmFx()){
+          var tail=e.through;
+          g.save();g.globalAlpha=1-dt/0.16;g.strokeStyle='#ffe387';g.lineWidth=3;
+          g.beginPath();g.moveTo(px(tail.x,tail.y),py(tail.x,tail.y)-21);g.lineTo(x,y);g.stroke();g.restore();
+        }
+        return;
+      }
       var act=fx[e.from.i]||(fx[e.from.i]={}), d=Math.hypot(x-x0,y-y0);
       act.flip=x<x0;
       if(d>65 && dt<0) {
@@ -443,6 +465,7 @@ function open(r) {
       var a=r.events[j]; if (a.t<=time) { if(time-a.t<1.1) e=a; break; }
     }
     var text=e?caption(e):'';
+    if(key && key.foot && !key.duet && time>=key.t-2.6 && time<key.t) text=key.from.name+'  “'+key.foot.line+'”';
     if(key && key.duet && !key.duet.help && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
     if(live.textContent!==text) live.textContent=text;
   }
