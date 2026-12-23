@@ -1352,6 +1352,7 @@ P.attack = function (u, v) {
   var c = this.atkCost(u);
   if (u.gauge < c) { this.wait(u); return true; }
   if (u.evadeAim) delete u.evadeAim;
+  if (u.order && u.order.vow && this.mode==='zone') DS.vowSwing(this,u,v);
   u.gauge -= c; if (v.x !== u.x) u.face = v.x > u.x ? 1 : -1;
   var d = dist(u, v), m = (u.basic || 1) * (d < u.rng[0] ? 0.7 : 1), n = (u.passive === 'twin' || u.twin) ? 2 : 1;
   var vt = isBig(v) ? nearT(v, u.x, u.y) : v;
@@ -1498,6 +1499,7 @@ P.runOrder = function (u) {
       if (v) return this.attack(u, v);
       this.wait(u, 0.2); return true;
     case 'move':
+      if (o.vow && this.mode==='zone') return DS.vowStep(this,u,o);
       // 초소까지 가는 길만 맡겼다. 적이 먼저 오거나 선두가 바뀌면 즉시 그만둔다.
       // 직접 찍은 이동의 제자리 지키기나 10초 기다리기는 붙이지 않는다.
       if (o.lamp && this.mode === 'scn' && this.lamps) {
@@ -1546,6 +1548,7 @@ P.runOrder = function (u) {
       return true;
     case 'attack':
       v = this.byId[o.tid];
+      if (o.vow && (this.mode!=='zone' || this.leader!==u.id || DS.vowPack(this).indexOf(v)<0)) { u.order=null; return false; }
       if (!v || v.dead) { u.order = null; return false; }
       this.rouseNear(u, v);
       return this.engage(u, v, 1, this.reach(u), function () { return this.attack(u, v); }, 80);

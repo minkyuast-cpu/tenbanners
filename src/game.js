@@ -1143,6 +1143,8 @@ function toChurch() {
 DS.select = function (id) { return select(id); }; DS.renderActs = function () { return renderActs(); };      // 2.1.0: 시험(t47)이 조작할 사람을 고른다
 function select(id) {
   var sim = G.sim, u = sim && sim.byId[id]; if (!u || u.dead) { u = sim && sim.cmds()[0]; if (!u) return; }
+  var prev = sim.byId[G.sel];
+  if (prev && prev !== u && prev.order && prev.order.vow) sim.setOrder(prev.id,null);
   if (G.goal && G.goal.trip && G.goal.trip !== u.id) endTrip();
   G.sel = u.id; sim.leader = u.id; G.view.sel = u.id; G.view.focus = u.id; G.view.pan = { x: 0, y: 0 }; G.view.tgt = u.order && u.order.tid || null;
   cancelAim(); renderActs(); renderSys();
@@ -2449,6 +2451,27 @@ function hurtBy(e, u) {
     threats[k] = (threats[k] || 0) + e.v;
   }
 }
+// 숙적을 먼저 겨눌 때도 일반 길 안내와 같은 이동 제한을 지킨다.
+DS.vowGo = function (sim, pack, key) {
+  if (sim !== G.sim || !sim || !G.zone || G.scn || G.ending || sim.safe) return '들판이 바뀌었다';
+  var why=warpWhy(G.zone.id), me=sim.byId[G.sel], now=DS.vowPack(sim);
+  if (why || sim.combat) return why || '싸움이 끝나면 갈 수 있다';
+  if (!me || me.dead || me.id!==sim.leader || !now.length || now[0]!==pack[0]) return '숙적이 떠났다';
+  var v=now[0];
+  if (key==='guard') {
+    v=now.slice(1).filter(function (a) {return pack.indexOf(a)>0;}).sort(function (a,b) {
+      return Math.abs(a.x-me.x)+Math.abs(a.y-me.y)-Math.abs(b.x-me.x)-Math.abs(b.y-me.y);
+    })[0];
+    if (!v) return '남은 호위가 없다';
+  } else if (key!=='mark') return '목표를 다시 고른다';
+  var plan=DS.vowPath(sim,me,v);
+  if (!plan) return '가는 길이 막혔다';
+  if (G.aim) cancelAim();
+  G.guideExit=G.pendPoi=G.goal=null;
+  order(me,plan);
+  G.view.mark={x:v.x,y:v.y,t:0};
+  return '';
+};
 // 정찰은 이동 명령만 내린다. 메뉴를 열 때 본 무리가 남아 있어야 하고, 자동 사냥 설정은 그대로 둔다.
 DS.scoutWalk = function (sim, spot, members) {
   if (!sim || sim !== G.sim || sim.mode !== 'zone' || G.scn || G.ending) return '지금은 갈 수 없다';
