@@ -869,9 +869,10 @@ function mercShop() {
     var tk = s.tickets || 0, nx = tk ? 0 : tkNext(s);      // 2.7.2: 모집권이 구석의 작은 글씨라 몇 장인지 몰랐다 — 카드 맨 위의 큰 칸으로
     // 2.30.0: 모집 단추가 맨 위. 값 풀이 · 가문 자리 · 확률은 아래에 접어 둔다
     var hr = DS.heroRoom(s), shut = DS.closedCls ? DS.closedCls(s) : [], vacN = hr.filter(function (ch) { return DS.vacant(s, ch); }).length, od = Math.round(DS.openOdds(s) * 100);
-    var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0, WO = !!(DS.WI_P && DS.WI_P.only);      // 5.28.0 WO: 영웅관에는 위인만 온다
+    var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0, WO = !!(DS.WI_P && DS.WI_P.only);      // 5.29.0 WO: 영웅관에는 위인만 온다
     html += firstTeam(s, direct, reserve);
     html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">' + (WO ? '한 번에 위인 한 사람, 병과는 무작위' : '한 번에 한 사람, 병과는 무작위') + '</small></div>' +
+      (DS.wiWishBar ? DS.wiWishBar(s) : '') +
       (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>' + (WO ? '이미 각성한 위인은 빼고 온다' : '위인이 꼭 온다') + '</small></span>' +      // 2.21.0 위인 모집권
         '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +

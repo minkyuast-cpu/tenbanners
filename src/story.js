@@ -126,7 +126,7 @@ Object.keys(DS.BOSSES || {}).forEach(function (k) { if (DS.BOSSES[k].name) REV[D
 var LINE = Object.getPrototypeOf(DS.say('memo', ''));
 function isKey(k) { if (typeof k !== 'string' || !k) return false; var l = DS.say(k, ''); return l.w !== k || !!l.c; }
 // r8: 화자의 사망·후계에 따라 갈리는 글 — heir(자리를 이은 이가 있을 때) · gone(방금 쓰러져 빈자리일 때) · of(그 줄이 기대는 사람 키). 읽는 쪽은 game.js 의 story()
-function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'chat'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
+function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'chat', 'ferry'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
 function toLine(x) {
   if (x == null || typeof x !== 'object' || typeof x.t !== 'string' || 'lines' in x) return x;
   if (x.s && isKey(x.s)) return keep(DS.say(x.s, x.t), x);
@@ -292,6 +292,13 @@ DS.chOk = function (sv, spec) {
   var p = ''; try { p = DS.chPick ? DS.chPick(sv, +m[1]) || '' : ''; } catch (x) { p = ''; }
   return m[2].indexOf(p || '-') >= 0;
 };
+// 먼저 보낸 편지를 존중한다. 편지가 없으면 이번 대에 바르간에게 맡긴 일로 나루와의 약속이 정해진다.
+function letter(sv) {
+  var f = sv.ferry, route = f && (f.end || f.route);
+  if (route === 'l' || route === 'r') return route;
+  var pick = DS.chPick && DS.chPick(sv, 3);
+  return pick === 'a' ? 'l' : pick === 'b' ? 'r' : '-';
+}
 DS.storyFit = function (lines, sv) {
   sv = sv || (DS.G && DS.G.save);
   if (!Array.isArray(lines) || !sv || !sv.chars) return lines;
@@ -319,6 +326,7 @@ DS.storyFit = function (lines, sv) {
     return o;
   }
   lines.forEach(function (l) {
+    if (l && l.ferry && l.ferry.indexOf(letter(sv)) < 0) return;
     if (l && typeof l === 'object' && l.ch && !DS.chOk(sv, l.ch)) return;      // 2.5.0 판의 선택지
     if (l && typeof l === 'object' && l.dz && deadOf().length) return;
     if (hasDead(l)) { if (!deadOf().length) return; l = subDead(l); if (l == null) return; }

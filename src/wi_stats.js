@@ -138,13 +138,13 @@ DS.wiStatApply = function (u, id) {
   return u;
 };
 function wiId(who) { return who && typeof who === 'object' && typeof who.wi === 'string' && DS.WI && own(DS.WI, who.wi) ? who.wi : ''; }
-// 5.28.0 「위인만 온다」: 영웅관에 위인만 오면 부대가 예전보다 훨씬 세진다 (봇 40판: 전멸 50 → 11, 쓰러짐 2.0 → 0.5).
+// 5.29.0 「위인만 온다」: 영웅관에 위인만 오면 부대가 예전보다 훨씬 세진다 (봇 40판: 전멸 50 → 11, 쓰러짐 2.0 → 0.5).
 //   그래서 각성하기 전의 위인은 체력 · 공격 · 방어 · 저항에 DS.WI_P.raw 를 곱한다. 각성하면 예전 그대로다 (배율 없음).
-//   5.28.0 전에 온 위인(wo, wi.js DS.wiFix 가 한 번 매긴다)은 예전 그대로다. 옛 저장의 부대는 약해지지 않고 세지지도 않는다.
+//   5.29.0 전에 온 위인(wo, wi.js DS.wiFix 가 한 번 매긴다)은 예전 그대로다. 옛 저장의 부대는 약해지지 않고 세지지도 않는다.
 //   우리 편 사람의 사양(cmdSpec · mercSpec)에만 건다. 갱도 · 주간 전당에 적으로 나오는 위인은 건드리지 않는다 (적은 약해지지 않는다).
 DS.wiRawK = function (who) {
   var k = DS.WI_P && DS.WI_P.only ? +DS.WI_P.raw : 1;
-  return k > 0 && k < 1 && who && who.wi && !who.wa && !who.wo ? k : 1;      // wo: 5.28.0 전에 온 위인은 예전 그대로
+  return k > 0 && k < 1 && who && who.wi && !who.wa && !who.wo ? k : 1;      // wo: 5.29.0 전에 온 위인은 예전 그대로
 };
 function rawApply(u, who, merc) {
   var k = DS.wiRawK(who); if (!(k < 1) || !u || u.wiRaw) return u;

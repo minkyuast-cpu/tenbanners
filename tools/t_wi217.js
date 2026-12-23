@@ -15,7 +15,7 @@ module.exports = async function (page, shot, L) {
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
   const closeAll = async () => { await L.closeAll(page); for (let i = 0; i < 12; i++) { if (!(await ev(() => !!(DS.cineBusy && DS.cineBusy())))) break; await ev(() => DS.cineSkip()); await sleep(250); } };      // 가문이 열리는 연출(흐름 안의 것)도 걷는다
   await L.newGame(page, { cls: 'inf', name: '한울' });
-  await ev(() => { DS.WI_P.only = false; });      // 5.28.0: 이 검사는 옛 모집 규칙(등급 굴림 + 위인 5% · 천장 100)의 길을 본다. 봇의 비교(BOTWIOLD)가 쓰는 길이다. 지금 게임의 규칙(위인만 온다)은 t_wionly · t_wish 가 본다
+  await ev(() => { DS.WI_P.only = false; });      // 5.29.0: 이 검사는 옛 모집 규칙(등급 굴림 + 위인 5% · 천장 100)의 길을 본다. 봇의 비교(BOTWIOLD)가 쓰는 길이다. 지금 게임의 규칙(위인만 온다)은 t_wionly · t_wish 가 본다
   await closeAll();
   const helpers = () => { window.__last = function (q) { var a = document.querySelectorAll(q); return a.length ? a[a.length - 1] : null; }; window.__pull = function (k) { var b = document.querySelectorAll('.ov [data-pull="' + k + '"]'); b[b.length - 1].click(); }; };      // 닫히는 중인 앞 창이 아니라 맨 위 창
   await page.addInitScript(helpers); await ev(helpers);

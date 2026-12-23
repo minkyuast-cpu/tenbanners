@@ -1,4 +1,4 @@
-// 따끄쎄이버 — 5.28.0 「위인만 온다」 검사: 영웅관의 모든 모집이 위인 · 등급 확률표가 없다 · 각성 전 위인은 능력 × raw, 각성하면 그대로 · 옛 저장의 위인과 보통 사람은 그대로 · 적은 약해지지 않는다
+// 따끄쎄이버 — 5.29.0 「위인만 온다」 검사: 영웅관의 모든 모집이 위인 · 등급 확률표가 없다 · 각성 전 위인은 능력 × raw, 각성하면 그대로 · 옛 저장의 위인과 보통 사람은 그대로 · 적은 약해지지 않는다
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };

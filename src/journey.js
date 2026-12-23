@@ -261,8 +261,10 @@ DS.storybook = function () {
     }).join('');
   }
   if (s.cleared[30]) rows += '<button class="jr-end" data-endstory>엔딩 다시 보기 ›</button>';
+  var record = DS.ferryRecord && DS.ferryRecord(s);
   var o = U.overlay('<header class="sh"><h3>이야기 다시 보기</h3><b>' + done.length + ' / ' + DS.SCENARIOS.length + '편</b></header>' +
-    '<div class="jr-acts">' + tabs + '</div><div class="sb"><p>지금의 동료와 이번 선택으로 읽어요.</p>' + rows + '</div>' +
+    '<div class="jr-acts">' + tabs + '</div><div class="sb"><p>지금의 동료와 이번 선택으로 읽어요.</p>' + rows +
+    (record ? '<p>' + esc(record) + '</p>' : '') + '</div>' +
     '<div class="sfoot"><button class="btn" data-close>돌아가기</button></div>', 'journey jr-book');
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button');

@@ -1,4 +1,4 @@
-// 따끄쎄이버 — 5.27.0 「찜하기」 검사 (5.28.0 위인만 오는 영웅관에 맞춤): 셋까지 찜 · 한 번에 10%, 30번 안에 반드시 · 온 위인은 찜에서 빠진다 · 찜이 없으면 굴림이 예전과 같다 · 도감의 단추와 표 · 저장
+// 따끄쎄이버 — 5.27.0 「찜하기」 검사 (5.29.0 위인만 오는 영웅관에 맞춤): 셋까지 찜 · 한 번에 10%, 30번 안에 반드시 · 온 위인은 찜에서 빠진다 · 찜이 없으면 굴림이 예전과 같다 · 도감의 단추와 표 · 저장
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
@@ -10,7 +10,7 @@ module.exports = async function (page, shot, L) {
     return { r, list, off, after, max: DS.WI_WISH.max, p: DS.WI_WISH.p, txt: r.concat([off]).map(x => x.why || '').join(' ') }; });
   A(c.max === 3 && c.p === 10 && c.r[0].on && c.r[1].on && !c.r[2].on && c.r[2].why && c.r[3].on && !c.r[4].on && c.r[4].full && c.list.join() === 'luffy,soro,ichigo', 'three wishes at most, unknown names refused: ' + c.list.join());
   A(!c.off.on && c.after.join() === 'luffy,ichigo' && !/[—–]|위력|undefined/.test(c.txt), 'a wish can be dropped (' + c.after.join() + '); the fourth is refused with 「' + c.r[4].why + '」');
-  // ② 확률 (5.28.0 부터 영웅관에는 위인만 온다): 찜한 위인은 한 번에 10%, 30번 안에는 반드시. 온 사람은 찜에서 빠지고 나머지는 남는다
+  // ② 확률 (5.29.0 부터 영웅관에는 위인만 온다): 찜한 위인은 한 번에 10%, 30번 안에는 반드시. 온 사람은 찜에서 빠지고 나머지는 남는다
   c = await ev(() => { const base = JSON.stringify(DS.G.save); let wish = 0, hits = 0, kept = 0, sure = 0;
     for (let i = 0; i < 400; i++) { const s = DS.Save.read(base); s.wi.s = 1000 + i * 7; s.wi.t = i * 3; s.wi.p = 0; s.wi.w = ['luffy', 'ichigo'];
       const r = DS.recruitHero(s, Math.random, {}); if (!r || !r.wi) continue; hits++; const on = r.wi.id === 'luffy' || r.wi.id === 'ichigo';

@@ -10,7 +10,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var LIST = DS.WI_LIST || [], W = DS.WI || {};
-DS.WI_P = { only: true, raw: 0.8, rate: 5, pity: 100, hi: 70, hiK: 1.15 };      // 5.28.0 only: 영웅관에는 위인만 온다 (주인 결정). rate · pity 는 only 가 꺼졌을 때의 옛 규칙 (봇 비교용)      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
+DS.WI_P = { only: true, raw: 0.8, rate: 5, pity: 100, hi: 70, hiK: 1.15 };      // 5.29.0 only: 영웅관에는 위인만 온다 (주인 결정). rate · pity 는 only 가 꺼졌을 때의 옛 규칙 (봇 비교용)      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function okId(id) { return typeof id === 'string' && own(W, id); }
 DS.wiOk = okId;
@@ -39,7 +39,7 @@ DS.wiUlt = function (id, aw) { return okId(id) ? 'w_' + id + (aw ? '_x' : '') : 
 function seedOf(s) { var x = Math.floor(+(s.eg && s.eg.seed)) || 0; if (!(x > 0)) { var t = String(s.name || '') + '|' + (s.hero || 0); for (var i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) | 0; x = Math.abs(x); } return 1 + (x % 99999989); }
 function rec(s) {
   var R = s.wi;
-  if (!R || typeof R !== 'object' || Array.isArray(R)) R = s.wi = { v2: 1 };      // v2: 5.28.0 의 규칙을 아는 기록 (옛 위인 표시 wo 를 한 번 매겼다)
+  if (!R || typeof R !== 'object' || Array.isArray(R)) R = s.wi = { v2: 1 };      // v2: 5.29.0 의 규칙을 아는 기록 (옛 위인 표시 wo 를 한 번 매겼다)
   if (!(R.p >= 0 && R.p < pityMax())) R.p = Math.max(0, Math.min(pityMax() - 1, Math.floor(+R.p) || 0));
   if (!(R.t >= 0)) R.t = 0;
   if (!(R.s > 0)) R.s = seedOf(s);
@@ -51,7 +51,7 @@ DS.wiRec = rec;
 // ── 5.27.0 찜하기 (save.wi.w: 위인 id 셋까지) ──
 //   위인이 올 때(5% 또는 천장) p% 로 찜한 위인 가운데 올 수 있는 한 사람이 온다. 나머지는 예전처럼 모든 위인 가운데서 고른다.
 //   온 위인은 찜에서 빠진다. 이미 각성해 함께 있는 위인은 찜할 수 없다 (와도 모집권 한 장뿐이라서).
-DS.WI_WISH = { max: 3, p: 10, pity: 30, p0: 50 };      // 5.28.0: 모두 위인이므로 찜한 위인은 한 번에 p%, pity 번 안에는 반드시 (save.wi.p = 찜한 위인이 오지 않은 수). p0 = 옛 규칙의 몫
+DS.WI_WISH = { max: 3, p: 10, pity: 30, p0: 50 };      // 5.29.0: 모두 위인이므로 찜한 위인은 한 번에 p%, pity 번 안에는 반드시 (save.wi.p = 찜한 위인이 오지 않은 수). p0 = 옛 규칙의 몫
 DS.wiWishP = function () { return DS.WI_P.only ? DS.WI_WISH.p : DS.WI_WISH.p0; };
 function pityMax() { return DS.WI_P.only ? DS.WI_WISH.pity : DS.WI_P.pity; }
 function wishFix(R) {
@@ -74,6 +74,14 @@ DS.wiWishToggle = function (s, id) {
   var why = DS.wiWishWhy(s, id); if (why) return { on: false, n: a.length, why: why };
   if (a.length >= DS.WI_WISH.max) return { on: false, n: a.length, full: true, why: '찜은 ' + DS.WI_WISH.max + '명까지다. 한 명을 풀고 다시 고르자' };
   a.push(id); R.w = a; return { on: true, n: a.length };
+};
+// 먼저 풀고 다시 넣으면 두 번째 동작이 막혔을 때 원래 찜을 잃는다.
+DS.wiWishReplace = function (s, old, id) {
+  var ids = DS.wiWishes(s), i = ids.indexOf(old);
+  if (i < 0 || ids.length !== DS.WI_WISH.max || ids.indexOf(id) >= 0 || DS.wiWishWhy(s, id)) return false;
+  ids[i] = id;
+  s.wi.w = ids;
+  return true;
 };
 function unwish(R, id) { var a = wishFix(R), i = a.indexOf(id); if (i < 0) return false; a.splice(i, 1); if (a.length) R.w = a; else delete R.w; return true; }
 function oRec(R, id) { var o = R.o[id]; if (!o || typeof o !== 'object') o = R.o[id] = { n: 0 }; return o; }
@@ -145,7 +153,7 @@ DS.recruitHero = function (save, rnd, opt) {
   if (typeof force === 'string' && !okId(force)) force = null;
   var only = !!DS.WI_P.only, sure = false;
   R.t++;
-  if (only) { if (wishFix(R).length) { R.p++; sure = R.p >= DS.WI_WISH.pity; } else R.p = 0; }      // 5.28.0: 천장은 찜한 위인의 것
+  if (only) { if (wishFix(R).length) { R.p++; sure = R.p >= DS.WI_WISH.pity; } else R.p = 0; }      // 5.29.0: 천장은 찜한 위인의 것
   else R.p++;
   var hit = !!force || only || R.p >= DS.WI_P.pity || roll(R) < DS.WI_P.rate / 100;
   var oc = {}, kc; for (kc in opt) oc[kc] = opt[kc];
@@ -155,7 +163,7 @@ DS.recruitHero = function (save, rnd, opt) {
   var w = pk.w, o = oRec(R, w.id), r, wished = unwish(R, w.id);
   if (!only || wished) R.p = 0; else R.p = Math.min(R.p, DS.WI_WISH.pity - 1);
   if (pk.L) {      // 겹침: 각성, 그다음은 모집권 한 장
-    var L = pk.L, k = L.who.wa ? 'dup' : 'up', gain = k === 'up' && !L.who.wo && DS.wiAwGain ? DS.wiAwGain() : 0;      // 5.28.0: 각성하며 오르는 능력 (%)
+    var L = pk.L, k = L.who.wa ? 'dup' : 'up', gain = k === 'up' && !L.who.wo && DS.wiAwGain ? DS.wiAwGain() : 0;      // 5.29.0: 각성하며 오르는 능력 (%)
     if (k === 'up') { awaken(save, L, w); o.a = 1; } else save.tickets = (save.tickets || 0) + 1;
     o.n = (o.n || 0) + 1; hist(R, w.id, k, save);
     var ch = L.ch || (save.chars && save.chars[save.hero]) || null;
@@ -284,7 +292,7 @@ DS.wiFix = function (s) {
   R.h = R.h.filter(function (e) { return e && typeof e === 'object' && okId(e.id) && /^(new|again|up|dup)$/.test(e.k); }).slice(-30).map(function (e) { return { id: e.id, k: e.k, tm: isFinite(+e.tm) ? Math.round(+e.tm) : 0 }; });
   R.t = Math.min(1e9, Math.floor(R.t));
   wishFix(R);      // 5.27.0 찜: 모르는 이름과 겹친 이름을 걷고 셋까지
-  if (R.v2 !== 1) {      // 5.28.0: 이 판 전에 온 위인은 「옛 위인」(wo) · 능력이 예전 그대로다 (wi_stats.js DS.wiRawK). 한 번만 매긴다
+  if (R.v2 !== 1) {      // 5.29.0: 이 판 전에 온 위인은 「옛 위인」(wo) · 능력이 예전 그대로다 (wi_stats.js DS.wiRawK). 한 번만 매긴다
     (Array.isArray(s.mercs) ? s.mercs : []).forEach(function (m) { if (m && okId(m.wi)) m.wo = 1; });
     if (s.chars && typeof s.chars === 'object') for (var ck in s.chars) { var cc = s.chars[ck]; if (cc && cc.ps && okId(cc.ps.wi)) cc.ps.wo = 1; }
     if (P && typeof P === 'object') for (var qk in P) { var q = P[qk]; if (q && typeof q === 'object' && okId(q.wi) && q.st === 'live') q.wo = 1; }
