@@ -401,15 +401,24 @@ DS.finEv = function (e) {
       if (e.land) { if (V && !calm()) V.shake = Math.max(V.shake || 0, 0.25); A('dark'); }
       else { S.tp = { x: e.x, y: e.y, w: e.w || 2, h: e.h || 4, t0: V ? V.time : 0, dur: e.dur || 1 }; A('warn'); if (!S.tpN++ && V && V.bark) V.bark(e.id, TX().tp || '', 2.2); }
       return true;
+    case 'item':
+      if (S.cnt && e.key === 'herb' && e.tid !== e.id) S.herb = { from: e.id, to: e.tid };
+      return false;
+    case 'heal':
+      if (S.cnt && S.herb && e.id === S.herb.to && e.v > 0) { S.saved = S.herb; S.herb = null; }
+      return false;
     case 'finCount': count(e); return true;
-    case 'finWard': u = sim.byId[e.id]; if (u && V && V.bark) V.bark(u.id, TX().ward || '', 2.4); A('holy'); if (V) { V.flashA = Math.max(V.flashA || 0, calm() ? 0.04 : 0.08); V.flashC = '#fff0c0'; } return true;
+    case 'finWard': if (S.timer) S.timer._airWard = true; u = sim.byId[e.id]; if (u && V && V.bark) V.bark(u.id, TX().ward || '', 2.4); A('holy'); if (V) { V.flashA = Math.max(V.flashA || 0, calm() ? 0.04 : 0.08); V.flashC = '#fff0c0'; } return true;
     case 'finBlast':
       if (V) { V.flashA = Math.max(V.flashA || 0, calm() ? 0.06 : 0.12); V.flashC = '#3a1050'; if (!calm()) { V.shake = Math.max(V.shake || 0, 0.6); if (V.hitStop) V.hitStop(0.09); } }
       A('boom'); setTimeout(function () { A('dark'); }, 120); countOff();
-      setTimeout(function () { if (!S || S.sim !== sim || sim.result) return; var h = heroU(sim); if (h && G.view && G.view.bark) G.view.bark(h.id, TX().blast || '', 2.2); }, 900);
+      setTimeout(function () { if (!S || S.sim !== sim || sim.result || S.cnt) return;
+        var v = S.saved && sim.byId[S.saved.to], donor = S.saved && sim.byId[S.saved.from];
+        var helped = donor && v && !v.dead && !(G.save.opt && G.save.opt.bark === false), h = helped ? v : heroU(sim);
+        if (h && G.view && G.view.bark) G.view.bark(h.id, helped ? DS.airThanks(G.save, v, donor) : TX().blast || '', 2.2); }, 900);
       return true;
     case 'finJoin': u = sim.byId[e.id]; if (u && V) { V.burst(u.x, u.y, ['#fff6d0', '#f6cf57', '#ffffff'], 18, { spd: 40, up: 20, life: 0.8 }); V.rings.push({ x: u.x, y: u.y, t: 0, dur: 0.7, c: '#f6cf57', r: 20 }); } A('promo'); return true;
-    case 'finDawn': S.dawnT = V ? V.time : 0; countOff(); A('holy'); if (DS.vban) DS.vban('win', TX().dawnBreak || '', TX().dawnSub || '', calm() ? 1400 : 2200); return true;
+    case 'finDawn': S.dawnT = V ? V.time : 0; countOff(); A('holy'); if (DS.vban) DS.vban('win', TX().dawnBreak || '', DS.airDawn(G.save, sim, TX().dawnSub || ''), calm() ? 1400 : 2200); return true;
     case 'finDawnDown': u = V && V.vu[e.id]; if (u && V) V.float(u.x, u.y, TX().dawnDown || '', '#fff3c4', { dy: -22, life: 2.6 }); return true;
   }
   return false;
@@ -418,6 +427,7 @@ DS.finEv = function (e) {
 function phase(n, focus) {
   if (!S || S.seen[n]) return; S.seen[n] = 1;
   var sim = S.sim, T = TX(), P = T.ph[n] || {}, V = G.view, ui = U(), md = cineMode(), cm = calm(), short = md === 'short' || cm;
+  P = DS.airAct(G.save, sim, n, P);
   var bu = focus && sim.byId[focus];
   if (bu && DS.showBoss && !bu.dead && bu.side === 'enemy') { DS.showBoss(bu); }
   pips(n);
@@ -426,18 +436,20 @@ function phase(n, focus) {
   A(n === 5 ? 'swell' : 'phase'); setTimeout(function () { A(n >= 3 ? 'bossIn' : 'dark'); }, 160);
   if (n === 2 || n === 5) chainBreak(sim);
   if (n > 1 && V && V.float) sim.units.forEach(function (u) { if (!u.dead && u.side === 'ally' && (u.role === 'cmd' || u.role === 'merc') && V.onScreen(u.x, u.y)) V.float(u.x, u.y, T.rest || '', '#9fe8a8', { dy: -14, life: 1.1 }); });
-  var lines = (P.l || []).map(function (l) { var s = spk(sim, l[0]); return { w: l[0], nm: l[0] ? s.nm : '', face: l[0] ? s.face : '', t: fillT(l[1], {}), u: s.u }; });
+  var lines = (P.l || []).map(function (l) { var s = spk(sim, l[0]); return { w: l[0], nm: l[2] || (l[0] ? s.nm : ''), face: l[0] ? s.face : '', t: fillT(l[1], {}), u: s.u }; });
   var inBand = md === 'off' ? 0 : short ? 1 : 2, now = lines.slice(0, inBand), later = lines.slice(inBand);
   if (md === 'off') { if (DS.vban) DS.vban('wave', fillT(T.eye, { n: n }) + ' · ' + (P.t || ''), P.sub || '', 1600); }
   else band(n, P, now, short);
   var t0 = md === 'off' ? 600 : (short ? 1300 : 2700) + 300;
-  later.forEach(function (l, i) { setTimeout(function () { say(l); }, t0 + i * 1500); });
-  if (T.hint && T.hint[n] && ui.toast) setTimeout(function () { if (S && S.sim === sim && !sim.result) ui.toast(T.hint[n], 3200); }, t0 + later.length * 1500 + 200);
+  function sameAct() { return S && S.sim === sim && S.C.ph === n && !sim.result && !S.band; }
+  later.forEach(function (l, i) { setTimeout(function () { if (sameAct()) say(l); }, t0 + i * 1500); });
+  if (T.hint && T.hint[n] && ui.toast) setTimeout(function () { if (sameAct()) ui.toast(T.hint[n], 3200); }, t0 + later.length * 1500 + 200);
   if (DS.updateQuest) try { DS.updateQuest(); } catch (x) {}
 }
 function say(l) {
   if (!S || !G.view || S.sim.result) return;
   var u = l.u && !l.u.dead ? l.u : null;
+  if (l.w === 'radio') { if (U().toast) U().toast(l.nm + '  「' + l.t + '」', 2400); return; }
   if (!l.w) { if (U().toast) U().toast(l.t, 2400); return; }      // 지문은 알림 줄로
   if (u && G.view.bark) G.view.bark(u.id, l.t, 2.6);
 }
@@ -452,12 +464,17 @@ function band(n, P, lines, short) {
     '<h3 class="fbt">' + esc(P.t || '') + '</h3>' + (P.sub ? '<p class="fbs">' + esc(P.sub) + '</p>' : '') +
     (lines.length ? '<div class="fbln">' + lines.map(function (l, i) { return '<p class="fbq' + (l.w ? '' : ' nar') + '" style="--i:' + i + '">' + (l.face ? '<span class="fbf">' + l.face + '</span>' : '') + (l.nm ? '<b>' + esc(l.nm) + '</b>' : '') + '<span>' + esc(l.t) + '</span></p>'; }).join('') + '</div>' : '') +
     '<i class="fbtime"></i></div>';
+  if (P.air) {
+    el.classList.add('air');
+    el.dataset.scene = P.air;
+    el.querySelector('.fbbar').insertAdjacentHTML('afterbegin', DS.airSky(n, P.air));
+  }
   sg.appendChild(el);
   try { if (U().hydrate) U().hydrate(el); } catch (x) {}
   G.hold = (G.hold || 0) + 1;
   var born = performance.now(), b = { n: n, el: el, born: born, t: setTimeout(function () { closeBand(); }, dur) };
   S.band = b;
-  el.addEventListener('click', function (ev) { ev.stopPropagation(); if (performance.now() - born > 350) closeBand(); });
+  el.addEventListener('click', function (ev) { ev.stopPropagation(); if (S && S.band === b && performance.now() - born > 350) closeBand(); });
 }
 function closeBand(quick) {
   var b = S && S.band; if (!b) return;
@@ -486,8 +503,15 @@ function count(e) {
   var sg = document.getElementById('s-game'); if (!sg) return;
   var el = document.getElementById('fincount'), T = TX();
   if (!el) { el = document.createElement('div'); el.id = 'fincount'; el.setAttribute('role', 'timer'); el.setAttribute('aria-live', 'off'); sg.appendChild(el); }
-  var sgr = sg.getBoundingClientRect(); el.style.top = Math.round(sgr.height * 0.5) + 'px';      // 싸움은 문 앞(위쪽)에서 난다: 수는 비어 있는 가운데 아래에
-  el.innerHTML = '<small>' + esc(T.count || '') + '</small><b>' + e.n + '</b><span>' + esc(fillT(T.countSub || '', { n: e.n })) + '</span>';
+  if (e.start) {
+    S.herb = S.saved = null; S.timer = el; el._airWard = false;
+    el.innerHTML = '<b></b><div><small>' + esc(T.count || '') + '</small><span class="airWard"></span></div>' +
+      '<button type="button" hidden><strong></strong>약초 1개</button>';
+    el._airSim = el._airKey = el._airLine = null;
+  }
+  el.querySelector('b').textContent = e.n;
+  el.setAttribute('aria-label', fillT(T.countSub || '', { n: e.n }));
+  el.style.setProperty('--left', 100 * e.n / F.p5.cd + '%');
   el.className = 'on' + (e.n <= 3 ? ' hot' : '') + (calm() ? ' calm' : '');
   if (!calm()) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
   S.cnt = e.n; A(e.n <= 3 ? 'warn' : 'tick');
