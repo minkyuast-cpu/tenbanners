@@ -138,7 +138,7 @@ module.exports = async (page, shot, L) => {
   for (const k of cuts) {
     const r = await ev((k) => { var sim = DS.G.sim, u = sim.units.filter(function (x) { return x.hero && !x.dead; })[0]; if (!u) return { err: 'no hero' }; DS.G.pause = true; u.tier = 10; DS.ultCut(u, DS.SKILLS[k]); var el = document.getElementById('ultcut'); return { grand: el.classList.contains('grand'), t: el.textContent }; }, k);
     await L.sleep(320);
-    A(r.grand && /오의/.test(r.t), '8단+ cut-in is the grand version: ' + r.t);
+    A(r.grand && /오의/.test(r.t) && r.t.includes(' · 보병 · ') && !r.t.includes('가문'), '8단+ cut-in is the grand version: ' + r.t);
     await vshot('cutin_' + k);
     await L.sleep(900);
   }

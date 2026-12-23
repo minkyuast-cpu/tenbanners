@@ -1346,6 +1346,7 @@ P.atkCost = function (u) { return TK.attack * this.q(u) * (u.fx && u.fx.atkTick 
 P.attack = function (u, v) {
   var c = this.atkCost(u);
   if (u.gauge < c) { this.wait(u); return true; }
+  if (u.evadeAim) delete u.evadeAim;
   u.gauge -= c; if (v.x !== u.x) u.face = v.x > u.x ? 1 : -1;
   var d = dist(u, v), m = (u.basic || 1) * (d < u.rng[0] ? 0.7 : 1), n = (u.passive === 'twin' || u.twin) ? 2 : 1;
   var vt = isBig(v) ? nearT(v, u.x, u.y) : v;
@@ -1375,7 +1376,8 @@ P.addStatus = function (v, s, dur, p, by) {
 };
 // 흡혈 회복. 때릴 때마다 숫자를 띄우면 화면을 덮으므로 모아 두었다가 1초에 한 번 알린다 (tick 에서).
 P.leech = function (u, amt) { var a = this.heal(u, amt, true); if (a > 0) u.leechAcc = (u.leechAcc || 0) + a; };
-P.reach = function (u) { return u.rng[1] + (u.atkKind === 'arrow' && this.kind[u.y * this.w + u.x] === 'hill' ? 1 : 0) + (u.trP ? u.trP.g : 0); };      // 삼합 효과: 사거리
+P.reach = function (u) { return this.reachAt(u,u.x,u.y); };
+P.reachAt = function (u,x,y) { return u.rng[1] + (u.atkKind === 'arrow' && this.kind[y * this.w + x] === 'hill' ? 1 : 0) + (u.trP ? u.trP.g : 0); };      // 삼합 효과: 사거리
 // 사거리 안이면 fire(), 아니면 다가간다
 P.engage = function (u, v, r0, r1, fire, max) {
   var d = dist(u, v);
@@ -1448,6 +1450,7 @@ P.dodge = function (u) {
 // ───────── 지휘관 ─────────
 P.setOrder = function (id, o) {
   var u = this.byId[id]; if (!u || u.dead || u.side !== 'ally') return;
+  if (u.evadeAim) delete u.evadeAim;
   u.order = o;
   if (o && o.t === 'move') u.holdT = 0;
   if (u.busy > 0 && !u.casting) u.busy = Math.min(u.busy, o && o.t === 'move' ? 0.12 : (u.busy < 0.3 ? 0.05 : u.busy));   // 이동 명령은 무엇보다 먼저
@@ -1501,7 +1504,16 @@ P.runOrder = function (u) {
       // 사용자가 찍은 이동은 무엇보다 먼저다. 길을 한 번 정하면 끝까지 따라가고, 누가 막아도 명령을 쥔 채 기다렸다가 다시 간다.
       if (o.path && o.path.length && !this.adj(u, o.path[0])) o.path = null;      // 밀려났다(넉백·자리 바꿈): 이웃하지 않은 칸으로 건너뛰지 않고 길을 다시 잡는다
       if (!o.path) this.planMove(u, o);
-      if (!o.path.length) { u.order = null; if (this.combat) u.holdT = this.t + 5; this.emit({ t: 'arrive', id: u.id }); return false; }
+      if (!o.path.length) {
+        u.order = null;
+        if (this.combat) {
+          u.holdT = this.t + 5;
+          // 비킨 자리에서 닿는 첫 평타만 잇는다. 적이 움직였다고 붉은 칸으로 쫓아가지 않는다.
+          if (o.evade && o.followHit && !this.expRound && (this.mode === 'scn' || this.mode === 'zone') &&
+              u.x === o.x && u.y === o.y && !this.dz.ally[u.y*this.w+u.x]) u.evadeAim = o.followHit;
+        }
+        this.emit({ t: 'arrive', id: u.id }); return false;
+      }
       var nx = o.path[0], oc = this.occ[nx];
       if (oc && oc !== u && !(oc.side === u.side && this.canSwap(u, oc))) {
         var mine = oc.side === u.side;
@@ -1910,7 +1922,17 @@ P.rsvBlocks = function (u, id) {
   if ((u.mp || 0) >= (R.mp || 0) && !(u.cd[u.rsv] > 0)) return true;
   return (S.mp || 0) > 0;
 };
+// 평소에 칠 수 있는 적 안에서만 고른다. 게이지, 기술 예약과 자동 행동의 순서는 그대로다.
+function afterStep(s,u,list) {
+  if (u.evadeAim && list.indexOf(s.byId[u.evadeAim]) >= 0) return s.byId[u.evadeAim];
+  return s.pickTarget(u,list);
+}
 P.aiCmd = function (u) {
+  if (u.evadeAim) {
+    var aimed = this.byId[u.evadeAim];
+    if (!(u.holdT > this.t) || !aimed || aimed.dead || aimed.veil || !aimed.aggro ||
+        dist(u,aimed) < u.rng[0] || dist(u,aimed) > this.reach(u) || this.dz.ally[u.y*this.w+u.x]) delete u.evadeAim;
+  }
   var self = this, cc = DS.BAL && DS.BAL.cmdCast;
   if (this.dodge(u)) return;
   var lead = this.byId[this.leader], foes = this.foes(u), seek = this.hunt && (u === lead || !lead), zseek = seek && this.mode === 'zone';
@@ -1931,7 +1953,7 @@ P.aiCmd = function (u) {
     if (u.saving) u.saving = false;      // 자동에서 「기술 준비」 중에 수동으로 바꾸면 표시가 남던 것
     if (DS.BAL.manHerb && foes.length && u.hp < u.mhp * 0.3 && this.inv.herb > 0 && u.gauge >= TK.item && this.useItem(u, 'herb', u)) return;      // 수동이어도 숨이 넘어가면 제 약초는 먹는다
     var near = foes.filter(function (f) { return dist(u, f) <= self.reach(u); });
-    if (near.length) { this.attack(u, this.pickTarget(u, near)); return; }
+    if (near.length) { this.attack(u, afterStep(this,u,near)); return; }
     this.wait(u, 0.2); return;
   }
   // 방금 이동 명령으로 옮겨 온 자리는 잠시 지킨다: 닿는 적만 상대한다
@@ -1939,7 +1961,7 @@ P.aiCmd = function (u) {
     if (u.saving) u.saving = false;
     if (this.aiSkill(u, foes)) return;
     var nearF = foes.filter(function (f) { var d = dist(u, f); return d <= self.reach(u) && d >= 1; });
-    if (nearF.length) { this.attack(u, this.pickTarget(u, nearF)); return; }
+    if (nearF.length) { this.attack(u, afterStep(this,u,nearF)); return; }
     this.wait(u, 0.2); return;
   }
   if (!foes.length) {

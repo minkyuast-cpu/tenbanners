@@ -1,6 +1,6 @@
 // 2.15.1 성은 가문을 따른다: 산 사람의 성 = 그 사람이 지금 든 가문의 이름 (가주 = 제 가문 · 맹주와 배우자 · 아이 · 가문원 = 맹주의 가문 · 막사 = 제 성)
 //   H=844 OUT=<폴더> node tools/shot.js tools/t_sur2151.js
-//   ① 새 판 ② 모집한 사람이 가주가 된다 (성 = 가문 이름 · 본디 성은 osn) · 한 화면의 「이름 성」과 「성 가문」 ③ 가문을 나온다 (본디 성으로)
+//   ① 새 판 ② 모집한 사람이 가주가 된다 (성 = 가문 이름 · 본디 성은 osn) · 한 화면의 「이름 성」과 「병과 가주」 ③ 가문을 나온다 (본디 성으로)
 //   ④ 배우자 · 아이 · 아이가 다른 가문의 가주로 갔다 돌아온다 ⑤ 손으로 성을 바꾸는 길은 없다 (개명권은 이름만 · 가계도 머리는 연맹 이름만)
 //   ⑥ 다른 가문의 가주가 맹주가 된다 (lin.sur · 새 아이) ⑦ 대가 끊긴다 (가문 이름 고르기 없음) ⑧ 성이 어긋난 옛 저장 · 깨진 저장 · 두 번 읽어도 같다 ⑨ 그 저장으로 이어하기
 module.exports = async function (page, shot, L) {
@@ -23,7 +23,7 @@ module.exports = async function (page, shot, L) {
   await L.closeAll(page);
   await ev((id) => { DS.ui.closeAll(); DS.ui.mercInfo(id); }, cav.id); await sleep(800);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), h = o.querySelector('.ph2 h2'), pl = o.querySelector('.row.place b'); return { name: h ? h.innerText.replace(/\s+/g, ' ').trim() : '', place: pl ? pl.innerText.replace(/\s+/g, ' ').trim() : '', sw: document.documentElement.scrollWidth }; });
-  A(/ 라니스터$/.test(c.name) && /^라니스터 가문/.test(c.place) && c.sw <= 390, 'person window shows 「' + c.name + '」 and 「' + c.place + '」 together, and they agree');
+  A(/ 라니스터$/.test(c.name) && c.place === '기병 가주' && c.sw <= 390, 'person window shows 「' + c.name + '」 and 「' + c.place + '」 with the surname in the name and only the class in the duty');
   A((await L.badText(page, '#app .ov:last-of-type')).length === 0, 'no NaN/undefined in the person window');
   await shot('bearer_sheet');
   await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pfold="pmore"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await sleep(400);
@@ -90,8 +90,8 @@ module.exports = async function (page, shot, L) {
   await L.closeAll(page);
   // 가계도의 사람 칸: 배우자의 「옛 성」
   await ev(() => { DS.ui.closeAll(); DS.openMenu('people'); }); await sleep(800);
-  c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o.innerText.replace(/\s+/g, ' '); });
-  A(/로저스/.test(c) && /라니스터/.test(c) && /퀸/.test(c), 'people tab lists the three houses');
+  c = await ev(() => [...document.querySelectorAll('.menu .phs [data-ph] span')].map(e=>e.textContent));
+  A(['보병','기병','궁병'].every(k=>c.includes(k)) && !/로저스|라니스터|퀸/.test(c.join()), 'people tab lists classes only '+c.join());
   await shot('people_tab');
   // ⑥ 다른 가문의 가주가 맹주가 된다 (저장 사본에서 규칙만)
   c = await ev((a) => {
@@ -174,7 +174,7 @@ module.exports = async function (page, shot, L) {
   A(c.dead === '켄트', 'old save: the dead keep their surname (' + c.dead + ')');
   A(c.idem && c.again === 0 && c.fixIdem, 'old save: the fix is idempotent (second load identical, surSync reports 0 changes, linFix again changes nothing)');
   A(!c.thrown && c.broken, 'broken surname fields never throw and come out clean' + (c.thrown ? ' — ' + c.thrown : ''));
-  // ⑨ 그 저장으로 이어하기: 화면의 「이름 성」과 「성 가문」
+  // ⑨ 그 저장으로 이어하기: 화면의 「이름 성」과 「병과 가주」
   await ev((raw) => { DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; localStorage.setItem(DS.Save.KEY, raw); DS.Save.setMeta({ seenVer: DS.VERSION }); }, raw);
   await page.reload(); await sleep(1500);
   await page.click('#btnCont'); await sleep(1200);
@@ -183,7 +183,7 @@ module.exports = async function (page, shot, L) {
   A(c.sn === '라니스터' && c.osn === '스타크' && c.sur === '로저스', 'continued from the old save: the game runs with fixed surnames (' + c.sn + ', 옛 성 ' + c.osn + ')');
   await ev((id) => { DS.ui.closeAll(); DS.ui.mercInfo(id); }, cav2.bid); await sleep(800);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), h = o.querySelector('.ph2 h2'), pl = o.querySelector('.row.place b'); return { name: h ? h.innerText.replace(/\s+/g, ' ').trim() : '', place: pl ? pl.innerText.replace(/\s+/g, ' ').trim() : '' }; });
-  A(/ 라니스터$/.test(c.name) && /^라니스터 가문/.test(c.place), 'old save on screen: 「' + c.name + '」, 「' + c.place + '」');
+  A(/ 라니스터$/.test(c.name) && c.place === '기병 가주', 'old save on screen: 「' + c.name + '」, 「' + c.place + '」');
   await shot('old_save_bearer');
   await ev(() => { DS.ui.closeAll(); DS.openLineage('tree'); }); await sleep(900);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), heads: [].map.call(o.querySelectorAll('h5.lghd'), function (x) { return x.innerText.replace(/\s+/g, ' ').trim(); }).join('|'), sw: document.documentElement.scrollWidth }; });

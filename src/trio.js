@@ -390,19 +390,26 @@ if (fx0) DS.fixSave = function (s) { var r = fx0.apply(this, arguments); if (r) 
 function soloAsc(u) { var C = u && DS.CLASSES[u.cls], k = u && (u.tk || (C && C.asc)), A = k && DS.ASC ? DS.ASC[k] : null; return A && (u.tier || 0) >= 11 && DS.trioKey(A.cs) ? A : null; }
 DS.trioSoloOf = soloAsc;
 DS.trioSoloSave = function (s) {
-  if (!s || !s.chars || !DS.partyIds || !DS.ascOf) return null;
-  var ids = DS.partyIds(s), i;
+  return s && s.chars && DS.partyIds ? soloInParty(s,DS.partyIds(s)) : null;
+};
+function soloInParty(s, ids) {
+  if (!DS.ascOf) return null;
+  var i;
   for (i = 0; i < ids.length; i++) {
     var ch = s.chars[ids[i]], w = ch && (ids[i] === +s.hero ? ch.ps : DS.bearer ? DS.bearer(s, ch, 1) : null), A = w ? DS.ascOf(w) : null, key = A ? DS.trioKey(A.cs) : null;
     if (key) return { key: key, st: 4, avg: 11, tiers: [11], cls: A.cs.map(DS.trioBase), ids: [ids[i]], solo: ids[i], A: A };
   }
   return null;
-};
+}
 // 출전에서 (화면 · 부대 탭): 맹주 + 출전한 가주 둘 → { key, st, avg, cls, ids } 또는 null
 DS.trioOfSave = function (s) {
   if (!s || !s.chars || !DS.partyIds) return null;
-  var ids = DS.partyIds(s), cls = [], ts = [];
-  var so = DS.trioSoloSave(s); if (so) return so;
+  return DS.trioOfParty(s,DS.partyIds(s));
+};
+// 가상 편성은 실제 출전 명단을 고치거나 삼합을 발견 처리하지 않는다. 초월이 있으면 같은 순서로 먼저 고른다.
+DS.trioOfParty = function (s, ids) {
+  var cls = [], ts = [];
+  var so = soloInParty(s,ids); if (so) return so;
   if (ids.length !== 3) return null;
   ids.forEach(function (id) { var ch = s.chars[id], b = ch && (id === +s.hero ? ch.ps : DS.bearer ? DS.bearer(s, ch, 1) : null), L = b && DS.pL ? DS.pL(b) : ch ? ch.L : 1; cls.push(ch ? ch.cls : ''); ts.push(DS.tierOfL(L || 1)); });
   var key = DS.trioKey(cls); if (!key) return null;
