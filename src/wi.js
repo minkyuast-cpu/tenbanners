@@ -174,10 +174,18 @@ DS.recruitHero = function (save, rnd, opt) {
   }
   var o2 = {}, kk; for (kk in opt) o2[kk] = opt[kk];
   o2.minG = 5; o2.wi = false; if (pk.ch) o2.ch = pk.ch; else o2.cls = pk.cls;
+  var beforeNews = save.sortieNews || [];
   r = rh0.call(this, save, rnd, o2);
   if (!r || !r.m) { if (wished) { var wl = wishFix(R); if (wl.indexOf(w.id) < 0 && wl.length < DS.WI_WISH.max) { wl.push(w.id); R.w = wl; } } return r; }      // 오지 못했으면 찜은 그대로
   var again = (o.n || 0) > 0;
   become(save, r.m, w);
+  // 빈자리를 저절로 채운 순간엔 아직 임시 이름이다. 방금 생긴 출전 소식만 실제 이름으로 맞춘다.
+  if (r.ch && (r.role === 'open' || r.role === 'bear')) {
+    (save.sortieNews || []).forEach(function (n) {
+      if (n.h === r.ch.id && beforeNews.indexOf(n) < 0) n.in = w.n;
+    });
+    (save.sortie || []).forEach(function (e) { if (e.h === r.ch.id && e.m === r.m.id) e.n = w.n; });
+  }
   if (DS.mercTidy) DS.mercTidy(save);
   o.n = (o.n || 0) + 1; o.live = 1; hist(R, w.id, again ? 'again' : 'new', save);
   r.g = 5; r.wi = { id: w.id, k: again ? 'again' : 'new' }; if (wished) r.wi.wish = 1;

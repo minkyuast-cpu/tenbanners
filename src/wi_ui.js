@@ -90,11 +90,16 @@ DS.wiTenShow = function (rs, cb) {
   rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; });
   var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', n.dup ? '모집권 ' + n.dup + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
   function sheet() {
+    var marked = [];
     var h = '<div class="result ten r26"><h2>' + (rs.length >= 10 ? '열 사람이 왔다' : rs.length + '명이 왔다') + '</h2><p class="dim tensum">' + esc(sum) + '</p><div class="tenlist">' + rs.map(function (r, i) {
       var w = W[r.wi.id], k = r.wi.k, ch = r.ch;
       var where = k === 'up' || k === 'dup' ? '함께 있다' : r.role === 'open' ? '새 가문의 가주' : r.role === 'bear' ? '가주' : '막사';
+      // 열 명이 한꺼번에 왔을 때, 가주 중 실제로 싸우러 나가는 사람만 짚는다.
+      var on = ch && marked.indexOf(ch.id) < 0 && sv().party.indexOf(ch.id) >= 0 &&
+        (ch.id === sv().hero ? ch.ps : DS.bearer(sv(), ch, 1)) === r.m;
+      if (on) { marked.push(ch.id); where = '출전'; }
       var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? '모집권 1장' : k === 'again' ? '다시' : '새로';
-      return '<button type="button" class="tenrow k-' + k + (r.wi.wish ? ' wish' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
+      return '<button type="button" class="tenrow k-' + k + (on ? ' ten-on' : '') + (r.wi.wish ? ' wish' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
         '<em class="tentag">' + (r.wi.wish ? '<u>찜</u>' : '') + esc(tag) + '</em></button>';
     }).join('') + '</div><div class="pbtns"><button class="btn gold wide" data-close>확인</button></div></div>';
     var o = U.overlay(h, 'modal center pullov tenov');

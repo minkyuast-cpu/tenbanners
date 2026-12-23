@@ -9567,3 +9567,23 @@ html body #app#app .tenlist .tenrow.wish { border-color: #ff6f61; box-shadow: 0 
 @keyframes tenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { html body #app#app .tenlist .tenrow { animation: none; } }
 html body #app#app .tenov .result.ten h2 { font-size: 26px; letter-spacing: .04em; margin-bottom: 2px; }
+
+/* 확인을 누르기 전에 첫 전투에 나가는 사람을 알아본다. */
+html body #app#app .tenlist .tenrow.ten-on { background: linear-gradient(100deg,#143c3a,#182527); box-shadow:inset 3px 0 #83e6bf }
+.tenrow.ten-on .tentx small { color:#92f6ce; font-weight:700 }
+.tenrow.ten-on .tentx small::before { content:'✓ '; }
+.supper { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:8px; row-gap:2px; align-items:center; margin:8px auto 6px; padding:8px 10px; border:1px solid #715442; border-radius:10px; background:linear-gradient(105deg,#372822,#241f28); text-align:left; font-size:14px; line-height:1.42; color:#fff3da; word-break:keep-all; overflow-wrap:anywhere }
+.supper::before { content:''; grid-row:1; width:18px; height:8px; border-radius:2px 2px 9px 9px; background:linear-gradient(#fff0bd 0 2px,#de9557 2px); box-shadow:0 5px 0 -3px #de9557 }
+.supper b,.supper span,.supper small { grid-column:2; font-size:inherit; letter-spacing:0 }
+.supper b { color:#ffd18c; font-size:13px }
+.supper small { color:#cdbdab; font-size:12px }
+@media (orientation: landscape) and (max-height: 480px) {
+  .tacg .supper { display:flex; column-gap:6px; padding:5px 8px; margin:4px auto }
+  .tacg .supper::before { flex:none }
+  .tacg .supper span { flex:1 }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .tacg h4 { margin-bottom:4px; line-height:1.15 }
+  .tacg .tacc { gap:3px; padding-bottom:5px }
+  .tacg .tacsel { margin-top:4px }
+}

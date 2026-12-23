@@ -79,7 +79,7 @@ DS.tacGate = function (s, sc) {
     h += '<button class="tacc ' + (bet ? 'b' : 't') + (sel === k ? ' on' : '') + '" data-tac="' + k + '" style="--i:' + i + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '" aria-label="' + esc((bet ? '내기 ' : '작전 ') + c.n + '. ' + c.up + '. ' + c.dn) + '">' +
       '<i class="tkd">' + (bet ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + (plus ? '<strong class="gbgold">+' + U.fmtN(plus) + '골드</strong>' : '') + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
   });
-  return h + '</div><p class="tacsel">' + (sel ? esc('「' + C[sel].n + '」을 들고 들어간다. 다시 누르면 내려놓는다') : '고르지 않으면 평소대로 싸운다') + '</p></section>';
+  return h + '</div><p class="tacsel">' + (sel ? esc('「' + C[sel].n + '」을 들고 들어간다. 다시 누르면 내려놓는다') : '고르지 않으면 평소대로 싸운다') + '</p>' + DS.mealGate(s, sc, sel) + '</section>';
 };
 function mode() { return DS.cineMode ? DS.cineMode() : 'full'; }
 function cutin(key) {
@@ -100,6 +100,8 @@ function arm(sc) {
   var host = document.getElementById('s-game');
   unmark(sc);      // 4.0.0 고침: 두 번째 길의 「빈 가방」 표시(r2.js 가 건 것)는 건드리지 않는다
   if (!sv || !sim || !DS.tacCan(sc)) { pick = null; return; }
+  // 싸움이 끝날 때 가주가 바뀌어도 출발할 때 쪽지를 쓴 이를 기억한다.
+  G.stats.supper = DS.mealOrder(sv, sc, DS.tacPicked(sc));
   var pk = pick; pick = null;
   st(sv); armed = { sim: sim, id: sc.id };      // 4.2.0: 석 장은 판이 가려졌을 때(이기거나 졌을 때) 바뀐다. 들어갔다 바로 물러나면 그대로 (예전: 들어가기만 해도 바뀌어 공짜로 다시 뽑았다)
   if (!pk || pk.id !== sc.id || !C[pk.key]) return;

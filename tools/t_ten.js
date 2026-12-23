@@ -14,7 +14,21 @@ module.exports = async function (page, shot, L) {
   await page.click('#app .ov [data-pull10]'); await L.sleep(1500);
   c = await ev(() => { const s = DS.G.save, o = document.querySelector('.tenov'), rows = o ? [...o.querySelectorAll('.tenrow')] : [], names = rows.map(r => r.querySelector('b').textContent); const box = o && o.querySelector('.result').getBoundingClientRect();
     return { n: rows.length, h2: o ? o.querySelector('h2').textContent : '', sum: o ? o.querySelector('.tensum').textContent : '', wi: s.mercs.filter(m => m.wi).length + (s.chars[s.hero].ps && s.chars[s.hero].ps.wi ? 1 : 0), wtk: s.wtk || 0, gold: s.gold, uniq: new Set(names).size, tags: rows.map(r => r.querySelector('.tentag').textContent).join('|'), por: rows.filter(r => r.querySelector('.tenpor canvas, .tenpor .spr, .tenpor img')).length, fit: !!box && box.left >= 0 && box.right <= innerWidth + 0.5 && box.bottom <= innerHeight + 0.5, small: rows.some(r => parseFloat(getComputedStyle(r.querySelector('small')).fontSize) < 11), rh: rows.length ? rows[0].getBoundingClientRect().height : 0, t: o ? o.innerText.replace(/\s+/g, ' ') : '', cut: !!document.querySelector('.wicutov') }; });
-  A(c.n === 10 && c.h2 === '열 사람이 왔다' && c.wtk === 0 && c.gold === g0 && c.wi >= 10 && !c.cut, 'ten heroes came for ten tickets and no gold (' + c.wi + ' heroes in the house now); quiet play shows no scene');
+  // 한 번에 같은 위인이 두 번 오면 가문에는 한 명만 남고 두 번째 줄은 각성이다.
+  const check = await ev(() => {
+    const s = DS.G.save, rows = [...document.querySelectorAll('.tenov .tenrow')], count = new Map();
+    const valid = rows.every(r => {
+      const id = r.dataset.widex, n = count.get(id) || 0;
+      count.set(id,n+1);
+      return r.classList.contains(n === 0 ? 'k-new' : n === 1 ? 'k-up' : 'k-dup');
+    });
+    const on = rows.filter(r => r.classList.contains('ten-on') && r.querySelector('small').textContent.endsWith('출전'));
+    const party = s.party.filter(h => h !== s.hero).map(h => DS.bearer(s,s.chars[h],1).wi);
+    return { valid:valid && [...count.keys()].every(id => s.mercs.some(m => m.wi === id)), size:count.size,
+      marked:on.map(r => r.dataset.widex).sort().join() === party.sort().join() };
+  });
+  A(check.valid && check.marked,'every draw matches a recruit, awakening or duplicate and each active recruit is marked once');
+  A(c.n === 10 && c.h2 === '열 사람이 왔다' && c.wtk === 0 && c.gold === g0 && c.wi === check.size && !c.cut, 'ten heroes came for ten tickets and no gold (' + c.wi + ' heroes in the house now); quiet play shows no scene');
   A(/새로 온 위인 \d+명/.test(c.sum) && c.por === 10 && c.fit && !c.small && c.rh >= 44 && !/[—–]|위력|undefined/.test(c.t), 'one sheet lists all ten with faces: 「' + c.sum + '」 (' + c.tags + ')');
   await shot('ten_sheet');
   await page.click('.tenov [data-close]'); await L.sleep(500);

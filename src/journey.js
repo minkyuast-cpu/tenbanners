@@ -62,6 +62,7 @@ function progress(s) {
 DS.springChapter = function (s, n) {
   if (meals.indexOf(n) < 0 || n > progress(s)) return null;
   var a = DS.chPick(s, 3), b = DS.chPick(s, 13), c = DS.chPick(s, 24);
+  var dish = DS.mealMemory(s);
   function sol(t) { return { w: '솔이', t: t }; }
   function gran(t) { return { w: '식당 할머니', t: t }; }
   function page(name, lines) { return { name: name, title: '문 앞 식당 · ' + name, lines: lines }; }
@@ -69,7 +70,8 @@ DS.springChapter = function (s, n) {
   case 1:
     return page('찬밥 한 그릇', [
       '첫 편지를 받았던 날의 일이다. 그땐 솔이도 식탁 밑에 쏙 들어갔다.',
-      '해밀 골목 끝, 식당에 손님이 하나 남았다.',
+      dish ? '해밀 골목 끝 식당. 벽에 붙은 첫 주문은 「' + dish + '」. 손님은 하나 남았다.' :
+        '해밀 골목 끝, 식당에 손님이 하나 남았다.',
       '손님은 수저로 툭툭 밥덩이를 깼다. 꼭 작은 돌을 깨듯이.',
       sol('할머니, 저 아저씨는 왜 맨날 찬밥 줘요?'),
       gran('저 양반이 늦게 오잖니. 불을 두 번 땔 순 없지.'),
@@ -112,7 +114,8 @@ DS.springChapter = function (s, n) {
     ]);
   case 20:
     return page('외상 장부', [
-      '외상 장부에 동그라미만 가득했다.',
+      dish ? '외상 장부. 「' + dish + '」 밑에 동그라미가 두 장 가득 이어졌다.' :
+        '외상 장부에 동그라미만 가득했다.',
       sol('이름을 적어야 나중에 받죠.'),
       gran('그거 밥값 아니야. 먼저 먹고 간 사람들이 한 그릇씩 더 내고 갔다.'),
       b === 'a' ? '첫 동그라미 옆엔 깃대에서 베껴 쓴 삐뚤빼뚤한 두 글자가 있었다. 마루.' :
@@ -137,7 +140,8 @@ DS.springChapter = function (s, n) {
   case 30:
     return page('돌아오는 길', [
       '그날의 이야기를 다 들은 아이들이 식탁 밑에서 기어 나왔다.',
-      '마지막 싸움이 끝났다. 문 앞 식당에 길고 긴 상이 놓였다.',
+      dish ? '마지막 싸움이 끝났다. 긴 상에 첫 접시가 나왔다. 「' + dish + '」.' :
+        '마지막 싸움이 끝났다. 문 앞 식당에 길고 긴 상이 놓였다.',
       { w: '작은 손님', t: '할머니, 이제 다들 오세요.' },
       '솔이가 지난날 할머니가 늘 앉던 자리에 국 한 그릇을 놓았다.',
       c === 'a' ? '막내 대공이 첫 번째로 도착했다. 제 발판을 가져와 솔이의 발 아래 받쳤다.' :

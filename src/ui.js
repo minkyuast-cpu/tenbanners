@@ -1497,7 +1497,14 @@ DS.openGate = function (s, lock) {
   var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   function showTactics() {
     var row = $('.tacg', o), body = $('.sb', o);
-    if (row && o.isConnected) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top - 6;
+    if (!row || !o.isConnected) return;
+    // 출전 줄을 떠나 작전을 보는 순간에는 방금 바꾼 자리 알림이 쪽지를 가리지 않게 한다.
+    var msg = $('#toast.on'), meal = $('.supper', row), cards = $('.tacrow', row), box = body.getBoundingClientRect();
+    if (meal && msg && /출전|쉼/.test(msg.textContent)) msg.classList.remove('on');
+    var top = row.getBoundingClientRect().top - box.top - 6;
+    // 가로로 눕히면 제목 한 줄을 올려서 카드와 답장을 한 화면에 넣는다.
+    if (meal && cards) top = Math.max(top, Math.min(cards.getBoundingClientRect().top - box.top - 4, meal.getBoundingClientRect().bottom - box.bottom + 4));
+    body.scrollTop += top;
   }
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-tactics]')) { A('tap'); showTactics(); return; }
@@ -1742,6 +1749,7 @@ DS.showResult = function (s, out, cb) {
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
     (anyDead ? '<p class="rlost">' + (deadNames.length ? '<b>' + deadNames.map(esc).join(', ') + '</b>, 돌아오지 못했다.' : '') + (deadNames.length && natNames.length ? '<br>' : '') + (natNames.length ? '<b>' + natNames.map(esc).join(', ') + '</b>, 천수를 누리고 눈을 감았다.' : '') + '<small>창을 닫으면 떠난 이를 기리고 후계를 정합니다.</small></p>' : '') +
+    (anyDead || lostM ? '' : DS.mealResult(out.supper)) +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
