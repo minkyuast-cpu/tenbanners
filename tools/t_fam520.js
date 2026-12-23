@@ -17,8 +17,8 @@ module.exports = async function (page, shot, L) {
   await page.click('[data-c="inf"]'); await page.focus('#ghName'); await page.keyboard.press('Enter'); await L.sleep(300);      // 엔터로도 출발한다
   if (await ev(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes');
   await L.sleep(600); await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await L.sleep(300);
-  c = await ev(() => { const s = DS.G.save; return { ally: DS.allyName(s), full: DS.allyFull(s), house: DS.houseName(s), name: s.name }; });
-  A(c.ally === '찡규민' && c.full === '찡규민 연맹' && /가문$/.test(c.house) && c.name === '김한울', 'the typed name is kept: ' + c.full + ' (the lord stands in ' + c.house + ')');
+  c = await ev(() => { const s = DS.G.save; return { ally: DS.allyName(s), full: DS.allyFull(s), house: DS.houseName(s), name: s.name, wn: (DS.WI[s.chars[s.hero].ps.wi] || {}).n }; });
+  A(c.ally === '찡규민' && c.full === '찡규민 연맹' && /가문$/.test(c.house) && c.name && c.name === c.wn, 'the typed name is kept: ' + c.full + ' (the lord stands in ' + c.house + ')');
   // 전당: 내 문서에 가문 이름이 실리고, 남의 줄은 「○○ 가문」으로 보인다
   c = await ev(() => new Promise(res => { const s = DS.G.save; s.opt.cine = 'off'; s.gold = 90000; DS.charList(s).forEach(x => { x.L = 60; }); DS.pSync(s); window.__m = { me: 'uMe00001', docs: {} }; DS.hallMock(window.__m); DS.hallInduct(s, 'h');
     const mine = s.hall.c, docs = window.__m.docs, now = Date.now(), mk = (id, nm, house, cn) => { const ch = JSON.parse(JSON.stringify(mine)); ch.name = cn; docs[id] = { v: 1, name: nm, house: '로저스', al: house, c: ch, dr: [0, 0], wl: [0, 0], pt: 1000, r: [], at: now }; if (house === '') delete docs[id].al; };

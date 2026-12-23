@@ -3,7 +3,7 @@
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
   const vp = page.viewportSize(), last = "[].slice.call(document.querySelectorAll('#app .ov')).pop()";
-  await L.newGame(page, { cls: 'inf', name: '김열번' }); await L.closeAll(page);
+  await L.newGame(page, { cls: 'inf', name: '김열번', plain: true });      // 5.36.0: 열 사람이 모두 새로 오는 것을 세는 시험이라 맹주는 위인이 아닌 사람으로 await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; DS.G.quiet = true; s.opt.cine = 'full'; });
   // ① 새 판: 처음 받은 모집권으로 열 번 (5.32.0: 모집권은 한 가지, 12장)
   await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(700);

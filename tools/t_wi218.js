@@ -17,7 +17,7 @@ module.exports = async function (page, shot, L) {
   const land = async () => { await page.setViewportSize({ width: 844, height: 390 }); await sleep(600); };
   const port = async () => { await page.setViewportSize({ width: 390, height: 844 }); await sleep(600); };
   const noScroll = () => ev(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth);
-  await L.newGame(page, { cls: 'inf', name: '한울' });
+  await L.newGame(page, { cls: 'inf', name: '한울', plain: true }); /* 5.36.0: 위인이 아닌 맹주로 (옛 저장 · 2세 맹주와 같다) */
   await closeAll();
   await ev(() => { DS.G.quiet = true; DS.Audio && DS.Audio.set && DS.Audio.set({ sfx: false, bgm: false }); });
   await L.edit(page, function () { s.gold = 900000; s.tickets = 30; s.cineQ = []; s.news = []; s.opt.cine = 'full'; delete s.pmail; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2170']); });

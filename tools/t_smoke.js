@@ -134,7 +134,7 @@ module.exports = async (page, shot, L) => {
   A(pk.now === pk.want && pk.u <= 3 + pk.kin, 'dawn field with ' + pk.u + ' units (3 out + kin ' + pk.kin + '): ' + pk.now + ' mobs (unscaled ' + pk.base + ', packs as DS.packOf says ' + pk.want + ')');      // 2.2.8: 셋이 나가니 무리도 그만큼
   await ev(() => DS.ui.closeAll());
   // 2.2.5 승려(무투가): 기술 줄 · 옛 저장 옮김 · 기 전하기 · 되치기 · 예약 · 필살기 연출(병과마다 · 컷인 · 어둠) · 설정 「효과」
-  await L.newGame(page, { cls: 'cle', name: '무투' });
+  await L.newGame(page, { cls: 'cle', name: '무투', plain: true }); /* 5.36.0: 위인이 아닌 맹주로 (옛 저장 · 2세 맹주와 같다) */
   await L.edit(page, function () { s.opt.cine = 'off'; for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 10); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 46; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s); DS.heroUlt(s); DS.ultRevealed(s); });
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.enterZone('windy'); DS.G.save.opt.speed = 1; }); await L.sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
   await ev(() => { var u = DS.G.sim.units.filter(function (x) { return x.hero; })[0]; DS.select(u.id); }); await L.sleep(400);

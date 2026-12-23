@@ -71,7 +71,7 @@ module.exports = async function (page, shot, L) {
   await page.click('#goNew'); await sleep(400); await page.click('#ngYes'); await sleep(900);
   await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await sleep(400); await ev(() => DS.ui.persist());
   c = await ev(() => ({ name: DS.charName(DS.G.save.chars[DS.G.save.hero]), gold: DS.G.save.gold, ask: !!document.querySelector('.ngask'), game: !document.querySelector('#s-game').hidden }));
-  A(/둘째/.test(c.name) && c.gold !== 4321 && !c.ask && c.game, '「지우고 새로 시작」 starts the new game (' + JSON.stringify(c) + ')');
+  A(!!c.name && c.gold !== 4321 && !c.ask && c.game, '「지우고 새로 시작」 starts the new game (' + JSON.stringify(c) + ')');
 
   // ── ④ 저장이 없으면 묻지 않는다 ──
   await ev(() => { DS.G.save = null; DS.G.running = false; localStorage.clear(); }); await page.reload(); await sleep(600); await ev(() => { localStorage.clear(); }); await page.reload(); await sleep(1500);      // 떠날 때의 저장이 다시 쓰지 않게 두 번

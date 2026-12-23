@@ -255,7 +255,7 @@ if (md0) DS.linMercDied = function (s, m, at, why) {
     try {
       var P = s.lin && s.lin.P, p = m.pid && P ? P[m.pid] : null;
       if (p) { p.wi = w.id; if (m.wa) p.wa = 1; if (!p.lw) p.lw = String(w.lw).slice(0, 24); }
-      var o = oRec(rec(s), w.id); o.live = 0; o.d = (o.d || 0) + 1; o.at = String(at || '').slice(0, 16);
+      var o = oRec(rec(s), w.id); delete o.live; o.d = (o.d || 0) + 1; o.at = String(at || '').slice(0, 16);
     } catch (x) { if (DS.DEBUG) throw x; }
   }
   return r;
@@ -304,7 +304,7 @@ DS.wiSync = function (s) {
   var R = rec(s), P = (s.lin && s.lin.P) || {};
   Object.keys(R.o).forEach(function (id) {
     var o = R.o[id]; if (!o.live || findLive(s, id)) return;
-    o.live = 0; o.d = (o.d || 0) + 1;
+    delete o.live; o.d = (o.d || 0) + 1;      // 5.36.0: 0 을 남기면 다음에 읽을 때 사라져 저장이 한 번 더 바뀐다 (맹주가 위인인 판이 흔해져 드러났다)
     for (var k in P) { var p = P[k]; if (p && p.wi === id && p.st !== 'live') { o.at = String((p.d && p.d.at) || o.at || '').slice(0, 16); if (!p.lw) p.lw = String(W[id].lw).slice(0, 24); } }
   });
 };

@@ -113,7 +113,7 @@ module.exports = async function (page, shot, L) {
     out.wed = !!DS.linWed(s, { c: s.hero }, { m: w.id }, { anywhere: true }); out.wsn = w.sn;
     var nk = null; for (i = 0; i < 40 && !nk; i++) { s.cal.t += Y; var e = DS.linBirthYear(s); if (e.length) nk = s.lin.P[e[0].a]; }
     out.nk = nk ? nk.sn : '';
-    var j = JSON.stringify(DS.Save.read(JSON.stringify(s))), j2 = JSON.stringify(DS.Save.read(j)); out.idem = j === j2;
+    var j = JSON.stringify(DS.Save.read(JSON.stringify(s))), j2 = JSON.stringify(DS.Save.read(j)); out.idem = j === j2; if (!out.idem) { var A1 = JSON.parse(j), B1 = JSON.parse(j2), df = []; (function w(a, b, p) { if (df.length > 12) return; if (a && b && typeof a === 'object' && typeof b === 'object') { var ks = {}; Object.keys(a).forEach(function (k) { ks[k] = 1; }); Object.keys(b).forEach(function (k) { ks[k] = 1; }); Object.keys(ks).forEach(function (k) { w(a[k], b[k], p + '.' + k); }); } else if (JSON.stringify(a) !== JSON.stringify(b)) df.push(p + ': ' + JSON.stringify(a) + ' -> ' + JSON.stringify(b)); })(A1, B1, ''); out.df = df.join(' | '); }
     var s3 = JSON.parse(j); out.sur3 = s3.lin.sur; out.p3 = s3.lin.P[s3.chars[s3.hero].pid].sn;
     return out;
   }, { id: cav.id, bid: cav2.bid, kidId: fam.kidId });
@@ -123,7 +123,7 @@ module.exports = async function (page, shot, L) {
   A(/^로저스\/\/(h:(大 )?로저스 가문|sb)$/.test(c.kid) && c.dead === '로저스', 'the old house keeps its people as 「로저스」 (child: ' + c.kid + '), the dead 맹주 stays 「' + c.dead + '」');
   A(!c.young0 || /^로저스(,로저스)*$/.test(c.youngOld), 'young children of the old house keep 「로저스」: ' + c.youngOld);
   A(c.wed && c.wsn === '라니스터' && c.nk === '라니스터', 'the new 맹주\'s spouse and new child are 「라니스터」');
-  A(c.idem && c.sur3 === '라니스터' && c.p3 === '라니스터', 'saving and loading twice changes nothing');
+  A(c.idem && c.sur3 === '라니스터' && c.p3 === '라니스터', 'saving and loading twice changes nothing' + (c.df ? ' · differs: ' + c.df : ''));
   // ⑦ 대가 끊긴다: 새 맹주의 성도 가문 이름 (가문 이름 고르기는 없다)
   c = await ev(() => {
     var s = DS.Save.read(JSON.stringify(DS.G.save)), h = s.chars[s.hero];

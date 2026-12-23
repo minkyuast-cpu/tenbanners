@@ -26,16 +26,29 @@ L.newGame = async function (page, o) {
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
   // 5.36.0: 맹주의 이름은 쓰지 않는다 (고른 병과의 위인이 맹주다). o.hero = 위인 id 로 맹주를 정한다. o.name 을 준 옛 시험은 시작한 뒤 맹주의 이름만 그 이름으로 바꿔 둔다
-  if (o.hero) await page.evaluate((id) => { DS.wiStartForce = id; }, o.hero);
+  //   시험이 판마다 같게 돌도록, 따로 정하지 않으면 그 병과 목록의 첫 위인이 맹주다. o.plain = 위인이 아닌 맹주 (옛 저장 · 2세 맹주와 같은 모습)
   if (o.cls) await page.click('[data-c="' + o.cls + '"]');
+  await page.evaluate((id) => { DS.wiStartForce = id || DS.wiStartPool(document.querySelector('.ncard.on').dataset.c)[0].id; }, o.hero || process.env.TB_HERO || '');      // TB_HERO: 손으로 돌릴 때 맹주를 바꿔 본다
   await page.click('#goNew');
   await sleep(250);
   if (await page.evaluate(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes');      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다
   await sleep(600);
   await page.evaluate(() => { DS.G.quiet = true; DS.wiStartForce = null; if (DS.startDrawEnd) DS.startDrawEnd(); });
   await L.skipStory(page);
+  if (o.plain) await L.plainLord(page);
   if (o.name) await page.evaluate((n) => { const s = DS.G.save, h = s.chars[s.hero]; s.name = n; h.name = n; const p = s.lin && s.lin.P && h.pid ? s.lin.P[h.pid] : null; if (p) p.n = n; try { DS.ui.persist(); } catch (e) {} }, o.name);
   await sleep(300);
+};
+// 맹주를 위인이 아닌 사람으로 (옛 저장의 맹주 · 자리를 이은 아이와 같다). 위인 기록도 비운다
+L.plainLord = async function (page, name) {
+  await page.evaluate((n) => {
+    const s = DS.G.save, h = s.chars[s.hero], ps = h.ps, id = ps.wi; if (!id) return;
+    delete ps.wi; delete ps.wa; delete ps.wo; delete ps.nk; delete ps.ul; ps.g = DS.CAST_G || 3;
+    const nm = n || '김한울'; s.name = nm; h.name = nm;
+    const p = s.lin && s.lin.P && h.pid ? s.lin.P[h.pid] : null; if (p) { p.n = nm; delete p.wi; delete p.wa; delete p.wo; }
+    if (s.wi) { delete s.wi.o[id]; s.wi.h = s.wi.h.filter(e => e.id !== id); if (!Object.keys(s.wi.o).length && !s.wi.h.length && !(s.wi.t > 0)) delete s.wi; }      // 아무도 온 적 없는 판처럼
+    try { DS.rebuildParty(); } catch (e) {} try { DS.ui.persist(); } catch (e) {}
+  }, name || '');
 };
 // 저장을 바꾸고 다시 세운다 (마을 · 들판 · 시나리오 밖)
 L.edit = async function (page, fn, arg) {

@@ -4,7 +4,7 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   const bad = (t) => /undefined|NaN|위력|[—–]|대장(?!간|장이)/.test(t);
   await sleep(600);
-  await L.newGame(page, '시험', 'inf');
+  await L.newGame(page, { cls: 'inf', name: '김시험' });      // 5.36.0: 맹주의 이름 칸이 없어져 시작한 뒤 이름만 맞춘다
   await L.edit(page, function () {
     for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 3);
     DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } });

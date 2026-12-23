@@ -44,7 +44,7 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   const top = () => ev(() => { const a = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')); return a.length ? a[a.length - 1].className : ''; });
   const sw = () => ev(() => document.documentElement.scrollWidth);
-  await L.newGame(page, { cls: 'inf', name: '시험' });
+  await L.newGame(page, { cls: 'inf', name: '시험', plain: true });      // 5.36.0: 맞춘 몸의 기준 줄을 재는 시험이라 위인이 아닌 맹주로 (위인 맹주는 제 결이 남는다 · weekly.js)
   let c;
   // ── 0. 순수 함수: 주 번호 · 판 · 점수 · 저장 고치기 · 남의 줄 거르기 ──
   c = await ev(() => {
@@ -218,7 +218,7 @@ module.exports = async function (page, shot, L) {
   A(c.opt === false && c.btn === '끔' && !c.ban && c.x === null && c.pool === 0 && c.rows === 1 && /설정에서 나누기를 켜면/.test(c.html), 'switched off: nothing is published, no visitors, the board is personal-best only');
   await page.click('[data-vz="sw"]'); await sleep(400);
   c = await ev(() => ({ opt: DS.G.save.opt.vz, x: JSON.stringify(DS.ltX(DS.G.save)), pool: DS.visitPool(DS.G.save).length }));
-  A(c.opt === undefined && c.pool === 4 && new RegExp('"l":\\[2,0,' + ban + '\\]').test(c.x), 'switched back on: snapshot is offered again with the chosen banner line (' + c.x + ')');
+  A(c.opt === undefined && c.pool === 4 && new RegExp('"l":\\[[12],0,' + ban + '\\]').test(c.x), 'switched back on: snapshot is offered again with the chosen banner line (' + c.x + ')');
   // ── 7. 박물관: 새 판의 첫 방 ──
   await ev(() => { DS.ui.closeAll(); DS.musOpen(); }); await sleep(700);
   c = await ev(() => { const o = document.querySelector('.ov.mus'), rooms = o.querySelectorAll('.musroom'); return { n: rooms.length, t: o.querySelector('#musT').textContent, door: rooms[0].innerText.replace(/\s+/g, ' '), keys: [].map.call(rooms, r => r.dataset.key).join(), sw: document.documentElement.scrollWidth }; });

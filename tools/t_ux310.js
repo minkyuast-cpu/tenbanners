@@ -20,7 +20,7 @@ module.exports = async function (page, shot, L) {
   A(!c.tin && c.lgc === 0, 'the intro plays once per visit (drawing the title again does not replay it)');
 
   // ── 판을 만들고 마을로 ──
-  await L.newGame(page, '시험', 'inf');
+  await L.newGame(page, { cls: 'inf', name: '김시험' });
   await L.edit(page, function () {
     s.gold = 45000; for (var id = 1; id <= 13; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 7); DS.mercTidy(s);
     DS.charList(s).forEach(function (c, i) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = [78, 70, 64, 55, 47, 38, 30][i] || 20; b.exp = 0; } });

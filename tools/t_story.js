@@ -21,7 +21,8 @@ module.exports = async function (page, shot, L) {
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await shot('title');
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
-    await page.click('#goNew');
+    await page.evaluate(() => { DS.wiStartForce = 'kimyusin'; });      // 5.36.0: 맹주는 고른 병과의 위인 (김유신으로 정해 둔다)
+  await page.click('#goNew');
   await page.waitForSelector('.ov.story', { timeout: 10000 });
   await sleep(500);
   const readStory = async (name, shots) => {      // 이야기 창을 끝까지 넘기며 화자 · 글을 모은다. shots = 찍을 줄 번호들
@@ -38,7 +39,7 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && /내일은 제발 문을 닫지 마세요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김새벽') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
+  A(pro.length >= 6 && /내일은 제발 문을 닫지 마세요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
     'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 heckles, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);

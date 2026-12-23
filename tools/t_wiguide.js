@@ -11,7 +11,7 @@ module.exports = async function (page, shot, L) {
     return box.scrollWidth <= box.clientWidth + 1 && [...box.querySelectorAll('.wifind > *, .winav, .wipair > div, .wicard b, .wiactions button')].every(el => el.scrollWidth <= el.clientWidth + 1);
   });
   const scroll = () => dex.evaluate(el => el.closest('.sb').scrollTop);
-  await L.newGame(page, { cls: 'inf', name: '김도감' });
+  await L.newGame(page, { cls: 'inf', name: '김도감', plain: true }); /* 5.36.0: 위인이 아닌 맹주로 (옛 저장 · 2세 맹주와 같다) */
   await ev(() => {
     DS.ui.closeAll(); DS.G.quiet = true;
     const s = DS.G.save;
