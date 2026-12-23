@@ -10,7 +10,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var LIST = DS.WI_LIST || [], W = DS.WI || {};
-DS.WI_P = { rate: 5, pity: 100, hi: 70, hiK: 1.15 };      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
+DS.WI_P = { only: true, raw: 0.8, rate: 5, pity: 100, hi: 70, hiK: 1.15 };      // 5.28.0 only: 영웅관에는 위인만 온다 (주인 결정). rate · pity 는 only 가 꺼졌을 때의 옛 규칙 (봇 비교용)      // rate: %, pity: 이 수째에는 반드시, hi: 이 레벨을 넘으면 세기 × hiK (전설 필살기가 윗길로 바뀌는 때와 같다)
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function okId(id) { return typeof id === 'string' && own(W, id); }
 DS.wiOk = okId;
@@ -39,8 +39,8 @@ DS.wiUlt = function (id, aw) { return okId(id) ? 'w_' + id + (aw ? '_x' : '') : 
 function seedOf(s) { var x = Math.floor(+(s.eg && s.eg.seed)) || 0; if (!(x > 0)) { var t = String(s.name || '') + '|' + (s.hero || 0); for (var i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) | 0; x = Math.abs(x); } return 1 + (x % 99999989); }
 function rec(s) {
   var R = s.wi;
-  if (!R || typeof R !== 'object' || Array.isArray(R)) R = s.wi = {};
-  if (!(R.p >= 0 && R.p < DS.WI_P.pity)) R.p = Math.max(0, Math.min(DS.WI_P.pity - 1, Math.floor(+R.p) || 0));
+  if (!R || typeof R !== 'object' || Array.isArray(R)) R = s.wi = { v2: 1 };      // v2: 5.28.0 의 규칙을 아는 기록 (옛 위인 표시 wo 를 한 번 매겼다)
+  if (!(R.p >= 0 && R.p < pityMax())) R.p = Math.max(0, Math.min(pityMax() - 1, Math.floor(+R.p) || 0));
   if (!(R.t >= 0)) R.t = 0;
   if (!(R.s > 0)) R.s = seedOf(s);
   if (!R.o || typeof R.o !== 'object' || Array.isArray(R.o)) R.o = {};
@@ -51,7 +51,9 @@ DS.wiRec = rec;
 // ── 5.27.0 찜하기 (save.wi.w: 위인 id 셋까지) ──
 //   위인이 올 때(5% 또는 천장) p% 로 찜한 위인 가운데 올 수 있는 한 사람이 온다. 나머지는 예전처럼 모든 위인 가운데서 고른다.
 //   온 위인은 찜에서 빠진다. 이미 각성해 함께 있는 위인은 찜할 수 없다 (와도 모집권 한 장뿐이라서).
-DS.WI_WISH = { max: 3, p: 50 };
+DS.WI_WISH = { max: 3, p: 10, pity: 30, p0: 50 };      // 5.28.0: 모두 위인이므로 찜한 위인은 한 번에 p%, pity 번 안에는 반드시 (save.wi.p = 찜한 위인이 오지 않은 수). p0 = 옛 규칙의 몫
+DS.wiWishP = function () { return DS.WI_P.only ? DS.WI_WISH.p : DS.WI_WISH.p0; };
+function pityMax() { return DS.WI_P.only ? DS.WI_WISH.pity : DS.WI_P.pity; }
 function wishFix(R) {
   if (R.w == null) return [];
   var a = Array.isArray(R.w) ? R.w.filter(function (id, i, L) { return okId(id) && L.indexOf(id) === i; }).slice(0, DS.WI_WISH.max) : [];
@@ -91,7 +93,7 @@ DS.wiLive = findLive;
 function syncP(s, m) {
   var P = s && s.lin && s.lin.P, p = m && m.pid && P ? P[m.pid] : null;
   if (!p || typeof p !== 'object') return;
-  if (m.wi) { p.wi = m.wi; if (m.wa) p.wa = 1; else delete p.wa; }
+  if (m.wi) { p.wi = m.wi; if (m.wa) p.wa = 1; else delete p.wa; if (m.wo) p.wo = 1; else delete p.wo; }
 }
 DS.wiSyncP = syncP;
 function hist(R, id, k, s) { R.h.push({ id: id, k: k, tm: Math.round(+s.time || 0) }); if (R.h.length > 30) R.h.splice(0, R.h.length - 30); }
@@ -124,13 +126,13 @@ function pool(s) {
   return out;
 }
 DS.wiPool = pool;
-function pickOf(s, R, list, force) {
+function pickOf(s, R, list, force, sure) {
   if (typeof force === 'string') { for (var i = 0; i < list.length; i++) if (list[i].w.id === force) return list[i]; return null; }
   if (!list.length) return null;
   var wish = wishFix(R);
   if (wish.length) {      // 5.27.0 찜하기: 절반은 찜한 위인 가운데서 (다른 굴림의 차례는 건드리지 않는다)
     var cand = list.filter(function (x) { return wish.indexOf(x.w.id) >= 0 && !(x.L && x.L.who.wa); });
-    if (cand.length && (DS.hash2 ? DS.hash2(R.t, R.s % 100000, 443) : Math.random()) < DS.WI_WISH.p / 100) return cand[Math.floor((DS.hash2 ? DS.hash2(R.t, R.s % 100000, 557) : Math.random()) * cand.length) % cand.length];
+    if (cand.length && (sure || (DS.hash2 ? DS.hash2(R.t, R.s % 100000, 443) : Math.random()) < DS.wiWishP() / 100)) return cand[Math.floor((DS.hash2 ? DS.hash2(R.t, R.s % 100000, 557) : Math.random()) * cand.length) % cand.length];
   }
   var h = DS.hash2 ? DS.hash2(R.t, R.s % 100000, 331) : Math.random();
   return list[Math.floor(h * list.length) % list.length];
@@ -141,21 +143,25 @@ DS.recruitHero = function (save, rnd, opt) {
   if (!save || !LIST.length || opt.ch || opt.cls || opt.wi === false || DS.WI_OFF) return rh0.apply(this, arguments);
   var R = rec(save), force = opt.wi || DS.wiForce || null;
   if (typeof force === 'string' && !okId(force)) force = null;
-  R.t++; R.p++;
-  var hit = !!force || R.p >= DS.WI_P.pity || roll(R) < DS.WI_P.rate / 100;
+  var only = !!DS.WI_P.only, sure = false;
+  R.t++;
+  if (only) { if (wishFix(R).length) { R.p++; sure = R.p >= DS.WI_WISH.pity; } else R.p = 0; }      // 5.28.0: 천장은 찜한 위인의 것
+  else R.p++;
+  var hit = !!force || only || R.p >= DS.WI_P.pity || roll(R) < DS.WI_P.rate / 100;
   var oc = {}, kc; for (kc in opt) oc[kc] = opt[kc];
   if (!hit) { oc.cut5 = DS.WI_P.rate; return rh0.call(this, save, rnd, oc); }      // 2.21.0: 위인 몫(5%)은 전설 몫(20%)에서 나온다 — 위인이 아닌 전설은 15%
-  var pk = pickOf(save, R, pool(save), force);
-  if (!pk) { R.p = Math.min(R.p, DS.WI_P.pity - 1); return rh0.call(this, save, rnd, oc); }      // 자리가 없으면 다음에 (천장은 그대로 남는다)
-  R.p = 0;
+  var pk = pickOf(save, R, pool(save), force, sure);
+  if (!pk) { R.p = Math.min(R.p, pityMax() - 1); return rh0.call(this, save, rnd, oc); }      // 자리가 없으면 다음에 (천장은 그대로 남는다)
   var w = pk.w, o = oRec(R, w.id), r, wished = unwish(R, w.id);
+  if (!only || wished) R.p = 0; else R.p = Math.min(R.p, DS.WI_WISH.pity - 1);
   if (pk.L) {      // 겹침: 각성, 그다음은 모집권 한 장
-    var L = pk.L, k = L.who.wa ? 'dup' : 'up';
+    var L = pk.L, k = L.who.wa ? 'dup' : 'up', gain = k === 'up' && !L.who.wo && DS.wiAwGain ? DS.wiAwGain() : 0;      // 5.28.0: 각성하며 오르는 능력 (%)
     if (k === 'up') { awaken(save, L, w); o.a = 1; } else save.tickets = (save.tickets || 0) + 1;
     o.n = (o.n || 0) + 1; hist(R, w.id, k, save);
     var ch = L.ch || (save.chars && save.chars[save.hero]) || null;
     var back = { m: L.who, ch: ch, role: 'wi', g: 5, wi: { id: w.id, k: k, lord: L.lord ? 1 : 0 } };
     if (wished) back.wi.wish = 1;
+    if (gain) back.wi.gain = gain;
     return back;
   }
   var o2 = {}, kk; for (kk in opt) o2[kk] = opt[kk];
@@ -169,7 +175,7 @@ DS.recruitHero = function (save, rnd, opt) {
   r.g = 5; r.wi = { id: w.id, k: again ? 'again' : 'new' }; if (wished) r.wi.wish = 1;
   return r;
 };
-DS.wiPityLeft = function (s) { var R = s && s.wi && typeof s.wi === 'object' ? s.wi : null, p = R && R.p >= 0 ? Math.floor(R.p) : 0; return Math.max(1, DS.WI_P.pity - p); };
+DS.wiPityLeft = function (s) { var R = s && s.wi && typeof s.wi === 'object' ? s.wi : null, p = R && R.p >= 0 ? Math.floor(R.p) : 0; return Math.max(1, pityMax() - p); };      // only: 찜한 위인까지 남은 수
 
 // ── 칭호 ──
 DS.wiTitle = function (who) { var w = DS.wiData(who); return w ? (who.wa ? w.at : w.t) : ''; };
@@ -225,7 +231,7 @@ if (ls0) DS.linSucceed = function (s, chId, pick, opt) {
   try {      // 2.24.0: 가계도 줄이 없던 위인은 이을 때 새 줄을 받는다 (m.pid) — 그 줄에도 위인 칸을 적어야 맹주가 되어도 모습 · 빛깔이 남는다
     wm.forEach(function (m) { syncP(s, m); });
     var h = s.chars[s.hero], p = h && h.pid && s.lin && s.lin.P ? s.lin.P[h.pid] : null;
-    if (h && h.ps && p && okId(p.wi) && p.st === 'live') { h.ps.wi = p.wi; if (p.wa) h.ps.wa = 1; h.ps.ul = 'w_' + p.wi + (p.wa ? '_x' : ''); if (!h.ps.nk) h.ps.nk = p.wa ? W[p.wi].at : W[p.wi].t;
+    if (h && h.ps && p && okId(p.wi) && p.st === 'live') { h.ps.wi = p.wi; if (p.wa) h.ps.wa = 1; if (p.wo) h.ps.wo = 1; h.ps.ul = 'w_' + p.wi + (p.wa ? '_x' : ''); if (!h.ps.nk) h.ps.nk = p.wa ? W[p.wi].at : W[p.wi].t;
       // 2.24.0: 위인은 맹주가 되어도 제 이름 (「한울 2세」가 아니라 「김유신」) · 고른 호가 있으면 그 호
       if (r && h.name && h.name.indexOf(W[p.wi].n) < 0 && !(opt && opt.ho && opt.ho.k === 'free')) h.name = W[p.wi].n; }
   } catch (x) { if (DS.DEBUG) throw x; }
@@ -255,8 +261,9 @@ DS.wiAnec = function (w, s, i) { var n = ''; try { n = s && s.chars && s.chars[s
 function fixWho(x) {
   if (!x || typeof x !== 'object') return;
   if (x.wi == null && x.wa == null) return;
-  if (!okId(x.wi)) { delete x.wi; delete x.wa; return; }
+  if (!okId(x.wi)) { delete x.wi; delete x.wa; delete x.wo; return; }
   if (x.wa && x.wa !== 1) x.wa = 1; if (!x.wa) delete x.wa;
+  if (x.wo && x.wo !== 1) x.wo = 1; if (!x.wo) delete x.wo;
   x.ul = 'w_' + x.wi + (x.wa ? '_x' : '');
 }
 DS.wiFix = function (s) {
@@ -277,6 +284,12 @@ DS.wiFix = function (s) {
   R.h = R.h.filter(function (e) { return e && typeof e === 'object' && okId(e.id) && /^(new|again|up|dup)$/.test(e.k); }).slice(-30).map(function (e) { return { id: e.id, k: e.k, tm: isFinite(+e.tm) ? Math.round(+e.tm) : 0 }; });
   R.t = Math.min(1e9, Math.floor(R.t));
   wishFix(R);      // 5.27.0 찜: 모르는 이름과 겹친 이름을 걷고 셋까지
+  if (R.v2 !== 1) {      // 5.28.0: 이 판 전에 온 위인은 「옛 위인」(wo) · 능력이 예전 그대로다 (wi_stats.js DS.wiRawK). 한 번만 매긴다
+    (Array.isArray(s.mercs) ? s.mercs : []).forEach(function (m) { if (m && okId(m.wi)) m.wo = 1; });
+    if (s.chars && typeof s.chars === 'object') for (var ck in s.chars) { var cc = s.chars[ck]; if (cc && cc.ps && okId(cc.ps.wi)) cc.ps.wo = 1; }
+    if (P && typeof P === 'object') for (var qk in P) { var q = P[qk]; if (q && typeof q === 'object' && okId(q.wi) && q.st === 'live') q.wo = 1; }
+    R.v2 = 1;
+  }
   try { heal224(s, R); } catch (x) { if (DS.DEBUG) throw x; }
   try { DS.wiSync(s); } catch (x) { if (DS.DEBUG) throw x; }
   return s;
@@ -286,7 +299,7 @@ DS.wiFix = function (s) {
 function heal224(s, R) {
   var h = s.chars && s.chars[s.hero], ps = h && h.ps; if (!ps || typeof ps !== 'object' || ps.wi || typeof ps.ul !== 'string') return;
   var mt = /^w_(.+?)(_x)?$/.exec(ps.ul), id = mt && mt[1]; if (!okId(id) || findLive(s, id)) return;
-  ps.wi = id; if (mt[2]) ps.wa = 1; ps.g = 5; if (!ps.nk) ps.nk = ps.wa ? W[id].at : W[id].t;
+  ps.wi = id; if (mt[2]) ps.wa = 1; ps.wo = 1; ps.g = 5; if (!ps.nk) ps.nk = ps.wa ? W[id].at : W[id].t;
   var P = s.lin && s.lin.P, p = P && h.pid ? P[h.pid] : null;
   if (p && typeof p === 'object') { p.wi = id; if (ps.wa) p.wa = 1; }
   var o = R.o[id]; if (o) { if (!o.live && o.d > 0) { o.d--; if (!o.d) delete o.d; } o.live = 1; if (ps.wa) o.a = 1; }

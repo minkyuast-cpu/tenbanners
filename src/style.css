@@ -9508,3 +9508,7 @@ html body #app#app .wicard.wished { border-color: #ff6f61; }
 .wiwish small { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 .wiwish.on small { color: #ff9a8a; }
 .wicut.wish .wichd { color: #ffb0a4; text-shadow: 0 0 10px #ff6f61; }
+
+/* ── 5.28.0 위인만 온다: 도감의 「각성하면 능력 +n%」 한 줄 ── */
+.wisk.aw .wiawg { margin: 2px 0 0; color: #ffd77a; font-size: 12px; }
+.wisk.aw .wiawg b { margin-right: 4px; color: var(--ember); }

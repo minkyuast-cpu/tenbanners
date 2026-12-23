@@ -72,6 +72,7 @@
 | `src/wi_scr.js`, `src/wi_scr_art.js`, `src/wi_scr_fx.js` | 5.25.0 에 온 위인 30명(DC 만화 · 해리 포터 · 만화영화 등)의 표, 그림, 전용 필살기 연출 (`tools/t_scr.js`). 가슴의 표식은 본뜨지 않고 단순한 모양으로 그렸다 |
 | `src/wi_bond.js` 의 작품 인연 | 5.26.0. 같은 작품의 위인 셋 이상이 한 집에 살아 있으면 맺어진다(`DS.WI_WORK`, `DS.wbMine`). 사람은 위인 표의 묶음 이름(era.set)으로 모으므로, 위인을 더할 때 같은 작품이면 같은 묶음 이름을 쓰거나 `WORK_DEF` 의 묶음 목록에 더한다. 숨은 인연 12개(`DS.WI_BOND`)와 수를 따로 센다 (`tools/t_workbond.js`) |
 | `src/wi.js` 의 찜하기 | 5.27.0. 위인을 셋까지 찜해 두면(`save.wi.w`, `DS.wiWishToggle`, `DS.WI_WISH`) 위인이 올 때 절반은 찜한 위인 가운데서 온다. 위인이 오는 때(5%, 천장)는 바꾸지 않고, 찜이 없으면 굴림이 예전과 똑같다. 도감의 단추와 표는 `src/wi_ui.js` (`tools/t_wish.js`) |
+| 위인만 오는 영웅관 | 5.28.0 (주인 결정). `DS.WI_P.only` 가 켜져 있으면 영웅관의 모든 모집이 위인이다 (`src/wi.js` DS.recruitHero). 모두 위인이면 싸움이 쉬워지므로 각성 전 위인은 능력 × `DS.WI_P.raw`(0.8), 각성하면 그대로다 (`src/wi_stats.js` DS.wiRawK · 우리 편 사양에만 건다). 5.28.0 전에 온 위인은 `wo` 표시로 예전 그대로. 찜은 한 번에 10%, 30번 안에 반드시 (`save.wi.p`). 값을 바꾸면 봇으로 다시 잰다: `BOTWIOLD=1`(옛 규칙), `BOTWIK=0.8` (`tools/bot.js`, 40판 기준 옛 규칙 전멸 50 · 쓰러짐 2.0) |
 | `src/sidestep.js`, `src/bossmeter.js`, `src/arenascene.js` | 비키기, 보스의 체력과 기술, 전장의 깃발 |
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
 | `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |

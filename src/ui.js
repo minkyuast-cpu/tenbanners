@@ -869,25 +869,26 @@ function mercShop() {
     var tk = s.tickets || 0, nx = tk ? 0 : tkNext(s);      // 2.7.2: 모집권이 구석의 작은 글씨라 몇 장인지 몰랐다 — 카드 맨 위의 큰 칸으로
     // 2.30.0: 모집 단추가 맨 위. 값 풀이 · 가문 자리 · 확률은 아래에 접어 둔다
     var hr = DS.heroRoom(s), shut = DS.closedCls ? DS.closedCls(s) : [], vacN = hr.filter(function (ch) { return DS.vacant(s, ch); }).length, od = Math.round(DS.openOdds(s) * 100);
-    var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0;
+    var wc = wiCan(s), zzN = DS.fzShutList ? DS.fzShutList(s).length : 0, WO = !!(DS.WI_P && DS.WI_P.only);      // 5.28.0 WO: 영웅관에는 위인만 온다
     html += firstTeam(s, direct, reserve);
-    html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">한 번에 한 사람, 병과는 무작위</small></div>' +
-      (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>위인이 꼭 온다</small></span>' +      // 2.21.0 위인 모집권
+    html += '<div class="gacha"><div class="gh"><b>영웅 모집</b><small class="ghs">' + (WO ? '한 번에 위인 한 사람, 병과는 무작위' : '한 번에 한 사람, 병과는 무작위') + '</small></div>' +
+      (s.wtk > 0 ? '<div class="gtk on leg wtk hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.wtk + '</b><small>장</small></span><span class="gtx"><b>위인 모집권</b><small>' + (WO ? '이미 각성한 위인은 빼고 온다' : '위인이 꼭 온다') + '</small></span>' +      // 2.21.0 위인 모집권
         '<button class="btn gold bytk legtk wtkb gtkb" data-pull="wi"' + (why || !wc ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : !wc ? '올 위인이 없다' : s.wtk + '장 → ' + (s.wtk - 1) + '장') + '</small></button></div>' : '') +
       '<div class="gmain' + (tk ? ' tk' : '') + '">' +
       '<div class="gtk' + (tk ? ' on' : '') + '">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + tk + '</b><small>장</small></span><span class="gtx"><b>영웅 모집권</b><small>' + (tk ? '골드보다 먼저 쓴다. 값이 오르지 않는다' : nx ? '다음 모집권: ' + nx + '번 시나리오를 처음 깨면' : '시나리오 ' + (DS.TICKET_EVERY || 10) + '번째마다, 빈 가문이 생기면 새벽에 온다') + '</small></span></div>' +
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
       '<div class="gbtn one"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '모집권으로 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button></div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
-      (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>전설 등급이 꼭 온다</small></span>' +
+      (s.ltk > 0 ? '<div class="gtk on leg hasb">' + DS.iconHtml('misc', 'ticket', { size: 40 }) + '<span class="gtn"><b class="num">' + s.ltk + '</b><small>장</small></span><span class="gtx"><b>전설 영웅 모집권</b><small>' + (WO ? '위인이 온다' : '전설 등급이 꼭 온다') + '</small></span>' +
         '<button class="btn gold bytk legtk gtkb" data-pull="leg"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>모집</span><small>' + (why ? '막사 가득' : s.ltk + '장 → ' + (s.ltk - 1) + '장') + '</small></button></div>' : '') +
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       (!hr.length && !shut.length ? heroRoomLine(s) :
         foldBtn('ghouse', '가문 자리', (shut.length ? '닫힌 가문 ' + shut.length + '곳, ' + (od >= 100 ? '이번에 꼭 연다' : '열 확률 ' + od + '%') : vacN ? '빈 가문 ' + vacN + '곳' : '모두 찼다') + (zzN ? ' · 잠든 가문 ' + zzN + '곳' : '') + ' · 막사 ' + DS.barracks(s).length + '/' + DS.MERC_MAX) + (FOLD.ghouse ? heroRoomLine(s) : '')) +
       '<p class="pity f26why">' + (tk ? '골드로는 ' + coin(cost) + ' · ' : '') + '빈 가문 <b>' + eN + '곳</b>' + (ease > 0 ? ' · 기본값 ' + coin(base) + '까지 ' + ease + '계절' : '') + ' <button class="lnk" data-pfold="gwhy" aria-expanded="' + !!FOLD.gwhy + '">값은 어떻게 정해지나 ' + (FOLD.gwhy ? '▾' : '▸') + '</button></p>' +      // 2.6: 값 풀이는 접어 둔다
       (FOLD.gwhy ? '<p class="gwhy">빈 가문이 많을수록 싸다. 지금 빈 가문 <b>' + eN + '곳</b>. 부를 때마다 오르고 계절마다 내려간다. 아무리 올라도 ' + coin(DS.RECRUIT.cap || 10000) + '을 넘지 않는다.' + (ease > 0 ? ' <b>기본값 ' + coin(base) + '까지 ' + ease + '계절</b>' : '') + ' 모집권은 시나리오 ' + (DS.TICKET_EVERY || 10) + '개마다, 그리고 2, 3, 4, 5, 6, 7, 9, 11, 13번을 처음 깰 때 한 장.</p>' : '') +
+      (WO ? '<p class="pity wionly">영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다.</p>' :
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
-      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다.</p>' : '') : '') + '</div>';      // 2.21.0
+      (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다.</p>' : '') : '')) + '</div>';      // 2.21.0
     var fl = (s.fallen || []).slice().reverse();
     if (fl.length) {
       if (DS.poleOpen && DS.poleInfo) html += '<button class="pfold polelk" data-polego="1"><b>추모 ' + fl.length + '명</b><small>마을 한가운데 ' + esc(DS.poleInfo(s).name) + '에 새겼다. 가서 읽어 주자</small><i aria-hidden="true">▸</i></button>';      // 2.6.0: 추모는 깃대에서 (stage.js)
@@ -2797,7 +2798,8 @@ function tabHelp() {
       '<b>대물림</b>: 맹주가 바뀌면 다음 맹주는 선대와의 레벨 차이 가운데 일부를 잇는다. 공훈 계급이 높을수록 많이 잇는다.' + '<table class="htab"><thead><tr><th>누가</th><th>신참</th><th>' + esc(DS.hName(DS.HVET.length - 1)) + '</th></tr></thead><tbody>' + [['맹주의 핏줄', 'kid'], ['맹주의 양자', 'adopt']].map(function (r) { var H = DS.HEIR[r[1]]; return '<tr><th>' + r[0] + '</th><td class="num">' + Math.round(H[0] * 100) + '%</td><td class="num">' + Math.round(H[1] * 100) + '%</td></tr>'; }).join('') + '</tbody></table>' + '<small>다른 가문의 가주를 맹주로 세우면 그 사람 가문의 계급으로 양자 몫을 잇는다. 막사에서 저절로 이은 이는 제 레벨 그대로다.</small>',
       '위쪽 초상: 아래 알약은 그 가문 가주의 「단과 레벨」, 오른쪽 위 표식은 <b>가문 공훈</b>이다. 갈매기 하나 숙련, 둘 고참, 셋 정예, 별 용사, 빛나는 별 불멸, 그 위로 명가, 명문, 천하명문.',
       '사람의 등급과 단은 인물 정보의 단계표에서, 가문 공훈은 가문 창 맨 위에서 본다.',
-      '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 안 나와도 사람은 다 귀하다.']],
+      (DS.WI_P && DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 위인 도감에서 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다. 누가 와도 사람은 다 귀하다.' :
+      '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 안 나와도 사람은 다 귀하다.')]],
     ['조작', 0, [
       '<b>화면 왼쪽 아래를 누른 채 끌면 조이스틱으로 이동</b>, <b>적을 누르면 공격</b>. 선택한 가문이 앞장서고 나머지가 따라온다. 손을 떼면 그 자리에 선다.',
       '가게, 마을 사람, 시나리오 입구, 지역 출구는 눌러도 그리로 걸어간다. PC에서는 WASD나 방향키로도 걷는다.',

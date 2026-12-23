@@ -1,4 +1,4 @@
-// 따끄쎄이버 — 5.27.0 「찜하기」 검사: 셋까지 찜 · 위인이 올 때 절반은 찜한 위인 · 온 위인은 찜에서 빠진다 · 찜이 없으면 굴림이 예전과 같다 · 도감의 단추와 표 · 저장
+// 따끄쎄이버 — 5.27.0 「찜하기」 검사 (5.28.0 위인만 오는 영웅관에 맞춤): 셋까지 찜 · 한 번에 10%, 30번 안에 반드시 · 온 위인은 찜에서 빠진다 · 찜이 없으면 굴림이 예전과 같다 · 도감의 단추와 표 · 저장
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
@@ -8,26 +8,26 @@ module.exports = async function (page, shot, L) {
   // ① 규칙: 셋까지, 겹치지 않게, 없는 이름은 안 된다, 풀 수 있다
   let c = await ev(() => { const s = DS.G.save, T = DS.wiWishToggle, r = [T(s, 'luffy'), T(s, 'soro'), T(s, 'nami_x_nope'), T(s, 'ichigo'), T(s, 'naruto')], list = DS.wiWishes(s).slice(), off = T(s, 'soro'), after = DS.wiWishes(s).slice();
     return { r, list, off, after, max: DS.WI_WISH.max, p: DS.WI_WISH.p, txt: r.concat([off]).map(x => x.why || '').join(' ') }; });
-  A(c.max === 3 && c.p === 50 && c.r[0].on && c.r[1].on && !c.r[2].on && c.r[2].why && c.r[3].on && !c.r[4].on && c.r[4].full && c.list.join() === 'luffy,soro,ichigo', 'three wishes at most, unknown names refused: ' + c.list.join());
+  A(c.max === 3 && c.p === 10 && c.r[0].on && c.r[1].on && !c.r[2].on && c.r[2].why && c.r[3].on && !c.r[4].on && c.r[4].full && c.list.join() === 'luffy,soro,ichigo', 'three wishes at most, unknown names refused: ' + c.list.join());
   A(!c.off.on && c.after.join() === 'luffy,ichigo' && !/[—–]|위력|undefined/.test(c.txt), 'a wish can be dropped (' + c.after.join() + '); the fourth is refused with 「' + c.r[4].why + '」');
-  // ② 확률: 같은 저장을 베껴 위인이 올 때마다 무엇이 오는지 센다 (찜 2명, 290명 가운데)
-  c = await ev(() => { const base = JSON.stringify(DS.G.save); let wish = 0, hits = 0, kept = 0;
-    for (let i = 0; i < 400; i++) { const s = DS.Save.read(base); s.wi.s = 1000 + i * 7; s.wi.t = i * 3; s.wi.p = DS.WI_P.pity - 1; s.wi.w = ['luffy', 'ichigo'];
+  // ② 확률 (5.28.0 부터 영웅관에는 위인만 온다): 찜한 위인은 한 번에 10%, 30번 안에는 반드시. 온 사람은 찜에서 빠지고 나머지는 남는다
+  c = await ev(() => { const base = JSON.stringify(DS.G.save); let wish = 0, hits = 0, kept = 0, sure = 0;
+    for (let i = 0; i < 400; i++) { const s = DS.Save.read(base); s.wi.s = 1000 + i * 7; s.wi.t = i * 3; s.wi.p = 0; s.wi.w = ['luffy', 'ichigo'];
       const r = DS.recruitHero(s, Math.random, {}); if (!r || !r.wi) continue; hits++; const on = r.wi.id === 'luffy' || r.wi.id === 'ichigo';
-      if (on) { wish++; if (r.wi.wish === 1 && DS.wiWishes(s).indexOf(r.wi.id) < 0 && DS.wiWishes(s).length === 1) kept++; } else if (r.wi.wish === undefined && DS.wiWishes(s).length === 2) kept++; }
-    return { hits, wish, kept }; });
-  A(c.hits === 400 && c.wish > 160 && c.wish < 240, 'at the guaranteed pull a wished hero comes about half the time: ' + c.wish + ' of ' + c.hits);
-  A(c.kept === c.hits, 'the hero who came leaves the wish list, the others stay (' + c.kept + ' of ' + c.hits + ')');
-  // ③ 찜이 없으면 예전과 똑같이 굴린다 (같은 씨앗, 같은 차례 → 같은 위인). 찜이 있어도 위인이 오는 때(5% · 천장)는 바뀌지 않는다
-  c = await ev(() => { const base = JSON.stringify(DS.G.save); const run = w => { const s = DS.Save.read(base); delete s.wi.w; if (w) s.wi.w = w; s.wi.s = 4242; s.wi.t = 0; s.wi.p = 0; s.tickets = 999; const out = []; for (let i = 0; i < 260; i++) { const r = DS.recruitHero(s, Math.random, {}); out.push(r && r.wi ? i : -1); } return out.filter(x => x >= 0).join(); };
-    const s1 = DS.Save.read(base); delete s1.wi.w; s1.wi.s = 77; s1.wi.t = 5; s1.wi.p = DS.WI_P.pity - 1; const a = DS.recruitHero(s1, Math.random, {});
-    const s2 = DS.Save.read(base); delete s2.wi.w; s2.wi.s = 77; s2.wi.t = 5; s2.wi.p = DS.WI_P.pity - 1; const b = DS.recruitHero(s2, Math.random, {});
-    return { none: run(null), some: run(['luffy', 'ichigo', 'soro']), a: a.wi.id, b: b.wi.id, rate: DS.WI_P.rate, pity: DS.WI_P.pity }; });
-  A(c.none === c.some && c.none.length > 0 && c.a === c.b && c.rate === 5 && c.pity === 100, 'wishing changes who comes, never when: heroes arrive on the same pulls (' + c.none + '), rate ' + c.rate + '%, pity ' + c.pity);
+      if (on) { wish++; if (r.wi.wish === 1 && DS.wiWishes(s).indexOf(r.wi.id) < 0 && DS.wiWishes(s).length === 1 && s.wi.p === 0) kept++; } else if (r.wi.wish === undefined && DS.wiWishes(s).length === 2 && s.wi.p === 1) kept++; }
+    for (let i = 0; i < 40; i++) { const s = DS.Save.read(base); s.wi.s = 500 + i * 11; s.wi.t = i; s.wi.p = DS.WI_WISH.pity - 1; s.wi.w = ['luffy', 'ichigo']; const r = DS.recruitHero(s, Math.random, {}); if (r && r.wi && r.wi.wish === 1 && s.wi.p === 0) sure++; }
+    return { hits, wish, kept, sure, only: DS.WI_P.only, p: DS.WI_WISH.p, pity: DS.WI_WISH.pity }; });
+  A(c.only === true && c.hits === 400, 'every pull at the hall brings a 위인 (' + c.hits + ' of 400)');
+  A(c.p === 10 && c.wish >= 22 && c.wish <= 68, 'a wished hero comes about one time in ten: ' + c.wish + ' of ' + c.hits);
+  A(c.kept === c.hits && c.pity === 30 && c.sure === 40, 'the hero who came leaves the wish list and the count starts again; on the 30th pull a wished hero is sure (' + c.sure + ' of 40)');
+  // ③ 찜이 없으면 누가 올지는 저장의 씨앗만 따른다 (같은 씨앗, 같은 차례 → 같은 위인). 찜이 없으면 천장을 세지 않는다
+  c = await ev(() => { const base = JSON.stringify(DS.G.save); const run = () => { const s = DS.Save.read(base); delete s.wi.w; s.wi.s = 4242; s.wi.t = 0; s.wi.p = 0; const out = []; for (let i = 0; i < 12; i++) { const r = DS.recruitHero(s, Math.random, {}); out.push(r && r.wi ? r.wi.id : '-'); } return { ids: out.join(), p: s.wi.p }; };
+    const a = run(), b = run(); return { a: a.ids, b: b.ids, p: a.p }; });
+  A(c.a === c.b && c.a.indexOf('-') < 0 && c.p === 0, 'with no wish, who comes follows the save alone (' + c.a.split(',').slice(0, 4).join() + ' …) and no count is kept');
   // ④ 이미 각성해 함께 있으면 찜할 수 없다. 함께 있지만 각성 전이면 찜할 수 있고, 오면 각성한다
   c = await ev(() => { const s = DS.G.save; s.wi.w = []; DS.wiForce = 'mihawk'; const r1 = DS.recruitHero(s, Math.random, {}); DS.wiForce = null;
-    const t1 = DS.wiWishToggle(s, 'mihawk'); s.wi.p = DS.WI_P.pity - 1; let r2 = null, n = 0;
-    while (n++ < 60) { const b = JSON.stringify(s); const t = DS.Save.read(b); t.wi.t += n; t.wi.p = DS.WI_P.pity - 1; const r = DS.recruitHero(t, Math.random, {}); if (r && r.wi && r.wi.id === 'mihawk') { r2 = { k: r.wi.k, wish: r.wi.wish, left: DS.wiWishes(t).length, why: DS.wiWishWhy(t, 'mihawk'), again: DS.wiWishToggle(t, 'mihawk') }; break; } }
+    const t1 = DS.wiWishToggle(s, 'mihawk'); let r2 = null, n = 0;
+    while (n++ < 60) { const b = JSON.stringify(s); const t = DS.Save.read(b); t.wi.t += n; t.wi.p = DS.WI_WISH.pity - 1; const r = DS.recruitHero(t, Math.random, {}); if (r && r.wi && r.wi.id === 'mihawk') { r2 = { k: r.wi.k, wish: r.wi.wish, left: DS.wiWishes(t).length, why: DS.wiWishWhy(t, 'mihawk'), again: DS.wiWishToggle(t, 'mihawk') }; break; } }
     return { k1: r1 && r1.wi && r1.wi.k, t1, r2 }; });
   A(c.k1 === 'new' && c.t1.on && c.r2 && c.r2.k === 'up' && c.r2.wish === 1 && c.r2.left === 0, 'a hero already with us can be wished for; when they come again they awaken and leave the list');
   A(c.r2.why && !c.r2.again.on && c.r2.again.why === c.r2.why, 'an awakened hero who is with us cannot be wished for: 「' + c.r2.why + '」');
@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
   A(c && /^찜하기/.test(c.t) && /3명까지 \(1\/3\)/.test(c.t) && c.pressed === 'false' && c.h >= 40 && c.fit && c.small >= 11, 'the hero page has one line: 「' + (c && c.t) + '」 (button ' + (c && Math.round(c.h)) + 'px tall)');
   await page.click('.widex [data-wiwish]'); await L.sleep(500);
   c = await ev(() => { const o = document.querySelector('.widex'), w = o.querySelector('.wiwish'), b = w.querySelector('[data-wiwish]'), toast = (document.querySelector('#toast') || {}).innerText || ''; return { t: w.innerText.replace(/\s+/g, ' '), pressed: b.getAttribute('aria-pressed'), on: w.classList.contains('on'), list: DS.wiWishes(DS.G.save).join(), toast}; });
-  A(/^찜 풀기/.test(c.t) && /찜했다 \(2\/3\)/.test(c.t) && c.pressed === 'true' && c.on && c.list === 'luffy,ichigo' && /쿠로사키 이치고를 찜했다 \(2\/3\)/.test(c.toast), 'tapping it wishes for the hero: 「' + c.t + '」, toast 「' + c.toast.trim() + '」');
+  A(/^찜 풀기/.test(c.t) && /찜했다 \(2\/3\)\. 한 번에 10%, 30번 안에는 반드시 온다/.test(c.t) && c.pressed === 'true' && c.on && c.list === 'luffy,ichigo' && /쿠로사키 이치고를 찜했다 \(2\/3\)/.test(c.toast), 'tapping it wishes for the hero: 「' + c.t + '」, toast 「' + c.toast.trim() + '」');
   await shot('wish_detail');
   await page.click('.widex [data-wiback]'); await L.sleep(500);
   c = await ev(() => { const o = document.querySelector('.widex'), cards = [...o.querySelectorAll('.wicard.wished')], st = o.querySelector('[data-wistate]'); st.value = 'wish'; st.dispatchEvent(new Event('change', { bubbles: true })); const shown = [...o.querySelectorAll('.wicard')].filter(x => !x.hidden);
@@ -52,7 +52,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.wiCutEnd(); DS.wiCutForce = false; DS.ui.closeAll(); }); await L.sleep(400);
   // ⑦ 영웅관 한 줄과 작품 명단
   c = await ev(() => { const s = DS.G.save, a = DS.wiPityHtml(s), w0 = s.wi.w; delete s.wi.w; const b = DS.wiPityHtml(s); s.wi.w = w0; return { a: a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), b: b.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') }; });
-  A(/한 번에 5% · 찜 1명/.test(c.a) && !/찜/.test(c.b), 'the recruit hall line adds 「찜 1명」 only when there is a wish (' + c.a.trim() + ')');
+  A(/찜한 위인까지 \d+번 한 번에 10% · 찜 1명/.test(c.a) && /도감에서 찜해 두면 그 위인이 더 잘 온다/.test(c.b) && !/위인까지 \d+번/.test(c.b), 'the recruit hall line counts down to the wished hero (' + c.a.trim() + '); with no wish it only points to the dex');
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen('ichigo'); }); await L.sleep(600);
   await page.click('.widex [data-work]'); await L.sleep(600);
   c = await ev(() => { const o = document.querySelector('.wktrail'), b = o && o.querySelector('[data-wkmember="ichigo"] strong'); return { t: b ? b.textContent : '' }; });
