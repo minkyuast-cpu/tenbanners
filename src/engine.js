@@ -601,7 +601,7 @@ P.rouse = function (e) {
   var self = this;
   this.units.forEach(function (o) {
     if (o.dead || o.side !== 'enemy' || o.aggro) return;
-    if (o === e || (e.grp != null && o.grp === e.grp && !(o.calmT > self.t))) { o.aggro = true; o.stuck = 0; o.busy = Math.min(o.busy, 0.25 + self.rand() * 0.3); self.emit({ t: 'aggro', id: o.id }); }
+    if (o === e || (e.grp != null && o.grp === e.grp && !(o.calmT > self.t))) { o.aggro = true; o.stuck = 0; if (o.treasure) o.calmT = 0; o.busy = Math.min(o.busy, 0.25 + self.rand() * 0.3); self.emit({ t: 'aggro', id: o.id }); }      // 5.40.0: 보물 지기는 맞아서 깨면 여느 적처럼 싸운다
   });
   this.combat = true;
   this.hushT = 0;      // 연막 주머니는 싸움이 붙으면 끝난다

@@ -349,7 +349,7 @@ DS.scnGold = function (s) { if (s.pit) return Math.round(DS.PIT.gold[0] + DS.PIT
 //   예전 그림의 세로 자리(가운데 4 ~ 16 줄)를 Y() 로 늘려 놓는다: 보스의 방(위 네 줄)과 출발 자리(아래 네 줄)는 그대로, 그 사이가 길어진다.
 //   탁 트인 싸움터에는 가로막는 줄(gates)을 두어 방처럼 나눈다. 길은 그 줄을 뚫고 지난다. 초소 무리는 posts 줄에 선다 (DS.scnPosts).
 var SW = 13, SH0 = 20;
-DS.SCN_LONG = { h: 36, posts: 5, postsEarly: 3 };
+DS.SCN_LONG = { h: 36, posts: 5, postsEarly: 3, chest: { from: 3, gold: 6 } };      // chest (5.40.0 보물 지기): from 번 시나리오부터 궤짝 흉내쟁이 하나, 골드는 그 배
 // 갱도의 굴과 마지막 싸움(30번 · 제 싸움터가 따로 있다 — final.js)은 예전 그대로 20칸
 DS.scnH = function (s) { return !s || s.pit || s.boss === 'herald' ? SH0 : Math.max(SH0, Math.round(+DS.SCN_LONG.h || SH0)); };
 // 초소 무리가 서는 줄 (아래에서 위로). 예전 20칸: 13 · 9 · 7
@@ -534,6 +534,22 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
     var B = DS.BOSSES[s.boss], guard = Math.min(B.guard, n <= 1 ? 2 : n <= 4 ? 3 : 9) + (s.pitKind === 10 ? 2 : s.pitKind === 5 ? 1 : 0) + (B.guard > 0 ? more7 : 0);
     var boss = put(null, 6, 2, 'boss', s.bossK ? { boss: s.boss, L: Math.min((DS.PIT && DS.PIT.capL) || 100, s.L + 1), hm: s.bossK[0], am: s.bossK[1] } : BK7 ? { boss: s.boss, L: s.L + 1, hm: BK7[0], am: BK7[1] } : { boss: s.boss, L: s.L + 1 }); boss.obj = true;      // 2.2.3: 갱도 수문장 · 밑바닥 층의 갱도지기
     for (var q = 0; q < guard; q++) put(s.mobs[q % s.mobs.length], 6 + (q % 2 ? 1 : -1) * (1 + Math.floor(q / 2)), 3 + (q % 3 === 2 ? 1 : 0), 'boss', { L: s.L });
+  }
+  // 5.40.0 보물 지기: 긴 던전의 가운데 방 구석에 궤짝 흉내쟁이(갱도의 그 몬스터) 하나가 숨어 있다.
+  //   잡지 않아도 이긴다 (목표는 보스). 자고 있어서 직접 눌러 때려야 싸움이 붙는다: 들를지 말지는 고르는 몫이고, 잡으면 골드가 쏟아진다.
+  //   봇 40판: 깨어서 끼어들게 두면 쓰러짐 3.3 → 5.2, 자동 사냥이 달려들게 두면 전멸 153 → 204. 그래서 재웠다 (난이도를 올리지 않는다).
+  //   자리는 가운데 초소의 맞은편 벽 쪽, 초소보다 두 줄 위. 길과 이어진 빈 칸을 찾지 못하면 두지 않는다.
+  var CH = DS.SCN_LONG.chest;
+  if (long && CH && s.boss && s.boss !== 'herald' && !s.pit && !s.gen && n >= CH.from && DS.ENEMIES && DS.ENEMIES.mimic && posts.length >= 2) {
+    var mp = posts[Math.floor(Math.min(nPost, posts.length) / 2)], side = mp[0] <= 6 ? 1 : -1, spot = null;
+    var taken = function (x, y) { return units.some(function (u) { return Math.abs(u.x - x) <= 1 && Math.abs(u.y - y) <= 1; }); };
+    for (var dy = -2; dy >= -5 && !spot; dy--) for (var dx = 0; dx <= 3 && !spot; dx++) {
+      var cx = (side > 0 ? SW - 2 : 1) - side * dx, cy = mp[1] + dy;
+      if (cy < 6 || cy > SH - 6 || cx < 1 || cx > SW - 2 || Math.abs(cx - 6) < 3) continue;      // 가운데 길에서는 떨어져 있어야 한다
+      if (BLOCK[g[cy][cx]] || g[cy][cx] === 'L' || g[cy][cx] === '~' || taken(cx, cy) || !connect(g, 6, SH - 2, cx, cy)) continue;
+      spot = [cx, cy];
+    }
+    if (spot) { var tu = put('mimic', spot[0], spot[1], 'tr', { L: s.L }); tu.gold = Math.round((tu.gold || 0) * CH.gold); tu.pitRare = 1; tu.treasure = 1; tu.calmT = 1e9; }      // calmT: 궤짝인 척 자고 있다. 다가가도 깨지 않고 자동 사냥도 건드리지 않는다. 직접 때려야 깨어난다 (engine.js rouse 가 calmT 를 푼다)
   }
   var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]].map(function (p) { return [p[0], p[1] + (SH - SH0)]; });      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
   return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost) };
