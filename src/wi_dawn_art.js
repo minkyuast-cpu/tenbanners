@@ -1,34 +1,36 @@
 // 새벽의 열 사람. 작은 그림에서도 손에 든 것과 머리 모양만으로 누군지 보이게 한다.
 // 본래의 얼굴, 걷는 자세, 나이와 각성 표시는 wi_art.js 에 맡긴다.
+// 5.37 준비: 열 사람을 이름과 한마디에 맞춰 다시 그렸다 (문지기의 성문 방패와 열쇠, 종지기의 등에 진 종, 별을 세는 아이의 망원경 …).
+//   각성(S.wa)하면 그 사람의 필살기 이름대로 모습이 달라진다 (보름달, 등대의 빛줄기, 별자리의 문, 해를 가린 그림자).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var A = DS.WI_ART, T = DS.artTools;
 if (!A || !T) return;
 var gold = '#f7c75b', cream = '#fff1b6', ink = '#222039', steel = '#516082', mint = '#58e6cd', blue = '#62bfff', white = '#fff8ea', rose = '#ff8eb6', leaf = '#95db67', ember = '#ff873c', purple = '#9e67e1';
+var dwood = '#56381f', bronze = '#c08a3a', dgold = '#a8782a', red = '#d8442c';
 var line = T.line, curve = T.curve, dot = T.dot;
-function face(g, p, c) { T.part(g, function (g) { T.poly(g, p); }, c, {sd:1, hl:0.6, ln:0.65}); }
+var OPT = {sd:1, hl:0.6, ln:0.65};
+function face(g, p, c) { T.part(g, function (g) { T.poly(g, p); }, c, OPT); }
 function oval(g, x, y, a, b, c, r) { T.part(g, A.el(x,y,a,b,r), c, {sd:0.9, hl:0.55, ln:0.65}); }
+// 같은 빛깔의 조각 여럿을 한 번에 (세모 · 점 · 끊어진 줄)
+function multi(g, ps, c) { T.part(g, function (g) { ps.forEach(function (p) { T.poly(g, p); }); }, c, OPT); }
+function dots(g, ps, r, c) { g.beginPath(); ps.forEach(function (p) { g.moveTo(p[0]+r, p[1]); T.E(g, p[0], p[1], r, r); }); g.fillStyle = c; g.fill(); }
+function lines(g, segs, c, w) { g.beginPath(); segs.forEach(function (s) { g.moveTo(s[0], s[1]); for (var i=2; i<s.length; i+=2) g.lineTo(s[i], s[i+1]); }); g.lineWidth = w || .8; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = c; g.stroke(); }
+function rim(g, segs, c, w) { lines(g, segs, ink, w+1.3); lines(g, segs, c, w); }
+function ring(g, x, y, a, b, c, w) { g.save(); g.lineWidth = w; g.strokeStyle = c; g.beginPath(); T.E(g, x, y, a, b); g.stroke(); g.restore(); }
 function stone(g, x, y, r, c) {
   face(g,[x,y-r*1.25,x+r,y,x,y+r*1.25,x-r,y],c);
   dot(g,x-r*.18,y-r*.42,r*.22,white);
 }
 function flower(g,x,y,r,c) {
-  for (var i=0; i<5; i++) {
-    var a=i*1.2566-1.57;
-    oval(g,x+Math.cos(a)*r*.63,y+Math.sin(a)*r*.63,r*.6,r*.38,c,a);
-  }
+  T.part(g, function (g) {
+    for (var i=0; i<5; i++) { var a=i*1.2566-1.57, px=x+Math.cos(a)*r*.63, py=y+Math.sin(a)*r*.63; g.moveTo(px+Math.cos(a)*r*.6, py+Math.sin(a)*r*.6); T.E(g,px,py,r*.6,r*.38,a); }
+  }, c, {sd:.5, hl:.4, ln:.55});
   dot(g,x,y,r*.38,gold);
 }
 function star(g,x,y,r,c) {
   face(g,[x,y-r,x+r*.27,y-r*.25,x+r*.88,y,x+r*.27,y+r*.25,x,y+r,x-r*.27,y+r*.25,x-r*.88,y,x-r*.27,y-r*.25],c);
-}
-function moon(g,x,y,r,c) {
-  T.part(g,function(g) {
-    g.moveTo(x+r*.3,y-r);
-    g.bezierCurveTo(x-r*1.5,y-r,x-r*1.4,y+r*1.5,x+r,y+r*.6);
-    g.quadraticCurveTo(x-r*.6,y+r*.2,x+r*.3,y-r);
-  },c,{sd:.7,hl:.5,ln:.6});
 }
 function feather(g,x,y,a,r,c) {
   g.save(); g.translate(x,y); g.rotate(a); g.scale(r,r);
@@ -46,13 +48,17 @@ function ribbon(g,c,hi,dy) {
   curve(g,8,33,14,29,24,31,hi,.7);
   g.restore();
 }
-function wreath(g,x,y,r,c) {
-  for (var i=0;i<8;i++) {
-    var a=i*Math.PI/4;
-    stone(g,x+Math.cos(a)*r,y+Math.sin(a)*r,1.65,c);
-  }
+function leafs(g, ps, c) { T.part(g, function (g) { ps.forEach(function (p) { g.moveTo(p[0]+Math.cos(p[4])*p[2], p[1]+Math.sin(p[4])*p[2]); T.E(g, p[0], p[1], p[2], p[3], p[4]); }); }, c, {sd:.5, hl:.4, ln:.55}); }      // 잎 여럿: [x, y, 길이, 너비, 기울기]
+function flame(g,x,y,k,c,c2) {
+  face(g,[x-3*k,y,x-3.6*k,y-5*k,x-1.2*k,y-3.4*k,x,y-9*k,x+2*k,y-4*k,x+3.6*k,y-5.6*k,x+3*k,y,x,y+2*k],c);
+  if (c2) dot(g,x,y-1.4*k,1.5*k,c2);
 }
-function hero(id,c,trim,hat,back,hand) {
+function envelope(g,x,y,a,k) {      // 편지 한 통
+  g.save(); g.translate(x,y); g.rotate(a); g.scale(k,k);
+  face(g,[-5,-3.4,5,-3.4,5,3.4,-5,3.4],white); line(g,[-5,-3.4,0,.6,5,-3.4],'#c9b9a0',.6); dot(g,0,.8,1.1,red);
+  g.restore();
+}
+function hero(id,c,trim,hat,back,hand,front) {
   var key = 'dawn'+id;
   A.HAT[key]=function(g,S) {
     hat(g,S);
@@ -76,6 +82,7 @@ function hero(id,c,trim,hat,back,hand) {
     line(g,[23,38,32,43,40,38],trim,1.25);
     stone(g,32,42.5,2.2,c);
     if (S.wa) line(g,[28,44,32,47,36,44],gold,1);
+    if (front) front(g,S);
   };
   A.REPL[key]=1;
   A.PROP[key]=function(g,S,h) {
@@ -87,127 +94,212 @@ function hero(id,c,trim,hat,back,hand) {
     hand(g,S); g.restore();
   };
 }
-// 성돌은 성벽의 모양을 투구와 방패 양쪽에 새겼다.
-hero('seongdol',mint,gold,function(g){
-  oval(g,31,13,13,8,steel);
-  face(g,[17,19,17,8,22,8,22,11,27,11,27,6,35,6,35,11,40,11,40,8,45,8,45,19,34,17],gold);
-  line(g,[19,16,31,14,43,16],ink,1);
-  stone(g,31,13,3,mint);
+// 성돌 (해밀의 문지기): 성벽을 본뜬 돌 투구, 등에 멘 큰 성문 열쇠, 고양이 문까지 낸 성문 방패. 각성하면 투구에 망루와 깃발이 서고 방패 위에 고양이가 올라앉는다.
+hero('seongdol',mint,gold,function(g,S){
   face(g,[17,17,22,18,21,30,17,27],steel);
+  if (S.wa) { face(g,[27,7,27,1.4,35,1.4,35,7],'#d6cfba'); lines(g,[[29,1.4,29,3],[31,1.4,31,3],[33,1.4,33,3]],ink,.7); face(g,[30,3.6,32,3.6,32,6.4,30,6.4],ink); line(g,[43,8,43,.8],dwood,.9); face(g,[43.2,.8,50,2.4,43.2,4.4],red); }
+  face(g,[17,19,17,8,22,8,22,11,27,11,27,6,35,6,35,11,40,11,40,8,45,8,45,19,34,17],'#c9c2ae');
+  lines(g,[[17.6,13,22,13],[24,13.6,31,13.6],[33,13,40,13],[41,13.6,45,13.6],[27,9,35,9],[31,6.4,31,9],[20,13,20,17],[29,13.6,29,16.6],[37,13,37,16.6]],'#8a8472',.6);
+  face(g,[17,19,34,17,45,19,45,21.6,34,19.6,17,21.6],gold);
+  stone(g,31,18.4,2.2,mint);
 },function(g){
-  face(g,[14,12,21,12,21,38,14,47,9,39,9,28,14,27],steel);
-  line(g,[13,31,13,40],gold,1.3);
-},function(g){
-  face(g,[-9,-10,0,-14,9,-10,8,2,0,11,-8,2],gold);
-  face(g,[-6,-8,0,-11,6,-8,5,1,0,7,-5,1],steel);
-  stone(g,0,-2,4.5,mint); line(g,[-7,-8,0,-11,6,-8],cream,.9);
+  face(g,[23,21,11,25,8,46,22,47],'#754227');
+  ring(g,9.6,22,3.6,3.6,ink,3.2); ring(g,9.6,22,3.6,3.6,gold,1.7);
+  rim(g,[[12,25,20,45],[18,40.6,14.6,42.2],[19.4,44,16,45.6]],gold,1.7);
+},function(g,S){
+  face(g,[-9,9,-9,-9,-6,-14.6,0,-17,6,-14.6,9,-9,9,9],'#a86c38');
+  lines(g,[[-4.6,-15,-4.6,9],[0,-17,0,9],[4.6,-15,4.6,9]],dwood,.6);
+  lines(g,[[-9,-8,9,-8],[-9,3,9,3]],ink,2.6); lines(g,[[-9,-8,9,-8],[-9,3,9,3]],steel,1.5);
+  dots(g,[[-6.8,-8],[-2.3,-8],[2.3,-8],[6.8,-8],[-6.8,3],[6.8,3]],.6,cream);
+  ring(g,3.4,-2.6,1.7,1.7,gold,1);
+  face(g,[-2.6,9,-2.6,5.6,0,4,2.6,5.6,2.6,9],ink);
+  if (S.wa) {
+    line(g,[0,-16,0,3.4],cream,1.3);
+    face(g,[-3.4,-16.6,-4,-21.6,-1.6,-19.8,1.6,-19.8,4,-21.6,3.4,-16.6,0,-15.4],'#f0a040'); dots(g,[[-1.5,-18],[1.5,-18]],.6,ink);
+  }
 });
-hero('dalma',blue,white,function(g){
+// 달마루 (달을 따르는 기수): 이마에 초승달을 뿔처럼 세운 머리띠, 뒤로 날리는 두 가닥 목도리, 초승달 날에 길잡이 등불을 건 긴 자루. 각성하면 머리 뒤에 보름달이 뜨고 등불이 빛을 뿌린다.
+hero('dalma',blue,white,function(g,S){
   face(g,[16,17,20,11,30,15,44,11,44,16,32,20],steel);
-  feather(g,20,16,-1.37,1.15,blue); moon(g,32,10,7,cream);
-  star(g,35,9,2,white);
-},function(g){
+  T.part(g,function(g){ g.moveTo(19,0); g.quadraticCurveTo(31,23,45,0); g.quadraticCurveTo(31,12.6,19,0); },cream,{sd:.7,hl:.5,ln:.65});
+  star(g,32,6,2.6,white); stone(g,31.6,15.6,1.8,blue);
+  feather(g,20,16,-1.37,1.05,blue);
+},function(g,S){
+  if (S.wa) { oval(g,31,13,18.6,18.6,'#fff3c4'); dots(g,[[20,4],[43,8],[16,16],[46,22]],1.8,'#ecd89a'); dots(g,[[25,-1],[39,1]],1.1,'#ecd89a'); }
   ribbon(g,blue,white,-9); ribbon(g,steel,blue,0);
-},function(g){
-  rod(g,4,-19,steel); moon(g,5,-20,5.5,white); stone(g,5,-19,2,blue);
-  line(g,[0,-4,5,-3],gold,1.5);
+},function(g,S){
+  rod(g,4,-19,steel);
+  T.part(g,function(g){ g.moveTo(1,-30); g.quadraticCurveTo(15,-27,11,-14); g.quadraticCurveTo(9,-22,1,-23.6); g.closePath(); },white,{sd:.6,hl:.5,ln:.65});
+  line(g,[3,-17.6,-2.6,-16.6,-2.6,-13.6],gold,.9);
+  oval(g,-2.6,-10.4,2.9,3.4,gold); dot(g,-2.6,-10.4,1.4,cream); line(g,[-4.6,-7,-0.6,-7],dgold,1.1);
+  if (S.wa) lines(g,[[-7.4,-10.4,-9.8,-10.4],[-6,-14,-7.8,-15.8],[-6,-6.8,-7.8,-5],[2.2,-10.4,4.4,-10.4]],cream,.9);
 });
+// 나래 (그림자 심부름꾼): 흰 깃을 꽂은 심부름꾼 모자와 띠에 끼운 편지, 편지가 삐져나온 가죽 가방, 손의 봉한 편지와 깃. 각성하면 등에 깃 날개가 펴지고 편지들이 둘레를 난다.
 hero('narae',rose,white,function(g,S){
-  oval(g,21,9,6,5,S._hc); oval(g,40,9,5,4,S._hc);
-  face(g,[18,13,31,15,44,12,44,16,33,19,18,18],ink);
-  feather(g,21,16,-1.45,1,rose); feather(g,22,16,-.9,1.15,white);
-  flower(g,21,16,3,rose); curve(g,21,17,31,13,44,16,gold,.85);
-},function(g){
-  for(var i=0;i<3;i++) feather(g,21,38+i*3,-1.16-i*.35,1.55-i*.23,i===1?white:rose);
-},function(g){
-  feather(g,0,1,.06,1.55,rose); feather(g,0,1,.6,1.3,white);
-  stone(g,0,0,2.3,gold); curve(g,0,1,5,4,2,8,rose,1.2);
+  oval(g,19,11,5,4.4,S._hc);
+  face(g,[18,17,20,9,31,6,42,8.6,45.4,15.4,31,12.6],'#813866');
+  face(g,[17.4,17.4,31,12.6,45.6,15.4,48.6,18.6,31,15.6,17.6,20.2],'#5a2548');
+  curve(g,18.6,18.4,31,13.6,46.6,16.6,gold,.8);
+  face(g,[34,9.4,40.2,8.8,40.8,12.6,34.6,13.2],white); dot(g,37.4,11.2,.9,red);
+  feather(g,21,16,-1.25,1.5,white); feather(g,22,17,-.72,1.15,rose);
+  flower(g,22,17,2.6,rose);
+  if (S.wa) { envelope(g,53,7,.35,.9); envelope(g,8,3,-.3,.75); }
+},function(g,S){
+  if (S.wa) for(var i=0;i<4;i++) feather(g,21,30+i*4,-1.05-i*.3,2-i*.22,i%2?white:rose);
+  face(g,[6,36,20,34,21,47,7,49],'#a85a3a'); face(g,[6,36,20,34,20.4,39.6,6.4,41.6],'#8a4428');
+  multi(g,[[8,36,13,31.4,15,35],[13,35.4,18,31,19.6,34.2]],white);
+  dot(g,13.4,40.6,1.1,gold); line(g,[20,34,26,38],'#8a4428',1.2);
+},function(g,S){
+  feather(g,1,-4,.5,1.6,S.wa ? '#813866' : rose);
+  if (S.wa) { feather(g,-1,-4,-.1,1.4,'#5a2548'); feather(g,3,-3,1.05,1.4,'#5a2548'); }
+  envelope(g,0,-3,-.12,1.15);
+  if (S.wa) lines(g,[[-7,-9,-9.6,-11.6],[7.6,-9,10,-11.6]],gold,.9);
 });
-hero('haesol',mint,cream,function(g){
-  face(g,[10,8,22,10,32,3,42,10,52,8,44,18,19,20], '#13576b');
-  line(g,[12,9,22,11,32,4,42,11,50,9],gold,1);
-  curve(g,17,15,26,9,43,14,mint,1.4);
-  oval(g,31,13,3.6,3.6,gold); dot(g,30.5,12.4,1.5,cream);
+// 해솔 (바다의 등불): 꼭대기에 등대의 등을 얹은 모자와 넓은 챙, 물결 꼴 망토와 감은 밧줄, 등불을 건 삼지창. 각성하면 모자의 등에서 빛줄기가 양쪽으로 뻗고 등 뒤로 큰 파도가 선다.
+hero('haesol',mint,cream,function(g,S){
+  if (S.wa) multi(g,[[27,5,9,0,9,9.6],[35,5,53,0,53,9.6]],'#fff3c4');
+  face(g,[27,7.6,27.6,2.6,34.4,2.6,35,7.6],cream); lines(g,[[29.4,2.6,29.2,7.6],[32.6,2.6,32.8,7.6]],gold,.8);
+  face(g,[25.6,3.2,31,.4,36.4,3.2],red); line(g,[26,7.8,36,7.8],gold,1.3);
+  face(g,[17.6,18.6,18.6,11,31,7.6,43.4,11,45,17.6,31,14.6],'#13576b');
+  face(g,[17.2,18.6,31,14.6,45,17.6,52.6,19.4,52,21.6,31,17.6,17.4,21.4],'#0d3f50');
+  curve(g,19.6,15.6,26,9.6,42.6,14.6,mint,1.3);
   line(g,[19,18,14,25,16,30],mint,2);
-},function(g){
+},function(g,S){
   face(g,[23,20,7,26,13,28,4,34,13,34,6,42,22,38],mint);
   curve(g,10,32,16,27,18,31,white,1.4);
-},function(g){
+  ring(g,15,45,2.8,3.2,ink,2.4); ring(g,15,45,2.8,3.2,'#d8c08a',1.2);
+  if (S.wa) { T.part(g,function(g){ g.moveTo(40,48); g.quadraticCurveTo(62,44,58,22); g.quadraticCurveTo(52,16,47,23); g.quadraticCurveTo(53,24,52,31); g.quadraticCurveTo(50,40,40,42); g.closePath(); },mint,OPT); curve(g,48,22.6,53.6,19,57,24,white,1.3); dots(g,[[45,19],[60,18],[55,13]],1,white); }
+},function(g,S){
   rod(g,4,-18,'#379597');
-  face(g,[4,-14,-2,-18,-2,-24,1,-20,3,-20,5,-29,7,-20,10,-20,12,-24,11,-17],mint);
-  stone(g,4,-18,2.2,gold);
+  face(g,[4,-14,-2,-18,-2,-25,1,-20.6,3,-20.6,5,-30,7,-20.6,9,-20.6,12,-25,11,-17],mint);
+  stone(g,4.6,-17.6,2,gold);
+  line(g,[-1.4,-17,-4.6,-15.6,-4.6,-13],gold,.9);
+  oval(g,-4.6,-10,2.7,3.2,gold); dot(g,-4.6,-10,1.3,cream);
+  if (S.wa) lines(g,[[-9,-10,-11.4,-10],[-7.8,-13.6,-9.6,-15.2],[-7.8,-6.6,-9.6,-5]],cream,.9);
 });
+// 바람결 (풀잎 창잡이): 바람에 길게 날리는 머리 묶음과 잎을 꽂은 풀빛 머리띠, 입에 문 풀잎, 등에 두른 도롱이, 대 자루에 잎 모양 날을 단 창. 각성하면 창에 덩굴과 꽃이 감기고 잎들이 바람을 탄다.
 hero('baram',leaf,cream,function(g,S){
-  oval(g,19,9,9,5,S._hc,-.1);
-  feather(g,22,15,-.96,1.15,leaf); feather(g,23,15,-.47,.98,'#34936e');
-  face(g,[18,17,29,12,44,13,45,18,33,17,18,21],'#29544a');
-  curve(g,18,20,33,13,44,17,'#298267',2);
-  line(g,[19,19,14,24,7,22],leaf,1.8);
-  stone(g,21,17,2.7,gold);
-},function(g){
-  ribbon(g,'#328467',cream,-11); ribbon(g,leaf,white,-2);
-},function(g){
-  rod(g,5,-21,'#996432');
-  face(g,[3,-19,2,-26,8,-34,9,-25,6,-19],leaf);
-  line(g,[5,-21,8,-32],white,.9);
-  face(g,[5,-19,-1,-19,-4,-14,3,-16],gold);
+  face(g,[18,14,9,9,1.6,13,6.4,15,.6,21,8,20,4.6,26.6,13,21.6,18.4,20.6],S._hc);
+  face(g,[17,18.6,31,13,45.6,16,45.4,19.8,31,16.8,17.4,22.2],'#328467');
+  curve(g,18,20.6,31,15,45,18,leaf,.9);
+  face(g,[17.4,19,12,20.6,8,26,11.6,24.6,14,22.6,17.6,21.8],'#29544a');
+  leafs(g,[[20.6,13.6,4.6,1.9,-1.15],[23.6,13.2,4.2,1.8,-.55]],leaf);
+  stone(g,21.6,18.4,2.1,gold);
+  line(g,[38.6,32,47,29.6,52,24.6],'#4f9f48',1);
+  if (S.wa) { leafs(g,[[52,9,3.2,1.5,.6],[9,3,3,1.4,-.5],[56,30,3,1.4,1.2]],leaf); flower(g,27,13.4,2.4,white); flower(g,40,13.6,2.2,white); curve(g,48,13,55,15,57,22,'rgba(255,255,255,.85)',.9); }
+},function(g,S){
+  face(g,[23,22,10,24,4,30,8.6,31,3,37,8.6,38,4,44,10,44.6,8,49.6,22,47],'#b8a860');
+  lines(g,[[14,27,9,33],[17,30,11,39],[19,36,13,45],[20,26,16,31]],'#8a7a3c',.7);
+},function(g,S){
+  rim(g,[[0,9,0,0,5,-20]],'#8a9a4a',1.7); lines(g,[[-.9,3.6,.9,3.6],[1.2,-6.4,3,-6],[3.2,-14,5,-13.6]],'#56621f',.8);
+  face(g,[4.4,-19,1.6,-26,7.6,-36,10.4,-26.4,7,-19],leaf); line(g,[5.6,-20,7.6,-33.6],white,.8);
+  line(g,[3.4,-19.6,7.6,-18.8],cream,1.4);
+  face(g,[3.6,-18.6,-2.6,-19.6,-5.6,-14.6,.6,-15.6],'#34936e');
+  if (S.wa) { curve(g,0,2,5,-2,1.6,-7,'#34936e',1); curve(g,1.6,-7,-1.4,-11,4,-15,'#34936e',1); flower(g,-1.6,-9.6,2.3,white); flower(g,5,-3,2,rose); curve(g,11,-34,17,-28,13,-20,'rgba(255,255,255,.85)',.9); }
 });
-hero('nol',ember,gold,function(g){
-  face(g,[17,18,17,11,32,15,43,12,45,17,31,19], '#b53e26');
-  feather(g,20,16,-1.58,1.25,gold); feather(g,20,15,-1.1,1.25,ember);
-  oval(g,21,15,3,3,gold); dot(g,21,15,1.6,'#e64227');
-},function(g){
-  face(g,[9,22,17,19,26,44,20,49],'#7d402c');
-  for(var i=0;i<3;i++) feather(g,11+i*3,24-i,-.58,.8,i===1?gold:ember);
-},function(g){
-  curve(g,-3,-16,13,0,-3,13,ink,3.6);
-  curve(g,-3,-16,13,0,-3,13,ember,2);
-  line(g,[-3,-16,-3,13],cream,.65); line(g,[-7,-1,10,-1],gold,1.2);
-  face(g,[5,-4,12,-1,5,2,7,-1],ember);
+// 노을 (붉은돛의 불씨): 불꽃처럼 솟은 주황 머리와 길게 날리는 붉은 머리띠, 등의 붉은 돛과 화살통, 불화살을 메긴 활. 각성하면 머리 뒤로 지는 해가 걸리고 화살의 불이 크게 인다.
+hero('nol',ember,gold,function(g,S){
+  multi(g,[[18,16,10,8,21,10],[21,11,18,1.6,27,7.6],[27,8,29,-.4,34,7.6]],S._hc);
+  multi(g,[[12.4,10.4,10,8,14.4,9],[19.6,5,18,1.6,21.6,4],[28.6,3.4,29,-.4,30.6,3.4]],gold);
+  face(g,[17.4,19,9,19,2.6,24.6,7.6,24,11.6,22,17.6,21.6],'#8a2a1e');
+  face(g,[17.6,20.6,11,25,7,33,11.6,30,14,26,18,22.8],'#b53e26');
+  face(g,[17,18.6,31,13.6,45.6,16.6,45.4,20,31,17,17.4,22.2],'#b53e26');
+  curve(g,18,20.4,31,15.4,45,18.4,gold,.8);
+  oval(g,21,18,2.6,2.6,gold); dot(g,21,18,1.3,'#e64227');
+},function(g,S){
+  if (S.wa) { oval(g,31,21.4,21,21,'#ffb347'); oval(g,31,21.4,17.4,17.4,'#ffd76a'); lines(g,[[12,5,9.6,2.6],[50,5,52.4,2.6],[8,21,4.6,21],[54,21,57.4,21]],'#ffb347',1.4); }
+  line(g,[13,52,9.6,5],dwood,1.5);
+  face(g,[9.6,6.6,.6,23,11.4,23],'#c8382a'); line(g,[8.6,10,3.6,21.4],gold,.7);
+  face(g,[12,26,19,24,23,44,17,46.6],'#7d402c');
+  lines(g,[[14,25.4,11.6,19.6],[16.6,24.6,15,18.4]],cream,.8); flame(g,11.4,19.6,.42,ember); flame(g,14.8,18.4,.42,gold);
+},function(g,S){
+  var big = S.wa || S.pose==='atk';
+  g.save(); g.lineCap='round'; [3.8,2.1].forEach(function(w,i){ g.lineWidth=w; g.strokeStyle=i?ember:ink; g.beginPath(); g.moveTo(-5,-17.6); g.quadraticCurveTo(-1,-17,1,-12); g.quadraticCurveTo(7.6,-1,1,10); g.quadraticCurveTo(-1,14.4,-5,15); g.stroke(); }); g.restore();
+  lines(g,[[-5,-17.6,-3.4,-16.8],[-5,15,-3.4,14.2]],gold,1.5);
+  line(g,[-5,-17.6,-5,15],cream,.6);
+  line(g,[-7,-1,11,-1],gold,1.2); multi(g,[[-7,-1,-5.6,-2.8,-3,-2.8,-4,-1],[-7,-1,-5.6,.8,-3,.8,-4,-1]],'#c8382a');
+  g.save(); g.translate(12.6,-1); g.rotate(1.5708); flame(g,0,0,big?1.15:.8,ember,gold); g.restore();
+  if (S.wa) dots(g,[[20,-7],[24,2],[18,5.6]],.9,gold);
 });
+// 빛나 (새벽 종지기): 종 모양 금 덮개를 씌운 쪽머리와 귀에 건 작은 종, 등에 진 큰 청동 종, 종처럼 단단한 금빛 주먹. 각성하면 종소리의 물결이 둘레로 퍼진다.
 hero('bitna',mint,gold,function(g,S){
-  oval(g,30,8,7,5,S._hc); line(g,[18,10,41,9],gold,1.2);
-  oval(g,18,10,2.5,2.5,mint); curve(g,20,10,16,18,15,24,gold,.9);
-  oval(g,15,25,2.4,2.8,gold); dot(g,15,27,1,mint);
-},function(g){
-  g.beginPath(); T.E(g,29,25,19,19); g.lineWidth=1; g.strokeStyle=gold; g.stroke();
-  wreath(g,29,25,19,gold);
-},function(g){
-  rod(g,5,-14,steel); oval(g,6,-20,3.7,4.1,gold);
-  face(g,[0,-13,2,-16,3,-21,9,-21,10,-16,12,-13],gold);
-  line(g,[1,-15,11,-15],cream,1); oval(g,6,-12,2,2,mint);
+  oval(g,30.6,7.4,5.6,4.4,S._hc);
+  face(g,[26,9,27.2,3,30.6,1,34,3,35.2,9],gold); line(g,[25.4,9,35.8,9],dgold,1.5); dot(g,30.6,10.6,1.1,dgold);
+  curve(g,18,20,31,14.4,45,18,gold,1.2); stone(g,33,16.6,1.9,mint);
+  line(g,[19.6,30,19.6,33],gold,.8); face(g,[17.6,36.6,18.4,33.4,20.8,33.4,21.6,36.6],gold); dot(g,19.6,37.2,.8,dgold);
+  if (S.wa) { curve(g,50,8,56,16,50,24,gold,1.2); curve(g,54,4,62,16,54,28,cream,1); curve(g,12,6,7,14,11,22,gold,1.2); }
+},function(g,S){
+  ring(g,12.6,10.4,2.6,2.6,ink,3); ring(g,12.6,10.4,2.6,2.6,gold,1.6);
+  face(g,[6,17,8.6,12.6,16.6,12.6,19.6,17,21.6,40,23.6,44.6,2,44.6,3.6,40],bronze);
+  lines(g,[[5.6,20,20,20],[3.6,39.6,21.6,39.6]],dgold,1.1);
+  oval(g,12.6,30,2.6,2.6,gold); dots(g,[[8,24.6],[12.6,24.6],[17,24.6]],.8,cream);
+  if (S.wa) { curve(g,1,24,-3,32,1,40,cream,1.1); lines(g,[[3,9,.6,6.6],[22,8,24.4,5.6]],cream,.9); }
+},function(g,S){
+  var hit = S.wa || S.pose==='atk';
+  face(g,[-4.4,3.6,-4,1,4,1,4.4,3.6],mint);
+  oval(g,.4,-3,5.6,5,gold);
+  lines(g,[[-2.6,-6.6,-2.6,-2.2],[.2,-7.4,.2,-2.6],[3,-6.6,3,-2.2]],dgold,.8); curve(g,-4,-.4,.4,1.4,4.6,-.6,dgold,.8);
+  if (hit) { curve(g,8,-9,12,-3,8,3,cream,1.1); curve(g,11,-12,17,-3,11,6,gold,1); }
 });
-hero('onyu',rose,leaf,function(g){
-  oval(g,19,14,6,2,'#3a9f65',.6); oval(g,24,10,2,6,leaf,.35);
-  flower(g,22,16,5,rose); flower(g,29,12,3,white); flower(g,17,21,2.7,cream);
-},function(g){
-  curve(g,18,47,1,22,23,10,'#4ca666',1.8);
-  flower(g,12,24,3,white); oval(g,11,30,4,2,leaf,.7); flower(g,15,38,3.3,rose);
-},function(g){
-  curve(g,0,3,8,-6,6,-15,'#399e6b',2);
-  oval(g,3,-8,4,2,leaf,.5); oval(g,9,-9,3,1.5,leaf,-.6);
-  flower(g,6,-15,5,rose);
+// 온유 (그늘의 약손): 잎 화관에 꽂은 흰 달맞이꽃, 등에 진 약초 망태, 손에는 등불처럼 고개 숙인 꽃. 각성하면 화관과 망태에 꽃이 가득 피고 꽃잎이 흩날린다.
+hero('onyu',rose,leaf,function(g,S){
+  leafs(g,[[19.6,17,3.8,1.7,-1.2],[23.6,13,3.8,1.7,-.7],[29,10.6,3.8,1.7,-.25],[35,10.6,3.8,1.7,.2],[40.6,12.6,3.8,1.7,.6]],leaf);
+  curve(g,18,20,30,11.6,44,16,'#3a9f65',1.3);
+  flower(g,21.6,16,4.6,white);
+  if (S.wa) { flower(g,30.6,10.4,3.4,rose); flower(g,39.6,12,3,cream); dots(g,[[51,8],[55,20],[8,6],[5,22],[49,30]],.9,rose); dots(g,[[53,14],[10,14]],.8,white); }
+  else flower(g,29.6,11,2.4,rose);
+},function(g,S){
+  leafs(g,[[9,25,5,2,-1.2],[14,23.6,5,2,-1.75],[18.6,25.6,4.6,1.9,-2.2]],'#4ca666');
+  face(g,[5.6,28,20.4,27,21.4,46,7,47.6],'#b89a5a');
+  lines(g,[[6,33,20.8,32],[6.4,38,21,37],[6.8,43,21.2,42],[10,28,10.8,47],[15,27.6,16,46.6]],'#8a6e34',.6);
+  line(g,[20.4,28,26,38],'#8a6e34',1.2);
+  flower(g,12,24.6,S.wa?3.4:2.6,rose);
+  if (S.wa) { flower(g,17.4,22.6,2.8,white); flower(g,6.6,24,2.4,cream); }
+},function(g,S){
+  curve(g,0,5,-1,-12,6,-18.6,ink,2.6); curve(g,0,5,-1,-12,6,-18.6,'#399e6b',1.4);
+  leafs(g,[[-3.4,-4,3.8,1.6,.5],[3.6,-8,3.6,1.5,-.6]],leaf);
+  face(g,[4,-19.6,10,-18.4,12.6,-10.4,9.6,-12.4,7.6,-9.4,5.6,-12.6,2.6,-11.4],S.wa ? cream : rose);
+  dot(g,7.6,-9.6,1.2,gold);
+  if (S.wa) lines(g,[[7.6,-6.6,7.6,-4],[12.6,-8.6,14.6,-6.8],[2.6,-8.6,.8,-6.8]],cream,.9);
 });
-hero('byeol',blue,gold,function(g){
-  face(g,[15,13,23,5,20,1,32,4,44,15], '#344887');
-  oval(g,31,15,20,3.2,ink,.05); curve(g,17,13,30,15,44,14,blue,1.2);
-  star(g,31,11,5,gold); star(g,20,3,2,white);
-},function(g){
-  star(g,11,31,5,blue); star(g,16,18,3,white); star(g,8,21,2,gold);
-},function(g){
-  rod(g,5,-17,steel); oval(g,6,-21,6,6,gold); oval(g,6,-21,5,5,'#244690');
-  star(g,6,-21,5.4,white); star(g,0,-26,2,blue);
+// 별하 (별을 세는 아이): 끝에 별이 달려 뒤로 늘어진 큰 고깔모자, 등에 멘 별 지도 두루마리, 하늘을 보는 놋쇠 망원경. 각성하면 등 뒤에 별 넷이 이어진 별자리의 문이 뜨고 망원경 끝에 쌍둥이 별이 뜬다.
+hero('byeol',blue,gold,function(g,S){
+  oval(g,31,15.4,19.6,3.3,'#27386f');
+  face(g,[20.6,15,21.6,8.6,19,6,13,6.6,8.6,10.6,11.6,3.6,18,1,25,1.2,31,3.4,36,7.6,41.6,15,31,13],'#344887');
+  curve(g,21.4,13,31,11,40.6,13,gold,1.3);
+  dots(g,[[27,5.6],[33.6,8.6],[21.6,3.6]],.8,gold);
+  line(g,[8.6,10.6,8.4,13],gold,.7); star(g,8.4,15.4,2.8,gold);
+  star(g,31,9,2.2,white);
+},function(g,S){
+  if (S.wa) { lines(g,[[5,34,7,8,22,-1],[40,-1,55,8,58,34]],'#bfe6ff',.8); star(g,5,34,3,white); star(g,7,8,3.6,gold); star(g,55,8,3.6,gold); star(g,58,34,3,white); }
+  rim(g,[[8,25,20,46]],cream,3.4); lines(g,[[10.6,24,6,26.4],[22.4,45,18,47.4]],gold,1.6);
+  dots(g,[[12,31],[15,36.6],[17.6,41]],.6,'#344887');
+  star(g,6,40,2,blue);
+},function(g,S){
+  g.rotate(.42);
+  face(g,[-2.2,4,2.2,4,2.9,-8.6,-1.5,-8.6],gold); face(g,[-1,-8.6,2.4,-8.6,3,-18.6,-.2,-18.6],'#d8a548');
+  lines(g,[[-2,-.4,2.4,-.4],[-1.4,-8.6,2.9,-8.6]],dgold,1.2);
+  face(g,[-1,-18.6,3.8,-18.6,4.2,-21,-1.2,-21],'#344887'); line(g,[-.6,-21.2,3.6,-21.2],blue,1);
+  if (S.wa) { star(g,1.6,-27,4,gold); star(g,8,-23,2.6,white); lines(g,[[-4,-25,-6,-27],[6,-31,7.6,-33]],cream,.8); }
+  else star(g,6.6,-25,2,white);
 });
-hero('muyeong',purple,rose,function(g){
-  face(g,[14,24,14,8,24,12,32,7,40,12,48,7,45,19,33,16,22,21,20,30],ink);
+// 무영 (새벽을 훔친 자): 뒤로 뿔처럼 뻗은 그림자 두건과 분홍빛 눈, 해진 망토에 매단 훔친 종, 실이 달린 긴 그림자 바늘. 각성하면 머리 뒤에 가려진 해가 뜨고 바늘 끝에 훔친 해가 걸린다.
+hero('muyeong',purple,rose,function(g,S){
+  multi(g,[[17,9,6,.6,10,10,15,14],[44,8,56,.6,51.6,10,46.6,13]],ink);
+  face(g,[14,25,13.4,10,20,4.6,31,3,42,4.6,48,10,46,19,40,13.6,31,12,24,14.6,21,22,20,31],ink);
   line(g,[16,12,23,16,32,11,40,15,45,11],purple,1);
-  stone(g,32,13,3,'#ec4394');
-
-},function(g){
-  face(g,[23,42,6,39,12,33,4,24,14,27,8,12,26,26], '#673589');
+  lines(g,[[8,3.6,13,10.6],[54,3.6,49,10.6]],purple,.8);
+  stone(g,32,8,2.4,'#ec4394');
+  dots(g,[[32.8,26.8],[40.2,26.6]],1.2,'#ff60d1');
+},function(g,S){
+  if (S.wa) { oval(g,31,20.6,21.4,21.4,'#ff7ac8'); oval(g,31,20.6,19,19,'#1a1226'); lines(g,[[11,5,8.6,2.6],[51,5,53.4,2.6],[7.6,20,4.6,20],[54.4,20,57.4,20]],'#ff7ac8',1.3); }
+  face(g,[23,42,6,39,12,33,4,24,14,27,8,12,26,26],'#673589');
   oval(g,12,29,3,1.4,'#ef51cb',.4); dot(g,13,29,.7,ink);
-},function(g){
-  face(g,[-2,2,0,-12,10,-21,7,-10,11,-8,4,-3],purple);
-  oval(g,4,-9,3,2,ink,-.5); dot(g,4,-9,1,'#ff60d1');
+  line(g,[10,36,9.4,40],cream,.7); face(g,[6.6,45.4,7.6,40.6,11.2,40.6,12.2,45.4],gold); dot(g,9.4,46.2,.9,dgold);
+},function(g,S){
+  curve(g,0,6,-7,2,-4,-6,'#ff60d1',.8); curve(g,-4,-6,-1,-13,-6,-17,'#ff60d1',.8);
+  rim(g,[[0,7,3.6,-30]],'#b89ae8',1.2); line(g,[.4,4,3.2,-26],'#3a2460',.5);
+  ring(g,0,7.6,1.4,1.7,'#ff60d1',.8);
+  if (S.wa) { dot(g,4.6,-33,3.6,gold); dot(g,3.4,-34,3.3,'#1a1226'); lines(g,[[9,-33,11,-33],[7.6,-29.6,9,-28.2],[7.6,-36.4,9,-37.8]],gold,.9); }
 });
 })();
