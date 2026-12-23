@@ -10277,3 +10277,35 @@ html body #app#app #vban.watch-chime .rib small { color:#b4fbf0; animation:none 
   .third-roster .mggrid.third-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
   .third-now {position:static}
 }
+
+/* 먼저 겨눈 이름. 기존 정찰 카드 안에서만 두 표적을 견준다. */
+.scout55 .sc-list .vow-pick b { color:#ffaca2 }
+.scout55 .sc-list .vow-pick[aria-pressed=true] {background:#462331;border-color:#ffac92}
+.scout55 .vow-card {border-top:1px solid #d09d754d;margin-top:7px;padding-top:7px;color:#fff3d9}
+.vow-who {display:flex;align-items:center;gap:9px;line-height:1.35}
+.vow-who .px {flex:none;max-width:43px;max-height:43px;object-fit:contain}
+.vow-who strong {display:block;color:#ffbd9c;font-size:15px;overflow-wrap:anywhere}
+.vow-card small {display:block;color:#d4dee9;font-size:12px;overflow-wrap:anywhere}
+.vow-card p {font-size:13px;margin:5px 0;color:#ede6d4}
+.vow-card p b,.nmp li .vow-memory {color:#ffce82}
+.vow-choices {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}
+.scout55 .vow-choices button {background:linear-gradient(#782f3d,#4b1f32);border:1px solid #ef9e8f;font-size:14px;font-weight:700}
+.scout55 .vow-choices [data-vow="guard"] {background:linear-gradient(#23525b,#18303f);border-color:#8ccec7}
+.scout55 .vow-choices button:disabled {opacity:.62}
+.nmsc:is(.vow-mark,.vow-guard) {--glow:#ffa179}
+.nmsc.vow-guard {--glow:#7fe5d7}
+.nmsc:is(.vow-mark,.vow-guard) .nse {color:var(--glow);letter-spacing:.13em;padding:0;line-height:1.4}
+.nmsc:is(.vow-mark,.vow-guard) .nsb {background:radial-gradient(ellipse at 50% 40%,#64344170,transparent 65%),#0e0b13fa}
+.nmsc.vow-guard .nsb {background:radial-gradient(ellipse at 50% 40%,#16545694,transparent 65%),#0b111afa}
+.nmsc:is(.vow-mark,.vow-guard) .nsv {position:relative;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.nmsc:is(.vow-mark,.vow-guard) .nsv::before {content:'';position:absolute;left:7px;top:-3px;width:8px;height:8px;background:var(--glow);transform:rotate(45deg);box-shadow:0 0 12px var(--glow)}
+.nmsc:is(.vow-mark,.vow-guard) .nsi>* {min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.nmsc:is(.vow-mark,.vow-guard) .nsy {text-wrap:balance}
+@media(max-height:400px) {
+  .scout55:has(.vow-card) .sc-top {display:none}
+  .scout55:has(.vow-card) .sc-list {padding-top:0}
+  .scout55 .vow-card {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 8px;align-items:center;margin-top:4px;padding-top:4px}
+  .vow-choices {margin:2px 0;grid-column:1}
+  .vow-card p {margin:0}
+  .nmsc:is(.vow-mark,.vow-guard) .nsi {row-gap:2px}
+}

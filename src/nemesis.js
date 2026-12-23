@@ -152,6 +152,8 @@ DS.nemFix = function (s) {
     if (!obj(Q) || !own(DS.ENEMIES, Q.type) && !Q.boss) return false;
     Q.nm = str(Q.nm, 30) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
     if (Q.by != null) { if (!obj(Q.by)) delete Q.by; else { Q.by.n = str(Q.by.n, 24); Q.by.rel = str(Q.by.rel, 8); Q.by.pid = num(Q.by.pid, 1, 1e9, 0); } }
+    if ((Q.first!=='guard' && Q.first!=='mark') || Q.boss || Q.gone) delete Q.first;
+    if (!Number.isInteger(Q.vi) || Q.vi<=0 || Q.vi>=Q.v.length) delete Q.vi;
     if (Q.z != null && !own(DS.ZONES, Q.z)) delete Q.z;
     if (Q.wv != null && !(DS.wiOk && DS.wiOk(Q.wv))) delete Q.wv;
     return Q.v.length > 0;
@@ -548,12 +550,16 @@ function nemDown(sim, v, by) {
   if (wk > 1) { d = gear(s, { L: v.L, type: R.type, zone: C.zone }, rnd, name); if (d) drops.push(d); }
   var gold = Math.round(DS.killGoldL(v.L) * N.goldK * wk / 10) * 10 * ((DS.BAL && DS.BAL.gold) || 1); s.gold = (+s.gold || 0) + gold;
   var merit = houseMerit(s, Math.round((blood ? N.bloodMerit : N.merit) * wk));
+  var first=sim.nmF && sim.nmF.u===v && sim.nmF.first;
   var Q = { id: R.id, type: R.type, nm: name, L: R.L, v: R.v, y0: R.y, y: now.yr, z: C.zone, w: R.w || 0, by: { n: av.n, rel: av.rel, pid: av.pid } }; if (wk > 1) Q.wv = R.wv;
+  if (first) Q.first=first;
+  // 여럿이 쓰러졌다면 말한 이와 실제로 이어진 사람을 남긴다.
+  if (R.v.indexOf(av.vic)>0) Q.vi=R.v.indexOf(av.vic);
   S.past.push(Q); if (S.past.length > N.pastMax) S.past.splice(0, S.past.length - N.pastMax);
   var vp = av.vic && av.vic.pid && s.lin && s.lin.P && s.lin.P[av.vic.pid] ? av.vic.pid : 0;
   if (av.pid && vp) logE(s, 'nemDown', av.pid, vp, { at: name }); else if (av.pid) logE(s, 'nemDownX', av.pid, 0, { at: name });
   ST.down++; if (blood) ST.blood++;
-  sim.emit({ t: 'nem', k: 'down', id: v.id, name: name, type: R.type, L: v.L, x: v.x, y: v.y, av: av, blood: blood, say: sayOf(s, av), years: Math.max(0, now.yr - (av.vic ? av.vic.y : R.y)), vics: R.v, drops: drops, gold: gold, merit: merit, zone: C.zone, fc: R.fc || '', wv: wk > 1 ? R.wv : '' });
+  sim.emit({ t: 'nem', k: 'down', id: v.id, name: name, type: R.type, L: v.L, x: v.x, y: v.y, av: av, blood: blood, first: first || '', say: DS.vowLine(av,first) || sayOf(s, av), years: Math.max(0, now.yr - (av.vic ? av.vic.y : R.y)), vics: R.v, drops: drops, gold: gold, merit: merit, zone: C.zone, fc: R.fc || '', wv: wk > 1 ? R.wv : '' });
 }
 function bossChain(k) {      // 그 보스로 이어지는 앞 모습들 (2막 보스를 쓰러뜨리면 1막에 진 빚도 갚는다)
   var out = [k], b; for (b in DS.BOSSES) if (DS.BOSSES[b].phase2 === k) out.push(b);
@@ -621,7 +627,7 @@ DS.nemList = function (s) {
         trait: T.name, traitInfo: T.info, w: R.w || 0, grow: (R.gy || 0) * N.yearL + Math.min(R.gw || 0, N.winCap), fc: R.fc || '', risk: !bold(s, R) ? 2 : pl < R.L ? 1 : 0 };
     }),
     bg: S.bg.map(function (B) { var D = DS.BOSSES[B.b] || {}; return { b: B.b, name: D.name || '보스', title: D.title || '', sprite: D.sprite || '', pal: D.pal || '', sc: B.sc || 0, at: B.at || '', y: B.y, v: B.v }; }),
-    past: S.past.slice().reverse().map(function (Q) { var E = DS.ENEMIES[Q.type] || DS.BOSSES[Q.type] || {}; return { name: Q.nm, type: Q.type, boss: Q.boss || '', sprite: E.sprite || '', pal: E.pal || '', L: Q.L, v: Q.v, y0: Q.y0, y: Q.y, zone: Q.z || '', gone: !!Q.gone, by: Q.by || null }; })
+    past: S.past.slice().reverse().map(function (Q) { var E = DS.ENEMIES[Q.type] || DS.BOSSES[Q.type] || {}; return { vi:Q.vi || 0, first:Q.first || '', name: Q.nm, type: Q.type, boss: Q.boss || '', sprite: E.sprite || '', pal: E.pal || '', L: Q.L, v: Q.v, y0: Q.y0, y: Q.y, zone: Q.z || '', gone: !!Q.gone, by: Q.by || null }; })
   };
 };
 DS.nemCount = function (s) { var S = peek(s); return S ? { live: S.live.length, bg: S.bg.length, past: S.past.length } : { live: 0, bg: 0, past: 0 }; };
@@ -768,16 +774,17 @@ function play(e) {
   var E = e.boss ? DS.BOSSES[e.boss] : DS.ENEMIES[e.type], cm = calm(), blood = !!e.blood, hold = md !== 'short' && !G.quiet, dur = G.quiet ? 1400 : md === 'short' ? 3800 : 0, guard = 700, i, fx = '';
   for (i = 0; i < 8; i++) fx += '<i style="--i:' + i + '"></i>';
   var el = document.createElement('div');
-  el.className = 'nmsc' + (blood ? ' blood' : '') + (e.boss ? ' boss' : '') + (cm ? ' calm' : '') + (hold ? ' hold' : ' auto');
+  var vow=e.first==='guard'||e.first==='mark', echo=vow && DS.vowEcho(s,e);
+  el.className = 'nmsc' + (vow?' vow-'+e.first:'') + (blood ? ' blood' : '') + (e.boss ? ' boss' : '') + (cm ? ' calm' : '') + (hold ? ' hold' : ' auto');
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'assertive'); el.setAttribute('aria-label', T.title);
   el.style.setProperty('--fc', /^#[0-9a-f]{6}$/i.test(e.fc || '') ? e.fc : '#ff4d6d'); el.style.setProperty('--guard', guard + 'ms'); if (dur) el.style.setProperty('--dur', dur + 'ms');
   el.innerHTML = '<div class="nsb"></div><div class="nsx" aria-hidden="true">' + fx + '</div><div class="nsi">' +
-    '<p class="nse">복수</p>' +
+    '<p class="nse">' + (vow ? e.first==='guard' ? '호위를 먼저 겨눈 날' : '숙적을 먼저 겨눈 날' : '복수') + '</p>' +
     '<div class="nst"><span class="nsf av">' + (avSpr(s, e.av) || '<i class="nsq"></i>') + '</span><i class="nsv" aria-hidden="true"></i><span class="nsf foe">' + (E ? spr(E.sprite, E.pal, e.boss ? 2 : 3) : '') + '<i class="nsc" aria-hidden="true"></i><i class="nsg" aria-hidden="true"></i></span></div>' +
     '<p class="nsr"><b>' + esc(T.title) + '</b></p>' +
-    '<p class="nsn">' + esc(jo(T.sub, '을를')) + ' 쓰러뜨렸다</p>' +
+    '<p class="nsn">' + esc(echo || jo(T.sub, '을를') + ' 쓰러뜨렸다') + '</p>' +
     '<q class="nsy">' + esc(e.say || '') + '</q><p class="nsw">' + esc(T.who) + '</p>' +
-    '<small class="nso">' + esc(T.note) + '</small>' +
+    '<small class="nso">' + esc(echo ? T.sub+' · '+T.note : T.note) + '</small>' +
     (T.gift ? '<p class="nsl"><span aria-hidden="true"></span>' + esc(T.gift) + '</p>' : '') +
     (T.merit || T.gold ? '<small class="nsm">' + (T.gold ? '골드 +' + T.gold.toLocaleString() : '') + (T.gold && T.merit ? ', ' : '') + (T.merit ? '싸운 가문 공훈 +' + T.merit : '') + '</small>' : '') +
     '<small class="nsp">누르면 닫힌다</small></div>' + (hold ? '' : '<i class="nsbar" aria-hidden="true"></i>');
@@ -830,8 +837,8 @@ DS.nemOpen = function () {
     });
     if (L.past.length) html += '<h4 class="fam">지난 숙적</h4><ul class="nmp">';
     L.past.forEach(function (Q2) {
-      var v0 = Q2.v[0];
-      html += '<li class="' + (Q2.gone ? 'gone' : 'ok') + '"><span class="nmi s">' + spr(Q2.sprite, Q2.pal, 2) + (Q2.gone ? '' : '<i class="nmx" aria-hidden="true"></i>') + '</span><div><b>' + esc(Q2.name) + '</b><small>' +
+      var v0 = Q2.v[Q2.vi] || Q2.v[0];
+      html += '<li class="' + (Q2.gone ? 'gone' : 'ok') + '"><span class="nmi s">' + spr(Q2.sprite, Q2.pal, 2) + (Q2.gone ? '' : '<i class="nmx" aria-hidden="true"></i>') + '</span><div><b>' + esc(Q2.name) + '</b>' + (Q2.first ? '<small class="vow-memory">'+(Q2.first==='mark'?'숙적을':'호위를')+' 먼저 겨눴다</small>' : '') + '<small>' +
         esc(Q2.gone ? Q2.y + '년, 자취를 감췄다. ' + Q2.v.map(function (v) { return v.n; }).join(', ') + '의 원수는 갚지 못했다' : Q2.y + '년, ' + jo(relTxt(Q2.by, v0) || '누군가', '이가') + ' 갚았다. ' + Q2.v.map(function (v) { return v.n; }).join(', ') + '의 원수') + '</small></div></li>';
     });
     if (L.past.length) html += '</ul>';

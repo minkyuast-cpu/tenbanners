@@ -157,33 +157,42 @@ function scout(c, z, S, panel) {
     var left = gold.us.filter(function (u) { return !u.dead && !u.gone; });
     if (left.length) add(left[0], left, '금빛 무리');
   }
+  // 숙적은 일반 무리 명부에 없어서 붉은 표식을 눌러도 옆 무리가 골라지곤 했다.
+  var pack=DS.vowPack(sim);
+  if (pack.length) {
+    add(pack[0],pack,'◆ 숙적');
+    groups[groups.length-1].vow=true;
+  }
   groups.sort(function (a,b) { return a.dist - b.dist; });
   if (!groups.length) { panel.textContent = '지금 보이는 무리가 없다.'; return; }
   c._scout = true;
   var html = '<div class="sc-top"><b>무리 정찰</b><span>지도에서 누르거나 옆으로 밀기</span></div><div class="sc-list" aria-label="가까운 무리부터">';
   groups.forEach(function (a,i) {
-    html += '<button data-scout="' + i + '"><b>' + U.esc(a.label || a.members[0].name) + '</b><small>' + a.dir + ' ' + a.dist + '칸</small></button>';
+    html += '<button'+(a.vow?' class="vow-pick"':'')+' data-scout="' + i + '"><b>' + U.esc(a.label || a.members[0].name) + '</b><small>' + a.dir + ' ' + a.dist + '칸</small></button>';
   });
   panel.innerHTML = html + '</div><div class="sc-info" aria-live="polite"></div>';
   var list = panel.querySelector('.sc-list'), info = panel.querySelector('.sc-info');
   function show(i, tapped) {
     var a = groups[i], p = a.p, L = p.L, pl = DS.partyL(G.save), color = dangerCol(L,pl);
     var status = color === COL.risk ? '위험' : color === COL.low ? '권장 미달' : '권장 이상';
-    var kinds = Object.create(null), rows = '';
-    a.members.forEach(function (u) {
-      var k = u.name;
-      if (!kinds[k]) kinds[k] = { unit:u, n:0 };
-      kinds[k].n++;
-    });
-    Object.keys(kinds).forEach(function (k) {
-      var item = kinds[k], face = DS.unitSprite(item.unit);
-      var elite = item.unit.elite != null;
-      rows += (elite ? '<span class="sc-elite">' : '<span>') + U.sprTag(U.esc(face[0]),U.esc(face[1] || ''),1.55,true) + (elite && item.unit.title ? U.esc(item.unit.title) + ' · ' : '') + U.esc(k) + ' ×' + item.n + '</span>';
-    });
     var held = sim.combat || DS.travelHeld();
-    info.innerHTML = '<div class="sc-head"><strong style="color:' + color + '">' + status + '</strong><span>' + DS.lvText(L) + ' · ' + a.members.length + '마리</span><b>' + a.dir + ' ' + a.dist + '칸</b></div>' +
-      '<div class="sc-members">' + rows + '</div><div class="sc-bot"><span>우리 평균 ' + DS.lvText(pl) + '<br>권장 ' + DS.lvText(DS.recOfL(L)) + '</span>' +
-      '<button data-scout-walk' + (held ? ' disabled' : '') + '>' + (sim.combat ? '싸우는 중' : held ? '이동 불가' : '걸어가기') + '</button></div>';
+    if (a.vow) info.innerHTML=DS.vowCard(sim,a.members,held);
+    else {
+      var kinds = Object.create(null), rows = '';
+      a.members.forEach(function (u) {
+        var k = u.name;
+        if (!kinds[k]) kinds[k] = { unit:u, n:0 };
+        kinds[k].n++;
+      });
+      Object.keys(kinds).forEach(function (k) {
+        var item = kinds[k], face = DS.unitSprite(item.unit);
+        var elite = item.unit.elite != null;
+        rows += (elite ? '<span class="sc-elite">' : '<span>') + U.sprTag(U.esc(face[0]),U.esc(face[1] || ''),1.55,true) + (elite && item.unit.title ? U.esc(item.unit.title) + ' · ' : '') + U.esc(k) + ' ×' + item.n + '</span>';
+      });
+      info.innerHTML = '<div class="sc-head"><strong style="color:' + color + '">' + status + '</strong><span>' + DS.lvText(L) + ' · ' + a.members.length + '마리</span><b>' + a.dir + ' ' + a.dist + '칸</b></div>' +
+        '<div class="sc-members">' + rows + '</div><div class="sc-bot"><span>우리 평균 ' + DS.lvText(pl) + '<br>권장 ' + DS.lvText(DS.recOfL(L)) + '</span>' +
+        '<button data-scout-walk' + (held ? ' disabled' : '') + '>' + (sim.combat ? '싸우는 중' : held ? '이동 불가' : '걸어가기') + '</button></div>';
+    }
     U.hydrate(info);
     list.children[chosen].setAttribute('aria-pressed','false'); chosen = i;
     var btn = list.children[i]; btn.setAttribute('aria-pressed','true');
@@ -194,10 +203,11 @@ function scout(c, z, S, panel) {
       if (sb) sb.scrollTop += Math.max(0,panel.getBoundingClientRect().bottom - sb.getBoundingClientRect().bottom + 5);
     }
     paint(c,z,S,true);
+    if (a.vow) DS.vowPaint(c,sim,me,p,S);
     var ctx = c.getContext('2d'), x = Math.round((p.x+.5)*S), y = Math.round((p.y+.5)*S);
     ctx.save();
     ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.strokeStyle = '#0c1e29'; ctx.lineWidth = 7; ctx.stroke();
-    ctx.strokeStyle = '#83ffde'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = a.vow?'#ffbd80':'#83ffde'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
   }
   c.addEventListener('click',function (e) {
     var rect = c.getBoundingClientRect(), x = e.clientX - rect.left - c.clientLeft, y = e.clientY - rect.top - c.clientTop;
@@ -206,6 +216,11 @@ function scout(c, z, S, panel) {
       var dx = (a.p.x+.5)*c.clientWidth/z.w - x, dy = (a.p.y+.5)*c.clientHeight/z.h - y;
       if (dx*dx + dy*dy < d) { d = dx*dx + dy*dy; hit = i; }
     });
+    if (pack.length) {
+      var mark=groups.findIndex(function (a) { return a.vow; });
+      var dx=(pack[0].x+.5)*c.clientWidth/z.w-x,dy=(pack[0].y+.5)*c.clientHeight/z.h-y;
+      if (dx*dx+dy*dy<=36) { hit=mark; d=dx*dx+dy*dy; }
+    }
     // 입구와 출구 바로 위를 눌렀을 때 옆에 붙은 다른 무리가 골라지지 않게 한다.
     if (hit < 0 || z.pois.some(function (p) {
       if (!p || p.mini === false || (p.t !== 'gate' && p.t !== 'exit' && p.t !== 'dungeon')) return false;
@@ -217,12 +232,19 @@ function scout(c, z, S, panel) {
   panel.addEventListener('click',function (e) {
     var pick = e.target.closest('[data-scout]');
     if (pick) { U.A('tap'); show(+pick.dataset.scout,true); return; }
-    if (!e.target.closest('[data-scout-walk]')) return;
+    var vow=e.target.closest('[data-vow]');
+    if (!vow && !e.target.closest('[data-scout-walk]')) return;
     var menu = panel.closest('.ov.menu'), a = groups[chosen];
     if (!menu || !menu.isConnected || menu.classList.contains('ghost')) return;
-    var why = z !== fieldNow() || sim !== G.sim ? '들판이 바뀌었다' : DS.scoutWalk(sim,a.p,a.members);
+    if (!!vow!==!!a.vow) return;
+    var why = z !== fieldNow() || sim !== G.sim ? '들판이 바뀌었다' : vow ? DS.vowGo(sim,a.members,vow.dataset.vow) : DS.scoutWalk(sim,a.p,a.members);
     if (why) { U.A('cancel'); U.toast(why); return; }
-    menu.close(); U.A('ok'); U.toast(G.pause ? '다시 시작하면 무리로 간다' : '고른 무리로 걸어간다');
+    menu.close(); U.A('ok');
+    if (vow) {
+      U.toast((G.pause?'다시 시작하면 ':'')+(vow.dataset.vow==='guard'?'가까운 호위부터 노린다':'숙적부터 노린다'));
+      return;
+    }
+    U.toast(G.pause ? '다시 시작하면 무리로 간다' : '고른 무리로 걸어간다');
   });
   show(0,false);
 }

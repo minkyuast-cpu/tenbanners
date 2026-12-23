@@ -80,6 +80,7 @@
 | 네 손에 더 잘 맞아 | `src/outfit.js` (5.35.1). 출전 부대의 가방과 전투 결과에서 `DS.outfitPlans` 로 실제로 입을 수 있는 차례와 짝을 찾는다. 후계 몫은 `DS.gbWithout` 으로 지키고 한 사람의 장착과 봇은 그대로 둔다 (`tools/h_outfit.js` · `tools/t_outfit.js`). |
 | 돌아올 길 | `src/lamps.js` (5.34.1). 긴 던전의 초소와 습격은 실제 무리로 세고 지난 선택에 따라 등불과 말풍선이 달라진다. 한 번 전진은 선두가 `noticeRange` 에 닿을 때까지 기존 이동을 쓴다. 전체 자동이나 저장을 바꾸지 않는다 (`tools/h_lamps.js` · `tools/t_lamps.js`). |
 | 긴 던전 | 5.34.0 (주인 결정). 시나리오의 싸움터는 세로 `DS.SCN_LONG.h`(36)칸이다 (`src/world.js` buildMap · DS.scnH · DS.scnPosts). 예전 그림의 가운데 줄을 Y() 로 늘리고, 초소 무리는 다섯(g0 ~ g4, 1 · 2번은 셋), 탁 트인 곳은 가로막는 줄 둘. 갱도의 굴(`s.pit`)과 마지막 싸움(`s.boss === 'herald'`)은 20칸 그대로. 싸움터의 줄 번호를 숫자로 박지 말고 `DS.buildScenario` 가 주는 `h` · `start` · `posts` 를 읽는다. 길이나 초소 수를 바꾸면 봇으로 다시 잰다 (`BOTSCNH=20` 이 예전) (`tools/t_long.js`) |
+| 먼저 겨눈 이름 | 5.41.2. `src/bequest.js`는 들판 지도에서 숙적과 호위 중 첫 공격을 고른다. 실제 공격만 `nem.past`의 `first`에 남긴다. 여러 희생자 중 대사가 가리키는 차례는 `vi`다. `tools/t_bequest.js`, `tools/h_bequest.js`. |
 | 셋째 자리 | 5.41.1. `src/keepsake.js`는 교회에서 셋째 후보별 초월 기술을 보여 준다. 11단 방향 기술을 끌어 조준하고, 물려받은 기술의 주인을 기존 가계도와 필살기 차례로 찾는다. `tools/t_keepsake.js`, `tools/h_keepsake.js`. |
 | 손바닥 시계 | 5.40.2. `src/returnstage.js`가 17화의 다음 습격과 선택한 동료 한 명의 공격을 잇는다. 첫 여정 첫 무사 귀환 때 `naruInk`에 대의 열쇠와 방향만 남겨 17화 끝과 18화 첫 대화에 쓴다. `tools/t_returnstage.js`, `tools/h_returnstage.js`. |
 | 말도 한 표 | 5.40.1. `src/forgecall.js`가 강화한 가방 장비의 출전자 제안, 본편의 첫 타격 표식과 실제 강화 효과 집계를 맡는다. `tools/h_forgecall.js`, `tools/t_forgecall.js`. |
@@ -135,7 +136,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 176개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 177개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.
