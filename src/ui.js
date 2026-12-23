@@ -2704,7 +2704,7 @@ function tabMap() {
       '<em class="' + tag.k + '">' + esc(tag.tag || '권장 충족') + '</em></small></span>' +
       '<strong>' + (block ? '못 가는 이유' : '입구로 ›') + '</strong></button>';
   }
-  return target + jump + (DS.ferryLink ? DS.ferryLink(s) : '') + DS.journeyLink(s) + (DS.reelLink ? DS.reelLink(s) : '') + html + pitCard + listHead + rows + '</div>';
+  return target + jump + DS.journeyLink(s) + (DS.reelLink ? DS.reelLink(s) : '') + html + pitCard + listHead + rows + '</div>';
 }
 // 지도에서 누른 것: 지역 칸(data-z)·시나리오 줄(data-scn)·갱도(data-wpit). 확인 없이 한 번에 옮기고, 못 가면 까닭을 토스트로. 지금 있는 지역은 눌러도 아무 일 없다.
 DS.journeyGate = function (id) { mapTap({ dataset: { scn: id } }, null); };

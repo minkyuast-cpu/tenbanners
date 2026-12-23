@@ -1,4 +1,4 @@
-// 메뉴 찾기에 등록된 32곳을 모두 열어 본다. 확인만 하고 저장이나 도전은 누르지 않는다.
+// 메뉴 찾기에 등록된 31곳을 모두 열어 본다. 확인만 하고 저장이나 도전은 누르지 않는다.
 'use strict';
 module.exports = async function(page,shot,L) {
   await L.newGame(page, { cls: 'inf', name: '김해밀' });
@@ -10,7 +10,7 @@ module.exports = async function(page,shot,L) {
   });
   await L.sleep(500); await L.closeAll(page);
   const results = await page.evaluate(() => {
-    const ids = ['mon','leg','wi','nem','trio','forge','merc','item','blades','church','skills','wed','wk','mus','hall','tree','saga','exp','ferry','notes','party','bar','bag','people','online','map','help','opt','o2','o3','o4','o5'];
+    const ids = ['mon','leg','wi','nem','trio','forge','merc','item','blades','church','skills','wed','wk','mus','hall','tree','saga','exp','notes','party','bar','bag','people','online','map','help','opt','o2','o3','o4','o5'];
     const top = () => [...document.querySelectorAll('#app .ov:not(.ghost)')].pop();
     const log = [];
     for(const id of ids) {

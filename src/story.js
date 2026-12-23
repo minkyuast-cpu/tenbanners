@@ -292,6 +292,13 @@ DS.chOk = function (sv, spec) {
   var p = ''; try { p = DS.chPick ? DS.chPick(sv, +m[1]) || '' : ''; } catch (x) { p = ''; }
   return m[2].indexOf(p || '-') >= 0;
 };
+// 먼저 보낸 편지를 존중한다. 편지가 없으면 이번 대에 바르간에게 맡긴 일로 나루와의 약속이 정해진다.
+function letter(sv) {
+  var f = sv.ferry, route = f && (f.end || f.route);
+  if (route === 'l' || route === 'r') return route;
+  var pick = DS.chPick && DS.chPick(sv, 3);
+  return pick === 'a' ? 'l' : pick === 'b' ? 'r' : '-';
+}
 DS.storyFit = function (lines, sv) {
   sv = sv || (DS.G && DS.G.save);
   if (!Array.isArray(lines) || !sv || !sv.chars) return lines;
@@ -319,7 +326,7 @@ DS.storyFit = function (lines, sv) {
     return o;
   }
   lines.forEach(function (l) {
-    if (l && l.ferry && (!sv.ferry || sv.ferry.end !== l.ferry)) return;      // 어제의 배에서 끝까지 부친 답장만 닿는다
+    if (l && l.ferry && l.ferry.indexOf(letter(sv)) < 0) return;
     if (l && typeof l === 'object' && l.ch && !DS.chOk(sv, l.ch)) return;      // 2.5.0 판의 선택지
     if (l && typeof l === 'object' && l.dz && deadOf().length) return;
     if (hasDead(l)) { if (!deadOf().length) return; l = subDead(l); if (l == null) return; }

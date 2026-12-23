@@ -157,7 +157,6 @@ var groups = [
   ]],
   ['지도와 도전', [
     ['map','map','지도','지역과 시나리오','이동 보스 다음판 바닥없는갱도 길찾기'],
-    ['ferry','scroll','어제의 배','나루의 편지','종이배 퍼즐 등불 휘파람 외전 답장'],
     ['exp','it_flag','다섯 고개','하루 도전','일일 모집권'],
     ['wk','tw_medal','주간 도전','이번 주 점수','주간도전 기록'],
     ['hall','tw_trophy','전설의 전당','다른 부대와 결투','순위 실시간 대전 pvp 챔프']
@@ -180,7 +179,7 @@ function find(parent) {
   groups.forEach(function (g, i) {
     html += '<section class="findgroup"><h4>' + g[0] + '</h4><div>';
     g[1].forEach(function (r) {
-      var k = r[0], town = i === 1 || ['exp','wk','hall','wed','mus','ferry'].indexOf(k) >= 0;
+      var k = r[0], town = i === 1 || ['exp','wk','hall','wed','mus'].indexOf(k) >= 0;
       if ((!s.lin && ['tree','saga','wed'].indexOf(k) >= 0) || (k === 'o4' && !DS.fieldOptRow)) return;
       var why = town && locked ? (DS.G.scn ? '시나리오가 끝나면' : '전투가 끝나면') : k === 'wk' && DS.wkCan(s) === 'lockScn' ? '시나리오 3을 깬 뒤' : '';
       dest[k] = { key: terms(g[0]+'|'+r[2]+'|'+r[3]+'|'+r[4].replace(/ /g,'|')), dex: i === 0, town: town };
