@@ -1278,8 +1278,28 @@ V.drawGround = function (g) {
   if (this.aim) {
     g.fillStyle = 'rgba(95,196,214,.22)';
     (this.aim.range || []).forEach(function (q) { g.fillRect(q[0] * 16, q[1] * 16, 16, 16); });
-    g.fillStyle = 'rgba(246,207,87,.4)';
-    (this.aim.area || []).forEach(function (q) { g.fillRect(q[0] * 16 + 1, q[1] * 16 + 1, 14, 14); });
+    var aim = this.aim.wind;
+    if (aim) {
+      // 발밑이 험하거나 붉은 장판이 깔려도 기술의 바깥 선과 중심을 읽을 수 있게 한다.
+      var ink = aim.far || aim.near ? '#efac9b' : aim.mark ? '#ffe398' : '#a5ffed', cells = {};
+      aim.tiles.forEach(function (q) { cells[q[0] + ',' + q[1]] = true; });
+      aim.tiles.forEach(function (q) {
+        var x = q[0], y = q[1], l = x * 16, h = y * 16;
+        g.fillStyle = aim.mark ? 'rgba(255,174,58,.36)' : 'rgba(60,223,191,.3)';
+        g.fillRect(l, h, 16, 16);
+        for (var i = 2; i >= 1; i--) {
+          g.fillStyle = i === 2 ? 'rgba(28,20,37,.8)' : ink;
+          if (!cells[(x-1) + ',' + y]) g.fillRect(l, h, i, 16);
+          if (!cells[(x+1) + ',' + y]) g.fillRect(l+16-i, h, i, 16);
+          if (!cells[x + ',' + (y-1)]) g.fillRect(l, h, 16, i);
+          if (!cells[x + ',' + (y+1)]) g.fillRect(l, h+16-i, 16, i);
+        }
+      });
+      bracket(g, aim.x * 16 + 2, aim.y * 16 + 2, 12, 12, ink, 4);
+    } else {
+      g.fillStyle = 'rgba(246,207,87,.4)';
+      (this.aim.area || []).forEach(function (q) { g.fillRect(q[0] * 16 + 1, q[1] * 16 + 1, 14, 14); });
+    }
   }
   if (this.mark) {
     this.mark.t += 1 / 60;
@@ -1883,9 +1903,10 @@ V.drawUnit = function (g, v) {
     g.globalAlpha = v.alpha;
     if (this.aim) bracket(g, px - 1 - bp, py - 1 - bp, 18 + bp * 2, 18 + bp * 2, '#f6cf57', 5);
   }
-  else if (u.id === this.tgt && dq < 0) reticle(g, px + 8, py + 8 - (big ? 4 : 0), big, t, this.calmN, py - (big ? 13 : 5) + (fly ? -3 : 0) - 7);
-  // 필살기가 찬 궁병의 예상 표적. 발치만 짚어 체력과 붉은 위험 표시는 가리지 않는다.
-  if (dq < 0 && !this.aim && this.bow && this.bow.indexOf(u.id) >= 0) {
+  else if (u.id === (this.aim && this.aim.wind ? this.aim.wind.mark : this.tgt) && dq < 0) reticle(g, px + 8, py + 8 - (big ? 4 : 0), big, t, this.calmN, py - (big ? 13 : 5) + (fly ? -3 : 0) - 7);
+  // 발치만 짚어 체력과 붉은 위험 표시는 가리지 않는다.
+  var marks = this.aim ? this.aim.wind && this.aim.wind.ids : this.bow;
+  if (dq < 0 && marks && marks.indexOf(u.id) >= 0) {
     g.fillStyle = '#38213a';
     g.fillRect(px, py + 12, 4, 5); g.fillRect(px + 12, py + 12, 4, 5);
     g.fillRect(px + 3, py + 14, 10, 3);
