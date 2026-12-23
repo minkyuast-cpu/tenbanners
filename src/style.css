@@ -10310,3 +10310,38 @@ html body #app#app #vban.watch-chime .rib small { color:#b4fbf0; animation:none 
   .vow-card p {margin:0}
   .nmsc:is(.vow-mark,.vow-guard) .nsi {row-gap:2px}
 }
+
+/* 돌아온 등불. 전장에 손을 뻗을 때만, 조작판 위 한 줄. */
+#s-game #bot > .triage {
+  pointer-events:none; position:absolute; left:calc(50% - 31px); transform:translateX(-50%); bottom:calc(100% + 5px);
+  width:min(calc(100% - 83px),386px); box-sizing:border-box; display:grid; grid-template-columns:26px minmax(0,1fr) 18px minmax(0,1fr) 26px;
+  align-items:center; gap:4px; padding:6px 7px; border-radius:10px; background:linear-gradient(110deg,#301e27fa,#101925fa 56%,#162731fa);
+  border:1px solid #927965; box-shadow:0 3px 12px #0008; text-shadow:0 1px 2px #000;
+}
+.triage>div {min-width:0; text-align:center}
+.triage small,.triage b {display:block;line-height:1.34;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.triage small {color:#ffac93;font-size:12px}
+.triage div:last-child small {color:var(--gift)}
+.triage b {color:#fff8e5;font-size:14px}
+.triage i {height:2px; background:linear-gradient(90deg,#ffac93,var(--gift)); position:relative}
+.triage i::after {content:'';position:absolute;right:1px;top:-3px;width:7px;height:7px;border-right:2px solid var(--gift);border-top:2px solid var(--gift);transform:rotate(45deg)}
+html body #app#app#app #s-game #top #chips .chip.giving {outline:2px solid #85ffca;outline-offset:-2px;box-shadow:0 0 10px #64efd47a}
+#chips .giving::after {content:attr(data-give);position:absolute;bottom:2px;right:2px;z-index:5;background:#a0fcd6;border-radius:4px;color:#102635;font-size:11px;padding:2px 3px;font-weight:700;line-height:1.1;text-shadow:none}
+@media (max-height:450px) {
+  #s-game #bot > .triage { bottom:calc(100% + 28px);padding:3px 8px;width:min(calc(100% - 95px),432px) }
+  .triage>div {display:flex;align-items:center;justify-content:center;gap:5px}
+  .triage small {flex:none}
+  .triage b {font-size:12px}
+}
+
+#s-game .triage .px {max-width:26px;max-height:32px;object-fit:contain}
+html body #app#app #s-game:has(#bot > .triage) #toast:not(.over) {bottom:calc(var(--bot-h,150px) + 90px)!important}
+@media(max-width:360px) {
+  #s-game #bot > .triage {grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+  #s-game .triage .px {display:none}
+  .triage b {font-size:13px}
+}
+
+@media(orientation:landscape) and (max-height:450px) {
+  html body #app#app #s-game:has(#bot > .triage) #toast:not(.over) {top:52px;bottom:auto!important}
+}

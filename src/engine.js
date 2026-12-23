@@ -1146,6 +1146,8 @@ P.ZN = { max: 10 };
 P.seqStart = function (u, id, tiles, tgt, c) {
   var S = SK[id], B = S.beats || [0], F = S.fall || null, d0 = F ? (F.delay == null ? 0.8 : F.delay) : 0;
   var Q = { id: ++this._qid, u: u, sk: id, tiles: tiles, tgt: tgt, c: c, t: 0, bi: 0, at: B, n: B.length, d0: d0, dz: !!(F && F.dz !== 0 && tiles), side: u.side, end: false, tele: !!this._teleQ || !!(F && tiles) };      // tele: 예고된(붉은 칸) 기술 — 박자마다 teleRes 가 듣는다
+  // 직접 지시한 한 수인지 박자에 붙여 둔다. 나중에 다음 기술을 눌러도 원래 공격과 섞이지 않는다.
+  if (this.duet && tgt && u.order && u.order.t==='skill' && u.order.id===id && u.order.tid===tgt.id && DS.triageSkill(this,u,id)) Q.help=true;
   this.sq.push(Q);
   this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || this.victims(u, S, null).map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y], qid: Q.id, beats: Q.n, fall: d0, dur: d0 + B[B.length - 1] });
   if (F && tiles) { this.emit({ t: 'mark', qid: Q.id, id: u.id, sk: id, tiles: tiles, dur: d0 + B[0], side: u.side }); if (Q.dz) this.reDanger(); }
@@ -1161,7 +1163,9 @@ P.seqBeat = function (Q) {
   vs = Q.tgt ? [Q.tgt] : this.victims(u, S, tiles);
   this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
   var tl0 = this._tele; if (Q.tele) this._tele = true;
+  var helped=Q.help && !i && DS.triageBeat(this,Q);
   this._at = Q.c; this.resolve(u, Q.sk, tiles, Q.tgt, { b: i, last: last, vs: vs }); this._at = null;
+  if (helped) DS.triageStory(this,Q,helped);
   this._tele = tl0;
   if (!last) return;
   Q.end = true;
@@ -1554,6 +1558,9 @@ P.runOrder = function (u) {
       return this.engage(u, v, 1, this.reach(u), function () { return this.attack(u, v); }, 80);
     case 'skill':
       S = SK[o.id];
+      if (o.triage && !DS.triageValid(this,u,o)) {
+        u.order=null; this.say(u, '지원 취소'); return false;
+      }
       if (u.fx && u.fx.seal && !S.item) { u.order = null; this.say(u, '기술 봉인'); return false; }
       if ((u.mp || 0) < DS.skMpU(u, S) || (S.item && !(this.inv[o.id.slice(2)] > 0))) { u.order = null; this.say(u, S.item ? '없다!' : '마나 부족'); return false; }
       var c = this.skCost(u, S);

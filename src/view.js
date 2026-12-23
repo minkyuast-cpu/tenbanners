@@ -1100,6 +1100,7 @@ V.frame = function (dt, evs) {
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
   if (this.thirdLight) DS.thirdDraw(this,g);
   if (this.sim && this.sim.duet) DS.duetDraw(this,g);
+  if (this.aim && this.aim.help) DS.triageDraw(this,g,this.aim.help);
   // 화면 좌표 글자
   g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   if (this.vig) { var vgS = GO.fit === 0 ? this.vig : fitSheet(this, this.vig, 'vigS'); g.imageSmoothingEnabled = vgS === this.vig; g.drawImage(vgS, 0, 0, this.W, this.H); g.imageSmoothingEnabled = false; }      // 지역의 빛 (한 장 · 2.15 gfx: 미리 늘여 둔 것을 보간 없이)

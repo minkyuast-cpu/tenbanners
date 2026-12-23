@@ -45,11 +45,20 @@ function record(s,a,b,v,e,kind,rank,start,first) {
   var d = s.duet, best = d.best;
   var m = { a:a.id, b:b.id, id:v.id, k:kind, rank:rank, t:s.t, start:start, first:first, event:e, ax:a.x, ay:a.y, bx:b.x, by:b.y, x:v.x, y:v.y };
   if (!best || s.t - best.start > 54 || rank > best.rank || (rank === best.rank && (kind === 'call' || e.v > best.event.v))) d.best = m;
-  if (s.t >= d.next || kind === 'call' && s.t >= d.next - 4) {
+  if (s.t >= d.next || (kind === 'call' || rank===7) && s.t >= d.next - 4) {
     d.flash = m; d.next = s.t + 7;
   }
 }
+// 쓰러질 때까지 원수를 쫓지 않는다. 엔진에서 방금 때린 적을 기억하는 동안에만 되갚는다.
+DS.duetCover=function (s,u,p,v,e,k) {
+  record(s,u,p,v,e,k,7,s.t);
+  if (s.duet.best.event===e) s.duet.best.help=true;
+};
 DS.duetHit = function (s,u,v,e) {
+  if (actor(v) && foe(u) && e.v>0 && !/^(poison|burn|reflect)$/.test(e.type)) {
+    var hurt=s.duet.hurt || (s.duet.hurt={});
+    hurt[v.id]={id:u.id,until:u.prov};
+  }
   if (!actor(u) || !foe(v) || e.v <= 0 || /^(poison|burn|reflect)$/.test(e.type)) return;
   var d = s.duet, call = d.call, p = d.open, prev = d.last[v.id], span = windowOfHit();
   var reply = p && p.id === v.id && p.a !== u.id && p.end >= s.t && actor(s.byId[p.a]);
@@ -74,6 +83,30 @@ DS.duetHeal = function (s,u,v,e) {
 // 오른쪽 사람이 싸움 끝에 건넨 말. 다음에 둘이 함께 길을 나설 때 왼쪽 사람이 답한다.
 // 같은 두 사람의 다음 싸움에서는 그 뒤 이야기를 들려준다.
 var lines = {
+  prayer:[
+    ['허 의원, 등에도 눈이 달렸소?', '난 분명 속으로만 자넬 불렀는데.', '스님, 관세음 다음이 저였어요.'],
+    ['오늘은 허 의원 이름 안 불렀소.', '그런데 어찌 알고 왔소?', '염주 소리가 딱 멎더군요.']
+  ],
+  clinic:[
+    ['허 의원, 이 등불은 얼마요?', '돈도 안 받고 내 일까지 한다고?', '스님도 한 번쯤은 늦잠을 주무셔야죠.'],
+    ['새벽 종 치는 법은 아시오?', '온 마을이 한밤에 깼다던데.', '세 번이었군요. 전 세 시인 줄…']
+  ],
+  answer:[
+    ['내가 맞은 건 어떻게 봤어?', '등 돌리고도 어떻게 알았어?', '네가 아프면 꼭 내 이름부터 부르잖아.'],
+    ['이번엔 안 불렀는데도 오네.', '어떻게 알았어? 입도 안 열었어.', '네가 조용하면 큰일 난 거지.']
+  ],
+  lamp:[
+    ['불빛 안에선 칼 소리가 빗소리 같아.', '어젯밤엔 비가 오길 기다렸어.', '잠이 안 오면 등불을 빌려줄게.'],
+    ['불 끄지 마. 아직 여기 있어.', '나 때문에 밤새 켜 뒀어?', '덕분에 밀린 편지 다 썼다.']
+  ],
+  pulse:[
+    ['세 번째엔 나도 숨이 돌아오더라.', '하나, 둘… 어제 그 호흡 맞아?', '셋에 내쉬거라. 얼굴이 벌겋다.'],
+    ['내 맥은 왜 네 주먹에서 뛰어?', '오늘은 내가 박자 짚어 줄까?', '좋지. 어제부터 손이 떨려서 말이다.']
+  ],
+  thread:[
+    ['남의 기운이라 그런가. 입맛이 돌아.', '아침에 두 그릇 먹었어. 혹시 그거…', '그건 그냥 네 식탐이야.'],
+    ['그 실, 끊어지는 줄 알았어.', '어제 손에 이 자국은 뭐야?', '네가 안 놓는 통에 매듭을 지었지.']
+  ],
   bowking:[
     ['흰 깃은 전하 뒤로만 쏘겠습니다.', '전하, 어젠 왜 자꾸 뒤를 보셨습니까?', '흰 깃이 보여서. 내가 너무 앞에 나갔지?'],
     ['전하. 흰 깃을 다 썼습니다.', '오늘은 검은 깃밖에 없습니다.', '…오늘은 네 뒤에서 가마.'],
@@ -124,7 +157,7 @@ var lines = {
     ['방금 내 이름 불렀어?', '아무도 그렇게 불러 준 적 없어서.', '내가 처음이야? 한 번 더 불러 줄까?']
   ]
 };
-var titles = {call:'내 등은 네가', aid:'놓지 않은 손', tight:'한 발 늦었더라면', boss:'거인의 그늘', pair:'같은 곳을 보다'};
+var titles = {answer:'내 이름을 부르면',lamp:'우산이 된 등불',pulse:'셋에 내쉬어',thread:'손에 감은 실',call:'내 등은 네가', aid:'놓지 않은 손', tight:'한 발 늦었더라면', boss:'거인의 그늘', pair:'같은 곳을 보다'};
 function cast(s,n) {
   var ch = s.chars && s.chars[n];
   if (!ch || ch.down || ch.vac || !s.party || s.party.indexOf(ch.id) < 0) return null;
@@ -137,6 +170,11 @@ function cast(s,n) {
 function script(a,b,k) {
   if (b.cls === 'mar') return 'mar';
   if (a.cls === 'mar') return 'leadmar';
+  if (a.wi==='heojun' && b.wi==='seosan') {
+    if (k==='answer') return 'prayer';
+    if (k==='lamp') return 'clinic';
+  }
+  if (k==='answer' || k==='lamp' || k==='pulse' || k==='thread') return k;
   if (k === 'aid' && a.wi === 'heojun' && b.wi === 'sejong') return 'medicine';
   if (k === 'aid' || k === 'tight') return k;
   if (a.wi === 'sejong' && b.wi === 'jumong') return 'bowking';
@@ -168,6 +206,7 @@ DS.duetWin = function (g) {
   var i = valid(old) && old.ap === a.key && old.bp === b.key && old.key === key && old.g === gen ? (old.i + 1) % lines[key].length : 0;
   s.duetStory = {a:u.ch,b:v.ch,ap:a.key,bp:b.key,g:gen,key:key,i:i};
   d.feature = {title:titles[m.k], a:a.name, b:b.name, first:m.first, say:lines[key][i][0]};
+  if (m.help) d.feature.help=true;
 };
 DS.duetGate = function (s, sc) {
   var m = s.duetStory;
@@ -233,13 +272,14 @@ DS.duetDraw = function (view,g) {
   if (!m || view.calmN) return;
   if (view.duetMoment !== m) {
     view.duetMoment = m; view.duetAt = view.time;
-    if ((m.k === 'call' || m.k === 'aid') && !DS.G.quiet && !s.result) {
+    if ((m.help || m.k === 'call' || m.k === 'aid') && !DS.G.quiet && !s.result) {
       DS.Audio.sfx('star');
       var sv=DS.G.save, mate=s.byId[m.k==='aid' ? m.a : m.b], ch=mate && sv.chars[mate.ch];
       if (ch && !mate.dead && (!sv.opt || sv.opt.bark !== false) && view.bark && !(view.barks && view.barks.length) &&
           !(view.duetSpoke > view.time)) {
         var voice = {mar:'악! 뒤를 맡겠습니다!',arc:'깃을 봐!',mag:'숙여!',cav:'길 좀 터 줘!',pike:'한 걸음만 더!',fly:'머리 위다!'};
-        view.bark(mate.id,m.k==='aid' ? '내 목소리 들려?' : voice[ch.cls] || '뒤는 내게 맡겨!',1.25);
+        var reply={answer:'어떻게 봤어?',lamp:'불빛이 따뜻해.',pulse:'셋, 후우!',thread:'그 실 놓지 마!'};
+        view.bark(mate.id,m.help ? (ch.cls==='mar'?'악! 살았습니다!':reply[m.k]) : m.k==='aid' ? '내 목소리 들려?' : voice[ch.cls] || '뒤는 내게 맡겨!',1.25);
         view.duetSpoke = view.time + 9;
       }
     }
@@ -263,7 +303,9 @@ function portrait(btn,u,side) {
   cv.getContext('2d').drawImage(src,0,0);
   cv.className = 'duet-' + side;
   btn.appendChild(cv);
+  return cv;
 }
+DS.duetPortrait=portrait;
 DS.duetCard = function (btn,sim,at,icon) {
   var d = sim.duet, m = d.best, f = d.feature, esc = DS.ui.esc;
   var talk = !(DS.G.save.opt && DS.G.save.opt.bark === false);

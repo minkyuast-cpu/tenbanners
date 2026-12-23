@@ -1173,7 +1173,7 @@ function rangeTiles(u, S) {
   }
   return out;
 }
-function cancelAim() { G.aim = null; if (G.view) G.view.aim = null; $$('#acts .act.on').forEach(function (b) { b.classList.remove('on'); }); var cb = $('#chips'); if (cb) cb.classList.remove('pick'); setInfo(); }
+function cancelAim() { DS.triageClear(); G.aim = null; if (G.view) G.view.aim = null; $$('#acts .act.on').forEach(function (b) { b.classList.remove('on'); }); var cb = $('#chips'); if (cb) cb.classList.remove('pick'); setInfo(); }
 // 약초·마나초 (2.3.3: 겨누지 않고 조작하는 이가 바로 먹는다 — 이 표는 이름 · 건넬 거리만 남는다)
 var ITEM_AIM = { herb: { name: '약초', tg: 'ally', rng: [0, 2], give: 'herb' }, mana: { name: '마나초', tg: 'ally', rng: [0, 2], give: 'mana', cmdOnly: true } };
 function aimDef(id) { return SK[id] || ITEM_AIM[id]; }
@@ -1186,7 +1186,8 @@ function startAim(id, who) {      // r36: who = 쓰는 이 (맹주의 필살기�
   if (S.tg === 'ally') $('#chips').classList.add('pick');      // 초상을 눌러도 된다는 표시
   G.view.aim = { range: rangeTiles(me, S), area: [] };
   var b = $(S.give ? '#acts .act[data-it="' + id + '"]' : S.item ? '#acts .act[data-it="' + id.slice(2) + '"]' : '#acts .act[data-sk="' + id + '"]'); if (b) b.classList.add('on');
-  if (DS.thirdDir(me,S)) setInfo('방향을 누르거나 끌어 쏘기');
+  if (DS.triageSkill(G.sim,me,id)) { G.aim.triage=true; aidPreview(); }
+  else if (DS.thirdDir(me,S)) setInfo('방향을 누르거나 끌어 쏘기');
   else if (DS.windSkill(me, S)) setInfo('두 번 터치 · 끌어 쏘기');
   else setInfo(S.name + ': ' + (S.give ? (S.cmdOnly ? '사용할 가문을 누른다' : '사용할 아군을 누른다') + ', 한 번 더 누르면 자신' :
     ({ enemy: '적을 누른다', ally: '아군이나 위쪽 초상을 누른다', tile: '칸을 누르고, 한 번 더 눌러 사용', dir: '방향을 누른다' }[S.tg] || '')));
@@ -1278,12 +1279,30 @@ function windFire(drag) {
   order(u, o); A('ok');
 }
 // 기술에서 전장으로 곧장 끌 때만 한 동작으로 쏜다. 가로 밀기, 길게 읽기, 짧게 누르기는 그대로.
+function aidPreview() {
+  var g=G,a=g.aim,s=g.sim,me=s.byId[g.sel],q=DS.triagePlan(s,me,a.id,a.lock);
+  DS.triageShow(g,a,q);
+  var hint=a.drag ? (q && (a.lock || a.chip===q.aid && a.chip) ? '놓아서 공격' : '적이나 초상으로') :
+    q && q.aid && g.chipEls[q.aid] ? '적 또는 빛나는 얼굴' : '적을 누르기';
+  if (hint!==a.tip) { a.tip=hint; setInfo(hint); }
+}
+function aidFire(q,portrait) {
+  var s=G.sim,u=s.byId[G.sel],a=G.aim;
+  cancelAim();
+  if (q && a && a.id===q.id && u && q.who===u.id && !G.hold && !G.ending && !u.casting &&
+      !(u.cd[q.id]>0) && u.mp>=DS.skMpU(u,SK[q.id])) {
+    var o={t:'skill',id:q.id,tid:q.tid,triage:true};
+    if (portrait) o.aid=q.aid;
+    if (DS.triageValid(s,u,o)) { order(u,o); A('ok'); return; }
+  }
+  A('cancel'); setInfo('지원 취소',1400);
+}
 function bindWind(b, id, S, me, stopRead) {
-  var dir=DS.thirdDir(me,S);
-  if (!dir && !DS.windSkill(me, S)) return;
+  var dir=DS.thirdDir(me,S), aid=DS.triageSkill(G.sim,me,id);
+  if (!aid && !dir && !DS.windSkill(me, S)) return;
   var start, skip = false;
   b.style.touchAction = 'pan-x';
-  b.setAttribute('aria-label', b.getAttribute('aria-label') + (dir ? '. 방향을 누르거나 끌어 놓으세요.' : '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.'));
+  b.setAttribute('aria-label', b.getAttribute('aria-label') + (aid ? '. 적이나 빛나는 초상으로 끌어 놓으세요.' : dir ? '. 방향을 누르거나 끌어 놓으세요.' : '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.'));
   b.addEventListener('click', function (e) {
     if (skip && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); skip = false; }
   }, true);
@@ -1301,6 +1320,13 @@ function bindWind(b, id, S, me, stopRead) {
     var a = start.aim, t = G.view.tileAt(e.clientX, e.clientY);
     if (a.pt && Math.abs(a.drag.x-e.clientX) < 4 && Math.abs(a.drag.y-e.clientY) < 4) return;
     a.drag = { x:e.clientX, y:e.clientY };
+    if (aid) {
+      var el=document.elementFromPoint(e.clientX,e.clientY), chip=el && el.closest('#chips .chip');
+      var v=over(e) && G.sim.inb(t.x,t.y) && G.sim.at(t.x,t.y);
+      a.lock=v && v.side==='enemy' ? v.id : null;
+      a.chip=chip && chip.dataset.u;
+      return;
+    }
     if (over(e) && G.sim.inb(t.x, t.y)) { if (dir) a.pt=t; else windPoint(t); }
     else { a.pt = null; a.lock = null; }
   }
@@ -1313,8 +1339,8 @@ function bindWind(b, id, S, me, stopRead) {
       if (!ready() || G.aim) { start = null; return; }
       skip = true; stopRead(); DS.Audio.unlock(); startAim(id); start.aim = G.aim;
     }
-    if (G.aim !== start.aim) return;
-    point(e); windPreview();
+    if (!start.aim || G.aim !== start.aim) return;
+    point(e); if (aid) aidPreview(); else windPreview();
   });
   function end(e) {
     if (!start || e.pointerId !== start.pointer) return;
@@ -1322,6 +1348,11 @@ function bindWind(b, id, S, me, stopRead) {
     if (a && a === G.aim && e.type === 'pointerup') point(e);
     start = null;
     if (!a || a !== G.aim) return;
+    if (aid) {
+      if (e.type!=='pointerup' || !ready()) { cancelAim(); return; }
+      var plan=a.help, portrait=plan && a.chip && plan.aid===a.chip;
+      aidFire(plan && (portrait || a.lock===plan.tid) ? plan : null,portrait); return;
+    }
     if (e.type !== 'pointerup' || !ready() || !over(e)) { cancelAim(); return; }
     windFire(true);
   }
@@ -1519,10 +1550,20 @@ function renderChips() {
     var el = h('<button class="chip' + (u ? '' : ' down') + '" data-u="' + uid + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '" style="--hc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '"><span class="por ' + DS.gfrCls(DS.gradeOfCh(sv, ch), { lord: id === sv.hero }) + '" data-gp="' + (id === sv.hero ? 'c' + id : (DS.bearer && DS.bearer(sv, ch) ? 'm' + DS.bearer(sv, ch).id : '')) + '">' + charSpr(ch, 1.5) + '</span>' + (gm ? '<i class="cgen num" aria-hidden="true">' + gm[2] + '세</i>' : '') + (DS.houseCrestOf ? '<i class="ccr">' + DS.houseCrestOf(sv, ch, 16) + '</i>' : '') + (id === sv.hero && DS.lgBadge ? DS.lgBadge(sv).replace('lgxgen', 'lgxgen chipg') : '') + '<em class="lv num">' + DS.tierOfL(ch.L) + '단 <i>Lv' + DS.lvOfL(ch.L) + '</i></em>' +
       vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
       '<span class="bars"><i class="hp"><u class="lag"></u><u class="v"></u></i><i class="mp"><u></u></i><i class="tk"><u></u></i></span><span class="md"></span><i class="urd" aria-hidden="true">필</i><i class="crs" aria-hidden="true">예</i><span class="ghost">' + icon('skull', 16) + '<b>쓰러짐</b><small>' + esc(nm) + '</small></span></button>');
-    el.addEventListener('click', function () {
+    // 누르고 있는 동안 다른 이가 다쳐도 손을 뗄 때 바뀐 적을 치지 않는다.
+    var aidDown;
+    el.addEventListener('pointerdown',function () {
+      var a=G.aim;
+      aidDown=a && a.triage ? {aim:a, plan:a.help && a.help.aid===uid ? a.help : null} : null;
+    });
+    el.addEventListener('click', function (event) {
       DS.Audio.unlock();
       var cu = G.sim.byId[uid], S = G.aim && aimDef(G.aim.id), me = G.sim.byId[G.sel];
       if (!cu) { toast(id === sv.hero ? '숨을 거둔 맹주다. 싸움이 끝나면 누가 이을지 고른다.' : '쓰러진 가주다. 싸움이 끝나면 막사의 같은 병과가 잇는다.'); return; }
+      if (G.aim && G.aim.triage && !G.aim.drag) {
+        var help=event.detail && aidDown && aidDown.aim===G.aim ? aidDown.plan : G.aim.help;
+        if (help && help.aid===uid) { aidFire(help,true); return; }
+      }
       if (S && S.tg === 'ally' && me && !cu.dead) { aimAt(me, G.aim.id, S, cu); return; }      // 아군 대상 기술·아이템은 초상을 눌러 건넨다
       if (G.sel === uid && !G.sim.combat && DS.charSheetOpen) { A('tap'); DS.charSheetOpen(id); return; }      // 2.2.0: 고른 가문을 한 번 더 누르면 가문 창 (장비는 머리에)
       A('tap'); select(uid);
@@ -1758,7 +1799,7 @@ function renderActs() {
         startAim(id);
       });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast((owner ? owner.name+' · ' : '') + S.name + ': ' + S.desc + (DS.thirdDir(me,S) ? ' 끌어 보면 맞는 적이 보여요.' : DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
+      var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast((owner ? owner.name+' · ' : '') + S.name + ': ' + S.desc + (DS.triageSkill(G.sim,me,id) ? ' 적이나 빛나는 초상으로 끌어 놓으세요.' : DS.thirdDir(me,S) ? ' 끌어 보면 맞는 적이 보여요.' : DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
       bindWind(b, id, S, me, function () { clearTimeout(lp); });
       row.appendChild(b);
@@ -2040,6 +2081,8 @@ function mercDots() {
 function updateHud(now) {
   var sim = G.sim, sv = G.save, id, c, u, i, dz = sim.dz && sim.dz.ally;
   if (sim.fin && sim.fin.cnt) DS.airHud(G, giveItem);
+  if (G.aim && G.aim.triage) aidPreview();
+  else DS.triageClear();
   if (G.aim && G.aim.pt && (DS.windSkill(sim.byId[G.sel], SK[G.aim.id]) || DS.thirdDir(sim.byId[G.sel], SK[G.aim.id]))) windPreview();
   if (now - (G.twT || 0) > 700) { G.twT = now; townSync(); }
   if (now - (G.bhT || 0) > 250) { G.bhT = now; battleHud(); }      // 3.1.0: 남은 적 수 · 위험할 때 화면 가장자리      // 3.1.0: 마을 아래 판의 알림 딱지 (모집권을 쓰고 나오면 숫자가 준다)

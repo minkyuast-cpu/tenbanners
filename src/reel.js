@@ -89,6 +89,7 @@ function selectShots(r) {
   r.shots = picks.sort(function (a,b) { return a.e.t - b.e.t; });
 }
 function caption(e) {
+  if (e.duet && e.duet.help) return e.duet.a+'  ›  '+e.duet.b+'  ·  '+e.duet.title;
   if (e.duet) return e.kind === 'heal' ? e.duet.a + ' › ' + e.duet.b + '  ·  체력 +' + e.v :
     e.duet.a + ' ' + e.duet.first + '  ›  ' + e.duet.b + ' ' + e.v;
   var a = e.from && e.from.name, b = e.who.name;
@@ -442,7 +443,7 @@ function open(r) {
       var a=r.events[j]; if (a.t<=time) { if(time-a.t<1.1) e=a; break; }
     }
     var text=e?caption(e):'';
-    if(key && key.duet && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
+    if(key && key.duet && !key.duet.help && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
     if(live.textContent!==text) live.textContent=text;
   }
   function loop(now) {
