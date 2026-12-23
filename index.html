@@ -6347,6 +6347,12 @@ html body #app#app .result.rsplit > .rbody { padding-bottom: 30px; -webkit-mask-
 #msn.pop .mh { grid-column: 1; grid-row: 1; } #msn.pop .mr { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #msn.pop .mt { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-m); line-height: 1.3; }
 #s-game:has(#msn.pop:not([hidden])) #shadecut { top: calc(var(--top-h, 157px) + 124px + var(--msn-dy, 0px)); }
+/* 낮은 가로 화면에서는 적을 눌러도 훈수 말풍선 아래에 조준선이 가려졌다. 가운데 두 칸은 비운다. */
+@media (orientation:landscape) and (max-height:460px) {
+  #s-game #msn.pop, #s-game #msn.pill { max-width:min(330px, calc(50% - var(--gut-l, 10px) - 48px)); }
+  #s-game #msn.pop { padding:6px 8px; column-gap:5px; }
+  #s-game #msn.pop .mt { word-break:keep-all; overflow-wrap:anywhere; }
+}
 /* 12. 접는 줄 · 도감 줄의 작은 픽셀 화살표(▸ ▾): 글자 대신 그린 꺾쇠 */
 .pfold > i { font-size: 0; width: 8px; height: 8px; margin: 0 6px 0 4px; border-right: 2px solid var(--a-gold, var(--q114,#c9a15a)); border-top: 2px solid var(--a-gold, var(--q114,#c9a15a)); transform: rotate(45deg); opacity: .85; transition: transform .15s; }
 .pfold.on > i { transform: rotate(135deg) translate(-2px, 2px); }
@@ -11735,10 +11741,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.43.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.43.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.43.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.43.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.43.1', date: '2026-12-24', tag: '전투', title: '한 칸의 각도',
+    lead: '“화살은 한 발 썼는데 장부엔 둘이네.”',
+    items: [
+      ['새로', '시나리오에서 적을 직접 누르면 첫 공격 직전의 한 걸음을 골라요. 꿰뚫는 활은 뒤쪽 적까지 닿는 자리로, 궁병은 한 걸음 덜 가도 닿는 고지로 갑니다.'],
+      ['새로', '같은 걸음이면 불목 흉갑은 동료 곁으로, 마지막 성벽은 혼자 설 자리로 갑니다. 깃발과 물 위의 이점도 살펴요. 이미 닿으면 그 자리에서 칩니다.'],
+      ['안내', '금빛 선은 노리는 적, 하늘빛 선은 힘을 나눌 동료예요. 움직이면 다시 살핍니다. 명중한 순간은 전장의 필름에서도 볼 수 있어요.'],
+      ['고침', '낮은 가로 화면에서 훈수 말풍선이 한가운데 적을 가리던 곳을 비웠어요.'],
+      ['안내', '추가 조작은 없어요. 장비 효과와 공격 비용, 자동 전투와 결투 규칙은 그대로입니다.']
+    ] },
   { ver: '5.43.0', date: '2026-12-24', tag: '싸움터', title: '방의 흔적',
     lead: '누가 먼저 다녀갔다. 불은 꺼졌고 수레는 버려졌다.',
     items: [
@@ -23306,14 +23321,23 @@ P.ultSelf = function (u) {
 };
 P.ultUp = function (u) { return (u.ultR || 1) * (u.fx && u.fx.ultUp ? 1 + u.fx.ultUp : 1) * (this.tac ? this.tk(u, 'ult') : 1); };      // 필살 게이지가 차는 빠르기 (별빛 로브 등)
 // 기본 공격이 맞힌 자리에서 번지는 피해: pierce = 맞힌 적 뒤 두 칸 안의 첫 적 · splash = 맞힌 적의 둘레 네 칸
+// 활을 쏠 자리와 실제 꿰뚫기가 같은 칸을 보도록 한다. 덩치가 큰 적은 맞힌 칸에서부터 센다.
+P.pierceAt = function (u, x, y, v, me) {
+  var ax = v.x - x, ay = v.y - y, sx = Math.abs(ax) >= Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0, sy = sx ? 0 : (ay > 0 ? 1 : -1);
+  for (var k = 1; k <= 2; k++) {
+    var px = v.x + sx*k, py = v.y + sy*k, pw = this.inb(px,py) ? this.occ[py*this.w+px] : null;
+    if (pw && !pw.dead && pw.side !== u.side && pw !== me) return { x:px, y:py, unit:pw };
+  }
+  return null;
+};
 P.fxSpread = function (u, v, dmg) {
   var self = this, hit = function (x, y, k) {
     if (!self.inb(x, y)) return; var w = self.occ[y * self.w + x];
     if (w && !w.dead && w.side !== u.side && w !== v && w !== v.me) { if (!said[k0]) { said[k0] = 1; self.gfx(u, k0, w.id); } self.hurt(w, Math.max(1, Math.round(dmg * k)), u, { type: u.dtype }); if (self.drainOf(u)) self.leech(u, dmg * k * self.drainOf(u)); }
   }, said = {}, k0 = 'pierce';
   if (u.fx.pierce) {      // 맞힌 적 뒤로 두 칸 안의 첫 적 하나
-    var ax = v.x - u.x, ay = v.y - u.y, sx = Math.abs(ax) >= Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0, sy = sx ? 0 : (ay > 0 ? 1 : -1);
-    for (var k = 1; k <= 2; k++) { var px = v.x + sx * k, py = v.y + sy * k, pw = this.inb(px, py) ? this.occ[py * this.w + px] : null; if (pw && !pw.dead && pw.side !== u.side && pw !== v.me) { hit(px, py, Math.min(1, u.fx.pierce)); break; } }
+    var back = this.pierceAt(u,u.x,u.y,v,v.me);
+    if (back) hit(back.x,back.y,Math.min(1,u.fx.pierce));
   }
   k0 = 'splash'; if (u.fx.splash) DIR.forEach(function (d) { hit(v.x + d[0], v.y + d[1], Math.min(0.8, u.fx.splash)); });
 };
@@ -24418,6 +24442,7 @@ P.runOrder = function (u) {
       if (o.vow && (this.mode!=='zone' || this.leader!==u.id || DS.vowPack(this).indexOf(v)<0)) { u.order=null; return false; }
       if (!v || v.dead) { u.order = null; return false; }
       this.rouseNear(u, v);
+      if (o.footing && DS.footOrder(this,u,v,o)) return true;
       return this.engage(u, v, 1, this.reach(u), function () { return this.attack(u, v); }, 80);
     case 'skill':
       S = SK[o.id];
@@ -44356,7 +44381,10 @@ function select(id) {
   for (var k in G.chipEls) G.chipEls[k].el.classList.toggle('sel', k === u.id);
   chipFollow(u.id);      // 2.2.2: 밀어 보는 칩 줄에서 고른 가문이 보이게 (부드럽게)
 }
-function order(u, o) { softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
+function order(u, o) {
+  // 손으로 적을 짚은 첫 평타만. 자동, 기술, 갱도, 결투에는 명령을 보태지 않는다.
+  if (o && o.t === 'attack' && G.scn && !G.scn.pit && !G.stand && G.sim.mode === 'scn') o.footing = true;
+  softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
 function poiAt(t) {
   var ps = G.zone && !G.scn ? G.zone.pois : [];
   for (var i = 0; i < ps.length; i++) {
@@ -90204,6 +90232,8 @@ DS.reelFrame = function (sim, events) {
       src = e.by && sim.byId[e.by];
       a.push({ t:t, kind:e.t, who:m, from:member(r, src), v:Math.round(e.v || 0), crit:!!e.crit,
         x:cx(u), y:cy(u), sx:src ? cx(src) : cx(u), sy:src ? cy(src) : cy(u) });
+      if (e.foot) a[a.length-1].foot=e.foot;
+      if (e.through) a[a.length-1].through=e.through;
       var moment = sim.duet && sim.duet.best;
       if (moment && moment.event === e) {
         r.pair = { e:a[a.length-1], m:moment, first:member(r,sim.byId[moment.a]), second:member(r,sim.byId[moment.b]) };
@@ -90237,11 +90267,12 @@ function selectShots(r) {
       else if (e.from && e.from.side === 'ally') mark('last', e, e.t + (e.who.boss ? 10000 : 0), e.who.boss ? '보스를 쓰러뜨리다' : '마지막 처치');
     } else if (e.kind === 'heal' && ally) mark('heal', e, e.v, '다시 일어설 힘');
     else if (e.kind === 'hit') {
+      if (e.foot && !ally) mark('foot',e,e.v+e.foot.extra,e.foot.title);
       if (ally) mark('danger', e, e.v, '가장 아픈 한 방');
       else if (e.from && e.from.side === 'ally') mark('hit', e, e.v, '가장 강한 한 방');
     }
   });
-  (lose ? ['fall','danger','hit','heal','last'] : ['last','fall','hit','heal','danger']).forEach(function (k) {
+  (lose ? ['fall','danger','hit','heal','last'] : ['last','fall','foot','hit','heal','danger']).forEach(function (k) {
     var v = best[k];
     if (v && picks.length < 3 && !picks.some(function (p) { return Math.abs(p.e.t - v.e.t) < 0.85; })) picks.push(v);
   });
@@ -90252,6 +90283,7 @@ function caption(e) {
   if (e.duet) return e.kind === 'heal' ? e.duet.a + ' › ' + e.duet.b + '  ·  체력 +' + e.v :
     e.duet.a + ' ' + e.duet.first + '  ›  ' + e.duet.b + ' ' + e.v;
   var a = e.from && e.from.name, b = e.who.name;
+  if (e.foot) return a+'  ·  '+e.foot.title+'  '+e.v+(e.foot.extra?' + '+e.foot.extra:'');
   if (e.kind === 'heal') return b + '  ·  체력 +' + e.v;
   if (e.kind === 'die') return a ? a + '  ›  ' + b + ' 처치' : b + ' 쓰러짐';
   return (a ? a + '  ›  ' : '') + b + '  ·  ' + (e.crit ? '치명타 ' : '피해 ') + e.v;
@@ -90453,6 +90485,15 @@ function stage(r) {
       f=f*f*(3-2*f);
       var tx=(spot.sx+spot.x)/2, ty=(spot.sy+spot.y)/2;
       var dist=Math.abs(px(spot.x-spot.sx,spot.y-spot.sy)), rise=Math.abs(py(spot.x-spot.sx,spot.y-spot.sy));
+      if(spot.foot && spot.foot.bx!=null && !duo) {
+        // 관통으로 맞은 뒤쪽 적과 한 걸음 곁으로 간 동료도 함께 담는다.
+        var point=spot.foot;
+        tx=(spot.sx+spot.x+point.bx)/3; ty=(spot.sy+spot.y+point.by)/3;
+        [[spot.sx,spot.sy],[spot.x,spot.y],[point.bx,point.by]].forEach(function(q){
+          dist=Math.max(dist,2*Math.abs(px(q[0]-tx,q[1]-ty)));
+          rise=Math.max(rise,2*Math.abs(py(q[0]-tx,q[1]-ty)));
+        });
+      }
       if(one && two) {
         tx=(one.x+two.x+spot.x)/3; ty=(one.y+two.y+spot.y)/3;
         [one,two,spot].forEach(function(u){
@@ -90480,6 +90521,15 @@ function stage(r) {
       if(e.kind==='hit' && dt>=0 && dt<0.19) victim.hurt=1-dt/0.19;
       if(e.kind!=='hit'||!e.from || dt< -0.2 || dt>0.16) return;
       var x=px(e.x,e.y), y=py(e.x,e.y)-21, x0=px(e.sx,e.sy), y0=py(e.sx,e.sy)-21;
+      if(e.through){
+        // 뒤의 피해는 두 번째 화살이 아니라 앞에 맞은 한 발의 끝이다.
+        if(dt>=0 && !DS.calmFx()){
+          var tail=e.through;
+          g.save();g.globalAlpha=1-dt/0.16;g.strokeStyle='#ffe387';g.lineWidth=3;
+          g.beginPath();g.moveTo(px(tail.x,tail.y),py(tail.x,tail.y)-21);g.lineTo(x,y);g.stroke();g.restore();
+        }
+        return;
+      }
       var act=fx[e.from.i]||(fx[e.from.i]={}), d=Math.hypot(x-x0,y-y0);
       act.flip=x<x0;
       if(d>65 && dt<0) {
@@ -90602,6 +90652,7 @@ function open(r) {
       var a=r.events[j]; if (a.t<=time) { if(time-a.t<1.1) e=a; break; }
     }
     var text=e?caption(e):'';
+    if(key && key.foot && !key.duet && time>=key.t-2.6 && time<key.t) text=key.from.name+'  “'+key.foot.line+'”';
     if(key && key.duet && !key.duet.help && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
     if(live.textContent!==text) live.textContent=text;
   }
@@ -95827,6 +95878,203 @@ DS.roomPropsWarm = function () {
   DS.ROOM_PROPS.forEach(function (n) { try { DS.spriteCanvas(n, null, { hd: 1 }); DS.spriteCanvas(n, null, { flip: true, hd: 1 }); } catch (e) {} });
 };
 if (typeof setTimeout === 'function') setTimeout(DS.roomPropsWarm, 1500);
+})();
+
+// 한 칸의 각도. 적을 직접 짚으면 첫 평타가 닿는 마지막 한 걸음에서 장비와 지형을 함께 본다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var dir=[[1,0],[-1,0],[0,1],[0,-1]];
+var words={
+  pierce:['관통 · 뒤 한 명','한 발에 둘','화살은 한 발 썼는데 장부엔 둘이네.'],
+  hill:['고지 · 사거리 +1','한 칸 더 멀리','발끝은 여기. 화살 끝은 저기.'],
+  water:['물 위 · 공격 +25%','물살을 타다','물 만났다는 게 이 맛이지.'],
+  cover:['곁에서 엄호','어깨를 맞대고','비 맞을 땐 나도 좀 씌워 줘.'],
+  lone:['홀로 · 두 칸 밖','혼자 선 자리','무서워서 그래. 거기서 응원 좀 해 줘.'],
+  banner:['깃발 곁으로','같은 깃발 아래','한 뼘만 더 이쪽으로. 그래, 거기야.']
+};
+function clear(s,u,j) {
+  return !s.dz.ally[j] && !(s.kind[j]==='lava' && s.burns(u)) &&
+    !s.hz.some(function(h){return h.t>0 && h.side!==u.side && h.y*s.w+h.x===j;});
+}
+function benefit(s,u,v,x,y) {
+  var edge=DS.fpNear(v,x,y), fx=u.fx || {}, land=s.kindAt(x,y), k, other;
+  var back=fx.pierce && s.pierceAt(u,x,y,edge,v);
+  if(back && !back.unit.veil) { k='pierce'; other=back.unit; }
+  else if(u.atkKind==='arrow' && land==='hill' && DS.fpTile(x,y,v)>s.reachAt(u,x,y)-1) k='hill';
+  else if(u.passive==='marine' && (land==='ford'||land==='water')) k='water';
+  else {
+    var close=false, friend, flag;
+    for(var i=0;i<s.units.length;i++) {
+      var a=s.units[i];
+      if(a===u||a.dead||a.side!=='ally'||a.role!=='cmd')continue;
+      var dist=DS.fpTile(x,y,a);
+      if(dist<=2)close=true;
+      if(a.veil)continue;
+      if(dist===1 && (fx.cover || a.fx && a.fx.cover) && (!friend || a.hp/a.mhp<friend.hp/friend.mhp)) friend=a;
+      if(dist<=2 && (fx.banner || a.fx && a.fx.banner))flag=a;
+    }
+    if(fx.lone && !close)k='lone';
+    else if(friend){ k='cover';other=friend; }
+    else if(flag){ k='banner';other=flag; }
+  }
+  if(!k)return null;
+  return {k:k,x:x,y:y,tx:edge.x,ty:edge.y,other:other && other.id,
+    bx:other && (back && k==='pierce'?back.x:other.x),by:other && (back && k==='pierce'?back.y:other.y)};
+}
+// 미리 볼 때도 실제로 걸을 때도 같은 네 이웃만 읽는다. 이동 중 다른 사람의 길이나 난수는 건드리지 않는다.
+DS.footPlan=function(s,u,v) {
+  if(!s||s.mode!=='scn'||s.result||s.expRound||!u||u.dead||u.veil||u.role!=='cmd'||u.side!=='ally'||
+      !v||v.dead||v.veil||v.side!=='enemy'||u.leash||u.casting||DS.fpBig(u)||!clear(s,u,u.y*s.w+u.x))return null;
+  var d=DS.fpDist(u,v);
+  if(d<=s.reach(u))return benefit(s,u,v,u.x,u.y);
+  var base=u.rng[1]+(u.trP?u.trP.g:0), arrow=u.atkKind==='arrow';
+  if(d>base+(arrow?2:1))return null;
+  var cost=s.cst[DS.MT[u.mt]], best=null, price=Infinity;
+  for(var i=0;i<4;i++) {
+    var x=u.x+dir[i][0],y=u.y+dir[i][1],j=y*s.w+x;
+    if(!s.pass(u.mt,x,y)||s.occ[j]||!clear(s,u,j)||DS.fpTile(x,y,v)>s.reachAt(u,x,y))continue;
+    // 같은 한 걸음이면 더 비싼 칸으로 보내지 않는다. 고지에서 한 걸음을 아끼는 경우도 여기에 든다.
+    if(cost[j]>price)continue;
+    if(cost[j]<price){best=null;price=cost[j];}
+    var p=benefit(s,u,v,x,y);
+    if(!p)continue;
+    if(!best || (p.k==='pierce' && best.k!=='pierce') || (p.k==='lone' && best.k==='banner') ||
+        (p.k==='cover' && best.k==='banner'))best=p;
+  }
+  return best;
+};
+// 필름에 남긴 말은 그때의 병과와 실제로 선 자리를 따른다.
+function voice(s,u,p){
+  if(u.cls==='mar')return p.k==='water'?'악! 물은 제 허리까지만 옵니다!':'악! 장화는 제가 말리겠습니다!';
+  if(p.k==='cover'){
+    if(!(u.fx && u.fx.cover))return '잠깐만. 네 갑옷 안쪽이 훨씬 조용해.';
+    var peer=s.byId[p.other];
+    if(peer && peer.hp*2<peer.mhp)return '내 쪽으로 기대. 무거우면 내가 말할게.';
+    if(u.cls==='cav')return '붙어. 얘 뒷발만 조심하고.';
+  }
+  if(p.k==='lone' && u.cls==='cav')return '혼자 가랬더니 말이 뒤를 보네.';
+  if(p.k==='banner' && u.fx && u.fx.banner)return '깃대 좀 잡아 줘. 나도 한 대 치게.';
+  return words[p.k][2];
+}
+// 실제 피해가 있는 첫 공격만 필름에 남긴다. 관통은 효과 알림 다음의 두 번째 피해까지 확인한다.
+function record(s,u,v,p,start) {
+  var first, back, second;
+  for(var i=start;i<s.ev.length;i++) {
+    var e=s.ev[i];
+    if(e.t==='gearfx' && e.id===u.id && e.k==='pierce' && e.tid===p.other)back=true;
+    if(e.t!=='hit'||e.by!==u.id||!(e.v>0))continue;
+    if(!first && e.id===v.id)first=e;
+    if(back && e.id===p.other){second=e;break;}
+  }
+  if(!first || (p.k==='pierce' && !second))return;
+  if(second)second.through={x:p.tx,y:p.ty};
+  var w=words[p.k];
+  first.foot={k:p.k,title:w[1],line:voice(s,u,p),extra:second?second.v:0,x:p.tx,y:p.ty,bx:p.bx,by:p.by};
+}
+DS.footOrder=function(s,u,v,o) {
+  var p=DS.footPlan(s,u,v);
+  if(DS.fpDist(u,v)<=s.reach(u)){
+    if(u.gauge>=s.atkCost(u)){
+      delete o.footing;
+      if(p){
+        var start=s.ev.length;
+        s.attack(u,v);
+        record(s,u,v,p,start);
+        return true;
+      }
+    }
+    return false;
+  }
+  if(!p)return false;
+  var j=p.y*s.w+p.x;
+  if(u.gauge<s.stepCost(u,j))return false;
+  return s.step(u,j);
+};
+if(typeof document==='undefined'||!DS.View||!DS.ui)return;
+var V=DS.View.prototype, G=DS.G, text=V.drawText, handle=V.handle1;
+var gold='#ffda84', blue='#82ecff';
+function ink(g,x,y,w,h,c) {
+  g.beginPath();g.moveTo(x+5,y);g.lineTo(x+w-5,y);g.lineTo(x+w,y+5);g.lineTo(x+w,y+h-5);
+  g.lineTo(x+w-5,y+h);g.lineTo(x+5,y+h);g.lineTo(x,y+h-5);g.lineTo(x,y+5);g.closePath();
+  g.fillStyle='rgba(12,19,32,.96)';g.fill();g.strokeStyle=c;g.lineWidth=1;g.stroke();
+}
+// 저지선과 화살표는 손가락을 가리지 않도록 캔버스에만 그린다.
+function stroke(g,a,b,c,dash) {
+  g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.setLineDash(dash?[4,5]:[]);
+  g.lineWidth=4;g.strokeStyle='#142334';g.stroke();
+  g.lineWidth=1.9;g.strokeStyle=c;g.stroke();g.setLineDash([]);
+}
+function ring(g,b,c,size) {
+  g.beginPath();
+  for(var i=0;i<4;i++){
+    var a=i*Math.PI/2+.25;
+    g.moveTo(b.x+size*Math.cos(a),b.y+size*Math.sin(a));
+    g.arc(b.x,b.y,size,a,(i+1)*Math.PI/2-.25);
+  }
+  g.lineWidth=4;g.strokeStyle='#142334';g.stroke();g.lineWidth=2;g.strokeStyle=c;g.stroke();
+}
+function tag(view,g,a,b,c,label,done) {
+  g.font=DS.cvFont(12);
+  var w=Math.ceil(g.measureText(label).width)+33, h=24, x=Math.round(Math.max(4,Math.min(view.W-w-4,a.x-w/2)));
+  var y=Math.round(a.y+(b.y>a.y+12?-60:42)), top=view.inset.top, bottom=view.H-view.inset.bottom;
+  if(y+h>bottom)y=a.y-58;
+  if(y<top)y=a.y+38;
+  if(y<top||y+h>bottom)return;
+  ink(g,x+.5,y+.5,w,h,c);
+  g.fillStyle='#fffae9';g.textAlign='left';g.textBaseline='middle';g.fillText(label,x+23,y+12);
+  g.translate(x+13,y+12);
+  if(!done)g.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+  g.beginPath();
+  if(done){g.moveTo(-5,0);g.lineTo(-2,3);g.lineTo(4,-4);}
+  else{g.moveTo(-4,0);g.lineTo(5,0);g.moveTo(1,-4);g.lineTo(5,0);g.lineTo(1,4);}
+  g.strokeStyle=c;g.lineWidth=2;g.stroke();
+}
+function paint(view,g) {
+  var s=view.sim;
+  if(!s||s!==G.sim||!G.scn||G.aim||G.hold||G.ending||G.itemsOpen||s.result)return;
+  var u=s.byId[view.sel],o=u&&u.order;
+  if(!o||o.t!=='attack'||u.dead||u.veil||u.casting||view.tgt!==o.tid)return;
+  var a=view.screenOf(u.x,u.y), v=s.byId[o.tid], r=Math.max(9,view.k*7);
+  if(!view.onScreen(u.x,u.y))return;
+  var last=view.footLast;
+  if(last&&last.sim===s&&last.order===o&&last.until>view.time){
+    var f=last.hit.foot;
+    tag(view,g,a,view.screenOf(f.x,f.y),f.k==='cover'||f.k==='banner'?blue:gold,
+      f.extra?'관통 '+last.hit.v+' + '+f.extra:f.title,true);
+    return;
+  }
+  if(!o.footing)return;
+  var p=DS.footPlan(s,u,v);
+  if(!p)return;
+  var start=view.screenOf(p.x,p.y), b=view.screenOf(p.tx,p.ty), help=p.k==='cover'||p.k==='banner', c=help?blue:gold;
+  if(!view.onScreen(p.tx,p.ty))return;
+  if(p.x!==u.x||p.y!==u.y) {
+    g.fillStyle='rgba(12,27,42,.65)';g.fillRect(start.x-r*.82,start.y-r*.82,r*1.64,r*1.64);
+    ring(g,start,c,r*.8);
+  }
+  stroke(g,start,b,gold,true);
+  if(p.other){
+    var end=view.screenOf(p.bx,p.by);
+    stroke(g,help?start:b,end,c,false);ring(g,end,c,r);
+  }
+  tag(view,g,a,p.x===u.x&&p.y===u.y?b:start,c,words[p.k][0],false);
+}
+V.handle1=function(e,s){
+  if(e.foot && e.by===this.sel){
+    var u=s.byId[e.by];
+    if(u && u.order && u.order.tid===e.id)this.footLast={sim:s,order:u.order,until:this.time+1.05,hit:e};
+  }
+  return handle.apply(this,arguments);
+};
+V.drawText=function(g,dt){
+  if(this.footLast && (this.footLast.sim!==this.sim||this.footLast.until<=this.time))this.footLast=null;
+  if(this.tgt){
+    g.save();
+    try{g.lineCap='round';g.lineJoin='round';paint(this,g);}finally{g.restore();}
+  }
+  return text.apply(this,arguments);
+};
 })();
 
 // 열 개의 깃발 — web 판(Firebase Hosting) 전용 온라인 백엔드: Google·카카오·네이버 로그인(Firebase Auth) + Firestore.
