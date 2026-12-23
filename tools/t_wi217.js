@@ -15,6 +15,7 @@ module.exports = async function (page, shot, L) {
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
   const closeAll = async () => { await L.closeAll(page); for (let i = 0; i < 12; i++) { if (!(await ev(() => !!(DS.cineBusy && DS.cineBusy())))) break; await ev(() => DS.cineSkip()); await sleep(250); } };      // 가문이 열리는 연출(흐름 안의 것)도 걷는다
   await L.newGame(page, { cls: 'inf', name: '한울' });
+  await ev(() => { DS.WI_P.only = false; });      // 5.28.0: 이 검사는 옛 모집 규칙(등급 굴림 + 위인 5% · 천장 100)의 길을 본다. 봇의 비교(BOTWIOLD)가 쓰는 길이다. 지금 게임의 규칙(위인만 온다)은 t_wionly · t_wish 가 본다
   await closeAll();
   const helpers = () => { window.__last = function (q) { var a = document.querySelectorAll(q); return a.length ? a[a.length - 1] : null; }; window.__pull = function (k) { var b = document.querySelectorAll('.ov [data-pull="' + k + '"]'); b[b.length - 1].click(); }; };      // 닫히는 중인 앞 창이 아니라 맨 위 창
   await page.addInitScript(helpers); await ev(helpers);
@@ -220,6 +221,7 @@ module.exports = async function (page, shot, L) {
   A(c.dry.k === 0.9 && c.sea.k === 1.35 && c.sea.dmg > c.dry.dmg, '이순신 약점 (물이 멀면 약하다): dry land ×' + c.dry.k + ' ' + c.dry.dmg + ', water near ×' + c.sea.k + ' ' + c.sea.dmg);
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); });
   await page.reload(); await sleep(1500);
+  await ev(() => { DS.WI_P.only = false; });
   await page.click('#btnCont'); await sleep(900); await ev(() => { DS.G.quiet = true; }); await closeAll();
   const CNT = await ev((T) => { var s = DS.G.save, ws = s.mercs.filter(function (m) { return m.wi; }); return { n: ws.length, aw: ws.filter(function (m) { return m.wa; }).length, t: (s.mercs.filter(function (m) { return m.wi === T; })[0] || {}).wa }; }, T);
   A(CNT.n >= 9 && CNT.aw >= 1 && CNT.t === 1, 'after reload (save and load): ' + CNT.n + ' 위인 kept (' + CNT.aw + ' awakened), ' + TN + ' still awakened');
@@ -273,6 +275,7 @@ module.exports = async function (page, shot, L) {
   const old = fs.readFileSync(path.join(__dirname, 'fixtures', 'v2161.json'), 'utf8');
   await ev((raw) => { DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; localStorage.setItem(DS.Save.KEY, raw); DS.Save.setMeta({ seenVer: DS.VERSION }); }, old);
   await page.reload(); await sleep(1500);
+  await ev(() => { DS.WI_P.only = false; });
   await page.click('#btnCont'); await sleep(1200); await ev(() => { DS.G.quiet = true; }); await closeAll();
   c = await ev(() => { var s = DS.G.save; return { ok: !!s && DS.G.running !== false, wi: 'wi' in s, n: s.mercs.length, left: DS.wiPityLeft(s), any: s.mercs.some(function (m) { return m.wi; }) }; });
   A(c.ok && !c.wi && !c.any && c.n >= 10 && c.left === 100, 'a 2.16.1 save opens as before: no 위인 fields added, 100 pulls to go (' + c.n + ' mercs)');

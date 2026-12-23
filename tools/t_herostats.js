@@ -42,7 +42,7 @@ module.exports = async function (page, shot, L) {
     DS.WI_LIST.forEach(function (w) {
       [55, 95].forEach(function (Lv) {
         var ch = { id: 9000, cls: w.cls, L: Lv }; DS.stdGear(ch, DS.tierOfL(Lv));
-        var r = DS.power(DS.cmdSpec(ch, false, { wi: w.id, g: 5, L: Lv })) / DS.power(DS.cmdSpec(ch, false, { g: 5, L: Lv }));
+        var r = DS.power(DS.cmdSpec(ch, false, { wi: w.id, wa: 1, g: 5, L: Lv })) / DS.power(DS.cmdSpec(ch, false, { g: 5, L: Lv }));      // 5.28.0: 각성한 위인으로 잰다 (각성 전은 × DS.WI_P.raw — t_wionly 가 본다)
         lo = Math.min(lo, r); hi = Math.max(hi, r); if (r < 0.94 || r > 1.06) who.push(w.id + '@' + Lv + ' ' + r.toFixed(3));
       });
     });
@@ -52,7 +52,7 @@ module.exports = async function (page, shot, L) {
 
   // ② 한 사람을 모집해 여러 곳에서 같은 몸인지 본다
   const HERO = await ev(() => ['hunk', 'thing', 'nupi'].filter(function (id) { return DS.WI[id] && DS.wiStat(id); })[0] || DS.WI_LIST.filter(function (w) { return DS.wiStat(w.id); })[0].id);
-  const rec = await L.edit(page, function () { s.gold = 900000; s.cineQ = []; s.news = []; var r = DS.recruitHero(s, null, { wi: a }); return { role: r.role, mid: r.m.id, ch: r.ch ? r.ch.id : 0 }; }, HERO);
+  const rec = await L.edit(page, function () { s.gold = 900000; s.cineQ = []; s.news = []; var r = DS.recruitHero(s, null, { wi: a }); r.m.wo = 1; return { role: r.role, mid: r.m.id, ch: r.ch ? r.ch.id : 0 }; }, HERO);      // 5.28.0: 능력 배분 표만 보려고 「옛 위인」으로 둔다 (각성 전 배율은 t_wionly 가 본다)
   await closeAll();
   A(rec.role === 'open' || rec.role === 'bear', HERO + ' joined as the head of a house (' + rec.role + ')');
   const near = (a, b, tol) => Math.abs(a - b) <= (tol == null ? 1.01 : tol);

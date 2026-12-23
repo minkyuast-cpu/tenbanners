@@ -4,6 +4,7 @@
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   await L.newGame(page, { cls: 'inf', name: '뽑기' });
+  await ev(() => { DS.WI_P.only = false; });      // 5.28.0: 이 검사는 옛 모집 규칙(등급 굴림 + 위인 5% · 천장 100)의 길을 본다. 봇의 비교(BOTWIOLD)가 쓰는 길이다. 지금 게임의 규칙(위인만 온다)은 t_wionly · t_wish 가 본다
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; });
   // ── 확률표 ──
   let c = await ev(() => ({ p: [1, 2, 3, 4, 5].map(function (g) { return DS.GRADES[g].p; }), wi: DS.WI_P.rate }));
