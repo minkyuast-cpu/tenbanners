@@ -952,7 +952,7 @@ function pitLeave(run) {
 function pitCines(run) {      // 판 동안 미뤄 둔 연출: 가문 공훈 계급 · 모집권 · 10층마다 첫 돌파 (창이 모두 닫힌 뒤 cine.js 가 차례로)
   var sv = G.save; if (!DS.cine || !sv) return;
   try {
-    (run.ups || []).filter(function (x) { return x && x.ch; }).forEach(function (x) { DS.cine({ k: 'rank', por: [charSpr(x.ch, 4)], pg: [DS.gradeOfCh(sv, x.ch)], pl: x.ch.id === sv.hero ? 0 : -1, fc: DS.FLAG[x.ch.cls] || '', title: DS.flagName(x.ch.cls) + ', ' + DS.hName(x.to), sub: '가문 공훈 계급이 올랐다. 가주가 더 강해진다' }); });
+    (run.ups || []).filter(function (x) { return x && x.ch; }).forEach(function (x) { DS.cine({ k: 'rank', por: [charSpr(x.ch, 4)], pg: [DS.gradeOfCh(sv, x.ch)], pl: x.ch.id === sv.hero ? 0 : -1, fc: DS.FLAG[x.ch.cls] || '', title: DS.CLASSES[x.ch.cls].name + ', ' + DS.hName(x.to), sub: '가문 공훈 계급이 올랐다. 가주가 더 강해진다' }); });
     if (run.tickets) DS.cine({ k: 'ticket', title: '영웅 모집권 ' + run.tickets + '장', sub: '영웅관에서 한 사람을 부른다' });
     var ten = run.first.filter(function (f) { return f % 10 === 0; }).pop();
     if (ten) DS.cine({ k: 'pit', title: '갱도 ' + ten + '층 돌파', sub: '바닥 없는 갱도의 최고 기록. 바닥은 여전히 없다' });
@@ -1827,7 +1827,7 @@ function townSync() {      // 3.1.0: 마을 ↔ 들판 · 싸움이 바뀌었거
 function renderSys() {
   var me = G.sim && G.sim.byId[G.sel], sv = G.save; if (!sv) return;
   // r20 house: 왼쪽 묶음(#selSeg) = 고른 가문 하나(문장 + 조작 자동/수동 + 가문원 돌격/호위), 오른쪽 = 부대 전체(전체 자동 켜짐/꺼짐 · 속도 · 멈춤). 글자는 「지금 상태」를 쓴다
-  var sch = me && sv.chars[me.ch], hn = sch ? DS.flagName(sch.cls) : '', seg = $('#selSeg');
+  var sch = me && sv.chars[me.ch], hn = sch ? DS.CLASSES[sch.cls].name : '', seg = $('#selSeg');
   var au = !!(me && me.auto), ba = $('#bAutoU');
   ba.classList.toggle('on', au); $('b', ba).textContent = au ? '자동' : '수동'; $('small', ba).textContent = au ? '알아서 싸운다. 필살기도 쓴다' : '누른 곳으로 가고, 닿는 적만 친다';
   ba.setAttribute('aria-label', hn + ' 조작: ' + (au ? '자동' : '수동'));
@@ -2764,14 +2764,14 @@ function barkOk(u) {
   if (sel && sel !== u && Math.abs(u.x - sel.x) <= 2 && u.y >= sel.y && u.y - sel.y <= 2) return false;
   return G.view.onScreen(u.x, u.y);
 }
-function bark(u, when, force) {
+function bark(u, when, force, line) {
   var sv = G.save; if (!sv || (sv.opt && sv.opt.bark === false) || !G.sim) return false;
   if (!u || (u.id === G.sel && when !== 'win' && when !== 'skill')) return false;
   if (!barkOk(u)) return false;      // force 는 확률만 건너뛴다 (자리 규칙은 그대로)
   var now = performance.now(); if (now - barkT < barkGap || now - sayT < 2000) return false;
   if (G.view.dz || (G.view.casting && G.view.casting())) return false;      // 죽음 장면·적 예고가 먼저
   if (!force && !(Math.random() < ((DS.BARK_P || {})[when] == null ? 0.3 : DS.BARK_P[when]))) return false;
-  var H = barkHouse(u), L = H && H[when]; if (!L || !L.length) return false;
+  var H = barkHouse(u), L = line ? [line] : H && H[when]; if (!L || !L.length) return false;
   barkT = now; barkGap = 6000 + Math.random() * 4000;
   G.view.bark(u.id, L[Math.floor(Math.random() * L.length)], 2.1);
   return true;
@@ -2843,13 +2843,13 @@ function ultCut(u, S) {
   var sg = $('#s-game'); if (!sg) return;
   var el = $('#ultcut'); if (!el) { el = document.createElement('div'); el.id = 'ultcut'; el.setAttribute('aria-hidden', 'true'); sg.appendChild(el); }
   var sv = G.save, ch = u.role === 'cmd' ? sv.chars[u.ch] : (G.sim.byId[u.owner] ? sv.chars[G.sim.byId[u.owner].ch] : null);
-  var hn = ch ? (ch.id === sv.hero ? (DS.houseName ? DS.houseName(sv) : '') : (DS.LIN_HOUSE && DS.LIN_HOUSE[ch.cls] ? DS.LIN_HOUSE[ch.cls] + ' 가문' : DS.flagName(ch.cls))) : '';
+  var troop = ch && DS.CLASSES[ch.cls];
   var fc = ch ? (DS.FLAG[ch.cls] || '#c9a96a') : '#c9a96a', who = u.mn || u.name || '';
   var grand = !!(S.grand || (u.tier >= 8 && u.role === 'cmd'));      // 2.2.9: 8단 위 — 금 테 · 긴 이름 띠 · 더 큰 빛 (빠른 배속이면 그만큼 짧게)
   var spd = DS.spdOf ? DS.spdOf(sv.opt && sv.opt.speed) : 1, ud = Math.round((spd >= 2 ? 620 : spd >= 1.5 ? 720 : 850) * (grand ? 1.18 : 1));      // 2.2.5: 빠른 배속이면 더 짧게 (싸움은 멈추지 않는다)
   el.style.setProperty('--fc', fc); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = DS.ultCls ? DS.ultCls(S, u) : '';
   var tn = grand && ch ? u.tier + '단 ' + DS.tierName(ch.cls, u.tier, ch.tk) : '';
-  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc([tn, hn, who].filter(Boolean).join(', ')) + '</small><span class="ucn"><i>' + (S.asc && S.ult ? '초월' : grand ? '오의' : '필살') + '</i><b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 가문과 이름 · 기술 이름 · 속도선
+  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc([tn, troop && troop.name, who].filter(Boolean).join(' · ')) + '</small><span class="ucn"><i>' + (S.asc && S.ult ? '초월' : grand ? '오의' : '필살') + '</i><b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
   try {
     var sp = DS.unitSprite(u), cv = DS.spriteCanvas(sp[0], sp[1], { hd: 1 }), c2 = document.createElement('canvas'), W = 72;
     c2.width = W; c2.height = W; var g = c2.getContext('2d'); g.imageSmoothingEnabled = false; var hh = W * cv.height / cv.width; g.drawImage(cv, 0, 0, cv.width, cv.height, 0, W - hh, W, hh);
@@ -2962,7 +2962,7 @@ function meritAll(pts) {
     if (sv.party.indexOf(c.id) >= 0) return;
     var r0 = DS.hRank(c); DS.hAdd(sv, c, DS.BN.bench); if (DS.hRank(c) > r0) ups.push({ ch: c, from: r0, to: DS.hRank(c) });
   });
-  if (ups.length) { refreshUnits(); try { renderActs(); } catch (x) {} A('level'); later(ups.map(function (x) { return DS.flagName(x.ch.cls) + ' 공훈 ' + DS.hName(x.to) + ' (가주 +' + DS.HVET[x.to].pct + '%)'; }).join(' · '), 4200); }
+  if (ups.length) { refreshUnits(); try { renderActs(); } catch (x) {} A('level'); later(ups.map(function (x) { return DS.CLASSES[x.ch.cls].name + ' 공훈 ' + DS.hName(x.to) + ' (가주 +' + DS.HVET[x.to].pct + '%)'; }).join(' · '), 4200); }
   DS.hUps = [];
   return ups;
 }

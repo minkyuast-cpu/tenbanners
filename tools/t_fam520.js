@@ -5,7 +5,7 @@ module.exports = async function (page, shot, L) {
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
   await page.click('#btnNew'); await page.waitForSelector('#cmdName');
   let c = await ev(() => { const o = document.querySelector('.ngov'), i = o.querySelector('#ghName'); return { has: !!i, v: i ? i.value : '', list: o.querySelectorAll('.gh-pick .gh').length, det: o.querySelector('.ndet').textContent, lab: i ? i.closest('label').textContent : '', over: o.scrollWidth > innerWidth + 3 }; });
-  A(c.has && c.v.length >= 1 && c.list === 0 && /가문의 이름/.test(c.lab) && c.det.indexOf(c.v + ' 연맹') >= 0 && !c.over, 'new game: a box to type the house name (filled with 「' + c.v + '」 to start), no pick list');
+  A(c.has && c.v.length >= 1 && c.list === 0 && /연맹 이름/.test(c.lab) && !/연맹/.test(c.det) && !c.over, 'new game: a box to type the house name (filled with 「' + c.v + '」 to start), no pick list');
   await shot('newgame');
   await page.fill('#cmdName', '김한울'); await page.fill('#ghName', '찡규민1'); await page.click('#goNew'); await L.sleep(400);
   c = await ev(() => ({ open: !!document.querySelector('.ngov #ghName'), bad: document.querySelector('#ghName').classList.contains('bad'), save: !!(DS.G.save && DS.G.save.lin) }));
@@ -13,7 +13,7 @@ module.exports = async function (page, shot, L) {
   for (const bad of ['찡규민가문만세다요', '찡 규민', '운 영 자', 'Magma']) { await page.fill('#ghName', bad); await page.click('#goNew'); await L.sleep(250); A(await ev(() => !!document.querySelector('.ngov #ghName') && document.querySelector('#ghName').classList.contains('bad')), 'not taken: 「' + bad + '」 (nothing is cut short without saying so)'); }
   await page.fill('#ghName', '찡규민'); await L.sleep(200);
   c = await ev(() => document.querySelector('.ngov .ndet').textContent);
-  A(/찡규민 연맹/.test(c), 'the card below follows what is typed (' + c.slice(0, 30) + ')');
+  A(!/찡규민|연맹/.test(c) && /보병/.test(c) && await page.inputValue('#ghName') === '찡규민', 'the alliance name is independent of the class card');
   await page.click('[data-c="inf"]'); await page.focus('#ghName'); await page.keyboard.press('Enter'); await L.sleep(300);      // 엔터로도 출발한다
   if (await ev(() => !!document.querySelector('#ngYes'))) await page.click('#ngYes');
   await L.sleep(600); await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await L.sleep(300);

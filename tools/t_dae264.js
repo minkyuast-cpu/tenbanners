@@ -12,8 +12,11 @@ module.exports = async function (page, shot, L) {
   A(c.name === '大 ' + c.raw && !/大/.test(c.other) && !/大/.test(c.raw), 'its name gets 「大」: 「' + c.name + '」 (raw 「' + c.raw + '」), other houses do not (「' + c.other + '」)');
   A(c.title.indexOf(c.tier) >= 0 && /8단/.test(c.title), 'house title carries the tier name: 「' + c.title + '」');
   await ev(() => { DS.G.quiet = true; DS.rebuildParty(); DS.openMenu('party'); }); await sleep(600);
-  c = await ev(() => { var o = document.querySelector('.ov'), s = DS.G.save, H = s.chars[window.__rep], card = o.querySelector('.hk[data-ch="' + H.id + '"]'), lord = o.querySelector('.hk.lord'); return { head: card.querySelector('.hkh small').textContent, tn: (card.querySelector('.hkc') || {}).textContent || '', want: DS.tierName(H.cls, 8), lordTn: (lord.querySelector('.hkc') || {}).textContent || '', lordWant: DS.tierName(s.chars[s.hero].cls, 7), cards: o.querySelectorAll('.hk .hkc').length, heads: DS.charList(s).length, font: document.fonts.check('12px "TB Body B"', '大'), sw: document.documentElement.scrollWidth }; });
-  A(/^大 /.test(c.head) && c.tn === c.want && c.lordTn === c.lordWant && c.cards === c.heads, 'party tab: the card header reads 「' + c.head + '」 and every card shows its tier name (' + c.lordTn + ', ' + c.tn + ' … ' + c.cards + ' cards)');
+  // 카드에서 大를 쓰지 않으므로 이 글자만 담긴 글꼴을 먼저 요청한다.
+  await ev(() => document.fonts.load('12px "TB Body B"','大').then(f=>f.length));
+  c = await ev(() => { var o = document.querySelector('.ov'), s = DS.G.save, H = s.chars[window.__rep], card = o.querySelector('.hk[data-ch="' + H.id + '"]'), lord = o.querySelector('.hk.lord'); return { cls: DS.CLASSES[H.cls].name, head: card.querySelector('.hkh small').textContent, tn: (card.querySelector('.hkc') || {}).textContent || '', want: DS.tierName(H.cls, 8), lordTn: (lord.querySelector('.hkc') || {}).textContent || '', lordWant: DS.tierName(s.chars[s.hero].cls, 7), cards: o.querySelectorAll('.hk .hkc').length, heads: DS.charList(s).length, font: document.fonts.check('12px "TB Body B"', '大'), sw: document.documentElement.scrollWidth }; });
+  // 5.33.1 편성에는 병과만 적는다. 大 가문 지위와 계승은 위아래의 실제 가문 기록으로 검사한다.
+  A(c.head === c.cls && c.tn === c.want && c.lordTn === c.lordWant && c.cards === c.heads, 'party tab: the card header reads 「' + c.head + '」 and every card shows its tier name (' + c.lordTn + ', ' + c.tn + ' … ' + c.cards + ' cards)');
   A(c.font && c.sw <= 390, 'the 「大」 glyph comes from the bundled font, page fits 390px');
   await shot('party_dae');
   await ev(() => { DS.ui.closeAll(); DS.openMenu('people'); }); await sleep(600);

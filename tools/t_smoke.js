@@ -176,9 +176,9 @@ module.exports = async (page, shot, L) => {
   for (const c of ucl) {
     const r = await ev((c) => { var sim = DS.G.sim, u = sim.units.filter(function (x) { return x.hero; })[0], id = Object.keys(DS.ULTS).filter(function (k) { return DS.ULTS[k].cls === c; })[0], S = DS.SKILLS[id];
       DS.G.view.ultBlast({ tiles: [[u.x + 1, u.y], [u.x + 2, u.y]], from: [u.x, u.y] }, S, u); DS.ultCut(u, S);
-      var el = document.getElementById('ultcut'); return { id: id, on: !!(el && el.classList.contains('on')), nm: el ? el.querySelector('.ucn b').textContent : '', face: !!(el && el.querySelector('.ucp canvas')), ud: el ? el.style.getPropertyValue('--ud') : '', k: el ? el.dataset.k : '', dim: !!DS.G.view.ultDim }; }, c);
+      var el = document.getElementById('ultcut'); return { id: id, label: el && el.querySelector('.uct small').textContent, troop: DS.CLASSES[u.cls].name, on: !!(el && el.classList.contains('on')), nm: el ? el.querySelector('.ucn b').textContent : '', face: !!(el && el.querySelector('.ucp canvas')), ud: el ? el.style.getPropertyValue('--ud') : '', k: el ? el.dataset.k : '', dim: !!DS.G.view.ultDim }; }, c);
     seen.push(r.k);
-    A(r.on && r.nm === await ev((id) => DS.SKILLS[id].name, r.id) && r.face && r.dim && r.k === c, 'ultimate ' + c + ' 「' + r.nm + '」: cut-in with portrait (' + r.ud + '), screen dim');
+    A(r.on && r.label.startsWith(r.troop + ' · ') && !r.label.includes('가문') && r.nm === await ev((id) => DS.SKILLS[id].name, r.id) && r.face && r.dim && r.k === c, 'ultimate ' + c + ' 「' + r.nm + '」: cut-in with portrait (' + r.ud + '), screen dim');
     if (process.env.V225 && ['inf', 'cle', 'mag', 'arc', 'sha'].indexOf(c) >= 0) { await L.sleep(170); await page.screenshot({ path: path.join(process.env.V225, 'ult_cutin_' + c + '.png') }); }
     await L.sleep(950);
     A(await ev(() => !document.querySelector('#ultcut.on')), 'ultimate ' + c + ': cut-in gone within 1 s');
@@ -351,6 +351,6 @@ module.exports = async (page, shot, L) => {
   A(f225.allies === 3 && f225.t >= 4, '2.2.5 save fights in the field with 3 out (' + f225.allies + ' houses, ' + f225.t + ' s)');
   await ev(() => { DS.G.sim.hunt = false; DS.G.save.opt.hunt = false; DS.ui.closeAll(); });
   const notes = await ev(() => DS.NOTES[0].ver + ' ' + DS.NOTES[0].title + ' / ' + DS.VERSION + ' / ' + DS.BUILD);
-  A(/^5\.33\.0 [^/]+ \/ 5\.33\.0 \/ 10\.33\.0$/.test(notes), 'version ' + notes);
+  A(/^5\.33\.1 [^/]+ \/ 5\.33\.1 \/ 10\.33\.1$/.test(notes), 'version ' + notes);
   console.log('smoke done');
 };
