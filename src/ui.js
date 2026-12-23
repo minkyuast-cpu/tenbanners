@@ -553,8 +553,13 @@ DS.swapReward = function (list) {
   if (!all || all % n) return null;
   return { wtk: 0, tk: all / n };      // 5.32.0: 모집권은 한 가지 (누구를 보내든 다섯에 한 장 · wtk 칸은 옛 모양을 읽는 곳을 위해 0 으로 둔다)
 };
-function swapText(r) { return '모집권 ' + r.tk + '장'; }
-function swapWarn(list, r) { return ''; }      // 5.32.0: 모집권이 한 가지라 알릴 것이 없다
+function swapText(r) { return '영웅 모집권 ' + r.tk + '장'; }
+// 보내는 사람 가운데 위인이 있으면 보내기 전에 알린다 (5.32.0: 모집권이 한 가지라 받는 것은 같다)
+function swapWarn(list, r) {
+  if (!r) return '';
+  var n = list.filter(function (m) { return m.wi; }).length;
+  return n ? '위인 ' + n + '명이 포함돼요.' : '';
+}
 function askSwap(ids, done, changed) {
   var s = G.save; ids = [].concat(ids);
   if (busy()) { no('전투 중', '전투 중에는 보낼 수 없다'); return; }

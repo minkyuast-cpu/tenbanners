@@ -18,18 +18,18 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => {
     const s = DS.G.save, t = DS.Save.read(JSON.stringify(s));
     DS.showGiftMail(null);
-    return DS.townBadges(s).merc === '위인 10' && [s,t].every(x => x.wtk === 10 && !x.pmail && !x.ltk && !x.pwi && x.tickets === 2)
+    return DS.townBadges(s).merc === '모집권 12' && [s,t].every(x => !('wtk' in x) && !x.pmail && !x.ltk && !x.pwi && x.tickets === 12)
       && !document.querySelector('.gmov,#giftBtn');
-  }), 'ten great hero tickets, no inbox or popup on a fresh start');
+  }), 'twelve tickets of one kind (5.32.0), no inbox or popup on a fresh start');
   await click('#quest b'); await L.sleep(2000); await see('hall');
   A(await fits('.ov.mercs .sb,.first-team,.first-team>div') && await ev(() =>
     document.querySelectorAll('.first-team .vacant').length === 2 && !!document.querySelector('[data-firstgate="1"]')), 'one member can visit the gate');
   A(await ev(() => {
-    const btn = document.querySelector('.ov.mercs [data-pull="wi"]');
-    const row = btn.closest('.gtk'), title = row.querySelector('.gtx b');
-    return btn && /10/.test(btn.textContent) && (innerWidth>innerHeight || btn.getBoundingClientRect().top < innerHeight) &&
+    const btn = document.querySelector('.ov.mercs [data-pull="1"]');
+    const row = document.querySelector('.ov.mercs .gacha .gtk'), title = row.querySelector('.gtx b');
+    return btn && /12/.test(btn.textContent) && (innerWidth>innerHeight || btn.getBoundingClientRect().top < innerHeight) &&
       row.scrollWidth<=row.clientWidth+1 && title.getBoundingClientRect().height<=30 && row.getBoundingClientRect().height<112
-      && /위인 10/.test(document.querySelector('.ov.mercs .tkpill').textContent);
+      && /모집권 12/.test(document.querySelector('.ov.mercs .tkpill').textContent);
   }), 'starter tickets visible in the hall');
   await click('[data-firstgate]');
   await page.waitForSelector('.gate-window #goScn'); await see('gate');
@@ -49,8 +49,9 @@ module.exports = async function (page, shot, L) {
       document.querySelectorAll('.first-team .vacant').length === 2 && /궁병.*막사/.test(document.querySelector('.first-team p').textContent);
   }), 'a second archer goes to the barracks and the hint explains the open seats');
   await L.closeAll(page); await ev(() => DS.openShop('merc')); await L.sleep(400);
-  await click('[data-pull="wi"]');
-  A(await ev(() => DS.G.save.wtk === 9 && DS.Save.read(JSON.stringify(DS.G.save)).wtk === 9), 'one pull spends exactly one ticket');
+  const before = await ev(() => DS.G.save.tickets);
+  await click('[data-pull="1"]');
+  A(await ev(n => DS.G.save.tickets === n - 1 && DS.Save.read(JSON.stringify(DS.G.save)).tickets === n - 1, before), 'one pull spends exactly one ticket');
   await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.cleared[1] = 1; DS.updateQuest(); DS.openMenu('map'); });
   await L.sleep(2300); await see('map');
