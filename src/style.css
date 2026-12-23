@@ -9799,3 +9799,25 @@ html body #app#app#app .menu .hgrid .hkso[aria-expanded=true] { color:var(--camp
   html body #app#app#app .ov.ngov .ngl .fld { gap:3px }
   html body #app#app#app .ov.ngov .ngr > .hint { margin:0 0 5px }
 }
+
+/* 돌아올 길. 적 수 아래에 실제 초소 수만큼 불을 놓고, 싸움이 멎은 동안만 안내 자리를 쓴다. */
+#foes.has-lamps {border-radius:10px;padding-bottom:13px}
+#foes .lamps {display:flex;position:absolute;bottom:4px;left:6px;right:6px;gap:2px;justify-content:center}
+#foes .lamps i {height:5px;flex:1;max-width:10px;border:1px solid #bcaba0;background:#241e27;border-radius:2px;box-sizing:border-box}
+#foes .lamps .lit {border-color:#fff2b7;background:#ffc457;box-shadow:0 0 4px #ffbc54}
+#foes .lamps .hot {border-color:#ff927a;background:#da503c}
+html body #app#app#app #s-game #bot.dock #info.lamp-now {overflow:visible}
+html body #app#app#app #s-game #bot.dock #info.lamp-now #infoText {display:none}
+html body #app#app#app #s-game #bot.dock #info #lampGo:not([hidden]) {
+  position:relative;z-index:5;grid-area:1/2/3/3;flex:1 1 0;min-width:0;height:44px;max-width:184px;margin:calc(var(--dk-info,24px) - 46px) auto 0;
+  display:grid;grid-template-columns:10px auto;grid-template-rows:19px 16px;align-content:center;justify-content:center;column-gap:7px;align-items:center;
+  padding:0 2px;white-space:nowrap;touch-action:manipulation;color:#fff1c1;background:linear-gradient(155deg,#3a3440,#222235 64%);
+  border:1px solid #ffd383;border-radius:11px;box-shadow:0 0 0 2px #0b101a,0 3px 6px #060b1266,inset 0 0 0 2px #ffcd6821;text-shadow:0 1px 2px #090816}
+#lampGo i {grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid #ffcc6c;border-width:2px 0 0 2px}
+#lampGo b {font:700 14px/18px var(--f-ui);color:#ffda87}
+#lampGo small {font:600 12px/16px var(--f-ui);color:#fff9df}
+#lampGo:active {filter:brightness(1.25)}
+@media (max-width:359px) {
+  html body #app#app#app #s-game #bot.dock #info #lampGo:not([hidden]) {column-gap:3px}
+  #lampGo b {font-size:13px}
+}

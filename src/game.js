@@ -663,6 +663,7 @@ function startScenario(s) {
   sim.heroId = 'c' + sv.hero;
   if (DS.linBattleStart) DS.linBattleStart(sv);      // 갓 숨진 이를 관에 모실 때는 다음 싸움 전까지
   placeParty(sim, 6, (b.h || 20) - 3, b.start);      // 5.34.0: 싸움터의 길이는 판마다 다르다 (긴 던전 36칸 · 갱도 20칸)
+  DS.lampStart(sim, sv, s, b);
   if (DS.r2Arm) DS.r2Arm(sim, sv, s);      // 2.17.0 r2: 두 번째 길의 비틀기 (r2.js — 그 길의 판이 아니면 아무것도 하지 않는다)
   if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
@@ -1815,6 +1816,7 @@ function battleHud() {
   if (fe.hidden === (n > 0)) fe.hidden = !(n > 0);
   if (n > 0 && fe._n !== n) { var was = fe._n; fe._n = n; $('b', fe).textContent = n; fe.classList.toggle('few', n <= 3); fe.setAttribute('aria-label', '남은 적 ' + n); if (was > n && !calm()) { fe.classList.remove('tick'); void fe.offsetWidth; fe.classList.add('tick'); } }
   if (!(n > 0)) fe._n = 0;
+  DS.lampCount(sim,fe,n);
   var pr = false; if (sim.combat && !townDock() && !G.ending) [heroU(), sim.byId[G.sel]].forEach(function (u) { if (u && !u.dead && u.side === 'ally' && u.mhp > 0 && u.hp / u.mhp <= 0.3) pr = true; });
   syncWide();
   if (sg.classList.contains('peril') !== pr) sg.classList.toggle('peril', pr);
@@ -1941,6 +1943,7 @@ function updateHud(now) {
   }
   if (DS.bossMeter) DS.bossMeter();
   if (DS.sideHud) DS.sideHud(me, !!danger, order);
+  DS.lampHud(sim,me,order,now <= infoT || danger);
   updateActs();
 }
 // 보스의 한마디: 보스 바 바로 아래에 3초 (DS.LORE.boss[key].say / .last 가 있을 때만)
@@ -3070,6 +3073,7 @@ function loop1(now) {
     evs = sim.drain();
     if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
+    if (sim.lamps) { try { DS.lampFrame(sim, evs); } catch (x) { loopErr(x, 'lamps'); } }
     if (evs.length) onEvents(evs);
     if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);
     if (DS.fieldFrame) { try { DS.fieldFrame(now, evs); } catch (x) { loopErr(x, 'field'); } }      // r47: 기습·필드 보스 연출 (field.js)

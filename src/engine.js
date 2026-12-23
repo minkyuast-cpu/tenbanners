@@ -1492,6 +1492,13 @@ P.runOrder = function (u) {
       if (v) return this.attack(u, v);
       this.wait(u, 0.2); return true;
     case 'move':
+      // 초소까지 가는 길만 맡겼다. 적이 먼저 오거나 선두가 바뀌면 즉시 그만둔다.
+      // 직접 찍은 이동의 제자리 지키기나 10초 기다리기는 붙이지 않는다.
+      if (o.lamp && this.mode === 'scn' && this.lamps) {
+        if (!DS.lampStep(this,u,o)) { u.order = null; return false; }
+        if (this.step(u,o.path[0])) o.path.shift();
+        return true;
+      }
       // 비키기는 보였던 짧은 길만 따른다. 게이지를 기다리며 위험이 지나가거나 길이 막히면 그만둔다.
       if (o.evade && o.path && o.path.length) {
         var danger = this.dz.ally, last = o.path[o.path.length-1];
@@ -2241,11 +2248,14 @@ P.aiUlt = function (u, foes) {
 };
 
 // ───────── 적 ─────────
+// 길에서 멈출 거리도 적이 실제로 알아보는 거리와 같다. 연막과 큰 몸도 같은 셈을 쓴다.
+P.noticeRange = function (u) {
+  return u.role === 'boss' ? 6 : this.hushT > this.t ? 2 : this.mode === 'zone' ? 4 : 5;
+};
 P.aiEnemy = function (u) {
   var self = this, allies = this.allies();
   if (!u.aggro) {
-    var R = u.role === 'boss' ? 6 : this.mode === 'zone' ? 4 : 5, near = false, md = 1e9;
-    if (this.hushT > this.t && u.role !== 'boss') R = 2;      // 연막 주머니: 두 칸까지 다가가야 알아본다
+    var R = this.noticeRange(u), near = false, md = 1e9;      // 연막 주머니: 두 칸까지 다가가야 알아본다
     for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
     if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)
