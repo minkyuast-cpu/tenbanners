@@ -46,6 +46,16 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await L.sleep(600);
   c = await ev(() => { const o = document.querySelector('.widex'), h = o.querySelector('.wiinfo details p').textContent, s = DS.G.save, m = s.mercs.filter(x => x.wi === 'mihawk')[0], r = DS.Save.read(JSON.stringify(s)), m2 = r.mercs.filter(x => x.wi === 'mihawk')[0]; return { h, same: m2.by === m.by && m2.ls === m.ls && m2.wa === 1 }; });
   A(/각성한 위인이 또 오면 10살 젊어진다/.test(c.h) && c.same, 'the dex explains it and the younger age survives a save: 「' + c.h.slice(0, 70) + '」');
+  // ⑦-2 (5.35.0) 각성한 위인도 찜한다: 도감의 찜 줄이 젊어질 해와 지금 나이를 말하고, 찜한 위인이 젊어지면 장면의 머리글이 달라진다
+  await ev(() => { const s = DS.G.save, Y = DS.AGE.year, m = s.mercs.filter(x => x.wi === 'mihawk')[0]; m.ls = 70; m.by = s.cal.t - 44.5 * Y; s.wi.w = []; DS.ui.closeAll(); DS.wiDexOpen('mihawk'); }); await L.sleep(700);
+  c = await ev(() => { const o = document.querySelector('.widex'), w = o.querySelector('.wiwish'); return { t: w ? w.innerText.replace(/\s+/g, ' ') : '', room: DS.wiYoungRoom(DS.G.save, 'mihawk'), age: DS.wiAgeOf(DS.G.save, 'mihawk'), fit: w ? w.getBoundingClientRect().right <= innerWidth + 0.5 : false }; });
+  A(c.room === 10 && c.age === 44 && /^찜하기 찜하면 다시 올 확률이 오른다\. 또 오면 10살 젊어진다 \(지금 44살\)$/.test(c.t) && c.fit, 'an awakened hero has a wish line that says what will happen: 「' + c.t + '」');
+  await page.click('.widex [data-wiwish="mihawk"]'); await L.sleep(400);
+  await shot('young_wish');
+  await ev(() => { const s = DS.G.save; DS.ui.closeAll(); s.wi.p = DS.WI_WISH.pity - 1; const r = DS.recruitHero(s, Math.random, {}); window.__r2 = r; DS.G.quiet = false; DS.wiCutForce = true; DS.wiCut(r); }); await L.sleep(900);
+  c = await ev(() => { const o = document.querySelector('.wicutov'), r = window.__r2.wi; return { r, t: o ? o.innerText.replace(/\s+/g, ' ') : '', left: DS.wiWishes(DS.G.save).length }; });
+  A(c.r.id === 'mihawk' && c.r.k === 'dup' && c.r.young === 10 && c.r.wish === 1 && c.left === 0 && /찜한 위인이 젊어졌다/.test(c.t) && /10살 젊어졌다\. 이제 34살/.test(c.t), 'the wished awakened hero comes on the sure pull and the scene says 「찜한 위인이 젊어졌다」');
+  await ev(() => { DS.wiCutEnd(); DS.wiCutForce = false; DS.G.quiet = true; DS.ui.closeAll(); window.__r = window.__r2; }); await L.sleep(400);
   // ⑧ 좁은 화면 (320): 장면
   await page.setViewportSize({ width: 320, height: 640 }); await L.sleep(300);
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = false; DS.wiCutForce = true; DS.wiCut(window.__r); }); await L.sleep(900);

@@ -41,8 +41,8 @@ DS.wiCut = function (r, cb) {
   if (!r || !r.wi || !W[r.wi.id]) return done();
   if ((G.quiet && !DS.wiCutForce) || mode() === 'off') return done();
   var w = W[r.wi.id], k = r.wi.k, aw = k === 'up' || k === 'dup', md = mode(), cm = calm(), dur = md === 'short' || cm ? DS.WI_CUT.short : DS.WI_CUT.full;
-  var wish = !!r.wi.wish && k !== 'dup';
-  var head = k === 'up' ? (wish ? '찜한 위인 각성' : '각성') : k === 'dup' ? '다시 만난 위인' : wish ? '찜한 위인이 왔다' : k === 'again' ? '돌아온 위인' : '위인이 왔다';
+  var wish = !!r.wi.wish && (k !== 'dup' || !!r.wi.young);
+  var head = k === 'up' ? (wish ? '찜한 위인 각성' : '각성') : k === 'dup' ? (wish ? '찜한 위인이 젊어졌다' : '다시 만난 위인') : wish ? '찜한 위인이 왔다' : k === 'again' ? '돌아온 위인' : '위인이 왔다';
   var cr = ''; for (var i = 0; i < 7; i++) cr += '<i style="--i:' + i + '"></i>';
   var rays = ''; for (var j = 0; j < 12; j++) rays += '<i style="--i:' + j + '"></i>';
   var sub = k === 'dup' ? (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살' : '영웅 모집권 한 장을 얻었다') : k === 'up' ? (r.wi.gain ? '능력 +' + r.wi.gain + '% · ' : '') + '필살기 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」' : CLSN(w.cls) + ' · ' + (w.era ? w.era.rg + ' · ' + w.era.age : '');
@@ -69,7 +69,7 @@ DS.wiPullShow = function (r, cb) {
   var fin = function (msg) { if (msg) U.toast(msg, 3600); if (cb) cb(); };
   DS.wiCut(r, function () {
     if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. ' + (r.wi.gain ? '능력 +' + r.wi.gain + '%. ' : '') + '이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
-    if (k === 'dup') return fin(U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
+    if (k === 'dup') return fin((r.wi.wish && r.wi.young ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
     var ch = r.ch, cn = ch ? CLSN(ch.cls) : '';
     var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : r.role === 'bear' ? DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(ch ? CLSN(ch.cls) : '') + ', 같은 병과 가주가 떠나면 잇는다</small>';
     var msg = (r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' ' + (r.role === 'open' ? cn + '의 첫 가주가 되었다' : r.role === 'bear' ? cn + '의 가주가 되었다' : '막사에 들었다') + '. 「' + w.q + '」';
@@ -148,7 +148,7 @@ function saveWishes(s, changed, text) {
 function wishFace(s, r) {
   var w = r.w;
   if (!canShow(r)) return '<i>?</i><span>아직 모르는 위인</span>';
-  var goal = r.aw ? '각성 완료' : r.st === 'live' ? '각성' : r.st === 'dead' ? '재회' : '첫 만남';
+  var goal = r.aw ? (DS.wiYoungRoom(s, w.id) ? '젊어짐' : '각성 완료') : r.st === 'live' ? '각성' : r.st === 'dead' ? '재회' : '첫 만남';      // 5.35.0: 각성한 위인을 찜하면 또 올 때 젊어진다
   var work = r.st !== 'live' && DS.wbWorkOf(w.id);
   var last = work && DS.wbMine(s, work).length === work.need - 1;
   return '<i>' + lookOf(w, r.aw, 2) + '</i><span><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls)) + ' · ' + goal + '</small>' +
@@ -279,13 +279,13 @@ function awGainHtml(r) {
   if (!n || r.aw || (who && who.wo)) return '';
   return '<p class="wiawg"><b>능력</b> 체력, 공격, 방어, 저항 +' + n + '%</p>';
 }
-// 5.27.0 찜하기: 자세히 보기의 단추 한 줄. 이름을 볼 수 있는 위인만, 이미 각성해 함께 있으면 없다.
+// 5.27.0 찜하기: 자세히 보기의 단추 한 줄. 5.35.0: 각성해 함께 있는 위인도 찜한다 (또 오면 젊어진다 · 더 젊어질 수 없을 때만 없다).
 function wishHtml(r, s) {
   var w = r.w, list = DS.wiWishes(s), on = list.indexOf(w.id) >= 0;
   if (!canShow(r) || (!on && DS.wiWishWhy(s, w.id))) return '';
   var live = r.st === 'live', full = !on && list.length === DS.WI_WISH.max;
   return '<div class="wiwish' + (on ? ' on' : '') + '"><button class="btn' + (on ? '' : ' gold') + '" data-wiwish="' + w.id + '" aria-pressed="' + on + '">' + (on ? '찜 풀기' : full ? '찜 바꾸기' : '찜하기') + '</button>' +
-    '<small>' + (on ? '찜했다 (' + list.length + '/' + DS.WI_WISH.max + '). ' + (DS.WI_P.only ? '한 번에 ' + DS.WI_WISH.p + '%, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다' : '위인이 올 때 절반은 찜한 위인 가운데서 온다') : full ? '찜이 꽉 찼어요. 바꿀 한 명을 고르세요.' : live ? '찜하면 다시 올 확률이 오른다. 또 오면 각성한다' : '찜하면 올 확률이 오른다. ' + DS.WI_WISH.max + '명까지 (' + list.length + '/' + DS.WI_WISH.max + ')') + '</small></div>';
+    '<small>' + (on ? '찜했다 (' + list.length + '/' + DS.WI_WISH.max + '). ' + (DS.WI_P.only ? '한 번에 ' + DS.WI_WISH.p + '%, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다' : '위인이 올 때 절반은 찜한 위인 가운데서 온다') : full ? '찜이 꽉 찼어요. 바꿀 한 명을 고르세요.' : live && r.aw ? '찜하면 다시 올 확률이 오른다. 또 오면 ' + DS.wiYoungRoom(s, w.id) + '살 젊어진다 (지금 ' + DS.wiAgeOf(s, w.id) + '살)' : live ? '찜하면 다시 올 확률이 오른다. 또 오면 각성한다' : '찜하면 올 확률이 오른다. ' + DS.WI_WISH.max + '명까지 (' + list.length + '/' + DS.WI_WISH.max + ')') + '</small></div>';
 }
 // 두 사람의 같은 항목을 같은 높이에서 읽는다. 숨은 이름 대신 도감에 나온 기술을 쓴다.
 function pairHtml(a, b) {

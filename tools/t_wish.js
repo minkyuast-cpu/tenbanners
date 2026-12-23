@@ -24,13 +24,15 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { const base = JSON.stringify(DS.G.save); const run = () => { const s = DS.Save.read(base); delete s.wi.w; s.wi.s = 4242; s.wi.t = 0; s.wi.p = 0; const out = []; for (let i = 0; i < 12; i++) { const r = DS.recruitHero(s, Math.random, {}); out.push(r && r.wi ? r.wi.id : '-'); } return { ids: out.join(), p: s.wi.p }; };
     const a = run(), b = run(); return { a: a.ids, b: b.ids, p: a.p }; });
   A(c.a === c.b && c.a.indexOf('-') < 0 && c.p === 0, 'with no wish, who comes follows the save alone (' + c.a.split(',').slice(0, 4).join() + ' …) and no count is kept');
-  // ④ 이미 각성해 함께 있으면 찜할 수 없다. 함께 있지만 각성 전이면 찜할 수 있고, 오면 각성한다
+  // ④ 함께 있지만 각성 전이면 찜할 수 있고, 오면 각성한다. 각성한 위인은 더 젊어질 수 없을 때만 찜할 수 없다
   c = await ev(() => { const s = DS.G.save; s.wi.w = []; DS.wiForce = 'mihawk'; const r1 = DS.recruitHero(s, Math.random, {}); DS.wiForce = null;
     const t1 = DS.wiWishToggle(s, 'mihawk'); let r2 = null, n = 0;
-    while (n++ < 60) { const b = JSON.stringify(s); const t = DS.Save.read(b); t.wi.t += n; t.wi.p = DS.WI_WISH.pity - 1; const r = DS.recruitHero(t, Math.random, {}); if (r && r.wi && r.wi.id === 'mihawk') { r2 = { k: r.wi.k, wish: r.wi.wish, left: DS.wiWishes(t).length, why: DS.wiWishWhy(t, 'mihawk'), again: DS.wiWishToggle(t, 'mihawk') }; break; } }
+    while (n++ < 60) { const b = JSON.stringify(s); const t = DS.Save.read(b); t.wi.t += n; t.wi.p = DS.WI_WISH.pity - 1; const r = DS.recruitHero(t, Math.random, {}); if (r && r.wi && r.wi.id === 'mihawk') { const m = t.mercs.filter(x => x.wi === 'mihawk')[0], Y = DS.AGE.year; m.by = t.cal.t - 16.5 * Y; r2 = { k: r.wi.k, wish: r.wi.wish, left: DS.wiWishes(t).length, why: DS.wiWishWhy(t, 'mihawk'), again: DS.wiWishToggle(t, 'mihawk') }; m.by = t.cal.t - 40.5 * Y; r2.room = DS.wiYoungRoom(t, 'mihawk'); r2.old = DS.wiWishToggle(t, 'mihawk'); t.wi.p = DS.WI_WISH.pity - 1; const r3 = DS.recruitHero(t, Math.random, {}); r2.r3 = r3 && r3.wi ? { id: r3.wi.id, k: r3.wi.k, young: r3.wi.young, wish: r3.wi.wish, age: r3.wi.age, left: DS.wiWishes(t).length } : null; break; } }
     return { k1: r1 && r1.wi && r1.wi.k, t1, r2 }; });
   A(c.k1 === 'new' && c.t1.on && c.r2 && c.r2.k === 'up' && c.r2.wish === 1 && c.r2.left === 0, 'a hero already with us can be wished for; when they come again they awaken and leave the list');
-  A(c.r2.why && !c.r2.again.on && c.r2.again.why === c.r2.why, 'an awakened hero who is with us cannot be wished for: 「' + c.r2.why + '」');
+  A(c.r2.why && !c.r2.again.on && c.r2.again.why === c.r2.why && /더 젊어질 수 없다/.test(c.r2.why), 'an awakened hero who is already sixteen cannot be wished for (only a ticket would come): 「' + c.r2.why + '」');
+  // 5.35.0: 각성한 위인도 젊어질 수 있으면 찜할 수 있다. 오면 젊어지고 찜에서 빠진다
+  A(c.r2.room === 10 && c.r2.old.on && c.r2.r3 && c.r2.r3.id === 'mihawk' && c.r2.r3.k === 'dup' && c.r2.r3.young === 10 && c.r2.r3.wish === 1 && c.r2.r3.age === 30 && c.r2.r3.left === 0, 'an awakened hero of forty can be wished for; the sure pull brings them and they grow ten years younger (now ' + (c.r2.r3 && c.r2.r3.age) + ')');
   // ⑤ 도감: 자세히 보기의 단추 한 줄, 카드의 표, 「찜한」 고르기
   await ev(() => { const s = DS.G.save; s.wi.w = ['luffy']; DS.G.quiet = false; DS.ui.closeAll(); DS.wiDexOpen('ichigo'); }); await L.sleep(700);
   c = await ev(() => { const o = document.querySelector('.widex'), w = o.querySelector('.wiwish'), b = w && w.querySelector('[data-wiwish]'), r = w && w.getBoundingClientRect(); return w ? { t: w.innerText.replace(/\s+/g, ' '), pressed: b.getAttribute('aria-pressed'), h: b.getBoundingClientRect().height, fit: r.left >= 0 && r.right <= innerWidth + 0.5, small: parseFloat(getComputedStyle(w.querySelector('small')).fontSize) } : null; });

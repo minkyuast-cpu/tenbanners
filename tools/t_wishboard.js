@@ -76,9 +76,12 @@ module.exports = async function (page, shot, L) {
   await shot('bond');
   A(await ev(() => {
     const s=DS.G.save, before=s.wi.w.join(), secret=DS.wiDex(s).find(r=>r.st==='none' && !DS.wiShelfRows().some(x=>x.w.id===r.w.id));
-    const bad=['seongdol','bitna','unknown'].some(id=>DS.wiWishReplace(s,'dalma',id));
+    // 5.35.0: 각성한 위인은 더 젊어질 수 없을 때만 거절한다 (또 오면 젊어지므로). 성돌을 열여섯 살로 두고 거절을, 마흔 살로 두고 받아들임을 본다
+    const m=s.mercs.find(x=>x.wi==='seongdol'), by0=m.by, Y=DS.AGE.year; m.by=s.cal.t-16.5*Y;
+    const bad=['seongdol','bitna','unknown'].some(id=>DS.wiWishReplace(s,'dalma',id)), kept=s.wi.w.join()===before;
+    m.by=s.cal.t-40.5*Y; const ok=DS.wiWishReplace(s,'dalma','seongdol'), now=s.wi.w.join(); s.wi.w=before.split(','); m.by=by0;
     // 5.30.0: 도감이 모든 위인을 미리 보여 주므로 숨은 이름은 이제 없다
-    return !bad && s.wi.w.join()===before && !DS.wiWishReplace(s,'missing','dalma') && !secret;
-  }), '각성 완료, 중복, 잘못된 자리는 거절한다. 숨은 이름은 이제 없다');
+    return !bad && kept && ok && now==='seongdol,bitna,byeol' && !DS.wiWishReplace(s,'missing','dalma') && !secret;
+  }), '더 젊어질 수 없는 각성 위인, 중복, 잘못된 자리는 거절하고 젊어질 수 있는 각성 위인은 받는다. 숨은 이름은 이제 없다');
   console.log('PASS t_wishboard');
 };

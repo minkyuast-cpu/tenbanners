@@ -65,7 +65,7 @@ DS.wiWishOn = function (s, id) { return DS.wiWishes(s).indexOf(id) >= 0; };
 DS.wiWishWhy = function (s, id) {
   if (!s || !okId(id)) return '찜할 수 없는 위인이다';
   var L = findLive(s, id);
-  return L && L.who.wa ? '이미 각성해서 함께 있다' : '';
+  return L && L.who.wa && !youngRoom(s, L) ? '이미 각성했고 더 젊어질 수 없다' : '';      // 5.35.0: 각성한 위인도 찜할 수 있다 (또 오면 젊어진다). 더 젊어질 수 없을 때만 막는다 (와도 모집권 한 장뿐이라서)
 };
 DS.wiWishToggle = function (s, id) {
   if (!s) return { on: false, n: 0, why: '찜할 수 없다' };
@@ -139,7 +139,7 @@ function pickOf(s, R, list, force, sure) {
   if (!list.length) return null;
   var wish = wishFix(R);
   if (wish.length) {      // 5.27.0 찜하기: 절반은 찜한 위인 가운데서 (다른 굴림의 차례는 건드리지 않는다)
-    var cand = list.filter(function (x) { return wish.indexOf(x.w.id) >= 0 && !(x.L && x.L.who.wa); });
+    var cand = list.filter(function (x) { return wish.indexOf(x.w.id) >= 0 && !(x.L && x.L.who.wa && !youngRoom(s, x.L)); });      // 5.35.0: 각성한 위인도 젊어질 수 있으면 찜의 후보다
     if (cand.length && (sure || (DS.hash2 ? DS.hash2(R.t, R.s % 100000, 443) : Math.random()) < DS.wiWishP() / 100)) return cand[Math.floor((DS.hash2 ? DS.hash2(R.t, R.s % 100000, 557) : Math.random()) * cand.length) % cand.length];
   }
   var h = DS.hash2 ? DS.hash2(R.t, R.s % 100000, 331) : Math.random();
@@ -149,6 +149,15 @@ function pickOf(s, R, list, force, sure) {
 //   더 젊어질 수 없으면(이미 min 살 · 나이를 모르는 이) 0 을 돌려주고, 그때는 예전처럼 모집권 한 장이다.
 //   나이는 맹주면 가문 줄(save.chars)에, 나머지는 사람 줄(save.mercs)에 있다 (태어난 때 by · 수명 ls). 가계도 줄의 by 도 함께 옮긴다.
 DS.WI_YOUNG = { years: 10, min: 16 };
+// 지금 젊어질 수 있는 해 (0 = 더 젊어질 수 없다)
+function youngRoom(save, L) {
+  if (!DS.ageOf || !DS.AGE || !L) return 0;
+  var e = L.lord ? L.ch : L.who; if (!e || e.by == null || !isFinite(+e.by)) return 0;
+  var a = DS.ageOf(save, e); if (a == null) return 0;
+  return Math.max(0, Math.min(DS.WI_YOUNG.years, a - DS.WI_YOUNG.min));
+}
+DS.wiYoungRoom = function (s, id) { var L = s && okId(id) ? findLive(s, id) : null; return L && L.who.wa ? youngRoom(s, L) : 0; };      // 그 위인이 각성해 함께 있고 또 오면 젊어질 해 (찜 안내가 읽는다)
+DS.wiAgeOf = function (s, id) { var L = s && okId(id) ? findLive(s, id) : null, e = L ? (L.lord ? L.ch : L.who) : null; return e && DS.ageOf ? DS.ageOf(s, e) : null; };
 function younger(save, L) {
   if (!DS.ageOf || !DS.AGE || !L) return 0;
   var e = L.lord ? L.ch : L.who; if (!e || e.by == null || !isFinite(+e.by)) return 0;
