@@ -345,79 +345,118 @@ DS.pit = function (f) {
 DS.SCN_GOLD = { knee: 15, step: 200 };
 DS.scnGold = function (s) { if (s.pit) return Math.round(DS.PIT.gold[0] + DS.PIT.gold[1] * s.pit); var K = DS.SCN_GOLD, n = Math.min(s.id, K.knee); return Math.round(150 + 60 * Math.pow(n, 1.55)) + Math.max(0, s.id - K.knee) * K.step; };
 
-var SW = 13, SH = 20;
-function buildMap(s) {
+// 5.34.0 (주인 결정) 긴 던전: 시나리오의 싸움터는 세로 DS.SCN_LONG.h 칸이다 (예전 20칸). 갱도의 굴은 예전 그대로 20칸.
+//   예전 그림의 세로 자리(가운데 4 ~ 16 줄)를 Y() 로 늘려 놓는다: 보스의 방(위 네 줄)과 출발 자리(아래 네 줄)는 그대로, 그 사이가 길어진다.
+//   탁 트인 싸움터에는 가로막는 줄(gates)을 두어 방처럼 나눈다. 길은 그 줄을 뚫고 지난다. 초소 무리는 posts 줄에 선다 (DS.scnPosts).
+var SW = 13, SH0 = 20;
+DS.SCN_LONG = { h: 36, posts: 5, postsEarly: 3 };
+// 갱도의 굴과 마지막 싸움(30번 · 제 싸움터가 따로 있다 — final.js)은 예전 그대로 20칸
+DS.scnH = function (s) { return !s || s.pit || s.boss === 'herald' ? SH0 : Math.max(SH0, Math.round(+DS.SCN_LONG.h || SH0)); };
+// 초소 무리가 서는 줄 (아래에서 위로). 예전 20칸: 13 · 9 · 7
+DS.scnPosts = function (s, H, n) {
+  if (H <= SH0) return [13, 9, 7].slice(0, n);
+  var lo = H - 8, hi = 9, out = [];
+  for (var i = 0; i < n; i++) out.push(Math.round(lo - (lo - hi) * (n > 1 ? i / (n - 1) : 0)));
+  return out;
+};
+function buildMap(s, H) {
+  var SH = H || DS.scnH(s), long = SH > SH0;
   var seed = s.id * 37 + 11, rnd = DS.rng(seed), L = s.layout, base = L === 'cave' ? (s.cav && s.cav.base) || '.' : { desert: 'd', oasis: 'd', ice: 'i', moon: '_', hall: '_', deck: 'v', gate: '_' }[L] || '.';
   var g = grid(SW, SH, base), x, y;
+  function Y(v) { return v <= 4 ? v : v >= 16 ? v + (SH - SH0) : 4 + Math.round((v - 4) * (SH - 8) / 12); }      // 예전 줄 → 지금 줄
   function nz(ch, thr, sc, k, y0, y1) {
     for (var y = (y0 || 0); y <= (y1 == null ? SH - 1 : y1); y++) for (var x = 0; x < SW; x++)
       if (g[y][x] === base && vnoise(x, y, sc, seed + k) > thr) g[y][x] = ch;
   }
   function rect(x0, y0, x1, y1, ch) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < SW && y < SH) g[y][x] = ch; }
   function border(ch) { for (var y = 0; y < SH; y++) { g[y][0] = ch; g[y][SW - 1] = ch; } for (var x = 0; x < SW; x++) g[0][x] = ch; }
+  var gateCh = null;      // 방을 나누는 줄의 칸 (없으면 나누지 않는다: 제 벽이 있는 성 · 전당 · 갑판)
   switch (L) {
-    case 'field': nz('f', 0.6, 3, 1); nz('h', 0.66, 4, 2); nz('M', 0.8, 3, 3); break;
+    case 'field': nz('f', 0.6, 3, 1); nz('h', 0.66, 4, 2); nz('M', 0.8, 3, 3); gateCh = 'M'; break;
     case 'fort':
-      nz('f', 0.62, 3, 1, 13, 19);
-      rect(0, 0, SW - 1, 12, '_'); border('#');
-      rect(0, 12, SW - 1, 12, '#'); rect(2, 12, 3, 12, '_'); rect(9, 12, 10, 12, '_');
-      rect(0, 5, SW - 1, 5, '#'); rect(5, 5, 7, 5, '_');
-      [[3, 8], [9, 8], [3, 10], [9, 10], [6, 9]].forEach(function (p) { g[p[1]][p[0]] = 'p'; });
+      nz('f', 0.62, 3, 1, Y(13), SH - 1);
+      rect(0, 0, SW - 1, Y(12), '_'); border('#');
+      rect(0, Y(12), SW - 1, Y(12), '#'); rect(2, Y(12), 3, Y(12), '_'); rect(9, Y(12), 10, Y(12), '_');
+      rect(0, Y(5), SW - 1, Y(5), '#'); rect(5, Y(5), 7, Y(5), '_');
+      if (long) { var fm = Y(8.5); rect(0, fm, SW - 1, fm, '#'); rect(1, fm, 2, fm, '_'); rect(10, fm, 11, fm, '_'); }      // 긴 성: 안뜰을 둘로 나누는 벽 하나 더 (양 끝에 문)
+      [[3, 8], [9, 8], [3, 10], [9, 10], [6, 9]].forEach(function (p) { var py = Y(p[1]) + (long && p[1] >= 9 ? 2 : long ? -2 : 0); if (g[py][p[0]] === '_') g[py][p[0]] = 'p'; });
       break;
     case 'hall': case 'gate':
       border('#');
-      for (y = 4; y < 16; y += 4) for (x = 2; x < SW - 1; x += 4) g[y][x] = 'p';
-      rect(1, 11, 4, 11, '#'); rect(8, 11, 11, 11, '#'); rect(4, 6, 8, 6, '#');
-      if (L === 'gate') { nz('L', 0.66, 3, 4, 7, 15); rect(5, 1, 7, 1, 'p'); }
+      for (y = 4; y < SH - 4; y += 4) for (x = 2; x < SW - 1; x += 4) g[y][x] = 'p';
+      rect(1, Y(11), 4, Y(11), '#'); rect(8, Y(11), 11, Y(11), '#'); rect(4, Y(6), 8, Y(6), '#');
+      if (long) { var hm = Y(8.5) + 1; rect(4, hm, 8, hm, '#'); var hb = Y(13.5); rect(1, hb, 4, hb, '#'); rect(8, hb, 11, hb, '#'); }      // 긴 전당: 가로막는 벽 둘 더 (가운데 막힘 · 양옆 막힘이 번갈아)
+      if (L === 'gate') { nz('L', 0.66, 3, 4, Y(7), Y(15)); rect(5, 1, 7, 1, 'p'); }
       break;
     case 'shore':
-      nz('f', 0.64, 3, 1, 0, 8); nz('h', 0.7, 3, 2, 0, 8);
-      rect(0, 9, SW - 1, 12, 'w'); rect(6, 9, 6, 12, '='); rect(2, 9, 2, 12, '~'); rect(10, 9, 10, 12, '~'); rect(1, 10, 3, 11, '~'); rect(9, 10, 11, 11, '~');
+      nz('f', 0.64, 3, 1, 0, Y(8)); nz('h', 0.7, 3, 2, 0, Y(8));
+      (long ? [Y(9), Y(13)] : [9]).forEach(function (wy, wi) {      // 긴 바닷가: 물길 둘 (다리와 얕은 물은 서로 다른 쪽에)
+        var bx = wi ? 4 : 6;
+        rect(0, wy, SW - 1, wy + 3, 'w'); rect(bx, wy, bx, wy + 3, '='); rect(2, wy, 2, wy + 3, '~'); rect(10, wy, 10, wy + 3, '~'); rect(1, wy + 1, 3, wy + 2, '~'); rect(9, wy + 1, 11, wy + 2, '~');
+      });
       break;
-    case 'lake': nz('w', 0.55, 4, 1, 4, 15); nz('f', 0.66, 3, 2);
-      for (y = 4; y <= 15; y++) for (x = 0; x < SW; x++) if (g[y][x] === 'w' && vnoise(x, y, 2, seed + 5) > 0.45) g[y][x] = '~';
+    case 'lake': nz('w', 0.55, 4, 1, 4, SH - 5); nz('f', 0.66, 3, 2);
+      for (y = 4; y <= SH - 5; y++) for (x = 0; x < SW; x++) if (g[y][x] === 'w' && vnoise(x, y, 2, seed + 5) > 0.45) g[y][x] = '~';
       break;
-    case 'volcano': nz('L', 0.62, 3, 1, 3, 15); nz('h', 0.68, 4, 2); nz('M', 0.82, 3, 3); break;
-    case 'desert': nz('h', 0.64, 4, 1); nz('p', 0.86, 2, 2, 5, 15); if (s.id === 12) { rect(0, 0, SW - 1, 0, '#'); rect(2, 1, 4, 1, '#'); rect(8, 1, 10, 1, '#'); } break;
+    case 'volcano': nz('L', 0.62, 3, 1, 3, SH - 5); nz('h', 0.68, 4, 2); nz('M', 0.82, 3, 3); gateCh = 'M'; break;
+    case 'desert': nz('h', 0.64, 4, 1); nz('p', 0.86, 2, 2, 5, SH - 5); if (s.id === 12) { rect(0, 0, SW - 1, 0, '#'); rect(2, 1, 4, 1, '#'); rect(8, 1, 10, 1, '#'); } gateCh = 'p'; break;
     case 'oasis': nz('h', 0.7, 4, 1);
-      for (y = 6; y <= 12; y++) for (x = 2; x <= 10; x++) { var e = Math.pow((x - 6) / 4.2, 2) + Math.pow((y - 9) / 3.2, 2); if (e < 0.55) g[y][x] = 'w'; else if (e < 0.9) g[y][x] = '~'; else if (e < 1.3 && rnd() < 0.5) g[y][x] = 'f'; }
+      (long ? [Y(7), Y(12.5)] : [9]).forEach(function (cy, oi) {      // 긴 오아시스: 물웅덩이 둘 (왼쪽 · 오른쪽으로 비껴서)
+        var cx = long ? (oi ? 4 : 8) : 6;
+        for (y = cy - 3; y <= cy + 3; y++) for (x = cx - 4; x <= cx + 4; x++) { if (x < 0 || x >= SW || y < 0 || y >= SH) continue; var e = Math.pow((x - cx) / 4.2, 2) + Math.pow((y - cy) / 3.2, 2); if (e < 0.55) g[y][x] = 'w'; else if (e < 0.9) g[y][x] = '~'; else if (e < 1.3 && rnd() < 0.5) g[y][x] = 'f'; }
+      });
       break;
-    case 'ice': border('#'); nz('w', 0.72, 3, 1, 4, 15); nz('p', 0.84, 2, 2, 4, 15); break;
-    case 'swamp': nz('s', 0.6, 3, 1); nz('w', 0.74, 4, 2, 4, 15); nz('f', 0.7, 3, 3); break;
+    case 'ice': border('#'); nz('w', 0.72, 3, 1, 4, SH - 5); nz('p', 0.84, 2, 2, 4, SH - 5); gateCh = '#'; break;
+    case 'swamp': nz('s', 0.6, 3, 1); nz('w', 0.74, 4, 2, 4, SH - 5); nz('f', 0.7, 3, 3); gateCh = 'w'; break;
     case 'deck':
-      rect(2, 4, 10, 18, '_'); rect(4, 2, 8, 3, '_'); rect(3, 3, 9, 3, '_'); g[7][6] = 'p'; g[13][6] = 'p'; g[10][3] = 'p'; g[10][9] = 'p';
+      rect(2, 4, 10, SH - 2, '_'); rect(4, 2, 8, 3, '_'); rect(3, 3, 9, 3, '_'); g[Y(7)][6] = 'p'; g[Y(13)][6] = 'p'; g[Y(10)][3] = 'p'; g[Y(10)][9] = 'p';
+      if (long) { g[Y(8.5)][4] = 'p'; g[Y(8.5)][8] = 'p'; g[Y(11.5)][4] = 'p'; g[Y(11.5)][8] = 'p'; }      // 긴 갑판: 돛대와 짐 더미가 더 있다
       break;
-    case 'moon': nz('h', 0.62, 3, 1); nz('M', 0.78, 3, 2); break;
+    case 'moon': nz('h', 0.62, 3, 1); nz('M', 0.78, 3, 2); gateCh = 'M'; break;
     case 'cave':      // 5.1.0 갱도의 굴 (pitcave.js): 둘레는 바위, 안은 굴마다 다른 것 — s.cav = { base, wall, f: [[칸, 문턱, 결, y0, y1] …] }
       border((s.cav && s.cav.wall) || 'M');
       ((s.cav && s.cav.f) || []).forEach(function (q, qi) { nz(q[0], q[1], q[2], 20 + qi, q[3] == null ? 3 : q[3], q[4] == null ? 15 : q[4]); });
       break;
     case 'village':
-      [[2, 12], [9, 13], [2, 7], [9, 8], [3, 3]].forEach(function (p) { rect(p[0], p[1], p[0] + 1, p[1] + 1, 'H'); });
-      rect(6, 2, 6, 19, 'r'); rect(1, 10, 11, 10, 'r'); nz('f', 0.7, 3, 1); rect(1, 15, 4, 15, 'F'); rect(8, 15, 11, 15, 'F');
+      [[2, 12], [9, 13], [2, 7], [9, 8], [3, 3]].concat(long ? [[9, 10.5], [2, 9.5], [9, 5.5], [2, 14.5]] : []).forEach(function (p) { var hy = Y(p[1]); rect(p[0], hy, p[0] + 1, hy + 1, 'H'); });      // 긴 마을: 길 양쪽에 집이 더 있다
+      rect(6, 2, 6, SH - 1, 'r'); rect(1, Y(10), 11, Y(10), 'r'); nz('f', 0.7, 3, 1); rect(1, Y(15), 4, Y(15), 'F'); rect(8, Y(15), 11, Y(15), 'F');
+      if (long) { rect(1, Y(6.5), 11, Y(6.5), 'r'); rect(1, Y(12.5), 4, Y(12.5), 'F'); rect(8, Y(12.5), 11, Y(12.5), 'F'); }
       break;
   }
   // 출발 자리와 보스 자리는 비운다
   var floorCh = base === 'v' ? '_' : base;
   function clr(x, y) { var c = g[y][x]; if ((BLOCK[c] || c === 'L' || c === 's') && !(c === 'p' && L === 'gate')) g[y][x] = floorCh; }
-  for (y = 16; y < SH; y++) for (x = 3; x <= 9; x++) clr(x, y);
+  for (y = SH - 4; y < SH; y++) for (x = 3; x <= 9; x++) clr(x, y);
   for (y = 1; y <= 3; y++) for (x = 4; x <= 8; x++) clr(x, y);
+  // 5.34.0 방을 나누는 줄 (긴 싸움터 · 탁 트인 곳만): 초소 줄 사이 두 곳을 가로막고, 길이 지나는 자리만 세 칸 열어 둔다 (아래의 길이 뚫는다)
+  var gateRows = [];
+  if (long && gateCh) {
+    var PR = DS.scnPosts(s, SH, DS.SCN_LONG.posts);
+    var gn = PR.length, gp = gn >= 5 ? [[1, 2], [gn - 2, gn - 1]] : gn === 4 ? [[1, 2], [2, 3]] : gn === 3 ? [[0, 1], [1, 2]] : [];
+    gp.map(function (q) { return [PR[q[0]], PR[q[1]]]; }).forEach(function (pr, gi2) {
+      if (pr[0] == null || pr[1] == null) return;
+      var gy = Math.round((pr[0] + pr[1]) / 2); gateRows.push(gy);
+      for (x = 0; x < SW; x++) { if (g[gy][x] !== '=' && g[gy][x] !== 'r') g[gy][x] = gateCh; if (vnoise(x, gy, 2, seed + 40 + gi2) > 0.55 && g[gy + 1][x] === base) g[gy + 1][x] = gateCh; }
+    });
+  }
   // 아래에서 위로 반드시 이어지는 길
   x = 6; var pathX = [];
+  var fortRows = L === 'fort' ? (long ? [Y(12), Y(8.5), Y(5)] : [12, 5]) : null, hallRows = L === 'hall' || L === 'gate' ? (long ? [Y(13.5), Y(11), Y(8.5) + 1, Y(6)] : [11, 6]) : null;
   for (y = SH - 2; y >= 2; y--) {
     if (L !== 'deck' && rnd() < 0.3) { var nx = Math.max(2, Math.min(SW - 3, x + (rnd() < 0.5 ? -1 : 1))); open(nx, y + 1); x = nx; }
-    if ((L === 'fort') && (y === 12 || y === 5)) { x = y === 12 ? (x < 6 ? 3 : 9) : 6; open(x, y + 1); }
-    if ((L === 'hall' || L === 'gate') && (y === 11 || y === 6)) { x = y === 11 ? 6 : (x <= 6 ? 2 : 10); open(x, y + 1); }
+    if (fortRows && fortRows.indexOf(y) >= 0) { x = y === fortRows[0] ? (x < 6 ? 3 : 9) : long && y === fortRows[1] ? (x < 6 ? 2 : 10) : 6; open(x, y + 1); }      // 성벽의 문으로
+    if (hallRows && hallRows.indexOf(y) >= 0) { var hi = hallRows.indexOf(y), side = long ? (hi === 0 || hi === 1) : hi === 0; x = side ? 6 : (x <= 6 ? 2 : 10); open(x, y + 1); }      // 양옆이 막힌 벽은 가운데로, 가운데가 막힌 벽은 옆으로
     open(x, y); pathX[y] = x;
+    if (gateRows.indexOf(y) >= 0) { open(x - 1, y); open(x + 1, y); open(x - 1, y + 1); open(x + 1, y + 1); }      // 방을 나누는 줄: 길목은 세 칸
   }
-  if (L === 'cave') [13, 9, 7].forEach(function (py) { var px = pathX[py] == null ? 6 : pathX[py], qx; for (qx = Math.min(px, 3); qx <= Math.max(px, 9); qx++) open(qx, py); });      // 5.1.0 굴: 초소 무리가 서는 줄(13 · 9 · 7)은 길과 이어 준다 (바위 주머니에 갇히지 않게)
+  if (L === 'cave') [13, 9, 7].forEach(function (py) { var px = pathX[py] == null ? 6 : pathX[py], qx; for (qx = Math.min(px, 3); qx <= Math.max(px, 9); qx++) open(qx, py); });      // 5.1.0 굴: 초소 무리가 서는 줄(13 · 9 · 7)은 길과 이어 준다 (바닥의 위험이 막지 않게)
   function open(x, y) {
+    if (x < 1 || x > SW - 2 || y < 0 || y >= SH) return;
     var c = g[y][x];
     if (c === 'w') g[y][x] = L === 'lake' || L === 'oasis' || L === 'swamp' || L === 'cave' ? '~' : '=';
     else if (BLOCK[c] || c === 'L') g[y][x] = floorCh;
-    // 가로로도 한 칸 이어 준다
-    if (y < SH - 1 && BLOCK[g[y + 1][x]] && g[y + 1][x] !== undefined) { /* 위 칸에서 처리됨 */ }
   }
+  g.pathX = pathX;
   return g;
 }
 // 길이 이어졌는지 확인하고, 끊겼으면 세로로 뚫는다
@@ -427,7 +466,7 @@ function connect(g, sx, sy, tx, ty) {
     var c = q.shift(); if (c[0] === tx && c[1] === ty) return true;
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
       var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
-      if (nx < 0 || ny < 0 || nx >= SW || ny >= SH || seen[k] || BLOCK[g[ny][nx]]) return;
+      if (nx < 0 || ny < 0 || nx >= SW || ny >= g.length || seen[k] || BLOCK[g[ny][nx]]) return;
       seen[k] = 1; q.push([nx, ny]);
     });
   }
@@ -454,9 +493,9 @@ DS.formation = function (specs, starts) {
 };
 // 시나리오 전투 준비물: 지형, 적, 출발 자리
 DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
-  var g = buildMap(s), rnd = DS.rng(s.id * 91 + 3), base = g[18][6], y, n = s.pit ? 12 : s.id;
-  if (!connect(g, 6, 18, 6, 2)) for (y = 2; y <= 18; y++) if (BLOCK[g[y][6]]) g[y][6] = g[y][6] === 'w' ? '=' : base;
-  var size = n <= 2 ? 2 : n <= 20 ? 3 : 4, nPost = n <= 2 ? 2 : 3, units = [], diff = forceDiff || DS.tuneFor(heroCls, s.id) || s.diff || 1, gi = 0;
+  var SH = DS.scnH(s), long = SH > SH0, g = buildMap(s, SH), rnd = DS.rng(s.id * 91 + 3), base = g[SH - 2][6], y, n = s.pit ? 12 : s.id;
+  if (!connect(g, 6, SH - 2, 6, 2)) for (y = 2; y <= SH - 2; y++) if (BLOCK[g[y][6]]) g[y][6] = g[y][6] === 'w' ? '=' : base;
+  var size = n <= 2 ? 2 : n <= 20 ? 3 : 4, nPost = long ? (n <= 2 ? DS.SCN_LONG.postsEarly : DS.SCN_LONG.posts) : n <= 2 ? 2 : 3, units = [], diff = forceDiff || DS.tuneFor(heroCls, s.id) || s.diff || 1, gi = 0;
   if (!forceDiff && !s.pit && !s.gen && DS.scnHard) diff *= DS.scnHard(s.id);      // 2.2.4: 시나리오는 조금 더 세게 (tune.js DS.HARD)
   var H7 = !forceDiff && !s.pit && !s.gen && DS.scnHard7, BK7 = H7 && DS.bossK7 ? DS.bossK7(s.id) : null;      // 2.2.7: 한 번 더 세게 (tune.js DS.HARD7 · DS.BOSS7)
   var more7 = H7 && n >= DS.HARD7.more && n <= (DS.HARD7.last || 99) ? DS.HARD7.add || 0 : 0;      // 보스 곁의 무리가 이만큼 더 (곁 무리가 없는 30번은 그대로)
@@ -468,12 +507,23 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
   function put(type, x, y, grp, o) { o = o || {}; o.x = x; o.y = y; o.grp = grp; var u = mk(type, o); units.push(u); return u; }
   var posts = [[rnd() < 0.5 ? 4 : 8, 13], [0, 9], [6, 7]]; posts[1][0] = posts[0][0] === 4 ? 8 : 4;
   if (s.layout === 'deck') posts = [[6, 12], [6, 9], [6, 6]];
+  if (long) {      // 5.34.0 긴 던전: 초소 무리가 더 많고 멀리 떨어져 선다 (좌 · 우 · 가운데가 번갈아). 벽 줄 위에 서지 않게 한 줄 내린다
+    var px0 = posts[0][0], px1 = posts[1][0], rows = DS.scnPosts(s, SH, nPost);
+    posts = rows.map(function (py, i) {
+      var px = s.layout === 'deck' ? 6 : [px0, px1, 6][i % 3], k2 = 0;
+      while (k2++ < 2 && [px - 1, px, px + 1].filter(function (qx) { return g[py][qx] === '#'; }).length >= 2) py++;      // 벽 줄이면 한 줄 아래로
+      for (var cy = py; cy <= py + 1; cy++) for (var cx = px - 1; cx <= px + 1; cx++) {      // 무리가 설 자리(세 칸 두 줄)는 비운다: 깊은 물은 얕게, 바위 · 기둥은 바닥으로 (벽은 그대로)
+        var cc = g[cy] && g[cy][cx]; if (cc === 'w') g[cy][cx] = '~'; else if (cc !== '#' && (BLOCK[cc] || cc === 'L')) g[cy][cx] = base === 'v' ? '_' : base;
+      }
+      return [px, py];
+    });
+  }
   var waves = null, objective = { boss: true };
   if (!s.boss) {   // 보스 없는 방어전: 세 차례 습격
     objective = 'all'; waves = [];
     for (var wv = 0; wv < 3; wv++) {
       var list = [];
-      for (var k = 0; k < 5 + wv; k++) { var u0 = mk(s.mobs[(k + wv) % s.mobs.length], { x: 2 + ((k * 3 + wv) % 9), y: 3 + (k % 3), grp: 'w' + wv, L: s.L + wv }); list.push(u0); }
+      for (var k = 0; k < 5 + wv; k++) { var u0 = mk(s.mobs[(k + wv) % s.mobs.length], { x: 2 + ((k * 3 + wv) % 9), y: (long ? SH - 16 : 3) + (k % 3), grp: 'w' + wv, L: s.L + wv }); list.push(u0); }      // 긴 던전의 방어전: 습격은 열두 줄 위에서 온다 (맨 위에서 오면 너무 멀다)
       if (wv === 0) list.forEach(function (u) { units.push(u); }); else waves.push({ n: wv + 1, units: list, text: (wv + 1) + '번째 습격!' });
     }
   } else {
@@ -485,8 +535,8 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
     var boss = put(null, 6, 2, 'boss', s.bossK ? { boss: s.boss, L: Math.min((DS.PIT && DS.PIT.capL) || 100, s.L + 1), hm: s.bossK[0], am: s.bossK[1] } : BK7 ? { boss: s.boss, L: s.L + 1, hm: BK7[0], am: BK7[1] } : { boss: s.boss, L: s.L + 1 }); boss.obj = true;      // 2.2.3: 갱도 수문장 · 밑바닥 층의 갱도지기
     for (var q = 0; q < guard; q++) put(s.mobs[q % s.mobs.length], 6 + (q % 2 ? 1 : -1) * (1 + Math.floor(q / 2)), 3 + (q % 3 === 2 ? 1 : 0), 'boss', { L: s.L });
   }
-  var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]];      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
-  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1 };
+  var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]].map(function (p) { return [p[0], p[1] + (SH - SH0)]; });      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
+  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost) };
 };
 // 보상 적용. 돌려주는 값: 화면에 보여 줄 목록
 // 2.2.4: 시나리오로 가문이 합류하던 길(DS.joinOf · DS.joinPlan · DS.startSwap)은 걷었다. 보상의 join 은 이제 「처음 깨면 모집권 한 장 더」와 이야기(5번 맺음 글)만 읽는다

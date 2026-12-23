@@ -39,7 +39,9 @@ let rs = seed * 2654435761 >>> 0; const rnd = () => { rs = (rs + 0x6D2B79F5) | 0
 Math.random = rnd;      // 규칙 함수의 난수도 씨앗에 묶는다 (같은 씨앗이면 같은 판)
 D.BAL.ultAuto = true;
 if (process.env.BOTWIOLD === '1' && D.WI_P) D.WI_P.only = false;      // 5.29.0 비교용: 옛 모집 규칙 (등급 굴림 + 위인 5%)
-if (process.env.BOTWIK && D.WI_P) D.WI_P.raw = +process.env.BOTWIK;      // 각성 전 위인의 능력 배율을 바꿔 본다
+if (process.env.BOTWIK && D.WI_P) D.WI_P.raw = +process.env.BOTWIK;
+if (process.env.BOTSCNH && D.SCN_LONG) D.SCN_LONG.h = +process.env.BOTSCNH;      // 5.34.0 비교용: 시나리오 싸움터의 길이 (20 = 예전)
+if (process.env.BOTSCNP && D.SCN_LONG) D.SCN_LONG.posts = +process.env.BOTSCNP;      // 긴 던전의 초소 수      // 각성 전 위인의 능력 배율을 바꿔 본다
 if (process.env.R2O && D.R2) { const o = JSON.parse(process.env.R2O); Object.keys(o).forEach(k => { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && D.R2[k] && typeof D.R2[k] === 'object') Object.assign(D.R2[k], o[k]); else D.R2[k] = o[k]; }); }      // 2.17.0 r2 조율용: 「두 번째 길」 손잡이 덮어쓰기 (JSON)
 if (process.env.CMDK) D.BN.cmdK = +process.env.CMDK;      // 조율용: 깃발 유닛 배율 덮어쓰기
 if (process.env.KINK) D.BN.kinK = +process.env.KINK;
