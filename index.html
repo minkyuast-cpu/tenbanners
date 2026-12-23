@@ -10082,6 +10082,7 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw .sds { margin: 1px 0 0; font-size: 12px; color: #dccfb4; animation: sdUp .45s ease-out .62s both; }
 .sdraw .sds.sdu { color: #ffd98a; }
 .sdraw .sds.sdtr { color: #c8e8c0; }
+.sdraw .sds.sdbond { color: #ffc4b4; animation-delay: .74s; }
 .sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
 @keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }
 @keyframes sdSun { from { transform: translateY(30vmin); opacity: 0; } to { transform: none; opacity: .75; } }
@@ -10102,7 +10103,7 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
   .sdraw .sdwin { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 1px; justify-items: start; align-items: center; text-align: left; width: min(92vw, 600px); }
   .sdraw .sdwin > * { grid-column: 2; }
   .sdraw .sdwh { grid-column: 1 / -1; justify-self: center; margin-bottom: 4px; }
-  .sdraw .sdbig { grid-column: 1; grid-row: 2 / span 6; width: 150px; height: 150px; }
+  .sdraw .sdbig { grid-column: 1; grid-row: 2 / span 7; width: 150px; height: 150px; }
   .sdraw .sdbig .spr { transform: scale(.82); }
   .sdraw .sdn { font-size: 30px; }
   .sdraw .sdq { margin: 2px 0; }
@@ -11635,10 +11636,17 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.41.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.41.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.42.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.42.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.42.0', date: '2026-12-23', tag: '안내', title: '같은 작품의 사람들',
+    lead: '새로 시작해 맹주가 뽑히면, 같은 작품의 위인이 몇 명인지 알려 줍니다.',
+    items: [
+      ['새로', '맹주가 정해진 장면에 한 줄이 생겼습니다. 「원피스의 위인 22명 · 3명이 모이면 인연이 맺어진다」처럼 나옵니다.'],
+      ['안내', '작품 인연이 없는 위인(이순신, 여포 같은 역사 속 인물 등)은 이 줄이 나오지 않습니다.'],
+      ['안내', '같은 작품의 위인을 영웅관에서 모으면 작품 인연이 맺어집니다. 위인 도감에서 찜해 두면 더 잘 옵니다.']
+    ] },
   { ver: '5.41.2', date: '2026-12-23', tag: '들판', title: '먼저 겨눈 이름',
     lead: '깃발을 넘겨받던 날에는 몰랐습니다. 그 뒤에 서 있던 사람들까지 맡게 된다는 걸.',
     items: [
@@ -93697,6 +93705,8 @@ DS.startDraw = function (s, id, cb) {
   var pool = DS.wiStartPool ? DS.wiStartPool(w.cls).length : n, work = DS.wbWorkOf ? DS.wbWorkOf(w.id) : null;
   var from = work && work.work ? work.work : w.era ? w.era.rg + ' · ' + w.era.age : '';
   var ult = DS.SKILLS && DS.SKILLS['w_' + w.id] ? DS.SKILLS['w_' + w.id].name : '', trait = DS.wiTrait ? DS.wiTrait(w.id) : '';
+  // 5.42.0: 같은 작품의 위인이 몇인지, 몇이 모이면 인연이 맺어지는지 한 줄 (인연의 이름은 맺을 때까지 아껴 둔다)
+  var bond = work && work.ids && work.ids.length ? '<p class="sds sdbond">' + esc(work.work) + '의 위인 ' + work.ids.length + '명 · ' + (work.need || 3) + '명이 모이면 인연이 맺어진다</p>' : '';
   var lines = '', rays = '', sparks = '', k;
   for (k = 0; k < 18; k++) lines += '<i style="--i:' + k + '"></i>';
   for (k = 0; k < 12; k++) rays += '<i style="--i:' + k + '"></i>';
@@ -93710,7 +93720,7 @@ DS.startDraw = function (s, id, cb) {
     '<div class="sdwin" hidden><p class="sdwh">맹주가 정해졌다</p><div class="sdbig"><span class="sdrays" aria-hidden="true">' + rays + '</span>' + lookOf(w, 8) + '</div>' +
     '<small class="sdt">' + esc(w.t) + '</small><b class="sdn">' + esc(w.n) + '</b><q class="sdq">' + esc(w.q) + '</q>' +
     '<p class="sds">' + esc((cls.name || '') + (from ? ' · ' + from : '')) + '</p>' +
-    (ult ? '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>' : '') + (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') +
+    (ult ? '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>' : '') + (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
     '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';
   var o = U.overlay(html, 'modal sdrawov'), root = o.querySelector('.sdraw'), t0 = performance.now(), tm = 0, at = -1, shown = false, prev = '';
