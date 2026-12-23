@@ -1456,6 +1456,7 @@ P.dodge = function (u) {
 P.setOrder = function (id, o) {
   var u = this.byId[id]; if (!u || u.dead || u.side !== 'ally') return;
   if (u.evadeAim) delete u.evadeAim;
+  if (this.watch && this.watch.pick && this.watch.pick.id === id) this.watch.pick=null;      // 망루에서 새로 내린 명령이 다음 습격 예약보다 먼저다
   u.order = o;
   if (o && o.t === 'move') u.holdT = 0;
   if (u.busy > 0 && !u.casting) u.busy = Math.min(u.busy, o && o.t === 'move' ? 0.12 : (u.busy < 0.3 ? 0.05 : u.busy));   // 이동 명령은 무엇보다 먼저

@@ -10191,3 +10191,54 @@ html body #app#app#app .fc-line { color:#efe8de; margin-top:3px }
   html body #app#app#app .enhov .forge.fc-ready .enhnext { grid-column:1 }
   html body #app#app#app .enhov .forge.fc-ready .gear-grain { margin:0 }
 }
+
+/* 손바닥 시계. 원래 목표 줄 안에서 퇴각 자리를 비우고 세 갈래를 보여 준다. */
+@media (orientation:landscape) and (max-height:560px) {
+  html body #app#app #s-game #top:has(#watchFace) {
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1.3fr) minmax(198px,1.35fr);
+  }
+  html body #app#app #s-game #top #quest.has-watch {padding-inline:3px;clip-path:none;border-radius:6px}
+  html body #app#app #s-game #top #quest.has-watch b {width:44px;padding-inline:0;text-align:center}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:700px) {
+  html body #app#app #s-game #top:has(#watchFace) .tbar {
+    display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
+    grid-template-areas:"menu zn map" "menu coin map";gap:0 3px;
+  }
+  html body #app#app #s-game #top:has(#watchFace) #bMenu {grid-area:menu}
+  html body #app#app #s-game #top:has(#watchFace) #bMap {grid-area:map}
+  html body #app#app #s-game #top:has(#watchFace) .zn {grid-area:zn}
+  html body #app#app #s-game #top:has(#watchFace) .zn small {display:none}
+  html body #app#app #s-game #top:has(#watchFace) .zn b {font-size:12px}
+  html body #app#app #s-game #top:has(#watchFace) .cur {grid-area:coin;padding:0 2px;gap:1px;min-width:0;overflow:hidden}
+}
+html body #app#app #s-game #top #quest.has-watch > :not(b) { visibility:hidden }
+html body #app#app #s-game #top #watchFace {
+  position:absolute; display:grid; grid-template-columns: 32px repeat(3,minmax(0,1fr));
+  align-items:stretch; gap:3px; padding-block:2px; pointer-events:auto; z-index:3;
+  text-align:center; color:#faf2d8; font-size:12px; line-height:1.13;
+}
+html body #app#app #watchFace strong, html body #app#app #watchFace button {
+  display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px;
+  font:inherit; font-weight:700; letter-spacing:-.4px; white-space:nowrap; min-width:0;
+}
+html body #app#app #watchFace strong span { color:#ffd38e }
+html body #app#app #watchFace button {
+  padding:0; min-height:0; border:1px solid #488c94; color:#fff9df; touch-action:manipulation;
+  background:linear-gradient(#21434e,#10232e); border-radius:6px; box-shadow:inset 0 1px #cdf8fc1a;
+}
+html body #app#app #watchFace small { font-size:11px; color:#9ce8ed }
+html body #app#app #watchFace button[aria-pressed=true] {
+  border-color:#ffdd8d; background:linear-gradient(#6c4524,#3c2317); color:#fff6d9; box-shadow:inset 0 0 8px #e0a54050
+}
+html body #app#app #watchFace button[aria-pressed=true] small { color:#ffdb88 }
+html body #app#app #vban.watch-chime { inset:var(--watch-y) 0 auto; padding:0; justify-items:center }
+html body #app#app #vban.watch-chime .rib {
+  display:flex; align-items:center; justify-content:center; gap:8px; width:auto; max-width:96%; min-height:0;
+  padding:5px 12px; border:1px solid #a9834d; border-radius:6px; background:#0d2331ed;
+}
+html body #app#app #vban.watch-chime .rib b, html body #app#app #vban.watch-chime .rib small {
+  color:#ffda8f; font-size:13px; line-height:1.3; margin:0; padding:0; background:none; -webkit-text-fill-color:currentColor;
+  filter:none; letter-spacing:0; font-weight:700; word-break:keep-all;
+}
+html body #app#app #vban.watch-chime .rib small { color:#b4fbf0; animation:none }
