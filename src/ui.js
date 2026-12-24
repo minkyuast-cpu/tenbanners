@@ -1556,7 +1556,8 @@ DS.openGate = function (s, lock) {
     var trail = !lock && !s.gen && !s.pit && DS.storyTrail(sv, s.id);
     var clue = trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '전민동 회관' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
-      clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
+      clue += s.id===8 ? '<div class="dj-way"><b>빨간 배</b> <span class="dock-tow">↑ 다리에서 줄 당기기</span> · ↑ 여울에서 그물 끊기</div>' :
+        '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +

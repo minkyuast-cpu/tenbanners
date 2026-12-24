@@ -299,6 +299,7 @@ function letter(sv) {
   var pick = DS.chPick && DS.chPick(sv, 3);
   return pick === 'a' ? 'l' : pick === 'b' ? 'r' : '-';
 }
+DS.naruSignal = letter;      // 지도도 본편과 같은 순서로 옛 편지와 고개에서 한 선택을 읽는다.
 DS.storyFit = function (lines, sv) {
   sv = sv || (DS.G && DS.G.save);
   if (!Array.isArray(lines) || !sv || !sv.chars) return lines;
@@ -364,7 +365,7 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
     var d = Object.getOwnPropertyDescriptor(sc, k); if (!d || !d.configurable) return;
     var get = d.get ? d.get : function () { return d.value; }, set = d.get ? null : function (v) { d.value = v; };
     Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { var lines = DS.storyFit(get.call(sc));
-      if ((sc.id===4 || sc.id===14 || sc.id===28) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
+      if ((sc.id===4 || sc.id===8 || sc.id===9 || sc.id===14 || sc.id===28) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
       return (sc.id===17 || sc.id===18) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
   });
 });

@@ -125,7 +125,7 @@ var UNIQ = {
   },
   lance: {
     heron:   { n: '통행세 걷는 창', pow: 1.0, spd: 0.06, crit: 0.05, x: { eng: { toll: 0.25 } }, from: 'heron', lore: '다리를 막고 세를 걷던 말몰이꾼의 창. 곁을 지나가려면 세를 내야 한다. 미납 장부는 강물에 떠내려갔다.' },
-    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 한 머리가 물면 다른 머리도 꼭 문다.' },
+    twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '한쪽은 어제, 한쪽은 오늘을 기억하는 구렁이의 이빨이다. 한 머리가 물면 다른 머리도 꼭 문다.' },
     volko:   { n: '선장의 갈고리 작살', pow: 1.05, x: { skill: 'harpoon' }, from: 'volko', lore: '볼코가 아버지에게 물려받아 배마다 걸어 당기던 작살. 빚은 안 딸려 왔다.' },
     keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, x: { eng: { sunder: 0.06 } }, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 찍을수록 갑옷이 바위처럼 깨진다.' },
     dawn:    { n: '김철수의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '김철수가 문 안에서 이천 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
@@ -154,7 +154,7 @@ var UNIQ = {
     horn:    { n: '바위뿔 메이스', pow: 1.05, x: { eng: { gaugeSap: 6, knock: 0.2 } }, from: 'fb_windy', lore: '쿠르간은 냄새 나는 놈을 멀리 밀어냈다.' }
   },
   staff: {
-    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
+    pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '끝에 감나무 집 열쇠를 걸던 자국이 남았다. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
     orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { eng: { far: 0.05 } }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 멀리 있는 것일수록 정확히 잰다. 운세는 안 맞는다.' },
     apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '김철수가 나올 길을 이천 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
