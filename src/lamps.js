@@ -112,6 +112,14 @@ var scenes = {
     '13a':['깃대에 물이 찼어!', '마루 두 글자만 보송해.'],
     '13b':['이 노래, 어디서 들었더라?', '왕이 제 이름 부르던 가락이야.']
   },
+  15: {
+    '13a':['봄이가 쓴 글씨 좀 봐.', '어? 받침이 웃어!'],
+    '13b':['돌에서 밥 먹으래!', '대답해. 기다리겠다.']
+  },
+  16: {
+    '13a':['천에 토끼 귀가 하나야.', '한쪽은 봄이가 먹었대.'],
+    '13b':['돌에서 애가 노래해.', '끝을 길게 빼야 한대!']
+  },
   25: {
     '24a':['발판에 국새가 찍혔네?', '꼬마도 창문을 열 수 있겠어.'],
     '24b':['교대 종이 왜 자꾸 울려?', '열둘 다 쉬는 법을 모르네.']
@@ -221,7 +229,7 @@ DS.lampFrame = function (s,evs) {
   r.next = v.time+3; r.word = null;
 };
 // 불을 놓은 자리는 길을 막지 않는 바닥그림이다. 옛 선택은 매듭·팻말·기둥에도 남는다.
-function lantern(g,p,theme) {
+function lantern(g,p,theme,spring) {
   var x = p[0]*16+8, y = p[1]*16+9;
   g.save(); g.translate(x,y);
   function rect(x,y,w,h,c) { g.fillStyle=c; g.fillRect(x,y,w,h); }
@@ -234,6 +242,12 @@ function lantern(g,p,theme) {
     rect(-8,-5,9,5,ink);rect(-7,-4,7,3,cream);rect(-9,-4,2,3,ink);rect(-8,-3,3,1,cream);
   } else if (theme === '3b') {
     rect(-7,-3,6,8,ink);rect(-6,-2,4,6,oak);rect(-6,0,4,1,cream);rect(-5,-3,1,7,cream);
+  } else if (spring && theme === '13a') {
+    // 봄이가 그린 한 귀 토끼. 전투를 마친 빈 칸에만 남긴다.
+    rect(-10,-7,9,8,ink);rect(-9,-6,7,6,'#fff2cc');rect(-9,-11,3,5,ink);rect(-8,-10,1,5,cream);
+    rect(-7,-4,1,2,ink);rect(-4,-4,1,2,ink);rect(-6,-1,2,1,'#cd4834');
+  } else if (spring && theme === '13b') {
+    rect(-10,-4,10,5,ink);rect(-9,-3,8,3,teal);rect(-7,-7,4,1,cream);rect(-9,-10,8,1,cream);
   } else if (theme === '13a') {
     rect(-6,-8,5,12,ink);rect(-5,-7,3,10,teal);rect(-4,-6,1,3,ink);rect(-4,-1,1,3,ink);
   } else if (theme === '13b') {
@@ -253,7 +267,7 @@ V.drawGround = function (g) {
   if (!r || this!==G.view || G.sim!==s || G.ending || this.aim || this.dz) return;
   for (var i=0;i<r.posts.length;i++) {
     var p=r.posts[i];
-    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme);
+    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme,!r.gen && r.id===16);
   }
   var u = s.byId[G.sel];
   if (!u || u.dead || s.combat || G.hold || G.aim || s.result) return;

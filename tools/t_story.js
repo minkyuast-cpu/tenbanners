@@ -310,11 +310,11 @@ module.exports = async function (page, shot, L) {
   await sleep(1200); await L.skipStory(page, 4); await ev(() => DS.ui.closeAll());
   await ev(() => { var sim = DS.G.sim, b = sim.units.filter(function (u) { return u.role === 'boss'; })[0]; DS.G.view.focus = b.id; sim.rouse(b); });
   let cine = null; for (let i = 0; i < 24 && !cine; i++) { await sleep(150); cine = await ev(() => { var el = document.querySelector('.cine.ck-boss'); return el ? { t: el.textContent } : null; }); }
-  A(cine && /잠 못 드는 왕/.test(cine.t) && /사과를 깎는 왕/.test(cine.t) && /왕관이라도 써/.test(cine.t), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
+  A(cine && /잠 못 드는 왕/.test(cine.t) && /이름 두 글자를 지킨 왕/.test(cine.t) && /내 팔을 놔라! 저 아이가 먼저다!/.test(cine.t), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
   await sleep(700); await shot('boss_cine');
   for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine')); i++) await sleep(200);
   c = await ev(() => ({ b: document.querySelector('#boss b') ? document.querySelector('#boss b').textContent : '', em: document.querySelector('#boss em') ? document.querySelector('#boss em').textContent : '' }));
-  A(/잠 못 드는 왕/.test(c.b) && /사과/.test(c.em), 'boss bar: ' + c.b + ' — ' + c.em);
+  A(/잠 못 드는 왕/.test(c.b) && /이름 두 글자/.test(c.em), 'boss bar: ' + c.b + ' — ' + c.em);
   await shot('boss_bar');
   await ev(() => { DS.G.quiet = true; try { DS.ui.closeAll(); } catch (e) {} });
 
@@ -353,7 +353,7 @@ module.exports = async function (page, shot, L) {
   const N = ch.out.none, Ca = ch.out.a, Cb = ch.out.b;
   A(ch.bad.length === 0, 'choice branches resolve cleanly (none · all a · all b): 21 · 29 · 32 · ending · 「문 앞의 불」 · aftermath · next-gen 29, and the 12 mission lines');
   A(has(N.o30, /「나루\. 마루\. 돌쇠/) && has(Ca.o30, /「나루\. 마루\. 돌쇠/) && !has(Cb.o30, /마루\. 돌쇠/) && has(Cb.o30, /「나루\. 돌쇠\./) && has(Cb.o30, /흥얼거렸다\. 「마루\. 마루\.」/) && has(Cb.o30, /임금님은 꼭 자기 차례에 노래/),
-    '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it from the grave: ' + Cb.o30.filter(t => /마루|임금님/.test(t)).join(' / '));
+    '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it by the window: ' + Cb.o30.filter(t => /마루|임금님/.test(t)).join(' / '));
   A(has(N.c16, /지나가는 사람을 지키랬지/) && has(Ca.c16, /지나가는 사람을 지키랬지/) && has(Cb.c16, /짐은 다 내렸다/) && !has(N.c16, /막내|당번/) && has(Ca.c16, /^막내 대공: /) && has(Cb.c16, /^이번 달 당번 대공: /),
     '3 · 24: 「문 앞의 불」 — who shows up and what they say changes (a: ' + Ca.c16.filter(t => /바르간|막내/.test(t)).join(' / ') + ' · b: ' + Cb.c16.filter(t => /바르간|당번/.test(t)).join(' / ') + ')');
   A(has(N.i21, /바르간의 지도에/) && has(Ca.i21, /바르간의 지도에/) && has(Cb.i21, /바르간이 바지를 걷었다/) && !has(Cb.i21, /바르간의 지도에/) && !has(N.o29, /고갯마루 손님|장작|흥얼/) && has(Ca.o29, /고갯마루 손님/) && has(Cb.o29, /장작도, 솥도/) && has(Cb.o29, /흥얼거림/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),

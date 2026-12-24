@@ -83,3 +83,14 @@ for(const id of [3,13,24]){
   for(let i=0;i<6;i++) A.equal(new Set(paths.map(p=>p[i])).size,i<2?1:3,id+' #'+i);
 }
 console.log('PASS',paths,'paths',near,'already in range, 9 interruptions, 3 choice pairs');
+for(const choice of ['a','b']){
+  const sv=D.newSave('해솔','arc'); D.chSet(sv,13,choice,D.scn(13));
+  for(const id of [15,16]){
+    const {sim,u}=start(sv,id),r=sim.lamps;
+    const line=D.lampSay(r,u,false)+' '+D.lampSay(r,u,true);
+    A.match(line,choice==='a'?(id===15?/봄이.*받침/:/토끼 귀.*봄이/):(id===15?/밥 먹으래.*대답/:/노래.*길게/));
+    r.gen=true;
+    A.doesNotMatch(D.lampSay(r,u,false)+D.lampSay(r,u,true),/봄이|토끼|밥 먹으래|노래/);
+  }
+}
+console.log('PASS 15~16화의 첫 불과 대답, 다음 세대 분리');

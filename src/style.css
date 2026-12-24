@@ -11134,3 +11134,21 @@ html body #app#app #toast.frtip {z-index:98}
 @keyframes lakeReach { from{transform:translate(66px,65px)} }
 @keyframes lakeRoll { from{transform:translateX(-119px)} }
 @keyframes lakeLight { 0%,28%{opacity:.5} 22%,100%{opacity:1} }
+
+/* 왕릉에서 맨 끝 칸까지. 앞줄로 돌아왔을 때도 같은 위치에서 끝난다. */
+@keyframes maruLift {from {transform:translateY(38px)}}
+@keyframes maruDrop {from {transform:translateY(-57px)}}
+@keyframes maruLid {35% {transform:translateY(-15px) rotate(-1deg)}}
+@keyframes maruLook {from {transform:translateX(-15px)}}
+@keyframes maruInk {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@keyframes maruSing {from {opacity:.4} 50% {transform:translateY(-12px)}}
+@keyframes maruFly {from {transform:translate(-110px,25px)}}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.calm) .drama:not(.dr-still) .maru-lift{animation:maruLift .67s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .maru-drop{animation:maruDrop .58s ease-in both}
+  html:not(.calm) .drama:not(.dr-still) .maru-lid{animation:maruLid .65s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .maru-look{animation:maruLook .38s .28s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .maru-ink{transform-box:fill-box;animation:maruInk .72s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .maru-sing{animation:maruSing .5s ease-in-out 2}
+  html:not(.calm) .drama:not(.dr-still) .maru-fly{animation:maruFly .56s ease-out both}
+}

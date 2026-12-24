@@ -20,8 +20,8 @@ for(const a of ['a','b','']) for(const b of ['a','b','']) for(const k of ['a','b
   A.deepEqual(props(after(10)),['lakeCast','lakeEcho','lakeStairs']);
   A.deepEqual(props(after(11)),['lakeProof','lakeOne']);
   A.deepEqual(props(after(12)),['lakeThree']);
-  A.deepEqual(props(after(13)),['lakeBroken']);
-  A.match(text(after(12)),/두 아이를 데리고 달못 계단.*누나 손 안 잡아도/);
+  A.deepEqual(props(after(13)),['maruCatch','maruCatch','lakeBroken','maruBench','maruBench']);
+  A.match(text(after(12)),/두 아이를 데리고 달못 계단.*돌 반쪽 돌려줄게.*누나 손 안 잡아도/);
   A.match(text(D.scn(13).intro),/셋 다 올라왔어.*스물다섯/);
   A.match(text(after(14)),/나란히 걸어오래.*누나의 손가락을 단단히 잡았다/);
   A.ok(props(D.LORE.ending).includes('tiedPair'));

@@ -277,6 +277,8 @@ function role(w,id,after) {
   if(w==='금실')return '성심기사단장 · 보리 엄마';
   if(w.indexOf('오르벨')!==-1)return '탑을 받친 보리 아빠';
   if(w==='윤슬')return id<2?'전민동 방송실':'해준의 누나';
+  if(w==='봄이')return id>=16&&after?'하겐의 딸':'왕에게 사과를 준 아이';
+  if(w.indexOf('하겐')!==-1)return after?'봄이 아빠':'갑천의 사냥꾼';
   if(w==='해준')return '윤슬의 동생';
   if(w==='옥분')return '윤슬과 해준의 엄마';
   if(w==='나루')return id>=20?'벨마르의 동생':'문 안에서 온 아이';
