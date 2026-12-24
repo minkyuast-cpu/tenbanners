@@ -262,6 +262,7 @@ DS.fixSave = function (s) {
     if (!s[g] || typeof s[g] !== 'object' || Array.isArray(s[g])) s[g] = def[g];
     for (var q in def[g]) if (s[g][q] === undefined) s[g][q] = def[g][q];
   });
+  if (s.founder !== undefined && (typeof s.founder !== 'string' || !s.founder || Array.from(s.founder).length > 8)) delete s.founder;      // 서막에서 적은, 문을 닫은 맹주의 이름 (prologue.js): 없어도 되고, 글이 아니면 버린다
   for (k in s.items) s.items[k] = Math.max(0, Math.min(9999, Math.round(+s.items[k] || 0)));      // 소모품 수는 0 이상의 정수 (글자가 섞이면 더할 때 이어 붙는다)
   var gone = 0;      // r15: 없어진 소모품(폭탄·부적·두루마리 …)은 상점값만큼 골드로. 한 번 알린다 (game.js startGame 의 토스트)
   for (k in DS.GONE_ITEMS || {}) if (own(s.items, k)) { gone += (s.items[k] || 0) * DS.GONE_ITEMS[k].price; delete s.items[k]; }
