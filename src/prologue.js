@@ -477,6 +477,8 @@ function Battle(short, heroTag) {
   k.mhp = k.hp = k.mhp * 20; k.mp = k.mmp = 9999; k.skills = [];
   this.kim = sim.add(k); if (this.kim) this.kim.holdT = 1e9;
   sim.leader = this.anc.inf ? this.anc.inf.id : null; sim.heroId = this.kim ? this.kim.id : null; sim.combat = true;
+  var kill0 = sim.kill;      // 열 선대와 맹주는 이 싸움에서 쓰러지지 않는다: 틱 사이에 한꺼번에 맞아도 엔진이 쓰러뜨리지 못하게 막는다 (5.58.0)
+  sim.kill = function (v) { if (v && (v.pro === 'anc' || v.pro === 'kim')) { v.hp = Math.max(1, Math.round(v.mhp * 0.14)); return; } return kill0.apply(this, arguments); };
   for (var i = 0; i < Math.round(this.want * 0.7); i++) this.spawn(i % 3 === 0 ? P.top + 7 + (i % 4) : null);
   if (P.rear && typeof document !== 'undefined') { try { this.rearL = rearBuild(this.rear); } catch (x) { this.rearL = null; } }
 }
