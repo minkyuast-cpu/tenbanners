@@ -259,6 +259,7 @@ function pose(r,t) {
     x:mix(f.fx,n.fx,p),y:mix(f.fy,n.fy,p)};
 }
 function type(g,text,x,y,sz,color,width,align) {
+  if(DS.founderText)text=DS.founderText(String(text));
   g.font='700 '+sz+'px "TB Body B", sans-serif'; g.textAlign=align||'center'; g.textBaseline='middle';
   g.fillStyle=color; g.fillText(text,x,y,width);
 }

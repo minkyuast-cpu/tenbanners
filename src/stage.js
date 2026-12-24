@@ -238,7 +238,7 @@ DS.stageEnding = function (lines, cb) {
   requestAnimationFrame(function () { keep.classList.add('on'); });      // 600ms 에 걸쳐 검게 가라앉는다
   setTimeout(go, 640);
 };
-function mundong() { try { var l = DS.say('dawn', ''); return String(l.w || '김철수').replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) { return '김철수'; } }
+function mundong() { var n = '김철수'; try { var l = DS.say('dawn', ''); n = String(l.w || n).replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) {} return DS.founderText ? DS.founderText(n, G.save) : n; }
 
 // ───────── ④ 성당의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
 // DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 성당 앞마당이 어둑하게 비친다.

@@ -296,8 +296,10 @@ DS.dramaStage = function(lines,who,opt) {
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
       if(question)question.hidden=!!night;
-      var speaker=o.querySelector('.who'), bio=original && !night && k==='talk' && role(speaker.textContent,id,shot.after);
-      if(bio)speaker.dataset.role=bio;else delete speaker.dataset.role;
+      // 누구인지는 줄의 원래 화자 이름으로 가린다. 화면에 뜨는 이름은 founder.js 가 바꿨을 수 있다.
+      var speaker=o.querySelector('.who'), said=l && typeof l==='object' && l.w ? DS.storyText(l).w0 : speaker.textContent;
+      var bio=original && !night && k==='talk' && role(said,id,shot.after);
+      if(bio)speaker.dataset.role=DS.founderText ? DS.founderText(bio,G.save) : bio;else delete speaker.dataset.role;
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
