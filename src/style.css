@@ -9961,6 +9961,15 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw .sds { margin: 1px 0 0; font-size: 12px; color: #dccfb4; animation: sdUp .45s ease-out .62s both; }
 .sdraw .sds.sdu { color: #ffd98a; }
 .sdraw .sds.sdtr { color: #c8e8c0; }
+/* 5.45.0: 필살기 줄은 단추다. 누르면 기술 구경이 그 위에 열린다 */
+.sdraw .sdpeek { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 3px 0 2px; padding: 4px 8px 4px 14px; border: 1px solid rgba(255, 217, 138, .55); border-radius: 999px; background: rgba(255, 217, 138, .1); color: #ffd98a; font: inherit; font-size: 12px; cursor: pointer; max-width: 100%; }
+.sdraw .sdpeek span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sdraw .sdpeek b { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #ffd98a; color: #2a1c08; font-size: 11px; font-weight: 700; }
+.sdraw .sdpeek b::before { content: ""; border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent #2a1c08; }
+.sdraw .sdpeek:not(.seen) b { animation: sdPeek 1.6s ease-in-out 1.6s 3; }
+.sdraw .sdpeek:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sdraw.calm .sdpeek b { animation: none; }
+@keyframes sdPeek { 0%, 100% { transform: none; box-shadow: none; } 50% { transform: scale(1.08); box-shadow: 0 0 12px rgba(255, 217, 138, .8); } }
 .sdraw .sds.sdbond { color: #ffc4b4; animation-delay: .74s; }
 .sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
 @keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }

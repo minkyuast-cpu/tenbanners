@@ -41,6 +41,17 @@ module.exports = async (page, shot) => {
   const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', t: el ? el.innerText : '' }; });
   A(bd.work ? bd.t === bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다' && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
   await shot('start_won');
+  // 5.45.0: 필살기 줄은 단추다. 누르면 기술 구경이 장면 위에 열리고, 닫으면 장면으로 돌아온다
+  const pk0 = await ev(() => { const b = document.querySelector('.sdraw [data-sdpeek]'), r = b.getBoundingClientRect(); return { t: b.innerText.replace(/\s+/g, ' '), h: r.height, fit: r.left >= 0 && r.right <= innerWidth, bgm: DS.Audio && DS.Audio.now ? DS.Audio.now() : '' }; });
+  A(pk0.t === '필살기 「' + c.ult + '」 미리 보기' && pk0.h >= 36 && pk0.fit, 'the ultimate line is a button: 「' + pk0.t + '」 (' + Math.round(pk0.h) + 'px tall)');
+  await page.click('.sdraw [data-sdpeek]'); await sleep(1200);
+  const pk1 = await ev(() => { const h = document.querySelector('.ov.skill-hall'), s = document.querySelector('.ov.sdrawov'), box = h && h.querySelector('.skill-room'); return h ? { skill: box.dataset.skill, name: box.innerText.replace(/\s+/g, ' ').slice(0, 400), cv: !!box.querySelector('canvas.sr-cv'), zh: +getComputedStyle(h).zIndex, zs: +getComputedStyle(s).zIndex, scene: !!s && s.isConnected, bgm: DS.Audio && DS.Audio.now ? DS.Audio.now() : '', won: !!document.querySelector('.sdraw.won') } : null; });
+  A(pk1 && pk1.skill === 'w_lubu' && pk1.name.indexOf('여포') >= 0 && pk1.name.indexOf(c.ult) >= 0 && pk1.cv && pk1.zh > pk1.zs && pk1.scene && pk1.won, 'a tap opens that hero and that ultimate on top of the scene (' + (pk1 && pk1.skill) + ')');
+  A(pk1.bgm === pk0.bgm, 'the music keeps playing (' + pk1.bgm + ')');
+  await shot('start_peek');
+  await page.click('.ov.skill-hall [data-sr="close"]'); await sleep(500);
+  const pk2 = await ev(() => ({ hall: !!document.querySelector('.ov.skill-hall'), scene: !!document.querySelector('.sdraw.won'), go: !!document.querySelector('.sdraw [data-sdgo]'), seen: document.querySelector('.sdraw [data-sdpeek]').classList.contains('seen'), lord: DS.G.save.chars[DS.G.save.hero].ps.wi }));
+  A(!pk2.hall && pk2.scene && pk2.go && pk2.seen && pk2.lord === 'lubu', 'closing it comes back to the scene, and the lord is the same');
   // ④ 맹주는 그 위인이다 (이름 · 성별 · 필살기 · 도감 · 능력 배율)
   c = await ev(() => { const s = DS.G.save, h = s.chars[s.hero], ps = h.ps, w = DS.WI.lubu, L = DS.wiLive(s, 'lubu'); return { name: s.name, cn: DS.charName(h, s), wi: ps.wi, g: ps.g, ul: ps.ul, nk: ps.nk === w.t, sx: h.sx === (w.look && w.look.sx === 'f' ? 'f' : 'm'), lord: !!(L && L.lord), dex: DS.wiDex(s).filter(r => r.st === 'live').map(r => r.w.id).join(), k: DS.wiRawK(ps), hist: s.wi.h.map(e => e.id + ':' + e.k).join(), tk: s.tickets, mercs: s.mercs.length }; });
   A(c.name === '여포' && c.cn === '여포' && c.wi === 'lubu' && c.g === 5 && c.ul === 'w_lubu' && c.nk && c.sx && c.lord && c.dex === 'lubu' && c.hist === 'lubu:new' && c.mercs === 0, 'the lord is 여포: name, look, ultimate and the dex all follow ' + JSON.stringify(c));
