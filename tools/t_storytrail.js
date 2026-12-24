@@ -21,15 +21,15 @@ module.exports=async (p,shot,L)=>{
     const root=document.querySelector('.jr-book'), wrap=root.querySelector('.sb');
     return [root.querySelector('.trail-now')?.textContent,Array.from(root.querySelectorAll('.trail-found'),e=>e.textContent),wrap.scrollWidth<=wrap.clientWidth+1];
   });
-  A(book[0]?.includes('해준')&&book[0].includes('마지막 배에 탄 사람')&&book[1].length===3&&book[1][2].includes('밧줄')&&!book[1].join('').includes('나루')&&book[2],'깬 세 화의 단서만 나옴');
+  A(book[0]?.includes('해준')&&book[0].includes('배를 몬 헤론')&&book[1].length===3&&book[1][2].includes('밧줄')&&!book[1].join('').includes('나루')&&book[2],'깬 세 화의 단서만 나옴');
   const retell=await ev(()=>{
     const s=JSON.parse(JSON.stringify(DS.G.save));s.cleared={};s.founder='다온';
     return DS.SCENARIOS.map((sc,i)=>{s.cleared[i+1]=1;return DS.storySoFar(s);});
   });
-  const keys={1:'한빛탑',10:'옛 전민동',11:'내 목소리',17:'나루',18:'다온',20:'큰물',21:'대답',22:'기사단',25:'물컵',28:'해준',29:'성심당',30:'어린 해준',31:'다온',32:'내일'};
+  const keys={1:'한빛탑',10:'달못',11:'기사단',17:'벨마르',18:'다온',20:'기차',21:'화덕지기',22:'기사단',25:'의원',28:'해준',29:'금실',30:'수문',31:'다온',32:'저녁'};
   A(Object.entries(keys).every(([n,key])=>retell[n-1].includes(key)) &&
-    retell.slice(0,21).every(s=>!s.includes('기사단')) &&
-    retell.slice(0,21).every(s=>!s.includes('성심당')) && retell.slice(0,28).every(s=>!s.includes('봉인을 풀려')),'현재 화에 맞는 마중과 방송, 첫 맹주 이름, 밝혀지지 않은 음모는 숨긴다');
+    retell.slice(0,1).every(s=>!s.includes('기사단')) &&
+    retell.slice(0,6).every(s=>!s.includes('성심당')) && retell.slice(0,26).every(s=>!s.includes('왕이 보낸 부하')),'현재 화에 맞는 마중과 방송, 첫 맹주 이름, 밝혀지지 않은 음모는 숨긴다');
   await draw('recap');
   await tap('.jr-book [data-recall="1"]');
   const speaker=await ev(()=>{
@@ -39,7 +39,7 @@ module.exports=async (p,shot,L)=>{
       o.click();
     }
   });
-  A(speaker && speaker[0]==='전민동 방송실' && speaker[1].includes('일곱 살'),'윤슬이 거짓 방송을 한 이유를 1화에 알 수 있다');
+  A(speaker && speaker[0]==='전민동 방송실' && speaker[1].includes('일곱 살'),'28번을 보고 윤슬이 동생을 알아본 이유를 1화에 알 수 있다');
   await draw('reason');await tap('.drama .back');
   A(await ev(()=>!document.querySelector('.drama .who').dataset.role),'되짚을 때 앞 화자의 관계가 지워짐');
   await tap('.drama .skip');A(saved===await keep(),'다시 보기에 재화와 진행이 그대로');
@@ -58,7 +58,7 @@ module.exports=async (p,shot,L)=>{
     return {text:q.textContent,first:o.querySelector('.line').textContent,
       safe:b.left>=0&&b.right<=innerWidth&&b.right<=skip.left+1&&(b.bottom<r.top||b.right<r.left)};
   });
-  A(check.text.includes('해준')&&check.first.includes('팻말')&&check.safe,'다리의 목적과 배경이 보인다 '+JSON.stringify(check));
+  A(check.text.includes('해준')&&check.first.includes('화살표')&&check.safe,'다리의 목적과 배경이 보인다 '+JSON.stringify(check));
   await draw('bridge');await tap('.drama .skip');await wait(600);
   await ev(()=>{DS.G.pause=true;});await L.closeAll(p);await wait(500);
   const boxes=()=>ev(()=>Array.from(document.querySelectorAll('#chips .chip'),c=>{

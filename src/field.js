@@ -64,20 +64,20 @@ DS.FIELD_BOSS = {
             say: '(썰물 소리에 섞여 비늘이 긁힌다.)', last: '(검은 비늘이 물로 미끄러져 돌아간다.)' },
   isle:   { name: '섬지기 이끼바위', title: '예약 손님만 받는 섬지기',   like: 'golem',      k: 1.1, mul: { hp: 3.0, atk: 1.3, def: 1.0, res: 1.3 }, sprite: 'b_brute',   pal: 'jade',     skills: ['b_quake', 'b_boulder', 'e_smash'],
             say: '섬은… 예약 손님만 받는다.', last: '섬을… 부탁한다. 인수인계는… 이게 다다.' },
-  desert: { name: '모래귀 붉은집게', title: '붉은 모래 밑에 세 든 것',   like: 'scorpion',   k: 1.25, sprite: 'b_beast',   pal: 'manti',    skills: ['b_spikes', 'b_charge', 'b_pounce'],
-            say: '(발밑의 모래가 들썩인다.)', last: '(집게를 모래에 박은 채 굳는다.)' },
-  mire:   { name: '검은물',           title: '수렁 분실물 보관 담당',         like: 'ghost',      k: 1.1, mul: { hp: 3.0, atk: 1.3, def: 1.2, res: 1.1 }, sprite: 'b_brute',   pal: 'specter',  skills: ['b_dark', 'b_scythe', 'e_drain'],
+  desert: { name: '모래귀 붉은집게', title: '미호동 모래톱의 무단 입주자',   like: 'scorpion',   k: 1.25, sprite: 'b_beast',   pal: 'manti',    skills: ['b_spikes', 'b_charge', 'b_pounce'],
+            say: '(마른샘에서 만두 찜통만 한 집게가 솟는다.)', last: '(집게를 모래에 박은 채 굳는다.)' },
+  mire:   { name: '검은물',           title: '물속 근린공원 분실물 담당',         like: 'ghost',      k: 1.1, mul: { hp: 3.0, atk: 1.3, def: 1.2, res: 1.1 }, sprite: 'b_brute',   pal: 'specter',  skills: ['b_dark', 'b_scythe', 'e_drain'],
             say: '여기 빠진 것은 다 내 것이다. 분실물은 안 돌려준다.', last: '물이… 맑아지는구나.' },
-  spire:  { name: '잿날개 사냥꾼',   title: '첨탑이 뽑은 이달의 사냥꾼',       like: 'demon',      k: 1.1, sprite: 'b_demon',   pal: 'mephisto', skills: ['b_cross', 'b_dark', 'e_smash'],
-            say: '첨탑이 오늘의 사냥감을 골랐다. 축하한다.', last: '사냥은… 다음 놈이… 잇는다…' },
-  ash:    { name: '숯불 군주 바하르', title: '잿빛 변경의 마지막 불씨지기',      like: 'salamander', k: 1.3, sprite: 'b_lord',    pal: 'lava',     skills: ['b_erupt', 'b_quake', 'b_breath'],
+  spire:  { name: '잿날개 사냥꾼',   title: '시계탑이 뽑은 이달의 사냥꾼',       like: 'demon',      k: 1.1, sprite: 'b_demon',   pal: 'mephisto', skills: ['b_cross', 'b_dark', 'e_smash'],
+            say: '소제동행 막차다. 손님은 네놈 하나다.', last: '사냥은… 다음 놈이… 잇는다…' },
+  ash:    { name: '숯불 군주 바하르', title: '원동 불가마의 마지막 불씨지기',      like: 'salamander', k: 1.3, sprite: 'b_lord',    pal: 'lava',     skills: ['b_erupt', 'b_quake', 'b_breath'],
             say: '재 위에 발자국을 남긴 자, 누구냐.', last: '불씨는… 남는다.' },
-  end:    { name: '재날개',           title: '정년이 지나도 맴도는 늙은 용', like: 'demon',      k: 1.6, sprite: 'b_dragon',  pal: 'plague',   skills: ['b_meteor', 'b_breath', 'b_dark'],
+  end:    { name: '재날개',           title: '보문산에 재를 뿌리는 늙은 용', like: 'demon',      k: 1.6, sprite: 'b_dragon',  pal: 'plague',   skills: ['b_meteor', 'b_breath', 'b_dark'],
             say: '(날갯짓 한 번에 재가 하늘을 덮는다.)', last: '(마지막 숨이 재가 되어 흩어진다.)' },
-  beyond:   { name: '흰갈기',         title: '지도 밖 첫 칸을 지키는 눈보라', like: 'iceGolem',   k: 2.2, mul: { hp: 3.2, atk: 1.35, def: 1.1, res: 1.3 }, sprite: 'b_beast', pal: 'specter', skills: ['b_frost', 'b_pounce', 'b_howl'],
-            say: '(눈 속에서 흰 갈기가 일어선다. 발자국은 여기서 끊긴다.)', last: '(눈보라가 멎는다. 발자국이 한 줄 더 이어진다.)' },
-  starfall: { name: '별 먹는 것',     title: '떨어진 별을 주워 삼키는 것',   like: 'demon',      k: 2.8, sprite: 'b_dragon', pal: 'mephisto', skills: ['b_meteor', 'b_dark', 'b_cross'],
-            say: '(하늘에서 별 하나가 사라진다. 목 넘기는 소리가 들린다.)', last: '(삼킨 별들이 하나씩 도로 떠오른다.)' }
+  beyond:   { name: '흰갈기',         title: '식장산 송신탑의 파수꾼', like: 'iceGolem',   k: 2.2, mul: { hp: 3.2, atk: 1.35, def: 1.1, res: 1.3 }, sprite: 'b_beast', pal: 'specter', skills: ['b_frost', 'b_pounce', 'b_howl'],
+            say: '(송신탑에 빨간 불이 켜질 때마다 흰갈기가 한 발씩 다가온다.)', last: '(눈보라가 멎자 능선 너머로 하얀 천문대가 보인다.)' },
+  starfall: { name: '별 먹는 것',     title: '신성동 밤하늘의 포식자',   like: 'demon',      k: 2.8, sprite: 'b_dragon', pal: 'mephisto', skills: ['b_meteor', 'b_dark', 'b_cross'],
+            say: '(망원경을 들여다보니 별이 한 알씩 사라진다. 바로 등 뒤에서 꿀꺽.)', last: '(삼켰던 별이 전민동 회관 지붕 위로 한 알씩 떠오른다.)' }
 };
 // 외침 (전투 대사 설정을 따른다). 2.4.1: 2.4 의 말투로 — 급한 자리라 짧게, 물러날 때의 말은 진지하게
 DS.FIELD_SAY = {

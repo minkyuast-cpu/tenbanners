@@ -77,7 +77,7 @@ module.exports=async(p,shot,L)=>{
     console.log('자동 전투',id,run);A.equal(run[0],'win');
     await p.waitForSelector('.ov.drama:not(.ghost)',{timeout:20000});
     A.equal(await ev(n=>!!DS.G.save.cleared[n],id),true);
-    await wait(600);await seek(id===30?'엄마 혼나도':'밀가루 두 포대','outro'+id);
+    await wait(600);await seek(id===30?'가짜 종이에요':'밀가루 두 포대','outro'+id);
     await L.closeAll(p);
   }
   // 전투 뒤 가주 승계 등 대기 중인 연출과 분리해, 완주한 저장의 다시 보기를 연다.

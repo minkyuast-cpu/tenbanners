@@ -279,8 +279,8 @@ DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
   var recap = DS.storySoFar(s);
-  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 전민동', '6분의 끝'];
-  rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
+  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['저녁을 부탁한 사람', '물속 대전으로', '스물여덟 번째 아이'];
+  rows += '<button class="jr-end dr-run" data-run-drama>저녁 먹고 가세요 · 첫 장면부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
     var start = i * 10 + 1, end = i === acts.length - 1 ? DS.SCENARIOS.length : start + 9;
     var part = done.filter(function (sc) { return sc.id >= start && sc.id <= end; });

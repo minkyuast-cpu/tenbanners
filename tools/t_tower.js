@@ -1,4 +1,4 @@
-// 28번 손님. 앞 줄, 두 가지 위임, 선택 기록 없는 저장, 마지막 방송.
+// 28번 손님. 앞 줄, 두 가지 위임, 선택 기록 없는 저장, 회관의 저녁.
 'use strict';
 const A=require('node:assert/strict');
 module.exports=async(p,shot,L)=>{
@@ -44,6 +44,9 @@ module.exports=async(p,shot,L)=>{
   A.match(await p.locator('.drama .line').last().textContent(),/당기시오/);
   await read(1,true,'ticket',/28번/);
   await read(4,true,'ticket',/해준/,'boat');
+  await read(9,false,'lostShoe',/운동화 한 짝/);
+  await read(32,true,'tiedPair',/새 운동화/,'newPair');
+  await read(33,false,'tiedPair',/누나의 운동화/,'sister');
   await read(15,false,'lock',/한빛탑/,'tower');
   const vig=await read(18,true,'vigil',/전민동 회관/);
   A.equal(vig.lamps,1);
@@ -76,9 +79,9 @@ module.exports=async(p,shot,L)=>{
     const d=await read(32,true,solo?'palm':'lastLight',/일곱 살/,'found'+k);
     await read(32,true,'freed',/종이배/,'freed'+k);
     const e=await read(33,false,solo?'steps':'mail',solo?/발판/:/열두 장/,'letter'+k);
-    A.deepEqual([a.n,b.n,c.n,d.n,e.n],[12,15,17,26,53]);
+    A.deepEqual([a.n,b.n,c.n,d.n,e.n],[12,10,19,24,47]);
     A.equal(await snapshot(),before);
   }
   await ev(x=>{DS.ui.closeAll();DS.G.save=JSON.parse(x);DS.chUi=false;},start);
-  await read(32,true,'ticket',/28번 표 속/,'old');
+  await read(32,true,'ticket',/28번 표 속 이름/,'old');
 };

@@ -8,13 +8,13 @@ module.exports = async function(page, shot, L) {
     const s=DS.G.save;
     return JSON.stringify([s.chs,s.gold,s.tickets,s.wtk,s.gear,s.cleared,s.party,s.ferry]);
   });
-  const light = [/부엌 창에 불/,/열한 번이나요/,/부엌 창문, 이제 불/];
+  const light = [/부엌 창에 불/,/열한 번이나요/,/부엌 창문 보여/];
   const whistle = [/휘파람 두 번/,/볼을 살짝 눌러/,/이번엔 끝까지 돼요/];
   const only=(lines,yes,no)=>lines.every((a,i)=>yes[i].test(a.join(' ')) && !no[i].test(a.join(' ')));
   await L.newGame(page,{name:'한가람',cls:'cav'}); await L.closeAll(page);
   const original=await ev(()=>JSON.stringify(DS.G.save)), neutral=await scenes();
   A(neutral[0].join(' ').includes('필요한 만큼') && neutral[1].join(' ').includes('마중 나오는 사람') &&
-    !/부엌 창문, 이제 불|이번엔 끝까지 돼요/.test(neutral[2].join(' ')),'선택이 없는 옛 판은 원래 대화');
+    !/부엌 창문 보여|이번엔 끝까지 돼요/.test(neutral[2].join(' ')),'선택이 없는 옛 판은 원래 대화');
   await tap('#bMap'); await shot('map');
   A(await page.locator('.msl').count()>0 && !await page.locator('[data-ferry]').count(),'지도에서 바로 시나리오를 고른다');
   await tap('.menu:not(.ghost) .findgo');

@@ -137,7 +137,7 @@ module.exports = async function (page, shot, L) {
         }
         return {fallback,fail:o.querySelector('.line')?.textContent,first:g.save.cleared[32]};
       },start);
-      console.log('점호',reply);A.equal(reply.art,'herb');A.ok(reply.w&&reply.t);A.match(reply.fallback,/개 한 마리/);
+      console.log('점호',reply);A.equal(reply.art,'herb');A.ok(reply.w&&reply.t);A.match(reply.fallback,/아이 스물일곱/);
       await wait(530);await shot('reply');
     }
   }

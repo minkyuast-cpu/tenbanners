@@ -13,9 +13,11 @@ for(let id=1;id<=32;id++){
   A.ok(page.found.length>=14 && page.found.length<=62 && page.found!==page.before,id);
   A.ok(D.storySoFar(s));
   for(const line of [D.storySoFar(s),page.before,page.ask,page.found]) A.doesNotMatch(line,/undefined|\{|위력|대장|—|–/);
-  if(id<=4)A.match(D.storySoFar(s),/맹주.*북쪽 문이 6분간.*윤슬.*동생.*해준/);
+  if(id<=4)A.match(D.storySoFar(s),/맹주.*북쪽 문.*윤슬.*동생.*해준/);
   if(id<4)A.doesNotMatch(D.storySoFar(s),/나루|옥분|목소리를 파는/);
-  if(id<15)A.doesNotMatch(D.storySoFar(s),/맞바꾸|새 전민동/);
+  A.doesNotMatch(D.storySoFar(s),/맞바꾸|새 전민동|부고|6분간|장례 방송/);
+  if(id<7)A.doesNotMatch(D.storySoFar(s),/성심당/);
+  if(id<27)A.doesNotMatch(D.storySoFar(s),/왕이 보낸 부하/);
   ask.add(page.ask);found.add(page.found);
 }
 A.equal(ask.size,32);A.equal(found.size,32);

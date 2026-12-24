@@ -2,7 +2,7 @@
 //   H=844 OUT=qa_out/polish261 node tools/shot.js tools/t_polish261.js
 //   ① 「맹주」 한 낱말: 타이틀 · 새로 시작 · 맹주 인물 정보 · 인물 탭 · 가문 창 · 맹주 넘기기 · 도움말에 「대장」이 없다 (대장간 · 대장장이 · 이야기 속 김철수를 부르는 말은 그대로) · 옛 저장의 이름 「대장」은 그대로 읽힌다
 //   ② HUD 칩: 이름이 잘리지 않는다 · 대수는 초상의 작은 표 · 등급 테는 그대로
-//   ③ 지도 탭: 「전체 판 수(DS.SCENARIOS.length) 가운데 n판 · n번째 걸음」 · 보스 얼굴 · 훈수 ✓ · 고른 길 · 전리품 ✓ / ? · 지역 칸의 땅 빛깔과 깃발 · 읽기만 한다
+//   ③ 지도 탭: 「32판 가운데 n판 · n번째 걸음」 · 보스 얼굴 · 훈수 ✓ · 고른 길 · 전리품 ✓ / ? · 지역 칸의 땅 빛깔과 깃발 · 읽기만 한다
 //   ④ 전설 도감 · 입구 창의 「보스 전리품」
 //   ⑤ 기록 포스터 ⑥ 연대기 ⑦ 가계도 ⑧ 타이틀(저장 없음 · 가로) ⑨ 현황 탭 ⑩ 연무장 ⑫ 「싸우다 잃은 사람」
 //   (⑪ 장비 규칙 뒷손질은 tools/t_rules26.js ④ 에 있다)
@@ -117,10 +117,10 @@ module.exports = async (page, shot, L, env) => {
   const save0 = await snapSave();
   await ev(() => DS.openMenu('map')); await sleep(600);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), row = function (n) { var r = o.querySelector('.msl[data-scn="' + n + '"]'); return r ? { t: r.innerText.replace(/\s+/g, ' '), face: !!r.querySelector('.mface canvas, .mface img'), msn: !!r.querySelector('.mt.ok:not(.lt)'), ch: (r.querySelector('.mt.ch') || {}).textContent || '', lt: r.querySelector('.mt.lt') ? (r.querySelector('.mt.lt.ok') ? 'ok' : '?') : '', ico: !!r.querySelector('.mt.lt .ico') } : null; };
-    return { N: DS.SCENARIOS.length, run: (o.querySelector('.msl-run') || {}).innerText.replace(/\s+/g, ' '), bar: (o.querySelector('.msl-run .mbar u') || { style: {} }).style.width, r26: row(26), r25: row(25), r24: row(24), r22: row(22), r3: row(3), r27: row(27), th: o.querySelectorAll('.mz .mzth').length, zones: Object.keys(DS.ZONE_POS).length, flag: [].map.call(o.querySelectorAll('.mz.zdone .mzflag'), function (e) { return e.parentNode.dataset.z; }).sort().join(), old: /완료 \(다시 도전\)/.test(o.innerText) }; });
-  A(new RegExp('(^|\\D)' + c.N + '판 가운데 26판 · 2번째 걸음').test(c.run) && /12판을 끝냈다/.test(c.run) && c.bar === Math.round(26 / c.N * 100) + '%', 'map header: 「' + c.run + '」 with a progress bar (' + c.bar + ')');
+    return { run: (o.querySelector('.msl-run') || {}).innerText.replace(/\s+/g, ' '), bar: (o.querySelector('.msl-run .mbar u') || { style: {} }).style.width, r26: row(26), r25: row(25), r24: row(24), r22: row(22), r3: row(3), r27: row(27), th: o.querySelectorAll('.mz .mzth').length, zones: Object.keys(DS.ZONE_POS).length, flag: [].map.call(o.querySelectorAll('.mz.zdone .mzflag'), function (e) { return e.parentNode.dataset.z; }).sort().join(), old: /완료 \(다시 도전\)/.test(o.innerText) }; });
+  A(/32판 가운데 26판 · 2번째 걸음/.test(c.run) && /12판을 끝냈다/.test(c.run) && c.bar === '81%', 'map header: 「' + c.run + '」 with a progress bar (' + c.bar + ')');
   A(c.r26.face && c.r26.msn && c.r25.msn && !c.r24.msn && c.r3.ch === '고갯길 안내' && c.r24.ch === '열둘이 당번' && c.r22.lt === 'ok' && c.r22.ico && c.r25.lt === '?' && c.r27.face && c.r27.lt === '?' && !c.old, 'scenario rows: boss face, 훈수 ✓ (26 · 25, not 24), choice tag (3 「' + c.r3.ch + '」 · 24 「' + c.r24.ch + '」), boss loot ✓ with its icon (22) or ? (25 · next 27) — 「' + c.r24.t + '」');
-  A(c.th === c.zones && /dawn/.test(c.flag) && /ash/.test(c.flag) && !/end/.test(c.flag) && !/haemil|gaon|dodam/.test(c.flag), 'zone boxes: ' + c.th + ' tile-theme strips; a flag on the zones whose scenarios are all cleared (' + c.flag + '), none on 끝의 땅');
+  A(c.th === c.zones && /dawn/.test(c.flag) && /ash/.test(c.flag) && !/end/.test(c.flag) && !/haemil|gaon|dodam/.test(c.flag), 'zone boxes: ' + c.th + ' tile-theme strips; a flag on the zones whose scenarios are all cleared (' + c.flag + '), none on 한빛탑 가는 길');
   A(await docW() <= 390, 'map tab does not scroll sideways');
   await shot('map_zones'); await scroll(520); await sleep(250); await shot('map_rows');
   await L.closeAll(page);
@@ -133,12 +133,12 @@ module.exports = async (page, shot, L, env) => {
   await ev(() => document.querySelector('.ov [data-loot-dex]').click()); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), cell = function (id) { var e = o.querySelector('[data-dex="' + id + '"]'); return e ? { on: e.classList.contains('on'), t: e.innerText.replace(/\s+/g, ' '), sil: getComputedStyle(e.querySelector('.ico')).filter } : null; };
     return { h: o.dxTitle || o.querySelector('.sh h3').textContent.trim(), n: o.querySelectorAll('.dexc').length, on: o.querySelectorAll('.dexc.on').length, all: DS.legDex(DS.G.save).length, grok: cell('sword.grok'), kardan: cell('sword.kardan'), mire: cell('sword.mire'), blood: cell('sword.first') }; });
-  A(c.h === '전설 도감' && c.n === c.all && c.on >= 3 && c.grok.on && /그록의 방아공이/.test(c.grok.t) && /1번/.test(c.grok.t) && c.kardan.on && !c.mire.on && /\?\?\? 안개 수렁의 보스/.test(c.mire.t) && /brightness\(0\)/.test(c.mire.sil) && /갑천 둔치의 적이 드물게/.test(c.blood.t), 'collection grid: ' + c.on + ' of ' + c.n + ' found; found shows name and origin (「' + c.grok.t + '」), unfound is a silhouette with a hint (「' + c.mire.t + '」 · 「' + c.blood.t + '」)');
+  A(c.h === '전설 도감' && c.n === c.all && c.on >= 3 && c.grok.on && /그록의 방아공이/.test(c.grok.t) && /1번/.test(c.grok.t) && c.kardan.on && !c.mire.on && /\?\?\? 물속 전민동의 보스/.test(c.mire.t) && /brightness\(0\)/.test(c.mire.sil) && /갑천 둔치의 적이 드물게/.test(c.blood.t), 'collection grid: ' + c.on + ' of ' + c.n + ' found; found shows name and origin (「' + c.grok.t + '」), unfound is a silhouette with a hint (「' + c.mire.t + '」 · 「' + c.blood.t + '」)');
   await shot('dex_grid');
   await ev(() => document.querySelector('.ov [data-dex="sword.grok"]').click()); await sleep(300);
   c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/그록의 방아공이/.test(c) && /밀가루/.test(c), 'tapping a found piece shows its origin and lore: ' + c.replace(/\s+/g, ' '));
   await ev(() => document.querySelector('.ov [data-dex="sword.mire"]').click()); await sleep(300);
-  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/\?\?\?/.test(c) && /안개 수렁의 보스/.test(c) && /아직 찾지 못했다/.test(c) && !/가라앉은 종/.test(c), 'tapping an unfound one keeps the name hidden: ' + c.replace(/\s+/g, ' '));
+  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/\?\?\?/.test(c) && /물속 전민동의 보스/.test(c) && /아직 찾지 못했다/.test(c) && !/가라앉은 종/.test(c), 'tapping an unfound one keeps the name hidden: ' + c.replace(/\s+/g, ' '));
   await shot('dex_unfound'); await L.closeAll(page);
   await ev(() => DS.openGate(DS.scn(27))); await sleep(600);
   c = await ev(() => (document.querySelector('.ov .gloot') || {}).innerText || ''); A(/\?\?\?/.test(c) && /아직 못 찾았다/.test(c), 'gate 27: 「보스 전리품 ' + c.replace(/\s+/g, ' ') + '」');
