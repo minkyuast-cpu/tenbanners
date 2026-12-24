@@ -571,13 +571,17 @@ P.trioCluster = function (ref) {
   var t = DS.fpNear ? DS.fpNear(best, ref ? ref.x : best.x, ref ? ref.y : best.y) : best;
   return { x: t.x, y: t.y, u: best };
 };
-// 쓴다 (단추 · 봇 · 시험). o = { x, y } (pick 짝의 겨눈 칸). 돌려주는 것: true 또는 까닭 열쇠
+// 쓴다 (단추 · 봇 · 시험). o = { x, y } (고른 칸) 또는 { focus } (겨눈 적의 id). 돌려주는 것: true 또는 까닭 열쇠
 P.trioFire = function (o) {
   var w = this.trioWhy(); if (w) return w;
   var T = this.tri, e = T.e, st = T.st, us = this.trioUnits();
   if (e.fin.at === 'pick' && !(o && o.x != null && this.inb(o.x, o.y))) return 'aim';
+  // 놓는 순간 사라진 적이면 게이지를 남긴다. 발동 뒤 사라진 경우는 끝수에서 다시 고른다.
+  var focus = o && o.focus != null ? o.focus : null;
+  if (focus != null && !DS.trioLock(this, focus, centroid(us))) return 'aim';
   T.g = 0; T.rdy = false; T.n++;
   T.run = { t: 0, i: 0, next: CFG.pre[st - 1], phase: 0, beats: null, fin: false, end: 0, pick: o && o.x != null ? { x: o.x | 0, y: o.y | 0 } : null };
+  if (focus != null) T.run.focus = focus;
   var op = e.open || {};
   this.emit({ t: 'trio', key: T.key, st: st, name: e.names[st - 1], title: e.name, shout: s4(e.shout, st), ids: T.ids.slice(), order: (e.order || T.cls).slice(), cut: op.cut || 'row', snd: op.snd || 'phase', n: T.n, solo: T.solo || null });
   if (op.form && op.form !== 'stay') this.trioForm(op.form);
@@ -681,7 +685,12 @@ P.trioStep = function (dt) {
       else if (f.at === 'self' && by) cc = { x: by.x, y: by.y };
       else if (f.at === 'team') cc = cen;
       else if (f.at === 'boss') { var bo = this.trioFoes().filter(function (x) { return x.role === 'boss' && x.aggro; })[0]; cc = bo ? (DS.fpNear ? DS.fpNear(bo, cen.x, cen.y) : bo) : this.trioCluster(cen); }
-      else cc = this.trioCluster(cen);
+      else {
+        var lock = R.focus != null && DS.trioLock(this, R.focus, cen);
+        if (!lock) delete R.focus;
+        cc = lock || this.trioCluster(cen);
+        if (cc && f.area === 'ring' && DS.trioScope(this)) cc = DS.trioRim(this, cc, by, !!lock);
+      }
       if (!cc) cc = cen || { x: by.x, y: by.y };
       R.cx = cc.x; R.cy = cc.y; R.by = by ? by.id : null;
       R.tiles = this.trioTiles(f, st, cc.x, cc.y, by);
@@ -740,6 +749,7 @@ P.trioBeat = function (B) {
     var last = R.hit.length ? this.byId[R.hit[R.hit.length - 1]] : null, pool = this.trioVict(R.tiles, f, st, cen).concat(this.trioFoes().filter(function (v) { return v.aggro && last && dist(v, last) <= 3; }));
     pool = pool.filter(function (v, i) { return pool.indexOf(v) === i && R.hit.indexOf(v.id) < 0 && !v.dead; });
     var ref = last && !last.dead ? last : cen, nx = null, nd = 1e9; pool.forEach(function (v) { var d = md(ref.x, ref.y, v) - (v.role === 'boss' && !R.hit.length ? 10 : 0); if (d < nd) { nd = d; nx = v; } });
+    if (!R.hit.length && R.focus != null && pool.indexOf(this.byId[R.focus]) >= 0) nx = this.byId[R.focus];
     if (!nx && R.hit.length) { var b0 = this.byId[R.hit[0]]; if (b0 && !b0.dead && B.hop % 2 === 0) nx = b0; }
     vs = nx ? [nx] : []; if (nx) R.hit.push(nx.id);
     if (B.allyOnly && !vs.length) vs = [];
@@ -778,7 +788,9 @@ P.trioEff = function (x, u, vs, tiles, cen) {
   }
   switch (x.t) {
     case 'pullc': case 'knockc':
-      vs.forEach(function (v) { var m = 0; for (var i = 0; i < (x.n || 1); i++) { if (x.t === 'pullc' && md(cen.x, cen.y, v) <= 0) break; if (step(v, cen.x, cen.y, x.t === 'knockc')) m++; } if (m) self.emit({ t: 'knock', id: v.id, x: v.x, y: v.y, pull: x.t === 'pullc' ? 1 : 0 }); });
+      // 끌어 온 적을 비어 있는 한가운데까지 당기면 다음 박자가 전부 빗나간다.
+      var stop = self.tri.e.fin.area === 'ring' && DS.trioScope(self) ? Math.max(1, n4(self.tri.e.fin.r, self.tri.st) - 1) : 0;
+      vs.forEach(function (v) { var m = 0; for (var i = 0; i < (x.n || 1); i++) { if (x.t === 'pullc' && md(cen.x, cen.y, v) <= stop) break; if (step(v, cen.x, cen.y, x.t === 'knockc')) m++; } if (m) self.emit({ t: 'knock', id: v.id, x: v.x, y: v.y, pull: x.t === 'pullc' ? 1 : 0 }); });
       break;
     case 'exec':      // 체력 p 아래의 적(보스는 빼고)은 쓰러뜨린다. 보스와 나머지는 m 배 피해
       vs.forEach(function (v) { if (v.dead) return; if (v.role !== 'boss' && !v.obj && v.hp <= v.mhp * (x.p || 0.2)) { self.emit({ t: 'trioExec', id: v.id }); self.hurt(v, v.hp, u, { type: u.dtype }); } else if (x.m) self.hurt(v, self.calc(u, v, x.m, x.type, x.stat), u, { type: x.type || u.dtype }); });
@@ -958,8 +970,7 @@ UI.btn = function () {
     b.innerHTML = '<i class="trg" aria-hidden="true"></i><span class="trc" aria-hidden="true"><u></u><u></u><u></u></span><b>' + esc(TT.btn) + '</b><small class="num">0%</small><em class="trn" aria-hidden="true"></em>';      // 2.15.1: 고리 위에 지금 단계의 삼합기 이름
     b.addEventListener('click', function (ev) { ev.stopPropagation(); if (DS.Audio && DS.Audio.unlock) DS.Audio.unlock(); UI.press(); });
     b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-    var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { var s2 = g.sim, T = s2 && s2.tri; if (T) { var I = DS.trioInfo(T.key, T.st); toast(I.name + ': ' + I.phases.map(function (p) { return p.cn; }).join(' → ') + ' → 마무리. ' + (DS.trioPlain(T.key, T.st).fin[0] || ''), 3600); } }, 480); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { b.addEventListener(k, function () { clearTimeout(lp); }); });
+    DS.trioDrag(b, UI, function () { var s2 = g.sim, T = s2 && s2.tri; if (T) { var I = DS.trioInfo(T.key, T.st); toast(I.name + ': ' + I.phases.map(function (p) { return p.cn; }).join(' → ') + ' → 마무리. ' + (DS.trioPlain(T.key, T.st).fin[0] || ''), 3600); } });
     sg.appendChild(b);
   }
   return b;
@@ -990,6 +1001,7 @@ UI.tap = function (t) {
 };
 UI.upd = function () {
   var g = G(), sim = g && g.sim, b = document.getElementById('trioBtn'), T = sim && sim.tri;
+  if (UI.dragTick) UI.dragTick();
   if (!T || !g.view) { if (b) b.hidden = true; if (UI.aim) UI.aimOff(); return; }
   if (!b) b = UI.btn(); if (!b) return;
   b.hidden = false;
@@ -1013,7 +1025,7 @@ UI.ev = function (e, sim) {
       var b = document.getElementById('trioBtn'); if (b) { b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping'); }
       A('ultReady'); if (!calm()) V.flashA = Math.max(V.flashA || 0, 0.04);
       var hu = T && sim.trioUnits()[0]; if (hu && !hu.dead) V.float(hu.x, hu.y, TT.btn + '!', '#f6cf57', { dy: -22, life: 1.4, call: true });
-      if (g.save && g.save.seen && !g.save.seen.trio && DS.coach && b) { g.save.seen.trio = 1; setTimeout(function () { if (document.body.contains(b)) DS.coach(b, TT.ready, { long: '단추를 눌러야 나가요. 자동 전투에서도 저절로 나가지 않아요', ms: 5200 }); }, 500); }
+      if (g.save && g.save.seen && !g.save.seen.trio && DS.coach && b) { g.save.seen.trio = 1; setTimeout(function () { if (document.body.contains(b)) DS.coach(b, TT.ready, { long: '단추를 누르면 나가요. 자동 전투에서도 직접 눌러요.' + DS.trioDragHelp(T.e.fin), ms: 5200 }); }, 500); }
       break; }
     case 'trio':
       K = kit(e, sim); A(e.snd || 'phase');
@@ -1089,7 +1101,7 @@ DS.trioOpen = function (parent) {
       '<span class="tr3st"><span class="tr3pp" aria-hidden="true">' + pips + '</span><em>' + t.st + '단계</em><i>' + esc(t.solo ? '11단 ' + t.A.t + ' 혼자' : '평균 ' + (Math.floor(t.avg * 10) / 10) + '단') + '</i></span></p>' +
       '<button class="mgq' + (TRH ? ' on' : '') + '" data-trhelp="1" aria-expanded="' + TRH + '" aria-label="쓰는 법">?</button></div>';
     h += '<p class="trfl">「' + esc(I.fl) + '」</p>';
-    if (TRH) h += '<div class="mghelp tr3help"><p><b>쓰는 법</b>: 게이지가 다 차면 오른쪽 아래 둥근 단추가 빛나요. <b>눌러야</b> 나가요. 자동 전투에서도 저절로 나가지 않아요.' + (e.fin && e.fin.at === 'pick' ? ' 단추를 누른 다음, 칠 곳을 한 번 더 눌러요.' : '') + '</p>' +
+    if (TRH) h += '<div class="mghelp tr3help"><p><b>쓰는 법</b>: 게이지가 다 차면 오른쪽 아래 둥근 단추가 빛나요. <b>눌러야</b> 나가요. 자동 전투에서도 저절로 나가지 않아요.' + (e.fin && e.fin.at === 'pick' ? ' 단추를 누른 다음, 칠 곳을 한 번 더 눌러요.' : '') + DS.trioDragHelp(e.fin) + '</p>' +
       '<p>' + (t.solo ? '11단이 나가 있으면 삼합 효과 세 몫을 혼자 다 받아요.' : '삼합 효과는 이 셋이 함께 나가 있으면 늘 붙어요.') + '</p><p>세 사람의 평균 단이 오르면 단계가 올라요. 단계마다 이름이 바뀌고 효과가 더 붙어요.</p></div>';
     h += '<h4>' + esc(TT.pas) + ' <i class="own">' + (t.solo ? '혼자 다 받아요' : '함께 나가면 늘') + '</i></h4><ul class="tr3pas">' + I.pas.map(li).join('') + '</ul>';
     h += '<h4>' + esc(TT.skill) + ' 「' + esc(I.name) + '」</h4>' +
