@@ -11,8 +11,12 @@ module.exports = async (page, shot) => {
       const sc = DS.scn(id), b = DS.buildScenario(sc, 3, 'inf'), d = b.decor || [], W = b.map[0].length;
       if (b.h !== 36) { if (d.length) out.short.push(id); continue; }
       out.total += d.length; if (!d.length) out.zero.push(id);
+      const kinds = (DS.ROOM_THEME[sc.theme] || []).map(k => 'rp_' + k), names = d.map(p => p.sprite);
+      if (!kinds.length) out.bad.push(id + ' theme ' + sc.theme + ' has no list');
+      if (names.length !== new Set(names).size) out.bad.push(id + ' same prop twice');
       d.forEach(p => {
         if (P.indexOf(p.sprite) < 0) out.bad.push(id + ' sprite ' + p.sprite);
+        if (kinds.indexOf(p.sprite) < 0) out.bad.push(id + ' ' + p.sprite + ' does not belong to ' + sc.theme);
         if (!p.still) out.bad.push(id + ' not still');
         if (Math.abs(p.x - (W - 1) / 2) < 3) out.bad.push(id + ' on the middle road ' + p.x);
         if (DS.ROOM_GROUND.indexOf(b.map[p.y][p.x]) < 0) out.bad.push(id + ' not on bare ground ' + b.map[p.y][p.x]);
@@ -27,10 +31,17 @@ module.exports = async (page, shot) => {
     return out;
   });
   A(r.total >= 40, 'the long scenarios carry room props (' + r.total + ' in all, none in ' + JSON.stringify(r.zero) + ')');
-  A(!r.bad.length, 'each prop is one of the four, on bare ground by a wall, away from the road, the enemies and the start ' + JSON.stringify(r.bad.slice(0, 4)));
+  A(!r.bad.length, 'each prop suits its land, none twice in one map, on bare ground by a wall, away from the road, the enemies and the start ' + JSON.stringify(r.bad.slice(0, 4)));
   A(r.same, 'the same scenario always gets the same props');
   A(r.unitsSame, 'the map and every enemy stand exactly where they stood without the props');
   A(!r.short.length, 'short maps (the 20 row ones) get none ' + JSON.stringify(r.short));
+  // 5.51.0: 땅마다 다른 흔적. 표의 이름은 모두 그림이 있고, 그림은 모두 어느 땅에선가 쓰인다
+  const th = await ev(() => { const P = DS.ROOM_PROPS, T = DS.ROOM_THEME, used = {}, bad = []; Object.keys(T).forEach(k => { if (T[k].length < 4) bad.push(k + ' short'); T[k].forEach(n => { used['rp_' + n] = 1; if (P.indexOf('rp_' + n) < 0) bad.push(k + ' ' + n); }); });
+    const art = P.filter(n => { const cv = DS.spriteCanvas(n, null, { hd: 1 }); return !(cv && cv.width > 0 && cv.art); });
+    const seen = {}; for (let id = 1; id <= 30; id++) (DS.buildScenario(DS.scn(id), 3, 'inf').decor || []).forEach(p => { seen[p.sprite] = 1; });
+    return { n: P.length, bad, unused: P.filter(n => !used[n]), art, seen: Object.keys(seen).length, snow: (DS.buildScenario(DS.scn(21), 3, 'inf').decor || []).map(p => p.sprite), themes: [...new Set(Array.from({ length: 30 }, (_, i) => DS.scn(i + 1).theme))].filter(k => !T[k]) }; });
+  A(th.n === 12 && !th.bad.length && !th.unused.length && !th.art.length && !th.themes.length, 'twelve props, each drawn and each listed for some land; every land in the story has a list ' + JSON.stringify([th.bad, th.unused, th.art, th.themes]));
+  A(th.seen >= 11 && th.snow.indexOf('rp_icetent') >= 0 && th.snow.indexOf('rp_boat') < 0, 'the thirty maps show ' + th.seen + ' of them (the snow map has the frozen tent, not the boat)');
 
   const g = await ev(async () => {
     const s = DS.G.save; for (let id = 1; id <= 6; id++) DS.applyClear(s, DS.scn(id)); DS.G.quiet = true; DS.ui.closeAll(); s.opt.hunt = false;

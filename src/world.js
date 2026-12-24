@@ -554,7 +554,7 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
   }
   var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]].map(function (p) { return [p[0], p[1] + (SH - SH0)]; });      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
   // 5.43.0 방의 흔적: 초소 사이의 방 구석에 소품 하나씩 (roomprops.js · 그림뿐이라 길과 싸움에 닿지 않는다 · 따로 굴린 씨앗이라 적의 자리는 그대로다)
-  var decor = long && s.boss && s.boss !== 'herald' && !s.pit && !s.gen && DS.scnProps ? DS.scnProps(g, posts.slice(0, nPost), units, s.id) : [];
+  var decor = long && s.boss && s.boss !== 'herald' && !s.pit && !s.gen && DS.scnProps ? DS.scnProps(g, posts.slice(0, nPost), units, s.id, s.theme) : [];
   return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost), decor: decor };
 };
 // 보상 적용. 돌려주는 값: 화면에 보여 줄 목록
