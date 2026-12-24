@@ -5,7 +5,7 @@
 // ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 30번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
 // ④ 깃대: 마을 한가운데 · 20번 전에는 「낡은 깃발」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
 // ⑤ 쓰러짐 창: 죽음 연출 뒤에 · 두 줄 + 「자세히」
-// ⑥ 교회의 의식: 「교회로」 → 마을 · HUD 걷힘 · 촛불 → 추도 ↔ 후계를 오가도 비문과 가족의 말이 그대로 → 후계 → 마을
+// ⑥ 성당의 의식: 「성당으로」 → 마을 · HUD 걷힘 · 촛불 → 추도 ↔ 후계를 오가도 비문과 가족의 말이 그대로 → 후계 → 마을
 // ⑦ 엔딩의 무대: HUD 걷힘 · 해돋이 · 「1」 말풍선 · 먼저 간 이름 낭독 · 마지막 줄 머묾 · 기록 → 들판 (먼저 간 이가 있는 저장 / 없는 저장)
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -231,13 +231,13 @@ module.exports = async function (page, shot, L, X) {
   await shot('fall_detail');
   await sleep(600); await page.click('.ov .result.fell2 [data-close]'); await sleep(400);
 
-  // ── ⑥ 교회의 의식 ──
+  // ── ⑥ 성당의 의식 ──
   await ev(() => { var sim = DS.G.sim; sim.cmds().slice().forEach(function (u) { sim.kill(u); }); });
   await until(() => !!document.querySelector('.ov .result.lose [data-close]'), 12000);
   for (let i = 0; i < 10 && (await ev(() => DS.cineBusy && DS.cineBusy())); i++) { await ev(() => DS.cineSkip()); await sleep(300); }
   await sleep(600); await shot('lose');
   c = await ev(() => ({ scn: !!DS.G.scn, btn: document.querySelector('.ov .result.lose [data-close]').textContent, vac: DS.linVacant(DS.G.save).length }));
-  A(c.scn && c.btn === '교회로' && c.vac === 1, 'wipe: the lose screen still closes with 「교회로」 (맹주 seat vacant)');
+  A(c.scn && c.btn === '성당으로' && c.vac === 1, 'wipe: the lose screen still closes with 「성당으로」 (맹주 seat vacant)');
   await page.click('.ov .result.lose [data-close]');
   await sleep(250); await shot('church_fade');
   await until(() => !!document.querySelector('#stgkeep.rite'), 4000);

@@ -106,5 +106,5 @@ module.exports = async function (page, shot, L) {
     !document.querySelector('.rl-chapters').innerText.includes('치명타 5')), '패배한 판은 승리 기록을 섞지 않는다');
   await shot('defeat');
   await tap('.reel [data-close]'); await tap('.lose [data-close]');
-  A(!await page.$('.ov:not(.ghost) .result.lose'),'교회로 갈 수 있다');
+  A(!await page.$('.ov:not(.ghost) .result.lose'),'성당으로 갈 수 있다');
 };

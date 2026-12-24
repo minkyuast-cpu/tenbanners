@@ -569,7 +569,7 @@ function building(g, kind, ox, oy, theme, frame, hv, se) {
   if (st === 1) c = [mix(c[0], '#66728a', 0.36), mix(c[1], '#3f4a60', 0.36)]; else if (st === 2) c = [mix(c[0], '#e8804c', 0.3), mix(c[1], '#a04e2a', 0.3)];      // 2.14 gfx: 고원 마을은 푸른 돌기와, 바닷가 마을은 붉은 기와 빛이 돈다 (가게 빛깔은 알아볼 만큼 남긴다)
   function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(ox + x, oy + y, w, h); }
   R(2, 30, 44, 2, 'rgba(0,0,0,.3)');
-  // 굴뚝과 연기 (교회는 종탑이 따로 있다)
+  // 굴뚝과 연기 (성당은 종탑이 따로 있다)
   if (kind !== 'church') { R(35, 0, 6, 6, K); R(36, 1, 4, 5, st === 1 ? '#8d8a9a' : '#b06a4a'); R(36, 1, 4, 1, st === 1 ? '#b3b0c0' : '#d08a66'); if (!(kind === 'house' && hv > 0)) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(ox + 37 + frame, oy - 3 - frame, 2, 2); g.fillRect(ox + 39 - frame, oy - 6 - frame, 2, 1); if (kind === 'house') { g.fillRect(ox + 38 + frame, oy - 9 - frame, 3, 2); g.fillRect(ox + 41 - frame, oy - 12, 2, 1); } } }
   // 벽
   R(2, 14, 44, 17, K); R(3, 14, 42, 16, W[0]); R(39, 14, 6, 16, W[1]); R(3, 14, 42, 1, W[2]);

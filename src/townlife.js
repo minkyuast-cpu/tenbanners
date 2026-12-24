@@ -117,7 +117,7 @@ function tick(s,u,dt) {
   var trot=walk(d,to,dt*(near?40:16));
   if(!trot) d.dir=near&&x>d.x?1:-1;
   d.frame=trot?Math.floor(d.distance/2.8)%4:s.time%4.8>4.65?7:5+Math.round(Math.sin(s.time*(near?10:4)));
-  // 영웅관, 전당, 교회 앞을 오간다. 한 손을 놓고 인사할 때는 수레도 쉰다.
+  // 영웅관, 전당, 성당 앞을 오간다. 한 손을 놓고 인사할 때는 수레도 쉰다.
   var greet=u&&Math.abs(u.y-12)<1.8&&Math.abs(x-c.x)<38;
   if(greet&&!c.near) c.hello=1.35;
   c.near=!!greet;

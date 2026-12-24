@@ -128,7 +128,7 @@ module.exports = async function (page, shot, L) {
   A(c.fan > c.line, 'fan shape is wider than a line (' + c.fan + ' vs ' + c.line + ')');
   await shot('asc_battle');
 
-  // ── 교회 화면: 초월 칸 · 셋 고르기 · 미리 보기 · 확인 · 연출 · 결과 창 · 도감 ──
+  // ── 성당 화면: 초월 칸 · 셋 고르기 · 미리 보기 · 확인 · 연출 · 결과 창 · 도감 ──
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); DS.enterZone(DS.G.save.town); }); await sleep(800); await L.closeAll(page);
   await L.newGame(page, '초월', 'arc');
   await L.edit(page, function () { DS.houseOpenN(s, 9); DS.mercTidy(s); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 100; b.exp = 0; b.fz = 1; } }); DS.mercTidy(s); DS.pSync(s); });

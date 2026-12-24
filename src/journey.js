@@ -187,12 +187,12 @@ function grow(s, sc) {
   if (!sc || !s.crest || DS.partyTier(s) >= 8 || !sc.tier) return '';
   var p = DS.fuseProg(s), rows = p.ready.concat(p.low).slice(0, p.of);
   return '<section class="jr-grow"><h4>합일 준비 <b>' + p.n + ' / ' + p.of + '</b></h4>' +
-    '<p>' + (p.ok ? '교회에서 한 명을 남기고 두 가문을 잠재울 수 있어요.' : !p.can ? '서로 다른 병과의 가주 셋이 필요해요.' : '7단 Lv10까지 키울 가주 셋을 골라 보세요. 쉬는 가주도 경험치를 받아요.') + '</p>' +
+    '<p>' + (p.ok ? '성당에서 한 명을 남기고 두 가문을 잠재울 수 있어요.' : !p.can ? '서로 다른 병과의 가주 셋이 필요해요.' : '7단 Lv10까지 키울 가주 셋을 골라 보세요. 쉬는 가주도 경험치를 받아요.') + '</p>' +
     '<div>' + rows.map(function (c) {
       var ch = c.ch, name = c.role === 'hero' ? DS.charName(ch) : c.who.ttl || c.who.n;
       return '<span>' + U.charSpr(ch, 2) + '<b>' + esc(DS.CLASSES[ch.cls].name) + '</b><small>' + esc(name || '가주') + '</small>' +
         '<small>' + (c.L >= DS.FUSE_MIN ? '준비 끝' : lv(c.L)) + '</small><i><u style="width:' + Math.round(100 * c.L / DS.FUSE_MIN) + '%"></u></i></span>';
-    }).join('') + '</div><button data-jwork="party">부대 편성</button><button data-jwork="church">교회에서 보기</button></section>';
+    }).join('') + '</div><button data-jwork="party">부대 편성</button><button data-jwork="church">성당에서 보기</button></section>';
 }
 function hunts(s) {
   var list = DS.bountyList(s).filter(function (b) { return !b.done; });

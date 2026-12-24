@@ -33,11 +33,11 @@ function sheetReuse(kind) {
 var KEEPER = {
   '대장간': { n: '대장장이', spr: 'npc_1', say: function (s) { return DS.ENH && !DS.ENH.safe ? '부서지면 제 탓 아닙니다. 확률 탓입니다.' : '두드리는 건 제가, 운은 손님이 맡습니다.'; } },
   '잡화점': { n: '잡화점 주인', spr: 'npc_2', say: function (s) { return !((s.items || {}).herb > 0) ? '약초가 하나도 없으시네요. 용감하십니다.' : '오늘 약초는 갑천에서 왔어요. 봉투 밑에 돌멩이는 빼고 달았고요.'; } },
-  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : DS.streetTalk('church') || '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
+  '성당': { n: '성당지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : DS.streetTalk('church') || '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
   '근린공원': { n: '공원지기 순임', spr: 'npc_0', say: function (s) { var B = DS.BLADES, left = DS.bladesLeft ? DS.bladesLeft(s) : 10; return !B ? '' : left <= 1 ? '벤치 밑에 따로 뒀지. 이번엔 꼭 전설이 나와.' : s.gold < B.price ? '산책은 공짜야. 칼은 뽑을 때만 돈을 내면 돼.' : '나무 그늘이 좋지? 칼은 자루를 꼭 쥐고 뽑아 봐.'; } },
   '영웅관': { n: '영웅관 접수원', spr: 'npc_0', say: function (s) { var c = DS.recruitPrice(s, 0), heat = DS.recruitHeat(s); return (s.tickets || 0) > 0 ? '모집권 가져오셨네요. 그건 값이 안 오릅니다.' : s.gold < c ? (heat > 0 ? '이름값이 올랐어요. 계절이 바뀌면 내립니다.' : '외상은 안 됩니다. 골드를 모아 오세요.') : '한 번에 한 분씩 모십니다. 병과는 그날 운이에요.'; } }
 };
-var STREETS = { '대장간':'forge', '잡화점':'item', '근린공원':'blades', '교회':'church', '영웅관':'merc' };
+var STREETS = { '대장간':'forge', '잡화점':'item', '근린공원':'blades', '성당':'church', '영웅관':'merc' };
 function keeperPut(body, title) {
   var K = KEEPER[title], s = G.save; if (!K || !s || !body) return;
   var line = K.say(s), spr = DS.SPR && DS.SPR[K.spr] ? U.sprTag(K.spr, '', 2) : '';
@@ -1089,7 +1089,7 @@ function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 �
     G.save.items[k] = have + n; U.persist(); o.draw();
   });
 }
-// 1.0.1 합일: 묶음이 정해져 있지 않다 — 교회에서 7단 Lv10 가문 셋을 골라 함께 8단으로. 이름은 고른 셋 중 가주 공훈 1등 가문 + 「대가문」
+// 1.0.1 합일: 묶음이 정해져 있지 않다 — 성당에서 7단 Lv10 가문 셋을 골라 함께 8단으로. 이름은 고른 셋 중 가주 공훈 1등 가문 + 「대가문」
 function fuRow(s, u) {      // 이미 맺은 묶음 한 줄: 문장 셋 + 이름 + 가문
   var cs = u.ids.map(function (id) { return s.chars[id]; }).filter(Boolean);
   return '<div class="row fuu-row"><span class="fucr">' + cs.map(function (c) { return crestH(c, 22); }).join('') + '</span><div class="tx"><b>' + esc(DS.unionName(s, u)) + '</b><small>' + esc(cs.map(function (c) { return hsShort(c.cls); }).join(', ') + ' 가문') + '' + '</small></div></div>';
@@ -1144,7 +1144,7 @@ function ascRepNow(s, pick) { var key = pick.slice().sort().join(); return DS.as
 function ascWho(s, w) { return w === DS.heroPs(s) ? DS.charName(s.chars[s.hero]) : (w.ttl || w.n || ''); }
 function ascRole(r) { return (r || []).map(function (c) { return DS.CLASSES[c] ? DS.CLASSES[c].name : c; }).join(' · '); }
 DS.ascSprOf = function (tk, px) { var A = DS.ASC[tk]; return A ? sprTag(A.cls + '_11', '', px || 3) : ''; };
-function ascCard(A, big, brief) {      // brief: 교회 미리 보기 — 기술 풀이는 접어 둔다 (이름만 먼저)
+function ascCard(A, big, brief) {      // brief: 성당 미리 보기 — 기술 풀이는 접어 둔다 (이름만 먼저)
   var sk = DS.SKILLS[A.sk], ul = DS.SKILLS[A.ul], D = function (t) { return brief ? '<details class="ascmore"><summary>풀이</summary><small>' + esc(t) + '</small></details>' : '<small>' + esc(t) + '</small>'; };
   return '<div class="ascard' + (big ? ' big' : '') + (brief ? ' brief' : '') + '"><span class="ascf">' + DS.ascSprOf(A.key, big ? 4 : 3) + '</span><div class="asct"><p class="ascn"><i>11단</i><b>' + esc(A.t) + '</b></p><p class="ascl">' + esc(A.fl) + '</p><p class="ascr">' + esc(ascRole(A.role)) + '</p></div>' +
     '<ul class="ascs"><li><i>11단 기술</i><b>' + esc(sk.name) + '</b>' + D(sk.desc) + '</li><li class="u"><i>필살기</i><b>' + esc(ul.name) + '</b>' + D(ul.desc) + (A.ulfl ? '<q>' + esc(A.ulfl) + '</q>' : '') + '</li></ul></div>';
@@ -1201,7 +1201,7 @@ DS.showAsc = function (hid, LA, cb) {
     '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
   o.onclose = function () { if (cb) cb(); };
 };
-// ───────── 2.29.0 합체 판: 교회에서는 한 번에 한 단계만 본다 (합일 = 7단 Lv10 셋 → 8단 · 초월 = 10단 Lv10 셋 → 11단) ─────────
+// ───────── 2.29.0 합체 판: 성당에서는 한 번에 한 단계만 본다 (합일 = 7단 Lv10 셋 → 8단 · 초월 = 10단 Lv10 셋 → 11단) ─────────
 //   위: 세 칸 + 화살 + 결과(무엇이 되는지). 세 칸이 차면 칸이 곧 「남는 사람」 단추. 아래: 후보 카드 격자(누르면 들고, 다시 누르면 빠진다). 긴 풀이는 「?」 뒤에.
 var MG = { mode: '', help: false };
 function mgFace(s, c) { return DS.gfr(c.role === 'hero' ? DS.gradeOfCh(s, s.chars[s.hero]) : c.who.g, fuSpr(s, c), { cls: 's', lord: c.role === 'hero', who: c.role === 'hero' ? 'c' + s.hero : c.who.id != null ? 'm' + c.who.id : '' }); }
@@ -1303,7 +1303,7 @@ function fusePanel(s, st, both) {
   }
   return html;
 }
-// 교회의 합체 칸: 지금 볼 단계 하나만 (둘 다 할 수 있을 때만 위에 갈래 단추)
+// 성당의 합체 칸: 지금 볼 단계 하나만 (둘 다 할 수 있을 때만 위에 갈래 단추)
 function mgPanel(s, fst, ast) {
   var FP = DS.fuseProg(s), AP = DS.ascProg(s);
   var fuRel = !!(FP.ready.length || FP.fused || DS.charList(s).some(function (c) { return DS.tierOfL(c.L) >= 7; }));
@@ -1320,7 +1320,7 @@ DS.mgMode = function () { return MG.mode; };
 function church() {
   MG.mode = ''; MG.help = false;      // 열 때마다: 지금 할 수 있는 단계부터, 풀이는 접어서
   var fst = { pick: null }, ast = { pick: [] };      // fst: 합일에서 고른 사람들 · ast: 초월에서 고른 사람들 (창이 열려 있는 동안)
-  var o = sheet('교회', function () {
+  var o = sheet('성당', function () {
     var s = G.save, html = '';      // 3.3.0: 「부활」 줄은 없앴다 (지휘관은 쓰러지면 돌아오지 않는다 — 관과 다시 부름은 아래 「관」)
     var hurt = partyHp(), fee = 20 * DS.heroTier(s);
     html += '<div class="row"><span class="ico i-herb"></span><div class="tx"><b>치료 <i class="own">부대 체력 ' + Math.round(hurt * 100) + '%</i></b><small>부대 모두의 체력과 마나를 채운다. 쉬면 아주 천천히 차지만 여기가 빠르다.</small></div>' +
@@ -1389,7 +1389,7 @@ function church() {
     fuAsk(s, pick.slice(), rep, function () { o.close(); });
   });
 }
-// ── 2.1.0 「마을 일」: 대장간 · 영웅관 · 상점(보호 부적) · 교회(치료 · 관 · 합일) · 혼인/이별 · 관 — 시나리오와 전투 밖이면 어디서나 ──
+// ── 2.1.0 「마을 일」: 대장간 · 영웅관 · 상점(보호 부적) · 성당(치료 · 관 · 합일) · 혼인/이별 · 관 — 시나리오와 전투 밖이면 어디서나 ──
 DS.townBusy = function () { return !!(G.scn || G.ending || (G.sim && G.sim.combat)); };
 DS.townWorkWhy = function () { return G.scn ? '시나리오 중에는 마을 일을 볼 수 없다' : '싸우는 중에는 마을 일을 볼 수 없다'; };
 DS.openTownWork = function (parent) {
@@ -1404,7 +1404,7 @@ DS.openTownWork = function (parent) {
     html += row('forge', 'tw_anvil', DS.SHOP_NAME.forge, '대장간 · 강화');
     html += row('merc', 'shop_merc', '영웅관', '영웅 모집', bd.merc);
     html += row('item', 'shop_item', DS.SHOP_NAME.item, '잡화점 · 약초', bd.item);
-    html += row('church', 'church', '교회', '치료, 합일, 초월', bd.church);
+    html += row('church', 'church', '성당', '치료, 합일, 초월', bd.church);
     if (DS.openBlades) html += row('blades', 'tw_grave', DS.SHOP_NAME.blades, '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     if (DS.skillHall) html += row('skills', 'sk_attack', '기술 구경', '연습 결투');
     html += '</div><h4 class="twh">가문과 기록 · 도전</h4><div class="twgrid">';
@@ -1707,8 +1707,8 @@ function nextLine() {      // 결과 창 맨 아래 한 줄: 이제 무엇을 �
   if (n.tier > DS.partyTier(sv)) {
     if (n.tier === 8 && !DS.pinScn(sv)) {
       var P = DS.fuseProg(sv);
-      if (P.can) return P.ok ? '합일할 수 있다. 교회에서 가주 셋을 고른다' : '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대 필요');
-      return '8단 합일: 서로 다른 가문의 7단 Lv10 가주 셋 (교회)';
+      if (P.can) return P.ok ? '합일할 수 있다. 성당에서 가주 셋을 고른다' : '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대 필요');
+      return '8단 합일: 서로 다른 가문의 7단 Lv10 가주 셋 (성당)';
     }
     return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';
   }
@@ -2019,7 +2019,7 @@ DS.showPromo = function (p, cb) {
   var cast = LORE().cast && LORE().cast[ch.cls], t7 = !p.fused && p.to === 7 && cast && cast.t7 && ch.id !== G.save.hero ? (cast.w ? lt(cast.w) + ': ' : '') + '"' + lt(cast.t7) + '"' : '';
   var tail = '';
   if (nextSk && DS.SKILLS[nextSk[0]]) tail = '다음 기술: ' + nextSk[1] + '단에 「' + DS.SKILLS[nextSk[0]].name + '」';
-  else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 교회에서 합일한다';
+  else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 성당에서 합일한다';
   var pl = bw && DS.keepsBody && DS.keepsBody(bw) && p.to < 8 ? 1 : null;      // 2.6.0: 승급하면 옷이 바뀐다 (가문 병과의 그 단 모습). 제 몸을 지닌 종족 · 큰 용병만 제 모습 그대로 — 테두리 빛만 오른다
   var pgq = DS.gradeOfCh(G.save, ch), pfr = function (spr) { return DS.gfr(pgq, spr, { lord: ch.id === G.save.hero, who: ch.id === G.save.hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', cls: 'x' }); };
   var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to, ch.tk)) + '</h2>' +
@@ -2165,7 +2165,7 @@ function rankBlock(who, merc, follow) {
   var h = '<div class="rkbox">';
   h += '<div class="rkhd"><span class="rkk">등급</span><b style="color:' + (G0.col || '#efe6d0') + '">' + esc(G0.name || '') + '</b><small class="schips">' + gEff + '</small></div>';
   h += '<ol class="rkl">' + DS.GRADES.slice(1).map(function (q, i) { var k = i + 1; return '<li class="' + (k === g ? 'on' : k < g ? 'past' : '') + '" style="--rc:' + q.col + '">' + esc(q.name) + '</li>'; }).join('') + '</ol>';
-  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((DS.ascOk(who) ? '11단 ' + DS.ASC[who.tk].t + '. 레벨 110까지. 한 레벨에 10단 전체만큼 경험치가 든다' : who.fz ? (L >= 100 ? '10단 Lv10. 가주면 교회에서 초월해 11단에 오른다' : who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 교회에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
+  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((DS.ascOk(who) ? '11단 ' + DS.ASC[who.tk].t + '. 레벨 110까지. 한 레벨에 10단 전체만큼 경험치가 든다' : who.fz ? (L >= 100 ? '10단 Lv10. 가주면 성당에서 초월해 11단에 오른다' : who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 성당에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
   var lord = !!(DS.ultFor && DS.ultFor(G.save, who)), uv = {}; if (lord && DS.ULT && DS.ULT.vetP) DS.ULT.vetP.forEach(function (q) { uv[DS.tierOfL(q[0])] = q[1]; });      // 맹주: 5단 · 8단 = 필살기 +15%
   var pgl = DS.pgList ? DS.pgList(who) : [], st = DS.vetStars(L);
   h += '<ol class="rkl v t10' + (t >= 11 ? ' t11' : '') + '">' + (t >= 11 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(function (k) { var uu = uv[k], gg = k > 1 ? pgl[k - 2] : null, sk = lord && DS.ULT && DS.ULT.stars.indexOf((k - 1) * 10 + 1) >= 0; return '<li class="' + (k === t ? 'on' : k < t ? 'past' : '') + (uu || sk ? ' ult' : '') + '">' + k + '단' + (uu ? '<i class="rku">필살 +' + Math.round(uu * 100) + '%</i>' : '') + (sk ? '<i class="rku ust">✦</i>' : '') + (gg ? '<i class="rkg">' + esc(DS.pgText(gg)) + '</i>' : '') + '</li>'; }).join('') + '</ol>';
@@ -2493,7 +2493,7 @@ function houseGrid(s) {
 // 부대 탭 한 줄: 합일까지 (7단 Lv10 가문 수). 5단 넘은 가문이 없으면 빈칸
 function fuNear(s) {
   var P = DS.fuseProg(s); if (!P.can) return '';
-  if (P.ok) return '합일할 수 있다. 교회에서 가주 셋을 고른다';
+  if (P.ok) return '합일할 수 있다. 성당에서 가주 셋을 고른다';
   var topT = 0; P.pool.forEach(function (c) { topT = Math.max(topT, DS.tierOfL(c.L)); });
   return topT >= 5 ? '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (s.crest || topT < 6 ? '' : ', 맹세의 깃대 없음') : '';
 }
@@ -2685,7 +2685,7 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
   [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
   html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
-  if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
+  if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 성당에서 합일한다.</small></div></div>';
   if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
   var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
   html += '<h4 id="hjb2">장비 ' + gl.length + '종</h4>';
@@ -3003,7 +3003,7 @@ function tabHelp() {
       '<b>연계</b>: 한 가주의 기술이 맞은 적에게 3초 안에 다른 가주의 기술이 맞으면 20% 더 아프다. 셋째 가주까지 이으면 40%. 기술 단추가 빛나며 「연계 기회」 가 뜰 때 쓰면 된다.',
       '<b>작전 카드</b>: 시나리오 입장 창에서 세 장 가운데 하나를 고를 수 있다. 「작전」은 얻는 것과 잃는 것이 함께 있고, 「내기」는 적이 세지는 대신 이기면 골드를 더 받는다. 안 골라도 된다.',
       '<b>행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다.</b> 싸움이 끝나도 비워지지 않고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
-      '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 교회의 치료로 채운다. 기합으로는 안 찬다.',
+      '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 성당의 치료로 채운다. 기합으로는 안 찬다.',
       '<b>붉게 깜빡이는 칸</b>은 곧 공격이 떨어질 자리다. 게이지가 남아 있으면 부대가 알아서 피한다.',
       '들판의 적은 <b>들어온 길에서 멀수록 세다</b>. 쉬고 있는 무리의 발밑에 단과 레벨이 뜬다. 글자가 노란색이면 권장에 못 미치고, 붉은색이면 지금 부대에 위험하다.',
       '상성은 보병 ▶ 창병 ▶ 기병 ▶ 보병. 화살은 나는 적에게, 신성 공격은 망자와 악마에게 1.5배.',
@@ -3018,13 +3018,13 @@ function tabHelp() {
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 중앙상가 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 중앙상가 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 근린공원에서도 나온다.',
-      '<b>근린공원</b>은 전민동 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
+      '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',
       '<b>가주는 제 모습과 능력치로 싸우고, 기술만 가문의 것을 쓴다.</b> 태생 병과가 가문과 맞으면 기술을 제대로 살린다.',
-      '<b>합일</b>: 맹세의 깃대가 있으면 교회에서 <b>서로 다른 세 가문의 가주</b>(맹주 포함, 7단 Lv10) 셋을 고른다. 가문원과 막사의 사람은 합일하지 않는다. 「합체!」는 안 외쳐도 된다.',
+      '<b>합일</b>: 맹세의 깃대가 있으면 성당에서 <b>서로 다른 세 가문의 가주</b>(맹주 포함, 7단 Lv10) 셋을 고른다. 가문원과 막사의 사람은 합일하지 않는다. 「합체!」는 안 외쳐도 된다.',
       '셋 가운데 <b>대표 가문</b>을 고른다. 처음은 공훈이 가장 큰 곳이고, 맹주가 들면 맹주 가문으로 정해진다. 대표의 가주가 그 가문의 8단에 올라 레벨 70을 넘어 자라고, 공훈 +' + DS.FUSE_HX + '을 받는다. 사람, 장비, 나이, 배우자는 그대로다.',
       '나머지 두 가주는 대표에게 <b>흡수</b>된다. 가계도에는 합일로 남고, 든 장비는 가방으로 간다. 합일해도 대표의 수명은 늘지 않는다.',
       '흡수된 두 가문은 <b>이번 세대가 끝날 때까지 잠든다</b>. 영웅관에서 그 병과가 나와도 열리지 않고, 막사의 그 병과 사람은 기다린다. 다음 세대의 장을 열면 깨어나 영웅관에서 다시 열 수 있다. 가문이 몇 곳 남지 않아도 그 전에는 깨어나지 않는다.',
@@ -3034,7 +3034,7 @@ function tabHelp() {
       '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
       '<b>바닥 없는 갱도</b>는 계족산 동남쪽에 있고 언제든 들어간다. 지도 탭의 갱도 줄을 누르면 걸어가지 않고 그 자리에서 바로 들어간다. 끝나면 들어간 자리로 돌아온다.',
       '갱도는 <b>1층부터</b>, 또는 <b>가장 깊이 깬 층의 다음 층부터</b> 내려간다. 층을 깨면 결과 창 없이 잠깐 숨을 고르고, 체력과 마나가 조금 찬 뒤 다음 층이 저절로 열린다. 모두 쓰러지거나 목표 줄의 「그만두기」를 누르면 끝나고, 그때 한 판의 결과 창이 하나 뜬다.',
-      '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 교회로 가지 않는다.',
+      '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 성당으로 가지 않는다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장. 깬 층마다 그 층의 보상을 받으니 깊이 갈수록 많이 얻는다. 가장 깊이 깬 층이 최고 기록이다.',
       '<b>권장</b> 레벨은 열에 여덟 넘게 이기고 쓰러지는 이가 하나 이하인 부대 평균이다. 평균이 권장보다 낮으면 「권장 미달」, 이길 확률이 반도 안 되면 「위험」, 넉넉하면 「여유」로 보인다.',
       '맹주가 쓰러지면 어른 자식, 막사의 같은 병과, 다른 가문의 가주 가운데 뒤를 고른다. 막사에서 이은 이는 제 레벨 그대로다. 다른 가문의 가주를 고르면 맹주 자리가 그 가문으로 간다. 그 가문의 장비와 공훈은 그대로다.', '옛 맹주 가문은 보통 가문이 된다. 어른 자식 가운데 레벨이 가장 높은 이가 가주가 되고, 없으면 막사의 같은 병과가, 그도 없으면 빈 가문이 된다. 남은 가족은 그 가문의 병과로 막사에 가고, 아이는 자라면 막사로 간다. 새 맹주를 따르지 않는다. 고를 이가 아무도 없으면 대가 끊기고 스무 해가 흐른다. 깬 시나리오는 모두 사라지고 1번부터 다시다. 가문과 사람, 레벨, 장비는 남고, 다시 깨면 처음 깬 보상을 또 받는다.']],
@@ -4236,7 +4236,7 @@ function lgCoffinHtml() {
 }
 function lgBuyRow(cf) {
   var C = LGU().coffin || {}, town = lgInTown();
-  return '<div class="row lgbuy"><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + ', 모신 이 ' + cf.used + '</i></b><small>' + esc(G.zone && G.zone.town ? (C.buyNote || '마을 교회에서 마련합니다.') : town ? '마을 일에서 어디서나 마련한다.' : '싸우는 동안에는 살 수 없다.') + '</small></div>' +
+  return '<div class="row lgbuy"><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + ', 모신 이 ' + cf.used + '</i></b><small>' + esc(G.zone && G.zone.town ? (C.buyNote || '마을 성당에서 마련합니다.') : town ? '마을 일에서 어디서나 마련한다.' : '싸우는 동안에는 살 수 없다.') + '</small></div>' +
     (cf.have >= cf.max ? '<span class="why">가득</span>' : town ? '<button class="btn small gold" data-lgbuy="1">' + coin(cf.price || 0) + '</button>' : '') + '</div>';
 }
 function lgCoffinClick(e, o) {
@@ -4273,7 +4273,7 @@ function lgPartyRow() {      // 부대 탭 맨 위
   var all = lgAll(), ids = Object.keys(all), live = ids.filter(function (k) { return all[k].alive; }).length, cf = lgCoffins(), ev = lgEvents(), last = ev.length ? ev[ev.length - 1] : null;
   return '<div class="row lgentry"><div class="tx"><b>가계도 <i class="own">' + live + '명' + (ids.length > live ? ', 잠든 이 ' + (ids.length - live) : '') + (cf && cf.have ? ', 관 ' + cf.used + '/' + cf.have : '') + '</i></b><small>' + esc(last ? last.text || '' : '혼인, 출생, 후계가 가계도에 남는다') + '</small></div><button class="btn small gold" data-lgmenu="1">보기</button></div>';
 }
-function lgChurchRow() {      // 교회
+function lgChurchRow() {      // 성당
   var cf = lgCoffins(); if (!cf || !lgOn()) return '';
   var C = LGU().coffin || {};
   return '<h4>관</h4><div class="row lgbuy"><i class="lid cofi"></i><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + (cf.used ? ', 모신 이 ' + cf.used : '') + '</i></b><small>' + esc(C.churchNote || C.listHint || '') + '</small></div>' +

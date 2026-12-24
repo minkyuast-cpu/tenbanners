@@ -95,7 +95,7 @@ module.exports = async function (page, shot, L) {
   await click('.menu .quickways [data-twopen]'); await see('townwork');
   await click('.twork .findgo'); await search.fill('치료'); await see('healing');
   await find.locator('[data-place=church]').click(); await L.sleep(360);
-  A(await ev(() => [...document.querySelectorAll('.ov:not(.ghost) .sh h3')].pop().textContent.includes('교회')), 'church opens from town finder');
+  A(await ev(() => [...document.querySelectorAll('.ov:not(.ghost) .sh h3')].pop().textContent.includes('성당')), 'church opens from town finder');
   await ev(() => { DS.ui.closeAll(); DS.openMenu('bag'); DS.G.scn = DS.scn(1); });
   await click('.menu:not(.ghost) .findgo');
   A(await find.locator('[data-place=church]').isDisabled() && await find.locator('[data-place=mon]').isEnabled(), 'scenario permits books and blocks shops');

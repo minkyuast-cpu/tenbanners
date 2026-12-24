@@ -3816,7 +3816,7 @@ DS.cardArt = function (s, W, H) {
   if (foes.length) { var f = darkShape(foes, Math.min(H * (foes.length > 1 ? 0.6 : 0.97), W * (foes.length > 1 ? 0.2 : 0.66) * foes[0].h / foes[0].w), dpr, M.rim); f.className = 'sc-foe'; el.appendChild(f); }
   return el;
 };
-// ───────── 2.15 사건 연출의 배경 띠 (cine.js): 일이 벌어지는 곳 — 교회(혼인 · 이별 · 잇다 · 합일) · 집(출생 · 성년 · 노년) · 들판(가문 · 공훈 · 넘기기) · 갱도 ─────────
+// ───────── 2.15 사건 연출의 배경 띠 (cine.js): 일이 벌어지는 곳 — 성당(혼인 · 이별 · 잇다 · 합일) · 집(출생 · 성년 · 노년) · 들판(가문 · 공훈 · 넘기기) · 갱도 ─────────
 // 얼굴 뒤에 흐릿하게 깔리는 그림이라 큰 덩어리와 빛만 그린다. 가장자리는 CSS 가 지운다.
 var BACK = { wed: ['church', 'warm'], succ: ['church', 'warm'], fuse: ['church', 'gold'], ascend: ['church', 'gold'], death: ['church', 'cold'], fallx: ['church', 'cold'],
   birth: ['home', 'dawn'], adult: ['home', 'dawn'], elder: ['home', 'dusk'],

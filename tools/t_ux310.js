@@ -32,7 +32,7 @@ module.exports = async function (page, shot, L) {
       minW: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().width; })), minH: Math.min.apply(null, tw.map(function (t) { return t.getBoundingClientRect().height; })),
       sk: sk ? getComputedStyle(sk).display : 'none', go: !go.hidden, goT: go.textContent, goW: Math.round(r.width), goH: Math.round(r.height), txt: b.innerText, sw: document.documentElement.scrollWidth, vw: innerWidth, dockH: Math.round(b.getBoundingClientRect().height) }; });
   await shot('town_dock');
-  A(c.town && c.n === 6 && c.names === '대장간,영웅관,잡화점,교회,도감소,마을 일' && c.sk === 'none', 'town: the bottom row is six town tiles instead of skills ' + JSON.stringify({ n: c.n, names: c.names, sk: c.sk }));
+  A(c.town && c.n === 6 && c.names === '대장간,영웅관,잡화점,성당,도감소,마을 일' && c.sk === 'none', 'town: the bottom row is six town tiles instead of skills ' + JSON.stringify({ n: c.n, names: c.names, sk: c.sk }));
   A(/모집권 7/.test(c.badges) && /약초 없음/.test(c.badges), 'the tiles carry what to do now (tickets, no herbs): ' + c.badges);
   A(c.minW >= 56 && c.minH >= 44 && c.sw <= c.vw, 'tiles are easy to press (' + Math.round(c.minW) + '×' + Math.round(c.minH) + '), no sideways scroll');
   A(c.go && /출전/.test(c.goT) && /14\./.test(c.goT) && c.goW >= 60 && c.goH >= 44 && !bad(c.txt), 'the gold 「출전」 button names the next scenario: ' + c.goT.replace(/\s+/g, ' '));

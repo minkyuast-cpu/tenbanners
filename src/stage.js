@@ -2,7 +2,7 @@
 //   ① 도입의 무대 (DS.stagePrologue): 검은 화면의 첫 두 줄 → 밤 언덕의 열 깃발(아홉이 차례로 내려간다) → 단톡방 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
 //   ② 엔딩의 무대 (DS.stageEnding): 검게 가라앉고(싸움 화면 · HUD 가 걷힌다) 해가 8초 남짓 떠오른다. 줄은 가운데 하나씩. 「1」 줄은 말풍선, 먼저 간 이름은 한 사람씩, 마지막 줄은 잠깐 머문다.
 //   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「낡은 깃발」.
-//   ④ 교회의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서 — 어둑한 바탕과 촛불.
+//   ④ 성당의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서 — 어둑한 바탕과 촛불.
 //   줄을 넘기는 창은 game.js 의 story() 그대로다 (opt.stage). 조용한 시험(G.quiet) · 움직임 줄이기는 모두 바로.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -178,7 +178,7 @@ function proTip(text, n) {
 }
 DS.proTip = proTip;
 
-// ───────── HUD 걷기 · 장막 (엔딩 · 교회) ─────────
+// ───────── HUD 걷기 · 장막 (엔딩 · 성당) ─────────
 // #stgkeep: 싸움 화면과 HUD 를 덮는 장막. 엔딩에서는 해돋이 그림을 지닌 채 기록 · 다음 세대 · 위업 창 뒤에 남고, 들판으로 돌아갈 때(DS.stageClear — game.js enterZone · startScenario) 걷힌다.
 function keepEl(cls, html) {
   var host = sg(); if (!host) return null;
@@ -240,8 +240,8 @@ DS.stageEnding = function (lines, cb) {
 };
 function mundong() { try { var l = DS.say('dawn', ''); return String(l.w || '김철수').replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) { return '김철수'; } }
 
-// ───────── ④ 교회의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
-// DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 교회 앞마당이 어둑하게 비친다.
+// ───────── ④ 성당의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
+// DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 성당 앞마당이 어둑하게 비친다.
 DS.riteVeil = function (on, o) {
   if (!on) { DS.stageClear(); return null; }
   var fl = ''; for (var i = 0; i < 9; i++) fl += '<i class="cdl" style="--i:' + i + ';--x:' + [8, 19, 31, 43, 50, 57, 69, 81, 92][i] + '%;--h:' + [18, 30, 14, 26, 36, 22, 16, 32, 20][i] + 'px"><u></u></i>';

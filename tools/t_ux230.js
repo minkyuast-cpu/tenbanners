@@ -81,6 +81,6 @@ module.exports = async function (page, shot, L) {
   A(c.last < c.vh && c.clip === 0 && c.sw <= 390 && !bad(c.txt), 'town work: every tile fits on one screen (last bottom ' + Math.round(c.last) + ' / ' + c.vh + '), no clipped names');
   await shot('town');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-tw="church"]').click(); }); await sleep(500);
-  A(await ev(() => /교회/.test(([].slice.call(document.querySelectorAll('#app .ov header h3')).pop() || {}).textContent || '')), 'town work: a tile opens its window');
+  A(await ev(() => /성당/.test(([].slice.call(document.querySelectorAll('#app .ov header h3')).pop() || {}).textContent || '')), 'town work: a tile opens its window');
   console.log('PASS');
 };

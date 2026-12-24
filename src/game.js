@@ -534,7 +534,7 @@ function refreshUnits(full) {
 function rebuildParty() {
   var sim = G.sim; if (!sim) return;
   syncVitals();
-  var me = sim.byId[G.sel] || sim.cmds()[0], at0 = !me && G.zone && G.zone.town && !G.scn ? churchPos(G.zone.id) : null, x = me ? me.x : at0 ? at0.x : 1, y = me ? me.y : at0 ? at0.y : 1;      // 2.6.0: 설 사람이 아무도 없던 마을(맹주를 잃은 의식 중)에서는 교회 문 앞에 선다 (예전: 지도 구석)
+  var me = sim.byId[G.sel] || sim.cmds()[0], at0 = !me && G.zone && G.zone.town && !G.scn ? churchPos(G.zone.id) : null, x = me ? me.x : at0 ? at0.x : 1, y = me ? me.y : at0 ? at0.y : 1;      // 2.6.0: 설 사람이 아무도 없던 마을(맹주를 잃은 의식 중)에서는 성당 문 앞에 선다 (예전: 지도 구석)
   sim.units.filter(function (u) { return u.side === 'ally'; }).forEach(function (u) { sim.remove(u); delete G.view.vu[u.id]; });
   placeParty(sim, x, y);
   sim.units.forEach(function (u) { if (u.side === 'ally' && !G.view.vu[u.id]) G.view.vu[u.id] = G.view.mkVu(u, true); });
@@ -630,7 +630,7 @@ function enterZone(id, from, pos) {
   var z = DS.buildZone(id), s = G.save;
   if (!z.town) { var wt0 = document.getElementById('wedtip'); if (wt0) wt0.remove(); }      // 혼인 안내 띠는 마을에서만
   syncVitals();
-  if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 교회의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
+  if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 성당의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
   G.zone = z; G.scn = null; G.pitRun = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
   G.goal = null; G.bcast = null; G.mercSeen = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   s.zone = id; s.visited[id] = true; if (z.town) s.town = id;
@@ -646,7 +646,7 @@ function enterZone(id, from, pos) {
     mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, gi: o.gi, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
   carryLocks(sim); G.sim = sim; G.lost = []; if (DS.shadeUI) DS.shadeUI.off();
   var sbS = [];
-  if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 교회의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
+  if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 성당의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
   placeParty(sim, start.x, start.y);
   sim.hunt = false;
   if (DS.fieldEnter) DS.fieldEnter(sim, z, s);      // r47: 들판의 기습·필드 보스 (field.js)
@@ -1081,7 +1081,7 @@ function linEnd(win) {
 }
 // 쌓인 가계도 사건을 화면에 넘긴다. lineage_ui 의 DS.openLineageRite(queue, done) 가 있으면 그 창(후계 의식·관·출생 알림)이, 없으면 자동으로 후계를 정하고 토스트로.
 function lineageFlush(cb, mine) {
-  if (!mine && $('#stgkeep.rite')) return;      // 2.6.0: 교회의 의식이 열려 있다 — 그 의식이 대기열을 모두 다룬다 (마을에 들어설 때의 나이 소식도 거기에 실린다)
+  if (!mine && $('#stgkeep.rite')) return;      // 2.6.0: 성당의 의식이 열려 있다 — 그 의식이 대기열을 모두 다룬다 (마을에 들어설 때의 나이 소식도 거기에 실린다)
   if (DS.egPassOn && DS.egPassOn(G.save)) { if (cb) cb(); return; }      // 3.3.0: 스무 해 창 동안은 그 창이 다룬다
   if (DS.funeralWrap) cb = DS.funeralWrap(cb, mine);      // 2.16.0: 맹주 · 가주가 떠났으면 원래 창이 모두 끝난 뒤 장례 장면이 이어진다 (funeral.js)
   var sv = G.save, q = G.lineageQ || [], fin = function () { G.riteBusy = false; if (DS.linVacant && DS.linVacant(sv).length) (DS.linAutoAll(sv) || []).forEach(function (e) { if (e.ev) later(DS.linEvText(sv, e.ev), 4200); }); if (sv.runs && sv.runs.n !== G.runsN) { G.runsN = sv.runs.n; DS.markPois(); } persist(); if (cb) cb(); };      // 2.3.2: 대가 끊겨 깬 시나리오가 사라졌으면 입구 표시 · 목표 줄을 곧바로
@@ -1108,27 +1108,27 @@ function loseWhy() {
 }
 function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
-  if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 교회로 가지 않는다)
+  if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 성당으로 가지 않는다)
   if (G.ending) return; G.ending = true; lostMark();
   var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down);      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
-  dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 교회 앞까지 잇는다
+  dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 성당 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
   setTimeout(function () { if (G.ending) { vban('lose', '전멸', '', 1000); A('slam'); } }, 420);
   try { if (DS.winsAtLose) DS.winsAtLose(G.scn); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승이 끊긴다 (wins.js)
   if (G.sim.duet) delete sv.duetStory;
-  linEnd(false); persist();      // 2.9 가계도: 쓰러진 지휘관은 모두 숨을 거두었다 (부활 골드 없음) — 교회에서 후계를 정한다
+  linEnd(false); persist();      // 2.9 가계도: 쓰러진 지휘관은 모두 숨을 거두었다 (부활 골드 없음) — 성당에서 후계를 정한다
   setTimeout(function () {
     toastOff();
-    var o = overlay('<div class="result lose r26">' + (DS.sceneArt ? DS.sceneArt('lose') || '' : '') + '<div class="rhead"><span class="rskull">' + icon('skull', 34) + '</span><h2><span class="gtext">전멸</span></h2></div><p class="gfx-in" style="--i:0">가주 ' + n + '명이 쓰러져 돌아오지 못한다. 가문과 남은 이들이 ' + esc(DS.ZONES[sv.town].name) + ' 교회로 돌아왔다.</p>' +
+    var o = overlay('<div class="result lose r26">' + (DS.sceneArt ? DS.sceneArt('lose') || '' : '') + '<div class="rhead"><span class="rskull">' + icon('skull', 34) + '</span><h2><span class="gtext">전멸</span></h2></div><p class="gfx-in" style="--i:0">가주 ' + n + '명이 쓰러져 돌아오지 못한다. 가문과 남은 이들이 ' + esc(DS.ZONES[sv.town].name) + ' 성당으로 돌아왔다.</p>' +
       (why.length ? '<ul class="why">' + why.map(function (t, i) { return '<li class="gfx-in" style="--i:' + (i + 1) + '">' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="dim">' + (hd ? '교회에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
-      '<button class="btn gold wide" data-close>교회로</button></div>', 'modal center');
+      '<p class="dim">' + (hd ? '성당에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
+      '<button class="btn gold wide" data-close>성당으로</button></div>', 'modal center');
     o.onclose = function () { if (!toChurch()) lineageFlush(function () { backToField(true); }); };
     if (DS.fieldReport) DS.fieldReport(o, G.scn, true);
   }, 1400);
 }
-// 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서. 「교회로」 → 검게 가라앉는다 → 마을의 교회 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
-//   차례는 예전 그대로다: 의식이 먼저, 막사의 자동 계승(DS.sbTick) · 자동 후계(안전망)는 그 뒤 — 의식이 끝나면 예전처럼 마을에 들어선다(enterZone). 돌려주는 것: 교회에서 치렀는가
+// 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서. 「성당으로」 → 검게 가라앉는다 → 마을의 성당 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
+//   차례는 예전 그대로다: 의식이 먼저, 막사의 자동 계승(DS.sbTick) · 자동 후계(안전망)는 그 뒤 — 의식이 끝나면 예전처럼 마을에 들어선다(enterZone). 돌려주는 것: 성당에서 치렀는가
 function toChurch() {
   var sv = G.save; if (!DS.riteVeil || !sv || !(DS.linVacant && DS.linVacant(sv).length) || (DS.egPassOn && DS.egPassOn(sv))) return false;
   var enter = function () {
@@ -1137,7 +1137,7 @@ function toChurch() {
     try { backToField(true); ok = true; } catch (x) { loopErr(x, 'church'); } finally { G.church = false; }
     if (!ok) { G.riteBusy = false; lineageFlush(function () { backToField(true); }); return; }
     G.pendBan = null; G.pendCamp = null;
-    DS.riteVeil(true, { label: DS.ZONES[sv.town] ? DS.ZONES[sv.town].name + ' 교회' : '교회' });
+    DS.riteVeil(true, { label: DS.ZONES[sv.town] ? DS.ZONES[sv.town].name + ' 성당' : '성당' });
     G.hold++;
     lineageFlush(function () {
       G.riteBusy = false; G.hold = Math.max(0, G.hold - 1);
@@ -1770,12 +1770,12 @@ function townBadges(s) {
   var FP = null, AP = null, bl = 0;
   try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
-  var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
+  var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 성당에 「치료」 딱지
   var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.17.0: 새로 적힌 몬스터 (dexslip.js)
   return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '근린공원' : '' };
 }
 DS.townBadges = townBadges;
-var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
+var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '성당'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
 function townRow() {
   var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="마을 바로 가기"></div>');
   TOWN_TILES.forEach(function (t) {
@@ -2248,7 +2248,7 @@ function updateQuest() {
     var ms = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master || c.L > 70; }).sort(function (a, b) { return b.L - a.L; }), plan = fusePlan(sv);
     if (ms.length && DS.tierOfL(ms[0].L) >= n.tier) { text = DS.charName(ms[0]) + ' ' + lvText(ms[0].L) + ', ' + n.id + '. ' + n.name; menu = 'party'; }
     else if (n.tier >= 9 && ms.length) { text = DS.charName(ms[0]) + ' ' + lvText(ms[0].L) + ' → 9단, ' + n.id + '. ' + n.name; menu = 'party'; }
-    else if (plan && plan.st.ok) { text = '합일 준비 끝, 교회로'; guide = wayTo(z, z.town ? z.id : sv.town, function (p) { return p.t === 'shop' && p.kind === 'church'; }); dest = { zone: z.town ? z.id : sv.town, pick: function (p) { return p.t === 'shop' && p.kind === 'church'; } }; }
+    else if (plan && plan.st.ok) { text = '합일 준비 끝, 성당으로'; guide = wayTo(z, z.town ? z.id : sv.town, function (p) { return p.t === 'shop' && p.kind === 'church'; }); dest = { zone: z.town ? z.id : sv.town, pick: function (p) { return p.t === 'shop' && p.kind === 'church'; } }; }
     else if (plan) {
       text = '합일: 7단 Lv10 가문 ' + plan.done + '/' + plan.total + ', ' + (plan.low.length ? DS.CLASSES[plan.low[0].ch.cls].name + ' ' + lvText(plan.low[0].L) : '맹세의 깃대가 필요하다');
       menu = 'party'; var ptx = text;
@@ -3018,12 +3018,12 @@ function onDrops(e) {
 // 지역 배경음: 그래픽팀의 지역 곡 고르기가 있으면 그것으로
 function zoneBgm(z) {
   var a = DS.Audio, t = null;
-  if (G.mournOn && z && z.town && !G.scn) { a.bgm('mourn'); return; }      // 2.6 애도: 전멸 뒤 교회 앞을 떠날 때까지는 애도 곡 (mournTick 이 푼다)
+  if (G.mournOn && z && z.town && !G.scn) { a.bgm('mourn'); return; }      // 2.6 애도: 전멸 뒤 성당 앞을 떠날 때까지는 애도 곡 (mournTick 이 푼다)
   G.mournOn = false;
   if (a.zoneTrack) { try { t = a.zoneTrack(z); } catch (x) { t = null; } }
   a.bgm(typeof t === 'string' && t ? t : z.town ? 'town' : 'map');
 }
-// 2.6 애도 곡은 전멸 카드에서 시작해 의식을 지나, 교회 앞을 떠나면(문에서 네 칸 · 마을을 나섬 · 싸움에 들어감) 지역 곡으로 돌아간다. 다른 곳에서 쓰려면 DS.Audio.bgm('mourn') · DS.mournBgm(true|false)
+// 2.6 애도 곡은 전멸 카드에서 시작해 의식을 지나, 성당 앞을 떠나면(문에서 네 칸 · 마을을 나섬 · 싸움에 들어감) 지역 곡으로 돌아간다. 다른 곳에서 쓰려면 DS.Audio.bgm('mourn') · DS.mournBgm(true|false)
 function mournTick(now) {
   if (!G.mournOn || now - (G.mournT || 0) < 400) return; G.mournT = now;
   if (G.ending || $('.ov', root()) || (DS.cineBusy && DS.cineBusy())) return;
@@ -3166,11 +3166,11 @@ function ultCut(u, S) {
   clearTimeout(G.ultCutTm); G.ultCutTm = setTimeout(function () { el.classList.remove('on'); }, ud + 30);
 }
 DS.ultCut = ultCut;
-// 누군가 7단 10레벨에 닿았다: 그 깃발이 얼마나 모였는지 알린다. 다 모였으면 교회로.
+// 누군가 7단 10레벨에 닿았다: 그 깃발이 얼마나 모였는지 알린다. 다 모였으면 성당으로.
 function fuseNews(up) {
   var sv = G.save, P = DS.fuseProg(sv); if (!P.can) return;
   var nm = up && up.who ? (up.hero ? DS.charName(sv.chars[sv.hero]) : (up.who.ttl || up.who.n || '')) : '';
-  if (P.ok) banner('합일 준비 끝', '교회에서 서로 다른 가문의 가주 셋을 고른다', 3400);
+  if (P.ok) banner('합일 준비 끝', '성당에서 서로 다른 가문의 가주 셋을 고른다', 3400);
   else banner((nm ? nm + ', ' : '') + '7단 Lv10', '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대는 아직'), 2800);
   if (!G.scn) updateQuest();
 }
@@ -3449,7 +3449,7 @@ DS.startGame = function () {
   applyCalm(); G.goldShown = null;
   layoutInsets();
   G.view.mtag = (sv.opt && sv.opt.mtag) || 'sel';      // 용병 이름표 (그래픽팀이 읽는다): 'sel' 고른 지휘관의 용병만 · 'all' · 'off'
-  var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 교회에서 의식을 띄운다
+  var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 성당에서 의식을 띄운다
   if (vac) { G.riteBusy = true; sv.zone = sv.town || sv.zone; sv.pos = churchPos(sv.zone); }      // riteBusy: placeParty 의 안전망이 먼저 채우지 않게 (의식이 끝나면 내린다)
   enterZone(sv.zone || 'caosia', null, sv.pos);
   if (vac) resumeRite(); else if (DS.funeralDue && DS.funeralDue()) setTimeout(function () { resumeFuneral(0); }, 1500);      // 4.3.2: 이어 할 때 이미 밀려 있던 장례만 (그 뒤에 생긴 것은 싸움 끝의 원래 길이 다룬다)

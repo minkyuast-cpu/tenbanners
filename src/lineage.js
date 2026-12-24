@@ -737,10 +737,10 @@ DS.linLapse = function (s, chId, opt) {
 };
 // 이야기 줄 (lore.js LINEAGE.lapse 가 있으면 그쪽). {house} 옛 가문 · {a} 새 대장 · {b} 떠난 대장 · {y1} 새 해 · {new} 새 가문
 DS.LAPSE_TXT = {
-  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 교회 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
+  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 성당 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
   pass: ['봄이 스무 번 오고 갔다.', '전민동 뒷산의 무덤에 풀이 자랐다.'],
   kid: ['그 사이 남겨진 아이가 자라 어른이 되었다.', '아이는 접힌 깃발 앞에 오래 서 있었다.'],
-  stranger: ['어느 가을, 낯선 이가 교회 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
+  stranger: ['어느 가을, 낯선 이가 성당 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
   rise: ['{a}{이가} 먼지 앉은 깃발을 내려 손에 쥐었다.', '가문력 {y1}년. 깃발이 다시 오른다. 단톡방도 다시 시끄럽다.'],
   keep: '옛 이름 {house}{을를} 그대로 잇는다.',
   renew: '옛 깃발에 새 이름 {new}{을를} 건다.',
@@ -1046,7 +1046,7 @@ DS.linFix = function (s) {
   if (!old) { var zz = DS.ZONES && DS.ZONES[s.zone]; DS.linSettle(s, zz && !zz.town ? zz.name : ''); }      // 싸움 중에 꺼진 판: 쓰러진 지휘관은 그대로 죽음이 확정된다 (자리: 사냥터면 그 지역, 시나리오였으면 비워 둔다 → 글은 「전장」)
   DS.linPrune(s);      // r8 (tech 3): 가계도 밖 용병의 임시 사람 가지치기 (옛 저장에 쌓인 것도 여기서 준다)
   var hc = s.chars[s.hero]; if ((hc && hc.ps) || (s.mercs || []).some(function (m) { return m && m.h; })) DS.surSync(s);      // 2.15.1: 옛 저장의 어긋난 성을 가문 이름에 맞춘다 (본디 성은 osn · 3.x 모양은 DS.bnFix 가 옮긴 뒤 DS.mercTidy 에서)
-  // 3.3 (tech 2): 여기서 후계를 자동으로 정하지 않는다 — 빈자리(ch.vac)는 저장에 남고, 이어하기 뒤 교회에서 후계 의식이 뜬다 (game.js startGame). 출전 전 안전망(placeParty)은 그대로.
+  // 3.3 (tech 2): 여기서 후계를 자동으로 정하지 않는다 — 빈자리(ch.vac)는 저장에 남고, 이어하기 뒤 성당에서 후계 의식이 뜬다 (game.js startGame). 출전 전 안전망(placeParty)은 그대로.
   return s;
 };
 })();

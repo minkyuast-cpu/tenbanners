@@ -183,7 +183,7 @@ module.exports = async (page, shot, L) => {
   c = await waitFor(() => { var el = document.querySelector('.cine.ck-death'); return el ? (el.querySelector('.cgb') || {}).textContent || '-' : ''; });
   A(c === '장비 2점이 가방으로 돌아왔다', 'the 맹주 falls: farewell cinematic says 「' + c + '」');
   await ev(() => DS.cineSkip()); await sleep(700);
-  await waitFor(() => !!document.querySelector('.ov .lgrite .gbl'), null, 12000);      // 2.6.0: 추도는 교회에서 치른다 — 창이 뜰 때까지 기다린다
+  await waitFor(() => !!document.querySelector('.ov .lgrite .gbl'), null, 12000);      // 2.6.0: 추도는 성당에서 치른다 — 창이 뜰 때까지 기다린다
   c = await ev(() => { var g0 = document.querySelector('.ov .lgrite .gbl'), o = g0 ? g0.closest('.lgrite') : document.querySelector('.ov .lgrite'), s = DS.G.save, h = s.chars[s.hero], b = window.__h; return { gb: (o.querySelector('.gbl') || {}).textContent || '',      // 창이 둘일 수 있다 (추도 · 「장비가 없다」) — 줄이 있는 창을 본다
     w: h.w, a: h.a, bw: s.gear[b.w] || 0, ba: s.gear[b.a] || 0, hl: Object.keys(s.gh || {}).filter(function (k) { return s.gh[k].hl; }).length - b.hl }; });
   A(c.gb === '장비 2점이 가방으로 돌아왔다' && c.w == null && c.a == null && c.bw >= 1 && c.ba >= 1 && c.hl === 1, 'succession rite, mourning step: the line is there; the seat is stripped, both pieces are in the bag, one heirloom ' + JSON.stringify(c));

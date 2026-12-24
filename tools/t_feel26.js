@@ -141,7 +141,7 @@ module.exports = async function (page, shot, L, env) {
   A(!/\dG\b/.test(c.txt), 'forge: no 「G」 prices');
   await shot('keeper_forge');
   c = await sheetOf('church');
-  A(/교회지기/.test(c.keep) && /체력은 쉬어도 아주 천천히 돌아옵니다/.test(c.keep), 'church keeper (nobody lost yet): ' + c.keep);
+  A(/성당지기/.test(c.keep) && /체력은 쉬어도 아주 천천히 돌아옵니다/.test(c.keep), 'church keeper (nobody lost yet): ' + c.keep);
   A(/합일\s*7단 Lv10 가주 셋이 모이면 열린다 \(0\/3\)/.test(c.txt.replace(/\n/g, ' ')) && !/흡수된다/.test(c.txt), 'church at the start: one locked row instead of the 합일 paragraph');
   await shot('church_locked');
   await L.edit(page, function () { s.fallen = (s.fallen || []).concat([{ n: '돌쇠', at: '갑천 둔치', t: 'm_sword', g: 2 }]); });
@@ -253,7 +253,7 @@ module.exports = async function (page, shot, L, env) {
   A(await ev(() => !document.querySelector('#savedTick').classList.contains('on')), 'and it is gone a second later');
   await L.closeAll(page);
 
-  // ── 애도 곡: 교회 앞에서는 그대로, 걸어 나가면 놓는다 (전멸 뒤에는 onLose 가 건다 — 아래 B1) ──
+  // ── 애도 곡: 성당 앞에서는 그대로, 걸어 나가면 놓는다 (전멸 뒤에는 onLose 가 건다 — 아래 B1) ──
   await ev(() => { var G = DS.G, s = G.save; G.quiet = true; DS.ui.closeAll(); var z = DS.buildZone(s.town), p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'church'; })[0]; DS.enterZone(s.town, null, { x: p.x, y: p.y + 1 }); DS.mournBgm(true); });
   await sleep(1500);
   c = await ev(() => { var G = DS.G, me = G.sim.byId[G.sel]; return { mourn: G.mournOn, town: !!G.zone.town && !G.scn, x: me && me.x, y: me && me.y }; });
