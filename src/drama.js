@@ -238,6 +238,9 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(w==='보리')return '성심기사단 기수';
+  if(w==='금실')return '성심기사단장 · 보리 엄마';
+  if(w.indexOf('오르벨')!==-1)return '한빛탑의 군주 · 보리 아빠';
   if(w==='윤슬')return id<2?'전민동 방송실':'해준의 누나';
   if(w==='해준')return '윤슬의 동생';
   if(w==='옥분')return '윤슬과 해준의 엄마';
@@ -284,6 +287,8 @@ DS.dramaStage = function(lines,who,opt) {
       o.classList.toggle('dr-still',!!still);
       var imprint=(id===17 || id===18) && DS.watchPicture ? DS.watchPicture(id,DS.storyText(l).t) : null;
       if (imprint!=null) key='palm/'+id+'/'+imprint;
+      var bread=l && l.parcel;
+      if(bread)key='bakery/'+bread;
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
       if(question)question.hidden=!!night;
@@ -292,7 +297,7 @@ DS.dramaStage = function(lines,who,opt) {
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
-        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) :
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : bread ? DS.parcelArt(bread) :
           picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
         view.dataset.cut=key; last=key;
       }

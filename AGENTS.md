@@ -112,6 +112,7 @@
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
+| 줄 끝에서 만나요 | 5.49.0. 웹판 시작과 설정의 홈 화면·전체화면은 `src/phone.js`와 `web_assets/launch-sw.js`에서 처리한다. 게임과 저장을 서비스 워커에 보관하지 않는다. 성심기사단의 봉투는 `src/story2.js`에서 3화 선택을 읽고 `src/daejeon.js`에서 그린다. `tools/t_phone.js`는 웹판에서, `tools/t_bakery.js`는 양쪽에서 확인한다. |
 | 전민동 꽃수레 | 5.48.0. `src/neighborhood.js`의 상가와 근린공원 그림은 두 지도와 칼 뽑기에서 같이 쓴다. 가게를 먼저 들른 순서는 한 번의 나들이 동안에만 기억한다. `tools/t_neighborhood.js`, `tools/t_blades.js`. |
 | `src/notes.js` | 판 번호와 패치 노트 |
 

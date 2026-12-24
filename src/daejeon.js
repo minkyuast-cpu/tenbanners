@@ -59,6 +59,99 @@ function sign(scene) {
     })+r(0,34,141,2,deep?'#4d7990':'#ef8053'));
 }
 // 장면마다 다른 색의 하늘. 수면 아래 같은 도시가 거꾸로 보이고, 밤에는 아래쪽에만 불빛이 남는다.
+// 빵 봉투와 줄 끝의 팻말은 한빛탑 아래 같은 자리에서 다시 만난다.
+// 줄에 붙은 소품 이름만 읽는다. 전환·앞 줄·다시 보기 모두 같은 그림을 쓴다.
+function parcelArt(k) {
+  var ink='#14162d',paper='#ffdfa5',red='#ae4034',gold='#f6b55d', table='#573237';
+  function oval(x,y,w,h,c){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';}
+  function put(x,y,s,a){return group('transform="translate('+x+' '+y+') scale('+s+')"',a);}
+  function label(y,t,color,size){return '<text x="0" y="'+y+'" font-family="TBTitleB, sans-serif" font-size="'+size+'" text-anchor="middle" fill="'+color+'" font-weight="700">'+t+'</text>';}
+  function sign(){
+    return r(-7,0,14,201,table)+r(-5,0,4,198,gold)+
+      p('M-103-55L97-55L108-19L100 45L-98 50L-110 24Z','#5e2635')+
+      r(-96,-46,191,84,'#862e38')+r(-94,-45,188,4,paper)+r(-93,30,187,3,gold)+
+      label(13,'줄 끝','#fff3ca',49)+dot(-82,-7,4,paper)+dot(82,-7,4,paper);
+  }
+  function loaf(){
+    var crust=p('M-121 10Q-118-49-43-75Q26-102 90-52Q152 0 109 43Q77 74-30 64Q-118 58-121 10Z','#833d2c')+
+      oval(0,-7,119,64,'#bb5826')+oval(-6,-20,107,59,'#e48333')+oval(-22,-29,76,42,gold);
+    return crust+times(81,function(i){
+      var x=104*Math.cos(i*2.4)*Math.sqrt(i/81),y=-15+60*Math.sin(i*2.4)*Math.sqrt(i/81),z=4+i*3%8;
+      return dot(x,y+3,z,'#ad4e29')+dot(x,y,z,['#ffcf7b','#f39b43','#f9b151'][i%3])+dot(x-2,y-4,z*.45,paper);
+    });
+  }
+  function fruit(t){
+    if(t==='mango')return p('M-22-15L9-28L28-10L18 17L-13 24L-26 9Z','#e87f28')+p('M-22-15L8-28L28-10L-5 2Z','#ffe484')+p('M-22-15L-5 2L-13 24L-26 9Z','#ffb523');
+    if(t==='winter')return p('M0-29Q44 5 17 21Q0 31-19 19Q-40 1 0-29Z','#743329')+oval(-3,15,18,8,'#e2a764')+oval(-10,-3,7,10,'#b9633c');
+    return p('M0 27Q-31 14-22-14Q-16-30 0-25Q23-29 24-7Q23 16 0 27Z','#d73e44')+
+      oval(-6,-4,14,18,'#ff6051')+p('M-20-18L-10-27L-6-37L3-28L15-34L18-21L4-23L-4-14L-7-23Z','#4e8841')+
+      times(6,function(i){return dot(i%3*11-11,Math.floor(i/3)*12-7,2,'#ffe08a');});
+  }
+  function cake(t){
+    var jam=t==='mango'?'#f7a333':t==='winter'?'#955437':'#bf3342';
+    var a=oval(0,104,163,42,'#8d6675')+oval(0,94,164,42,'#fff1cc')+oval(0,92,143,32,'#ce9e7a');
+    for(var n=1;n>=0;n--){
+      var h=n*71;
+      a+=put(0,h,1,oval(0,10,125,29,'#5d2931')+r(-125,-49,250,60,'#f8c77f')+
+        oval(0,-4,125,29,'#feecc3')+r(-125,-47,250,44,'#fff0d6')+
+        times(7,function(i){var x=33*i-99;return oval(x,-11-x*x/580,14,18,jam)+oval(x,-9-x*x/580,8,13,'#fff2b578');}));
+    }
+    return a+oval(0,-51,125,35,'#fff7e4')+
+      times(16,function(i){return put(95*Math.cos(i*2.4)*Math.sqrt(i/16),-86+i*3,1.15,fruit(t));});
+  }
+  function family(x,y,size,flag){
+    var a=dot(0,-67,17,ink)+p('M-17-53Q0-65 17-53L24-5L12 0L9 28H2L0 3L-5 28H-12L-14 0L-28-5Z',ink);
+    if(flag)a+=p('M-6-52Q-54-62-79-44L-34-39L-14-29L10-48Z',red);
+    return put(x,y,size,a);
+  }
+  function post(x,y,size,facing){
+    return put(x,y,size,group('transform="scale('+facing+' 1)"',
+      r(-6,0,12,244,table)+r(-4,0,3,244,gold)+
+      p('M-65-23H30L30-37L74 0L30 37V23H-65Z','#6c3032')+
+      p('M-60-18H35V-27L66 0L35 27V18H-60Z',gold)+
+      p('M-43-4H22V-13L43 0L22 13V4H-43Z',table)));
+  }
+  if(k==='line'||k==='arrows'||k==='high'){
+    var crowd=r(0,557,900,243,ink)+times(13,function(i){return family(45+68*i,525,1+i%3*.27,false);});
+    if(k==='high'){
+      // 바르간의 지게에 올라타 한빛탑 쪽으로 외치는 보리.
+      return crowd+l('M363 251L440 501M359 341H473',table,17)+l('M359 252L437 501M361 337H466',gold,5)+
+        family(421,303,1.24,true)+l('M426 243L462 226L476 207',ink,11)+
+        p('M363 557V443Q369 384 449 373L494 373Q558 378 578 437L603 557Z','#302641')+
+        dot(475,345,44,'#302641')+l('M391 395L510 522M510 386L390 524','#9f5e42',15)+
+        dot(450,459,17,gold)+dot(450,459,10,table)+
+        put(541,189,.85,sign())+l('M556 435L568 381L541 342','#302641',26)+dot(541,342,17,'#302641');
+    }
+    var signs=k==='arrows'?post(277,365,.85,1)+post(622,365,.85,-1)+post(213,453,1.12,1)+post(686,453,1.12,-1):'';
+    return crowd+signs+put(442,341,1.1,sign())+family(492,523,1.5,true)+l('M485 466L460 474L442 453',ink,13);
+  }
+  if(k==='ride')return r(0,541,900,259,ink)+family(489,494,1.8,false)+family(367,494,1.63,false)+family(427,507,1.2,true)+
+    l('M485 420Q464 397 426 406M374 432L414 451',ink,12)+
+    put(575,517,.91,l('M-47 0H10L-26-54H-50M10 0L48-48H-19L-47 0M60 0L43-72H67',ink,6)+
+      '<g fill="none" stroke="'+ink+'" stroke-width="6"><circle cx="-47" r="34"/><circle cx="60" r="34"/></g>');
+  if(k==='tower'){
+    var s=l('M-223-75H223M-182-75L-242 15H-122L-182-75M182-75L122 15H242L182-75',gold,5);
+    [-182,182].forEach(function(x){
+      s+=put(x,0,1,p('M-69 13Q0 105 69 13Z',gold)+p('M-35 12V-19L0-40L35-19V12Z',ink)+r(-15,-16,9,13,paper)+r(6,-16,9,13,paper));
+    });
+    return put(450,446,.87,s+dot(0,-86,18,paper)+p('M0-127L8-95L41-86L8-76L0-45L-8-76L-41-86L-8-95Z','#fff3c6')+
+      family(0,68,1.55,false)+l('M-20 17L-63-35L-75-72M20 17L63-35L75-72',ink,16)+p('M-12-9L-69 116L51 98L9-12Z','#23234a')+l('M-28-17L0 16L27-17',gold,4));
+  }
+  var board=r(0,455,900,345,table)+times(9,function(i){return r(0,458+39*i,900,3,'#ba695455');});
+  if(k==='parcel'){
+    var bag=times(5,function(i){return group('transform="translate('+(-52+i*14)+' 0) rotate('+(-16+i*7)+')"',
+      r(-110,-111,220,220,'#895335')+r(-106,-108,212,211,i===4?paper:'#df9959')+r(-106,-104,212,17,'#eeaf67'));});
+    return board+put(449,430,.96,bag+label(-14,'아빠',red,52)+put(36,87,.87,loaf()));
+  }
+  if(k==='winter')return board+put(330,427,.64,cake('berry'))+put(570,427,.64,cake('mango'))+put(450,485,.86,cake('winter'));
+  return board+put(450,454,1.12,cake(k));
+}
+
+DS.parcelArt=function(k){
+  var scene=k==='ride'?'dawn':k==='tower'?'below':'river';
+  var body=DS.daejeonArt(scene);
+  return body.slice(0,-6)+group('data-bakery="'+k+'"',parcelArt(k))+'</svg>';
+};
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',
     rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day,!strip), moon=day?'#fff9dd':'#fff1c6';

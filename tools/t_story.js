@@ -371,10 +371,10 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 30; n++) {
-        // 5.36.0 서른 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
+        // 5.49.0 서른 장면은 새 줄 수를 정확히 검사한다. 30번은 살아 있는 사교에게만 한 줄 더 있다.
         [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
           var I = st[1][n].i.length, O = st[1][n].o.length;
-          var counts = '15/15 13/12 13/13 12/11 14/14 12/12 12/13 13/13 12/13 13/13 12/15 12/12 14/14 13/17 16/12 12/12 13/12 12/15 12/12 16/24 14/13 13/13 13/12 13/13 14/12 14/16 12/13 14/13 16/14 17/26'.split(' ');
+          var counts = '15/19 13/12 13/13 17/11 14/14 12/12 12/15 17/13 12/13 13/13 12/15 12/12 14/14 13/17 23/16 12/12 13/12 12/15 15/12 16/24 14/15 13/13 13/12 13/13 14/12 14/16 12/13 14/13 20/14 17/26'.split(' ');
           var want = n === 30 && st[1] === open ? '17/27' : counts[n - 1];
           if (I + '/' + O !== want) bad.push(st[0] + ' ' + n + '번 ' + I + '/' + O + '줄 (' + want + ')');
         });

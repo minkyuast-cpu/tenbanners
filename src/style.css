@@ -10667,3 +10667,45 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
  html body #app#app#app .ov[data-street] .street-board + h3 { font-size:15px }
  .street-board i { font-size:12px; width:15px; line-height:19px }
 }
+
+/* 웹판에서만 보이는 홈 화면 설치와 전체화면 */
+#app .phone-tools {display:flex;align-items:stretch;gap:8px;min-width:0;width:100%}
+#app .phone-tools:empty {display:none}
+#app .phone-tools button {display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:7px;min-height:45px;padding:5px 6px;background:linear-gradient(180deg,#222b40ee,#141b2cee);border:1px solid #596580;box-shadow:inset 0 1px #ffffff18,0 2px 4px #0004;border-radius:10px;color:#f4f6ff;font-size:14px;font-weight:700;line-height:1.3;word-break:keep-all;letter-spacing:0}
+#app .phone-tools button:active {background:#334361}
+#app .phone-tools button:focus-visible {outline:2px solid #ffd788;outline-offset:1px}
+#app .phone-tools svg {flex:none;color:#ffdb95}
+#app .phone-tools small {font-size:12px;color:#c0d5e9;border-left:1px solid #75819b;padding-left:9px;margin-left:3px}
+#app .phone-tools button:disabled {opacity:.7}
+#app .phone-help .sh .gold {display:none}
+#app .phone-help .sheet {max-width:440px}
+.ph-steps {font-size:15px;line-height:1.55;word-break:keep-all;color:#e9efff}
+.ph-steps .ph-icon {display:flex;align-items:center;gap:13px;padding:13px;border-radius:12px;border:1px solid #58688c;background:linear-gradient(125deg,#28354b,#182336)}
+.ph-icon img {border-radius:11px}
+.ph-icon b {display:block;font-size:17px;color:#ffe0a2}
+.ph-steps .ph-icon span {display:block;font-size:14px}
+.ph-steps ol {padding:0;list-style:none;counter-reset:step;margin:12px 0}
+.ph-steps li {position:relative;padding:8px 0 8px 36px;counter-increment:step}
+.ph-steps li:before {position:absolute;content:counter(step);display:grid;place-items:center;top:8px;left:0;width:24px;height:24px;font-weight:700;background:#304361;color:#f7dfab;border-radius:50%;font-size:14px}
+.ph-steps svg {vertical-align:-4px;color:#9dd9ff}
+.ph-steps b {color:#ffde9f}
+.ph-steps .ph-inside {padding:10px 12px;font-size:14px;border-left:2px solid #ffcd87;background:#eab15a14}
+.ph-steps .ph-save {padding:11px 0;border-top:1px solid #ffffff2b;margin:0;color:#b8c7dd;font-size:13px}
+.ph-steps input {width:100%;user-select:text;-webkit-user-select:text}
+@media (max-width:360px) {
+  #app .phone-tools {gap:5px}
+  #app .phone-tools button {font-size:13px;gap:5px}
+  #app .phone-tools small {margin:0;padding-left:6px}
+}
+/* 이어하기가 있는 짧은 창에서도 주소창 아래로 실행 단추가 밀리지 않게 한다. */
+@media (orientation:portrait) and (max-height:735px) {
+  #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 501px,56px)}
+  html body #app #s-title:has(.phone-tools) .title-top {padding-top:max(16px,env(safe-area-inset-top));gap:6px}
+  html body #app#app #s-title .title-bottom:has(.phone-tools),
+  html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) {gap:3px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
+  html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) #btnNew {min-height:44px;padding-block:6px}
+}
+@media (max-height:660px) {
+  #app #s-title .title-bottom:has(.phone-tools):has(#btnCont)>#btnNew {grid-column:1/-1}
+  #app #s-title .title-bottom:has(.phone-tools):has(#btnCont) .phone-tools {order:-1}
+}

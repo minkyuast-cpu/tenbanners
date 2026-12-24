@@ -1,0 +1,139 @@
+// 웹판 전용. 설치 요청과 전체 화면은 누른 순간에만 열 수 있다.
+// 화면을 다시 그려도 브라우저가 보낸 설치 요청을 잃지 않는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var doc = document, root = doc.documentElement, promptEvent = null, pending = false;
+var ua = navigator.userAgent;
+var apple = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var embedded = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|; wv\)/i.test(ua);
+function display(mode) { return !!window.matchMedia && window.matchMedia('(display-mode: '+mode+')').matches; }
+function current() { return doc.fullscreenElement || doc.webkitFullscreenElement; }
+var launchedFull = display('fullscreen') && !current();
+var installed = launchedFull || display('standalone') || navigator.standalone === true;
+function canExpand() {
+  return (root.requestFullscreen && doc.fullscreenEnabled !== false) ||
+    (root.webkitRequestFullscreen && doc.webkitFullscreenEnabled !== false);
+}
+var paths = {
+  home: 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
+  expand: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+  shrink: 'M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5',
+  share: 'M5 10H3v11h18V10h-2M12 15V2m-4 4 4-4 4 4',
+  add: 'M3 3h18v18H3zM7 12h10m-5-5v10'
+};
+function icon(k) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[k]+'"/></svg>';
+}
+function controls() {
+  var full = !!current(), toggle = !launchedFull && (full || canExpand());
+  var home = installed ? '' : '<button type="button" data-phone="home"'+(pending ? ' disabled' : '')+'>'+icon('home')+
+    (pending ? '설치 확인 중' : '홈 화면에 추가')+(!toggle ? '<small>주소창 없이 실행</small>' : '')+'</button>';
+  var size = toggle ? '<button type="button" data-phone="size">'+icon(full ? 'shrink' : 'expand')+(full ? '전체화면 해제' : '전체화면')+'</button>' : '';
+  return home+size;
+}
+DS.phoneControls = function () {
+  var html = controls();
+  return html ? '<div class="phone-tools" role="group" aria-label="게임 실행 방식">'+html+'</div>' : '';
+};
+function sync() {
+  doc.querySelectorAll('.phone-tools').forEach(function (node) {
+    var active = doc.activeElement, action = node.contains(active) && active.getAttribute('data-phone');
+    node.innerHTML = controls();
+    var next = action && node.querySelector('[data-phone="'+action+'"]');
+    if (next) next.focus({preventScroll:true});
+  });
+}
+function guide(failed) {
+  if (doc.querySelector('.ov.phone-help:not(.ghost)')) return;
+  var ios = apple, menu = /SamsungBrowser/i.test(ua) ? '☰' : '⋮';
+  var steps = ios ? [
+    'Safari에서 게임을 열고 '+icon('share')+' <b>공유</b>를 눌러요.',
+    '목록을 올려 '+icon('add')+' <b>홈 화면에 추가</b>를 골라요.',
+    '‘웹 앱으로 열기’가 보이면 켜고 <b>추가</b>를 눌러요.'
+  ] : /Android/i.test(ua) || embedded ? [
+    '휴대폰의 '+(menu === '☰' ? '삼성 인터넷' : 'Chrome')+'에서 게임을 열어요.',
+    '<b>'+menu+' 메뉴</b>에서 '+(menu === '☰' ? '‘현재 페이지 추가’ → <b>홈 화면</b>' : '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>')+'를 골라요.',
+    '‘설치’와 ‘바로가기’가 함께 보이면 <b>설치</b>를 골라요.'
+  ] : [
+    'Chrome이나 Edge에서 게임을 열어요.',
+    '주소창의 <b>설치</b> 아이콘이나 메뉴에서 <b>앱 설치</b>를 골라요.',
+    '설치 메뉴가 없으면 휴대폰에서 아래 주소를 열어 주세요.'
+  ];
+  var title = failed ? '전체화면을 켤 수 없어요' : '홈 화면에 추가';
+  var o = DS.ui.sheet(title, function () {
+    var note = embedded ? '<p class="ph-inside">앱 안에서 열었어요. 게임 주소를 복사해 '+(ios ? 'Safari' : 'Chrome')+'에서 열어 주세요.</p>' : '';
+    return '<div class="ph-steps"><div class="ph-icon"><img src="icon-192.png" alt="" width="48" height="48"><div><b>따끄쎄이버</b><span>설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.</span></div></div>'+
+      note+'<ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
+      '<p class="ph-save">브라우저와 앱의 저장이 다를 수 있어요. 하던 판이 있다면 먼저 계정에 저장하고 같은 계정으로 로그인하세요.</p>'+
+      '<input aria-label="게임 주소" readonly hidden></div>';
+  },'phone-help');
+  o.foot = function () { return '<button type="button" class="btn gold" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
+  o.draw();
+  o.querySelector('input').value = DS.WEB_URL;
+}
+function copy(b) {
+  function manual() {
+    var input = b.closest('.sheet').querySelector('input');
+    input.hidden = false; input.focus(); input.select(); input.scrollIntoView({block:'nearest'});
+    b.textContent = '주소를 길게 눌러 복사';
+  }
+  try {
+    navigator.clipboard.writeText(DS.WEB_URL).then(function () {
+      b.textContent = '주소 복사 완료';
+    }, manual);
+  } catch (e) { manual(); }
+}
+function install() {
+  if (pending || installed) return;
+  if (!promptEvent) { guide(false); return; }
+  var ev = promptEvent;
+  promptEvent = null; pending = true;
+  function done(choice) {
+    pending = false;
+    // 설치 완료는 appinstalled에서만 판단한다. 취소해도 게임은 그대로 둔다.
+    sync();
+    if (choice && choice.outcome === 'accepted' && !installed) DS.ui.toast('설치가 끝나면 홈 화면에서 열어 주세요.');
+  }
+  function fail() { done(); if (!installed) guide(false); }
+  try {
+    var asked = ev.prompt();
+    sync();
+    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(done, fail);
+  } catch (e) { fail(); }
+}
+function toggleSize() {
+  var full = current();
+  function failed() {
+    if (full || installed) DS.ui.toast(full ? '기기의 뒤로 가기나 Esc로 해제하세요.' : '이 기기에서 전체화면을 켤 수 없어요.');
+    else guide(true);
+  }
+  try {
+    var p = full ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) :
+      root.requestFullscreen ? root.requestFullscreen({navigationUI:'hide'}) : root.webkitRequestFullscreen();
+    if (p && p.then) p.then(sync, failed);
+  } catch (e) { failed(); }
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  if (installed || !e.prompt) return;
+  e.preventDefault(); promptEvent = e;
+});
+window.addEventListener('appinstalled', function () {
+  installed = true; promptEvent = null; pending = false; sync();
+  DS.ui.toast('설치했어요. 홈 화면에서 따끄쎄이버를 열어 주세요.');
+});
+doc.addEventListener('fullscreenchange', sync);
+doc.addEventListener('webkitfullscreenchange', sync);
+doc.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-phone]');
+  if (!b || b.disabled) return;
+  if (b.dataset.phone === 'home') install();
+  if (b.dataset.phone === 'size') toggleSize();
+  if (b.dataset.phone === 'copy') copy(b);
+});
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./launch-sw.js').catch(function () { /* 수동 안내도 쓸 수 있다. */ });
+  });
+}
+})();
