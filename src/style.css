@@ -10864,7 +10864,7 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 @media (prefers-reduced-motion:reduce) {.prol *,.prol {animation:none !important;transition:none !important}}
 @media (orientation:landscape) and (max-height:520px) {
   .prol-dock {display:block;position:static;padding:0}
-  .prol-cap {position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 10px);width:auto;max-width:min(560px,calc(100% - 130px));padding:6px 10px}
+  .prol-cap {position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 10px);width:auto;max-width:min(560px,46vw);padding:6px 10px}
   .prol-say i {font-size:15px}
   .prol-do {position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);justify-items:end;gap:6px}
   .prol-act {min-height:56px;min-width:150px;font-size:21px}
@@ -10875,5 +10875,51 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
   .prol-tap {bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
   .prol-cut {top:calc(env(safe-area-inset-top,0px) + 62px)}
 }
-/* 새로 시작 창의 「서막 다시 보기」: 머리 줄 오른쪽의 작은 단추 */
-html body #app#app .ov.ngov .sh .ngpro {margin-left:auto;min-height:44px;padding:0 10px;border:1px solid #ffffff44;border-radius:8px;background:none;color:inherit;font:600 12px/1 var(--f-11);opacity:.86;cursor:pointer;white-space:nowrap}
+/* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
+.prol-nm {font-style:normal;font-weight:700;color:#ffe9a0}
+.prol-say b .prol-nm {color:#fff3c4}
+.prol-name {position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(calc(100% - 40px),380px);display:grid;gap:12px;z-index:4;margin:0}
+.prol-name[hidden] {display:none}
+.prol-nh {margin:0 0 6px;font:700 clamp(17px,5vw,22px)/1.5 var(--f-14);color:#fff6e0;text-align:center;word-break:keep-all}
+.prol-name label {display:grid;gap:6px}
+.prol-name label small {font:400 12px/1.3 var(--f-11);color:#b9b2c9;text-align:center}
+.prol-nin {width:100%;box-sizing:border-box;height:52px;margin:0;padding:0 14px;border:1px solid #ffffff66;border-radius:10px;background:#141126;color:#fff6e0;font:700 20px/1 var(--f-14);text-align:center}
+.prol-nin:focus {outline:none;border-color:#f6cf57}
+.prol-nin.bad {border-color:hsl(5,80%,72%)}
+.prol-nt {margin:0;font:600 14px/1.5 var(--f-11);color:#ffe9a0;text-align:center;word-break:keep-all}
+.prol-nq {margin:-6px 0 0;font:400 12px/1.5 var(--f-11);color:#a9a2bb;text-align:center;word-break:keep-all}
+.prol-nin::placeholder {color:#ffffff4d;font-weight:400}
+.prol-nerr {margin:0;font:600 13px/1.5 var(--f-11);color:hsl(5,90%,78%);text-align:center;word-break:keep-all}
+.prol-nerr[hidden] {display:none}
+.prol-ngo {min-height:52px;padding:0 20px;border:2px solid #fff0bc;border-radius:12px;background:linear-gradient(180deg,#ffe9a8,#eebf6a 60%,#d79d50);color:#2c180d;font:700 19px/1 var(--f-14);letter-spacing:.1em;cursor:pointer}
+.prol-ngo:active {transform:translateY(2px);filter:brightness(.94)}
+.prol-flash {position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.prol-flash.on {animation:prolFlash .42s ease-out both}
+@keyframes prolFlash {from{opacity:var(--a,.4)}to{opacity:0}}
+.prol-cv.quake {animation:prolQuake .38s linear both}
+@keyframes prolQuake {0%,100%{transform:translate(0,0)}14%{transform:translate(var(--amp,4px),calc(var(--amp,4px) * -.6))}30%{transform:translate(calc(var(--amp,4px) * -1),calc(var(--amp,4px) * .5))}46%{transform:translate(calc(var(--amp,4px) * .7),calc(var(--amp,4px) * .4))}62%{transform:translate(calc(var(--amp,4px) * -.5),calc(var(--amp,4px) * -.3))}80%{transform:translate(calc(var(--amp,4px) * .25),calc(var(--amp,4px) * .15))}}
+.prol-syl {position:absolute;left:50%;top:17%;transform:translate(-50%,-50%);pointer-events:none;z-index:3;white-space:nowrap}
+.prol-syl[hidden] {display:none}
+.prol-syl b {display:block;font:700 min(42vw,25vh)/1 var(--f-14);color:hsl(var(--h,46),100%,80%);text-shadow:0 0 22px hsl(var(--h,46),100%,58%),0 5px 0 #2a1408,0 0 4px #000;animation:prolSlam .95s cubic-bezier(.2,1.2,.3,1) both}
+.prol-syl b[data-n="2"],.prol-syl b[data-n="3"] {font-size:min(30vw,22vh)}
+.prol-syl b[data-n="4"] {font-size:min(23vw,20vh)}
+.prol-syl b.end {animation-name:prolSlamEnd}
+.prol-syl b.row {font-size:min(10.5vw,9vh);color:#ffe9a0;letter-spacing:.04em}
+@keyframes prolSlam {0%{opacity:0;transform:scale(2.9) rotate(-7deg)}15%{opacity:1;transform:scale(.9) rotate(1deg)}26%{transform:scale(1.07) rotate(0)}38%{transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+@keyframes prolSlamEnd {0%{opacity:0;transform:scale(3.4) rotate(-7deg)}15%{opacity:1;transform:scale(.9) rotate(1deg)}26%{transform:scale(1.1) rotate(0)}38%,100%{opacity:1;transform:scale(1)}}
+.prol-do.wait .prol-hint {background:#2a1f08f2;color:#fff3c4;box-shadow:0 0 0 2px #f6cf57,0 0 16px #f6cf5766;animation:prolIn .3s ease both}
+.prol-act:focus-visible {outline:3px solid #fff;outline-offset:3px}
+.prol-shout {letter-spacing:.06em}
+.prol-shout u {text-decoration:none;opacity:.3}
+.prol-shout u.on {opacity:1;color:#ffe9a0}
+.prol[data-ph="name"] .prol-tap,.prol[data-ph="name"] .prol-skip {display:none}
+@media (orientation:landscape) and (max-height:520px) {
+  .prol-syl {left:21%;top:56%}
+  .prol-syl b {font-size:min(24vw,42vh)}
+  .prol-syl b[data-n="2"],.prol-syl b[data-n="3"] {font-size:min(15vw,30vh)}
+  .prol-syl b[data-n="4"] {font-size:min(11vw,26vh)}
+  .prol-syl b.row {font-size:min(5.4vw,12vh)}
+  .prol-name {top:50%;gap:8px}
+  .prol-nh {font-size:17px;margin:0}
+  .prol-nin,.prol-ngo {height:46px;min-height:46px}
+}

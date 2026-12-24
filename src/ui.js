@@ -4767,19 +4767,35 @@ function startDetail(k) {
     '<p class="ndj">2번 이야기를 깨면 모집권을 받아요. <b>영웅관</b>에서 동료를 불러 보세요.</p>';
 }
 DS.startDetail = startDetail;
-// 서막 (prologue.js): 이 기기에서 처음 새로 시작하면 병과를 고르기 전에 옛이야기를 먼저 본다. 하던 판이 있거나 한 번 본 기기는 바로 창이 뜬다. 무슨 일이 있어도 창은 뜬다
-function newGame(hasSave, r) {
-  var opened = false, form = function () { if (opened) return; opened = true; newForm(hasSave, r); };
-  try { if (DS.prologue && DS.prologueWanted && DS.prologueWanted(!!hasSave || !!r || brokenSave())) { DS.prologue(form); return; } } catch (x) { if (DS.DEBUG) throw x; }
-  form();
+// 서막 (prologue.js): 새 판은 언제나 서막부터다 (주인 결정). 병과를 고르기 전에 옛이야기를 먼저 본다. 무슨 일이 있어도 창은 뜬다
+//   서막의 길: 하던 판이 있으면 「새로 시작할까?」를 맨 앞에서 묻는다 → 이름 한 칸 → 서막 → 이 창 → 영웅 뽑기. 앞에서 물었으니 「출발」에서는 다시 묻지 않는다. 하던 판은 「출발」을 누를 때까지 지워지지 않는다
+//   거기 적은 이름이 서막에서 문을 닫은 맹주의 이름이 되고, 이 창의 연맹 이름 칸에 그대로 들어오고, 새 저장의 founder 에 남는다
+//   서막을 틀지 않는 길(사건 연출 끔 · 시험의 DS.prologueOff · 자동으로 도는 창)은 예전 그대로다: 창이 먼저 뜨고 「출발」에서 묻는다
+var ALLY_NAMES = DS.ALLY_NAMES = ['새벽별', '달마루', '푸른들', '별바다', '높은하늘', '솔바람'];
+var ALLY_MSG = DS.ALLY_MSG = '연맹 이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.';
+// 하던 판을 지우고 새로 시작할지 묻는다 (4.3.1의 그 물음 · 서막의 길에서는 맨 앞에서, 아니면 「출발」에서)
+function askNew(yes) {
+  if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
+  A('tap');
+  var q = overlay('<div class="result ngask"><h2>새로 시작할까?</h2><p>지금 하던 판이 지워진다. 되돌릴 수 없다.</p><button class="btn red wide" id="ngYes">지우고 새로 시작</button><button class="btn wide" data-close>그만두기</button></div>', 'modal center');
+  var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { q.close(); yes(); });
+  try { var nb0 = $('[data-close]', q); if (nb0) nb0.focus(); } catch (x) {}
 }
-function newForm(hasSave, r) {
+function newGame(hasSave, r) {
+  var opened = false, form = function (name, asked) { if (opened) return; opened = true; newForm(hasSave, r, typeof name === 'string' && DS.allyOK && DS.allyOK(name) ? name : '', asked); };
+  var play = false;
+  try { play = !!(DS.prologue && DS.prologueWanted && DS.prologueWanted()); } catch (x) { if (DS.DEBUG) throw x; }
+  if (!play) { form('', false); return; }
+  var go = function () { try { DS.prologue(function (name) { form(name, true); }, { ask: true }); } catch (x) { if (DS.DEBUG) throw x; form('', true); } };
+  if (hasSave) askNew(go); else go();      // 그만두면 아무 일도 없다 (첫 화면 그대로)
+}
+function newForm(hasSave, r, founder, asked) {
   var pick = 'inf', perk = r ? DS.returneePerk(r) : null;
   // 연맹 이름은 병과와 무관하다. 기존 판에서 직접 지은 이름은 건드리지 않는다.
-  var names = ['새벽별', '달마루', '푸른들', '별바다', '높은하늘', '솔바람'];
-  var gh0 = names[Math.floor(Math.random() * names.length)];
+  var names = ALLY_NAMES;
+  var gh0 = founder || names[Math.floor(Math.random() * names.length)];
   var ghName = function () { var el = o && $('#ghName', o), v = el ? String(el.value || '').trim() : gh0; return DS.allyOK && DS.allyOK(v) ? v : ''; };
-  var o = overlay('<header class="sh"><h3>새로 시작</h3>' + (DS.prologue ? '<button type="button" class="ngpro" id="ngPro">서막 다시 보기</button>' : '') + '</header><div class="sb ngsb"><div class="ngl">' +
+  var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
     '<label class="fld"><span>연맹 이름 <small>한글·영어 1~8자</small></span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">가계도에서 변경 가능</p>' +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
@@ -4792,22 +4808,19 @@ function newForm(hasSave, r) {
     pick = c.dataset.c; A('tap'); $$('.pcard', o).forEach(function (b) { b.classList.toggle('on', b === c); b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); }); det();
     var d = $('.ndet', o); if (d && e.isTrusted && d.getBoundingClientRect().top >= $('.ngsb',o).getBoundingClientRect().bottom) d.scrollIntoView({block:'nearest'});
   });
-  var ngPro = $('#ngPro', o); if (ngPro) ngPro.addEventListener('click', function () { A('tap'); try { DS.prologue(function () { try { ngPro.focus({ preventScroll: true }); } catch (x) {} }, { replay: true }); } catch (x) { if (DS.DEBUG) throw x; } });      // 서막 다시 보기: 이 창 위에 틀고, 끝나면 이 창으로 돌아온다 (고른 병과와 이름은 그대로)
+  if (asked && hasSave) o._ngOk = true;      // 서막에 들어가기 전에 이미 물었다: 「출발」에서 다시 묻지 않는다
   var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); ghIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#goNew', o).click(); } }); }
   $('#goNew', o).addEventListener('click', function () {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
-    var gname = ghName(); if (!gname) { A('cancel'); toast('연맹 이름은 한글이나 영어 1~8자로 붙여 써요. 숫자, 기호, 쓸 수 없는 말은 안 돼요.', 3600); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
+    var gname = ghName(); if (!gname) { A('cancel'); toast(ALLY_MSG, 3600); if (ghIn) { ghIn.classList.add('bad'); try { ghIn.focus(); } catch (x) {} } return; }
     if (hasSave && !o._ngOk) {      // 4.3.1: 하던 판이 있으면 한 번 더 묻는다 (한 번 눌러 통째로 지워지지 않게)
-      if (document.querySelector('.ngask')) return;      // 이미 묻고 있다 (엔터를 두 번 눌러도 창은 하나)
-      A('tap');
-      var q = overlay('<div class="result ngask"><h2>새로 시작할까?</h2><p>지금 하던 판이 지워진다. 되돌릴 수 없다.</p><button class="btn red wide" id="ngYes">지우고 새로 시작</button><button class="btn wide" data-close>그만두기</button></div>', 'modal center');
-      var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { o._ngOk = true; q.close(); $('#goNew', o).click(); });
-      try { var nb0 = $('[data-close]', q); if (nb0) nb0.focus(); } catch (x) {}
+      askNew(function () { o._ngOk = true; $('#goNew', o).click(); });
       return;
     }
     A('ok'); o.close();
     G.save = DS.newSave('맹주', pick);
     var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
+    if (founder) G.save.founder = founder;      // 서막에서 적은, 문을 닫은 맹주의 이름 (prologue.js · 이름 칸을 거친 판에만 있다 · 아직 읽는 곳은 없다)
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
     if (r) DS.grantReturnee(G.save, r, false);
