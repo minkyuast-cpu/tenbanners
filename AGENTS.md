@@ -112,6 +112,7 @@
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
+| 누가 썼는지 보여 | 5.52.1. `src/cadence.js`의 동작과 소품은 같은 짝을 두 번 쓰지 않는다. 원래 끝동작을 혼자 쓰는 기술은 `awaken.js`에 남겼다. `view.js`의 mend는 집중 치료를 받은 사람에게 등불을 옮긴다. 새 위인을 더하면 `t_cadence`로 실제 프레임 중복을 확인한다. `t_lamplight`는 7화, `t_skillguide`는 도감에서 시험한다. |
 | 두 칼을 거둔 뒤 | 5.52.0. `src/awaken.js`의 위인 각성 필살기는 `skfx.js`의 시전과 마지막 박자에 그림 한 조각만 쓴다. 전법이 발동했다면 `view.js`의 ride 사건에 담긴 칸을 따라간다. 피해와 비용은 엔진에 맡긴다. 도감에 표시할 동작은 `DS.awakeMotion`이 정한다. `t_awaken`, `t_awakenplay`로 기본과 각성, 중단과 작은 화면을 확인한다. |
 | 저 녀석부터 | 5.50.0. `src/triofocus.js`의 본편 삼합기 조준은 적을 따라가는 71가지와 지점을 고르는 6가지에만 쓴다. 앞 세 기술과 떨어지는 시각은 그대로다. `tools/h_triofocus.js`, `tools/t_triofocus.js`에서 확인한다. |
 | 줄 끝에서 만나요 | 5.49.0. 웹판 시작과 설정의 홈 화면·전체화면은 `src/phone.js`와 `web_assets/launch-sw.js`에서 처리한다. 게임과 저장을 서비스 워커에 보관하지 않는다. 성심기사단의 봉투는 `src/story2.js`에서 3화 선택을 읽고 `src/daejeon.js`에서 그린다. `tools/t_phone.js`는 웹판에서, `tools/t_bakery.js`는 양쪽에서 확인한다. |

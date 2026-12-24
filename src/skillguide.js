@@ -15,15 +15,18 @@ function options(keys,text) {
 }
 DS.skillShelf = function () {
   var rows=DS.wiShelfRows(), types=[], tags=[], pin=null, matches=[];
-  // 효과 선택은 기본 기술만 본다. 각성으로 더해지는 효과는 나란히 볼 때 따로 적는다.
+  // 필터가 실제로 거르는 효과와 목록에 보여 주는 기술을 맞춘다.
   rows.forEach(function(r){
     if(types.indexOf(r.w.cls)<0) types.push(r.w.cls);
-    r.tags.forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
+    r.up=DS.SKILLS[DS.wiUlt(r.w.id,true)];
+    r.motion=DS.awakeMotion(r.up);
+    r.upTags=DS.wiSkillTags(r.w,true);
+    r.tags.concat(r.upTags).forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
   });
   var html=head('위인 찾기')+
-    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술, 작품 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 초성 · 기술 · 작품"><button data-reset>초기화</button></div>'+
-    '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'</select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
-    '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','기병 전법'].map(function(t,i){
+    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술, 동작, 작품 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 기술 · 동작 · 작품"><button data-reset>초기화</button></div>'+
+    '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'<option value="ride">기병 전법</option></select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
+    '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','각성 동작'].map(function(t,i){
       return '<button data-set="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>';
     }).join('')+'</div>'+
     '<div class="sg-count"><output aria-live="polite"></output><span></span><button data-unpin hidden>취소</button></div>'+
@@ -51,19 +54,27 @@ DS.skillShelf = function () {
   });
   o.onclose=function(){ if(obs) obs.disconnect(); };
   function member(w) {
-    if (!group) return true;
-    if (group===4) return !!DS.SKILLS[DS.wiUlt(w.id,false)].ride;
+    if (!group || group===4) return true;
     var ids=group===1 ? DS.WI_SCR_IDS : group===2 ? DS.WI_KR_IDS : DS.WI_DAWN_IDS;
     return ids.indexOf(w.id)>=0;
   }
   function filter() {
     var q=input.value.toLowerCase().replace(/\s+/g,''), cls=selects[0].value, effect=selects[1].value;
+    var up=group===4;
+    selects[1].setAttribute('aria-label',up?'각성 기술 효과':'기본 기술 효과');
+    selects[1].options[0].textContent=up?'각성 효과':'기본 효과';
     matches=[];
     rows.forEach(function(r){
-      var w=r.w, ok=(!q || r.key.indexOf(q)>=0) && (!cls || cls===w.cls) && (!effect || r.tags.indexOf(effect)>=0) &&
-        member(w);
+      var w=r.w, tags=up?r.upTags:r.tags;
+      var ok=(!q || r.key.indexOf(q)>=0) && (!cls || cls===w.cls || (cls==='ride' && !!r.up.ride)) &&
+        (!effect || tags.indexOf(effect)>=0) && member(w);
       r.el.hidden=!ok;
       if (ok) {
+        if (!!r.showUp!==up) {
+          r.el.querySelector('strong').textContent=up?r.up.name:w.sk.name;
+          r.el.querySelector('em').textContent=up?r.motion:tags.join(' · ') || '공격';
+          r.showUp=up;
+        }
         r.el.querySelector('[data-person]').disabled=pin===w;
         if (pin!==w) matches.push(w);
       }
@@ -71,7 +82,7 @@ DS.skillShelf = function () {
     box.querySelectorAll('[data-set]').forEach(function(b){ b.setAttribute('aria-pressed',+b.dataset.set===group); });
     list.classList.toggle('picking',!!pin);
     status.querySelector('output').textContent=matches.length+'명';
-    status.querySelector('span').textContent=pin ? pin.n+' · 상대 선택' : '누르면 기본과 각성을 함께 봐요';
+    status.querySelector('span').textContent=pin ? pin.n+' · 상대 선택' : up?'비교로 두 각성을 함께 봐요':'누르면 기본과 각성을 함께 봐요';
     status.querySelector('button').hidden=!pin;
     list.querySelector('.sg-empty').hidden=!!matches.length;
     list.scrollTop=0;
@@ -80,7 +91,7 @@ DS.skillShelf = function () {
   function pick(w) {
     input.blur();
     var trigger=box.querySelector('[data-person="'+w.id+'"]');
-    var v=DS.skillPair(pin ? pin.id : w.id,pin ? w.id : null);
+    var v=DS.skillPair(pin ? pin.id : w.id,pin ? w.id : null,group===4);
     if (!v) return;
     var done=v.onclose;
     v.onclose=function(){ done(); if(trigger.isConnected) trigger.focus({preventScroll:true}); };
@@ -98,7 +109,11 @@ DS.skillShelf = function () {
     else if (b.hasAttribute('data-set')) { group=+b.dataset.set; filter(); }
     else if (b.dataset.pin) {
       pin=DS.WI[b.dataset.pin];
-      if (matches.length===1) reset();
+      if (matches.length===1) {
+        input.value=selects[0].value=selects[1].value='';
+        if(group!==4) group=0;
+        filter();
+      }
       else { var top=list.scrollTop; filter(); list.scrollTop=top; }
     } else if (b.hasAttribute('data-unpin')) { pin=null; filter(); }
     else if (b.dataset.person) pick(DS.WI[b.dataset.person]);
@@ -107,15 +122,15 @@ DS.skillShelf = function () {
   return o;
 };
 // 각 창에 별도 모의 전장을 두되 두 쪽 모두 같은 순간에 기술을 건다. 피해량은 서로 다른 표적을 합산하지 않는다.
-DS.skillPair = function (id, other) {
+DS.skillPair = function (id, other, awakened) {
   var a=DS.WI[id], b=other ? DS.WI[other] : a;
   var choices=DS.wiShelfRows().map(function(r){return r.w;});
   if (!a || !b || choices.indexOf(a)<0 || choices.indexOf(b)<0) return null;
-  var same=a===b, aw=false, slow=false, paused=false, time=0, last=0, frame, obs, actors=[];
+  var same=a===b, aw=!same && !!awakened, slow=false, paused=false, time=0, last=0, frame, obs, actors=[];
   var o=U.overlay('<div class="sg-pair">'+head(same?esc(a.n)+' · 기본과 각성':'두 기술 비교')+
     '<div class="sg-fields"></div><div class="sg-meter"><i></i></div><div class="sg-actions">'+
     '<button data-speed aria-pressed="false">느리게</button><button data-step hidden aria-label="0.1초 앞으로">0.1초 ▶</button><button data-hold>멈춤</button><button data-again>다시 보기</button>'+
-    (same?'':'<button data-aw>각성 보기</button>')+'</div><div class="sg-detail"></div></div>','skill-hall sg-layer sg-stage');
+    (same?'':'<button data-aw>'+(aw?'기본 보기':'각성 보기')+'</button>')+'</div><div class="sg-detail"></div></div>','skill-hall sg-layer sg-stage');
   var root=o.querySelector('.sg-pair'), grid=root.querySelector('.sg-fields'), hold=root.querySelector('[data-hold]'), bar=root.querySelector('.sg-meter i');
   var speed=root.querySelector('[data-speed]'), step=root.querySelector('[data-step]');
   function controls() {

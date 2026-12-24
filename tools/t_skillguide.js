@@ -29,6 +29,23 @@ module.exports=async function(page,shot,L) {
   const expected=await ev(()=>DS.WI_LIST.map(w=>w.id).sort().join());      // 5.30.0: 모든 위인을 미리 본다
   A((await ids()).sort().join()===expected,'기술 구경의 명단은 위인 모두다');
   const input=page.locator(shelf+'input');
+  await tap(shelf+'[data-set="4"]');
+  const cls=page.locator(shelf+'select').first();
+  await cls.selectOption('ride');
+  A((await ids()).length===await ev(()=>DS.WI_LIST.filter(w=>DS.SKILLS[DS.wiUlt(w.id,true)].ride).length),'전법은 병과 칸에서 찾는다');
+  await cls.selectOption('mon');
+  A((await ids()).length===29 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent.includes('약초')),'신관의 각성 동작과 병과');
+  await shot('mon');
+  await input.fill('따끈한 밥');
+  A((await ids()).join()==='janggeum','끝동작으로 찾기');
+  await tap(shelf+'[data-pin=janggeum]');
+  await input.fill('약책');
+  await tap(shelf+'[data-person=heojun]');
+  await page.waitForFunction(()=>pairShots.some(x=>x[0]==='w_heojun_x'));
+  A(await ev(()=>pairShots.slice(-2).map(x=>x[0]).join()==='w_janggeum_x,w_heojun_x' && document.querySelector('.sg-pair [data-aw]').textContent==='기본 보기') && await fit(),'각성부터 바로 나란히 본다');
+  await tap(pair+'[data-aw]');
+  A(await ev(()=>document.querySelector('.sg-pair [data-move="w_janggeum"]')!==null),'기본 기술로 바꾼다');
+  await tap(pair+'[data-close]');await tap(shelf+'[data-unpin]');await tap(shelf+'.sg-query button');
   await input.fill('계백');
   A((await ids()).includes('gyebaek'),'아직 못 만난 위인도 이름으로 찾는다 (5.30.0: 모두 미리 본다)');
   await input.fill('<img onerror=alert(1)>');
