@@ -414,7 +414,7 @@ V.bark = function (id, text, life) {
   var B = this.barks || (this.barks = []);
   for (var i = B.length - 1; i >= 0; i--) if (B[i].id === id) B.splice(i, 1);
   if (B.length >= 2) B.shift();
-  B.push({ id: id, text: String(text), t0: this.time, life: life || 2 });
+  B.push({ id: id, text: DS.founderText ? DS.founderText(String(text)) : String(text), t0: this.time, life: life || 2 });
 };
 V.drawBarks = function (g) {
   var B = this.barks; if (!B || !B.length) return;

@@ -318,7 +318,7 @@ V.burst = function (tx, ty, cols, n, o) {
 function floatW(t) { for (var i = 0, w = 0; i < t.length; i++) w += t.charCodeAt(i) > 0x2e80 ? 11.5 : 6.5; return w; }      // 화면 픽셀 어림 (12px 글자)
 V.float = function (tx, ty, text, col, o) {
   o = o || {};
-  var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: String(text), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
+  var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: named(String(text)), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
     s: o.s || 0, pk: o.pk || 0, vx: o.vx || 0, out: o.out || null, slow: !!o.slow, call: !!o.call, leg: o.leg || null, ico: o.ico || null };      // r26: s 크기 · pk 튀는 크기 · vx 옆으로 · slow 천천히 오름 · call 기술 외침 판
   if (!f.num) {      // 2.8.0: 같은 자리에 아직 떠 있는 글자(전리품 이름·말·별명)가 있으면 한 줄 위로 쌓는다 — 서로 포개져 읽히지 않던 것
     f.w = floatW(f.text);      // 2.14.0: 글자 너비(어림)로 견준다: 옆 칸의 긴 글자(「보호막 깨짐」 · 「게이지 −40」)끼리 옆으로 포개지던 것
@@ -2641,7 +2641,9 @@ function txOn() {
   try { if (!document.fonts || (document.fonts.check(cvFont(12)) && document.fonts.check(cvFont(10)))) txFont = 1; } catch (e) { txFont = 1; }
   return !!txFont;
 }
+function named(t) { return DS.founderText ? DS.founderText(t) : t; }      // 첫 용사의 이름을 적은 판이면 싸움터 글자도 그 이름으로 (founder.js)
 function txSprite(text, col, size, kind, sub, subCol) {
+  text = named(text);
   var pop = !!DS.LUX, key = kind + '|' + size + '|' + col + '|' + text + '|' + txDp + (sub ? '|' + sub + '|' + subCol : '') + (pop ? '|P' : ''), e = TXC[key];
   if (e) return e;
   if (txN >= TX_MAX) { TXC = {}; txN = 0; }      // 가득 차면 통째로 비운다 (다음 프레임에 쓰는 것만 다시 굽는다)
@@ -2697,6 +2699,7 @@ function txNote(e, x, y) {
 function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); if (DS.txLog) txNote(e, x, y); }
 DS.txStat = function () { var k, by = {}; for (k in TXC) by[k.charAt(0)] = (by[k.charAt(0)] || 0) + 1; return { n: txN, on: txOn(), dp: txDp, by: by }; };      // 시험용 (by: 꼴마다 구운 장 수)
 function label(g, text, x, y, col, size, bg) {
+  text = named(text);
   if (txOn()) { txDraw(g, txSprite(text, col, size, bg ? 'p' : 't'), x, y); return; }
   var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;      // r4 hd: 글자를 장치 픽셀 격자에 맞춰 번지지 않게
   var fz = cvSize(size);

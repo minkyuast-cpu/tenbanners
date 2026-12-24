@@ -71,14 +71,16 @@ var paths = {
   14:{a:'무덤의 왕이 부탁한 이름을 깃대에 새겼다. 마루.',b:'무덤의 왕에게 이름을 돌려줬다. 물속에서 왕의 노래가 들린다.'},
   25:{a:'명단에서 빠졌던 막내에게 마지막 한 사람까지 확인하는 일을 맡겼다.',b:'열두 형제가 번갈아 명단을 읽기로 했다. 다음은 병실 차례다.'}
 };
+// 첫 용사의 이름을 적은 판이면 그 이름으로 보여 준다 (founder.js)
+function named(t,s){return DS.founderText ? DS.founderText(t,s) : t;}
 DS.storyTrail = function(s,id) {
   var e=episodes[id];
   if(!s || !e)return null;
   var prior=id===1 || !!s.cleared[id-1], path=prior && paths[id] && paths[id][DS.chPick(s,id-1)];
   return {
-    before:id===1?'나는 내 장례식에 초대받았다.':prior ? path||episodes[id-1][1] : '',
-    ask:prior?e[0]:'',
-    found:s.cleared[id]?e[1]:''
+    before:named(id===1?'나는 내 장례식에 초대받았다.':prior ? path||episodes[id-1][1] : '',s),
+    ask:named(prior?e[0]:'',s),
+    found:named(s.cleared[id]?e[1]:'',s)
   };
 };
 // 첫 빈칸까지만 돌아본다. 다른 순서로 깬 장면은 자기 줄에서 따로 볼 수 있다.

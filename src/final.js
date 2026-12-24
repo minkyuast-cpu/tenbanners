@@ -346,7 +346,15 @@ DS.finOf = function (sim) { return sim && sim.fin ? sim.fin : null; };
 // ════════ ── 화면 (브라우저에서만) ── ════════
 if (typeof document === 'undefined') return;
 var G = DS.G;
-function TX() {      // 다음 세대의 장이면 그 대의 글을 얹는다 (그림자 · 메아리)
+var TXN = { k: null, src: null, v: null };
+function TX() {      // 첫 용사의 이름을 적은 판이면 막의 글과 말하는 이의 이름을 그 이름으로 (founder.js)
+  var T = TX0(), n = DS.founderOf ? DS.founderOf(G.save) : '';
+  if (!n) return T;
+  var sim = S && S.sim, k = n + '|' + (sim && sim.fin ? sim.fin.gen : 1);
+  if (TXN.k !== k || TXN.src !== DS.FINAL_TXT) { TXN.k = k; TXN.src = DS.FINAL_TXT; TXN.v = DS.founderDeep(T, G.save); }
+  return TXN.v;
+}
+function TX0() {      // 다음 세대의 장이면 그 대의 글을 얹는다 (그림자 · 메아리)
   var T = DS.FINAL_TXT || { ph: {}, who: {}, hint: {} }, sim = S && S.sim, gen = sim && sim.fin ? sim.fin.gen : 1;
   if (!(gen >= 2) || !T.gen) return T;
   var o = {}, k; for (k in T) o[k] = T[k];
@@ -372,6 +380,7 @@ function spk(sim, w) {      // 말하는 이: 유닛 · 이름 · 얼굴
   return { u: u, nm: nm, face: face };
 }
 DS.finBusy = function () { return !!(S && S.band); };
+DS.finText = function () { return TX(); };      // 시험용: 지금 화면에 쓰는 글 표
 DS.finState = function () { return S ? { band: S.band ? S.band.n : 0, seen: Object.keys(S.seen).map(Number), cnt: S.cnt, dawn: S.dawnT != null } : null; };      // 시험용
 // 싸움을 걸 때 (game.js startScenario · 다시 붙기)
 DS.finArm = function (sim, sc) {
@@ -431,7 +440,7 @@ DS.finEv = function (e) {
 function phase(n, focus) {
   if (!S || S.seen[n]) return; S.seen[n] = 1;
   var sim = S.sim, T = TX(), P = T.ph[n] || {}, V = G.view, ui = U(), md = cineMode(), cm = calm(), short = md === 'short' || cm;
-  P = DS.airAct(G.save, sim, n, P);
+  P = DS.airAct(G.save, sim, n, P); if (DS.founderDeep) P = DS.founderDeep(P, G.save);      // 생방송 장면의 글도 같은 이름으로
   var bu = focus && sim.byId[focus];
   if (bu && DS.showBoss && !bu.dead && bu.side === 'enemy') { DS.showBoss(bu); }
   pips(n);

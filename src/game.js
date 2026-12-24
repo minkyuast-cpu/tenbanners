@@ -274,7 +274,8 @@ function histInit() {
   });
 }
 // 이야기 창: 한 줄씩 넘긴다. 줄은 글(지문) 또는 { w: 화자, c: 초상(병과·보스·적 키), t: 대사 }. 글 안의 {hero} 는 주인공 이름.
-function fill(t) { return String(t == null ? '' : t).replace(/\{hero\}/g, (G.save && G.save.name) || '맹주'); }
+function fillHero(t) { return String(t == null ? '' : t).replace(/\{hero\}/g, (G.save && G.save.name) || '맹주'); }
+function fill(t) { t = fillHero(t); return DS.founderText ? DS.founderText(t, G.save) : t; }      // 첫 용사의 이름을 적은 판이면 그 이름으로 (founder.js). 화자를 가르는 셈은 줄의 원래 글(l.w)로 한다
 function lineText(l) { return fill(l && typeof l === 'object' ? l.t : l); }
 function speakerSpr(c) {
   var C = DS.CLASSES[c], B = DS.BOSSES[c], E = DS.ENEMIES[c], s = G.save;
@@ -343,7 +344,7 @@ function rollOf(l, text) {
   return { lead: text.slice(0, cur), parts: parts, tail: text.slice(end) };
 }
 DS.storyRoll = rollOf;
-DS.storyText = function (l) { var o = !!l && typeof l === 'object'; return { w: o && l.w ? fill(l.w) : '', t: lineText(l) }; };      // 이미 맞춘 줄(story() 안의 줄)의 화면 글 — 다시 풀지 않는다 (DS.storyResolve 는 날 줄에만)
+DS.storyText = function (l) { var o = !!l && typeof l === 'object'; return { w: o && l.w ? fill(l.w) : '', t: lineText(l), w0: o && l.w ? fillHero(l.w) : '' }; };      // 이미 맞춘 줄(story() 안의 줄)의 화면 글 — 다시 풀지 않는다 (DS.storyResolve 는 날 줄에만)
 function story(lines, cb, who, opt) {
   if (lines && !(lines instanceof Array)) lines = [lines];
   if (lines) { try { lines = storyLines(lines); } catch (x) {} }
