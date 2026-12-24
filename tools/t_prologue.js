@@ -1,5 +1,5 @@
 // 「서막」 (prologue.js · 주인 요청): 이 기기에서 처음 「새로 시작」을 누르면 병과를 고르기 전에 옛이야기를 먼저 본다
-//   글 장면 → 진짜 엔진으로 도는 큰 싸움(열 선대 · 병사 · 문에서 쏟아지는 어스름 · 손댈 곳 두 번) → 문이 닫힌다 → 해돋이 → 삼백 년 뒤의 저녁 → 「누가 깃발을 들 것인가」 → 병과 고르는 창
+//   글 장면 → 진짜 엔진으로 도는 큰 싸움(열 선대 · 병사 · 문에서 쏟아지는 어스름 · 손댈 곳 두 번) → 문이 닫힌다 → 해돋이 → 이천 년 뒤의 저녁 → 「누가 깃발을 들 것인가」 → 병과 고르는 창
 //   한 번 본 기기 · 하던 판이 있는 기기 · 「사건 연출」 끔에서는 틀지 않는다. 「서막 다시 보기」로 다시 본다. 안에서 오류가 나도 창은 뜬다.
 //   자동 시험 브라우저에서는 DS.prologueForce 가 있어야 저절로 튼다 (옛 시험이 그대로 돌게).
 const L = require('./lib.js');
@@ -83,7 +83,7 @@ module.exports = async (page, shot) => {
   f = await info();
   A(f.anc === 10 && f.enemy === 0, 'the last push clears the field, and all ten founders are still standing');
   await sleep(600); await shot('gate_shut');
-  // ⑥ 고요 → 해돋이 → 삼백 년 뒤 → 넘겨주는 한 줄
+  // ⑥ 고요 → 해돋이 → 이천 년 뒤 → 넘겨주는 한 줄
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'shut' && f.card; }, null, 15000, 'the silent card');
   f = await info(); A(f.card === T.shut[0] && f.ally == null, 'black screen: 「' + f.card.replace(/\n/g, ' / ') + '」 (the battle is let go)');
   await sleep(400); await page.mouse.click(190, 420);
