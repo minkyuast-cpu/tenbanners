@@ -24,7 +24,7 @@ module.exports=async function(p,shot,L){
     A(t[1]===art&&t[2],id+'화 '+word+' '+JSON.stringify(t));
     await wait(400);await shot(id+'_'+art);
   }
-  await see(1,true,'성심기사단입니다','line');
+  await see(1,true,'성심기사단에서 온 보리','line');
   for(const k of ['a','b']){
     await ev(x=>{DS.ui.closeAll();DS.G.save=JSON.parse(x);DS.chOpen(3,DS.scn(3),()=>{});},start);
     await wait(520);await tap('.chov [data-ch='+k+']');

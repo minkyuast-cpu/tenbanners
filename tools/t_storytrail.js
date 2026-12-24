@@ -26,7 +26,7 @@ module.exports=async (p,shot,L)=>{
     const s=JSON.parse(JSON.stringify(DS.G.save));s.cleared={};s.founder='다온';
     return DS.SCENARIOS.map((sc,i)=>{s.cleared[i+1]=1;return DS.storySoFar(s);});
   });
-  const keys={1:'한빛탑',10:'달못',11:'기사단',17:'벨마르',18:'다온',20:'기차',21:'화덕지기',22:'기사단',25:'의원',28:'해준',29:'금실',30:'수문',31:'다온',32:'저녁'};
+  const keys={1:'한빛탑',10:'달못',11:'기사단',17:'벨마르',18:'다온',20:'기차',21:'화덕지기',22:'기사단',25:'의원',28:'해준',29:'수문',30:'전망대',31:'다온',32:'저녁'};
   A(Object.entries(keys).every(([n,key])=>retell[n-1].includes(key)) &&
     retell.slice(0,1).every(s=>!s.includes('기사단')) &&
     retell.slice(0,6).every(s=>!s.includes('성심당')) && retell.slice(0,26).every(s=>!s.includes('왕이 보낸 부하')),'현재 화에 맞는 마중과 방송, 첫 맹주 이름, 밝혀지지 않은 음모는 숨긴다');
