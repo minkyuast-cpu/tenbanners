@@ -772,6 +772,7 @@ V.handle1 = function (e, sim) {
         }
         break;
       case 'ride':
+        if (DS.skfx && DS.skfx.awakeRide) DS.skfx.awakeRide(self,e);
         if (on) {
           var rc = e.kind==='save' ? '#84f5da' : e.kind==='bait' ? '#ffab8b' : '#ffdf85';
           self.float(ux, uy, DS.rideBook[e.kind].name, rc, {dy:-18, delay:.32, life:1.3});

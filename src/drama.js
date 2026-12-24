@@ -248,7 +248,7 @@ function role(w,id,after) {
   if(w==='벨마르' && id>20)return '나루의 오빠';
   if(w==='김철수' && id>=19)return '회관 주인';
   if(w==='어린 해준')return '일곱 살';
-  if(w==='문 안의 목소리' && id>=24)return '회관 주인 김철수';      // 5.52.0: 누구 목소리인지 (24화부터 이름이 나온다)
+  if(w==='문 안의 목소리' && id>=24)return '회관 주인 김철수';      // 5.53.0: 누구 목소리인지 (24화부터 이름이 나온다)
   if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';
   if(w==='가짜 맹주' && id>=27 && (id>27||after))return '내 목소리를 가진 사람';
   return '';
@@ -279,7 +279,7 @@ DS.dramaStage = function(lines,who,opt) {
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
   var view=bg.querySelector('.dr-view'), bar=bg.querySelector('.dr-meter b');
   return {cls:'drama',bg:bg,kind:DS.stageKind,
-    // 5.52.0: 맺음의 마지막 줄(다음 화로 넘기는 갈고리)은 한 박자 머문다. 이어 보기와 움직임 줄이기에서는 머물지 않는다.
+    // 5.53.0: 맺음의 마지막 줄(다음 화로 넘기는 갈고리)은 한 박자 머문다. 이어 보기와 움직임 줄이기에서는 머물지 않는다.
     hold:function(i){return shot.after && original && !(opt && opt.chain) && !(opt && opt.night) && id>0 && id<=30 && i===plan.length-1 && !G.quiet && !U.calm() ? 900 : 0;},
     onLine:function(i,l,k,o,back){
       var cut=plan[i], key=[cut.kind,cut.hue,cut.part].join('/'), still=G.quiet||U.calm();

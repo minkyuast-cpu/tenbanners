@@ -9405,12 +9405,13 @@ html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;d
 .sg-fields section>div {display:flex;align-items:center;gap:8px;min-height:36px;padding:1px 9px;overflow-wrap:anywhere}
 .sg-fields b {color:var(--sg)}
 .sg-fields strong {font-size:15px}
-.sg-fields canvas {display:block;width:100%;height:clamp(116px,calc(50dvh - 135px),217px);background:#0d1c2e}
+.sg-fields canvas {display:block;width:100%;height:clamp(116px,calc(50dvh - 180px),217px);background:#0d1c2e}
 .sg-fields small {display:block;color:var(--sg);text-align:center;padding:5px;font-size:13px}
 .sg-meter {height:4px;flex:none;margin:9px 0;background:#344760}
 .sg-meter i {display:block;width:100%;height:100%;background:linear-gradient(90deg,#ffcd73,#76e5d1);transform-origin:left}
 .sg-actions [data-hold] {background:#ffdd99;color:#241a12;border-color:#ffedb8}
-.sg-detail {flex:none;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;color:#dfebfc}
+/* 비교 중 긴 설명만 내려 읽는다. 멈춤을 눌러도 두 전장이 함께 보인다. */
+.sg-detail {flex:1 1 auto;min-height:54px;overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;color:#dfebfc}
 .sg-detail p {margin:10px 0}
 .sg-detail b {color:#ffdc90;margin-right:5px}
 .sg-detail p+p b {color:#8ce6d6}
@@ -9430,20 +9431,27 @@ html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;d
   .sg-book .sg-cohort button {grid-column:span 2;font-size:12px}
   .sg-book .sg-cohort button:nth-child(n+4) {grid-column:span 3}
   .sg-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sg-fields canvas {height:clamp(96px,calc(100dvh - 198px),270px)}
+  .sg-fields canvas {height:clamp(90px,calc(100dvh - 250px),270px)}
   .sg-fields small {font-size:12px}
-  .sg-detail {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .sg-pair .sg-meter {margin:5px 0}
+  .sg-detail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;line-height:1.42}
+  .sg-detail p {margin:4px 0}
 }
 
 .sg-layer button:disabled {opacity:.65}
 .sg-layer header b {overflow-wrap:anywhere}
 .sg-actions [data-step] {color:#97ffeb;border-color:#4fa69c}
 @media(max-height:650px) and (orientation:portrait){
-  .sg-fields canvas {height:clamp(95px,calc(50dvh - 145px),180px)}
+  .sg-fields canvas {height:clamp(85px,calc(50dvh - 175px),155px)}
+  .sg-fields section>div {min-height:30px}
+  .sg-pair header b {font-size:16px}
+  .sg-meter {margin:6px 0}
+  .sg-detail {font-size:13px;line-height:1.42}
+  .sg-detail p {margin:5px 0}
   .sg-fields small {font-size:12px;padding:4px}
 }
 @media(orientation:landscape) and (max-height:340px){
-  .sg-fields canvas {height:clamp(86px,calc(100dvh - 211px),129px)}
+  .sg-fields canvas {height:clamp(78px,calc(100dvh - 240px),129px)}
   .sg-fields small {padding:3px}
   .sg-fields section>div {font-size:13px;padding-inline:5px}
   .sg-fields strong {font-size:13px}
@@ -10737,3 +10745,6 @@ html body #app #s-title .title-top {
 .tr-sight canvas {width:100%;height:100%;display:block}
 .tr-sight div {position:absolute;left:50%;transform:translateX(-50%);max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 13px;border:1px solid #f6bf68;border-radius:10px;background:#131728f5;color:#fff0bf;font-size:14px;line-height:1.3;font-weight:700;box-shadow:0 3px 12px #07081177}
 .tr-sight div.below {max-width:calc(100% - 94px);left:calc(50% - 34px)}
+
+/* 각성한 기술의 동작은 효과 수치와 구분한다. */
+.aw-action{display:inline-block;max-width:100%;font:700 12px/1.6 var(--f-ui);color:#ffdfa0;background:#35283a;border-left:2px solid #f9b861;padding:0 6px;margin:1px 3px 2px 0;vertical-align:1px;word-break:keep-all}

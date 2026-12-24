@@ -378,7 +378,7 @@ DS.skillHall = function (id) {
         return '<option value="'+k+'"'+(k===opponent?' selected':'')+'>'+esc(DS.WI[k].n)+' · '+esc(DS.CLASSES[DS.WI[k].cls].name)+'</option>';
       }).join('')+'</select>'+btn('vs',0,'상대와 겨루기',false)+'</div>';
     }
-    h += '<p class="sr-desc">'+esc(army ? sk.desc : aw ? w.sk.aw.desc : w.sk.desc)+'</p>';
+    h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : aw ? w.sk.aw.desc : w.sk.desc)+'</p>';
     if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(aw?w.sk.name:w.sk.aw.name)+'</b><p>'+esc(aw?w.sk.desc:w.sk.aw.desc)+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
     box.innerHTML = h; U.hydrate(box); box.scrollTop = 0;
     box.dataset.skill = sid; show(sid);
