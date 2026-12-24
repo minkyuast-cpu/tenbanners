@@ -259,7 +259,7 @@ function detailHtml(r, s) {
   var work = canShow(r) && DS.wbWorkOf(w.id);
   if (work) {
     var count = DS.wbMine(s, work).length;
-    h += '<button class="wklink" data-work="' + esc(work.k) + '"><span>작품 인연 · ' + esc(work.work) + '</span><b>' +
+    h += '<button class="wklink" data-work="' + esc(work.k) + '"><span>' + DS.wbKind(work) + ' · ' + esc(work.work) + '</span><b>' +
       (count >= work.need ? '맺어짐' : count + '/' + work.need + '명') + ' ›</b></button>';
   }
   var bow = DS.bowTip(S), wind = !bow && DS.windTip(S);
@@ -323,12 +323,12 @@ function workBook(B, s, byId, opener, changed) {
   var left = B.need - n, status = on ? '맺어짐' : left === 1 ? '한 명 더' : left + '명 더';
   var bars = '';
   for (var i = 0; i < B.need; i++) bars += '<i' + (i < n ? ' class="lit"' : '') + '></i>';
-  var h = '<header class="sh"><h3>작품 인연</h3><span>' + (B.n === B.work ? '위인 ' + B.ids.length + '명' : esc(B.work)) + '</span></header>' +
+  var h = '<header class="sh"><h3>' + DS.wbKind(B) + '</h3><span>' + (B.n === B.work ? '위인 ' + B.ids.length + '명' : esc(B.work)) + '</span></header>' +
     '<div class="sb"><div class="wkpanel' + (on ? ' on' : '') + '"><div><b>' + esc(B.n) + '</b><strong>' + status + '</strong></div>' +
     '<p>' + esc(B.fl) + '</p><div class="wkmeter" aria-hidden="true">' + bars + '</div>' +
-    '<small>함께 있는 위인 ' + n + '명 · ' + (on ? '같은 작품의 위인에게 적용' : '한 집에 ' + B.need + '명부터') + '</small>' +
+    '<small>함께 있는 위인 ' + n + '명 · ' + (on ? (B.duo ? '두 사람에게 적용' : '같은 작품의 위인에게 적용') : (B.duo ? '둘이 한 집에 있으면' : '한 집에 ' + B.need + '명부터')) + '</small>' +
     '<p class="wkgain">' + esc(DS.wbPasTxt(B)) + '</p></div>' +
-    '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 나머지의 필살 게이지가 ' + DS.WI_BOND_P.echo + ' 올라요. 같은 효과는 가장 큰 것만 받아요.</div>' +
+    '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 ' + (B.duo ? '짝' : '나머지') + '의 필살 게이지가 ' + DS.wbEchoN(B) + ' 올라요. 같은 효과는 가장 큰 것만 받아요.</div>' +
     '<div class="wkpeople">' + roster.map(function (r) {
       var w = r.w, live = r.st === 'live', at = r.who;
       var where = !live ? (r.st === 'dead' ? '떠남' : '만나기 전') :
@@ -497,8 +497,8 @@ DS.wiDexOpen = function (at, visibleOnly) {
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
     if (b.dataset.work) {
-      var work = DS.WI_WORK.filter(function (B) { return B.k === b.dataset.work; })[0];
-      if (work) { A('tap'); workBook(work, s, byId, b, wishChanged); }
+      var work = DS.wbByKey(b.dataset.work);
+      if (work && work.need) { A('tap'); workBook(work, s, byId, b, wishChanged); }
       return;
     }
     if (b.hasAttribute('data-wiboth') && pin && current) { DS.skillPair(pin.w.id,current.w.id); return; }

@@ -42,7 +42,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { const o = document.querySelector('.widex'), bx = o.querySelectorAll('.wbbox'), wk = o.querySelector('.wkbox'); wk.open = true; const rows = [...wk.querySelectorAll('.wbr')];
     return { boxes: bx.length, first: bx[0].innerText.replace(/\s+/g, ' ').slice(0, 30), sum: wk.querySelector('summary').innerText.replace(/\s+/g, ' '), n: rows.length, top: rows[0].innerText.replace(/\s+/g, ' '), topOn: rows[0].classList.contains('on'), second: rows[1].innerText.replace(/\s+/g, ' '), hiddenNone: o.querySelectorAll('.wbr.none').length, empty: wk.querySelectorAll('.wbr.wk0').length,
       wide: rows.some(r => r.scrollWidth > r.clientWidth + 1) || o.scrollWidth > o.clientWidth + 1, small: [...wk.querySelectorAll('b, small, i')].some(x => parseFloat(getComputedStyle(x).fontSize) < 10), W: DS.WI_WORK.length }; });
-  A(c.boxes === 2 && /^숨은 인연 \d+\/12/.test(c.first) && new RegExp('^작품 인연 1/' + c.W).test(c.sum) && /한 배를 탄 사이/.test(c.sum), 'the dex keeps 「' + c.first.trim() + '」 and adds 「' + c.sum.slice(0, 30) + '」');
+  A(c.boxes === 3 && /^숨은 인연 \d+\/12/.test(c.first) && new RegExp('^작품 인연 1/' + c.W).test(c.sum) && /한 배를 탄 사이/.test(c.sum), 'the dex keeps 「' + c.first.trim() + '」 and adds 「' + c.sum.slice(0, 30) + '」');
   A(c.n === c.W && c.topOn && /한 배를 탄 사이/.test(c.top) && /원피스/.test(c.top) && /맺어져 있다/.test(c.top) && /블리치/.test(c.second) && /1 \/ 3명/.test(c.second) && c.hiddenNone <= 12 && c.empty === c.W - 2 && !c.wide, 'bonds made come first, then works by how many are gathered (' + c.second.slice(0, 40) + ')');
   await shot('work_dex');
   // ⑥ 한 사람이 쓰러지면 흩어진다 (다시 셋이 되면 다시 맺어지고 장면은 다시 뜨지 않는다)

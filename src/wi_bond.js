@@ -90,10 +90,39 @@ WORK_DEF.forEach(function (X) {
   var ids = LIST.filter(function (w) { return w && okId(w.id) && (X[6].indexOf(w.id) >= 0 || ((w.era && w.era.set) || []).some(function (t) { return X[5].indexOf(t) >= 0; })); }).map(function (w) { return w.id; });
   if (ids.length >= WORK_NEED) WORK.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: WORK_NEED });
 });
-var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; }); WORK.forEach(function (B) { BK[B.k] = B; });
+// 5.44.0 단짝 인연 (DS.WI_DUO): 위인이 둘뿐인 작품은 그 둘이 한 집에 살아 있으면 맺어진다. 틀은 작품 인연과 같고(need 2 · duo 1),
+//   덤은 작품 인연의 절반이며 필살기 메아리도 절반이다 (DS.WI_BOND_P.duoEcho). 작품 인연의 수(DS.WI_WORK)에는 넣지 않는다.
+//   사람은 묶음 이름(era.set)으로 찾는다. 그 묶음의 위인이 꼭 둘이 아니면(늘거나 줄면) 그 단짝은 만들지 않는다.
+var DUO_DEF = [
+  ['d_hero', '영웅 협회', '한 방과 소문', '한 사람은 정말로 세고 한 사람은 소문이 세다', { d: 4, r: 3 }],
+  ['d_snow', '겨울 왕국', '녹지 않는 눈사람', '여름을 좋아하는 눈사람과 그를 빚은 사람', { h: 6, r: 3 }],
+  ['d_star', '별의 핏줄', '멈춘 시간', '멈춘 시간 속에서 둘만 움직인다', { d: 4, g: 5 }],
+  ['d_home', '위장 가족', '비밀 많은 식구', '서로 숨기는 것이 많아도 식구는 식구', { r: 4, d: 3 }],
+  ['d_play', '뽀롱뽀롱 숲', '노는 게 제일', '싸워도 다음 날이면 또 같이 논다', { h: 6, r: 3 }],
+  ['d_card', '화투판', '마지막 한 장', '마지막 한 장에 다 건 두 사람', { d: 4, g: 5 }],
+  ['d_dead', '저승 삼차사', '저승길 길잡이', '손을 잡고 일곱 문을 함께 지난다', { r: 4, d: 3 }],
+  ['d_tea', '귀족', '주인과 집사', '차는 늘 알맞게 식혀서 낸다', { g: 6, d: 3 }],
+  ['d_toy', '장난감 방', '보안관과 우주 대원', '한 상자에 사는 두 장난감', { d: 4, r: 3 }],
+  ['d_bog', '늪', '늪의 두 친구', '시끄러운 친구와 조용히 살고 싶은 친구', { r: 4, d: 3 }],
+  ['d_fam', '초능력 식구', '힘센 아빠와 늘어나는 엄마', '집안일도 나쁜 놈도 둘이 나눠 맡는다', { d: 4, r: 3 }],
+  ['d_city', '동물들의 도시', '토끼 경찰과 여우', '누구나 무엇이든 될 수 있는 도시의 짝', { g: 6, d: 3 }],
+  ['d_noodle', '평화의 골짜기', '국수와 표범', '같은 스승 밑에서 다른 길을 간 둘', { d: 4, g: 5 }]
+];
+var DUO = DS.WI_DUO = [];
+DUO_DEF.forEach(function (X) {
+  var ids = LIST.filter(function (w) { return w && okId(w.id) && ((w.era && w.era.set) || []).indexOf(X[1]) >= 0; }).map(function (w) { return w.id; });
+  if (ids.length === 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1 });
+});
+DS.WI_BOND_P.duoEcho = 6;
+var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; }); WORK.forEach(function (B) { BK[B.k] = B; }); DUO.forEach(function (B) { BK[B.k] = B; });
+DS.wbByKey = function (k) { return typeof k === 'string' && own(BK, k) ? BK[k] : null; };
+// 그 인연을 부르는 말 · 메아리의 크기
+DS.wbKind = function (B) { return !B ? '' : B.duo ? '단짝 인연' : B.need ? '작품 인연' : '숨은 인연'; };
+DS.wbEchoN = function (B) { return B && B.duo ? DS.WI_BOND_P.duoEcho : DS.WI_BOND_P.echo; };
 // 도감과 기술 구경에서 같은 명단을 쓴다. 별도 이름표로 더한 위인도 빠뜨리지 않는다.
 DS.wbWorkOf = function (id) {
   for (var i = 0; i < WORK.length; i++) if (WORK[i].ids.indexOf(id) >= 0) return WORK[i];
+  for (i = 0; i < DUO.length; i++) if (DUO[i].ids.indexOf(id) >= 0) return DUO[i];      // 5.44.0: 단짝도 (need 2 · duo 1)
   return null;
 };
 // 그 인연의 사람 가운데 지금 이 집에 살아 있는 위인
@@ -111,7 +140,7 @@ DS.wbOn = function (s, B) {
   if (B.mar && !marHouse(s)) return false;
   return true;
 };
-DS.wbList = function (s) { return BOND.concat(WORK).filter(function (B) { return DS.wbOn(s, B); }); };
+DS.wbList = function (s) { return BOND.concat(WORK, DUO).filter(function (B) { return DS.wbOn(s, B); }); };
 function seenB(s, k) { return !!(s && Array.isArray(s.wtr) && s.wtr.indexOf(k) >= 0); }
 DS.wbSeen = seenB;
 function markB(s, k) { if (!s || !BK[k] || seenB(s, k)) return false; if (!Array.isArray(s.wtr)) s.wtr = []; s.wtr.push(k); return true; }
@@ -265,8 +294,13 @@ if (P) {
   P.cast = keep(function (u, id) {
     var S = DS.SKILLS[id], uc0 = u ? u.uc : 0, ok = cast1.apply(this, arguments);
     if (ok && u && u._wb && S && S.ult && (uc0 || 0) >= 100) {      // 인연의 메아리: 함께 나선 나머지의 필살 게이지
-      var ks = u._wb.k, add = DS.WI_BOND_P.echo, self = this;
-      this.units.forEach(function (v) { if (v !== u && !v.dead && v._wb && v.ult && v._wb.k.some(function (k) { return ks.indexOf(k) >= 0; })) { v.uc = Math.min(100, (v.uc || 0) + add); self.emit({ t: 'wbEcho', id: v.id, by: u.id }); } });
+      var ks = u._wb.k, self = this;
+      this.units.forEach(function (v) {
+        if (v === u || v.dead || !v._wb || !v.ult) return;
+        var both = v._wb.k.filter(function (k) { return ks.indexOf(k) >= 0; }); if (!both.length) return;
+        var add = both.some(function (k) { return !(BK[k] && BK[k].duo); }) ? DS.WI_BOND_P.echo : DS.WI_BOND_P.duoEcho;      // 5.44.0: 단짝만 이어져 있으면 절반
+        v.uc = Math.min(100, (v.uc || 0) + add); self.emit({ t: 'wbEcho', id: v.id, by: u.id });
+      });
     }
     return ok;
   }, cast1);
@@ -405,14 +439,14 @@ function nextWb(tries) {
 }
 DS.wbShow = function (B, cb) {
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
-  var kind = B && B.need ? '작품 인연' : '숨은 인연';
+  var kind = DS.wbKind(B) || '숨은 인연';
   if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B), 3600); return done(); }
   var cm = calm(), md = cmode(), dur = md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full;
   var faces = (B.need ? DS.wbMine(G.save, B).slice(0, B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
   if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
   if (B.mar) faces.push('<span class="wbf"><i class="wbmar">' + U.sprTag(DS.lookName('mar', 6), '', 4) + '</i><b>해병</b></span>');
   var html = '<div class="wicut wbcut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + '" role="dialog" aria-label="' + esc(kind + ' ' + B.n) + '"><div class="wicbd"></div>' +
-    '<div class="wicin"><p class="wichd">' + (B.need ? esc(B.work) + '의 인연' : '숨은 인연') + '</p><div class="wbfs">' + faces.join('') + '</div><b class="wicn">' + esc(B.n) + '</b><q class="wicq">' + esc(B.fl) + '</q><p class="wics">' + esc('함께 싸우면 ' + DS.wbPasTxt(B)) + '</p></div>' +
+    '<div class="wicin"><p class="wichd">' + (B.duo ? esc(B.work) + '의 단짝' : B.need ? esc(B.work) + '의 인연' : '숨은 인연') + '</p><div class="wbfs">' + faces.join('') + '</div><b class="wicn">' + esc(B.n) + '</b><q class="wicq">' + esc(B.fl) + '</q><p class="wics">' + esc('함께 싸우면 ' + DS.wbPasTxt(B)) + '</p></div>' +
     '<small class="wictap">누르면 닫힌다</small></div>';
   var o = U.overlay(html, 'modal wicutov wbcutov'), t0 = performance.now(), tm = 0;
   U.hydrate(o); A('rare');
@@ -430,18 +464,19 @@ function bondHtml(s) {
     if (!seen) return '<div class="wbr none"><b>???</b><small>함께 모이면 무언가 일어난다</small></div>';
     var who = B.ids.map(function (id) { return W[id].n; }).concat(B.lord ? [B.lord + ' 맹주'] : []).concat(B.mar ? ['해병'] : []).join(' · ');
     return '<div class="wbr' + (on ? ' on' : '') + '"><b>' + esc(B.n) + '</b><small>' + esc(who) + '</small><i>' + esc((on ? '맺어져 있다 · ' : '흩어졌다 · ') + DS.wbPasTxt(B)) + '</i></div>';
-  }).join('') + '</div></details>' + workHtml(s);
+  }).join('') + '</div></details>' + workHtml(s) + workHtml(s, 1);
 }
 // 도감: 작품 인연. 숨기지 않는다 (작품 이름과 모인 수를 보여 줘서 모으는 재미가 되게)
-function workHtml(s) {
-  if (!WORK.length) return '';
-  var rows = WORK.map(function (B) { var mine = DS.wbMine(s, B); return { B: B, mine: mine, on: mine.length >= B.need, seen: seenB(s, B.k) }; });
+function workHtml(s, duo) {
+  var LS = duo ? DUO : WORK;
+  if (!LS.length) return '';
+  var rows = LS.map(function (B) { var mine = DS.wbMine(s, B); return { B: B, mine: mine, on: mine.length >= B.need, seen: seenB(s, B.k) }; });
   rows.sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.mine.length - a.mine.length; });
   var on = rows.filter(function (r) { return r.on; });
   var near = rows.filter(function (r) { return r.mine.length === r.B.need - 1; });
-  var hint = near.length ? '한 명 더 모으면 · ' + near.map(function (r) { return r.B.work; }).join(' · ') : '작품을 눌러 위인 보기';
-  return '<details class="wbbox wkbox"><summary>작품 인연 ' + on.length + '/' + WORK.length + '<small>' + esc(on.map(function (r) { return r.B.n; }).join(' · ') || hint) + '</small></summary>' +
-    '<p class="wkintro">한 집에 셋이면 맺어져요. 작품을 눌러 누가 있는지 보세요.</p><div class="wbrows">' + rows.map(function (r) {
+  var hint = near.length ? '한 명 더 모으면 · ' + near.map(function (r) { return r.B.work; }).join(' · ') : duo ? '눌러서 짝을 보기' : '작품을 눌러 위인 보기';
+  return '<details class="wbbox wkbox' + (duo ? ' wkduo' : '') + '"><summary>' + (duo ? '단짝 인연 ' : '작품 인연 ') + on.length + '/' + LS.length + '<small>' + esc(on.map(function (r) { return r.B.n; }).join(' · ') || hint) + '</small></summary>' +
+    '<p class="wkintro">' + (duo ? '둘이 한 집에 있으면 맺어져요. 덤은 작품 인연의 절반이에요.' : '한 집에 셋이면 맺어져요. 작품을 눌러 누가 있는지 보세요.') + '</p><div class="wbrows">' + rows.map(function (r) {
     var B = r.B, names = r.mine.map(function (id) { return W[id].n; }).join(' · ');
     var close = r.mine.length === B.need - 1, count = r.mine.length + ' / ' + B.need + '명';
     return '<button type="button" data-work="' + esc(B.k) + '" class="wbr' + (r.on ? ' on' : close ? ' wknear' : r.mine.length ? '' : ' wk0') + '"><b>' + esc(r.on ? B.n : B.work) + '</b>' +

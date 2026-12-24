@@ -32,7 +32,9 @@ DS.startDraw = function (s, id, cb) {
   var from = work && work.work ? work.work : w.era ? w.era.rg + ' · ' + w.era.age : '';
   var ult = DS.SKILLS && DS.SKILLS['w_' + w.id] ? DS.SKILLS['w_' + w.id].name : '', trait = DS.wiTrait ? DS.wiTrait(w.id) : '';
   // 5.42.0: 같은 작품의 위인이 몇인지, 몇이 모이면 인연이 맺어지는지 한 줄 (인연의 이름은 맺을 때까지 아껴 둔다)
-  var bond = work && work.ids && work.ids.length ? '<p class="sds sdbond">' + esc(work.work) + '의 위인 ' + work.ids.length + '명 · ' + (work.need || 3) + '명이 모이면 인연이 맺어진다</p>' : '';
+  var mate = work && work.duo ? work.ids.filter(function (x) { return x !== w.id; })[0] : null;      // 5.44.0: 단짝이면 짝의 이름을 알려 준다
+  var bond = mate && DS.WI[mate] ? '<p class="sds sdbond">' + esc(work.work) + '의 단짝 ' + esc(DS.WI[mate].n) + ' · 둘이 만나면 인연이 맺어진다</p>' :
+    work && work.ids && work.ids.length ? '<p class="sds sdbond">' + esc(work.work) + '의 위인 ' + work.ids.length + '명 · ' + (work.need || 3) + '명이 모이면 인연이 맺어진다</p>' : '';
   var lines = '', rays = '', sparks = '', k;
   for (k = 0; k < 18; k++) lines += '<i style="--i:' + k + '"></i>';
   for (k = 0; k < 12; k++) rays += '<i style="--i:' + k + '"></i>';

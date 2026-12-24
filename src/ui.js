@@ -546,8 +546,8 @@ function fireWhy(m) { return m.cast ? '방출 불가: 자기 가문의 사람' :
 function workLoss(s, list) {
   if (!list.some(function (m) { return m.wi; })) return '';
   var left = { hero: s.hero, chars: s.chars, mercs: s.mercs.filter(function (m) { return list.indexOf(m) < 0; }) };
-  var lost = DS.WI_WORK.filter(function (B) { return DS.wbOn(s, B) && !DS.wbOn(left, B); });
-  return lost.length ? '<div class="wkloss" role="alert"><b>보내면 작품 인연이 풀려요</b>' + lost.map(function (B) {
+  var lost = DS.WI_WORK.concat(DS.WI_DUO || []).filter(function (B) { return DS.wbOn(s, B) && !DS.wbOn(left, B); });      // 5.44.0: 단짝도
+  return lost.length ? '<div class="wkloss" role="alert"><b>보내면 인연이 풀려요</b>' + lost.map(function (B) {
     return '<span>' + esc(B.work) + ' · ' + DS.wbMine(s, B).length + '명 → ' + DS.wbMine(left, B).length + '명</span>';
   }).join('') + '</div>' : '';
 }
