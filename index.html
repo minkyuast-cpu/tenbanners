@@ -11042,7 +11042,14 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
   #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
 }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
-.prol-nm {font-style:normal;font-weight:700;color:#ffe9a0}
+.prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
+.prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}
+.prol-card.last p .prol-key {color:inherit}
+.note-hi {margin:2px 0 12px;padding:14px 14px 12px;border:1px solid #d9b45a88;border-radius:12px;background:linear-gradient(180deg,#2a2212,#17130c);text-align:center}
+.note-hi .eyebrow {margin:0 0 2px;font:700 var(--fs-m)/1.3 var(--f-11);color:#e9c46a;letter-spacing:.08em}
+.note-hi h3 {margin:0 0 8px;font:800 22px/1.25 var(--f-14);color:#fff3d0}
+.note-hi p {margin:0 0 6px;font:400 var(--fs-l)/1.6 var(--f-14);color:var(--bone);word-break:keep-all}
+.note-hi p:last-child {margin-bottom:0;color:#e9c46a}
 .prol-say b .prol-nm {color:#fff3c4}
 .prol-name {position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(calc(100% - 40px),380px);display:grid;gap:12px;z-index:4;margin:0}
 .prol-name[hidden] {display:none}
@@ -11181,6 +11188,27 @@ html body #app#app#app #s-game #top.has-xp #chips .chip .cgen {bottom:26px}
 @keyframes bellShake {25%{transform:translate(-3px,-7px)}65%{transform:translate(2px,-2px)}}
 @keyframes bellThread {from{stroke-dashoffset:128;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 @keyframes bellStars {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+/* 첫걸음 안내 (firstrun.js): 전체화면과 홈 화면 아이콘을 한 번 권한다. 좁은 화면과 누운 화면에서도 한 화면에 든다. */
+#app .ov.frunov>.sheet {width:100%;max-width:380px}
+#app .frun {gap:10px;padding:22px 18px 12px;justify-items:stretch}
+#app .frun h2,#app .frun p {margin:0;word-break:keep-all}
+#app .frun p {margin-bottom:4px;line-height:1.5}
+#app .frun .btn {min-height:54px;padding:6px 12px;gap:9px;font-size:16px;line-height:1.3;white-space:normal;word-break:keep-all}
+#app .frun .btn svg {flex:none}
+#app .frun .btn span {min-width:0}
+#app .frun .frun-skip {min-height:44px;padding:4px 8px;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#app .frun .btn:focus-visible,#app .frun .frun-skip:focus-visible {outline:2px solid #ffd788;outline-offset:2px}
+html body #app#app #toast.frtip {z-index:98}
+@media (max-width:340px) {
+  #app .frun {padding-inline:14px}
+  #app .frun .btn {font-size:15px}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #app .ov.frunov>.sheet {max-width:560px}
+  #app .frun {grid-template-columns:1fr 1fr;gap:8px 10px;padding-top:16px}
+  #app .frun>* {grid-column:1/-1}
+  #app .frun.two>.btn {grid-column:auto}
+}
 
 .dj-way .dock-tow {color:#ffda92}
 /* 동작 줄이기를 켜면 완성된 그림부터 보여 준다. */
@@ -12399,10 +12427,23 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.58.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.58.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.59.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.59.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+// 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
+DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
+  lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.59.0', date: '2026-12-24', tag: '정식 배포', title: '환영합니다, 첫 번째 정식 배포',
+    lead: '따끄쎄이버가 정식으로 문을 열었습니다. 처음 오신 분을 위해 첫걸음을 다듬었어요.',
+    items: [
+      ['안내', '오늘부터 정식 배포입니다. 이 창 맨 위에 환영 인사를 걸어 두었습니다.'],
+      ['변경', '서막에서 내 이름과 「이천 년」 「전투민족」 「전민」 「한빛탑」 같은 말이 굵고 다른 빛깔로 보입니다.'],
+      ['변경', '서막의 호흡을 늦췄습니다. 글 장면이 더 오래 머물고, 싸움의 대목 사이가 길어졌습니다. 끝의 한 줄도 대전답게 바꿨어요.'],
+      ['새로', '웹판에서 처음 「새로 시작」을 누르면 전체화면과 홈 화면 아이콘을 권하는 카드가 한 번 나옵니다. 서막을 큰 화면으로 볼 수 있어요.'],
+      ['안내', '「지금은 그냥 할게요」를 눌러도 됩니다. 두 가지 모두 설정에 있어요. 카드는 기기마다 한 번만 나옵니다.'],
+      ['고침', '서막에서 아주 드물게 가주 한 사람이 쓰러지던 문제는 5.58.0 에서 고쳤습니다.']
+    ] },
   { ver: '5.58.1', date: '2026-12-24', tag: '이야기', title: '누나한테',
     lead: '빵 봉투에서 굴러 나온 돌 반쪽. 윤슬이 코를 막자 저편에서 동생이 웃었습니다.',
     items: [
@@ -50881,7 +50922,9 @@ var KIND = { '새로': 'new', '변경': 'chg', '고침': 'fix', '선물': 'gift'
 DS.openNotes = function (after) {
   var seen = DS.Save.meta().seenVer, sv = G.save || null;
   var o = sheet('공지사항', function () {
-    var html = '<p class="hint">현재 버전 <b class="num">v' + DS.VERSION + '</b></p>';
+    var html = '', W = DS.WELCOME;
+    if (W && W.lines) html += '<div class="note-hi" data-founder-keep><p class="eyebrow">' + esc(W.tag) + '</p><h3>' + esc(W.title) + '</h3>' + W.lines.map(function (l) { return '<p>' + esc(String(l).replace('{S}', (DS.SCENARIOS || []).length)) + '</p>'; }).join('') + '</div>';      // 5.59.0: 첫 번째 정식 배포의 환영 인사
+    html += '<p class="hint">현재 버전 <b class="num">v' + DS.VERSION + '</b></p>';
     DS.NOTES.forEach(function (n, i) {
       html += '<details class="note"' + (i === 0 ? ' open' : '') + '><summary><span class="ntag' + (i === 0 ? ' now' : '') + '">' + esc(n.tag) + '</span><b>' + esc(n.title) + '</b>' +
         '<small>v' + n.ver + (n.date ? ', ' + n.date : '') + (n.ver === DS.VERSION && seen !== DS.VERSION ? ', <em>NEW</em>' : '') + '</small></summary>' +
@@ -53625,7 +53668,14 @@ function askNew(yes) {
   var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { q.close(); yes(); });
   try { var nb0 = $('[data-close]', q); if (nb0) nb0.focus(); } catch (x) {}
 }
+// 첫걸음 안내 (firstrun.js): 처음 온 사람에게는 전체화면과 홈 화면 아이콘을 한 번 권한다. 서막을 큰 화면으로 볼 수 있게 이름 칸보다 앞이다
+//   안내가 뜨지 않거나 안에서 오류가 나면 예전 그대로 바로 넘어간다. 어떤 일이 있어도 새 판은 한 번만 열린다
 function newGame(hasSave, r) {
+  var went = false, next = function () { if (went) return; went = true; newGameGo(hasSave, r); };
+  try { if (DS.firstRun && DS.firstRun(hasSave, r, next)) return; } catch (x) { if (DS.DEBUG) try { console.warn('firstrun', x); } catch (y) {} }
+  next();
+}
+function newGameGo(hasSave, r) {
   var opened = false, form = function (name, asked) { if (opened) return; opened = true; newForm(hasSave, r, typeof name === 'string' && DS.allyOK && DS.allyOK(name) ? name : '', asked); };
   var play = false;
   try { play = !!(DS.prologue && DS.prologueWanted && DS.prologueWanted()); } catch (x) { if (DS.DEBUG) throw x; }
@@ -101918,7 +101968,8 @@ DS.prologueWanted = function () {
 
 // ── 숫자와 글은 모두 여기 ──
 var P = DS.PROLOGUE = {
-  card: 3000, cardShort: 2500, cardCalm: 4200, guard: 320,      // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때
+  card: 4000, cardShort: 2500, cardCalm: 5200, guard: 320, breath: 1.3,      // breath: 대본의 박자를 이만큼 늘인다 (주인: 「약간 급한데 좀더 호흡 천천히」 · 싸움은 그대로 돌고 대목 사이만 길어진다 · 짧게 보기는 그대로)
+       // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때
   hintAt: 5000,                                                  // 손댈 곳에서 이만큼(ms) 손을 대지 않으면 안내 한 줄이 환해진다 (저절로 넘어가지는 않는다 · 주인 결정)
   hold: 2.2, ringTap: 0.1,                                       // 고리를 다 끌어내리는 데 누르고 있어야 하는 시간(초) · 한 번 누를 때마다 내려오는 몫 (길게 누르기 어려운 사람은 열 번 누르면 된다)
   kingAt: 0, kingAtShort: 0,                                     // 시험: 왕을 이때(싸움 시계 · 초) 바로 부른다 (0 = 대본대로. 그 뒤의 대목은 뺀다)
@@ -101978,7 +102029,7 @@ var T = {
   after: ['서슬은 손가락 둘을, 너울은 한쪽 다리를 잃었다.\n우레는 다시는 말을 타지 못했다.\n바우는 방패를 들던 팔을 잃었고, 달래는 두 손을 데었다.', '등불은 소리를 듣지 못하게 되었다.\n제비는 다시는 날지 못했다.\n솔개는 한쪽 눈을 잃었고, 슬기는 얼굴을 데었다.\n그믐은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   dawn: ['긴 밤이 끝나고 해가 떴다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 만두 줄에서만 싸운다.'],
+  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 튀김소보루 줄에서만 싸운다.'],
   peaceShort: ['이천 년이 흘렀다. 빛의 탑은 한빛탑이 되었다.\n전투민족의 마을은 줄여서 전민이 되었다.'],
   last: '오늘, 누가 깃발을 들 것인가.'
 };
@@ -101989,13 +102040,14 @@ function nameOf(k) { return (DS.CAST_NAME && DS.CAST_NAME[k]) || ''; }
 function clsName(k) { return DS.CLASSES[k] ? DS.CLASSES[k].name : ''; }
 // 맹주의 이름표와 조사: [이름] + 이름 끝 글자에 맞는 조사 (영어 이름은 DS.josa 의 「은(는)」 꼴)
 var JO = { '은': '은는', '이': '이가', '을': '을를', '과': '와과' };
+var KEYS = /(이천 년|전투민족|전민동|전민|한빛탑|빛의 탑|어스름의 왕|튀김소보루)/g;      // 이야기의 뼈대가 되는 말: 굵게, 다른 빛깔로 (주인 결정 2026-12-24). 이름은 .prol-nm, 이 말들은 .prol-key
 function heroOf(name) {
   name = typeof name === 'string' ? name.trim() : '';
   var ok = !!name && (!DS.allyOK || DS.allyOK(name)), base = ok ? name : NONAME, tag = ok ? '[' + name + ']' : NONAME;
   function jo(k) { var p = JO[k]; if (!p || !DS.josa) return ''; try { return String(DS.josa(base, p)).slice(base.length); } catch (x) { return ''; } }
   return { name: ok ? name : '', tag: tag,
     text: function (s) { return String(s).replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return tag + (k ? jo(k) : ''); }); },
-    html: function (s) { return esc(String(s)).replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return '<em class="prol-nm">' + esc(tag) + '</em>' + (k ? jo(k) : ''); }); } };
+    html: function (s) { return esc(String(s)).replace(KEYS, '<strong class="prol-key">$1</strong>').replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return '<em class="prol-nm">' + esc(tag) + '</em>' + (k ? jo(k) : ''); }); } };
 }
 DS.prologueHero = heroOf;
 
@@ -102903,7 +102955,7 @@ function open(done, opt, out) {
     camTo(P.gx + 0.5, P.top + 6, 1.22, 0.9, land() ? 0.62 : 0.5);
     at(0.3, function () { kimGoal = { x: P.gx, y: P.top + 3, dur: 0.12, cb: function () { at(0.12, function () { if (B) { B.kimGone(); A('dark'); } }); } }; kimT = 0; });
     if (short) { at(1.5, function () { sylEl.hidden = true; say('kim', T.kimShut); }); at(3.3, sealStart); }
-    else { at(1.9, function () { sylEl.hidden = true; say('cle', T.cle); }); at(3.7, function () { say('kim', T.kimShut); }); at(5.8, function () { say('pike', T.pike); }); at(7.8, sealStart); }
+    else { var b2 = P.breath || 1; at(1.9, function () { sylEl.hidden = true; say('cle', T.cle); }); at(1.9 + 1.8 * b2, function () { say('kim', T.kimShut); }); at(1.9 + 3.9 * b2, function () { say('pike', T.pike); }); at(1.9 + 5.9 * b2, sealStart); }
   }
   // B. 문 위에 빛이 서고, 열 가문이 고리를 끌어내려 잠근다
   function sealStart() {
@@ -102924,12 +102976,13 @@ function open(done, opt, out) {
     B.shutAt(1); B.fadeFoes(); if (V) V.cheer = V.time;
     hushT = bt + 1.6;
     at(short ? 1.2 : 1.8, function () { say('mon', T.mon); });
-    at(short ? 3.2 : 4.1, afterBattle);
+    at(short ? 3.2 : 1.8 + 2.3 * (P.breath || 1) + 0.6, afterBattle);
   }
   // 싸움은 물결로 차오른다: ① 줄이 버틴다 ② 어스름이 쏟아진다 ③ 빛줄기 ④ 주고받는다 ⑤ 왕 (그 뒤는 누름에 달렸다)
   function plan() {
     var F = FO(), K = short ? P.kingAtShort : P.kingAt, x1 = P.gx - Math.floor(P.beamW / 2), x2 = P.gx + P.beamX2;
-    function pre(t, fn) { if (!(K > 0) || t < K - 0.4) at(t, fn); }      // 시험에서 왕을 일찍 부르면 그 뒤의 대목은 뺀다
+    var BR = short ? 1 : (P.breath || 1);
+    function pre(t, fn) { if (!(K > 0) || t < K - 0.4) at(t * BR, fn); }      // 시험에서 왕을 일찍 부르면 그 뒤의 대목은 뺀다
     arc('hold');
     if (short) {
       camTo(15.5, P.top + 14, 1, 3);
@@ -102970,19 +103023,19 @@ function open(done, opt, out) {
         // 「지금!」은 누를 때까지 기다린다. 누르면 열 가문이 남은 것을 다 쏟고, 어스름이 휘청였다가 다시 온다
         prompt('now', T.nowHint, T.now, false, function () {
           arc('reel'); volley('tap'); B.want = F.reel; B.back = 1; B.bend = 0;
-          at(4, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
-          at(5.6, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 우레가 말에서 떨어진다 (가까이서), 서슬과 너울도 내던져진다
+          at(4 * BR, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
+          at(5.6 * BR, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 우레가 말에서 떨어진다 (가까이서), 서슬과 너울도 내던져진다
             var q = ancAt('cav'); hurtOne('cav', -1, 2); hurtOne('pike', -1, 2); hurtOne('mar', 1, 2);
             var m = B.maul(P.gx - 5, 0.6); S.beams.push({ sol: m.sol, rear: m.rear.length, foe: 0, anc: 3, maul: true });
             if (V && !cm) { m.spots.forEach(function (o) { blood(o.x, o.y, 6); }); m.rear.forEach(function (o, n) { if (n % 2 === 0) V.burst(o.x, o.y, ['#3a2a48', '#8a7f98', '#c8323c'], 4, { spd: 22, up: 20, life: 0.9 }); }); }
             closeUp(q.x, q.y + 2, 0.4, 1.7); if (V && !cm) { V.shake = Math.max(V.shake, 0.6); quake(5, 400); }
           });
-          at(6.3, function () { say('cav', T.cavHurt); });
-          at(9, kingOut);
+          at(5.6 * BR + 0.9, function () { say('cav', T.cavHurt); });
+          at(9 * BR, kingOut);
         }, T.nowWait);
       });
     }
-    if (K > 0) at(Math.max(1.5, K), kingOut);
+    if (K > 0) at(Math.max(1.5, K * BR), kingOut);
   }
   var ema = 0, qualT = 0;
   function battleTick(now) {
@@ -103116,7 +103169,7 @@ function open(done, opt, out) {
     later(function () {
       if (raf) cancelAnimationFrame(raf); raf = 0;
       if (V) { V.map = null; V.sim = null; V = null; } B = null; cv.hidden = true;      // 싸움은 여기서 놓아 준다 (뒤의 장면은 그림 한 장씩이다)
-      cards(T.shut, after, cm ? P.cardCalm : short ? 2400 : 3000);
+      cards(T.shut, after, cm ? P.cardCalm : short ? 2400 : 4200);
     }, cm ? 300 : 1200);
   }
   // 싸움이 남긴 것: 살아남은 열 사람의 그림을 천천히 훑고, 무엇을 잃었는지 담담하게 말한다 (소리 없이). 그 뒤에 해가 뜬다
@@ -103129,7 +103182,7 @@ function open(done, opt, out) {
     (function one() {
       if (n >= list.length) return dawn();
       box.dataset.at = short ? 'mid' : ['l', 'r', 'mid'][n] || 'mid';      // 왼쪽 다섯 → 오른쪽 다섯 → 가운데
-      var last = n === list.length - 1; showCard(list[n++], cm ? P.cardCalm + (last ? 0 : 1800) : last ? 3600 : 5400, one);
+      var last = n === list.length - 1; showCard(list[n++], cm ? P.cardCalm + (last ? 0 : 1800) : last ? 5000 : 7000, one);
     })();
   }
   function setPic(k, node) { pic.innerHTML = ''; pic.dataset.k = k; if (node) pic.appendChild(node); pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on'); }
@@ -103154,7 +103207,7 @@ function open(done, opt, out) {
     failAt('last');
     phase('last'); hideCard(); root.classList.remove('pic'); pic.classList.remove('on'); pic.innerHTML = '';
     tapEl.textContent = T.next;
-    showCard(T.last, cm ? P.cardCalm : 3400, function () { A('ok'); end(false); });
+    showCard(T.last, cm ? P.cardCalm : 4600, function () { A('ok'); end(false); });
     card.classList.add('last');
   }
   // ── 지킴이: 처음 볼 때는 건너뛰기가 없으니, 어느 대목에서도 멈춰 서지 않게 한다 ──
@@ -103383,6 +103436,121 @@ DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run,
 if (root()) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
+// 첫걸음 안내 (주인 결정: 처음 하는 사람에게 전체화면과 홈 화면 아이콘을 권한다)
+//   언제: 「새로 시작」을 누른 바로 그때, 이름 칸과 서막보다 앞에서 한 번 (ui.js newGame). 서막을 큰 화면으로 보게 하려는 것이다.
+//   뜨는 조건 (모두 맞아야 한다):
+//     이 기기에서 이 안내를 본 적이 없다 (localStorage 'tenbanners_firstrun' · 저장소가 막힌 창에서는 이 창을 닫을 때까지 한 번)
+//     이 기기에 하던 판이 없다
+//     지금 전체화면이 아니고, 설치한 아이콘으로 연 것도 아니다
+//     둘 가운데 하나는 여기서 정말 된다 (phone.js 의 DS.phone.can). 되는 단추만 보인다
+//   그래서 phone.js 가 없는 HTML 하나짜리 판(아티팩트 틀 안)에서는 뜨지 않는다. 눌러도 아무 일 없는 단추는 보이지 않는다.
+//   단추: 전체화면은 누른 그 순간에 켠다 (브라우저가 그때만 받는다). 아이콘은 브라우저의 설치 창을 띄우고, 창을 띄울 수 없는 기기는 phone.js 의 기기별 안내를 보여 준다.
+//     어느 것을 고르든 끝나면 이름 칸으로 넘어간다. 「지금은 그냥 할게요」와 Esc 는 바로 넘어가고, 설정에도 있다는 한 줄을 한 번 띄운다. 다시 묻지 않는다.
+//   새 판을 막지 않는다: 안에서 오류가 나면 안내를 걷고 예전 그대로 넘어간다.
+//   시험 (tools/t_firstrun.js): 자동 시험 브라우저(navigator.webdriver)에서는 DS.firstRunForce 가 있어야 뜬다. DS.prologueOff · G.quiet 이면 언제나 뜨지 않는다 (옛 시험이 그대로 돈다).
+//     DS.firstRunFail = 'open' (여는 도중에 일부러 오류) · 'tap' (단추를 누를 때 일부러 오류) · DS.firstRunReset() (이 창의 기억을 지운다. 기기 표시는 시험이 지운다)
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var U = DS.ui; if (!U || typeof document === 'undefined') return;
+var G = DS.G, KEY = 'tenbanners_firstrun', seenMem = false;
+var T = DS.FIRSTRUN = {
+  head: '더 크게, 더 편하게',
+  why: '화면이 커지고 주소창이 사라져요.',
+  full: '전체화면으로 하기',
+  home: '홈 화면에 아이콘 만들기',
+  skip: '지금은 그냥 할게요',
+  later: '전체화면과 아이콘 만들기는 설정에도 있어요.',      // 「지금은 그냥 할게요」를 고른 사람에게 한 번
+  nofull: '이 기기에서는 전체화면을 켤 수 없어요.',
+  wait: 1200                                                  // 전체화면이 켜지기를 이만큼(ms)까지만 기다린다. 대답이 없어도 넘어간다
+};
+function A(n) { try { U.A(n); } catch (x) {} }
+function seen() { if (seenMem) return true; try { return localStorage.getItem(KEY) === '1'; } catch (x) { return false; } }
+function mark() { seenMem = true; try { localStorage.setItem(KEY, '1'); } catch (x) {} }
+function robot() { try { return !!navigator.webdriver; } catch (x) { return false; } }
+// 지금 여기서 되는 것 (phone.js). 없으면(HTML 하나짜리 판) 아무것도 안 되는 것으로 본다
+function can() {
+  var c = null;
+  try { c = DS.phone && DS.phone.can ? DS.phone.can() : null; } catch (x) { c = null; }
+  if (!c || c.isFull || c.isApp) return null;
+  return c.full || c.home ? { full: !!c.full, home: !!c.home } : null;
+}
+function wanted(hasSave) {
+  if (hasSave || seen()) return false;
+  if (DS.prologueOff || (G && G.quiet)) return false;
+  if (robot() && !DS.firstRunForce) return false;
+  return !!can();
+}
+DS.firstRunWanted = wanted;
+DS.firstRunSeen = seen;
+DS.firstRunReset = function () { seenMem = false; };
+// 한 줄 안내. 바로 뒤에 뜨는 서막은 화면을 통째로 덮으니, 이 한 줄만 그 위로 올린다 (style.css #toast.frtip)
+function tip(msg) {
+  try {
+    U.toast(msg, 4200);
+    var t = document.querySelector('#toast'); if (!t) return;
+    t.classList.add('frtip'); clearTimeout(tip.t); tip.t = setTimeout(function () { t.classList.remove('frtip'); }, 4700);
+  } catch (x) {}
+}
+function icon(k) { try { return DS.phone.icon ? DS.phone.icon(k) : ''; } catch (x) { return ''; } }
+function show(c, next) {
+  if (DS.firstRunFail === 'open') throw new Error('firstrun test');
+  var html = '<div class="result frun' + (c.full && c.home ? ' two' : '') + '" role="dialog" aria-labelledby="frunH"><h2 id="frunH">' + T.head + '</h2><p>' + T.why + '</p>' +
+    (c.full ? '<button type="button" class="btn gold wide" data-fr="full">' + icon('expand') + '<span>' + T.full + '</span></button>' : '') +
+    (c.home ? '<button type="button" class="btn wide' + (c.full ? '' : ' gold') + '" data-fr="home">' + icon('home') + '<span>' + T.home + '</span></button>' : '') +
+    '<button type="button" class="frun-skip" data-fr="skip">' + T.skip + '</button></div>';
+  var o = U.overlay(html, 'modal center frunov'), over = false, busy = false, timer = 0;
+  // 넘어간다 (한 번만). 그 사이 다른 일이 안내를 걷어 갔으면(다른 창에서 판이 열렸다 등) 아무것도 하지 않는다
+  function go(msg) {
+    if (over) return; over = true;
+    clearTimeout(timer); document.removeEventListener('keydown', key, true);
+    if (!o.isConnected) return;
+    try { o.close(); } catch (x) { try { o.remove(); } catch (y) {} }
+    next();
+    if (msg) tip(msg);
+  }
+  function key(e) {
+    if (e.key !== 'Escape' || over) return;
+    if (!o.isConnected) { go(); return; }
+    var all = document.querySelectorAll('.ov:not(.ghost)'), top = all[all.length - 1];
+    e.preventDefault(); e.stopPropagation();      // 이 글쇠가 바로 뒤에 뜨는 서막(건너뛰기)까지 가지 않게
+    if (top && top !== o) { if (top.close) top.close(); return; }      // 위에 뜬 기기별 안내부터 닫는다 (닫히면 넘어간다)
+    A('tap'); go(busy ? '' : T.later);
+  }
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-fr]') : null; if (!b || over) return;
+    if (e.isTrusted && performance.now() - o.born < 250) return;      // 「새로 시작」을 두 번 누른 둘째 탭이 여기 단추에 떨어지지 않게
+    var k = b.getAttribute('data-fr');
+    if (k === 'skip') { A('tap'); go(busy ? '' : T.later); return; }
+    if (busy) return;
+    busy = true; A('ok');
+    try {
+      if (DS.firstRunFail === 'tap') throw new Error('firstrun test');
+      if (k === 'full') {
+        timer = setTimeout(function () { go(); }, T.wait);
+        DS.phone.full(function (ok) { go(ok === false ? T.nofull : ''); });
+      } else DS.phone.home(function () { go(); });
+    } catch (x) { go(); }
+  });
+  document.addEventListener('keydown', key, true);
+  mark();
+  try { var first = o.querySelector('[data-fr]'); if (first) first.focus({ preventScroll: true }); } catch (x) {}
+  return o;
+}
+// ui.js 의 newGame 이 부른다. 안내가 떴으면 true (끝나면 next 를 부른다). 아니면 false (부른 쪽이 바로 넘어간다)
+DS.firstRun = function (hasSave, r, next) {
+  var c = wanted(hasSave) ? can() : null;
+  if (!c) return false;
+  var n0 = document.querySelectorAll('.ov.frunov').length;
+  try { show(c, next); return true; }
+  catch (x) {
+    if (DS.DEBUG) try { console.warn('firstrun', x); } catch (y) {}
+    try { var all = document.querySelectorAll('.ov.frunov'); for (var i = n0; i < all.length; i++) { if (all[i].close) all[i].close(); else all[i].remove(); } } catch (z) {}      // 반쯤 뜬 안내를 걷는다
+    return false;
+  }
+};
+})();
+
 // 웹판 전용. 설치 요청과 전체 화면은 누른 순간에만 열 수 있다.
 // 화면을 다시 그려도 브라우저가 보낸 설치 요청을 잃지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -103429,8 +103597,15 @@ function sync() {
     if (next) next.focus({preventScroll:true});
   });
 }
-function guide(failed) {
-  if (doc.querySelector('.ov.phone-help:not(.ghost)')) return;
+// then: 첫걸음 안내(firstrun.js)가 넘긴다. 안내 창을 닫으면 한 번 부른다.
+function after(o, then) {
+  if (!then) return;
+  var close0 = o.onclose;
+  o.onclose = function () { if (close0) close0(); then(); };
+}
+function guide(failed, then) {
+  var open = doc.querySelector('.ov.phone-help:not(.ghost)');
+  if (open) { after(open, then); return; }
   var ios = apple, menu = /SamsungBrowser/i.test(ua) ? '☰' : '⋮';
   var steps = ios ? [
     'Safari에서 게임을 열고 '+icon('share')+' <b>공유</b>를 눌러요.',
@@ -103456,6 +103631,7 @@ function guide(failed) {
   o.foot = function () { return '<button type="button" class="btn gold" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
   o.draw();
   o.querySelector('input').value = DS.WEB_URL;
+  after(o, then);
 }
 function copy(b) {
   function manual() {
@@ -103469,36 +103645,47 @@ function copy(b) {
     }, manual);
   } catch (e) { manual(); }
 }
-function install() {
-  if (pending || installed) return;
-  if (!promptEvent) { guide(false); return; }
+function install(then) {
+  if (pending || installed) { if (then) then(); return; }
+  if (!promptEvent) { guide(false, then); return; }
   var ev = promptEvent;
   promptEvent = null; pending = true;
-  function done(choice) {
+  function done(choice, help) {
     pending = false;
     // 설치 완료는 appinstalled에서만 판단한다. 취소해도 게임은 그대로 둔다.
     sync();
     if (choice && choice.outcome === 'accepted' && !installed) DS.ui.toast('설치가 끝나면 홈 화면에서 열어 주세요.');
+    if (help) guide(false, then); else if (then) then();
   }
-  function fail() { done(); if (!installed) guide(false); }
+  function fail() { done(null, !installed); }
   try {
     var asked = ev.prompt();
     sync();
-    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(done, fail);
+    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(function (choice) { done(choice); }, fail);
   } catch (e) { fail(); }
 }
-function toggleSize() {
+function toggleSize(then) {
   var full = current();
   function failed() {
+    if (then) { then(false); return; }
     if (full || installed) DS.ui.toast(full ? '기기의 뒤로 가기나 Esc로 해제하세요.' : '이 기기에서 전체화면을 켤 수 없어요.');
     else guide(true);
   }
   try {
     var p = full ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) :
       root.requestFullscreen ? root.requestFullscreen({navigationUI:'hide'}) : root.webkitRequestFullscreen();
-    if (p && p.then) p.then(sync, failed);
+    if (p && p.then) p.then(function () { sync(); if (then) then(true); }, failed);
+    else if (then) then(true);
   } catch (e) { failed(); }
 }
+// 첫걸음 안내(firstrun.js)가 같은 길을 쓴다. full 과 home 은 누른 순간에 불러야 한다.
+//   can: 지금 여기서 되는 것 · full(then): 전체화면을 켠다, then(되었나) · home(then): 설치 창이나 기기별 안내를 띄운다, 닫히면 then()
+DS.phone = {
+  can: function () { return { full: !launchedFull && !current() && !!canExpand(), home: !installed && !pending, isFull: launchedFull || !!current(), isApp: installed }; },
+  full: function (then) { if (current()) { if (then) then(true); return; } toggleSize(then || function () {}); },
+  home: function (then) { install(then); },
+  icon: icon
+};
 window.addEventListener('beforeinstallprompt', function (e) {
   if (installed || !e.prompt) return;
   e.preventDefault(); promptEvent = e;
