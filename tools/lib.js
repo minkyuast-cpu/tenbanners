@@ -24,6 +24,7 @@ L.newGame = async function (page, o) {
   o = o || {};
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
+  await page.evaluate(() => { DS.prologueOff = true; });      // 서막(prologue.js)은 t_prologue 가 본다. 여기서는 바로 병과 고르는 창으로
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
   // 5.37.0: 맹주의 이름은 쓰지 않는다 (고른 병과의 위인이 맹주다). o.hero = 위인 id 로 맹주를 정한다. o.name 을 준 옛 시험은 시작한 뒤 맹주의 이름만 그 이름으로 바꿔 둔다
   //   시험이 판마다 같게 돌도록, 따로 정하지 않으면 그 병과 목록의 첫 위인이 맹주다. o.plain = 위인이 아닌 맹주 (옛 저장 · 2세 맹주와 같은 모습)

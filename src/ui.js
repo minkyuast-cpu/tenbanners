@@ -4763,13 +4763,19 @@ function startDetail(k) {
     '<p class="ndj">2번 이야기를 깨면 모집권을 받아요. <b>영웅관</b>에서 동료를 불러 보세요.</p>';
 }
 DS.startDetail = startDetail;
+// 서막 (prologue.js): 이 기기에서 처음 새로 시작하면 병과를 고르기 전에 옛이야기를 먼저 본다. 하던 판이 있거나 한 번 본 기기는 바로 창이 뜬다. 무슨 일이 있어도 창은 뜬다
 function newGame(hasSave, r) {
+  var opened = false, form = function () { if (opened) return; opened = true; newForm(hasSave, r); };
+  try { if (DS.prologue && DS.prologueWanted && DS.prologueWanted(!!hasSave || !!r || brokenSave())) { DS.prologue(form); return; } } catch (x) { if (DS.DEBUG) throw x; }
+  form();
+}
+function newForm(hasSave, r) {
   var pick = 'inf', perk = r ? DS.returneePerk(r) : null;
   // 연맹 이름은 병과와 무관하다. 기존 판에서 직접 지은 이름은 건드리지 않는다.
   var names = ['새벽별', '달마루', '푸른들', '별바다', '높은하늘', '솔바람'];
   var gh0 = names[Math.floor(Math.random() * names.length)];
   var ghName = function () { var el = o && $('#ghName', o), v = el ? String(el.value || '').trim() : gh0; return DS.allyOK && DS.allyOK(v) ? v : ''; };
-  var o = overlay('<header class="sh"><h3>새로 시작</h3></header><div class="sb ngsb"><div class="ngl">' +
+  var o = overlay('<header class="sh"><h3>새로 시작</h3>' + (DS.prologue ? '<button type="button" class="ngpro" id="ngPro">서막 다시 보기</button>' : '') + '</header><div class="sb ngsb"><div class="ngl">' +
     '<label class="fld"><span>연맹 이름 <small>한글·영어 1~8자</small></span><input id="ghName" maxlength="10" value="' + esc(gh0) + '" autocomplete="off"></label><p class="hint ngnm">가계도에서 변경 가능</p>' +
     (perk ? '<div class="perkbox"><b>' + esc(perk.rank) + ' 특전</b><ul>' + perk.lines.slice(1).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
@@ -4782,6 +4788,7 @@ function newGame(hasSave, r) {
     pick = c.dataset.c; A('tap'); $$('.pcard', o).forEach(function (b) { b.classList.toggle('on', b === c); b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); }); det();
     var d = $('.ndet', o); if (d && e.isTrusted && d.getBoundingClientRect().top >= $('.ngsb',o).getBoundingClientRect().bottom) d.scrollIntoView({block:'nearest'});
   });
+  var ngPro = $('#ngPro', o); if (ngPro) ngPro.addEventListener('click', function () { A('tap'); try { DS.prologue(function () { try { ngPro.focus({ preventScroll: true }); } catch (x) {} }, { replay: true }); } catch (x) { if (DS.DEBUG) throw x; } });      // 서막 다시 보기: 이 창 위에 틀고, 끝나면 이 창으로 돌아온다 (고른 병과와 이름은 그대로)
   var ghIn = $('#ghName', o); if (ghIn) { ghIn.addEventListener('input', function () { ghIn.classList.remove('bad'); }); ghIn.addEventListener('focus', function () { try { ghIn.select(); } catch (x) {} }); ghIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#goNew', o).click(); } }); }
   $('#goNew', o).addEventListener('click', function () {
     if (G.titleStale || (!hasSave && U.load())) { G.titleStale = false; o.close(); renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.3.0: 이 창이 떠 있는 동안 다른 창이 게임을 시작했다 (경고 없이 덮지 않는다)
