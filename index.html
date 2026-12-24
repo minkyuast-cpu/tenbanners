@@ -11301,6 +11301,85 @@ html body #app#app #toast.frtip {z-index:98}
   html:not(.calm) .drama:not(.dr-still) .rail-lift{animation:railLift .37s ease-out both}
   html:not(.calm) .drama:not(.dr-still) .rail-hug{animation:railHug .72s ease-out both}
 }
+/* ── 「인연 기록」 (bondrecord.js): 위인 도감 맨 위의 띠 하나와, 누르면 열리는 작은 창 ── */
+html body #app#app .wilist .brstrip {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 10px; width:100%; min-height:48px; margin:6px 0 0; padding:8px 12px 9px;
+  border:1px solid #6a5a37; border-radius:10px; background:linear-gradient(120deg,#2b2719,#182236 70%); color:inherit; font:inherit; text-align:left; cursor:pointer; box-shadow:none
+}
+html body #app#app .wilist .brstrip[hidden] { display:none }
+html body #app#app .wilist .brstrip:not(.on) { border-color:#3b506a; background:#16253b }
+.brstrip .brt { display:flex; align-items:baseline; gap:7px; min-width:0 }
+.brstrip .brt small { flex:none; font-size:12px; color:#b9b199 }
+.brstrip .brt b { font-size:15px; color:#ffe0a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.brstrip:not(.on) .brt b { color:#c9d5e4; font-weight:600 }
+.brstrip .brn { font-size:13px; color:#cfe3f2; white-space:nowrap; font-variant-numeric:tabular-nums }
+.brbar { display:block; grid-column:1 / -1; height:4px; border-radius:3px; background:#344b64; overflow:hidden }
+.brbar > i { display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#e2ad5c,#ffe0a8) }
+html body #app#app#app .ov.brov > .sheet {
+  max-height:94%; color:#edf4ff; background:linear-gradient(165deg,hsl(220,28%,18%),hsl(226,32%,11%) 40%) !important;
+  border-radius:16px 16px 0 0; border-top:1px solid hsl(39,46%,59%); box-shadow:0 -8px 36px hsla(226,60%,3%,.55)
+}
+html body #app#app#app .ov.brov > .sheet::before, html body #app#app#app .ov.brov > .sheet::after { display:none !important }
+html body #app#app#app .ov.brov > .sheet > .sh {
+  height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid hsl(219,20%,32%);
+  background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),hsl(225,28%,15%)
+}
+html body #app#app#app .ov.brov .sh h3 {
+  margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:hsl(42,47%,94%);
+  background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none
+}
+html body #app#app#app .ov.brov .sh h3::before { display:none }
+.brov .sh span { color:#8aedde; text-align:right; font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums }
+html body #app#app#app .ov.brov > .sheet > .sb { background:none !important; flex:1 1 auto; min-height:0; padding-top:12px; padding-bottom:12px }
+html body #app#app#app .ov.brov .sheet > .sfoot { background:hsl(225,28%,15%); border-top:1px solid hsl(219,20%,32%); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%)); border:1px solid hsl(219,20%,32%); color:hsl(42,47%,94%); box-shadow:none; min-height:44px }
+.brpanel { display:grid; gap:7px; border-radius:12px; padding:12px 13px; border:1px solid #416b7d; background:linear-gradient(120deg,#18364a,#112039) }
+.brpanel.on { border-color:#8a7445; background:linear-gradient(120deg,#33301f,#112039 75%) }
+.brpanel > div { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+.brpanel small { font-size:13px; color:#bcd1e2; flex:none }
+.brpanel b { font-size:20px; color:#c9d5e4; word-break:keep-all; text-align:right }
+.brpanel.on b { color:#ffe0a8 }
+.brpanel p { margin:0; font-size:13px; line-height:1.45; color:#bcd1e2; word-break:keep-all }
+.brpanel .brbar { height:6px }
+.brcols { display:grid; gap:0 14px }
+.brcols section { min-width:0 }
+.brcols h4 { margin:12px 2px 6px; padding:0; font-size:13px; font-weight:700; color:#93f1da; background:none; border:0 }
+.brkinds, .brsteps { display:grid; gap:6px; margin:0; padding:0; list-style:none }
+.brkind { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:baseline; padding:9px 11px; border-radius:10px; border:1px solid #3b506a; background:#16253b }
+.brkind b { font-size:15px; color:#fff2db }
+.brkind strong { font-size:14px; color:#93f1da; font-variant-numeric:tabular-nums }
+.brkind p { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:5px; margin:0 }
+.brkind p span { padding:2px 9px; border-radius:20px; border:1px solid #3b506a; font-size:12px; line-height:1.5; color:#8195ad; word-break:keep-all }
+.brkind p span.on { border-color:#f0c67a; background:#332d23; color:#ffe0a8 }
+.brkind p small { font-size:12px; color:#8fa3bb }
+.brsteps { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+.brsteps li { display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px; align-items:center; min-height:46px; padding:5px 8px 5px 9px; border-radius:10px; border:1px solid #2d3d55; background:#121d30; color:#8fa3bb }
+.brsteps li > i { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid #3b506a; font-style:normal; font-size:13px; font-weight:700 }
+.brsteps li span { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px; min-width:0 }
+.brsteps li b { flex:0 0 100%; font-size:15px; line-height:1.3; color:#a9b9cd; word-break:keep-all }
+.brsteps li small { font-size:12px; color:#8195ad; white-space:nowrap }
+.brsteps li strong { font-size:12px; white-space:nowrap }
+.brsteps li.on { border-color:#8a7445; background:#2c2819 }
+.brsteps li.on > i { border-color:#f0c67a; background:#f0c67a; color:#20170a }
+.brsteps li.on b { color:#ffe0a8 }
+.brsteps li.on small { color:#b9ab86 }
+.brsteps li.next { border-color:#41797c; background:#132e3a }
+.brsteps li.next b { color:#edf4ff }
+.brsteps li.next strong { color:#93f1da }
+.brhelp { margin:12px 3px 2px; font-size:12px; line-height:1.55; color:#bccce1; word-break:keep-all }
+@media (max-width: 359px) { .brsteps { grid-template-columns:minmax(0,1fr) } .brsteps li { min-height:40px } .brsteps li b { flex:0 1 auto } }
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app#app .ov.brov > .sheet { max-height:96% }
+  html body #app#app#app .ov.brov > .sheet > .sh { height:44px; min-height:44px }
+  html body #app#app#app .ov.brov > .sheet > .sb { padding-top:8px }
+  .brpanel { grid-template-columns:auto minmax(60px,1fr) auto; align-items:center; gap:12px; padding:7px 13px }
+  .brpanel > div { gap:10px }
+  .brpanel .brbar { grid-column:auto }
+  .brpanel b { font-size:17px }
+  .brcols { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .brcols h4 { margin-top:8px }
+  .brhelp { margin-top:8px }
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -12502,13 +12581,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.60.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.60.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.61.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.61.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.61.0', date: '2026-12-25', tag: '인연', title: '인연 기록',
+    lead: '맺은 인연이 쌓이면 칭호가 붙습니다.',
+    items: [
+      ['새로', '도감 위인 칸 맨 위에 인연 기록이 생겼습니다. 지금까지 맺은 숨은 인연, 작품 인연, 단짝 인연이 모두 몇 개인지 보여 줍니다.'],
+      ['새로', '인연이 1, 3, 6, 10, 16, 24개가 되면 칭호가 올라갑니다. 첫 인연에서 시작해 모두의 친구까지 있어요.'],
+      ['안내', '칭호는 모으는 재미입니다. 싸움은 달라지지 않아요. 위인이 떠나도 한 번 맺은 기록은 남습니다.']
+    ] },
   { ver: '5.60.2', date: '2026-12-25', tag: '이야기', title: '조금만이라고 했잖아',
     lead: '원촌교 아래로 내려온 이불 한 채. 아이들이 다 탔는데도 대전역 종지기는 마지막 종을 치지 않습니다.',
     items: [
@@ -89093,7 +89179,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     groups.push({ cls: c, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
   });
   var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + (DS.WI_P.only ? (DS.wiWishes(s).length ? ' · 찜한 위인까지 ' + DS.wiPityLeft(s) + '번' : '') : ' · 위인까지 ' + DS.wiPityLeft(s) + '번') + '</small></header>';
-  var h = '<div class="wilist"><div class="wifind">' +
+  var h = '<div class="wilist">' + (DS.brStripHtml ? DS.brStripHtml(s) : '') + '<div class="wifind">' +
     '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 동작, 전법, 작품 찾기" placeholder="이름 · 고유기 · 기술 · 작품"><button data-wireset>지우기</button></div>' +
     '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
     '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
@@ -89142,7 +89228,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     });
     list.querySelector('output').textContent = matches.length + '명';
     list.querySelector('.wiempty').hidden = !!matches.length;
-    list.querySelectorAll('.wbbox').forEach(function (box) {
+    list.querySelectorAll('.wbbox, .brstrip').forEach(function (box) {      // 찾는 동안에는 인연 상자와 「인연 기록」 띠를 접는다
       box.hidden = !!(q || st || cls.value || preview || pin);
     });
     banner.hidden = !pin;
@@ -89728,10 +89814,12 @@ function nextWb(tries) {
   wbQ.shift();
   DS.wbShow(B, function () { setTimeout(nextWb, 300); });
 }
+// 이 인연으로 칭호가 올랐으면 알림 끝에 한 줄 (bondrecord.js 의 「인연 기록」. 없으면 빈 글)
+function upLine(B) { try { return DS.brUpLine ? DS.brUpLine(B) || '' : ''; } catch (x) { return ''; } }
 DS.wbShow = function (B, cb) {
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   var kind = DS.wbKind(B) || '숨은 인연';
-  if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B), 3600); return done(); }
+  if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B) + upLine(B), 3600); return done(); }
   var cm = calm(), md = cmode(), dur = md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full;
   var faces = (B.need ? DS.wbMine(G.save, B).slice(0, B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
   if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
@@ -89742,7 +89830,7 @@ DS.wbShow = function (B, cb) {
   var o = U.overlay(html, 'modal wicutov wbcutov'), t0 = performance.now(), tm = 0;
   U.hydrate(o); A('rare');
   function end() { if (!o.isConnected) return; clearTimeout(tm); o.close(); }
-  o.onclose = function () { clearTimeout(tm); U.toast(kind + ' 「' + B.n + '」. 위인 도감에 남았다', 2600); done(); };
+  o.onclose = function () { clearTimeout(tm); var up = upLine(B); U.toast(kind + ' 「' + B.n + '」. 위인 도감에 남았다' + up, up ? 4200 : 2600); done(); };
   o.addEventListener('click', function () { if (performance.now() - t0 < DS.WB_CUT.guard && !DS.wbForce) return; end(); });
   tm = setTimeout(end, dur); o.wbEnd = end;
   return o;
@@ -104407,6 +104495,135 @@ DS.firstRun = function (hasSave, r, next) {
     return false;
   }
 };
+})();
+
+// 「인연 기록」 (bondrecord.js): 지금까지 맺은 인연을 세어 보여 주고, 그 수에 따라 칭호를 준다.
+//   보여 주기만 한다. 싸움의 숫자도, 골드도, 저장 칸도 건드리지 않는다.
+//   세는 곳: save.wtr (wi_bond.js 가 인연이 처음 맺어질 때 그 열쇠를 차례로 적는 칸). 위인이 떠나도 그 칸은 남으므로 기록도 남는다.
+//     새 저장 칸은 없다. 옛 저장은 그 칸이 없으면 0 으로 보인다.
+//   칭호: DS.BR_TITLES 의 여섯 걸음. 전체 인연 수(숨은 인연 + 작품 인연 + 단짝 인연)는 표에서 읽는다.
+//   화면: 위인 도감 목록 맨 위의 띠 하나 (칭호 · 다음 칭호까지의 가는 막대 · 「인연 n / 전체 m」). 누르면 작은 창이 열린다.
+//     숨은 인연은 맺기 전에는 이름을 알려 주지 않는다 (「???」).
+//   새 칭호: 인연이 처음 맺어지는 장면이 끝날 때 뜨는 알림 끝에 「새 칭호: 마당발」 한 줄을 붙인다 (wi_bond.js 의 DS.wbShow 가 DS.brUpLine 을 부른다).
+//     그 인연이 save.wtr 의 몇째인지로 칭호가 올랐는지 안다. 싸움에서 새로 맺어진 인연만 알리고, 한 번 알리면 지운다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+// n = 그 칭호를 받는 인연의 수. 맨 위 걸음은 전체의 절반쯤이다 (멀지만 닿는다).
+var TITLES = DS.BR_TITLES = [
+  { n: 1, t: '첫 인연' },
+  { n: 3, t: '이웃사촌' },
+  { n: 6, t: '마당발' },
+  { n: 10, t: '친구 부자' },
+  { n: 16, t: '잔칫집' },
+  { n: 24, t: '모두의 친구' }
+];
+var KINDS = [{ k: 'hid', n: '숨은 인연', secret: 1 }, { k: 'work', n: '작품 인연' }, { k: 'duo', n: '단짝 인연' }];
+function tableOf(k) { return (k === 'hid' ? DS.WI_BOND : k === 'work' ? DS.WI_WORK : DS.WI_DUO) || []; }
+function kindOf(B) { return B.duo ? 'duo' : B.need ? 'work' : 'hid'; }
+// 저장에 적힌 열쇠 가운데 지금 표에 있는 것만, 적힌 차례대로 (겹친 것은 한 번)
+function keysOf(s) {
+  var a = s && Array.isArray(s.wtr) ? s.wtr : [], out = [];
+  for (var i = 0; i < a.length; i++) if (typeof a[i] === 'string' && DS.wbByKey && DS.wbByKey(a[i]) && out.indexOf(a[i]) < 0) out.push(a[i]);
+  return out;
+}
+// 인연이 n 개일 때의 칭호 자리 (없으면 -1)
+function titleAt(n) { var at = -1; for (var i = 0; i < TITLES.length; i++) if (n >= TITLES[i].n) at = i; return at; }
+DS.brTitleAt = titleAt;
+// 기록 한 장: 종류마다 맺은 수와 전체, 지금 칭호, 다음 칭호까지 남은 수
+DS.brState = function (s) {
+  var keys = keysOf(s), got = { hid: 0, work: 0, duo: 0 }, all = 0;
+  keys.forEach(function (k) { got[kindOf(DS.wbByKey(k))]++; });
+  var kinds = KINDS.map(function (K) { var of = tableOf(K.k).length; all += of; return { k: K.k, n: K.n, got: got[K.k], of: of }; });
+  var n = keys.length, at = titleAt(n), next = TITLES[at + 1] || null, lo = at >= 0 ? TITLES[at].n : 0;
+  return { n: n, all: all, kinds: kinds, keys: keys, at: at, title: at >= 0 ? TITLES[at].t : '', next: next ? next.t : '', left: next ? next.n - n : 0,
+    pct: next ? Math.max(0, Math.min(100, Math.round((n - lo) / (next.n - lo) * 100))) : 100 };
+};
+// 그 인연이 맺어지면서 칭호가 올랐으면 그 칭호의 이름 (아니면 '')
+function raisedBy(s, B) {
+  var i = B ? keysOf(s).indexOf(B.k) : -1;
+  return i >= 0 && titleAt(i + 1) > titleAt(i) ? TITLES[titleAt(i + 1)].t : '';
+}
+DS.brRaised = raisedBy;
+
+// ═════════ 화면 (브라우저에서만) ═════════
+var U = DS.ui; if (!U || typeof document === 'undefined') return;
+var G = DS.G, esc = U.esc;
+function sv() { return G && G.save; }
+function countTxt(st) { return '인연 ' + st.n + ' / 전체 ' + st.all; }
+function barHtml(st) { return '<i class="brbar" aria-hidden="true"><i style="width:' + st.pct + '%"></i></i>'; }
+
+// ── 새 칭호 한 줄 ──
+// 싸움에서 새로 맺어진 인연만 적어 둔다 (장면이 없는 조용한 때에는 알림도 없으므로 적지 않는다).
+var fresh = {};
+var later0 = DS.wbShowLater;
+if (later0) DS.wbShowLater = function (list) {
+  try { if (!(G.quiet && !DS.wbForce)) (list || []).forEach(function (B) { var t = raisedBy(sv(), B); if (t) fresh[B.k] = t; }); } catch (x) { if (DS.DEBUG) throw x; }
+  return later0.apply(this, arguments);
+};
+// 장면이 끝날 때의 알림 끝에 붙일 말. 한 번 돌려주면 지운다.
+DS.brUpLine = function (B) {
+  var t = B && Object.prototype.hasOwnProperty.call(fresh, B.k) ? fresh[B.k] : '';
+  if (!t) return '';
+  delete fresh[B.k];
+  try { U.A('star'); } catch (x) {}
+  return '. 새 칭호: ' + t;
+};
+
+// ── 도감 맨 위의 띠 ──
+DS.brStripHtml = function (s) {
+  var st = DS.brState(s), name = st.title || '아직 없어요';
+  return '<button type="button" class="brstrip' + (st.at >= 0 ? ' on' : '') + (st.next ? '' : ' top') + '" data-brec aria-haspopup="dialog" aria-label="' + esc('인연 기록. 칭호 ' + name + '. ' + countTxt(st)) + '">' +
+    '<span class="brt"><small>칭호</small><b>' + esc(name) + '</b></span><span class="brn">' + esc(countTxt(st)) + '</span>' + barHtml(st) + '</button>';
+};
+
+// ── 띠를 누르면 열리는 작은 창 ──
+function chipsHtml(K, st) {
+  var LS = tableOf(K.k), seen = LS.filter(function (B) { return st.keys.indexOf(B.k) >= 0; });
+  var h = seen.map(function (B) { return '<span class="on">' + esc(B.n) + '</span>'; }).join('');
+  // 숨은 인연은 남은 자리를 「???」 로 보여 준다. 나머지 둘은 도감의 상자에 이미 다 나와 있다.
+  if (K.secret) for (var i = seen.length; i < LS.length; i++) h += '<span>???</span>';
+  return h || '<small>아직 없어요</small>';
+}
+function sheetHtml(s) {
+  var st = DS.brState(s);
+  var tip = st.at < 0 ? '인연을 하나 맺으면 첫 칭호를 받아요.' : st.next ? '다음 칭호 「' + st.next + '」까지 ' + st.left + '개 더' : '가장 높은 칭호예요.';
+  return '<header class="sh"><h3>인연 기록</h3><span>' + esc(countTxt(st)) + '</span></header><div class="sb">' +
+    '<div class="brpanel' + (st.at >= 0 ? ' on' : '') + '"><div><small>지금 칭호</small><b>' + esc(st.title || '아직 없어요') + '</b></div>' + barHtml(st) + '<p>' + esc(tip) + '</p></div>' +
+    '<div class="brcols"><section><h4>칭호</h4><ol class="brsteps">' + TITLES.map(function (T, i) {
+      var on = i <= st.at, next = i === st.at + 1;
+      return '<li class="' + (on ? 'on' : next ? 'next' : '') + '"><i aria-hidden="true">' + (on ? '✓' : '') + '</i><span><b>' + esc(T.t) + '</b><small>인연 ' + T.n + '개</small>' +
+        (next ? '<strong>' + (T.n - st.n) + '개 더</strong>' : '') + '</span></li>';
+    }).join('') + '</ol></section>' +
+    '<section><h4>맺은 인연</h4><div class="brkinds">' + KINDS.map(function (K, i) {
+      var r = st.kinds[i];
+      return '<div class="brkind" data-brkind="' + K.k + '"><b>' + K.n + '</b><strong>' + r.got + ' / ' + r.of + '</strong><p>' + chipsHtml(K, st) + '</p></div>';
+    }).join('') + '</div></section></div>' +
+    '<p class="brhelp">인연은 처음 맺어질 때 한 번 적혀요. 위인이 떠나도 기록은 남아요. 칭호는 모으는 재미예요. 싸움은 달라지지 않아요.</p></div>' +
+    '<div class="sfoot"><button class="btn" data-close>닫기</button></div>';
+}
+DS.brOpen = function (from) {
+  var s = sv(); if (!s) return null;
+  var old = document.querySelector('.ov.brov:not(.ghost)'); if (old && old.close) old.close();
+  var o = U.overlay(sheetHtml(s), 'brov');
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '인연 기록');
+  // 닫기 단추와 Esc 로 닫는다. 이 창이 맨 위에 있을 때만 Esc 를 받는다.
+  function key(e) {
+    if (e.key !== 'Escape' || !o.isConnected) return;
+    var all = document.querySelectorAll('.ov:not(.ghost)');
+    if (all[all.length - 1] !== o) return;
+    e.preventDefault(); e.stopPropagation(); try { U.A('close'); } catch (x) {} o.close();
+  }
+  document.addEventListener('keydown', key, true);
+  o.onclose = function () { document.removeEventListener('keydown', key, true); if (from && from.isConnected) { try { from.focus({ preventScroll: true }); } catch (x) {} } };
+  var b = o.querySelector('[data-close]'); if (b) { try { b.focus({ preventScroll: true }); } catch (x) {} }
+  return o;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('[data-brec]'); if (!b) return;
+  try { U.A('tap'); } catch (x) {}
+  DS.brOpen(b);
+});
 })();
 
 // 웹판 전용. 설치 요청과 전체 화면은 누른 순간에만 열 수 있다.
