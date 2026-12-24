@@ -5,7 +5,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'inf', name: '시험' });
   await L.edit(page, function () {
     DS.houseOpenN(s, 9); DS.mercTidy(s);
-    for (var id = 1; id <= 30; id++) DS.applyClear(s, DS.scn(id));
+    for (var id = 1; id <= DS.EG.last; id++) DS.applyClear(s, DS.scn(id));      // 5.56.1: 맺음은 마지막 판(DS.EG.last)에서 열린다. 번호를 박지 않는다
     ['m_sword', 'm_archer', 'm_sister', 'm_pike', 'm_lancer', 'm_templar'].forEach(function (t, i) { DS.addMerc(s, t, 2 + i % 3, s.hero); DS.addMerc(s, t, 1 + i % 4, 0); });
     var cw = s.mercs.filter(function (x) { return DS.linCanWed(s, { c: s.hero }, { m: x.id }).ok; })[0]; DS.linWed(s, { c: s.hero }, { m: cw.id });
     var now = s.cal.t, Y = DS.AGE.year, hero = s.chars[s.hero], old = function (m, n) { m.by = now - (m.ls - n) * Y - 1; };

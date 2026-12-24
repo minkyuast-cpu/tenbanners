@@ -1797,9 +1797,11 @@ function townRow() {
   return row;
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
+// 이 줄은 본편 전투(scn)의 아래 띠에만 둔다. 들판에 두면 아래 띠가 마을보다 28px 높아져 드나들 때마다 지도가 튄다 (r25 · t_ux310).
+// 마을에 같이 두면 높이는 맞지만 마을 지도가 그만큼 작아진다 (t_feel26). 들판에서도 고유기는 그대로 발동하고, 설명은 인물 창의 가문 기술에 있다.
 function secondStrip(box, me, town) {
   var sim = G.sim, bot = $('#bot'), info = !town && me && !me.arena && !me.veil &&
-    (sim.mode === 'scn' || sim.mode === 'zone') && sim.expRound == null && DS.secondInfo(me.wiSt);
+    sim.mode === 'scn' && sim.expRound == null && DS.secondInfo(me.wiSt);
   bot.classList.toggle('has-second', !!info);
   if (!info) return;
   var bar = h('<button type="button" class="second-strip"><span>2단 고유기</span><b>' + esc(info.name) +

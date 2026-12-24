@@ -7,7 +7,7 @@ module.exports = async (page, shot) => {
   const r = await ev(() => {
     const out = { total: 0, bad: [], zero: [], same: true, unitsSame: true, short: [] }, P = DS.ROOM_PROPS;
     const sig = b => JSON.stringify(b.units.map(u => [u.type || u.kind || u.name, u.x, u.y, u.group || '']));
-    for (let id = 1; id <= 30; id++) {
+    for (let id = 1; id <= DS.SCENARIOS.length; id++) {      // 5.56.1: 이야기의 모든 판 (30 · 31번이 늘었다)
       const sc = DS.scn(id), b = DS.buildScenario(sc, 3, 'inf'), d = b.decor || [], W = b.map[0].length;
       if (b.h !== 36) { if (d.length) out.short.push(id); continue; }
       out.total += d.length; if (!d.length) out.zero.push(id);
@@ -38,10 +38,10 @@ module.exports = async (page, shot) => {
   // 5.51.0: 땅마다 다른 흔적. 표의 이름은 모두 그림이 있고, 그림은 모두 어느 땅에선가 쓰인다
   const th = await ev(() => { const P = DS.ROOM_PROPS, T = DS.ROOM_THEME, used = {}, bad = []; Object.keys(T).forEach(k => { if (T[k].length < 4) bad.push(k + ' short'); T[k].forEach(n => { used['rp_' + n] = 1; if (P.indexOf('rp_' + n) < 0) bad.push(k + ' ' + n); }); });
     const art = P.filter(n => { const cv = DS.spriteCanvas(n, null, { hd: 1 }); return !(cv && cv.width > 0 && cv.art); });
-    const seen = {}; for (let id = 1; id <= 30; id++) (DS.buildScenario(DS.scn(id), 3, 'inf').decor || []).forEach(p => { seen[p.sprite] = 1; });
-    return { n: P.length, bad, unused: P.filter(n => !used[n]), art, seen: Object.keys(seen).length, snow: (DS.buildScenario(DS.scn(21), 3, 'inf').decor || []).map(p => p.sprite), themes: [...new Set(Array.from({ length: 30 }, (_, i) => DS.scn(i + 1).theme))].filter(k => !T[k]) }; });
+    const seen = {}; for (let id = 1; id <= DS.SCENARIOS.length; id++) (DS.buildScenario(DS.scn(id), 3, 'inf').decor || []).forEach(p => { seen[p.sprite] = 1; });
+    return { n: P.length, bad, unused: P.filter(n => !used[n]), art, seen: Object.keys(seen).length, snow: (DS.buildScenario(DS.scn(21), 3, 'inf').decor || []).map(p => p.sprite), themes: [...new Set(DS.SCENARIOS.map(sc => sc.theme))].filter(k => !T[k]) }; });
   A(th.n === 12 && !th.bad.length && !th.unused.length && !th.art.length && !th.themes.length, 'twelve props, each drawn and each listed for some land; every land in the story has a list ' + JSON.stringify([th.bad, th.unused, th.art, th.themes]));
-  A(th.seen >= 11 && th.snow.indexOf('rp_icetent') >= 0 && th.snow.indexOf('rp_boat') < 0, 'the thirty maps show ' + th.seen + ' of them (the snow map has the frozen tent, not the boat)');
+  A(th.seen >= 11 && th.snow.indexOf('rp_icetent') >= 0 && th.snow.indexOf('rp_boat') < 0, 'the story maps show ' + th.seen + ' of them (the snow map has the frozen tent, not the boat)');
 
   const g = await ev(async () => {
     const s = DS.G.save; for (let id = 1; id <= 6; id++) DS.applyClear(s, DS.scn(id)); DS.G.quiet = true; DS.ui.closeAll(); s.opt.hunt = false;

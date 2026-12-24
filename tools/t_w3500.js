@@ -19,11 +19,11 @@ module.exports = async (page, shot, L) => {
     const out = { zones: 0, scns: 0, miss: [], err: [], big: [], changed: [] };
     const one = (name, m) => { try { const before = JSON.stringify(m.rows), ms = DS.w3Miss(m); if (ms.length) out.miss.push(name + ':' + ms.slice(0, 3).join(',')); const cv = DS.w3Paint(m, 0); if (!cv || !cv._w3) out.err.push(name + ':not baked'); else if (cv.width * cv.height > 9.6e6) out.big.push(name + ':' + cv.width + 'x' + cv.height); if (JSON.stringify(m.rows) !== before) out.changed.push(name); } catch (e) { out.err.push(name + ':' + String(e).slice(0, 80)); } };
     Object.keys(DS.ZONES).forEach(z => { one('zone ' + z, DS.buildZone(z)); out.zones++; });
-    for (let i = 1; i <= 30; i++) { const s = DS.scn(i); if (!s) continue; const b = DS.buildScenario(s, 3, 'mag'), m = b && Array.isArray(b.map) ? { rows: b.map, theme: b.theme || s.theme, seed: b.seed } : null; if (!m) { out.err.push('scn ' + i + ':no map'); continue; } one('scn ' + i, m); out.scns++; }
+    out.N = DS.SCENARIOS.length; for (let i = 1; i <= out.N; i++) { const s = DS.scn(i); if (!s) continue; const b = DS.buildScenario(s, 3, 'mag'), m = b && Array.isArray(b.map) ? { rows: b.map, theme: b.theme || s.theme, seed: b.seed } : null; if (!m) { out.err.push('scn ' + i + ':no map'); continue; } one('scn ' + i, m); out.scns++; }
     DS.w3Flush();
     return out;
   });
-  A(c.zones >= 13 && c.scns === 30 && !c.miss.length && !c.err.length && !c.big.length && !c.changed.length, 'all ' + c.zones + ' zones and ' + c.scns + ' scenario maps bake in 3D with no missing art, no error, bounded size, tiles untouched (' + JSON.stringify([c.miss, c.err, c.big, c.changed]) + ')');
+  A(c.zones >= 13 && c.scns === c.N && c.N >= 30 && !c.miss.length && !c.err.length && !c.big.length && !c.changed.length, 'all ' + c.zones + ' zones and ' + c.scns + ' scenario maps bake in 3D with no missing art, no error, bounded size, tiles untouched (' + JSON.stringify([c.miss, c.err, c.big, c.changed]) + ')');
   // 계절: 가을 풀밭은 봄보다 누렇고(붉은 기가 는다), 겨울 풀밭은 서리로 밝다 (그 땅의 빛깔로 물들이므로 계절도 따라온다)
   c = await ev(() => {
     const avg = (se) => { const m = DS.buildZone('haemil'); m.season = se; const cv = DS.w3Paint(m, 0), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 64) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; } return [Math.round(r / n), Math.round(gg / n), Math.round(b / n)]; };

@@ -162,12 +162,18 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => {
     const pz = Object.keys(DS.ZONES).filter(id => (DS.ZONES[id].gates || []).some(g => g.dungeon))[0]; DS.enterZone(pz, null, null);
     const p = DS.G.zone.pois.filter(q => q.t === 'dungeon')[0];
-    const raw = JSON.parse(JSON.stringify(DS.G.save)); raw.pitBest = 4; raw.pitCur = 9; raw.pitN = 3; raw.pit = 5; raw.pitV = 2;
-    const f = DS.fixSave(raw); const old = JSON.parse(JSON.stringify(DS.G.save)); delete old.pitV; old.pit = 4; delete old.pitBest; delete old.pitCur;
+    // 5.56.1: 새 게임은 pitG 2 를 달고 나온다 (새 규칙으로 깬 층을 처음 불러올 때 깎지 않게). 그래서 옛 저장은 새 판을 베끼지 않고 그때 모습대로 짓는다:
+    //   5.3.0 앞의 판이 마지막으로 쓴 저장 = v14 · ver 가 5.3.0 보다 옛 것 · pitG 없음. 진짜 불러오기 길(판 올림 + fixSave, DS.Save.peek)로 읽는다
+    const mk = (ver, o) => { const r = JSON.parse(JSON.stringify(DS.G.save)); r.v = 14; r.ver = ver; delete r.pitG; delete r.pitOld; r.pitBest = 4; r.pitCur = 9; r.pitN = 3; r.pit = 5; r.pitV = 2; Object.assign(r, o || {}); return JSON.stringify(r); };
+    const f = DS.Save.peek(mk('5.2.0')), f2 = DS.Save.peek(JSON.stringify(f));      // 옛 규칙의 기록 → 한 번 옮기고, 다시 읽어도 또 깎지 않는다
+    const n1 = DS.Save.peek(mk('5.3.0')), n2 = DS.Save.peek(mk('5.56.0')), n3 = DS.Save.peek(mk('5.2.0', { pitG: 2 }));      // 새 규칙으로 깬 기록(5.3.0 뒤의 새 게임 · 이미 옮긴 저장)은 그대로
+    const old = JSON.parse(JSON.stringify(DS.G.save)); delete old.pitV; delete old.pitG; old.pit = 4; delete old.pitBest; delete old.pitCur;
     const g = DS.fixSave(old);
-    return { sub: p && p.sub, best: f.pitBest, cur: f.pitCur, n: f.pitN, pit: f.pit, gb: g.pitBest, gc: g.pitCur, gv: g.pitV };
+    return { sub: p && p.sub, fresh: DS.newSave('x', 'inf').pitG, sv: DS.SAVE_V, v: f.v, best: f.pitBest, cur: f.pitCur, n: f.pitN, pit: f.pit, was: f.pitOld, fg: f.pitG, again: [f2.pitBest, f2.pitCur, f2.pit, f2.pitOld], keep: [n1, n2, n3].map(x => [x.pitBest, x.pitCur, x.pit, x.pitOld == null ? null : x.pitOld, x.pitG]), gb: g.pitBest, gc: g.pitCur, gv: g.pitV };
   });
   A(/최고 3층/.test(c.sub || ''), 'pit gate label 「' + c.sub + '」');
-  A(c.best === 3 && c.cur === 4 && c.n === 3 && c.pit === 4 && c.gv === 2 && c.gb >= 0 && c.gc >= 1, 'old saves with pitCur / pitN / pit still load; a record of 4 under the old rule is floor 3 now (' + JSON.stringify(c) + ')');      // 5.3.0: 옛 기록은 같은 세기의 새 층으로
+  A(c.v === c.sv && c.best === 3 && c.cur === 4 && c.n === 3 && c.pit === 4 && c.was === 4 && c.fg === 2 && c.gv === 2 && c.gb >= 0 && c.gc >= 1, 'old saves with pitCur / pitN / pit still load; a record of 4 under the old rule is floor 3 now (' + JSON.stringify(c) + ')');      // 5.3.0: 옛 기록은 같은 세기의 새 층으로
+  A(c.again.join() === '3,4,4,4', 'reading the converted save again does not shave it a second time: ' + c.again.join());
+  A(c.fresh === 2 && c.keep.every(k => k.join() === '4,5,5,,2'), 'a record made under the new rule (new game on 5.3.0 or later, or already converted) keeps its floor: ' + JSON.stringify(c.keep));      // 5.56.1
   A((await sw()) <= 390, 'no sideways scroll');
 };

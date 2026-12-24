@@ -10894,9 +10894,9 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
 #bot.dock .second-strip.learned {background:linear-gradient(90deg,#123032,transparent);color:#daefeb}
 #bot.dock .second-strip.learned :is(span,strong){color:#87ead2}
 #bot.dock .second-strip.cooling strong{color:#ffcf80}
-/* 비키기의 44px 터치 영역을 비워 두고 양쪽에 고유기 표시와 시계를 남긴다. */
-#bot.dock #info.step-now + #acts .second-strip :is(b,small) {display:none}
-#bot.dock #info.step-now + #acts .second-strip strong {margin-left:auto}
+/* 비키기와 길 안내(다음 초소로)의 44px 터치 영역을 비워 두고 양쪽에 고유기 표시와 시계를 남긴다. */
+#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip :is(b,small) {display:none}
+#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip strong {margin-left:auto}
 #bot.dock:is(.town,.wide-fight) .second-strip {display:none}
 @media (orientation: landscape) and (max-height:560px) {
   html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:29px}
