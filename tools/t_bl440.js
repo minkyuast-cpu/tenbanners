@@ -41,7 +41,7 @@ module.exports = async (page, shot, L) => {
   // ④ 창: 누빔 가죽 · 모서리 보석 · 짜임, 메뉴 탭은 선 그림
   //    5.14.0 부터 부대 메뉴는 글이 잘 보이게 무늬 없는 바탕을 쓴다. 누빔 가죽은 가게 창에서 본다
   await ev(() => DS.openShop('item')); await L.sleep(400);
-  const lea = await ev(() => { const sh = document.querySelector('.ov:not(.ghost) .sheet'), cs = sh && getComputedStyle(sh), af = sh && getComputedStyle(sh, '::after'); return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage) }; });
+  const lea = await ev(() => { const sh = document.querySelector('.ov:not(.ghost) .sheet'), cs = sh && getComputedStyle(sh), af = sh && getComputedStyle(sh, '::after'); const o = sh && sh.closest('.ov'); return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), street: !!o && !!o.dataset.street && /gradient/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage) }; });
   await ev(() => DS.ui.closeAll()); await L.sleep(300);
   await ev(() => DS.openMenu('bag')); await L.sleep(400);
   c = await ev(() => {
@@ -50,7 +50,8 @@ module.exports = async (page, shot, L) => {
     const root = getComputedStyle(document.documentElement);
     return { quilt: !!cs && /image\/webp/.test(cs.backgroundImage), jewel: !!af && /image\/webp/.test(af.backgroundImage), tabs: tabs.length, tabBad: tabs.filter(t => t.bg || !t.line).length, weave: /--bl-weave/.test(root.getPropertyValue('--x-weave')) || /image\/webp/.test(root.getPropertyValue('--x-weave')) };
   });
-  A(lea.quilt && lea.jewel && c.jewel, 'shop windows wear the rendered quilted leather, and every window keeps its corner jewels (' + JSON.stringify(lea) + ' ' + JSON.stringify(c) + ')');
+  // 5.48.0 부터 잡화점 · 대장간 · 근린공원 창은 누빔 가죽 대신 그 가게의 거리 바탕을 쓴다 (모서리 보석은 그대로)
+  A((lea.quilt || lea.street) && lea.jewel && c.jewel, 'shop windows wear their own backdrop (the street of that shop since 5.48.0), and every window keeps its corner jewels (' + JSON.stringify(lea) + ' ' + JSON.stringify(c) + ')');
   A(c.tabs >= 5 && c.tabBad === 0, 'every menu tab keeps its line icon (' + c.tabs + ' tabs, ' + c.tabBad + ' changed)');
   await shot('bag');
   await ev(() => DS.setLux(false)); await L.sleep(200);
