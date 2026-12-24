@@ -126,7 +126,7 @@ DS.wiStat = function (id) {
   for (var i = 0; i < 5; i++) if (!(r[i] >= LO[i] && r[i] <= HI[i])) return null;
   return { hp: r[0] / 100, at: r[1] / 100, df: r[2] / 100, rs: r[3] / 100, sp: r[4] / 100 };
 };
-// 유닛 사양에 곱한다. 한 사양에 한 번만 (u.wiSt 에 적어 둔다 · 싸움에는 쓰이지 않는 표시)
+// 유닛 사양에 곱한다. 한 사양에 한 번만 (u.wiSt 에 적어 둔다 · 2단 고유기에서도 읽는 표시)
 DS.wiStatApply = function (u, id) {
   var k = u && !u.wiSt ? DS.wiStat(id) : null; if (!k) return u;
   var mh = Math.max(1, Math.round((+u.mhp || +u.hp || 1) * k.hp)), full = !(u.hp < u.mhp);

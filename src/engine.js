@@ -78,6 +78,7 @@ function Sim(o) {
   (o.spawns || []).forEach(function (g) { self.groups.push(g); self.spawnGroup(g); });
 }
 DS.Sim = Sim;
+DS.bodyDist = dist;
 var P = Sim.prototype;
 
 P.emit = function (e) { this.ev.push(e); };
@@ -662,6 +663,7 @@ P.hurt = function (v, dmg, src, o) {
     v.ctrT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id });
     this.hurt(src, this.calc(v, src, v.buffs.ctr.p / 100), v, { type: v.dtype || 'phys', refl: true });
   }
+  if (DS.secondHurt && src && src.side === 'enemy' && v.side === 'ally' && !o.refl && dmg > 0 && !v.dead && !src.dead && !this.result) DS.secondHurt(this, v, src);
 };
 P.heal = function (v, amt, quiet, healer) {
   if (v.dead || amt <= 0 || v.role === 'shade') return 0;      // 2.5.0: 그림자는 고칠 수 없다
@@ -1137,6 +1139,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
   if (o && o.eff) return;      // 자리의 맥박 · 끝 효과는 여기까지
   if (S.zone && (!o || o.last) && !u._echo && !u.dead && !this.result) this.zoneStart(u, id, tiles);      // 남는 자리: 기술(마지막 박자)이 풀린 뒤에 깔린다
   if (o && !o.last) return;
+  if (DS.secondCast && u.wiSt && !u._echo && !S.item && !S.trio && !S.ult && (!o || o.last)) DS.secondCast(this, u);
   // 2.1.0 메아리(fx.echo): 필살기·아이템·부르기·순간 이동이 아닌 기술이 확률로 한 번 더 (메아리는 다시 메아리치지 않는다 · 여러 박자 기술은 마지막 박자 뒤에 모든 효과를 한꺼번에)
   if (u.fx && u.fx.echo && !u._echo && !u.dead && !S.ult && !S.item && !S.trio && !this.result && !S.eff.some(function (e) { return e.t === 'summon' || e.t === 'blink'; }) && this.rand() < Math.min(0.4, u.fx.echo)) {
     u._echo = true; this.emit({ t: 'gearfx', id: u.id, k: 'echo', sk: id });
@@ -1368,6 +1371,7 @@ P.attack = function (u, v) {
   var c = this.atkCost(u);
   if (u.gauge < c) { this.wait(u); return true; }
   if (u.evadeAim) delete u.evadeAim;
+  var landed = false, startHp = v.hp;
   if (u.order && u.order.vow && this.mode==='zone') DS.vowSwing(this,u,v);
   u.gauge -= c; if (v.x !== u.x) u.face = v.x > u.x ? 1 : -1;
   var d = dist(u, v), m = (u.basic || 1) * (d < u.rng[0] ? 0.7 : 1), n = (u.passive === 'twin' || u.twin) ? 2 : 1;
@@ -1376,14 +1380,16 @@ P.attack = function (u, v) {
   for (var k = 0; k < n && !v.dead; k++) {
     if (v.fx && v.fx.eva && this.rand() < Math.min(0.35, v.fx.eva)) { this.emit({ t: 'miss', id: v.id, by: u.id }); this.gfx(v, 'eva', u.id); continue; }      // 회피 (회피 칸이 없는 상대에게는 주사위를 굴리지 않는다)
     var crit = this.rand() < (u.crit || 0.06) + (u.trP ? u.trP.c : 0), dmg = this.calc(u, v, m * (n > 1 ? 0.65 : 1) * (crit ? 1.5 + (u.fx && u.fx.critX || 0) : 1) * (u.fx && (u.fx.firstHit || u.fx.stackHit) ? this.fxAtkMul(u, v) : 1));      // critX: 치명타 피해 덤 (장비)
-    var vx = v.x, vy = v.y;
+    var vx = v.x, vy = v.y, before = v.hp;
     this.hurt(v, dmg, u, { crit: crit, type: u.dtype });
+    if (v.hp < before || v.dead) landed = true;
     if (this.drainOf(u)) this.leech(u, dmg * this.drainOf(u));
     if (u.trP && this.trioHit) this.trioHit(u, v, dmg);      // 삼합 효과: 맞힌 상태 · 흡혈 (trio.js)
     if (u.fx && (u.fx.pierce || u.fx.splash) && !this.result) this.fxSpread(u, { x: vt.x, y: vt.y, id: v.id, me: v }, dmg);      // 2.1.0: 꿰뚫기·튀기기 (맞힌 적이 쓰러져도 그 자리에서)
     if (u.fx && u.fx.hitSt && !v.dead) for (var sk in u.fx.hitSt) if (this.rand() < Math.min(0.6, u.fx.hitSt[sk])) this.addStatus(v, sk, sk === 'poison' ? 8 : 6, sk === 'poison' ? 3 : 0);      // 적중 시 상태
     if (u.fx && !this.result && !u.dead) this.fxOnHit(u, v, dmg, crit);      // 전설 손질: 기본 공격의 덤
   }
+  if (landed && DS.secondHit && u.side === 'ally' && v.side === 'enemy' && !this.result && !u.dead) DS.secondHit(this, u, v, startHp);
   u.busy = 0.5;
   return true;
 };
