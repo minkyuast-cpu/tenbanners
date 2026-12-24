@@ -234,9 +234,19 @@ DS.stageEnding = function (lines, cb) {
         }
         lg.innerHTML = '';
         if (keep && DS.parcelArt) {
-          var closeup = $('.stg-laces', keep);
-          if (l && l.parcel === 'tiedPair') {
-            if (!closeup) keep.appendChild(el('<div class="stg-laces" aria-hidden="true">' + DS.parcelArt('tiedPair') + '</div>'));
+          // 첫 승리와 다시 보기가 같은 소품을 쓴다. 점호와 단톡방에서는 해돋이를 그대로 둔다.
+          var closeup = $('.stg-laces', keep), prop = l && l.parcel;
+          o.classList.toggle('has-supper', !!prop);
+          if (prop) {
+            if (!closeup) {
+              closeup = el('<div class="stg-laces" aria-hidden="true"></div>');
+              keep.appendChild(closeup);
+            }
+            if (closeup.dataset.prop !== prop) {
+              closeup.dataset.prop = prop;
+              closeup.innerHTML = DS.parcelArt(prop);
+            }
+            closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();
         }
         if (one) {      // 단톡방의 「1」이 사라지고 답장이 온다 (훈수 말풍선과 같은 결)
@@ -247,7 +257,11 @@ DS.stageEnding = function (lines, cb) {
         }
       }
     };
-    U.story(ls, function () { if (cb) cb(); }, '', { stage: ST });
+    U.story(ls, function () {
+      var still = keep && $('.stg-laces', keep);
+      if (still) still.remove();
+      if (cb) cb();
+    }, '', { stage: ST });
   };
   if (quick() || !keep) { if (keep) keep.classList.add('on'); go(); return; }
   requestAnimationFrame(function () { keep.classList.add('on'); });      // 600ms 에 걸쳐 검게 가라앉는다

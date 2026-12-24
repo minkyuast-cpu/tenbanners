@@ -45,7 +45,9 @@ module.exports=async(p,shot,L)=>{
     await ev(()=>{DS.ui.closeAll();DS.ui.story(DS.scn(30).outro,null,DS.scn(30).name);});
     await wait(600);
     await seek('여기 한 명 더요','reply'+route);
-    await seek(route==='a'?'발판 위에':'열두 창','choice'+route);
+    const witness=await seek(route==='a'?'막내가 발판을 딛고':'열두 창','choice'+route);
+    A.equal(witness.cut,route==='a'?'bakery/seatOne':'bakery/seatAll');
+    A.match(witness.text,/빨간 소매/);
     await L.closeAll(p);
     const gate=await ev(()=>{DS.ui.closeAll();const sc=DS.nextScn(DS.G.save);DS.openGate(sc);return sc.id;});
     A.equal(gate,id);await wait(600);await shot('gate'+id);
@@ -53,7 +55,7 @@ module.exports=async(p,shot,L)=>{
     A.match(await p.locator('.gate-window .gbdetail').last().innerText(),id===30?/2칸 끌기/:/게이지 -30/);
     await shot('skill'+id);
     await tap('#goScn');await wait(480);
-    await seek(id===30?'갑천 수문':'한빛탑 전망대','intro'+id);
+    await seek(id===30?'돌문 아래로 뒷칸':'한빛탑 전망대','intro'+id);
     await tap('.drama .skip');await wait(1700);
     const meta=await ev(()=>{
       const g=DS.G,m=g.sim;g.quiet=true;g.pause=true;m.hunt=true;
