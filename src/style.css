@@ -10907,6 +10907,7 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
 @media (orientation: landscape) and (max-height:560px) {
   html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:29px}
   #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
+}
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
 .prol-nm {font-style:normal;font-weight:700;color:#ffe9a0}
 .prol-say b .prol-nm {color:#fff3c4}
