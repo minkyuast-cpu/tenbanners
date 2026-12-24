@@ -716,6 +716,7 @@ function startScenario(s) {
   DS.forgeStart(sim,sv,s);
   DS.relayStart(sim,sv,s);
   DS.watchStart(sim,s);
+  if (s.id===10 && !s.pit && !s.stand && !s.gen && sim.mode==='scn' && !sv.cleared[10]) sim.lakeEcho={};
   DS.gapStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
@@ -1051,7 +1052,7 @@ function onWin() {
   if (G.sim && G.sim.rear && G.sim.rear.first && !DS.battleLoss(G)) out.rear=G.sim.rear;
   if (G.sim && G.sim.relayKit && !DS.battleLoss(G)) out.relayKit=G.sim.relayKit;
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
-  if (!DS.battleLoss(G)) { DS.watchWin(G.sim,sv,out); DS.gapWin(G.sim,sv,out); }
+  if (!DS.battleLoss(G)) { DS.watchWin(G.sim,sv,out); DS.gapWin(G.sim,sv,out); if (G.sim.lakeEcho) DS.lakeWin(G.sim,sv,out); }
   DS.mealWin(G, out);
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
@@ -3429,6 +3430,7 @@ function loop1(now) {
     if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
     else if (G.ending && sim.result) sim.acc = 0;
     evs = sim.drain();
+    if (sim.lakeEcho && !sim.lakeEcho.sk && evs.length) DS.lakeFrame(sim,evs);
     if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
     if (sim.lamps) { try { DS.lampFrame(sim, evs); } catch (x) { loopErr(x, 'lamps'); } }

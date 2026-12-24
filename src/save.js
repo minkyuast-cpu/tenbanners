@@ -388,6 +388,7 @@ DS.fixSave = function (s) {
   if (DS.mealFix) DS.mealFix(s);      // 첫 식탁에는 음식과 병과, 위인 번호, 몇 대인지밖에 남지 않는다
   if (typeof s.supperCls !== 'string' || !DS.SUPPER || !Object.prototype.hasOwnProperty.call(DS.SUPPER, s.supperCls)) delete s.supperCls;
   if (DS.gapFix) DS.gapFix(s);      // 첫 갑천 건널목
+  if (DS.lakeFix) DS.lakeFix(s);      // 달못에서 남긴 자국
   if (DS.watchFix) DS.watchFix(s);      // 나루가 망루에서 기억한 방향
   if (DS.ferryFix) DS.ferryFix(s);      // 두 배의 길과 나루에게 보낸 답장
   if (DS.expFix) DS.expFix(s);      // 5.4.0 다섯 고개(save.exp5): 날짜 · 그날 최고 깃발 · 얻은 문양 (expedition.js)

@@ -1165,6 +1165,7 @@ function open(done, opt, out) {
     veil.classList.remove('on');
     last = performance.now(); bt = 0;
     paint(0, []);
+    S.frameAt = performance.now();      // 첫 그림을 기다리는 시간에 앞의 글 세 장(12초)을 더하지 않는다.
     raf = requestAnimationFrame(battleTick);
   }
   // 멈춘 그림으로 보는 싸움 (움직임 줄이기): 엔진을 몇 초 돌려 한 장을 그리고, 말은 글 장면처럼 한 줄씩 넘긴다. 누를 곳은 하나(「밀어라!」)
