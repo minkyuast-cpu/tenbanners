@@ -91,6 +91,17 @@ for(const i of [0,1,2]){
   const read=D.Save.read(JSON.stringify(memo)),side=(i+1)%3;
   assert.equal(read.naruInk.i,side);
   s.watch.ink=i;D.watchWin(s,read,{first:false});assert.equal(read.naruInk.i,side);
+  for(const k of ['intro','outro']){
+    const old=D.scn(20)[k],raw=JSON.stringify(old);
+    const path='rail'+['Window','Pin','Pull'][side]+(k==='outro'?'Done':'');
+    const fresh=D.watchLines(read,20,k,old);
+    assert.equal(fresh.length,old.length);
+    assert.equal(fresh.filter(l=>l.parcel===path).length,1);
+    assert.ok(fresh.find(l=>l.parcel===path).t.length<=60);
+    assert.equal(JSON.stringify(old),raw);
+    for(const data of [{runs:{n:1}},{eg:{gen:2}},{naruInk:null},{naruInk:{k:'g1r0',i:5}}])
+      assert.equal(D.watchLines({...read,...data},20,k,old),old);
+  }
   for(const [id,k,j] of [[17,'outro',-4],[18,'intro',1]]){
     const old=D.scn(id)[k],snapshot=JSON.stringify(old);
     const lines=D.watchLines(read,id,k,old),l=lines.at(j);
