@@ -10912,7 +10912,14 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
   #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
 }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
-.prol-nm {font-style:normal;font-weight:700;color:#ffe9a0}
+.prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
+.prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}
+.prol-card.last p .prol-key {color:inherit}
+.note-hi {margin:2px 0 12px;padding:14px 14px 12px;border:1px solid #d9b45a88;border-radius:12px;background:linear-gradient(180deg,#2a2212,#17130c);text-align:center}
+.note-hi .eyebrow {margin:0 0 2px;font:700 var(--fs-m)/1.3 var(--f-11);color:#e9c46a;letter-spacing:.08em}
+.note-hi h3 {margin:0 0 8px;font:800 22px/1.25 var(--f-14);color:#fff3d0}
+.note-hi p {margin:0 0 6px;font:400 var(--fs-l)/1.6 var(--f-14);color:var(--bone);word-break:keep-all}
+.note-hi p:last-child {margin-bottom:0;color:#e9c46a}
 .prol-say b .prol-nm {color:#fff3c4}
 .prol-name {position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(calc(100% - 40px),380px);display:grid;gap:12px;z-index:4;margin:0}
 .prol-name[hidden] {display:none}

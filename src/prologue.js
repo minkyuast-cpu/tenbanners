@@ -47,7 +47,8 @@ DS.prologueWanted = function () {
 
 // ── 숫자와 글은 모두 여기 ──
 var P = DS.PROLOGUE = {
-  card: 3000, cardShort: 2500, cardCalm: 4200, guard: 320,      // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때
+  card: 4000, cardShort: 2500, cardCalm: 5200, guard: 320, breath: 1.3,      // breath: 대본의 박자를 이만큼 늘인다 (주인: 「약간 급한데 좀더 호흡 천천히」 · 싸움은 그대로 돌고 대목 사이만 길어진다 · 짧게 보기는 그대로)
+       // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때
   hintAt: 5000,                                                  // 손댈 곳에서 이만큼(ms) 손을 대지 않으면 안내 한 줄이 환해진다 (저절로 넘어가지는 않는다 · 주인 결정)
   hold: 2.2, ringTap: 0.1,                                       // 고리를 다 끌어내리는 데 누르고 있어야 하는 시간(초) · 한 번 누를 때마다 내려오는 몫 (길게 누르기 어려운 사람은 열 번 누르면 된다)
   kingAt: 0, kingAtShort: 0,                                     // 시험: 왕을 이때(싸움 시계 · 초) 바로 부른다 (0 = 대본대로. 그 뒤의 대목은 뺀다)
@@ -107,7 +108,7 @@ var T = {
   after: ['서슬은 손가락 둘을, 너울은 한쪽 다리를 잃었다.\n우레는 다시는 말을 타지 못했다.\n바우는 방패를 들던 팔을 잃었고, 달래는 두 손을 데었다.', '등불은 소리를 듣지 못하게 되었다.\n제비는 다시는 날지 못했다.\n솔개는 한쪽 눈을 잃었고, 슬기는 얼굴을 데었다.\n그믐은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   dawn: ['긴 밤이 끝나고 해가 떴다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 만두 줄에서만 싸운다.'],
+  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 튀김소보루 줄에서만 싸운다.'],
   peaceShort: ['이천 년이 흘렀다. 빛의 탑은 한빛탑이 되었다.\n전투민족의 마을은 줄여서 전민이 되었다.'],
   last: '오늘, 누가 깃발을 들 것인가.'
 };
@@ -118,13 +119,14 @@ function nameOf(k) { return (DS.CAST_NAME && DS.CAST_NAME[k]) || ''; }
 function clsName(k) { return DS.CLASSES[k] ? DS.CLASSES[k].name : ''; }
 // 맹주의 이름표와 조사: [이름] + 이름 끝 글자에 맞는 조사 (영어 이름은 DS.josa 의 「은(는)」 꼴)
 var JO = { '은': '은는', '이': '이가', '을': '을를', '과': '와과' };
+var KEYS = /(이천 년|전투민족|전민동|전민|한빛탑|빛의 탑|어스름의 왕|튀김소보루)/g;      // 이야기의 뼈대가 되는 말: 굵게, 다른 빛깔로 (주인 결정 2026-12-24). 이름은 .prol-nm, 이 말들은 .prol-key
 function heroOf(name) {
   name = typeof name === 'string' ? name.trim() : '';
   var ok = !!name && (!DS.allyOK || DS.allyOK(name)), base = ok ? name : NONAME, tag = ok ? '[' + name + ']' : NONAME;
   function jo(k) { var p = JO[k]; if (!p || !DS.josa) return ''; try { return String(DS.josa(base, p)).slice(base.length); } catch (x) { return ''; } }
   return { name: ok ? name : '', tag: tag,
     text: function (s) { return String(s).replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return tag + (k ? jo(k) : ''); }); },
-    html: function (s) { return esc(String(s)).replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return '<em class="prol-nm">' + esc(tag) + '</em>' + (k ? jo(k) : ''); }); } };
+    html: function (s) { return esc(String(s)).replace(KEYS, '<strong class="prol-key">$1</strong>').replace(/\{N(은|이|을|과)?\}/g, function (m, k) { return '<em class="prol-nm">' + esc(tag) + '</em>' + (k ? jo(k) : ''); }); } };
 }
 DS.prologueHero = heroOf;
 
@@ -1032,7 +1034,7 @@ function open(done, opt, out) {
     camTo(P.gx + 0.5, P.top + 6, 1.22, 0.9, land() ? 0.62 : 0.5);
     at(0.3, function () { kimGoal = { x: P.gx, y: P.top + 3, dur: 0.12, cb: function () { at(0.12, function () { if (B) { B.kimGone(); A('dark'); } }); } }; kimT = 0; });
     if (short) { at(1.5, function () { sylEl.hidden = true; say('kim', T.kimShut); }); at(3.3, sealStart); }
-    else { at(1.9, function () { sylEl.hidden = true; say('cle', T.cle); }); at(3.7, function () { say('kim', T.kimShut); }); at(5.8, function () { say('pike', T.pike); }); at(7.8, sealStart); }
+    else { var b2 = P.breath || 1; at(1.9, function () { sylEl.hidden = true; say('cle', T.cle); }); at(1.9 + 1.8 * b2, function () { say('kim', T.kimShut); }); at(1.9 + 3.9 * b2, function () { say('pike', T.pike); }); at(1.9 + 5.9 * b2, sealStart); }
   }
   // B. 문 위에 빛이 서고, 열 가문이 고리를 끌어내려 잠근다
   function sealStart() {
@@ -1053,12 +1055,13 @@ function open(done, opt, out) {
     B.shutAt(1); B.fadeFoes(); if (V) V.cheer = V.time;
     hushT = bt + 1.6;
     at(short ? 1.2 : 1.8, function () { say('mon', T.mon); });
-    at(short ? 3.2 : 4.1, afterBattle);
+    at(short ? 3.2 : 1.8 + 2.3 * (P.breath || 1) + 0.6, afterBattle);
   }
   // 싸움은 물결로 차오른다: ① 줄이 버틴다 ② 어스름이 쏟아진다 ③ 빛줄기 ④ 주고받는다 ⑤ 왕 (그 뒤는 누름에 달렸다)
   function plan() {
     var F = FO(), K = short ? P.kingAtShort : P.kingAt, x1 = P.gx - Math.floor(P.beamW / 2), x2 = P.gx + P.beamX2;
-    function pre(t, fn) { if (!(K > 0) || t < K - 0.4) at(t, fn); }      // 시험에서 왕을 일찍 부르면 그 뒤의 대목은 뺀다
+    var BR = short ? 1 : (P.breath || 1);
+    function pre(t, fn) { if (!(K > 0) || t < K - 0.4) at(t * BR, fn); }      // 시험에서 왕을 일찍 부르면 그 뒤의 대목은 뺀다
     arc('hold');
     if (short) {
       camTo(15.5, P.top + 14, 1, 3);
@@ -1099,19 +1102,19 @@ function open(done, opt, out) {
         // 「지금!」은 누를 때까지 기다린다. 누르면 열 가문이 남은 것을 다 쏟고, 어스름이 휘청였다가 다시 온다
         prompt('now', T.nowHint, T.now, false, function () {
           arc('reel'); volley('tap'); B.want = F.reel; B.back = 1; B.bend = 0;
-          at(4, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
-          at(5.6, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 우레가 말에서 떨어진다 (가까이서), 서슬과 너울도 내던져진다
+          at(4 * BR, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
+          at(5.6 * BR, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 우레가 말에서 떨어진다 (가까이서), 서슬과 너울도 내던져진다
             var q = ancAt('cav'); hurtOne('cav', -1, 2); hurtOne('pike', -1, 2); hurtOne('mar', 1, 2);
             var m = B.maul(P.gx - 5, 0.6); S.beams.push({ sol: m.sol, rear: m.rear.length, foe: 0, anc: 3, maul: true });
             if (V && !cm) { m.spots.forEach(function (o) { blood(o.x, o.y, 6); }); m.rear.forEach(function (o, n) { if (n % 2 === 0) V.burst(o.x, o.y, ['#3a2a48', '#8a7f98', '#c8323c'], 4, { spd: 22, up: 20, life: 0.9 }); }); }
             closeUp(q.x, q.y + 2, 0.4, 1.7); if (V && !cm) { V.shake = Math.max(V.shake, 0.6); quake(5, 400); }
           });
-          at(6.3, function () { say('cav', T.cavHurt); });
-          at(9, kingOut);
+          at(5.6 * BR + 0.9, function () { say('cav', T.cavHurt); });
+          at(9 * BR, kingOut);
         }, T.nowWait);
       });
     }
-    if (K > 0) at(Math.max(1.5, K), kingOut);
+    if (K > 0) at(Math.max(1.5, K * BR), kingOut);
   }
   var ema = 0, qualT = 0;
   function battleTick(now) {
@@ -1245,7 +1248,7 @@ function open(done, opt, out) {
     later(function () {
       if (raf) cancelAnimationFrame(raf); raf = 0;
       if (V) { V.map = null; V.sim = null; V = null; } B = null; cv.hidden = true;      // 싸움은 여기서 놓아 준다 (뒤의 장면은 그림 한 장씩이다)
-      cards(T.shut, after, cm ? P.cardCalm : short ? 2400 : 3000);
+      cards(T.shut, after, cm ? P.cardCalm : short ? 2400 : 4200);
     }, cm ? 300 : 1200);
   }
   // 싸움이 남긴 것: 살아남은 열 사람의 그림을 천천히 훑고, 무엇을 잃었는지 담담하게 말한다 (소리 없이). 그 뒤에 해가 뜬다
@@ -1258,7 +1261,7 @@ function open(done, opt, out) {
     (function one() {
       if (n >= list.length) return dawn();
       box.dataset.at = short ? 'mid' : ['l', 'r', 'mid'][n] || 'mid';      // 왼쪽 다섯 → 오른쪽 다섯 → 가운데
-      var last = n === list.length - 1; showCard(list[n++], cm ? P.cardCalm + (last ? 0 : 1800) : last ? 3600 : 5400, one);
+      var last = n === list.length - 1; showCard(list[n++], cm ? P.cardCalm + (last ? 0 : 1800) : last ? 5000 : 7000, one);
     })();
   }
   function setPic(k, node) { pic.innerHTML = ''; pic.dataset.k = k; if (node) pic.appendChild(node); pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on'); }
@@ -1283,7 +1286,7 @@ function open(done, opt, out) {
     failAt('last');
     phase('last'); hideCard(); root.classList.remove('pic'); pic.classList.remove('on'); pic.innerHTML = '';
     tapEl.textContent = T.next;
-    showCard(T.last, cm ? P.cardCalm : 3400, function () { A('ok'); end(false); });
+    showCard(T.last, cm ? P.cardCalm : 4600, function () { A('ok'); end(false); });
     card.classList.add('last');
   }
   // ── 지킴이: 처음 볼 때는 건너뛰기가 없으니, 어느 대목에서도 멈춰 서지 않게 한다 ──

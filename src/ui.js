@@ -2042,7 +2042,9 @@ var KIND = { '새로': 'new', '변경': 'chg', '고침': 'fix', '선물': 'gift'
 DS.openNotes = function (after) {
   var seen = DS.Save.meta().seenVer, sv = G.save || null;
   var o = sheet('공지사항', function () {
-    var html = '<p class="hint">현재 버전 <b class="num">v' + DS.VERSION + '</b></p>';
+    var html = '', W = DS.WELCOME;
+    if (W && W.lines) html += '<div class="note-hi" data-founder-keep><p class="eyebrow">' + esc(W.tag) + '</p><h3>' + esc(W.title) + '</h3>' + W.lines.map(function (l) { return '<p>' + esc(String(l).replace('{S}', (DS.SCENARIOS || []).length)) + '</p>'; }).join('') + '</div>';      // 5.59.0: 첫 번째 정식 배포의 환영 인사
+    html += '<p class="hint">현재 버전 <b class="num">v' + DS.VERSION + '</b></p>';
     DS.NOTES.forEach(function (n, i) {
       html += '<details class="note"' + (i === 0 ? ' open' : '') + '><summary><span class="ntag' + (i === 0 ? ' now' : '') + '">' + esc(n.tag) + '</span><b>' + esc(n.title) + '</b>' +
         '<small>v' + n.ver + (n.date ? ', ' + n.date : '') + (n.ver === DS.VERSION && seen !== DS.VERSION ? ', <em>NEW</em>' : '') + '</small></summary>' +
