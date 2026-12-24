@@ -233,8 +233,20 @@ function cuts(lines,id,after){
   }
   return out;
 }
+// 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
+function role(w,id,after) {
+  if(w==='윤슬')return id<2?'해밀 방송실':'해준의 누나';
+  if(w==='해준')return '윤슬의 동생';
+  if(w==='옥분')return '윤슬과 해준의 엄마';
+  if(w==='나루')return id>=20?'벨마르의 동생':'수레에 탄 아이';
+  if(w==='벨마르' && id>20)return '나루의 오빠';
+  if(w==='김철수' && id>=19)return '회관 주인';
+  if(w==='어린 해준')return '일곱 살';
+  if(w==='가짜 맹주' && id>=27 && (id>27||after))return '내 목소리를 가진 사람';
+  return '';
+}
 DS.dramaStage = function(lines,who,opt) {
-  var shot=opt&&opt.shot;
+  var shot=opt&&opt.shot, original=true;
   if(!shot&&lines.some(function(l){return l && l.night && l.night.n===29;}))shot={id:29};
   if(!shot&&who==='엔딩')shot={id:31};
   if(!shot&&who){
@@ -242,13 +254,21 @@ DS.dramaStage = function(lines,who,opt) {
     if(sc&&sc.intro&&sc.outro){
       var start=DS.storyResolve(sc.intro)[0];
       shot={id:sc.id,after:!start||DS.storyText(lines[0]).t!==start.t};
+      // 같은 지명을 쓰는 다음 세대나 막간에는 본편의 질문을 붙이지 않는다.
+      // 사망 장면이 먼저 오는 경우도 있으므로 맺음의 첫 줄을 찾아본다.
+      if(shot.after) {
+        var end=DS.storyResolve(sc.outro)[0];
+        original=end && lines.some(function(line){return DS.storyText(line).t===end.t;});
+      }
     }
   }
   if(!shot) return null;
   var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'장례 방송':id===31?'아홉 시 칠 분':DS.DRAMA_TITLES[id-1];
+  var thread=original && id>0 && id<=30 && !(opt && opt.night) && DS.storyTrail(G.save,id);
   var sub=!id?'첫 방송':id===31?'마지막 방송':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-edge"></div>'+
-    '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong></div><div class="dr-meter"><b></b></div></div>');
+    '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong>'+
+    (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
   var view=bg.querySelector('.dr-view'), bar=bg.querySelector('.dr-meter b');
   return {cls:'drama',bg:bg,kind:DS.stageKind,
     onLine:function(i,l,k,o,back){
@@ -262,6 +282,10 @@ DS.dramaStage = function(lines,who,opt) {
       var imprint=(id===17 || id===18) && DS.watchPicture ? DS.watchPicture(id,DS.storyText(l).t) : null;
       if (imprint!=null) key='palm/'+id+'/'+imprint;
       var night=l && l.night || opt && opt.night;
+      var question=bg.querySelector('.trail-ask');
+      if(question)question.hidden=!!night;
+      var speaker=o.querySelector('.who'), bio=original && !night && k==='talk' && role(speaker.textContent,id,shot.after);
+      if(bio)speaker.dataset.role=bio;else delete speaker.dataset.role;
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;

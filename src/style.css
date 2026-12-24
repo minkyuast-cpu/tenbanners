@@ -2993,11 +2993,11 @@ html body #app#app #s-game #boss .bbar::after { content: ""; position: absolute;
   html body #app#app #s-game #quest { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 5px; padding-right: 12px; }
   html body #app#app #s-game #quest > b { padding-left: 5px; font-size: 11.5px; }
 }
-/* 가로 휴대폰: 칩 높이는 앞 판 그대로(44~48) — 이름은 위, 막대는 가운데, 점·나이는 아래 */
+/* 가로 휴대폰에서도 이름과 세 막대, 나이를 따로 읽을 수 있는 높이를 둔다. */
 @media (orientation: landscape) and (max-height: 560px) {
-  html body #app#app #s-game .chip { align-self: stretch; }
+  html body #app#app #s-game .chip { align-self: stretch; min-height:52px; }
   html body #app#app #s-game .chip .cn { margin-top: 3px; }
-  html body #app#app #s-game .chip .bars { margin-bottom: 10px; }
+  html body #app#app #s-game .chip .bars { margin-bottom: 12px; }
   html body #app#app #s-game .chip .md { bottom: 2px; }
   html body #app#app #s-game .chip .agc { bottom: 1px; }
   html body #app#app #s-game .chip > em.lv { bottom: -4px; }
@@ -3485,7 +3485,7 @@ html body #app#app#app #s-game #bot.dock .sknone b { font-weight: 500; opacity: 
 html body #app#app #s-game .chip .clv { display: none; font: 400 9.5px/1 var(--f-num); color: var(--a-gold-hi, #f3d58a); text-shadow: 0 1px 0 #000; }
 html body #app#app #s-game .chip .agc { font-size: 9.5px; color: var(--a-gold-hi, #f3d58a); letter-spacing: -.02em; }
 @media (max-width: 379px) { html body #app#app #s-game .chip .agc b, html body #app#app #s-game .chip .agc span { font-size: 8px; } }
-html body #app#app #s-game .chip .vet { position: absolute; left: 28px; top: -4px; z-index: 4; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a2c1b, #120c07); border: 1px solid #000; box-shadow: 0 1px 0 #000, inset 0 0 0 1px rgba(255,255,255,.08); color: #c9ced6; }
+html body #app#app #s-game .chip .vet { position: absolute; left: 24px; top: -4px; z-index: 4; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a2c1b, #120c07); border: 1px solid #000; box-shadow: 0 1px 0 #000, inset 0 0 0 1px rgba(255,255,255,.08); color: #c9ced6; }
 html body #app#app #s-game .chip .vet.v2 { color: #dfe6ef; } html body #app#app #s-game .chip .vet.v3 { color: #f3d58a; }
 html body #app#app #s-game .chip .vet.v4 { color: #f6cf57; box-shadow: 0 1px 0 #000, 0 0 6px rgba(246,207,87,.55); }
 html body #app#app #s-game .chip .vet.v5 { color: #fff1b0; background: radial-gradient(circle at 50% 35%, #7a5a1c, #2a1c08); box-shadow: 0 1px 0 #000, 0 0 8px rgba(255,214,90,.85); }
@@ -5349,10 +5349,10 @@ html body #app#app .fusp > .gfr { display: grid; }
 html body #app#app .ar-row .ar-sp, html body #app#app .ar-slot .ar-sp, html body #app#app .ar-tside .ar-sp { overflow: visible; align-items: center; }
 html body #app#app .ar-tsrow:not(.in) .ar-sp { opacity: 1; } html body #app#app .ar-tsrow:not(.in) .ar-sp canvas { opacity: .6; }
 #shadepick .spn { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; } #shadepick .spn > .gfr { grid-row: 1 / 3; } #shadepick .spn > small { grid-column: 2; }
-/* 싸움 화면의 칩: 둥근 초상 테 = 그 사람의 등급 (가문은 왼쪽 위 문장이 말한다). 쓰러져도 테 색은 그대로 */
+/* 전투 상단에는 병과색만 쓴다. 등급 칸은 인물 정보에서만 보고 체력 막대와 분리한다. */
 html body #app#app #s-game .chip .por.gfr { border: 0; border-radius: 50%; background: none; box-shadow: none; overflow: visible; padding: 2px; }
-html body #app#app #s-game .chip .por.gfr::before { content: ""; position: absolute; inset: 2px; right: 2px; top: 2px; z-index: 0; width: auto; height: auto; clip-path: none; border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gc) 36%, #2a2118), #120e0a 78%); box-shadow: inset 0 0 0 2px var(--gc); filter: none; }
-html body #app#app #s-game .chip .por.gfr::after { left: auto; right: -2px; top: auto; bottom: 9px; z-index: 3; height: 4px; width: calc(var(--gn) * 3px + 1px); background: repeating-linear-gradient(90deg, #0b0806 0 1px, var(--gc) 1px 3px); border: 0; border-radius: 1px; box-shadow: 0 0 0 1px #0b0806; }
+html body #app#app #s-game .chip .por.gfr::before { content: ""; position: absolute; inset: 2px; right: 2px; top: 2px; z-index: 0; width: auto; height: auto; clip-path: none; border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--hc) 36%, #2a2118), #120e0a 78%); box-shadow: inset 0 0 0 1px var(--hc); filter: none; }
+html body #app#app #s-game .chip .por.gfr::after { content: none; display: none; }
 html body #app#app #s-game .chip.down { filter: none; }
 html body #app#app #s-game .chip.down > :not(.por):not(.ghost) { filter: grayscale(1) brightness(.62); }
 html body #app#app #s-game .chip.down .por canvas { filter: grayscale(1) brightness(.62); opacity: .7; }
@@ -5520,12 +5520,11 @@ html.calm .cine .cchat, .cine.calm .cchat { animation: none; }
 html body #app#app #s-game .chip .cgen { position: absolute; left: -2px; bottom: 10px; z-index: 4; min-width: 17px; height: 12px; padding: 0 3px; box-sizing: border-box; display: grid; place-items: center; border-radius: 6px; font: 700 9px/1 var(--f-num); font-style: normal; letter-spacing: -.02em; white-space: nowrap;
   color: #2a1906; background: linear-gradient(180deg, #fff0bf, #d6a956); border: 1px solid #5a3f18; box-shadow: 0 1px 0 #000; pointer-events: none; }
 html body #app#app #s-game .chip .cn.n3 b { font-size: 11px; letter-spacing: -.04em; }
-@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {
-  html body #app#app #s-game .chip .cn.two { margin-top: 1px; }
-  html body #app#app #s-game .chip .cn.two b { font-size: 10.5px; line-height: 11px; letter-spacing: -.04em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 22px; }
-  html body #app#app #s-game .chip .cn.two.tiny b { font-size: 9px; line-height: 10.5px; letter-spacing: -.06em; }
-}
-@media (orientation: landscape) and (max-height: 560px) { html body #app#app #s-game .chip .cgen { bottom: 5px; } html body #app#app #s-game .chip .cn.two b { font-size: 11px; } }
+/* 긴 이름은 가로에서도 두 줄까지만 써서 그 아래 체력과 겹치지 않게 한다. */
+html body #app#app #s-game .chip .cn.two { margin-top: 1px; }
+html body #app#app #s-game .chip .cn.two b { font-size: 10.5px; line-height: 11px; letter-spacing: -.04em; white-space: normal; word-break: normal; text-wrap: balance; overflow-wrap: anywhere; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 22px; }
+html body #app#app #s-game .chip .cn.two.tiny b { font-size: 9px; line-height: 10.5px; letter-spacing: -.06em; }
+@media (orientation: landscape) and (max-height: 560px) { html body #app#app #s-game .chip .cgen { bottom: 5px; } }
 /* 지도 탭: 지역 칸의 땅 빛깔 띠 · 다 끝낸 깃발 · 시나리오 줄의 보스 얼굴과 꼬리표 · 「30판 가운데 n판」 */
 .mz { overflow: visible; padding-top: 15px; }
 .mz .mzth { position: absolute; left: 0; right: 0; top: 0; height: 11px; border-radius: 4px 4px 0 0; pointer-events: none; image-rendering: pixelated;
@@ -7510,8 +7509,6 @@ html body #app#app .hk .hkso { min-height: 30px; line-height: 30px; border-radiu
 /* 인물 줄: 가문 이름이 다 안 들어가면 잘라 쓰지 않고 문장만 남긴다 */
 html body #app#app .row.ppl.pgrid .pn .pl { flex-wrap: wrap; max-height: 18px; row-gap: 6px; }
 html body #app#app .row.ppl.pgrid .pl > span.phn { flex: 0 0 auto; overflow: visible; text-overflow: clip; }
-/* 네 글자 이름은 두 줄로 고르게 (「사공지 / 호」가 아니라 「사공 / 지호」) */
-html body #app#app #s-game .chip .cn.two b { text-wrap: balance; }
 /* 결과 창: 쉰 가주·가문원 칸을 넓혀 이름이 잘리지 않게 */
 html body #app#app .xbkl { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
 
@@ -8689,14 +8686,17 @@ html body #app#app #banner.arrival span {color:#f3f2e7;font-size:13px;clip-path:
   html.lux body #app#app #s-game #top #chips .chip.sel .cn b {color:#ffecb7}
   html.lux body #app#app #s-game #top #quest:not(.retreat) {background:linear-gradient(100deg,#282634,#171c27);box-shadow:inset 0 0 0 1px #8d7c60,0 2px 3px #090b1255}
 }
-@media (orientation:portrait) and (max-width:379px) {
-  /* 320 너비에서 세 사람의 이름, 나이와 레벨을 겹치지 않게 나눈다. */
+/* 작은 세로 화면과 가로 세 명 편성에서 초상 옆에 체력 막대의 폭을 확보한다. */
+@media (orientation:portrait) and (max-width:379px), (orientation:landscape) and (max-width:880px) {
   html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip {padding:0 2px;grid-template-columns:28px minmax(0,1fr);column-gap:2px}
   html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .por {width:28px;height:28px}
   html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .por canvas {width:24px!important;height:24px!important}
   html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip > em.lv {left:0;transform:none;padding:0 2px;gap:1px}
   html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .agc {right:2px;bottom:1px}
-  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .vet {left:21px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .vet {left:15px}
+  html body #app#app #s-game #top #chips:has(.chip:nth-child(3)) .chip .bars {margin-right:2px}
+}
+@media (orientation:portrait) and (max-width:379px) {
   html body #app#app #s-game #top #quest {grid-template-columns:16px minmax(0,1fr) auto;padding:0 4px 0 6px;gap:5px}
   html body #app#app #s-game #top #quest .qm {width:14px;height:14px;margin-left:0}
   html body #app#app #s-game #top #quest > span {font-size:12px}
@@ -10209,17 +10209,24 @@ html body #app#app#app .fc-line { color:#efe8de; margin-top:3px }
   html body #app#app #s-game #top #quest.has-watch {padding-inline:3px;clip-path:none;border-radius:6px}
   html body #app#app #s-game #top #quest.has-watch b {width:44px;padding-inline:0;text-align:center}
 }
+@media (orientation:landscape) and (max-width:880px) {
+  html body #app#app #s-game #top #chips {gap:4px;grid-template-columns:repeat(auto-fit,minmax(30%,1fr))}
+}
 @media (orientation:landscape) and (max-height:560px) and (max-width:700px) {
-  html body #app#app #s-game #top:has(#watchFace) .tbar {
+  html body #app#app #s-game #top #chips .chip .cn:not(.two) b {font-size:10.5px;letter-spacing:-.05em}
+  html body #app#app #s-game #top:not(:has(#watchFace)) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(134px,.84fr);
+  }
+  html body #app#app #s-game #top .tbar {
     display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
     grid-template-areas:"menu zn map" "menu coin map";gap:0 3px;
   }
-  html body #app#app #s-game #top:has(#watchFace) #bMenu {grid-area:menu}
-  html body #app#app #s-game #top:has(#watchFace) #bMap {grid-area:map}
-  html body #app#app #s-game #top:has(#watchFace) .zn {grid-area:zn}
-  html body #app#app #s-game #top:has(#watchFace) .zn small {display:none}
-  html body #app#app #s-game #top:has(#watchFace) .zn b {font-size:12px}
-  html body #app#app #s-game #top:has(#watchFace) .cur {grid-area:coin;padding:0 2px;gap:1px;min-width:0;overflow:hidden}
+  html body #app#app #s-game #top #bMenu {grid-area:menu}
+  html body #app#app #s-game #top #bMap {grid-area:map}
+  html body #app#app #s-game #top .zn {grid-area:zn}
+  html body #app#app #s-game #top .zn small {display:none}
+  html body #app#app #s-game #top .zn b {font-size:12px}
+  html body #app#app #s-game #top .cur {grid-area:coin;padding:0 2px;gap:1px;min-width:0;overflow:hidden}
 }
 html body #app#app #s-game #top #quest.has-watch > :not(b) { visibility:hidden }
 html body #app#app #s-game #top #watchFace {
@@ -10415,3 +10422,15 @@ html body #app#app#app .journey .sb .nc-pages .jr-pages button { background:#1b2
   html:not(.calm) :is(.nc-ask,.drama:not(.dr-still)) .nc-light {animation:drGlint 1.4s ease-in-out infinite alternate;}
 }
 html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc-ask > .sheet::after {display:none!important}
+
+/* 아홉 시 육 분. 이미 있는 입구와 제목, 다시 보기 안에서만 지난 일을 잇는다. */
+.gate-head.gbland:has(.trail-before) { row-gap:5px; padding-bottom:9px; }
+.trail-before { grid-column:1/-1; color:#f1ebde; font:500 13px/1.48 var(--f-11); word-break:keep-all; text-wrap:pretty; text-shadow:0 1px 3px #070b15; }
+.trail-before b { margin-right:4px; color:#ffcf87; white-space:nowrap; }
+.trail-ask { margin-top:9px; font:600 clamp(13px,3.65vw,16px)/1.48 var(--f-11); color:#fff2d8; word-break:keep-all; text-wrap:balance; text-shadow:0 1px 4px #050916,0 0 8px #080b15; }
+.drama .who[data-role]::after { content:attr(data-role); display:inline-block; margin-left:10px; font:500 13px/1.3 var(--f-11); color:#c8cde0; letter-spacing:0; }
+.trail-found, .trail-now { color:#d6dfef; font:500 14px/1.55 var(--f-11); word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty; }
+.trail-found { grid-column:1/-1; margin:2px 0 4px; }
+.trail-now { margin:4px 0 12px; padding:0 6px 0 12px; border-left:2px solid #6ac6bf; }
+.trail-now b { display:block; font-size:13px; color:#84ddd2; margin-bottom:3px; }
+@media (orientation:landscape) { .drama .dr-caption { right:53%; } }

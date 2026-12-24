@@ -151,7 +151,14 @@ module.exports = async (page, shot, L, env) => {
   const Q = await ev(() => { var s = DS.G.save, ch = s.chars[s.party[1]], b = DS.bearer(s, ch); return { ch: ch.id, m: b.id, g: b.g, n: b.n }; });
   const gpQ = 'm' + Q.m, seenQ = [], addQ = async (name, sel) => { const f = await fr(sel); A(f && f.gfr && f.g === Q.g, 'Q frame on 「' + name + '」: .gfr g' + (f ? f.g : '? ' + sel)); seenQ.push(Object.assign({ name: name }, f)); };
   await addQ('싸움 화면 칩', '#chips .chip .por[data-gp="' + gpQ + '"]');
-  A((await fr('#chips .chip .por[data-gp="' + gpH + '"]')).gfr, 'HUD chip of the 맹주 has a grade frame too');
+  A((await fr('#chips .chip .por[data-gp="' + gpH + '"]')).gfr, '맹주 등급 자료 유지');
+  // 5.43.2. 전투 초상만 병과색으로 표시한다. 유저가 구별해야 할 등급은 인물 창에서 읽는다.
+  A(await ev(()=>Array.from(document.querySelectorAll('#chips .chip .por')).every(el=>{
+    const p=getComputedStyle(el,'::after'),ring=getComputedStyle(el,'::before').boxShadow;
+    const t=document.createElement('span');el.appendChild(t);t.style.color='var(--hc)';
+    const flag=getComputedStyle(t).color;t.remove();
+    return p.content==='none' && p.display==='none' && ring.includes(flag);
+  })),'상단은 병과색이며 얼굴을 덮는 등급 칸 없음');
   await ev(() => DS.openMenu('party')); await L.sleep(500);
   await addQ('부대 탭 가주 카드', '.ov .hk9 .hkf[data-gp="' + gpQ + '"]');
   await ev((id) => document.querySelector('.ov .hk9 .hk[data-ch="' + id + '"]').click(), Q.ch); await L.sleep(500);
@@ -327,7 +334,8 @@ module.exports = async (page, shot, L, env) => {
   A(seenP.length >= 12 && seenP.every(x => x.g === PG), 'P carries the same grade frame class (g' + PG + ') on ' + seenP.length + ' surfaces: ' + names.join(' · '));
   A(seenP.every(x => x.col === liveCol), 'and the same border colour everywhere — alive or dead (' + liveCol + ')');
   A(seenP.filter(x => x.dead).length >= 4 && alive.every(x => !x.dead), 'dead surfaces only grey the portrait (.dead on ' + seenP.filter(x => x.dead).map(x => x.name).join(' · ') + ')');
-  A(seenQ.length >= 7 && seenQ.every(x => x.g === Q.g) && seenQ.every(x => x.col === seenQ[1].col), '가주 Q: same frame (g' + Q.g + ', ' + seenQ[1].col + ') on ' + seenQ.length + ' surfaces: ' + seenQ.map(x => x.name).join(' · '));
+  const cardsQ=seenQ.filter(x=>x.name!=='싸움 화면 칩');
+  A(seenQ.length >= 7 && seenQ.every(x=>x.g===Q.g) && cardsQ.length>=6 && cardsQ.every(x=>x.col===cardsQ[0].col), '가주 Q의 전투 밖 등급색 유지 '+cardsQ.map(x=>x.name).join(' · '));
   c = await ev(() => { var cs = getComputedStyle(document.documentElement), out = []; for (var g = 1; g <= 5; g++) out.push(cs.getPropertyValue('--g' + g).trim().toLowerCase() === DS.GRADES[g].col.toLowerCase()); return { ok: out.every(Boolean), names: DS.GRADES.slice(1).map(function (G0) { return G0.name + ' ' + G0.col; }).join(', '), uniq: new Set(DS.GRADES.slice(1).map(function (G0) { return G0.col; })).size }; });
   A(c.ok && c.uniq === 4, '2.22.0: 희귀(3) is gone and reads as 영웅, so four colours. one source of truth: CSS --g1…--g5 come from DS.GRADES (' + c.names + ')');
   // 눈금(색맹 배려): 테 안의 눈금 너비가 등급마다 다르다

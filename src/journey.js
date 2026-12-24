@@ -276,7 +276,8 @@ function nightShelf(s) {
 DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
-  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '여섯 분의 끝'];
+  var recap = DS.storySoFar(s);
+  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '6분의 끝'];
   rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
     var start = i * 10 + 1;
@@ -289,13 +290,15 @@ DS.storybook = function () {
       return '<div class="jr-chapter">' + portrait(sc) + '<div><b>' + sc.id + '. ' + esc(sc.name) + '</b>' +
         '<small>' + esc(DS.DRAMA_TITLES[sc.id-1]) + '</small>' + (choice ? '<small>내 선택 · ' + esc(choice.tag) + '</small>' : '') + '</div>' +
         '<button data-read="' + sc.id + '" aria-label="' + sc.id + '번 전투 전">전투 전</button>' +
-        '<button data-recall="' + sc.id + '" aria-label="' + sc.id + '번 전투 후">전투 후</button></div>';
+        '<button data-recall="' + sc.id + '" aria-label="' + sc.id + '번 전투 후">전투 후</button>' +
+        '<div class="trail-found">' + esc(DS.storyTrail(s,sc.id).found) + '</div></div>';
     }).join('');
   }
   if (s.cleared[30]) rows += '<button class="jr-end" data-endstory>엔딩 다시 보기 ›</button>';
   var record = DS.ferryRecord && DS.ferryRecord(s);
   var o = U.overlay('<header class="sh"><h3>이야기 다시 보기</h3><b>' + done.length + ' / ' + DS.SCENARIOS.length + '편</b></header>' +
-    '<div class="jr-acts">' + tabs + '</div><div class="sb"><p>지금의 동료와 이번 선택으로 읽어요.</p>' + rows +
+    '<div class="jr-acts">' + tabs + '</div><div class="sb">' +
+    (recap ? '<section class="trail-now"><b>지금까지의 이야기</b>' + esc(recap) + '</section>' : '<p>지금의 동료와 이번 선택으로 읽어요.</p>') + rows +
     (record ? '<p>' + esc(record) + '</p>' : '') + '</div>' +
     '<div class="sfoot"><button class="btn" data-close>돌아가기</button></div>', 'journey jr-book');
   o.addEventListener('click', function (e) {
