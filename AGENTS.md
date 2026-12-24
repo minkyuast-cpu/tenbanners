@@ -64,6 +64,7 @@
 | `src/reel.js`, `src/reelgif.js` | 전장의 필름. 시나리오 마지막 60초를 메모리에만 기록한다. 결과 창과 지도에서 다시 보고 GIF로 내보낸다. `node tools/h_reel.js`는 본편 30판을 필름을 켜고 끈 채 한 번씩 싸워 사건 순서와 결과를 비교한다 |
 | `src/journey.js` | 본편을 이긴 가장 짧은 시간 기록(`DS.journeyFix`, `DS.journeyWin`), 지도의 「이야기 다시 보기」(`DS.storybook`)와 「도전 찾기」(`DS.journeyOpen`) |
 | `src/wi_refresh_art.js`, `src/wi_parody_fx.js` | 5.18.0 에 새 얼굴로 바뀐 위인 28명의 머리와 옷 그림, 손님 영웅 30명(wi_parody · wi_parody2)의 전용 필살기 연출 |
+| 내가 저쪽을 맡을게 | 5.54.1. `src/tactic.js`의 `DS.tacTarget`은 `engine.js`에서 자동 기본 공격을 할 때만 이미 닿는 적을 비교한다. 표식은 그 싸움에만 남는다. `view.js`의 tacShot, `supper.js`의 식탁 답장과 `tools/h_roots.js`, `tools/t_roots.js` 참조. |
 | 2단 고유기 | 5.54.0. `src/second_data.js`는 위인 290명의 조건·대상·효과, `src/second.js`는 실제 발동과 설명. 개인 단과 wiSt를 읽고 전투 중에만 기억한다. `tools/h_second.js`와 `tools/t_second.js`로 확인한다. |
 | `src/wi_stats.js` | 위인마다 다른 능력치(`DS.WI_STAT`, 곱하는 곳은 `DS.wiStatApply` 하나). 한 사람의 곱은 1.00, 병과 평균도 1.00 이라 난이도는 그대로다. 표에 없는 위인은 병과 기본. 「특색」 한 줄의 글도 여기서 만든다 |
 | `src/wi_doom_fx.js` | 둠스데이 영웅 30명의 전용 필살기 연출 |

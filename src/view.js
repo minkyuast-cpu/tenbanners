@@ -791,6 +791,15 @@ V.handle1 = function (e, sim) {
       case 'say': if (on) self.float(ux, uy, e.text, u.side === 'ally' ? '#fff3c4' : '#ffb0bc', { dy: -8, life: 1.1 }); break;
       case 'aura': if (v && on && (e.r || 2) < 2) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.4, c: '#9ef08a', r: 14 }); break; }      // 곁 1칸: 작은 고리만 (연환권마다 소리를 내지 않는다)
         if (v && on) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.55, c: '#9ef08a', r: (e.r || 2) * 15 }); self.rings.push({ x: v.x, y: v.y, t: -0.12, dur: 0.5, c: '#fff6d0', r: (e.r || 2) * 10 }); self.burst(v.x, v.y, ['#9ef08a', '#fff6d0'], 6, { up: 22, grav: -20, spd: 12, life: 0.7, spread: 20 }); self.sfx('heal'); } break;      // 2.2.5 기공: 둘레가 낫는다
+      case 'tacShot':
+        if (!v || !on || !DS.TAC_AIM[e.key]) break;
+        var call=DS.TAC_AIM[e.key], dest=self.vu[e.tid], mate=self.vu[e.mate];
+        var tx=dest ? dest.x : e.x, ty=dest ? dest.y : e.y;
+        self.float(ux,uy,call[2],call[3],{dy:-12,life:1.15,call:true});
+        self.rings.push({x:tx,y:ty,t:0,dur:.58,c:call[3],r:11,inv:true});
+        if (mate && mate!==v) self.rings.push({x:mate.x,y:mate.y,t:0,dur:.46,c:call[3],r:8});
+        if (!self.lite && !calmFx()) self.lines.push({x0:v.x*16+8,y0:v.y*16+7,x1:tx*16+8,y1:ty*16+7,c:call[3],life:.32,t:0,w:1});
+        break;
       case 'second':
         if (!v || !on || !DS.SECOND[e.wi]) break;
         var gift=DS.SECOND[e.wi], tint=e.help?'#8ff3d0':'#ffd48a';

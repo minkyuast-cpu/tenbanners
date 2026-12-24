@@ -633,6 +633,7 @@ P.hurt = function (v, dmg, src, o) {
     if (dmg <= 0) { if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
   }
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
+  if (this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
     if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
     if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
@@ -1367,9 +1368,10 @@ P.aiCamp = function (u) {
 
 // ───────── 공통 행동 ─────────
 P.atkCost = function (u) { return TK.attack * this.q(u) * (u.fx && u.fx.atkTick ? Math.max(0.6, u.fx.atkTick) : 1); };
-P.attack = function (u, v) {
+P.attack = function (u, v, choices) {
   var c = this.atkCost(u);
   if (u.gauge < c) { this.wait(u); return true; }
+  if (choices && this.tacAim) v = DS.tacTarget(this,u,v,choices);
   if (u.evadeAim) delete u.evadeAim;
   var landed = false, startHp = v.hp;
   if (u.order && u.order.vow && this.mode==='zone') DS.vowSwing(this,u,v);
@@ -1907,7 +1909,7 @@ P.aiSkill = function (u, foes, dry) {
 // 멍하니 서 있지는 않는다: 마지막 행동에서 cmdHold 초(기본 6, DS.BAL.cmdHold)가 지나면 평타. 기술을 쓰고 나면 다시 평타 한 번. 끄면(기본값은 meta.js 의 DS.BAL) 지금과 똑같다.
 P.cmdHold = 6;
 P.bestGrace = 2;      // cmdBest: 기다린 지 cmdHold 초가 넘었어도, 고른 기술이 이 초 안에 차면 마저 기다린다 (틱 80 인 별똥별은 0 에서 7초 남짓 — 6초에 평타로 끊으면 다시 5초를 모아야 한다)
-P.cmdFire = function (u, v, foes) {
+P.cmdFire = function (u, v, foes, choices) {
   var late = this.t - (u.actT || 0) > (DS.BAL.cmdHold || this.cmdHold);
   if (u.owe && u.gauge < 100 && (!late || (DS.BAL.cmdBest && u.role === 'cmd'))) {
     var need = this.aiSkill(u, foes, true);
@@ -1915,7 +1917,7 @@ P.cmdFire = function (u, v, foes) {
   }
   u.saving = false;
   if (u.gauge >= this.atkCost(u)) { u.owe = true; u.actT = this.t; }
-  return this.attack(u, v);
+  return this.attack(u, v, choices || foes);
 };
 // ───────── 2.2.3 기술 예약 ─────────
 // 화면에서 지금 못 쓰는 기술을 누르면 그 사람에게 예약된다 (u.rsv = 기술 · 필살기는 u.rsvU). 쓸 수 있게 되면(마나 · 재사용 · 틱 · 대상) 무엇보다 먼저 쓴다.
@@ -2081,7 +2083,7 @@ P.aiCmd = function (u) {
   }
   if (this.duet && this.duet.open) v = DS.duetTarget(this, u, v);
   if (v) {
-    this.engage(u, v, 1, this.reach(u), cc ? function () { return this.cmdFire(u, v, foes); } : function () { return this.attack(u, v); }, zseek ? 80 : 0);
+    this.engage(u, v, 1, this.reach(u), cc ? function () { return this.cmdFire(u, v, foes); } : function () { return this.attack(u, v, foes); }, zseek ? 80 : 0);
     if (zseek && u.stuck >= 4) { v.skipT = this.t + 8; u.stuck = 0; }      // 선두도 닿지 못하는 적은 한동안 제쳐 둔다 (서로 못 닿은 채 서 있던 문제)
   }
   else this.wait(u, 0.2);
@@ -2265,11 +2267,12 @@ P.aiMerc = function (u) {
     if (MA && this.taunt(u, foes)) return;
     if (u.heal) {      // 치유를 맡은 용병(시스터)은 싸움 한복판으로 걸어 들어가지 않는다: 닿는 적만 때린다
       var r1 = this.reach(u), nr = foes.filter(function (f) { var d = dist(u, f); return d >= 1 && d <= r1; });
-      if (nr.length) { this.attack(u, this.pickTarget(u, nr)); return; }
+      if (nr.length) { this.attack(u, this.pickTarget(u, nr), nr); return; }
     } else {
-      var v = this.pickTarget(u, side ? foes.filter(function (f) { return dist(own, f) <= 3; }) : foes, own, side ? 3 : 6);
+      var choices = side ? foes.filter(function (f) { return dist(own, f) <= 3; }) : foes;
+      var v = this.pickTarget(u, choices, own, side ? 3 : 6);
       if (v && MA && this.kite(u, foes, own)) return;
-      if (v) { this.engage(u, v, 1, this.reach(u), MA && u.skills.length ? function () { return this.cmdFire(u, v, foes); } : function () { return this.attack(u, v); }); return; }
+      if (v) { this.engage(u, v, 1, this.reach(u), MA && u.skills.length ? function () { return this.cmdFire(u, v, foes, choices); } : function () { return this.attack(u, v, choices); }); return; }
     }
   }
   if (dist(u, own) > 2) { if (this.goNear(u, own.x, own.y, 2, 40) !== 'here') return; }
