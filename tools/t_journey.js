@@ -31,7 +31,7 @@ module.exports = async function (page, shot, L) {
     };
     const b=branch('b'),a=branch('a');
     const qa=/길 알려 주는/.test(a)&&/장부에도 읽힐 만큼/.test(a)&&/발판/.test(a)&&!/지게 안에 저거랑/.test(a);
-    const qb=/지게 안에 저거랑/.test(b)&&/저 흥얼대는 양반/.test(b)&&/당번들이 문을 열었다/.test(b)&&!/길 알려 주는/.test(b);
+    const qb=/지게 안에 저거랑/.test(b)&&/저 흥얼대는 양반/.test(b)&&/창에 붙은 번호표|열두 창의 대답/.test(b)&&!/길 알려 주는/.test(b);
     window.resources=()=>JSON.stringify([s.chs,s.cleared,s.tickets,s.gold,s.bestTenths]);
     window.preRead=window.resources();
     return {fresh,clean,ignored,slower,faster,saved,lost,qa,qb};
