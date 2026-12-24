@@ -127,7 +127,9 @@ DS.chOpen = function (n, sc, cb) {
     if (!got) { if (cb) cb(); return; }
     var l = DS.chAfter(n, k, got, sv); try { l = DS.storyFit ? DS.storyFit(l, sv) : l; } catch (x) {}
     if (G.quiet && !DS.chUi) { U.toast(String(DS.CHOICE_TXT.got).replace('{r}', got.txt), 2400); if (cb) cb(); return; }
-    U.story(l, cb, T.who, { night:DS.nightShot(sv, n, k) });
+    // 본편에서 줄마다 다른 소품을 준비한 경우에는 다시 보기와 같은 그림을 쓴다.
+    var ownArt = !egc && l.some(function(line){return line && line.parcel;});
+    U.story(l, cb, T.who, ownArt ? {} : { night:DS.nightShot(sv, n, k) });
   }
   if (G.quiet && !DS.chUi) { after('a'); return null; }
   var old = egc ? DS.chOld(sv, n) : '', night = DS.nightAsk(n,old);

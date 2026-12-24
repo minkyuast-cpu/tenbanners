@@ -273,7 +273,13 @@ function meFit(l, K, hn, out) {
   }
   if (talk) {
     var t = l.t; if (CALLS.test(t)) t = typeof l.heir === 'string' && l.heir && !CALLS.test(l.heir) ? l.heir : '';
-    if (t) out.push(heroVoice(t, hn)); return true;
+    // 같은 장면을 맹주나 선대가 대신 말해도 소품은 원래 자리에 남긴다.
+    if (t) {
+      var spoken = heroVoice(t, hn);
+      if (l.parcel) spoken.parcel = l.parcel;
+      out.push(spoken);
+    }
+    return true;
   }
   if (mine || twoOf(l.t, K)) {
     var t2 = l.t; if (twoOf(t2, K) || (mine && /\{hero\}/.test(t2))) t2 = typeof l.heir === 'string' && l.heir && !twoOf(l.heir, K) ? l.heir : '';
@@ -341,7 +347,9 @@ DS.storyFit = function (lines, sv) {
     if (!l || typeof l !== 'object' || typeof l.t !== 'string') { out.push(l); return; }
     if (l.c && DS.CAST_NAME[l.c] && l.gone === undefined && l.no === undefined && DS.castAnc(sv, l.c)) {      // 2.4.0: 선대의 훈수로
       if (l.a === '') return;
-      var an = Object.create(LINE); an.w = DS.ancName(l.c); an.c = l.c; an.t = subHero(l.a != null ? l.a : l.t, hn); an.anc = 1; out.push(an); return;
+      var an = Object.create(LINE); an.w = DS.ancName(l.c); an.c = l.c; an.t = subHero(l.a != null ? l.a : l.t, hn); an.anc = 1;
+      if (l.parcel) an.parcel = l.parcel;
+      out.push(an); return;
     }
     if (K && meFit(l, K, hn, out)) return;
     var gone = keysOf(l).filter(function (k) { return DS.castAbsent(sv, k); });

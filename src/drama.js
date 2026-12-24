@@ -273,6 +273,10 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(w==='그릇집 주인')return '대전역 종의 추를 맡은 상인';
+  if(w==='주방장')return '중앙시장 칼국숫집';
+  if(w==='막내 대공')return '으능정이 열두 형제의 막내';
+  if(w==='이번 달 당번')return '으능정이 하늘길';
   if(w==='보리')return '성심기사단 기수';
   if(w==='금실')return '성심기사단장 · 보리 엄마';
   if(w.indexOf('오르벨')!==-1)return '탑을 받친 보리 아빠';

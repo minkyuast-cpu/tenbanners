@@ -28,14 +28,14 @@ for(const a of ['a','b','']) for(const b of ['a','b','']) for(const k of ['a','b
   A.match(text(D.scn(24).intro),/대전역에서 세 번째 종/);
   A.match(text(after(30)),/가짜 종.*뒷칸이 사라졌다/);
   A.equal(props(D.scn(15).intro)[0],'lock');
-  A.deepEqual(props(D.scn(22).intro).slice(0,3),['ticket','reverse','reverse']);
+  A.deepEqual(props(D.scn(22).intro).slice(5,8),['ticket','reverse','reverse']);
   const solo=k==='a';
   A.equal(text(after(25)).includes('누나, 뒷칸 끈 풀게.'),!!k);
   A.deepEqual(props(after(25)),k?(solo?['frost','frost']:['windows','windows']):['reverse']);
   A.deepEqual(props(after(29)),k?[solo?'rub':'panes','torn','torn']:['reverse','torn','torn']);
   A.equal(props(D.scn(32).intro)[0],'lock');
   A.deepEqual(props(after(18)),['vigil','vigil','vigil']);
-  A.deepEqual(props(D.scn(24).intro),['welcome','welcome','welcome']);
+  A.deepEqual(props(D.scn(24).intro).filter(x=>!x.startsWith('market')),['welcome','welcome','welcome']);
   A.ok(props(D.LORE.ending).includes('breakfast'));
   A.deepEqual(props(after(32)),['welcome',k?(solo?'palm':'lastLight'):'ticket','tiedPair','freed']);
   A.equal(after(32).filter(l=>l.rollCall).length,1);

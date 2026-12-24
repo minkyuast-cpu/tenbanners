@@ -11250,3 +11250,30 @@ html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradien
   .brcols h4 { margin-top:8px }
   .brhelp { margin-top:8px }
 }
+
+/* 중앙시장. 두 번 치면 맞은편에서도 두 번 답한다. */
+@keyframes mkKnock{0%,42%,100%{opacity:.25}18%,65%{opacity:1}}
+@keyframes mkRise{from{transform:translateY(28px);opacity:.4}to{transform:translateY(0);opacity:1}}
+@keyframes mkSteam{from{transform:translateY(18px);opacity:.5}to{transform:translateY(-10px);opacity:1}}
+@keyframes mkTrain{from{transform:translateX(184px)}to{transform:translateX(0)}}
+@keyframes mkFall{from{transform:translateY(-85px)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.calm) .drama:not(.dr-still) .mk-knock{animation:mkKnock .68s linear}
+  html:not(.calm) .drama:not(.dr-still) .mk-reply{animation:mkKnock .68s .74s backwards}
+  html:not(.calm) .drama:not(.dr-still) .mk-rise{animation:mkRise .56s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .mk-steam{animation:mkSteam 1.4s ease-in-out alternate 2}
+  html:not(.calm) .drama:not(.dr-still) .mk-flame{animation:mkKnock 1.6s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .mk-train{animation:mkTrain .78s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .mk-shut{animation:mkFall .42s ease-in}
+}
+
+/* 화면이 낮아도 으능정이 간판과 회차 질문을 겹치지 않게 둔다. */
+@media (max-height:745px) {
+  .dr-view[data-cut^="bakery/market"] {
+    translate:0 clamp(0px,calc(157px - 20vh),82px);
+    mask-image:linear-gradient(transparent,#000 12%);
+  }
+}
+@media (orientation:landscape) and (max-height:470px) {
+  .dr-view[data-cut^="bakery/market"] ~ .dr-caption .trail-ask {font-size:14px;line-height:1.35;margin-top:5px}
+}

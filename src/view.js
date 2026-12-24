@@ -1348,7 +1348,59 @@ function bracket(g, x, y, w, h, c, n) {
   g.fillRect(x, y + h - 1, n, 1); g.fillRect(x, y + h - n, 1, n); g.fillRect(x + w - n, y + h - 1, n, 1); g.fillRect(x + w - 1, y + h - n, 1, n);
 }
 // 2.6: 마을 사람은 두 자리(d.x · d.ax) 사이를 6~10초마다 오간다 (걷는 0.7초 동안 두 박자로 통통) · 서 있을 때는 두 장짜리 숨쉬기
+// 중앙시장. 지나온 초소의 마지막 적이 쓰러지면 가게에서 두 번 답하고 문을 연다.
+// 기존 소품 자리만 쓴다. 전투 판정과 별도로 화면에서만 시간을 재고, 즉시 보기에서는 열린 모습으로 그린다.
+DS.marketFronts = function (b, sv) {
+  var pack=DS.chPick(sv,3)==='b';
+  b.decor.forEach(function(d){
+    var i=-1;
+    for(var j=0;j<b.posts.length && b.posts[j][1]>d.y;j++)i=j;
+    if(i>=0 && b.units.some(function(u){return u.grp==='g'+i;})){
+      d.shopGuard='g'+i;
+      d.pack=pack;
+    }
+  });
+};
+V.drawStall = function (g,d) {
+  if(d.openAt==null && !this.sim.units.some(function(u){return !u.dead && u.grp===d.shopGuard;}))d.openAt=this.time;
+  var open=d.openAt!=null, elapsed=open?(this.calmN?2:this.time-d.openAt):0;
+  var up=Math.min(1,Math.max(0,(elapsed-.21)*2.7)), ink='#241d35', hot='#ffd886';
+  function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
+  g.save();
+  g.translate(16*d.x+8,16*d.y+15);
+  box(-9,-1,18,2,'#18132e66');
+  box(-8,-15,16,15,ink);
+  box(-7,-13,14,12,'#935044');
+  box(-6,-12,12,11,open?'#ffc866':'#313042');
+  if(open){
+    box(-5,-10,10,7,'#ffe7a5');
+    box(-3,-3,6,2,'#315565');box(-2,-8,4,5,ink);box(-1.5,-7,3,3,'#ffc191');
+    box(-1,-6,.5,.75,ink);box(1,-6,.5,.75,ink);
+    box(2,-5,1.5,2,'#315565');box(3,-6,1.5,2,'#ffc191');
+  }
+  var closed=Math.ceil(10*(1-up));
+  box(-6,-11,12,closed,'#57435a');
+  for(var j=0;j<closed;j+=2)box(-6,-11+j,12,.6,'#9990a0');
+  if(!open){box(-2,-8,4,4,'#a63439');box(-1,-7,2,2,'#ff9e71');}
+  if(d.pack) {
+    box(-6,-8,1,7,'#d99756');box(-8,-7,1,7,'#d99756');box(-8,-5,3,1,'#fdca79');box(-9,-9,5,1,'#fdca79');
+  }else{
+    box(-8,-11,3,5,ink);box(-7.5,-10,2,3,open?hot:'#bc5048');
+  }
+  box(-9,-16,18,5,ink);
+  for(j=0;j<7;j++){
+    box(-8.75+2.5*j,-15.5,2.5,4,j%2?'#ffc370':'#c14f36');
+    box(-8.5+2.5*j,-12,2,1.5,j%2?'#ffe3ad':'#ed7840');
+  }
+  if(open && elapsed<.76)for(j=0;j<2;j++){
+    var t=(elapsed-.22*j)*2;
+    if(t<0||t>=1)continue;
+    g.save();g.globalAlpha*=1-t;g.beginPath();g.arc(0,-6,9+t*6,3.52,5.9);g.strokeStyle=hot;g.lineWidth=1;g.stroke();g.restore();
+  }
+  g.restore();
+};
 V.drawDecor = function (g, d) {
+  if(d.shopGuard)return this.drawStall(g,d);
   var x = d.x, flip = d.flip, hop = 0, t = this.time;
   if (d.ax != null && !this.calmN) {
     var P = 6 + ((d.x * 7 + d.y * 13) % 5), ph = t + d.x * 1.7 + d.y, cyc = Math.floor(ph / P), f = cyc > 0 ? (ph - cyc * P) / 0.7 : 1, at = cyc % 2 ? d.ax : d.x, from = cyc % 2 ? d.x : d.ax;
