@@ -101,8 +101,8 @@ module.exports = async function (page, shot, L) {
   A(/숙적/.test(row) && /떠도는 숙적 1/.test(row), 'the monster codex has a 숙적 row (' + row + ')');
   await shot('dex_row');
   await page.click('#app .ov [data-nmopen]'); await sleep(600);
-  const ls = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), cards: o.querySelectorAll('.nmc').length, spr: !!o.querySelector('.nmc .nmi canvas, .nmc .nmi img, .nmc .nmi .spr'), sw: [].every.call(o.querySelectorAll('.nmc, .nmc *, .nmhd, .nmp li'), function (e) { var r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 0.5; }) }; });
-  A(ls.cards === 1 && ls.t.indexOf(c.live[0].nm) >= 0 && /가주 잡이/.test(ls.t) && ls.t.indexOf(c.live[0].v[0].split(':')[0]) >= 0 && /마지막으로 본 곳/.test(ls.t) && /돌마루/.test(ls.t) && /특징/.test(ls.t) && ls.spr && ls.sw, 'the 숙적 list shows the name, who it struck down, where it was last seen and its trait ' + JSON.stringify(ls).slice(0, 400));
+  const ls = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { zone: DS.ZONES.stone.name, t: o.innerText.replace(/\s+/g, ' '), cards: o.querySelectorAll('.nmc').length, spr: !!o.querySelector('.nmc .nmi canvas, .nmc .nmi img, .nmc .nmi .spr'), sw: [].every.call(o.querySelectorAll('.nmc, .nmc *, .nmhd, .nmp li'), function (e) { var r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 0.5; }) }; });
+  A(ls.cards === 1 && ls.t.indexOf(c.live[0].nm) >= 0 && /가주 잡이/.test(ls.t) && ls.t.indexOf(c.live[0].v[0].split(':')[0]) >= 0 && /마지막으로 본 곳/.test(ls.t) && ls.t.indexOf(ls.zone) >= 0 && /특징/.test(ls.t) && ls.spr && ls.sw, 'the 숙적 list shows the name, who it struck down, where it was last seen and its trait ' + JSON.stringify(ls).slice(0, 400));
   await shot('list_live'); A(await noScroll(), 'list: no horizontal scroll');
   await ev(() => DS.ui.closeAll());
   const optRow = await ev(() => /숙적/.test(DS.fieldOptRow ? DS.fieldOptRow({}) : ''));

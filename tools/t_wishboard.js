@@ -24,7 +24,8 @@ module.exports = async function (page, shot, L) {
   await tap(work+'[data-wkcompare]');
   A(!await page.locator(work+'[data-wkstar]:visible').count(), '비교할 때는 찜을 건드리지 않는다');
   await tap(work+'[data-wkcompare]');
-  for (const id of ['dalma','seongdol','bitna']) await tap(work+'[data-wkstar='+id+']');
+  // 찜이 실제로 들어온 뒤에 다음 것을 누른다 (기계가 바쁘면 370ms 안에 화면이 다시 그려지지 않아 다음 누름이 헛돈다)
+  for (const id of ['dalma','seongdol','bitna']) { await tap(work+'[data-wkstar='+id+']'); for (let i = 0; i < 15 && (await wishes()).split(',').indexOf(id) < 0; i++) await L.sleep(200); }
   const first = 'dalma,seongdol,bitna';
   A(await wishes() === first && await fits(work+'button'), '작품에서 셋을 바로 찜한다');
   await shot('roster');

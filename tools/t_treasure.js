@@ -41,7 +41,8 @@ module.exports = async (page, shot) => {
   d = await ev(() => { const m = window.__m; const r = { aggro: !!m.aggro, calm: m.calmT }; m.hp = 1; DS.G.sim.hunt = true; return r; });
   A(d.aggro && !(d.calm > 0), 'an attack order (what a tap on it gives) wakes it and it fights like any enemy from then on');
   for (let i = 0; i < 40; i++) { await sleep(250); if (await ev(() => window.__m.dead)) break; }
-  await sleep(700);
+  for (let i = 0; i < 24; i++) { await sleep(250); if (await ev((g0) => DS.G.save.gold > g0, c.g0)) break; }      // 값은 쓰러진 뒤 화면이 그 일을 읽을 때 들어온다 (기계가 바쁘면 늦다)
+  await sleep(300);
   d = await ev(() => ({ dead: !!window.__m.dead, g1: DS.G.save.gold, over: !!DS.G.ending }));
   A(d.dead && d.g1 - c.g0 >= c.gold && !d.over, 'killing it pays at least its gold (' + c.g0 + ' → ' + d.g1 + ') and the fight goes on');
   await shot('treasure');
