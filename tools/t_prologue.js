@@ -47,7 +47,10 @@ module.exports = async (page, shot) => {
   const knob = async () => { const on = await boxes(), out = {}; for (let i = 0; i < 2; i++) { await ev(() => { DS.PROLOGUE.woundArt = false; DS.prologueRedraw(); }); const off = await boxes(); await ev(() => { DS.PROLOGUE.woundArt = true; DS.prologueRedraw(); }); for (const k in on) { const m = mad(on[k], off[k]); out[k] = out[k] == null ? m : Math.min(out[k], m); } } return out; };
   const T = await ev(() => DS.PROLOGUE_TEXT), MSG = await ev(() => DS.ALLY_MSG), NM = '찡규민', TAG = '[찡규민]';
   let c, f;
+  // 긴 시험이라 세 묶음으로도 돌릴 수 있다 (서로 기대지 않는다): PROL_PART=a (처음부터 끝까지 한 번 · 하던 판) · b (건너뛰기 · 짧게 · 끔 · 오류 · 지킴이) · c (움직임 줄이기 · 좁은 화면). 비워 두면 모두
+  const PART = process.env.PROL_PART || 'abc';
 
+  if (PART.indexOf('a') >= 0) {
   // ⓪ 이름표와 조사: 받침이 있는 이름 · 없는 이름 · 영어 · 이름 없음
   c = await ev(() => { const h = n => DS.prologueHero(n).text('{N} {N은} {N이} {N을} {N과}'); return { a: h('찡규민'), b: h('미르'), e: h('Mir'), n: h(''), bad: h('김 철수'), html: DS.prologueHero('찡규민').html('{N은} 나오지 않았다') }; });
   A(c.a === '[찡규민] [찡규민]은 [찡규민]이 [찡규민]을 [찡규민]과' && c.b === '[미르] [미르]는 [미르]가 [미르]를 [미르]와', 'particles follow the name: ' + c.a + ' / ' + c.b);
@@ -115,17 +118,27 @@ module.exports = async (page, shot) => {
   A(T.rally[5] === '깃발을 들어라!' && c.roar.length >= 2 && c.roar[0] === T.roar && f.buzz === 1 && c.vib === 1, 'on the last line the whole line answers: 「' + c.roar.join(' ') + '」 (and one buzz)');
   A(!/아이|김철수|빚|장부/.test(T.rally.join('')) && T.rally.every(t => t.length <= 34), 'the speech talks about tonight only (the children come up later, before the king), in short lines');
   await shot('rally_roar');
-  // ②-3 「막아라!」: 문이 울리고 어스름이 몰려온다 → 큰 띠 → 싸움
-  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.enemy >= 15; }, null, 8000, 'the gate opens');
-  f = await info();
-  A(!f.rally && f.arc.join(',') === 'rally,start' && f.enemy >= 15 && !f.go, 'then the dusk comes out of the gate (' + f.enemy + ' at once) and the engine starts');
-  await until((t) => DS.prologueInfo().cap === t, T.come, 4000, 'the gate caption');
+  // ②-3 문 안에 눈이 켜지고, 안에서 외치고(검은 말주머니), 어스름이 점점 많이 걸어 나와 앞마당을 메운다 → 「막아라!」 → 싸움
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.fx.eyes > 0.5; }, null, 8000, 'the eyes in the gate');
+  f = await info(); A(f.enemy === 0 && f.arc.join(',') === 'rally,start' && f.cap === '', 'then eyes light up inside the gate (' + f.fx.eyes + '); nothing has come out yet');
+  await until((t) => DS.prologueInfo().bubs.indexOf(t) >= 0, T.dusk[0], 6000, 'the first shout');
+  await sleep(500); f = await info();
+  A(T.dusk[0] === '더러운 닌겐들…' && f.bubNow >= 1 && f.enemy === 0 && f.caps[f.caps.length - 1] === T.duskName + ': ' + T.dusk[0], 'something shouts from inside the gate, in a dark speech bubble: 「' + T.dusk[0] + '」');
+  await shot('dusk');
+  await until((t) => DS.prologueInfo().bubs.indexOf(t) >= 0, T.dusk[1], 6000, 'the second shout');
+  A(true, 'and louder: 「' + T.dusk[1] + '」');
+  const grow = [];
+  await until(() => DS.prologueInfo().horde > 0, null, 8000, 'the first of the dusk');
+  for (let i = 0; i < 6; i++) { f = await info(); grow.push(f.horde); if (i === 2) await shot('pour'); await sleep(950); }
+  A(grow[0] <= 6 && grow[5] >= 50 && grow.every((n, i) => !i || n >= grow[i - 1]) && grow[2] < grow[5] * 0.7, 'the dusk walks out little by little and fills the yard: ' + grow.join(' → '));
+  f = await info(); A(f.simT === 0 && f.ults === 0 && f.anc === 10, 'the line waits while it grows (the engine is still, no one strikes yet)');
+  A(f.caps.indexOf(T.come) > 0, 'the gate caption: 「' + T.come + '」');
   await until(() => DS.prologueInfo().go, null, 6000, 'the battle-start band');
   await sleep(380);
   f = await info(); const gb = await box('.prol-go b'), gband = await box('.prol-go');
   c = await ev(() => ({ text: document.querySelector('.prol-go b').textContent, bgm: DS.Audio.now(), flash: document.querySelector('.prol-flash').classList.contains('on'), quake: document.querySelector('.prol-cv').classList.contains('quake'), vib: window.__vib.length }));
   A(c.text === T.go && c.text === '막아라!' && gb && gb.in && gb.h >= 60 && gband.w >= 389 && f.caps[f.caps.length - 1] === TAG + ': ' + T.go && f.cap === '', 'the battle opens with a band across the screen: 「' + c.text + '」 (' + Math.round(gb.w) + '×' + Math.round(gb.h) + ', no caption over it)');
-  A(c.bgm === 'boss' && c.flash && c.quake && c.vib === 2 && f.arc.join(',') === 'rally,start,go,hold' && f.slowN === 0, 'with a flash, a shake, a buzz and the battle tune (' + c.bgm + '); no slow motion is spent on it');
+  A(c.bgm === 'boss' && c.flash && c.quake && c.vib === 4 && f.arc.join(',') === 'rally,start,go,hold' && f.slowN === 0, 'with a flash, a shake, a buzz and the battle tune (' + c.bgm + '); no slow motion is spent on it');
   await shot('go');
   await until(() => !DS.prologueInfo().go, null, 4000, 'the band goes away');
   await until((y) => DS.prologueInfo().kimY === y, await ev(() => DS.PROLOGUE.lineY - DS.PROLOGUE.top + 1), 6000, 'the lord walks back');
@@ -140,7 +153,7 @@ module.exports = async (page, shot) => {
   const g0 = f.caps.indexOf(TAG + ': ' + T.go);
   await until((n) => DS.prologueInfo().caps.length >= n, g0 + 3, 15000, 'two captions after the start');
   f = await info();
-  A(g0 === 8 && f.caps[g0 - 1] === T.come && f.caps[g0 + 1] === '바우: ' + T.inf && f.caps[g0 + 2] === '너울: ' + T.mar && f.caps.indexOf(T.place) === 0 && f.caps.lastIndexOf(T.place) === 0, 'captions come in order (the place line is said once, before the speech): ' + f.caps.slice(g0 - 1).join(' | '));
+  A(g0 === 10 && f.caps[g0 - 1] === T.come && f.caps[g0 + 1] === '바우: ' + T.inf && f.caps[g0 + 2] === '너울: ' + T.mar && f.caps.indexOf(T.place) === 0 && f.caps.lastIndexOf(T.place) === 0, 'captions come in order (the place line is said once, before the speech): ' + f.caps.slice(g0 - 1).join(' | '));
   A(f.spawned > f0.spawned && f.kills > f0.kills && f.ults >= 1 && f.simT > f0.simT + 3, 'the simulation really runs: ' + (f.spawned - f0.spawned) + ' more came out, ' + f.kills + ' fell, ' + f.ults + ' ultimates so far');
   await shot('battle');
   // ③-2 어스름이 쏟아진다: 무더기로 나오고, 줄이 밀리고, 멀리서 본다
@@ -197,22 +210,36 @@ module.exports = async (page, shot) => {
   await until((u) => DS.prologueInfo().ults >= u + 6, u0, 8000, 'the volley');
   f = await info();
   A(f.prompts[0].k === 'now' && f.prompts[0].how === 'tap' && f.caps[f.caps.length - 1] === '제비: ' + T.nowTap, 'tapping it fires the ten houses\' ultimates (' + (f.ults - u0) + ' more): 「' + T.nowTap + '」');
-  A(f.peak >= 90 && f.peak <= 150 && f.ally + f.spawned > 200, 'the scale: ' + f.peak + ' alive at the busiest, ' + (f.ally + f.spawned) + ' fighters so far (plus ' + (await ev(() => DS.PROLOGUE.rows.length * 20)) + ' waiting in the rear ranks at the start)');
+  A(f.peak >= 90 && f.peak <= 155 && f.ally + f.spawned > 200, 'the scale: ' + f.peak + ' alive at the busiest, ' + (f.ally + f.spawned) + ' fighters so far (plus ' + (await ev(() => DS.PROLOGUE.rows.length * 20)) + ' waiting in the rear ranks at the start)');
   await until(() => DS.prologueInfo().beams.length >= 3, null, 15000, 'the dusk comes again');
   await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '우레: ' + T.cavHurt, 6000, 'the rider\'s line');
   f = await info();
   A(f.beams[2].maul && ['cav', 'pike', 'mar'].every(k => f.wounds.indexOf(k) >= 0) && f.anc === 10 && f.camZ >= 1.6, 'the dusk reels and comes again; the big ones run down the left flank (' + f.beams[2].sol + ' soldiers, ' + f.beams[2].rear + ' behind); 우레 is thrown from his horse, in close-up: 「' + T.cavHurt + '」');
   A(['cav', 'pike', 'mar'].every(k => f.woundArt.indexOf(k) >= 0) && f.face === f.woundSpr.cav[1], 'the three are drawn wounded, and 우레 speaks with the wounded face (' + f.face + ')');
+  // ④-2 뒤에 남은 사람들까지 모두 달려온다
+  await until(() => DS.prologueInfo().arc.indexOf('reserve') > 0, null, 15000, 'the reserves'); await sleep(1300);
+  f = await info(); A(f.rear >= 150 && f.caps.indexOf(T.more) > 0 && T.moreSay.every(t => f.bubs.indexOf(t) >= 0) && f.bodies > 60, 'everyone left behind runs up (' + f.rear + ' in the rear ranks again): 「' + T.more + '」; the fallen stay on the field (' + f.bodies + ')');
   // ⑤ A. 어스름의 왕이 나오고, 맹주가 한 글자에 한 번씩 친다
   await until(() => { const f = DS.prologueInfo(); return f.king && f.king.y >= 7; }, null, 25000, 'the king walks out');
   f = await info();
   A(f.caps.indexOf(T.king) > 0 && !f.king.gone && f.king.y === 7, 'the king of the dusk comes out through the gate: 「' + T.king + '」');
-  A(f.wounds.length === 10 && f.anc === 10 && f.sol <= 24 && f.rear <= 45, 'by now all ten founders are hurt and all ten stand; the field is thinned: ' + f.sol + ' soldiers and ' + f.rear + ' waiting are left (of 40 and 100)');
+  A(f.wounds.length === 10 && f.anc === 10 && f.sol <= 24 && f.arc.indexOf('roar') > 0 && f.fx.aura > 0.8, 'his dark flame bursts out (' + f.fx.aura + ') and throws the last of them: all ten founders are hurt and all ten stand; ' + f.sol + ' soldiers left of 40');
+  const kb0 = { r: f.rear, bod: f.bodies };
   // 다친 모습: 열 사람 모두 제 다친 그림으로 그려진다. 다치기 전의 그림과 화소가 다르고, 붕대에 밴 핏빛이 더해졌다. 우레는 말 없이, 제비는 용 없이 선다
   await until(() => DS.prologueInfo().woundArt.length >= 10, null, 4000, 'ten wounded drawings');
   c = await ev(() => { const f = DS.prologueInfo(), out = {}, red = (p, i) => p[i + 3] > 200 && p[i] > 125 && p[i] < 215 && p[i + 1] < 80 && p[i + 2] < 90; for (const k in f.woundSpr) { const a = DS.spriteCanvas(f.woundSpr[k][0], null, { hd: 1 }), b = DS.spriteCanvas(f.woundSpr[k][1], null, { hd: 1 }), pa = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, pb = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let d = 0, r1 = 0, r0 = 0; for (let i = 0; i < pb.length; i += 4) { if (pa.length !== pb.length || Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]) + Math.abs(pa[i + 3] - pb[i + 3]) > 40) d++; if (red(pb, i)) r1++; if (pa.length === pb.length && red(pa, i)) r0++; } out[k] = { d: d, red: r1 - r0, k0: DS.artSpecOf(f.woundSpr[k][0], null, '').kind, k1: DS.artSpecOf(f.woundSpr[k][1].split('#')[0], null, f.woundSpr[k][1].split('#')[1] || '').kind, same: f.woundSpr[k][1] === DS.prologueWoundName(k) }; } return { n: f.woundArt.length, o: out, lord: f.lord }; });
   A(c.n === 10 && Object.keys(c.o).length === 10 && Object.keys(c.o).every(k => c.o[k].d >= 300 && c.o[k].red >= 12 && c.o[k].same), 'all ten are drawn with their own wound: each wounded drawing differs from the unwounded one and carries blood-stained bandage (' + Object.keys(c.o).map(k => k + ' ' + c.o[k].d + 'px/' + c.o[k].red + ' red').join(', ') + ')');
   A(c.o.cav.k0 === 'cav' && c.o.cav.k1 === 'human' && c.o.fly.k0 === 'fly' && c.o.fly.k1 === 'human' && c.lord === 'warlord_mundong', '우레 is drawn on foot (no horse) and 제비 on the ground (no dragon); the lord is still ' + c.lord);
+  // 왕의 빛줄기: 입 앞에 모인 빛이 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다
+  await until(() => DS.prologueInfo().fx.orb, null, 15000, 'the king gathers light');
+  f = await info(); A(f.bubs[f.bubs.length - 1] === T.kingSay && f.rear >= 120 && f.cap === '', 'he gathers light before his mouth: 「' + T.kingSay + '」; ' + f.rear + ' stand behind the line');
+  await until(() => DS.prologueInfo().fx.sweep, null, 8000, 'the sweep'); await sleep(620); f = await info();
+  A(f.fx.sweep && f.rear > 0 && f.rear < kb0.r && f.toss > 10, 'the beam goes from left to right: half way through ' + f.rear + ' still stand and ' + f.toss + ' are in the air');
+  await shot('sweep');
+  await until(() => DS.prologueInfo().arc.indexOf('empty') > 0, null, 8000, 'the empty rear'); await sleep(1600); f = await info();
+  A(f.rear === 0 && f.beams[3].sweep && f.beams[3].rear >= 120 && f.bodies >= kb0.bod + 100 && f.toss === 0 && f.anc === 10 && f.kim, 'nobody stands behind the line any more: ' + f.beams[3].rear + ' fell and lie there (' + f.bodies + ' in all); the ten founders and ' + TAG + ' live');
+  await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '달래: ' + T.rearGone, 5000, 'the monk\'s line');
+  await shot('empty');
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 15000, 'the shove prompt');
   await sleep(150);
   f = await info();
@@ -232,7 +259,7 @@ module.exports = async (page, shot) => {
     await sleep(140);
     f = await info(); c = await ev(() => ({ on: document.querySelectorAll('.prol-shout u.on').length, flash: document.querySelector('.prol-flash').classList.contains('on'), quake: document.querySelector('.prol-cv').classList.contains('quake'), wait: document.querySelector('.prol-do').classList.contains('wait') }));
     A(f.syl.length === i + 1 && f.syl[i] === SY[i] && f.glyph === SY[i] + (i === 6 ? '!' : '') && c.on === i + 1 + (i === 6 ? 1 : 0) && c.flash && c.quake && !c.wait && (i === 6 || (f.king.y === ky - 1 && f.kimY === f.king.y + 4)), (i === 3 ? 'Enter' : i === 4 ? 'Space' : 'tap') + ' ' + (i + 1) + ': 「' + SY[i] + '」 slams on' + (i < 6 ? ', the king is knocked back one step (to ' + f.king.y + ') and ' + TAG + ' follows' : ''));
-    if (i === 0) { A(f.slow < 0.8 && f.slowN === 3, 'the first syllable lands in slow motion (' + f.slow + ')'); }
+    if (i === 0) { A(f.slow < 0.8 && f.slowN === 4, 'the first syllable lands in slow motion (' + f.slow + ')'); }
     ky = f.king.y;
     if (i === 2) { const g = await box('.prol-syl b'); A(g && g.in && g.h > 100, 'the glyph is huge (' + Math.round(g.h) + 'px tall) and inside the screen'); await shot('syllable'); await sleep(900); f = await info(); A(f.syl.length === 3, 'and it does not go on by itself'); }
     await sleep(330);
@@ -302,7 +329,7 @@ module.exports = async (page, shot) => {
   f = await info(); A(f.caps[f.caps.length - 1] === '등불: ' + T.mon, 'then the caption: 「' + T.mon + '」');
   await until(() => DS.prologueInfo().slow === 1, null, 5000, 'slow motion ends after the lock');
   f = await info();
-  A(f.slowN === 4 && f.slow === 1, 'slow motion was used at four instants only (the two beams, the first syllable, the ring locking) and the time scale is back to normal');
+  A(f.slowN === 5 && f.slow === 1, 'slow motion was used at five instants only (the two beams, the king\'s sweep, the first syllable, the ring locking) and the time scale is back to normal');
   A(f.arc.join(',') === 'rally,start,go,hold,flood,charge,beam,gap,trade1,charge2,beam2,now,reel,trade3,king,walk,shove,seal,lock', 'the waves happened in order: ' + f.arc.join(' → '));
   // ⑦ 고요 → 해돋이 → 이천 년 뒤 → 넘겨주는 한 줄
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'shut' && f.card; }, null, 15000, 'the silent card');
@@ -412,6 +439,8 @@ module.exports = async (page, shot) => {
   A(!c.ask && c.draw && c.founder === '미르' && c.ally === '미르' && d1.founder === '미르' && d1.ally === '미르', '「출발」 starts without asking again and replaces the save (founder and alliance are now 미르)');
   await ev(() => { DS.wiStartForce = null; DS.startDrawEnd(); }); await sleep(600);
 
+  }
+  if (PART.indexOf('b') >= 0) {
   // ⑩ 한 번 본 기기 · 하던 판 없음: 묻지 않고 이름 칸부터. 건너뛰기가 있다 (Esc 로도)
   await fresh({ seen: true });
   await page.click('#btnNew'); await page.waitForSelector('.prol-name:not([hidden])', { timeout: 5000 }); await sleep(250);
@@ -440,7 +469,7 @@ module.exports = async (page, shot) => {
   await begin(NM);
   f = await info(); A(f.mode === 'short' && f.card === T.introShort[0] && !f.skip, '「사건 연출」 짧게: 「' + f.card + '」');
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 45000, 'short shove prompt');
-  f = await info(); A(f.caps[0] === T.place && f.caps[1] === TAG + ': ' + T.rallyShort[0] && f.caps[2] === TAG + ': ' + T.rallyShort[1] && f.caps[3] === T.come && f.caps[4] === TAG + ': ' + T.go && T.rallyShort.length === 2 && f.arc.slice(0, 4).join(',') === 'rally,start,go,hold', 'the short version has a two-line speech and the same start, all by itself: ' + f.caps.slice(0, 5).join(' | '));
+  f = await info(); A(f.caps[0] === T.place && f.caps[1] === TAG + ': ' + T.rallyShort[0] && f.caps[2] === TAG + ': ' + T.rallyShort[1] && f.caps[3] === T.duskName + ': ' + T.duskShort[0] && f.caps[4] === T.come && f.caps[5] === TAG + ': ' + T.go && f.beams.some(b => b.sweep && b.rear >= 10) && f.rear === 0 && T.rallyShort.length === 2 && f.arc.slice(0, 4).join(',') === 'rally,start,go,hold', 'the short version has a two-line speech and the same start, all by itself: ' + f.caps.slice(0, 6).join(' | ') + '; the king sweeps the rear here too');
   await sleep(6000);
   f = await info(); A(f.prompts.length === 1 && f.prompt && f.prompt.wait && f.syl.length === 0 && f.dog === 0, 'the short version has one prompt only, and it waits too (6s untouched)');
   for (let i = 0; i < 3; i++) { await page.click('.prol-act'); await sleep(330); }
@@ -471,7 +500,7 @@ module.exports = async (page, shot) => {
   }
 
   // ⑭ 지킴이: 저절로 가야 할 대목이 멈춰 서면 넘긴다. 손을 기다리는 동안은 세지 않는다. 다 합친 시간을 넘으면 끝낸다
-  await fresh({ cine: 'short', stall: 'card', P: { dog: 1500, dogBt: 3, kingAtShort: 1.5, cap: 15000, rally: false } });      // 싸움 앞의 말은 끈다 (시간 끝을 예전 숫자로 재려고 · 말이 멈춰 선 경우는 바로 아래에서 본다)
+  await fresh({ cine: 'short', stall: 'card', P: { dog: 1500, dogBt: 3, kingAtShort: 1.5, cap: 22000, rally: false } });      // 싸움 앞의 말은 끈다 (시간 끝을 예전 숫자로 재려고 · 말이 멈춰 선 경우는 바로 아래에서 본다)
   await begin(NM); await sleep(600);
   f = await info(); A(f.card === T.introShort[0] && f.dog === 0, 'with the cards\' own timers switched off, the first card stays');
   await until(() => { const f = DS.prologueInfo(); return f && f.cards.length >= 2; }, null, 6000, 'watchdog advances a stalled card');
@@ -480,11 +509,11 @@ module.exports = async (page, shot) => {
   const w0 = await info();
   await sleep(6000);
   f = await info();
-  A(f.prompt && f.syl.length === 0 && f.dog === w0.dog && f.run === w0.run && !f.capped && w0.run < 15000, 'while the prompt waits (6s, four watchdog periods) the watchdog does not fire and the hard cap does not count (' + f.run + 'ms so far)');
+  A(f.prompt && f.syl.length === 0 && f.dog === w0.dog && f.run === w0.run && !f.capped && w0.run < 22000, 'while the prompt waits (6s, four watchdog periods) the watchdog does not fire and the hard cap does not count (' + f.run + 'ms so far)');
   for (let i = 0; i < 3; i++) { await page.click('.prol-act'); await sleep(330); }
   const tc = Date.now();
   await page.waitForSelector('#goNew', { timeout: 30000 });
-  A(Date.now() - tc > 2500 && Date.now() - tc < 13000 && (await ev(() => document.querySelector('#ghName').value)) === NM, 'once the non-waiting time passes the hard cap (15s here, 150s in the game) it finishes and opens the form (' + ((Date.now() - tc) / 1000).toFixed(1) + 's after the last press)');
+  A(Date.now() - tc > 2500 && Date.now() - tc < 13000 && (await ev(() => document.querySelector('#ghName').value)) === NM, 'once the non-waiting time passes the hard cap (22s here, 300s in the game) it finishes and opens the form (' + ((Date.now() - tc) / 1000).toFixed(1) + 's after the last press)');
   await ev(() => { DS.prologueStall = null; DS.G.save = null; });
   // ⑭-2 싸움 앞의 말이 멈춰 서도 지킴이가 한 줄씩 넘겨 싸움을 연다
   await fresh({ cine: 'short', stall: 'card', P: { dog: 1200, rally: true } });
@@ -496,9 +525,11 @@ module.exports = async (page, shot) => {
   await ev(() => DS.prologueSkip()); await page.waitForSelector('#goNew', { timeout: 5000 });
   await ev(() => { DS.prologueStall = null; DS.PROLOGUE.dog = 12000; DS.G.save = null; });
 
+  }
+  if (PART.indexOf('c') >= 0) {
   // ⑮ 움직임 줄이기: 글과 멈춘 그림, 누를 곳은 하나
   await fresh({ calm: true });
-  A(await ev(() => DS.PROLOGUE.dog === 12000 && DS.PROLOGUE.dogBt === 14 && DS.PROLOGUE.cap === 240000 && DS.PROLOGUE.hintAt === 5000), 'the game\'s own numbers: watchdog 12s, hard cap 240s, hint after 5s');
+  A(await ev(() => DS.PROLOGUE.dog === 12000 && DS.PROLOGUE.dogBt === 14 && DS.PROLOGUE.cap === 300000 && DS.PROLOGUE.hintAt === 5000), 'the game\'s own numbers: watchdog 12s, hard cap 300s, hint after 5s');
   await begin(NM);
   f = await info(); A(f.calm && f.card === T.intro[0], 'reduce motion: cards');
   for (let i = 0; i < 3; i++) { await sleep(380); await tapScreen(); }
@@ -512,7 +543,7 @@ module.exports = async (page, shot) => {
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.caps.length >= 1; }, null, 15000, 'still battle');
   await sleep(300); f = await info();
   c = await ev(() => ({ go: !document.querySelector('.prol-go').hidden, anim: getComputedStyle(document.querySelector('.prol-go')).animationName, flash: document.querySelector('.prol-flash').classList.contains('on'), vib: window.__vib.length }));
-  A(f.go && c.go && c.anim === 'none' && !c.flash && c.vib === 0 && f.buzz === 0 && f.cap === T.come && f.caps.indexOf(TAG + ': ' + T.go) === 8 && f.kimY === 17, 'the 「' + T.go + '」 band stands still over the first picture of the battle: no flash, no buzz');
+  A(f.go && c.go && c.anim === 'none' && !c.flash && c.vib === 0 && f.buzz === 0 && f.cap === T.come && f.caps.indexOf(TAG + ': ' + T.go) === 9 && f.caps[7] === T.duskName + ': ' + T.dusk.join(' ') && f.kimY === 17, 'the 「' + T.go + '」 band stands still over the first picture of the battle: no flash, no buzz');
   await shot('calm_go');
   c = await ev(() => { const cv = document.querySelector('.prol-cv'), a = cv.toDataURL().length; return new Promise(r => setTimeout(() => r({ same: cv.toDataURL().length === a, anim: getComputedStyle(document.querySelector('.prol-cap')).animationName }), 600)); });
   A(f.frames === 0 && f.enemy >= 20 && f.peak >= 60 && c.same && c.anim === 'none', 'the battle is one still picture (' + f.ally + ' against ' + f.enemy + '), nothing moves');
@@ -535,7 +566,10 @@ module.exports = async (page, shot) => {
   A(f.woundArt.length === 4 && f.wounds.every(k => f.woundArt.indexOf(k) >= 0) && kk.length >= 2 && kk.every(k => kb[k] >= 9) && Object.keys(kb).filter(k => f.wounds.indexOf(k) < 0 && k !== 'fly').every(k => kb[k] < 7), 'reduce motion shows the same wounds in the still: the four are drawn wounded, and their pixels differ from the old drawing (' + Object.keys(kb).map(k => k + ' ' + kb[k].toFixed(1)).join(', ') + ')');
   await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.infHurt) >= 0 && f.camZ >= 1.6, 'a close still of 바우: 「' + T.infHurt + '」');
   A(f.face === f.woundSpr.inf[1], 'with his wounded face in the speech box (' + f.face + ')');
-  await tapScreen(); await sleep(450); await tapScreen();
+  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.king) >= 0 && f.fx.aura >= 1 && !f.king.gone, 'a still of the king in his dark flame');
+  await tapScreen(); await sleep(450); f = await info(); A(f.cap === T.sweepStill && f.rear === 0 && f.beams[1].sweep && f.beams[1].rear >= 150 && f.bodies >= 200 && f.frames === 0, 'a still of the rear after his beam: ' + f.beams[1].rear + ' fell, nobody stands there: 「' + T.sweepStill + '」');
+  await shot('calm_sweep');
+  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.rearGone) >= 0, '달래: 「' + T.rearGone + '」'); await tapScreen();
   await until(() => { const f = DS.prologueInfo(); return f && f.prompt; }, null, 8000, 'calm prompt');
   f = await info();
   A(f.prompt.k === 'shove' && !f.prompt.tug && !f.prompt.multi && f.king && !f.king.gone && f.kimY === f.king.y + 4 && f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.syl.length === 0 && f.wounds.length === 10 && f.anc === 10, 'a still of the king and ' + TAG + ' face to face, and one plain tap: 「' + T.shove + '」');
@@ -616,5 +650,6 @@ module.exports = async (page, shot) => {
     A(g2 && g2.in, vp.join('×') + ': 「출발」 is on the form');
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  }
   console.log('PASS t_prologue');
 };
