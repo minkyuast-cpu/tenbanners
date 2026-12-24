@@ -10737,3 +10737,23 @@ html body #app #s-title .title-top {
 .tr-sight canvas {width:100%;height:100%;display:block}
 .tr-sight div {position:absolute;left:50%;transform:translateX(-50%);max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 13px;border:1px solid #f6bf68;border-radius:10px;background:#131728f5;color:#fff0bf;font-size:14px;line-height:1.3;font-weight:700;box-shadow:0 3px 12px #07081177}
 .tr-sight div.below {max-width:calc(100% - 94px);left:calc(50% - 34px)}
+/* 초상 칩: 이름 밑에 그 단의 병과 이름을 작게 한 줄 (파이터, 카이저). 이름과 세 막대 사이에 놓는다.
+   두 줄 이름에도 자리가 나도록 칩과 맨 윗줄을 52px 에서 58px 로 키우고, 세 막대 사이를 1px 로 좁히고, 나이는 칩 맨 아래로 내렸다. 긴 병과 이름은 끝을 줄인다 */
+html body #app#app#app #s-game #top #chips .chip .cn { display: block; margin-top: 3px; }
+html body #app#app#app #s-game #top #chips .chip .cn.two { margin-top: 1px; }
+html body #app#app#app #s-game #top #chips .chip .cn:not(.two) b { line-height: 13px; }
+html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 9px/10px var(--f-ui); font-style: normal; letter-spacing: -.03em; color: var(--a-mute); text-shadow: none; }
+html body #app#app#app #s-game #top #chips .chip .cn.two .ctt { line-height: 9px; }
+html body #app#app#app #s-game #top #chips .chip .cn .ctt:empty { display: none; }
+html body #app#app#app #s-game #top #chips .chip .bars { gap: 1px; margin-bottom: 11px; }
+html body #app#app#app #s-game #top #chips .chip .agc { bottom: 1px; }
+@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {
+  html body #app#app#app #s-game #top { grid-template-rows: 58px auto; }
+  html body #app#app#app #s-game #top :is(#bMenu, #bMap) { height: 58px; }
+  html body #app#app#app #s-game #top #chips .chip { height: 58px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app#app #s-game #top #chips .chip { min-height: 58px; }
+}
+/* 가문 창: 큰 이름 바로 밑에 작게 「1단 파이터」 */
+html body #app#app .ph2 .ptn { margin: -2px 0 0; font: 400 12px/15px var(--f-ui); color: var(--a-mute); letter-spacing: -.01em; }
