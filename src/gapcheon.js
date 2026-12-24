@@ -119,6 +119,14 @@ function landing(s,id,k,ls){
       saved.parcel=tow?'towBoat':'cutBoat';return saved;
     });
   }
+  if(id===26 && k==='outro'){
+    return ls.map(function(line){
+      if(!line || line.parcel!=='replyBoat')return line;
+      var answer=DS.say('volko',tow?'다리에서 빨간 배 끌어 주셨죠? 이번엔 내가 줄을 당길게요. 영차! 기차가 똑바로 섰네요.':
+        '여울에서 끊어 주신 그물, 이럴 때 쓰네요. 기운 쪽에 받쳐서… 됐다! 기차가 바로 섰어요.');
+      answer.parcel=tow?'replyTow':'replyCut';return answer;
+    });
+  }
   if(id===9 && k==='intro'){
     var a=ls.slice();
     a[0]=tow?'추동 나루에 내리자 옥분이 배를 끌어 준 손에 약을 발라 줬다. 물이 차오르자 돌지기가 한 걸음 물러났다.':
@@ -128,11 +136,15 @@ function landing(s,id,k,ls){
   return ls;
 };
 // 난간에서 발견한 키 눈금 또는 물 아래 손자국. 대사의 갈래만 바꾸고 원래 표와 편지는 그대로 둔다.
-DS.gapLines=function(s,id,k,ls){
-  if(id===8 || id===9)return landing(s,id,k,ls);
+DS.firstCrossing=function(s){
   var x=s && s.gapcheon;
-  if(!valid(x) || x.k!==DS.cycKey(s) || DS.egGen(s)!==1 || !Array.isArray(ls))return ls;
-  var arch=x.way==='arch', a=ls.slice();
+  return valid(x) && x.k===DS.cycKey(s) && DS.egGen(s)===1 ? x.way : '';
+};
+DS.gapLines=function(s,id,k,ls){
+  if(id===8 || id===9 || id===26)return landing(s,id,k,ls);
+  var way=DS.firstCrossing(s);
+  if(!way || !Array.isArray(ls))return ls;
+  var arch=way==='arch', a=ls.slice();
   if(id===4 && k==='outro'){
     a[0]=arch?'헤론이 튜브에 끼여 빙빙 돌았다. 난간에 새긴 눈금 옆에 「해준, 일곱 살」.':
       '헤론이 튜브에 끼여 빙빙 돌았다. 여울 돌 밑에서 작은 손이 윤슬의 발바닥을 간질였다.';
@@ -146,13 +158,15 @@ DS.gapLines=function(s,id,k,ls){
     a[j+2]={parcel:a[j+1].parcel,t:arch?'“그때 나 발꿈치 들었어.” 해준이 누나 귀에다 속삭였다.':
       '“누나 발가락을 내가 왜 몰라?” 해준이 웃으며 그때처럼 누나의 발을 간질였다.'};
   }else if(id===28 && k==='outro'){
-    var n=a.length;
-    if(n<4 || !a[n-1] || a[n-1].w!=='해준')return ls;
-    a[n-3]={w:'해준',t:arch?'엑스포다리에서 누나랑 키 재던 애예요. 내년엔 제가 이겨요.':
-      '갑천에서 누나 발 간질이다 물에 빠진 애예요. 누나한테 맞아서요.'};
-    a[n-2]=arch?'전민시장에서 만두집 아주머니가 외쳤다. “걔도 발꿈치 들어! 조심해!”':
-      '전민시장 쪽에서 “지난여름에 내 발도 누가 간질였어!” 하는 소리가 열 번은 났다.';
-    a[n-1]={w:'해준',t:arch?'어쩐지 매년 제가 졌어요.':'…전 누나한테만 그랬는데요. 그건 제가 아니에요!'};
+    // 앞 줄이 줄어든 경우에도 창가의 마지막 세 박자만 맞바꾼다.
+    var n=a.findIndex(function(line){return line && line.parcel==='replyAnswer';});
+    if(n<1 || n+1>=a.length)return ls;
+    var picture=arch?'replyHeels':'replyRipple';
+    a[n-1]={w:'해준',parcel:picture,t:arch?'저 기억 안 나세요? 엑스포다리 난간에 누나랑 키 재던 애예요. 내년엔 제가 이겨요.':
+      '갑천에서 누나 발 간질이다 제 슬리퍼 떠내려보낸 애예요. 엄마한텐 말하지 마세요.'};
+    a[n]={parcel:'replyAnswer',t:arch?'만두집 아주머니가 외쳤다. 「해준아! 네 누나도 발꿈치 들어!」 전민시장 골목마다 「해준아!」':
+      '「해준아! 네 슬리퍼 지난여름에 창고에서 찾았어!」 전민시장 골목마다 「해준아!」'};
+    a[n+1]={w:'해준',parcel:picture,t:arch?'누나도? 어쩐지 매년 제가 졌어요.':'…엄마, 그거 도둑이 가져갔다는 건 제가 지어낸 얘기예요.'};
   }else return ls;
   return a;
 };

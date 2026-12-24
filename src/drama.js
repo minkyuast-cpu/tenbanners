@@ -247,8 +247,7 @@ function cuts(lines,id,after){
     if(id===7 && after && !i){kind='reel';effect='airSplice';}
     if(id===10 && !after && t.indexOf('한빛탑이 물속에')!==-1){kind='below';part=1;}
     if(id===17&&after&&t.indexOf('대전역에서 종이 두 번')!==-1) {kind='clock';part=0;effect='airTap';}
-    if(id===26&&t.indexOf('두 아이가 똑같이')!==-1){kind='house';part=0;}
-    if(id===26&&after&&t.indexOf('둘 다 내가 아니야')!==-1){kind='house';part=1;}
+    if(id===26&&after&&t.indexOf('둘로 보여')!==-1){kind='house';part=1;}
     if(id===30 && after && /여기 한 명 더요/.test(t)){kind='sluice';part=1;}
     if(id===31 && after && /자전거|밀가루/.test(t)){kind='belfry';part=1;}
     if(id===32&&after){
@@ -273,6 +272,11 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(id===25 && w.indexOf('모르가')!==-1)return '장태산 병실의 의원';
+  if(id===26 && w.indexOf('볼코')!==-1)return '대청호에서 만난 선장';
+  if(id===27 && w==='잿불의 사도')return '성심당 화덕지기';
+  if(id===27 && w==='선대 등불')return '처음 탑을 세운 열 사람 중 하나';
+  if(id===28 && w==='해준')return '갑천 수문에 걸린 뒷칸';
   if(w==='그릇집 주인')return '대전역 종의 추를 맡은 상인';
   if(w==='주방장')return '중앙시장 칼국숫집';
   if(w==='막내 대공')return '으능정이 열두 형제의 막내';

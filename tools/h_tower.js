@@ -31,7 +31,7 @@ for(const a of ['a','b','']) for(const b of ['a','b','']) for(const k of ['a','b
   A.deepEqual(props(D.scn(22).intro).slice(5,8),['ticket','reverse','reverse']);
   const solo=k==='a';
   A.equal(text(after(25)).includes('누나, 뒷칸 끈 풀게.'),!!k);
-  A.deepEqual(props(after(25)),k?(solo?['frost','frost']:['windows','windows']):['reverse']);
+  A.deepEqual(props(after(25)),(k?(solo?['frost','frost']:['windows','windows']):['reverse']).concat('replySplit','replySplit','replyBridge','replyBridge','replyTrail'));
   A.deepEqual(props(after(29)),k?[solo?'rub':'panes','torn','torn']:['reverse','torn','torn']);
   A.equal(props(D.scn(32).intro)[0],'lock');
   A.deepEqual(props(after(18)),['vigil','vigil','vigil']);

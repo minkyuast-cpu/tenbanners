@@ -11269,11 +11269,27 @@ html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradien
 
 /* 화면이 낮아도 으능정이 간판과 회차 질문을 겹치지 않게 둔다. */
 @media (max-height:745px) {
+  .dr-view[data-cut^="bakery/reply"],
   .dr-view[data-cut^="bakery/market"] {
     translate:0 clamp(0px,calc(157px - 20vh),82px);
     mask-image:linear-gradient(transparent,#000 12%);
   }
 }
 @media (orientation:landscape) and (max-height:470px) {
+  .dr-view[data-cut^="bakery/reply"] ~ .dr-caption .trail-ask,
   .dr-view[data-cut^="bakery/market"] ~ .dr-caption .trail-ask {font-size:14px;line-height:1.35;margin-top:5px}
+}
+
+/* 아이가 먼저 불러야 이웃의 불이 켜진다. 멈춘 장면에는 대답까지 보인다. */
+@keyframes replyMist {from{opacity:.4;transform:translateY(9px)} to{opacity:1;transform:translateY(-5px)}}
+@keyframes replyTip {from{transform:translate(-33px,-7px) rotate(-7deg)} to{transform:translate(0,0) rotate(0deg)}}
+@keyframes replyVoice {0%{opacity:.18} 34%{opacity:1} 52%{opacity:.42} 83%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.calm) .drama:not(.dr-still) .rp-tip{transform-origin:585px 344px;animation:replyTip .82s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .rp-mist{animation:replyMist 1.3s ease-in-out alternate 2}
+  html:not(.calm) .drama:not(.dr-still) .rp-flame,
+  html:not(.calm) .drama:not(.dr-still) .rp-echo,
+  html:not(.calm) .drama:not(.dr-still) .rp-call{animation:replyVoice 1.06s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .rp-near{animation:replyVoice .63s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .rp-far{animation:replyVoice .63s .42s backwards}
 }
