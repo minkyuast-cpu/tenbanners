@@ -45,7 +45,7 @@ module.exports = async function (page, shot, L, X) {
   console.log('     ' + pro.map(l => l.beat + ':' + l.k + ':' + l.down).join(' '));
   const bA = pro.filter(l => l.beat === 'a'), bB = pro.filter(l => l.beat === 'b'), bC = pro.filter(l => l.beat === 'c');
   A(pro.length === c.exp - c.memo && c.memo >= 1 && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)), 'prologue: ' + pro.length + ' lines play, the ' + c.memo + ' controls memo line is not in the story');
-  A(bA.length === 2 && /오늘 밤 아홉 시, 맹주 여포 님이 돌아가셨습니다/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
+  A(bA.length === 2 && /맹주 여포 님, 회관에 밥이 좀 남았어요/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
   A(bB.length >= 1 && bB.every(l => l.k === 'nar') && bB[bB.length - 1].down === 9 && bB.every((l, i) => !i || l.down >= bB[i - 1].down) && bB[0].down < 9, 'beat 2: night hill, banners lower step by step over ' + bB.length + ' lines (' + bB.map(l => l.down).join(' → ') + '), one stays');
   A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '여포') && bC.some(l => l.log >= 2) && bC.some(l => /여포/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
   await until(() => !document.querySelector('.ov.story'), 4000);
@@ -121,7 +121,7 @@ module.exports = async function (page, shot, L, X) {
       arr: (function () { var r = R({ roll: ['가람', '옹달 2세'] }, '쓰러진 이 2명. 가람. 옹달 2세. 단톡방에 2명이 들어왔다.'); return r ? r.lead + '[' + r.parts.map(function (p) { return p.t; }).join('][') + ']' + r.tail : null; })(),
       bad: R({ roll: 1 }, '') === null && R({ roll: ['없는 이름'] }, '다른 글') === null && R('글', '글') === null }; });
   console.log('     ' + JSON.stringify(c.parsed));
-  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「앞서 온 사람들까지 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '32 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
+  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「마중 나온 사람들이 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '32 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
   // 이름은 520ms마다 바뀐다. 첫 그림을 파일에 쓰는 시간이 두 번째 관찰에 더해지지 않게 한다.
@@ -302,11 +302,23 @@ module.exports = async function (page, shot, L, X) {
     await until(() => !!document.querySelector('.ov.res26 .rfoot .btn.gold'), 8000);
     for (let i = 0; i < 6 && (await ev(() => !!document.querySelector('.ov.chov'))); i++) { await page.click('.ov.chov [data-ch="a"]').catch(() => {}); await sleep(500); }
     await ev(() => { DS.G.quiet = false; }); await sleep(300);
+    // 클릭이 처리된 화면에서 직접 중간 프레임을 읽는다. 바쁜 기기에서는 드라이버가 320ms 후에 이미 다음 장면을 받기도 한다.
+    await ev(() => {
+      window.__curtain = null;
+      document.querySelector('.ov.res26 .rfoot .btn.gold').addEventListener('click', () => {
+        const start = performance.now();
+        requestAnimationFrame(function frame(){
+          const k = document.querySelector('#stgkeep'), op = k ? +getComputedStyle(k).opacity : -1;
+          const story = !!document.querySelector('.ov.story:not(.ghost)');
+          if ((op > 0 && op < 1) || story || performance.now()-start>1200) window.__curtain = { keep: !!k, op, story };
+          else requestAnimationFrame(frame);
+        });
+      }, {capture:true, once:true});
+    });
     const tClose = Date.now();
     await page.click('.ov.res26 .rfoot .btn.gold');
-    await sleep(320);
-    let st = await ev(() => { var k = document.querySelector('#stgkeep'); return { keep: !!k, op: k ? +getComputedStyle(k).opacity : -1, story: !!document.querySelector('.ov.story') }; });
-    A(st.keep && st.op > 0 && st.op < 1 && !st.story, tag + ': closing the result fades to black first (curtain at ' + st.op.toFixed(2) + ' after 0.3 s, no line yet)');
+    let st = await until(() => window.__curtain, 2500);
+    A(st && st.keep && st.op > 0 && st.op < 1 && !st.story, tag + ': closing the result fades to black first, no line yet ' + JSON.stringify(st));
     await page.waitForSelector('.ov.story.stg-end', { timeout: 5000 });
     const tOpen = Date.now() - tClose;
     st = await ev(() => { var q = function (s) { var e = document.querySelector(s); return e ? getComputedStyle(e).visibility : 'none'; }, k = document.querySelector('#stgkeep'), a = document.querySelector('#app').getBoundingClientRect(), r = k.getBoundingClientRect(); return { top: q('#top'), bot: q('#bot'), quest: q('#quest'), boss: q('#boss'), acts: q('#acts'), msn: q('#msn'), cover: r.width >= a.width - 1 && r.height >= a.height - 1, cv: !!k.querySelector('canvas.stg-cv'), exp: DS.storyResolve(DS.LORE.ending).length }; });
@@ -350,6 +362,10 @@ module.exports = async function (page, shot, L, X) {
         await sleep(300); await shot(tag + '_roll_done');
       }
       if (/typing/.test(l.box)) { await sleep(800); l = await top() || l; }
+      if (/해준이 누나의 운동화/.test(l.t)) {
+        A(await ev(() => !!document.querySelector('#stgkeep .stg-laces [data-bakery="tiedPair"]')), tag + ' 회관에서 맺는 운동화 끈');
+        await shot(tag + '_laces');
+      }
       seen.push(l);
       if (/▼ 닫기/.test(l.next)) {      // 마지막 줄: 잠깐 머문다
         sun1 = await ev(() => { var cv = document.querySelector('#stgkeep .stg-cv'); return cv._art ? cv._art.p() : -1; });
@@ -366,7 +382,7 @@ module.exports = async function (page, shot, L, X) {
     }
     console.log('     ' + seen.map(l => l.k).join(' ') + ' | sun ' + sun0 + ' → ' + sun1);
     A(seen.length === st.exp && /먼동이 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
-    A(one && one.a.unread > 0.5 && one.a.re < 0.2 && one.b.unread < 0.1 && one.b.re > 0.9 && one.b.text === 'ㅇㅇ' && /「1」/.test(one.b.line) && /「ㅇㅇ」$/.test(one.b.line) && !/ㅇㅇ/.test(one.b.shown), tag + ': the 「1」 line is a chat bubble — the unread 1 fades, then ' + one.b.who + ' answers 「' + one.b.text + '」');
+    A(one && one.a.unread > 0.5 && one.a.re < 0.2 && one.b.unread < 0.1 && one.b.re > 0.9 && one.b.text === '나 지금 밥 먹어.' && /「1」/.test(one.b.line) && /「나 지금 밥 먹어.」$/.test(one.b.line) && !/나 지금 밥 먹어./.test(one.b.shown), tag + ': the 「1」 line is a chat bubble — the unread 1 fades, then ' + one.b.who + ' answers 「' + one.b.text + '」');
     if (withDead) A(roll && roll.names.join('|') === exp.dead.join('|') && roll.on === exp.dead.length + 1 && roll.ms >= 400 * exp.dead.length, tag + ': the fallen names rise one by one (' + roll.names.join(' → ') + ' in ' + roll.ms + ' ms) — ' + roll.line);
     else A(!roll && seen.some(l => /한 사람도 잃지 않았다/.test(l.t)), tag + ': no fallen people — no name roll, the 「한 사람도 잃지 않았다」 line plays');
     A(lastHold && lastHold.w0 && lastHold.still && lastHold.w1 === false && lastHold.closed && sun1 > sun0 && sun1 > 0.5, tag + ': the last line holds about 2 s before it can be closed; the sun rose (' + sun0.toFixed(2) + ' → ' + sun1.toFixed(2) + ')');

@@ -89,10 +89,10 @@ for(const k of ['a','b','']){
   if(k)D.chSet(s,13,k);
   D.G={save:s};
   const out=D.scn(14).outro.map(l=>l.t||l);
-  A.equal(out.length,17);
-  A.equal(out.some(t=>t.includes('깃대 글씨')),k==='a');
-  A.equal(out.some(t=>t.includes('콧노래')),k==='b');
-  A.equal(out.includes('세 사람은 나란히 앉아 구두 뒤축을 망치로 두드렸다.'),!k);
+  A.equal(out.length,15);
+  A.equal(out.some(t=>t.includes('깃대에 새긴 마루')),k==='a');
+  A.equal(out.some(t=>t.includes('마루 대신 윤슬')),k==='b');
+  A.equal(out.includes('해준이 누나에게 돌멩이를 줬다. 그 돌을 쥔 두 손을 다시 누나의 손으로 감쌌다.'),!k);
 }
 D.G=before;
-console.log('PASS 14화 구두와 망치 세 가지');
+console.log('PASS 14화 돌멩이에 쓴 이름과 노래 세 가지');

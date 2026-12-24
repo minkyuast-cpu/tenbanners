@@ -5077,6 +5077,9 @@ html body #app .ov.story.stg-end .story-box[data-k="chat"] .line { padding: 8px 
 .stgkeep.on { opacity: 1; } .stgkeep.now { transition: none; } .stgkeep.out { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .stgkeep.end .stg-cv { width: 100%; max-width: 520px; height: auto; margin-top: 7vh; opacity: 0; transition: opacity 1.6s ease; }
 .stgkeep.end.lit .stg-cv { opacity: 1; }
+.stg-laces { position: absolute; inset: 0 0 auto; height: 56%; background: #05040a; mask-image: linear-gradient(black 75%,transparent); }
+.stg-laces svg { display: block; width: 100%; height: 100%; max-width: 600px; margin: auto; }
+@media (orientation: landscape) { .stg-laces svg { max-width: 85vh; } }
 #s-game.hud-off #top, #s-game.hud-off #bot, #s-game.hud-off #msn, #s-game.hud-off #banner, #s-game.hud-off #vban, #s-game.hud-off #shadecut, #s-game.hud-off #shadepick { visibility: hidden !important; }
 .stg-cut { position: absolute; inset: 0; z-index: 60; background: #05040a; opacity: 0; transition: opacity .42s ease; }
 .stg-cut.on { opacity: 1; }
@@ -9866,7 +9869,7 @@ html body #app#app .oft :is(.oft-stay,.oft-done) {color:#b6f1da;background:#1527
 html body #app#app .oft .oft-done .oft-say {text-align:left;color:#f4e4bf;font-size:13px;padding:5px 0 1px;margin:0}
 .oft-pick:active {filter:brightness(1.26)}
 
-/* 5.36.0 아홉 시 육 분. 그림과 대사의 자리를 나누고 화면 모서리는 넘김 단추에 남겨 둔다. */
+/* 5.36.0 저녁 먹고 가세요. 그림과 대사의 자리를 나누고 화면 모서리는 넘김 단추에 남겨 둔다. */
 .ov.story.stg { --dr-foot:max(12px,env(safe-area-inset-bottom,0px)); }
 html body #app .ov.story.stg .sheet > .dr-read {
   position:absolute; right:max(10px,env(safe-area-inset-right,0px)); bottom:var(--dr-foot);
@@ -9876,7 +9879,7 @@ html body #app .ov.story.stg .sheet > .dr-read {
 html body #app .ov.story.stg .sheet > .dr-read[aria-pressed="true"] { background:#ffe1a7; border-color:transparent; color:#25171f; }
 html body #app .ov.story.stg .sheet > .next { bottom:calc(var(--dr-foot) + 11px); left:48px; right:82px; font-size:12px; line-height:18px; white-space:nowrap; color:#c5cad4; }
 html body #app .ov.story.stg .sheet > .back { bottom:var(--dr-foot); left:max(6px,env(safe-area-inset-left,0px)); color:#f8e4c4; }
-.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　전민동 방송실　　오후 9시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
+.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　전민동 회관　　오후 6시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
 .ov.story.stg.drama { overflow:hidden; padding:0; background:#080c18; --dr-side:clamp(18px,6vw,42px); }
 .dr-frame,.dr-edge,.dr-view { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .dr-view { bottom:26%; }
@@ -10446,7 +10449,7 @@ html body #app#app#app .journey .sb .nc-pages .jr-pages button { background:#1b2
 }
 html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc-ask > .sheet::after {display:none!important}
 
-/* 아홉 시 육 분. 이미 있는 입구와 제목, 다시 보기 안에서만 지난 일을 잇는다. */
+/* 저녁 먹고 가세요. 이미 있는 입구와 제목, 다시 보기 안에서만 지난 일을 잇는다. */
 .gate-head.gbland:has(.trail-before) { row-gap:5px; padding-bottom:9px; }
 .trail-before { grid-column:1/-1; color:#f1ebde; font:500 13px/1.48 var(--f-11); word-break:keep-all; text-wrap:pretty; text-shadow:0 1px 3px #070b15; }
 .trail-before b { margin-right:4px; color:#ffcf87; white-space:nowrap; }
@@ -10620,9 +10623,9 @@ html body #app#app .tenlist .tenrow {grid-template-columns:40px minmax(0,1fr) mi
  #app#app .menu .rc-entry {padding:9px 7px;gap:6px}
 }
 
-/* 전민동. 첫 방송 뒤에는 원래의 열 깃발 무대로 넘긴다. */
+/* 전민동. 부엌 전화가 오기 전에는 원래의 열 깃발 무대로 넘긴다. */
 .stg-pro .stg-bg > svg[data-city] {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.stg-pro[data-beat="a"] .stg-bg > svg[data-city] {opacity:.78;mask-image:linear-gradient(#000 5%,#0007 44%,#000 73%,transparent)}
+.stg-pro[data-beat="a"] .stg-bg > svg[data-city] {opacity:.78;mask-image:linear-gradient(#000 8%,#0009 29%,#0002 44%,#0002 55%,#000 73%,transparent)}
 .ov.story.stg-pro[data-beat="a"] .stg-bg::after {top:14%;color:#ffdfac;text-shadow:0 1px 6px #0a122d}
 html body #app .ov.story.stg-pro[data-beat="a"] .story-box .line {text-shadow:0 2px 5px #05081a,0 0 15px #05081a}
 .dj-town {isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;height:clamp(56px,10vh,92px);border:1px solid #ffd49661;border-radius:10px;color:#fff0d4;text-align:left;margin:0 0 12px}
@@ -10901,4 +10904,68 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
 @media (orientation: landscape) and (max-height:560px) {
   html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:29px}
   #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
+}
+
+/* 전투 초상의 아래 턱. 레벨과 나이 밑에 개인 경험치가 들어온다. */
+html body #app#app#app #s-game #top.has-xp #chips .chip {
+  height:74px; min-height:74px; padding-bottom:16px; box-sizing:border-box;
+}
+html body #app#app#app #s-game #top.has-xp #chips .chip > em.lv {bottom:15px}
+html body #app#app#app #s-game #top.has-xp #chips .chip .agc {bottom:17px}
+html body #app#app#app #s-game #top.has-xp #chips .chip .cgen {bottom:26px}
+@media (orientation:portrait),(orientation:landscape) and (min-height:561px) {
+  html body #app#app#app #s-game #top.has-xp {grid-template-rows:74px auto}
+  html body #app#app#app #s-game #top.has-xp :is(#bMenu,#bMap) {height:74px}
+}
+#chips .xp-track {
+  position:absolute; bottom:0; left:0; right:0; height:15px; display:flex; gap:3px;
+  align-items:center; padding:0 4px; border-radius:0 0 9px 9px; pointer-events:none;
+  background:linear-gradient(90deg,#041618cc,#0e2226cc); color:#91efdf;
+  font:600 10px/1 var(--f-num); letter-spacing:-.02em; white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#chips .xp-track b {font:inherit; font-size:9px; letter-spacing:.02em}
+#chips .xp-track strong {font:inherit; color:#ddfff8; min-width:21px; text-align:right}
+#chips .xp-rail {flex:1; min-width:0; height:5px; border-radius:4px; background:#34494e; box-shadow:0 0 0 1px #030c12}
+#chips .xp-rail i {display:block; height:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg,#149ba6,#53ecd7 85%,#ddfffa); box-shadow:0 0 4px #22d8bc77}
+#chips .xp-track small {
+  display:none; position:absolute; bottom:15px; right:0; z-index:4; padding:1px 3px; border-radius:4px;
+  font:600 11px/12px var(--f-num); color:#c3fff0; background:#083331; box-shadow:0 0 5px #78ffe559;
+}
+#chips .xp-track.arrive small {display:block; animation:xp-in 1s ease-out both}
+#chips .xp-track.arrive .xp-rail {animation:xp-flash .52s ease-out}
+@keyframes xp-in {0%{transform:translateY(4px);opacity:.5} 18%,76%{transform:none;opacity:1} 100%{opacity:0}}
+@keyframes xp-flash {0%{background:#cff;box-shadow:0 0 10px #88fff9} 50%{background:#427375}}
+@media (max-width:355px) { #chips .xp-track {gap:2px;padding:0 3px} }
+#s-game .xp-mote {position:absolute; z-index:69; pointer-events:none; top:0; left:0; width:0; height:0; will-change:transform}
+#s-game .xp-mote::before {
+  content:"";position:absolute;left:-46px;top:-4px;width:48px;height:8px;
+  background:linear-gradient(90deg,transparent,#30dbc891 45%,#b5fff4 96%);
+  clip-path:polygon(0 50%,93% 0,100% 50%,93% 100%);
+}
+#s-game .xp-mote::after {
+  content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;transform:rotate(45deg);
+  background:radial-gradient(circle,#fff 25%,#b6ffff 48%,#0dfdd6 80%);
+  clip-path:polygon(50% 0,68% 32%,100% 50%,68% 68%,50% 100%,32% 68%,0 50%,32% 32%);
+}
+#s-game .xp-mote {filter:drop-shadow(0 0 3px #23f5df)}
+#chips .xp-rail {position:relative}
+#chips .xp-track.arrive .xp-rail::after {
+  content:"";position:absolute;left:var(--xp-tip);top:50%;width:5px;height:9px;
+  border-radius:50%;background:#fff;box-shadow:0 0 4px 1px #7ffff1;
+  transform:translate(-50%,-50%);animation:xp-tip .58s ease-out both;
+}
+@keyframes xp-tip {0%,45%{opacity:1} 100%{opacity:0}}
+.mz {grid-template-columns:minmax(0,1fr)}
+.mz b {max-width:100%;overflow-wrap:anywhere}
+@media (max-width:360px) {
+  .mz b {font-size:11px;letter-spacing:-.04em}
+}
+/* 이름이 긴 길도 계절 표식과 함께 읽히도록 한다. */
+#top.has-xp .zn .znl {gap:3px}
+@media (max-width:379px), (orientation:landscape) and (max-width:700px) {
+  html body #app#app#app #s-game #top.has-xp #zName {font-size:12px;letter-spacing:-.04em}
+}
+@media (orientation:landscape) and (max-width:700px) {
+  html body #app#app#app #s-game #top.has-xp #zName {white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.1}
 }

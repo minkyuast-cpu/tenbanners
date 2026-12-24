@@ -1,4 +1,4 @@
-// 아홉 시 육 분. 표지·배경·음향은 지금 읽는 줄에서만 결정한다. 전투 난수, 게임 시계, 저장과 분리.
+// 저녁 먹고 가세요. 표지·배경·음향은 지금 읽는 줄에서만 결정한다. 전투 난수, 게임 시계, 저장과 분리.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -241,18 +241,18 @@ function cuts(lines,id,after){
       if(kind==='clock'||kind==='reel') effect='airTap';
     }
     if(i===Math.floor(lines.length*.77)) {kind=shots[id];part=1;}
-    if(id===1 && !after && i>=2 && i<5)kind='flower';
-    if(id===1 && !after && i===7)kind='horn';
-    if(id===2 && after && t.indexOf('은박을 핥자')!==-1){kind='reel';effect='airSplice';}
+    if(id===1 && !after && i>=2 && i<5)kind='mill';
+    if(id===1 && !after && i>=5 && i<11)kind='below';
+    if(id===2 && after && t.indexOf('녹음해 둔 소리')!==-1){kind='reel';effect='airSplice';}
     if(id===7 && after && !i){kind='reel';effect='airSplice';}
     if(id===10 && !after && t.indexOf('한빛탑이 물속에')!==-1){kind='below';part=1;}
-    if(id===17&&t==='아홉 시요.') {kind='clock';part=0;effect='airTap';}
-    if(id===26&&t.indexOf('어머니에게 다가갔다')!==-1){kind='house';part=0;}
-    if(id===26&&after&&t.indexOf('오른쪽이네')!==-1){kind='house';part=1;}
+    if(id===17&&t.indexOf('분침이 종을')!==-1) {kind='clock';part=0;effect='airTap';}
+    if(id===26&&t.indexOf('두 아이가 똑같이')!==-1){kind='house';part=0;}
+    if(id===26&&after&&t.indexOf('둘 다 내가 아니야')!==-1){kind='house';part=1;}
     if(id===30 && after && /여기 한 명 더요/.test(t)){kind='sluice';part=1;}
     if(id===31 && after && /자전거|밀가루/.test(t)){kind='belfry';part=1;}
     if(id===32&&after){
-      if(t.indexOf('일곱 살 해준이 혼자')!==-1) {kind='moon';hue=3;part=1;effect='airTap';}
+      if(t.indexOf('이불을 뒤집어')!==-1) {kind='moon';hue=3;part=1;effect='airTap';}
       if(t==='하나.') {kind='clock';hue=0;part=1;}
       if(t==='셋.') {kind='sky';hue=5;part=1;effect='airReply';}
     }
@@ -263,9 +263,9 @@ function cuts(lines,id,after){
       if(/누르|눌러 봐/.test(t)&&kind==='birds')effect='airWhistle';
       if(t.indexOf('두 번 불었다')!==-1) {kind='birds';effect='airChorus';}
     }
-    if(id===33&&i===1){kind='clock';part=1;}
+    if(id===33&&i===1){kind='house';part=1;}
     if(id===33&&i===4)kind='house';
-    if(id===33&&i>=lines.length-7)kind='flower';
+    if(id===33&&i>=lines.length-7)kind='window';
     if(/똑똑|톡톡|두드렸|뚝 끊겼|톡. 톡./.test(t))effect='airTap';
     out.push({kind:kind,hue:hue,part:part,fx:effect});
   }
@@ -275,17 +275,16 @@ function cuts(lines,id,after){
 function role(w,id,after) {
   if(w==='보리')return '성심기사단 기수';
   if(w==='금실')return '성심기사단장 · 보리 엄마';
-  if(w.indexOf('오르벨')!==-1)return '한빛탑의 군주 · 보리 아빠';
+  if(w.indexOf('오르벨')!==-1)return '탑을 받친 보리 아빠';
   if(w==='윤슬')return id<2?'전민동 방송실':'해준의 누나';
   if(w==='해준')return '윤슬의 동생';
   if(w==='옥분')return '윤슬과 해준의 엄마';
-  if(w==='나루')return id>=20?'벨마르의 동생':'수레에 탄 아이';
-  if(w==='벨마르' && id>20)return '나루의 오빠';
+  if(w==='나루')return id>=20?'벨마르의 동생':'문 안에서 온 아이';
+  if(w.indexOf('벨마르')!==-1 && id>=20)return '나루의 오빠';
   if(w==='김철수' && id>=19)return '회관 주인';
-  if(w==='어린 해준')return '일곱 살';
-  if(w==='문 안의 목소리' && id>=24)return '회관 주인 김철수';      // 5.53.0: 누구 목소리인지 (24화부터 이름이 나온다)
+  if(w==='꿈돌이')return '한빛탑의 군주';
+  if(w==='문 안의 목소리' && id>1)return id>=24?'회관 주인 김철수':'첫 맹주 김철수';
   if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';
-  if(w==='가짜 맹주' && id>=27 && (id>27||after))return '내 목소리를 가진 사람';
   return '';
 }
 DS.dramaStage = function(lines,who,opt) {
@@ -306,9 +305,9 @@ DS.dramaStage = function(lines,who,opt) {
     }
   }
   if(!shot) return null;
-  var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'장례 방송':id===33?'아홉 시 칠 분':DS.DRAMA_TITLES[id-1];
+  var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'저녁 당번':id===33?'저녁 먹고 가세요':DS.DRAMA_TITLES[id-1];
   var thread=original && id>0 && id<=32 && !(opt && opt.night) && DS.storyTrail(G.save,id);
-  var sub=!id?'첫 방송':id===33?'마지막 방송':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
+  var sub=!id?'전민동 회관':id===33?'후일담':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-edge"></div>'+
     '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong>'+
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');

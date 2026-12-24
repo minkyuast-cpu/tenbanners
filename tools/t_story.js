@@ -39,7 +39,7 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && /오늘 밤 아홉 시, 맹주 김유신 님이 돌아가셨습니다/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
+  A(pro.length >= 6 && /맹주 김유신 님, 회관에 밥이 좀 남았어요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
     'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 heckles, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);
@@ -236,7 +236,7 @@ module.exports = async function (page, shot, L) {
     Object.keys(DS.ULTS).forEach(function (k) { if (DS.ULTS[k].fl != null) chk(DS.ULTS[k].fl, 'ult.' + k, 34); });
     Object.keys(DS.ULTX || {}).forEach(function (k) { var X = DS.SKILLS[DS.ULTX[k]] || DS.SKILLS[k]; if (X && X.fl != null) chk(X.fl, 'ultx.' + k, 34); });
     // 연대기 · 대 끊김 · 나이 · 출신
-    var V = { a: '가람 스카이워커', b: '나래 스카이워커', full: '가람 스카이워커', house: '스카이워커 가문', union: '타르가르옌 대가문', kid: '다솜', at: '붉은 모래 사막', y1: 123, 'new': '아트레이데스 가문', t: 3, n: 4, c: 12, g: 2 };
+    var V = { a: '가람 스카이워커', b: '나래 스카이워커', full: '가람 스카이워커', house: '스카이워커 가문', union: '타르가르옌 대가문', kid: '다솜', at: '미호동 모래톱', y1: 123, 'new': '아트레이데스 가문', t: 3, n: 4, c: 12, g: 2 };
     each(DS.LIN_TXT, 'chronicle', 90, V); each(DS.AGE_TXT, 'ageTxt', 60, V); each(DS.LAPSE_TXT, 'lapse', 60, V);
     ['heirSb', 'succ', 'lead', 'fuseH', 'recall', 'bury', 'hand', 'house', 'castHeir', 'lapse'].forEach(function (k) { if (!DS.LIN_TXT[k]) bad.push('연대기 글 없음 ' + k); });
     ['wed', 'part', 'widow', 'gone', 'birth', 'death', 'heir', 'adopt', 'kin', 'fuse', 'fuseIn', 'fuseU', 'coffin', 'revive', 'deathNat', 'adult', 'elder'].forEach(function (k) {      // lore.js 가 맡은 연대기 줄 (lineage.js · age.js 의 옛 기본 글을 걷은 자리)
@@ -258,7 +258,7 @@ module.exports = async function (page, shot, L) {
     DS.ui.closeAll(); DS.openMenu('help');
     var o = document.querySelector('#app .ov'), hs = [].map.call(o.querySelectorAll('h4'), function (h) { return h.textContent; }), li = [].map.call(o.querySelectorAll('ul.help li'), function (l) { return l.textContent; });
     var bad = li.filter(function (t) { return !t.trim() || /undefined|NaN|\{[^}]*\}|\[object|<b>|<\/b>/.test(t); });
-    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /열한 번째 수레|선대 단톡방은 떠난 옛 가주들의 훈수다|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
+    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /처음부터 이어 보거나|선대 단톡방은 떠난 옛 가주들의 훈수다|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
   });
   await sleep(300); await ev(() => { var h = document.querySelector('#app .ov #hj' + (document.querySelectorAll('#app .ov ul.help').length - 1)); if (h) h.scrollIntoView(); }); await sleep(250); await shot('help_world');
   A(hp.bad.length === 0 && hp.n >= 70 && hp.hs[hp.hs.length - 1] === '세계' && hp.world === 3 && hp.jump === hp.hs.length, 'help tab renders ' + hp.n + ' items in ' + hp.hs.length + ' sections (' + hp.hs.join(' · ') + '), the 「세계」 section is visible, no empty or unfilled item' + (hp.bad.length ? ' — ' + JSON.stringify(hp.bad.slice(0, 3)) : ''));
@@ -272,7 +272,7 @@ module.exports = async function (page, shot, L) {
     A(got.length === exp.length && got.every((l, i) => l.t === exp[i].t && l.w === (exp[i].w || DS_who(id))) && (await ev(() => window.__storyEnd)) === id,
       'scenario ' + id + ' intro plays to the end in the real UI (' + got.length + ' lines): ' + got.map(l => (l.w ? l.w + ': ' : '') + l.t)[id === 32 ? 4 : 1]);
   }
-  function DS_who(id) { return { 1: '무너진 방앗간', 13: '왕의 무덤 속', 32: '어스름의 문' }[id]; }
+  function DS_who(id) { return { 1: '무너진 방앗간', 13: '물밑 왕릉', 32: '어스름의 문' }[id]; }
   // 맺음 (32번) · 엔딩
   let exp = await ev(() => { DS.ui.closeAll(); var ls = DS.storyResolve(DS.scn(32).outro); DS.ui.story(DS.scn(32).outro, null, DS.scn(32).name); return ls.length; });
   await sleep(450);
@@ -323,7 +323,7 @@ module.exports = async function (page, shot, L) {
     var s = DS.G.save, by = {}; DS.SCENARIOS.forEach(function (x) { by[x.id] = x; });
     var keep = s.fallen; function R(a) { return DS.storyResolve(a).map(function (l) { return (l.w ? l.w + ': ' : '') + l.t; }); }
     s.fallen = []; var none = { o30: R(by[32].outro), end: R(DS.LORE.ending) };
-    s.fallen = [{ n: '옹달', L: 40, pid: 9001, lw: '앞자리… 비우지 마라', at: '서리 궁' }, { n: '가람', L: 30, pid: 9002 }, { n: '잔챙이', L: 2 }];
+    s.fallen = [{ n: '옹달', L: 40, pid: 9001, lw: '앞자리… 비우지 마라', at: '유성온천 서리궁' }, { n: '가람', L: 30, pid: 9002 }, { n: '잔챙이', L: 2 }];
     var got = { o30: R(by[32].outro), end: R(DS.LORE.ending), o5: R(by[5].outro), dead: DS.storyDead(s).map(function (d) { return d.n; }) };
     s.fallen = keep; return { none: none, got: got };
   });
@@ -352,11 +352,11 @@ module.exports = async function (page, shot, L) {
   const has = (arr, re) => arr.some(t => re.test(t));
   const N = ch.out.none, Ca = ch.out.a, Cb = ch.out.b;
   A(ch.bad.length === 0, 'choice branches resolve cleanly (none · all a · all b): 21 · 29 · 32 · ending · 「문 앞의 불」 · aftermath · next-gen 29, and the 12 mission lines');
-  A(has(N.o30, /「나루\. 마루\. 돌쇠/) && has(Ca.o30, /「나루\. 마루\. 돌쇠/) && !has(Cb.o30, /마루\. 돌쇠/) && has(Cb.o30, /「나루\. 돌쇠\./) && has(Cb.o30, /흥얼거렸다\. 「마루\. 마루\.」/) && has(Cb.o30, /장부에 없습니다/),
-    '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it from the grave: ' + Cb.o30.filter(t => /마루|장부/.test(t)).join(' / '));
+  A(has(N.o30, /「나루\. 마루\. 돌쇠/) && has(Ca.o30, /「나루\. 마루\. 돌쇠/) && !has(Cb.o30, /마루\. 돌쇠/) && has(Cb.o30, /「나루\. 돌쇠\./) && has(Cb.o30, /흥얼거렸다\. 「마루\. 마루\.」/) && has(Cb.o30, /임금님은 꼭 자기 차례에 노래/),
+    '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it from the grave: ' + Cb.o30.filter(t => /마루|임금님/.test(t)).join(' / '));
   A(has(N.c16, /지나가는 사람을 지키랬지/) && has(Ca.c16, /지나가는 사람을 지키랬지/) && has(Cb.c16, /짐은 다 내렸다/) && !has(N.c16, /막내|당번/) && has(Ca.c16, /^막내 대공: /) && has(Cb.c16, /^이번 달 당번 대공: /),
     '3 · 24: 「문 앞의 불」 — who shows up and what they say changes (a: ' + Ca.c16.filter(t => /바르간|막내/.test(t)).join(' / ') + ' · b: ' + Cb.c16.filter(t => /바르간|당번/.test(t)).join(' / ') + ')');
-  A(has(N.i21, /지도로 찾았다/) && has(Cb.i21, /앞장서 찾았다/) && !has(N.o29, /고갯마루 손님|장작|흥얼/) && has(Ca.o29, /고갯마루 손님/) && has(Cb.o29, /장작도, 솥도/) && has(Cb.o29, /흥얼거림/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),
+  A(has(N.i21, /바르간의 지도에/) && has(Ca.i21, /바르간의 지도에/) && has(Cb.i21, /바르간이 바지를 걷었다/) && !has(Cb.i21, /바르간의 지도에/) && !has(N.o29, /고갯마루 손님|장작|흥얼/) && has(Ca.o29, /고갯마루 손님/) && has(Cb.o29, /장작도, 솥도/) && has(Cb.o29, /흥얼거림/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),
     '21 intro · 29 outro · ending follow the choices and stay as written when nothing is chosen yet');
   A(N.eg29.length + 3 === Ca.eg29.length && has(Cb.eg29, /지게/) && has(Ca.eg29, /덜 삐뚤다/), 'next-generation 29 intro adds the three choice lines of this generation (' + Ca.eg29.slice(-3).join(' / ') + ')');
   // ── ⑧ 2.6.0 판마다 가운데가 있다 ──
@@ -371,18 +371,18 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 32; n++) {
-        // 5.49.0 서른두 장면은 새 줄 수를 정확히 검사한다. 32번은 살아 있는 사교에게만 한 줄 더 있다.
+        // 5.57.0 서른두 장면은 새 줄 수를 정확히 검사한다. 32번은 살아 있는 사교에게만 한 줄 더 있다.
         [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
           var I = st[1][n].i.length, O = st[1][n].o.length;
-          var counts = '15/20 15/13 13/14 17/11 14/14 13/13 13/15 18/13 12/13 13/13 13/15 12/13 14/15 14/17 25/16 13/12 14/12 12/15 16/12 17/24 15/15 13/13 14/12 14/13 14/12 15/16 12/14 15/13 21/14 12/11 13/14 17/26'.split(' ');
-          var want = n === 32 && st[1] === open ? '17/27' : counts[n - 1];
+          var counts = '15/19 14/14 15/14 17/13 15/15 13/13 13/13 16/15 14/13 15/13 13/14 13/13 13/14 15/15 21/16 13/11 14/14 16/14 14/13 14/20 15/14 15/13 13/13 14/13 13/12 13/13 13/12 15/14 14/10 13/13 16/15 19/24'.split(' ');
+          var want = n === 32 && st[1] === open ? '19/25' : counts[n - 1];
           if (I + '/' + O !== want) bad.push(st[0] + ' ' + n + '번 ' + I + '/' + O + '줄 (' + want + ')');
         });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;
         if (F.some(function (l) { return l.w === '줄수'; })) heroIn++;
         na += txt.split('나 때는').length - 1;
-        if (/이천 년/.test(txt) && [4, 12, 13, 20, 21, 27, 28, 32].indexOf(n) < 0) bad.push(n + '번에 「이천 년」');
+        if (/이천 년/.test(txt) && [32].indexOf(n) < 0) bad.push(n + '번에 「이천 년」');
         F.forEach(function (l) { if (l.w === '전장 메모') memo.push(l.t); if (l.anc && l.c && anc[l.c]) anc[l.c][act(n)]++; });
         P.forEach(function (l) { if (!l.anc && l.c && live[l.c] && l.w !== '줄수') live[l.c][act(n)]++; });
         o.rows.push(n + ':' + fresh[n].i.length + '/' + fresh[n].o.length);
@@ -403,7 +403,7 @@ module.exports = async function (page, shot, L) {
   }, MEMO);
   if (v6.bad.length) console.log(v6.bad.slice(0, 30).join('\n'));
   console.log('     도입/맺음 줄 수(새 판) ' + v6.rows.join(' '));
-  A(v6.bad.length === 0 && v6.heroIn === 32 && v6.memo === 15, 'every stage has a middle (original range or exact extended scene length in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「삼백 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
+  A(v6.bad.length === 0 && v6.heroIn === 32 && v6.memo === 15, 'every stage has a middle (original range or exact extended scene length in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「이천 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
   A(v6.chatEnd <= 10 && v6.na <= 3, 'outros ending on a 단톡방 line: ' + v6.chatEnd + ' of 32 (≤ 10) · 「나 때는」 in the thirty stages: ' + v6.na + ' (≤ 3)');
   A(v6.gate.anc === 1 && v6.gate.live === 1 && v6.gate.hushA === 0 && v6.gate.hushL === 1 && v6.gate.call === 2 && v6.banter >= 100, 'stage 32 reads in both voices (선대 서슬 「교대 왔다, 김철수」 / the living 프레이; the hush line only from a living 아담스; 옥분이네 from either 달래) · ' + v6.banter + ' mid-battle bubbles ≤ 16 chars');
   console.log('story done');

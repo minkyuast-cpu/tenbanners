@@ -71,13 +71,14 @@ module.exports=async(p,shot,L)=>{
       return line();
     },term);
     A(result.includes(term),id+'화 다시 보기 '+result);
+    if(id===14)A(await ev(()=>document.querySelector('.ov.drama [data-memory]')?.dataset.memory)===(way==='arch'?'heels':'splash'),'벤치에 남은 몸짓 '+way);
     await wait(600);await shot('ep'+id);
   }
   await ev(()=>{DS.ui.closeAll();const sc=DS.scn(10);DS.ui.story(sc.intro,null,sc.name);});
   await wait(600);
   const inverted=await ev(()=>{
     const node=document.querySelector('.ov.story.drama:not(.ghost)');
-    for(let i=0;i<3;i++)node.click();
+    for(let i=0;i<10&&!node.querySelector('.line').textContent.includes('한빛탑이 물속에');i++)node.click();
     return node.querySelector('.line').textContent.includes('한빛탑')&&!!node.querySelector('[data-city="below"]');
   });
   A(inverted,'한빛탑을 말하는 줄에 거꾸로 비친 도시가 보인다');await wait(540);await shot('below');

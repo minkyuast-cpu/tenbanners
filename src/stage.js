@@ -220,10 +220,16 @@ DS.stageEnding = function (lines, cb) {
         var lg = logOf(o), line = $('.line', o), t = DS.storyText(l), one = k === 'one' && t ? oneOf(l, t.t) : null;
         if (!re && !quick()) {
           if (i === 0 || i === n - 1) A('airReply');
-          if (t.t.indexOf('보름 뒤, 전민동 방송실') === 0) A('airCall');
-          if (t.t.indexOf('물컵을 두 번') !== -1) A('airTap');
+          if (t.t.indexOf('윤슬이 손목에 붙은 밥풀을') === 0) A('airCall');
+          if (t.t.indexOf('운동화 끈을 한 번') !== -1) A('airTap');
         }
         lg.innerHTML = '';
+        if (keep && DS.parcelArt) {
+          var closeup = $('.stg-laces', keep);
+          if (l && l.parcel === 'tiedPair') {
+            if (!closeup) keep.appendChild(el('<div class="stg-laces" aria-hidden="true">' + DS.parcelArt('tiedPair') + '</div>'));
+          } else if (closeup) closeup.remove();
+        }
         if (one) {      // 단톡방의 「1」이 사라지고 답장이 온다 (훈수 말풍선과 같은 결)
           if (one.cut != null) line.innerHTML = '<span>' + esc(t.t.slice(0, one.cut)) + '</span><span class="re-src">' + esc(t.t.slice(one.cut)) + '</span>';
           lg.innerHTML = '<div class="sbub k-one' + (re || quick() ? ' now' : '') + '"><b class="mh">선대 단톡방</b><span class="mt">읽지 않음 <i class="unread">1</i></span></div>' +

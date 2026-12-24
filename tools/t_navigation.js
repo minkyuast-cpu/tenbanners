@@ -52,7 +52,7 @@ module.exports = async function (page, shot, L) {
   await see('below');
   await tab('leg'); await choose(1, 'held');
   A(await dex.locator('.dexc:visible').count() === 1, 'owned gear only');
-  await reset(); await field.fill('안개 수렁'); await dex.locator('[data-dex="sword.mire"]').click();
+  await reset(); await field.fill('물속 전민동'); await dex.locator('[data-dex="sword.mire"]').click();
   A(!(await dex.locator('.dexsel').innerText()).includes('가라앉은 종'), 'only the location of a hidden item'); await see('leg');
   await tab('mon');
   A(Math.abs(pos-await scroll()) <= 2 && await dex.locator('.dxcho select').last().inputValue() === 'new' && await dex.locator('.dexsel').count() === 1, 'scroll, selected card and filters restored');

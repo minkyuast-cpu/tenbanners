@@ -1601,6 +1601,7 @@ function renderChips() {
     box.appendChild(el);
     G.chipEls[uid] = { el: el, hp: $('.hp u.v', el), lag: $('.hp u.lag', el), mp: $('.mp u', el), tk: $('.tk u', el), lv: $('em', el), tr: $('.tr', el), tt: $('.ctt', el), L: ch.L, md: $('.md', el), ch: id, sig: '', hpW: -1 };
   });
+  DS.xpHud.mount(G);
   if (G.chipEls[G.sel]) G.chipEls[G.sel].el.classList.add('sel');
   G.mdT = 0;
   chipFollow(G.sel, true); chipEdges(box);
@@ -2778,7 +2779,7 @@ function promoOk(q) {
 }
 DS.flushPromos = flushPromos;
 function onEvents(evs) {
-  var sim = G.sim, sv = G.save, i, e, u, lvl = false;
+  var sim = G.sim, sv = G.save, i, e, u, expDrop, lvl = false;
   for (i = 0; i < evs.length; i++) {
     e = evs[i];
     try {      // r30: 사건 하나의 오류가 같은 프레임의 나머지 사건(승리·패배·죽음)을 삼키지 않게
@@ -2793,6 +2794,7 @@ function onEvents(evs) {
         onDrops(e);
         if (G.hunt && !G.scn) G.huntDirty = true;
         var ups = DS.gainExp(sv, e.exp, e.L), ripe = null;
+        if (e.exp > 0) expDrop = e;
         if (ups.length) {
           lvl = true;
           ups.forEach(function (up) {      // r42: 사람마다 — 가주·맹주는 깃발 유닛('c'), 가솔은 제 유닛('m')
@@ -2922,6 +2924,7 @@ function onEvents(evs) {
     }
     } catch (x) { loopErr(x, 'ev:' + e.t); }
   }
+  if (expDrop && G.sim === sim) { try { DS.xpHud.reward(G, expDrop); } catch (x) { loopErr(x, 'xp'); } }
   if (G.huntDirty) { G.huntDirty = false; updateQuest(); }
   if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) c.tt.textContent = tt2; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
   // 전투 시작·끝

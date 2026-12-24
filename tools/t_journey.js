@@ -30,8 +30,8 @@ module.exports = async function (page, shot, L) {
       return [8,20,25].map(n=>DS.storyResolve(DS.scn(n).outro).map(l=>l.t).join(' ')).join(' ');
     };
     const b=branch('b'),a=branch('a');
-    const qa=/길 알려 주는/.test(a)&&/장부에도 읽힐 만큼/.test(a)&&/발판/.test(a)&&!/지게 안에 저거랑/.test(a);
-    const qb=/지게 안에 저거랑/.test(b)&&/저 흥얼대는 양반/.test(b)&&/창에 붙은 번호표|열두 창의 대답/.test(b)&&!/길 알려 주는/.test(b);
+    const qa=/물가에 등불/.test(a)&&/깃대에 마루/.test(a)&&/발판/.test(a)&&!/지게를 배 옆에/.test(a);
+    const qb=/지게를 배 옆에/.test(b)&&/마루가 자기 이름으로/.test(b)&&/창에 입김/.test(b)&&!/물가에 등불/.test(b);
     window.resources=()=>JSON.stringify([s.chs,s.cleared,s.tickets,s.gold,s.bestTenths]);
     window.preRead=window.resources();
     return {fresh,clean,ignored,slower,faster,saved,lost,qa,qb};
@@ -41,7 +41,7 @@ module.exports = async function (page, shot, L) {
   await tap('.menu:not(.ghost) [data-storybook]'); await see('book');
   A(await ev(()=>document.querySelectorAll('.jr-book [data-read]').length===20 && !document.querySelector('[data-read="21"],[data-endstory]')), '깬 이야기만 연다');
   await tap('[data-act="1"]'); await tap('[data-recall="14"]'); await see('story');
-  A(await ev(()=>document.querySelector('.story .line').textContent.includes('누나가 내민 바지를')), '14번 맺음');
+  A(await ev(()=>document.querySelector('.story .line').textContent.includes('진흙 아이를 빈 빵 상자에')), '14번 맺음');
   await tap('.story .skip'); await L.sleep(240); await tap('[data-recall="13"]'); await L.sleep(320); await tap('.story .skip'); await L.sleep(240);      // 이야기가 뜨자마자 누른 넘김은 먹지 않는다 (빠른 기계에서 늘 걸렸다)
   A(await ev(()=>window.preRead===window.resources()&&!document.querySelector('.chov')), '보상과 갈림을 그대로 둔다');
   await tap('.jr-book [data-close]'); await L.sleep(260); await tap('.menu:not(.ghost) [data-journey]'); await see('goals');
