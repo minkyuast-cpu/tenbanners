@@ -11,9 +11,9 @@ DS.EG = { years: 20, L0: 70, step: 0.35, cap: 2.0, last: DS.SCENARIOS.length, P:
 // 장의 글은 lore.js(DS.LORE.gen)에 있다. 여기는 거기 없는 것만: 막의 첫 줄(act) · 쓰러진 곳(fell). {a} 이름  (2.4.1: 늘 가려져 쓰이지 않던 옛 intro · close 기본 글은 걷었다)
 DS.EG_TXT = {
   // r24: 막의 첫 판(1·11·21번)에만, 대수에 따라 돌아가며 — 처음 오는 길인데 낯익다 (같은 줄이 열 판 내내 되풀이되지 않게)
-  act: { 1: ['처음 오는 길인데 발이 먼저 안다. 선대가 걸은 길이다.', '선대 단톡방이 길을 일러 준다. 「왼쪽이다.」 「아니다, 오른쪽이다.」', '이 방앗간 이야기는 자장가로 들었다.'],
-         2: ['샘돌 끝 칸에 선대의 이름이 있다. 그 옆 칸이 비어 있다.', '모래 위 발자국이 낯익다. 선대의 것이다.', '처음 보는 샘인데, 물맛을 안다.'],
-         3: ['김철수가 따라와 혀를 찬다. 「네 선대도 여기서 헤맸다.」', '거울길에 비친 발이 한 발 앞선다. 선대의 걸음이다.', '문 앞까지 몇 걸음인지 몸이 먼저 센다.'] },
+  act: { 1: ['전민동 방앗간에 또 검은 연기가 샌다. 지난번엔 그록의 팔을 잡아끌었다. 이번엔 우리가 먼저 간다.', '선대 단톡방이 길을 일러 준다. 「왼쪽이다.」 「아니다, 오른쪽이다.」', '이 방앗간 이야기는 자장가로 들었다.'],
+         2: ['미호동 마른샘에 물이 고였다. 들여다보니 한빛탑이 거꾸로 서 있다. 물속 대전으로 가는 길이다.', '모래 위 발자국이 낯익다. 선대의 것이다.', '처음 보는 샘인데, 물맛을 안다.'],
+         3: ['김철수가 유성온천 얼음길에서 내 팔을 붙들었다. 「네 선대도 여기서 넘어졌거든. 나도 그렇고.」', '거울길에 비친 발이 한 발 앞선다. 선대의 걸음이다.', '문 앞까지 몇 걸음인지 몸이 먼저 센다.'] },
   fell: '{a}{이가} 쓰러진 곳이다.'
 };
 function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
@@ -706,7 +706,7 @@ if (st0) DS.startScenario = function (s) {
   var S = sv();
   if (S && DS.egPassOn(S)) { U.toast('평화의 창을 먼저 닫아야 합니다'); DS.egPassOpen(S); return; }
   var k = s && s.gen ? 'gen' + s.gen + '_' + s.id : null;
-  if (k && S && !S.seen[k] && s.intro && s.intro.length) { S.seen[k] = 1; if (s.mem) { S.seen['mem' + s.gen + '_' + s.id] = 1; trace('mem', s.id + ':' + s.mem); } U.story(s.intro, function () { st0(s); }, s.name); return; }
+  if (k && S && !S.seen[k] && s.intro && s.intro.length) { S.seen[k] = 1; if (s.mem) { S.seen['mem' + s.gen + '_' + s.id] = 1; trace('mem', s.id + ':' + s.mem); } U.story(s.intro, function () { st0(s); }, s.name, { shot:{id:s.id, gen:s.gen, after:false} }); return; }
   return st0(s);
 };
 // 맺음 기록 창을 닫으면 안내 한 장 (처음 맺음에서만)

@@ -299,7 +299,7 @@ function role(w,id,after) {
   return '';
 }
 DS.dramaStage = function(lines,who,opt) {
-  var shot=opt&&opt.shot, original=true;
+  var shot=opt&&opt.shot, original=!(shot && shot.gen);
   if(!shot&&lines.some(function(l){return l && l.night && l.night.n===29;}))shot={id:29};
   if(!shot&&who==='엔딩')shot={id:33};
   if(!shot&&who){
@@ -319,6 +319,11 @@ DS.dramaStage = function(lines,who,opt) {
   var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'저녁 당번':id===33?'저녁 먹고 가세요':DS.DRAMA_TITLES[id-1];
   var thread=original && id>0 && id<=32 && !(opt && opt.night) && DS.storyTrail(G.save,id);
   var sub=!id?'전민동 회관':id===33?'후일담':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
+  if(shot.gen) {
+    // 다음 대의 도입은 본편과 대사가 다르다. 첫 줄을 대조하면 전투 전에 이미 '전투 후'로 뜬다.
+    sub=shot.gen+'대째　·　전투 전';
+    name=who;
+  }
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-edge"></div>'+
     '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong>'+
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
