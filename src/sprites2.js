@@ -464,6 +464,8 @@ SPR.elder_mundong = def([
   '.kAaaAaaAaaAkok.',
   '..kAAkAAkAAkkok.',
   '...kk.kk.kk..k..'], { l: '#d8d2c4', L: '#9e9686', s: '#e2b894', S: '#b0866a', a: '#6b7088', A: '#474b60', q: '#b8706a', Q: '#7e4a48', o: '#8a6a4a' });
+// 서막의 맹주 (prologue.js · 새 그림은 art3.js 의 warlord_mundong): 한창때의 싸움꾼. 짙은 머리 · 금빛 이마 띠 · 풀빛 도는 잿빛 갑옷 · 칼. 픽셀 그림 모드에서도 제 모습이 나오게 같은 이름으로 올린다
+SPR.warlord_mundong = def(compose('band', 'armor', ['sword']), { a: '#6a7a5a', A: '#46523a', b: '#d8b450', r: '#d8b450', R: '#9c7a3a', h: '#3a2e26', H: '#231b16', m: '#a9b29a', M: '#737c66' });
 
 // ── r8 gfx: 보스마다 얼굴 — 몸통 9종 돌려쓰기 위에 보스별 덧그림 몇 픽셀 + 겹치던 색 벌리기 ──
 // 몸통 격자는 그대로 두고 over() 로 모자·뿔·무늬만 얹는다. 전갈 여왕만 새 격자(졸개 전갈을 24px 정면으로).

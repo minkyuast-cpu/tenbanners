@@ -8,6 +8,8 @@
 //   문이 잠긴 뒤, 해가 뜨기 전에 살아남은 열 사람의 그림과 무엇을 잃었는지 말하는 글 장면이 온다.
 //   고리는 줄다리기다 (5.60.0): 「당겨라!」를 잇달아 눌러야 내려오고, 쉬면 다시 올라가 처음으로 돌아간다. 누를 때마다 떨림(navigator.vibrate)을 부른다.
 //   손댈 곳(「지금!」 · 「밀어라!」 · 「당겨라!」)은 손을 댈 때까지 기다린다. 저절로 넘어가지 않고, 그동안은 지킴이도 세지 않는다. Enter · Space 로도 누른다.
+//   다친 선대는 다친 순간부터 다친 모습으로 그려진다 (붕대 · 밴 피 · 말에서 내린 우레 · 땅에 선 제비). 말 상자의 얼굴도 같이 바뀐다. 움직임 줄이기의 멈춘 그림에서도 같다.
+//   서막의 맹주는 한창때의 싸움꾼 그림(warlord_mundong)이다. 본편 맺음의 노인(elder_mundong)은 그대로다.
 //   한 번 본 기기 · 하던 판이 있는 기기 · 「사건 연출」 끔에서는 틀지 않는다. 자동 시험 브라우저에서는 DS.prologueForce 가 있어야 저절로 튼다 (옛 시험이 그대로 돌게).
 const L = require('./lib.js');
 module.exports = async (page, shot) => {
@@ -38,6 +40,11 @@ module.exports = async (page, shot) => {
   const apart = (a, b) => !a || !b || a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
   // 화면 위쪽에 빛의 탑이 그려져 있나: 탑의 빛깔(크림색) 화소를 센다
   const towerInk = () => ev(() => { const cv = document.querySelector('.prol-cv'), g = cv.getContext('2d'), h = Math.floor(cv.height * (cv.width > cv.height ? 0.95 : 0.36)), d = g.getImageData(0, 0, cv.width, h).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 7) if (d[i] > 245 && d[i + 1] > 235 && d[i + 2] > 190 && d[i + 2] < 235) n++; return n; });
+  // 선대의 몸이 그려진 칸의 화소 (화면 안에 다 들어온 사람만) · 두 장이 다른 만큼 (화소 값 차이의 평균)
+  const boxes = () => ev(() => { const f = DS.prologueInfo(), cv = document.querySelector('.prol-cv'), g = cv.getContext('2d'), out = {}; for (const c in f.box) { const b = f.box[c]; if (b.x < 0 || b.y < 0 || b.x + b.w > cv.width || b.y + b.h > cv.height) continue; out[c] = Array.from(g.getImageData(b.x, b.y, b.w, b.h).data); } return out; });
+  const mad = (a, b) => { if (!a || !b || a.length !== b.length) return 999; let n = 0; for (let i = 0; i < a.length; i++) n += Math.abs(a[i] - b[i]); return n / a.length; };
+  // 멈춘 그림에서 다친 모습을 끄고 켠 두 장을 견준다: 병과 → 몸이 그려진 칸이 달라진 만큼 (두 번 재서 작은 쪽 · 멈춘 그림도 깃발 같은 것이 그릴 때마다 조금씩 다르다)
+  const knob = async () => { const on = await boxes(), out = {}; for (let i = 0; i < 2; i++) { await ev(() => { DS.PROLOGUE.woundArt = false; DS.prologueRedraw(); }); const off = await boxes(); await ev(() => { DS.PROLOGUE.woundArt = true; DS.prologueRedraw(); }); for (const k in on) { const m = mad(on[k], off[k]); out[k] = out[k] == null ? m : Math.min(out[k], m); } } return out; };
   const T = await ev(() => DS.PROLOGUE_TEXT), MSG = await ev(() => DS.ALLY_MSG), NM = '찡규민', TAG = '[찡규민]';
   let c, f;
 
@@ -88,8 +95,13 @@ module.exports = async (page, shot) => {
   f = await info();
   c = await ev(() => ({ bgm: DS.Audio.now(), lineY: DS.PROLOGUE.lineY - DS.PROLOGUE.top, n: DS.PROLOGUE_TEXT.rally.length }));
   A(f.rally && f.caps[0] === T.place && f.enemy === 0 && f.spawned === 0 && f.simT === 0 && f.anc === 10 && f.kim && f.kimY === c.lineY - 3 && c.bgm === 'dark' && f.arc.join(',') === 'rally', 'before the battle the line stands and waits: no dusk on the field yet, the engine is still, ' + TAG + ' stands in front of the line (three rows ahead): 「' + f.caps[0] + '」');
+  // 맹주의 그림: 서막에서는 한창때의 싸움꾼 (갑옷 · 칼 · 머리카락 · 금빛). 본편 맺음의 노인 그림은 그대로다
+  c = await ev(() => { const sp = n => { const q = DS.artSpecOf(n, null, ''); return q && q.S ? { kind: q.kind, head: q.S.head, body: q.S.body, items: q.S.items.join(','), a: q.S.pal.a, c: q.S.pal.c, age: q.S.age } : null; }, px = n => { const cv = DS.spriteCanvas(n, null, { hd: 1 }); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; }, a = px('elder_mundong'), b = px(DS.PROLOGUE_LORD); let d = 0; for (let i = 0; i < b.length; i += 4) if (a.length !== b.length || a[i] !== b[i] || a[i + 3] !== b[i + 3]) d++; return { lord: DS.PROLOGUE_LORD, now: sp(DS.PROLOGUE_LORD), old: sp('elder_mundong'), dawn: DS.say('dawn', 'x').c, diff: d, pix: !!(DS.SPR && DS.SPR[DS.PROLOGUE_LORD] && DS.SPR.elder_mundong) }; });
+  A(f.lord === 'warlord_mundong' && c.lord === f.lord && c.now && c.now.kind === 'human' && c.now.head === 'band' && c.now.body === 'armor' && /sword/.test(c.now.items) && !/staff/.test(c.now.items) && c.now.age === 'prime' && c.diff > 1500, 'the lord on the field is drawn as a fighter in his prime: ' + f.lord + ' (hair under a headband, armour, ' + c.now.items + '; ' + c.diff + ' pixels differ from the old man)');
+  A(c.old && c.old.head === 'bald' && c.old.body === 'robe' && c.old.items === 'staff' && c.old.age === 'elder' && c.dawn === 'elder_mundong' && c.now.a === c.old.a && c.now.c === c.old.c && c.now.c === '#d8b450' && c.pix, 'the ending still uses elder_mundong (bald, robe, staff), untouched; the two share the green-grey cloth and the gold ' + c.now.c);
   await until((t) => DS.prologueInfo().cap.indexOf(t) >= 0, T.rally[0], 6000, 'the first line of the speech comes by itself');
   f = await info(); c = await ev(() => document.querySelector('.prol-cap b').innerHTML);
+  A(f.face === 'warlord_mundong' && (await ev(() => !!document.querySelector('.prol-cap .prol-face canvas'))), 'the face in the speech box is the same new drawing (' + f.face + ')');
   A(f.caps[1] === TAG + ': ' + T.rally[0] && c === '<em class="prol-nm">' + TAG + '</em>' && T.rally.length === 6 && T.rally[0] === '모두 들어라.', TAG + ' speaks to the soldiers behind: 「' + T.rally[0] + '」 (it came by itself after the place line)');
   let rc = await box('.prol-cap'); A(rc && rc.in, 'the speech caption is inside the screen');
   await shot('rally');
@@ -149,6 +161,9 @@ module.exports = async (page, shot) => {
   A(f.fx.beam && f.slow < 0.5 && f.slowN === 1 && f.cap === '', 'the beam fires in slow motion (time scale ' + f.slow + '), with no caption over the impact');
   A(f.beams[0].sol >= 8 && f.beams[0].rear >= 30 && f.sol <= sol0 - 8 && f.rear <= rear0 - 30, 'a whole block is wiped out at once: ' + f.beams[0].sol + ' soldiers and ' + f.beams[0].rear + ' waiting behind them (soldiers ' + sol0 + ' → ' + f.sol + ', rear ' + rear0 + ' → ' + f.rear + ')');
   A(f.anc === 10 && f.kim && ['inf', 'cle', 'mon', 'fly'].every(k => f.wounds.indexOf(k) >= 0) && f.wounds.length === 4, 'the four founders in its path are thrown aside, badly hurt, alive (' + f.wounds.join(', ') + ')');
+  await until(() => DS.prologueInfo().woundArt.length >= 4, null, 3000, 'the wounded drawings');
+  f = await info();
+  A(f.woundArt.length === 4 && ['inf', 'cle', 'mon', 'fly'].every(k => f.woundArt.indexOf(k) >= 0 && f.woundSpr[k][0] === 'x' + k + '_10' && f.woundSpr[k][1] && f.woundSpr[k][1] !== f.woundSpr[k][0]), 'from that moment the four are drawn wounded on the field (' + f.woundArt.map(k => f.woundSpr[k][0] + ' → ' + f.woundSpr[k][1]).join(', ') + '); the other six are drawn as before');
   await shot('beam');
   await until(() => DS.prologueInfo().slow === 1, null, 6000, 'slow motion ends');
   A(true, 'and the time scale returns to normal');
@@ -160,13 +175,17 @@ module.exports = async (page, shot) => {
   await shot('gap');
   await until((t) => DS.prologueInfo().cap.indexOf(t) >= 0, T.infHurt, 8000, 'the founder\'s line');
   await sleep(600); f = await info(); A(f.camZ >= 1.6 && f.lane <= 2, 'the lane stays empty (' + f.lane + ' straggler in it); then close on 바우 (zoom ' + f.camZ + ' at t=' + f.t + '), who lost his people and his shield arm: 「' + T.infHurt + '」');
+  A(f.face === f.woundSpr.inf[1], 'the face beside his line is the wounded drawing too (' + f.face + ')');
   await shot('closeup');
   // ④ 주고받는다: 줄을 다시 세우고, 둘째 빛줄기, 「지금!」, 큰 놈들이 들이받는다
   await until(() => DS.prologueInfo().beams.length >= 2, null, 20000, 'the second beam');
   await sleep(150); f = await info();
   A(f.caps.indexOf('서슬: ' + T.pikeClose) > 0 && f.beams[1].sol >= 1 && f.slowN === 2 && f.wounds.indexOf('arc') >= 0 && f.wounds.indexOf('mag') >= 0 && f.anc === 10, 'the survivors close up; a second, smaller beam takes ' + f.beams[1].sol + ' more and ' + f.beams[1].rear + ' behind; 솔개 and 슬기 are hurt');
+  await until(() => DS.prologueInfo().woundArt.length >= 6, null, 3000, 'two more wounded drawings');
+  f = await info(); A(f.woundArt.indexOf('arc') >= 0 && f.woundArt.indexOf('mag') >= 0 && f.woundArt.length === 6, 'and both are drawn wounded from then on (' + f.woundSpr.arc[1] + ', ' + f.woundSpr.mag[1] + ')');
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'now'; }, null, 15000, 'the first prompt');
   f = await info();
+  A(f.face === f.woundSpr.arc[1], '솔개 speaks with the bandaged eye in the speech box (' + f.face + ')');
   let act = await box('.prol-act'), cap = await box('.prol-cap'), hint = await ev(() => document.querySelector('.prol-hint').innerText);
   A(f.caps.indexOf('솔개: ' + T.arcHurt) > 0 && hint === T.nowHint && act.in && act.h >= 44 && apart(act, cap) && act.t > 844 / 2 && f.slow === 1, '「' + T.arcHurt + '」; then the 「' + T.now + '」 button (' + Math.round(act.w) + '×' + Math.round(act.h) + ') in thumb reach, clear of the caption');
   await sleep(6200);
@@ -183,11 +202,17 @@ module.exports = async (page, shot) => {
   await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '우레: ' + T.cavHurt, 6000, 'the rider\'s line');
   f = await info();
   A(f.beams[2].maul && ['cav', 'pike', 'mar'].every(k => f.wounds.indexOf(k) >= 0) && f.anc === 10 && f.camZ >= 1.6, 'the dusk reels and comes again; the big ones run down the left flank (' + f.beams[2].sol + ' soldiers, ' + f.beams[2].rear + ' behind); 우레 is thrown from his horse, in close-up: 「' + T.cavHurt + '」');
+  A(['cav', 'pike', 'mar'].every(k => f.woundArt.indexOf(k) >= 0) && f.face === f.woundSpr.cav[1], 'the three are drawn wounded, and 우레 speaks with the wounded face (' + f.face + ')');
   // ⑤ A. 어스름의 왕이 나오고, 맹주가 한 글자에 한 번씩 친다
   await until(() => { const f = DS.prologueInfo(); return f.king && f.king.y >= 7; }, null, 25000, 'the king walks out');
   f = await info();
   A(f.caps.indexOf(T.king) > 0 && !f.king.gone && f.king.y === 7, 'the king of the dusk comes out through the gate: 「' + T.king + '」');
   A(f.wounds.length === 10 && f.anc === 10 && f.sol <= 24 && f.rear <= 45, 'by now all ten founders are hurt and all ten stand; the field is thinned: ' + f.sol + ' soldiers and ' + f.rear + ' waiting are left (of 40 and 100)');
+  // 다친 모습: 열 사람 모두 제 다친 그림으로 그려진다. 다치기 전의 그림과 화소가 다르고, 붕대에 밴 핏빛이 더해졌다. 우레는 말 없이, 제비는 용 없이 선다
+  await until(() => DS.prologueInfo().woundArt.length >= 10, null, 4000, 'ten wounded drawings');
+  c = await ev(() => { const f = DS.prologueInfo(), out = {}, red = (p, i) => p[i + 3] > 200 && p[i] > 125 && p[i] < 215 && p[i + 1] < 80 && p[i + 2] < 90; for (const k in f.woundSpr) { const a = DS.spriteCanvas(f.woundSpr[k][0], null, { hd: 1 }), b = DS.spriteCanvas(f.woundSpr[k][1], null, { hd: 1 }), pa = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, pb = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let d = 0, r1 = 0, r0 = 0; for (let i = 0; i < pb.length; i += 4) { if (pa.length !== pb.length || Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]) + Math.abs(pa[i + 3] - pb[i + 3]) > 40) d++; if (red(pb, i)) r1++; if (pa.length === pb.length && red(pa, i)) r0++; } out[k] = { d: d, red: r1 - r0, k0: DS.artSpecOf(f.woundSpr[k][0], null, '').kind, k1: DS.artSpecOf(f.woundSpr[k][1].split('#')[0], null, f.woundSpr[k][1].split('#')[1] || '').kind, same: f.woundSpr[k][1] === DS.prologueWoundName(k) }; } return { n: f.woundArt.length, o: out, lord: f.lord }; });
+  A(c.n === 10 && Object.keys(c.o).length === 10 && Object.keys(c.o).every(k => c.o[k].d >= 300 && c.o[k].red >= 12 && c.o[k].same), 'all ten are drawn with their own wound: each wounded drawing differs from the unwounded one and carries blood-stained bandage (' + Object.keys(c.o).map(k => k + ' ' + c.o[k].d + 'px/' + c.o[k].red + ' red').join(', ') + ')');
+  A(c.o.cav.k0 === 'cav' && c.o.cav.k1 === 'human' && c.o.fly.k0 === 'fly' && c.o.fly.k1 === 'human' && c.lord === 'warlord_mundong', '우레 is drawn on foot (no horse) and 제비 on the ground (no dragon); the lord is still ' + c.lord);
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 15000, 'the shove prompt');
   await sleep(150);
   f = await info();
@@ -491,6 +516,8 @@ module.exports = async (page, shot) => {
   await shot('calm_go');
   c = await ev(() => { const cv = document.querySelector('.prol-cv'), a = cv.toDataURL().length; return new Promise(r => setTimeout(() => r({ same: cv.toDataURL().length === a, anim: getComputedStyle(document.querySelector('.prol-cap')).animationName }), 600)); });
   A(f.frames === 0 && f.enemy >= 20 && f.peak >= 60 && c.same && c.anim === 'none', 'the battle is one still picture (' + f.ally + ' against ' + f.enemy + '), nothing moves');
+  let kb = await knob(), kk = Object.keys(kb).filter(k => k !== 'fly');
+  A(f.woundArt.length === 0 && f.lord === 'warlord_mundong' && kk.length >= 4 && kk.every(k => kb[k] < 7), 'nobody is hurt yet: switching the wound drawings off and on changes no founder in the still (' + kk.map(k => k + ' ' + kb[k].toFixed(1)).join(', ') + ')');
   await sleep(380); await tapScreen(); await sleep(300);
   f = await info(); A(!f.go && f.cap.indexOf(T.inf) >= 0, 'the band goes away with the next line');
   await sleep(380); await tapScreen(); await sleep(500);
@@ -504,12 +531,17 @@ module.exports = async (page, shot) => {
   f = await info(); c = await ev(() => ({ flash: document.querySelector('.prol-flash').classList.contains('on'), quake: document.querySelector('.prol-cv').classList.contains('quake') }));
   A(f.beams.length === 1 && f.beams[0].sol >= 8 && f.lane === 0 && f.cap === T.beamStill && !f.fx.beam && f.slowN === 0 && !c.flash && !c.quake && f.anc === 10 && f.wounds.length === 4, 'a still of the field after the beam: ' + f.beams[0].sol + ' soldiers gone, the lane empty, 「' + T.beamStill + '」 (no flash, no shake, no slow motion)');
   await shot('calm_gap');
+  kb = await knob(); kk = Object.keys(kb).filter(k => f.wounds.indexOf(k) >= 0);
+  A(f.woundArt.length === 4 && f.wounds.every(k => f.woundArt.indexOf(k) >= 0) && kk.length >= 2 && kk.every(k => kb[k] >= 9) && Object.keys(kb).filter(k => f.wounds.indexOf(k) < 0 && k !== 'fly').every(k => kb[k] < 7), 'reduce motion shows the same wounds in the still: the four are drawn wounded, and their pixels differ from the old drawing (' + Object.keys(kb).map(k => k + ' ' + kb[k].toFixed(1)).join(', ') + ')');
   await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.infHurt) >= 0 && f.camZ >= 1.6, 'a close still of 바우: 「' + T.infHurt + '」');
+  A(f.face === f.woundSpr.inf[1], 'with his wounded face in the speech box (' + f.face + ')');
   await tapScreen(); await sleep(450); await tapScreen();
   await until(() => { const f = DS.prologueInfo(); return f && f.prompt; }, null, 8000, 'calm prompt');
   f = await info();
   A(f.prompt.k === 'shove' && !f.prompt.tug && !f.prompt.multi && f.king && !f.king.gone && f.kimY === f.king.y + 4 && f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.syl.length === 0 && f.wounds.length === 10 && f.anc === 10, 'a still of the king and ' + TAG + ' face to face, and one plain tap: 「' + T.shove + '」');
   await shot('calm_king');
+  kb = await knob(); kk = Object.keys(kb);
+  A(f.woundArt.length === 10 && f.lord === 'warlord_mundong' && f.face === 'warlord_mundong' && kk.length >= 3 && kk.every(k => kb[k] >= 9), 'in this still all ten are drawn wounded (' + kk.length + ' of them in view: ' + kk.map(k => k + ' ' + kb[k].toFixed(1)).join(', ') + ')');
   await sleep(5600); f = await info(); A(f.prompt && f.prompt.wait && f.syl.length === 0 && !f.king.gone, 'it waits here too (5.6s untouched)');
   await page.keyboard.press('Enter'); await sleep(400);
   f = await info();

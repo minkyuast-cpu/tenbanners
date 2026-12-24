@@ -70,6 +70,7 @@ var P = DS.PROLOGUE = {
   keep: 7,                                                       // 마지막 병사 몇은 쓰러지지 않는다 (기다리는 동안에도 싸움터가 텅 비지 않게)
   slow: { beam: 0.22, beam2: 0.35, syl: 0.3, lock: 0.3 },        // 느린 화면: 네 군데뿐 (빛줄기 · 둘째 빛줄기 · 첫 글자 · 고리가 잠길 때). 화면의 slowF 를 같이 쓴다
   dpr: 2, lite: false, rear: true, adapt: true,                  // 화면 화소 배율의 위 끝 · 덧그림(빛 · 물비늘) 끄기 · 뒷줄 그리기 · 느리면 스스로 가볍게 (재 볼 때 바꿔 본다)
+  woundArt: true,                                                // 다친 선대를 다친 모습으로 그린다 (끄면 예전의 작은 붕대 표시 · 재 볼 때와 시험에서 바꿔 본다)
   L: { anc: 100, sol: 72, foe: 76, big: 84 }, hm: 3, am: 3, bigHm: 1.5, bigAm: 1.5, ancHp: 5, solHp: 0.6
 };
 var LINE = ['pike', 'cav', 'mar', 'inf', 'cle', 'mon', 'fly', 'arc', 'mag', 'sha'];      // 줄에 서는 차례 (왼쪽부터): 막는 집이 가운데, 쏘는 집이 바깥
@@ -371,6 +372,112 @@ function drawWound(g, kind, p, k) {
     g.restore();
   }
 }
+// ── 다친 선대의 싸움터 모습 (주인: 「보여줘도 된다 리얼리티가 있어야 돼 어차피 카툰풍이잖아」) ──
+//   위의 작은 붕대 표시만으로는 누가 어디를 다쳤는지 싸움 중에 읽히지 않았다. 다친 순간부터 싸움이 끝날 때까지 그 사람의 그림 자체를 바꾼다 (새 그림 모드에서만 · 옛 그림 모드는 위의 붕대 표시 그대로).
+//     바우 = 방패와 방패 들던 팔이 없다, 어깨를 감았다 · 솔개 = 한쪽 눈을 감았다 · 우레 = 말이 없다, 덧댄 다리 · 서슬 = 감은 손 · 너울 = 한쪽 다리가 무릎 아래로 없다, 목발
+//     달래 = 감은 두 손 · 등불 = 귀와 머리를 감았다 · 제비 = 땅에 내려섰다, 팔걸이 · 슬기 = 얼굴 반쪽을 감았다 · 그믐 = 허리를 감고 굽혔다, 지팡이를 짚는다
+//   다치기 전의 모습(병과의 10단 그림)을 그대로 읽어 와 그 위에 덧그린다. 그리는 일은 art2.js 의 사람 그리기가 하고, 여기서는 네 가지만 시킨다 (S.bend 숙임 · S.noBackArm · S.stump · S.post 덧그림).
+//   모두 조금 숙이고(다리를 다친 사람은 더), 걸을 때 한 발마다 몸이 기운다 (절뚝임). 엔진의 사람(자리 · 빠르기 · 능력)은 건드리지 않는다: 화면이 그릴 때 그림 이름만 바꿔 넣는다.
+//   그림은 한 번 구워 두고 다시 쓴다 (프레임마다 새로 그리지 않는다 · 싸움터를 지을 때 미리 굽는다).
+var AT = DS.artTools, HT = DS.artHumanTools, WREG = {}, NOTAG = [], LORD = 'warlord_mundong';      // WREG: 병과 → 다치기 전의 그림 이름 · LORD: 서막의 맹주 그림 (art3.js · 본편 맺음의 노인 elder_mundong 은 그대로 둔다)
+var BANDC = [226, 212, 180], BLD = [156, 24, 38], BLD2 = [198, 54, 62], WOODC = '#6e4c2c';      // 붕대는 흰 갑옷 · 흰 옷과 가려 보이게 삼베빛으로, 테는 굵게
+var WBEND = { inf: 0.07, arc: 0.05, cav: 0.12, pike: 0.06, mar: 0.08, cle: 0.07, mon: 0.06, fly: 0.08, mag: 0.07, sha: 0.3 }, WLIMP = { cav: 0.1, mar: 0.1, sha: 0.08 }, WFOOT = { cav: 1, fly: 1 };      // 숙임 · 절뚝임 · 탈것에서 내린 사람
+function wArt() { return P.woundArt !== false && DS.ART === 'new' && !!(AT && HT && DS.artHuman && DS.artSpecOf); }
+function wName(cls, orig) { var hs = orig.indexOf('#'), q = []; if (DS.rimOf) q.push('r=' + DS.rimOf(10)); if (hs > 0) q.push(orig.slice(hs + 1)); return 'pw' + cls + (q.length ? '#' + q.join(',') : ''); }      // 10단의 금빛 테는 그대로
+function wBand(g, f, sd) { AT.part(g, f, BANDC, { sd: sd == null ? 1.1 : sd, hl: 0.5, ln: 1.25 }); }
+function wRib(g, pts) { AT.line(g, pts, 'rgba(132,116,84,.95)', 0.6); }      // 감은 줄
+function wStain(g, x, y, rx, ry) { g.fillStyle = AT.css(BLD); g.beginPath(); AT.E(g, x, y, rx, ry, 0.3); AT.E(g, x + rx * 0.75, y + ry * 0.5, rx * 0.5, ry * 0.55, 0); AT.E(g, x - rx * 0.8, y + ry * 0.2, rx * 0.4, ry * 0.5, 0); g.fill(); g.fillStyle = AT.css(BLD2); g.beginPath(); AT.E(g, x - rx * 0.1, y - ry * 0.2, rx * 0.42, ry * 0.36, 0.3); g.fill(); }      // 붕대에 밴 피: 번진 얼룩 (둥근 점이 아니게)
+function wFace(g) { g.moveTo(17.6, 24); g.quadraticCurveTo(17.6, 10.8, 31, 10.8); g.quadraticCurveTo(44.6, 10.8, 44.6, 23.4); g.quadraticCurveTo(44.8, 33, 38.6, 36.4); g.quadraticCurveTo(33, 38.6, 26.4, 36.6); g.quadraticCurveTo(17.6, 33.4, 17.6, 24); g.closePath(); }      // 얼굴의 테 (art2.js headFront 와 같다)
+function wOnFace(g, fn) { g.save(); g.beginPath(); wFace(g); g.clip(); g.beginPath(); g.rect(8, 15.7, 48, 30); g.clip(); fn(); g.restore(); }      // 얼굴 안쪽, 관 아래로만
+function wBrow(g, sx) { wBand(g, function (q) { q.rect(12, 16, 38, 4.1); }, 0.8); if (sx != null) wStain(g, sx, 18.1, 2.3, 1.4); }      // 이마를 두른 붕대
+function wMitt(g, x0, y0, x1, y1) { wBand(g, HT.cap(x0, y0, x1, y1, 3)); wBand(g, HT.circ(x1, y1, 3.7)); wRib(g, [x1 - 3, y1 - 1.4, x1 + 2.8, y1 - 2]); wStain(g, x1 + 0.5, y1 + 0.6, 2.1, 1.6); }      // 감은 팔뚝과 손
+function wGrim(g, S, headT) {      // 다문 입 (웃는 입을 지우고): 아파도 서 있는 얼굴. 치고 맞는 자세는 제 표정 그대로
+  if (S.pose === 'atk' || S.pose === 'hit') return;
+  headT(function () { var sk = S.C('s'); g.fillStyle = AT.css(sk); g.beginPath(); AT.E(g, 37, 32.1, 2.5, 1.35); g.fill(); AT.curve(g, 35.2, 33, 37, 31.2, 38.8, 33, AT.css(AT.ink(sk)), 0.85); });
+}
+var WPOST = {
+  inf: function (g, S, upper) { upper(function () {      // 방패 들던 팔이 없다: 가슴을 가로질러 감고, 어깨 끝을 싸맸다
+    wBand(g, function (q) { AT.poly(q, [20.6, 40.6, 38.2, 36.3, 39.4, 39.8, 21.8, 44.1]); }, 0.9);
+    wBand(g, HT.el(20.2, 43.7, 4.2, 4.3, 0.2)); wRib(g, [16.8, 42.4, 23.8, 41.6]); wRib(g, [16.6, 44.8, 23.8, 44.2]);
+    wStain(g, 19.9, 45.9, 2.9, 1.9); wStain(g, 25.6, 40.7, 1.5, 1);
+  }); },
+  arc: function (g, S, upper, headT) { headT(function () {      // 한쪽 눈: 머리를 비스듬히 감고, 눈 위에 덧댔다
+    wOnFace(g, function () { wBand(g, function (q) { AT.poly(q, [47.6, 18.8, 44.4, 13.4, 15.2, 31.6, 18.4, 37]); }, 0.9); wRib(g, [39.6, 17.6, 42.4, 22.4]); wRib(g, [25.4, 26.4, 28.2, 31.2]); wRib(g, [19.4, 30.2, 22, 34.8]); });
+    wBand(g, HT.el(32.9, 26.2, 4.1, 4.3, -0.5)); wStain(g, 32.7, 27.4, 1.9, 1.5);
+  }); },
+  cav: function (g, S, upper, headT) {      // 말에서 떨어졌다: 덧댄 다리 (나무 두 쪽과 붕대), 이마에도 붕대
+    if (!S.bust) {
+      g.save(); g.translate(0, S.step === 2 ? -2.2 : 0);
+      [53.2, 56.1, 59].forEach(function (y) { wBand(g, function (q) { AT.RR(q, 30.4, y, 9.4, 2.6, 1.1); }, 0.6); });
+      [30.7, 39.5].forEach(function (x) { AT.part(g, HT.cap(x, 52.6, x, 61, 1.1), WOODC, { sd: 0.5, hl: 0.3 }); });
+      wStain(g, 35.2, 57.3, 2.6, 1.7); g.restore();
+    }
+    headT(function () { wOnFace(g, function () { wBrow(g, 38.4); }); });
+  },
+  pike: function (g, S, upper) { upper(function () { var h = S._hand || [44.5, 47.5]; wMitt(g, h[0] - 2.4, h[1] - 3.9, h[0], h[1]); }); },      // 창을 쥐던 손
+  mar: function (g, S) {      // 한쪽 다리가 무릎 아래로 없다: 싸맨 끝과 목발
+    if (S.bust) return;
+    AT.part(g, HT.cap(22.2, 41.8, 19.2, 60.8, 1.25), WOODC, { sd: 0.6, hl: 0.3 }); AT.part(g, HT.cap(18.8, 41.5, 25.8, 40.4, 1.45), WOODC, { sd: 0.6, hl: 0.3 });
+    wBand(g, function (q) { AT.RR(q, 23.6, 54.1, 7.6, 4.9, 2.3); }, 0.9); wRib(g, [24.2, 55.7, 30.6, 55.4]); wStain(g, 27.4, 57.9, 2.7, 1.3);
+  },
+  cle: function (g, S, upper) { upper(function () {      // 덴 두 손: 팔뚝까지 감았다
+    var p = S.pose, h = S._hand || [44.5, 47.5], b = p === 'atk' ? [21.5, 45] : p === 'hit' ? [17.5, 42] : [19.5, 47];
+    wMitt(g, (23.4 + b[0]) / 2, (39.5 + b[1]) / 2, b[0], b[1] + 0.4);
+    wMitt(g, (39.2 + h[0]) / 2 + 1, (39.6 + h[1]) / 2, h[0], h[1]);
+  }); },
+  mon: function (g, S, upper, headT) { headT(function () {      // 귀: 이마를 두르고 두 귀를 덮어 턱 밑으로 내려 감았다
+    wOnFace(g, function () { wBrow(g, null); wBand(g, function (q) { q.rect(20.6, 18, 4, 20); }, 0.7); });
+    wBand(g, HT.el(22.6, 27.4, 3.8, 4.9, 0)); wStain(g, 22.3, 28.7, 1.7, 1.9);
+    wBand(g, HT.el(44.2, 26.3, 2, 4, 0)); wStain(g, 44.2, 27.4, 0.8, 1.3);
+  }); },
+  fly: function (g, S, upper) { upper(function () {      // 부서진 어깨: 목에 걸어 맨 팔걸이 (다시는 날지 못한다)
+    wBand(g, function (q) { AT.poly(q, [24.4, 37.3, 26.7, 37.1, 24.5, 43.2, 22.2, 42.8]); }, 0.5);
+    wBand(g, function (q) { AT.poly(q, [35.3, 37.1, 37.5, 37.5, 35.9, 43.2, 33.7, 42.6]); }, 0.5);
+    wBand(g, function (q) { AT.poly(q, [20.4, 42, 36.9, 41, 35.9, 48.9, 26, 50, 21.2, 47.6]); }, 1.6);
+    wRib(g, [22, 44.4, 35.9, 43.4]); wRib(g, [22.6, 46.7, 35.4, 45.9]);
+    AT.part(g, HT.circ(36.7, 45.3, 2), S.C('s'), { sd: 0.6 });
+    wStain(g, 24.2, 43.8, 2.9, 1.9);
+  }); },
+  mag: function (g, S, upper, headT) { headT(function () {      // 덴 얼굴: 반쪽을 감았다
+    wOnFace(g, function () {
+      wBand(g, function (q) { q.rect(12, 14, 22.2, 26); }, 1.6); wBrow(g, null);
+      wRib(g, [16, 23.4, 34, 21.6]); wRib(g, [16, 27.6, 34, 25.8]); wRib(g, [17, 31.8, 34, 30]); wRib(g, [20, 35.6, 34, 34]);
+      wStain(g, 24.8, 29.6, 3.3, 2.5);
+    });
+  }); },
+  sha: function (g, S, upper) { upper(function () {      // 허리: 넓게 감았다 (숙인 몸은 S.bend, 짚은 것은 제 지팡이)
+    wBand(g, function (q) { AT.RR(q, 20.1, 45.2, 22.2, 5, 1.8); }, 1);
+    wRib(g, [25.6, 45.6, 25.2, 49.9]); wRib(g, [31, 45.8, 30.8, 50.1]); wRib(g, [36.4, 45.6, 36.6, 49.9]);
+    wStain(g, 23.3, 47.8, 2.6, 1.6);
+  }); }
+};
+function woundSpec(cls) {
+  if (!WPOST[cls] || !AT || !HT) return null;
+  var orig = WREG[cls] || DS.lookName(cls, 10), hs = orig.indexOf('#'), sp = DS.artSpecOf(hs > 0 ? orig.slice(0, hs) : orig, null, hs > 0 ? orig.slice(hs + 1) : '');
+  if (!sp || !sp.S) return null;
+  var S = {}, k, lurch = WLIMP[cls] || 0.04;
+  for (k in sp.S) S[k] = sp.S[k];
+  S.ride = 0; S.bust = 0; S.bend = WBEND[cls] || 0.06;      // 탈것에서 내렸다 (우레 · 제비)
+  S.post = function (g, S2, upper, headT) { WPOST[cls](g, S2, upper, headT); wGrim(g, S2, headT); };
+  S.items = (S.items || []).filter(function (n) { return !(cls === 'inf' && n === 'shield'); });
+  if (cls === 'inf' || cls === 'fly') S.noBackArm = 1;
+  if (cls === 'mar') S.stump = 0;
+  return { kind: 'human', S: S, aura: sp.aura ? { lv: 1, c: sp.aura.c } : null, olw: sp.olw, wound: cls,      // 몸을 두르던 빛도 사그라든다 (빛살과 빛 고리가 걷힌다)
+    draw: function (g, pose, step, maskOnly) {
+      S.pose = pose; S.step = step; S.maskOnly = maskOnly;
+      g.save(); if (step === 1 && !pose) { g.translate(31, 61.5); g.rotate(lurch); g.translate(-31, -60.7); }      // 절뚝임: 다친 쪽 발을 디딜 때 몸이 앞으로 기운다
+      DS.artHuman(g, S); g.restore();
+    } };
+}
+DS.prologueWoundName = function (cls) { return wArt() && WPOST[cls] ? wName(cls, WREG[cls] || DS.lookName(cls, 10)) : null; };      // 다친 모습의 그림 이름 (한 장으로 보기 tools/prolsheet.js · 시험)
+if (DS.artSpec2) { var artSpec0 = DS.artSpec2; DS.artSpec2 = function (name) { var m = /^pw([a-z]+)$/.exec(name), w = m ? woundSpec(m[1]) : null; return w || artSpec0.apply(this, arguments); }; }
+// 다친 순간 발밑에 떨어진 핏방울 (그림만 · 땅 위, 사람들 아래)
+var WDROP = [[-0.34, 0.62, 2.1], [0.3, 0.74, 1.5], [-0.1, 0.92, 1.1], [0.52, 0.5, 0.9]];
+function drawDrops(g, list) {      // 한 빛깔에 한 번씩만 칠한다 (방울마다 따로 칠하지 않는다)
+  var i, d; if (!list.length) return;
+  g.fillStyle = 'rgba(128,18,32,.85)'; g.beginPath(); for (i = 0; i < list.length; i++) { d = list[i]; g.moveTo(d.x + d.r, d.y); g.ellipse(d.x, d.y, d.r, d.r * 0.5, 0, 0, 6.2832); } g.fill();
+  g.fillStyle = 'rgba(178,34,48,.85)'; g.beginPath(); for (i = 0; i < list.length; i++) { d = list[i]; if (d.r > 1.2) { g.moveTo(d.x - d.r * 0.2 + d.r * 0.45, d.y - d.r * 0.08); g.ellipse(d.x - d.r * 0.2, d.y - d.r * 0.08, d.r * 0.45, d.r * 0.2, 0, 0, 6.2832); } } g.fill();
+}
 
 // ── 싸움이 남긴 것: 문이 잠긴 뒤, 살아남은 열 사람 (글자 없는 그림 한 장 · 가로로 길다) ──
 //   누가 서 있고, 누가 실려 있고, 누가 누구에게 기대는지. 다친 곳은 있는 그대로 그린다 (주인 결정). 본편의 10단 모습 위에 붕대와 빈 자리를 덧그린다.
@@ -486,10 +593,10 @@ function Battle(short, heroTag, wait) {
     var a = sim.add(u); if (!a) return; self.anc[cls] = a; a.holdT = 1e9; a.post = { x: x, y: P.lineY, i: i };      // 줄을 지킨다: 닿는 적만 치고 자리를 뜨지 않는다 (엔진의 「옮긴 자리 지키기」). 마지막에 풀어 준다
     for (var j = 0; j < (short ? P.solShort : P.sol); j++) self.soldier(a, x + (j % 2), P.lineY + 2 + Math.floor(j / 2));
   });
-  // 문을 닫은 맹주: 본편이 「최초의 용사」에게 쓰는 그 모습. 줄 뒤에서 지켜보다가 왕이 나오면 혼자 나선다 (그동안은 누구도 그를 노리지 않는다)
+  // 문을 닫은 맹주: 한창때의 싸움꾼 (갑옷 · 칼 · 금빛 이마 띠와 망토 · art3.js 의 warlord_mundong). 본편 맺음의 노인(elder_mundong)과 같은 사람이라 빛깔을 맞췄다. 줄 뒤에서 지켜보다가 왕이 나오면 혼자 나선다 (그동안은 누구도 그를 노리지 않는다)
   var k = spec('mon', P.L.anc, 9099);
   this.kimPost = { x: P.gx - 6, y: P.lineY + 1 };
-  k.id = 'kim'; k.x = wait ? P.gx : this.kimPost.x; k.y = wait ? P.lineY - 3 : this.kimPost.y; k.name = heroTag || NONAME; k.pro = 'kim'; k.look = null; k.sprite = 'elder_mundong'; k.pal = null; k.flag = true; k.flagCol = '#f6cf57'; k.hero = true;      // 왼쪽 뒤에서 지켜본다 (빛줄기가 지나는 가운데 줄 밖)
+  k.id = 'kim'; k.x = wait ? P.gx : this.kimPost.x; k.y = wait ? P.lineY - 3 : this.kimPost.y; k.name = heroTag || NONAME; k.pro = 'kim'; k.look = null; k.sprite = LORD; k.pal = null; k.flag = true; k.flagCol = '#f6cf57'; k.hero = true;      // 왼쪽 뒤에서 지켜본다 (빛줄기가 지나는 가운데 줄 밖)
   k.mhp = k.hp = k.mhp * 20; k.mp = k.mmp = 9999; k.skills = [];
   this.kim = sim.add(k); if (this.kim) this.kim.holdT = 1e9;
   sim.leader = this.anc.inf ? this.anc.inf.id : null; sim.heroId = this.kim ? this.kim.id : null; sim.combat = true;
@@ -692,8 +799,8 @@ BP.count = function (evs) {
 DS.PrologueBattle = Battle;
 
 // ── 화면 ──
-function faceOf(k) {
-  try { return k === 'kim' ? U.sprTag('elder_mundong', '', 2) : U.sprTag(DS.lookName(k, 10), '', 2); } catch (x) { return ''; }
+function faceOf(k, w) {      // w = 다친 선대의 그림 이름 (다친 뒤로는 말 상자의 얼굴에도 붕대가 보인다)
+  try { return k === 'kim' ? U.sprTag(LORD, '', 2) : U.sprTag(w || DS.lookName(k, 10), '', 2); } catch (x) { return ''; }
 }
 // cb(이름): 이름 칸을 거쳤으면 적은 이름, 아니면 빈 글. opt = { ask 이름 칸부터 · name 이름 칸 없이 틀 때 쓸 이름 · skip 건너뛰기를 둘지 (없으면 기기 표시를 따른다) }
 DS.prologue = function (cb, opt) {
@@ -728,6 +835,7 @@ function open(done, opt, out) {
   var card = root.querySelector('.prol-card'), cardP = card.querySelector('p'), cap = root.querySelector('.prol-cap'), cut = root.querySelector('.prol-cut'), nameBox = root.querySelector('.prol-name');
   var doBox = root.querySelector('.prol-do'), hint = root.querySelector('.prol-hint'), act = root.querySelector('.prol-act'), tapEl = root.querySelector('.prol-tap'), skipEl = root.querySelector('.prol-skip');
   var timers = [], raf = 0, closed = false, prevBgm = '', B = null, V = null, art = null;
+  var wn = {}, wseen = {}, drops = [], stillFn = null;      // 다친 선대: 병과 → 다친 모습의 그림 이름 · 화면에 다친 모습으로 그려진 병과 · 발밑의 핏방울 · 멈춘 그림 다시 그리기 (시험)
   var S = { ph: 'card', buzz: 0, tugBack: 0, caps: [], cards: [], prompts: [], syl: [], t: 0, peak: 0, mode: mode, calm: cm, replay: replay, skipped: false, err: '', frames: 0, simMs: 0, drawMs: 0, simMax: 0, drawMax: 0, qual: P.lite ? 1 : 0, dog: 0, capped: false, tower: false, beatAt: performance.now(), beatBt: 0, frameAt: performance.now(), dogF: 0, run: 0, arc: [], beams: [], slow: 1, slowN: 0, wounds: [] };
   try { prevBgm = DS.Audio && DS.Audio.now ? DS.Audio.now() : ''; } catch (x) {}
   function bgm(n) { try { if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm(n); } catch (x) {} }
@@ -777,7 +885,9 @@ function open(done, opt, out) {
     var col = who && who !== 'kim' ? DS.FLAG[who] : '#f6cf57';
     cap.hidden = false; cap.dataset.who = who || '';
     cap.style.setProperty('--fc', col || '#f6cf57');
-    cap.querySelector('.prol-face').innerHTML = who ? faceOf(who) : ''; if (who) U.hydrate(cap);
+    var wf = who && who !== 'kim' && B && B.wound[who] && B.anc[who] ? woundOf(B.anc[who]) : null;
+    cap.dataset.spr = !who ? '' : who === 'kim' ? LORD : wf || DS.lookName(who, 10);      // 얼굴에 쓴 그림 이름 (시험이 본다)
+    cap.querySelector('.prol-face').innerHTML = who ? faceOf(who, wf) : ''; if (who) U.hydrate(cap);
     cap.querySelector('b').innerHTML = !who ? '' : who === 'kim' ? '<em class="prol-nm">' + esc(hero.tag) + '</em>' : esc(nameOf(who) + ' · ' + clsName(who));
     cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
   }
@@ -917,8 +1027,15 @@ function open(done, opt, out) {
       g.font = '700 ' + (me ? px + 2 : px) + 'px ' + fam;      // 맹주의 이름표는 조금 크고 밝게
       g.lineWidth = 3; g.strokeStyle = '#120e1c'; g.strokeText(txt, p.x, y);
       g.fillStyle = me ? '#ffe9a0' : '#ffffff'; g.fillText(txt, p.x, y);
-      if (B.wound[a.cls] && a.pro === 'anc') drawWound(g, WOUND[a.cls], p, V.k);      // 다친 선대의 붕대
+      if (B.wound[a.cls] && a.pro === 'anc' && !wArt()) drawWound(g, WOUND[a.cls], p, V.k);      // 다친 선대의 붕대 (옛 그림 모드에서만. 새 그림은 그 사람의 그림 자체가 바뀐다 · 아래 build 의 drawUnit)
     }
+  }
+  // 다친 선대의 그림 이름 (없으면 null). 처음 부를 때 다치기 전의 모습을 적어 둔다
+  function woundOf(u) {
+    if (!u || !wArt()) return null;
+    var c = u.cls, n = wn[c];
+    if (n === undefined) { try { WREG[c] = DS.unitSpriteName(u); n = WPOST[c] ? wName(c, WREG[c]) : null; if (n && !DS.artCanvas(n, null, {})) n = null; } catch (x) { n = null; } wn[c] = n; }
+    return n;
   }
   function build() {
     failAt('build');
@@ -926,13 +1043,29 @@ function open(done, opt, out) {
     V = new DS.View(cv);
     V.setScene(B.sim, { rows: B.rows, theme: 'nether', seed: 300, pois: [], decor: [] });
     V.focus = null; V.trans = null; if (P.lite) V.lowFx = true;
-    var ground = V.drawGround; V.drawGround = function (g) { try { drawSky(g); } catch (x0) {} ground.call(this, g); try { drawGate(g, gateC, this.time, cm); drawScorch(g, B, this.time, cm); drawRear(g, B.rearL, this.time, cm, this.cheer, this.cam, this.H / this.k); } catch (x) {} };
+    var ground = V.drawGround; V.drawGround = function (g) { try { drawSky(g); } catch (x0) {} ground.call(this, g); try { drawGate(g, gateC, this.time, cm); drawScorch(g, B, this.time, cm); if (wArt()) drawDrops(g, drops); drawRear(g, B.rearL, this.time, cm, this.cheer, this.cam, this.H / this.k); } catch (x) {} };
     // 백 명의 싸움: 글자는 숫자만, 소리는 드문드문 (본편의 싸움보다 훨씬 많은 사람이 한꺼번에 친다). 고요한 대목에서는 싸움 소리를 멈춘다
     var fl = V.float; V.float = function (x, y, text, col, oo) { if (!oo || !oo.num || this.floats.length > 26) return { x: 0, y: 0, text: '', s: 0, t: 9, life: 0, cutPlaced: true }; return fl.call(this, x, y, text, col, oo); };      // 걸러 낸 글자도 글자 꼴은 갖춘다 (뒤의 덧그림이 길이를 읽는다)
     var sf = V.sfx; V.sfx = function (name, arg) { var now = this.time; if (bt < hushT || (this.sfxT[name] && now - this.sfxT[name] < 0.2)) return; return sf.call(this, name, arg); };
     // 느린 화면: 화면이 원래 가진 slowF(쓰러지는 장면의 느려짐)에 우리 빠르기를 얹는다. 엔진의 시간은 battleTick 이 같은 빠르기로 늦춘다
+    // 다친 선대는 다친 모습으로 그린다: 화면이 그 사람을 그리는 동안만 그림 이름을 바꿔 넣는다 (엔진의 사람은 그대로다). 날던 제비는 땅에 선 것으로 그린다 (그리는 동안만 꼬리표를 뗀다)
+    var du = V.drawUnit; V.drawUnit = function (g, v) {
+      var u = v.u, w = B && u && u.pro === 'anc' && B.wound[u.cls] ? woundOf(u) : null;
+      if (!w) return du.call(this, g, v);
+      if (!wseen[u.cls]) { wseen[u.cls] = 1; for (var q = 0; q < WDROP.length; q++) drops.push({ x: (u.x + 0.5 + WDROP[q][0]) * 16, y: (u.y + WDROP[q][1]) * 16, r: WDROP[q][2] }); }      // 다친 순간: 떨어진 자리에 핏방울
+      var tg = u.tags; v.dn = w; v.dnT = this.time; if (WFOOT[u.cls]) u.tags = NOTAG;
+      try { return du.call(this, g, v); } finally { u.tags = tg; }
+    };
     var dz = V.dzTick; V.dzTick = function (d) { var z = dz ? dz.call(this, d) : 1; if (tk < 1) this.slowF = Math.min(this.slowF || 1, tk); return z; };
     fit();
+    later(function () { warm(0); }, 60);
+  }
+  // 다친 모습의 그림을 미리 구워 둔다 (한 번에 한 사람씩 · 다치는 순간의 느린 화면이 끊기지 않게)
+  function warm(i) {
+    if (!B || i >= LINE.length) return;
+    var n = woundOf(B.anc[LINE[i]]);
+    if (n) for (var q = 0; q < 4; q++) { try { DS.spriteCanvas(n, null, { hd: 1, flip: !!(q & 1), pose: q & 2 ? 'hit' : '' }); } catch (x) {} }
+    later(function () { warm(i + 1); }, 30);
   }
   function paint(dt, evs) {
     if (V.W !== cv.clientWidth || V.H !== cv.clientHeight) fit();
@@ -1268,6 +1401,7 @@ function open(done, opt, out) {
     // 한꺼번에 돌린 싸움의 지금 모습으로 화면의 사람들을 다시 세운다 (움직임 · 불꽃 없이 선 자리만)
     function resync() { V.vu = {}; B.sim.units.forEach(function (u) { if (!u.dead) V.vu[u.id] = V.mkVu(u, true); }); V.parts = []; V.floats = []; V.projs = []; V.lines = []; V.rings = []; V.shapes = []; V.tele = {}; V.shake = 0; V.flashA = 0; }
     function still() { if (!V) return; B.sim.drain(); resync(); aim(); V.frame(0, []); drawOver(); }
+    stillFn = still;
     function redraw() { if (closed || !V) return; if (V.W !== cv.clientWidth || V.H !== cv.clientHeight) { fit(); still(); } timers.push(setTimeout(function () { guard(redraw); }, 400)); }
     function put(u, x, y) { var o = B.sim.at(x, y); if (o && o !== u && !o.dead) { if (o.side === 'enemy') B.fade(o, 0.1); else { var p = B.sim.freeNear(x, y + 2, 'foot', 6); if (p) B.sim.moveTo(o, p.x, p.y); } } B.sim.moveTo(u, x, y); }
     // 싸움 앞의 말 (멈춘 그림 한 장: 줄 앞에 선 맹주) → 「막아라!」 띠와 함께 싸움의 첫 장
@@ -1441,7 +1575,7 @@ function open(done, opt, out) {
     later(function () { if (!B && S.ph === 'card') { build(); BIGS.concat(['duskking']).forEach(function (id) { try { var u = DS.enemySpec(null, 1, { boss: id }); DS.spriteCanvas(u.sprite, u.pal, { hd: 1 }); } catch (x) {} }); paint(0, []); } }, 450);
   }
   // ── 시작 ──
-  o.pro = { info: info, end: end, state: S, tap: tapCard, prompt: function () { return pr; } };
+  o.pro = { info: info, end: end, state: S, tap: tapCard, prompt: function () { return pr; }, redraw: function () { if (stillFn && V && B && !closed) { stillFn(); return true; } return false; } };
   bgm('dark');
   try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (x) {}      // 뒤에 가려진 단추(새로 시작)에 글쇠가 가지 않게
   watch();
@@ -1450,8 +1584,9 @@ function open(done, opt, out) {
     var r = { ph: S.ph, hero: hero.tag, name: out.name, caps: S.caps.slice(), cards: S.cards.slice(), syl: S.syl.slice(), prompts: S.prompts.map(function (p) { return { k: p.k, how: p.how }; }), t: Math.round(bt * 10) / 10, mode: S.mode, calm: S.calm, replay: S.replay, peak: S.peak, frames: S.frames, err: S.err, simMs: S.simMs, drawMs: S.drawMs, simMax: S.simMax, drawMax: S.drawMax, qual: S.qual, dpr: V ? V.dpr : 0, dog: S.dog, capped: S.capped, tower: S.tower, skip: !!skipEl,
       prompt: pr && !pr.done ? { k: pr.k, tug: pr.tug, v: pr.v, multi: !!pr.multi, wait: pr.nudged, slip: pr.slip, taps: pr.taps, ease: Math.round(pr.ease * 100) / 100 } : null, rally: rallyOn, go: !goEl.hidden, buzz: S.buzz, tugBack: S.tugBack, run: S.run, gate: gateC, seal: { on: seal.on, rise: seal.rise, ring: seal.ring, lines: seal.lines, lock: seal.lock >= 0, lit: seal.lock >= 0 ? 10 : Math.min(10, Math.floor(seal.ring * 10 + 0.98)) },
       arc: S.arc.slice(), beams: S.beams.slice(), slow: Math.round(S.slow * 100) / 100, slowN: S.slowN, wounds: S.wounds.slice(), ancEnd: S.ancEnd, pic: pic.dataset.k || '', fx: { dim: Math.round(fx.dim * 100) / 100, charge: !!fx.charge, beam: !!fx.beam },
-      card: card.hidden ? '' : cardP.textContent, cap: cap.hidden ? '' : cap.innerText.replace(/\s+/g, ' ').trim(), glyph: sylEl.hidden ? '' : sylEl.textContent };
-    if (B) { r.ally = B.live('ally'); r.enemy = B.live('enemy'); r.spawned = B.spawned; r.kills = B.kills; r.fell = B.fell; r.ults = B.ults; r.anc = Object.keys(B.anc).filter(function (c) { return !B.anc[c].dead; }).length; r.kim = !!(B.kim && !B.kim.dead); r.kimY = B.kim ? B.kim.y - P.top : null; r.tag = B.kim ? B.kim.name : ''; r.king = B.king ? { y: B.king.y - P.top, gone: !!B.king.dead } : null; r.simT = Math.round(B.sim.t * 10) / 10; r.sol = B.solLive; r.rear = B.rear.filter(function (q) { return q.on; }).length; r.back = B.back; r.wounds = Object.keys(B.wound); r.camZ = Math.round(cam.z * 100) / 100; r.lane = B.beams.length ? B.sol.filter(function (u) { return !u.dead && u.x > B.beams[0].x0 && u.x < B.beams[0].x0 + B.beams[0].w - 1; }).length : -1; }      // 큰 빛줄기가 지나간 줄의 안쪽에 선 병사 수
+      card: card.hidden ? '' : cardP.textContent, cap: cap.hidden ? '' : cap.innerText.replace(/\s+/g, ' ').trim(), face: cap.hidden ? '' : cap.dataset.spr || '', glyph: sylEl.hidden ? '' : sylEl.textContent };
+    if (B) { r.ally = B.live('ally'); r.enemy = B.live('enemy'); r.spawned = B.spawned; r.kills = B.kills; r.fell = B.fell; r.ults = B.ults; r.anc = Object.keys(B.anc).filter(function (c) { return !B.anc[c].dead; }).length; r.kim = !!(B.kim && !B.kim.dead); r.kimY = B.kim ? B.kim.y - P.top : null; r.tag = B.kim ? B.kim.name : ''; r.king = B.king ? { y: B.king.y - P.top, gone: !!B.king.dead } : null; r.simT = Math.round(B.sim.t * 10) / 10; r.sol = B.solLive; r.rear = B.rear.filter(function (q) { return q.on; }).length; r.back = B.back; r.wounds = Object.keys(B.wound); r.camZ = Math.round(cam.z * 100) / 100; r.lord = B.kim ? B.kim.sprite : ''; r.woundArt = Object.keys(wseen); r.woundSpr = {}; r.box = {}; if (V) LINE.forEach(function (c) { var a = B.anc[c], vu = a && V.vu[a.id], q; if (wseen[c]) r.woundSpr[c] = [WREG[c], wn[c]]; if (vu) { q = V.screenOf(vu.x, vu.y); r.box[c] = { x: Math.round((q.x - 8 * V.k) * V.dpr), y: Math.round((q.y - 10 * V.k) * V.dpr), w: Math.round(16 * V.k * V.dpr), h: Math.round(16 * V.k * V.dpr) }; } });      // 맹주의 그림 · 다친 모습으로 그려진 선대와 그 그림 이름 [다치기 전, 다친 뒤] · 선대의 몸이 화면에 그려진 칸 (캔버스 화소 · 깃발과 체력 막대는 그 밖이다 · 시험이 본다)
+      r.lane = B.beams.length ? B.sol.filter(function (u) { return !u.dead && u.x > B.beams[0].x0 && u.x < B.beams[0].x0 + B.beams[0].w - 1; }).length : -1; }      // 큰 빛줄기가 지나간 줄의 안쪽에 선 병사 수
     return r;
   }
   return o;
@@ -1460,4 +1595,6 @@ function open(done, opt, out) {
 DS.prologueInfo = function () { return active && active.pro ? active.pro.info() : null; };
 DS.prologueSkip = function () { if (active && active.pro) { active.pro.end(true); return true; } return false; };
 DS.prologueOn = function () { return !!(active && active.isConnected); };
+DS.PROLOGUE_LORD = LORD;      // 서막의 맹주 그림 이름 (본편 맺음의 노인 elder_mundong 과 다른 그림)
+DS.prologueRedraw = function () { return !!(active && active.pro && active.pro.redraw()); };      // 멈춘 그림(움직임 줄이기)을 다시 그린다 (시험: 다친 모습을 켜고 끈 두 장을 견준다)
 })();

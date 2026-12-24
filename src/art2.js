@@ -150,7 +150,7 @@ function human(g, S) {
     else if (!w || S.body === 'gi') { w = null; S._fist = has('gaunt') ? { metal: true, m: [mute(pal.m || '#cdd5e3'), mute(pal.m || '#cdd5e3'), mute(pal.M || '#8f9ab3')], acc: pal.i || '#d8b450', gem: pal.c || '#62b0ee', grade: 0 } : { metal: false }; }
   }
   var shield = !child && has('shield') && !(S.w && S.w.cat !== 'sword' && S.w.cat !== 'wand');
-  var bs = child ? 0.74 : age === 'teen' ? 0.9 : 1, hs = child ? 0.92 : age === 'teen' ? 0.96 : 1, bend = age === 'elder' ? 0.15 : 0;
+  var bs = child ? 0.74 : age === 'teen' ? 0.9 : 1, hs = child ? 0.92 : age === 'teen' ? 0.96 : 1, bend = S.bend != null ? S.bend : age === 'elder' ? 0.15 : 0;      // S.bend: 윗몸을 이만큼 숙인다 (서막의 다친 선대 · prologue.js)
   var lean = pose === 'atk' ? 0.12 : pose === 'hit' ? -0.17 : pose === 'cast' ? -0.05 : 0, dx = pose === 'hit' ? -1.6 : pose === 'atk' ? 1.2 : 0;
   var robe = !S.ride && S.body !== 'gi' && (S.body === 'robe' || (S.a && S.a.cat === 'robe'));      // 2.2.6: 도복을 입은 무투가는 로브를 걸쳐도 도복 꼴
   var step = S.step || 0;
@@ -186,7 +186,7 @@ function human(g, S) {
   else if (!robe) legs(g, S, step);
   else robeFeet(g, S, step);
   upper(function () {
-    backArm(g, S, shield, pose);
+    if (!S.noBackArm) backArm(g, S, shield, pose);      // S.noBackArm: 뒤쪽 팔을 그리지 않는다 (서막: 팔을 잃은 바우 · 팔걸이를 한 제비)
     torso(g, S, robe);
     if (shield) shieldP(g, S, pose);
   });
@@ -198,6 +198,7 @@ function human(g, S) {
     if (has('beads')) for (var bi = 0; bi < 9; bi++) { var ba = 0.2 + bi / 8 * 2.7; part(g, circ(31 + Math.cos(ba) * 7, 37.6 + Math.sin(ba) * 4.6, bi === 4 ? 1.6 : 1.15), bi === 4 ? '#c0404c' : '#7a5034', { sd: 0.4, hl: 0.4, ln: 0.6 }); }
     if (has('kunai')) { part(g, function (g) { g.moveTo(22, 49); g.lineTo(18, 54.5); g.lineTo(19.5, 55); g.closePath(); }, '#c4ccd8', { sd: 0.3 }); }
   });
+  if (S.post) S.post(g, S, upper, headT);      // 몸을 다 그린 뒤의 덧그림 (서막의 붕대 · prologue.js). upper · headT 는 윗몸 · 머리의 자세를 그대로 따르게 해 준다
   g.restore();
 }
 DS.artHuman = human;
@@ -243,6 +244,7 @@ function legs(g, S, step) {
   [[27.4, step === 1 ? 2.6 : 0, -0.6], [35, step === 2 ? 2.6 : 0, 0.6]].forEach(function (L, i) {
     var x = L[0], up = L[1], k = L[2];
     if (bones) { part(g, cap(x, 50, x + k, 58 - up, 1.2), pant, { sd: 0.5 }); part(g, el(x + k + 0.8, 59.8 - up, 2.8, 1.8), boot, { sd: 0.6 }); return; }
+    if (S.stump === i) { part(g, function (g) { RR(g, x - 2.8, 49, 5.6, 5.4, 2); }, i ? pant : sh1(pant), { sd: 1.0 }); return; }      // S.stump: 이 다리는 무릎 아래가 없다 (서막의 너울 · 붕대는 S.post 가 그린다)
     part(g, function (g) { RR(g, x - 2.8, 49, 5.6, 8 - up, 2); }, i ? pant : sh1(pant), { sd: 1.0 });
     part(g, function (g) { g.moveTo(x - 3, 55 - up); g.lineTo(x + 2.6, 55 - up); g.quadraticCurveTo(x + 5.6, 57 - up, x + 5, 61.6 - up); g.lineTo(x - 3.2, 61.6 - up); g.closePath(); }, i ? boot : sh1(boot), { sd: 1.0, gl: armor ? function (g) { E(g, x - 0.8, 56.6 - up, 1, 0.6); } : null });
   });

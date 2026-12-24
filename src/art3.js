@@ -198,10 +198,12 @@ var HUM = {      // LOOKP 에 없는 사람 모습 (합일 8~10단)
   darkPriest: L('darkhood', 'robe', ['cross'], { a: '#5a2a3a', A: '#3a1a26', x: '#ffd24a', b: '#c0303a' }), skeleton: L('skull', 'bones', ['sword'], { l: '#d8d0bc', L: '#a09a88' }),
   skelArcher: L('skull', 'bones', ['bow'], { l: '#d8d0bc', L: '#a09a88' }),
   elder: L('bald', 'robe', ['staff'], { a: '#8a7a5a', A: '#5e5236', c: '#9fe8ec' }), elder_mundong: L('bald', 'robe', ['staff'], { a: '#6a7a5a', A: '#46523a', c: '#d8b450' }),
+  // 서막의 맹주 (prologue.js): 이천 년 전, 한창때의 싸움꾼이다. 본편 맺음의 노인(elder_mundong)과 같은 사람이라 옷 빛깔(풀빛 도는 잿빛)과 금빛(#d8b450)을 그대로 쓴다. 민머리 · 지팡이 대신 짙은 머리 · 금빛 이마 띠 · 갑옷 · 큰 칼 · 금빛 망토 (난전에서도 눈에 띄게). 문양 · 글자는 없다
+  warlord_mundong: L('band', 'armor', ['cape', 'gsword'], { a: '#6a7a5a', A: '#46523a', b: '#d8b450', B: '#9c7a3a', c: '#d8b450', r: '#d8b450', R: '#9c7a3a', q: '#c9a548', Q: '#8f7430', h: '#3a2e26', H: '#231b16', m: '#a9b29a', M: '#737c66' }),
   npc_0: L('', 'tunic', [], { a: '#b86a48', A: '#7e4630', h: '#6a4228' }), npc_1: L('', 'robe', [], { a: '#6a8a5a', A: '#46603a', h: '#3a2a20', b: '#e9e2d0' }),
   npc_2: L('', 'tunic', [], { a: '#5a6a9a', A: '#3a4670', h: '#a87848' }), npc_3: L('', 'robe', [], { a: '#a85a6a', A: '#783a48', h: '#d8b46a', b: '#f0e6d0' })
 };
-var NPC_SX = { npc_1: 'f', npc_3: 'f', elder: 'm' }, NPC_AGE = { elder: 'elder', elder_mundong: 'elder', npc_2: 'teen' };
+var NPC_SX = { npc_1: 'f', npc_3: 'f', elder: 'm', warlord_mundong: 'm' }, NPC_AGE = { elder: 'elder', elder_mundong: 'elder', warlord_mundong: 'prime', npc_2: 'teen' };
 // 용병 (사람형 넷) — sprites2 merc() 와 같은 생김새
 var SK2 = { s: '#d9a877', S: '#a8754a' }, SK3 = { s: '#9a6a46', S: '#6e4a30' }, SK1 = { s: '#f3c9a1', S: '#cf9670' };
 function mx(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
