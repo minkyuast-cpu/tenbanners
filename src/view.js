@@ -965,7 +965,8 @@ V.legFx = function (e, v, u, on, sim) {
   if (e.k === 'stackHit' && e.v < 5 && e.v !== 1) word = '';      // 연타: 처음 붙을 때 · 다섯 번이 찼을 때
   if (e.k === 'sunder' && e.v === 5) word = '갑옷 부숨';
   // 그 사람 · 그 칸의 쉼
-  if (v.lgFid !== this.lgFight) { v.lgFid = this.lgFight; v.lgT = {}; v.lgF = {}; }
+  // 첫 화면에서 장비 발동이 전투 표시보다 빠르면 두 번호가 모두 비어 있다.
+  if (v.lgFid !== this.lgFight || !v.lgT || !v.lgF) { v.lgFid = this.lgFight; v.lgT = {}; v.lgF = {}; }
   var last = v.lgT[e.k], first = !v.lgF[e.k], live = 0, i;
   for (i = 0; i < this.floats.length; i++) if (this.floats[i].leg) live++;
   var show = !!word && (last == null || this.time - last >= Math.max(0.4, gap)) && (live < LEG_LIVE || first);

@@ -83,7 +83,7 @@ module.exports=async function(p,shot,L){
     if(route==='loss')A(/맹주님 자리 비워.*맹주님 자리야.*한밭수목원.*저랑 누나/.test(t)&&!/저희 둘|한 사람도 잃지|맹주가 문 앞/.test(t),'빈 의자');
     else A(/한 그릇 더요.*한밭수목원.*저희 둘/.test(t)&&!t.includes('맹주님 자리야'),'다 함께 먹는 아침');
   }
-  A(seen.size===38,'수문부터 등잔까지 '+seen.size+'장');
+  A(seen.size===39,'수문부터 등잔까지 '+seen.size+'장');
   await ev(base=>{DS.G.save=JSON.parse(base);DS.storybook();},base);
   const touch=await ev(()=>navigator.maxTouchPoints>0);
   const tap=sel=>touch?p.locator(sel).tap():p.locator(sel).click();

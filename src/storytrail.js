@@ -157,10 +157,12 @@ function found(s,id){
     var held=DS.dockRescue(s);
     if(held)return '수문이 열렸다. 볼코가 '+(held==='tow'?'밧줄로':'그물로')+' 옥분을 붙잡아 줬다. 가짜 종이 뒷칸을 한빛탑으로 끌고 갔다.';
   }
+  var signal=DS.naruSignal(s);
+  if(id===17 && signal!=='-')return (signal==='l'?'나루가 센 불빛은 열한 번.':'나루가 드디어 휘파람으로 답했다.')+' 물속 다리가 닫히기 전에 오빠 벨마르를 만나러 대전역으로 간다.';
+  if(id===32 && signal!=='-')return '해준과 김철수가 함께 나왔다. 나루가 '+(signal==='l'?'부엌 불빛으로':'긴 휘파람으로')+' 역에서 온 오빠를 맞았다. 전민동 회관에서 늦은 저녁을 먹는다.';
   if(id===6){
-    var signal=DS.naruSignal(s);
     if(signal==='l')return '나루가 부엌 창의 불빛을 보고 찾아오기로 했다. 오빠에게도 알리려고 계족산 사당에 간다.';
-    if(signal==='r')return '휘파람을 두 번 불면 나루가 한 번 답하기로 했다. 오빠에게도 알리려고 계족산 사당에 간다.';
+    if(signal==='r')return '휘파람을 짧게 두 번 불면 길게 한 번 답하기로 했다. 오빠에게도 알리려고 계족산 사당에 간다.';
   }
   if(id===8){
     var way=DS.dockRescue(s);
@@ -191,7 +193,8 @@ function found(s,id){
   if(id===20){
     var side=DS.watchInk && DS.watchInk(s);
     var stop=side==null?'이불로 추를 감쌌다.':['불빛에 비친 실을 끊었다.','깃대로 분침을 막았다.','실을 당겨 이불을 들어 올렸다.'][side];
-    return stop+' 기차가 탑으로 가지 않게 원동 불가마에서 진짜 종을 찾아야 한다.';
+    var answer=signal==='l'?'오빠도 불빛을 셌다. ':signal==='r'?'오빠가 휘파람으로 답했다. ':'';
+    return answer+stop+' 기차가 탑으로 가지 않게 원동 불가마에서 진짜 종을 찾아야 한다.';
   }
   if(id===13||id===16||id===19){
     var pick=DS.chPick(s,13);

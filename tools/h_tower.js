@@ -37,13 +37,13 @@ for(const a of ['a','b','']) for(const b of ['a','b','']) for(const k of ['a','b
   A.deepEqual(props(after(18)),['vigil','vigil','vigil']);
   A.deepEqual(props(D.scn(24).intro).filter(x=>!x.startsWith('market')),['welcome','welcome','welcome']);
   A.ok(props(D.LORE.ending).includes('breakfast'));
-  A.deepEqual(props(after(32)),['seatTen','welcome',k?(solo?'palm':'lastLight'):'ticket','seatPact','seatPact','tiedPair','freed']);
+  A.deepEqual(props(after(32)),['seatTen','welcome',a?(a==='a'?'porchLamp':'porchTune'):'porchDoor','porchHome',k?(solo?'palm':'lastLight'):'ticket','seatPact','seatPact','tiedPair','freed']);
   A.equal(after(32).filter(l=>l.rollCall).length,1);
   A.deepEqual(props(D.LORE.ending).filter(x=>x==='steps'||x==='mail'),k?[solo?'steps':'mail']:[]);
   A.equal(JSON.stringify(s),before);
 }
 s.chs={k:'지난 세대',24:'a'};
-A.deepEqual(props(after(32)),['seatTen','welcome','ticket','seatPact','seatPact','tiedPair','freed']);
+A.deepEqual(props(after(32)),['seatTen','welcome','porchDoor','porchHome','ticket','seatPact','seatPact','tiedPair','freed']);
 const lines=after(32), before=JSON.stringify(lines);
 const pair={from:1,to:2}, donor={name:'가람'}, saved={ch:'z',name:'새벽',hp:1};
 const sim={fin:{gen:1},result:'win',byId:{1:donor,2:saved}};

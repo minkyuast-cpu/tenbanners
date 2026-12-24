@@ -83,6 +83,19 @@ module.exports = async (page, shot, L, env) => {
       return { k: k, gid: C[0], gfx: c.gfx.filter(function (q) { return q === k; }).length, gfxAll: c.gfx.length, shown: st.shown[k] || 0, muted: st.muted[k] || 0, words: words, seen: Object.keys(c.seen), ico: !!c.ico[k], allShown: st.log.length, maxLive: c.maxLive };
     };
   });
+  // 처음 열린 화면에서 전투 표시보다 먼저 장비 효과가 도착할 수 있다.
+  const early = await ev(() => {
+    const c = LFX.stage({gid:'sword.sun'}), view = DS.G.view;
+    const v = view.vu[c.a.id], fight = view.lgFight;
+    const hit = () => view.legFx({t:'gearfx',id:c.a.id,k:'firstHit',tid:c.foes[0].id},v,c.a,true,c.sim);
+    try {
+      delete view.lgFight; delete v.lgFid; delete v.lgT; delete v.lgF;
+      hit(); hit();
+      view.lgFight = 1; hit();
+      return [view.legStat.shown.firstHit,view.legStat.muted.firstHit,view.legStat.log.every(x=>x.first)];
+    } finally { view.lgFight = fight; }
+  });
+  A(early[0]===2 && early[1]===1 && early[2], '첫 전투 직전의 첫 칼, 연속 효과 쉼, 다음 전투에서 다시 표시');
   // ── ① 말 표 ──
   let r = await ev(() => {
     var W = DS.LEG_WORD, bad = [], miss = [], k, keys = DS.LEG_FX.slice(), extra = ['killDrain', 'pierce', 'splash', 'echo', 'exec', 'critX', 'goldUp', 'healUp', 'slay', 'reflect', 'lone', 'killGauge', 'eva', 'immune', 'pair', 'killHp'];

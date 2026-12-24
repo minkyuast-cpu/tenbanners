@@ -11269,6 +11269,7 @@ html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradien
 
 /* 화면이 낮아도 으능정이 간판과 회차 질문을 겹치지 않게 둔다. */
 @media (max-height:745px) {
+  .dr-view[data-cut^="bakery/porch"],
   .dr-view[data-cut^="bakery/seat"],
   .dr-view[data-cut^="bakery/reply"],
   .dr-view[data-cut^="bakery/market"] {
@@ -11277,6 +11278,8 @@ html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradien
   }
 }
 @media (orientation:landscape) and (max-height:470px) {
+  .dr-view[data-cut^="bakery/porch"] {translate:0 28px}
+  .dr-view[data-cut^="bakery/porch"] ~ .dr-caption .trail-ask,
   .dr-view[data-cut^="bakery/seat"] ~ .dr-caption .trail-ask,
   .dr-view[data-cut^="bakery/reply"] ~ .dr-caption .trail-ask,
   .dr-view[data-cut^="bakery/market"] ~ .dr-caption .trail-ask {font-size:14px;line-height:1.35;margin-top:5px}
@@ -11323,4 +11326,20 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
   html:not(.calm) .drama:not(.dr-still) .seat-peal {animation:seatPeal .7s ease-in-out 4 alternate}
   html:not(.calm) .drama:not(.dr-still) .seat-pedal {animation:seatPedal 1.6s cubic-bezier(.22,.6,.15,1)}
   html:not(.calm) :is(.drama:not(.dr-still),.seat-moving) .seat-light {animation:seatLight 1.7s ease-in-out infinite alternate}
+}
+
+/* 원촌교의 짧은 두 음과 긴 답. 다시 보기와 정지 화면은 마지막 손짓만 둔다. */
+@keyframes porchWave{0%,100%{transform:translateX(0)}38%{transform:translateX(-17px)}72%{transform:translateX(16px)}}
+@keyframes porchStep{0%{transform:translate(-70px,-7px)}38%{transform:translate(-44px,0)}63%{transform:translate(-24px,-10px)}100%{transform:translate(0,0)}}
+@keyframes porchGrow{from{opacity:.08;stroke-dashoffset:450}to{opacity:1;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.calm) .drama:not(.dr-still) .porch-wave{animation:porchWave 1.38s ease-in-out 2}
+  html:not(.calm) .drama:not(.dr-still) .porch-glow{animation:seatLight 1.1s ease-in-out alternate 2}
+  html:not(.calm) .drama:not(.dr-still) .porch-walk{animation:porchStep 1.12s ease-in-out}
+  html:not(.calm) .drama:not(.dr-still) .porch-reach{animation:mkRise .65s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .porch-one{animation:mkRise .28s ease-out}
+  html:not(.calm) .drama:not(.dr-still) .porch-two{animation:mkRise .28s .3s ease-out backwards}
+  html:not(.calm) .drama:not(.dr-still) .porch-tie,
+  html:not(.calm) .drama:not(.dr-still) .porch-answer{stroke-dasharray:450;animation:porchGrow .85s .62s ease-out backwards}
+  html:not(.calm) :is(.drama:not(.dr-still),.seat-moving) .porch-serve{animation:mkRise .6s ease-out}
 }
