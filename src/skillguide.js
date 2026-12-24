@@ -24,7 +24,7 @@ DS.skillShelf = function () {
     r.tags.concat(r.upTags).forEach(function(t){ if(tags.indexOf(t)<0) tags.push(t); });
   });
   var html=head('위인 찾기')+
-    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술, 동작, 작품 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 기술 · 동작 · 작품"><button data-reset>초기화</button></div>'+
+    '<div class="sg-query"><input type="search" aria-label="이름, 초성, 기술, 동작, 작품 찾기" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="이름 · 고유기 · 기술 · 작품"><button data-reset>초기화</button></div>'+
     '<div class="sg-filters"><select aria-label="병과">'+options(types,'모든 병과')+'<option value="ride">기병 전법</option></select><select aria-label="기본 기술 효과">'+options(tags.sort(),'기본 효과')+'</select></div>'+
     '<div class="sg-cohort">'+['전체','극장','우리 만화','새벽 영웅','각성 동작'].map(function(t,i){
       return '<button data-set="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>';
@@ -70,9 +70,11 @@ DS.skillShelf = function () {
         (!effect || tags.indexOf(effect)>=0) && member(w);
       r.el.hidden=!ok;
       if (ok) {
-        if (!!r.showUp!==up) {
-          r.el.querySelector('strong').textContent=up?r.up.name:w.sk.name;
-          r.el.querySelector('em').textContent=up?r.motion:tags.join(' · ') || '공격';
+        var second=!!(!up && !effect && q && r.secondKey && r.secondKey.indexOf(q)>=0);
+        if (!!r.showUp!==up || !!r.showSecond!==second) {
+          r.showSecond=second;
+          r.el.querySelector('strong').textContent=second?'2단 · '+DS.SECOND[w.id].name:up?r.up.name:w.sk.name;
+          r.el.querySelector('em').textContent=second?DS.secondInfo(w.id).aim:up?r.motion:tags.join(' · ') || '공격';
           r.showUp=up;
         }
         r.el.querySelector('[data-person]').disabled=pin===w;
@@ -182,6 +184,8 @@ DS.skillPair = function (id, other, awakened) {
         '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
     }).join('');
     var detail=root.querySelector('.sg-detail');
+    if (!same) notes+=[a,b].map(function(w) { return '<p><b>'+esc(w.n)+'</b></p>'+DS.secondCard(w.id); }).join('');
+    else notes+=DS.secondCard(a.id);
     detail.innerHTML=notes; detail.scrollTop=0;
     root.scrollTop=0;
     actors=[a,b].map(function(w,i) {

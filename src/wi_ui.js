@@ -230,12 +230,27 @@ DS.wiSkillTags = function (w, aw) {
   if (s.back) add('후퇴');
   return out;
 };
+// 도감, 승급, 사람 창에서 같은 설명을 쓴다. 아직 못 만났다면 개인 단을 짐작하지 않는다.
+DS.secondCard = function (id, who, promo) {
+  var t=DS.secondInfo(id); if (!t) return '';
+  var on=who && DS.tierOfL(DS.pL(who))>=2;
+  var state=promo ? '2단 고유기 · 새로 익힘' : !who ? '2단 고유기' : on ? '2단 고유기 · 사용 중' : '2단에 배움';
+  return '<div class="second-card'+(on?' active':'')+'" data-second="'+id+'">'+
+    '<div class="second-top"><span>'+state+'</span><span>자동 · '+t.cd+'초 간격</span></div>'+
+    '<strong>'+esc(t.name)+'</strong><div class="second-if">'+esc(t.when)+'</div>'+
+    '<div class="second-do"><span>'+esc(t.aim)+'</span> '+esc(t.effect)+'</div></div>';
+};
 function searchKey(r) {
   var w = r.w, sk = w.sk;
   var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
   var ride = ridingOf(w);
   if (ride) words.push('기병 전법 ' + ride.name);
   if (canShow(r)) {
+    var personal=DS.secondInfo(w.id);
+    if (personal) {
+      r.secondKey = [personal.name,personal.when,personal.aim,personal.effect,'2단 고유기'].map(compact).join('|');
+      words.push(r.secondKey);
+    }
     words.push(w.n, w.t, w.at, DS.awakeMotion(DS.SKILLS[DS.wiUlt(w.id,true)]));
     var work = DS.wbWorkOf(w.id);
     if (work) words.push(work.work, work.n);
@@ -265,6 +280,8 @@ function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
   var h = '<div class="widet">' + DS.wiPortrait(w,lookOf(w,r.aw,5),(met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls),w.era ? w.era.rg + ' · ' + w.era.age : '');
   h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
+  var present = s && DS.wiLive(s,w.id);
+  if (canShow(r)) h += DS.secondCard(w.id,present && present.who);
   h += wishHtml(r, s);
   var work = canShow(r) && DS.wbWorkOf(w.id);
   if (work) {
@@ -309,6 +326,10 @@ function pairHtml(a, b) {
   var h = '<div class="wipair"><div class="wipairhead">' + cells(function (r) {
     return '<span class="wipor">' + lookOf(r.w, r.aw, 2) + '</span><b>' + esc(canShow(r) ? r.w.n : '???') + '</b><small>' + esc(CLSN(r.w.cls) + ' · ' + (r.st === 'none' ? '만나기 전' : stTxt(r))) + '</small>';
   }) + '</div>';
+  h += '<h5>2단 고유기 · 자동</h5>' + cells(function (r) {
+    var t=DS.secondInfo(r.w.id);
+    return t ? '<b>'+esc(t.name)+'</b><p>'+esc(t.when)+'</p><p class="second-pair">'+esc(t.aim)+' · '+esc(t.effect)+'</p>' : '';
+  });
   var labels = ['필살기', '각성', '약점', '특색'];
   if (pair.some(function (r) { return ridingOf(r.w); })) labels.push('기병 전법');
   labels.forEach(function (label, i) {
@@ -410,7 +431,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
   });
   var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + (DS.WI_P.only ? (DS.wiWishes(s).length ? ' · 찜한 위인까지 ' + DS.wiPityLeft(s) + '번' : '') : ' · 위인까지 ' + DS.wiPityLeft(s) + '번') + '</small></header>';
   var h = '<div class="wilist"><div class="wifind">' +
-    '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 동작, 전법, 작품 찾기" placeholder="이름 · 기술 · 동작 · 작품"><button data-wireset>지우기</button></div>' +
+    '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 동작, 전법, 작품 찾기" placeholder="이름 · 고유기 · 기술 · 작품"><button data-wireset>지우기</button></div>' +
     '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
     '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
@@ -447,6 +468,9 @@ DS.wiDexOpen = function (at, visibleOnly) {
           var name = r.card.querySelector('b'), text = r.w.n;      // 5.39.0: 이름은 늘 보인다
           if (name.textContent !== text) name.textContent = text;
         }
+        var second = q && r.secondKey && r.secondKey.indexOf(q)>=0;
+        var small = r.card.querySelector('small'), sub = second ? '2단 · '+DS.SECOND[r.w.id].name : r.st==='none' ? r.w.sk.name : r.a ? r.w.at : r.w.t;
+        if (small.textContent !== sub) small.textContent = sub;
         if (r.card.disabled !== (r === pin)) r.card.disabled = r === pin;
         n++; matches.push(r);
       });

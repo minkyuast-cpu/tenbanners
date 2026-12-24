@@ -10768,6 +10768,41 @@ html body #app#app#app #s-game #top #chips .chip .agc { bottom: 1px; }
 }
 /* 가문 창: 큰 이름 바로 밑에 작게 「1단 파이터」 */
 html body #app#app .ph2 .ptn { margin: -2px 0 0; font: 400 12px/15px var(--f-ui); color: var(--a-mute); letter-spacing: -.01em; }
+
+/* 2단 고유기. 위쪽은 습득 시점, 아래는 조건과 실제 받는 사람. */
+.second-card {
+  margin: 9px 0; padding: 11px 13px; text-align: left; min-width: 0;
+  border-radius: 11px; border: 1px solid #435365;
+  background: linear-gradient(110deg,#1c2a39,#141b29);
+  font: 500 13px/1.48 var(--f-ui); color: #f2f6fc;
+  word-break: keep-all; overflow-wrap: anywhere; white-space: normal;
+}
+.second-card.active { border-color: #477a75; background: linear-gradient(110deg,#162f32,#15222e); }
+.second-card .second-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap: 2px 6px; color:#c3cfdf; font-size:11.5px; }
+.second-card .second-top span:first-child { color:#8ee7ce; font-weight:700; }
+.second-card strong { display:block; margin: 3px 0; color:#ffda93; font-size:17px; }
+.second-card .second-if { color: #c5d7e8; }
+.second-card .second-do span, .sdraw .sds.sdp { color: #94edd5; font-weight:700; }
+.second-card .second-do span::after { content:" ·"; }
+.wipair .second-pair { color:#abead9; }
+/* 세로가 짧아도 배운 고유기가 수치 아래로 밀리지 않도록 한다. */
+.result.promo .second-card { width:100%; }
+@media (max-height:720px) {
+  #app .result.promo:has(.second-card) { padding:11px 12px 0; gap:5px; }
+  #app .result.promo .second-card { grid-row:5; margin:2px 0; padding:8px 10px; }
+  #app .result.promo:has(.second-card) .evo { padding:0; }
+  #app .result.promo:has(.second-card) .evo::before { width:178px; height:178px; margin:-89px 0 0 -89px; }
+}
+@media (orientation:landscape) and (min-width:550px) and (max-height:540px) {
+  #app .result.promo:has(.second-card) { grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); column-gap:12px; }
+  #app .result.promo:has(.second-card) > :where(:not(.second-card)) { grid-column:1; min-width:0; max-width:100%; }
+  #app .result.promo:has(.second-card) > .eyebrow { display:none; }
+  #app .result.promo .second-card { grid-area:1 / 2 / 4 / 3; align-self:center; }
+  #app .result.promo:has(.second-card) .loot { grid-area:4 / 2 / 5 / 3; align-self:center; }
+  #app .result.promo:has(.second-card) .nextl { grid-area:5 / 2; font-size:12px; }
+  #app .result.promo:has(.second-card) .stick { grid-column:1 / -1; margin-bottom:10px; }
+  #app .result.promo:has(.second-card) .stats { gap:3px; }
+}
 /* 서막 (prologue.js): 처음 새로 시작할 때의 옛이야기. 화면 전체를 덮고, 글 · 싸움 화면 · 그림을 겹쳐 둔다. */
 html body #app#app .ov.prolog {background:none;z-index:97}
 html body #app#app .ov.prolog>.sheet::before,html body #app#app .ov.prolog>.sheet::after {display:none}

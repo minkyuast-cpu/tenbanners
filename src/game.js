@@ -525,6 +525,7 @@ function refreshUnits(full) {
     if (u.role === 'cmd') { var ch = s.chars[u.ch], who = ch && DS.bearer ? DS.bearer(s, ch) : null; if (ch && (who || !DS.bearer)) spec = DS.cmdSpec(ch, ch.id === s.hero, who); }      // 4.0: 든 사람의 공훈·특성이 얹힌다
     else if (u.role === 'merc') { var own = sim.byId[u.owner], oc = own && s.chars[own.ch], mm = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (oc && mm) spec = DS.mercSpec(oc, mm); }
     if (!spec) return;
+    if (u.wiSt !== spec.wiSt) { u.wiSt = spec.wiSt; delete u._second; }      // 2단 고유기는 깃발이 아니라 사람을 따라간다
     var up = spec.L > u.L || full, r = u.hp / u.mhp, rm = u.mmp ? u.mp / u.mmp : 0;
     UNIT_KEYS.concat(DS.UNIT_KEYS || []).forEach(function (k) { if (spec[k] !== undefined && !UNIT_LIVE[k]) u[k] = spec[k]; });
     u.hp = up ? u.mhp : Math.max(1, Math.round(u.mhp * r)); u.mp = up ? u.mmp : Math.round(u.mmp * rm);

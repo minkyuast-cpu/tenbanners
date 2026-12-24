@@ -737,7 +737,7 @@ function mercInfo(id, parent) {
     else if (ph) html += '<button class="row place pl2" data-goflag="' + ph.id + '">' + crestH(ph, 20) + '<span class="tx"><b>' + esc(pl.t) + '</b><small class="fx2">' + hFx(ph, pl.k === 'fol') + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead(key) + statBars(seat, m) + cmpBlock(key, seat, m);
     var bfl = DS.bearsFlag ? DS.bearsFlag(s, m) : null; if (!bfl && pl.k === 'sb' && ph) bfl = ph;      // r27: 태생 병과 (가주·막사면 그 가문과 맞는지)
-    html += trChips(m, bfl) + ultChip(m, key);
+    html += trChips(m, bfl) + DS.secondCard(m.wi,m) + ultChip(m, key);
     html += lgSpouseRow('merc', m.id);      // r4 가문
     var rec = '<dl class="kv tr2"><dt>함께한 전투</dt><dd class="num">' + (m.b || 0) + '</dd><dt>처치</dt><dd class="num">' + (m.k || 0) + '</dd>' + natureRow(m) + (m.osn ? '<dt>옛 성</dt><dd>' + esc(m.osn) + '</dd>' : '') + (og && og.name ? '<dt>출신</dt><dd><b>' + esc(og.name) + '</b>' + (og.desc ? ' <small class="dim">' + esc(og.desc) + '</small>' : '') + '</dd>' : '') + '</dl>' + agRow(m);
     var parts = pl.k === 'bear' && ph ? DS.powerParts(s, ph, m) : pl.k === 'fol' && ph ? DS.mercParts(s, ph, m) : null;
@@ -770,7 +770,7 @@ function heroInfo(parent) {
     html += vitBars(u, ch.hp, ch.mp, p);
     html += '<button class="row place pl2" data-goflag="' + ch.id + '">' + crestH(ch, 20) + '<span class="tx"><b>' + esc(unitLabel(ch)) + ' 가주</b><small class="fx2">' + hFx(ch, false) + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead('h') + statBars(seat, p) + cmpBlock('h', seat, p);
-    html += trChips(p, ch) + ultChip(p, 'h');
+    html += trChips(p, ch) + DS.secondCard(p.wi,p) + ultChip(p, 'h');
     html += (heroSpouse() ? wedBox() : '') + lgSpouseRow('ch', ch.id);      // r16 person: 혼인 칸 · 2.6.0: 혼인 전에는 집안 줄 하나만 (「배우자 고르기」 단추가 둘이던 것)
     html += personMore('h', seat, p, DS.powerParts(s, ch, p), '<dl class="kv tr2">' + natureRow(p) + '</dl>' + agRow(ch));
     if (DS.rnBtn) html += DS.rnBtn('c', ch.id);
@@ -2022,12 +2022,14 @@ DS.showPromo = function (p, cb) {
   else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 성당에서 합일한다';
   var pl = bw && DS.keepsBody && DS.keepsBody(bw) && p.to < 8 ? 1 : null;      // 2.6.0: 승급하면 옷이 바뀐다 (가문 병과의 그 단 모습). 제 몸을 지닌 종족 · 큰 용병만 제 모습 그대로 — 테두리 빛만 오른다
   var pgq = DS.gradeOfCh(G.save, ch), pfr = function (spr) { return DS.gfr(pgq, spr, { lord: ch.id === G.save.hero, who: ch.id === G.save.hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', cls: 'x' }); };
+  var student = ch.id === G.save.hero ? ch.ps : bw;
+  var second = !p.fused && p.from < 2 && p.to >= 2 && student ? DS.secondCard(student.wi,student,true) : '';
   var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to, ch.tk)) + '</h2>' +
     '<div class="evo' + (pl ? ' keep' : '') + '">' + (p.fused ? '' : pfr(charSpr(ch, 4, p.from)) + '<span class="arr">▶</span>') + pfr(charSpr(ch, 5, p.to)) + '</div>' +
     '<p class="rn">' + esc(DS.charName(ch)) + (p.fused ? '. 두 가주를 받아들여 하나가 되었다' : pl && p.to < 8 ? '. 단이 올랐다' : '. 모습이 바뀌었다') + '</p>' +
     (t7 ? '<p class="say">' + esc(t7) + '</p>' : '') +
     '<div class="stats grow">' + cells + '</div>' + (was ? '<p class="dim">' + (p.to - 1) + '단 동안 오른 능력</p>' : '') +
-    (learned.length ? '<ul class="loot">' + learned.map(function (S) { return '<li class="hl"><b>' + S.name + '</b> 습득. ' + S.desc + '</li>'; }).join('') + '</ul>' : '') +
+    second + (learned.length ? '<ul class="loot">' + learned.map(function (S) { return '<li class="hl"><b>' + S.name + '</b> 습득. ' + S.desc + '</li>'; }).join('') + '</ul>' : '') +
     (p.note ? '<p class="dim">' + esc(p.note) + '</p>' : '') +
     (tail ? '<p class="nextl"><i>앞으로</i>' + esc(tail) + '</p>' : '') +
     '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
@@ -2990,6 +2992,7 @@ function tabHelp() {
       '위쪽 초상화를 눌러 가문을 고른다. 고른 가문은 아래 정보 줄 왼쪽에 문장과 이름으로 보이고, 맨 아래 줄 <b>조작·태세</b> 칸은 그 가문 하나만 바꾼다.',
       '<b>조작 자동/수동</b>: 자동이면 알아서 싸우고 기술과 필살기도 쓴다. 수동이면 내가 누른 대로 움직인다.',
       '<b>기술 예약</b>: 자동 전투 중 쓸 수 없는 기술을 누르면 예약된다. 쓸 수 있게 되면 가장 먼저 쓴다. 다시 누르면 취소. 예약한 기술은 단추에 「예약」, 위쪽 초상에 「예」가 붙는다. 필살기도 덜 찼으면 예약된다.',
+      '<b>위인 고유기</b>는 각자 2단에 익힌다. 들판과 본편에서 조건이 맞으면 저절로 쓰며, 다시 쓰려면 12초가 걸린다. 사람 창과 위인 도감에서 볼 수 있다.',
       '<b>필살기</b>는 누구나 하나씩 타고나고 개인 5단에 깨어난다. 기술 줄 왼쪽 끝 ✦ 칸은 지금 조작하는 가문의 가주 것이다. 누르면 겨누지 않고 바로 쓴다. 조작이 자동인 가문은 게이지가 차면 쓸 때를 골라 스스로 쓴다. 보스가 있으면 보스에게, 아니면 여럿을 맞힐 때. 아끼고 싶으면 그 가문을 수동으로 두면 된다. 조작하던 사람이 쓰러지면 맹주의 것으로 바뀐다.',
       '<b>이름 부르기</b>: 시나리오와 갱도에서 한 싸움에 한 번, 먼저 간 이의 이름을 부른다. 아이템 줄 넷째 칸이다. 그 사람의 그림자가 ' + ((DS.SHADE && DS.SHADE.dur) || 12) + '초 동안 같이 싸우고 걷힌다. 그림자는 고칠 수 없고, 쓰러져도 죽음이 아니다. 맹주가 자동이면 가주가 위태로울 때 스스로 부른다. 들판과 연무장에서는 부를 수 없다.',      // 2.5.0
       '<b>태세 돌격/호위</b>: 맹주를 따르는 가문원에게만 있다. 돌격은 먼저 달려들고, 호위는 맹주 곁의 적만 상대한다.',

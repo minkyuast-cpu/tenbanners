@@ -791,6 +791,19 @@ V.handle1 = function (e, sim) {
       case 'say': if (on) self.float(ux, uy, e.text, u.side === 'ally' ? '#fff3c4' : '#ffb0bc', { dy: -8, life: 1.1 }); break;
       case 'aura': if (v && on && (e.r || 2) < 2) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.4, c: '#9ef08a', r: 14 }); break; }      // 곁 1칸: 작은 고리만 (연환권마다 소리를 내지 않는다)
         if (v && on) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.55, c: '#9ef08a', r: (e.r || 2) * 15 }); self.rings.push({ x: v.x, y: v.y, t: -0.12, dur: 0.5, c: '#fff6d0', r: (e.r || 2) * 10 }); self.burst(v.x, v.y, ['#9ef08a', '#fff6d0'], 6, { up: 22, grav: -20, spd: 12, life: 0.7, spread: 20 }); self.sfx('heal'); } break;      // 2.2.5 기공: 둘레가 낫는다
+      case 'second':
+        if (!v || !on || !DS.SECOND[e.wi]) break;
+        var gift=DS.SECOND[e.wi], tint=e.help?'#8ff3d0':'#ffd48a';
+        if (u.role==='cmd' || u.id===self.sel) self.float(ux,uy,gift.name,tint,{dy:-21,delay:0.08,life:1.15,s:1});
+        e.ids.forEach(function (id) {
+          var to=self.vu[id]; if (!to) return;
+          var x=to.x*16+8, y=to.y*16+6;
+          if (!self.lite && to!==v) self.lines.push({x0:v.x*16+8,y0:v.y*16+6,x1:x,y1:y,c:tint,life:0.22,t:0,w:1,zig:gift.act==='spark'});
+          if (gift.act==='double' && !self.lite) {
+            for (var k=-1;k<=1;k+=2) self.lines.push({x0:x-8*k,y0:y-8,x1:x+8*k,y1:y+8,c:tint,life:k>0?0.32:0.18,t:0,w:2});
+          } else self.rings.push({x:to.x,y:to.y,t:0,dur:0.38,c:tint,r:9,rise:e.help,inv:!e.help});
+        });
+        break;
       case 'mend':      // 2.2.5 기 전하기: 쓰는 이에게서 다친 아군까지 옅은 초록 기 줄기 · 그 자리에 작은 고리 (2.2.6: 등불은 금빛 · 생기 나눔은 자줏빛)
         var mv2 = self.vu[e.tid]; if (!v || !mv2 || !(on || self.onScreen(mv2.u.x, mv2.u.y))) break;
         if (DS.skfx && DS.skfx.cadenceMend) DS.skfx.cadenceMend(self,e,mv2);
