@@ -64,6 +64,7 @@
 | `src/reel.js`, `src/reelgif.js` | 전장의 필름. 시나리오 마지막 60초를 메모리에만 기록한다. 결과 창과 지도에서 다시 보고 GIF로 내보낸다. `node tools/h_reel.js`는 본편 30판을 필름을 켜고 끈 채 한 번씩 싸워 사건 순서와 결과를 비교한다 |
 | `src/journey.js` | 본편을 이긴 가장 짧은 시간 기록(`DS.journeyFix`, `DS.journeyWin`), 지도의 「이야기 다시 보기」(`DS.storybook`)와 「도전 찾기」(`DS.journeyOpen`) |
 | `src/wi_refresh_art.js`, `src/wi_parody_fx.js` | 5.18.0 에 새 얼굴로 바뀐 위인 28명의 머리와 옷 그림, 손님 영웅 30명(wi_parody · wi_parody2)의 전용 필살기 연출 |
+| 내가 저쪽을 맡을게 | 5.54.1. `src/tactic.js`의 `DS.tacTarget`은 `engine.js`에서 자동 기본 공격을 할 때만 이미 닿는 적을 비교한다. 표식은 그 싸움에만 남는다. `view.js`의 tacShot, `supper.js`의 식탁 답장과 `tools/h_roots.js`, `tools/t_roots.js` 참조. |
 | 2단 고유기 | 5.54.0. `src/second_data.js`는 위인 290명의 조건·대상·효과, `src/second.js`는 실제 발동과 설명. 개인 단과 wiSt를 읽고 전투 중에만 기억한다. `tools/h_second.js`와 `tools/t_second.js`로 확인한다. |
 | `src/wi_stats.js` | 위인마다 다른 능력치(`DS.WI_STAT`, 곱하는 곳은 `DS.wiStatApply` 하나). 한 사람의 곱은 1.00, 병과 평균도 1.00 이라 난이도는 그대로다. 표에 없는 위인은 병과 기본. 「특색」 한 줄의 글도 여기서 만든다 |
 | `src/wi_doom_fx.js` | 둠스데이 영웅 30명의 전용 필살기 연출 |
@@ -156,7 +157,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 200개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 201개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

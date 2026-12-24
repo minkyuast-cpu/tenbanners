@@ -124,6 +124,26 @@ function plan(s, sc, key) {
   return p;
 }
 DS.mealOrder = plan;
+// 돌솥밥은 실제로 엄호를 받은 사람이 내민다. 사건이 있는 화의 쪽지와 전사자의 자리는 그대로 둔다.
+var lid = {
+  inf:'방패 뒤에서 안 보일 줄 알았는데 어떻게 봤지? 자, 누룽지 제일 큰 거.',
+  cav:'네가 받아쳐 준 거 말한테도 얘기했어. 얘가 고맙다고 당근을 반이나 남겼다.',
+  pike:'창을 거둘 한 뼘이 모자랐어. 네가 벌어 준 그 한 뼘 덕에 오늘도 밥을 먹네.',
+  fly:'위에서 보니까 네가 딱 보였어. 내 쪽으로 돌아서는 게. …밥 더 줄까?',
+  mar:'악! 엄호를 받았으니 이번엔 내가 숭늉을 지키는 것이다! 앗 뜨거!',
+  arc:'시위 다시 걸 때까지 등을 맡길 사람이 생겼네. 내 옆자리 비워 뒀어.',
+  cle:'네 덕에 붕대 감을 손이 남았어요. 그런데 손 좀 줘 봐요. 거기, 그 손.',
+  mon:'아까 눈 감고 기도할 때 옆에서 누가 받아친 거예요? 아, 어쩐지 대답이 빠르더라.',
+  mag:'네가 막아 준 덕에 주문을 끝까지 외웠어. 밥은 그냥 데운 거야. 진짜로.',
+  sha:'아까 날 노리던 녀석한테 무슨 짓을 한 거야? 내 그림자가 네 옆에 앉겠대.'
+};
+function answer(sim,p) {
+  var a = sim.tacAim, f = a && a.first, who = f && sim.byId[f.mate], partner = f && sim.byId[f.id];
+  if (!who || !partner || who.dead || partner.dead || p.reply || p.k !== sim.tacKey || p.mate) return;
+  if (p.k === 'wall') return { from:who.name, reply:f.actor + ', ' + (lid[who.cls] || '덕분에 밥이 안 식었어. 내 누룽지도 가져가.') };
+  if (p.k === 'vanguard') return { from:who.name, reply:f.actor + ', 내 뒤에 붙어 온 줄 알았는데 벌써 옆이더라. 국밥 둘이 같이 먹자.' };
+  if (p.k === 'kin') return { from:who.name, reply:f.actor + ', 아까처럼 내가 먼저 갈게. 전은 내가 뒤집을 테니 넌 접시 대.' };
+}
 DS.mealWin = function (g, out) {
   var st = g.stats, p = st && st.supper, sim = g.sim, s = g.save;
   if (!p || !sim || sim.result !== 'win' || sim.mode !== 'scn' || !sim.byId || !sim.byId[p.id] || sim.byId[p.id].dead ||
@@ -141,7 +161,10 @@ DS.mealWin = function (g, out) {
   }
   var first = !meal(s);
   if (first) s.firstMeal = { g:p.g, k:p.k, c:p.c, wi:p.w };
-  if (!quiet(s)) out.supper = { from:p.to, dish:p.old || r[0], reply:reply, first:first, gen:p.g };
+  if (!quiet(s)) {
+    var talk = answer(sim,p);
+    out.supper = { from:talk ? talk.from : p.to, dish:p.old || r[0], reply:talk ? talk.reply : reply, first:first, gen:p.g };
+  }
 };
 // 다음 세대의 식당에서만 옛 주문을 읽는다. 지난 장을 다시 봐도 첫 주문은 바뀌지 않는다.
 DS.mealMemory = function (s) {

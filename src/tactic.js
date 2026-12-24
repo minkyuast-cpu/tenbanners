@@ -50,6 +50,9 @@ DS.tacApply = function (sim, key) {
   for (k in c.a || {}) T.a[k] = c.a[k];
   for (k in c.e || {}) if (k !== 'hp') T.e[k] = c.e[k];
   sim.tacKey = key;
+  if (sim.mode === 'scn' && aim[key]) {
+    sim.tacAim = { seq:0, shots:0, turns:0, next:0, marks:key === 'kin' || key === 'wall' || key === 'vanguard' };
+  } else delete sim.tacAim;
   if (c.noitem) sim.inv = {};      // 가방은 그대로다. 이 싸움에서 못 쓸 뿐
   var hk = c.e && c.e.hp;
   if (hk) {
@@ -58,6 +61,72 @@ DS.tacApply = function (sim, key) {
     var a0 = sim.add; sim.add = function (s) { var u = a0.call(this, s); up(u); return u; };
   }
   return T;
+};
+
+// 일곱 작전은 자동 기본 공격의 표적만 고른다. 닿지 않는 적에게 걸어가거나 행동을 하나 더 주지 않는다.
+// 표식은 이 싸움의 적에게만 남긴다. 맹주와 동료가 같은 초에 때려도 마지막 손을 구분한다.
+var aim = DS.TAC_AIM = {
+  vanguard: ['맹주 호응','맹주가 친 적에게 집중','호응', '#ffcf74'],
+  allout: ['강적 우선','공격이나 마공이 가장 높은 적부터','강적 우선', '#ffac91'],
+  swift: ['마무리','남은 체력이 가장 적은 적부터','마무리', '#a2edbc'],
+  wall: ['엄호','동료를 때린 적부터 받아친다','엄호', '#8ce8ff'],
+  focus: ['기술 견제','기술을 준비하는 적, 다음은 치유병','견제', '#c8bcff'],
+  burst: ['보스 집중','보스, 다음은 최대 체력이 큰 적','집중', '#ffce8e'],
+  kin: ['이어치기','가문원이 친 적, 다음은 다른 동료가 친 적','이어치기', '#9cf1d2']
+};
+function soldier(u) { return u && u.side === 'ally' && (u.role === 'cmd' || u.role === 'merc'); }
+DS.tacContact = function (s, v, src) {
+  var k = s.tacKey, a = k === 'wall' ? v : src, f = k === 'wall' ? src : v;
+  if (!soldier(a) || !f || f.side !== 'enemy' || f.dead || f.hp <= 0 || a.hp <= 0) return;
+  if (k === 'vanguard' && a.id !== s.heroId) return;
+  // 같은 상대를 내가 방금 쳐도 직전 동료의 신호는 사라지지 않는다.
+  var marks = f.tacMarks || (f.tacMarks = Object.create(null));
+  marks[a.id] = { at:s.t, n:++s.tacAim.seq };
+};
+function priority(s, u, f) {
+  var k = s.tacKey, best = 0, who;
+  switch (k) {
+  case 'swift': return { score:1/f.hp };
+  case 'burst': return { score:f.role === 'boss' ? Infinity : f.mhp };
+  case 'allout': return { score:Math.max(f.atk || 0, f.mag || 0) };
+  case 'focus': return { score:f.casting ? 2 : f.skills.indexOf('e_heal') >= 0 ? 1 : 0 };
+  }
+  for (var id in f.tacMarks) {
+    var mark = f.tacMarks[id], a = s.byId[id];
+    if (!a || a.dead || s.t-mark.at > 4 || (a === u && k !== 'vanguard')) continue;
+    var score = mark.n + (k === 'kin' && a.role === 'merc' ? s.tacAim.seq : 0);
+    if (score > best) { best = score; who = a; }
+  }
+  return { score:best, mate:who };
+}
+// attack에서 틱을 낼 수 있을 때만 온다. 수동, 도발, 예약, 비켜 쏘기, 동료의 지목과 후발대 수비가 우선이다.
+DS.tacTarget = function (s, u, old, foes) {
+  if (!soldier(u) || !u.auto || u.order || u.rsv || u.rsvU || u.evadeAim || u.holdT > s.t ||
+      (u.hate && u.hateT > s.t) || (s.duet && s.duet.open && s.duet.open.end >= s.t) ||
+      (s.rear && s.rear.until > s.t) || foes.length < 2 || foes.indexOf(old) < 0) return old;
+  var reach = s.reach(u), best = 0, v = old, mate, n = 0;
+  for (var i = 0; i < foes.length; i++) {
+    var f = foes[i];
+    if (f.dead || f.veil || f.gone || f.hp <= 0 || f.side !== 'enemy' || !f.aggro) continue;
+    var d = DS.fpDist(u,f);
+    if (d < u.rng[0] || d > reach) continue;
+    n++;
+    var a = priority(s,u,f);
+    if (a.score > best || (a.score === best && f === old)) { v = f; best = a.score; mate = a.mate; }
+  }
+  if (!best || (n < 2 && v === old)) return old;
+  var m = s.tacAim, key = s.tacKey;
+  if (key === 'wall') delete v.tacMarks[mate.id];      // 한 번 받은 공격에 여럿이 줄줄이 표적을 버리지 않는다
+  m.shots++;
+  if (v !== old) m.turns++;
+  if (!m.first || (v !== old && !m.first.turn)) {
+    m.first = { id:u.id, actor:u.name, foe:v.name, mate:mate && mate !== u ? mate.id : null, turn:v !== old };
+  }
+  if (m.next <= s.t) {
+    m.next = s.t + 6;
+    s.emit({ t:'tacShot', key:key, id:u.id, tid:v.id, mate:mate && mate.id, x:v.x, y:v.y });
+  }
+  return v;
 };
 
 // ── 화면 (브라우저에서만) ──
@@ -76,10 +145,13 @@ DS.tacGate = function (s, sc) {
   var h = '<section class="tacg' + (fresh ? ' in' : '') + '"><h4>작전 카드 <small>하나만 고른다. 안 골라도 된다</small></h4><div class="tacrow">';
   of.forEach(function (k, i) {
     var c = C[k], bet = c.k === 'b', plus = bet ? DS.tacBonus(sc, k, !s.cleared[sc.id]) : 0;
-    h += '<button class="tacc ' + (bet ? 'b' : 't') + (sel === k ? ' on' : '') + '" data-tac="' + k + '" style="--i:' + i + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '" aria-label="' + esc((bet ? '내기 ' : '작전 ') + c.n + '. ' + c.up + '. ' + c.dn) + '">' +
-      '<i class="tkd">' + (bet ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + (plus ? '<strong class="gbgold">+' + U.fmtN(plus) + '골드</strong>' : '') + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
+    h += '<button class="tacc ' + (bet ? 'b' : 't') + (sel === k ? ' on' : '') + '" data-tac="' + k + '" style="--i:' + i + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '" aria-label="' + esc((bet ? '내기 ' : '작전 ') + c.n + '. ' + c.up + '. ' + c.dn + (bet ? '' : '. 자동 기본 공격은 ' + aim[k][1])) + '">' +
+      '<i class="tkd">' + (bet ? '내기' : '작전 · ' + aim[k][0]) + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + (plus ? '<strong class="gbgold">+' + U.fmtN(plus) + '골드</strong>' : '') + '</span><span class="dn">' + esc(c.dn) + '</span></button>';
   });
-  return h + '</div><p class="tacsel">' + (sel ? esc('「' + C[sel].n + '」을 들고 들어간다. 다시 누르면 내려놓는다') : '고르지 않으면 평소대로 싸운다') + '</p>' + DS.mealGate(s, sc, sel) + '</section>';
+  var tip = sel && aim[sel] ? '<span class="aimtip"><strong>자동 기본 공격</strong> ' + esc(aim[sel][1]) + '</span>' : '';
+  return h + '</div><p class="tacsel" aria-live="polite">' +
+    (sel ? (tip ? tip + '<br>' : '') + esc('「' + C[sel].n + '」' + DS.josa1(C[sel].n,'을를') + ' 들고 들어간다 · 다시 눌러 취소') : '고르지 않으면 평소대로 싸운다') +
+    '</p>' + DS.mealGate(s, sc, sel) + '</section>';
 };
 function mode() { return DS.cineMode ? DS.cineMode() : 'full'; }
 function cutin(key) {
@@ -87,7 +159,7 @@ function cutin(key) {
   var host = document.getElementById('s-game'), c = C[key]; if (!host || !c) return;
   var old = document.getElementById('tacin'); if (old) old.remove();
   var el = document.createElement('div'); el.id = 'tacin'; el.className = (c.k === 'b' ? 'b' : 't') + (U.calm && U.calm() ? ' calm' : ''); el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="tacbig"><i class="tkd">' + (c.k === 'b' ? '내기' : '작전') + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + '</span><span class="dn">' + esc(c.dn) + '</span></div>';
+  el.innerHTML = '<div class="tacbig"><i class="tkd">' + (c.k === 'b' ? '내기' : '작전 · ' + aim[key][0]) + '</i><b>' + esc(c.n) + '</b><span class="up">' + esc(c.up) + '</span><span class="dn">' + esc(c.dn) + '</span></div>';
   host.appendChild(el);
   setTimeout(function () { if (el.parentNode) el.remove(); }, mode() === 'short' ? 1500 : 2300);
   if (DS.Audio && DS.Audio.sfx) try { DS.Audio.sfx('ready'); } catch (x) {}
@@ -123,6 +195,11 @@ setInterval(function () {      // 싸움이 끝나 다른 곳으로 가면 「�
 }, 500);
 // 4.2.0: 내기의 골드는 이긴 그 자리에서 받는다 (결과 창을 보기 전에 창을 닫아도 남는다). 결과 창은 한 줄만 그린다
 var ac0 = DS.applyClear;
+function report(m) {
+  var a = m.sim.tacAim, f = a && a.first;
+  // 사람 둘은 대표 장면이다. 부대 합계는 처치가 아니라 평소와 다른 적을 겨눈 횟수다.
+  return f ? f.actor + ' → ' + f.foe + (a.turns ? ' · 부대 표적 변경 ' + a.turns + '회' : '') : '';
+}
 if (ac0) DS.applyClear = function (save, s) {
   var out = ac0.apply(this, arguments);
   try {
@@ -131,7 +208,7 @@ if (ac0) DS.applyClear = function (save, s) {
     if (m && out && s && m.scn === s && m.sim === G.sim && save === G.save && C[m.key] && !out.tac) {
       var c = C[m.key], g = DS.tacBonus(s, m.key, !!out.first);
       if (g) { save.gold = (save.gold || 0) + g; st(save).bw++; }
-      out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = out.tac;
+      out.tac = { key: m.key, gold: g, bet: c.k === 'b', note:report(m) }; DS.tacLast = out.tac;
     }
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
@@ -145,14 +222,14 @@ if (sr0) DS.showResult = function (s, out, cb) {
   else if (m && s && m.scn === s && out && C[m.key]) {
     var c = C[m.key], g = DS.tacBonus(s, m.key, !!out.first);
     if (g) { sv.gold = (sv.gold || 0) + g; st(sv).bw++; }
-    res = out.tac = { key: m.key, gold: g, bet: c.k === 'b' }; DS.tacLast = res;
+    res = out.tac = { key: m.key, gold: g, bet: c.k === 'b', note:report(m) }; DS.tacLast = res;
     if (g && U.persist) U.persist();
   }
   if (m && s && m.scn === s) { cur = null; try { unmark(s); } catch (x) {} }
   var r = sr0.apply(this, arguments);
   if (res) {
     var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot'), c2 = C[res.key];
-    if (ft) ft.insertAdjacentHTML('afterbegin', '<p class="msnres tacres ok"><b>' + esc((res.bet ? '내기 ' : '작전 ') + '「' + c2.n + '」') + '</b><span>' + esc(res.bet ? '내기에서 이겼다' : c2.up + ', ' + c2.dn) + '</span>' + (res.gold ? '<em>+' + U.fmtN(res.gold) + '골드</em>' : '') + '</p>');
+    if (ft) ft.insertAdjacentHTML('afterbegin', '<p class="msnres tacres ok"><b>' + esc((res.bet ? '내기 ' : '작전 ') + '「' + c2.n + '」') + '</b><span>' + esc(res.bet ? '내기에서 이겼다' : res.note || c2.up + ', ' + c2.dn) + '</span>' + (res.gold ? '<em>+' + U.fmtN(res.gold) + '골드</em>' : '') + '</p>');
     if (res.gold) { var gb = document.getElementById('gold'); if (gb) gb.textContent = U.fmtN(sv.gold); }
   }
   return r;
