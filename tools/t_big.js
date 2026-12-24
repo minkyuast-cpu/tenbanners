@@ -149,7 +149,9 @@ module.exports = async (page, shot, L) => {
     await vshot(nm, await bossClip()); await shot(nm.replace('.png', ''));
   }
   await ev(() => { if (DS.G.sim && !DS.G.sim.result) DS.G.sim.win(); }); await L.settle(page, 15000);
-  await fight(30, false);
+  const gateId = await ev(() => { var g = DS.SCENARIOS.filter(function (sc) { return sc.boss === 'herald'; })[0]; return g && g.id === DS.EG.last ? g.id : 0; });      // 5.56.1: 어스름의 문은 마지막 판 (32번). 번호를 박지 않고 보스로 찾는다
+  A(gateId > 0, 'the gate (boss herald) is the last scenario: ' + gateId);
+  await fight(gateId, false);
   const dk = await ev(() => { var sim = DS.G.sim, h = sim.units.filter(function (u) { return u.role === 'boss'; })[0]; DS.G.view.focus = h.id; sim.rouse(h); DS.finSkip(sim, 3); if (DS.finBandSkip) DS.finBandSkip(); var k = sim.units.filter(function (u) { return u.role === 'boss' && !u.dead && !u.veil; })[0]; if (k) DS.G.view.focus = k.id; return k ? { n: k.name, fw: k.fw, fh: k.fh } : null; });
   await L.sleep(2400);
   A(dk && dk.fw === 2 && dk.fh === 4, 'the second phase (' + (dk && dk.n) + ') is a 2×4 body');

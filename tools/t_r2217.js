@@ -6,7 +6,7 @@ function GEN2() {
   function tick(sec, yrs) { s.time = (s.time || 0) + sec; if (yrs) DS.ageAdvance(s, yrs * Y); }
   s.gold = 300000; s.opt.cine = 'off'; s.crest = 1;
   DS.houseOpenN(s, 6); DS.mercTidy(s); DS.pSync(s);
-  for (id = 1; id <= 30; id++) { tick(300, id % 5 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
+  for (id = 1; id <= DS.EG.last; id++) { tick(300, id % 5 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   var h = s.chars[s.hero]; h.ls = DS.ageOf(s, h) + 60;
   tick(200); DS.standMark(s, 7); DS.standClose(s, { w: 6, r: 6, b: 2, last: '' });
   var st = DS.egStart(s);
@@ -28,19 +28,19 @@ module.exports = async function (page, shot, L) {
     const tws = Object.keys(R.tw).map(k => R.tw[k]), bad = tws.filter(k => !DS.r2Twist(k));
     const fx = DS.fixSave(Object.assign(JSON.parse(JSON.stringify(DS.G.save)), { r2: { ask: 9, g: 7, c: { 3: 1, 99: 1, x: 1 }, hist: [{ g: 2, n: 30, fin: 1 }, { g: 1 }, 'no', { g: 3, n: 999, fin: 0, y: -4 }] } }));
     const fx2 = DS.fixSave(Object.assign(JSON.parse(JSON.stringify(DS.G.save)), { r2: 'bad' })), fx3 = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save)));
-    return { n: ord.length, uniq: new Set(ord).size, last: ord[29], moved: ord.filter((id, i) => id !== i + 1).length, zoneOk, tw: tws.length, bad, lines: Object.keys(DS.R2_TXT.scn).length,
+    return { N: DS.SCENARIOS.length, gate: DS.EG.last, gateBoss: DS.scn(DS.EG.last).boss, n: ord.length, uniq: new Set(ord).size, last: ord[ord.length - 1], moved: ord.filter((id, i) => id !== i + 1).length, zoneOk, tw: tws.length, bad, lines: Object.keys(DS.R2_TXT.scn).length,
       fx: fx.r2, fx2: fx2.r2, fx3: fx3.r2, offer: DS.r2Offer(DS.G.save), on: DS.r2On(DS.G.save), kinds: Array.from(new Set(tws)).sort().join() };
   });
-  A(c.n === 30 && c.uniq === 30 && c.last === 30 && c.moved >= 20 && c.zoneOk, 'order: a permutation of the thirty, the gate stays last, ' + c.moved + ' fights move, every step stays in its own region');
-  A(c.tw === 30 && !c.bad.length && c.lines === 30, 'every scenario has one valid twist (' + c.kinds + ') and one line of text');
-  A(c.fx.ask === 0 && c.fx.g === 0 && Object.keys(c.fx.c).length === 0 && c.fx.hist.length === 2 && c.fx.hist[1].n === 30 && c.fx.hist[1].y === 0 && c.fx2 === undefined && c.fx3 === undefined, 'fixSave: junk in save.r2 is cleaned, a save without it stays without it — ' + JSON.stringify(c.fx));
+  A(c.n === c.N && c.uniq === c.N && c.last === c.gate && c.gateBoss === 'herald' && c.moved >= 20 && c.zoneOk, 'order: a permutation of all ' + c.N + ' scenarios, the gate (' + c.gate + ') stays last, ' + c.moved + ' fights move, every step stays in its own region');
+  A(c.tw === c.N && !c.bad.length && c.lines === c.N, 'every scenario has one valid twist (' + c.kinds + ') and one line of text');
+  A(c.fx.ask === 0 && c.fx.g === 0 && Object.keys(c.fx.c).length === 0 && c.fx.hist.length === 2 && c.fx.hist[1].n === c.N && c.fx.hist[1].y === 0 && c.fx2 === undefined && c.fx3 === undefined, 'fixSave: junk in save.r2 is cleaned, a save without it stays without it — ' + JSON.stringify(c.fx));
   A(!c.offer && !c.on, 'generation 1 is never asked and never on the second road');
   // ── 1. 2대째를 연다: 물을 것이 생긴다. 고르지 않으면 판은 아는 길과 글자 그대로 같다 ──
   c = await L.edit(page, GEN2);
   A(c.g === 2 && c.gen === 2 && c.on === 1 && !c.pass && c.r2 && c.r2.ask === 2 && c.r2.g === 0, 'opening generation 2 leaves one pending question: ' + JSON.stringify(c.r2));
   c = await ev(() => {
     const s = DS.G.save, a = JSON.stringify(s), bare = JSON.parse(a); delete bare.r2;
-    const same = [1, 4, 17, 25, 30].every(id => JSON.stringify(DS.egScn(id, 2, s)) === JSON.stringify(DS.egScn(id, 2, bare)));
+    const same = [1, 4, 17, 25, 30, DS.EG.last].every(id => JSON.stringify(DS.egScn(id, 2, s)) === JSON.stringify(DS.egScn(id, 2, bare)));
     const key = u => [u.type, u.L, u.spd, u.x, u.y, u.grp, !!u.obj];      // 체력 · 공격은 판을 세울 때마다 조금씩 다르다 (아는 길도) — 틀만 견준다
     const b1 = DS.buildScenario(DS.egScn(4, 2, s), 3, 'inf'), b2 = DS.buildScenario(DS.egScn(4, 2, bare), 3, 'inf');
     const old = JSON.parse(a); delete old.r2; old.eg.c = { 1: 1, 2: 1 };      // 걷던 대 (옛 저장): 묻지 않는다
@@ -76,7 +76,7 @@ module.exports = async function (page, shot, L) {
     const sc = id => DS.egScn(id, 2, s), kn = id => DS.egScn(id, 2, bare), out = {};
     const B = id => DS.buildScenario(sc(id), 3, 'inf'), K = id => DS.buildScenario(kn(id), 3, 'inf');
     const sum = (r, f) => r.units.filter(u => u.side === 'enemy').concat([].concat.apply([], (r.waves || []).map(w => w.units))).reduce((n, u) => n + f(u), 0), cnt = r => r.units.filter(u => u.side === 'enemy').length + (r.waves || []).reduce((n, w) => n + w.units.length, 0);
-    out.lv = [2, 1, 20, 18, 26, 21, 30].map(id => [id, sc(id).L, DS.scn(DS.r2SlotOf(id)).L, sc(id).tier, DS.scn(DS.r2SlotOf(id)).tier]);
+    out.lv = [2, 1, 20, 18, 26, 21, 30, DS.EG.last].map(id => [id, sc(id).L, DS.scn(DS.r2SlotOf(id)).L, sc(id).tier, DS.scn(DS.r2SlotOf(id)).tier]);
     out.rec = [1, 2, 4, 20, 25].map(id => [id, DS.recL(sc(id)), DS.recOfL(sc(id).L), DS.recHalf(sc(id)) - DS.halfOfL(sc(id).L)]);
     const f2 = B(2), k2 = K(2); out.fast = f2.units.filter(u => u.role === 'boss')[0].spd / DS.enemySpec(null, 3, { boss: sc(2).boss }).spd;
     out.rear2 = (f2.waves || []).filter(w => w.r2 === 'rear').map(w => [w.t, w.units.length, w.units.every(u => u.y >= 18)])[0]; out.g0 = f2.units.filter(u => u.grp === 'g0').length; out.k2waves = (k2.waves || []).length;
@@ -85,7 +85,7 @@ module.exports = async function (page, shot, L) {
     const r17 = B(17), k17 = DS.buildScenario(Object.assign({}, sc(17), { r2: Object.assign({}, sc(17).r2, { tw: 'noitem' }) }), 3, 'inf'); out.def = [cnt(r17), cnt(k17), (r17.waves || []).length, r17.objective];
     const r12 = B(12); out.twin = r12.units.filter(u => u.role === 'boss').map(u => [u.type, !!u.obj, u.mhp]);
     const r24 = B(24); out.hero = (r24.waves || []).filter(w => w.r2 === 'hero').map(w => [w.t, w.units.length, w.units[0].name, w.units[0].mhp, r24.units.filter(u => u.role === 'boss')[0].mhp])[0];
-    const r30 = B(30); out.r30 = [(r30.waves || []).filter(w => w.r2).length, sc(30).r2.rear];
+    const gate = DS.EG.last, r30 = B(gate); out.r30 = [(r30.waves || []).filter(w => w.r2).length, sc(gate).r2.rear];      // 5.56.1: 마지막 싸움(어스름의 문)은 32번
     out.harder = [6, 9, 12, 19, 28].map(id => { const a = B(id), b = K(id); return [id, sum(a, u => u.mhp) / sum(b, u => u.mhp)]; });
     out.intro = sc(4).intro.slice(-1)[0]; out.gate = DS.egGate({ t: 'gate', ids: [5, 6, 7] }, s).id; out.walk = DS.r2Walk(s, 2);
     return out;
@@ -152,8 +152,8 @@ module.exports = async function (page, shot, L) {
   let res = null; for (let i = 0; i < 300 && !res; i++) { res = await ev(() => DS.G.sim && DS.G.sim.result); if (!res) { await L.skipStory(page, 2); await sleep(400); } }
   A(res === 'win', 'a level 60 party wins the first step (' + res + ')');
   await page.waitForSelector('.ov .result.res2', { timeout: 20000 }); await sleep(1800); await toastOff();
-  c = await ev(() => { const b = [].slice.call(document.querySelectorAll('.ov .result.res2')).pop(), r = b.querySelector('.r2res'); return { t: r ? r.innerText.replace(/\s+/g, ' ') : '', fit: r && r.getBoundingClientRect().right <= innerWidth + 1, r2: DS.G.save.r2, egc: Object.keys(DS.G.save.eg.c).join() }; });
-  A(/두 번째 길, 1 \/ 30/.test(c.t) && c.fit && c.r2.c[2] === 1 && c.egc === '2', 'result window: 「' + c.t + '」, own clear mark for scenario 2');
+  c = await ev(() => { const b = [].slice.call(document.querySelectorAll('.ov .result.res2')).pop(), r = b.querySelector('.r2res'); return { t: r ? r.innerText.replace(/\s+/g, ' ') : '', fit: r && r.getBoundingClientRect().right <= innerWidth + 1, r2: DS.G.save.r2, egc: Object.keys(DS.G.save.eg.c).join(), N: DS.SCENARIOS.length }; });
+  A(c.t.indexOf('두 번째 길, 1 / ' + c.N) >= 0 && c.fit && c.r2.c[2] === 1 && c.egc === '2', 'result window: 「' + c.t + '」, own clear mark for scenario 2');
   await ev(() => { const r = document.querySelector('.ov .result.res2 .r2res'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(300);
   await shot('result');
   await L.settle(page, 20000); await L.closeAll(page);
@@ -196,7 +196,7 @@ module.exports = async function (page, shot, L) {
   A(c.g === 3 && c.offer && c.ok && !c.on && !c.again && c.next === 1 && !c.r2 && c.hist === 1, 'generation 3 is asked again; the known road leaves everything as it was');
   c = await L.edit(page, function () {
     s.time += 200; [1, 2, 3].forEach(function (id) { DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); });
-    for (var id = 4; id <= 30; id++) DS.applyClear(s, DS.egScn(id, s.eg.gen, s));
+    for (var id = 4; id <= DS.EG.last; id++) DS.applyClear(s, DS.egScn(id, s.eg.gen, s));
     DS.standMark(s, 9); DS.standClose(s, { w: 5, r: 5, b: 1, last: '' }); DS.egStart(s); DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' });
     (DS.bnEmpty(s) || []).forEach(function (cid) { DS.recruitHero(s, Math.random, { ch: s.chars[cid] || cid }); }); DS.mercTidy(s); DS.pSync(s);
     var p = DS.r2Pick(s, true); [2, 1, 4].forEach(function (id) { DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); });

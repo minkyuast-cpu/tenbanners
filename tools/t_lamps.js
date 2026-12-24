@@ -15,13 +15,18 @@ module.exports=async function(page,shot,L) {
     const box=await ev(()=>{
       const q=s=>document.querySelector(s), el=q('#lampGo'), b=el.getBoundingClientRect();
       const ok=[.1,.5,.9].every(x=>el.contains(document.elementFromPoint(b.left+x*b.width,b.top+b.height/2)));
-      const clear=['#info .tick','#acts button','#info button:not(#lampGo)'].every(k=>Array.from(document.querySelectorAll(k)).every(a=>{
-        const r=a.getBoundingClientRect();
+      // 5.56.1: 2단 고유기 줄(#acts .second-strip)은 아래 띠의 폭을 다 쓰는 한 줄이라 상자가 아니라 보이는 글(표시 · 시계 · ⓘ)이 안내에 가리지 않는지 본다.
+      //   비키기와 같은 약속이다 (t_sidestep2): 안내가 뜬 동안 이름과 조건 글은 접고 양쪽에 표시와 시계를 남긴다.
+      const parts=a=>a.classList.contains('second-strip')?Array.from(a.children):[a];
+      const clear=['#info .tick','#acts button','#info button:not(#lampGo)'].every(k=>Array.from(document.querySelectorAll(k)).every(a=>parts(a).every(e=>{
+        const r=e.getBoundingClientRect();
         return !r.width||!r.height||Math.min(b.right,r.right)-Math.max(b.left,r.left)<=.1||Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)<=.1;
-      }));
-      return {ok,clear,h:b.height,w:b.width,fits:el.scrollWidth<=el.clientWidth+1,txt:el.innerText,lit:q('#foes').getAttribute('aria-label'),count:document.querySelectorAll('#foes .lamps i').length};
+      })));
+      const bar=q('#acts .second-strip'), W=k=>bar.querySelector(k).getBoundingClientRect().width;
+      const strip=!bar||!bar.offsetWidth||(W('span')>0&&W('strong')>0&&!W('b')&&!W('small')&&bar.scrollWidth<=bar.clientWidth+1);
+      return {ok,clear,strip,h:b.height,w:b.width,fits:el.scrollWidth<=el.clientWidth+1,txt:el.innerText,lit:q('#foes').getAttribute('aria-label'),count:document.querySelectorAll('#foes .lamps i').length};
     });
-    L.assert(box.ok&&box.clear&&box.h>=43&&box.w>=76&&box.fits,'엄지 자리와 안내 '+JSON.stringify(box));
+    L.assert(box.ok&&box.clear&&box.strip&&box.h>=43&&box.w>=76&&box.fits,'엄지 자리와 안내 '+JSON.stringify(box));
     L.assert(box.count===3&&box.lit.includes(n+'/3')&&box.txt.includes((n+1)+'번 초소로')&&box.txt.includes('적 2'),'지나온 불과 맞을 적 '+box.lit);
   };
   await check(0); await shot('scout');

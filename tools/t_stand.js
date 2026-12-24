@@ -6,13 +6,13 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   const bad = async (sel) => { const b = await L.badText(page, sel); return b.length ? b : null; };
   await L.newGame(page, { name: '시험', cls: 'inf' });
-  // 끝난 1대째: 열 가문 · 가주들 L70 · 맹주 집 어른 가문원 셋 · 30번까지 깼다
+  // 끝난 1대째: 열 가문 · 가주들 L70 · 맹주 집 어른 가문원 셋 · 마지막 판(DS.EG.last)까지 깼다
   await L.edit(page, function () {
     DS.houseOpenN(s, 9); DS.mercTidy(s);
     DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 70; b.exp = 0; } });
     for (var i = 0; i < 3; i++) { var r0 = DS.recruitHero(s, Math.random), m = r0 && (r0.m || r0); if (m && m.id) { var mm = s.mercs.filter(function (x) { return x.id === m.id; })[0] || m; mm.o = s.hero; mm.kn = 1; delete mm.sb; delete mm.h; mm.L = 60; } }
     DS.mercTidy(s); if (DS.pSync) DS.pSync(s);
-    for (var id = 1; id <= 30; id++) DS.applyClear(s, DS.scn(id));
+    for (var id = 1; id <= DS.EG.last; id++) DS.applyClear(s, DS.scn(id));
     s.crest = s.crest || 1; s.opt.cine = 'off'; s.opt.speed = 2; s.eg.intro = 1; ['tele', 'cdanger', 'herb', 'combat', 'taunt', 'mdead', 'idle', 'stance'].forEach(function (k) { s.seen[k] = 1; });
   });
   let c = await ev(() => { const s = DS.G.save, R = DS.standRoster(s); return { can: DS.egCanStart(s), all: R.length, cmd: R.filter(u => u.role === 'cmd').length, kin: R.filter(u => u.role === 'merc').length, chars: DS.charList(s).length, sortie: DS.partySpecs(s).filter(u => u.role === 'cmd').length }; });
@@ -152,7 +152,7 @@ module.exports = async function (page, shot, L) {
     DS.houseOpenN(s, 4); DS.mercTidy(s);
     DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } });
     DS.mercTidy(s); if (DS.pSync) DS.pSync(s);
-    for (var id = 1; id <= 30; id++) DS.applyClear(s, DS.scn(id));
+    for (var id = 1; id <= DS.EG.last; id++) DS.applyClear(s, DS.scn(id));
     s.crest = s.crest || 1; s.opt.cine = 'off'; s.opt.speed = 1; s.eg.intro = 1; s.opt.calm = true; DS.applyCalm(); ['tele', 'cdanger', 'herb', 'combat', 'taunt', 'mdead', 'idle', 'stance'].forEach(function (k) { s.seen[k] = 1; });
   });
   const pre = await ev(() => JSON.stringify(DS.G.save));
