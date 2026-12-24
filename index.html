@@ -12204,10 +12204,17 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.55.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.55.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.56.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.56.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.56.0', date: '2026-12-24', tag: '이야기', title: '이천 년',
+    lead: '문이 닫힌 것은 삼백 년 전이 아니라 이천 년 전이었다.',
+    items: [
+      ['변경', '옛 전설이 이천 년 전의 일이 됐습니다. 서막과 본편, 유품의 글에서 삼백 년이 모두 이천 년으로 바뀌었어요.'],
+      ['안내', '도움말의 「세계」 끝에 한 줄을 더했습니다. 이 이야기에 나오는 사람, 단체, 사건은 모두 지어낸 것입니다.'],
+      ['안내', '문을 닫은 맹주의 이름을 내가 지은 이름으로 바꿔 보여 주는 장치를 넣어 두었습니다. 다음 판의 새 서막에서 이름을 적으면 켜집니다.']
+    ] },
   { ver: '5.55.1', date: '2026-12-24', tag: '이야기', title: '28번 손님, 들리세요?',
     lead: '마지막 배에는 스물일곱 명이 탔다. 스물여덟 번째 표에는 왜 도장이 찍혔을까?',
     items: [
@@ -15560,7 +15567,7 @@ var UNIQ = {
     twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 한 머리가 물면 다른 머리도 꼭 문다.' },
     volko:   { n: '선장의 갈고리 작살', pow: 1.05, x: { skill: 'harpoon' }, from: 'volko', lore: '볼코가 아버지에게 물려받아 배마다 걸어 당기던 작살. 빚은 안 딸려 왔다.' },
     keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, x: { eng: { sunder: 0.06 } }, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 찍을수록 갑옷이 바위처럼 깨진다.' },
-    dawn:    { n: '김철수의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '김철수가 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
+    dawn:    { n: '김철수의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '김철수가 문 안에서 이천 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
     moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun', eng: { moonPhase: 0.15 } }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 달처럼 차고 기운다. 해의 칼과 떨어져 있으면 시무룩하다.' },
     finish:  { n: '마무리 창', pow: 1.0, x: { eng: { exec: 0.5 } }, from: 'zone:windy', lore: '다 쓰러져 가는 놈만 골라 깊이 찌르는 사냥꾼의 창. 막타 전문이다.' },
     wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' },
@@ -15578,7 +15585,7 @@ var UNIQ = {
   },
   wand: {
     tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
-    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 삼백 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
+    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 이천 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
     morga:   { n: '역병 성의 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '역병을 피우던 향로. 이제는 적진 쪽으로만 연기를 전달한다.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
     mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '순례자들이 고원을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
@@ -15588,7 +15595,7 @@ var UNIQ = {
   staff: {
     pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
     orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { eng: { far: 0.05 } }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 멀리 있는 것일수록 정확히 잰다. 운세는 안 맞는다.' },
-    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '김철수가 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
+    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '김철수가 나올 길을 이천 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
     lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, killMp: 0.08 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
     spark:   { n: '불티 지팡이', pow: 1.05, x: { eng: { splash: 0.6 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' },
@@ -15609,7 +15616,7 @@ var UNIQ = {
   },
   light: {
     shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
-    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
+    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 이천 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
     basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
     swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 파리 몇 마리가 아직 붙어 산다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
     young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
@@ -15621,7 +15628,7 @@ var UNIQ = {
   },
   robe: {
     nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, x: { eng: { wash: 0.03 } }, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어지고, 몸에 붙은 것은 물에 씻겨 나간다.' },
-    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
+    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 이천 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
     ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.4, x: { skill: 'slow', eng: { immune: { slow: 1 } } }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
     glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
     ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
@@ -20683,7 +20690,7 @@ var CAMP = [
   { id: 'n03', when: { cleared: 20, L: 62 }, lines: ['맹주가 장부를 펴 놓은 채 졸고 있었다. 뺨에 숫자가 묻어났다.', C('mon', '보수로 시작한 길이 어디까지 왔는지 아십니까.'), C('mar', '악! 장부를 봤다! 받을 돈 칸은 비고 이름 칸만 늘었다는 것이다!')] },
   { id: 'c08', when: { cleared: 20, L: 63 }, lines: ['갱도 입구에서 찬바람이 올라왔다.', C('mar', '갱도 밑바닥엔 아무도 못 가 봤단다! 해병이 처음 간다는 것이다!'), C('pike', '층마다 문지기가 섰다더군. 교대는 하는지 물어봐야겠다.')] },
   { id: 'n04', when: { cleared: 20, L: 65 }, lines: ['지나온 땅마다 이름판이 섰다. 전민동에도, 추동 나루에도.', C('sha', '산 사람 이름판이라니. 내 취향은 아니지만 좋은 일이지.')] },
-  { id: 'c09', when: { cleared: 20, L: 66 }, lines: ['문이 가까워질수록 밤 이야기가 길어졌다. 아무도 먼저 자러 가지 않았다.', C('fly', '만약에 말이야. 문 안에 하나가 남아야 한다면 누가 남아?'), C('arc', '너. 제일 가벼우니까.'), H('아무도 안 남습니다. 남으면 삼백 년 야근입니다.')] },
+  { id: 'c09', when: { cleared: 20, L: 66 }, lines: ['문이 가까워질수록 밤 이야기가 길어졌다. 아무도 먼저 자러 가지 않았다.', C('fly', '만약에 말이야. 문 안에 하나가 남아야 한다면 누가 남아?'), C('arc', '너. 제일 가벼우니까.'), H('아무도 안 남습니다. 남으면 이천 년 야근입니다.')] },
   { id: 'n05', title: '입력 중', when: { cleared: 20, L: 68 }, lines: ['밤이 깊자 단톡방에 「입력 중…」이 떴다. 문이 닫힌 뒤로 처음이다.', G('김철수다! 야, 치던 거 마저 쳐라!'), '한참 깜빡이다 꺼졌다. 「1」은 그대로다.'] },
   { id: 'c10', when: { cleared: 20, L: 69 }, lines: [C('mon', '성당 종을 닦아 두었습니다. 합일하는 날 울릴 종입니다.'), C('cav', '종 값은 누가 내지. 장부에 없던데.')] },
   { id: 'fb', title: '첫 묶음', when: {}, need: function (sv) { return fuseN(sv) >= 1; }, lines: ['처음으로 셋이 하나가 되었다. 두 가문은 다음 대까지 잠든다.', C('arc', '합체하면 조용해질 줄 알았는데. 한 몸에서 셋이 떠드네.'), G('우리 때도 그랬다. 속이 시끄럽다.')] },
@@ -20786,7 +20793,7 @@ var RUMOR = {
   27: '끝의 땅 남서쪽에 불타는 표석이 있다네. 무슨 글이 적혔는지 좀 봐 주게.',
   28: '끝의 땅 남동쪽 얼어붙은 성에선 전민동이 코앞에 있는 것처럼 보인다지.',
   29: '끝의 땅 북서쪽 화산엔 용암용이 산다네. 흙을 파다 깨운 적이 있지.',
-  30: '북쪽 끝이 어스름의 문일세. 김철수가 삼백 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.',
+  30: '북쪽 끝이 어스름의 문일세. 김철수가 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.',
   fuse: '서로 다른 가문의 가주 셋이 7단 Lv10에 이르면 성당에서 하나가 된다네. 대신 두 가문이 잠들지.',
   tier9: '끝의 땅은 9단이 아니면 못 버틴다네. 변경과 갱도에서 더 다지고 가게.',
   end: '전민동에 식당이 하나 생겼다지. 밤새 문을 열어 놓는다더군.'
@@ -20803,7 +20810,7 @@ function fuseTalk(save) {
   } else out.push(RUMOR.fuse);
   out.push('쉬는 사람도 조금은 큰다네. 그래도 키우려면 데리고 나가야지.');
   out.push(save.pitBest > 0 ? '갱도 ' + save.pitBest + '층까지 내려갔다지. 바닥은 없다네. 밑으로 갈수록 보수도 오르고 파수꾼도 세진다네.' : '계족산 동남쪽 갱도에 가 보게. 몇 번이고 다시 들어가 키울 수 있네.');
-  out.push('김철수는 혼자 다 하려다 삼백 년을 못 나왔지. 자네는 나눠서 하게.');
+  out.push('김철수는 혼자 다 하려다 이천 년을 못 나왔지. 자네는 나눠서 하게.');
   if (DS.LORE && DS.LORE.bountyTalk) { try { var b = DS.LORE.bountyTalk(save); if (b) out.splice(1, 0, b); } catch (x) {} }      // 현상금·정예가 있으면 그 소문
   return out;
 }
@@ -20827,7 +20834,7 @@ var TOWN = {
             ['방아 소리가 다시 나니 살 것 같아요. 보수가 적어 미안했어요. 그게 전 재산이었어요.', '근린공원 벤치에 떡 한 접시 뒀어요. 거기가 선대가 늘 앉던 자리라.', '방앗간 개 이름이 「뭣이 중헌디」예요. 밥 줄 때만 대답해요.'],
             [{ at: 10, t: '달못 일은 보수도 없었다지요. 맹주님도 참 별일이에요.' }, '문설주에 우리 애 키를 새겨요. 해마다 한 줄씩. 그게 우리 집 족보예요.', '올해가 가문력으로 몇 년인지 아세요? 부대 탭 맨 위에 나와요.'],
             ['옛 맹주는 혼자 남았다지요. 이번엔 다 같이 돌아오세요. 밥은 넉넉히 할게요.', { pre: 1, t: '방아 쉬는 날엔 성당 종을 닦으러 가요. 합일하는 날 울릴 종이니까요.' }, { m: 3, t: '성당 종이 세 번 울렸어요. 이제 문만 남았네요.' }],
-            ['보리가 자전거로 아버지 태우고 갑천 세 바퀴를 돌았대요. 뒷자리에서 울었다던데.', '김철수 어르신이 떡을 세 접시나 드셨어요. 삼백 년을 굶으셨대요.']]
+            ['보리가 자전거로 아버지 태우고 갑천 세 바퀴를 돌았대요. 뒷자리에서 울었다던데.', '김철수 어르신이 떡을 세 접시나 드셨어요. 이천 년을 굶으셨대요.']]
   },
   dodam: {
     1: [['바닥 없는 갱도는 아무나 들여보냅죠. 나오는 건 아무나가 아니고요.'],
@@ -20858,8 +20865,8 @@ var TOWN = {
         ['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 성당에서 합일해요. 셋은 서로 다른 가문이어야 해요.', '성당 종은 합일할 때만 울려요. 저는 아직 한 번도 못 들었어요.'],
         ['합일하면 두 가주가 대표에게 스며든대요. 그 두 집은 다음 세대까지 잠든대요.', '합일할 때 다들 「합체!」 하고 외치던데, 그건 의식에 없는 말이에요.', { pre: 1, t: '부대 창을 열면 가문마다 몇 레벨 남았는지 나와요. 종 치기 전에 꼭 보세요.' }, { pre: 1, t: '7단 Lv10 가주가 셋 모이면 저한테 오세요. 종은 제가 칩니다.' }],
         ['관은 성당 뒷방에 모셔요. 평화가 끝나는 새벽에 종이 울리면 한 사람을 부를 수 있어요.', '새벽 종은 한 대에 한 번만 울려요. 누구 이름을 부를지 미리 정해 두세요.']],
-    house: [['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 삼백 년을 서 있었으니 그럴 만도 하지.'],
-            ['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 삼백 년을 서 있었으니 그럴 만도 하지.'],
+    house: [['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 이천 년을 서 있었으니 그럴 만도 하지.'],
+            ['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 이천 년을 서 있었으니 그럴 만도 하지.'],
             ['돌지기 영감이 정신을 차렸다오. 이름을 불러 주니 돌이 울더이다.', { at: 10, t: '달못 물빛이 돌아왔다더니, 섬 우물 물맛도 달아졌소.' }],
             ['섬 할미들은 글을 몰라도 이름은 수로 놓는다오. 수놓은 건 긁어도 안 지워지오.', '어느 집 젊은이는 반지 하나 버리겠다고 화산까지 걸어간다더이다. 요즘 애들이란.', '스무 해마다 문 앞이 무거워진다고들 하오. 이름 부를 사람이 있으면 걱정 없소.'],
             ['달못 정령이 요즘은 섬까지 배를 밀어 준다오. 대사도 안 틀리고.', '손주한테 내 이름을 일러 뒀소. 제사는 됐고 가끔 부르라고. 틀리면 혼난다 했소.']]
@@ -21034,8 +21041,8 @@ DS.BARK_P = { start: 0.5, kill: 0.18, low: 0.6, down: 0.7, skill: 0.85, win: 0.9
 var GLOSSARY = [
   '이야기의 뼈대 — 사람은 두 번 죽는다. 숨이 멎을 때 한 번, 아무도 그 이름을 부르지 않을 때 또 한 번. 후계는 그 이름을 계속 불러 주는 사람이다. (docs/STORY_BIBLE_2.4.md)',
   '어스름의 왕 — 북쪽 끝 「어스름의 문」 너머의 것. 죽이지 않고 이름을 지운다. 부를 사람이 없는 이름부터 가져간다. 공손한 사무 말투. 맹주 명부의 맨 윗줄, 긁힌 이름이다(다음 세대의 장 5대째에 드러난다).',
-  '최초의 용사 김철수 — 삼백 년 전 연맹의 맹주. 「내 대에서 끝낸다」며 인수인계 없이 혼자 문 안에 남아 삼백 년째 야근 중. 단톡방의 안 지워지는 「1」. 「나 때는」. 30번 뒤에 퇴근해 전민동 뒷산 집에서 잔소리를 한다.',
-  '선대 단톡방 — 떠난 옛 가주들의 훈수. 첫 선대는 삼백 년 전 열 가주: 보병 바우, 기병 우레, 비병 제비, 해병 너울, 창병 서슬, 궁병 솔개, 승려 달래, 신관 등불, 법사 슬기, 사교 그믐. 가문이 닫혀 있으면 그 집의 목소리는 선대가 낸다.',
+  '최초의 용사 김철수 — 이천 년 전 연맹의 맹주. 「내 대에서 끝낸다」며 인수인계 없이 혼자 문 안에 남아 이천 년째 야근 중. 단톡방의 안 지워지는 「1」. 「나 때는」. 30번 뒤에 퇴근해 전민동 뒷산 집에서 잔소리를 한다.',
+  '선대 단톡방 — 떠난 옛 가주들의 훈수. 첫 선대는 이천 년 전 열 가주: 보병 바우, 기병 우레, 비병 제비, 해병 너울, 창병 서슬, 궁병 솔개, 승려 달래, 신관 등불, 법사 슬기, 사교 그믐. 가문이 닫혀 있으면 그 집의 목소리는 선대가 낸다.',
   '열 가문 — 로저스(보병) · 라니스터(기병) · 스카이워커(비병) · 앗쎄이(해병) · 프레이(창병) · 퀸(궁병) · 센주(승려) · 카마도(신관) · 그레인저(법사) · 아담스(사교). 말버릇은 가주가 바뀌어도 이어진다.',
   '맹세의 깃대 — 역대 맹주와 가주의 이름을 새긴 쇠 장대. 맨 끝 줄은 늘 비어 있다(다음 사람 자리). 20번에서 얻는다.',
   '합일 — 서로 다른 세 가문의 가주(7단 Lv10)가 성당에서 하나가 된다(합체). 대표가 8단에 오르고 둘은 스민다. 두 가문은 다음 세대까지 잠든다.',
@@ -21879,7 +21886,7 @@ var SCN = {
       '장장 세 분이 흘렀다.',
       W('윤슬', '괜찮으시네요.'),
       '문지기가 붉은 실 한 타래를 물어 왔다.',
-      B('tombbeast', '삼백 년 묵은 왕의 목소리야. 이름을 도둑맞고 우리 집에 숨어 계셔.'),
+      B('tombbeast', '이천 년 묵은 왕의 목소리야. 이름을 도둑맞고 우리 집에 숨어 계셔.'),
       '뒤에 서 있던 옥분이 그 실타래를 먼저 알아봤다.',
       W('옥분', '그분도 자식하고 말 좀 해 보겠다고 시작하셨지.'),
       W('윤슬', '엄마 어떻게 알아?'),
@@ -22156,7 +22163,7 @@ var SCN = {
       B('belmar', '네. 걘 아직 저보다 두 살 어리다고 믿지만요.'),
       '창에 비친 벨마르의 수염은 턱밑까지 새하얬다.',
       H('얼마나 여기 있었어요?'),
-      B('belmar', '삼백 년. 어스름의 왕이 나루네 수레를 가둔 날부터.'),
+      B('belmar', '이천 년. 어스름의 왕이 나루네 수레를 가둔 날부터.'),
       B('belmar', '처음에는 동생한테 잘 자란 소리 한 마디만 보냈어요.'),
       B('belmar', '걔가 다음 날도 해 달래요. 그 다음 날도.'),
       W('해준', '제가 맹주님 목소리를 잘라 붙였어요. 우리 마을부터 건지려고요.'),
@@ -22618,7 +22625,7 @@ var ENDING = [
       P('이 다음엔 나도 성함 뒤에 말 한마디 남겨도 되니?'),
       '맹주는 한 사람의 이름을 읽을 때마다 대답할 만큼의 시간을 비웠다.',
       G('야. 김철수. 살아 있어?'),
-      '삼백 년 동안 남아 있던 「1」이 사라졌다. 「ㅇㅇ」',
+      '이천 년 동안 남아 있던 「1」이 사라졌다. 「ㅇㅇ」',
       G('그 손으로 글을 써? 쉬랬지!'),
       B('dawn', '발로 썼어.'),
       '전민동 회관에 문 앞 식당이 생겼다. 그록이 손수 팻말을 달았다. 「당기시오. 오늘은 들깨 칼국수.」',
@@ -22779,7 +22786,7 @@ var CAMP2 = [
     return ['막사 벽에 종이 한 장이 붙었다. 칸마다 한 대씩이다.',
       C('pike', '문 앞 당번표를 짰다. 한 대에 한 번, 물결 앞에 선다.', '당번표는 내가 짰어야 했다. 많이 늦었다.'),
       B('dawn', '…당번표라. 그런 게 있는 줄 알았으면.'),
-      H('그래서 삼백 년을 서신 겁니다.'),
+      H('그래서 이천 년을 서신 겁니다.'),
       B('dawn', '맨 아랫줄은 비워 둬라. 아직 안 태어난 놈 자리다.')];
   })
 ];
@@ -22916,7 +22923,7 @@ DS.FINAL_TXT = {
   tp: '어디 보자. 여기가 좋겠군요.',
   dawnDown: '조금 먼저 쉰다. 문은 너희가 닫아라.',
   dawnBreak: '동이 튼다',
-  dawnSub: '삼백 년 만에 문 앞에 빛이 든다',
+  dawnSub: '이천 년 만에 문 앞에 빛이 든다',
   rest: '숨 돌림'
 };
 
@@ -23001,14 +23008,16 @@ var paths = {
   14:{a:'무덤의 왕이 부탁한 이름을 깃대에 새겼다. 마루.',b:'무덤의 왕에게 이름을 돌려줬다. 물속에서 왕의 노래가 들린다.'},
   25:{a:'명단에서 빠졌던 막내에게 마지막 한 사람까지 확인하는 일을 맡겼다.',b:'열두 형제가 번갈아 명단을 읽기로 했다. 다음은 병실 차례다.'}
 };
+// 첫 용사의 이름을 적은 판이면 그 이름으로 보여 준다 (founder.js)
+function named(t,s){return DS.founderText ? DS.founderText(t,s) : t;}
 DS.storyTrail = function(s,id) {
   var e=episodes[id];
   if(!s || !e)return null;
   var prior=id===1 || !!s.cleared[id-1], path=prior && paths[id] && paths[id][DS.chPick(s,id-1)];
   return {
-    before:id===1?'나는 내 장례식에 초대받았다.':prior ? path||episodes[id-1][1] : '',
-    ask:prior?e[0]:'',
-    found:s.cleared[id]?e[1]:''
+    before:named(id===1?'나는 내 장례식에 초대받았다.':prior ? path||episodes[id-1][1] : '',s),
+    ask:named(prior?e[0]:'',s),
+    found:named(s.cleared[id]?e[1]:'',s)
   };
 };
 // 첫 빈칸까지만 돌아본다. 다른 순서로 깬 장면은 자기 줄에서 따로 볼 수 있다.
@@ -23054,7 +23063,7 @@ DS.storySoFar = function(s) {
 //   엔딩: 'ending' 배열에 '{fallen}' 한 줄을 넣으면 그 자리에 이번 판에 쓰러진 이의 수를 읽은 줄이 들어간다(글은 'endingFallen' — some(n, 추모 기록)).
 //   4.0: 줄에 { no, ab } — 그 집 사람이 이 판에 없을 때(㉑ 대장이 그 집 병과)의 글과, 지문이 기대는 사람 키. DS.storyFit 이 시나리오·맺음·막간 줄을 화면에 넘기기 전에 맞춘다.
 //   2.4.0: 가문의 목소리는 물려받는다 — 화자가 열 가문 배역(c)인데 그 가문이 아직 닫혀 있거나, 맹주 자신의 가문이거나, 가주 자리가 비었으면
-//          그 줄은 「선대 ○○」(삼백 년 전 그 집 가주)의 훈수로 뜬다. 글은 줄의 a (없으면 t 그대로, 빈 글이면 뺀다). 가문이 열려 있으면 지금 가주가 t 를 말한다. (DS.castAnc)
+//          그 줄은 「선대 ○○」(이천 년 전 그 집 가주)의 훈수로 뜬다. 글은 줄의 a (없으면 t 그대로, 빈 글이면 뺀다). 가문이 열려 있으면 지금 가주가 t 를 말한다. (DS.castAnc)
 //          글 속의 {prev} 는 바로 앞 맹주의 이름 — 대를 이은 적이 없으면 그 줄은 뺀다.
 //   2.6.0: 줄의 roll — 이름 낭독 (game.js story(): 이름이 한 사람씩 가운데에 뜨고 상자에 모인다). roll: 1 = 글이 「. 」로 이은 이름들(「…」 안이면 그 안), roll: [이름…] = 글 안의 그 이름들.
 //          줄의 chat: 1 — 엔딩의 무대에서 글 끝의 「…」를 답장 말풍선으로 (stage.js). 도입(prologue)의 전장 메모 줄은 이야기에 뜨지 않고 코치 표시로 간다.
@@ -33585,7 +33594,7 @@ V.burst = function (tx, ty, cols, n, o) {
 function floatW(t) { for (var i = 0, w = 0; i < t.length; i++) w += t.charCodeAt(i) > 0x2e80 ? 11.5 : 6.5; return w; }      // 화면 픽셀 어림 (12px 글자)
 V.float = function (tx, ty, text, col, o) {
   o = o || {};
-  var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: String(text), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
+  var f = { x: tx * 16 + 8 + (o.dx || 0), y: ty * 16 - 2 + (o.dy || 0), text: named(String(text)), col: col, t: 0, life: (o.life || 0.9) * (o.num && this.spd >= 2 ? 0.7 : 1), num: !!o.num, big: !!o.big, small: !!o.small, delay: o.delay || 0, ow: o.ow || 0,
     s: o.s || 0, pk: o.pk || 0, vx: o.vx || 0, out: o.out || null, slow: !!o.slow, call: !!o.call, leg: o.leg || null, ico: o.ico || null };      // r26: s 크기 · pk 튀는 크기 · vx 옆으로 · slow 천천히 오름 · call 기술 외침 판
   if (!f.num) {      // 2.8.0: 같은 자리에 아직 떠 있는 글자(전리품 이름·말·별명)가 있으면 한 줄 위로 쌓는다 — 서로 포개져 읽히지 않던 것
     f.w = floatW(f.text);      // 2.14.0: 글자 너비(어림)로 견준다: 옆 칸의 긴 글자(「보호막 깨짐」 · 「게이지 −40」)끼리 옆으로 포개지던 것
@@ -35908,7 +35917,9 @@ function txOn() {
   try { if (!document.fonts || (document.fonts.check(cvFont(12)) && document.fonts.check(cvFont(10)))) txFont = 1; } catch (e) { txFont = 1; }
   return !!txFont;
 }
+function named(t) { return DS.founderText ? DS.founderText(t) : t; }      // 첫 용사의 이름을 적은 판이면 싸움터 글자도 그 이름으로 (founder.js)
 function txSprite(text, col, size, kind, sub, subCol) {
+  text = named(text);
   var pop = !!DS.LUX, key = kind + '|' + size + '|' + col + '|' + text + '|' + txDp + (sub ? '|' + sub + '|' + subCol : '') + (pop ? '|P' : ''), e = TXC[key];
   if (e) return e;
   if (txN >= TX_MAX) { TXC = {}; txN = 0; }      // 가득 차면 통째로 비운다 (다음 프레임에 쓰는 것만 다시 굽는다)
@@ -35964,6 +35975,7 @@ function txNote(e, x, y) {
 function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); if (DS.txLog) txNote(e, x, y); }
 DS.txStat = function () { var k, by = {}; for (k in TXC) by[k.charAt(0)] = (by[k.charAt(0)] || 0) + 1; return { n: txN, on: txOn(), dp: txDp, by: by }; };      // 시험용 (by: 꼴마다 구운 장 수)
 function label(g, text, x, y, col, size, bg) {
+  text = named(text);
   if (txOn()) { txDraw(g, txSprite(text, col, size, bg ? 'p' : 't'), x, y); return; }
   var dp = g.getTransform ? g.getTransform().a : 1; x = Math.round(x * dp) / dp; y = Math.round(y * dp) / dp;      // r4 hd: 글자를 장치 픽셀 격자에 맞춰 번지지 않게
   var fz = cvSize(size);
@@ -39073,7 +39085,7 @@ V.bark = function (id, text, life) {
   var B = this.barks || (this.barks = []);
   for (var i = B.length - 1; i >= 0; i--) if (B[i].id === id) B.splice(i, 1);
   if (B.length >= 2) B.shift();
-  B.push({ id: id, text: String(text), t0: this.time, life: life || 2 });
+  B.push({ id: id, text: DS.founderText ? DS.founderText(String(text)) : String(text), t0: this.time, life: life || 2 });
 };
 V.drawBarks = function (g) {
   var B = this.barks; if (!B || !B.length) return;
@@ -44698,7 +44710,8 @@ function histInit() {
   });
 }
 // 이야기 창: 한 줄씩 넘긴다. 줄은 글(지문) 또는 { w: 화자, c: 초상(병과·보스·적 키), t: 대사 }. 글 안의 {hero} 는 주인공 이름.
-function fill(t) { return String(t == null ? '' : t).replace(/\{hero\}/g, (G.save && G.save.name) || '맹주'); }
+function fillHero(t) { return String(t == null ? '' : t).replace(/\{hero\}/g, (G.save && G.save.name) || '맹주'); }
+function fill(t) { t = fillHero(t); return DS.founderText ? DS.founderText(t, G.save) : t; }      // 첫 용사의 이름을 적은 판이면 그 이름으로 (founder.js). 화자를 가르는 셈은 줄의 원래 글(l.w)로 한다
 function lineText(l) { return fill(l && typeof l === 'object' ? l.t : l); }
 function speakerSpr(c) {
   var C = DS.CLASSES[c], B = DS.BOSSES[c], E = DS.ENEMIES[c], s = G.save;
@@ -44767,7 +44780,7 @@ function rollOf(l, text) {
   return { lead: text.slice(0, cur), parts: parts, tail: text.slice(end) };
 }
 DS.storyRoll = rollOf;
-DS.storyText = function (l) { var o = !!l && typeof l === 'object'; return { w: o && l.w ? fill(l.w) : '', t: lineText(l) }; };      // 이미 맞춘 줄(story() 안의 줄)의 화면 글 — 다시 풀지 않는다 (DS.storyResolve 는 날 줄에만)
+DS.storyText = function (l) { var o = !!l && typeof l === 'object'; return { w: o && l.w ? fill(l.w) : '', t: lineText(l), w0: o && l.w ? fillHero(l.w) : '' }; };      // 이미 맞춘 줄(story() 안의 줄)의 화면 글 — 다시 풀지 않는다 (DS.storyResolve 는 날 줄에만)
 function story(lines, cb, who, opt) {
   if (lines && !(lines instanceof Array)) lines = [lines];
   if (lines) { try { lines = storyLines(lines); } catch (x) {} }
@@ -51219,11 +51232,12 @@ function tabHelp() {
     ['세계', 0, [
       '<b>아홉 시 육 분</b>. 나는 대전 전민동을 지키는 맹주다. 어느 날 밤 아홉 시, 내가 죽었다는 방송을 들었다. 누가 왜 나를 죽은 사람으로 만들었을까?',
       '<b>지난 이야기</b>는 첫 전투를 이긴 뒤 지도에서 「이야기 다시 보기」를 누르면 읽을 수 있다. 녹음에 숨은 말과 <b>열한 번째 수레</b>의 비밀도 거기서 다시 짚어 보자.',
-      '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 아이들을 찾아 혼자 문 안에 남았다.',
+      '이천 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 아이들을 찾아 혼자 문 안에 남았다.',
       '<b>선대 단톡방</b>은 떠난 옛 가주들의 훈수다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
       '<b>맹세의 깃대</b>에는 역대 맹주와 가주의 이름이 새겨져 있다. 맨 끝 줄은 늘 비어 있다. 다음 사람 자리다.',
       '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
-      '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 물결 하나를 막을 때마다 평화가 다섯 해씩 는다. 여섯 물결로 서른 해가 되면 그 뒤로는 물결 하나에 한 해씩 는다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 예순 해') + '). 언제 다시 문 앞에 설지는 마지막 물결이 정한다.']]
+      '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 물결 하나를 막을 때마다 평화가 다섯 해씩 는다. 여섯 물결로 서른 해가 되면 그 뒤로는 물결 하나에 한 해씩 는다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 예순 해') + '). 언제 다시 문 앞에 설지는 마지막 물결이 정한다.',
+      '이 이야기에 나오는 사람, 단체, 사건은 모두 지어낸 것이다. 실제와는 관계가 없다.']]
   ];
   if (DS.trioHelp) { var wi = S.map(function (x) { return x[0]; }).indexOf('세계'); S.splice(wi >= 0 ? wi : S.length, 0, DS.trioHelp()); }      // 삼합 (trio.js): 「세계」 앞에
   var LH = LORE().help40;
@@ -56477,7 +56491,15 @@ DS.finOf = function (sim) { return sim && sim.fin ? sim.fin : null; };
 // ════════ ── 화면 (브라우저에서만) ── ════════
 if (typeof document === 'undefined') return;
 var G = DS.G;
-function TX() {      // 다음 세대의 장이면 그 대의 글을 얹는다 (그림자 · 메아리)
+var TXN = { k: null, src: null, v: null };
+function TX() {      // 첫 용사의 이름을 적은 판이면 막의 글과 말하는 이의 이름을 그 이름으로 (founder.js)
+  var T = TX0(), n = DS.founderOf ? DS.founderOf(G.save) : '';
+  if (!n) return T;
+  var sim = S && S.sim, k = n + '|' + (sim && sim.fin ? sim.fin.gen : 1);
+  if (TXN.k !== k || TXN.src !== DS.FINAL_TXT) { TXN.k = k; TXN.src = DS.FINAL_TXT; TXN.v = DS.founderDeep(T, G.save); }
+  return TXN.v;
+}
+function TX0() {      // 다음 세대의 장이면 그 대의 글을 얹는다 (그림자 · 메아리)
   var T = DS.FINAL_TXT || { ph: {}, who: {}, hint: {} }, sim = S && S.sim, gen = sim && sim.fin ? sim.fin.gen : 1;
   if (!(gen >= 2) || !T.gen) return T;
   var o = {}, k; for (k in T) o[k] = T[k];
@@ -56503,6 +56525,7 @@ function spk(sim, w) {      // 말하는 이: 유닛 · 이름 · 얼굴
   return { u: u, nm: nm, face: face };
 }
 DS.finBusy = function () { return !!(S && S.band); };
+DS.finText = function () { return TX(); };      // 시험용: 지금 화면에 쓰는 글 표
 DS.finState = function () { return S ? { band: S.band ? S.band.n : 0, seen: Object.keys(S.seen).map(Number), cnt: S.cnt, dawn: S.dawnT != null } : null; };      // 시험용
 // 싸움을 걸 때 (game.js startScenario · 다시 붙기)
 DS.finArm = function (sim, sc) {
@@ -56562,7 +56585,7 @@ DS.finEv = function (e) {
 function phase(n, focus) {
   if (!S || S.seen[n]) return; S.seen[n] = 1;
   var sim = S.sim, T = TX(), P = T.ph[n] || {}, V = G.view, ui = U(), md = cineMode(), cm = calm(), short = md === 'short' || cm;
-  P = DS.airAct(G.save, sim, n, P);
+  P = DS.airAct(G.save, sim, n, P); if (DS.founderDeep) P = DS.founderDeep(P, G.save);      // 생방송 장면의 글도 같은 이름으로
   var bu = focus && sim.byId[focus];
   if (bu && DS.showBoss && !bu.dead && bu.side === 'enemy') { DS.showBoss(bu); }
   pips(n);
@@ -59355,7 +59378,7 @@ var LB = {
   pc_gobK: ['고블린 굴지기', '통행세다. 없으면 돌아가라.', '거스름돈은… 없다…'],
   pc_wetK: ['물 고인 굴지기', '(물이 일어선다. 젖은 발자국이 이쪽으로 온다.)', '(물이 도로 눕는다.)'],
   pc_iceK: ['얼음 굴지기', '(얼음 기둥이 고개를 돌린다.)', '(금이 간다. 조용히 무너진다.)'],
-  pc_lavaK: ['쇳물 굴지기', '불 꺼뜨리지 마라. 삼백 년째 당번이다.', '교대는… 언제 오나…'],
+  pc_lavaK: ['쇳물 굴지기', '불 꺼뜨리지 마라. 이천 년째 당번이다.', '교대는… 언제 오나…'],
   pc_tombK: ['잊힌 무덤의 굴지기', '조용히 해라. 다들 겨우 잠들었다.', '이제… 나도 좀… 눕자…'],
   pc_gemK: ['수정 굴지기', '(빛나는 돌덩이가 일어선다. 만지지 말라는 뜻이다.)', '(빛이 꺼진다. 그냥 돌이다.)'],
   pc_sandK: ['모래 굴지기', '(모래가 솟는다. 집게가 먼저 나온다.)', '(모래 속으로 꺼진다.)'],
@@ -61399,7 +61422,7 @@ DS.stageEnding = function (lines, cb) {
   requestAnimationFrame(function () { keep.classList.add('on'); });      // 600ms 에 걸쳐 검게 가라앉는다
   setTimeout(go, 640);
 };
-function mundong() { try { var l = DS.say('dawn', ''); return String(l.w || '김철수').replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) { return '김철수'; } }
+function mundong() { var n = '김철수'; try { var l = DS.say('dawn', ''); n = String(l.w || n).replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) {} return DS.founderText ? DS.founderText(n, G.save) : n; }
 
 // ───────── ④ 성당의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
 // DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 성당 앞마당이 어둑하게 비친다.
@@ -61827,8 +61850,10 @@ DS.dramaStage = function(lines,who,opt) {
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
       if(question)question.hidden=!!night;
-      var speaker=o.querySelector('.who'), bio=original && !night && k==='talk' && role(speaker.textContent,id,shot.after);
-      if(bio)speaker.dataset.role=bio;else delete speaker.dataset.role;
+      // 누구인지는 줄의 원래 화자 이름으로 가린다. 화면에 뜨는 이름은 founder.js 가 바꿨을 수 있다.
+      var speaker=o.querySelector('.who'), said=l && typeof l==='object' && l.w ? DS.storyText(l).w0 : speaker.textContent;
+      var bio=original && !night && k==='talk' && role(said,id,shot.after);
+      if(bio)speaker.dataset.role=DS.founderText ? DS.founderText(bio,G.save) : bio;else delete speaker.dataset.role;
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
@@ -94169,6 +94194,7 @@ function pose(r,t) {
     x:mix(f.fx,n.fx,p),y:mix(f.fy,n.fy,p)};
 }
 function type(g,text,x,y,sz,color,width,align) {
+  if(DS.founderText)text=DS.founderText(String(text));
   g.font='700 '+sz+'px "TB Body B", sans-serif'; g.textAlign=align||'center'; g.textBaseline='middle';
   g.fillStyle=color; g.fillText(text,x,y,width);
 }
@@ -100656,7 +100682,7 @@ DS.cityHeader=function(){
 })();
 
 // 전민 「서막」 (주인 요청): 이 기기에서 처음 「새로 시작」을 누르면 병과를 고르기 전에 옛이야기를 먼저 본다.
-//   삼백 년 전 북쪽 문 앞. 열 가문의 첫 가주들이 어스름을 막고, 김철수가 아이들을 찾아 문 안으로 들어가고, 문이 닫히고, 해가 뜨고, 삼백 년이 흐른다.
+//   이천 년 전 북쪽 문 앞. 열 가문의 첫 가주들이 어스름을 막고, 김철수가 아이들을 찾아 문 안으로 들어가고, 문이 닫히고, 해가 뜨고, 이천 년이 흐른다.
 //   그 뒤에 「누가 깃발을 들 것인가」 한 줄로 병과 고르는 창에 넘긴다. 오늘의 이야기(방송 · 큰물)는 여기서 말하지 않는다.
 //   싸움은 그림 넘기기가 아니라 진짜 엔진(DS.Sim)과 진짜 화면(DS.View)이다 (skillhall.js 와 같은 방식 · 본편의 부대 · 시계 · 저장은 건드리지 않는다).
 //     싸우는 사람: 열 선대(10단 · 이름표) · 김철수 · 가문마다 병사 넷(쓰러지면 뒤에서 한 사람이 달려 나온다) · 문과 앞마당에서 쏟아지는 어스름 마흔 남짓 · 큰 것 셋. 한꺼번에 백 명 안팎.
@@ -100710,8 +100736,8 @@ var KIM = '김철수';
 // 글: 선대의 말투는 lore.js 의 가문 말버릇을 따른다 (바우 = 앞에 선다 · 우레 = 빚 · 제비 = 느낌 · 너울 = 해병 말투 · 서슬 = 빗장 · 솔개 = 한 대 · 달래 = 요 · 등불 = 습니다)
 var T = {
   skip: '건너뛰기', tap: '화면을 누르면 넘어가요', next: '누르면 병과를 골라요',
-  intro: ['삼백 년 전.', '북쪽 끝의 문이 열렸다.\n그 안에서 어스름이 쏟아져 나왔다.', '열 가문이 깃발을 들고 문 앞에 섰다.\n여기서 못 막으면 뒤에는 마을뿐이다.'],
-  introShort: ['삼백 년 전, 북쪽 끝의 문이 열렸다.', '열 가문이 깃발을 들고 문 앞에 섰다.'],
+  intro: ['이천 년 전.', '북쪽 끝의 문이 열렸다.\n그 안에서 어스름이 쏟아져 나왔다.', '열 가문이 깃발을 들고 문 앞에 섰다.\n여기서 못 막으면 뒤에는 마을뿐이다.'],
+  introShort: ['이천 년 전, 북쪽 끝의 문이 열렸다.', '열 가문이 깃발을 들고 문 앞에 섰다.'],
   place: '북쪽 문 앞. 열 가문이 한 줄로 섰다.',
   inf: '앞줄은 내가 선다. 하루 종일도 설 수 있다.',
   mar: '악! 한 발도 안 물러선다는 것이다!',
@@ -100726,7 +100752,7 @@ var T = {
   mon: '문이 닫혔습니다. 불은 꺼뜨리지 않겠습니다.',
   shut: ['문이 닫혔다.\n김철수는 나오지 않았다.'],
   dawn: ['긴 밤이 끝나고 해가 떴다.', '열 가문은 깃발을 들고 집으로 돌아갔다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: ['삼백 년이 흘렀다.', '문 앞의 싸움은 옛날이야기가 되었다.', '대전 전민동의 저녁은 오늘도 조용하다.'], peaceShort: ['삼백 년이 흘렀다.\n전민동의 저녁은 오늘도 조용하다.'],
+  peace: ['이천 년이 흘렀다.', '문 앞의 싸움은 옛날이야기가 되었다.', '대전 전민동의 저녁은 오늘도 조용하다.'], peaceShort: ['이천 년이 흘렀다.\n전민동의 저녁은 오늘도 조용하다.'],
   last: '오늘, 누가 깃발을 들 것인가.'
 };
 DS.PROLOGUE_TEXT = T;
@@ -101256,7 +101282,7 @@ function open(done, opt) {
     }
     one();
   }
-  // ── 문이 닫힌 뒤: 고요 → 해돋이 → 삼백 년 뒤의 저녁 → 넘겨주는 한 줄 ──
+  // ── 문이 닫힌 뒤: 고요 → 해돋이 → 이천 년 뒤의 저녁 → 넘겨주는 한 줄 ──
   function afterBattle() {
     failAt('after');
     phase('shut'); cap.hidden = true; doBox.hidden = true; pr = null; cut.innerHTML = '';
@@ -101313,6 +101339,152 @@ function open(done, opt) {
 DS.prologueInfo = function () { return active && active.pro ? active.pro.info() : null; };
 DS.prologueSkip = function () { if (active && active.pro) { active.pro.end(true); return true; } return false; };
 DS.prologueOn = function () { return !!(active && active.isConnected); };
+})();
+
+// 첫 용사의 이름: 새로 시작할 때 적은 이름(save.founder)이 있으면 화면의 「김철수」를 [그 이름]으로 바꿔 보여 준다.
+//   글 원본은 그대로 둔다. 이름이 없는 저장(옛 저장, 다른 길로 시작한 판)은 예전과 똑같이 「김철수」다.
+//   ① DS.founderText(글, 저장): 이름을 바꾸고 바로 뒤의 조사를 새 이름의 받침에 맞춘다. 꾸밈 없는 글에만 쓴다(HTML 은 쓰는 쪽이 esc 한다)
+//   ② 이야기 줄, 마지막 싸움, 줄거리, 싸움터 글자는 글을 내보내는 곳에서 바꾼다 (game.js fill, final.js TX, storytrail.js, drama.js, stage.js, view.js, death.js, reel.js)
+//   ③ 나머지 화면 글은 #app 을 지켜보다가 「김철수」가 든 글만 고친다. 공지사항의 옛 기록(.note)은 건드리지 않는다
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var KEY = '김철수';
+var CLOSE = '[」』”’"\'\\)\\]]*';      // 이름과 조사 사이에 낄 수 있는 닫는 부호 (「김철수」라고)
+var JOSA = '야말로|예요|였|지만|니까|라|다|가|는|를|와|로|야|여|랑|나|든|고|며|면|냐';      // 받침이 없을 때의 꼴. 의, 도, 에게, 한테, 까지, 보다, 만은 받침과 상관없다
+var RE = new RegExp(KEY + '(' + CLOSE + ')(' + JOSA + ')?', 'g'), LEAD = new RegExp('^(' + JOSA + ')'), TAIL = new RegExp(KEY + CLOSE + '$');
+var memoRaw = null, memoName = '';
+function clean(raw) {      // 앞뒤 빈칸과 대괄호를 뺀 이름
+  if (raw === memoRaw) return memoName;
+  memoRaw = raw; memoName = typeof raw === 'string' ? raw.replace(/[\[\]]/g, '').replace(/\s+/g, ' ').trim() : '';
+  return memoName;
+}
+function cur() { return DS.G && DS.G.save; }
+function nameOf(save) { var raw = save && save.founder; return raw ? clean(raw) : ''; }
+DS.FOUNDER = KEY;
+DS.founderOf = function (save) { return nameOf(save); };
+// 마지막 글자의 받침: 0 없음, 1 있음, 2 ㄹ. 한글이 아니면 wi_bond.js 의 jong() 과 같은 셈(숫자는 읽는 소리, 로마자는 받침 없음)
+function bat(name) {
+  var w = String(name).replace(/[^가-힣ㄱ-ㅎa-zA-Z0-9]+$/, ''), c = w.charCodeAt(w.length - 1), j;
+  if (c >= 0xac00 && c <= 0xd7a3) { j = (c - 0xac00) % 28; return !j ? 0 : j === 8 ? 2 : 1; }
+  if (c >= 0x3131 && c <= 0x314e) return c === 0x3139 ? 2 : 1;
+  var ch = w.charAt(w.length - 1);
+  return /[178]/.test(ch) ? 2 : /[036]/.test(ch) ? 1 : 0;
+}
+DS.founderBat = bat;
+// 받침 없는 꼴(p)을 새 이름의 받침(b)에 맞춘다. next 는 조사 바로 뒤 글자: 낱말이 이어지면 조사가 아닐 수 있어 그대로 둔다
+function josa(p, next, b) {
+  if (!p) return '';
+  if (!b) return p;
+  var open = !next || !/[가-힣]/.test(next);
+  switch (p) {
+    case '가': return '이';
+    case '는': return '은';
+    case '를': return '을';
+    case '와': return '과';
+    case '랑': return '이랑';
+    case '로': return b === 2 ? '로' : '으로';
+    case '였': return '이었';
+    case '예요': return '이에요';
+    case '야말로': case '지만': case '니까': return '이' + p;
+    case '라': return open || '고는면니도서며'.indexOf(next) >= 0 ? '이라' : p;
+    case '야': return open ? '아' : p;
+    case '든': return open || next === '지' || next === '가' ? '이든' : p;
+    default: return open ? '이' + p : p;      // 다, 여, 나, 고, 며, 면, 냐
+  }
+}
+function swap(str, tag, b) {
+  return str.replace(RE, function (m, mid, p, at, all) { return tag + mid + josa(p, all.charAt(at + m.length), b); });
+}
+function change(str, n) {
+  var tag = '[' + n + ']', b = bat(n);
+  if (n.indexOf(KEY) < 0) return swap(str, tag, b);
+  return str.split(tag).map(function (part) { return swap(part, tag, b); }).join(tag);      // 적은 이름에 「김철수」가 들었으면 이미 바꾼 자리는 다시 바꾸지 않는다
+}
+// 저장을 넘기지 않으면 지금 하는 판의 저장을 본다
+DS.founderText = function (str, save) {
+  var s = arguments.length > 1 ? save : cur();
+  if (!s || !s.founder || typeof str !== 'string' || str.indexOf(KEY) < 0) return str;
+  var n = nameOf(s);
+  return n ? change(str, n) : str;
+};
+// 글 묶음(배열, 표)을 통째로: 글자만 바꾼 새 묶음을 준다. 이름이 없으면 받은 것을 그대로 돌려준다
+DS.founderDeep = function (v, save) {
+  var s = arguments.length > 1 ? save : cur();
+  if (!nameOf(s)) return v;
+  return (function go(x) {
+    if (typeof x === 'string') return DS.founderText(x, s);
+    if (!x || typeof x !== 'object') return x;
+    if (Array.isArray(x)) return x.map(go);
+    var p = Object.getPrototypeOf(x), o = p === Object.prototype || p === null ? {} : Object.create(p);
+    Object.keys(x).forEach(function (k) { o[k] = go(x[k]); });
+    return o;
+  })(v);
+};
+
+// ── 화면 지켜보기 (브라우저에서만) ──
+if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+var ATTR = ['title', 'aria-label', 'data-role'], SEL = ATTR.map(function (a) { return '[' + a + '*="' + KEY + '"]'; }).join(','), INLINE = /^(B|STRONG|EM|I|U|SPAN|MARK|SMALL|A)$/;
+var obs = null, seen = '', stat = { hit: 0, run: 0 };
+function kept(el) { return !!(el && el.closest && el.closest('.note,[data-founder-keep]')); }      // 공지사항의 옛 기록
+function after(t) {      // 이름으로 끝난 글 조각 바로 뒤의 글 조각 (<b>김철수</b>는)
+  var n = t.nextSibling;
+  if (!n && t.parentNode && INLINE.test(t.parentNode.nodeName)) n = t.parentNode.nextSibling;
+  return n && n.nodeType === 3 ? n : null;
+}
+function fixText(t, s, n) {
+  var d = t.data;
+  if (d.indexOf(KEY) < 0) return;
+  var p = t.parentNode;
+  if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || kept(p)) return;
+  var out = change(d, n);
+  if (out === d) return;
+  var nx = TAIL.test(d) ? after(t) : null;
+  t.data = out; stat.hit++;
+  if (nx) { var b = bat(n), nd = nx.data, f = nd.replace(LEAD, function (m) { return josa(m, nd.charAt(m.length), b); }); if (f !== nd) nx.data = f; }
+}
+function fixAttr(el, a, n) {
+  var v = el.getAttribute(a);
+  if (!v || v.indexOf(KEY) < 0 || kept(el)) return;
+  var out = change(v, n);
+  if (out !== v) { el.setAttribute(a, out); stat.hit++; }
+}
+function scan(nd, s, n) {
+  if (nd.nodeType === 3) { if (nd.isConnected) fixText(nd, s, n); return; }
+  if (nd.nodeType !== 1 || !nd.isConnected) return;
+  var i, list;
+  if (nd.textContent.indexOf(KEY) >= 0) {
+    var w = document.createTreeWalker(nd, 4, null), t; list = [];
+    while ((t = w.nextNode())) if (t.data.indexOf(KEY) >= 0) list.push(t);
+    for (i = 0; i < list.length; i++) fixText(list[i], s, n);
+  }
+  if (nd.hasAttributes()) for (i = 0; i < ATTR.length; i++) fixAttr(nd, ATTR[i], n);
+  if (nd.firstElementChild) { list = nd.querySelectorAll(SEL); for (i = 0; i < list.length; i++) for (var j = 0; j < ATTR.length; j++) fixAttr(list[i], ATTR[j], n); }
+}
+function root() { return document.getElementById('app'); }
+function onMut(list) {
+  var s = cur();
+  if (!s || !s.founder) { seen = ''; return; }      // 이름이 없는 판: 아무것도 하지 않는다
+  var n = nameOf(s); if (!n) { seen = ''; return; }
+  stat.run++;
+  if (seen !== n) { seen = n; var r = root(); if (r) scan(r, s, n); }      // 이름이 막 정해졌다: 이미 떠 있는 글도 한 번 훑는다
+  else for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    if (m.type === 'characterData') { if (m.target.isConnected) fixText(m.target, s, n); }
+    else if (m.type === 'attributes') fixAttr(m.target, m.attributeName, n);
+    else for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j], s, n);
+  }
+  if (obs) obs.takeRecords();      // 내가 고친 것은 다시 보지 않는다
+}
+function start() {
+  var r = root(); if (obs || !r) return;
+  obs = new MutationObserver(onMut);
+  obs.observe(r, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
+}
+// 이름을 정한 바로 뒤에 불러도 된다(부르지 않아도 화면이 바뀔 때 스스로 훑는다)
+DS.founderSweep = function () { var s = cur(), n = nameOf(s), r = root(); if (!n || !r) return 0; var h = stat.hit; seen = n; scan(r, s, n); if (obs) obs.takeRecords(); return stat.hit - h; };
+DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run, name: nameOf(cur()) }; };      // 시험용
+if (root()) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
 // 웹판 전용. 설치 요청과 전체 화면은 누른 순간에만 열 수 있다.
