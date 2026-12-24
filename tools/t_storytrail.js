@@ -31,7 +31,7 @@ module.exports=async (p,shot,L)=>{
       o.click();
     }
   });
-  A(speaker && speaker[0]==='해밀 방송실' && speaker[1].includes('일곱 살'),'윤슬이 거짓 방송을 한 이유를 1화에 알 수 있다');
+  A(speaker && speaker[0]==='전민동 방송실' && speaker[1].includes('일곱 살'),'윤슬이 거짓 방송을 한 이유를 1화에 알 수 있다');
   await draw('reason');await tap('.drama .back');
   A(await ev(()=>!document.querySelector('.drama .who').dataset.role),'되짚을 때 앞 화자의 관계가 지워짐');
   await tap('.drama .skip');A(saved===await keep(),'다시 보기에 재화와 진행이 그대로');

@@ -41,7 +41,7 @@ module.exports = async (page, shot) => {
   const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', t: el ? el.innerText : '' }; });
   A(bd.work ? bd.t === bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다' && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
   await shot('start_won');
-  // 5.45.0: 필살기 줄은 단추다. 누르면 기술 구경이 장면 위에 열리고, 닫으면 장면으로 돌아온다
+  // 5.47.0: 필살기 줄은 단추다. 누르면 기술 구경이 장면 위에 열리고, 닫으면 장면으로 돌아온다
   const pk0 = await ev(() => { const b = document.querySelector('.sdraw [data-sdpeek]'), r = b.getBoundingClientRect(); return { t: b.innerText.replace(/\s+/g, ' '), h: r.height, fit: r.left >= 0 && r.right <= innerWidth, bgm: DS.Audio && DS.Audio.now ? DS.Audio.now() : '' }; });
   A(pk0.t === '필살기 「' + c.ult + '」 미리 보기' && pk0.h >= 36 && pk0.fit, 'the ultimate line is a button: 「' + pk0.t + '」 (' + Math.round(pk0.h) + 'px tall)');
   await page.click('.sdraw [data-sdpeek]'); await sleep(1200);

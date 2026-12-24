@@ -1036,7 +1036,7 @@ function soldHere(k) {      // town: 없으면 드랍 전용(옛 네 가지는 �
   if (t === undefined) return ITEM4.indexOf(k) >= 0;
   if (!t) return false;
   if (t === true || t === 'all') return true;
-  return [].concat(t).some(function (x) { return x === z || (DS.townOpen && DS.townOpen(G.save, x)); });      // 5.3.0: 도담 · 가온의 물건도 때가 되면 해밀에 들어온다
+  return [].concat(t).some(function (x) { return x === z || (DS.townOpen && DS.townOpen(G.save, x)); });      // 5.3.0: 도담 · 가온의 물건도 때가 되면 전민동에 들어온다
 }
 function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 부적 칸이 함께)
   var o = sheet('잡화점', function () {
@@ -1050,7 +1050,7 @@ function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 �
       html += '<div class="row">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">보유 ' + (it.max ? n + ' / ' + it.max : n) + '</i></b><small>' + it.desc + '</small></div><div class="btns">' +
         '<button class="btn small' + (full || poor ? ' poor' : ' gold') + '" data-it="' + k + '" data-n="1">' + coin(it.price) + '</button><button class="btn small' + (full || s.gold < it.price * 5 ? ' poor' : '') + '" data-it="' + k + '" data-n="5">×5</button></div></div>';
     });
-    if (DS.townOpen && !(DS.townOpen(s, 'dodam') && DS.townOpen(s, 'gaon'))) html += '<p class="hint sm">' + (DS.townOpen(s, 'dodam') ? '부대가 6단이 되면 물건이 더 들어온다.' : '돌마루 고원에 다녀오면 물건이 더 들어온다. 6단이 되면 또 들어온다.') + '</p>';
+    if (DS.townOpen && !(DS.townOpen(s, 'dodam') && DS.townOpen(s, 'gaon'))) html += '<p class="hint sm">' + (DS.townOpen(s, 'dodam') ? '부대가 6단이 되면 물건이 더 들어온다.' : '계족산에 다녀오면 물건이 더 들어온다. 6단이 되면 또 들어온다.') + '</p>';
     if (tw) html += protShelf(s, true);      // 2.1.0: 「마을 일」의 상점 — 강화 보호 부적 칸
     return html;
   });
@@ -1374,7 +1374,7 @@ DS.openTownWork = function (parent) {
     var row = function (k, ic, nm, sub, bd) { return '<button class="row twrow' + (bd ? ' hot' : '') + '" data-tw="' + k + '">' + (U.svg ? '<i class="twic" aria-hidden="true">' + U.svg(ic, 22) + '</i>' : '') + '<span class="tx"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' + (bd ? '<em class="twbd">' + esc(bd) + '</em>' : '') + '<i class="twgo" aria-hidden="true">›</i></button>'; };
     // 아래 줄과 같은 알림을 보여 줘서, 창을 열어도 필요한 가게를 놓치지 않게 한다.
     var bd = DS.townBadges(s);
-    var html = '<h4 class="twh">' + esc((z.def.name || '마을') + ' 가게') + '</h4><div class="twgrid">';
+    var html = (z.id === 'haemil' ? DS.cityHeader() : '<h4 class="twh">' + esc((z.def.name || '마을') + ' 가게') + '</h4>') + '<div class="twgrid">';
     html += row('forge', 'tw_anvil', '대장간', '장비 강화');
     html += row('merc', 'shop_merc', '영웅관', '영웅 모집', bd.merc);
     html += row('item', 'shop_item', '잡화점', '약초, 소모품', bd.item);
@@ -1528,6 +1528,8 @@ DS.openGate = function (s, lock) {
     var pb = DS.journeyTime(sv, s);
     var trail = !lock && !s.gen && !s.pit && DS.storyTrail(sv, s.id);
     var clue = trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '첫 방송' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
+    if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
+      clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
@@ -1684,7 +1686,7 @@ function nextLine() {      // 결과 창 맨 아래 한 줄: 이제 무엇을 �
     }
     return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';
   }
-  return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';      // 2.6: 「2. 늑대골 초소 (새벽 들판)」
+  return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';      // 2.6: 「2. 늑대골 초소 (갑천 둔치)」
 }
 function vetBar(m) { var L = DS.pL(m); return L >= DS.pCap(m) ? 100 : Math.max(0, Math.min(100, (+m.exp || 0) / DS.expNeed(L) * 100)); }      // r42: 개인 경험치
 // ───────── 2.2.2 결과 창의 경험치 판 ─────────
@@ -2800,7 +2802,7 @@ function tabMap() {
   var nowT = G.scn ? (G.scn.pit ? esc(G.scn.name) : '시나리오 ' + G.scn.id + ' 진행 중') : G.zone ? esc(G.zone.name) : '',
     nowS = G.scn ? '끝내거나 물러나면 지도로 간다' : G.zone ? (G.zone.town ? '마을' : '들판, 권장 ' + (mapZoneT(G.zone.id)[0] === mapZoneT(G.zone.id)[1] ? mapZoneT(G.zone.id)[0] : mapZoneT(G.zone.id)[0] + '~' + mapZoneT(G.zone.id)[1]) + '단') + ', 지금 부대 ' + tier + '단' : '',
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
-  var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
+  var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">큰물 뒤의 대전 · 지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
     (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : held ? ' warn">방금 맞았다. 3초 동안 안 맞으면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
   var html = (fit ? '' : card) + '<div class="mapgrid' + (G.scn || G.ending || held ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:' + fitR + '"') : '') + cells + '</div>' +
@@ -2988,7 +2990,7 @@ function tabHelp() {
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 해밀 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
+      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 전민동 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
       '<b>칼무덤</b>은 마을마다 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 장비는 드랍처럼 가방으로 가고, 가방이 가득 차면 그 자리에서 팔린다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
@@ -3003,7 +3005,7 @@ function tabHelp() {
       '8단 위의 가주가 쓰러지면 그대로 떠난다. 영웅 모집권 10장을 남긴다. 다음 가주는 제 단으로 서고 8단을 잇지 않는다.',
       '합일의 대표 가문은 그 세대 동안 이름 앞에 <b>大</b>가 붙는다. 大 가문의 가주는 합일하지 않아도 7단 Lv10 뒤에 8단으로 자란다. 8단 가주를 잃어도 다음 가주가 다시 8단에 오를 수 있다.',
       '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
-      '<b>바닥 없는 갱도</b>는 돌마루 고원 동남쪽에 있고 언제든 들어간다. 지도 탭의 갱도 줄을 누르면 걸어가지 않고 그 자리에서 바로 들어간다. 끝나면 들어간 자리로 돌아온다.',
+      '<b>바닥 없는 갱도</b>는 계족산 동남쪽에 있고 언제든 들어간다. 지도 탭의 갱도 줄을 누르면 걸어가지 않고 그 자리에서 바로 들어간다. 끝나면 들어간 자리로 돌아온다.',
       '갱도는 <b>1층부터</b>, 또는 <b>가장 깊이 깬 층의 다음 층부터</b> 내려간다. 층을 깨면 결과 창 없이 잠깐 숨을 고르고, 체력과 마나가 조금 찬 뒤 다음 층이 저절로 열린다. 모두 쓰러지거나 목표 줄의 「그만두기」를 누르면 끝나고, 그때 한 판의 결과 창이 하나 뜬다.',
       '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 교회로 가지 않는다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장. 깬 층마다 그 층의 보상을 받으니 깊이 갈수록 많이 얻는다. 가장 깊이 깬 층이 최고 기록이다.',
@@ -3024,7 +3026,7 @@ function tabHelp() {
       '수명은 노년이 되기 전까지 아무도 모른다. 노년이 되면, 그리고 남은 해가 5년, 3년, 1년이 되면 알려 준다. 그 사이에 후계를 정해 두자. 인수인계는 살아 있을 때 한다.',
       '<b>맹주 넘기기</b>: 맹주 인물 정보 맨 아래에서, 살아 있는 맹주가 자리를 넘길 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
     ['세계', 0, [
-      '<b>아홉 시 육 분</b>. 나는 해밀 마을을 지키는 맹주다. 어느 날 밤 아홉 시, 내가 죽었다는 방송을 들었다. 누가 왜 나를 죽은 사람으로 만들었을까?',
+      '<b>아홉 시 육 분</b>. 나는 대전 전민동을 지키는 맹주다. 어느 날 밤 아홉 시, 내가 죽었다는 방송을 들었다. 누가 왜 나를 죽은 사람으로 만들었을까?',
       '<b>지난 이야기</b>는 첫 전투를 이긴 뒤 지도에서 「이야기 다시 보기」를 누르면 읽을 수 있다. 녹음에 숨은 말과 <b>열한 번째 수레</b>의 비밀도 거기서 다시 짚어 보자.',
       '삼백 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 최초의 용사 <b>김철수</b>는 아이들을 찾아 혼자 문 안에 남았다.',
       '<b>선대 단톡방</b>은 떠난 옛 가주들의 훈수다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
@@ -4672,7 +4674,7 @@ function eraStart(p, cls, ver) {
   G.save = DS.newFromOld(p, cls, ver);
   DS.Save.setMeta({ seenVer: DS.VERSION, eraFrom: { n: p.name, ver: ver } });
   U.persist(); DS.startGame();
-  var pro = (LORE().prologue && LORE().prologue.length) ? LORE().prologue : ['해밀의 풋내기가 망한 연맹의 맹주 자리를 물려받았다. 빚도 같이 왔다.'];
+  var pro = (LORE().prologue && LORE().prologue.length) ? LORE().prologue : ['전민동의 풋내기가 망한 연맹의 맹주 자리를 물려받았다. 빚도 같이 왔다.'];
   if (DS.stagePrologue) DS.stagePrologue(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '따끄쎄이버 새 시대');
   else story(['옛 시대에서 온 이름, ' + p.name + '.'].concat(pro), null, '따끄쎄이버 새 시대');
 }

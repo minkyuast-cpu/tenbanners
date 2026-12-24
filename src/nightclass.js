@@ -124,7 +124,7 @@ DS.nightArt=function(n,k,step,asking){
     if(!pack){
       a+=path('M185 288L188 129H201L198 288ZM169 145V137H251V145Z','#301f29')+
         line('M188 285L191 131M172 138H251','#f4b968',2)+line('M234 140V159',ink,2)+lamp(234,192,.91)+
-        path('M117 198L137 181H205V213H137Z','#603535')+line('M119 198L138 182H205V211H138Z','#d6975d',2)+text(165,203,'해밀','#ffe7ad',14);
+        path('M117 198L137 181H205V213H137Z','#603535')+line('M119 198L138 182H205V211H138Z','#d6975d',2)+text(165,203,'전민동','#ffe7ad',14);
     } else a+=rack(205,218,1.18)+lamp(147,253,.67);
     if (!asking && !pack) a+=lamp(150,250,.57);
     a+=repeat(5,function(i){return lamp(312+i*15,211-i*4,.18);});

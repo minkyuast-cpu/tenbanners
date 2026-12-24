@@ -17,26 +17,26 @@ var BLOCK = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1, L: 0 };
 // 필드: gates = 시나리오 입구 (ids 는 순서대로 열린다), exits = 이웃 지역
 // npcs = 마을 사람의 기본 대사. 진행에 따라 바뀌는 대사는 lore.js 의 DS.LORE.npc 가 내준다
 DS.ZONES = {
-  // 5.3.0: 마을은 해밀 하나다 (도담 · 가온을 없앴다). 그 두 마을의 물건은 해밀에 들어온다 (loot.js DS.townOpen)
-  haemil: { name: '해밀', town: true, theme: 'grass', gear: [1, 10], special: true, exits: [{ side: 'N', to: 'dawn' }],
+  // 5.3.0: 마을은 전민동 하나다 (도담 · 가온을 없앴다). 그 두 마을의 물건은 전민동에 들어온다 (loot.js DS.townOpen)
+  haemil: { name: '전민동', town: true, theme: 'grass', gear: [1, 10], special: true, exits: [{ side: 'N', to: 'dawn' }],
     npcs: ['들판 한복판 방앗간에 그록 패거리가 눌러앉았다네. 전세 계약서가 있다나.', '맹주 자리를 물려받으셨다면서요. 빚도 같이 왔다던데… 힘내세요.', '싸움이 끝나도 상처는 저절로 안 나아요. 약초를 챙기거나 교회에 들르세요.'] },
-  dawn: { name: '새벽 들판', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
+  dawn: { name: '갑천 둔치', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
     exits: [{ side: 'S', at: 0.5, to: 'haemil' }, { side: 'E', at: 0.35, to: 'windy' }],
     gates: [{ ids: [1], fx: 0.5, fy: 0.5, icon: 'village' }, { ids: [2], fx: 0.2, fy: 0.22, icon: 'fort' }],
     terr: { forest: 0.6, hill: 0.7, water: 0.76, mount: 0.8 } },
-  windy: { name: '바람재 평원', theme: 'meadow', w: 68, h: 64, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
+  windy: { name: '엑스포공원', theme: 'meadow', w: 68, h: 64, seed: 23, L: [6, 14], mobs: ['goblin', 'wolf', 'gobArcher', 'orc', 'harpy'],
     exits: [{ side: 'W', at: 0.4, to: 'dawn' }, { side: 'N', at: 0.6, to: 'stone' }],
     gates: [{ ids: [3], fx: 0.3, fy: 0.74, icon: 'volcano' }, { ids: [4], fx: 0.72, fy: 0.42, icon: 'camp' }],
     terr: { forest: 0.66, hill: 0.72, water: 0.8, mount: 0.84 } },
-  stone: { name: '돌마루 고원', theme: 'highland', w: 72, h: 68, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
+  stone: { name: '계족산', theme: 'highland', w: 72, h: 68, seed: 37, L: [13, 26], mobs: ['orc', 'harpy', 'skeleton', 'darkMage', 'golem'],
     exits: [{ side: 'S', at: 0.6, to: 'windy' }, { side: 'E', at: 0.45, to: 'coast' }],
     gates: [{ ids: [5], fx: 0.52, fy: 0.62, icon: 'camp' }, { ids: [6], fx: 0.25, fy: 0.2, icon: 'village' }, { ids: [7], fx: 0.8, fy: 0.2, icon: 'temple' }, { dungeon: true, fx: 0.82, fy: 0.8, icon: 'cave' }],
     terr: { forest: 0.68, hill: 0.6, water: 0.84, mount: 0.76 } },
-  coast: { name: '물비늘 해안', theme: 'coast', w: 72, h: 68, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
+  coast: { name: '대청호', theme: 'coast', w: 72, h: 68, seed: 53, L: [25, 36], mobs: ['lizard', 'harpy', 'skelArcher', 'soldier', 'archer'],
     exits: [{ side: 'W', at: 0.45, to: 'stone' }, { side: 'S', at: 0.35, to: 'isle' }, { side: 'E', at: 0.5, to: 'desert' }],
     gates: [{ ids: [8], fx: 0.36, fy: 0.72, icon: 'port' }, { ids: [10], fx: 0.6, fy: 0.2, icon: 'lake' }],
     terr: { forest: 0.7, hill: 0.74, water: 0.66, mount: 0.86 } },
-  isle: { name: '가온 섬', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
+  isle: { name: '추동 나루', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
     exits: [{ side: 'N', at: 0.35, to: 'coast' }],
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
@@ -166,7 +166,7 @@ function buildField(id, Z) {
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
   var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
-  if (Z.exits.length < 2) far = Math.max(far, Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y)));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(별무덤 · 마을 길이 없어진 가온 섬)은 가장 먼 구석까지를 잰다 (가까운 입구 하나만 재면 모든 무리가 최고 레벨 · 한두 종류가 된다)
+  if (Z.exits.length < 2) far = Math.max(far, Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y)));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(별무덤 · 마을 길이 없어진 추동 나루)은 가장 먼 구석까지를 잰다 (가까운 입구 하나만 재면 모든 무리가 최고 레벨 · 한두 종류가 된다)
   while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;
@@ -264,7 +264,7 @@ DS.SCENARIOS = [
   T(1, '무너진 방앗간', 'dawn', 'grok', 2, 'village', 'grass', ['goblin', 'gobArcher'], { items: { herb: 3 } }, null, null),
   T(2, '늑대골 초소', 'dawn', 'shewolf', 5, 'fort', 'highland', ['wolf', 'goblin', 'gobArcher'], { join: 'cle' }, null, null),
   T(3, '끓는 고개', 'windy', 'bargan', 8, 'volcano', 'volcano', ['salamander', 'goblin', 'orc'], { join: 'arc' }, null, null),
-  T(4, '통행세 다리', 'windy', 'heron', 11, 'shore', 'grass', ['wolf', 'orc', 'harpy'], { join: 'cav' }, null, null),
+  T(4, '엑스포다리', 'windy', 'heron', 11, 'shore', 'grass', ['wolf', 'orc', 'harpy'], { join: 'cav' }, null, null),
   T(5, '울림 바위', 'stone', 'tormak', 15, 'field', 'highland', ['orc', 'harpy', 'gobArcher'], { join: 'mag', alt: 'inf' }, null, null),
   T(6, '빼앗긴 산마을', 'stone', 'pippin', 19, 'village', 'grass', ['goblin', 'gobArcher', 'darkMage'], { join: 'mon' }, null, null),
   T(7, '이끼 낀 사당', 'stone', 'twinsnake', 23, 'hall', 'ruins', ['skeleton', 'lizard', 'darkMage'], { join: 'pike' }, null, null),

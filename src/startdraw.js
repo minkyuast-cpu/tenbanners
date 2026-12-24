@@ -48,7 +48,7 @@ DS.startDraw = function (s, id, cb) {
     '<div class="sdwin" hidden><p class="sdwh">맹주가 정해졌다</p><div class="sdbig"><span class="sdrays" aria-hidden="true">' + rays + '</span>' + lookOf(w, 8) + '</div>' +
     '<small class="sdt">' + esc(w.t) + '</small><b class="sdn">' + esc(w.n) + '</b><q class="sdq">' + esc(w.q) + '</q>' +
     '<p class="sds">' + esc((cls.name || '') + (from ? ' · ' + from : '')) + '</p>' +
-    (ult ? (DS.skillHall ? '<button type="button" class="sds sdu sdpeek" data-sdpeek><span>필살기 「' + esc(ult) + '」</span><b>미리 보기</b></button>' : '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>') : '') +      // 5.45.0: 누르면 그 필살기를 바로 본다 (기술 구경 · skillhall.js)
+    (ult ? (DS.skillHall ? '<button type="button" class="sds sdu sdpeek" data-sdpeek><span>필살기 「' + esc(ult) + '」</span><b>미리 보기</b></button>' : '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>') : '') +      // 5.47.0: 누르면 그 필살기를 바로 본다 (기술 구경 · skillhall.js)
     (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
     '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';

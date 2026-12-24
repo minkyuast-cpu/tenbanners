@@ -364,6 +364,7 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
     var d = Object.getOwnPropertyDescriptor(sc, k); if (!d || !d.configurable) return;
     var get = d.get ? d.get : function () { return d.value; }, set = d.get ? null : function (v) { d.value = v; };
     Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { var lines = DS.storyFit(get.call(sc));
+      if ((sc.id===4 || sc.id===14 || sc.id===28) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
       return (sc.id===17 || sc.id===18) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
   });
 });

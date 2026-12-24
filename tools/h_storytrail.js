@@ -15,7 +15,7 @@ for(let id=1;id<=30;id++){
   for(const line of [D.storySoFar(s),page.before,page.ask,page.found]) A.doesNotMatch(line,/undefined|\{|위력|대장|—|–/);
   if(id<=4)A.match(D.storySoFar(s),/맹주.*북쪽 문이 6분간.*윤슬.*동생.*해준/);
   if(id<4)A.doesNotMatch(D.storySoFar(s),/나루|옥분|목소리를 파는/);
-  if(id<15)A.doesNotMatch(D.storySoFar(s),/맞바꾸|새 해밀/);
+  if(id<15)A.doesNotMatch(D.storySoFar(s),/맞바꾸|새 전민동/);
   ask.add(page.ask);found.add(page.found);
 }
 A.equal(ask.size,30);A.equal(found.size,30);

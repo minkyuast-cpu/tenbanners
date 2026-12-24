@@ -77,12 +77,12 @@ module.exports = async function (page, shot, L, env) {
   await ev(() => { var G = DS.G, s = G.save; G.townN = 9; G.townSave = s; G.seaSeen = { save: s, key: DS.calNow(s).yr * 4 + 2, heat: 0 }; DS.enterZone('haemil'); });      // 지난번에는 가을이었다 → 지금 겨울
   await sleep(700);
   c = await ev(() => { var b = document.querySelector('#banner'); return { on: b.classList.contains('on'), t: b.innerText.replace(/\n/g, ' / ') }; });
-  A(c.on && /해밀 \/ 겨울이 왔다\. 눈이 내린다\./.test(c.t), 'zone banner on entering town after the season turned: ' + c.t);
+  A(c.on && /전민동 \/ 겨울이 왔다\. 눈이 내린다\./.test(c.t), 'zone banner on entering town after the season turned: ' + c.t);
   await shot('banner_season');
   await sleep(2600);
   await ev(() => { DS.enterZone('haemil'); }); await sleep(700);
   c = await ev(() => document.querySelector('#banner').innerText.replace(/\n/g, ' / '));
-  A(/해밀 \/ 가문력 \d+년 겨울 · .+ 가문 1대/.test(c), 'zone banner subtitle on a later visit: ' + c);
+  A(/전민동 \/ 가문력 \d+년 겨울 · .+ 가문 1대/.test(c), 'zone banner subtitle on a later visit: ' + c);
   await shot('banner_subtitle');
   await sleep(2400);
   // 지역 띠: 처음 세 번은 안내, 그 뒤 · 깬 뒤로는 달력과 가문 · 계절이 바뀌면 그 한 줄
@@ -143,7 +143,7 @@ module.exports = async function (page, shot, L, env) {
   A(/교회지기/.test(c.keep) && /체력은 쉬어도 아주 천천히 돌아옵니다/.test(c.keep), 'church keeper (nobody lost yet): ' + c.keep);
   A(/합일\s*7단 Lv10 가주 셋이 모이면 열린다 \(0\/3\)/.test(c.txt.replace(/\n/g, ' ')) && !/흡수된다/.test(c.txt), 'church at the start: one locked row instead of the 합일 paragraph');
   await shot('church_locked');
-  await L.edit(page, function () { s.fallen = (s.fallen || []).concat([{ n: '돌쇠', at: '새벽 들판', t: 'm_sword', g: 2 }]); });
+  await L.edit(page, function () { s.fallen = (s.fallen || []).concat([{ n: '돌쇠', at: '갑천 둔치', t: 'm_sword', g: 2 }]); });
   c = await sheetOf('church');
   A(/이름은 적어 두었습니다\. 가끔 읽어 주세요\./.test(c.keep), 'church keeper after a death: ' + c.keep);
   await shot('keeper_church');
@@ -211,8 +211,12 @@ module.exports = async function (page, shot, L, env) {
   // ── ⑤ 위험 안내가 승리 뒤에 남지 않는다 · 결과 창 ──
   await sleep(600);
   c = await ev(() => { var G = DS.G, sim = G.sim, sv = G.save, me = sim.byId[G.sel]; G.quiet = false; G.coachAt = 0; delete sv.seen.cdanger; sv.seen.herb = 1;
-    var en = sim.units.filter(function (u) { return u.side === 'enemy' && !u.dead; })[0]; me.lowInfo = false; me.hp = Math.round(me.mhp * 0.6); sim.hurt(me, Math.round(me.mhp * 0.35), en || me, {});
+    // 약초를 스스로 쓰는 30%보다 위에서 35% 경고선을 넘는다. 같은 틱에 치유하거나 방패가 대신 맞으면 경고를 볼 수 없다.
+    sim.units.forEach(u=>{u.busy=Math.max(u.busy,1);});
+    delete me.buffs.shd;
+    var en = sim.units.filter(function (u) { return u.side === 'enemy' && !u.dead; })[0]; me.lowInfo = false; me.hp = Math.floor(me.mhp * 0.33)+1; sim.hurt(me, 1, en || me, {});
     return { hp: me.hp / me.mhp, hero: me.ch === sv.hero }; });
+  A(c.hero && c.hp<0.35 && c.hp>=0.30,'약초 자동 사용 전의 위험 구간 '+c.hp);
   for (let i = 0; i < 30; i++) { if (await ev(() => { var co = document.querySelector('.coach p'), hb = document.querySelector('#acts [data-it="herb"]'); return !!co && /위험/.test(co.textContent) && !!(hb && hb.classList.contains('hint')); })) break; await sleep(100); }      // 고정 시간 대신 알림이 뜰 때까지 (많아야 3초)
   c = await ev(() => { var co = document.querySelector('.coach p'), hb = document.querySelector('#acts [data-it="herb"]'); return { coach: co ? co.textContent : '', hint: !!(hb && hb.classList.contains('hint')), info: document.querySelector('#info').innerText.replace(/\n/g, ' '), pause: DS.G.pause }; });
   A(/^맹주가 위험하다\. 약초!$/.test(c.coach) && c.hint && !/대장/.test(c.info), 'danger prompt says 맹주: 「' + c.coach + '」 (herb button pulsing: ' + c.hint + ')');

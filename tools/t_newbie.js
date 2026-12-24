@@ -106,10 +106,10 @@ module.exports = async (page, shot, L) => {
   A(await ev(() => !!document.querySelector('.gate, [data-poi]') || DS.G.zone.pois.some(function (p) { return p.t === 'gate' && p.ids.indexOf(1) >= 0; })), 'scenario 1 gate still stands in the field (normal entry)');
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(600); await L.closeAll(page);
   q = await quest();
-  A(q.t === '힘을 기를 때: 새벽 들판, 한 레벨 더' && q.b === '바로 가기' && q.fit, 'in town after the loss: 「' + q.t + '」 [' + q.b + ']');
+  A(q.t === '힘을 기를 때: 갑천 둔치, 한 레벨 더' && q.b === '바로 가기' && q.fit, 'in town after the loss: 「' + q.t + '」 [' + q.b + ']');
   await shot('after_retreat_town');
   await page.click('#quest').catch(() => {}); await sleep(900);
-  A(await ev(() => DS.G.zone.id === 'dawn'), 'its 바로 가기 leads to 새벽 들판');
+  A(await ev(() => DS.G.zone.id === 'dawn'), 'its 바로 가기 leads to 갑천 둔치');
   await L.closeAll(page);
 
   // ───────── ① 권장 아래 · ⑥ 위험 입구 · ③ 훈수 ─────────
@@ -123,7 +123,7 @@ module.exports = async (page, shot, L) => {
   await ev(() => DS.updateQuest());
   q = await quest();
   c = await ev(() => ({ pl: DS.lvText ? DS.lvText(DS.partyL(DS.G.save)) : DS.partyL(DS.G.save), rec: DS.recL(DS.scn(5)) }));
-  A(/^힘을 기를 때: (새벽 들판|바람재 평원), 2단 Lv1까지$/.test(q.t) && q.b === '바로 가기' && q.fit, 'avg ' + c.pl + ' under 권장 of 5: 「' + q.t + '」 [' + q.b + ']');
+  A(/^힘을 기를 때: (갑천 둔치|엑스포공원), 2단 Lv1까지$/.test(q.t) && q.b === '바로 가기' && q.fit, 'avg ' + c.pl + ' under 권장 of 5: 「' + q.t + '」 [' + q.b + ']');
   await shot('under_rec_town');
   await ev(() => DS.openGate(DS.scn(5))); await sleep(400);
   c = await ev(() => { var o = document.querySelector('#app .ov'); return { tag: (o.querySelector('.tagw') || {}).textContent || '', btn: o.querySelector('#goScn').textContent, lock: [].map.call(o.querySelectorAll('.lock'), function (p) { return p.textContent; }).join(' | ') }; });

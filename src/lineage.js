@@ -60,7 +60,7 @@ DS.LIN_TXT = {
   lead: ['{house}의 {a}{이가} 연맹의 맹주가 되었다.'],      // 2.1.0: 다른 가문의 가주가 맹주로 (가문은 그대로)
   fuseH: ['{a}{이가} 합일하여 {house}에 섰다.'],
   recall: ['{a}{이가} 이름을 듣고 열다섯 살로 돌아왔다.'],
-  bury: ['{a}{을를} 해밀 언덕에 묻었다. 이름은 깃대에 남는다.'],
+  bury: ['{a}{을를} 전민동 뒷산에 묻었다. 이름은 깃대에 남는다.'],
   hand: ['{a}{이가} {b}에게 집안을 넘겨주었다.'],
   house: ['이 대에 「{house}」 문패를 새로 걸었다.'],      // 4.0 ⑬·⑯
   castHeir: ['{house}의 가주를 {a}{이가} 이었다.']      // 4.0 ⑫-2
@@ -738,7 +738,7 @@ DS.linLapse = function (s, chId, opt) {
 // 이야기 줄 (lore.js LINEAGE.lapse 가 있으면 그쪽). {house} 옛 가문 · {a} 새 대장 · {b} 떠난 대장 · {y1} 새 해 · {new} 새 가문
 DS.LAPSE_TXT = {
   fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 교회 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
-  pass: ['봄이 스무 번 오고 갔다.', '해밀 언덕의 무덤에 풀이 자랐다.'],
+  pass: ['봄이 스무 번 오고 갔다.', '전민동 뒷산의 무덤에 풀이 자랐다.'],
   kid: ['그 사이 남겨진 아이가 자라 어른이 되었다.', '아이는 접힌 깃발 앞에 오래 서 있었다.'],
   stranger: ['어느 가을, 낯선 이가 교회 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
   rise: ['{a}{이가} 먼지 앉은 깃발을 내려 손에 쥐었다.', '가문력 {y1}년. 깃발이 다시 오른다. 단톡방도 다시 시끄럽다.'],
@@ -876,7 +876,7 @@ DS.linEntomb = function (s, pid) {
   return rec;
 };
 DS.linRecRg = function (rec) { if (!rec) return 1; if (rec.k === 'c') return DS.RET_RG(DS.tierOfL(rec.L || 1)); var g = +((rec.snap || {}).g || rec.g || 1); return Math.max(1, Math.min(5, Math.round(g))); };
-// 관 한 칸을 비운다: 그 사람은 해밀 언덕에 묻힌다 (되돌릴 수 없다)
+// 관 한 칸을 비운다: 그 사람은 전민동 뒷산에 묻힌다 (되돌릴 수 없다)
 DS.linBury = function (s, i) {
   var list = DS.coffins(s).list, c = list[i]; if (!c) return null;
   list.splice(i, 1);

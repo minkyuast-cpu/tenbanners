@@ -56,9 +56,9 @@ DS.FIELD = {
 DS.FIELD_BOSS = {
   dawn:   { name: '늑대왕 외눈',     title: '은퇴를 못 한 들판의 우두머리',   like: 'wolf',       k: 0.85, sprite: 'b_beast',   pal: 'stone',    skills: ['b_charge', 'b_pounce', 'b_howl'],
             say: '(한쪽 눈으로 오래 본다. 후계는 아직 못 정했다.)', last: '(들판 끝을 향해 운다. 어린 늑대가 받아 운다.)' },
-  windy:  { name: '바위뿔 쿠르간',   title: '바람재의 냄새 감별사',     like: 'orc',        k: 1.1, sprite: 'b_brute',   pal: 'hunter',   skills: ['b_quake', 'b_boulder', 'e_smash'],
+  windy:  { name: '바위뿔 쿠르간',   title: '엑스포공원의 냄새 감별사',     like: 'orc',        k: 1.1, sprite: 'b_brute',   pal: 'hunter',   skills: ['b_quake', 'b_boulder', 'e_smash'],
             say: '바람이 너희 냄새를 실어 왔다. 좀 씻고 다녀라.', last: '바람이… 멎는군.' },
-  stone:  { name: '돌파수 무쇠눈',   title: '돌마루 고원의 만년 파수꾼', like: 'golem',   k: 1.0, mul: { hp: 3.0, atk: 1.3, def: 1.0, res: 1.3 }, sprite: 'b_brute',   pal: 'stone',    skills: ['b_boulder', 'b_quake', 'b_harden'],
+  stone:  { name: '돌파수 무쇠눈',   title: '계족산의 만년 파수꾼', like: 'golem',   k: 1.0, mul: { hp: 3.0, atk: 1.3, def: 1.0, res: 1.3 }, sprite: 'b_brute',   pal: 'stone',    skills: ['b_boulder', 'b_quake', 'b_harden'],
             say: '(이끼 낀 눈이 붉게 켜진다. 교대는 오지 않았다.)', last: '(돌 눈의 불이 천천히 꺼진다. 퇴근이다.)' },
   coast:  { name: '갯구렁 검은비늘', title: '물때만 보고 산 터줏대감',       like: 'lizard',     k: 1.3, sprite: 'b_serpent', pal: 'reaper',   skills: ['b_tide', 'b_venom', 'e_smash'],
             say: '(썰물 소리에 섞여 비늘이 긁힌다.)', last: '(검은 비늘이 물로 미끄러져 돌아간다.)' },

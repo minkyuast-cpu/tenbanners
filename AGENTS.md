@@ -31,7 +31,7 @@
 - 한국어 SRPG. HTML 파일 하나로 도는 모바일 웹 게임이다. 세로 390×844가 기준이고 320 폭에서도 깨지면 안 된다.
 - 맹주 한 명과 열 가문(보병, 기병, 비병, 해병, 창병, 궁병, 승려, 신관, 법사, 사교). 1~10단, 합일, 11단 초월.
 - 사람은 늙고 죽고 대를 잇는다. 죽음의 대가가 크다.
-- 시나리오 30판, 들판 12곳, 마을 하나(해밀), 끝없는 「바닥 없는 갱도」, 위인 100명, 전설의 전당(남의 챔프와 겨루기, 점수·순위, 실시간 결투).
+- 시나리오 30판, 들판 12곳, 마을 하나(전민동), 끝없는 「바닥 없는 갱도」, 위인 100명, 전설의 전당(남의 챔프와 겨루기, 점수·순위, 실시간 결투).
 - 서버가 없다. 저장은 기기와, 사람마다 자기 문서만 쓰는 공개 저장소(Firebase)뿐이다. 서버에서 검증하는 설계는 쓸 수 없다.
 
 ## 코드가 생긴 모양
@@ -94,7 +94,7 @@
 | 방의 흔적 | 5.43.0. 긴 던전(36칸)의 보스 판에는 초소 사이 방마다 벽 쪽 맨땅에 소품이 하나씩 놓인다 (`src/roomprops.js`: 꺼진 모닥불 · 부서진 수레 · 깃대 · 궤짝 더미, 그림은 `DS.artSpec2` 에 `rp_*` 로 등록). 자리는 `DS.scnProps` 가 따로 굴린 씨앗으로 정해 `buildScenario` 가 `decor` 로 돌려주고 `game.js` 가 화면(`view.decor`)에만 넘긴다: 싸움(sim)은 소품을 모른다. 그래서 길을 막지 않고 적의 자리도 그대로다 (t_roomprops 가 소품을 뺀 판과 지도 · 적이 같은지 본다). 놓는 칸은 `DS.ROOM_GROUND`(풀밭 · 돌바닥 · 모래 · 눈)뿐이고 가운데 길 세 칸과 적 옆은 피한다. 새 그림에서만 놓는다. 소품에 글자나 문양은 그리지 않는다. 싸움을 바꾸는 것(쉬어 가는 불, 함정)으로 키우려면 봇으로 먼저 잰다. |
 | 단짝 인연 | 5.44.0. 위인이 꼭 둘뿐인 작품 열셋(`src/wi_bond.js` 의 `DUO_DEF` → `DS.WI_DUO`)은 그 둘이 한 집에 살아 있으면 맺어진다. 틀은 작품 인연과 같다 (`need: 2`, `duo: 1`, 저장 칸 `save.wtr`, 장면 `DS.wbShow`, 도감의 셋째 상자). 덤은 작품 인연의 절반이고 필살기 메아리도 절반이다 (`DS.WI_BOND_P.duoEcho` 6 · 작품이나 숨은 인연으로도 이어진 사이면 12). `DS.WI_WORK` 에는 넣지 않았다 (작품 인연은 여전히 28개 · 셋). `DS.wbWorkOf(id)` 는 단짝도 돌려주니 셋을 가정하지 말고 `B.need` 와 `B.duo` 를 본다. 이름은 `DS.wbKind(B)`, 열쇠로 찾기는 `DS.wbByKey(k)`. 묶음(era.set)의 위인이 둘이 아니게 되면 그 단짝은 만들어지지 않으니, 그 작품에 위인을 더할 때는 작품 인연(`WORK_DEF`)으로 옮긴다. 덤을 키우려면 봇으로 잰다 (이번에는 재지 않았다: 봇은 아무나 모집해 짝이 거의 맺어지지 않는다). |
 | 여기서 받자 | 5.44.1. `src/rearguard.js`는 두 번째 길에 실제로 온 후발대와의 거리, 짧은 대형 유지, 함께 싸운 동료의 귀환 대화를 맡는다. 자동 전투에서 기술 뒤에 걷는 선택만 바꾸고 저장에는 남기지 않는다. `tools/h_rearguard.js`, `tools/t_rearguard.js`. |
-| 첫걸음 | 5.37.0 (주인 결정). 맹주의 이름을 쓰지 않는다. 새로 시작에서 병과를 고르면 `DS.wiStart(save, cls)`(`src/wi.js`)가 그 병과의 위인 가운데 한 사람을 맹주로 만든다 (이름 · 성별 · 필살기 · 도감이 그 위인을 따른다 · 각성 전 × `DS.WI_P.raw`). 장면은 `src/startdraw.js` `DS.startDraw`, 곡은 `src/audio.js` 의 `firstday` (우리가 지은 가락 · 다른 노래의 가락을 옮기지 않는다). 시험은 `DS.wiStartForce` 로 맹주를 정하고 `DS.startDrawOff` 로 장면을 건너뛴다 (`tools/lib.js` L.newGame 의 `hero`). 이름 칸을 되살리지 않는다. 5.42.0: 뽑힌 장면에 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (`DS.wbWorkOf` · 인연의 이름은 보이지 않는다) 5.45.0: 결과 장의 필살기 줄은 단추(`[data-sdpeek]`)다. 누르면 `DS.skillHall(위인 id)` 가 장면 위(z 96 > 60)에 열리고, 닫으면 장면으로 돌아온다. 기술 구경은 저장도 음악도 건드리지 않는다. 줄 수를 늘리지 않았으니 320 폭과 눕힌 화면의 맞춤은 그대로다. |
+| 첫걸음 | 5.37.0 (주인 결정). 맹주의 이름을 쓰지 않는다. 새로 시작에서 병과를 고르면 `DS.wiStart(save, cls)`(`src/wi.js`)가 그 병과의 위인 가운데 한 사람을 맹주로 만든다 (이름 · 성별 · 필살기 · 도감이 그 위인을 따른다 · 각성 전 × `DS.WI_P.raw`). 장면은 `src/startdraw.js` `DS.startDraw`, 곡은 `src/audio.js` 의 `firstday` (우리가 지은 가락 · 다른 노래의 가락을 옮기지 않는다). 시험은 `DS.wiStartForce` 로 맹주를 정하고 `DS.startDrawOff` 로 장면을 건너뛴다 (`tools/lib.js` L.newGame 의 `hero`). 이름 칸을 되살리지 않는다. 5.42.0: 뽑힌 장면에 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (`DS.wbWorkOf` · 인연의 이름은 보이지 않는다) 5.47.0: 결과 장의 필살기 줄은 단추(`[data-sdpeek]`)다. 누르면 `DS.skillHall(위인 id)` 가 장면 위(z 96 > 60)에 열리고, 닫으면 장면으로 돌아온다. 기술 구경은 저장도 음악도 건드리지 않는다. 줄 수를 늘리지 않았으니 320 폭과 눕힌 화면의 맞춤은 그대로다. |
 | 밤 학교 | 5.42.2. 다음 대 첫 선택 때 바로 전 대의 세 답만 `chs.back`에 옮긴다. `src/choice.js`와 `src/nightclass.js`에서 3·13·24화의 두 대를 이어 29화 도입으로 모은다. `tools/h_nightclass.js`, `tools/t_nightclass.js`. 순서를 바꿔 갈림길이 마지막 승리일 때는 맺은 기록도 확인한다. |
 | 두 사람 몫 | 5.38.2. `src/homeward.js`는 다음 대 첫 승리 전 입구에서 맹주의 빈 칸에 맞는 유품과 기술 장비를 비교해 입힌다. 첫 승리 때 유품을 찼는지 가방에 두었는지만 `eg.table`에 남겨 `journey.js`의 문 앞 식당 1, 20, 30번째 승리와 다시보기에 쓴다. `tools/t_homeward.js`, `tools/h_homeward.js` |
 | 내 등은 네가 | 5.38.1. `src/lastlight.js`는 시나리오에서 직접 겨눈 공격이 맞으면 닿는 동료의 자동 공격 표적만 조정한다. 행동 수와 비용은 그대로. `reel.js`의 실제 사건과 이어진 장면만 재생한다. 저장에는 두 사람의 식별자와 대화 순서만 둔다. `tools/h_lastlight.js` 및 `tools/t_lastlight.js` |
@@ -111,6 +111,7 @@
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
+| `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
 | `src/notes.js` | 판 번호와 패치 노트 |
 
 지킬 것:
@@ -146,7 +147,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 187개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 188개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

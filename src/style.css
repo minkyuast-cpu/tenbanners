@@ -9862,7 +9862,7 @@ html body #app .ov.story.stg .sheet > .dr-read {
 html body #app .ov.story.stg .sheet > .dr-read[aria-pressed="true"] { background:#ffe1a7; border-color:transparent; color:#25171f; }
 html body #app .ov.story.stg .sheet > .next { bottom:calc(var(--dr-foot) + 11px); left:48px; right:82px; font-size:12px; line-height:18px; white-space:nowrap; color:#c5cad4; }
 html body #app .ov.story.stg .sheet > .back { bottom:var(--dr-foot); left:max(6px,env(safe-area-inset-left,0px)); color:#f8e4c4; }
-.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　해밀 방송실　　오후 9시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
+.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　전민동 방송실　　오후 9시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
 .ov.story.stg.drama { overflow:hidden; padding:0; background:#080c18; --dr-side:clamp(18px,6vw,42px); }
 .dr-frame,.dr-edge,.dr-view { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .dr-view { bottom:26%; }
@@ -9961,7 +9961,7 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw .sds { margin: 1px 0 0; font-size: 12px; color: #dccfb4; animation: sdUp .45s ease-out .62s both; }
 .sdraw .sds.sdu { color: #ffd98a; }
 .sdraw .sds.sdtr { color: #c8e8c0; }
-/* 5.45.0: 필살기 줄은 단추다. 누르면 기술 구경이 그 위에 열린다 */
+/* 5.47.0: 필살기 줄은 단추다. 누르면 기술 구경이 그 위에 열린다 */
 .sdraw .sdpeek { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 3px 0 2px; padding: 4px 8px 4px 14px; border: 1px solid rgba(255, 217, 138, .55); border-radius: 999px; background: rgba(255, 217, 138, .1); color: #ffd98a; font: inherit; font-size: 12px; cursor: pointer; max-width: 100%; }
 .sdraw .sdpeek span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sdraw .sdpeek b { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #ffd98a; color: #2a1c08; font-size: 11px; font-weight: 700; }
@@ -10605,3 +10605,18 @@ html body #app#app .tenlist .tenrow {grid-template-columns:40px minmax(0,1fr) mi
  .tenrow .tentag,.tenrow .ink-ten {font-size:11px}
  #app#app .menu .rc-entry {padding:9px 7px;gap:6px}
 }
+
+/* 전민동. 첫 방송 뒤에는 원래의 열 깃발 무대로 넘긴다. */
+.stg-pro .stg-bg > svg[data-city] {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.stg-pro[data-beat="a"] .stg-bg > svg[data-city] {opacity:.78;mask-image:linear-gradient(#000 5%,#0007 44%,#000 73%,transparent)}
+.ov.story.stg-pro[data-beat="a"] .stg-bg::after {top:14%;color:#ffdfac;text-shadow:0 1px 6px #0a122d}
+html body #app .ov.story.stg-pro[data-beat="a"] .story-box .line {text-shadow:0 2px 5px #05081a,0 0 15px #05081a}
+.dj-town {isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;height:clamp(56px,10vh,92px);border:1px solid #ffd49661;border-radius:10px;color:#fff0d4;text-align:left;margin:0 0 12px}
+.dj-town svg {overflow:visible;position:absolute;inset:0 0 0 auto;width:72%;height:100%;z-index:-2}
+.dj-town::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#12162a 27%,transparent 52%)}
+.dj-town>div {padding:0 14px;display:grid;gap:2px}
+.dj-town b {font:700 22px/1.2 var(--f-14)}
+.dj-town small {font:600 12px/1.3 var(--f-11);color:#ffce93}
+@media(max-height:650px){.dj-town{height:44px;margin-bottom:7px}.dj-town>div{gap:0;padding-left:9px}.dj-town b{font-size:16px}.dj-town small{font-size:11px}}
+.dj-way {grid-column:1/-1;color:#c6edff;word-break:keep-all;font:500 12px/1.45 var(--f-11);border-top:1px solid #c3eaff33;padding-top:5px}
+.dj-way b {margin-right:5px;color:#ffda92}
