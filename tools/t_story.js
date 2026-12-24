@@ -9,7 +9,7 @@
 // ⑤ 2.4.1 그 밖의 글 표(성격 말버릇 · 가문명 버릇 말 · 전투 대사 · 마지막 한마디 · 별명 · 현상 수배 · 연무장 · 뽑기 한마디 · 장비 내력 · 들판 · 가문의 유산 · 필살기 한 줄 · 연대기 · 대 끊김 · 출신)도 같은 잣대로:
 //    빈 글이 없다 · 덜 채운 '{…}' 가 없다 · 한 줄 60자 안쪽(머리 위에 뜨는 글은 더 짧게) · 도움말은 진짜 화면에서 빈 줄 · 덜 채운 글이 없고 「세계」 묶음이 보인다
 // ⑧ 2.6.0 판마다 가운데가 있다: 새 판 · 열 가문이 다 열린 판에서 도입 8~14줄 · 맺음 8~17줄 (5.16에서 늘린 장면은 줄 수를 따로 확인) · 맹주가 판마다 입을 연다 · 단톡방 한마디로 끝나는 맺음은 셋에 하나 아래 ·
-//    「삼백 년」은 정해 둔 판에만 · 「나 때는」은 서른 판에 셋 아래 · 전장 메모 열세 줄은 글자 그대로 · 열 가문이 막마다(1~10 · 11~20 · 21~30) 선대의 입으로도 지금 가주의 입으로도 말한다 · 싸움 도중의 한마디 표
+//    「이천 년」(5.56.0 전에는 삼백 년)은 정해 둔 판에만 · 「나 때는」은 서른 판에 셋 아래 · 전장 메모 열세 줄은 글자 그대로 · 열 가문이 막마다(1~10 · 11~20 · 21~30) 선대의 입으로도 지금 가주의 입으로도 말한다 · 싸움 도중의 한마디 표
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (fn, arg) => page.evaluate(fn, arg);
@@ -382,7 +382,7 @@ module.exports = async function (page, shot, L) {
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;
         if (F.some(function (l) { return l.w === '줄수'; })) heroIn++;
         na += txt.split('나 때는').length - 1;
-        if (/삼백 년/.test(txt) && [4, 12, 13, 20, 21, 27, 28, 30].indexOf(n) < 0) bad.push(n + '번에 「삼백 년」');
+        if (/이천 년/.test(txt) && [4, 12, 13, 20, 21, 27, 28, 30].indexOf(n) < 0) bad.push(n + '번에 「이천 년」');
         F.forEach(function (l) { if (l.w === '전장 메모') memo.push(l.t); if (l.anc && l.c && anc[l.c]) anc[l.c][act(n)]++; });
         P.forEach(function (l) { if (!l.anc && l.c && live[l.c] && l.w !== '줄수') live[l.c][act(n)]++; });
         o.rows.push(n + ':' + fresh[n].i.length + '/' + fresh[n].o.length);

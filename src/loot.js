@@ -128,7 +128,7 @@ var UNIQ = {
     twin:    { n: '쌍두 송곳니', pow: 0.95, crit: 0.14, spd: 0.03, x: { eng: { critTwin: 0.5 } }, from: 'twinsnake', lore: '상속 다툼을 하던 두 머리의 이빨을 한 자루에 묶었다. 한 머리가 물면 다른 머리도 꼭 문다.' },
     volko:   { n: '선장의 갈고리 작살', pow: 1.05, x: { skill: 'harpoon' }, from: 'volko', lore: '볼코가 아버지에게 물려받아 배마다 걸어 당기던 작살. 빚은 안 딸려 왔다.' },
     keeper:  { n: '갱도지기의 곡괭이', pow: 1.35, spd: -0.08, x: { eng: { sunder: 0.06 } }, from: 'keeper', lore: '품삯 못 받은 광부들이 돌 파수꾼에게 쥐여 준 곡괭이. 찍을수록 갑옷이 바위처럼 깨진다.' },
-    dawn:    { n: '김철수의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '김철수가 문 안에서 삼백 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
+    dawn:    { n: '김철수의 깃발', pow: 1.2, x: { eng: { banner: 0.08 } }, from: 'duskking', lore: '김철수가 문 안에서 이천 년을 들고 섰던 깃발. 이제는 다음 사람이 들고, 그 아래 선 이들이 힘을 낸다.' },
     moon:    { n: '달의 창', pow: 1.05, spd: 0.04, x: { pair: 'sun', eng: { moonPhase: 0.15 } }, from: 'zone:isle', lore: '쌍둥이 가운데 아우가 벼린 창. 달처럼 차고 기운다. 해의 칼과 떨어져 있으면 시무룩하다.' },
     finish:  { n: '마무리 창', pow: 1.0, x: { eng: { exec: 0.5 } }, from: 'zone:windy', lore: '다 쓰러져 가는 놈만 골라 깊이 찌르는 사냥꾼의 창. 막타 전문이다.' },
     wyrm:    { n: '용뼈 창', pow: 1.25, x: { rng: 1 }, from: 'scn:26', lore: '뼈용이 내준 창. 손잡이에 「다음에 타는 사람에게」라고 적혀 있다. 한 칸 더 닿는다.' },
@@ -146,7 +146,7 @@ var UNIQ = {
   },
   wand: {
     tormak:  { n: '울림뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '울림 바위를 찧던 뿔거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
-    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 삼백 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
+    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 이천 년 만에 퇴근했지만, 홀은 아직도 다음 안건을 찾는다.' },
     morga:   { n: '역병 성의 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '역병을 피우던 향로. 이제는 적진 쪽으로만 연기를 전달한다.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
     mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '순례자들이 고원을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
@@ -156,7 +156,7 @@ var UNIQ = {
   staff: {
     pippin:  { n: '피핀의 요술 지팡이', pow: 0.9, mp: 0.4, crit: 0.08, x: { eng: { mpRefund: 0.3 } }, from: 'pippin', lore: '약관 한 장으로 산마을을 가졌던 요술쟁이의 지팡이. 마나를 쓴 줄 알았는데 그대로다. 주인도 자주 속인다.' },
     orbel:   { n: '별 보는 탑의 자', pow: 1.0, x: { eng: { far: 0.05 } }, from: 'orbel', lore: '점성술사가 하늘과 땅 사이를 재던 자. 멀리 있는 것일수록 정확히 잰다. 운세는 안 맞는다.' },
-    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '김철수가 나올 길을 삼백 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
+    apostle: { n: '잿불 지팡이', pow: 1.25, mp: -0.15, x: { eng: { mpDmg: 0.2 } }, from: 'apostle', lore: '김철수가 나올 길을 이천 년 밝히던 표석 불의 불씨. 마나를 태워 키운다. 가득 찼을 때 가장 뜨겁다.' },
     echo:    { n: '메아리 지팡이', pow: 0.95, mp: 0.1, x: { eng: { echo: 0.2 } }, from: 'zone:mire', lore: '별 보는 탑 견습생의 지팡이. 주문이 가끔 한 번 더 나간다. 가끔 한 번 더.' },
     lamp:    { n: '마른 샘 등불', pow: 0.95, x: { eng: { killHp: 0.08, killMp: 0.08 } }, from: 'zone:desert', lore: '마른 샘을 지키던 등불. 꺼질 듯하다가 다시 붙는다. 든 사람도 그렇다.' },
     spark:   { n: '불티 지팡이', pow: 1.05, x: { eng: { splash: 0.6 } }, from: 'zone:ash', lore: '잿빛 변경의 불씨를 품은 지팡이. 한 놈을 치면 옆 놈도 같이 뜨겁다.' },
@@ -177,7 +177,7 @@ var UNIQ = {
   },
   light: {
     shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골 초소에 깔려 있던 잿빛 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
-    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 삼백 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
+    tomb:    { n: '석수의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '교대 없이 이천 년을 버틴 돌짐승의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
     basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
     swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 파리 몇 마리가 아직 붙어 산다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
     young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
@@ -189,7 +189,7 @@ var UNIQ = {
   },
   robe: {
     nuri:    { n: '달못 물빛 로브', def: 0.8, res: 1.35, spd: 0.04, x: { eng: { wash: 0.03 } }, from: 'nuri', lore: '누리가 제 대사를 되찾고 벗어 둔 물빛. 마법이 수면처럼 흩어지고, 몸에 붙은 것은 물에 씻겨 나간다.' },
-    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 삼백 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
+    belmar:  { n: '깃대지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '후임을 이천 년 기다린 깃대지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다. 맞을 때는 마나로 갚는다.' },
     ilva:    { n: '서리 궁의 휘장', def: 0.9, res: 1.4, x: { skill: 'slow', eng: { immune: { slow: 1 } } }, from: 'ilva', lore: '아무도 못 떠나게 얼려 두던 궁의 휘장. 스치는 것마다 느려진다.' },
     glacia:  { n: '글라시아의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '문에 박혔던 서리 쐐기의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
     ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
