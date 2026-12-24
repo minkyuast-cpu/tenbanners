@@ -83,7 +83,7 @@ module.exports=async function(page,shot,L) {
     await shot(k);
     const r=await fire(),step=k==='hill'?[10,17,19.2]:k==='pierce'?[3,15,12]:[4,16,12];
     A(r.path.length===2 && r.path[0].join()===step.join() && r.path[1][2]===40 && r.k===k &&
-      (k==='pierce'?r.extra===r.hits[1]&&r.extra===Math.round(r.hits[0]*.6):r.hits.length===1),'한 걸음과 실제 피해 '+JSON.stringify(r));
+      (k==='pierce'?r.extra===r.hits[1]&&r.extra===Math.round(r.hits[0]*.6):r.hits.length===1||(r.hits.length===2&&r.hits[1]<r.hits[0])),'한 걸음과 실제 피해 '+JSON.stringify(r));      // 5.54.0 부터 2단 고유기가 기본 공격에 작은 뒤따름 타격을 붙일 수 있다 (화살은 여전히 한 발)
     await wait(430);
   }
   A(await ev(()=>DS.G.view.footLast?.hit.foot.k==='pierce'),'관통 확인');await shot('double');
