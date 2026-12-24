@@ -10090,6 +10090,15 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw .sds { margin: 1px 0 0; font-size: 12px; color: #dccfb4; animation: sdUp .45s ease-out .62s both; }
 .sdraw .sds.sdu { color: #ffd98a; }
 .sdraw .sds.sdtr { color: #c8e8c0; }
+/* 5.47.0: 필살기 줄은 단추다. 누르면 기술 구경이 그 위에 열린다 */
+.sdraw .sdpeek { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 3px 0 2px; padding: 4px 8px 4px 14px; border: 1px solid rgba(255, 217, 138, .55); border-radius: 999px; background: rgba(255, 217, 138, .1); color: #ffd98a; font: inherit; font-size: 12px; cursor: pointer; max-width: 100%; }
+.sdraw .sdpeek span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sdraw .sdpeek b { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #ffd98a; color: #2a1c08; font-size: 11px; font-weight: 700; }
+.sdraw .sdpeek b::before { content: ""; border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent #2a1c08; }
+.sdraw .sdpeek:not(.seen) b { animation: sdPeek 1.6s ease-in-out 1.6s 3; }
+.sdraw .sdpeek:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sdraw.calm .sdpeek b { animation: none; }
+@keyframes sdPeek { 0%, 100% { transform: none; box-shadow: none; } 50% { transform: scale(1.08); box-shadow: 0 0 12px rgba(255, 217, 138, .8); } }
 .sdraw .sds.sdbond { color: #ffc4b4; animation-delay: .74s; }
 .sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
 @keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }
@@ -11937,10 +11946,16 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.46.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.46.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.47.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.47.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.47.0', date: '2026-12-24', tag: '안내', title: '먼저 한 번 보고 간다',
+    lead: '이름만 듣고 따라갈 수는 없다. 한 번 보여 달라.',
+    items: [
+      ['새로', '새로 시작해서 맹주가 정해진 장면의 필살기 줄이 단추가 됐습니다. 누르면 그 위인이 필살기를 쓰는 모습을 바로 볼 수 있어요.'],
+      ['안내', '닫으면 그 장면으로 돌아옵니다. 음악은 끊기지 않고, 보지 않고 「함께 간다」를 눌러도 됩니다.']
+    ] },
   { ver: '5.46.0', date: '2026-12-24', tag: '대전 이야기', title: '갑천 너머 전민동',
     lead: '전민시장에서 만두를 사다가 내 장례 방송을 들었다. 그런데 만두집 아주머니가, 방금 찐 걸 봉투에 두 개 더 넣어 주셨다.',
     items: [
@@ -95281,7 +95296,8 @@ DS.startDraw = function (s, id, cb) {
     '<div class="sdwin" hidden><p class="sdwh">맹주가 정해졌다</p><div class="sdbig"><span class="sdrays" aria-hidden="true">' + rays + '</span>' + lookOf(w, 8) + '</div>' +
     '<small class="sdt">' + esc(w.t) + '</small><b class="sdn">' + esc(w.n) + '</b><q class="sdq">' + esc(w.q) + '</q>' +
     '<p class="sds">' + esc((cls.name || '') + (from ? ' · ' + from : '')) + '</p>' +
-    (ult ? '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>' : '') + (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
+    (ult ? (DS.skillHall ? '<button type="button" class="sds sdu sdpeek" data-sdpeek><span>필살기 「' + esc(ult) + '」</span><b>미리 보기</b></button>' : '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>') : '') +      // 5.47.0: 누르면 그 필살기를 바로 본다 (기술 구경 · skillhall.js)
+    (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
     '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';
   var o = U.overlay(html, 'modal sdrawov'), root = o.querySelector('.sdraw'), t0 = performance.now(), tm = 0, at = -1, shown = false, prev = '';
@@ -95314,6 +95330,8 @@ DS.startDraw = function (s, id, cb) {
   o.onclose = function () { clearTimeout(tm); done(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-sdgo]')) { A('ok'); end(); return; }
+    var pk = e.target.closest('[data-sdpeek]');
+    if (pk) { A('tap'); pk.classList.add('seen'); try { o.sdPeek = DS.skillHall(w.id); } catch (x) { if (DS.DEBUG) throw x; } return; }      // 장면은 그대로 두고 그 위에 연다. 닫으면 이 장면으로 돌아온다
     if (!shown && (performance.now() - t0 >= P.guard || DS.startDrawForce)) reveal();
   });
   o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (!shown) { e.preventDefault(); reveal(); } } });
