@@ -100,7 +100,7 @@ DS.gapLines=function(s,id,k,ls){
   if(id===4 && k==='outro'){
     a[0]=arch?'헤론이 튜브에 끼여 빙빙 돌았다. 난간에 새긴 눈금 옆에 「해준, 일곱 살」.':
       '헤론이 튜브에 끼여 빙빙 돌았다. 여울 돌 밑에서 작은 손이 윤슬의 발바닥을 간질였다.';
-    a[2]='“그날 제가 배를 돌려 왔을 때도 저 아이가 저기 서서 집이 어느 쪽이냐고 물었어요.” 헤론이 강물을 가리켰다.';
+    a[2]=DS.say('heron','그날 배를 돌려 왔을 때 왜 두고 갔냐고 날 탓하는 줄 알았어요. 집이 어디냐고 물은 거였네요.');
     a[1]={w:'윤슬',t:arch?'내가 키 재 주고 해준이가 이름 썼는데… 그날 이후로 한 줄도 안 늘었네.':
       '해준아? 너 맞지? 나 물에 들어가기 싫다고 하면 맨날 그랬잖아.'};
   }else if(id===14 && k==='intro'){
@@ -142,8 +142,22 @@ function rails(g,w){
   }
   bow(x, -13,'#f25763','#ffe4b8');bow(x+16,13,'#4087ed','#b8f2ff');
 }
+// 가로로 눕히면 강 입구가 초상화 뒤에 숨는다. 그때만 실제 걸어갈 둑 위의 빈 칸에 표시한다.
+// w.y는 건넘을 판정할 원래 물가. 그림과 손끝만 같은 표지 칸을 보고, 이동 경로와 비용은 다시 확인한다.
+function visibleSign(view,u,w,order){
+  var row=w.y;
+  if(view.W>view.H)row=Math.max(row,Math.ceil((view.cam.y+view.inset.top/view.k)/16));
+  if(row===w.y)return w;
+  var s=view.sim;
+  while(row<u.y){
+    if(order.path.indexOf(row*s.w+w.x)>=0 && !s.at(w.x,row))
+      return {x:w.x,y:w.y,end:w.end,bridge:w.bridge,signY:row};
+    row++;
+  }
+  return w;
+}
 function sign(g,w){
-  var x=w.x*16,y=w.y*16,c=w.bridge?'#ffcc82':'#79f8ff';
+  var x=w.x*16,y=(w.signY || w.y)*16,c=w.bridge?'#ffcc82':'#79f8ff';
   g.fillStyle='#0b1b32';g.fillRect(x,y,16,16);g.strokeStyle=c;g.lineWidth=1;g.strokeRect(x+.5,y+.5,15,15);
   g.beginPath();g.moveTo(x+4,y+8);g.lineTo(x+8,y+4);g.lineTo(x+12,y+8);
   g.moveTo(x+8,y+4);g.lineTo(x+8,y+12);g.lineWidth=2;g.stroke();
@@ -158,7 +172,7 @@ DS.gapTap=function(s,u,t){
   if(!marks || (!u || marks.unit!==u.id) || !available(s,u))return null;
   for(var i=0;i<marks.list.length;i++){
     var w=marks.list[i];
-    if(w.x===t.x && w.y===t.y)return DS.gapPlan(s,u,w);
+    if(w.x===t.x && (w.signY || w.y)===t.y)return DS.gapPlan(s,u,w);
   }
   return null;
 };
@@ -169,13 +183,15 @@ V.drawGround=function(g){
   r.marks=null;
   if(this.aim || this.dz || G.ending || G.sim!==s)return;
   var u=s.byId[G.sel], way=u && u.order, show=available(s,u);
-  var marks=r.marks={unit:u && u.id,list:[]};
+  var view=this, marks=r.marks={unit:u && u.id,list:[]};
   g.save();
   r.bands.forEach(function(b){
     b.ways.forEach(function(w){
       if(w.bridge && r.id===4)rails(g,w);
-      if(show && DS.gapPlan(s,u,w)){
-        marks.list.push(w);sign(g,w);
+      var order=show && DS.gapPlan(s,u,w);
+      if(order){
+        var pin=visibleSign(view,u,w,order);
+        marks.list.push(pin);sign(g,pin);
       }
     });
   });

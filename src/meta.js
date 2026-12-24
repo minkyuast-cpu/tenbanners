@@ -812,6 +812,7 @@ DS.newSave = function (name, heroCls) {
     opt: { sfx: true, bgm: true, speed: DS.spdOf(), refill: true }, seen: {}, perk: null, news: [], ver: DS.VERSION || ''
   };
   s.hero = DS.addChar(s, heroCls, 1, s.name).id;
+  s.supperCls = heroCls;      // 전민동 첫 저녁. 뒤에 맹주나 병과가 바뀌어도 첫 통화는 그대로다.
   s.chars[s.hero].st = 'side';      // 2.2.0: 맹주를 따르는 가문원은 처음부터 「호위」 (아이는 귀하다 — 부대 판에서 「돌격」으로 바꾼다)
   s.us = 1 + Math.floor(Math.random() * 2147483646);      // r38: 타고난 필살기의 씨앗 (새 판마다 다르게 — 옛 저장은 eg.seed)
   s.bn = 1;      // 4.0: 새 구조 (판정의 근거가 아니라 참고 표시 — 근거는 DS.bnFix 의 불변식)
