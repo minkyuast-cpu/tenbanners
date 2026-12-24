@@ -103,8 +103,8 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); document.getElementById('mini').click(); }); await sleep(700);
   let fm = await ev(() => { var o = document.querySelector('.ov.menu'), c = o && o.querySelector('.fmapcv'), sb = o && o.querySelector('.sb'); if (!c) return null; var r = c.getBoundingClientRect(), b = sb.getBoundingClientRect(), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, cols = {}, i; for (i = 0; i < d.length; i += 16) cols[(d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)] = 1;
     return { w: r.width, h: r.height, vis: r.top < b.bottom && r.bottom > b.top, top: sb.scrollTop, cols: Object.keys(cols).length, chips: [].map.call(o.querySelectorAll('.fchips .chipbtn'), function (x) { return x.textContent.trim(); }), h4: o.querySelector('#hjfield').textContent, docW: document.documentElement.scrollWidth }; });
-  A(fm && fm.w >= 250 && fm.w <= 372 && fm.cols >= 6 && fm.vis && fm.top > 0 && /새벽 들판/.test(fm.h4), 'tapping the minimap opens the map tab scrolled to a large map of this field ' + JSON.stringify(fm));
-  A(fm.chips.length === 4 && /^1 /.test(fm.chips[0]) && fm.chips.some(c => /해밀/.test(c)) && fm.chips.some(c => /^2 /.test(c)) && fm.docW <= 390, 'the field map lists its two gates and two exits as buttons ' + JSON.stringify(fm.chips));
+  A(fm && fm.w >= 250 && fm.w <= 372 && fm.cols >= 6 && fm.vis && fm.top > 0 && /갑천 둔치/.test(fm.h4), 'tapping the minimap opens the map tab scrolled to a large map of this field ' + JSON.stringify(fm));
+  A(fm.chips.length === 4 && /^1 /.test(fm.chips[0]) && fm.chips.some(c => /전민동/.test(c)) && fm.chips.some(c => /^2 /.test(c)) && fm.docW <= 390, 'the field map lists its two gates and two exits as buttons ' + JSON.stringify(fm.chips));
   await shot('field_map_tab');
   // ── 지도 탭 손질: 건너뛰기 단추 · 남은 수 · 꼬리표 ──
   const mt = await ev(async () => {

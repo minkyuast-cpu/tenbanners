@@ -117,7 +117,7 @@ function relWord(s, q, dp) {      // 고인 dp 에게 q 는 무엇인가 (맏이
   return ['맏이', '둘째', '셋째', '넷째', '다섯째'][i] || (i + 1) + '째';
 }
 function yr(s) { return DS.calNow ? DS.calNow(s).yr : 0; }
-function townName(s) { var z = DS.ZONES && DS.ZONES[s.town || 'haemil']; return (z && z.name) || '해밀'; }
+function townName(s) { var z = DS.ZONES && DS.ZONES[s.town || 'haemil']; return (z && z.name) || '전민동'; }
 function lifeOf(s, e) { return DS.ageLife ? DS.ageLife(s, e) : { age: null, ls: null, left: null }; }
 function headLeft(s, e) { var L = lifeOf(s, e); if (L.age == null || !e.ls) return null; var ls = DS.ageHeadLs ? DS.ageHeadLs(s, e, e.pid) : e.ls; return Math.max(0, ls - L.age); }
 

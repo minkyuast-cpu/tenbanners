@@ -351,6 +351,7 @@ DS.fixSave = function (s) {
   if (DS.dexSlipFix) DS.dexSlipFix(s);      // 5.17.0 도감 쪽지(save.dxn): 새로 적힌 몬스터 종류 (dexslip.js)
   if (DS.moonFix) DS.moonFix(s);      // 5.8.0 붉은 달(save.moon): 그 달의 번호 · 잡은 수 · 받은 상 · 최고 기록 (nighthunt.js)
   if (DS.mealFix) DS.mealFix(s);      // 첫 식탁에는 음식과 병과, 위인 번호, 몇 대인지밖에 남지 않는다
+  if (DS.gapFix) DS.gapFix(s);      // 첫 갑천 건널목
   if (DS.watchFix) DS.watchFix(s);      // 나루가 망루에서 기억한 방향
   if (DS.ferryFix) DS.ferryFix(s);      // 두 배의 길과 나루에게 보낸 답장
   if (DS.expFix) DS.expFix(s);      // 5.4.0 다섯 고개(save.exp5): 날짜 · 그날 최고 깃발 · 얻은 문양 (expedition.js)

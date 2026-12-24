@@ -136,14 +136,14 @@ function fillLog(o, lines, i, max) {
 
 // ───────── ① 도입 ─────────
 // lines: 도입 글 그대로 (ui.js 가 넘긴다). 전장 메모 줄은 여기서 빼 코치 표시로 띄운다. 줄 수가 달라져도 갈래로 박자를 나눈다:
-//   앞머리 지문 가운데 첫 두 줄 = 검은 화면 · 그다음 지문(첫 말이 나오기 전까지) = 밤 언덕(아홉 깃발이 그 줄들에 걸쳐 내려간다) · 말(단톡방 · 맹주 · 사람) = 말풍선
+//   앞머리 지문 가운데 첫 두 줄 = 전민동 야경 · 그다음 지문(첫 말이 나오기 전까지) = 밤 언덕(아홉 깃발이 그 줄들에 걸쳐 내려간다) · 말(단톡방 · 맹주 · 사람) = 말풍선
 DS.stagePrologue = function (lines, cb, who) {
   var all = [].concat(lines || []), memo = [], rest = [];
   all.forEach(function (l) { if (kindOf(l) === 'memo') memo.push(l); else rest.push(l); });
   var tips = memo.length ? DS.storyResolve(memo).map(function (x) { return x.t; }) : [];
   var after = function () { if (cb) cb(); if (tips.length) proTip(tips.join(' ')); };
   if (!rest.length) { after(); return null; }
-  var bg = el('<div class="stg-bg"><canvas class="px stg-cv" width="180" height="80" aria-hidden="true"></canvas></div>');
+  var bg = el('<div class="stg-bg">' + DS.daejeonArt('river') + '<canvas class="px stg-cv" width="180" height="80" aria-hidden="true"></canvas></div>');
   var hero = G.save && G.save.chars && G.save.chars[G.save.hero], art = null, LS = [], nA = 0, nB = 0;
   var ST = {
     cls: 'stg-pro', bg: bg,
@@ -220,7 +220,7 @@ DS.stageEnding = function (lines, cb) {
         var lg = logOf(o), line = $('.line', o), t = DS.storyText(l), one = k === 'one' && t ? oneOf(l, t.t) : null;
         if (!re && !quick()) {
           if (i === 0 || i === n - 1) A('airReply');
-          if (t.t.indexOf('보름 뒤, 해밀 방송실') === 0) A('airCall');
+          if (t.t.indexOf('보름 뒤, 전민동 방송실') === 0) A('airCall');
           if (t.t.indexOf('물컵을 두 번') !== -1) A('airTap');
         }
         lg.innerHTML = '';

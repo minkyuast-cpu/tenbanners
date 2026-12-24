@@ -31,7 +31,7 @@
 - 한국어 SRPG. HTML 파일 하나로 도는 모바일 웹 게임이다. 세로 390×844가 기준이고 320 폭에서도 깨지면 안 된다.
 - 맹주 한 명과 열 가문(보병, 기병, 비병, 해병, 창병, 궁병, 승려, 신관, 법사, 사교). 1~10단, 합일, 11단 초월.
 - 사람은 늙고 죽고 대를 잇는다. 죽음의 대가가 크다.
-- 시나리오 30판, 들판 12곳, 마을 하나(해밀), 끝없는 「바닥 없는 갱도」, 위인 100명, 전설의 전당(남의 챔프와 겨루기, 점수·순위, 실시간 결투).
+- 시나리오 30판, 들판 12곳, 마을 하나(전민동), 끝없는 「바닥 없는 갱도」, 위인 100명, 전설의 전당(남의 챔프와 겨루기, 점수·순위, 실시간 결투).
 - 서버가 없다. 저장은 기기와, 사람마다 자기 문서만 쓰는 공개 저장소(Firebase)뿐이다. 서버에서 검증하는 설계는 쓸 수 없다.
 
 ## 코드가 생긴 모양
@@ -111,6 +111,7 @@
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
+| `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
 | `src/notes.js` | 판 번호와 패치 노트 |
 
 지킬 것:
@@ -146,7 +147,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 187개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 188개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

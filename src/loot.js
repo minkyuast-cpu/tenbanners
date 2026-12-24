@@ -119,7 +119,7 @@ var UNIQ = {
     oath:    { n: '맹세의 검', pow: 1.1, crit: 0.05, x: { nobrk: 1 }, from: 'scn:10', lore: '김철수가 다음 사람에게 주라며 달못에 맡긴 검. 닳지 않는다. 주인은 여럿이었다.' },
     thirst:  { n: '목마른 칼', pow: 1.0, x: { eng: { killDrain: 0.03 } }, from: 'zone:stone', lore: '쓰러뜨릴 때마다 한 모금씩 마시는 칼. 씻을 필요가 없다. 구독료도 없다.' },
     blood:   { n: '핏빛 대검', pow: 1.55, x: { eng: { curse: 0.006 } }, from: 'zone:spire', lore: '첨탑 기슭에 꽂혀 있던 대검. 약관을 안 읽고 뽑으면 조금씩 말라 간다.' },
-    first:   { n: '대장장이의 첫 칼', pow: 0.9, x: { enx: 2 }, from: 'zone:dawn', lore: '해밀 대장장이가 처음 두드린 칼. 못생겼다. 그래도 두드릴수록 는다.' },
+    first:   { n: '대장장이의 첫 칼', pow: 0.9, x: { enx: 2 }, from: 'zone:dawn', lore: '전민동 대장장이가 처음 두드린 칼. 못생겼다. 그래도 두드릴수록 는다.' },
     sun:     { n: '해의 칼', pow: 1.05, crit: 0.05, x: { pair: 'sun', eng: { firstHit: 0.4 } }, from: 'zone:coast', lore: '쌍둥이 대장장이 가운데 언니가 벼린 칼. 해가 뜨듯 첫 칼이 가장 밝다. 달의 창이 곁에 서면 기가 산다.' },
     ashw:    { n: '재날개 큰칼', pow: 1.0, crit: 0.03, x: { eng: { killRally: 12 } }, from: 'fb_end', lore: '날갯짓 한 번에 모두가 고개를 든다.' }
   },
@@ -168,7 +168,7 @@ var UNIQ = {
     gate:    { n: '첨탑 문의 빗장', def: 1.25, res: 0.9, x: { eng: { tauntT: 3 } }, from: 'gatekeeper', lore: '검은 첨탑의 문을 잠그던 빗장을 펴서 가슴에 댔다. 둘레의 적이 자꾸 이 문부터 두드린다.' },
     roen:    { n: '대공의 문장 갑옷', def: 1.1, res: 1.0, x: { lead: { def: 1.10 } }, from: 'roen', lore: '제 후계는 저라던 대공의 갑옷. 결국 막내가 물려받았다.' },
     wyrm:    { n: '뼈용 비늘 갑옷', def: 1.2, res: 1.2, x: { eng: { shieldLow: 0.25 } }, from: 'bonewyrm', lore: '뼈용에게 남아 있던 마지막 비늘들. 위태로울 때 턱 밑 비늘이 한 번 일어선다.' },
-    mirror:  { n: '되받는 방패갑', def: 1.15, res: 0.6, x: { eng: { reflect: 0.25 } }, from: 'zone:stone', lore: '돌마루 석공들이 바위를 깎아 덧댄 갑옷. 맞은 것의 얼마쯤은 꼭 갚는다.' },
+    mirror:  { n: '되받는 방패갑', def: 1.15, res: 0.6, x: { eng: { reflect: 0.25 } }, from: 'zone:stone', lore: '계족산 석공들이 바위를 깎아 덧댄 갑옷. 맞은 것의 얼마쯤은 꼭 갚는다.' },
     wall:    { n: '마지막 성벽', def: 1.2, res: 0.8, x: { eng: { lone: 0.3 } }, from: 'zone:ash', lore: '무너진 변경 성채에서 끝까지 서 있던 사람의 갑옷. 혼자일수록 단단하다.' },
     elder:   { n: '맏이의 갑옷', def: 1.15, res: 0.7, hp: 0.4, x: { pair: 'bro', eng: { guardAlly: 0.2 } }, from: 'zone:end', lore: '먼저 떠난 형이 남긴 갑옷. 곁의 동생들이 맞을 매를 나눠 맞는다. 막내가 곁에 서면 괜히 더 단단해진다.' },
     heal:    { n: '아무는 비늘 갑옷', def: 1.1, res: 0.6, x: { eng: { hpRegen: 0.014 } }, from: 'zone:end', lore: '끝의 땅 용암 도마뱀 비늘로 엮었다. 긁혀도 금세 아문다. 좀 가렵긴 하다.' },
@@ -181,9 +181,9 @@ var UNIQ = {
     basil:   { n: '바실의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '첨탑 일 층 관리자 바실이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
     swarm:   { n: '파리 떼 왕의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '이름을 새로 얻은 성주가 남긴 겉날개. 파리 몇 마리가 아직 붙어 산다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
     young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
-    trick:   { n: '요술쟁이 망토', def: 0.85, res: 0.7, x: { eng: { eva: 0.15 } }, from: 'zone:windy', lore: '바람재 장터 요술쟁이의 망토. 맞을 때가 되면 가끔 자리에 없다.' },
+    trick:   { n: '요술쟁이 망토', def: 0.85, res: 0.7, x: { eng: { eva: 0.15 } }, from: 'zone:windy', lore: '엑스포공원 장터 요술쟁이의 망토. 맞을 때가 되면 가끔 자리에 없다.' },
     rage:    { n: '광전사의 가죽', def: 0.9, res: 0.4, x: { eng: { rage: 0.5 } }, from: 'zone:coast', lore: '해적들이 겁주려고 입던 가죽. 다칠수록 눈빛이 바뀐다. 입은 쪽이.' },
-    post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '새벽 들판 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' },
+    post:    { n: '파발꾼 가죽옷', def: 0.85, res: 0.5, spd: 0.04, x: { mvm: 0.25, eng: { killGauge: 20 } }, from: 'zone:dawn', lore: '갑천 둔치 파발꾼의 옷. 멈춰 서는 법을 잊었다. 퇴근하는 법도.' },
     wolf:    { n: '외눈 늑대 가죽옷', def: 0.9, res: 0.5, spd: 0.05, x: { eng: { fightGauge: 40 } }, from: 'fb_dawn', lore: '늑대왕은 늘 먼저 물었다.' },
     road:    { n: '먼 길 가죽옷', def: 0.85, res: 0.5, spd: 0.03, x: { mvm: 0.15, eng: { restGauge: 2 } }, from: 'zone:dawn', lore: '쉴 줄 아는 사람이 멀리 간다.' }
   },
@@ -195,13 +195,13 @@ var UNIQ = {
     ghost:   { n: '안개 수렁의 수의', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '제 이름을 되찾고 떠난 망령이 두고 간 천. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '첨탑 꼭대기에서 별빛을 받아 짠 로브. 죽은 별의 빛이라 그런지 빨리 온다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다. 물은 셀프.' },
-    well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.016 } }, from: 'zone:isle', lore: '가온 섬 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' },
+    well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.016 } }, from: 'zone:isle', lore: '추동 나루 우물지기의 로브. 마를 날이 없다. 판 사람은 못 마신다지만.' },
     moss:    { n: '이끼 두루마기', def: 0.75, res: 1.1, mp: 0.15, x: { eng: { itemUp: 0.5 } }, from: 'fb_isle', lore: '섬지기는 풀 한 포기도 아껴 썼다.' }
   },
   // 전설 손질: 무투가의 전설 (권갑 · 도복) — 그 지역의 적 · 깃술 조각 · 칼무덤에서
   fist: {
     mill:    { n: '돌절구 권갑', pow: 1.05, spd: 0.02, x: { eng: { grind: 0.8 } }, from: 'zone:dawn', lore: '무너진 방앗간의 돌절구를 깎아 낀 권갑. 세 번 찧으면 한 번은 꼭 빻인다. 그록은 아직 모른다.' },
-    tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '물비늘 해안 해녀들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
+    tide:    { n: '밀물 수투', pow: 0.95, spd: 0.06, x: { eng: { knock: 0.2 } }, from: 'zone:coast', lore: '대청호 잠수부들이 끼던 수투. 밀물처럼 밀고 썰물처럼 빠진다. 손이 늘 짜다.' },
     cloud:   { n: '구름 망루 권갑', pow: 1.0, crit: 0.08, x: { eng: { critChain: 0.5 } }, from: 'zone:mire', lore: '구름 망루에서 벼락을 맞고도 멀쩡했던 권갑. 세게 치면 번개가 옆으로 튄다. 낀 사람은 머리가 선다.' },
     ember:   { n: '잿불 권갑', pow: 1.15, spd: -0.03, x: { eng: { rampUp: 0.04 } }, from: 'zone:ash', lore: '잿빛 변경 대장간 바닥에서 주운 권갑. 처음엔 미지근하다가 칠수록 달아오른다. 식히는 데 반나절 걸린다.' },
     crack:   { n: '바위 가르는 권갑', pow: 1.0, crit: 0.05, x: { eng: { sunder: 0.04, stackHit: 0.04 } }, from: 'zone:stone', lore: '같은 자리를 자꾸 치면 바위도 갈라진다.' },
@@ -209,7 +209,7 @@ var UNIQ = {
   },
   gi: {
     wind:    { n: '바람재 띠 도복', def: 0.85, res: 0.7, spd: 0.05, x: { eng: { counter: 0.25 } }, from: 'zone:windy', lore: '바람재 고갯마루 도장의 띠 도복. 바람이 밀면 되밀라고 배웠다. 관장님은 일흔이다.' },
-    isle:    { n: '섬 절 도복', def: 0.9, res: 0.9, x: { eng: { healCrit: 0.3 } }, from: 'zone:isle', lore: '가온 섬 절에서 아침마다 마당을 쓸던 도복. 한 대 세게 칠 때마다 누군가 낫는다. 스님도 까닭은 모른다.' },
+    isle:    { n: '섬 절 도복', def: 0.9, res: 0.9, x: { eng: { healCrit: 0.3 } }, from: 'zone:isle', lore: '추동 나루 절에서 아침마다 마당을 쓸던 도복. 한 대 세게 칠 때마다 누군가 낫는다. 스님도 까닭은 모른다.' },
     sand:    { n: '모래 수행자 도복', def: 0.95, res: 0.75, hp: 0.3, x: { eng: { ultCleanse: 0.1 } }, from: 'zone:desert', lore: '붉은 모래에서 고행하던 수행자가 벗어 둔 도복. 크게 한 번 털면 모래와 함께 나쁜 기운도 떨어진다.' },
     spire:   { n: '파계승의 도복', def: 1.0, res: 0.6, x: { eng: { giant: 0.12 } }, from: 'zone:spire', lore: '첨탑에 큰 놈 잡으러 올라갔다가 내려오지 않은 파계승의 도복. 상대가 클수록 신이 난다.' }
   }
@@ -585,7 +585,7 @@ var NEW_ITEMS = {
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffGold', eff: [{ t: 'buff', s: 'quick', p: 35, dur: 20 }] } },
   ward:    { name: '돌마루 부적', price: 150, max: 5, town: 'dodam', zone: 'stone', desc: '아군 하나의 방어 +30% (25초). 누구나 쓸 수 있다.',
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 30, dur: 25 }] } },
-  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 해밀로 돌아간다.' },
+  recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 전민동으로 돌아간다.' },
   venom:   { name: '전갈 독 단지', price: 180, max: 5, town: 'gaon', zone: 'desert', desc: '십자 범위에 독. 12초 동안 2초마다 최대 HP의 4%.',
              sk: { tick: 25, rng: [1, 4], tg: 'tile', area: 'r1', fx: 'poison', eff: [{ t: 'status', s: 'poison', dur: 12, p: 4 }] } },
   bell:    { name: '해골 방울', price: 400, max: 2, town: 'gaon', zone: 'desert', desc: '45초 동안 싸워 줄 해골 병사를 부른다.',
@@ -652,8 +652,8 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 DS.buyProt = function (save) { var c = DS.protPrice(save); if (!save || save.gold < c || (save.items.prot || 0) >= DS.itemMax('prot')) return false; save.gold -= c; save.items.prot = (save.items.prot || 0) + 1; return true; };
-// 5.3.0: 마을이 해밀 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 해밀에 들어온다
-//   도담의 것 = 돌마루 고원에 가 봤거나 5번을 깬 뒤 · 가온의 것 = 부대가 6단이거나 예전에 가온에 가 봤다
+// 5.3.0: 마을이 전민동 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 전민동에 들어온다
+//   도담의 것 = 계족산에 가 봤거나 5번을 깬 뒤 · 가온의 것 = 부대가 6단이거나 예전에 가온에 가 봤다
 DS.townOpen = function (save, t) {
   if (t === 'haemil') return true; if (!save) return false; var v = save.visited || {}, c = save.cleared || {};
   if (t === 'dodam') return !!(v.stone || v.dodam || c[5]);

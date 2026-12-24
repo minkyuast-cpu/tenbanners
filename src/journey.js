@@ -73,8 +73,8 @@ DS.springChapter = function (s, n) {
       tied ? '물려받아 차고 온 유품에 빨간 끈이 매여 있었다. 끝에 달린 나무패를 보자 솔이가 웃었다. “두 분 자리, 아직 있어요.”' :
         packed ? '가방 속 유품을 싼 보자기에서 나무패가 툭 떨어졌다. 솔이가 주워 앞치마에 닦았다. “두 그릇. 싸 드릴까요?”' :
         '첫 편지를 받았던 날의 일이다. 그땐 솔이도 식탁 밑에 쏙 들어갔다.',
-      (tied || packed ? '솔이가 식탁 밑에 쏙 들어가던 시절. ' : '') + (dish ? '해밀 골목 끝 식당. 벽에 붙은 첫 주문은 「' + dish + '」. 손님은 하나 남았다.' :
-        '해밀 골목 끝, 식당에 손님이 하나 남았다.'),
+      (tied || packed ? '솔이가 식탁 밑에 쏙 들어가던 시절. ' : '') + (dish ? '전민시장 골목 끝 식당. 벽에 붙은 첫 주문은 「' + dish + '」. 손님은 하나 남았다.' :
+        '전민시장 골목 끝, 식당에 손님이 하나 남았다.'),
       '손님은 수저로 툭툭 밥덩이를 깼다. 꼭 작은 돌을 깨듯이.',
       sol('할머니, 저 아저씨는 왜 맨날 찬밥 줘요?'),
       gran('저 양반이 늦게 오잖니. 불을 두 번 땔 순 없지.'),
@@ -84,7 +84,7 @@ DS.springChapter = function (s, n) {
     ]);
   case 5:
     return page('국이 가는 길', [
-      '솔이가 지도를 펴고 국그릇을 올렸다. 해밀에서 문까지 딱 한 뼘.',
+      '솔이가 지도를 펴고 국그릇을 올렸다. 전민동에서 문까지 딱 한 뼘.',
       sol('이만큼 가는 건데 왜 매번 식어요?'),
       '그 사이로 전령의 손이 쑥 들어왔다. 손등에 산 이름이 빼곡했다.',
       { w: '전령', t: '요 앞이 우리 집. 해 뜰 때 출발하면 밤에 도착해요.' },
@@ -277,7 +277,7 @@ DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
   var recap = DS.storySoFar(s);
-  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 해밀', '6분의 끝'];
+  var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 전민동', '6분의 끝'];
   rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
     var start = i * 10 + 1;

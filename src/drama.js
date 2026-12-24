@@ -27,7 +27,7 @@ DS.runDrama = function (s,book) {
     if(chain.stopped || !book.isConnected || G.save!==s || !queue.length) return;
     var shot=queue.shift(), sc=shot.id>0 && shot.id<=30 && DS.scn(shot.id);
     shot.more=queue.length>0;
-    U.story(shot.lines,next,sc?sc.name:'해밀 방송실',{chain:chain,shot:shot});
+    U.story(shot.lines,next,sc?sc.name:'전민동 방송실',{chain:chain,shot:shot});
   }
   next();
 };
@@ -157,6 +157,8 @@ function palm(side,dawn) {
   return group('translate(46 51) scale(.90)',a,'data-palm="'+side+'"');
 }
 function picture(kind, hue, id, part, imprint) {
+  var city=DS.cityCut(id,kind,part);
+  if(city && imprint==null)return DS.daejeonArt(city);
   var p=colors[hue],warm=p[6],ink=p[5],x=part?312:583,y=part?284:245;
   var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice">'+
     '<defs><linearGradient id="dr-air" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset=".52" stop-color="'+p[1]+'"/><stop offset=".83" stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient>'+
@@ -210,6 +212,7 @@ function cuts(lines,id,after){
     if(id===1 && !after && i===7)kind='horn';
     if(id===2 && after && t.indexOf('은박을 핥자')!==-1){kind='reel';effect='airSplice';}
     if(id===7 && after && !i){kind='reel';effect='airSplice';}
+    if(id===10 && !after && t.indexOf('한빛탑이 물속에')!==-1){kind='below';part=1;}
     if(id===17&&t==='아홉 시요.') {kind='clock';part=0;effect='airTap';}
     if(id===26&&t.indexOf('어머니에게 다가갔다')!==-1){kind='house';part=0;}
     if(id===26&&after&&t.indexOf('오른쪽이네')!==-1){kind='house';part=1;}
@@ -235,7 +238,7 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
-  if(w==='윤슬')return id<2?'해밀 방송실':'해준의 누나';
+  if(w==='윤슬')return id<2?'전민동 방송실':'해준의 누나';
   if(w==='해준')return '윤슬의 동생';
   if(w==='옥분')return '윤슬과 해준의 엄마';
   if(w==='나루')return id>=20?'벨마르의 동생':'수레에 탄 아이';

@@ -300,6 +300,7 @@ P.step = function (u, j) {
     this.emit({ t: 'move', id: o.id, x: fx, y: fy, dur: 0.16 });
   } else this.occ[fy * w + fx] = null;
   this.occ[j] = u; u.x = x; u.y = y; if (x !== fx) u.face = x > fx ? 1 : -1; u._stT = this.t;
+  if (this.gap) DS.gapFoot(this,u,fy);
   u.gauge -= c;
   var fast = !c && !this.paced(u);
   var dur = (fast ? 0.13 : 0.2) * Math.max(0.8, Math.min(1.5, this.cst[MT[u.mt]][j] * u.mv));
@@ -1518,6 +1519,14 @@ P.runOrder = function (u) {
       if (o.vow && this.mode==='zone') return DS.vowStep(this,u,o);
       // 초소까지 가는 길만 맡겼다. 적이 먼저 오거나 선두가 바뀌면 즉시 그만둔다.
       // 직접 찍은 이동의 제자리 지키기나 10초 기다리기는 붙이지 않는다.
+      if (o.gap && this.gap) {
+        if (!DS.gapStep(this,u,o)) { u.order = null; return false; }
+        // 평소 이동처럼 맞붙은 적만 친다. 옆 여울로 경로를 다시 잡지 않는다.
+        var front=this.occ[o.path[0]];
+        if (front && front.side==='enemy') return this.attack(u,front);
+        if (this.step(u,o.path[0])) o.path.shift();
+        return true;
+      }
       if (o.lamp && this.mode === 'scn' && this.lamps) {
         if (!DS.lampStep(this,u,o)) { u.order = null; return false; }
         if (this.step(u,o.path[0])) o.path.shift();

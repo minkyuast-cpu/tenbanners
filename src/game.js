@@ -673,6 +673,7 @@ function enterZone(id, from, pos) {
 DS.enterZone = enterZone;
 // ───────── 시나리오 ─────────
 function startScenario(s) {
+  var enteredAt = performance.now();
   var sv = G.save, me = G.sim.byId[G.sel];
   var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
@@ -704,6 +705,7 @@ function startScenario(s) {
   DS.forgeStart(sim,sv,s);
   DS.relayStart(sim,sv,s);
   DS.watchStart(sim,s);
+  DS.gapStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
@@ -718,6 +720,9 @@ function startScenario(s) {
   if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
   bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
   G.pendBan[3] = scnCard(s);
+  // 휴대폰에서 전장을 그리느라 이미 지난 시간은 입장 띠 앞에서 다시 기다리지 않는다.
+  // 띠가 보인 뒤 훈수와 전투가 시작될 때까지의 시간은 그대로 둔다.
+  G.banAt = enteredAt + 120;
   G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
   if (s.id === 1 && !s.pit && !s.gen && !sv.seen.autoTip && !sv.opt.hunt) setTimeout(function () { autoTipScn(sim, 0); }, 600);      // 1번 싸움: 첫 적을 잡고 멍하니 서 있지 않게 「전체 자동」을 먼저 밝힌다
 }
@@ -1035,7 +1040,7 @@ function onWin() {
   if (G.sim && G.sim.rear && G.sim.rear.first && !DS.battleLoss(G)) out.rear=G.sim.rear;
   if (G.sim && G.sim.relayKit && !DS.battleLoss(G)) out.relayKit=G.sim.relayKit;
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
-  if (!DS.battleLoss(G)) DS.watchWin(G.sim,sv,out);
+  if (!DS.battleLoss(G)) { DS.watchWin(G.sim,sv,out); DS.gapWin(G.sim,sv,out); }
   DS.mealWin(G, out);
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
@@ -1421,6 +1426,12 @@ function onTap(t) {
   if (u && u.side === 'ally') { A('tap'); select(u.role === 'cmd' ? u.id : u.owner); if (u.role !== 'cmd') setInfo(unitLine(u), 2600); return; }
   var g0 = G.goal, ge0 = G.guideExit; G.goal = null; G.guideExit = null;      // 직접 찍은 명령이 길 안내보다 먼저다
   if (u && u.side === 'enemy') { order(me, { t: 'attack', tid: u.id }); setInfo(unitLine(u), 3500); A('ok'); return; }
+  if (sim.gap) {
+    var crossing=DS.gapTap(sim,me,t);
+    if (crossing) {
+      G.pendPoi=null; order(me,crossing); G.view.mark={x:crossing.x,y:crossing.y,t:0}; A('tap'); return;
+    }
+  }
   var p = poiAt(t);
   if (p) {
     G.pendPoi = p; A('tap');

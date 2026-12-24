@@ -168,12 +168,17 @@ module.exports = async function (page, shot, L, X) {
     return { label: p.label, fallen: (s.fallen || []).length, count: DS.poleCount(s), gens: d.map(function (g) { return g.g + ':' + g.names.length + (g.cur ? '*' : ''); }).join(' '), x: cv.left + sc.x, y: cv.top + sc.y, hero: DS.G.sim.byId[DS.G.sel] ? [DS.G.sim.byId[DS.G.sel].x, DS.G.sim.byId[DS.G.sel].y] : null, dead: DS.storyDead(s).map(function (x) { return x.n; }) }; });
   console.log('     ' + JSON.stringify(info));
   A(info.label === '맹세의 깃대' && info.count >= info.fallen && info.fallen > 0, 'after stage 20 the pole is 「맹세의 깃대」; ' + info.count + ' names in generations ' + info.gens);
+  // 5단 이전 저장의 맹주에게 뒤늦게 뜨는 필살기 안내와 깃대 터치가 겹치지 않게 한다.
+  if(await ev(()=>!!document.querySelector('.ultrv')||DS.ultNeedReveal(DS.G.save))){
+    await page.locator('.ultrv [data-close]').tap({timeout:12000});
+    await sleep(480);
+  }
   await shot('town_pole');
   const before = await ev(() => JSON.stringify([DS.G.save.fallen, DS.G.save.lin, DS.G.save.seen, DS.G.save.gold]));
   await page.mouse.click(info.x, info.y); await sleep(700);
   if (!(await ev(() => !!document.querySelector('.ov.poleov')))) { await sleep(1500); }
   c = await ev(() => { var o = document.querySelector('.ov.poleov'); if (!o) return null; var r = o.querySelector('.sheet').getBoundingClientRect(), a = document.querySelector('#app').getBoundingClientRect(); return { full: r.height >= a.height - 2, h2: o.querySelector('h2').textContent, gens: o.querySelectorAll('.pl-g').length, names: o.querySelectorAll('.pl-n').length, heads: o.querySelectorAll('.pl-n.hd').length, h5: [].map.call(o.querySelectorAll('.pl-g h5'), function (h) { return h.textContent; }), bad: /undefined|NaN|\[object/.test(o.innerText) }; });
-  A(c && c.full && c.h2 === '맹세의 깃대' && c.gens >= 1 && c.names === info.count && !c.bad, 'tapping the pole in town opens the full-screen pole: ' + c.names + ' engraved names in ' + c.gens + ' generations (' + c.h5.join(' / ') + ')');
+  A(c && c.full && c.h2 === '맹세의 깃대' && c.gens >= 1 && c.names === info.count && !c.bad, 'tapping the pole in town opens the full-screen pole: ' + JSON.stringify(c));
   await shot('pole_open');
   const pick = await ev(() => { var bs = [].slice.call(document.querySelectorAll('.ov.poleov .pl-n')), s = DS.G.save, i = bs.findIndex(function (b) { var f = (s.fallen || []).filter(function (f) { return f.n === b.textContent && f.lw; })[0]; return !!f; }); if (i < 0) i = 0; bs[i].click(); return bs[i].textContent; });
   await sleep(400);
