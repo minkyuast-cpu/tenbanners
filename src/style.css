@@ -11152,3 +11152,82 @@ html body #app#app #toast.frtip {z-index:98}
   html:not(.calm) .drama:not(.dr-still) .maru-sing{animation:maruSing .5s ease-in-out 2}
   html:not(.calm) .drama:not(.dr-still) .maru-fly{animation:maruFly .56s ease-out both}
 }
+/* ── 「인연 기록」 (bondrecord.js): 위인 도감 맨 위의 띠 하나와, 누르면 열리는 작은 창 ── */
+html body #app#app .wilist .brstrip {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 10px; width:100%; min-height:48px; margin:6px 0 0; padding:8px 12px 9px;
+  border:1px solid #6a5a37; border-radius:10px; background:linear-gradient(120deg,#2b2719,#182236 70%); color:inherit; font:inherit; text-align:left; cursor:pointer; box-shadow:none
+}
+html body #app#app .wilist .brstrip[hidden] { display:none }
+html body #app#app .wilist .brstrip:not(.on) { border-color:#3b506a; background:#16253b }
+.brstrip .brt { display:flex; align-items:baseline; gap:7px; min-width:0 }
+.brstrip .brt small { flex:none; font-size:12px; color:#b9b199 }
+.brstrip .brt b { font-size:15px; color:#ffe0a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.brstrip:not(.on) .brt b { color:#c9d5e4; font-weight:600 }
+.brstrip .brn { font-size:13px; color:#cfe3f2; white-space:nowrap; font-variant-numeric:tabular-nums }
+.brbar { display:block; grid-column:1 / -1; height:4px; border-radius:3px; background:#344b64; overflow:hidden }
+.brbar > i { display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#e2ad5c,#ffe0a8) }
+html body #app#app#app .ov.brov > .sheet {
+  max-height:94%; color:#edf4ff; background:linear-gradient(165deg,hsl(220,28%,18%),hsl(226,32%,11%) 40%) !important;
+  border-radius:16px 16px 0 0; border-top:1px solid hsl(39,46%,59%); box-shadow:0 -8px 36px hsla(226,60%,3%,.55)
+}
+html body #app#app#app .ov.brov > .sheet::before, html body #app#app#app .ov.brov > .sheet::after { display:none !important }
+html body #app#app#app .ov.brov > .sheet > .sh {
+  height:54px; min-height:54px; display:flex; gap:8px; align-items:center; padding:0 14px; border-bottom:1px solid hsl(219,20%,32%);
+  background:radial-gradient(ellipse at 0 0,hsl(206,39%,28%),transparent 72%),hsl(225,28%,15%)
+}
+html body #app#app#app .ov.brov .sh h3 {
+  margin:0 auto 0 0; padding:0; min-height:0; font-size:20px; letter-spacing:.02em; color:hsl(42,47%,94%);
+  background:none; border:0; box-shadow:none; text-shadow:0 2px 4px hsl(228,50%,6%); clip-path:none; flex:none
+}
+html body #app#app#app .ov.brov .sh h3::before { display:none }
+.brov .sh span { color:#8aedde; text-align:right; font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums }
+html body #app#app#app .ov.brov > .sheet > .sb { background:none !important; flex:1 1 auto; min-height:0; padding-top:12px; padding-bottom:12px }
+html body #app#app#app .ov.brov .sheet > .sfoot { background:hsl(225,28%,15%); border-top:1px solid hsl(219,20%,32%); box-shadow:0 -4px 10px hsla(230,50%,4%,.24); padding-top:7px }
+html body #app#app#app .ov.brov .sheet > .sfoot .btn { background:linear-gradient(150deg,hsl(221,27%,21%),hsl(226,29%,16%)); border:1px solid hsl(219,20%,32%); color:hsl(42,47%,94%); box-shadow:none; min-height:44px }
+.brpanel { display:grid; gap:7px; border-radius:12px; padding:12px 13px; border:1px solid #416b7d; background:linear-gradient(120deg,#18364a,#112039) }
+.brpanel.on { border-color:#8a7445; background:linear-gradient(120deg,#33301f,#112039 75%) }
+.brpanel > div { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+.brpanel small { font-size:13px; color:#bcd1e2; flex:none }
+.brpanel b { font-size:20px; color:#c9d5e4; word-break:keep-all; text-align:right }
+.brpanel.on b { color:#ffe0a8 }
+.brpanel p { margin:0; font-size:13px; line-height:1.45; color:#bcd1e2; word-break:keep-all }
+.brpanel .brbar { height:6px }
+.brcols { display:grid; gap:0 14px }
+.brcols section { min-width:0 }
+.brcols h4 { margin:12px 2px 6px; padding:0; font-size:13px; font-weight:700; color:#93f1da; background:none; border:0 }
+.brkinds, .brsteps { display:grid; gap:6px; margin:0; padding:0; list-style:none }
+.brkind { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:baseline; padding:9px 11px; border-radius:10px; border:1px solid #3b506a; background:#16253b }
+.brkind b { font-size:15px; color:#fff2db }
+.brkind strong { font-size:14px; color:#93f1da; font-variant-numeric:tabular-nums }
+.brkind p { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:5px; margin:0 }
+.brkind p span { padding:2px 9px; border-radius:20px; border:1px solid #3b506a; font-size:12px; line-height:1.5; color:#8195ad; word-break:keep-all }
+.brkind p span.on { border-color:#f0c67a; background:#332d23; color:#ffe0a8 }
+.brkind p small { font-size:12px; color:#8fa3bb }
+.brsteps { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+.brsteps li { display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px; align-items:center; min-height:46px; padding:5px 8px 5px 9px; border-radius:10px; border:1px solid #2d3d55; background:#121d30; color:#8fa3bb }
+.brsteps li > i { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid #3b506a; font-style:normal; font-size:13px; font-weight:700 }
+.brsteps li span { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px; min-width:0 }
+.brsteps li b { flex:0 0 100%; font-size:15px; line-height:1.3; color:#a9b9cd; word-break:keep-all }
+.brsteps li small { font-size:12px; color:#8195ad; white-space:nowrap }
+.brsteps li strong { font-size:12px; white-space:nowrap }
+.brsteps li.on { border-color:#8a7445; background:#2c2819 }
+.brsteps li.on > i { border-color:#f0c67a; background:#f0c67a; color:#20170a }
+.brsteps li.on b { color:#ffe0a8 }
+.brsteps li.on small { color:#b9ab86 }
+.brsteps li.next { border-color:#41797c; background:#132e3a }
+.brsteps li.next b { color:#edf4ff }
+.brsteps li.next strong { color:#93f1da }
+.brhelp { margin:12px 3px 2px; font-size:12px; line-height:1.55; color:#bccce1; word-break:keep-all }
+@media (max-width: 359px) { .brsteps { grid-template-columns:minmax(0,1fr) } .brsteps li { min-height:40px } .brsteps li b { flex:0 1 auto } }
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app#app .ov.brov > .sheet { max-height:96% }
+  html body #app#app#app .ov.brov > .sheet > .sh { height:44px; min-height:44px }
+  html body #app#app#app .ov.brov > .sheet > .sb { padding-top:8px }
+  .brpanel { grid-template-columns:auto minmax(60px,1fr) auto; align-items:center; gap:12px; padding:7px 13px }
+  .brpanel > div { gap:10px }
+  .brpanel .brbar { grid-column:auto }
+  .brpanel b { font-size:17px }
+  .brcols { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .brcols h4 { margin-top:8px }
+  .brhelp { margin-top:8px }
+}

@@ -437,10 +437,12 @@ function nextWb(tries) {
   wbQ.shift();
   DS.wbShow(B, function () { setTimeout(nextWb, 300); });
 }
+// 이 인연으로 칭호가 올랐으면 알림 끝에 한 줄 (bondrecord.js 의 「인연 기록」. 없으면 빈 글)
+function upLine(B) { try { return DS.brUpLine ? DS.brUpLine(B) || '' : ''; } catch (x) { return ''; } }
 DS.wbShow = function (B, cb) {
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   var kind = DS.wbKind(B) || '숨은 인연';
-  if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B), 3600); return done(); }
+  if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B) + upLine(B), 3600); return done(); }
   var cm = calm(), md = cmode(), dur = md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full;
   var faces = (B.need ? DS.wbMine(G.save, B).slice(0, B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
   if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
@@ -451,7 +453,7 @@ DS.wbShow = function (B, cb) {
   var o = U.overlay(html, 'modal wicutov wbcutov'), t0 = performance.now(), tm = 0;
   U.hydrate(o); A('rare');
   function end() { if (!o.isConnected) return; clearTimeout(tm); o.close(); }
-  o.onclose = function () { clearTimeout(tm); U.toast(kind + ' 「' + B.n + '」. 위인 도감에 남았다', 2600); done(); };
+  o.onclose = function () { clearTimeout(tm); var up = upLine(B); U.toast(kind + ' 「' + B.n + '」. 위인 도감에 남았다' + up, up ? 4200 : 2600); done(); };
   o.addEventListener('click', function () { if (performance.now() - t0 < DS.WB_CUT.guard && !DS.wbForce) return; end(); });
   tm = setTimeout(end, dur); o.wbEnd = end;
   return o;
