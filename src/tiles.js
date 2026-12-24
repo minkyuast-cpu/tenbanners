@@ -486,6 +486,7 @@ var MOUND_BL = [      // [바닥 x, 바닥 y, 기울기(한 줄 오를 때 옆�
   [13, 18, -0.4, 6, 6, 3, 1], [34, 16, 0.45, 6, 6, 3, 0], [8, 24, -0.25, 4, 5, 2, 1]];
 function moundTop(x) { for (var i = 0; i < MOUND_HW.length; i++) if (Math.abs(x - 24) <= MOUND_HW[i]) return 11 + i; return 31; }
 function bladeMound(g, ox, oy, theme, frame, se, o) {
+  if (DS.streetArt) return g.drawImage(DS.streetArt('blades', se, o && o.sil), ox, oy-14, 48, 46);
   o = o || {};
   var K = '#1b1626', st = theme === 'highland' ? 1 : theme === 'coast' ? 2 : 0, E = MOUND[st], x, y, i, hw;
   function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(ox + x, oy + y, w, h); }
@@ -562,6 +563,7 @@ function bladeMound(g, ox, oy, theme, frame, se, o) {
 // 연출 · 창에 쓰는 칼무덤 한 장 (48 × 46, 위 14줄은 솟은 자루 몫)
 DS.bladeMoundCanvas = function (theme, se, frame, o) { var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46; bladeMound(cv.getContext('2d'), 0, 14, theme || 'grass', frame || 0, se == null ? 0 : se, o); return cv; };
 function building(g, kind, ox, oy, theme, frame, hv, se) {
+  if (DS.streetArt && (kind === 'forge' || kind === 'item')) return g.drawImage(DS.streetArt(kind, se), ox, oy-14, 48, 46);
   if (kind === 'blades') return bladeMound(g, ox, oy, theme, frame, se);
   var K = '#1b1626', c = (kind === 'house' && hv >= 0 ? HROOF[hv % 4] : ROOF[kind]) || ROOF.house, W = WALLS[theme] || WALLS.grass, st = theme === 'highland' ? 1 : theme === 'coast' ? 2 : 0, x, y;
   if (st === 1) c = [mix(c[0], '#66728a', 0.36), mix(c[1], '#3f4a60', 0.36)]; else if (st === 2) c = [mix(c[0], '#e8804c', 0.3), mix(c[1], '#a04e2a', 0.3)];      // 2.14 gfx: 고원 마을은 푸른 돌기와, 바닷가 마을은 붉은 기와 빛이 돈다 (가게 빛깔은 알아볼 만큼 남긴다)

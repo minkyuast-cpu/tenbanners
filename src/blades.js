@@ -1,7 +1,7 @@
-// 전민 — 칼무덤: 마을마다 넷째 민가 자리(15, 9)에 선 낮은 무덤. 먼저 간 이들의 칼이 자루를 위로 꽂혀 있다.
+// 전민 — 근린공원: 전민동 교회 옆(15, 9).
 //   골드를 바치고 손을 뻗으면 한 자루가 뽑힌다: 일반 장비 · 유니크 · 전설 · 강화 보호 부적. 전설이 아홉 번 나오지 않으면 열 번째는 전설.
 //   숫자는 모두 DS.BLADES 한 곳에. 굴림은 rnd 를 받는다 (없으면 Math.random — 시험은 씨앗 굴림을 넘긴다).
-//   장비는 다른 드랍과 같은 길(DS.lootPut)로 가방에 들어간다 — 가방 한도 · 잠금 · 내력(얻은 곳 「칼무덤」)이 그대로.
+//   장비는 다른 드랍과 같은 길(DS.lootPut)로 가방에 들어간다 — 가방 한도 · 잠금 · 내력(얻은 곳 「근린공원」)이 그대로.
 //   저장: save.blades = { n: 뽑은 수, p: 마지막 전설 뒤로 뽑은 수 } (뽑은 적이 있을 때만 · save.js fixSave 가 바로잡는다)
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -14,7 +14,7 @@ DS.BLADES = {
   uq: [[2, 50], [3, 35], [4, 15]],                // 유니크의 굴림: 옵션 하나 · 옵션 둘 · 높은 굴림 (DS.rollGear 의 grade)
   protN: 2,                                       // 부적이 나오면 몇 장
   protRefund: 3000,      // 바닥값 — 실제로는 지금 대장간 값(DS.protPrice)과 견줘 큰 쪽 (2.7.2)                               // 부적이 가득 차 못 든 한 장마다 돌려주는 골드
-  at: '칼무덤'                                    // 장비 내력에 남는 얻은 곳
+  at: '근린공원'                                    // 장비 내력에 남는 얻은 곳
 };
 function refundOf(save) { return Math.max(T().protRefund, DS.protPrice ? DS.protPrice(save) : 0); }      // 2.7.2: 늦게 가면 대장간 값이 더 비싸다
 
@@ -96,7 +96,7 @@ function snd(n) { try { A(n); } catch (x) {} }
 function duck(a, ms) { try { if (DS.Audio && DS.Audio.duck) DS.Audio.duck(a, ms); } catch (x) {} }
 var LIT = { w: '#f1ecdf', v: '#9d86ff', g: '#ffc94a' };      // 새는 빛: 흰빛(일반) · 푸른 보랏빛(유니크) · 금빛(전설)
 function litOf(k) { return k === 'leg' ? 'g' : k === 'uq' ? 'v' : 'w'; }
-// ── 그림: 무덤(실루엣 판은 가운데 칼을 비운다) · 뽑히는 칼 · 손 · 부적 ──
+// ── 그림: 공원(실루엣 판은 가운데 칼을 비운다) · 뽑히는 칼 · 손 · 부적 ──
 var imgC = {};
 function moundSrc(sil) {
   var z = G.zone && G.zone.town ? G.zone : null, th = (z && (z.def || DS.ZONES[z.id] || {}).theme) || ((DS.ZONES[(G.save && G.save.town) || 'haemil'] || {}).theme) || 'grass', se = DS.seasonNow ? DS.seasonNow() : 0;
@@ -143,7 +143,7 @@ function pullBtn(s, n) {
 function render() {
   var s = G.save, R = T().rate, left = DS.bladesLeft(s), b = s.blades || { n: 0, p: 0 }, pi = poolInfo(s), p = Math.min(T().pity - 1, b.p | 0), pips = '', i;
   for (i = 0; i < T().pity; i++) pips += '<i class="' + (i < p ? 'on' : i === T().pity - 1 ? 'end' : '') + '"></i>';
-  var h = '<div class="bldhead"><img class="bldimg" alt="" aria-hidden="true" src="' + moundSrc(false) + '"><p class="bldfl">먼저 간 이들의 칼이 꽂힌 언덕. 값을 치르고 손을 뻗으면 한 자루가 뽑힌다.</p></div>';
+  var h = '<div class="bldhead"><img class="bldimg" alt="" aria-hidden="true" src="' + moundSrc(false) + '"><p class="bldfl">큰물 때 갑천에서 건진 칼을 동네 사람들이 이 나무 밑에 모아 뒀다.</p></div>';
   // 2.30.0: 뽑기 단추가 위로. 알림판(확률 풀이)은 한 줄 요약 뒤에 접어 둔다
   var F = (U.FOLD || {}), on = !!F.bldodds;
   h += '<div class="bldpity"><p><b>전설까지 ' + left + '번</b>' + (left === 1 ? '<small>다음 한 자루는 반드시 전설</small>' : '<small>지금까지 ' + fmtN(b.n || 0) + '자루</small>') + '</p><span class="bldpips" aria-hidden="true">' + pips + '</span></div>';
@@ -159,7 +159,7 @@ function render() {
 }
 DS.openBlades = function () {
   if (DS.townBusy && DS.townBusy()) { snd('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
-  var o = U.sheet('칼무덤', render, 'bldsh');
+  var o = U.sheet('근린공원', render, 'bldsh');
   o.addEventListener('click', function (e) {
     var b = e.target.closest('[data-bpull]');
     if (b) { if (b.disabled) return; snd('tap'); pull(+b.dataset.bpull, o); return; }

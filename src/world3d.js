@@ -43,7 +43,7 @@ function need(m) {
   var pl = T.winter ? TT.PROPS.snow : TT.PROPS[th];
   if (pl && (T.deco || T.winter)) pl.forEach(function (d) { (DECO[d] || []).forEach(add); });
   (m.pois || []).forEach(function (p) {
-    if (p.t === 'shop' && SHOP[p.kind]) add(SHOP[p.kind]);
+    if (p.t === 'shop' && SHOP[p.kind] && !(DS.streetArt && DS.SHOP_USE[p.kind])) add(SHOP[p.kind]);
     if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) add('lm-' + p.icon);
   });
   if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) for (k in PROP) add(PROP[k]);
@@ -81,6 +81,7 @@ function texRaw(name, P) {      // 제 빛깔 그대로 쓰는 무늬 (용암)
 }
 // 조각: 제 빛깔 층(_b) 위에 물들인 층(_t × 빛깔)을 얹은 한 장
 function sprite(base, col) {
+  if (base.indexOf('street-') === 0) return DS.streetArt(base.slice(7), col);
   var key = base + '|' + (col || ''), c = sprC[key]; if (c !== undefined) return c;
   var b = img('sp-' + base + '-b'); if (!b) return (sprC[key] = null);
   if (sprN > 240) { sprC = {}; sprN = 0; }
@@ -449,7 +450,10 @@ DS.w3Paint = function (m, frame) {
     }
   }
   (m.pois || []).forEach(function (p) {
-    if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, p.kind === 'church' ? 1.12 : 1, false, 1, p.by + 1.5);
+    if (p.t === 'shop' && DS.streetArt && DS.SHOP_USE[p.kind]) {
+      // 48×46짜리 간판의 아래 32줄이 실제 집 두 칸이다. 사계절마다 가림 겹도 같이 굽는다.
+      put('street-' + p.kind, m.season || 0, p.bx + 1.5, p.by + 1, 3, 30/46, 1, false, 1, p.by + 1.5);
+    } else if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, p.kind === 'church' ? 1.12 : 1, false, 1, p.by + 1.5);
     if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) put('lm-' + p.icon, p.icon === 'oasis' ? T.sand : p.icon === 'pyramid' ? T.sandD : apart(T.rock, 40), p.x + 0.5, p.y - 0.9, 4, 0.72, 0.94, false, 1, p.y - 0.5);
   });
   if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) TT.townPropList(m).forEach(function (q) { if (PROP[q.kind]) put(PROP[q.kind], null, q.x + 0.5, q.y + 0.62, 2, 0.78, 1, false); });

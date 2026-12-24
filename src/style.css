@@ -10620,3 +10620,50 @@ html body #app .ov.story.stg-pro[data-beat="a"] .story-box .line {text-shadow:0 
 @media(max-height:650px){.dj-town{height:44px;margin-bottom:7px}.dj-town>div{gap:0;padding-left:9px}.dj-town b{font-size:16px}.dj-town small{font-size:11px}}
 .dj-way {grid-column:1/-1;color:#c6edff;word-break:keep-all;font:500 12px/1.45 var(--f-11);border-top:1px solid #c3eaff33;padding-top:5px}
 .dj-way b {margin-right:5px;color:#ffda92}
+
+/* 전민동. 상가에서 제일 가까운 공원 길은 주인의 한마디 옆에 둔다. */
+#app .f26keep.street-forge { --road:#ffbc7b; --awning:#643228 }
+#app .f26keep.street-item { --road:#97f3da; --awning:#194448 }
+#app .f26keep.street-blades { --road:#ffd0ba; --awning:#254534 }
+#app .f26keep strong { color:var(--road,#efce8a); font-size:12px }
+html body #app#app#app .ov:is([data-street=forge],[data-street=item],[data-street=blades]) .sheet {
+ background:radial-gradient(ellipse at 0 0,#373344 0,transparent 46%),linear-gradient(154deg,#202437,#121621 68%)!important
+}
+html body #app#app#app .ov .f26keep:is(.street-forge,.street-item,.street-blades) {
+ background:linear-gradient(106deg,var(--awning),#181a28 85%); border:1px solid #ffffff24;
+ box-shadow:0 2px 5px #0003; border-radius:12px; padding:8px 9px; gap:10px; display:flex; align-items:center
+}
+#app .f26keep p { flex:1 }
+#app .f26keep q { text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere }
+html body #app#app#app .ov .f26keep .to-park { padding:0 0 0 7px; display:grid; gap:2px; align-content:center;
+ min-height:52px; min-width:58px; background:none; border:0; border-left:1px solid #fff2; box-shadow:none; border-radius:0;
+ font-size:11px; line-height:1.2; font-weight:700; color:#baf6ca; letter-spacing:-.02em }
+#app .f26keep .to-park i { height:36px; image-rendering:pixelated }
+#app .f26keep .to-park:active { filter:brightness(1.35) }
+#app .ov.bldsh .bldhead { background:linear-gradient(105deg,#4f837a36,transparent); padding:5px 10px; border-radius:10px; margin-bottom:9px }
+#app .ov.bldsh .bldfl { font-size:14px; line-height:1.5; text-wrap:pretty; word-break:keep-all }
+@media(max-width:359px),(max-height:490px) {
+ html body #app#app#app .ov .f26keep:is(.street-forge,.street-item,.street-blades) { padding:6px; gap:6px }
+ #app .f26keep q {font-size:12px; word-break:normal}
+ #app .f26keep .kf {width:32px;height:32px}
+}
+html body #app#app#app .ov[data-street] .street-board { display:flex; gap:1px; padding:3px; border:1px solid #88e9cd55; border-radius:4px; background:#0f1621; box-shadow:0 2px 0 #050d14 }
+.street-board i { font-style:normal; font-weight:700; line-height:23px; font-size:15px; width:20px; text-align:center; background:#246460; color:#fff8c6; text-shadow:0 0 6px #fc7a35 }
+[data-street=forge] .street-board i { background:#8d3a34 }
+[data-street=blades] .street-board i { background:#2f6243 }
+.street-board i.unlit { color:#a2a7bd; background:#292b3e; text-shadow:none }
+html body #app#app#app .ov:is([data-street=forge],[data-street=item],[data-street=blades]) .sh {
+  height:52px; min-height:52px; display:flex; gap:8px; align-items:center; padding:0 13px; border-bottom:1px solid #ffffff26;
+  background:linear-gradient(90deg,#121622,#30344a)
+}
+html body #app#app#app .ov:is([data-street=forge],[data-street=item],[data-street=blades]) .sh h3 {
+ margin:0 auto 0 0; padding:0; min-height:0; font-size:18px; letter-spacing:.02em; color:#fdf2db;
+ background:none; border:0; box-shadow:none; text-shadow:0 2px 4px #10121a; clip-path:none; flex:none
+}
+html body #app#app#app .ov[data-street] .street-board + h3:before { display:none }
+html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static; margin:0; flex:none }
+@media(max-width:365px),(max-height:490px) {
+ html body #app#app#app .ov:is([data-street=forge],[data-street=item],[data-street=blades]) .sh { gap:5px; padding:0 7px; height:42px; min-height:42px }
+ html body #app#app#app .ov[data-street] .street-board + h3 { font-size:15px }
+ .street-board i { font-size:12px; width:15px; line-height:19px }
+}

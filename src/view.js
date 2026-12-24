@@ -217,7 +217,7 @@ V.setScene = function (sim, map) {
   this.lastAtk = {}; this.lastSkill = null; this.stop = 0; this.flashA = 0; this.theme = map.theme || null; this.hotC = HOT[this.theme] || null; this.hot = !!this.hotC;
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
   for (ai = 0; am && ai < am[1]; ai++) this.amb.push({ x: Math.random(), y: Math.random(), s: Math.random() });
-  this.pois = map.pois || []; this.bow = null; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
+  this.pois = map.pois || []; this.shopSigns = []; this.bow = null; this.aim = null; this.mark = null; this.tgt = null; this.guide = null; this.pan = { x: 0, y: 0 }; this.snap = true;
   this.decor = map.decor || []; this.fallen = []; this.cer = {}; this.graves = []; this.dsUsed = {}; this.dq = []; this.dz = null; this.zk = 1; this.slowF = 1; this.finT = 0; this.cheer = null; this.lastSk = {}; this.spot = null;      // r16 fx: 오름 연출은 장면이 바뀌면 끝
   this.vig = vignette(this.theme, map.season);      // 2.15 gfx: 지역 · 계절의 빛깔까지 한 장에
   if (this.skReset) this.skReset();      // 2.7 기술 연출: 장면이 바뀌면 걸린 안무 · 그림 조각을 비운다
@@ -2826,6 +2826,7 @@ function floatSeat(v, boxes, p, x, y, half, tall) {
 }
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
+  if (this.shopSigns) this.shopSigns.length = 0;
   txDp = this.dpr || 1; var plates = txOn();      // 2.15.0: 구워 둔 글자 판의 해상도
   for (i = 0; i < this.pois.length; i++) {
     p = this.pois[i];
@@ -2840,6 +2841,8 @@ V.drawText = function (g, dt) {
       var hl = hr[hi] - pe.w / 2 - 3, hx = hr[hi + 2] + pe.w / 2 + 3;
       if (hl >= pe.w / 2 + 1 && (lx - hl <= hx - lx || hx > this.W - pe.w / 2 - 1)) lx = hl; else if (hx <= this.W - pe.w / 2 - 1) lx = hx;
     }
+    // 화면 끝에서 밀려난 간판도 실제로 보이는 자리에서 눌러 들어간다.
+    if (p.t === 'shop' && this.shopSigns) this.shopSigns.push({ poi:p, x:lx, y:s.y+(p.sub?7:0), w:Math.max(22,lw), h:p.sub?18:14 });
     // 고른 지휘관이 표지 밑에 서 있으면 표지를 흐리게 — 부대가 가려지지 않게. 이름표는 표지를 피해 올라간다.
     if (ss && Math.abs(ss.x - lx) < lw + 6 * k && Math.abs(ss.y - s.y) < 9 * k) g.globalAlpha = 0.4;
     if (pe) {      // 2.15.0: 황동 테 두른 판 한 장 (아랫줄도 같은 판 안에: 테 두른 작은 글자가 겹쳐 보이던 것)

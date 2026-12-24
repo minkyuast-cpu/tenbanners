@@ -112,6 +112,7 @@
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
+| 전민동 꽃수레 | 5.48.0. `src/neighborhood.js`의 상가와 근린공원 그림은 두 지도와 칼 뽑기에서 같이 쓴다. 가게를 먼저 들른 순서는 한 번의 나들이 동안에만 기억한다. `tools/t_neighborhood.js`, `tools/t_blades.js`. |
 | `src/notes.js` | 판 번호와 패치 노트 |
 
 지킬 것:

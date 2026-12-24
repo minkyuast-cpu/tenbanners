@@ -1113,7 +1113,7 @@ DS.ghParts = function (save, id) {      // r45 ui: 줄로 잇지 않고 꼬리�
   var r = DS.ghOf(save, id); if (!r) return [];
   var a = DS.ghAge(save, r), out = [], n = r.h.length + (r.x || 0);
   if (a != null) out.push(a < 1 ? '올해 얻음' : a + '년 전');
-  if (r.at) out.push(r.at + (r.w ? '에게서' : '에서'));
+  if (r.at) out.push((r.at === '칼무덤' && !r.w ? '근린공원' : r.at) + (r.w ? '에게서' : '에서'));
   if (n) out.push('거쳐 간 손 ' + n);
   return out;
 };

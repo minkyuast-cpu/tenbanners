@@ -41,6 +41,7 @@ function house(church) {
   } else { dot(18,14,4,ink);dot(18,14,3,light); rect(17,10,1,8,'#92503a'); rect(14,14,8,1,'#92503a'); }
 }
 function draw(k) {
+  if((k==='blades'||k==='forge'||k==='item') && DS.streetArt) return 'url('+DS.streetArt(k,0).toDataURL()+')';
   c.width=c.height=36;
   var steel=grad(10,19,[ice,'#aac7df','#55739c','#273650','#d2e5f9']);
   if(k==='forge') {
@@ -102,7 +103,7 @@ function draw(k) {
   }
   return 'url('+c.toDataURL()+')';
 }
-// 노을이 지는 해밀. 같은 지붕도 거리에 따라 다른 빛을 받는다.
+// 노을이 지는 전민동. 같은 지붕도 거리에 따라 다른 빛을 받는다.
 function sunset(){
   c.width=240;c.height=40;
   rect(0,0,240,40,grad(0,37,['#2c385e','#b3677a','#ffa472','#412d47']));
@@ -125,7 +126,7 @@ function sunset(){
   return 'url('+c.toDataURL()+')';
 }
 var base='html body #app#app#app ', town=base+'.ov.twork ', dock=base+'#s-game #bot.dock .twt';
-var css='', colors={forge:'#f47847',merc:'#70a3df',item:'#6dc39e',church:'#ac86ed',more:'#e5b25b',blades:'#9287ff',skills:'#66cde8',wed:'#ed7c94',wk:'#eea255',mus:'#d3ab72',dxh:'#70c6c8',hall:'#e4ac51',exp:'#ef7553'};
+var css='', colors={forge:'#f47847',merc:'#70a3df',item:'#6dc39e',church:'#ac86ed',more:'#e5b25b',blades:'#54cea1',skills:'#66cde8',wed:'#ed7c94',wk:'#eea255',mus:'#d3ab72',dxh:'#70c6c8',hall:'#e4ac51',exp:'#ef7553'};
 Object.keys(colors).forEach(function(k){
   css+=town+'.twrow[data-tw="'+k+'"],'+dock+'[data-twd="'+k+'"]{--town-art:'+draw(k)+';--tint:'+colors[k]+';--wash:'+colors[k]+'38}';
 });
@@ -140,6 +141,7 @@ css+=town+'.sh{background:linear-gradient(90deg,#10131bd1,transparent 54%,#10142
   dock+' .sock{position:relative}'+dock+' .sock:before{inset:-1px}'+dock+'.hot .sock:before{inset:4px 0 -1px}'+
   town+'.twgrid .twrow .tx small{color:#c5cddd}'+
   '@media(max-width:359px){'+town+'.twgrid .twrow{padding-inline:6px;gap:5px}'+town+'.twgrid .twrow .tx b{font-size:13px}}';
+css+=base+'.f26keep .to-park i{background:'+draw('blades')+' center/contain no-repeat}';
 var style=document.createElement('style');style.id='town-paint';style.textContent=css;document.head.appendChild(style);
 })();
 

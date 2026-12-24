@@ -32,21 +32,47 @@ function sheetReuse(kind) {
 // 2.6 가게 주인의 한 줄: 얼굴 + 지금 형편에 맞는 한마디 (규칙에 맞는 말만 한다 — 강화는 실패하면 부서진다 · 모집 값은 계절이 지나면 내린다 · 모집권은 값을 올리지 않는다 · 체력은 저절로 차지 않는다)
 var KEEPER = {
   '대장간': { n: '대장장이', spr: 'npc_1', say: function (s) { return DS.ENH && !DS.ENH.safe ? '부서지면 제 탓 아닙니다. 확률 탓입니다.' : '두드리는 건 제가, 운은 손님이 맡습니다.'; } },
-  '잡화점': { n: '잡화점 주인', spr: 'npc_2', say: function (s) { return !((s.items || {}).herb > 0) ? '약초가 하나도 없으시네요. 용감하십니다.' : '약초는 넉넉히. 관보다 값이 싸요.'; } },
-  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
-  '칼무덤': { n: '무덤지기', spr: 'npc_0', say: function (s) { var B = DS.BLADES, left = DS.bladesLeft ? DS.bladesLeft(s) : 10; return !B ? '' : left <= 1 ? '오래 기다리셨네요. 다음 칼은 손이 먼저 압니다.' : s.gold < B.price ? '칼은 외상으로 안 뽑힙니다. 칼 주인들이 깐깐해요.' : '고르지 마세요. 손에 걸리는 놈이 손님 칼입니다.'; } },
+  '잡화점': { n: '잡화점 주인', spr: 'npc_2', say: function (s) { return !((s.items || {}).herb > 0) ? '약초가 하나도 없으시네요. 용감하십니다.' : '오늘 약초는 갑천에서 왔어요. 봉투 밑에 돌멩이는 빼고 달았고요.'; } },
+  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : DS.streetTalk('church') || '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
+  '근린공원': { n: '공원지기 순임', spr: 'npc_0', say: function (s) { var B = DS.BLADES, left = DS.bladesLeft ? DS.bladesLeft(s) : 10; return !B ? '' : left <= 1 ? '벤치 밑에 따로 뒀지. 이번엔 꼭 전설이 나와.' : s.gold < B.price ? '산책은 공짜야. 칼은 뽑을 때만 돈을 내면 돼.' : '나무 그늘이 좋지? 칼은 자루를 꼭 쥐고 뽑아 봐.'; } },
   '영웅관': { n: '영웅관 접수원', spr: 'npc_0', say: function (s) { var c = DS.recruitPrice(s, 0), heat = DS.recruitHeat(s); return (s.tickets || 0) > 0 ? '모집권 가져오셨네요. 그건 값이 안 오릅니다.' : s.gold < c ? (heat > 0 ? '이름값이 올랐어요. 계절이 바뀌면 내립니다.' : '외상은 안 됩니다. 골드를 모아 오세요.') : '한 번에 한 분씩 모십니다. 병과는 그날 운이에요.'; } }
 };
+var STREETS = { '대장간':'forge', '잡화점':'item', '근린공원':'blades', '교회':'church', '영웅관':'merc' };
 function keeperPut(body, title) {
   var K = KEEPER[title], s = G.save; if (!K || !s || !body) return;
   var line = K.say(s), spr = DS.SPR && DS.SPR[K.spr] ? U.sprTag(K.spr, '', 2) : '';
-  body.insertAdjacentHTML('afterbegin', '<div class="f26keep"><span class="kf" aria-hidden="true">' + spr + '</span><p><b>' + esc(K.n) + '</b><q>' + esc(line) + '</q></p></div>');
+  var k = STREETS[title], shop = k === 'forge' || k === 'item', park = k === 'blades';
+  var place = shop ? DS.SHOP_NAME[k] : park ? '전민동' : k === 'merc' ? '전민시장 앞' : '근린공원 옆';
+  if (park) spr = DS.parkKeeper();
+  if (shop || park) line = DS.streetTalk(k) || line;
+  var path = shop ? '<button class="to-park" data-park aria-label="근린공원으로 가기"><i></i>근린공원 ›</button>' : '';
+  body.insertAdjacentHTML('afterbegin', '<div class="f26keep street-' + k + '"><span class="kf" aria-hidden="true">' + spr + '</span><p><b><strong>' + esc(place) + '</strong> · ' + esc(K.n) + '</b><q>' + esc(line) + '</q></p>' + path + '</div>');
   U.hydrate(body.firstElementChild);
 }
 function sheet(title, render, cls, after) {
   var kind = title || cls ? title + '|' + (cls || '') : '', under = kind ? sheetReuse(kind) : null;
   // r12 screen: 단추 위치 문법 — 머리 ✕ 없음. 닫기는 아래 한 곳, 으뜸 행동(o.foot 이 돌려주는 단추)이 있으면 1:2 로 나눈다
   var o = overlay('<header class="sh"><h3>' + esc(title) + '</h3><span class="gold"></span></header><div class="sb"></div><div class="sfoot"></div>', cls || '');
+  if (G.save && STREETS[title] && cls !== 'sub') {
+    var street = STREETS[title];
+    DS.streetVisit(street);
+    o.setAttribute('data-street', street);
+    if (DS.SHOP_USE[street]) {
+      var words = street === 'blades' ? '전민동' : DS.SHOP_NAME[street];
+      var letters = words.split('').map(function (ch, i) {
+        var off = street === 'item' && i === 4 && !(G.save.cleared && G.save.cleared[30]);
+        return '<i' + (off ? ' class="unlit"' : '') + '>' + ch + '</i>';
+      }).join('');
+      $('.sh h3', o).insertAdjacentHTML('beforebegin', '<span class="street-board">' + letters + '</span>');
+    }
+    // 동네에서 바로 공원에 갔다 돌아와도 직전에 보던 가게와 스크롤은 남는다.
+    if (street === 'forge' || street === 'item') o.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-park]') || !o.isConnected) return;
+      A('tap');
+      var child = DS.openBlades();
+      if (child) child.onclose = function () { if (o.isConnected) o.draw(); };
+    });
+  }
   var footHtml = null;
   o.draw = function () {
     $('.gold', o).innerHTML = G.save ? (o.headX ? o.headX() : '') + coin(G.save.gold) : '';      // 2.7.2: headX = 골드 옆에 붙는 것 (영웅관: 모집권)
@@ -375,7 +401,7 @@ function forge(parent, sl0) {
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
       (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>실패해도 부서지지 않는다</small></dd>' : '') + '</dl><h5 class="sub">단계별 성공 확률</h5>' + rateTable(0) +
-      '<p class="hint sm">장비는 적에게서만 얻는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
+      '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
     var any = false;
     partyFirst().forEach(function (ch) {
@@ -1375,11 +1401,11 @@ DS.openTownWork = function (parent) {
     // 아래 줄과 같은 알림을 보여 줘서, 창을 열어도 필요한 가게를 놓치지 않게 한다.
     var bd = DS.townBadges(s);
     var html = (z.id === 'haemil' ? DS.cityHeader() : '<h4 class="twh">' + esc((z.def.name || '마을') + ' 가게') + '</h4>') + '<div class="twgrid">';
-    html += row('forge', 'tw_anvil', '대장간', '장비 강화');
+    html += row('forge', 'tw_anvil', DS.SHOP_NAME.forge, '대장간 · 강화');
     html += row('merc', 'shop_merc', '영웅관', '영웅 모집', bd.merc);
-    html += row('item', 'shop_item', '잡화점', '약초, 소모품', bd.item);
+    html += row('item', 'shop_item', DS.SHOP_NAME.item, '잡화점 · 약초', bd.item);
     html += row('church', 'church', '교회', '치료, 합일, 초월', bd.church);
-    if (DS.openBlades) html += row('blades', 'tw_grave', '칼무덤', '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
+    if (DS.openBlades) html += row('blades', 'tw_grave', DS.SHOP_NAME.blades, '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     if (DS.skillHall) html += row('skills', 'sk_attack', '기술 구경', '연습 결투');
     html += '</div><h4 class="twh">가문과 기록 · 도전</h4><div class="twgrid">';
     if (lgOn && lgOn()) html += row('wed', 'tw_rings', '혼인과 이별', '맹주의 혼인');
@@ -1412,7 +1438,7 @@ DS.openShop = function (kind, opt) {
   if (kind === 'merc') return mercShop();
   if (kind === 'item') return itemShop(!!(opt && opt.tw));
   if (kind === 'church') return church();
-  if (kind === 'blades') return DS.openBlades ? DS.openBlades() : null;      // 칼무덤 (blades.js)
+  if (kind === 'blades') return DS.openBlades ? DS.openBlades() : null;      // 근린공원 (blades.js)
   if (kind === 'hall') return DS.hallOpen ? DS.hallOpen() : null;      // 5.3.0 전설의 전당 (hall.js)
   if (kind === 'town') return DS.openTownWork();
 };
@@ -2957,7 +2983,7 @@ function tabHelp() {
       '모집 확률은 일반 ' + DS.GRADES[1].p + '%, 고급 ' + DS.GRADES[2].p + '%, 영웅 ' + DS.GRADES[4].p + '%, 전설 ' + DS.GRADES[5].p + '%다. 위인은 ' + (DS.WI_P ? DS.WI_P.rate : 5) + '%이고 전설 안에 든다. 안 나와도 사람은 다 귀하다.')]],
     ['조작', 0, [
       '<b>화면 왼쪽 아래를 누른 채 끌면 조이스틱으로 이동</b>, <b>적을 누르면 공격</b>. 선택한 가문이 앞장서고 나머지가 따라온다. 손을 떼면 그 자리에 선다.',
-      '가게, 마을 사람, 시나리오 입구, 지역 출구는 눌러도 그리로 걸어간다. PC에서는 WASD나 방향키로도 걷는다.',
+      '전민동에서 간판을 누르면 가게로 간다. 엑스포코아는 잡화점, 중앙상가는 대장간이다. 마을 사람과 입구, 출구도 눌러서 간다. PC에서는 WASD나 방향키로도 걷는다.',
       '설정의 <b>이동 방식</b>에서 예전처럼 땅을 눌러 이동하는 <b>터치</b>로 바꿀 수 있다. 조이스틱을 늘 같은 자리에 두는 고정도 있다.',
       '위쪽 초상화를 눌러 가문을 고른다. 고른 가문은 아래 정보 줄 왼쪽에 문장과 이름으로 보이고, 맨 아래 줄 <b>조작·태세</b> 칸은 그 가문 하나만 바꾼다.',
       '<b>조작 자동/수동</b>: 자동이면 알아서 싸우고 기술과 필살기도 쓴다. 수동이면 내가 누른 대로 움직인다.',
@@ -2989,9 +3015,9 @@ function tabHelp() {
       '장비에는 단이 없다. 공격, 방어 같은 수치는 <b>입은 사람의 레벨</b>을 따라 오르니, 마음에 드는 장비는 끝까지 쓸 수 있다.',
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
-      '<b>강화</b>는 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 전민동 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 칼무덤에서도 나온다.',
-      '<b>칼무덤</b>은 마을마다 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 장비는 드랍처럼 가방으로 가고, 가방이 가득 차면 그 자리에서 팔린다. 「마을 일」에서는 어디서나 뽑는다.',
+      '<b>강화</b>는 중앙상가 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
+      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 중앙상가 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 근린공원에서도 나온다.',
+      '<b>근린공원</b>은 전민동 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',

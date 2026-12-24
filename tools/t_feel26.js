@@ -40,7 +40,7 @@ module.exports = async function (page, shot, L, env) {
   let opened = false; for (let i = 0; i < 40 && !opened; i++) { await sleep(300); opened = await ev(() => { var h = document.querySelector('.ov header.sh h3'); return !!h && h.textContent === '잡화점'; }); }
   A(opened, 'town: tapping the door walks there and opens the shop');
   c = await ev(() => { var k = document.querySelector('.ov .f26keep'); return k ? { t: k.innerText.replace(/\n/g, ' '), face: !!k.querySelector('.kf canvas, .kf .spr'), btn: [].map.call(document.querySelectorAll('.ov [data-it][data-n="1"]'), function (b) { return b.innerText.trim(); }).slice(0, 3), coin: !!document.querySelector('.ov [data-it][data-n="1"] .cur') } : null; });
-  A(c && /잡화점 주인/.test(c.t) && /약초는 넉넉히\. 관보다 값이 싸요\./.test(c.t) && c.face, 'item shop: keeper strip with a face — ' + (c && c.t));
+  A(c && /잡화점 주인/.test(c.t) && /엑스포코아.*꽃수레 꼬마가 꽃 사이에 깻잎을 꽂아 갔어요/.test(c.t) && c.face, 'item shop: keeper strip with a face — ' + (c && c.t));
   A(c.coin && c.btn.every(t => !/G/.test(t)), 'item shop: price buttons use the coin icon, no 「G」 (' + c.btn.join(' / ') + ')');
   await shot('keeper_item');
   await L.closeAll(page);
@@ -60,9 +60,10 @@ module.exports = async function (page, shot, L, env) {
   await L.closeAll(page);
 
   // ── ② 계절 ──
+  // 엑스포코아의 옥상 처마는 11번째 줄. 옛 18번째 줄은 이제 정면의 십자 간판이다.
   const px = () => ev(() => { var v = DS.G.view, m = v.maps[0], g = m.getContext('2d'), s = m.width / (v.mw * 16), at = function (x, y) { var d = g.getImageData(Math.round(x * s), Math.round(y * s), 1, 1).data; return [d[0], d[1], d[2]]; };
     var shop = DS.G.zone.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'item'; })[0];
-    return { se: v.map.season, amb: v.ambA && v.ambA[0], grass: at(1 * 16 + 8, 7 * 16 + 9), roof: at(shop.bx * 16 + 24, shop.by * 16 + 4) }; });
+    return { se: v.map.season, amb: v.ambA && v.ambA[0], grass: at(1 * 16 + 8, 7 * 16 + 9), roof: at(shop.bx * 16 + 24, shop.by * 16 - 3) }; });
   const seen = [];
   for (const se of [0, 1, 2, 3]) {
     await ev((se) => { var s = DS.G.save; s.cal.t = Math.floor(s.cal.t / 600) * 600 + se * 150 + 5; }, se);
@@ -92,7 +93,7 @@ module.exports = async function (page, shot, L, env) {
     s.rh = { h: 3, t: s.cal.t }; G.seaSeen = { save: s, key: G.seaSeen.key, heat: 3 }; s.cal.t += 150; out.price = DS.zoneSub(z, s); delete s.rh;
     out.field = DS.zoneSub(DS.buildZone('dawn'), s);
     return out; });
-  A(/가게 문을 누르면 들어간다/.test(c.first) && /^가문력 \d+년 (봄|여름|가을|겨울) · .+ 가문 1대$/.test(c.later), 'town banner subtitle: tutorial at first (' + c.first + '), then calendar and house (' + c.later + ')');
+  A(/간판을 누르면 가게까지 걸어가요/.test(c.first) && /^가문력 \d+년 (봄|여름|가을|겨울) · .+ 가문 1대$/.test(c.later), 'town banner subtitle: tutorial at first (' + c.first + '), then calendar and house (' + c.later + ')');
   A(/^봄이 왔다\. 꽃잎이 날린다\.$/.test(c.season) && /^여름이 왔다\. 영웅관 값이 내렸다\.$/.test(c.price), 'season change gets one line (' + c.season + ') and mentions the 영웅관 only when its price really eased (' + c.price + ')');
 
   // ── ④ 다음 기술 · NEW · 승급 ──
@@ -136,7 +137,7 @@ module.exports = async function (page, shot, L, env) {
   // ── ⑥ 가게 · 잠긴 줄 · 값 풀이 ──
   const sheetOf = async (kind) => { await ev((k) => { DS.ui.closeAll(); DS.openShop(k); }, kind); await sleep(450); return ev(() => { var o = document.querySelector('.ov'), k = o && o.querySelector('.f26keep'); return o ? { keep: k ? k.innerText.replace(/\n/g, ' ') : '', txt: o.innerText } : null; }); };
   c = await sheetOf('forge');
-  A(c && /대장장이 「?부서지면 제 탓 아닙니다\. 확률 탓입니다\./.test(c.keep.replace(/[「」]/g, '「')) || /부서지면 제 탓 아닙니다\. 확률 탓입니다\./.test(c.keep), 'forge keeper: ' + c.keep);
+  A(c && /중앙상가 · 대장장이/.test(c.keep) && /꽃수레 꼬마가 바퀴 한쪽만 기름칠해 달래/.test(c.keep), 'forge keeper: ' + c.keep);
   A(!/\dG\b/.test(c.txt), 'forge: no 「G」 prices');
   await shot('keeper_forge');
   c = await sheetOf('church');

@@ -1,4 +1,4 @@
-// 해밀의 두 가로길에만 다닌다. 길을 막거나 말을 거는 마을 사람과 달리 배경에 남긴다.
+// 전민동의 두 가로길에만 다닌다. 길을 막거나 말을 거는 마을 사람과 달리 배경에 남긴다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -127,10 +127,12 @@ function tick(s,u,dt) {
   } else if(c.wait>0) {
     c.wait-=dt; c.frame=4;
   } else {
-    var stop=stops[c.next], dist=Math.abs(x-c.x);
+    // 손주가 공원에 닿은 뒤에는 길을 그대로 걸어가 벤치 앞에 수레를 세운다.
+    var park=DS.cartAtPark(), stop=park?249:stops[c.next], dist=Math.abs(x-c.x);
     // 길에서 기다리는 동안 수레가 맹주를 밀고 지나가지 않도록 한 걸음 앞에서 쉰다.
     if(greet&&Math.abs(u.y-12)<.8&&dist>16&&dist<=23&&(x-c.x)*(stop-c.x)>0) c.frame=4;
     else if(walk(c,stop,dt*13)) c.frame=Math.floor(c.distance)%4;
+    else if(park) { c.dir=1; c.frame=6; }
     else { c.wait=2.6; c.next=(c.next+1)%4; c.frame=4; }
   }
 }

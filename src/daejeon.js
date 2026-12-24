@@ -28,14 +28,17 @@ function tower(){
     times(16,function(i){return r(-47+i*6,-127,4,5,i%5?'#f3d88e':'#d47d5b');})+
     r(-32,-117,64,3,'#93e1eb')+r(-16,-108,32,2,'#ffc282');
 }
-function bank(morning){
+function bank(morning,street){
   var gold=morning?'#fff2ce':'#ffd895';
   var blocks=times(34,function(i){
     var h=20+(i*23+i*i*5)%72,x=27*i;
     return r(x,460-h,24,h,i%3?'#374364':'#484d6a')+times(6,function(j){return r(x+4+(j%3)*6,466-h+Math.floor(j/3)*8,3,4,(j+i)%4?'#ffc489':'#273755');});
   });
   return p('M0 392L78 344L143 384L265 330L338 382L411 358L535 403L656 344L729 378L855 311L900 363V490H0Z',morning?'#b7868a':'#5a5682')+
-    blocks+group('transform="translate(396 459)"',tower())+
+    blocks+(street?group('transform="translate(457 361)"',
+      r(0,0,126,97,'#2d3551')+r(0,0,126,6,'#1c273f')+r(112,0,14,96,'#18273c')+
+      times(32,function(i){return r(5+13*(i%8),12+18*Math.floor(i/8),10,8,i%3?'#78889c':'#ffcf93');})): '')+
+    group('transform="translate(396 459)"',tower())+
     p('M0 451Q54 420 154 449T325 446T526 455T689 446T900 421V488H0Z','#1a2846')+
     times(50,function(i){return dot(i*18,458+i%3,1+i%2,gold);})+
     arch(194,107,'#578bdf','#87ecff')+arch(350,112,'#ee5058','#ffbf97')+
@@ -43,10 +46,22 @@ function bank(morning){
     times(7,function(i){var x=i*149;return p('M'+x+' 507h30l-7 10v17h-16v-17Z','#151c31');})+
     times(24,function(i){return r(i*40,472,2,16,'#273048')+dot(i*40,472,3,'#ffdd97');});
 }
+// 같은 간판의 이쪽 네 글자와 저쪽 한 글자가 마지막 아침에 비로소 한 줄로 읽힌다.
+function sign(scene) {
+  var deep=scene==='below', sky=deep?'#163449':'#252443';
+  return group('transform="translate(457 '+(deep?458:333)+') scale(.89)" data-expo="'+scene+'"',
+    r(0,0,141,34,'#13172d')+r(1,1,139,32,sky)+
+    times(5,function(i){
+      var on=scene==='dawn'||(deep?i===4:i!==4), x=3+i*27;
+      return r(x,3,26,28,on?'#286261':'#202338')+
+        '<text x="'+(x+13)+'" y="25" font-size="22" font-weight="700" text-anchor="middle" fill="'+
+        (on?'#fff6c5':'#5b5771')+'">'+'엑스포코아'[i]+'</text>';
+    })+r(0,34,141,2,deep?'#4d7990':'#ef8053'));
+}
 // 장면마다 다른 색의 하늘. 수면 아래 같은 도시가 거꾸로 보이고, 밤에는 아래쪽에만 불빛이 남는다.
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',
-    rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day), moon=day?'#fff9dd':'#fff1c6';
+    rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day,!strip), moon=day?'#fff9dd':'#fff1c6';
   var sky=times(50,function(i){return dot(31*i%900,(137*i)%370,1+i%2,'#f1ddba');})+
     dot(578,278,80,'#ffddab19')+dot(578,278,63,'#ffddab29')+dot(578,278,49,moon)+
     p('M451 267l90-6 37 2 19 5h80l73 4H458Zm-343 40 147-9 84 9Z','#ffdcba77');
@@ -64,12 +79,12 @@ DS.daejeonArt=function(scene){
     return svg+group('opacity=".58"',sky)+
       group('transform="translate(0 823) scale(1 -1)"',lights)+
       group('transform="translate(0 -245)" opacity=".3"',lights)+
-      r(0,284,900,11,'#8df2f0')+r(0,299,900,480,'#04255150')+
+      r(0,284,900,11,'#8df2f0')+r(0,299,900,480,'#04255150')+sign(scene)+
       times(80,function(i){return r((i*87)%899,268+i*29%51,4+i*11%53,i%3+1,i%2?'#fff2cd':'#5482b3');})+
       times(31,function(i){var x=18+i*173%864,y=306+(i*i*3)%359;
         return dot(x,y,4+i%6,'#a7efff39')+dot(x-2,y-2,1.5,'#d8fdff');})+'</svg>';
   }
-  svg+=sky+lights+
+  svg+=sky+lights+sign(scene)+
     group('transform="translate(0 1064) scale(1 -1)" opacity=".56"',lights)+
     r(0,530,900,5,'#fac989')+times(74,function(i){
       var col=['#ffc987','#68dcec','#293762','#fa9881'][i%4];

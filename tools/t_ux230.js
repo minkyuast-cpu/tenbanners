@@ -24,7 +24,7 @@ module.exports = async function (page, shot, L) {
   await shot('forge');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-fghelp]').click(); }); await sleep(300);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { rule: !!o.querySelector('.fgrule .rtab'), on: o.querySelector('[data-fghelp]').getAttribute('aria-expanded'), txt: o.querySelector('.fgrule').innerText }; });
-  A(c.rule && c.on === 'true' && /단계별 성공 확률/.test(c.txt) && /장비는 적에게서만 얻는다/.test(c.txt), 'forge: 「?」 opens the rules and the rate table');
+  A(c.rule && c.on === 'true' && /단계별 성공 확률/.test(c.txt) && /장비는 싸움에서 얻거나 근린공원에서 뽑는다/.test(c.txt), 'forge: 「?」 opens the rules and the rate table');
   await shot('forge_help');
   await L.edit(page, function () { s.items.prot = 2; });
   await open(() => DS.openShop('armor'));

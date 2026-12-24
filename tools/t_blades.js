@@ -1,19 +1,19 @@
-// 칼무덤 시험 (blades.js): 마을 (15, 9) 의 무덤과 이름표 · 창과 알림판 · 씨앗 굴림 2,000 번의 몫 · 천장 · 전설 후보 · 부적 넘침 · 골드 · 가방 가득 · 저장 · 연출(한 자루 · 열 자루 · 건너뛰기 · 움직임 줄이기) · 390 폭
+// 근린공원 시험 (blades.js): 마을 (15, 9) 의 공원과 이름표 · 창과 알림판 · 씨앗 굴림 2,000 번의 몫 · 천장 · 전설 후보 · 부적 넘침 · 골드 · 가방 가득 · 저장 · 연출(한 자루 · 열 자루 · 건너뛰기 · 움직임 줄이기) · 390 폭
 //   H=844 OUT=<폴더> PAGE=<dist/test.html> node tools/shot.js tools/t_blades.js
 'use strict';
 module.exports = async (page, shot, L, X) => {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
-  await L.newGame(page, { cls: 'inf', name: '칼무덤' });
+  await L.newGame(page, { cls: 'inf', name: '근린공원' });
   await L.edit(page, function () { s.gold = 3000000; for (var id = 1; id <= 6; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 4); DS.mercTidy(s); DS.pSync(s); s.opt.cine = 'off'; });
   await L.closeAll(page);
 
-  // ── 마을: (15, 9) 의 칼무덤 · 이름표 · 두 마을 ──
+  // ── 마을: (15, 9) 의 근린공원 · 이름표 · 두 마을 ──
   for (const z of ['haemil']) {      // 5.3.0: 마을은 해밀 하나
     await ev((z) => { DS.G.quiet = true; DS.G.save.visited[z] = true; DS.ui.closeAll(); DS.enterZone(z, null, { x: 16, y: 12 }); }, z);
     await sleep(2600); await L.closeAll(page); await sleep(600);
     const c = await ev(() => { var z = DS.G.zone, p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'blades'; }), h = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'house'; }), pole = z.pois.filter(function (p) { return p.kind === 'pole'; })[0];
       return { n: p.length, bx: p[0] && p[0].bx, by: p[0] && p[0].by, door: p[0] && [p[0].x, p[0].y], label: p[0] && p[0].label, houses: h.length, H: [0, 1, 2].map(function (i) { return z.rows[9][15 + i] + z.rows[10][15 + i]; }).join(''), road: z.rows[11][16], pole: pole ? [pole.x, pole.y] : null, theme: z.def.theme }; });
-    A(c.n === 1 && c.bx === 15 && c.by === 9 && c.door.join() === '16,11' && c.label === '칼무덤', z + ' (' + c.theme + '): 칼무덤 stands at (15, 9), door (16, 11), label 「' + c.label + '」');
+    A(c.n === 1 && c.bx === 15 && c.by === 9 && c.door.join() === '16,11' && c.label === '근린공원', z + ' (' + c.theme + '): 근린공원 stands at (15, 9), door (16, 11), label 「' + c.label + '」');
     A(c.houses === 2 && c.H === 'HHHHHH' && c.road === 'r' && c.pole && c.pole.join() === '10,9', z + ': same 3×2 footprint and door road, two 민가 left (one became the hall), the pole still at (10, 9)');
     await shot('town_' + z);
   }
@@ -24,15 +24,15 @@ module.exports = async (page, shot, L, X) => {
     await page.mouse.click(door.x, door.y);
     for (let i = 0; i < 25 && !opened; i++) { await sleep(300); opened = await ev(() => !!document.querySelector('.ov.bldsh')); }
   }
-  A(opened, 'tapping the 칼무덤 door opens its window');
+  A(opened, 'tapping the 근린공원 door opens its window');
   // ── 창 ──
   const odds0 = await ev(() => { var o = document.querySelector('.ov.bldsh'), b = o.querySelector('[data-pfold="bldodds"]'), r = { board: !!o.querySelector('.bldboard'), t: b ? b.innerText.replace(/\s+/g, ' ') : '', order: !!(o.querySelector('.bldbtns').compareDocumentPosition(b) & 4) }; b.click(); return r; }); await sleep(300);
   A(!odds0.board && /일반 37%/.test(odds0.t) && /전설 25%/.test(odds0.t) && odds0.order, 'window: the draw buttons come first; the rate board is folded behind a one-line summary 「' + odds0.t + '」');
   let w = await ev(() => { var o = document.querySelector('.ov.bldsh'); return { title: o.querySelector('header h3').textContent, line: o.querySelector('.bldline').textContent, fl: o.querySelector('.bldfl').textContent, pity: o.querySelector('.bldpity b').textContent, b1: o.querySelector('[data-bpull="1"]').innerText.replace(/\s+/g, ' '), b10: o.querySelector('[data-bpull="10"]').innerText.replace(/\s+/g, ' '), dis: [].map.call(o.querySelectorAll('[data-bpull]'), function (b) { return b.disabled; }), dex: !!o.querySelector('[data-bdex]'), keep: (o.querySelector('.f26keep') || {}).innerText || '', sw: document.documentElement.scrollWidth, txt: o.innerText }; });
-  A(w.title === '칼무덤' && w.fl === '먼저 간 이들의 칼이 꽂힌 언덕. 값을 치르고 손을 뻗으면 한 자루가 뽑힌다.', 'window: title and flavour line');
+  A(w.title === '근린공원' && w.fl === '큰물 때 갑천에서 건진 칼을 동네 사람들이 이 나무 밑에 모아 뒀다.', 'window: title and flavour line');
   A(w.line === '일반 장비 37%, 유니크 30%, 전설 25%, 강화 보호 부적 8%. 전설이 아홉 번 나오지 않으면 열 번째는 전설.', 'window: rate board 「' + w.line + '」');
   A(w.pity === '전설까지 10번' && /한 자루 뽑기 10,000골드/.test(w.b1) && /열 자루 뽑기 100,000골드/.test(w.b10) && !w.dis[0] && !w.dis[1] && w.dex, 'window: 「' + w.pity + '」, buttons 「' + w.b1 + '」 「' + w.b10 + '」, link to the 전설 도감');
-  A(/무덤지기/.test(w.keep), 'window: keeper line 「' + w.keep.replace(/\n/g, ' ') + '」');
+  A(/공원지기 순임/.test(w.keep), 'window: keeper line 「' + w.keep.replace(/\n/g, ' ') + '」');
   A(w.sw <= 390 && !/undefined|NaN|위력/.test(w.txt) && !/—/.test(w.txt), 'window: fits 390 px, no undefined/NaN, no em-dash');
   await shot('window');
   await ev(() => document.querySelector('[data-bdex]').click()); await sleep(400);
@@ -41,7 +41,7 @@ module.exports = async (page, shot, L, X) => {
   // 「마을 일」 줄
   await ev(() => DS.openTownWork()); await sleep(300);
   const tw = await ev(() => { var b = document.querySelector('[data-tw="blades"]'); return b ? b.innerText.replace(/\s+/g, ' ') : null; });
-  A(tw && /칼무덤/.test(tw), 'town quick menu has a 칼무덤 row (' + tw + ')');
+  A(tw && /근린공원/.test(tw), 'town quick menu has a 근린공원 row (' + tw + ')');
   await ev(() => document.querySelector('[data-tw="blades"]').click()); await sleep(400);
   A(await ev(() => !!document.querySelector('.ov.bldsh')), 'the quick menu row opens the window');
   await L.closeAll(page);
@@ -95,7 +95,7 @@ module.exports = async (page, shot, L, X) => {
     return { k: u.k, gr: u.gr, sold: u.sold, gold: gold, inBag: !!sv.gear[u.id], bt: !!(DS.lootBetter && u.id && DS.gear(u.id) && DS.lootBetter(sv, DS.gear(u.id))), lk: l.k, lIn: sv.gear[l.id] > 0, lLock: !!sv.lock[l.id], gh: sv.gh && sv.gh[l.id] && sv.gh[l.id].at };
   });
   A(r.k === 'uq' && r.gr === 2 && (r.bt ? r.inBag && !r.sold && r.gold === 0 : !r.inBag && r.sold > 0 && r.gold === r.sold), 'bag full: a unique is sold on the spot (' + r.sold + ' gold) unless it beats what is worn (kept: ' + r.inBag + ')');      // 4.2.0: 지금 것보다 좋으면 남긴다
-  A(r.lk === 'leg' && r.lIn && r.lLock && r.gh === '칼무덤', 'bag full: a legendary still goes in, locked, its history says 「' + r.gh + '」');
+  A(r.lk === 'leg' && r.lIn && r.lLock && r.gh === '근린공원', 'bag full: a legendary still goes in, locked, its history says 「' + r.gh + '」');
   // 저장: 왕복 · 바로잡기
   r = await ev(() => {
     var base = JSON.parse(JSON.stringify(DS.G.save)), rd = function (b) { var s = JSON.parse(JSON.stringify(base)); if (b === undefined) delete s.blades; else s.blades = b; var o = DS.Save.read(JSON.stringify(s)); return o ? (o.blades === undefined ? 'none' : JSON.stringify(o.blades)) : 'fail'; };

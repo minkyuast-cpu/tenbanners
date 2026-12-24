@@ -580,7 +580,7 @@ function markPois() {
       p.label = s.pit ? '바닥 없는 갱도' : s.id + '. ' + s.name; p.lx = p.x; p.ly = p.y - 2.9; p.lyw = DS.w3LmLy ? DS.w3LmLy(p) : null;
       p.sub = lock ? '잠김' : s.pit ? (sv.pitBest ? '최고 ' + sv.pitBest + '층' : '1층부터') : done ? '완료 (다시 도전)' : '권장 ' + lvText(recL(s));
       if (!s.pit && p.ids && p.ids.length > 1) p.sub += ', ' + p.ids.filter(function (id) { return id !== s.id; }).join(' · ') + '번도 여기';      // 2.14.0: 한 입구에 여럿이면 나머지 번호도 적는다
-    } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.lx = p.bx + 1; p.ly = p.by - 0.55; }
+    } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.sub = DS.SHOP_USE[p.kind] || ''; p.lx = p.bx + 1; p.ly = p.by - (p.sub ? 1.42 : 0.55); }
     else if (p.t === 'exit') {
       p.label = (p.side === 'W' ? '← ' : p.side === 'N' ? '↑ ' : '') + DS.ZONES[p.to].name + (p.side === 'E' ? ' →' : p.side === 'S' ? ' ↓' : '');
       p.lx = p.x + (p.side === 'E' ? -1.6 : p.side === 'W' ? 1.6 : 0); p.ly = p.y + (p.side === 'S' ? -1.2 : p.side === 'N' ? 1.2 : -1.1);
@@ -612,7 +612,7 @@ function zoneSub(z, s) {
   if (sea) return sea.trim();
   if (!z.town) return '들판, ' + zoneRec(z);
   G.townN = (G.townSave === s ? G.townN || 0 : 0) + 1; G.townSave = s;
-  if (!c || (!Object.keys(s.cleared || {}).length && G.townN <= 3)) return '마을. 가게 문을 누르면 들어간다';
+  if (!c || (!Object.keys(s.cleared || {}).length && G.townN <= 3)) return '간판을 누르면 가게까지 걸어가요';
   try { hn = DS.houseName ? DS.houseName(s) : ''; var h = s.chars[s.hero], P = s.lin && s.lin.P, p = h && P && P[h.pid]; gen = (p && p.gen) || 1; } catch (x) { hn = ''; }
   return '가문력 ' + c.text + (hn ? ' · ' + hn + ' ' + gen + '대' : '');
 }
@@ -1102,7 +1102,7 @@ function loseWhy() {
     if (s) { var rec = recL(s), pl = G.scnPL && G.scnPL.id === s.id && G.scnPL.pit === (s.pit || 0) && G.scnPL.L > 0 ? G.scnPL.L : DS.partyL(sv); out.push((DS.recText ? DS.recText(s) : '권장 ' + lvText(rec)) + ', 우리 평균 ' + lvText(pl) + (pl < rec ? ', ' + (rec - pl) + '레벨 모자랐다' : '')); }
     for (k in st.hurt || {}) if (!top || st.hurt[k] > st.hurt[top]) top = k;
     if (top && st.hurtAll > 0) out.push('가장 아팠던 상대 ' + top + ', 받은 피해의 ' + Math.round(st.hurt[top] / st.hurtAll * 100) + '%');
-    out.push(it.endo > 0 ? '남은 기운초 ' + it.endo + ' (자동 전투는 급할 때만 씀)' : '기운초 없음 (잡화점)');
+    out.push(it.endo > 0 ? '남은 기운초 ' + it.endo + ' (자동 전투는 급할 때만 씀)' : '기운초 없음 (엑스포코아)');
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 }
@@ -1417,7 +1417,15 @@ function tapUnit(t) {
   return best;
 }
 function onTap(t) {
-  var sim = G.sim, me = sim.byId[G.sel], u = sim.at(t.x, t.y) || (poiAt(t) ? null : tapUnit(t));
+  var sim = G.sim, me = sim.byId[G.sel], sign = null;
+  if (sim.mode === 'town' && !G.scn && !G.aim && t.fx != null && G.view.shopSigns) {
+    var s = G.view.screenOf(t.fx - .5, t.fy - .5);
+    for (var i=G.view.shopSigns.length-1; i>=0; i--) {
+      var b = G.view.shopSigns[i];
+      if (Math.abs(s.x-b.x) <= b.w && Math.abs(s.y-b.y) <= b.h) { sign=b.poi; break; }
+    }
+  }
+  var u = sim.at(t.x, t.y) || (sign || poiAt(t) ? null : tapUnit(t));
   DS.Audio.unlock();
   if (!me || me.dead || G.ending) return;
   if (DS.trioUI && DS.trioUI.tap(t)) return;      // 삼합기를 겨누는 중 (trio.js)
@@ -1432,7 +1440,7 @@ function onTap(t) {
       G.pendPoi=null; order(me,crossing); G.view.mark={x:crossing.x,y:crossing.y,t:0}; A('tap'); return;
     }
   }
-  var p = poiAt(t);
+  var p = sign || poiAt(t);
   if (p) {
     G.pendPoi = p; A('tap');
     if (Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= (p.t === 'npc' || p.t === 'arena' ? 1 : 0)) { if (me.order && me.order.trip) sim.setOrder(me.id,null); openPoi(p); return; }
@@ -1764,14 +1772,14 @@ function townBadges(s) {
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
   var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
   var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.17.0: 새로 적힌 몬스터 (dexslip.js)
-  return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '칼무덤' : '' };
+  return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '근린공원' : '' };
 }
 DS.townBadges = townBadges;
 var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
 function townRow() {
   var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="마을 바로 가기"></div>');
   TOWN_TILES.forEach(function (t) {
-    var b = h('<button class="twt' + (bd[t[0]] ? ' hot' : '') + '" data-twd="' + t[0] + '" aria-label="' + esc(t[2] + (bd[t[0]] ? ', ' + bd[t[0]] : '')) + '"><span class="sock">' + icon(t[1], 22) + '</span><b>' + esc(t[2]) + '</b>' + (bd[t[0]] ? '<em class="twtb">' + esc(bd[t[0]]) + '</em>' : '') + '</button>');
+    var b = h('<button class="twt' + (bd[t[0]] ? ' hot' : '') + '" data-twd="' + t[0] + '" aria-label="' + esc((DS.SHOP_USE[t[0]] ? DS.SHOP_NAME[t[0]] + ' ' : '') + t[2] + (bd[t[0]] ? ', ' + bd[t[0]] : '')) + '"><span class="sock">' + icon(t[1], 22) + '</span><b>' + esc(t[2]) + '</b>' + (bd[t[0]] ? '<em class="twtb">' + esc(bd[t[0]]) + '</em>' : '') + '</button>');
     b.addEventListener('click', function () {
       DS.Audio.unlock();
       if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; }
@@ -1835,7 +1843,7 @@ function renderActs() {
     b.addEventListener('click', function () {
       DS.Audio.unlock();
       var me2 = G.sim.byId[G.sel]; if (!me2) return;
-      if (!(G.save.items[key] > 0)) { deny(b, '없음', josa(nm, '이가') + ' 없다. 잡화점에서 판다'); return; }
+      if (!(G.save.items[key] > 0)) { deny(b, '없음', josa(nm, '이가') + ' 없다. 엑스포코아 잡화점에서 판다'); return; }
       var fw = fieldWhy(key); if (fw) { deny(b, '안 됨', nm + ': ' + fw); return; }      // 2.14.0: 들판의 소모품 — 지금 못 쓰면 까닭을 말한다
       // 펼친 판에서 고르면 판부터 닫는다 — 겨누는 동안 판이 전장 아래쪽을 덮어 칸을 볼 수도 누를 수도 없었다 (겨눈 물건 이름은 「더 보기」 단추에 남는다)
       if (into === tray && tray) { G.itemsOpen = null; cancelAim(); if (!DS.ITEMS[key].ctl) { if (SK['i_' + key]) startAim('i_' + key); else if (ITEM_AIM[key]) giveItem(me2, key, me2); else { order(me2, { t: 'item', key: key }); A('ok'); } } else useCtl(key); renderActs(); return; }
