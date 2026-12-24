@@ -10824,6 +10824,12 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 .prol-pic canvas {display:block;width:100%;height:auto;image-rendering:pixelated}
 .prol-pic .prol-town {position:relative;width:100%;aspect-ratio:760/480;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .prol-pic .prol-town svg {position:absolute;inset:0;width:100%;height:100%}
+/* 싸움이 남긴 것: 가로로 긴 그림을 천천히 훑는다 (움직임 줄이기: 훑지 않고 자리만 바꾼다) */
+.prol-pic .prol-aft {position:relative;width:100%;aspect-ratio:760/400;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.prol-pic .prol-aft canvas {position:absolute;left:0;top:0;width:200%;height:100%;image-rendering:auto;transform:translateX(-25%);transition:transform 3.2s ease-in-out}
+.prol-pic .prol-aft[data-at="l"] canvas {transform:translateX(0)}
+.prol-pic .prol-aft[data-at="r"] canvas {transform:translateX(-50%)}
+.prol-pic .prol-aft.calm canvas {transition:none}
 .prol-card {position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 26px;text-align:center;pointer-events:none}
 .prol-card[hidden] {display:none}
 .prol.pic .prol-card {top:63%}
