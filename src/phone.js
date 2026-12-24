@@ -44,8 +44,15 @@ function sync() {
     if (next) next.focus({preventScroll:true});
   });
 }
-function guide(failed) {
-  if (doc.querySelector('.ov.phone-help:not(.ghost)')) return;
+// then: 첫걸음 안내(firstrun.js)가 넘긴다. 안내 창을 닫으면 한 번 부른다.
+function after(o, then) {
+  if (!then) return;
+  var close0 = o.onclose;
+  o.onclose = function () { if (close0) close0(); then(); };
+}
+function guide(failed, then) {
+  var open = doc.querySelector('.ov.phone-help:not(.ghost)');
+  if (open) { after(open, then); return; }
   var ios = apple, menu = /SamsungBrowser/i.test(ua) ? '☰' : '⋮';
   var steps = ios ? [
     'Safari에서 게임을 열고 '+icon('share')+' <b>공유</b>를 눌러요.',
@@ -71,6 +78,7 @@ function guide(failed) {
   o.foot = function () { return '<button type="button" class="btn gold" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
   o.draw();
   o.querySelector('input').value = DS.WEB_URL;
+  after(o, then);
 }
 function copy(b) {
   function manual() {
@@ -84,36 +92,47 @@ function copy(b) {
     }, manual);
   } catch (e) { manual(); }
 }
-function install() {
-  if (pending || installed) return;
-  if (!promptEvent) { guide(false); return; }
+function install(then) {
+  if (pending || installed) { if (then) then(); return; }
+  if (!promptEvent) { guide(false, then); return; }
   var ev = promptEvent;
   promptEvent = null; pending = true;
-  function done(choice) {
+  function done(choice, help) {
     pending = false;
     // 설치 완료는 appinstalled에서만 판단한다. 취소해도 게임은 그대로 둔다.
     sync();
     if (choice && choice.outcome === 'accepted' && !installed) DS.ui.toast('설치가 끝나면 홈 화면에서 열어 주세요.');
+    if (help) guide(false, then); else if (then) then();
   }
-  function fail() { done(); if (!installed) guide(false); }
+  function fail() { done(null, !installed); }
   try {
     var asked = ev.prompt();
     sync();
-    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(done, fail);
+    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(function (choice) { done(choice); }, fail);
   } catch (e) { fail(); }
 }
-function toggleSize() {
+function toggleSize(then) {
   var full = current();
   function failed() {
+    if (then) { then(false); return; }
     if (full || installed) DS.ui.toast(full ? '기기의 뒤로 가기나 Esc로 해제하세요.' : '이 기기에서 전체화면을 켤 수 없어요.');
     else guide(true);
   }
   try {
     var p = full ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) :
       root.requestFullscreen ? root.requestFullscreen({navigationUI:'hide'}) : root.webkitRequestFullscreen();
-    if (p && p.then) p.then(sync, failed);
+    if (p && p.then) p.then(function () { sync(); if (then) then(true); }, failed);
+    else if (then) then(true);
   } catch (e) { failed(); }
 }
+// 첫걸음 안내(firstrun.js)가 같은 길을 쓴다. full 과 home 은 누른 순간에 불러야 한다.
+//   can: 지금 여기서 되는 것 · full(then): 전체화면을 켠다, then(되었나) · home(then): 설치 창이나 기기별 안내를 띄운다, 닫히면 then()
+DS.phone = {
+  can: function () { return { full: !launchedFull && !current() && !!canExpand(), home: !installed && !pending, isFull: launchedFull || !!current(), isApp: installed }; },
+  full: function (then) { if (current()) { if (then) then(true); return; } toggleSize(then || function () {}); },
+  home: function (then) { install(then); },
+  icon: icon
+};
 window.addEventListener('beforeinstallprompt', function (e) {
   if (installed || !e.prompt) return;
   e.preventDefault(); promptEvent = e;

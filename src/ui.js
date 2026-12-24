@@ -4786,7 +4786,14 @@ function askNew(yes) {
   var yb = $('#ngYes', q); if (yb) yb.addEventListener('click', function () { q.close(); yes(); });
   try { var nb0 = $('[data-close]', q); if (nb0) nb0.focus(); } catch (x) {}
 }
+// 첫걸음 안내 (firstrun.js): 처음 온 사람에게는 전체화면과 홈 화면 아이콘을 한 번 권한다. 서막을 큰 화면으로 볼 수 있게 이름 칸보다 앞이다
+//   안내가 뜨지 않거나 안에서 오류가 나면 예전 그대로 바로 넘어간다. 어떤 일이 있어도 새 판은 한 번만 열린다
 function newGame(hasSave, r) {
+  var went = false, next = function () { if (went) return; went = true; newGameGo(hasSave, r); };
+  try { if (DS.firstRun && DS.firstRun(hasSave, r, next)) return; } catch (x) { if (DS.DEBUG) try { console.warn('firstrun', x); } catch (y) {} }
+  next();
+}
+function newGameGo(hasSave, r) {
   var opened = false, form = function (name, asked) { if (opened) return; opened = true; newForm(hasSave, r, typeof name === 'string' && DS.allyOK && DS.allyOK(name) ? name : '', asked); };
   var play = false;
   try { play = !!(DS.prologue && DS.prologueWanted && DS.prologueWanted()); } catch (x) { if (DS.DEBUG) throw x; }
