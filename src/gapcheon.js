@@ -29,13 +29,20 @@ DS.gapStart=function(s,sc){
 // 명령을 눌렀다가 취소하거나 밀려나는 경우에는 건넌 길로 쓰지 않는다.
 DS.gapFoot=function(s,u,from){
   var r=s.gap;
-  if(!r || r.found || r.id!==4 || u.side!=='ally' || u.role!=='cmd' || u.dead)return;
+  if(!r || r.found || r.rescue || (r.id!==4 && r.id!==8) || u.side!=='ally' || u.role!=='cmd' || u.dead)return;
   var b=r.bands[0], p=r.walk[u.id];
   if(from===b.bottom+1 && u.y===b.bottom)p=r.walk[u.id]={deck:true};
   if(!p)return;
   // 물 안에서 밀려나도 기록은 남긴다. 입구와 출구는 모두 스스로 걸은 발만 센다.
   if(from<b.top || from>b.bottom+1 || u.y>b.bottom || u.y<b.top-1){delete r.walk[u.id];return;}
-  if(u.y===b.top-1){r.found=p.deck?'arch':'river';r.who=u.id;return;}
+  if(u.y===b.top-1){
+    // 다리 끝에서 줄을 당기거나 물속에서 그물을 자른다. 지시만 했거나 중간에 돌아서면 아직이다.
+    if(r.id===8){
+      r.rescue=p.deck?'tow':'cut';
+      r.dockAt=s.t;
+    }else r.found=p.deck?'arch':'river';
+    r.who=u.id;return;
+  }
   if(s.kindAt(u.x,u.y)!=='bridge')p.deck=false;
 };
 function open(s,u,j,fight){
@@ -80,20 +87,49 @@ DS.gapStep=function(s,u,o){
   }
   return j!=null && s.adj(u,j) && open(s,u,j,true);
 };
-function valid(x){
+function valid(x,dock){
   return x && typeof x==='object' && !Array.isArray(x) && typeof x.k==='string' && /^g\d{1,8}r\d{1,8}$/.test(x.k) &&
-    (x.way==='arch' || x.way==='river');
+    (dock ? (x.way==='tow' || x.way==='cut') : (x.way==='arch' || x.way==='river'));
 }
 DS.gapFix=function(s){
   var x=s.gapcheon;
   if(valid(x))s.gapcheon={k:x.k,way:x.way};else delete s.gapcheon;
+  x=s.redBoat;
+  if(valid(x,true))s.redBoat={k:x.k,way:x.way};else delete s.redBoat;
 };
 DS.gapWin=function(s,sv,out){
-  if(s.gap && s.gap.id===4 && s.gap.found && out.first && s.result==='win' && DS.egGen(sv)===1)
-    sv.gapcheon={k:DS.cycKey(sv),way:s.gap.found};
+  var r=s.gap;
+  if(!r || !out.first || s.result!=='win' || DS.egGen(sv)!==1)return;
+  if(r.id===4 && r.found)sv.gapcheon={k:DS.cycKey(sv),way:r.found};
+  if(r.id===8 && r.rescue)sv.redBoat={k:DS.cycKey(sv),way:r.rescue};
+};
+DS.dockRescue=function(s){
+  var x=s && s.redBoat;
+  return valid(x,true) && x.k===DS.cycKey(s) && DS.egGen(s)===1 ? x.way : '';
+};
+function landing(s,id,k,ls){
+  var how=DS.dockRescue(s);
+  if(!how || !Array.isArray(ls))return ls;
+  var tow=how==='tow';
+  if(id===8 && k==='outro'){
+    return ls.map(function(line){
+      if(!line || line.parcel!=='lastBoat')return line;
+      var saved=DS.say('volko',tow?'다리에서 줄 당겨 주신 분! 조금만 더요! 됐다, 빨간 배가 그물을 넘어왔어요.':
+        '여울에 들어가서 그물 끊어 주신 분, 손 괜찮아요? 덕분에 빨간 배가 빠져나왔어요!');
+      saved.parcel=tow?'towBoat':'cutBoat';return saved;
+    });
+  }
+  if(id===9 && k==='intro'){
+    var a=ls.slice();
+    a[0]=tow?'추동 나루에 내리자 옥분이 배를 끌어 준 손에 약을 발라 줬다. 물이 차오르자 돌지기가 한 걸음 물러났다.':
+      '추동 나루에 내리자 옥분이 젖은 옷자락에 걸린 그물코를 풀어 줬다. 물이 차오르자 돌지기가 한 걸음 물러났다.';
+    return a;
+  }
+  return ls;
 };
 // 난간에서 발견한 키 눈금 또는 물 아래 손자국. 대사의 갈래만 바꾸고 원래 표와 편지는 그대로 둔다.
 DS.gapLines=function(s,id,k,ls){
+  if(id===8 || id===9)return landing(s,id,k,ls);
   var x=s && s.gapcheon;
   if(!valid(x) || x.k!==DS.cycKey(s) || DS.egGen(s)!==1 || !Array.isArray(ls))return ls;
   var arch=x.way==='arch', a=ls.slice();
@@ -162,6 +198,33 @@ function sign(g,w){
   g.beginPath();g.moveTo(x+4,y+8);g.lineTo(x+8,y+4);g.lineTo(x+12,y+8);
   g.moveTo(x+8,y+4);g.lineTo(x+8,y+12);g.lineWidth=2;g.stroke();
 }
+// 물 위 작은 배는 배경 그림이다. 길과 적의 위험 칸, 부대의 위치와 판정에 손대지 않는다.
+function redBoat(g,s,r,calm){
+  var b=r.bands[0], rescue=r.rescue, cut=rescue==='cut', tow=rescue==='tow';
+  var f=!rescue?0:calm?1:Math.min(1,Math.max(0,(s.t-r.dockAt)/1.25));
+  var x=16*5.96+(cut?6:-5)*f,y=(b.bottom-1.35)*16-16*f;
+  g.save();
+  g.translate(x,y);g.lineWidth=.85;g.lineCap='round';
+  function line(a,b,c,d,color){
+    g.strokeStyle=color;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();
+  }
+  function box(a,b,c,d,color){g.fillStyle=color;g.fillRect(a,b,c,d);}
+  // 떠내려가지 않게 육지에서 잡은 줄. 그물은 뱃전에만 걸쳐 보인다.
+  if(tow)line(-7,-2,-17,-20,'#ffe28e');
+  box(-9,5,19,1,'#225276');box(-6,7,10,.7,'#c1efff');
+  box(-7,-4,12,5,'#612737');box(-6,-3,10,4,'#ffcb76');
+  box(-2,-10,1,8,'#52283b');box(-1,-10,6,3,'#d93634');box(-1,-10,5,.7,'#ffd897');
+  box(-10,-1,21,4,'#632636');box(-9,-1,19,2,'#fa553d');box(-7,2,15,2,'#ae322e');
+  box(-10,-2,21,1,'#ffe48b');
+  if(!tow && f<1){
+    g.globalAlpha=1-f;
+    for(var i=0;i<3;i++){
+      var k=i*4;
+      line(-9+k,-6,-4+k-7*f,4,'#f8f2d4');line(9-k,-6,4-k+7*f,4,'#f8f2d4');
+    }
+  }
+  g.restore();
+}
 function available(s,u){
   return s===G.sim && u && u.id===G.sel && !G.hold && !G.ending && !G.pause && !G.aim && !G.itemsOpen &&
     !G.beatArm && performance.now()>=(G.beatT||0) && !(DS.Joy && (DS.Joy.live || DS.Joy.steer)) &&
@@ -185,6 +248,7 @@ V.drawGround=function(g){
   var u=s.byId[G.sel], way=u && u.order, show=available(s,u);
   var view=this, marks=r.marks={unit:u && u.id,list:[]};
   g.save();
+  if(r.id===8)redBoat(g,s,r,this.calmN);
   r.bands.forEach(function(b){
     b.ways.forEach(function(w){
       if(w.bridge && r.id===4)rails(g,w);

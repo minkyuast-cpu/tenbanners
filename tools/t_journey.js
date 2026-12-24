@@ -30,8 +30,8 @@ module.exports = async function (page, shot, L) {
       return [8,20,25].map(n=>DS.storyResolve(DS.scn(n).outro).map(l=>l.t).join(' ')).join(' ');
     };
     const b=branch('b'),a=branch('a');
-    const qa=/물가에 등불/.test(a)&&/깃대에 마루/.test(a)&&/발판/.test(a)&&!/지게를 배 옆에/.test(a);
-    const qb=/지게를 배 옆에/.test(b)&&/마루가 자기 이름으로/.test(b)&&/창에 입김/.test(b)&&!/물가에 등불/.test(b);
+    const qa=/등불을 들고 선착장/.test(a)&&/깃대에 마루/.test(a)&&/발판/.test(a)&&!/지게를 뒤집어 배와 뭍/.test(a);
+    const qb=/지게를 뒤집어 배와 뭍/.test(b)&&/마루가 자기 이름으로/.test(b)&&/창에 입김/.test(b)&&!/등불을 들고 선착장/.test(b);
     window.resources=()=>JSON.stringify([s.chs,s.cleared,s.tickets,s.gold,s.bestTenths]);
     window.preRead=window.resources();
     return {fresh,clean,ignored,slower,faster,saved,lost,qa,qb};
