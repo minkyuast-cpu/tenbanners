@@ -175,7 +175,7 @@ module.exports = async (page, shot, L) => {
   A(!c.fz && c.L <= 70 && !/^x/.test(c.x), 'the successor does not inherit 8단 (L' + c.L + ', ' + c.x + ')');
   // 다음 세대: 잠든 가문이 깨어나고 다시 열린다
   c = await ev(() => {
-    var s = DS.G.save; for (var id = 21; id <= 30; id++) s.cleared[id] = 1; DS.egFix(s); var shut0 = DS.fzShutList(s).slice();
+    var s = DS.G.save; for (var id = 21; id <= 32; id++) s.cleared[id] = 1; DS.egFix(s); var shut0 = DS.fzShutList(s).slice();
     s.eg.gen = 2; var woke = DS.fzWakeTick(s); var cc = DS.closedCls(s);
     return { shut0: shut0.sort().join(), woke: woke.sort().join(), now: DS.fzShutList(s).length, open: shut0.every(function (k) { return cc.indexOf(k) >= 0; }), q: (s.fzWake || []).length };
   });

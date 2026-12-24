@@ -70,7 +70,7 @@ module.exports = async (page, shot, L) => {
   // ② 다음 세대의 장 안에서 끊긴다 (사본)
   c = await ev(() => {
     var s = DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))), h = s.chars[s.hero];
-    for (var id = 13; id <= 30; id++) DS.applyClear(s, DS.scn(id));
+    for (var id = 13; id <= 32; id++) DS.applyClear(s, DS.scn(id));
     var lg1 = s.lg ? JSON.stringify(s.lg.s1 || null) : '';
     var st = DS.egStart(s); if (!st) return { err: 'egStart ' + (DS.egCanStart(s) || {}).why };
     DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' });
@@ -82,15 +82,15 @@ module.exports = async (page, shot, L) => {
     h.down = true; DS.linSettle(s, '시험'); var evs = DS.linAutoAll(s), lp = evs.filter(function (e) { return e.t === 'lapse'; })[0];
     o.lapse = !!lp; o.lost = lp ? lp.scn : -1; o.gen1 = s.eg.gen; o.on1 = s.eg.on; o.c1 = Object.keys(s.eg.c).length; o.egOn = DS.egOn(s); o.next = DS.nextScn(s) && DS.nextScn(s).id; o.nextGen = !!(DS.nextScn(s) && DS.nextScn(s).gen);
     o.can = DS.egCanStart(s).ok; o.hist = JSON.stringify(s.runs.hist[s.runs.hist.length - 1]);
-    var lgo = null; for (id = 1; id <= 30; id++) { var out = DS.applyClear(s, DS.scn(id)); if (id === 30) lgo = out.lg || null; }
+    var lgo = null; for (id = 1; id <= 32; id++) { var out = DS.applyClear(s, DS.scn(id)); if (id === 32) lgo = out.lg || null; }
     o.can2 = DS.egCanStart(s).ok; o.lgAgain = !!lgo; o.lgSame = (s.lg ? JSON.stringify(s.lg.s1 || null) : '') === lg1;
     var st2 = DS.egStart(s); o.gen2 = st2 ? st2.g : 0;
     return o;
   });
   A(!c.err, c.err || 'gen-2 chapter set up');
-  A(c.act0 && c.gen0 === 2 && c.done0 === 9 && c.lapse && c.lost === 30, 'lapse in the gen-2 chapter at 9/30 (base cleared ' + c.lost + ' lost)');
+  A(c.act0 && c.gen0 === 2 && c.done0 === 9 && c.lapse && c.lost === 32, 'lapse in the gen-2 chapter at 9/32 (base cleared ' + c.lost + ' lost)');
   A(c.gen1 === 2 && !c.on1 && c.c1 === 0 && !c.egOn && c.next === 1 && !c.nextGen && !c.can, 'the chapter closes, generation stays 2, the base story restarts at 1, no chapter can open yet ' + c.hist);
-  A(c.can2 && !c.lgAgain && c.lgSame && c.gen2 === 3, 'clearing 30 again re-opens the next chapter (gen ' + c.gen2 + '), the first ending is not settled twice');
+  A(c.can2 && !c.lgAgain && c.lgSame && c.gen2 === 3, 'clearing 32 again re-opens the next chapter (gen ' + c.gen2 + '), the first ending is not settled twice');
   // ③ 화면: 전멸처럼 — 가주가 모두 떠나고(다른 병과 막사 한 사람은 남는다) 맹주가 쓰러진다. 돌마루 고원에서
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.enterZone('stone'); });
   await L.sleep(1200); await L.closeAll(page);

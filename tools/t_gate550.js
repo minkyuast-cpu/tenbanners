@@ -26,7 +26,7 @@ module.exports = async function (page, shot, L) {
     }
     return {n:scs.length,tests:tests.length,invalid,same:old===get()};
   });
-  A(all.n===30 && all.tests>75 && !all.invalid.length && all.same,'서른 판의 보스 기술 '+all.tests+'개, 열기와 닫기, 저장 불변 '+JSON.stringify(all.invalid));
+  A(all.n===32 && all.tests>75 && !all.invalid.length && all.same,'서른두 판의 보스 기술 '+all.tests+'개, 열기와 닫기, 저장 불변 '+JSON.stringify(all.invalid));
   const open = id => page.evaluate(n=>{DS.ui.closeAll();DS.openGate(DS.scn(n));},id);
   const gate = '.ov:not(.ghost) .gate';
   const tap = i => page.click(gate+' [data-gbm="'+i+'"]');
@@ -43,7 +43,7 @@ module.exports = async function (page, shot, L) {
   await tap(4); p=await read();
   A(p.active===1 && p.hits===72 && p.foe===8 && p.txt.includes('격노') && p.fits,'격노 뒤 얼음 시대 '+JSON.stringify(p));
   await tap(4); A((await read()).hidden, '같은 기술을 다시 누르면 닫힌다');
-  await open(30); await tap(0); p=await read();
+  await open(32); await tap(0); p=await read();
   A(p.active===1 && p.hits===13 && p.fits,'긴 십자와 두 번째 몸');
   await shot('last');
   await open(2); await tap(0); p=await read();

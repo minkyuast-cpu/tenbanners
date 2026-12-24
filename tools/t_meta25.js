@@ -2,7 +2,7 @@
 //   H=844 OUT=qa_out/meta25 node tools/shot.js tools/t_meta25.js
 // ① 훈수: 3번을 진짜로 싸운다 — 시작할 때 단톡방 말풍선, 전투 화면의 작은 줄(지금 어떤가), 결과 창의 한 줄과 보상 (처음 한 번만) · 4번은 일부러 놓친다
 //    고르기는 (씨앗 · 번호 · 들어간 수 · 대) 로 정해지고, 다시 들어가거나 대가 바뀌면 바뀐다 · 보스가 없는 17번에는 「막타」가 없다 · 갱도에는 훈수가 없다
-// ② 판의 선택지: 3번 맺음 끝에 두 단추 → 고른 뒤의 줄 · 보상 → 결과 창. 13 · 24번은 두 갈래를 모두 골라 보고, 뒷글(30번 맺음 · 막간 「문 앞의 불」 · 엔딩)을 두 갈래 모두 진짜 화면에서 넘긴다
+// ② 판의 선택지: 3번 맺음 끝에 두 단추 → 고른 뒤의 줄 · 보상 → 결과 창. 13 · 24번은 두 갈래를 모두 골라 보고, 뒷글(32번 맺음 · 막간 「문 앞의 불」 · 엔딩)을 두 갈래 모두 진짜 화면에서 넘긴다
 // ③ 유품: 맹주가 숨을 거두면 들던 무기가 유품이 된다 — 이별 연출의 「유품: …」, 가방 줄의 표, 자세히 창(누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤), 판매가 막힘,
 //    같은 가문이 들면 공격 +3%(다른 가문은 덤 없음), 대를 넘기면 +6%, 저장을 다시 읽어도 남는다
 'use strict';
@@ -102,10 +102,10 @@ module.exports = async function (page, shot, L) {
     const want = { '13a': g1.t === g0.t + 1, '13b': g1.g === g0.g + 3000, '24a': g1.n === g0.n + 1, '24b': g1.t === g0.t + 1 }[n + k];
     A(want && /받았다: /.test(st[st.length - 1].t) && g1.done === n, 'choice ' + n + k + ' aftermath (' + st.map(l => (l.w ? l.w + ': ' : '') + l.t).join(' / ') + ')');
   }
-  // 뒷글을 두 갈래 모두 진짜 화면에서: 30번 맺음(마루) · 막간 「문 앞의 불」 · 엔딩
+  // 뒷글을 두 갈래 모두 진짜 화면에서: 32번 맺음(마루) · 막간 「문 앞의 불」 · 엔딩
   for (const k of ['a', 'b']) {
     await ev((k) => { var s = DS.G.save; s.chs = { k: DS.cycKey(s), 3: k, 13: k, 24: k }; }, k);
-    const plays = [['o30_' + k, () => { var sc = DS.scn(30); DS.ui.closeAll(); DS.ui.story(sc.outro, null, sc.name); }, /마루|흥얼/],
+    const plays = [['o30_' + k, () => { var sc = DS.scn(32); DS.ui.closeAll(); DS.ui.story(sc.outro, null, sc.name); }, /마루|흥얼/],
       ['c16_' + k, () => { var c = DS.LORE.campAll.filter(function (x) { return x.id === 'c16'; })[0]; DS.ui.closeAll(); DS.ui.story(DS.storyFit(c.lines, DS.G.save), null, c.title); }, /바르간|막내|당번/],
       ['end_' + k, () => { DS.ui.closeAll(); DS.ui.story(DS.LORE.ending, null, '엔딩'); }, /표지판|빈손|막내 올림|열두 장/]];
     const got = {};
@@ -115,9 +115,9 @@ module.exports = async function (page, shot, L) {
     }
     const T = x => got[x].map(l => (l.w ? l.w + ': ' : '') + l.t);
     if (k === 'a') A(T('o30_a').some(t => /「나루\. 마루\. 돌쇠/.test(t)) && T('c16_a').some(t => /지키랬지/.test(t)) && T('c16_a').some(t => /^막내 대공/.test(t)) && T('end_a').some(t => /표지판/.test(t)) && T('end_a').some(t => /막내 올림/.test(t)),
-      'branch a downstream in the real UI: 30 reads 마루, 바르간 the guide and the 막내 at the gate fire, the ending sign and letter');
+      'branch a downstream in the real UI: 32 reads 마루, 바르간 the guide and the 막내 at the gate fire, the ending sign and letter');
     else A(T('o30_b').some(t => /「나루\. 돌쇠\./.test(t)) && T('o30_b').some(t => /흥얼거렸다/.test(t)) && T('c16_b').some(t => /짐은 다 내렸다/.test(t)) && T('c16_b').some(t => /당번 대공/.test(t)) && T('end_b').some(t => /빈손으로/.test(t)) && T('end_b').some(t => /열두 장/.test(t)),
-      'branch b downstream in the real UI: 30 skips 마루 and the king hums it from the grave, 바르간 the porter and the duty lord at the gate fire, the ending lines');
+      'branch b downstream in the real UI: 32 skips 마루 and the king hums it from the grave, 바르간 the porter and the duty lord at the gate fire, the ending lines');
   }
   await L.closeAll(page);
 
@@ -125,8 +125,8 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => {
     var s = DS.G.save, keepR = s.runs, keepE = JSON.parse(JSON.stringify(s.eg || {})), keepC = JSON.parse(JSON.stringify(s.cleared)), keepS = s.chs, r = {};
     s.chs = { k: DS.cycKey(s), 3: 'a', 13: 'a', 24: 'a' }; r.before = DS.chPick(s, 13);
-    s.runs = { n: ((keepR && keepR.n) || 0) + 1, best: 30, hist: [] }; r.lapse = DS.chPick(s, 13); r.lapseDue = DS.chDue(s, DS.scn(13), { first: true });
-    for (var i = 1; i <= 30; i++) s.cleared[i] = 1; s.eg.gen = 2; s.eg.on = 1; s.eg.c = {}; delete s.eg.pass;
+    s.runs = { n: ((keepR && keepR.n) || 0) + 1, best: 32, hist: [] }; r.lapse = DS.chPick(s, 13); r.lapseDue = DS.chDue(s, DS.scn(13), { first: true });
+    for (var i = 1; i <= 32; i++) s.cleared[i] = 1; s.eg.gen = 2; s.eg.on = 1; s.eg.c = {}; delete s.eg.pass;
     var e3 = DS.egScn(3, 2, s); r.eg = DS.chPick(s, 3); r.egDue = DS.chDue(s, e3, { first: false }); r.key = DS.cycKey(s);
     DS.ui.closeAll(); DS.chOpen(3, e3, function () {}); var o = document.querySelector('.ov.chov'); r.q = o ? o.querySelector('.line').textContent : '';
     window.__egRestore = function () { DS.ui.closeAll(); s.runs = keepR; s.eg = keepE; s.cleared = keepC; if (keepS) s.chs = keepS; else delete s.chs; };

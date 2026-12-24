@@ -1,6 +1,6 @@
 // 5.40.0 「보물 지기」: 긴 던전(시나리오 3~29의 보스 판)의 가운데 방 구석에 궤짝 흉내쟁이 하나가 숨어 있다.
 //   잡지 않아도 이긴다 (목표는 보스). 자고 있어서 다가가도 깨지 않고 자동 사냥도 건드리지 않는다. 직접 때려야 깨어난다.
-//   잡으면 보통 적의 여섯 배쯤 골드를 준다. 갱도 · 30번 · 방어전 · 처음 두 판에는 없다.
+//   잡으면 보통 적의 여섯 배쯤 골드를 준다. 갱도 · 32번 · 방어전 · 처음 두 판에는 없다.
 const L = require('./lib.js');
 module.exports = async (page, shot) => {
   const ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
@@ -10,7 +10,7 @@ module.exports = async (page, shot) => {
   let c = await ev(() => {
     const out = { have: [], none: [], bad: [], k: DS.SCN_LONG.chest };
     const BL = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1 };
-    for (let id = 1; id <= 30; id++) {
+    for (let id = 1; id <= 32; id++) {
       const s = DS.scn(id), b = DS.buildScenario(s, 3, 'inf'), ms = b.units.filter(u => u.treasure);
       if (!ms.length) { out.none.push(id); continue; }
       const m = ms[0], mob = b.units.find(u => /^g0/.test(u.grp || '')), ch = b.map[m.y][m.x];
@@ -22,7 +22,7 @@ module.exports = async (page, shot) => {
     const keep = DS.SCN_LONG.chest; DS.SCN_LONG.chest = null; const off = DS.buildScenario(DS.scn(9), 3, 'inf').units.filter(u => u.treasure).length; DS.SCN_LONG.chest = keep;
     return Object.assign(out, { pit, off });
   });
-  A(c.have.length >= 24 && c.have[0] === 3 && c.have.indexOf(29) >= 0 && c.none.indexOf(1) >= 0 && c.none.indexOf(2) >= 0 && c.none.indexOf(30) >= 0, 'a treasure mimic hides in ' + c.have.length + ' long boss scenarios (3 to 29); none in ' + c.none.join(', '));
+  A(c.have.length >= 24 && c.have[0] === 3 && c.have.indexOf(29) >= 0 && c.none.indexOf(1) >= 0 && c.none.indexOf(2) >= 0 && c.none.indexOf(32) >= 0, 'a treasure mimic hides in ' + c.have.length + ' long boss scenarios (3 to 31); none in ' + c.none.join(', '));
   A(!c.bad.length, 'each one stands alone on open ground, off the middle path, in its own group, is not the objective and carries at least four times a guard\'s gold ' + JSON.stringify(c.bad));
   A(c.pit === 0 && c.off === 0, 'none in the pit, and none when the switch is off');
   // ② 실제 판: 보이고, 잡으면 골드가 들어오고, 잡지 않아도 목표는 보스다

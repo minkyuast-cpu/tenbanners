@@ -3,7 +3,7 @@
 const A=require('node:assert/strict'), D=require('./load')(), ids=D.CHOICE_IDS;
 const copy=s=>D.Save.read(JSON.stringify(s));
 const base=D.newSave('가람','inf');
-for(let i=1;i<=30;i++)base.cleared[i]=1;
+for(let i=1;i<=32;i++)base.cleared[i]=1;
 function start(s,rev){
   A.ok(D.egStart(s));
   D.egRunAuto(s,{keep:'none',hand:false,call:'none'});
@@ -50,7 +50,7 @@ for(const then of routes) {
       A.equal(end[2].night.step,2);letters.add(end.map(l=>l.t).join('/'));
       A.equal(pick(s),now);
       if(now==='bba'){
-        for(let j=1;j<=30;j++)s.eg.c[j]=1;
+        for(let j=1;j<=32;j++)s.eg.c[j]=1;
         s.eg.on=0;
         const third=start(s,false);
         A.equal(old(third),now);A.equal(pick(third),'---');
@@ -63,7 +63,7 @@ for(const then of routes) {
 A.equal(scenes.size,12);A.equal(letters.size,8);
 for(const id of ids){
   const s=start(copy(base),false);
-  for(let i=1;i<=30;i++)if(i!==id)s.eg.c[i]=1;
+  for(let i=1;i<=32;i++)if(i!==id)s.eg.c[i]=1;
   const sc=D.nextScn(s); A.equal(sc.id,id);
   const out=D.applyClear(s,sc);
   A.ok(out.eg.done);A.equal(s.eg.on,0);

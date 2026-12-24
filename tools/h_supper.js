@@ -13,7 +13,7 @@ for (const wi of ids) {
   A.equal(JSON.stringify(s),before);
   seen.add(p.k);
   s.firstMeal={g:p.g,k:p.k,c:p.c,wi:p.w};
-  for (let n=1;n<=30;n++)s.cleared[n]=1;
+  for (let n=1;n<=32;n++)s.cleared[n]=1;
   for (const reverse of [false,true]) {
     const t=D.Save.read(JSON.stringify(s));
     A.equal(D.egStart(t).g,2);
@@ -22,11 +22,11 @@ for (const wi of ids) {
     const label=D.mealMemory(t);
     A(label.startsWith(hero.n+'의 '));
     A.equal(D.springChapter(t,1),null);
-    for (let i=1;i<=30;i++) {
+    for (let i=1;i<=32;i++) {
       const x=D.nextScn(t), out=D.applyClear(t,x);
       D.journeyWin(t,x,{mode:'scn',result:'win',t:21},out);
       A.equal(out.eg.n,i);
-      if ([1,20,30].includes(i)) A(JSON.stringify(D.springChapter(t,i)).includes(label));
+      if ([1,20,32].includes(i)) A(JSON.stringify(D.springChapter(t,i)).includes(label));
     }
     const saved=D.Save.read(JSON.stringify(t));
     A.deepEqual(saved.firstMeal,s.firstMeal);
@@ -34,4 +34,4 @@ for (const wi of ids) {
   }
 }
 A.equal(seen.size,10);
-console.log('PASS 10 classes, 20 successions, 600 clears');
+console.log('PASS 10 classes, 20 successions, 640 clears');

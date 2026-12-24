@@ -60,7 +60,7 @@ function sheet(title, render, cls, after) {
     if (DS.SHOP_USE[street]) {
       var words = street === 'blades' ? '전민동' : DS.SHOP_NAME[street];
       var letters = words.split('').map(function (ch, i) {
-        var off = street === 'item' && i === 4 && !(G.save.cleared && G.save.cleared[30]);
+        var off = street === 'item' && i === 4 && !(G.save.cleared && G.save.cleared[DS.SCENARIOS.length]);
         return '<i' + (off ? ' class="unlit"' : '') + '>' + ch + '</i>';
       }).join('');
       $('.sh h3', o).insertAdjacentHTML('beforebegin', '<span class="street-board">' + letters + '</span>');
@@ -1439,6 +1439,7 @@ DS.openShop = function (kind, opt) {
   if (kind === 'item') return itemShop(!!(opt && opt.tw));
   if (kind === 'church') return church();
   if (kind === 'blades') return DS.openBlades ? DS.openBlades() : null;      // 근린공원 (blades.js)
+  if (kind === 'arena') return DS.arenaOpen ? DS.arenaOpen() : null;
   if (kind === 'hall') return DS.hallOpen ? DS.hallOpen() : null;      // 5.3.0 전설의 전당 (hall.js)
   if (kind === 'town') return DS.openTownWork();
 };
@@ -2361,8 +2362,11 @@ function charSheet(id, parent) {
     }
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
     var t = DS.tierOfL(ch.L), nHas = c.skills.filter(function (sk) { return t >= sk[1]; }).length;
-    html += foldBtn('csk', '기술 ' + nHas + (c.skills.length > nHas ? ' <i class="own">/ ' + c.skills.length + '</i>' : ''), pills(c.skills.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; })) || '없음');
+    var unique = bw && DS.secondInfo(bw.wi);
+    var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
+    html += foldBtn('csk', '기술 ' + nHas + (c.skills.length > nHas ? ' <i class="own">/ ' + c.skills.length + '</i>' : ''), pills(auto.concat(c.skills.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
+      if (unique) html += DS.secondCard(bw.wi, bw);
       c.skills.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
@@ -4050,7 +4054,7 @@ function lgRite(ev, cb, griefs, seen) {
       html = '<p class="eyebrow">가문이 끊겼다</p><h2>이을 사람이 없다</h2><p class="rn">' + esc(d.name) + '의 자리, ' + esc(d.role) + '</p>' +
         '<p class="ep">' + LT.fall.map(function (l) { return esc(lgFill(l, lpV())); }).join('<br>') + '</p>' +
         (lpCleared() ? '<div class="lpscn"><p><b>깬 시나리오 ' + lpCleared() + '개</b>가 사라진다. 1번부터 다시</p>' + U.lpStrip(lpCleared()) + '</div>' : '') +      // 2.3.2
-        '<ul class="lgafter"><li>스무 해가 흐른다. 모두 스무 살을 더 먹는다</li>' + (lpCleared() ? '<li class="lploss">깬 시나리오는 사라진다. 1번 시나리오부터 다시 걷는다</li>' + (DS.egActive && DS.egActive(s) ? '<li class="lploss">' + DS.egGen(s) + '대째의 장도 닫힌다. 30번을 다시 깨면 다음 장이 열린다</li>' : '') + '<li>다시 깨면 처음 깬 보상(골드, 장비, 모집권)을 또 받는다</li>' : '') + '<li>가문과 사람, 레벨, 장비, 가방, 깃대, 관은 남는다</li><li>금고의 절반을 잃는다' + (lost ? ' (' + U.fmtN(lost) + '골드)' : '') + '</li><li>빈 깃발은 다시 세워야 한다. 모집권 ' + DS.LAPSE.tickets + '장을 받는다</li>' +
+        '<ul class="lgafter"><li>스무 해가 흐른다. 모두 스무 살을 더 먹는다</li>' + (lpCleared() ? '<li class="lploss">깬 시나리오는 사라진다. 1번 시나리오부터 다시 걷는다</li>' + (DS.egActive && DS.egActive(s) ? '<li class="lploss">' + DS.egGen(s) + '대째의 장도 닫힌다. 32번을 다시 깨면 다음 장이 열린다</li>' : '') + '<li>다시 깨면 처음 깬 보상(골드, 장비, 모집권)을 또 받는다</li>' : '') + '<li>가문과 사람, 레벨, 장비, 가방, 깃대, 관은 남는다</li><li>금고의 절반을 잃는다' + (lost ? ' (' + U.fmtN(lost) + '골드)' : '') + '</li><li>빈 깃발은 다시 세워야 한다. 모집권 ' + DS.LAPSE.tickets + '장을 받는다</li>' +
         '<li>' + (yk ? esc(josa(yk.name, '이가')) + ' 자라 뒤를 잇는다' : '새 맹주가 옛 깃발을 든다. 이름과 가문 이름을 고른다') + '</li></ul>' +
         '<button class="btn gold wide" data-lgstep="lpass">스무 해를 보낸다</button><button class="btn wide" data-lgstep="mourn">← 추도로</button>';
     } else if (step === 'lname') {
@@ -4551,7 +4555,7 @@ function renderTitle() {
   if (!s && !r && !meta.seenVer) meta = DS.Save.setMeta({ seenVer: DS.VERSION });     // 처음 온 분께는 NEW 표시를 띄우지 않는다
   var fresh = meta.seenVer !== DS.VERSION, nv = !s && DS.Save.newerLocal ? DS.Save.newerLocal() : 0;      // 더 새 판의 저장: 읽지 않고, 덮어쓸 「새로 시작」도 내지 않는다
   // 제목 「전민 戰民」, 부제 「열 개의 깃발」. 맺음(30번)을 본 저장이면 한자가 「傳民」(전할 전)으로 바뀐다 — 싸우던 백성이 다음 대에 전하는 백성이 된다.
-  var passed = DS.passedEver ? DS.passedEver(s) : !!(s && s.cleared && s.cleared[30]);      // 2.3.2: 대가 끊겨 처음부터 다시 걸어도 한 번 본 맺음은 남는다
+  var passed = DS.passedEver ? DS.passedEver(s) : !!(s && s.cleared && s.cleared[DS.SCENARIOS.length]);      // 2.3.2: 대가 끊겨 처음부터 다시 걸어도 한 번 본 맺음은 남는다
   var w3 = !!s && !meta.w3 && (!!meta.w3p || !meta.seenVer || vnum3(meta.seenVer) < 3001000);
   if (w3 && !meta.w3p) meta = DS.Save.setMeta({ w3p: 1 });      // 첫 화면에서 공지를 먼저 읽어도(seenVer 가 올라가도) 맞이는 남는다      // 3.1.0: 3판을 처음 맞는 기기 (하던 판이 있을 때만) → 이어하기를 누르면 「3판 맞이」 한 번
   var w4 = !!s && !meta.w4 && (!!meta.w4p || !meta.seenVer || vnum3(meta.seenVer) < 4000000);      // 4.0.0: 4판을 처음 맞는 기기 → 「4판 맞이」 한 번 (welcome4.js). 3판 맞이가 남아 있어도 이것 하나만

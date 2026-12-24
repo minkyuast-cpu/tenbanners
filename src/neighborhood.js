@@ -48,7 +48,7 @@ DS.parkKeeper = function () {
 };
 var cache = {};
 DS.streetArt = function (k, se, empty) {
-  if (k !== 'item' && k !== 'forge' && k !== 'blades') return null;
+  if (k !== 'item' && k !== 'forge' && k !== 'blades' && k !== 'arena') return null;
   se = (se | 0) & 3;
   var key = k + se + (empty ? 'e' : '');
   if (cache[key]) return cache[key];
@@ -94,6 +94,52 @@ DS.streetArt = function (k, se, empty) {
       r(27,18,1,5,sun);r(25,20,5,1,sun);
     }
   }
+  // 전민동 중앙광장. 반원으로 이어진 벽돌 관람석, 가운데 겨루는 모래판과 양쪽 응원 깃발.
+  function plaza() {
+    var tile=snow?'#e5f7ff':'#ffcf91', brick='#a64a35', clay='#db7551', shade='#733848', sand='#e7a05e';
+    function oval(cx,cy,w,h,col) {
+      for(var y=-h;y<=h;y++){
+        var dx=Math.round(w*Math.sqrt(1-y*y/((h+.35)*(h+.35))));
+        r(cx-dx,cy+y,2*dx,1,col);
+      }
+    }
+    // 아케이드의 양쪽 끝에서 쳐다보는 두 응원석
+    [0,1].forEach(function(i){
+      var x=i?41:6, col=i?'#4288db':'#ef4b42', top=i?'#90e1ff':'#ff9c55';
+      box(x-1,5,3,19,'#e0ab55');box(x-1,3,3,3,gold);
+      for(var n=0;n<7;n++){
+        var len=8-Math.floor(n/2), left=i?x-len:x+1;
+        r(left,7+n,len,1,ink);r(left+1,7+n,len-2,1,n<2?top:col);
+      }
+      d(i?x-3:x+3,10,cream);
+    });
+    oval(24,32,24,11,ink);
+    // 탑과 아파트 사이로 열린 적벽돌 아치
+    for(var j=0;j<7;j++){
+      var x=3+6*j,y=8+Math.round(Math.pow(j-3,2)*.85);
+      box(x-1,y,8,17,brick);r(x,y+1,6,3,tile);r(x,y+4,6,1,shade);
+      r(x+1,y+6,4,9,ink);r(x+2,y+5,2,1,ink);
+      r(x+1,y+10,4,3,'#eda445');r(x,y+6,1,7,clay);d(x+2,y+8,cream);
+      r(x-1,y-1,8,2,ink);r(x,y,6,1,snow?'#ffffff':cream);
+    }
+    oval(24,29,24,11,ink);
+    for(var i=0;i<3;i++) {
+      oval(24,29+i,23-i*3,10-i,shade);
+      oval(24,28+i,23-i*3,10-i,tile);
+      oval(24,29+i,22-i*3,9-i,i%2?brick:clay);
+    }
+    // 관중과 골드 테두리. 가운데 통로는 항상 비워 둔다.
+    for(i=0;i<13;i++) {
+      var a=(i+1)*Math.PI/14, px=24+Math.round(Math.cos(a)*19), py=26-Math.round(Math.sin(a)*7)+(i%2);
+      if(i===6)continue;
+      r(px-1,py,3,3,ink);r(px,py+1,1,1,cream);r(px-1,py+2,3,1,i<6?'#5cc8fa':'#ff6654');
+    }
+    oval(24,32,15,7,ink);oval(24,32,14,6,'#ffe1a1');oval(24,32,12,5,sand);
+    oval(24,32,6,3,cream);oval(24,32,4,2,'#c9793e');
+    r(23,31,2,3,gold);r(22,32,4,1,sun);
+    for(i=0;i<3;i++){r(19-i*2,38+i*2,10+i*4,3,ink);r(20-i*2,38+i*2,8+i*4,2,i===1?stone:'#a2a0ae');r(20-i*2,38+i*2,8+i*4,1,cream);}
+    [5,42].forEach(function(x){bush(x,38,4,pine,leaf);flower(x,36,se===0?'#ff9ead':gold);});
+  }
   function mall(expo) {
     var trim=expo?'#217786':'#913d3d', light=expo?'#55d1bf':'#fe8a44', wall=expo?'#e8d2aa':'#c0754e';
     if(expo) {
@@ -130,7 +176,7 @@ DS.streetArt = function (k, se, empty) {
     bush(4,40,4,pine,leaf);bush(44,40,4,pine,leaf);flower(3,39,cream);flower(45,40,gold);
   }
   r(3,39,42,6,'#12132855');
-  if(k==='blades') park(); else mall(k==='item');
+  if(k==='arena') plaza(); else if(k==='blades') park(); else mall(k==='item');
   cache[key]=c;return c;
 };
 })();

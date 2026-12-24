@@ -92,16 +92,16 @@ module.exports = async function (page, shot, L) {
     if(JSON.stringify(saved.firstMeal)!==m || d.mealMemory(saved))bad.push('read');
     for(const pick of ['a','b']) {
       s.chs={k:d.cycKey(s),3:pick,13:pick,24:pick};
-      const story=[6,18,30].map(n=>win('',false,null,n).reply).join();
+      const story=[6,18,32].map(n=>win('',false,null,n).reply).join();
       if(!(pick==='a' ? /부엌 불.*마루.*발판/ : /휘파람.*흥얼.*당번표/).test(story))bad.push('choice'+pick);
     }
-    for(let i=1;i<=30;i++)s.cleared[i]=1;
+    for(let i=1;i<=32;i++)s.cleared[i]=1;
     Object.assign(s.eg,{on:1,gen:2,c:{}});s.news=[];s.cineQ=[];
     if(d.springChapter(s,1) || !d.mealOrder(s,sc,'').ask.includes('첫 주문'))bad.push('early');
     const old=JSON.parse(JSON.stringify(s)); delete old.firstMeal;
-    for(let i=1;i<=30;i++) {
+    for(let i=1;i<=32;i++) {
       s.eg.c[i]=old.eg.c[i]=1;
-      if([1,20,30].includes(i)) {
+      if([1,20,32].includes(i)) {
         const x=d.springChapter(s,i),y=d.springChapter(old,i);
         if(!JSON.stringify(x).includes('빛나의 잔치국수') || JSON.stringify(y).includes('잔치국수') || x.lines.length!==y.lines.length)bad.push('read'+i);
       }

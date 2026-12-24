@@ -115,7 +115,7 @@ function bake(map,s) {
 }
 V.drawAmbient=function(g,dt) {
   var r=ambient.apply(this,arguments), s=DS.G&&DS.G.scn;
-  if (!s||s.pit||s.gen||s.id<1||s.id>30||DS.G.view!==this||!this.sim||this.sim.mode!=='scn'||
+  if (!s||s.pit||s.gen||s.id<1||s.id>DS.SCENARIOS.length||DS.G.view!==this||!this.sim||this.sim.mode!=='scn'||
       !this.map||!this.map.rows||this.lite||this.lowFx||DS.fxLite()||DS.ART==='pixel') return r;
   // 고정된 한 장이어서 동작 줄이기에서도 흔들리지 않는다. 지도가 바뀌면 지난 그림은 놓아 준다.
   if (!this._arenaScene || this._arenaScene.rows!==this.map.rows)

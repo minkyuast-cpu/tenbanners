@@ -15,16 +15,16 @@ function RICH() {
   var id, h, hs, st;
   s.gold = 300000; s.opt.cine = 'off'; s.crest = 1;
   DS.houseOpenN(s, 9); DS.mercTidy(s); DS.pSync(s);
-  // 1대째: 혼인 · 아이 · 가주 하나가 달못에서 · 전설 · 서른 판 · 마지막 물결 열네 번 · 평화의 창에서 맹주가 천수
+  // 1대째: 혼인 · 아이 · 가주 하나가 달못에서 · 전설 · 서른두 판 · 마지막 물결 열네 번 · 평화의 창에서 맹주가 천수
   for (id = 1; id <= 12; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   wed(); age(6); legend('sword', '달못');
   hs = DS.charList(s).filter(function (c) { return c.id !== s.hero; }); tick(300); killBearer(hs[0], '달못');
-  for (id = 13; id <= 30; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
+  for (id = 13; id <= 32; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   h = s.chars[s.hero]; h.ls = DS.ageOf(s, h) + 6;
   tick(200); DS.standMark(s, 7); DS.standClose(s, { w: 14, r: 14, b: 5, p: 14, last: '' });      // 2.15.1: 평화의 길이는 이 시험의 이야기에 맞춰 적어 준다 (물결과 해의 셈은 t_stand 가 본다)
   st = DS.egStart(s); out.g2 = st && st.g;
   DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' });
-  // 2대째: 합일 · 가주 하나가 첨탑에서 · 맹주가 이을 사람 없이 쓰러져 스무 해 · 다시 서른 판 · 혼인과 아이 · 마지막 물결 아홉 번
+  // 2대째: 합일 · 가주 하나가 첨탑에서 · 맹주가 이을 사람 없이 쓰러져 스무 해 · 다시 서른두 판 · 혼인과 아이 · 마지막 물결 아홉 번
   refill(); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 70; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s);
   for (id = 1; id <= 9; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); }
   var cands = DS.fuseCands(s).filter(function (x) { return x.ch.id !== s.hero; }); tick(100);
@@ -36,7 +36,7 @@ function RICH() {
   DS.linTidy(s); DS.mercTidy(s); DS.pSync(s);
   var P = s.lin.P; for (var k in P) if (P[k].st === 'young') P[k].st = 'gone';
   tick(300); h.down = true; DS.linSettle(s, '잿빛 변경'); out.lapse = DS.linAutoAll(s).some(function (e) { return e.t === 'lapse'; }); DS.mercTidy(s); DS.pSync(s);
-  for (id = 1; id <= 30; id++) { tick(300, id % 4 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
+  for (id = 1; id <= 32; id++) { tick(300, id % 4 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   wed(); age(3);
   tick(200); DS.standMark(s, 9); DS.standClose(s, { w: 9, r: 9, b: 3, p: 9, last: '' });
   st = DS.egStart(s); out.g3 = st && st.g;
@@ -140,7 +140,7 @@ module.exports = async function (page, shot, L, X) {
   await ev(() => { DS.G.pause = false; DS.ui.closeAll(); });
 
   // ── ③ 대의 끝: 「다음 세대의 장」 ──
-  await L.edit(page, function () { for (var id = 6; id <= 30; id++) DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); s.opt.cine = 'full'; if (s.lg) { s.lg.pend = []; s.lg.owe = 0; } s.cineQ = []; s.news = []; });
+  await L.edit(page, function () { for (var id = 6; id <= 32; id++) DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); s.opt.cine = 'full'; if (s.lg) { s.lg.pend = []; s.lg.owe = 0; } s.cineQ = []; s.news = []; });
   await L.closeAll(page);
   c = await ev(() => ({ can: DS.egCanStart(DS.G.save), on: DS.egOn(DS.G.save), act: DS.egActive(DS.G.save) }));
   A(c.can.ok && c.on && !c.act, 'the third generation is finished, the next chapter can open');

@@ -193,7 +193,7 @@ DS.lgAutoPick = function (s) { var n = 0; while (LG(s).owe > 0 && n < 20) { var 
 // 재물 바치기: 한 번에 step 골드 → step/per 점. 대마다 cap 점까지 (다음 결산에 「가문에 바친 재물」로 실린다)
 DS.lgDonateLeft = function (s) { var L = LG(s), g = DS.lgGen(s); if (L.don.g !== g) { L.don.g = g; L.don.used = 0; } return Math.max(0, DS.LG.don.cap - (L.don.used || 0)); };
 DS.lgCanDonate = function (s) {
-  if (!(DS.egOn && DS.egOn(s))) return { ok: false, why: '30번 맺음을 본 뒤에 바칠 수 있다' };
+  if (!(DS.egOn && DS.egOn(s))) return { ok: false, why: '32번 맺음을 본 뒤에 바칠 수 있다' };
   if (DS.lgDonateLeft(s) <= 0) return { ok: false, why: '이번 대에는 더 바칠 수 없다' };
   if ((s.gold || 0) < DS.LG.don.step) return { ok: false, why: '골드가 모자란다' };
   return { ok: true, why: '' };
@@ -221,12 +221,12 @@ var fx0 = DS.fixSave;
 if (fx0) DS.fixSave = function (s) { var r = fx0(s); if (r) { DS.lgFix(r); cur = r; } return r; };
 var nw0 = DS.newSave;
 if (nw0) DS.newSave = function (a, b) { var s = nw0(a, b); if (GH0 && DS.GRAND_HOUSES) { DS.GRAND_HOUSES.length = 0; GH0.forEach(function (x) { DS.GRAND_HOUSES.push(x); }); } cur = s; return s; };      // lg 는 만들지 않는다 (fixSave 가 기본값을 옮겨 담을 때 옛 저장의 「처음」을 가리지 않게) — LG() 가 처음 부를 때 채운다
-// 결산 시점: 메인 30번을 처음 깬 때(1대) · 다음 세대의 장을 마친 때
+// 결산 시점: 메인 32번을 처음 깬 때(1대) · 다음 세대의 장을 마친 때
 var ac0 = DS.applyClear;
 if (ac0) DS.applyClear = function (save, s) {
   var first = s && !s.gen && !s.pit && !(save.cleared && save.cleared[s.id]);
   var out = ac0(save, s);
-  var main = first && !DS.SCENARIOS.some(function (c) { return !save.cleared[c.id]; });      // 2.14.0: 30번을 처음 깬 때가 아니라 서른 판을 모두 끝낸 때 (순서가 풀렸다)
+  var main = first && !save.openedAt30 && !DS.SCENARIOS.some(function (c) { return !save.cleared[c.id]; });      // 2.14.0: 32번을 처음 깬 때가 아니라 서른 판을 모두 끝낸 때 (순서가 풀렸다)
   try {
     var L = LG(save);
     if (L.att && s && L.att.id === s.id) delete L.att;
@@ -235,7 +235,7 @@ if (ac0) DS.applyClear = function (save, s) {
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 };
-// 등급만큼 장의 적이 조금 세진다 · 30번에는 왕의 비틀기
+// 등급만큼 장의 적이 조금 세진다 · 32번에는 왕의 비틀기
 DS.lgTwists = function (g) { return DS.LG_TWIST.filter(function (t) { return g >= t.g; }); };
 DS.lgKingHp = function (g) { return g >= 4 ? Math.min(0.3, 0.08 + 0.04 * (g - 4)) : 0; };      // 4대 +8%, 대마다 +4%, 많아야 +30%
 DS.lgFoe = function (s) { return Math.min(DS.LG.foeMax, DS.LG.foe * DS.lgRankOf(s)); };
@@ -243,7 +243,7 @@ var esc0 = DS.egScn;
 if (esc0) DS.egScn = function (n, g, save) {
   var sc = esc0(n, g, save); if (!sc) return sc;
   var sv = S(save), f = sv ? DS.lgFoe(sv) : 0;
-  if (f > 0 && n !== DS.SCENARIOS.length && DS.EG) {      // 30번은 등급 대신 왕의 비틀기가 세기를 맡는다
+  if (f > 0 && n !== DS.SCENARIOS.length && DS.EG) {      // 32번은 등급 대신 왕의 비틀기가 세기를 맡는다
     var C = DS.EG, gm = Math.min(C.cap, 1 + C.step * (g - 1)), gm2 = Math.min(C.cap, gm * (1 + f));
     if (gm2 > gm) { sc.diff = sc.diff * gm2 / gm; sc.lgFoe = gm2 / gm - 1; }
   }

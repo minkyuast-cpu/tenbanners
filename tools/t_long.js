@@ -4,9 +4,9 @@ module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
   await L.newGame(page, { cls: 'inf', name: '김길다' }); await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; DS.G.quiet = true; s.opt.cine = 'off'; });
-  // ① 스물아홉 판: 13 × 36, 초소 무리, 길, 출발 자리
+  // ① 서른한 판: 13 × 36, 초소 무리, 길, 출발 자리
   let c = await ev(() => { const BL = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1 }, bad = [], rows = []; let ens = 0;
-    for (let id = 1; id <= 29; id++) { const s = DS.scn(id), b = DS.buildScenario(s, 3, 'inf'), m = b.map, W = m[0].length, H = m.length, boss = b.units.filter(u => u.obj || u.role === 'boss')[0];
+    for (let id = 1; id <= 31; id++) { const s = DS.scn(id), b = DS.buildScenario(s, 3, 'inf'), m = b.map, W = m[0].length, H = m.length, boss = b.units.filter(u => u.obj || u.role === 'boss')[0];
       const grp = {}; b.units.forEach(u => { grp[u.grp] = (grp[u.grp] || 0) + 1; }); const posts = Object.keys(grp).filter(k => /^g\d/.test(k)).length; ens += b.units.length;
       const st = b.start[0], seen = new Set([st.join()]), q = [st]; let ok = !boss;
       while (q.length && !ok) { const p = q.shift(); if (Math.abs(p[0] - boss.x) + Math.abs(p[1] - boss.y) <= 1) { ok = true; break; } [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => { const nx = p[0] + d[0], ny = p[1] + d[1], k = nx + ',' + ny; if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen.has(k) || BL[m[ny][nx]]) return; seen.add(k); q.push([nx, ny]); }); }
@@ -20,9 +20,9 @@ module.exports = async function (page, shot, L) {
       const py = (b.posts || []).map(p => p[1]); if (boss && py.some((y, i) => i && py[i - 1] - y < 3)) bad.push(id + ' posts too close ' + py.join());
       rows.push(id + ':' + py.join('/')); }
     return { bad, ens, sample: rows.slice(0, 6).join(' '), cfg: DS.SCN_LONG }; });
-  A(!c.bad.length && c.cfg.h === 36 && c.cfg.posts === 5, 'scenarios 1 to 29 are 13 by 36 with five guard groups (three in the first two), a way to the boss and a clear start (' + c.sample + ') ' + c.bad.slice(0, 4).join('; '));
+  A(!c.bad.length && c.cfg.h === 36 && c.cfg.posts === 5, 'scenarios 1 to 31 are 13 by 36 with five guard groups (three in the first two), a way to the boss and a clear start (' + c.sample + ') ' + c.bad.slice(0, 4).join('; '));
   // ② 예전 그대로인 곳: 갱도의 굴과 마지막 싸움은 20칸. 길이를 20 으로 돌리면 예전 초소 줄 (봇 비교용)
-  c = await ev(() => { const p = DS.buildScenario(DS.pit(7), 3, 'inf'), f = DS.buildScenario(DS.scn(30), 3, 'inf'), h0 = DS.SCN_LONG.h; DS.SCN_LONG.h = 20; const o = DS.buildScenario(DS.scn(5), 3, 'inf'); DS.SCN_LONG.h = h0;
+  c = await ev(() => { const p = DS.buildScenario(DS.pit(7), 3, 'inf'), f = DS.buildScenario(DS.scn(32), 3, 'inf'), h0 = DS.SCN_LONG.h; DS.SCN_LONG.h = 20; const o = DS.buildScenario(DS.scn(5), 3, 'inf'); DS.SCN_LONG.h = h0;
     return { pit: p.map.length, pitH: p.h, fin: f.map.length, finY: Math.max.apply(null, f.units.map(u => u.y)), old: o.map.length, oldPosts: o.posts.map(q => q[1]).join(), oldStart: o.start[0].join(), oldN: o.units.length, now: DS.buildScenario(DS.scn(5), 3, 'inf').units.length }; });
   A(c.pit === 20 && c.pitH === 20 && c.fin === 20 && c.finY < 20, 'the pit caves and the last battle keep their 20 rows');
   A(c.old === 20 && c.oldPosts === '13,9,7' && c.oldStart === '6,17' && c.now > c.oldN, 'set back to 20 the old layout returns (three groups at rows 13, 9, 7); the long map has more foes (' + c.oldN + ' → ' + c.now + ')');

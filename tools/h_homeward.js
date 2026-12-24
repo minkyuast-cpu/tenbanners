@@ -4,7 +4,7 @@ const assert = require('node:assert/strict'), D = require('./load')();
 const old='sword.A~hex', blade='sword.B+5', coat='heavy.B+4';
 function setup(reverse=false) {
   const s=D.newSave('가람','inf'),h=s.chars[s.hero];
-  for (let i=1;i<=30;i++) s.cleared[i]=1;
+  for (let i=1;i<=32;i++) s.cleared[i]=1;
   Object.assign(s.eg,{gen:2,on:1,c:{}}); s.r2={ask:2,g:0,c:{},hist:[]};
   assert(D.r2Pick(s,reverse));
   h.w=old; h.a=null; D.hlMake(s,h,{n:'가람'}); D.unequip(s,h,'w');
@@ -44,12 +44,12 @@ for (const reverse of [false,true]) for (const choice of [0,1]) {
   D.homeWin(s,D.applyClear(s,sc));
   assert.equal(s.eg.table,key);
   D.unequip(s,h,'a'); assert(!D.homeKits(s,sc));
-  for(let n=2;n<=30;n++) D.applyClear(s,D.nextScn(s));
+  for(let n=2;n<=32;n++) D.applyClear(s,D.nextScn(s));
   const t=D.Save.read(JSON.stringify(s));
   assert.equal(t.eg.table,key);
-  for (const n of [1,20,30]) {
+  for (const n of [1,20,32]) {
     const ch=D.springChapter(t,n), text=JSON.stringify(ch);
-    assert(text.includes(choice ? ['보자기','네 걸음','앉혀서'][[1,20,30].indexOf(n)] : ['빨간 끈','나란히','같이 먹어'][[1,20,30].indexOf(n)]));
+    assert(text.includes(choice ? ['보자기','네 걸음','앉혀서'][[1,20,32].indexOf(n)] : ['빨간 끈','나란히','같이 먹어'][[1,20,32].indexOf(n)]));
     const copy=D.Save.read(JSON.stringify(t)); copy.eg.table={}; D.egFix(copy);
     assert(!copy.eg.table); assert.equal(ch.lines.length,D.springChapter(copy,n).lines.length);
   }

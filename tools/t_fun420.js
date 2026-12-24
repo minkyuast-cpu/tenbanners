@@ -19,21 +19,21 @@ module.exports = async function (page, shot, L) {
     o.pit = DS.starPut(sv, 999, 3) === null && DS.starPut(sv, 1, 0) === null;
     // 보상: 문턱에 닿을 때 한 번만
     var s2 = { cleared: {}, gold: 0, tickets: 0 }, got = [];
-    for (var id = 1; id <= 30; id++) { var q = DS.starPut(s2, id, 3); q.got.forEach(function (g) { got.push(g.n); }); }
+    for (var id = 1; id <= 32; id++) { var q = DS.starPut(s2, id, 3); q.got.forEach(function (g) { got.push(g.n); }); }
     o.got = got.join(); o.gold = s2.gold; o.tk = s2.tickets; o.paid = s2.starPaid; o.total = DS.starsTotal(s2);
     var wantG = 0, wantT = 0; K.steps.forEach(function (g) { wantG += g.gold; wantT += g.tk; }); o.wantG = wantG; o.wantT = wantT;
-    var again = 0; for (id = 1; id <= 30; id++) again += DS.starPut(s2, id, 3).got.length; o.again = again; o.gold2 = s2.gold;
+    var again = 0; for (id = 1; id <= 32; id++) again += DS.starPut(s2, id, 3).got.length; o.again = again; o.gold2 = s2.gold;
     o.next = DS.starsNext(s2); o.steps = K.steps.map(function (g) { return g.n; }).join();
     // 옛 저장: 깬 판이 많으면 첫 결과 창에서 지난 문턱을 한꺼번에 받는다
     var s3 = { cleared: {}, gold: 0, tickets: 0 }; for (id = 1; id <= 25; id++) s3.cleared[id] = 1;
     o.old0 = DS.starsTotal(s3); var q3 = DS.starPut(s3, 1, 1); o.old = q3.got.map(function (g) { return g.n; }).join() + ' t' + q3.total + ' paid' + s3.starPaid;
     return o;
   });
-  A(c.max === 90 && c.steps === '10,20,30,45,60,75,90', 'thirty scenarios, ninety stars, seven reward steps (' + c.max + ' / ' + c.steps + ')');
+  A(c.max === 96 && c.steps === '10,20,30,45,60,75,90', '32 scenarios, 96 stars, seven reward steps (' + c.max + ' / ' + c.steps + ')');
   A(c.tot0 === 7 && c.of === '1,3,3,0,0' && c.pure, 'reading is clamped, counts cleared scenarios as one star, ignores unknown ids, and never writes (' + c.tot0 + ' / ' + c.of + ')');
   A(c.fixed === '{"1":1,"2":3,"3":3} 0', 'the fix cleans a broken save (' + c.fixed + ')');
   A(c.r1 === '1>2 t8 got0' && c.low === '2>2 t8' && c.pit, 'a better result is kept, a worse one does not lower it, pit and zero are refused (' + c.r1 + ' / ' + c.low + ')');
-  A(c.got === c.steps && c.gold === c.wantG && c.tk === c.wantT && c.paid === 7 && c.total === 90 && c.again === 0 && c.gold2 === c.gold && c.next === null, 'each step pays once, at the moment it is reached (' + c.got + ', gold ' + c.gold + ', tickets ' + c.tk + ')');
+  A(c.got === c.steps && c.gold === c.wantG && c.tk === c.wantT && c.paid === 7 && c.total === 96 && c.again === 0 && c.gold2 === c.gold && c.next === null, 'each step pays once, at the moment it is reached (' + c.got + ', gold ' + c.gold + ', tickets ' + c.tk + ')');
   A(c.old0 === 25 && c.old === '10,20 t25 paid2', 'an old save with 25 cleared scenarios gets the passed steps at its next result (' + c.old + ')');
 
   // ── ② 지도 탭: 머리 줄 · 끝낸 판의 별 · 여는 것만으로 저장이 바뀌지 않는다 ──
@@ -42,7 +42,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = document.querySelector('#app .ov.menu'), ms = o.querySelector('.mstars'), tags = o.querySelectorAll('.mt.stars'), on = o.querySelectorAll('.mt.stars .stm:not(.off)').length, cs = ms ? getComputedStyle(ms.querySelector('.stm')) : null;
     var h = o.querySelector('.hint.sm, .pw.sm'), hd = h ? getComputedStyle(h).display : '';
     return { t: ms ? ms.innerText.replace(/\s+/g, ' ') : '', tags: tags.length, on: on, lab: tags[0] ? tags[0].getAttribute('aria-label') : '', w: (function () { var sb = o.querySelector('.sb'); return !sb || sb.scrollWidth <= sb.clientWidth + 1; })(), starW: cs ? cs.display : '', hd: hd }; });
-  A(/모은 별 9 \/ 90/.test(c.t) && /10개에 모집권 1장, 3,000골드/.test(c.t) && !bad(c.t), 'the map tab shows the total and the next reward (' + c.t + ')');
+  A(/모은 별 9 \/ 96/.test(c.t) && /10개에 모집권 1장, 3,000골드/.test(c.t) && !bad(c.t), 'the map tab shows the total and the next reward (' + c.t + ')');
   A(c.tags === 9 && c.on === 9 && c.lab === '별 1개' && c.w, 'every finished scenario shows its stars (' + c.tags + ' rows, ' + c.on + ' lit, ' + c.lab + ', fits ' + c.w + ')');
   A(c.hd !== 'inline-grid', 'the star mark class does not leak onto other small elements (' + c.hd + ')');
   A((await ev(() => JSON.stringify([DS.G.save.stars, DS.G.save.starPaid, DS.G.save.gold, DS.G.save.tickets]))) === before, 'opening the map tab writes no stars, pays nothing (' + before + ')');
@@ -70,7 +70,7 @@ module.exports = async function (page, shot, L) {
   const vis = await ev(() => { var g = document.querySelector('.ov .result.res2 .strg'), cs = getComputedStyle(g), r = g.getBoundingClientRect(); return { op: +cs.opacity, h: Math.round(r.height), w: Math.round(r.width) }; });
   A(vis.op === 1 && vis.h >= 24 && vis.w > 150, 'the reward line is visible once it has popped in (' + JSON.stringify(vis) + ')');
   A(!c.fx && !(c.finT > 0), 'the effect is gone by the time the result shows');
-  A(c.st === 3 && c.of10 === 3 && c.total === 12 && /아무도 잃지 않았다/.test(c.sl) && /모은 별 12 \/ 90/.test(c.sl) && !c.nw && c.fit && !bad(c.sl), 'the result window keeps the three stars and says why (' + c.sl + ')');
+  A(c.st === 3 && c.of10 === 3 && c.total === 12 && /아무도 잃지 않았다/.test(c.sl) && /모은 별 12 \/ 96/.test(c.sl) && !c.nw && c.fit && !bad(c.sl), 'the result window keeps the three stars and says why (' + c.sl + ')');
   A(c.sg.length === 1 && /별 10개를 모았다/.test(c.sg[0]) && /모집권 1장, 3,000골드/.test(c.sg[0]) && c.paid === 1 && c.saved && !bad(c.sg[0]), 'reaching ten stars pays on the spot and is saved (' + c.sg.join(' / ') + ')');
 
   // ── ④ 다시 싸워 덜 좋은 결과: 별은 그대로, 보상은 다시 주지 않는다 ──

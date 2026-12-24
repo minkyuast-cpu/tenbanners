@@ -13,7 +13,7 @@ module.exports=async(p,shot,L)=>{
   const start=await ev(()=>{DS.chUi=true;DS.G.quiet=true;return JSON.stringify(DS.G.save);});
   const read=async(id,after,art,match,tag)=>{
     const state=await ev(([id,after,art])=>{
-      DS.ui.closeAll();const sc=id===31?null:DS.scn(id);
+      DS.ui.closeAll();const sc=id===33?null:DS.scn(id);
       const lines=sc?(after?sc.outro:sc.intro):DS.LORE.ending;
       DS.ui.story(lines,null,sc?sc.name:'엔딩');
       const o=document.querySelector('.ov.drama:not(.ghost)');o.born=0;
@@ -25,7 +25,7 @@ module.exports=async(p,shot,L)=>{
           return {text:line.textContent,step:i+1,fit:box.left>=0&&box.right<=innerWidth+1&&
             box.bottom<=innerHeight+1&&box.top>=o.querySelector('.skip').getBoundingClientRect().bottom&&
             labels.every(t=>{const r=t.getBoundingClientRect();return r.left>=room.left&&r.right<=room.right+1&&r.bottom<=room.bottom+1;}),
-            rings:a.querySelectorAll('[data-ring]').length,n:DS.storyResolve(lines).length,labels:labels.map(t=>t.textContent)};
+            lamps:a.querySelectorAll('[data-lamp="on"]').length,rings:a.querySelectorAll('[data-ring]').length,n:DS.storyResolve(lines).length,labels:labels.map(t=>t.textContent)};
         }
         o.click();
       }
@@ -45,6 +45,12 @@ module.exports=async(p,shot,L)=>{
   await read(1,true,'ticket',/28번/);
   await read(4,true,'ticket',/해준/,'boat');
   await read(15,false,'lock',/한빛탑/,'tower');
+  const vig=await read(18,true,'vigil',/전민동 회관/);
+  A.equal(vig.lamps,1);
+  const meet=await read(24,false,'welcome',/회관 창/);
+  A.equal(meet.lamps,8);
+  const first=await read(33,false,'breakfast',/당기시오/);
+  A.equal(first.lamps,8);
   await read(22,false,'reverse',/대피 완료/);
   await tap('.drama .back');
   A.equal(await ev(()=>document.querySelector('.drama [data-bakery]')?.dataset.bakery),'ticket');
@@ -66,13 +72,13 @@ module.exports=async(p,shot,L)=>{
       A.match(await p.locator('.drama .line').last().textContent(),/성심당/);
       await shot('confession');
     }
-    const c=await read(30,false,'lock',/한빛탑.*28번/,'lock'+k);
-    const d=await read(30,true,solo?'palm':'lastLight',/일곱 살/,'found'+k);
-    await read(30,true,'freed',/종이배/,'freed'+k);
-    const e=await read(31,false,solo?'steps':'mail',solo?/발판/:/열두 장/,'letter'+k);
+    const c=await read(32,false,'lock',/한빛탑.*28번/,'lock'+k);
+    const d=await read(32,true,solo?'palm':'lastLight',/일곱 살/,'found'+k);
+    await read(32,true,'freed',/종이배/,'freed'+k);
+    const e=await read(33,false,solo?'steps':'mail',solo?/발판/:/열두 장/,'letter'+k);
     A.deepEqual([a.n,b.n,c.n,d.n,e.n],[12,15,17,26,53]);
     A.equal(await snapshot(),before);
   }
   await ev(x=>{DS.ui.closeAll();DS.G.save=JSON.parse(x);DS.chUi=false;},start);
-  await read(30,true,'ticket',/28번 표 속/,'old');
+  await read(32,true,'ticket',/28번 표 속/,'old');
 };

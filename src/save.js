@@ -13,7 +13,7 @@ DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
 //   옛 저장(tenbanners_v4 · tenbanners_v3)은 지우지 않고 보관만 한다. 클라우드 문서(saves4)의 v13 저장은 「옛 판」으로 안내만 하고(DS.SAVE_ERA), 새로 시작한 저장을 올리면 그 문서를 덮는다.
 //   read() 는 v12 · v13 을 여전히 옮길 수 있다 (시험의 옛 저장 · 판 올림 길) — 이어 하지 않게 막는 것은 키(load) · isOld(클라우드 · 이사 코드)다.
 var KEY = 'tenbanners_v5', OLD = 'tenbanners_v4', OLD1 = 'tenbanners_v3', META = 'tenbanners_meta', LEGACY = 'darksaver_muta_v1';
-DS.SAVE_V = 14;      // 2.7.1: v13 → v14 (구조는 같다 — 「새로 시작」의 표). 아래 줄은 옛 설명
+DS.SAVE_V = 15;      // 5.56.1: v14의 어스름의 문을 32번으로 옮긴다.
 DS.SAVE_ERA = 14;    // 2.7.1: 이어 할 수 있는 가장 옛 「시대」 — 이보다 옛 저장은 클라우드 · 이사 코드에서 옛 판으로 안내만 한다
 //      // 2.2.0 「한 사람 한 사람」: v12 → v13 판 올림 (가솔·막사가 없어졌다 — MIGRATE[12]). 키·클라우드 문서(tenbanners_v4 · saves4)는 그대로
 // 2.2.3 끝없는 갱도: s.pitBest = 깬 가장 깊은 층(0 = 아직) · s.pitCur = 마지막으로 들어간 층 · s.pit = 열린 다음 층(옛 칸, pitBest + 1) · s.pitV = 2 (새 셈).
@@ -142,6 +142,40 @@ var MIGRATE = {
   },
   13: function (s) {   // 2.7.1: 구조는 같다 — 판 번호만 (이어 하지 않게 막는 것은 키와 DS.SAVE_ERA)
     s.v = 14;
+  },
+  14: function (s) {
+    // 5.56.1. 옛 30번이 어스름의 문이었다. 실제로 이긴 적 없는 두 판에 별이나 승리를 주지 않는다.
+    // 5.3.0 이후 새 게임의 첫 저장에는 층 환산 표시가 빠졌다. 첫 불러오기에서 이미 새 규칙으로 깬 층을 깎지 않는다.
+    if (s.pitV === 2 && s.pitG == null && vnum(s.ver) >= vnum('5.3.0')) s.pitG = 2;
+    var e = s.eg, m = s.msn, r = s.runs;
+    function move(book) {
+      if (book && typeof book === 'object' && own(book, 30)) {
+        book[32] = book[30]; delete book[30];
+      }
+    }
+    if (s.cleared && s.cleared[30]) {
+      var i = 1;
+      while (i <= 30 && s.cleared[i]) i++;
+      if (i > 30 || (e && (e.on || e.pass || e.gen > 1))) s.openedAt30 = 1;
+    }
+    [s.cleared, s.stars, s.bestTenths, m && m.ok, m && m.a, s.tac && s.tac.n,
+      e && e.c, e && e.bestTenths, s.r2 && s.r2.c].forEach(move);
+    if (s.seen && typeof s.seen === 'object') Object.keys(s.seen).forEach(function (k) {
+      if (/^gen[0-9]+_30$/.test(k)) { s.seen[k.slice(0, -2) + '32'] = s.seen[k]; delete s.seen[k]; }
+    });
+    function filmBoss(rec) { if (rec && +rec.sid === 30) rec.sid = 32; }
+    if (s.film) {
+      if (Array.isArray(s.film.bk)) s.film.bk.forEach(filmBoss);
+      var scripts = s.film.g;
+      if (scripts && typeof scripts === 'object') Object.keys(scripts).forEach(function (g) {
+        var scenes = scripts[g] && scripts[g].sc;
+        if (Array.isArray(scenes)) scenes.forEach(function (c) { if (c && c.k === 'boss') filmBoss(c.x); });
+      });
+    }
+    if (s.pin && +s.pin.id === 30) s.pin.id = 32;
+    if (r && +r.best === 30) r.best = 32;
+    if (r && Array.isArray(r.hist)) r.hist.forEach(function (h) { if (h && +h.top === 30) h.top = 32; });
+    s.v = 15;
   }
 };
 // 2.2.0 판 올림: 가주는 그대로 · 맹주 집 사람(핏줄 아이·배우자·물러난 선대)은 맹주 가문의 가문원 · 옛 가솔과 막사의 사람은 모두 막사로 (떠나는 이도 돌려받는 골드도 없다)
@@ -204,7 +238,7 @@ DS.curse = function (s, top) {
   // 이야기도 그 무렵으로 되감긴다
   for (k in s.cleared) { var sc = DS.SCENARIOS[+k - 1]; if (sc && sc.L > DS.CURSE_L + 2) delete s.cleared[k]; }
   if (!s.cleared[20]) s.crest = false;
-  s.pit = 1; s.pitBest = 0; s.pitCur = 1; s.pitV = 2;      // 2.2.3 끝없는 갱도
+  s.pit = 1; s.pitBest = 0; s.pitCur = 1; s.pitV = 2; s.pitG = 2;      // 2.2.3 끝없는 갱도
   s.town = 'haemil'; s.zone = s.town; s.pos = null;
   // 미안한 마음으로: 전설 용병 하나
   var hero = s.chars[s.hero] || DS.charList(s)[0];
@@ -223,7 +257,7 @@ DS.fixSave = function (s) {
   var was26 = s.r26 === 1;      // 2.6.0: 「병과에 맞지 않는 장비 −50%」를 이미 아는 저장인가 (채움보다 먼저 — handover.js DS.r26Fix)
   var wasBn = s.bn === 1;      // 4.0: 「표시가 있었나」는 채움보다 먼저 (bn 은 기본값 채움에 걸리지 않는다 — 표시가 틀려도 DS.bnFix 의 불변식이 바로잡는다)
   var def = DS.newSave('맹주', 'inf'), k, id, hid0 = own(s.chars, s.hero) ? +s.hero : 0;
-  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'us' && k !== 'sortie' && k !== 'wtk') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
+  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'pitG' && k !== 'us' && k !== 'sortie' && k !== 'wtk') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
   ['items', 'opt', 'seen', 'visited', 'cleared'].forEach(function (g) {
     if (!s[g] || typeof s[g] !== 'object' || Array.isArray(s[g])) s[g] = def[g];
     for (var q in def[g]) if (s[g][q] === undefined) s[g][q] = def[g][q];

@@ -8,7 +8,7 @@ function start(cls,id,extras={}){
   m.leader=u.id;D.gapStart(m,{...sc,...extras});
   return {m,u,sv,way:bridge=>m.gap.bands[0].ways.filter(w=>w.bridge===bridge).map(w=>D.gapPlan(m,u,w)).find(Boolean)};
 }
-for(let id=1;id<=30;id++)A.equal(!!start('inf',id).m.gap,id===4||id===8);
+for(let id=1;id<=32;id++)A.equal(!!start('inf',id).m.gap,id===4||id===8||id===30);
 for(const x of [{pit:true},{gen:2},{stand:true}])A.ok(!start('inf',4,x).m.gap);
 let n=0;
 for(const cls of ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha']){

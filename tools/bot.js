@@ -1,4 +1,4 @@
-// 전민 — 머리 없는 캠페인 봇 (2.2.0 「한 사람 한 사람」 규칙). 진짜 엔진(DS.Sim)과 진짜 규칙 함수로 30번까지 깬다.
+// 전민 — 머리 없는 캠페인 봇 (2.2.0 「한 사람 한 사람」 규칙). 진짜 엔진(DS.Sim)과 진짜 규칙 함수로 32번까지 깬다.
 //   node tools/bot.js [cls=inf] [seed=1] [gen2=0]          예: node tools/bot.js mag 3
 //   BOTCHECK=1: 싸움 밖마다 자리 불변식 검사(tools/inv.js) — 어김은 「INV …」 줄, 요약의 inv 칸에 수
 //   BOTPIT=1: 5단부터는 들판 대신 바닥 없는 갱도에서 키를 다진다 (DS.pitFarm 층 — 갱도 농사가 캠페인을 너무 빠르게 하지 않는지 보는 용도)
@@ -380,20 +380,20 @@ function partyTier() { return D.partyTier(s); }
 function capL() { const ids = s.party || []; let t = 0, n = 0; ids.forEach(id => { const ch = s.chars[id]; if (!ch) return; const b = id === s.hero ? ch.ps : D.bearer(s, ch); t += b ? D.pCap(b) : ch.L; n++; }); return n ? Math.floor(t / n) : 100; }
 // 들어갈 레벨: 2.2.3 — 잰 표의 「안전」(DS.recSafe: 열 번 다 이기고 쓰러지는 이가 드문 레벨), 없으면 권장. 사람이 권장을 넘겨 조금 더 다지고 들어가듯
 //   조율용(tools/calib.js 의 재료): BOTFOCUS=N BOTD=d — N번만 2.2.2 의 권장(OLD_REC) + d 에 들어가고 나머지는 OLD_REC 그대로. N번 직전의 판을 BOTSNAP 에 쓰고 끝낸다
-const OLD_REC = { 1: 2, 2: 4, 3: 6, 4: 9, 5: 11, 6: 15, 7: 21, 8: 24, 9: 26, 10: 29, 11: 31, 12: 34, 13: 36, 14: 39, 15: 42, 16: 45, 17: 47, 18: 50, 19: 53, 20: 55, 21: 66, 22: 67, 23: 68, 24: 70, 25: 71, 26: 73, 27: 79, 28: 80, 29: 81, 30: 82 };
+const OLD_REC = { 1: 2, 2: 4, 3: 6, 4: 9, 5: 11, 6: 15, 7: 21, 8: 24, 9: 26, 10: 29, 11: 31, 12: 34, 13: 36, 14: 39, 15: 42, 16: 45, 17: 47, 18: 50, 19: 53, 20: 55, 21: 66, 22: 67, 23: 68, 24: 70, 25: 71, 26: 73, 27: 79, 28: 80, 29: 81, 30: 82, 31: 82, 32: 82 };
 const FOCUS = +(process.env.BOTFOCUS || 0), FD = +(process.env.BOTD || 0);
 const PLUS = +(process.env.BOTPLUS || 0);      // 2.2.8 조율용: 들어갈 레벨에 더하는 몫
 function target(sc) { if (PLUS) return (D.recSafe ? D.recSafe(sc) : D.recL(sc)) + PLUS; if (FOCUS) return Math.max(1, OLD_REC[sc.id] + (sc.id === FOCUS ? FD : 0)); if (process.env.BOTREC) return D.recL(sc); return D.recSafe ? D.recSafe(sc) : D.recL(sc); }      // 2.2.7 BOTREC=1: 권장(DS.recL)에 닿으면 들어간다 (권장 표 확인 — 처음 싸움의 이김 · 쓰러짐을 ft 에)
 // BOTNOFIELD=1 (2.2.4): 들판에 나가지 않는 사람 — 권장(DS.recL)에 못 미치면 깬 시나리오 가운데 가장 뒤의 것을 다시 한다(시나리오마다 많아야 BOTREPLAY=6 번), 그래도 못 미치면 그냥 들어간다.
 //   단 문턱에 막히거나 세 번 지면 또 앞 시나리오를 다시 한다 (시나리오만 되풀이). 들어갈 때의 레벨 − 권장을 eL · rAt 로 남긴다
 const NOFIELD = !!process.env.BOTNOFIELD;
-function replay() { const L = D.partyL(s), ks = Object.keys(s.cleared).map(Number).filter(k => s.cleared[k] && k <= 30).sort((a, b) => b - a); const n = ks.find(k => D.recL(D.scn(k)) <= L) || ks[ks.length - 1] || 0; if (!n) return fieldFight(); st.replays = (st.replays || 0) + 1; return scenario(D.scn(n)); }      // 깬 시나리오 가운데 권장이 지금 레벨 이하인 가장 뒤의 것 (없으면 1번)
+function replay() { const L = D.partyL(s), ks = Object.keys(s.cleared).map(Number).filter(k => s.cleared[k] && k <= D.SCENARIOS.length).sort((a, b) => b - a); const n = ks.find(k => D.recL(D.scn(k)) <= L) || ks[ks.length - 1] || 0; if (!n) return fieldFight(); st.replays = (st.replays || 0) + 1; return scenario(D.scn(n)); }      // 깬 시나리오 가운데 권장이 지금 레벨 이하인 가장 뒤의 것 (없으면 1번)
 function farm() { if (NOFIELD) return replay(); const f = process.env.BOTPIT && D.partyTier(s) >= 5 && D.pitFarm ? D.pitFarm(s) : 0; return f ? pitFight(f) : fieldFight(); }
 const t0 = Date.now();
 let stuck = false;
 const FORCE_AT = +(process.env.BOTLAPSE || 0); let forced = false;
 function campaign(getSc, done, tag) {
-for (let n = 1; n <= 30 && !stuck; n++) {
+for (let n = 1; n <= D.SCENARIOS.length && !stuck; n++) {
   if (st.restart) { st.restart = 0; if (tag) return 'lapse'; n = 0; continue; }      // 2.3.2: 대가 끊겼다 — 1번부터 다시 (다음 세대의 장이었으면 그 장은 닫혔다: 밖에서 본편을 다시)
   const sc = getSc(n); let tries = 0, fields = 0; if (!sc) continue;
   while (!done(n) && !st.restart) {
@@ -423,7 +423,7 @@ campaign(n => D.scn(n), n => !!s.cleared[n], '');
 st.restart = 0;
 const main = { hours: +((st.simT + st.over) / 3600).toFixed(2), cleared: Object.keys(s.cleared).length, wipes: st.wipes, deaths: st.deaths };
 let g2 = null;
-if (gen2 && !stuck && s.cleared[30]) {      // 다음 세대의 장: 스무 해 창을 정책대로 치르고(DS.egRunAuto) 2대째 1~30번
+if (gen2 && !stuck && s.cleared[D.SCENARIOS.length]) {      // 다음 세대의 장: 스무 해 창을 정책대로 치르고(DS.egRunAuto) 2대째 1~32번
   tidy();
   let sr = null;      // 2.8 마지막 물결: 다음 세대의 장을 열기 전에, 모두 함께 끝없는 물결을 막는다 (같은 엔진 · 모두 자동). 막은 물결 = 평화의 해 = 스무 해 창의 길이
   if (D.standRun && !process.env.BOTNOSTAND) {
@@ -439,7 +439,7 @@ if (gen2 && !stuck && s.cleared[30]) {      // 다음 세대의 장: 스무 해 
     if (process.env.BOTR2 && D.r2Pick) st.r2 = D.r2Pick(s, true) ? 1 : 0;      // 2.17.0 r2: BOTR2=1 이면 2대째는 「두 번째 길」 (걸음 차례로 · 권장은 그 길의 것). 없으면 묻는 것에 답하지 않는다 = 아는 길 그대로
     const idAt = n => (st.r2 && D.r2On && D.r2On(s) ? D.r2IdAt(n) : n);
     const g2r = campaign(n => D.egScn(idAt(n), s.eg.gen, s), n => !!(s.eg && s.eg.c && s.eg.c[idAt(n)]), 'g2.');
-    if (g2r === 'lapse') { st.g2lapse = 1; st.restart = 0; campaign(n => D.scn(n), n => !!s.cleared[n], ''); st.restart = 0; }      // 2.3.2: 장 안에서 대가 끊기면 장이 닫힌다 — 본편 1~30 을 다시
+    if (g2r === 'lapse') { st.g2lapse = 1; st.restart = 0; campaign(n => D.scn(n), n => !!s.cleared[n], ''); st.restart = 0; }      // 2.3.2: 장 안에서 대가 끊기면 장이 닫힌다 — 본편 1~32 을 다시
     g2 = { gen: s.eg.gen, stand: sr ? { w: sr.w, r: sr.r, b: sr.b, k: sr.k, p: sr.p, t: sr.t, allies: sr.allies, last: sr.last } : null, peace: (s.eg.hist.filter(h => h.g === 1)[0] || {}).p || null, pass: r, cleared: Object.keys((s.eg && s.eg.c) || {}).length, hours: +((st.simT + st.over) / 3600 - h0).toFixed(2), wipes: st.wipes - w0, deaths: st.deaths - d0, units: D.partySpecs(s).length };
     if (st.r2 || process.env.BOTG2X) {      // 2.17.0 r2: 견줄 칸 (BOTG2X=1 이면 아는 길에서도) — 걸음마다 든 횟수 · 들어간 권장 · 이 대에 쓰러진 곳
       g2.tries = st.perScn.filter(p => /^g2\./.test(p.n)).map(p => p.tries); g2.eL = st.perScn.filter(p => /^g2\./.test(p.n)).map(p => p.rec);
@@ -454,8 +454,8 @@ const out = { cls, seed, main, g2, wi: st.wi || [], hours: +H.toFixed(2), choice
   births: st.births, inv: invBad, pit: st.pit || 0, pitBest: st.pitBest || 0, pitLoss: st.pitLoss || 0, pitTickets: st.pitTickets || 0, pick: [st.pick1 || 0, st.pick2 || 0, st.pick3 || 0], fuse: st.fuse, lapse: st.lapse, lapses: st.lapses || [], g2lapse: st.g2lapse || 0, runs: s.runs || null, field: st.field, fieldH: +(st.fieldT / 3600).toFixed(2), opens: st.opens || 0, reopens: st.reopens || 0, houses: D.charList(s).length, openGold: st.openGold || 0, xDeaths: st.xDeaths || 0, xNat: st.xNat || 0, retreats: st.retreats || 0, retX: st.retX || 0, fieldRet: st.fieldRet || 0, fuseAt: st.fuseAt || [], shut: st.shut || [], wake: st.wake || [], fzEnd: D.persons(s).filter(p => p.who.fz).length, sortieSw: st.sortieSw || 0, fuseTrain: st.fuseTrain || 0,
   hAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.houses), LAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.L), eL: Object.keys(st.eL).map(k => st.eL[k]), replays: st.replays || 0, rAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.rL), hrAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.h), scn: st.scn, units: D.partySpecs(s).length, gold: s.gold, realS: +((Date.now() - t0) / 1000).toFixed(1), stuck };
 if (process.env.BOTLOG) { console.log(st.log.join('\n')); console.log(st.perScn.map(p => p.n + ':' + p.h + 'h L' + p.L + ' u' + p.units + ' v' + p.vac + (p.tries > 1 ? ' t' + p.tries : '')).join('  ')); }
-console.log(`${cls} seed${seed}: ${out.cleared}/30 in ${out.hours}h, wipes ${out.wipes}, deaths ${out.deaths} (hero ${out.heroDeaths}, bearer ${out.bearDeaths}, kin ${out.kinDeaths}), recruits ${out.recruits}, kin sent ${out.kinSent}, vacancies max ${out.vacMax}/avg ${out.vacAvg}`);
-if (g2) console.log(`gen2: last stand ${g2.stand ? g2.stand.w + ' waves (reached ' + g2.stand.r + ', bosses ' + g2.stand.b + ', ' + g2.stand.allies + ' fought, ' + g2.stand.t + 's)' : 'skipped'}, peace ${g2.pass.years} years, ${g2.cleared}/30 in ${g2.hours}h, wipes ${g2.wipes}, deaths ${g2.deaths}`);
+console.log(`${cls} seed${seed}: ${out.cleared}/${D.SCENARIOS.length} in ${out.hours}h, wipes ${out.wipes}, deaths ${out.deaths} (hero ${out.heroDeaths}, bearer ${out.bearDeaths}, kin ${out.kinDeaths}), recruits ${out.recruits}, kin sent ${out.kinSent}, vacancies max ${out.vacMax}/avg ${out.vacAvg}`);
+if (g2) console.log(`gen2: last stand ${g2.stand ? g2.stand.w + ' waves (reached ' + g2.stand.r + ', bosses ' + g2.stand.b + ', ' + g2.stand.allies + ' fought, ' + g2.stand.t + 's)' : 'skipped'}, peace ${g2.pass.years} years, ${g2.cleared}/${D.SCENARIOS.length} in ${g2.hours}h, wipes ${g2.wipes}, deaths ${g2.deaths}`);
 if (D.nemStats) out.nem = Object.assign({ join: st.nemJoin || 0, live: D.nemCount(s).live, owe: D.nemCount(s).bg, past: D.nemCount(s).past }, D.nemStats);      // 2.16.0 숙적
 console.log('BOT ' + JSON.stringify(out));
 module.exports = { s, st, out };

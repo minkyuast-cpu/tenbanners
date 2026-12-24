@@ -50,7 +50,7 @@ for(const bad of ['red','lava','trap','wall','empty']){
   m.result='win';A.equal(D.rearRead(m),null);A.ok(!D.rearCall(m,false));
 }
 const s=D.newSave('해밀','inf');s.eg={gen:2,on:1,c:{}};s.r2={g:2,c:{}};
-for(let i=1;i<=30;i++)s.cleared[i]=1;
+for(let i=1;i<=32;i++)s.cleared[i]=1;
 let active=0;
 for(const id of D.R2.order){
   for(const g of [1,2]){
@@ -58,10 +58,10 @@ for(const id of D.R2.order){
     const m=new D.Sim({map:b.map,units:b.units,waves:b.waves,mode:'scn',seed:19});
     const before=JSON.stringify(s);
     D.r2Arm(m,s,sc);
-    A.equal(!!m.rear,g===2 && id!==17 && id!==30);
+    A.equal(!!m.rear,g===2 && id!==17 && id!==32);
     if(m.rear)active++;
     A.equal(before,JSON.stringify(s));
   }
 }
-A.equal(active,28);
-console.log('PASS 28 ambushes, 32 exclusions, 9 orders, 5 blocked steps, hill, costs, witnesses, cancel and expiry');
+A.equal(active,30);
+console.log('PASS 30 ambushes, 34 exclusions, 9 orders, 5 blocked steps, hill, costs, witnesses, cancel and expiry');

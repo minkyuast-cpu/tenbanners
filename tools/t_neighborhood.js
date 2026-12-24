@@ -78,7 +78,7 @@ module.exports = async (p,shot,L) => {
   await tap(shop('item')+' [data-park]');await tap(park+' [data-close]');
   A(await ev(n=>DS.G.save.items.herb===n+1,count),'공원에서 돌아와도 구매한 약초 보존');
   await L.closeAll(p);
-  await ev(()=>{DS.G.save.cleared[30]=true;DS.openShop('item');});
+  await ev(()=>{DS.G.save.cleared[32]=true;DS.openShop('item');});
   A(!await night(),'엔딩 뒤 동네 간판이 모두 켜짐');
   await ev(()=>{DS.ui.closeAll();DS.ui.story(DS.LORE.ending,null,'엔딩');});
   await wait(850);await shot('dawn');

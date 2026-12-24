@@ -25,7 +25,7 @@ DS.SAGA_TXT = {
   peace: '평화 {yw}로 시작했다.', peaceStand: '마지막 물결 {ww}을 막아 평화 {yw}로 시작했다.',
   peaceLeft: '그 사이 {n}명이 천수를 누리고 떠났다.', callOk: '새벽에 {a}{을를} 다시 불렀다.', callNo: '새벽에 {a}{을를} 불렀지만 답이 없었다.',
   k: { scn: '깬 장', boss: '가장 센 적', wave: '마지막 물결', lost: '잃은 사람', nat: '천수', born: '태어난 아이', wed: '혼인', fuse: '합일', legend: '전설', heir: '유품', lapse: '끊김', move: '문패', back: '돌아온 이' },
-  scnAll: '서른 판을 모두 마쳤다', scnN: '서른 판 가운데 {n}판', scnNone: '아직 깬 판이 없다', scnRe: '처음부터 다시 걸어 서른 판을 마쳤다',
+  scnAll: '서른두 판을 모두 마쳤다', scnN: '서른두 판 가운데 {n}판', scnNone: '아직 깬 판이 없다', scnRe: '처음부터 다시 걸어 서른두 판을 마쳤다',
   king: '어스름의 왕', kingBack: '돌아온 어스름의 왕', kingTw: '돌아온 어스름의 왕, 비틀기 {n}',
   wave: '{ww}을 막았다, 평화 {yw}', waveNot: '아직 치르지 않았다',
   lostMore: '그 밖에 {n}명', natN: '{n}명이 천수를 누렸다', natOld: '{n}명이 천수를 누렸다. 가장 오래 산 이는 {a}, {age}살',
@@ -202,7 +202,7 @@ function reigns(s, lg, cal) {
 // ── 장 · 우두머리 ──
 function bossName(id) {
   var sc = tryF(function () { return DS.scn(id); }, null), B = DS.BOSSES || {}, b = sc && B[sc.boss];
-  if (id === ((DS.EG && DS.EG.last) || 30)) return T.king;
+  if (id === ((DS.EG && DS.EG.last) || 32)) return T.king;
   return b && b.name ? b.name : '';
 }
 function topCleared(s) { var t = 0; for (var k in (s.cleared || {})) if (+k > t && s.cleared[k]) t = +k; return t; }
@@ -268,11 +268,11 @@ function build(s) {
   gens.forEach(function (G1) {
     var g = G1.g, hs = hist.filter(function (x) { return x && +x.g === g; })[0], rl = roll.filter(function (x) { return x && +x.g === g; })[0];
     var relapse = G1.lapse.length || runs.some(function (x) { return x && +x.g === g; });
-    if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: 30, all: 1, re: !!relapse };
+    if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: DS.SCENARIOS.length, all: 1, re: !!relapse };
     else if (g > 1 && DS.egActive && DS.egActive(s)) G1.scn = { n: tryF(function () { return DS.egDone(s); }, 0) };
     else G1.scn = { n: topCleared(s) };
-    var top = G1.scn.all ? ((DS.EG && DS.EG.last) || 30) : G1.scn.n;
-    G1.boss = top ? (top === ((DS.EG && DS.EG.last) || 30) ? (g >= 2 ? (DS.lgTwists && DS.lgTwists(g).length ? fill(T.kingTw, { n: DS.lgTwists(g).length }) : T.kingBack) : T.king) : bossName(top)) : '';
+    var top = G1.scn.all ? ((DS.EG && DS.EG.last) || 32) : G1.scn.n;
+    G1.boss = top ? (top === ((DS.EG && DS.EG.last) || 32) ? (g >= 2 ? (DS.lgTwists && DS.lgTwists(g).length ? fill(T.kingTw, { n: DS.lgTwists(g).length }) : T.kingBack) : T.king) : bossName(top)) : '';
     if (hs && hs.w != null) G1.wave = { w: Math.max(0, Math.round(num(hs.w, 0))), p: Math.round(num(hs.p, 0)) };
     if (rl) G1.peace = { y: Math.round(num(rl.y, 0)), sw: rl.sw != null ? Math.round(num(rl.sw, 0)) : null, left: Math.round(num(rl.left, 0)), call: rl.call && P[rl.call] ? given(s, rl.call) : '', ok: !!rl.ok };
   });
@@ -281,7 +281,7 @@ function build(s) {
   return { head: H, gens: gens, sum: sumOf(s, gens, lg, P), now: nowOf(s, RS) };
 }
 function carryOf(gens, G1) { for (var i = G1.g - 2; i >= 0; i--) { var rs = gens[i].reigns; if (rs.length) return rs[rs.length - 1]; } return null; }
-function done(G1) { return !G1.cur || !!(G1.scn && G1.scn.all); }      // 끝난 대 (지금 대라도 서른 판을 마쳤으면)
+function done(G1) { return !G1.cur || !!(G1.scn && G1.scn.all); }      // 끝난 대 (지금 대라도 서른두 판을 마쳤으면)
 function listN(arr, n) { var a = arr.filter(Boolean), more = a.length - n; return a.slice(0, n).join(', ') + (more > 0 ? ' ' + fill(T.moreN, { n: more }) : ''); }
 // 한 대의 줄: [이름표, 글] (0 인 것은 넣지 않는다)
 function rowsOf(s, G1) {

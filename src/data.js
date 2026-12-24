@@ -260,6 +260,8 @@ DS.SKILLS = {
   b_meteor: { name: '흑요석 유성', tick: 60, tg: 'unit', area: 'r2', cast: 3.0, fx: 'meteor', cd: 15, eff: [{ t: 'dmg', m: 1.9, type: 'magic' }] },
   b_dark:   { name: '암흑 파동', tick: 55, tg: 'self', area: 'r2', side: 'enemy', cast: 2.4, fx: 'dark', cd: 12, eff: [{ t: 'dmg', m: 1.5, type: 'magic', vs: 'poison', vx: 1.3 }] },
   b_charm:  { name: '유혹', tick: 45, rng: [1, 4], tg: 'enemy', fx: 'dark', cd: 12, eff: [{ t: 'gauge', v: -100 }, { t: 'status', s: 'slow', dur: 8 }] },
+  b_sluice: { name: '갑천 역류', tick: 50, tg: 'unit', area: 'r2', cast: 2.6, fx: 'water', cd: 13, eff: [{ t: 'dmg', m: 1.25 }, { t: 'pull', n: 2 }] },
+  b_chime:  { name: '네 갈래 반향', tick: 55, tg: 'unit', area: 'cross', cast: 2.6, fx: 'holy', cd: 12, eff: [{ t: 'dmg', m: 1.5, type: 'magic' }, { t: 'gauge', v: -30 }] },
   b_frost:  { name: '빙결의 숨결', tick: 55, tg: 'unit', area: 'r2', cast: 2.6, fx: 'water', cd: 13, eff: [{ t: 'dmg', m: 1.4, type: 'magic' }, { t: 'status', s: 'slow', dur: 10 }] }
 };
 // ── r8: 하위 호환 정리 (DS.BAL.skTune, 기본 켬) ── 위 표는 3.2.1 값 그대로 두고, 켜져 있을 때만 아래 값으로 바꿔 쓴다 (엔진이 읽을 때 DS.skTune 을 부른다).
@@ -437,7 +439,7 @@ DS.LAST_WORDS = {
 //   need 가 있는 것은 용병의 칸에서 저절로 정해진다 (k 처치 · b 함께한 전투 · bk 보스 마지막 일격 · sv 구사일생 뒤 생환 · weed 일반 등급으로 「용사」 이상).
 //   need 가 없는 것은 전투 화면(game.js)이 그 일이 일어났을 때 DS.mercAward(m, id) 로 준다 (m.nk 에 남는다).
 DS.MERC_TITLES = [
-  { id: 'gate', name: '문 닫은', when: '30번 「어스름의 문」을 함께 깸' },
+  { id: 'gate', name: '문 닫은', when: '32번 「어스름의 문」을 함께 깸' },
   { id: 'pit10', name: '밑바닥 본', when: '바닥 없는 갱도 10층을 함께 깸' },
   { id: 'k400', name: '일당사백', when: '쓰러뜨린 적 400', need: { k: 400 } },
   { id: 'lord', name: '성주잡이', when: '여섯 변경 성주(21~26번 보스) 가운데 하나에게 마지막 일격' },
@@ -703,6 +705,8 @@ DS.BOSSES = {
   apostle:  { name: '잿불의 사도', like: 'demon', sprite: 'b_demon', pal: 'avatar', tags: ['demon'], mul: { hp: 4.8, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_cross', 'b_erupt', 'e_smash'], guard: 6 },
   glacia:   { name: '서리용 글라시아', like: 'demon', sprite: 'b_dragon', pal: 'ice', mul: { hp: 5.2, atk: 1.2, def: 1.4, res: 1.5 }, skills: ['b_frost', 'b_breath', 'e_smash'], guard: 6 },
   ignar:    { name: '용암용 이그나르', like: 'demon', sprite: 'b_dragon', pal: 'lava', tags: ['fire'], passive: 'fireborn', mul: { hp: 5.6, atk: 1.25, def: 1.4, res: 1.5 }, skills: ['b_erupt', 'b_breath', 'b_quake'], guard: 6 },
+  sluice:   { name: '물먹은 문지기', like: 'golem', sprite: 'b_brute', pal: 'ice', mul: { hp: 5.4, atk: 1.18, def: 1.35, res: 1.4 }, skills: ['b_sluice', 'b_quake', 'e_smash'], guard: 5 },
+  chime:    { name: '빈 종의 파수꾼', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6, mag: 1.15, def: 1.9, res: 1.5, spd: 1.05 }, skills: ['b_chime', 'b_blink', 'b_frost'], guard: 5 },
   herald:   { name: '어스름에 묶인 김철수', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6.5, def: 3.0, res: 1.5, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_meteor', 'b_blink', 'b_curse'], guard: 0, phase2: 'duskking' },
   duskking: { name: '어스름의 왕', like: 'demon', sprite: 'b_dusk', pal: 'jade2', tags: ['demon'], mul: { hp: 5.6, atk: 1.22, def: 1.35, res: 1.5, spd: 1.1 }, skills: ['b_judge', 'b_cross', 'b_breath', 'b_dark', 'e_smash'], guard: 0 },
   keeper:   { name: '갱도지기', like: 'golem', sprite: 'b_brute', pal: 'obsidian', mul: { hp: 2.8, atk: 1.15, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_cavein', 'b_quake', 'e_smash'], guard: 4,
@@ -812,7 +816,7 @@ DS.COUNTER = { inf: 'pike', pike: 'cav', cav: 'inf' };
 //   2.2.9 의 값보다 낮게 잰 판은 2.2.9 값을 그대로 둔다 (13 · 25번처럼 재어 보니 낮았지만 봇 첫 시도가 더 자주 졌다 — 21~30 은 원래 출렁인다. 권장은 올리기만 했다). 들판은 센 무리 둘로 다시 재어 추동 나루만 낮은 끝 +2 (독두꺼비 · 파도 무당). 갱도는 수문장 층의 큰 수문장만큼 b5 · b10.
 DS.REC = {
   scn: { 1: [1, 1, 1], 2: [1, 1, 1], 3: [1, 1, 3], 4: [5, 4, 7], 5: [11, 9, 13], 6: [17, 15, 21], 7: [17, 15, 21], 8: [24, 20, 28], 9: [27, 23, 29], 10: [28, 23, 34], 11: [35, 31, 42], 12: [35, 31, 42], 13: [36, 33, 42], 14: [41, 34, 45], 15: [45, 38, 49],
-         16: [45, 41, 49], 17: [45, 41, 56], 18: [48, 42, 59], 19: [51, 45, 62], 20: [61, 48, 62], 21: [70, 66, 77], 22: [70, 68, 77], 23: [71, 68, 77], 24: [71, 69, 77], 25: [78, 69, 82], 26: [78, 69, 82], 27: [78, 76, 82], 28: [78, 76, 82], 29: [78, 76, 82], 30: [78, 76, 87] },
+         16: [45, 41, 49], 17: [45, 41, 56], 18: [48, 42, 59], 19: [51, 45, 62], 20: [61, 48, 62], 21: [70, 66, 77], 22: [70, 68, 77], 23: [71, 68, 77], 24: [71, 69, 77], 25: [78, 69, 82], 26: [78, 69, 82], 27: [78, 76, 82], 28: [78, 76, 82], 29: [78, 76, 82], 30: [78, 76, 82], 31: [78, 76, 87], 32: [78, 76, 87] },
   zone: { dawn: [1, 9, 1], windy: [5, 14, 1], stone: [9, 26, 1], coast: [28, 36, 16], isle: [19, 42, 9], desert: [25, 47, 13], mire: [36, 58, 26], spire: [36, 70, 25], ash: [71, 81, 29], end: [81, 100, 25], beyond: [100, 100, 97], starfall: [106, 110, 103] },      // 2.2.9: 셋이 나가면 무리도 그만큼 작다 (DS.packOf) — 센 무리 둘을 함께 끌어도 스물에 열아홉은 아무도 안 쓰러지는 레벨 (잿빛 · 끝의 땅은 단 문턱)
   pit: { a: 29, b: 0.52, b5: 5, b10: 12, over: 0.35, half: 6 },      // 2.2.9: 1 ~ 50층을 출전 셋으로 다시 싸워 맞춘 직선 (깊은 층은 합일한 이가 앞장서면 예전 식보다 훨씬 낮다) · 2.3.0: 큰 수문장(돌무쇠 · 큰지렁이 · 거신)만큼 b5 2 → 5 · b10 5 → 12 (재어 보니 5층 묶음 +1.5 · 10층 묶음 +3 ~ 4 레벨)
   easy: 12,

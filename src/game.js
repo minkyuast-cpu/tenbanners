@@ -642,7 +642,7 @@ function enterZone(id, from, pos) {
   var nU = DS.partySpecs ? DS.partySpecs(s).length : 3;      // 2.2.2: 무리는 싸우는 유닛 수만큼 불어난다 (DS.packOf)
   var spawns = z.spawns.map(function (g) { return DS.packOf ? DS.packOf(g, nU) : { id: g.id, x: g.x, y: g.y, L: g.L, list: g.list.slice() }; });
   var block = new Uint8Array(z.w * z.h), decor = [];
-  z.pois.forEach(function (p) { if (p.t === 'npc' || p.t === 'arena') { block[p.y * z.w + p.x] = 1; var dc = { x: p.x, y: p.y, sprite: p.sprite || 'npc_' + (p.look % 4), flip: p.look % 2 === 1 }; decor.push(dc);
+  z.pois.forEach(function (p) { if (p.t === 'npc') { block[p.y * z.w + p.x] = 1; var dc = { x: p.x, y: p.y, sprite: p.sprite || 'npc_' + (p.look % 4), flip: p.look % 2 === 1 }; decor.push(dc);
     if (p.t === 'npc' && z.town) { var ax = npcAlt(z, p); p.ax = ax; p.dx = 0; if (ax != null) { dc.ax = ax; dc.poi = p; block[p.y * z.w + ax] = 1; } } } });      // 2.6: 마을 사람은 옆 칸과 제자리를 오간다 (두 칸 모두 막아 겹치지 않게 — view.js drawDecor)      // r39: 연무장 교관(arena.js)도 마을 사람처럼 선다
   var sim = new DS.Sim({ map: z.rows, mode: z.town ? 'town' : 'zone', spawns: spawns, seed: (Date.now() & 0xffff) + 1, inv: s.items, block: block,
     mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, gi: o.gi, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
@@ -1054,7 +1054,7 @@ function onWin() {
   setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
   setTimeout(function () {
     var lines = out.first && !s.pit ? s.outro : null;
-    if (lines && s.id === 30 && !s.gen) lines = DS.finRoll(G.sim, lines);
+    if (lines && s.boss === 'herald' && !s.gen) lines = DS.finRoll(G.sim, lines);
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
     // 대의 걸음 수로 잇는 이야기는 같은 판을 다시 깨도 두 번 열리지 않는다.
     var chapter = !G.quiet && out.eg && out.eg.fresh && DS.springChapter(sv, out.eg.n);
@@ -1171,7 +1171,7 @@ function poiAt(t) {
   var ps = G.zone && !G.scn ? G.zone.pois : [];
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i];
-    if ((p.t === 'npc' || p.t === 'arena') && (p.x === t.x || (p.ax != null && p.ax === t.x)) && p.y === t.y) return p;
+    if (p.t === 'npc' && (p.x === t.x || (p.ax != null && p.ax === t.x)) && p.y === t.y) return p;
     if ((p.t === 'gate' || p.t === 'dungeon') && Math.abs(t.x - p.x) <= 1 && t.y <= p.y && t.y >= p.y - 2) return p;
     if (p.t === 'shop' && t.x >= p.bx && t.x <= p.bx + 2 && t.y >= p.by && t.y <= p.by + 2) return p;
     if (p.fp && p.x === t.x && p.y === t.y) return p;      // 2.14.0: 들판 볼거리 (보물 상자 · 선대의 표석 · 쉼터 — play.js)
@@ -1433,7 +1433,7 @@ function onTap(t) {
   if (!me || me.dead || G.ending) return;
   if (DS.trioUI && DS.trioUI.tap(t)) return;      // 삼합기를 겨누는 중 (trio.js)
   if (G.aim) return aimTap(t, u);
-  if (u && u.id === me.id && !G.scn) { var ps = poiAt(t); if (ps && ps.t !== 'npc' && ps.t !== 'arena' && Math.abs(me.x - ps.x) + Math.abs(me.y - ps.y) <= 0) { A('tap'); openPoi(ps); return; } }      // 가게 문 칸에 선 채 자기 칸을 눌렀다: 선택이 아니라 문을 연다 (QA)
+  if (u && u.id === me.id && !G.scn) { var ps = poiAt(t); if (ps && ps.t !== 'npc' && Math.abs(me.x - ps.x) + Math.abs(me.y - ps.y) <= 0) { A('tap'); openPoi(ps); return; } }      // 가게 문 칸에 선 채 자기 칸을 눌렀다: 선택이 아니라 문을 연다 (QA)
   if (u && u.side === 'ally') { A('tap'); select(u.role === 'cmd' ? u.id : u.owner); if (u.role !== 'cmd') setInfo(unitLine(u), 2600); return; }
   var g0 = G.goal, ge0 = G.guideExit; G.goal = null; G.guideExit = null;      // 직접 찍은 명령이 길 안내보다 먼저다
   if (u && u.side === 'enemy') { order(me, { t: 'attack', tid: u.id }); setInfo(unitLine(u), 3500); A('ok'); return; }
@@ -1446,7 +1446,7 @@ function onTap(t) {
   var p = sign || poiAt(t);
   if (p) {
     G.pendPoi = p; A('tap');
-    if (Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= (p.t === 'npc' || p.t === 'arena' ? 1 : 0)) { if (me.order && me.order.trip) sim.setOrder(me.id,null); openPoi(p); return; }
+    if (Math.abs(me.x - p.x) + Math.abs(me.y - p.y) <= (p.t === 'npc' ? 1 : 0)) { if (me.order && me.order.trip) sim.setOrder(me.id,null); openPoi(p); return; }
     order(me, { t: 'move', x: p.x, y: p.y }); G.view.mark = { x: p.x, y: p.y, t: 0 }; return;      // 마을 사람이 선 칸은 막혀 있어, 엔진이 닿을 수 있는 가장 가까운 이웃 칸으로 데려다준다 (아래쪽 칸이 막힌 사람도 말을 건다)
   }
   if (!sim.inb(t.x, t.y)) { G.goal = g0; G.guideExit = ge0; return; }
@@ -1473,7 +1473,6 @@ function openPoi(p) {
   if (p.kind === 'pole' && DS.poleOpen) { A('ok'); DS.poleOpen(); return; }      // 2.6.0: 마을 한가운데의 깃대 (stage.js)
   if (p.kind === 'visit' && DS.visitOpen) { A('ok'); DS.visitOpen(p); return; }      // 2.16.0 lt: 마을에 들른 길손 (visit.js)
   if (p.t === 'npc') { A('tap'); var nsp = p.sprite || 'npc_' + (p.look % 4); story((npcLine(p.look) || [p.text]).map(function (l) { return l && typeof l === 'object' ? (l.c ? l : { w: l.w, c: nsp, t: l.t }) : { w: '', c: nsp, t: l }; }), null, '마을 사람'); return; }      // 2.6: 마을 사람은 제 얼굴로 말한다 (초상 = 지도에 선 그 모습)
-  if (p.t === 'arena') { if (DS.arenaOpen) { A('ok'); DS.arenaOpen(); } return; }      // r39 연무장
   if (p.t === 'shop') {
     var hl = p.kind === 'house' ? npcLine('house') : null;
     if (hl) { A('tap'); story(hl, null, '집주인'); return; }
@@ -1797,6 +1796,34 @@ function townRow() {
   G.twSig = JSON.stringify(bd);
   return row;
 }
+// 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
+function secondStrip(box, me, town) {
+  var sim = G.sim, bot = $('#bot'), info = !town && me && !me.arena && !me.veil &&
+    (sim.mode === 'scn' || sim.mode === 'zone') && sim.expRound == null && DS.secondInfo(me.wiSt);
+  bot.classList.toggle('has-second', !!info);
+  if (!info) return;
+  var bar = h('<button type="button" class="second-strip"><span>2단 고유기</span><b>' + esc(info.name) +
+    '</b><small>' + esc(info.when) + '</small><strong></strong><i aria-hidden="true">ⓘ</i></button>');
+  bar.setAttribute('aria-label', info.name + ' · 2단 자동 고유기 설명 보기');
+  bar.addEventListener('click', function () {
+    if (G.sim !== sim || G.sel !== me.id) return;
+    DS.ui.sheet('2단 고유기', function () {
+      return '<h4>' + esc(me.name) + '</h4>' + DS.secondCard(me.wiSt, {L:me.L}) +
+        '<p class="hint">들판과 본편 전투에서 조건을 맞추면 자동으로 발동합니다. 마나와 행동 게이지를 쓰지 않습니다.</p>';
+    });
+  });
+  box.appendChild(bar);
+  G.actEls.push({second:true, b:bar, state:bar.querySelector('strong')});
+}
+function secondTick(e, me) {
+  var learned = DS.tierOfL(me.L) >= 2, a = me._second;
+  var left = a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
+  var label = !learned ? '2단에 배움' : me.dead ? '쓰러짐' : left ? left + '초' : '자동';
+  if (label === e.last) return;
+  e.last = e.state.textContent = label;
+  e.b.classList.toggle('learned', learned);
+  e.b.classList.toggle('cooling', left > 0 && learned && !me.dead);
+}
 function renderActs() {
   var box = $('#acts'), me = G.sim && G.sim.byId[G.sel]; if (!box) return; box.innerHTML = ''; G.actEls = [];
   // r25 dock: 기술 줄은 늘 자리를 잡는다(기술이 없으면 「기술 없음」 빈 칸) — 마을·필드·싸움에서 아래 띠 높이가 같아 지도가 튀지 않는다
@@ -1805,6 +1832,7 @@ function renderActs() {
   var nx = me ? nextSkill(me) : null;      // 2.6: 빈 기술 줄에는 다음에 배울 기술을 흐리게 보여 준다 (「기술 없음」 빈 상자 대신)
   if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b>다음 기술 「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
   var twn = townDock(); dockMode(twn);      // 3.1.0: 마을에서는 기술 줄 자리에 가게 줄 (기술 줄은 감춘다 — style.css #bot.town)
+  secondStrip(box, me, twn);
   if (twn) box.appendChild(townRow());
   if (!me) return;
   var fresh = skFresh(me);
@@ -1896,7 +1924,7 @@ function ultInfo(u) {      // { id: 쓸 수 있는 필살기, born: 타고난 �
   if (u && u.ult && SK[u.ult]) return { id: u.ult, born: u.ult, lock: '' };
   return { id: null, born: born && SK[born] ? born : null, lock: !born ? '필살기가 없다' : !(DS.ultAwake && DS.ultAwake(who)) ? '5단에 깨어난다. 지금 ' + DS.tierOfL(DS.pL(who)) + '단' : '아직 깨어나지 않았다' };
 }
-function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u); return u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
+function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u), me = G.sim.byId[G.sel]; return (me && me.wiSt || '') + ':' + u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
 function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까운 적 (치유·가호는 저 스스로나 가장 다친 가주)
   var foes = G.sim.units.filter(function (v) { return !v.dead && v.side !== u.side && v.side !== 'neutral'; }), d = function (v) { return DS.fpDist ? DS.fpDist(v, u) : Math.abs(v.x - u.x) + Math.abs(v.y - u.y); };      // 2.3.0: 큰 몸은 가장 가까운 칸까지
   if (S.tg === 'self' || S.tg === 'multi') return {};
@@ -2003,6 +2031,7 @@ function updateActs() {
   var q = G.sim.q(me), o = me.order;
   for (var i = 0; i < els.length; i++) {
     var e = els[i];
+    if (e.second) { secondTick(e, me); continue; }
     if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 이름 부르기
     if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
     if (e.S) {
@@ -2691,7 +2720,14 @@ function warpTo(id, pick, open, quiet) {
   A('ok');
   if (fl) toast(z.name + ', 깃발 자리에 도착했다', 2400);
   else if (!quiet) toast(p && (p.t === 'gate' || p.t === 'dungeon') ? (same ? '' : z.name + ', ') + (p.label || '입구') + ' 앞에 도착했다' : z.name + '에 도착했다', 2400);
-  if (p && open) setTimeout(function () { if (G.zone && G.zone.id === id && !G.scn && !G.ending && !(G.sim && G.sim.combat) && !G.hold) openPoi(p); }, 420);
+  if (p && open) {
+    // 같은 들판에서 멀리 남은 적의 전투 표시가 입장을 막지 않게 한다. 문 앞의 적은 걸어갈 때처럼 openPoi의 pressed로 검사한다.
+    var arrival = G.warpAt, field = G.sim;
+    setTimeout(function () {
+      if (G.warpAt !== arrival || G.sim !== field || !G.zone || G.zone.id !== id || G.scn || G.ending || G.hold) return;
+      if (p.t === 'gate' || !(field && field.combat)) openPoi(p);
+    }, 420);
+  }
   return '';
 }
 // 길 안내: 목적지까지의 지역 길(출구를 따라)에서 바로 갈 수 있는 가장 먼 지역. 목적지 자체면 그 장소 앞, 아니면 다음 지역으로 나가는 출구 앞.

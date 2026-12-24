@@ -176,17 +176,17 @@ DS.homeStage = function (s,c,n) {
   var U=DS.ui, key=s.eg.table, pack=key==='bag';
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view hw-view">'+plate(n)+
     '<div class="hw-tag"><b></b><span></span></div></div><div class="dr-edge"></div>'+
-    '<div class="dr-caption"><small><i></i>문 앞 식당　'+([1,5,10,15,20,25,30].indexOf(n)+1)+'화</small><strong>'+U.esc(c.name)+'</strong></div><div class="dr-meter"><b></b></div></div>');
+    '<div class="dr-caption"><small><i></i>문 앞 식당　'+([1,5,10,15,20,25,32].indexOf(n)+1)+'화</small><strong>'+U.esc(c.name)+'</strong></div><div class="dr-meter"><b></b></div></div>');
   var card=bg.querySelector('.hw-tag'), bar=bg.querySelector('.dr-meter b');
   return { cls:'drama hw-story', bg:bg, kind:DS.stageKind, onLine:function (i,l,k,o,back) {
-    var show=!!key && (n===1 && i===0 || n===20 && i>=4 || n===30 && (i===2 || i===3));
-    var flip=show && n===30 && i===3;
+    var show=!!key && (n===1 && i===0 || n===20 && i>=4 || n===32 && (i===2 || i===3));
+    var flip=show && n===32 && i===3;
     card.hidden=!show;
     card.querySelector('b').textContent=flip ? (pack ? '부엌으로' : '솔이에게') : '두 사람 몫';
     card.querySelector('span').textContent=flip ? (pack ? '꼭 앉혀서 먹일 것' : '네가 같이 먹어') : pack ? '싸 갈 것' : '두 분 자리';
     card.classList.toggle('turned',flip);
     o.classList.toggle('dr-still',!!(DS.G.quiet || U.calm() || back));
-    bg.classList.toggle('hw-alone', n===1 && i>0 || n===15 && i<6 || n===30 && i<3);
+    bg.classList.toggle('hw-alone', n===1 && i>0 || n===15 && i<6 || n===32 && i<3);
     bg.classList.toggle('hw-near',show || i===c.lines.length-1);
     bar.style.width=(100*(i+1)/c.lines.length)+'%';
     if (flip && !back && !DS.G.quiet && !U.calm()) U.A('tap');

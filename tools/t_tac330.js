@@ -14,7 +14,7 @@ module.exports = async function (page, shot, L) {
 
   // ── ① 표 · 석 장 고르기 ──
   let c = await ev(() => { var s = DS.G.save, C = DS.TAC, ks = Object.keys(C), o = { n: ks.length, t: DS.TAC_T.length, b: DS.TAC_B.length, txt: ks.map(function (k) { return C[k].n + ' ' + C[k].up + ' ' + C[k].dn; }).join(' / '), offers: [], same: true, kinds: true, distinct: true, pit: DS.tacOffer(s, DS.pit(1)).length };
-    for (var id = 1; id <= 30; id++) { var sc = DS.scn(id), a = DS.tacOffer(s, sc, 0), b = DS.tacOffer(s, sc, 0); o.offers.push(a.join('+')); if (a.join() !== b.join()) o.same = false; if (a.length !== 3 || C[a[0]].k !== 't' || C[a[1]].k !== 't' || C[a[2]].k !== 'b') o.kinds = false; if (a[0] === a[1]) o.distinct = false; }
+    for (var id = 1; id <= 32; id++) { var sc = DS.scn(id), a = DS.tacOffer(s, sc, 0), b = DS.tacOffer(s, sc, 0); o.offers.push(a.join('+')); if (a.join() !== b.join()) o.same = false; if (a.length !== 3 || C[a[0]].k !== 't' || C[a[1]].k !== 't' || C[a[2]].k !== 'b') o.kinds = false; if (a[0] === a[1]) o.distinct = false; }
     var d = 0; for (var n = 0; n < 12; n++) if (DS.tacOffer(s, DS.scn(14), n).join() !== DS.tacOffer(s, DS.scn(14), n + 1).join()) d++; o.changes = d;
     o.uniq = Object.keys(o.offers.reduce(function (m, x) { m[x] = 1; return m; }, {})).length; return o; });
   A(c.n === 12 && c.t === 7 && c.b === 5 && !bad(c.txt), 'twelve cards: seven tactics, five wagers, clean text');

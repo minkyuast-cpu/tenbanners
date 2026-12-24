@@ -7,7 +7,7 @@ module.exports = async function(page,shot,L) {
   await L.newGame(page,{name:'김봄',cls:'arc'}); await close();
   const seat=await ev(()=>{
     const d=DS,s=d.newSave('김한울','arc'); d.houseOpenN(s,6); d.mercTidy(s); d.pSync(s);
-    for(let i=1;i<=30;i++)s.cleared[i]=1;
+    for(let i=1;i<=32;i++)s.cleared[i]=1;
     const ch=s.chars[s.hero]; ch.ls=d.ageOf(s,ch)+1; d.egStart(s);
     const r=d.egYear(s),h=r.stop.heirs.find(h=>h.raw.opt===3);
     const out=d.egSeat(s,r.stop.ch,h);
@@ -15,10 +15,10 @@ module.exports = async function(page,shot,L) {
   });
   A(seat,'다른 집이 이을 때 새 맹주의 실제 이름');
   const rows=await ev(()=>{
-    const D=DS,G=D.G, m=[1,5,10,15,20,25,30]; G.quiet=true;
+    const D=DS,G=D.G, m=[1,5,10,15,20,25,32]; G.quiet=true;
     const bad=[];
     function start(s,rev) {
-      for(let i=1;i<=30;i++)s.cleared[i]=1;
+      for(let i=1;i<=32;i++)s.cleared[i]=1;
       Object.assign(s.eg,{gen:2,on:1,c:{}}); s.r2={ask:2,g:0,c:{},hist:[]};
       s.bestTenths={1:501,2:789}; s.crest=true;
       if(!D.r2Pick(s,rev))bad.push('pick');
@@ -26,10 +26,10 @@ module.exports = async function(page,shot,L) {
     for(const rev of [false,true]) {
       const s=D.newSave('김한울','arc'); start(s,rev);
       if(D.springChapter(s,1))bad.push('early');
-      for(let n=1;n<=30;n++) {
+      for(let n=1;n<=32;n++) {
         const x=D.nextScn(s),o=D.applyClear(s,x);
         D.journeyWin(s,x,{mode:'scn',result:'win',t:12.3},o);
-        if(!o.eg.fresh || o.eg.n!==n || s.eg.bestTenths[x.id]!==123 || !!o.eg.done!==(n===30))bad.push('win'+n);
+        if(!o.eg.fresh || o.eg.n!==n || s.eg.bestTenths[x.id]!==123 || !!o.eg.done!==(n===32))bad.push('win'+n);
         if(n===1) {
           const again=D.applyClear(s,x);
           D.journeyWin(s,x,{mode:'scn',result:'win',t:19},again);
@@ -39,7 +39,7 @@ module.exports = async function(page,shot,L) {
         if(!!chapter!==m.includes(n) || chapter && chapter.lines.length<7 || D.springChapter(s,n+1))bad.push('page'+n);
       }
       const t=D.Save.read(JSON.stringify(s));
-      if(t.bestTenths[1]!==501 || t.bestTenths[2]!==789 || Object.keys(t.eg.bestTenths).length!==30 ||
+      if(t.bestTenths[1]!==501 || t.bestTenths[2]!==789 || Object.keys(t.eg.bestTenths).length!==32 ||
         !m.every(n=>D.springChapter(t,n)))bad.push('load');
       D.egStart(t);
       if(t.eg.bestTenths || t.eg.gen!==3 || D.springChapter(t,1))bad.push('reset');

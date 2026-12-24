@@ -22,6 +22,14 @@ module.exports=async (p,shot,L)=>{
     return [root.querySelector('.trail-now')?.textContent,Array.from(root.querySelectorAll('.trail-found'),e=>e.textContent),wrap.scrollWidth<=wrap.clientWidth+1];
   });
   A(book[0]?.includes('해준')&&book[0].includes('마지막 배에 탄 사람')&&book[1].length===3&&book[1][2].includes('밧줄')&&!book[1].join('').includes('나루')&&book[2],'깬 세 화의 단서만 나옴');
+  const retell=await ev(()=>{
+    const s=JSON.parse(JSON.stringify(DS.G.save));s.cleared={};s.founder='다온';
+    return DS.SCENARIOS.map((sc,i)=>{s.cleared[i+1]=1;return DS.storySoFar(s);});
+  });
+  const keys={1:'한빛탑',10:'옛 전민동',11:'내 목소리',17:'나루',18:'다온',20:'큰물',21:'대답',22:'기사단',25:'물컵',28:'해준',29:'성심당',30:'어린 해준',31:'다온',32:'내일'};
+  A(Object.entries(keys).every(([n,key])=>retell[n-1].includes(key)) &&
+    retell.slice(0,21).every(s=>!s.includes('기사단')) &&
+    retell.slice(0,21).every(s=>!s.includes('성심당')) && retell.slice(0,28).every(s=>!s.includes('봉인을 풀려')),'현재 화에 맞는 마중과 방송, 첫 맹주 이름, 밝혀지지 않은 음모는 숨긴다');
   await draw('recap');
   await tap('.jr-book [data-recall="1"]');
   const speaker=await ev(()=>{

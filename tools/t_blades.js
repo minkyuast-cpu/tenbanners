@@ -14,7 +14,7 @@ module.exports = async (page, shot, L, X) => {
     const c = await ev(() => { var z = DS.G.zone, p = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'blades'; }), h = z.pois.filter(function (p) { return p.t === 'shop' && p.kind === 'house'; }), pole = z.pois.filter(function (p) { return p.kind === 'pole'; })[0];
       return { n: p.length, bx: p[0] && p[0].bx, by: p[0] && p[0].by, door: p[0] && [p[0].x, p[0].y], label: p[0] && p[0].label, houses: h.length, H: [0, 1, 2].map(function (i) { return z.rows[9][15 + i] + z.rows[10][15 + i]; }).join(''), road: z.rows[11][16], pole: pole ? [pole.x, pole.y] : null, theme: z.def.theme }; });
     A(c.n === 1 && c.bx === 15 && c.by === 9 && c.door.join() === '16,11' && c.label === '근린공원', z + ' (' + c.theme + '): 근린공원 stands at (15, 9), door (16, 11), label 「' + c.label + '」');
-    A(c.houses === 2 && c.H === 'HHHHHH' && c.road === 'r' && c.pole && c.pole.join() === '10,9', z + ': same 3×2 footprint and door road, two 민가 left (one became the hall), the pole still at (10, 9)');
+    A(c.houses === 1 && c.H === 'HHHHHH' && c.road === 'r' && c.pole && c.pole.join() === '10,9', z + ': same 3×2 footprint and door road, one 민가 left after the hall and plaza, the pole still at (10, 9)');
     await shot('town_' + z);
   }
   // 문을 누르면 열린다 (가게와 같은 길)

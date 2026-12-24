@@ -30,7 +30,7 @@ var T = DS.FILM_TXT = {
   heir: '{a}{이가} {b}의 뒤를 이어 맹주가 되었다.', heirNo: '{a}{이가} 새 맹주가 되었다.', heir2: ['깃발은 내려가지 않았다.', '빚도 함께 넘겨받았다.', '첫날부터 할 일이 많았다.'],
   lapse: '이을 사람이 없어 스무 해가 흘렀다.', lapse2: '그래도 {a}{이가} 깃발을 다시 올렸다.',
   fuse3: '{a}, {b}, {c}{이가} 한 몸이 되었다.', fuse1: '{a}{이가} 합일했다.', fuse2: ['세 이름이 한 깃발 아래 섰다.', '셋의 힘이 하나로 묶였다.'],
-  boss: '{a}{이가} {b}{을를} 쓰러뜨렸다.', bossNo: '{b}{이가} 쓰러졌다.', bossAt: '{at}의 일이다.', king: ['문이 닫히고 북쪽 하늘이 걷혔다.', '서른 판의 끝이었다.'],
+  boss: '{a}{이가} {b}{을를} 쓰러뜨렸다.', bossNo: '{b}{이가} 쓰러졌다.', bossAt: '{at}의 일이다.', king: ['문이 닫히고 북쪽 하늘이 걷혔다.', '서른두 판의 끝이었다.'],
   stand: '어스름의 문 앞에서 물결을 {w}번 막았다.', stand0: '어스름의 문 앞에서 끝까지 버텼다.', stand2: '그 덕에 평화가 {yw} 이어졌다.',
   hand: '{a}{이가} {b}에게 집안을 넘겨주었다.', hand2: ['살아서 넘긴 깃대였다.', '넘긴 손은 떨리지 않았다.'],
   recall: '{a}{이가} 이름을 듣고 돌아왔다.', recall2: ['새벽에 부른 이름이었다.'],
@@ -124,17 +124,17 @@ function bounds(s, lg, G) {
   return { B: B, Tm: Tm };
 }
 function genNow(s) { return Math.max(1, Math.round(num(s && s.eg && s.eg.gen, 1))); }
-// 끝난 대인가: 앞선 대는 모두 · 지금 대는 서른 판을 마치고 다음 장을 아직 열지 않았을 때
+// 끝난 대인가: 앞선 대는 모두 · 지금 대는 서른두 판을 마치고 다음 장을 아직 열지 않았을 때
 function genDone(s, g) {
   var G = genNow(s); if (g < G) return true; if (g > G) return false;
-  var last = (DS.EG && DS.EG.last) || 30;
+  var last = (DS.EG && DS.EG.last) || 32;
   if (!(s.cleared && s.cleared[last])) return false;
   return !(s.eg && s.eg.on);
 }
 function bossOf(sid) {
   var sc = tryF(function () { return DS.scn(sid); }, null), B = DS.BOSSES || {}, k = sc && sc.boss, b = k && B[k];
   if (!b) return null;
-  if (sid === ((DS.EG && DS.EG.last) || 30) && b.phase2 && B[b.phase2]) { k = b.phase2; b = B[k]; }
+  if (sid === ((DS.EG && DS.EG.last) || 32) && b.phase2 && B[b.phase2]) { k = b.phase2; b = B[k]; }
   return { key: k, name: b.name || '', at: sc.name || '' };
 }
 // 큰 적을 쓰러뜨린 기록 (cutin.js 가 싸움터에서 적는다): 대마다 판 번호가 높은 것 넷까지
@@ -157,7 +157,7 @@ function build(s, g, D) {
   D = D || tryF(function () { return DS.sagaData ? DS.sagaData(s) : null; }, null);
   var G1 = D && D.gens ? D.gens.filter(function (x) { return x.g === g; })[0] : null;
   var y0 = G1 ? Math.max(1, Math.round(num(G1.y0, 1))) : 1, y1 = G1 ? Math.max(y0, Math.round(num(G1.y1, y0))) : y0, seed = (num(s.eg && s.eg.seed, 1) | 0) + g * 131;
-  var C = [], died = {}, last = (DS.EG && DS.EG.last) || 30;
+  var C = [], died = {}, last = (DS.EG && DS.EG.last) || 32;
   function add(k, score, t, idx, sc) { sc.k = k; C.push({ k: k, score: score, t: num(t, tm0), i: idx, sc: sc }); }
   function looks(ids) { return ids.map(function (id) { return lookPid(s, id); }); }
   // 맹주가 깃발을 들다 (그 대의 첫 맹주 · 없으면 앞 대에서 이어 온 맹주)
@@ -303,7 +303,7 @@ function linesOf(F, c, idx) {
     case 'heir': return [fill(n[1] ? T.heir : T.heirNo, v), pick(T.heir2, sd)];
     case 'lapse': return [T.lapse, fill(T.lapse2, v)];
     case 'fuse': return [fill(n.length >= 3 ? T.fuse3 : T.fuse1, v), pick(T.fuse2, sd)];
-    case 'boss': return [fill(n[0] ? T.boss : T.bossNo, v), x.sid === ((DS.EG && DS.EG.last) || 30) ? pick(T.king, F.g) : fill(T.bossAt, v)];
+    case 'boss': return [fill(n[0] ? T.boss : T.bossNo, v), x.sid === ((DS.EG && DS.EG.last) || 32) ? pick(T.king, F.g) : fill(T.bossAt, v)];
     case 'stand': return [x.w > 0 ? fill(T.stand, v) : T.stand0, x.p > 0 ? fill(T.stand2, { yw: DS.standYW ? DS.standYW(x.p) : x.p + '년' }) : ''];
     case 'hand': return [fill(T.hand, v), pick(T.hand2, sd)];
     case 'recall': return [fill(T.recall, v), pick(T.recall2, sd)];
@@ -372,7 +372,7 @@ function backFor(c, W, H) {
   try {
     if (k === 'boss' && c.x && c.x.sid) place = DS.scn(c.x.sid);
     else if (k === 'death' && c.x) place = placeOf(c.x.at);
-    else if (k === 'stand') place = DS.scn((DS.EG && DS.EG.last) || 30);
+    else if (k === 'stand') place = DS.scn((DS.EG && DS.EG.last) || 32);
     if (place && DS.cardArt) { var art = DS.cardArt(k === 'boss' ? place : { theme: place.theme, id: place.id || 0 }, W, H); cv = art && art.querySelector('canvas.sc-land'); if (cv) { cv.className = 'cn-land'; cv.style.width = ''; cv.style.height = ''; } }
   } catch (x) { cv = null; }
   if (!cv) { try { cv = DS.sceneBack ? DS.sceneBack(BACK[k] || 'open', W, H) : null; } catch (x2) { cv = null; } }
@@ -506,7 +506,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   if (eg && eg.done && S) {
     try { DS.filmKeep(S, eg.g); } catch (x) {}
     if (autoOn()) { var cb0 = cb; cb = function () { DS.chronFilm(S, eg.g, function () { if (cb0) cb0(); }, { auto: 1 }); }; }
-  } else if (out && out.first && s && s.id === ((DS.EG && DS.EG.last) || 30) && S) { try { DS.filmKeep(S, genNow(S)); } catch (x2) {} }
+  } else if (out && out.first && s && s.id === ((DS.EG && DS.EG.last) || 32) && S) { try { DS.filmKeep(S, genNow(S)); } catch (x2) {} }
   return sr0.call(this, s, out, cb);
 };
 })();

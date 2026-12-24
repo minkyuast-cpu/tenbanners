@@ -41,8 +41,8 @@ module.exports = async function (page, shot, L) {
   A(c.fz === 'haemil' && c.ft === 'haemil' && !c.fp, 'a save that stood in 가온 wakes up in 해밀');
   // ④-1 해밀에 전설의 전당 건물이 섰다: 이름표가 붙고, 문 앞에서 누르면 전당이 열린다
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil', null, { x: 7, y: 12 }); }); await L.sleep(1600); await L.closeAll(page);
-  c = await ev(() => { const z = DS.G.zone, p = z.pois.filter(q => q.t === 'shop' && q.kind === 'hall')[0], houses = z.pois.filter(q => q.t === 'shop' && q.kind === 'house').length; return { has: !!p, label: p && p.label, x: p && p.x, y: p && p.y, houses, miss: DS.w3Miss ? DS.w3Miss({ rows: z.rows, theme: z.theme, seed: z.seed, pois: z.pois }) : [] }; });
-  A(c.has && c.label === '전설의 전당' && c.houses === 2 && !c.miss.length, 'the town has a hall building with its name on it (door at ' + c.x + ',' + c.y + '), drawn with real art');
+  c = await ev(() => { const z = DS.G.zone, p = z.pois.filter(q => q.t === 'shop' && q.kind === 'hall')[0], houses = z.pois.filter(q => q.t === 'shop' && q.kind === 'house').length; return { plaza:z.pois.filter(q=>q.t==='shop' && q.kind==='arena' && q.x===p.x && q.y<p.y && q.label==='중앙광장').length, has: !!p, label: p && p.label, x: p && p.x, y: p && p.y, houses, miss: DS.w3Miss ? DS.w3Miss({ rows: z.rows, theme: z.theme, seed: z.seed, pois: z.pois }) : [] }; });
+  A(c.has && c.label === '전설의 전당' && c.houses === 1 && c.plaza === 1 && !c.miss.length, 'the town has a hall building with its name on it (door at ' + c.x + ',' + c.y + '), drawn with real art');
   await L.sleep(500); await shot('town');
   await ev(() => DS.openShop('hall')); await L.sleep(500);
   A(await ev(() => !!document.querySelector('#app .ov.hallov')), 'its door opens the hall');

@@ -23,8 +23,8 @@ module.exports = async function (page, shot, L) {
   g = await ev(async () => { var c = DS.G.sim.cmds()[0]; c.gauge = 5; await new Promise(r => setTimeout(r, 400)); return c.gauge; });
   A(g === 100, 'in town the gauge fills right away (' + g + ')');
   // ── 입장 자격 없음 ──
-  const lk = await ev(() => { var o = {}; [2, 13, 21, 30].forEach(function (id) { o[id] = DS.scnLock(DS.scn(id)); }); return o; });
-  A(Object.keys(lk).every(k => lk[k] === null), 'a fresh save may enter scenario 2, 13, 21 and 30 ' + JSON.stringify(lk));
+  const lk = await ev(() => { var o = {}; [2, 13, 21, 32].forEach(function (id) { o[id] = DS.scnLock(DS.scn(id)); }); return o; });
+  A(Object.keys(lk).every(k => lk[k] === null), 'a fresh save may enter scenario 2, 13, 21 and 32 ' + JSON.stringify(lk));
   // 한 입구에 둘: 사막 피라미드 (12 · 13) — 번호 줄에서 13 을 고른다
   await ev(() => DS.enterZone('desert')); await sleep(900); await ev(() => DS.ui.closeAll());
   const gp = await ev(() => { var p = DS.G.zone.pois.filter(function (q) { return q.t === 'gate' && q.ids.length > 1; })[0]; DS.openGateAt(p); var b = document.querySelectorAll('.ov .gpick [data-gp]'); return { n: b.length, h: document.querySelector('.ov .sheet header h3').textContent, dis: document.getElementById('goScn').disabled }; });
@@ -36,7 +36,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.ui.closeAll());
   // 지도 탭: 남은 시나리오가 모두 「바로 가기」 (잠김 없음)
   const mp = await ev(async () => { DS.openMenu('map'); await new Promise(r => setTimeout(r, 400)); var rows = Array.prototype.slice.call(document.querySelectorAll('.msl[data-scn]')); return { n: rows.length, off: rows.filter(function (b) { return b.classList.contains('off'); }).length, lockTxt: !!document.querySelector('.mslock'), hd: Array.prototype.map.call(document.querySelectorAll('.mshd'), function (x) { return x.textContent; }) }; });
-  A(mp.n === 30 && mp.off === 0 && !mp.lockTxt, 'the map lists all 30 scenarios ready to go ' + JSON.stringify(mp));
+  A(mp.n === 32 && mp.off === 0 && !mp.lockTxt, 'the map lists all 32 scenarios ready to go ' + JSON.stringify(mp));
   await shot('map_open');
   await ev(() => DS.ui.closeAll());
   // 지도의 13 줄 → 피라미드 입구가 13 으로 열린다
@@ -48,7 +48,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.ui.closeAll());
   // 다음 세대의 장: 장 안의 순서 잠금이 없고, 장은 서른 판을 다 깬 뒤에야 열린다
   const eg = await ev(() => { var s = DS.G.save, o = {}; o.can0 = DS.egCanStart ? DS.egCanStart(s).why : 'x'; return o; });
-  A(/모든 시나리오/.test(eg.can0) || /30번/.test(eg.can0), 'the next chapter waits for the campaign (' + eg.can0 + ')');
-  const eg2 = await ev(() => { var s = DS.G.save; DS.applyClear(s, DS.scn(30)); var w = DS.egCanStart(s).why; return w; });
-  A(/모든 시나리오/.test(eg2), 'clearing 30 first does not open the next chapter (' + eg2 + ')');
+  A(/모든 시나리오/.test(eg.can0) || /32번/.test(eg.can0), 'the next chapter waits for the campaign (' + eg.can0 + ')');
+  const eg2 = await ev(() => { var s = DS.G.save; DS.applyClear(s, DS.scn(32)); var w = DS.egCanStart(s).why; return w; });
+  A(/모든 시나리오/.test(eg2), 'clearing 32 first does not open the next chapter (' + eg2 + ')');
 };

@@ -38,6 +38,7 @@ function effects(s) {
     if (e.t === 'buff') a.push(({ def: '방어', atk: '공격' }[e.s] || '능력') + ' ' + (e.p > 0 ? '+' : '') + e.p + '%' + dur);
     if (e.t === 'status') a.push(({ slow: '느려짐', burn: '화상', poison: '중독' }[e.s] || '상태 이상') + dur);
     if (e.t === 'hazard') a.push(({ fire: '불길', poison: '독웅덩이', frost: '얼음' }[e.k] || '위험한 땅') + dur);
+    if (e.t === 'pull') a.push('최대 ' + e.n + '칸 끌기');
     if (e.t === 'knock') a.push(e.n + '칸 밀기');
     if (e.t === 'blink') a.push('순간 이동');
     if (e.t === 'emerge') a.push('땅에서 솟기');

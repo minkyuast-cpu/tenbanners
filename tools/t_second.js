@@ -46,6 +46,9 @@ module.exports=async (p,shot,L)=>{
  },swap);
  const one=await duel(false);console.log(one);
  A(one[1]===10 && !one[3] && one[2]==='1+1','1단은 두 번');
+ const strip = p.locator('#acts .second-strip');
+ A(await strip.isVisible() && (await strip.innerText()).includes('2단에 배움'),'1단 기술 줄에 예고');
+ await shot('skillLocked');
  await ev(()=>{
    const s=DS.G.save,h=s.chars[s.hero]; h.ps.L=h.L=11;DS.pSync(s); DS.refreshUnits();DS.hudRepaint();
    DS.showPromo({id:h.id,cls:h.cls,from:1,to:2});
@@ -60,6 +63,23 @@ module.exports=async (p,shot,L)=>{
  console.log(different,same);
  A(!different[3] && different[2]==='1+1' && same[3]==='빈 칼집' && same[2]==='1+3' && different[4]===same[4],'두 번의 기본 공격, 같은 비용, 집중하면 두 번 더');
  await wait(150);await shot('cut');
+ await ev(()=>DS.renderActs());
+ A((await strip.innerText()).includes('빈 칼집') && await strip.locator('strong').innerText()==='12초','자동 고유기 재사용 시계');
+ A(await ev(()=>{const rect=q=>document.querySelector(q).getBoundingClientRect(),bar=rect('.second-strip');
+    const key=rect('#acts .arow.sk [data-sk]');
+    return bar.left>=0 && bar.right<=innerWidth+1 && bar.bottom<=key.top+1 && key.bottom<=innerHeight+1;}),'수동 기술과 겹치지 않는다');
+ await shot('auto');
+ await strip.tap({timeout:4000});await wait(300);
+ A(await p.locator('.ov:not(.ghost) .second-card.active').isVisible() && await fit(),'기술 줄에서 효과를 확인한다');
+ await shot('effect');await L.closeAll(p);
+ await ev(()=>{DS.charSheetOpen(DS.G.save.hero);});await wait(300);
+ const fold=p.locator('[data-pfold=csk]');
+ A((await fold.innerText()).includes('빈 칼집'),'접힌 기술에도 고유기 이름');
+ await fold.tap({timeout:4000});await wait(300);
+ const active=p.locator('.ov:not(.ghost) .second-card.active').last();
+ await active.scrollIntoViewIfNeeded({timeout:4000});
+ A((await active.innerText()).includes('두 번 더') && await fit(),'가문 기술 창에서 고유기 설명');
+ await shot('class');await L.closeAll(p);
  await ev(()=>{DS.wiDexOpen('musashi');});await wait(300);
  A(await dex.locator('.second-card.active').isVisible() && await fit(),'2단에 사용 중');
  await shot('ready');await L.closeAll(p);
@@ -87,5 +107,11 @@ module.exports=async (p,shot,L)=>{
  },d);
  const close=await test(1),far=await test(3);console.log(close,far);
  A(close[0]>0&&!close[1]&&close[2].includes('heojun')&&far[2].includes('heojun')&&!far[1],'허준이 동료의 중독을 풀고 회복');
+ await ev(()=>{DS.renderActs();});
+ A((await strip.innerText()).includes('맥부터 짚자') && !(await strip.innerText()).includes('빈 칼집'),'새로 고른 영웅의 고유기를 표시');
  await shot('heal');
+ await ev(()=>{DS.skillHall('heojun');});await wait(600);
+ const card=p.locator('.skill-room .second-card[data-second="heojun"]');
+ A(await card.count()===1 && (await card.innerText()).includes('맥부터 짚자'),'기술 구경에도 선택한 영웅의 고유기');
+ await card.scrollIntoViewIfNeeded({timeout:4000});await shot('hall');
 };

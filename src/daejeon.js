@@ -250,7 +250,43 @@ function seal(){
       r(-3,-117,6,128,'#fff4ce')+r(-130,7,260,6,'#ffce84')+
       times(7,function(i){return r(-132-i*7,14+i*9,264+i*14,7,'#1a1a3c');}));
 }
+// 같은 회관을 집을 찾은 밤, 맞이할 때, 첫 아침에 같은 자리에서 본다.
+function welcome(k) {
+  var dawn=k==='breakfast', open=k!=='vigil', stone=dawn?'#86625b':'#28334c', ink='#191d34';
+  function windowLight(i){
+    var x=181+i*56+(i>=4?100:0), lit=open || i===3, lamp=lit?'#ffdb83':'#344861';
+    return group('data-lamp="'+(lit?'on':'off')+'"', (lit?dot(x+16,367,49,'#ffd89c1a'):'')+
+      r(x-3,335,42,64,ink)+r(x,338,36,56,lamp)+r(x+16,338,4,56,stone)+r(x,355,36,4,stone)+r(x-6,394,48,4,ink));
+  }
+  return r(0,444,900,356,dawn?'#565066':'#141b32')+
+    times(5,function(i){return r(0,496+i*i*14,900,3,'#10162b66');})+
+    times(11,function(i){return l('M'+(i*90)+' 450l'+((i-5)*57)+' 350','#0c13254a',3);})+
+    r(156,287,588,191,ink)+r(164,294,572,165,stone)+
+    p('M121 290L200 254H700L779 290V305H121Z',ink)+r(132,285,636,6,'#f8ac68')+
+    times(8,windowLight)+r(393,305,114,160,ink)+r(402,317,96,147,open?'#fff2ba':'#263754')+
+    (open ? p('M402 320L419 342V444L402 462ZM498 320L480 342V444L498 462Z','#995753')+
+      p('M402 464H498L703 765H197Z','#f9c36d59')+dot(450,435,120,'#ffce6a26') :
+      r(448,317,4,147,ink)+r(421,348,58,38,'#eed4a3')+r(427,355,44,4,'#714541')+r(427,363,35,4,'#714541')+r(427,371,40,4,'#714541')+dot(437,407,6,'#fcce80'))+
+    times(4,function(i){
+      return r(360-22*i,460+i*18,180+44*i,18,ink)+r(360-22*i,460+i*18,180+44*i,5,open?'#ffda99':'#7684a1');
+    })+times(open?5:1,function(i){
+      var x=[354,523,393,477,422][i], y=[509,491,539,531,507][i];
+      return group('transform="translate('+x+' '+y+') scale('+(i===4 ? .7 : 1)+')"',
+        times(2,function(j){return group('transform="translate('+(j*19)+' 0)"',
+          p('M0 5V-2Q0-14 8-14Q15-14 15-2V5Q8 10 0 5Z',['#dd955f','#63a99d','#9e4451','#535494','#ffdd50'][i])+
+          r(0,5,15,3,'#151728')+r(3,-4,9,7,ink)+r(3,-9,9,2,'#fff8e5a0'));}));
+    })+(dawn ? group('transform="translate(450 583)"',
+      r(-119,7,238,14,'#351d33')+r(-112,21,15,43,ink)+r(97,21,15,43,ink)+r(-119,0,238,8,'#d99764')+
+      times(3,function(i){return group('transform="translate('+(-76+i*76)+' 0)"',
+        p('M-27-20H27Q23-1 1 0Q-22-1-27-20','#ffefd3')+r(-25,-19,50,4,'#86bbbe')+
+        l('M-7-27q9-10 1-18t2-17M8-27q9-10 2-18','#ffefd3a6',4));})) : '')+
+    r(342,239,216,48,ink)+r(347,244,206,38,'#274451')+
+    '<text x="450" y="272" fill="#ffecbd" font-size="25" text-anchor="middle" font-weight="700">전민동 회관</text>';
+}
 DS.parcelArt=function(k){
+  if(k==='vigil'||k==='welcome'||k==='breakfast'){
+    return DS.daejeonArt(k==='breakfast'?'dawn':'river').slice(0,-6)+group('data-bakery="'+k+'"',welcome(k))+'</svg>';
+  }
   var scene=k==='ride'||k==='freed'||k==='steps'||k==='mail'?'dawn':k==='tower'?'below':'river';
   var base=k==='lock'?'<svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">':DS.daejeonArt(scene).slice(0,-6);
   return base+group('data-bakery="'+k+'"',k==='lock'?seal():parcelArt(k))+'</svg>';
@@ -302,7 +338,7 @@ DS.daejeonArt=function(scene){
 DS.cityCut=function(id,kind,part){
   if(!part && (id===0 || id===2 || id===4 || id===28))return 'river';
   if((id===10 && (kind==='below' || (kind==='moon' && part))) || (!part && (id===14 || id===15)))return 'below';
-  if(id===31 && kind==='roofs')return 'dawn';
+  if(id===33 && kind==='roofs')return 'dawn';
   return '';
 };
 DS.cityHeader=function(){

@@ -2868,11 +2868,21 @@ function floatSeat(v, boxes, p, x, y, half, tall) {
 V.drawText = function (g, dt) {
   var i, p, k = this.k, s, self = this, boxes = [], sv = this.vu[this.sel], ss = sv ? this.screenOf(sv.x, sv.y) : null;
   if (this.shopSigns) this.shopSigns.length = 0;
+  var townSignTop = this.inset.top + 15;
+  if (this.sim && this.sim.mode === 'town' && typeof document !== 'undefined') {
+    if (this.W > this.H) townSignTop = 80;
+    else if (this.W <= 480 && document.getElementById('wedtip')) townSignTop += 54;
+  }
   txDp = this.dpr || 1; var plates = txOn();      // 2.15.0: 구워 둔 글자 판의 해상도
   for (i = 0; i < this.pois.length; i++) {
     p = this.pois[i];
     if (!p.label) continue;
     s = this.screenOf(p.lx != null ? p.lx : p.x, p.lyw != null && this.maps[0] && this.maps[0]._w3 ? p.lyw : p.ly != null ? p.ly : p.y);      // 5.0: 3D 세계에서는 입구 이름표를 명소 그림의 머리 위로 (그림을 가리지 않게)
+    // 보이는 건물의 간판은 맨 위 부대 줄과 혼인 안내 아래로 내린다. 누르는 자리도 같은 만큼 옮긴다.
+    if (p.t === 'shop' && s.y < townSignTop) {
+      if (this.screenOf(p.x,p.by + 1).y < townSignTop) continue;
+      s.y = townSignTop;
+    }
     if (s.x < -20 || s.y < -30 || s.x > this.W + 20 || s.y > this.H + 30) continue;
     var pcol = p.state === 'lock' ? '#a7a1c2' : p.state === 'next' ? '#f6cf57' : '#efe6d0', pe = plates ? txSprite(p.label, pcol, 11, 'p', p.sub || '', p.state === 'next' ? '#fff3c4' : '#a7a1c2') : null, lw;
     if (pe) lw = pe.tw / 2 + 8; else { g.font = cvFont(11); lw = g.measureText(p.label).width / 2 + 8; }
@@ -2881,6 +2891,15 @@ V.drawText = function (g, dt) {
       if (hr[hi + 2] - hr[hi] > this.W * 0.5 || s.y + 12 < hr[hi + 1] || s.y - 12 > hr[hi + 3] || lx + pe.w / 2 < hr[hi] || lx - pe.w / 2 > hr[hi + 2]) continue;
       var hl = hr[hi] - pe.w / 2 - 3, hx = hr[hi + 2] + pe.w / 2 + 3;
       if (hl >= pe.w / 2 + 1 && (lx - hl <= hx - lx || hx > this.W - pe.w / 2 - 1)) lx = hl; else if (hx <= this.W - pe.w / 2 - 1) lx = hx;
+    }
+    // 전민동 북쪽 출구 안내가 바로 옆 중앙광장 간판을 덮지 않게 한다.
+    if (p.t === 'exit' && p.side === 'N' && this.shopSigns) {
+      for (var si = 0; si < this.shopSigns.length; si++) {
+        var sign = this.shopSigns[si];
+        if (Math.abs(lx - sign.x) < lw + sign.w && Math.abs(s.y - sign.y) < sign.h + 11) {
+          s.y = sign.y - sign.h - 12;
+        }
+      }
     }
     // 화면 끝에서 밀려난 간판도 실제로 보이는 자리에서 눌러 들어간다.
     if (p.t === 'shop' && this.shopSigns) this.shopSigns.push({ poi:p, x:lx, y:s.y+(p.sub?7:0), w:Math.max(22,lw), h:p.sub?18:14 });

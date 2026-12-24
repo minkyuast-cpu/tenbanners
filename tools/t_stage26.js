@@ -2,7 +2,7 @@
 //   PAGE=../dist/test.html H=844 OUT=qa_out/stage26 node tools/shot.js tools/t_stage26.js
 // ① 도입의 무대: 검은 화면(첫 두 줄) → 밤 언덕(아홉 깃발이 내려간다) → 단톡방 말풍선 → 마을. 전장 메모는 이야기에 없고 코치 표시로 뜬다
 // ② 이야기 창: 타자(첫 탭은 줄을 마저 띄우고 둘째 탭이 넘긴다) · ◀ · 두 번 누름이 줄을 건너뛰지 않는다 · 화자가 바뀌면 초상이 튄다 · 조용한 시험은 바로
-// ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 30번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
+// ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 32번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
 // ④ 깃대: 마을 한가운데 · 20번 전에는 「낡은 깃발」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
 // ⑤ 쓰러짐 창: 죽음 연출 뒤에 · 두 줄 + 「자세히」
 // ⑥ 성당의 의식: 「성당으로」 → 마을 · HUD 걷힘 · 촛불 → 추도 ↔ 후계를 오가도 비문과 가족의 말이 그대로 → 후계 → 마을
@@ -116,12 +116,12 @@ module.exports = async function (page, shot, L, X) {
   await ev(() => { DS.ui.closeAll(); DS.G.save.opt.calm = null; DS.applyCalm(); DS.G.quiet = true; });
 
   // ── ③ 이름 낭독 ──
-  c = await ev(() => { var o30 = DS.scn(30).outro, R = DS.storyRoll; var tagged = o30.filter(function (l) { return l && typeof l === 'object' && l.roll; }), res = DS.storyResolve(o30);
+  c = await ev(() => { var o30 = DS.scn(32).outro, R = DS.storyRoll; var tagged = o30.filter(function (l) { return l && typeof l === 'object' && l.roll; }), res = DS.storyResolve(o30);
     return { n: tagged.length, parsed: tagged.map(function (l) { var r = R(l, l.t); return r ? r.parts.map(function (p) { return p.n; }).join('|') + ' / lead「' + r.lead + '」tail「' + r.tail + '」' : null; }), plain: res.every(function (l) { return typeof l.t === 'string' && l.t.length > 0; }),
       arr: (function () { var r = R({ roll: ['가람', '옹달 2세'] }, '쓰러진 이 2명. 가람. 옹달 2세. 단톡방에 2명이 들어왔다.'); return r ? r.lead + '[' + r.parts.map(function (p) { return p.t; }).join('][') + ']' + r.tail : null; })(),
       bad: R({ roll: 1 }, '') === null && R({ roll: ['없는 이름'] }, '다른 글') === null && R('글', '글') === null }; });
   console.log('     ' + JSON.stringify(c.parsed));
-  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「앞서 온 사람들까지 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '30 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
+  A(c.n === 2 && /^바우\|우레\|제비\|너울\|서슬\|솔개\|달래\|등불\|슬기\|그믐 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「앞서 온 사람들까지 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '32 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
   // 이름은 520ms마다 바뀐다. 첫 그림을 파일에 쓰는 시간이 두 번째 관찰에 더해지지 않게 한다.
@@ -150,14 +150,14 @@ module.exports = async function (page, shot, L, X) {
   A(!c.c && c.on === 4 && c.t === '가. 나. 다.', 'quiet mode: the roll is instant');
   await ev(() => DS.ui.closeAll());
 
-  // ── 저장: 먼저 간 이가 있는 26번 저장(tools/fixtures/v225.json)을 29번까지 올린다 ──
+  // ── 저장: 먼저 간 이가 있는 26번 저장(tools/fixtures/v225.json)을 31번까지 올린다 ──
   const raw = fs.readFileSync(path.join(__dirname, 'fixtures', 'v225.json'), 'utf8');
   const loadLate = async () => {
     await ev((raw) => { DS.ui.closeAll(); DS.G.running = false; DS.G.save = null; try { localStorage.clear(); } catch (e) {} localStorage.setItem(DS.Save.KEY, raw); }, raw);      // 떠날 때의 저장이 덮어쓰지 않게 판을 먼저 내려놓는다
     await page.reload(); await page.waitForSelector('#btnCont', { timeout: 30000 }); await sleep(600);
     await ev(() => document.querySelector('#btnCont').click()); await sleep(1500);
     await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await ev(() => DS.ui.closeAll()); await sleep(300);
-    await L.edit(page, function () { for (var id = 1; id <= 29; id++) if (!s.cleared[id]) DS.applyClear(s, DS.scn(id)); s.opt.cine = 'full'; s.opt.speed = 1; if (s.cineQ) delete s.cineQ; });
+    await L.edit(page, function () { for (var id = 1; id <= 31; id++) if (!s.cleared[id]) DS.applyClear(s, DS.scn(id)); s.opt.cine = 'full'; s.opt.speed = 1; if (s.cineQ) delete s.cineQ; });
     await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil', null, { x: 10, y: 10 }); }); await sleep(900);
     for (let i = 0; i < 12 && (await ev(() => !!document.querySelector('.cine, #app .ov'))); i++) { await ev(() => { if (DS.cineBusy()) DS.cineSkip(); DS.ui.closeAll(); }); await sleep(350); }
   };
@@ -293,12 +293,12 @@ module.exports = async function (page, shot, L, X) {
 
   // ── ⑦ 엔딩 ──
   const playEnding = async (tag, withDead) => {
-    await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[30]) delete DS.G.save.cleared[30]; DS.startScenario(DS.scn(30)); DS.G.pause = true; }); await sleep(900);
+    await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[32]) delete DS.G.save.cleared[32]; DS.startScenario(DS.scn(32)); DS.G.pause = true; }); await sleep(900);
     await L.skipStory(page); await ev(() => DS.ui.closeAll());
     const exp = await ev(() => { DS.G.pause = false; DS.G.sim.win(); var s = DS.G.save; return { dead: DS.storyDead(s).slice(0, 5).map(function (d) { return d.n; }) }; });
     A(withDead ? exp.dead.length > 0 : exp.dead.length === 0, tag + ': save has ' + (exp.dead.length ? 'fallen people (' + exp.dead.join(', ') + ')' : 'no fallen people'));
     await until(() => !!document.querySelector('.ov.story'), 8000);
-    await L.skipStory(page);      // 30번 맺음 (조용한 시험 — 낭독은 ③ 에서 보았다)
+    await L.skipStory(page);      // 32번 맺음 (조용한 시험 — 낭독은 ③ 에서 보았다)
     await until(() => !!document.querySelector('.ov.res26 .rfoot .btn.gold'), 8000);
     for (let i = 0; i < 6 && (await ev(() => !!document.querySelector('.ov.chov'))); i++) { await page.click('.ov.chov [data-ch="a"]').catch(() => {}); await sleep(500); }
     await ev(() => { DS.G.quiet = false; }); await sleep(300);
@@ -398,7 +398,7 @@ module.exports = async function (page, shot, L, X) {
       else await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), b = o && (o.querySelector('.btn.gold:not([disabled])') || o.querySelector('[data-close]')); if (b) b.click(); });
       await sleep(450);
     }
-    const fin = await ev(() => ({ keep: !!document.querySelector('#stgkeep'), top: getComputedStyle(document.querySelector('#top')).visibility, scn: !!DS.G.scn, zone: DS.G.zone.id, cleared: !!DS.G.save.cleared[30], hold: DS.G.hold }));
+    const fin = await ev(() => ({ keep: !!document.querySelector('#stgkeep'), top: getComputedStyle(document.querySelector('#top')).visibility, scn: !!DS.G.scn, zone: DS.G.zone.id, cleared: !!DS.G.save.cleared[32], hold: DS.G.hold }));
     console.log('     chain: ' + chain.join(' → '));
     A(chain.some(h => /의 가문$/.test(h)) && chain.some(h => /다음 세대/.test(h)) && !fin.keep && fin.top === 'visible' && !fin.scn && fin.cleared, tag + ': record → next-generation card → back in the field (' + fin.zone + '), curtain gone and HUD back');
     await ev(() => { DS.G.quiet = true; }); await sleep(300);
@@ -406,9 +406,9 @@ module.exports = async function (page, shot, L, X) {
   };
   await loadLate();
   await playEnding('end_dead', true);
-  // 먼저 간 이가 없는 저장: 새 판을 29번까지 올린다
+  // 먼저 간 이가 없는 저장: 새 판을 31번까지 올린다
   await L.newGame(page, { name: '온새', cls: 'inf' });
-  await L.edit(page, function () { DS.houseOpenN(s, 9); DS.mercTidy(s); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 78; b.exp = 0; } }); DS.mercTidy(s); if (DS.pSync) DS.pSync(s); for (var id = 1; id <= 29; id++) DS.applyClear(s, DS.scn(id)); s.fallen = []; s.opt.cine = 'full'; if (s.cineQ) delete s.cineQ; });
+  await L.edit(page, function () { DS.houseOpenN(s, 9); DS.mercTidy(s); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 78; b.exp = 0; } }); DS.mercTidy(s); if (DS.pSync) DS.pSync(s); for (var id = 1; id <= 31; id++) DS.applyClear(s, DS.scn(id)); s.fallen = []; s.opt.cine = 'full'; if (s.cineQ) delete s.cineQ; });
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(800);
   for (let i = 0; i < 16 && (await ev(() => !!document.querySelector('.cine, #app .ov'))); i++) { await ev(() => { if (DS.cineBusy()) DS.cineSkip(); DS.ui.closeAll(); }); await sleep(350); }
   await playEnding('end_none', false);

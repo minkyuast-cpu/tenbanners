@@ -19,7 +19,7 @@ module.exports = async function (page, shot, L, X) {
 
   // ── ① 1대째의 엔딩 ──
   await L.newGame(page, { cls: 'inf', name: '한울' });
-  await L.edit(page, function () { for (var id = 1; id <= 30; id++) { s.time = (s.time || 0) + 400; DS.applyClear(s, DS.scn(id)); } s.cineQ = []; s.news = []; if (s.lg) { s.lg.pend = []; s.lg.owe = 0; } });
+  await L.edit(page, function () { for (var id = 1; id <= 32; id++) { s.time = (s.time || 0) + 400; DS.applyClear(s, DS.scn(id)); } s.cineQ = []; s.news = []; if (s.lg) { s.lg.pend = []; s.lg.owe = 0; } });
   await L.closeAll(page);
   let c = await ev(() => { var s = DS.G.save; return { gens: DS.chronFilmGens(s), kept: !!(s.film && s.film.g && s.film.g[1]) }; });
   A(c.gens.length === 1 && c.gens[0].g === 1 && c.gens[0].n >= 4 && /1대째, 한울의 시대/.test(c.gens[0].title), 'gen-1 finished: one film, 「' + (c.gens[0] || {}).title + '」 with ' + (c.gens[0] || {}).n + ' scenes');
@@ -63,7 +63,7 @@ module.exports = async function (page, shot, L, X) {
     A(ks.indexOf('rise') >= 0 && ks.indexOf('stand') === ks.length - 1 && ks.filter(k => k === 'birth').length <= 3 && ks.filter(k => k === 'boss').length <= 3, F.g + '대째: has the rise, ends on the last wave, caps hold (' + ks.join(' ') + ')');
   }
   const F1 = c.F[0], F2 = c.F[1];
-  A(F1.sc[0].k === 'rise' && /깃발을 들었다/.test(F1.sc[0].l[0]) && F1.sc.some(x => x.k === 'wed') && F1.sc.some(x => x.k === 'birth') && F1.sc.some(x => x.k === 'death' && x.x.role === 'head' && x.x.at === '달못') && F1.sc.some(x => x.k === 'boss' && x.x.sid === 30) && F1.sc.some(x => x.k === 'legend'), '1대째: rise, marriage, birth, a 가주 lost at 달못, the last boss, a legend');
+  A(F1.sc[0].k === 'rise' && /깃발을 들었다/.test(F1.sc[0].l[0]) && F1.sc.some(x => x.k === 'wed') && F1.sc.some(x => x.k === 'birth') && F1.sc.some(x => x.k === 'death' && x.x.role === 'head' && x.x.at === '달못') && F1.sc.some(x => x.k === 'boss' && x.x.sid === 32) && F1.sc.some(x => x.k === 'legend'), '1대째: rise, marriage, birth, a 가주 lost at 달못, the last boss, a legend');
   const st1 = F1.sc.filter(x => x.k === 'stand')[0];
   A(st1 && st1.x.w === 14 && /14번/.test(st1.l[0]), '1대째: the last wave record (14) is a scene: ' + st1.l.join(' / '));
   const rise2 = F2.sc.filter(x => x.k === 'rise')[0], lordDeath = F2.sc.filter(x => x.k === 'death' && x.x.role === 'lord')[0];

@@ -1,4 +1,4 @@
-// 30화. 두 새 저장에서 갈림을 터치하고 같은 위험을 한 번은 넘기고 한 번은 그대로 맞는다.
+// 32화. 두 새 저장에서 갈림을 터치하고 같은 위험을 한 번은 넘기고 한 번은 그대로 맞는다.
 'use strict';
 const A = require('node:assert/strict');
 module.exports = async function (page, shot, L) {
@@ -14,7 +14,7 @@ module.exports = async function (page, shot, L) {
     await L.newGame(page,{cls:'inf'}); await L.closeAll(page);
     await L.edit(page,function(){
       DS.houseOpenN(s,9);DS.mercTidy(s);
-      for(let i=1;i<=29;i++)s.cleared[i]=1;
+      for(let i=1;i<=31;i++)s.cleared[i]=1;
       s.crest=true;
       DS.charList(s).forEach(c=>{let h=c.id===s.hero?c.ps:DS.bearer(s,c);if(h){h.L=95;h.exp=0}});
       DS.mercTidy(s);DS.pSync(s);
@@ -26,7 +26,7 @@ module.exports = async function (page, shot, L) {
     }
     const picks=()=>ev(()=>[3,13,24].map(n=>DS.chPick(DS.G.save,n)).join(''));
     A.equal(await picks(),route.repeat(3));
-    await ev(()=>{DS.G.quiet=true;DS.ui.closeAll();DS.startScenario(DS.scn(30));DS.G.sim.hunt=true;DS.G.pause=true;});
+    await ev(()=>{DS.G.quiet=true;DS.ui.closeAll();DS.startScenario(DS.scn(32));DS.G.sim.hunt=true;DS.G.pause=true;});
     await wait(880);await L.skipStory(page,30);
     await ev(()=>{
       DS.ui.closeAll();const g=DS.G,s=g.sim,h=s.byId[s.fin.hid];g.quiet=false;g.pause=false;
@@ -129,13 +129,13 @@ module.exports = async function (page, shot, L) {
       await until(()=>document.querySelector('.ov.drama:not(.ghost) .line'));
       const reply=await ev(({target,donor})=>{
         const g=DS.G,s=g.sim,o=document.querySelector('.ov.drama:not(.ghost)');o.born=0;
-        const fallback=DS.scn(30).outro.find(l=>l.rollCall)?.t;
+        const fallback=DS.scn(32).outro.find(l=>l.rollCall)?.t;
         for(let i=0;i<11&&o.isConnected;i++){
           const w=o.querySelector('.who').textContent,t=o.querySelector('.line').textContent;
           if(w===s.byId[target].name && t.includes(s.byId[donor].name)) return {w,t,fallback,art:o.querySelector('[data-bakery]')?.dataset.bakery};
           o.click();
         }
-        return {fallback,fail:o.querySelector('.line')?.textContent,first:g.save.cleared[30]};
+        return {fallback,fail:o.querySelector('.line')?.textContent,first:g.save.cleared[32]};
       },start);
       console.log('점호',reply);A.equal(reply.art,'herb');A.ok(reply.w&&reply.t);A.match(reply.fallback,/개 한 마리/);
       await wait(530);await shot('reply');

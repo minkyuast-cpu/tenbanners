@@ -8,7 +8,7 @@ module.exports=async function(p,shot,L){
   const state=()=>ev(()=>{const s=DS.G.save;return JSON.stringify([s.chs,s.tickets,s.gold,s.cleared,s.items,s.wtk,s.gear,s.party]);});
   async function see(id,after,word,art){
     const t=await ev(([id,after,word])=>{
-      DS.ui.closeAll();const sc=id===31?null:DS.scn(id);
+      DS.ui.closeAll();const sc=id===33?null:DS.scn(id);
       DS.ui.story(sc?(after?sc.outro:sc.intro):DS.LORE.ending,null,sc?sc.name:'엔딩',{shot:{id,after}});
       const o=document.querySelector('.ov.drama:not(.ghost)');o.born=0;
       for(let j=0;j<85&&o.isConnected;j++){
@@ -48,7 +48,7 @@ module.exports=async function(p,shot,L){
   await see(15,true,'나도 탈 수','tower');
   await see(21,true,'밤시루','winter');
   await see(21,true,'밑에서부터','berry');
-  await see(31,false,'누구 찾으시는데요','ride');
+  await see(33,false,'누구 찾으시는데요','ride');
   await ev(x=>{DS.ui.closeAll();DS.G.save=JSON.parse(x);DS.chUi=false;},start);
   await see(29,false,'뒤에 자리','line');
   A(await ev(()=>DS.storyResolve(DS.scn(4).intro).filter(l=>l.t.includes('보리')).some(l=>l.t.includes('자전거를 끌고'))),'고르지 않은 저장에도 보리가 온다');

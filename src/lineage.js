@@ -755,7 +755,7 @@ DS.LAPSE_TXT = {
   forget: '사람들은 그 깃발이 걸어온 길을 잊었다.',
   lost: '깬 시나리오 {c}개가 잊혔다.',
   again: '1번 시나리오부터 다시 걷는다. 처음 깬 보상은 다시 받는다.',
-  egEnd: '{g}대째의 장도 닫혔다. 30번을 다시 깨면 다음 장이 열린다.'
+  egEnd: '{g}대째의 장도 닫혔다. 32번을 다시 깨면 다음 장이 열린다.'
 };
 DS.LIN_TXT.lapse = ['{house}의 대가 끊기고 스무 해가 흘렀다. {a}{이가} 옛 깃발을 다시 들었다. 이야기는 처음으로 돌아갔다.'];
 DS.linAutoHeir = function (s, chId, opt) { if (DS.linEnded(s, chId)) { var lp = DS.linLapse(s, chId, opt); if (lp) return lp.evs; } return DS.linSucceed(s, chId, DS.linAutoPick(s, chId, opt), opt); };      // r35: 가문이 끊겼으면 스무 해가 흐른다 (화면 없이도 갇히지 않게)

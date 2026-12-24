@@ -17,15 +17,18 @@ for(const a of ['a','b','']) for(const b of ['a','b','']) for(const k of ['a','b
   const solo=k==='a';
   A.deepEqual(props(after(25)),k?(solo?['frost','frost']:['windows','windows']):['reverse']);
   A.deepEqual(props(after(29)),k?[solo?'rub':'panes','torn','torn']:['torn','torn']);
-  A.equal(props(D.scn(30).intro)[0],'lock');
-  A.deepEqual(props(after(30)),[k?(solo?'palm':'lastLight'):'ticket','freed']);
-  A.equal(after(30).filter(l=>l.rollCall).length,1);
+  A.equal(props(D.scn(32).intro)[0],'lock');
+  A.deepEqual(props(after(18)),['vigil','vigil']);
+  A.deepEqual(props(D.scn(24).intro),['welcome','welcome']);
+  A.ok(props(D.LORE.ending).includes('breakfast'));
+  A.deepEqual(props(after(32)),['welcome',k?(solo?'palm':'lastLight'):'ticket','freed']);
+  A.equal(after(32).filter(l=>l.rollCall).length,1);
   A.deepEqual(props(D.LORE.ending).filter(x=>x==='steps'||x==='mail'),k?[solo?'steps':'mail']:[]);
   A.equal(JSON.stringify(s),before);
 }
 s.chs={k:'지난 세대',24:'a'};
-A.deepEqual(props(after(30)),['ticket','freed']);
-const lines=after(30), before=JSON.stringify(lines);
+A.deepEqual(props(after(32)),['welcome','ticket','freed']);
+const lines=after(32), before=JSON.stringify(lines);
 const pair={from:1,to:2}, donor={name:'가람'}, saved={ch:'z',name:'새벽',hp:1};
 const sim={fin:{gen:1},result:'win',byId:{1:donor,2:saved}};
 const sv={chars:{z:{}}};

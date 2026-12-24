@@ -158,7 +158,7 @@ module.exports = async (page, shot, L) => {
 
   // ── 마지막 물결 · 30번 마지막 싸움에서도 ──
   await L.newGame(page, { cls: 'inf', name: '물결' });
-  await L.edit(page, function () { DS.houseOpenN(s, 4); DS.mercTidy(s); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s); for (var id = 1; id <= 30; id++) DS.applyClear(s, DS.scn(id)); s.crest = s.crest || 1; s.opt.cine = 'off'; s.eg.intro = 1; ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance'].forEach(function (k) { s.seen[k] = 1; }); });
+  await L.edit(page, function () { DS.houseOpenN(s, 4); DS.mercTidy(s); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s); for (var id = 1; id <= 32; id++) DS.applyClear(s, DS.scn(id)); s.crest = s.crest || 1; s.opt.cine = 'off'; s.eg.intro = 1; ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance'].forEach(function (k) { s.seen[k] = 1; }); });
   await ev(() => { DS.ui.closeAll(); DS.standGo(DS.G.save); }); await sleep(600); await L.skipStory(page); await sleep(600);
   for (let i = 0; i < 80; i++) { if (await ev(() => DS.G.stand && DS.G.stand.std.n >= 1)) break; await sleep(100); }
   c = await ev(() => { var sim = DS.G.sim, T = sim.tri; return { std: !!sim.std, key: T && T.key, n: sim.cmds().length }; });
@@ -171,16 +171,16 @@ module.exports = async (page, shot, L) => {
   await snap('stand');
   await L.newGame(page, { cls: 'inf', name: '새벽' });
   await L.edit(page, function () { DS.houseOpenN(s, 9); DS.mercTidy(s); for (var id = 1; id <= 29; id++) s.cleared[id] = 1; s.crest = true; DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 95; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s); s.opt.cine = 'off'; s.opt.speed = 1; s.items.herb = 20; });
-  await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.startScenario(DS.scn(30)); DS.G.sim.hunt = true; });
-  await sleep(900); await L.skipStory(page, 30); await ev(() => DS.ui.closeAll());
+  await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.startScenario(DS.scn(32)); DS.G.sim.hunt = true; });
+  await sleep(900); await L.skipStory(page, 32); await ev(() => DS.ui.closeAll());
   c = await ev(() => ({ fin: !!DS.G.sim.fin, key: DS.G.sim.tri && DS.G.sim.tri.key }));
-  A(c.fin && c.key, 'scenario 30 final: trio armed (' + c.key + ')');
+  A(c.fin && c.key, 'scenario 32 final: trio armed (' + c.key + ')');
   let fired = false;
   for (let i = 0; i < 160 && !fired; i++) {
     const r = await ev(() => { var sim = DS.G.sim; if (sim.result) return 'end'; if (sim.tri) sim.tri.g = 100; var w = sim.trioWhy(); if (w) return w; var p = sim.trioPick() ? sim.trioCluster(sim.trioUnits()[0]) : null; return sim.trioFire(p ? { x: p.x, y: p.y } : null); });
     if (r === true) fired = true; else if (r === 'end') break; await sleep(150); await L.skipStory(page, 2);
   }
   for (let i = 0; i < 40 && (await ev(() => !!(DS.G.sim.tri && DS.G.sim.tri.run))); i++) await sleep(150);
-  A(fired, 'scenario 30 final: 삼합기 fires without errors');
+  A(fired, 'scenario 32 final: 삼합기 fires without errors');
   await snap('final');
 };

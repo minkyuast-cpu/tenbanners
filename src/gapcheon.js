@@ -3,12 +3,14 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 DS.gapStart=function(s,sc){
-  if(!sc || (sc.id!==4 && sc.id!==8) || sc.pit || sc.stand || sc.gen || s.expRound || s.mode!=='scn')return;
+  if(!sc || (sc.id!==4 && sc.id!==8 && sc.boss!=='sluice') || sc.pit || sc.stand || sc.gen || s.expRound || s.mode!=='scn')return;
   var bands=[], y, x, band=null;
   // 긴 싸움터에는 물줄기가 둘이다. 막사를 놓으며 생기는 짧은 다리는 건널목이 아니다.
   for(y=s.h-1;y>=0;y--){
     var water=0;
-    for(x=0;x<s.w;x++)if(/^(water|ford)$/.test(s.kindAt(x,y)))water++;
+    // 수문은 양쪽 가장자리도 강이다. 가로질러 흐르는 물만 건널목으로 센다.
+    var edge=sc.boss==='sluice'?1:0;
+    for(x=edge;x<s.w-edge;x++)if(/^(water|ford)$/.test(s.kindAt(x,y)))water++;
     if(!water){band=null;continue;}
     if(!band){band={bottom:y,ways:[]};bands.push(band);}
     band.top=y;

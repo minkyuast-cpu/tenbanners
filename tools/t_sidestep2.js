@@ -44,6 +44,12 @@ module.exports=async function(page,shot,L) {
     await page.waitForFunction(t=>document.querySelector('#sideStep:not([hidden])')?.innerText.includes(t),why,{timeout:6500});
     const preview=await ev(()=>{
       const g=DS.G,s=g.sim,u=s.byId[g.sel],el=document.getElementById('sideStep'),r=el.getBoundingClientRect();
+      const bar=document.querySelector('#acts .second-strip');
+      if(bar && bar.offsetWidth) {
+        const label=bar.querySelector('span').getBoundingClientRect(),clock=bar.querySelector('strong').getBoundingClientRect();
+        if(!label.width || !clock.width || label.right>r.left || clock.left<r.right || bar.querySelector('small').offsetWidth)
+          throw Error('비키기가 2단 고유기 표시나 시계를 가린다');
+      }
       const a=DS.sidePlan(s,u);
       return {fits:el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1&&r.width>=44&&r.height>=44&&
         document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest('button')===el,

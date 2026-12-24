@@ -22,16 +22,16 @@ module.exports = async function (page, shot, L) {
   // 모든 사건을 적어 둔다 (지우기 사건이 없는지 · 막 사건의 차례)
   const startFin = async () => {
     await ev(() => {
-      DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[30]) delete DS.G.save.cleared[30];
-      DS.startScenario(DS.scn(30)); var sim = DS.G.sim; window.__ev = []; var e0 = sim.emit; sim.emit = function (e) { window.__ev.push(e.t); return e0.call(this, e); };
+      DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[32]) delete DS.G.save.cleared[32];
+      DS.startScenario(DS.scn(32)); var sim = DS.G.sim; window.__ev = []; var e0 = sim.emit; sim.emit = function (e) { window.__ev.push(e.t); return e0.call(this, e); };
       sim.hunt = true; DS.G.pause = true;
     });
-    await sleep(900); await L.skipStory(page, 30); await ev(() => DS.ui.closeAll());
+    await sleep(900); await L.skipStory(page, 32); await ev(() => DS.ui.closeAll());
     await ev(() => { DS.G.pause = false; DS.G.quiet = false; });
   };
   await startFin();
   let c = await ev(() => { var sim = DS.G.sim, F = sim.fin, h = F && sim.byId[F.hid]; return { fin: !!F, ph: F && F.ph, h: h && h.name, leash: h && h.leash, map: sim.w + 'x' + sim.h, row1: DS.FINAL_MAP[1], posts: sim.units.filter(function (u) { return u.side === 'enemy' && /^g\d/.test(u.grp); }).length, erase: typeof DS.ERASE, eraseTxt: typeof DS.ERASE_TXT, band: !!document.querySelector('#erase') }; });
-  A(c.fin && c.ph === 1 && c.h === '어스름에 묶인 김철수' && c.leash && c.leash.r === 3 && c.map === '13x20', 'scenario 30 builds the five-act fight: 김철수 tethered to the gate (r ' + (c.leash && c.leash.r) + '), arena ' + c.map + ', gate row 「' + c.row1 + '」, ' + c.posts + ' post foes on the approach');
+  A(c.fin && c.ph === 1 && c.h === '어스름에 묶인 김철수' && c.leash && c.leash.r === 3 && c.map === '13x20', 'scenario 32 builds the five-act fight: 김철수 tethered to the gate (r ' + (c.leash && c.leash.r) + '), arena ' + c.map + ', gate row 「' + c.row1 + '」, ' + c.posts + ' post foes on the approach');
   A(c.erase === 'undefined' && c.eraseTxt === 'undefined' && !c.band, 'no name-erase table, text table or band exists any more');
   c = await ev(() => { var s = JSON.parse(JSON.stringify(DS.G.save)); s.erLast = { g: 1, names: ['가람', '나래'], saved: 2, marked: 3 }; s.erPrev = { g: 1, names: ['다솜'] }; s.erN = 4; s.seen.erase = 1; var f = DS.fixSave(s) || s, end = DS.storyResolve(DS.storyFit(DS.LORE.ending, f)).map(function (l) { return l.t; }).join(' / ');
     return { gone: f.erLast === undefined && f.erPrev === undefined && f.erN === undefined && !f.seen.erase, end: /가람|나래|지워졌/.test(end), rows: DS.lgRows ? DS.lgRows(f, 1, 'main').map(function (r) { return r[0]; }).join(',') : '' }; });

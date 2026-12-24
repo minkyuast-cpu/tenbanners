@@ -1,13 +1,13 @@
 // 열 개의 깃발 — 맺음 뒤: 「다음 세대의 장」 (설계서 r7/endgame_spec.md · 3.3.0 r9/nextgen/SPEC.md)
-// 30번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
-// 그다음 1번부터 30번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
+// 32번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
+// 그다음 1번부터 32번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
 // 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll } (DS.egFix 가 채움, SAVE_V 그대로)
 //   위쪽은 순수 함수(화면과 봇 tools/campaign.js 가 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 
-DS.EG = { years: 20, L0: 70, step: 0.35, cap: 2.0, last: 30, P: [0, 85, 70, 55, 40, 25], fresh: 30, freshCap: 90, salt: 9173, gold: 0.5, scnGold: 0.6 };      // r12 경제: gold — 장이 진행 중일 때 처치 골드 배율(들판·장 시나리오) · scnGold — 장 시나리오 보상 골드 배율(다시 깸 35% 위에)      // years: 스무 해 · P: 돌아올 등급별 가망(일반 85 … 전설 25) · fresh: 지난 새벽 뒤 떠난 이의 덧셈(최대 freshCap)
+DS.EG = { years: 20, L0: 70, step: 0.35, cap: 2.0, last: DS.SCENARIOS.length, P: [0, 85, 70, 55, 40, 25], fresh: 30, freshCap: 90, salt: 9173, gold: 0.5, scnGold: 0.6 };      // r12 경제: gold — 장이 진행 중일 때 처치 골드 배율(들판·장 시나리오) · scnGold — 장 시나리오 보상 골드 배율(다시 깸 35% 위에)      // years: 스무 해 · P: 돌아올 등급별 가망(일반 85 … 전설 25) · fresh: 지난 새벽 뒤 떠난 이의 덧셈(최대 freshCap)
 // 장의 글은 lore.js(DS.LORE.gen)에 있다. 여기는 거기 없는 것만: 막의 첫 줄(act) · 쓰러진 곳(fell). {a} 이름  (2.4.1: 늘 가려져 쓰이지 않던 옛 intro · close 기본 글은 걷었다)
 DS.EG_TXT = {
   // r24: 막의 첫 판(1·11·21번)에만, 대수에 따라 돌아가며 — 처음 오는 길인데 낯익다 (같은 줄이 열 판 내내 되풀이되지 않게)
@@ -79,7 +79,7 @@ DS.egFix = function (s) {
   return s;
 };
 function E(s) { if (!s.eg || typeof s.eg !== 'object') DS.egFix(s); return s.eg; }
-DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.eg && s.eg.on) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 30번만으로는 모른다)
+DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.openedAt30 === 1 || (s.eg && s.eg.on)) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 32번만으로는 모른다)
 DS.egActive = function (s) { return DS.egOn(s) && !!(s.eg && s.eg.on); };      // 장이 진행 중인가
 DS.egGen = function (s) { return s && s.eg ? s.eg.gen || 1 : 1; };
 DS.egDone = function (s) { if (!DS.egActive(s)) return 0; var n = 0; for (var k in s.eg.c) if (s.eg.c[k]) n++; return n; };      // 이 장에서 깬 수
@@ -154,7 +154,7 @@ function memLines(m) {
   return flat;
 };
 DS.egMemText = memLines;
-// ── 4.0 돌아온 어스름의 왕 (30번 맺음의 탈출 뒤) — 대마다 30번 도입 끝에, 이 대에 떠난 우리 사람의 이름을 쥐고 문 앞에 앉아 있다 ──
+// ── 4.0 돌아온 어스름의 왕 (32번 맺음의 탈출 뒤) — 대마다 32번 도입 끝에, 이 대에 떠난 우리 사람의 이름을 쥐고 문 앞에 앉아 있다 ──
 // 글은 lore.js gen.king (벌은 대수로 돌아가며). 이름 = 이 장을 연 뒤(스무 해 + 이 장의 싸움) 떠난 이, 장을 닫는 낭독(egCloseLines)과 같은 셈. 김철수의 말은 3대째까지, 그 뒤는 대장이 잇는다.
 var SPK = { '최초의 용사 김철수': 'elder_mundong', '최초의 용사 김철수': 'elder_mundong', '옛 대장 김철수': 'elder_mundong', '어스름의 왕': 'duskking' };
 function goneNames(s, g) {
@@ -216,8 +216,8 @@ DS.egLock = function (sc, s) {
 // ── 장을 연다 ──
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
-  if (!(s.cleared && s.cleared[DS.EG.last])) return { ok: false, why: '30번 엔딩을 본 뒤에 열린다' };
-  if (DS.SCENARIOS.some(function (c) { return !s.cleared[c.id]; })) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 30번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
+  if (!(s.cleared && s.cleared[DS.EG.last])) return { ok: false, why: '32번 엔딩을 본 뒤에 열린다' };
+  if (!DS.egOn(s)) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 32번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
   if (DS.egActive(s)) return { ok: false, why: E(s).gen + '대째의 장이 진행 중입니다' };
@@ -607,7 +607,7 @@ DS.applyClear = function (save, s) {
   if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
     var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
     out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
-    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 30번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
+    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 32번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
       e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
   return out;

@@ -53,11 +53,13 @@ function replayList(s) {
   }).sort(function (a, b) { return b.missing - a.missing || b.sc.id - a.sc.id; });
 }
 // 문 앞 식당. 판 번호 대신 이번 장에서 이긴 서로 다른 판을 센다.
-// 길을 거꾸로 걷거나 30번을 먼저 깨도 이어진다. 읽을 때는 지금의 선택으로 들려준다.
-var meals = [1, 5, 10, 15, 20, 25, 30];
+// 길을 거꾸로 걷거나 32번을 먼저 깨도 이어진다. 읽을 때는 지금의 선택으로 들려준다.
+var meals = [1, 5, 10, 15, 20, 25, 32];
 function progress(s) {
   if (!s.eg || s.eg.gen < 2 || !DS.egOn(s) || DS.egPassOn(s)) return 0;
-  return DS.SCENARIOS.filter(function (sc) { return s.eg.c[sc.id]; }).length;
+  var n = DS.SCENARIOS.filter(function (sc) { return s.eg.c[sc.id]; }).length;
+  // 끝낸 옛 장의 마지막 식탁은 다시 볼 수 있다. 새 장과 진행 중인 장은 실제 승리 수로만 연다.
+  return !s.eg.on && s.openedAt30 && n === 30 && s.eg.c[32] ? 32 : n;
 }
 DS.springChapter = function (s, n) {
   if (meals.indexOf(n) < 0 || n > progress(s)) return null;
@@ -147,7 +149,7 @@ DS.springChapter = function (s, n) {
       sol('어라. 문어다.'),
       gran('그럼 이리 앉아. 오늘은 네가 파를 다 먹어야겠다.')
     ]);
-  case 30:
+  case 32:
     return page('돌아오는 길', [
       '그날의 이야기를 다 들은 아이들이 식탁 밑에서 기어 나왔다.',
       dish ? '마지막 싸움이 끝났다. 긴 상에 첫 접시가 나왔다. 「' + dish + '」.' :
@@ -280,10 +282,10 @@ DS.storybook = function () {
   var n = progress(s), rows = n ? mealShelf(s, n, false) + nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = ['사망 소식', '물 아래의 전민동', '6분의 끝'];
   rows += '<button class="jr-end dr-run" data-run-drama>아홉 시 육 분 · 첫 방송부터 이어 보기 ▷</button>';
   for (var i = 0; i < 3; i++) {
-    var start = i * 10 + 1;
-    var part = done.filter(function (sc) { return sc.id >= start && sc.id < start + 10; });
+    var start = i * 10 + 1, end = i === acts.length - 1 ? DS.SCENARIOS.length : start + 9;
+    var part = done.filter(function (sc) { return sc.id >= start && sc.id <= end; });
     if (!part.length) continue;
-    tabs += '<button data-act="' + i + '">' + start + ' ~ ' + (start + 9) + '번</button>';
+    tabs += '<button data-act="' + i + '">' + start + ' ~ ' + end + '번</button>';
     rows += '<h4 data-part="' + i + '">' + acts[i] + '</h4>';
     rows += part.map(function (sc) {
       var pick = DS.chPick(s, sc.id), choice = pick && DS.CHOICE_TXT[sc.id][pick];
@@ -294,7 +296,7 @@ DS.storybook = function () {
         '<div class="trail-found">' + esc(DS.storyTrail(s,sc.id).found) + '</div></div>';
     }).join('');
   }
-  if (s.cleared[30]) rows += '<button class="jr-end" data-endstory>엔딩 다시 보기 ›</button>';
+  if (s.cleared[DS.SCENARIOS.length]) rows += '<button class="jr-end" data-endstory>엔딩 다시 보기 ›</button>';
   var record = DS.ferryRecord && DS.ferryRecord(s);
   var o = U.overlay('<header class="sh"><h3>이야기 다시 보기</h3><b>' + done.length + ' / ' + DS.SCENARIOS.length + '편</b></header>' +
     '<div class="jr-acts">' + tabs + '</div><div class="sb">' +
@@ -319,7 +321,7 @@ DS.storybook = function () {
     if (d.act != null) {
       U.A('tap'); o.querySelector('[data-part="' + d.act + '"]').scrollIntoView({ block: 'start' }); return;
     }
-    if (d.endstory != null && s.cleared[30]) { U.A('tap'); U.story(DS.LORE.ending, null, '엔딩'); return; }
+    if (d.endstory != null && s.cleared[DS.SCENARIOS.length]) { U.A('tap'); U.story(DS.LORE.ending, null, '엔딩'); return; }
     var id = +(d.read || d.recall), sc = id && DS.scn(id);
     if (!sc || !s.cleared[id]) return;
     var lines = d.read ? sc.intro : sc.outro, pick = DS.chPick(s, id);

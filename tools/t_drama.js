@@ -54,7 +54,7 @@ module.exports = async function(page, shot, L) {
     const scenes=await ev(x=>{
       const s=DS.G.save;s.chs[13]=x;s.chs[24]=x;
       const text=a=>DS.storyResolve(a).map(l=>l.t).join('\n');
-      return [text(DS.scn(6).outro),text(DS.scn(30).outro),text(DS.LORE.ending)];
+      return [text(DS.scn(6).outro),text(DS.scn(32).outro),text(DS.LORE.ending)];
     },k);
     const hits=k==='a'?[/부엌 창에 불/,/「나루\. 마루\./,/표지판.*\n.*그대 글씨.*\n.*막내 올림/]:
       [/휘파람 두 번/,/저 이름은 장부에 없습니다/,/빈손.*\n.*화음을.*\n.*열두 장/];
@@ -75,7 +75,7 @@ module.exports = async function(page, shot, L) {
   }
   await open(8);await shot('boat');
   await open(19);await shot('room');
-  await open(30,true);await shot('gate');
+  await open(32,true);await shot('gate');
   const go=async t=>ev(t=>{
     const o=document.querySelector('.drama');
     for(let i=0;i<45&&o.isConnected;i++){ if(o.querySelector('.line').textContent===t) return true;o.click(); }
@@ -97,7 +97,7 @@ module.exports = async function(page, shot, L) {
     s.cleared[1]=1;s.cleared[3]=1;DS.storybook();
     return {n:titles.size,total,faults};
   });
-  A(scan.n===30&&!scan.faults.length&&scan.total>750,'서른 화 '+JSON.stringify(scan));
+  A(scan.n===32&&!scan.faults.length&&scan.total>750,'서른두 화 '+JSON.stringify(scan));
   const before=await state();
   await wait(600);await shot('book');
   await tap('[data-run-drama]');

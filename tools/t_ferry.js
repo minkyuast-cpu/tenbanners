@@ -3,7 +3,7 @@
 module.exports = async function(page, shot, L) {
   const A=L.assert, ev=(f,a)=>page.evaluate(f,a), wait=L.sleep;
   const tap=async sel=>{ await page.locator(sel).first().tap({timeout:12000}); await wait(380); };
-  const scenes=()=>ev(()=>[6,17,30].map(n=>DS.scn(n).outro.map(l=>l.t||l)));
+  const scenes=()=>ev(()=>[6,17,32].map(n=>DS.scn(n).outro.map(l=>l.t||l)));
   const state=()=>ev(()=>{
     const s=DS.G.save;
     return JSON.stringify([s.chs,s.gold,s.tickets,s.wtk,s.gear,s.cleared,s.party,s.ferry]);
@@ -36,14 +36,14 @@ module.exports = async function(page, shot, L) {
     A((k==='a'?/부엌 불/:/휘파람 두 번/).test(promise),'바르간이 신호를 정한다 '+k);
     await shot('promise-'+k); await L.closeAll(page);
     const lines=await scenes();
-    A(k==='a'?only(lines,light,whistle):only(lines,whistle,light), '6·17·30번 한 갈래만 나온다 '+k);
+    A(k==='a'?only(lines,light,whistle):only(lines,whistle,light), '6·17·32번 한 갈래만 나온다 '+k);
     A(lines.every((l,i)=>l.length===neutral[i].length),'세 장면 모두 넘기는 횟수가 같다 '+k);
     A(await ev(k=>DS.chPick(DS.G.save,3)===k && !DS.G.save.ferry && !DS.chSet(DS.G.save,3,k),k), '새 기록이나 중복 보상 없음 '+k);
-    await ev(()=>{for(let i=1;i<=30;i++) DS.G.save.cleared[i]=1; DS.openMenu('map');});
+    await ev(()=>{for(let i=1;i<=32;i++) DS.G.save.cleared[i]=1; DS.openMenu('map');});
     const before=await state();
     await wait(430); await tap('[data-storybook]');
     A(!/어제의 배 기록/.test(await page.innerText('.jr-book')),'기록 없는 판에는 따로 할 일이 생기지 않는다');
-    for(const [i,n] of [6,17,30].entries()) {
+    for(const [i,n] of [6,17,32].entries()) {
       await tap('[data-act="'+i+'"]'); await tap('[data-recall="'+n+'"]');
       const line=await ev(target=>{
         const o=document.querySelector('.ov.story:not(.ghost)');

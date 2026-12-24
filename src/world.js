@@ -59,7 +59,7 @@ DS.ZONES = {
     terr: { forest: 0.76, hill: 0.68, water: 0.99, mount: 0.78 }, liquid: 'L', lava: 0.8 },
   end: { name: '끝의 땅', theme: 'lava', w: 76, h: 68, seed: 131, L: [82, 100], mobs: ['demon', 'gargoyle', 'ghost', 'darkMage', 'salamander', 'iceGolem'],
     exits: [{ side: 'S', at: 0.5, to: 'ash' }, { side: 'W', at: 0.5, to: 'beyond', tier: 10 }],
-    gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.5, fy: 0.2, icon: 'portal' }],
+    gates: [{ ids: [27], fx: 0.2, fy: 0.7, icon: 'obelisk' }, { ids: [28], fx: 0.8, fy: 0.7, icon: 'icecastle' }, { ids: [29], fx: 0.2, fy: 0.35, icon: 'volcano' }, { ids: [30], fx: 0.8, fy: 0.36, icon: 'fort' }, { ids: [31], fx: 0.5, fy: 0.46, icon: 'castle' }, { ids: [32], fx: 0.5, fy: 0.2, icon: 'portal' }],
     terr: { forest: 0.8, hill: 0.66, water: 0.99, mount: 0.76 }, liquid: 'L', lava: 0.76 },
   // 5.3.0 지도 밖: 끝의 땅 너머의 고난이도 들판 둘 (시나리오 입구가 없다 — 사냥과 필드 보스만). more = 무리마다 한 마리 더
   beyond: { name: '지도 밖 설원', theme: 'snow', w: 80, h: 72, seed: 151, L: [98, 106], more: 1, mobs: ['frostWisp', 'iceThorn', 'banshee', 'shade', 'darkKnight', 'gargoyle', 'iceGolem', 'ashGiant'],
@@ -187,9 +187,9 @@ function buildField(id, Z) {
 }
 // 마을: 19×17, 가운데 십자 길과 가게들
 // r37: 무기점·방어구점이 없어졌다 — 그 자리는 대장간(강화만) 하나와 민가. 장비는 적이 떨어뜨린다
-var SHOPS = [['forge', 2, 3], ['house', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
-DS.SHOP_NAME = { forge: '중앙상가', weapon: '중앙상가', armor: '중앙상가', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
-DS.SHOP_USE = { forge: '대장간', item: '잡화점', blades: '칼 뽑기' };
+var SHOPS = [['forge', 2, 3], ['arena', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
+DS.SHOP_NAME = { forge: '중앙상가', weapon: '중앙상가', armor: '중앙상가', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', arena: '중앙광장', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
+DS.SHOP_USE = { arena: '연무장', forge: '대장간', item: '잡화점', blades: '칼 뽑기' };
 function buildTown(id, Z) {
   var w = 19, h = 17, g = grid(w, h, Z.theme === 'coast' ? 'd' : '.'), x, y, pois = [], rnd = DS.rng(id.length * 131 + 7);
   for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (x === 0 || y === 0 || x === w - 1 || y === h - 1) g[y][x] = 'F';
@@ -256,7 +256,7 @@ DS.say = function (who, t) {
 var say = DS.say;
 
 // ───────── 시나리오 ─────────
-// 1막(1~10) 물려받은 빚 · 2막(11~20) 지워지는 이름 · 3막(21~30) 넘겨주는 사람들. 도입 · 맺음 글은 story2.js 에 있다 (2.4.0 — 여기에는 판의 틀만)
+// 1막(1~10) 물려받은 빚 · 2막(11~20) 지워지는 이름 · 3막(21~32) 넘겨주는 사람들. 도입 · 맺음 글은 story2.js 에 있다 (2.4.0 — 여기에는 판의 틀만)
 function T(id, name, zone, boss, L, layout, theme, mobs, reward, intro, outro) {
   return { id: id, name: name, zone: zone, boss: boss, L: L, layout: layout, theme: theme, mobs: mobs, reward: reward || {}, intro: intro, outro: outro,
            tier: id >= 27 ? 9 : id >= 21 ? 8 : 0, diff: (DS.TUNE && DS.TUNE[id]) || 1 };
@@ -291,7 +291,9 @@ DS.SCENARIOS = [
   T(27, '불타는 표석', 'end', 'apostle', 84, 'volcano', 'blood', ['demon', 'salamander', 'darkPriest'], {}, null, null),
   T(28, '얼어붙은 성', 'end', 'glacia', 89, 'ice', 'snow', ['iceGolem', 'ghost', 'darkMage'], {}, null, null),
   T(29, '성난 화산', 'end', 'ignar', 94, 'volcano', 'lava', ['salamander', 'demon', 'gargoyle'], {}, null, null),
-  T(30, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
+  T(30, '갑천 수문', 'end', 'sluice', 96, 'sluice', 'grass', ['iceGolem', 'lizard', 'darkKnight', 'ghost'], {}, null, null),
+  T(31, '한빛탑 전망대', 'end', 'chime', 98, 'gallery', 'sky', ['gargoyle', 'darkMage', 'harpy', 'ghost'], {}, null, null),
+  T(32, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
 ];
 DS.scn = function (id) { return DS.SCENARIOS[id - 1]; };
 DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if (!save.cleared[DS.SCENARIOS[i].id]) return DS.SCENARIOS[i]; return null; };
@@ -362,7 +364,7 @@ DS.scnPosts = function (s, H, n) {
 };
 function buildMap(s, H) {
   var SH = H || DS.scnH(s), long = SH > SH0;
-  var seed = s.id * 37 + 11, rnd = DS.rng(seed), L = s.layout, base = L === 'cave' ? (s.cav && s.cav.base) || '.' : { desert: 'd', oasis: 'd', ice: 'i', moon: '_', hall: '_', deck: 'v', gate: '_' }[L] || '.';
+  var seed = (s.boss === 'herald' ? 30 : s.id) * 37 + 11, rnd = DS.rng(seed), L = s.layout, base = L === 'cave' ? (s.cav && s.cav.base) || '.' : { desert: 'd', oasis: 'd', ice: 'i', moon: '_', hall: '_', deck: 'v', gate: '_', gallery: 'v' }[L] || '.';
   var g = grid(SW, SH, base), x, y;
   function Y(v) { return v <= 4 ? v : v >= 16 ? v + (SH - SH0) : 4 + Math.round((v - 4) * (SH - 8) / 12); }      // 예전 줄 → 지금 줄
   function nz(ch, thr, sc, k, y0, y1) {
@@ -409,6 +411,24 @@ function buildMap(s, H) {
       break;
     case 'ice': border('#'); nz('w', 0.72, 3, 1, 4, SH - 5); nz('p', 0.84, 2, 2, 4, SH - 5); gateCh = '#'; break;
     case 'swamp': nz('s', 0.6, 3, 1); nz('w', 0.74, 4, 2, 4, SH - 5); nz('f', 0.7, 3, 3); gateCh = 'w'; break;
+    case 'sluice':
+      // 두 물길을 건너는 다리. 위쪽은 넓은 다리 하나, 아래쪽은 양 갈래 나무다리.
+      border('w');
+      [Y(7), Y(13)].forEach(function (row, lower) {
+        rect(1, row - 1, 11, row + 1, 'w');
+        if (lower) { rect(2, row - 1, 3, row + 1, '='); rect(9, row - 1, 10, row + 1, '='); }
+        else rect(5, row - 1, 7, row + 1, '=');
+      });
+      rect(2, Y(9), 3, Y(11), 'f'); rect(9, Y(9), 10, Y(11), 'f');
+      break;
+    case 'gallery':
+      // 두 전망 난간 사이에 빈 승강로. 종의 십자 공격은 위층에서 대각선으로 피한다.
+      rect(1, 1, 11, SH - 1, '_');
+      [Y(7), Y(12)].forEach(function (row) {
+        rect(4, row - 1, 8, row + 1, 'v');
+        [2, 10].forEach(function (x) { g[row - 2][x] = g[row + 2][x] = 'p'; });
+      });
+      break;
     case 'deck':
       rect(2, 4, 10, SH - 2, '_'); rect(4, 2, 8, 3, '_'); rect(3, 3, 9, 3, '_'); g[Y(7)][6] = 'p'; g[Y(13)][6] = 'p'; g[Y(10)][3] = 'p'; g[Y(10)][9] = 'p';
       if (long) { g[Y(8.5)][4] = 'p'; g[Y(8.5)][8] = 'p'; g[Y(11.5)][4] = 'p'; g[Y(11.5)][8] = 'p'; }      // 긴 갑판: 돛대와 짐 더미가 더 있다
@@ -444,6 +464,7 @@ function buildMap(s, H) {
   x = 6; var pathX = [];
   var fortRows = L === 'fort' ? (long ? [Y(12), Y(8.5), Y(5)] : [12, 5]) : null, hallRows = L === 'hall' || L === 'gate' ? (long ? [Y(13.5), Y(11), Y(8.5) + 1, Y(6)] : [11, 6]) : null;
   for (y = SH - 2; y >= 2; y--) {
+    if (L === 'gallery' || L === 'sluice') continue; // 처음부터 이어진 두 길을 보존한다
     if (L !== 'deck' && rnd() < 0.3) { var nx = Math.max(2, Math.min(SW - 3, x + (rnd() < 0.5 ? -1 : 1))); open(nx, y + 1); x = nx; }
     if (fortRows && fortRows.indexOf(y) >= 0) { x = y === fortRows[0] ? (x < 6 ? 3 : 9) : long && y === fortRows[1] ? (x < 6 ? 2 : 10) : 6; open(x, y + 1); }      // 성벽의 문으로
     if (hallRows && hallRows.indexOf(y) >= 0) { var hi = hallRows.indexOf(y), side = long ? (hi === 0 || hi === 1) : hi === 0; x = side ? 6 : (x <= 6 ? 2 : 10); open(x, y + 1); }      // 양옆이 막힌 벽은 가운데로, 가운데가 막힌 벽은 옆으로
@@ -494,7 +515,7 @@ DS.formation = function (specs, starts) {
 };
 // 시나리오 전투 준비물: 지형, 적, 출발 자리
 DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
-  var SH = DS.scnH(s), long = SH > SH0, g = buildMap(s, SH), rnd = DS.rng(s.id * 91 + 3), base = g[SH - 2][6], y, n = s.pit ? 12 : s.id;
+  var SH = DS.scnH(s), long = SH > SH0, g = buildMap(s, SH), rnd = DS.rng((s.boss === 'herald' ? 30 : s.id) * 91 + 3), base = g[SH - 2][6], y, n = s.pit ? 12 : s.id;
   if (!connect(g, 6, SH - 2, 6, 2)) for (y = 2; y <= SH - 2; y++) if (BLOCK[g[y][6]]) g[y][6] = g[y][6] === 'w' ? '=' : base;
   var size = n <= 2 ? 2 : n <= 20 ? 3 : 4, nPost = long ? (n <= 2 ? DS.SCN_LONG.postsEarly : DS.SCN_LONG.posts) : n <= 2 ? 2 : 3, units = [], diff = forceDiff || DS.tuneFor(heroCls, s.id) || s.diff || 1, gi = 0;
   if (!forceDiff && !s.pit && !s.gen && DS.scnHard) diff *= DS.scnHard(s.id);      // 2.2.4: 시나리오는 조금 더 세게 (tune.js DS.HARD)
@@ -555,7 +576,7 @@ DS.buildScenario = function (s, partyN, heroCls, forceDiff) {
   var start = [[6, 17], [4, 17], [8, 17], [6, 18], [5, 18], [7, 18], [4, 18], [8, 18], [5, 19], [7, 19], [6, 19], [3, 18], [9, 18], [5, 17], [7, 17], [3, 17], [9, 17], [4, 19], [8, 19], [3, 19], [9, 19], [6, 16], [5, 16], [7, 16]].map(function (p) { return [p[0], p[1] + (SH - SH0)]; });      // 2.2.0: 모두 싸운다 — 열 가문 + 가문원까지 (출발 칸 y16~19 · x3~9 는 늘 비워 둔다)
   // 5.43.0 방의 흔적: 초소 사이의 방 구석에 소품 하나씩 (roomprops.js · 그림뿐이라 길과 싸움에 닿지 않는다 · 따로 굴린 씨앗이라 적의 자리는 그대로다)
   var decor = long && s.boss && s.boss !== 'herald' && !s.pit && !s.gen && DS.scnProps ? DS.scnProps(g, posts.slice(0, nPost), units, s.id, s.theme) : [];
-  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: s.id * 13 + 1, h: SH, posts: posts.slice(0, nPost), decor: decor };
+  return { map: rowsOf(g), theme: s.theme, units: units, start: start, objective: objective, waves: waves, mk: mk, seed: (s.boss === 'herald' ? 30 : s.id) * 13 + 1, h: SH, posts: posts.slice(0, nPost), decor: decor };
 };
 // 보상 적용. 돌려주는 값: 화면에 보여 줄 목록
 // 2.2.4: 시나리오로 가문이 합류하던 길(DS.joinOf · DS.joinPlan · DS.startSwap)은 걷었다. 보상의 join 은 이제 「처음 깨면 모집권 한 장 더」와 이야기(5번 맺음 글)만 읽는다
@@ -621,7 +642,7 @@ DS.lapseRestart = function (save) {
   var e = save.eg && typeof save.eg === 'object' ? save.eg : null, wasEg = !!(e && e.on);
   if (wasEg) { h.g = e.gen; e.on = 0; e.c = {}; if (e.call && e.call.used === 0) e.call.used = 2; }      // 진행 중인 장은 닫힌다 (세대 수는 그대로)
   R.n++; R.best = Math.max(R.best, top); R.bc = Math.max(R.bc || 0, ids.length); R.hist = R.hist.concat([h]).slice(-DS.RUNS_MAX);
-  save.runs = R; save.cleared = {};
+  save.runs = R; save.cleared = {}; delete save.openedAt30;
   if (!DS.ZONES[save.zone]) { save.zone = 'haemil'; save.pos = null; }      // 지역은 시나리오로 잠기지 않는다 (단 경고만) — 엉뚱한 칸만 바로잡는다
   if (!DS.ZONES[save.town] || !DS.ZONES[save.town].town) save.town = 'haemil';
   return { c: ids.length, top: top, run: R.n + 1, best: R.best, eg: wasEg ? h.g : 0 };

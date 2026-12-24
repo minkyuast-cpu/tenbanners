@@ -18,7 +18,7 @@ module.exports=async function(p,shot,L){
   await L.newGame(p,{cls:'inf'});await L.closeAll(p);
   await L.edit(p,function(){
     s.opt.cine='off';s.cineQ=[];s.news=[];
-    for(let i=1;i<=30;i++)s.cleared[i]=1;
+    for(let i=1;i<=32;i++)s.cleared[i]=1;
     s.chars[s.hero].ls=DS.ageOf(s,s.chars[s.hero])+55;
     DS.chUi=true; DS.G.quiet=true;
   });
@@ -95,7 +95,7 @@ module.exports=async function(p,shot,L){
     DS.ui.closeAll();
     const g=DS.G, s=g.save=DS.Save.read(raw);
     DS.r2Pick(s,false);
-    for(let i=1;i<=30;i++)if(i!==13)s.eg.c[i]=1;
+    for(let i=1;i<=32;i++)if(i!==13)s.eg.c[i]=1;
     const sc=g.scn=DS.nextScn(s),out=DS.applyClear(s,sc);
     g.scn=null; g.save=DS.Save.read(JSON.stringify(s));
     const lg=g.save.lg;

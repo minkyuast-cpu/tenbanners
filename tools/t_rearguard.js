@@ -5,7 +5,7 @@ module.exports=async function (page,shot,L) {
   await L.newGame(page,{cls:'inf'});await L.closeAll(page);
   await ev(()=>{
     const g=DS.G,s=g.save;g.quiet=true;
-    for(let i=1;i<=30;i++)s.cleared[i]=1;
+    for(let i=1;i<=32;i++)s.cleared[i]=1;
     s.eg={gen:2,on:1,c:{},hist:[]};s.r2={ask:2,c:{},g:0,hist:[]};
     DS.egFix(s);DS.r2Pick(s,true);
     for(const cls of ['cle','arc'])DS.houseOpen(s,cls,null,3);

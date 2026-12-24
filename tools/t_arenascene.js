@@ -24,7 +24,7 @@ module.exports=async function (p,shot,L) {
     try {
       // 기기 속도에 따라 두 값이 함께 켜질 수 있어 따로 검사하고 끝에 되돌린다.
       v.lite=false; v.lowFx=false;
-      for (var n=1; n<=30; n++) {
+      for (var n=1; n<=32; n++) {
         G.scn=DS.scn(n);
         var b=DS.buildScenario(G.scn,1,'inf');
         v.map={theme:b.theme,rows:b.map,seed:n}; v.mh=b.map.length;      // 5.34.0: 싸움터의 길이는 판마다 다르다 (긴 던전 36칸 · 마지막 싸움 20칸)
@@ -47,6 +47,6 @@ module.exports=async function (p,shot,L) {
     }
     return out;
   });
-  L.assert(!result.length,'본편 30곳과 그림 설정, 전투 상태 '+JSON.stringify(result));
-  await enter(1); await enter(17); await enter(26); await enter(30);
+  L.assert(!result.length,'본편 32곳과 그림 설정, 전투 상태 '+JSON.stringify(result));
+  await enter(1); await enter(17); await enter(26); await enter(30); await enter(31); await enter(32);
 };

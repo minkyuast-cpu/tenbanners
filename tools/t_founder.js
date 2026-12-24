@@ -2,7 +2,7 @@
 //   W=390 H=844 PAGE=../dist/test.html OUT=<폴더> node tools/shot.js tools/t_founder.js
 // ① DS.founderText: 조사마다, 받침 있는 이름(찡규민) · 받침 없는 이름(미르) · ㄹ 받침(한별) · 로마자(Mina). 두 번 바꿔도 같다. 이름이 없으면 그대로
 // ② 훑기: 서른 화의 도입과 맺음(저장 여러 가지), 엔딩, 막간, 다음 세대의 장, 마지막 싸움의 글, 줄거리, 마을 사람, 장비 이름과 내력. 이름이 없으면 예전과 한 글자도 다르지 않다
-// ③ 화면: 30화의 이야기 창(화자, 관계 표시, 초상, 타자), 도움말, 장비 창, 마지막 싸움의 띠와 싸움터 글자
+// ③ 화면: 32화의 이야기 창(화자, 관계 표시, 초상, 타자), 도움말, 장비 창, 마지막 싸움의 띠와 싸움터 글자
 // ④ 지켜보기: #app 에 끼운 글이 바뀐다. 이름이 없으면 그대로 둔다. 공지사항의 옛 기록은 건드리지 않는다. 상관없는 글 2,000번 고치기에 드는 시간
 const L = require('./lib.js');
 module.exports = async (page, shot) => {
@@ -78,7 +78,7 @@ module.exports = async (page, shot) => {
       DS.SCENARIOS.forEach(sc => ['intro', 'outro', 'outroAlt'].forEach(k => { let raw; try { raw = sc[k]; } catch (e) { raw = null; } if (raw) res(tag + ' ' + sc.id + '.' + k, raw); }));
       [['prologue', LORE.prologue], ['prologueR', LORE.prologueR], ['ending', LORE.ending]].forEach(x => { let f; try { f = DS.storyFit(x[1], sv); } catch (e) { f = []; } res(tag + ' ' + x[0], f); });
       (LORE.campAll || LORE.camp || []).forEach(cp => { let ls; try { ls = cp.lines; } catch (e) { ls = null; } if (ls) res(tag + ' camp.' + cp.id, ls); });
-      for (let id = 1; id <= 30; id++) { const t = DS.storyTrail(sv, id); if (t) { put(tag + ' trail.' + id + '.before', '', t.before); put(tag + ' trail.' + id + '.ask', '', t.ask); put(tag + ' trail.' + id + '.found', '', t.found); } }
+      for (let id = 1; id <= 32; id++) { const t = DS.storyTrail(sv, id); if (t) { put(tag + ' trail.' + id + '.before', '', t.before); put(tag + ' trail.' + id + '.ask', '', t.ask); put(tag + ' trail.' + id + '.found', '', t.found); } }
       put(tag + ' sofar', '', shown(DS.storySoFar(sv)));
       // 마을 사람은 누를 때마다 다음 줄로 넘어간다(어디서 시작할지는 앞서 누른 횟수에 달렸다). 한 바퀴를 모아 글 순서로 늘어놓는다
       ['haemil', 'dodam', 'gaon'].forEach(z => [0, 1, 2, 3, 4, 'house'].forEach(i => {
@@ -88,7 +88,7 @@ module.exports = async (page, shot) => {
       }));
       try { res(tag + ' stand', DS.standIntroLines(sv)); } catch (e) {}
     };
-    const mk = (cls) => DS.newSave('시험', cls), all = (s, n) => { for (let i = 1; i <= (n || 30); i++) s.cleared[i] = 1; return s; }, open = (s) => { DS.houseOpenN(s, 9); DS.mercTidy(s); return s; };
+    const mk = (cls) => DS.newSave('시험', cls), all = (s, n) => { for (let i = 1; i <= (n || 32); i++) s.cleared[i] = 1; return s; }, open = (s) => { DS.houseOpenN(s, 9); DS.mercTidy(s); return s; };
     const pick = (s, a, b, c2) => { s.chs = { k: DS.cycKey ? DS.cycKey(s) : 'g1r0', 3: a, 13: b, 24: c2 }; return s; };
     try {
       walk('새 판', keepSave);
@@ -97,8 +97,8 @@ module.exports = async (page, shot) => {
       walk('고른 답 aaa', pick(all(open(mk('mag'))), 'a', 'a', 'a'));
       walk('고른 답 bbb', pick(all(open(mk('cle'))), 'b', 'b', 'b'));
       walk('고른 답 aba', pick(all(mk('arc'), 29), 'a', 'b', 'a'));
-      (function () {      // 30화만 남은 센 부대: 마을의 소문이 문 이야기를 한다
-        const s = all(mk('pike'), 29); DS.charList(s).forEach(ch => { const b = ch.id === s.hero ? ch.ps : DS.bearer(s, ch); if (b) { b.L = 95; b.exp = 0; } ch.L = 95; }); DS.mercTidy(s); if (DS.pSync) DS.pSync(s);
+      (function () {      // 32화만 남은 센 부대: 마을의 소문이 문 이야기를 한다
+        const s = all(mk('pike'), 31); DS.charList(s).forEach(ch => { const b = ch.id === s.hero ? ch.ps : DS.bearer(s, ch); if (b) { b.L = 95; b.exp = 0; } ch.L = 95; }); DS.mercTidy(s); if (DS.pSync) DS.pSync(s);
         walk('문 앞까지 온 판', s);
       })();
       (function () {      // 모두 대를 이었다 (t_story 의 (c) 와 같은 저장)
@@ -112,7 +112,7 @@ module.exports = async (page, shot) => {
       (function () {      // 다음 세대의 장: 도입, 2~6대째의 돌아온 왕, 장을 닫는 글
         const s = mark(all(open(mk('inf')))); DS.G.save = s;
         let ls = [].concat(DS.egIntroLines());
-        for (let g = 2; g <= 6; g++) { [1, 11, 21, 30].forEach(n => { const sc = DS.egScn(n, g, s); ls = ls.concat(sc.intro || []); }); ls = ls.concat(DS.egKingLines(s, g), DS.egCloseLines(g, s)); }
+        for (let g = 2; g <= 6; g++) { [1, 11, 21, 32].forEach(n => { const sc = DS.egScn(n, g, s); ls = ls.concat(sc.intro || []); }); ls = ls.concat(DS.egKingLines(s, g), DS.egCloseLines(g, s)); }
         res('다음 세대', ls);
         // 마지막 싸움: 막의 글과 말하는 이(final.js TX), 생방송 장면(airwaves.js. final.js 가 띠에 올리기 전에 이름을 바꾼다)
         const T = DS.finText();
@@ -131,7 +131,7 @@ module.exports = async (page, shot) => {
   }, mode);
   const old = await sweep('off'), base = await sweep('');
   const withName = old.filter(r => (r[1] + r[2]).indexOf(K) >= 0), uniq = new Set(withName.map(r => r[1] + '|' + r[2]));
-  A(old.length > 12000 && withName.length >= 200 && uniq.size >= 45, 'the sweep reads ' + old.length + ' displayed strings (30 episodes × 17 saves, ending, camp scenes, next generations, final battle, story trail, townsfolk, gear); ' + withName.length + ' name him (' + uniq.size + ' different)');
+  A(old.length > 12000 && withName.length >= 200 && uniq.size >= 45, 'the sweep reads ' + old.length + ' displayed strings (32 episodes × 17 saves, ending, camp scenes, next generations, final battle, story trail, townsfolk, gear); ' + withName.length + ' name him (' + uniq.size + ' different)');
   if (JSON.stringify(old) !== JSON.stringify(base)) { let k = 0; console.log('     길이 ' + old.length + ' / ' + base.length); old.forEach((r, i) => { if (k < 12 && JSON.stringify(r) !== JSON.stringify(base[i])) { k++; console.log('     다르다 ' + JSON.stringify(r) + ' ≠ ' + JSON.stringify(base[i])); } }); }
   A(JSON.stringify(old) === JSON.stringify(base), 'without a founder every one of the ' + base.length + ' strings is byte for byte what the game showed before');
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cnt = (s, sub) => s.split(sub).length - 1;
@@ -160,7 +160,7 @@ module.exports = async (page, shot) => {
       const find = (t) => got.some(r => r[2] === t || r[1] === t);
       const want = ['열쇠에 달린 문패에는 「전민동 회관. 집주인 [찡규민]」이라고 적혀 있었다.', '문 안쪽에서 [찡규민]이 탑의 마지막 고리를 붙들고 있었다. 손바닥에 못이 두 개 박힌 채.', '교대 왔다, [찡규민]. 저 문부터 떼어 내자.', '야. [찡규민]. 살아 있어?', '[찡규민]이다! 야, 치던 거 마저 쳐라!',
         '회관 주인 [찡규민]은 두 손으로 문을 버티고 있었다. 그가 놓으면 문이 닫힌다.', '두 손으로 문을 붙든 [찡규민]은 어떻게 대답할까?', '최초의 용사 [찡규민]', '[찡규민]의 메아리', '묶인 [찡규민]', '맹주 명부의 첫 줄. [찡규민]보다 앞이다.', '[찡규민]의 깃발', '어스름에 묶인 [찡규민]',
-        '사슬이 풀린다. [찡규민]이 나팔을 두 손으로 쥔다', '북쪽 끝이 어스름의 문일세. [찡규민]이 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.'];
+        '사슬이 풀린다. [' + n + ']이 나팔을 두 손으로 쥔다', '한빛탑 아래가 어스름의 문일세. [' + n + ']이 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.'];
       const miss = want.filter(t => !find(t));
       A(miss.length === 0, 'known lines read as expected, for example 「' + want[0] + '」' + (miss.length ? ' (missing: ' + miss.join(' / ') + ')' : ''));
     }
@@ -174,8 +174,8 @@ module.exports = async (page, shot) => {
   await ev(() => { DS.G.save.founder = '찡규민'; DS.ui.persist(); });
   const line = () => ev(() => { const o = document.querySelector('.ov.story'); if (!o) return null; const w = o.querySelector('.who'), l = o.querySelector('.line'), tw = l.querySelector('.tw'), bx = o.querySelector('.story-box'); return { who: w.textContent, role: w.dataset.role || '', after: getComputedStyle(w, '::after').content, t: l.textContent, typed: tw ? tw.textContent : '', typing: bx.classList.contains('typing'), n: o.querySelector('.next').textContent, pic: o.querySelector('.sp').innerHTML.length, drama: o.classList.contains('drama') }; });
   const next = () => page.click('.ov.story .story-box .line', { force: true }).catch(() => {});
-  const read = async (k, title, stopAt, name) => {      // 30화의 이야기 창을 넘기며 읽는다. 타자 도중의 글도 본다. stopAt 이 고른 줄에서 화면을 찍는다
-    await ev(([k, t]) => { DS.G.quiet = false; DS.ui.closeAll(); const sc = DS.scn(30); DS.ui.story(sc[k], null, t ? sc.name : ''); }, [k, title]);
+  const read = async (k, title, stopAt, name) => {      // 32화의 이야기 창을 넘기며 읽는다. 타자 도중의 글도 본다. stopAt 이 고른 줄에서 화면을 찍는다
+    await ev(([k, t]) => { DS.G.quiet = false; DS.ui.closeAll(); const sc = DS.scn(32); DS.ui.story(sc[k], null, t ? sc.name : ''); }, [k, title]);
     await sleep(450);
     const seen = [], mid = []; let file = '';
     for (let i = 0; i < 60; i++) {
@@ -190,16 +190,16 @@ module.exports = async (page, shot) => {
     await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
     return { seen, mid, file };
   };
-  // 30화 도입: 문 안의 목소리(24화부터 「회관 주인 김철수」), 그를 가리키는 지문
+  // 32화 도입: 문 안의 목소리(24화부터 「회관 주인 김철수」), 그를 가리키는 지문
   let st = await read('intro', true, (l) => l.who === '문 안의 목소리', 'story_role');
   let far = st.seen.filter(l => l.who === '문 안의 목소리'), nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
-  A(st.seen.length >= 8 && st.seen[0].drama && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0), 'episode 30 intro on the drama stage: ' + st.seen.length + ' lines, no 김철수 in any speaker, label or line');
+  A(st.seen.length >= 8 && st.seen[0].drama && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0), 'episode 32 intro on the drama stage: ' + st.seen.length + ' lines, no 김철수 in any speaker, label or line');
   A(far.length >= 1 && far.every(l => l.role === '회관 주인 [찡규민]' && l.after.indexOf('회관 주인 [찡규민]') >= 0), 'the voice behind the door is labelled 「' + (far[0] && far[0].role) + '」 (the label is still found by the original speaker name)');
   A(nar.some(l => l.t === '문 안쪽에서 [찡규민]이 탑의 마지막 고리를 붙들고 있었다. 손바닥에 못이 두 개 박힌 채.') && nar.some(l => /교대 왔다, \[찡규민\]\./.test(l.t)), 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
-  // 30화 맺음: 그가 직접 말한다 (화자 이름, 초상)
+  // 32화 맺음: 그가 직접 말한다 (화자 이름, 초상)
   st = await read('outro', false, (l) => l.who === '최초의 용사 [찡규민]', 'story_speaker');      // 무대 없이 연다: 글이 한 자씩 찍힌다
   const him = st.seen.filter(l => l.who === '최초의 용사 [찡규민]');
-  A(him.length >= 1 && him.every(l => l.pic > 40) && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0) && st.mid.length >= 20 && !st.mid.some(t => t.indexOf(K) >= 0), 'episode 30 outro: he speaks as 「' + (him[0] && him[0].who) + '」 with his portrait (' + him.length + ' lines), 「' + (him[0] && him[0].t) + '」; ' + st.mid.length + ' samples taken while lines were being typed never show 김철수');
+  A(him.length >= 1 && him.every(l => l.pic > 40) && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0) && st.mid.length >= 20 && !st.mid.some(t => t.indexOf(K) >= 0), 'episode 32 outro: he speaks as 「' + (him[0] && him[0].who) + '」 with his portrait (' + him.length + ' lines), 「' + (him[0] && him[0].t) + '」; ' + st.mid.length + ' samples taken while lines were being typed never show 김철수');
   A(st.seen.some(l => l.t === '[찡규민]이 손바닥으로 마이크를 톡톡 두드렸다.'), 'the narration before it reads 「[찡규민]이 손바닥으로 마이크를 톡톡 두드렸다.」');
   console.log('     shots: ' + st.file);
   // 이름이 없는 판에서는 같은 장면이 예전 그대로다
@@ -264,8 +264,8 @@ module.exports = async (page, shot) => {
   // ── ③ 이어서: 마지막 싸움의 띠, 보스 막대, 싸움터 글자 ──
   await ev(() => { DS.G.save.founder = '찡규민'; });
   await ev(() => {
-    DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[30]) delete DS.G.save.cleared[30];
-    DS.startScenario(DS.scn(30)); DS.G.sim.hunt = true; DS.G.pause = true;
+    DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[32]) delete DS.G.save.cleared[32];
+    DS.startScenario(DS.scn(32)); DS.G.sim.hunt = true; DS.G.pause = true;
   });
   await sleep(900); await L.skipStory(page, 30); await ev(() => DS.ui.closeAll());
   await ev(() => { window.__tx = {}; DS.txLog = function (t) { window.__tx[t] = 1; }; DS.G.pause = false; DS.G.quiet = false; var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; sim.units.forEach(function (u) { if (u.side === 'enemy' && /^g\d/.test(u.grp) && !u.dead) sim.kill(u, null); }); DS.G.view.focus = h.id; sim.rouse(h); });

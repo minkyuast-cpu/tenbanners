@@ -69,7 +69,9 @@ var late = {
   27: ['밥 하는 소리 좀 들려 주세요.', '톡. 토독. 뜸 들이는 소리야. 뚜껑은 조금 있다 열자.'],
   28: ['돌아오면 다 같이 앉을 수 있을까요?', '옆집에서 상을 빌렸어. 의자는 다들 들고 오더라.'],
   29: ['내일 아침 것도 같이 해 두세요.', '내일 건 내일 같이 하자. 아침에 깨워 줄게.'],
-  30: ['좀 늦어도 상은 치우지 말아 주세요.', '오늘은 문을 안 닫을 거야. 다들 앉기 전까지는.']
+  30: ['양말이 다 젖었어.', '빈 그릇에 발 좀 올려 봐. 밑에 따뜻한 물 받쳐 뒀어.'],
+  31: ['올라올 땐 못 봤는데, 우리 집이 보여.', '손 흔들어 봐. 나도 같이 흔들게.'],
+  32: ['좀 늦어도 상은 치우지 말아 주세요.', '오늘은 문을 안 닫을 거야. 다들 앉기 전까지는.']
 };
 function again(s, n, later) {
   if (later) return ['벽에 걸린 첫 주문, 지금도 돼요?', '그거 기다렸어요. 할머니가 첫 손님한텐 돈 받지 말랬거든요.'];
@@ -103,7 +105,7 @@ function plan(s, sc, key) {
   var p = { k:k, c:ch.cls, w:DS.wiOf(who), g:g, id:'c' + ch.id, name:name, ask:menu[k][1] };
   if (soft) { p.ask = soft[0]; p.reply = soft[1]; }
   // 중요한 길목에서는 예전 식탁 얘기를 꺼낸다. 카드를 고르면 오늘 작전을 먼저 따른다.
-  if (prev && !key && (sc.id % 6 === 0 || (g > prev.g && !DS.egDone(s)))) {
+  if (prev && !key && ([6, 12, 18, 24].indexOf(sc.id) >= 0 || sc.boss === 'herald' || (g > prev.g && !DS.egDone(s)))) {
     p.old = label(prev);
     var pair = again(s, sc.id, g > prev.g && !DS.egDone(s));
     p.ask = pair[0]; p.reply = pair[1];

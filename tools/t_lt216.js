@@ -16,13 +16,13 @@ function RICH() {
   for (id = 1; id <= 12; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   wed(); age(6); out.leg = legend('sword', '달못');
   hs = DS.charList(s).filter(function (c) { return c.id !== s.hero; }); tick(300); killBearer(hs[0], '달못');
-  for (id = 13; id <= 30; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
+  for (id = 13; id <= 32; id++) { tick(400, id % 3 ? 0 : 1); DS.applyClear(s, DS.scn(id)); }
   h = s.chars[s.hero]; h.ls = DS.ageOf(s, h) + 6;
   tick(200); DS.standMark(s, 7); DS.standClose(s, { w: 14, r: 14, b: 5, last: '' });
   st = DS.egStart(s); out.g2 = st && st.g;
   DS.egRunAuto(s, { heir: 'first', keep: 'light', hand: true, call: 'none' }); boon();
   refill(); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 70; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s);
-  for (id = 1; id <= 30; id++) { tick(300, id % 4 ? 0 : 1); DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); }
+  for (id = 1; id <= 32; id++) { tick(300, id % 4 ? 0 : 1); DS.applyClear(s, DS.egScn(id, s.eg.gen, s)); }
   out.leg2 = legend('bow', '첨탑 꼭대기');
   hs = DS.charList(s).filter(function (c) { return c.id !== s.hero && DS.bearer(s, c); }); tick(300); killBearer(hs[0], '첨탑 꼭대기');
   wed(); age(3);

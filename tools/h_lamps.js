@@ -13,10 +13,10 @@ const order=p=>({t:'move',x:p.x,y:p.y,path:p.path.slice(),lamp:p.target});
 let paths=0, near=0;
 for (const cls of ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha']) {
   const s=D.newSave('한가람',cls);
-  for(let id=1;id<=30;id++){
+  for(let id=1;id<=32;id++){
     const {sim:m,u,plan}=start(s,id);
     const p=plan();
-    if(id===30){ A.ok(!p&&!m.lamps);continue; }
+    if(id===32){ A.ok(!p&&!m.lamps);continue; }
     A.equal(m.lamps.posts.length,id<=2||id===17?3:5);
     A.equal(m.lamps.lit,0);
     const enemies=m.live('enemy'), sees=()=>enemies.some(e=>D.fpTile(u.x,u.y,e)<=m.noticeRange(e));

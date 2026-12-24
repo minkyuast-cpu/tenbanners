@@ -22,10 +22,10 @@ DS.runDrama = function (s,book) {
     var pick=DS.chPick(s,sc.id);
     queue.push({id:sc.id,lines:sc.intro},{id:sc.id,after:true,lines:sc.outro.concat(pick?DS.CHOICE_TXT[sc.id][pick].after:[])});
   });
-  if(s.cleared[30]) queue.push({id:31,lines:DS.LORE.ending});
+  if(s.cleared[32]) queue.push({id:33,lines:DS.LORE.ending});
   function next() {
     if(chain.stopped || !book.isConnected || G.save!==s || !queue.length) return;
-    var shot=queue.shift(), sc=shot.id>0 && shot.id<=30 && DS.scn(shot.id);
+    var shot=queue.shift(), sc=shot.id>0 && shot.id<=32 && DS.scn(shot.id);
     shot.more=queue.length>0;
     U.story(shot.lines,next,sc?sc.name:'전민동 방송실',{chain:chain,shot:shot});
   }
@@ -40,8 +40,8 @@ var colors=[
   ['#14213e','#486795','#e3cdd4','#516b89','#293d60','#0e1930','#ffdfb8'],
   ['#433156','#ed8260','#ffe5a2','#a65e58','#653643','#28192a','#fffad9']
 ];
-var hues=[0,0,4,2,1,3,0,3,1,4,3,1,3,0,3,0,1,4,0,3,2,4,2,1,1,3,1,2,4,2,0,5];
-var shots='horn mill wolf fire bridge bell roofs tower boat bridge moon tower gate arch boat sky birds tower gate house reel snow bell birds gate house bones fire snow fire gate roofs'.split(' ');
+var hues=[0,0,4,2,1,3,0,3,1,4,3,1,3,0,3,0,1,4,0,3,2,4,2,1,1,3,1,2,4,2,3,1,0,5];
+var shots='horn mill wolf fire bridge bell roofs tower boat bridge moon tower gate arch boat sky birds tower gate house reel snow bell birds gate house bones fire snow fire sluice belfry gate roofs'.split(' ');
 function repeat(n,f){var x='';for(var i=0;i<n;i++) x+=f(i);return x;}
 function path(d,c,a){return '<path d="'+d+'" fill="'+c+'" '+(a||'')+'/>';}
 function circle(x,y,r,c,a){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+(a||'')+'/>';}
@@ -56,7 +56,40 @@ function hand(x,y,z,c){
 function station(kind,p,id,part) {
   var ink=p[5],warm=p[6],dark=p[4],edge=p[3],out='',light=part?warm:p[2];
   var spokes=repeat(8,function(i){return group('rotate('+(i*45)+')',rect(-4,-100,8,100,ink)+rect(-13,-104,26,30,ink));});
-  if(kind==='flower'){
+  if(kind==='sluice'){
+    // 갑천 위의 상판은 남고, 물을 가로막던 철판만 올라간다.
+    var h=part?73:282;
+    out+=rect(0,548,900,114,dark)+rect(0,549,900,6,p[2]);
+    out+=group('',repeat(45,function(i){
+      return rect((i*181)%870,558+(i*i*13)%98,12+i%47,2,i%7?p[2]:warm);
+    }),'opacity=".68"');
+    out+=rect(210,283,480,h,ink)+repeat(7,function(i){return rect(232+68*i,291,25,h-16,dark);});
+    out+=rect(209,277+h,482,11,light);
+    out+=repeat(2,function(i){
+      var x=137+533*i;
+      return rect(x,261,94,369,ink)+rect(x+9,291,48,307,dark)+rect(x-14,588,122,42,ink)+
+        rect(x+19,172,56,89,ink)+path('M'+(x+7)+' 172l40-29 40 29Z',dark)+rect(x+31,189,31,18,warm);
+    });
+    out+=rect(0,255,900,40,ink)+rect(0,256,900,4,warm)+rect(0,223,900,6,ink)+
+      repeat(21,function(i){return rect(12+44*i,228,5,28,ink);});
+    if(part)out+=circle(497,503,128,'url(#dr-glow)')+hand(497,526,.85,ink)+
+      path('M478 539h12v16h-20v-8h8Z M501 539h12v8h7v8h-19Z','#ffcf46');
+  } else if(kind==='belfry'){
+    // 유리창에 걸려 있는 열 고리. 자전거의 낮은 받침과 뒷자리.
+    out+=path('M-30 89Q450 271 930 89V0H-30Z',ink)+rect(0,558,900,44,ink);
+    out+=repeat(10,function(i){
+      var x=54+i*88, y=222+Math.round(79*Math.sin(Math.PI*i/9));
+      return rect(x-3,90,6,y-90,ink)+circle(x,y,32,ink)+circle(x,y,24,part?warm:p[3])+circle(x,y,18,dark);
+    });
+    out+=stroke('M105 119V558M795 119V558M0 475H900M0 485H900',ink,8);
+    if(part){
+      var wheel=function(x){return group('translate('+x+' 500)',repeat(10,function(i){
+        return group('rotate('+i*36+')',rect(-1,-74,2,74,dark));
+      })+circle(0,0,76,'none','stroke="'+ink+'" stroke-width="12"')+circle(0,0,7,warm));};
+      out+=wheel(307)+wheel(580)+stroke('M307 500L397 412L437 500H307M437 500L540 411L580 500M540 411L519 360H548M397 412L389 388M395 429L530 423M307 497L254 405H355',ink,12)+
+        rect(238,389,123,22,ink)+rect(240,389,117,6,warm)+rect(366,374,56,16,ink)+rect(263,502,46,9,warm)+circle(437,500,17,ink);
+    } else out+=stroke('M450 130V231',ink,17)+circle(450,501,32,ink)+path('M315 487Q363 471 362 331Q362 236 450 236Q538 236 538 331Q537 471 585 487V502H315Z',ink)+stroke('M345 475H555M390 347H510',light,6);
+  } else if(kind==='flower'){
     var bunch=stroke('M-41 325Q8 180 6 3 M-26 309Q-11 223-83 77M-18 271Q17 169 102 104',ink,7);
     bunch+=path('M-14 244Q0 172 103 179Q45 234-14 244M-18 257Q-120 230-132 154Q-30 181-18 257Z',ink);
     [[6,5,1],[-89,74,.73],[107,89,.64]].forEach(function(b){
@@ -80,7 +113,7 @@ function station(kind,p,id,part) {
     function dial(x){
       return group('translate('+x+' 461)',circle(0,0,r+20,ink)+circle(0,0,r+8,light)+circle(0,0,r+4,dark)+
         (d ? circle(0,0,161,ink)+repeat(60,function(i){return group('rotate('+i*6+')',rect(-2,-152,i%5?2:6,i%5?8:20,warm));})+
-          stroke('M-104 '+(part?-6:0)+'L0 0L'+(id===31?89:part?78:0)+' '+(id===31?-99:part?-107:-132),warm,9)+circle(0,0,12,light) :
+          stroke('M-104 '+(part?-6:0)+'L0 0L'+(id===33?89:part?78:0)+' '+(id===33?-99:part?-107:-132),warm,9)+circle(0,0,12,light) :
           group('',repeat(5,function(i){return group('rotate('+i*72+')',circle(0,-75,37,ink)+circle(0,-76,32,edge));})+circle(0,0,26,ink)+circle(0,0,12,warm),'class="dr-spin"')));
     }
     out+=d?dial(450):dial(301)+dial(599)+rect(318,609,264,56,ink)+rect(340,619,220,10,warm);
@@ -91,7 +124,7 @@ function station(kind,p,id,part) {
     out+=stroke('M173 253Q281 275 450 195Q619 275 727 253 M238 315H662',edge,8);
     out+=rect(337,641,226,16,edge)+rect(276,664,350,14,edge);
     [295,605].forEach(function(x){out+=stroke('M'+x+' 297v93',warm,2)+rect(x-14,388,28,49,warm)+circle(x,410,87,'url(#dr-glow)');});
-    if(id===30&&!part)out+=stroke('M224 333L450 544L676 333 M243 559L450 544L650 558',ink,9);
+    if(id===32&&!part)out+=stroke('M224 333L450 544L676 333 M243 559L450 544L650 558',ink,9);
   } else if(kind==='boat'){
     out+=path('M121 566Q376 625 761 535L673 620L242 641Z',ink);
     out+=stroke('M411 599V155M281 290L597 199',ink,11)+path('M408 181Q235 334 202 515L404 449Z',dark)+path('M421 213L598 458L421 505Z',ink);
@@ -187,8 +220,8 @@ function picture(kind, hue, id, part, imprint) {
     art+=path('M0 749L263 720L341 731L542 712L580 723L716 705L900 733V800H0Z',ink);
     var rim=circle(367,646,116,'url(#dr-glow)');
     art+=rim+group('',hand(368,682,1.24,ink)+path('M381 622Q347 607 315 627Q267 646 231 624Q252 649 299 648L262 663Q313 662 347 636L380 636Z',p[2]),'stroke="'+p[2]+'" stroke-width=".9"');
-    if(part) art+=hand(458,677,id===30&&hue!==5?.73:1.09,ink);
-    if(kind==='sky'&&id===30) art+=hand(555,677,1.2,ink)+stroke('M384 659L411 671L435 651M467 655L480 671L512 655',ink,8);
+    if(part) art+=hand(458,677,id===32&&hue!==5?.73:1.09,ink);
+    if(kind==='sky'&&id===32) art+=hand(555,677,1.2,ink)+stroke('M384 659L411 671L435 651M467 655L480 671L512 655',ink,8);
   }
   art+=group('',repeat(29,function(i){
     var a=163*i%899,b=i*i*197%825;
@@ -197,12 +230,12 @@ function picture(kind, hue, id, part, imprint) {
   return art+'</svg>';
 }
 // 첫 풍경에서 물건이나 인물로 다가간다. 갈림길에 따라 줄 수가 달라도 결정적인 장면은 그 말에서 바뀐다.
-var inserts='clock clock house house boat house reel reel house reel birds reel boat clock house clock tower clock house house reel house house clock house reel house reel house reel clock clock'.split(' ');
+var inserts='clock clock house house boat house reel reel house reel birds reel boat clock house clock tower clock house house reel house house clock house reel house reel house reel horn bell clock clock'.split(' ');
 function cuts(lines,id,after){
   var out=[], kind=shots[id], hue=hues[id], part=0;
   for(var i=0;i<lines.length;i++){
     var t=DS.storyText(lines[i]).t, effect='';
-    if(i===0) effect=id===31?'airReply':(after?'':'airCall');
+    if(i===0) effect=id===33?'airReply':(after?'':'airCall');
     if(i===Math.floor(lines.length*.39)) {
       kind=inserts[id]; part=1;
       if(kind==='clock'||kind==='reel') effect='airTap';
@@ -216,21 +249,23 @@ function cuts(lines,id,after){
     if(id===17&&t==='아홉 시요.') {kind='clock';part=0;effect='airTap';}
     if(id===26&&t.indexOf('어머니에게 다가갔다')!==-1){kind='house';part=0;}
     if(id===26&&after&&t.indexOf('오른쪽이네')!==-1){kind='house';part=1;}
-    if(id===30&&after){
+    if(id===30 && after && /여기 한 명 더요/.test(t)){kind='sluice';part=1;}
+    if(id===31 && after && /자전거|밀가루/.test(t)){kind='belfry';part=1;}
+    if(id===32&&after){
       if(t.indexOf('일곱 살 해준이 혼자')!==-1) {kind='moon';hue=3;part=1;effect='airTap';}
       if(t==='하나.') {kind='clock';hue=0;part=1;}
       if(t==='셋.') {kind='sky';hue=5;part=1;effect='airReply';}
     }
-    if(after&&[6,17,30].indexOf(id)!==-1) {
+    if(after&&[6,17,32].indexOf(id)!==-1) {
       if(/부엌 창/.test(t)) {kind='window';hue=0;part=1;effect='airLamp';}
       if(/부엌 불이 꺼지자/.test(t)) {kind='candle';effect='airLamp';}
       if(/휘파람/.test(t)) {kind='birds';part=1;effect=id===6?'airWhistle':'';}
       if(/누르|눌러 봐/.test(t)&&kind==='birds')effect='airWhistle';
       if(t.indexOf('두 번 불었다')!==-1) {kind='birds';effect='airChorus';}
     }
-    if(id===31&&i===1){kind='clock';part=1;}
-    if(id===31&&i===4)kind='house';
-    if(id===31&&i>=lines.length-7)kind='flower';
+    if(id===33&&i===1){kind='clock';part=1;}
+    if(id===33&&i===4)kind='house';
+    if(id===33&&i>=lines.length-7)kind='flower';
     if(/똑똑|톡톡|두드렸|뚝 끊겼|톡. 톡./.test(t))effect='airTap';
     out.push({kind:kind,hue:hue,part:part,fx:effect});
   }
@@ -256,7 +291,7 @@ function role(w,id,after) {
 DS.dramaStage = function(lines,who,opt) {
   var shot=opt&&opt.shot, original=true;
   if(!shot&&lines.some(function(l){return l && l.night && l.night.n===29;}))shot={id:29};
-  if(!shot&&who==='엔딩')shot={id:31};
+  if(!shot&&who==='엔딩')shot={id:33};
   if(!shot&&who){
     var sc=DS.SCENARIOS.find(function(s){return s.name===who;});
     if(sc&&sc.intro&&sc.outro){
@@ -271,16 +306,16 @@ DS.dramaStage = function(lines,who,opt) {
     }
   }
   if(!shot) return null;
-  var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'장례 방송':id===31?'아홉 시 칠 분':DS.DRAMA_TITLES[id-1];
-  var thread=original && id>0 && id<=30 && !(opt && opt.night) && DS.storyTrail(G.save,id);
-  var sub=!id?'첫 방송':id===31?'마지막 방송':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
+  var id=shot.id, plan=cuts(lines,id,shot.after), last='', name=id===0?'장례 방송':id===33?'아홉 시 칠 분':DS.DRAMA_TITLES[id-1];
+  var thread=original && id>0 && id<=32 && !(opt && opt.night) && DS.storyTrail(G.save,id);
+  var sub=!id?'첫 방송':id===33?'마지막 방송':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-edge"></div>'+
     '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong>'+
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
   var view=bg.querySelector('.dr-view'), bar=bg.querySelector('.dr-meter b');
   return {cls:'drama',bg:bg,kind:DS.stageKind,
     // 5.53.0: 맺음의 마지막 줄(다음 화로 넘기는 갈고리)은 한 박자 머문다. 이어 보기와 움직임 줄이기에서는 머물지 않는다.
-    hold:function(i){return shot.after && original && !(opt && opt.chain) && !(opt && opt.night) && id>0 && id<=30 && i===plan.length-1 && !G.quiet && !U.calm() ? 900 : 0;},
+    hold:function(i){return shot.after && original && !(opt && opt.chain) && !(opt && opt.night) && id>0 && id<=32 && i===plan.length-1 && !G.quiet && !U.calm() ? 900 : 0;},
     onLine:function(i,l,k,o,back){
       var cut=plan[i], key=[cut.kind,cut.hue,cut.part].join('/'), still=G.quiet||U.calm();
       if(opt && opt.chain) {

@@ -208,9 +208,9 @@ if (DS.ZONES) for (k in ZONE_MOBS) if (DS.ZONES[k] && DS.ZONES[k].mobs) DS.ZONES
 // 시나리오: 1~20 은 하나둘을 더하고, 21~30 은 비슷한 세기의 하나를 바꾼다 (2.2.9 에 이미 출렁이는 판 — 세기를 더 얹지 않는다). 2.14.0: 더하기 · 바꾸기 모두 여럿을 받는다
 //   신기루 술사와 뼈 술사는 한 판에 함께 두지 않는다 (둘이 겹치면 자동 전투가 반은 진다. 재어 본 값)
 var SCN_ADD = { 2: ['boar', 'bigSlime'], 3: 'boomer', 4: 'gust', 5: 'rockOrc', 6: ['gobShaman', 'gobRider'], 7: 'skelGuard', 8: ['stormcaller', 'pirate'], 9: 'crab', 10: ['stormcaller', 'spring'], 12: 'sandworm', 13: 'mistFake',
-  14: ['toad', 'leech'], 15: ['banshee', 'mistFake'], 17: ['shade', 'frostWisp'], 18: 'spireEye', 26: 'sandMage', 27: 'emberSeer', 28: 'frostWisp', 29: 'ashGiant', 30: 'spireEye' };
+  14: ['toad', 'leech'], 15: ['banshee', 'mistFake'], 17: ['shade', 'frostWisp'], 18: 'spireEye', 26: 'sandMage', 27: 'emberSeer', 28: 'frostWisp', 29: 'ashGiant', 32: 'spireEye' };
 var SCN_SWAP = { 22: [['darkMage', 'cultist'], ['salamander', 'magma']], 23: [['imp', 'boomer']], 25: [['ghost', 'banshee'], ['skeleton', 'boneCaller']], 26: [['scorpion', 'sandworm']], 27: [['salamander', 'hellhound']],
-  28: [['darkMage', 'iceThorn']], 29: [['gargoyle', 'hellhound'], ['salamander', 'magma']], 30: [['darkMage', 'emberSeer']] };
+  28: [['darkMage', 'iceThorn']], 29: [['gargoyle', 'hellhound'], ['salamander', 'magma']], 32: [['darkMage', 'emberSeer']] };
 if (DS.SCENARIOS) DS.SCENARIOS.forEach(function (s) {
   if (!s || !s.mobs) return;
   [].concat(SCN_ADD[s.id] || []).forEach(function (a) { if (EN[a] && s.mobs.indexOf(a) < 0) s.mobs = s.mobs.concat([a]); });

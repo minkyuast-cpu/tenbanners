@@ -16,14 +16,14 @@ var R2 = DS.R2 = {
   kx: {},                 // 자리(걸음)마다 덧곱 (봇으로 맞춘 것)
   up: 2,                  // 권장 · 반반 레벨에 더하는 몫 (화면의 권장 = 봇이 들어가는 레벨)
   upx: { 3: 4, 16: 2, 18: 8, 19: 4, 21: 6, 22: 8, 28: 4, 29: 2 },                // 자리마다 권장에 더 얹는 몫
-  order: [2, 1, 4, 3, 7, 6, 5, 10, 9, 8, 13, 12, 11, 17, 16, 15, 14, 20, 19, 18, 26, 25, 24, 23, 22, 21, 29, 28, 27, 30],      // 걸음 → 판 번호 (지역 안에서 거꾸로)
+  order: [2, 1, 4, 3, 7, 6, 5, 10, 9, 8, 13, 12, 11, 17, 16, 15, 14, 20, 19, 18, 26, 25, 24, 23, 22, 21, 29, 28, 27, 31, 30, 32],      // 걸음 → 판 번호 (지역 안에서 거꾸로)
   tw: { 1: 'thick', 2: 'fast', 3: 'rage', 4: 'noitem', 5: 'noult', 6: 'thick', 7: 'rage', 8: 'fast', 9: 'thick', 10: 'noult',
         11: 'fast', 12: 'twin', 13: 'noitem', 14: 'thick', 15: 'noult', 16: 'rage', 17: 'thick', 18: 'twin', 19: 'fast', 20: 'rage',
-        21: 'noitem', 22: 'rage', 23: 'thick', 24: 'hero', 25: 'noitem', 26: 'fast', 27: 'twin', 28: 'noult', 29: 'hero', 30: 'thick' },
+        21: 'noitem', 22: 'rage', 23: 'thick', 24: 'hero', 25: 'noitem', 26: 'fast', 27: 'twin', 28: 'noult', 29: 'hero', 30: 'rage', 31: 'fast', 32: 'thick' },
   twin: { 12: 'shara', 18: 'basil', 27: 'glacia' },      // 곁에 서는 둘째 보스 (같은 지역의 이웃 판 주인)
   twinHp: 0.6, twinAtk: 0.85,
   rage: 1.25, fast: 1.2, thick: 0.5, thickGuard: 3,      // 성난 적 · 빠른 적 · 많은 무리 (곁 무리는 많아야 thickGuard 마리 더)
-  rearT: 20, rearNo: { 17: 1, 30: 1 },      // 숨은 무리: 길목의 첫 무리가 이만큼 뒤(초)에 우리 뒤에서 온다 (방어전 17번 · 마지막 싸움 30번은 빼고)
+  rearT: 20, rearNo: { 17: 1, 32: 1 },      // 숨은 무리: 길목의 첫 무리가 이만큼 뒤(초)에 우리 뒤에서 온다 (방어전 17번 · 마지막 싸움 30번은 빼고)
   heroT: 26, heroK: 0.7, heroCls: ['inf', 'pike', 'arc', 'mag', 'cav'],      // 이름 잃은 영웅: 그 판에 하나, 이만큼 뒤에
   rw: { merit: 300 }      // 끝까지 걸으면: 선 가문마다 가문 공훈
 };
@@ -79,12 +79,14 @@ var TX = DS.R2_TXT = {
     27: '표석 곁에 얼어붙은 성의 주인이 와 있다. 불과 얼음이 사이가 좋다.',
     28: '성이 필살기까지 얼렸다. 녹을 때까지는 손으로 싸운다.',
     29: '화산 어귀에 이름 잃은 영웅이 앉아 있다. 더운 줄도 모른다.',
-    30: '문 앞에 다시 섰다. 마중 나온 무리가 지난 대보다 많다.'
+    30: '수문이 떨린다. 물살에 끌려갈 때 발밑의 진동을 조심하자.',
+    31: '종소리가 한 박자 빨라졌다. 난간을 따라 흩어지자.',
+    32: '문 앞에 다시 섰다. 마중 나온 무리가 지난 대보다 많다.'
   }
 };
 function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function fillT(t, v) { return String(t == null ? '' : t).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? String(v[k]) : ''; }); }
-function N() { return (DS.SCENARIOS && DS.SCENARIOS.length) || 30; }
+function N() { return (DS.SCENARIOS && DS.SCENARIOS.length) || 32; }
 var SLOT = null;
 function slots() { if (!SLOT) { SLOT = {}; R2.order.forEach(function (id, i) { SLOT[id] = i + 1; }); } return SLOT; }
 DS.r2IdAt = function (p) { return R2.order[p - 1] || p; };      // 걸음 → 판 번호

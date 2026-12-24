@@ -6,7 +6,7 @@ module.exports = async function (p,shot,L) {
   const see=async name=>{await wait(360);await shot(name);};
   await L.newGame(p,{cls:'inf',plain:true,name:'한가람'}); await L.closeAll(p);
   await L.edit(p,function () {
-    for(let i=1;i<=30;i++)s.cleared[i]=1;
+    for(let i=1;i<=32;i++)s.cleared[i]=1;
     const h=s.chars[s.hero],hp=DS.linOf(s,h);
     h.ps.L=76; h.w='sword.A~hex'; h.a='heavy.B';
     s.gear={'sword.B+5':1,'heavy.B+4':1}; s.opt.cine='off';
@@ -47,14 +47,14 @@ module.exports = async function (p,shot,L) {
       const s=DS.G.save,h=s.chars[s.hero];DS.G.quiet=true;
       if(k==='bag') DS.equip(s,h,'sword.B+5');
       s.eg.c={1:1}; DS.homeWin(s,{eg:{g:s.eg.gen,n:1,fresh:true}});
-      for(let i=2;i<=30;i++)s.eg.c[i]=1;
+      for(let i=2;i<=32;i++)s.eg.c[i]=1;
       s.news=[];s.cineQ=[];DS.storybook();
     },choice);
     const before=await stock();
     await tap('[data-meal="1"]');await see(choice+'-table');
     A(await ev(k=>document.querySelector('.hw-tag span')?.textContent===(k==='bag'?'싸 갈 것':'두 분 자리'),choice),'첫 식사 '+choice);
     await tap('.hw-story .dr-read'); A(await ev(()=>document.querySelector('.hw-story .dr-read').getAttribute('aria-pressed')==='true'),'자동 읽기');
-    await tap('.hw-story .skip');await tap('[data-meal="30"]');
+    await tap('.hw-story .skip');await tap('[data-meal="32"]');
     for(let i=0;i<3;i++)await tap('.hw-story .line');
     await see(choice+'-turn');
     const valid=await ev(k=>{

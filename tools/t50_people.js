@@ -131,8 +131,10 @@ module.exports = async (page, shot, L) => {
   // ⑤ 막사가 가득(정원 DS.MERC_MAX)하고 빈 가문이 없으면 막힌다 — 2.2.4: 닫힌 가문이 남아 있으면 막히지 않는다 (그 병과만 온다 · 가문이 열린다)
   c = await ev(() => { var s = DS.G.save, add = []; while (DS.barracks(s).length < DS.MERC_MAX) { var m = DS.addMerc(s, 'm_sword', 1, 0); m.o = 0; m.sb = 1; add.push(m.id); } var vac = DS.charList(s).filter(function (ch) { return DS.vacant(s, ch); }).length;
     var shut = DS.closedCls(s).length, why0 = DS.recruitWhy(s);
-    var c1 = DS.fixSave(JSON.parse(JSON.stringify(s))), r1 = vac ? null : DS.recruitHero(c1, Math.random), n1 = DS.barracks(c1).length;      // 사본: 닫힌 가문이 있으면 열린다 (막사는 그대로)
-    var c2 = DS.fixSave(JSON.parse(JSON.stringify(s))); DS.houseOpenN(c2, 10); var why = DS.recruitWhy(c2), r2 = vac ? null : DS.recruitHero(c2, Math.random);      // 사본: 모두 열면 막힌다
+    // 같은 위인을 뽑으면 자리가 없어도 각성한다. 두 사본 모두 같은 새 위인으로 정원을 시험한다.
+    var c1 = DS.fixSave(JSON.parse(JSON.stringify(s))), fresh = DS.wiPool(c1).find(function (x) { return !x.L && x.cls; });
+    var r1 = vac ? null : DS.recruitHero(c1, Math.random, { wi: fresh.w.id }), n1 = DS.barracks(c1).length;      // 사본: 닫힌 가문이 있으면 열린다 (막사는 그대로)
+    var c2 = DS.fixSave(JSON.parse(JSON.stringify(s))); DS.houseOpenN(c2, 10); var why = DS.recruitWhy(c2), r2 = vac ? null : DS.recruitHero(c2, Math.random, { wi: fresh.w.id });      // 사본: 모두 열면 막힌다
     DS.ui.closeAll(); DS.openShop('merc'); var btn = document.querySelector('.ov [data-pull]');
     return { why: why, why0: why0, shut: shut, r1: r1 && r1.role, n1: n1, r2: r2, vac: vac, dis: !!(btn && btn.disabled), add: add, cap: DS.MERC_MAX }; });
   await shot('hall_full');
@@ -150,16 +152,17 @@ module.exports = async (page, shot, L) => {
     o.role = r && r.role; o.open = !!ch && ch.cls === shut0[0] && DS.bearer(a, ch) === r.m && DS.closedCls(a).length === shut0.length - 1; o.L = r && r.m.L; o.rL = DS.recruitL(s, r ? r.g : 3); o.party = !!ch && DS.partyIds(a).indexOf(ch.id) < 0 && DS.benched(a).indexOf(ch) >= 0 && a.sortie.length === 2 && !DS.partySpecs(a).some(function (u) { return u.ch === ch.id; });      // 2.2.8: 출전이 차 있으면 새 가문은 쉰다
     var f = DS.newSave('빈', 'inf'), rf = DS.recruitHero(f, Math.random, { cls: DS.closedCls(f)[0] }); o.fresh = !!(rf && rf.ch && DS.partyIds(f).indexOf(rf.ch.id) >= 0 && /출전/.test(DS.sortieNewsText(f)));      // 자리가 비어 있으면 곧바로 나간다
     o.hp0 = a.hpity;
-    var b = cp(); b.hpity = DS.HOUSE_OPEN.pity; o.odds1 = DS.openOdds(b); var rb = DS.recruitHero(b, function () { return 0.001; }); o.sure = rb && rb.role === 'open';      // 천장: 반드시 연다 (난수가 선 가문 쪽이어도)
+    // 기본 가문 추첨의 확률과 천장은 위인 중복 각성과 분리해 잰다.
+    var b = cp(); b.hpity = DS.HOUSE_OPEN.pity; o.odds1 = DS.openOdds(b); var rb = DS.recruitHero(b, function () { return 0.001; }, { wi: false }); o.sure = rb && rb.role === 'open';      // 천장: 반드시 연다 (난수가 선 가문 쪽이어도)
     var cnt = 0, N = 400, rs = 7; var rnd = function () { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
-    for (var i = 0; i < N; i++) { var c = cp(); c.hpity = 0; var rr = DS.recruitHero(c, rnd); if (rr && rr.role === 'open') cnt++; }
+    for (var i = 0; i < N; i++) { var c = cp(); c.hpity = 0; var rr = DS.recruitHero(c, rnd, { wi: false }); if (rr && rr.role === 'open') cnt++; }
     var cc = cp(); cc.hpity = 0; o.exp = DS.openOdds(cc); o.got = cnt / N;
-    var d = cp(); d.hpity = 0; var miss = 0, seq = []; for (var k = 0; k < 12; k++) { var x = DS.recruitHero(d, function () { return 0.001; }); seq.push(x.role); }
+    var d = cp(); d.hpity = 0; var miss = 0, seq = []; for (var k = 0; k < 12; k++) { var x = DS.recruitHero(d, function () { return 0.001; }, { wi: false }); seq.push(x.role); }
     o.seq = seq.slice(0, DS.HOUSE_OPEN.pity + 1).join(',');      // 늘 선 가문 쪽 난수여도 pity 번 뒤에는 연다
-    var e = cp(); DS.houseOpenN(e, 10); var re = DS.recruitHero(e, Math.random); o.allOpen = DS.closedCls(e).length === 0 && re && re.role !== 'open'; o.oddsAll = DS.openOdds(e);
+    var e = cp(); DS.houseOpenN(e, 10); var re = DS.recruitHero(e, Math.random, { wi: false }); o.allOpen = DS.closedCls(e).length === 0 && re && re.role !== 'open'; o.oddsAll = DS.openOdds(e);
     return o;
   });
-  A(c.start === 1 && c.t0 === 2 && c.after === 1 && c.tk === c.t0 + 10 && c.tk2 === 0 && c.t12 === 0, 'scenario clears never add a house: houses ' + c.start + ' → ' + c.after + ', tickets ' + c.t0 + ' → ' + c.tk + ' (join scenarios and 10th give a ticket, replays none)');
+  A(c.start === 1 && c.t0 === 0 && c.after === 1 && c.tk === c.t0 + 10 && c.tk2 === 0 && c.t12 === 0, 'scenario clears never add a house: houses ' + c.start + ' → ' + c.after + ', tickets ' + c.t0 + ' → ' + c.tk + ' (join scenarios and 10th give a ticket, replays none)');
   A(c.role === 'open' && c.open && c.party && c.hp0 === 0, 'pull of a closed class opens that house with this hero as 가주; with the sortie full it joins the bench');
   A(c.fresh, 'a new house fills an empty sortie seat at once and the player is told');
   A(Math.abs(c.L - c.rL) <= 2, 'new house 가주 comes at the usual recruit level (L ' + c.L + ' ≈ ' + c.rL + ')');
@@ -175,11 +178,14 @@ module.exports = async (page, shot, L) => {
   A(c.chips === c.shut && c.shut >= 1 && c.sure, 'hall lists ' + c.chips + ' closed houses and the pity line');
   if (process.env.V224) { fs.mkdirSync(process.env.V224, { recursive: true }); await page.screenshot({ path: path.join(process.env.V224, 'hall_closed.png') }); }
   await shot('hall_closed');
-  await page.click('[data-pull]'); await L.sleep(400);
+  // 일반 가주의 깃발 연출을 확인한다. 위인 모집은 별도 연출을 사용한다.
+  const wiBefore = await ev(() => { const prev = DS.WI_OFF; DS.WI_OFF = true; return prev; });
+  await page.click('[data-pull]');
+  await ev(prev => { DS.WI_OFF = prev; }, wiBefore); await L.sleep(400);
   await ev(() => { var fa = document.querySelector('.pullov [data-flipall]'); if (fa) fa.click(); }); await L.sleep(900);
   await ev(() => { var b = document.querySelector('.pullov [data-close]'); if (b) b.click(); }); await L.sleep(700);
   c = await ev(() => { var el = document.querySelector('.cine.ck-open'); return { on: !!el, title: el ? el.querySelector('.crib').textContent : '', flag: !!(el && el.querySelector('.cflag svg')), face: !!(el && el.querySelector('.cfa canvas, .cfa img, .cfa .spr')), n: DS.charList(DS.G.save).length }; });
-  A(c.on && /열렸다/.test(c.title) && c.flag && c.face, 'house-opening pull plays the banner cinematic: ' + c.title);
+  A(c.on && / 합류$/.test(c.title) && c.flag && c.face, 'house-opening pull plays the banner cinematic: ' + c.title);
   if (process.env.V224) await page.screenshot({ path: path.join(process.env.V224, 'pull_opens_house.png') });
   await shot('pull_open');
   A(await ev(() => { var i = DS.cineInfo && DS.cineInfo(); return !!(i && i.hold); }), 'the house-opening cinematic waits for a tap (2.2.5)');
@@ -454,7 +460,7 @@ module.exports = async (page, shot, L) => {
   await L.closeAll(page); await shot('after_lapse');
   // ⑪ 스무 해 창 (빈 가문이 있는 채로 한 대 넘기기)
   c = await ev(() => {
-    var s = DS.G.save; for (var id = 1; id <= 30; id++) s.cleared[id] = 1;      // 2.13.0: 장은 서른 판을 다 끝낸 뒤에 열린다
+    var s = DS.G.save; for (var id = 1; id <= 32; id++) s.cleared[id] = 1;      // 2.13.0: 장은 모든 판을 다 끝낸 뒤에 열린다
     var st = DS.egStart(s); if (!st) return { st: false, why: (DS.egCanStart(s) || {}).why };
     var tk0 = s.tickets || 0, lines = [], y0 = DS.egYear;
     DS.egYear = function () { var r = y0.apply(this, arguments); if (r && r.lines) r.lines.forEach(function (l) { lines.push([].concat(l.t || l).join(' ')); }); return r; };
@@ -471,15 +477,17 @@ module.exports = async (page, shot, L) => {
       o[f] = { L: sc.L, bhp: boss.hp, batk: boss.atk, bdef: boss.def, mhp: mob.hp, matk: mob.atk, exp: boss.exp, gold: DS.scnGold(sc), rec: r[0], txt: DS.recText(sc), n: b.units.length }; }); return o; });
     const fin = [1, 50, 500].every(f => ['bhp', 'batk', 'bdef', 'mhp', 'matk', 'exp', 'gold', 'rec'].every(k => Number.isFinite(st[f][k]) && st[f][k] > 0) && !/NaN|undefined|Infinity/.test(st[f].txt));
     const inc = ['bhp', 'batk', 'mhp', 'matk', 'exp', 'gold'].every(k => st[1][k] < st[50][k] && st[50][k] < st[500][k]);
-    A(fin && inc && st[500].bhp < 1e7, 'pit floors 1 / 50 / 500: finite and increasing (boss hp ' + st[1].bhp + ' / ' + st[50].bhp + ' / ' + st[500].bhp + ', atk ' + st[1].batk + ' / ' + st[50].batk + ' / ' + st[500].batk + ', ' + st[1].txt + ' / ' + st[500].txt + ')');
+    // 5.3.0 이후 30층 위로는 층마다 1.05배다. 같은 적 레벨인 두 밑바닥 층에서 증가율과 정수 안전 범위를 검사한다.
+    const growth = (st[500].bhp / st[50].bhp) / Math.pow(1.05,450);
+    A(fin && inc && Number.isSafeInteger(st[500].bhp) && growth > 0.8 && growth < 1.25, 'pit floors 1 / 50 / 500: finite and increasing (boss hp ' + st[1].bhp + ' / ' + st[50].bhp + ' / ' + st[500].bhp + ', atk ' + st[1].batk + ' / ' + st[50].batk + ' / ' + st[500].batk + ', ' + st[1].txt + ' / ' + st[500].txt + ')');
     const mg = await ev(() => { var a = { pit: 10, lootPit: 10 }, b = { pit: 4 }, c = {}; DS.pitFix(a); DS.pitFix(b); DS.pitFix(c); return [a.pitBest, a.pit, a.lootPit, b.pitBest, c.pitBest, c.pitCur, a.pitV]; });
-    A(mg[0] === 27 && mg[1] === 28 && mg[2] === 27 && mg[3] === 6 && mg[4] === 0 && mg[5] === 1 && mg[6] === 2, 'old pit progress migrates by enemy level (old 10 → best ' + mg[0] + ', old pit 4 → best ' + mg[3] + ', new save 0)');
+    A(mg[0] === 20 && mg[1] === 21 && mg[2] === 27 && mg[3] === 4 && mg[4] === 0 && mg[5] === 1 && mg[6] === 2, 'old pit progress migrates by 5.3 strength and preserves loot floor (old 10 → best ' + mg[0] + ', old pit 4 → best ' + mg[3] + ', new save 0)');
     await L.newGame(page, { cls: 'inf', name: '갱도' }); await ev(() => { DS.G.save.opt.cine = 'off'; });
     await L.edit(page, function () { s.gold = 500000; for (var id = 1; id <= 15; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 9); for (var kk = 0; kk < 3; kk++) { var km = DS.addMerc(s, 'm_sword', 3, s.hero); km.kn = 1; km.L = 50; } DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); s.visited.stone = true; DS.mercTidy(s); DS.pSync(s); });
     await ev(() => { DS.ui.closeAll(); DS.enterZone('stone'); }); await L.sleep(700); await L.closeAll(page);
     await ev(() => DS.openPit(null)); await L.sleep(500);
     let w = await ev(() => { var o = document.querySelector('.ov .pitw'), ov = o.closest('.ov'); return { pf: !!ov.querySelector('[data-pf], [data-pstep]'), go: !!ov.querySelector('#goPit'), rules: o.querySelectorAll('.pitrule li').length, rec: /권장/.test(o.textContent), one: /1층/.test(o.textContent), sw: document.documentElement.scrollWidth }; });
-    A(!w.pf && w.go && w.rules >= 2 && w.rules <= 3 && w.rec && w.one && w.sw <= 390, 'pit entry (new save): no floor picker, rules (' + w.rules + '), 권장, 「입장」');
+    A(!w.pf && w.go && w.rules === 5 && w.rec && w.one && w.sw <= 390, 'pit entry (new save): no floor picker, rules (' + w.rules + '), 권장, 「입장」');
     A((await L.badText(page, '.ov')).length === 0, 'pit entry has no NaN/undefined');
     // 2.18.1 입장 → 1층 → 이기면 결과 창 없이 다음 층이 이어진다
     const winPit = async (n) => { await ev(() => { DS.G.quiet = true; DS.G.sim.win(); }); let rs = false; for (let i = 0; i < 60; i++) { await L.sleep(200); await L.skipStory(page, 1); rs = rs || await ev(() => !!document.querySelector('.ov.res26')); if (await ev((n) => !!(DS.G.scn && DS.G.scn.pit === n + 1 && DS.G.sim && !DS.G.ending), n)) break; } await L.sleep(400); return rs; };
@@ -522,7 +530,7 @@ module.exports = async (page, shot, L) => {
     w = await ev(() => { var o = document.querySelector('.ov .pitw'); return { best: /최고\s*2층/.test(o.textContent), pf: !!o.closest('.ov').querySelector('[data-pf]') }; });
     A(w.best && !w.pf, 'pit entry after reload: 최고 2층 shown, still no floor picker');
     await vshot('pit_entry.png'); await shot('pit_entry');
-    await page.click('.ov #goPit'); await L.sleep(700); await L.skipStory(page, 5); await L.sleep(300);
+    await page.click('.ov #goPit1'); await L.sleep(700); await L.skipStory(page, 5); await L.sleep(300);
     A(await ev(() => !!(DS.G.scn && DS.G.scn.pit === 1)), 'a new run starts at floor 1 again');
     await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.pitQuit(); }); await L.sleep(300); await page.click('.ov #pitQuit');
     for (let i = 0; i < 40 && !(await ev(() => !!document.querySelector('.ov.res26.pitro'))); i++) await L.sleep(200);
@@ -532,7 +540,7 @@ module.exports = async (page, shot, L) => {
   }
   // ⑫ v12 저장 판 올림 (2.1.2 규칙으로 만든 저장 — tools/mkv12.js)
   const raw = fs.readFileSync(path.join(__dirname, 'fixtures', 'v12.json'), 'utf8');
-  const DS_SAVE_V = await ev(() => DS.SAVE_V);      // 2.7.1: v12 → v13 → v14 (판 번호만)
+  const DS_SAVE_V = await ev(() => DS.SAVE_V);      // v12 → v13 → v14 → v15
   c = await ev((raw) => {
     var old = JSON.parse(raw), fol = old.mercs.filter(function (m) { return m.o && !m.h; }).length, bar = old.mercs.filter(function (m) { return !m.o; }).length, g0 = old.gold;
     var s = DS.Save.read(raw), R = DS.lastMig13 || {};
