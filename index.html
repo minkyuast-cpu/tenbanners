@@ -10878,6 +10878,26 @@ html body #app #s-title .title-top {
 
 /* 각성한 기술의 동작은 효과 수치와 구분한다. */
 .aw-action{display:inline-block;max-width:100%;font:700 12px/1.6 var(--f-ui);color:#ffdfa0;background:#35283a;border-left:2px solid #f9b861;padding:0 6px;margin:1px 3px 2px 0;vertical-align:1px;word-break:keep-all}
+/* 초상 칩: 이름 밑에 그 단의 병과 이름을 작게 한 줄 (파이터, 카이저). 이름과 세 막대 사이에 놓는다.
+   두 줄 이름에도 자리가 나도록 칩과 맨 윗줄을 52px 에서 58px 로 키우고, 세 막대 사이를 1px 로 좁히고, 나이는 칩 맨 아래로 내렸다. 긴 병과 이름은 끝을 줄인다 */
+html body #app#app#app #s-game #top #chips .chip .cn { display: block; margin-top: 3px; }
+html body #app#app#app #s-game #top #chips .chip .cn.two { margin-top: 1px; }
+html body #app#app#app #s-game #top #chips .chip .cn:not(.two) b { line-height: 13px; }
+html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 9px/10px var(--f-ui); font-style: normal; letter-spacing: -.03em; color: var(--a-mute); text-shadow: none; }
+html body #app#app#app #s-game #top #chips .chip .cn.two .ctt { line-height: 9px; }
+html body #app#app#app #s-game #top #chips .chip .cn .ctt:empty { display: none; }
+html body #app#app#app #s-game #top #chips .chip .bars { gap: 1px; margin-bottom: 11px; }
+html body #app#app#app #s-game #top #chips .chip .agc { bottom: 1px; }
+@media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {
+  html body #app#app#app #s-game #top { grid-template-rows: 58px auto; }
+  html body #app#app#app #s-game #top :is(#bMenu, #bMap) { height: 58px; }
+  html body #app#app#app #s-game #top #chips .chip { height: 58px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  html body #app#app#app #s-game #top #chips .chip { min-height: 58px; }
+}
+/* 가문 창: 큰 이름 바로 밑에 작게 「1단 파이터」 */
+html body #app#app .ph2 .ptn { margin: -2px 0 0; font: 400 12px/15px var(--f-ui); color: var(--a-mute); letter-spacing: -.01em; }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -12075,10 +12095,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.52.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.52.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.53.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.53.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.53.0', date: '2026-12-24', tag: '이야기', title: '끊긴 데를 잇다',
+    lead: '앞 화의 마지막 말을 다음 화의 첫 줄이 받는다.',
+    items: [
+      ['변경', '본편 서른 화와 엔딩에 이음 줄을 넣었습니다. 어떻게 이곳에 왔는지, 무엇을 알아내러 가는지를 새 화의 첫머리가 말해 줍니다. 있던 줄은 지우지 않았어요.'],
+      ['새로', '대전의 풍경이 조금 더 나옵니다. 카이스트 쪽 거위 가족, 유성온천, 한밭야구장, 장태산 숲, 그리고 엑스포다리 어귀의 꿈돌이와 꿈순이 동상이에요.'],
+      ['변경', '화가 끝날 때 마지막 줄이 한 박자 머뭅니다. 「문 안의 목소리」처럼 누구인지 헷갈리던 목소리에는 작은 꼬리표가 붙습니다.'],
+      ['새로', '위인의 이름 아래에 파이터, 카이저 같은 단의 이름이 작게 보입니다. 화면 왼쪽 위의 초상, 고른 가주의 이름표, 인물 창에 나와요.'],
+      ['변경', '전민동의 교회를 성당으로 바꿨습니다. 하는 일은 그대로예요.']
+    ] },
   { ver: '5.52.1', date: '2026-12-24', tag: '각성', title: '누가 썼는지 보여',
     lead: '밥은 장금이가 지었는데 꽃은 왜 심청이랑 똑같이 피죠?',
     items: [
@@ -14279,7 +14308,7 @@ DS.ultPow = function (who) { var U = DS.ULT, x = who ? DS.pL(who) : 0, st = DS.v
 DS.ultRate = function (who) { return 1 + DS.ULT.starR * DS.pStars(who); };
 (DS.UNIT_KEYS = DS.UNIT_KEYS || []).push('ult', 'ultP', 'ultR');
 // ── r36 (1.3.0) 필살기는 맹주(대장)만: 다른 가주·가솔은 지니지 않는다. (r38: 고르지 않는다 — 타고난다. 아래 DS.ultInnate) 시나리오 DS.ULT.unlock(3)을 깨면 깨어난다.
-//   고른 것은 맹주 사람 줄(ch.ps.ul)에 — 대를 이은 새 맹주는 새로 고른다 (후보 셋은 맹주 가문 병과에서 나오니 그대로). 교회에서 골드로 바꾼다 (DS.ultCost).
+//   고른 것은 맹주 사람 줄(ch.ps.ul)에 — 대를 이은 새 맹주는 새로 고른다 (후보 셋은 맹주 가문 병과에서 나오니 그대로). 성당에서 골드로 바꾼다 (DS.ultCost).
 //   세기: 용사 · 불멸에 +15%씩, 별(공훈 1000·1500·2000)마다 +8% · 충전 +12% (DS.ultPow · DS.ultRate). 가호 「타오르는 기세」도 맹주에게.
 DS.ULT.unlock = 3; DS.ULT.vetP = [[41, 0.15], [71, 0.15]]; DS.ULT.cost = 400;      // r42: 맹주의 개인 5단(L41) · 8단(L71)에 +15%씩
 DS.ULT.at = 41; DS.ULT.stars = [81, 91, 100];      // r42: 별은 9단 · 10단 · L100
@@ -14879,7 +14908,7 @@ DS.gainExp = function (save, amount, eL) {
 };
 
 // ───────── r42 합일: 사람 셋 ─────────
-// 7단 Lv10(L70)인 사람(합일하지 않은 어른) 아무 셋 + 맹세의 깃대 → 교회에서 셋이 저마다 8단 1레벨(L71)로 오르고 70 을 넘어 자랄 수 있다(fz).
+// 7단 Lv10(L70)인 사람(합일하지 않은 어른) 아무 셋 + 맹세의 깃대 → 성당에서 셋이 저마다 8단 1레벨(L71)로 오르고 70 을 넘어 자랄 수 있다(fz).
 //   8단 뒤의 세기·모습·이름은 그 사람이 선 가문 병과의 마스터 것 (DS.riseCls — 가문 줄의 L 이 가주를 비추므로 그대로).
 //   사람 열쇠: 'h' = 맹주, 'm<번호>' = 부대원. 옛 꼴(가문 번호 숫자)을 주면 그 가문의 가주.
 DS.FUSE_MIN = 70;
@@ -17587,10 +17616,10 @@ DS.linLapse = function (s, chId, opt) {
 };
 // 이야기 줄 (lore.js LINEAGE.lapse 가 있으면 그쪽). {house} 옛 가문 · {a} 새 대장 · {b} 떠난 대장 · {y1} 새 해 · {new} 새 가문
 DS.LAPSE_TXT = {
-  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 교회 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
+  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 성당 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
   pass: ['봄이 스무 번 오고 갔다.', '전민동 뒷산의 무덤에 풀이 자랐다.'],
   kid: ['그 사이 남겨진 아이가 자라 어른이 되었다.', '아이는 접힌 깃발 앞에 오래 서 있었다.'],
-  stranger: ['어느 가을, 낯선 이가 교회 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
+  stranger: ['어느 가을, 낯선 이가 성당 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
   rise: ['{a}{이가} 먼지 앉은 깃발을 내려 손에 쥐었다.', '가문력 {y1}년. 깃발이 다시 오른다. 단톡방도 다시 시끄럽다.'],
   keep: '옛 이름 {house}{을를} 그대로 잇는다.',
   renew: '옛 깃발에 새 이름 {new}{을를} 건다.',
@@ -17896,7 +17925,7 @@ DS.linFix = function (s) {
   if (!old) { var zz = DS.ZONES && DS.ZONES[s.zone]; DS.linSettle(s, zz && !zz.town ? zz.name : ''); }      // 싸움 중에 꺼진 판: 쓰러진 지휘관은 그대로 죽음이 확정된다 (자리: 사냥터면 그 지역, 시나리오였으면 비워 둔다 → 글은 「전장」)
   DS.linPrune(s);      // r8 (tech 3): 가계도 밖 용병의 임시 사람 가지치기 (옛 저장에 쌓인 것도 여기서 준다)
   var hc = s.chars[s.hero]; if ((hc && hc.ps) || (s.mercs || []).some(function (m) { return m && m.h; })) DS.surSync(s);      // 2.15.1: 옛 저장의 어긋난 성을 가문 이름에 맞춘다 (본디 성은 osn · 3.x 모양은 DS.bnFix 가 옮긴 뒤 DS.mercTidy 에서)
-  // 3.3 (tech 2): 여기서 후계를 자동으로 정하지 않는다 — 빈자리(ch.vac)는 저장에 남고, 이어하기 뒤 교회에서 후계 의식이 뜬다 (game.js startGame). 출전 전 안전망(placeParty)은 그대로.
+  // 3.3 (tech 2): 여기서 후계를 자동으로 정하지 않는다 — 빈자리(ch.vac)는 저장에 남고, 이어하기 뒤 성당에서 후계 의식이 뜬다 (game.js startGame). 출전 전 안전망(placeParty)은 그대로.
   return s;
 };
 })();
@@ -19814,7 +19843,7 @@ function buildField(id, Z) {
 // 마을: 19×17, 가운데 십자 길과 가게들
 // r37: 무기점·방어구점이 없어졌다 — 그 자리는 대장간(강화만) 하나와 민가. 장비는 적이 떨어뜨린다
 var SHOPS = [['forge', 2, 3], ['house', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
-DS.SHOP_NAME = { forge: '중앙상가', weapon: '중앙상가', armor: '중앙상가', item: '엑스포코아', merc: '영웅관', church: '교회', house: '민가', blades: '근린공원', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
+DS.SHOP_NAME = { forge: '중앙상가', weapon: '중앙상가', armor: '중앙상가', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
 DS.SHOP_USE = { forge: '대장간', item: '잡화점', blades: '칼 뽑기' };
 function buildTown(id, Z) {
   var w = 19, h = 17, g = grid(w, h, Z.theme === 'coast' ? 'd' : '.'), x, y, pois = [], rnd = DS.rng(id.length * 131 + 7);
@@ -20474,11 +20503,11 @@ var KEEPER = {
   Object.defineProperty(BOSS.keeper, k, { enumerable: true, get: function () { var f = DS.G && DS.G.scn && DS.G.scn.pit; return (f && KEEPER[k][(f - 1) % KEEPER[k].length]) || base; } });      // 2.2.3: 열 층마다 돈다
 });
 
-// ───────── 합일 장면 (교회에서 세 가주가 하나가 될 때) ─────────
+// ───────── 합일 장면 (성당에서 세 가주가 하나가 될 때) ─────────
 // 고른 셋이 옛 묶음(battle · tactics · magic) 그대로면 그 장면, 아니면 any ({h} 고른 세 가문 · {u} 묶음 이름 · {t} 이름을 준 가문 — ui.js 가 채운다)
 // 규칙 그대로: 대표의 가주가 8단에 오르고, 나머지 둘은 대표에게 스민다. 두 가문은 다음 세대까지 잠든다.
 var FUSE = {
-  any: ['교회 종 아래, 세 가주가 맹세의 깃대 앞에 섰다. {h}.', '셋이 손끝을 맞대고 외쳤다. 「합… 체!」', '로봇은 아니었다. 그래도 됐다.',
+  any: ['성당 종 아래, 세 가주가 맹세의 깃대 앞에 섰다. {h}.', '셋이 손끝을 맞대고 외쳤다. 「합… 체!」', '로봇은 아니었다. 그래도 됐다.',
         '둘은 하나에게 스미고, 두 가문은 다음 대까지 잠든다.', '스민 이름은 깃대에 그대로 남는다. 오늘부터 8단의 길이다.'],
   battle: ['푸른빛, 금빛, 하늘빛. 세 집의 문장 띠가 한 매듭에 닿았다.', C('cav', '합체 비용은 셋이 똑같이 나눈다. 장부에 적었다.'), C('fly', '합체하면 내가 머리 할래. 제일 높으니까.'),
            '손끝을 맞대자 세 빛깔이 쇠 달군 빛으로 섞였다. 오늘부터 「{u}」이다.'],
@@ -20507,16 +20536,16 @@ var CAMP = [
   { id: 'h08', title: '맹주의 장부', when: { cleared: 8 }, lines: ['밤마다 맹주는 등잔 심지를 낮추고 장부를 편다.', '「받을 돈」 한 장, 「갚을 돈」 세 권.', C('cav', '받을 돈 칸에는 뭐라고 적었나.', '갚을 돈 첫 권은 내 글씨다. …미안하게 됐다.'), H('받을 돈은 「동전 열두 닢」 한 줄입니다. 그 밑은 다 빈칸이고요.'), G('빈칸이 많은 게 좋은 장부다. 적을 게 생기니까.')] },
   { id: 'c04', when: { cleared: 13 }, lines: ['무덤을 나서자 사막 바람이 서늘했다. 다들 옷에 밴 흙내를 털었다.', C('fly', '왕도 퇴근시켰네. 다음은 누구야?'), C('sha', '줄을 섰더군. 못 쉰 망자가 이 땅에 한둘인 줄 아나.'), H('…전부 넘겨받다가는 제가 못 쉽니다.')] },
   { id: 'c05', when: { cleared: 16 }, lines: ['벌판에서 돌아온 밤, 막사가 유난히 시끄러웠다. 다들 제 이름을 크게 불렀다.', C('pike', '벌판 병사들, 번호표를 떼니 제 이름부터 대더군.'), C('cle', '이름이 먼저 돌아오고 사람이 따라와요. 늘 그 순서예요.')] },
-  { id: 'c06', when: { cleared: 20 }, lines: ['깃대를 얻은 날 밤, 전민동 교회의 종소리가 멀리서 들렸다.', C('mon', '이름 셋을 한 매듭에 묶는 자리도 있습니다. 합체는 로봇만 하는 게 아닙니다.'), M('서로 다른 세 가문의 7단 Lv10 가주 셋이 교회에서 합일한다.'), C('fly', '합체라니. 누가 머리고 누가 팔이야?'), C('cav', '대표가 머리다. 나머지 둘은 스민다. 셈은 그렇다.'), M('출전하지 않은 가문은 경험치를 조금밖에 못 받는다. 번갈아 출전시키세요.')] },
+  { id: 'c06', when: { cleared: 20 }, lines: ['깃대를 얻은 날 밤, 전민동 성당의 종소리가 멀리서 들렸다.', C('mon', '이름 셋을 한 매듭에 묶는 자리도 있습니다. 합체는 로봇만 하는 게 아닙니다.'), M('서로 다른 세 가문의 7단 Lv10 가주 셋이 성당에서 합일한다.'), C('fly', '합체라니. 누가 머리고 누가 팔이야?'), C('cav', '대표가 머리다. 나머지 둘은 스민다. 셈은 그렇다.'), M('출전하지 않은 가문은 경험치를 조금밖에 못 받는다. 번갈아 출전시키세요.')] },
   { id: 'n01', title: '전민동에서 온 짐', when: { cleared: 20, L: 54 }, lines: ['전민시장에서 짐이 왔다. 밀가루 한 자루. 겉에 「우리 맹주님께」.', C('arc', '보수는 진작 받았는데.'), G('나 때 보수다! 밀가루!')] },
   { id: 'n02', title: '막사의 내기', when: { cleared: 20, L: 57 }, lines: ['막사가 시끄럽다. 누가 먼저 7단 Lv10에 오르나 내기가 붙었다.', C('cav', '라니스터에 걸어라. 배당은 내가 정한다.'), C('fly', '나한테 건 사람은 하나도 없대. 느낌이 안 좋아.')] },
-  { id: 'c07', when: { cleared: 20, L: 60 }, lines: ['교회 종 아래 합일의 매듭이 걸려 있다. 다들 한 번씩 올려다본다.', C('sha', '합일하면 둘은 하나에게 스민다. 이름은 깃대에 남고.'), C('cle', '남는 거면 됐어요. 부르면 되니까요.')] },
+  { id: 'c07', when: { cleared: 20, L: 60 }, lines: ['성당 종 아래 합일의 매듭이 걸려 있다. 다들 한 번씩 올려다본다.', C('sha', '합일하면 둘은 하나에게 스민다. 이름은 깃대에 남고.'), C('cle', '남는 거면 됐어요. 부르면 되니까요.')] },
   { id: 'n03', when: { cleared: 20, L: 62 }, lines: ['맹주가 장부를 펴 놓은 채 졸고 있었다. 뺨에 숫자가 묻어났다.', C('mon', '보수로 시작한 길이 어디까지 왔는지 아십니까.'), C('mar', '악! 장부를 봤다! 받을 돈 칸은 비고 이름 칸만 늘었다는 것이다!')] },
   { id: 'c08', when: { cleared: 20, L: 63 }, lines: ['갱도 입구에서 찬바람이 올라왔다.', C('mar', '갱도 밑바닥엔 아무도 못 가 봤단다! 해병이 처음 간다는 것이다!'), C('pike', '층마다 문지기가 섰다더군. 교대는 하는지 물어봐야겠다.')] },
   { id: 'n04', when: { cleared: 20, L: 65 }, lines: ['지나온 땅마다 이름판이 섰다. 전민동에도, 추동 나루에도.', C('sha', '산 사람 이름판이라니. 내 취향은 아니지만 좋은 일이지.')] },
   { id: 'c09', when: { cleared: 20, L: 66 }, lines: ['문이 가까워질수록 밤 이야기가 길어졌다. 아무도 먼저 자러 가지 않았다.', C('fly', '만약에 말이야. 문 안에 하나가 남아야 한다면 누가 남아?'), C('arc', '너. 제일 가벼우니까.'), H('아무도 안 남습니다. 남으면 삼백 년 야근입니다.')] },
   { id: 'n05', title: '입력 중', when: { cleared: 20, L: 68 }, lines: ['밤이 깊자 단톡방에 「입력 중…」이 떴다. 문이 닫힌 뒤로 처음이다.', G('김철수다! 야, 치던 거 마저 쳐라!'), '한참 깜빡이다 꺼졌다. 「1」은 그대로다.'] },
-  { id: 'c10', when: { cleared: 20, L: 69 }, lines: [C('mon', '교회 종을 닦아 두었습니다. 합일하는 날 울릴 종입니다.'), C('cav', '종 값은 누가 내지. 장부에 없던데.')] },
+  { id: 'c10', when: { cleared: 20, L: 69 }, lines: [C('mon', '성당 종을 닦아 두었습니다. 합일하는 날 울릴 종입니다.'), C('cav', '종 값은 누가 내지. 장부에 없던데.')] },
   { id: 'fb', title: '첫 묶음', when: {}, need: function (sv) { return fuseN(sv) >= 1; }, lines: ['처음으로 셋이 하나가 되었다. 두 가문은 다음 대까지 잠든다.', C('arc', '합체하면 조용해질 줄 알았는데. 한 몸에서 셋이 떠드네.'), G('우리 때도 그랬다. 속이 시끄럽다.')] },
   { id: 'ft', title: '옛 묶음 그대로', when: {}, need: function (sv) { return fuseN(sv, 'old'); }, lines: ['오래전부터 나란히 서던 세 집이 한 매듭에 묶였다.', C('cle', '옛날 그대로네요. 오래가면 좋겠어요.')] },
   { id: 'fm', title: '섞인 묶음', when: {}, need: function (sv) { return fuseN(sv, 'mix'); }, lines: ['계열이 다른 셋이 한 매듭에 묶였다.', C('pike', '계열이 달라도 묶이는군. 문지기를 오래 해도 모르는 게 있다.')] },
@@ -20554,7 +20583,7 @@ var CAMP = [
   { id: 'k20', title: '깃대의 이름', when: { cleared: 20 }, lines: ['맹세의 깃대를 막사 한가운데 세웠다. 다들 제 집 이름부터 찾는다.', C('cle', '센주가 여기 있네요. 글씨가 삐뚤어요.', '그거 제 글씨예요. 급하게 새겼어요.'), G('글씨 얘기는 하지 마라. 다 삐뚤다.')] },
   { id: 'kt1', title: '맨 끝 줄', when: { cleared: 20, L: 58 }, lines: ['깃대 맨 끝 줄은 비어 있다. 누가 먼지를 닦아 두었다.', C('pike', '다음 사람 자리다. 비워 두는 것도 지키는 일이다.')] },
   { id: 'kw1', title: '전민동에서 온 글', when: { cleared: 20, L: 56 }, lines: ['전민동에서 꾸러미가 왔다. 아이들이 제 이름을 적은 종이 열두 장.', C('arc', '글씨가 다 삐뚤어.'), C('cle', '삐뚤어도 제 손으로 쓴 거예요. 그건 아무도 못 지워요.')] },
-  { id: 'kw2', title: '교회 장부', when: { cleared: 20, L: 64 }, lines: ['전민동 교회지기가 장부를 보내왔다. 지나가던 사람들이 제 이름을 적고 갔다.', C('mon', '족보보다 두껍습니다. 이쪽이 더 오래갈 겁니다.')] },
+  { id: 'kw2', title: '성당 장부', when: { cleared: 20, L: 64 }, lines: ['전민동 성당지기가 장부를 보내왔다. 지나가던 사람들이 제 이름을 적고 갔다.', C('mon', '족보보다 두껍습니다. 이쪽이 더 오래갈 겁니다.')] },
   { id: 'kr1', title: '연대기 열 줄', when: { cleared: 13 }, need: function (sv) { return logN(sv) >= 10; }, lines: [C('mon', '연대기가 열 줄을 넘었습니다. 혼인도, 아이도, 떠난 이도.'), C('sha', '어스름이 제일 싫어하는 게 이거야. 날마다 길어지는 장부.')] },
   { id: 'kr2', title: '연대기 서른 줄', when: { cleared: 20 }, need: function (sv) { return logN(sv) >= 30; }, lines: ['연대기가 서른 줄을 넘었다. 종이를 덧대어 붙였다.', G('우리 때는 석 줄이었다. 「모였다. 싸웠다. 흩어졌다.」')] },
   // 대를 이은 뒤에만
@@ -20585,7 +20614,7 @@ function stageOf(save) { var c = (save && save.cleared) || {}; return c[30] ? 4 
 var FOLK = {
   haemil: { 0: '촌장 덕보',     1: '짐꾼 꺽쇠',     2: '약초꾼 쑥이',   house: '방앗간 주인 곰배' },
   dodam:  { 0: '늙은 광부 무쇠', 1: '갱도 십장 억척', 2: '대장간 딸 불티', house: '도담 아낙 함지' },
-  gaon:   { 0: '나루 영감 갯돌', 1: '나루지기 닻쇠', 2: '교회지기 종례', house: '섬 할멈 소라' }
+  gaon:   { 0: '나루 영감 갯돌', 1: '나루지기 닻쇠', 2: '성당지기 종례', house: '섬 할멈 소라' }
 };
 var RUMOR = {
   1: '갑천 둔치 한복판 방앗간 지붕이 날아갔다네. 그록이 누굴 찾는 모양이야.',
@@ -20618,7 +20647,7 @@ var RUMOR = {
   28: '끝의 땅 남동쪽 얼어붙은 성에선 전민동이 코앞에 있는 것처럼 보인다지.',
   29: '끝의 땅 북서쪽 화산엔 용암용이 산다네. 흙을 파다 깨운 적이 있지.',
   30: '북쪽 끝이 어스름의 문일세. 김철수가 삼백 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.',
-  fuse: '서로 다른 가문의 가주 셋이 7단 Lv10에 이르면 교회에서 하나가 된다네. 대신 두 가문이 잠들지.',
+  fuse: '서로 다른 가문의 가주 셋이 7단 Lv10에 이르면 성당에서 하나가 된다네. 대신 두 가문이 잠들지.',
   tier9: '끝의 땅은 9단이 아니면 못 버틴다네. 변경과 갱도에서 더 다지고 가게.',
   end: '전민동에 식당이 하나 생겼다지. 밤새 문을 열어 놓는다더군.'
 };
@@ -20626,11 +20655,11 @@ var KOR_N = ['', '하나', '둘', '셋', '넷'], KOR_I = ['', '하나가', '둘�
 function fuseTalk(save) {
   var out = [], P0 = DS.fuseProg ? DS.fuseProg(save) : null;
   if (P0 && P0.can) {
-    if (P0.ok) out.push('7단 Lv10에 이른 이가 셋 모였다지. 교회 종을 울릴 일만 남았네.');
+    if (P0.ok) out.push('7단 Lv10에 이른 이가 셋 모였다지. 성당 종을 울릴 일만 남았네.');
     else if (!save.crest) out.push(RUMOR.fuse);
     else if (P0.n === 2 && P0.low[0]) out.push('7단 Lv10 가문이 둘이라지. 하나만 더, ' + DS.flagName(P0.low[0].cls) + '이 가장 가깝다더군.');
     else if (P0.n > 0) out.push('7단 Lv10 가문이 ' + KOR_I[P0.n] + ' 섰다더군. 처진 집을 앞에 세우게.');
-    else out.push('서로 다른 가문의 가주 셋을 7단 Lv10으로 키우게. 교회에서 하나가 된다네.');
+    else out.push('서로 다른 가문의 가주 셋을 7단 Lv10으로 키우게. 성당에서 하나가 된다네.');
   } else out.push(RUMOR.fuse);
   out.push('쉬는 사람도 조금은 큰다네. 그래도 키우려면 데리고 나가야지.');
   out.push(save.pitBest > 0 ? '갱도 ' + save.pitBest + '층까지 내려갔다지. 바닥은 없다네. 밑으로 갈수록 보수도 오르고 파수꾼도 세진다네.' : '계족산 동남쪽 갱도에 가 보게. 몇 번이고 다시 들어가 키울 수 있네.');
@@ -20650,14 +20679,14 @@ var TOWN = {
         ['방앗간 얘기부터 문 닫은 얘기까지, 전민동 애들은 다 외워요.', '근린공원에서 꽃수레 밀던 애가 벌써 제 짐을 대신 져요. 그 수레는 아직도 삐걱댑니다.', '김철수 어르신한테 짐 지는 법을 배웠어요. 「나 때는」을 열 번 들었어요.']],
     f1: ['합체했다는 소식이 전민동까지 왔어요. 애들이 셋씩 붙어서 「합체!」 하고 놀아요.'],
     2: [['약초는 엑스포코아 잡화점에 두고 왔어요. 급하면 싸우면서도 먹을 수 있어요.', '약초는 싸우는 중에도 아래 버튼으로 먹어요. 아끼다 쓰러지면 손해예요.', '들판에서 「기습!」 소리가 나면 대열부터 챙기세요. 뒤에 선 사람이 먼저 다쳐요.'],
-        ['쓰러진 사람은 못 돌아와요. 많이 다친 이는 뒤로 물려서 고쳐 주세요.', '아끼는 가문원은 「호위」로 두세요. 맹주 가까이서만 싸우고 일찍 물러나요.', '「아프냐. 나도 아프다.」 교회 언니가 붕대 감으면서 꼭 그래요.'],
+        ['쓰러진 사람은 못 돌아와요. 많이 다친 이는 뒤로 물려서 고쳐 주세요.', '아끼는 가문원은 「호위」로 두세요. 맹주 가까이서만 싸우고 일찍 물러나요.', '「아프냐. 나도 아프다.」 성당 언니가 붕대 감으면서 꼭 그래요.'],
         ['출전 안 한 가문은 잘 안 커요. 번갈아 데리고 나가세요.', '장비 이름 앞뒤에 붙은 말이 옵션이에요. 읽어 보고 입히세요.', '들판에 유난히 큰 놈이 보이면 피하든지 단단히 준비하세요. 좋은 걸 떨궈요.', '붉게 깜빡이는 칸에는 곧 뭔가 떨어져요. 게이지를 남겨 두세요.'],
         [{ pre: 1, t: '서로 다른 가문의 가주 셋이 7단 Lv10이면 하나가 된대요. 두 가문은 잠들고요.' }, { pre: 1, t: '처진 사람은 앞에 세우고, 다 큰 사람은 쉬게 하세요. 쉬어도 조금은 커요.' }, { pre: 1, t: '갱도는 몇 번이고 다시 들어갈 수 있대요. 키우기엔 거기가 제일이래요.' }, { m: 3, t: '세 묶음이 다 올랐다면서요. 이제 북쪽만 남았네요. 약초 넉넉히 챙기세요.' }],
         ['갱도 일꾼은 아직도 구한대요. 문은 닫혀도 밑은 못 닫았다나요.', '약초밭에 아침 이슬이 앉아요. 요즘은 약이 잘 들어요.']],
     house: [['근린공원에서 우리 개 못 봤어요? 꽃수레만 보면 따라가요. 지난번엔 지가 타고 왔어요.', '방아는 할아버지가 지었어요. 삐걱대는 소리까지 물려받았죠.'],
             ['방아 소리가 다시 나니 살 것 같아요. 보수가 적어 미안했어요. 그게 전 재산이었어요.', '근린공원 벤치에 떡 한 접시 뒀어요. 거기가 선대가 늘 앉던 자리라.', '방앗간 개 이름이 「뭣이 중헌디」예요. 밥 줄 때만 대답해요.'],
             [{ at: 10, t: '달못 일은 보수도 없었다지요. 맹주님도 참 별일이에요.' }, '문설주에 우리 애 키를 새겨요. 해마다 한 줄씩. 그게 우리 집 족보예요.', '올해가 가문력으로 몇 년인지 아세요? 부대 탭 맨 위에 나와요.'],
-            ['옛 맹주는 혼자 남았다지요. 이번엔 다 같이 돌아오세요. 밥은 넉넉히 할게요.', { pre: 1, t: '방아 쉬는 날엔 교회 종을 닦으러 가요. 합일하는 날 울릴 종이니까요.' }, { m: 3, t: '교회 종이 세 번 울렸어요. 이제 문만 남았네요.' }],
+            ['옛 맹주는 혼자 남았다지요. 이번엔 다 같이 돌아오세요. 밥은 넉넉히 할게요.', { pre: 1, t: '방아 쉬는 날엔 성당 종을 닦으러 가요. 합일하는 날 울릴 종이니까요.' }, { m: 3, t: '성당 종이 세 번 울렸어요. 이제 문만 남았네요.' }],
             ['보리가 자전거로 아버지 태우고 갑천 세 바퀴를 돌았대요. 뒷자리에서 울었다던데.', '김철수 어르신이 떡을 세 접시나 드셨어요. 삼백 년을 굶으셨대요.']]
   },
   dodam: {
@@ -20682,13 +20711,13 @@ var TOWN = {
         ['가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.'],
         ['가온은 6단은 돼야 버텨요. 문 가까이서 싸울 사람만 온다는 뜻이에요.', '가온 대장간 망치는 높은 강화도 버텨요. 값은 섬 값이에요.', '돌지기 영감, 아니 나루 영감이 요즘은 제 이름도 불러 줘요.'],
         ['변경에서 온 피란민이 그래요. 성주 여섯이 다 세월을 멈추려다 저리 됐다고요.', { pre: 1, t: '나루에 배를 대 놓고 기다려요. 합일하고 오시면 북쪽까지 모셔다 드릴게요.' }, { pre: 1, t: '섬사람들은 누가 먼저 합일하나 내기를 걸었어요.' }, { m: 3, t: '배는 언제든 떠요. 북쪽 끝까지 모셔다 드릴게요.' }],
-        ['변경 사람들이 돌아간대요. 가기 전에 교회 장부에 이름부터 적고요.', '이 배는 아버지 배예요. 볼코 얘기가 남 일 같지 않더라고요.']],
+        ['변경 사람들이 돌아간대요. 가기 전에 성당 장부에 이름부터 적고요.', '이 배는 아버지 배예요. 볼코 얘기가 남 일 같지 않더라고요.']],
     f1: [{ pre: 1, t: '한 묶음이 합체했다고 섬이 들썩였어요. 나머지도 곧이겠죠.' }],
-    2: [['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'],
-        ['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.'],
-        ['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 교회에서 합일해요. 셋은 서로 다른 가문이어야 해요.', '교회 종은 합일할 때만 울려요. 저는 아직 한 번도 못 들었어요.'],
+    2: [['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 성당에서 합일해요. 셋은 서로 다른 가문이어야 해요.'],
+        ['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 성당에서 합일해요. 셋은 서로 다른 가문이어야 해요.'],
+        ['7단 Lv10 가주 셋과 맹세의 깃대가 있으면 성당에서 합일해요. 셋은 서로 다른 가문이어야 해요.', '성당 종은 합일할 때만 울려요. 저는 아직 한 번도 못 들었어요.'],
         ['합일하면 두 가주가 대표에게 스며든대요. 그 두 집은 다음 세대까지 잠든대요.', '합일할 때 다들 「합체!」 하고 외치던데, 그건 의식에 없는 말이에요.', { pre: 1, t: '부대 창을 열면 가문마다 몇 레벨 남았는지 나와요. 종 치기 전에 꼭 보세요.' }, { pre: 1, t: '7단 Lv10 가주가 셋 모이면 저한테 오세요. 종은 제가 칩니다.' }],
-        ['관은 교회 뒷방에 모셔요. 평화가 끝나는 새벽에 종이 울리면 한 사람을 부를 수 있어요.', '새벽 종은 한 대에 한 번만 울려요. 누구 이름을 부를지 미리 정해 두세요.']],
+        ['관은 성당 뒷방에 모셔요. 평화가 끝나는 새벽에 종이 울리면 한 사람을 부를 수 있어요.', '새벽 종은 한 대에 한 번만 울려요. 누구 이름을 부를지 미리 정해 두세요.']],
     house: [['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 삼백 년을 서 있었으니 그럴 만도 하지.'],
             ['섬 나루 돌지기 영감이 요새 사람을 못 알아본다오. 삼백 년을 서 있었으니 그럴 만도 하지.'],
             ['돌지기 영감이 정신을 차렸다오. 이름을 불러 주니 돌이 울더이다.', { at: 10, t: '달못 물빛이 돌아왔다더니, 섬 우물 물맛도 달아졌소.' }],
@@ -20782,7 +20811,7 @@ var ORIGIN = {
   dodam:  '도담 짐꾼 거리 출신. 무거운 것을 오래 드는 법을 물려받았다.',
   coast:  '대청호에서 왔다. 아버지 배에서 물결 읽는 법을 배웠다.',
   isle:   '추동 나루 출신. 돌지기가 제 이름을 불러 주던 날을 기억한다.',
-  gaon:   '가온 교회 곁에서 컸다. 종소리를 한 번은 듣는 게 소원이다.',
+  gaon:   '가온 성당 곁에서 컸다. 종소리를 한 번은 듣는 게 소원이다.',
   desert: '사막 샘지기 집안. 물 한 모금도 흘리지 않는다. 구독은 질색한다.',
   mire:   '안개 수렁에서 왔다. 가라앉은 마을에서 제 이름만은 놓지 않았다.',
   spire:  '첨탑 기슭에서 왔다. 계단 오르기는 자신 있다. 무릎은 자신 없다.',
@@ -20869,7 +20898,7 @@ var GLOSSARY = [
   '선대 단톡방 — 떠난 옛 가주들의 훈수. 첫 선대는 삼백 년 전 열 가주: 보병 바우, 기병 우레, 비병 제비, 해병 너울, 창병 서슬, 궁병 솔개, 승려 달래, 신관 등불, 법사 슬기, 사교 그믐. 가문이 닫혀 있으면 그 집의 목소리는 선대가 낸다.',
   '열 가문 — 로저스(보병) · 라니스터(기병) · 스카이워커(비병) · 앗쎄이(해병) · 프레이(창병) · 퀸(궁병) · 센주(승려) · 카마도(신관) · 그레인저(법사) · 아담스(사교). 말버릇은 가주가 바뀌어도 이어진다.',
   '맹세의 깃대 — 역대 맹주와 가주의 이름을 새긴 쇠 장대. 맨 끝 줄은 늘 비어 있다(다음 사람 자리). 20번에서 얻는다.',
-  '합일 — 서로 다른 세 가문의 가주(7단 Lv10)가 교회에서 하나가 된다(합체). 대표가 8단에 오르고 둘은 스민다. 두 가문은 다음 세대까지 잠든다.',
+  '합일 — 서로 다른 세 가문의 가주(7단 Lv10)가 성당에서 하나가 된다(합체). 대표가 8단에 오르고 둘은 스민다. 두 가문은 다음 세대까지 잠든다.',
   '금고 비밀번호는 내 생일 — 김철수의 유언. 제 생일을 기억해 줄 사람이 있다고 믿은 것. 엔딩에서 열린다(동짓날).',
   '다음 세대의 장 — 넘겨주기 전에 문 앞에서 마지막 물결을 막는다. 막은 만큼 평화가 이어지고, 평화가 끝나면 왕이 그 대에 떠난 우리 사람의 이름을 쥐고 돌아온다. 이름을 부르면 풀려난다.',
   '바닥 없는 갱도 — 옛 연맹이 깃대 벼릴 쇠를 캐라고 광부를 부른 굴. 품삯이 밀렸다. 광부들은 아들 이름까지 벽에 새기고 내려갔다. 빚은 맹주 자리와 함께 물려받았다.',
@@ -20998,12 +21027,12 @@ var LINEAGE = {
       keep: '관에 모신다', bury: '묻는다',
       keepNote: '다음 세대의 장, 평화가 끝나는 새벽에 되살릴 수 있다.',
       buryNote: '이름은 깃대에 남는다. 되돌릴 수 없다.',
-      empty: '빈 관이 없다. 관은 「마을 일」의 교회에서 산다. 최대 10개.',
+      empty: '빈 관이 없다. 관은 「마을 일」의 성당에서 산다. 최대 10개.',
       keepLine: ['{a:을를} 관에 모셨다. 뚜껑에 이름을 새겼다.', '관 위에 이름을 새겼다. 언젠가 다시 부를 이름이다.'],
       buryLine: ['{a:을를} 묻었다. 이름은 깃대에 새겼다.', '{a}의 무덤은 {at} 언덕에 있다. 바람이 그쪽으로 분다.'],
       listHint: '관에 모신 이는 기다린다. 다음 세대의 장, 평화가 끝나는 새벽에 한 사람을 되살린다.',
       churchNote: '묻지 않고 모셔 둔다. 다음 세대의 장, 평화가 끝나는 새벽에 한 사람을 되살린다.',
-      buyNote: '마을 교회에서 마련한다.', buyAway: '관은 「마을 일」의 교회에서 산다.',
+      buyNote: '마을 성당에서 마련한다.', buyAway: '관은 「마을 일」의 성당에서 산다.',
       emptySlot: '빈 관', buy: '관'
     },
     revive: { title: '돌아온 자' }      // 3.3.0: 1만 골드 부활은 없앴다 — 「다시 부름」(DS.LORE.gen.call)
@@ -21038,7 +21067,7 @@ var GEN = {
     callH: '부활',
     call: {
       base: ['평화가 끝나는 새벽, 관의 한 사람을', '열다섯 살로 되살린다.', '모신 이 {u} · 빈 관 {f}'],
-      none0: ['관이 없다. 교회에서 관을 들이면', '떠나는 이를 모셨다가 되살릴 수 있다.'],
+      none0: ['관이 없다. 성당에서 관을 들이면', '떠나는 이를 모셨다가 되살릴 수 있다.'],
       empty: ['지금은 모신 이가 없다.', '평화의 해에 떠나는 이를 모시면', '그 새벽에 되살릴 수 있다.'],
       full: ['모신 이 {u} · 빈 관 없음', '새로 모시려면 한 사람을 꺼내 묻는다.'],
       barr: '돌아온 이가 설 자리가 없다.'
@@ -21339,6 +21368,7 @@ var SCN = {
       '그록의 아내가 나왔다. 남편 얼굴에 묻은 밀가루를 앞치마로 닦아 줬다.',
       W('방앗간 주인', '당신, 내일부턴 반죽만 해.'),
       '그록이 고개를 끄덕였다. 아내가 잡은 엄지 하나만 계속 떨렸다.',
+      '어느새 방앗간 앞에 줄이 생겼다. 큰물에 식구를 잃은 사람들이었다.',
       parcel('line','밀가루를 뒤집어쓴 기사가 문 앞에 「줄 끝」 팻말을 세웠다.'),
       parcel('line',H('세상에. 여기 빵집 생긴 거 벌써 다들 어떻게 알고…')),
       parcel('line',W('보리','성심기사단입니다. 식구 다 찾으신 집은 줄에서 나오셔도 돼요.')),
@@ -21358,11 +21388,13 @@ var SCN = {
   },
   2: {
     intro: [
-      '갑천 자전거길을 따라 수레가 달렸다. 윤슬은 일곱 살 아이 바지를 안고 있었다.',
+      '방앗간을 나선 수레가 갑천 자전거길을 달렸다. 윤슬은 일곱 살 아이 바지를 안고 있었다.',
+      W('윤슬', '북쪽으로 갈수록 나팔이 잘 들린대요. 엄마한텐 아직 말 안 했어요.'),
       H('스물하나랬잖아요. 저거, 한쪽 다리라도 들어가면 다행인데.'),
       W('윤슬', '우리 엄마가 두 뼘은 내릴 수 있게 해 뒀어요.'),
       H('두 뼘 가지고요?'),
       W('윤슬', '…그럼 반바지로 입든가.'),
+      '카이스트 쪽 거위 가족이 길을 건넜다. 어미는 맨 뒤 새끼를 기다려 줬다.',
       '들판 끝에서 등불 세 개가 뛰어왔다.',
       C('arc', '늑대야. 불을 물고서도 안 뜨겁나 봐.'),
       '암늑대가 수레에 올라타 아이 옷을 물어뜯었다.',
@@ -21384,6 +21416,7 @@ var SCN = {
       C('fly', '뻐꾸기가 오려면 기러기는 한참 전에 떠나야 돼.'),
       '윤슬이 은박을 달빛에 기울였다.',
       '아이의 말 한가운데에 머리카락만 한 솔기가 있었다.',
+      '솔기에서 검은 실 한 올이 풀려 동쪽 고개로 길게 늘어졌다.',
       W('윤슬', '해준이가 정말 가라고 했을까요? 누가 이 말을 잘라 붙였어요.')
     ]
   },
@@ -21415,6 +21448,7 @@ var SCN = {
       '바르간이 윤슬을 쳐다봤다.',
       B('bargan', '웃을 때 여기 쏙 들어가는 게 똑같네.'),
       W('윤슬', '전 지금 안 웃었어요.'),
+      '윤슬은 은박을 쥔 손을 등 뒤로 감췄다.',
       H('배에 탄 사람이라면 해준이가 진짜 한 말을 들었겠죠. 명단은 어디 있죠?'),
       B('bargan', '다리에서 헤론이 배표를 팔아. 내가 길을 알려 줄까? 짐이라도 들어 줄까?')
     ]
@@ -21428,11 +21462,11 @@ var SCN = {
       H('어느 쪽이 더 싸요?'),
       B('heron', '죽으면 공짜지. 올 때 마흔 배고.'),
       W('윤슬', '계산 좀 해 봐요. 영의 마흔 배.'),
-      '헤론이 발가락까지 펴고 앉았다.',
+      '헤론이 색 바랜 노란 꿈돌이 동상에 기대앉아 발가락까지 폈다.',
       X('3a',parcel('parcel','바르간이 그려 준 지도를 든 보리가 다리 밑에서 손을 흔들었다.')),
       X('3b',parcel('parcel','바르간이 지게를 내려놓았다. 빵 상자 사이에서 보리가 기어 나왔다.')),
       X('3-',parcel('parcel','성심기사단의 보리가 자전거를 끌고 달려왔다.')),
-      parcel('parcel',W('보리','한빛탑까지 가세요? 아버지께 좀 전해 주세요. 튀김소보루 식기 전에요.')),
+      parcel('parcel',W('보리','북쪽으로 가신다죠? 한빛탑의 아버지께 전해 주세요. 튀김소보루 식기 전에요.')),
       parcel('parcel',H('이 많은 걸 혼자서요?')),
       parcel('parcel',W('보리','제 생일마다 엄마가 한 봉투씩 싸 놨어요.')),
       parcel('parcel','열네 봉투 중 가장 낡은 것에 아기 발도장이 찍혀 있었다.'),
@@ -21481,6 +21515,7 @@ var SCN = {
   6: {
     intro: [
       '계족산성 아래로 달렸다. 방송이 나가기 전이다. 집집마다 밖에서 자물쇠를 채워 뒀다.',
+      W('윤슬', '부고가 나간 집은 아침이면 비어 있어요. 방앗간도 그럴 뻔했고요.'),
       B('pippin', '제 직업이 도둑인데 오늘만 열쇠를 오십 개 받았어요.'),
       H('잘 풀리시는 모양이네요.'),
       B('pippin', '돌아오면 열어 달라는데 한 명도 안 돌아오잖아!'),
@@ -21497,6 +21532,7 @@ var SCN = {
       '문을 열자 집집마다 어린아이 목소리가 쏟아졌다.',
       '한 집에 한 목소리. 부엌에 놓인 은박들이었다.',
       C('cle', '대답 없는 집에서도 저녁을 하는구나.'),
+      '은박 하나만 다른 소리를 냈다. 녹음이 아니라 지금 말하는 목소리였다.',
       W('나루', '저기요. 우리 오빠 결혼해요?'),
       W('윤슬', '오늘은 일단 아무나 할 거야. 넌 어디서 말하는 거니?'),
       W('나루', '수레요. 해준 오빠가 숨으래요. 근데 여기는 다 보여요.'),
@@ -21512,7 +21548,8 @@ var SCN = {
   },
   7: {
     intro: [
-      '녹음을 들고 계족산 숲속 사당에 갔다. 잘린 소리도 되찾아 준다는 뱀이 살았다.',
+      '배표는 다 젖었다. 해준이 정말 한 말을 들은 사람은 찾지 못했다.',
+      '녹음을 들고 피핀이 일러 준 계족산 숲속 사당에 갔다. 잘린 소리도 되찾아 준다는 뱀이 살았다.',
       W('왼쪽', '엄마, 나 하나도 안 무서워.'),
       W('오른쪽', '엄마, 나 무서워.'),
       W('윤슬', '어느 쪽이 진짜예요?'),
@@ -21546,6 +21583,7 @@ var SCN = {
   8: {
     intro: [
       '산마을 사람들을 살리려면 해준이가 둘러댄 결혼식을 정말로 열어야 했다.',
+      '식장은 대청호 부두로 잡았다. 잔치 소문이 나면 어머니가 꼭 온다고 윤슬이 말했다.',
       '신랑 칸에는 「아무나」라고 썼다.',
       parcel('mango','성심기사단장 금실이 망고시루를 들고 왔다. 보리와 웃는 눈이 똑같았다.'),
       parcel('mango',W('금실','우리 딸이 또 심부름 시켰쥬? 봉투는 묵었어도 빵은 오늘 튀겼어유.')),
@@ -21583,7 +21621,7 @@ var SCN = {
   },
   9: {
     intro: [
-      '추동 나루에선 거짓말을 못 한다. 엄마가 돌지기 앞에 섰다.',
+      '추동 나루에선 거짓말을 못 한다. 윤슬이 어머니를 돌지기 앞에 세웠다.',
       B('warden', '여기 선 사람은 들은 대로 말한다. 꾸미면 혀부터 돌이 된다.'),
       H('증인이 몇 명이죠?'),
       B('warden', '스물일곱. 지금은 스물여섯.'),
@@ -21609,7 +21647,7 @@ var SCN = {
       W('윤슬', '그럼 내가 동생 자리에 탔어?'),
       '어머니가 입술을 떼려 했다. 돌가루만 떨어졌다.',
       H('그날 배 안에 있던 분 중에 한 분만 더 찾아요.'),
-      '쪽배 한 척이 하류에서 거슬러 왔다. 배 위에서 누가 빨래를 하고 있었다.'
+      '쪽배 한 척이 달못 쪽에서 거슬러 왔다. 배 위에서 누가 빨래를 하고 있었다.'
     ]
   },
   10: {
@@ -21646,6 +21684,7 @@ var SCN = {
   },
   11: {
     intro: [
+      '물 아래 마을로 내려갈 길을 찾아 호수 건너 붉은 사막까지 왔다.',
       '마른 샘 안을 봤다. 물 아래 전민시장. 우리 집 단골 만두집에선 목소리를 팔았다.',
       W('장사꾼', '오늘만 반값! 돌아가신 분 목소리로 소원 한 말씀!'),
       W('가짜 맹주', '장모님. 제가 땅문서를 어디 숨겼냐면…'),
@@ -21679,7 +21718,7 @@ var SCN = {
   },
   12: {
     intro: [
-      '왕의 무덤 문지기는 안에서부터 벽돌을 쌓고 있었다.',
+      '장사꾼의 바퀴 자국은 옛 왕의 무덤에서 끊겼다. 문지기가 안에서 벽돌을 쌓고 있었다.',
       B('tombbeast', '폐업입니다. 왕도 접었고 나라도 접었습니다.'),
       W('윤슬', '저희 증인 하나만 찾고 갈게요.'),
       B('tombbeast', '다들 한 분씩만 찾더라고. 그래서 이 꼴이지.'),
@@ -21701,6 +21740,7 @@ var SCN = {
       W('윤슬', '괜찮으시네요.'),
       '문지기가 붉은 실 한 타래를 물어 왔다.',
       B('tombbeast', '삼백 년 묵은 왕의 목소리야. 이름을 도둑맞고 우리 집에 숨어 계셔.'),
+      '뒤에 서 있던 옥분이 그 실타래를 먼저 알아봤다.',
       W('옥분', '그분도 자식하고 말 좀 해 보겠다고 시작하셨지.'),
       W('윤슬', '엄마 어떻게 알아?'),
       W('옥분', '내가 단골이니까.'),
@@ -21738,11 +21778,13 @@ var SCN = {
       B('king', '마루.'),
       H('그게 그 사람 이름입니까?'),
       B('king', '내 거다. 내 이름부터 누가 좀 알아 줬으면 해서.'),
+      B('king', '무덤 밑으로 새는 물을 따라가라. 해준이 사는 마을에서 오는 물이다.'),
       '왕은 남은 사과를 반으로 잘랐다. 큰 쪽을 옥분에게 밀어 줬다.'
     ]
   },
   14: {
     intro: [
+      '무덤에서 샌 물길을 따라 내려갔다. 물속 엑스포다리 어귀에 꿈순이 동상이 혼자 서 있었다.',
       X('13a', '깃대에 새긴 마루 두 글자가 물 위에 흔들렸다.'),
       X('13b', '물속에서 무덤의 왕이 제 이름을 노래했다.'),
       X('13-', '지나가는 물고기가 처마 밑 풍경을 건드렸다.'),
@@ -21783,6 +21825,7 @@ var SCN = {
   },
   15: {
     intro: [
+      '이사가 뭔지는 탑에 가면 보인다며 해준이 앞장섰다.',
       '물속 한빛탑 전망대. 커다란 저울 양쪽에 전민동이 하나씩 올라가 있었다.',
       parcel('tower','한빛탑의 군주 오르벨이 저울 밑에 등을 대고 버티고 있었다.'),
       parcel('tower',B('orbel','금실이가 방금 딸을 낳았대요. 애 얼굴은 보셨어요?')),
@@ -21791,6 +21834,7 @@ var SCN = {
       parcel('parcel',B('orbel','탑 시계는 아직 그날 밤인데. …우리 애 이름은요?')),
       parcel('parcel',W('윤슬','보리요. 제가 잠깐 받치고 있을게요. 드세요.')),
       parcel('tower',B('orbel','안 돼요. 내가 움직이면 위에 있는 우리 애가 잠겨요.')),
+      H('이 저울이 해준이가 말한 이사예요?'),
       B('orbel', '저쪽에 불을 하나 켜 보세요.'),
       '해준이 성냥을 그었다. 멀리 전민동에서 등불 하나가 꺼졌다.',
       B('orbel', '열네 해 전 잠긴 옛 마을이에요. 둑 위에 똑같이 새 마을을 지었죠.'),
@@ -21828,6 +21872,7 @@ var SCN = {
   },
   16: {
     intro: [
+      '탑 창에 부딪힌 건 편지를 문 까마귀였다. 새는 강 건너 갈대밭으로 떨어졌다.',
       '한밭수목원 갈대밭에서 까마귀가 편지를 토했다. 종이 한 귀퉁이가 반질거렸다.',
       H('까마귀한테까지 편지를 먹여요?'),
       B('hagen', '걔가 제일 빨라요. 소화가.'),
@@ -21861,6 +21906,7 @@ var SCN = {
     intro: [
       '까마귀를 쫓아 한빛탑 위 망루에 올랐다. 해준의 방은 비어 있었다.',
       '벽에 윤슬의 키를 잰 금과 옥분이 보낸 구두 그림이 있었다.',
+      '머리맡에는 낡은 노란 꿈돌이 인형이 하나 있었다.',
       W('윤슬', '저기 내 키는 어떻게 알았을까.'),
       H('나보다 머리 하나는 크게 그려 놨는데.'),
       W('윤슬', '쟤한텐 내가 그 정도 됐겠죠.'),
@@ -21901,7 +21947,7 @@ var SCN = {
       '양손이 까맸다. 맹주 이름은 새끼손가락 옆까지 겨우 들어갔다.',
       W('윤슬', '나루야. 너희 오빠 이름도 혹시 남아 있어?'),
       W('나루', '등 뒤에 적었는데. 잠깐만요.'),
-      '아이가 빙글빙글 돌았다. 문지기가 입을 틀어막고 웃었다.',
+      '아이가 빙글빙글 돌았다. 첨탑 문 앞의 문지기가 입을 틀어막고 웃었다.',
       B('gatekeeper', '그 녀석 여기 안 살아요. 도시 밖으로 주소 옮겼어.'),
       H('그거 어떻게 해요?'),
       B('gatekeeper', '물 밖에 빈집만 있으면 돼요. 거기로 주소를 옮기면 집 대신 사람이 건너가죠.'),
@@ -21929,6 +21975,7 @@ var SCN = {
   },
   19: {
     intro: [
+      '해준을 문 까마귀 떼는 첨탑 꼭대기 창으로 들어갔다. 일행은 아래층부터 올랐다.',
       '첨탑 아래층은 대전역 대합실이었다. 기차 대신 똑같은 방문들이 늘어섰다.',
       W('옥분','여기서 가락국수 한 그릇 먹다 기차 놓쳤었지. 네 아버지랑.'),
       W('윤슬','두 분이 처음 만난 날?'),
@@ -21963,6 +22010,7 @@ var SCN = {
   20: {
     intro: [
       '대전역 시계 뒤, 첨탑 꼭대기 방에서 남자 둘이 은박을 자르고 있었다.',
+      '한 사람은 해준이었다. 묶여 있지도 않았다.',
       W('벨마르', '윤슬 씨. 녹음 참 잘하시더라고요. 아이 생일날 그거.'),
       W('윤슬', '나루 오빠야?'),
       B('belmar', '네. 걘 아직 저보다 두 살 어리다고 믿지만요.'),
@@ -21985,7 +22033,7 @@ var SCN = {
       H('잠깐만. 그건 바늘 얘긴데.'),
       '벨마르가 허탈하게 웃었다. 해준은 웃지 않았다.',
       W('해준', '두 마을을 맞바꿀 방송은 다 만들었어요. 마지막 한마디만 빼고요.'),
-      W('윤슬', '하나가 뭐야?'),
+      W('윤슬', '그 한마디가 뭔데?'),
       W('해준', '육 분째에 맹주가 하는 말. 「전원 대피 완료.」'),
       W('옥분', '그 말… 내가 했어.'),
       '열네 해 전 그날 밤. 마지막 배.',
@@ -22010,9 +22058,10 @@ var SCN = {
   },
   21: {
     intro: [
+      '첨탑을 내려와 유성온천에서 하룻밤 쉬었다. 세 식구는 떨어져 앉아 발을 담갔다.',
       X('3a-', '서리 궁으로 가는 길은 바르간이 보낸 지도로 찾았다.'),
       X('3b', '서리 궁으로 가는 길은 바르간이 앞장서 찾았다.'),
-      '일바의 긴 식탁에 의자가 백 개 놓였다. 접시는 하나였다.',
+      '변경의 첫 길목, 서리 궁. 일바의 식탁에 의자가 백 개였다. 접시는 하나였다.',
       B('ilva', '회관에 다 들이시려고? 참 고운 마음이네.'),
       H('몇 명까지 될까요?'),
       B('ilva', '오늘 여기 누구 생일인지 아는 사람까지.'),
@@ -22085,6 +22134,7 @@ var SCN = {
       W('생선 장수', '어제도 물어봤잖아. 안 간다고.'),
       W('윤슬', '기억이 돌아왔어?'),
       W('생선 장수', '아니. 무릎에 써 놨어. 「이놈 말 믿지 말 것.」'),
+      W('생선 장수', '게다가 한밭야구장이 9회 말이야. 이기는 건 보고 가야지.'),
       H('몇 집 돌았어, 해준아?'),
       W('해준', '열아홉 바퀴요.'),
       '메뚜기 떼가 낮게 내려앉았다. 다리마다 작은 쪽지가 매달려 있었다.',
@@ -22109,12 +22159,13 @@ var SCN = {
   },
   24: {
     intro: [
+      '모은 대답을 피란 명단에 올리려면 협곡 성채의 도장이 필요했다.',
       '협곡 성채에서 열두 형제가 도장을 두고 멱살을 잡고 있었다.',
       B('roen', '피란민한테 주소 하나 내주는 건 돼. 근데 한 집에 마을 하나를 넣겠다고?'),
       H('원래부터 거기 사는 사람이 없었거든요.'),
       B('roen', '집주인은 허락했나?'),
       B('far', '된다! 아무나 들어가!'),
-      '목소리가 문 밑에서 올라왔다. 몇 대째 밀린 집세 영수증이 불탔다.',
+      '문 밑에서 집주인 김철수의 목소리가 올라왔다. 몇 대째 밀린 집세 영수증이 불탔다.',
       W('윤슬', '저 양반 진짜 크게 말할 수 있었네.'),
       W('막내 대공', '저… 저도 한 마디만.'),
       '맏이가 막내를 들어 의자에 앉혔다. 막내가 무릎으로 의자에서 버텼다.',
@@ -22144,7 +22195,7 @@ var SCN = {
       X('24a', '역병 성 창밑에 막내가 보내온 발판이 놓였다. 위에는 「여기 서면 보여요.」'),
       X('24b', '열두 형제가 성의 창을 하나씩 맡았다. 저마다 다른 잉크를 썼다.'),
       X('24-', '기침이 새는 창문마다 희미하게 손이 비쳤다.'),
-      '병실 문을 열었다. “회관으로 옮기실 분 계세요?” 아무 대답도 오지 않았다.',
+      '장태산 숲 끝의 병실 문을 열었다. “회관으로 옮기실 분 계세요?” 아무 대답도 오지 않았다.',
       B('morga', '저 사람들은 말을 못 합니다. 내가 앓게 했거든.'),
       H('왜요?'),
       B('morga', '내가 의사라서. 목을 못 쓰면 나팔이 못 뺏어 가니까.'),
@@ -22177,6 +22228,7 @@ var SCN = {
   },
   26: {
     intro: [
+      '역병 성을 나서자 젖은 사람들이 말없이 뒤를 따라왔다.',
       '모래에 파묻힌 목척교. 어머니 둘이 같은 보폭으로 걸었다.',
       W('해준', '내가 뭘 물어봐도 똑같이 대답해요.'),
       W('윤슬', '왼쪽이야.'),
@@ -22239,15 +22291,17 @@ var SCN = {
       W('옥분', '해 봐. 너도 목 아팠겠다.'),
       W('검은 리본의 옥분', '윤슬아, 너 울 때는 엄마부터 찾아 줘. 걔만 내 새끼니.'),
       '윤슬이 둘을 번갈아 노려보다가 그 자리에 주저앉았다.',
-      '어머니 둘이 한 팔씩 잡고 딸을 일으켰다.'
+      '어머니 둘이 한 팔씩 잡고 딸을 일으켰다.',
+      W('옥분', '가자. 그날 방송부터 바로잡아야 저쪽 사람들이 우리 말을 믿지.')
     ]
   },
   28: {
     intro: [
-      '얼어붙은 성 안에 목소리들이 고드름이 되어 매달려 있었다.',
+      '끝의 땅 첫 고개, 얼어붙은 성. 지난날의 목소리들이 고드름이 되어 매달려 있었다.',
       B('glacia', '원하는 순간 하나만 말씀하세요. 그때로 살게 해 드릴게요.'),
       W('해준', '셋 세기 전.'),
       W('윤슬', '쟤 데리고 처음 바다 보러 갔을 때.'),
+      H('저는 다들 대전이 노잼이라던 날이요. 아무 일도 없던 날.'),
       W('옥분', '나는 어제.'),
       W('윤슬', '어제 엄마가 몇 대 맞았는지 알아?'),
       W('옥분', '네가 내 팔짱을 끼고 걸었어. 길이 미끄러웠잖아.'),
@@ -22278,6 +22332,7 @@ var SCN = {
   29: {
     intro: [
       '보문산 꼭대기에서 내려다보니 분화구 너머로 어스름의 문이 보였다.',
+      '정정 방송을 들은 물속 마을 사람들이 줄지어 산을 올라왔다.',
       B('ignar', '한 사람씩 외쳐서 언제 다 가냐. 큰 소리부터 받겠다!'),
       '무리가 일제히 입을 열었다. 아무 말도 알아들을 수 없었다.',
       W('윤슬', '마이크 줘 봐. 이럴 땐 줄부터 세워야 돼.'),
@@ -22331,7 +22386,7 @@ var SCN = {
       H('선생님 집에 사람이 좀 많이 올 거예요.'),
       B('far', '신발은 벗으랬어? 나 어제 닦았는데.'),
       C('pike', '교대 왔다! 장판 좀 망가지면 내가 갈아 줄게!', '교대 왔다, 김철수. 저 문부터 떼어 내자.'),
-      '왕이 작은 의자를 끌고 와 김철수 앞에 앉았다.',
+      '어스름의 왕이 작은 의자를 끌고 와 김철수 앞에 앉았다.',
       B('duskking', '잠깐만요. 이분은 여기 계셔야 합니다. 처음 이 문을 닫은 분이라서요.'),
       W('윤슬', '그 사람 부고도 내가 읽어 줄까요?'),
       B('duskking', '왜 그러십니까. 저는 아가씨가 부탁한 대로 했어요.'),
@@ -22391,6 +22446,7 @@ var ENDING = [
       W('생선 장수', '그럼 일하러 가야겠네. 거기 장사하시는 양반?'),
       '맞은편에도 생선 장수가 있었다.',
       '두 사람은 한참 서로를 보다가 생선 값을 맞추러 갔다.',
+      '한밭야구장 쪽에서 함성이 났다. 열네 해 만에 9회 말이 끝났다.',
       parcel('ride','전민동에 「줄 끝」 팻말이 하나 남았다. 보리는 자전거에 앉아 졸고 있었다.'),
       parcel('ride',W('오르벨','아직 줄 서도 됩니까?')),
       parcel('ride',W('보리','누구 찾으시는데요?')),
@@ -22399,6 +22455,7 @@ var ENDING = [
       parcel('ride',W('보리','이만큼이요.')),
       parcel('ride',W('금실','빵은 다 눅눅해졌겠네. 이리 줘 봐유.')),
       parcel('ride','금실은 빵을 데우러 가지 않았다. 셋이 팻말을 깔고 앉아 다 먹었다.'),
+      '엑스포다리 어귀에 꿈돌이와 꿈순이가 나란히 섰다. 아이들은 꿈씨 가족이라 불렀다.',
       X('3a', '바르간의 표지판에는 「빈 방」 대신 「같이 살 분」이라고 적혔다.'),
       X('3b', '바르간은 처음으로 빈손으로 고개를 넘었다. 아이들이 그의 짐을 나눠 졌다.'),
       X('13a', '무덤에서 편지가 왔다. 「그대 글씨를 베껴서 내 이름을 쓰고 있다. 마루.」'),
@@ -22529,9 +22586,9 @@ var CAMP2 = [
       G('성이 바뀌어도 방은 그대로다. 어서 와라.'),
       G('피로 잇는 게 아니다. 깃발로 잇는 거다.')];
   }),
-  camp('cc1', '교회 뒷방', {}, function (sv) { return !!first(sv, isT('coffin')); }, function (sv) {
+  camp('cc1', '성당 뒷방', {}, function (sv) { return !!first(sv, isT('coffin')); }, function (sv) {
     var a = nm(sv, first(sv, isT('coffin')).a);
-    return [jo(a, '을를') + ' 모신 관을 교회 뒷방에 두었다.',
+    return [jo(a, '을를') + ' 모신 관을 성당 뒷방에 두었다.',
       C('sha', '관은 기다리는 집이야. 아늑하게 해 둬.'),
       '뚜껑에 이름을 깊게 새겼다. 평화가 끝나는 새벽에 부를 이름이다.',
       G('걔는 아직 이 방에 안 들어왔다. 문 앞에서 서성인다.')];
@@ -22561,7 +22618,7 @@ var CAMP2 = [
       '김철수가 「나 때는」을 삼킨 첫날이다.'];
   }),
   camp('e04', '깨우는 길', { eg: { g: 2, after: 1 } }, function (sv) { return done(sv, 30) && coffinN(sv) > 0; }, function () {
-    return ['김철수가 교회 뒷방에서 관을 하나씩 들여다보았다. 뚜껑의 이름도 읽었다.',
+    return ['김철수가 성당 뒷방에서 관을 하나씩 들여다보았다. 뚜껑의 이름도 읽었다.',
       B('dawn', '이 관들, 다 네 식구냐.'),
       H('네. 같이 밥 먹던 사람들입니다.'),
       B('dawn', '깨우는 건 이름이다. 나도 문 안에서 이름을 듣고 나왔다.'),
@@ -22609,7 +22666,7 @@ DS.MSN_TXT = {
     fast:     { t: '{n}초 안에 끝내라. 밥 식는다.', s: '{n}초 안에 이기기', ok: '{v}초. 밥 안 식었다.', no: '{v}초 걸렸다. 밥은 데워 먹어라.' },
     noitem:   { t: '약초도 기운초도 손대지 마라. 저절로 먹는 건 봐준다.', s: '소모품 직접 안 쓰기', ok: '진짜 맨손이네. 옛날 생각난다.', no: '약초 먹었지. 다 보인다. 나도 몰래 먹었다.' },
     bosshero: { t: '막타는 맹주가 쳐라. 사진 찍게.', s: '막타는 맹주', ok: '찍었다. 단톡방 프로필로 쓴다.', no: '막타를 남이 쳤다. 사진엔 뒤통수만 나왔다.' },
-    hp50:     { t: '다들 체력 절반은 남기고 끝내라.', s: '모두 체력 절반 넘게', ok: '다들 멀쩡하네. 회식 가도 되겠다.', no: '아픈 데부터 보자. 교회까지 같이 갈까?' },
+    hp50:     { t: '다들 체력 절반은 남기고 끝내라.', s: '모두 체력 절반 넘게', ok: '다들 멀쩡하네. 회식 가도 되겠다.', no: '아픈 데부터 보자. 성당까지 같이 갈까?' },
     herohp:   { t: '맹주는 체력 7할 넘게 지켜라. 얼굴 상한다.', s: '맹주 체력 7할 넘게', ok: '얼굴 멀쩡하다. 사진 찍어도 되겠다.', no: '얼굴에 반창고 붙었네. 그것도 훈장이다.' },
     ult:      { t: '맹주 필살기 한 번은 써라. 구경 좀 하자.', s: '맹주 필살기 한 번', ok: '와. 방금 그거 녹화했냐.', no: '보여 줄 틈도 없었네. 다음엔 앞줄에서 볼게.' },
     herotop:  { t: '맹주가 제일 많이 잡아라. 체면이 있지.', s: '맹주가 처치 1등', ok: '맹주가 1등. 체면 섰다.', no: '1등은 딴 사람이네. 체면은 다음 판에.' },
@@ -32035,7 +32092,7 @@ function building(g, kind, ox, oy, theme, frame, hv, se) {
   if (st === 1) c = [mix(c[0], '#66728a', 0.36), mix(c[1], '#3f4a60', 0.36)]; else if (st === 2) c = [mix(c[0], '#e8804c', 0.3), mix(c[1], '#a04e2a', 0.3)];      // 2.14 gfx: 고원 마을은 푸른 돌기와, 바닷가 마을은 붉은 기와 빛이 돈다 (가게 빛깔은 알아볼 만큼 남긴다)
   function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(ox + x, oy + y, w, h); }
   R(2, 30, 44, 2, 'rgba(0,0,0,.3)');
-  // 굴뚝과 연기 (교회는 종탑이 따로 있다)
+  // 굴뚝과 연기 (성당은 종탑이 따로 있다)
   if (kind !== 'church') { R(35, 0, 6, 6, K); R(36, 1, 4, 5, st === 1 ? '#8d8a9a' : '#b06a4a'); R(36, 1, 4, 1, st === 1 ? '#b3b0c0' : '#d08a66'); if (!(kind === 'house' && hv > 0)) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(ox + 37 + frame, oy - 3 - frame, 2, 2); g.fillRect(ox + 39 - frame, oy - 6 - frame, 2, 1); if (kind === 'house') { g.fillRect(ox + 38 + frame, oy - 9 - frame, 3, 2); g.fillRect(ox + 41 - frame, oy - 12, 2, 1); } } }
   // 벽
   R(2, 14, 44, 17, K); R(3, 14, 42, 16, W[0]); R(39, 14, 6, 16, W[1]); R(3, 14, 42, 1, W[2]);
@@ -35658,6 +35715,14 @@ function cvFont(size) {
   return cvSize(size) === 10 ? '400 10px "TB Pixel 9", "TB Pixel 11", sans-serif' : '700 12px "TB Pixel 11", "TB Pixel 9", sans-serif';
 }
 DS.cvFont = cvFont;
+// 지휘관 이름 판의 아랫줄(그 단의 병과 이름): 이름보다 작고 흐리게. 픽셀 글꼴은 10px 아래로 줄이면 뭉개져서 크기는 두고 빛깔만 흐리게 한다
+var TAG_SUB = '#a7a1c2';
+function cvFontSub() { return DS.LUX ? '600 9px "TB Body B", sans-serif' : cvFont(10); }      // 굵기는 이름과 같게 (같은 글꼴 파일이라 판을 굽기 전에 이미 와 있다)
+function tagTtl(u) {
+  var c = DS.CLASSES[u.cls]; if (!c || !c.tiers) return '';
+  var sv = DS.G && DS.G.save, ch = u.ch != null && sv && sv.chars ? sv.chars[u.ch] : null;      // 위 초상 칩과 같은 줄을 읽는다 (싸우다 단이 올라도 둘이 같게)
+  return ch && ch.cls === u.cls ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) : DS.tierName(u.cls, u.tier || 1, u.tk);
+}
 // 2.15.0 글자 판: 글자 하나(테 두른 글자 · 황동 테 두른 어두운 판)를 작은 캔버스에 한 번 그려 두고, 프레임마다 그림 한 장으로 찍는다 (열쇠 = 꼴 · 크기 · 빛깔 · 글자).
 //   꼴: 't' 테 두른 글자 · 'L' 전설 말(굵은 테) · 'p' 장소 · 출구 판(아랫줄 sub 까지 한 판에) · 'c' 기술 이름 판 · 'n' 지휘관 이름 판
 //   글꼴이 아직 안 왔으면 굽지 않고 예전처럼 바로 그린다 (DS.txPlate = false 로 끄면 늘 예전 그리기).
@@ -35678,6 +35743,7 @@ function txSprite(text, col, size, kind, sub, subCol) {
   if (kind === 'p') { pad = 6; w = Math.max(tw, sw - 2) + pad * 2; h = sub ? 33 : 20; }
   else if (kind === 'c') { w = tw + 18 + 6; h = 20 + 2; }
   else if (kind === 'n') { w = tw + 10; h = fz + 5; }
+  else if (kind === 'n2') { g.font = cvFontSub(); sw = g.measureText(sub).width; w = Math.max(tw, sw) + 10; h = fz + 5 + 11; }      // 이름 밑에 작은 한 줄 (그 단의 병과 이름)
   else { pad = kind === 'L' ? 4 : 3; w = tw + pad * 2; h = fz + 8; }
   cv.width = Math.max(2, Math.ceil(w * dp / 2) * 2); cv.height = Math.max(2, Math.ceil(h * dp / 2) * 2); w = cv.width / dp; h = cv.height / dp;
   g = cv.getContext('2d'); g.scale(dp, dp); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
@@ -35703,17 +35769,22 @@ function txSprite(text, col, size, kind, sub, subCol) {
     g.fillStyle = pop ? 'rgba(11,11,13,.78)' : 'rgba(16,11,8,.72)'; g.fillRect(one, 0, w - one * 2, h); g.fillRect(0, one, w, h - one * 2);
     g.fillStyle = sub === 'sel' ? (pop ? '#cbb682' : '#c9a15a') : pop ? 'rgba(203,182,130,.45)' : 'rgba(201,161,90,.45)'; g.fillRect(one * 2, h - one, w - one * 4, one);
     g.font = cvFont(size); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
+  } else if (kind === 'n2') {      // 지휘관 이름 판 두 줄: 윗줄 이름, 아랫줄은 작고 흐린 병과 이름. subCol 이 'sel' 이면 고른 사람의 밝은 밑줄
+    g.fillStyle = pop ? 'rgba(11,11,13,.78)' : 'rgba(16,11,8,.72)'; g.fillRect(one, 0, w - one * 2, h); g.fillRect(0, one, w, h - one * 2);
+    g.fillStyle = subCol === 'sel' ? (pop ? '#cbb682' : '#c9a15a') : pop ? 'rgba(203,182,130,.45)' : 'rgba(201,161,90,.45)'; g.fillRect(one * 2, h - one, w - one * 4, one);
+    cy = (fz + 5) / 2; g.font = cvFont(size); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillText(text, tx, px(cy + 1)); g.fillStyle = col; g.fillText(text, tx, px(cy));
+    g.font = cvFontSub(); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillText(sub, px((w - sw) / 2), px(h - 6 + 1)); g.fillStyle = TAG_SUB; g.fillText(sub, px((w - sw) / 2), px(h - 6));
   } else {
     g.font = cvFont(size); g.lineWidth = kind === 'L' ? 3 : pop ? 2.5 : 2; g.strokeStyle = pop ? 'rgba(11,11,13,.96)' : kind === 'L' ? 'rgba(24,14,4,.95)' : 'rgba(20,16,30,.9)'; g.strokeText(text, tx, px(cy));
     g.fillStyle = col; g.fillText(text, tx, px(cy));
   }
-  e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: kind === 'p' && sub ? sub : '', sc: subCol || '#a7a1c2' }; txN++;
+  e = TXC[key] = { cv: cv, w: w, h: h, tw: tw, sw: sw, t: text, col: col, fz: fz, sub: (kind === 'p' || kind === 'n2') && sub ? sub : '', sc: kind === 'n2' ? TAG_SUB : subCol || '#a7a1c2', y1: kind === 'n2' ? (fz + 5) / 2 : 10, y2: kind === 'n2' ? h - 6 : 24 }; txN++;
   return e;
 }
 // 시험 · 검수 도구가 화면의 글자를 읽는 길: DS.txLog = function (글, 가운데 x, 가운데 y, 글 폭, 글 크기, 색) 을 걸어 두면 판을 찍을 때마다 부른다 (전에는 fillText 를 가로채 읽었다)
 function txNote(e, x, y) {
   var f = DS.txLog; if (typeof f !== 'function') return;
-  if (e.sub) { f(e.t, x, y - e.h / 2 + 10, e.tw, e.fz, e.col); f(e.sub, x, y - e.h / 2 + 24, e.sw, cvSize(10), e.sc); } else f(e.t, x, y, e.tw, e.fz, e.col);
+  if (e.sub) { f(e.t, x, y - e.h / 2 + e.y1, e.tw, e.fz, e.col); f(e.sub, x, y - e.h / 2 + e.y2, e.sw, cvSize(10), e.sc); } else f(e.t, x, y, e.tw, e.fz, e.col);
 }
 function txDraw(g, e, x, y) { var dp = txDp; g.drawImage(e.cv, Math.round((x - e.w / 2) * dp) / dp, Math.round((y - e.h / 2) * dp) / dp, e.w, e.h); if (DS.txLog) txNote(e, x, y); }
 DS.txStat = function () { var k, by = {}; for (k in TXC) by[k.charAt(0)] = (by[k.charAt(0)] || 0) + 1; return { n: txN, on: txOn(), dp: txDp, by: by }; };      // 시험용 (by: 꼴마다 구운 장 수)
@@ -35963,21 +36034,31 @@ V.drawText = function (g, dt) {
     var ns = this.screenOf(vv.x, vv.y);
     if (ns.x < -20 || ns.y < this.inset.top - 10 || ns.x > this.W + 20 || ns.y > this.H - this.inset.bottom + 20) continue;
     var tx = uu.name + (uu.enh ? ' +' + uu.enh : '');
-    var tw = g.measureText(tx).width, nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x));
-    var below = (nearB || fightN) && ns.y + 8 * k + 16 <= this.H - this.inset.bottom;
-    tags.push({ t: tx, x: nx, y: below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
+    var tw = g.measureText(tx).width, ttl = uu.id === this.sel ? tagTtl(uu) : '';      // 병과 이름은 고른 사람의 판에만 (들판에서 셋이 붙어 서면 두 줄 판 셋이 쌓여 어수선했다 · 싸움 중에는 본디 고른 사람의 판만 뜬다)
+    if (ttl) { g.font = cvFontSub(); tw = Math.max(tw, g.measureText(ttl).width); g.font = cvFont(10); }
+    var nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x)), th = ttl ? 26 : 15;
+    var below = (nearB || fightN) && ns.y + 8 * k + 1 + th <= this.H - this.inset.bottom;
+    // y 는 판의 한가운데. 두 줄 판은 머리 위에서는 위로, 발밑에서는 아래로 한 줄만큼 자란다 (몸을 더 가리지 않게)
+    tags.push({ t: tx, s: ttl, h: th, x: nx, y: (below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20) + (below ? 1 : -1) * (th - 15) / 2, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
   }
   tags.sort(function (a, b) { return (b.sel ? 1 : 0) - (a.sel ? 1 : 0) || b.y - a.y; });
   for (ti = 0; ti < tags.length; ti++) {
     tg = tags[ti]; if (tg.low) continue;
-    for (var lift = 0; lift < 4; lift++) {
-      for (tj = 0; tj < ti; tj++) if (Math.abs(tags[tj].x - tg.x) < (tags[tj].w + tg.w) / 2 + 8 && Math.abs(tags[tj].y - tg.y) < 11) break;      // r8: 옆 이름표와 8px 은 떨어져야 한 낱말로 붙어 읽히지 않는다
-      for (var bj = 0; tj === ti && bj < boxes.length; bj += 3) if (Math.abs(boxes[bj] - tg.x) < (boxes[bj + 2] + tg.w) / 2 + 2 && Math.abs(boxes[bj + 1] - tg.y) < 15) tj = -1;      // 출구·가게 표지와도 겹치지 않게
+    for (var lift = 0; lift < (tg.h > 15 ? 7 : 4); lift++) {
+      for (tj = 0; tj < ti; tj++) if (Math.abs(tags[tj].x - tg.x) < (tags[tj].w + tg.w) / 2 + 8 && Math.abs(tags[tj].y - tg.y) < (tags[tj].h + tg.h) / 2 - 4) break;      // r8: 옆 이름표와 8px 은 떨어져야 한 낱말로 붙어 읽히지 않는다
+      for (var bj = 0; tj === ti && bj < boxes.length; bj += 3) if (Math.abs(boxes[bj] - tg.x) < (boxes[bj + 2] + tg.w) / 2 + 2 && Math.abs(boxes[bj + 1] - tg.y) < tg.h / 2 + 7.5) tj = -1;      // 출구·가게 표지와도 겹치지 않게
       if (tj === ti) break;
       tg.y -= 12;
     }
   }
-  for (ti = tags.length - 1; ti >= 0; ti--) { if (bub.length && underBub(tags[ti].x, tags[ti].y, tags[ti].w + 10)) continue; if (plates) txDraw(g, txSprite(tags[ti].t, tags[ti].col, 10, 'n', tags[ti].sel ? 'sel' : ''), tags[ti].x, tags[ti].y); else label(g, tags[ti].t, tags[ti].x, tags[ti].y, tags[ti].col, 10); boxes.push(tags[ti].x, tags[ti].y, tags[ti].w); }      // 2.15.0: 지휘관 이름은 작은 어두운 판 위에
+  for (ti = tags.length - 1; ti >= 0; ti--) {      // 2.15.0: 지휘관 이름은 작은 어두운 판 위에
+    tg = tags[ti];
+    if (!tg.s) { if (bub.length && underBub(tg.x, tg.y, tg.w + 10)) continue; if (plates) txDraw(g, txSprite(tg.t, tg.col, 10, 'n', tg.sel ? 'sel' : ''), tg.x, tg.y); else label(g, tg.t, tg.x, tg.y, tg.col, 10); boxes.push(tg.x, tg.y, tg.w); continue; }
+    var ty1 = tg.y - tg.h / 2 + 7.5, ty2 = tg.y + tg.h / 2 - 6;      // 윗줄(이름) · 아랫줄(병과 이름)의 한가운데
+    if (bub.length && (underBub(tg.x, ty1, tg.w + 10) || underBub(tg.x, ty2, tg.w + 10))) continue;
+    if (plates) txDraw(g, txSprite(tg.t, tg.col, 10, 'n2', tg.s, tg.sel ? 'sel' : ''), tg.x, tg.y); else { label(g, tg.t, tg.x, ty1, tg.col, 10); label(g, tg.s, tg.x, ty2, TAG_SUB, 10); }
+    boxes.push(tg.x, ty1, tg.w, tg.x, ty2, tg.w);
+  }
   // 정예 우두머리 이름 (「외눈 가고일」): 머리 위에 주황 글자 — 필드에서 누가 현상금 대상인지 보이게
   g.font = cvFont(10);
   for (var eid in this.vu) {
@@ -36875,7 +36956,7 @@ DS.cardArt = function (s, W, H) {
   if (foes.length) { var f = darkShape(foes, Math.min(H * (foes.length > 1 ? 0.6 : 0.97), W * (foes.length > 1 ? 0.2 : 0.66) * foes[0].h / foes[0].w), dpr, M.rim); f.className = 'sc-foe'; el.appendChild(f); }
   return el;
 };
-// ───────── 2.15 사건 연출의 배경 띠 (cine.js): 일이 벌어지는 곳 — 교회(혼인 · 이별 · 잇다 · 합일) · 집(출생 · 성년 · 노년) · 들판(가문 · 공훈 · 넘기기) · 갱도 ─────────
+// ───────── 2.15 사건 연출의 배경 띠 (cine.js): 일이 벌어지는 곳 — 성당(혼인 · 이별 · 잇다 · 합일) · 집(출생 · 성년 · 노년) · 들판(가문 · 공훈 · 넘기기) · 갱도 ─────────
 // 얼굴 뒤에 흐릿하게 깔리는 그림이라 큰 덩어리와 빛만 그린다. 가장자리는 CSS 가 지운다.
 var BACK = { wed: ['church', 'warm'], succ: ['church', 'warm'], fuse: ['church', 'gold'], ascend: ['church', 'gold'], death: ['church', 'cold'], fallx: ['church', 'cold'],
   birth: ['home', 'dawn'], adult: ['home', 'dawn'], elder: ['home', 'dusk'],
@@ -39135,7 +39216,7 @@ var TRACKS = {
   // 2.9 마지막 싸움 넷째 막 「밤이 내린다」 — 느리고 낮은 반음 맴돌기 (북 없이 · 예전 이름 지우기의 곡)
   night: { bpm: 56, lead: pat('E4 - F4 - E4 - - - D#4 - E4 - - - - - B3 - C4 - B3 - - - A#3 - B3 - - - - -'),
     bass: pat('E1 - - - - - - - E1 - - - - - - - F1 - - - - - - - E1 - - - - - - -'), lv: 0.04, bv: 0.07, type: 'sine', echo: true },
-  // 2.6 애도 — 전멸 카드 · 의식 · 교회 앞. 느린 여덟 마디 단조 (한 마디에 두 음, 북 없이)
+  // 2.6 애도 — 전멸 카드 · 의식 · 성당 앞. 느린 여덟 마디 단조 (한 마디에 두 음, 북 없이)
   mourn: { bpm: 60, lead: pat('A4 - - - C5 - - - B4 - - - A4 - - - G4 - - - A4 - - - E4 - - - - - - - F4 - - - A4 - - - G4 - - - E4 - - - F4 - - - E4 - D4 - E4 - - - - - - -'),
     bass: pat('A2 - - - E3 - - - E2 - - - B2 - - - C3 - - - G2 - - - A2 - - - E2 - - - F2 - - - C3 - - - C2 - - - G2 - - - D2 - - - A2 - - - E2 - - - B2 - - -'), lv: 0.036, bv: 0.05, type: 'sine', echo: true },
   // 5.37.0 첫걸음 — 새 판을 시작하며 맹주가 뽑히는 장면의 곡. 빠른 장조 (마장조), 앞 여덟 마디는 낮게 달리고 뒤 여덟 마디에서 치솟는다.
@@ -44702,7 +44783,7 @@ function refreshUnits(full) {
 function rebuildParty() {
   var sim = G.sim; if (!sim) return;
   syncVitals();
-  var me = sim.byId[G.sel] || sim.cmds()[0], at0 = !me && G.zone && G.zone.town && !G.scn ? churchPos(G.zone.id) : null, x = me ? me.x : at0 ? at0.x : 1, y = me ? me.y : at0 ? at0.y : 1;      // 2.6.0: 설 사람이 아무도 없던 마을(맹주를 잃은 의식 중)에서는 교회 문 앞에 선다 (예전: 지도 구석)
+  var me = sim.byId[G.sel] || sim.cmds()[0], at0 = !me && G.zone && G.zone.town && !G.scn ? churchPos(G.zone.id) : null, x = me ? me.x : at0 ? at0.x : 1, y = me ? me.y : at0 ? at0.y : 1;      // 2.6.0: 설 사람이 아무도 없던 마을(맹주를 잃은 의식 중)에서는 성당 문 앞에 선다 (예전: 지도 구석)
   sim.units.filter(function (u) { return u.side === 'ally'; }).forEach(function (u) { sim.remove(u); delete G.view.vu[u.id]; });
   placeParty(sim, x, y);
   sim.units.forEach(function (u) { if (u.side === 'ally' && !G.view.vu[u.id]) G.view.vu[u.id] = G.view.mkVu(u, true); });
@@ -44798,7 +44879,7 @@ function enterZone(id, from, pos) {
   var z = DS.buildZone(id), s = G.save;
   if (!z.town) { var wt0 = document.getElementById('wedtip'); if (wt0) wt0.remove(); }      // 혼인 안내 띠는 마을에서만
   syncVitals();
-  if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 교회의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
+  if (DS.stageClear) DS.stageClear();      // 2.6.0: 엔딩 · 성당의 장막은 새 장면에 들어설 때 걷힌다 (stage.js)
   G.zone = z; G.scn = null; G.pitRun = null; G.aim = null; G.bossId = null; G.pendPoi = null; G.ending = false; G.wasCombat = false; G.gain = { exp: 0, gold: 0, loot: [] };
   G.goal = null; G.bcast = null; G.mercSeen = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   s.zone = id; s.visited[id] = true; if (z.town) s.town = id;
@@ -44814,7 +44895,7 @@ function enterZone(id, from, pos) {
     mk: function (type, o) { return DS.fieldSpec(type, o.L, { x: o.x, y: o.y, grp: o.grp, gi: o.gi, zone: id, save: s }); } });      // 2.2.7: DS.fieldSpec (tune.js — 세기 0.72 · 체력 · 공격 손잡이) · zone: 기획팀 정예 무리가 어느 지역인지 안다
   carryLocks(sim); G.sim = sim; G.lost = []; if (DS.shadeUI) DS.shadeUI.off();
   var sbS = [];
-  if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 교회의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
+  if (!(DS.egPassOn && DS.egPassOn(s)) && !G.church) { if (DS.sbTick) sbS = DS.sbTick(s); if (DS.mercTidy) DS.mercTidy(s); }      // 2.2.0: 가주가 떠난 가문은 막사의 같은 병과가 잇는다 · 3.3.0: 스무 해 창 동안은 편성을 건드리지 않는다 · 2.6.0: 성당의 의식 앞에서는 미룬다 (의식이 먼저 — 예전 차례 그대로)
   placeParty(sim, start.x, start.y);
   sim.hunt = false;
   if (DS.fieldEnter) DS.fieldEnter(sim, z, s);      // r47: 들판의 기습·필드 보스 (field.js)
@@ -45249,7 +45330,7 @@ function linEnd(win) {
 }
 // 쌓인 가계도 사건을 화면에 넘긴다. lineage_ui 의 DS.openLineageRite(queue, done) 가 있으면 그 창(후계 의식·관·출생 알림)이, 없으면 자동으로 후계를 정하고 토스트로.
 function lineageFlush(cb, mine) {
-  if (!mine && $('#stgkeep.rite')) return;      // 2.6.0: 교회의 의식이 열려 있다 — 그 의식이 대기열을 모두 다룬다 (마을에 들어설 때의 나이 소식도 거기에 실린다)
+  if (!mine && $('#stgkeep.rite')) return;      // 2.6.0: 성당의 의식이 열려 있다 — 그 의식이 대기열을 모두 다룬다 (마을에 들어설 때의 나이 소식도 거기에 실린다)
   if (DS.egPassOn && DS.egPassOn(G.save)) { if (cb) cb(); return; }      // 3.3.0: 스무 해 창 동안은 그 창이 다룬다
   if (DS.funeralWrap) cb = DS.funeralWrap(cb, mine);      // 2.16.0: 맹주 · 가주가 떠났으면 원래 창이 모두 끝난 뒤 장례 장면이 이어진다 (funeral.js)
   var sv = G.save, q = G.lineageQ || [], fin = function () { G.riteBusy = false; if (DS.linVacant && DS.linVacant(sv).length) (DS.linAutoAll(sv) || []).forEach(function (e) { if (e.ev) later(DS.linEvText(sv, e.ev), 4200); }); if (sv.runs && sv.runs.n !== G.runsN) { G.runsN = sv.runs.n; DS.markPois(); } persist(); if (cb) cb(); };      // 2.3.2: 대가 끊겨 깬 시나리오가 사라졌으면 입구 표시 · 목표 줄을 곧바로
@@ -45276,27 +45357,27 @@ function loseWhy() {
 }
 function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
-  if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 교회로 가지 않는다)
+  if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 성당으로 가지 않는다)
   if (G.ending) return; G.ending = true; lostMark();
   var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down);      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
-  dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 교회 앞까지 잇는다
+  dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 성당 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
   setTimeout(function () { if (G.ending) { vban('lose', '전멸', '', 1000); A('slam'); } }, 420);
   try { if (DS.winsAtLose) DS.winsAtLose(G.scn); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승이 끊긴다 (wins.js)
   if (G.sim.duet) delete sv.duetStory;
-  linEnd(false); persist();      // 2.9 가계도: 쓰러진 지휘관은 모두 숨을 거두었다 (부활 골드 없음) — 교회에서 후계를 정한다
+  linEnd(false); persist();      // 2.9 가계도: 쓰러진 지휘관은 모두 숨을 거두었다 (부활 골드 없음) — 성당에서 후계를 정한다
   setTimeout(function () {
     toastOff();
-    var o = overlay('<div class="result lose r26">' + (DS.sceneArt ? DS.sceneArt('lose') || '' : '') + '<div class="rhead"><span class="rskull">' + icon('skull', 34) + '</span><h2><span class="gtext">전멸</span></h2></div><p class="gfx-in" style="--i:0">가주 ' + n + '명이 쓰러져 돌아오지 못한다. 가문과 남은 이들이 ' + esc(DS.ZONES[sv.town].name) + ' 교회로 돌아왔다.</p>' +
+    var o = overlay('<div class="result lose r26">' + (DS.sceneArt ? DS.sceneArt('lose') || '' : '') + '<div class="rhead"><span class="rskull">' + icon('skull', 34) + '</span><h2><span class="gtext">전멸</span></h2></div><p class="gfx-in" style="--i:0">가주 ' + n + '명이 쓰러져 돌아오지 못한다. 가문과 남은 이들이 ' + esc(DS.ZONES[sv.town].name) + ' 성당으로 돌아왔다.</p>' +
       (why.length ? '<ul class="why">' + why.map(function (t, i) { return '<li class="gfx-in" style="--i:' + (i + 1) + '">' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="dim">' + (hd ? '교회에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
-      '<button class="btn gold wide" data-close>교회로</button></div>', 'modal center');
+      '<p class="dim">' + (hd ? '성당에서 맹주의 뒤를 이을 사람을 정한다. ' : '') + '가주를 잃은 가문은 막사의 같은 병과가 잇는다. 없으면 빈 가문으로 남는다.</p>' +
+      '<button class="btn gold wide" data-close>성당으로</button></div>', 'modal center');
     o.onclose = function () { if (!toChurch()) lineageFlush(function () { backToField(true); }); };
     if (DS.fieldReport) DS.fieldReport(o, G.scn, true);
   }, 1400);
 }
-// 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서. 「교회로」 → 검게 가라앉는다 → 마을의 교회 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
-//   차례는 예전 그대로다: 의식이 먼저, 막사의 자동 계승(DS.sbTick) · 자동 후계(안전망)는 그 뒤 — 의식이 끝나면 예전처럼 마을에 들어선다(enterZone). 돌려주는 것: 교회에서 치렀는가
+// 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서. 「성당으로」 → 검게 가라앉는다 → 마을의 성당 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
+//   차례는 예전 그대로다: 의식이 먼저, 막사의 자동 계승(DS.sbTick) · 자동 후계(안전망)는 그 뒤 — 의식이 끝나면 예전처럼 마을에 들어선다(enterZone). 돌려주는 것: 성당에서 치렀는가
 function toChurch() {
   var sv = G.save; if (!DS.riteVeil || !sv || !(DS.linVacant && DS.linVacant(sv).length) || (DS.egPassOn && DS.egPassOn(sv))) return false;
   var enter = function () {
@@ -45305,7 +45386,7 @@ function toChurch() {
     try { backToField(true); ok = true; } catch (x) { loopErr(x, 'church'); } finally { G.church = false; }
     if (!ok) { G.riteBusy = false; lineageFlush(function () { backToField(true); }); return; }
     G.pendBan = null; G.pendCamp = null;
-    DS.riteVeil(true, { label: DS.ZONES[sv.town] ? DS.ZONES[sv.town].name + ' 교회' : '교회' });
+    DS.riteVeil(true, { label: DS.ZONES[sv.town] ? DS.ZONES[sv.town].name + ' 성당' : '성당' });
     G.hold++;
     lineageFlush(function () {
       G.riteBusy = false; G.hold = Math.max(0, G.hold - 1);
@@ -45727,6 +45808,8 @@ function vetBadge(r) {
   return '<i class="vet v' + r + (st ? ' st st' + st : '') + '" title="가문 공훈 ' + nm + '" aria-label="가문 공훈 ' + nm + '"><svg viewBox="0 0 12 12" width="12" height="12">' + g + '</svg>' + (st ? '<b class="vst">' + '★★★'.slice(0, st) + '</b>' : '') + '</i>';
 }
 DS.vetBadge = vetBadge;
+// 이름 밑의 작은 한 줄: 그 단의 병과 이름 (파이터, 카이저 같은 것). 사람 이름만 보여서는 무슨 단인지 알기 어려웠다
+function chipTtl(ch) { var c = DS.CLASSES[ch.cls]; return c && c.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) : ''; }
 function chipNameW(t) { var w = 0; Array.from(String(t || '')).forEach(function (c) { w += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1 : c === ' ' ? 0.3 : /[A-Z0-9mwMW]/.test(c) ? 0.66 : 0.55; }); return w; }      // 이름의 너비 (한글 한 자 = 1)
 DS.hudRepaint = function () { try { if (G.sim && G.save) { renderChips(); renderActs(); } } catch (x) { if (DS.DEBUG) throw x; } };      // 4.1.0 고급: 그림 느낌을 바꾸면 위 띠의 얼굴 · 기술 칸도 새 그림으로
 function renderChips() {
@@ -45742,7 +45825,7 @@ function renderChips() {
     var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), ncl = nw > 6.2 ? ' two tiny' : nw > 3.1 ? ' two' : nw > 2.6 ? ' n3' : '';
     // r26 art: 둥근 초상 테(--hc 가문 색) · 문장은 테 왼쪽 위 · 레벨은 초상 밑 알약 · 이름 옆 작은 「n단」 · 체력 막대 뒤에 흰 잔상(lag)
     var el = h('<button class="chip' + (u ? '' : ' down') + '" data-u="' + uid + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '" style="--hc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '"><span class="por ' + DS.gfrCls(DS.gradeOfCh(sv, ch), { lord: id === sv.hero }) + '" data-gp="' + (id === sv.hero ? 'c' + id : (DS.bearer && DS.bearer(sv, ch) ? 'm' + DS.bearer(sv, ch).id : '')) + '">' + charSpr(ch, 1.5) + '</span>' + (gm ? '<i class="cgen num" aria-hidden="true">' + gm[2] + '세</i>' : '') + (DS.houseCrestOf ? '<i class="ccr">' + DS.houseCrestOf(sv, ch, 16) + '</i>' : '') + (id === sv.hero && DS.lgBadge ? DS.lgBadge(sv).replace('lgxgen', 'lgxgen chipg') : '') + '<em class="lv num">' + DS.tierOfL(ch.L) + '단 <i>Lv' + DS.lvOfL(ch.L) + '</i></em>' +
-      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
+      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
       '<span class="bars"><i class="hp"><u class="lag"></u><u class="v"></u></i><i class="mp"><u></u></i><i class="tk"><u></u></i></span><span class="md"></span><i class="urd" aria-hidden="true">필</i><i class="crs" aria-hidden="true">예</i><span class="ghost">' + icon('skull', 16) + '<b>쓰러짐</b><small>' + esc(nm) + '</small></span></button>');
     // 누르고 있는 동안 다른 이가 다쳐도 손을 뗄 때 바뀐 적을 치지 않는다.
     var aidDown;
@@ -45763,7 +45846,7 @@ function renderChips() {
       A('tap'); select(uid);
     });
     box.appendChild(el);
-    G.chipEls[uid] = { el: el, hp: $('.hp u.v', el), lag: $('.hp u.lag', el), mp: $('.mp u', el), tk: $('.tk u', el), lv: $('em', el), tr: $('.tr', el), L: ch.L, md: $('.md', el), ch: id, sig: '', hpW: -1 };
+    G.chipEls[uid] = { el: el, hp: $('.hp u.v', el), lag: $('.hp u.lag', el), mp: $('.mp u', el), tk: $('.tk u', el), lv: $('em', el), tr: $('.tr', el), tt: $('.ctt', el), L: ch.L, md: $('.md', el), ch: id, sig: '', hpW: -1 };
   });
   if (G.chipEls[G.sel]) G.chipEls[G.sel].el.classList.add('sel');
   G.mdT = 0;
@@ -45938,12 +46021,12 @@ function townBadges(s) {
   var FP = null, AP = null, bl = 0;
   try { FP = DS.fuseProg ? DS.fuseProg(s) : null; AP = DS.ascProg ? DS.ascProg(s) : null; bl = DS.bladesLeft ? DS.bladesLeft(s) : 0; } catch (x) {}
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
-  var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 교회에 「치료」 딱지
+  var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 성당에 「치료」 딱지
   var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.17.0: 새로 적힌 몬스터 (dexslip.js)
   return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '근린공원' : '' };
 }
 DS.townBadges = townBadges;
-var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '교회'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
+var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '성당'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
 function townRow() {
   var bd = townBadges(G.save), row = h('<div class="arow tw" role="group" aria-label="마을 바로 가기"></div>');
   TOWN_TILES.forEach(function (t) {
@@ -46416,7 +46499,7 @@ function updateQuest() {
     var ms = DS.charList(sv).filter(function (c) { return DS.CLASSES[c.cls].master || c.L > 70; }).sort(function (a, b) { return b.L - a.L; }), plan = fusePlan(sv);
     if (ms.length && DS.tierOfL(ms[0].L) >= n.tier) { text = DS.charName(ms[0]) + ' ' + lvText(ms[0].L) + ', ' + n.id + '. ' + n.name; menu = 'party'; }
     else if (n.tier >= 9 && ms.length) { text = DS.charName(ms[0]) + ' ' + lvText(ms[0].L) + ' → 9단, ' + n.id + '. ' + n.name; menu = 'party'; }
-    else if (plan && plan.st.ok) { text = '합일 준비 끝, 교회로'; guide = wayTo(z, z.town ? z.id : sv.town, function (p) { return p.t === 'shop' && p.kind === 'church'; }); dest = { zone: z.town ? z.id : sv.town, pick: function (p) { return p.t === 'shop' && p.kind === 'church'; } }; }
+    else if (plan && plan.st.ok) { text = '합일 준비 끝, 성당으로'; guide = wayTo(z, z.town ? z.id : sv.town, function (p) { return p.t === 'shop' && p.kind === 'church'; }); dest = { zone: z.town ? z.id : sv.town, pick: function (p) { return p.t === 'shop' && p.kind === 'church'; } }; }
     else if (plan) {
       text = '합일: 7단 Lv10 가문 ' + plan.done + '/' + plan.total + ', ' + (plan.low.length ? DS.CLASSES[plan.low[0].ch.cls].name + ' ' + lvText(plan.low[0].L) : '맹세의 깃대가 필요하다');
       menu = 'party'; var ptx = text;
@@ -47050,7 +47133,7 @@ function onEvents(evs) {
     } catch (x) { loopErr(x, 'ev:' + e.t); }
   }
   if (G.huntDirty) { G.huntDirty = false; updateQuest(); }
-  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
+  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) c.tt.textContent = tt2; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
   // 전투 시작·끝
   if (sim.combat !== G.wasCombat) {
     G.wasCombat = sim.combat;
@@ -47186,12 +47269,12 @@ function onDrops(e) {
 // 지역 배경음: 그래픽팀의 지역 곡 고르기가 있으면 그것으로
 function zoneBgm(z) {
   var a = DS.Audio, t = null;
-  if (G.mournOn && z && z.town && !G.scn) { a.bgm('mourn'); return; }      // 2.6 애도: 전멸 뒤 교회 앞을 떠날 때까지는 애도 곡 (mournTick 이 푼다)
+  if (G.mournOn && z && z.town && !G.scn) { a.bgm('mourn'); return; }      // 2.6 애도: 전멸 뒤 성당 앞을 떠날 때까지는 애도 곡 (mournTick 이 푼다)
   G.mournOn = false;
   if (a.zoneTrack) { try { t = a.zoneTrack(z); } catch (x) { t = null; } }
   a.bgm(typeof t === 'string' && t ? t : z.town ? 'town' : 'map');
 }
-// 2.6 애도 곡은 전멸 카드에서 시작해 의식을 지나, 교회 앞을 떠나면(문에서 네 칸 · 마을을 나섬 · 싸움에 들어감) 지역 곡으로 돌아간다. 다른 곳에서 쓰려면 DS.Audio.bgm('mourn') · DS.mournBgm(true|false)
+// 2.6 애도 곡은 전멸 카드에서 시작해 의식을 지나, 성당 앞을 떠나면(문에서 네 칸 · 마을을 나섬 · 싸움에 들어감) 지역 곡으로 돌아간다. 다른 곳에서 쓰려면 DS.Audio.bgm('mourn') · DS.mournBgm(true|false)
 function mournTick(now) {
   if (!G.mournOn || now - (G.mournT || 0) < 400) return; G.mournT = now;
   if (G.ending || $('.ov', root()) || (DS.cineBusy && DS.cineBusy())) return;
@@ -47334,11 +47417,11 @@ function ultCut(u, S) {
   clearTimeout(G.ultCutTm); G.ultCutTm = setTimeout(function () { el.classList.remove('on'); }, ud + 30);
 }
 DS.ultCut = ultCut;
-// 누군가 7단 10레벨에 닿았다: 그 깃발이 얼마나 모였는지 알린다. 다 모였으면 교회로.
+// 누군가 7단 10레벨에 닿았다: 그 깃발이 얼마나 모였는지 알린다. 다 모였으면 성당으로.
 function fuseNews(up) {
   var sv = G.save, P = DS.fuseProg(sv); if (!P.can) return;
   var nm = up && up.who ? (up.hero ? DS.charName(sv.chars[sv.hero]) : (up.who.ttl || up.who.n || '')) : '';
-  if (P.ok) banner('합일 준비 끝', '교회에서 서로 다른 가문의 가주 셋을 고른다', 3400);
+  if (P.ok) banner('합일 준비 끝', '성당에서 서로 다른 가문의 가주 셋을 고른다', 3400);
   else banner((nm ? nm + ', ' : '') + '7단 Lv10', '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대는 아직'), 2800);
   if (!G.scn) updateQuest();
 }
@@ -47617,7 +47700,7 @@ DS.startGame = function () {
   applyCalm(); G.goldShown = null;
   layoutInsets();
   G.view.mtag = (sv.opt && sv.opt.mtag) || 'sel';      // 용병 이름표 (그래픽팀이 읽는다): 'sel' 고른 지휘관의 용병만 · 'all' · 'off'
-  var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 교회에서 의식을 띄운다
+  var vac = DS.linVacant && DS.openLineageRite && !(DS.egPassOn && DS.egPassOn(sv)) ? DS.linVacant(sv).length : 0;      // 3.3.0: 스무 해 창의 빈자리는 그 창이 (enterZone 이 창을 다시 연다)      // 3.3 (tech 2): 싸움 중에 꺼진 판 — 읽을 때 죽음만 확정되고(DS.linFix) 자리는 비어 있다. 말없이 후계를 정하지 않고 성당에서 의식을 띄운다
   if (vac) { G.riteBusy = true; sv.zone = sv.town || sv.zone; sv.pos = churchPos(sv.zone); }      // riteBusy: placeParty 의 안전망이 먼저 채우지 않게 (의식이 끝나면 내린다)
   enterZone(sv.zone || 'caosia', null, sv.pos);
   if (vac) resumeRite(); else if (DS.funeralDue && DS.funeralDue()) setTimeout(function () { resumeFuneral(0); }, 1500);      // 4.3.2: 이어 할 때 이미 밀려 있던 장례만 (그 뒤에 생긴 것은 싸움 끝의 원래 길이 다룬다)
@@ -47933,11 +48016,11 @@ function sheetReuse(kind) {
 var KEEPER = {
   '대장간': { n: '대장장이', spr: 'npc_1', say: function (s) { return DS.ENH && !DS.ENH.safe ? '부서지면 제 탓 아닙니다. 확률 탓입니다.' : '두드리는 건 제가, 운은 손님이 맡습니다.'; } },
   '잡화점': { n: '잡화점 주인', spr: 'npc_2', say: function (s) { return !((s.items || {}).herb > 0) ? '약초가 하나도 없으시네요. 용감하십니다.' : '오늘 약초는 갑천에서 왔어요. 봉투 밑에 돌멩이는 빼고 달았고요.'; } },
-  '교회': { n: '교회지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : DS.streetTalk('church') || '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
+  '성당': { n: '성당지기', spr: 'npc_3', say: function (s) { var hp = 1; try { hp = partyHp(); } catch (x) {} return (s.fallen || []).length || (DS.linCoffins && DS.linCoffins(s).length) ? '이름은 적어 두었습니다. 가끔 읽어 주세요.' : hp < 0.6 ? '많이 다치셨네요. 치료부터 하시지요.' : DS.streetTalk('church') || '체력은 쉬어도 아주 천천히 돌아옵니다. 들렀다 가세요.'; } },
   '근린공원': { n: '공원지기 순임', spr: 'npc_0', say: function (s) { var B = DS.BLADES, left = DS.bladesLeft ? DS.bladesLeft(s) : 10; return !B ? '' : left <= 1 ? '벤치 밑에 따로 뒀지. 이번엔 꼭 전설이 나와.' : s.gold < B.price ? '산책은 공짜야. 칼은 뽑을 때만 돈을 내면 돼.' : '나무 그늘이 좋지? 칼은 자루를 꼭 쥐고 뽑아 봐.'; } },
   '영웅관': { n: '영웅관 접수원', spr: 'npc_0', say: function (s) { var c = DS.recruitPrice(s, 0), heat = DS.recruitHeat(s); return (s.tickets || 0) > 0 ? '모집권 가져오셨네요. 그건 값이 안 오릅니다.' : s.gold < c ? (heat > 0 ? '이름값이 올랐어요. 계절이 바뀌면 내립니다.' : '외상은 안 됩니다. 골드를 모아 오세요.') : '한 번에 한 분씩 모십니다. 병과는 그날 운이에요.'; } }
 };
-var STREETS = { '대장간':'forge', '잡화점':'item', '근린공원':'blades', '교회':'church', '영웅관':'merc' };
+var STREETS = { '대장간':'forge', '잡화점':'item', '근린공원':'blades', '성당':'church', '영웅관':'merc' };
 function keeperPut(body, title) {
   var K = KEEPER[title], s = G.save; if (!K || !s || !body) return;
   var line = K.say(s), spr = DS.SPR && DS.SPR[K.spr] ? U.sprTag(K.spr, '', 2) : '';
@@ -48572,7 +48655,7 @@ function vitBars(u, hpF, mpF, who, more) {
 }
 // 머리: o = { spr, g(테 색 — 사람 등급 · 가문은 깃발 색 fc), name(HTML), sn, tags(HTML), lv(사람 — 단·Lv 알약), pow, powLab, cls }
 function sheetHead(o) {
-  return '<div class="ph2' + (o.cls ? ' ' + o.cls : '') + '" style="--gc:' + (o.fc || gcolOf(o.g)) + '"><div class="ppor ' + DS.gfrCls(o.g, { lord: o.lord, dead: o.dead }) + '"' + (o.who ? ' data-gp="' + o.who + '"' : '') + '>' + o.spr + '</div><div class="pid"><h2>' + o.name + (o.sn ? ' <small>' + esc(o.sn) + '</small>' : '') + '</h2>' +
+  return '<div class="ph2' + (o.cls ? ' ' + o.cls : '') + '" style="--gc:' + (o.fc || gcolOf(o.g)) + '"><div class="ppor ' + DS.gfrCls(o.g, { lord: o.lord, dead: o.dead }) + '"' + (o.who ? ' data-gp="' + o.who + '"' : '') + '>' + o.spr + '</div><div class="pid"><h2>' + o.name + (o.sn ? ' <small>' + esc(o.sn) + '</small>' : '') + '</h2>' + (o.sub ? '<p class="ptn">' + esc(o.sub) + '</p>' : '') +
     '<p class="ptg">' + o.tags + '</p>' + (o.lv ? '<p class="plv">' + pTier(o.lv) + '</p>' : '') + '</div>' + (o.pow != null ? '<div class="ppw"><small>' + (o.powLab || '전투력') + '</small>' + pwNum(o.pow) + '</div>' : '') + '</div>';
 }
 // 능력치 막대: 같은 레벨의 다른 가문(가문원이면 같은 가문의 다른 종류)과 견준 자리(레이더와 같은 0~100) + 작은 실제 숫자
@@ -48989,7 +49072,7 @@ function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 �
     G.save.items[k] = have + n; U.persist(); o.draw();
   });
 }
-// 1.0.1 합일: 묶음이 정해져 있지 않다 — 교회에서 7단 Lv10 가문 셋을 골라 함께 8단으로. 이름은 고른 셋 중 가주 공훈 1등 가문 + 「대가문」
+// 1.0.1 합일: 묶음이 정해져 있지 않다 — 성당에서 7단 Lv10 가문 셋을 골라 함께 8단으로. 이름은 고른 셋 중 가주 공훈 1등 가문 + 「대가문」
 function fuRow(s, u) {      // 이미 맺은 묶음 한 줄: 문장 셋 + 이름 + 가문
   var cs = u.ids.map(function (id) { return s.chars[id]; }).filter(Boolean);
   return '<div class="row fuu-row"><span class="fucr">' + cs.map(function (c) { return crestH(c, 22); }).join('') + '</span><div class="tx"><b>' + esc(DS.unionName(s, u)) + '</b><small>' + esc(cs.map(function (c) { return hsShort(c.cls); }).join(', ') + ' 가문') + '' + '</small></div></div>';
@@ -49044,7 +49127,7 @@ function ascRepNow(s, pick) { var key = pick.slice().sort().join(); return DS.as
 function ascWho(s, w) { return w === DS.heroPs(s) ? DS.charName(s.chars[s.hero]) : (w.ttl || w.n || ''); }
 function ascRole(r) { return (r || []).map(function (c) { return DS.CLASSES[c] ? DS.CLASSES[c].name : c; }).join(' · '); }
 DS.ascSprOf = function (tk, px) { var A = DS.ASC[tk]; return A ? sprTag(A.cls + '_11', '', px || 3) : ''; };
-function ascCard(A, big, brief) {      // brief: 교회 미리 보기 — 기술 풀이는 접어 둔다 (이름만 먼저)
+function ascCard(A, big, brief) {      // brief: 성당 미리 보기 — 기술 풀이는 접어 둔다 (이름만 먼저)
   var sk = DS.SKILLS[A.sk], ul = DS.SKILLS[A.ul], D = function (t) { return brief ? '<details class="ascmore"><summary>풀이</summary><small>' + esc(t) + '</small></details>' : '<small>' + esc(t) + '</small>'; };
   return '<div class="ascard' + (big ? ' big' : '') + (brief ? ' brief' : '') + '"><span class="ascf">' + DS.ascSprOf(A.key, big ? 4 : 3) + '</span><div class="asct"><p class="ascn"><i>11단</i><b>' + esc(A.t) + '</b></p><p class="ascl">' + esc(A.fl) + '</p><p class="ascr">' + esc(ascRole(A.role)) + '</p></div>' +
     '<ul class="ascs"><li><i>11단 기술</i><b>' + esc(sk.name) + '</b>' + D(sk.desc) + '</li><li class="u"><i>필살기</i><b>' + esc(ul.name) + '</b>' + D(ul.desc) + (A.ulfl ? '<q>' + esc(A.ulfl) + '</q>' : '') + '</li></ul></div>';
@@ -49101,7 +49184,7 @@ DS.showAsc = function (hid, LA, cb) {
     '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
   o.onclose = function () { if (cb) cb(); };
 };
-// ───────── 2.29.0 합체 판: 교회에서는 한 번에 한 단계만 본다 (합일 = 7단 Lv10 셋 → 8단 · 초월 = 10단 Lv10 셋 → 11단) ─────────
+// ───────── 2.29.0 합체 판: 성당에서는 한 번에 한 단계만 본다 (합일 = 7단 Lv10 셋 → 8단 · 초월 = 10단 Lv10 셋 → 11단) ─────────
 //   위: 세 칸 + 화살 + 결과(무엇이 되는지). 세 칸이 차면 칸이 곧 「남는 사람」 단추. 아래: 후보 카드 격자(누르면 들고, 다시 누르면 빠진다). 긴 풀이는 「?」 뒤에.
 var MG = { mode: '', help: false };
 function mgFace(s, c) { return DS.gfr(c.role === 'hero' ? DS.gradeOfCh(s, s.chars[s.hero]) : c.who.g, fuSpr(s, c), { cls: 's', lord: c.role === 'hero', who: c.role === 'hero' ? 'c' + s.hero : c.who.id != null ? 'm' + c.who.id : '' }); }
@@ -49203,7 +49286,7 @@ function fusePanel(s, st, both) {
   }
   return html;
 }
-// 교회의 합체 칸: 지금 볼 단계 하나만 (둘 다 할 수 있을 때만 위에 갈래 단추)
+// 성당의 합체 칸: 지금 볼 단계 하나만 (둘 다 할 수 있을 때만 위에 갈래 단추)
 function mgPanel(s, fst, ast) {
   var FP = DS.fuseProg(s), AP = DS.ascProg(s);
   var fuRel = !!(FP.ready.length || FP.fused || DS.charList(s).some(function (c) { return DS.tierOfL(c.L) >= 7; }));
@@ -49220,7 +49303,7 @@ DS.mgMode = function () { return MG.mode; };
 function church() {
   MG.mode = ''; MG.help = false;      // 열 때마다: 지금 할 수 있는 단계부터, 풀이는 접어서
   var fst = { pick: null }, ast = { pick: [] };      // fst: 합일에서 고른 사람들 · ast: 초월에서 고른 사람들 (창이 열려 있는 동안)
-  var o = sheet('교회', function () {
+  var o = sheet('성당', function () {
     var s = G.save, html = '';      // 3.3.0: 「부활」 줄은 없앴다 (지휘관은 쓰러지면 돌아오지 않는다 — 관과 다시 부름은 아래 「관」)
     var hurt = partyHp(), fee = 20 * DS.heroTier(s);
     html += '<div class="row"><span class="ico i-herb"></span><div class="tx"><b>치료 <i class="own">부대 체력 ' + Math.round(hurt * 100) + '%</i></b><small>부대 모두의 체력과 마나를 채운다. 쉬면 아주 천천히 차지만 여기가 빠르다.</small></div>' +
@@ -49289,7 +49372,7 @@ function church() {
     fuAsk(s, pick.slice(), rep, function () { o.close(); });
   });
 }
-// ── 2.1.0 「마을 일」: 대장간 · 영웅관 · 상점(보호 부적) · 교회(치료 · 관 · 합일) · 혼인/이별 · 관 — 시나리오와 전투 밖이면 어디서나 ──
+// ── 2.1.0 「마을 일」: 대장간 · 영웅관 · 상점(보호 부적) · 성당(치료 · 관 · 합일) · 혼인/이별 · 관 — 시나리오와 전투 밖이면 어디서나 ──
 DS.townBusy = function () { return !!(G.scn || G.ending || (G.sim && G.sim.combat)); };
 DS.townWorkWhy = function () { return G.scn ? '시나리오 중에는 마을 일을 볼 수 없다' : '싸우는 중에는 마을 일을 볼 수 없다'; };
 DS.openTownWork = function (parent) {
@@ -49304,7 +49387,7 @@ DS.openTownWork = function (parent) {
     html += row('forge', 'tw_anvil', DS.SHOP_NAME.forge, '대장간 · 강화');
     html += row('merc', 'shop_merc', '영웅관', '영웅 모집', bd.merc);
     html += row('item', 'shop_item', DS.SHOP_NAME.item, '잡화점 · 약초', bd.item);
-    html += row('church', 'church', '교회', '치료, 합일, 초월', bd.church);
+    html += row('church', 'church', '성당', '치료, 합일, 초월', bd.church);
     if (DS.openBlades) html += row('blades', 'tw_grave', DS.SHOP_NAME.blades, '칼 뽑기', DS.bladesLeft && DS.bladesLeft(s) === 1 ? '다음은 전설' : '');      // blades.js
     if (DS.skillHall) html += row('skills', 'sk_attack', '기술 구경', '연습 결투');
     html += '</div><h4 class="twh">가문과 기록 · 도전</h4><div class="twgrid">';
@@ -49607,8 +49690,8 @@ function nextLine() {      // 결과 창 맨 아래 한 줄: 이제 무엇을 �
   if (n.tier > DS.partyTier(sv)) {
     if (n.tier === 8 && !DS.pinScn(sv)) {
       var P = DS.fuseProg(sv);
-      if (P.can) return P.ok ? '합일할 수 있다. 교회에서 가주 셋을 고른다' : '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대 필요');
-      return '8단 합일: 서로 다른 가문의 7단 Lv10 가주 셋 (교회)';
+      if (P.can) return P.ok ? '합일할 수 있다. 성당에서 가주 셋을 고른다' : '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (sv.crest ? '' : ', 맹세의 깃대 필요');
+      return '8단 합일: 서로 다른 가문의 7단 Lv10 가주 셋 (성당)';
     }
     return n.id + '. ' + n.name + ' (' + DS.ZONES[n.zone].name + ')';
   }
@@ -49919,7 +50002,7 @@ DS.showPromo = function (p, cb) {
   var cast = LORE().cast && LORE().cast[ch.cls], t7 = !p.fused && p.to === 7 && cast && cast.t7 && ch.id !== G.save.hero ? (cast.w ? lt(cast.w) + ': ' : '') + '"' + lt(cast.t7) + '"' : '';
   var tail = '';
   if (nextSk && DS.SKILLS[nextSk[0]]) tail = '다음 기술: ' + nextSk[1] + '단에 「' + DS.SKILLS[nextSk[0]].name + '」';
-  else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 교회에서 합일한다';
+  else if (!c.master && p.to === 7) tail = '서로 다른 세 가문의 7단 Lv10 가주가 모이면 성당에서 합일한다';
   var pl = bw && DS.keepsBody && DS.keepsBody(bw) && p.to < 8 ? 1 : null;      // 2.6.0: 승급하면 옷이 바뀐다 (가문 병과의 그 단 모습). 제 몸을 지닌 종족 · 큰 용병만 제 모습 그대로 — 테두리 빛만 오른다
   var pgq = DS.gradeOfCh(G.save, ch), pfr = function (spr) { return DS.gfr(pgq, spr, { lord: ch.id === G.save.hero, who: ch.id === G.save.hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', cls: 'x' }); };
   var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to, ch.tk)) + '</h2>' +
@@ -50065,7 +50148,7 @@ function rankBlock(who, merc, follow) {
   var h = '<div class="rkbox">';
   h += '<div class="rkhd"><span class="rkk">등급</span><b style="color:' + (G0.col || '#efe6d0') + '">' + esc(G0.name || '') + '</b><small class="schips">' + gEff + '</small></div>';
   h += '<ol class="rkl">' + DS.GRADES.slice(1).map(function (q, i) { var k = i + 1; return '<li class="' + (k === g ? 'on' : k < g ? 'past' : '') + '" style="--rc:' + q.col + '">' + esc(q.name) + '</li>'; }).join('') + '</ol>';
-  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((DS.ascOk(who) ? '11단 ' + DS.ASC[who.tk].t + '. 레벨 110까지. 한 레벨에 10단 전체만큼 경험치가 든다' : who.fz ? (L >= 100 ? '10단 Lv10. 가주면 교회에서 초월해 11단에 오른다' : who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 교회에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
+  h += '<div class="rkhd"><span class="rkk">단</span><b>' + t + '단 Lv' + DS.lvOfL(L) + '</b><small>' + esc((DS.ascOk(who) ? '11단 ' + DS.ASC[who.tk].t + '. 레벨 110까지. 한 레벨에 10단 전체만큼 경험치가 든다' : who.fz ? (L >= 100 ? '10단 Lv10. 가주면 성당에서 초월해 11단에 오른다' : who.fu3 ? '합일함. 레벨 100까지' : '8단 위. 레벨 100까지') : who.dx ? '大 가문의 가주. 합일 없이 7단 Lv10을 넘어 자란다' : L >= 70 ? '7단 Lv10. 가주면 성당에서 합일해 70을 넘는다' : '단이 오를 때마다 기질에 맞는 능력치가 오른다')) + '</small></div>';
   var lord = !!(DS.ultFor && DS.ultFor(G.save, who)), uv = {}; if (lord && DS.ULT && DS.ULT.vetP) DS.ULT.vetP.forEach(function (q) { uv[DS.tierOfL(q[0])] = q[1]; });      // 맹주: 5단 · 8단 = 필살기 +15%
   var pgl = DS.pgList ? DS.pgList(who) : [], st = DS.vetStars(L);
   h += '<ol class="rkl v t10' + (t >= 11 ? ' t11' : '') + '">' + (t >= 11 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(function (k) { var uu = uv[k], gg = k > 1 ? pgl[k - 2] : null, sk = lord && DS.ULT && DS.ULT.stars.indexOf((k - 1) * 10 + 1) >= 0; return '<li class="' + (k === t ? 'on' : k < t ? 'past' : '') + (uu || sk ? ' ult' : '') + '">' + k + '단' + (uu ? '<i class="rku">필살 +' + Math.round(uu * 100) + '%</i>' : '') + (sk ? '<i class="rku ust">✦</i>' : '') + (gg ? '<i class="rkg">' + esc(DS.pgText(gg)) + '</i>' : '') + '</li>'; }).join('') + '</ol>';
@@ -50227,8 +50310,9 @@ function charSheet(id, parent) {
     var c = DS.CLASSES[ch.cls], hero = id === s.hero, bw = hero ? (ch.vac ? null : ch.ps) : DS.bearer(s, ch), inP = s.party.indexOf(ch.id) >= 0, vacH = !hero && !bw, w = bnWhere();
     var seat = hero ? { k: 'hero', ch: ch } : { k: 'bear', ch: ch }, u = null; if (bw) { try { u = seatSpec(seat, bw); } catch (x) { u = null; } }
     var r = DS.hRank(ch), st = ch.down ? ['dn', '쓰러짐'] : vacH ? ['dn', '빈 가문'] : inP ? ['ok', '싸운다'] : ['', '쉰다'];
-    var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i>' + (bw && c.tiers ? '<i class="ctag tn">' + esc(DS.tierName(ch.cls, DS.tierOfL(DS.pL(bw)), bw.tk)) + '</i>' : '') + '<i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
-    var html = sheetHead({ spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(bw ? (hero ? DS.charName(ch) : bw.ttl || bw.n) : c.name + ' 빈자리'), tags: tags, lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
+    var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i><i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
+    var bt = bw && c.tiers ? DS.tierOfL(DS.pL(bw)) : 0, sub = bt ? bt + '단 ' + DS.tierName(ch.cls, bt, bw.tk) : '';      // 큰 이름 바로 밑에 작게 「1단 파이터」 (꼬리표로 한 번 더 적던 것은 뺐다)
+    var html = sheetHead({ sub: sub, spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(bw ? (hero ? DS.charName(ch) : bw.ttl || bw.n) : c.name + ' 빈자리'), tags: tags, lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
     html += gearSlots(ch);      // 2.2.0: 장비는 머리에 (누르면 고르기)
     if (bw) html += hero ? '<div class="duty in so"><span><b>출전</b><small>맹주는 늘 나간다</small></span></div>' : inP ? '<div class="duty in so"><span><b>출전</b><small>맹주와 함께 싸운다</small></span><button class="btn small" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>쉬기</button></div>' :
       '<div class="duty so"><span><b>쉰다</b><small>싸우지 않는다. 경험치 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%</small></span><button class="btn small gold" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>출전</button></div>';      // 2.2.8: 출전 · 쉬기
@@ -50393,7 +50477,7 @@ function houseGrid(s) {
 // 부대 탭 한 줄: 합일까지 (7단 Lv10 가문 수). 5단 넘은 가문이 없으면 빈칸
 function fuNear(s) {
   var P = DS.fuseProg(s); if (!P.can) return '';
-  if (P.ok) return '합일할 수 있다. 교회에서 가주 셋을 고른다';
+  if (P.ok) return '합일할 수 있다. 성당에서 가주 셋을 고른다';
   var topT = 0; P.pool.forEach(function (c) { topT = Math.max(topT, DS.tierOfL(c.L)); });
   return topT >= 5 ? '합일: 7단 Lv10 가주 ' + P.n + '/' + P.of + (s.crest || topT < 6 ? '' : ', 맹세의 깃대 없음') : '';
 }
@@ -50585,7 +50669,7 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
   [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
   html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
-  if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 교회에서 합일한다.</small></div></div>';
+  if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 성당에서 합일한다.</small></div></div>';
   if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
   var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
   html += '<h4 id="hjb2">장비 ' + gl.length + '종</h4>';
@@ -50903,7 +50987,7 @@ function tabHelp() {
       '<b>연계</b>: 한 가주의 기술이 맞은 적에게 3초 안에 다른 가주의 기술이 맞으면 20% 더 아프다. 셋째 가주까지 이으면 40%. 기술 단추가 빛나며 「연계 기회」 가 뜰 때 쓰면 된다.',
       '<b>작전 카드</b>: 시나리오 입장 창에서 세 장 가운데 하나를 고를 수 있다. 「작전」은 얻는 것과 잃는 것이 함께 있고, 「내기」는 적이 세지는 대신 이기면 골드를 더 받는다. 안 골라도 된다.',
       '<b>행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다.</b> 싸움이 끝나도 비워지지 않고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
-      '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 교회의 치료로 채운다. 기합으로는 안 찬다.',
+      '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 성당의 치료로 채운다. 기합으로는 안 찬다.',
       '<b>붉게 깜빡이는 칸</b>은 곧 공격이 떨어질 자리다. 게이지가 남아 있으면 부대가 알아서 피한다.',
       '들판의 적은 <b>들어온 길에서 멀수록 세다</b>. 쉬고 있는 무리의 발밑에 단과 레벨이 뜬다. 글자가 노란색이면 권장에 못 미치고, 붉은색이면 지금 부대에 위험하다.',
       '상성은 보병 ▶ 창병 ▶ 기병 ▶ 보병. 화살은 나는 적에게, 신성 공격은 망자와 악마에게 1.5배.',
@@ -50918,13 +51002,13 @@ function tabHelp() {
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 중앙상가 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 중앙상가 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 근린공원에서도 나온다.',
-      '<b>근린공원</b>은 전민동 교회 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
+      '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',
       '<b>가주는 제 모습과 능력치로 싸우고, 기술만 가문의 것을 쓴다.</b> 태생 병과가 가문과 맞으면 기술을 제대로 살린다.',
-      '<b>합일</b>: 맹세의 깃대가 있으면 교회에서 <b>서로 다른 세 가문의 가주</b>(맹주 포함, 7단 Lv10) 셋을 고른다. 가문원과 막사의 사람은 합일하지 않는다. 「합체!」는 안 외쳐도 된다.',
+      '<b>합일</b>: 맹세의 깃대가 있으면 성당에서 <b>서로 다른 세 가문의 가주</b>(맹주 포함, 7단 Lv10) 셋을 고른다. 가문원과 막사의 사람은 합일하지 않는다. 「합체!」는 안 외쳐도 된다.',
       '셋 가운데 <b>대표 가문</b>을 고른다. 처음은 공훈이 가장 큰 곳이고, 맹주가 들면 맹주 가문으로 정해진다. 대표의 가주가 그 가문의 8단에 올라 레벨 70을 넘어 자라고, 공훈 +' + DS.FUSE_HX + '을 받는다. 사람, 장비, 나이, 배우자는 그대로다.',
       '나머지 두 가주는 대표에게 <b>흡수</b>된다. 가계도에는 합일로 남고, 든 장비는 가방으로 간다. 합일해도 대표의 수명은 늘지 않는다.',
       '흡수된 두 가문은 <b>이번 세대가 끝날 때까지 잠든다</b>. 영웅관에서 그 병과가 나와도 열리지 않고, 막사의 그 병과 사람은 기다린다. 다음 세대의 장을 열면 깨어나 영웅관에서 다시 열 수 있다. 가문이 몇 곳 남지 않아도 그 전에는 깨어나지 않는다.',
@@ -50934,7 +51018,7 @@ function tabHelp() {
       '<b>합일의 힘은 한 세대만</b> 간다. 다음 세대의 장에서 평화가 지나면 8단 위의 가주도 1단 Lv1로 돌아가고 大도 걷힌다.',
       '<b>바닥 없는 갱도</b>는 계족산 동남쪽에 있고 언제든 들어간다. 지도 탭의 갱도 줄을 누르면 걸어가지 않고 그 자리에서 바로 들어간다. 끝나면 들어간 자리로 돌아온다.',
       '갱도는 <b>1층부터</b>, 또는 <b>가장 깊이 깬 층의 다음 층부터</b> 내려간다. 층을 깨면 결과 창 없이 잠깐 숨을 고르고, 체력과 마나가 조금 찬 뒤 다음 층이 저절로 열린다. 모두 쓰러지거나 목표 줄의 「그만두기」를 누르면 끝나고, 그때 한 판의 결과 창이 하나 뜬다.',
-      '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 교회로 가지 않는다.',
+      '<b>갱도에서는 아무도 죽지 않는다.</b> 쓰러진 이는 그 판에서만 빠지고, 가주가 빠지면 그 가문원도 함께 물러난다. 판이 끝나면 쓰러진 이도 살아남은 이도 모두 들어갈 때의 체력과 마나로 돌아온다. 모두 쓰러져도 성당으로 가지 않는다.',
       '갱도는 층이 깊을수록 적이 세지고 골드와 경험치가 오른다. 5층마다 수문장 층, 10층마다 밑바닥 층이다. 처음 깬 층은 골드를 한 번 더 주고, ' + DS.PIT.ticketEvery + '층마다 처음 깨면 영웅 모집권 한 장. 깬 층마다 그 층의 보상을 받으니 깊이 갈수록 많이 얻는다. 가장 깊이 깬 층이 최고 기록이다.',
       '<b>권장</b> 레벨은 열에 여덟 넘게 이기고 쓰러지는 이가 하나 이하인 부대 평균이다. 평균이 권장보다 낮으면 「권장 미달」, 이길 확률이 반도 안 되면 「위험」, 넉넉하면 「여유」로 보인다.',
       '맹주가 쓰러지면 어른 자식, 막사의 같은 병과, 다른 가문의 가주 가운데 뒤를 고른다. 막사에서 이은 이는 제 레벨 그대로다. 다른 가문의 가주를 고르면 맹주 자리가 그 가문으로 간다. 그 가문의 장비와 공훈은 그대로다.', '옛 맹주 가문은 보통 가문이 된다. 어른 자식 가운데 레벨이 가장 높은 이가 가주가 되고, 없으면 막사의 같은 병과가, 그도 없으면 빈 가문이 된다. 남은 가족은 그 가문의 병과로 막사에 가고, 아이는 자라면 막사로 간다. 새 맹주를 따르지 않는다. 고를 이가 아무도 없으면 대가 끊기고 스무 해가 흐른다. 깬 시나리오는 모두 사라지고 1번부터 다시다. 가문과 사람, 레벨, 장비는 남고, 다시 깨면 처음 깬 보상을 또 받는다.']],
@@ -52136,7 +52220,7 @@ function lgCoffinHtml() {
 }
 function lgBuyRow(cf) {
   var C = LGU().coffin || {}, town = lgInTown();
-  return '<div class="row lgbuy"><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + ', 모신 이 ' + cf.used + '</i></b><small>' + esc(G.zone && G.zone.town ? (C.buyNote || '마을 교회에서 마련합니다.') : town ? '마을 일에서 어디서나 마련한다.' : '싸우는 동안에는 살 수 없다.') + '</small></div>' +
+  return '<div class="row lgbuy"><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + ', 모신 이 ' + cf.used + '</i></b><small>' + esc(G.zone && G.zone.town ? (C.buyNote || '마을 성당에서 마련합니다.') : town ? '마을 일에서 어디서나 마련한다.' : '싸우는 동안에는 살 수 없다.') + '</small></div>' +
     (cf.have >= cf.max ? '<span class="why">가득</span>' : town ? '<button class="btn small gold" data-lgbuy="1">' + coin(cf.price || 0) + '</button>' : '') + '</div>';
 }
 function lgCoffinClick(e, o) {
@@ -52173,7 +52257,7 @@ function lgPartyRow() {      // 부대 탭 맨 위
   var all = lgAll(), ids = Object.keys(all), live = ids.filter(function (k) { return all[k].alive; }).length, cf = lgCoffins(), ev = lgEvents(), last = ev.length ? ev[ev.length - 1] : null;
   return '<div class="row lgentry"><div class="tx"><b>가계도 <i class="own">' + live + '명' + (ids.length > live ? ', 잠든 이 ' + (ids.length - live) : '') + (cf && cf.have ? ', 관 ' + cf.used + '/' + cf.have : '') + '</i></b><small>' + esc(last ? last.text || '' : '혼인, 출생, 후계가 가계도에 남는다') + '</small></div><button class="btn small gold" data-lgmenu="1">보기</button></div>';
 }
-function lgChurchRow() {      // 교회
+function lgChurchRow() {      // 성당
   var cf = lgCoffins(); if (!cf || !lgOn()) return '';
   var C = LGU().coffin || {};
   return '<h4>관</h4><div class="row lgbuy"><i class="lid cofi"></i><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + (cf.used ? ', 모신 이 ' + cf.used : '') + '</i></b><small>' + esc(C.churchNote || C.listHint || '') + '</small></div>' +
@@ -54541,7 +54625,7 @@ DS.YR_TALES = [
   ['f', '', '영웅관에 지원자가 한 명도 오지 않은 해였다. 문 지키는 이가 뜨개질을 다 배웠다.'],
   ['w', '', '전민동 방앗간이 바퀴를 새로 달았다. 헌 바퀴는 아이들 놀이터가 되었다.'],
   ['w', '', '중앙상가 대장간에 못이 남았다. 그해 근린공원에 벤치가 둘 늘었다.'],
-  ['w', '', '전민동 교회 종에 금이 갔다. 소리가 조금 낮아졌는데, 다들 그쪽이 낫다고 한다.'],
+  ['w', '', '전민동 성당 종에 금이 갔다. 소리가 조금 낮아졌는데, 다들 그쪽이 낫다고 한다.'],
   ['w', '', '어스름의 문 쪽은 올해도 조용했다. 조용한 것이 가장 큰 소식이다.', 2],
   ['f', '', '현상금 게시판에 붙은 것이 「고양이 찾음」 한 장뿐인 해였다.', 2],
   ['w', '', '갱도 어귀에 풀이 났다. 한동안 아무도 내려가지 않았다는 뜻이다.'],
@@ -60811,7 +60895,7 @@ DS.nkOpen = function (parent) {
 //   ① 도입의 무대 (DS.stagePrologue): 검은 화면의 첫 두 줄 → 밤 언덕의 열 깃발(아홉이 차례로 내려간다) → 단톡방 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
 //   ② 엔딩의 무대 (DS.stageEnding): 검게 가라앉고(싸움 화면 · HUD 가 걷힌다) 해가 8초 남짓 떠오른다. 줄은 가운데 하나씩. 「1」 줄은 말풍선, 먼저 간 이름은 한 사람씩, 마지막 줄은 잠깐 머문다.
 //   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「낡은 깃발」.
-//   ④ 교회의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 교회에서 — 어둑한 바탕과 촛불.
+//   ④ 성당의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서 — 어둑한 바탕과 촛불.
 //   줄을 넘기는 창은 game.js 의 story() 그대로다 (opt.stage). 조용한 시험(G.quiet) · 움직임 줄이기는 모두 바로.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -60987,7 +61071,7 @@ function proTip(text, n) {
 }
 DS.proTip = proTip;
 
-// ───────── HUD 걷기 · 장막 (엔딩 · 교회) ─────────
+// ───────── HUD 걷기 · 장막 (엔딩 · 성당) ─────────
 // #stgkeep: 싸움 화면과 HUD 를 덮는 장막. 엔딩에서는 해돋이 그림을 지닌 채 기록 · 다음 세대 · 위업 창 뒤에 남고, 들판으로 돌아갈 때(DS.stageClear — game.js enterZone · startScenario) 걷힌다.
 function keepEl(cls, html) {
   var host = sg(); if (!host) return null;
@@ -61049,8 +61133,8 @@ DS.stageEnding = function (lines, cb) {
 };
 function mundong() { try { var l = DS.say('dawn', ''); return String(l.w || '김철수').replace(/^(옛 맹주|최초의 용사) /, ''); } catch (x) { return '김철수'; } }
 
-// ───────── ④ 교회의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
-// DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 교회 앞마당이 어둑하게 비친다.
+// ───────── ④ 성당의 의식: 어둑한 바탕 + 촛불 (전멸 뒤 — game.js onLose) ─────────
+// DS.riteVeil(true, { solid }) 로 켜고 DS.stageClear() 로 끈다. 마을에 들어선 뒤에 켜면 성당 앞마당이 어둑하게 비친다.
 DS.riteVeil = function (on, o) {
   if (!on) { DS.stageClear(); return null; }
   var fl = ''; for (var i = 0; i < 9; i++) fl += '<i class="cdl" style="--i:' + i + ';--x:' + [8, 19, 31, 43, 50, 57, 69, 81, 92][i] + '%;--h:' + [18, 30, 14, 26, 36, 22, 16, 32, 20][i] + 'px"><u></u></i>';
@@ -61427,6 +61511,8 @@ function role(w,id,after) {
   if(w==='벨마르' && id>20)return '나루의 오빠';
   if(w==='김철수' && id>=19)return '회관 주인';
   if(w==='어린 해준')return '일곱 살';
+  if(w==='문 안의 목소리' && id>=24)return '회관 주인 김철수';      // 5.53.0: 누구 목소리인지 (24화부터 이름이 나온다)
+  if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';
   if(w==='가짜 맹주' && id>=27 && (id>27||after))return '내 목소리를 가진 사람';
   return '';
 }
@@ -61456,6 +61542,8 @@ DS.dramaStage = function(lines,who,opt) {
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
   var view=bg.querySelector('.dr-view'), bar=bg.querySelector('.dr-meter b');
   return {cls:'drama',bg:bg,kind:DS.stageKind,
+    // 5.53.0: 맺음의 마지막 줄(다음 화로 넘기는 갈고리)은 한 박자 머문다. 이어 보기와 움직임 줄이기에서는 머물지 않는다.
+    hold:function(i){return shot.after && original && !(opt && opt.chain) && !(opt && opt.night) && id>0 && id<=30 && i===plan.length-1 && !G.quiet && !U.calm() ? 900 : 0;},
     onLine:function(i,l,k,o,back){
       var cut=plan[i], key=[cut.kind,cut.hue,cut.part].join('/'), still=G.quiet||U.calm();
       if(opt && opt.chain) {
@@ -61489,7 +61577,7 @@ DS.dramaStage = function(lines,who,opt) {
 };
 })();
 
-// 전민 — 근린공원: 전민동 교회 옆(15, 9).
+// 전민 — 근린공원: 전민동 성당 옆(15, 9).
 //   골드를 바치고 손을 뻗으면 한 자루가 뽑힌다: 일반 장비 · 유니크 · 전설 · 강화 보호 부적. 전설이 아홉 번 나오지 않으면 열 번째는 전설.
 //   숫자는 모두 DS.BLADES 한 곳에. 굴림은 rnd 를 받는다 (없으면 Math.random — 시험은 씨앗 굴림을 넘긴다).
 //   장비는 다른 드랍과 같은 길(DS.lootPut)로 가방에 들어간다 — 가방 한도 · 잠금 · 내력(얻은 곳 「근린공원」)이 그대로.
@@ -67171,7 +67259,7 @@ var T = DS.FILM_TXT = {
   k: { rise: '맹주', wed: '혼인', birth: '출생', death: '이별', nat: '천수', heir: '잇다', lapse: '끊긴 대', fuse: '합일', boss: '큰 싸움', stand: '마지막 물결', hand: '넘겨줌', recall: '돌아온 이', adult: '성년', head: '새 가주', legend: '전설' },
   rise: '{a}{이가} {h}의 깃발을 들었다.', riseHeir: '{a}{이가} {b}의 뒤를 이어 깃발을 들었다.', riseAge: '그때 {age}살이었다.', rise2: ['열 가문이 그 깃발 아래 모였다.', '갈 길은 멀었고 빚은 많았다.', '깃대는 생각보다 무거웠다.'],
   carry: '{a}{이가} 앞 대에 이어 깃발을 지켰다.', carry2: ['같은 길을 한 번 더 걸었다.', '길은 같아도 적은 더 거셌다.'],
-  wed: '{a}{과와} {b}{이가} 교회에서 손을 잡았다.', wedRe: '{a}{이가} {b}{과와} 다시 짝을 이루었다.', wed2: ['종이 세 번 울렸다.', '두 집이 한 상에 앉았다.', '그날은 아무도 싸우지 않았다.'],
+  wed: '{a}{과와} {b}{이가} 성당에서 손을 잡았다.', wedRe: '{a}{이가} {b}{과와} 다시 짝을 이루었다.', wed2: ['종이 세 번 울렸다.', '두 집이 한 상에 앉았다.', '그날은 아무도 싸우지 않았다.'],
   birth: '{b}의 집에 {a}{이가} 태어났다.', birthNo: '{a}{이가} 태어났다.', birth2: ['울음소리가 마을 끝까지 갔다.', '집에 웃음이 하나 늘었다.', '이름은 사흘을 고민해 지었다.'],
   death: '{a}{이가} {at}에서 쓰러졌다.', deathLord: '맹주 {a}{이가} {at}에서 쓰러졌다.', deathHead: '{h}의 가주 {a}{이가} {at}에서 쓰러졌다.',
   lw: '마지막 말은 「{lw}」였다.', fn: '장례에 {n}명이 왔다.', fnBy: '{b}{이가} 끝까지 곁을 지켰다.', death2: ['이름은 깃대에 새겼다.', '빈자리는 오래 비어 있었다.'],
@@ -88840,7 +88928,7 @@ var groups = [
   ['마을 일', [
     ['merc','shop_merc','영웅관','영웅 모집','뽑기 용병 모집권 뽑는곳 위인'],
     ['forge','tw_anvil','중앙상가','대장간 · 장비 강화','장비강화 무기 방어구 전민동'],
-    ['church','church','교회','치료 · 합일 · 초월','부상 회복 11단'],
+    ['church','church','성당','치료 · 합일 · 초월','부상 회복 11단'],
     ['item','shop_item','엑스포코아','잡화점 · 약초','약 사기 물약 소모품 상점 포션 부적 전민동'],
     ['blades','tw_grave','근린공원','칼 뽑기','검 무기 뽑기 칼무덤 전민동 전민근린공원'],
     ['skills','sk_attack','기술 구경','연습 결투','스킬 미리보기 연습전 필살기']
@@ -89114,12 +89202,12 @@ function grow(s, sc) {
   if (!sc || !s.crest || DS.partyTier(s) >= 8 || !sc.tier) return '';
   var p = DS.fuseProg(s), rows = p.ready.concat(p.low).slice(0, p.of);
   return '<section class="jr-grow"><h4>합일 준비 <b>' + p.n + ' / ' + p.of + '</b></h4>' +
-    '<p>' + (p.ok ? '교회에서 한 명을 남기고 두 가문을 잠재울 수 있어요.' : !p.can ? '서로 다른 병과의 가주 셋이 필요해요.' : '7단 Lv10까지 키울 가주 셋을 골라 보세요. 쉬는 가주도 경험치를 받아요.') + '</p>' +
+    '<p>' + (p.ok ? '성당에서 한 명을 남기고 두 가문을 잠재울 수 있어요.' : !p.can ? '서로 다른 병과의 가주 셋이 필요해요.' : '7단 Lv10까지 키울 가주 셋을 골라 보세요. 쉬는 가주도 경험치를 받아요.') + '</p>' +
     '<div>' + rows.map(function (c) {
       var ch = c.ch, name = c.role === 'hero' ? DS.charName(ch) : c.who.ttl || c.who.n;
       return '<span>' + U.charSpr(ch, 2) + '<b>' + esc(DS.CLASSES[ch.cls].name) + '</b><small>' + esc(name || '가주') + '</small>' +
         '<small>' + (c.L >= DS.FUSE_MIN ? '준비 끝' : lv(c.L)) + '</small><i><u style="width:' + Math.round(100 * c.L / DS.FUSE_MIN) + '%"></u></i></span>';
-    }).join('') + '</div><button data-jwork="party">부대 편성</button><button data-jwork="church">교회에서 보기</button></section>';
+    }).join('') + '</div><button data-jwork="party">부대 편성</button><button data-jwork="church">성당에서 보기</button></section>';
 }
 function hunts(s) {
   var list = DS.bountyList(s).filter(function (b) { return !b.done; });
@@ -93971,7 +94059,7 @@ function tick(s,u,dt) {
   var trot=walk(d,to,dt*(near?40:16));
   if(!trot) d.dir=near&&x>d.x?1:-1;
   d.frame=trot?Math.floor(d.distance/2.8)%4:s.time%4.8>4.65?7:5+Math.round(Math.sin(s.time*(near?10:4)));
-  // 영웅관, 전당, 교회 앞을 오간다. 한 손을 놓고 인사할 때는 수레도 쉰다.
+  // 영웅관, 전당, 성당 앞을 오간다. 한 손을 놓고 인사할 때는 수레도 쉰다.
   var greet=u&&Math.abs(u.y-12)<1.8&&Math.abs(x-c.x)<38;
   if(greet&&!c.near) c.hello=1.35;
   c.near=!!greet;
