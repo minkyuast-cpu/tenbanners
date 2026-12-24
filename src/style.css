@@ -10861,8 +10861,9 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 .prol-act {position:relative;overflow:hidden;min-width:176px;min-height:68px;padding:0 28px;border:2px solid #fff0bc;border-radius:16px;background:linear-gradient(180deg,#ffe9a8,#eebf6a 60%,#d79d50);color:#2c180d;font:700 24px/1 var(--f-14);letter-spacing:.06em;box-shadow:0 0 0 4px #f6cf5733,0 6px 18px #000a;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;animation:prolPulse 1s ease-in-out infinite}
 .prol-act span {position:relative;z-index:1}
 .prol-act i {position:absolute;left:0;top:0;bottom:0;width:calc(var(--v,0) * 100%);background:#fff7d6;opacity:.75}
-.prol-act:not(.hold) i {display:none}
-.prol-act.down {transform:translateY(2px);filter:brightness(1.08);animation:none}
+.prol-act:not(.tug) i {display:none}
+.prol-act.pull {animation:prolPull .16s ease-out both}
+@keyframes prolPull {0%{transform:translateY(3px) scale(.95);filter:brightness(1.18)}100%{transform:none;filter:none}}
 @keyframes prolPulse {0%,100%{box-shadow:0 0 0 4px #f6cf5733,0 6px 18px #000a}50%{box-shadow:0 0 0 10px #f6cf5755,0 6px 22px #000a}}
 .prol-tap {position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font:600 12px/1.4 var(--f-11);color:#b9b2c9;pointer-events:none}
 .prol-tap[hidden] {display:none}
@@ -10952,6 +10953,19 @@ html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) 
 @keyframes prolSlamEnd {0%{opacity:0;transform:scale(3.4) rotate(-7deg)}15%{opacity:1;transform:scale(.9) rotate(1deg)}26%{transform:scale(1.1) rotate(0)}38%,100%{opacity:1;transform:scale(1)}}
 .prol-do.wait .prol-hint {background:#2a1f08f2;color:#fff3c4;box-shadow:0 0 0 2px #f6cf57,0 0 16px #f6cf5766;animation:prolIn .3s ease both}
 .prol-act:focus-visible {outline:3px solid #fff;outline-offset:3px}
+/* 5.60.0 줄다리기 단추: 놓치면 안내 줄과 채움이 붉어진다 · 싸움을 여는 「막아라!」 띠 */
+.prol-do.slip .prol-hint {background:#3a0f0cf2;color:#ffd9cf;box-shadow:0 0 0 2px #ff8a6a,0 0 16px #ff8a6a66}
+.prol-do.slip .prol-act i {background:#ffb39c}
+.prol-go {position:absolute;left:0;right:0;top:33%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;padding:10px 0 12px;pointer-events:none;background:linear-gradient(90deg,#0c0a1800,#0c0a18f0 16%,#0c0a18f0 84%,#0c0a1800)}
+.prol-go[hidden] {display:none}
+.prol-go::before,.prol-go::after {content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#f6cf57 18%,#fff3c4 50%,#f6cf57 82%,transparent)}
+.prol-go::before {top:0}
+.prol-go::after {bottom:0}
+.prol-go b {font:700 min(22vw,15vh)/1.15 var(--f-14);letter-spacing:.06em;color:#ffe9a0;text-shadow:0 0 22px #f6a13a,0 4px 0 #2a1408,0 0 4px #000;white-space:nowrap}
+.prol-go.on {animation:prolGo 1.75s ease both}
+.prol-go.on b {animation:prolGoB 1.75s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes prolGo {0%{opacity:0;clip-path:inset(0 50%)}9%{opacity:1;clip-path:inset(0 0)}80%{opacity:1;clip-path:inset(0 0)}100%{opacity:0;clip-path:inset(0 0)}}
+@keyframes prolGoB {0%{opacity:0;transform:scale(2.8)}12%{opacity:1;transform:scale(.92)}22%{transform:scale(1.06)}32%,100%{opacity:1;transform:scale(1)}}
 .prol-shout {letter-spacing:.06em}
 .prol-shout u {text-decoration:none;opacity:.3}
 .prol-shout u.on {opacity:1;color:#ffe9a0}
