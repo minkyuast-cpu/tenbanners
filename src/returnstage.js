@@ -89,11 +89,33 @@ DS.watchPicture = function (id,t) {
   for (var i=0; i<words.length; i++) if (t===words[i][j] || t===words[i][j+1]) return i;
   return null;
 };
-DS.watchLines = function (sv,id,k,lines) {
+// 손바닥에 그렸던 길을 시계탑에서 다시 쓴다. 어느 쪽도 고르지 않았으면 본문의 발 주머니로 이어진다.
+var rescue=[
+  ['Window','창문을 열어 줘요! 왼손에 그린 집처럼 불빛이 비치면 어느 실이 오빠를 당기는지 보여요!',
+   '나루가 창에 손을 댔다. 불빛에 드러난 실을 끊자 추가 이불에 묻혔다. 벨마르가 동생을 와락 안았다.'],
+  ['Pin','제 손에 그린 다리 기억나요? 아홉 시랑 세 시 사이에 깃대를 걸어요. 바늘이 못 가게요!',
+   '분침이 깃대에 딱 걸렸다. 나루가 추를 이불로 감쌌다. 실이 풀리자 벨마르가 동생을 와락 안았다.'],
+  ['Pull','새끼손가락에 맨 실을 당기면 제가 이불을 들어 올릴게요. 오빠 손이 펴지기 바로 전에요!',
+   '실이 톡 당겨졌다. 나루가 번쩍 든 이불에 추가 쏙 들어갔다. 풀려난 벨마르가 동생을 와락 안았다.']
+];
+DS.watchInk = function (sv) {
   var x=sv && sv.naruInk;
-  if (!valid(x) || x.k!==DS.cycKey(sv) || DS.egGen(sv)!==1 || !Array.isArray(lines)) return lines;
-  var a=words[x.i], b=lines.slice(), j=b.length-4;
+  return valid(x) && x.k===DS.cycKey(sv) && DS.egGen(sv)===1 ? x.i : null;
+};
+DS.watchLines = function (sv,id,k,lines) {
+  var side=DS.watchInk(sv);
+  if (side==null || !Array.isArray(lines)) return lines;
+  var a=words[side], b=lines.slice(), j=b.length-4;
   function say(l,t) { var o=Object.create(Object.getPrototypeOf(l)); Object.keys(l).forEach(function (p) { o[p]=l[p]; }); o.t=t; return o; }
+  if (id===20 && (k==='intro'||k==='outro')) {
+    var plan=rescue[side], before=k==='intro';
+    return lines.map(function(l){
+      if(!l || l.parcel!==(before?'railPlan':'railStill'))return l;
+      var o=say(l,plan[before?1:2]);
+      o.parcel='rail'+plan[0]+(before?'':'Done');
+      return o;
+    });
+  }
   if (id===17 && k==='outro' && j>=0 && b[j+1] && b[j+1].w==='나루') {
     b[j]=a[0]; b[j+1]=say(b[j+1],a[1]);
   } else if (id===18 && k==='intro' && b[1] && b[1].w==='나루' && typeof b[2]==='string') {

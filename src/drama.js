@@ -246,7 +246,7 @@ function cuts(lines,id,after){
     if(id===2 && after && t.indexOf('녹음해 둔 소리')!==-1){kind='reel';effect='airSplice';}
     if(id===7 && after && !i){kind='reel';effect='airSplice';}
     if(id===10 && !after && t.indexOf('한빛탑이 물속에')!==-1){kind='below';part=1;}
-    if(id===17&&t.indexOf('분침이 종을')!==-1) {kind='clock';part=0;effect='airTap';}
+    if(id===17&&after&&t.indexOf('대전역에서 종이 두 번')!==-1) {kind='clock';part=0;effect='airTap';}
     if(id===26&&t.indexOf('두 아이가 똑같이')!==-1){kind='house';part=0;}
     if(id===26&&after&&t.indexOf('둘 다 내가 아니야')!==-1){kind='house';part=1;}
     if(id===30 && after && /여기 한 명 더요/.test(t)){kind='sluice';part=1;}
@@ -284,6 +284,7 @@ function role(w,id,after) {
   if(w==='나루')return id>=20?'벨마르의 동생':'문 안에서 온 아이';
   if(w.indexOf('벨마르')!==-1 && id>=20)return '나루의 오빠';
   if(w==='김철수' && id>=19)return '회관 주인';
+  if(w==='꿈순이')return '원촌교를 지키는 꿈씨 가족';
   if(w==='꿈돌이')return '한빛탑의 군주';
   if(w==='문 안의 목소리' && id>1)return id>=24?'회관 주인 김철수':'첫 맹주 김철수';
   if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';

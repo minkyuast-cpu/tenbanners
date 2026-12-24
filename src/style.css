@@ -11152,3 +11152,22 @@ html body #app#app #toast.frtip {z-index:98}
   html:not(.calm) .drama:not(.dr-still) .maru-sing{animation:maruSing .5s ease-in-out 2}
   html:not(.calm) .drama:not(.dr-still) .maru-fly{animation:maruFly .56s ease-out both}
 }
+
+/* 원촌교에서 내려온 이불과 시계탑의 팔. 정지 화면에도 마지막 동작이 남는다. */
+@keyframes railLower {from{transform:translateY(-102px)}}
+@keyframes railFly {from{transform:translate(-139px,-48px)}}
+@keyframes railShow {from{opacity:.08}}
+@keyframes railTug {45%{transform:translate(-16px,9px)}}
+@keyframes railRoute {from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+@keyframes railLift {from{transform:translateY(63px)}}
+@keyframes railHug {from{transform:translateY(51px)}}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.calm) .drama:not(.dr-still) .rail-lower{animation:railLower .8s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-fly{animation:railFly .55s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-show{animation:railShow .62s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-tug{animation:railTug .38s .1s ease-in-out 2}
+  html:not(.calm) .drama:not(.dr-still) .rail-route{transform-box:fill-box;animation:railRoute .64s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-pin{animation:railFly .42s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-lift{animation:railLift .37s ease-out both}
+  html:not(.calm) .drama:not(.dr-still) .rail-hug{animation:railHug .72s ease-out both}
+}
