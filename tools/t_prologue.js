@@ -1,12 +1,13 @@
 // 「서막」 (prologue.js · 주인 요청): 이 기기에서 처음 「새로 시작」을 누르면 병과를 고르기 전에 옛이야기를 먼저 본다
-//   이름 한 칸 → 글 장면 → 진짜 엔진으로 도는 큰 싸움 → 어스름의 왕 → 맹주가 「내 대에서 끝낸다」 일곱 글자에 한 번씩 쳐서 문 안으로 → 열 가문이 고리를 끌어내려 한빛탑으로 잠근다
+//   이름 한 칸 → 글 장면 → 싸움 앞의 말(맹주가 줄 앞에서 병사들에게 · 5.60.0) → 「막아라!」 → 진짜 엔진으로 도는 큰 싸움 → 어스름의 왕 → 맹주가 「내 대에서 끝낸다」 일곱 글자에 한 번씩 쳐서 문 안으로 → 열 가문이 고리를 끌어내려 한빛탑으로 잠근다
 //     → 해돋이 → 이천 년 뒤의 저녁 → 「누가 깃발을 들 것인가」 → 병과 고르는 창 (이름 칸에 적은 이름이 그대로) → 맹주가 뽑힌다 → 이야기
 //   문을 닫은 맹주의 이름은 플레이어가 적은 이름이고 대괄호로 띄운다 (「첫 맹주」라고 부르지 않는다). 김철수라는 글자는 서막에 나오지 않는다. 새 저장의 founder 에 남는다.
 //   새 판은 언제나 서막부터다. 하던 판이 있으면 「새로 시작할까?」를 맨 앞에서 묻고, 「출발」에서는 다시 묻지 않는다. 하던 판은 「출발」까지 지워지지 않는다.
 //   처음 볼 때는 건너뛰기가 없다. 그래서 지킴이(12초 · 다 합쳐 150초)와 오류 넘김이 있다. 끝까지 한 번 본 기기에서는 건너뛰기가 있다.
 //   싸움은 물결로 차오른다: 줄이 버틴다 → 어스름이 쏟아진다 → 빛줄기(느린 화면 · 가운데 줄이 통째로 쓰러진다) → 주고받는다 → 왕. 열 선대는 모두 살지만 모두 크게 다친다.
 //   문이 잠긴 뒤, 해가 뜨기 전에 살아남은 열 사람의 그림과 무엇을 잃었는지 말하는 글 장면이 온다.
-//   손댈 곳(「지금!」 · 「밀어라!」 · 「고리를 당긴다」)은 손을 댈 때까지 기다린다. 저절로 넘어가지 않고, 그동안은 지킴이도 세지 않는다. Enter · Space 로도 누른다.
+//   고리는 줄다리기다 (5.60.0): 「당겨라!」를 잇달아 눌러야 내려오고, 쉬면 다시 올라가 처음으로 돌아간다. 누를 때마다 떨림(navigator.vibrate)을 부른다.
+//   손댈 곳(「지금!」 · 「밀어라!」 · 「당겨라!」)은 손을 댈 때까지 기다린다. 저절로 넘어가지 않고, 그동안은 지킴이도 세지 않는다. Enter · Space 로도 누른다.
 //   한 번 본 기기 · 하던 판이 있는 기기 · 「사건 연출」 끔에서는 틀지 않는다. 자동 시험 브라우저에서는 DS.prologueForce 가 있어야 저절로 튼다 (옛 시험이 그대로 돌게).
 const L = require('./lib.js');
 module.exports = async (page, shot) => {
@@ -22,12 +23,17 @@ module.exports = async (page, shot) => {
       await ev((o) => { try { localStorage.clear(); if (o.seen) localStorage.setItem('tenbanners_prologue', '1'); } catch (e) {} }, o); await page.reload(); await page.waitForSelector('#btnNew', { timeout: 30000 });
       if (!(await ev(() => !!document.querySelector('#btnCont')))) break;
     }
-    await ev((o) => { DS.prologueForce = o.force !== false; if (o.calm) DS.gfxOpt = { calm: true }; if (o.cine) DS.G.save = { opt: { cine: o.cine } }; if (o.fail) DS.prologueFail = o.fail; if (o.stall) DS.prologueStall = o.stall; if (o.P) Object.assign(DS.PROLOGUE, o.P); }, o);
+    await ev((o) => { DS.prologueForce = o.force !== false; if (o.calm) DS.gfxOpt = { calm: true }; if (o.cine) DS.G.save = { opt: { cine: o.cine } }; if (o.fail) DS.prologueFail = o.fail; if (o.stall) DS.prologueStall = o.stall; if (o.P) Object.assign(DS.PROLOGUE, o.P); window.__vib = []; try { navigator.vibrate = function (x) { window.__vib.push(x); return true; }; } catch (e) {} }, o);      // 떨림은 기기에 보내지 않고 적어만 둔다
   };
   // 새로 시작 → 이름 칸에 적고 「시작」
   const begin = async (name) => { await page.click('#btnNew'); await page.waitForSelector('.prol-name:not([hidden])', { timeout: 5000 }); await page.fill('.prol-nin', name); await page.click('.prol-ngo'); await sleep(250); };
   const tapScreen = () => page.mouse.click(VW / 2, Math.round(VH * 0.42));
-  const cards3 = async (n) => { for (let i = 0; i < (n || 3); i++) { await sleep(380); await tapScreen(); } };
+  // 싸움 앞의 말을 눌러 넘긴다 (싸움이 열릴 때까지)
+  const rallyOn = async () => { for (let i = 0; i < 40; i++) { const f = await info(); if (!f || f.ph !== 'rally') return; await sleep(360); await tapScreen(); } };
+  const cards3 = async (n) => { for (let i = 0; i < (n || 3); i++) { await sleep(380); await tapScreen(); } await sleep(450); await rallyOn(); };
+  // 줄다리기 단추를 잇달아 누른다: 1초에 tps 번, ms 동안 (고리가 잠기면 그만둔다). 단추가 누를 때마다 움찔하므로 자리를 재서 마우스로 누른다
+  const mash = async (tps, ms) => { const a = await box('.prol-act'); if (!a) return 0; const x = a.l + a.w / 2, y = a.t + a.h / 2, t0 = Date.now(); let k = 0; while (Date.now() - t0 < ms) { await page.mouse.click(x, y); k++; if (!(await ev(() => { const f = DS.prologueInfo(); return !!(f && f.prompt && f.prompt.k === 'ring'); }))) break; const w = t0 + k * 1000 / tps - Date.now(); if (w > 0) await sleep(w); } return k; };
+  const hintNow = () => ev(() => ({ hint: document.querySelector('.prol-hint').innerText, slip: document.querySelector('.prol-do').classList.contains('slip'), wait: document.querySelector('.prol-do').classList.contains('wait') }));
   const box = (sel) => ev((sel) => { const e = document.querySelector(sel); if (!e || e.hidden || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, in: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 }; }, sel);
   const apart = (a, b) => !a || !b || a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
   // 화면 위쪽에 빛의 탑이 그려져 있나: 탑의 빛깔(크림색) 화소를 센다
@@ -77,6 +83,41 @@ module.exports = async (page, shot) => {
   await tapScreen(); await sleep(350);
   f = await info(); A(f.card === T.intro[2], 'and the next: 「' + f.card.replace(/\n/g, ' / ') + '」');
   await tapScreen();
+  // ②-2 싸움 앞의 말 (5.60.0): 맹주가 줄 앞에 서서 뒤의 병사들에게 말한다. 어스름은 아직 문 안이고 엔진은 서 있다
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'rally' && f.caps.length >= 1 && f.frames > 5; }, null, 15000, 'the rally starts');
+  f = await info();
+  c = await ev(() => ({ bgm: DS.Audio.now(), lineY: DS.PROLOGUE.lineY - DS.PROLOGUE.top, n: DS.PROLOGUE_TEXT.rally.length }));
+  A(f.rally && f.caps[0] === T.place && f.enemy === 0 && f.spawned === 0 && f.simT === 0 && f.anc === 10 && f.kim && f.kimY === c.lineY - 3 && c.bgm === 'dark' && f.arc.join(',') === 'rally', 'before the battle the line stands and waits: no dusk on the field yet, the engine is still, ' + TAG + ' stands in front of the line (three rows ahead): 「' + f.caps[0] + '」');
+  await until((t) => DS.prologueInfo().cap.indexOf(t) >= 0, T.rally[0], 6000, 'the first line of the speech comes by itself');
+  f = await info(); c = await ev(() => document.querySelector('.prol-cap b').innerHTML);
+  A(f.caps[1] === TAG + ': ' + T.rally[0] && c === '<em class="prol-nm">' + TAG + '</em>' && T.rally.length === 6 && T.rally[0] === '모두 들어라.', TAG + ' speaks to the soldiers behind: 「' + T.rally[0] + '」 (it came by itself after the place line)');
+  let rc = await box('.prol-cap'); A(rc && rc.in, 'the speech caption is inside the screen');
+  await shot('rally');
+  for (let i = 1; i < T.rally.length; i++) {
+    await sleep(380); await tapScreen(); await sleep(220);
+    f = await info(); A(f.ph === 'rally' && f.caps[i + 1] === TAG + ': ' + T.rally[i] && f.enemy === 0, 'a tap goes to the next line: 「' + T.rally[i] + '」');
+  }
+  await sleep(500);
+  c = await ev(() => ({ roar: [].map.call(document.querySelectorAll('.prol-cut p'), e => e.textContent), vib: window.__vib.length }));
+  f = await info();
+  A(T.rally[5] === '깃발을 들어라!' && c.roar.length >= 2 && c.roar[0] === T.roar && f.buzz === 1 && c.vib === 1, 'on the last line the whole line answers: 「' + c.roar.join(' ') + '」 (and one buzz)');
+  A(!/아이|김철수|빚|장부/.test(T.rally.join('')) && T.rally.every(t => t.length <= 34), 'the speech talks about tonight only (the children come up later, before the king), in short lines');
+  await shot('rally_roar');
+  // ②-3 「막아라!」: 문이 울리고 어스름이 몰려온다 → 큰 띠 → 싸움
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.enemy >= 15; }, null, 8000, 'the gate opens');
+  f = await info();
+  A(!f.rally && f.arc.join(',') === 'rally,start' && f.enemy >= 15 && !f.go, 'then the dusk comes out of the gate (' + f.enemy + ' at once) and the engine starts');
+  await until((t) => DS.prologueInfo().cap === t, T.come, 4000, 'the gate caption');
+  await until(() => DS.prologueInfo().go, null, 6000, 'the battle-start band');
+  await sleep(380);
+  f = await info(); const gb = await box('.prol-go b'), gband = await box('.prol-go');
+  c = await ev(() => ({ text: document.querySelector('.prol-go b').textContent, bgm: DS.Audio.now(), flash: document.querySelector('.prol-flash').classList.contains('on'), quake: document.querySelector('.prol-cv').classList.contains('quake'), vib: window.__vib.length }));
+  A(c.text === T.go && c.text === '막아라!' && gb && gb.in && gb.h >= 60 && gband.w >= 389 && f.caps[f.caps.length - 1] === TAG + ': ' + T.go && f.cap === '', 'the battle opens with a band across the screen: 「' + c.text + '」 (' + Math.round(gb.w) + '×' + Math.round(gb.h) + ', no caption over it)');
+  A(c.bgm === 'boss' && c.flash && c.quake && c.vib === 2 && f.arc.join(',') === 'rally,start,go,hold' && f.slowN === 0, 'with a flash, a shake, a buzz and the battle tune (' + c.bgm + '); no slow motion is spent on it');
+  await shot('go');
+  await until(() => !DS.prologueInfo().go, null, 4000, 'the band goes away');
+  await until((y) => DS.prologueInfo().kimY === y, await ev(() => DS.PROLOGUE.lineY - DS.PROLOGUE.top + 1), 6000, 'the lord walks back');
+  A(true, 'the band clears by itself and ' + TAG + ' walks back through the line to watch from behind it');
   // ③ 싸움: 진짜 엔진이 돈다
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.t > 0.6; }, null, 15000, 'battle starts');
   f = await info();
@@ -84,9 +125,10 @@ module.exports = async (page, shot) => {
   c = await ev(() => { const cv = document.querySelector('.prol-cv'), g = cv.getContext('2d'), d = g.getImageData(0, Math.floor(cv.height * 0.3), cv.width, Math.floor(cv.height * 0.4)).data, seen = {}; for (let i = 0; i < d.length; i += 4 * 97) seen[(d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)] = 1; return { cols: Object.keys(seen).length, cw: cv.clientWidth, ch: cv.clientHeight }; });
   A(c.cols > 40 && c.cw === 390 && c.ch === 844, 'the battlefield fills the screen and is drawn (' + c.cols + ' shades in the middle band)');
   const f0 = f;
-  await until(() => DS.prologueInfo().caps.length >= 3, null, 15000, 'three captions');
+  const g0 = f.caps.indexOf(TAG + ': ' + T.go);
+  await until((n) => DS.prologueInfo().caps.length >= n, g0 + 3, 15000, 'two captions after the start');
   f = await info();
-  A(f.caps[0] === T.place && f.caps[1] === '바우: ' + T.inf && f.caps[2] === '너울: ' + T.mar, 'captions come in order: ' + f.caps.join(' | '));
+  A(g0 === 8 && f.caps[g0 - 1] === T.come && f.caps[g0 + 1] === '바우: ' + T.inf && f.caps[g0 + 2] === '너울: ' + T.mar && f.caps.indexOf(T.place) === 0 && f.caps.lastIndexOf(T.place) === 0, 'captions come in order (the place line is said once, before the speech): ' + f.caps.slice(g0 - 1).join(' | '));
   A(f.spawned > f0.spawned && f.kills > f0.kills && f.ults >= 1 && f.simT > f0.simT + 3, 'the simulation really runs: ' + (f.spawned - f0.spawned) + ' more came out, ' + f.kills + ' fell, ' + f.ults + ' ultimates so far');
   await shot('battle');
   // ③-2 어스름이 쏟아진다: 무더기로 나오고, 줄이 밀리고, 멀리서 본다
@@ -150,7 +192,7 @@ module.exports = async (page, shot) => {
   await sleep(150);
   f = await info();
   c = await ev(() => { const cp = document.querySelector('.prol-cap'); return { who: cp.querySelector('b').innerHTML, line: cp.querySelector('.prol-shout').innerText.replace(/\s+/g, ' '), on: cp.querySelectorAll('.prol-shout u.on').length, hint: document.querySelector('.prol-hint').innerText, label: document.querySelector('.prol-act').innerText.trim() }; });
-  A(f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.arc.indexOf('walk') > 0 && f.kimY === f.king.y + 4 && c.who === '<em class="prol-nm">' + TAG + '</em>', TAG + ' steps out alone and stands before it: 「' + f.caps[6] + '」');
+  A(f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.arc.indexOf('walk') > 0 && f.kimY === f.king.y + 4 && c.who === '<em class="prol-nm">' + TAG + '</em>', TAG + ' steps out alone and stands before it: 「' + f.caps[f.caps.length - 1] + '」');
   act = await box('.prol-act'); cap = await box('.prol-cap');
   A(f.prompt.multi && c.label === T.shove && c.hint === T.shoveHint && c.line === T.shout && c.on === 0 && act.in && act.h >= 44 && cap.in && apart(act, cap), 'one big 「' + c.label + '」 button; the line 「' + c.line + '」 waits unlit in the caption');
   A(/아이들이 아직 문 안에 있다/.test(f.caps[f.caps.length - 1]), 'he says why he goes in: the children are still inside');
@@ -180,29 +222,53 @@ module.exports = async (page, shot) => {
   await until(() => DS.prologueInfo().seal.on, null, 20000, 'the seal starts');
   f = await info();
   const nc = f.caps.length;
-  A(f.caps[nc - 3] === '달래: ' + T.cle && f.caps[nc - 2] === TAG + ': ' + T.kimShut && f.caps[nc - 1] === '서슬: …닫는다. ' + TAG + ', 잊지 않겠다.', 'after the silence, three short lines: ' + f.caps.slice(8).join(' | '));
+  A(f.caps[nc - 3] === '달래: ' + T.cle && f.caps[nc - 2] === TAG + ': ' + T.kimShut && f.caps[nc - 1] === '서슬: …닫는다. ' + TAG + ', 잊지 않겠다.', 'after the silence, three short lines: ' + f.caps.slice(-3).join(' | '));
   // ⑥ B. 문 위에 빛이 서고, 열 가문이 고리를 끌어내린다
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'ring'; }, null, 10000, 'the ring prompt');
   f = await info();
   c = await ev(() => ({ hint: document.querySelector('.prol-hint').innerText, label: document.querySelector('.prol-act').innerText.trim(), focus: document.activeElement === document.querySelector('.prol-act') }));
   act = await box('.prol-act');
-  A(f.seal.rise === 1 && f.seal.lines > 0 && f.seal.ring === 0 && !f.seal.lock && f.prompt.hold && c.label === T.ring && c.hint === T.ringHint && c.focus && act.in && act.h >= 44, 'a pillar of light stands over the gate, ten lines go up, and a hold button appears: 「' + c.label + '」');
+  A(f.seal.rise === 1 && f.seal.lines > 0 && f.seal.ring === 0 && !f.seal.lock && f.prompt.tug && c.label === T.ring && c.label === '당겨라!' && c.hint === T.ringHint && c.focus && act.in && act.h >= 44, 'a pillar of light stands over the gate, ten lines go up, and a tug-of-war button appears: 「' + c.label + '」 (「' + c.hint + '」)');
   await sleep(20000);
-  f = await info(); c = await ev(() => ({ hint: document.querySelector('.prol-hint').innerText, wait: document.querySelector('.prol-do').classList.contains('wait') }));
+  f = await info(); c = await hintNow();
   A(f.prompt && f.prompt.k === 'ring' && f.seal.ring === 0 && !f.seal.lock && !f.tower && f.gate === 0 && f.dog === 0 && !f.capped && c.wait && c.hint === T.ringWait, 'with no input the ring is still hanging there after 20s (watchdog quiet); the hint: 「' + c.hint + '」');
-  await page.mouse.move(act.l + act.w / 2, act.t + act.h / 2); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(150);
-  f = await info(); A(f.seal.ring >= 0.1 && f.seal.ring < 0.2 && f.seal.lit >= 1 && !f.prompt.wait, 'one press pulls it down one step (' + Math.round(f.seal.ring * 100) + '%, ' + f.seal.lit + ' line lit): pressing many times works for those who cannot hold');
-  await page.mouse.down(); await sleep(700);
+  const ax = act.l + act.w / 2, ay = act.t + act.h / 2, b0 = f.buzz;
+  await page.mouse.click(ax, ay); await sleep(50);
+  f = await info(); c = await ev(() => ({ pull: document.querySelector('.prol-act').classList.contains('pull'), quake: document.querySelector('.prol-cv').classList.contains('quake'), vib: window.__vib[window.__vib.length - 1] }));
+  A(f.seal.ring > 0.03 && f.seal.ring <= 0.05 && f.seal.lit === 1 && !f.prompt.wait && f.prompt.taps === 1 && f.buzz === b0 + 1 && c.vib >= 10 && c.vib <= 14 && c.pull && c.quake, 'one press pulls it down one small step (' + Math.round(f.seal.ring * 100) + '%) with a short buzz (' + c.vib + 'ms) and a jolt');
+  // 느리게 누르면 내려오지 않는다
+  let mn = await mash(2, 4000);
   f = await info();
-  A(f.seal.ring > 0.4 && f.seal.ring < 0.75 && f.prompt.down && Math.abs(f.seal.ring - f.prompt.v) < 0.02 && Math.abs(f.gate - f.seal.ring) < 0.02 && f.seal.lit >= 4 && f.seal.lit <= 8 && !f.seal.lock, 'holding pulls the ring down with the gauge (' + Math.round(f.seal.ring * 100) + '%), ' + f.seal.lit + ' of ten lines lit, the doors close with it');
+  A(mn >= 7 && f.seal.ring < 0.3 && !f.seal.lock && !f.prompt.slip, 'pressing slowly (' + mn + ' presses in 4s) gets nowhere: the ring pulls back as fast as it comes (' + Math.round(f.seal.ring * 100) + '%)');
+  // 빠르게 잇달아 누르면 내려오고, 문짝도 그만큼 닫힌다
+  mn = await mash(7, 1600);
+  f = await info(); c = await hintNow();
+  A(f.seal.ring > 0.3 && f.seal.ring < 0.9 && Math.abs(f.gate - f.seal.ring) < 0.03 && f.seal.lit >= 4 && !f.seal.lock && !f.prompt.slip && !c.slip, 'mashing (' + mn + ' presses in 1.6s) pulls it down (' + Math.round(f.seal.ring * 100) + '%), ' + f.seal.lit + ' of ten lines lit, the doors close with it');
   await shot('ring_half');
-  await page.mouse.up(); await sleep(80); const r0 = (await info()).seal.ring; await sleep(3000);
-  const r1 = (await info()).seal.ring; A(r0 < 1 && r1 === r0 && !(await info()).seal.lock, 'letting go stops it where it is (' + Math.round(r1 * 100) + '%); it never finishes untouched');
-  if (r1 < 0.72) { await page.keyboard.down('Space'); await sleep(350); await page.keyboard.up('Space'); await sleep(80); const r2 = (await info()).seal.ring; await sleep(600); const r3 = (await info()).seal.ring; A(r2 > r1 + 0.2 && r3 === r2, 'holding Space pulls it too (' + Math.round(r2 * 100) + '%), and letting go stops it'); }
-  await page.mouse.down();
-  await until(() => DS.prologueInfo().seal.lock, null, 9000, 'the seal locks while held'); await page.mouse.up();
-  f = await info();
-  A(f.seal.ring === 1 && f.seal.lit === 10 && f.tower && f.gate === 1 && f.prompts[2].k === 'ring' && f.prompts[2].how === 'hold' && !f.prompt, 'held to the end, the ring locks: the seal is complete');
+  // 쉬면 놓친다: 빠르게 올라가 처음으로 돌아간다 (문짝도 다시 벌어진다)
+  const r0 = f.seal.ring; await sleep(1300);
+  f = await info(); c = await hintNow();
+  A(f.prompt.slip && f.seal.ring < r0 - 0.1 && f.seal.ring > 0 && c.hint === T.ringSlip && c.slip && Math.abs(f.gate - f.seal.ring) < 0.03, 'resting for a second loses it: the ring slides back up (' + Math.round(r0 * 100) + '% → ' + Math.round(f.seal.ring * 100) + '%) and the hint turns red: 「' + c.hint + '」');
+  await shot('ring_slip');
+  await sleep(2200);      // 안내가 「기다려요」로 바뀌기(5초) 전에 본다
+  f = await info(); c = await hintNow();
+  A(f.seal.ring === 0 && f.gate === 0 && f.tugBack === 1 && !f.seal.lock && !f.tower && f.prompt && f.prompt.k === 'ring' && f.prompt.ease < 1 && f.dog === 0 && c.hint === T.ringHint && !c.slip, 'left alone it goes all the way back to the start and waits (it never finishes untouched); the next try resists a little less (×' + f.prompt.ease + ') ' + JSON.stringify([f.seal.ring, f.gate, f.tugBack, f.dog, c]));
+  // 글쇠로도 잇달아 누른다
+  for (let i = 0; i < 6; i++) { await page.keyboard.press(i % 2 ? 'Enter' : 'Space'); await sleep(60); }
+  f = await info(); A(f.seal.ring > 0.15 && f.prompt.taps >= 6, 'Space and Enter pull it too (' + Math.round(f.seal.ring * 100) + '%)');
+  // 끝까지: 거의 다 오면 안내가 바뀌고, 다 내려오면 잠긴다
+  let near = '';
+  for (let i = 0; i < 300; i++) {
+    await page.mouse.click(ax, ay);
+    const q = await ev(() => { const f = DS.prologueInfo(); return { v: f.prompt ? f.prompt.v : 1, lock: f.seal.lock, hint: document.querySelector('.prol-hint').innerText }; });
+    if (q.v >= 0.78 && q.v < 1 && !near) near = q.hint;
+    if (q.lock || q.v >= 1) break;
+    await sleep(70);
+  }
+  await until(() => DS.prologueInfo().seal.lock, null, 4000, 'the seal locks');
+  f = await info(); c = await ev(() => window.__vib[window.__vib.length - 1]);
+  A(near === T.ringNear, 'near the end the hint cheers: 「' + near + '」');
+  A(f.seal.ring === 1 && f.seal.lit === 10 && f.tower && f.gate === 1 && f.prompts[2].k === 'ring' && f.prompts[2].how === 'tug' && !f.prompt && f.buzz > b0 + 25 && Array.isArray(c) && c.length === 3, 'pulled to the end, the ring locks: the seal is complete (' + (f.buzz - b0) + ' buzzes on the way, a long one at the lock)');
   await sleep(1300);
   f = await info(); const ink = await towerInk();
   A(f.enemy === 0 && f.anc === 10 && ink > 800, 'the tower of light (한빛탑) stands over the shut gate (' + ink + ' lit samples); the dusk outside is gone (' + f.enemy + ' left), all ten founders stand (' + f.anc + ')');
@@ -212,7 +278,7 @@ module.exports = async (page, shot) => {
   await until(() => DS.prologueInfo().slow === 1, null, 5000, 'slow motion ends after the lock');
   f = await info();
   A(f.slowN === 4 && f.slow === 1, 'slow motion was used at four instants only (the two beams, the first syllable, the ring locking) and the time scale is back to normal');
-  A(f.arc.join(',') === 'hold,flood,charge,beam,gap,trade1,charge2,beam2,now,reel,trade3,king,walk,shove,seal,lock', 'the waves happened in order: ' + f.arc.join(' → '));
+  A(f.arc.join(',') === 'rally,start,go,hold,flood,charge,beam,gap,trade1,charge2,beam2,now,reel,trade3,king,walk,shove,seal,lock', 'the waves happened in order: ' + f.arc.join(' → '));
   // ⑦ 고요 → 해돋이 → 이천 년 뒤 → 넘겨주는 한 줄
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'shut' && f.card; }, null, 15000, 'the silent card');
   f = await info(); A(f.card === '어스름은 빛의 탑 아래 갇혔다.\n' + TAG + '은 나오지 않았다.' && f.ally == null, 'black screen: 「' + f.card.replace(/\n/g, ' / ') + '」 (the battle is let go)');
@@ -308,7 +374,7 @@ module.exports = async (page, shot) => {
   for (let i = 0; i < 7; i++) { await page.click('.prol-act'); await sleep(300); }
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'ring'; }, null, 25000, 'ring on the second viewing');
   f = await info(); A(f.syl.length === 7 && f.prompts[f.prompts.length - 2].how === 'tap' && f.caps.indexOf('서슬: …닫는다. [미르], 잊지 않겠다.') > 0, 'closing the form and pressing 「새로 시작」 asks and plays again: seven taps, seven syllables; 서슬 calls the hero by the typed name');
-  act = await box('.prol-act'); await page.mouse.move(act.l + act.w / 2, act.t + act.h / 2); await page.mouse.down(); await sleep(700); await page.mouse.up();
+  await mash(9, 1100);
   f = await info(); A(f.seal.ring > 0.2 && f.seal.ring < 0.7 && !f.seal.lock, 'the ring is part-way down (' + Math.round(f.seal.ring * 100) + '%)');
   await page.click('.prol-skip'); await sleep(500);
   c = await ev(() => ({ on: DS.prologueOn(), name: document.querySelector('#ghName').value, forms: document.querySelectorAll('.ov.ngov:not(.ghost)').length, cv: document.querySelectorAll('.ov.prolog:not(.ghost)').length, lock: /하던 판이 있습니다/.test(document.querySelector('.ngov').innerText) }));
@@ -348,7 +414,8 @@ module.exports = async (page, shot) => {
   await fresh({ cine: 'short' });
   await begin(NM);
   f = await info(); A(f.mode === 'short' && f.card === T.introShort[0] && !f.skip, '「사건 연출」 짧게: 「' + f.card + '」');
-  await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 30000, 'short shove prompt');
+  await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 45000, 'short shove prompt');
+  f = await info(); A(f.caps[0] === T.place && f.caps[1] === TAG + ': ' + T.rallyShort[0] && f.caps[2] === TAG + ': ' + T.rallyShort[1] && f.caps[3] === T.come && f.caps[4] === TAG + ': ' + T.go && T.rallyShort.length === 2 && f.arc.slice(0, 4).join(',') === 'rally,start,go,hold', 'the short version has a two-line speech and the same start, all by itself: ' + f.caps.slice(0, 5).join(' | '));
   await sleep(6000);
   f = await info(); A(f.prompts.length === 1 && f.prompt && f.prompt.wait && f.syl.length === 0 && f.dog === 0, 'the short version has one prompt only, and it waits too (6s untouched)');
   for (let i = 0; i < 3; i++) { await page.click('.prol-act'); await sleep(330); }
@@ -379,7 +446,7 @@ module.exports = async (page, shot) => {
   }
 
   // ⑭ 지킴이: 저절로 가야 할 대목이 멈춰 서면 넘긴다. 손을 기다리는 동안은 세지 않는다. 다 합친 시간을 넘으면 끝낸다
-  await fresh({ cine: 'short', stall: 'card', P: { dog: 1500, dogBt: 3, kingAtShort: 1.5, cap: 15000 } });
+  await fresh({ cine: 'short', stall: 'card', P: { dog: 1500, dogBt: 3, kingAtShort: 1.5, cap: 15000, rally: false } });      // 싸움 앞의 말은 끈다 (시간 끝을 예전 숫자로 재려고 · 말이 멈춰 선 경우는 바로 아래에서 본다)
   await begin(NM); await sleep(600);
   f = await info(); A(f.card === T.introShort[0] && f.dog === 0, 'with the cards\' own timers switched off, the first card stays');
   await until(() => { const f = DS.prologueInfo(); return f && f.cards.length >= 2; }, null, 6000, 'watchdog advances a stalled card');
@@ -394,18 +461,39 @@ module.exports = async (page, shot) => {
   await page.waitForSelector('#goNew', { timeout: 30000 });
   A(Date.now() - tc > 2500 && Date.now() - tc < 13000 && (await ev(() => document.querySelector('#ghName').value)) === NM, 'once the non-waiting time passes the hard cap (15s here, 150s in the game) it finishes and opens the form (' + ((Date.now() - tc) / 1000).toFixed(1) + 's after the last press)');
   await ev(() => { DS.prologueStall = null; DS.G.save = null; });
+  // ⑭-2 싸움 앞의 말이 멈춰 서도 지킴이가 한 줄씩 넘겨 싸움을 연다
+  await fresh({ cine: 'short', stall: 'card', P: { dog: 1200, rally: true } });
+  await begin(NM);
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'rally' && f.caps.length >= 2; }, null, 12000, 'watchdog walks a stalled speech');
+  f = await info(); A(f.dog >= 3 && f.enemy === 0, 'with the timers off the watchdog moves the cards and the speech on, one line at a time (' + f.dog + ' so far)');
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.arc.indexOf('hold') > 0; }, null, 12000, 'and opens the battle');
+  f = await info(); A(f.enemy >= 10 && !f.err && !f.capped, 'and then opens the battle (' + f.enemy + ' of the dusk)');
+  await ev(() => DS.prologueSkip()); await page.waitForSelector('#goNew', { timeout: 5000 });
+  await ev(() => { DS.prologueStall = null; DS.PROLOGUE.dog = 12000; DS.G.save = null; });
 
   // ⑮ 움직임 줄이기: 글과 멈춘 그림, 누를 곳은 하나
   await fresh({ calm: true });
   A(await ev(() => DS.PROLOGUE.dog === 12000 && DS.PROLOGUE.dogBt === 14 && DS.PROLOGUE.cap === 240000 && DS.PROLOGUE.hintAt === 5000), 'the game\'s own numbers: watchdog 12s, hard cap 240s, hint after 5s');
   await begin(NM);
   f = await info(); A(f.calm && f.card === T.intro[0], 'reduce motion: cards');
-  await cards3();
+  for (let i = 0; i < 3; i++) { await sleep(380); await tapScreen(); }
+  await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'rally' && f.caps.length >= 1; }, null, 15000, 'still rally');
+  await sleep(380); await tapScreen(); await sleep(300);
+  f = await info();
+  c = await ev(() => { const cv = document.querySelector('.prol-cv'), a = cv.toDataURL().length; return new Promise(r => setTimeout(() => r({ same: cv.toDataURL().length === a, quake: cv.classList.contains('quake') }), 600)); });
+  A(f.frames === 0 && f.enemy === 0 && f.kimY === 13 && f.caps[0] === T.place && f.cap.indexOf(T.rally[0]) >= 0 && c.same && !c.quake, 'reduce motion: the speech is told over one still picture of the line (' + TAG + ' in front, no dusk yet)');
+  await shot('calm_rally');
+  await rallyOn();
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'battle' && f.caps.length >= 1; }, null, 15000, 'still battle');
   await sleep(300); f = await info();
+  c = await ev(() => ({ go: !document.querySelector('.prol-go').hidden, anim: getComputedStyle(document.querySelector('.prol-go')).animationName, flash: document.querySelector('.prol-flash').classList.contains('on'), vib: window.__vib.length }));
+  A(f.go && c.go && c.anim === 'none' && !c.flash && c.vib === 0 && f.buzz === 0 && f.cap === T.come && f.caps.indexOf(TAG + ': ' + T.go) === 8 && f.kimY === 17, 'the 「' + T.go + '」 band stands still over the first picture of the battle: no flash, no buzz');
+  await shot('calm_go');
   c = await ev(() => { const cv = document.querySelector('.prol-cv'), a = cv.toDataURL().length; return new Promise(r => setTimeout(() => r({ same: cv.toDataURL().length === a, anim: getComputedStyle(document.querySelector('.prol-cap')).animationName }), 600)); });
   A(f.frames === 0 && f.enemy >= 20 && f.peak >= 60 && c.same && c.anim === 'none', 'the battle is one still picture (' + f.ally + ' against ' + f.enemy + '), nothing moves');
-  await sleep(380); await tapScreen(); await sleep(380); await tapScreen(); await sleep(500);
+  await sleep(380); await tapScreen(); await sleep(300);
+  f = await info(); A(!f.go && f.cap.indexOf(T.inf) >= 0, 'the band goes away with the next line');
+  await sleep(380); await tapScreen(); await sleep(500);
   f = await info(); A(f.arc.indexOf('flood') > 0 && f.enemy >= 50 && f.cap.indexOf(T.cav) >= 0 && f.frames === 0, 'a still of the flood, seen from far (' + f.enemy + ' of the dusk)');
   await tapScreen(); await sleep(500);
   f = await info();
@@ -420,7 +508,7 @@ module.exports = async (page, shot) => {
   await tapScreen(); await sleep(450); await tapScreen();
   await until(() => { const f = DS.prologueInfo(); return f && f.prompt; }, null, 8000, 'calm prompt');
   f = await info();
-  A(f.prompt.k === 'shove' && !f.prompt.hold && !f.prompt.multi && f.king && !f.king.gone && f.kimY === f.king.y + 4 && f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.syl.length === 0 && f.wounds.length === 10 && f.anc === 10, 'a still of the king and ' + TAG + ' face to face, and one plain tap: 「' + T.shove + '」');
+  A(f.prompt.k === 'shove' && !f.prompt.tug && !f.prompt.multi && f.king && !f.king.gone && f.kimY === f.king.y + 4 && f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.syl.length === 0 && f.wounds.length === 10 && f.anc === 10, 'a still of the king and ' + TAG + ' face to face, and one plain tap: 「' + T.shove + '」');
   await shot('calm_king');
   await sleep(5600); f = await info(); A(f.prompt && f.prompt.wait && f.syl.length === 0 && !f.king.gone, 'it waits here too (5.6s untouched)');
   await page.keyboard.press('Enter'); await sleep(400);
@@ -448,7 +536,14 @@ module.exports = async (page, shot) => {
     let cd = await box('.prol-card p'); A(cd && cd.in, vp.join('×') + ': the card text fits');
     await sleep(200); await tapScreen(); await sleep(400);
     cd = await box('.prol-card p'); A(cd && cd.in, vp.join('×') + ': a two-line card fits (' + Math.round(cd.w) + ' wide)');
-    await cards3(2);
+    for (let i = 0; i < 2; i++) { await sleep(380); await tapScreen(); }
+    await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'rally' && f.caps.length >= 2; }, null, 15000, 'speech at ' + vp.join('×')); await sleep(300);
+    let r0c = await box('.prol-cap'); A(r0c && r0c.in && (await ev(() => document.documentElement.scrollWidth <= innerWidth)), vp.join('×') + ': the speech caption fits');
+    await shot('fit_rally_' + vp.join('x'));
+    await rallyOn();
+    await until(() => DS.prologueInfo().go, null, 8000, 'band at ' + vp.join('×')); await sleep(380);
+    const gb2 = await box('.prol-go b'), sk2 = await box('.prol-skip'); A(gb2 && gb2.in && gb2.h >= 40 && apart(gb2, sk2) && (await ev(() => document.documentElement.scrollWidth <= innerWidth)), vp.join('×') + ': the 「' + T.go + '」 band fits (' + Math.round(gb2.w) + '×' + Math.round(gb2.h) + ')');
+    await shot('fit_go_' + vp.join('x'));
     await until(() => DS.prologueInfo().fx.charge, null, 30000, 'charge at ' + vp.join('×')); await sleep(1500);
     c = await ev(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, cw: document.querySelector('.prol-cv').clientWidth, ch: document.querySelector('.prol-cv').clientHeight, dim: DS.prologueInfo().fx.dim }));
     A(c.sw <= c.w && c.cw === VW && c.ch === VH && c.dim > 0.6, vp.join('×') + ': the beam charge fills the screen and nothing overflows');
@@ -468,12 +563,14 @@ module.exports = async (page, shot) => {
     await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'ring'; }, null, 40000, 'ring at ' + vp.join('×'));
     await sleep(200);
     a3 = await box('.prol-act'); h3 = await box('.prol-hint');
-    A(a3.in && a3.h >= 44 && h3.in && apart(a3, h3), vp.join('×') + ': the hold button and its hint fit');
-    await page.mouse.move(a3.l + a3.w / 2, a3.t + a3.h / 2); await page.mouse.down();
-    await until(() => DS.prologueInfo().seal.lock, null, 9000, 'lock at ' + vp.join('×')); await page.mouse.up();
+    A(a3.in && a3.h >= 44 && h3.in && apart(a3, h3), vp.join('×') + ': the tug button and its hint fit');
+    await mash(7, 1200); await sleep(1150);
+    h3 = await box('.prol-hint'); c = await hintNow(); A(c.slip && c.hint === T.ringSlip && h3.in && apart(a3, h3), vp.join('×') + ': the red 「' + c.hint + '」 hint fits too');
+    await mash(10, 20000);
+    await until(() => DS.prologueInfo().seal.lock, null, 9000, 'lock at ' + vp.join('×'));
     await sleep(1300);
     const ink3 = await towerInk(); f = await info();
-    A(ink3 > 500 && f.prompts[f.prompts.length - 1].how === 'hold', vp.join('×') + ': held to the end, the tower stands on screen (' + ink3 + ' lit samples)');
+    A(ink3 > 500 && f.prompts[f.prompts.length - 1].how === 'tug', vp.join('×') + ': pulled to the end, the tower stands on screen (' + ink3 + ' lit samples)');
     await shot('fit_tower_' + vp.join('x'));
     await until(() => /잠갔/.test(DS.prologueInfo().cap), null, 6000, 'seal caption at ' + vp.join('×'));
     c3 = await box('.prol-cap'); A(c3 && c3.in, vp.join('×') + ': the seal caption fits');
