@@ -9,7 +9,14 @@ L.skipStory = async function (page, max) {
     const has = await page.evaluate(() => !!document.querySelector('.ov.story'));
     if (!has) return;
     const sk = await page.$('.ov.story .skip');
-    if (sk) await sk.click(); else await page.click('.ov.story', { position: { x: 195, y: 400 } }).catch(() => {});
+    if (sk) await sk.click();
+    else {
+      // 한두 줄짜리 전투 도입에는 건너뛰기가 없다. 가로 화면에서 y=400은 창 밖이다.
+      const v = page.viewportSize();
+      const position = v && (v.width <= 195 || v.height <= 400)
+        ? { x: Math.floor(v.width / 2), y: Math.floor(v.height / 2) } : { x: 195, y: 400 };
+      await page.click('.ov.story', { position }).catch(() => {});
+    }
     await sleep(320);
   }
 };
