@@ -257,7 +257,7 @@ DS.fixSave = function (s) {
   var was26 = s.r26 === 1;      // 2.6.0: 「병과에 맞지 않는 장비 −50%」를 이미 아는 저장인가 (채움보다 먼저 — handover.js DS.r26Fix)
   var wasBn = s.bn === 1;      // 4.0: 「표시가 있었나」는 채움보다 먼저 (bn 은 기본값 채움에 걸리지 않는다 — 표시가 틀려도 DS.bnFix 의 불변식이 바로잡는다)
   var def = DS.newSave('맹주', 'inf'), k, id, hid0 = own(s.chars, s.hero) ? +s.hero : 0;
-  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'pitG' && k !== 'us' && k !== 'sortie' && k !== 'wtk') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
+  for (k in def) if (s[k] === undefined && k !== 'chars' && k !== 'party' && k !== 'hero' && k !== 'nid' && k !== 'lin' && k !== 'coffins' && k !== 'cal' && k !== 'bn' && k !== 'pitG' && k !== 'us' && k !== 'sortie' && k !== 'wtk' && k !== 'supperCls') s[k] = def[k];      // r42: us(필살기 씨앗)는 새 판에서만 — 없는 저장은 eg.seed 로 (결정적)      // 가계도·관은 DS.linFix 가 채운다 (새 판의 사람 명부를 옮겨 오지 않게)
   ['items', 'opt', 'seen', 'visited', 'cleared'].forEach(function (g) {
     if (!s[g] || typeof s[g] !== 'object' || Array.isArray(s[g])) s[g] = def[g];
     for (var q in def[g]) if (s[g][q] === undefined) s[g][q] = def[g][q];
@@ -386,6 +386,7 @@ DS.fixSave = function (s) {
   if (DS.dexSlipFix) DS.dexSlipFix(s);      // 5.17.0 도감 쪽지(save.dxn): 새로 적힌 몬스터 종류 (dexslip.js)
   if (DS.moonFix) DS.moonFix(s);      // 5.8.0 붉은 달(save.moon): 그 달의 번호 · 잡은 수 · 받은 상 · 최고 기록 (nighthunt.js)
   if (DS.mealFix) DS.mealFix(s);      // 첫 식탁에는 음식과 병과, 위인 번호, 몇 대인지밖에 남지 않는다
+  if (typeof s.supperCls !== 'string' || !DS.SUPPER || !Object.prototype.hasOwnProperty.call(DS.SUPPER, s.supperCls)) delete s.supperCls;
   if (DS.gapFix) DS.gapFix(s);      // 첫 갑천 건널목
   if (DS.watchFix) DS.watchFix(s);      // 나루가 망루에서 기억한 방향
   if (DS.ferryFix) DS.ferryFix(s);      // 두 배의 길과 나루에게 보낸 답장

@@ -301,6 +301,15 @@ function storyLines(lines) {
   function castNow(k) { var r = DS.castNow ? DS.castNow(G.save, k) : 0; castNow.r = r || {}; return r ? r.st : 0; }      // 0 본인(또는 아직 합류 전) · 1 후계 · 2 빈자리 (셈은 story.js 의 DS.castNow)
   function castLine(l) {
     if (!l || typeof l !== 'object' || typeof l.t !== 'string') return l;
+    // 5.57.1 회관과 방앗간. 원고와 저장은 읽기만 하고, 말하는 이와 초상화는 원래 줄을 따른다.
+    if (l.signal && G.save && DS.SUPPER) {
+      var cls = G.save.supperCls, dialogue = DS.SUPPER[cls];
+      if (Array.isArray(dialogue) && dialogue[l.signal - 1]) {
+        var cue = Object.create(l);
+        cue.t = dialogue[l.signal - 1]; cue.parcel = l.parcel + '-' + cls;
+        l = cue;
+      }
+    }
     if (l.anc) return l;      // 2.4.0: 선대의 훈수 (story.js storyFit 이 이미 맞췄다)
     if (l.c && DS.castAnc && DS.CAST_NAME[l.c] && l.gone === undefined && l.no === undefined && DS.castAnc(G.save, l.c)) { if (l.a === '') return null; return { w: DS.ancName(l.c), c: l.c, t: l.a != null ? l.a : l.t, anc: 1 }; }      // 가문이 닫혀 있거나 가주 자리가 비었다 — 그 집 선대가 대신 말한다
     var self = l.c ? castNow(l.c) : 0, r = castNow.r, st = self, t = l.t, w = l.w, c = l.c;

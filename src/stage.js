@@ -145,6 +145,8 @@ DS.stagePrologue = function (lines, cb, who) {
   if (!rest.length) { after(); return null; }
   var bg = el('<div class="stg-bg">' + DS.daejeonArt('river') + '<canvas class="px stg-cv" width="180" height="80" aria-hidden="true"></canvas></div>');
   var hero = G.save && G.save.chars && G.save.chars[G.save.hero], art = null, LS = [], nA = 0, nB = 0;
+  var phone = el('<div class="stg-phone" aria-hidden="true"></div>'), picture = '';
+  bg.appendChild(phone);
   var ST = {
     cls: 'stg-pro', bg: bg,
     kind: kindOf,
@@ -159,7 +161,14 @@ DS.stagePrologue = function (lines, cb, who) {
       if (!re && i === 0 && !quick()) A('airCall');
       if (!art && beat !== 'a') art = prologueArt($('.stg-cv', o), hero ? hero.cls : 'inf');
       if (art) art.lower(beat === 'b' ? Math.round(9 * (i - nA + 1) / nB) : beat === 'c' ? 9 : 0);
-      fillLog(o, LS, i, 3);
+      var call = l && /^(ring|phone(-[a-z]+)?)$/.test(l.parcel) ? l.parcel : '';
+      if (picture !== call) {
+        picture = call;
+        o.classList.toggle('calling', !!call);
+        phone.innerHTML = call ? DS.parcelArt(call) : '';
+        phone.classList.toggle('still', quick() || re);
+      }
+      fillLog(o, LS, i, call ? 1 : 3);
       if (chatty(k) && !quick()) { var bx = $('.story-box', o); bx.style.animation = 'none'; void bx.offsetWidth; bx.style.animation = ''; A(k === 'hero' ? 'press' : 'ready'); }      // 말풍선이 줄마다 다시 미끄러져 들어온다
     },
     out: function (fin, o) { o.classList.add('out'); setTimeout(function () { if (art) art.stop(); fin(); }, 720); }

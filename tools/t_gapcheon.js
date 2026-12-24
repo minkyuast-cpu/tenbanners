@@ -33,10 +33,13 @@ module.exports=async(p,shot,L)=>{
   const target=await ev(way=>{
     const g=DS.G,s=g.sim,w=s.gap.marks.list.find(x=>x.bridge===(way==='arch')&&x.x>=6);
     if(s.seed0!==37)throw Error('전투 재현 씨앗');
-    const r=g.view.cv.getBoundingClientRect(),pt=g.view.screenOf(w.x,w.y),x=pt.x+r.left,y=pt.y+r.top;
-    return {x,y,top:document.elementFromPoint(x,y)?.tagName,steps:DS.gapPlan(s,s.byId[g.sel],w).path.length};
+    const r=g.view.cv.getBoundingClientRect(),pt=g.view.screenOf(w.x,w.signY||w.y),x=pt.x+r.left,y=pt.y+r.top;
+    const hit=document.elementFromPoint(x,y);
+    return {x,y,top:hit?.tagName,clear:hit===g.view.cv&&(g.view.W<=g.view.H||pt.y-8*g.view.k>=g.view.inset.top-1),
+      approach:(w.signY||w.y)-w.y,steps:DS.gapPlan(s,s.byId[g.sel],w).path.length};
   },way);
   console.log('target',JSON.stringify(target));await shot('ready');
+  A(target.clear&&target.steps===(way==='arch'?9:13),'방향표는 초상화에 가리지 않고 원래 길과 걸음 수를 지킨다');
   await p.touchscreen.tap(target.x,target.y);
   await p.waitForFunction(()=>DS.G.sim.byId[DS.G.sel].order?.gap||DS.G.sim.gap.found,null,{timeout:4500});
   await shot('walk');
@@ -56,6 +59,7 @@ module.exports=async(p,shot,L)=>{
   });
   const terms=way==='arch'?['눈금','발꿈치','발꿈치']:['발바닥','발가락','지난여름'];
   A(lines[0]===way&&terms.every((t,i)=>lines[i+1].includes(t)),'첫 승리와 4·14·28화의 기억 '+way);
+  A(lines[1].includes('집이 어디냐고')&&lines[1].includes('불은 초소에 돌려놨어요'),'두 길 모두 헤론의 오해가 풀리고 초소에 불이 돌아갔다');
   await wait(850);await shot('win');
   for(const id of [14,28]){
     await ev(id=>{

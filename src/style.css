@@ -11023,3 +11023,31 @@ html body #app#app#app #s-game #top.has-xp #chips .chip .cgen {bottom:26px}
 @media (orientation:landscape) and (max-width:700px) {
   html body #app#app#app #s-game #top.has-xp #zName {white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.1}
 }
+
+/* 회관의 첫 통화. 대화는 아래쪽에 고정하고, 가로로 눕히면 삽화 옆으로 옮긴다. */
+.stg-pro .stg-phone {position:absolute;top:0;height:55%;width:100%;pointer-events:none;mask-image:linear-gradient(#000 75%,transparent)}
+.stg-pro .stg-phone svg {display:block;width:100%;height:100%}
+.stg-pro.calling .stg-cv {visibility:hidden}
+.ov.story.stg-pro.calling .sheet {justify-content:flex-end;padding-bottom:max(73px,calc(env(safe-area-inset-bottom,0px) + 54px))}
+.stg-pro.calling .sbub {opacity:.78}
+@media (orientation:portrait) and (min-height:620px) {
+  .stg-pro .stg-phone {height:61%}
+  .ov.story.stg-pro.calling .sheet {justify-content:center;padding-top:50vh}
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .stg-pro .stg-phone {left:0;width:44%;height:100%;mask-image:linear-gradient(to right,#000 81%,transparent)}
+  .ov.story.stg-pro.calling .sheet {padding:0 16px max(60px,calc(env(safe-area-inset-bottom,0px) + 47px)) 42%}
+  .stg-pro.calling .sbub {max-width:100%}
+  html body #app .ov.story.stg-pro.calling .story-box[data-k] {max-width:100%;margin:0}
+}
+@media (max-height:350px), (orientation:landscape) and (max-width:670px) {
+  .stg-pro.calling .stg-log {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .stg-phone:not(.still) [data-bakery="ring"] .receiver {animation:bellShake .32s ease-out 3}
+  .stg-phone:not(.still) [data-bakery="ring"] .lamp-thread {stroke-dasharray:128;animation:bellThread .68s ease-out both}
+  .stg-phone:not(.still) .gate-star,.drama:not(.dr-still) .gate-star {animation:bellStars .36s ease-out both}
+}
+@keyframes bellShake {25%{transform:translate(-3px,-7px)}65%{transform:translate(2px,-2px)}}
+@keyframes bellThread {from{stroke-dashoffset:128;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes bellStars {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
