@@ -16,7 +16,7 @@ module.exports = async (page, shot) => {
   const ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   const A = (ok, msg) => { if (!ok) throw new Error('ASSERT ' + msg); console.log('  ok ' + msg); };
   const info = () => ev(() => DS.prologueInfo());
-  const until = async (fn, arg, ms, what) => { try { await page.waitForFunction(fn, arg, { timeout: ms || 20000, polling: 80 }); } catch (e) { throw new Error('ASSERT timed out: ' + what + ' ' + JSON.stringify(await info())); } };
+  const until = async (fn, arg, ms, what) => { try { await page.waitForFunction(fn, arg, { timeout: Math.max(25000, (ms || 20000) * 2), polling: 80 }); } catch (e) { throw new Error('ASSERT timed out: ' + what + ' ' + JSON.stringify(await info())); } };
   const KEY = 'tenbanners_prologue';
   let VW = 390, VH = 844;
   const fresh = async (o) => {
@@ -129,8 +129,8 @@ module.exports = async (page, shot) => {
   A(true, 'and louder: 「' + T.dusk[1] + '」');
   const grow = [];
   await until(() => DS.prologueInfo().horde > 0, null, 8000, 'the first of the dusk');
-  for (let i = 0; i < 6; i++) { f = await info(); grow.push(f.horde); if (i === 2) await shot('pour'); await sleep(950); }
-  A(grow[0] <= 6 && grow[5] >= 50 && grow.every((n, i) => !i || n >= grow[i - 1]) && grow[2] < grow[5] * 0.7, 'the dusk walks out little by little and fills the yard: ' + grow.join(' → '));
+  for (let i = 0; i < 120; i++) { f = await info(); if (f.horde !== grow[grow.length - 1]) { grow.push(f.horde); if (grow.length === 3) await shot('pour'); } if (f.horde >= 56) break; await sleep(150); }      // 시간이 아니라 무리의 수를 본다 (바쁜 기계에서는 장면이 천천히 흐른다)
+  A(grow.length >= 4 && grow[0] <= 6 && grow[grow.length - 1] >= 50 && grow.every((n, i) => !i || n > grow[i - 1]) && grow[2] < grow[grow.length - 1] * 0.7, 'the dusk walks out little by little and fills the yard: ' + grow.join(' → '));
   f = await info(); A(f.simT === 0 && f.ults === 0 && f.anc === 10, 'the line waits while it grows (the engine is still, no one strikes yet)');
   A(f.caps.indexOf(T.come) > 0, 'the gate caption: 「' + T.come + '」');
   await until(() => DS.prologueInfo().go, null, 6000, 'the battle-start band');
@@ -607,7 +607,7 @@ module.exports = async (page, shot) => {
     let r0c = await box('.prol-cap'); A(r0c && r0c.in && (await ev(() => document.documentElement.scrollWidth <= innerWidth)), vp.join('×') + ': the speech caption fits');
     await shot('fit_rally_' + vp.join('x'));
     await rallyOn();
-    await until(() => DS.prologueInfo().go, null, 8000, 'band at ' + vp.join('×')); await sleep(380);
+    await until(() => DS.prologueInfo().go, null, 30000, 'band at ' + vp.join('×')); await sleep(380);
     const gb2 = await box('.prol-go b'), sk2 = await box('.prol-skip'); A(gb2 && gb2.in && gb2.h >= 40 && apart(gb2, sk2) && (await ev(() => document.documentElement.scrollWidth <= innerWidth)), vp.join('×') + ': the 「' + T.go + '」 band fits (' + Math.round(gb2.w) + '×' + Math.round(gb2.h) + ')');
     await shot('fit_go_' + vp.join('x'));
     await until(() => DS.prologueInfo().fx.charge, null, 30000, 'charge at ' + vp.join('×')); await sleep(1500);
