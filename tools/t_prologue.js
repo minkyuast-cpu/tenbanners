@@ -205,7 +205,7 @@ module.exports = async (page, shot) => {
   A(f.seal.ring === 1 && f.seal.lit === 10 && f.tower && f.gate === 1 && f.prompts[2].k === 'ring' && f.prompts[2].how === 'hold' && !f.prompt, 'held to the end, the ring locks: the seal is complete');
   await sleep(1300);
   f = await info(); const ink = await towerInk();
-  A(f.enemy === 0 && f.anc === 10 && ink > 800, 'the tower of light (한빛탑) stands over the shut gate (' + ink + ' lit samples); the dusk outside is gone, all ten founders stand');
+  A(f.enemy === 0 && f.anc === 10 && ink > 800, 'the tower of light (한빛탑) stands over the shut gate (' + ink + ' lit samples); the dusk outside is gone (' + f.enemy + ' left), all ten founders stand (' + f.anc + ')');
   await shot('tower');
   await until(() => /잠갔/.test(DS.prologueInfo().cap), null, 6000, 'the seal caption');
   f = await info(); A(f.caps[f.caps.length - 1] === '등불: ' + T.mon, 'then the caption: 「' + T.mon + '」');
