@@ -10697,10 +10697,25 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
   #app .phone-tools button {font-size:13px;gap:5px}
   #app .phone-tools small {margin:0;padding-left:6px}
 }
+/* 첫 화면의 금빛 문장은 제목과 같은 격자의 첫 줄이다. 전체화면이나 주소창 높이가 바뀌어도 줄 사이가 겹치지 않는다. */
+html body #app #s-title .title-top {
+  padding-top:max(20px,env(safe-area-inset-top));
+  padding-top:max(clamp(20px,18dvh - 102px,72px),env(safe-area-inset-top));
+  gap:clamp(6px,6dvh - 37px,14px);
+}
+@media (max-height:610px) {
+  html body #app #s-title .title-top {padding-top:max(26px,env(safe-area-inset-top));gap:5px}
+}
+@supports (font-size:1cqw) {
+  #s-title .title-top {container-type:inline-size}
+  /* 가로 모드에선 왼쪽 칸 안에서 가운데를 잡는다. 첫 글자 앞에도 끝 글자의 자간만큼 둔다. */
+  html.lookB body #app#app #s-title .logo.lg5 .lg-ko {font-size:min(72px,19cqw);padding-left:.14em}
+  html.lookB #s-title .logo.lg5 .lg-ko::before,html.lookB #s-title .logo.lg5 .lg-ko::after {left:.14em}
+  #s-title .logo-sub::before,#s-title .logo-sub::after {width:clamp(0px,50cqw - 86px,40px)}
+}
 /* 이어하기가 있는 짧은 창에서도 주소창 아래로 실행 단추가 밀리지 않게 한다. */
 @media (orientation:portrait) and (max-height:735px) {
   #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 501px,56px)}
-  html body #app #s-title:has(.phone-tools) .title-top {padding-top:max(16px,env(safe-area-inset-top));gap:6px}
   html body #app#app #s-title .title-bottom:has(.phone-tools),
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) {gap:3px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) #btnNew {min-height:44px;padding-block:6px}

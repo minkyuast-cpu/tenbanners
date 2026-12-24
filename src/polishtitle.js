@@ -50,7 +50,7 @@
     '#s-title.tsc .tsc-bg:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:100vh;height:100dvh;pointer-events:none;mix-blend-mode:screen;background:' +
       skyImage + ' center top/100% 54% no-repeat,radial-gradient(ellipse 63% 24% at 25% 42%,#1e659477,transparent),radial-gradient(ellipse 54% 28% at 84% 37%,#613aba65,transparent),linear-gradient(#11173377,transparent 56%,#05071544)}' +
     '#s-title.tsc .tsc-bg:after{z-index:2}' +
-    '#s-title .title-top:before{content:"";position:absolute;bottom:calc(100% - 9vh);left:50%;width:84px;height:24px;transform:translateX(-50%);background:' + crest + ' center/contain no-repeat;filter:drop-shadow(0 0 8px #ffc65d55);pointer-events:none}' +
+    '#s-title .title-top:before{content:"";width:84px;height:24px;height:clamp(0px,50dvh - 305px,24px);background:' + crest + ' center/contain no-repeat;filter:drop-shadow(0 0 8px #ffc65d55);pointer-events:none}' +
     '#s-title .logo-sub:before,#s-title .logo-sub:after{height:7px;background:linear-gradient(90deg,transparent,#edc373);clip-path:polygon(0 42%,82% 42%,91% 0,100% 50%,91% 100%,82% 58%,0 58%)}' +
     '#s-title.tsc .logo-sub{color:#ffdfa0}#s-title.tsc .logo-gloss{color:#e4e7ff;letter-spacing:.09em}' +
     'html body #app#app #s-title #btnNew.gold{color:#2c180d;text-shadow:0 1px #fff6;letter-spacing:.14em;border:1px solid #ffedbc;border-radius:7px;background:var(--x-weave,none),linear-gradient(180deg,#fff0bc,#ecc078 60%,#d79d50);box-shadow:inset 0 0 0 2px #926237,inset 0 0 0 3px #ffebae,0 3px 0 #68402b,0 0 24px #ffc25e26}' +
