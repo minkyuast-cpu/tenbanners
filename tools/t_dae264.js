@@ -47,6 +47,6 @@ module.exports = async function (page, shot, L) {
   A(c.reloadDae === 1 && /^大 /.test(c.reloadName) && /^大 /.test(c.nextGenName) && !/大/.test(c.nextGenLow) && c.nextGenCap === 70, 'save round-trip keeps it; next generation: 大 stays while an 8단 head stands, and ends (name and cap 70) once the head is below 8단');
   await ev(() => { DS.ui.closeAll(); DS.openMenu('party'); }); await sleep(600); await shot('party_heir8');
   await ev((id) => { var b = document.querySelector('.ov .hk[data-ch="' + id + '"]'); if (b) b.click(); }, await ev(() => window.__rep)); await sleep(600); await shot('house_sheet');
-  c = await ev(() => { var o = [...document.querySelectorAll('.ov:not(.ghost)')].pop(); return { h: (o.querySelector('.sh h3, h2, .hs2 .nm') || {}).textContent || '', tn: (o.querySelector('.ctag.tn') || {}).textContent || '', fz: (o.querySelector('.fzl') || {}).innerText || '', bad: /undefined|NaN/.test(o.innerText) }; });
+  c = await ev(() => { var o = [...document.querySelectorAll('.ov:not(.ghost)')].pop(); return { h: (o.querySelector('.sh h3, h2, .hs2 .nm') || {}).textContent || '', tn: (o.querySelector('.ph2 .ptn') || {}).textContent || '', fz: (o.querySelector('.fzl') || {}).innerText || '', bad: /undefined|NaN/.test(o.innerText) }; });
   A(c.tn && /大 가문/.test(c.fz) && !c.bad, 'house sheet: tier tag 「' + c.tn + '」 and the line 「' + c.fz.replace(/\s+/g, ' ') + '」');
 };

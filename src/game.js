@@ -1559,6 +1559,8 @@ function vetBadge(r) {
   return '<i class="vet v' + r + (st ? ' st st' + st : '') + '" title="가문 공훈 ' + nm + '" aria-label="가문 공훈 ' + nm + '"><svg viewBox="0 0 12 12" width="12" height="12">' + g + '</svg>' + (st ? '<b class="vst">' + '★★★'.slice(0, st) + '</b>' : '') + '</i>';
 }
 DS.vetBadge = vetBadge;
+// 이름 밑의 작은 한 줄: 그 단의 병과 이름 (파이터, 카이저 같은 것). 사람 이름만 보여서는 무슨 단인지 알기 어려웠다
+function chipTtl(ch) { var c = DS.CLASSES[ch.cls]; return c && c.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) : ''; }
 function chipNameW(t) { var w = 0; Array.from(String(t || '')).forEach(function (c) { w += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1 : c === ' ' ? 0.3 : /[A-Z0-9mwMW]/.test(c) ? 0.66 : 0.55; }); return w; }      // 이름의 너비 (한글 한 자 = 1)
 DS.hudRepaint = function () { try { if (G.sim && G.save) { renderChips(); renderActs(); } } catch (x) { if (DS.DEBUG) throw x; } };      // 4.1.0 고급: 그림 느낌을 바꾸면 위 띠의 얼굴 · 기술 칸도 새 그림으로
 function renderChips() {
@@ -1574,7 +1576,7 @@ function renderChips() {
     var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), ncl = nw > 6.2 ? ' two tiny' : nw > 3.1 ? ' two' : nw > 2.6 ? ' n3' : '';
     // r26 art: 둥근 초상 테(--hc 가문 색) · 문장은 테 왼쪽 위 · 레벨은 초상 밑 알약 · 이름 옆 작은 「n단」 · 체력 막대 뒤에 흰 잔상(lag)
     var el = h('<button class="chip' + (u ? '' : ' down') + '" data-u="' + uid + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '" style="--hc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '"><span class="por ' + DS.gfrCls(DS.gradeOfCh(sv, ch), { lord: id === sv.hero }) + '" data-gp="' + (id === sv.hero ? 'c' + id : (DS.bearer && DS.bearer(sv, ch) ? 'm' + DS.bearer(sv, ch).id : '')) + '">' + charSpr(ch, 1.5) + '</span>' + (gm ? '<i class="cgen num" aria-hidden="true">' + gm[2] + '세</i>' : '') + (DS.houseCrestOf ? '<i class="ccr">' + DS.houseCrestOf(sv, ch, 16) + '</i>' : '') + (id === sv.hero && DS.lgBadge ? DS.lgBadge(sv).replace('lgxgen', 'lgxgen chipg') : '') + '<em class="lv num">' + DS.tierOfL(ch.L) + '단 <i>Lv' + DS.lvOfL(ch.L) + '</i></em>' +
-      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
+      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
       '<span class="bars"><i class="hp"><u class="lag"></u><u class="v"></u></i><i class="mp"><u></u></i><i class="tk"><u></u></i></span><span class="md"></span><i class="urd" aria-hidden="true">필</i><i class="crs" aria-hidden="true">예</i><span class="ghost">' + icon('skull', 16) + '<b>쓰러짐</b><small>' + esc(nm) + '</small></span></button>');
     // 누르고 있는 동안 다른 이가 다쳐도 손을 뗄 때 바뀐 적을 치지 않는다.
     var aidDown;
@@ -1595,7 +1597,7 @@ function renderChips() {
       A('tap'); select(uid);
     });
     box.appendChild(el);
-    G.chipEls[uid] = { el: el, hp: $('.hp u.v', el), lag: $('.hp u.lag', el), mp: $('.mp u', el), tk: $('.tk u', el), lv: $('em', el), tr: $('.tr', el), L: ch.L, md: $('.md', el), ch: id, sig: '', hpW: -1 };
+    G.chipEls[uid] = { el: el, hp: $('.hp u.v', el), lag: $('.hp u.lag', el), mp: $('.mp u', el), tk: $('.tk u', el), lv: $('em', el), tr: $('.tr', el), tt: $('.ctt', el), L: ch.L, md: $('.md', el), ch: id, sig: '', hpW: -1 };
   });
   if (G.chipEls[G.sel]) G.chipEls[G.sel].el.classList.add('sel');
   G.mdT = 0;
@@ -2882,7 +2884,7 @@ function onEvents(evs) {
     } catch (x) { loopErr(x, 'ev:' + e.t); }
   }
   if (G.huntDirty) { G.huntDirty = false; updateQuest(); }
-  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
+  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) c.tt.textContent = tt2; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
   // 전투 시작·끝
   if (sim.combat !== G.wasCombat) {
     G.wasCombat = sim.combat;
