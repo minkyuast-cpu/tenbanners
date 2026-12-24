@@ -79,9 +79,9 @@ var words = [
    '시계탑에 가실 거죠? 길을 그려 드릴게요.',
    '바늘 대신 여기다 이름을 썼어요. 글씨 끝에 뒷문이 있어요.',
    '맹주의 이름이 시계 한가운데를 가로질렀다. 아홉 시와 세 시가 그제야 다리로 이어졌다.'],
-  ['나루가 오른손 새끼손가락에 실을 묶었다. 다른 끝은 맹주의 손가락에 묶어 줬다.',
-   '역에 닿으면 당겨요. 뒷문까지 안내할게요.',
-   '실 묶어 준 거 아직 있죠? 끝을 따라가면 뒷문이 나와요.',
+  ['물에 비친 나루가 새끼손가락에 실을 맸다. 반대쪽 끝이 수면 위로 떠올랐다.',
+   '그쪽 끝도 손가락에 묶고 역에서 당겨요. 뒷문까지 안내할게요.',
+   '손가락에 실 묶으셨죠? 끝을 따라가면 뒷문이 나와요.',
    '나루가 손바닥에 붙인 실이 철길 옆 창고에서 멈췄다. 그 뒤에 문이 있었다.']
 ];
 DS.watchPicture = function (id,t) {
@@ -107,6 +107,19 @@ DS.watchLines = function (sv,id,k,lines) {
   if (side==null || !Array.isArray(lines)) return lines;
   var a=words[side], b=lines.slice(), j=b.length-4;
   function say(l,t) { var o=Object.create(Object.getPrototypeOf(l)); Object.keys(l).forEach(function (p) { o[p]=l[p]; }); o.t=t; return o; }
+  // 원촌교에서 그린 길로 이번에는 나루가 오빠를 마중 나간다. 두 번째 줄만 바꾼다.
+  if (id===32 && k==='outro') {
+    var cue=DS.naruSignal(sv),start=cue==='l'?'불빛이 두 번 깜빡이자 ':cue==='r'?'긴 휘파람을 따라 ':'동생이 부르는 소리에 ';
+    var ends=['오빠가 왔다. 나루는 왼손에 그린 집에 오빠 얼굴을 그려 넣었다.',
+      '오빠가 달려왔다. 나루가 손을 펴자 두 손가락이 아홉 시부터 세 시까지 걸어왔다.',
+      '오빠가 왔다. 나루가 실 한쪽을 오빠 새끼손가락에 매고 다른 쪽을 제 손에 맸다.'];
+    return lines.map(function(l){
+      if (!l || l.parcel!=='porchHome') return l;
+      var o=say(l,start+ends[side]);
+      o.parcel='porch'+['Pane','Bridge','Thread'][side];
+      return o;
+    });
+  }
   if (id===20 && (k==='intro'||k==='outro')) {
     var plan=rescue[side], before=k==='intro';
     return lines.map(function(l){

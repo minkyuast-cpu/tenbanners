@@ -159,7 +159,7 @@ module.exports = async (page, shot) => {
     if (n === '찡규민') {
       const find = (t) => got.some(r => r[2] === t || r[1] === t);
       const want = ['열쇠에 달린 나무패에 「전민동 회관」이라고 쓰여 있었다. 그 아래에 [찡규민]의 이름이 보였다.', '문 앞에서 [찡규민]이 무릎을 꿇고 아이를 감싸고 있었다. 검은 사슬이 두 팔을 조였다.', '교대 왔다, [찡규민]. 이천 년이나 늦어서 미안하다.', '야, [찡규민]. 대답 한번 해 봐. 어디 아픈 거 아니지?', '식당 앞에서 [찡규민]이 솥을 들고 나가려다가 아이와 눈이 마주쳤다.',
-        '두 사람이 현관을 나서는데 [' + n + ']이 불렀다. 한 손에는 부엌 등잔이 들려 있었다.', '문 안에 남은 첫 맹주 [' + n + ']의 집이 전민동 회관이다. 두 열쇠로 물 안팎의 문을 열어야 아이들이 건너온다.', '최초의 용사 [' + n + ']', '[' + n + ']의 메아리', '묶인 [' + n + ']', '맹주 명부의 첫 줄. [' + n + ']보다 앞이다.', '[' + n + ']의 깃발', '어스름에 묶인 [' + n + ']',
+        '두 사람이 현관을 나서는데 [' + n + ']이 불렀다. 한 손에는 부엌 등잔이 들려 있었다.', '문 안에 남은 옛 맹주 [' + n + ']의 집이 전민동 회관이다. 두 열쇠로 물 안팎의 문을 열어야 아이들이 건너온다.', '최초의 용사 [' + n + ']', '[' + n + ']의 메아리', '묶인 [' + n + ']', '맹주 명부의 첫 줄. [' + n + ']보다 앞이다.', '[' + n + ']의 깃발', '어스름에 묶인 [' + n + ']',
         '사슬이 풀린다. [' + n + ']이 나팔을 두 손으로 쥔다', '한빛탑 아래가 어스름의 문일세. [' + n + ']이 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.'];
       const miss = want.filter(t => !find(t));
       A(miss.length === 0, 'known lines read as expected, for example 「' + want[0] + '」' + (miss.length ? ' (missing: ' + miss.join(' / ') + ')' : ''));
@@ -200,12 +200,13 @@ module.exports = async (page, shot) => {
   st = await read('outro', false, (l) => l.who === '최초의 용사 [찡규민]', 'story_speaker');      // 무대 없이 연다: 글이 한 자씩 찍힌다
   const him = st.seen.filter(l => l.who === '최초의 용사 [찡규민]');
   A(him.length >= 1 && him.every(l => l.pic > 40) && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0) && st.mid.length >= 20 && !st.mid.some(t => t.indexOf(K) >= 0), 'episode 32 outro: he speaks as 「' + (him[0] && him[0].who) + '」 with his portrait (' + him.length + ' lines), 「' + (him[0] && him[0].t) + '」; ' + st.mid.length + ' samples taken while lines were being typed never show 김철수');
-  A(st.seen.some(l => l.t === '검은 사슬이 바닥에 떨어졌다. [찡규민]이 이번에는 자기 손으로 칼을 내려놓았다.'), 'the narration before it reads 「검은 사슬이 바닥에 떨어졌다. [찡규민]이 이번에는 자기 손으로 칼을 내려놓았다.」');
+  const lowerSword = '어스름의 왕이 문 안으로 밀려났다. 검은 사슬이 바닥에 떨어졌다. [' + NAMES[0] + ']이 제 손으로 칼을 내려놓았다.';
+  A(st.seen.some(l => l.t === lowerSword), 'the narration before it reads 「' + lowerSword + '」');
   console.log('     shots: ' + st.file);
   // 이름이 없는 판에서는 같은 장면이 예전 그대로다
   await ev(() => { delete DS.G.save.founder; });
   st = await read('outro', false, null, '');
-  A(st.seen.some(l => l.who === '최초의 용사 김철수' && l.pic > 40) && st.seen.some(l => l.t === '검은 사슬이 바닥에 떨어졌다. 김철수가 이번에는 자기 손으로 칼을 내려놓았다.') && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'without a founder the same scene still says 최초의 용사 김철수');
+  A(st.seen.some(l => l.who === '최초의 용사 김철수' && l.pic > 40) && st.seen.some(l => l.t === '어스름의 왕이 문 안으로 밀려났다. 검은 사슬이 바닥에 떨어졌다. 김철수가 제 손으로 칼을 내려놓았다.') && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'without a founder the same scene still says 최초의 용사 김철수');
   st = await read('intro', true, null, '');
   A(st.seen.filter(l => l.who === '문 안의 목소리').every(l => l.role === '회관 주인 김철수') && st.seen.some(l => l.who === '문 안의 목소리'), 'and the label is 「회관 주인 김철수」');
   await ev(() => { DS.G.save.founder = '찡규민'; });

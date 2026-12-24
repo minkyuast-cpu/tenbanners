@@ -1989,7 +1989,7 @@ DS.showRecord = function (cb, ending) {
   }
   var PI = DS.poleInfo ? DS.poleInfo(sv) : { name: '깃대', where: '깃대에 새긴 이름' };
   html += '<h5>' + esc(PI.where) + (fl.length ? ' ' + fmtN(fl.length) + '명' : '') + '</h5>' +
-    (fl.length ? '<p class="names' + (ending ? ' rise' : '') + '">' + fl.map(function (f, i) { return '<i style="color:' + wcol(f.g, f) + (ending ? ';--i:' + Math.min(i, 40) : '') + '">' + esc(f.n || (DS.MERCS[f.type] ? DS.MERCS[f.type].name : '')) + '</i>'; }).join('') + '</p>' : '<p class="dim">새길 이름이 없다. 한 사람도 잃지 않았다.</p>');
+    (fl.length ? '<p class="names' + (ending ? ' rise' : '') + '">' + fl.map(function (f, i) { return '<i style="color:' + wcol(f.g, f) + (ending ? ';--i:' + Math.min(i, 40) : '') + '">' + esc(f.n || (DS.MERCS[f.type] ? DS.MERCS[f.type].name : '')) + '</i>'; }).join('') + '</p>' : DS.tableLoss(sv) ? '<p class="dim">먼저 간 이들의 발자취는 가계도에 남았다.</p>' : '<p class="dim">새길 이름이 없다. 한 사람도 잃지 않았다.</p>');
   if (!ending && DS.poleOpen && !busy()) html += '<button class="btn wide recpole" data-recpole="1">' + esc(PI.name) + ' 보러 가기</button>';
   html += '<button class="btn gold wide stick" data-close>' + (ending ? '계속' : '닫기') + '</button></div>';
   var o = overlay(html, 'modal center');

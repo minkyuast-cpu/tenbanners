@@ -356,7 +356,7 @@ module.exports = async function (page, shot, L) {
     '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it by the window: ' + Cb.o30.filter(t => /마루|임금님/.test(t)).join(' / '));
   A(has(N.c16, /지나가는 사람을 지키랬지/) && has(Ca.c16, /지나가는 사람을 지키랬지/) && has(Cb.c16, /짐은 다 내렸다/) && !has(N.c16, /막내|당번/) && has(Ca.c16, /^막내 대공: /) && has(Cb.c16, /^이번 달 당번 대공: /),
     '3 · 24: 「문 앞의 불」 — who shows up and what they say changes (a: ' + Ca.c16.filter(t => /바르간|막내/.test(t)).join(' / ') + ' · b: ' + Cb.c16.filter(t => /바르간|당번/.test(t)).join(' / ') + ')');
-  A(has(N.i21, /바르간의 지도에/) && has(Ca.i21, /바르간의 지도에/) && has(Cb.i21, /바르간이 바지를 걷었다/) && !has(Cb.i21, /바르간의 지도에/) && !has(N.o29, /고갯마루 손님|장작|흥얼/) && has(Ca.o29, /고갯마루 손님/) && has(Cb.o29, /장작도, 솥도/) && has(Cb.o29, /흥얼거림/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),
+  A(has(N.i21, /바르간의 지도에/) && has(Ca.i21, /바르간의 지도에/) && has(Cb.i21, /바르간이 바지를 걷었다/) && !has(Cb.i21, /바르간의 지도에/) && !has(N.o29, /화살표|장작|마루가/) && has(Ca.o29, /돌려놓은 화살표/) && has(Ca.o29, /깃대에 「해준」/) && has(Cb.o29, /장작은 내가 지고/) && has(Cb.o29, /해준아, 밥 먹자아/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),
     '21 intro · 29 outro · ending follow the choices and stay as written when nothing is chosen yet');
   A(N.eg29.length + 3 === Ca.eg29.length && has(Cb.eg29, /지게/) && has(Ca.eg29, /덜 삐뚤다/), 'next-generation 29 intro adds the three choice lines of this generation (' + Ca.eg29.slice(-3).join(' / ') + ')');
   // ── ⑧ 2.6.0 판마다 가운데가 있다 ──

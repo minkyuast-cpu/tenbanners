@@ -221,6 +221,13 @@ var endingTouched = false;
 });
 
 // 엔딩을 바꿨으면, 용병 줄을 읽는 게터를 새 글 위에 다시 건다 ('{fallen}' 또는 옛 용병 줄이 있는 자리)
+// 맹주와 가주의 죽음은 가계도에 남는다. 용병 명단 하나로 전원이 무사하다고 하지 않는다.
+DS.tableLoss = function(s){
+  var people=s && s.lin && s.lin.P;
+  return !!(s && ((s.fallen && s.fallen.length) || (s.chars && s.chars[s.hero] && s.chars[s.hero].vac) ||
+    (people && Object.keys(people).some(function(k){var p=people[k];return p && p.d && (p.d.fr || p.d.why==='전사');})) ||
+    DS.storyDead(s,1).length));
+};
 if (endingTouched) {
   var L = DS.LORE, d = Object.getOwnPropertyDescriptor(L, 'ending'), base = d && ('value' in d ? d.value : d.get && d.get.call(L));
   if (Array.isArray(base)) {
@@ -229,6 +236,10 @@ if (endingTouched) {
     var get = function () {
       var sv = DS.G && DS.G.save, f = sv && sv.fallen, out = fix.slice(), F = DS.LORE.endingFallen || {};
       if (at >= 0) out[at] = !f || f.length >= 30 ? (F.base || FALLEN_OLD) : f.length ? (typeof F.some === 'function' ? F.some(f.length, f) : F.base) : (F.none || F.base);
+      if (sv && DS.seatEnding) {
+        if (at >= 0 && f && !f.length && DS.tableLoss(sv)) out[at]=DS.storyDead(sv,1).length ? F.base : '창가에 먼저 간 사람들의 깃발을 세웠다. 바람 한 점 없는데 옷자락처럼 살랑거렸다.';
+        out=DS.seatEnding(sv,out);
+      }
       return DS.storyFit ? DS.storyFit(out) : out;
     };
     if (d.configurable) Object.defineProperty(L, 'ending', { enumerable: true, configurable: true, get: get });
@@ -374,8 +385,8 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
     var get = d.get ? d.get : function () { return d.value; }, set = d.get ? null : function (v) { d.value = v; };
     Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { var lines = DS.storyFit(get.call(sc));
       if ((sc.id===10 || sc.id===11 || sc.id===19) && DS.lakeLines) return DS.lakeLines(DS.G && DS.G.save,sc.id,k,lines);
-      if ((sc.id===4 || sc.id===8 || sc.id===9 || sc.id===14 || sc.id===26 || sc.id===28) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
-      return (sc.id===17 || sc.id===18 || sc.id===20) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
+      if ((sc.id===4 || sc.id===8 || sc.id===9 || sc.id===14 || sc.id===26 || sc.id===28 || sc.id===30) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
+      return (sc.id===17 || sc.id===18 || sc.id===20 || sc.id===32) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
   });
 });
 // 다음 세대의 장: 30번의 두 얼굴은 대마다 다르게 말한다 (boss.herald · boss.duskking 의 say/last 에 genSay 배열을 주면 2대째부터 그것을 — 대수에 따라 돌아가며)

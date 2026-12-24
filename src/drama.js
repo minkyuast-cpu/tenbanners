@@ -294,7 +294,7 @@ function role(w,id,after) {
   if(w==='김철수' && id>=19)return '회관 주인';
   if(w==='꿈순이')return '원촌교를 지키는 꿈씨 가족';
   if(w==='꿈돌이')return '한빛탑의 군주';
-  if(w==='문 안의 목소리' && id>1)return id>=24?'회관 주인 김철수':'첫 맹주 김철수';
+  if(w==='문 안의 목소리' && id>1)return id>=24?'회관 주인 김철수':'옛 맹주 김철수';
   if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';
   return '';
 }

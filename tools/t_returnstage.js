@@ -74,7 +74,7 @@ module.exports=async function(page,shot,L){
       const g=DS.G,sv=DS.Save.read(JSON.stringify(g.save));
       return {ink:sv.naruInk,now:g.sim.watch.now,strip:!!document.querySelector('#watchFace'),line:DS.scn(18).intro[1].t};
     });
-    A(a.now===3&&!a.strip&&a.ink?.i===i&&a.line.includes(['불 켜진 집','바늘 대신','실 묶어 준'][i]),'마지막 습격 뒤 저장에서 약속을 읽는다 '+a.line);
+    A(a.now===3&&!a.strip&&a.ink?.i===i&&a.line.includes(['불 켜진 집','바늘 대신','손가락에 실 묶으셨죠'][i]),'마지막 습격 뒤 저장에서 약속을 읽는다 '+a.line);
     console.log('약속',i,JSON.stringify(sent),a.line);
     await palm(17,i);await L.skipStory(page,25);
     A(await L.settle(page,30000),'결과 창에서 돌아온다');

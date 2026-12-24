@@ -119,6 +119,15 @@ function landing(s,id,k,ls){
       saved.parcel=tow?'towBoat':'cutBoat';return saved;
     });
   }
+  if(id===30 && k==='outro'){
+    return ls.map(function(line){
+      if(!line || line.parcel!=='seatHold')return line;
+      var text=tow?'옥분 씨, 그때 내 배 끌어 준 줄이에요! 내가 이쪽 끝 잡았어요. 창틀 짚고 일어나요!':
+        '옥분 씨, 배에서 끊어 낸 그물 밟아요! 내가 밑에 펼쳤어요. 그래요, 거기서 창틀 잡고!';
+      var v=DS.say('volko',text);
+      v.parcel=tow?'seatTow':'seatNet';return v;
+    });
+  }
   if(id===26 && k==='outro'){
     return ls.map(function(line){
       if(!line || line.parcel!=='replyBoat')return line;
@@ -141,7 +150,7 @@ DS.firstCrossing=function(s){
   return valid(x) && x.k===DS.cycKey(s) && DS.egGen(s)===1 ? x.way : '';
 };
 DS.gapLines=function(s,id,k,ls){
-  if(id===8 || id===9 || id===26)return landing(s,id,k,ls);
+  if(id===8 || id===9 || id===26 || id===30)return landing(s,id,k,ls);
   var way=DS.firstCrossing(s);
   if(!way || !Array.isArray(ls))return ls;
   var arch=way==='arch', a=ls.slice();
