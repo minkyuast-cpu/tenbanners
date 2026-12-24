@@ -10827,10 +10827,25 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
   #app .phone-tools button {font-size:13px;gap:5px}
   #app .phone-tools small {margin:0;padding-left:6px}
 }
+/* 첫 화면의 금빛 문장은 제목과 같은 격자의 첫 줄이다. 전체화면이나 주소창 높이가 바뀌어도 줄 사이가 겹치지 않는다. */
+html body #app #s-title .title-top {
+  padding-top:max(20px,env(safe-area-inset-top));
+  padding-top:max(clamp(20px,18dvh - 102px,72px),env(safe-area-inset-top));
+  gap:clamp(6px,6dvh - 37px,14px);
+}
+@media (max-height:610px) {
+  html body #app #s-title .title-top {padding-top:max(26px,env(safe-area-inset-top));gap:5px}
+}
+@supports (font-size:1cqw) {
+  #s-title .title-top {container-type:inline-size}
+  /* 가로 모드에선 왼쪽 칸 안에서 가운데를 잡는다. 첫 글자 앞에도 끝 글자의 자간만큼 둔다. */
+  html.lookB body #app#app #s-title .logo.lg5 .lg-ko {font-size:min(72px,19cqw);padding-left:.14em}
+  html.lookB #s-title .logo.lg5 .lg-ko::before,html.lookB #s-title .logo.lg5 .lg-ko::after {left:.14em}
+  #s-title .logo-sub::before,#s-title .logo-sub::after {width:clamp(0px,50cqw - 86px,40px)}
+}
 /* 이어하기가 있는 짧은 창에서도 주소창 아래로 실행 단추가 밀리지 않게 한다. */
 @media (orientation:portrait) and (max-height:735px) {
   #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 501px,56px)}
-  html body #app #s-title:has(.phone-tools) .title-top {padding-top:max(16px,env(safe-area-inset-top));gap:6px}
   html body #app#app #s-title .title-bottom:has(.phone-tools),
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) {gap:3px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) #btnNew {min-height:44px;padding-block:6px}
@@ -12049,10 +12064,15 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.50.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.50.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.50.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.50.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.50.1', date: '2026-12-24', tag: '첫 화면', title: '제목 위의 금빛 날개',
+    lead: '첫 화면에서 금빛 날개가 제목을 가리던 문제를 고쳤어요.',
+    items: [
+      ['고침', '휴대폰에서 전체화면을 켜거나 화면을 돌려도 제목이 제 칸 가운데에 오도록 맞췄어요.'],
+    ] },
   { ver: '5.50.0', date: '2026-12-24', tag: '전투', title: '저 녀석부터',
     lead: '앞에 셋, 뒤에 마법사 하나. 삼합기를 어디에 쓸까요?',
     items: [
@@ -90135,7 +90155,7 @@ return function (id) {
     '#s-title.tsc .tsc-bg:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:100vh;height:100dvh;pointer-events:none;mix-blend-mode:screen;background:' +
       skyImage + ' center top/100% 54% no-repeat,radial-gradient(ellipse 63% 24% at 25% 42%,#1e659477,transparent),radial-gradient(ellipse 54% 28% at 84% 37%,#613aba65,transparent),linear-gradient(#11173377,transparent 56%,#05071544)}' +
     '#s-title.tsc .tsc-bg:after{z-index:2}' +
-    '#s-title .title-top:before{content:"";position:absolute;bottom:calc(100% - 9vh);left:50%;width:84px;height:24px;transform:translateX(-50%);background:' + crest + ' center/contain no-repeat;filter:drop-shadow(0 0 8px #ffc65d55);pointer-events:none}' +
+    '#s-title .title-top:before{content:"";width:84px;height:24px;height:clamp(0px,50dvh - 305px,24px);background:' + crest + ' center/contain no-repeat;filter:drop-shadow(0 0 8px #ffc65d55);pointer-events:none}' +
     '#s-title .logo-sub:before,#s-title .logo-sub:after{height:7px;background:linear-gradient(90deg,transparent,#edc373);clip-path:polygon(0 42%,82% 42%,91% 0,100% 50%,91% 100%,82% 58%,0 58%)}' +
     '#s-title.tsc .logo-sub{color:#ffdfa0}#s-title.tsc .logo-gloss{color:#e4e7ff;letter-spacing:.09em}' +
     'html body #app#app #s-title #btnNew.gold{color:#2c180d;text-shadow:0 1px #fff6;letter-spacing:.14em;border:1px solid #ffedbc;border-radius:7px;background:var(--x-weave,none),linear-gradient(180deg,#fff0bc,#ecc078 60%,#d79d50);box-shadow:inset 0 0 0 2px #926237,inset 0 0 0 3px #ffebae,0 3px 0 #68402b,0 0 24px #ffc25e26}' +
