@@ -265,7 +265,9 @@ VP.skSkill = function (e, v, u) {
   X.stat.runs[e.sk] = (X.stat.runs[e.sk] || 0) + 1;
   try {
     if (F.cast) F.cast(c);
+    if (S.wa) X.awakeStart(c);
     if (!e.qid && F.beat) { var ids = []; c.who(S.side === 'ally' || S.tg === 'ally', function (x, y, k, w) { ids.push(w.id); }, 12); c.ids = ids; F.beat(c, 0, true); }
+    if (S.wa && !e.qid) X.awakeEnd(c);
   } catch (x) { skErr(x, e.sk); }
   return true;
 };
@@ -290,11 +292,20 @@ VP.skEv = function (e, v, u) {
     case 'beat':
       if (e.i === 0) delete this.tele['q' + e.qid];
       c = this.skSeq[e.qid]; F = DS.SKFX[e.sk]; S = DS.SKILLS[e.sk];
-      if (c && F) { c.t0 = this.gclk || 0; c.i = e.i; c.ids = e.ids; c.cn = 0; if (c.v) { c.ux = c.v.x; c.uy = c.v.y; } c.setTiles(e.tiles); if (F.beat) { try { F.beat(c, e.i, e.last); } catch (x) { skErr(x, e.sk); } } }
+      if (c && F) {
+        c.t0 = this.gclk || 0; c.i = e.i; c.ids = e.ids; c.cn = 0;
+        if (c.v) { c.ux = c.v.x; c.uy = c.v.y; }
+        c.setTiles(e.tiles);
+        try {
+          if (F.beat) F.beat(c, e.i, e.last);
+          if (e.last && S.wa) X.awakeEnd(c);
+        } catch (x) { skErr(x, e.sk); }
+      }
       else if (S && (e.i > 0 || S.fall)) { this.fx(S.fx, e.tiles, e.from); if (S.grand) this.grandFx(e.tiles, e.from, S); }      // 제 연출이 없는 여러 박자 기술: 박자마다 공용 연출
       break;
     case 'seqEnd':
       delete this.tele['q' + e.qid]; c = this.skSeq[e.qid]; F = DS.SKFX[e.sk];
+      if (c && e.cancel && c.S.wa) X.awakeEnd(c,true);
       if (c && e.cancel && F && F.cancel) { try { F.cancel(c); } catch (x) { skErr(x, e.sk); } }
       delete this.skSeq[e.qid];
       break;

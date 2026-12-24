@@ -162,11 +162,12 @@ DS.skillPair = function (id, other) {
     grid.innerHTML=[a,b].map(function(w,i){
       var up=same ? !!i : aw, sid=DS.wiUlt(w.id,up), s=DS.SKILLS[sid], title=same ? (up?'각성':'기본') : w.n;
       var tags=DS.wiSkillTags(w,up).join(' · ');
-      notes+='<p><b>'+esc(title)+'</b> '+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
+      notes+='<p><b>'+esc(title)+'</b> '+(up ? '<em class="aw-action">'+esc(DS.awakeMotion(s))+'</em> ' : '')+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
       return '<section data-move="'+esc(sid)+'"><div><b>'+esc(title)+'</b><strong>'+esc(s.name)+'</strong></div>'+
         '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
     }).join('');
-    root.querySelector('.sg-detail').innerHTML=notes;
+    var detail=root.querySelector('.sg-detail');
+    detail.innerHTML=notes; detail.scrollTop=0;
     root.scrollTop=0;
     actors=[a,b].map(function(w,i) {
       var cell=grid.children[i], sample=DS.skillSample(w.cls,w,cell.dataset.move,true), v=new DS.View(cell.querySelector('canvas'));
@@ -174,7 +175,7 @@ DS.skillPair = function (id, other) {
       v.trans=null; v.focus=null;
       // 이름은 각 화면 위에 있으므로 겹치는 말풍선은 생략하고 소리는 한 쪽만 낸다.
       var label=v.float;
-      v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,opt) : {};};
+      v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,Object.assign({},opt,{s:1,pk:1.15,big:false})) : {};};
       if(i) v.sfx=function(){};
       return {view:v,sample:sample,fired:false};
     });

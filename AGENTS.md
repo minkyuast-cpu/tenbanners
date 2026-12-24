@@ -112,6 +112,7 @@
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
+| 두 칼을 거둔 뒤 | 5.52.0. `src/awaken.js`의 위인 각성 필살기는 `skfx.js`의 시전과 마지막 박자에 그림 한 조각만 쓴다. 전법이 발동했다면 `view.js`의 ride 사건에 담긴 칸을 따라간다. 피해와 비용은 엔진에 맡긴다. 도감에 표시할 동작은 `DS.awakeMotion`이 정한다. `t_awaken`, `t_awakenplay`로 기본과 각성, 중단과 작은 화면을 확인한다. |
 | 저 녀석부터 | 5.50.0. `src/triofocus.js`의 본편 삼합기 조준은 적을 따라가는 71가지와 지점을 고르는 6가지에만 쓴다. 앞 세 기술과 떨어지는 시각은 그대로다. `tools/h_triofocus.js`, `tools/t_triofocus.js`에서 확인한다. |
 | 줄 끝에서 만나요 | 5.49.0. 웹판 시작과 설정의 홈 화면·전체화면은 `src/phone.js`와 `web_assets/launch-sw.js`에서 처리한다. 게임과 저장을 서비스 워커에 보관하지 않는다. 성심기사단의 봉투는 `src/story2.js`에서 3화 선택을 읽고 `src/daejeon.js`에서 그린다. `tools/t_phone.js`는 웹판에서, `tools/t_bakery.js`는 양쪽에서 확인한다. |
 | 전민동 꽃수레 | 5.48.0. `src/neighborhood.js`의 상가와 근린공원 그림은 두 지도와 칼 뽑기에서 같이 쓴다. 가게를 먼저 들른 순서는 한 번의 나들이 동안에만 기억한다. `tools/t_neighborhood.js`, `tools/t_blades.js`. |
@@ -150,7 +151,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 193개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 195개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.
