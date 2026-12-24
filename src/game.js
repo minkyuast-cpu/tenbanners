@@ -1053,6 +1053,7 @@ function onWin() {
   setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
   setTimeout(function () {
     var lines = out.first && !s.pit ? s.outro : null;
+    if (lines && s.id === 30 && !s.gen) lines = DS.finRoll(G.sim, lines);
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
     // 대의 걸음 수로 잇는 이야기는 같은 판을 다시 깨도 두 번 열리지 않는다.
     var chapter = !G.quiet && out.eg && out.eg.fresh && DS.springChapter(sv, out.eg.n);

@@ -125,6 +125,84 @@ function parcelArt(k) {
     var signs=k==='arrows'?post(277,365,.85,1)+post(622,365,.85,-1)+post(213,453,1.12,1)+post(686,453,1.12,-1):'';
     return crowd+signs+put(442,341,1.1,sign())+family(492,523,1.5,true)+l('M485 466L460 474L442 453',ink,13);
   }
+  var board=r(0,455,900,345,table)+times(9,function(i){return r(0,458+39*i,900,3,'#ba695455');});
+  // 같은 은박의 앞, 뒷면, 사라진 도장. 휴대폰에서도 가운데 380칸 안에 단서를 남긴다.
+  if(k==='ticket'||k==='reverse'||k==='torn'){
+    var back=k!=='ticket', torn=k==='torn', metal=back?'#ffdfb8':'#d6edf5', print=back?'#702739':'#21445b';
+    var card=p('M-177-99H177V-16a16 16 0 0 0 0 32V99H-177V16a16 16 0 0 0 0-32Z',metal)+
+      p('M-155-98H-64L-122 98H-165ZM-42-98H-32L-90 98H-100Z','#ffffff4a')+
+      l('M-151-86H151V86H-151Z',print,2)+
+      times(15,function(i){return r(90,i*13-94,2,6,print);})+
+      put(122,2,1,group('transform="rotate(90)"',label(10,'제 28 호',print,28)))+
+      put(-30,0,1,label(-42,back?'성심기사단':'가족 찾기',print,26)+r(-99,-29,198,2,print)+
+        (back ? label(3,'해 준',print,30) : label(55,'28',print,96)));
+    if(back&&!torn)card+=group('transform="translate(-28 46) rotate(-6)"',
+      r(-112,-26,224,52,'#ffe7c8')+l('M-112-26H112V26H-112Z',red,5)+label(14,'대피 완료','#a01e27',40));
+    if(torn)card+=p('M-18-100L-62-28L-13-16L-68 100H-32L2-25L-37-36L2-100Z',ink)+
+      times(20,function(i){var y=-100+i*10;return dot(-40+18*Math.cos(i*6.7),y,i%4+2,'#ffefb2');});
+    return r(0,0,900,800,'#100f2e80')+put(450,410,1,
+      dot(0,0,214,'#8deaff12')+dot(0,0,186,'#ffdf9b12')+
+      times(49,function(i){return dot((175+i%64)*Math.cos(i*3.8),158*Math.sin(i*3.8),i%3+1,'#ffedbd');})+
+      group('transform="rotate('+(back?5:-6)+')"',r(-172,-91,350,203,'#080d22a0')+card));
+  }
+  if(k==='rub'||k==='panes'||k==='frost'||k==='windows'){
+    var one=k==='rub', frost='#84dafa', light='#ffe19c';
+    var glass=times(12,function(i){
+      var on=k==='frost'?i===1:k==='windows'?i>=10:i===10||(!one&&i===11);
+      return put((i%4-1.5)*96,Math.floor(i/4)*102-44,1,
+        p('M-43 0V-47Q0-134 43-47V0Z',on?light:'#1f3653')+
+        p('M-37-6V-47Q0-119 37-47V-6Z',on?'#ab5d43':'#437495')+
+        l('M-32-9L1-77M-16-9L13-69',on?'#ffe49e33':'#c5eeff40',6)+
+        (on?label(-27,k==='frost'||k==='windows'?'?':'28','#fff8d4',36):r(-32,-8,64,2,frost)));
+    });
+    if(k==='rub')glass+=put(-55,-32,1,group('transform="rotate(-6)"',
+      p('M-143-71L100-94L132 53L-123 74Z','#1e3355')+
+      l('M-133-68L90-83M-121 63L115 48',frost,4)+label(4,'살려 줘','#fff5cd',47)));
+    return r(0,0,900,800,'#080d2bc9')+put(450,391,1,glass+
+      r(-242,163,484,12,ink)+times(34,function(i){return r(i*13-212,176+i*17%49,7+i%17,3,i%4?frost:gold);}));
+  }
+  // 대답을 찾은 순간. 손바닥이 겹치거나, 불빛이 하나만 남는다.
+  if(k==='palm'||k==='lastLight'){
+    var last=k==='lastLight', windows=times(12,function(i){
+      var on=last&&i===11, pane=on?'#ffd68a':'#213553';
+      return put((i%4-1.5)*96,Math.floor(i/4)*102-44,1,
+        p('M-43 0V-47Q0-134 43-47V0Z',on?'#ffeca0':'#395073')+
+        p('M-37-6V-47Q0-119 37-47V-6Z',pane)+
+        (on?put(0,-27,.55,family(0,0,1,true)):r(-30,-11,60,2,'#445678')));
+    });
+    function hand(size,c){
+      return put(0,0,size,p('M-42 94L-48 44Q-104-22-89-28Q-81-36-46 0L-60-85Q-56-103-42-88L-26-21L-33-114Q-26-132-13-116L-4-28L-4-126Q4-143 15-126L18-28L29-103Q41-118 47-96L42-10L46 38L31 82V136H-36Z',c));
+    }
+    return r(0,0,900,800,'#0e1937db')+put(450,396,1,windows+(last?
+      dot(144,112,72,'#ffdc8d24')+put(144,204,1,label(0,'28',paper,33)):
+      dot(0,18,185,'#326486ba')+hand(1.23,'#85d7e299')+hand(.8,'#ffe2ad'))+
+      times(52,function(i){return r((i*43%410)-217,215+i*11%60,i%13+6,3,i%4?paper:gold);}));
+  }
+  if(k==='steps'||k==='mail'){
+    var plank=put(0,27,1,r(-137,12,25,96,table)+r(112,12,25,96,table)+
+      r(-169,-89,338,120,table)+r(-165,-85,330,102,'#d78f52')+
+      times(11,function(i){return r(i%2?-162:86+i*4,i*9-80,35+25*Math.cos(i),2,'#964433a8');})+
+      label(-14,'살았어',ink,60)+dot(-148,-32,6,ink)+dot(148,-32,6,ink));
+    var letters=times(12,function(i){
+      return put((i%4-1.5)*83,Math.floor(i/4)*89,1,r(-39,-42,78,83,i%2?paper:'#fff3cc')+l('M-37-39L0-8L37-39','#9f643644',2));
+    })+l('M-84-29Q-63-72-44-29M44-29Q63-72 84-29M-92 9Q0 154 92 9',red,12);
+    return board+put(450,429,1,k==='steps'?plank:letters);
+  }
+  if(k==='herb'){
+    var sprig=l('M-47 86Q14 51 29-54','#f0e1ad',6)+
+      p('M5 21Q-108 36-100-66Q-14-83 5 21M17-10Q-25-107 74-140Q94-46 17-10M-8 47Q18-33 119-11Q92 71-8 47','#77cca5')+
+      l('M-82-52L2 19M54-107L19-10M93 0L-3 44','#ddf3c4',5);
+    return r(0,0,900,800,'#20192f88')+put(450,424,1,dot(0,-8,184,'#082133a1')+dot(0,-8,159,'#3a737f80')+
+      p('M-150 0L2 87L150 0L120 98L0 153L-114 93Z','#e8c48b')+sprig+
+      p('M-150 0L-6 104L150 0L104 110H-112Z','#ffe6b3')+l('M-130 41L123 92M130 41L-123 92',red,6));
+  }
+  if(k==='freed'){
+    return r(0,465,900,335,'#214a6d')+
+      times(67,function(i){return r((i*73)%900,475+i*37%230,6+i*7%58,i%4+1,i%3?'#518da5':'#f1bc82');})+
+      put(450,462,1,oval(0,54,142,10,'#d1fbff77')+
+        p('M-80 9L7-124L85 10Z','#effaff')+p('M7-124L85 10H19Z','#94bacf')+
+        p('M-146-48L0-2L146-48L83 45H-86Z','#ffe0a0')+p('M0-2L146-48L83 45H-10Z','#ef9764')+label(32,'28',ink,33));
+  }
   if(k==='ride')return r(0,541,900,259,ink)+family(489,494,1.8,false)+family(367,494,1.63,false)+family(427,507,1.2,true)+
     l('M485 420Q464 397 426 406M374 432L414 451',ink,12)+
     put(575,517,.91,l('M-47 0H10L-26-54H-50M10 0L48-48H-19L-47 0M60 0L43-72H67',ink,6)+
@@ -137,7 +215,6 @@ function parcelArt(k) {
     return put(450,446,.87,s+dot(0,-86,18,paper)+p('M0-127L8-95L41-86L8-76L0-45L-8-76L-41-86L-8-95Z','#fff3c6')+
       family(0,68,1.55,false)+l('M-20 17L-63-35L-75-72M20 17L63-35L75-72',ink,16)+p('M-12-9L-69 116L51 98L9-12Z','#23234a')+l('M-28-17L0 16L27-17',gold,4));
   }
-  var board=r(0,455,900,345,table)+times(9,function(i){return r(0,458+39*i,900,3,'#ba695455');});
   if(k==='parcel'){
     var bag=times(5,function(i){return group('transform="translate('+(-52+i*14)+' 0) rotate('+(-16+i*7)+')"',
       r(-110,-111,220,220,'#895335')+r(-106,-108,212,211,i===4?paper:'#df9959')+r(-106,-104,212,17,'#eeaf67'));});
@@ -147,10 +224,36 @@ function parcelArt(k) {
   return board+put(450,454,1.12,cake(k));
 }
 
+// 한빛탑이 북쪽 문을 누른 단면. 열 가문의 고리와 전망대에서 내린 빛.
+function seal(){
+  var brass='#ffd295',rim='#ffeaba';
+  return r(0,0,900,800,'#131631')+
+    dot(450,387,270,'#242147')+dot(450,387,231,'#3e2c57')+
+    p('M0 513L321 475L398 539H492L589 473L900 510V800H0Z','#130f2f')+
+    times(124,function(i){return dot(i*73%895,i*117%519,1+i%3,i%3?'#ffeac5':'#b9edff');})+
+    times(76,function(i){return r(i*97%900,590+i*13%142,i%31+7,2,i%4?'#74cceb66':'#fbb190aa');})+
+    times(35,function(i){
+      var x=202+(i*37)%496;
+      return r(x,18+i*83%361,2+i%4,181+i*19%122,i%4?'#89ecff19':'#fca88140');
+    })+
+    group('transform="translate(450 536)"',
+      dot(0,-162,202,'#ffeea00f')+dot(0,-146,158,'#ffc5a91a')+
+      l('M-191-204a191 191 0 1 0 382 0a191 191 0 1 0-382 0',brass,2)+
+      r(-16,-490,32,495,'#b3f6ff44')+r(-3,-526,6,532,'#e0feff')+
+      p('M-39 0V-76Q0-142 39-76V0Z','#6ce6fe')+
+      p('M-31 0V-73Q0-129 31-73V0Z','#29193d')+
+      group('transform="scale(1.5)"',tower())+
+      times(10,function(i){
+        return group('data-ring="'+i+'" transform="rotate('+(18+36*i)+' 0 -204)"',r(-2,-394,4,57,brass)+
+          dot(0,-395,16,brass)+dot(0,-395,12,'#3b293f')+dot(0,-395,6,rim));
+      })+
+      r(-3,-117,6,128,'#fff4ce')+r(-130,7,260,6,'#ffce84')+
+      times(7,function(i){return r(-132-i*7,14+i*9,264+i*14,7,'#1a1a3c');}));
+}
 DS.parcelArt=function(k){
-  var scene=k==='ride'?'dawn':k==='tower'?'below':'river';
-  var body=DS.daejeonArt(scene);
-  return body.slice(0,-6)+group('data-bakery="'+k+'"',parcelArt(k))+'</svg>';
+  var scene=k==='ride'||k==='freed'||k==='steps'||k==='mail'?'dawn':k==='tower'?'below':'river';
+  var base=k==='lock'?'<svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">':DS.daejeonArt(scene).slice(0,-6);
+  return base+group('data-bakery="'+k+'"',k==='lock'?seal():parcelArt(k))+'</svg>';
 };
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',

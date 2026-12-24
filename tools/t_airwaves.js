@@ -40,11 +40,11 @@ module.exports = async function (page, shot, L) {
       const frame=await ev(()=>{
         const b=document.querySelector('#finband:not(.out)'), r=b.querySelector('.fbbar').getBoundingClientRect();
         const q=Array.from(b.querySelectorAll('.fbq'));
-        return {scene:b.dataset.scene,lines:q.map(x=>x.textContent),ok:!!b.querySelector('.airSky svg')&&
+        return {lights:Number(b.querySelector('[data-hanbit]')?.dataset.hanbit),scene:b.dataset.scene,lines:q.map(x=>x.textContent),ok:!!b.querySelector('.airSky svg')&&
           r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
       });
       console.log(route,n,frame.scene,frame.lines.join(' / '));
-      A.equal(frame.scene,lines[route][n-1]);A.equal(frame.lines.length,2);A.ok(frame.ok);
+      A.equal(frame.lights,n);A.equal(frame.scene,lines[route][n-1]);A.equal(frame.lines.length,2);A.ok(frame.ok);
       if(n===5) await ev(()=>{const s=DS.G.sim,k=s.fin.king(s);k._invT=s.t+30;});
       await shot(route+n+'_'+frame.scene);
       // 캡처 중 2.7초가 지나면 띠가 스스로 닫힌다. A는 남은 띠를 눌러 넘기고 B는 손대지 않는다.
@@ -125,6 +125,20 @@ module.exports = async function (page, shot, L) {
       await ev(()=>{const g=DS.G,s=g.sim,k=s.fin.king(s);g.quiet=true;k._invT=0;s.hurt(k,k.hp+10,null,{});});
       await until(()=>DS.G.sim.result==='win' && document.querySelector('#vban')?.textContent.includes('둘이서 불 끄자'));
       await wait(450);await shot('dawn');
+      // 전투의 실제 첫 승리 뒤 점호. 다시 보기용 원문에는 이번 부대의 이름이 없어야 한다.
+      await until(()=>document.querySelector('.ov.drama:not(.ghost) .line'));
+      const reply=await ev(({target,donor})=>{
+        const g=DS.G,s=g.sim,o=document.querySelector('.ov.drama:not(.ghost)');o.born=0;
+        const fallback=DS.scn(30).outro.find(l=>l.rollCall)?.t;
+        for(let i=0;i<11&&o.isConnected;i++){
+          const w=o.querySelector('.who').textContent,t=o.querySelector('.line').textContent;
+          if(w===s.byId[target].name && t.includes(s.byId[donor].name)) return {w,t,fallback,art:o.querySelector('[data-bakery]')?.dataset.bakery};
+          o.click();
+        }
+        return {fallback,fail:o.querySelector('.line')?.textContent,first:g.save.cleared[30]};
+      },start);
+      console.log('점호',reply);A.equal(reply.art,'herb');A.ok(reply.w&&reply.t);A.match(reply.fallback,/개 한 마리/);
+      await wait(530);await shot('reply');
     }
   }
   console.log('PASS 다섯 막 · 약초 한 번과 보류 · 선택 기록 보존');

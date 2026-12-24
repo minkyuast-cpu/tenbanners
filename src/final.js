@@ -389,6 +389,9 @@ function finOff() {
   if (G.view) { G.view.fin = null; G.view.finS = null; }
 }
 DS.finOff = finOff;
+DS.finRoll = function(sim,lines) {
+  return S && S.sim===sim ? DS.airRoll(G.save,sim,S.rollPair,lines,DS.battleLoss(G)) : lines;
+};
 // 사건 (game.js onEvents 가 먼저 건넨다). 돌려주는 것: 다 받았으면 true (game.js 는 그 사건을 건너뛴다)
 DS.finEv = function (e) {
   var sim = G.sim; if (!S || !sim || S.sim !== sim) return false;
@@ -410,6 +413,7 @@ DS.finEv = function (e) {
     case 'finCount': count(e); return true;
     case 'finWard': if (S.timer) S.timer._airWard = true; u = sim.byId[e.id]; if (u && V && V.bark) V.bark(u.id, TX().ward || '', 2.4); A('holy'); if (V) { V.flashA = Math.max(V.flashA || 0, calm() ? 0.04 : 0.08); V.flashC = '#fff0c0'; } return true;
     case 'finBlast':
+      if (S.saved) S.rollPair = S.saved;
       if (V) { V.flashA = Math.max(V.flashA || 0, calm() ? 0.06 : 0.12); V.flashC = '#3a1050'; if (!calm()) { V.shake = Math.max(V.shake || 0, 0.6); if (V.hitStop) V.hitStop(0.09); } }
       A('boom'); setTimeout(function () { A('dark'); }, 120); countOff();
       setTimeout(function () { if (!S || S.sim !== sim || sim.result || S.cnt) return;
