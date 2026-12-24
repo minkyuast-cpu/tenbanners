@@ -1,4 +1,5 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14110d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14110d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="따끄쎄이버"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>따끄쎄이버</title>
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
@@ -10796,6 +10797,48 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
  html body #app#app#app .ov[data-street] .street-board + h3 { font-size:15px }
  .street-board i { font-size:12px; width:15px; line-height:19px }
 }
+
+/* 웹판에서만 보이는 홈 화면 설치와 전체화면 */
+#app .phone-tools {display:flex;align-items:stretch;gap:8px;min-width:0;width:100%}
+#app .phone-tools:empty {display:none}
+#app .phone-tools button {display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:7px;min-height:45px;padding:5px 6px;background:linear-gradient(180deg,#222b40ee,#141b2cee);border:1px solid #596580;box-shadow:inset 0 1px #ffffff18,0 2px 4px #0004;border-radius:10px;color:#f4f6ff;font-size:14px;font-weight:700;line-height:1.3;word-break:keep-all;letter-spacing:0}
+#app .phone-tools button:active {background:#334361}
+#app .phone-tools button:focus-visible {outline:2px solid #ffd788;outline-offset:1px}
+#app .phone-tools svg {flex:none;color:#ffdb95}
+#app .phone-tools small {font-size:12px;color:#c0d5e9;border-left:1px solid #75819b;padding-left:9px;margin-left:3px}
+#app .phone-tools button:disabled {opacity:.7}
+#app .phone-help .sh .gold {display:none}
+#app .phone-help .sheet {max-width:440px}
+.ph-steps {font-size:15px;line-height:1.55;word-break:keep-all;color:#e9efff}
+.ph-steps .ph-icon {display:flex;align-items:center;gap:13px;padding:13px;border-radius:12px;border:1px solid #58688c;background:linear-gradient(125deg,#28354b,#182336)}
+.ph-icon img {border-radius:11px}
+.ph-icon b {display:block;font-size:17px;color:#ffe0a2}
+.ph-steps .ph-icon span {display:block;font-size:14px}
+.ph-steps ol {padding:0;list-style:none;counter-reset:step;margin:12px 0}
+.ph-steps li {position:relative;padding:8px 0 8px 36px;counter-increment:step}
+.ph-steps li:before {position:absolute;content:counter(step);display:grid;place-items:center;top:8px;left:0;width:24px;height:24px;font-weight:700;background:#304361;color:#f7dfab;border-radius:50%;font-size:14px}
+.ph-steps svg {vertical-align:-4px;color:#9dd9ff}
+.ph-steps b {color:#ffde9f}
+.ph-steps .ph-inside {padding:10px 12px;font-size:14px;border-left:2px solid #ffcd87;background:#eab15a14}
+.ph-steps .ph-save {padding:11px 0;border-top:1px solid #ffffff2b;margin:0;color:#b8c7dd;font-size:13px}
+.ph-steps input {width:100%;user-select:text;-webkit-user-select:text}
+@media (max-width:360px) {
+  #app .phone-tools {gap:5px}
+  #app .phone-tools button {font-size:13px;gap:5px}
+  #app .phone-tools small {margin:0;padding-left:6px}
+}
+/* 이어하기가 있는 짧은 창에서도 주소창 아래로 실행 단추가 밀리지 않게 한다. */
+@media (orientation:portrait) and (max-height:735px) {
+  #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 501px,56px)}
+  html body #app #s-title:has(.phone-tools) .title-top {padding-top:max(16px,env(safe-area-inset-top));gap:6px}
+  html body #app#app #s-title .title-bottom:has(.phone-tools),
+  html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) {gap:3px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
+  html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) #btnNew {min-height:44px;padding-block:6px}
+}
+@media (max-height:660px) {
+  #app #s-title .title-bottom:has(.phone-tools):has(#btnCont)>#btnNew {grid-column:1/-1}
+  #app #s-title .title-bottom:has(.phone-tools):has(#btnCont) .phone-tools {order:-1}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -11993,10 +12036,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.48.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.48.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.49.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.49.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.49.0', date: '2026-12-24', tag: '전민동', title: '줄 끝에서 만나요',
+    lead: '빵을 사러 선 줄인 줄 알았어요. 그런데 식구를 다 찾은 집부터 줄에서 나가요.',
+    items: [
+      ['새로', '방앗간에 성심기사단이 왔어요. 3화에서 바르간에게 맡긴 일에 따라 보리가 엑스포다리에 오는 길과 마지막 줄을 세우는 모습이 달라져요.'],
+      ['새로', '한빛탑의 군주와 튀김소보루, 남매가 나눠 먹던 딸기시루. 생일날 제일 큰 딸기를 누가 먹었는지 기억해 두세요.'],
+      ['새로', '웹판 첫 화면에서 ‘홈 화면에 추가’를 눌러 보세요. 설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.'],
+      ['새로', '설치 창을 바로 열 수 없는 기기는 추가 방법을 알려 드려요. 카톡 안에서 열었다면 게임 주소를 복사해 Safari나 Chrome에서 열어 보세요.'],
+      ['새로', '지원 기기는 첫 화면의 ‘전체화면’으로 바로 넓게 볼 수 있어요. 게임 중에도 설정의 ‘화면’에서 켜고 끌 수 있어요.'],
+      ['안내', '브라우저와 앱의 저장이 다를 수 있어요. 하던 판이 있다면 먼저 계정에 저장하고 같은 계정으로 로그인하세요.']
+    ] },
   { ver: '5.48.0', date: '2026-12-24', tag: '전민동', title: '꽃수레가 가는 길',
     lead: '바퀴 하나는 꼭 삐걱대게 놔두래요. 근린공원에 가면 그 까닭을 알 수 있어요.',
     items: [
@@ -20409,7 +20462,12 @@ var CAMP = [
   { id: 'k11', title: '구독 장부', when: { cleared: 11 }, lines: ['샘돌 틈에서 구독 장부가 나왔다. 돈 대신 이름이 적혀 있다.', C('cav', '구독료를 이름으로 받았군. 본점이 어딘지 알겠다.')] },
   { id: 'k13', title: '자장가', when: { cleared: 13 }, lines: ['그날 밤, 무덤 쪽에서 낮은 노랫소리가 났다. 가사는 전부 사람 이름이었다.', C('sha', '왕의 명단을 외워 봤어. 신하 이름만 삼백 줄이더군.', '왕의 명단을 받았어. 신하 이름만 삼백 줄이더군.'), C('mon', '혼자 다 외우십니까. 나눠 드릴까요.'), C('sha', '됐어. 이건 내 취미야. …막히면 부를게.', '됐어. 이쪽은 시간이 많아. …그래도 고맙군.')] },
   { id: 'k14', title: '숯과 종이', when: { cleared: 14 }, lines: ['수렁에서 건진 문패 탁본을 말렸다. 이름 일곱이 겨우 읽힌다.', C('cle', '긁어도 깊이는 남아요. 거기까지는 못 지워요.'), C('arc', '그러니 깊게 새겨야겠군. 다음부터는.')] },
-  { id: 'k15', title: '오늘의 운세', when: { cleared: 15 }, lines: ['탑에서 가져온 점성술 책을 펼쳤다. 귀퉁이마다 복채 값이 적혀 있다.', C('mag', '오르벨의 책을 봤어요. 운세가 전부 「대흉」이에요.'), G('내 운세도 봐라.'), H('…돌아가셨는데요.'), G('그러니까 대흉이지.')] },
+  { id: 'k15', title: '한빛탑의 예언', when: { cleared: 15 }, lines: [
+    '오르벨이 쓰던 별자리를 펼쳤다. 점이 아홉 개, 선이 네 줄.',
+    C('mag','북두칠성은 일곱 갠데. 저건 뭐지?'), H('한밭야구장이잖아요. 이건 타순이고.'),
+    G('밑에 뭐라고 썼냐?'), H('오늘은 이긴다. 내일도 이긴다. 내일모레도…'),
+    {w:'윤슬',t:'접어요. 저 집 금실 아주머니가 그래서 복채 다 물어 줬대요.'}
+  ] },
   { id: 'k16', title: '번호표', when: { cleared: 16 }, lines: ['병사들이 번호표 뒤에 제 이름을 적어 주머니에 넣었다.', C('arc', '버리지는 않는군.'), C('pike', '잊었던 것도 제 것이다. 들고 가는 거다.'), '번호표 뒷면에 작은 글씨. 「이름 보관증. 찾으실 분은 본점으로.」'] },
   { id: 'k17', title: '낙서', when: { cleared: 17 }, lines: ['망루를 내려오는 길에 다들 벽을 한 번씩 돌아보았다.', C('mar', '악! 망루 벽에 다들 기합 넣고 크게 새겼다는 것이다!'), C('cav', '작게 새기면 빚진 것 같아서.'), C('fly', '난 날개도 그렸어. 누가 긁어도 날개는 남게.')] },
   { id: 'ka1', title: '지운 이름은 어디로', when: { cleared: 17 }, lines: ['망루 아래 야영지. 수렁 쪽 하늘이 유난히 어둡다. 새가 그쪽으로는 안 난다.', C('sha', '이상하지. 이름을 부르면 원혼이 흩어지고, 지우면 어스름이 짙어져.'), C('mon', '지운 이름은 어디로 갑니까.'), C('sha', '누가 주워 가는 거지. 버려진 건 다 임자가 생기니까.')] },
@@ -20507,8 +20565,8 @@ function tier9Talk(save) {
 }
 var TOWN = {
   haemil: {
-    1: [['중앙상가 대장간에 망치 배달 왔어요. 그런데 망치가 없어서 포장을 못 뜯겠대요.', '북쪽 길은 저녁이 일찍 옵니다. 해가 떠 있는데도요.'],
-        ['엑스포다리가 뚫려서 짐삯이 내렸어요. 다 맹주님 덕이에요.', '촌장님은 북쪽 일만 나오면 「니가 가라, 북쪽」이래요.', '전민시장 만두 줄인 줄 알고 섰는데 영웅관이었어요. 하마터면 입대할 뻔했네.'],
+    1: [['중앙상가 대장간에 망치 배달 왔어요. 그런데 망치가 없어서 포장을 못 뜯겠대요.', '누가 대전이 노잼이래요? 칼국수에 들깨 넣을지 말지로 사흘째 싸우는데.'],
+        ['엑스포다리가 뚫려서 짐삯이 내렸어요. 다 맹주님 덕이에요.', '유성온천에서 발만 담그고 간댔는데, 갑옷을 누가 삶아 놨어요.', '전민시장 만두 줄인 줄 알고 섰는데 영웅관이었어요. 하마터면 입대할 뻔했네.'],
         [{ at: 8, t: '대청호 배가 다시 뜬대요. 내일은 저도 아버지 보러 가요.' }, '수렁 쪽 짐에는 받는 사람 이름이 안 적혀 와요. 누가 지웠나 봐요.', '사막 짐꾼들은 밤에만 걷는대요. 왕의 무덤에서 「다음 안건」 소리가 난대서요.'],
         ['첨탑에서 깃대를 찾으셨다면서요. 옛날이야기가 정말이었네요.', '애들이 막대기로 땅에 제 이름을 써요. 깃대 얘기를 듣고요.', { pre: 1, t: '합일하는 날엔 전민동 사람들도 종소리 들으러 갈 거예요.' }, { m: 3, t: '세 묶음이 북쪽으로 간다면서요. 짐은 제가 지겠습니다.' }],
         ['방앗간 얘기부터 문 닫은 얘기까지, 전민동 애들은 다 외워요.', '근린공원에서 꽃수레 밀던 애가 벌써 제 짐을 대신 져요. 그 수레는 아직도 삐걱댑니다.', '김철수 어르신한테 짐 지는 법을 배웠어요. 「나 때는」을 열 번 들었어요.']],
@@ -20522,7 +20580,7 @@ var TOWN = {
             ['방아 소리가 다시 나니 살 것 같아요. 보수가 적어 미안했어요. 그게 전 재산이었어요.', '근린공원 벤치에 떡 한 접시 뒀어요. 거기가 선대가 늘 앉던 자리라.', '방앗간 개 이름이 「뭣이 중헌디」예요. 밥 줄 때만 대답해요.'],
             [{ at: 10, t: '달못 일은 보수도 없었다지요. 맹주님도 참 별일이에요.' }, '문설주에 우리 애 키를 새겨요. 해마다 한 줄씩. 그게 우리 집 족보예요.', '올해가 가문력으로 몇 년인지 아세요? 부대 탭 맨 위에 나와요.'],
             ['옛 맹주는 혼자 남았다지요. 이번엔 다 같이 돌아오세요. 밥은 넉넉히 할게요.', { pre: 1, t: '방아 쉬는 날엔 교회 종을 닦으러 가요. 합일하는 날 울릴 종이니까요.' }, { m: 3, t: '교회 종이 세 번 울렸어요. 이제 문만 남았네요.' }],
-            ['다 같이 돌아왔네요. 이제 저녁 하늘이 그냥 저녁이에요.', '김철수 어르신이 떡을 세 접시나 드셨어요. 삼백 년을 굶으셨대요.']]
+            ['보리가 자전거로 아버지 태우고 갑천 세 바퀴를 돌았대요. 뒷자리에서 울었다던데.', '김철수 어르신이 떡을 세 접시나 드셨어요. 삼백 년을 굶으셨대요.']]
   },
   dodam: {
     1: [['바닥 없는 갱도는 아무나 들여보냅죠. 나오는 건 아무나가 아니고요.'],
@@ -21145,6 +21203,13 @@ function M(t) { return say('memo', t); }
 // 2.5.0 판의 선택지: X('3a', 줄) — 3번에서 a 를 골랐을 때만 뜨는 줄 ('3b' · '3-' = 아직 안 골랐다 · '3a-' = a 이거나 안 골랐다). 고르는 셈은 choice.js (DS.chPick), 거르는 것은 story.js storyFit
 function X(ch, l, x) { if (typeof l === 'string') l = { t: l }; l.ch = ch; return V(l, x); }
 
+// 같은 물건을 다른 시각에 다시 보여 준다. 갈림길에서 줄 수가 바뀌어도 소품은 화자를 따라간다.
+function parcel(k, line) { return V(typeof line === 'string' ? {t:line} : line,{parcel:k}); }
+
+function callHome(ch,art) {
+  return X(ch,parcel(art,W('보리','저기 한빛탑에 계신 분! 자전거 뒤에 자리 있어요!')));
+}
+
 DS.DRAMA_TITLES = [
   '조문객 한 분', '불을 물고 온 늑대', '불 속의 재봉사', '왕복 두 장', '사람이 듣지 못하는 음',
   '산마을 전원', '잘라낸 말', '물 위의 결혼식', '증인', '달을 건지는 여자',
@@ -21196,6 +21261,10 @@ var SCN = {
       '그록의 아내가 나왔다. 남편 얼굴에 묻은 밀가루를 앞치마로 닦아 줬다.',
       W('방앗간 주인', '당신, 내일부턴 반죽만 해.'),
       '그록이 고개를 끄덕였다. 아내가 잡은 엄지 하나만 계속 떨렸다.',
+      parcel('line','밀가루를 뒤집어쓴 기사가 문 앞에 「줄 끝」 팻말을 세웠다.'),
+      parcel('line',H('세상에. 여기 빵집 생긴 거 벌써 다들 어떻게 알고…')),
+      parcel('line',W('보리','성심기사단입니다. 식구 다 찾으신 집은 줄에서 나오셔도 돼요.')),
+      '둘이 손을 잡고 나갔다. 윤슬은 맨 뒤에 섰다.',
       H('이번에도 거짓말이잖아요. 왜 자꾸 산 사람을 죽었다고 해요?'),
       W('윤슬', '제가 읽은 건 맹주님 것뿐이에요. 그래야 북쪽 문이 열리니까요.'),
       W('윤슬', '새 맹주를 부르는 6분 동안은 문 너머 사람과 얘기할 수 있어요.'),
@@ -21282,6 +21351,13 @@ var SCN = {
       B('heron', '죽으면 공짜지. 올 때 마흔 배고.'),
       W('윤슬', '계산 좀 해 봐요. 영의 마흔 배.'),
       '헤론이 발가락까지 펴고 앉았다.',
+      X('3a',parcel('parcel','바르간이 그려 준 지도를 든 보리가 다리 밑에서 손을 흔들었다.')),
+      X('3b',parcel('parcel','바르간이 지게를 내려놓았다. 빵 상자 사이에서 보리가 기어 나왔다.')),
+      X('3-',parcel('parcel','성심기사단의 보리가 자전거를 끌고 달려왔다.')),
+      parcel('parcel',W('보리','한빛탑까지 가세요? 아버지께 좀 전해 주세요. 튀김소보루 식기 전에요.')),
+      parcel('parcel',H('이 많은 걸 혼자서요?')),
+      parcel('parcel',W('보리','제 생일마다 엄마가 한 봉투씩 싸 놨어요.')),
+      parcel('parcel','열네 봉투 중 가장 낡은 것에 아기 발도장이 찍혀 있었다.'),
       C('pike', '저 사람 세는 동안 빨간 아치 밑을 봐. 난간에 웬 배표가 저렇게 많아?'),
       '열네 해 전 마지막 배의 표 스물일곱 장. 잉크가 물에 씻겨 나가고 있었다.',
       W('윤슬', '엄마 이름이다! 옥분. 저 옆에 탄 사람이 누군지만 보면 돼요!'),
@@ -21373,7 +21449,9 @@ var SCN = {
     ],
     outro: [
       '치직. 접시에 숟가락을 탁탁 두드리는 소리.',
-      W('어린 윤슬', '자, 이거 먹으면 일곱 살 맞지? 혼자 자는 거 안 무서워?'),
+      parcel('berry',W('어린 윤슬','야, 딸기시루 옆구리 누가 이렇게 파먹었어?')),
+      parcel('berry',W('어린 해준','누나 거 골라 놓은 건데. 이거 봐. 제일 큰 거.')),
+      parcel('berry',W('어린 윤슬','…너 오늘부터 일곱 살이지? 그럼 혼자 자는 거 안 무서워?')),
       W('어린 해준', '나 하나도 안 무서워. 누나 그냥 가.'),
       W('어린 윤슬', '진짜 간다? 불도 끈다?'),
       W('어린 해준', '…방문 조금만 열어 놓고.'),
@@ -21391,6 +21469,10 @@ var SCN = {
     intro: [
       '산마을 사람들을 살리려면 해준이가 둘러댄 결혼식을 정말로 열어야 했다.',
       '신랑 칸에는 「아무나」라고 썼다.',
+      parcel('mango','성심기사단장 금실이 망고시루를 들고 왔다. 보리와 웃는 눈이 똑같았다.'),
+      parcel('mango',W('금실','우리 딸이 또 심부름 시켰쥬? 봉투는 묵었어도 빵은 오늘 튀겼어유.')),
+      parcel('mango',H('아, 다행이다. 오는 길에 하도 배가 고파서 딱 하나만…')),
+      W('금실','그럴 줄 알고 열다섯 개 넣었어유. 근디 신랑은 누구래요?'),
       B('volko', '내가 왔다!'),
       H('선장님, 이거 핑계인 거 아시죠?'),
       B('volko', '안다. 근데 나 말고 아무도 옷을 제대로 안 입었잖아.'),
@@ -21624,6 +21706,13 @@ var SCN = {
   15: {
     intro: [
       '물속 한빛탑 전망대. 커다란 저울 양쪽에 전민동이 하나씩 올라가 있었다.',
+      parcel('tower','한빛탑의 군주 오르벨이 저울 밑에 등을 대고 버티고 있었다.'),
+      parcel('tower',B('orbel','금실이가 방금 딸을 낳았대요. 애 얼굴은 보셨어요?')),
+      parcel('parcel',H('그 딸이 저보다 키가 커요. 자전거도 저보다 잘 타고.')),
+      parcel('parcel','오르벨이 봉투를 차례로 넘겼다. 해마다 「아빠」 두 글자가 반듯해졌다.'),
+      parcel('parcel',B('orbel','탑 시계는 아직 그날 밤인데. …우리 애 이름은요?')),
+      parcel('parcel',W('윤슬','보리요. 제가 잠깐 받치고 있을게요. 드세요.')),
+      parcel('tower',B('orbel','안 돼요. 내가 움직이면 위에 있는 우리 애가 잠겨요.')),
       B('orbel', '저쪽에 불을 하나 켜 보세요.'),
       '해준이 성냥을 그었다. 멀리 전민동에서 등불 하나가 꺼졌다.',
       B('orbel', '열네 해 전 잠긴 옛 마을이에요. 둑 위에 똑같이 새 마을을 지었죠.'),
@@ -21651,6 +21740,10 @@ var SCN = {
       H('집을 버리면 건널 수 있다는 거예요?'),
       W('해준', '제일 먼저 해 봤어요. 집을 태워도 주소는 남아요.'),
       W('나루', '그럼 주소를 고쳐요. 우리 오빠 그거 할 줄 아는데.'),
+      parcel('tower','오르벨은 저울을 떠받친 채 턱으로 빵 봉투를 가리켰다.'),
+      parcel('tower',B('orbel','여기다 써 주세요. 보리야, 아빠가…')),
+      parcel('tower',W('윤슬','천천히 하세요. 다 적고 갈게요.')),
+      parcel('tower',B('orbel','…자전거 뒤에 나도 탈 수 있니?')),
       W('윤슬', '너 오빠가 둘이랬지. 나머지 하나는 어딨는데?'),
       '나루가 탑 꼭대기를 가리켰다. 희미한 창 하나에 새가 부딪혔다.'
     ]
@@ -21759,6 +21852,9 @@ var SCN = {
   19: {
     intro: [
       '첨탑 아래층은 대전역 대합실이었다. 기차 대신 똑같은 방문들이 늘어섰다.',
+      W('옥분','여기서 가락국수 한 그릇 먹다 기차 놓쳤었지. 네 아버지랑.'),
+      W('윤슬','두 분이 처음 만난 날?'),
+      W('옥분','난 다 먹었어. 저 양반이 내 옆에 앉으려고 한 그릇 더 시켰지.'),
       '첫째 방에 어린 해준이 있었다. 둘째 방에도. 그 옆에도.',
       B('basil', '마음에 드는 나이로 데려가세요. 제일 작은 건 아직 이도 안 났어.'),
       W('옥분', '저 방. 왼쪽에서 네 번째.'),
@@ -21853,8 +21949,10 @@ var SCN = {
       M('일바의 유혹은 행동 게이지를 비운다. 한꺼번에 다가서지 말 것.')
     ],
     outro: [
-      '눈밭에 케이크가 산처럼 쌓였다. 윤슬은 그때마다 고개를 저었다.',
-      W('해준', '누룽지? 수박? 아, 생선 대가리!'),
+      parcel('winter','딸기시루, 망고시루, 밤시루. 서리 궁 식탁에 세 계절이 차려졌다.'),
+      parcel('berry','해준이 딸기시루 옆구리를 팠다. 제일 큰 딸기를 윤슬 앞에 놓았다.'),
+      parcel('berry',W('윤슬','넌 아직도 그걸 밑에서부터 파냐.')),
+      W('해준','그럼 뭔데. 누룽지? 아, 생선 대가리!'),
       W('윤슬', '그걸 왜 내가 좋아했겠냐. 너 살 발라 주느라 그랬지.'),
       H('아무것도 안 먹고 싶은 거 아니에요?'),
       W('윤슬', '남이 해 준 밥. 치울 것도 남이 치우고.'),
@@ -22105,6 +22203,12 @@ var SCN = {
       B('ignar', '한 사람씩 외쳐서 언제 다 가냐. 큰 소리부터 받겠다!'),
       '무리가 일제히 입을 열었다. 아무 말도 알아들을 수 없었다.',
       W('윤슬', '마이크 줘 봐. 이럴 땐 줄부터 세워야 돼.'),
+      parcel('line','전민동에서 성심기사단이 「줄 끝」을 높이 들었다.'),
+      X('3a',parcel('arrows','바르간이 고개마다 팻말을 돌려 세웠다. 화살표들이 보리에게 이어졌다.')),
+      X('3b',parcel('high','바르간이 보리를 지게에 태웠다. 보문산 너머에서도 팻말이 보였다.')),
+      callHome('3a','arrows'), callHome('3b','high'), callHome('3-','line'),
+      W('윤슬','아, 내가 써 온 답장 벌써 읽었구나.'),
+      W('보리','외웠어요. 엄마가 동네방네 읽고 다녀서.'),
       W('해준', '누나도 아까 잘하진 못했는데.'),
       W('윤슬', '오냐. 끝나고 내 방송 한 번 더 해 줄까? 이번엔 네 장가 소식으로.'),
       W('해준', '여기서 그 얘길 왜 해!'),
@@ -22209,6 +22313,14 @@ var ENDING = [
       W('생선 장수', '그럼 일하러 가야겠네. 거기 장사하시는 양반?'),
       '맞은편에도 생선 장수가 있었다.',
       '두 사람은 한참 서로를 보다가 생선 값을 맞추러 갔다.',
+      parcel('ride','전민동에 「줄 끝」 팻말이 하나 남았다. 보리는 자전거에 앉아 졸고 있었다.'),
+      parcel('ride',W('오르벨','아직 줄 서도 됩니까?')),
+      parcel('ride',W('보리','누구 찾으시는데요?')),
+      parcel('ride',W('오르벨','오늘 태어난 우리 딸이요. 키는 이만큼이고, 자전거를 잘 탄대요.')),
+      parcel('ride','보리가 아버지 손을 끌어 제 정수리에 얹었다.'),
+      parcel('ride',W('보리','이만큼이요.')),
+      parcel('ride',W('금실','빵은 다 눅눅해졌겠네. 이리 줘 봐유.')),
+      parcel('ride','금실은 빵을 데우러 가지 않았다. 셋이 팻말을 깔고 앉아 다 먹었다.'),
       X('3a', '바르간의 표지판에는 「빈 방」 대신 「같이 살 분」이라고 적혔다.'),
       X('3b', '바르간은 처음으로 빈손으로 고개를 넘었다. 아이들이 그의 짐을 나눠 졌다.'),
       X('13a', '무덤에서 편지가 왔다. 「그대 글씨를 베껴서 내 이름을 쓰고 있다. 마루.」'),
@@ -22775,7 +22887,7 @@ Object.keys(DS.BOSSES || {}).forEach(function (k) { if (DS.BOSSES[k].name) REV[D
 var LINE = Object.getPrototypeOf(DS.say('memo', ''));
 function isKey(k) { if (typeof k !== 'string' || !k) return false; var l = DS.say(k, ''); return l.w !== k || !!l.c; }
 // r8: 화자의 사망·후계에 따라 갈리는 글 — heir(자리를 이은 이가 있을 때) · gone(방금 쓰러져 빈자리일 때) · of(그 줄이 기대는 사람 키). 읽는 쪽은 game.js 의 story()
-function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'chat', 'ferry'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
+function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'chat', 'ferry', 'parcel'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
 function toLine(x) {
   if (x == null || typeof x !== 'object' || typeof x.t !== 'string' || 'lines' in x) return x;
   if (x.s && isKey(x.s)) return keep(DS.say(x.s, x.t), x);
@@ -44276,7 +44388,7 @@ function storyLines(lines) {
     if (self === 1) { if (r.nm) w = r.nm; if (r.c) c = r.c; if (r.one != null && !one[r.one]) one[r.one] = l.c; }
     if (c === 'hero') { var hc = G.save && G.save.chars[G.save.hero]; c = hc ? hc.cls : ''; }
     if (w === l.w && c === l.c && t === l.t) return l;
-    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat;      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
+    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat; if (l.parcel) nl.parcel = l.parcel;      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
     return nl;
   }
   return lines.map(castLine).filter(function (l) { return l != null; });
@@ -50623,6 +50735,7 @@ function tabOpt() {
     (DS.Joy ? DS.Joy.opt() : '') +      // r40: 이동 방식 조이스틱/터치 · 조이스틱 자리 (joystick.js)
     '<div class="row"><div class="tx"><b>화면 켜 두기</b><small>보고만 있어도 화면이 꺼지지 않는다' + (DS.wakeOk && !DS.wakeOk() ? ' (이 브라우저는 지원하지 않는다)' : '') + '</small></div><button class="btn small' + (o.wake !== false ? ' gold' : '') + '" data-opt="wake">' + (o.wake !== false ? '켬' : '끔') + '</button></div>' +
     '<h4 class="ogh" id="hjo3">화면과 연출</h4>' +
+    (DS.phoneControls ? DS.phoneControls() : '') +
     '<div class="row"><div class="tx"><b>움직임 줄이기</b><small>흔들림, 튀는 움직임, 번쩍임을 줄인다. 비워 두면 기기 설정을 따른다</small></div><button class="btn small' + (DS.calmFx && DS.calmFx() ? ' gold' : '') + '" data-opt="calm">' + (o.calm == null ? (DS.calmFx && DS.calmFx() ? '켬 (기기)' : '끔') : o.calm ? '켬' : '끔') + '</button></div>' +
     '<div class="row"><div class="tx"><b>그림 느낌</b><small>고급은 검정과 아이보리, 가는 금빛 선, 누빔 무늬로 그린다. 예전 그림으로 돌릴 수 있다</small></div><div class="seg" role="group" aria-label="그림 느낌">' +
       [['1', '고급'], ['0', '예전']].map(function (x) { return '<button data-lux="' + x[0] + '"' + ((DS.LUX ? '1' : '0') === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
@@ -52259,6 +52372,7 @@ function renderTitle() {
     (s ? '<button class="btn gold wide tcont" id="btnCont">' + tcFace(s) + '<span class="tc-t"><b>이어하기</b><small>' + esc(tcName(s)) + ', ' + DS.ZONES[s.zone].name + '</small></span>' + tcMeta(s, w4 ? 4 : w3 ? 3 : 0) + '</button>' : '') +      // 3.1.0: 이어하기 카드 (맹주 얼굴 · 단과 레벨)
     (!nv && arch ? '<p class="welcome arch"><b>새 판이 열렸다. 이전 기록은 보관되었다.</b> ' + esc(DS.VERSION) + ' 은 처음부터 시작합니다. 세대를 넘을 때의 규칙이 바뀌어 모두 새로 출발합니다. 옛 저장은 지우지 않고 이 기기에 그대로 두지만, 이어 하지는 않습니다.</p>' : '') +
     (nv ? '' : '<button class="btn wide' + (s || oldEra() ? '' : ' gold') + '" id="btnNew">' + (r && !s ? '회귀자로 새로 시작' : oldEra() ? '새 맹주로 시작' : '새로 시작') + '</button>') +
+    (DS.phoneControls ? DS.phoneControls() : '') +
     '<div class="tver"><button id="btnNotes" class="lnk">공지사항<i class="dot"' + (fresh ? '' : ' hidden') + '></i></button><span class="num">v' + DS.VERSION + '</span><em class="t3">4판</em></div>' +
     (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
@@ -61212,6 +61326,9 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(w==='보리')return '성심기사단 기수';
+  if(w==='금실')return '성심기사단장 · 보리 엄마';
+  if(w.indexOf('오르벨')!==-1)return '한빛탑의 군주 · 보리 아빠';
   if(w==='윤슬')return id<2?'전민동 방송실':'해준의 누나';
   if(w==='해준')return '윤슬의 동생';
   if(w==='옥분')return '윤슬과 해준의 엄마';
@@ -61258,6 +61375,8 @@ DS.dramaStage = function(lines,who,opt) {
       o.classList.toggle('dr-still',!!still);
       var imprint=(id===17 || id===18) && DS.watchPicture ? DS.watchPicture(id,DS.storyText(l).t) : null;
       if (imprint!=null) key='palm/'+id+'/'+imprint;
+      var bread=l && l.parcel;
+      if(bread)key='bakery/'+bread;
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
       if(question)question.hidden=!!night;
@@ -61266,7 +61385,7 @@ DS.dramaStage = function(lines,who,opt) {
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
-        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) :
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : bread ? DS.parcelArt(bread) :
           picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
         view.dataset.cut=key; last=key;
       }
@@ -97672,6 +97791,99 @@ function sign(scene) {
     })+r(0,34,141,2,deep?'#4d7990':'#ef8053'));
 }
 // 장면마다 다른 색의 하늘. 수면 아래 같은 도시가 거꾸로 보이고, 밤에는 아래쪽에만 불빛이 남는다.
+// 빵 봉투와 줄 끝의 팻말은 한빛탑 아래 같은 자리에서 다시 만난다.
+// 줄에 붙은 소품 이름만 읽는다. 전환·앞 줄·다시 보기 모두 같은 그림을 쓴다.
+function parcelArt(k) {
+  var ink='#14162d',paper='#ffdfa5',red='#ae4034',gold='#f6b55d', table='#573237';
+  function oval(x,y,w,h,c){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';}
+  function put(x,y,s,a){return group('transform="translate('+x+' '+y+') scale('+s+')"',a);}
+  function label(y,t,color,size){return '<text x="0" y="'+y+'" font-family="TBTitleB, sans-serif" font-size="'+size+'" text-anchor="middle" fill="'+color+'" font-weight="700">'+t+'</text>';}
+  function sign(){
+    return r(-7,0,14,201,table)+r(-5,0,4,198,gold)+
+      p('M-103-55L97-55L108-19L100 45L-98 50L-110 24Z','#5e2635')+
+      r(-96,-46,191,84,'#862e38')+r(-94,-45,188,4,paper)+r(-93,30,187,3,gold)+
+      label(13,'줄 끝','#fff3ca',49)+dot(-82,-7,4,paper)+dot(82,-7,4,paper);
+  }
+  function loaf(){
+    var crust=p('M-121 10Q-118-49-43-75Q26-102 90-52Q152 0 109 43Q77 74-30 64Q-118 58-121 10Z','#833d2c')+
+      oval(0,-7,119,64,'#bb5826')+oval(-6,-20,107,59,'#e48333')+oval(-22,-29,76,42,gold);
+    return crust+times(81,function(i){
+      var x=104*Math.cos(i*2.4)*Math.sqrt(i/81),y=-15+60*Math.sin(i*2.4)*Math.sqrt(i/81),z=4+i*3%8;
+      return dot(x,y+3,z,'#ad4e29')+dot(x,y,z,['#ffcf7b','#f39b43','#f9b151'][i%3])+dot(x-2,y-4,z*.45,paper);
+    });
+  }
+  function fruit(t){
+    if(t==='mango')return p('M-22-15L9-28L28-10L18 17L-13 24L-26 9Z','#e87f28')+p('M-22-15L8-28L28-10L-5 2Z','#ffe484')+p('M-22-15L-5 2L-13 24L-26 9Z','#ffb523');
+    if(t==='winter')return p('M0-29Q44 5 17 21Q0 31-19 19Q-40 1 0-29Z','#743329')+oval(-3,15,18,8,'#e2a764')+oval(-10,-3,7,10,'#b9633c');
+    return p('M0 27Q-31 14-22-14Q-16-30 0-25Q23-29 24-7Q23 16 0 27Z','#d73e44')+
+      oval(-6,-4,14,18,'#ff6051')+p('M-20-18L-10-27L-6-37L3-28L15-34L18-21L4-23L-4-14L-7-23Z','#4e8841')+
+      times(6,function(i){return dot(i%3*11-11,Math.floor(i/3)*12-7,2,'#ffe08a');});
+  }
+  function cake(t){
+    var jam=t==='mango'?'#f7a333':t==='winter'?'#955437':'#bf3342';
+    var a=oval(0,104,163,42,'#8d6675')+oval(0,94,164,42,'#fff1cc')+oval(0,92,143,32,'#ce9e7a');
+    for(var n=1;n>=0;n--){
+      var h=n*71;
+      a+=put(0,h,1,oval(0,10,125,29,'#5d2931')+r(-125,-49,250,60,'#f8c77f')+
+        oval(0,-4,125,29,'#feecc3')+r(-125,-47,250,44,'#fff0d6')+
+        times(7,function(i){var x=33*i-99;return oval(x,-11-x*x/580,14,18,jam)+oval(x,-9-x*x/580,8,13,'#fff2b578');}));
+    }
+    return a+oval(0,-51,125,35,'#fff7e4')+
+      times(16,function(i){return put(95*Math.cos(i*2.4)*Math.sqrt(i/16),-86+i*3,1.15,fruit(t));});
+  }
+  function family(x,y,size,flag){
+    var a=dot(0,-67,17,ink)+p('M-17-53Q0-65 17-53L24-5L12 0L9 28H2L0 3L-5 28H-12L-14 0L-28-5Z',ink);
+    if(flag)a+=p('M-6-52Q-54-62-79-44L-34-39L-14-29L10-48Z',red);
+    return put(x,y,size,a);
+  }
+  function post(x,y,size,facing){
+    return put(x,y,size,group('transform="scale('+facing+' 1)"',
+      r(-6,0,12,244,table)+r(-4,0,3,244,gold)+
+      p('M-65-23H30L30-37L74 0L30 37V23H-65Z','#6c3032')+
+      p('M-60-18H35V-27L66 0L35 27V18H-60Z',gold)+
+      p('M-43-4H22V-13L43 0L22 13V4H-43Z',table)));
+  }
+  if(k==='line'||k==='arrows'||k==='high'){
+    var crowd=r(0,557,900,243,ink)+times(13,function(i){return family(45+68*i,525,1+i%3*.27,false);});
+    if(k==='high'){
+      // 바르간의 지게에 올라타 한빛탑 쪽으로 외치는 보리.
+      return crowd+l('M363 251L440 501M359 341H473',table,17)+l('M359 252L437 501M361 337H466',gold,5)+
+        family(421,303,1.24,true)+l('M426 243L462 226L476 207',ink,11)+
+        p('M363 557V443Q369 384 449 373L494 373Q558 378 578 437L603 557Z','#302641')+
+        dot(475,345,44,'#302641')+l('M391 395L510 522M510 386L390 524','#9f5e42',15)+
+        dot(450,459,17,gold)+dot(450,459,10,table)+
+        put(541,189,.85,sign())+l('M556 435L568 381L541 342','#302641',26)+dot(541,342,17,'#302641');
+    }
+    var signs=k==='arrows'?post(277,365,.85,1)+post(622,365,.85,-1)+post(213,453,1.12,1)+post(686,453,1.12,-1):'';
+    return crowd+signs+put(442,341,1.1,sign())+family(492,523,1.5,true)+l('M485 466L460 474L442 453',ink,13);
+  }
+  if(k==='ride')return r(0,541,900,259,ink)+family(489,494,1.8,false)+family(367,494,1.63,false)+family(427,507,1.2,true)+
+    l('M485 420Q464 397 426 406M374 432L414 451',ink,12)+
+    put(575,517,.91,l('M-47 0H10L-26-54H-50M10 0L48-48H-19L-47 0M60 0L43-72H67',ink,6)+
+      '<g fill="none" stroke="'+ink+'" stroke-width="6"><circle cx="-47" r="34"/><circle cx="60" r="34"/></g>');
+  if(k==='tower'){
+    var s=l('M-223-75H223M-182-75L-242 15H-122L-182-75M182-75L122 15H242L182-75',gold,5);
+    [-182,182].forEach(function(x){
+      s+=put(x,0,1,p('M-69 13Q0 105 69 13Z',gold)+p('M-35 12V-19L0-40L35-19V12Z',ink)+r(-15,-16,9,13,paper)+r(6,-16,9,13,paper));
+    });
+    return put(450,446,.87,s+dot(0,-86,18,paper)+p('M0-127L8-95L41-86L8-76L0-45L-8-76L-41-86L-8-95Z','#fff3c6')+
+      family(0,68,1.55,false)+l('M-20 17L-63-35L-75-72M20 17L63-35L75-72',ink,16)+p('M-12-9L-69 116L51 98L9-12Z','#23234a')+l('M-28-17L0 16L27-17',gold,4));
+  }
+  var board=r(0,455,900,345,table)+times(9,function(i){return r(0,458+39*i,900,3,'#ba695455');});
+  if(k==='parcel'){
+    var bag=times(5,function(i){return group('transform="translate('+(-52+i*14)+' 0) rotate('+(-16+i*7)+')"',
+      r(-110,-111,220,220,'#895335')+r(-106,-108,212,211,i===4?paper:'#df9959')+r(-106,-104,212,17,'#eeaf67'));});
+    return board+put(449,430,.96,bag+label(-14,'아빠',red,52)+put(36,87,.87,loaf()));
+  }
+  if(k==='winter')return board+put(330,427,.64,cake('berry'))+put(570,427,.64,cake('mango'))+put(450,485,.86,cake('winter'));
+  return board+put(450,454,1.12,cake(k));
+}
+
+DS.parcelArt=function(k){
+  var scene=k==='ride'?'dawn':k==='tower'?'below':'river';
+  var body=DS.daejeonArt(scene);
+  return body.slice(0,-6)+group('data-bakery="'+k+'"',parcelArt(k))+'</svg>';
+};
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',
     rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day,!strip), moon=day?'#fff9dd':'#fff1c6';
@@ -97725,6 +97937,146 @@ DS.cityCut=function(id,kind,part){
 DS.cityHeader=function(){
   return '<div class="dj-town">'+DS.daejeonArt('strip')+'<div><small>대전 · 유성구</small><b>전민동</b></div></div>';
 };
+})();
+
+// 웹판 전용. 설치 요청과 전체 화면은 누른 순간에만 열 수 있다.
+// 화면을 다시 그려도 브라우저가 보낸 설치 요청을 잃지 않는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var doc = document, root = doc.documentElement, promptEvent = null, pending = false;
+var ua = navigator.userAgent;
+var apple = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var embedded = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|; wv\)/i.test(ua);
+function display(mode) { return !!window.matchMedia && window.matchMedia('(display-mode: '+mode+')').matches; }
+function current() { return doc.fullscreenElement || doc.webkitFullscreenElement; }
+var launchedFull = display('fullscreen') && !current();
+var installed = launchedFull || display('standalone') || navigator.standalone === true;
+function canExpand() {
+  return (root.requestFullscreen && doc.fullscreenEnabled !== false) ||
+    (root.webkitRequestFullscreen && doc.webkitFullscreenEnabled !== false);
+}
+var paths = {
+  home: 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
+  expand: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+  shrink: 'M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5',
+  share: 'M5 10H3v11h18V10h-2M12 15V2m-4 4 4-4 4 4',
+  add: 'M3 3h18v18H3zM7 12h10m-5-5v10'
+};
+function icon(k) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[k]+'"/></svg>';
+}
+function controls() {
+  var full = !!current(), toggle = !launchedFull && (full || canExpand());
+  var home = installed ? '' : '<button type="button" data-phone="home"'+(pending ? ' disabled' : '')+'>'+icon('home')+
+    (pending ? '설치 확인 중' : '홈 화면에 추가')+(!toggle ? '<small>주소창 없이 실행</small>' : '')+'</button>';
+  var size = toggle ? '<button type="button" data-phone="size">'+icon(full ? 'shrink' : 'expand')+(full ? '전체화면 해제' : '전체화면')+'</button>' : '';
+  return home+size;
+}
+DS.phoneControls = function () {
+  var html = controls();
+  return html ? '<div class="phone-tools" role="group" aria-label="게임 실행 방식">'+html+'</div>' : '';
+};
+function sync() {
+  doc.querySelectorAll('.phone-tools').forEach(function (node) {
+    var active = doc.activeElement, action = node.contains(active) && active.getAttribute('data-phone');
+    node.innerHTML = controls();
+    var next = action && node.querySelector('[data-phone="'+action+'"]');
+    if (next) next.focus({preventScroll:true});
+  });
+}
+function guide(failed) {
+  if (doc.querySelector('.ov.phone-help:not(.ghost)')) return;
+  var ios = apple, menu = /SamsungBrowser/i.test(ua) ? '☰' : '⋮';
+  var steps = ios ? [
+    'Safari에서 게임을 열고 '+icon('share')+' <b>공유</b>를 눌러요.',
+    '목록을 올려 '+icon('add')+' <b>홈 화면에 추가</b>를 골라요.',
+    '‘웹 앱으로 열기’가 보이면 켜고 <b>추가</b>를 눌러요.'
+  ] : /Android/i.test(ua) || embedded ? [
+    '휴대폰의 '+(menu === '☰' ? '삼성 인터넷' : 'Chrome')+'에서 게임을 열어요.',
+    '<b>'+menu+' 메뉴</b>에서 '+(menu === '☰' ? '‘현재 페이지 추가’ → <b>홈 화면</b>' : '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>')+'를 골라요.',
+    '‘설치’와 ‘바로가기’가 함께 보이면 <b>설치</b>를 골라요.'
+  ] : [
+    'Chrome이나 Edge에서 게임을 열어요.',
+    '주소창의 <b>설치</b> 아이콘이나 메뉴에서 <b>앱 설치</b>를 골라요.',
+    '설치 메뉴가 없으면 휴대폰에서 아래 주소를 열어 주세요.'
+  ];
+  var title = failed ? '전체화면을 켤 수 없어요' : '홈 화면에 추가';
+  var o = DS.ui.sheet(title, function () {
+    var note = embedded ? '<p class="ph-inside">앱 안에서 열었어요. 게임 주소를 복사해 '+(ios ? 'Safari' : 'Chrome')+'에서 열어 주세요.</p>' : '';
+    return '<div class="ph-steps"><div class="ph-icon"><img src="icon-192.png" alt="" width="48" height="48"><div><b>따끄쎄이버</b><span>설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.</span></div></div>'+
+      note+'<ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
+      '<p class="ph-save">브라우저와 앱의 저장이 다를 수 있어요. 하던 판이 있다면 먼저 계정에 저장하고 같은 계정으로 로그인하세요.</p>'+
+      '<input aria-label="게임 주소" readonly hidden></div>';
+  },'phone-help');
+  o.foot = function () { return '<button type="button" class="btn gold" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
+  o.draw();
+  o.querySelector('input').value = DS.WEB_URL;
+}
+function copy(b) {
+  function manual() {
+    var input = b.closest('.sheet').querySelector('input');
+    input.hidden = false; input.focus(); input.select(); input.scrollIntoView({block:'nearest'});
+    b.textContent = '주소를 길게 눌러 복사';
+  }
+  try {
+    navigator.clipboard.writeText(DS.WEB_URL).then(function () {
+      b.textContent = '주소 복사 완료';
+    }, manual);
+  } catch (e) { manual(); }
+}
+function install() {
+  if (pending || installed) return;
+  if (!promptEvent) { guide(false); return; }
+  var ev = promptEvent;
+  promptEvent = null; pending = true;
+  function done(choice) {
+    pending = false;
+    // 설치 완료는 appinstalled에서만 판단한다. 취소해도 게임은 그대로 둔다.
+    sync();
+    if (choice && choice.outcome === 'accepted' && !installed) DS.ui.toast('설치가 끝나면 홈 화면에서 열어 주세요.');
+  }
+  function fail() { done(); if (!installed) guide(false); }
+  try {
+    var asked = ev.prompt();
+    sync();
+    Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(done, fail);
+  } catch (e) { fail(); }
+}
+function toggleSize() {
+  var full = current();
+  function failed() {
+    if (full || installed) DS.ui.toast(full ? '기기의 뒤로 가기나 Esc로 해제하세요.' : '이 기기에서 전체화면을 켤 수 없어요.');
+    else guide(true);
+  }
+  try {
+    var p = full ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) :
+      root.requestFullscreen ? root.requestFullscreen({navigationUI:'hide'}) : root.webkitRequestFullscreen();
+    if (p && p.then) p.then(sync, failed);
+  } catch (e) { failed(); }
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  if (installed || !e.prompt) return;
+  e.preventDefault(); promptEvent = e;
+});
+window.addEventListener('appinstalled', function () {
+  installed = true; promptEvent = null; pending = false; sync();
+  DS.ui.toast('설치했어요. 홈 화면에서 따끄쎄이버를 열어 주세요.');
+});
+doc.addEventListener('fullscreenchange', sync);
+doc.addEventListener('webkitfullscreenchange', sync);
+doc.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-phone]');
+  if (!b || b.disabled) return;
+  if (b.dataset.phone === 'home') install();
+  if (b.dataset.phone === 'size') toggleSize();
+  if (b.dataset.phone === 'copy') copy(b);
+});
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./launch-sw.js').catch(function () { /* 수동 안내도 쓸 수 있다. */ });
+  });
+}
 })();
 
 // 열 개의 깃발 — web 판(Firebase Hosting) 전용 온라인 백엔드: Google·카카오·네이버 로그인(Firebase Auth) + Firestore.
