@@ -1708,7 +1708,7 @@ function open(done, opt, out) {
       arc('sweep'); bubs = []; B.refill(0); B.rearIn = null; var r = B.sweepTo(P.mw); fling(r, 0, 1); S.beams.push({ sweep: true, sol: 0, rear: r.length, foe: 0, anc: 0 }); B.count(B.sim.drain());
       camSet(P.gx + 0.5, P.lineY + 8, land() ? 1 : 0.95, land() ? 0.62 : 0.5); still(); A('boom');
     }
-    function facing() { camSet(P.gx + 0.5, P.top + 11, 1.16, 0.5); still(); }
+    function facing() { camSet(P.gx + 0.5, P.top + 13, 0.86, 0.5); still(); }      // 왕과 맹주, 그 뒤에 선 다친 선대들까지 한 장에
     function script() { return [['', P.rally ? T.come : T.place], ['inf', T.inf, function () { goEl.hidden = true; }], ['cav', T.cav, floodStill], ['', T.glow, chargeStill], ['', T.beamStill, beamStill], ['inf', T.infHurt, infStill], ['', T.king, kingStill], ['', T.sweepStill, sweepStill], ['cle', T.rearGone], ['kim', T.kimGo, facing]]; }
     function shoveStill() {
       prompt('shove', T.shoveCalmHint, T.shove, false, function () {

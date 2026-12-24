@@ -330,7 +330,7 @@ module.exports = async (page, shot) => {
   await until(() => DS.prologueInfo().slow === 1, null, 5000, 'slow motion ends after the lock');
   f = await info();
   A(f.slowN === 5 && f.slow === 1, 'slow motion was used at five instants only (the two beams, the king\'s sweep, the first syllable, the ring locking) and the time scale is back to normal');
-  A(f.arc.join(',') === 'rally,start,go,hold,flood,charge,beam,gap,trade1,charge2,beam2,now,reel,trade3,king,walk,shove,seal,lock', 'the waves happened in order: ' + f.arc.join(' → '));
+  A(f.arc.join(',') === 'rally,start,go,hold,flood,charge,beam,gap,trade1,charge2,beam2,now,reel,trade3,reserve,king,roar,orb,sweep,empty,walk,shove,seal,lock', 'the waves happened in order: ' + f.arc.join(' → '));
   // ⑦ 고요 → 해돋이 → 이천 년 뒤 → 넘겨주는 한 줄
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'shut' && f.card; }, null, 15000, 'the silent card');
   f = await info(); A(f.card === '어스름은 빛의 탑 아래 갇혔다.\n' + TAG + '은 나오지 않았다.' && f.ally == null, 'black screen: 「' + f.card.replace(/\n/g, ' / ') + '」 (the battle is let go)');
