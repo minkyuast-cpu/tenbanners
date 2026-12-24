@@ -93,7 +93,15 @@ const CHK = {
   fightGauge(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5)], 0.5), a = s.byId.c1; a.gauge = 0; s.tick(0.05); return [a.gauge >= Math.min(60, v) && a.gauge < Math.min(60, v) + 2, 'gauge at fight start ' + a.gauge]; },
   killRally(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null), ally(3, 12, 9, null), foe(6, 5, { hp: 1 })], 0.5), b = s.byId.c2, c = s.byId.c3; b.gauge = c.gauge = 0; s.attack(s.byId.c1, s.units[3]); return [b.gauge === Math.min(20, v) && c.gauge === 0, 'near ally ' + b.gauge + ', far ally ' + c.gauge]; },
   itemUp(v, fx) { const s = sim([ally(1, 5, 5, fx), ally(2, 5, 6, null)], 0.5), a = s.byId.c1, b = s.byId.c2; s.inv.herb = 2; a.hp = b.hp = 1; s.useItem(a, 'herb', a); s.useItem(b, 'herb', b); return [a.hp > b.hp * (1 + v * 0.8) && a.gauge > b.gauge, 'herb heals ' + a.hp + ' vs ' + b.hp + ', gauge left ' + a.gauge + ' vs ' + b.gauge]; },
-  restGauge(v, fx) { const s = new D.Sim({ map: rows, units: [ally(1, 5, 5, fx), ally(2, 5, 6, null)], seed: 11, inv: {}, mode: 'zone' }), a = s.byId.c1, b = s.byId.c2; a.gauge = b.gauge = 0; run(s, 4); return [b.gauge > 0 && a.gauge > b.gauge * (1 + v * 0.8), 'rest gauge ' + a.gauge + ' vs ' + b.gauge]; },
+  restGauge(v, fx) { const s = new D.Sim({ map: rows, units: [ally(1, 5, 5, fx), ally(2, 5, 6, null)], seed: 11, inv: {}, mode: 'zone' }), a = s.byId.c1, b = s.byId.c2;
+    // 먼 길 가죽옷은 4초 전에 벌써 100에 닿는다. 차는 속도와 가득 찬 뒤의 상한을 따로 본다.
+    a.gauge = b.gauge = 0; run(s, 2);
+    const boost = [a.gauge, b.gauge], ratio = 1 + Math.min(3, v);
+    const rate = b.gauge > 0 && a.gauge < 100 && Math.abs(a.gauge - b.gauge * ratio) < 1e-6;
+    run(s, 2);
+    return [rate && a.gauge === 100 && b.gauge < 100 && b.gauge * ratio >= 100,
+      'rest gauge 2s ' + boost.join(' vs ') + ', 4s ' + a.gauge + ' vs ' + b.gauge];
+  },
   seal(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5)], 0.5), a = s.byId.c1; return [s.cast(a, 'bash', s.units[1]) === false && s.attack(a, s.units[1]) !== false, 'skills sealed, basic attack works']; },
   bossDmg(v, fx) { const s = sim([ally(1, 5, 5, fx), foe(6, 5, { role: 'boss' }), foe(7, 5)], 0.5), a = s.byId.c1; const b = s.calc(a, s.units[1], 1), n = s.calc(a, s.units[2], 1); return [b > n * (1 + v * 0.8), 'boss ' + b + ' vs mob ' + n]; },
   stRes(v, fx) { const s = sim([ally(1, 5, 5, fx)], 0.5), a = s.byId.c1; s.addStatus(a, 'poison', 10, 3); return [Math.abs(a.st.poison.t - 10 * (1 - v)) < 1e-6, 'poison lasts ' + a.st.poison.t]; },

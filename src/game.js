@@ -701,6 +701,7 @@ function startScenario(s) {
   G.view.setScene(sim, { rows: b.map, theme: b.theme, seed: s.id, decor: DS.ART === 'new' || DS.ART == null ? b.decor || [] : [] });      // 5.43.0: 방의 소품 (새 그림에서만)
   DS.duetStart(sim, s);
   DS.forgeStart(sim,sv,s);
+  DS.relayStart(sim,sv,s);
   DS.watchStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
@@ -1030,6 +1031,7 @@ function onWin() {
   if (!DS.battleLoss(G)) { DS.homeWin(sv,out); barkAny('win', true); }
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
   if (G.sim && G.sim.thirdLast && !DS.battleLoss(G)) out.thirdLast=G.sim.thirdLast;
+  if (G.sim && G.sim.relayKit && !DS.battleLoss(G)) out.relayKit=G.sim.relayKit;
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
   if (!DS.battleLoss(G)) DS.watchWin(G.sim,sv,out);
   DS.mealWin(G, out);
@@ -2719,6 +2721,7 @@ function onEvents(evs) {
     e = evs[i];
     try {      // r30: 사건 하나의 오류가 같은 프레임의 나머지 사건(승리·패배·죽음)을 삼키지 않게
     if (G.stand && standEv(e)) continue;      // 2.8 마지막 물결: 쓰러짐 · 보상 · 끝은 그 싸움의 손이 먼저
+    if (sim && sim.relayKit && (e.t === 'gearfx' || e.t === 'hit')) DS.relayEvent(sim,e);
     if (sim && e.t === 'gearfx' && sim.forgeBook) DS.forgeEvent(sim,e);
     if (sim && sim.fin && DS.finEv && DS.finEv(e)) continue;      // 2.9 마지막 싸움: 막 넘김 · 초 세기 · 새벽 (final.js)
     switch (e.t) {

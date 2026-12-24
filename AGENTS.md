@@ -88,6 +88,7 @@
 | 보물 지기 | 5.40.0. 긴 던전의 보스 판(3~29번)에는 가운데 방의 벽 쪽 구석에 궤짝 흉내쟁이(`src/pitcave.js` 의 mimic) 하나가 선다 (`src/world.js` buildScenario · `DS.SCN_LONG.chest` = { from, gold } · 무리 이름 'tr' · `u.treasure`). 목표가 아니다 (보스만 잡으면 이긴다). 자고 있다 (`calmT`): 다가가도 깨지 않고 자동 사냥 · 한 번 전진도 건드리지 않으며, 맞으면 `rouse` 가 깨운다. 깨워 두거나 자동 사냥이 달려들게 하면 봇에서 전멸과 쓰러짐이 크게 늘었다 (그렇게 되돌리지 않는다). 골드는 보통 적의 gold 배. 갱도 · 30번 · 방어전 · 1~2번에는 없다. 봇 비교는 `BOTCHEST=0`. 5.41.0: 처음 화면에 들어올 때 한 번 한 줄로 알린다 (`src/treasure.js` · 저장의 `seen.treasure`), 무리 정찰 목록에는 「보물 궤짝」 |
 | 한 칸의 각도 | 5.43.1. 본편에서 적을 직접 누른 명령의 첫 평타는 `src/footing.js`가 마지막 한 걸음을 고른다. 미리 보기와 실제 걸음은 `DS.footPlan`, 관통은 엔진의 `pierceAt`을 함께 쓴다. `tools/h_footing.js`, `tools/t_footing.js`. |
 | 해준이를 찾습니다 | 5.43.2. `src/storytrail.js`의 `DS.storyTrail`은 본편 입구와 장면의 질문, 지도에서 보이는 단서를 맡는다. `DS.storySoFar`는 1화부터 이어서 깬 만큼만 요약한다. 전투 초상은 등급 칸 없이 병과색으로 그린다. |
+| 내 것 쓰고 가 | 5.43.3. `src/relaykit.js`의 `DS.relayPlan`은 부대 교체 때 양쪽에 맞는 장비와 짝을 본다. 선택한 한 칸만 `DS.relayWear`로 교환한다. 다음 본편 전투에서 실제로 발동한 짝을 연출과 귀환 대사에 쓴다. `tools/h_relaykit.js`, `tools/t_relaykit.js`. |
 | 방의 흔적 | 5.43.0. 긴 던전(36칸)의 보스 판에는 초소 사이 방마다 벽 쪽 맨땅에 소품이 하나씩 놓인다 (`src/roomprops.js`: 꺼진 모닥불 · 부서진 수레 · 깃대 · 궤짝 더미, 그림은 `DS.artSpec2` 에 `rp_*` 로 등록). 자리는 `DS.scnProps` 가 따로 굴린 씨앗으로 정해 `buildScenario` 가 `decor` 로 돌려주고 `game.js` 가 화면(`view.decor`)에만 넘긴다: 싸움(sim)은 소품을 모른다. 그래서 길을 막지 않고 적의 자리도 그대로다 (t_roomprops 가 소품을 뺀 판과 지도 · 적이 같은지 본다). 놓는 칸은 `DS.ROOM_GROUND`(풀밭 · 돌바닥 · 모래 · 눈)뿐이고 가운데 길 세 칸과 적 옆은 피한다. 새 그림에서만 놓는다. 소품에 글자나 문양은 그리지 않는다. 싸움을 바꾸는 것(쉬어 가는 불, 함정)으로 키우려면 봇으로 먼저 잰다. |
 | 첫걸음 | 5.37.0 (주인 결정). 맹주의 이름을 쓰지 않는다. 새로 시작에서 병과를 고르면 `DS.wiStart(save, cls)`(`src/wi.js`)가 그 병과의 위인 가운데 한 사람을 맹주로 만든다 (이름 · 성별 · 필살기 · 도감이 그 위인을 따른다 · 각성 전 × `DS.WI_P.raw`). 장면은 `src/startdraw.js` `DS.startDraw`, 곡은 `src/audio.js` 의 `firstday` (우리가 지은 가락 · 다른 노래의 가락을 옮기지 않는다). 시험은 `DS.wiStartForce` 로 맹주를 정하고 `DS.startDrawOff` 로 장면을 건너뛴다 (`tools/lib.js` L.newGame 의 `hero`). 이름 칸을 되살리지 않는다. 5.42.0: 뽑힌 장면에 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (`DS.wbWorkOf` · 인연의 이름은 보이지 않는다) |
 | 밤 학교 | 5.42.2. 다음 대 첫 선택 때 바로 전 대의 세 답만 `chs.back`에 옮긴다. `src/choice.js`와 `src/nightclass.js`에서 3·13·24화의 두 대를 이어 29화 도입으로 모은다. `tools/h_nightclass.js`, `tools/t_nightclass.js`. 순서를 바꿔 갈림길이 마지막 승리일 때는 맺은 기록도 확인한다. |
@@ -141,7 +142,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 182개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 183개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

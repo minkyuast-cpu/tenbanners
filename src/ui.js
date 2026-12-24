@@ -1785,7 +1785,7 @@ DS.showResult = function (s, out, cb) {
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
     (anyDead ? '<p class="rlost">' + (deadNames.length ? '<b>' + deadNames.map(esc).join(', ') + '</b>, 돌아오지 못했다.' : '') + (deadNames.length && natNames.length ? '<br>' : '') + (natNames.length ? '<b>' + natNames.map(esc).join(', ') + '</b>, 천수를 누리고 눈을 감았다.' : '') + '<small>창을 닫으면 떠난 이를 기리고 후계를 정합니다.</small></p>' : '') +
-    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.forgeResult(out.forgeBest) + DS.thirdResult(out.thirdLast)) +
+    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.relayResult(out.relayKit) + DS.forgeResult(out.forgeBest) + DS.thirdResult(out.thirdLast)) +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');
@@ -2564,20 +2564,24 @@ function swapLine(s, id, btn, o) {
   }
   if (DS.sortieCands(s).indexOf(ch) < 0 || DS.sortieOn(s,id)) return;
   var name = hgMeta(s,ch).bn;
+  var plans = s.sortie.map(function (e) { return DS.relayPlan(s,id,e.h); });
   var line = h('<div class="swap-line" role="group" aria-label="교체할 동료"><b>' + esc(josa(name,'이가')) + ' 누구 대신 나갈까요?</b>' +
-    s.sortie.map(function (e) {
+    s.sortie.map(function (e,i) {
       var out = s.chars[e.h], team = DS.partyOrder(s,s.party.map(function (x) { return x === e.h ? id : x; }));
       var tr = DS.trioOfParty(s,team), info = tr && DS.trioInfo(tr.key,tr.st);
+      var hint=info && info.pas.length ? esc(info.pas[0]) : '', link=plans[i] && plans[i].plain;
+      if (link) hint+='<span class="kit-pair'+(link.indexOf('풀림')>=0?' off':'')+'">'+esc(link)+'</span>';
       return '<button data-in="' + id + '" data-rest="' + e.h + '">' +
         '<b>' + crestH(out,16) + esc(unitLabel(out) + ' ' + hgMeta(s,out).bn) + '</b>' +
         '<strong>' + (info ? esc(info.title) + ' · ' + tr.st + '단계' : '삼합 없음') + '</strong>' +
-        (info && info.pas.length ? '<small>' + esc(info.pas[0]) + '</small>' : '') + '</button>';
-    }).join('') + '</div>');
+        (hint ? '<small>'+hint+'</small>' : '') + '</button>';
+    }).join('') + plans.map(function (plan,i) { return DS.relayButton(plan && plan.offer,i); }).join('') + '</div>');
+  line.kitPlans = plans;
   A('tap'); btn.textContent = '취소'; btn.setAttribute('aria-expanded','true');
   btn.closest('[data-ch]').insertAdjacentElement('afterend',line);
   line.scrollIntoView({block:'nearest'});
 }
-function swapIn(s, id, out, o) {
+function swapIn(s, id, out, o, kit) {
   if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return; }
   var ready = DS.sortieCands(s);
   if (s.sortie.length !== DS.SORTIE_N() || !DS.sortieOn(s,out) || DS.sortieOn(s,id) ||
@@ -2585,9 +2589,10 @@ function swapIn(s, id, out, o) {
     o.draw(); return;
   }
   var a = hgMeta(s,s.chars[id]).bn, b = hgMeta(s,s.chars[out]).bn;
+  if (kit && !DS.relayWear(s,kit)) { o.draw(); toast('편성이나 장비가 바뀌었어요. 다시 골라 주세요.'); return; }
   DS.sortieSet(s, s.sortie.map(function (e) { return e.h === out ? id : e.h; }));
   A('ok'); DS.rebuildParty(); DS.updateQuest(); U.persist(); o.draw();
-  toast(a + ' 출전 · ' + b + ' 쉬기',2200);
+  toast(a + ' 출전 · ' + b + ' 쉬기' + (kit ? ' · ' + DS.gear(kit.take).name + ' 장착' : ''),2200);
 }
 // 부대 탭의 손잡이 (openMenu 가 부른다): 처리했으면 true
 function partyClick(e, o) {
@@ -2618,6 +2623,11 @@ function partyClick(e, o) {
   if ((b = t.closest('.hgm [data-info], .hkk [data-info], .bar2 [data-info]'))) { A('tap'); mercInfo(+b.dataset.info, o); return true; }
   if (t.closest('[data-hinfo]')) { A('tap'); heroInfo(o); return true; }
   if (t.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return true; }
+  if ((b = t.closest('.swap-line [data-pass]'))) {
+    var plan = b.closest('.swap-line').kitPlans[+b.dataset.pass], kit = plan && plan.offer;
+    if (kit) swapIn(s,kit.a.id,kit.b.id,o,kit);
+    return true;
+  }
   if ((b = t.closest('.swap-line [data-rest]'))) { swapIn(s,+b.dataset.in,+b.dataset.rest,o); return true; }
   if ((b = t.closest('[data-sotg]'))) {
     if (b.hasAttribute('aria-expanded') && s.sortie.length === DS.SORTIE_N()) swapLine(s,+b.dataset.sotg,b,o);

@@ -10434,3 +10434,35 @@ html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc
 .trail-now { margin:4px 0 12px; padding:0 6px 0 12px; border-left:2px solid #6ac6bf; }
 .trail-now b { display:block; font-size:13px; color:#84ddd2; margin-bottom:3px; }
 @media (orientation:landscape) { .drama .dr-caption { right:53%; } }
+
+/* 내 것 쓰고 가. 사람만 바꾸는 원래 단추 아래 같은 열에 교환할 두 물건을 나란히 놓는다. */
+.menu .swap-line .kit-pair {display:block;margin-top:4px;font-weight:700;color:#ffe4a6;font-size:12px}
+.menu .swap-line .kit-pair.off {color:#ffbe9e}
+.menu .swap-line .kit-pass {
+  display:grid;align-content:center;gap:4px;min-width:0;min-height:44px;padding:8px;
+  text-align:left;color:var(--camp-paper);background:linear-gradient(115deg,#352d26,#272631);
+  border:1px solid #b99457;border-radius:9px;font:500 13px/1.36 var(--f-ui);
+  word-break:keep-all;overflow-wrap:anywhere
+}
+.menu .swap-line .kit-pass b {display:flex;align-items:center;gap:5px;color:#ffe4a6;font-weight:700}
+.menu .swap-line .kit-pass strong {color:#fff1c9}
+.menu .swap-line .kit-pass small {color:#99e3d5;font-size:12px}
+.menu .swap-line .kit-pass:active {border-color:#ffe298;background:#493620}
+.menu .swap-line button:focus-visible {outline:2px solid #ffe298;outline-offset:-2px}
+@media (orientation:landscape) and (max-height:450px) {
+  .menu .swap-line:has(.kit-pass) [data-rest] {padding:5px 7px;gap:1px 5px}
+  .menu .swap-line .kit-pass {grid-template-columns:auto minmax(0,1fr);gap:2px 6px;padding:4px 7px;font-size:12px}
+  .menu .swap-line .kit-pass small {grid-column:1/-1}
+}
+
+@media (orientation:landscape) and (max-height:360px) {
+  .menu .hgrid .swap-line:has(.kit-pass) {padding:3px 7px;gap:3px 7px}
+  .menu .swap-line:has(.kit-pass) [data-rest] {padding:3px 6px;min-height:44px}
+  .menu .swap-line:has(.kit-pass) [data-rest] small {line-height:1.25}
+  .menu .swap-line .kit-pair {display:inline-block;margin:0 0 0 5px}
+  .menu .swap-line .kit-pass {padding:3px 6px;gap:1px 5px;line-height:1.25}
+}
+@media (max-width:350px) {
+  .menu .hgrid .swap-line:has(.kit-pass) {padding:6px;gap:5px}
+  .menu .swap-line:has(.kit-pass) [data-rest], .menu .swap-line .kit-pass {padding:6px;gap:3px}
+}
