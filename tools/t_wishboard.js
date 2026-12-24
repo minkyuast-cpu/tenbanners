@@ -53,7 +53,7 @@ module.exports = async function (page, shot, L) {
   await tap('.dxhall:not(.ghost) .sfoot [data-close]');
   A(/달마루 · 별하 · 성돌/.test(await page.innerText(bar)) && /찜 3명/.test(await page.innerText('.mercs .wipity')) &&
     await ev(() => { const s=DS.G.save, r=DS.Save.read(localStorage.getItem(DS.Save.KEY));
-      return r.wi.w.join() === s.wi.w.join() && !('wtk' in s) && s.tickets === 12 && !s.wi.p && !s.wi.t;
+      return r.wi.w.join() === s.wi.w.join() && !('wtk' in s) && s.tickets === 0 && !s.wi.p && !s.wi.t;
     }), '영웅관을 다시 열지 않아도 맞고 모집 횟수와 표는 그대로다');
   await tap(bar); await L.sleep(1800);
   A(await fits(board+'.sheet, '+board+'.sb, '+board+'button') && /10% 확률로 찜한 후보 중 한 명이 와요\. 30번 안에는 꼭 와요/.test(await page.innerText(board+'.sb')), '위인이 올 때의 확률을 안내한다');

@@ -641,12 +641,13 @@ DS.recruitWhy = function (save) {
   if (!DS.heroRoom(save).length && !DS.closedCls(save).length) return '막사가 가득 찼다 (' + (DS.MERC_MAX || 50) + '명). 방출하면 자리가 난다';
   return '';
 };
-// 닫힌 가문 cls 를 연다: 새 가문 + 그 가문의 가주 m (없으면 등급 g 로 하나 굴린다). 레벨은 모집한 영웅과 같다 (DS.recruitL — 부대 평균보다 조금 아래). 장비는 그 단 아래의 기본 차림
-DS.houseOpen = function (save, cls, m, g) {
+// 닫힌 가문 cls 를 연다: 새 가문 + 그 가문의 가주 m (없으면 등급 g 로 하나 굴린다). 레벨은 모집한 영웅과 같다 (DS.recruitL — 부대 평균보다 조금 아래). 모집으로 처음 열린 자리에는 기본 장비를 주지 않는다.
+DS.houseOpen = function (save, cls, m, g, empty) {
   if (!DS.CLASSES[cls] || DS.closedCls(save).indexOf(cls) < 0) return null;
   var woke = DS.fzWoke && DS.fzWoke(save, cls) ? save.fzShut[cls] : null;      // 2.2.9: 지난 세대에 합일로 잠들었던 가문이 다시 열린다
   m = m || DS.addMerc(save, DS.heroType(cls), g || 3, 0);
   var ch = DS.addChar(save, cls, DS.pL(m), '');
+  if (empty) ch.w = ch.a = null;      // 장비를 가방으로 옮기지 않는다. 이미 열린 자리와 맹주의 장비는 그대로 둔다.
   m.nc = cls; m.o = ch.id; m.h = 1; delete m.sb; ch.Ls = ch.L; ch.op = 1;      // op: 영웅관에서 연 가문 (보이는 표시만)
   if (woke) { ch.reop = { g: DS.genNow(save), from: woke.g, n: woke.n || '', rep: woke.rep || '', early: woke.early ? 1 : 0 }; delete save.fzShut[cls]; }
   if (DS.nfGive) DS.nfGive(m);
@@ -672,7 +673,7 @@ DS.recruitHero = function (save, rnd, opt) {
   }
   if (shut.length && !opt.ch) save.hpity = nc ? 0 : (+save.hpity || 0) + 1;
   if (nc) {
-    var mo = DS.addMerc(save, DS.heroType(nc), g, 0), hc = DS.houseOpen(save, nc, mo);
+    var mo = DS.addMerc(save, DS.heroType(nc), g, 0), hc = DS.houseOpen(save, nc, mo, g, true);
     return { m: mo, ch: hc, role: 'open', g: g, reopen: hc && hc.reop ? hc.reop : null };
   }
   var vac = DS.vacant(save, ch);
@@ -800,12 +801,12 @@ DS.enemySpec = function (type, L, o) {
 };
 
 // ── 저장 데이터 ──
-DS.START_TICKETS = 12;
+DS.START_TICKETS = 0;
 DS.newSave = function (name, heroCls) {
   var s = {
     v: DS.SAVE_V || 11, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
     items: { herb: 5, mana: 2, endo: 1 }, cleared: {}, visited: { haemil: true },
-    gear: {}, mercs: [], mnid: 1, sortie: [], tickets: DS.START_TICKETS, pity: 0, fallen: [],      // r35: 처음 모집권 1장 (예전 2장) · 2.2.4: 다시 2장 — 가문이 영웅관에서만 열리니 첫 두 가문을 바로 열 수 있게 (초반에 셋이 함께 싸운다)
+    gear: {}, mercs: [], mnid: 1, sortie: [], tickets: DS.START_TICKETS, pity: 0, fallen: [],
    
     zone: 'haemil', pos: null, town: 'haemil', crest: false, pit: 1, pitBest: 0, pitCur: 1, pitV: 2, kills: 0, time: 0,
     opt: { sfx: true, bgm: true, speed: DS.spdOf(), refill: true }, seen: {}, perk: null, news: [], ver: DS.VERSION || ''

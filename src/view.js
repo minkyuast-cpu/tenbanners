@@ -1098,6 +1098,7 @@ V.frame = function (dt, evs) {
   if (this.fin && this.drawFin) { try { this.drawFin(g, 1, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin1'); } }      // 2.9: 어스름의 사슬
   if (this.cer) for (var cid in this.cer) { this.drawCer(g, true); break; }
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
+  if (this.sim && this.sim.rear && (this.sim.rear.until>this.sim.t || this.sim.rear.sign>this.sim.t)) DS.rearDraw(this,g);
   if (this.sim && this.sim.relayLight) DS.relayDraw(this,g);
   if (this.thirdLight) DS.thirdDraw(this,g);
   if (this.sim && this.sim.duet) DS.duetDraw(this,g);

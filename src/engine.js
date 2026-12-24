@@ -644,6 +644,7 @@ P.hurt = function (v, dmg, src, o) {
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
   if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
+  if (this.rear && this.rear.until>this.t) DS.rearHit(this,src,v,he);
   if (this.duet) DS.duetHit(this, src, v, he);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
@@ -748,6 +749,7 @@ P.checkAll = function () {
 };
 P.nextWave = function () {
   var wv = this.waves.shift(), self = this; if (!wv) return;
+  if (this.rear) DS.rearArrive(this,wv);
   this.emit({ t: 'wave', n: wv.n || 0, text: wv.text });
   wv.units.forEach(function (s) { var u = self.add(s); if (u) { u.aggro = true; } });
   this.combat = true;
@@ -1470,6 +1472,7 @@ P.dodge = function (u) {
 P.setOrder = function (id, o) {
   var u = this.byId[id]; if (!u || u.dead || u.side !== 'ally') return;
   if (u.evadeAim) delete u.evadeAim;
+  if (this.rear && o) delete this.rear.line[id];
   if (this.watch && this.watch.pick && this.watch.pick.id === id) this.watch.pick=null;      // 망루에서 새로 내린 명령이 다음 습격 예약보다 먼저다
   u.order = o;
   if (o && o.t === 'move') u.holdT = 0;
@@ -2056,6 +2059,11 @@ P.aiCmd = function (u) {
     else if (this.goNear(u, lead.x, lead.y, 2, 160) !== 'here') return;
   }
   var v = this.pickTarget(u, foes);
+  if (v && this.rear && this.rear.until>this.t) {
+    var guard=DS.rearStep(this,u,v,foes);
+    if (guard===true) return;
+    if (guard) v=guard;
+  }
   if (this.duet && this.duet.open) v = DS.duetTarget(this, u, v);
   if (v) {
     this.engage(u, v, 1, this.reach(u), cc ? function () { return this.cmdFire(u, v, foes); } : function () { return this.attack(u, v); }, zseek ? 80 : 0);

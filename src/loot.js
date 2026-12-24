@@ -799,6 +799,7 @@ function legReach(save, id) {
 DS.legFound = function (save, id) {
   if (!save || !id || !UNIQ[id.split('.')[0]] || !legOf(id)) return 0;
   if (legOwned(save, id)) return 2;
+  if (Array.isArray(save.offered) && save.offered.indexOf(id) >= 0) return 1;
   var f = legOf(id).from || '';
   if (f.indexOf('zone:') === 0) return 0;
   if (f.indexOf('scn:') === 0) return save.cleared && save.cleared[+f.slice(4)] ? 1 : 0;
@@ -1066,6 +1067,11 @@ DS.ghTidy = function (save) {
 };
 // 불러올 때 (save.js 의 fixSave 가 부른다): 깨진 칸을 고치고, 지니지 않는 기록을 지우고, 지금 든 손을 맞춘다. 옛 저장은 빈 칸으로 시작한다
 DS.lootFix = function (s) {
+  if (s.offered != null) {
+    var known = legIds(), seen = Array.isArray(s.offered) ? s.offered.slice(0, known.length) : [];
+    s.offered = known.filter(function (key) { return seen.indexOf(key) >= 0; });
+    if (!s.offered.length) delete s.offered;
+  }
   var gh = ghState(s), id, r;
   for (id in gh) {
     if (!own(gh, id)) continue; r = gh[id];
@@ -1281,6 +1287,7 @@ var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 �
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
 function bselInfo(save) { var ids = Object.keys(BSEL).filter(function (id) { return bselCan(save, id); }), n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
 DS.lootUI = {
+  recast: function (s) { return bulkOpen || bselInfo(s).n ? '' : DS.recastEntry(s); },
   // 가방 탭의 장비 구역 (HTML). r12: 줄 문법 = [고르기] 그림 · 눈금 이름 · 수치 · 줄 끝 「장착」 하나. 줄을 누르면 자세히. 파는 것은 창 아래 붉은 단추 하나
   bag: function (save) {
     lootState(save);
@@ -1288,8 +1295,8 @@ DS.lootUI = {
     var dex = DS.legDex(save), dn = dex.filter(function (x) { return x.found; }).length;      // 2.6.1: 소지 한도 옆에 전설 도감으로 가는 단추
     h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
-    if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
     var bo = bulkOpen || si.n > 0;
+    if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
     if (!bo && DS.outfitHtml) h += DS.outfitHtml(save);      // 팔 물건을 고르는 동안에는 가방에서 빼지 않는다
     if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',

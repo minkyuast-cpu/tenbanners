@@ -70,11 +70,22 @@ DS.wiPullShow = function (r, cb) {
   DS.wiCut(r, function () {
     if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. ' + (r.wi.gain ? '능력 +' + r.wi.gain + '%. ' : '') + '이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
     if (k === 'dup') return fin((r.wi.wish && r.wi.young ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
-    var ch = r.ch, cn = ch ? CLSN(ch.cls) : '';
-    var note = r.role === 'open' ? '<b class="ok">새 가문</b> ' + DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : r.role === 'bear' ? DS.houseCrest(ch.cls, 14) + esc(cn) + ' <b>가주</b>' : '<b>막사</b> <small>' + esc(ch ? CLSN(ch.cls) : '') + ', 같은 병과 가주가 떠나면 잇는다</small>';
-    var msg = (r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' ' + (r.role === 'open' ? cn + '의 첫 가주가 되었다' : r.role === 'bear' ? cn + '의 가주가 되었다' : '막사에 들었다') + '. 「' + w.q + '」';
-    if (!U.showPull) return fin(msg);
-    U.showPull([r.m], function () { if (r.role === 'open' && DS.houseOpenShow) DS.houseOpenShow(r, function () { fin(msg); }); else fin(msg); }, [note]);
+    var ch = r.ch, cn = CLSN(w.cls), sk = DS.SKILLS[DS.wiUlt(w.id,false)];
+    var field = ch && s.party.indexOf(ch.id) >= 0 && DS.bearer(s,ch,true) === r.m;
+    var where = r.role === 'sb' ? '막사 대기' : (field ? '출전' : '대기') + (r.role === 'open' ? ' · 장비 없음' : ' · 자리 물려받음');
+    var msg = (r.wi.wish ? '찜한 ' : '') + U.josa(w.n,'이가') + ' ' + (r.role === 'sb' ? '막사에 들었다' : '합류했다') + '. 「' + w.q + '」';
+    var o = U.overlay('<section class="ink-join"><div class="ink-body">' +
+      DS.wiPortrait(w,porOf(r,5),w.t,cn + ' · ' + DS.pL(r.m) + '레벨') +
+      '<h2>' + esc(r.role === 'open' ? '새 병과 합류' : k === 'again' ? '다시 만난 동료' : '새 동료') + '<span>' + esc(where) + '</span></h2>' +
+      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article><strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
+      '</p><p class="ink-con">' + esc(w.con.d) + '</p></article><div class="ink-vs">같은 병과 기본 능력과 비교</div>' +
+      DS.wiDeltas(w) + '<div class="ink-traits">' + U.arrivalStats(r.m) + '</div></div>' +
+      '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
+    U.hydrate(o);
+    o.onclose = function () {
+      if (r.reopen && DS.houseOpenShow) DS.houseOpenShow(r,function () { fin(msg); });
+      else fin(msg);
+    };
   });
 };
 // ── 5.31.0 열 번 모집의 결과: 가장 반가운 한 사람의 장면 뒤에 열 사람을 한 장에 ──
@@ -89,18 +100,18 @@ DS.wiTenShow = function (rs, cb) {
   var n = { 'new': 0, again: 0, up: 0, dup: 0 }, wish = 0, open = 0;
   var yg = 0;      // 5.33.0: 각성한 위인이 또 와서 젊어진 수
   rs.forEach(function (r) { n[r.wi.k] = (n[r.wi.k] || 0) + 1; if (r.wi.wish) wish++; if (r.role === 'open') open++; if (r.wi.young) yg++; });
-  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', yg ? '젊어진 위인 ' + yg + '명' : '', n.dup - yg > 0 ? '모집권 ' + (n.dup - yg) + '장' : '', open ? '새 가문 ' + open + '곳' : ''].filter(Boolean).join(' · ');
+  var sum = [n['new'] + n.again ? '새로 온 위인 ' + (n['new'] + n.again) + '명' : '', n.up ? '각성 ' + n.up + '명' : '', yg ? '젊어진 위인 ' + yg + '명' : '', n.dup - yg > 0 ? '모집권 ' + (n.dup - yg) + '장' : '', open ? '새 병과 ' + open + '종' : ''].filter(Boolean).join(' · ');
   function sheet() {
     var marked = [];
     var h = '<div class="result ten r26"><h2>' + (rs.length >= 10 ? '열 사람이 왔다' : rs.length + '명이 왔다') + '</h2><p class="dim tensum">' + esc(sum) + '</p><div class="tenlist">' + rs.map(function (r, i) {
       var w = W[r.wi.id], k = r.wi.k, ch = r.ch;
-      var where = k === 'up' || k === 'dup' ? '함께 있다' : r.role === 'open' ? '새 가문의 가주' : r.role === 'bear' ? '가주' : '막사';
+      var where = k === 'up' || k === 'dup' ? '함께 있다' : r.role === 'open' ? '합류' : r.role === 'bear' ? '교대' : '막사';
       // 열 명이 한꺼번에 왔을 때, 가주 중 실제로 싸우러 나가는 사람만 짚는다.
       var on = ch && marked.indexOf(ch.id) < 0 && sv().party.indexOf(ch.id) >= 0 &&
         (ch.id === sv().hero ? ch.ps : DS.bearer(sv(), ch, 1)) === r.m;
       if (on) { marked.push(ch.id); where = '출전'; }
       var tag = k === 'up' ? '각성' + (r.wi.gain ? ' +' + r.wi.gain + '%' : '') : k === 'dup' ? (r.wi.young ? r.wi.young + '살 젊어짐' : '모집권 1장') : k === 'again' ? '다시' : '새로';
-      return '<button type="button" class="tenrow k-' + k + (on ? ' ten-on' : '') + (r.wi.wish ? ' wish' : '') + (r.wi.young ? ' yg' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span>' +
+      return '<button type="button" class="tenrow k-' + k + (on ? ' ten-on' : '') + (r.wi.wish ? ' wish' : '') + (r.wi.young ? ' yg' : '') + '" data-widex="' + w.id + '" style="--i:' + i + '"><i class="tenpor">' + porOf(r, 2) + '</i><span class="tentx"><b>' + esc(w.n) + '</b><small>' + esc(CLSN(w.cls) + ' · ' + where) + '</small></span><span class="ink-ten">' + esc(DS.SKILLS[DS.wiUlt(w.id,k === 'up' || k === 'dup')].name) + '</span>' +
         '<em class="tentag">' + (r.wi.wish ? '<u>찜</u>' : '') + esc(tag) + '</em></button>';
     }).join('') + '</div><div class="pbtns"><button class="btn gold wide" data-close>확인</button></div></div>';
     var o = U.overlay(h, 'modal center pullov tenov');
@@ -252,8 +263,7 @@ function cardHtml(r) {
 }
 function detailHtml(r, s) {
   var w = r.w, met = r.st !== 'none', S = DS.SKILLS['w_' + w.id], X = DS.SKILLS['w_' + w.id + '_x'];
-  var h = '<div class="widet"><div class="widh"><span class="wipor big">' + lookOf(w, r.aw, 4) + '</span><div><small>' + esc((met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls)) + '</small><b>' + esc(canShow(r) ? w.n : '???') + '</b>' +
-    '<em>' + esc(w.era ? w.era.rg + ' · ' + w.era.age : '') + '</em></div></div>';
+  var h = '<div class="widet">' + DS.wiPortrait(w,lookOf(w,r.aw,5),(met ? (r.a ? w.at : w.t) : '아직 만나지 못한 위인') + ' · ' + CLSN(w.cls),w.era ? w.era.rg + ' · ' + w.era.age : '');
   h += '<div class="wiactions">' + (canShow(r) ? '<button class="btn" data-show-wi="' + w.id + '">기술 구경</button>' : '') + '<button class="btn" data-wipick>다른 위인과 비교</button></div>';
   h += wishHtml(r, s);
   var work = canShow(r) && DS.wbWorkOf(w.id);
@@ -263,7 +273,8 @@ function detailHtml(r, s) {
       (count >= work.need ? '맺어짐' : count + '/' + work.need + '명') + ' ›</b></button>';
   }
   var bow = DS.bowTip(S), wind = !bow && DS.windTip(S);
-  if (met) h += '<q class="wiq">' + esc(w.q) + '</q>';
+  if (met) h += '<q class="wiq">' + esc(w.q) + '</q><p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p>';
+  h += '<div class="ink-vs">같은 병과 기본 능력과 비교</div>' + DS.wiDeltas(w);
   h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
     (S.ride ? '<p class="wi-ride"><b>기병 전법 · '+esc(DS.rideBook[S.ride].name)+'</b>'+esc(DS.rideBook[S.ride].text)+'</p>' : '') +
     (wind ? '<p class="wi-ride"><b>함께 겨누기 · 수동 필살기</b>'+esc(wind)+'</p>' : '') +

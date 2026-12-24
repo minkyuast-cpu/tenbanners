@@ -40,8 +40,8 @@ module.exports = async function (page, shot, L) {
     const f = DS.newSave('새판', 'inf'), o = DS.newSave('옛판','inf');
     o.ver = '2.20.0'; o.pmail = [{id:'wi2210',wtk:999}];
     const t = DS.Save.read(JSON.stringify(o));
-    return !DS.giftFresh(f) && f.tickets === 12 && !('wtk' in f) && !f.pmail && !('wtk' in t) && t.tickets === 12 && !t.pmail && !DS.giftTake(t,'wi2210') && t.tickets === 12;
-  }), 'twelve starter tickets of one kind and no claim for legacy or forged promotions');
+    return !DS.giftFresh(f) && f.tickets === 0 && !('wtk' in f) && !f.pmail && !('wtk' in t) && t.tickets === 0 && !t.pmail && !DS.giftTake(t,'wi2210') && t.tickets === 0;
+  }), 'zero starter tickets and no claim for legacy or forged promotions');
   c = await ev(() => { var t = JSON.parse(localStorage.getItem(DS.Save.KEY)), t0 = t.tickets || 0; t.wtk = 'x'; var a = DS.Save.read(JSON.stringify(t)); t.wtk = 5000; var b = DS.Save.read(JSON.stringify(t)); return { a: a.tickets - t0, aw: 'wtk' in a, b: b.tickets - t0, bw: 'wtk' in b }; });
   A(c.a === 0 && !c.aw && c.b === 99 && !c.bw, 'a broken old 위인 ticket count adds nothing and a huge one is capped at 99 before it becomes tickets ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.openShop('merc'); }); await sleep(500);

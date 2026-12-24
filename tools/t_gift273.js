@@ -4,7 +4,7 @@ module.exports = async function (page, shot, L) {
   const res = await page.evaluate(() => {
     const d = DS, ids = ['thanks273','gold2123','ttuk274','leg2140','wi2210','v3open','parody5110','doom5120','v4open'];
     const fresh = d.newSave('김한울','arc'), bad = [];
-    if (fresh.tickets !== 12 || 'wtk' in fresh || d.giftFresh(fresh) || d.giftInbox(fresh).length) bad.push('start');      // 5.32.0: 모집권은 한 가지 (12장)
+    if (fresh.tickets !== 0 || 'wtk' in fresh || d.giftFresh(fresh) || d.giftInbox(fresh).length) bad.push('start');      // 5.32.0: 모집권은 한 가지 (12장)
     for (let flags = 0; flags < 128; flags++) {
       let s = d.newSave('그날','inf');
       s.ver = '5.17.0'; s.build = '10.17.0'; s.gold = 137; s.tickets = 2 + flags;

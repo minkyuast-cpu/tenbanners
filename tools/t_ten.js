@@ -5,10 +5,11 @@ module.exports = async function (page, shot, L) {
   const vp = page.viewportSize(), last = "[].slice.call(document.querySelectorAll('#app .ov')).pop()";
   await L.newGame(page, { cls: 'inf', name: '김열번', plain: true });      // 5.36.0: 열 사람이 모두 새로 오는 것을 세는 시험이라 맹주는 위인이 아닌 사람으로 await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; DS.G.quiet = true; s.opt.cine = 'full'; });
-  // ① 새 판: 처음 받은 모집권으로 열 번 (5.32.0: 모집권은 한 가지, 12장)
+  // ① 모아 둔 모집권으로 열 번
+  await ev(() => { DS.G.save.tickets = 12; });
   await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(700);
   let c = await ev(() => { const s = DS.G.save, o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pull10]'), one = o.querySelector('[data-pull="1"]'), r = b.getBoundingClientRect(), r1 = one.getBoundingClientRect(); return { wtk: s.tickets, plan: DS.tenPlan(s), t: b.innerText.replace(/\s+/g, ' '), gold: b.classList.contains('gold'), h: r.height, side: Math.abs(r.top - r1.top) < 2 && r.left > r1.right - 1, fit: r.right <= innerWidth + 0.5, g0: s.gold, n0: s.mercs.filter(m => m.wi).length }; });
-  A(c.wtk === 12 && c.plan.w === 0 && c.plan.t === 10 && c.plan.g === 0 && c.plan.ok && /^열 번 모집 모집권 10장$/.test(c.t) && c.gold && c.h >= 44 && c.side && c.fit, 'a new game can call ten at once with its ten tickets: 「' + c.t + '」, next to the single button');
+  A(c.wtk === 12 && c.plan.w === 0 && c.plan.t === 10 && c.plan.g === 0 && c.plan.ok && /^열 번 모집 모집권 10장$/.test(c.t) && c.gold && c.h >= 44 && c.side && c.fit, 'a player saving up 12 tickets can spend ten at once: 「' + c.t + '」, next to the single button');
   await shot('ten_button');
   const g0 = c.g0;
   await page.click('#app .ov [data-pull10]'); await L.sleep(1500);
@@ -29,7 +30,7 @@ module.exports = async function (page, shot, L) {
   });
   A(check.valid && check.marked,'every draw matches a recruit, awakening or duplicate and each active recruit is marked once');
   A(c.n === 10 && c.h2 === '열 사람이 왔다' && c.wtk === 0 && c.gold === g0 && c.wi === check.size && !c.cut, 'ten heroes came for ten tickets and no gold (' + c.wi + ' heroes in the house now); quiet play shows no scene');
-  A(/새로 온 위인 \d+명/.test(c.sum) && c.por === 10 && c.fit && !c.small && c.rh >= 44 && !/[—–]|위력|undefined/.test(c.t), 'one sheet lists all ten with faces: 「' + c.sum + '」 (' + c.tags + ')');
+  A(/새로 온 위인 \d+명/.test(c.sum) && c.por === 10 && await page.locator(".tenrow .ink-ten").count() === 10 && c.fit && !c.small && c.rh >= 44 && !/[—–]|위력|undefined/.test(c.t), 'one sheet lists all ten with faces: 「' + c.sum + '」 (' + c.tags + ')');
   await shot('ten_sheet');
   await page.click('.tenov [data-close]'); await L.sleep(500);
   c = await ev(() => ({ toast: (document.querySelector('#toast') || {}).innerText || '', open: !!document.querySelector('.tenov') }));

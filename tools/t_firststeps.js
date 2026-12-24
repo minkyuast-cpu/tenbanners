@@ -18,9 +18,10 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => {
     const s = DS.G.save, t = DS.Save.read(JSON.stringify(s));
     DS.showGiftMail(null);
-    return DS.townBadges(s).merc === '모집권 12' && [s,t].every(x => !('wtk' in x) && !x.pmail && !x.ltk && !x.pwi && x.tickets === 12)
+    return DS.townBadges(s).merc === '' && [s,t].every(x => !('wtk' in x) && !x.pmail && !x.ltk && !x.pwi && x.tickets === 0)
       && !document.querySelector('.gmov,#giftBtn');
-  }), 'twelve tickets of one kind (5.32.0), no inbox or popup on a fresh start');
+  }), 'no tickets, no inbox or popup on a fresh start');
+  await ev(() => { DS.G.save.tickets = 12; DS.G.mercSeen = false; }); await L.sleep(700);
   await click('#quest b'); await L.sleep(2000); await see('hall');
   A(await fits('.ov.mercs .sb,.first-team,.first-team>div') && await ev(() =>
     document.querySelectorAll('.first-team .vacant').length === 2 && !!document.querySelector('[data-firstgate="1"]')), 'one member can visit the gate');
@@ -30,7 +31,7 @@ module.exports = async function (page, shot, L) {
     return btn && /12/.test(btn.textContent) && (innerWidth>innerHeight || btn.getBoundingClientRect().top < innerHeight) &&
       row.scrollWidth<=row.clientWidth+1 && title.getBoundingClientRect().height<=30 && row.getBoundingClientRect().height<112
       && /모집권 12/.test(document.querySelector('.ov.mercs .tkpill').textContent);
-  }), 'starter tickets visible in the hall');
+  }), 'earned tickets visible in the hall');
   await click('[data-firstgate]');
   await page.waitForSelector('.gate-window #goScn'); await see('gate');
   A(await fits('.gate-window .sb,.gate-window .facts') && await ev(() =>

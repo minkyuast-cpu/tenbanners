@@ -15,7 +15,7 @@ module.exports=async function(page,shot,L) {
     n.click();
     const d=document.querySelector('.ndet'),c=DS.CLASSES[n.dataset.c],r=n.getBoundingClientRect();
     if(!n.matches('[aria-pressed=true]') || !d.querySelector('.camp-sky canvas') || !d.innerText.includes(c.name) ||
-        /솔바람|가문|연맹/.test(d.innerText) || !d.innerText.includes('12장') || r.width<44 || r.height<44 || n.scrollWidth>n.clientWidth+1) return '';
+        /솔바람|가문|연맹/.test(d.innerText) || /모집권\s*\d+장/.test(d.innerText) || !d.innerText.includes('영웅관') || r.width<44 || r.height<44 || n.scrollWidth>n.clientWidth+1) return '';
     return d.querySelector('.ndh small').innerText;
   }));
   A(lines.length===10 && new Set(lines).size===10 && lines.every(Boolean),'열 병과가 각자 말하고 연맹 이름은 따로');

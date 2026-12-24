@@ -460,12 +460,12 @@ DS.Save = {
   }
 };
 // 회귀자 특전: 예전 기록에 따라 조금씩 다르다
-DS.returneePerk = function (r) {
+DS.returneePerk = function (r, late) {
   var c = r ? r.cleared || 0 : 0;
   var p = { rank: c >= 32 ? '끝을 본 회귀자' : c >= 16 ? '노련한 회귀자' : c >= 5 ? '돌아온 회귀자' : '회귀자',
             exp: c >= 32 ? 0.2 : c >= 16 ? 0.15 : 0.1, gold: 500 + 100 * c, items: { herb: 5 + (c >= 8 ? 3 : 0), mana: 3, endo: 2 }, cleared: c };
-  p.tickets = c >= 32 ? 4 : c >= 16 ? 3 : 2;      // 2.2.0: 영웅 모집권 (값이 비싸져 장 수를 줄였다)
-  p.lines = ['칭호 「' + p.rank + '」', '시작 골드 +' + p.gold, '약초 ' + p.items.herb + ', 마나초 3, 기운초 2', '영웅 모집권 ' + p.tickets + '장', '경험치 +' + Math.round(p.exp * 100) + '% (계속 유지)'];
+  p.tickets = late ? (c >= 32 ? 4 : c >= 16 ? 3 : 2) : 0;      // 이미 진행한 판에 밀린 특전만 보존한다.
+  p.lines = ['칭호 「' + p.rank + '」', '시작 골드 +' + p.gold, '약초 ' + p.items.herb + ', 마나초 3, 기운초 2'].concat(p.tickets ? ['영웅 모집권 ' + p.tickets + '장'] : [], '경험치 +' + Math.round(p.exp * 100) + '% (계속 유지)');
   return p;
 };
 // 저장에 특전을 적용한다. late = 이미 진행 중인 저장에 뒤늦게 드리는 경우
@@ -532,7 +532,7 @@ DS.giftTake = function (s, id) {
   return m.tk || 0;
 };
 DS.grantReturnee = function (s, r, late) {
-  var p = DS.returneePerk(r), k, h = s.chars[s.hero];
+  var p = DS.returneePerk(r, late), k;
   s.perk = { rank: p.rank, exp: p.exp, from: r.from, cleared: p.cleared };
   s.gold = (s.gold || 0) + p.gold;
   for (k in p.items) s.items[k] = (s.items[k] || 0) + p.items[k];

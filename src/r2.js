@@ -41,7 +41,7 @@ var TX = DS.R2_TXT = {
   rw: '끝까지 걸으면 선 가문마다 가문 공훈 +{m}. 박물관에 패가 걸린다.',
   goKnown: '아는 길로', goR2: '두 번째 길로', sure: '두 번째 길로 간다. 한 번 더 누르면 정한다',
   picked: '두 번째 길로 나선다', pickedKnown: '아는 길로 걷는다',
-  gateEye: '두 번째 길, {p}번째 걸음', rear: '숨은 무리: 길목의 첫 무리가 뒤에서 온다', lvl: '적 레벨은 이 걸음의 것이다',
+  gateEye: '두 번째 길, {p}번째 걸음', rear: '첫 무리가 뒤에서 온다. 「여기서 받기」를 누르면 자동 동료들이 멀리 쫓지 않고 맞선다.', lvl: '적 레벨은 이 걸음의 것이다',
   hud: '두 번째 길', noitem: '빈 가방: 이 판에서는 약초와 마나초를 쓸 수 없다', rearBan: '뒤에서 온다!', heroBan: '이름 잃은 영웅이 왔다!',
   res: '두 번째 길, {n} / {of}', fin: '두 번째 길을 끝까지 걸었다. 선 가문 {h}곳에 가문 공훈 +{m}',
   finStory: ['{g}대째는 아무도 걷지 않은 길을 끝까지 걸었다.', '박물관에 패가 하나 걸렸다. 선대 단톡방이 조용하다. 부러운 것이다.'],
@@ -242,6 +242,7 @@ DS.r2Arm = function (sim, save, sc) {
     sim.units.forEach(function (u) { if (u.side === 'ally' && u.ult) { u.ult = null; u.uc = 0; } });
     var c0 = sim.cast; sim.cast = function (u, id, tgt, free) { var S = DS.SKILLS && DS.SKILLS[id]; if (S && S.ult && u && u.side === 'ally') { u.ult = null; u.uc = 0; return false; } return c0.call(this, u, id, tgt, free); };
   }
+  DS.rearStart(sim);
   if (DS.r2Hud) try { DS.r2Hud(sim, sc); } catch (x) { if (DS.DEBUG) throw x; }
   return sim.r2;
 };
@@ -345,6 +346,7 @@ function hudOff() { var el = document.getElementById('r2Hud'); if (el) el.remove
 function hudPlace() {
   var el = document.getElementById('r2Hud'), q = document.getElementById('quest'); if (!el) return;
   if (!(G.scn && G.scn.r2) || G.ending) { hudOff(); return; }
+  DS.rearHud(el,G.sim);
   var host = el.parentNode.getBoundingClientRect(), qr = q && !q.hidden ? q.getBoundingClientRect() : null;
   var top = qr && qr.height ? qr.bottom - host.top : 96, er = el.getBoundingClientRect();
   var obs = [];      // 4.2.0: 「적 N」 칸(과 훈수 풍선)에 가려지던 것. 4.3.0: 연속 처치 칸도 본다. 가로로 겹치는 칸 가운데 세로로 닿는 것이 있을 때만 그 아래로 내린다
@@ -361,6 +363,7 @@ DS.r2Hud = function (sim, sc) {
   hudOff();
   var t = DS.r2Twist(sc.r2.tw), host = document.getElementById('s-game') || document.getElementById('app'); if (!host || !t) return;
   var el = U.h('<div id="r2Hud" class="r2hud"><b>' + esc(TX.hud) + '</b><span>' + esc(t.n) + '</span></div>');
+  if (sim.rear) el.querySelector('span').setAttribute('aria-live','polite');
   host.appendChild(el); if (sc.r2.tw === 'noitem') host.classList.add('r2-noitem');
   if (!host._r2it) {      // 빈 가방: 소모품 단추를 누르면 까닭을 말한다 (이름 부르기 칸은 그대로)
     host._r2it = 1;

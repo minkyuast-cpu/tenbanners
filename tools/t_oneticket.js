@@ -1,13 +1,14 @@
-// 따끄쎄이버 — 5.32.0 「모집권은 한 가지」 검사: 새 판은 모집권 12장 · 옛 저장의 위인 모집권과 전설 영웅 모집권은 모집권으로 합쳐진다 · 영웅관에는 모집권 줄이 하나 · 보내고 뽑기도 모집권
+// 따끄쎄이버 — 5.32.0 「모집권은 한 가지」 검사: 새 판은 모집권 0장 · 옛 저장의 위인 모집권과 전설 영웅 모집권은 모집권으로 합쳐진다 · 영웅관에는 모집권 줄이 하나 · 보내고 뽑기도 모집권
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
   const vp = page.viewportSize();
   await L.newGame(page, { cls: 'inf', name: '김한장' }); await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; DS.G.quiet = true; });
-  // ① 새 판: 모집권 12장, 다른 표는 없다
+  // ① 새 판: 모집권 0장, 다른 표는 없다
   let c = await ev(() => { const s = DS.G.save, f = DS.newSave('새판', 'inf'); return { tk: s.tickets, wtk: 'wtk' in s, ltk: 'ltk' in s, f: f.tickets, fw: 'wtk' in f, label: DS.ticketLabel(s) }; });
-  A(c.tk === 12 && !c.wtk && !c.ltk && c.f === 12 && !c.fw && c.label === '모집권 12', 'a new game starts with twelve tickets of one kind (' + c.label + ')');
+  A(c.tk === 0 && !c.wtk && !c.ltk && c.f === 0 && !c.fw && c.label === '', 'a new game starts without tickets (' + c.label + ')');
+  await ev(() => { DS.G.save.tickets = 12; });
   // ② 영웅관: 모집권 줄 하나. 열 번 모집은 모집권 10장
   await ev(() => { DS.ui.closeAll(); DS.openShop('merc'); }); await L.sleep(700);
   c = await ev(() => { const o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), t = o.innerText.replace(/\s+/g, ' '); return { rows: o.querySelectorAll('.gacha .gtk').length, t, ten: o.querySelector('[data-pull10]').innerText.replace(/\s+/g, ' '), one: o.querySelector('[data-pull="1"]').innerText.replace(/\s+/g, ' '), special: !!o.querySelector('[data-pull="wi"], [data-pull="leg"]'), pill: (o.querySelector('.tkpill') || {}).innerText || '', wide: o.scrollWidth > o.clientWidth + 1 }; });

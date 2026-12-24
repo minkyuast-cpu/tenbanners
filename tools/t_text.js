@@ -31,13 +31,14 @@ module.exports = async function (page, shot, L) {
   A(c.rows.some(r => /민원 처리|검거|대방출/.test(r.t)) && c.rows.every(r => /마리|우두머리/.test(r.line)), 'bounty text is in the new voice and still says what to hunt');
   await ev(() => DS.ui.closeAll());
 
-  // ② 영웅관: 한 번 부른다 → 카드가 뒤집힌 뒤 등급 한마디, 창을 닫으면 온 사람의 첫마디가 알림에
-  await ev(() => { DS.rebuildParty(); DS.openShop('merc'); }); await sleep(500);
-  await page.click('[data-pull]'); await sleep(2600);
-  c = await ev(() => { var o = document.querySelector('.ov.pullov') || document.querySelector('.result.pull'), s = DS.G.save, m = s.mercs[s.mercs.length - 1]; return { h2: o.querySelector('h2').textContent, say: (o.querySelector('.pullsay') || {}).textContent || '', g: m.g, n: m.n, pool: DS.PULL_SAY[m.g] }; });
+  // ② 같은 등급 한마디 대신 그 사람이 등장하는 장면이 나온다. 닫으면 그 사람의 첫마디가 알림에.
+  await ev(() => { DS.rebuildParty(); DS.wiForce='yisunsin'; DS.openShop('merc'); }); await sleep(500);
+  await page.click('[data-pull="1"]');
+  await ev(() => { DS.wiForce=null; DS.wiCutEnd(); }); await sleep(600);
+  c = await ev(() => { var o=document.querySelector('.ink-join'), w=DS.WI.yisunsin;return {n:w.n,say:o.querySelector('.ink-moment').textContent, first:DS.wiMoment(w),heading:o.querySelector('.ink-face b').textContent}; });
   await shot('recruit_result');
-  A(c.say && c.pool.indexOf(c.say) >= 0 && /왔다|찾아왔다/.test(c.h2), 'recruit result: 「' + c.h2 + '」 + grade ' + c.g + ' line 「' + c.say + '」');
-  await ev(() => { var b = document.querySelector('.result.pull [data-close]'); if (b) b.click(); }); await sleep(500);
+  A(c.say && c.say===c.first && /막내/.test(c.say) && c.heading===c.n, 'the arrival tells the right short story: ' + c.say);
+  await page.click('.ink-join [data-close]'); await sleep(500);
   let t1 = ''; for (let i = 0; i < 20 && !/「/.test(t1); i++) { await ev(() => { if (DS.cineBusy && DS.cineBusy()) DS.cineSkip(); }); await sleep(250); t1 = await ev(() => { var t = document.querySelector('#toast'); return t && t.classList.contains('on') ? t.textContent : ''; }); }
   await shot('recruit_toast');
   A(/「[^」]+」/.test(t1) && t1.indexOf(c.n) >= 0, 'the newcomer says a first line in the toast: ' + t1);
