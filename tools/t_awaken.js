@@ -48,7 +48,10 @@ module.exports=async(p,shot,L)=>{
   for(const w of D.WI_LIST)if(D.SKILLS[D.wiUlt(w.id,true)].ride)check(w,true,false,false);
   check(D.WI.nol,true,true); check(D.WI.musashi,true,true);
   let most=0,count=0;
-  const fill=g.fillRect;
+  // 도트 소품은 작은 캔버스에 한 번 그려 재사용한다. 합성할 때의 그리기와 선도 같은 예산에 넣는다.
+  const fill=g.fillRect,blit=g.drawImage,stroke=g.stroke;
+  g.drawImage=function(...a){if(!a.slice(1).every(Number.isFinite))throw Error('소품 좌표 오류');blit.apply(this,a);count++;};
+  g.stroke=function(...a){stroke.apply(this,a);count++;};
   g.fillRect=function(...a){
    if(!a.every(Number.isFinite))throw Error('좌표 오류');
    fill.apply(this,a);count++;
@@ -68,7 +71,7 @@ module.exports=async(p,shot,L)=>{
     }
    }
   }
-  v.map=null;g.fillRect=fill;
+  v.map=null;g.fillRect=fill;g.drawImage=blit;g.stroke=stroke;
   return {bad:bad.slice(0,14),forms,n:D.WI_LIST.length,err:X.stat.err-errors,same:init===JSON.stringify([D.G.save,localStorage]),most};
  });
  console.log(JSON.stringify(report));

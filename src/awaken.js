@@ -19,6 +19,7 @@ var names={
 };
 function key(s) {
   if (!s || !s.wa || !s.wi || !s.ult) return '';
+  if (D.awakeScore && D.awakeScore[s.wi]) return 'move_'+D.awakeScore[s.wi].path;
   if (s.wi==='sejong') return 'type';
   if (s.wi==='newton') return 'apple';
   if (s.wi==='seongdol') return 'shield';
@@ -31,6 +32,8 @@ var tactics={save:'동료를 감싸는 날개',turn:'꺾인 길을 되짚는 빛
 D.awakeMotion=function (s) {
   var k=key(s);
   if (!k) return '';
+  var move=D.awakeScore && D.awakeScore[s.wi];
+  if (move) return move.text+(s.ride && tactics[s.ride] ? ' · '+D.rideBook[s.ride].name : '');
   if (s.ride && tactics[s.ride]) return D.rideBook[s.ride].name+' 때 '+tactics[s.ride];
   if (k==='cut' && s.wi!=='musashi') return '엇갈린 빛을 모아 크게 가르기';
   return names[k];
@@ -40,6 +43,7 @@ if (!X || !X.Ctx) return;
 // 예고된 운석은 예고가 끝날 때, 별과 사과는 마지막 박자에 착지한다. 중간에 끊기면 낙하도 취소한다.
 function falling(k) { return k==='fire' || k==='star' || k==='apple'; }
 function piece(c,k,wind) {
+  var move=D.awakeScore && D.awakeScore[c.S.wi];
   var x=c.cx, y=c.cy, a=c.ang, s=c.S, home=k==='shield' || k==='flower' || k==='bell';
   if (home || s.tg==='self') { x=c.ux; y=c.uy; }
   // 직선의 끝은 실제로 닿은 가장 먼 적, 한 사람을 겨눴으면 그 사람의 화면 자리.
@@ -57,14 +61,17 @@ function piece(c,k,wind) {
   var p=c.fx('aw_motion',{x:x,y:y,form:k,wind:wind,dur:wind+(falling(k) ? .43 : .65),
     ax:ox,ay:oy,angle:a,sign:Math.cos(a)<-.01 ? -1 : 1,still:c.calm,light:c.lite,
     links:many && hits.length>1 ? hits.slice(0,3) : null});
-  if (s.ride) c.awPiece=p;
+  if (s.ride || (move && move.path==='lamp')) c.awPiece=p;
+  if (p && move) X.cadenceSetup(c,p,move);
   if (!p || c.calm || !c.v) return p;
   // 다른 기술을 쓰거나 자리를 떠난 뒤에는 몸짓을 덧씌우지 않는다.
   function ready() {
     return c.V.skLast[c.u.id]===c && c.V.vu[c.u.id]===c.v && !c.u.dead && c.v.dying<0 && !c.V.calmN;
   }
   var swing=k==='cut'||k==='lance'||k==='turn'||k==='palm'||k==='wing'||k==='arrow';
-  if (!wind) {
+  if (move) {
+    X.cadencePose(c,p,ready);
+  } else if (!wind) {
     c.at(.13,function () {
       if (ready() && p.form===k) c.pose(swing ? (k==='wing'?'hop':'back') : 'rise',.29,swing?4:2,Math.cos(a),Math.sin(a));
     });
@@ -329,11 +336,14 @@ X.kind('aw_motion',{ L:1, draw:function(g,p,f,time,V,x,y){
   y-=3;
   if (p.still) { t=.12; f=.51; }
   g.globalAlpha=min(1,(1-f)*4,p.still?1:f*14);
-  if (p.route) ride(g,p,x,y,f,k);
+  if (p.route) {
+    ride(g,p,x,y,f,k);
+    if (p.move) X.cadenceRoute(g,p,x,y,f);
+  } else if (p.move) X.cadenceDraw(g,p,x,y,f);
   else if (falling(k)) drop(g,p,x,y,t,sat(t/.43));
   else if (k==='cut'||k==='wing'||k==='palm'||k==='arrow'||k==='turn'||k==='lance') stroke(g,p,x,y,f,k);
   else field(g,p,x,y,f,k);
-  if(p.links && !p.light && f>.34) {
+  if(!p.move && p.links && !p.light && f>.34) {
     for(var i=0;i<p.links.length;i++){
       var pt=p.links[i];glint(g,pt[0]*16+8,pt[1]*16+4,round((1-f)*7),Y);
     }
