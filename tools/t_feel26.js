@@ -137,7 +137,7 @@ module.exports = async function (page, shot, L, env) {
   // ── ⑥ 가게 · 잠긴 줄 · 값 풀이 ──
   const sheetOf = async (kind) => { await ev((k) => { DS.ui.closeAll(); DS.openShop(k); }, kind); await sleep(450); return ev(() => { var o = document.querySelector('.ov'), k = o && o.querySelector('.f26keep'); return o ? { keep: k ? k.innerText.replace(/\n/g, ' ') : '', txt: o.innerText } : null; }); };
   c = await sheetOf('forge');
-  A(c && /중앙상가 · 대장장이/.test(c.keep) && /꽃수레 꼬마가 바퀴 한쪽만 기름칠해 달래/.test(c.keep), 'forge keeper: ' + c.keep);
+  A(c && /대화공단 · 대장장이/.test(c.keep) && /꽃수레 꼬마가 바퀴 한쪽만 기름칠해 달래/.test(c.keep), 'forge keeper: ' + c.keep);
   A(!/\dG\b/.test(c.txt), 'forge: no 「G」 prices');
   await shot('keeper_forge');
   c = await sheetOf('church');

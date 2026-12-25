@@ -1106,7 +1106,7 @@ V.frame = function (dt, evs) {
     var oc = occL[oi], hit = false;
     if (oc.bx1 < this.cam.x - 8 || oc.bx0 > this.cam.x + vw + 8 || oc.by1 < this.cam.y - 8 || oc.by0 > this.cam.y + vh + 8) continue;
     for (var oj = 0; oj < on0 && !hit; oj++) { var ou = list[oj], ux = ou.x * 16, uy = ou.y * 16; if (ou.y < oc.front && ux + 14 > oc.bx0 && ux + 2 < oc.bx1 && uy + 15 > oc.by0 && uy - 8 < oc.by1) hit = true; }
-    if (hit) list.push({ occ: oc, y: oc.front - 0.01, x: -1 });
+    if (hit) list.push({ occ: sim.mode === 'town' || sim.mode === 'zone' ? occNow(g, oc, s, ox, oy) : oc, y: oc.front - 0.01, x: -1 });
   }
   if (mp0 && mp0._w3tall && DS.w3TallAt) for (var tj = 0; tj < on0; tj++) {      // 5.0: 바로 아랫칸의 나무 · 산 · 기둥 머리가 유닛의 발치를 살짝 가린다
     var tu = list[tj]; if (tu.decor || !tu.u || tu.u.fh > 1) continue;
@@ -1258,14 +1258,18 @@ V.drawGround = function (g) {
       g.fillStyle = 'rgba(255,240,160,' + (0.9 - ph * 0.6) + ')';
       p.tiles.forEach(function (q) {
         var cx = q[0] * 16 + 8 + dx * (ph * 5 - 2), cy = q[1] * 16 + 8 + dy * (ph * 5 - 2);
-        if (dx) { g.fillRect(cx - dx * 2, cy - 3, 2, 6); g.fillRect(cx, cy - 2, 2, 4); g.fillRect(cx + dx * 2, cy - 1, 2, 2); }
+        if (DS.blOn && DS.blOn()) {      // 고급 차림: 계단꼴 대신 매끈한 갈매기 화살표
+          g.save(); g.translate(cx, cy); g.rotate(dx ? (dx > 0 ? 0 : Math.PI) : dy > 0 ? Math.PI / 2 : -Math.PI / 2);
+          g.beginPath(); g.moveTo(-2.6, -3.6); g.lineTo(0.4, -3.6); g.lineTo(3.4, 0); g.lineTo(0.4, 3.6); g.lineTo(-2.6, 3.6); g.lineTo(0.2, 0); g.closePath(); g.fill(); g.restore();
+        } else if (dx) { g.fillRect(cx - dx * 2, cy - 3, 2, 6); g.fillRect(cx, cy - 2, 2, 4); g.fillRect(cx + dx * 2, cy - 1, 2, 2); }
         else { g.fillRect(cx - 3, cy - dy * 2, 6, 2); g.fillRect(cx - 2, cy, 4, 2); g.fillRect(cx - 1, cy + dy * 2, 2, 2); }
       });
     } else if (p.t === 'gate' || p.t === 'dungeon' || p.t === 'shop') {
       var st = p.state || 'open';
       if (p.t === 'shop' && p.kind === 'house') continue;
       g.fillStyle = st === 'next' ? 'rgba(246,207,87,' + (0.35 + 0.25 * Math.sin(t * 5)) + ')' : st === 'lock' ? 'rgba(20,16,30,.45)' : 'rgba(255,255,255,' + (0.12 + 0.08 * Math.sin(t * 3)) + ')';
-      g.fillRect(p.x * 16 + 1, p.y * 16 + 1, 14, 14);
+      if (p.t === 'shop' && DS.blOn && DS.blOn() && g.roundRect) { g.beginPath(); g.roundRect(p.x * 16 + 2, p.y * 16 + 1, 12, 13, 5); g.fill(); }
+      else g.fillRect(p.x * 16 + 1, p.y * 16 + 1, 14, 14);
     }
   }
   // r8 gfx: 쓰러진 지휘관의 깃발 — 그 칸 바닥에 누운 깃대와 깃폭 (다시 일어나면 사라진다)
@@ -1400,6 +1404,15 @@ V.drawStall = function (g,d) {
   }
   g.restore();
 };
+// 가림 겹을 지금 화면의 빛깔로: 밤이나 노을, 붉은 달에는 땅과 함께 물든 건물을 그대로 떠서 쓴다 (사람이 뒤에 선 건물만 대낮처럼 밝아지던 것)
+function occNow(g, oc, s, ox, oy) {
+  var x0 = Math.max(0, Math.floor(oc.x * s + ox)), y0 = Math.max(0, Math.floor(oc.y * s + oy)), x1 = Math.min(g.canvas.width, Math.ceil((oc.x + oc.w) * s + ox)), y1 = Math.min(g.canvas.height, Math.ceil((oc.y + oc.h) * s + oy)), w = x1 - x0, h = y1 - y0;
+  if (w < 2 || h < 2) return oc;
+  var c = oc.now || (oc.now = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  var k = c.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'copy'; k.drawImage(g.canvas, x0, y0, w, h, 0, 0, w, h);
+  k.globalCompositeOperation = 'destination-in'; k.setTransform(s, 0, 0, s, ox - x0, oy - y0); if (oc.flip) { k.translate(oc.cx * 2, 0); k.scale(-1, 1); } k.drawImage(oc.cv, oc.x, oc.y, oc.w, oc.h);
+  return { cv: c, x: (x0 - ox) / s, y: (y0 - oy) / s, w: w / s, h: h / s };
+}
 V.drawDecor = function (g, d) {
   if(d.shopGuard)return this.drawStall(g,d);
   var x = d.x, flip = d.flip, hop = 0, t = this.time;

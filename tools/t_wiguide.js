@@ -23,7 +23,15 @@ module.exports = async function (page, shot, L) {
   });
   await dex.waitFor(); await L.sleep(350);
   const total = await ev(() => DS.WI_LIST.length);
-  A(await cards.count() === total && await fit(), 'all cards fit');
+  // 5.70.0: 한 번에 한 병과만. 처음은 맹주의 병과이고, 얼굴도 그 병과만 그린다
+  const per = await ev(() => { const c = {}; DS.WI_LIST.forEach(w => c[w.cls] = (c[w.cls] || 0) + 1); return c; });
+  const drawn = () => dex.locator('.wicard canvas').count();
+  A(await cards.count() === per.inf && await fit(), 'the first view shows only the class of the lord: ' + per.inf);
+  A(await drawn() === per.inf, 'only that class is drawn: ' + await drawn());
+  let seen = 0;
+  for (const c of Object.keys(per)) { await tap('[data-wiclass="' + c + '"]'); seen += await cards.count(); A(await cards.count() === per[c] && await dex.locator('[data-wiclass="' + c + '"]').getAttribute('aria-pressed') === 'true', 'class ' + c + ' ' + per[c]); }
+  A(seen === total, 'ten tabs hold everyone: ' + seen);
+  await tap('[data-wiclass="inf"]');
   A(await dex.locator('.st-none b').evaluateAll(bs => bs.length > 0 && bs.every(b => b.textContent && b.textContent !== '???')) && await dex.locator('.st-none .wipor canvas').first().evaluate(c => !/brightness\(0\)/.test(getComputedStyle(c).filter) && !/brightness\(0\)/.test(getComputedStyle(c.parentNode).filter)), '5.39.0: heroes not met yet show their name and face in the list');
   await tap('.wbbox:not(.wkbox) summary');
   A(await dex.locator('.wbr:visible').count() === 12, 'twelve bonds expand');
@@ -44,8 +52,9 @@ module.exports = async function (page, shot, L) {
   await tap('[data-wipeek]');
   const available = await ev(() => DS.WI_LIST.length);      // 5.30.0: 모두 미리 볼 수 있다
   A(await cards.count() === available, 'preview uses the same rules as the book');
-  await dex.locator('[data-wiclass]').selectOption('inf');
   await dex.locator('[data-wistate]').selectOption('none');
+  await tap('[data-wiclass="inf"]');
+  A((await cards.count()) === await ev(() => DS.WI_LIST.filter(w => w.cls === 'inf').length) - 2, 'a class tab narrows a search');
   await search.fill('사람이성이다');
   A((await ids()).join() === 'seongdol' && await cards.locator('b').innerText() === '성돌', 'awakened skill search with both filters');
   await search.fill('ㅅㄷ'); await search.press('Enter');
@@ -79,14 +88,14 @@ module.exports = async function (page, shot, L) {
   await tap('[data-wirepick]'); await tap('[data-wicancel]');
   A(await search.inputValue() === '이순신' && await cards.count() === 1, 'cancel keeps the second search');
   await tap('.wiquery [data-wireset]');
-  await dex.locator('[data-wiclass]').selectOption('inf');
+  await tap('[data-wiclass="inf"]');
   await tap('[data-wiid="kimyusin"]');
   await tap('[data-wistep="1"]');
   A(await dex.locator('.widh b').innerText() === '잔 다르크', 'next follows the current order');
   await tap('[data-wistep="-1"]');
   A(await dex.locator('[data-wistep="-1"]').isDisabled(), 'stops at first match');
   await tap('[data-wiback]');
-  A(await dex.locator('[data-wiclass]').inputValue() === 'inf', 'back keeps filters');
+  A(await dex.locator('[data-wiclass="inf"]').getAttribute('aria-pressed') === 'true', 'back keeps the class');
   await tap('.wiquery [data-wireset]');
   const last = cards.last();
   await last.evaluate(el => el.scrollIntoView({block: 'center'}));
@@ -99,7 +108,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.wiDexOpen('gyebaek'));
   A(await dex.locator('.widh b').innerText() === '계백' && await dex.locator('[data-show-wi]').count() === 1, 'a hero not met yet opens with name and preview (5.30.0: the dex previews everyone)');
   await tap('[data-wipick]');
-  A(await dex.locator('.wicard canvas').count() === total, 'direct links also load every portrait on return');
+  A(await cards.count() === await cards.locator('canvas').count(), 'direct links also draw the visible portraits on return');
   await tap('[data-wiid="kimyusin"]');
   A(await dex.locator('[data-show-wi]').count() === 2 && (await dex.locator('.wipair').innerText()).includes('계백'), 'comparison shows both sides by name, each with a preview');
   await tap('[data-wiback]');

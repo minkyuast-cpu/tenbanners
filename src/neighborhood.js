@@ -1,4 +1,4 @@
-// 전민동의 두 상가와 공원. 같은 그림을 지도, 단축키, 가게 안과 칼 뽑기에 쓴다.
+// 전민동의 대화공단, 엑스포코아, 중앙광장과 근린공원. 예전 그림(도트)에서 지도와 칼 뽑기에 쓴다. 고급 차림은 3D 렌더(world3d.js · tools/blender/world_b4.py)를 쓴다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';

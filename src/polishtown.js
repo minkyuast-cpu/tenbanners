@@ -143,25 +143,47 @@ css+=town+'.sh{background:linear-gradient(90deg,#10131bd1,transparent 54%,#10142
   '@media(max-width:359px){'+town+'.twgrid .twrow{padding-inline:6px;gap:5px}'+town+'.twgrid .twrow .tx b{font-size:13px}}';
 css+=base+'.f26keep .to-park i{background:'+draw('blades')+' center/contain no-repeat}';
 var style=document.createElement('style');style.id='town-paint';style.textContent=css;document.head.appendChild(style);
+// 고급 차림: 단축키와 마을 일의 세 곳도 마을에 선 3D 그림 그대로. 그림이 읽힌 뒤에 한 번 갈아 끼운다.
+var CUT={forge:['shop-forge',30,64,320],item:['shop-item',24,72,336],blades:['shop-park',26,86,332]};
+function fresh() {
+  if(document.getElementById('town-paint-3d')||!DS.w3Sprite) return;
+  var out='', ok=Object.keys(CUT).every(function(k){
+    var q=CUT[k], sp=DS.w3Sprite(q[0],k==='blades'?DS.w3Leaf(0):null); if(!sp) return false;
+    var o=document.createElement('canvas'), z=o.getContext('2d'); o.width=o.height=144; z.imageSmoothingQuality='high'; z.drawImage(sp,q[1],q[2],q[3],q[3],0,0,144,144);
+    var url='url('+o.toDataURL('image/webp',.9)+')', L='html.lux'+base.slice(4);
+    out+=L+'.ov.twork .twrow[data-tw="'+k+'"],'+L+'#s-game #bot.dock .twt[data-twd="'+k+'"]{--town-art:'+url+'}'+
+      L+'.ov.twork .twrow[data-tw="'+k+'"] .twic:before,'+L+'#s-game #bot.dock .twt[data-twd="'+k+'"] .sock:before{image-rendering:auto}';
+    if(k==='blades') out+=L+'.f26keep .to-park i{background:'+url+' center/contain no-repeat;image-rendering:auto}';
+    return true;
+  });
+  if(!ok) return;
+  var e=document.createElement('style'); e.id='town-paint-3d'; e.textContent=out; document.head.appendChild(e);
+}
+DS.townPaint3d=fresh;
+setTimeout(function(){
+  if(!DS.blOn||!DS.blOn()) return;
+  if(DS.blWhen(['sp-shop-forge-b','sp-shop-item-b','sp-shop-park-b','sp-shop-park-t'],fresh)) fresh();
+},600);
 })();
 
 // 해밀의 두 갈림길. 바닥과 풀 위에만 찍고, 인물과 간판은 이 위에 그린다.
 (function () {
 'use strict';
 if (typeof document==='undefined'||!DS.View) return;
-var V=DS.View.prototype, ambient=V.drawAmbient;
+var V=DS.View.prototype, ambient=V.drawAmbient, Q=6;
 var cloth=[
   ['#872849','#dc4861','#ff9185','#ffc5ce'],
   ['#174957','#218878','#59d59d','#ffdb56'],
   ['#7f332b','#c95628','#ffa03c','#ffcc52'],
   ['#313f75','#4a75ae','#8fcfec','#f4ffff']
 ];
+var CLOTH3=['#d8405c','#2a9a80','#dd6a2c','#4f7fc4'];
 // 계절이 바뀔 때만 작은 그림 한 장을 갈아 끼운다. 밖으로 나가면 마을과 함께 버린다.
 function courtyard(season) {
   var sheet=document.createElement('canvas'), p=cloth[season]||cloth[0], ink='#472c37', gold='#ffcc68', sun='#fff1ae';
-  sheet.width=240; sheet.height=128;
+  sheet.width=120*Q; sheet.height=64*Q;
   var g=sheet.getContext('2d');
-  g.scale(2,2);
+  g.scale(Q,Q);
   function box(x,y,w,h,c) {g.fillStyle=c;g.fillRect(x,y,w,h);}
   function shape(c,v) {
     g.fillStyle=c; g.beginPath(); g.moveTo(v[0],v[1]);
@@ -204,19 +226,28 @@ function courtyard(season) {
     }
     if (season===3) { box(6,5,12,1,'#def5ff'); box(7,4,6,1,'white'); }
   }
-  // 집 앞에 웅크린 고양이는 꼬리를 흔들다 가끔 눈을 감는다.
+  // 집 앞에 웅크린 고양이는 꼬리를 흔들다 가끔 눈을 감는다. 강아지와 꽃수레(townlife.js)와 같은 붓으로 그린다.
   function cat(frame) {
-    var a='#c96c29', b='#ffaa4d', c='#fff0bf', y=[9,8,7,8][frame];
-    box(2,12,16,2,'#27332466');
-    box(1,y,2,12-y,ink); box(2,10,6,3,ink); box(2,y,1,11-y,b); box(3,11,5,1,a); box(1,y-1,2,1,c);
-    box(5,6,10,7,ink); box(4,8,3,4,ink); box(5,8,6,4,a); box(6,7,5,3,b);
-    box(7,7,1,2,a); box(9,7,1,2,a);
-    box(10,3,2,2,ink); box(16,3,2,2,ink); box(10,4,8,6,ink); box(9,6,10,3,ink);
-    box(11,4,1,1,b); box(16,4,1,1,b); box(11,5,6,4,b); box(10,6,8,3,b); box(13,5,2,2,a);
-    box(11,8,6,2,c); box(12,10,4,2,c); box(13,8,2,1,'#965042');
-    box(11,7,1,2,ink); box(16,7,1,2,ink);
-    if (frame===3) {box(11,7,1,1,b);box(16,7,1,1,b);box(11,8,2,1,ink);box(15,8,2,1,ink);}
-    box(9,11,3,1,c); box(15,11,2,1,c);
+    var line='#372030', a='#f0903f', b='#c8662c', c='#fff3d6', tip=[-1.6,0,1.6,0][frame];
+    g.save(); g.translate(1,0); g.lineJoin=g.lineCap='round';      // 옆 칸으로 꼬리 끝이 새지 않게 한 칸 들여 그린다
+    function fill(col,w) { g.fillStyle=col; g.fill(); if(w){g.strokeStyle=line;g.lineWidth=w;g.stroke();} }
+    function oval(x,y,rx,ry,col,w) { g.beginPath(); g.ellipse(x,y,rx,ry,0,0,2*Math.PI); fill(col,w); }
+    function curve(col,w,v) { g.beginPath(); g.moveTo(v[0],v[1]); g.quadraticCurveTo(v[2],v[3],v[4],v[5]); g.strokeStyle=col; g.lineWidth=w; g.stroke(); }
+    oval(9.5,13.2,8.4,1.4,'#30203550');
+    var tail=[4,11.6,.4,12,1.6,8+tip*.5]; curve(line,2.9,tail); curve(a,1.7,tail); oval(1.6,8+tip*.5,.8,.8,c);
+    oval(8,9.6,5.6,3.7,a,.9);
+    curve(b,.8,[5,6.8,5.5,8,5.1,9.2]); curve(b,.8,[7.2,6.3,7.7,7.6,7.3,8.8]); curve(b,.8,[3.4,8,4,8.8,3.8,9.8]);
+    oval(10.4,12.4,1.7,1,c,.7); oval(14.6,12.4,1.7,1,c,.7);
+    g.beginPath(); g.moveTo(9,6.6); g.lineTo(9.3,2.2); g.lineTo(11.9,4); g.lineTo(14.2,4); g.lineTo(16.7,2.2); g.lineTo(17.1,6.6);
+    g.quadraticCurveTo(17.4,11.4,13,11.4); g.quadraticCurveTo(8.7,11.4,9,6.6); g.closePath(); fill(a,.9);
+    g.beginPath(); g.moveTo(9.9,4.9); g.lineTo(10,3.4); g.lineTo(11,4.2); g.closePath(); fill('#f7b0a0');
+    g.beginPath(); g.moveTo(16.2,4.9); g.lineTo(16.1,3.4); g.lineTo(15,4.2); g.closePath(); fill('#f7b0a0');
+    curve(b,.7,[13,4.3,13.1,5,13,5.7]); curve(b,.6,[11.8,4.6,12,5,12,5.5]); curve(b,.6,[14.3,4.6,14.1,5,14.1,5.5]);
+    oval(13,9.5,2.5,1.5,c);
+    if (frame===3) { curve(line,.6,[10.4,7.6,11.1,8.2,11.8,7.6]); curve(line,.6,[14.3,7.6,15,8.2,15.7,7.6]); }
+    else { oval(11.1,7.5,.62,.9,line); oval(15,7.5,.62,.9,line); oval(10.95,7.15,.2,.25,'#fff'); oval(14.85,7.15,.2,.25,'#fff'); }
+    oval(13,8.8,.5,.35,'#b8504a'); curve(line,.4,[12,9.6,12.6,10.1,13,9.3]); curve(line,.4,[13,9.3,13.4,10.1,14,9.6]);
+    g.restore();
   }
   for (n=0;n<4;n++) {
     g.save(); g.translate(24*n,32); flag(n); g.restore();
@@ -233,12 +264,20 @@ V.drawAmbient=function (g,dt) {
   var flag=Math.floor(t*3)%4, cat=t%6>5.64?3:Math.round(1+Math.sin(t*2.8));
   g.save();
   try {
-    g.globalAlpha=.68; g.drawImage(art.sheet,0,0,64,64,136,88,32,32);
-    g.globalAlpha=.5; g.drawImage(art.sheet,0,0,64,64,140,188,24,24);
+    g.imageSmoothingEnabled=true;
+    g.globalAlpha=.68; g.drawImage(art.sheet,0,0,32*Q,32*Q,136,88,32,32);
+    g.globalAlpha=.5; g.drawImage(art.sheet,0,0,32*Q,32*Q,140,188,24,24);
     g.globalAlpha=1;
-    g.drawImage(art.sheet,48*flag,64,48,64,78,69,20,27);
-    g.drawImage(art.sheet,48*((flag+1)%4),64,48,64,191,69,20,27);
-    g.drawImage(art.sheet,64+40*cat,0,40,32,96,79,17,15);
+    var post=DS.w3Sprite&&DS.w3Sprite('flagpole'), silk=post&&DS.w3Cloth('flagcloth',CLOTH3[this.map.season|0],true,.29,.62,.014,12);
+    if (silk&&!document.getElementById('town-paint-3d')) DS.townPaint3d();
+    if (silk) for (var k=0;k<2;k++) {      // 고급 차림: 3D 로 렌더한 깃대에 철마다 다른 빛깔의 천
+      var x=k?220.5:68, y=62.5, w=37;
+      g.drawImage(post,x,y,w,w); g.drawImage(silk[(Math.floor(t*8)+k*5)%12],x,y,w,w);
+    } else {
+      g.drawImage(art.sheet,24*Q*flag,32*Q,24*Q,32*Q,78,69,20,27);
+      g.drawImage(art.sheet,24*Q*((flag+1)%4),32*Q,24*Q,32*Q,191,69,20,27);
+    }
+    g.drawImage(art.sheet,(32+20*cat)*Q,0,20*Q,16*Q,96,79,18,14.4);
   } finally {g.restore();}
   return result;
 };

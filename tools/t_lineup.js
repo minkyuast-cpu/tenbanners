@@ -42,7 +42,7 @@ module.exports=async function(page,shot,L) {
       const n=x.querySelector('.hkn'),b=x.querySelector('.hkso'),r=b.getBoundingClientRect();
       return {cls:x.querySelector('.hkh small').textContent===DS.CLASSES[DS.G.save.chars[x.dataset.ch].cls].name,
         w:r.width,h:r.height,dx:n.scrollWidth-n.clientWidth,dy:n.scrollHeight-n.clientHeight,overflow:x.scrollWidth-x.clientWidth,
-        gap:x.querySelector('.hkg').getBoundingClientRect().left-n.getBoundingClientRect().right};
+        gap:(()=>{const g=x.querySelector('.hkg').getBoundingClientRect(),q=n.getBoundingClientRect();return Math.max(g.left-q.right,q.left-g.right,g.top-q.bottom,q.top-g.bottom);})()};
     })};
   });
   A(dims.menu && dims.cells.length===4 && dims.cells.every(x=>x.cls && x.w>=44 && x.h>=44 && x.dx<=1 && x.dy<=1 && x.overflow<=1 && x.gap>=-1),
@@ -74,6 +74,15 @@ module.exports=async function(page,shot,L) {
     await tap(btn('arc'));await tap(btn(choice.out===ids.inf?'inf':'fly'));
     A(await ev(ids=>DS.G.save.party.length===3 && !DS.G.save.party.includes(ids.arc),ids),'쉬기부터 눌러도 두 번으로 원래 편성');
   }
+  // 5.71.0: 맹주 한 칸 아래 아홉 병과가 늘 같은 차례로. 칸에서 바로 대표 영웅을 바꾼다
+  const grid=await ev(()=>[...document.querySelectorAll('.menu .hk9 > .hk')].map(x=>x.querySelector('.hkh small').textContent));
+  A(grid.length===9 && JSON.stringify(grid)===JSON.stringify(await ev(()=>Object.keys(DS.CLASSES).filter(k=>!DS.CLASSES[k].master&&k!==DS.G.save.chars[DS.G.save.hero].cls).map(k=>DS.CLASSES[k].name))),'아홉 병과가 정해진 차례 '+grid.join(' '));
+  const rep=await ev(()=>{const s=DS.G.save,ch=DS.charList(s).find(c=>c.id!==s.hero&&DS.bearer(s,c)),w=Object.values(DS.WI).find(w=>w.cls===ch.cls&&!DS.wiLive(s,w.id));DS.recruitHero(s,Math.random,{wi:w.id});
+    document.querySelector('.ov.menu').draw();const m=DS.sbOf(s,ch.id).find(m=>m.wi===w.id);return {ch:ch.id,m:m&&m.id,was:DS.bearer(s,ch).id,on:DS.sortieOn(s,ch.id)};});
+  A(rep.m,'막사에 같은 병과가 있으면 '+JSON.stringify(rep));
+  await tap('[data-rep="'+rep.ch+'"]'); await page.waitForSelector('.repov .repc.on'); await shot('rep');
+  await tap('.repov [data-repset="'+rep.m+'"]'); await L.sleep(500);
+  A(await ev(r=>{const s=DS.G.save;return DS.bearer(s,s.chars[r.ch]).id===r.m&&DS.sbOf(s,r.ch).some(m=>m.id===r.was)&&DS.sortieOn(s,r.ch)===r.on&&!document.querySelector('.repov:not(.ghost)');},rep),'한 번에 대표가 바뀌고 물러난 이는 막사로, 출전은 그대로');
   await tap('[data-tab=people]');await tap('[data-ph="'+ids.fly+'"]');
   A(await ev(()=>document.querySelector('.phs [aria-current] span').textContent==='비병' &&
     document.querySelector('.ppl .phn').textContent==='비병' && document.querySelectorAll('.ppl[data-pp]').length===1),'인물에서 병과로 찾기');

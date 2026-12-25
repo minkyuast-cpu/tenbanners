@@ -126,6 +126,10 @@
 | 첫 영웅 다시 뽑기 | 5.67.0 (주인 요청: 「첫 영웅이 맘에 안들면 최대 10번까지 다시뽑기」). `DS.START_REDRAW` 10 · `ui.js` `newForm` 의 `make` · `redo` · `startdraw.js` 의 `opt`. 다시 뽑을 때마다 새 판을 처음부터 다시 만들고, 이미 나온 위인은 다시 나오지 않는다. 앞사람으로 돌아가지 못한다. 시험 `t_startdraw.js` |
 | 새로 시작 앞의 로그인 | 5.68.0 (주인 결정: 「처음엔 구글로 로그인을 안 하면은 시작을 못하게」). 웹판만 · `online_fb.js` `DS.loginGate` 를 `ui.js` `newGame` 이 첫걸음 안내보다 먼저 부른다. 하던 판을 이어 하는 데에는 필요 없다. 계정에 저장이 있으면 새 판을 저절로 열지 않는다. 앱 안의 창(카카오톡 등)에서는 밖에서 여는 길을 보인다. Firebase 를 불러오지 못하면 막지 않는다. 시험 `t_logingate.js` 는 웹판을 띄워 돌려야 뜻이 있다 (가짜 Firebase) |
 | 열 시조의 이름 | 5.69.0 (주인이 지은 이름 · 바꾸지 않는다). 보병 킹기태 · 기병 썽기원 · 비병 김썬규 · 해병 쥬신형 · 창병 앗민 · 궁병 이앙기 · 승려 황대웅 · 신관 정규창 · 법사 이밍규 · 사교 킹태곤 (`world.js` `DS.CAST_NAME`). 글에서는 이름을 바로 쓰지 말고 되도록 `DS.CAST_NAME` 을 읽는다. 옛 이름(`DS.CAST_OLD`: 바우 우레 제비 너울 서슬 솔개 달래 등불 슬기 그믐)이 적힌 저장은 읽을 때 `DS.castRename` 이 고친다 |
+| 붉은 달의 늑대: 싸울까 물러날까 | 5.70.0 (주인 요청). `nighthunt.js` `wolfAsk` 가 나타나기 앞에 묻는다. 난이도는 어림이 아니라 `DS.moonTry` 가 지금 부대의 사본(남은 체력까지)으로 늑대와 다섯 번 미리 싸워 본 결과다 (`DS.moonRate` 다섯 단계 · 이겨도 쓰러지는 사람이 있으면 「힘듦」). 저장과 싸움터는 건드리지 않는다. 다른 보스에도 같은 길을 쓸 수 있다. 시험 `t_moonask.js` |
+| 도감소의 병과 탭 | 5.70.0 (주인 요청). `wi_ui.js` `DS.wiDexOpen` 은 한 번에 한 병과만 보이고 **보이는 얼굴만 열둘씩 나누어 그린다** (`portraits`). 찾기 · 상태 · 기술 구경은 모든 병과에서 찾고, 그때 병과를 누르면 좁혀진다. 위인이 늘어도 처음 여는 값이 늘지 않게 이 길을 지킨다. 시험 `t_wiguide.js` |
+| 출전 부대 편성 화면 | 5.71.0 (주인의 결정: 예전 화면이 낫다). 부대 탭은 **맹주 한 칸 + 아홉 병과 세 칸씩, 늘 같은 차례**(`houseGrid` · `ordOf`). 칸마다 「바꾸기」(`repPick`: 그 병과의 대표 영웅을 바로 고른다)와 「출전 / 쉼」. 긴 한 줄 목록으로 되돌리지 않는다. 시험 `t_lineup.js` |
+| 운영 선물 우편 | 5.70.0 `save.js` `DS.GIFT_MAIL`. `before`(그 판 전부터 하던 저장) 와 `until`(그때까지 들어온 사람)로 보낸다. 끝난 편지도 목록에 남겨 두어야 아직 안 받은 사람이 받는다. 시험 `t_gift273.js` |
 | 고유기 칸 · 금빛 이름 · 경험치 두 배 | 5.66.0 (모두 주인 요청). ① 2단 고유기는 따로 줄을 쓰지 않는다: 기술 줄의 한 칸 (`game.js` `secondSlot` · `.second-slot` · 필살기 바로 옆 · 기술이 넷 이상이면 `.sec5` 로 칸을 좁힌다). 들판에서도 보인다. 아래 띠의 높이는 어디서나 같다. 옛 `.second-strip` 은 없다. 칸 위의 표는 「고유기」(1단이면 「2단 고유」)다: 5.66.0 에서 「자동」이라고 적었더니 주인이 고유기를 찾지 못했다 (5.67.0). 마을 · 원정 · 대전에는 칸이 없다. ② 본편의 `[이름]`은 `founder.js` `gild` 가 `<em class="fd-nm">` 으로 감싼다 (글자는 그대로 · 단추 안과 공지사항의 옛 기록은 감싸지 않는다). ③ `DS.BAL.exp` 2.0 (「플레이 시간이 조금 줄어도되니 경험치를 지금의 2배로」). 봇 여섯 판: 본편 평균 8.9시간 → 4.1시간, 전멸 7.5 → 2.7, 쓰러짐 9.5 → 6.2. 견주어 볼 때는 `BOTEXP=1` |
 | 내가 이을게 | 5.65.0. 본편에서 직접 겨눈 기술이 맞으면 lastlight.js가 그 적의 연계 표식을 기억한다. combo.js의 DS.linkOptions와 DS.linkSend가 동료의 보통 기술을 고르고 engine.js가 발동 직전 다시 확인한다. 검사는 tools/h_handtohand.js와 tools/t_handtohand.js. |
 | 불 켜진 집 | 5.64.0. 서막 마지막 네 장은 daejeon.js의 DS.daejeonYears를 prologue.js에서 넘긴다. 고리와 불씨의 내력은 lore.js와 story2.js, 줄거리는 storytrail.js, 확인은 tools/t_prologue.js, tools/t_years.js와 tools/t_story.js. |
@@ -206,7 +210,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 225개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 226개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.
