@@ -58,7 +58,7 @@ module.exports=async function(page,shot,L){
       const q=document.querySelector('.vow-card'),buttons=[...document.querySelectorAll('[data-vow]')],sb=q?.closest('.sb')?.getBoundingClientRect();
       return [q?.innerText,buttons.length===2&&buttons.every(b=>{const r=b.getBoundingClientRect();return r.width>=80&&r.height>=43&&r.left>=0&&r.right<=innerWidth&&r.top>=sb.top-1&&r.bottom<=sb.bottom+1;}),document.documentElement.scrollWidth<=innerWidth];
     });
-    A(preview[0]?.includes('기다리는 고블린 주술사') && preview[0].includes('도란, 가람의 숙적') && preview[1] && preview[2],'숙적 표식과 두 선택이 화면에 보인다 '+JSON.stringify(preview));
+    A(preview[0]?.includes('기다리는 그늘 북잡이') && preview[0].includes('도란, 가람의 숙적') && preview[1] && preview[2],'숙적 표식과 두 선택이 화면에 보인다 '+JSON.stringify(preview));
     await shot('map_'+side);
     A(await ev(()=>{
       const g=DS.G,s=g.sim,b=document.querySelector('[data-vow=mark]'),m=s.byId[g.sel];s.combat=true;b.click();s.combat=false;
