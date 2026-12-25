@@ -2,6 +2,7 @@
 //   글 원본은 그대로 둔다. 이름이 없는 저장(옛 저장, 다른 길로 시작한 판)은 예전과 똑같이 「김철수」다.
 //   ① DS.founderText(글, 저장): 이름을 바꾸고 바로 뒤의 조사를 새 이름의 받침에 맞춘다. 꾸밈 없는 글에만 쓴다(HTML 은 쓰는 쪽이 esc 한다)
 //   ② 이야기 줄, 마지막 싸움, 줄거리, 싸움터 글자는 글을 내보내는 곳에서 바꾼다 (game.js fill, final.js TX, storytrail.js, drama.js, stage.js, view.js, death.js, reel.js)
+//   ④ 화면에 뜬 [이름]은 서막처럼 금빛 굵은 글씨로 감싼다 (5.64.0 · 주인 요청). 글자는 그대로다: <em class="fd-nm">[이름]</em>. 칸을 나누는 그릇(flex · grid)의 맨글자와 단추 안의 글은 감싸지 않는다
 //   ③ 나머지 화면 글은 #app 을 지켜보다가 「김철수」가 든 글만 고친다. 공지사항의 옛 기록(.note)은 건드리지 않는다
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -82,7 +83,7 @@ DS.founderDeep = function (v, save) {
 // ── 화면 지켜보기 (브라우저에서만) ──
 if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
 var ATTR = ['title', 'aria-label', 'data-role'], SEL = ATTR.map(function (a) { return '[' + a + '*="' + KEY + '"]'; }).join(','), INLINE = /^(B|STRONG|EM|I|U|SPAN|MARK|SMALL|A)$/;
-var obs = null, seen = '', stat = { hit: 0, run: 0 };
+var obs = null, seen = '', stat = { hit: 0, run: 0, gild: 0 };
 function kept(el) { return !!(el && el.closest && el.closest('.note,[data-founder-keep]')); }      // 공지사항의 옛 기록
 function after(t) {      // 이름으로 끝난 글 조각 바로 뒤의 글 조각 (<b>김철수</b>는)
   var n = t.nextSibling;
@@ -99,6 +100,25 @@ function fixText(t, s, n) {
   var nx = TAIL.test(d) ? after(t) : null;
   t.data = out; stat.hit++;
   if (nx) { var b = bat(n), nd = nx.data, f = nd.replace(LEAD, function (m) { return josa(m, nd.charAt(m.length), b); }); if (f !== nd) nx.data = f; }
+}
+// [이름]을 금빛으로 감싼다. 글 조각을 이름의 앞 · 이름 · 뒤로 나눈다
+var NOWRAP = 'SCRIPT,STYLE,TEXTAREA,OPTION,TITLE,BUTTON,.btn,.fd-nm,.prol-nm,.prolog,[data-founder-plain]';
+function gild(t, tag) {
+  var at = t.data.indexOf(tag), p = t.parentElement, d;
+  if (at < 0 || !p || kept(p) || p.closest(NOWRAP)) return;
+  d = getComputedStyle(p).display; if (/flex|grid/.test(d)) { if (t.data.trim() !== tag) return; }
+  while (at >= 0) {
+    var nm = at ? t.splitText(at) : t, rest = nm.data.length > tag.length ? nm.splitText(tag.length) : null, em = document.createElement('em');
+    em.className = 'fd-nm'; nm.parentNode.insertBefore(em, nm); em.appendChild(nm); stat.gild++;
+    if (!rest) return; t = rest; at = t.data.indexOf(tag);
+  }
+}
+function gildAll(nd, n) {
+  var tag = '[' + n + ']', list = [], w, t;
+  if (nd.nodeType === 3) { if (nd.isConnected) gild(nd, tag); return; }
+  if (nd.nodeType !== 1 || !nd.isConnected || nd.textContent.indexOf(tag) < 0) return;
+  w = document.createTreeWalker(nd, 4, null); while ((t = w.nextNode())) if (t.data.indexOf(tag) >= 0) list.push(t);
+  list.forEach(function (x) { gild(x, tag); });
 }
 function fixAttr(el, a, n) {
   var v = el.getAttribute(a);
@@ -124,12 +144,12 @@ function onMut(list) {
   if (!s || !s.founder) { seen = ''; return; }      // 이름이 없는 판: 아무것도 하지 않는다
   var n = nameOf(s); if (!n) { seen = ''; return; }
   stat.run++;
-  if (seen !== n) { seen = n; var r = root(); if (r) scan(r, s, n); }      // 이름이 막 정해졌다: 이미 떠 있는 글도 한 번 훑는다
+  if (seen !== n) { seen = n; var r = root(); if (r) { scan(r, s, n); gildAll(r, n); } }      // 이름이 막 정해졌다: 이미 떠 있는 글도 한 번 훑는다
   else for (var i = 0; i < list.length; i++) {
     var m = list[i];
-    if (m.type === 'characterData') { if (m.target.isConnected) fixText(m.target, s, n); }
+    if (m.type === 'characterData') { if (m.target.isConnected) { fixText(m.target, s, n); gildAll(m.target, n); } }
     else if (m.type === 'attributes') fixAttr(m.target, m.attributeName, n);
-    else for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j], s, n);
+    else for (var j = 0; j < m.addedNodes.length; j++) { scan(m.addedNodes[j], s, n); gildAll(m.addedNodes[j], n); }
   }
   if (obs) obs.takeRecords();      // 내가 고친 것은 다시 보지 않는다
 }
@@ -139,7 +159,7 @@ function start() {
   obs.observe(r, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
 }
 // 이름을 정한 바로 뒤에 불러도 된다(부르지 않아도 화면이 바뀔 때 스스로 훑는다)
-DS.founderSweep = function () { var s = cur(), n = nameOf(s), r = root(); if (!n || !r) return 0; var h = stat.hit; seen = n; scan(r, s, n); if (obs) obs.takeRecords(); return stat.hit - h; };
-DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run, name: nameOf(cur()) }; };      // 시험용
+DS.founderSweep = function () { var s = cur(), n = nameOf(s), r = root(); if (!n || !r) return 0; var h = stat.hit; seen = n; scan(r, s, n); gildAll(r, n); if (obs) obs.takeRecords(); return stat.hit - h; };
+DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run, gild: stat.gild, name: nameOf(cur()) }; };      // 시험용
 if (root()) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

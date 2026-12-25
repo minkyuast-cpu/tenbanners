@@ -46,8 +46,8 @@ module.exports=async (p,shot,L)=>{
  },swap);
  const one=await duel(false);console.log(one);
  A(one[1]===10 && !one[3] && one[2]==='1+1','1단은 두 번');
- const strip = p.locator('#acts .second-strip');
- A(await strip.isVisible() && (await strip.innerText()).includes('2단에 배움'),'1단 기술 줄에 예고');
+ const strip = p.locator('#acts .arow.sk .second-slot');
+ A(await strip.isVisible() && (await strip.innerText()).includes('2단부터') && await strip.evaluate(e=>e.classList.contains('off')),'1단 기술 줄의 한 칸에 예고');
  await shot('skillLocked');
  await ev(()=>{
    const s=DS.G.save,h=s.chars[s.hero]; h.ps.L=h.L=11;DS.pSync(s); DS.refreshUnits();DS.hudRepaint();
@@ -64,10 +64,11 @@ module.exports=async (p,shot,L)=>{
  A(!different[3] && different[2]==='1+1' && same[3]==='빈 칼집' && same[2]==='1+3' && different[4]===same[4],'두 번의 기본 공격, 같은 비용, 집중하면 두 번 더');
  await wait(150);await shot('cut');
  await ev(()=>DS.renderActs());
- A((await strip.innerText()).includes('빈 칼집') && await strip.locator('strong').innerText()==='12초','자동 고유기 재사용 시계');
- A(await ev(()=>{const rect=q=>document.querySelector(q).getBoundingClientRect(),bar=rect('.second-strip');
+ A((await strip.innerText()).includes('빈 칼집') && await strip.locator('.skcd').innerText()==='12' && await strip.evaluate(e=>e.classList.contains('cool')&&!e.classList.contains('off')),'자동 고유기 재사용 시계');
+ A(await ev(()=>{const rect=q=>document.querySelector(q).getBoundingClientRect(),bar=rect('.second-slot'),ult=document.querySelector('#acts .arow.sk .act.ult'),u=ult&&ult.getBoundingClientRect();
     const key=rect('#acts .arow.sk [data-sk]');
-    return bar.left>=0 && bar.right<=innerWidth+1 && bar.bottom<=key.top+1 && key.bottom<=innerHeight+1;}),'수동 기술과 겹치지 않는다');
+    return bar.left>=0 && bar.right<=innerWidth+1 && bar.width>=40 && bar.height>=44 && Math.abs(bar.top-key.top)<1.5 && (!u||u.right<=bar.left+.5) && key.bottom<=innerHeight+1 && !document.querySelector('.second-strip');}),'기술 줄 안의 한 칸 (필살기 옆 · 따로 줄을 쓰지 않는다)');
+ A(await ev(()=>{const k=[...document.querySelectorAll('#acts .arow.sk > *')].map(e=>e.getBoundingClientRect());return k.every((r,i)=>!i||r.left>=k[i-1].right-.5);}),'칸끼리 겹치지 않는다');
  await shot('auto');
  await strip.tap({timeout:4000});await wait(300);
  A(await p.locator('.ov:not(.ghost) .second-card.active').isVisible() && await fit(),'기술 줄에서 효과를 확인한다');

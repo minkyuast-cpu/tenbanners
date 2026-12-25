@@ -65,4 +65,6 @@ module.exports = async function (p,shot,L) {
   await emit(1,10);await waitFor(()=>document.querySelector('.xp-mote'));
   await ev(()=>DS.enterZone('haemil'));
   A(!await p.locator('.xp-track,.xp-mote,#top.has-xp').count(),'마을로 바꾸면 정리');
+  // 5.64.0 주인 결정: 경험치는 예전의 두 배 (모든 처치 보상이 지나는 한 곳 DS.gainExp)
+  A(await ev(()=>{const s=JSON.parse(JSON.stringify(DS.G.save)),t=JSON.parse(JSON.stringify(s)),k=DS.BAL.exp,g=(q,x)=>{DS.BAL.exp=x;const w=DS.heroPs(q);w.L=5;w.exp=0;DS.pSync(q);DS.gainExp(q,10,5);return DS.heroPs(q).exp;};const a=g(s,1),b=g(t,k);DS.BAL.exp=k;return k===2&&a>0&&Math.abs(b/a-2)<1e-6;}),'경험치가 두 배');
 };

@@ -101,7 +101,7 @@ module.exports = async function (page, shot, L, env) {
   await ev(() => { DS.G.quiet = true; DS.enterZone('dawn'); }); await sleep(900);      // 3.1.0: 마을에서는 아래 줄이 가게 칸이다. 기술 줄은 들판에서 본다
   await ev(() => { DS.G.quiet = true; DS.renderActs(); }); await sleep(250);
   c = await ev(() => { var e = document.querySelector('#acts .sknone.f26nx'); if (!e) return null; var u = e.querySelector('.nxbar u'), r = e.getBoundingClientRect(); return { t: e.innerText.replace(/\n/g, ' | '), bar: u.getBoundingClientRect().width / e.querySelector('.nxbar').getBoundingClientRect().width, icon: !!e.querySelector('.nxi svg'), w: r.width, row: document.querySelector('#acts .arow.sk').getBoundingClientRect().width }; });
-  A(c && /다음 기술 「방패 치기」 · 2단에 배운다/.test(c.t) && /Lv 3\/10/.test(c.t) && c.icon && Math.abs(c.bar - 0.2) < 0.03 && c.w > c.row - 4, 'empty skill bar shows what comes next: ' + (c && c.t) + ' (bar ' + (c && Math.round(c.bar * 100)) + '%)');
+  A(c && /「방패 치기」 · 2단에 배운다/.test(c.t) && /Lv 3\/10/.test(c.t) && c.icon && Math.abs(c.bar - 0.2) < 0.03 && c.w > c.row - 4, 'empty skill bar shows what comes next: ' + (c && c.t) + ' (bar ' + (c && Math.round(c.bar * 100)) + '%)');
   await shot('skill_teaser');
   await L.edit(page, function () { var h = s.chars[s.hero]; h.ps.L = 11; h.ps.exp = 0; DS.pSync(s); delete s.seen.skNew; });
   await ev(() => { DS.G.quiet = false; DS.G.coachAt = 0; DS.renderActs(); }); await sleep(600);

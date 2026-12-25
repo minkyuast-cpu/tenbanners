@@ -19,7 +19,7 @@ DS.hash2 = function (x, y, s) {
 };
 
 // 전체 균형 손잡이 (시뮬레이션으로 맞춘 값)
-DS.BAL = { ehp: 1.5, eatk: 0.75, edef: 1.0, exp: 1.0, gold: 1.0, bench: 0.05, sortieExp: 0.3, sbShare: 0.1, bossCast: true };      // 2.2.0: sbShare = 막사의 사람은 같은 병과 가문의 가주가 얻은 경험치의 이만큼을 함께 얻는다 (나누지 않는다 · 그 병과 가주가 없으면 0) · bench = 가문 밖 사람(없어야 한다)
+DS.BAL = { ehp: 1.5, eatk: 0.75, edef: 1.0, exp: 2.0, gold: 1.0, bench: 0.05, sortieExp: 0.3, sbShare: 0.1, bossCast: true };      // 2.2.0: sbShare = 막사의 사람은 같은 병과 가문의 가주가 얻은 경험치의 이만큼을 함께 얻는다 (나누지 않는다 · 그 병과 가주가 없으면 0) · bench = 가문 밖 사람(없어야 한다)
 
 // 레벨지수 L(1~100) ↔ 단·레벨
 DS.tierOfL = function (L) { return Math.min(DS.MAX_TIER, Math.floor((L - 1) / DS.LV_PER_TIER) + 1); };

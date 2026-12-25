@@ -1718,6 +1718,7 @@ dl.kv { border-bottom: 0; background: rgba(7, 9, 14, .3); border-radius: var(--k
 .story-box .who { display: inline-block; justify-self: start; font-family: var(--f-title); color: var(--c-gold); background: none; border: 0; border-bottom: 1px solid rgba(201, 169, 106, .4); border-radius: 0; padding: 0 2px 2px; min-height: 0; margin: 0 86px 4px 0; box-shadow: none; text-shadow: none; letter-spacing: .06em; }
 .story-box .skip { right: 10px; top: 10px; }
 .story-box .who:empty { display: none; }
+.story-box .who:empty ~ .line::before { content: ""; float: right; width: 96px; height: 30px; }      /* 5.64.0: 말하는 사람이 없는 지문은 「건너뛰기」 단추를 피해 흐른다 */
 .story-box.anc .sp { filter: grayscale(.85) brightness(1.15); opacity: .7; } .story-box.anc .who { color: #b9c4d8; border-bottom-color: rgba(185, 196, 216, .4); } .story-box.anc .line { color: #d5dbe8; }      /* 2.4.0: 선대 단톡방 — 떠난 이들의 훈수 */
 .story-box.memo .who { color: var(--azure); background: none; border-color: rgba(134, 180, 196, .4); box-shadow: none; }
 .story-box.memo { border-style: solid; box-shadow: inset 0 0 0 1px rgba(134, 180, 196, .4), var(--k-sh3); }
@@ -10904,30 +10905,39 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 /* 새로 시작 창의 「서막 다시 보기」: 머리 줄 오른쪽의 작은 단추 */
 html body #app#app .ov.ngov .sh .ngpro {margin-left:auto;min-height:44px;padding:0 10px;border:1px solid #ffffff44;border-radius:8px;background:none;color:inherit;font:600 12px/1 var(--f-11);opacity:.86;cursor:pointer;white-space:nowrap}
 
-/* 발동 조건을 읽는 줄. 수동 기술 칸의 폭과 순서는 지킨다. */
-html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:38px}
-#bot.dock .second-strip {
-  position:absolute; top:6px; left:9px; right:9px; height:29px; min-height:0;
-  display:flex; align-items:center; gap:6px; border:0; border-radius:0; padding:0 4px;
-  color:#c9c6c4; background:transparent; box-shadow:none; text-shadow:none;
-  font-size:12px; line-height:1.25; letter-spacing:-.03em; white-space:nowrap;
+/* 5.64.0 본편의 [이름]: 서막(.prol-nm)과 같은 금빛 굵은 글씨 */
+#app .fd-nm { font-style: normal; font-weight: 800; color: #ffd84a; text-shadow: 0 0 8px #ffb80066, 0 1px 2px #000; }
+/* 5.64.0 2단 고유기: 기술 줄의 한 칸 (필살기 바로 옆 · 저절로 나가는 기술이라 청록 테) */
+html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap)) / 6.3 * 1.3); grid-auto-columns: calc((100% - 5 * var(--dk-gap)) / 6.3); }
+@media (orientation: portrait) {
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock { width: 32px; height: 32px; margin: 0 15px 0 0; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock .ic { width: 19px; height: 19px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act.ult .usock { margin-right: 22px; }
 }
-#bot.dock .second-strip span {font-size:11px}
-#bot.dock .second-strip b {font-size:13px;color:#ffe1a6}
-#bot.dock .second-strip small {flex:1; min-width:0; overflow:hidden; white-space:normal; word-break:keep-all; text-align:left; font-size:11.5px; line-height:1.15; max-height:2.3em}
-#bot.dock .second-strip strong {font-variant-numeric:tabular-nums}
-#bot.dock .second-strip i {font:normal 14px sans-serif}
-#bot.dock .second-strip.learned {background:linear-gradient(90deg,#123032,transparent);color:#daefeb}
-#bot.dock .second-strip.learned :is(span,strong){color:#87ead2}
-#bot.dock .second-strip.cooling strong{color:#ffcf80}
-/* 비키기와 길 안내(다음 초소로)의 44px 터치 영역을 비워 두고 양쪽에 고유기 표시와 시계를 남긴다. */
-#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip :is(b,small) {display:none}
-#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip strong {margin-left:auto}
-#bot.dock:is(.town,.wide-fight) .second-strip {display:none}
-@media (orientation: landscape) and (max-height:560px) {
-  html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:29px}
-  #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
+@media (orientation: landscape) and (max-height: 560px) {      /* 눕힌 화면: 그림만 있는 좁은 칸 (다른 기술의 이름 자리를 지킨다) */
+  html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap) - 46px) / 5.4 * 1.4) 46px; grid-auto-columns: calc((100% - 5 * var(--dk-gap) - 46px) / 5.4); }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot { justify-content: center; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot > b { display: none; }
 }
+html body #app #s-game #bot.dock #acts .arow.sk.none.hassec { grid-template-columns: calc((100% - 4 * var(--dk-gap)) / 5.4) minmax(0, 1fr); }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot { justify-content: center; background: radial-gradient(ellipse at 50% 0%, #17443f, #0d1a1c 82%); border-color: #3f8d7f; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot::before { display: none; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .sock { --ring-c: #58d6b8; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .sock::after { box-shadow: none; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot > b { color: #cdeee5; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.off { background: #14181a; border-color: #2c3a39; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .sock { --ring-c: #40504d; filter: grayscale(1) brightness(.75); }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off > b { color: #93a5a1; }
+html body #app#app#app #s-game #bot.dock .arow.sk.hassec .nxw { display: none; }
+@media (max-width: 379px) and (orientation: portrait) {
+  html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap)) / 6.02 * 1.14) calc((100% - 5 * var(--dk-gap)) / 6.02 * .88); grid-auto-columns: calc((100% - 5 * var(--dk-gap)) / 6.02); }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act > b { font-size: 10.5px; letter-spacing: -.07em; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock { width: 28px; height: 28px; margin: 2px 16px 0 0; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock .ic { width: 17px; height: 17px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.none.hassec .f26nx > small { display: none; }
+}
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .slab { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border: 1px solid #000; border-radius: 8px; background: linear-gradient(180deg, #a6f3df, #3fae95); color: #04241d; font: 700 10.5px/13px var(--f-head); font-style: normal; white-space: nowrap; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #2f3b3a; color: #b5c9c4; }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
 .prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
 .prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}

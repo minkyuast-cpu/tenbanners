@@ -1809,34 +1809,39 @@ function townRow() {
   return row;
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
-// 이 줄은 본편 전투(scn)의 아래 띠에만 둔다. 들판에 두면 아래 띠가 마을보다 28px 높아져 드나들 때마다 지도가 튄다 (r25 · t_ux310).
-// 마을에 같이 두면 높이는 맞지만 마을 지도가 그만큼 작아진다 (t_feel26). 들판에서도 고유기는 그대로 발동하고, 설명은 인물 창의 가문 기술에 있다.
-function secondStrip(box, me, town) {
-  var sim = G.sim, bot = $('#bot'), info = !town && me && !me.arena && !me.veil &&
-    sim.mode === 'scn' && sim.expRound == null && DS.secondInfo(me.wiSt);
-  bot.classList.toggle('has-second', !!info);
+// 5.64.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
+//   위의 작은 표 = 저절로 나간다는 「자동」 (1단이면 「2단부터」) · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
+var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
+function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
+function secondSlot(row, me, town) {
+  var sim = G.sim, info = !town && me && !me.arena && !me.veil && sim.expRound == null && (sim.mode === 'scn' || sim.mode === 'zone') && DS.secondInfo(me.wiSt);
   if (!info) return;
-  var bar = h('<button type="button" class="second-strip"><span>2단 고유기</span><b>' + esc(info.name) +
-    '</b><small>' + esc(info.when) + '</small><strong></strong><i aria-hidden="true">ⓘ</i></button>');
-  bar.setAttribute('aria-label', info.name + ' · 2단 자동 고유기 설명 보기');
-  bar.addEventListener('click', function () {
+  var b = h('<button type="button" class="act second-slot" style="--k:#58d6b8"><span class="sock"><i class="cring"></i>' + icon(secondIcon(me.wiSt), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(info.name) + '</b><i class="slab"></i></button>');
+  b.setAttribute('aria-label', '2단 고유기 ' + info.name + '. 저절로 나간다. ' + info.when + '. 누르면 설명');
+  b.addEventListener('click', function () {
     if (G.sim !== sim || G.sel !== me.id) return;
     DS.ui.sheet('2단 고유기', function () {
       return '<h4>' + esc(me.name) + '</h4>' + DS.secondCard(me.wiSt, {L:me.L}) +
         '<p class="hint">들판과 본편 전투에서 조건을 맞추면 자동으로 발동합니다. 마나와 행동 게이지를 쓰지 않습니다.</p>';
     });
   });
-  box.appendChild(bar);
-  G.actEls.push({second:true, b:bar, state:bar.querySelector('strong')});
+  var u = row.querySelector('.act.ult'); row.insertBefore(b, u ? u.nextSibling : row.firstChild);
+  row.classList.add('hassec');
+  if (row.children.length > (u ? 6 : 5)) { var g0 = row.querySelector('.skg:last-child:not(.f26nx)') || row.querySelector('.skg:last-child'); if (g0) g0.remove(); }      // 기술이 넷보다 적으면 빈 칸 자리를 쓴다 (칸 크기가 그대로다)
+  if (me.skills.length >= 4) row.classList.add('sec5');
+  G.actEls.push({second:true, b:b, state:b.querySelector('.skcd'), lab:b.querySelector('.slab')});
 }
 function secondTick(e, me) {
   var learned = DS.tierOfL(me.L) >= 2, a = me._second;
-  var left = a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
-  var label = !learned ? '2단에 배움' : me.dead ? '쓰러짐' : left ? left + '초' : '자동';
-  if (label === e.last) return;
-  e.last = e.state.textContent = label;
+  var left = learned && !me.dead && a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
+  var sig = learned + '|' + left;
+  if (sig === e.last) return;
+  e.last = sig;
+  e.state.textContent = left || '';
+  e.lab.textContent = learned ? '자동' : '2단부터';
   e.b.classList.toggle('learned', learned);
-  e.b.classList.toggle('cooling', left > 0 && learned && !me.dead);
+  e.b.classList.toggle('off', !learned);
+  e.b.classList.toggle('cool', left > 0);
 }
 function renderActs() {
   var box = $('#acts'), me = G.sim && G.sim.byId[G.sel]; if (!box) return; box.innerHTML = ''; G.actEls = [];
@@ -1844,11 +1849,11 @@ function renderActs() {
   var n = me ? me.skills.length : 0;
   G.ultSig = ultSig();
   var nx = me ? nextSkill(me) : null;      // 2.6: 빈 기술 줄에는 다음에 배울 기술을 흐리게 보여 준다 (「기술 없음」 빈 상자 대신)
-  if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b>다음 기술 「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
+  if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b><span class="nxw">다음 기술 </span>「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
   var twn = townDock(); dockMode(twn);      // 3.1.0: 마을에서는 기술 줄 자리에 가게 줄 (기술 줄은 감춘다 — style.css #bot.town)
-  secondStrip(box, me, twn);
   if (twn) box.appendChild(townRow());
   if (!me) return;
+  if (!n) secondSlot(box.querySelector('.arow.sk.none'), me, twn);      // 1단: 다음 기술 안내 옆에 배울 고유기 한 칸
   var fresh = skFresh(me);
   if (n) {
     var row = h('<div class="arow sk' + (n > 5 ? ' two' : '') + (n > 4 ? ' scroll' : '') + '" style="--n:' + (n > 5 ? Math.ceil(n / 2) : Math.max(4, n)) + '"></div>');
@@ -1881,6 +1886,7 @@ function renderActs() {
     for (var g = n; g < 4; g++) row.appendChild(g === n && nx ? h('<i class="skg f26nx" title="' + esc('다음 기술 「' + nx.S.name + '」 · ' + nx.t + '단에 배운다') + '">' + icon(skIcon(nx.S, skType(nx.S)), 18) + '<small>' + nx.t + '단</small></i>') : h('<i class="skg" aria-hidden="true"></i>'));      // r25 dock: 넷보다 적으면 빈 칸으로 채워 칸 너비를 같게
     var uu = ultU();      // 2.1.0: 누구나 필살기를 타고난다 — 금테 칸은 지금 조작하는 사람의 것 (쓰러지면 맹주, 그다음 살아 있는 가주). 5단 아래면 잠긴 칸
     if (uu) ultBtn(row, uu, me);
+    secondSlot(row, me, twn);
     box.appendChild(row);
   }
   var plan = itemPlan(), irow = h('<div class="arow it r8' + (plan.n > 4 ? ' more' : '') + '" style="--n:' + plan.n + '"></div>'), tray = plan.open ? h('<div class="arow it more tray"></div>') : null;
@@ -2802,7 +2808,7 @@ function onEvents(evs) {
     if (sim && sim.fin && DS.finEv && DS.finEv(e)) continue;      // 2.9 마지막 싸움: 막 넘김 · 초 세기 · 새벽 (final.js)
     switch (e.t) {
       case 'reward':
-        sv.gold += Math.round(e.gold * DS.BAL.gold); sv.kills++; G.gain.exp += e.exp; G.gain.gold += e.gold;
+        sv.gold += Math.round(e.gold * DS.BAL.gold); sv.kills++; G.gain.exp += Math.round(e.exp * DS.BAL.exp); G.gain.gold += e.gold;
         if (e.gold > 0 && e.x != null) coinFly(e.x, e.y, e.gold);      // r26: 동전이 골드 칸으로 날아간다
         onDrops(e);
         if (G.hunt && !G.scn) G.huntDirty = true;
