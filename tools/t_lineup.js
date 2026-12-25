@@ -76,6 +76,9 @@ module.exports=async function(page,shot,L) {
   }
   // 5.71.0: 맹주 한 칸 아래 아홉 병과가 늘 같은 차례로. 칸에서 바로 대표 영웅을 바꾼다
   const grid=await ev(()=>[...document.querySelectorAll('.menu .hk9 > .hk')].map(x=>x.querySelector('.hkh small').textContent));
+  // 6.0.4 부대 진형: 맹주는 가운데 큰 칸, 아래 아홉 칸은 셋씩 세 줄이고 크기가 모두 같다
+  const form=await ev(()=>{const R=x=>{const r=x.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)},l=R(document.querySelector('.menu .hk.lord')),g=R(document.querySelector('.menu .hk9')),c=[...document.querySelectorAll('.menu .hk9 > .hk')].map(R),u=i=>new Set(c.map(x=>x[i])).size;return {mid:Math.abs(l[0]+l[2]/2-g[0]-g[2]/2)<=2,big:l[2]>c[0][2]*1.5&&l[1]+l[3]<=c[0][1],n:c.length,col:u(0),row:u(1),w:Math.max(...c.map(x=>x[2]))-Math.min(...c.map(x=>x[2])),h:Math.max(...c.map(x=>x[3]))-Math.min(...c.map(x=>x[3]))}});
+  A(form.mid&&form.big&&form.n===9&&form.col===3&&form.row===3&&form.w<=1&&form.h<=1,'맹주 하나 아래 셋씩 세 줄, 같은 크기 '+JSON.stringify(form));
   A(grid.length===9 && JSON.stringify(grid)===JSON.stringify(await ev(()=>Object.keys(DS.CLASSES).filter(k=>!DS.CLASSES[k].master&&k!==DS.G.save.chars[DS.G.save.hero].cls).map(k=>DS.CLASSES[k].name))),'아홉 병과가 정해진 차례 '+grid.join(' '));
   const rep=await ev(()=>{const s=DS.G.save,ch=DS.charList(s).find(c=>c.id!==s.hero&&DS.bearer(s,c)),w=Object.values(DS.WI).find(w=>w.cls===ch.cls&&!DS.wiLive(s,w.id));DS.recruitHero(s,Math.random,{wi:w.id});
     document.querySelector('.ov.menu').draw();const m=DS.sbOf(s,ch.id).find(m=>m.wi===w.id);return {ch:ch.id,m:m&&m.id,was:DS.bearer(s,ch).id,on:DS.sortieOn(s,ch.id)};});
