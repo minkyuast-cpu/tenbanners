@@ -154,7 +154,8 @@ doc.addEventListener('click', autoFull, true);
 doc.addEventListener('fullscreenchange', function () { if (current()) autoDone = true; else if (doc.hidden) autoDone = false; });
 // ── 저절로 돌아가지 않게 세로로 잠근다 (5.67.0 주인 요청) ──
 //   브라우저는 전체화면이거나 설치한 앱일 때만 방향을 잠가 준다. 전체화면이 풀리면 브라우저가 잠금도 푼다.
-//   설치한 앱은 manifest 의 orientation 도 세로다. 이미 설치한 앱에는 그 값이 늦게 닿아 여기서도 잠근다. 아이폰과 컴퓨터에는 이 기능이 없어 그대로 둔다.
+//   설치한 앱은 manifest 의 orientation 도 세로다. 이미 설치한 앱에는 그 값이 늦게 닿아 여기서도 잠근다.
+//   잠글 수 없는 곳(브라우저 탭, 아이폰, 앱 안의 창)에서는 upright.js 가 돌아간 화면을 게임 쪽에서 되돌려 놓는다. 잠기면 각도가 0 이 되어 그쪽은 저절로 쉰다.
 function holdUpright() {
   var o = window.screen && screen.orientation, p;
   if (!o || !o.lock || !(current() || launchedFull || installed) || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;

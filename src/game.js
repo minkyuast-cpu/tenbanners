@@ -1329,7 +1329,7 @@ function bindWind(b, id, S, me, stopRead) {
   var dir=DS.thirdDir(me,S), aid=DS.triageSkill(G.sim,me,id);
   if (!aid && !dir && !DS.windSkill(me, S)) return;
   var start, skip = false;
-  b.style.touchAction = 'pan-x';
+  b.style.touchAction = 'var(--pan-x,pan-x)';      // 휴대폰을 눕히면 upright.js 가 축을 맞바꾼다
   b.setAttribute('aria-label', b.getAttribute('aria-label') + (aid ? '. 적이나 빛나는 초상으로 끌어 놓으세요.' : dir ? '. 방향을 누르거나 끌어 놓으세요.' : '. 적이나 땅을 두 번 누르거나 적까지 끌어 놓으세요.'));
   b.addEventListener('click', function (e) {
     if (skip && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); skip = false; }
