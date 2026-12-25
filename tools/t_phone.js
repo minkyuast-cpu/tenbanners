@@ -19,7 +19,7 @@ module.exports=async(p,shot,L)=>{
   A(await ev(async()=>{
     const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json();
     const reg=await navigator.serviceWorker.getRegistration();
-    return m.display==='fullscreen'&&m.display_override[0]==='fullscreen'&&m.scope===m.start_url&&m.start_url===location.pathname&&
+    return m.orientation==='portrait'&&m.display==='fullscreen'&&m.display_override[0]==='fullscreen'&&m.scope===m.start_url&&m.start_url===location.pathname&&
       (await Promise.all(m.icons.map(async i=>(await fetch(i.src)).ok))).every(Boolean)&&reg?.scope===location.origin+m.scope&&
       document.querySelector('meta[name=apple-mobile-web-app-capable]')?.content==='yes';
   }),'앱의 시작 주소, 설치 아이콘, 서비스 워커 범위, iOS 설정');
@@ -52,7 +52,9 @@ module.exports=async(p,shot,L)=>{
   const coarse=await ev(()=>matchMedia('(pointer: coarse)').matches);
   if(coarse){
     A(await ev(()=>DS.phone.auto()&&!document.fullscreenElement),'누르기 전에는 전체화면이 아니다');
+    await ev(()=>{window.held=[];screen.orientation.lock=k=>{held.push(k+(document.fullscreenElement?'+full':''));return Promise.reject(Error('test'));};});      // 거절돼도 탈이 없어야 한다
     await p.touchscreen.tap(195,300);await wait(500);A(await ev(()=>!!document.fullscreenElement),'아무 데나 처음 누르면 전체화면');
+    A(await ev(()=>held.length>=1&&held.every(k=>k==='portrait+full')),'전체화면이 되면 세로로 잠가 저절로 돌아가지 않는다');
     await tap(full);A(await ev(()=>!document.fullscreenElement&&localStorage.getItem('tenbanners_full')==='0'),'해제를 누르면 풀리고 기억한다');
     await p.reload();await p.waitForSelector(home);await wait(600);await ev(()=>{DS.autoFullForce=true;});await p.touchscreen.tap(195,300);await wait(500);
     A(await ev(()=>!document.fullscreenElement&&!DS.phone.auto()),'해제한 사람에게는 다시 켜지 않는다');

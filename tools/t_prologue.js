@@ -217,7 +217,7 @@ module.exports = async (page, shot) => {
   A(f.beams[2].maul && ['cav', 'pike', 'mar'].every(k => f.wounds.indexOf(k) >= 0) && f.anc === 10 && f.camZ >= 1.6, 'the dusk reels and comes again; the big ones run down the left flank (' + f.beams[2].sol + ' soldiers, ' + f.beams[2].rear + ' behind); 우레 is thrown from his horse, in close-up: 「' + T.cavHurt + '」');
   A(['cav', 'pike', 'mar'].every(k => f.woundArt.indexOf(k) >= 0) && f.face === f.woundSpr.cav[1], 'the three are drawn wounded, and 우레 speaks with the wounded face (' + f.face + ')');
   // ④-2 뒤에 남은 사람들까지 모두 달려온다
-  await until(() => DS.prologueInfo().arc.indexOf('reserve') > 0, null, 15000, 'the reserves'); await sleep(1300);
+  await until(() => DS.prologueInfo().arc.indexOf('reserve') > 0, null, 15000, 'the reserves'); await until((ts) => { const f = DS.prologueInfo(); return f.rear >= 150 && ts.every(t => f.bubs.indexOf(t) >= 0); }, T.moreSay, 20000, 'the reserves answer');
   f = await info(); A(f.rear >= 150 && f.caps.indexOf(T.more) > 0 && T.moreSay.every(t => f.bubs.indexOf(t) >= 0) && f.bodies > 60, 'everyone left behind runs up (' + f.rear + ' in the rear ranks again): 「' + T.more + '」; the fallen stay on the field (' + f.bodies + ')');
   // ⑤ A. 어스름의 왕이 나오고, 맹주가 한 글자에 한 번씩 친다
   await until(() => { const f = DS.prologueInfo(); return f.king && f.king.y >= 7; }, null, 25000, 'the king walks out');
@@ -250,7 +250,7 @@ module.exports = async (page, shot) => {
   A(/아이들이 아직 문 안에 있다/.test(f.caps[f.caps.length - 1]), 'he says why he goes in: the children are still inside');
   const SY = ['내', '대', '에', '서', '끝', '낸', '다'];
   let ky = f.king.y; const tw = f.t;
-  await sleep(20000);
+  await sleep(20000); await until((t) => DS.prologueInfo().t > t, tw + 17, 60000, 'seventeen seconds of battle');
   f = await info(); c = await ev(() => ({ hint: document.querySelector('.prol-hint').innerText, wait: document.querySelector('.prol-do').classList.contains('wait') }));
   A(f.prompt && f.prompt.k === 'shove' && f.syl.length === 0 && f.king.y === ky && !f.king.gone && f.kim && f.dog === 0 && !f.capped && f.ph === 'battle', 'with no input it is still waiting at the first syllable after 20s; the king has not moved and the watchdog has not fired');
   A(f.t > tw + 17 && f.enemy >= 20 && f.anc === 10 && f.prompt.wait && c.wait && c.hint === TAG + '이 기다리고 있어요. 단추를 눌러요', 'the battle goes on behind it (' + f.enemy + ' of the dusk, ten founders standing) and the hint brightens: 「' + c.hint + '」');

@@ -152,6 +152,18 @@ function autoFull(e) {
 }
 doc.addEventListener('click', autoFull, true);
 doc.addEventListener('fullscreenchange', function () { if (current()) autoDone = true; else if (doc.hidden) autoDone = false; });
+// ── 저절로 돌아가지 않게 세로로 잠근다 (5.67.0 주인 요청) ──
+//   브라우저는 전체화면이거나 설치한 앱일 때만 방향을 잠가 준다. 전체화면이 풀리면 브라우저가 잠금도 푼다.
+//   설치한 앱은 manifest 의 orientation 도 세로다. 이미 설치한 앱에는 그 값이 늦게 닿아 여기서도 잠근다. 아이폰과 컴퓨터에는 이 기능이 없어 그대로 둔다.
+function holdUpright() {
+  var o = window.screen && screen.orientation, p;
+  if (!o || !o.lock || !(current() || launchedFull || installed) || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+  try { p = o.lock('portrait'); if (p && p.catch) p.catch(function () { /* 잠글 수 없는 기기 */ }); } catch (e) {}
+}
+doc.addEventListener('fullscreenchange', holdUpright);
+doc.addEventListener('webkitfullscreenchange', holdUpright);
+doc.addEventListener('visibilitychange', function () { if (!doc.hidden) holdUpright(); });
+holdUpright();
 function toggleSize(then) {
   var full = current(); wantFull(!full); autoDone = true;
   function failed() {
