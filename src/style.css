@@ -11481,3 +11481,57 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .moonask .ma-rate[data-k="1"] i:nth-child(-n+1), .moonask .ma-rate[data-k="2"] i:nth-child(-n+2), .moonask .ma-rate[data-k="3"] i:nth-child(-n+3), .moonask .ma-rate[data-k="4"] i:nth-child(-n+4), .moonask .ma-rate[data-k="5"] i { background: var(--c); }
 .moonask .ma-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .moonask .ma-btns .btn { min-height: 50px; }
 @media (max-height: 560px) { .moonask .ma-pic { display: none; } .moonask .ma-rate { min-height: 0; padding: 6px 10px; } }
+/* 5.71.0 출전 부대 편성 (주인 요청: 예전처럼 맹주 한 칸 + 아홉 병과를 세 칸씩). 칸마다 대표 영웅 「바꾸기」와 「출전 / 쉼」 */
+html body #app#app#app .menu .hgrid .hk9 { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch }
+html body #app#app#app .menu .hgrid .hk9 .hk.hgh {
+  position:relative; grid-column:auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto auto auto 3px 1fr;
+  grid-template-areas:"type type" "face face" "name name" "level power" "xp xp" "rep ctl"; grid-template-rows:auto auto minmax(20px,auto) auto 3px auto;
+  align-content:start; justify-items:center; align-items:center; gap:4px; padding:8px 6px 7px; text-align:center;
+}
+html body #app#app#app .menu .hgrid .hk9 .hk .hkf { width:54px; height:54px }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkf :is(canvas,img) { max-width:50px; max-height:50px }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkh { justify-content:center }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkh .is-out, html body #app#app#app .menu .hgrid .hk9 .hk .hkc { display:none }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkn { font-size:14px; line-height:1.2; max-width:100%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkp { font-size:11px; white-space:nowrap }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkw .pw { font-size:12px }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkg { grid-area:face; justify-self:end; align-self:center; flex-direction:column; gap:3px }
+html body #app#app#app .menu .hgrid .hk9 .hk .hgs { width:19px; height:19px }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkb { width:100%; margin:0 }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkso, html body #app#app#app .menu .hgrid .hk9 .hk .hkrep { width:100%; min-height:44px; font-size:12px; border-radius:8px; margin-top:2px; white-space:nowrap }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkrep { grid-area:rep; display:grid; grid-auto-flow:column; place-content:center; align-items:center; gap:3px; color:var(--camp-silver); background:var(--camp-tile); border:1px solid var(--camp-edge); font-weight:600; font-family:var(--f-ui) }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkrep i { font-style:normal; color:var(--camp-moon) }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkso { grid-area:ctl; background:var(--camp-tide); color:var(--camp-ink); border-color:var(--camp-tide) }
+html body #app#app#app .menu .hgrid .hk9 .hk .hkso.rs { background:none; color:var(--camp-silver); border-color:var(--camp-edge) }
+html body #app#app#app .menu .hgrid .hk9 .hk.hgh:not(:has(.hkrep)) .hkso { grid-column:1/-1 }
+html body #app#app#app .menu .hgrid .hk9 .hk.rest .hkf { opacity:.72 }
+html body #app#app#app .menu .hgrid .hk9 .hk.vac .hkv { grid-area:level / level / power / power }
+html body #app#app#app .menu .hgrid .hk9 .hk.none { min-height:100% }
+html body #app#app#app .menu .hgrid .hk9 .swap-line { grid-column:1/-1 }
+@media (min-width:700px) { html body #app#app#app .menu .hgrid .hk9 { grid-template-columns:repeat(5,minmax(0,1fr)) } }
+@media (max-width:360px) { html body #app#app#app .menu .hgrid .hk9 .hk.hgh { padding:7px 4px 5px; column-gap:3px } html body #app#app#app .menu .hgrid .hk9 .hk :is(.hkso,.hkrep) { font-size:11px } }
+html body #app#app .repg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 12px }
+html body #app#app .repc { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:10px 4px 8px; border:1px solid var(--line); border-radius:12px; background:var(--ink2); color:var(--bone); font:inherit }
+html body #app#app .repc b { font-size:14px; line-height:1.2; text-align:center; word-break:keep-all; overflow-wrap:anywhere }
+html body #app#app .repc small { font-size:12px; color:var(--mute) }
+html body #app#app .repc em { font-style:normal; font-size:12px; color:var(--mute) }
+html body #app#app .repc em.up { color:var(--leaf) }
+html body #app#app .repc em.dn { color:var(--ember) }
+html body #app#app .repc.on { border:2px solid var(--ember); padding:9px 3px 7px }
+html body #app#app .repc .repon { color:var(--ember); font-weight:700 }
+html body #app#app .repc .pw { margin:0; justify-content:center; text-align:center; font-size:14px }
+html body #app#app .repc .repsk { color:var(--bone); opacity:.85; text-align:center; word-break:keep-all; line-height:1.3 }
+html body #app#app#app .ov.repov .sheet { background:var(--camp-tray); background-image:none; border-color:var(--camp-edge); box-shadow:0 -12px 30px rgba(0,0,0,.5) }
+html body #app#app#app .ov.repov .sheet::before, html body #app#app#app .ov.repov .sheet::after { display:none }
+html body #app#app#app .ov.repov .sheet :is(.sb,.sh,.sfoot) { background:none; border-color:var(--camp-edge) }
+html body #app#app#app .ov.repov .sh h3 { background:none; border:0; box-shadow:none; color:var(--camp-paper) }
+html body #app#app#app .ov.repov .btn { background:var(--camp-tile); border:1px solid var(--camp-edge); box-shadow:none; color:var(--camp-paper) }
+html body #app#app#app .ov.repov .repc { background:var(--camp-ink); border-color:var(--camp-edge) }
+html body #app#app#app .ov.repov .repc.on { border-color:var(--camp-moon) }
+html body #app#app#app .ov.repov .repc :is(.repon,.pw) { color:var(--camp-moon) }
+html body #app#app#app .ov.repov .sh h3 { padding:0; margin:0; letter-spacing:0 }
+@media (max-width:360px) {
+  html body #app#app#app .menu .hgrid .hk9 .hk .hkrep i { display:none }
+  html body #app#app#app .menu .hgrid .hk9 .hk .hkf { width:46px; height:46px; justify-self:center; margin-right:14px }
+  html body #app#app#app .menu .hgrid .hk9 .hk .hkf :is(canvas,img) { max-width:42px; max-height:42px }
+}
