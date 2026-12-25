@@ -104,7 +104,7 @@ module.exports = [
     aw: {"name":"굶주린 사냥","n":5,"eff":[{"t":"dmg","m":1.3},{"t":"dmg","m":1.3,"b":1},{"t":"status","s":"slow","dur":8,"b":1},{"t":"status","s":"mark","dur":8,"p":20,"b":1}],"desc":"적 다섯에게 두 번씩 쏘아 모두 260%. 8초 동안 느리게 하고, 표식으로 8초 동안 피해를 20% 더 받게 한다."}
   },
   con: {"k":"beast","up":"사냥감이다","down":"먹을 수 없는 놈이다","d":"짐승이나 거인을 맞히면 세고, 그 밖의 적에게는 조금 약하다"},
-  second: {"name":"잡은 건 내 몫","when":"kill","aim":"self","act":"feast"},
+  second: {"name":"잡은 건 내 몫","when":"big","aim":"self","act":"feast"},
   stat: [102,100,94,100,104],
   q: "배고픈 사냥꾼은 안 놓쳐요!",
   lw: "저녁... 남겨 주세요.",
@@ -344,7 +344,7 @@ module.exports = [
     aw: {"name":"저승 칼바람","eff":[{"t":"dmg","m":4},{"t":"gauge","v":-90},{"t":"status","s":"slow","dur":10},{"t":"knock","n":2}],"desc":"6칸 안의 적 하나에게 400%. 게이지를 90 깎고 10초 동안 느리게 하며 두 칸 밀어낸다."}
   },
   con: {"k":"outnum","up":"몰려와도 겁이 없다","down":"일손이 넉넉하다","d":"둘레 3칸에 적이 아군보다 둘 이상 많으면 세고, 아군이 더 많으면 약하다"},
-  second: {"name":"데려갈 차례","when":"low","aim":"mark","act":"hunt"},
+  second: {"name":"데려갈 차례","when":"duel","aim":"mark","act":"hunt"},
   stat: [108,96,108,95,94],
   q: "망자님, 길 잃지 말고 따라오세요.",
   lw: "나도 이제... 망자인가.",
