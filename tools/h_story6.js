@@ -73,5 +73,7 @@ fs.readdirSync(SRC).filter((f) => /\.js$/.test(f) && !SKIP[f] && !/^mon6/.test(f
   strings(s).forEach(([t, at]) => { if (!/[가-힣]/.test(t)) return; seen++; const m = OLD.exec(t); if (m && !ALLOW.some((r) => r.test(t))) say('옛 낱말 「' + m[0] + '」 ' + f + ':' + s.slice(0, at).split('\n').length + ' ' + t.slice(0, 60)); });
 });
 const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8'); (css.match(/content:\s*'[^']*[가-힣][^']*'/g) || []).forEach((t) => { if (OLD.test(t) || /오후 6시/.test(t)) say('옛 낱말 style.css ' + t); });
+// 괄호: 합칠 때 닫는 괄호 하나가 빠지면 그 뒤의 모양이 통째로 죽는다. 끝에서 열린 채 남은 묶음이 없어야 한다 (옛 군더더기 닫는 괄호 둘은 −2)
+{ const c = css.replace(/\/\*[\s\S]*?\*\//g, ''), d = c.split('{').length - c.split('}').length; if (d !== -2) say('style.css 괄호 ' + d); }
 if (bad.length) { console.log(bad.slice(0, 80).join('\n')); console.log('FAIL ' + bad.length + '곳'); process.exit(1); }
 console.log('PASS 원고의 규칙 · 병과 열 × 갈림 넷 ' + n + '줄 · 소스의 글 ' + seen + '토막에 옛 이야기가 없다');

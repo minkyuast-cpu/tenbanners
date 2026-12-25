@@ -466,7 +466,7 @@ function story(lines, cb, who, opt) {
     lockT = performance.now() + (inst() ? 0 : 220);      // 갓 뜬 줄: 같은 두 번 누름의 둘째 탭이 이 줄을 넘기지 않는다
     var R = null; try { R = rollOf(l, text); } catch (x) { R = null; }
     var fd = ST && ST.fade && !quick ? +ST.fade(i, l, kind) || 0 : 0;
-    if (obj && l.tap7 && DS.seven && !quick && !reading) { lineEl.textContent = text; sevenLine(text); }      // 6.0: 일곱 글자를 손으로 누른다 (seven.js 가 없거나 되돌려 볼 때 · 이어 보기에서는 글로 지나간다)
+    if (obj && l.tap7 && DS.seven && !noAnim && !G.quiet && !reading) { lineEl.textContent = text; sevenLine(text); }      // 6.0: 일곱 글자를 손으로 누른다 (seven.js 가 없거나 되돌려 볼 때 · 이어 보기에서는 글로 지나간다)
     else if (R) { rollLine(R, quick); if (quick) shown(); }
     else if (quick || (ST && !fd)) { lineEl.textContent = text; shown(); }
     else if (fd) fadeLine(text, fd);
