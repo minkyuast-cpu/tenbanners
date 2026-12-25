@@ -412,6 +412,7 @@ function workBook(B, s, byId, opener, changed) {
     v.onclose = function () { done(); if (b.isConnected) b.focus({preventScroll: true}); };
   });
 }
+var wiTab = '';      // 지난번에 본 병과 (창을 닫아도 그 자리에서 이어 본다)
 DS.wiDexOpen = function (at, visibleOnly) {
   var s = sv(); if (!s) return null;
   try { DS.wiSync(s); } catch (x) {}
@@ -427,43 +428,58 @@ DS.wiDexOpen = function (at, visibleOnly) {
   Object.keys(DS.CLASSES).forEach(function (c) {
     var people = byClass[c]; if (!people) return;
     // 이미 만난 사람과 바로 구경할 수 있는 사람부터 보인다.
-    groups.push({ cls: c, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
+    groups.push({ cls: c, got: people.filter(function (r) { return r.st !== 'none'; }).length, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
   });
   var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + (DS.WI_P.only ? (DS.wiWishes(s).length ? ' · 찜한 위인까지 ' + DS.wiPityLeft(s) + '번' : '') : ' · 위인까지 ' + DS.wiPityLeft(s) + '번') + '</small></header>';
   var h = '<div class="wilist">' + (DS.brStripHtml ? DS.brStripHtml(s) : '') + '<div class="wifind">' +
     '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 동작, 전법, 작품 찾기" placeholder="이름 · 고유기 · 기술 · 작품"><button data-wireset>지우기</button></div>' +
-    '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
-    '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
+    '<div class="wicls" role="group" aria-label="병과">' + groups.map(function (g) { return '<button type="button" data-wiclass="' + g.cls + '">' + DS.houseCrest(g.cls, 20) + '<b>' + esc(CLSN(g.cls)) + '</b><small></small></button>'; }).join('') + '</div>' +
+    '<div class="wifilters"><select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
     '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">' + (DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 각성한 위인이 또 오면 ' + DS.WI_YOUNG.years + '살 젊어진다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다.' : '영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.') + '</p></details></div>' +
-    (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
     '<p class="wiempty" hidden>맞는 위인이 없다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
   groups.forEach(function (g) {
     h += '<section class="wiclass"><h5 class="wigh">' + DS.houseCrest(g.cls, 20) + esc(CLSN(g.cls)) + '<small></small></h5><div class="wigrid">' + g.rows.map(cardHtml).join('') + '</div></section>';
   });
+  h += DS.wbBondHtml ? DS.wbBondHtml(s) : '';      // 5.70.0: 인연 상자는 얼굴 아래에
   var o = U.overlay('<div class="widex">' + header + '<div class="wipage">' + h + '</div></div><div class="pbtns"><button class="btn wide" data-close>닫기</button></div></div>', 'wiov');
-  var page = o.querySelector('.wipage'), list = page.firstChild, input = list.querySelector('input'), cls = list.querySelector('[data-wiclass]'), state = list.querySelector('[data-wistate]'), peek = list.querySelector('[data-wipeek]'), banner = list.querySelector('.wipin');
+  var page = o.querySelector('.wipage'), list = page.firstChild, input = list.querySelector('input'), tabs = [].slice.call(list.querySelectorAll('[data-wiclass]')), state = list.querySelector('[data-wistate]'), peek = list.querySelector('[data-wipeek]'), banner = list.querySelector('.wipin');
   var sections = list.querySelectorAll('.wiclass');
   groups.forEach(function (g, i) {
     g.el = sections[i];
     var cards = g.el.querySelectorAll('.wicard');
     g.rows.forEach(function (r, j) { r.card = cards[j]; });
   });
+  // 5.70.0 (주인 요청): 한 번에 한 병과만 보여 주고 그 얼굴만 그린다. 찾거나 고를 때는 모든 병과에서 찾고, 병과를 누르면 그 안으로 좁힌다.
+  var lord = DS.CLASSES[s.hero] ? s.hero : (s.chars && s.chars[s.hero] || {}).cls, narrow = false, drawing = 0;
+  var tab = byClass[wiTab] ? wiTab : byClass[lord] ? lord : groups[0].cls;
+  if (DS.wiOk(at)) tab = byId[at].w.cls;
+  // 보이는 얼굴만 한 줌씩 나누어 그린다: 여럿이 걸려도 화면이 멎지 않는다.
+  function portraits() {
+    var my = ++drawing;
+    (function some() {
+      if (my !== drawing || list.parentNode !== page) return;
+      var n = 0;
+      for (var i = 0; i < matches.length && n < 12; i++) if (!matches[i].drawn) { matches[i].drawn = 1; U.hydrate(matches[i].card); n++; }
+      if (n === 12) requestAnimationFrame(some);
+    })();
+  }
   function scrollBox() { return o.closest('.sb') || o.querySelector('.sheet'); }
   // 입력하는 동안 목록과 그림을 그대로 둬서 한글을 쓰는 중에도 글자와 커서가 남는다.
   function filter() {
     var q = compact(input.value), st = state.value, preview = peek.getAttribute('aria-pressed') === 'true', wl = DS.wiWishes(s);
-    var showNames = preview || !!q || st === 'wish';      // 찜한 위인은 이름을 아는 사람이다
+    var wide = preview || !!q || !!st, only = !wide || narrow ? tab : '', showNames = preview || !!q || st === 'wish';      // 찜한 위인은 이름을 아는 사람이다
     list.classList.toggle('wishow', showNames);
     matches = [];
-    groups.forEach(function (g) {
-      var n = 0;
+    groups.forEach(function (g, gi) {
+      var n = 0, all = 0;
       g.rows.forEach(function (r) {
-        var ok = (!cls.value || cls.value === g.cls) && (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a) || (st === 'wish' && wl.indexOf(r.w.id) >= 0)) &&
+        var ok = (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a) || (st === 'wish' && wl.indexOf(r.w.id) >= 0)) &&
           (!preview || canShow(r)) && (!q || r.key.indexOf(q) >= 0);
         if (r.card.hidden !== !ok) r.card.hidden = !ok;
         r.card.classList.toggle('wished', wl.indexOf(r.w.id) >= 0);
-        if (!ok) return;
+        if (ok) all++;
+        if (!ok || (only && only !== g.cls)) return;
         if (r.st === 'none' && canShow(r)) {
           var name = r.card.querySelector('b'), text = r.w.n;      // 5.39.0: 이름은 늘 보인다
           if (name.textContent !== text) name.textContent = text;
@@ -476,12 +492,17 @@ DS.wiDexOpen = function (at, visibleOnly) {
       });
       g.el.hidden = !n;
       g.el.querySelector('h5 small').textContent = n + '명';
+      tabs[gi].classList.toggle('on', only === g.cls);
+      tabs[gi].setAttribute('aria-pressed', String(only === g.cls));
+      tabs[gi].disabled = wide && !all;
+      tabs[gi].lastChild.textContent = wide ? all + '명' : g.got + '/' + g.rows.length;
     });
     list.querySelector('output').textContent = matches.length + '명';
     list.querySelector('.wiempty').hidden = !!matches.length;
     list.querySelectorAll('.wbbox, .brstrip').forEach(function (box) {      // 찾는 동안에는 인연 상자와 「인연 기록」 띠를 접는다
-      box.hidden = !!(q || st || cls.value || preview || pin);
+      box.hidden = !!(wide || pin);
     });
+    portraits();
     banner.hidden = !pin;
     if (pin) banner.querySelector('span').textContent = (canShow(pin) ? pin.w.n : pin.w.sk.name) + ' · 비교할 위인을 고르세요';
   }
@@ -503,8 +524,6 @@ DS.wiDexOpen = function (at, visibleOnly) {
   function back(keep) {
     if (!keep) pin = null;
     page.replaceChildren(list); filter();
-    // 이름으로 곧장 연 때는 처음 목록으로 돌아올 때만 초상을 그린다.
-    if (list.querySelector('i[data-spr]')) U.hydrate(list);
     var box = scrollBox(); box.scrollTop = top;
     if (anchor && !anchor.card.hidden) {
       var y = anchor.card.getBoundingClientRect(), bar = list.querySelector('.wifind').getBoundingClientRect(), area = box.getBoundingClientRect();
@@ -525,10 +544,10 @@ DS.wiDexOpen = function (at, visibleOnly) {
   if (visibleOnly) peek.setAttribute('aria-pressed', 'true');
   filter();
   if (DS.wiOk(at)) { anchor = byId[at]; show(anchor); }
-  else U.hydrate(o);
   input.addEventListener('input', change);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
-  cls.addEventListener('change', change); state.addEventListener('change', change);
+  input.addEventListener('input', function () { if (!input.value) narrow = false; });
+  state.addEventListener('change', function () { narrow = false; change(); });
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
     if (b.dataset.work) {
@@ -540,8 +559,15 @@ DS.wiDexOpen = function (at, visibleOnly) {
     if (b.hasAttribute('data-show-wi')) { DS.skillHall(b.dataset.showWi); return; }
     if (b.hasAttribute('data-close')) return;
     A('tap');
-    if (b === peek) { peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
-    else if (b.hasAttribute('data-wireset')) { input.value = cls.value = state.value = ''; peek.setAttribute('aria-pressed', 'false'); change(); }
+    if (b.dataset.wiclass) {
+      var c = b.dataset.wiclass, wide = input.value || state.value || peek.getAttribute('aria-pressed') === 'true';
+      if (wide) narrow = !(narrow && tab === c);
+      tab = wiTab = c; filter();
+      var fb = scrollBox(), fy = list.querySelector('.wifind').getBoundingClientRect().top - fb.getBoundingClientRect().top;
+      if (fy < 0 || fb.scrollTop > 400) fb.scrollTop += fy;
+    }
+    else if (b === peek) { narrow = false; peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
+    else if (b.hasAttribute('data-wireset')) { input.value = state.value = ''; narrow = false; peek.setAttribute('aria-pressed', 'false'); change(); }
     else if (b.hasAttribute('data-wicancel')) { pin = null; filter(); }
     else if (b.dataset.wiwish) toggleWish(s, current, b, wishChanged);
     else if (b.dataset.wiid) { top = scrollBox().scrollTop; anchor = byId[b.dataset.wiid]; show(anchor); }
@@ -549,7 +575,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     else if (b.hasAttribute('data-wipick')) {
       pin = current;
       // 한 명만 찾은 뒤 비교를 누르면 고를 사람이 없으니 조건을 풀어 준다.
-      if (matches.length === 1) { input.value = cls.value = state.value = ''; top = 0; anchor = null; }
+      if (matches.length === 1) { input.value = state.value = ''; narrow = false; top = 0; anchor = null; }
       back(true);
     }
     else if (b.hasAttribute('data-wirepick')) back(true);

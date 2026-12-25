@@ -82,22 +82,22 @@ DS.moonWolfKill = function (save, e, rnd) {
 //   live: 지금 싸움터의 우리 편 (있으면 지금 남은 체력과 마나로 싸운다) · 한 번에 0.1초쯤이라 화면에서는 한 판씩 끊어 돌린다 (moonTry 를 runs 번)
 DS.MOON_TRY = { runs: 5, sec: 90, dt: 0.1 };
 DS.moonTry = function (save, zone, live, seed) {
-  var s = JSON.parse(JSON.stringify(save)), party = JSON.parse(JSON.stringify(DS.partySpecs(s))).slice(0, 18), T = DS.MOON_TRY, had = {}, n0 = 0;
-  (live || []).forEach(function (u) { if (u.side === 'ally' && !u.summoned) had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.merc] = u; });
+  var s = JSON.parse(JSON.stringify(save)), party = JSON.parse(JSON.stringify(DS.partySpecs(s))).slice(0, 18), T = DS.MOON_TRY, had = {}, n0 = 0, hp0 = 0;
+  (live || []).forEach(function (u) { if (u.side === 'ally' && !u.summoned) had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.mid] = u; });
   var sim = new DS.Sim({ map: DS.ARENA.map, mode: 'scn', objective: 'all', inv: {}, seed: (seed >>> 0) + 101 });
   sim.hunt = true;
   party.forEach(function (u, j) {
-    var h = live ? had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.merc] : null;
+    var h = live ? had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.mid] : null;
     if (h && h.dead) return;
     u.hp = Math.max(1, Math.round(u.mhp * (h ? Math.max(0, Math.min(1, h.hp / h.mhp)) : 1))); u.mp = h ? Math.min(u.mmp, h.mp) : u.mmp; u.auto = true;
     u.x = j < 9 ? 2 : 1; u.y = 6 + (j % 2 ? -1 : 1) * Math.ceil((j % 9) / 2);
-    if (sim.add(u)) n0++; if (u.hero) sim.heroId = u.id;
+    if (sim.add(u)) { n0++; hp0 += u.hp; } if (u.hero) sim.heroId = u.id;
   });
   var c0 = sim.cmds()[0], w = c0 && DS.moonWolfSpec(s, zone, 8, 6); if (!w) return null;
   sim.leader = c0.id; sim.add(w).aggro = true; sim.combat = true;
   while (!sim.result && sim.t < T.sec) { sim.update(T.dt); if (sim.drain) sim.drain(); }
   var al = sim.units.filter(function (u) { return u.side === 'ally' && !u.summoned && (u.role === 'cmd' || u.role === 'merc'); });
-  return { win: sim.result === 'win' ? 1 : 0, dead: al.filter(function (u) { return u.dead; }).length, n: n0, sec: sim.t };
+  return { win: sim.result === 'win' ? 1 : 0, dead: al.filter(function (u) { return u.dead; }).length, n: n0, hp0: hp0, sec: sim.t };
 };
 // 결과 몇 판 → 다섯 단계. 이겨도 쓰러지는 사람이 있으면 「할 만함」이 아니다 (쓰러진 사람은 돌아오지 못한다)
 DS.moonRate = function (rs) {
