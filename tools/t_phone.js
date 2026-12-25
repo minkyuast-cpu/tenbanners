@@ -68,6 +68,9 @@ module.exports=async(p,shot,L)=>{
   await tap('.phone-help [data-close]');
   await ev(()=>sendInstall('accepted'));await tap(home);await ev(()=>dispatchEvent(new Event('appinstalled')));
   A(await ev(()=>asked===3&&!document.querySelector('#s-title [data-phone=home]')),'설치 후 버튼 제거');
+  // 5.68.0: 웹판의 새로 시작은 로그인부터다 (t_logingate). 여기서는 문이 뜨는 것만 보고 로그인을 마친 것으로 친다. Firebase 를 못 부른 곳에서는 문이 없다
+  if(await p.locator('#s-title [data-fb="in"]').count()){await tap('#btnNew');await wait(500);A(await p.locator('.ov.lgateov:not(.ghost)').isVisible()&&!await p.locator('#goNew').count(),'새로 시작은 로그인부터');await tap('.lgateov [data-lg="close"]');await wait(400);}
+  await ev(()=>{DS.loginGate=null;});
   await L.newGame(p,{cls:'inf',hero:'kimyusin'});await L.closeAll(p);
   await ev(()=>DS.openMenu('opt'));await wait(550);
   const setting='.ov.menu:not(.ghost) [data-phone=size]';
