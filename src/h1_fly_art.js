@@ -254,4 +254,68 @@ hero('ulquiorra', ['#22222c', '#f4f4f0', '#c8c8c4', '#4ad86a'], function (g, S) 
   else { line(g, [24, 42, 40, 42], '#2a8a4a', 0.7); }
 });
 skin('ulquiorra', '#eef0ec', '#c8ccc6');
+
+// ── 나는 모습 (art3.js 의 DS.WI_MOUNT · 비병도 읽는다) ──
+//   붉은 용 없이 제 힘으로 난다. 탄 사람 자리(at)를 용보다 조금 높여 발밑 그림자와 사이가 뜬다. 몸을 앞으로 기울이고(tilt), 치면 더 숙인다.
+//   back 은 몸 뒤(날개 · 바람 · 줄 · 글라이더), front 는 몸 앞. 몸짓(H.pose)을 따르고 셈은 건드리지 않는다.
+var MT = DS.WI_MOUNT;
+if (MT) {
+  var lean = function (H) { return H.pose === 'atk' ? 0.24 : H.pose === 'hit' ? -0.06 : 0.13; };
+  var AT = [30, 40.6, 0.8];
+  // 발밑의 빛 (떠 있음을 싸움터 크기에서도 보이게)
+  var glow = function (g, c, c2) { line(g, [22, 54.6, 38, 54.6], c, 3); line(g, [25, 54.6, 35, 54.6], c2, 1.2); };      // 반투명 빛깔은 면(part) 붓에 넣지 않는다: 그늘을 섞어 빛깔이 틀어졌다
+  // 뒤로 흐르는 바람 줄
+  var wind = function (g, H, c) { var k = H.pose === 'atk' ? 1.4 : 1; line(g, [14 - 8 * k, 26, 20, 26], c, 0.9); line(g, [10 - 8 * k, 34, 18, 34], c, 0.9); line(g, [14 - 6 * k, 44, 22, 44], c, 0.8); };
+  var fly = function (back, front) { return { at: AT, tilt: lean, back: back, front: front }; };
+  MT.carol = fly(function (g, H, S) {
+    wind(g, H, '#ffe98a'); glow(g, '#ffd84a88', '#fff6c8');
+    if (S.wa) { star(g, 8, 20, 1.6, '#ffd84a'); star(g, 12, 46, 1.3, '#fff6c8'); }
+  });
+  MT.storm = fly(function (g, H, S) {
+    curve(g, 8, 50, 20, 58, 34, 52, '#bfe4ff', 1); curve(g, 14, 44, 26, 52, 40, 47, '#bfe4ff88', 0.9);
+    oval(g, 24, 54, 6, 2.4, '#8a8aa0'); oval(g, 33, 54.6, 7, 2.6, '#9a9ab0'); oval(g, 40, 54, 4.6, 2, '#8a8aa0');
+    if (S.wa) bolt(g, 30, 60, 0.5, '#fff6a0');
+  });
+  MT.kara = fly(function (g, H) { wind(g, H, '#ffffff'); line(g, [2, 30, 12, 30], '#ffffff88', 0.7); glow(g, '#8ab8ff66', '#ffffff'); });
+  MT.marco = fly(function (g, H, S) {
+    var k = S.wa ? 1.2 : 1, up = H.pose === 'atk' ? -3 : 0;
+    face(g, [28, 30, 16, 16 + up, 4, 12 + up, 8, 20, 0, 24, 8, 29, 2, 35, 12, 36, 8, 43, 20, 39, 28, 38], '#3fa8f0');
+    face(g, [27, 31, 17, 21 + up, 9, 20 + up, 12, 26, 7, 30, 13, 33, 12, 38, 20, 36, 27, 36], '#8ae8ff');
+    if (S.wa) { dot(g, 4, 12 + up, 1.2, '#f2e05a'); dot(g, 0, 24, 1.2, '#f2e05a'); dot(g, 2, 35, 1.2, '#f2e05a'); }
+    face(g, [26, 50, 22, 58, 30, 54, 34, 60, 36, 52], '#3fa8f0'); dot(g, 30, 55, 1 * k, '#f2e05a');
+  });
+  MT.boba = fly(function (g, H, S) {
+    var f = H.pose === 'atk' ? 1.4 : 1;
+    face(g, [17, 42, 15, 42 + 9 * f, 19, 46, 21, 42 + 8 * f, 23, 42], '#ff9a3a'); face(g, [18, 42, 17.6, 42 + 5 * f, 20, 44, 21, 42], '#fff6a0');
+    face(g, [24, 43, 22.6, 43 + 7 * f, 26, 47, 28, 43 + 6 * f, 29, 43], '#ff9a3a'); face(g, [25, 43, 25, 43 + 4 * f, 27, 45, 28, 43], '#fff6a0');
+    line(g, [15, 58, 21, 58], '#9a9aa466', 2.4); line(g, [25, 59, 30, 59], '#9a9aa466', 2);
+    if (S.wa) line(g, [8, 52, 14, 50], '#c8b48a', 1);
+  });
+  MT.tatsumaki = fly(function (g, H, S) {
+    curve(g, 12, 30, 30, 4, 48, 30, '#7af08a', 0.8); curve(g, 12, 32, 30, 58, 48, 32, '#7af08a88', 0.8);
+    dot(g, 9, 40, 1.8, '#8a7a6a'); dot(g, 52, 44, 1.5, '#8a7a6a'); dot(g, 14, 54, 1.3, '#8a7a6a'); glow(g, '#7af08a66', '#c8ffd0');
+    if (S.wa) { dot(g, 50, 16, 1.8, '#8a7a6a'); dot(g, 6, 22, 1.4, '#8a7a6a'); }
+  });
+  MT.hange = fly(function (g, H) {
+    var k = H.pose === 'atk' ? 3 : 0;
+    line(g, [30, 38, 62, 2 + k], ink, 1.4); line(g, [30, 38, 62, 2 + k], '#c9d2e4', 0.6);
+    line(g, [34, 38, 63, 12 + k], ink, 1.4); line(g, [34, 38, 63, 12 + k], '#c9d2e4', 0.6);
+    line(g, [15, 46, 21, 46], '#e8e8e8aa', 3); line(g, [10, 48, 14, 48], '#e8e8e866', 2.4);
+  });
+  MT.kaitokid = fly(function (g, H, S) {
+    var b = H.pose === 'atk' ? 2 : 0;
+    face(g, [30, 18, 2, 24 + b, 4, 28 + b, 10, 26 + b, 14, 30 + b, 20, 27, 26, 30, 32, 27, 38, 30, 44, 27, 50, 30 - b, 56, 26 - b, 62, 22 - b, 34, 16], '#f4f4f0');
+    line(g, [4, 26 + b, 30, 19, 60, 23 - b], '#c8c8c4', 0.6); line(g, [20, 27, 30, 19, 44, 27], '#c8c8c4', 0.5);
+    if (S.wa) { dot(g, 56, 8, 5, '#fff6c855'); dot(g, 56, 8, 3.6, '#fff6c8'); }
+  });
+  MT.gohan = fly(function (g, H, S) {
+    var c = S.wa ? '#e8f8ff' : '#f2e05a';
+    curve(g, 18, 46, 12, 32, 18, 16, c + 'aa', 1); curve(g, 42, 46, 48, 32, 42, 14, c + 'aa', 1);
+    line(g, [16, 40, 12, 46], c, 0.8); line(g, [44, 40, 48, 47], c, 0.8); glow(g, c + '88', '#ffffff');
+  });
+  MT.ulquiorra = fly(function (g, H, S) {
+    glow(g, '#4ad86a77', '#c8ffd8');
+    if (!S.wa) { line(g, [14, 28, 8, 28], '#e8e8e488', 0.7); line(g, [16, 38, 9, 38], '#e8e8e488', 0.7); }
+  });
+}
 })();

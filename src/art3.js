@@ -292,18 +292,26 @@ DS.artSpecOf = specOf;
 // 위인의 제 탈것 (DS.WI_MOUNT[위인 id] = { none, under, over, back, draw, front, at }). 그림만 바꾼다: 기병의 이동과 셈은 병과 그대로다.
 //   none: 타지 않고 제 발로 선다 (under 발밑 · over 앞). 아니면 back → draw → 탄 사람(at = [x, y, 배율], 기본은 공용 말 자리) → front.
 //   H 는 공용 말과 같은 묘사(빛깔 · step · pose)라 걸음과 몸짓을 그대로 따른다. 가면(maskOnly)에는 사람만 그린다 (공용 말과 같다).
-function mount(g, M, H, S, maskOnly) {
+//   비병(붉은 용)도 같은 표를 읽는다 (H.fly = 1, 탄 사람 기본 자리는 용 위). tilt = 라디안이면 탄 사람을 기울인다. none 에 lift = [dx, dy, 기울기(라디안)] 를 주면
+//   사람을 발(32, 61) 둘레로 기울이고 띄워 그린다: 제 힘으로 나는 사람. 가면도 같은 자리에 그린다. under · over 는 띄우기 전 자리다.
+function mount(g, M, H, S, maskOnly, at0) {
   if (M.none) {
     S.ride = 0;
     if (!maskOnly && M.under) M.under(g, H, S);
+    var lf = typeof M.lift === 'function' ? M.lift(H, S) : M.lift;
+    if (lf) { g.save(); g.translate(32 + (lf[0] || 0), 61 + (lf[1] || 0)); if (lf[2]) g.rotate(lf[2]); g.translate(-32, -61); }
     DS.artHuman(g, S);
+    if (lf) g.restore();
     if (!maskOnly && M.over) M.over(g, H, S);
     return;
   }
   if (!maskOnly && M.back) M.back(g, H, S);
   if (!maskOnly && M.draw) M.draw(g, H, S);
-  var at = M.at || [27.6, 44.6, 0.8];
-  S.ride = 1; rider(g, S, at[0], at[1], at[2]);
+  var at = M.at || at0 || [27.6, 44.6, 0.8], tl = typeof M.tilt === 'function' ? M.tilt(H, S) : M.tilt;      // tilt: 탄 사람을 자리 둘레로 기울인다 (나는 사람이 몸을 앞으로)
+  S.ride = 1;
+  if (tl) { g.save(); g.translate(at[0], at[1]); g.rotate(tl); g.translate(-at[0], -at[1]); }
+  rider(g, S, at[0], at[1], at[2]);
+  if (tl) g.restore();
   if (!maskOnly && M.front) M.front(g, H, S);
 }
 DS.WI_MOUNT = DS.WI_MOUNT || {};
@@ -323,7 +331,8 @@ function paint(sp, opt, maskOnly) {
       S.ride = 1; rider(g, S, 27.6, 44.6, 0.8);
     }
   } else if (sp.kind === 'fly') {
-    var F = sp.F, B = { c: F.c, w: F.w, crest: F.cr, pose: pose, wing: F.wing, belly: F.belly, eye: F.eye, horn: F.horn, mane: F.mane, fly: 1 };
+    var F = sp.F, B = { c: F.c, w: F.w, crest: F.cr, pose: pose, wing: F.wing, belly: F.belly, eye: F.eye, horn: F.horn, mane: F.mane, fly: 1 }, MF = S && S.wi && DS.WI_MOUNT && DS.WI_MOUNT[S.wi];
+    if (MF) { mount(g, MF, mx(B, { step: step }), S, maskOnly, [28.6, 43.4, 0.78]); return cv; }      // 위인의 제 날개 (표에 없는 사람은 아래 공용 용 그대로)
     if (!maskOnly) { if (F.mount === 'hawk') hawk(g, B, true); else if (F.mount === 'dragon') dragon(g, B, true); else horse(g, { c: F.c, mane: F.mane, wings: F.w, horn: F.horn, fly: 1, pose: pose }, true); }
     if (!maskOnly) { if (F.mount === 'hawk') hawk(g, B); else if (F.mount === 'dragon') dragon(g, B); else horse(g, { c: F.c, mane: F.mane, horn: F.horn, fly: 1, pose: pose, cloth: S.tier >= 4 ? S.pal.A : null, trim: '#d8b450' }); }
     if (!maskOnly && F.mount === 'peg') bigWing(g, mute(F.w), 28, 41, 1.05, pose, false);
