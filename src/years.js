@@ -147,7 +147,7 @@ function relDead(k, a, d, P) {
   if (k === 'sib') return a.pa.length > 0 && a.pa.some(function (x) { return d.pa.indexOf(x) >= 0; });
   return false;
 }
-function place(s, k, rnd) { var Z = DS.ZONES || {}, L = k === 'dark' ? ['mire', 'spire', 'ash'] : ['dawn', 'windy', 'stone', 'coast'], z = Z[L[Math.floor(rnd() * L.length) % L.length]]; if (k === 'town') { var t = Z[s.town || 'haemil']; return (t && t.name) || '전민동'; } return (z && z.name) || (k === 'dark' ? '아무도 안 온 전민동' : '갑천 둔치'); }
+function place(s, k, rnd) { var Z = DS.ZONES || {}, L = k === 'dark' ? ['mire', 'spire', 'ash'] : ['dawn', 'windy', 'stone', 'coast'], z = Z[L[Math.floor(rnd() * L.length) % L.length]]; if (k === 'town') { var t = Z[s.town || 'haemil']; return (t && t.name) || '전민동'; } return (z && z.name) || (k === 'dark' ? '저쪽 전민동' : '갑천 둔치'); }
 // 한 줄을 채워 본다 → { v 채운 값, who [key…], ch 이을 이야기 } 또는 null
 function bind(s, i, F, D, y, se, left, rnd) {
   var tp = DS.YR_TALES[i], N = needs()[i], Yr = Y_(s, false), v = {}, who = [], a = null, b = null, d = null, c = null, P = LP(s);

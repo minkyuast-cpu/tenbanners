@@ -113,7 +113,7 @@ function axDesc(A, v, aD) {
 var UNIQ = {
   sword: {
     grok:    { n: '만석의 방아공이', pow: 1.25, spd: -0.05, x: { eng: { flour: 0.15 } }, from: 'grok', lore: '방앗간을 붙들던 손에 남아 있던 공이. 떡가루가 아직 묻어 있다. 맞은 놈은 콜록댄다.' },
-    mire:    { n: '진흙 종추', pow: 1.05, x: { drain: 0.15, hpm: 0.95 }, from: 'mire', lore: '빈 전민동에서 아무도 안 오던 날에도 치던 종의 추. 칠 때마다 기운을 조금 걷어 온다.' },
+    mire:    { n: '진흙 종추', pow: 1.05, x: { drain: 0.15, hpm: 0.95 }, from: 'mire', lore: '저쪽 전민동에서 아무도 안 오던 날에도 치던 종의 추. 칠 때마다 기운을 조금 걷어 온다.' },
     kardan:  { n: '풀무쟁이의 대검', pow: 1.3, def: -0.4, x: { eng: { burnHit: 0.3 } }, from: 'kardan', lore: '달려오는 기관차를 녹여 벼린 칼. 쥔 손도 노릇하게 익는다. 베인 쪽은 더 익는다.' },
     ignar:   { n: '아궁이의 송곳니', pow: 1.2, crit: 0.10, x: { eng: { killBlast: 0.5 } }, from: 'ignar', lore: '해를 삼키고도 멀쩡하던 이빨. 재채기에 하나가 빠졌다. 쓰러진 놈은 용암처럼 터진다.' },
     oath:    { n: '맹세의 검', pow: 1.1, crit: 0.05, x: { nobrk: 1 }, from: 'scn:10', lore: '달못 바닥에서 달과 함께 올라온 검. 자루에 「다음 사람에게」라고 새겨 있다. 닳지 않는다.' },
@@ -148,8 +148,8 @@ var UNIQ = {
     tormak:  { n: '황토뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '산의 발목을 붙들던 거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
     king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 천 년 만에 잠들었지만 홀은 아직 안 졸리단다. 밤마다 혼자 깨어 있다.' },
     morga:   { n: '장태산 병실 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '소리 없는 병실에서 피우던 향로. 이제는 적진 쪽으로만 연기를 보낸다. 콜록.' },
-    scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가온 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
-    mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '순례자들이 고원을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
+    scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가래울 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
+    mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '사람들이 계족산을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
     bell:    { n: '새벽 종 메이스', pow: 1.1, x: { dtype: 'holy', eng: { slay: { undead: 0.25, demon: 0.25 } } }, from: 'zone:end', lore: '어스름이 짙을 때마다 치던 종을 녹였다. 잔상과 짙은 그늘은 이 소리를 못 견딘다.' },
     horn:    { n: '증기 황소의 뿔', pow: 1.05, x: { eng: { gaugeSap: 6, knock: 0.2 } }, from: 'fb_windy', lore: '콧김이 아직 샌다. 들이받으면 멀리 날아간다.' }
   },
@@ -192,7 +192,7 @@ var UNIQ = {
     belmar:  { n: '종지기의 로브', def: 0.7, res: 1.1, mp: 0.45, hp: -1.5, x: { eng: { manaShield: 0.25 } }, from: 'belmar', lore: '모두를 쉬게 하려던 종지기의 옷. 마나는 넘치고, 목숨은 조금 빌려 간다.' },
     ilva:    { n: '학날개 휘장', def: 0.9, res: 1.4, x: { skill: 'slow', eng: { immune: { slow: 1 } } }, from: 'ilva', lore: '얼어붙은 온천 김으로 지은 날개옷. 스치는 것마다 느려진다. 졸리기도 하다.' },
     glacia:  { n: '고드름의 서리 비늘', def: 1.0, res: 1.5, x: { eng: { chillBack: 0.3 } }, from: 'glacia', lore: '파도를 통째로 얼린 용의 비늘. 마법이 미끄러진다. 붙어서 때린 손이 곱는다. 여름에도 차다.' },
-    ghost:   { n: '빈 전민동의 외투', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '아무도 안 온 전민동에 걸려 있던 외투. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
+    ghost:   { n: '저쪽 전민동의 외투', def: 0.6, res: 1.3, spd: 0.05, x: { eng: { undying: 3 } }, from: 'zone:mire', lore: '저쪽 전민동 회관에 걸려 있던 외투. 쓰러질 때 한 번 안개가 된다. 가볍고, 조금 춥다.' },
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '꺼진 별이 마지막으로 보낸 빛을 받아 짠 로브. 이제야 도착했다. 그래서 빠르다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다.' },
     well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.016 } }, from: 'zone:isle', lore: '가래울 섬 우물지기의 로브. 섬이 가라앉아도 마를 날은 없었다.' },
@@ -583,7 +583,7 @@ var NEW_ITEMS = {
              sk: { tick: 25, tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', eff: [{ t: 'buff', s: 'atk', p: 20, dur: 20 }, { t: 'gauge', v: 30 }] } },
   feather: { name: '별 연 부채', price: 250, max: 3, town: 'dodam', zone: 'windy', desc: '아군 하나의 행동 소모 −35% (20초).',
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffGold', eff: [{ t: 'buff', s: 'quick', p: 35, dur: 20 }] } },
-  ward:    { name: '돌마루 부적', price: 150, max: 5, town: 'dodam', zone: 'stone', desc: '아군 하나의 방어 +30% (25초). 누구나 쓸 수 있다.',
+  ward:    { name: '계족산 부적', price: 150, max: 5, town: 'dodam', zone: 'stone', desc: '아군 하나의 방어 +30% (25초). 누구나 쓸 수 있다.',
              sk: { tick: 25, rng: [0, 3], tg: 'ally', fx: 'buffBlue', eff: [{ t: 'buff', s: 'def', p: 30, dur: 25 }] } },
   recall:  { name: '귀환 두루마리', price: 300, max: 2, town: 'dodam', zone: 'stone', ctl: 'recall', desc: '마지막으로 맞고 3초가 지나면 쓸 수 있다. 전민동으로 돌아간다.' },
   venom:   { name: '전갈 독 단지', price: 180, max: 5, town: 'gaon', zone: 'desert', desc: '십자 범위에 독. 12초 동안 2초마다 최대 HP의 4%.',

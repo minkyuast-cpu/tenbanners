@@ -3,7 +3,7 @@
 // ① 여는 장면의 무대: 한낮의 전민동 위로 지문과 말풍선. 전장 메모는 이야기에 없고 코치 표시로 뜬다
 // ② 이야기 창: 타자(첫 탭은 줄을 마저 띄우고 둘째 탭이 넘긴다) · ◀ · 두 번 누름이 줄을 건너뛰지 않는다 · 화자가 바뀌면 초상이 튄다 · 조용한 시험은 바로
 // ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 32번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
-// ④ 깃대: 마을 한가운데 · 20번 전에는 「낡은 깃발」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
+// ④ 깃대: 마을 한가운데 · 20번 전에는 「마을 깃대」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
 // ⑤ 쓰러짐 창: 죽음 연출 뒤에 · 두 줄 + 「자세히」
 // ⑥ 성당의 의식: 「성당으로」 → 마을 · HUD 걷힘 · 촛불 → 추도 ↔ 후계를 오가도 비문과 가족의 말이 그대로 → 후계 → 마을
 // ⑦ 엔딩의 무대: HUD 걷힘 · 해돋이 · 「1」 말풍선 · 먼저 간 이름 낭독 · 마지막 줄 머묾 · 기록 → 들판 (먼저 간 이가 있는 저장 / 없는 저장)
@@ -48,11 +48,11 @@ module.exports = async function (page, shot, L, X) {
   A(/출구/.test(c || ''), 'after the cross-fade the controls line comes as a coach mark on the exit: 「' + c + '」');
   await shot('pro_coach');
   c = await ev(() => { var p = DS.G.zone.pois.filter(function (p) { return p.kind === 'pole'; })[0]; return p ? { label: p.label, x: p.x, y: p.y, info: DS.poleInfo(DS.G.save).name } : null; });
-  A(c && c.label === '낡은 깃발' && c.info === '낡은 깃발', 'town centre has the pole point of interest; before stage 20 it is 「' + (c && c.label) + '」');
+  A(c && c.label === '마을 깃대' && c.info === '마을 깃대', 'town centre has the pole point of interest; before stage 20 it is 「' + (c && c.label) + '」');
   await ev(() => { document.querySelectorAll('.coach').forEach(function (x) { x.remove(); }); DS.poleOpen(); }); await sleep(400);
   c = await ev(() => { var o = document.querySelector('.ov.poleov'); return { h2: o.querySelector('h2').textContent, none: !!o.querySelector('.pl-none'), names: o.querySelectorAll('.pl-n').length, old: !!o.querySelector('.polew.k-old') }; });
   await shot('pole_old_empty');
-  A(c.h2 === '낡은 깃발' && c.none && c.names === 0 && c.old, 'the old flag staff opens the same window with no names yet');
+  A(c.h2 === '마을 깃대' && c.none && c.names === 0 && c.old, 'the old flag staff opens the same window with no names yet');
 
   // ── ② 이야기 창의 결 ──
   await ev(() => { DS.ui.closeAll(); document.querySelectorAll('.coach').forEach(function (x) { x.remove(); }); DS.G.quiet = false; });

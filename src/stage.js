@@ -1,7 +1,7 @@
 // 전민 戰民, 열 가문의 시대 — 2.6.0 연출 (무대)
 //   ① 여는 장면의 무대 (DS.stagePrologue): 한낮의 전민동 → 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
 //   ② 엔딩의 무대 (DS.stageEnding): 검게 가라앉고(싸움 화면 · HUD 가 걷힌다) 해가 8초 남짓 떠오른다. 줄은 가운데 하나씩. 「1」 줄은 말풍선, 먼저 간 이름은 한 사람씩, 마지막 줄은 잠깐 머문다.
-//   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「낡은 깃발」.
+//   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「마을 깃대」.
 //   ④ 성당의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서 — 어둑한 바탕과 촛불.
 //   줄을 넘기는 창은 game.js 의 story() 그대로다 (opt.stage). 조용한 시험(G.quiet) · 움직임 줄이기는 모두 바로.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -225,10 +225,10 @@ DS.stageFade = function (mid, ms) {
 };
 
 // ───────── ③ 깃대 ─────────
-// 20번(깃대지기 벨마르) 전에는 물려받은 「낡은 깃발」의 자루, 그 뒤로는 「맹세의 깃대」 (경전 §9). 하는 일은 같다.
+// 전민동 한가운데의 깃대. 20번 전에는 「마을 깃대」, 그 뒤로는 「맹세의 깃대」 (합일할 수 있다). 맹주가 들고 떨어진 「무늬 없는 깃발」과는 다른 것이다.
 DS.poleInfo = function (s) {
   var named = !!(s && (s.crest || (s.cleared && s.cleared[20])));
-  return named ? { key: 'pole', name: '맹세의 깃대', sub: '맨 끝 줄은 늘 비어 있다. 다음 사람 자리다', where: '깃대에 새긴 이름' } : { key: 'old', name: '낡은 깃발', sub: '물려받은 연맹의 깃발. 이름은 자루에 새긴다', where: '자루에 새긴 이름' };
+  return named ? { key: 'pole', name: '맹세의 깃대', sub: '맨 끝 줄은 늘 비어 있다. 다음 사람 자리다', where: '깃대에 새긴 이름' } : { key: 'old', name: '마을 깃대', sub: '함께 싸운 사람의 이름을 새긴다', where: '깃대에 새긴 이름' };
 };
 function PP(s) { return (s && s.lin && s.lin.P) || {}; }
 function pName(s, p) { return p ? p.ttl || (p.gv && DS.snName ? DS.snName(p.sn, p.n) : p.n) || '' : ''; }      // 읽기만 (DS.linName 은 사람 줄을 맞춰 고친다)
@@ -281,7 +281,7 @@ DS.poleOpen = function () {
       return '<section class="pl-g"><h5><b>' + g.g + '대</b>' + (g.head ? '<span>맹주 ' + esc(g.head) + (g.cur ? '의 때' : '') + '</span>' : '') + '</h5><div class="pl-ns">' +
         g.names.map(function (e) { return '<button class="pl-n' + (e.head ? ' hd' : e.lord ? ' ld' : '') + '" data-pn="' + e.i + '" style="--gc:' + (e.wi && DS.WI_COL ? DS.WI_COL : gcol(e.gr)) + '"><span>' + esc(e.n) + '</span></button>'; }).join('') + '</div></section>';
     }).join('') +
-    '<p class="pl-next">' + (I.key === 'pole' ? '맨 끝 줄, 다음 사람 자리' : '자루 끝에는 아직 빈 데가 많다') + '</p></div></div>' +
+    '<p class="pl-next">' + (I.key === 'pole' ? '맨 끝 줄, 다음 사람 자리' : '맨 아래에는 아직 빈 데가 많다') + '</p></div></div>' +
     '<div class="pl-card" hidden></div></div>';
   var o = U.overlay(html, 'modal poleov'), card = $('.pl-card', o), cur = null, callT = 0;
   function show(e) {

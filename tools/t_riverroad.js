@@ -8,7 +8,7 @@ module.exports=async (p,shot,L)=>{
     s.opt.hunt=false;s.opt.cine='off';s.opt.speed=2;DS.G.quiet=true;
     DS.openMenu('map');
   });
-  const zones={desert:'미호동 모래톱',mire:'아무도 안 온 전민동',spire:'대전역 시계탑',ash:'꺼진 세계들',end:'한빛탑 가는 길',beyond:'식장산 눈길',starfall:'대전시민천문대'};
+  const zones={desert:'미호동 모래톱',mire:'저쪽 전민동',spire:'대전역 시계탑',ash:'꺼진 세계들',end:'한빛탑 가는 길',beyond:'식장산 눈길',starfall:'대전시민천문대'};
   const names=['미호동 마른샘','대청댐 돌문','모래톱 왕릉','근린공원 벤치','거꾸로 선 한빛탑','갑천 갈대밭','원촌교 망루','소제동 뒷문','대전역 대합실','시계탑 꼭대기','유성온천 얼음숲','원동 불가마','중앙시장 골목','으능정이 하늘길','장태산 병실','목척교 모래밭','테미고개 표석','보문산 얼음 바다','보문산 불마루'];
   await sleep(600);
   const bad=await ev(([zs,ns])=>{
