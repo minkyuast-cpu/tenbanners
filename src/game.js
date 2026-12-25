@@ -301,15 +301,6 @@ function storyLines(lines) {
   function castNow(k) { var r = DS.castNow ? DS.castNow(G.save, k) : 0; castNow.r = r || {}; return r ? r.st : 0; }      // 0 본인(또는 아직 합류 전) · 1 후계 · 2 빈자리 (셈은 story.js 의 DS.castNow)
   function castLine(l) {
     if (!l || typeof l !== 'object' || typeof l.t !== 'string') return l;
-    // 5.57.1 회관과 방앗간. 원고와 저장은 읽기만 하고, 말하는 이와 초상화는 원래 줄을 따른다.
-    if (l.signal && G.save && DS.SUPPER) {
-      var cls = G.save.supperCls, dialogue = DS.SUPPER[cls];
-      if (Array.isArray(dialogue) && dialogue[l.signal - 1]) {
-        var cue = Object.create(l);
-        cue.t = dialogue[l.signal - 1]; cue.parcel = l.parcel + '-' + cls;
-        l = cue;
-      }
-    }
     if (l.anc) return l;      // 2.4.0: 선대의 훈수 (story.js storyFit 이 이미 맞췄다)
     if (l.c && DS.castAnc && DS.CAST_NAME[l.c] && l.gone === undefined && l.no === undefined && DS.castAnc(G.save, l.c)) { if (l.a === '') return null; return { w: DS.ancName(l.c), c: l.c, t: l.a != null ? l.a : l.t, anc: 1 }; }      // 가문이 닫혀 있거나 가주 자리가 비었다 — 그 집 선대가 대신 말한다
     var self = l.c ? castNow(l.c) : 0, r = castNow.r, st = self, t = l.t, w = l.w, c = l.c;
@@ -335,6 +326,7 @@ DS.storyResolve = function (lines) {      // 화면에 뜨는 그대로: [{ w, c
 //   opt.stage — 무대(도입 · 엔딩, stage.js): { cls, bg(요소), kind(l, i) 줄의 갈래, fade(i, l, kind) 떠오르는 시간, hold(i, l) 넘기기 전에 머무는 시간, onLine(i, l, kind, o, 다시 보기), out(끝, o) }
 //   조용한 시험(G.quiet)과 움직임 줄이기는 모두 바로 뜬다. 글 상자의 .who · .line 은 언제나 온 글을 지닌다(타자는 보이는 몫만 가른다).
 var TW_MS = 18, ROLL_MS = 520;
+var SEVEN = [['만석', 'grok', '#ffd257', 147], ['억쇠', 'bargan', '#ff9a5a', 110], ['보리', '', '#ffcf8a', 262], ['윤슬', '', '#8fd4ff', 247], ['꿈돌이', 'kkumdori_clear', '#ffe97a', 330], ['앗민', 'pike', '#62e6c8', 165], ['{hero}', 'hero', '#fff6d0', 196]];      // [이름, 그림, 빛깔, 목소리 높이]
 function rollOf(l, text) {
   if (!l || typeof l !== 'object' || !l.roll || typeof text !== 'string') return null;
   var parts = [], cur = 0, end = text.length, m, x;
@@ -440,6 +432,18 @@ function story(lines, cb, who, opt) {
       t = setTimeout(step, ROLL_MS);
     })();
   }
+  // 32화 맺음 「다. 음. 은. 내. 가. 선. 다.」: 한 글자마다 다른 사람이 외친다. 다 누르면 다음 줄로 간다
+  function sevenLine(text) {
+    var me = {}, sv = null; o.classList.add('sevening'); box.classList.add('typing');
+    me.stop = function () { if (sv && sv.close) sv.close(); sv = null; o.classList.remove('sevening'); };
+    me.fin = me.stop; rv = me;
+    try {
+      sv = DS.seven(o, text.replace(/[.\s]/g, '').split(''), SEVEN.map(function (v) { return { n: fill(v[0]), c: v[1], col: v[2], p: v[3] }; }), function () {
+        if (rv !== me || !o.isConnected) return;
+        me.stop(); shown(); lockT = 0; if (++i >= n) { i = n - 1; end(); } else put();
+      }, { line: '다음은 내가 선다', calm: calm(), face: function (c) { return speakerSpr(c === 'hero' ? G.save.chars[G.save.hero].cls : c); } });
+    } catch (x) { me.stop(); shown(); if (DS.DEBUG) throw x; }
+  }
   function put(noAnim) {
     clearTimeout(timer);
     var l = lines[i], obj = !!l && typeof l === 'object', pic = '', text = lineText(l), kind = '', quick = !!noAnim || inst();
@@ -460,7 +464,8 @@ function story(lines, cb, who, opt) {
     lockT = performance.now() + (inst() ? 0 : 220);      // 갓 뜬 줄: 같은 두 번 누름의 둘째 탭이 이 줄을 넘기지 않는다
     var R = null; try { R = rollOf(l, text); } catch (x) { R = null; }
     var fd = ST && ST.fade && !quick ? +ST.fade(i, l, kind) || 0 : 0;
-    if (R) { rollLine(R, quick); if (quick) shown(); }
+    if (obj && l.tap7 && DS.seven && !quick && !reading) { lineEl.textContent = text; sevenLine(text); }      // 6.0: 일곱 글자를 손으로 누른다 (seven.js 가 없거나 되돌려 볼 때 · 이어 보기에서는 글로 지나간다)
+    else if (R) { rollLine(R, quick); if (quick) shown(); }
     else if (quick || (ST && !fd)) { lineEl.textContent = text; shown(); }
     else if (fd) fadeLine(text, fd);
     else typeLine(text);
@@ -469,6 +474,7 @@ function story(lines, cb, who, opt) {
   o.addEventListener('click', function (e) {
     var now = performance.now();
     if (done || now - o.born < 250) return;      // 연 탭의 click 이 넘김으로 읽히지 않게
+    if (o.classList.contains('sevening') && !(e.target.closest && e.target.closest('.skip, .back'))) return;      // 일곱 글자를 누르는 동안에는 그 손이 넘긴다
     if (e.target.closest && e.target.closest('.dr-read')) { A('tap'); setReading(!reading); return; }
     if (e.target.closest && e.target.closest('.skip')) {
       if (opt && opt.chain) opt.chain.stopped = true;
@@ -1062,11 +1068,7 @@ function onWin() {
   setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
   setTimeout(function () {
     var lines = out.first && !s.pit ? s.outro : null;
-    if (lines && s.boss === 'herald' && !s.gen) lines = DS.finRoll(G.sim, lines);
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
-    // 대의 걸음 수로 잇는 이야기는 같은 판을 다시 깨도 두 번 열리지 않는다.
-    var chapter = !G.quiet && out.eg && out.eg.fresh && DS.springChapter(sv, out.eg.n);
-    if (chapter) lines = chapter.lines;
     story(lines, function () {
       DS.saveTick(); persist();
       DS.showResult(s, out, function () {
@@ -1075,7 +1077,7 @@ function onWin() {
           if (out.travel) DS.journeyAfter(sv, out.travel);
         });
       });
-    }, chapter ? chapter.title : s.name, chapter ? { stage:DS.homeStage(sv,chapter,out.eg.n) } : null);
+    }, s.name);
   }, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
@@ -3452,7 +3454,6 @@ function loop1(now) {
     if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
     else if (G.ending && sim.result) sim.acc = 0;
     evs = sim.drain();
-    if (sim.lakeEcho && !sim.lakeEcho.sk && evs.length) DS.lakeFrame(sim,evs);
     if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
     try { G.view.frame(dt, evs); } catch (x) { loopErr(x, 'view'); }      // 그림의 오류가 사건(승리·죽음)을 잃게 하지 않는다
     if (sim.lamps) { try { DS.lampFrame(sim, evs); } catch (x) { loopErr(x, 'lamps'); } }

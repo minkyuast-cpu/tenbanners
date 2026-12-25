@@ -1,4 +1,4 @@
-// 5.57.0 저녁 먹고 가세요. 서막에서 문을 닫은 사람과 그가 찾으러 간 아이들.
+// 6.0 본편. 이천 년 동안 혼자 서 있던 사람에게, 누가 바꿔 주러 간다. 원고는 tools/ep2src.js 가 넣는다.
 // 줄을 만드는 손:
 //   'ㅡ'            지문
 //   H('…', x)       맹주의 말 (정색 담당). x.heir = 대를 이은 맹주일 때의 글 · x.gone = 방금 쓰러졌을 때의 지문
@@ -10,44 +10,7 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var say = DS.say;
-function V(l, x) { Object.keys(x || {}).forEach(function (k) { l[k] = x[k]; }); return l; }
-function H(t, x) { return V(say('hero', t), x); }
-function C(k, t, a, x) { var l = say(k, t); if (a != null) l.a = a; return V(l, x); }
-// 5.70.0 시조의 영혼 (drama.js soulArt 가 푸르게 그린다)
-//   A('cle', '…', x)        언제나 시조 본인의 말 (가문이 열려 있든 닫혀 있든)
-//   Own({ inf: '…', cav: '…', … 열 병과 모두 }, x)   맹주와 같은 병과의 시조가 말한다
-//   S(['inf','cav'], '지문', x)   지문 위에 시조 여럿을 세운다 · S('own', '지문') 은 맹주 집 시조 · S('all', '지문') 은 열 사람 모두
-//   x.house: 'cle' 그 집 맹주일 때만 · x.other: 'cle' 그 집 맹주가 아닐 때만 · x.whole: 1 다치기 전의 모습 (32화에서만)
-var TEN = ['inf', 'cav', 'fly', 'mar', 'pike', 'arc', 'cle', 'mon', 'mag', 'sha'];
-function A(k, t, x) { return V({ w: '선대 ' + DS.CAST_NAME[k], c: k, t: t, anc: 1 }, x); }
-function Own(o, x) { return V({ w: '선대 ' + DS.CAST_NAME.inf, c: 'inf', t: o.inf, anc: 1, own: o }, x); }
-function S(k, t, x) { return V(k === 'own' ? { t: t, souls: ['inf'], soul0: 1 } : { t: t, souls: k === 'all' ? TEN : k }, x); }
-function G(t, x) { return V(say('chat', t), x); }
-function P(t) { return { w: '선대 {prev}', t: t }; }
-function B(k, t, x) { return V(say(k, t), x); }
-function W(w, t, c) { var l = { w: w, t: t }; if (c) l.c = c; return l; }
-function M(t) { return say('memo', t); }
-// 2.5.0 판의 선택지: X('3a', 줄) — 3번에서 a 를 골랐을 때만 뜨는 줄 ('3b' · '3-' = 아직 안 골랐다 · '3a-' = a 이거나 안 골랐다). 고르는 셈은 choice.js (DS.chPick), 거르는 것은 story.js storyFit
-function X(ch, l, x) { if (typeof l === 'string') l = { t: l }; l.ch = ch; return V(l, x); }
-
-// 같은 물건을 다른 시각에 다시 보여 준다. 갈림길에서 줄 수가 바뀌어도 소품은 화자를 따라간다.
-function parcel(k, line) { return V(typeof line === 'string' ? {t:line} : line,{parcel:k}); }
-// 큰 그림 · 화면 효과 · 이름 카드 (storypic.js · drama.js): pic('riverUp', 줄, {king:1}) · fx('shake' | 'flash' | 'dark' | 'hush', 줄) · card('꿈돌이', '별지기', 줄)
-function pic(k, line, layer) { var l = V(typeof line === 'string' ? {t:line} : line,{pic:k}); if (layer) l.layer = layer; return l; }
-function fx(k, line) { return V(typeof line === 'string' ? {t:line} : line,{fx:k}); }
-function card(name, sub, line) { return V(typeof line === 'string' ? {t:line} : line,{card:[name, sub]}); }
-
-DS.DRAMA_TITLES = [
-  '식구가 좀 늘었습니다', '늑대가 물고 온 등불', '밧줄을 자른 사람', '다리 밑에 난 길',
-  '빵 봉투에 넣은 편지', '이 집에 누가 살아요', '그날 저녁이 끝나지 않았다', '빵을 싣고 가는 배',
-  '엄마가 멈춘 자리', '모래 한 알', '모래 위의 빵집', '문지기의 왼발',
-  '마루야, 밥 먹자', '누나가 너무 커졌어', '아빠한테 처음 하는 잔소리', '한쪽 귀부터',
-  '원촌교 아래로', '열한 번째 깃발', '부추빵 하나 더', '조금만이라고 했잖아',
-  '한겨울의 망고시루', '빵 나오는 시간', '우리 가게는 문 열었어요', '제일 작은 의자',
-  '숲에서 가장 높은 병실', '한쪽만 젖은 양말', '이름을 지우는 불', '전민동 여러분, 제 동생입니다',
-  '엄마가 찍은 도장', '여기 한 명 더요', '아빠 자리예요', '다 같이 민다'
-];
+var K = DS.HANDS, V = K.V, H = K.H, C = K.C, A = K.A, Own = K.Own, S = K.S, G = K.G, P = K.P, B = K.B, W = K.W, M = K.M, X = K.X, pic = K.pic, fx = K.fx, card = K.card;      // 줄을 만드는 손은 lore.js
 
 // <ep SCN> 원고에서 온다 (tools/ep2src.js). 손으로 고치지 않는다
 var SCN = {
@@ -2222,6 +2185,10 @@ var SCN = {
 }
 };
 // </ep SCN>
+// 화마다의 부제 · 물음 · 답. 지도와 입구와 이야기 창이 읽는다 (storytrail.js · drama.js)
+DS.EP = [null];
+Object.keys(SCN).forEach(function (id) { var e = SCN[id]; DS.EP[id] = { title: e.title, ask: e.ask, ans: e.ans }; });
+DS.DRAMA_TITLES = DS.EP.slice(1).map(function (e) { return e.title; });
 // <ep ENDING> 원고에서 온다 (tools/ep2src.js). 손으로 고치지 않는다
 var ENDING = [
     '아무도 바로 내려가지 않았다. 다들 문을 보고 있었다.',

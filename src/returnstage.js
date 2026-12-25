@@ -64,78 +64,6 @@ DS.watchFix = function (s) {
   if (!valid(x)) delete s.naruInk;
   else s.naruInk={k:x.k,i:x.i};
 };
-DS.watchWin = function (s,sv,out) {
-  var r=s && s.watch;
-  if (r && !r.gen && s.result==='win' && out.first && r.ink!=null && DS.egGen(sv)===1)
-    sv.naruInk={k:DS.cycKey(sv),i:r.ink};
-};
-// 망루와 역 뒷문을 잇는 두 줄에 손짓을 남긴다. 편지 갈림과 마지막 인사는 남긴다.
-var words = [
-  ['나루가 왼손에 작은 창문을 그렸다. 그 안에 동그라미 하나를 찍었다.',
-   '여기 불 좀 켜 놔요. 제가 역 뒷문에서 알아볼 수 있게요.',
-   '왼손에 불 켜진 집 보이죠? 여기서 뒷문까지 불빛을 따라오세요.',
-   '아이의 손금 사이에 조그만 집이 있었다. 문패에는 맹주의 이름이 적혀 있었다.'],
-  ['나루가 손바닥 한가운데에 시계를 그렸다. 바늘을 그리려다 연필을 멈췄다.',
-   '시계탑에 가실 거죠? 길을 그려 드릴게요.',
-   '바늘 대신 여기다 이름을 썼어요. 글씨 끝에 뒷문이 있어요.',
-   '맹주의 이름이 시계 한가운데를 가로질렀다. 아홉 시와 세 시가 그제야 다리로 이어졌다.'],
-  ['물에 비친 나루가 새끼손가락에 실을 맸다. 반대쪽 끝이 수면 위로 떠올랐다.',
-   '그쪽 끝도 손가락에 묶고 역에서 당겨요. 뒷문까지 안내할게요.',
-   '손가락에 실 묶으셨죠? 끝을 따라가면 뒷문이 나와요.',
-   '나루가 손바닥에 붙인 실이 철길 옆 창고에서 멈췄다. 그 뒤에 문이 있었다.']
-];
-DS.watchPicture = function (id,t) {
-  var j=id===17?0:2;
-  for (var i=0; i<words.length; i++) if (t===words[i][j] || t===words[i][j+1]) return i;
-  return null;
-};
-// 손바닥에 그렸던 길을 시계탑에서 다시 쓴다. 어느 쪽도 고르지 않았으면 본문의 발 주머니로 이어진다.
-var rescue=[
-  ['Window','창문을 열어 줘요! 왼손에 그린 집처럼 불빛이 비치면 어느 실이 오빠를 당기는지 보여요!',
-   '나루가 창에 손을 댔다. 불빛에 드러난 실을 끊자 추가 이불에 묻혔다. 벨마르가 동생을 와락 안았다.'],
-  ['Pin','제 손에 그린 다리 기억나요? 아홉 시랑 세 시 사이에 깃대를 걸어요. 바늘이 못 가게요!',
-   '분침이 깃대에 딱 걸렸다. 나루가 추를 이불로 감쌌다. 실이 풀리자 벨마르가 동생을 와락 안았다.'],
-  ['Pull','새끼손가락에 맨 실을 당기면 제가 이불을 들어 올릴게요. 오빠 손이 펴지기 바로 전에요!',
-   '실이 톡 당겨졌다. 나루가 번쩍 든 이불에 추가 쏙 들어갔다. 풀려난 벨마르가 동생을 와락 안았다.']
-];
-DS.watchInk = function (sv) {
-  var x=sv && sv.naruInk;
-  return valid(x) && x.k===DS.cycKey(sv) && DS.egGen(sv)===1 ? x.i : null;
-};
-DS.watchLines = function (sv,id,k,lines) {
-  var side=DS.watchInk(sv);
-  if (side==null || !Array.isArray(lines)) return lines;
-  var a=words[side], b=lines.slice(), j=b.length-4;
-  function say(l,t) { var o=Object.create(Object.getPrototypeOf(l)); Object.keys(l).forEach(function (p) { o[p]=l[p]; }); o.t=t; return o; }
-  // 원촌교에서 그린 길로 이번에는 나루가 오빠를 마중 나간다. 두 번째 줄만 바꾼다.
-  if (id===32 && k==='outro') {
-    var cue=DS.naruSignal(sv),start=cue==='l'?'불빛이 두 번 깜빡이자 ':cue==='r'?'긴 휘파람을 따라 ':'동생이 부르는 소리에 ';
-    var ends=['오빠가 왔다. 나루는 왼손에 그린 집에 오빠 얼굴을 그려 넣었다.',
-      '오빠가 달려왔다. 나루가 손을 펴자 두 손가락이 아홉 시부터 세 시까지 걸어왔다.',
-      '오빠가 왔다. 나루가 실 한쪽을 오빠 새끼손가락에 매고 다른 쪽을 제 손에 맸다.'];
-    return lines.map(function(l){
-      if (!l || l.parcel!=='porchHome') return l;
-      var o=say(l,start+ends[side]);
-      o.parcel='porch'+['Pane','Bridge','Thread'][side];
-      return o;
-    });
-  }
-  if (id===20 && (k==='intro'||k==='outro')) {
-    var plan=rescue[side], before=k==='intro';
-    return lines.map(function(l){
-      if(!l || l.parcel!==(before?'railPlan':'railStill'))return l;
-      var o=say(l,plan[before?1:2]);
-      o.parcel='rail'+plan[0]+(before?'':'Done');
-      return o;
-    });
-  }
-  if (id===17 && k==='outro' && j>=0 && b[j+1] && b[j+1].w==='나루') {
-    b[j]=a[0]; b[j+1]=say(b[j+1],a[1]);
-  } else if (id===18 && k==='intro' && b[1] && b[1].w==='나루' && typeof b[2]==='string') {
-    b[1]=say(b[1],a[2]); b[2]=a[3];
-  } else return lines;
-  return b;
-};
 if (typeof document==='undefined') return;
 var G=DS.G, V=DS.View.prototype, ground=V.drawGround, strip=null, observer=null;
 function place() {
@@ -190,9 +118,9 @@ DS.watchChime = function (s,e) {
   var pick=DS.watchWave(s,e.n);
   if (pick && pick.u.id===G.sel) G.view.tgt=pick.target.id;
   DS.watchHud(s);
-  var spoken=pick ? ['왼쪽 창가, 거기예요!','가운데로 와요. 지금!','오른쪽! 아까랑 똑같아.'][pick.i] :
-    (e.n===2 ? '어라? 시계가 거꾸로 가요.' : '이번엔 제가 먼저 셀게요.');
-  var line=G.save.opt.bark===false ? '' : '나루  “'+spoken+'”';
+  var spoken=pick ? ['왼쪽이다. 발소리가 먼저 온다.','가운데다. 지금!','오른쪽. 한 대면 된다.'][pick.i] :
+    (e.n===2 ? '아까보다 많다. 뒤는 내가 본다.' : '마지막이다. 등 뒤에 불이 켜져 있다.');
+  var line=G.save.opt.bark===false ? '' : '보라매  “'+spoken+'”';
   DS.vban('watch-chime',e.n+'번째 습격',line,1900);
   var el=document.getElementById('vban');
   if (el) {

@@ -95,7 +95,7 @@ DS.storyPrev = function (s) {
 };
 // 2.4.2 이번 대에 먼저 간 사람들 — 가문을 잇다 떠난 이(가문 기록의 후계 줄)가 먼저, 그다음 가주였던 이 · 이름난 이 (저장은 읽기만)
 //   [{ n: 화면 이름, lw: 마지막 한마디('' 가능) }] · 열 가문의 시조 이름과 길에서 이름을 돌려준 이들은 뺀다(30번에서 따로 부른다)
-var DEAD_SKIP = { '나루': 1, '마루': 1, '돌쇠': 1, '평원지기': 1, '벨마르': 1, '김철수': 1, '누군가': 1 };
+var DEAD_SKIP = { '마루': 1, '김철수': 1, '누군가': 1 };
 DS.storyDead = function (s, max) {
   var out = [], seen = {}, lwOf = {}, P = s && s.lin && s.lin.P || {}, lg = s && s.lin && s.lin.log || [], fl = (s && s.fallen) || [];
   Object.keys(DS.CAST_NAME || {}).forEach(function (k) { seen[DS.CAST_NAME[k]] = 1; });
@@ -120,14 +120,14 @@ Object.defineProperty(DS.LORE, 'endingFallen', { writable: true, configurable: t
 } });
 
 // ───────── 줄 다듬기 ─────────
-var REV = {};       // 화면 이름 → 초상 키 (「승려 황대웅」 → cle, 「불목 거인 바르간」 → bargan)
+var REV = {};       // 화면 이름 → 초상 키 (「승려 황대웅」 → cle, 「지게 거인 억쇠」 → bargan)
 Object.keys(DS.CAST_NAME || {}).forEach(function (k) { if (DS.CLASSES[k]) REV[DS.CLASSES[k].name + ' ' + DS.CAST_NAME[k]] = k; });
 Object.keys(DS.BOSSES || {}).forEach(function (k) { if (DS.BOSSES[k].name) REV[DS.BOSSES[k].name] = k; });
 var LINE = Object.getPrototypeOf(DS.say('memo', ''));
 function isKey(k) { if (typeof k !== 'string' || !k) return false; var l = DS.say(k, ''); return l.w !== k || !!l.c; }
 // r8: 화자의 사망·후계에 따라 갈리는 글 — heir(자리를 이은 이가 있을 때) · gone(방금 쓰러져 빈자리일 때) · of(그 줄이 기대는 사람 키). 읽는 쪽은 game.js 의 story()
-function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'rollCall', 'chat', 'ferry', 'parcel', 'signal', 'anc', 'souls', 'soul0', 'own', 'house', 'other', 'whole', 'pic', 'layer', 'fx', 'snd', 'card'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
-DS.LINE_ART = ['parcel', 'pic', 'layer', 'fx', 'snd', 'card'];      // 화자가 바뀌어도 줄에 남는 그림 · 소리 표시 (game.js castLine 도 읽는다)
+function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'rollCall', 'chat', 'tap7', 'anc', 'souls', 'soul0', 'own', 'house', 'other', 'whole', 'pic', 'layer', 'fx', 'snd', 'card'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
+DS.LINE_ART = ['pic', 'layer', 'fx', 'snd', 'card'];      // 화자가 바뀌어도 줄에 남는 그림 · 소리 표시 (game.js castLine 도 읽는다)
 function toLine(x) {
   if (x == null || typeof x !== 'object' || typeof x.t !== 'string' || 'lines' in x) return x;
   if (x.s && isKey(x.s)) return keep(DS.say(x.s, x.t), x);
@@ -238,7 +238,7 @@ if (endingTouched) {
       var sv = DS.G && DS.G.save, f = sv && sv.fallen, out = fix.slice(), F = DS.LORE.endingFallen || {};
       if (at >= 0) out[at] = !f || f.length >= 30 ? (F.base || FALLEN_OLD) : f.length ? (typeof F.some === 'function' ? F.some(f.length, f) : F.base) : (F.none || F.base);
       if (sv) {
-        if (at >= 0 && f && !f.length && DS.tableLoss(sv)) out[at]=DS.storyDead(sv,1).length ? F.base : '창가에 먼저 간 사람들의 깃발을 세웠다. 바람 한 점 없는데 옷자락처럼 살랑거렸다.';
+        if (at >= 0 && f && !f.length && DS.tableLoss(sv)) out[at]=DS.storyDead(sv,1).length ? F.base : '먼저 간 사람들의 깃발을 창가에 세웠다. 바람 한 점 없는데 살랑거렸다.';
       }
       return DS.storyFit ? DS.storyFit(out) : out;
     };
@@ -287,7 +287,7 @@ function meFit(l, K, hn, out) {
     // 같은 장면을 맹주나 선대가 대신 말해도 소품은 원래 자리에 남긴다.
     if (t) {
       var spoken = heroVoice(t, hn);
-      if (l.parcel) spoken.parcel = l.parcel;
+      DS.LINE_ART.forEach(function (k) { if (l[k] != null) spoken[k] = l[k]; });
       out.push(spoken);
     }
     return true;
@@ -309,14 +309,6 @@ DS.chOk = function (sv, spec) {
   var p = ''; try { p = DS.chPick ? DS.chPick(sv, +m[1]) || '' : ''; } catch (x) { p = ''; }
   return m[2].indexOf(p || '-') >= 0;
 };
-// 먼저 보낸 편지를 존중한다. 편지가 없으면 이번 대에 바르간에게 맡긴 일로 나루와의 약속이 정해진다.
-function letter(sv) {
-  var f = sv.ferry, route = f && (f.end || f.route);
-  if (route === 'l' || route === 'r') return route;
-  var pick = DS.chPick && DS.chPick(sv, 3);
-  return pick === 'a' ? 'l' : pick === 'b' ? 'r' : '-';
-}
-DS.naruSignal = letter;      // 지도도 본편과 같은 순서로 옛 편지와 고개에서 한 선택을 읽는다.
 // 5.70.0 시조의 영혼이 나오는 줄 (story2.js 의 A · own). 가문이 열려 있든 닫혀 있든 언제나 시조 본인이 말한다
 //   own: { inf: 글, cav: 글, … }  지금 맹주의 병과와 같은 집 시조가 말한다 (1화) · house: 'cle' 그 집 맹주일 때만 · other: 'cle' 그 집 맹주가 아닐 때만
 function lordHouse(sv) { var h = sv.chars[sv.hero], c = (h && h.cls) || 'inf'; return (DS.RISE_BASE && DS.RISE_BASE[c]) || (DS.CLASSES[c] && DS.CLASSES[c].master && DS.CLASSES[c].fam ? DS.CLASSES[c].fam : c); }
@@ -348,7 +340,6 @@ DS.storyFit = function (lines, sv) {
     return o;
   }
   lines.forEach(function (l) {
-    if (l && l.ferry && l.ferry.indexOf(letter(sv)) < 0) return;
     if (l && typeof l === 'object' && l.ch && !DS.chOk(sv, l.ch)) return;      // 2.5.0 판의 선택지
     if (l && typeof l === 'object' && (l.house || l.other || l.own || l.soul0)) {
       var lh = lordHouse(sv);

@@ -1,6 +1,6 @@
 // 전민 戰民, 열 가문의 시대 — 2.5.0 「판의 선택지」: 3 · 13 · 24번 맺음 끝에 두 갈래 (글은 story2.js DS.CHOICE_TXT · 경전 §11)
-//   고른 것은 대마다 따로 (DS.cycKey — 다음 세대의 장 · 대가 끊겨 다시 걸을 때 처음부터 다시 고른다). 뒷글은 줄의 ch 로 갈린다 (story.js DS.chOk): 21 · 29 · 30번, 엔딩, 막간 「문 앞의 불」, 다음 세대의 장 29번 도입.
-//   아직 안 골랐으면('') 뒷글은 처음 쓴 그대로(바르간은 고갯마루 안내원 · 30번은 「마루」를 읽는다) — 이미 그 판을 지난 옛 저장은 묻지 않고 그 길로 읽힌다.
+//   고른 것은 대마다 따로 (DS.cycKey — 다음 세대의 장 · 대가 끊겨 다시 걸을 때 처음부터 다시 고른다). 뒷글은 줄의 ch 로 갈린다 (story.js DS.chOk): 4 · 8 · 14 · 16 · 18 · 20 · 21 · 23 · 25 · 27 · 29 · 31 · 32번, 엔딩, 막간 「배 위의 불」, 다음 세대의 장 29번 도입.
+//   아직 안 골랐으면('') 뒷글은 처음 쓴 그대로(그 갈림의 '-' 줄) — 이미 그 판을 지난 옛 저장은 묻지 않고 그 길로 읽힌다.
 //   보상은 작고 값이 비슷하다 (DS.CHOICE). 고를 때 한 번, 그 대에 한 번.
 //   묻는 때: 그 판을 처음 깬 맺음 끝 (다음 세대의 장에서는 그 장에서 처음 깰 때 — 맺음 대신 묻는 줄 하나). 자동 시험(DS.G.quiet)과 봇(tools/bot.js → DS.chAuto)은 묻지 않고 a 를 고른다.
 // 저장: save.chs = { k: 이번 대의 열쇠, 3: 'a' | 'b', 13: …, 24: … } (DS.chFix — save.js 의 fixSave 가 부른다)
@@ -128,7 +128,7 @@ DS.chOpen = function (n, sc, cb) {
     var l = DS.chAfter(n, k, got, sv); try { l = DS.storyFit ? DS.storyFit(l, sv) : l; } catch (x) {}
     if (G.quiet && !DS.chUi) { U.toast(String(DS.CHOICE_TXT.got).replace('{r}', got.txt), 2400); if (cb) cb(); return; }
     // 본편에서 줄마다 다른 소품을 준비한 경우에는 다시 보기와 같은 그림을 쓴다.
-    var ownArt = !egc && l.some(function(line){return line && (line.parcel || line.pic);});
+    var ownArt = !egc && l.some(function(line){return line && line.pic;});
     U.story(l, cb, T.who, ownArt ? {} : { night:DS.nightShot(sv, n, k) });
   }
   if (G.quiet && !DS.chUi) { after('a'); return null; }

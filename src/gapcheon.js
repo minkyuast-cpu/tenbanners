@@ -1,4 +1,4 @@
-// 갑천. 첫 물길의 실제 디딘 칸을 기억한다. 자동 사냥이나 직접 걷기도 똑같이 센다.
+// 갑천. 다리와 여울 앞에 표지가 뜨고, 누르면 한 번에 건넌다. 실제 디딘 칸을 센다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -29,18 +29,14 @@ DS.gapStart=function(s,sc){
 // 명령을 눌렀다가 취소하거나 밀려나는 경우에는 건넌 길로 쓰지 않는다.
 DS.gapFoot=function(s,u,from){
   var r=s.gap;
-  if(!r || r.found || r.rescue || (r.id!==4 && r.id!==8) || u.side!=='ally' || u.role!=='cmd' || u.dead)return;
+  if(!r || r.found || (r.id!==4 && r.id!==8) || u.side!=='ally' || u.role!=='cmd' || u.dead)return;
   var b=r.bands[0], p=r.walk[u.id];
   if(from===b.bottom+1 && u.y===b.bottom)p=r.walk[u.id]={deck:true};
   if(!p)return;
   // 물 안에서 밀려나도 기록은 남긴다. 입구와 출구는 모두 스스로 걸은 발만 센다.
   if(from<b.top || from>b.bottom+1 || u.y>b.bottom || u.y<b.top-1){delete r.walk[u.id];return;}
   if(u.y===b.top-1){
-    // 다리 끝에서 줄을 당기거나 물속에서 그물을 자른다. 지시만 했거나 중간에 돌아서면 아직이다.
-    if(r.id===8){
-      r.rescue=p.deck?'tow':'cut';
-      r.dockAt=s.t;
-    }else r.found=p.deck?'arch':'river';
+    r.found=p.deck?'arch':'river';      // 다리로 건넜는가, 여울로 건넜는가
     r.who=u.id;return;
   }
   if(s.kindAt(u.x,u.y)!=='bridge')p.deck=false;
@@ -87,97 +83,15 @@ DS.gapStep=function(s,u,o){
   }
   return j!=null && s.adj(u,j) && open(s,u,j,true);
 };
-function valid(x,dock){
-  return x && typeof x==='object' && !Array.isArray(x) && typeof x.k==='string' && /^g\d{1,8}r\d{1,8}$/.test(x.k) &&
-    (dock ? (x.way==='tow' || x.way==='cut') : (x.way==='arch' || x.way==='river'));
+// 5.x 의 이야기가 남긴 두 칸. 읽는 곳은 없고, 옛 저장을 다듬기만 한다.
+function valid(x,ways){
+  return x && typeof x==='object' && !Array.isArray(x) && typeof x.k==='string' && /^g\d{1,8}r\d{1,8}$/.test(x.k) && ways.indexOf(x.way)>=0;
 }
 DS.gapFix=function(s){
-  var x=s.gapcheon;
-  if(valid(x))s.gapcheon={k:x.k,way:x.way};else delete s.gapcheon;
-  x=s.redBoat;
-  if(valid(x,true))s.redBoat={k:x.k,way:x.way};else delete s.redBoat;
-};
-DS.gapWin=function(s,sv,out){
-  var r=s.gap;
-  if(!r || !out.first || s.result!=='win' || DS.egGen(sv)!==1)return;
-  if(r.id===4 && r.found)sv.gapcheon={k:DS.cycKey(sv),way:r.found};
-  if(r.id===8 && r.rescue)sv.redBoat={k:DS.cycKey(sv),way:r.rescue};
-};
-DS.dockRescue=function(s){
-  var x=s && s.redBoat;
-  return valid(x,true) && x.k===DS.cycKey(s) && DS.egGen(s)===1 ? x.way : '';
-};
-function landing(s,id,k,ls){
-  var how=DS.dockRescue(s);
-  if(!how || !Array.isArray(ls))return ls;
-  var tow=how==='tow';
-  if(id===8 && k==='outro'){
-    return ls.map(function(line){
-      if(!line || line.parcel!=='lastBoat')return line;
-      var saved=DS.say('volko',tow?'다리에서 줄 당겨 주신 분! 조금만 더요! 됐다, 빨간 배가 그물을 넘어왔어요.':
-        '여울에 들어가서 그물 끊어 주신 분, 손 괜찮아요? 덕분에 빨간 배가 빠져나왔어요!');
-      saved.parcel=tow?'towBoat':'cutBoat';return saved;
-    });
-  }
-  if(id===30 && k==='outro'){
-    return ls.map(function(line){
-      if(!line || line.parcel!=='seatHold')return line;
-      var text=tow?'옥분 씨, 그때 내 배 끌어 준 줄이에요! 내가 이쪽 끝 잡았어요. 창틀 짚고 일어나요!':
-        '옥분 씨, 배에서 끊어 낸 그물 밟아요! 내가 밑에 펼쳤어요. 그래요, 거기서 창틀 잡고!';
-      var v=DS.say('volko',text);
-      v.parcel=tow?'seatTow':'seatNet';return v;
-    });
-  }
-  if(id===26 && k==='outro'){
-    return ls.map(function(line){
-      if(!line || line.parcel!=='replyBoat')return line;
-      var answer=DS.say('volko',tow?'다리에서 빨간 배 끌어 주셨죠? 이번엔 내가 줄을 당길게요. 영차! 기차가 똑바로 섰네요.':
-        '여울에서 끊어 주신 그물, 이럴 때 쓰네요. 기운 쪽에 받쳐서… 됐다! 기차가 바로 섰어요.');
-      answer.parcel=tow?'replyTow':'replyCut';return answer;
-    });
-  }
-  if(id===9 && k==='intro'){
-    var a=ls.slice();
-    a[0]=tow?'추동 나루에 내리자 옥분이 배를 끌어 준 손에 약을 발라 줬다. 물이 차오르자 돌지기가 한 걸음 물러났다.':
-      '추동 나루에 내리자 옥분이 젖은 옷자락에 걸린 그물코를 풀어 줬다. 물이 차오르자 돌지기가 한 걸음 물러났다.';
-    return a;
-  }
-  return ls;
-};
-// 난간에서 발견한 키 눈금 또는 물 아래 손자국. 대사의 갈래만 바꾸고 원래 표와 편지는 그대로 둔다.
-DS.firstCrossing=function(s){
-  var x=s && s.gapcheon;
-  return valid(x) && x.k===DS.cycKey(s) && DS.egGen(s)===1 ? x.way : '';
-};
-DS.gapLines=function(s,id,k,ls){
-  if(id===8 || id===9 || id===26 || id===30)return landing(s,id,k,ls);
-  var way=DS.firstCrossing(s);
-  if(!way || !Array.isArray(ls))return ls;
-  var arch=way==='arch', a=ls.slice();
-  if(id===4 && k==='outro'){
-    a[0]=arch?'헤론이 튜브에 끼여 빙빙 돌았다. 난간에 새긴 눈금 옆에 「해준, 일곱 살」.':
-      '헤론이 튜브에 끼여 빙빙 돌았다. 여울 돌 밑에서 작은 손이 윤슬의 발바닥을 간질였다.';
-    a[2]=DS.say('heron','그날 배를 돌려 왔을 때 왜 두고 갔냐고 날 탓하는 줄 알았어요. 집이 어디냐고 물은 거였네요.');
-    a[1]={w:'윤슬',t:arch?'내가 키 재 주고 해준이가 이름 썼는데… 그날 이후로 한 줄도 안 늘었네.':
-      '해준아? 너 맞지? 나 물에 들어가기 싫다고 하면 맨날 그랬잖아.'};
-  }else if(id===14 && k==='intro'){
-    var j=a.findIndex(function(l){return l && l.w==='해준' && l.t==='마흔 번. 왜, 티 나?';});
-    if(j<0 || typeof a[j+2]!=='string')return ls;
-    a[j+1]={w:'윤슬',parcel:arch?'heels':'splash',t:arch?'조금. 다리 난간에 재 둔 키도 옛날 그대로더라.':'조금. 갑천에서 내 발 간질인 것도 연습했어?'};
-    a[j+2]={parcel:a[j+1].parcel,t:arch?'“그때 나 발꿈치 들었어.” 해준이 누나 귀에다 속삭였다.':
-      '“누나 발가락을 내가 왜 몰라?” 해준이 웃으며 그때처럼 누나의 발을 간질였다.'};
-  }else if(id===28 && k==='outro'){
-    // 앞 줄이 줄어든 경우에도 창가의 마지막 세 박자만 맞바꾼다.
-    var n=a.findIndex(function(line){return line && line.parcel==='replyAnswer';});
-    if(n<1 || n+1>=a.length)return ls;
-    var picture=arch?'replyHeels':'replyRipple';
-    a[n-1]={w:'해준',parcel:picture,t:arch?'저 기억 안 나세요? 엑스포다리 난간에 누나랑 키 재던 애예요. 내년엔 제가 이겨요.':
-      '갑천에서 누나 발 간질이다 제 슬리퍼 떠내려보낸 애예요. 엄마한텐 말하지 마세요.'};
-    a[n]={parcel:'replyAnswer',t:arch?'만두집 아주머니가 외쳤다. 「해준아! 네 누나도 발꿈치 들어!」 전민시장 골목마다 「해준아!」':
-      '「해준아! 네 슬리퍼 지난여름에 창고에서 찾았어!」 전민시장 골목마다 「해준아!」'};
-    a[n+1]={w:'해준',parcel:picture,t:arch?'누나도? 어쩐지 매년 제가 졌어요.':'…엄마, 그거 도둑이 가져갔다는 건 제가 지어낸 얘기예요.'};
-  }else return ls;
-  return a;
+  [['gapcheon',['arch','river']],['redBoat',['tow','cut']]].forEach(function(p){
+    var x=s[p[0]];
+    if(valid(x,p[1]))s[p[0]]={k:x.k,way:x.way};else delete s[p[0]];
+  });
 };
 })();
 
@@ -220,33 +134,6 @@ function sign(g,w){
   g.fillStyle='#0b1b32';g.fillRect(x,y,16,16);g.strokeStyle=c;g.lineWidth=1;g.strokeRect(x+.5,y+.5,15,15);
   g.beginPath();g.moveTo(x+4,y+8);g.lineTo(x+8,y+4);g.lineTo(x+12,y+8);
   g.moveTo(x+8,y+4);g.lineTo(x+8,y+12);g.lineWidth=2;g.stroke();
-}
-// 물 위 작은 배는 배경 그림이다. 길과 적의 위험 칸, 부대의 위치와 판정에 손대지 않는다.
-function redBoat(g,s,r,calm){
-  var b=r.bands[0], rescue=r.rescue, cut=rescue==='cut', tow=rescue==='tow';
-  var f=!rescue?0:calm?1:Math.min(1,Math.max(0,(s.t-r.dockAt)/1.25));
-  var x=16*5.96+(cut?6:-5)*f,y=(b.bottom-1.35)*16-16*f;
-  g.save();
-  g.translate(x,y);g.lineWidth=.85;g.lineCap='round';
-  function line(a,b,c,d,color){
-    g.strokeStyle=color;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();
-  }
-  function box(a,b,c,d,color){g.fillStyle=color;g.fillRect(a,b,c,d);}
-  // 떠내려가지 않게 육지에서 잡은 줄. 그물은 뱃전에만 걸쳐 보인다.
-  if(tow)line(-7,-2,-17,-20,'#ffe28e');
-  box(-9,5,19,1,'#225276');box(-6,7,10,.7,'#c1efff');
-  box(-7,-4,12,5,'#612737');box(-6,-3,10,4,'#ffcb76');
-  box(-2,-10,1,8,'#52283b');box(-1,-10,6,3,'#d93634');box(-1,-10,5,.7,'#ffd897');
-  box(-10,-1,21,4,'#632636');box(-9,-1,19,2,'#fa553d');box(-7,2,15,2,'#ae322e');
-  box(-10,-2,21,1,'#ffe48b');
-  if(!tow && f<1){
-    g.globalAlpha=1-f;
-    for(var i=0;i<3;i++){
-      var k=i*4;
-      line(-9+k,-6,-4+k-7*f,4,'#f8f2d4');line(9-k,-6,4-k+7*f,4,'#f8f2d4');
-    }
-  }
-  g.restore();
 }
 function available(s,u){
   return s===G.sim && u && u.id===G.sel && !G.hold && !G.ending && !G.pause && !G.aim && !G.itemsOpen &&

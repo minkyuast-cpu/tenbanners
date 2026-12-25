@@ -162,11 +162,11 @@ DS.stagePrologue = function (lines, cb, who) {
       if (!re && i === 0 && !quick()) A('airCall');
       if (!art && beat !== 'a') art = prologueArt($('.stg-cv', o), hero ? hero.cls : 'inf');
       if (art) art.lower(beat === 'b' ? Math.round(9 * (i - nA + 1) / nB) : beat === 'c' ? 9 : 0);
-      var call = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : l && /^(ring|phone(-[a-z]+)?)$/.test(l.parcel) ? l.parcel : '';
+      var call = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : '';
       if (picture !== call) {
         picture = call;
         o.classList.toggle('calling', !!call);
-        phone.innerHTML = !call ? '' : /^pic\//.test(call) ? DS.storyPic(l.pic, l.layer) : DS.parcelArt(call);
+        phone.innerHTML = call ? DS.storyPic(l.pic, l.layer) : ''; DS.picMount(phone);
         phone.classList.toggle('still', quick() || re);
       }
       fillLog(o, LS, i, call ? 1 : 3);
@@ -217,7 +217,7 @@ DS.stageEnding = function (lines, cb) {
   try { dead = (DS.storyDead(sv) || []).slice(0, 5).map(function (d) { return d.n; }); } catch (x) { dead = []; }
   var joined = dead.join('. ');
   ls = ls.map(function (l) { return typeof l === 'string' && dead.length && l.indexOf(joined) >= 0 ? { t: l, roll: dead } : l; });      // 먼저 간 이름: 한 사람씩 떠오른다 (story() 의 이름 낭독)
-  var keep = keepEl('end', '<canvas class="px stg-cv" width="120" height="76" aria-hidden="true"></canvas>'), art = null;
+  var keep = keepEl('end', '<canvas class="px stg-cv" width="120" height="76" aria-hidden="true"></canvas>'), art = null, soul = null;
   var go = function () {
     if (keep) { keep.classList.add('lit'); art = endingArt($('.stg-cv', keep), 8000); }
     var n = 0, ST = {
@@ -230,14 +230,13 @@ DS.stageEnding = function (lines, cb) {
         var lg = logOf(o), line = $('.line', o), t = DS.storyText(l), one = k === 'one' && t ? oneOf(l, t.t) : null;
         if (!re && !quick()) {
           if (i === 0 || i === n - 1) A('airReply');
-          if (t.t.indexOf('윤슬이 손목에 붙은 밥풀을') === 0) A('airCall');
-          if (t.t.indexOf('운동화 끈을 한 번') !== -1) A('airTap');
         }
         lg.innerHTML = '';
         if (keep) DS.lineFx(keep, l, re || quick());
-        if (keep && DS.parcelArt) {
-          // 첫 승리와 다시 보기가 같은 소품을 쓴다. 점호와 단톡방에서는 해돋이를 그대로 둔다.
-          var closeup = $('.stg-laces', keep), prop = l && (l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : l.parcel);
+        if (keep) {      // 첫 승리와 다시 보기가 같은 그림을 쓴다. 그림이 없는 줄에서는 해돋이를 그대로 둔다
+          if (!soul) { soul = el('<div class="dr-soul"></div>'); keep.appendChild(soul); }
+          DS.soulPut(soul, l, re, quick());
+          var closeup = $('.stg-laces', keep), prop = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : '';
           o.classList.toggle('has-supper', !!prop);
           if (prop) {
             if (!closeup) {
@@ -246,7 +245,7 @@ DS.stageEnding = function (lines, cb) {
             }
             if (closeup.dataset.prop !== prop) {
               closeup.dataset.prop = prop;
-              closeup.innerHTML = /^pic\//.test(prop) ? DS.storyPic(l.pic, l.layer) : DS.parcelArt(prop);
+              closeup.innerHTML = DS.storyPic(l.pic, l.layer); DS.picMount(closeup);
             }
             closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();
@@ -262,6 +261,7 @@ DS.stageEnding = function (lines, cb) {
     U.story(ls, function () {
       var still = keep && $('.stg-laces', keep);
       if (still) still.remove();
+      if (soul) soul.remove();
       if (cb) cb();
     }, '', { stage: ST });
   };

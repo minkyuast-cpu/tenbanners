@@ -385,12 +385,9 @@ DS.fixSave = function (s) {
   if (DS.journeyFix) DS.journeyFix(s);      // 5.16.0 본편에서 이긴 가장 짧은 시간
   if (DS.dexSlipFix) DS.dexSlipFix(s);      // 5.17.0 도감 쪽지(save.dxn): 새로 적힌 몬스터 종류 (dexslip.js)
   if (DS.moonFix) DS.moonFix(s);      // 5.8.0 붉은 달(save.moon): 그 달의 번호 · 잡은 수 · 받은 상 · 최고 기록 (nighthunt.js)
-  if (DS.mealFix) DS.mealFix(s);      // 첫 식탁에는 음식과 병과, 위인 번호, 몇 대인지밖에 남지 않는다
-  if (typeof s.supperCls !== 'string' || !DS.SUPPER || !Object.prototype.hasOwnProperty.call(DS.SUPPER, s.supperCls)) delete s.supperCls;
-  if (DS.gapFix) DS.gapFix(s);      // 첫 갑천 건널목
-  if (DS.lakeFix) DS.lakeFix(s);      // 달못에서 남긴 자국
-  if (DS.watchFix) DS.watchFix(s);      // 나루가 망루에서 기억한 방향
-  if (DS.ferryFix) DS.ferryFix(s);      // 두 배의 길과 나루에게 보낸 답장
+  if (typeof s.supperCls !== 'string' || !DS.CLASSES[s.supperCls]) delete s.supperCls;      // 이 판의 첫 병과
+  if (DS.gapFix) DS.gapFix(s);      // 5.x 의 이야기가 남긴 칸을 다듬는다
+  if (DS.watchFix) DS.watchFix(s);      // 5.x 의 이야기가 남긴 칸을 다듬는다
   if (DS.expFix) DS.expFix(s);      // 5.4.0 다섯 고개(save.exp5): 날짜 · 그날 최고 깃발 · 얻은 문양 (expedition.js)
   if (DS.msnFix) DS.msnFix(s);      // 2.5.0 선대의 훈수(save.msn): 이번 대의 열쇠 · 보상 받은 판 · 들어간 수 (mission.js)
   if (DS.chFix) DS.chFix(s);      // 2.5.0 판의 선택지(save.chs): 이번 대에 고른 것 (choice.js)
