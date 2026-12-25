@@ -13012,13 +13012,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '6.0.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '11.0.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '6.0.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '11.0.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '6.0.1', date: '2026-12-25', tag: '그림', title: '이야기를 따라가는 배경',
+    lead: '이야기가 바뀌면 뒤의 풍경도 함께 바뀝니다.',
+    items: [
+      ['새로', '불타는 산길, 선 채로 얼어붙은 바다, 해를 삼킨 용의 나라, 강이 솟는 마을을 새로 그렸습니다. 27화부터 30화까지 볼 수 있어요.'],
+      ['변경', '마지막 이야기에서 불이 꺼지면 탑도 깜깜해지고, 해가 뜨면 하늘이 밝아집니다.'],
+      ['고침', '1화의 갑천이 저녁처럼 보이던 것을 한낮으로 바로잡았습니다.'],
+      ['고침', '예전부터 하던 판의 숙적과 현상금에 남아 있던 옛 몬스터 이름을 새 이름으로 바꿨습니다.']
+    ] },
   { ver: '6.0.0', date: '2026-12-25', tag: '이야기', title: '해 뜨면 바꿔 주러 온다',
     lead: '서막부터 마지막 화까지, 이야기와 그림을 모두 새로 지었습니다. 하던 판은 있던 곳에서 이어집니다.',
     items: [
@@ -16399,7 +16407,7 @@ DS.bountyState = function (save, rnd) {
   var st = save.bty;
   st.list = st.list.filter(function (b) { return b && (b.k === 'hunt' || b.k === 'elite' || b.k === 'sweep') && b.r && typeof b.r === 'object' && +b.n >= 1 && DS.ZONES && hasOwn(DS.ZONES, b.z) && hasOwn(DS.ENEMIES, b.t); });      // 보상 칸(r)이 없으면 게시판·달성 처리가 넘어진다
   st.n = Math.max(0, Math.round(+st.n || 0)); st.sh = Math.max(0, Math.round(+st.sh || 0)); st.seq = Math.max(1, Math.round(+st.seq || 1));
-  st.list.forEach(function (b) { b.c = Math.max(0, +b.c || 0); if (+b.id >= st.seq) st.seq = +b.id + 1; });
+  st.list.forEach(function (b) { if (b.name && DS.newKindName) b.name = DS.newKindName(b.name, b.t); b.c = Math.max(0, +b.c || 0); if (+b.id >= st.seq) st.seq = +b.id + 1; });
   st.list = st.list.filter(function (b) { return btyFit(save, st, b); });      // 2.14.0: 들판이 바뀌어 어긋난 수배는 맞는 무리 · 종류로 다시 건다
   if (!btyOn(save)) return st;
   var kinds = ['hunt', 'elite', 'sweep'], guard = 0;
@@ -21129,7 +21137,7 @@ function T(id, name, zone, boss, L, layout, theme, mobs, reward, intro, outro) {
 DS.SCENARIOS = [
   T(1, '무너진 방앗간', 'dawn', 'grok', 2, 'village', 'grass', ['goblin', 'gobArcher'], { items: { herb: 3 } }, null, null),
   T(2, '늑대골 초소', 'dawn', 'shewolf', 5, 'fort', 'highland', ['wolf', 'goblin', 'gobArcher'], { join: 'cle' }, null, null),
-  T(3, '끓는 고개', 'windy', 'bargan', 8, 'volcano', 'volcano', ['salamander', 'goblin', 'orc'], { join: 'arc' }, null, null),
+  T(3, '엑스포공원 놀이터', 'windy', 'bargan', 8, 'volcano', 'volcano', ['salamander', 'goblin', 'orc'], { join: 'arc' }, null, null),
   T(4, '엑스포다리', 'windy', 'heron', 11, 'shore', 'grass', ['wolf', 'orc', 'harpy'], { join: 'cav' }, null, null),
   T(5, '울림 바위', 'stone', 'tormak', 15, 'field', 'highland', ['orc', 'harpy', 'gobArcher'], { join: 'mag', alt: 'inf' }, null, null),
   T(6, '감나무 산마을', 'stone', 'pippin', 19, 'village', 'grass', ['goblin', 'gobArcher', 'darkMage'], { join: 'mon' }, null, null),
@@ -21161,7 +21169,7 @@ DS.SCENARIOS = [
   T(32, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
 ];
 // 6.0 에서 바뀐 이름. 옛 저장의 기록에는 옛 이름이 글자로 남아 있다 (연대기 영상 film.js 가 배경을 찾을 때 읽는다)
-DS.OLD_PLACE = { '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
+DS.OLD_PLACE = { '끓는 고개': 3, '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
 DS.scn = function (id) { return DS.SCENARIOS[id - 1]; };
 DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if (!save.cleared[DS.SCENARIOS[i].id]) return DS.SCENARIOS[i]; return null; };
 // 5번은 주인공의 병과에 따라 합류하는 이가 다르다 (보상의 join / alt). 규칙은 그대로 두고, 맺음 글만 맞는 쪽을 내준다.
@@ -40093,6 +40101,12 @@ var TRAIT = {
 var TKEYS = Object.keys(TRAIT);
 DS.NEM_TRAIT = TRAIT;
 function kindName(type) { var E = DS.ENEMIES[type]; return E ? E.name : '몬스터'; }
+// 6.0 에서 바뀐 종류의 옛 이름. 옛 저장의 숙적과 현상금에는 「꾸밈말 + 옛 이름」이 글자로 남아 있다: 뒤의 이름만 지금 이름으로 바꾼다
+var OLD_KIND = {slime: '슬라임', goblin: '고블린', gobArcher: '고블린 궁수', wolf: '늑대', orc: '오크', skeleton: '스켈레톤', skelArcher: '해골 궁수', darkMage: '다크 메이지', harpy: '하피', lizard: '리자드맨', golem: '골렘', imp: '임프', ghost: '망령', darkKnight: '암흑기사', darkPriest: '암흑사제', demon: '데몬', gargoyle: '가고일', salamander: '샐러맨더', soldier: '제국 병사', archer: '제국 궁병', mummy: '머미', scorpion: '스콜피온', iceGolem: '아이스 골렘', boomer: '불똥 도깨비', bigSlime: '왕슬라임', gobShaman: '고블린 주술사', skelGuard: '해골 방패병', sandworm: '모래 벌레', shade: '그림자 자객', stormcaller: '파도 무당', toad: '독두꺼비', frostWisp: '서리 도깨비불', banshee: '곡하는 망령', cultist: '잿불 광신도', hellhound: '지옥 사냥개', boar: '들돼지', gobRider: '늑대 탄 고블린', gust: '돌개바람', rockOrc: '돌팔매 오크', boneCaller: '뼈 술사', crab: '가시 게', pirate: '작살 해적', spring: '샘 정령', sandMage: '신기루 술사', leech: '늪 거머리', mistFake: '안개 허깨비', spireEye: '시계탑의 눈', iceThorn: '서리 가시', magma: '용암 덩이', ashGiant: '재 거인', emberSeer: '불비 무당', nameless: '이름 없는 그림자', goldSlime: '금빛 슬라임', mimic: '궤짝 흉내쟁이'};
+DS.newKindName = function (nm, type) {
+  var o = own(OLD_KIND, type) && OLD_KIND[type], n = kindName(type); nm = String(nm || '');
+  return o && nm.slice(-o.length) === o && nm.slice(-n.length) !== n ? nm.slice(0, nm.length - o.length) + n : nm;
+};
 function okKind(u) {      // 숙적이 될 수 있는 적: 보통 몬스터 (터지는 것 · 가짜 · 불려 나온 것은 아니다)
   if (!u || !own(DS.ENEMIES, u.type) || u.fake || u.summoned) return false;
   var E = DS.ENEMIES[u.type];
@@ -40159,7 +40173,7 @@ DS.nemFix = function (s) {
   S.n = num(S.n, 0, 1e9, 0);
   S.live = S.live.filter(function (R) {
     if (!obj(R) || !own(DS.ENEMIES, R.type) || !(num(R.id, 1, 1e9, 0))) return false;
-    R.id = num(R.id, 1, 1e9, 0); R.nm = str(R.nm, 24) || kindName(R.type); R.v = fixVics(R.v);
+    R.id = num(R.id, 1, 1e9, 0); R.nm = DS.newKindName(str(R.nm, 24), R.type) || kindName(R.type); R.v = fixVics(R.v);
     if (!R.v.length) return false;
     if (!fieldZone(R.z)) R.z = fieldZone(R.z0) ? R.z0 : first;
     if (!fieldZone(R.z0)) R.z0 = R.z;
@@ -40177,7 +40191,7 @@ DS.nemFix = function (s) {
   }).slice(-N.max);
   S.past = S.past.filter(function (Q) {
     if (!obj(Q) || !own(DS.ENEMIES, Q.type) && !Q.boss) return false;
-    Q.nm = str(Q.nm, 30) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
+    Q.nm = DS.newKindName(str(Q.nm, 30), Q.type) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
     if (Q.by != null) { if (!obj(Q.by)) delete Q.by; else { Q.by.n = str(Q.by.n, 24); Q.by.rel = str(Q.by.rel, 8); Q.by.pid = num(Q.by.pid, 1, 1e9, 0); } }
     if ((Q.first!=='guard' && Q.first!=='mark') || Q.boss || Q.gone) delete Q.first;
     if (!Number.isInteger(Q.vi) || Q.vi<=0 || Q.vi>=Q.v.length) delete Q.vi;
@@ -64391,8 +64405,8 @@ function station(kind,p,id,part) {
   }
   return out;
 }
-function picture(kind, hue, id, part) {
-  var land=DS.landPic(id);
+function picture(kind, hue, id, part, land) {
+  if(land==null)land=DS.landPic(id);
   if(land)return land;
   var city=DS.cityCut(id,kind,part);
   if(city)return DS.daejeonArt(city);
@@ -64562,6 +64576,8 @@ DS.dramaStage = function(lines,who,opt) {
       }
       o.classList.toggle('dr-still',!!still);
       var shotArt=l && l.pic && DS.storyPic(l.pic,l.layer);
+      var land=shotArt ? '' : DS.landPic(id,shot.after,lines.slice(0,i+1));      // 이야기를 따라 바탕이 바뀐다 (불이 꺼지고, 해가 뜨고)
+      if(land)key+=land;
       if(shotArt)key='pic/'+l.pic+JSON.stringify(l.layer||'');
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
@@ -64574,7 +64590,7 @@ DS.dramaStage = function(lines,who,opt) {
       o.classList.toggle('dr-wide',!!shotArt && !night);      // 그림을 넣기 전에 자리부터 넓힌다 (scene6 은 그 자리의 크기로 그린다)
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
-        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part);
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part,land);
         view.dataset.cut=key; last=key;
         view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)
       }
@@ -103232,7 +103248,22 @@ DS.storyPic = function (k, layer) {
   return [base].concat(Object.keys(L).filter(function (n) { return L[n]; }).map(function (n) { return base + '-' + n; })).filter(DS.blHas)
     .map(function (u) { return '<div class="dr-pic" style="background-image:var(--bl-' + u + ')"></div>'; }).join('');
 };
-DS.landPic = function (id) { var sc = DS.scn(id); return DS.storyPic('land_' + (id === 0 ? 'home' : id === 33 ? 'last' : sc ? sc.zone : '')); };
+// 화마다 이야기가 선 곳: [그 줄부터 (줄에 든 글. 빈 글은 처음부터), 바탕, 층]. 적지 않은 화는 땅의 바탕을 쓴다. a 도입 · b 맺음. 글을 고치면 여기도 고친다 (h_story6 이 본다)
+DS.LAND_CUE = {
+  1: { a: [['', 'noon', { hole: 1 }]], b: [['', 'noon', { hole: 1 }]] },
+  27: { a: [['', 'burn']], b: [['', 'burn'], ['재 밑에서 풀이 올라왔다', 'burn', { green: 1 }]] },
+  28: { a: [['', 'icesea']], b: [['', 'icesea'], ['그리고 정말로 갈라져서', 'icesea', { melt: 1 }], ['온 하늘이 다른 밤으로 바뀌었다', 'end', { dark: 1 }], ['밤이 걷혔다', 'icesea', { melt: 1 }]] },
+  29: { a: [['', 'sunland']], b: [['', 'sunland'], ['처음으로 밤이 왔다', 'sunland', { night: 1 }], ['해가 둥실 떠올랐다', 'noon']] },
+  30: { a: [['', 'flood']], b: [['', 'flood'], ['마을의 창이 하나씩 켜졌다', 'flood', { lit: 1 }]] },
+  31: { a: [['', 'end', { bare: 1 }]], b: [['', 'end', { bare: 1 }], ['아래층의 불이 꺼졌다', 'end', { dark: 1 }]] },
+  32: { a: [['', 'end', { dark: 1 }], ['별 열 개가 한꺼번에 켜졌다', 'end', { bare: 1 }]], b: [['', 'end', { dark: 1 }], ['온 하늘이 붉어지고', 'end', { sun: 1 }]] }
+};
+// id 화의 바탕. upto: 여기까지 나온 줄들 (없으면 그 화의 처음)
+DS.landPic = function (id, after, upto) {
+  var sc = DS.scn(id), q = DS.LAND_CUE[id], at = null;
+  if (q) q[after ? 'b' : 'a'].forEach(function (c) { if (!c[0] || (upto || []).some(function (l) { return String(l && l.t || l || '').indexOf(c[0]) >= 0; })) at = c; });
+  return at ? DS.storyPic('land_' + at[1], at[2]) : DS.storyPic('land_' + (id === 0 ? 'home' : id === 33 ? 'last' : sc ? sc.zone : ''));
+};
 DS.PIC_SND = { shake: 'quakeHit', flash: 'holy' };      // fx 마다 딸려 나는 소리. 줄에 snd:'이름' 이 있으면 그것이 먼저
 // 줄의 fx 를 그림이 걸린 자리(el)에 건다. still = 되돌려 볼 때 · 움직임 줄이기. mute = 소리는 부르는 쪽이 낸다 (drama.js)
 DS.lineFx = function (el, l, still, mute) {
@@ -103548,20 +103579,20 @@ function mill(g, x, y, s, rot) {      // 초가 물레방앗간
 }
 S6.riverUp = function (p, L) {
   var g = p.g, K = L.king, r = rnd(5), i;
-  p.fill(K ? [[0, '#1a1150'], [0.26, '#3a2f8c'], [0.46, '#8a5fb8'], [0.62, '#ff9f8c'], [0.7, '#ffd9a0'], [0.74, '#5a4a80'], [1, '#0a0f24']] : [[0, '#0d1c4c'], [0.22, '#25509a'], [0.42, '#6e8fd0'], [0.58, '#ffb98e'], [0.68, '#ffe3a8'], [0.72, '#5a6a94'], [1, '#081226']]);
+  p.fill(K ? [[0, '#1a1150'], [0.26, '#3a2f8c'], [0.46, '#8a5fb8'], [0.62, '#ff9f8c'], [0.7, '#ffd9a0'], [0.74, '#5a4a80'], [1, '#0a0f24']] : [[0, '#144a94'], [0.22, '#2f7cc4'], [0.42, '#78b4de'], [0.58, '#cfe6e4'], [0.68, '#f4ecd0'], [0.72, '#6a9cb0'], [1, '#0a2636']]);
   var top = Math.min(p.y0 - 40, -215), a = K ? [[0, 760, 250], [6, 660, 196], [-4, 540, 150], [10, 400, 158], [0, 250, 210], [0, 90, 330], [0, top, 560]] : [[-18, 752, 150], [-16, 700, 92], [44, 590, 62], [30, 470, 66], [-46, 340, 92], [-26, 190, 150], [10, 60, 260], [0, top, 420]];
   // 하늘 구멍과 소용돌이 구름
   p.soft(function (g) {
-    glow(g, 0, 690, 520, '#ffd08a', 0.75, 200); glow(g, 0, 40, 420, '#9fe9ff', 0.6, 220);
+    glow(g, 0, 690, 520, K ? '#ffd08a' : '#fff6d8', 0.75, 200); glow(g, 0, 40, 420, '#9fe9ff', 0.6, 220);
     for (var k = 0; k < 5; k++) { var ry = 46 + k * 30, rx = 230 + k * 120, n = 22 + k * 5, cc = [mix(K ? '#4a3a94' : '#35589c', '#0a1038', k * 0.14), mix(K ? '#a884d8' : '#86a8e0', '#1a2050', k * 0.15), k < 3 ? '#ffe9d2' : '#c8d8ff']; for (var j = 0; j < 3; j++) { g.globalAlpha = [0.9, 0.75, 0.6][j]; for (i = 0; i < n; i++) { var an = i / n * PI2 + k * 0.7, s = (54 + k * 17) * (0.7 + h1(i + k * 31) * 0.7) * [1, 0.76, 0.44][j]; if (Math.sin(an) < -0.2 && k < 2 && j === 2) continue; g.drawImage(tint('puff', i % 3, cc[j]), Math.cos(an) * rx - s, 30 - k * 12 + Math.sin(an) * ry - s * 0.7 + (j ? s * 0.35 * j : 0), s * 2, s * 1.4); } } }
     g.globalAlpha = 1; var q = rad(g, 0, 30, 220, ['rgba(255,255,255,.95)', 'rgba(170,240,255,.7)', 'rgba(120,200,255,0)']); g.save(); g.translate(0, 18); g.scale(1, 0.26); g.fillStyle = q; el(g, 0, 0, 260, 220); g.fill(); g.restore();
-    bank(g, 8, p.x0, -210, 520, 90, 22, K ? ['#6a4fa0', '#c07fb0', '#ffd9b8'] : ['#6a80b8', '#e2a8a4', '#fff0cc'], [0.3, 0.6]); bank(g, 9, 220, p.x1, 480, 100, 22, K ? ['#6a4fa0', '#c07fb0', '#ffd9b8'] : ['#6a80b8', '#e2a8a4', '#fff0cc'], [-0.3, 0.6]);
+    bank(g, 8, p.x0, -210, 520, 90, 22, K ? ['#6a4fa0', '#c07fb0', '#ffd9b8'] : ['#8fb8d8', '#e4f0f8', '#ffffff'], [0.3, 0.6]); bank(g, 9, 220, p.x1, 480, 100, 22, K ? ['#6a4fa0', '#c07fb0', '#ffd9b8'] : ['#8fb8d8', '#e4f0f8', '#ffffff'], [-0.3, 0.6]);
   }, 0.4);
   if (K) { g.save(); g.translate(0, 34); g.scale(1, -1); [[-330, 0.9], [330, 1.05]].forEach(function (q, n) { ridge(g, p, 4 + n, 0, 60, 0.008, '#2a2358', '#4a3a80', { x0: q[0] < 0 ? p.x0 : 120, x1: q[0] < 0 ? -120 : p.x1, bot: 120, fog: 60, rim: A('#ffd0c0', 0.5) }); }); g.restore();      // 하늘에 거꾸로 붙은 마을
     [[-300, 52, 0.5, 0.1], [-215, 74, 0.42, -0.1], [-330, 104, 0.36, 0], [226, 70, 0.48, 0.08], [312, 54, 0.52, -0.1], [330, 112, 0.36, 0.05]].forEach(function (q) { mill(g, q[0], q[1], q[2], PI + q[3]); }); g.save(); g.translate(0, 150); hanbit(g, 150, -66, 150, { c: ['#231a4e', '#8a78b4', '#ffe0c0'], win: '#ffe6a8', flip: 1 }); g.restore(); }
   // 땅: 식장산 능선 · 도시 · 한빛탑 · 엑스포다리
-  ridge(g, p, 6, 668, 60, 0.0055, K ? '#6a4f94' : '#5f79ae', '#ffcfa0', { fog: 720, rim: A('#fff0d0', 0.5) }); ridge(g, p, 14, 694, 40, 0.009, K ? '#4a3a78' : '#3f5688', '#c08a90', { fog: 742 });
-  city(g, 31, p.x0, p.x1, 716, 12, 58, K ? '#3a2f64' : '#30426e', '#ffe2a0', { den: 0.25, env: function (u) { return Math.abs(u - 0.5) < 0.13 ? 0.25 : 1; } });
+  ridge(g, p, 6, 668, 60, 0.0055, K ? '#6a4f94' : '#6fa49c', K ? '#ffcfa0' : '#dcead0', { fog: 720, rim: A('#fff0d0', 0.5) }); ridge(g, p, 14, 694, 40, 0.009, K ? '#4a3a78' : '#4c866c', K ? '#c08a90' : '#a4c890', { fog: 742 });
+  city(g, 31, p.x0, p.x1, 716, 12, 58, K ? '#3a2f64' : '#6c8ca4', K ? '#ffe2a0' : '#eaf8ff', { den: 0.25, env: function (u) { return Math.abs(u - 0.5) < 0.13 ? 0.25 : 1; } });
   hanbit(g, -232, 722, 218, { c: ['#26305c', '#8f9cc4', '#fff3d8'], win: '#ffe6a8', beacon: '#ff6a5a' }); expo(g, 214, 716, 300, { dark: '#232a52', leg: 24 });
   // 갑천: 둔치 사이로 모여들다가 일어선다
   g.fillStyle = lin(g, 0, 726, 0, p.y1, ['#bfe6ec', '#4fa8c4', '#17547c', '#0a2444']); g.fillRect(p.x0, 726, p.W, p.y1 - 726); p.glow(-20, 746, 330, '#ffe0a0', 0.55, 40);
@@ -104460,11 +104491,73 @@ var LAND = {
     [[-268, 250, 120, 0], [210, 196, 104, 1], [300, 360, 140, 2], [-150, 400, 92, 3], [96, 404, 74, 4], [-330, 470, 120, 5]].forEach(function (q) { chunk(g, p, q[0], q[1], q[2], q[3] + 5, { c: mix(G1[q[3]], '#3f4254', 0.3), b: '#33364a', top: '#a8a4a8', tower: q[3] % 2 ? 0 : 110, h: 60 }); }); ridge(g, p, 53, 610, 50, 0.006, '#5a5c6c', '#a8a4a0', { fog: 660 }); city(g, 77, p.x0, p.x1, 664, 12, 96, '#2c2e3c', null, {}); hanbit(g, -120, 670, 210, { c: ['#262836', '#7a7c88', '#d0ccc8'] }); p.g.save(); expo(g, 170, 666, 260, { red: '#8a7478', blue: '#747c8c', dark: '#262836', lit: '#5a5c68', leg: 16 }); g.restore();
     water(p, 680, ['#a8a4a0', '#5a5c6c', '#2c2e40', '#0a0b14'], ['#d8d4d0', '#33364a', '#8a8c98'], 13, 0.45); ridge(g, p, 55, 850, 40, 0.005, '#1c1e2c', '#0a0b14', { fog: 960 }); for (i = 0; i < 150; i++) { g.globalAlpha = 0.3 + r() * 0.6; el(g, lerp(p.x0, p.x1, r()), lerp(100, 860, r()), 0.8 + r() * 2.2, 0.8 + r() * 1.6, '#d0ccc8'); } g.globalAlpha = 1; p.end(0.55, '#06070e'); p.live('s6-breath', -190, 560, 160, 160, function (g) { glow(g, -120, 566, 60, '#ffc060', 0.9); el(g, -120, 566, 3.4, 3.4, '#fff6d8'); }); p.mist(620, 160, '#d0ccd0', 0.4, 60);      // 단 하나 남은 불
   },
-  end: function (p) {      // 한빛탑 가는 길: 하늘까지 자란 탑, 양옆에 떠오르는 세계들
-    var g = p.g, i, r = rnd(13); p.fill([[0, '#080a24'], [0.22, '#1c1c5c'], [0.42, '#5a3a8c'], [0.54, '#d8788c'], [0.6, '#ffc890'], [0.64, '#3a2a58'], [1, '#0a0716']]); p.stars(190, 6, 480, 2.2);
-    p.soft(function (g) { glow(g, 0, 360, 330, '#ffd8a0', 0.55, 560); glow(g, 0, 640, 520, '#ffb880', 0.6, 130); [[-1, 22], [1, 23]].forEach(function (q) { bank(g, q[1], q[0] < 0 ? p.x0 - 40 : 120, q[0] < 0 ? -120 : p.x1 + 40, 330, 110, 20, ['#241c58', '#7a4a8c', '#ffb898'], [-q[0] * 0.5, 0.3], 0.8); }); }, 0.42); g.save(); g.globalCompositeOperation = 'lighter'; [[60, 0.1], [22, 0.22]].forEach(function (q) { g.fillStyle = lin(g, 0, p.y0, 0, 620, ['rgba(255,240,200,.9)', 'rgba(255,220,170,.2)']); g.globalAlpha = q[1] * 2; g.fillRect(-q[0] / 2, p.y0, q[0], 640 - p.y0); }); g.restore();
-    function rings(front) { for (i = 0; i < 6; i++) hoop(g, 0, 130 + i * 58, 60 + i * 13, 11 + i * 2, RING[(i * 2 + 1) % 10], 3.6, true, front); } ridge(g, p, 57, 610, 50, 0.006, '#4a3470', '#e89a8c', { fog: 660 }); rings(false); hanbit(g, 0, 676, 720, { c: ['#1c1644', '#8c6c94', '#fff0cc'], win: '#ffe6a0', beacon: '#ff5a4a' }); rings(true); city(g, 79, p.x0, p.x1, 670, 10, 70, '#231a44', '#ffd890', { den: 0.36, env: function (u) { return Math.abs(u - 0.5) < 0.12 ? 0.3 : 1; } });
-    g.fillStyle = lin(g, 0, 668, 0, 1000, ['#5a3c60', '#2a1c3c', '#0a0716']); g.fillRect(p.x0, 672, p.W, p.y1 - 672); pfill(g, [-26, 672, 26, 672, 250, p.y1, -250, p.y1], lin(g, 0, 672, 0, 1000, ['#ffd8a0', '#8a5a6c', '#1c1228'])); for (i = 0; i < 9; i++) { var t = Math.pow(i / 9, 1.7), y = 676 + t * 400, w = 26 + (y - 672) * 0.55; line(g, [-w, y, w, y], 'rgba(40,20,50,.35)', 1.4 + t * 4); } for (i = 0; i < 7; i++) [-1, 1].forEach(function (s) { var t = Math.pow(i / 7, 1.6), y = 690 + t * 300, x = s * (46 + (y - 672) * 0.72), h = 34 + t * 130; g.save(); g.globalAlpha = 1; lamp(g, x, y, h, '#1c1230'); g.restore(); }); p.end(0.5, '#06040e'); p.mist(610, 130, '#ffd8c0', 0.36, 42); p.twinkle(12, 9, 420);
+  end: function (p, L) {      // 한빛탑 가는 길: 하늘까지 자란 탑. 층 bare 고리가 다 부서진 뒤 (31화) · dark 불이 다 꺼진 밤 · sun 해가 뜬다 (32화 맺음)
+    var g = p.g, i, r = rnd(13), dk = !!L.dark, sn = !!L.sun, bare = dk || sn || L.bare; p.fill(dk ? [[0, '#03040e'], [0.24, '#080a20'], [0.44, '#141434'], [0.55, '#2a2444'], [0.62, '#120f24'], [1, '#040309']] : sn ? [[0, '#3f6cb8'], [0.22, '#86a4d8'], [0.42, '#ffc4a4'], [0.54, '#ffeab4'], [0.6, '#fff6d8'], [0.64, '#a87c84'], [1, '#2c1c34']] : [[0, '#080a24'], [0.22, '#1c1c5c'], [0.42, '#5a3a8c'], [0.54, '#d8788c'], [0.6, '#ffc890'], [0.64, '#3a2a58'], [1, '#0a0716']]); if (!sn) p.stars(dk ? 60 : 190, 6, 480, dk ? 1.3 : 2.2);
+    p.soft(function (g) { if (!dk) { glow(g, 0, 360, 330, '#ffd8a0', 0.55, 560); glow(g, sn ? 150 : 0, sn ? 600 : 640, 520, sn ? '#fff4c0' : '#ffb880', sn ? 0.95 : 0.6, sn ? 330 : 130); } [[-1, 22], [1, 23]].forEach(function (q) { bank(g, q[1], q[0] < 0 ? p.x0 - 40 : 120, q[0] < 0 ? -120 : p.x1 + 40, 330, 110, 20, dk ? ['#05060f', '#10122a', '#23234a'] : sn ? ['#a890b8', '#ffc8b0', '#fffbe8'] : ['#241c58', '#7a4a8c', '#ffb898'], [-q[0] * 0.5, 0.3], 0.8); }); }, 0.42); if (sn) { el(g, 150, 606, 46, 46, '#fffef0'); p.glow(150, 606, 150, '#fff2c0', 0.8); } g.save(); g.globalCompositeOperation = 'lighter'; if (!dk) [[60, 0.1], [22, 0.22]].forEach(function (q) { g.fillStyle = lin(g, 0, p.y0, 0, 620, ['rgba(255,240,200,.9)', 'rgba(255,220,170,.2)']); g.globalAlpha = q[1] * 2; g.fillRect(-q[0] / 2, p.y0, q[0], 640 - p.y0); }); g.restore();
+    function rings(front) { if (bare) return; for (i = 0; i < 6; i++) hoop(g, 0, 130 + i * 58, 60 + i * 13, 11 + i * 2, RING[(i * 2 + 1) % 10], 3.6, true, front); } ridge(g, p, 57, 610, 50, 0.006, dk ? '#0c0c20' : sn ? '#8c7ca8' : '#4a3470', dk ? '#1c1a34' : sn ? '#ffdcb8' : '#e89a8c', { fog: 660 }); rings(false); hanbit(g, 0, 676, 720, dk ? { c: ['#070816', '#15162e', '#2c2c50'], win: 0, beacon: 0 } : sn ? { c: ['#5a5484', '#d8bcc0', '#fffbe8'], win: '#ffe6a0', beacon: '#ff5a4a' } : { c: ['#1c1644', '#8c6c94', '#fff0cc'], win: '#ffe6a0', beacon: '#ff5a4a' }); rings(true); city(g, 79, p.x0, p.x1, 670, 10, 70, dk ? '#06071a' : sn ? '#7a6c94' : '#231a44', dk ? 0 : sn ? '#fff6d8' : '#ffd890', { den: 0.36, env: function (u) { return Math.abs(u - 0.5) < 0.12 ? 0.3 : 1; } });
+    g.fillStyle = lin(g, 0, 668, 0, 1000, dk ? ['#121226', '#0a0a18', '#040309'] : sn ? ['#c89c94', '#6a4c68', '#2c1c34'] : ['#5a3c60', '#2a1c3c', '#0a0716']); g.fillRect(p.x0, 672, p.W, p.y1 - 672); pfill(g, [-26, 672, 26, 672, 250, p.y1, -250, p.y1], lin(g, 0, 672, 0, 1000, dk ? ['#26263f', '#141428', '#070712'] : sn ? ['#fff0cc', '#d8a894', '#4a3048'] : ['#ffd8a0', '#8a5a6c', '#1c1228'])); for (i = 0; i < 9; i++) { var t = Math.pow(i / 9, 1.7), y = 676 + t * 400, w = 26 + (y - 672) * 0.55; line(g, [-w, y, w, y], 'rgba(40,20,50,.35)', 1.4 + t * 4); } for (i = 0; i < 7; i++) [-1, 1].forEach(function (s) { var t = Math.pow(i / 7, 1.6), y = 690 + t * 300, x = s * (46 + (y - 672) * 0.72), h = 34 + t * 130; g.save(); g.globalAlpha = 1; if (dk) { line(g, [x, y, x, y - h], '#0a0a16', 3); line(g, [x, y - h, x + 12, y - h - 4], '#0a0a16', 2.4); } else lamp(g, x, y, h, '#1c1230'); g.restore(); }); p.end(sn ? 0.3 : 0.5, sn ? '#2c1430' : '#06040e'); p.mist(610, 130, dk ? '#2c2c50' : sn ? '#fff4d8' : '#ffd8c0', dk ? 0.24 : 0.36, 42); if (!sn && !dk) p.twinkle(12, 9, 420);
+  },
+  noon: function (p, L) {      // 갑천 둔치의 한낮 (1화). 층 hole: 하늘에 뚫린 구멍
+    var g = p.g, i, r = rnd(17); p.fill([[0, '#1d5aa8'], [0.26, '#3c86cc'], [0.44, '#86bce0'], [0.55, '#d6e8dc'], [0.6, '#f4e8c8'], [0.64, '#6a9ab0'], [1, '#12303a']]);
+    p.soft(function (g) { glow(g, 170, 120, 320, '#fffbe0', 0.8); [[p.x0 - 40, -90, 330], [90, p.x1 + 40, 270], [-150, 220, 430]].forEach(function (q, n) { bank(g, n + 21, q[0], q[1], q[2], 74, 18, ['#8fb8d8', '#eaf4fa', '#ffffff'], [0.3, -0.3], 0.62); });
+      if (L.hole) { glow(g, -20, 150, 330, '#a8ecff', 0.6, 130); for (var k = 0; k < 3; k++) for (var j = 0; j < 20; j++) { var an = j / 20 * PI2 + k * 0.5, s = 40 + k * 16 + h1(j + k * 9) * 26; g.globalAlpha = 0.85 - k * 0.2; g.drawImage(tint('puff', j % 3, ['#ffffff', '#cfe4f2', '#9cc0dc'][k]), -20 + Math.cos(an) * (120 + k * 56) - s, 150 + Math.sin(an) * (34 + k * 17) - s * 0.6, s * 2, s * 1.2); } g.globalAlpha = 1; } }, 0.42);
+    if (L.hole) { g.save(); g.translate(-20, 150); g.scale(1, 0.27); g.fillStyle = rad(g, 0, 0, 124, ['#0c1440', '#1c3a80', [0.8, '#5fb0e0'], [1, 'rgba(210,245,255,0)']]); g.beginPath(); g.arc(0, 0, 124, 0, PI2); g.fill(); g.restore(); for (i = 0; i < 9; i++) el(g, -90 + r() * 140, 142 + r() * 18, 1.3, 1.3, '#ffffff'); }
+    ridge(g, p, 6, 590, 64, 0.0055, '#6fa89c', '#d4e6c0', { fog: 640 }); ridge(g, p, 15, 620, 42, 0.009, '#4f8c70', '#a8cc90', { fog: 660, tree: 3 }); city(g, 31, p.x0, p.x1, 648, 10, 60, '#90aabc', '#e8f6ff', { den: 0.34 }); hanbit(g, -204, 654, 262, { c: ['#6f8aa6', '#d8e2ea', '#ffffff'], win: '#5aa0c8', beacon: '#ff6a5a' }); expo(g, 160, 652, 330, { dark: '#6f8aa0', leg: 18, lit: '#ffffff' });
+    water(p, 664, ['#dcf0ee', '#7cc0dc', '#2f7ca4', '#123c50'], ['#ffffff', '#4f9cc0', '#fff4cc'], 5, 0.6); g.fillStyle = lin(g, 0, 790, 0, 980, ['#4f8c54', '#28584a', '#10282e']); g.beginPath(); g.moveTo(p.x0, 780); g.quadraticCurveTo(-180, 848, 0, 852); g.quadraticCurveTo(190, 848, p.x1, 772); g.lineTo(p.x1, p.y1); g.lineTo(p.x0, p.y1); g.closePath(); g.fill(); reeds(p, 806, '#2f6a48', '#e8cc94', 9, 130);
+    [[70, 330, 11], [104, 318, 9], [36, 344, 8]].forEach(function (q) { bird(g, q[0], q[1], q[2], '#ffffff'); }); p.end(0.32, '#0a2430'); p.mist(600, 130, '#ffffff', 0.32, 44);
+  },
+  burn: function (p, L) {      // 산들이 도망친 길 (27화): 타들어 가는 산길과 길잡이 돌. 층 green: 재 밑에서 풀이 올라온 뒤
+    var g = p.g, i, r = rnd(18), k = !!L.green; p.fill(k ? [[0, '#2f3c80'], [0.22, '#6a68ac'], [0.42, '#d89c9c'], [0.54, '#ffe0a8'], [0.62, '#8ca070'], [1, '#121e20']] : [[0, '#160a1c'], [0.2, '#4a1628'], [0.4, '#b03a2c'], [0.53, '#ff9440'], [0.6, '#ffd070'], [0.66, '#5a2a2c'], [1, '#12080e']]);
+    p.soft(function (g) { glow(g, -60, 600, 540, k ? '#ffeab8' : '#ff9a40', 0.8, 220); [[p.x0 - 40, 90, 190], [0, p.x1 + 40, 300]].forEach(function (q, n) { bank(g, n + 31, q[0], q[1], q[2], 120, 28, k ? ['#5a5490', '#c08ca0', '#ffe0b8'] : ['#1a0c18', '#5a2024', '#c84c30'], [0, 0.6], 0.75); }); }, 0.42);
+    [[540, 110, 0.0052], [610, 90, 0.0064], [680, 70, 0.0078]].forEach(function (q, n) { ridge(g, p, 71 + n, q[0], q[1], q[2], k ? ['#8a82a8', '#6f8c80', '#4f7a58'][n] : ['#7a2c2c', '#54202a', '#341624'][n], k ? ['#f0c8a8', '#b8bc90', '#7ca068'][n] : ['#ff8a48', '#b8482c', '#6a2828'][n], { fog: q[0] + 120, tree: k ? n * 4 : 0, rim: k ? 0 : A('#ffb060', 0.6 - n * 0.1) });
+      if (!k) for (i = 0; i < 15; i++) { var x = lerp(p.x0, p.x1, (i + r()) / 15); flame(g, x, ridgeAt(71 + n, q[0], q[1], q[2], x) + 6, -0.15 + r() * 0.3, 20 + n * 14 + r() * 26, 8 + n * 4, r()); } });
+    if (k) runner(g, -250, 690, 0.42, { c: '#5c9460', n: 3, dir: -1, run: 0, trees: 40, hi: '#ffe0a0', house: 1 });
+    g.fillStyle = lin(g, 0, 730, 0, 1000, k ? ['#6a9458', '#33583c', '#101c1c'] : ['#4a1e22', '#26101a', '#0e060c']); g.beginPath(); g.moveTo(p.x0, 730); g.quadraticCurveTo(-120, 716, 40, 734); g.quadraticCurveTo(220, 748, p.x1, 724); g.lineTo(p.x1, p.y1); g.lineTo(p.x0, p.y1); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-90, p.y1); g.bezierCurveTo(-150, 920, 170, 860, 70, 790); g.bezierCurveTo(30, 760, -40, 756, -8, 732); g.lineTo(8, 732); g.bezierCurveTo(-8, 756, 90, 756, 124, 790); g.bezierCurveTo(230, 870, -10, 930, 130, p.y1); g.closePath(); g.fillStyle = lin(g, 0, 732, 0, 1000, k ? ['#ffe8b8', '#b89870', '#2c2820'] : ['#ffb060', '#8a4030', '#1c0c12']); g.fill();
+    [[-196, 802, 1], [206, 778, 0.74], [-112, 752, 0.5]].forEach(function (q, n) { g.save(); g.translate(q[0], q[1]); g.scale(q[2], q[2]); part(g, function (g) { blob(g, [-24, 4, -26, -48, -14, -76, 12, -80, 26, -46, 24, 4]); }, k ? '#a09c90' : '#6a4c4c', { sd: 10, hl: 3, ln: 3 }); line(g, [-9, -48, 9, -52], k ? '#5a5850' : '#2c1820', 3.4); line(g, [-9, -34, 11, -36], k ? '#5a5850' : '#2c1820', 3.4); g.restore(); });
+    if (k) for (i = 0; i < 90; i++) { var gx = lerp(p.x0, p.x1, r()), gy = 760 + r() * 150; line(g, [gx, gy, gx + (r() - 0.5) * 8, gy - 8 - r() * 12], ['#9cc870', '#7cb060', '#d0e090'][i % 3], 2); } else { [[-290, 830, 60], [270, 850, 70], [330, 770, 44], [-330, 760, 40], [150, 742, 24]].forEach(function (q) { glow(g, q[0], q[1], q[2] * 2.2, '#ff8030', 0.6); [-0.3, 0, 0.3].forEach(function (a) { flame(g, q[0] + a * q[2], q[1], a, q[2] * (1.2 + r() * 0.5), q[2] * 0.4, r()); }); }); }
+    p.end(k ? 0.4 : 0.5, k ? '#101a1c' : '#0c0408'); if (!k) p.live('s6-rise', p.x0, 200, p.W, 640, function (g) { g.globalCompositeOperation = 'lighter'; for (var i = 0; i < 60; i++) { var x = lerp(p.x0, p.x1, r()), y = 220 + r() * 600; el(g, x, y, 1 + r() * 2, 1.4 + r() * 3, i % 2 ? '#ffb050' : '#ff7038'); } }); else p.mist(640, 120, '#fff0d0', 0.35, 44);
+  },
+  icesea: function (p, L) {      // 선 채로 얼어붙은 바다 (28화): 산보다 높은 파도와 그 속의 고래. 층 melt: 파도가 갈라져 지나간 뒤
+    var g = p.g, i, r = rnd(19), k = !!L.melt; p.fill(k ? [[0, '#28579c'], [0.24, '#5c9ccc'], [0.44, '#bfe0e4'], [0.54, '#fff2d0'], [0.6, '#7cb4c4'], [1, '#0a2236']] : [[0, '#122450'], [0.24, '#31608f'], [0.44, '#86b8cc'], [0.55, '#dcf0ec'], [0.62, '#6fa0b8'], [1, '#0a1a30']]);
+    p.soft(function (g) { glow(g, 130, 560, 420, k ? '#fff4cc' : '#e8fbff', 0.6, 240); bank(g, 21, p.x0 - 40, p.x1 + 40, 210, 110, 30, k ? ['#7cacd0', '#e0f0f4', '#ffffff'] : ['#24406c', '#5c88a8', '#b8d8e0'], [0.2, 0.5], 0.6); }, 0.42);
+    ridge(g, p, 81, 620, 80, 0.006, '#6f9cb8', '#e0f0f0', { fog: 680, rim: 'rgba(255,255,255,.7)' });
+    if (!k) { p.cut(function (g) {      // 왼쪽에서 솟아 오른쪽으로 말린 파도
+        var W = [p.x0 - 40, 780, p.x0 - 40, 330, -250, 210, -130, 150, 20, 168, 92, 250, 60, 318, 18, 262, -46, 268, -84, 350, -70, 480, 0, 610, 110, 700, 170, 780]; blob(g, W, lin(g, -200, 150, 40, 780, ['#f4ffff', '#a8dcec', '#4f9cc4', '#23587f'])); sm_(g, W); g.save(); g.clip();
+        for (i = 0; i < 34; i++) { var x = lerp(p.x0, 130, r()), y = 190 + r() * 560; curve(g, [x, y, x + 30 + r() * 40, y - 60 - r() * 60, x + 60 + r() * 50, y - 80 - r() * 90], ['rgba(255,255,255,.5)', 'rgba(20,70,120,.3)', 'rgba(190,240,255,.5)'][i % 3], 1.6 + r() * 4); }
+        g.save(); g.translate(-214, 500); g.rotate(-0.24); g.globalAlpha = 0.62; blob(g, [-96, 6, -70, -34, 0, -46, 62, -28, 90, 4, 60, 34, -10, 42, -70, 34], '#1c4468'); blob(g, [84, 2, 122, -34, 134, -18, 116, 4, 134, 30, 118, 38], '#1c4468'); g.globalAlpha = 0.8; el(g, -66, -10, 4.4, 4.4, '#e8fbff'); el(g, -84, 12, 9, 13, '#0c2438'); g.restore();
+        g.restore(); [[-200, 178], [-120, 150], [-40, 152], [30, 176], [84, 226], [80, 300], [48, 316]].forEach(function (q) { for (i = 0; i < 7; i++) el(g, q[0] + (r() - 0.5) * 60, q[1] + (r() - 0.5) * 30, 5 + r() * 12, 5 + r() * 11, i % 2 ? '#ffffff' : '#d4f2fa'); }); for (i = 0; i < 9; i++) { var ix = -90 + i * 19, iy = 262 + Math.abs(i - 5) * 5; pfill(g, [ix - 5, iy, ix + 5, iy, ix, iy + 24 + r() * 34], '#e4faff'); }
+      }, { box: [p.x0 - 60, 100, 260 - p.x0, 720] });
+      g.fillStyle = lin(g, 0, 700, 0, 980, ['#d8f0f4', '#6fa4c0', '#0a1c30']); g.beginPath(); g.moveTo(p.x0, 742); g.quadraticCurveTo(0, 706, p.x1, 736); g.lineTo(p.x1, p.y1); g.lineTo(p.x0, p.y1); g.closePath(); g.fill(); for (i = 0; i < 26; i++) { var cx = lerp(p.x0, p.x1, r()), cy = 748 + r() * 180; line(g, [cx, cy, cx + 20 + r() * 40, cy + (r() - 0.5) * 16, cx + 50 + r() * 60, cy + (r() - 0.5) * 26], i % 2 ? 'rgba(255,255,255,.55)' : 'rgba(30,80,120,.35)', 1.6); }
+      [[232, 742, 62], [292, 756, 92], [344, 744, 70]].forEach(function (q, n) { pfill(g, [q[0] - 22, q[1], q[0] - 8, q[1] - q[2], q[0] + 6, q[1] - q[2] * 0.7, q[0] + 24, q[1]], n % 2 ? '#c4ecf6' : '#9cd0e4'); pfill(g, [q[0] - 8, q[1] - q[2], q[0] + 6, q[1] - q[2] * 0.7, q[0] + 2, q[1], q[0] - 6, q[1]], '#f0fdff'); }); }
+    else { water(p, 676, ['#e4f4ec', '#7cc4d4', '#2f7c9c', '#0a2236'], ['#ffffff', '#4f9cb4', '#fff2cc'], 19, 0.65); [-1, 1].forEach(function (s) {      // 줄 맞춰 마을 양옆으로 지나가는 물벽 둘
+      p.cut(function (g) { g.save(); g.scale(s, 1); [[150, 560, 0], [112, 640, 1]].forEach(function (q) { var x0 = q[0], y0 = q[1], W = [x0, 700 + q[2] * 60, x0 + 14, y0 + 60, x0 + 30, y0 + 6, x0 - 18, y0 - 14, x0 + 10, y0 - 44, x0 + 74, y0 - 52, x0 + 170, y0 - 20, x0 + 330, y0 + 4, 900, y0 + 10, 900, 790]; blob(g, W, lin(g, 0, y0 - 50, 0, 780, ['#f0fdff', '#8fd0e4', '#3f90b4', '#1f5c80'])); sm_(g, W); g.save(); g.clip();
+        for (var n = 0; n < 26; n++) { var x = x0 + r() * 300, y = y0 - 20 + r() * 150; curve(g, [x, y + 40, x + 14, y, x + 50, y - 26], ['rgba(255,255,255,.5)', 'rgba(20,90,130,.28)'][n % 2], 1.6 + r() * 3); } g.restore(); for (n = 0; n < 26; n++) el(g, x0 - 16 + r() * 110, y0 - 34 - Math.sin(n / 26 * PI) * 16 + r() * 16, 4 + r() * 9, 4 + r() * 8, n % 3 ? '#ffffff' : '#d4f2fa'); for (n = 0; n < 18; n++) el(g, x0 - 8 + r() * 70, 704 + q[2] * 60 + r() * 12, 8 + r() * 12, 3 + r() * 4, '#f4feff'); }); g.restore(); }, { box: s < 0 ? [p.x0 - 60, 460, 70 - p.x0, 370] : [-10, 460, p.x1 + 70, 370] }); }); boat(g, 8, 762, 0.9, 0.02, '#8a5a3c'); }
+    p.end(0.42, '#06182c'); if (!k) snow(p, 60, 19); p.mist(620, 130, '#ffffff', 0.4, 42);
+  },
+  sunland: function (p, L) {      // 해를 삼킨 용의 나라 (29화). 층 night: 해가 빠지고 처음 온 밤
+    var g = p.g, i, r = rnd(20), k = !!L.night; p.fill(k ? [[0, '#0a1034'], [0.24, '#222a68'], [0.44, '#5a5494'], [0.55, '#b88ca4'], [0.62, '#3c3460'], [1, '#0a0a1c']] : [[0, '#c85a34'], [0.2, '#f08c40'], [0.42, '#ffc868'], [0.54, '#fff0b0'], [0.62, '#d89850'], [1, '#2a1418']]);
+    if (k) p.stars(170, 8, 520, 2.1); p.soft(function (g) { glow(g, 30, 560, 520, k ? '#8c84d0' : '#fff0a0', k ? 0.35 : 0.85, 260); bank(g, 21, p.x0 - 40, 0, 230, 90, 20, k ? ['#1c2050', '#3c3c78', '#7c74a8'] : ['#d87840', '#ffb868', '#fff0c0'], [0.4, 0.4], 0.55); bank(g, 22, 60, p.x1 + 40, 330, 80, 18, k ? ['#1c2050', '#3c3c78', '#7c74a8'] : ['#d87840', '#ffb868', '#fff0c0'], [-0.4, 0.4], 0.55); }, 0.42);
+    ridge(g, p, 91, 610, 70, 0.006, k ? '#403c74' : '#d08848', k ? '#7c70a0' : '#ffe0a0', { fog: 680 });
+    p.cut(function (g) {      // 산만 한 용: 뱃속의 해
+      var c = k ? '#3a3058' : '#a8402c', d = k ? '#241c40' : '#6a2420'; curve(g, [230, 676, 330, 640, 372, 540, 330, 470], c, 34); pfill(g, [330, 486, 296, 440, 344, 452, 372, 430, 362, 484], c);
+      blob(g, [-150, 700, -170, 590, -96, 470, 30, 420, 160, 450, 250, 560, 252, 700], lin(g, 0, 420, 0, 700, [k ? '#4a3e70' : '#c85434', c, d])); for (i = 0; i < 9; i++) { var t = i / 8, x = -120 + t * 340, y = 520 - Math.sin(0.35 + t * 2.4) * 100; pfill(g, [x - 16, y + 12, x + 4, y - 34, x + 20, y + 10], d); }
+      blob(g, [-128, 560, -190, 500, -236, 470, -300, 486, -330, 530, -300, 556, -236, 560, -190, 600, -130, 640], c); pfill(g, [-236, 474, -214, 424, -204, 482], d); pfill(g, [-262, 474, -256, 430, -236, 474], d); if (k) curve(g, [-282, 506, -272, 512, -262, 506], '#e8d8f0', 3.4); else { el(g, -272, 506, 8, 9, '#ffe070'); el(g, -274, 507, 3.4, 7, '#2a0c10'); } el(g, -318, 524, 3.4, 2.6, d); curve(g, [-326, 542, -290, 548, -256, 540], d, 3.6);
+      [[-90, 700], [170, 704]].forEach(function (q) { blob(g, [q[0] - 34, q[1] + 6, q[0] - 24, q[1] - 40, q[0] + 24, q[1] - 40, q[0] + 38, q[1] + 6], d); }); if (!k) { g.fillStyle = rad(g, 50, 580, 122, ['#ffffff', '#fff2a0', [0.62, '#ffb040'], [1, 'rgba(255,120,40,0)']]); el(g, 50, 580, 122, 112); g.fill(); [-60, -20, 20, 60].forEach(function (u) { curve(g, [50 + u, 486, 50 + u * 1.35, 580, 50 + u, 672], 'rgba(150,50,30,.42)', 5); }); }
+    }, { box: [-370, 380, 800, 350] }); if (!k) p.glow(50, 580, 260, '#ffd060', 0.75);
+    ridge(g, p, 93, 720, 40, 0.005, k ? '#3a3560' : '#c07a40', k ? '#1c1a38' : '#5a2c24', { fog: 900 }); g.fillStyle = lin(g, 0, 780, 0, 1000, k ? ['#262448', '#0a0a1c'] : ['#7a3c28', '#2a1418']); g.fillRect(p.x0, 800, p.W, p.y1 - 800);
+    [[-240, 760, 0.9], [-200, 772, 0.7], [262, 766, 0.8]].forEach(function (q) { part(g, function (g) { g.beginPath(); g.rect(q[0] - 24 * q[2], q[1] - 40 * q[2], 48 * q[2], 42 * q[2]); }, k ? '#4a4470' : '#e0a868', { sd: 6, ln: 2 }); pfill(g, [q[0] - 32 * q[2], q[1] - 38 * q[2], q[0], q[1] - 70 * q[2], q[0] + 32 * q[2], q[1] - 38 * q[2]], k ? '#2c2850' : '#a04c34'); if (!k) { g.fillStyle = '#5a2c24'; g.fillRect(q[0] - 7 * q[2], q[1] - 24 * q[2], 14 * q[2], 24 * q[2]); } });
+    p.end(0.42, k ? '#060614' : '#240c10'); p.mist(640, 120, k ? '#a8a0d8' : '#fff0c0', 0.34, 44); if (k) p.twinkle(10, 8, 460);
+  },
+  flood: function (p, L) {      // 천 년째 강이 솟는 마을 (30화). 층 lit: 창이 하나씩 켜진 뒤
+    var g = p.g, i, r = rnd(21), k = !!L.lit; p.fill([[0, '#141048'], [0.24, '#30307c'], [0.44, '#6a5cac'], [0.55, k ? '#ffb898' : '#b890b8'], [0.61, k ? '#ffdca8' : '#8c88b0'], [1, '#081026']]); p.soft(function (g) { glow(g, 0, 640, 520, k ? '#ffc890' : '#b8b0e0', 0.6, 190); glow(g, 0, 60, 380, '#9fe0ff', 0.5, 200); [[p.x0 - 40, -90, 200], [90, p.x1 + 40, 260]].forEach(function (q, n) { bank(g, n + 41, q[0], q[1], q[2], 110, 24, ['#241c5c', '#5c4c94', '#b8a0cc'], [0, 0.6], 0.7); }); }, 0.42);
+    ridge(g, p, 6, 610, 70, 0.0055, '#4a4088', '#a890b8', { fog: 680 }); var top = Math.min(p.y0 - 40, -215), a = [[0, 740, 230], [4, 650, 150], [-6, 530, 104], [8, 390, 112], [0, 240, 160], [0, 90, 260], [0, top, 460]];
+    p.cut(function (g) { waterBody(g, a, lin(g, 0, 740, 0, top, ['#2f7cb0', '#2a84b8', '#6fc4e4', '#d8f8ff'])); waterBody(g, a); g.clip(); flow(g, a, 3, 60, ['#0c4a80', '#1f86b4'], 7, 0.45, 0.3); flow(g, a, 4, 110, ['#8fe8f8', '#d8ffff', '#5fcbe4', '#ffffff'], 3, 0.7, 0.24); }, { a: 0.92 }); for (i = 0; i < 60; i++) { g.globalAlpha = 0.35 + r() * 0.5; el(g, (r() - 0.5) * 330, 700 + r() * 60, 3 + r() * 12, 2 + r() * 6, '#e8fbff'); } g.globalAlpha = 1;
+    // 등 뒤의 마을: 빨래까지 보송하다
+    [[-1, 0], [1, 1]].forEach(function (q) { var s = q[0]; g.fillStyle = lin(g, 0, 690, 0, 840, ['#4a5c70', '#1c2440']); g.beginPath(); g.moveTo(s * 900, 690); g.lineTo(s * 220, 706); g.quadraticCurveTo(s * 130, 730, s * 120, 776); g.lineTo(s * 900, 800); g.closePath(); g.fill();
+      [[196, 726, 0.72], [262, 716, 0.95], [338, 722, 1.1], [430, 716, 1]].forEach(function (b, n) { var x = s * b[0], y = b[1], z = b[2]; part(g, function (g) { g.beginPath(); g.rect(x - 28 * z, y - 46 * z, 56 * z, 48 * z); }, n % 2 ? '#8c84a4' : '#a0909c', { sd: 8, hl: 2, ln: 2 }); pfill(g, [x - 38 * z, y - 43 * z, x - 16 * z, y - 74 * z, x + 16 * z, y - 74 * z, x + 38 * z, y - 43 * z], n % 2 ? '#3f4a78' : '#6a4460'); g.fillStyle = k ? '#ffe090' : '#2c2c50'; g.fillRect(x - 17 * z, y - 31 * z, 13 * z, 14 * z); g.fillRect(x + 5 * z, y - 31 * z, 13 * z, 14 * z); if (k) glow(g, x, y - 24 * z, 54 * z, '#ffc870', 0.6); });
+      line(g, [s * 214, 672, s * 250, 680, s * 292, 668], '#d8d0e4', 1.6); ['#f4f0fa', '#e8a0a8', '#a0c8e8', '#f4e0a0'].forEach(function (c, n) { g.fillStyle = c; var x = s * (222 + n * 17); g.fillRect(x - 5, 675, 11, 17); }); });
+    water(p, 764, ['#6fa8c8', '#2f6a9c', '#143a68', '#081026'], ['#d8f4ff', '#1c4c80', k ? '#ffd8a0' : '#a8c0e0'], 21, 0.6); if (k) for (i = 0; i < 26; i++) { var s = i % 2 ? 1 : -1; g.globalAlpha = 0.5; el(g, s * (190 + r() * 180), 770 + r() * 100, 12 + r() * 18, 1.8, '#ffd890'); } g.globalAlpha = 1; p.end(0.46, '#050a1e'); p.mist(690, 110, '#d8e8ff', 0.4, 40);
   },
   home: function (p) {      // 여는 장면: 한낮의 전민동 (열두 시 십 분, 점심때). 하늘에는 막 간 금이 하나
     var g = p.g, i, r = rnd(14); p.fill([[0, '#1d5aa8'], [0.26, '#3c86cc'], [0.44, '#7db6dc'], [0.55, '#cfe2dc'], [0.6, '#f4e6c4'], [0.63, '#7c9c84'], [1, '#16302c']]); p.soft(function (g) { glow(g, 150, 120, 300, '#fffbe0', 0.75); [[p.x0 - 40, -70, 330, 66], [60, p.x1 + 40, 400, 74], [-260, 40, 470, 40]].forEach(function (q, n) { bank(g, n + 21, q[0], q[1], q[2], q[3], 18, ['#6f9cc8', '#cfe2f0', '#ffffff'], [0.3, -0.4], 0.5); }); }, 0.42); el(g, 150, 116, 30, 30, '#fffdf0');
