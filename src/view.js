@@ -2132,7 +2132,7 @@ V.drawUnit = function (g, v) {
       if (big) bigMark(g, px - 1, py + 4, u.grade, DS.GRADES[u.grade].col, t + v.bob);
       else gradeMark(g, px + 1, py + MARK_Y, u.grade, DS.GRADES[u.grade].col, t + v.bob);
     }
-    if (boss) bossMark(g, px + 4, top - 9 - (n ? 6 : 0), t, this.hot);      // 상태 표시(7픽셀) 위로 비켜 앉는다
+    if (boss && u.pro !== 'king') bossMark(g, px + 4, top - 9 - (n ? 6 : 0), t, this.hot);      // 상태 표시(7픽셀) 위로 비켜 앉는다
     if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, px - (big ? 4 : 0), py - (big ? 8 : 0), big ? 24 : 16, big ? 24 : 16, t);      // 2.14.0: 예고 없이 나가는 기술이 준비됐다
     if (u.st && u.st.mark) markBrk(g, px, py - (big ? 8 : 0), big ? 24 : 16, t + v.bob, this.calmN);      // 2.2.6 표식: 붉은 꺾쇠 넷
     if (u.side === 'ally' && !big) { if (!v.mdT || t - v.mdT > 1) { v.md = moodOf(u); v.mdT = t; if (cmd) { var wg = DS.unitDress ? DS.unitDress(u) : null, wgG = wg && wg.w && DS.gear ? DS.gear(wg.w) : null; v.leg = !!(wgG && wgG.grade >= 5); } } if (v.md) moodMark(g, x0 - 6, top - 1, v.md, t + v.bob); }      // r11: 비탄·노년 표식      // 버프·상태 점이 셋째부터 표식 자리에 닿는다 — 그때는 표식을 한 줄 올린다
@@ -2159,7 +2159,7 @@ V.drawBig = function (g, v) {
   // 발밑: 몸이 덮는 칸 전체에 부드러운 그림자
   var shT = softShadow(); g.globalAlpha = v.alpha * (fly ? 0.5 : 0.85);
   var shH = Math.max(9, fhP * 0.72); g.drawImage(shT, ax - 4, ay + fhP - shH + 1, fwP + 8, shH);
-  if (boss && dq < 0) {      // 보스 테: 몸 둘레를 도는 점선 (붉은 땅에서는 금빛) · 격노하면 붉은 바닥이 숨 쉰다
+  if (boss && dq < 0 && u.pro !== 'king') {      // 보스 테: 몸 둘레를 도는 점선 (붉은 땅에서는 금빛) · 격노하면 붉은 바닥이 숨 쉰다
     var bc = this.hot ? '#ffd75e' : '#ff4d6d', per = 2 * (fwP + fhP) + 8, N = Math.round(per / 3), off = (t * 9) % 3;
     if (u.enraged || u.stdE) { g.globalAlpha = v.alpha * (0.14 + 0.1 * Math.sin(t * 7)); g.fillStyle = '#ff2a3a'; g.fillRect(ax + 1, ay + 1, fwP - 2, fhP - 2); }
     g.fillStyle = u.enraged || u.stdE ? '#ff2a3a' : bc;
@@ -2223,7 +2223,7 @@ V.drawBig = function (g, v) {
       }
       if (u.buffs.shd && u.buffs.shd.p > 0) { g.fillStyle = '#d6ecff'; g.fillRect(x0, by - 1, Math.max(1, Math.min(bw, Math.ceil(bw * u.buffs.shd.p / u.mhp))), 1); }
     }
-    if (boss) bossMark(g, cx - 4.5, by - 9 - (n ? 6 : 0), t, this.hot);
+    if (boss && u.pro !== 'king') bossMark(g, cx - 4.5, by - 9 - (n ? 6 : 0), t, this.hot);
     if (u.side === 'enemy' && u.aggro && this.fbTell) this.fbTell(g, u, v, ax, ay, fwP, fhP, t);
     if (u.st && u.st.mark) bracket(g, ax - 1, ay - 1, fwP + 2, fhP + 2, '#ff6a5a', 4);
   }

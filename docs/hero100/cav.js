@@ -71,7 +71,7 @@ module.exports = [
       aw: { name: '저스티스 태클', eff: [{ t: 'dmg', m: 3.1 }, { t: 'taunt', dur: 6 }, { t: 'knock', n: 1 }, { t: 'buff', s: 'shd', m: 1.2, stat: 'atk', dur: 12, to: 'self' }],
         desc: '자전거째 몸을 던져 직선 5칸에 310%, 한 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 120%만큼 보호막 (12초).' } },
     con: { k: 'hpLow', up: '아직 일어날 수 있다', down: '아직 자전거가 멀쩡하다', d: '내 체력이 절반보다 낮으면 세고, 90% 이상이면 약하다' },
-    second: { name: '세 번째 자전거', when: 'risk', aim: 'self', act: 'tauntGuard' },
+    second: { name: '세 번째 자전거', when: 'hurt', aim: 'self', act: 'tauntGuard' },
     stat: [118, 82, 112, 100, 92],
     q: '이길 수 없다는 건 압니다. 그래도 제가 먼저 서 있겠습니다.',
     lw: '다음 사람이... 올 때까지만...',
