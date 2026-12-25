@@ -1072,7 +1072,7 @@ V.frame = function (dt, evs) {
   if (f) { tx = f.x * 16 + 8 - vw / 2 + (dzf ? 0 : this.pan.x); ty = f.y * 16 + 8 - (it + (vh - it - ib) / 2) + (dzf ? 0 : this.pan.y); }
   var mw = this.mw * 16, mh = this.mh * 16;
   tx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));
-  var xt = 0; for (i = 0; i < bl.length; i++) if (fpBig(bl[i].u) && bl[i].u.y < 6) xt = Math.max(xt, 56 / k + (bl[i].u.y < 2 ? 16 : 0));      // 2.3.0: 큰 보스가 지도 위쪽에 있으면 보스 막대 밑으로 머리까지 보이게 위로 조금 더 올라갈 수 있다 (6.0: 맨 윗줄의 용은 한 칸 더. 훈수 카드에 머리가 가리지 않게)
+  var xt = 0; for (i = 0; i < bl.length; i++) if (fpBig(bl[i].u) && bl[i].u.y < 6) { var b6 = DS.mon6 && DS.mon6.BIG6[bl[i].u.type]; xt = Math.max(xt, 56 / k, b6 ? Math.min(64, 70 / k + (b6.up || 0) - bl[i].u.y * 16) : 0); }      // 2.3.0: 큰 보스가 지도 위쪽에 있으면 보스 막대 밑으로 머리까지 보이게 위로 조금 더 올라갈 수 있다 (6.0: 새 큰 그림은 솟은 머리만큼 더. 훈수 카드에 머리가 가리지 않게)
   ty = (mh + it + ib) <= vh ? -it - (vh - it - ib - mh) / 2 : Math.max(-it - xt, Math.min(mh - vh + ib, ty));
   if (this.snap) { this.cam.x = tx; this.cam.y = ty; this.snap = false; }
   else { var a = Math.min(1, dt * 8); this.cam.x += (tx - this.cam.x) * a; this.cam.y += (ty - this.cam.y) * a; }
