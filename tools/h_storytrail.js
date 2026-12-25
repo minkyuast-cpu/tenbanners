@@ -38,4 +38,20 @@ const split={cleared:{4:1,29:1}};
 A.equal(D.storySoFar(split),'');A.equal(D.storyTrail(split,4).before,'');
 A.equal(D.storyTrail(split,4).found,D.EP[4].ans);
 A.equal(D.storyTrail(split,32).found,'');
+// 「여기까지의 이야기」: 화마다 글이 있고, 갈림길과 옛 저장에서도 한 번만, 뒤집히는 일을 먼저 말하지 않는다
+{
+  const t=D.newSave('주몽','arc');t.founder='다온';const all=new Set();
+  A.ok(!D.taleDue(t,1));A.ok(!D.taleDue(t,2),'앞 화를 안 깼다');
+  for(let id=2;id<=32;id++){
+    t.cleared[id-1]=1;A.ok(D.taleDue(t,id),'옛 저장 '+id);A.ok(!D.taleDue(t,id-1),'이미 깬 화 '+id);
+    for(const c of ['','a','b']){
+      t.chs=c?{k:D.cycKey(t),3:c,13:c,24:c}:undefined;const snap=JSON.stringify(t),line=D.taleText(t,id);A.equal(JSON.stringify(t),snap,'읽기만 한다');
+      A.doesNotMatch(line,/undefined|\{|김철수|위력|대장|—|–/);A.ok(line.length>=120&&line.length<=290,id+' '+line.length+' '+line);
+      if(id<=7)A.doesNotMatch(line,/혼자 서 있다/);if(id<=12)A.doesNotMatch(line,/금실/);if(id<=20)A.doesNotMatch(line,/얼굴이 같은/);if(id<=28)A.doesNotMatch(line,/기다린 사람이 맹주/);
+      all.add(line);
+    }
+  }
+  A.equal(all.size,31+29*2,'화마다 · 갈림마다 다르다 '+all.size);
+  D.taleSeen(t);A.ok(!D.taleDue(t,32));A.equal(t.seen.tale,D.TALE.rev);D.TALE.rev++;A.ok(D.taleDue(t,32),'이야기를 또 고치면 다시 한 번');D.TALE.rev--;
+}
 console.log('PASS 물음 32, 답 32, 갈림 여섯, 건너뛴 화');

@@ -14,6 +14,15 @@ module.exports=async (p,shot,L)=>{
     DS.mercTidy(s);DS.pSync(s);DS.charList(s).forEach(ch=>ch.hx=120);DS.rebuildParty();DS.G.quiet=true;
     s.chs={k:DS.cycKey(s),3:'a'};
   });
+  // 앞 화를 옛 이야기로 깬 저장: 입구 창의 같은 칸에서 여기까지의 이야기를 한 번 듣고, 들어가고 나면 평소의 지난 이야기로 돌아온다
+  A(await ev(()=>DS.G.save.seen.tale===DS.TALE.rev),'새로 시작한 판에는 여기까지의 이야기가 필요 없다');
+  await L.closeAll(p);await ev(()=>{delete DS.G.save.seen.tale;DS.openGate(DS.scn(4),null);});await wait(490);
+  const tale=await ev(()=>{const e=document.querySelector('.gate .trail-before'),w=e.closest('.sb');return [e.innerText.replace(/\s+/g,' '),DS.taleText(DS.G.save,4),w.scrollWidth<=w.clientWidth+1,document.querySelectorAll('.gate .trail-before').length];});
+  A(tale[0].startsWith('여기까지의 이야기')&&tale[0].includes(tale[1])&&tale[2]&&tale[3]===1,'옛 저장의 입구: '+tale[0]);await draw('tale');
+  await tap('.gate-window [data-close]');await ev(()=>DS.openGate(DS.scn(4),null));await wait(300);
+  A(await ev(()=>/여기까지의 이야기/.test(document.querySelector('.gate').innerText)),'닫기만 하면 다시 볼 수 있다');
+  await ev(()=>{DS.ui.closeAll();DS.taleSeen(DS.G.save);DS.openGate(DS.scn(4),null);});await wait(300);
+  A(await ev(()=>/지난 이야기/.test(document.querySelector('.gate').innerText)),'한 번 들은 뒤에는 지난 이야기');
   await L.closeAll(p);await ev(()=>DS.openMenu('map'));await wait(450);
   const saved=await keep();
   await tap('.menu:not(.ghost) [data-storybook]');

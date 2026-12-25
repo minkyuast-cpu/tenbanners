@@ -1555,7 +1555,8 @@ DS.openGate = function (s, lock) {
     pl = DS.partyL(sv); low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2; rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' }; hp = partyHp();
     var pb = DS.journeyTime(sv, s);
     var trail = !lock && !s.gen && !s.pit && DS.storyTrail(sv, s.id);
-    var clue = trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '전민동 회관' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
+    var tale = trail && DS.taleDue(sv, s.id);      // 앞 화를 옛 이야기로 깬 사람에게 한 번: 여기까지의 이야기 (storytrail.js DS.TALE)
+    var clue = tale ? '<div class="trail-before tale"><b>여기까지의 이야기</b> ' + esc(DS.taleText(sv, s.id)) + '</div>' : trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '전민동 회관' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
       clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
@@ -1612,6 +1613,7 @@ DS.openGate = function (s, lock) {
     var gb = $('#goScn', o); if (gb) gb.textContent = rtg && rtg.k === 'risk' ? '위험, 그래도 입장' : '입장'; };      // 「위험」 꼬리표가 붙으면 단추도 그렇게 말한다 (하는 일은 같다)
   goTxt();
   $('#goScn', o).addEventListener('click', function () {
+    if (!s.gen && !s.pit && !lock) DS.taleSeen(sv);      // 「여기까지의 이야기」는 읽고 들어가면 다시 안 나온다
     A('ok'); o.close();
     var seenK = s.pit ? 'pit' + s.pit : null, skipIntro = s.pit ? !!sv.seen[seenK] : !!sv.cleared[s.id];      // 갱도 층 도입 글은 층마다 한 번만 (QA)
     if (seenK) sv.seen[seenK] = 1;
@@ -4751,6 +4753,7 @@ var newEra0 = function (raw, hasSave) {
 };
 function eraStart(p, cls, ver) {
   G.save = DS.newFromOld(p, cls, ver);
+  DS.taleSeen(G.save);
   DS.Save.setMeta({ seenVer: DS.VERSION, eraFrom: { n: p.name, ver: ver } });
   U.persist(); DS.startGame();
   var pro = (LORE().prologue && LORE().prologue.length) ? LORE().prologue : ['대전 전민동. 점심상 한가운데로 사람이 하나 떨어졌다.'];
@@ -4882,6 +4885,7 @@ function newForm(hasSave, r, founder, asked) {
     var make = function (id) {
     G.save = DS.newSave('맹주', pick);
     lordId = DS.wiStart ? DS.wiStart(G.save, pick, null, id) : ''; met.push(lordId);      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
+    DS.taleSeen(G.save);      // 새 이야기로 처음부터 시작한 판: 「여기까지의 이야기」가 필요 없다 (storytrail.js)
     if (founder) G.save.founder = founder;      // 서막에서 적은, 문을 닫은 맹주의 이름 (prologue.js · 이름 칸을 거친 판에만 있다 · 아직 읽는 곳은 없다)
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
