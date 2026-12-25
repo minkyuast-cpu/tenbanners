@@ -561,7 +561,11 @@ function bladeMound(g, ox, oy, theme, frame, se, o) {
   if (se === 3) { R(40, 24, 2, 1, '#f4f8fb'); R(17, 25, 4, 1, '#f4f8fb'); R(28, 25, 3, 1, '#f4f8fb'); }
 }
 // 연출 · 창에 쓰는 칼무덤 한 장 (48 × 46, 위 14줄은 솟은 자루 몫)
-DS.bladeMoundCanvas = function (theme, se, frame, o) { var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46; bladeMound(cv.getContext('2d'), 0, 14, theme || 'grass', frame || 0, se == null ? 0 : se, o); return cv; };
+//   고급 차림에서는 마을과 같은 3D 공원을 여덟 배로 곱게 그린다. 바위 틈이 (26, 27) 에 오게 맞춘다 (연출의 칼이 그 자리에서 뽑힌다)
+DS.bladeMoundCanvas = function (theme, se, frame, o) {
+  var sp = DS.w3Sprite && DS.w3Sprite(o && o.sil ? 'shop-parkx' : 'shop-park', DS.w3Leaf(se)), c3;
+  if (sp) { c3 = document.createElement('canvas'); c3.width = 384; c3.height = 368; c3._w3 = 1; var g3 = c3.getContext('2d'); g3.imageSmoothingQuality = 'high'; g3.drawImage(sp, 0, -72, 416, 416); return c3; }
+  var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46; bladeMound(cv.getContext('2d'), 0, 14, theme || 'grass', frame || 0, se == null ? 0 : se, o); return cv; };
 function building(g, kind, ox, oy, theme, frame, hv, se) {
   if (DS.streetArt && (kind === 'forge' || kind === 'item' || kind === 'arena')) return g.drawImage(DS.streetArt(kind, se), ox, oy-14, 48, 46);
   if (kind === 'blades') return bladeMound(g, ox, oy, theme, frame, se);

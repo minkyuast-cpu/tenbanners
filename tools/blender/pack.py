@@ -39,7 +39,7 @@ def world(src):
             yy, xx = np.mgrid[0:H, 0:W]; d = np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy)) / (0.16 * W); fall = np.clip(d, 0, 1); fall = fall * fall * (3 - 2 * fall)
             al2 = np.clip((al - 14) * 1.07, 0, 255) * fall * 0.82
             a[..., 3] = np.where(dark, al2, al); im = Image.fromarray(a.astype(np.uint8), 'RGBA')
-    w = 192 if im.size[0] <= 400 else 384
+    w = 288 if src.startswith('sp_flag') else 192 if im.size[0] <= 400 else 384      # 거리의 깃발은 화면이 곧바로 그려서 조금 크게
     return im.resize((w, w), Image.LANCZOS), 80
 
 def plain(src, w, q=80, h=None, blur=0):

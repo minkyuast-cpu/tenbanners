@@ -5749,6 +5749,7 @@ html body #app#app .pplv .pph, html body #app#app .row.ppl.pgrid { grid-template
 .gacha .gtk:not(.on) .ico { filter: grayscale(1) opacity(.55); }
 .gacha .btn.bytk { background: linear-gradient(180deg, #ffe7a8, #e0b064); }
 .sh .gold .tkpill { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; padding: 2px 8px 2px 4px; border-radius: 99px; border: 1px solid #e0c088; background: rgba(224, 192, 136, .16); color: #ffe2a0; font-weight: 700; vertical-align: middle; }
+html.lux .ov.bldsh .bldimg, html.lux .bcstage img { image-rendering: auto; }      /* 고급 차림: 3D 공원과 곱게 그린 칼 */
 /* 칼무덤 (blades.js): 창 · 한 자루 연출 · 열 자루 연출 · 결과 카드 */
 .ov.bldsh .bldhead { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0 10px; }
 .ov.bldsh .bldimg { width: 96px; height: 92px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 70%, #3a3050 0%, transparent 70%); }

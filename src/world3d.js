@@ -18,9 +18,12 @@ var DECO = { flower: ['flower0', 'flower1'], pebble: ['pebble'], bone: ['bone', 
   cactus: ['cactus'], skull: ['skull'], drybush: ['drybush'], grave: ['grave'], twig: ['twig'], mush: ['mush'], puddle: ['puddle'], crystal: ['crystal'], rune: ['rune'], stump: ['stump'], ashpile: ['ashpile'], embers: ['embers'],
   shard: ['shard'], vent: ['vent'], arrow: ['arrow'], helm: ['helm'], snowmound: ['snowmound'], crater: ['crater'], pot: ['pot'] };
 var DECO_TINT = { pebble: 'rock', tuft: 'l', bush: 'tree', rock0: 'rock', rock1: 'rock', crystal: 'waterL', crater: 'd' };      // 물들일 층의 빛깔 (그 땅의 색 이름)
-var SHOP = { forge: 'shop-forge', weapon: 'shop-forge', armor: 'shop-armor', merc: 'shop-merc', item: 'shop-item', church: 'shop-church', house: 'shop-house', blades: 'blades', hall: 'lm-temple' };      // 5.3.0: 전설의 전당 = 흰 기둥의 사당 그림
+var SHOP = { forge: 'shop-forge', weapon: 'shop-forge', merc: 'shop-merc', item: 'shop-item', arena: 'shop-arena', church: 'shop-church', house: 'shop-house', blades: 'shop-park', hall: 'lm-temple' };      // 5.3.0: 전설의 전당 = 흰 기둥의 사당 그림
 var PROP = { hay: 'tp-hay', cart: 'tp-cart', bed: 'tp-bed', rack: 'tp-rack', crate: 'tp-crate', boat: 'tp-boat', logs: 'tp-logs', cairn: 'tp-cairn', pot: 'tp-pot', banner: 'tp-banner', well: 'tp-well', lamp: 'tp-lamp', statue: 'tp-statue', bunting: 'tp-bunting' };
 var LM = { fort: 1, castle: 1, icecastle: 1, oasis: 1, ruin: 1, temple: 1, volcano: 1, camp: 1, village: 1, cave: 1, tower: 1, statue: 1, pyramid: 1, portal: 1, port: 1, obelisk: 1, lake: 1 };
+
+var LEAF = ['#f7a9bd', '#6fae52', '#ea8c3c', '#e3ebf3'];      // 근린공원 벚나무의 잎: 봄 꽃 · 여름 잎 · 가을 단풍 · 겨울 눈꽃
+DS.w3Leaf = function (se) { return LEAF[(se | 0) & 3]; };
 
 // 명소 그림에서 몸통이 시작하는 높이 (그림 세로의 비율): 이름표를 그 위에 올린다
 var LMTOP = { camp: 0.39, castle: 0.18, cave: 0.59, fort: 0.29, icecastle: 0.23, lake: 0.52, oasis: 0.18, obelisk: 0.30, port: 0.39, portal: 0.29, pyramid: 0.41, ruin: 0.27, statue: 0.30, temple: 0.25, tower: 0.26, village: 0.40, volcano: 0.26 };
@@ -43,10 +46,10 @@ function need(m) {
   var pl = T.winter ? TT.PROPS.snow : TT.PROPS[th];
   if (pl && (T.deco || T.winter)) pl.forEach(function (d) { (DECO[d] || []).forEach(add); });
   (m.pois || []).forEach(function (p) {
-    if (p.t === 'shop' && SHOP[p.kind] && !(DS.streetArt && DS.SHOP_USE[p.kind])) add(SHOP[p.kind]);
+    if (p.t === 'shop' && SHOP[p.kind]) add(SHOP[p.kind]);
     if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) add('lm-' + p.icon);
   });
-  if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) for (k in PROP) add(PROP[k]);
+  if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) { for (k in PROP) add(PROP[k]); add('tp-pond'); }
   return out;
 }
 function missing(names) { return names.filter(function (n) { return !has(n); }); }
@@ -81,7 +84,6 @@ function texRaw(name, P) {      // 제 빛깔 그대로 쓰는 무늬 (용암)
 }
 // 조각: 제 빛깔 층(_b) 위에 물들인 층(_t × 빛깔)을 얹은 한 장
 function sprite(base, col) {
-  if (base.indexOf('street-') === 0) return DS.streetArt(base.slice(7), col);
   var key = base + '|' + (col || ''), c = sprC[key]; if (c !== undefined) return c;
   var b = img('sp-' + base + '-b'); if (!b) return (sprC[key] = null);
   if (sprN > 240) { sprC = {}; sprN = 0; }
@@ -112,7 +114,33 @@ function solid(base, col) {
   if (x1 <= x0) return (occC[key] = null);
   return (occC[key] = { cv: c, sh: any ? sc : null, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] });      // sh = 땅 그림자만 (조각들보다 먼저 깔아, 그림자가 이웃 나무의 머리를 덮지 않게 한다)
 }
-DS.w3Flush = function () { texC = {}; sprC = {}; sprN = 0; occC = {}; fitC = new WeakMap(); };
+// 마을의 다른 그림(거리의 깃발 · 깃대 · 공원 그림)이 같은 조각을 쓴다. 아직 안 읽혔거나 예전 그림이면 null
+DS.w3Sprite = function (base, col) {
+  if (!DS.blOn || !DS.blOn() || typeof document === 'undefined') return null;
+  if (spNames(base).some(function (n) { return !img(n); })) return null;
+  return sprite(base, col);
+};
+// 바람에 나부끼는 천: 렌더한 천 한 장을 잘게 썰어 밀고, 물결을 따라 밝기를 얹은 n 장을 구워 둔다. hang = 위에서 드리운 천, 아니면 왼쪽을 깃대에 묶은 깃발
+//   f = 천이 묶인 자리와 끝자리 (그림 안의 비율), amp = 끝이 움직이는 폭 (그림 너비의 비율)
+var clothC = {};
+DS.w3Cloth = function (base, col, hang, f0, f1, amp, n) {
+  var key = base + '|' + (col || ''), o = clothC[key]; if (o) return o;
+  var sp = DS.w3Sprite(base, col); if (!sp) return null;
+  var w = sp.width, h = sp.height, L = hang ? h : w, st = 2; o = [];
+  for (var k = 0; k < n; k++) {
+    var c = mk(w, h), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
+    for (var q = 0; q < L; q += st) {
+      var t = (q / L - f0) / (f1 - f0), e = Math.max(0, Math.min(1, t)), d = Math.sin(k / n * Math.PI * 2 - t * 5.2) * amp * w * e;
+      if (hang) g.drawImage(sp, 0, q, w, st, d, q, w, st); else g.drawImage(sp, q, 0, st, h, q, d, st, h);
+    }
+    g.globalCompositeOperation = 'source-atop';
+    var gr = hang ? g.createLinearGradient(0, h * f0, 0, h * f1) : g.createLinearGradient(w * f0, 0, w * f1, 0);
+    for (var i = 0; i <= 12; i++) { var s = Math.cos(k / n * Math.PI * 2 - i / 12 * 5.2) * i / 12; gr.addColorStop(i / 12, s > 0 ? 'rgba(255,248,225,' + (s * 0.2).toFixed(3) + ')' : 'rgba(26,12,40,' + (-s * 0.26).toFixed(3) + ')'); }
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); o.push(c);
+  }
+  return (clothC[key] = o);
+};
+DS.w3Flush = function () { clothC = {}; texC = {}; sprC = {}; sprN = 0; occC = {}; fitC = new WeakMap(); };
 
 // ── 가면: 그 지형의 칸들을 모서리가 둥근 덩이로 (낮은 해상도로 그려 부드럽게 늘린다) ──
 function maskOf(w, h, S, is, grow, round) {
@@ -450,12 +478,13 @@ DS.w3Paint = function (m, frame) {
     }
   }
   (m.pois || []).forEach(function (p) {
-    if (p.t === 'shop' && DS.streetArt && DS.SHOP_USE[p.kind]) {
-      // 48×46짜리 간판의 아래 32줄이 실제 집 두 칸이다. 사계절마다 가림 겹도 같이 굽는다.
-      put('street-' + p.kind, m.season || 0, p.bx + 1.5, p.by + 1, 3, 30/46, 1, false, 1, p.by + 1.5);
-    } else if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, p.kind === 'church' ? 1.12 : 1, false, 1, p.by + 1.5);
+    if (p.t === 'shop' && SHOP[p.kind]) put(SHOP[p.kind], p.kind === 'blades' ? DS.w3Leaf(m.season) : T.hill, p.bx + 1.5, p.by + 1.0, 4, 0.72, p.kind === 'church' ? 1.12 : 1, false, 1, p.by + 1.5);
     if ((p.t === 'gate' || p.t === 'dungeon') && LM[p.icon]) put('lm-' + p.icon, p.icon === 'oasis' ? T.sand : p.icon === 'pyramid' ? T.sandD : apart(T.rock, 40), p.x + 0.5, p.y - 0.9, 4, 0.72, 0.94, false, 1, p.y - 0.5);
   });
+  // 마을 연못(2×2 칸): 물가에 돌을 두르고 연잎을 띄운다
+  if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) for (y = 0; y < h - 1; y++) for (x = 0; x < w - 1; x++) {
+    if (K(x, y) === 'water' && K(x + 1, y + 1) === 'water' && K(x + 1, y) === 'water' && K(x, y + 1) === 'water' && K(x - 1, y) !== 'water' && K(x, y - 1) !== 'water' && K(x + 2, y) !== 'water' && K(x, y + 2) !== 'water') put('tp-pond', null, x + 1, y + 1, 4, 0.598, 1, false);
+  }
   if (m.pois && m.pois.some(function (p) { return p.t === 'shop'; })) TT.townPropList(m).forEach(function (q) { if (PROP[q.kind]) put(PROP[q.kind], null, q.x + 0.5, q.y + 0.62, 2, 0.78, 1, false); });
   items.sort(function (a, b) { return a.y - b.y; });
   // 조각은 쓸 크기에 가깝게 한 번 곱게 줄여 두고, 놓을 때는 가볍게 그린다 (수천 번을 곱게 줄이면 굽는 데 오래 걸린다)
