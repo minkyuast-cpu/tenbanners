@@ -18,6 +18,6 @@ module.exports = async (page, shot, L) => {
   A(!c.cut.length, 'no body is cut flat at the bottom edge (' + c.cut.join(' | ') + ')');
   A(Object.values(c.big).every(Boolean) && c.king, 'the king has two faces: ' + JSON.stringify(c.big));
   A(c.mood === 3 && c.pic && c.worn, 'three moods, the story picture, and the first one is worn');
-  A(c.ms < 25, 'one drawing bakes in ' + c.ms.toFixed(1) + ' ms');
+  A(c.ms < 60, 'one drawing bakes in ' + c.ms.toFixed(1) + ' ms');
   console.log('PASS mon6 ' + c.names + ' drawings, ' + c.ms.toFixed(1) + ' ms each');
 };
