@@ -462,17 +462,17 @@ DS.ORIGIN = {
   dawn:   { name: '갑천 둔치' },
   windy:  { name: '엑스포공원' },
   stone:  { name: '계족산' },
-  dodam:  { name: '도담' },
+  dodam:  { name: '원동 철공소' },
   coast:  { name: '대청호' },
   isle:   { name: '가래울 섬' },
-  gaon:   { name: '가온' },
+  gaon:   { name: '전민동 성당' },
   desert: { name: '미호동 모래톱' },
-  mire:   { name: '아무도 안 온 전민동' },
+  mire:   { name: '저쪽 전민동' },
   spire:  { name: '대전역 시계탑' },
   ash:    { name: '꺼진 세계들' },
-  temple: { name: '산마을 사당' },
+  temple: { name: '계족산 사당' },
   tomb:   { name: '모래톱 왕릉' },
-  forge:  { name: '거인의 고개' }
+  forge:  { name: '거인네 시장' }
 };
 DS.MERC_FROM = {
   m_sword: ['haemil', 'dodam', 'windy'], m_lancer: ['windy', 'dawn', 'dodam'], m_griffin: ['windy', 'stone'], m_merman: ['coast', 'isle'], m_pike: ['dodam', 'stone', 'spire'],

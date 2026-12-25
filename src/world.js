@@ -44,7 +44,7 @@ DS.ZONES = {
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
     terr: { forest: 0.9, hill: 0.62, water: 0.9, mount: 0.8 } },
-  mire: { name: '아무도 안 온 전민동', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
+  mire: { name: '저쪽 전민동', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
     exits: [{ side: 'W', at: 0.4, to: 'desert' }, { side: 'N', at: 0.5, to: 'spire' }],
     gates: [{ ids: [14, 15], fx: 0.3, fy: 0.72, icon: 'ruin' }, { ids: [16], fx: 0.68, fy: 0.55, icon: 'camp' }, { ids: [17], fx: 0.78, fy: 0.2, icon: 'fort' }],
     terr: { forest: 0.66, hill: 0.74, water: 0.7, mount: 0.84 }, rough: 's' },
@@ -245,7 +245,7 @@ Object.defineProperty(Line.prototype, 'toString', { value: function () {
 } });
 // 열 가문의 가주 열 사람 (이야기 글 안에서만 쓰는 이름 — 화면의 지휘관 이름은 클래스명 그대로다)
 DS.CAST_NAME = { inf: '킹기태', cav: '썽기원', fly: '김썬규', mar: '쥬신형', pike: '앗민', arc: '이앙기', cle: '황대웅', mon: '짱규창', mag: '이밍규', sha: '킹태곤' };
-var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['어스름에 묶인 김철수', 'herald'], far: ['문 안의 목소리'], dawn: ['최초의 용사 김철수', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
+var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['김철수', 'herald'], far: ['김철수'], dawn: ['김철수', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
 // 5.69.0 주인이 지은 이름이다. 그전의 이름(CAST_OLD)이 적힌 저장은 읽을 때 새 이름으로 고친다 (banner.js 의 저장 고치기 → DS.castRename)
 DS.bossEp = function (k) { var i = DS.SCENARIOS.findIndex(function (s) { return s.boss === k; }); return i < 0 ? 0 : DS.SCENARIOS[i].id; };      // 그 보스와 싸우는 화 (없으면 0)
 DS.lordSpr = function (bound) { return DS.SPR.b_lord_free ? bound ? 'b_lord' : 'b_lord_free' : 'warlord_mundong'; };      // 김철수의 그림 이름 (새 보스 그림이 있으면 그것, 없으면 서막의 그림)
@@ -308,7 +308,7 @@ DS.SCENARIOS = [
   T(32, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
 ];
 // 6.0 에서 바뀐 이름. 옛 저장의 기록에는 옛 이름이 글자로 남아 있다 (연대기 영상 film.js 가 배경을 찾을 때 읽는다)
-DS.OLD_PLACE = { '끓는 고개': 3, '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
+DS.OLD_PLACE = { '끓는 고개': 3, '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '아무도 안 온 전민동': 'mire', '대전천 거울길': 'ash' };
 DS.scn = function (id) { return DS.SCENARIOS[id - 1]; };
 DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if (!save.cleared[DS.SCENARIOS[i].id]) return DS.SCENARIOS[i]; return null; };
 // 5번은 주인공의 병과에 따라 합류하는 이가 다르다 (보상의 join / alt). 규칙은 그대로 두고, 맺음 글만 맞는 쪽을 내준다.
