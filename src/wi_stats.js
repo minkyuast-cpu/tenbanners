@@ -117,6 +117,7 @@ DS.WI_STAT = {
   frank: [92, 114, 106, 90, 100], agwi: [108, 94, 95, 108, 96], joker: [97, 104, 97, 96, 107], snape: [91, 109, 90, 114, 98],
   sauron: [113, 94, 113, 91, 92]
 };
+Object.keys(DS.H1 || {}).forEach(function (id) { DS.WI_STAT[id] = DS.H1[id].stat; });      // 새 위인 100명 (h1_data.js)
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 var LO = [80, 80, 80, 80, 92], HI = [125, 125, 125, 125, 108];
 // 그 위인의 배율 { hp, at, df, rs, sp } (표에 없거나 값이 이상하면 null = 병과 기본)
