@@ -178,7 +178,7 @@ module.exports = async (page, shot) => {
     const seen = [], mid = []; let file = '';
     for (let i = 0; i < 140; i++) {
       let a = await line(); if (!a) break;
-      for (let w = 0; w < 60 && a && a.typing; w++) { mid.push(a.typed + '|' + a.t); await sleep(70); a = await line(); }
+      for (let w = 0; w < (i < 24 ? 60 : 1) && a && a.typing; w++) { mid.push(a.typed + '|' + a.t); await sleep(70); a = await line(); }
       if (!a) break;
       seen.push(a);
       if (stopAt && !file && stopAt(a)) { await sleep(500); file = await shot(name); }

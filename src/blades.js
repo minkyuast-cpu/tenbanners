@@ -172,7 +172,7 @@ function pullBtn(s, n) {
 function render() {
   var s = G.save, R = T().rate, left = DS.bladesLeft(s), b = s.blades || { n: 0, p: 0 }, pi = poolInfo(s), p = Math.min(T().pity - 1, b.p | 0), pips = '', i;
   for (i = 0; i < T().pity; i++) pips += '<i class="' + (i < p ? 'on' : i === T().pity - 1 ? 'end' : '') + '"></i>';
-  var h = '<div class="bldhead"><img class="bldimg" alt="" aria-hidden="true" src="' + moundSrc(false) + '"><p class="bldfl">큰물 때 갑천에서 건진 칼을 동네 사람들이 이 나무 밑에 모아 뒀다.</p></div>';
+  var h = '<div class="bldhead"><img class="bldimg" alt="" aria-hidden="true" src="' + moundSrc(false) + '"><p class="bldfl">하늘로 솟던 갑천이 떨어뜨린 칼을 동네 사람들이 이 나무 밑에 모아 뒀다.</p></div>';
   // 2.30.0: 뽑기 단추가 위로. 알림판(확률 풀이)은 한 줄 요약 뒤에 접어 둔다
   var F = (U.FOLD || {}), on = !!F.bldodds;
   h += '<div class="bldpity"><p><b>전설까지 ' + left + '번</b>' + (left === 1 ? '<small>다음 한 자루는 반드시 전설</small>' : '<small>지금까지 ' + fmtN(b.n || 0) + '자루</small>') + '</p><span class="bldpips" aria-hidden="true">' + pips + '</span></div>';

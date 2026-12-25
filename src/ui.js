@@ -2876,7 +2876,7 @@ function tabMap() {
   var nowT = G.scn ? (G.scn.pit ? esc(G.scn.name) : '시나리오 ' + G.scn.id + ' 진행 중') : G.zone ? esc(G.zone.name) : '',
     nowS = G.scn ? '끝내거나 물러나면 지도로 간다' : G.zone ? (G.zone.town ? '마을' : '들판, 권장 ' + (mapZoneT(G.zone.id)[0] === mapZoneT(G.zone.id)[1] ? mapZoneT(G.zone.id)[0] : mapZoneT(G.zone.id)[0] + '~' + mapZoneT(G.zone.id)[1]) + '단') + ', 지금 부대 ' + tier + '단' : '',
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
-  var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">큰물 뒤의 대전 · 지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
+  var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">금 간 하늘 아래 대전 · 지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
     (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : held ? ' warn">방금 맞았다. 3초 동안 안 맞으면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
   var html = (fit ? '' : card) + '<div class="mapgrid' + (G.scn || G.ending || held ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:' + fitR + '"') : '') + cells + '</div>' +
