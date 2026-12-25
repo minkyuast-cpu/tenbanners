@@ -48,6 +48,21 @@ var PAW = ['..4.4.4..','.04040400','011111110','011111110','011111110','.0111110
 var HAETAE = ['.....5.....','.....5.....','.0..111..0.','.01111111..','0111111111.','01411111410','01111111110','.011666110.','..0111110..','...00000...'];
 var AXE = ['.000..','04440.','044440','04440.','.000..','..3...','..3...','..3...'];
 
+// 각성 필살기의 끝동작: id: [움직임, 소품, 도감에 보일 짧은 말]. 움직임과 소품은 cadence.js 의 이름이고, 짝과 말은 아무와도 겹치지 않는다 (tools/endpairs.js).
+//   그 사람의 연출과 이어지게 골랐다. 정해 두지 않으면 공용 반달과 번개가 장면을 덮는다.
+var OWN_END = {
+  sakura: ['furrow', 'fist', '주먹으로 땅을 갈라 금 내기'], neji: ['orbit', 'shield', '회천으로 둘레를 감싸 막기'],
+  tigress: ['rake', 'stone', '앞발로 바위를 쪼개 긁기'], shifu: ['bounce', 'leaf', '나뭇잎처럼 가볍게 튀어 차기'],
+  tien: ['split', 'sun', '넷으로 나뉘어 해처럼 빛 쏘기'], widow: ['sweep', 'bolt', '다리를 휘둘러 전기로 쓰러뜨리기'],
+  ran: ['cross', 'shoe', '두 발차기를 엇갈려 차기'], garou: ['return', 'fist', '흘려보낸 주먹을 되돌려 꽂기'],
+  daewi: ['flood', 'shield', '물벽을 세워 동료 지키기'], gyomei: ['wheel', 'chain', '쇠사슬을 바퀴처럼 돌려 치기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
+
 function guest(id, cols, sound, pose, target, draw, soft) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_cle_' + id;
   hot[1] = cols[3];
@@ -76,7 +91,7 @@ function guest(id, cols, sound, pose, target, draw, soft) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
