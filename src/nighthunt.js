@@ -78,6 +78,34 @@ DS.moonWolfKill = function (save, e, rnd) {
   if (DS.bountyReward) drops = DS.bountyReward(save, { id: 'mw' + m.n, title: '달 먹는 늑대', L: e.L, z: e.zone || save.zone, r: { grade: DS.MOON.wolf.grade } }, rnd).filter(function (d) { return d && d.kind !== 'bounty'; });
   return { drops: drops, n: m.wolves };
 };
+// ── 5.70.0 미리 싸워 보기 (주인 요청: 「대충 난이도를 표시해줘야할듯」): 지금 부대의 사본이 늑대와 몰래 몇 번 싸워 보고, 그 결과로 어려움을 말한다. 저장과 싸움터는 건드리지 않는다 ──
+//   live: 지금 싸움터의 우리 편 (있으면 지금 남은 체력과 마나로 싸운다) · 한 번에 0.1초쯤이라 화면에서는 한 판씩 끊어 돌린다 (moonTry 를 runs 번)
+DS.MOON_TRY = { runs: 5, sec: 90, dt: 0.1 };
+DS.moonTry = function (save, zone, live, seed) {
+  var s = JSON.parse(JSON.stringify(save)), party = JSON.parse(JSON.stringify(DS.partySpecs(s))).slice(0, 18), T = DS.MOON_TRY, had = {}, n0 = 0;
+  (live || []).forEach(function (u) { if (u.side === 'ally' && !u.summoned) had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.merc] = u; });
+  var sim = new DS.Sim({ map: DS.ARENA.map, mode: 'scn', objective: 'all', inv: {}, seed: (seed >>> 0) + 101 });
+  sim.hunt = true;
+  party.forEach(function (u, j) {
+    var h = live ? had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.merc] : null;
+    if (h && h.dead) return;
+    u.hp = Math.max(1, Math.round(u.mhp * (h ? Math.max(0, Math.min(1, h.hp / h.mhp)) : 1))); u.mp = h ? Math.min(u.mmp, h.mp) : u.mmp; u.auto = true;
+    u.x = j < 9 ? 2 : 1; u.y = 6 + (j % 2 ? -1 : 1) * Math.ceil((j % 9) / 2);
+    if (sim.add(u)) n0++; if (u.hero) sim.heroId = u.id;
+  });
+  var c0 = sim.cmds()[0], w = c0 && DS.moonWolfSpec(s, zone, 8, 6); if (!w) return null;
+  sim.leader = c0.id; sim.add(w).aggro = true; sim.combat = true;
+  while (!sim.result && sim.t < T.sec) { sim.update(T.dt); if (sim.drain) sim.drain(); }
+  var al = sim.units.filter(function (u) { return u.side === 'ally' && !u.summoned && (u.role === 'cmd' || u.role === 'merc'); });
+  return { win: sim.result === 'win' ? 1 : 0, dead: al.filter(function (u) { return u.dead; }).length, n: n0, sec: sim.t };
+};
+// 결과 몇 판 → 다섯 단계. 이겨도 쓰러지는 사람이 있으면 「할 만함」이 아니다 (쓰러진 사람은 돌아오지 못한다)
+DS.moonRate = function (rs) {
+  rs = (rs || []).filter(Boolean); if (!rs.length) return null;
+  var n = rs.length, w = 0, d = 0; rs.forEach(function (r) { w += r.win; d += r.win ? r.dead : 0; });
+  var avg = w ? d / w : 0, k = w === n ? (d === 0 ? 1 : avg < 1 ? 2 : 3) : w >= n * 0.5 ? 4 : 5;
+  return { k: k, name: ['', '쉬움', '할 만함', '힘듦', '위험', '매우 위험'][k], win: w, n: n, dead: w ? Math.max(0, Math.round(avg)) : 0 };
+};
 var spec0 = DS.fieldSpec;
 if (spec0) DS.fieldSpec = function (type, L, o) {
   var N = DS.NIGHT, M = DS.MOON, night = o && o.save && !o.boss && !/^(nm|fb)/.test(String(o.grp)) && DS.isNight(o.save), blood = night && DS.isBlood(o.save);
@@ -152,6 +180,37 @@ DS.moonShow = function (hit) {
   if (U.persist) U.persist();
 };
 var wolfDue = null;
+// 늑대가 나타나기 앞에 묻는다: 싸운다 · 퇴각한다 (주인 요청). 창이 떠 있는 동안 싸움터는 멈춘다. 퇴각하면 이번 달에는 더 오지 않고, 다음 붉은 달에 다시 온다
+function wolfAsk(sim) {
+  var G = DS.G, s = G.save, done = false, rs = [], T = DS.MOON_TRY, zone = G.zone.id, W = DS.moonWolfSpec(s, zone, 0, 0);
+  if (!W) return;
+  var pic = ''; try { pic = U.sprTag(W.sprite, W.pal || '', 5); } catch (x) { pic = ''; }
+  var o = U.overlay('<div class="result moonask" role="dialog" aria-labelledby="moonaskH"><small class="ma-eye">붉은 달</small><i class="ma-pic" aria-hidden="true">' + pic + '</i><h2 id="moonaskH">달 먹는 늑대</h2>' +
+    '<p class="ma-lv">' + DS.tierOfL(W.L) + '단 Lv' + DS.lvOfL(W.L) + '</p><div class="ma-rate" aria-live="polite"><b>난이도를 재고 있어요…</b><span class="ma-bar">' + '<i></i><i></i><i></i><i></i><i></i>' + '</span><small></small></div>' +
+    '<p class="ma-gain">이기면 유니크 장비를 떨어뜨려요.</p><div class="ma-btns"><button type="button" class="btn" data-ma="run">퇴각한다</button><button type="button" class="btn gold" data-ma="fight">싸운다</button></div></div>', 'modal center moonaskov');
+  try { U.hydrate(o); } catch (x) {}
+  U.A('bossIn');
+  function rate() {
+    var r = DS.moonRate(rs), box = o.querySelector('.ma-rate'); if (!r || !box) return;
+    box.dataset.k = r.k; box.querySelector('b').textContent = r.name;
+    box.querySelector('small').textContent = '지금 부대로 미리 ' + r.n + '번 싸워 보니 ' + (r.win === r.n ? '모두 이겼어요' : r.win ? r.win + '번 이겼어요' : '한 번도 못 이겼어요') + (r.win ? r.dead ? '. 이겨도 ' + r.dead + '명쯤 쓰러져요.' : '. 쓰러진 사람은 거의 없어요.' : '.');
+  }
+  (function next(i) {
+    if (done || !o.isConnected) return;
+    if (i >= T.runs) { rate(); return; }
+    setTimeout(function () { if (done || !o.isConnected) return; try { rs.push(DS.moonTry(s, zone, sim.units, i * 7919 + (s.moon ? s.moon.n : 0))); } catch (x) { if (DS.DEBUG) throw x; } next(i + 1); }, i ? 16 : 260);
+  })(0);
+  function pick(fight) {
+    if (done) return; done = true; o.close();
+    if (G.sim !== sim || !s.moon || s.moon.w) return;
+    if (fight) { wolfCome(sim); return; }
+    s.moon.w = 1; U.A('close');
+    band('here', '붉은 달', '늑대를 피해 물러났다', '다음 붉은 달에 다시 나타난다', 3000);
+    if (U.persist) U.persist();
+  }
+  o.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-ma]') : null; if (!b || performance.now() - o.born < 350) return; U.A('ok'); pick(b.dataset.ma === 'fight'); });      // 싸움터를 누르던 손가락이 단추에 떨어지지 않게
+  o.onclose = function () { if (!done) pick(false); };
+}
 function wolfCome(sim) {
   var G = DS.G, s = G.save, me = sim.byId[G.sel] || sim.cmds()[0]; if (!me || !s.moon || s.moon.w) return;
   var spots = [[5, 0], [-5, 0], [0, 5], [0, -5], [4, 3], [-4, 3], [4, -3], [-4, -3]], at = null, i;
@@ -181,7 +240,7 @@ function tick(v) {
     var m = s.moon && s.moon.n === lastNo ? s.moon : null;
     if (!G.scn) band('here', '붉은 달', '붉은 달이 졌다', m && m.k ? '사냥 ' + m.k + '마리' + (m.best > m.k ? ' · 최고 ' + m.best : ' · 새 기록') : '이번에는 사냥하지 않았다', 3200);
   }
-  if (wolfDue) { var ws = wolfDue; wolfDue = null; if (ws === G.sim && field) wolfCome(ws); }
+  if (wolfDue) { var ws = wolfDue; wolfDue = null; if (ws === G.sim && field) { if (G.quiet && !DS.moonAskForce) wolfCome(ws); else if (G.hold > 0) wolfDue = ws; else wolfAsk(ws); } }
   if (on && field && v._moonSim !== G.sim) { v._moonSim = G.sim; stain(G.sim); }      // 들판이 바뀔 때마다 한 번
   else if (on && field && (v._moonT || 0) + 2 < v.time) { v._moonT = v.time; stain(G.sim); }      // 뒤늦게 나온 무리 (2초마다)
   if (!on) v._moonSim = null;

@@ -11460,3 +11460,16 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .lgate .lg-body { display: grid; gap: 10px; } .lgate .lg-body > * { margin: 0; } .lgate a.btn { text-decoration: none; }
 .lgate .lg-pri { font-size: 12px; opacity: .75; } .lgate .lg-help { font-size: 13px; color: #ffd98a; } .lgate .lg-wait { min-height: 46px; display: grid; place-items: center; }
 .lgate .lg-url { width: 100%; min-height: 44px; }
+/* 5.70.0 붉은 달의 늑대: 싸울지 물러날지 */
+#app .ov.moonaskov > .sheet { width: 100%; max-width: 360px; }
+.moonask { gap: 6px; text-align: center; background: radial-gradient(110% 60% at 50% 0%, rgba(190, 24, 44, .42), transparent 70%); }
+.moonask h2, .moonask p { margin: 0; } .moonask .ma-eye { color: #ff8a8a; letter-spacing: .2em; font-weight: 700; }
+.moonask .ma-pic { display: grid; place-items: center; min-height: 96px; filter: drop-shadow(0 0 16px #ff3048aa); }
+.moonask .ma-lv { color: #ffd0c8; font-size: 14px; } .moonask .ma-gain { font-size: 13px; color: #ffe2a8; }
+.moonask .ma-rate { display: grid; gap: 6px; justify-items: center; padding: 10px 12px; border: 1px solid #ffffff22; border-radius: 10px; background: #0006; min-height: 92px; align-content: center; --c: #9aa3b2; }
+.moonask .ma-rate[data-k="1"] { --c: #6fe08a; } .moonask .ma-rate[data-k="2"] { --c: #b8e06a; } .moonask .ma-rate[data-k="3"] { --c: #ffd24a; } .moonask .ma-rate[data-k="4"] { --c: #ff9440; } .moonask .ma-rate[data-k="5"] { --c: #ff4a4a; }
+.moonask .ma-rate b { font-size: 20px; color: var(--c); } .moonask .ma-rate small { font-size: 13px; line-height: 1.45; word-break: keep-all; }
+.moonask .ma-bar { display: flex; gap: 5px; } .moonask .ma-bar i { width: 26px; height: 8px; border-radius: 4px; background: #ffffff22; }
+.moonask .ma-rate[data-k="1"] i:nth-child(-n+1), .moonask .ma-rate[data-k="2"] i:nth-child(-n+2), .moonask .ma-rate[data-k="3"] i:nth-child(-n+3), .moonask .ma-rate[data-k="4"] i:nth-child(-n+4), .moonask .ma-rate[data-k="5"] i { background: var(--c); }
+.moonask .ma-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .moonask .ma-btns .btn { min-height: 50px; }
+@media (max-height: 560px) { .moonask .ma-pic { display: none; } .moonask .ma-rate { min-height: 0; padding: 6px 10px; } }
