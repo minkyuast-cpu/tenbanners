@@ -36,6 +36,22 @@ var DOG = ['00..00','0300300','0333330','0343430','.03330.','..000..'];
 var FRUIT = ['...0..','.0000.','011110','011310','.0110.','..00..'];
 var BANG = ['000','010','010','000','010','000'];
 
+// 각성 필살기의 끝동작. 표에 없으면 awaken.js 가 기술 꼴(fx)로 공용 끝동작을 고르는데, 에오메르(quake → 바위 기둥)와
+//   퀵실버(slash → 엇갈린 큰 칼빛)는 제 연출과 겹쳐 화면이 붐볐다. 또 공용 끝동작은 다른 위인과 겹친다(t_cadence 는 사람마다 다른 짝을 바란다).
+//   그래서 열 명 모두 cadence.js 의 표(D.awakeScore)에 아직 아무도 안 쓴 짝(움직임/소품)을 더한다.
+//   cadence.js 는 이 파일보다 늦게 읽히므로, 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
+var OWN_END = {
+  eomer: ['orbit', 'spear', '창을 둥글게 세워 둘레 지키기'], drogo: ['upper', 'moon', '초승달 칼로 걷어 올리기'],
+  valkyrie: ['drop', 'feather', '깃털을 접고 내리꽂기'], mumen: ['roll', 'ring', '바퀴 같은 고리를 굴려 밀기'],
+  iida: ['pulse', 'gear', '엔진 톱니를 겹겹이 돌리기'], quicksilver: ['relay', 'shoe', '발자국으로 적을 차례로 잇기'],
+  dash: ['road', 'shoe', '달린 길에 발자국 남기기'], jessie: ['chime', 'heart', '요들 메아리에 마음 띄우기'],
+  grievous: ['scissor', 'blade', '네 칼날로 죄어 오기'], kakashi: ['rise', 'bolt', '땅에서 번개 솟구치기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function rider(id, cols, sound, pose, target, draw, soft) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_cav_' + id;
@@ -66,7 +82,7 @@ function rider(id, cols, sound, pose, target, draw, soft) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
