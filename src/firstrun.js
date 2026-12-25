@@ -20,9 +20,9 @@ var T = DS.FIRSTRUN = {
   head: '더 크게, 더 편하게',
   why: '화면이 커지고 주소창이 사라져요.',
   full: '전체화면으로 하기',
-  home: '홈 화면에 아이콘 만들기',
+  home: '앱으로 설치하기',
   skip: '지금은 그냥 할게요',
-  later: '전체화면과 아이콘 만들기는 설정에도 있어요.',      // 「지금은 그냥 할게요」를 고른 사람에게 한 번
+  later: '전체화면과 앱 설치는 설정에도 있어요.',      // 「지금은 그냥 할게요」를 고른 사람에게 한 번
   nofull: '이 기기에서는 전체화면을 켤 수 없어요.',
   wait: 1200                                                  // 전체화면이 켜지기를 이만큼(ms)까지만 기다린다. 대답이 없어도 넘어간다
 };
@@ -34,8 +34,9 @@ function robot() { try { return !!navigator.webdriver; } catch (x) { return fals
 function can() {
   var c = null;
   try { c = DS.phone && DS.phone.can ? DS.phone.can() : null; } catch (x) { c = null; }
-  if (!c || c.isFull || c.isApp) return null;
-  return c.full || c.home ? { full: !!c.full, home: !!c.home } : null;
+  if (!c || c.isApp) return null;
+  var full = !!c.full && !c.isFull && !(DS.phone.auto && DS.phone.auto());      // 저절로 전체화면이 되는 기기에서는 설치만 권한다
+  return full || c.home ? { full: full, home: !!c.home } : null;
 }
 function wanted(hasSave) {
   if (hasSave || seen()) return false;

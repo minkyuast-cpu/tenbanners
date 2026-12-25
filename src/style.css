@@ -10703,6 +10703,9 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
 #app .phone-tools:empty {display:none}
 #app .phone-tools button {display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:7px;min-height:45px;padding:5px 6px;background:linear-gradient(180deg,#222b40ee,#141b2cee);border:1px solid #596580;box-shadow:inset 0 1px #ffffff18,0 2px 4px #0004;border-radius:10px;color:#f4f6ff;font-size:14px;font-weight:700;line-height:1.3;word-break:keep-all;letter-spacing:0}
 #app .phone-tools button:active {background:#334361}
+#app .phone-tools .ph-app:not(:disabled) {background:linear-gradient(180deg,#5a4420,#33260f);border-color:#d8b45a;color:#ffeec2}
+#app .phone-tools .ph-app:not(:disabled):active {background:#6d5327}
+.phone-help a.btn {display:flex;align-items:center;justify-content:center;text-decoration:none}
 #app .phone-tools button:focus-visible {outline:2px solid #ffd788;outline-offset:1px}
 #app .phone-tools svg {flex:none;color:#ffdb95}
 #app .phone-tools small {font-size:12px;color:#c0d5e9;border-left:1px solid #75819b;padding-left:9px;margin-left:3px}

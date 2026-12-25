@@ -64,7 +64,7 @@ module.exports = async (page, shot) => {
   await press(); c = await state();
   A(c.card && !c.name && !c.form, 'the card comes before the name step');
   A(c.h === T.head && c.p === T.why && c.btn.join('|') === 'full:' + T.full + '|home:' + T.home + '|skip:' + T.skip, 'it reads 「' + c.h + '」 「' + c.p + '」 ' + c.btn.join(' | '));
-  A(c.h === '더 크게, 더 편하게' && T.full === '전체화면으로 하기' && T.home === '홈 화면에 아이콘 만들기' && T.skip === '지금은 그냥 할게요' && !c.rule, 'the wording is the plain one the owner asked for (no dashes, no banned words)');
+  A(c.h === '더 크게, 더 편하게' && T.full === '전체화면으로 하기' && T.home === '앱으로 설치하기' && T.skip === '지금은 그냥 할게요' && !c.rule, 'the wording is the plain one the owner asked for (no dashes, no banned words)');
   A(c.minH >= 44 && c.fit && c.top && c.gold === 'full', 'every button is at least 44px tall (' + Math.round(c.minH) + ') and nothing overflows at 390');
   A(c.focus === 'full', 'keyboard focus lands on the first button');
   A(c.key === '1', 'the device remembers the card as soon as it is shown');
@@ -126,7 +126,10 @@ module.exports = async (page, shot) => {
     await press(); const s = await state();
     A(!w && !s.card && s.key !== '1' && (want === 'form' ? s.form && !s.name : s.name), 'not shown ' + what + ' (goes straight to the ' + (want === 'form' ? 'class form' : 'name step') + ')');
   };
-  await none({ stub: { can: { isFull: true } } }, 'when already fullscreen');
+  // 이미 전체화면이거나 첫 터치에 저절로 전체화면이 되는 기기: 설치만 권한다 (주인 결정: 기본 전체화면)
+  await fresh({ stub: { can: { isFull: true } } }); await press(); c = await state();
+  A(c.card && c.btn.join('|') === 'home:' + T.home + '|skip:' + T.skip, 'already fullscreen: only the install button and the quiet choice');
+  await page.click('[data-fr="skip"]'); await toName('already fullscreen');
   await none({ stub: { can: { isApp: true } } }, 'when already running as an installed app');
   await none({ stub: { can: { isFull: true, isApp: true, full: false, home: false } } }, 'when both are already true');
   await none({ stub: { can: { full: false, home: false } } }, 'when neither action is possible');
@@ -203,7 +206,7 @@ module.exports = async (page, shot) => {
     await ev(() => document.exitFullscreen()); await sleep(400);
     await fresh({ stub: false }); await press();
     await page.click('[data-fr="home"]'); await sleep(600); c = await state();
-    A(c.help && c.card && !c.name && /홈 화면에 추가|설치/.test(await ev(() => document.querySelector('.ov.phone-help:not(.ghost)').innerText)), 'web build: with no install prompt the icon button opens the instructions from phone.js');
+    A(c.help && c.card && !c.name && /앱으로 설치/.test(await ev(() => document.querySelector('.ov.phone-help:not(.ghost)').innerText)), 'web build: with no install prompt the icon button opens the instructions from phone.js');
     await shot('web_help');
     await page.click('.ov.phone-help:not(.ghost) [data-close]'); c = await toName('web instructions closed');
     A(!c.card && !c.help && c.name, 'web build: closing them goes on to the name step');

@@ -15,10 +15,11 @@ module.exports=async(p,shot,L)=>{
   }
   console.log(await ev(()=>DS.VERSION));
   A(await fit(),'첫 화면의 두 단추');await shot('start');
+  A(await ev(()=>document.querySelector('#s-title [data-phone=home]').textContent==='앱 설치'),'설치 단추의 이름');
   A(await ev(async()=>{
     const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json();
     const reg=await navigator.serviceWorker.getRegistration();
-    return m.display==='standalone'&&m.display_override[0]==='fullscreen'&&m.scope===m.start_url&&m.start_url===location.pathname&&
+    return m.display==='fullscreen'&&m.display_override[0]==='fullscreen'&&m.scope===m.start_url&&m.start_url===location.pathname&&
       (await Promise.all(m.icons.map(async i=>(await fetch(i.src)).ok))).every(Boolean)&&reg?.scope===location.origin+m.scope&&
       document.querySelector('meta[name=apple-mobile-web-app-capable]')?.content==='yes';
   }),'앱의 시작 주소, 설치 아이콘, 서비스 워커 범위, iOS 설정');
@@ -33,6 +34,31 @@ module.exports=async(p,shot,L)=>{
       return !dispatchEvent(e);
     };
   });
+  // 열자마자 누르면 설치 요청이 올 때까지 잠깐 기다렸다가 바로 설치 창을 띄운다 (설명서를 먼저 띄우지 않는다)
+  await p.reload();await p.waitForSelector('#btnNew');await p.waitForSelector(home);
+  await ev(()=>{
+    window.asked=0;
+    window.sendInstall=outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.asked++;return outcome==='error'?Promise.reject(Error('test')):Promise.resolve({outcome});};return !dispatchEvent(e);};
+    document.querySelector('#s-title [data-phone=home]').click();
+  });
+  A(await ev(()=>document.querySelector('#s-title [data-phone=home]').textContent==='설치 준비 중'&&!document.querySelector('.phone-help')&&!asked),'요청이 아직 없으면 기다린다');
+  await ev(()=>sendInstall('dismissed'));await wait(300);
+  A(await ev(()=>asked===1&&!document.querySelector('.phone-help')&&document.querySelector('#s-title [data-phone=home]').textContent==='앱 설치'),'요청이 오면 바로 설치 창');
+  await p.reload();await p.waitForSelector(home);await ev(()=>document.querySelector('#s-title [data-phone=home]').click());await wait(4100);
+  A(await p.locator('.phone-help:not(.ghost)').isVisible(),'끝내 오지 않으면 설명서');await tap('.phone-help [data-close]');
+  await ev(()=>{window.asked=0;window.sendInstall=outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.asked++;return outcome==='error'?Promise.reject(Error('test')):Promise.resolve({outcome});};return !dispatchEvent(e);};});
+  // 기본은 전체화면: 첫 터치에 켜진다. 해제하면 기억한다
+  await ev(()=>{localStorage.removeItem('tenbanners_full');DS.autoFullForce=true;});
+  const coarse=await ev(()=>matchMedia('(pointer: coarse)').matches);
+  if(coarse){
+    A(await ev(()=>DS.phone.auto()&&!document.fullscreenElement),'누르기 전에는 전체화면이 아니다');
+    await p.touchscreen.tap(195,300);await wait(500);A(await ev(()=>!!document.fullscreenElement),'아무 데나 처음 누르면 전체화면');
+    await tap(full);A(await ev(()=>!document.fullscreenElement&&localStorage.getItem('tenbanners_full')==='0'),'해제를 누르면 풀리고 기억한다');
+    await p.reload();await p.waitForSelector(home);await wait(600);await ev(()=>{DS.autoFullForce=true;});await p.touchscreen.tap(195,300);await wait(500);
+    A(await ev(()=>!document.fullscreenElement&&!DS.phone.auto()),'해제한 사람에게는 다시 켜지 않는다');
+    await tap(full);A(await ev(()=>!!document.fullscreenElement&&localStorage.getItem('tenbanners_full')==='1'),'전체화면을 누르면 다시 기본');await tap(full);
+  }else console.log('  (손가락 화면이 아니라 첫 터치 전체화면은 건너뜀)');
+  await ev(()=>{localStorage.removeItem('tenbanners_full');DS.autoFullForce=false;window.asked=0;window.sendInstall=outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.asked++;return outcome==='error'?Promise.reject(Error('test')):Promise.resolve({outcome});};return !dispatchEvent(e);};});
   A(await ev(()=>sendInstall('dismissed')&&!window.asked),'사용자가 누를 때까지 대기');await tap(home);
   A(await ev(()=>asked===1&&!document.querySelector('.phone-help')),'취소하면 첫 화면 유지');
   await ev(()=>sendInstall('error'));await tap(home);
@@ -68,10 +94,11 @@ module.exports=async(p,shot,L)=>{
     if(mode==='app'){A(!await p.locator('#s-title .phone-tools').count(),'아이콘으로 실행 시 설치 안내 없음');continue;}
     A(!await p.locator(full).count()&&await fit(),'전체화면 API가 없으면 설치 단추 하나');
     await tap(home);const help=p.locator('.phone-help:not(.ghost)');
-    A((mode==='ios'?/공유.*홈 화면에 추가.*웹 앱으로 열기/s:/앱 안.*Chrome.*설치/s).test(await help.innerText()),mode+' 설치 순서');
+    A((mode==='ios'?/공유.*홈 화면에 추가.*웹 앱으로 열기/s:/다른 앱 안.*설치/s).test(await help.innerText()),mode+' 설치 순서');
     await shot(mode);await tap('.phone-help [data-phone=copy]');
     A(await ev(()=>window.copied===DS.WEB_URL&&!/[?#]/.test(copied)),'저장 코드 없는 공식 주소만 복사');
     if(mode==='chat'){
+      A(await ev(()=>{const a=document.querySelector('.phone-help [data-phone-out]');return !!a&&a.getAttribute('href')==='kakaotalk://web/openExternal?url='+encodeURIComponent(DS.WEB_URL)&&/에서 열기/.test(a.textContent)&&a.getBoundingClientRect().height>=44;}),'카카오톡 안에서는 브라우저로 바로 여는 단추');
       await ev(()=>{navigator.clipboard.writeText=()=>Promise.reject(new Error('denied'));});
       await tap('.phone-help [data-phone=copy]');
       A(await ev(()=>{const e=document.querySelector('.phone-help input');return !e.hidden&&e.readOnly&&e.value===DS.WEB_URL;}),'복사 권한이 없어도 주소를 직접 고를 수 있다');
