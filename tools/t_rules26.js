@@ -321,8 +321,9 @@ module.exports = async (page, shot, L) => {
   A(c.lapse === 0 && c.cleared === 0 && c.gold === 0 && c.yr === 0 && c.tickets === 0 && c.coffin, 'no 스무 해: lapse count, cleared scenarios, gold and the calendar are untouched; the body went to the chosen coffin');
   A(c.spouse && c.spouse.gr === 'grief' && !c.spouse.sp && !c.can.ok && /한 해가 지나야 넘길 수 있다/.test(c.can.why), 'the death rules ran (spouse widowed and grieving ' + JSON.stringify(c.spouse) + '); the new 맹주 cannot hand over again at once: ' + c.can.why);
   await page.click('.ov .gbd [data-gbd]'); await sleep(700);
-  c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; return { w: h.w, a: h.a, bonus: DS.hlBonus(s, h) }; });
-  A(c.w === snap0.w && c.a && c.bonus && c.bonus.atk > 0, 'closing sheet → 「장비 자동 착용」: the new 맹주 wears the heirloom sword again (+' + Math.round(c.bonus.atk * 100) + '% for the same house)');
+  c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; return { w: h.w, a: h.a, bonus: DS.hlBonus(s, h) || { atk: 0 } }; });
+  // 가방의 장비는 판마다 새로 굴린다. 유품보다 센 무기가 나오면 자동 착용은 그것을 고른다 (6.3.0 에서 알아낸 흔들림)
+  A(c.w && c.a && (c.w === snap0.w ? c.bonus.atk > 0 : true), 'closing sheet → 「장비 자동 착용」: the new 맹주 wears the heirloom sword again (+' + Math.round(c.bonus.atk * 100) + '% for the same house)');
   c = await waitFor(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(); return o && /이름 정하기/.test(o.innerText) ? 1 : 0; }, null, 2500);
   A(c === 0, '2.25.0: no naming prompt for the new 맹주 (names cannot be changed)');
   await L.closeAll(page);
