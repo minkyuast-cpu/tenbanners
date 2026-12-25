@@ -72,7 +72,7 @@ module.exports = async function (page, shot, L) {
     hp.ul = hp.ul || Object.keys(DS.ULTS)[0]; hp.ulr = 1; out.ult = DS.ultFor(s, hp); out.want = A.ul;
     var u = DS.cmdSpec(hc, true, hp); out.uUlt = u.ult;
     var L0 = hp.L; DS.G.save.party = DS.G.save.party || []; out.cap = DS.pCap(hp);
-    DS.gainExp(s, DS.expNeed(101) * 0.5, 100); out.L1 = hp.L; out.exp1 = hp.exp;
+    DS.gainExp(s, DS.expNeed(101) * 0.5 / DS.BAL.exp, 100); out.L1 = hp.L; out.exp1 = hp.exp;
     for (var i = 0; i < 40; i++) DS.gainExp(s, 4000000, 100); out.L2 = hp.L; out.row2 = hc.L; out.tier2 = DS.tierOfL(hp.L);
     var f = DS.fixSave(JSON.parse(JSON.stringify(s))); out.re = { ids: f.chars[f.hero].asU, original: s.chars[s.hero].asU, L: f.chars[f.hero].ps.L, tz: f.chars[f.hero].ps.tz, tk: f.chars[f.hero].ps.tk, rowL: f.chars[f.hero].L, rowTk: f.chars[f.hero].tk, u: (f.chars[f.hero].ps.asU || []).length, ru: (f.chars[f.hero].asU || []).length };
     var g = JSON.parse(JSON.stringify(s)); g.chars[g.hero].ps.tk = 'zzz+bad+key'; g = DS.fixSave(g); out.badKey = { L: g.chars[g.hero].ps.L, tz: g.chars[g.hero].ps.tz, row: g.chars[g.hero].L };

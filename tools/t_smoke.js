@@ -100,7 +100,7 @@ module.exports = async (page, shot, L) => {
   await L.edit(page, function () { DS.charList(s).forEach(function (c) { c.hp = 1; c.mp = 1; }); });
   await ev(() => { DS.G.quiet = true; DS.G.pause = true; DS.startScenario(DS.scn(14)); }); await L.sleep(800);
   // 2.2.2 결과 창의 경험치 판: 싸움 중에 얻은 경험치 → 막대가 판 전 자리에서 차올라 끝값에 선다 · 누르면 바로 끝 · NaN 없음
-  await ev(() => { DS.gainExp(DS.G.save, DS.expNeed(46) * 1.4, 45); DS.G.sim.win(); });
+  await ev(() => { DS.gainExp(DS.G.save, DS.expNeed(46) * 1.4 / DS.BAL.exp, 45); DS.G.sim.win(); });
   for (let i = 0; i < 40; i++) { await L.sleep(150); await L.skipStory(page, 1); if (await ev(() => !!document.querySelector('.ov.res26 .xb'))) break; }
   await L.sleep(500);
   const xm = await ev(() => { var xb = document.querySelector('.ov.res26 .xb'); return { done: xb.classList.contains('xdone'), n: xb.querySelectorAll('[data-v0]').length, lord: !!xb.querySelector('.hk.lord'), grid: xb.querySelectorAll('.xb9 .hk').length, rest: xb.querySelectorAll('.xbr .xk').length, restLab: (xb.querySelector('.xbr > small') || {}).textContent || '', bench: DS.benched(DS.G.save).length }; });
