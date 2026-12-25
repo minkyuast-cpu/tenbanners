@@ -9,7 +9,7 @@ module.exports = async function (page, shot, L) {
     return { h: DS.WI_BOND.length, w: DS.WI_WORK.length, d: DS.WI_DUO.length, all: st.all, kinds: st.kinds.map(k => k.k + ':' + k.got + '/' + k.of).join(' '), n: st.n, at: st.at, title: st.title, next: st.next, left: st.left, pct: st.pct,
       T: T.map(t => t.n + ' ' + t.t), up: T.every((t, i) => t.n >= 1 && (!i || t.n > T[i - 1].n)), names: T.map(t => t.t).join(' '), uniq: new Set(T.map(t => t.t)).size === T.length, wtr: 'wtr' in s, v: s.v }; });
   A(c.h > 0 && c.w > 0 && c.d > 0 && c.all === c.h + c.w + c.d && c.kinds === 'hid:0/' + c.h + ' work:0/' + c.w + ' duo:0/' + c.d, 'totals come from the tables: hidden ' + c.h + ' + work ' + c.w + ' + duo ' + c.d + ' = ' + c.all);
-  A(c.T.length >= 5 && c.T.length <= 6 && c.up && c.uniq && !BAD.test(c.names) && !BAD2.test(c.names), 'title steps: ' + c.T.join(' / '));
+  A(c.T.length >= 5 && c.T.length <= 7 && c.up && c.uniq && !BAD.test(c.names) && !BAD2.test(c.names), 'title steps: ' + c.T.join(' / '));
   const top = +c.T[c.T.length - 1].split(' ')[0], all = c.all, steps = c.T.map(t => ({ n: +t.split(' ')[0], t: t.replace(/^\d+ /, '') }));
   A(steps[0].n === 1 && top <= all && top * 3 >= all, 'the first title comes with the first bond and the top one (' + top + ') can be reached but is far (of ' + all + ')');
   A(!c.wtr && c.n === 0 && c.at === -1 && c.title === '' && c.next === steps[0].t && c.left === 1 && c.pct === 0, 'an empty save has no bond and no title yet (next 「' + c.next + '」)');

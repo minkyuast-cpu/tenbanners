@@ -101,7 +101,7 @@ var L2 = [
     con: { k: 'none', d: '용이 쉬는 동안(10초) 대너리스의 방어가 35% 낮다 (각성하면 25%)' },
     q: '나는 불에 타지 않는다.', lw: '용들아, 집으로 가라.', ep: '불 속에서 태어나 불처럼 갔다',
     an: ['대너리스의 용이 대장간 불을 대신 붙여 주었다. 대장장이가 일자리를 잃을까 걱정했다.', '대너리스가 이름을 말하는 데 한참 걸렸다. 칭호가 열 개쯤 되었다.', '대너리스가 아이들에게 용 알을 보여 주었다. 다음 날 아이들이 달걀을 모두 불에 넣었다.'] },
-  { id: 'peterpan', n: '피터 팬', t: '자라지 않는 아이', at: '네버랜드의 대장', cls: 'fly', era: { rg: '이야기', age: '옛이야기', set: ['이야기', '옛이야기'] },
+  { id: 'peterpan', n: '피터 팬', t: '자라지 않는 아이', at: '네버랜드의 바람', cls: 'fly', era: { rg: '이야기', age: '옛이야기', set: ['이야기', '옛이야기'] },
     look: { hat: 'pphat', hair: '#a86a3a', pal: { a: '#4a9a4a', A: '#2e6a2e', b: '#8a6a3a', q: '#4a9a4a', Q: '#2e6a2e', m: '#c8c0b0' }, prop: 'fairy', px: '#4a9a4a' },
     sk: { name: '요정 가루', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'haste', vfx: 'peterpan',
       eff: [{ t: 'buff', s: 'quick', p: 20, dur: 10 }, { t: 'wAloft', n: 3, dur: 10 }],

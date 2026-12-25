@@ -110,16 +110,50 @@ var DUO_DEF = [
   ['d_fam', '초능력 식구', '힘센 아빠와 늘어나는 엄마', '집안일도 나쁜 놈도 둘이 나눠 맡는다', { d: 4, r: 3 }],
   ['d_city', '동물들의 도시', '토끼 경찰과 여우', '누구나 무엇이든 될 수 있는 도시의 짝', { g: 6, d: 3 }],
   ['d_noodle', '평화의 골짜기', '국수와 표범', '같은 스승 밑에서 다른 길을 간 둘', { d: 4, g: 5 }],
-  ['d_never', '네버랜드', '요정 가루와 갈고리', '시계 소리가 나면 한 사람만 웃는다', { g: 6, d: 3 }],
+  ['d_never', '네버랜드', '요정 가루와 갈고리', '시계 소리가 나면 한 사람만 웃는다', { g: 6, d: 3 }, ['peterpan']],
   ['d_lune', '달빛 세일러', '달과 토성', '달이 지켜 주면 토성도 낫을 내려놓는다', { h: 6, r: 3 }],
   ['d_high', '고등학교 무술 대회', '첫 상대', '한 번 붙어 보면 친구가 된다', { d: 4, r: 3 }],
   ['d_note', '검은 공책', '사과 한 알', '공책을 주운 사람과 떨어뜨린 사람', { d: 4, g: 5 }]
 ];
 var DUO = DS.WI_DUO = [];
 DUO_DEF.forEach(function (X) {
-  var ids = LIST.filter(function (w) { return w && okId(w.id) && ((w.era && w.era.set) || []).indexOf(X[1]) >= 0; }).map(function (w) { return w.id; });
+  var ids = LIST.filter(function (w) { return w && okId(w.id) && (((w.era && w.era.set) || []).indexOf(X[1]) >= 0 || (X[5] || []).indexOf(w.id) >= 0); }).map(function (w) { return w.id; });
   if (ids.length >= 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1 });
 });
+// 6.4.0 옛사람 단짝: 역사와 옛이야기 속에서 이어지는 짝. 사람은 정해져 있고(ids), 처음 맺어질 때 서로 한마디씩 한다(talk). 덤의 크기는 다른 단짝과 같다.
+//   [열쇠, 어디의 단짝, 이름, 한 줄, 덤, [[위인, 말], …]]. 셋이면 그 가운데 둘만 있어도 맺어지고, 있는 사람만 말한다.
+var OLD_DEF = [
+  ['h_silla', '서라벌', '도로 띄운 별', '별이 떨어진 밤, 연에 불을 달아 도로 띄웠다', { r: 4, d: 3 }, [['seondeok', '별이 떨어졌다. 다들 내가 진다고 하는구나.'], ['kimyusin', '연에 불을 달아 도로 올려 두었습니다.']]],
+  ['h_teach', '묘향산', '스승과 제자', '나라가 어려울 때 두 스님이 산에서 내려왔다', { h: 6, r: 3 }, [['seosan', '나는 늙었다. 앞은 네가 서거라.'], ['samyeong', '스승님은 천천히 오십시오. 길은 제가 내겠습니다.']]],
+  ['h_visit', '초가집', '세 번 찾아간 집', '세 번째에야 문이 열렸다', { g: 6, d: 3 }, [['liubei', '오늘도 안 계시면 네 번째 오려고 했습니다.'], ['zhugeliang', '계속 있었습니다. 낮잠이 조금 길었지요.']]],
+  ['h_imjin', '임진년', '땅과 바다', '한 사람은 산성에서, 한 사람은 바다에서 버텼다', { r: 4, d: 3 }, [['gwonyul', '땅은 내가 막겠소.'], ['yisunsin', '그럼 바다는 걱정 마십시오.']]],
+  ['h_wall', '고구려 성벽', '강과 성', '큰 군대가 두 번 왔고, 두 번 다 돌아갔다', { r: 4, d: 3 }, [['euljimundeok', '강이 얕아 보이면 다들 그냥 건너더군.'], ['yangmanchun', '성이 낮아 보이면 다들 그냥 올라옵니다.']]],
+  ['h_horse', '고구려 들판', '왕의 말, 온달의 말', '비쩍 마른 말도 잘 먹이면 바람처럼 달린다', { d: 4, r: 3 }, [['ondal', '비쩍 마른 말을 사다 먹였더니 이 녀석이 됐습니다.'], ['gwanggaeto', '그 말, 나도 탐나는구나.']]],
+  ['h_goryeo', '고려 바다', '배와 화약', '배로 나라를 연 사람과 그 배에 화포를 실은 사람', { d: 4, g: 5 }, [['wanggeon', '나는 배를 타고 나라를 열었네.'], ['choemuseon', '그 배에 화포를 실어 두었습니다. 귀 막으십시오.']]],
+  ['h_star', '고려 싸움터', '별과 성벽', '별이 떨어진 집의 아이와 성벽을 혼자 오른 장수', { d: 4, r: 3 }, [['gangkamchan', '내가 태어난 집에 별이 떨어졌다더군.'], ['cheokjungyeong', '저는 별은 모릅니다. 성벽만 올랐습니다.']]],
+  ['h_clock', '경복궁', '스스로 울리는 시계', '임금이 묻고, 기술자가 만들었다', { g: 6, d: 3 }, [['sejong', '밤에도 지금이 몇 시인지 알 수 있겠느냐?'], ['jangyeongsil', '물이 알아서 종을 치게 하겠습니다.']]],
+  ['h_isle', '우리 바다', '바다를 지킨 사람들', '한 사람은 해적을 쫓았고, 한 사람은 섬을 지키러 배를 탔다', { r: 4, d: 3 }, [['jangbogo', '해적은 내가 다 쫓아냈네.'], ['anyongbok', '저는 배 타고 가서 따졌습니다. 우리 섬이라고요.']]],
+  ['h_book', '약방', '책과 사람', '한 사람은 약을 책에 적었고, 한 사람은 사람마다 다른 몸을 보았다', { h: 6, r: 3 }, [['heojun', '약은 책에 다 적어 두었네.'], ['leejema', '저는 책보다 사람부터 읽습니다. 다 다르거든요.']]],
+  ['h_care', '아픈 사람 곁', '등불과 죽 한 그릇', '밤에는 등불이 돌고, 아침에는 죽이 끓는다', { h: 6, r: 3 }, [['nightingale', '밤에는 제가 돌아볼게요.'], ['janggeum', '그럼 아침 죽은 제가 끓일게요.']]],
+  ['h_wing', '하늘', '날고 싶은 사람들', '한 사람은 날개를 그렸고, 한 사람은 수레를 띄웠다', { g: 6, d: 3 }, [['davinci', '그림으로는 벌써 날아 봤소.'], ['jeongpyeonggu', '저는 타 봤습니다. 내릴 때가 문제더군요.']]],
+  ['h_thief', '의적', '의로운 도둑', '부자의 창고가 비면 가난한 집 앞에 쌀이 놓였다', { g: 6, d: 3 }, [['robinhood', '나는 쫓기면 숲에 숨지.'], ['honggildong', '저는 여덟 명이 됩니다. 일곱은 가짜고요.']]],
+  ['h_magic', '도술', '털 한 올, 그림 한 장', '둘이 술래잡기를 하면 아무도 못 찾는다', { d: 4, g: 5 }, [['sunwukong', '나는 털을 뽑아 나를 백 명 만든다.'], ['jeonwoochi', '나는 그림 속으로 숨소. 털은 안 아깝소?']]],
+  ['h_armor', '갑옷', '투구 속의 얼굴', '투구를 벗자 모두가 놀랐다', { d: 4, r: 3 }, [['mulan', '나는 아버지 대신 나왔어.'], ['jeanne', '나는 부르는 소리를 듣고 나왔어. 안 무서웠어?']]],
+  ['h_king', '정복자', '앞사람의 이야기', '뒤에 온 사람은 앞사람의 이야기를 읽느라 밤을 새웠다', { d: 4, g: 5 }, [['alexander', '땅끝까지 가 보려 했는데, 끝이 없더군.'], ['caesar', '알렉산드로스가 다 이긴 나이에 나는 아무것도 못 했소. 울었지.'], ['napoleon', '그 이야기, 어릴 때 다 읽었습니다.']]],
+  ['h_light', '실험실', '사과와 빛', '궁금한 것이 있으면 잠이 안 온다', { g: 6, d: 3 }, [['newton', '사과가 왜 떨어지나 생각하다 밤을 새웠소.'], ['curie', '저는 그 밤에 빛나는 돌을 보고 있었어요.']]],
+  ['h_steed', '삼국지', '붉은 말과 흰 말', '하루에 천 리를 가는 말과 아기를 안고 달린 장수', { d: 4, r: 3 }, [['lubu', '내 말이 세상에서 제일 빠르다.'], ['zhaoyun', '제 말은 아기가 안 깨게 달립니다.']]],
+  ['h_night', '옛날이야기', '산속의 두 친구', '밤길에 만나면 하나는 묻고 하나는 씨름하자고 한다', { d: 4, g: 5 }, [['gumiho', '간은 이제 안 먹어. 끊었어.'], ['dokkaebi', '잘됐다. 메밀묵 먹고 씨름하자!']]],
+  ['h_lotus', '하늘과 바다', '날개옷과 연꽃', '한 사람은 하늘에서 내려왔고, 한 사람은 바다에서 올라왔다', { h: 6, r: 3 }, [['seonnyeo', '저는 하늘에서 내려왔어요.'], ['simcheong', '저는 바다에서 올라왔어요. 연꽃을 타고요.']]]
+];
+OLD_DEF.forEach(function (X) {
+  var ids = X[5].map(function (t) { return t[0]; }).filter(okId);
+  if (ids.length >= 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1, old: 1, talk: X[5] });
+});
+// 처음 만나 나누는 말: 지금 이 집에 있는 사람의 것만 차례대로 (없으면 '')
+DS.wbTalk = function (s, B, all) {
+  if (!B || !B.talk) return ''; var mine = all ? B.ids : DS.wbMine(s, B), L = B.talk.filter(function (t) { return mine.indexOf(t[0]) >= 0; }); if (L.length < 2) return '';
+  return '<div class="wbtalk">' + L.map(function (t, i) { return '<p class="' + (i % 2 ? 'r' : 'l') + '" style="--i:' + i + '"><b>' + esc0(W[t[0]].n) + '</b><span>' + esc0(t[1]) + '</span></p>'; }).join('') + '</div>';
+};
 DS.WI_BOND_P.duoEcho = 6;
 var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; }); WORK.forEach(function (B) { BK[B.k] = B; }); DUO.forEach(function (B) { BK[B.k] = B; });
 DS.wbByKey = function (k) { return typeof k === 'string' && own(BK, k) ? BK[k] : null; };
@@ -430,7 +464,7 @@ function lookOf(id, px) { var w = W[id]; return U.sprTag(DS.wiDressAdd(DS.dressN
 function heroFace(px) { var s = G.save, h = s && heroCh(s); try { return h ? U.charSpr(h, px) : ''; } catch (x) { return ''; } }
 
 // ── ① 숨은 인연 장면 ──
-DS.WB_CUT = { full: 4400, short: 2600, guard: 600 };
+DS.WB_CUT = { full: 4400, short: 2600, guard: 600, talk: 2400 };
 var wbQ = [], wbBusy = false;
 DS.wbShowLater = function (list) {
   if (G.quiet && !DS.wbForce) return;
@@ -450,12 +484,12 @@ DS.wbShow = function (B, cb) {
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   var kind = DS.wbKind(B) || '숨은 인연';
   if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B) + upLine(B), 3600); return done(); }
-  var cm = calm(), md = cmode(), dur = md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full;
+  var cm = calm(), md = cmode(), talk = DS.wbTalk(G.save, B), dur = (md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full) + (talk ? DS.WB_CUT.talk : 0);
   var faces = (B.need ? DS.wbMine(G.save, B).slice(0, B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
   if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
   if (B.mar) faces.push('<span class="wbf"><i class="wbmar">' + U.sprTag(DS.lookName('mar', 6), '', 4) + '</i><b>해병</b></span>');
   var html = '<div class="wicut wbcut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + '" role="dialog" aria-label="' + esc(kind + ' ' + B.n) + '"><div class="wicbd"></div>' +
-    '<div class="wicin"><p class="wichd">' + (B.duo ? esc(B.work) + '의 단짝' : B.need ? esc(B.work) + '의 인연' : '숨은 인연') + '</p><div class="wbfs">' + faces.join('') + '</div><b class="wicn">' + esc(B.n) + '</b><q class="wicq">' + esc(B.fl) + '</q><p class="wics">' + esc('함께 싸우면 ' + DS.wbPasTxt(B)) + '</p></div>' +
+    '<div class="wicin"><p class="wichd">' + (B.duo ? esc(B.work) + '의 단짝' : B.need ? esc(B.work) + '의 인연' : '숨은 인연') + '</p><div class="wbfs">' + faces.join('') + '</div><b class="wicn">' + esc(B.n) + '</b><q class="wicq">' + esc(B.fl) + '</q>' + talk + '<p class="wics">' + esc('함께 싸우면 ' + DS.wbPasTxt(B)) + '</p></div>' +
     '<small class="wictap">누르면 닫힌다</small></div>';
   var o = U.overlay(html, 'modal wicutov wbcutov'), t0 = performance.now(), tm = 0;
   U.hydrate(o); A('rare');
@@ -483,7 +517,7 @@ function workHtml(s, duo) {
   rows.sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.mine.length - a.mine.length; });
   var on = rows.filter(function (r) { return r.on; });
   var near = rows.filter(function (r) { return r.mine.length === r.B.need - 1; });
-  var hint = near.length ? '한 명 더 모으면 · ' + near.map(function (r) { return r.B.work; }).join(' · ') : duo ? '눌러서 짝을 보기' : '작품을 눌러 위인 보기';
+  var hint = near.length ? '한 명 더 모으면 · ' + near.slice(0, 3).map(function (r) { return r.B.work; }).join(' · ') + (near.length > 3 ? ' 외 ' + (near.length - 3) : '') : duo ? '눌러서 짝을 보기' : '작품을 눌러 위인 보기';
   return '<details class="wbbox wkbox' + (duo ? ' wkduo' : '') + '"><summary>' + (duo ? '단짝 인연 ' : '작품 인연 ') + on.length + '/' + LS.length + '<small>' + esc(on.map(function (r) { return r.B.n; }).join(' · ') || hint) + '</small></summary>' +
     '<p class="wkintro">' + (duo ? '둘이 한 집에 있으면 맺어져요. 덤은 작품 인연의 절반이에요.' : '한 집에 셋이면 맺어져요. 작품을 눌러 누가 있는지 보세요.') + '</p><div class="wbrows">' + rows.map(function (r) {
     var B = r.B, names = r.mine.map(function (id) { return W[id].n; }).join(' · ');
