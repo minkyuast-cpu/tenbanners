@@ -9995,6 +9995,14 @@ html body #app#app .oft :is(.oft-stay,.oft-done) {color:#b6f1da;background:#1527
 .oft-alt .oft-head em {color:#ffb29a}
 .oft-row {grid-template-columns:24px minmax(0,1fr) auto;min-height:26px;border-top:1px solid #f8e7c715;padding-top:3px;color:#fff}
 .oft-row b {font-size:12px;color:#a4e4d5;max-width:112px}
+#app #acts .act.gear-sealed .sock{opacity:.4;filter:grayscale(1)}
+#app #acts .act.gear-sealed :is(.mpb,.upct){visibility:hidden}
+#app #acts .act .gear-stop{position:absolute;top:15%;left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;border:1px solid #bf7253;border-radius:5px;background:#381c1a;color:#ffcbab;font:700 11px/16px var(--f-ui);padding:0 4px;white-space:nowrap}
+.oft-art{display:grid;gap:2px;padding:7px 9px;border-left:3px solid #75dfc9;background:#0c1a20;border-radius:3px 7px 7px 3px;color:#e0eaed;font:500 13px/1.4 var(--f-ui);text-align:left;white-space:normal;word-break:keep-all}
+.oft-art b{font-size:12px;color:#b9cdd7}
+.oft-art strong{color:#8eeeda;font-size:14px}
+.oft-cost{background:#291c20;border-color:#fca481;color:#ffb99f}
+.oft-cost strong{color:#ffdb94}
 .oft-link {color:#a9e8d7;font-size:12px;padding-top:2px}
 html body #app#app .oft .oft-done .oft-say {text-align:left;color:#f4e4bf;font-size:13px;padding:5px 0 1px;margin:0}
 .oft-pick:active {filter:brightness(1.26)}
@@ -11489,6 +11497,28 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
   html:not(.calm) .drama:not(.dr-still) .porch-answer{stroke-dasharray:450;animation:porchGrow .85s .62s ease-out backwards}
   html:not(.calm) :is(.drama:not(.dr-still),.seat-moving) .porch-serve{animation:mkRise .6s ease-out}
 }
+
+/* 갑천 너머 같은 자리. 서막의 글과 함께 바뀌며 따로 기다릴 필요가 없다. */
+.prol-years svg>g:where([class^=yr-]){opacity:0;transition:opacity 1.2s ease}
+.prol-years[data-age="0"] .yr-camp,.prol-years[data-age="1"] .yr-village,.prol-years[data-age="2"] .yr-works,.prol-years[data-age="3"] .yr-now,
+.prol-years[data-age] .yr-sun,.prol-years[data-age] .yr-reflection,
+.prol-years:is([data-age="0"],[data-age="1"]) :is(.yr-light,.yr-ring),
+.prol-years:is([data-age="2"],[data-age="3"]) :is(.yr-city,.yr-glass),
+.prol-years:is([data-age="2"],[data-age="3"]) .yr-ring{opacity:1}
+.prol-years .yr-city{transform:translateY(100px)}
+.prol-years svg>.yr-city.yr-city{transition:opacity 1.1s,transform 1.7s ease}
+.prol-years:is([data-age="2"],[data-age="3"]) .yr-city{transform:none}
+.prol-years[data-age="2"] .yr-glass{opacity:.68}
+.prol-years[data-age="3"] :is(.yr-wick,.yr-reflection,.yr-ring){animation:yrAnswer 3.4s ease-in-out}
+.prol-years[data-age="3"] .yr-wick{animation-delay:1.65s}
+@keyframes yrAnswer{0%,22%,45%,100%{opacity:1}12%,33%{opacity:.26}}
+.prol-years.calm svg g{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.prol-years svg g{animation:none!important;transition:none!important}}
+.prol.pic:has(.prol-years) .prol-card p{font-size:clamp(16px,4.7vw,22px);max-width:25em;line-height:1.48}
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio:1/2){
+  .prol.pic:has(.prol-years) .prol-card{top:72%}
+  .prol-pic[data-k="town"]{width:min(100%,calc(52vh * 1.58));top:33%}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -12201,36 +12231,36 @@ DS.ENEMIES = {
 
 // ───────── 보스 ─────────
 DS.BOSSES = {
-  grok:     { name: '혹부리 그록', like: 'orc', sprite: 'b_brute', pal: 'orc', mul: { hp: 2.6, atk: 1.15, def: 1.1, res: 1.5 }, skills: ['e_smash'], guard: 4 },
+  grok:     { name: '방앗간 그록', like: 'orc', sprite: 'b_brute', pal: 'orc', mul: { hp: 2.6, atk: 1.15, def: 1.1, res: 1.5 }, skills: ['e_smash'], guard: 4 },
   shewolf:  { name: '잿빛 어미늑대', like: 'wolf', sprite: 'b_beast', pal: 'wolf', mul: { hp: 3.4, atk: 1.2, def: 1.6, res: 1.6, spd: 0.85 }, skills: ['b_howl', 'b_pounce'], guard: 4 },
   bargan:   { name: '불목 거인 바르간', like: 'salamander', sprite: 'b_brute', pal: 'lava', tags: ['fire'], passive: 'fireborn', mul: { hp: 4.0, atk: 1.2, def: 1.7, res: 1.4, spd: 0.8 }, skills: ['b_erupt', 'e_smash'], guard: 4 },
-  heron:    { name: '말몰이꾼 헤론', like: 'darkKnight', sprite: 'b_beast', pal: 'manti', mul: { hp: 3.0, atk: 1.15, def: 1.2, res: 1.5 }, skills: ['b_charge', 'b_pounce'], guard: 5 },
+  heron:    { name: '뱃사공 헤론', like: 'darkKnight', sprite: 'b_beast', pal: 'manti', mul: { hp: 3.0, atk: 1.15, def: 1.2, res: 1.5 }, skills: ['b_charge', 'b_pounce'], guard: 5 },
   tormak:   { name: '뿔거인 토르막', like: 'orc', sprite: 'b_brute', pal: 'mino', mul: { hp: 3.4, atk: 1.25, def: 1.2, res: 1.6, spd: 1.1 }, skills: ['b_quake', 'e_smash'], guard: 4 },
-  pippin:   { name: '요술쟁이 피핀', like: 'darkMage', sprite: 'b_caster', pal: 'trick', mul: { hp: 4.6, def: 1.9, res: 1.3, mag: 1.15 }, skills: ['b_fire', 'b_blink', 'b_sumGob'], guard: 5 },
+  pippin:   { name: '열쇠지기 피핀', like: 'darkMage', sprite: 'b_caster', pal: 'trick', mul: { hp: 4.6, def: 1.9, res: 1.3, mag: 1.15 }, skills: ['b_fire', 'b_blink', 'b_sumGob'], guard: 5 },
   twinsnake:{ name: '쌍두 구렁이', like: 'lizard', sprite: 'b_serpent', pal: 'venom', passive: 'twin', mul: { hp: 4.0, atk: 0.95, def: 1.3, res: 1.4 }, skills: ['b_venom'], guard: 3 },      // 2.8: 호위 5→3 — 2단 끝(L19~20)으로 오는 부대가 벽에 막히지 않게 (L20 승률 30%→60%, L23 은 그대로)
   volko:    { name: '선장 볼코', like: 'lizard', sprite: 'b_brute', pal: 'pirate', mt: 'swim', passive: 'marine', mul: { hp: 3.6, atk: 1.2, def: 1.25, res: 1.5 }, skills: ['e_smash', 'b_tide'], guard: 5 },
   warden:   { name: '돌지기', like: 'golem', sprite: 'b_brute', pal: 'stone', mul: { hp: 3.0, atk: 1.15, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_boulder', 'b_harden', 'e_smash'], guard: 4 },
   nuri:     { name: '물의 정령 누리', like: 'lizard', sprite: 'b_caster', pal: 'aqua', mt: 'swim', passive: 'marine', dtype: 'magic', rng: [1, 3], atk: 'bolt', mul: { hp: 3.6, def: 1.2, res: 1.8, mag: 1.1 }, skills: ['b_tide', 'e_drain'], guard: 5 },
   shara:    { name: '여왕 전갈 샤라', like: 'scorpion', sprite: 'b_beast', pal: 'manti', mul: { hp: 4.2, atk: 1.2, def: 1.5, res: 2.4, spd: 0.9 }, skills: ['b_spikes', 'b_pounce'], guard: 5 },
-  tombbeast:{ name: '무덤지기 석수', like: 'wolf', sprite: 'b_beast', pal: 'stone', mul: { hp: 4.6, atk: 1.3, def: 2.4, res: 2.2, spd: 0.8 }, skills: ['b_quake', 'b_pounce'], guard: 5 },
+  tombbeast:{ name: '돌문지기 석수', like: 'wolf', sprite: 'b_beast', pal: 'stone', mul: { hp: 4.6, atk: 1.3, def: 2.4, res: 2.2, spd: 0.8 }, skills: ['b_quake', 'b_pounce'], guard: 5 },
   king:     { name: '잠 못 드는 왕', like: 'mummy', sprite: 'b_caster', pal: 'pharaoh', tags: ['undead'], mul: { hp: 4.2, atk: 1.2, def: 1.5, res: 2.4 }, dtype: 'magic', rng: [1, 3], atk: 'bolt', skills: ['b_sumSkel', 'b_curse', 'b_dark'], guard: 5 },
   mire:     { name: '벤치 밑 그림자', like: 'ghost', sprite: 'b_brute', pal: 'specter', tags: ['undead'], mul: { hp: 5.0, def: 3.4, res: 1.3, mag: 1.2 }, skills: ['b_scythe', 'e_drain', 'b_sumGhost'], guard: 5 },
   orbel:    { name: '점성술사 오르벨', like: 'darkMage', sprite: 'b_caster', pal: 'illusion', mul: { hp: 5.0, def: 2.2, res: 1.4, mag: 1.2 }, skills: ['b_meteor', 'b_fire', 'b_blink'], guard: 5 },
   hagen:    { name: '사냥꾼 대장 하겐', like: 'demon', sprite: 'b_demon', pal: 'hunter', tags: ['demon'], rng: [1, 4], atk: 'arrow', mul: { hp: 3.6, atk: 1.05, def: 1.2, res: 1.3 }, skills: ['b_volley', 'e_smash'], guard: 6 },
   gatekeeper:{ name: '소제동 문지기', like: 'golem', sprite: 'b_brute', pal: 'obsidian', mul: { hp: 3.2, atk: 1.2, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_quake', 'b_sumImp', 'e_smash'], guard: 5 },
-  basil:    { name: '독니 바실', like: 'lizard', sprite: 'b_serpent', pal: 'cobra', passive: 'twin', mul: { hp: 4.4, atk: 1.0, def: 1.4, res: 1.6 }, skills: ['b_venom', 'b_spikes'], guard: 5 },
-  belmar:   { name: '시계탑의 주인 벨마르', like: 'darkMage', sprite: 'b_caster', pal: 'mephisto', tags: ['demon'], mul: { hp: 5.8, def: 2.6, res: 1.4, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_curse', 'b_blink'], guard: 6 },
+  basil:    { name: '역무원 바실', like: 'lizard', sprite: 'b_serpent', pal: 'cobra', passive: 'twin', mul: { hp: 4.4, atk: 1.0, def: 1.4, res: 1.6 }, skills: ['b_venom', 'b_spikes'], guard: 5 },
+  belmar:   { name: '종지기 벨마르', like: 'darkMage', sprite: 'b_caster', pal: 'mephisto', tags: ['demon'], mul: { hp: 5.8, def: 2.6, res: 1.4, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_curse', 'b_blink'], guard: 6 },
   ilva:     { name: '서리 마녀 일바', like: 'imp', sprite: 'b_witch', pal: 'frost', tags: ['demon', 'fly'], mt: 'fly', dtype: 'magic', rng: [1, 3], atk: 'bolt', mul: { hp: 7.0, def: 3.0, res: 1.5, mag: 1.15 }, skills: ['b_charm', 'b_frost', 'b_sumImp'], guard: 6 },
-  kardan:   { name: '화염 성주 카르단', like: 'demon', sprite: 'b_lord', pal: 'lava', tags: ['fire', 'demon'], passive: 'fireborn', mul: { hp: 4.2, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_erupt', 'b_breath', 'e_smash'], guard: 6 },
-  swarm:    { name: '파리 떼의 왕', like: 'demon', sprite: 'b_swarm', pal: 'fly', tags: ['demon', 'fly'], mt: 'fly', mul: { hp: 3.8, atk: 1.05, def: 1.2, res: 1.3 }, skills: ['b_sumImp', 'b_cloud', 'e_smash'], guard: 6 },
-  roen:     { name: '하늘길 대공 로엔', like: 'demon', sprite: 'b_lord', pal: 'duke', tags: ['demon'], mul: { hp: 4.2, atk: 1.12, def: 1.3, res: 1.4 }, skills: ['b_cross', 'b_breath', 'e_smash'], guard: 6 },
-  morga:    { name: '역병의 주인 모르가', like: 'demon', sprite: 'b_witch', pal: 'plague', tags: ['demon'], mul: { hp: 4.6, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_plague', 'b_quake', 'b_sumSkel', 'e_smash'], guard: 6 },
-  bonewyrm: { name: '뼈용', like: 'demon', sprite: 'b_dragon', pal: 'bone', tags: ['undead'], mul: { hp: 5.0, atk: 1.2, def: 1.4, res: 1.3 }, skills: ['b_breath', 'b_sumSkel', 'b_dark'], guard: 6 },
+  kardan:   { name: '원동의 카르단', like: 'demon', sprite: 'b_lord', pal: 'lava', tags: ['fire', 'demon'], passive: 'fireborn', mul: { hp: 4.2, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_erupt', 'b_breath', 'e_smash'], guard: 6 },
+  swarm:    { name: '먹물 파리 떼', like: 'demon', sprite: 'b_swarm', pal: 'fly', tags: ['demon', 'fly'], mt: 'fly', mul: { hp: 3.8, atk: 1.05, def: 1.2, res: 1.3 }, skills: ['b_sumImp', 'b_cloud', 'e_smash'], guard: 6 },
+  roen:     { name: '맏형 로엔', like: 'demon', sprite: 'b_lord', pal: 'duke', tags: ['demon'], mul: { hp: 4.2, atk: 1.12, def: 1.3, res: 1.4 }, skills: ['b_cross', 'b_breath', 'e_smash'], guard: 6 },
+  morga:    { name: '의원 모르가', like: 'demon', sprite: 'b_witch', pal: 'plague', tags: ['demon'], mul: { hp: 4.6, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_plague', 'b_quake', 'b_sumSkel', 'e_smash'], guard: 6 },
+  bonewyrm: { name: '목척교 뼈용', like: 'demon', sprite: 'b_dragon', pal: 'bone', tags: ['undead'], mul: { hp: 5.0, atk: 1.2, def: 1.4, res: 1.3 }, skills: ['b_breath', 'b_sumSkel', 'b_dark'], guard: 6 },
   apostle:  { name: '잿불의 사도', like: 'demon', sprite: 'b_demon', pal: 'avatar', tags: ['demon'], mul: { hp: 4.8, atk: 1.15, def: 1.3, res: 1.4 }, skills: ['b_cross', 'b_erupt', 'e_smash'], guard: 6 },
   glacia:   { name: '서리용 글라시아', like: 'demon', sprite: 'b_dragon', pal: 'ice', mul: { hp: 5.2, atk: 1.2, def: 1.4, res: 1.5 }, skills: ['b_frost', 'b_breath', 'e_smash'], guard: 6 },
-  ignar:    { name: '용암용 이그나르', like: 'demon', sprite: 'b_dragon', pal: 'lava', tags: ['fire'], passive: 'fireborn', mul: { hp: 5.6, atk: 1.25, def: 1.4, res: 1.5 }, skills: ['b_erupt', 'b_breath', 'b_quake'], guard: 6 },
-  sluice:   { name: '물먹은 문지기', like: 'golem', sprite: 'b_brute', pal: 'ice', mul: { hp: 5.4, atk: 1.18, def: 1.35, res: 1.4 }, skills: ['b_sluice', 'b_quake', 'e_smash'], guard: 5 },
-  chime:    { name: '빈 종의 파수꾼', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6, mag: 1.15, def: 1.9, res: 1.5, spd: 1.05 }, skills: ['b_chime', 'b_blink', 'b_frost'], guard: 5 },
+  ignar:    { name: '불마루의 이그나르', like: 'demon', sprite: 'b_dragon', pal: 'lava', tags: ['fire'], passive: 'fireborn', mul: { hp: 5.6, atk: 1.25, def: 1.4, res: 1.5 }, skills: ['b_erupt', 'b_breath', 'b_quake'], guard: 6 },
+  sluice:   { name: '갑천 수문지기', like: 'golem', sprite: 'b_brute', pal: 'ice', mul: { hp: 5.4, atk: 1.18, def: 1.35, res: 1.4 }, skills: ['b_sluice', 'b_quake', 'e_smash'], guard: 5 },
+  chime:    { name: '한빛탑의 큰 종', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6, mag: 1.15, def: 1.9, res: 1.5, spd: 1.05 }, skills: ['b_chime', 'b_blink', 'b_frost'], guard: 5 },
   herald:   { name: '어스름에 묶인 김철수', like: 'darkMage', sprite: 'b_caster', pal: 'jade', mul: { hp: 6.5, def: 3.0, res: 1.5, mag: 1.2, spd: 1.1 }, skills: ['b_cross', 'b_meteor', 'b_blink', 'b_curse'], guard: 0, phase2: 'duskking' },
   duskking: { name: '어스름의 왕', like: 'demon', sprite: 'b_dusk', pal: 'jade2', tags: ['demon'], mul: { hp: 5.6, atk: 1.22, def: 1.35, res: 1.5, spd: 1.1 }, skills: ['b_judge', 'b_cross', 'b_breath', 'b_dark', 'e_smash'], guard: 0 },
   keeper:   { name: '갱도지기', like: 'golem', sprite: 'b_brute', pal: 'obsidian', mul: { hp: 2.8, atk: 1.15, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_cavein', 'b_quake', 'e_smash'], guard: 4,
@@ -12690,13 +12720,24 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.63.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.63.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.64.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.64.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.64.0', date: '2026-12-25', tag: '이야기', title: '불 켜진 집',
+    lead: '갑천 건너 탑이 두 번 깜빡이자 부엌 등잔도 두 번 깜빡였어요. 전민동 회관에 걸려 온 첫 전화, 기억나세요?',
+    items: [
+      ['새로', '서막에서 북쪽 문을 잠근 뒤 같은 자리에서 이천 년이 흘러요. 천막 옆에 마을이 자라고, 갑천에 다리가 놓이고, 빛의 고리가 한빛탑 전망대가 돼요.'],
+      ['변경', '나루의 아침과 해준의 저녁이 어떻게 이어지는지 대화와 줄거리에 담았어요. 마을에서 만난 이웃을 전투에서도 알아보도록 이름과 등장 장면을 맞췄어요.'],
+      ['고침', '서막에서 큰 빛줄기가 지난 자리에 병사들이 너무 일찍 돌아오던 장면을 고쳤어요.'],
+      ['새로', '가방과 전리품에서 장비를 고를 때 새로 쓰거나 놓치는 기술을 보여 줘요. 짝 장비를 고르는 중이 아니면 동료들의 기술을 살리는 차림도 함께 찾아요. 마음에 드는 쪽을 한 번 누르면 돼요.'],
+      ['안내', '붉은 집게 창은 기본 공격 게이지를 아끼는 대신 기술과 필살기가 막혀요. 가방에 병과에 맞는 무기가 있으면 공격이 조금 낮아져도 봉인을 풀 수 있는 차림을 찾아요.'],
+      ['변경', '본편에서 조작하는 사람이 선장의 갈고리 작살을 던지면 줄이 팽팽해졌다 돌아와요. 붉은 집게 창은 기본 공격을 할 때 집게가 맞물려요.'],
+      ['고침', '무기를 바꾸면 아래 기술 줄이 바로 바뀌어요. 봉인된 기술을 눌러도 앞서 내린 명령을 거두지 않아요.']
+    ] },
   { ver: '5.63.0', date: '2026-12-25', tag: '설치', title: '앱으로 설치하세요',
     lead: '첫 화면의 금빛 단추를 누르면 휴대폰에 앱으로 설치됩니다.',
     items: [
@@ -21378,37 +21419,37 @@ DS.SUPPER = {
 };
 
 var BOSS = {
-  grok: { title: '지붕을 날린 두목', say: '내 팔 좀 잡아 줘!', last: '여보? 당신이야?' },
+  grok: { title: '쌀가마를 놓지 못하는 남편', say: '내 팔 좀 잡아 줘!', last: '여보? 당신이야?' },
   shewolf: { title: '등불을 물고 온 어미', say: '(등불을 떨어뜨리고 으르렁댄다.)', last: '(새끼 셋을 하나씩 핥아 준다.)' },
-  bargan: { title: '눈 감고 지키는 고개', say: '나 눈 안 뜬다. 진짜다!', last: '…손 좀 씻고 얘기하자.' },
-  heron: { title: '다리의 표 장수', say: '그 애가 또 불러요! 제발 이 말 좀 세워 줘요!', last: '가만있어 봐요. 이번엔 끝까지 들어 볼게요.' },
-  tormak: { title: '답장을 지키는 뿔', say: '내가 숙이면 바위가 떨어져요!', last: '끊어졌다! 보리야, 편지 받아!' },
-  pippin: { title: '열쇠를 몽땅 거둔 이', say: '왜 내 그림자가 칼을 들고 있지?', last: '열쇠 받아요! 맨 끝에 작은 거!' },
-  twinsnake: { title: '저녁을 빌려준 형제', say: '내 목 말고 저 손을 물라고!', last: '조용히 해 봐. 애들 소리가 나.' },
+  bargan: { title: '등불을 실은 수레를 막아선 거인', say: '나 눈 안 뜬다. 진짜다!', last: '…손 좀 씻고 얘기하자.' },
+  heron: { title: '마지막 손님을 기다리는 사공', say: '그 애가 또 불러요! 제발 이 말 좀 세워 줘요!', last: '가만있어 봐요. 이번엔 끝까지 들어 볼게요.' },
+  tormak: { title: '편지 위로 떨어질 바위를 받친 거인', say: '내가 숙이면 바위가 떨어져요!', last: '끊어졌다! 보리야, 편지 받아!' },
+  pippin: { title: '감나무 집을 지키는 이', say: '왜 내 그림자가 칼을 들고 있지?', last: '열쇠 받아요! 맨 끝에 작은 거!' },
+  twinsnake: { title: '같은 종에서 다른 날을 듣는 형제', say: '내 목 말고 저 손을 물라고!', last: '조용히 해 봐. 애들 소리가 나.' },
   volko: { title: '장작 배의 선장', say: '배를 붙들어야지! 다들 왜 날 잡아!', last: '어이쿠, 내 모자. 내 점심!' },
   warden: { title: '돌에 시간을 새기는 이', say: '발을 막아라! 물이 또 찬다!', last: '어서 저 손을 펴 줘라.' },
   nuri: { title: '어제의 얼굴을 비추는 물', say: '어느 쪽이 진짜인지 맞혀 봐!', last: '발밑까지는 못 속이겠네.' },
   shara: { title: '아이를 업은 전갈', say: '내 꼬리가 말을 안 들어!', last: '저 애 좀 받아 줘!' },
-  tombbeast: { title: '제 턱을 건넨 문지기', say: '왼발을 다치면 안 돼요!', last: '아, 이젠 턱을 괼 수 있겠어요.' },
+  tombbeast: { title: '끊어진 다리를 잇는 돌짐승', say: '왼발을 다치면 안 돼요!', last: '아, 이젠 턱을 괼 수 있겠어요.' },
   king: { title: '이름 두 글자를 지킨 왕', say: '내 팔을 놔라! 저 아이가 먼저다!', last: '잡았다! 봄아, 숨 쉬어 봐.' },
   mire: { title: '마흔 번 누나가 된 친구', say: '해준아, 나 좀 잡아 줘!', last: '이제 그만 연습해도 되지?' },
   orbel: { title: '두 고리를 짊어진 아빠', say: '돌이 떨어져요! 피해요!', last: '보리야, 이제 손이 펴져.' },
   hagen: { title: '편지를 가로챈 사냥꾼', say: '활 앞에 서지 마! 비켜!', last: '내가 다친 새 좀 봐도 될까?' },
   gatekeeper: { title: '열까지 세는 문지기', say: '아홉. 열. 아홉. 열!', last: '잠깐. 입이 좀 열려.' },
-  basil: { title: '꼬리가 먼저 말하는 뱀', say: '내 말은 듣지 마!', last: '어휴. 혀가 두 개라 고생이지.' },
-  belmar: { title: '세 번째 종을 막는 오빠', say: '내 팔이 또 움직여요!', last: '나루야, 거기 있니?' },
+  basil: { title: '대합실에서 길을 바꾸는 뱀', say: '내 말은 듣지 마!', last: '어휴. 혀가 두 개라 고생이지.' },
+  belmar: { title: '기차를 붙들어 둔 오빠', say: '내 팔이 또 움직여요!', last: '나루야, 거기 있니?' },
   ilva: { title: '익숙한 목소리', say: '촛불이 꺼지기 전에 소원을 빌어요.', last: '초가 하나 남았네요.' },
-  kardan: { title: '아기를 지키는 성주', say: '조심해! 요람에 흠집 난다!', last: '애는요? 울지 않아요?' },
-  swarm: { title: '지워진 글자들의 떼', say: '빈칸으로 남겨 둬!', last: '글씨가… 도로 떠오른다.' },
-  roen: { title: '열두 형제의 맏이', say: '창이 몇 개나 가렸지?', last: '막내야. 괜찮아?' },
-  morga: { title: '기침을 다 가져간 의원', say: '기침이 나와요. 다들 뒤로 물러서요!', last: '이제 아기 자는 소리가 들려요.' },
+  kardan: { title: '아기를 위해 종을 녹이려는 제빵사', say: '조심해! 요람에 흠집 난다!', last: '애는요? 울지 않아요?' },
+  swarm: { title: '대피 도장 밑에서 나온 글자들', say: '빈칸으로 남겨 둬!', last: '글씨가… 도로 떠오른다.' },
+  roen: { title: '가족이 돌아올 창을 지키는 형', say: '창이 몇 개나 가렸지?', last: '막내야. 괜찮아?' },
+  morga: { title: '열두 환자 대신 기침하는 의사', say: '기침이 나와요. 다들 뒤로 물러서요!', last: '이제 아기 자는 소리가 들려요.' },
   bonewyrm: { title: '밤에만 걷는 산', say: '(코끝이 씰룩거린다.)', last: '(두 앞발을 소중히 모은다.)' },
   apostle: { title: '길을 태우는 화덕지기', say: '이 길은 우리 왕께서 쓰실 겁니다.', last: '잉크가 참 질기군요.' },
   glacia: { title: '창문 속의 겨울', say: '(창문에 하얀 숨을 불어넣는다.)', last: '(얼음에 아이 손바닥 자국이 난다.)' },
   ignar: { title: '보문산에 잠든 집주인', say: '(몸을 뒤척이자 산이 들썩인다.)', last: '(주둥이로 흙을 조금 더 긁어모은다.)' },
-  sluice: { title: '닫으라는 명령', say: '전원 대피. 수문을 닫습니다.', last: '아직… 한 명…' },
-  chime: { title: '주인 없는 종소리', say: '이상 없음. 전원 귀가.', last: '거기 누구 없어요?' },
-  herald: { title: '문을 떠받친 집주인', say: '내 손이 말을 안 들어! 물러서!', last: '발로라도 버틸 테니까!' },
+  sluice: { title: '마지막 한 명을 세지 못한 문지기', say: '전원 대피. 수문을 닫습니다.', last: '아직… 한 명…' },
+  chime: { title: '빵집마다 작은 종을 깨우는 소리', say: '이상 없음. 전원 귀가.', last: '거기 누구 없어요?' },
+  herald: { title: '아이들 곁에 남은 옛 맹주', say: '내 손이 말을 안 들어! 물러서!', last: '발로라도 버틸 테니까!' },
   duskking: { title: '둘에서 멈춘 시계', say: '시간입니다. 댁으로 돌아가십시오.', last: '아직 한 사람이 남았는데.' },
   // 갱도지기는 층마다 이름이 다르다 (floors[층 - 1])
   keeper:     { title: '갱도 야간 경비 석상',           say: '내려가지… 마라…',                                   last: '올라가지도… 마라…',
@@ -22151,19 +22192,19 @@ var GEN = {
 DS.LORE = {
   // 새 게임 도입. 마지막 줄은 조작 안내 — 옛 시대에서 온 맹주에게는 prologueR 을 쓴다
   prologue: ['「맹주 {hero} 님, 회관에 밥이 좀 남았어요?」',
-    '훈련을 마친 이웃들이 부엌에 얼굴을 들이밀었다. 나는 마지막 만두를 도로 내려놨다.',
+    '훈련을 마친 이웃들이 빈 튀김소보루 봉투를 흔들었다. 나는 마지막 만두를 도로 내려놨다.',
     '나는 대전 유성구 전민동을 지키는 맹주다. 오늘은 회관 저녁 당번이다.',
-    '창밖 엑스포아파트 중앙광장에선 열 가문의 깃발이 하나씩 내려가고 있었다.',
-    '내 깃발만 남자 갑천 건너 한빛탑이 깜빡였다. 부엌에 대대로 걸어 둔 등잔도 같이 깜빡였다.',
-    V(G('얘야, 부엌 전화 울린다! 저 등잔에 처음 불을 붙인 날부터 우리가 기다리던 전화야.'), {parcel:'ring'}),
+    '엑스포아파트 중앙광장에서 열 가문이 깃발을 내리면, 저녁 당번이 부엌 창가에 등잔을 건다.',
+    '내가 등잔을 거는데 갑천 건너 한빛탑이 두 번 깜빡였다. 손에 든 등잔도 똑같이 두 번.',
+    V(G('얘야, 부엌 전화 좀 받아 봐! 우리가 탑에서 불씨를 받아 온 날부터 기다리던 전화야.'), {parcel:'ring'}),
     H('선대님들, 저건 전화선이 끊어진 지가… 어? 등잔불이 전화선까지 이어져요. 여보세요?', {parcel:'phone'}),
     {w:'낯선 남자', parcel:'phone', t:'거기 불 켜진 집 맞습니까? 애들이 저 불 따라가면 집이라고 해서요. 혹시 밥 좀 남았습니까?'},
     H('네. 지금 더 안치면 돼요. 몇 명이나 돼요?', {parcel:'phone',signal:1}),
     {w:'낯선 남자', parcel:'phone', t:'다들 손 들어 봐. 넌 왜 두 손을 다 들어? 아, 옆에 잠든 애 것까지? 그럼 맞네.',
       signal:2},
     {w:'낯선 남자', parcel:'phone', t:'스물여덟 명입니다. 여긴 북쪽 문 안이에요. 제가 애들 데리고 나갈 길을 찾고 있습니다.'},
-    V(G('북쪽 문을 닫을 때 우린 밖에서 불을 지키겠다고 약속했어. 그게 너희 부엌에 있는 등잔이야.'), {parcel:'phone'}),
-    H('한빛탑 밑에 있는 그 문이요? 그럼 이 아이들이 이천 년이나 우리를 기다렸다고요?', {parcel:'phone'}),
+    V(G('그분이 안에서 왕을 막는 동안 우린 밖에서 불을 켜 두기로 했어. 아이들이 집을 찾아오게.'), {parcel:'phone'}),
+    H('한빛탑 밑의 북쪽 문은 이천 년 전에 닫았잖아요. 그럼 아이들은 언제 들어간 거예요? 여보세요?', {parcel:'phone'}),
     '등잔불이 잦아들며 전화가 끊겼다. 전민동 마을 방송을 맡은 윤슬이 녹음기를 들고 뛰어왔다.',
     {w:'윤슬', t:'방앗간 소리를 녹음하다가 애가 저를 부르는 걸 들었어요. 들어 보세요. 이 남자 목소리도요.'},
     H('그분 맞아요! 윤슬 씨, 갑천 둔치 방앗간으로 가요. 다들 쌀 좀 씻어 주세요. 스물아홉 명분이요.'),
@@ -22171,7 +22212,7 @@ DS.LORE = {
     H('아이들 데리고 오시는 분도 드셔야죠.'),
     M('준비되면 마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.')],
   prologueR: ['「맹주 {hero} 님, 저녁 당번이세요. 회관에 손님들이 오신대요.」',
-    '전민동 회관에 늘 비워 둔 식탁이 있다. 한빛탑이 깜빡이자 그 위의 등잔도 불을 밝혔다.',
+    '전민동 회관에 늘 비워 둔 식탁이 있다. 한빛탑이 두 번 깜빡이자 그 위의 등잔도 두 번 깜빡였다.',
     {t:'등잔불이 끊어진 전화선까지 이어졌다. 내가 먼저 수화기를 들었다. 「거기 밥 좀 남았습니까?」',parcel:'ring'},
     H('네, 불 켜진 집 맞아요. 이번엔 제가 먼저 받았네요. 몇 명이나 돼요?',{parcel:'phone',signal:1}),
     {w:'낯선 남자',parcel:'phone',signal:2,t:'다들 손 들어 봐. 넌 왜 두 손을 다 들어? 아, 옆에 잠든 애 것까지? 그럼 맞네.'},
@@ -22275,8 +22316,8 @@ function OUTRO5(k) {
 var SCN = {
   1: {
     intro: [
-      '갑천 둔치 방앗간에 도착하니 그록이 지붕 위에서 쌀가마를 끌어안고 있었다.',
-      H('그록 씨, 저녁 먹으러 오시라고 했지 쌀까지 가져오시라고는 안 했는데요.'),
+      '윤슬이 녹음한 소리를 따라 갑천 둔치 방앗간으로 갔다. 이웃 그록이 쌀가마를 안고 지붕에 매달려 있었다.',
+      H('그록 씨! 쌀 한 가마 얻으러 왔는데, 거기까지 올라가야 돼요?'),
       B('grok', '나 좀 내려 줘요! 이 쌀이 자꾸 하늘로 올라가요!'),
       '그록이 가마를 놓자 쌀알이 한 줄로 날아가 한빛탑 불빛 속으로 사라졌다.',
       W('윤슬', '잠깐만요. 녹음기 껐는데도 들리잖아요. 저기, 쌀 씻어 놓은 물에서요!'),
@@ -22285,11 +22326,11 @@ var SCN = {
       B('far', '맞습니다! 방금 쌀이 한 줌 떨어졌어요. 애들이 다들 입을 벌리고 위만 쳐다보고 있습니다.'),
       H('생쌀을 그렇게 먹으면 배 아파요. 저희가 북쪽 문을 열고 밥을 가져다드릴게요.'),
       B('far', '안 됩니다! 제가 아이들을 찾으러 들어와서 어스름의 왕을 가둬 놨어요. 문을 열면 왕도 나갑니다.'),
-      W('윤슬', '잠깐만요. 그럼 북쪽 문이 닫히던 날 아이들을 찾으러 들어간 분이 지금 우리랑 얘기하고 계신 거예요?'),
+      W('윤슬', '그럼 우리 동네에서 대대로 불을 켜고 기다린 사람이… 잠깐, 맹주님! 지붕 위에 그록 씨가!'),
       '그록이 바닥에 떨어졌다. 그의 발밑에서 검은 연기가 피어올라 두 팔을 휘감았다.',
       B('grok', '여보, 안에서 문 잠가! 내가 또 방앗간을 부수려고 해!'),
       C('inf', '저 연기가 그록의 팔을 잡아당겨. 어스름이 여기까지 새고 있어!'),
-      H('그록 씨, 제 쪽을 보세요. 제가 팔을 붙들 테니까 힘을 빼세요!')
+      H('그록 씨, 제가 팔을 잡을게요! 다들 그록 씨 다치지 않게 연기만 떼어 내요!')
     ],
     outro: [
       '연기가 걷혔다. 그록은 안에 갇힌 아내를 꺼내려고 다시 문을 밀었다.',
@@ -22301,7 +22342,7 @@ var SCN = {
       B('far', '저는 김철수입니다. 문밖에도 무사히 집으로 돌아간 사람들이 있군요.'),
       G('우리랑 함께 문을 막은 맹주야. 아이들이 남았다며 혼자 들어갔어. 우린 시키는 대로 문을 닫았고.'),
       H('그때 찾으러 가신 아이들이 아까 전화로 말씀하신 스물여덟 명이에요?'),
-      B('far', '그때 찾은 아이는 스물일곱이에요. 전화하기 직전에 옷이 흠뻑 젖은 애가 와서 스물여덟이 됐어요.'),
+      B('far', '그날 스물일곱을 찾았어요. 전화하기 직전에 젖은 아이가 하나 더 왔어요. 그래서 스물여덟이 됐어요.'),
       parcel('line', '빵 자루를 멘 기사가 달려왔다. 아이들을 줄 세우려고 「줄 끝」 팻말까지 챙겨 왔다.'),
       parcel('line', W('보리', '성심기사단에서 온 보리예요. 음식이라면 저희가 맡을게요. 저 안으로 어떻게 보내셨어요?')),
       '젖은 아이가 종이배를 띄웠다. 배가 솥 가장자리를 넘어 이쪽 쌀뜨물 위로 미끄러져 왔다.',
@@ -22387,7 +22428,7 @@ var SCN = {
       X('3a', '바르간이 세운 화살표를 따라 엑스포다리 아래로 내려갔다. 어두운 굽이마다 등이 켜져 있었다.'),
       X('3b', '바르간이 일행의 짐을 지고도 먼저 엑스포다리에 닿았다. 빈손인 일행은 언덕에서 숨을 골랐다.'),
       X('3-', '엑스포다리의 빨간 아치 아래에서 누군가 손을 흔들었다.'),
-      B('heron', '다리 입장료는 없어요! 다만 저쪽으로 건너가시려면 안전을 위해 배표를 사셔야 합니다.'),
+      B('heron', '한 분에 한 장씩, 배표 챙겨 가세요! 건너가시면 꼭 돌려주세요. 그래야 몇 분이 건넜는지 알아요.'),
       H('다리로 걸어갈 건데 배표를 왜 사요?'),
       B('heron', '물 밑으로 걸어간 손님을 제가 한 분 봐서 그래요. 전 그날부터 물이 무섭습니다.'),
       W('윤슬', '그게 제 동생이에요. 그날 배를 어디까지 돌리셨어요?'),
@@ -22471,10 +22512,10 @@ var SCN = {
       V(W('나루', '그 말, 사당에 있는 오빠한테도 꼭 전해 주세요. 오빠가 거기서 종을 쳐요.'), {ferry:'-'}),
       V(parcel('litKitchen', W('나루', '불이 보였다 안 보였다 해요. 사당에 있는 오빠한테도 불 켜 뒀다고 전해 주세요.')), {ferry:'l'}),
       V(parcel('breath', W('나루', '후우. 후우우. 아저씨, 저도 마중 나가고 싶은데요. 사당에 있는 우리 오빠는 잘 불어요.')), {ferry:'r'}),
-      B('pippin', '저 위 사당 말이야? 거긴 한빛탑이 서기도 전에 종 치던 사람이 사라졌는데.'),
+      B('pippin', '저 위 사당 말이냐? 마지막으로 종을 친 사람이 그날 사라졌어. 북쪽 문이 열리던 날.'),
       W('윤슬', '나루야, 오빠가 사당에 간 게 언제야?'),
       W('나루', '오늘 아침이요. 다들 깃발 들고 북쪽으로 가던데요. 오빠는 종 쳐서 사람들 깨운다고 했어요.'),
-      C('mon', '그날 밤 열 가문이 고리를 당겨 한빛탑을 세웠어요. 이천 년 전 일이에요.', '그날 밤에 우리가 고리를 당겨 한빛탑을 세웠지. 그게 벌써 이천 년 전이야.'),
+      C('mon', '그날 밤 열 가문이 고리를 당겨 문을 잠갔어요. 지금 한빛탑이 선 자리예요. 이천 년 전 일이에요.', '그날 밤 우리가 고리를 당겨 문을 잠갔지. 지금 한빛탑이 선 자리에. 나루야, 그게 이천 년 전이야.'),
       W('윤슬', '피핀 아저씨는 여기서 기다려 주세요. 우린 계족산 사당으로 가요. 오빠한테 전할 말도 있고요.')
     ]
   },
@@ -22482,7 +22523,7 @@ var SCN = {
     intro: [
       '계족산 사당 마당에 구렁이 한 마리가 똬리를 틀고 있었다. 머리가 둘인데 서로 종을 안 놓아 줬다.',
       B('twinsnake', '왼쪽부터 들어요. 난 종을 치던 사람 목소리를 기억해요. 오른쪽 쟤는 오늘 들은 것만 떠들어 대고.'),
-      H('저희가 찾는 사람이 여기서 종을 쳤어요. 둘 다 들려주세요.'),
+      H('그날 아침에 나루 오빠가 종을 쳤죠? 그 소리부터 들려주세요. 그다음엔 오늘 소리도요.'),
       parcel('firstBell', '왼쪽 머리가 입을 벌리자 종이 두 번 울렸다. 달려가는 사람들 틈에서 나루가 외쳤다.'),
       parcel('firstBell', W('나루', '오빠! 나랑 같이 가! 왜 혼자 거기 있어!')),
       parcel('firstBell', W('벨마르', '한 번 더 쳐야 다들 숨지. 먼저 가 있어. 금방 데리러 갈게.')),
@@ -22500,7 +22541,7 @@ var SCN = {
       parcel('bellDusk', W('나루', '아저씨, 저 배고파요. 우리 집 가는 길 아세요?')),
       parcel('bellDusk', B('far', '불 켜진 집을 찾고 있단다. 내 친구들이 우리가 나올 때까지 불을 켜 두겠다고 했거든.')),
       parcel('otherBell', '나루의 말이 채 끝나기도 전에 해준이 기침 소리가 들렸다. 물을 잔뜩 삼킨 아이가 숨을 몰아쉬었다.'),
-      W('윤슬', '나루가 들어간 날하고 해준이가 물에 빠진 날이 저 안에선 같은 저녁이었어. 얘들아, 배고팠겠다.'),
+      W('윤슬', '나루는 전쟁 때, 해준이는 열네 해 전 큰물에 들어갔는데… 안에선 아직 그날 저녁이구나. 배고팠겠다.'),
       parcel('berry', '보리가 자전거를 세웠다. 딸기시루 상자를 열자 한쪽으로 쏠린 딸기가 우르르 굴러 나왔다.'),
       W('보리', '답장 다 돌리고 왔어요. 엄마한테도 전화했어요. 왜 하필 오늘부터 저쪽 소리가 들리냐고요.'),
       W('보리', '늑대골 등불을 돌려놔도 소용없대요. 성심당이 한빛탑에서 불을 또 빼냈대요. 거기로 소리가 새는 거래요.'),
@@ -22512,7 +22553,7 @@ var SCN = {
   },
   8: {
     intro: [
-      '대청호 부두. 성심기사단 깃발을 단 배 열 척이 줄지어 들어왔다. 선원들이 장작을 호수에 내던졌다.',
+      '대청호 부두에서 보리의 엄마 금실이 깃발을 들었다. 성심기사단의 배 열 척에서 장작이 쏟아졌다.',
       B('volko', '아니, 내일 아침에 그걸로 빵 굽는다며! 싣고 오랄 땐 언제고 이게 무슨 짓이야!'),
       H('그만 던져요! 저기 빨간 배 안 보여요? 사람들 타고 있어요!'),
       W('금실', '장작을 내려야 화덕을 실어요. 기사단은 저 빨간 배를 세워요. 불을 다 옮길 때까진 아무도 못 나가요.'),
@@ -22523,7 +22564,7 @@ var SCN = {
       W('보리', '내가 타던 썰매. 그건 내가 태워도 된다고 했잖아. 탑에서 불을 꺼내도 된다고 누가 그랬어?'),
       W('금실', '저 불로 겨울을 나면 장작 걱정은 끝이야. 네 아버지도 집에 돌아올 수 있대.'),
       W('보리', '아빠가 어디에 계신데? 엄마, 나 좀 보고 얘기해.'),
-      W('금실', '큰물 난 날부터 한빛탑을 받치고 있어. 이 화덕만 가득 채우면 네 아빠가 손을 놔도 된댔어.'),
+      W('금실', '큰물 난 날부터 물속 한빛탑을 받치고 있어. 화덕지기가 이걸 다 채우면 네 아빠가 손을 놔도 된댔어.'),
       parcel('snag', '기사단이 던진 그물에 빨간 배가 걸렸다. 옥분이 보온통을 흔들자 볼코 선장이 갈고리를 빙빙 돌렸다.'),
       H('선장님, 그걸 던지면 사람이 맞아요! 저희가 다리에서 줄을 당기거나 여울에 들어가 그물을 끊을게요!'),
       C('mar', '갈고리에 우리 배까지 걸렸다는 것이다! 선장부터 붙들어!'),
@@ -22683,8 +22724,8 @@ var SCN = {
   },
   13: {
     intro: [
-      '계단 위에서 옥분이 외쳤다. 「셋 다 올라왔어!」 물밑 왕릉에선 임금님이 혼자 물을 퍼내고 있었다.',
-      parcel('maruCrown', B('king', '거기 자전거 탄 아가씨. 이쪽 좀 맡아 주겠나? 손잡이는 없다만.')),
+      '계단 위에서 옥분이 외쳤다. 「셋 다 올라왔어!」 물밑 왕릉에선 늙은 임금님이 혼자 물을 퍼냈다.',
+      parcel('maruCrown', B('king', '거기 자전거 탄 아가씨, 물 좀 같이 푸세. 왕 노릇은 진작에 그만뒀는데 이건 쓸 데가 있구먼.')),
       parcel('maruCrown', '보리가 받아 든 건 왕관이었다. 물을 한 번 뜰 때마다 보석이 한 알씩 빠졌다.'),
       W('보리', '구멍이 자꾸 늘잖아요! 여기 있던 애들은요?'),
       B('king', '스물다섯 다 전민동 근린공원으로 보냈는데, 한 녀석이 도로 왔어. 저기 좀 봐.'),
@@ -23031,7 +23072,7 @@ var SCN = {
   },
   22: {
     intro: [
-      parcel('marketKiln', '원동 불가마에서 첫 빵이 나왔다. 카르단이 대전역 종을 들고 불 앞으로 다가갔다.'),
+      parcel('marketKiln', '원동 불가마에서 빵을 꺼낸 카르단이 이번엔 대전역 종을 집어 들었다. 바로 옆에 요람이 있었다.'),
       parcel('marketCrib', B('kardan', '거기 아기부터 좀 옮겨 줘요! 불똥이 튀잖아요!')),
       parcel('marketCrib', '보리가 요람을 안고 물러섰다. 아기가 손수건에서 삐져나온 생일 초를 잡았다.'),
       parcel('marketCrib', W('보리', '애가 땀에 흠뻑 젖었어요. 왜 이렇게 불 가까이 재워요?')),
@@ -23041,7 +23082,7 @@ var SCN = {
       parcel('reverse', W('윤슬', '동생은 아직 물속 기차에 있어요. 벌써 나왔다고 누가 도장을 찍었죠?')),
       parcel('reverse', B('kardan', '기사단에서 다 나왔다고 했어요. 그래야 갑천 수문을 닫아서 불가마가 물에 잠기는 걸 막는다고요.')),
       parcel('marketTongs', H('수문을 닫으면 안에 있는 애들은 못 나와요. 기차를 보내야 하니까 역의 종을 돌려주세요.')),
-      parcel('marketTongs', '카르단이 종을 내려놓으려는데 화덕지기가 뒤에서 그의 손을 꽉 잡았다.'),
+      parcel('marketTongs', '카르단이 종을 내려놓으려는데 성심당 화덕지기가 뒤에서 그의 손을 꽉 잡았다.'),
       parcel('marketTongs', W('화덕지기', '약속을 잊었어요? 종을 녹여 주면 밤새 불을 대 주기로 했잖아요. 오늘 밤엔 아기를 어디서 재울까요?')),
       parcel('marketTongs', '카르단의 장갑이 타들어 갔다. 그 안에서 어스름이 불꽃처럼 뻗어 나왔다.'),
       parcel('marketTongs', H('보리 씨는 아기를 부탁해요. 저희가 저 손을 떼어 놓을게요!')),
@@ -23288,7 +23329,7 @@ var SCN = {
       W('보리', '아빠는 불이 꺼질 때마다 어깨가 더 눌렸어. 내가 봤어, 엄마. 아빠가 건져 낸 애를 지금 엄마가 가뒀어.'),
       H('단장님, 그 화덕지기는 어스름의 왕이 보낸 부하예요. 탑을 쓰러뜨려서 왕을 꺼내려는 거예요!'),
       parcel('seatKiln', '금실이 깃발을 내렸다. 그때 화덕을 짊어진 이그나르가 줄을 선 사람들 쪽으로 휘청거렸다.'),
-      C('pike', '저 사람이 한 걸음만 더 내디디면 전부 타 버립니다. 여기서 버티겠습니다!'),
+      C('pike', '저 용이 한 걸음만 더 내디디면 화덕이 쏟아집니다. 여기서 버티겠습니다!'),
       H('보리 씨, 팻말은 두고 사람들부터 빼내요. 저희가 화덕을 받칠게요!')
     ],
     outro: [
@@ -23346,8 +23387,8 @@ var SCN = {
   },
   31: {
     intro: [
-      parcel('seatPull', '한빛탑 전망대에서 내려다보니 수문에서 온 뒷칸이 탑 아래로 가라앉고 있었다. 큰 종이 다시 흔들렸다.'),
-      B('chime', '모두 집에 돌아가셨습니다. 불은 이제 저희가 쓰겠습니다.'),
+      parcel('seatPull', '한빛탑 전망대 아래로 뒷칸이 가라앉았다. 머리 위 큰 종이 울릴 때마다 이불 속 가짜 종도 따라 울렸다.'),
+      B('chime', '대피가 끝났습니다. 모두 집에 돌아가셨습니다. 한빛탑의 불을 거두겠습니다.'),
       '고리의 불이 빵집마다 달린 작은 종을 타고 화덕으로 흘러갔다. 금실이 빈 수레를 끌고 왔다.',
       W('금실', '꺼진 고리 두 개에 불을 돌려놨어요. 그런데 저 종이 울릴 때마다 다른 고리가 하나씩 꺼져요!'),
       H('오르벨 씨는요? 아직도 혼자 탑을 받치고 계세요?'),
@@ -23355,7 +23396,7 @@ var SCN = {
       W('보리', '아빠, 조금만 더! 약속한 거 기억하죠? 저 오늘도 짐받이 비워 왔어요!'),
       C('fly', '위에서 보니까 종을 매단 끈이 하나만 남았어요. 저걸 잡으면 멈출 거예요!'),
       '꿈돌이가 탑의 불과 화덕 사이에 별빛으로 벽을 세웠다. 첫 번째 울림에 벽 절반이 떨어져 나갔다.',
-      W('꿈돌이', '열 가문이 처음에 어떻게 문을 닫았느냐? 지금도 그때처럼 함께 고리를 당길 수 있겠느냐?'),
+      W('꿈돌이', '유리 너머를 보거라. 열 가문이 당겨서 문을 잠근 바로 그 고리다. 지금 다시 함께 당길 수 있겠느냐?'),
       G('얘들아, 서두르지 마. 열 집이 따로 당기면 탑이 기울어. 우리가 박자 맞춰 줄게.'),
       H('깃발에 줄을 하나씩 맬게요. 저희가 당길 테니 언제 힘을 줘야 할지 알려 주세요!'),
       parcel('seatRim', '금실이 종을 매단 끈을 낚아챘다. 끈이 손바닥을 훑고 지나갔다. 보리가 자전거를 눕혔다.'),
@@ -23384,7 +23425,7 @@ var SCN = {
   32: {
     intro: [
       parcel('lock', '한빛탑 계단 끝, 어스름의 문에 28번 표가 걸려 있었다. 윤슬이 밧줄을 문 안으로 밀어 넣었다.'),
-      '문 앞에서 김철수가 무릎을 꿇고 아이를 감싸고 있었다. 검은 사슬이 두 팔을 조였다.',
+      '김철수가 해준을 감싸고 있었다. 두 팔을 조인 검은 사슬이 어둠 속으로 이어졌다.',
       B('far', '오지 마세요. 제가 이 아이를 내려놓으면 저놈이 내 팔로 칼을 휘두릅니다.'),
       H('저녁은 몇 인분 준비하면 될까요? 아이 스물여덟에 어른 한 분 맞죠?'),
       B('far', '애들만 세세요. 내가 문을 닫으라고 했는데 나까지 나가면 이 문은 누가 지켜요?'),
@@ -23513,10 +23554,10 @@ var ENDING = [
       parcel('seatMic', H('맹주 자리를 넘겨주고 가는 분들까지 들으셨겠네요. 이제 매일 물어보실 텐데. 대답이 뭐였냐고요.')),
       parcel('seatMic', '창가에서 열 명이 넘는 사람이 동시에 고개를 숙였다. 그록은 솥뚜껑으로 얼굴을 가렸다.'),
       parcel('seatWalk', W('윤슬', '좋아요. 그런데 우리 좀 천천히 걸어요. 제 신발 끈은 오늘 자꾸 풀릴 것 같거든요.')),
-      parcel('seatLamp', '두 사람이 현관을 나서는데 김철수가 불렀다. 한 손에는 부엌 등잔이 들려 있었다.'),
+      parcel('seatLamp', '두 사람이 나서자 김철수가 불렀다. 한빛탑이 두 번 깜빡였다. 손에 든 등잔도 두 번.'),
       parcel('seatLamp', B('dawn', '이거 이제 끄면 되지? 다들 돌아왔잖아.')),
       parcel('seatGlow', H('켜 두세요. 저희 둘 아직 집에 안 왔어요.')),
-      parcel('seatGlow', '옛 맹주가 웃으며 등잔을 창가에 놓았다. 아침 햇살에 가려진 불꽃이 유리에 비친 두 사람을 따라 흔들렸다.'),
+      parcel('seatGlow', '이번엔 옛 맹주가 창가에 등잔을 걸었다. 두 사람이 길모퉁이를 돌 때까지 그 옆에 서서 손을 흔들었다.'),
       parcel('seatGlow', W('윤슬', '이상, 전민동 회관에서 전해 드렸습니다. 아침이 다 되도록 저희 저녁을 기다려 주신 여러분, 고맙습니다.'))
     ];
 
@@ -23907,9 +23948,9 @@ var episodes = [null,
   ['계족산 울림 바위로 보낸 편지가 누구에게 닿을까?',
    '울림 바위에서 온 돌 반쪽으로 해준과 말이 통했다. 나루가 오빠를 기다리는 감나무 집을 찾자.'],
   ['나루가 기다리는 집은 아직 남아 있을까?',
-   '감나무 집에서 나루를 마중하기로 했다. 오늘 아침 사당에 갔다는 오빠는 한빛탑이 서기 전에 사라졌다.'],
+   '감나무 집에서 나루를 마중하기로 했다. 오빠가 사당에 갔다는 오늘 아침은 북쪽 문이 열린 날이다.'],
   ['나루에게는 왜 전쟁이 오늘 아침의 일일까?',
-   '문 안에선 아직 첫날 저녁이다. 성심당이 왜 한빛탑에서 불을 빼냈는지 대청호 부두에서 금실에게 묻자.'],
+   '전쟁 때 들어간 나루와 큰물에 사라진 해준은 같은 저녁을 보낸다. 탑의 불을 옮긴 금실을 만나자.'],
   ['성심당은 한빛탑에서 꺼낸 불로 무엇을 할까?',
    '금실은 화덕이 차면 탑을 받치는 남편이 돌아온다고 믿는다. 옥분이 본 큰물의 기억을 따라 추동 나루로 간다.'],
   ['옥분은 왜 강으로 돌아가지 못했을까?',
@@ -23921,7 +23962,7 @@ var episodes = [null,
   ['돌짐승이 왼발을 들지 않는 이유는 뭘까?',
    '옥분이 두 아이와 달못으로 돌아간다. 기사들이 물길을 막았다. 물밑 왕릉에서 왕에게 수문을 열어 달라고 하자.'],
   ['임금님은 왜 수문을 열지 않고 물을 퍼낼까?',
-   '왕이 봄이를 구하고 수문을 열었다. 달못 계단이 무너졌다. 남은 스물다섯 아이와 다른 길을 찾아야 한다.'],
+   '마루가 봄이를 구하고 수문을 열었다. 달못 계단이 무너져 남은 아이 스물다섯과 다른 길을 찾아야 한다.'],
   ['해준은 어른이 된 누나를 알아볼까?',
    '해준이 누나 손을 잡고 연못으로 달린다. 해준을 구해 준 사람이 한빛탑에 깔리려 한다.'],
   ['탑을 떠받친 오르벨은 왜 자리를 떠날 수 없을까?',
@@ -24026,7 +24067,7 @@ DS.storyTrail = function(s,id) {
   if(!s || !e)return null;
   var prior=id===1 || !!s.cleared[id-1], path=prior && paths[id] && paths[id][DS.chPick(s,id-1)];
   return {
-    before:named(id===1?'한빛탑 아래 북쪽 문 안에서 아이들 밥을 부탁하는 전화가 왔다. 윤슬이 같은 목소리를 녹음한 방앗간으로 간다.':prior ? path||found(s,id-1) : '',s),
+    before:named(id===1?'한빛탑과 회관 등잔이 깜빡이더니 북쪽 문 안에서 전화가 왔다. 윤슬이 같은 목소리를 녹음한 방앗간으로 간다.':prior ? path||found(s,id-1) : '',s),
     ask:named(prior?e[0]:'',s),
     found:named(s.cleared[id]?found(s,id):'',s)
   };
@@ -24039,17 +24080,19 @@ DS.storySoFar = function(s) {
   // 첫 방문의 의문이 풀린 다음에만 다음 목표를 붙인다. 중간에 복귀해도 누구를 왜 찾는지 보인다.
   var aim = n===1 ? '나는 전민동의 맹주다. 한빛탑 아래에는 이천 년 전 열 가문이 잠근 북쪽 문이 있다.' :
     n<5 ? '옛 맹주 김철수가 북쪽 문 안에서 아이들을 찾았다. 윤슬의 동생 해준도 거기 있는지 확인해야 한다.' :
-    n<8 ? '윤슬의 동생 해준과 아이들이 문 안에 갇혀 있다. 한빛탑을 열면 어스름의 왕까지 나온다.' :
+    n<6 ? '해준이 있는 북쪽 문을 열면 어스름의 왕도 나온다. 문을 열지 않고 아이들을 데려와야 한다.' :
+    n===6 ? '나루에게는 전쟁이 오늘 아침 일이다. 계족산 사당에 간 오빠의 종소리를 찾아간다.' :
+    n===7 ? '북쪽 문을 잠근 지 이천 년, 윤슬이 해준을 잃은 지 열네 해. 문 안의 아이들에겐 하룻밤도 지나지 않았다.' :
     n===8 ? (DS.dockRescue(s)?'금실은 탑의 불로 화덕을 채우면 탑을 받치는 남편이 돌아온다고 믿는다.':'윤슬의 어머니 옥분도 해준이 물속으로 걸어가는 걸 봤다.') :
     n===9 ? '열네 해 전 큰물에 보리의 아버지가 해준을 건졌다. 지금도 그분이 한빛탑을 받치고 있다.' :
     n===10 ? '옥분이 집을 알아보고 물속 대전으로 계단을 열었다. 아이 스물여덟을 데리고 달못으로 돌아가야 한다.' :
     n===11 ? '물밑 왕릉에서 아이 셋이 빠져나왔다. 기사단이 출구를 막아 스물다섯이 아직 안에 있다.' :
     n===12 ? '돌짐승이 두 아이를 지키느라 발을 들지 못했다. 불수레가 지나간 자리에 물이 차오른다.' :
-    n===13 ? '왕은 아이들을 살리려고 제 무덤을 허물었다. 그 아래 놀이터에 해준이 보인다.' :
+    n===13 ? '옛 임금 마루가 아이들을 살리려고 무덤을 허물었다. 그 아래 놀이터에 해준이 보인다.' :
     n===14 ? '엄마는 손을 잡지 않아도 된다고 했다. 이번엔 해준이 먼저 누나 손을 잡았다.' :
     n===15 ? '보리에게는 열네 해가 흘렀지만 한빛탑을 버틴 아빠에게는 아직 같은 날이다.' :
     n===16 ? '금실이 편지를 막고 직접 아빠의 답장을 지어냈다. 보리는 그동안 보낸 편지를 품에 안았다.' :
-    n<20 ? '성심당이 큰 종을 울리면 한빛탑의 봉인이 풀린다. 그 전에 아이들을 전민동 회관으로 보내야 한다.' :
+    n<20 ? '성심당의 큰 종이 울리면 한빛탑 아래 갇힌 어스름의 왕이 풀려난다. 그 전에 아이들을 전민동 회관으로 보내야 한다.' :
     n===23 ? '기차가 전민동으로 출발하려면 옥분이 회관 문을 열어야 한다.' :
     n<23 ? '한빛탑을 지키면서 아이들을 데려오려면 역에서 회관으로 가는 기차를 움직여야 한다.' :
     n===24 ? '전민동 회관 문이 열렸다. 윤슬은 내리는 아이들 사이에서 동생 해준을 찾는다.' :
@@ -47552,6 +47595,17 @@ function secondTick(e, me) {
   e.b.classList.toggle('learned', learned);
   e.b.classList.toggle('cooling', left > 0 && learned && !me.dead);
 }
+// 붉은 집게 창은 평타가 빨라지는 대신 기술을 못 쓴다. 기존 이동과 공격 명령을 덮기 전에 알린다.
+function gearSeal(u) { return !!(u && u.fx && u.fx.seal); }
+function explainSeal(b) {
+  deny(b); toast('붉은 집게 창을 들면 기술과 필살기를 쓸 수 없어요. 무기를 바꾸면 다시 쓸 수 있어요.',2600);
+}
+function stampSeal(b) {
+  b.classList.add('gear-sealed');
+  b.setAttribute('aria-disabled','true');
+  b.setAttribute('aria-label',b.getAttribute('aria-label')+', 붉은 집게 창으로 봉인');
+  b.appendChild(h('<i class="gear-stop" aria-hidden="true">봉인</i>'));
+}
 function renderActs() {
   var box = $('#acts'), me = G.sim && G.sim.byId[G.sel]; if (!box) return; box.innerHTML = ''; G.actEls = [];
   // r25 dock: 기술 줄은 늘 자리를 잡는다(기술이 없으면 「기술 없음」 빈 칸) — 마을·필드·싸움에서 아래 띠 높이가 같아 지도가 튀지 않는다
@@ -47574,10 +47628,12 @@ function renderActs() {
         '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + DS.skMp(S) + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');      // 3.2.0: 기술은 게이지를 쓰지 않는다. 값은 마나 하나, 재사용 중이면 그림 위에 남은 초
       var owner=S.asx && DS.thirdFriend(G.save,me,id);
       if (owner) { b.dataset.mentor=owner.name; b.setAttribute('aria-label',owner.name+' · '+b.getAttribute('aria-label')); }
-      if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
+      if (gearSeal(me)) stampSeal(b);
+      else if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
       b.addEventListener('click', function () {
         DS.Audio.unlock();
         var me2 = G.sim.byId[G.sel]; if (!me2) return;
+        if (gearSeal(me2)) { explainSeal(b); return; }
         if (fresh[id]) { delete fresh[id]; b.classList.remove('isnew', 'newp'); var nb0 = $('.newb', b); if (nb0) nb0.remove(); }
         if (me2.auto && rsvTap(me2, id, b)) return;      // 2.2.3: 자동 전투 중 지금 못 쓰는 기술은 예약 (다시 누르면 취소)
         if (me2.mp < DS.skMp(S)) { deny(b, '마나', '마나가 모자라다. ' + Math.floor(me2.mp) + ' / ' + DS.skMp(S)); return; }      // r26: 글 상자 대신 흔들림 + 꼬리표 (다시 누르면 글로)
@@ -47588,7 +47644,7 @@ function renderActs() {
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast((owner ? owner.name+' · ' : '') + S.name + ': ' + S.desc + (DS.triageSkill(G.sim,me,id) ? ' 적이나 빛나는 초상으로 끌어 놓으세요.' : DS.thirdDir(me,S) ? ' 끌어 보면 맞는 적이 보여요.' : DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
-      bindWind(b, id, S, me, function () { clearTimeout(lp); });
+      if (!gearSeal(me)) bindWind(b, id, S, me, function () { clearTimeout(lp); });
       row.appendChild(b);
       G.actEls.push({ b: b, S: S, id: id, p: -1 });
     });
@@ -47652,7 +47708,7 @@ function ultInfo(u) {      // { id: 쓸 수 있는 필살기, born: 타고난 �
   if (u && u.ult && SK[u.ult]) return { id: u.ult, born: u.ult, lock: '' };
   return { id: null, born: born && SK[born] ? born : null, lock: !born ? '필살기가 없다' : !(DS.ultAwake && DS.ultAwake(who)) ? '5단에 깨어난다. 지금 ' + DS.tierOfL(DS.pL(who)) + '단' : '아직 깨어나지 않았다' };
 }
-function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u), me = G.sim.byId[G.sel]; return (me && me.wiSt || '') + ':' + u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
+function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u), me = G.sim.byId[G.sel]; return (me && me.wiSt || '') + ':' + (me && me.skills || []).join(',') + ':' + gearSeal(me) + ':' + gearSeal(u) + ':' + u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
 function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까운 적 (치유·가호는 저 스스로나 가장 다친 가주)
   var foes = G.sim.units.filter(function (v) { return !v.dead && v.side !== u.side && v.side !== 'neutral'; }), d = function (v) { return DS.fpDist ? DS.fpDist(v, u) : Math.abs(v.x - u.x) + Math.abs(v.y - u.y); };      // 2.3.0: 큰 몸은 가장 가까운 칸까지
   if (S.tg === 'self' || S.tg === 'multi') return {};
@@ -47695,6 +47751,7 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
   var i = ultInfo(u), S = i.id && SK[i.id];
   if (!u || u.dead) { deny(b, '없음', '쓸 사람이 쓰러졌다'); return false; }
   if (!S) { deny(b, '5단부터', (i.born ? SK[i.born].name + ': ' : '') + i.lock); return false; }
+  if (gearSeal(u)) { explainSeal(b); return false; }
   if (u.auto && rsvTap(u, i.id, b)) return false;      // 2.2.3: 덜 찼거나 대상이 없으면 예약 (자동 전투 중)
   if (!((u.uc || 0) >= 100)) { deny(b, '충전 ' + Math.floor(u.uc || 0) + '%', S.name + ': 필살 게이지가 아직 덜 찼다. 싸우는 동안 찬다'); return false; }
   var bow = manualUlt(G.sim, u, S);
@@ -47718,11 +47775,12 @@ function ultBtn(row, u, me) {
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast('필살기 ' + nm + ': ' + (S ? S.desc : '') + (lock ? ' (' + i.lock + ')' : ''), 3800); }, 480); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
+  if (!lock && gearSeal(u)) stampSeal(b);
   row.insertBefore(b, row.firstChild);      // 왼쪽 끝에 붙여 둔다 (기술이 넷을 넘어 줄을 밀어도 늘 보인다)
   G.actEls.push({ b: b, ult: id, hid: u.id, S: S, id: id, p: -1, pc: $('.upct', b), lock: lock });
 }
 // r36: 맹주의 필살기가 가득하면 맹주 초상 칩에 금빛 「필」. 싸움 밖에서도 찬 채로 기다린다
-function ultReady(sim, cu) { return !!(cu && !cu.dead && cu.ult && (cu.uc || 0) >= 100); }
+function ultReady(sim, cu) { return !!(cu && !cu.dead && !gearSeal(cu) && cu.ult && (cu.uc || 0) >= 100); }
 function heroU() { var sim = G.sim, sv = G.save; return sim && sv ? sim.byId['c' + sv.hero] : null; }
 function updateUlt(e, me) {
   var uc = Math.floor(me.uc || 0), full = uc >= 100;
@@ -47761,8 +47819,9 @@ function updateActs() {
     var e = els[i];
     if (e.second) { secondTick(e, me); continue; }
     if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 이름 부르기
-    if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
+    if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock && !gearSeal(hu)) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
     if (e.S) {
+      if (gearSeal(me)) continue;
       // 3.2.0: 기술은 게이지를 쓰지 않는다 — 단추는 마나와 재사용만 본다. 테두리(--p)는 재사용이 풀리는 만큼 차오르고, 그림 위에 남은 초가 뜬다
       var cdL = me.cd[e.id] > 0 ? me.cd[e.id] : 0, cdA = cdL > 0 ? Math.max(cdL, (me.cdT && me.cdT[e.id]) || G.sim.skCd(me, e.S) || cdL) : 0, need = G.sim.skCost(me, e.S), nomp = me.mp < DS.skMp(e.S);
       var p = cdL > 0 ? Math.round((1 - cdL / cdA) * 20) * 5 : need > 0 ? Math.round(Math.min(1, me.gauge / need) * 20) * 5 : 100;
@@ -63205,6 +63264,15 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(w==='방앗간 주인')return '그록의 아내';
+  if(w==='화덕지기')return '성심당에서 온 사람';
+  if(w==='낯선 남자')return '북쪽 문 안에서 걸려 온 전화';
+  if(w===DS.BOSSES.grok.name)return '전민동 이웃';
+  if(w===DS.BOSSES.heron.name)return '큰물 때 배를 몬 사람';
+  if(w===DS.BOSSES.king.name)return '물밑 왕릉의 임금';
+  if(w===DS.BOSSES.basil.name)return '대전역 안내 방송';
+  if(w===DS.BOSSES.kardan.name)return '요람 옆에서 빵을 굽는 사람';
+  if(w===DS.BOSSES.chime.name)return '성심당이 탑으로 보낸 종';
   if(id===25 && w.indexOf('모르가')!==-1)return '장태산 병실의 의원';
   if(id===26 && w.indexOf('볼코')!==-1)return '대청호에서 만난 선장';
   if(id===27 && w==='잿불의 사도')return '성심당 화덕지기';
@@ -97304,7 +97372,51 @@ function add(view, p) {
   }
   list.push(p);
 }
+// 선장의 갈고리와 붉은 집게. 조작하는 사람이 실제 공격할 때만 그린다.
+// 줄은 작살 끝과 함께 돌아온다. 적을 끌어오는 효과는 없다.
+function spear(view,e,sim) {
+  if (!sim || !sim.duet || sim.mode!=='scn' || !active(view) || e.id!==DS.G.sel) return;
+  var hook=e.t==='skill' && e.sk==='harpoon', a=view.vu[e.id], u=a && a.u;
+  if (!u || u.role!=='cmd' || u.side!=='ally' || (!hook && !(u.fx && u.fx.seal))) return;
+  var ch=DS.G.save.chars[u.ch], g=ch && DS.gear(ch.w);
+  if (!g || g.core!==(hook?'lance.volko':'lance.claw')) return;
+  var tile=hook ? e.tiles && e.tiles[0] : [e.tx,e.ty];
+  if (!tile || !view.onScreen(tile[0],tile[1])) return;
+  view.spearTrace={id:e.id,hook:hook,x:tile[0]*16+8,y:tile[1]*16+6,at:view.time};
+}
+function spearDraw(view,g) {
+  var p=view.spearTrace;
+  if(!p)return;
+  var t=(view.time-p.at)/(p.hook ? .58 : .32), a=view.vu[p.id];
+  if (!a || a.u.dead || !active(view) || t<0 || t>=1) {view.spearTrace=null;return;}
+  var x=a.x*16+8,y=a.y*16+6,dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy);
+  if (len<3)return;
+  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));g.lineJoin=g.lineCap='round';
+  g.globalAlpha*=Math.min(1,(1-t)*5);
+  function stroke(col,w){
+    g.lineWidth=w+1.2;g.strokeStyle='#15111e';g.stroke();
+    g.lineWidth=w;g.strokeStyle=col;g.stroke();
+  }
+  if(p.hook){
+    var f=Math.min(1,t/.33,(1-t)/.43), tip=4+(len-4)*(1-(1-f)*(1-f));
+    g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(tip*.55,Math.sign(dx||1)*9*(1-f),tip,0);
+    stroke('#ffda84',1);
+    g.translate(tip,0);
+    g.beginPath();g.moveTo(-8,0);g.lineTo(2,0);g.lineTo(-3,-3.5);g.lineTo(-2,-1);
+    g.moveTo(2,0);g.lineTo(-3,3.5);g.lineTo(-2,1);stroke('#78fff4',1.6);
+  } else {
+    g.translate(len,0);
+    var gap=7*Math.pow(Math.max(0,1-t*2.6),2)+Math.max(0,t-.6)*6;
+    for (var k=-1;k<=1;k+=2) {
+      g.beginPath();g.moveTo(-11,k*2);g.quadraticCurveTo(0,k*(13+gap),6,k*gap);
+      g.lineTo(2,k*(3+gap));stroke('#ff7355',2.3);
+      g.beginPath();g.moveTo(-5,k*(5+gap*.5));g.lineTo(1,k*(4+gap*.8));g.lineTo(6,k*gap);stroke('#ffde95',.9);
+    }
+  }
+  g.restore();
+}
 V.handle1 = function (e, sim) {
+  if (e.t==='atk' || e.t==='skill' && e.sk==='harpoon') spear(this,e,sim);
   var before = e.t === 'atk' && this.projs.length, value = handle.apply(this,arguments);
   if (e.t === 'atk' || e.t === 'skill' || e.t === 'ctr') this.strokeContact = null;
   if ((e.t !== 'atk' && e.t !== 'shd' && e.t !== 'hit') || !active(this)) return value;
@@ -97397,7 +97509,9 @@ V.drawFx = function (g,dt) {
     if (!active(this)) list.length = 0;
     for (var i = list.length-1; i >= 0; i--) if (!paint(this,g,list[i],dt)) list.splice(i,1);
   }
-  return draw.apply(this,arguments);
+  var result=draw.apply(this,arguments);
+  spearDraw(this,g);
+  return result;
 };
 })();
 
@@ -99445,11 +99559,11 @@ function key(id) {
   return (f && f.pair) || '';
 }
 function compare(a,b) {
-  return a.gain - b.gain || a.fit - b.fit || b.moves.length - a.moves.length;
+  return (a.learn||0) - (b.learn||0) || a.gain - b.gain || a.fit - b.fit || b.moves.length - a.moves.length;
 }
 // 같은 짝 효과라면 내 앞의 두 사람이 하나씩 가져가도 세 번째 것은 남는다.
 // 가방이 커도 사람마다 효과별 상위 세 점과 다른 사람이 벗어 줄 수 있는 것만 남긴다.
-function slotPlans(s, team, slot) {
+function slotPlans(s, team, slot, tech) {
   var bag = Object.create(null), by = Object.create(null), best = Object.create(null);
   var ids = Object.keys(s.gear).filter(function (id) {
     var g = s.gear[id] > 0 && DS.gear(id);
@@ -99459,24 +99573,26 @@ function slotPlans(s, team, slot) {
   var worn = team.map(function (c) { return c[slot] || ''; });
   var choices = team.map(function (c,i) {
     var base = DS.gearScore(DS.gear(c[slot]), c), count = Object.create(null);
+    var study=tech && lesson(s,c,slot);
     var pool = ids.slice();
     worn.forEach(function (id) { if (id && pool.indexOf(id) < 0) pool.push(id); });
     return pool.map(function (id) {
       var h = DS.hlOf(s,id);
       if (id === c[slot] || (h && h.hc !== c.id) || !DS.canEquip(c,id)) return null;
       var g = DS.gear(id), d = DS.gearScore(g,c) - base;
-      if (!(d > 0)) return null;
-      return { i:i, slot:slot, id:id, old:worn[i], pair:key(id), gain:Math.round(10*d), fit:DS.gearFits(c.cls,g) ? 1 : 0 };
-    }).filter(Boolean).sort(function (a,b) { return b.gain - a.gain || b.fit - a.fit; }).filter(function (x) {
+      var learn=study ? study(g,d) : 0;
+      if (learn<0 || (!(d>0) && !learn)) return null;
+      return { i:i, slot:slot, id:id, old:worn[i], learn:learn, pair:key(id), gain:Math.round(10*d), fit:DS.gearFits(c.cls,g) ? 1 : 0 };
+    }).filter(Boolean).sort(function (a,b) { return b.learn - a.learn || b.gain - a.gain || b.fit - a.fit; }).filter(function (x) {
       if (!bag[x.id]) return true;
       count[x.pair] = (count[x.pair] || 0) + 1;
       return count[x.pair] <= team.length;
     });
   });
   var pairs = worn.map(key), moves = [];
-  function walk(mask,gain,fit) {
-    var tag = pairs.join('|'), old = best[tag], cur = { gain:gain, fit:fit, moves:moves };
-    if (!old || compare(cur,old) > 0) best[tag] = { gain:gain, fit:fit, moves:moves.slice(), pairs:pairs.slice() };
+  function walk(mask,gain,fit,learn) {
+    var tag = pairs.join('|'), old = best[tag], cur = { learn:learn, gain:gain, fit:fit, moves:moves };
+    if (!old || compare(cur,old) > 0) best[tag] = { learn:learn, gain:gain, fit:fit, moves:moves.slice(), pairs:pairs.slice() };
     choices.forEach(function (list,i) {
       if (mask & (1<<i)) return;
       list.forEach(function (x) {
@@ -99488,14 +99604,14 @@ function slotPlans(s, team, slot) {
         var m = { i:i, slot:slot, id:take, old:give, from:by[take] };
         if (give) { by[give] = bag[give] ? null : i; bag[give] = (bag[give] || 0)+1; }
         moves.push(m); pairs[i] = x.pair;
-        walk(mask | (1<<i),gain+x.gain,fit+x.fit);
+        walk(mask | (1<<i),gain+x.gain,fit+x.fit,learn+x.learn);
         pairs[i] = prev; moves.pop();
         if (give) { bag[give]--; by[give] = owner; }
         bag[take]++;
       });
     });
   }
-  walk(0,0,0);
+  walk(0,0,0,0);
   return Object.keys(best).map(function (t) { return best[t]; });
 }
 // loot.js gearFx 는 무기 쪽의 짝을 먼저 쓴다. 같은 이름의 칼 두 자루로는 짝이 맺어지지 않는다.
@@ -99506,21 +99622,21 @@ function links(w,a) {
     return t && tags.some(function (other) { return other && t !== other && other.split('.')[0] === family; }) ? family : '';
   });
 }
-function options(s) {
+function options(s,tech) {
   var team = s.party.map(function (id) { return s.chars[id]; }).filter(function (c,i,all) {
     return c && !c.vac && i === all.indexOf(c) && (c.id === s.hero || DS.bearer(s,c,true));
   });
   if (!team.length || team.length > DS.PARTY_MAX) return [];
   team.sort(function (a,b) { return a.id-b.id; });
   DS.gearRefSave(s);
-  var w = slotPlans(s,team,'w'), a = slotPlans(s,team,'a');
+  var w = slotPlans(s,team,'w',tech), a = slotPlans(s,team,'a',tech);
   var cur = links(team.map(function (c) { return key(c.w); }), team.map(function (c) { return key(c.a); }));
   var pair, power;
   w.forEach(function (weapon) {
     a.forEach(function (armor) {
       var on = links(weapon.pairs,armor.pairs), n = on.filter(Boolean).length;
       var lost = cur.filter(function (k,i) { return k && k !== on[i]; }).length;
-      var p = { team:team, moves:weapon.moves.concat(armor.moves), gain:weapon.gain+armor.gain, fit:weapon.fit+armor.fit,
+      var p = { learn:weapon.learn+armor.learn, team:team, moves:weapon.moves.concat(armor.moves), gain:weapon.gain+armor.gain, fit:weapon.fit+armor.fit,
         on:on, lost:lost, linked:n };
       var withPair = function (q) { return q.lost-p.lost || n-q.linked; };
       if (!pair || (withPair(pair) || compare(p,pair)) > 0) pair = p;
@@ -99536,10 +99652,78 @@ function options(s) {
   return out;
 }
 DS.outfitPlans = function (s) { return DS.gbWithout(s,function () { return options(s); }); };
+// 기술을 남기는 차림은 실제로 출전할 때처럼 영웅의 기술에 두 장비의 기술을 더해 비교한다.
+// 같은 기술을 타고난 경우나 현재 최대 마나로 못 쓰는 경우를 새 기술로 세지 않는다.
+function fighter(s,c) {
+  var hero=c.id===s.hero;
+  return DS.cmdSpec(c,hero,hero ? c.ps : DS.bearer(s,c,true));
+}
+function sealed(u) { return !!(u.fx && u.fx.seal); }
+function usable(u) {
+  return u.skills.filter(function (k) { return DS.SKILLS[k] && DS.skMp(DS.SKILLS[k]) <= u.mmp; });
+}
+function lesson(s,c,slot) {
+  var before=fighter(s,c), known=usable(before), locked=sealed(before), old=DS.gear(c[slot]);
+  var protect=old && old.fx && old.fx.skills;
+  return function (g,d) {
+    var f=g.fx || {}, release=locked && slot==='w';
+    if (f.eng && f.eng.seal) return -1;
+    if (!(d>0) && !release) return -1;
+    if (!release && !protect && !f.skills) return 0;
+    var next=Object.assign({},c);next[slot]=g.id;
+    var after=fighter(s,next), skills=usable(after);
+    if (release && (sealed(after) || !DS.gearFits(c.cls,g))) return -1;
+    if (!locked && known.some(function(k){return skills.indexOf(k)<0;})) return -1;
+    var add=skills.filter(function(k){return known.indexOf(k)<0;});
+    return (release ? 8 : 0)+(DS.gearFits(c.cls,g) ? add.length : 0);
+  };
+}
+function inspect(s,p) {
+  p.changes=[];
+  p.team.forEach(function(c,i){
+    var next=Object.assign({},c), changed=false;
+    p.moves.forEach(function(m){ if(m.i===i){next[m.slot]=m.id;changed=true;} });
+    if (!changed) return;
+    var a=fighter(s,c), b=fighter(s,next), old=usable(a), now=usable(b), f=sealed(a), t=sealed(b);
+    var add=now.filter(function(k){return old.indexOf(k)<0;}), lost=old.filter(function(k){return now.indexOf(k)<0;});
+    if (f===t && (t || (!add.length && !lost.length))) return;
+    var stat=DS.gearPowKind(null,c.cls)==='mag'?'mag':'atk';
+    p.changes.push({i:i,seal:t,open:f&&!t,add:t?[]:add,lost:t||f?[]:lost,stat:stat,
+      from:Math.round(a[stat]),to:Math.round(b[stat]),saving:Math.round(1000*(1-Math.max(.6,b.fx && b.fx.atkTick || 1)))/10});
+  });
+  return p;
+}
+// 짝을 지키기와 풀기가 이미 갈리면 그 두 길을 우선한다. 한 번에 많아야 두 제안.
+// 가방 안에 기술 장비가 없고 벗길 봉인도 없으면 두 번째 탐색을 하지 않는다.
+function routes(s) {
+  var all=options(s).map(function(p){return inspect(s,p);});
+  if (all.length>1) return all;
+  var main=all[0], warn=main && main.changes.some(function(r){return r.seal || r.lost.length;});
+  function special(id) {
+    var g=id && DS.gear(id), f=g && g.fx;
+    return f && (f.skills || f.eng && f.eng.seal);
+  }
+  if (!warn && !s.party.some(function(id){var c=s.chars[id];return c && special(c.w);}) &&
+      !Object.keys(s.gear).some(function(id){return s.gear[id]>0 && special(id);})) return all;
+  var extra=options(s,true)[0];
+  if (!extra || !extra.count || extra.lost || main && extra.linked<main.linked) return all;
+  inspect(s,extra);
+  if (extra.changes.some(function(r){return r.seal || r.lost.length;})) return all;
+  var newSkill=extra.changes.some(function(r){
+    var other=main && main.changes.find(function(q){return r.i===q.i;});
+    return r.open && !(other && other.open) || r.add.some(function(k){return !other || other.add.indexOf(k)<0;});
+  });
+  if (!warn && !newSkill) return all;
+  extra.tech=true;
+  extra.token=JSON.stringify(['tech',extra.token,extra.changes]);
+  all.unshift(extra);
+  return all;
+}
+DS.outfitRoutes=function(s){return DS.gbWithout(s,function(){return routes(s);});};
 DS.outfitWear = function (s,token) {
   // 두 번 누르거나 미리 본 사이에 장비가 바뀌어도 다른 것을 입히지 않는다. 후계 몫은 실제 교체가 끝난 뒤 돌려놓는다.
   return DS.gbWithout(s,function () {
-    var p = options(s).filter(function (x) { return x.token === token && x.count; })[0];
+    var p = routes(s).filter(function (x) { return x.token === token && x.count; })[0];
     if (!p) return null;
     p.moves.forEach(function (m) { DS.equip(s,p.team[m.i],m.id); });
     return p;
@@ -99575,27 +99759,81 @@ function trade(s,first,second) {
   }
   return '';
 }
+// 손에 쥔 물건이 바꾸는 동작까지 보고 고른다. 단순히 마나가 늘어나는 것도 구별한다.
+var hints={
+  harpoon:'두세 칸 앞의 적을 맞혀 느리게 해요.', whirl:'옆에 붙은 적들을 한 칸씩 밀어요.',
+  thunder:'세 칸 안의 적에게 번개를 내려요.', slow:'적의 게이지가 늦게 차요.',
+  cure:'동료의 상태 이상을 풀고 치료해요.', summon:'해골 병사를 불러 함께 싸워요.',
+  curse:'적의 공격과 방어를 낮춰요.', deathCloud:'독안개로 여러 적을 중독시켜요.'
+};
+function delta(r) {
+  return (r.stat==='mag'?'마공':'공격')+' '+r.from+(r.from===r.to ? ' 유지' : '→'+r.to);
+}
+function detail(p,compact) {
+  return p.changes.map(function(r){
+    var a=cls(p.team[r.i]), tag=[], note=[], bad=r.seal || r.lost.length;
+    if (r.seal) {
+      tag.push('기본 공격 게이지 '+r.saving+'% 절약');
+      note.push('기술과 필살기를 쓸 수 없어요.');
+    } else {
+      if (r.open) tag.push('기술 봉인 해제');
+      r.add.forEach(function(k){tag.push(DS.SKILLS[k].name+' 사용');});
+      if (r.lost.length) note.push(r.lost.map(function(k){return DS.SKILLS[k].name;}).join(' · ')+' 사용 불가');
+      else if (r.add.length && hints[r.add[0]]) note.push(hints[r.add[0]]);
+      if (r.open && !r.add.length) note.push('기술과 필살기를 다시 쓸 수 있어요.');
+    }
+    var stat=delta(r);
+    return '<span class="oft-art'+(bad?' oft-cost':'')+'">'+
+      (compact?'':'<b>'+esc((p.count>1?a+' · ':'')+stat)+'</b>')+
+      (tag.length?'<strong>'+esc(tag.join(' · '))+'</strong>':'')+esc(note.join(' '))+'</span>';
+  }).join('');
+}
+function titleOf(p,i) {
+  if(p.lost)return '짝 풀고 장착';
+  if(p.changes.some(function(r){return r.seal;}))return '기본 공격 집중';
+  if(p.changes.some(function(r){return r.open;}))return '기술 되찾기';
+  if(p.tech)return p.changes.some(function(r){return r.add.length;})?'기술 장착':'기술 지키기';
+  return i?'개별 장착':'자동 장착';
+}
 DS.outfitHtml = function (s) {
-  var all = DS.outfitPlans(s);
+  var all = DS.outfitRoutes(s);
   if (!all.length) return '';
   return '<div class="oft">'+all.map(function (p,i) {
     var sub = p.linked ? '<span class="oft-link">'+esc(names(p))+' · 주는 피해 +15% · 받는 피해 −10%</span>' : '';
     if (!p.count) return '<div class="oft-stay">지금 장비로 짝 유지'+sub+'</div>';
-    var title = p.lost ? '짝 풀고 장착' : i ? '개별 장착' : '자동 장착';
+    var title = titleOf(p,i);
     var tag = p.lost ? '짝 효과 해제' : p.linked ? '짝 효과' : p.moves.some(function (m) { return m.from != null; }) ? '물려주기' : '';
-    if (i) tag = trade(s,all[0],p) || tag;
-    return '<button type="button" class="upg oft-pick'+(i ? ' oft-alt' : '')+'" data-upg="'+(i+1)+'" data-kit="'+esc(p.token)+'"><span class="oft-head"><b>'+title+' · '+p.count+'명</b><em>'+esc(tag)+'</em></span>'+rows(p)+sub+'</button>';
+    if (i && !all[0].tech) tag = trade(s,all[0],p) || tag;
+    if (i && all[0].tech && title==='개별 장착') title='능력치 우선';
+    var compact=!tag && p.count===1 && p.changes.length===1;
+    if (compact) tag=delta(p.changes[0]);
+    return '<button type="button" class="upg oft-pick'+(i ? ' oft-alt' : '')+'" data-upg="'+(i+1)+'" data-kit="'+esc(p.token)+'"><span class="oft-head"><b>'+title+' · '+p.count+'명</b><em>'+esc(tag)+'</em></span>'+rows(p)+detail(p,compact)+sub+'</button>';
   }).join('')+'</div>';
 };
 function say(p) {
   var m = p.moves.filter(function (x) { return x.from != null; })[0], c, line;
-  if (m) {
+  if (p.changes.length) {
+    var r=p.changes[0];
+    c=p.team[r.i];
+    if (c.cls==='mar') line=r.seal?'악! 창이 입을 다물어도 저는 안 다뭅니다!':'악! 한 번 더 보여 드리겠습니다!';
+    else if (r.seal) line='이놈 좀 봐. 재주를 부리려니까 딱딱 이를 가네.';
+    else if (r.add.indexOf('harpoon')>=0) line='줄 끝 좀 잡아 줘. 지난번엔 내가 딸려 갔어.';
+    else if (r.add.indexOf('summon')>=0) line='한 명 더 온대. 밥은 안 먹는대.';
+    else if (r.add.indexOf('deathCloud')>=0) line='향이 어때? 아, 맡지는 말고!';
+    else if (r.add.indexOf('whirl')>=0) line='다들 한 걸음만 뒤로. 두 걸음이면 더 좋고.';
+    else if (r.add.indexOf('thunder')>=0) line='머리카락이 서면 내 옆에서 좀 떨어져.';
+    else if (r.add.indexOf('cure')>=0) line='누구야? 아까부터 안 아픈 척하는 사람.';
+    else if (r.add.indexOf('curse')>=0) line='처음엔 칭찬인 줄 알걸. 끝까지 들어 봐.';
+    else if (r.add.indexOf('slow')>=0) line='도망가도 돼. 천천히.';
+    else if (r.open) line='아, 조용해졌다. 자, 어디까지 했더라?';
+  }
+  if (!line && m) {
     c = p.team[m.from];
     line = c.cls === 'mar' ? (m.slot === 'a' ? '악! 지난번 구멍은 다 꿰맸습니다!' : '악! 손잡이는 제가 닦았습니다!') :
       m.slot === 'a' ? '안주머니에 비상금 있으면 내 거야.' :
       DS.gear(m.id).cat === 'bow' ? '네가 쏘니까 화살이 곧게 가네.' :
       c.cls === 'mag' ? '주문은 안 걸었어. 내 손때만 좀 탔지.' : '손잡이 끈은 네 손에 맞춰 다시 감아.';
-  } else if (p.linked) {
+  } else if (!line && p.linked) {
     c = p.team[p.on.indexOf(p.on.filter(Boolean)[0])];
     line = c.cls === 'mar' ? '악! 짝을 찾았습니다!' : p.on.indexOf('sun') >= 0 ? '내가 해 뜰 때 깨울게. 넌 달 뜰 때 깨워 줘.' : '맏이랑 막내가 정해진 건 아니지?';
   }
@@ -99611,7 +99849,7 @@ DS.outfitClick = function (e,s,redraw) {
     box.outerHTML = DS.outfitHtml(s); U.toast('장비가 바뀌었어요. 다시 살펴보세요.'); return true;
   }
   DS.refreshUnits(); U.persist(); U.A('ok');
-  var done = '<div class="upg done oft-done"><b>장비 교체 · '+p.count+'명</b>'+rows(p)+say(p)+'</div>';
+  var done = '<div class="upg done oft-done"><b>장비 교체 · '+p.count+'명</b>'+rows(p)+detail(p)+say(p)+'</div>';
   if (redraw) {
     // 짝을 지키기로 한 뒤 같은 자리에서 두 번 눌러도 짝이 풀리지 않게 결과를 남긴다.
     redraw();
@@ -99620,8 +99858,11 @@ DS.outfitClick = function (e,s,redraw) {
       var next = dex.nextElementSibling;
       if (next && next.classList.contains('oft')) next.innerHTML = done;
       else dex.insertAdjacentHTML('afterend','<div class="oft">'+done+'</div>');
+      box = dex.nextElementSibling;
     }
   } else box.innerHTML = done;
+  // 아래쪽 제안을 눌렀을 때도 교체한 기술과 마지막 말까지 보이게 한다.
+  if (p.changes.length && box && box.isConnected) box.scrollIntoView({block:'nearest'});
   return true;
 };
 })();
@@ -104251,6 +104492,78 @@ DS.parcelArt=function(k){
   var base=k==='lock'||k.indexOf('porch')===0||k.indexOf('seat')===0||k.indexOf('reply')===0||k.indexOf('market')===0||k.indexOf('rail')===0||k.indexOf('maru')===0||k.indexOf('lake')===0||/^(address|replies|pebble|voices|twoSpoons|thirdSpoon|litKitchen|breath|firstBell|otherBell|bellDusk|snag|lastBoat|towBoat|cutBoat|soup)$/.test(k)?'<svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">':DS.daejeonArt(scene).slice(0,-6);
   return base+group('data-bakery="'+k+'"',k==='lock'?seal():parcelArt(k))+'</svg>';
 };
+// 한 자리에서 바라본 갑천. 유리 전망대를 씌운 뒤에도 고리와 등잔의 자리는 움직이지 않는다.
+DS.daejeonYears=function(){
+  var ink='#142039', cream='#fff2be', orange='#ef8849';
+  function grad(id,a,b,c){
+    return '<linearGradient id="yr-'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".69" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>';
+  }
+  function band(cls,s){return group('class="yr-'+cls+'"',s);}
+  function roof(x,y,i){
+    return group('transform="translate('+x+' '+y+')"',
+      r(-28,-32,56,32,'#bd7656')+r(-28,-31,25,31,'#533d49')+
+      r(2,-21,17,12,'#ffd286')+r(9,-21,2,12,ink)+r(-20,-22,12,22,ink)+
+      (i%2?p('M-39-29Q-33-56-8-52Q19-58 36-29Z','#dfa75a'):p('M-40-35Q-21-34-10-54L25-53Q26-39 41-35L25-28H-27Z','#243555'))+
+      l('M-35-31H34','#392842',5)+r(24,-29,4,29,ink));
+  }
+  function crane(x,y,d){
+    return group('transform="translate('+x+' '+y+') scale('+d+' 1)"',
+      l('M0 0V-150H10V0M-45-150H131V-160H-45ZM-42-160L4-191L120-160M4-191V-155M91-150V-80',ink,4)+
+      times(6,function(i){return l('M0-'+25*i+'l10-25',ink,3);})+
+      r(-14,-174,17,14,orange)+r(-42,-151,24,20,ink)+r(74,-80,34,11,'#da9768')+dot(4,-192,4,'#ff7453'));
+  }
+  var first=times(10,function(i){
+    var x=95+59*i+(i>4?64:0), y=446+i%3*6;
+    return p('M'+(x-29)+' '+y+'l27-40 33 40Z',i%2?'#944d42':'#e6ad74')+
+      p('M'+(x-13)+' '+y+'l11-36 9 36Z',ink)+r(x-4,y-72,3,42,ink)+p('M'+(x-1)+' '+(y-71)+'l27 8-27 10Z','#e15340');
+  });
+  var village=times(12,function(i){return roof(38+i*64,436+i%3*8,i);})+
+    times(6,function(i){return roof(97+i*96+(i>=3?75:0),466-i%2*4,i+1);});
+  var ford=times(15,function(i){return r(i*55,489+i%3*4,32,8,'#3e3950');});
+  var wood=r(0,482,840,11,'#462c32')+l('M0 482H840','#efaf6a',3)+times(13,function(i){return r(i*66,470,7,61,ink);})+
+    l('M0 472H840','#41293a',4);
+  var ferry=p('M528 537h130l-27 15h-86Z',ink)+p('M580 465v68h-45Z','#ffde9e')+l('M580 459v82',ink,4);
+  var city=times(19,function(i){
+    var x=41*i,y=428-(i*27)%80;
+    return r(x,y,36,461-y,'#394361')+r(x,y,8,461-y,'#263456')+r(x+14,y-5,14,5,ink)+
+      times(12,function(j){return r(x+11+j%3*8,y+7+Math.floor(j/3)*8,4,4,(i+j)%3?'#ffd997':'#5c6886');});
+  });
+  var beam=group('transform="translate(396 459)"',
+    p('M-75 0L-12-252H12L75 0Z','#ffde7e44')+p('M-34 0L-4-269H4L34 0Z','#fff3c1')+
+    l('M-37 0L-7-121L0-269L7-121L37 0','#ffe689',6));
+  var halo='<ellipse cx="396" cy="329" rx="57" ry="14" fill="none" stroke="#ffaf52" stroke-width="12"/>'+
+    '<ellipse cx="396" cy="329" rx="57" ry="14" fill="none" stroke="#fffacb" stroke-width="5"/>';
+  var glass=group('transform="translate(396 459)"',tower());
+  var bridge=arch(135,107,'#578bdf','#87ecff')+arch(292,112,'#ee5058','#ffbf97')+
+    r(0,490,810,14,ink)+r(0,488,810,4,cream)+r(0,497,810,3,'#ff826a')+
+    times(6,function(i){return p('M'+i*149+' 504h30l-7 10v15h-16v-15Z',ink);});
+  var lamp=group('transform="translate(146 345)"',
+    l('M0-86V-12',ink,5)+r(-22,-14,44,57,'#aa583a')+r(-17,-10,34,45,'#ffbc51')+
+    band('wick',dot(0,11,57,'#ffb53326')+dot(0,11,33,'#ffda6366')+p('M0 30Q-16 28 2-5Q15 27 0 30Z','#ffffd6'))+
+    r(-24,40,48,7,ink)+p('M-28-12L-6-28H6L28-12Z',ink)+l('M-17-12L-13 41M17-12L13 41',ink,4));
+  return '<svg data-city="years" viewBox="16 134 760 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+
+    grad('dawn','#387dae','#ffda9c','#b86747')+grad('noon','#3684bf','#ffe69c','#e26b3e')+
+    grad('dusk','#433a76','#ff9562','#a05250')+grad('night','#101631','#76669b','#ff9d88')+
+    grad('water','#4787a1','#233b64','#091934')+'</defs>'+
+    r(0,130,820,372,'url(#yr-dawn)')+band('village',r(0,130,820,372,'url(#yr-noon)'))+
+    band('works',r(0,130,820,372,'url(#yr-dusk)'))+band('now',r(0,130,820,372,'url(#yr-night)')+
+      times(44,function(i){return dot(31*i%813,140+137*i%213,1+i%2,cream);}))+
+    band('sun',dot(569,270,79,'#fff6aa25')+dot(569,270,59,'#fff7c639')+dot(569,270,42,'#fff7d1'))+
+    p('M42 283l68-12 43 6h90l71 6ZM418 247l67-9 51 4h102l62 5Z','#ffebd17f')+
+    p('M0 392L78 312L143 384L265 308L338 382L411 358L535 403L656 314L729 378L855 311V490H0Z','#50517b')+
+    p('M0 421Q155 339 267 399T530 410T813 365V490H0Z','#24505b')+
+    band('camp',first)+band('village',village)+band('city',city)+
+    band('works',crane(277,455,1)+crane(661,465,-1))+
+    band('light',beam)+band('glass',glass)+band('ring',halo)+
+    p('M0 452Q114 433 187 451T351 451T535 451T810 425V486H0Z',ink)+
+    r(0,471,820,144,'url(#yr-water)')+times(87,function(i){
+      var x=i*131%806,y=473+i*43%143;return r(x,y,5+i*13%48,2,i%3?'#67cfdf66':'#ffc78e99');
+    })+band('reflection',times(17,function(i){return r(380-i*1.2+i%3*6,475+i*7,25+i*2,4,'#ffda87ae');}))+
+    band('camp',ford)+band('village',wood+ferry)+band('works',wood)+band('now',bridge)+
+    p('M0 129H85L200 245L257 259L200 275L80 258V615H0Z','#10192e')+
+    p('M0 595Q88 518 198 574L284 596L454 608L551 590L650 604L810 539V620H0Z',ink)+lamp+'</svg>';
+};
+
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',
     rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day,!strip), moon=day?'#fff9dd':'#fff1c6';
@@ -104436,9 +104749,14 @@ var T = {
   // 싸움이 남긴 것: 열 선대는 모두 살았고, 저마다 크게 다쳤다 (주인 결정). 있는 그대로, 담담하게 말한다
   after: ['서슬은 손가락 둘을, 너울은 한쪽 다리를 잃었다.\n우레는 다시는 말을 타지 못했다.\n바우는 방패를 들던 팔을 잃었고, 달래는 두 손을 데었다.', '등불은 소리를 듣지 못하게 되었다.\n제비는 다시는 날지 못했다.\n솔개는 한쪽 눈을 잃었고, 슬기는 얼굴을 데었다.\n그믐은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
-  dawn: ['긴 밤이 끝나고 해가 떴다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 튀김소보루 줄에서만 싸운다.'],
-  peaceShort: ['이천 년이 흘렀다. 빛의 탑은 한빛탑이 되었다.\n전투민족의 마을은 줄여서 전민이 되었다.'],
+  dawn: ['긴 밤이 끝나고 해가 떴다.\n열 사람은 탑에서 불씨를 받아 왔다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
+  peace: [
+    '갑천 가에 천막을 쳤다.\n돌아올 사람들이 길을 찾도록\n밤마다 등잔에 불을 밝혔다.',
+    '천막 자리에 마을이 생겼다.\n전투민족의 마을, 줄여서 전민.\n아이들은 나룻배로 학교에 다녔다.',
+    '갑천에 다리가 놓이고 도시가 자랐다.\n사람들은 빛의 고리를 유리로 둘러\n전망대를 만들었다.',
+    '이천 년 뒤, 대전 전민동.\n한빛탑의 불이 두 번 깜빡였다.\n회관 등잔도 두 번 깜빡였다.'
+  ],
+  peaceShort: ['이천 년 뒤, 대전 전민동.\n빛의 고리는 한빛탑의 전망대가 됐다.\n탑이 깜빡이자 회관 등잔도 깜빡였다.'],
   last: '오늘, 누가 깃발을 들 것인가.'
 };
 DS.PROLOGUE_TEXT = T;
@@ -105127,17 +105445,18 @@ BP.step = function (dt) {
     // 쓰러진 병사의 자리는 뒤에서 달려온 병사가 채운다. 빛줄기가 지나간 뒤로는 뒤에 남은 사람이 있는 집만 (쓸려 간 집의 빈자리는 비어 있다)
     if (this.moreQ.length && sim.t >= this.moreQ[0].t) { var q = this.moreQ.shift(), own = sim.byId[q.o]; var rs = own && !own.dead ? this.rear.filter(function (r) { return r.on && r.cls === own.cls; })[0] : null; if (own && !own.dead && (rs || !this.beams.length) && this.soldier(own, rs ? rs.x : own.x, rs ? rs.y : Math.min(P.mh - 2, own.y + 8))) { this.more++; if (rs) rearTake(this.rearL, rs); } }
     if (this.kim && !this.kim.dead) this.kim.hp = this.kim.mhp;
-    // 큰 빛줄기가 지나간 줄은 한동안 비어 있다: 그 안으로 들어선 병사는 탄 자리 밖으로 물러선다 (줄을 다시 세울 때까지)
-    if (this.gap && sim.t < this.gap.until) {
-      var G0 = this.gap, gm = (G0.x0 + G0.x1) / 2;
-      for (i = 0; i < this.sol.length; i++) {
-        s = this.sol[i]; if (s.dead || s.x <= G0.x0 || s.x >= G0.x1) continue;
-        var gp = sim.freeNear(s.x < gm ? G0.x0 - 1 : G0.x1 + 1, s.y, s.mt || 'foot', 4);
-        if (gp && (gp.x <= G0.x0 || gp.x >= G0.x1)) { s.order = null; sim.moveTo(s, gp.x, gp.y); sim.emit({ t: 'move', id: s.id, x: gp.x, y: gp.y, dur: 0.3 }); }
-      }
+  }
+  // 전열을 점검하는 0.4초 사이에도 병사는 걷는다. 카메라가 비추는 동안은 매 걸음 뒤에 탄 자리를 비운다.
+  var gap = this.gap;
+  if (gap && sim.t < gap.until) {
+    for (i = 0; i < this.sol.length; i++) {
+      s = this.sol[i]; if (s.dead || s.x <= gap.x0 || s.x >= gap.x1) continue;
+      var left = s.x < (gap.x0 + gap.x1) / 2, side = left ? -1 : 1, edge = left ? gap.x0 : gap.x1;
+      // 양옆이 붐빌 때 안쪽 빈칸을 다시 고르지 않게, 탐색 범위를 바깥에만 둔다.
+      var gp = sim.freeNear(edge + side, s.y, s.mt || 'foot', 1) || sim.freeNear(edge + 3 * side, s.y, s.mt || 'foot', 3);
+      if (gp) { s.order = null; sim.moveTo(s, gp.x, gp.y); sim.emit({ t: 'move', id: s.id, x: gp.x, y: gp.y, dur: 0.3 }); }
     }
   }
-  if (sim.result) sim.result = null;      // 이 싸움에는 이김도 짐도 없다
 };
 BP.maul = function (x1, frac) {
   var sim = this.sim, self = this, out = { sol: 0, rear: [], spots: [] }, n = 0;
@@ -105339,9 +105658,9 @@ function open(done, opt, out) {
     function go() { clearTimeout(t); cardNext = null; next(); }
     cardNext = go;
   }
-  function cards(list, next, ms) {
+  function cards(list, next, ms, frame) {
     var i = 0;
-    (function one() { if (i >= list.length) { cardNext = null; return next(); } showCard(list[i++], ms || (cm ? P.cardCalm : short ? P.cardShort : P.card), one); })();
+    (function one() { if (i >= list.length) { cardNext = null; return next(); } if (frame) frame(i); showCard(list[i++], ms || (cm ? P.cardCalm : short ? P.cardShort : P.card), one); })();
   }
   function hideCard() { card.hidden = true; cardNext = null; tapEl.hidden = true; }
   function tapCard() { if (cardNext && performance.now() - cardAt >= P.guard) { var f = cardNext; A('tap'); guard(f); return true; } return false; }
@@ -106086,10 +106405,13 @@ function open(done, opt, out) {
     failAt('peace');
     phase('peace'); hideCard(); bgm('night');
     if (art && art.stop) { try { art.stop(); } catch (x) {} } art = null;
-    var box = document.createElement('div'); box.className = 'prol-town';
-    try { box.innerHTML = DS.daejeonArt ? DS.daejeonArt('strip').replace('viewBox="0 156 900 378"', 'viewBox="70 150 760 480"').replace('xMaxYMid meet', 'xMidYMid slice') : ''; } catch (x) { box.innerHTML = ''; }      // 전민동의 저녁 풍경 (daejeon.js): 한빛탑이 가운데 서 있다
+    var box = document.createElement('div'); box.className = 'prol-town prol-years' + (cm ? ' calm' : '');
+    box.dataset.age = short ? '3' : '0';
+    if (DS.daejeonYears) box.innerHTML = DS.daejeonYears();
     setPic('town', box);
-    cards(short ? T.peaceShort : T.peace, lastCard);
+    cards(short ? T.peaceShort : T.peace, lastCard, short ? P.cardCalm : 5700, function (i) {
+      box.dataset.age = short ? '3' : String(i);
+    });
   }
   function lastCard() {
     failAt('last');
