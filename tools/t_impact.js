@@ -6,6 +6,7 @@ module.exports = async function (page,shot,L) {
     s.opt.hunt=false; s.opt.cine='off';
   });
   await page.evaluate(function () {
+    DS.HITFX.off=true;      // 여기서는 무게와 방패, 옛 꼬리만 본다. 사람마다의 평타는 t_hitfx.js 가 본다.
     DS.ui.closeAll(); DS.startScenario(DS.scn(1)); DS.G.pause=true;
   });
   await L.sleep(900); await L.closeAll(page);

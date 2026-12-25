@@ -75,6 +75,7 @@
 | `src/hall.js`, `src/live.js`, `src/arena.js` | 전설의 전당, 실시간 결투, 연무장 |
 | `src/expedition.js`, `src/expfight.js`, `src/expview.js`, `src/expart.js` | 하루 도전 「다섯 고개」. 싸움은 부대의 사본이 하고, 본편에는 기록과 보상만 남긴다(`save.exp5`, `DS.expSettle`) |
 | `src/wi_dawn*.js`, `src/skillhall.js`, `src/signature_*.js`, `src/orders_fx.js` | 새벽 영웅 열 명(위인), 기술 구경과 연습 결투, 기술 연출 |
+| `src/hitfx.js`, `src/hitfx_<병과>.js` | 사람마다의 평타(기본 공격) 모습. 틀과 도구, 병과별 표. 그림만 바꾸고 셈은 건드리지 않는다. 쓰는 법은 `docs/hero100/HITFX.md` |
 | `src/landmarks.js`, `src/polish*.js` | 지도의 지역 풍경, 첫 화면·마을·싸움·장비 화면의 덧그림. 그림만 더하고 규칙은 건드리지 않는다 |
 | `src/gatebrief.js`, `src/fieldreport.js`, `src/minimap.js` | 시나리오 입구의 보스 기술 미리 보기, 싸움 뒤 기록, 들판 지도와 정찰 |
 | `src/daylight.js`, `src/fieldlife.js`, `src/townlife.js`, `src/soundscape.js`, `src/wayfinder.js`, `src/atlas.js` | 낮과 밤, 들판 동물과 마을 사람, 주변 소리, 지도에서 눌러 걷는 길 안내, 큰 지도 그림. 보이는 것과 들리는 것만 더한다 |

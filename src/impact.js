@@ -117,7 +117,7 @@ V.handle1 = function (e, sim) {
     if (this.projs.length > before && (e.kind === 'arrow' || e.kind === 'bolt')) {
       p = this.projs[this.projs.length-1]; dx = p.x1-p.x0; dy = p.y1-p.y0;
       if (b) this.strokeContact.flight = p;
-      add(this,{ owner:a, flight:p, kind:e.kind, main:e.id === this.sel, foe:a.u.side === 'enemy',
+      if (!p.hf) add(this,{ owner:a, flight:p, kind:e.kind, main:e.id === this.sel, foe:a.u.side === 'enemy',
         angle:Math.atan2(dy,dx), span:Math.sqrt(dx*dx+dy*dy) });
     }
   } else {
@@ -142,6 +142,10 @@ V.drawUnit = function (g,v) {
   var l = v.lunge, saved = v.skp;
   if (!l || !l.weapon || saved || v.dying >= 0 || v.u.shade || v.u.fw > 1 || v.u.fh > 1 || !active(this))
     return unit.apply(this,arguments);
+  if (l.body && DS.HITFX) {      // 사람마다의 몸짓 (hitfx.js)
+    v.skp = DS.HITFX.pose(l,l.grip || (l.grip = {}));
+    try { return unit.apply(this,arguments); } finally { v.skp = saved; }
+  }
   var t = l.t, bow = l.weapon === 'arrow', magic = l.weapon === 'bolt', spear = l.weapon === 'thrust';
   var peak = bow ? 0.22 : magic ? 0.34 : spear ? 0.28 : 0.32;
   var q = t < peak ? t / peak : (1-t) / (1-peak);

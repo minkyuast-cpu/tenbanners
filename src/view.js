@@ -183,7 +183,7 @@ function fpBig(u) { return !!u && ((u.fw || 1) > 1 || (u.fh || 1) > 1); }
 function View(cv) {
   this.cv = cv; this.g = cv.getContext('2d');
   this.sim = null; this.maps = null; this.mw = 0; this.mh = 0;
-  this.vu = {}; this.parts = []; this.floats = []; this.projs = []; this.lines = []; this.rings = []; this.shapes = []; this.tele = {};
+  this.vu = {}; this.parts = []; this.floats = []; this.projs = []; this.hfx = null; this.hfA = null; this.lines = []; this.rings = []; this.shapes = []; this.tele = {};
   this.lastAtk = {}; this.lastSkill = null; this.stop = 0; this.stopT = -9; this.flashA = 0; this.theme = null;
   this.lights = []; this.cam = { x: 0, y: 0 }; this.pan = { x: 0, y: 0 }; this.k = 2; this.dpr = 1; this.W = 0; this.H = 0;
   this.inset = { top: 0, bottom: 0 }; this.focus = null; this.sel = null; this.aim = null; this.mark = null; this.tgt = null;
@@ -212,7 +212,7 @@ V.setScene = function (sim, map) {
   };
   if (ric) requestIdleCallback(bake, { timeout: 1500 }); else setTimeout(bake, 400);
   this.mw = map.rows[0].length; this.mh = map.rows.length;
-  this.vu = {}; this.parts = []; this.floats = []; this.projs = []; this.lines = []; this.rings = []; this.shapes = []; this.tele = {};
+  this.vu = {}; this.parts = []; this.floats = []; this.projs = []; this.hfx = null; this.hfA = null; this.lines = []; this.rings = []; this.shapes = []; this.tele = {};
   this.luxs = []; this.luxAt = -9;
   this.lastAtk = {}; this.lastSkill = null; this.stop = 0; this.flashA = 0; this.theme = map.theme || null; this.hotC = HOT[this.theme] || null; this.hot = !!this.hotC;
   this.amb = []; var am = this.ambA = ambOf(this.theme, map.season), ai;      // 공기 입자는 장면마다 한 번만 만든다 (프레임마다 새로 만들지 않는다)
@@ -705,6 +705,7 @@ V.handle1 = function (e, sim) {
           if (en2 >= 7) self.lines.push({ x0: ux * 16 + 8, y0: uy * 16 + 4, x1: e.tx * 16 + 8, y1: e.ty * 16 + 8, c: ec, life: 0.16, t: 0, w: en2 >= 9 ? 3 : 2 });
           if (en2 >= 10) self.shake = Math.max(self.shake, 0.12);
         }
+        if (self.hfAtk && self.hfAtk(e, v, u, ec, ux, uy)) break;      // 사람마다의 평타 (hitfx.js). 아래는 옛 픽셀 그림 설정에서만
         if (e.kind === 'arrow') { self.projs.push({ x0: ux * 16 + 8, y0: uy * 16 + 5, x1: e.tx * 16 + 8, y1: e.ty * 16 + 6, t: 0, dur: 0.1, arrow: true }); self.sfx('arrow'); }
         else if (e.kind === 'bolt') { self.projs.push({ x0: ux * 16 + 8, y0: uy * 16 + 4, x1: e.tx * 16 + 8, y1: e.ty * 16 + 6, t: 0, dur: 0.14, c: u.fin === 'dawn' ? '#ffe9a8' : u.side === 'ally' ? '#c9a0ff' : '#ff6a8a' }); self.sfx('magic'); }
         else {
@@ -725,6 +726,7 @@ V.handle1 = function (e, sim) {
         var kd = Math.sqrt(kx * kx + ky * ky);
         if (e.type !== 'poison' && e.type !== 'burn') v.hit = kd > 0 ? { dx: kx / kd, dy: ky / kd, t: -0.3, k: e.crit ? 4 : 2.5 } : { dx: 0, dy: -1, t: 0, k: 1.5 };
         if (!on) break;
+        if (self.hfHit) self.hfHit(e, v);
         var ally = u.side === 'ally', fn = self.time - v.fnT < 0.5 ? v.fn + 1 : 0;      // 한 유닛에 숫자가 겹치지 않게 번갈아 비킨다
         v.fn = fn; v.fnT = self.time;
         // r26 숫자 v2: 색 = 누가 누구에게 (흰 = 보통 · 크림 = 고른 가문이 · 금 = 치명타 · 붉은 = 아군이 맞음 · 초록 = 독), 크기 = 무게. 튀었다가 호를 그리며 오른다
@@ -748,6 +750,7 @@ V.handle1 = function (e, sim) {
         break;
       case 'miss': case 'dodge':      // 엔진이 빗나감을 알려 주면: 옆으로 살짝 비키고 글자
         if (!v) break;
+        if (self.hfMiss) self.hfMiss(e);
         v.hit = { dx: u.face < 0 ? 1 : -1, dy: 0, t: 0, k: 3 };
         if (on) { self.float(ux, uy, 'MISS', '#cdd5e3', { num: true, s: 1, pk: 1.3, vx: u.face < 0 ? 8 : -8, dy: -4, life: 0.7 }); self.sfx('miss'); }      // r26: 픽셀 글자 MISS, 옆으로 흘러간다
         break;
@@ -1093,6 +1096,7 @@ V.frame = function (dt, evs) {
   this.drawAmbient(g, dt);
   this.drawGround(g);
   if (sim.hz && sim.hz.length) this.drawHazard(g);      // 2.3.0 땅의 위험
+  if (this.hfx) this.hfDraw(g, 0, 0);      // 평타가 땅에 남기는 금
   if (this.skDraw) this.skDraw(g, 0);      // 2.7 기술 연출: 땅의 겹 (남는 자리 · 마법진 · 갈라진 금 · 잔상)
   if (this.fin && this.drawFin) { try { this.drawFin(g, 0, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin0'); } }      // 2.9 마지막 싸움: 밤의 바닥 · 무릎 꿇은 김철수 · 옮겨 설 자리 · 새벽빛 (final.js)
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
@@ -2632,6 +2636,7 @@ V.drawFx = function (g, dt) {
   for (i = this.projs.length - 1; i >= 0; i--) {
     p = this.projs[i]; p.t += dt * (this.spdV || 1); var pf = p.t / p.dur;
     if (pf >= 1) { this.projs.splice(i, 1); continue; }
+    if (p.hf) continue;      // hitfx.js 가 그린다
     var x = p.x0 + (p.x1 - p.x0) * pf, y = p.y0 + (p.y1 - p.y0) * pf;
     if (p.arrow) {      // 날아가는 화살: 살대와 흰 촉
       var ux = p.x1 - p.x0, uy = p.y1 - p.y0, ul = Math.sqrt(ux * ux + uy * uy) || 1;
@@ -2640,6 +2645,7 @@ V.drawFx = function (g, dt) {
     } else if (sm) { var os = partStrip(p.c, 'dot', 3), ow = os._w; g.drawImage(os, 0, 0, os._c, os._c, x - ow / 2, y - ow / 2, ow, ow); }      // 2.15.0: 둥근 알 한 장
     else { g.fillStyle = p.c; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); g.fillStyle = '#fff'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
   }
+  if (this.hfx) this.hfDraw(g, dt, 1);      // 평타 (알갱이와 피해 숫자는 이 위에)
   var pl = this.parts, pool = this.pfree || (this.pfree = []);
   for (i = pl.length - 1; i >= 0; i--) {
     p = pl[i]; p.t += dt;

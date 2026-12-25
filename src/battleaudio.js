@@ -110,13 +110,14 @@ V.handle = function () {
     this.strikeTurn = (i + 1) % turns.length;
     this.strikeAfter = this.time + at + (b.focus ? 0.085 : 0.125);
     sfx.call(this, 'strike' + b.id, { kind: b.kind, at: at, live: true, vol: b.focus ? 1 : 0.68, pitch: turns[i] * b.pitch });
+    if (b.hf) sfx.call(this, b.hf);      // 그 사람 평타의 제 소리 한 겹 (hitfx.js)
   }
   return r;
 };
 function pick(v, m, id, pitch) {
   var a = m.atk, focus = a.id === v.sel || a.tid === v.sel;
   var rank = (focus ? 4 : 0) + (id === 'Crit' ? 3 : id === 'Guard' ? 2 : a.id === v.sel ? 1 : 0);
-  if (!m.best || rank > m.best.rank) m.best = { id: id, rank: rank, focus: focus, kind: m.kind, pitch: pitch };
+  if (!m.best || rank > m.best.rank) m.best = { id: id, rank: rank, focus: focus, kind: m.kind, pitch: pitch, hf: m.hf };
 }
 V.handle1 = function (e, s) {
   var m = this.strikeMix;
@@ -124,7 +125,7 @@ V.handle1 = function (e, s) {
     m.event = e;
     if (e.t === 'atk' || e.t === 'ctr') {
       var u = s.byId[e.id];
-      m.atk = e;
+      m.atk = e; m.hf = null;
       m.kind = e.kind === 'bolt' ? 'Bolt' : e.kind === 'arrow' ? 'Arrow' : e.kind === 'thrust' ? 'Pike' :
         e.t === 'ctr' || (u && u.cls === 'cle') ? 'Fist' : 'Edge';
     } else if (e.t === 'skill') m.atk = null;
