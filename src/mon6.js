@@ -345,6 +345,23 @@ function wear(k, w) {
 }
 DS.mon6.wear = wear; DS.mon6.at = at;
 DS.mon6.kit.b24 = b24;
+// 보스 하나를 두 상태로 올린다: 어스름이 어깨에 앉은 싸움 모습(보라 테) · 걷힌 모습(금빛 테, 이름 뒤에 _free)
+//   한 칸:  DS.mon6.boss('grok', { draw: function (g, pose, step, on) {…} })        64 단위 상자
+//   큰 몸:  DS.mon6.boss('bargan', { side: 6, up: 28, bust: [왼쪽, 위, 배율], draw: function (g, W, H, pose, on) {…} })        칸 수는 DS.BOSSES 의 sz 에서 읽는다
+//   on(x, y, 크기) 를 머리보다 먼저 부르면 거기에 어스름이 앉는다. 걷힌 모습과 쓰러질 때는 저절로 아무것도 그리지 않는다. on.is 로 물어 다른 곳(가면, 눈밑 …)도 가를 수 있다
+//   그림 이름: 한 칸 b6_grok · b6_grok_free. 큰 몸은 싸움터가 BIG6.bargan 을 쓰고, 창 속 얼굴이 b6_bargan · b6_bargan_free, 이야기 무대가 mon_bargan · mon_bargan_free
+DS.mon6.boss = function (k, o) {
+  var B = DS.BOSSES[k], sz = B && B.sz, bigB = !!(sz && (sz[0] > 1 || sz[1] > 1)); if (!B) return false;
+  [['', true], ['_free', false]].forEach(function (q) {
+    var G = q[1] ? o.g || 'dusk' : 'free';
+    function onOf(g, pose) { var f = function (x, y, s) { if (f.is) shoulderDusk(g, x, y, s, pose); }; f.is = q[1] && pose !== 'die'; return f; }
+    if (bigB) {
+      var W = (sz[0] * 16 + (o.side || 6) * 2) * 4, H = (sz[1] * 16 + (o.up || 16) + 2) * 4, w = function (fn) { return fn && function (g, W0, H0, pose) { fn(g, W0, H0, pose, onOf(g, pose)); }; }, sp = { g: G, side: o.side || 6, up: o.up || 16, draw: w(o.draw), glow: w(o.glow), lite: w(o.lite) }, b = o.bust || [0, 0, Math.min(96 / W, 96 / H)];
+      DS.mon6.add(k + q[0], sp, 1); DS.mon6.add('b6_' + k + q[0], bustOf(sp, b[0], b[1], b[2], W, H));
+    } else { var v = function (fn) { return fn && function (g, pose, step) { fn(g, pose, step, onOf(g, pose)); }; }; DS.mon6.add('b6_' + k + q[0], b24({ g: G, draw: v(o.draw), glow: v(o.glow), lite: v(o.lite) })); }
+  });
+  return wear(k, { sprite: 'b6_' + k, old: B.sprite });
+};
 wear('herald', { sprite: 'b_lord', old: 'b_herald' });
 wear('goblin', { sprite: 'duskSoldier', old: 'goblin', name: '그늘 병사', info: '빛을 삼킨 그림자 병사. 떼로 몰려온다.' });
 if (DS.spriteFlush) DS.spriteFlush();
