@@ -164,7 +164,7 @@
 | `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
 | `src/save.js` | 저장, 옛 저장 고치기 |
-| `src/story2.js`, `src/lore.js`, `src/drama.js` | 5.36.0 「아홉 시 육 분」 대본, 장면, 이어 보기. `docs/DRAMA.md`와 `tools/t_drama.js` |
+| `src/story2.js`, `src/lore.js`, `src/drama.js` | 6.0 본편. 원고를 `tools/ep2src.js`로 넣는다(손으로 고치지 않는다). `docs/DRAMA.md`, `tools/h_story6.js`, `tools/t_story6.js`. 저녁 당번, 나룻배, 물에 비친 신호 같은 5.x 이야기 장치는 걷었다 |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |
 | 누가 썼는지 보여 | 5.52.1. `src/cadence.js`의 동작과 소품은 같은 짝을 두 번 쓰지 않는다. 원래 끝동작을 혼자 쓰는 기술은 `awaken.js`에 남겼다. `view.js`의 mend는 집중 치료를 받은 사람에게 등불을 옮긴다. 새 위인을 더하면 `t_cadence`로 실제 프레임 중복을 확인한다. `t_lamplight`는 7화, `t_skillguide`는 도감에서 시험한다. |
 | 두 칼을 거둔 뒤 | 5.52.0. `src/awaken.js`의 위인 각성 필살기는 `skfx.js`의 시전과 마지막 박자에 그림 한 조각만 쓴다. 전법이 발동했다면 `view.js`의 ride 사건에 담긴 칸을 따라간다. 피해와 비용은 엔진에 맡긴다. 도감에 표시할 동작은 `DS.awakeMotion`이 정한다. `t_awaken`, `t_awakenplay`로 기본과 각성, 중단과 작은 화면을 확인한다. |
