@@ -27,7 +27,7 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => [...document.querySelectorAll('.twtb')].every(b => b.scrollWidth <= b.clientWidth+1)), 'ticket and herb labels fit');
   await click('[data-twd="dxh"]'); await dex.waitFor(); await see('mon');
   A(await dex.locator('.dxt.on').getAttribute('data-dxt') === 'mon', 'one tap from town');
-  await field.fill('ㄱㅂㄹ');
+  await field.fill(await ev(() => [...DS.ENEMIES.salamander.name.replace(/ /g, '')].map(c => 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c.charCodeAt(0) - 44032) / 588)]).join('')));
   A(await dex.locator('.dexc:visible').count() === 1, 'Korean initial search');
   await field.fill(await ev(() => DS.dexList(DS.G.save).find(x => !x.n).name));
   A(await dex.locator('.dexc:visible').count() === 0, 'hidden names never match');

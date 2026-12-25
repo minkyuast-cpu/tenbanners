@@ -49,7 +49,7 @@ module.exports = async function (page, shot, L) {
   await L.skipStory(page, 6);
   for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('.ov.chov'))); i++) await sleep(200);
   c = await ev(() => { var o = document.querySelector('.ov.chov'); return o ? { who: o.querySelector('.who').textContent, q: o.querySelector('.line').textContent, b: [].map.call(o.querySelectorAll('.chb'), function (b) { return b.innerText.replace(/\n/g, ' | '); }) } : null; });
-  const C3 = await ev(() => { const T = DS.CHOICE_TXT[3]; return { who: DS.scn(3).name, q: DS.founderText(T.q, DS.G.save), a: T.a.l, b: T.b.l, first: DS.storyResolve(DS.chAfter(3, 'b', { txt: '' }))[0].t }; });
+  const C3 = await ev(() => { const T = DS.CHOICE_TXT[3]; return { who: T.who, q: DS.founderText(T.q, DS.G.save), a: T.a.l, b: T.b.l, first: DS.storyResolve(DS.chAfter(3, 'b', { txt: '' }))[0].t }; });
   A(c && c.who === C3.who && c.q.includes(C3.q) && c.b.length === 2 && c.b[0].includes(C3.a) && /영웅 모집권 1장/.test(c.b[0]) && c.b[1].includes(C3.b) && /〈불목〉 방어구 한 점, 용암에서 화상을 입지 않는다/.test(c.b[1]),
     'scenario 3: after the outro the story box asks with two buttons — ' + (c && c.b.join(' // ')));
   await shot('choice3');
