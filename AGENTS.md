@@ -170,6 +170,7 @@
 | `src/impact.js`, `src/battleaudio.js`, `src/laurels.js`, `src/salute.js` | 무기별 움직임과 소리, 승리 화면 |
 | `src/wi_parody*.js`, `src/wi_doom.js`, `src/wi_doom_art.js` | 만화·영화·드라마에서 온 위인 예순 명. 이름은 본래 이름을 쓴다(주인의 결정). 약점 규칙은 원래 셈에 글만 바꾼다. 새로 넣을 때는 이미 있는 인물과 이름이 겹치지 않는지 먼저 본다 |
 | `src/online.js`, `src/online_fb.js` | 온라인(현황, 계정 저장). 웹 판은 Firebase |
+| 지금 접속한 사람 · 구경하기 | `src/watch.js`. 현황 탭 맨 위의 접속 목록(`DS.watchNow`), 마을 왼쪽 아래의 「접속 n명」 칩, 남이 노는 모습을 가까운 실시간으로 보기(`DS.watchStart`). 화면을 보내지 않고 1초마다 뜬 작은 요약(곳 · 가까운 유닛 · 큰 사건)을 보내면 보는 쪽이 `DS.View` 로 이어 그린다. 누가 볼 때만 보낸다. 통로는 실시간 결투의 것(`live.js` 의 lv 칸)이고 결투가 늘 앞선다: 결투 중의 장면은 결투 소식에 얹힌다(`lv.w`). 새 컬렉션이나 새 칸을 만들지 않는다(저장소 규칙). 구경하는 동안 내 게임은 `G.peek` 으로 통째로 멈추고 저장은 그대로다. 받은 값은 모두 `DS.watchParse` 를 지난다: 보내는 것을 더하면 거기에도 거르개를 더한다. 남의 지역 지도는 `DS.zoneBase` 로 짓는다(`DS.buildZone` 은 내 마을에 길손을 부른다). 설정은 `save.opt.wt === false` 하나. 웹의 쓰기는 보는 사람이 몇이든 많아야 2초에 한 번. 시험 `tools/t_watch.js` |
 | `src/save.js` | 저장, 옛 저장 고치기 |
 | `src/story2.js`, `src/lore.js`, `src/drama.js` | 6.0 본편. 원고를 `tools/ep2src.js`로 넣는다(손으로 고치지 않는다). `docs/DRAMA.md`, `tools/h_story6.js`, `tools/t_story6.js`. 저녁 당번, 나룻배, 물에 비친 신호 같은 5.x 이야기 장치는 걷었다 |
 | `src/daejeon.js`, `src/gapcheon.js` | 전민동과 갑천 풍경, 4·8화 건널목과 4·14·28화의 기억. `tools/h_gapcheon.js`, `tools/t_gapcheon.js` |

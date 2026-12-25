@@ -2838,7 +2838,7 @@ function hudRects(V) {
   var now = Date.now(); if (now - hudAt < 400) return hudR;
   hudAt = now; hudR = [];
   if (typeof document === 'undefined' || !V.cv || !V.cv.getBoundingClientRect) return hudR;
-  var c = V.cv.getBoundingClientRect(), ids = ['mini', 'giftBtn', 'trioBtn', 'info'], i, e, r;
+  var c = V.cv.getBoundingClientRect(), ids = ['mini', 'giftBtn', 'trioBtn', 'info', 'onlChip'], i, e, r;
   for (i = 0; i < ids.length; i++) { e = document.getElementById(ids[i]); if (!e || e.hidden || !e.offsetWidth) continue; r = e.getBoundingClientRect(); hudR.push(r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top); }
   return hudR;
 }

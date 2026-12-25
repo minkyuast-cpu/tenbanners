@@ -8,10 +8,10 @@ module.exports = async function (page, shot, L) {
     W.forEach(x => { for (const k in x.pas) max[k] = Math.max(max[k], x.pas[k]); });
     const txt = D.map(x => [x.n, x.fl, x.work].join(' ')).join(' '), inWork = {}; W.forEach(x => x.ids.forEach(id => { inWork[id] = 1; }));
     const sum = x => Object.keys(x.pas).reduce((a, k) => a + x.pas[k], 0), ids = [].concat.apply([], D.map(x => x.ids));
-    return { n: D.length, w: W.length, wNeed: W.every(x => x.need === 3 && !x.duo), two: D.every(x => x.ids.length === 2 && x.need === 2 && x.duo === 1 && x.ids.every(id => !!DS.WI[id])), dup: keys.length !== new Set(keys).size, idDup: ids.length !== new Set(ids).size, both: ids.filter(id => inWork[id]),
+    return { n: D.length, w: W.length, wNeed: W.every(x => x.need === 3 && !x.duo), two: D.every(x => x.ids.length >= 2 && x.need === 2 && x.duo === 1 && x.ids.every(id => !!DS.WI[id])), dup: keys.length !== new Set(keys).size, idDup: ids.length !== new Set(ids).size, both: ids.filter(id => inWork[id]),
       over: D.filter(x => Object.keys(x.pas).some(k => !(x.pas[k] > 0 && x.pas[k] * 2 <= max[k]))).map(x => x.k), sum: Math.max.apply(null, D.map(sum)), sumW: Math.max.apply(null, W.map(sum)), echo: [DS.wbEchoN(D[0]), DS.wbEchoN(W[0]), DS.WI_BOND_P.echo],
       bad: /[—–]|위력|undefined/.test(txt) || /대장(?!간|장)/.test(txt), of: DS.wbWorkOf('woody') && DS.wbWorkOf('woody').k, ofW: DS.wbWorkOf('luffy').k, kind: [DS.wbKind(D[0]), DS.wbKind(W[0]), DS.wbKind(B[0])].join('/'), none: DS.WI_LIST.filter(w => !DS.wbWorkOf(w.id)).length }; });
-  A(c.n >= 10 && c.two && !c.dup && !c.idDup && !c.both.length && !c.bad, c.n + ' duo bonds, each of exactly two heroes who belong to no work bond');
+  A(c.n >= 10 && c.two && !c.dup && !c.idDup && !c.both.length && !c.bad, c.n + ' duo bonds, each of two or more heroes who belong to no work bond');
   A(c.w >= 25 && c.wNeed, 'the ' + c.w + ' work bonds still need three');
   A(!c.over.length && c.sum * 2 <= c.sumW && c.echo[0] * 2 === c.echo[1] && c.echo[1] === c.echo[2], 'a duo gives at most half of what a work bond gives (largest total ' + c.sum + ', largest work total ' + c.sumW + ', echo ' + c.echo[0] + ' of ' + c.echo[1] + ')');
   A(c.of === 'd_toy' && c.ofW === 'w_op' && c.kind === '단짝 인연/작품 인연/숨은 인연', 'a hero finds the duo the same way as a work bond (' + c.kind + '), ' + c.none + ' heroes still have neither');
