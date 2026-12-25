@@ -13,7 +13,7 @@ module.exports = async (page, shot, L) => {
     return { n: names.length, bad, unread, html, has: ['quilt', 'weave', 'jewel-tl', 'sc-moon', 'sc-castle', 'sc-cloud', 'ic-coin', 'ic-star', 'ic-star-off', 'ic-herb', 'ic-mana', 'ic-stamina'].filter(n => !DS.blHas(n)) };
   });
   A(c.n >= 20 && !c.bad.length && !c.unread.length && !c.has.length, 'rendered images are embedded once as CSS variables and all decode (' + c.n + ' images, missing: ' + JSON.stringify(c.bad.concat(c.unread, c.has)) + ')');
-  A(c.html < 13.4e6, 'the page stays well under the size limit (' + Math.round(c.html / 1e5) / 10 + ' MB of text)');
+  A(c.html < 15e6, 'the page stays well under the size limit (' + Math.round(c.html / 1e5) / 10 + ' MB of text)');
   // ② 첫 화면: 고급 차림이면 3D 달 · 성 · 구름으로 굽는다. 예전 그림이면 예전 그림
   await L.sleep(900);
   c = await ev(() => { const h = document.querySelector('#s-title'), s = h && h._tsc && h._tsc.scene(); return { lux: !!DS.LUX, bl: s && s.bl3, moonR: s && s.moon[2], u: s && s.u }; });

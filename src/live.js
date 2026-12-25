@@ -140,29 +140,49 @@ DS.liveIn = function (from, json) { var o = null; try { o = typeof json === 'str
 function netKind() { var O = DS.Online; if (MOCK) return MOCK.kind || 'room'; if (!O || O.st !== 'ready' || !O.uid) return ''; if (O.room && O.room.presence && O.room.onPeers) return 'room'; return O.db ? 'db' : ''; }
 function meId() { return MOCK ? MOCK.me : (DS.Online && DS.Online.uid) || null; }
 function net() {
-  if (NET) return NET;
+  if (NET && (MOCK || S || !meId() || NET.uid === meId())) return NET;
+  if (NET) { NET.close(); NET = null; }      // 다른 계정으로 다시 로그인했다: 그 사람 앞으로 온 것을 듣는다
   var kind = netKind(), O = DS.Online; if (!kind) return null;
-  var N = { kind: kind, cur: undefined, at: 0, tm: 0, busy: false, dirty: false, err: '', unsub: null, first: true };
+  var N = { kind: kind, uid: meId(), cur: undefined, wcur: null, noW: 0, needTo: 0, at: 0, tm: 0, busy: false, dirty: false, err: '', unsub: null, first: true, writes: 0 };
   N.pub = function (obj) {
     N.cur = obj || null; N.dirty = true;
     var gap = LV[kind === 'db' ? 'db' : 'room'].gap, wait = Math.max(0, N.at + gap - nowMs());
     if (!obj || (obj.st !== 'run')) wait = 0;      // 묻기 · 답 · 끝은 바로
     clearTimeout(N.tm); N.tm = setTimeout(N.flush, wait);
   };
+  // 구경(watch.js)은 같은 칸의 아랫줄이다: 결투가 말하는 동안은 결투가 앞서고, 결투가 비면 구경의 것이 실린다. 결투 중에는 장면 요약만 결투 소식에 얹는다 (쓰기가 늘지 않는다)
+  N.pubW = function (obj) { if (!obj && !N.wcur) return; N.wcur = obj && N.noW !== 1 ? obj : null; if (N.cur) return; N.dirty = true; N.flush(); };
+  N.load = function () {
+    if (!N.cur) return plain(N.wcur);
+    var o = plain(N.cur), w = N.wcur; if (w && w.st === 'show' && w.f && o.st === 'run' && !N.noW) o.w = w.f; return o;
+  };
   N.flush = function () {
-    if (!N.dirty || N.busy) return; N.dirty = false; N.at = nowMs();
-    var o = plain(N.cur), done = function () { N.busy = false; if (N.dirty) N.flush(); };
-    var fail = function (e) { var c = (e && e.code) || ''; N.err = /denied|unauth|not_granted|invalid/.test(c) || !c ? 'denied' : 'later'; N.busy = false; if (N.err === 'denied') dbDenied(); else if (N.dirty) N.flush(); };
+    if (!N.dirty || N.busy) return; N.dirty = false; N.at = nowMs(); N.writes++;
+    var o = N.load(), own = !!N.cur, sent = N.cur, show = !own && !!o && o.st === 'show', done = function () { N.busy = false; if (N.dirty) N.flush(); };
+    var fail = function (e) { var c = (e && e.code) || '';
+      if (c === 'not-found' && DS.hallSeed && o && !N.seeded) { N.seeded = 1; DS.hallSeed(own || !show ? o.to : null, o).then(done, function () { N.busy = false; }); return; }      // 전당 문서가 아직 없는 사람 (챔프를 올린 적이 없다): 빈 문서를 한 번 만든다
+      if (/denied|unauth|not_granted|invalid/.test(c) && (!own || (o && o.w)) && !N.noW) {      // 구경의 것이 막혔다: 결투는 그대로 두고 구경만 쉰다
+        N.busy = false; if (show && !N.needTo) { N.needTo = 1; N.dirty = true; N.flush(); return; }
+        N.noW = 1; N.wcur = null; if (own && N.cur === sent) N.dirty = true; if (DS.watchDenied) DS.watchDenied(); N.flush(); return;
+      }
+      N.err = /denied|unauth|not_granted|invalid/.test(c) || !c ? 'denied' : 'later'; N.busy = false; if (N.err === 'denied') dbDenied(); else if (N.dirty) N.flush(); };
     try {
       if (MOCK) { MOCK.send(JSON.stringify(o)); return; }
       if (kind === 'room') { Promise.resolve(O.room.presence({ lv: o })).then(null, function (e) { N.err = (e && e.code) || 'err'; }); return; }
       N.busy = true;
-      Promise.resolve(O.db.doc('hall/' + O.uid).update({ lvTo: o ? o.to : null, lv: o })).then(done, fail);
+      Promise.resolve(O.db.doc('hall/' + O.uid).update({ lvTo: o && !(show && !N.needTo) ? o.to : null, lv: o })).then(done, fail);
     } catch (x) { fail(x); }      // 쓰는 자리에서 바로 던지는 저장소도 있다 (모양이 맞지 않을 때)
   };
   N.close = function () { clearTimeout(N.tm); if (N.unsub) { try { N.unsub(); } catch (x) {} } };
   // 처음 한 번에 딸려 오는 것은 예전부터 남아 있던 청일 수 있다: 받지 않는다 (청한 사람이 이미 없을 수 있다)
-  var hear = function (list) { STALE = N.first; N.first = false; try { list.forEach(function (p) { onState(p[0], p[1]); }); } finally { STALE = false; } };
+  var hear = function (list) { STALE = N.first; N.first = false; try { list.forEach(function (p) { onState(p[0], p[1]); }); if (DS.watchHere) DS.watchHere(list.map(function (p) { return p[0]; })); } finally { STALE = false; } };
+  // 한 사람의 전당 문서를 듣는다 (구경하는 동안만). cb(lv 칸 또는 null, 처음 온 것인가). 방 · 시험에서는 모두의 소식이 이미 오므로 할 일이 없다
+  N.see = function (id, cb) {
+    if (MOCK || kind !== 'db') return function () {};
+    var first = true, un = null;
+    try { un = O.db.doc('hall/' + id).onSnapshot(function (d) { var f = first, x = null; first = false; try { x = d && d.exists !== false ? d.data() : null; } catch (e) {} cb(x && x.lv && typeof x.lv === 'object' ? x.lv : null, f); }, function () { cb(null, false, true); }); } catch (e) { cb(null, false, true); }
+    return function () { try { if (un) un(); } catch (e) {} un = null; };
+  };
   if (!MOCK) {
     try {
       if (kind === 'room') N.unsub = O.room.onPeers(function (ch) {
@@ -170,7 +190,7 @@ function net() {
         (ch.peers || []).forEach(function (p) {
           if (!p || p.isMe || p.kind !== 'viewer') return;
           var id = okId(p.by) || okId(p.presence && p.presence.u); if (!id) return;
-          on[id] = 1; var lv = p.presence && p.presence.lv; if (lv && lv.to === O.uid) list.push([id, lv]);
+          on[id] = 1; var lv = p.presence && p.presence.lv; if (lv && (lv.to === O.uid || (DS.watchSee && DS.watchSee(id)))) list.push([id, lv]);
         });
         ONLINE = on; hear(list);
         if (S && S.st === 'run' && !on[S.id] && S.core && !S.core.solo) S.lastIn = Math.min(S.lastIn, nowMs() - LV.lost + 1500);      // 방을 나갔다: 곧 끊긴 것으로 본다
@@ -199,7 +219,9 @@ DS.liveDoc = function () { return NET && NET.kind === 'db' && !MOCK && NET.err !
 DS.liveOnline = function (id) { return !!ONLINE[id]; };
 DS.liveReady = function () { var N = NET; return !!netKind() && !(N && N.err === 'denied') && !!(HL() && HL().me()); };
 // 듣기 시작 (청을 받으려면 먼저 듣고 있어야 한다)
-DS.liveListen = function () { if (DS.liveReady()) net(); };
+DS.liveListen = function () { if (DS.liveReady() || (DS.watchOK && DS.watchOK())) net(); };      // 구경을 허락한 사람도 같은 하나의 듣기로 듣는다 (새 구독이 아니다)
+// 구경(watch.js)이 쓰는 문
+DS.liveNet = { get: net, now: function () { return NET; }, kind: netKind, me: meId, mock: function () { return !!MOCK; }, ids: function () { return Object.keys(ONLINE); }, busy: function () { return !!S; }, duel: function () { return !!(S && S.st === 'run'); } };
 
 // ── 한 판의 상태 ──
 function endSession() { if (S) { clearTimeout(S.tm); clearInterval(S.iv); DONE_K[S.k] = 1; forget(DONE_K, 200); forget(SEEN, 200); } S = null; }
@@ -216,6 +238,7 @@ function sane(o) {
 }
 function onState(from, raw) {
   var o = sane(raw), me = meId(); from = okId(from);
+  if (from && me && from !== me && DS.watchHear) { try { DS.watchHear(from, raw, STALE); } catch (x) { if (DS.DEBUG) throw x; } }      // 구경 청 · 장면 (watch.js 가 스스로 거른다)
   if (!o || !from || !me || from === me || o.to !== me) return;
   var n = +o.n || 0, key = from + ':' + o.k; if (SEEN[key] != null && n <= SEEN[key]) return; SEEN[key] = n;
   if (o.st === 'ask') return onAsk(from, o);
@@ -314,6 +337,7 @@ function startDuel(seed) {
   var a = H.entry(host ? mine : S.peer.row, 'x:a', host), b = H.entry(host ? S.peer.row : mine, 'x:b', !host);
   var sess = S, can = H.can(S.peer); clearTimeout(S.tm); can.off = !!S.off;
   S.st = 'run'; S.seed = seed; S.can = can; S.lastIn = nowMs(); S.kindCfg = LV[net() && net().kind === 'db' ? 'db' : 'room'];
+  if (DS.watchStop) DS.watchStop();      // 구경하던 중이면 먼저 닫는다
   var ok = !(DS.arenaCan && DS.arenaCan()) && quiet();
   if (ok) { H.start(S.peer, can); pub(runState()); }
   var last = null;
@@ -427,5 +451,5 @@ DS.liveInput = function (op, a, b) { return !!(S && S.core && S.core.input(op, a
 DS.liveDbg = function () { return S; };      // 시험
 DS.liveReset = function () { MUTE = {}; LASTP = 0; };      // 시험: 방금 거절한 사람 · 잇달아 뜨는 창의 막음을 푼다
 // 듣기: 게임이 서고 챔프가 있으면 (20초마다 살핀다)
-setTimeout(function () { DS.liveListen(); setInterval(function () { if (!NET) DS.liveListen(); }, 20000); }, 9000);
+setTimeout(function () { DS.liveListen(); setInterval(DS.liveListen, 20000); }, 9000);
 })();

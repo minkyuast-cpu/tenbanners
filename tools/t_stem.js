@@ -18,7 +18,7 @@ module.exports = async (page, shot, L) => {
   await ev(() => { DS.G.quiet = false; DS.ui.closeAll(); const s = DS.scn(15); DS.ui.story(s.intro, null, s.name); }); await L.sleep(500);
   const at = await ev(() => { const ls = DS.storyResolve(DS.scn(15).intro).map(l => String(l.t || l)); return [ls.findIndex(t => /위아래가 뒤집혔다/.test(t)), ls.findIndex(t => /^맨 위 문 앞에/.test(t))]; });
   let turn = [], ang = () => ev(() => { const v = document.querySelector('.ov.story .dr-view'); return [v.style.getPropertyValue('--turn'), getComputedStyle(v).rotate, getComputedStyle(document.querySelector('.ov.story .dr-soul')).rotate]; });
-  for (let i = 0; i < at[1]; i++) { await ev(() => { const n = document.querySelector('.ov.story .next'); n.click(); if (/dr-typing|typing/.test(n.closest('.ov').className)) n.click(); }); await L.sleep(120); const a = await ang(); turn.push(a[0]); if (a[0] === '180deg' && !turn.shot) { turn.shot = 1; await L.sleep(900); await shot('turn_half'); await L.sleep(2200); turn.mid = await ang(); await shot('turn_done'); } if (a[0] === '360deg') break; }
+  for (let i = 0; i < at[1] * 3; i++) { await ev(() => { const n = document.querySelector('.ov.story .next'); n.click(); if (/dr-typing|typing/.test(n.closest('.ov').className)) n.click(); }); await L.sleep(120); const a = await ang(); turn.push(a[0]); if (a[0] === '180deg' && !turn.shot) { turn.shot = 1; await L.sleep(900); await shot('turn_half'); await L.sleep(2200); turn.mid = await ang(); await shot('turn_done'); } if (a[0] === '360deg') break; }
   A(at[0] > 0 && turn.indexOf('180deg') > 0 && turn.mid && turn.mid[1] === '180deg' && turn.mid[2] === 'none', '15화: 배경이 반 바퀴 돌고 얼굴 자리는 안 돈다 ' + JSON.stringify([at, turn.mid]));
   console.log('PASS stem');
 };

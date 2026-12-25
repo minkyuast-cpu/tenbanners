@@ -21,7 +21,7 @@ module.exports=async(page,shot,L)=>{
     }
     return {n:ws.length, unique:new Set(all).size, written:ws.filter(w=>DS.wiMoment(w)!==w.sk.fl).length, bad};
   });
-  A(!data.bad.length&&data.unique===data.n&&data.n>=290&&data.written>=40,JSON.stringify(data));
+  A(!data.bad.length&&data.unique===data.n&&data.n>=390&&data.written>=40,JSON.stringify(data));
   await ev(()=>{
     const s=DS.G.save; s.opt.cine='off'; DS.G.quiet=true;
     s.tickets=2; DS.wiForce='yisunsin'; DS.openShop('merc');

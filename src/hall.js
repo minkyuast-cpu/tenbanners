@@ -189,8 +189,8 @@ DS.hallRow = function (id, d) {
   return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: allyOK(clean(d.al, 16)) ? clean(d.al, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
 };
 // 내 문서
-function myDoc(s) {
-  var b = box(s, false), me = meId(); if (!b || !me) return null;
+function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 빈 문서 (구경의 통로로만 쓴다 · 저장에는 아무것도 적지 않는다)
+  var b = box(s, false) || (seed ? { pt: H.pt0, r: [], w: 0, l: 0, dw: 0, dl: 0 } : null), me = meId(); if (!b || !me) return null;
   var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k) && b.c[k] !== undefined) c[k] = b.c[k]; }
   var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
@@ -199,6 +199,24 @@ function myDoc(s) {
   if (lvp && lvp.to) { out0.lvTo = lvp.to; out0.lv = lvp; }
   return out0;
 }
+// 구경(live.js · watch.js): 전당 문서가 없는 사람은 칸을 고칠(update) 수 없다. 빈 문서를 한 번 만들면서 그 칸을 함께 싣는다
+DS.hallSeed = function (to, lv) {
+  var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
+  d.lvTo = to || null; d.lv = lv || null;
+  try { return Promise.resolve(B.put(d)); } catch (e) { return Promise.reject(e); }
+};
+// 접속 목록(watch.js): 이 사람들의 전당 문서만 한 장씩 읽어 챔프가 있는지 안다 (전당 전체 200장을 읽지 않는다). 한 사람에 10분에 한 번
+var PEEK = {};
+DS.hallPeek = function (ids, cb) {
+  var B = be(), O = DS.Online, now = Date.now(), n = 0, fin = function () { if (--n <= 0 && cb) cb(); }; if (!B || now - HS.at < H.readGap) return 0;
+  var want = (ids || []).filter(function (id) { return okId(id) && !rowOf(id) && !(now - PEEK[id] < 600000); }).slice(0, 12); n = want.length;
+  want.forEach(function (id) {
+    PEEK[id] = now;
+    var p = MOCK ? Promise.resolve(MOCK.docs[id] || null) : Promise.resolve(O.db.doc('hall/' + id).get()).then(function (d) { return d && (typeof d.exists === 'function' ? d.exists() : d.exists) ? d.data() : null; });
+    p.then(function (d) { var r = d ? DS.hallRow(id, d) : null; if (r && !rowOf(id)) HS.rows.push(r); }, function () {}).then(fin);
+  });
+  return n;
+};
 function plainDoc(doc) { var d = {}, k; for (k in doc) if (k !== 'pt' && k !== 'al' && k !== 'lv' && k !== 'lvTo') d[k] = doc[k]; d.r = (doc.r || []).map(function (e) { return { t: e.t, at: e.at, w: e.w, p: e.p, q: e.q }; }); return d; }
 function sigOf(doc) { if (!doc) return ''; var d = {}; for (var k in doc) if (k !== 'at' && k !== 'lv' && k !== 'lvTo') d[k] = doc[k]; return JSON.stringify(d); }
 // 올리기 (바뀌었거나 오래됐을 때만). now: 기다리지 않고 (결투 · 헌액 뒤)
@@ -622,6 +640,7 @@ function quietNow() {
 var lastPoll = 0;
 function tick() {
   var s = sv(), b = s && box(s, false); if (!b || (!b.c && !b.fr.length)) return;
+  if (G() && G().peek) return;      // 남을 구경하는 동안(watch.js)에는 내 저장을 건드리지 않는다 (나온 뒤에 한다)
   if (b.pd && !LIVE) forfeit();
   if (HS.ff && quietNow()) { HS.ff = 0; A('deny'); U().toast(T.quitLose, 4200); }
   if (be()) { DS.hallPublish(false); if (Date.now() - lastPoll > 5 * 60000) { lastPoll = Date.now(); DS.hallRefresh(null, true); } }

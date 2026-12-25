@@ -708,6 +708,7 @@ DS.useFieldItem = function (key) {
 // ───────── 드랍 ─────────
 DS.DROP = {
   zone: { beyond: 2, starfall: 3 },   // 5.3.0 지도 밖의 들판: 장비 · 소모품 · 그 지역 전설이 떨어질 확률 배율
+  gear: 0.1,                   // 6.0.4 (주인 결정): 적이 떨어뜨리는 장비는 예전의 1/10. 들판 · 정예 · 필드 보스 · 다시 깬 보스와 갱도에 곱한다. 약초 같은 물건, 첫 승리의 보상, 수배와 상자와 소굴 첫 처치의 보상, 근린공원은 그대로
   mul: 1,                      // 드랍 전체 배율 — 통합 때 캠페인으로 재서 맞춘다 (0 이면 끔)
   // 본편의 첫 보스와 수문장 첫 돌파, 수배 보상과 보스 고유 장비는 유지한다.
   // 5.19.0 바람재 고블린 10만 회 (궁병 12판, 씨앗 38, 현상금 제외). 장비 1475→794, 물건 6034→2781.
@@ -922,12 +923,12 @@ DS.rollDrop = function (save, e, rnd) {
   if (T.zone && T.zone[zone]) bm *= T.zone[zone];      // 5.3.0: 지도 밖은 어려운 만큼 더 떨어뜨린다      // 2.2.2: 큰 부대에 맞춰 불어난 무리는 하나하나가 덜 떨어뜨린다
   DS.gearRefSave(save);
   if (e.scn) { if (rnd() < R.item * T.mul * bm * itemK(zone)) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); } return out; }      // 2.1.1: 시나리오 싸움의 처치는 장비를 떨어뜨리지 않는다 — 장비는 승리 보상(bossLoot) 한 번에서만
-  if (rnd() < T.zl * T.mul * bm * (BIG[e.type] ? 2 : 1)) {      // 2.1.0: 그 지역의 전설 (가진 것이면 zlOwn 배율로 한 번 더 굴린다)
+  if (rnd() < T.zl * T.mul * T.gear * bm * (BIG[e.type] ? 2 : 1)) {      // 2.1.0: 그 지역의 전설 (가진 것이면 zlOwn 배율로 한 번 더 굴린다)
     var zp = DS.legPool(zone), zid = zp.length ? zp[Math.floor(rnd() * zp.length)] : null;
     if (zid && (!legOwned(save, zid) || rnd() < T.zlOwn)) { d = putGear(save, zid, { at: zoneName(zone) }); if (d) { d.zl = 1; out.push(d); } }
   }
-  if (rnd() < R.gear * T.mul * bm) { d = putGear(save, DS.rollGear({ L: e.L, type: e.type, cats: rosterCats(save), zone: zone, save: save }, rnd), { at: zoneName(zone) }); if (d) out.push(d); }
-  else if (rnd() < T.plain[BIG[e.type] ? 'big' : 'mob'] * T.mul * Math.min(2, bm)) { d = putGear(save, DS.rollPlain({ L: e.L, type: e.type, save: save }, rnd)); if (d) out.push(d); }      // r37: 보통 장비
+  if (rnd() < R.gear * T.mul * T.gear * bm) { d = putGear(save, DS.rollGear({ L: e.L, type: e.type, cats: rosterCats(save), zone: zone, save: save }, rnd), { at: zoneName(zone) }); if (d) out.push(d); }
+  else if (rnd() < T.plain[BIG[e.type] ? 'big' : 'mob'] * T.mul * T.gear * Math.min(2, bm)) { d = putGear(save, DS.rollPlain({ L: e.L, type: e.type, save: save }, rnd)); if (d) out.push(d); }      // r37: 보통 장비
   if (rnd() < R.item * T.mul * bm * itemK(zone)) { d = rollItem(save, zone, rnd, 1); if (d) out.push(d); }
   return out;
 };
@@ -967,13 +968,13 @@ DS.bossLoot = function (save, scn, first, rnd) {
   var fresh = scn.L >= DS.partyL(save) + T.minL;
   lootState(save);
   if (first || fresh) {
-    if (rnd() < T.mul * (first ? T.boss[0] : T.boss[1])) { d = putGear(save, DS.rollGear({ L: scn.L + 1, type: scn.boss, boss: true, cats: rosterCats(save), zone: scn.zone, save: save }, rnd), { at: scn.name || zoneName(scn.zone) }); if (d) out.push(d); }
+    if (rnd() < T.mul * (first ? T.boss[0] : T.boss[1] * T.gear)) { d = putGear(save, DS.rollGear({ L: scn.L + 1, type: scn.boss, boss: true, cats: rosterCats(save), zone: scn.zone, save: save }, rnd), { at: scn.name || zoneName(scn.zone) }); if (d) out.push(d); }
     if (first || rnd() < T.plain.repeatItem) { d = rollItem(save, scn.zone, rnd, 1); if (d) out.push(d); }
-    if (rnd() < T.mul * (first ? T.plain.first : T.plain.boss)) { d = putGear(save, DS.rollPlain({ L: scn.L, type: scn.boss, boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // 2.1.1: 많아야 한 점      // r37: 보스는 보통 장비도 (처진 가문 몫 먼저, 단이 잘 오른다)
+    if (rnd() < T.mul * (first ? T.plain.first : T.plain.boss * T.gear)) { d = putGear(save, DS.rollPlain({ L: scn.L, type: scn.boss, boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // 2.1.1: 많아야 한 점      // r37: 보스는 보통 장비도 (처진 가문 몫 먼저, 단이 잘 오른다)
   }
   bossKeys(scn).forEach(function (b) {
     var u = uniqFrom(b); if (!u) return;
-    var give = first ? rnd() < T.mul * T.own[0] : fresh && rnd() < T.mul * T.own[1];      // 2.1.1: 첫 격파도 확정이 아니다 (20%) — 못 받았으면 다시 깨서 노린다 (4%)
+    var give = first ? rnd() < T.mul * T.own[0] : fresh && rnd() < T.mul * T.own[1] * T.gear;      // 2.1.1: 첫 격파도 확정이 아니다 (20%) — 못 받았으면 다시 깨서 노린다 (4%)
     if (!give) return;
     save.lootGot[b] = 1;
     d = putGear(save, u, { at: bossName(b) || scn.name || '', w: bossName(b) ? 1 : 0 }); if (d) { d.boss = b; out.push(d); }
@@ -991,11 +992,12 @@ DS.pitLoot = function (save, floor, rnd) {
   var first = floor > (save.lootPit || 0), boss = floor % 5 === 0, fresh = L >= DS.partyL(save) + T.minL, u = uniqFrom('keeper');
   if (first) save.lootPit = floor;
   if ((first && boss) || (fresh && rnd() < T.plain.pitRoll * T.mul)) {
-    d = putGear(save, DS.rollGear({ L: L, type: 'golem', boss: true, cats: rosterCats(save), grade: first && floor % 10 === 0 ? 4 : 0, save: save }, rnd), { at: '갱도 ' + floor + '층' }); if (d) out.push(d);
+    var arms = (first && boss) || rnd() < T.gear;      // 6.0.4: 다시 내려온 층의 장비는 1/10, 물건은 그대로
+    d = arms && putGear(save, DS.rollGear({ L: L, type: 'golem', boss: true, cats: rosterCats(save), grade: first && floor % 10 === 0 ? 4 : 0, save: save }, rnd), { at: '갱도 ' + floor + '층' }); if (d) out.push(d);
     d = rollItem(save, 'stone', rnd, 1); if (d) out.push(d);
-    if (rnd() < T.plain.pit) { d = putGear(save, DS.rollPlain({ L: L, type: 'golem', boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // r37
+    if (arms && rnd() < T.plain.pit) { d = putGear(save, DS.rollPlain({ L: L, type: 'golem', boss: true, save: save, need: true }, rnd)); if (d) out.push(d); }      // r37
   }
-  if (L >= 97 && u && (!save.lootGot.keeper || (fresh && rnd() < T.own[1]))) { save.lootGot.keeper = 1; d = putGear(save, u, { at: bossName('keeper') || '갱도 ' + floor + '층', w: bossName('keeper') ? 1 : 0 }); if (d) { d.boss = 'keeper'; out.push(d); } }
+  if (L >= 97 && u && (!save.lootGot.keeper || (fresh && rnd() < T.own[1] * T.gear))) { save.lootGot.keeper = 1; d = putGear(save, u, { at: bossName('keeper') || '갱도 ' + floor + '층', w: bossName('keeper') ? 1 : 0 }); if (d) { d.boss = 'keeper'; out.push(d); } }
   return out;
 };
 // 이미 깬 보스의 고유 장비를 한 번씩 소급 지급한다 (이주에서 부른다. 여러 번 불러도 한 번만 준다)

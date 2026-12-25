@@ -332,10 +332,11 @@ function bossDown(sim, F, v) {
   F.killGoal = B_.kills[0] + Math.floor(F.rnd() * (B_.kills[1] - B_.kills[0] + 1));
   if (DS.rollGear && sv) {
     var cats = rosterCats(sv);
-    for (var i = 0; i < B_.drops; i++) { var d = giveGear(sv, DS.rollGear({ L: v.L, type: B.def.like, boss: true, cats: cats, grade: i === 0 ? B_.grade : 3, zone: F.zone, save: sv }, F.rnd), B.def.name); if (d) out.push(d); }
+    for (var i = 0; i < B_.drops; i++) { if (F.rnd() >= (DS.DROP ? DS.DROP.gear : 1)) continue; var d = giveGear(sv, DS.rollGear({ L: v.L, type: B.def.like, boss: true, cats: cats, grade: i === 0 ? B_.grade : 3, zone: F.zone, save: sv }, F.rnd), B.def.name); if (d) out.push(d); }
+    if (!out.length && DS.rollItem) { var it = DS.rollItem(sv, F.zone, F.rnd, 2); if (it) out.push(it); }      // 6.0.4: 장비가 안 나온 날에도 빈손은 아니다
     // 2.14.0: 들판 보스의 전설 (loot.js UNIQ 의 from 'fb_지역') — 아직 못 받았으면 DROP.own[0], 받은 뒤로는 own[1]
     var bk = key(F.zone), lg = DS.uniqFrom ? DS.uniqFrom(bk) : null, got = sv.lootGot && typeof sv.lootGot === 'object' ? sv.lootGot[bk] : 0;
-    if (lg && DS.DROP && F.rnd() < DS.DROP.mul * DS.DROP.own[got ? 1 : 0]) {
+    if (lg && DS.DROP && F.rnd() < DS.DROP.mul * (got ? DS.DROP.own[1] * DS.DROP.gear : DS.DROP.own[0])) {
       if (!sv.lootGot || typeof sv.lootGot !== 'object') sv.lootGot = {};
       sv.lootGot[bk] = 1; var d2 = giveGear(sv, lg, B.def.name); if (d2) out.push(d2);
     }
@@ -565,11 +566,11 @@ function onEv(sim, e) {
       setTimeout(function () { fban('win', e.name + ' 격파', '필드 보스를 쓰러뜨렸다 · 전리품 ' + (e.drops || []).length, 2000); A('rare'); if (DS.Audio && DS.Audio.duck) DS.Audio.duck(6, 1600); if (v && !calm()) v.shake = Math.max(v.shake || 0, 0.35); }, 900);
       (e.drops || []).forEach(function (d, i) {
         if (!v) return; var col = (DS.gearCol && DS.gearCol(d.grade)) || '#f6cf57';
-        if (v.lootFx) { try { v.lootFx(e.x, e.y, d.grade, { kind: 'gear', id: d.id, i: i }); } catch (x) {} }
+        if (v.lootFx && d.kind === 'gear') { try { v.lootFx(e.x, e.y, d.grade, { kind: 'gear', id: d.id, i: i }); } catch (x) {} }
         v.float(e.x, e.y, d.name, col, { dy: -12 - i * 9, life: 2.6, big: true, delay: 0.5 + i * 0.25 });
       });
       var bm = $('#bMenu'); if (bm && e.drops && e.drops.length) bm.classList.add('newdot');
-      if (DS.lootCall && e.drops && e.drops.length) DS.lootCall(e.drops, { delay: 2300 });      // 2.1.1: 필드 보스의 유니크를 가운데에 크게
+      if (DS.lootCall && e.drops && e.drops.some(function (d) { return d.kind === 'gear'; })) DS.lootCall(e.drops.filter(function (d) { return d.kind === 'gear'; }), { delay: 2300 });      // 2.1.1: 필드 보스의 유니크를 가운데에 크게
       if (DS.ui) setTimeout(function () { DS.ui.toast(e.name + ' 격파. 전리품 ' + (e.drops || []).map(function (d) { return d.name; }).join(', ') + (e.merit ? ' · 싸운 가문 공훈 +' + e.merit : ''), 4200); }, 2800);
       shout('bossWin', 'any', 1500);
     } else if (e.k === 'leave') { bossHud(null, false); if (DS.ui) DS.ui.toast(josa(e.name, '이가') + ' 들판 저편으로 물러갔다', 3000); }
