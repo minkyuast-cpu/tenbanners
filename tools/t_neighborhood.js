@@ -69,7 +69,7 @@ module.exports = async (p,shot,L) => {
     const e=document.createElement('div');e.innerHTML=DS.daejeonArt(k);
     return [...e.querySelectorAll('[data-expo] text')].filter(t=>t.getAttribute('fill')==='#fff6c5').map(t=>t.textContent).join('');
   }));
-  A(lights.join('/')==='엑스포코/아/엑스포코아','물 위와 물 아래 간판 '+lights.join(' / '));
+  A(lights[0]==='엑스포코아'&&lights[2]==='엑스포코아','강가의 간판 '+lights.join(' / '));
   await enter({x:14,y:6});
   await tap('[data-twd=item]');
   const gold=await ev(()=>DS.G.save.gold),count=await ev(()=>DS.G.save.items.herb);

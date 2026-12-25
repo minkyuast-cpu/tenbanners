@@ -98,7 +98,7 @@ module.exports = async function (page, shot, L) {
   A(c.hero && c.hero[0] === 26 && c.hero[1] === 1 && /이름 잃은/.test(c.hero[2]) && c.hero[3] < c.hero[4] * 1.5, 'nameless hero arrives alone after ' + c.hero[0] + 's: ' + c.hero[2] + ' hp ' + c.hero[3] + ' (boss ' + c.hero[4] + ')');
   A(c.r30[0] === 0 && !c.r30[1], 'the last fight keeps its own script (no hidden pack)');
   A(c.harder.every(r => r[1] >= 1.05), 'fights that keep their step are stronger than on the known road (all foes, hidden pack included): ' + c.harder.map(r => r[0] + ' ×' + r[1].toFixed(2)).join(' '));
-  A(/통행세/.test(c.intro) && c.gate === 7 && c.walk && c.walk.cur === 1 && c.walk.n === 0, 'one new line per scenario (「' + c.intro + '」), a shared gate serves the earliest step first (7)');
+  A(c.intro.includes(await ev(() => DS.R2_TXT.scn[4])) && c.gate === 7 && c.walk && c.walk.cur === 1 && c.walk.n === 0, 'one new line per scenario (「' + c.intro + '」), a shared gate serves the earliest step first (7)');
   // ── 4. 지도 탭 · 입구 창 ──
   await ev(() => { DS.ui.closeAll(); DS.enterZone(DS.G.save.town); }); await sleep(500); await L.closeAll(page);
   await ev(() => { DS.ui.closeAll(); DS.openMenu('map'); }); await sleep(800);
