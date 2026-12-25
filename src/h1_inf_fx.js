@@ -53,6 +53,21 @@ var FACE = ['..0000000..', '.044444440.', '04444444440', '04404440440', '0444444
 var FLAME = ['..3..', '.313.', '.313.', '31113', '.111.'];
 var FEATHER = ['...00', '..040', '.040.', '040..', '00...'];
 
+// 각성 필살기의 끝동작 (cadence.js 의 움직임 · 소품 · 도감에 보일 말). 정해 두지 않으면 공용 모양이 장면을 덮는다.
+//   저마다 자기 연출의 끝을 잇는다: 샹크스는 패기의 고리, 사스케는 내리꽂는 번개, 요리이치는 해의 고리, 유타는 반지와 솟는 손 …
+//   짝과 말은 아무와도 겹치지 않는다 (node tools/endpairs.js).
+var OWN_END = {
+  shanks: ['burst', 'ring', '패기를 고리로 터뜨리기'], sasuke: ['rain', 'bolt', '하늘의 번개를 끌어내리기'],
+  yoriichi: ['orbit', 'sun', '해를 그리며 한 바퀴 돌기'], yuta: ['rise', 'ring', '반지 끝에서 하얀 손 솟기'],
+  chahaein: ['sweep', 'flower', '꽃잎 길로 쓸어 가기'], luke: ['return', 'blade', '빛 칼을 되돌려 긋기'],
+  boromir: ['burst', 'bell', '뿔나팔 소리를 겹겹이 퍼뜨리기'], brienne: ['plant', 'shield', '방패를 박고 버티기'],
+  gamora: ['scissor', 'moon', '두 칼빛을 엇갈려 죄기'], puss: ['toss', 'feather', '모자 깃털을 날리며 인사']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리), 길이(초), 그리기
 function hero(id, cols, sound, pose, target, dur, draw) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_inf_' + id;
@@ -77,7 +92,7 @@ function hero(id, cols, sound, pose, target, dur, draw) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); c.dim(up ? 1.25 : .9).castPose(ink[1]).light(c.ux, c.uy, 28, ink[1], .5, .45); if (!c.calm) c.pose(pose, .34, up ? 5 : 3); },
+      cast: function (c) { ownEnd(); H.con(c); c.dim(up ? 1.25 : .9).castPose(ink[1]).light(c.ux, c.uy, 28, ink[1], .5, .45); if (!c.calm) c.pose(pose, .34, up ? 5 : 3); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
