@@ -96,6 +96,7 @@ DS.buildZone = function (id) {
   zcache[id] = z;
   return z;
 };
+DS.zoneBase = DS.buildZone;      // 지도만 짓는 본디 것: 길손 · 위인 손님이 감싸기 전 (구경 watch.js 가 남의 지역을 그릴 때 쓴다. 내 마을에 손님을 부르지 않는다)
 function edgePos(side, at, w, h) {
   var a = at == null ? 0.5 : at;
   if (side === 'N') return [Math.round(a * (w - 1)), 0, 0, 1];

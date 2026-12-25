@@ -3418,7 +3418,7 @@ DS.loopErr = loopErr;
 function loop(now) {
   if (!G.running) return;
   if (!G.save) { G.running = false; return; }      // 저장을 지운 뒤에는 멈춘다
-  if (G.saveStale) { G.last = now; requestAnimationFrame(loop); return; }      // 4.3.0: 다른 창이 이 게임을 잡았다. 알림 뒤에서 싸움이 흐르지 않게 통째로 멈춘다 (guard.js)
+  if (G.saveStale || G.peek) { G.last = now; requestAnimationFrame(loop); return; }      // G.peek: 남을 구경하는 동안(watch.js) 내 세상은 통째로 멈춘다 (시간 · 싸움 · 나이 · 그리기)      // 4.3.0: 다른 창이 이 게임을 잡았다. 알림 뒤에서 싸움이 흐르지 않게 통째로 멈춘다 (guard.js)
   try { loop1(now); } catch (x) { loopErr(x, 'loop'); }
   if (G.running) requestAnimationFrame(loop);
 }
