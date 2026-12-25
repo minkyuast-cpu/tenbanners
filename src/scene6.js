@@ -1103,7 +1103,7 @@ S6.stairTwelve = function (p, L) {
     { coat: '#6a9464', cape: '#48704c', hair: '#e8c26c', crown: Y, gear: sp(168, '#f0a08c') },      // 앗민
     { coat: '#8a6a48', cape: '#5a7a48', hair: '#e8be64', crown: Y, band: '#3a2a30', gear: function (g, f) { if (f) return; g.beginPath(); g.arc(24, -60, 62, -0.95, 0.95); g.strokeStyle = '#1a1020'; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#a8703c'; g.lineWidth = 5; g.stroke(); line(g, [60, -110, 60, -10], '#f0e8d8', 1.8); } },      // 이앙기
     { coat: '#c89a58', cape: '#f0e8d8', hair: '#2c2430', band: '#f0f0f4' },      // 황대웅
-    { coat: '#e8e0cc', cape: '#d8b868', hair: '#e8c26c', crown: Y, gear: st('#fff0b0') },      // 정규창
+    { coat: '#e8e0cc', cape: '#d8b868', hair: '#e8c26c', crown: Y, gear: st('#fff0b0') },      // 짱규창
     { coat: '#9c86c8', cape: '#7458a8', hair: '#e8c470', crown: Y, band: '#f0e8e0', gear: st('#d8b8ff') },      // 이밍규
     { coat: '#33303c', cape: '#28402f', hair: '#e8ecee', crown: '#a8e070', wing: '#2c4a34' },      // 킹태곤
     { coat: '#5d6b50', cape: '#d0a040', hair: '#4a372c', band: '#e0b648', helm: 1, patch: 1 },      // 탑 속에 섰던 이
