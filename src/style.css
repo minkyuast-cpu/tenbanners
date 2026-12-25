@@ -11007,6 +11007,8 @@ html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-s
 .prol-flash.on {animation:prolFlash .42s ease-out both}
 @keyframes prolFlash {from{opacity:var(--a,.4)}to{opacity:0}}
 .prol-cv.quake {animation:prolQuake .38s linear both}
+.prol-cv.thud {animation:prolThud .44s cubic-bezier(.2,.7,.3,1) both}
+@keyframes prolThud {0%,100%{transform:translateY(0)}18%{transform:translateY(var(--amp,6px))}46%{transform:translateY(calc(var(--amp,6px) * -.28))}72%{transform:translateY(calc(var(--amp,6px) * .1))}}
 @keyframes prolQuake {0%,100%{transform:translate(0,0)}14%{transform:translate(var(--amp,4px),calc(var(--amp,4px) * -.6))}30%{transform:translate(calc(var(--amp,4px) * -1),calc(var(--amp,4px) * .5))}46%{transform:translate(calc(var(--amp,4px) * .7),calc(var(--amp,4px) * .4))}62%{transform:translate(calc(var(--amp,4px) * -.5),calc(var(--amp,4px) * -.3))}80%{transform:translate(calc(var(--amp,4px) * .25),calc(var(--amp,4px) * .15))}}
 /* 일곱 글자 (seven.js): 누를 때마다 한 글자. 서막과 32화 맺음이 함께 쓴다 */
 .sv7 {position:absolute;inset:0;z-index:4;pointer-events:none;color:#fff6e0;user-select:none;-webkit-user-select:none}

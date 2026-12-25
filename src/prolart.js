@@ -239,8 +239,8 @@ function tenBack(g, W, H, T, still) {      // 뒤에서: 불 켜진 마을 너�
 
 // ───────── 왕의 등: 하늘에서 내려다본 반 초. 어깨가 떨린다 ─────────
 //   서막에서는 띠와 칼이 어스름에 반쯤 가려 있다. 열쇠가 되는 것은 어깨뿐이다
-function kingBack(g, x, y, h, T, o) {      // x, y 발밑 가운데 · h 키 · o.shake 떨림(화소) · o.slit 투구 문이 열려 앞으로 새는 빛. 앞모습(mon6 duskking)과 같은 기와 투구, 같은 고리 사슬, 같은 어깨다
-  o = o || {}; var u = h / 100, sh = o.shake ? Math.sin(T * 41) * o.shake + Math.sin(T * 67) * o.shake * 0.5 : 0, i, a, X = [], K = DS.scene6kit, INK = '#0a0714', sway = Math.sin(T * 1.3) * 1.2;
+function kingBack(g, x, y, h, T, o) {      // x, y 발밑 가운데 · h 키 · o.slit 투구 문이 열려 앞으로 새는 빛. 앞모습(mon6 duskking)과 같은 기와 투구, 같은 고리 사슬, 같은 어깨다
+  o = o || {}; var u = h / 100, sh = 0, br = Math.sin(T * 2.3) * 0.9, i, a, X = [], K = DS.scene6kit, INK = '#0a0714', sway = Math.sin(T * 1.3) * 1.2;
   g.save(); g.translate(x, y); g.scale(u, u); g.lineJoin = 'round'; g.lineCap = 'round';
   function P(fn, c, w, sd, hl) { K.part(g, function (q) { q.beginPath(); fn(q); q.closePath(); }, c, { ln: w || 1.5, ink: INK, sd: sd == null ? 2 : sd, hl: hl == null ? 0.7 : hl }); }
   function S(fn, c, w) { g.beginPath(); fn(); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
@@ -255,8 +255,8 @@ function kingBack(g, x, y, h, T, o) {      // x, y 발밑 가운데 · h 키 · 
   [[-34, -40, -30, -33], [21, -26, 25, -17], [-9, -18, -5, -10]].forEach(function (k) { g.fillStyle = 'rgba(8,5,16,.85)'; g.beginPath(); g.moveTo(k[0], k[1]); g.lineTo(k[2] + 1.6, k[3] - 3); g.lineTo(k[2], k[3]); g.closePath(); g.fill(); });      // 뚫린 자국
   // 금빛 띠: 해질 대로 해졌다
   P(function (g) { g.moveTo(-9 + sh, -70); g.quadraticCurveTo(-22, -70, -33 + sway * 1.6, -61); g.lineTo(-28 + sway * 1.6, -58); g.lineTo(-31 + sway * 1.6, -54); g.quadraticCurveTo(-20, -63, -7 + sh, -65); }, '#c9a13e', 1.3, 1.4, 0.5); P(function (g) { g.moveTo(-8 + sh, -67); g.quadraticCurveTo(-17, -60, -21 + sway * 1.4, -47); g.lineTo(-16.5 + sway * 1.4, -50); g.lineTo(-13 + sway * 1.4, -46); g.quadraticCurveTo(-11, -57, -4 + sh, -64); }, '#a8822e', 1.3, 1.4, 0.5);
-  // 어깨: 우리 맹주와 같은 풀빛 갑옷을 세 겹으로 덧댔다. 떨린다. 두 어깨 사이에 망토를 맨 사슬
-  [-1, 1].forEach(function (d) { var X0 = d * 26 + sh * 1.7, Y0 = -60 + Math.abs(sh) * 0.8; [[7, 11, 6.4, 5], [3.4, 5.4, 8.6, 6.4], [-1, 0, 10.6, 7.6]].forEach(function (k, n) { P(function (g) { g.ellipse(X0 + d * k[0], Y0 + k[1], k[2], k[3], d * 0.5, 0, PI2); }, ['#434f3a', '#505e46', '#5d6b50'][n], 1.5, 2.2, 0.8); S(function () { g.ellipse(X0 + d * k[0], Y0 + k[1], k[2] - 1.2, k[3] - 1.2, d * 0.5, d > 0 ? -0.7 : 2.1, d > 0 ? 1.1 : 3.9); }, '#c29c44', 1.1); }); });
+  // 어깨: 우리 맹주와 같은 풀빛 갑옷을 세 겹으로 덧댔다. 숨을 쉴 때마다 무겁게 오르내린다. 두 어깨 사이에 망토를 맨 사슬
+  [-1, 1].forEach(function (d) { var X0 = d * 26 + sh * 1.7, Y0 = -60 - br; [[7, 11, 6.4, 5], [3.4, 5.4, 8.6, 6.4], [-1, 0, 10.6, 7.6]].forEach(function (k, n) { P(function (g) { g.ellipse(X0 + d * k[0], Y0 + k[1], k[2], k[3], d * 0.5, 0, PI2); }, ['#434f3a', '#505e46', '#5d6b50'][n], 1.5, 2.2, 0.8); S(function () { g.ellipse(X0 + d * k[0], Y0 + k[1], k[2] - 1.2, k[3] - 1.2, d * 0.5, d > 0 ? -0.7 : 2.1, d > 0 ? 1.1 : 3.9); }, '#c29c44', 1.1); }); });
   S(function () { g.moveTo(-17 + sh, -61); g.quadraticCurveTo(0, -52.5, 17 + sh, -61); }, INK, 2.8); g.setLineDash([2.2, 1.5]); S(function () { g.moveTo(-17 + sh, -61); g.quadraticCurveTo(0, -52.5, 17 + sh, -61); }, '#c9a548', 1.5); g.setLineDash([]);
   // 투구의 뒤통수
   P(function (g) { g.moveTo(-6, -64); g.lineTo(-6, -71); g.lineTo(6, -71); g.lineTo(6, -64); }, '#17112a', 1.3, 1, 0);
@@ -269,6 +269,7 @@ function kingBack(g, x, y, h, T, o) {      // x, y 발밑 가운데 · h 키 · 
   g.restore();
 }
 function kingBackShot(g, W, H, T, still) {      // 하늘에서 내려다본 왕의 등. 저 앞에 열 사람이 콩알만 하게 섰다
+  var zm = still ? 1.03 : 1 + 0.05 * sm(0, 2.2, T); g.save(); g.translate(W / 2, H * 0.6); g.scale(zm, zm); g.translate(-W / 2, -H * 0.6);
   var h = Math.min(H * 0.52, W * 0.92), x = W / 2, y = H * 0.85, i, q; g.drawImage(plate('kback', W, H, function (g) {      // 움직이지 않는 것은 한 번만 그린다
   var i, q, d = Math.min(2, window.devicePixelRatio || 1); ground(g, W, H, 0, '#0d0a1a', '#2a1f46');
   for (i = 0; i < 64; i++) { q = rnd(i * 9); g.fillStyle = 'rgba(' + (i % 2 ? '70,54,110' : '8,5,18') + ',.28)'; g.beginPath(); g.ellipse(rnd(i * 3) * W, q * H, 8 + q * 34, 2.4 + q * 8, 0, 0, PI2); g.fill(); }
@@ -280,10 +281,11 @@ function kingBackShot(g, W, H, T, still) {      // 하늘에서 내려다본 왕
   g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, h * 0.48, h * 0.075, 0, 0, PI2); g.fill();
   }), 0, 0, W, H);
   for (i = 0; i < 9; i++) { var a = (i - 4) * 0.1, f = still ? 0 : Math.sin(T * 5 + i * 1.7) * 0.05, l = h * (0.66 + 0.3 * rnd(i * 5) + f) * (1 - Math.abs(i - 4) * 0.07), fx = x + a * h * 1.05; q = g.createLinearGradient(0, y, 0, y - l * 1.25); q.addColorStop(0, 'rgba(122,48,210,0)'); q.addColorStop(0.16, 'rgba(122,48,210,.6)'); q.addColorStop(0.55, 'rgba(84,30,150,.4)'); q.addColorStop(1, 'rgba(60,20,120,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(fx - h * 0.1, y); g.quadraticCurveTo(fx - h * 0.07, y - l * 0.6, fx + a * h * 0.2, y - l * 1.25); g.quadraticCurveTo(fx + h * 0.08, y - l * 0.6, fx + h * 0.1, y); g.fill(); }      // 발밑에서 솟는 어두운 불길
-  kingBack(g, x, y, h, still ? 0 : T, { shake: still ? 0.8 : 1.3 });
+  kingBack(g, x, y, h, still ? 0 : T);
   // 화면 끝에 걸린 날개 (이 등을 본 사람)
   g.save(); g.translate(-W * 0.03, H * 1.03); g.rotate(still ? 0 : Math.sin(T * 1.6) * 0.03); g.scale(W * 0.0042, W * 0.0042); [[-0.18, 92], [-0.4, 104], [-0.64, 104], [-0.9, 96], [-1.18, 82]].forEach(function (k, n) { g.save(); g.rotate(k[0]); DS.scene6kit.part(g, function (q) { q.beginPath(); q.moveTo(0, -9); q.quadraticCurveTo(k[1] * 0.6, -15, k[1], -3); q.quadraticCurveTo(k[1] * 0.62, 11, 0, 9); q.closePath(); }, n % 2 ? '#dfe8f6' : '#f2f6fd', { ln: 2.2, sd: 3, hl: 1 }); g.strokeStyle = 'rgba(90,108,150,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(8, 0); g.lineTo(k[1] * 0.86, -3); g.stroke(); g.restore(); }); g.restore();
   q = g.createRadialGradient(x, H * 0.5, H * 0.3, x, H * 0.5, H * 0.72); q.addColorStop(0, 'rgba(4,2,10,0)'); q.addColorStop(1, 'rgba(4,2,10,.66)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  g.restore();
 }
 // ───────── 닫히는 문틈: 얼굴 반쪽 (gap 1..0) ─────────
 function halfFace(g, W, H, gap, T, still) {

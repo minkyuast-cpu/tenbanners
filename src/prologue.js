@@ -1132,7 +1132,8 @@ function open(done, opt, out) {
   }
   // 번쩍임과 흔들림 (움직임 줄이기에서는 하지 않는다): a 세기(0~1) · ms 걷히는 시간 · amp 흔들리는 폭(px)
   function flash(a, ms) { if (cm) return; flashEl.style.setProperty('--a', String(a)); flashEl.style.animationDuration = (ms || 420) + 'ms'; flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); }
-  function quake(amp, ms) { if (cm) return; cv.style.setProperty('--amp', amp + 'px'); cv.style.animationDuration = (ms || 380) + 'ms'; cv.classList.remove('quake'); void cv.offsetWidth; cv.classList.add('quake'); }
+  function quake(amp, ms) { if (cm) return; cv.style.setProperty('--amp', amp + 'px'); cv.style.animationDuration = (ms || 380) + 'ms'; cv.classList.remove('quake', 'thud'); void cv.offsetWidth; cv.classList.add('quake'); }
+  function thud(amp, ms) { if (cm) return; cv.style.setProperty('--amp', amp + 'px'); cv.style.animationDuration = (ms || 420) + 'ms'; cv.classList.remove('quake', 'thud'); void cv.offsetWidth; cv.classList.add('thud'); }      // 왕의 무게: 좌우로 흔들지 않고 아래로 한 번 쿵 내려앉는다 (주인: 좌우로 흔들거려 이상하다)
 
   // ── 손댈 곳: 한 줄의 안내와 큰 단추 하나. 손을 댈 때까지 기다린다 (저절로 넘어가지 않는다 · 주인 결정). 한동안 손이 없으면 안내 줄이 환해질 뿐이다 ──
   var pr = null;
@@ -1255,7 +1256,7 @@ function open(done, opt, out) {
     if (ka && fx.bolt) { q = (bt - fx.bolt.t0) / 0.42; if (q < 1) { var bx = ka.x + (fx.bolt.x - ka.x) * Math.min(1, q * 1.6), by = ka.y - 46 + (fx.bolt.y - ka.y + 46) * Math.min(1, q * 1.6); g.save(); g.globalAlpha = 1 - q * 0.6; g.lineCap = 'round'; g.strokeStyle = 'rgba(20,4,30,.9)'; g.lineWidth = 7; g.beginPath(); g.moveTo(ka.x, ka.y - 46); g.lineTo(bx, by); g.stroke(); g.strokeStyle = '#c79bff'; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 0.9; g.stroke(); g.restore(); } else fx.bolt = null; }
     if (ka && fx.orb) drawOrb(g, ka.x, ka.y - 46, cl((bt - fx.orb.t0) / fx.orb.dur), V.time, cm);
     if (ka && fx.sweep) { var sw = fx.sweep, sp = cl((bt - sw.t0) / sw.dur), sa = cl(1 - (bt - sw.t0 - sw.dur) / 0.35), sx = sweepX(sp) * 16; if (B.kim) sa *= 0.12 + 0.88 * cl((Math.abs(sx - B.kim.x * 16 - 8) - 26) / 22); if (sa > 0) drawSweep(g, ka.x, ka.y - 46, sx, (P.sweepY + Math.sin(sp * 3.1416) * 1.6) * 16, sa, bt, cm); }      // 맹주 앞에서는 빛이 사그라들었다가 지나가서 다시 선다 (말로 짚지 않는다)
-    if (fx.kback) { q = (bt - fx.kback.t0) / fx.kback.dur; if (q < 1) { var e = q * q * (3 - 2 * q); g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); AR.kingBack(g, fx.kback.x, fx.kback.y + (P.top * 16 + 74 - fx.kback.y) * Math.min(1, e * 1.7), 104 * (1 - 0.4 * e), V.time, { slit: cl((q - 0.3) / 0.25) * cl((1 - q) / 0.2), shake: 0.5 }); g.restore(); } else fx.kback = null; }
+    if (fx.kback) { q = (bt - fx.kback.t0) / fx.kback.dur; if (q < 1) { var e = q * q * (3 - 2 * q); g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); AR.kingBack(g, fx.kback.x, fx.kback.y + (P.top * 16 + 74 - fx.kback.y) * Math.min(1, e * 1.7), 104 * (1 - 0.4 * e), V.time, { slit: cl((q - 0.3) / 0.25) * cl((1 - q) / 0.2) }); g.restore(); } else fx.kback = null; }
     if (fx.charge || fx.beam) { mapT(g, s); drawBeam(g, fx, bt, cm); }
     if (seal.on) { mapT(g, s); drawSeal(g, seal, ancSpots(), V.time, cm); }
     drawNames(); drawBubs();
@@ -1486,14 +1487,14 @@ function open(done, opt, out) {
     at(short ? 0.9 : 2.6, function () {      // 기운이 먼저 나온다: 그 바람에 아직 성하던 선대도 내던져진다 (이앙기만 남는다)
       if (!B) return; B.kingOut(); arc('roar'); fx.aura = 1.9; fx.auraTo = 1; mute();
       LINE.forEach(function (c, k) { if (!B.wound[c] && c !== 'arc') hurtOne(c, k < 5 ? -1 : 1, 2); }); B.flFell = 1; B.fl.forEach(function (f, k) { B.flTo[k] = 0; });
-      A('bossIn'); A('thunderBig'); A('boom'); quake(14, 1100); flash(0.2, 600); buzz([80, 40, 140]);
-      if (V && !cm) { V.shake = Math.max(V.shake, 1); for (var q = 0; q < 4; q++) V.rings.push({ x: P.gx, y: P.top + 4, t: -q * 0.13, dur: 0.9, c: q % 2 ? '#ff5a8a' : '#b181e6', r: 70 + q * 46 }); }
+      A('bossIn'); A('thunderBig'); A('boom'); thud(13, 760); flash(0.2, 600); buzz([80, 40, 140]);
+      if (V && !cm) { for (var q = 0; q < 4; q++) V.rings.push({ x: P.gx, y: P.top + 4, t: -q * 0.13, dur: 0.9, c: q % 2 ? '#ff5a8a' : '#b181e6', r: 70 + q * 46 }); }
       camTo(P.gx + 0.5, P.top + 6, land() ? 1 : 1.3, 0.8, land() ? 0.62 : 0.52);
     });
     // 걸음마다 땅이 울린다. 발소리 사이가 길다
-    function stepOut() { if (!B || !B.king) return; B.kingStep(1, false); quake(8, 420); AA('prStep'); buzz(40); beat(); if (V && !cm) { V.shake = Math.max(V.shake, 0.5); V.rings.push({ x: B.king.x + 0.5, y: B.king.y + 3, t: 0, dur: 0.6, c: '#b181e6', r: 40 }); V.burst(B.king.x + 0.5, B.king.y + 3, ['#3a2a48', '#7a5aa0', '#c22a5c'], 8, { spd: 34, up: 10, life: 0.6 }); } }
+    function stepOut() { if (!B || !B.king) return; B.kingStep(1, false); thud(6, 440); AA('prStep'); buzz(40); beat(); if (V && !cm) { V.rings.push({ x: B.king.x + 0.5, y: B.king.y + 3, t: 0, dur: 0.6, c: '#b181e6', r: 40 }); V.burst(B.king.x + 0.5, B.king.y + 3, ['#3a2a48', '#7a5aa0', '#c22a5c'], 8, { spd: 34, up: 10, life: 0.6 }); } }
     s0 = short ? 1.7 : 4.6; for (i = 0; i < n; i++) at(s0 + i * gap, stepOut);
-    if (!short) at(s0 + 2 * gap + 0.45, function () { arc('back'); overOn('back'); at(cm ? 3 : 0.8, overOff); });      // 하늘에서 내려다본 왕의 등이 스친다
+    if (!short) at(s0 + 2 * gap + 0.45, function () { arc('back'); overOn('back'); at(cm ? 3 : 1.9, overOff); });      // 하늘에서 내려다본 왕의 등: 천천히 다가가며 숨 한 번 쉴 만큼 머문다
     at(s0 + 3 * gap, function () { camTo(P.gx + 0.5, P.top + 11, land() ? 1 : 1.05, 1.4, land() ? 0.62 : 0.5); });
     at(s0 + n * gap + (short ? 0.3 : 0.6), function () { if (short) { hurtOne('arc', 1, 2); kingBeam(); } else arcMiss(kingBeam); });
   }
