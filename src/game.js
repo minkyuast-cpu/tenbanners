@@ -94,10 +94,10 @@ function banner(title, sub, ms) {
   clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); if (art) { b.classList.remove('scard', 'boss'); b.innerHTML = ''; } }, card ? card.ms : ms || 2200);
 }
 // 2.15 시나리오 카드: 가운데 띠 대신 위아래 검은 띠 사이에 그 땅의 풍경과 보스의 검은 모습(view.js DS.cardArt), 금빛 제목과 붉은 리본.
-//   첫 박자(BEAT_MS) 안에 다 걷힌다 — 싸움이 움직이기 시작할 때는 화면에 남지 않는다 (예전 띠는 2.6초라 싸움 위에 반쯤 비쳐 남았다)
+//   첫 박자(BEAT_MS) 안에 다 걷힌다 (싸움은 박자보다 0.12초 앞서 움직이니 띠는 0.16초 앞서 걷는다) — 싸움이 움직이기 시작할 때는 화면에 남지 않는다 (예전 띠는 2.6초라 싸움 위에 반쯤 비쳐 남았다)
 function scnCard(s, beat) {
   var art = null; try { art = DS.cardArt ? DS.cardArt(s) : null; } catch (x) { art = null; }
-  return { ms: (beat || BEAT_MS) - 100, art: art, boss: !!(s && s.boss) };
+  return { ms: (beat || BEAT_MS) - 160, art: art, boss: !!(s && s.boss) };
 }
 // ───────── r26 juice: 누름·거절·코인·배너·코치 ─────────
 // 움직임 줄이기: 설정(opt.calm) → DS.gfxOpt.calm → html.calm. 비워 두면 기기 설정(prefers-reduced-motion)을 따른다
