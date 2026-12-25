@@ -68,6 +68,7 @@ DS.wiPullShow = function (r, cb) {
   var s = sv(), w = W[r.wi.id], k = r.wi.k; ids = null;
   var fin = function (msg) { if (msg) U.toast(msg, 3600); if (cb) cb(); };
   DS.wiCut(r, function () {
+    if (k === 'up' && DS.wiAwakeShow && (!G.quiet || DS.wiCutForce) && mode() !== 'off') return DS.wiAwakeShow(r, function () { fin(U.josa(w.n, '이가') + ' 각성했다.' + (r.wi.gain ? ' 능력 +' + r.wi.gain + '%' : '')); });
     if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. ' + (r.wi.gain ? '능력 +' + r.wi.gain + '%. ' : '') + '이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
     if (k === 'dup') return fin((r.wi.wish && r.wi.young ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
     var ch = r.ch, cn = CLSN(w.cls), sk = DS.SKILLS[DS.wiUlt(w.id,false)];
@@ -77,16 +78,29 @@ DS.wiPullShow = function (r, cb) {
     var o = U.overlay('<section class="ink-join"><div class="ink-body">' +
       DS.wiPortrait(w,porOf(r,5),w.t,cn + ' · ' + DS.pL(r.m) + '레벨') +
       '<h2>' + esc(r.role === 'open' ? '새 병과 합류' : k === 'again' ? '다시 만난 동료' : '새 동료') + '<span>' + esc(where) + '</span></h2>' +
-      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article><strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
+      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
       '</p><p class="ink-con">' + esc(w.con.d) + '</p></article><div class="ink-vs">같은 병과 기본 능력과 비교</div>' +
       DS.wiDeltas(w) + '<div class="ink-traits">' + U.arrivalStats(r.m) + '</div></div>' +
       '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
-    U.hydrate(o);
+    U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
     o.onclose = function () {
+      if (o.ulStage) o.ulStage.stop();
       if (r.reopen && DS.houseOpenShow) DS.houseOpenShow(r,function () { fin(msg); });
       else fin(msg);
     };
   });
+};
+// 6.5.0 각성: 바뀐 필살기를 그 자리에서 보여 준다
+DS.wiAwakeShow = function (r, cb) {
+  var w = W[r.wi.id], was = DS.SKILLS[DS.wiUlt(w.id, false)], now = DS.SKILLS[DS.wiUlt(w.id, true)], s = sv(), lv = r.wi.lord ? (s.chars[s.hero] || {}).L : r.m ? DS.pL(r.m) : 0;
+  var o = U.overlay('<section class="ink-join ink-awake"><div class="ink-body">' +
+    DS.wiPortrait(w, porOf(r, 5), w.at, CLSN(w.cls) + (lv ? ' · ' + lv + '레벨' : '')) +
+    '<h2>' + (r.wi.wish ? '찜한 위인 각성' : '각성') + '<span>' + (r.wi.gain ? '능력 +' + r.wi.gain + '%' : '') + '</span></h2>' +
+    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(w.sk.aw.desc) + '</p></article></div>' +
+    '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
+  U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
+  o.onclose = function () { if (o.ulStage) o.ulStage.stop(); if (cb) cb(); };
+  return o;
 };
 // ── 5.31.0 열 번 모집의 결과: 가장 반가운 한 사람의 장면 뒤에 열 사람을 한 장에 ──
 //   반가운 차례: 찜한 위인 → 각성 → 처음 만난 위인. 장면은 한 번만 (열 번을 다 보이면 길다).

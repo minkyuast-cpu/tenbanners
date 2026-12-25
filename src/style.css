@@ -129,6 +129,7 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
  border-radius: 6px; text-align: center; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; z-index: 60; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
 /* 창(.ov, z-index 40)이 열려 있을 때의 토스트: 창 위로 올리고, 창 내용에 겹치지 않게 화면 맨 위(어두워진 띠)에 띄운다 */
 #toast.over { bottom: auto; top: max(12px, env(safe-area-inset-top, 0px)); }
+html body #app#app #toast.over { bottom: auto!important; }      /* 6.5.0: 낮고 넓은 창에서 위와 아래에 함께 붙어 길게 늘어나던 것 */
 #toast.on { opacity: 1; transform: none; }
 
 #bot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px var(--gut-l) 10px; padding-right: var(--gut-r);
@@ -10622,6 +10623,14 @@ html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc
 .ink-join article strong,.ink-traits b {color:#ffdc98}
 .ink-join article p {margin:4px 0 0}
 .ink-join .ink-con {color:#afcfe9;font-size:13px}
+.ulst {position:relative;margin:-4px -4px 9px;border-radius:8px;overflow:hidden;background:#1d2b24;cursor:pointer;touch-action:pan-y}
+.ulst canvas {display:block;width:100%;height:auto;aspect-ratio:176/96}
+#app#app .ulst .ulre {position:absolute;right:6px;bottom:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffdc98aa;background:#0b1220d9;color:#ffe9bd;font:700 13px/1 var(--f-ui)}
+#app#app .ulst.on .ulre {display:none}
+.ulbar {position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffd98a;transform-origin:left;transform:scaleX(0)}
+.ink-join .ulwas {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+.ulwas s {color:#9fb0c4;font-size:13px}.ulwas i {color:#ffdc98;font-style:normal}
+.ink-join article .ulwas strong {font-size:16px;color:#ffe08a}
 .ink-vs {margin:13px 0 7px;color:#bbcadc;font-size:12px}
 .ink-bars {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:10px}
 .ink-bars span {text-align:center;font-size:12px;color:#dfdfdf;--bar:#b6bdd1}
@@ -10648,13 +10657,13 @@ html body #app#app .tenlist .tenrow {grid-template-columns:40px minmax(0,1fr) mi
 .tenrow .tentx small {white-space:nowrap}
 @media (orientation:landscape) and (max-height:480px) {
  #app#app .ink-ov .sheet {max-width:720px}
- .ink-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding:10px 14px;align-items:start;grid-template-rows:auto auto auto 1fr}
+ .ink-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding:10px 14px;align-items:start;grid-template-rows:122px 38px auto auto auto auto}
  .ink-body .ink-face,.ink-body h2,.ink-body .ink-moment,.ink-body .ink-traits {grid-column:1}
- .ink-body article {grid-column:2;grid-row:1 / 3}
- .ink-body .ink-vs {grid-column:2;grid-row:3}
- .ink-body .ink-bars {grid-column:2;grid-row:4}
- .ink-body .ink-moment {grid-row:3/5}
- .ink-body .ink-traits {grid-column:1/3;grid-row:5}
+ .ink-body article {grid-column:2;grid-row:1 / 4}
+ .ink-body .ink-vs {grid-column:2;grid-row:4}
+ .ink-body .ink-bars {grid-column:2;grid-row:5}
+ .ink-body .ink-moment {grid-row:3/6}
+ .ink-body .ink-traits {grid-column:1/3;grid-row:6}
 }
 
 @media (min-height:820px) {
