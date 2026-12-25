@@ -73,7 +73,7 @@ module.exports = [
     sk: {name: "얼음 부채", tg: "self", area: "r2", side: "enemy", fx: "dark", ic: "drain", eff: [{t: "dmg", m: 1.7, type: "magic", drain: 0.35}, {t: "buff", s: "atk", p: -25, dur: 10}, {t: "status", s: "slow", dur: 10}], desc: "금빛 부채를 펼쳐 얼음 안개를 뿌린다. 둘레 2칸 적에게 마법 170%, 준 피해의 35%만큼 내 체력을 채운다. 숨을 들이쉰 적은 10초 동안 공격이 25% 낮아지고 느려진다.", aw: {name: "얼음 아이", eff: [{t: "dmg", m: 2.2, type: "magic", drain: 0.45}, {t: "buff", s: "atk", p: -35, dur: 12}, {t: "status", s: "slow", dur: 12}, {t: "gauge", v: -30}], desc: "나를 닮은 얼음 인형을 세운다. 둘레 2칸 적에게 마법 220%, 준 피해의 45%만큼 채운다. 12초 동안 공격을 35% 낮추고 느리게 하며 게이지를 30 깎는다."}},
     con: {k: "cold", up: "얼음 땅", down: "얼음이 녹는다", d: "둘레 2칸에 얼음이 있으면 세고 모래나 용암이 있으면 약하다"},
     second: {id: "douma", name: "얼음 연꽃", when: "hurt", aim: "wave", act: "ice"},
-    stat: [112, 101, 88, 98, 102],
+    stat: [110, 101, 90, 98, 102],
     q: "울지 마. 나는 슬픈 걸 몰라서 같이 못 울어 줘.",
     lw: "아... 가슴이 이상하게 뛰네. 이게 뭘까.",
     ep: "웃는 법만 알고 우는 법은 끝내 몰랐다",
