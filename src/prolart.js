@@ -180,7 +180,7 @@ function bigGate(g, cx, y, w, h, o, c, T, still) {      // cx 가운데 · y 지
   }
   if (o < 0.25) { var k = 1 - o * 4, hh = h * lf; g.save(); g.globalAlpha = k; g.strokeStyle = '#f3e8ff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, y); for (i = 1; i <= 12; i++) g.lineTo(cx + (i < 12 ? (rnd(i) - 0.5) * 7 : 0), y - hh * i / 12); g.stroke(); g.globalAlpha = k * 0.4; g.strokeStyle = '#a070ff'; g.lineWidth = 9; g.stroke(); g.restore(); }
 }
-function mist(g, cx, y, W, H, k, T) { if (k <= 0) return; for (var i = 0; i < 22; i++) { var q = (i + 0.5) / 22, d = sm(q * 0.6, q * 0.6 + 0.4, k); if (d <= 0) continue; var x = cx + (rnd(i * 3) - 0.5) * W * (0.24 + 1.15 * q) + Math.sin(T * 0.4 + i) * 8, yy = y + (H - y) * q * 0.95; glow(g, x, yy, W * (0.14 + 0.22 * q), i % 4 ? '#0a0414' : '#5a3a9a', (i % 4 ? 0.9 : 0.5) * d); } }
+function mist(g, cx, y, W, H, k, T) { if (k <= 0) return; for (var i = 0; i < 14; i++) { var q = (i + 0.5) / 14, d = sm(q * 0.6, q * 0.6 + 0.4, k); if (d <= 0) continue; var x = cx + (rnd(i * 3) - 0.5) * W * (0.24 + 1.15 * q) + Math.sin(T * 0.4 + i) * 8, yy = y + (H - y) * q * 0.95; glow(g, x, yy, W * (0.14 + 0.22 * q), i % 4 ? '#0a0414' : '#5a3a9a', (i % 4 ? 0.9 : 0.5) * d); } }
 function folk(g, x, y, s) { g.fillStyle = '#04030a'; g.beginPath(); g.arc(x, y - s * 0.84, s * 0.15, 0, PI2); g.fill(); g.beginPath(); g.moveTo(x - s * 0.18, y); g.quadraticCurveTo(x - s * 0.22, y - s * 0.6, x, y - s * 0.72); g.quadraticCurveTo(x + s * 0.22, y - s * 0.6, x + s * 0.18, y); g.fill(); }
 function gateScene(g, W, H, t, still) {      // t 0..12
   var y = H * 0.7, m = Math.min(W, H * 0.7), c = sm(0.2, 1.7, t), o = sm(2.2, 9.5, t), q = still ? 0 : t > 0.2 && t < 9 ? 1.2 : 0, sx = Math.sin(t * 53) * q, sy = Math.cos(t * 47) * q;
