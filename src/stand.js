@@ -326,7 +326,7 @@ DS.standMetaSet = function (s, rec, on) { try { var e = E(s); if (DS.Save && DS.
 // ── 글 (말투: docs/STORY_BIBLE_2.4.md · 한 줄 40자 안쪽 · 머리 위 글 16자 안쪽) ──
 //   {a} 이름 · {ww} 「열일곱 번」 · {yw} 「열일곱 해」 · {n} 대 · {w} 수. 조사는 {a}{이가} 꼴
 var TX = DS.STAND_TXT = {
-  title: '마지막 물결', sub: '마지막 물결', ban: '어스름의 문 앞, 넘겨주기 전의 싸움',
+  title: '마지막 물결', sub: '마지막 물결', ban: '한 뼘 열린 문 앞, 넘겨주기 전의 싸움',
   fallT: '이 싸움에서만 빠진다', rest: '숨을 고른다. 다음 물결이 온다', press: '물결이 겹쳐 밀려온다', clearF: '막았다',
   quitB: '내려놓기', quitH: '칼을 내려놓을까?', quitP: '지금까지 막은 물결 {w}번이 이 대의 기록이 된다. 다시 싸울 수 없다.', quitY: '내려놓는다', quitN: '더 싸운다',
   quest: '물결 {n} · 막은 물결 {w} · 남은 이 {k}명', questRest: '숨 돌리기 · 막은 물결 {w} · 남은 이 {k}명', questEnd: '막은 물결 {w}',
@@ -345,7 +345,7 @@ var TX = DS.STAND_TXT = {
   // 결과 창
   rEye: '{n}대째의 마지막 물결', rTitle: '물결 {w}번', rTitle0: '물결을 막지 못했다',
   rW: '막은 물결', rR: '닿은 물결', rB: '쓰러뜨린 보스', rT: '버틴 시간', rLast: '끝까지 선 이 {a}', rLastQ: '모두 칼을 내려놓았다',
-  rPeace: '어스름은 {yw} 동안 문 앞에 오지 못한다.', rPeace0: '그래도 문은 {yw} 동안 닫혀 있다.',
+  rPeace: '어스름은 {yw} 동안 문 앞에 오지 못한다.', rPeace0: '그래도 문 앞은 {yw} 동안 조용하다.',
   rBest: '가문의 기록이다. 지난 기록은 {b}번.', rBest1: '가문의 첫 기록이다.', rBestKeep: '가문의 기록은 {n}대째의 {b}번.', rLate: '싸우는 도중에 끝났다. 그때까지 막은 물결로 적는다.', rGo: '계속',
   rMeta: '이 대의 마지막 물결은 이미 치렀다. 그때의 기록으로 이어 간다.',
   // 확인 창
@@ -392,44 +392,66 @@ function persist() { try { U.persist(); } catch (x) {} }
 function calm() { return !!(DS.calmFx && DS.calmFx()); }
 function heroNm(s) { try { return s.name || DS.charName(s.chars[s.hero]); } catch (x) { return '맹주'; } }
 function say(k, t, x) { var l = DS.say ? DS.say(k, t) : { w: k, t: t }; if (x) for (var q in x) l[q] = x[q]; return l; }
+// <ep STAND> 원고에서 온다 (tools/ep2src.js). 손으로 고치지 않는다
+var LINES = {
+    // standIntroLines 의 차례. roll 은 줄을 선 사람들의 이름이 들어가는 자리
+    intro: [
+      '한 뼘 열린 문 앞. 문틈이 운다. 저쪽에서 무엇이 밀고 있다.',
+      '{a}{은는} 문 앞에 깃대를 꽂았다. 넘겨주기 전에 할 일이 하나 남았다.',
+      ['chat', '문틈 소리 들리냐. 넘어오려는 거다.'],
+      ['chat', '물결로 온다. 막는 만큼 오래 조용하다.'],
+      '탑에 밴 목소리가 낮게 울린다. 김철수가 서 있던 날의 메아리다.',
+      { w: '김철수의 메아리', t: '…무서우면 옆 사람을 봐라. 그 사람도 너를 믿고 서 있다.' },
+      ['hero', '봤습니다. 많습니다.'],
+      '깃발이 줄을 섰다.',
+      { roll: 1 },
+      ['mar', '악! 전원 집합이라는 것이다! 열외는 없다는 것이다!', '악! 산 사람 전원 집합이라는 것이다! 선대도 집합이라는 것이다!']
+    ],
+    kin: '아이들도 칼을 들었다. 칼을 쥐는 것은 오늘이 마지막이다.',
+    heroLast: '물결을 막는 만큼, 아이들이 칼 없이 자랍니다.',
+    chatNext: '지난 대는 몇 번 막았더라. 누가 적어 놨지?',      // 2대째부터
+    chatFirst: 'ㅋㅋ 몇 번 막나 보자. 난 많이에 건다.',      // 첫 대
+    // standOutroLines
+    outro: {
+      last: '마지막 사람이 무릎을 꿇었다. 그 순간 문틈이 조용해졌다.', all: '모두 칼을 내려놓았다. 문틈이 조용해졌다.',
+      stood: '{a}{이가} 끝까지 서 있었다.',
+      held: '물결을 {ww} 막았다. 어스름은 {yw} 동안 문 앞에 오지 못했다.', held0: '물결을 한 번도 막지 못했다. 그래도 문 앞은 {yw} 동안 조용했다.',
+      c30: '…손가락이 모자란다. 발가락도 모자란다.', c20: '{ww}. 자랑해라. 우리가 먼저 하고 있다.', c10: '{ww}. 나쁘지 않다. 우리 때보다 낫다.', c0: 'ㅋㅋ 짧다. 그래도 섰다. 그게 어디냐.',
+      best: '지난 기록 {b}번을 넘었다. 내기는 내가 졌다.',
+      dawn: '{yw}{이가} 지나면 아이들이 다 큰다. 칼은 내려놔라.',
+      hero: '네. 이제 넘겨주겠습니다.',
+      mar: '악! 칼을 내려놓는 것도 기합이라는 것이다!', marA: '악… 내려놓는 법은 나도 늦게 배웠다는 것이다.',
+      end: '그날 밤, 모두 칼을 씻어 벽에 걸었다. 다시 꺼낼 날은 {yw} 뒤다.'
+    }
+  };
+// </ep STAND>
 // 문 앞에 서기 전: 선대 단톡방 · 김철수의 메아리 · 줄을 선 가문
 DS.standIntroLines = function (s) {
   var R = DS.standRoster(s), names = R.map(function (u) { return u.stdN || u.name || ''; }).filter(Boolean), kin = R.filter(function (u) { return u.role === 'merc'; }).length, g = DS.egGen(s), hn = heroNm(s), more = Math.max(0, names.length - 10);
   var show = names.slice(0, 10), roll = show.join('. ') + '.' + (more ? ' 그리고 ' + more + '명.' : '');
-  var out = [
-    '어스름의 문 앞. 문은 닫혀 있다. 그런데 문틈이 운다.',
-    fillT('{a}{은는} 문 앞에 깃대를 꽂았다. 넘겨주기 전에 할 일이 하나 남았다.', { a: hn }),
-    say('chat', '문틈 소리 들리냐. 넘어오려는 거다.'),
-    say('chat', '물결로 온다. 막는 만큼 늦게 온다.'),
-    '문틈 너머에서 낯익은 목소리가 울린다. 김철수가 문 안에 있던 날의 메아리다.',
-    { w: '김철수의 메아리', c: 'elder_mundong', t: '…혼자 서지 마라. 혼자 서면 혼자 남는다.' },
-    say('hero', '이번에는 다 같이 섭니다.'),
-    '깃발이 줄을 섰다.',
-    { t: roll, roll: show },
-    say('mar', '악! 전원 집합이라는 것이다! 열외는 없다는 것이다!', { a: '악! 산 사람 전원 집합이라는 것이다! 선대도 집합이라는 것이다!' })
-  ];
-  if (kin) out.push('아이들도 칼을 들었다. 칼을 쥐는 것은 오늘이 마지막이다.');
-  out.push(say('hero', '물결을 막는 만큼, 아이들이 칼 없이 자랍니다.'));
-  out.push(say('chat', g > 1 ? '지난 대는 몇 번 막았더라. 장부 펴 봐라.' : 'ㅋㅋ 몇 번 막나 보자. 내기 건다.'));
+  var out = LINES.intro.map(function (l) {      // [화자, 글, 선대일 때의 글] · 지문 · { w, t } · { roll: 1 } 은 줄을 선 이름들
+    if (l.roll) return { t: roll, roll: show };
+    return typeof l === 'string' ? fillT(l, { a: hn }) : l instanceof Array ? say(l[0], l[1], l[2] ? { a: l[2] } : null) : { w: l.w, c: 'elder_mundong', t: l.t };
+  });
+  if (kin) out.push(LINES.kin);
+  out.push(say('hero', LINES.heroLast));
+  out.push(say('chat', g > 1 ? LINES.chatNext : LINES.chatFirst));
   out.push(say('memo', '물결마다 보스와 무리가 는다. 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 35초 안에 못 막으면 그 물결의 적이 광폭해져 갈수록 세게 친다. 쓰러진 이는 이 싸움에서만 빠진다.'));
   return out;
 };
 // 끝난 뒤: 기록이 평화의 해가 된다
 DS.standOutroLines = function (s, rec) {
   var w = rec.w || 0, p = rec.p || DS.standPeace(w), v = { ww: DS.standWW(w), yw: DS.standYW(p), a: rec.last || '' }, hn = heroNm(s), best = rec.prevBest, out = [];
-  out.push(rec.last ? '마지막 사람이 무릎을 꿇었다. 그 순간 문틈이 조용해졌다.' : '모두 칼을 내려놓았다. 문틈이 조용해졌다.');
-  if (rec.last) out.push(fillT('{a}{이가} 끝까지 서 있었다.', v));
-  if (w > 0) out.push(fillT('물결을 {ww} 막았다. 어스름은 {yw} 동안 문 앞에 오지 못했다.', v));
-  else out.push(fillT('물결을 한 번도 막지 못했다. 그래도 문은 {yw} 동안 닫혀 있었다.', v));
-  if (w >= 30) out.push(say('chat', '…셀 손가락이 모자란다. 장부에 굵게 써라.'));
-  else if (w >= 20) out.push(say('chat', fillT('{ww}. 장부에 굵게 쓴다.', v)));
-  else if (w >= 10) out.push(say('chat', fillT('{ww}. 나쁘지 않다. 우리 때보다 낫다.', v)));
-  else out.push(say('chat', 'ㅋㅋ 짧다. 그래도 적어 둔다. 다음 대는 더 막는다.'));
-  if (best != null && w > best) out.push(say('chat', fillT('지난 기록 {b}번을 넘었다. 내기는 내가 졌다.', { b: best })));
-  out.push(say('dawn', fillT('{yw}{이가} 지나면 아이들이 다 큰다. 칼은 내려놔라.', v)));
-  out.push(say('hero', '네. 이제 넘겨주겠습니다.'));
-  out.push(say('mar', '악! 칼을 내려놓는 것도 기합이라는 것이다!', { a: '악… 내려놓는 법은 나도 몰랐다는 것이다.' }));
-  out.push(fillT('그날 밤, 모두 칼을 씻어 벽에 걸었다. 다시 꺼낼 날은 {yw} 뒤다.', v));
+  var L = LINES.outro;
+  out.push(rec.last ? L.last : L.all);
+  if (rec.last) out.push(fillT(L.stood, v));
+  out.push(fillT(w > 0 ? L.held : L.held0, v));
+  out.push(say('chat', fillT(w >= 30 ? L.c30 : w >= 20 ? L.c20 : w >= 10 ? L.c10 : L.c0, v)));
+  if (best != null && w > best) out.push(say('chat', fillT(L.best, { b: best })));
+  out.push(say('dawn', fillT(L.dawn, v)));
+  out.push(say('hero', L.hero));
+  out.push(say('mar', L.mar, { a: L.marA }));
+  out.push(fillT(L.end, v));
   return out;
 };
 // 결과 창 (끝나면 · 꺼졌다 다시 열 때 · 이미 치렀을 때)
