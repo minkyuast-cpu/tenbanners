@@ -245,7 +245,7 @@ Object.defineProperty(Line.prototype, 'toString', { value: function () {
 } });
 // 열 가문의 가주 열 사람 (이야기 글 안에서만 쓰는 이름 — 화면의 지휘관 이름은 클래스명 그대로다)
 DS.CAST_NAME = { inf: '킹기태', cav: '썽기원', fly: '김썬규', mar: '쥬신형', pike: '앗민', arc: '이앙기', cle: '황대웅', mon: '짱규창', mag: '이밍규', sha: '킹태곤' };
-var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['어스름에 묶인 김철수', 'herald'], far: ['문 안의 목소리'], dawn: ['최초의 용사 김철수', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
+var WHO = { memo: ['전장 메모'], hero: ['{hero}', 'hero'], herald: ['김철수', 'herald'], far: ['김철수'], dawn: ['김철수', 'elder_mundong'], flag: ['가문의 목소리'], chat: ['선대 단톡방'] };      // chat: 떠난 옛 가주들의 훈수 (2.4.0)
 // 5.69.0 주인이 지은 이름이다. 그전의 이름(CAST_OLD)이 적힌 저장은 읽을 때 새 이름으로 고친다 (banner.js 의 저장 고치기 → DS.castRename)
 DS.bossEp = function (k) { var i = DS.SCENARIOS.findIndex(function (s) { return s.boss === k; }); return i < 0 ? 0 : DS.SCENARIOS[i].id; };      // 그 보스와 싸우는 화 (없으면 0)
 DS.lordSpr = function (bound) { return DS.SPR.b_lord_free ? bound ? 'b_lord' : 'b_lord_free' : 'warlord_mundong'; };      // 김철수의 그림 이름 (새 보스 그림이 있으면 그것, 없으면 서막의 그림)
