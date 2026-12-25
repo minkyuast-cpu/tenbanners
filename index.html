@@ -11001,6 +11001,14 @@ html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc
 .ink-join article strong,.ink-traits b {color:#ffdc98}
 .ink-join article p {margin:4px 0 0}
 .ink-join .ink-con {color:#afcfe9;font-size:13px}
+.ulst {position:relative;margin:-4px -4px 9px;border-radius:8px;overflow:hidden;background:#1d2b24;cursor:pointer;touch-action:var(--pan-y,pan-y)}
+.ulst canvas {display:block;width:100%;height:auto;aspect-ratio:176/96}
+#app#app .ulst .ulre {position:absolute;right:6px;bottom:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffdc98aa;background:#0b1220d9;color:#ffe9bd;font:700 13px/1 var(--f-ui)}
+#app#app .ulst.on .ulre {display:none}
+.ulbar {position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffd98a;transform-origin:left;transform:scaleX(0)}
+.ink-join .ulwas {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+.ulwas s {color:#9fb0c4;font-size:13px}.ulwas i {color:#ffdc98;font-style:normal}
+.ink-join article .ulwas strong {font-size:16px;color:#ffe08a}
 .ink-vs {margin:13px 0 7px;color:#bbcadc;font-size:12px}
 .ink-bars {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:10px}
 .ink-bars span {text-align:center;font-size:12px;color:#dfdfdf;--bar:#b6bdd1}
@@ -11027,13 +11035,13 @@ html body #app#app .tenlist .tenrow {grid-template-columns:40px minmax(0,1fr) mi
 .tenrow .tentx small {white-space:nowrap}
 @media (orientation:landscape) and (max-height:480px) {
  #app#app .ink-ov .sheet {max-width:720px}
- .ink-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding:10px 14px;align-items:start;grid-template-rows:auto auto auto 1fr}
+ .ink-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding:10px 14px;align-items:start;grid-template-rows:122px 38px auto auto auto auto}
  .ink-body .ink-face,.ink-body h2,.ink-body .ink-moment,.ink-body .ink-traits {grid-column:1}
- .ink-body article {grid-column:2;grid-row:1 / 3}
- .ink-body .ink-vs {grid-column:2;grid-row:3}
- .ink-body .ink-bars {grid-column:2;grid-row:4}
- .ink-body .ink-moment {grid-row:3/5}
- .ink-body .ink-traits {grid-column:1/3;grid-row:5}
+ .ink-body article {grid-column:2;grid-row:1 / 4}
+ .ink-body .ink-vs {grid-column:2;grid-row:4}
+ .ink-body .ink-bars {grid-column:2;grid-row:5}
+ .ink-body .ink-moment {grid-row:3/6}
+ .ink-body .ink-traits {grid-column:1/3;grid-row:6}
 }
 
 @media (min-height:820px) {
@@ -13324,13 +13332,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '6.4.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '11.4.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '6.5.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '11.5.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '6.5.0', date: '2026-12-26', tag: '모집', title: '오자마자 한 방',
+    lead: '새 위인이 오면 그 사람의 필살기를 바로 보여 줍니다. 각성한 위인은 새 필살기를 보여 줍니다.',
+    items: [
+      ['새로', '위인이 합류하는 창에 작은 싸움터가 생겼습니다. 그 위인이 나와서 필살기를 씁니다. 화면을 누르면 처음부터 다시 봅니다.'],
+      ['새로', '위인이 각성하면 필살기가 무엇에서 무엇으로 바뀌었는지, 새 필살기는 어떤 모습인지 창 하나로 보여 줍니다. 전에는 한 줄로만 알렸습니다.'],
+      ['안내', '소리는 처음 한 번만 납니다. 움직임 줄이기나 연출 끄기를 켜 두었으면 저절로 돌지 않고, 「필살기 보기」를 누르면 한 번 돕니다.'],
+      ['고침', '컴퓨터의 낮고 넓은 창에서 알림 한 줄이 세로로 길게 늘어나 글을 가리던 것을 고쳤습니다.']
+    ] },
   { ver: '6.4.0', date: '2026-12-26', tag: '인연', title: '옛사람들의 한마디',
     lead: '역사와 옛이야기 속 위인들에게도 단짝이 생겼습니다. 짝을 만나면 서로 한마디씩 건넵니다.',
     items: [
@@ -47386,6 +47402,7 @@ function toastLift(t) {
   }
   // 큰 메뉴의 제목과 찾기 단추가 가려지지 않도록, 알림을 닫기 바로 위에 띄운다.
   if (t.classList.contains('over')) {
+    b = 'auto';      // 6.5.0: 낮고 넓은 창의 아래 자리 규칙이 남아 위아래에 함께 붙으면 길게 늘어난다
     var ovs = $$('.ov:not(.ghost)', root()), front = ovs[ovs.length - 1];
     if (front && front.matches('.menu,.dxhall,.findmenu,.twork,.mercs,.gate-window,.ngov,.journey')) {
       t.style.top = 'auto'; b = 'calc(76px + var(--up-b,env(safe-area-inset-bottom, 0px)))';
@@ -98041,6 +98058,7 @@ DS.wiPullShow = function (r, cb) {
   var s = sv(), w = W[r.wi.id], k = r.wi.k; ids = null;
   var fin = function (msg) { if (msg) U.toast(msg, 3600); if (cb) cb(); };
   DS.wiCut(r, function () {
+    if (k === 'up' && DS.wiAwakeShow && (!G.quiet || DS.wiCutForce) && mode() !== 'off') return DS.wiAwakeShow(r, function () { fin(U.josa(w.n, '이가') + ' 각성했다.' + (r.wi.gain ? ' 능력 +' + r.wi.gain + '%' : '')); });
     if (k === 'up') return fin((r.wi.wish ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 각성했다. ' + (r.wi.gain ? '능력 +' + r.wi.gain + '%. ' : '') + '이제 「' + w.at + '」. 필살기가 「' + DS.SKILLS['w_' + w.id + '_x'].name + '」(으)로 바뀐다');
     if (k === 'dup') return fin((r.wi.wish && r.wi.young ? '찜한 ' : '') + U.josa(w.n, '이가') + ' 또 찾아왔다. ' + (r.wi.young ? r.wi.young + '살 젊어졌다. 이제 ' + r.wi.age + '살이다' : '이미 각성해서 영웅 모집권 한 장을 받았다'));
     var ch = r.ch, cn = CLSN(w.cls), sk = DS.SKILLS[DS.wiUlt(w.id,false)];
@@ -98050,16 +98068,29 @@ DS.wiPullShow = function (r, cb) {
     var o = U.overlay('<section class="ink-join"><div class="ink-body">' +
       DS.wiPortrait(w,porOf(r,5),w.t,cn + ' · ' + DS.pL(r.m) + '레벨') +
       '<h2>' + esc(r.role === 'open' ? '새 병과 합류' : k === 'again' ? '다시 만난 동료' : '새 동료') + '<span>' + esc(where) + '</span></h2>' +
-      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article><strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
+      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
       '</p><p class="ink-con">' + esc(w.con.d) + '</p></article><div class="ink-vs">같은 병과 기본 능력과 비교</div>' +
       DS.wiDeltas(w) + '<div class="ink-traits">' + U.arrivalStats(r.m) + '</div></div>' +
       '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
-    U.hydrate(o);
+    U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
     o.onclose = function () {
+      if (o.ulStage) o.ulStage.stop();
       if (r.reopen && DS.houseOpenShow) DS.houseOpenShow(r,function () { fin(msg); });
       else fin(msg);
     };
   });
+};
+// 6.5.0 각성: 바뀐 필살기를 그 자리에서 보여 준다
+DS.wiAwakeShow = function (r, cb) {
+  var w = W[r.wi.id], was = DS.SKILLS[DS.wiUlt(w.id, false)], now = DS.SKILLS[DS.wiUlt(w.id, true)], s = sv(), lv = r.wi.lord ? (s.chars[s.hero] || {}).L : r.m ? DS.pL(r.m) : 0;
+  var o = U.overlay('<section class="ink-join ink-awake"><div class="ink-body">' +
+    DS.wiPortrait(w, porOf(r, 5), w.at, CLSN(w.cls) + (lv ? ' · ' + lv + '레벨' : '')) +
+    '<h2>' + (r.wi.wish ? '찜한 위인 각성' : '각성') + '<span>' + (r.wi.gain ? '능력 +' + r.wi.gain + '%' : '') + '</span></h2>' +
+    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(w.sk.aw.desc) + '</p></article></div>' +
+    '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
+  U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
+  o.onclose = function () { if (o.ulStage) o.ulStage.stop(); if (cb) cb(); };
+  return o;
 };
 // ── 5.31.0 열 번 모집의 결과: 가장 반가운 한 사람의 장면 뒤에 열 사람을 한 장에 ──
 //   반가운 차례: 찜한 위인 → 각성 → 처음 만난 위인. 장면은 한 번만 (열 번을 다 보이면 길다).
@@ -104185,6 +104216,62 @@ DS.skillPair = function (id, other, awakened) {
   };
   start();
   return o;
+};
+})();
+
+// 필살기 무대 (6.5.0): 새 위인이 합류하는 창과 각성한 창 안에서 그 사람의 필살기를 바로 보여 준다.
+//   싸움터는 기술 구경과 같은 연습용(DS.skillSample)이라 본편의 부대, 저장, 싸움의 난수에는 손대지 않는다.
+//   처음 한 번은 소리와 함께, 그 뒤 두 번은 소리 없이 되풀이하고 멈춘다. 누르면 처음부터 다시 본다.
+//   움직임 줄이기, 연출 끄기, 조용한 때에는 스스로 돌지 않고 「보기」를 누르면 한 번 돈다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+if (!DS.ui || typeof document === 'undefined') return;
+var U = DS.ui, esc = U.esc, G = DS.G;
+var T = DS.UL_STAGE = { cast: 0.4, len: 4.6, rest: 900, loops: 3 };
+function still() { return !!((U.calm && U.calm()) || G.quiet || (DS.cineMode && DS.cineMode() === 'off')); }
+DS.ultStageHtml = function (id, aw) {
+  var sid = DS.wiUlt(id, !!aw), s = DS.SKILLS[sid];
+  return s && DS.skillSample ? '<div class="ulst" data-ulst="' + esc(id) + '" data-aw="' + (aw ? 1 : 0) + '"><canvas class="px" aria-label="' + esc(DS.WI[id].n + '의 필살기 ' + s.name) + '"></canvas><button type="button" class="ulre">필살기 보기</button><i class="ulbar" aria-hidden="true"></i></div>' : '';
+};
+// 창(o) 안의 무대를 켠다. 창이 닫히면 스스로 멈춘다.
+DS.ultStageRun = function (o) {
+  var el = o && o.querySelector('.ulst'); if (!el || !DS.skillSample) return null;
+  var id = el.dataset.ulst, w = DS.WI[id], sid = DS.wiUlt(id, el.dataset.aw === '1'), cv = el.querySelector('canvas'), bt = el.querySelector('.ulre'), bar = el.querySelector('.ulbar');
+  var v = null, r = null, fired = false, last = 0, frame = 0, tm = 0, n = 0, obs = null, st = { id: id, sid: sid, n: 0, fired: 0, run: false };
+  function set() {
+    r = DS.skillSample(w.cls, w, sid, true); fired = false; if (v) v.map = null;
+    v = new DS.View(cv); v.setScene(r.sim, { rows: r.rows, theme: 'grass', seed: 61, pois: [], decor: [] }); v.trans = null; v.focus = null;
+    var label = v.float; v.float = function (x, y, t, c, op) { return op && op.num ? label.call(this, x, y, t, c, Object.assign({}, op, { s: 1, pk: 1.15, big: false })) : {}; };
+    if (n > 0) v.sfx = function () {};
+    paint(0);
+  }
+  function paint(dt) {
+    if (!v || !cv.clientWidth) return;
+    if (v.W !== cv.clientWidth || v.H !== cv.clientHeight) v.resize();
+    v.k0 = v.kb = v.k = Math.min(v.W / 176, v.H / 96); v.cam.x = (176 - v.W / v.k) / 2; v.cam.y = (144 - v.H / v.k) / 2;
+    v.frame(dt, r.sim.drain());
+  }
+  function stop() { cancelAnimationFrame(frame); clearTimeout(tm); st.run = false; }
+  function rest() { stop(); el.classList.remove('on'); bt.textContent = '다시 보기'; }
+  function tick(now) {
+    if (!cv.isConnected) return kill();
+    var dt = Math.max(0, Math.min(0.065, (now - last) / 1000)); last = now;
+    if (!document.hidden) {
+      r.sim.update(dt); if (!fired && r.sim.t >= T.cast) { fired = true; if (r.cast()) st.fired++; }
+      paint(dt); bar.style.transform = 'scaleX(' + Math.min(1, r.sim.t / T.len) + ')';
+    }
+    if (r.sim.t < T.len) { frame = requestAnimationFrame(tick); return; }
+    n++; st.n = n;
+    if (n >= T.loops || still()) return rest();
+    tm = setTimeout(function () { if (cv.isConnected) go(); else kill(); }, T.rest);
+  }
+  function go() { set(); st.run = true; el.classList.add('on'); last = performance.now(); frame = requestAnimationFrame(tick); }
+  function kill() { stop(); if (obs) obs.disconnect(); obs = null; if (v) v.map = null; v = null; }
+  el.addEventListener('click', function (e) { e.stopPropagation(); stop(); n = 0; go(); });
+  if (window.ResizeObserver) { obs = new ResizeObserver(function () { if (!cv.isConnected) kill(); else paint(0); }); obs.observe(cv); }
+  st.stop = kill; o.ulStage = st; set(); if (!still()) go();
+  return st;
 };
 })();
 
