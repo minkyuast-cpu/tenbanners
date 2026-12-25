@@ -289,6 +289,24 @@ function specOf0(name, palKey, dress) {
 }
 DS.artSpecOf = specOf;
 
+// 위인의 제 탈것 (DS.WI_MOUNT[위인 id] = { none, under, over, back, draw, front, at }). 그림만 바꾼다: 기병의 이동과 셈은 병과 그대로다.
+//   none: 타지 않고 제 발로 선다 (under 발밑 · over 앞). 아니면 back → draw → 탄 사람(at = [x, y, 배율], 기본은 공용 말 자리) → front.
+//   H 는 공용 말과 같은 묘사(빛깔 · step · pose)라 걸음과 몸짓을 그대로 따른다. 가면(maskOnly)에는 사람만 그린다 (공용 말과 같다).
+function mount(g, M, H, S, maskOnly) {
+  if (M.none) {
+    S.ride = 0;
+    if (!maskOnly && M.under) M.under(g, H, S);
+    DS.artHuman(g, S);
+    if (!maskOnly && M.over) M.over(g, H, S);
+    return;
+  }
+  if (!maskOnly && M.back) M.back(g, H, S);
+  if (!maskOnly && M.draw) M.draw(g, H, S);
+  var at = M.at || [27.6, 44.6, 0.8];
+  S.ride = 1; rider(g, S, at[0], at[1], at[2]);
+  if (!maskOnly && M.front) M.front(g, H, S);
+}
+DS.WI_MOUNT = DS.WI_MOUNT || {};
 // 묘사 → 그림 층 (lw 단위)
 function paint(sp, opt, maskOnly) {
   var lw = sp.lw || 16, cv = T.layer(lw), g = cv.getContext('2d'), S = sp.S, pose = opt.pose || '', step = opt.step || 0;
@@ -297,10 +315,13 @@ function paint(sp, opt, maskOnly) {
   if (S) { S.pose = pose; S.step = step; S.maskOnly = maskOnly; }
   if (sp.kind === 'human') DS.artHuman(g, S);
   else if (sp.kind === 'cav') {
-    var H = mx(sp.H, { step: step, pose: pose });
-    if (!maskOnly) horse(g, H, true);
-    if (!maskOnly) horse(g, H);
-    S.ride = 1; rider(g, S, 27.6, 44.6, 0.8);
+    var H = mx(sp.H, { step: step, pose: pose }), MT = S && S.wi && DS.WI_MOUNT && DS.WI_MOUNT[S.wi];
+    if (MT) mount(g, MT, H, S, maskOnly);      // 위인의 제 탈것. 표에 없는 사람은 아래 공용 말 그대로
+    else {
+      if (!maskOnly) horse(g, H, true);
+      if (!maskOnly) horse(g, H);
+      S.ride = 1; rider(g, S, 27.6, 44.6, 0.8);
+    }
   } else if (sp.kind === 'fly') {
     var F = sp.F, B = { c: F.c, w: F.w, crest: F.cr, pose: pose, wing: F.wing, belly: F.belly, eye: F.eye, horn: F.horn, mane: F.mane, fly: 1 };
     if (!maskOnly) { if (F.mount === 'hawk') hawk(g, B, true); else if (F.mount === 'dragon') dragon(g, B, true); else horse(g, { c: F.c, mane: F.mane, wings: F.w, horn: F.horn, fly: 1, pose: pose }, true); }

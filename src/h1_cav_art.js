@@ -1,6 +1,6 @@
 // 새 위인 100명 가운데 기병 열 명(h1_data.js)의 머리와 손. 붓은 wi_scr_art.js 와 같다.
 //   지시서는 docs/hero100/cav.md. 머리 모양, 손에 든 것, 옷의 큰 색 하나로 알아보게 그린다. 배우의 얼굴, 가슴 문양, 글자는 그리지 않는다.
-//   말은 기병 모두가 같은 말을 탄다(art3.js). 그래서 탄 사람과 손에 든 것으로 갈라 보이게 했다.
+//   탈것은 맨 아래 DS.WI_MOUNT (art3.js 의 걸이). 저마다 다른 말, 자전거, 장난감 말, 닌자견, 바퀴 탈것, 그리고 제 발로 달리는 셋.
 //   각성한 모습(S.wa)은 그 사람의 다음 모습으로 달라진다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -68,16 +68,11 @@ hero('drogo', ['#1e1a20', '#6a4a30', '#3a2d26', '#d9b25c'], function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -4, -10, -4, -22, 6, -28, cream, 0.8); }
 }, function (g) { chest(g, '#5a3e2a'); face(g, [22, 38, 27, 38, 29, 47, 22, 47], '#6a4a30'); face(g, [37, 38, 42, 38, 42, 47, 35, 47], '#6a4a30'); line(g, [22, 45.4, 42, 45.4], '#3a2d26', 1.8); dot(g, 30, 45.4, 0.9, '#d9b25c'); dot(g, 34, 45.4, 0.9, '#d9b25c'); });
 
-// 3. 발키리: 뒤로 묶은 검은 머리, 은빛 어깨판, 등의 긴 칼. 말에 오르면 등 뒤로 흰 날개가 펼쳐진다. 각성하면 흰 망토와 하늘빛 테
+// 3. 발키리: 뒤로 묶은 검은 머리, 은빛 어깨판, 등의 긴 칼. 날개 달린 흰 말을 탄다(아래 탈것). 각성하면 흰 망토와 하늘빛 테
 hero('valkyrie', ['#2a1e1a', '#3a3a48', '#22222c', '#b8bcc4'], function (g, S) {
   face(g, [16, 22, 16, 11, 23, 5.6, 31, 4.6, 39, 5.6, 45, 10, 46, 17, 40, 12.6, 31, 12, 22, 14], '#2a1e1a');
   face(g, [15, 14, 9, 18, 6, 27, 9, 34, 12, 26, 16, 20], '#2a1e1a'); dot(g, 15.4, 14.6, 1.6, S.wa ? sky : '#b8bcc4');
 }, function (g, S) {
-  if (S.ride) {
-    var c = '#e4eaf4', d = S.wa ? '#5aa8e8' : '#8a9ab8';
-    face(g, [24, 46, 12, 40, 2, 30, -4, 16, 2, 18, 4, 12, 9, 18, 11, 11, 15, 19, 18, 14, 21, 24, 26, 34], c);
-    line(g, [4, 20, 16, 37], d, 1); line(g, [10, 19, 19, 36], d, 1); line(g, [15, 21, 22, 35], d, 1); line(g, [0, 24, 12, 38], d, 1);
-  }
   if (S.wa) cape(g, white);
   line(g, [16, 44, 26, 21], ink, 3.2); line(g, [16, 44, 26, 21], grey, 1.6); line(g, [22, 26, 28, 28], ink, 2.4); line(g, [22, 26, 28, 28], '#b8bcc4', 1.2);
 }, function (g, S) {
@@ -89,7 +84,7 @@ hero('valkyrie', ['#2a1e1a', '#3a3a48', '#22222c', '#b8bcc4'], function (g, S) {
   line(g, [22, 45, 42, 45], '#6a5a4a', 1.6);
 });
 
-// 4. 무면 라이더: 둥근 흰 헬멧과 주황 테 고글, 볼의 반창고, 손에 든 자전거 바퀴. 각성하면 헬멧에 금이 가고 반창고가 는다
+// 4. 무면 라이더: 둥근 흰 헬멧과 주황 테 고글, 볼의 반창고, 불끈 쥔 주먹. 자전거를 탄다(아래 탈것). 각성하면 헬멧에 금이 가고 반창고가 는다
 hero('mumen', ['#3a2d26', '#3a4a44', '#26302c', '#e8862a'], function (g, S) {
   face(g, [15, 20, 16, 10, 23, 4.6, 31, 3.6, 39, 4.6, 46, 10, 47, 20, 43, 18.4, 20, 18.4], '#f4f0e8');
   line(g, [16, 18.6, 46, 18.6], '#a8a49c', 1.2);
@@ -98,12 +93,8 @@ hero('mumen', ['#3a2d26', '#3a4a44', '#26302c', '#e8862a'], function (g, S) {
   flat(g, [40, 29, 45, 28, 45.4, 30, 40.4, 31], '#f0c8a0'); line(g, [42.6, 28.4, 42.8, 30.6], '#c89870', 0.5);
   if (S.wa) { line(g, [34, 4.4, 32, 9, 35, 12, 33, 17], ink, 0.8); flat(g, [23, 29, 27, 28.6, 27.4, 31, 23.4, 31.4], '#f0c8a0'); flat(g, [37, 6, 42, 8, 41, 10, 36, 8], '#f0c8a0'); }
 }, function (g, S) { if (S.wa) cape(g, white); }, function (g, S) {
-  var r = 8.6;
-  g.lineWidth = 3; g.strokeStyle = ink; g.beginPath(); A.el(2, -12, r, r)(g); g.stroke();
-  g.lineWidth = 1.6; g.strokeStyle = '#3a3a48'; g.beginPath(); A.el(2, -12, r, r)(g); g.stroke();
-  for (var i = 0; i < 4; i++) { var a = i * Math.PI / 4; line(g, [2 - Math.cos(a) * r, -12 - Math.sin(a) * r, 2 + Math.cos(a) * r, -12 + Math.sin(a) * r], '#c8c8cc', 0.5); }
-  dot(g, 2, -12, 1.6, '#c8c8cc'); oval(g, 0, -2, 3.2, 3.2, '#3a4a44');
-  if (S.pose === 'atk' || S.wa) { line(g, [-9, -18, -12, -20], cream, 0.9); line(g, [-9, -8, -13, -8], cream, 0.9); }
+  oval(g, 0, -4, 3.8, 3.8, '#3a4a44'); line(g, [-2.2, -7, -2.2, -2], ink, 0.5); line(g, [0.4, -7.4, 0.4, -2], ink, 0.5);
+  if (S.pose === 'atk' || S.wa) { line(g, [-6, -10, -9, -13], cream, 0.9); line(g, [0, -11, 0, -15], cream, 0.9); line(g, [6, -10, 9, -13], cream, 0.9); }
 }, function (g, S) { chest(g, '#3a4a44'); face(g, [22, 38, 42, 38, 40, 41, 24, 41], '#26302c'); line(g, [22, 45, 42, 45], '#e8862a', 1); });
 
 // 5. 이이다 텐야: 반듯한 검은 머리와 네모난 안경, 흰 갑옷 옷, 칼처럼 세운 손바닥. 각성하면 파란 눈 칸의 흰 투구를 쓰고 등의 배기통에 불이 남는다
@@ -210,4 +201,74 @@ hero('kakashi', ['#e4e6ea', '#4a6a3a', '#2a3448', '#2a3448'], function (g, S) {
   chest(g, '#4a6a3a'); face(g, [24, 41, 29, 41, 29, 45, 24, 45], '#3a5a2c'); face(g, [35, 41, 40, 41, 40, 45, 35, 45], '#3a5a2c');
   face(g, [22, 38, 42, 38, 40, 40, 24, 40], '#2a3448');
 });
+// ── 탈것 (art3.js 의 DS.WI_MOUNT) ──
+//   말 셋은 공용 말 그림(DS.artBeasts.horse)에 빛깔만 제 것으로. 나머지는 새로 그렸다. 걸음(H.step 1 · 2)과 몸짓(H.pose atk · hit)을 따른다.
+//   기병의 이동 칸수, 빠르기, 셈은 그대로다: 그림만 바꾼다.
+var M = DS.WI_MOUNT, BE = DS.artBeasts, part = T.part, blob = T.blob, RRp = T.RR, E2 = T.E;
+if (M && BE) {
+  var mix2 = function (H, o) { var r = {}, k; for (k in H) r[k] = H[k]; for (k in o) r[k] = o[k]; return r; };
+  var steed = function (o) { return { draw: function (g, H) { var h = mix2(H, o); BE.horse(g, h, true); BE.horse(g, h); } }; };
+  var sway = function (H) { return H.pose === 'atk' ? 1.4 : H.pose === 'hit' ? -1.2 : 0; };
+  var wheel = function (g, x, y, r, st, rim, hub) {
+    g.lineWidth = 2.4; g.strokeStyle = ink; g.beginPath(); E2(g, x, y, r, r); g.stroke();
+    g.lineWidth = 1.2; g.strokeStyle = rim; g.beginPath(); E2(g, x, y, r, r); g.stroke();
+    for (var i = 0; i < 3; i++) { var a = (i / 3 + st * 0.11) * Math.PI; line(g, [x - Math.cos(a) * r, y - Math.sin(a) * r, x + Math.cos(a) * r, y + Math.sin(a) * r], hub, 0.45); }
+    dot(g, x, y, 1.1, hub);
+  };
+  // 발밑의 줄: 제 발로 달리는 셋. 걸을 때(step) 줄이 길어진다
+  var trail = function (cA, cB, flame) { return { none: true, under: function (g, H) {
+    var k = H.step ? 1 : 0.55, at = H.pose === 'atk' ? 1.3 : 1;
+    line(g, [28 - 24 * k * at, 61.4, 30, 61.4], ink, 2.6); line(g, [28 - 24 * k * at, 61.4, 30, 61.4], cA, 1.5);
+    line(g, [16 - 12 * k * at, 63.2, 22, 63.2], ink, 2); line(g, [16 - 12 * k * at, 63.2, 22, 63.2], cB, 1);
+    line(g, [12 - 9 * k * at, 57, 15, 57], cB, 0.9);
+    if (flame) { var f = H.step === 1 ? 1.4 : 1; part(g, function (g) { g.moveTo(26, 53); g.lineTo(26 - 5 * f * at, 54.4); g.lineTo(26, 55.8); g.closePath(); }, flame, { sd: 0, hl: 0.4, ln: 0.3 }); part(g, function (g) { g.moveTo(34, 53); g.lineTo(34 - 4 * f * at, 54.4); g.lineTo(34, 55.8); g.closePath(); }, flame, { sd: 0, hl: 0.4, ln: 0.3 }); }
+  } }; };
+  M.eomer = steed({ c: '#8a5a30', mane: '#3a2418', cloth: '#3f6a3a', trim: '#d8b450', helm: null, horn: null, wings: null });
+  M.drogo = steed({ c: '#2e2630', mane: '#151018', cloth: null, trim: '#d9b25c', helm: null, horn: null, wings: null });
+  M.valkyrie = { draw: function (g, H, S) { var h = mix2(H, { c: '#f2f0ea', mane: '#d8e0ec', wings: S.wa ? '#e4f2ff' : '#f4f6fa', cloth: S.wa ? '#3a3a48' : null, trim: '#8fd0ff', helm: null, horn: null }); BE.horse(g, h, true); h.wings = null; BE.horse(g, h); } };
+  // 제시: 갈색 장난감 말. 꿰맨 줄과 빨간 안장(각성)
+  M.jessie = { draw: function (g, H, S) {
+    var h = mix2(H, { c: '#b8844a', mane: '#3a2418', cloth: null, helm: null, horn: null, wings: null }); BE.horse(g, h, true); BE.horse(g, h);
+    curve(g, 18, 47, 30, 49.6, 44, 46, '#7a5030', 0.5); line(g, [47.6, 27, 52, 25], '#7a5030', 0.5);
+    if (S.wa) part(g, function (g) { RRp(g, 24, 38, 13, 5, 2); }, '#c8322c', { sd: 0.8, hl: 0.5 });
+  } };
+  // 무면 라이더: 짐받이 달린 자전거. 걸으면 페달이 돈다
+  M.mumen = { at: [27.4, 43.6, 0.8], draw: function (g, H) {
+    var st = H.step || 0, b = sway(H);
+    wheel(g, 18, 54, 7, st, '#3a3a48', '#c8c8cc'); wheel(g, 45 + b, 54, 7, st, '#3a3a48', '#c8c8cc');
+    line(g, [18, 54, 28, 44, 41 + b, 44, 45 + b, 54], ink, 2.6); line(g, [18, 54, 28, 44, 41 + b, 44, 45 + b, 54], '#c8c8cc', 1.3);
+    line(g, [28, 44, 31, 54, 41 + b, 44], ink, 2.2); line(g, [28, 44, 31, 54, 41 + b, 44], '#c8c8cc', 1);
+    line(g, [41 + b, 44, 43 + b, 37, 47 + b, 36], ink, 2); line(g, [41 + b, 44, 43 + b, 37, 47 + b, 36], '#8a8a94', 0.9);
+    line(g, [14, 45, 26, 45], ink, 1.8); line(g, [14, 45, 26, 45], '#8a8a94', 0.8); line(g, [14, 45, 18, 54], '#8a8a94', 0.6);
+    part(g, function (g) { RRp(g, 25, 42.4, 6, 2.2, 1); }, '#3a3a48', { sd: 0.4, hl: 0.4 });
+    var a = st * 2.1; line(g, [31 - Math.cos(a) * 3, 54 - Math.sin(a) * 3, 31 + Math.cos(a) * 3, 54 + Math.sin(a) * 3], ink, 1.2); dot(g, 47.4 + b, 36, 1.1, '#f2c84a');
+  } };
+  // 카카시: 큰 닌자견. 짧은 다리, 처진 볼, 등에 무늬 없는 남색 조끼
+  M.kakashi = { at: [27.6, 46.4, 0.8], draw: function (g, H) {
+    var st = H.step || 0, c = '#8a6a4a', d = '#6a4e34', hy = H.pose === 'atk' ? 1.4 : H.pose === 'hit' ? -1.6 : 0;
+    [[20, st === 1], [40, st === 2]].forEach(function (L) { part(g, function (g) { RRp(g, L[0] - 2.6, 50, 5.2, 10 - (L[1] ? 2 : 0), 2); }, d, { sd: 0.8 }); });
+    part(g, function (g) { g.moveTo(16, 47); g.quadraticCurveTo(9, 44, 10, 39); g.quadraticCurveTo(13, 43, 17, 44); g.closePath(); }, c, { sd: 0.8 });
+    part(g, function (g) { blob(g, [15, 47, 18, 41, 30, 40, 42, 41, 47, 46, 45, 54, 30, 55, 18, 54]); }, c, { sd: 3 });
+    part(g, function (g) { blob(g, [20, 42, 30, 40.6, 40, 42, 41, 48, 30, 49, 20, 48]); }, '#2a3448', { sd: 1.6 });
+    [[25, st === 2], [44, st === 1]].forEach(function (L) { part(g, function (g) { RRp(g, L[0] - 2.8, 50, 5.6, 11 - (L[1] ? 2 : 0), 2); }, c, { sd: 0.8 }); });
+    part(g, function (g) { blob(g, [42, 38 + hy, 47, 32 + hy, 54, 32 + hy, 58, 38 + hy, 57, 45 + hy, 50, 47 + hy, 44, 45 + hy]); }, c, { sd: 2, hl: 0.6 });
+    part(g, function (g) { blob(g, [50, 41 + hy, 58, 40 + hy, 59, 45 + hy, 54, 47 + hy]); }, '#d8b890', { sd: 0.8 });
+    part(g, function (g) { g.moveTo(45, 34 + hy); g.lineTo(42, 41 + hy); g.lineTo(47, 37 + hy); g.closePath(); }, d, { sd: 0.6 });
+    dot(g, 58.4, 41.4 + hy, 1, ink); dot(g, 52.4, 37 + hy, 1, ink); line(g, [51, 35.6 + hy, 54, 35 + hy], d, 0.6);
+    part(g, function (g) { RRp(g, 44, 44 + hy, 10, 2.4, 1); }, '#2a3448', { sd: 0.4, hl: 0.3 });
+  } };
+  // 그리버스: 바퀴 하나짜리 탈것. 큰 바퀴 위에 쇠 껍데기, 앞으로 뻗은 손잡이
+  M.grievous = { at: [28.4, 42.4, 0.8], draw: function (g, H) {
+    var st = H.step || 0, b = sway(H);
+    part(g, function (g) { E2(g, 27, 51, 10, 10); }, '#2a2830', { sd: 1.4, hl: 0.3 });
+    g.lineWidth = 1.6; g.strokeStyle = '#8a8a94'; g.beginPath(); E2(g, 27, 51, 8.4, 8.4); g.stroke();
+    for (var i = 0; i < 4; i++) { var a = (i / 4 + st * 0.08) * Math.PI; line(g, [27 - Math.cos(a) * 8, 51 - Math.sin(a) * 8, 27 + Math.cos(a) * 8, 51 + Math.sin(a) * 8], '#5a5a68', 0.7); }
+    part(g, function (g) { blob(g, [14, 45, 20, 40, 34, 39, 48 + b, 41, 53 + b, 45, 44, 48, 30, 47, 18, 49]); }, '#8a8e98', { sd: 2.4, gl: function (g) { E2(g, 30, 41, 5, 1, 0); } });
+    line(g, [20, 44, 46 + b, 44], '#5a5a68', 0.8); dot(g, 51 + b, 44.6, 1.2, '#f2c84a');
+    line(g, [40 + b, 41, 45 + b, 35], ink, 2); line(g, [40 + b, 41, 45 + b, 35], '#5a5a68', 1);
+  } };
+  M.iida = trail('#7ac8f8', '#c8ecff', '#7ac8f8');
+  M.quicksilver = trail('#d8dce4', '#bfe4ff', null);
+  M.dash = trail('#c8322c', '#f2c84a', null);
+}
 })();
