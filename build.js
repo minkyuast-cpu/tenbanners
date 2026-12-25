@@ -17,7 +17,7 @@ const blIcons = BLN.filter(f => /^ic_/.test(f) && !/^ic_star_off/.test(f)).map(f
 const blIcCss = blIcons.map(n => 'html.lux svg.ic.ic-' + n + ':not(.icsm){background:var(--bl-ic-' + n.replace(/_/g, '-') + ') center/contain no-repeat}html.lux svg.ic.ic-' + n + ':not(.icsm)>*{visibility:hidden}').join('') + (blIcons.length ? '\n' : '');
 const blJs = '\nvar DS = globalThis.DS = globalThis.DS || {}; DS.BLN = ' + JSON.stringify(BLN.map(f => f.replace(/\.webp$/, ''))) + ';\n';
 let html = fs.readFileSync(path.join(__dirname, 'tmpl', WEB ? 'web.html' : 'art.html'), 'utf8');
-html = html.replace('@FIRST@', () => '<style>\n' + fs.readFileSync(path.join(__dirname, 'tmpl', 'upright.css'), 'utf8') + '</style>\n<script>\n' + fs.readFileSync(path.join(SRC, 'upright.js'), 'utf8') + '</script>\n' + up(fs.readFileSync(path.join(__dirname, 'tmpl', 'first.html'), 'utf8')));
+html = html.replace('@FIRST@', () => '<style>\n' + fs.readFileSync(path.join(__dirname, 'tmpl', 'upright.css'), 'utf8') + '</style>\n<script>\n' + fs.readFileSync(path.join(__dirname, 'tmpl', 'upright0.js'), 'utf8') + '</script>\n' + up(fs.readFileSync(path.join(__dirname, 'tmpl', 'first.html'), 'utf8')) + '\n<script>\n' + fs.readFileSync(path.join(SRC, 'upright.js'), 'utf8') + '</script>');      // 첫 그림은 처음 16KB 안에 와야 한다 (t_firstlight): 앞에는 돌려 두는 짧은 줄만, 나머지는 첫 그림 뒤에
 // 웹 판은 글꼴을 읽는 동안 온라인 파일도 미리 받는다. 실행 순서는 그대로 둔다.
 if (WEB) html = html.replace('@PRELOAD@', Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g), m => '<link rel="preload" as="script" href="' + m[1] + '">').join('\n'));
 html = html.replace(/@F:([A-Za-z0-9-]+)@/g, (m, n) => fs.readFileSync(path.join(__dirname, 'fonts', n + '.woff2')).toString('base64'));

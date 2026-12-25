@@ -1,7 +1,8 @@
 // 세로 그대로 (주인의 말: 「세로고정이 기본이라고」). 휴대폰을 눕혀도 게임은 기기에 대해 늘 세로다.
 //   방향 잠금(screen.orientation.lock · phone.js)은 설치한 앱과 전체화면에서만 듣는다. 브라우저 탭, 아이폰, 앱 안의 창에서는 화면이 돌아가 버린다.
 //   그래서 화면이 돌아가면 body 를 기기 각도의 반대로 돌려 놓는다. 844×390 이 되어도 게임은 390×844 로 그려진다.
-//   · build.js 가 이 파일을 첫 장면(tmpl/first.html)보다 앞에 끼운다. 다른 어떤 resize 듣개보다 먼저 듣고, 첫 그림부터 바로 서 있게 하려는 것이다.
+//   · build.js 가 이 파일을 첫 장면(tmpl/first.html) 바로 뒤, 게임보다 앞에 끼운다. 다른 어떤 resize 듣개보다 먼저 듣는다. 첫 그림은 첫 장면 앞의 짧은 줄(tmpl/upright0.js)이 돌려 둔다.
+//     그 줄의 조건은 여기 angle · handheld · want 와 같아야 한다. 하나를 고치면 둘 다 고친다
 //   · 모양: vh · vw · dvh 와 safe-area 는 build.js(tools/upcss.js)가 var(--vh,1vh) 꼴로 바꿔 둔다. 여기서는 그 값만 넣는다. 세로에서는 넣지 않으니 원래 단위 그대로다.
 //   · @media 와 matchMedia 는 돌린 동안만 width 와 height, portrait 와 landscape 를 맞바꿔 놓는다. 값은 그대로 브라우저가 판단한다.
 //   · 손가락 자리, 상자 자리, innerWidth 들은 돌린 동안만 게임 쪽 좌표로 바꿔 돌려준다. 세우면 덧댄 것을 모두 떼어 낸다 (세로에서는 듣개 몇 개 말고 하는 일이 없다).
@@ -185,7 +186,7 @@ function apply(ev) {
     if (typing() && nw === W && nh < H) nh = H;      // 누운 채로 자판이 올라왔다: 게임의 너비를 줄이지 않는다
     if (nw === W && nh === H) return;
   }
-  if (!a && !was) return;
+  if (!a && !was && !R.hasAttribute('data-turn')) return;      // 첫 줄(upright0.js)이 돌려 둔 뒤 그새 세웠으면 아래에서 걷는다
   on = a; W = nw; H = nh; scrolled();
   var s = R.style;
   if (a) {

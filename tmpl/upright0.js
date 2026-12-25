@@ -1,0 +1,2 @@
+(function(w,R){var D=w.DS,o=screen.orientation,a=D&&D.uprightFake,W=innerWidth,H=innerHeight,c=0,s=R.style;if(a==null)a=typeof w.orientation=='number'?w.orientation:o&&o.angle||0;a=(a+360)%360;try{c=matchMedia('(pointer: coarse)').matches}catch(e){}
+if((a==90||a==270)&&W>H&&Math.min(screen.width,screen.height)<=540&&(c||typeof w.orientation=='number'&&navigator.maxTouchPoints>0)){R.setAttribute('data-turn',a);s.setProperty('--up-w',H+'px');s.setProperty('--up-h',W+'px');s.setProperty('--vw',H/100+'px');s.setProperty('--vh',W/100+'px')}})(window,document.documentElement);
