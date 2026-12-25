@@ -13338,13 +13338,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '6.6.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '11.6.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '6.7.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '11.7.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '6.7.0', date: '2026-12-26', tag: '친구', title: '너희 부대 좀 보자',
+    lead: '현황에 처음 적은 이름이 보이고, 친구의 지금 부대를 구경할 수 있습니다.',
+    items: [
+      ['변경', '현황과 소문, 구경에 맹주 영웅의 이름 대신 게임을 시작할 때 적은 내 이름이 보입니다. 누가 누구인지 바로 알 수 있습니다.'],
+      ['새로', '「구경」을 누르면 위에는 친구가 노는 모습이, 아래에는 친구의 지금 부대가 보입니다. 맹주와 병과마다의 영웅, 단과 레벨, 장비까지 나옵니다.'],
+      ['새로', '접속하지 않은 친구도 「부대」를 누르면 마지막 부대를 볼 수 있습니다. 내 부대가 남에게 어떻게 보이는지도 볼 수 있습니다.'],
+      ['안내', '친구가 새 판으로 한 번 접속해야 이름과 부대가 바뀝니다. 부대를 보여 주기 싫으면 설정에서 「구경 허락」을 끄세요.']
+    ] },
   { ver: '6.6.0', date: '2026-12-26', tag: '모습', title: '큰 사람 작은 사람',
     lead: '위인마다 키가 다릅니다. 그리고 위쪽 초상 칸에서 긴 이름이 잘리지 않습니다.',
     items: [
@@ -120561,11 +120569,11 @@ var BE = DS.OnlineBE = {
     pubNoId: '로그인하면 내 기록도 올라갑니다. 목록은 로그인 없이 보입니다.',
     pubOff: 'Firebase 설정이 없어 기록을 못 올립니다.',
     pubDenied: '권한이 없어 기록을 못 올렸습니다. 로그아웃했다가 다시 로그인하세요.',
-    pubWho: '맹주 이름과 진행이 이 사이트를 여는 모두에게 보입니다.',
+    pubWho: '처음에 적은 이름과 진행, 부대가 이 사이트를 여는 모두에게 보입니다.',
     cloudNoId: '로그인하면 저장을 계정에 올려 다른 기기에서 이어 합니다.',
     cloudOff: 'Firebase 설정이 없어 클라우드 저장을 못 씁니다.',
     cloudDenied: '권한이 없어 클라우드 저장을 못 썼습니다. 로그아웃했다가 다시 로그인하세요.',
-    foot: '맹주 이름과 진행만 보입니다. 로그인 계정의 이름, 메일, 사진은 올리지 않습니다.',
+    foot: '처음에 적은 이름과 진행, 부대만 보입니다. 로그인 계정의 이름, 메일, 사진은 올리지 않습니다.',
     askWho: '이 사이트를 여는 모든 사람에게', askNot: '로그인 계정의 이름, 사진, 메일은 올리지 않습니다.',
     liveN: function (n) { return n ? '최근 5분 안에 다른 ' + n + '명이 접속했습니다' : '최근 5분 안에 접속한 다른 모험가는 없습니다'; }
   },
@@ -120616,7 +120624,7 @@ var BE = DS.OnlineBE = {
       return '<div class="row fb-row fb-out"><div class="tx"><b>계정 <i class="own">로그인 안 함</i></b><small>로그인하면 클라우드에 저장하고 현황에 기록을 올립니다.' + (PVL.length > 1 ? sep : '') + '</small></div></div>' +
         '<div class="fb-btns">' + PVL.map(function (k) { return pvBtn(k, '', 'wide'); }).join('') + '</div>';
     }
-    return '<div class="row fb-row"><div class="tx"><b>계정 <i class="own">' + (PVN[pvOf(u)] || '') + ' 로그인함</i></b><small>' + esc(who(u)) + (u.email ? ', ' + esc(u.email) : '') + '<br>이 이름과 메일은 나만 봅니다. 현황에는 맹주 이름과 진행만 올라갑니다.' + (PVL.length > 1 ? sep : '') + '</small></div><button class="btn small" data-fb="out">로그아웃</button></div>';
+    return '<div class="row fb-row"><div class="tx"><b>계정 <i class="own">' + (PVN[pvOf(u)] || '') + ' 로그인함</i></b><small>' + esc(who(u)) + (u.email ? ', ' + esc(u.email) : '') + '<br>이 이름과 메일은 나만 봅니다. 현황에는 처음에 적은 이름과 진행, 부대만 올라갑니다.' + (PVL.length > 1 ? sep : '') + '</small></div><button class="btn small" data-fb="out">로그아웃</button></div>';
   },
   loginHtml: function () { return S.off || !S.auth || S.user || !PVL.length ? '' : '<div class="fb-btns onl-login">' + PVL.map(function (k) { return pvBtn(k, '', 'wide'); }).join('') + '</div>'; },      // 2.6.1: 현황 탭의 로그인 단추 (설정 탭의 것과 같다)
   titleHook: function () { bar(); }
@@ -120969,7 +120977,7 @@ function summary(s) {
   for (k in s.chars) { var c = s.chars[k]; if (c && c.L) top = Math.max(top, DS.tierOfL(c.L)); }
   for (k in (s.cleared || {})) if (s.cleared[k]) cleared++;
   merged = DS.fuseUnions ? DS.fuseUnions(s).length : 0;      // 1.0.1: 묶음 수 (자유 합일)
-  return { name: clean(s.name, 8) || '맹주', cls: hero.cls || 'inf', tier: hero.L ? DS.tierOfL(hero.L) : 1, cleared: cleared, top: top, merged: merged, time: Math.round(+s.time || 0), zone: own(DS.ZONES, s.zone) ? s.zone : '' };
+  return { name: clean(DS.playerName ? DS.playerName(s) : s.name, 8) || '맹주', cls: hero.cls || 'inf', tier: hero.L ? DS.tierOfL(hero.L) : 1, cleared: cleared, top: top, merged: merged, time: Math.round(+s.time || 0), zone: own(DS.ZONES, s.zone) ? s.zone : '' };
 }
 // 남이 올린 문서 → 그릴 수 있는 줄 (모르는 칸·엉뚱한 값은 버리거나 범위 안으로)
 function rng(v, lo, hi) { return typeof v === 'number' && isFinite(v) && v === Math.floor(v) && v >= lo && v <= hi ? v : null; }
@@ -120979,7 +120987,7 @@ function row(id, d) {
   if (!okId(id) || !d || typeof d !== 'object' || d.v !== SEASON) return null;
   var cls = typeof d.cls === 'string' && own(DS.CLASSES, d.cls) ? d.cls : null; if (!cls) return null;
   var C = DS.CLASSES[cls], r = { id: id, name: clean(d.name, 12) || '이름 없음', cls: cls, tier: rng(d.tier, C.start || 1, maxTier()), cleared: rng(d.cleared, 0, nScn()), top: rng(d.top, 1, maxTier()),
-    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '', nw: d.x && typeof d.x === 'object' && d.x.nw ? 1 : 0 };      // nw: 구경을 허락하지 않는 사람 (watch.js)
+    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '', nw: d.x && typeof d.x === 'object' && d.x.nw ? 1 : 0, sq: d.x && typeof d.x === 'object' && !d.x.nw && typeof d.x.sq === 'string' ? d.x.sq.slice(0, 400) : '' };      // nw: 구경을 허락하지 않는 사람 (watch.js)
   if (r.tier == null || r.cleared == null || r.top == null || r.merged == null || r.time == null || r.top < r.tier) return null;      // 범위 밖 숫자가 하나라도 있으면 그 문서는 믿지 않는다 (순위를 부풀린 글 거르기)
   if (!(r.at > 1.6e12 && r.at < Date.now() + 864e5)) r.at = 0;
   if (!(r.seen > 1.6e12 && r.seen < Date.now() + 864e5)) r.seen = 0;
@@ -120997,11 +121005,11 @@ var T = {
   pubNoId: '이 보기에서는 계정을 몰라 못 올립니다. 목록은 보입니다.',
   pubOff: '로그인한 상태로 열면 내 기록도 올라갑니다.',
   pubDenied: '보기 전용 링크라 기록은 못 올립니다. 목록은 보입니다.',
-  pubWho: '맹주 이름과 진행이 이 링크를 가진 모두에게 보입니다.',
+  pubWho: '처음에 적은 이름과 진행, 부대가 이 링크를 가진 모두에게 보입니다.',
   cloudNoId: '이 화면에서는 계정을 알 수 없어 쓸 수 없습니다. 로그인한 상태로 여세요.',
   cloudOff: '로그인한 상태로 열면 저장이 계정에 올라가 다른 기기에서 이어 합니다.',
   cloudDenied: '보기 전용 링크라 클라우드 저장을 못 씁니다.',
-  foot: '모험가의 맹주 이름과 진행만 보입니다. 계정 이름은 올리지 않습니다.',
+  foot: '처음에 적은 이름과 진행, 부대만 보입니다. 계정 이름은 올리지 않습니다.',
   askWho: '이 게임 링크를 가진 모든 사람에게', askNot: '계정 이름, 사진, 메일은 올리지 않습니다.',
   liveN: function (n) { return n ? '지금 다른 ' + n + '명이 게임을 열어 두었습니다' : '지금 게임을 연 다른 사람은 없습니다'; }
 };
@@ -121083,7 +121091,7 @@ function pubOn() { return !!G().save; }      // 4.0 사용자 결정: 현황 공
 function pubNote() {      // 첫 공개 때 한 번만 한 줄 알림
   var s = G().save; if (!s || !s.opt || s.opt.pubNote) return;
   s.opt.pubNote = 1; try { if (U().persist) U().persist(); } catch (e) {}
-  toast('맹주 이름과 진행이 현황판에 공개된다.', 4200);
+  toast('처음에 적은 이름과 진행, 부대가 현황판에 공개된다.', 4200);
 }
 
 // ── 공개 기록: players/<uid>, 바뀌었을 때만, 최소 60초 간격 ──
@@ -121092,10 +121100,12 @@ function xOf() {
   if (!DS.onlineXP || !DS.onlineXP.length || meta().xNo === String(DS.VERSION || '') + BE.name) return null;
   var out = null; DS.onlineXP.forEach(function (f) { try { var p = f(G().save); if (p && typeof p === 'object') { out = out || {}; for (var k in p) out[k] = p[k]; } } catch (e) {} });
   if (out && meta().nwNo === String(DS.VERSION || '')) { delete out.nw; if (!Object.keys(out).length) out = null; }      // nw(구경 허락 끔) 칸만 막는 저장소에서는 그것만 뺀다 (주간 기록 · 길손은 그대로)
-  try { if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
+  if (out && out.sq && meta().sqNo === String(DS.VERSION || '')) { delete out.sq; if (!Object.keys(out).length) out = null; }      // 부대 칸만 막는 저장소 (squadview.js)
+  try { if (out && out.sq && JSON.stringify(out).length > 400) { delete out.sq; if (!Object.keys(out).length) out = null; } if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
   return out;
 }
-function sig(sm) { var x = sm ? xOf() : null; return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') + (x ? '|' + JSON.stringify(x) : '') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
+function sig(sm) { var x = sm ? xOf() : null; if (x) delete x.sq;      // 부대는 레벨이 오를 때마다 바뀐다: 그것만으로는 다시 올리지 않고 2분마다의 기록에 얹는다
+  if (x && !Object.keys(x).length) x = null; return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') + (x ? '|' + JSON.stringify(x) : '') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
 function pubKick(now) {
   if (!canWrite() || !pubOn() || O.pubErr === 'denied') return;
   pubNote();
@@ -121119,6 +121129,7 @@ function pubWrite(plain) {      // plain: 덧붙는 칸 없이 (2.16.0 lt — �
     if (sig(summary(G().save)) !== O.pubSig) pubKick();      // 쓰는 사이에 또 바뀌었으면 60초 뒤 한 번 더
   }, function (e) {
     O.pubBusy = false;
+    if (bx && bx.sq && kind(e) === 'denied') { setMeta({ sqNo: String(DS.VERSION || '') }); pubWrite(); return; }
     if (bx && bx.nw && kind(e) === 'denied') { setMeta({ nwNo: String(DS.VERSION || '') }); pubWrite(); return; }
     if (bx && kind(e) === 'denied') { pubWrite(true); return; }
     O.pubErr = kind(e);
@@ -121200,12 +121211,12 @@ function tabBody() {
   html += '<div class="onl-list">';
   list.forEach(function (r, i) {
     var me = r.id === O.uid, live = !!on.ids[r.id] || (me && hasLive() && (!BE.onlineSet || pubOn())), spr = '';
-    try { spr = U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''; } catch (e) { spr = ''; }
+    try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G().save, 0)) : r.sq && DS.squadFace(r.sq))) || (U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''); } catch (e) { spr = ''; }
     html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + esc(r.name) +
       (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
-      '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, ' + hm(r.time) + '</small></div>' +
-      '<small class="oago">' + ago(r.at) + '</small></div>';
+      '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, <span class="otm">' + hm(r.time) + '</span></small></div>' +
+      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (DS.squadOpen && (me || r.sq || (live && !r.nw)) ? '<button class="btn small" data-wt="' + (live && !me && !r.nw ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (live && !me && !r.nw ? '구경' : '부대') + '</button>' : '') + '</div></div>';
   });
   if (O.players.length > SHOW) html += '<p class="hint">' + SHOW + '명까지 보여 줍니다.</p>';
   return html + '</div><p class="hint">' + T.foot + '</p>';
@@ -121460,7 +121471,7 @@ function hornSend(b) {
   var now = Date.now(), day = kstDay(now), M = meta().horn || {}, low = b.k !== 'fuse' && b.n < HN.big;
   if (M.day !== day) M = { day: day, c: 0, at: +M.at || 0 };
   if (now - (+M.at || 0) < HN.gap || M.c >= HN.day || (low && M.c >= HN.low)) return;      // 기기에서 먼저 거른다 (규칙도 같은 것을 건다)
-  var nm = clean(G().save.name, 8) || '맹주', uid = O.uid, ref;
+  var nm = clean(DS.playerName ? DS.playerName(G().save) : G().save.name, 8) || '맹주', uid = O.uid, ref;
   try { ref = O.db.doc('horn/' + uid); } catch (e) { return; }
   HS.sending = true;
   safeCall(function () { return ref.get(); }).then(function (snap) {
@@ -121687,7 +121698,7 @@ try {
   css.textContent = '#app .mtabs{grid-template-columns:repeat(6,minmax(0,1fr))}' +
     '.onl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0 4px}' +
     '.onl-live{font-size:var(--fs-m);font-family:var(--f-11);color:var(--mute)}.onl-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--leaf);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 2px rgba(127,207,106,.18)}' +
-    '.row.orow{grid-template-columns:40px minmax(0,1fr) auto;min-height:62px;padding:8px 0}.orow .ofig{width:40px;display:grid;place-items:center}.orow .ofig canvas{max-width:40px;height:auto!important}' +
+    '.orow .otm{white-space:nowrap}.row.orow{grid-template-columns:40px minmax(0,1fr) auto;min-height:62px;padding:8px 0}.orow .ofig{width:40px;display:grid;place-items:center}.orow .ofig canvas{max-width:40px;height:auto!important}' +
     '.orow.me{background:linear-gradient(90deg,rgba(240,182,74,.10),transparent)}.orow .ork{font-style:normal;color:var(--ember);margin-right:6px;font-size:var(--fs-m);font-family:var(--f-11)}' +
     '.orow .ost b{font-size:var(--fs-m);font-family:var(--f-11);color:var(--bone)}.orow .oago{font-size:var(--fs-m);font-family:var(--f-11);color:var(--dim);white-space:nowrap;align-self:start;padding-top:2px}' +
     '.onl-on{font-style:normal;font-weight:400;font-size:var(--fs-m);font-family:var(--f-11);color:var(--leaf);white-space:nowrap;margin-left:4px}' +
@@ -121710,6 +121721,91 @@ hookStore();
 try { init(); } catch (e) { O.st = 'off'; }
 })();
 
+// 친구의 부대 보기 (6.7.0 · 주인의 말: 「구경하기 누르면 현재 부대 구성을 구경할 수 있게」)
+//   · 이름: DS.playerName(저장) = 처음에 적은 이름 (서막의 이름 칸 save.founder, 그 전의 저장은 연맹 이름 칸 save.ally). 현황 · 소문 · 구경이 모두 이것을 쓴다. 맹주 영웅의 이름이 아니다.
+//   · 부대 글: 사람마다 「병과,레벨,누구,표시,무기,방어구」를 ; 로 이은 한 줄. 맹주가 맨 앞이다. 표시 = 1 맹주 · 2 출전 · 4 각성 · 8 위인 · 16 여자.
+//   · 실리는 곳 둘: 공개 기록의 x.sq (접속하지 않은 사람도 마지막 부대가 보인다 · online.js xOf) · 구경 장면의 여섯째 칸 (지금 부대 · watch.js build).
+//     구경 허락을 끈 사람은 싣지 않는다. 받은 글은 믿지 않는다: 아는 병과, 아는 위인, 거른 이름, 아는 장비만 그린다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var B = { lord: 1, out: 2, aw: 4, wi: 8, f: 16 }, MAX = 10;
+function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+DS.playerName = function (s) {
+  if (!s) return ''; var n = '';
+  try { n = DS.founderOf ? DS.founderOf(s) : ''; } catch (x) { n = ''; }
+  if (!n && typeof s.ally === 'string') n = s.ally.trim();
+  return Array.from(n || String(s.name || '').trim()).slice(0, 8).join('');
+};
+function gearTxt(id) { var g = id && DS.gear ? DS.gear(id) : null; if (!g) return ''; var m = /^([A-Za-z0-9_]+\.[A-Za-z0-9]+)/.exec(String(id)); return m ? m[1] + (g.enh ? '+' + g.enh : '') : ''; }
+// full 0: 출전한 사람만 장비까지 · 1: 모두 장비까지
+DS.squadPack = function (s, full) {
+  if (!s || !s.chars) return '';
+  var L = (DS.charList ? DS.charList(s) : []).filter(function (c) { return c && !c.vac; }), party = s.party || [];
+  L.sort(function (a, b) { return (b.id === s.hero ? 1 : 0) - (a.id === s.hero ? 1 : 0) || (party.indexOf(b.id) >= 0 ? 1 : 0) - (party.indexOf(a.id) >= 0 ? 1 : 0); });
+  return L.map(function (c) {
+    var lord = c.id === s.hero, p = lord ? c.ps : DS.bearer ? DS.bearer(s, c) : null; if (!lord && !p) return '';
+    var out = lord || party.indexOf(c.id) >= 0, wi = p && own(DS.WI, p.wi) ? p.wi : '', sx = p && (p.x === 'f' || p.sx === 'f');
+    var nm = wi || String(lord ? DS.charName(c, s) : p.n || '').replace(/[,;|]/g, '').slice(0, 10), g = out || full;
+    return [c.cls, c.L | 0, nm, (lord ? B.lord : 0) | (out ? B.out : 0) | (p && p.wa ? B.aw : 0) | (wi ? B.wi : 0) | (sx ? B.f : 0), g ? gearTxt(c.w) : '', g ? gearTxt(c.a) : ''].join(',').replace(/,+$/, '');
+  }).filter(Boolean).slice(0, MAX).join(';');
+};
+function cleanName(v) { v = String(v || '').trim(); return v.length <= 10 && /^[가-힣A-Za-z0-9 .]+$/.test(v) && !(DS.NAME_BAN || []).some(function (w) { return v.toLowerCase().replace(/ /g, '').indexOf(String(w).toLowerCase()) >= 0; }) ? v : ''; }
+function gearOK(t) { if (!t || !/^[A-Za-z0-9_]+\.[A-Za-z0-9]+(\+\d{1,2})?$/.test(t)) return null; var g = null; try { g = DS.gear(t); } catch (x) { g = null; } return g && g.name ? g : null; }
+DS.squadRead = function (t) {
+  if (typeof t !== 'string' || !t || t.length > 900) return null;
+  var out = [], seen = {}, lord = 0;
+  t.split(';').slice(0, MAX).forEach(function (r) {
+    var a = r.split(','), C = own(DS.CLASSES, a[0]) ? DS.CLASSES[a[0]] : null, L = +a[1], f = +a[3]; if (!C || seen[a[0]] || !(L >= 1 && L <= 200 && L === Math.floor(L)) || !(f >= 0 && f < 32 && f === Math.floor(f))) return;
+    var wi = f & B.wi && own(DS.WI, a[2]) ? DS.WI[a[2]] : null; if (f & B.lord) { if (lord) return; lord = 1; } seen[a[0]] = 1;
+    out.push({ cls: a[0], L: L, tier: DS.tierOfL(L), lv: DS.lvOfL(L), wi: wi ? wi.id : '', n: wi ? (f & B.aw && wi.at ? wi.n : wi.n) : cleanName(a[2]) || C.name, lord: !!(f & B.lord), out: !!(f & B.out), aw: !!(wi && f & B.aw), sx: wi ? wi.look && wi.look.sx || 'm' : f & B.f ? 'f' : 'm', w: gearOK(a[4]), a: gearOK(a[5]) });
+  });
+  return out.length && lord === 1 ? out : null;
+};
+// 공개 기록에 싣는 칸 (online.js 가 400자를 넘으면 이 칸부터 뺀다)
+(DS.onlineXP = DS.onlineXP || []).push(function (s) { if (!s || (DS.watchAllow && !DS.watchAllow(s))) return null; var q = DS.squadPack(s, 0); return q && q.length <= 340 ? { sq: q } : null; });
+
+if (typeof document === 'undefined' || !DS.ui) return;
+var U = DS.ui, esc = U.esc;
+function face(p, px) { var nm = DS.dressName(DS.lookName(p.cls, p.tier), { x: p.sx === 'f' ? 'f' : 'm' }); if (p.wi && DS.wiDressAdd) nm = DS.wiDressAdd(nm, p.wi, p.aw); return U.sprTag(nm, '', px); }
+function gears(p) {
+  return '<span class="sqg">' + [['w', '무기'], ['a', '방어구']].map(function (k) { var g = p[k[0]], gr = g ? Math.max(1, Math.min(5, +g.grade || 1)) : 0; return g ? '<i class="lr' + gr + '" title="' + esc(g.name + (g.enh ? ' +' + g.enh : '')) + '">' + (DS.iconHtml ? DS.iconHtml('gear', g.id, { size: p.lord ? 22 : 18 }) : '') + (g.enh ? '<b class="num">+' + g.enh + '</b>' : '') + '</i>' : ''; }).join('') + '</span>';
+}
+function cell(p) {
+  return '<div class="sqc' + (p.lord ? ' lord' : '') + (p.out ? ' out' : '') + '" style="--fc:' + (DS.FLAG[p.cls] || '#c9a96a') + '" aria-label="' + esc(DS.CLASSES[p.cls].name + ' ' + p.n + ', ' + p.tier + '단 레벨 ' + p.lv + (p.out ? ', 출전' : '')) + '">' +
+    '<small class="sqk">' + esc(DS.CLASSES[p.cls].name) + (p.lord ? ' <i>맹주</i>' : p.out ? ' <i>출전</i>' : '') + '</small><span class="sqf">' + face(p, p.lord ? 3 : 2) + '</span>' + gears(p) +
+    '<span class="sqt"><b>' + esc(p.n) + (p.aw ? ' <em>각성</em>' : '') + '</b><small class="num">' + p.tier + '단 Lv' + p.lv + '</small></span></div>';
+}
+// 맹주 한 칸 아래에 아홉 병과를 세 칸씩 (부대 탭과 같은 모양 · 같은 차례)
+DS.squadHtml = function (L) {
+  if (!L) return ''; var ord = Object.keys(DS.CLASSES).filter(function (k) { return !DS.CLASSES[k].master; }), by = {}, lord = null;
+  L.forEach(function (p) { if (p.lord) lord = p; else by[p.cls] = p; });
+  return '<div class="sqv">' + (lord ? cell(lord) : '') + '<div class="sq9">' + ord.filter(function (k) { return !lord || k !== lord.cls; }).map(function (k) { return by[k] ? cell(by[k]) : '<div class="sqc none"><small class="sqk">' + esc(DS.CLASSES[k].name) + '</small><span>아직 없음</span></div>'; }).join('') + '</div></div>';
+};
+// 목록의 작은 그림: 그 사람의 지금 맹주 모습 (부대가 실려 있을 때)
+DS.squadFace = function (t) { var L = DS.squadRead(t), l = L && L.filter(function (p) { return p.lord; })[0]; return l ? face(l, 2) : ''; };
+// 부대만 보는 창 (접속하지 않은 사람 · 구경이 이어지지 않은 때). why: 위에 한 줄
+DS.squadOpen = function (name, sq, when, why) {
+  var L = typeof sq === 'string' ? DS.squadRead(sq) : sq; if (!L) { U.toast('아직 올라온 부대가 없어요. 그 친구가 새 판으로 한 번 접속하면 보여요.', 3600); return null; }
+  var n = L.filter(function (p) { return p.out; }).length;
+  var o = U.overlay('<header class="sh"><h3>' + esc(name) + '의 부대</h3><span>출전 ' + n + '명</span></header><div class="sb">' + (why ? '<p class="hint sm sqwhy">' + esc(why) + '</p>' : '') + DS.squadHtml(L) + (when ? '<p class="hint sm">' + esc(when) + '</p>' : '') + '</div><div class="sfoot"><button class="btn wide" data-close>닫기</button></div>', 'sqov');
+  U.hydrate(o); return o;
+};
+var css = document.createElement('style'); css.id = 'sqCss';
+css.textContent = '.sqv{display:grid;gap:6px}.sq9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
+  '.sqc{position:relative;min-width:0;display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 4px 7px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.18));color:var(--bone)}' +
+  '.sqc.out{border-color:color-mix(in srgb,var(--fc) 70%,#fff 10%);background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 26%,transparent),rgba(0,0,0,.2))}' +
+  '.sqk{font:600 11px/14px var(--f-ui);color:#b9b4c8;white-space:nowrap}.sqk i{font-style:normal;color:#ffd98a}.sqf{height:44px;display:grid;place-items:center}.sqf canvas,.sqf img{max-height:44px;width:auto!important}' +
+  '.sqt{display:grid;justify-items:center;max-width:100%;min-width:0}.sqt b{max-width:100%;font:700 13px/16px var(--f-ui);text-align:center;word-break:keep-all;overflow-wrap:anywhere}.sqt em{font-style:normal;font-size:11px;color:#ffd98a}.sqt small{font-size:12px;line-height:15px;color:#cfc8dc}' +
+  '.sqg{position:absolute;right:4px;top:21px;display:grid;gap:2px}.sqg i{position:relative;display:grid;place-items:center;width:22px;height:20px;border-radius:5px;background:rgba(0,0,0,.35);font-style:normal}.sqg b{position:absolute;right:-1px;bottom:-3px;font-size:10px;line-height:11px;color:#ffe9a8;text-shadow:0 0 2px #000,0 1px 1px #000}' +
+  '.sqc.none{align-content:center;opacity:.55;min-height:64px}.sqc.none span{font-size:12px;color:#9c97ab}' +
+  '.sqc.lord{grid-template-columns:auto auto minmax(0,1fr);justify-items:start;align-items:center;column-gap:10px;padding:7px 12px}.sqc.lord .sqk{grid-column:3;grid-row:1;font-size:12px}.sqc.lord .sqf{grid-column:1;grid-row:1/3;height:56px}.sqc.lord .sqf canvas,.sqc.lord .sqf img{max-height:56px}.sqc.lord .sqg{position:static;grid-column:2;grid-row:1/3}.sqc.lord .sqt{grid-column:3;grid-row:2;justify-items:start}.sqc.lord .sqt b{font-size:16px;line-height:20px;text-align:left}' +
+  '.sqwhy{margin:0 0 8px}.orow .wtbtn{display:flex;gap:6px;justify-content:flex-end}.orow .oend{display:grid;justify-items:end;gap:4px;align-self:center}.orow .oend .oago{padding:0}.orow .oend .btn{min-width:56px;min-height:44px;padding:0 10px}' +
+  '.wt-sq{grid-column:1/-1;max-height:min(calc(var(--vh,1vh)*46),372px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:12px;background:rgba(12,10,22,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.wt-sq[hidden]{display:none}.wt-sq .sqc{padding:3px 3px 4px;gap:0}.wt-sq .sqf{height:36px}.wt-sq .sqf canvas,.wt-sq .sqf img{max-height:36px}.wt-sq .sqc.none{min-height:48px}.wt-sq .sqc.lord{padding:4px 12px;column-gap:10px}.wt-sq .sqc.lord .sqf{height:46px}.wt-sq .sqc.lord .sqf canvas,.wt-sq .sqc.lord .sqf img{max-height:46px}.wt-sq .sqv,.wt-sq .sq9{gap:4px}.wt-sq .hint{margin:0;padding:10px;text-align:center}' +
+  '#app .wt-bot.sq3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (orientation:landscape) and (max-height:560px){.wt-bot.sq3{width:min(400px,52%)!important}.wt-sq{max-height:calc(var(--vh,1vh)*62)}}';
+(document.head || document.documentElement).appendChild(css);
+})();
+
 // 따끄쎄이버 「지금 접속한 사람 · 구경하기」: 누가 들어와 있는지 보이고, 그 사람이 지금 노는 모습을 가까운 실시간으로 본다.
 //   · 화면을 보내지 않는다. 노는 쪽이 1초마다 작은 요약(곳 · 가까운 유닛의 그림 이름 · 자리 · 체력 비율 · 큰 사건)을 떠서 보내고, 보는 쪽은 게임의 화면 그리기(DS.View)로 그 사이를 이어 그린다.
 //   · 보내는 일은 누가 보고 있을 때만 한다. 보는 이가 여럿이어도 쓰기는 한 벌이다 (모두 같은 칸을 읽는다).
@@ -121729,8 +121825,8 @@ var W = DS.WATCH = { samp: 1000, gap: { room: 1000, db: 2000 }, delay: { room: 1
 var T = DS.WATCH_TXT = {
   now: '지금 접속한 사람', n: function (n) { return n + '명'; }, alone: '지금은 나 혼자예요.', me: '나', more: function (n) { return '그 밖에 ' + n + '명'; }, noName: '이름 없는 맹주', some: '누군가', at: '둘러보는 중', load: '불러오는 중이에요.',
   see: '구경', fight: '도전', chip: function (n) { return '접속 ' + n + '명'; },
-  optH: '구경 허락', optD: '접속한 사람이 내가 노는 모습을 볼 수 있어요. 끄면 아무도 못 봐요.', on: '켬', off: '끔',
-  title: '구경', link: '연결하는 중이에요', out: '나가기', cheer: '응원', cheered: '응원을 보냈어요',
+  optH: '구경 허락', optD: '다른 사람이 내가 노는 모습과 내 부대를 볼 수 있어요. 끄면 아무도 못 봐요.', on: '켬', off: '끔',
+  title: '구경', sqHide: '부대 접기', sqShow: '부대 보기', sqWait: '부대를 불러오는 중이에요', sqLast: '지금 노는 화면은 받지 못했어요. 마지막으로 올라온 부대예요.', link: '연결하는 중이에요', out: '나가기', cheer: '응원', cheered: '응원을 보냈어요',
   seen: function (n, k) { return n + ' 님' + (k > 1 ? ' 외 ' + (k - 1) + '명이' : '이') + ' 구경 중'; },
   offWhy: '구경을 꺼 둔 사람이에요.', full: '보는 사람이 너무 많아요. 조금 뒤에 다시 해 봐요.', busy: '그 사람도 지금 다른 사람을 구경하고 있어요.', noAns: '대답이 없어요. 조금 뒤에 다시 해 봐요.', title0: '아직 게임을 시작하지 않았어요.',
   lost: '연결이 끊겼어요. 구경을 마쳤어요.', gone: '상대가 나갔어요. 구경을 마쳤어요.', closed: '상대가 구경을 껐어요.', denied: '지금은 구경할 수 없어요.', need: '로그인하면 구경할 수 있어요.', inDuel: '결투를 하는 동안에는 구경할 수 없어요.', netOff: '인터넷이 끊겨서 구경을 마쳤어요.',
@@ -121840,7 +121936,7 @@ DS.watchParse = function (str) {
     (Array.isArray(f[4]) ? f[4] : []).slice(0, 40).forEach(function (e) { var v = evOf(e, S, seen); if (v) out.ev.push(v); });
     return out.u.length ? out : null;
   }).filter(Boolean);
-  return F.length ? { S: S, F: F, d: int(a[4], 0, 3) || 0 } : null;
+  return F.length ? { S: S, F: F, d: int(a[4], 0, 3) || 0, sq: typeof a[5] === 'string' ? a[5] : '' } : null;
 };
 
 if (typeof window === 'undefined' || typeof document === 'undefined' || !DS.ui || !DS.View) return;
@@ -121849,7 +121945,7 @@ function A(n) { try { U.A(n); } catch (x) {} }
 function N() { return DS.liveNet ? DS.liveNet.get() : null; }
 function kd() { return (DS.liveNet && DS.liveNet.kind()) === 'db' ? 'db' : 'room'; }
 function perf() { return performance.now(); }
-function myName() { var s = G.save, h = s && s.chars && s.chars[s.hero]; try { return clean(DS.charName ? DS.charName(h, s) : s.name, 12); } catch (x) { return ''; } }
+function myName() { var s = G.save, h = s && s.chars && s.chars[s.hero]; try { return clean(DS.playerName ? DS.playerName(s) : DS.charName ? DS.charName(h, s) : s.name, 12); } catch (x) { return ''; } }
 function tag8() { var k = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '0'); while (k.length < 8) k += '0'; return k; }
 var DENIED = false, NOSEE = {}, SEQ = 0;
 DS.watchDenied = function () { DENIED = true; if (C.on) castOff(); if (SEE) end(T.denied); };
@@ -121930,10 +122026,10 @@ function sample() {
 }
 // 장면 글 만들기. 길면 먼 유닛부터, 그다음 사건의 칸부터 던다 (한 통의 크기에 위가 있다)
 function build(frames) {
-  var i, str = '', cuts = [W.maxU, 24, 17, 11, 7];
+  var i, str = '', cuts = [W.maxU, 24, 17, 11, 7], sq = DS.squadPack ? DS.squadPack(G.save, 1) : '';      // 여섯째 칸: 지금 부대 (squadview.js). 예전 판의 보는 쪽은 읽지 않고 넘어간다
   for (i = 0; i < cuts.length; i++) {
     var R = {}, fs = frames.map(function (f) { var u = f[3].slice(0, cuts[i] * 5), j; for (j = 0; j < u.length; j += 5) R[u[j]] = 1; f[4].forEach(function (e) { if (e[0] === 'd' && C.refs[e[2]]) R[e[2]] = 1; }); return [f[0], f[1], f[2], u, i > 2 ? f[4].filter(function (e) { return e[0] !== 's' && e[0] !== 'c'; }) : f[4]]; });
-    str = JSON.stringify([1, C.scene, Object.keys(R).slice(0, W.inU).map(function (k) { return rosterRow(+k, C.refs[k]); }), fs, doing()]);
+    str = JSON.stringify([1, C.scene, Object.keys(R).slice(0, W.inU).map(function (k) { return rosterRow(+k, C.refs[k]); }), fs, doing(), sq]);
     if (str.length <= W.maxLen) break;
   }
   return str;
@@ -122047,9 +122143,9 @@ DS.watchChip = function (force) { if (force) { CH.at = 0; CH.busy = false; } chi
 // ───────── 현황 탭 맨 위: 지금 접속한 사람 (online.js tabBody 가 부른다) ─────────
 function rowHtml(r, me, champ) {
   var spr = '', nm = safeName(r.name, T.noName), hr = DS.hallRowOf ? DS.hallRowOf(r.id) : null, fam = me ? (DS.allyName ? safeName(DS.allyName(G.save), '') : '') : hr && hr.house ? hr.house : '';
-  try { spr = U.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2); } catch (x) { spr = ''; }
+  try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G.save, 0)) : r.sq && DS.squadFace(r.sq))) || U.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2); } catch (x) { spr = ''; }
   var no = r.nw || NOSEE[r.id];
-  return '<div class="row orow wtrow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + esc(nm) + (me ? ' <i class="own">' + T.me + '</i>' : '') + '</b><small>' + (fam ? esc(fam) + ' 가문 · ' : '') + esc(r.zone && DS.ZONES[r.zone] ? DS.ZONES[r.zone].name : T.at) + '</small></div>' +
+  return '<div class="row orow wtrow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + esc(nm) + (me ? ' <i class="own">' + T.me + '</i>' : '') + '</b><small>' + (fam && fam !== nm ? esc(fam) + ' 가문 · ' : '') + esc(r.zone && DS.ZONES[r.zone] ? DS.ZONES[r.zone].name : T.at) + '</small></div>' +
     (me ? '' : '<div class="wtbtn"><button class="btn small' + (no ? ' wtno' : ' gold') + '" data-wt="see" data-id="' + esc(r.id) + '" data-nm="' + esc(nm) + '"' + (no ? ' aria-disabled="true"' : '') + '>' + T.see + '</button>' + (champ ? '<button class="btn small" data-wt="fight" data-id="' + esc(r.id) + '">' + T.fight + '</button>' : '') + '</div>') + '</div>';
 }
 DS.watchNow = function (O, on) {
@@ -122070,29 +122166,40 @@ document.addEventListener('click', function (e) {
     if (!s || !s.opt) return; if (DS.watchAllow(s)) { s.opt.wt = false; castOff(1); } else { delete s.opt.wt; if (DS.liveListen) DS.liveListen(); }
     A('tap'); U.persist(); if (DS.Online && DS.Online.redraw) DS.Online.redraw();
   } else if (k === 'see') { if (b.getAttribute('aria-disabled') === 'true') { A('deny'); U.toast(T.offWhy); return; } DS.peekStart(b.dataset.id, b.dataset.nm); }
-  else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
+  else if (k === 'squad' && DS.squadOpen) {      // 접속하지 않은 사람의 마지막 부대 · 내 부대
+    A('tap'); var O = DS.Online, mine = O && b.dataset.id === O.uid, r = mine ? null : ((O && O.players) || []).filter(function (x) { return x.id === b.dataset.id; })[0];
+    DS.squadOpen(safeName(b.dataset.nm, T.noName), mine ? DS.squadPack(s, 1) : r && r.sq, '', '');
+  } else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
 });
 
 // ───────── 보는 쪽 ─────────
 var SEE = null;
 DS.peekStart = function (id, name) {
-  id = okId(id); if (SEE || !id || !G.save) return null;
-  var n = N(), why = !DS.liveNet || !DS.liveNet.kind() || !n ? T.need : DENIED ? T.denied : DS.liveNet.busy() ? T.inDuel : id === DS.liveNet.me() ? T.denied : ''; if (why) { A('deny'); U.toast(why); return null; }
+  id = okId(id); var pub = pubSq(id); if (SEE || !id || !G.save) return null;
+  var n = N(), why = !DS.liveNet || !DS.liveNet.kind() || !n ? T.need : DENIED ? T.denied : DS.liveNet.busy() ? T.inDuel : id === DS.liveNet.me() ? T.denied : ''; if (why) { A('deny'); if (pub && !SEE && id !== (DS.liveNet && DS.liveNet.me && DS.liveNet.me())) DS.squadOpen(safeName(name, T.noName), pub, '', why); else U.toast(why); return null; }
   if (C.on) castOff(3);      // 나를 보던 사람들에게 알리고 접는다
-  var ov = U.overlay('<div class="wt-root"><canvas class="px wt-cv" aria-label="구경하는 화면"></canvas><div class="wt-top"><i class="onl-dot"></i><span><b></b><small></small></span></div><div class="wt-msg"><p></p></div><div class="wt-tip" role="status"></div><div class="wt-bot"><button class="btn" data-wv="cheer" disabled>' + T.cheer + '</button><button class="btn gold" data-wv="out">' + T.out + '</button></div></div>', 'wtov modal');
+  var ov = U.overlay('<div class="wt-root"><canvas class="px wt-cv" aria-label="구경하는 화면"></canvas><div class="wt-top"><i class="onl-dot"></i><span><b></b><small></small></span></div><div class="wt-msg"><p></p></div><div class="wt-tip" role="status"></div><div class="wt-bot sq3"><div class="wt-sq"></div><button class="btn" data-wv="cheer" disabled>' + T.cheer + '</button><button class="btn" data-wv="squad" aria-pressed="true">' + T.sqHide + '</button><button class="btn gold" data-wv="out">' + T.out + '</button></div></div>', 'wtov modal');
   ov.classList.add('nodismiss');
   var q = function (s) { return ov.querySelector(s); }, now = Date.now();
   SEE = { id: id, k: tag8(), nm: safeName(name, T.noName), ov: ov, q: q, view: null, sim: null, key: null, buf: [], evq: [], t0: null, play: 0, lastT: -1, lastAt: 0, at: now, born: now, ask: now + W.ask, hid: 0, ch: 0, cw: 0, chAt: 0, raf: 0, us: {}, stat: { in: 0, fr: 0, bad: 0, wr: 0 }, un: null };
+  SEE.pub = pub; squadPut(pub);
   q('.wt-top b').textContent = SEE.nm; note(T.link); A('open');
   G.peek = 1; ov.onclose = stopAll;
   ov.addEventListener('click', function (e) {
     var b = e.target.closest('[data-wv]'); if (!b || b.disabled || !SEE) return; var k = b.dataset.wv;
     if (k === 'out') { A('close'); ov.close(); } else if (k === 'cheer') cheer(b);
+    else if (k === 'squad') { var p = q('.wt-sq'); p.hidden = !p.hidden; b.textContent = p.hidden ? T.sqShow : T.sqHide; b.setAttribute('aria-pressed', !p.hidden); A('tap'); if (SEE.view) inset(); }
     else if (k === 'stay') { A('ok'); SEE.ask = Date.now() + W.ask; SEE.askEnd = 0; note(''); }
   });
   listen(); SEE.tm = setInterval(watchTick, 500); SEE.last = perf(); SEE.raf = requestAnimationFrame(draw);
   return SEE;
 };
+// 부대: 공개 기록에 실린 마지막 부대를 먼저 보이고, 장면이 오면 지금 부대로 바꾼다 (squadview.js)
+function pubSq(id) { var r = ((DS.Online && DS.Online.players) || []).filter(function (x) { return x.id === id; })[0]; return r && r.sq && DS.squadRead && DS.squadRead(r.sq) ? r.sq : ''; }
+function squadPut(t) {
+  var S = SEE, el = S.q('.wt-sq'); if (!el || (t && t === S.sq)) return; var L = t && DS.squadRead ? DS.squadRead(t) : null; if (!L && S.sq) return;
+  S.sq = L ? t : ''; var y = el.scrollTop; el.innerHTML = L ? DS.squadHtml(L) : '<p class="hint">' + T.sqWait + '</p>'; if (L) U.hydrate(el); el.scrollTop = y; if (S.view) inset();
+}
 function say() { var S = SEE, n = N(); if (!S || !n) return; S.sayAt = Date.now(); S.stat.wr++; n.pubW(stamp({ st: 'watch', to: S.id, k: S.k, nm: myName(), ch: S.ch, cw: S.cw })); }
 function listen() { var S = SEE, n = N(); if (S.un) S.un(); say(); S.un = n.see(S.id, function (lv, first, err) { if (SEE !== S) return; if (err) { end(T.denied); return; } if (lv) hearShow(lv, first); }); }
 function stopAll() {      // 창이 닫혔다 (어떤 길로든): 내 게임을 있던 그대로 되돌린다
@@ -122127,6 +122234,7 @@ function hearShow(o, first) {
   }
   if (f == null || f === S.lastF) return;
   var P = DS.watchParse(f); S.stat.in++; if (!P) { S.stat.bad++; return; }
+  if (P.sq) squadPut(P.sq);
   S.lastF = f; S.at = Date.now(); S.awayAt = 0; if (S.note && !S.askEnd) note('');
   var again = P.S.k !== S.inKey || P.F[P.F.length - 1].t < S.lastT - 3000; S.inKey = P.S.k; if (again) { S.lastT = -1; S.buf = S.buf.slice(-1); }
   P.F.forEach(function (x) { if (x.t <= S.lastT) return; S.lastT = x.t; x.S = P.S; x.fresh = again; again = false; S.buf.push(x); S.stat.fr++; }); if (S.buf.length > 12) S.buf = S.buf.slice(-6);
@@ -122137,7 +122245,7 @@ function watchTick() {
   var S = SEE, k = kd(), now = Date.now(); if (!S || S.hid) return;
   if (!S.ov.isConnected) { stopAll(); return; }
   if (typeof navigator !== 'undefined' && navigator.onLine === false && now - S.at > 8000) { end(T.netOff); return; }
-  if (!S.lastAt && now - S.born > W.wait && now - S.at > W.wait) { end(T.noAns); return; }
+  if (!S.lastAt && now - S.born > W.wait && now - S.at > W.wait) { var sq0 = S.sq || S.pub, nm0 = S.nm; if (sq0) { end('', true); DS.squadOpen(nm0, sq0, '', T.sqLast); } else end(T.noAns); return; }
   if (S.awayAt) { if (now - S.awayAt > W.away) { end(T.gone); return; } }
   else if (S.lastAt && now - S.at > W.lost[k]) { end(T.lost); return; }
   if (k === 'room' && !DS.liveNet.mock() && S.lastAt && !DS.liveOnline(S.id)) { S.goneAt = S.goneAt || now; if (now - S.goneAt > 3500) { end(T.gone); return; } } else S.goneAt = 0;
