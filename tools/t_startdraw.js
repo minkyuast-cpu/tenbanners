@@ -38,8 +38,8 @@ module.exports = async (page, shot) => {
     fit: Array.from(w.children).every(e => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5; }), btn: w.querySelector('[data-sdgo]').getBoundingClientRect().height }; });
   A(/^맹주가 정해졌다 /.test(c.t) && / 여포 /.test(c.t) && c.t.indexOf('필살기 「' + c.ult + '」') > 0 && / 다시 뽑기 10번 남음 함께 간다$/.test(c.t) && c.reel === 'none' && c.tap && c.fit && c.btn >= 44, 'it stops on the drawn hero: 「' + c.t + '」');
   // 5.42.0: 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (인연의 이름은 보이지 않는다)
-  const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', t: el ? el.innerText : '' }; });
-  A(bd.work ? bd.t === bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다' && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
+  const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', mate: B && B.duo ? DS.WI[B.ids.filter(x => x !== 'lubu')[0]].n : '', t: el ? el.innerText : '' }; });
+  A(bd.work ? bd.t === (bd.mate ? bd.work + '의 단짝 ' + bd.mate + ' · 둘이 만나면 인연이 맺어진다' : bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다') && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
   await shot('start_won');
   // 5.47.0: 필살기 줄은 단추다. 누르면 기술 구경이 장면 위에 열리고, 닫으면 장면으로 돌아온다
   const pk0 = await ev(() => { const b = document.querySelector('.sdraw [data-sdpeek]'), r = b.getBoundingClientRect(); return { t: b.innerText.replace(/\s+/g, ' '), h: r.height, fit: r.left >= 0 && r.right <= innerWidth, bgm: DS.Audio && DS.Audio.now ? DS.Audio.now() : '' }; });
