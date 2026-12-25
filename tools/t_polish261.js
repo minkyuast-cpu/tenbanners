@@ -145,7 +145,7 @@ module.exports = async (page, shot, L, env) => {
   c = await ev(() => (document.querySelector('.ov .gloot') || {}).innerText || ''); A(/\?\?\?/.test(c) && /아직 못 찾았다/.test(c), 'gate 27: 「보스 전리품 ' + c.replace(/\s+/g, ' ') + '」');
   await shot('gate_loot_unknown'); await L.closeAll(page);
   await ev(() => DS.openGate(DS.scn(22))); await sleep(600);
-  c = await ev(() => { var g = document.querySelector('.ov .gloot'); return g ? { t: g.innerText.replace(/\s+/g, ' '), ico: !!g.querySelector('.ico') } : null; }); A(c && /불가마 대검/.test(c.t) && c.ico, 'gate 22 (its boss piece was received once): icon and name — ' + (c && c.t));
+  c = await ev(() => { var g = document.querySelector('.ov .gloot'); return g ? { t: g.innerText.replace(/\s+/g, ' '), ico: !!g.querySelector('.ico') } : null; }); A(c && c.t.includes(await ev(() => DS.UNIQ.sword.kardan.n)) && c.ico, 'gate 22 (its boss piece was received once): icon and name — ' + (c && c.t));
   await shot('gate_loot_found'); await L.closeAll(page);
   A(await snapSave() === save0, 'map tab, collection and gate only read the save (no new fields, nothing changed)');
 

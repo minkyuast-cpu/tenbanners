@@ -35,7 +35,7 @@ module.exports=async function(page,shot,L){
     await wait(700);await L.skipStory(page,30);
     await ev(()=>{DS.G.quiet=false;DS.G.pause=true;});
     await page.waitForSelector('#watchFace');
-    for(let k=0;k<8&&await ev(()=>DS.cineBusy());k++){await ev(()=>DS.cineSkip());await wait(400);}      // 앞 판에서 얻은 유니크의 카드가 남아 있으면 넘긴다
+    for(let k=0;k<8&&await ev(()=>!!document.querySelector('.lcok'));k++){await ev(()=>document.querySelector('.lcok').closest('.lootcall').click());await wait(900);}      // 앞 판에서 얻은 유니크의 카드가 남아 있으면 넘긴다
     A(await ev(()=>Array.from(document.querySelectorAll('#watchFace button')).filter(b=>{
       const r=b.getBoundingClientRect();
       return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.width>=32&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
