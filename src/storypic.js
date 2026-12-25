@@ -10,7 +10,22 @@ DS.storyPic = function (k, layer) {
   return [base].concat(Object.keys(L).filter(function (n) { return L[n]; }).map(function (n) { return base + '-' + n; })).filter(DS.blHas)
     .map(function (u) { return '<div class="dr-pic" style="background-image:var(--bl-' + u + ')"></div>'; }).join('');
 };
-DS.landPic = function (id) { var sc = DS.scn(id); return DS.storyPic('land_' + (id === 0 ? 'home' : id === 33 ? 'last' : sc ? sc.zone : '')); };
+// 화마다 이야기가 선 곳: [그 줄부터 (줄에 든 글. 빈 글은 처음부터), 바탕, 층]. 적지 않은 화는 땅의 바탕을 쓴다. a 도입 · b 맺음. 글을 고치면 여기도 고친다 (h_story6 이 본다)
+DS.LAND_CUE = {
+  1: { a: [['', 'noon', { hole: 1 }]], b: [['', 'noon', { hole: 1 }]] },
+  27: { a: [['', 'burn']], b: [['', 'burn'], ['재 밑에서 풀이 올라왔다', 'burn', { green: 1 }]] },
+  28: { a: [['', 'icesea']], b: [['', 'icesea'], ['그리고 정말로 갈라져서', 'icesea', { melt: 1 }], ['온 하늘이 다른 밤으로 바뀌었다', 'end', { dark: 1 }], ['밤이 걷혔다', 'icesea', { melt: 1 }]] },
+  29: { a: [['', 'sunland']], b: [['', 'sunland'], ['처음으로 밤이 왔다', 'sunland', { night: 1 }], ['해가 둥실 떠올랐다', 'noon']] },
+  30: { a: [['', 'flood']], b: [['', 'flood'], ['마을의 창이 하나씩 켜졌다', 'flood', { lit: 1 }]] },
+  31: { a: [['', 'end', { bare: 1 }]], b: [['', 'end', { bare: 1 }], ['아래층의 불이 꺼졌다', 'end', { dark: 1 }]] },
+  32: { a: [['', 'end', { dark: 1 }], ['별 열 개가 한꺼번에 켜졌다', 'end', { bare: 1 }]], b: [['', 'end', { dark: 1 }], ['온 하늘이 붉어지고', 'end', { sun: 1 }]] }
+};
+// id 화의 바탕. upto: 여기까지 나온 줄들 (없으면 그 화의 처음)
+DS.landPic = function (id, after, upto) {
+  var sc = DS.scn(id), q = DS.LAND_CUE[id], at = null;
+  if (q) q[after ? 'b' : 'a'].forEach(function (c) { if (!c[0] || (upto || []).some(function (l) { return String(l && l.t || l || '').indexOf(c[0]) >= 0; })) at = c; });
+  return at ? DS.storyPic('land_' + at[1], at[2]) : DS.storyPic('land_' + (id === 0 ? 'home' : id === 33 ? 'last' : sc ? sc.zone : ''));
+};
 DS.PIC_SND = { shake: 'quakeHit', flash: 'holy' };      // fx 마다 딸려 나는 소리. 줄에 snd:'이름' 이 있으면 그것이 먼저
 // 줄의 fx 를 그림이 걸린 자리(el)에 건다. still = 되돌려 볼 때 · 움직임 줄이기. mute = 소리는 부르는 쪽이 낸다 (drama.js)
 DS.lineFx = function (el, l, still, mute) {

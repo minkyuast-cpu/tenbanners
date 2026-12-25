@@ -38,7 +38,7 @@ module.exports = async function (p, shot, L) {
       for (const n of Object.keys(y)) if (!SAME[k + '.' + n] && look(k, { [n]: y[n] }) === look(k, {})) bad.push(k + ' 의 층 ' + n + ' 이 아무것도 바꾸지 않는다 ' + JSON.stringify(y));
       await new Promise(r => setTimeout(r));
     }
-    ['dawn', 'windy', 'stone', 'coast', 'isle', 'desert', 'mire', 'spire', 'ash', 'end', 'home', 'last'].forEach(z => { if (!DS.storyPic('land_' + z)) bad.push('바탕 land_' + z); });
+    ['dawn', 'windy', 'stone', 'coast', 'isle', 'desert', 'mire', 'spire', 'ash', 'end', 'home', 'last', 'noon', 'burn', 'icesea', 'sunland', 'flood'].forEach(z => { if (!DS.storyPic('land_' + z)) bad.push('바탕 land_' + z); });
     return { n: use.size, bad };
   });
   A(!pics.bad.length, '그림 ' + pics.n + '가지의 열쇠와 층 ' + pics.bad.join(' · '));

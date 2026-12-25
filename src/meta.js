@@ -1253,7 +1253,7 @@ DS.bountyState = function (save, rnd) {
   var st = save.bty;
   st.list = st.list.filter(function (b) { return b && (b.k === 'hunt' || b.k === 'elite' || b.k === 'sweep') && b.r && typeof b.r === 'object' && +b.n >= 1 && DS.ZONES && hasOwn(DS.ZONES, b.z) && hasOwn(DS.ENEMIES, b.t); });      // 보상 칸(r)이 없으면 게시판·달성 처리가 넘어진다
   st.n = Math.max(0, Math.round(+st.n || 0)); st.sh = Math.max(0, Math.round(+st.sh || 0)); st.seq = Math.max(1, Math.round(+st.seq || 1));
-  st.list.forEach(function (b) { b.c = Math.max(0, +b.c || 0); if (+b.id >= st.seq) st.seq = +b.id + 1; });
+  st.list.forEach(function (b) { if (b.name && DS.newKindName) b.name = DS.newKindName(b.name, b.t); b.c = Math.max(0, +b.c || 0); if (+b.id >= st.seq) st.seq = +b.id + 1; });
   st.list = st.list.filter(function (b) { return btyFit(save, st, b); });      // 2.14.0: 들판이 바뀌어 어긋난 수배는 맞는 무리 · 종류로 다시 건다
   if (!btyOn(save)) return st;
   var kinds = ['hunt', 'elite', 'sweep'], guard = 0;

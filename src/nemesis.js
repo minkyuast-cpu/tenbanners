@@ -66,6 +66,12 @@ var TRAIT = {
 var TKEYS = Object.keys(TRAIT);
 DS.NEM_TRAIT = TRAIT;
 function kindName(type) { var E = DS.ENEMIES[type]; return E ? E.name : '몬스터'; }
+// 6.0 에서 바뀐 종류의 옛 이름. 옛 저장의 숙적과 현상금에는 「꾸밈말 + 옛 이름」이 글자로 남아 있다: 뒤의 이름만 지금 이름으로 바꾼다
+var OLD_KIND = {slime: '슬라임', goblin: '고블린', gobArcher: '고블린 궁수', wolf: '늑대', orc: '오크', skeleton: '스켈레톤', skelArcher: '해골 궁수', darkMage: '다크 메이지', harpy: '하피', lizard: '리자드맨', golem: '골렘', imp: '임프', ghost: '망령', darkKnight: '암흑기사', darkPriest: '암흑사제', demon: '데몬', gargoyle: '가고일', salamander: '샐러맨더', soldier: '제국 병사', archer: '제국 궁병', mummy: '머미', scorpion: '스콜피온', iceGolem: '아이스 골렘', boomer: '불똥 도깨비', bigSlime: '왕슬라임', gobShaman: '고블린 주술사', skelGuard: '해골 방패병', sandworm: '모래 벌레', shade: '그림자 자객', stormcaller: '파도 무당', toad: '독두꺼비', frostWisp: '서리 도깨비불', banshee: '곡하는 망령', cultist: '잿불 광신도', hellhound: '지옥 사냥개', boar: '들돼지', gobRider: '늑대 탄 고블린', gust: '돌개바람', rockOrc: '돌팔매 오크', boneCaller: '뼈 술사', crab: '가시 게', pirate: '작살 해적', spring: '샘 정령', sandMage: '신기루 술사', leech: '늪 거머리', mistFake: '안개 허깨비', spireEye: '시계탑의 눈', iceThorn: '서리 가시', magma: '용암 덩이', ashGiant: '재 거인', emberSeer: '불비 무당', nameless: '이름 없는 그림자', goldSlime: '금빛 슬라임', mimic: '궤짝 흉내쟁이'};
+DS.newKindName = function (nm, type) {
+  var o = own(OLD_KIND, type) && OLD_KIND[type], n = kindName(type); nm = String(nm || '');
+  return o && nm.slice(-o.length) === o && nm.slice(-n.length) !== n ? nm.slice(0, nm.length - o.length) + n : nm;
+};
 function okKind(u) {      // 숙적이 될 수 있는 적: 보통 몬스터 (터지는 것 · 가짜 · 불려 나온 것은 아니다)
   if (!u || !own(DS.ENEMIES, u.type) || u.fake || u.summoned) return false;
   var E = DS.ENEMIES[u.type];
@@ -132,7 +138,7 @@ DS.nemFix = function (s) {
   S.n = num(S.n, 0, 1e9, 0);
   S.live = S.live.filter(function (R) {
     if (!obj(R) || !own(DS.ENEMIES, R.type) || !(num(R.id, 1, 1e9, 0))) return false;
-    R.id = num(R.id, 1, 1e9, 0); R.nm = str(R.nm, 24) || kindName(R.type); R.v = fixVics(R.v);
+    R.id = num(R.id, 1, 1e9, 0); R.nm = DS.newKindName(str(R.nm, 24), R.type) || kindName(R.type); R.v = fixVics(R.v);
     if (!R.v.length) return false;
     if (!fieldZone(R.z)) R.z = fieldZone(R.z0) ? R.z0 : first;
     if (!fieldZone(R.z0)) R.z0 = R.z;
@@ -150,7 +156,7 @@ DS.nemFix = function (s) {
   }).slice(-N.max);
   S.past = S.past.filter(function (Q) {
     if (!obj(Q) || !own(DS.ENEMIES, Q.type) && !Q.boss) return false;
-    Q.nm = str(Q.nm, 30) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
+    Q.nm = DS.newKindName(str(Q.nm, 30), Q.type) || '숙적'; Q.v = fixVics(Q.v); Q.y = num(Q.y, 1, 1e6, 1); Q.y0 = num(Q.y0, 1, 1e6, Q.y); Q.L = num(Q.L, 1, 100, 1);
     if (Q.by != null) { if (!obj(Q.by)) delete Q.by; else { Q.by.n = str(Q.by.n, 24); Q.by.rel = str(Q.by.rel, 8); Q.by.pid = num(Q.by.pid, 1, 1e9, 0); } }
     if ((Q.first!=='guard' && Q.first!=='mark') || Q.boss || Q.gone) delete Q.first;
     if (!Number.isInteger(Q.vi) || Q.vi<=0 || Q.vi>=Q.v.length) delete Q.vi;

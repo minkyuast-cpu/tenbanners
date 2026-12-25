@@ -275,7 +275,7 @@ function T(id, name, zone, boss, L, layout, theme, mobs, reward, intro, outro) {
 DS.SCENARIOS = [
   T(1, '무너진 방앗간', 'dawn', 'grok', 2, 'village', 'grass', ['goblin', 'gobArcher'], { items: { herb: 3 } }, null, null),
   T(2, '늑대골 초소', 'dawn', 'shewolf', 5, 'fort', 'highland', ['wolf', 'goblin', 'gobArcher'], { join: 'cle' }, null, null),
-  T(3, '끓는 고개', 'windy', 'bargan', 8, 'volcano', 'volcano', ['salamander', 'goblin', 'orc'], { join: 'arc' }, null, null),
+  T(3, '엑스포공원 놀이터', 'windy', 'bargan', 8, 'volcano', 'volcano', ['salamander', 'goblin', 'orc'], { join: 'arc' }, null, null),
   T(4, '엑스포다리', 'windy', 'heron', 11, 'shore', 'grass', ['wolf', 'orc', 'harpy'], { join: 'cav' }, null, null),
   T(5, '울림 바위', 'stone', 'tormak', 15, 'field', 'highland', ['orc', 'harpy', 'gobArcher'], { join: 'mag', alt: 'inf' }, null, null),
   T(6, '감나무 산마을', 'stone', 'pippin', 19, 'village', 'grass', ['goblin', 'gobArcher', 'darkMage'], { join: 'mon' }, null, null),
@@ -307,7 +307,7 @@ DS.SCENARIOS = [
   T(32, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
 ];
 // 6.0 에서 바뀐 이름. 옛 저장의 기록에는 옛 이름이 글자로 남아 있다 (연대기 영상 film.js 가 배경을 찾을 때 읽는다)
-DS.OLD_PLACE = { '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
+DS.OLD_PLACE = { '끓는 고개': 3, '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
 DS.scn = function (id) { return DS.SCENARIOS[id - 1]; };
 DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if (!save.cleared[DS.SCENARIOS[i].id]) return DS.SCENARIOS[i]; return null; };
 // 5번은 주인공의 병과에 따라 합류하는 이가 다르다 (보상의 join / alt). 규칙은 그대로 두고, 맺음 글만 맞는 쪽을 내준다.

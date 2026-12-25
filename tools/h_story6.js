@@ -69,11 +69,15 @@ function strings(s) {      // 메모를 건너뛰고 따옴표 안만 모은다
 }
 const SRC = path.join(__dirname, '..', 'src'); let seen = 0;
 fs.readdirSync(SRC).filter((f) => /\.js$/.test(f) && !SKIP[f] && !/^mon6/.test(f)).forEach((f) => {
-  const s = fs.readFileSync(path.join(SRC, f), 'utf8');
+  const s = fs.readFileSync(path.join(SRC, f), 'utf8').replace(/^var OLD_KIND = .*$/m, '');      // 옛 저장을 고치는 이름표는 이야기가 아니다
   strings(s).forEach(([t, at]) => { if (!/[가-힣]/.test(t)) return; seen++; const m = OLD.exec(t); if (m && !ALLOW.some((r) => r.test(t))) say('옛 낱말 「' + m[0] + '」 ' + f + ':' + s.slice(0, at).split('\n').length + ' ' + t.slice(0, 60)); });
 });
 const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8'); (css.match(/content:\s*'[^']*[가-힣][^']*'/g) || []).forEach((t) => { if (OLD.test(t) || /오후 6시/.test(t)) say('옛 낱말 style.css ' + t); });
 // 괄호: 합칠 때 닫는 괄호 하나가 빠지면 그 뒤의 모양이 통째로 죽는다. 끝에서 열린 채 남은 묶음이 없어야 한다 (옛 군더더기 닫는 괄호 둘은 −2)
 { const c = css.replace(/\/\*[\s\S]*?\*\//g, ''), d = c.split('{').length - c.split('}').length; if (d !== -2) say('style.css 괄호 ' + d); }
+// 바탕이 바뀌는 줄: 원고에 그 글이 꼭 한 번 있고, 그 바탕을 그리는 손이 있다
+{ const sc6 = fs.readFileSync(path.join(SRC, 'scene6.js'), 'utf8'), cue = new Function('var DS = {}; ' + /DS\.LAND_CUE = \{[\s\S]*?\n\};/.exec(fs.readFileSync(path.join(SRC, 'storypic.js'), 'utf8'))[0] + ' return DS.LAND_CUE;')();
+  for (const id in cue) { const ep = fs.readFileSync(path.join(SRC, '..', 'docs', 'story6', 'ep', ('0' + id).slice(-2) + '.js'), 'utf8'), cut = ep.search(/\n\s*outro:/);
+    for (const k of ['a', 'b']) cue[id][k].forEach(c => { const part = k === 'a' ? ep.slice(0, cut) : ep.slice(cut); if (c[0] && part.split(c[0]).length !== 2) say('바탕의 신호 ' + id + k + ' 「' + c[0] + '」'); if (!new RegExp('\\n  ' + c[1] + ': function').test(sc6)) say('바탕 그림 ' + c[1]); }); } }
 if (bad.length) { console.log(bad.slice(0, 80).join('\n')); console.log('FAIL ' + bad.length + '곳'); process.exit(1); }
 console.log('PASS 원고의 규칙 · 병과 열 × 갈림 넷 ' + n + '줄 · 소스의 글 ' + seen + '토막에 옛 이야기가 없다');

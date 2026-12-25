@@ -126,8 +126,8 @@ function station(kind,p,id,part) {
   }
   return out;
 }
-function picture(kind, hue, id, part) {
-  var land=DS.landPic(id);
+function picture(kind, hue, id, part, land) {
+  if(land==null)land=DS.landPic(id);
   if(land)return land;
   var city=DS.cityCut(id,kind,part);
   if(city)return DS.daejeonArt(city);
@@ -297,6 +297,8 @@ DS.dramaStage = function(lines,who,opt) {
       }
       o.classList.toggle('dr-still',!!still);
       var shotArt=l && l.pic && DS.storyPic(l.pic,l.layer);
+      var land=shotArt ? '' : DS.landPic(id,shot.after,lines.slice(0,i+1));      // 이야기를 따라 바탕이 바뀐다 (불이 꺼지고, 해가 뜨고)
+      if(land)key+=land;
       if(shotArt)key='pic/'+l.pic+JSON.stringify(l.layer||'');
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
@@ -309,7 +311,7 @@ DS.dramaStage = function(lines,who,opt) {
       o.classList.toggle('dr-wide',!!shotArt && !night);      // 그림을 넣기 전에 자리부터 넓힌다 (scene6 은 그 자리의 크기로 그린다)
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
-        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part);
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part,land);
         view.dataset.cut=key; last=key;
         view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)
       }
