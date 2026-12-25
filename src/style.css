@@ -11466,6 +11466,9 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .dr-soul { position: absolute; left: 0; right: 0; bottom: 27%; height: min(58vw, 250px); display: flex; justify-content: center; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .9s; filter: drop-shadow(0 0 12px #7fd4ff); }
 .dr-soul.on { opacity: .9; }
 .dr-soul canvas { height: 100%; width: auto; animation: soulFloat 4.6s ease-in-out infinite alternate; -webkit-mask-image: radial-gradient(56% 62% at 50% 44%, #000 62%, transparent 100%); mask-image: radial-gradient(56% 62% at 50% 44%, #000 62%, transparent 100%); }
+.dr-soul.warm { filter: drop-shadow(0 6px 10px #05081acc); }
+.dr-soul.warm.on { opacity: 1; }
+.dr-soul.warm canvas { -webkit-mask-image: none; mask-image: none; }
 .dr-soul.cast { filter: drop-shadow(0 6px 10px #05081acc); z-index: 1; bottom: 30%; }
 .dr-soul.cast.on { opacity: 1; }
 .dr-soul.cast canvas { height: 84%; -webkit-mask-image: none; mask-image: none; }

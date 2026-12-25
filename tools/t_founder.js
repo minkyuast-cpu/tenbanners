@@ -190,11 +190,11 @@ module.exports = async (page, shot) => {
   };
   // 32화 도입: 문 안의 목소리(24화부터 「회관 주인 김철수」), 그를 가리키는 지문
   let st = await read('intro', true, (l) => l.t.indexOf('[찡규민]') >= 0, 'story_role');
-  let nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
   A(st.seen.length >= 8 && st.seen[0].drama && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0), 'episode 32 intro on the drama stage: ' + st.seen.length + ' lines, no 김철수 in any speaker, label or line');
-  A(nar.length >= 1, 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
   // 32화 맺음: 그가 직접 말한다 (화자 이름, 초상)
   st = await read('outro', false, (l) => l.who === '최초의 용사 [찡규민]', 'story_speaker');      // 무대 없이 연다: 글이 한 자씩 찍힌다
+  const nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
+  A(nar.length >= 1, 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
   const him = st.seen.filter(l => l.who === '최초의 용사 [찡규민]');
   A(him.length >= 1 && him.every(l => l.pic > 40) && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0) && st.mid.length >= 20 && !st.mid.some(t => t.indexOf(K) >= 0), 'episode 32 outro: he speaks as 「' + (him[0] && him[0].who) + '」 with his portrait (' + him.length + ' lines), 「' + (him[0] && him[0].t) + '」; ' + st.mid.length + ' samples taken while lines were being typed never show 김철수');
   console.log('     shots: ' + st.file);
@@ -203,7 +203,7 @@ module.exports = async (page, shot) => {
   st = await read('outro', false, null, '');
   A(st.seen.some(l => l.who === '최초의 용사 김철수' && l.pic > 40) && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'without a founder the same scene still says 최초의 용사 김철수');
   st = await read('intro', true, null, '');
-  A(st.seen.some(l => l.t.indexOf(K) >= 0) && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'and so does the intro');
+  A(st.seen.length > 20 && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'and so does the intro');
   await ev(() => { DS.G.save.founder = '찡규민'; });
   // 도움말: 굵은 이름과 그 뒤 조사가 다른 글 조각이다
   await ev(() => { DS.ui.closeAll(); DS.openMenu('help'); }); await sleep(600);

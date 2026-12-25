@@ -190,7 +190,7 @@ CP.go = function (sim, n) {
 CP.turn = function (sim, h) {
   if (h.exp || h.gold) { var re = { t: 'reward', exp: h.exp || 0, gold: h.gold || 0, L: h.L, x: h.x, y: h.y, boss: true, type: h.type }; if (sim.mode === 'scn') re.mode = 'scn'; sim.emit(re); }      // 김철수를 풀어 준 몫 (예전에 쓰러뜨리던 몫과 같다)
   var cm = sim.cmds(), hero = (sim.heroId && sim.byId[sim.heroId] && !sim.byId[sim.heroId].dead) ? sim.byId[sim.heroId] : cm[0], base = hero || h, P = F.p5;
-  h.side = 'ally'; h.role = 'summon'; h.type = 'dawn'; h.name = this.gen >= 2 ? '김철수의 메아리' : '김철수'; h.title = ''; h.sprite = 'elder_mundong'; h.pal = null; h.big = false; h.boss = false;
+  h.side = 'ally'; h.role = 'summon'; h.type = 'dawn'; h.name = this.gen >= 2 ? '김철수의 메아리' : '김철수'; h.title = ''; h.sprite = 'warlord_bare'; h.pal = null; h.big = false; h.boss = false;
   h.owner = base.id; h.veil = false; h.obj = false; h.leash = null; h.fin = 'dawn'; h.chain = 0; h.exp = 0; h.gold = 0;
   h.mhp = h.hp = Math.max(1, Math.round((base.mhp || 100) * P.dawnHp)); h.atk = Math.round((base.atk || 10) * P.dawnK); h.mag = Math.round(Math.max(base.mag || 0, base.atk || 0) * P.dawnK);
   h.def = base.def || 0; h.res = base.res || 0; h.spd = 11; h.mv = 1; h.mt = 'foot'; h.rng = [1, 3]; h.atkKind = 'bolt'; h.dtype = 'magic'; h.kind = 'mage'; h.tags = [];
@@ -373,8 +373,8 @@ var S = null;      // 지금 싸움의 화면 상태 { sim, C, band, seen, cnt, 
 function heroU(sim) { var h = sim.heroId && sim.byId[sim.heroId]; if (h && !h.dead) return h; return sim.cmds()[0] || null; }
 function spk(sim, w) {      // 말하는 이: 유닛 · 이름 · 얼굴
   var C = sim.fin, T = TX(), u = null, nm = '', face = '', ui = U();
-  if (w === 'herald') { u = C && C.herald(sim); nm = T.who.herald || '김철수'; face = ui.sprTag ? ui.sprTag('b_caster', 'jade', 1.2) : ''; }
-  else if (w === 'dawn') { u = C && C.dawn(sim); nm = T.who.dawn || '김철수'; face = ui.sprTag ? ui.sprTag('elder_mundong', '', 1.6) : ''; }
+  if (w === 'herald') { u = C && C.herald(sim); nm = T.who.herald || '김철수'; face = ui.sprTag ? ui.sprTag(DS.lordSpr(true), '', DS.SPR.b_lord_free ? 1.1 : 1.6) : ''; }
+  else if (w === 'dawn') { u = C && C.dawn(sim); nm = T.who.dawn || '김철수'; face = ui.sprTag ? ui.sprTag(DS.lordSpr(), '', DS.SPR.b_lord_free ? 1.1 : 1.6) : ''; }
   else if (w === 'king') { u = C && C.king(sim); nm = T.who.king || '어스름의 왕'; face = ui.sprTag ? ui.sprTag('b_dusk', 'jade2', 0.9) : ''; }
   else if (w === 'hero') { u = heroU(sim); nm = u ? (u.mn || u.name || '') : ''; var sv = G.save, ch = u && u.ch && sv && sv.chars[u.ch]; face = ch && ui.charSpr ? ui.charSpr(ch, 1.6) : ''; }
   return { u: u, nm: nm, face: face };
@@ -524,12 +524,25 @@ function countOff() { if (S) S.cnt = null; var el = document.getElementById('fin
 
 // ── 그림 (view.js 가 부른다: 0 땅 · 1 공중 · 2 화면) ──
 var VP = DS.View && DS.View.prototype;
+// 다섯째 막의 김철수: 쥔 것도 없는데 두 팔이 내려오지 않는다. 벌린 두 팔과, 손끝에서 오르는 빛을 몸 위에 얹는다
+function lordArms(g, v, t) {
+  if (v.dying >= 0) return;
+  var x = v.x * 16 + 8, y = v.y * 16 + 5, k, i;
+  g.save(); g.globalAlpha = v.alpha == null ? 1 : v.alpha; g.lineCap = 'round';
+  for (k = -1; k <= 1; k += 2) {
+    var sx = x + k * 3.4, hx = x + k * 10.4, hy = y - 4.6 + Math.sin(t * 2.4 + k) * 0.4;
+    [['#1a130f', 4.2], ['#6a7a5a', 2.8]].forEach(function (q) { g.strokeStyle = q[0]; g.lineWidth = q[1]; g.beginPath(); g.moveTo(sx, y + 2.6); g.lineTo(x + k * 7.2, y + 0.8); g.lineTo(hx, hy); g.stroke(); });
+    g.fillStyle = '#1a130f'; g.beginPath(); g.arc(hx, hy, 2.1, 0, 7); g.fill(); g.fillStyle = '#e0ac7c'; g.beginPath(); g.arc(hx, hy, 1.4, 0, 7); g.fill();
+    for (i = 0; i < 3; i++) { var f = (t * 0.5 + i / 3) % 1; g.fillStyle = 'rgba(255,240,190,' + (0.75 * (1 - f)).toFixed(2) + ')'; g.fillRect(hx - 0.5 + k * f * 1.5, hy - 3 - f * 9, 1, 2.4); }
+  }
+  g.restore();
+}
 if (VP) VP.drawFin = function (g, L, dt) {
   var C = this.fin, sim = this.sim, St = this.finS; if (!C || !sim || !St || sim.fin !== C) return;
   var cm = this.calmN, t = this.time, ph = C.ph, h = sim.byId[C.hid], hv = h && this.vu[h.id], k = C.kid && sim.byId[C.kid], i;
   if (L === 0) {
     // 밤: 바닥만 어둡게 (사람은 그 위에 밝게 선다)
-    var want = St.dawnT != null ? 0 : ph >= 4 ? (ph === 5 ? 0.34 : 0.46) : ph === 3 ? 0.14 : 0;
+    var want = ph >= 4 ? (ph === 5 ? 0.42 : 0.46) : ph === 3 ? 0.14 : 0;
     St.dark = (St.dark || 0) + (want - (St.dark || 0)) * Math.min(1, dt * 1.6);
     if (St.dark > 0.01) { g.fillStyle = 'rgba(8,5,20,' + St.dark.toFixed(3) + ')'; g.fillRect(0, 0, this.mw * 16, this.mh * 16); }
     // 무릎 꿇은 김철수 밑의 어스름 테
@@ -551,15 +564,16 @@ if (VP) VP.drawFin = function (g, L, dt) {
     return;
   }
   if (L === 1) {
-    // 문틈: 막 ②부터 문짝 사이가 갈라져 어스름이 새어 나온다 (막 ⑤ · 새벽에는 금빛)
+    // 문틈: 막 ②부터 문짝 사이가 갈라져 어스름이 새어 나온다 (이긴 뒤에는 붉은빛)
     if (ph >= 2) {
-      var gold = ph >= 5, gc = gold ? '255,226,170' : '190,150,255', pa = cm ? 0.7 : 0.55 + 0.35 * Math.sin(t * (gold ? 2 : 4));
+      var gold = St.dawnT != null, gc = gold ? '255,150,110' : '190,150,255', pa = cm ? 0.7 : 0.55 + 0.35 * Math.sin(t * (gold ? 2 : 4));
       for (i = 0; i < 2; i++) {
         var sx0 = (F.gate.x + i) * 16, sy0 = F.gate.y * 16;
         for (var yy = 0; yy < 16; yy += 2) { var jx = ((yy * 7 + i * 3) % 5) - 2; g.fillStyle = 'rgba(' + gc + ',' + pa.toFixed(2) + ')'; g.fillRect(sx0 + jx - 1, sy0 + yy, 2, 2); }
         g.fillStyle = 'rgba(' + gc + ',' + (pa * 0.22).toFixed(2) + ')'; g.fillRect(sx0 - 6, sy0 + 16, 12, 6); g.fillRect(sx0 - 3, sy0 + 22, 6, 5);
       }
     }
+    if (C.did && sim.byId[C.did] && !sim.byId[C.did].dead && this.vu[C.did]) lordArms(g, this.vu[C.did], cm ? 0 : t);
     // 어스름의 사슬: 매인 자리에서 김철수까지 (끊어진 만큼 줄어든다)
     if (h && hv && !h.dead && h.chain > 0 && ph < 5) {
       var n = Math.min(F.anchors.length, h.chain), hx = hv.x * 16 + 8, hy = hv.y * 16 + 6;
@@ -574,8 +588,8 @@ if (VP) VP.drawFin = function (g, L, dt) {
     }
     return;
   }
-  // L === 2: 화면 겹 — 밤의 가장자리 · 새벽빛
-  var W = this.W, H = this.H, dark = ph >= 4 && St.dawnT == null ? (ph === 5 ? 0.38 : 0.5) : 0;
+  // L === 2: 화면 겹. 밤의 가장자리, 이긴 뒤에는 하늘 끝(화면 위쪽)만 붉다. 해는 맺음의 닭 울음에 뜬다
+  var W = this.W, H = this.H, dark = ph >= 4 ? 0.5 : 0;
   St.vig = (St.vig || 0) + (dark - (St.vig || 0)) * Math.min(1, dt * 1.4);
   if (St.vig > 0.01) {
     if (this.lite || cm) { g.fillStyle = 'rgba(10,6,22,' + (St.vig * 0.35).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
@@ -584,8 +598,7 @@ if (VP) VP.drawFin = function (g, L, dt) {
   if (St.dawnT != null) {
     var e2 = t - St.dawnT, a2 = Math.max(0, Math.min(1, e2 / (cm ? 0.6 : 1.8))) * (e2 > 5 ? Math.max(0, 1 - (e2 - 5) / 2) : 1);
     if (a2 > 0.01) {
-      if (this.lite || cm) { g.fillStyle = 'rgba(255,214,150,' + (a2 * 0.16).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
-      else { var lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, 'rgba(255,226,170,' + (a2 * 0.42).toFixed(3) + ')'); lg.addColorStop(0.55, 'rgba(255,190,120,' + (a2 * 0.12).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); }
+      var hh2 = H * 0.3, lg = g.createLinearGradient(0, 0, 0, hh2); lg.addColorStop(0, 'rgba(226,84,58,' + (a2 * 0.5).toFixed(3) + ')'); lg.addColorStop(0.35, 'rgba(190,60,70,' + (a2 * 0.24).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(120,40,80,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, hh2);
     }
   }
 };

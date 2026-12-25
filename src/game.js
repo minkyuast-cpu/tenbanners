@@ -287,7 +287,8 @@ function speakerSpr(c) {
   }
   if (B) return sprTag(B.sprite, B.pal, 1.5);
   if (E) return sprTag(E.sprite, '', 2);
-  if (DS.SPR && DS.SPR[c]) return sprTag(c, '', 2);      // 이야기 전용 인물 그림 (예: 옛 대장 김철수 elder_mundong)
+  if (c === 'elder_mundong') return sprTag(DS.lordSpr(), '', DS.SPR.b_lord_free ? 1.5 : 2);      // 김철수: 서막과 같은 얼굴 (왕의 투구 속 얼굴과도 같다)
+  if (DS.SPR && DS.SPR[c]) return sprTag(c, '', 2);
   return '';
 }
 // 줄을 지금 판에 맞춘다 (화자가 지금도 그 사람인가 · 선대의 훈수). 이야기 창과 시험(tools/t_story.js)이 같은 것을 쓴다.
@@ -326,7 +327,7 @@ DS.storyResolve = function (lines) {      // 화면에 뜨는 그대로: [{ w, c
 //   opt.stage — 무대(도입 · 엔딩, stage.js): { cls, bg(요소), kind(l, i) 줄의 갈래, fade(i, l, kind) 떠오르는 시간, hold(i, l) 넘기기 전에 머무는 시간, onLine(i, l, kind, o, 다시 보기), out(끝, o) }
 //   조용한 시험(G.quiet)과 움직임 줄이기는 모두 바로 뜬다. 글 상자의 .who · .line 은 언제나 온 글을 지닌다(타자는 보이는 몫만 가른다).
 var TW_MS = 18, ROLL_MS = 520;
-var SEVEN = [['만석', 'grok', '#ffd257', 147], ['억쇠', 'bargan', '#ff9a5a', 110], ['보리', '', '#ffcf8a', 262], ['윤슬', '', '#8fd4ff', 247], ['꿈돌이', 'kkumdori_clear', '#ffe97a', 330], ['앗민', 'pike', '#62e6c8', 165], ['{hero}', 'hero', '#fff6d0', 196]];      // [이름, 그림, 빛깔, 목소리 높이]
+var SEVEN = [['윤슬', '', '#8fd4ff', 247], ['선장', 'volko', '#6fd0c8', 123], ['까치', 'pippin', '#cfd6ff', 330], ['우렁', 'tormak', '#ff9a5a', 98], ['마루', 'king', '#ffd257', 147], ['달못 아씨', 'nuri', '#d9c8ff', 294], ['보리', '', '#ffcf8a', 262]];      // 만석 · 억쇠 · 맏형 다음의 일곱 손. 마지막 가닥은 보리가 받는다 [이름, 그림, 빛깔, 목소리 높이]
 function rollOf(l, text) {
   if (!l || typeof l !== 'object' || !l.roll || typeof text !== 'string') return null;
   var parts = [], cur = 0, end = text.length, m, x;

@@ -183,20 +183,20 @@ function cuts(lines,id,after){
 var ROLE = {
   '윤슬':[[0,'전민동 마을 방송']], '회관 할머니':[[0,'전민동 회관']], '의자의 할아버지':[[0,'꺼진 별에서 온 이웃']],
   '보리':[[1,'성심기사단 막내'],[12.5,'금실의 딸'],[24,'돌아온 막내 기사']],
-  '꿈돌이':[[4,'먼 별에서 온 별지기'],[28,'다 보고 있던 별지기'],[30.5,'별을 켜는 별지기']],
+  '꿈돌이':[[4,'먼 별에서 온 별지기'],[28.5,'다 보고 있던 별지기'],[31,'별을 켜는 별지기']],
   '꿈순이':[[4,'규칙을 외우는 별지기']], '꿈빛이':[[4,'별지기']], '꿈결이':[[4,'별지기']],
   '금실':[[12,'성심당 주인'],[12.5,'보리의 어머니']], '밀알':[[15,'다른 세계의 별박사']],
   '어제 머리':[[7,'지난 일만 보는 머리']], '내일 머리':[[7,'올 일만 보는 머리']],
   '화분 아저씨':[[9,'가래울 섬 사람']], '섬 아이':[[9,'가래울 섬 사람']], '섬 할머니':[[9,'가래울 섬 사람']],
-  '억쇠 어머니':[[23,'거인 시장의 어머니']], '막내':[[24,'열두 형제의 막내']], '방앗간 주인':[[1,'만석의 아내']],
+  '억쇠 어머니':[[23,'거인 시장의 어머니']], '막내':[[24,'열두 형제의 막내']], '방앗간 주인':[[1,'만석의 아내']], '매점 아저씨':[[3,'엑스포공원 매점']], '하얀 말기사':[[19,'성심기사단']],
   grok:[[1,'방앗간 집 남편'],[18,'거꾸로 대전의 방아꾼']], bargan:[[3,'산을 진 거인'],[4,'거인의 대전에서 온 이웃']],
   heron:[[4,'하늘길의 배달부']], tormak:[[5,'산을 붙든 이웃']], pippin:[[6,'문 만 개의 산비탈']], twinsnake:[[7,'계족산 사당']],
   volko:[[8,'물길이면 어디든 가는 배']], warden:[[9,'섬을 받치는 맏이']], nuri:[[10,'달 위의 사람'],[10.5,'다른 세계의 윤슬']],
   shara:[[11,'사람을 업어 나르는 이']], tombbeast:[[12,'둑을 지키는 사자']], king:[[13,'천 년을 못 잔 임금'],[29,'푹 자고 온 임금']],
-  mire:[[14,'자리를 맡은 이']], orbel:[[15,'문 앞을 막은 별지기']], hagen:[[16,'다리를 지키는 기사']],
-  gatekeeper:[[18,'뒷문을 지키는 씨름꾼']], basil:[[19,'막차 역무원']], belmar:[[20,'시계탑']],
+  mire:[[14,'자리를 맡은 이']], orbel:[[15,'문 앞을 막은 별지기']], hagen:[[16,'서른 해 다리를 지킨 이'],[32,'저쪽 전민동에서 온 이']],
+  gatekeeper:[[18,'뒷문을 지키는 씨름꾼']], basil:[[19,'막차 역무원']], belmar:[[20,'시계탑 꼭대기']],
   ilva:[[21,'천 명의 꿈을 꾸는 이']], kardan:[[22,'기관차를 만든 이']], roen:[[24,'열두 형제의 맏이']], morga:[[25,'소리를 담은 의원']],
-  bonewyrm:[[26,'도시를 품은 용']], apostle:[[27,'잿불을 든 기사'],[27.5,'성냥을 처음 켠 아이']], glacia:[[28,'바다를 얼린 용']], ignar:[[29,'해를 삼킨 용']],
+  bonewyrm:[[26,'도시를 품은 용']], apostle:[[27,'잿불을 든 기사'],[27.5,'금실의 아들']], glacia:[[28,'바다를 얼린 용']], ignar:[[29,'해를 삼킨 용']],
   sluice:[[30,'강을 막은 문지기']], chime:[[31,'탑 꼭대기의 종']],
   far:[[7,'탑 안에 선 사람']], dawn:[[32,'이천 년을 선 사람']], duskking:[[20,'꺼진 고리 열을 진 왕'],[28,'저쪽 탑에 선 사람']]
 };
@@ -207,13 +207,14 @@ function role(w,id,after) {
   return out;
 }
 // 5.70.0 시조의 영혼 (주인 결정: 「선대들의 영혼이 스토리에 등장해서」). 서막에서 다친 모습 그대로를 푸르게 구워 이야기 무대에 세운다.
-//   줄의 anc(말하는 시조 한 사람) 또는 souls: ['inf','cav', …] (지문 위에 여럿) · whole: 다치기 전의 모습 (마지막 화에서만)
+//   줄의 anc(말하는 시조 한 사람) 또는 souls: ['inf','cav', …] (지문 위에 여럿) · warm: 다친 몸 그대로 푸른빛만 걷힌 모습 (32화 맺음에 핏기가 돌아온 뒤부터) · whole: 다치기 전의 모습
 var souls={};
-DS.soulArt=function(cls,whole){
-  var key=cls+(whole?'+':''),c=souls[key]; if(c)return c;
+DS.soulArt=function(cls,whole,warm){
+  var key=cls+(whole?'+':'')+(warm?'w':''),c=souls[key]; if(c)return c;
   var n=!whole&&DS.prologueWoundName&&DS.prologueWoundName(cls)||DS.lookName(cls,10),s=DS.spriteCanvas(n,null,{hd:1}),g;
   if(!s||!s.width)return null;
   c=document.createElement('canvas');c.width=s.width;c.height=s.height;g=c.getContext('2d');g.drawImage(s,0,0);
+  if(warm)return souls[key]=c;
   g.globalAlpha=.72;g.globalCompositeOperation='color';g.fillStyle='#4fb4ff';g.fillRect(0,0,c.width,c.height);
   g.globalAlpha=.6;g.globalCompositeOperation='screen';g.fillStyle='#1c4f86';g.fillRect(0,0,c.width,c.height);
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(s,0,0);
@@ -225,7 +226,7 @@ function soulsOf(l){
   return l.anc&&DS.CAST_NAME[l.c]?[l.c]:[];
 }
 // 말하는 이의 새 그림이 있으면(몬스터 화가의 b6_○○ · kkum○○) 그 사람도 무대에 선다. 없으면 이름만 뜬다. 큰 그림(pic)이 걸린 줄에는 세우지 않는다.
-//   맺음에서는 어깨의 어스름이 걷힌 모습(_free), 별지기는 30화에 눈을 감았다 뜬 뒤부터 맑은 눈(_clear)이다
+//   맺음에서는 어깨의 어스름이 걷힌 모습(_free), 별지기는 31화에 눈을 감았다 뜬 뒤부터 맑은 눈(_clear)이다
 var KIN={'꿈돌이':'kkumdori','꿈순이':'kkumsuni','꿈빛이':'kkumbit','꿈결이':'kkumgyeol'}, clearEye=0, helmet=0;
 function figure(n,c){      // 큰 몸은 온몸을, 한 칸은 싸움터의 그림을 세운다
   var B=DS.BOSSES[c], M=DS.mon6, old, a;
@@ -237,16 +238,16 @@ function figure(n,c){      // 큰 몸은 온몸을, 한 칸은 싸움터의 그�
 function castOf(l,after){
   if(!l||typeof l!=='object'||l.pic||!DS.SPR)return '';
   var w=DS.storyText(l).w0, k=KIN[w], list=k?[k+(clearEye?'_clear':''),k]:l.c==='orbel'?[after?'kkumdori':'kkumdori_rage']:
-    l.c==='duskking'?[helmet?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?['b_lord_free']:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
+    l.c==='duskking'?[helmet?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?[DS.lordSpr()]:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
   return list.filter(function(n){return n&&(DS.SPR[n]||n==='b_dusk');})[0]||'';
 }
 // 그 줄의 시조들을 el(.dr-soul)에 세운다. 같은 사람들이 이어지면 다시 그리지 않는다 (엔딩의 무대도 쓴다)
-DS.soulPut=function(el,l,back,still,after){
-  var ks=soulsOf(l), who=!ks.length&&castOf(l,after), sk=who||ks.join()+(l&&l.whole?'+':'');
+DS.soulPut=function(el,l,back,still,after,warm){
+  var ks=soulsOf(l), who=!ks.length&&castOf(l,after), sk=who||ks.join()+(l&&l.whole?'+':'')+(warm?'w':'');
   if(who)ks=[who];
   if(ks.length&&sk!==el.dataset.who){
-    el.innerHTML='';el.dataset.who=sk;el.classList.toggle('cast',!!who);
-    ks.forEach(function(k,j){var a=who?figure(k,l.c):DS.soulArt(k,l.whole),c;if(!a||!a.width)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
+    el.innerHTML='';el.dataset.who=sk;el.classList.toggle('cast',!!who);el.classList.toggle('warm',!!warm&&!who);
+    ks.forEach(function(k,j){var a=who?figure(k,l.c):DS.soulArt(k,l.whole,warm),c;if(!a||!a.width)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
     if(!back&&!still&&!who)U.A(ks.length>3?'airChorus':'airLamp');
   }
   el.classList.toggle('many',ks.length>3);el.classList.toggle('on',!!ks.length);
@@ -315,9 +316,10 @@ DS.dramaStage = function(lines,who,opt) {
       var card=bg.querySelector('.dr-name');
       if(card)card.remove();
       if(l && l.card){card=U.h('<div class="dr-name"><b></b><small></small></div>');[card.firstChild,card.lastChild].forEach(function(e,j){e.textContent=DS.storyText({t:l.card[j]||''}).t;});bg.appendChild(card);}
-      clearEye=id>30||id===30&&shot.after&&i>lines.length*.75;
-      helmet=id===32&&!!shot.after||id===20&&lines.slice(0,i+1).some(function(x){return x&&x.pic==='helmetOpen'&&x.layer&&x.layer.open;});      // 왕의 투구는 20화에 처음 열리고, 32화 싸움 끝에 깨진다
-      DS.soulPut(soul,night?null:l,back,still,shot.after);
+      var upto=lines.slice(0,i+1), shown=function(k,y){return upto.some(function(x){return x&&x.pic===k&&x.layer&&x.layer[y];});};
+      clearEye=id>31||id===31&&(shot.after||shown('redEyes','clear'));      // 꿈돌이가 눈을 감았다 뜬 뒤
+      helmet=id===32&&!!shot.after||id===20&&shown('helmetOpen','open');      // 왕의 투구는 20화에 처음 열리고, 32화 싸움 끝에 깨진다
+      DS.soulPut(soul,night?null:l,back,still,shot.after,id===33||id===32&&!!shot.after&&upto.some(function(x){return x&&x.souls&&x.souls.length===10;}));      // 열 사람이 김철수 앞에 선 줄에서 핏기가 돌아온다
       if(!back&&!still){
         var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;
         if(fx) U.A(fx);

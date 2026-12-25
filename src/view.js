@@ -706,7 +706,7 @@ V.handle1 = function (e, sim) {
           if (en2 >= 10) self.shake = Math.max(self.shake, 0.12);
         }
         if (e.kind === 'arrow') { self.projs.push({ x0: ux * 16 + 8, y0: uy * 16 + 5, x1: e.tx * 16 + 8, y1: e.ty * 16 + 6, t: 0, dur: 0.1, arrow: true }); self.sfx('arrow'); }
-        else if (e.kind === 'bolt') { self.projs.push({ x0: ux * 16 + 8, y0: uy * 16 + 4, x1: e.tx * 16 + 8, y1: e.ty * 16 + 6, t: 0, dur: 0.14, c: u.side === 'ally' ? '#c9a0ff' : '#ff6a8a' }); self.sfx('magic'); }
+        else if (e.kind === 'bolt') { self.projs.push({ x0: ux * 16 + 8, y0: uy * 16 + 4, x1: e.tx * 16 + 8, y1: e.ty * 16 + 6, t: 0, dur: 0.14, c: u.fin === 'dawn' ? '#ffe9a8' : u.side === 'ally' ? '#c9a0ff' : '#ff6a8a' }); self.sfx('magic'); }
         else {
           var aa = Math.atan2(dy, dx);
           if (e.kind === 'thrust') self.shape({ k: 'thrust', x: e.tx, y: e.ty, a: aa, dur: 0.18, c: u.enh > 0 ? ec : '#f1ead9' });
@@ -2026,8 +2026,8 @@ V.drawUnit = function (g, v) {
   var white = v.flash > 0 || (dq >= 0 && (boss ? Math.floor(t * 18) % 2 === 0 : dq < 0.3));
   // r7 프레임: 칸 사이를 걷는 동안 발을 번갈아 들고(2프레임), 공격 앞부분엔 윗몸이 앞으로, 맞으면 뒤로 젖혀진다
   var step = (v.t < 1 && !fly && dq < 0 && !white) ? ((((Math.round(v.tx) + Math.round(v.ty)) & 1) ^ (v.t < 0.5 ? 1 : 0)) ? 1 : 2) : 0;
-  var lean = dq >= 0 ? 0 : v.lunge && v.lunge.t < 0.7 ? (v.lunge.dx > 0.3 ? 1 : v.lunge.dx < -0.3 ? -1 : (u.face < 0 ? -1 : 1)) : (v.hit && v.hit.t > 0 && v.hit.dx ? (v.hit.dx > 0 ? 1 : -1) : 0);
-  var pose = DS.ART === 'new' ? (dq >= 0 ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';      // r14 새 그림: 공격·피격·시전 자세 그림
+  var lean = dq >= 0 || u.fin === 'dawn' ? 0 : v.lunge && v.lunge.t < 0.7 ? (v.lunge.dx > 0.3 ? 1 : v.lunge.dx < -0.3 ? -1 : (u.face < 0 ? -1 : 1)) : (v.hit && v.hit.t > 0 && v.hit.dx ? (v.hit.dx > 0 ? 1 : -1) : 0);
+  var pose = DS.ART === 'new' ? (dq >= 0 || u.fin === 'dawn' ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';      // r14 새 그림: 공격·피격·시전 자세 그림
   if (pose) { step = 0; } curPose = pose;
   var CE = this.cer && this.cer[u.id], cp = CE && CE.c && dq < 0 && !white ? cerPose(CE.c) : null, cpOn = !!(cp && (cp.sc < 0.999 || cp.glow > 0.01)), cflip = (u.face < 0) !== !!(cp && cp.sc < 0);      // r16 fx: 오름 연출 중의 몸 (돌기·빛·옛 모습)
   if (cp) { if (cp.old) spn = cp.old; bob -= cp.lift; if (cp.sc < 0.999) { step = 0; lean = 0; } }
