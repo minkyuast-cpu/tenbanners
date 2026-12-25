@@ -10127,7 +10127,11 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw.calm .sdpeek b { animation: none; }
 @keyframes sdPeek { 0%, 100% { transform: none; box-shadow: none; } 50% { transform: scale(1.08); box-shadow: 0 0 12px rgba(255, 217, 138, .8); } }
 .sdraw .sds.sdbond { color: #ffc4b4; animation-delay: .74s; }
-.sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdgo { min-height: 48px; flex: 1 1 0; min-width: 0; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdbtn { display: flex; gap: 8px; width: 100%; max-width: 340px; margin-top: 12px; }
+.sdraw .sdre { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 4px 16px; background: rgba(20, 12, 24, .72); border-color: rgba(255, 233, 190, .5); color: #fff3d8; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdre b { font: 700 15px/1.2 var(--f-ui); } .sdraw .sdre small { font: 500 11px/1.2 var(--f-ui); color: #ffd98a; }
+.sdraw .sdre:disabled { opacity: .5; }
 @keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }
 @keyframes sdSun { from { transform: translateY(30vmin); opacity: 0; } to { transform: none; opacity: .75; } }
 @keyframes sdSpin { to { transform: rotate(360deg); } }
@@ -10151,7 +10155,8 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
   .sdraw .sdbig .spr { transform: scale(.82); }
   .sdraw .sdn { font-size: 30px; }
   .sdraw .sdq { margin: 2px 0; }
-  .sdraw .sdgo { grid-column: 1 / -1; justify-self: center; margin-top: 8px; min-height: 44px; }
+  .sdraw .sdwin > .sdbtn { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
+  .sdraw .sdgo, .sdraw .sdre { min-height: 44px; }
   .sdraw .sdreel { width: 150px; height: 176px; margin-top: 0; }
   .sdraw .sdhd { top: max(6px, env(safe-area-inset-top, 0px)); }
 }
@@ -11075,7 +11080,11 @@ html body #app#app#app #s-game #bot.dock .arow.sk.hassec .nxw { display: none; }
   html body #app#app#app #s-game #bot.dock .arow.sk.none.hassec .f26nx > small { display: none; }
 }
 html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .slab { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border: 1px solid #000; border-radius: 8px; background: linear-gradient(180deg, #a6f3df, #3fae95); color: #04241d; font: 700 10.5px/13px var(--f-head); font-style: normal; white-space: nowrap; }
-html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #2f3b3a; color: #b5c9c4; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #24524a; color: #bff0e2; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.learned { border-color: #6fe3c8; box-shadow: 0 0 0 1px #6fe3c855, 0 0 9px #35c9a344; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.go { animation: secGo .9s ease-out; }
+@keyframes secGo { 0% { filter: brightness(2.4); box-shadow: 0 0 0 3px #d8fff4, 0 0 22px #6fffdc; } 100% { filter: none; box-shadow: 0 0 0 1px #6fe3c855, 0 0 9px #35c9a344; } }
+@media (prefers-reduced-motion: reduce) { html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.go { animation: none; } }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
 .prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
 .prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}
@@ -12778,13 +12787,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.66.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.66.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.67.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.67.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.67.0', date: '2026-12-25', tag: '시작', title: '한 번만 더 뽑자',
+    lead: '첫 영웅을 열 번까지 다시 뽑을 수 있습니다.',
+    items: [
+      ['추가', '새로 시작할 때 나온 첫 영웅이 마음에 안 들면 「다시 뽑기」를 누르세요. 열 번까지 되고, 이미 나온 영웅은 다시 나오지 않아요. 앞의 영웅으로 돌아갈 수는 없습니다.'],
+      ['변경', '필살기 바로 옆 푸른 칸에 「고유기」라고 적었습니다. 전에는 「자동」이라고만 적혀 있어 알아보기 어려웠어요.'],
+      ['변경', '고유기가 나가는 순간 그 칸이 번쩍입니다.'],
+      ['변경', '안드로이드에서 전체화면이나 설치한 앱으로 하면 화면이 저절로 돌아가지 않습니다. 세로로 고정됩니다.']
+    ] },
   { ver: '5.66.0', date: '2026-12-25', tag: '전투', title: '두 배로 자란다',
     lead: '경험치가 두 배가 되고, 전투 화면이 넓어졌습니다.',
     items: [
@@ -47644,7 +47661,7 @@ function townRow() {
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
 // 5.65.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
-//   위의 작은 표 = 저절로 나간다는 「자동」 (1단이면 「2단부터」) · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
+//   위의 작은 표 = 「고유기」 (1단이면 「2단 고유」 · 5.67.0: 「자동」이라고 적었더니 고유기인 줄 알아보지 못했다) · 나가는 순간 칸이 번쩍인다 · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
 var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
 function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
 function secondSlot(row, me, town) {
@@ -47668,11 +47685,13 @@ function secondSlot(row, me, town) {
 function secondTick(e, me) {
   var learned = DS.tierOfL(me.L) >= 2, a = me._second;
   var left = learned && !me.dead && a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
-  var sig = learned + '|' + left;
+  var sig = learned + '|' + left, rd = a && a.id === me.wiSt ? a.ready : 0;
+  if (e.rd != null && rd > e.rd) { e.b.classList.remove('go'); void e.b.offsetWidth; e.b.classList.add('go'); }
+  e.rd = rd;
   if (sig === e.last) return;
   e.last = sig;
   e.state.textContent = left || '';
-  e.lab.textContent = learned ? '자동' : '2단부터';
+  e.lab.textContent = learned ? '고유기' : '2단 고유';
   e.b.classList.toggle('learned', learned);
   e.b.classList.toggle('off', !learned);
   e.b.classList.toggle('cool', left > 0);
@@ -47847,7 +47866,7 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
 DS.fireUlt = function () { var u = ultU(); return u ? fireUlt(u, $('#acts .act.ult')) : false; };
 function ultBtn(row, u, me) {
   var i = ultInfo(u), id = i.id || i.born, S = id && SK[id], mine = me === u || (me && me.owner === u.id), lock = !i.id; if (!S && !lock) return;
-  var ty = S ? skType(S) : 'attack', nm = S ? S.name : '필살기', who = DS.charName ? DS.charName(G.save.chars[u.ch]) : '';
+  var ty = S ? skType(S) : 'attack', nm = S ? S.name : '필살기', who = DS.charName && G.save.chars[u.ch] ? DS.charName(G.save.chars[u.ch]) : u.name || '';      // 판이 바뀌는 사이의 한 장면에는 그 사람의 줄이 없을 수 있다
   row.classList.add('hasult');
   var b = h('<button class="act ult' + (mine ? '' : ' lord') + (lock ? ' lockd' : '') + '" data-sk="' + esc(id || '') + '"' + (lock ? ' aria-disabled="true"' : '') + ' style="--k:var(--sk-' + ty + ')" aria-label="' + esc(who + '의 필살기 ' + nm + (lock ? '. ' + i.lock : S ? '. ' + S.desc : '')) + '"><span class="usock"><i class="uring"></i>' + icon(S ? skIcon(S, ty) : 'sk_' + ty, 22) + '</span><b>' + esc(nm) + '</b><i class="ulab">' + (lock ? '5단부터' : mine ? '✦ 필살' : '✦ ' + esc(String(who).slice(0, 4))) + '</i><i class="upct num"></i><i class="rsvb" aria-hidden="true">예약</i></button>');
   b.addEventListener('click', function () {
@@ -54417,7 +54436,7 @@ function startDetail(k) {
     '<small>“' + esc(FIRST_WORD[k]) + '”</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p>' +
     '<p class="ndskill">' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + (trait ? ' · 특성 ' + esc(trait) : '') + '</p>' +
-    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' : '') + '</p>' +      // 5.37.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
+    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' + (DS.START_REDRAW ? ' 마음에 안 들면 ' + DS.START_REDRAW + '번까지 다시 뽑을 수 있어요.' : '') : '') + '</p>' +      // 5.37.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
     '<p class="ndj">2번 이야기를 깨면 모집권을 받아요. <b>영웅관</b>에서 동료를 불러 보세요.</p>';
 }
 DS.startDetail = startDetail;
@@ -54479,8 +54498,11 @@ function newForm(hasSave, r, founder, asked) {
       return;
     }
     A('ok'); o.close();
+    // 5.67.0 (주인 요청): 첫 영웅이 마음에 안 들면 열 번까지 다시 뽑는다. 다시 뽑을 때마다 새 판을 처음부터 다시 만든다 (앞사람의 흔적이 도감과 가계도에 남지 않는다)
+    var lordId = '', met = [], left = DS.START_REDRAW || 0;
+    var make = function (id) {
     G.save = DS.newSave('맹주', pick);
-    var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
+    lordId = DS.wiStart ? DS.wiStart(G.save, pick, null, id) : ''; met.push(lordId);      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
     if (founder) G.save.founder = founder;      // 서막에서 적은, 문을 닫은 맹주의 이름 (prologue.js · 이름 칸을 거친 판에만 있다 · 아직 읽는 곳은 없다)
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
@@ -54488,6 +54510,8 @@ function newForm(hasSave, r, founder, asked) {
     DS.Save.setMeta({ seenVer: DS.VERSION });
     U.persist();
     DS.startGame();
+    };
+    make('');
     // 도입: 시나리오팀의 글(LORE.prologue, 회귀자는 prologueR)이 있으면 그것으로 — 마지막 줄이 조작 안내다. 없으면 예전 문장
     var L0 = LORE(), lore = r && L0.prologueR && L0.prologueR.length ? L0.prologueR : L0.prologue;
     var pro = lore && lore.length ? lore : ['준비되면 마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
@@ -54498,7 +54522,12 @@ function newForm(hasSave, r, founder, asked) {
       if (DS.stagePrologue) DS.stagePrologue(pro, after2, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
       else story(pro, after2, '따끄쎄이버 열 가문의 시대');
     };
-    if (lordId && DS.startDraw) DS.startDraw(G.save, lordId, intro);      // 5.37.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
+    var redo = function () {      // 이미 만난 사람은 다시 나오지 않는다
+      var rest = DS.wiStartPool(pick).filter(function (w) { return met.indexOf(w.id) < 0; }); if (left < 1 || !rest.length) return false;
+      left--; make(rest[Math.floor(Math.random() * rest.length)].id); draw(); return true;
+    };
+    var draw = function () { DS.startDraw(G.save, lordId, intro, { left: left, redo: redo, again: met.length > 1 }); };
+    if (lordId && DS.startDraw) draw();      // 5.37.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
     else intro();
   });
 }
@@ -100330,11 +100359,14 @@ function reelOf(w, n) {
 // 넘김 사이의 시간: 처음에는 빠르게, 끝으로 갈수록 느리게 (세제곱으로 늦춘다)
 function gapOf(i, n) { var P = DS.START_DRAW, k = n > 1 ? i / (n - 1) : 1; return Math.round(P.first + (P.last - P.first) * k * k * k); }
 DS.startDrawGap = gapOf;
-DS.startDraw = function (s, id, cb) {
+DS.START_REDRAW = 10;      // 5.67.0 (주인 요청): 첫 영웅을 다시 뽑을 수 있는 횟수
+// opt: { left: 남은 다시 뽑기, redo: 다시 뽑는 일 (ui.js newForm), again: 다시 뽑은 장면인가 (넘김이 짧다) }
+DS.startDraw = function (s, id, cb, opt) {
+  opt = opt || {};
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   var w = W[id]; if (!s || !w) return done();
   if (((G.quiet || DS.startDrawOff) && !DS.startDrawForce) || mode() === 'off') return done();      // startDrawOff: 예전 시험이 도입으로 바로 넘어가게 하는 손잡이
-  var cm = calm(), P = DS.START_DRAW, cls = DS.CLASSES[w.cls] || {}, reel = cm ? [w] : reelOf(w, mode() === 'short' ? 9 : P.cards), n = reel.length;
+  var cm = calm(), P = DS.START_DRAW, cls = DS.CLASSES[w.cls] || {}, reel = cm ? [w] : reelOf(w, mode() === 'short' || opt.again ? 9 : P.cards), n = reel.length;
   var pool = DS.wiStartPool ? DS.wiStartPool(w.cls).length : n, work = DS.wbWorkOf ? DS.wbWorkOf(w.id) : null;
   var from = work && work.work ? work.work : w.era ? w.era.rg + ' · ' + w.era.age : '';
   var ult = DS.SKILLS && DS.SKILLS['w_' + w.id] ? DS.SKILLS['w_' + w.id].name : '', trait = DS.wiTrait ? DS.wiTrait(w.id) : '';
@@ -100358,7 +100390,8 @@ DS.startDraw = function (s, id, cb) {
     (ult ? (DS.skillHall ? '<button type="button" class="sds sdu sdpeek" data-sdpeek><span>필살기 「' + esc(ult) + '」</span><b>미리 보기</b></button>' : '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>') : '') +      // 5.47.0: 누르면 그 필살기를 바로 본다 (기술 구경 · skillhall.js)
     (DS.SECOND[w.id] ? '<p class="sds sdp">2단 고유기 · ' + esc(DS.SECOND[w.id].name) + '</p>' : '') +
     (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
-    '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
+    '<div class="sdbtn">' + (opt.redo ? '<button type="button" class="btn sdre" data-sdre' + (opt.left > 0 ? '' : ' disabled') + '><b>다시 뽑기</b><small>' + (opt.left > 0 ? opt.left + '번 남음' : '다 썼다') + '</small></button>' : '') +
+    '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';
   var o = U.overlay(html, 'modal sdrawov'), root = o.querySelector('.sdraw'), t0 = performance.now(), tm = 0, at = -1, shown = false, prev = '';
   U.hydrate(o);
@@ -100390,18 +100423,25 @@ DS.startDraw = function (s, id, cb) {
   o.onclose = function () { clearTimeout(tm); done(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-sdgo]')) { A('ok'); end(); return; }
+    var re = e.target.closest('[data-sdre]');
+    if (re) {      // 이 장면을 닫고 (도입으로 넘기지 않고) 새로 뽑은 장면을 연다
+      if (re.disabled || !(opt.left > 0) || !cb) return;
+      A('flip'); var keep = cb; cb = null; re.disabled = true; end();
+      if (!opt.redo()) keep();
+      return;
+    }
     var pk = e.target.closest('[data-sdpeek]');
     if (pk) { A('tap'); pk.classList.add('seen'); try { o.sdPeek = DS.skillHall(w.id); } catch (x) { if (DS.DEBUG) throw x; } return; }      // 장면은 그대로 두고 그 위에 연다. 닫으면 이 장면으로 돌아온다
     if (!shown && (performance.now() - t0 >= P.guard || DS.startDrawForce)) reveal();
   });
   o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (!shown) { e.preventDefault(); reveal(); } } });
   o.sdReveal = reveal; o.sdEnd = end; o.sdId = w.id;
-  if (cm) reveal(); else tm = setTimeout(function () { step(0); }, 650);
+  if (cm) reveal(); else tm = setTimeout(function () { step(0); }, opt.again ? 260 : 650);
   return o;
 };
 // 시험과 이어 가기용: 떠 있는 장면을 바로 끝낸다 (뽑힌 사람은 이미 정해져 있다)
-DS.startDrawEnd = function () { var o = document.querySelector('.sdrawov'); if (o && o.sdEnd) { o.sdEnd(); return true; } return false; };
-DS.startDrawReveal = function () { var o = document.querySelector('.sdrawov'); if (o && o.sdReveal) o.sdReveal(); };
+DS.startDrawEnd = function () { var o = document.querySelector('.sdrawov:not(.ghost)'); if (o && o.sdEnd) { o.sdEnd(); return true; } return false; };
+DS.startDrawReveal = function () { var o = document.querySelector('.sdrawov:not(.ghost)'); if (o && o.sdReveal) o.sdReveal(); };
 })();
 
 // 5.37.1 불씨를 던져라. 사람이 겨눈 적이 꼭 맞는 칸을 찾는다.
@@ -107322,6 +107362,18 @@ function autoFull(e) {
 }
 doc.addEventListener('click', autoFull, true);
 doc.addEventListener('fullscreenchange', function () { if (current()) autoDone = true; else if (doc.hidden) autoDone = false; });
+// ── 저절로 돌아가지 않게 세로로 잠근다 (5.67.0 주인 요청) ──
+//   브라우저는 전체화면이거나 설치한 앱일 때만 방향을 잠가 준다. 전체화면이 풀리면 브라우저가 잠금도 푼다.
+//   설치한 앱은 manifest 의 orientation 도 세로다. 이미 설치한 앱에는 그 값이 늦게 닿아 여기서도 잠근다. 아이폰과 컴퓨터에는 이 기능이 없어 그대로 둔다.
+function holdUpright() {
+  var o = window.screen && screen.orientation, p;
+  if (!o || !o.lock || !(current() || launchedFull || installed) || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+  try { p = o.lock('portrait'); if (p && p.catch) p.catch(function () { /* 잠글 수 없는 기기 */ }); } catch (e) {}
+}
+doc.addEventListener('fullscreenchange', holdUpright);
+doc.addEventListener('webkitfullscreenchange', holdUpright);
+doc.addEventListener('visibilitychange', function () { if (!doc.hidden) holdUpright(); });
+holdUpright();
 function toggleSize(then) {
   var full = current(); wantFull(!full); autoDone = true;
   function failed() {
