@@ -10833,6 +10833,9 @@ html body #app#app#app .ov[data-street] .street-board ~ .gold { position:static;
 #app .phone-tools:empty {display:none}
 #app .phone-tools button {display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:7px;min-height:45px;padding:5px 6px;background:linear-gradient(180deg,#222b40ee,#141b2cee);border:1px solid #596580;box-shadow:inset 0 1px #ffffff18,0 2px 4px #0004;border-radius:10px;color:#f4f6ff;font-size:14px;font-weight:700;line-height:1.3;word-break:keep-all;letter-spacing:0}
 #app .phone-tools button:active {background:#334361}
+#app .phone-tools .ph-app:not(:disabled) {background:linear-gradient(180deg,#5a4420,#33260f);border-color:#d8b45a;color:#ffeec2}
+#app .phone-tools .ph-app:not(:disabled):active {background:#6d5327}
+.phone-help a.btn {display:flex;align-items:center;justify-content:center;text-decoration:none}
 #app .phone-tools button:focus-visible {outline:2px solid #ffd788;outline-offset:1px}
 #app .phone-tools svg {flex:none;color:#ffdb95}
 #app .phone-tools small {font-size:12px;color:#c0d5e9;border-left:1px solid #75819b;padding-left:9px;margin-left:3px}
@@ -12687,13 +12690,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.62.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.62.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.63.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.63.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.63.0', date: '2026-12-25', tag: '설치', title: '앱으로 설치하세요',
+    lead: '첫 화면의 금빛 단추를 누르면 휴대폰에 앱으로 설치됩니다.',
+    items: [
+      ['새로', '웹판 첫 화면에 「앱 설치」 단추가 생겼습니다. 안드로이드에서는 누르면 바로 설치 창이 뜹니다. 아이폰은 규칙이 달라서 공유 단추로 설치하는 방법을 보여 드려요.'],
+      ['변경', '이제 휴대폰에서는 전체화면이 기본입니다. 처음 화면을 누르면 저절로 커집니다. 「전체화면 해제」를 누르면 다음부터는 켜지 않아요. 설치한 앱은 처음부터 전체화면입니다.'],
+      ['새로', '카카오톡이나 인스타그램 안에서 열었을 때, 설치할 수 있는 브라우저로 바로 여는 단추를 넣었습니다.']
+    ] },
   { ver: '5.62.0', date: '2026-12-25', tag: '서막', title: '더러운 닌겐들',
     lead: '문 안에서 무언가 외칩니다. 그리고 끝없이 걸어 나옵니다.',
     items: [
@@ -106340,9 +106350,9 @@ var T = DS.FIRSTRUN = {
   head: '더 크게, 더 편하게',
   why: '화면이 커지고 주소창이 사라져요.',
   full: '전체화면으로 하기',
-  home: '홈 화면에 아이콘 만들기',
+  home: '앱으로 설치하기',
   skip: '지금은 그냥 할게요',
-  later: '전체화면과 아이콘 만들기는 설정에도 있어요.',      // 「지금은 그냥 할게요」를 고른 사람에게 한 번
+  later: '전체화면과 앱 설치는 설정에도 있어요.',      // 「지금은 그냥 할게요」를 고른 사람에게 한 번
   nofull: '이 기기에서는 전체화면을 켤 수 없어요.',
   wait: 1200                                                  // 전체화면이 켜지기를 이만큼(ms)까지만 기다린다. 대답이 없어도 넘어간다
 };
@@ -106354,8 +106364,9 @@ function robot() { try { return !!navigator.webdriver; } catch (x) { return fals
 function can() {
   var c = null;
   try { c = DS.phone && DS.phone.can ? DS.phone.can() : null; } catch (x) { c = null; }
-  if (!c || c.isFull || c.isApp) return null;
-  return c.full || c.home ? { full: !!c.full, home: !!c.home } : null;
+  if (!c || c.isApp) return null;
+  var full = !!c.full && !c.isFull && !(DS.phone.auto && DS.phone.auto());      // 저절로 전체화면이 되는 기기에서는 설치만 권한다
+  return full || c.home ? { full: full, home: !!c.home } : null;
 }
 function wanted(hasSave) {
   if (hasSave || seen()) return false;
@@ -106567,10 +106578,18 @@ document.addEventListener('click', function (e) {
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var doc = document, root = doc.documentElement, promptEvent = null, pending = false;
+var doc = document, root = doc.documentElement, promptEvent = null, pending = false, waiting = null, born = Date.now();
+var WAIT = 3500, EARLY = 15000;      // 설치 창을 띄울 준비가 될 때까지 기다리는 시간 · 페이지를 연 지 이만큼(ms) 안에 눌렀을 때만 기다린다 (그 뒤로는 올 것이 이미 왔다)
 var ua = navigator.userAgent;
 var apple = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var embedded = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|; wv\)/i.test(ua);
+// 앱 안의 창에서는 설치가 안 된다: 진짜 브라우저로 바로 여는 주소. 길이 없는 앱(아이폰의 인스타그램 등)은 빈 글자 → 주소 복사로 안내한다
+function outside() {
+  if (!embedded) return '';
+  if (/KAKAOTALK/i.test(ua)) return 'kakaotalk://web/openExternal?url='+encodeURIComponent(DS.WEB_URL);
+  if (/Android/i.test(ua)) return 'intent://'+DS.WEB_URL.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+  return '';
+}
 function display(mode) { return !!window.matchMedia && window.matchMedia('(display-mode: '+mode+')').matches; }
 function current() { return doc.fullscreenElement || doc.webkitFullscreenElement; }
 var launchedFull = display('fullscreen') && !current();
@@ -106591,8 +106610,8 @@ function icon(k) {
 }
 function controls() {
   var full = !!current(), toggle = !launchedFull && (full || canExpand());
-  var home = installed ? '' : '<button type="button" data-phone="home"'+(pending ? ' disabled' : '')+'>'+icon('home')+
-    (pending ? '설치 확인 중' : '홈 화면에 추가')+(!toggle ? '<small>주소창 없이 실행</small>' : '')+'</button>';
+  var home = installed ? '' : '<button type="button" class="ph-app" data-phone="home"'+(pending ? ' disabled' : '')+'>'+icon('home')+
+    (waiting ? '설치 준비 중' : pending ? '설치 확인 중' : '앱 설치')+(!toggle ? '<small>휴대폰에 설치해서 바로 열기</small>' : '')+'</button>';
   var size = toggle ? '<button type="button" data-phone="size">'+icon(full ? 'shrink' : 'expand')+(full ? '전체화면 해제' : '전체화면')+'</button>' : '';
   return home+size;
 }
@@ -106631,15 +106650,15 @@ function guide(failed, then) {
     '주소창의 <b>설치</b> 아이콘이나 메뉴에서 <b>앱 설치</b>를 골라요.',
     '설치 메뉴가 없으면 휴대폰에서 아래 주소를 열어 주세요.'
   ];
-  var title = failed ? '전체화면을 켤 수 없어요' : '홈 화면에 추가';
+  var title = failed ? '전체화면을 켤 수 없어요' : '앱으로 설치', out = outside(), to = ios ? 'Safari' : /KAKAOTALK/i.test(ua) ? '브라우저' : 'Chrome';
   var o = DS.ui.sheet(title, function () {
-    var note = embedded ? '<p class="ph-inside">앱 안에서 열었어요. 게임 주소를 복사해 '+(ios ? 'Safari' : 'Chrome')+'에서 열어 주세요.</p>' : '';
+    var note = embedded ? '<p class="ph-inside">다른 앱 안에서 열었어요. 여기서는 설치할 수 없어요. '+(out ? '아래 단추를 누르면 '+to+'에서 열려요.' : '게임 주소를 복사해 '+(ios ? 'Safari' : 'Chrome')+'에서 열어 주세요.')+'</p>' : '';
     return '<div class="ph-steps"><div class="ph-icon"><img src="icon-192.png" alt="" width="48" height="48"><div><b>따끄쎄이버</b><span>설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.</span></div></div>'+
       note+'<ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
       '<p class="ph-save">브라우저와 앱의 저장이 다를 수 있어요. 하던 판이 있다면 먼저 계정에 저장하고 같은 계정으로 로그인하세요.</p>'+
       '<input aria-label="게임 주소" readonly hidden></div>';
   },'phone-help');
-  o.foot = function () { return '<button type="button" class="btn gold" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
+  o.foot = function () { return (out ? '<a class="btn gold" data-phone-out href="'+out+'">'+to+'에서 열기</a>' : '')+'<button type="button" class="btn'+(out ? '' : ' gold')+'" data-phone="copy" aria-live="polite">게임 주소 복사</button>'; };
   o.draw();
   o.querySelector('input').value = DS.WEB_URL;
   after(o, then);
@@ -106658,7 +106677,16 @@ function copy(b) {
 }
 function install(then) {
   if (pending || installed) { if (then) then(); return; }
-  if (!promptEvent) { guide(false, then); return; }
+  if (!promptEvent) {
+    // 페이지를 열자마자 눌렀다: 브라우저가 아직 설치 요청을 보내지 않았을 수 있다. 잠깐 기다렸다가 오면 바로 설치 창을 띄운다
+    if (!embedded && 'onbeforeinstallprompt' in window && Date.now() - born < EARLY) {
+      pending = true;
+      waiting = function () { clearTimeout(t); waiting = null; pending = false; if (promptEvent) install(then); else { sync(); guide(false, then); } };
+      var t = setTimeout(function () { if (waiting) waiting(); }, WAIT);
+      sync(); return;
+    }
+    guide(false, then); return;
+  }
   var ev = promptEvent;
   promptEvent = null; pending = true;
   function done(choice, help) {
@@ -106675,8 +106703,32 @@ function install(then) {
     Promise.resolve(asked).then(function (answer) { return answer || ev.userChoice; }).then(function (choice) { done(choice); }, fail);
   } catch (e) { fail(); }
 }
+// ── 기본은 전체화면 (주인 결정): 휴대폰 · 태블릿에서는 첫 터치에 저절로 전체화면이 된다 ──
+//   브라우저는 사람이 누른 순간에만 전체화면을 허락한다. 그래서 페이지를 연 뒤 처음 누르는 곳이 어디든 그때 켠다 (설치 · 로그인 · 주소 · 글 칸은 뺀다).
+//   한 번 켠 뒤에 뒤로 가기로 나가면 이번에는 다시 켜지 않는다. 다른 앱에 다녀오느라 풀린 것이면 다음 터치에 다시 켠다.
+//   「전체화면 해제」를 누르면 기억해 두고 다음부터 저절로 켜지 않는다 (「전체화면」을 누르면 다시 켠다). 설치한 앱은 처음부터 전체화면이라 여기를 지나지 않는다.
+var FKEY = 'tenbanners_full', autoDone = false;
+function wantFull(v) { try { if (v === undefined) return localStorage.getItem(FKEY) !== '0'; localStorage.setItem(FKEY, v ? '1' : '0'); } catch (e) {} return true; }
+function autoOk() {
+  return !autoDone && !launchedFull && !current() && !embedded && !!canExpand() && wantFull() &&
+    (!navigator.webdriver || !!DS.autoFullForce) && !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
+}
+function autoFull(e) {
+  if (!e.isTrusted || !autoOk()) return;
+  var t = e.target; if (t && t.closest && t.closest('[data-phone],[data-phone-out],[data-fr="home"],a,input,textarea,select,[data-fb]')) return;
+  setTimeout(function () {      // 이 터치로 첫걸음 안내나 설치 안내가 떴으면 그 창이 먼저다 (다음 터치에 켠다)
+    if (!autoOk() || pending || doc.querySelector('.ov.frunov:not(.ghost),.ov.phone-help:not(.ghost)')) return;
+    try {
+      var p = root.requestFullscreen ? root.requestFullscreen({navigationUI:'hide'}) : root.webkitRequestFullscreen();
+      if (p && p.then) p.then(function () { autoDone = true; }, function () { /* 거절되면 다음 터치에 다시 */ });
+      else autoDone = true;
+    } catch (x) { autoDone = true; }
+  }, 0);
+}
+doc.addEventListener('click', autoFull, true);
+doc.addEventListener('fullscreenchange', function () { if (current()) autoDone = true; else if (doc.hidden) autoDone = false; });
 function toggleSize(then) {
-  var full = current();
+  var full = current(); wantFull(!full); autoDone = true;
   function failed() {
     if (then) { then(false); return; }
     if (full || installed) DS.ui.toast(full ? '기기의 뒤로 가기나 Esc로 해제하세요.' : '이 기기에서 전체화면을 켤 수 없어요.');
@@ -106695,11 +106747,13 @@ DS.phone = {
   can: function () { return { full: !launchedFull && !current() && !!canExpand(), home: !installed && !pending, isFull: launchedFull || !!current(), isApp: installed }; },
   full: function (then) { if (current()) { if (then) then(true); return; } toggleSize(then || function () {}); },
   home: function (then) { install(then); },
+  auto: autoOk,      // 다음 터치에 저절로 전체화면이 되는가
   icon: icon
 };
 window.addEventListener('beforeinstallprompt', function (e) {
   if (installed || !e.prompt) return;
   e.preventDefault(); promptEvent = e;
+  if (waiting) waiting();
 });
 window.addEventListener('appinstalled', function () {
   installed = true; promptEvent = null; pending = false; sync();
