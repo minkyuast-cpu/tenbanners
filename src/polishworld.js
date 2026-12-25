@@ -19,30 +19,35 @@ function light(g, x, y, r, color, a, star) {
 }
 // 두 줄이 같은 그림을 작게 나누어 쓴다. 줄은 가운데로 갈수록 아래로 처진다.
 function lamps() {
-  var c = document.createElement('canvas'); c.width = 288; c.height = 108;
-  var g = c.getContext('2d'); g.scale(3,3);
-  function box(x,y,w,h,col) { g.fillStyle = col; g.fillRect(x,y,w,h); }
-  function line(y,col) {
-    g.beginPath(); g.moveTo(5,y); g.quadraticCurveTo(48,y+13,91,y);
-    g.lineWidth = 0.8; g.strokeStyle = col; g.stroke();
+  var c = document.createElement('canvas'), S = 8; c.width = 96*S; c.height = 36*S;
+  var g = c.getContext('2d'); g.scale(S,S);
+  function side(x,w,cols) {      // 왼쪽 위에서 빛을 받은 둥근 기둥
+    var a = g.createLinearGradient(x,0,x+w,0); cols.forEach(function (q,i) { a.addColorStop(i/(cols.length-1),q); }); return a;
   }
+  function round(x,y,w,h,r,fill) { g.beginPath(); if (g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); g.fillStyle = fill; g.fill(); }
+  function oval(x,y,rx,ry,fill) { g.beginPath(); g.ellipse(x,y,rx,ry,0,0,pi*2); g.fillStyle = fill; g.fill(); }
+  function line(y,w,col) { g.beginPath(); g.moveTo(5,y); g.quadraticCurveTo(48,y+13,91,y); g.lineWidth = w; g.strokeStyle = col; g.stroke(); }
+  var gold = ['#8a5a1c','#ffe08a','#e2a83c','#80501a'];
   [5,91].forEach(function (x) {
-    box(x-1.5,2,3,24,'#472829'); box(x-0.8,3,1.4,22,'#a5643a');
-    box(x-2,1,4,2,'#4b2d33'); box(x-1,0,2,1,'#e0b764');
-    box(x-2,22,4,4,'#564447'); box(x-2,22,4,1,'#b49c79');
-    box(x-1.5,7,3,1,'#ffcf74');
+    oval(x+2.6,25.6,4.6,1.3,'rgba(24,16,32,.26)');
+    round(x-2.6,23.4,5.2,2.8,1,side(x-2.6,5.2,['#8e887f','#cbc4b6','#a39b8e','#6d665f'])); round(x-1.9,21.8,3.8,2.2,.8,side(x-1.9,3.8,['#9c958a','#ddd6c8','#aea698','#756e66']));
+    round(x-.95,2.2,1.9,20.2,.5,side(x-.95,1.9,['#7a4a2c','#c08150','#92592f','#54301c']));
+    [4.4,20.6].forEach(function (y) { round(x-1.25,y,2.5,.8,.35,side(x-1.25,2.5,gold)); });
+    var b = g.createRadialGradient(x-.5,.9,.1,x,1.4,1.5); b.addColorStop(0,'#fff3bd'); b.addColorStop(.45,'#edb544'); b.addColorStop(1,'#8a5518'); oval(x,1.5,1.35,1.35,b);
   });
-  line(4,'#3d2c32'); line(3.4,'#c29257');
+  line(4.3,.75,'rgba(46,28,30,.75)'); line(4,.5,'#c79a62');
   for (var i=0; i<5; i++) {
     var x=12+i*18, f=(x-5)/86, y=4+26*f*(1-f), red=!(i%2);
-    box(x-0.4,y,0.8,3,'#462930');
-    box(x-3.6,y+2.6,7.2,6.8,'#512736');
-    box(x-3,y+3,6,6,red?'#c7392a':'#c8792d');
-    box(x-2,y+3,4,6,red?'#ff6b35':'#ffce5e');
-    box(x-1.5,y+3,1.3,5,red?'#ffb763':'#fff7c0');
-    box(x-3,y+4,6,0.5,'#77393199'); box(x-3,y+7,6,0.5,'#77393199');
-    box(x-2,y+2,4,1,'#492031'); box(x-2,y+9,4,1.5,'#492031');
-    box(x-1,y+10,2,1,'#ffe091'); box(x-0.6,y+11,1.2,2,'#8a2524');
+    g.fillStyle='#6b4a3a'; g.fillRect(x-.2,y,.4,2.2);
+    // 종이 등: 가운데가 불빛으로 밝고 살대가 비친다
+    var p=g.createRadialGradient(x-.5,y+6.1,.4,x,y+6.2,4.6);
+    (red?['#fff0b4','#ff9a4a','#e2492c','#93221c']:['#fffbd8','#ffdc78','#f0a838','#a8641c']).forEach(function (q,j) { p.addColorStop([0,.35,.72,1][j],q); });
+    oval(x,y+6.2,3.8,3.5,p);
+    g.lineWidth=.22; g.strokeStyle=red?'rgba(110,24,20,.42)':'rgba(140,80,20,.42)';
+    [.36,.74].forEach(function (k) { g.beginPath(); g.ellipse(x,y+6.2,3.8*k,3.5,0,0,pi*2); g.stroke(); });
+    g.beginPath(); g.moveTo(x-3.7,y+6.2); g.quadraticCurveTo(x,y+7,x+3.7,y+6.2); g.stroke();
+    round(x-1.7,y+2.1,3.4,1.1,.4,side(x-1.7,3.4,gold)); round(x-1.5,y+9.2,3,1,.4,side(x-1.5,3,gold));
+    g.beginPath(); g.moveTo(x-.55,y+10.2); g.lineTo(x+.55,y+10.2); g.lineTo(x+.8,y+13); g.lineTo(x-.8,y+13); g.closePath(); g.fillStyle=red?'#c43a30':'#d9912c'; g.fill();
   }
   return c;
 }
@@ -57,10 +62,11 @@ function town(v,g,t) {
     }
   }
   if (v.maps && v.maps[0] && v.maps[0]._w3) {
-    // 해밀 민가의 굴뚝에서 가늘게 올라오는 아침 연기
+    // 민가의 굴뚝에서 가늘게 올라오는 아침 연기와 대화공단 큰 굴뚝의 잿빛 연기
     for (var i=0;i<6;i++) {
       var p=(t*0.22+i/6)%1;
-      light(g,107+7*p+2*sin(t+p*7),34-p*23,2+p*6,'#fff2d9',0.53*(1-p));
+      light(g,251+7*p+2*sin(t+p*7),32-p*21,2+p*6,'#fff2d9',0.5*(1-p));
+      light(g,36.5+9*p+2*sin(t*.8+p*6),35-p*25,2.6+p*7.5,'#d9d3d0',0.62*(1-p));
     }
   }
 }

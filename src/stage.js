@@ -376,10 +376,26 @@ DS.poleOpen = function () {
 };
 // 깃대 그림 (마을 지도 위): 두 칸 높이의 깃대와 깃발, 이름마다 리본 하나 (열둘까지). 20번 전에는 해진 깃발
 var V = DS.View && DS.View.prototype;
+// 고급 차림: 3D 로 렌더한 깃대와 천 (tools/blender/world_b4.py). 그림의 틀은 가로세로 3칸, 발밑이 위에서 90%. 이름 하나에 리본 하나인 것은 같다
+var RIB = ['#efe6d0', '#d8ab58', '#b9c8e6', '#e08f92'];
+function pole3d(g, s, old, cx, by, t, n, calm) {
+  if (!DS.w3Sprite) return false;
+  var col = old ? null : (DS.FLAG && s && s.chars[s.hero] && DS.FLAG[s.chars[s.hero].cls]) || '#c9a96a', mast = DS.w3Sprite(old ? 'poleold' : 'pole'), cl = mast && DS.w3Cloth(old ? 'polerag' : 'polecloth', col, false, 0.52, 0.87, 0.012, 12);
+  if (!cl) return false;
+  var W = 51, x = cx - W / 2, y = by - W * 0.9, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+  g.drawImage(mast, x, y, W, W); g.drawImage(cl[calm ? 0 : Math.floor(t * 9) % 12], x, y, W, W); g.imageSmoothingEnabled = sm;
+  g.lineCap = 'round'; g.lineWidth = 1.1;
+  for (var i = 0; i < n; i++) {
+    var ry = by - 20 + i * 1.25, sd = i % 2 ? -1 : 1, wv = calm ? 0 : Math.sin(t * 3 + i * 1.7) * 0.8;
+    g.beginPath(); g.moveTo(cx, ry); g.quadraticCurveTo(cx + sd * 2.4, ry - 0.4 + wv * 0.5, cx + sd * (4 + wv * 0.4), ry + 2 + wv); g.strokeStyle = RIB[i % RIB.length]; g.stroke();
+  }
+  return true;
+}
 if (V) V.drawPole = function (g, d) {
   var s = G.save, I = DS.poleInfo(s), old = I.key === 'old', x = d.x * 16, y = d.y * 16, t = this.time || 0, n = 0, i;
   if (this._plS !== s || (this._plT || 0) < t - 3 || this._plT > t) { this._plS = s; this._plT = t; try { this._plN = DS.poleCount(s); } catch (e) { this._plN = 0; } }
   n = Math.min(12, this._plN || 0);
+  if (pole3d(g, s, old, x + 8, y + 12.5, t, n, this.calmN)) return;
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 4, y + 13, 9, 2); g.fillRect(x + 5, y + 15, 7, 0.5);
   g.fillStyle = '#3b3340'; g.fillRect(x + 5, y + 11, 6, 3); g.fillStyle = '#6a6272'; g.fillRect(x + 5, y + 11, 6, 1);      // 돌 받침
   g.fillStyle = '#1b1626'; g.fillRect(x + 7, y - 20, 2, 32); g.fillStyle = old ? '#6f5a40' : '#a8875a'; g.fillRect(x + 7.5, y - 19.5, 1, 31);

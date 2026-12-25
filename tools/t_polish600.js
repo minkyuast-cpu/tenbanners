@@ -44,7 +44,7 @@ module.exports = async function (page, shot, L, env) {
     var picks = document.querySelectorAll('.ov.twork .twrow[data-tw],.twt[data-twd]');
     return picks.length >= 6 && Array.prototype.every.call(picks, function (el) {
       var pic = el.querySelector('.twic,.sock'), r = el.getBoundingClientRect();
-      return pic && /data:image\/png/.test(getComputedStyle(pic, '::before').backgroundImage) &&
+      return pic && /data:image\/(png|webp)/.test(getComputedStyle(pic, '::before').backgroundImage) &&
         r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1;
     });
   }), '가게와 마을 일의 간판');
