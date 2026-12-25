@@ -75,7 +75,7 @@ module.exports=async(p,shot,L)=>{
   return {bad:bad.slice(0,14),forms,n:D.WI_LIST.length,err:X.stat.err-errors,same:init===JSON.stringify([D.G.save,localStorage]),most};
  });
  console.log(JSON.stringify(report));
- A(report.n>=290 && report.err===0 && !report.bad.length && report.same,'위인 전체의 기본과 각성, 중단, 저장 보존');
+ A(report.n>=390 && report.err===0 && !report.bad.length && report.same,'위인 전체의 기본과 각성, 중단, 저장 보존');
  A(['save','net','turn','split','bait'].every(k=>report.forms['ride_'+k]),'다섯 전법에 맞는 끝동작');
  A(Object.keys(report.forms).length>=25 && report.most<=100,'네 방향과 움직임 줄이기, 그림 한 조각 100회 이하');
 };

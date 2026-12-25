@@ -60,7 +60,7 @@ function row(id, d) {
   if (!okId(id) || !d || typeof d !== 'object' || d.v !== SEASON) return null;
   var cls = typeof d.cls === 'string' && own(DS.CLASSES, d.cls) ? d.cls : null; if (!cls) return null;
   var C = DS.CLASSES[cls], r = { id: id, name: clean(d.name, 12) || '이름 없음', cls: cls, tier: rng(d.tier, C.start || 1, maxTier()), cleared: rng(d.cleared, 0, nScn()), top: rng(d.top, 1, maxTier()),
-    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '' };
+    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '', nw: d.x && typeof d.x === 'object' && d.x.nw ? 1 : 0 };      // nw: 구경을 허락하지 않는 사람 (watch.js)
   if (r.tier == null || r.cleared == null || r.top == null || r.merged == null || r.time == null || r.top < r.tier) return null;      // 범위 밖 숫자가 하나라도 있으면 그 문서는 믿지 않는다 (순위를 부풀린 글 거르기)
   if (!(r.at > 1.6e12 && r.at < Date.now() + 864e5)) r.at = 0;
   if (!(r.seen > 1.6e12 && r.seen < Date.now() + 864e5)) r.seen = 0;
@@ -172,6 +172,7 @@ function pubNote() {      // 첫 공개 때 한 번만 한 줄 알림
 function xOf() {
   if (!DS.onlineXP || !DS.onlineXP.length || meta().xNo === String(DS.VERSION || '') + BE.name) return null;
   var out = null; DS.onlineXP.forEach(function (f) { try { var p = f(G().save); if (p && typeof p === 'object') { out = out || {}; for (var k in p) out[k] = p[k]; } } catch (e) {} });
+  if (out && meta().nwNo === String(DS.VERSION || '')) { delete out.nw; if (!Object.keys(out).length) out = null; }      // nw(구경 허락 끔) 칸만 막는 저장소에서는 그것만 뺀다 (주간 기록 · 길손은 그대로)
   try { if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
   return out;
 }
@@ -199,6 +200,7 @@ function pubWrite(plain) {      // plain: 덧붙는 칸 없이 (2.16.0 lt — �
     if (sig(summary(G().save)) !== O.pubSig) pubKick();      // 쓰는 사이에 또 바뀌었으면 60초 뒤 한 번 더
   }, function (e) {
     O.pubBusy = false;
+    if (bx && bx.nw && kind(e) === 'denied') { setMeta({ nwNo: String(DS.VERSION || '') }); pubWrite(); return; }
     if (bx && kind(e) === 'denied') { pubWrite(true); return; }
     O.pubErr = kind(e);
     redraw();
@@ -260,11 +262,12 @@ function offBody() {
   if (!btn && T.noBtn && url && BE.name !== 'firebase') btn = '<a class="btn gold wide onl-go" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T.noBtn) + '</a>';
   return '<div class="onl-off v3"><p class="onl-what">' + esc(T.noWhat) + '</p>' + btn + '<p class="hint sm onl-no">' + esc(T.noWhy) + '</p></div>';      // 3.0.0: 빈 뼈대 그림을 빼고 단추를 위로
 }
+O.onlineSet = onlineSet;
 function hasLive() { return BE.onlineSet ? true : !!O.room; }
 function tabBody() {
   if (O.st === 'wait') return '<p class="hint">현황을 불러오는 중…</p>';
   if (O.st !== 'ready') return T.noWhat ? offBody() : NOPE;
-  var on = onlineSet(), html = '';
+  var on = onlineSet(), html = DS.watchNow && O.uid ? DS.watchNow(O, on) : '';      // 지금 접속한 사람 (watch.js)
   // 내 기록 공개 상태
   var mine = pubOn();
   html += '<div class="row onl-me"><div class="tx"><b>내 기록 <i class="own">' + (O.uid ? '공개' : '로그인 안 함') + '</i></b><small>' + pubLine() + '</small></div></div>' + (!O.uid && BE.loginHtml ? BE.loginHtml() : '');      // 2.6.1: 로그인하지 않았으면 그 자리에 로그인 단추
@@ -315,7 +318,7 @@ function optBody() {
     '<div class="row onl-cloud"><div class="tx"><b>클라우드 저장</b><small>' + cloudLine() + '</small></div>' +
       '<div class="btns"><button class="btn small" data-onl="up"' + (dis || (conf ? ' disabled' : '')) + '>지금 올리기</button><button class="btn small" data-onl="down"' + (dis || (O.cloud ? '' : ' disabled')) + '>불러오기</button></div></div>' +
     '<div class="row"><div class="tx"><b>자동으로 올리기</b><small>저장할 때 1분에 한 번, 화면을 벗어날 때 올립니다. 다른 기기의 더 새 저장은 덮어쓰지 않습니다.</small></div><button class="btn small' + (auto ? ' gold' : '') + '" data-onl="auto"' + dis + '>' + (auto ? '켬' : '끔') + '</button></div>' +
-    hornOpt() + (DS.visitOpt ? DS.visitOpt() : '') + (BE.optMore ? BE.optMore(O) : '');      // r10: 대장간 소문 듣기·내 소식 알리기 / 웹 판 우편함 줄 · 2.16.0 lt: 길손 (visit.js)
+    hornOpt() + (DS.visitOpt ? DS.visitOpt() : '') + (DS.watchOpt ? DS.watchOpt() : '') + (BE.optMore ? BE.optMore(O) : '');      // r10: 대장간 소문 듣기·내 소식 알리기 / 웹 판 우편함 줄 · 2.16.0 lt: 길손 (visit.js)
 }
 var drawQ = false;
 function redraw() {

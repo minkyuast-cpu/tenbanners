@@ -35,9 +35,9 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.n === 290 && c.ids === 290 && c.ult === 290, '290 위인 in the table, each with its own 필살기 and an awakened one, outside every class or persona pool (' + c.ult + ')');
+  A(c.n === 390 && c.ids === 390 && c.ult === 390, '390 위인 in the table, each with its own 필살기 and an awakened one, outside every class or persona pool (' + c.ult + ')');
   A(!c.bad.length && !c.long.length && !c.nocon.length, 'text: no em-dash, no 「위력」, last words ≤ 24, epitaph ≤ 40, three stories each; every skill text names its 약점' + (c.bad.length + c.long.length + c.nocon.length ? ' (' + c.bad.concat(c.long, c.nocon).join(',') + ')' : ''));
-  A(Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 29), 'twenty-three for each of the ten classes (30 + 35 + 35 + 10 + 180) ' + JSON.stringify(c.cls));
+  A(Object.keys(c.cls).length === 10 && Object.keys(c.cls).every(k => c.cls[k] === 39), 'twenty-three for each of the ten classes (30 + 35 + 35 + 10 + 180) ' + JSON.stringify(c.cls));
 
   // ② 모집 (진짜 단추)
   await L.edit(page, function () { s.gold = 900000; s.tickets = 30; s.cineQ = []; s.news = []; s.opt.cine = 'full'; delete s.pmail; s.gotMail = (s.gotMail || []).concat(['ttuk274', 'leg2170']); });      // 첫 우편은 받은 셈 (화면을 가리지 않게)
@@ -46,7 +46,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.heroHall(); });
   await sleep(500);
   c = await ev(() => { var p = document.querySelector('.wipity'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; });
-  A(/위인까지 100번/.test(c) && /5%/.test(c) && /위인 도감 0\/290/.test(c), '영웅관 shows the pity line: 「' + c + '」');
+  A(/위인까지 100번/.test(c) && /5%/.test(c) && /위인 도감 0\/390/.test(c), '영웅관 shows the pity line: 「' + c + '」');
   await shot('hall_pity');
   // 조용한 시험: 연출 없이 카드
   await ev(() => { DS.G.quiet = true; DS.wiForce = 'zhaoyun'; window.__pull('1'); DS.wiForce = null; });
@@ -231,7 +231,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); });
   await sleep(700);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, live: o.querySelectorAll('.wicard.st-live').length, aw: o.querySelectorAll('.wicard.aw').length, unk: Array.from(o.querySelectorAll('.wicard.st-none b')).filter(function (b) { return b.textContent && b.textContent !== '???'; }).length, por: o.querySelectorAll('.wipor .spr, .wipor canvas').length, t: o.querySelector('.wixh').innerText.replace(/\s+/g, ' ') }; });
-  A(c.cards === 290 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 290 - CNT.n && c.por === 290, '도감: 290 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' not met yet but named (5.39.0: no 「???」) (' + c.t + ')');
+  A(c.cards === 390 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 390 - CNT.n && c.por === 390, '도감: 390 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' not met yet but named (5.39.0: no 「???」) (' + c.t + ')');
   await shot('dex_grid');
   await ev((T) => document.querySelector('.widex [data-wiid="' + T + '"]').click(), T); await sleep(500);
   c = await ev(() => document.querySelector('.widet').innerText.replace(/\s+/g, ' '));

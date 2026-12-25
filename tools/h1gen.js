@@ -27,12 +27,12 @@ ${heroes.map(h => JSON.stringify(h)).join(',\n')}
 ];
 DS.H1 = {}; DS.H1_IDS = [];
 var list = L.map(function (h) {
-  var key = 'par' + h.id; h.sk.fl = h.q; CON['h1' + h.id] = mood(h.con[0], h.con[1], h.con[2]);
+  var key = 'par' + h.id; h.sk.fl = h.q; CON['pH' + h.id] = mood(h.con[0], h.con[1], h.con[2]);
   DS.H1[h.id] = { second: h.se, stat: h.st, tpl: h.tpl }; DS.H1_IDS.push(h.id);
   // 옷 색과 머리 색은 그림 파일(DS.h1Look)이 정한다
   return { id: h.id, cls: h.cls, n: h.n, t: h.t, at: h.at, era: { rg: '어느 채널', age: '만화방 시절', set: [h.set] },
     look: { hat: key, back: key, prop: key, front: key, sx: h.sx, hair: '#4a3a34', px: '#5a5a66', pal: { a: '#5a5a66', A: '#3c3c48', b: '#d8d2c4', q: '#5a5a66', Q: '#3c3c48', m: '#d8d2c4' } },
-    sk: h.sk, con: { k: 'h1' + h.id, d: h.con[3] }, q: h.q, lw: h.lw, ep: h.ep, an: h.an };
+    sk: h.sk, con: { k: 'pH' + h.id, d: h.con[3] }, q: h.q, lw: h.lw, ep: h.ep, an: h.an };
 });
 // 그림 파일이 부른다: 머리 색, 옷의 큰 색, 그늘 색, 곁들임 색
 DS.h1Look = function (id, hair, a, A, b) { var w = DS.WI[id], l = w && w.look; if (!l) return; l.hair = hair; l.px = a; l.pal = { a: a, A: A, b: b, q: a, Q: A, m: '#d8d2c4' }; };
