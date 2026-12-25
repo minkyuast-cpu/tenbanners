@@ -11,20 +11,19 @@ for(const cls of ['mar','inf','cav','fly','pike','arc','cle','mon','mag','sha'])
 }
 A.equal(replies.size,10);
 const old=JSON.stringify(ph);
+// 갈림길을 고른 판에서는 막의 글을 그대로 두고 끝에 대답 한 줄만 붙인다
 for(const a of ['a','b'])for(const b of ['a','b'])for(const c of ['a','b']){
   Object.assign(save.chs,{3:a,13:b,24:c});
-  const before=JSON.stringify(save);
-  const rise=gen=>D.airDawn(save,{fin:{gen,dawn:()=>true}},'원문');
-  A.equal(rise(2),'원문');A.ok(rise(1).includes(a==='a'?'둘이서':'업자'));
-  const scenes=[1,2,3,4,5].map(i=>{
-    const original=ph[i], part=D.airAct(save,first,i,original);
-    A.equal(D.airAct(save,next,i,original),original);
-    A.equal(part.t,original.t);A.equal(part.l.length,original.l.length);
-    A.ok(!/undefined|NaN/.test(D.airSky(i,part.air)));return part.air;
-  });
-  A.deepEqual(scenes,['wire',a==='a'?'lamp':'whistle',b==='a'?'flag':'song',c==='a'?'step':'brothers','sun']);
-  A.equal(JSON.stringify(save),before);
+  const before=JSON.stringify(save), said=[];
+  for(const i of [1,2,3,4,5]){
+    const base=ph[i],part=D.airAct(save,first,i,base),more={2:'보리',3:'마루',4:'억쇠'}[i];
+    A.equal(D.airAct(save,next,i,base),base);A.equal(part.t,base.t);A.equal(part.sub,base.sub);
+    A.deepEqual(part.l.slice(0,base.l.length),base.l);A.equal(part.l.length,base.l.length+(more?1:0));
+    if(more){const l=part.l.at(-1);A.equal(l[0],'radio');A.equal(l[2],more);A.ok([...l[1]].length<=34);said.push(l[1]);}
+  }
+  replies.add(said.join());A.equal(JSON.stringify(save),before);
 }
+A.equal(replies.size,18);
 delete save.chs[13];
 A.equal(D.airAct(save,first,3,ph[3]),ph[3]);
 save.runs={n:4};A.equal(D.airAct(save,first,2,ph[2]),ph[2]);

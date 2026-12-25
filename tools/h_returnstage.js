@@ -30,8 +30,6 @@ function run(on){
   assert.equal(sim.result,'win');
   if(on){
     assert.equal(sim.watch.now,3);
-    D.watchWin(sim,sv,{first:true});
-    assert.equal(sv.naruInk,undefined);
   }
   return JSON.stringify([sim.result,sim.t,events,sim.units.map(u=>[u.id,u.x,u.y,u.hp,u.mp]),sim.inv,sim.rand()]);
 }
@@ -84,32 +82,7 @@ for(const i of [0,1,2]){
     x.target.dead=true;
   }
   assert.ok(!D.watchPick(s,u,0));
-  const memo=JSON.parse(JSON.stringify(sv));
-  s.result='lose';D.watchWin(s,memo,{first:true});assert.ok(!memo.naruInk);
-  s.result='win';D.watchWin(s,memo,{first:false});assert.ok(!memo.naruInk);
-  D.watchWin(s,memo,{first:true});
-  const read=D.Save.read(JSON.stringify(memo)),side=(i+1)%3;
-  assert.equal(read.naruInk.i,side);
-  s.watch.ink=i;D.watchWin(s,read,{first:false});assert.equal(read.naruInk.i,side);
-  for(const k of ['intro','outro']){
-    const old=D.scn(20)[k],raw=JSON.stringify(old);
-    const path='rail'+['Window','Pin','Pull'][side]+(k==='outro'?'Done':'');
-    const fresh=D.watchLines(read,20,k,old);
-    assert.equal(fresh.length,old.length);
-    assert.equal(fresh.filter(l=>l.parcel===path).length,1);
-    assert.ok(fresh.find(l=>l.parcel===path).t.length<=60);
-    assert.equal(JSON.stringify(old),raw);
-    for(const data of [{runs:{n:1}},{eg:{gen:2}},{naruInk:null},{naruInk:{k:'g1r0',i:5}}])
-      assert.equal(D.watchLines({...read,...data},20,k,old),old);
-  }
-  for(const [id,k,j] of [[17,'outro',-4],[18,'intro',1]]){
-    const old=D.scn(id)[k],snapshot=JSON.stringify(old);
-    const lines=D.watchLines(read,id,k,old),l=lines.at(j);
-    assert.equal(lines.length,old.length);assert.equal(D.watchPicture(id,l.t||l),side);
-    assert.equal(JSON.stringify(old),snapshot);
-    assert.equal(D.watchLines({...read,runs:{n:1}},id,k,old),old);
-    assert.equal(D.watchLines({...read,eg:{gen:2}},id,k,old),old);
-  }
+  assert.equal(s.watch.ink,(i+1)%3);
 }
 for(const action of ['move','dead','reserved','hold']){
   const s=start(),u=s.cmds()[0];D.watchPick(s,u,1);
@@ -123,6 +96,7 @@ for(const x of [null,[],3,{i:-1,k:'g1r0'},{i:'1',k:'g1r0'},{i:1,k:1},{k:'bad',i:
   const v=D.Save.read(JSON.stringify({...sv,naruInk:x}));
   assert.ok(v&&!v.naruInk);
 }
+assert.deepEqual(D.Save.read(JSON.stringify({...sv,naruInk:{k:'g1r0',i:1,z:2}})).naruInk,{k:'g1r0',i:1});      // 5.x 가 남긴 칸은 그대로 읽는다
 assert.ok(!start(true,D.scn(16)).watch);
 assert.ok(!start(true,D.scn(18)).watch);
-console.log('PASS 손바닥 시계 · 자동 전투 일치, 3방향, 재지시, 취소, 무효 명령, 첫 승리와 불러오기, 대와 회차 구분');
+console.log('PASS 손바닥 시계 · 자동 전투 일치, 3방향, 재지시, 취소, 무효 명령, 옛 저장');

@@ -73,22 +73,4 @@ for(const change of [a=>a.u.auto=false,a=>a.u.rsv='bolt',a=>a.u.rsvU=true,
   s.aiMerc(u);A.equal(s.ev.find(e=>e.t==='atk').tid,x.id,'곁에 태세의 주인에게서 세 칸');
   A.ok(D.fpDist(h,y)>3);
 }
-// load.js는 화면 파일 game.js를 읽지 않는다. 실제 전투 손실 판정은 화면 시험에서도 확인한다.
-D.battleLoss=g=>!!(g.lost.length||g.sim.units.some(v=>v.side==="ally"&&v.role==="cmd"&&v.dead));
-const seen=new Set();
-for(const cls of ['inf','arc','mag','cav','fly','mar','cle','mon','sha','pike']) {
-  const a=arrange('wall'),{s,h,u}=a;
-  h.cls=cls;fire(a);s.result='win';
-  const sv=D.newSave('한가람','arc');
-  function meal(n,loss){
-    const p=D.mealOrder(sv,D.scn(n),'wall'),out={};p.id=u.id;
-    D.mealWin({save:sv,sim:s,stats:{supper:p},lost:loss?[1]:[]},out);
-    return out.supper;
-  }
-  A.ok(!meal(1,true));A.ok(!sv.firstMeal);
-  const m=meal(1);A.equal(m.from,h.name);A.ok(m.reply.includes(u.name));seen.add(m.reply);
-  A.match(meal(13).reply,/씨는/);
-  A.equal(D.Save.read(JSON.stringify(sv)).firstMeal.k,'wall');
-}
-A.equal(seen.size,10);
-console.log('PASS 일곱 작전, 직접 명령, 내기, 사거리, 응사, 열 병과의 돌솥밥');
+console.log('PASS 일곱 작전, 직접 명령, 내기, 사거리, 응사');

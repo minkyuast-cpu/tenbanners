@@ -36,24 +36,8 @@ for (const reverse of [false,true]) for (const choice of [0,1]) {
     assert.deepEqual(stock(s),before);
     assert(!D.homeKits(s,sc));
   }
-  const o=D.applyClear(s,sc);
-  D.homeWin(s,o);
-  const key=choice ? 'bag' : 'knot';
-  assert.equal(s.eg.table,key);
-  D.unequip(s,h,'w'); assert(D.equip(s,h,choice ? old : blade));
-  D.homeWin(s,D.applyClear(s,sc));
-  assert.equal(s.eg.table,key);
-  D.unequip(s,h,'a'); assert(!D.homeKits(s,sc));
-  for(let n=2;n<=32;n++) D.applyClear(s,D.nextScn(s));
-  const t=D.Save.read(JSON.stringify(s));
-  assert.equal(t.eg.table,key);
-  for (const n of [1,20,32]) {
-    const ch=D.springChapter(t,n), text=JSON.stringify(ch);
-    assert(text.includes(choice ? ['보자기','네 걸음','앉혀서'][[1,20,32].indexOf(n)] : ['빨간 끈','나란히','같이 먹어'][[1,20,32].indexOf(n)]));
-    const copy=D.Save.read(JSON.stringify(t)); copy.eg.table={}; D.egFix(copy);
-    assert(!copy.eg.table); assert.equal(ch.lines.length,D.springChapter(copy,n).lines.length);
-  }
-  D.egStart(t); assert(!t.eg.table); console.log('확인',reverse ? '두 번째 길' : '아는 길',sc.id,key);
+  D.applyClear(s,sc); D.unequip(s,h,'a'); assert(!D.homeKits(s,sc));
+  assert.equal(D.Save.read(JSON.stringify(s)).eg.gen,2);
 }
 {
   const {s,sc,h}=setup(),p=D.homeKits(s,sc);

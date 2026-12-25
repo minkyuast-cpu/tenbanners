@@ -11469,6 +11469,7 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .dr-soul.cast { filter: drop-shadow(0 6px 10px #05081acc); z-index: 1; bottom: 30%; }
 .dr-soul.cast.on { opacity: 1; }
 .dr-soul.cast canvas { height: 84%; -webkit-mask-image: none; mask-image: none; }
+.stgkeep .dr-soul { bottom: 13%; height: min(40vw, 190px); z-index: 1; }
 .dr-soul.many { height: auto; bottom: 36%; flex-wrap: wrap; left: 4%; right: 4%; }
 .dr-soul.many canvas { width: 20%; height: auto; }
 @keyframes soulFloat { from { transform: translateY(3px); } to { transform: translateY(-5px); } }

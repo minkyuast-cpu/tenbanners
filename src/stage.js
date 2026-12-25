@@ -93,7 +93,7 @@ DS.stagePrologue = function (lines, cb, who) {
       if (picture !== call) {
         picture = call;
         o.classList.toggle('calling', !!call);
-        phone.innerHTML = call ? DS.storyPic(l.pic, l.layer) : ''; DS.picMount(phone);
+        phone.innerHTML = call ? DS.storyPic(l.pic, l.layer) : '';
         phone.classList.toggle('still', quick() || re);
       }
       fillLog(o, LS, i, call ? 1 : 3);
@@ -172,7 +172,7 @@ DS.stageEnding = function (lines, cb) {
             }
             if (closeup.dataset.prop !== prop) {
               closeup.dataset.prop = prop;
-              closeup.innerHTML = DS.storyPic(l.pic, l.layer); DS.picMount(closeup);
+              closeup.innerHTML = DS.storyPic(l.pic, l.layer);
             }
             closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();

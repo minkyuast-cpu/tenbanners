@@ -67,7 +67,7 @@ for(const n of [30,31,32]){
 }
 A.ok(D.egCanStart(before).ok);
 const finished=old(30);finished.eg={gen:2,on:0,c:{...finished.cleared}};
-finished.seen.gen2_30=1;const migrated=read(finished);A.ok(D.springChapter(migrated,32));
+finished.seen.gen2_30=1;const migrated=read(finished);
 A.equal(migrated.seen.gen2_32,1);A.equal(migrated.seen.gen2_30,undefined);
 const later=old(30);later.eg={gen:2,on:1,c:{1:1,30:1},bestTenths:{30:123}};
 later.r2={g:2,c:{1:1,30:1}};

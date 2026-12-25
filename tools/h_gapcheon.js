@@ -1,4 +1,4 @@
-// node tools/h_gapcheon.js — 같은 칸을 직접 걸을 때와 건넘 표지를 누를 때의 비용과 기록.
+// node tools/h_gapcheon.js — 같은 칸을 직접 걸을 때와 건넘 표지를 누를 때의 비용.
 'use strict';
 const D=require('./load')(),A=require('node:assert/strict');
 function start(cls,id,extras={}){
@@ -25,44 +25,9 @@ for(const cls of ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha'])
       A.equal(u.y*m.w+u.x,j);
     }
     A.equal(m.runOrder(u),false);A.equal(u.order,null);
-    const name=id===4?(bridge?'arch':'river'):'';
+    const name=bridge?'arch':'river';n++;
     A.equal(m.gap.found,name);A.equal(manual.m.gap.found,name);
-    D.gapWin(m,sv,{first:true});A.ok(!sv.gapcheon&&!sv.redBoat);
-    m.result='win';D.gapWin(m,sv,{first:false});A.ok(!sv.gapcheon&&!sv.redBoat);
-    D.gapWin(m,sv,{first:true});n++;
-    if(id===8){
-      A.ok(!sv.gapcheon);
-      const path=bridge?'tow':'cut';
-      A.equal(m.gap.rescue,path);A.equal(manual.m.gap.rescue,path);
-      const copy=D.Save.read(JSON.stringify({...sv,gapcheon:{k:D.cycKey(sv),way:'river'}}));
-      A.equal(D.dockRescue(copy),path);A.equal(copy.gapcheon.way,'river');
-      D.G={save:copy};
-      A.equal(D.scn(8).outro[1].parcel,path+'Boat');
-      A.match(D.scn(9).intro[0],bridge?/약을 발라/:/그물코/);
-      copy.cleared[8]=1;
-      const detail=D.storyTrail(copy,8).found;
-      A.match(detail,bridge?/다리에서/:/여울에서/);
-      A.equal(D.storyTrail(copy,9).before,detail);
-      A.ok(detail.length<=62);
-      for(const old of [{...copy,runs:{n:1}},{...copy,eg:{gen:2}},{...copy,redBoat:null}]){
-        D.G.save=old;A.equal(D.dockRescue(old),'');
-        A.equal(D.scn(8).outro[1].parcel,'lastBoat');
-        A.doesNotMatch(D.scn(9).intro[0],/그물코|약을 발라/);
-        A.notEqual(D.storyTrail(old,8).found,detail);
-      }
-      D.G=null;
-      continue;
-    }
-    const read=D.Save.read(JSON.stringify(sv));A.deepEqual(read.gapcheon,{k:D.cycKey(read),way:name});
-    D.G={save:read};
-    const text=(id,key)=>D.scn(id)[key].map(l=>l.t||l).join(' ');
-    A.match(text(4,'outro'),bridge?/눈금/:/발바닥/);
-    A.match(text(14,'intro'),bridge?/발꿈치/:/발가락/);
-    A.match(text(28,'outro'),bridge?/발꿈치/:/지난여름/);
-    for(const old of [{...read,runs:{n:1}},{...read,eg:{gen:2}}]){
-      D.G.save=old;A.doesNotMatch(text(4,'outro'),/눈금|발바닥/);
-    }
-    D.G=null;
+    A.ok(!sv.gapcheon&&!sv.redBoat);
   }
 }
 for(const cond of ['target','here','leader','leash','block','hazard','cancel']){
@@ -101,15 +66,11 @@ for(const x of [null,{},'arch',[],{k:'g1r0',way:'unknown'},{k:'abc',way:'river'}
 for(const x of [null,{},'tow',[],{k:'g1r0',way:'river'},{k:'abc',way:'cut'}]){
   A.ok(!D.Save.read(JSON.stringify({...sv,redBoat:x})).redBoat);
 }
+// 5.x 가 남긴 두 칸은 버리지 않고 그대로 읽는다
 {
-  const {m,u,sv,way}=start('inf',8),o=way(false);
-  m.setOrder(u.id,o);
-  u.gauge=100;A.ok(m.runOrder(u));m.setOrder(u.id,null);
-  m.result='win';D.gapWin(m,sv,{first:true});A.ok(!sv.redBoat);
-  m.gap.rescue='cut';m.result='lose';D.gapWin(m,sv,{first:true});A.ok(!sv.redBoat);
-  m.result='win';D.gapWin(m,sv,{first:true});
-  m.gap.rescue='tow';D.gapWin(m,sv,{first:false});A.equal(D.dockRescue(sv),'cut');
+  const read=D.Save.read(JSON.stringify({...sv,gapcheon:{k:'g1r0',way:'river',x:1},redBoat:{k:'g1r0',way:'cut'}}));
+  A.deepEqual(read.gapcheon,{k:'g1r0',way:'river'});A.deepEqual(read.redBoat,{k:'g1r0',way:'cut'});
 }
 A.equal(D.scn(8).name,'대청호 부두');
 A.equal(D.ZONES.haemil.name,'전민동');A.equal(D.scn(4).name,'엑스포다리');
-console.log('PASS',n,'건널목 · 비용 · 중단 7가지 · 이전 저장 · 4, 8, 9, 14, 28화 두 갈래');
+console.log('PASS',n,'건널목 · 비용 · 중단 7가지 · 옛 저장의 두 칸');

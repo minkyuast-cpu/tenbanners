@@ -226,12 +226,19 @@ function soulsOf(l){
 }
 // 말하는 이의 새 그림이 있으면(몬스터 화가의 b6_○○ · kkum○○) 그 사람도 무대에 선다. 없으면 이름만 뜬다. 큰 그림(pic)이 걸린 줄에는 세우지 않는다.
 //   맺음에서는 어깨의 어스름이 걷힌 모습(_free), 별지기는 30화에 눈을 감았다 뜬 뒤부터 맑은 눈(_clear)이다
-var KIN={'꿈돌이':'kkumdori','꿈순이':'kkumsuni','꿈빛이':'kkumbit','꿈결이':'kkumgyeol'}, clearEye=0;
+var KIN={'꿈돌이':'kkumdori','꿈순이':'kkumsuni','꿈빛이':'kkumbit','꿈결이':'kkumgyeol'}, clearEye=0, helmet=0;
+function figure(n,c){      // 큰 몸은 온몸을, 한 칸은 싸움터의 그림을 세운다
+  var B=DS.BOSSES[c], M=DS.mon6, old, a;
+  if(!B||!B.sz||!M||!M.BIG6||!M.BIG6[c])return DS.spriteCanvas(n,null,{hd:1});
+  old=M.kingOpen;if(c==='duskking')M.kingOpen=!!helmet;
+  try{a=DS.bigPortrait(c,B.sz[0],B.sz[1],3);}catch(x){}
+  M.kingOpen=old;return a||DS.spriteCanvas(n,null,{hd:1});
+}
 function castOf(l,after){
   if(!l||typeof l!=='object'||l.pic||!DS.SPR)return '';
   var w=DS.storyText(l).w0, k=KIN[w], list=k?[k+(clearEye?'_clear':''),k]:l.c==='orbel'?[after?'kkumdori':'kkumdori_rage']:
-    l.c==='duskking'?[after&&clearEye?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?['b_lord_free']:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
-  return list.filter(function(n){return n&&DS.SPR[n];})[0]||'';
+    l.c==='duskking'?[helmet?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?['b_lord_free']:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
+  return list.filter(function(n){return n&&(DS.SPR[n]||n==='b_dusk');})[0]||'';
 }
 // 그 줄의 시조들을 el(.dr-soul)에 세운다. 같은 사람들이 이어지면 다시 그리지 않는다 (엔딩의 무대도 쓴다)
 DS.soulPut=function(el,l,back,still,after){
@@ -239,7 +246,7 @@ DS.soulPut=function(el,l,back,still,after){
   if(who)ks=[who];
   if(ks.length&&sk!==el.dataset.who){
     el.innerHTML='';el.dataset.who=sk;el.classList.toggle('cast',!!who);
-    ks.forEach(function(k,j){var a=who?DS.spriteCanvas(k,null,{hd:1}):DS.soulArt(k,l.whole),c;if(!a||!a.width)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
+    ks.forEach(function(k,j){var a=who?figure(k,l.c):DS.soulArt(k,l.whole),c;if(!a||!a.width)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
     if(!back&&!still&&!who)U.A(ks.length>3?'airChorus':'airLamp');
   }
   el.classList.toggle('many',ks.length>3);el.classList.toggle('on',!!ks.length);
@@ -299,7 +306,6 @@ DS.dramaStage = function(lines,who,opt) {
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
         view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part);
-        DS.picMount(view);
         view.dataset.cut=key; last=key;
         view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)
       }
@@ -310,6 +316,7 @@ DS.dramaStage = function(lines,who,opt) {
       if(card)card.remove();
       if(l && l.card){card=U.h('<div class="dr-name"><b></b><small></small></div>');[card.firstChild,card.lastChild].forEach(function(e,j){e.textContent=DS.storyText({t:l.card[j]||''}).t;});bg.appendChild(card);}
       clearEye=id>30||id===30&&shot.after&&i>lines.length*.75;
+      helmet=id===32&&!!shot.after||id===20&&lines.slice(0,i+1).some(function(x){return x&&x.pic==='helmetOpen'&&x.layer&&x.layer.open;});      // 왕의 투구는 20화에 처음 열리고, 32화 싸움 끝에 깨진다
       DS.soulPut(soul,night?null:l,back,still,shot.after);
       if(!back&&!still){
         var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;

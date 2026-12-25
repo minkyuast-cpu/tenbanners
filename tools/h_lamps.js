@@ -80,17 +80,15 @@ for(const id of [3,13,24]){
     A.equal(r.theme,k?id+k:'');
     return [sc.intro.length,sc.outro.length,JSON.stringify(sc.intro),JSON.stringify(sc.outro),D.lampSay(r,u,false),D.lampSay(r,u,true)];
   });
-  for(let i=0;i<6;i++) A.equal(new Set(paths.map(p=>p[i])).size,i<2?1:3,id+' #'+i);
+  // 줄 수는 갈래마다 같고, 다음 화의 글(도입이나 맺음)과 초소의 두 마디는 갈래마다 다르다
+  for(const i of [0,1]) A.equal(new Set(paths.map(p=>p[i])).size,1,id+' #'+i);
+  A.equal(new Set(paths.map(p=>p[2]+p[3])).size,3,id+' 글');
+  for(const i of [4,5]) A.equal(new Set(paths.map(p=>p[i])).size,3,id+' #'+i);
 }
 console.log('PASS',paths,'paths',near,'already in range, 9 interruptions, 3 choice pairs');
-for(const choice of ['a','b']){
-  const sv=D.newSave('해솔','arc'); D.chSet(sv,13,choice,D.scn(13));
-  for(const id of [15,16]){
-    const {sim,u}=start(sv,id),r=sim.lamps;
-    const line=D.lampSay(r,u,false)+' '+D.lampSay(r,u,true);
-    A.match(line,choice==='a'?(id===15?/봄이.*받침/:/토끼 귀.*봄이/):(id===15?/밥 먹으래.*대답/:/노래.*길게/));
-    r.gen=true;
-    A.doesNotMatch(D.lampSay(r,u,false)+D.lampSay(r,u,true),/봄이|토끼|밥 먹으래|노래/);
-  }
+for(const id of [1,2,3,4,14,15,16,25]){
+  const sv=D.newSave('해솔','arc'),{sim,u}=start(sv,id),r=sim.lamps,said=[D.lampSay(r,u,false),D.lampSay(r,u,true)];
+  said.forEach(t=>A.ok(t&&[...t].length<=16,id+' '+t));
+  r.gen=true;A.ok(!said.includes(D.lampSay(r,u,false))&&!said.includes(D.lampSay(r,u,true)),id+' 다음 세대');
 }
-console.log('PASS 15~16화의 첫 불과 대답, 다음 세대 분리');
+console.log('PASS 여덟 화의 첫 불과 대답, 다음 세대 분리');

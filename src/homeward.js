@@ -111,11 +111,4 @@ DS.homeHtml = function (s,p) {
     '<small>맹주의 빈칸만 착용</small></div><div class="hw-pair">'+cards+'</div>'+common+
     (line ? '<div class="hw-line"><b>'+esc(DS.heroCall(s))+'</b> '+line+'</div>' : '')+'</section>';
 };
-// 첫 승리 때 실제로 입은 것과 가방에 둔 것으로 갈린다. 다시 볼 때의 장비나 다음 맹주로 바뀌지 않는다.
-DS.homeWin = function (s,out) {
-  if (!out.eg || !out.eg.fresh || out.eg.n !== 1 || out.eg.g !== s.eg.gen) return;
-  var h = s.chars[s.hero], worn = own(s,h,h.w) || own(s,h,h.a);
-  var stored = Object.keys(s.gear).some(function (id) { return s.gear[id] > 0 && own(s,h,id); });
-  if (worn || stored) s.eg.table = worn ? 'knot' : 'bag';
-};
 })();

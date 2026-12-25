@@ -48,6 +48,7 @@ for(const then of routes) {
       const end=sc.intro.filter(l=>l.night);
       A.equal(end.length,3); A.equal(end[2].night.pick,now);
       A.equal(end[2].night.step,2);letters.add(end.map(l=>l.t).join('/'));
+      A.ok(end.every(l=>[...l.t].length<=60));
       A.equal(pick(s),now);
       if(now==='bba'){
         for(let j=1;j<=32;j++)s.eg.c[j]=1;
@@ -83,16 +84,3 @@ for(const bad of ['aab\n','junk','a','---',0,{},['aaa'],null]){
 g.runs={n:1};A.equal(old(g),'---');A.equal(pick(g),'---');
 g.eg.gen++;A.equal(old(g),'---');
 console.log('PASS 128 갈림 조합 · 12장면 · 8통 · 3대 · 마지막 선택 3곳 · 옛 저장과 대 끊김');
-const before=D.G;
-for(const k of ['a','b','']){
-  const s=copy(base);
-  if(k)D.chSet(s,13,k);
-  D.G={save:s};
-  const out=D.scn(14).outro.map(l=>l.t||l);
-  A.equal(out.length,15);
-  A.equal(out.some(t=>t.includes('깃대에 새긴 마루')),k==='a');
-  A.equal(out.some(t=>t.includes('마루 대신 윤슬')),k==='b');
-  A.equal(out.includes('해준이 누나에게 돌멩이를 줬다. 그 돌을 쥔 두 손을 다시 누나의 손으로 감쌌다.'),!k);
-}
-D.G=before;
-console.log('PASS 14화 돌멩이에 쓴 이름과 노래 세 가지');
