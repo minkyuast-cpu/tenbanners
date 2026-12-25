@@ -308,4 +308,6 @@ add('agwi','손목은 두고 가','ready','mark','snare');
 add('joker','뒷면의 웃음','swap','twin','adapt');
 add('snape','마지막 약병','aid','mark','venom');
 add('sauron','눈길 한 번','plant','far','hunt');
+// 새 위인 100명 (h1_data.js)
+Object.keys(DS.H1 || {}).forEach(function (id) { var x = DS.H1[id].second; add(id, x[0], x[1], x[2], x[3]); });
 })();
