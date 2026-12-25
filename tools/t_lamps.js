@@ -15,7 +15,7 @@ module.exports=async function(page,shot,L) {
     const box=await ev(()=>{
       const q=s=>document.querySelector(s), el=q('#lampGo'), b=el.getBoundingClientRect();
       const ok=[.1,.5,.9].every(x=>el.contains(document.elementFromPoint(b.left+x*b.width,b.top+b.height/2)));
-      // 5.64.0: 2단 고유기는 기술 줄의 한 칸이다 (따로 줄을 쓰지 않는다). 안내는 정보 줄에 있어 기술 칸과 겹치지 않는다
+      // 5.65.0: 2단 고유기는 기술 줄의 한 칸이다 (따로 줄을 쓰지 않는다). 안내는 정보 줄에 있어 기술 칸과 겹치지 않는다
       const parts=a=>[a];
       const clear=['#info .tick','#acts button','#info button:not(#lampGo)'].every(k=>Array.from(document.querySelectorAll(k)).every(a=>parts(a).every(e=>{
         const r=e.getBoundingClientRect();

@@ -1809,7 +1809,7 @@ function townRow() {
   return row;
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
-// 5.64.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
+// 5.65.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
 //   위의 작은 표 = 저절로 나간다는 「자동」 (1단이면 「2단부터」) · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
 var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
 function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
@@ -1843,6 +1843,17 @@ function secondTick(e, me) {
   e.b.classList.toggle('off', !learned);
   e.b.classList.toggle('cool', left > 0);
 }
+// 붉은 집게 창은 평타가 빨라지는 대신 기술을 못 쓴다. 기존 이동과 공격 명령을 덮기 전에 알린다.
+function gearSeal(u) { return !!(u && u.fx && u.fx.seal); }
+function explainSeal(b) {
+  deny(b); toast('붉은 집게 창을 들면 기술과 필살기를 쓸 수 없어요. 무기를 바꾸면 다시 쓸 수 있어요.',2600);
+}
+function stampSeal(b) {
+  b.classList.add('gear-sealed');
+  b.setAttribute('aria-disabled','true');
+  b.setAttribute('aria-label',b.getAttribute('aria-label')+', 붉은 집게 창으로 봉인');
+  b.appendChild(h('<i class="gear-stop" aria-hidden="true">봉인</i>'));
+}
 function renderActs() {
   var box = $('#acts'), me = G.sim && G.sim.byId[G.sel]; if (!box) return; box.innerHTML = ''; G.actEls = [];
   // r25 dock: 기술 줄은 늘 자리를 잡는다(기술이 없으면 「기술 없음」 빈 칸) — 마을·필드·싸움에서 아래 띠 높이가 같아 지도가 튀지 않는다
@@ -1865,10 +1876,12 @@ function renderActs() {
         '<i class="mpb">' + icon('drop', 9) + '<span class="m">' + DS.skMp(S) + '</span></i><i class="rsvb" aria-hidden="true">예약</i></button>');      // 3.2.0: 기술은 게이지를 쓰지 않는다. 값은 마나 하나, 재사용 중이면 그림 위에 남은 초
       var owner=S.asx && DS.thirdFriend(G.save,me,id);
       if (owner) { b.dataset.mentor=owner.name; b.setAttribute('aria-label',owner.name+' · '+b.getAttribute('aria-label')); }
-      if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
+      if (gearSeal(me)) stampSeal(b);
+      else if (fresh[id]) { b.classList.add('isnew'); if (performance.now() - fresh[id] < 3000) b.classList.add('newp'); b.appendChild(h('<i class="newb" aria-hidden="true">NEW</i>')); }      // 2.6: 갓 배운 기술 — 「NEW」 표와 3초 맥박 (누르면 걷힌다)
       b.addEventListener('click', function () {
         DS.Audio.unlock();
         var me2 = G.sim.byId[G.sel]; if (!me2) return;
+        if (gearSeal(me2)) { explainSeal(b); return; }
         if (fresh[id]) { delete fresh[id]; b.classList.remove('isnew', 'newp'); var nb0 = $('.newb', b); if (nb0) nb0.remove(); }
         if (me2.auto && rsvTap(me2, id, b)) return;      // 2.2.3: 자동 전투 중 지금 못 쓰는 기술은 예약 (다시 누르면 취소)
         if (me2.mp < DS.skMp(S)) { deny(b, '마나', '마나가 모자라다. ' + Math.floor(me2.mp) + ' / ' + DS.skMp(S)); return; }      // r26: 글 상자 대신 흔들림 + 꼬리표 (다시 누르면 글로)
@@ -1879,7 +1892,7 @@ function renderActs() {
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast((owner ? owner.name+' · ' : '') + S.name + ': ' + S.desc + (DS.triageSkill(G.sim,me,id) ? ' 적이나 빛나는 초상으로 끌어 놓으세요.' : DS.thirdDir(me,S) ? ' 끌어 보면 맞는 적이 보여요.' : DS.windSkill(me, S) ? ' 적까지 끌어 놓으면 바로 씁니다.' : ''), 3500); }, 480); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
-      bindWind(b, id, S, me, function () { clearTimeout(lp); });
+      if (!gearSeal(me)) bindWind(b, id, S, me, function () { clearTimeout(lp); });
       row.appendChild(b);
       G.actEls.push({ b: b, S: S, id: id, p: -1 });
     });
@@ -1944,7 +1957,7 @@ function ultInfo(u) {      // { id: 쓸 수 있는 필살기, born: 타고난 �
   if (u && u.ult && SK[u.ult]) return { id: u.ult, born: u.ult, lock: '' };
   return { id: null, born: born && SK[born] ? born : null, lock: !born ? '필살기가 없다' : !(DS.ultAwake && DS.ultAwake(who)) ? '5단에 깨어난다. 지금 ' + DS.tierOfL(DS.pL(who)) + '단' : '아직 깨어나지 않았다' };
 }
-function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u), me = G.sim.byId[G.sel]; return (me && me.wiSt || '') + ':' + u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
+function ultSig() { var u = ultU(); if (!u) return ''; var i = ultInfo(u), me = G.sim.byId[G.sel]; return (me && me.wiSt || '') + ':' + (me && me.skills || []).join(',') + ':' + gearSeal(me) + ':' + gearSeal(u) + ':' + u.id + ':' + (u.dead ? 'x' : (i.id || '') + '/' + (i.born || '') + (i.lock ? 'l' : '')); }
 function ultTarget(u, S) {      // 겨누지 않는다: 보스 → 가장 가까운 적 (치유·가호는 저 스스로나 가장 다친 가주)
   var foes = G.sim.units.filter(function (v) { return !v.dead && v.side !== u.side && v.side !== 'neutral'; }), d = function (v) { return DS.fpDist ? DS.fpDist(v, u) : Math.abs(v.x - u.x) + Math.abs(v.y - u.y); };      // 2.3.0: 큰 몸은 가장 가까운 칸까지
   if (S.tg === 'self' || S.tg === 'multi') return {};
@@ -1987,6 +2000,7 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
   var i = ultInfo(u), S = i.id && SK[i.id];
   if (!u || u.dead) { deny(b, '없음', '쓸 사람이 쓰러졌다'); return false; }
   if (!S) { deny(b, '5단부터', (i.born ? SK[i.born].name + ': ' : '') + i.lock); return false; }
+  if (gearSeal(u)) { explainSeal(b); return false; }
   if (u.auto && rsvTap(u, i.id, b)) return false;      // 2.2.3: 덜 찼거나 대상이 없으면 예약 (자동 전투 중)
   if (!((u.uc || 0) >= 100)) { deny(b, '충전 ' + Math.floor(u.uc || 0) + '%', S.name + ': 필살 게이지가 아직 덜 찼다. 싸우는 동안 찬다'); return false; }
   var bow = manualUlt(G.sim, u, S);
@@ -2010,11 +2024,12 @@ function ultBtn(row, u, me) {
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   var lp = null; b.addEventListener('pointerdown', function () { lp = setTimeout(function () { toast('필살기 ' + nm + ': ' + (S ? S.desc : '') + (lock ? ' (' + i.lock + ')' : ''), 3800); }, 480); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
+  if (!lock && gearSeal(u)) stampSeal(b);
   row.insertBefore(b, row.firstChild);      // 왼쪽 끝에 붙여 둔다 (기술이 넷을 넘어 줄을 밀어도 늘 보인다)
   G.actEls.push({ b: b, ult: id, hid: u.id, S: S, id: id, p: -1, pc: $('.upct', b), lock: lock });
 }
 // r36: 맹주의 필살기가 가득하면 맹주 초상 칩에 금빛 「필」. 싸움 밖에서도 찬 채로 기다린다
-function ultReady(sim, cu) { return !!(cu && !cu.dead && cu.ult && (cu.uc || 0) >= 100); }
+function ultReady(sim, cu) { return !!(cu && !cu.dead && !gearSeal(cu) && cu.ult && (cu.uc || 0) >= 100); }
 function heroU() { var sim = G.sim, sv = G.save; return sim && sv ? sim.byId['c' + sv.hero] : null; }
 function updateUlt(e, me) {
   var uc = Math.floor(me.uc || 0), full = uc >= 100;
@@ -2053,8 +2068,9 @@ function updateActs() {
     var e = els[i];
     if (e.second) { secondTick(e, me); continue; }
     if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 이름 부르기
-    if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
+    if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock && !gearSeal(hu)) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
     if (e.S) {
+      if (gearSeal(me)) continue;
       // 3.2.0: 기술은 게이지를 쓰지 않는다 — 단추는 마나와 재사용만 본다. 테두리(--p)는 재사용이 풀리는 만큼 차오르고, 그림 위에 남은 초가 뜬다
       var cdL = me.cd[e.id] > 0 ? me.cd[e.id] : 0, cdA = cdL > 0 ? Math.max(cdL, (me.cdT && me.cdT[e.id]) || G.sim.skCd(me, e.S) || cdL) : 0, need = G.sim.skCost(me, e.S), nomp = me.mp < DS.skMp(e.S);
       var p = cdL > 0 ? Math.round((1 - cdL / cdA) * 20) * 5 : need > 0 ? Math.round(Math.min(1, me.gauge / need) * 20) * 5 : 100;

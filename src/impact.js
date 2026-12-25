@@ -60,7 +60,51 @@ function add(view, p) {
   }
   list.push(p);
 }
+// 선장의 갈고리와 붉은 집게. 조작하는 사람이 실제 공격할 때만 그린다.
+// 줄은 작살 끝과 함께 돌아온다. 적을 끌어오는 효과는 없다.
+function spear(view,e,sim) {
+  if (!sim || !sim.duet || sim.mode!=='scn' || !active(view) || e.id!==DS.G.sel) return;
+  var hook=e.t==='skill' && e.sk==='harpoon', a=view.vu[e.id], u=a && a.u;
+  if (!u || u.role!=='cmd' || u.side!=='ally' || (!hook && !(u.fx && u.fx.seal))) return;
+  var ch=DS.G.save.chars[u.ch], g=ch && DS.gear(ch.w);
+  if (!g || g.core!==(hook?'lance.volko':'lance.claw')) return;
+  var tile=hook ? e.tiles && e.tiles[0] : [e.tx,e.ty];
+  if (!tile || !view.onScreen(tile[0],tile[1])) return;
+  view.spearTrace={id:e.id,hook:hook,x:tile[0]*16+8,y:tile[1]*16+6,at:view.time};
+}
+function spearDraw(view,g) {
+  var p=view.spearTrace;
+  if(!p)return;
+  var t=(view.time-p.at)/(p.hook ? .58 : .32), a=view.vu[p.id];
+  if (!a || a.u.dead || !active(view) || t<0 || t>=1) {view.spearTrace=null;return;}
+  var x=a.x*16+8,y=a.y*16+6,dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy);
+  if (len<3)return;
+  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));g.lineJoin=g.lineCap='round';
+  g.globalAlpha*=Math.min(1,(1-t)*5);
+  function stroke(col,w){
+    g.lineWidth=w+1.2;g.strokeStyle='#15111e';g.stroke();
+    g.lineWidth=w;g.strokeStyle=col;g.stroke();
+  }
+  if(p.hook){
+    var f=Math.min(1,t/.33,(1-t)/.43), tip=4+(len-4)*(1-(1-f)*(1-f));
+    g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(tip*.55,Math.sign(dx||1)*9*(1-f),tip,0);
+    stroke('#ffda84',1);
+    g.translate(tip,0);
+    g.beginPath();g.moveTo(-8,0);g.lineTo(2,0);g.lineTo(-3,-3.5);g.lineTo(-2,-1);
+    g.moveTo(2,0);g.lineTo(-3,3.5);g.lineTo(-2,1);stroke('#78fff4',1.6);
+  } else {
+    g.translate(len,0);
+    var gap=7*Math.pow(Math.max(0,1-t*2.6),2)+Math.max(0,t-.6)*6;
+    for (var k=-1;k<=1;k+=2) {
+      g.beginPath();g.moveTo(-11,k*2);g.quadraticCurveTo(0,k*(13+gap),6,k*gap);
+      g.lineTo(2,k*(3+gap));stroke('#ff7355',2.3);
+      g.beginPath();g.moveTo(-5,k*(5+gap*.5));g.lineTo(1,k*(4+gap*.8));g.lineTo(6,k*gap);stroke('#ffde95',.9);
+    }
+  }
+  g.restore();
+}
 V.handle1 = function (e, sim) {
+  if (e.t==='atk' || e.t==='skill' && e.sk==='harpoon') spear(this,e,sim);
   var before = e.t === 'atk' && this.projs.length, value = handle.apply(this,arguments);
   if (e.t === 'atk' || e.t === 'skill' || e.t === 'ctr') this.strokeContact = null;
   if ((e.t !== 'atk' && e.t !== 'shd' && e.t !== 'hit') || !active(this)) return value;
@@ -153,6 +197,8 @@ V.drawFx = function (g,dt) {
     if (!active(this)) list.length = 0;
     for (var i = list.length-1; i >= 0; i--) if (!paint(this,g,list[i],dt)) list.splice(i,1);
   }
-  return draw.apply(this,arguments);
+  var result=draw.apply(this,arguments);
+  spearDraw(this,g);
+  return result;
 };
 })();

@@ -212,7 +212,7 @@ module.exports = async (page, shot) => {
   await ev(() => { DS.G.save.founder = '찡규민'; });
   // 도움말: 굵은 이름과 그 뒤 조사가 다른 글 조각이다
   await ev(() => { DS.ui.closeAll(); DS.openMenu('help'); }); await sleep(600);
-  // 5.64.0: 본편의 [이름]은 서막처럼 금빛 굵은 글씨다. 글자는 그대로, 단추 안과 공지사항의 옛 기록은 감싸지 않는다
+  // 5.65.0: 본편의 [이름]은 서막처럼 금빛 굵은 글씨다. 글자는 그대로, 단추 안과 공지사항의 옛 기록은 감싸지 않는다
   c = await ev(() => { const e = [...document.querySelectorAll('#app .ov.menu .fd-nm')], g = e[0] && getComputedStyle(e[0]); return { n: e.length, t: e.every(x => x.textContent === '[찡규민]'), col: g && g.color, w: g && +g.fontWeight, btn: document.querySelectorAll('button .fd-nm').length, nest: document.querySelectorAll('.fd-nm .fd-nm').length }; });
   A(c.n >= 1 && c.t && c.col === 'rgb(255, 216, 74)' && c.w >= 700 && !c.btn && !c.nest, 'the name is gold and bold in the main game too (' + JSON.stringify(c) + ')');
   c = await ev((K) => { const o = document.querySelector('#app .ov.menu'), t = o.innerText, b = [].filter.call(o.querySelectorAll('b'), x => x.textContent === '[찡규민]')[0]; if (b) b.scrollIntoView({ block: 'center' }); return { has: t.indexOf(K) >= 0, line: (t.split('\n').filter(x => x.indexOf('최초의 용사') >= 0)[0] || ''), b: !!b, font: b ? getComputedStyle(b).fontFamily : '' }; }, K);

@@ -361,10 +361,15 @@ module.exports = async (page, shot) => {
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'peace' && f.card; }, null, 8000, 'peace');
   await sleep(1000);
   c = await ev(() => { const p = document.querySelector('.prol-pic'), s = p.querySelector('svg'); return { k: p.dataset.k, svg: !!s, text: s ? s.querySelectorAll('text').length : -1, card: DS.prologueInfo().card }; });
-  A(c.k === 'town' && c.svg && c.text === 0 && c.card === T.peace[0] && /^이천 년이 흘렀다/.test(c.card) && /한빛탑/.test(c.card), 'two thousand years on, the tower still stands by the town (no letters in the picture): 「' + c.card.replace(/\n/g, ' / ') + '」');
-  await shot('peace');
-  for (let i = 1; i < T.peace.length; i++) { await tapScreen(); await sleep(400); f = await info(); A(f.card === T.peace[i], '「' + f.card.replace(/\n/g, ' / ') + '」'); }
-  A(T.peace.length === 4 && /전투민족의 마을/.test(T.peace[1]) && /두 글자만 남았다\.\n전민\.$/.test(T.peace[2]) && /^대전 전민동\./.test(T.peace[3]) && /전투민족의 후손/.test(T.peace[3]) && /전투민족/.test(T.place), 'the name of the town: the village of the 전투민족, worn down to 전민 in two thousand years (and the ten houses are called that at the gate)');
+  A(c.k === 'town' && c.svg && c.text === 0 && c.card === T.peace[0] && /천막/.test(c.card) && /등잔/.test(c.card), '강가에서 시작하는 마을');
+  for (let i=0;i<T.peace.length;i++) {
+    if(i){await tapScreen();await sleep(400);}
+    f=await info();
+    const age=await ev(()=>document.querySelector('.prol-years').dataset.age);
+    A(f.card===T.peace[i] && +age===i,'풍경과 대사 '+age+' '+f.card.replace(/\n/g,' / '));
+    await sleep(1450);await shot('peace'+age);
+  }
+  A(T.peace.length===4 && /전투민족의 마을/.test(T.peace[1]) && /전민/.test(T.peace[1]) && /고리/.test(T.peace[2]) && /유리/.test(T.peace[2]) && /이천 년 뒤, 대전 전민동/.test(T.peace[3]) && /한빛탑/.test(T.peace[3]) && /전투민족/.test(T.place),'같은 고리가 남은 전민동');
   await tapScreen();
   await until(() => { const f = DS.prologueInfo(); return f && f.ph === 'last'; }, null, 8000, 'the hand-over card');
   await sleep(400); f = await info();

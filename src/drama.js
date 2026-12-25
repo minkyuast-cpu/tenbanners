@@ -272,6 +272,15 @@ function cuts(lines,id,after){
 }
 // 이름만으로는 누구의 목소리인지 구별하기 어려운 장면. 정체가 드러나기 전에는 관계를 밝히지 않는다.
 function role(w,id,after) {
+  if(w==='방앗간 주인')return '그록의 아내';
+  if(w==='화덕지기')return '성심당에서 온 사람';
+  if(w==='낯선 남자')return '북쪽 문 안에서 걸려 온 전화';
+  if(w===DS.BOSSES.grok.name)return '전민동 이웃';
+  if(w===DS.BOSSES.heron.name)return '큰물 때 배를 몬 사람';
+  if(w===DS.BOSSES.king.name)return '물밑 왕릉의 임금';
+  if(w===DS.BOSSES.basil.name)return '대전역 안내 방송';
+  if(w===DS.BOSSES.kardan.name)return '요람 옆에서 빵을 굽는 사람';
+  if(w===DS.BOSSES.chime.name)return '성심당이 탑으로 보낸 종';
   if(id===25 && w.indexOf('모르가')!==-1)return '장태산 병실의 의원';
   if(id===26 && w.indexOf('볼코')!==-1)return '대청호에서 만난 선장';
   if(id===27 && w==='잿불의 사도')return '성심당 화덕지기';
