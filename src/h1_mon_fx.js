@@ -41,6 +41,21 @@ var DIAMOND = ['...0...','..010..','.01410.','0114110','.01110.','..010..','...0
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var LEAF = ['..44','.444','444.','44..'];
 
+// 각성 끝동작. 정해 주지 않으면 공용 모양(반달과 번개)이 제 연출을 덮는다. h1_cav_fx.js 와 같은 길로
+//   cadence.js 의 표(D.awakeScore)에 아직 아무도 안 쓴 짝(움직임/소품)을 더한다. 연출의 마지막 모습과 이어지게 골랐다.
+//   cadence.js 는 이 파일보다 늦게 읽히므로 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
+var OWN_END = {
+  heiter: ['float', 'feather', '흰 깃털을 띄워 내려앉히기'], recoverygirl: ['visit', 'heart', '동료를 찾아가 볼에 쪽'],
+  shoko: ['pulse', 'ring', '손바닥 빛으로 맥을 다시 뛰게'], mantis: ['sky', 'moon', '잠의 달을 하늘에 띄우기'],
+  tamayo: ['sweep', 'flower', '꽃향기를 둘레로 쓸어 보내기'], seolhwa: ['toss', 'vial', '약병을 높이 던져 깨뜨리기'],
+  byunggu: ['beacon', 'sun', '흰 빛 기둥으로 공격대 비추기'], galadriel: ['sky', 'star', '별빛 병을 하늘로 들어 올리기'],
+  dende: ['visit', 'leaf', '동료를 찾아가 두 손 얹기'], josuke: ['return', 'fist', '부서진 조각을 주먹으로 되돌리기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 그리기. 신관은 모두 제자리에서 둘레로 퍼진다.
 function guest(id, cols, sound, pose, draw) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_mon_' + id;
@@ -68,7 +83,7 @@ function guest(id, cols, sound, pose, draw) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
