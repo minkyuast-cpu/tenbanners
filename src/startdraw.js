@@ -23,11 +23,14 @@ function reelOf(w, n) {
 // 넘김 사이의 시간: 처음에는 빠르게, 끝으로 갈수록 느리게 (세제곱으로 늦춘다)
 function gapOf(i, n) { var P = DS.START_DRAW, k = n > 1 ? i / (n - 1) : 1; return Math.round(P.first + (P.last - P.first) * k * k * k); }
 DS.startDrawGap = gapOf;
-DS.startDraw = function (s, id, cb) {
+DS.START_REDRAW = 10;      // 5.67.0 (주인 요청): 첫 영웅을 다시 뽑을 수 있는 횟수
+// opt: { left: 남은 다시 뽑기, redo: 다시 뽑는 일 (ui.js newForm), again: 다시 뽑은 장면인가 (넘김이 짧다) }
+DS.startDraw = function (s, id, cb, opt) {
+  opt = opt || {};
   var done = function () { if (cb) { var f = cb; cb = null; f(); } };
   var w = W[id]; if (!s || !w) return done();
   if (((G.quiet || DS.startDrawOff) && !DS.startDrawForce) || mode() === 'off') return done();      // startDrawOff: 예전 시험이 도입으로 바로 넘어가게 하는 손잡이
-  var cm = calm(), P = DS.START_DRAW, cls = DS.CLASSES[w.cls] || {}, reel = cm ? [w] : reelOf(w, mode() === 'short' ? 9 : P.cards), n = reel.length;
+  var cm = calm(), P = DS.START_DRAW, cls = DS.CLASSES[w.cls] || {}, reel = cm ? [w] : reelOf(w, mode() === 'short' || opt.again ? 9 : P.cards), n = reel.length;
   var pool = DS.wiStartPool ? DS.wiStartPool(w.cls).length : n, work = DS.wbWorkOf ? DS.wbWorkOf(w.id) : null;
   var from = work && work.work ? work.work : w.era ? w.era.rg + ' · ' + w.era.age : '';
   var ult = DS.SKILLS && DS.SKILLS['w_' + w.id] ? DS.SKILLS['w_' + w.id].name : '', trait = DS.wiTrait ? DS.wiTrait(w.id) : '';
@@ -51,7 +54,8 @@ DS.startDraw = function (s, id, cb) {
     (ult ? (DS.skillHall ? '<button type="button" class="sds sdu sdpeek" data-sdpeek><span>필살기 「' + esc(ult) + '」</span><b>미리 보기</b></button>' : '<p class="sds sdu">필살기 「' + esc(ult) + '」</p>') : '') +      // 5.47.0: 누르면 그 필살기를 바로 본다 (기술 구경 · skillhall.js)
     (DS.SECOND[w.id] ? '<p class="sds sdp">2단 고유기 · ' + esc(DS.SECOND[w.id].name) + '</p>' : '') +
     (trait ? '<p class="sds sdtr">특색 · ' + esc(trait) + '</p>' : '') + bond +
-    '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div>' +
+    '<div class="sdbtn">' + (opt.redo ? '<button type="button" class="btn sdre" data-sdre' + (opt.left > 0 ? '' : ' disabled') + '><b>다시 뽑기</b><small>' + (opt.left > 0 ? opt.left + '번 남음' : '다 썼다') + '</small></button>' : '') +
+    '<button type="button" class="btn gold wide sdgo" data-sdgo>함께 간다</button></div></div>' +
     '<small class="sdtap">누르면 바로 본다</small></div>';
   var o = U.overlay(html, 'modal sdrawov'), root = o.querySelector('.sdraw'), t0 = performance.now(), tm = 0, at = -1, shown = false, prev = '';
   U.hydrate(o);
@@ -83,16 +87,23 @@ DS.startDraw = function (s, id, cb) {
   o.onclose = function () { clearTimeout(tm); done(); };
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-sdgo]')) { A('ok'); end(); return; }
+    var re = e.target.closest('[data-sdre]');
+    if (re) {      // 이 장면을 닫고 (도입으로 넘기지 않고) 새로 뽑은 장면을 연다
+      if (re.disabled || !(opt.left > 0) || !cb) return;
+      A('flip'); var keep = cb; cb = null; re.disabled = true; end();
+      if (!opt.redo()) keep();
+      return;
+    }
     var pk = e.target.closest('[data-sdpeek]');
     if (pk) { A('tap'); pk.classList.add('seen'); try { o.sdPeek = DS.skillHall(w.id); } catch (x) { if (DS.DEBUG) throw x; } return; }      // 장면은 그대로 두고 그 위에 연다. 닫으면 이 장면으로 돌아온다
     if (!shown && (performance.now() - t0 >= P.guard || DS.startDrawForce)) reveal();
   });
   o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (!shown) { e.preventDefault(); reveal(); } } });
   o.sdReveal = reveal; o.sdEnd = end; o.sdId = w.id;
-  if (cm) reveal(); else tm = setTimeout(function () { step(0); }, 650);
+  if (cm) reveal(); else tm = setTimeout(function () { step(0); }, opt.again ? 260 : 650);
   return o;
 };
 // 시험과 이어 가기용: 떠 있는 장면을 바로 끝낸다 (뽑힌 사람은 이미 정해져 있다)
-DS.startDrawEnd = function () { var o = document.querySelector('.sdrawov'); if (o && o.sdEnd) { o.sdEnd(); return true; } return false; };
-DS.startDrawReveal = function () { var o = document.querySelector('.sdrawov'); if (o && o.sdReveal) o.sdReveal(); };
+DS.startDrawEnd = function () { var o = document.querySelector('.sdrawov:not(.ghost)'); if (o && o.sdEnd) { o.sdEnd(); return true; } return false; };
+DS.startDrawReveal = function () { var o = document.querySelector('.sdrawov:not(.ghost)'); if (o && o.sdReveal) o.sdReveal(); };
 })();

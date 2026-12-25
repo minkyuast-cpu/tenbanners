@@ -23,7 +23,7 @@ module.exports = async (page, shot) => {
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await sleep(300);
   await page.click('[data-c="cav"]'); await sleep(200);
   c = await ev(() => ({ name: !!document.querySelector('#cmdName'), t: document.querySelector('.ndlord').innerText, n: DS.wiStartPool('cav').length, all: document.querySelector('.ngov').innerText }));
-  A(!c.name && c.t === '기병의 위인 ' + c.n + '명 가운데 한 사람이 맹주가 돼요.' && !/맹주의 이름/.test(c.all), 'the form has no name field and says 「' + c.t + '」');
+  A(!c.name && c.t === '기병의 위인 ' + c.n + '명 가운데 한 사람이 맹주가 돼요. 마음에 안 들면 10번까지 다시 뽑을 수 있어요.' && !/맹주의 이름/.test(c.all), 'the form has no name field and says 「' + c.t + '」');
   await shot('start_form');
   // ③ 출발: 장면이 뜨고, 얼굴이 넘어가고, 곡이 바뀐다
   await ev(() => { DS.wiStartForce = 'lubu'; window.__seen = []; });
@@ -36,7 +36,7 @@ module.exports = async (page, shot) => {
   await page.waitForSelector('.sdraw.won', { timeout: 9000 }); await sleep(1300);
   c = await ev(() => { const o = document.querySelector('.sdraw'), w = o.querySelector('.sdwin'); return { t: w.innerText.replace(/\s+/g, ' '), ult: DS.SKILLS.w_lubu.name, reel: getComputedStyle(o.querySelector('.sdreel')).display, tap: o.querySelector('.sdtap').hidden,
     fit: Array.from(w.children).every(e => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5; }), btn: w.querySelector('[data-sdgo]').getBoundingClientRect().height }; });
-  A(/^맹주가 정해졌다 /.test(c.t) && / 여포 /.test(c.t) && c.t.indexOf('필살기 「' + c.ult + '」') > 0 && / 함께 간다$/.test(c.t) && c.reel === 'none' && c.tap && c.fit && c.btn >= 44, 'it stops on the drawn hero: 「' + c.t + '」');
+  A(/^맹주가 정해졌다 /.test(c.t) && / 여포 /.test(c.t) && c.t.indexOf('필살기 「' + c.ult + '」') > 0 && / 다시 뽑기 10번 남음 함께 간다$/.test(c.t) && c.reel === 'none' && c.tap && c.fit && c.btn >= 44, 'it stops on the drawn hero: 「' + c.t + '」');
   // 5.42.0: 같은 작품의 위인 수와 인연이 맺어지는 수를 한 줄로 (인연의 이름은 보이지 않는다)
   const bd = await ev(() => { const B = DS.wbWorkOf('lubu'), el = document.querySelector('.sdraw .sdbond'); return { work: B ? B.work : '', n: B ? B.ids.length : 0, need: B ? B.need : 0, name: B ? B.n : '', t: el ? el.innerText : '' }; });
   A(bd.work ? bd.t === bd.work + '의 위인 ' + bd.n + '명 · ' + bd.need + '명이 모이면 인연이 맺어진다' && bd.t.indexOf(bd.name) < 0 : bd.t === '', 'the result names the work and how many must gather: 「' + bd.t + '」');
@@ -79,6 +79,18 @@ module.exports = async (page, shot) => {
   A(c.n === c.name, 'a tap during the flipping shows the drawn hero at once (' + c.n + ')');
   const bw = await ev(() => { const B = DS.wbWorkOf('darthvader'), el = document.querySelector('.sdraw .sdbond'); return { want: B.work + '의 위인 ' + B.ids.length + '명 · ' + B.need + '명이 모이면 인연이 맺어진다', t: el ? el.innerText : '', name: B.n }; });
   A(bw.t === bw.want && bw.t.indexOf(bw.name) < 0, 'a hero from a known work gets the line: 「' + bw.t + '」');
+  // 5.67.0 (주인 요청): 첫 영웅은 열 번까지 다시 뽑는다. 같은 병과에서, 이미 만난 사람은 빼고. 앞사람의 흔적은 남지 않는다
+  await ev(() => { DS.G.save.founder = ''; });
+  const met = [await ev(() => DS.G.save.chars[DS.G.save.hero].ps.wi)];
+  for (let i = 9; i >= 0; i--) {
+    await page.click('.sdrawov:not(.ghost) [data-sdre]'); await page.waitForFunction(() => { const o = document.querySelectorAll('.sdrawov:not(.ghost)'); return o.length === 1 && !o[0].querySelector('.sdraw.won'); }, null, { timeout: 5000 });
+    if (i === 9) { await page.waitForSelector('.sdrawov:not(.ghost) .sdraw.won', { timeout: 9000 }); await sleep(1000); await shot('start_again'); }
+    else { await ev(() => DS.startDrawReveal()); await page.waitForSelector('.sdrawov:not(.ghost) .sdraw.won', { timeout: 9000 }); }
+    c = await ev(() => { const s = DS.G.save, h = s.chars[s.hero], o = document.querySelector('.sdrawov:not(.ghost)'), b = o.querySelector('[data-sdre]'), p = s.lin && s.lin.P && h.pid ? s.lin.P[h.pid] : null, u = DS.G.sim.byId[DS.G.sel];
+      return { id: h.ps.wi, cls: h.cls, name: s.name, shown: o.querySelector('.sdn').innerText, small: b.querySelector('small').innerText, off: b.disabled, dex: DS.wiDex(s).filter(r => r.st === 'live' || r.n > 0).map(r => r.id || r.w && r.w.id).join(), pn: p ? p.n : s.name, unit: u && u.name, story: !!document.querySelector('.ov.story'), saved: JSON.parse(JSON.stringify(DS.ui.load() || {})).name, bgm: DS.Audio.now() }; });
+    A(met.indexOf(c.id) < 0 && c.cls === 'sha' && c.shown === c.name && c.unit === c.name && c.pn === c.name && c.saved === c.name && !c.story && c.bgm === 'firstday' && c.small === (i ? i + '번 남음' : '다 썼다') && c.off === !i, 'redraw ' + (10 - i) + ': ' + c.name + ', 「' + c.small + '」 ' + JSON.stringify(c));
+    met.push(c.id);
+  }
   // ⑧ 좁은 화면 (320) 과 눕힌 화면 (844×390)
   for (const [w, h, tag] of [[320, 640, 'narrow'], [844, 390, 'wide']]) {
     await page.setViewportSize({ width: w, height: h }); await sleep(400);

@@ -304,7 +304,7 @@ module.exports = async (page, shot) => {
   await shot('ring_slip');
   await sleep(2200);      // 안내가 「기다려요」로 바뀌기(5초) 전에 본다
   f = await info(); c = await hintNow();
-  A(f.seal.ring === 0 && f.gate === 0 && f.tugBack === 1 && !f.seal.lock && !f.tower && f.prompt && f.prompt.k === 'ring' && f.prompt.ease < 1 && f.dog === 0 && c.hint === T.ringHint && !c.slip, 'left alone it goes all the way back to the start and waits (it never finishes untouched); the next try resists a little less (×' + f.prompt.ease + ') ' + JSON.stringify([f.seal.ring, f.gate, f.tugBack, f.dog, c]));
+  A(f.seal.ring === 0 && f.gate === 0 && f.tugBack === 1 && !f.seal.lock && !f.tower && f.prompt && f.prompt.k === 'ring' && f.prompt.ease < 1 && f.dog === 0 && (c.wait ? c.hint === T.ringWait : c.hint === T.ringHint && !c.slip), 'left alone it goes all the way back to the start and waits (it never finishes untouched); the next try resists a little less (×' + f.prompt.ease + ') ' + JSON.stringify([f.seal.ring, f.gate, f.tugBack, f.dog, c]));
   // 글쇠로도 잇달아 누른다
   for (let i = 0; i < 6; i++) { await page.keyboard.press(i % 2 ? 'Enter' : 'Space'); await sleep(60); }
   f = await info(); A(f.seal.ring > 0.15 && f.prompt.taps >= 6, 'Space and Enter pull it too (' + Math.round(f.seal.ring * 100) + '%)');

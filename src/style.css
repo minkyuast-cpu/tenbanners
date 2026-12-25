@@ -9997,7 +9997,11 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
 .sdraw.calm .sdpeek b { animation: none; }
 @keyframes sdPeek { 0%, 100% { transform: none; box-shadow: none; } 50% { transform: scale(1.08); box-shadow: 0 0 12px rgba(255, 217, 138, .8); } }
 .sdraw .sds.sdbond { color: #ffc4b4; animation-delay: .74s; }
-.sdraw .sdgo { margin-top: 12px; min-height: 48px; max-width: 320px; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdgo { min-height: 48px; flex: 1 1 0; min-width: 0; font-size: 16px; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdbtn { display: flex; gap: 8px; width: 100%; max-width: 340px; margin-top: 12px; }
+.sdraw .sdre { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 4px 16px; background: rgba(20, 12, 24, .72); border-color: rgba(255, 233, 190, .5); color: #fff3d8; animation: sdUp .45s ease-out .85s both; }
+.sdraw .sdre b { font: 700 15px/1.2 var(--f-ui); } .sdraw .sdre small { font: 500 11px/1.2 var(--f-ui); color: #ffd98a; }
+.sdraw .sdre:disabled { opacity: .5; }
 @keyframes sdDawn { from { filter: brightness(.35) saturate(.7); } to { filter: none; } }
 @keyframes sdSun { from { transform: translateY(30vmin); opacity: 0; } to { transform: none; opacity: .75; } }
 @keyframes sdSpin { to { transform: rotate(360deg); } }
@@ -10021,7 +10025,8 @@ html body #app#app .ov.sdrawov > .sheet { position: fixed; inset: 0; max-width: 
   .sdraw .sdbig .spr { transform: scale(.82); }
   .sdraw .sdn { font-size: 30px; }
   .sdraw .sdq { margin: 2px 0; }
-  .sdraw .sdgo { grid-column: 1 / -1; justify-self: center; margin-top: 8px; min-height: 44px; }
+  .sdraw .sdwin > .sdbtn { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
+  .sdraw .sdgo, .sdraw .sdre { min-height: 44px; }
   .sdraw .sdreel { width: 150px; height: 176px; margin-top: 0; }
   .sdraw .sdhd { top: max(6px, env(safe-area-inset-top, 0px)); }
 }

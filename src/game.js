@@ -2015,7 +2015,7 @@ function fireUlt(u, b) {      // 돌려주는 것: 명령을 냈는가
 DS.fireUlt = function () { var u = ultU(); return u ? fireUlt(u, $('#acts .act.ult')) : false; };
 function ultBtn(row, u, me) {
   var i = ultInfo(u), id = i.id || i.born, S = id && SK[id], mine = me === u || (me && me.owner === u.id), lock = !i.id; if (!S && !lock) return;
-  var ty = S ? skType(S) : 'attack', nm = S ? S.name : '필살기', who = DS.charName ? DS.charName(G.save.chars[u.ch]) : '';
+  var ty = S ? skType(S) : 'attack', nm = S ? S.name : '필살기', who = DS.charName && G.save.chars[u.ch] ? DS.charName(G.save.chars[u.ch]) : u.name || '';      // 판이 바뀌는 사이의 한 장면에는 그 사람의 줄이 없을 수 있다
   row.classList.add('hasult');
   var b = h('<button class="act ult' + (mine ? '' : ' lord') + (lock ? ' lockd' : '') + '" data-sk="' + esc(id || '') + '"' + (lock ? ' aria-disabled="true"' : '') + ' style="--k:var(--sk-' + ty + ')" aria-label="' + esc(who + '의 필살기 ' + nm + (lock ? '. ' + i.lock : S ? '. ' + S.desc : '')) + '"><span class="usock"><i class="uring"></i>' + icon(S ? skIcon(S, ty) : 'sk_' + ty, 22) + '</span><b>' + esc(nm) + '</b><i class="ulab">' + (lock ? '5단부터' : mine ? '✦ 필살' : '✦ ' + esc(String(who).slice(0, 4))) + '</i><i class="upct num"></i><i class="rsvb" aria-hidden="true">예약</i></button>');
   b.addEventListener('click', function () {

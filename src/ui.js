@@ -4771,7 +4771,7 @@ function startDetail(k) {
     '<small>“' + esc(FIRST_WORD[k]) + '”</small></span></div>' +
     '<p class="ndb">' + esc(String(c.blurb).replace(/\s*가장 마지막에 합류한다\.?/, '')) + '</p>' +
     '<p class="ndskill">' + (c.start || 1) + '단 ' + esc(c.tiers[0]) + (trait ? ' · 특성 ' + esc(trait) : '') + '</p>' +
-    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' : '') + '</p>' +      // 5.37.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
+    '<p class="ndj ndlord">' + (DS.wiStartPool ? '<b>' + esc(c.name) + '</b>의 위인 <b>' + DS.wiStartPool(k).length + '명</b> 가운데 한 사람이 맹주가 돼요.' + (DS.START_REDRAW ? ' 마음에 안 들면 ' + DS.START_REDRAW + '번까지 다시 뽑을 수 있어요.' : '') : '') + '</p>' +      // 5.37.0: 맹주의 이름은 쓰지 않는다 (뽑힌 위인이 맹주다)
     '<p class="ndj">2번 이야기를 깨면 모집권을 받아요. <b>영웅관</b>에서 동료를 불러 보세요.</p>';
 }
 DS.startDetail = startDetail;
@@ -4833,8 +4833,11 @@ function newForm(hasSave, r, founder, asked) {
       return;
     }
     A('ok'); o.close();
+    // 5.67.0 (주인 요청): 첫 영웅이 마음에 안 들면 열 번까지 다시 뽑는다. 다시 뽑을 때마다 새 판을 처음부터 다시 만든다 (앞사람의 흔적이 도감과 가계도에 남지 않는다)
+    var lordId = '', met = [], left = DS.START_REDRAW || 0;
+    var make = function (id) {
     G.save = DS.newSave('맹주', pick);
-    var lordId = DS.wiStart ? DS.wiStart(G.save, pick) : '';      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
+    lordId = DS.wiStart ? DS.wiStart(G.save, pick, null, id) : ''; met.push(lordId);      // 5.37.0 (주인 결정): 맹주의 이름을 쓰지 않는다. 고른 병과의 위인 가운데 한 사람이 맹주다
     if (founder) G.save.founder = founder;      // 서막에서 적은, 문을 닫은 맹주의 이름 (prologue.js · 이름 칸을 거친 판에만 있다 · 아직 읽는 곳은 없다)
     if (DS.allySet) { try { DS.allySet(G.save, gname); } catch (x) {} }      // 2.1.0: 이 이름은 연맹의 이름 (맹주의 집은 병과의 가문명) · 5.2.0: 직접 적는다. 전당에서는 「○○ 가문」
     if (G.save.opt) G.save.opt.ghAsked = 1;
@@ -4842,6 +4845,8 @@ function newForm(hasSave, r, founder, asked) {
     DS.Save.setMeta({ seenVer: DS.VERSION });
     U.persist();
     DS.startGame();
+    };
+    make('');
     // 도입: 시나리오팀의 글(LORE.prologue, 회귀자는 prologueR)이 있으면 그것으로 — 마지막 줄이 조작 안내다. 없으면 예전 문장
     var L0 = LORE(), lore = r && L0.prologueR && L0.prologueR.length ? L0.prologueR : L0.prologue;
     var pro = lore && lore.length ? lore : ['준비되면 마을 위쪽 출구로 나가세요. 왼쪽 아래를 누른 채 끌면 이동, 적을 누르면 공격.'];      // 글은 lore.js prologue
@@ -4852,7 +4857,12 @@ function newForm(hasSave, r, founder, asked) {
       if (DS.stagePrologue) DS.stagePrologue(pro, after2, '따끄쎄이버 열 가문의 시대');      // 2.6.0: 도입의 무대 (stage.js) — 검은 화면 · 밤 언덕의 열 깃발 · 단톡방 말풍선. 조작 안내(전장 메모)는 코치 표시로
       else story(pro, after2, '따끄쎄이버 열 가문의 시대');
     };
-    if (lordId && DS.startDraw) DS.startDraw(G.save, lordId, intro);      // 5.37.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
+    var redo = function () {      // 이미 만난 사람은 다시 나오지 않는다
+      var rest = DS.wiStartPool(pick).filter(function (w) { return met.indexOf(w.id) < 0; }); if (left < 1 || !rest.length) return false;
+      left--; make(rest[Math.floor(Math.random() * rest.length)].id); draw(); return true;
+    };
+    var draw = function () { DS.startDraw(G.save, lordId, intro, { left: left, redo: redo, again: met.length > 1 }); };
+    if (lordId && DS.startDraw) draw();      // 5.37.0: 맹주가 뽑히는 장면 (startdraw.js) → 도입
     else intro();
   });
 }
