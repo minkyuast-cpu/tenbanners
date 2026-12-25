@@ -357,13 +357,13 @@ document.addEventListener('click', function (e) {
   if (k === 'sw') {
     if (!s || !s.opt) return; if (DS.watchAllow(s)) { s.opt.wt = false; castOff(1); } else { delete s.opt.wt; if (DS.liveListen) DS.liveListen(); }
     A('tap'); U.persist(); if (DS.Online && DS.Online.redraw) DS.Online.redraw();
-  } else if (k === 'see') { if (b.getAttribute('aria-disabled') === 'true') { A('deny'); U.toast(T.offWhy); return; } DS.watchStart(b.dataset.id, b.dataset.nm); }
+  } else if (k === 'see') { if (b.getAttribute('aria-disabled') === 'true') { A('deny'); U.toast(T.offWhy); return; } DS.peekStart(b.dataset.id, b.dataset.nm); }
   else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
 });
 
 // ───────── 보는 쪽 ─────────
 var SEE = null;
-DS.watchStart = function (id, name) {
+DS.peekStart = function (id, name) {
   id = okId(id); if (SEE || !id || !G.save) return null;
   var n = N(), why = !DS.liveNet || !DS.liveNet.kind() || !n ? T.need : DENIED ? T.denied : DS.liveNet.busy() ? T.inDuel : id === DS.liveNet.me() ? T.denied : ''; if (why) { A('deny'); U.toast(why); return null; }
   if (C.on) castOff(3);      // 나를 보던 사람들에게 알리고 접는다

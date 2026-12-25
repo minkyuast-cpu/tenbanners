@@ -65,7 +65,7 @@ module.exports = async function (page, shot, L) {
   // ② 구경 시작: 마을
   await L.sleep(1800);
   A(sent.uPlayB0002.length === 0, 'nobody watches: the player sends nothing');
-  const s0 = await ev(0, () => { DS.G.save.opt.pubNote = 1; DS.watchStart('uPlayB0002', '이두울'); return window.__snap(); });
+  const s0 = await ev(0, () => { DS.G.save.opt.pubNote = 1; DS.peekStart('uPlayB0002', '이두울'); return window.__snap(); });
   A(await until(0, () => { const S = DS.watchState(); return S && S.live && S.view; }, 8000), 'watching starts');
   await ev(1, () => { const g = DS.G, me = g.sim.cmds()[0]; let n = 0; window.__walk = setInterval(() => { n++; if (!DS.G.scn && DS.G.zone.town) g.sim.cmd ? g.sim.cmd(me.id, 9, n % 2 ? 11 : 6) : me.order = { t: 'move', x: 9, y: n % 2 ? 11 : 6 }; }, 2600); });
   c = await watchNear(9000);
@@ -108,21 +108,21 @@ module.exports = async function (page, shot, L) {
   await ev(1, () => { DS.G.save.opt.wt = false; });
   c = await ev(1, () => ({ x: DS.onlineXP.map(f => f(DS.G.save)).some(p => p && p.nw === 1), fix: (() => { const s = JSON.parse(JSON.stringify(DS.G.save)); s.opt.wt = 'x'; return DS.fixSave(s).opt.wt === undefined; })(), keep: DS.fixSave(JSON.parse(JSON.stringify(DS.G.save))).opt.wt === false }));
   A(c.x && c.fix && c.keep, 'the setting is one field in the save, odd values are dropped, and the public record carries it');
-  await ev(0, () => DS.watchStart('uPlayB0002', '이두울')); A(await noOv(0) && await toastIs(0, /구경을 꺼 둔/), 'a person who turned it off is not shown: ' + await toast(0));
+  await ev(0, () => DS.peekStart('uPlayB0002', '이두울')); A(await noOv(0) && await toastIs(0, /구경을 꺼 둔/), 'a person who turned it off is not shown: ' + await toast(0));
   await ev(0, () => DS.watchReset()); await ev(1, () => { delete DS.G.save.opt.wt; });
-  await L.sleep(4200); await ev(0, () => { DS.WATCH.lost.room = 3500; DS.WATCH.wait = 3500; DS.watchStart('uPlayB0002', '이두울'); });
+  await L.sleep(4200); await ev(0, () => { DS.WATCH.lost.room = 3500; DS.WATCH.wait = 3500; DS.peekStart('uPlayB0002', '이두울'); });
   A(await until(0, () => { const S = DS.watchState(); return S && S.live; }, 8000), 'watching again');
   cut = true; A(await until(0, () => !DS.watchState(), 9000) && await toastIs(0, /끊겼/), 'the line is cut: told and sent back (' + await toast(0) + ')');
-  await ev(0, () => DS.watchStart('uPlayB0002', '이두울')); A(await until(0, () => !DS.watchState(), 9000) && await toastIs(0, /대답이 없/), 'nobody answers: told and sent back'); cut = false;
+  await ev(0, () => DS.peekStart('uPlayB0002', '이두울')); A(await until(0, () => !DS.watchState(), 9000) && await toastIs(0, /대답이 없/), 'nobody answers: told and sent back'); cut = false;
   await ev(1, () => DS.watchReset()); await ev(0, () => { DS.WATCH.lost.room = 16000; DS.WATCH.wait = 15000; });
   // 10분: 계속 볼지 묻는다
-  await ev(0, () => { DS.WATCH.ask = 1500; DS.WATCH.askWait = 5000; DS.watchStart('uPlayB0002', '이두울'); });
+  await ev(0, () => { DS.WATCH.ask = 1500; DS.WATCH.askWait = 5000; DS.peekStart('uPlayB0002', '이두울'); });
   A(await until(0, () => { const b = document.querySelector('.wtov [data-wv="stay"]'); return b && b.getBoundingClientRect().height >= 44; }, 6000), 'after the time is up it asks'); await L.sleep(500); await shot('ask');
   await ev(0, () => { DS.WATCH.ask = 5000; document.querySelector('.wtov [data-wv="stay"]').click(); });
   A(await until(0, () => { const S = DS.watchState(); return S && S.live && !S.note; }, 4000), 'staying goes on');
   A(await until(0, () => !DS.watchState(), 15000), 'no answer: it closes by itself'); await ev(0, () => { DS.WATCH.ask = 600000; DS.WATCH.askWait = 30000; });
   // 구경 가운데 결투 청이 와도 통로가 섞이지 않는다
-  await ev(0, () => { DS.hallInduct(DS.G.save, 'h'); DS.watchStart('uPlayB0002', '이두울'); }); await ev(1, () => DS.hallInduct(DS.G.save, 'h'));
+  await ev(0, () => { DS.hallInduct(DS.G.save, 'h'); DS.peekStart('uPlayB0002', '이두울'); }); await ev(1, () => DS.hallInduct(DS.G.save, 'h'));
   A(await until(0, () => { const S = DS.watchState(); return S && S.live; }, 8000), 'watching once more');
   await ev(1, () => { DS.ui.closeAll(); DS.G.save.opt.hunt = false; return DS.liveAsk('uSeeA00001'); });
   A(await until(0, () => !!document.querySelector('.ov.lvov [data-lv="yes"]'), 6000), 'the watched person asks for a duel: the watcher gets the question');
@@ -138,7 +138,7 @@ module.exports = async function (page, shot, L) {
   // 그 장면을 실제로 그려 본다
   const last = wv[wv.length - 1].w;
   await ev(1, () => DS.arenaClose()); await L.sleep(2500); await ev(0, () => DS.arenaClose()); await L.sleep(1500); for (const i of [0, 1]) await ev(i, () => { DS.ui.closeAll(); DS.liveReset(); DS.watchReset(); });
-  await ev(0, (w) => { DS.watchStart('uDuel00005', '최다섯'); const f = JSON.parse(w); let n = 0; window.__du = setInterval(() => { if (!DS.watchState()) return clearInterval(window.__du); const a = JSON.parse(w); a[3].forEach(x => { x[0] += ++n * 1000; x[3][1] = 4 + n % 3; }); DS.liveIn('uDuel00005', JSON.stringify({ st: 'run', to: 'uOther', k: 'qqqqqqqq', n: n, h: 5, w: JSON.stringify(a) })); }, 1000); }, last);
+  await ev(0, (w) => { DS.peekStart('uDuel00005', '최다섯'); const f = JSON.parse(w); let n = 0; window.__du = setInterval(() => { if (!DS.watchState()) return clearInterval(window.__du); const a = JSON.parse(w); a[3].forEach(x => { x[0] += ++n * 1000; x[3][1] = 4 + n % 3; }); DS.liveIn('uDuel00005', JSON.stringify({ st: 'run', to: 'uOther', k: 'qqqqqqqq', n: n, h: 5, w: JSON.stringify(a) })); }, 1000); }, last);
   A(await until(0, () => { const S = DS.watchState(); return S && S.live && S.sim && Object.keys(S.us).length === 2 && S.place === '결투'; }, 6000), 'the duel is drawn from those messages'); await L.sleep(2500); await shot('duel'); await ev(0, () => { clearInterval(window.__du); DS.watchReset(); });
 
   // ⑦ 엉터리 값
@@ -156,7 +156,7 @@ module.exports = async function (page, shot, L) {
     return out;
   }, sent.uPlayB0002.find(j => /"f":"\[1,\{"m":"t"/.test(j.replace(/\\"/g, '"'))) || sent.uPlayB0002.find(j => /"f"/.test(j)));
   A(Object.values(c).every(Boolean), 'odd values are dropped or held in range ' + JSON.stringify(c));
-  await ev(0, () => DS.watchStart('uPlayB0002', '이두울')); await until(0, () => { const S = DS.watchState(); return S && S.live; }, 8000);
+  await ev(0, () => DS.peekStart('uPlayB0002', '이두울')); await until(0, () => { const S = DS.watchState(); return S && S.live; }, 8000);
   c = await ev(0, () => { const at = Date.now(); for (const x of [{ st: 'show', f: 'zz' }, { st: 'show', f: { a: 1 } }, { st: 'show', f: '[1,{"m":"f","z":"x"},[],[]]' }, { st: 'show', no: 'x' }, { st: 'watch' }, [], 'x', 7]) { try { if (x && typeof x === 'object') { x.n = 1e6; x.at = at - (x.st === 'watch' ? 1e9 : 0); } DS.liveIn('uPlayB0002', JSON.stringify(x)); } catch (e) { return 'threw ' + e; } } return !!DS.watchState() || 'closed'; });
   A(c === true || c === 'closed', 'junk from the line does not break the screen (' + c + ')');
   await ev(0, () => DS.liveIn('uPlayB0002', JSON.stringify({ st: 'watch', to: 'uSeeA00001', k: 'abcdefgh', nm: '<img src=x>대통령', n: 5e6, at: Date.now() })));
@@ -184,7 +184,7 @@ module.exports = async function (page, shot, L) {
     }, x.me);
   }
   await ev(1, () => { DS.G.save.opt.hunt = true; DS.ui.closeAll(); DS.startScenario(DS.scn(4)); DS.G.sim.hunt = true; });
-  await ev(0, () => DS.watchStart('uPlayB0002', '이두울'));
+  await ev(0, () => DS.peekStart('uPlayB0002', '이두울'));
   A(await until(0, () => { const S = DS.watchState(); return S && S.live && S.view && S.sim.mode === 'scn'; }, 12000), 'web line: a person without a hall document can watch one without a hall document');
   await ev(1, () => DS.liveIn('uThird0003', JSON.stringify({ st: 'watch', to: 'uPlayB0002', k: 'zzzzzzzz', nm: '박셋', n: 1, at: Date.now() })));
   c = await ev(1, () => ({ who: DS.watchCast().who.length, t: document.querySelector('#wtSeen').textContent })); A(c.who === 2 && /외 1명이 구경 중/.test(c.t), 'two people watch: ' + c.t);
@@ -204,7 +204,7 @@ module.exports = async function (page, shot, L) {
   A(await ev(0, () => !DS.G.save.hall && !('wt' in DS.G.save.opt)), 'nothing new in my save');
   // 저장소가 막으면: 구경만 쉰다
   await ev(1, () => { const O = DS.Online, d0 = O.db.doc; O.db.doc = p => { const x = d0(p), u = x.update; x.update = o => o.lv && o.lv.st === 'show' ? Promise.reject({ code: 'permission-denied' }) : u(o); return x; }; });
-  await ev(0, () => { DS.WATCH.wait = 4000; DS.watchStart('uPlayB0002', '이두울'); }); A(await until(0, () => !DS.watchState(), 9000), 'the store refuses: the watcher is sent back');
+  await ev(0, () => { DS.WATCH.wait = 4000; DS.peekStart('uPlayB0002', '이두울'); }); A(await until(0, () => !DS.watchState(), 9000), 'the store refuses: the watcher is sent back');
   A(await ev(1, () => !DS.watchOK() && !DS.watchCast().on && DS.liveNet.now().err !== 'denied'), 'only watching rests, live duels are left alone');
 
   // ⑨ 마을의 「접속 n명」 칩
