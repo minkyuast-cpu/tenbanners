@@ -11472,6 +11472,8 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .dr-soul.cast { filter: drop-shadow(0 6px 10px #05081acc); z-index: 1; bottom: 30%; }
 .dr-soul.cast.on { opacity: 1; }
 .dr-soul.cast canvas { height: 84%; -webkit-mask-image: none; mask-image: none; }
+/* 일곱 글자(tap7)를 외치는 동안에는 글자와 단추만 남긴다 */
+html body #app .ov.story.sevening :is(.story-box, .skip, .dr-caption, .dr-meter, .dr-read, .back, .next) { visibility: hidden; }
 .stgkeep .dr-soul { bottom: 13%; height: min(40vw, 190px); z-index: 1; }
 @media (orientation: landscape) { .stgkeep .dr-soul { right: 50%; bottom: 3%; height: min(40vh, 190px); } }
 .dr-soul.many { height: auto; bottom: 36%; flex-wrap: wrap; left: 4%; right: 4%; }

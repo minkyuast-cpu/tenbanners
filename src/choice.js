@@ -129,7 +129,8 @@ DS.chOpen = function (n, sc, cb) {
     if (G.quiet && !DS.chUi) { U.toast(String(DS.CHOICE_TXT.got).replace('{r}', got.txt), 2400); if (cb) cb(); return; }
     // 본편에서 줄마다 다른 소품을 준비한 경우에는 다시 보기와 같은 그림을 쓴다.
     var ownArt = !egc && l.some(function(line){return line && line.pic;});
-    U.story(l, cb, T.who, ownArt ? {} : { night:DS.nightShot(sv, n, k) });
+    var night = !ownArt && DS.nightShot(sv, n, k);
+    U.story(l, cb, T.who, { night: night || null, shot: { id: n, after: true } });      // 답은 그 화의 무대에서 잇는다 (창의 이름이 화의 이름과 달라도)
   }
   if (G.quiet && !DS.chUi) { after('a'); return null; }
   var old = egc ? DS.chOld(sv, n) : '', night = DS.nightAsk(n,old);

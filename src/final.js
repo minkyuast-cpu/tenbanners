@@ -441,7 +441,7 @@ function phase(n, focus) {
   if (bu && DS.showBoss && !bu.dead && bu.side === 'enemy') { DS.showBoss(bu); }
   pips(n);
   if (n === 4) { try { DS.Audio.bgm('night'); } catch (x) {} } else if (n >= 3) { try { DS.Audio.bgm('boss'); } catch (x) {} }
-  if (V) { if (!cm) { V.shake = Math.max(V.shake || 0, n >= 3 ? 0.5 : 0.35); if (V.hitStop) V.hitStop(0.1); } V.flashA = Math.max(V.flashA || 0, cm ? 0.04 : 0.09); V.flashC = n === 5 ? '#fff0c0' : '#2a1040'; }
+  if (V) { if (!cm) { V.shake = Math.max(V.shake || 0, n >= 3 ? 0.5 : 0.35); if (V.hitStop) V.hitStop(0.1); } V.flashA = Math.max(V.flashA || 0, cm ? 0.04 : 0.09); V.flashC = '#2a1040'; }
   A(n === 5 ? 'swell' : 'phase'); setTimeout(function () { A(n >= 3 ? 'bossIn' : 'dark'); }, 160);
   if (n === 2 || n === 5) chainBreak(sim);
   if (n > 1 && V && V.float) sim.units.forEach(function (u) { if (!u.dead && u.side === 'ally' && (u.role === 'cmd' || u.role === 'merc') && V.onScreen(u.x, u.y)) V.float(u.x, u.y, T.rest || '', '#9fe8a8', { dy: -14, life: 1.1 }); });

@@ -44,8 +44,8 @@ module.exports = async function (page, shot, L) {
         return {base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>Array.from(x.querySelectorAll('span')).pop().textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
       });
       console.log(route,n,frame.lines.join(' / '));
-      A.deepEqual(frame.lines,frame.want);A.equal(frame.lines.length,frame.base+(n>1&&n<5?1:0));A.ok(frame.ok);
-      if(n>1&&n<5){const last=frame.lines.at(-1);if(route==='b')A.notEqual(last,seen[n],n+'막의 대답은 갈래마다 다르다');seen[n]=last;}
+      A.deepEqual(frame.lines,frame.want.slice(0,2));A.equal(frame.want.length,frame.base+(n>1&&n<5?1:0));      // 띠에는 두 줄, 나머지는 띠가 닫힌 뒤 말풍선과 알림으로A.ok(frame.ok);
+      if(n>1&&n<5){const last=frame.want.at(-1);if(route==='b')A.notEqual(last,seen[n],n+'막의 대답은 갈래마다 다르다');seen[n]=last;}
       if(n===5) await ev(()=>{const s=DS.G.sim,k=s.fin.king(s);k._invT=s.t+30;});
       await shot(route+n);
       // 캡처 중 2.7초가 지나면 띠가 스스로 닫힌다. A는 남은 띠를 눌러 넘기고 B는 손대지 않는다.

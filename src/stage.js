@@ -139,6 +139,13 @@ function oneOf(l, text) {
   var m = /^([\s\S]*?)\s*「([^「」]*)」\s*$/.exec(text); if (!m || !m[2] || /^1$/.test(m[2])) return tag ? { nar: '', re: text } : null;
   return { nar: m[1], re: m[2], cut: m[1].length };
 }
+// 엔딩의 i 번째 줄 뒤에 걸 것: 그 줄의 그림 · 장면을 끊은 어둠(fx dark 부터 다음 그림까지) · 마지막 줄은 바로 앞의 그림을 그대로 · 없으면 null (엔딩의 풍경)
+function backdrop(ls, i) {
+  var l = ls[i], j; if (l && l.pic) return l;
+  if (i && i === ls.length - 1 && ls[i - 1] && ls[i - 1].pic) return ls[i - 1];
+  for (j = i; j >= 0; j--) { if (ls[j] && ls[j].pic) return null; if (ls[j] && ls[j].fx === 'dark') return DS.landPic(33) ? {} : null; }
+  return null;
+}
 DS.stageEnding = function (lines, cb) {
   var ls = [].concat(lines || []), sv = G.save, dead = [];
   try { dead = (DS.storyDead(sv) || []).slice(0, 5).map(function (d) { return d.n; }); } catch (x) { dead = []; }
@@ -147,9 +154,9 @@ DS.stageEnding = function (lines, cb) {
   var keep = keepEl('end', '<canvas class="px stg-cv" width="120" height="76" aria-hidden="true"></canvas>'), art = null, soul = null;
   var go = function () {
     if (keep) { keep.classList.add('lit'); art = endingArt($('.stg-cv', keep), 8000); }
-    var n = 0, ST = {
+    var n = 0, all = [], ST = {
       cls: 'stg-end',
-      init: function (l2) { n = l2.length; },
+      init: function (l2) { n = l2.length; all = l2; },
       kind: function (l) { var k = kindOf(l), t = DS.storyText(l); return k === 'nar' && t && oneOf(l, t.t) ? 'one' : k; },
       fade: function (i, l, k) { return k === 'nar' || k === 'one' ? 700 : 450; },
       hold: function (i) { return i === n - 1 ? 2000 : 0; },      // 마지막 줄은 잠깐 머문다
@@ -163,7 +170,7 @@ DS.stageEnding = function (lines, cb) {
         if (keep) {      // 첫 승리와 다시 보기가 같은 그림을 쓴다. 그림이 없는 줄에는 엔딩의 풍경(land_last)을, 그것도 없으면 해돋이를 둔다
           if (!soul) { soul = el('<div class="dr-soul"></div>'); keep.appendChild(soul); }
           DS.soulPut(soul, l, re, quick(), true, true);
-          var closeup = $('.stg-laces', keep), own = l && l.pic && DS.storyPic(l.pic, l.layer), prop = own ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : DS.landPic(33) ? 'land' : '';
+          var closeup = $('.stg-laces', keep), at = backdrop(all, i), pl = at && at.pic ? at : null, own = pl && DS.storyPic(pl.pic, pl.layer), prop = own ? 'pic/' + pl.pic + JSON.stringify(pl.layer || '') : at ? 'dark' : DS.landPic(33) ? 'land' : '';
           o.classList.toggle('has-supper', !!prop);
           if (prop) {
             if (!closeup) {
@@ -172,7 +179,7 @@ DS.stageEnding = function (lines, cb) {
             }
             if (closeup.dataset.prop !== prop) {
               closeup.dataset.prop = prop;
-              closeup.innerHTML = own || DS.landPic(33);
+              closeup.innerHTML = own || (prop === 'dark' ? '' : DS.landPic(33));
             }
             closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();

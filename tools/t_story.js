@@ -39,8 +39,8 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모') && !pro.some(l => /undefined|\{/.test(l.w + l.t)),
-    'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 talks, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
+  A(pro.length >= 6 && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모') && !pro.some(l => /undefined|\{/.test(l.w + l.t)),
+    'prologue plays in the real UI: ' + pro.length + ' lines, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);
 

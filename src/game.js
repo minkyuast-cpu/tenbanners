@@ -434,7 +434,7 @@ function story(lines, cb, who, opt) {
       t = setTimeout(step, ROLL_MS);
     })();
   }
-  // 32화 맺음 「다. 음. 은. 내. 가. 선. 다.」: 한 글자마다 다른 사람이 외친다. 다 누르면 다음 줄로 간다
+  // 32화 도입 「다. 음. 은. 내. 가. 선. 다.」: 한 글자마다 다른 사람이 외친다. 다 누르면 다음 줄로 간다
   function sevenLine(text) {
     var me = {}, sv = null; o.classList.add('sevening'); box.classList.add('typing');
     me.stop = function () { if (sv && sv.close) sv.close(); sv = null; o.classList.remove('sevening'); };
