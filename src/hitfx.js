@@ -329,7 +329,7 @@ function piece(x, who, P0, S0, mark) {
   if (b.n > LIM.n) { bad(who, n + ' n ' + b.n + ' > ' + LIM.n); b.n = LIM.n; }
   var dur = +b.dur || d.dur, dl = +b.d || 0, s = (+b.s || 1) * S0;
   if (dur > LIM.dur + 1e-6 || dl > LIM.d + 1e-6 || s > LIM.s + 1e-6) bad(who, n + ' 너무 길거나 크다 (dur ' + dur + ' d ' + dl + ' s ' + s.toFixed(2) + ')');
-  if (mark && b.n > 3) { few = {}; for (k in b) few[k] = b[k]; few.n = Math.ceil(b.n * 0.55); }      // 붐빌 때의 수
+  if (mark && b.n > 3) { few = {}; for (k in b) few[k] = b[k]; few.n = Math.ceil(b.n * 0.45); }      // 붐빌 때의 수
   return { K: d, k: n, o: b, few: few, mark: !!mark, dur: cl(dur, 0.06, LIM.dur), d: cl(dl, 0, LIM.d), s: cl(s, 0.4, LIM.s), c: pal(o.c || q.c) || (mark && d.c) || P0, x: +b.x || 0, y: +b.y || 0, flip: b.flip ? -1 : 1 };
 }
 function build(D, aw, who) {
@@ -521,14 +521,14 @@ function push(view, r, A, d0, few) {
 // 평타 한 번 (view.js case 'atk'). ec = 강화 빛. true 를 돌려주면 옛 화살 · 빛알 · 베기를 그리지 않는다
 V.hfAtk = function (e, v, u, ec, ux, uy) {
   if (!on()) return false; if (!this.hfx) { this.hfx = []; this.hfFree = []; }
-  var t = this.time, D, S, A, i, r, n = 0, L = this.hfx, m = this.strikeMix, me = e.id === this.sel, lite = this.lite, busy = L.length > LIM.busy && !me, x0, y0, x1, y1, dx, dy;
+  var t = this.time, D, S, A, i, r, n = 0, L = this.hfx, m = this.strikeMix, me = e.id === this.sel, lite = this.lite, busy = L.length > LIM.busy && !me, crowd = L.length > LIM.few && !me, nm = 0, x0, y0, x1, y1, dx, dy;
   if (!v.hfD || t - v.hfT > 1) { v.hfD = HF.of(u); v.hfT = t; } D = v.hfD; if (!D) return false;
   v.hfN = v.hfL && t - v.hfL < 3 ? (v.hfN + 1) % D.steps.length : 0; v.hfL = t; S = D.steps[v.hfN];
   x0 = ux * 16 + 8; y0 = uy * 16 + 6; x1 = e.tx * 16 + 8; y1 = e.ty * 16 + 6; dx = x1 - x0; dy = y1 - y0; if (!dx && !dy) dx = u.face < 0 ? -16 : 16;
   A = { x0: x0, y0: y0, x1: x1, y1: y1, a: Math.atan2(dy, dx), L: Math.max(8, Math.sqrt(dx * dx + dy * dy)), sx: dx || (u.face < 0 ? -1 : 1), la: Math.atan2(dy, Math.abs(dx)), e: u.enh > 0 && ec !== '#ffffff' ? ec : null, big: u.big ? 1.2 : 1, id: e.id, tid: e.tid, t: t, at: S.at, D: D };
   if (L.length < LIM.all) for (i = 0; i < S.p.length; i++) { r = S.p[i];
-    if (n && (busy || (lite && (r.mark ? r.k === 'crack' : n > 1)))) continue;
-    push(this, r, A, r.mark ? S.at : 0, r.mark && !me && L.length > LIM.few); n++; }
+    if (n && (busy || (lite && (r.mark ? r.k === 'crack' : n > 1)) || (crowd && r.mark && nm))) continue;
+    push(this, r, A, r.mark ? S.at : 0, r.mark && crowd); n++; if (r.mark) nm++; }
   this.hfA = A; v.lunge.body = S.body;
   if (S.fly) this.projs.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: Math.max(0.05, S.at) * (this.spdV || 1) / pace(this), hf: 1 });      // 보이지 않는 짐: impact.js 의 방패가 닿는 때를 읽는다
   if (m) { m.hf = S.snd ? 'hf_' + S.snd : null; if (S.strike) m.kind = S.strike; } else this.sfx(S.snd && HF.SND[S.snd] ? 'hf_' + S.snd : e.kind === 'arrow' ? 'arrow' : e.kind === 'bolt' ? 'magic' : e.kind === 'thrust' ? 'slash' : 'punch');
@@ -539,7 +539,7 @@ V.hfHit = function (e, v) {
   var A = this.hfA, L = this.hfx, i, C; if (!A || A.tid !== e.id || (e.by && A.id !== e.by) || A.t !== this.time) return;
   v.cutAt = this.time; if (!e.crit || A.crit) return; A.crit = true;
   for (i = 0; i < L.length; i++) if (L[i].A === A) L[i].s *= 1.2;
-  if (this.lite || L.length > LIM.busy) return; C = A.D.crit; for (i = 0; i < C.length; i++) push(this, C[i], A, A.at);
+  if (this.lite || (L.length > LIM.busy / 2 && e.by !== this.sel)) return; C = A.D.crit; for (i = 0; i < C.length; i++) push(this, C[i], A, A.at);
 };
 V.hfMiss = function (e) { var A = this.hfA, L = this.hfx, i; if (!A || A.tid !== e.id || A.t !== this.time) return; for (i = L.length - 1; i >= 0; i--) if (L[i].A === A && L[i].mark) { this.hfFree.push(L[i]); L.splice(i, 1); } };
 V.hfDraw = function (g, dt, lay) {

@@ -62,16 +62,17 @@ module.exports = async (page, shot, L) => {
   const f = [await ev(fight, 'none'), await ev(fight, 'off'), await ev(fight, 'on')];
   A(f[0] === f[1] && f[1] === f[2], '같은 씨앗의 싸움: 화면 없이 = 평타 끄고 = 평타 켜고 ' + f.join(' | '));
   // ── 비용: 스무 명이 한꺼번에 (열 병과 둘씩 서로 치고, 0.45초마다 모두 친다) ──
-  const cost = await ev(() => {
+  const costOf = () => ev(() => {
     var V = DS.G.view, ids = ['musashi', 'zenitsu', 'toni', 'jinbe', 'guanyu', 'riza', 'luffy', 'dokja', 'elssa', 'doflamingo'], U = [], i, X = DS.HITFX, tot = 0, hd = V.hfDraw;
     for (i = 0; i < 20; i++) { var w = DS.WI[ids[i % 10]], u = HT.cmd(w.cls); u.wiShow = w.id; u.arSide = 1; u.x = 3 + (i % 10); u.y = i < 10 ? 5 : 6; u.side = i < 10 ? 'ally' : 'enemy'; u.hp = u.mhp = 99999; U.push(u); }
     var sim = HT.stage(U); V.hfDraw = function () { var t = performance.now(), r = hd.apply(this, arguments); tot += performance.now() - t; return r; };
     // 27프레임(0.45초)이 한 바퀴: 바퀴마다 켜고 끄며 번갈아 재고, 같은 순번의 프레임끼리 가장 짧은 값을 견준다 (다른 일로 바쁜 기기에서도 흔들리지 않게)
     var P = 27, off = [], on = [], c, n, j, evs, t, d, A0; for (n = 0; n < P; n++) off[n] = on[n] = 1e9; V.hfx = null;
-    for (c = 0; c < 26; c++) { X.off = c % 2 === 1; A0 = X.off ? off : on; V.stop = 0; for (n = 0; n < P; n++) { evs = []; if (!n) for (j = 0; j < 20; j++) evs = evs.concat(HT.atk(sim.byId['u' + j], sim.byId['u' + ((j + 10) % 20)], { crit: j % 9 === 4 })); t = performance.now(); HT.fr(0.0167, evs); V.g.getImageData(0, 0, 1, 1); d = performance.now() - t; if (c > 1 && d < A0[n]) A0[n] = d; } }
+    for (c = 0; c < 42; c++) { X.off = c % 2 === 1; A0 = X.off ? off : on; V.stop = 0; for (n = 0; n < P; n++) { evs = []; if (!n) for (j = 0; j < 20; j++) evs = evs.concat(HT.atk(sim.byId['u' + j], sim.byId['u' + ((j + 10) % 20)], { crit: j % 9 === 4 })); t = performance.now(); HT.fr(0.0167, evs); V.g.getImageData(0, 0, 1, 1); d = performance.now() - t; if (c > 1 && d < A0[n]) A0[n] = d; } }
     X.off = false; V.hfDraw = hd; function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
-    return { off: mean(off), on: mean(on), worst: Math.max.apply(null, on.map(function (v, k) { return v - off[k]; })), js: tot / (13 * P), peak: X.stat.peak };
+    return { off: mean(off), on: mean(on), worst: Math.max.apply(null, on.map(function (v, k) { return v - off[k]; })), js: tot / (21 * P), peak: X.stat.peak };
   });
+  let cost = await costOf(); for (let i = 0; i < 2 && cost.on - cost.off >= 1; i++) cost = await costOf();      // 다른 일로 바쁜 기기에서는 두 번 더 재어 본다
   console.log('COST 스무 명이 0.45초마다 함께 칠 때 프레임(ms): 예전 ' + cost.off.toFixed(2) + ' → 지금 ' + cost.on.toFixed(2) + ' (더 든 것 ' + (cost.on - cost.off).toFixed(2) + ' · 가장 바쁜 프레임 +' + cost.worst.toFixed(2) + ') · 그리기 명령만 ' + cost.js.toFixed(3) + ' · 조각 ' + cost.peak);
   A(cost.on - cost.off < 1, '예전보다 한 프레임 1ms 넘게 느려지지 않는다 ' + (cost.on - cost.off).toFixed(2));
   A(cost.js < 1, '평타를 그리는 몫이 한 프레임 1ms 아래'); A(cost.peak <= 110, '조각의 수가 넘치지 않는다 ' + cost.peak);
