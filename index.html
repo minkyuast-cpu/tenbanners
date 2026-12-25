@@ -11201,6 +11201,12 @@ html body #app#app#app #s-game #top #chips .chip .cn:not(.two) b { line-height: 
 html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 9px/10px var(--f-ui); font-style: normal; letter-spacing: -.03em; color: var(--a-mute); text-shadow: none; }
 html body #app#app#app #s-game #top #chips .chip .cn.two .ctt { line-height: 9px; }
 html body #app#app#app #s-game #top #chips .chip .cn .ctt:empty { display: none; }
+/* 6.6.0 긴 이름과 긴 단 이름은 자르지 않는다: 초상 곁의 빈 자리까지 칸을 넓히고, 그래도 길면 폭만 좁힌다 (game.js chipFit) */
+html body #app#app#app #s-game #top #chips .chip .cn { margin-left: -4px; margin-right: -3px; }
+html body #app#app#app #s-game #top #chips .chip .cn b { display: block; overflow: visible; max-height: none; text-overflow: clip; white-space: nowrap; }
+html body #app#app#app #s-game #top #chips .chip .cn b > span, html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; width: max-content; overflow: visible; text-overflow: clip; transform-origin: 0 50%; }
+html body #app#app#app #s-game #top #chips .chip .cn.two { margin-top: 0; }
+@media (max-width: 380px) { html body #app#app#app #s-game #top #chips .chip .cn { margin-right: 0; } }
 html body #app#app#app #s-game #top #chips .chip .bars { gap: 1px; margin-bottom: 11px; }
 html body #app#app#app #s-game #top #chips .chip .agc { bottom: 1px; }
 @media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {
@@ -13332,13 +13338,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '6.5.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '11.5.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '6.6.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '11.6.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '6.6.0', date: '2026-12-26', tag: '모습', title: '큰 사람 작은 사람',
+    lead: '위인마다 키가 다릅니다. 그리고 위쪽 초상 칸에서 긴 이름이 잘리지 않습니다.',
+    items: [
+      ['새로', '싸움터와 마을에서 해그리드, 헐크, 타노스, 카이도는 크고 요다, 쵸파, 그로구, 팅커벨은 작습니다. 모두 백한 명의 키를 새로 정했습니다.'],
+      ['고침', '위쪽 초상 칸의 단 이름이 「페가서…」처럼 잘리지 않습니다. 「페가서스나이트」, 「서펜트마스터」까지 다 보입니다.'],
+      ['고침', '긴 이름은 띄어 쓴 곳에서 줄이 바뀝니다. 「미야모 / 토 무사시」가 「미야모토 / 무사시」가 되었습니다.'],
+      ['안내', '키는 보이는 모습만 바꿉니다. 차지하는 칸과 능력치는 그대로입니다.']
+    ] },
   { ver: '6.5.0', date: '2026-12-26', tag: '모집', title: '오자마자 한 방',
     lead: '새 위인이 오면 그 사람의 필살기를 바로 보여 줍니다. 각성한 위인은 새 필살기를 보여 줍니다.',
     items: [
@@ -37907,6 +37921,7 @@ function cerBody(g, cv, x, y, w, cp, spn, pal, flip, step, pose, alpha) {
   if (cp.glow > 0.01) { var wc = DS.spriteCanvas(spn, pal, { flip: flip, tint: '#fff8e0', hd: 1, step: step, pose: pose }); g.globalAlpha = alpha * Math.min(1, cp.glow); g.drawImage(wc, x, y, w, w); }
   g.restore(); g.globalAlpha = alpha;
 }
+function tzOf(w, id) { var o = w.vu[id], z = o && o.bz || 1; return z > 1 ? z : 1 + (z - 1) * 0.6; }      // 이름표는 그 사람의 키를 따라간다 (작은 사람은 조금만 내린다)
 V.drawUnit = function (g, v) {
   if (v.ds && this.drawDeath) { this.drawDeath(g, v); return; }      // r16 fx: 죽음 장면
   if (v.gone) return;
@@ -37926,6 +37941,7 @@ V.drawUnit = function (g, v) {
   var cmd = u.side === 'ally' && u.role === 'cmd', merc = u.side === 'ally' && u.role !== 'cmd' && u.role !== 'shade', boss = u.role === 'boss' && !u.fake;      // 2.5.0: 그림자는 가주 크기로
   // r11 gfx: 아군은 옷차림(장비·나이)을 입힌 이름 — 1초에 한 번만 다시 읽는다. bearer = 깃발을 든 사람(4.0 u.flag, 없으면 지휘관)
   var spn = sp[0]; if ((u.side === 'ally' || u.arSide) && !sp[1] && DS.unitSpriteName) { if (!v.dn || t - v.dnT > 1) { try { v.dn = DS.unitSpriteName(u.arSide ? Object.assign(Object.create(u), { side: 'ally' }) : u); } catch (e0) { v.dn = sp[0]; } v.dnT = t; } spn = v.dn; }
+  var BZ = v.bz = DS.wiBodyOf ? DS.wiBodyOf(spn) : 1;      // 6.6.0 덩치 (bodysize.js)
   var bearer = u.flag != null ? !!u.flag : cmd;
   var lx = 0, ly = 0, K = '#1b1626';
   if (v.lunge) { var q = Math.sin(v.lunge.t * Math.PI) * 4; lx = v.lunge.dx * q; ly = v.lunge.dy * q; }
@@ -38030,7 +38046,9 @@ V.drawUnit = function (g, v) {
   }
   var en = cmd ? (u.enh || 0) : 0, EF = DS.ENH_FX[DS.enhStep(en)] || null, sX = Math.round(px + lx), sY = Math.round(py - 2 + ly + bob);
   var live = !!(cv && cv.art) && !this.calmN && dq < 0 && !cpOn;      // 2.15.0 생기: 새 그림은 발밑을 축으로 숨 쉬고(이어지는 움직임), 내려앉을 때 눌리고, 내디딜 때 늘어난다 (움직임 줄이기면 끈다). 몸에 붙는 윤곽 · 무기 빛도 같이 움직이게 변환으로 감싼다 — 막대 · 표식은 그 밖
-  if (live) { liveOf(v, t, fly, boss); g.save(); g.transform(LVX, 0, 0, LVY, (px + lx + 8) * (1 - LVX), (py + ly + bob + 14) * (1 - LVY)); }
+  if (live) liveOf(v, t, fly, boss);
+  var BX = (live ? LVX : 1) * BZ, BY = (live ? LVY : 1) * BZ;
+  if (live || BZ !== 1) { g.save(); g.transform(BX, 0, 0, BY, (px + lx + 8) * (1 - BX), (py + ly + bob + 14) * (1 - BY)); }
   if (EF && dq < 0 && !white && !big && !merc && !cpOn) enhBack(g, v, u, EF, Math.min(10, en), sX, sY, spn, u.face < 0, step, t);
   var breath = !(cv && cv.art) && v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
   if ((u.elite != null || u.gp || u.nmk || u.pitElite || u.pitRare) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
@@ -38062,10 +38080,10 @@ V.drawUnit = function (g, v) {
       if (wm && v.leg) legendGlint(g, v, wm, sX, sY, t);
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
-  if (live) g.restore();
+  if (live || BZ !== 1) g.restore();
   // 체력·틱
   if (v.dying < 0) {
-    var top = py - (big ? 13 : 5) + (fly ? -3 : 0), w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
+    var top = py - (big ? 13 : 5) + (fly ? -3 : 0) - Math.round(19 * (BZ - 1) * 2) / 2, w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
     if (!this.aim && u.side === 'enemy' && DS.forgeTip(this.sim,this.sel,u)) DS.forgeDraw(g,x0-3,top+1);
     // 용병의 체력바는 다쳤거나 싸우는 중에만 — 멀쩡히 걸어 다닐 때는 등급 표식만 머리 위에
     var show = u.side === 'ally' ? (cmd || hp < 1) : (u.aggro || hp < 1);      // 2.8: 멀쩡한 용병은 싸움 중에도 등급 표식만 (난전에서 막대 더미가 줄어든다)
@@ -38999,7 +39017,7 @@ V.drawText = function (g, dt) {
     var nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x)), th = ttl ? 26 : 15;
     var below = (nearB || fightN) && ns.y + 8 * k + 1 + th <= this.H - this.inset.bottom;
     // y 는 판의 한가운데. 두 줄 판은 머리 위에서는 위로, 발밑에서는 아래로 한 줄만큼 자란다 (몸을 더 가리지 않게)
-    tags.push({ t: tx, s: ttl, h: th, x: nx, y: (below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20) + (below ? 1 : -1) * (th - 15) / 2, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
+    tags.push({ t: tx, s: ttl, h: th, x: nx, y: (below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20 - 19 * k * (tzOf(this, uu.id) - 1)) + (below ? 1 : -1) * (th - 15) / 2, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
   }
   tags.sort(function (a, b) { return (b.sel ? 1 : 0) - (a.sel ? 1 : 0) || b.y - a.y; });
   for (ti = 0; ti < tags.length; ti++) {
@@ -48919,6 +48937,24 @@ DS.vetBadge = vetBadge;
 // 이름 밑의 작은 한 줄: 그 단의 병과 이름 (파이터, 카이저 같은 것). 사람 이름만 보여서는 무슨 단인지 알기 어려웠다
 function chipTtl(ch) { var c = DS.CLASSES[ch.cls]; return c && c.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) : ''; }
 function chipNameW(t) { var w = 0; Array.from(String(t || '')).forEach(function (c) { w += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1 : c === ' ' ? 0.3 : /[A-Z0-9mwMW]/.test(c) ? 0.66 : 0.55; }); return w; }      // 이름의 너비 (한글 한 자 = 1)
+// 6.6.0 긴 이름은 띄어쓴 곳에서 두 줄로 나눈다 (「미야모 / 토 무사시」가 되던 것). 띄어쓰기가 없으면 반으로. 넉 자까지는 한 줄
+function chipLines(t) {
+  if (chipNameW(t) <= 4.4) return [t];
+  var w = t.split(' '), best = null, i, a, b, m;
+  for (i = 1; i < w.length; i++) { a = w.slice(0, i).join(' '); b = w.slice(i).join(' '); m = Math.max(chipNameW(a), chipNameW(b)); if (!best || m < best[2]) best = [a, b, m]; }
+  if (best) return [best[0], best[1]];
+  i = Math.ceil(t.length / 2); return [t.slice(0, i), t.slice(i)];
+}
+DS.chipLines = chipLines;
+// 칸보다 긴 줄은 자르지 않고 폭만 좁힌다 (이름의 줄들과 단 이름)
+function chipFit(box) {
+  var L = [], els = box.querySelectorAll('.cn b > span, .cn .ctt'), i;
+  for (i = 0; i < els.length; i++) els[i].style.transform = '';
+  for (i = 0; i < els.length; i++) L.push([els[i], els[i].parentNode.closest('.cn').clientWidth, els[i].scrollWidth]);
+  L.forEach(function (x) { if (x[1] > 0 && x[2] > x[1]) x[0].style.transform = 'scaleX(' + (Math.floor(x[1] / x[2] * 1000) / 1000) + ')'; });
+}
+DS.chipFit = chipFit;
+window.addEventListener('resize', function () { var b = $('#chips'); if (b && b.firstChild) requestAnimationFrame(function () { chipFit(b); }); });
 DS.hudRepaint = function () { try { if (G.sim && G.save) { renderChips(); renderActs(); } } catch (x) { if (DS.DEBUG) throw x; } };      // 4.1.0 고급: 그림 느낌을 바꾸면 위 띠의 얼굴 · 기술 칸도 새 그림으로
 function renderChips() {
   var box = $('#chips'), sv = G.save, sim = G.sim; box.innerHTML = ''; G.chipEls = {};
@@ -48930,10 +48966,10 @@ function renderChips() {
     var uid = 'c' + id, u = sim && sim.byId[uid];
     var nm = DS.charName(ch);      // 클래스명은 길다 — 이름은 한 줄을 통째로 쓰고, 단·레벨은 얼굴 아래에 둔다
     // 2.6.1: 「봇 2세」가 「봇 …」으로 잘렸다 — 대수(「2세」)는 초상 왼쪽 아래의 작은 표로 옮기고 이름 칸은 이름만 쓴다. 긴 이름은 글씨를 줄이고, 그래도 넘치면 두 줄 (style.css .cn.n3 · .two · .tiny)
-    var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), ncl = nw > 6.2 ? ' two tiny' : nw > 3.1 ? ' two' : nw > 2.6 ? ' n3' : '';
+    var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), lines = chipLines(base), ncl = lines.length > 1 ? ' two' : nw > 2.6 ? ' n3' : '';
     // r26 art: 둥근 초상 테(--hc 가문 색) · 문장은 테 왼쪽 위 · 레벨은 초상 밑 알약 · 이름 옆 작은 「n단」 · 체력 막대 뒤에 흰 잔상(lag)
     var el = h('<button class="chip' + (u ? '' : ' down') + '" data-u="' + uid + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '" style="--hc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '"><span class="por ' + DS.gfrCls(DS.gradeOfCh(sv, ch), { lord: id === sv.hero }) + '" data-gp="' + (id === sv.hero ? 'c' + id : (DS.bearer && DS.bearer(sv, ch) ? 'm' + DS.bearer(sv, ch).id : '')) + '">' + charSpr(ch, 1.5) + '</span>' + (gm ? '<i class="cgen num" aria-hidden="true">' + gm[2] + '세</i>' : '') + (DS.houseCrestOf ? '<i class="ccr">' + DS.houseCrestOf(sv, ch, 16) + '</i>' : '') + (id === sv.hero && DS.lgBadge ? DS.lgBadge(sv).replace('lgxgen', 'lgxgen chipg') : '') + '<em class="lv num">' + DS.tierOfL(ch.L) + '단 <i>Lv' + DS.lvOfL(ch.L) + '</i></em>' +
-      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
+      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + lines.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(base.indexOf(' ') > 0 ? ' ' : '') + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
       '<span class="bars"><i class="hp"><u class="lag"></u><u class="v"></u></i><i class="mp"><u></u></i><i class="tk"><u></u></i></span><span class="md"></span><i class="urd" aria-hidden="true">필</i><i class="crs" aria-hidden="true">예</i><span class="ghost">' + icon('skull', 16) + '<b>쓰러짐</b><small>' + esc(nm) + '</small></span></button>');
     // 누르고 있는 동안 다른 이가 다쳐도 손을 뗄 때 바뀐 적을 치지 않는다.
     var aidDown;
@@ -48959,7 +48995,7 @@ function renderChips() {
   DS.xpHud.mount(G);
   if (G.chipEls[G.sel]) G.chipEls[G.sel].el.classList.add('sel');
   G.mdT = 0;
-  chipFollow(G.sel, true); chipEdges(box);
+  chipFit(box); chipFollow(G.sel, true); chipEdges(box);
 }
 // ───────── 2.2.2 칩 줄 밀기 ─────────
 //   손가락: 브라우저의 가로 스크롤(관성 · scroll-snap 이 칩 가장자리에 맞춘다). 마우스·펜: 끌면 직접 밀고, 놓으면 관성 뒤 가장 가까운 칩 가장자리로.
@@ -50307,7 +50343,7 @@ function onEvents(evs) {
   }
   if (expDrop && G.sim === sim) { try { DS.xpHud.reward(G, expDrop); } catch (x) { loopErr(x, 'xp'); } }
   if (G.huntDirty) { G.huntDirty = false; updateQuest(); }
-  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) c.tt.textContent = tt2; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
+  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) { c.tt.textContent = tt2; chipFit(c.el); }; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
   // 전투 시작·끝
   if (sim.combat !== G.wasCombat) {
     G.wasCombat = sim.combat;
@@ -104272,6 +104308,43 @@ DS.ultStageRun = function (o) {
   if (window.ResizeObserver) { obs = new ResizeObserver(function () { if (!cv.isConnected) kill(); else paint(0); }); obs.observe(cv); }
   st.stop = kill; o.ulStage = st; set(); if (!still()) go();
   return st;
+};
+})();
+
+// 덩치 (6.6.0): 해그리드는 크고 요다는 작다. 싸움터와 마을에 선 모습의 크기만 바꾼다. 차지하는 칸, 부딪침, 능력치는 모두 그대로다.
+//   발을 기준으로 키우거나 줄이고, 머리 위 체력 막대는 새 키에 맞춰 올리거나 내린다 (view.js drawUnit 이 DS.wiBodyOf 를 읽는다).
+//   한 칸은 16 이다. 1.26 보다 크면 옆 사람을 가리고 0.66 보다 작으면 얼굴이 안 보인다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+var T = {
+  1.24: 'hagrid hunk grut kaido hector tanosu sauron',
+  1.18: 'colossus thing katakuri king shrek panda rak ryuk alphonse nightking',
+  1.13: 'allmight chewie incredible gyomei jinbe beast po sengoku popeye mbaku kisame sentry doflamingo xiangyu',
+  1.08: 'akainu kizaru sindbad brook drogo attuma redg endeavor todo reiner grievous donquixote darthvader lubu zhangfei blackbeard brienne igris beru jiraiya gangrim',
+  0.92: 'edward ribawi rukia huatuo tsuyu hitsugaya krillin nezuko wednesday aura nick donkey peterpan sinbi',
+  0.85: 'wusong hannibal gimli frodo dende tatsumaki hani buzz doraeng dooly ppopa youngi',
+  0.79: 'gonan jjangi hooni kiyoung anya dash jessie woody recoverygirl olaf douner rocket judy pororo',
+  0.73: 'yoda chopper shifu puss ttochi crong huidong',
+  0.68: 'grogu tinker'
+};
+var K = DS.WI_BODY = {};
+Object.keys(T).forEach(function (k) { T[k].split(' ').forEach(function (id) { K[id] = +k; }); });
+// 그림 이름(「…#wi=yoda,…」)에서 그 사람의 키. 아이 모습은 이미 작게 그리므로 더 줄이지 않는다
+var memo = {}, n = 0;
+DS.wiBodyOf = function (name) {
+  if (typeof name !== 'string') return 1;
+  var r = memo[name]; if (r) return r;
+  var m = /[#,]wi=(\w+)/.exec(name); r = m && Object.prototype.hasOwnProperty.call(K, m[1]) ? K[m[1]] : 1;
+  if (r < 1 && /[#,]\w+=child\b/.test(name)) r = 1;
+  if (++n > 800) { memo = {}; n = 1; } return memo[name] = r;
+};
+// 쓰러지는 장면도 같은 키로
+var V = DS.View && DS.View.prototype, dd = V && V.drawDeath;
+if (dd) V.drawDeath = function (g, v) {
+  var k = v && v.bz || 1; if (k === 1) return dd.apply(this, arguments);
+  var x = v.x * 16 + 8, y = v.y * 16 + 14; g.save(); g.transform(k, 0, 0, k, x * (1 - k), y * (1 - k));
+  try { return dd.apply(this, arguments); } finally { g.restore(); }
 };
 })();
 
