@@ -10934,6 +10934,7 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
   .prol-hint {font-size:13px;padding:4px 10px}
   .prol-pic {top:36%;width:min(100%,calc(54vh * 1.58))}
   .prol.pic .prol-card {top:79%}
+  .prol.pic .prol-card p {font-size:15px;line-height:1.35}
   .prol-card p {font-size:18px;line-height:1.45;max-width:32em}
   .prol-tap {bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
   .prol-cut {top:calc(env(safe-area-inset-top,0px) + 62px)}
