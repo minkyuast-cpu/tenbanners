@@ -40,9 +40,9 @@ var SKULL = ['..0000000.', '.044444440', '04554445540', '04444444440', '.0444444
 // 각성 필살기의 끝동작. 정하지 않으면 공용 모양이 장면을 덮는다. 그 사람의 연출과 이어지는 움직임과 소품을 고른다 (cadence.js 의 짝과 겹치지 않게 · tools/endpairs.js).
 var OWN_END = {
   okoye: ['plant', 'ring', '창을 꽂고 금빛 고리 퍼뜨리기'], oberyn: ['rain', 'vial', '독방울을 흩뿌리기'],
-  katakuri: ['drop', 'ball', '떡 덩이를 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
+  katakuri: ['drop', 'bowl', '떡메로 떡 치듯 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
   renji: ['relay', 'chain', '마디 칼을 적마다 이어 감기'], orm: ['rise', 'wave', '발밑에서 물기둥 솟구치기'],
-  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'], saturn: ['cage', 'shield', '둘레에 조용한 벽 세우기'],
+  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'], saturn: ['cage', 'tower', '둘레에 조용한 벽 세우기'],
   polnareff: ['rake', 'star', '칼끝 별빛으로 여러 번 찌르기'], nightking: ['drop', 'ice', '얼음 창을 내리꽂기']
 };
 function ownEnd() {

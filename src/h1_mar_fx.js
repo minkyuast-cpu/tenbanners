@@ -44,10 +44,10 @@ function dir(p) {
 // 각성 필살기 끝에 나오는 「끝동작」. 정하지 않으면 공용 모양이 장면을 덮는다. 앞의 연출과 이어지게 골랐다 (h1_cav_fx.js 와 같은 꼴).
 //   id: [움직임, 소품, 도감에 보일 짧은 말] · 짝과 말은 누구와도 겹치지 않는다 (node tools/endpairs.js).
 var OWN_END = {
-  kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'ring', '금빛 고리를 겹겹이 퍼뜨리기'],
-  kisame: ['return', 'blade', '빼앗은 기운을 큰 칼로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
+  kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
+  kisame: ['return', 'axe', '빼앗은 기운을 큰 날로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
   blackmanta: ['pull', 'arrow', '작살 줄로 끌어당기기'], captainhook: ['burst', 'bomb', '뱃머리 대포를 한꺼번에 쏘기'],
-  tsuyu: ['sweep', 'leaf', '혀로 쓸고 연잎 띄우기'], reiner: ['plant', 'shield', '갑옷 어깨를 땅에 박고 버티기'],
+  tsuyu: ['sweep', 'leaf', '혀로 쓸고 연잎 띄우기'], reiner: ['plant', 'tower', '갑옷 어깨를 성벽처럼 박기'],
   colossus: ['toss', 'ball', '동료를 공처럼 던져 올리기'], hagrid: ['road', 'coin', '달린 길에 금화 흘리기']
 };
 function ownEnd() {

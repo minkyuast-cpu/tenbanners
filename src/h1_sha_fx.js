@@ -55,7 +55,7 @@ var OWN_END = {
   chrollo: ['pages', 'letter', '훔친 책장을 넘기고 탁 덮기'], douma: ['sweep', 'ice', '부채로 얼음 가루를 쓸어내기'],
   palpatine: ['sky', 'bolt', '하늘 가득 푸른 번개 내리기'], bellatrix: ['burst', 'star', '깔깔 웃으며 저주 불꽃 터뜨리기'],
   raven: ['eclipse', 'wing', '검은 날개로 빛을 가리기'], aura: ['beacon', 'lamp', '천칭의 혼불을 높이 들기'],
-  hela: ['rain', 'blade', '검은 칼을 비처럼 내리꽂기'], ryuk: ['float', 'apple', '사과를 떨구고 날아오르기']
+  hela: ['rain', 'spear', '검은 창날을 비처럼 쏟기'], ryuk: ['float', 'apple', '사과를 떨구고 날아오르기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;

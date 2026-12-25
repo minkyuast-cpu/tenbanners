@@ -46,10 +46,10 @@ var LEAF = ['..44','.444','444.','44..'];
 //   cadence.js 는 이 파일보다 늦게 읽히므로 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
 var OWN_END = {
   heiter: ['float', 'feather', '흰 깃털을 띄워 내려앉히기'], recoverygirl: ['visit', 'heart', '동료를 찾아가 볼에 쪽'],
-  shoko: ['pulse', 'ring', '손바닥 빛으로 맥을 다시 뛰게'], mantis: ['sky', 'moon', '잠의 달을 하늘에 띄우기'],
-  tamayo: ['sweep', 'flower', '꽃향기를 둘레로 쓸어 보내기'], seolhwa: ['toss', 'vial', '약병을 높이 던져 깨뜨리기'],
+  shoko: ['pulse', 'vial', '고치는 빛을 겹겹이 퍼뜨리기'], mantis: ['sky', 'moon', '잠의 달을 하늘에 띄우기'],
+  tamayo: ['sweep', 'vial', '약 향기로 쓸어 덮기'], seolhwa: ['toss', 'vial', '약병을 높이 던져 깨뜨리기'],
   byunggu: ['beacon', 'sun', '흰 빛 기둥으로 공격대 비추기'], galadriel: ['sky', 'star', '별빛 병을 하늘로 들어 올리기'],
-  dende: ['visit', 'leaf', '동료를 찾아가 두 손 얹기'], josuke: ['return', 'fist', '부서진 조각을 주먹으로 되돌리기']
+  dende: ['visit', 'leaf', '동료를 찾아가 두 손 얹기'], josuke: ['return', 'heart', '고친 힘을 되돌려 주기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;
