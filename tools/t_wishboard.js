@@ -6,13 +6,13 @@ module.exports = async function (page, shot, L) {
   const dex = '.dxhall:not(.ghost) .widex ', work = '.wktrail:not(.ghost) ', board = '.wishboard:not(.ghost) ';
   const bar = '.mercs:not(.ghost) [data-wishbar]', wishes = () => ev(() => DS.wiWishes(DS.G.save).join());
   // 금빛 단추를 지나가는 빛(aSheen)이 단추 밖으로 나가는 동안 scrollWidth 가 커진다. 재는 것은 글자이니 장식은 끈다
-  await page.addStyleTag({content:'.btn.gold::after{animation:none!important;display:none!important}'});
   const fits = sel => page.locator(sel).evaluateAll(es => es.length && es.every(e => {
     const r = e.getBoundingClientRect();
     return r.left >= -1 && r.right <= innerWidth + 1 && e.scrollWidth <= e.clientWidth + 1 &&
       (e.tagName !== 'BUTTON' || (r.width >= 44 && r.height >= 44));
   }));
   await L.newGame(page, {cls:'arc', name:'한가람'}); await L.closeAll(page);
+  await page.addStyleTag({content:'.btn.gold::after{animation:none!important;display:none!important}'});
   await ev(() => { DS.G.save.opt.cine = 'off'; DS.openShop('merc'); });
   await L.sleep(600);
   A(await fits(bar) && /0\/3/.test(await page.innerText(bar)), '모집 전 빈 찜 세 자리가 보인다');
