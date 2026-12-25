@@ -158,7 +158,7 @@ module.exports = async (page, shot) => {
     A(bad.length === 0 && hit === withName.reduce((a, r) => a + (r[1].indexOf(K) >= 0 ? 1 : 0) + (r[2].indexOf(K) >= 0 ? 1 : 0), 0), n + ': ' + hit + ' speaker names and lines show ' + tag + ' with the right particle, none still says 김철수, nothing else changed');
     if (n === '찡규민') {
       const find = (t) => got.some(r => r[2] === t || r[1] === t);
-      const want = ['열쇠에 달린 나무패에 「전민동 회관」이라고 쓰여 있었다. 그 아래에 [찡규민]의 이름이 보였다.', '문 앞에서 [찡규민]이 무릎을 꿇고 아이를 감싸고 있었다. 검은 사슬이 두 팔을 조였다.', '교대 왔다, [찡규민]. 이천 년이나 늦어서 미안하다.', '야, [찡규민]. 대답 한번 해 봐. 어디 아픈 거 아니지?', '식당 앞에서 [찡규민]이 솥을 들고 나가려다가 아이와 눈이 마주쳤다.',
+      const want = ['열쇠에 달린 나무패에 「전민동 회관」이라고 쓰여 있었다. 그 아래에 [찡규민]의 이름이 보였다.', '[찡규민]이 해준을 감싸고 있었다. 두 팔을 조인 검은 사슬이 어둠 속으로 이어졌다.', '교대 왔다, [찡규민]. 이천 년이나 늦어서 미안하다.', '야, [찡규민]. 대답 한번 해 봐. 어디 아픈 거 아니지?', '식당 앞에서 [찡규민]이 솥을 들고 나가려다가 아이와 눈이 마주쳤다.',
         '두 사람이 현관을 나서는데 [' + n + ']이 불렀다. 한 손에는 부엌 등잔이 들려 있었다.', '문 안에 남은 옛 맹주 [' + n + ']의 집이 전민동 회관이다. 두 열쇠로 물 안팎의 문을 열어야 아이들이 건너온다.', '최초의 용사 [' + n + ']', '[' + n + ']의 메아리', '묶인 [' + n + ']', '맹주 명부의 첫 줄. [' + n + ']보다 앞이다.', '[' + n + ']의 깃발', '어스름에 묶인 [' + n + ']',
         '사슬이 풀린다. [' + n + ']이 나팔을 두 손으로 쥔다', '한빛탑 아래가 어스름의 문일세. [' + n + ']이 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.'];
       const miss = want.filter(t => !find(t));
@@ -195,7 +195,7 @@ module.exports = async (page, shot) => {
   let far = st.seen.filter(l => l.who === '문 안의 목소리'), nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
   A(st.seen.length >= 8 && st.seen[0].drama && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0), 'episode 32 intro on the drama stage: ' + st.seen.length + ' lines, no 김철수 in any speaker, label or line');
   A(far.length >= 1 && far.every(l => l.role === '회관 주인 [찡규민]' && l.after.indexOf('회관 주인 [찡규민]') >= 0), 'the voice behind the door is labelled 「' + (far[0] && far[0].role) + '」 (the label is still found by the original speaker name)');
-  A(nar.some(l => l.t === '문 앞에서 [찡규민]이 무릎을 꿇고 아이를 감싸고 있었다. 검은 사슬이 두 팔을 조였다.') && nar.some(l => /교대 왔다, \[찡규민\]\./.test(l.t)), 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
+  A(nar.some(l => l.t === '[찡규민]이 해준을 감싸고 있었다. 두 팔을 조인 검은 사슬이 어둠 속으로 이어졌다.') && nar.some(l => /교대 왔다, \[찡규민\]\./.test(l.t)), 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
   // 32화 맺음: 그가 직접 말한다 (화자 이름, 초상)
   st = await read('outro', false, (l) => l.who === '최초의 용사 [찡규민]', 'story_speaker');      // 무대 없이 연다: 글이 한 자씩 찍힌다
   const him = st.seen.filter(l => l.who === '최초의 용사 [찡규민]');
