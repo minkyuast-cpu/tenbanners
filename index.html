@@ -1845,6 +1845,7 @@ dl.kv { border-bottom: 0; background: rgba(var(--q7r,7,9,14), .3); border-radius
 .story-box .who { display: inline-block; justify-self: start; font-family: var(--f-title); color: var(--c-gold); background: none; border: 0; border-bottom: 1px solid rgba(var(--q7d,201,169,106), .4); border-radius: 0; padding: 0 2px 2px; min-height: 0; margin: 0 86px 4px 0; box-shadow: none; text-shadow: none; letter-spacing: .06em; }
 .story-box .skip { right: 10px; top: 10px; }
 .story-box .who:empty { display: none; }
+.story-box .who:empty ~ .line::before { content: ""; float: right; width: 96px; height: 30px; }      /* 5.65.0: 말하는 사람이 없는 지문은 「건너뛰기」 단추를 피해 흐른다 */
 .story-box.anc .sp { filter: grayscale(.85) brightness(1.15); opacity: .7; } .story-box.anc .who { color: #b9c4d8; border-bottom-color: rgba(var(--q8m,185,196,216), .4); } .story-box.anc .line { color: #d5dbe8; }      /* 2.4.0: 선대 단톡방 — 떠난 이들의 훈수 */
 .story-box.memo .who { color: var(--azure); background: none; border-color: rgba(var(--q8n,134,180,196), .4); box-shadow: none; }
 .story-box.memo { border-style: solid; box-shadow: inset 0 0 0 1px rgba(var(--q8i,134,180,196), .4), var(--k-sh3); }
@@ -11042,30 +11043,39 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 /* 새로 시작 창의 「서막 다시 보기」: 머리 줄 오른쪽의 작은 단추 */
 html body #app#app .ov.ngov .sh .ngpro {margin-left:auto;min-height:44px;padding:0 10px;border:1px solid #ffffff44;border-radius:8px;background:none;color:inherit;font:600 12px/1 var(--f-11);opacity:.86;cursor:pointer;white-space:nowrap}
 
-/* 발동 조건을 읽는 줄. 수동 기술 칸의 폭과 순서는 지킨다. */
-html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:38px}
-#bot.dock .second-strip {
-  position:absolute; top:6px; left:9px; right:9px; height:29px; min-height:0;
-  display:flex; align-items:center; gap:6px; border:0; border-radius:0; padding:0 4px;
-  color:#c9c6c4; background:transparent; box-shadow:none; text-shadow:none;
-  font-size:12px; line-height:1.25; letter-spacing:-.03em; white-space:nowrap;
+/* 5.65.0 본편의 [이름]: 서막(.prol-nm)과 같은 금빛 굵은 글씨 */
+#app .fd-nm { font-style: normal; font-weight: 800; color: #ffd84a; text-shadow: 0 0 8px #ffb80066, 0 1px 2px #000; }
+/* 5.65.0 2단 고유기: 기술 줄의 한 칸 (필살기 바로 옆 · 저절로 나가는 기술이라 청록 테) */
+html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap)) / 6.3 * 1.3); grid-auto-columns: calc((100% - 5 * var(--dk-gap)) / 6.3); }
+@media (orientation: portrait) {
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock { width: 32px; height: 32px; margin: 0 15px 0 0; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock .ic { width: 19px; height: 19px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act.ult .usock { margin-right: 22px; }
 }
-#bot.dock .second-strip span {font-size:11px}
-#bot.dock .second-strip b {font-size:13px;color:#ffe1a6}
-#bot.dock .second-strip small {flex:1; min-width:0; overflow:hidden; white-space:normal; word-break:keep-all; text-align:left; font-size:11.5px; line-height:1.15; max-height:2.3em}
-#bot.dock .second-strip strong {font-variant-numeric:tabular-nums}
-#bot.dock .second-strip i {font:normal 14px sans-serif}
-#bot.dock .second-strip.learned {background:linear-gradient(90deg,#123032,transparent);color:#daefeb}
-#bot.dock .second-strip.learned :is(span,strong){color:#87ead2}
-#bot.dock .second-strip.cooling strong{color:#ffcf80}
-/* 비키기와 길 안내(다음 초소로)의 44px 터치 영역을 비워 두고 양쪽에 고유기 표시와 시계를 남긴다. */
-#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip :is(b,small) {display:none}
-#bot.dock #info:is(.step-now,.lamp-now) + #acts .second-strip strong {margin-left:auto}
-#bot.dock:is(.town,.wide-fight) .second-strip {display:none}
-@media (orientation: landscape) and (max-height:560px) {
-  html body #app#app#app #s-game #bot.dock.has-second:not(.town):not(.wide-fight) {padding-top:29px}
-  #bot.dock .second-strip {top:3px;height:24px;left:var(--gut,10px);right:var(--gut,10px)}
+@media (orientation: landscape) and (max-height: 560px) {      /* 눕힌 화면: 그림만 있는 좁은 칸 (다른 기술의 이름 자리를 지킨다) */
+  html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap) - 46px) / 5.4 * 1.4) 46px; grid-auto-columns: calc((100% - 5 * var(--dk-gap) - 46px) / 5.4); }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot { justify-content: center; }
+  html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot > b { display: none; }
 }
+html body #app #s-game #bot.dock #acts .arow.sk.none.hassec { grid-template-columns: calc((100% - 4 * var(--dk-gap)) / 5.4) minmax(0, 1fr); }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot { justify-content: center; background: radial-gradient(ellipse at 50% 0%, #17443f, #0d1a1c 82%); border-color: #3f8d7f; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot::before { display: none; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .sock { --ring-c: #58d6b8; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .sock::after { box-shadow: none; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot > b { color: #cdeee5; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.off { background: #14181a; border-color: #2c3a39; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .sock { --ring-c: #40504d; filter: grayscale(1) brightness(.75); }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off > b { color: #93a5a1; }
+html body #app#app#app #s-game #bot.dock .arow.sk.hassec .nxw { display: none; }
+@media (max-width: 379px) and (orientation: portrait) {
+  html body #app #s-game #bot.dock #acts .arow.sk.hasult.sec5 { grid-template-columns: calc((100% - 5 * var(--dk-gap)) / 6.02 * 1.14) calc((100% - 5 * var(--dk-gap)) / 6.02 * .88); grid-auto-columns: calc((100% - 5 * var(--dk-gap)) / 6.02); }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act > b { font-size: 10.5px; letter-spacing: -.07em; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock { width: 28px; height: 28px; margin: 2px 16px 0 0; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.sec5 .act[data-sk]:not(.ult) .sock .ic { width: 17px; height: 17px; }
+  html body #app#app#app #s-game #bot.dock .arow.sk.none.hassec .f26nx > small { display: none; }
+}
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .slab { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border: 1px solid #000; border-radius: 8px; background: linear-gradient(180deg, #a6f3df, #3fae95); color: #04241d; font: 700 10.5px/13px var(--f-head); font-style: normal; white-space: nowrap; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #2f3b3a; color: #b5c9c4; }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
 .prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
 .prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}
@@ -12768,13 +12778,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.65.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.65.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.66.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.66.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.66.0', date: '2026-12-25', tag: '전투', title: '두 배로 자란다',
+    lead: '경험치가 두 배가 되고, 전투 화면이 넓어졌습니다.',
+    items: [
+      ['변경', '전투에서 얻는 경험치가 지금까지의 두 배입니다. 영웅이 훨씬 빨리 자라요.'],
+      ['변경', '2단 고유기가 따로 줄을 차지하지 않고 기술 칸에 함께 들어갑니다. 필살기 바로 옆의 푸른 칸이에요. 남은 시간은 그림 위에 나오고, 누르면 설명이 열립니다. 그만큼 지도가 넓어졌습니다.'],
+      ['변경', '새로 시작할 때 적은 이름이 본편에서도 금빛 굵은 글씨로 보입니다.'],
+      ['고침', '이야기의 지문이 「건너뛰기」 단추 밑으로 들어가 가려지던 문제를 고쳤습니다.']
+    ] },
   { ver: '5.65.0', date: '2026-12-25', tag: '전투', title: '내가 이을게',
     lead: '주몽이 표식을 남겼어요. 비병이 내리꽂을까요? 해병이 우리 쪽으로 끌어올까요?',
     items: [
@@ -14863,7 +14881,7 @@ DS.hash2 = function (x, y, s) {
 };
 
 // 전체 균형 손잡이 (시뮬레이션으로 맞춘 값)
-DS.BAL = { ehp: 1.5, eatk: 0.75, edef: 1.0, exp: 1.0, gold: 1.0, bench: 0.05, sortieExp: 0.3, sbShare: 0.1, bossCast: true };      // 2.2.0: sbShare = 막사의 사람은 같은 병과 가문의 가주가 얻은 경험치의 이만큼을 함께 얻는다 (나누지 않는다 · 그 병과 가주가 없으면 0) · bench = 가문 밖 사람(없어야 한다)
+DS.BAL = { ehp: 1.5, eatk: 0.75, edef: 1.0, exp: 2.0, gold: 1.0, bench: 0.05, sortieExp: 0.3, sbShare: 0.1, bossCast: true };      // 2.2.0: sbShare = 막사의 사람은 같은 병과 가문의 가주가 얻은 경험치의 이만큼을 함께 얻는다 (나누지 않는다 · 그 병과 가주가 없으면 0) · bench = 가문 밖 사람(없어야 한다)
 
 // 레벨지수 L(1~100) ↔ 단·레벨
 DS.tierOfL = function (L) { return Math.min(DS.MAX_TIER, Math.floor((L - 1) / DS.LV_PER_TIER) + 1); };
@@ -28570,7 +28588,7 @@ function onEv(sim, e) {
     } else if (e.k === 'warn') { if (DS.vban) DS.vban('wave', e.w + '번째 무리', '또 몰려온다', 1100); A('warn'); shout('wave', 'any', 300); }
     else if (e.k === 'wave') { if (e.w > 1 && v && !calm()) v.shake = Math.max(v.shake || 0, 0.3); }
     else if (e.k === 'end') {
-      setTimeout(function () { fban('win', '기습을 물리쳤다', '처치 ' + e.kills + ' · 보너스 +' + e.gold.toLocaleString() + '골드 · 경험치 +' + e.exp.toLocaleString(), 1900); A('slam'); if (DS.Audio && DS.Audio.duck) DS.Audio.duck(5, 1200); }, 350);
+      setTimeout(function () { fban('win', '기습을 물리쳤다', '처치 ' + e.kills + ' · 보너스 +' + e.gold.toLocaleString() + '골드 · 경험치 +' + Math.round(e.exp * DS.BAL.exp).toLocaleString(), 1900); A('slam'); if (DS.Audio && DS.Audio.duck) DS.Audio.duck(5, 1200); }, 350);
       if (e.merit && DS.ui) setTimeout(function () { if (!UI.card) DS.ui.toast('기습을 버텨 냈다. 싸운 가문 공훈 +' + e.merit, 3000); }, 2300);
       shout('ambWin', 'any', 900);
     } else if (e.k === 'fade') { if (DS.ui) DS.ui.toast('기습한 무리가 흩어졌다', 2400); }
@@ -47625,34 +47643,39 @@ function townRow() {
   return row;
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
-// 이 줄은 본편 전투(scn)의 아래 띠에만 둔다. 들판에 두면 아래 띠가 마을보다 28px 높아져 드나들 때마다 지도가 튄다 (r25 · t_ux310).
-// 마을에 같이 두면 높이는 맞지만 마을 지도가 그만큼 작아진다 (t_feel26). 들판에서도 고유기는 그대로 발동하고, 설명은 인물 창의 가문 기술에 있다.
-function secondStrip(box, me, town) {
-  var sim = G.sim, bot = $('#bot'), info = !town && me && !me.arena && !me.veil &&
-    sim.mode === 'scn' && sim.expRound == null && DS.secondInfo(me.wiSt);
-  bot.classList.toggle('has-second', !!info);
+// 5.65.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
+//   위의 작은 표 = 저절로 나간다는 「자동」 (1단이면 「2단부터」) · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
+var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
+function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
+function secondSlot(row, me, town) {
+  var sim = G.sim, info = !town && me && !me.arena && !me.veil && sim.expRound == null && (sim.mode === 'scn' || sim.mode === 'zone') && DS.secondInfo(me.wiSt);
   if (!info) return;
-  var bar = h('<button type="button" class="second-strip"><span>2단 고유기</span><b>' + esc(info.name) +
-    '</b><small>' + esc(info.when) + '</small><strong></strong><i aria-hidden="true">ⓘ</i></button>');
-  bar.setAttribute('aria-label', info.name + ' · 2단 자동 고유기 설명 보기');
-  bar.addEventListener('click', function () {
+  var b = h('<button type="button" class="act second-slot" style="--k:#58d6b8"><span class="sock"><i class="cring"></i>' + icon(secondIcon(me.wiSt), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(info.name) + '</b><i class="slab"></i></button>');
+  b.setAttribute('aria-label', '2단 고유기 ' + info.name + '. 저절로 나간다. ' + info.when + '. 누르면 설명');
+  b.addEventListener('click', function () {
     if (G.sim !== sim || G.sel !== me.id) return;
     DS.ui.sheet('2단 고유기', function () {
       return '<h4>' + esc(me.name) + '</h4>' + DS.secondCard(me.wiSt, {L:me.L}) +
         '<p class="hint">들판과 본편 전투에서 조건을 맞추면 자동으로 발동합니다. 마나와 행동 게이지를 쓰지 않습니다.</p>';
     });
   });
-  box.appendChild(bar);
-  G.actEls.push({second:true, b:bar, state:bar.querySelector('strong')});
+  var u = row.querySelector('.act.ult'); row.insertBefore(b, u ? u.nextSibling : row.firstChild);
+  row.classList.add('hassec');
+  if (row.children.length > (u ? 6 : 5)) { var g0 = row.querySelector('.skg:last-child:not(.f26nx)') || row.querySelector('.skg:last-child'); if (g0) g0.remove(); }      // 기술이 넷보다 적으면 빈 칸 자리를 쓴다 (칸 크기가 그대로다)
+  if (me.skills.length >= 4) row.classList.add('sec5');
+  G.actEls.push({second:true, b:b, state:b.querySelector('.skcd'), lab:b.querySelector('.slab')});
 }
 function secondTick(e, me) {
   var learned = DS.tierOfL(me.L) >= 2, a = me._second;
-  var left = a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
-  var label = !learned ? '2단에 배움' : me.dead ? '쓰러짐' : left ? left + '초' : '자동';
-  if (label === e.last) return;
-  e.last = e.state.textContent = label;
+  var left = learned && !me.dead && a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
+  var sig = learned + '|' + left;
+  if (sig === e.last) return;
+  e.last = sig;
+  e.state.textContent = left || '';
+  e.lab.textContent = learned ? '자동' : '2단부터';
   e.b.classList.toggle('learned', learned);
-  e.b.classList.toggle('cooling', left > 0 && learned && !me.dead);
+  e.b.classList.toggle('off', !learned);
+  e.b.classList.toggle('cool', left > 0);
 }
 // 붉은 집게 창은 평타가 빨라지는 대신 기술을 못 쓴다. 기존 이동과 공격 명령을 덮기 전에 알린다.
 function gearSeal(u) { return !!(u && u.fx && u.fx.seal); }
@@ -47671,11 +47694,11 @@ function renderActs() {
   var n = me ? me.skills.length : 0;
   G.ultSig = ultSig();
   var nx = me ? nextSkill(me) : null;      // 2.6: 빈 기술 줄에는 다음에 배울 기술을 흐리게 보여 준다 (「기술 없음」 빈 상자 대신)
-  if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b>다음 기술 「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
+  if (!n) box.appendChild(h('<div class="arow sk none" style="--n:4"><span class="sknone' + (nx ? ' f26nx' : '') + '">' + (nx ? '<i class="nxi" aria-hidden="true">' + icon(skIcon(nx.S, skType(nx.S)), 22) + '</i><span class="nxt"><b><span class="nxw">다음 기술 </span>「' + esc(nx.S.name) + '」 · ' + nx.t + '단에 배운다</b><i class="nxbar" aria-hidden="true"><u style="width:' + Math.round(nx.p * 100) + '%"></u></i></span><small class="num">' + esc(nx.lv) + '</small>' : '<b>' + (me ? '기술 없음' : '가문을 고르면 기술') + '</b>') + '</span></div>'));
   var twn = townDock(); dockMode(twn);      // 3.1.0: 마을에서는 기술 줄 자리에 가게 줄 (기술 줄은 감춘다 — style.css #bot.town)
-  secondStrip(box, me, twn);
   if (twn) box.appendChild(townRow());
   if (!me) return;
+  if (!n) secondSlot(box.querySelector('.arow.sk.none'), me, twn);      // 1단: 다음 기술 안내 옆에 배울 고유기 한 칸
   var fresh = skFresh(me);
   if (n) {
     var row = h('<div class="arow sk' + (n > 5 ? ' two' : '') + (n > 4 ? ' scroll' : '') + '" style="--n:' + (n > 5 ? Math.ceil(n / 2) : Math.max(4, n)) + '"></div>');
@@ -47710,6 +47733,7 @@ function renderActs() {
     for (var g = n; g < 4; g++) row.appendChild(g === n && nx ? h('<i class="skg f26nx" title="' + esc('다음 기술 「' + nx.S.name + '」 · ' + nx.t + '단에 배운다') + '">' + icon(skIcon(nx.S, skType(nx.S)), 18) + '<small>' + nx.t + '단</small></i>') : h('<i class="skg" aria-hidden="true"></i>'));      // r25 dock: 넷보다 적으면 빈 칸으로 채워 칸 너비를 같게
     var uu = ultU();      // 2.1.0: 누구나 필살기를 타고난다 — 금테 칸은 지금 조작하는 사람의 것 (쓰러지면 맹주, 그다음 살아 있는 가주). 5단 아래면 잠긴 칸
     if (uu) ultBtn(row, uu, me);
+    secondSlot(row, me, twn);
     box.appendChild(row);
   }
   var plan = itemPlan(), irow = h('<div class="arow it r8' + (plan.n > 4 ? ' more' : '') + '" style="--n:' + plan.n + '"></div>'), tray = plan.open ? h('<div class="arow it more tray"></div>') : null;
@@ -48634,7 +48658,7 @@ function onEvents(evs) {
     if (sim && sim.fin && DS.finEv && DS.finEv(e)) continue;      // 2.9 마지막 싸움: 막 넘김 · 초 세기 · 새벽 (final.js)
     switch (e.t) {
       case 'reward':
-        sv.gold += Math.round(e.gold * DS.BAL.gold); sv.kills++; G.gain.exp += e.exp; G.gain.gold += e.gold;
+        sv.gold += Math.round(e.gold * DS.BAL.gold); sv.kills++; G.gain.exp += Math.round(e.exp * DS.BAL.exp); G.gain.gold += e.gold;
         if (e.gold > 0 && e.x != null) coinFly(e.x, e.y, e.gold);      // r26: 동전이 골드 칸으로 날아간다
         onDrops(e);
         if (G.hunt && !G.scn) G.huntDirty = true;
@@ -106737,6 +106761,7 @@ DS.prologueRedraw = function () { return !!(active && active.pro && active.pro.r
 //   글 원본은 그대로 둔다. 이름이 없는 저장(옛 저장, 다른 길로 시작한 판)은 예전과 똑같이 「김철수」다.
 //   ① DS.founderText(글, 저장): 이름을 바꾸고 바로 뒤의 조사를 새 이름의 받침에 맞춘다. 꾸밈 없는 글에만 쓴다(HTML 은 쓰는 쪽이 esc 한다)
 //   ② 이야기 줄, 마지막 싸움, 줄거리, 싸움터 글자는 글을 내보내는 곳에서 바꾼다 (game.js fill, final.js TX, storytrail.js, drama.js, stage.js, view.js, death.js, reel.js)
+//   ④ 화면에 뜬 [이름]은 서막처럼 금빛 굵은 글씨로 감싼다 (5.65.0 · 주인 요청). 글자는 그대로다: <em class="fd-nm">[이름]</em>. 칸을 나누는 그릇(flex · grid)의 맨글자와 단추 안의 글은 감싸지 않는다
 //   ③ 나머지 화면 글은 #app 을 지켜보다가 「김철수」가 든 글만 고친다. 공지사항의 옛 기록(.note)은 건드리지 않는다
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -106817,7 +106842,7 @@ DS.founderDeep = function (v, save) {
 // ── 화면 지켜보기 (브라우저에서만) ──
 if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
 var ATTR = ['title', 'aria-label', 'data-role'], SEL = ATTR.map(function (a) { return '[' + a + '*="' + KEY + '"]'; }).join(','), INLINE = /^(B|STRONG|EM|I|U|SPAN|MARK|SMALL|A)$/;
-var obs = null, seen = '', stat = { hit: 0, run: 0 };
+var obs = null, seen = '', stat = { hit: 0, run: 0, gild: 0 };
 function kept(el) { return !!(el && el.closest && el.closest('.note,[data-founder-keep]')); }      // 공지사항의 옛 기록
 function after(t) {      // 이름으로 끝난 글 조각 바로 뒤의 글 조각 (<b>김철수</b>는)
   var n = t.nextSibling;
@@ -106834,6 +106859,25 @@ function fixText(t, s, n) {
   var nx = TAIL.test(d) ? after(t) : null;
   t.data = out; stat.hit++;
   if (nx) { var b = bat(n), nd = nx.data, f = nd.replace(LEAD, function (m) { return josa(m, nd.charAt(m.length), b); }); if (f !== nd) nx.data = f; }
+}
+// [이름]을 금빛으로 감싼다. 글 조각을 이름의 앞 · 이름 · 뒤로 나눈다
+var NOWRAP = 'SCRIPT,STYLE,TEXTAREA,OPTION,TITLE,BUTTON,.btn,.fd-nm,.prol-nm,.prolog,[data-founder-plain]';
+function gild(t, tag) {
+  var at = t.data.indexOf(tag), p = t.parentElement, d;
+  if (at < 0 || !p || kept(p) || p.closest(NOWRAP)) return;
+  d = getComputedStyle(p).display; if (/flex|grid/.test(d)) { if (t.data.trim() !== tag) return; }
+  while (at >= 0) {
+    var nm = at ? t.splitText(at) : t, rest = nm.data.length > tag.length ? nm.splitText(tag.length) : null, em = document.createElement('em');
+    em.className = 'fd-nm'; nm.parentNode.insertBefore(em, nm); em.appendChild(nm); stat.gild++;
+    if (!rest) return; t = rest; at = t.data.indexOf(tag);
+  }
+}
+function gildAll(nd, n) {
+  var tag = '[' + n + ']', list = [], w, t;
+  if (nd.nodeType === 3) { if (nd.isConnected) gild(nd, tag); return; }
+  if (nd.nodeType !== 1 || !nd.isConnected || nd.textContent.indexOf(tag) < 0) return;
+  w = document.createTreeWalker(nd, 4, null); while ((t = w.nextNode())) if (t.data.indexOf(tag) >= 0) list.push(t);
+  list.forEach(function (x) { gild(x, tag); });
 }
 function fixAttr(el, a, n) {
   var v = el.getAttribute(a);
@@ -106859,12 +106903,12 @@ function onMut(list) {
   if (!s || !s.founder) { seen = ''; return; }      // 이름이 없는 판: 아무것도 하지 않는다
   var n = nameOf(s); if (!n) { seen = ''; return; }
   stat.run++;
-  if (seen !== n) { seen = n; var r = root(); if (r) scan(r, s, n); }      // 이름이 막 정해졌다: 이미 떠 있는 글도 한 번 훑는다
+  if (seen !== n) { seen = n; var r = root(); if (r) { scan(r, s, n); gildAll(r, n); } }      // 이름이 막 정해졌다: 이미 떠 있는 글도 한 번 훑는다
   else for (var i = 0; i < list.length; i++) {
     var m = list[i];
-    if (m.type === 'characterData') { if (m.target.isConnected) fixText(m.target, s, n); }
+    if (m.type === 'characterData') { if (m.target.isConnected) { fixText(m.target, s, n); gildAll(m.target, n); } }
     else if (m.type === 'attributes') fixAttr(m.target, m.attributeName, n);
-    else for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j], s, n);
+    else for (var j = 0; j < m.addedNodes.length; j++) { scan(m.addedNodes[j], s, n); gildAll(m.addedNodes[j], n); }
   }
   if (obs) obs.takeRecords();      // 내가 고친 것은 다시 보지 않는다
 }
@@ -106874,8 +106918,8 @@ function start() {
   obs.observe(r, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
 }
 // 이름을 정한 바로 뒤에 불러도 된다(부르지 않아도 화면이 바뀔 때 스스로 훑는다)
-DS.founderSweep = function () { var s = cur(), n = nameOf(s), r = root(); if (!n || !r) return 0; var h = stat.hit; seen = n; scan(r, s, n); if (obs) obs.takeRecords(); return stat.hit - h; };
-DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run, name: nameOf(cur()) }; };      // 시험용
+DS.founderSweep = function () { var s = cur(), n = nameOf(s), r = root(); if (!n || !r) return 0; var h = stat.hit; seen = n; scan(r, s, n); gildAll(r, n); if (obs) obs.takeRecords(); return stat.hit - h; };
+DS.founderStat = function () { return { on: !!obs, hit: stat.hit, run: stat.run, gild: stat.gild, name: nameOf(cur()) }; };      // 시험용
 if (root()) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
