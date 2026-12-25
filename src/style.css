@@ -11510,6 +11510,7 @@ html body #app .ov.story.stg.drama.dr-wide .story-box[data-k] { min-height:0; }
 .s6-star::after { content:''; position:absolute; inset:18%; border-radius:50%; border:2px solid var(--c); opacity:0; }
 .s6-star.gone::after { opacity:.12; border-width:1px; transform:scale(1.1); }
 .s6-thread { transform-origin:0 50%; opacity:0; transition:opacity .9s ease; min-height:1px; } .s6-thread.on { opacity:.62; }
+.s6-stars .s6-l { transition:opacity 1.2s; } .s6-stars.dead .s6-l { opacity:0 !important; animation:none !important; }
 .s6-tw1,.s6-back { animation-direction:alternate-reverse; }
 @keyframes s6Tw { from { opacity:.15; } to { opacity:1; } }
 @keyframes s6Breath { from { opacity:.35; transform:scale(.94); } to { opacity:1; transform:scale(1.05); } }
