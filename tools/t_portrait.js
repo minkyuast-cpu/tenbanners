@@ -22,9 +22,11 @@ module.exports = async (page, shot, L, env) => {
     const bad = [];
     for (const n in shots) {
       const s = shots[n], r = await S.imgDiff(page, s.up[0], s.side[0], angle, path.join(OUT, n + '_' + angle + '.png')), d = S.boxDiff(s.up[1], s.side[1]);
-      const ok = r.soft <= LIMIT && !d.length; if (!ok) bad.push(n); console.log((ok ? 'ok  ' : 'BAD ') + angle + '° ' + n + ': 다른 점 ' + (r.soft * 100).toFixed(3) + '% · 칸 ' + s.up[1].length + (d.length ? ' · ' + d.slice(0, 4).join(' | ') : ''));
+      // 서막은 깃발과 카메라가 늘 움직인다: 몇 밀리초만 어긋나도 점이 달라진다
+      const ok = r.soft <= (n === 'prol_battle' ? LIMIT * 4 : LIMIT) && !d.length;
+      if (!ok) bad.push(n); console.log((ok ? 'ok  ' : 'BAD ') + angle + '° ' + n + ': 다른 점 ' + (r.soft * 100).toFixed(3) + '% · 칸 ' + s.up[1].length + (d.length ? ' · ' + d.slice(0, 4).join(' | ') : ''));
     }
-    A(!bad.length, angle + '°: every screen matches the upright one' + (bad.length ? ' — ' + bad.join() : ''));
+    A(!bad.length && Object.keys(shots).length >= (only ? only.length : S.SCENES.length), angle + '°: every screen matches the upright one' + (bad.length ? ' — ' + bad.join() : ' (' + Object.keys(shots).length + ')'));
   };
   if (PART.includes('a')) await compare(90, null, true);
   if (PART.includes('b')) await compare(270, ['title', 'town', 'tab_party', 'tab_map', 'battle'], false);

@@ -10,11 +10,12 @@ S.open = async (browser, url, o) => {
   page.on('console', m => { if (m.type() === 'error' && !quiet.test(m.text())) errs.push(m.text().slice(0, 400)); });
   await page.route(/^https?:/, r => /127\.0\.0\.1|localhost/.test(r.request().url()) ? r.continue() : r.abort());
   if (o.clock !== false) { await ctx.clock.install({ time: new Date('2026-12-20T05:00:00Z') }); await ctx.clock.pauseAt(new Date('2026-12-20T05:00:01Z')); }
-  await page.addInitScript((a) => {
+  await page.addInitScript(([a, clock]) => {
     let s = 20261225; window.__seed = n => { s = n; };
     Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    if (clock) { const now = performance.now.bind(performance), raf = window.requestAnimationFrame, t0 = now(); performance.now = () => now() - t0; window.requestAnimationFrame = f => raf(t => f(t - t0)); }      // 멈춘 시계도 창마다 몇 밀리초 어긋나 있다: 0 부터 맞춘다
     if (a != null) (globalThis.DS = globalThis.DS || {}).uprightFake = a;
-  }, o.angle == null ? null : o.angle);
+  }, [o.angle == null ? null : o.angle, o.clock !== false]);
   const g = { ctx, page, errs, o, ev: (f, a) => page.evaluate(f, a) };
   g.run = o.clock === false ? ms => page.waitForTimeout(ms) : ms => ctx.clock.runFor(ms);
   if (o.shut !== true) { await page.goto(url, { waitUntil: 'load' }); await S.boot(g); }
@@ -63,13 +64,13 @@ S.SCENES = [
   ['battle', async (g) => { await g.ev(() => { DS.G.quiet = true; DS.G.save.opt.cine = 'off'; }); await S.clear(g); await g.ev(() => { window.__seed(9); DS.ui.closeAll(); DS.startScenario(DS.scn(7)); DS.G.sim.hunt = true; }); await g.run(1200); await S.clear(g); await g.run(5000); await g.ev(() => { DS.G.pause = true; }); await g.run(400); }]
 ];
 S.tour = async (g, each, only) => { for (const [n, f] of S.SCENES) { await f(g); if (!only || only.includes(n)) await each(n); } };
-// 서막: 이름 칸 → 하늘 → 싸움. 예전 창의 판을 비우고 다시 연다
+// 서막: 이름 칸 → 하늘 → 열 사람 (첫 누름을 기다리는 곳). 예전 창의 판을 비우고 다시 연다
 S.prologue = async (g, each) => {
   const step = async ms => { if (g.o.clock === false) return g.run(ms); for (; ms > 0; ms -= 50) await g.ctx.clock.fastForward(50); };      // 한 걸음 0.05초 (서막이 한 번에 받는 가장 큰 걸음)
   for (let i = 0; i < 2; i++) { await g.ev(() => { try { localStorage.clear(); } catch (e) {} }); await g.page.reload({ waitUntil: 'load' }); await g.page.waitForFunction(() => window.DS && DS.boot && document.querySelector('#btnNew'), null, { timeout: 60000 }); await g.ev(() => document.fonts.ready.then(() => 1)); await g.run(2500); }
   await g.ev(() => { window.__seed(3); DS.loginGate = null; DS.prologueOff = false; DS.prologueForce = true; DS.PROLOGUE.adapt = false; document.querySelector('#btnNew').click(); }); await g.run(800);
   await each('name');
-  await g.ev(() => { document.querySelector('.prol-nin').value = '찡규민'; document.querySelector('.prol-ngo').click(); }); await g.run(6000);
+  await g.ev(() => { document.querySelector('.prol-nin').value = '찡규민'; document.querySelector('.prol-ngo').click(); }); await g.run(4000);
   await each('prol_sky');
   for (let i = 0; i < 60 && !(await g.ev(() => { const f = DS.prologueInfo(); return !!(f && f.prompt); })); i++) { await g.ev(() => { DS.PROLOGUE.every = 8; }); await step(1000); }
   await g.ev(() => { DS.PROLOGUE.every = 1; }); await g.run(300); await each('prol_battle');
