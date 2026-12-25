@@ -217,22 +217,17 @@ function drawGate(g, c, t, still) {
   g.fillStyle = '#f0c860'; for (i = 0; i < 9; i++) g.fillRect(x0 - 16 + i * 14, 7, 2, 2);
   g.restore();
 }
-// 문 위의 빛: 세 다리와 가는 기둥, 뾰족한 꼭지, 그리고 하늘에서 끌어내린 고리 열. 치수는 daejeon.js 가 그리는 한빛탑(tower)의 것을 그대로 옮겼다 (높이 270)
+// 문 위의 빛: 세 다리와 가는 기둥, 뾰족한 꼭지, 그리고 하늘에서 끌어내린 고리 열. 꼴은 본편의 한빛탑 그대로다 (scene6.js hanbit · 높이 270)
 //   S = { rise 기둥이 솟은 만큼 · ring 고리가 내려온 만큼 · lines 줄이 뻗은 만큼 · lock 잠긴 뒤 흐른 초(잠기기 전 -1) · pull 방금 당긴 힘(0~1 · 줄다리기) · slip 놓쳐서 올라가는 중 } · anc = 열 선대가 선 자리 [{ x, y, c 깃발색 }]
 //   고리 열은 하늘에 남아 있던 별 열 개다. 내려올 때마다 그 안에 다른 땅이 비친다 (5분의 1씩 또렷해진다)
-var TOWER = null;
-function towerPaths() {
-  if (TOWER) return TOWER;
-  try { TOWER = { legs: new Path2D('M-51 0L-18-103L-7-151H7L18-103L51 0H34L5-103L14 0H-14L-5-103L-34 0Z'), shaft: new Path2D('M-12-123L-8-200L-3-241H3L8-200L12-123Z'), dish: new Path2D('M-58-136L-36-145L-12-150H12L36-145L58-136L45-119L23-114L13-105H-13L-23-114L-45-119Z') }; } catch (x) { TOWER = {}; }
-  return TOWER;
-}
+var LIGHT = ['#8f8cc0', '#e6e4f6', '#fffbe8'];      // 빛으로 선 탑의 빛깔 (꼴은 본편의 한빛탑: scene6.js hanbit)
 function ringPos(i, S, t, still) {      // 고리 하나의 자리 (지도 화소)
   var a = starAt(i), q = Math.PI * (1.1 - i / 9 * 1.2), h = P.towerH * 16, cx = P.gx * 16 + 8, by = P.top * 16 + 2, ex = cx + Math.cos(q) * h * 0.38, ey = by - h * 0.5 - Math.sin(q) * h * 0.36, v = S.lock >= 0 ? 1 : cl(S.ring), e = v * v * (3 - 2 * v), j = 0;
   if (S.lock < 0 && !still) j = 5 * cl(S.pull || 0) + (S.slip && v > 0 ? Math.sin(t * 46 + i) * 1.6 : Math.sin(t * 2.2 + i) * 1.1);
   return { x: a.x + (ex - a.x) * e, y: a.y - 8 + (ey - a.y + 8) * e + j, r: 9.6 };
 }
 function drawSeal(g, S, anc, t, still) {
-  var cx = P.gx * 16 + 8, by = P.top * 16 + 2, s = P.towerH * 16 / 270, rise = cl(S.rise), ring = cl(S.ring), lock = S.lock >= 0, TP = towerPaths(), i, e, AR = DS.prolArt;
+  var cx = P.gx * 16 + 8, by = P.top * 16 + 2, s = P.towerH * 16 / 270, rise = cl(S.rise), ring = cl(S.ring), lock = S.lock >= 0, i, e, AR = DS.prolArt;
   if (rise <= 0) return;
   var pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1), pull = lock || still ? 0 : cl(S.pull || 0), show = lock ? 1 : Math.floor(ring * 5 + 1e-6) / 5;
   g.save(); g.translate(cx, by); g.scale(s, s); g.lineJoin = 'round';
@@ -241,21 +236,13 @@ function drawSeal(g, S, anc, t, still) {
   g.fillStyle = col; g.globalAlpha = (0.3 + 0.08 * pulse) * rise; g.fillRect(-52, -296 * rise, 104, 296 * rise);
   // 기둥: 아래에서 위로 자란다
   g.save(); g.beginPath(); g.rect(-70, -274 * rise, 140, 274 * rise + 2); g.clip();
-  if (TP.legs) {
-    g.globalAlpha = 0.3; g.strokeStyle = '#ffd98a'; g.lineWidth = 9; g.stroke(TP.legs); g.stroke(TP.shaft);
-    g.globalAlpha = 1; g.fillStyle = '#fff6d8'; g.fill(TP.legs); g.fill(TP.shaft);
-  } else { g.globalAlpha = 1; g.fillStyle = '#fff6d8'; g.fillRect(-8, -241, 16, 241); }
-  g.fillRect(-1.5, -270, 3, 46);
+  g.globalAlpha = 1; DS.scene6kit.hanbit(g, 0, 0, 270, { c: LIGHT, nodish: 1 });
   g.restore();
   if (rise >= 1) { g.globalAlpha = 0.35 + 0.3 * pulse; g.fillStyle = '#ff896a'; g.beginPath(); g.arc(0, -270, 9, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(0, -270, 4, 0, 6.2832); g.fill(); }
-  if (lock && TP.dish) {      // 잠기면 탑의 고리(전망대 자리)가 맺힌다
+  if (lock) {      // 잠기면 탑의 고리(전망대 자리)가 맺힌다
     e = still ? 1 : cl(S.lock / 0.9);
-    if (e < 1) { g.globalAlpha = (1 - e) * 0.8; g.strokeStyle = '#fff6d8'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, -135, 58 + 150 * e, 13 + 34 * e, 0, 0, 6.2832); g.stroke(); }      // 잠기는 순간 퍼지는 빛 고리
-    g.globalAlpha = 0.34 * e; g.strokeStyle = '#ffd98a'; g.lineWidth = 10; g.stroke(TP.dish);
-    g.globalAlpha = e; g.fillStyle = '#fff6d8'; g.fill(TP.dish);
-    g.fillStyle = '#ffffff'; g.fillRect(-36, -146, 72, 3);
-    g.fillStyle = '#ff9875'; g.fillRect(-53, -133, 106, 4);
-    g.fillStyle = '#f3d88e'; for (i = 0; i < 16; i++) g.fillRect(-47 + i * 6, -127, 4, 5);
+    if (e < 1) { g.globalAlpha = (1 - e) * 0.8; g.strokeStyle = '#fff6d8'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, -143, 58 + 150 * e, 13 + 34 * e, 0, 0, 6.2832); g.stroke(); }      // 잠기는 순간 퍼지는 빛 고리
+    g.globalAlpha = e; DS.scene6kit.hanbit(g, 0, 0, 270, { c: LIGHT, win: '#ffd98a' }); g.globalAlpha = 1;
   }
   g.restore();
   // 열 가문의 줄: 선 자리에서 제 고리까지. 고리가 내려올수록 왼쪽부터 하나씩 환해진다. 잠기면 스러진다
@@ -647,12 +634,12 @@ function afterFig(cls) {
 }
 function afterArt() {
   var W = 1520, H = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  var g = cv.getContext('2d'), i, x, T2 = towerPaths(), base = 368, gr;
+  var g = cv.getContext('2d'), i, x, base = 368, gr;
   // 새벽이 오기 전의 하늘 · 멀리 성벽과 잠긴 문 · 그 위의 빛의 탑
   gr = g.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#0b0a1c'); gr.addColorStop(0.6, '#1c1838'); gr.addColorStop(1, '#3a2a4c'); g.fillStyle = gr; g.fillRect(0, 0, W, 260);
   for (i = 0; i < 70; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.25 + (i % 5) * 0.1) + ')'; g.fillRect((i * 211) % W, (i * 89) % 170, 1.6, 1.6); }
   g.save(); g.translate(W / 2, 154); g.scale(0.56, 0.56);
-  if (T2.legs) { g.shadowColor = 'rgba(255,236,170,.7)'; g.shadowBlur = 26; g.fillStyle = '#fff3cf'; g.fill(T2.legs); g.fill(T2.shaft); g.fill(T2.dish); g.shadowBlur = 0; }
+  gr = g.createRadialGradient(0, -140, 10, 0, -140, 190); gr.addColorStop(0, 'rgba(255,236,170,.5)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(-190, -330, 380, 380); DS.scene6kit.hanbit(g, 0, 0, 270, { c: LIGHT, win: '#ffd98a', beacon: '#ff896a' });
   g.restore();
   g.fillStyle = '#17132a'; g.fillRect(0, 196, W, 70); for (x = 0; x < W; x += 34) g.fillRect(x, 186, 20, 12);      // 성벽
   g.fillStyle = '#0e0b1c'; g.fillRect(W / 2 - 92, 150, 184, 116); g.fillStyle = '#2a2244'; g.fillRect(W / 2 - 74, 166, 148, 100); g.fillStyle = '#17132a'; g.fillRect(W / 2 - 1.5, 166, 3, 100); g.fillStyle = '#8a6f3a'; g.fillRect(W / 2 - 40, 212, 80, 7);      // 잠긴 문과 빗장

@@ -1,7 +1,7 @@
 // 서막의 큰 그림 (6.0 · prologue.js 가 튼다): 별 스무 개 · 빨간 눈 · 하늘 높이의 문 · 별을 하나씩 등진 열 사람 · 하늘에서 본 왕의 등 · 닫히는 문틈의 얼굴 · 날마다 온 열 사람 · 이천 년 · 오늘 밤.
 //   그림마다 함수 하나다. g 는 CSS 화소 좌표(가로 W · 세로 H), T 는 그 장면이 시작한 뒤의 초. 같은 T 를 주면 언제나 같은 그림이 나온다 (멈춘 그림 · 건너뛰기 · 시험이 모두 이것에 기댄다).
 //   장면 = { segs: [{ text, d 머무는 초, still 멈춘 그림의 때 }], draw(g, W, H, T, still), cues: [[T, 할 일]] }  →  DS.prolArt.scene(이름, opt)
-//   바꿔 끼우는 곳: DS.prolArt.stars (별 스무 개) · DS.prolArt.eyes (빨간 눈). 장면 화가의 scene6.js 그림(starsTwenty · redEyes)이 오면 이 둘만 갈아 끼우면 된다.
+//   별 스무 개 · 빨간 눈 · 한빛탑은 본편의 큰 그림(scene6.js)을 그대로 빌린다. 처음과 끝에 같은 별, 같은 눈, 같은 탑이 나와야 하기 때문이다.
 //   글자는 그림에 넣지 않는다. 아무것도 말로 짚지 않는다: 위의 별 열과 아래의 별 열은 꼭짓점을 맞댄 모래시계 꼴이다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -113,22 +113,21 @@ function nightPlate(W, H) {
     for (i = 0; i < 230; i++) { g.globalAlpha = 0.14 + rnd(i * 7) * 0.4; g.fillStyle = i % 9 ? '#e8e4ff' : '#ffe0b0'; var s = rnd(i * 3) > 0.93 ? 1.5 : 0.9; g.fillRect(rnd(i * 13) * W, rnd(i * 17) * H * 0.86, s, s); } g.globalAlpha = 1;
   });
 }
-// 모래시계: 위의 열은 넷 · 셋 · 둘 · 하나로 좁아지고, 아래의 열은 하나 · 둘 · 셋 · 넷으로 벌어진다
-var TRI = []; (function () { for (var r = 0; r < 4; r++) for (var i = 0; i < 4 - r; i++) TRI.push([i - (3 - r) / 2, r]); })();
+// 별 스무 개는 본편의 큰 그림(scene6.js starsTwenty)과 같은 별이다: 같은 은하, 같은 자리, 같은 빛깔. 4화에 꺼지고 32화에 켜지는 그 별이 여기서 먼저 꺼진다
 var OUTSEQ = [0, 3, 5, 2, 6, 1, 4, 8, 7, 9];      // 꺼지는 차례 (넷째가 다가가 보는 별 · 마지막이 꼭짓점: 우리 별과 가장 가까운 별)
-var WORLDS = ['inf', 'cle', 'arc', 'cav', 'mag', 'mon', 'pike', 'mar', 'fly', 'sha'];
-function starXY(i, up, W, H) { var land = W > H, dx = Math.min(W * 0.2, H * 0.13, 92), dy = H * (land ? 0.09 : 0.077), cy = H * (land ? 0.4 : 0.41), t = TRI[i]; return { x: W / 2 + t[0] * dx + (rnd(i + (up ? 0 : 50)) - 0.5) * dx * 0.16, y: up ? cy - dy * (3.62 - t[1]) : cy + dy * (3.62 - t[1]) }; }
-// S = { lit(i 위의 별 0..1), low 아래 별의 밝기, zoom 0..1 (넷째 별로), city 0..1 (창문이 꺼진 만큼), pulse(i) }
+function sky20(W, H) { var d = Math.min(2, Math.max(1, window.devicePixelRatio || 1)); return once('sky20|' + Math.round(W) + 'x' + Math.round(H), function () { return DS.sceneFlat('starsTwenty', { old: 1, up: 10, down: 10 }, { w: Math.round(W), h: Math.round(H), dpr: d }); }); }
+// S = { lit(i 위의 별 0..1), low 아래 별의 밝기, zoom 0..1 (넷째 별로), city 0..1 (창문이 꺼진 만큼), pulse(i), burst(i) }
 function stars(g, W, H, T, S) {
-  var i, p, z = S.zoom || 0, f = starXY(OUTSEQ[3], true, W, H), e = z * z * (3 - 2 * z), k = 1 + 13 * e * e, r0 = Math.min(7.5, W * 0.019), R = r0 + (Math.min(W * 0.4, H * 0.27) - r0) * e * e, fx = mixN(f.x, W / 2, e), fy = mixN(f.y, H * 0.4, e);
-  g.drawImage(nightPlate(W, H), -W * 0.1 * e, -H * 0.1 * e, W * (1 + 0.2 * e), H * (1 + 0.2 * e));
-  for (var up = 1; up >= 0; up--) for (i = 0; i < 10; i++) {
-    if (up && i === OUTSEQ[3] && z > 0) continue; p = starXY(i, !!up, W, H); var x = fx + (p.x - f.x) * k, y = fy + (p.y - f.y) * k; if (x < -80 || x > W + 80 || y < -80 || y > H + 80) continue;
-    var L = up ? S.lit(i) : S.low == null ? 1 : S.low, pu = S.pulse ? S.pulse(i, !!up) : 0, col = WCOL[WORLDS[i]], r = r0 * (1 + 0.5 * pu) * (1 + e);
-    if (L <= 0.01) { g.strokeStyle = 'rgba(120,112,150,.22)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r0 * 0.7, 0, PI2); g.stroke(); continue; }
-    spark(g, x, y, r, col, L, 0.5 + 0.5 * Math.sin(T * 1.7 + i * 2.3 + up)); if (S.burst && up) { var b = S.burst(i); if (b > 0 && b < 1) { g.strokeStyle = ca('#ffffff', 0.8 * (1 - b)); g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r0 * (4.4 - 3.6 * b), 0, PI2); g.stroke(); } }
+  var P = sky20(W, H), z = S.zoom || 0, f = P.stars[0][OUTSEQ[3]], e = z * z * (3 - 2 * z), k = 1 + 2.6 * e * e, R = f.d * 0.16 + (Math.min(W * 0.4, H * 0.27) - f.d * 0.16) * e * e, fx = mixN(f.x, W / 2, e), fy = mixN(f.y, H * 0.4, e);
+  var ox = Math.min(0, Math.max(W - W * k, fx - f.x * k)), oy = Math.min(0, Math.max(H - H * k, fy - f.y * k)); g.drawImage(P.pic, ox, oy, W * k, H * k); if (e > 0) { g.fillStyle = 'rgba(4,4,16,' + (0.55 * e).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+  for (var up = 1; up >= 0; up--) for (var i = 0; i < 10; i++) {
+    if (up && i === OUTSEQ[3] && z > 0) continue; var p = P.stars[up ? 0 : 1][i], x = ox + p.x * k, y = oy + p.y * k, L = up ? S.lit(i) : S.low == null ? 1 : S.low, pu = S.pulse ? S.pulse(i, !!up) : 0, d = p.d * (1 + 0.8 * e), dim = 1 - 0.8 * e;
+    if (x < -d || x > W + d || y < -d || y > H + d) continue;
+    if (L < 1) { g.globalAlpha = (1 - L) * dim; g.drawImage(p.off, x - d / 2, y - d / 2, d, d); }
+    if (L > 0.01) { d *= 1 + 0.32 * pu + 0.05 * Math.sin(T * 1.7 + i * 2.3 + up); g.globalAlpha = Math.min(1, L) * dim; g.drawImage(p.on, x - d / 2, y - d / 2, d, d); }
+    g.globalAlpha = 1; if (S.burst && up) { var b = S.burst(i); if (b > 0 && b < 1) { g.strokeStyle = ca('#ffffff', 0.8 * (1 - b)); g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, p.d * (0.46 - 0.36 * b), 0, PI2); g.stroke(); } }
   }
-  if (z > 0) { var L4 = S.lit(OUTSEQ[3]); if (e < 0.35) spark(g, fx, fy, R, WCOL[WORLDS[OUTSEQ[3]]], L4 * (1 - e / 0.35), 0.5); if (e > 0.12) dyingCity(g, fx, fy, R, S.city || 0, sm(0.12, 0.4, e), L4, T); }
+  if (z > 0) { var L4 = S.lit(OUTSEQ[3]); if (e < 0.35) { var s4 = f.d * (1 + 1.4 * e); g.globalAlpha = L4 * (1 - e / 0.35); g.drawImage(f.on, fx - s4 / 2, fy - s4 / 2, s4, s4); g.globalAlpha = 1; } if (e > 0.12) dyingCity(g, fx, fy, R, S.city || 0, sm(0.12, 0.4, e), L4, T); }
 }
 function spark(g, x, y, r, col, a, tw) {      // 별빛: 네 갈래 살과 하얀 속
   glow(g, x, y, r * 4.6, col, 0.6 * a); g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = mixC(col, '#ffffff', 0.55);
@@ -141,14 +140,21 @@ function dyingCity(g, x, y, r, off, a, L, T) {
   g.save(); g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, PI2); g.clip(); g.translate(x, y); g.scale(s, s);
   var q = g.createLinearGradient(0, -100, 0, 100); q.addColorStop(0, mixC('#1a2452', '#05040c', off)); q.addColorStop(0.62, mixC('#e08a5e', '#0c0a16', off)); q.addColorStop(1, mixC('#40305a', '#040308', off)); g.fillStyle = q; g.fillRect(-100, -100, 200, 200);
   g.fillStyle = mixC('#3a3058', '#08060f', off); g.beginPath(); g.moveTo(-100, 22); g.lineTo(-62, -4); g.lineTo(-30, 16); g.lineTo(6, -16); g.lineTo(44, 14); g.lineTo(76, -6); g.lineTo(100, 14); g.lineTo(100, 60); g.lineTo(-100, 60); g.fill();
-  g.fillStyle = mixC('#1c1732', '#040308', off); g.beginPath(); g.moveTo(-3, -58); g.lineTo(1, -58); g.lineTo(6, -10); g.lineTo(18, 52); g.lineTo(-20, 52); g.lineTo(-8, -10); g.fill(); g.beginPath(); g.ellipse(-1, -8, 17, 5, 0, 0, PI2); g.fill();      // 도시 한가운데의 탑
+  DS.scene6kit.hanbit(g, -1, 52, 118, { c: ['#1c1732', '#4a4070', '#ffd2a8'].map(function (c) { return KM(c, '#040308', off); }), win: off < 0.35 ? '#ffe6a8' : null });      // 도시 한가운데의 탑: 그 세계의 한빛탑
   B.forEach(function (b, n) { g.fillStyle = mixC(n % 2 ? '#241c3c' : '#2e2549', '#050409', off * 0.9); g.fillRect(b[0], 52 - b[2], b[1], b[2]); for (j = 0; j * 9 < b[2] - 10; j++) for (i = 0; i * 5 + 5 < b[1]; i++) { var wx = b[0] + 3 + i * 5, on = rnd(n * 31 + j * 7 + i) > 0.3, t = (wx + 104) / 208 * 0.92 + rnd(n * 9 + j * 3 + i) * 0.05; if (!on || off > t) continue; g.fillStyle = (n + i + j) % 5 ? '#ffd98a' : '#fff4cf'; g.fillRect(wx, 52 - b[2] + 5 + j * 9, 2.8, 4.4); } });
   g.fillStyle = mixC('#2f4a7a', '#04030a', off); g.fillRect(-100, 52, 200, 48); g.fillStyle = 'rgba(255,217,138,.5)'; for (i = 0; i < 26; i++) { var rx = -96 + i * 7.6; if ((rx + 104) / 208 > off) g.fillRect(rx, 56 + rnd(i) * 30, 4, 1.4); }
   g.restore(); g.globalAlpha = 1;
   g.strokeStyle = ca('#fff4d8', 0.7 * a * L + 0.1 * a); g.lineWidth = Math.max(1.4, r * 0.022); g.beginPath(); g.arc(x, y, r, 0, PI2); g.stroke(); glow(g, x, y, r * 1.7, '#ffcf8a', 0.24 * L * a * (1 - off)); g.save(); g.globalAlpha = 0.3 * a * L; g.strokeStyle = '#fff'; g.lineWidth = r * 0.05; g.beginPath(); g.arc(x, y, r * 0.86, 3.5, 4.5); g.stroke(); g.restore();
 }
 // 빨간 눈 한 쌍: 별인가 싶은 점 둘. 깜빡이지 않는다. a 밝기 · s 크기
-function eyes(g, x, y, s, a) { if (a <= 0.005) return; for (var i = -1; i <= 1; i += 2) { var ex = x + i * s * 4.6; glow(g, ex, y, s * 6, '#ff2436', 0.55 * a); g.globalAlpha = a; g.fillStyle = '#ff3a48'; g.beginPath(); g.ellipse(ex, y, s * 1.25, s * 1.3, 0, 0, PI2); g.fill(); g.fillStyle = '#2a0008'; g.beginPath(); g.ellipse(ex, y, s * 0.26, s * 1.02, 0, 0, PI2); g.fill(); g.fillStyle = '#ffd0d0'; g.fillRect(ex - s * 0.62, y - s * 0.66, s * 0.36, s * 0.36); g.globalAlpha = 1; } }
+function eyes(g, x, y, s, a) {      // 멀리서 본 눈 한 쌍. 꿈돌이의 눈과 같은 세로로 긴 꼴
+  if (a <= 0.005) return; for (var i = -1; i <= 1; i += 2) { var ex = x + i * s * 3.1, w = s * 1.05, h = s * 2.3; glow(g, ex, y, s * 6, '#ff2436', 0.55 * a); g.globalAlpha = a; g.fillStyle = '#ff2a3a'; g.beginPath(); g.ellipse(ex, y, w, h, 0, 0, PI2); g.fill(); g.fillStyle = '#8c0016'; g.beginPath(); g.ellipse(ex, y + h * 0.08, w * 0.45, h * 0.66, 0, 0, PI2); g.fill(); g.fillStyle = '#ffe0e0'; g.beginPath(); g.ellipse(ex - w * 0.3, y - h * 0.5, w * 0.3, h * 0.2, 0, 0, PI2); g.fill(); g.globalAlpha = 1; }
+}
+function eyes20(W, H) { return once('eyes20|' + Math.round(W) + 'x' + Math.round(H), function () { return DS.sceneFlat('redEyes', { old: 1 }, { w: Math.round(W), h: Math.round(H), dpr: Math.min(2, Math.max(1, window.devicePixelRatio || 1)) }); }); }
+function bigEyes(g, W, H, a, T) {      // 하늘을 채운 눈: 4화의 그 눈 (scene6.js redEyes)
+  if (a <= 0.005) return; var P = eyes20(W, H), k = 1 + 0.035 * T;
+  g.globalAlpha = a; g.drawImage(P.pic, W / 2 - W * k / 2, H * 0.38 - H * 0.38 * k, W * k, H * k); g.globalAlpha = 1;
+}
 function eyeAt(W, H) { return { x: W / 2, y: H * (W > H ? 0.15 : 0.19) }; }
 function cloud(g, x, y, r, col, a) { for (var i = 0; i < 6; i++) { var q = i / 5 - 0.5; glow(g, x + q * r * 2.2, y + Math.sin(i * 2.1) * r * 0.22, r * (0.9 - Math.abs(q) * 0.6), col, a); } }
 // 억새 언덕 (이천 년 전, 가을)
@@ -261,10 +267,12 @@ function halfFace(g, W, H, gap, T, still) {
   if (!still && gap > 0.02) { g.fillStyle = 'rgba(190,178,220,.5)'; for (i = 0; i < 16; i++) { q = (T * (0.3 + rnd(i) * 0.4) + rnd(i * 3)) % 1; g.fillRect(cx + (i % 2 ? 1 : -1) * (w + 2 + rnd(i * 7) * 10), q * H, 1.8, 1.8); } var q; }      // 문이 돌을 긁어 떨어지는 가루
 }
 
-// ───────── 빛의 탑과 열 고리 (한빛탑의 치수 그대로 · daejeon.js) ─────────
-var TP = null;
-function towerPath() { if (!TP) { TP = { a: new Path2D('M-51 0L-18-103L-7-151H7L18-103L51 0H34L5-103L14 0H-14L-5-103L-34 0Z'), b: new Path2D('M-12-123L-8-200L-3-241H3L8-200L12-123Z'), c: new Path2D('M-58-136L-36-145L-12-150H12L36-145L58-136L45-119L23-114L13-105H-13L-23-114L-45-119Z') }; } return TP; }
-function tower(g, x, y, h, a, T, day) { var s = h / 270, P = towerPath(), c = mixC('#fff3cf', '#d8c9a8', day || 0); glow(g, x, y - h * 0.5, h * 0.62, '#ffe39a', 0.34 * a * (1 - (day || 0) * 0.7)); g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = 'rgba(20,14,34,.8)'; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(P.a); g.stroke(P.b); g.fillStyle = mixC('#6b6580', c, a); g.fill(P.a); g.fill(P.b); g.fillRect(-1.5, -270, 3, 34); g.stroke(P.c); g.fill(P.c); g.fillStyle = mixC('#6b6580', '#ff9875', a); g.fillRect(-53, -133, 106, 4); g.fillStyle = ca('#ff896a', a); g.beginPath(); g.arc(0, -270, 4.4, 0, PI2); g.fill(); g.restore(); }
+// ───────── 빛의 탑과 열 고리 ─────────
+var KIT = DS.scene6kit; function KM(a, b, k) { return KIT.mix(a, b, cl(k)); }
+function tower(g, x, y, h, a, T, day) {      // 본편의 한빛탑과 같은 탑 (scene6.js hanbit). a 불빛 0~1 · day 낮 0~1
+  day = day || 0; glow(g, x, y - h * 0.5, h * 0.62, '#ffe39a', 0.3 * a * (1 - day * 0.7));
+  KIT.hanbit(g, x, y, h, { c: [KM('#1c1a36', KM('#4a4a80', '#4a5a78', day), a), KM('#3a3850', KM('#b4b4d8', '#c4ccd8', day), a), KM('#5a5670', '#fff6e2', a)], win: a > 0.5 ? KM('#ffe6a8', '#8fb4c8', day * 0.8) : null, beacon: a > 0.5 ? '#ff6a5a' : null });
+}
 function ringSpot(i, x, y, h, r) { var a = Math.PI * (1.12 - i / 9 * 1.24); var w = Math.min(h * 0.5, x * 0.84); return { x: x + Math.cos(a) * w, y: y - h * 0.56 - Math.sin(a) * h * 0.46, r: r || Math.min(h * 0.066, x * 0.11) }; }      // 탑을 두른 고리 열: 어깨에서 어깨로 무지개처럼
 function rings(g, x, y, h, T, still, o) {      // o.show(i) 속의 그림 · o.lit(i) · o.blue(i) 푸른 불
   var i, p, L; g.strokeStyle = ca('#ffe39a', 0.3 * (o.line == null ? 1 : o.line)); g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 10; i++) { p = ringSpot(i, x, y, h); g.lineTo(p.x, p.y); } g.stroke();
@@ -408,7 +416,7 @@ function skyScene(TX, short) {
       var z = Z ? sm(Z[0], Z[1], T) * (1 - sm(Z[2], Z[3], T)) : 0, L = lit(T);
       DS.prolArt.stars(g, W, H, T, { lit: L, low: sm(0.8, 2.2, T), zoom: z, city: Z ? sm(16.2, 20.6, T) : 0, burst: function (i) { return (T - OFF[idx(i)]) / 0.5; }, pulse: function (i, up) { if (still || T > END) return 0; var c = ((T - 1.2) / P - i) % 10; if (c < 0) c += 10; return up || T < END ? Math.exp(-c * 1.5) * (up ? 1 : 0.35) : 0; } });
       if (z < 1) { g.save(); g.translate(0, H * 0.25 * z); reeds(g, W, H, still ? 0 : T, H * 0.8, 1); g.restore(); }
-      if (T > e0) { var t = T - e0, E = eyeAt(W, H), a = sm(0.5, 1.3, t) * (1 - sm(3.7, 4.7, t)); DS.prolArt.eyes(g, E.x, E.y + H * 0.08, 2.5, a); var c = sm(2.2, 4.8, t); if (c > 0) for (var i = 0; i < 9; i++) cloud(g, E.x + ((i % 2 ? 1 : -1) * (1 - c) * W * 0.9) + (i - 4) * W * 0.09, E.y + H * (0.05 + (i % 3) * 0.035), W * 0.15, '#16122c', 0.85 * c); }
+      if (T > e0) { var t = T - e0, a = sm(0.5, 1.3, t) * (1 - sm(3.7, 4.7, t)); bigEyes(g, W, H, a, t); }
       if (T < 0.9) { g.fillStyle = 'rgba(3,3,8,' + (1 - T / 0.9).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
     } };
 }
@@ -429,6 +437,6 @@ function todayScene(TX) {
 }
 DS.prolArt = { stars: stars, eyes: eyes, scene: function (k, TX, short) { return { sky: skyScene, ten: tenScene, days: daysScene, years: yearsScene, today: todayScene }[k](TX, short); },
   kingBack: kingBack, kingBackShot: kingBackShot, halfFace: halfFace, vign: vign, orb: orb, flag: flag, crest: crest, fig: fig, bust: bust, WCOL: WCOL, LINE: LINE, tower: tower, knock: knock,
-  warm: function (W, H) { LINE.forEach(crest); if (!W) return []; var d = Math.min(2, window.devicePixelRatio || 1), h = Math.min(560, Math.min(W * 0.78, H * 0.46) * d), sp = Math.min(W / 10.6, 96), h2 = Math.min(420, Math.min(sp * 2.9, H * 0.3) * d); return LINE.map(function (c) { return function () { fig(DS.lookName(c, 10), h); vign(c, 100); }; }).concat(LINE.map(function (c) { return function () { fig(DS.lookName(c, 10), h2); vign(c, 40); }; })); },      // 큰 사람 그림을 미리 하나씩 굽는 일감 (한 사람 1초의 장면이 끊기지 않게)
+  warm: function (W, H) { LINE.forEach(crest); if (!W) return []; var d = Math.min(2, window.devicePixelRatio || 1), h = Math.min(560, Math.min(W * 0.78, H * 0.46) * d), sp = Math.min(W / 10.6, 96), h2 = Math.min(420, Math.min(sp * 2.9, H * 0.3) * d); return [function () { sky20(W, H); }, function () { eyes20(W, H); }].concat(LINE.map(function (c) { return function () { fig(DS.lookName(c, 10), h); vign(c, 100); }; })).concat(LINE.map(function (c) { return function () { fig(DS.lookName(c, 10), h2); vign(c, 40); }; })); },      // 큰 사람 그림을 미리 하나씩 굽는 일감 (한 사람 1초의 장면이 끊기지 않게)
   free: function () { C = {}; } };
 })();

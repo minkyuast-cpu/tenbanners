@@ -164,11 +164,13 @@ function hanbit(g, x, y, h, o) {
   // 앞다리 셋: 위에서 모여 아래로 벌어지는 휜 다리
   [[-1, 0.55], [1, 1]].forEach(function (q) { var s = q[0]; g.beginPath(); g.moveTo(s * 44, -470); g.bezierCurveTo(s * 56, -300, s * 92, -130, s * 178, 0); g.lineTo(s * 128, 0); g.bezierCurveTo(s * 72, -130, s * 34, -260, s * 14, -470); g.closePath(); g.fillStyle = lin(g, s * 20, 0, s * 170, 0, q[0] > 0 ? [c[1], c[2], mix(c[1], c[2], 0.3)] : [mix(c[0], c[1], 0.7), c[0], mix(c[0], c[1], 0.4)]); g.fill(); });
   g.beginPath(); g.moveTo(-30, -470); g.bezierCurveTo(-26, -260, -40, -110, -62, 0); g.lineTo(-22, 0); g.bezierCurveTo(-8, -120, 4, -260, 14, -470); g.closePath(); g.fillStyle = lin(g, -60, 0, 14, 0, [c[0], mix(c[0], c[1], 0.9), c[1]]); g.fill();
-  // 전망대: 두 겹 접시
+  // 전망대: 두 겹 접시 (o.nodish: 서막에서 아직 고리가 맺히기 전의 탑)
+  if (!o.nodish) {
   g.beginPath(); g.moveTo(-46, -452); g.lineTo(-104, -492); g.lineTo(104, -492); g.lineTo(46, -452); g.closePath(); g.fillStyle = metal(104); g.fill();
   g.fillStyle = o.win ? mix(c[0], '#000000', 0.3) : c[0]; g.fillRect(-118, -520, 236, 30);
   if (o.win) { g.fillStyle = o.win; for (i = 0; i < 19; i++) if (h1(i + 4) > 0.12) g.fillRect(-113 + i * 12, -515, 8.4, 19); }
   g.beginPath(); g.moveTo(-132, -520); g.quadraticCurveTo(-138, -536, -118, -541); g.lineTo(-58, -568); g.lineTo(58, -568); g.lineTo(118, -541); g.quadraticCurveTo(138, -536, 132, -520); g.closePath(); g.fillStyle = metal(132); g.fill();
+  }
   // 원뿔 몸 · 마디 · 바늘
   g.beginPath(); g.moveTo(-50, -566); g.lineTo(-17, -846); g.lineTo(17, -846); g.lineTo(50, -566); g.closePath(); g.fillStyle = metal(48); g.fill();
   for (i = 0; i < 11; i++) { var yy = -592 - i * 23, w = lerp(47, 20, i / 10.6); g.fillStyle = A(c[0], 0.75); g.fillRect(-w, yy, w * 2, 7); if (o.win) { g.fillStyle = A(o.win, 0.85); g.fillRect(-w * 0.1, yy + 1.4, w * 0.95, 4); } }
@@ -240,10 +242,10 @@ S6.starsTwenty = function (p, L) {
   p.glow(0, 722, 460, '#ff9a6a', 0.62, 120);
   ridge(g, p, 3, 694, 58, 0.006, '#3b2c62', '#8a5578', { rim: A('#ffc8a0', 0.35), fog: 740 });
   p.glow(-150, 742, 300, '#ffb070', 0.5, 50);
-  city(g, 12, p.x0, p.x1, 742, 8, 40, '#1c1840', '#ffd890', { den: 0.42, w0: 9, w1: 20, env: function (u) { return 0.6 + 0.8 * f1(u * 9, 2); } });
-  hanbit(g, -196, 748, 128, { c: ['#14122e', '#57507c', '#ffd2a8'], win: '#ffe6a8', beacon: '#ff6a5a' }); p.glow(-196, 678, 40, '#ffcf90', 0.7);
-  water(p, 750, ['#8a5a86', '#3a2f70', '#141440', '#060716'], ['#ffd8b0', '#c89aff', '#1a1848', '#8fa8ff'], 27, 0.5); for (var i = 0; i < 26; i++) { g.globalAlpha = 0.5 * (1 - i / 27); el(g, -196 + (h1(i) - 0.5) * 12, 756 + i * 5, 5 + h1(i + 9) * 12, 1.2, '#ffd89a'); el(g, (h1(i + 3) - 0.5) * 30, 756 + i * 9, 10 + h1(i + 5) * 30, 1.5, '#e8d0ff'); } g.globalAlpha = 1;
-  hill(p, 872, ['#0d0c26', '#070714'], 21, 40); p.cut(function (g) { [[96, 60, 0], [136, 42, 1]].forEach(function (q) { folk(g, q[0], ridgeAt(21, 872, 40, 0.004, q[0]) + 4, q[1], { c: '#0a0918', flag: q[2] ? 0 : '#d8d4ea', wind: 1, cape: q[2] ? 0 : '#14122e', arms: q[2] ? 1.5 : 0.1, dir: q[2] ? -1 : 1 }); }); }, { rim: [[0, 2, '#e8c8ff', 0.9]], box: [40, 740, 180, 140] });
+  if (!L.old) city(g, 12, p.x0, p.x1, 742, 8, 40, '#1c1840', '#ffd890', { den: 0.42, w0: 9, w1: 20, env: function (u) { return 0.6 + 0.8 * f1(u * 9, 2); } });
+  if (!L.old) { hanbit(g, -196, 748, 128, { c: ['#14122e', '#57507c', '#ffd2a8'], win: '#ffe6a8', beacon: '#ff6a5a' }); p.glow(-196, 678, 40, '#ffcf90', 0.7); }
+  water(p, 750, ['#8a5a86', '#3a2f70', '#141440', '#060716'], ['#ffd8b0', '#c89aff', '#1a1848', '#8fa8ff'], 27, 0.5); for (var i = 0; !L.old && i < 26; i++) { g.globalAlpha = 0.5 * (1 - i / 27); el(g, -196 + (h1(i) - 0.5) * 12, 756 + i * 5, 5 + h1(i + 9) * 12, 1.2, '#ffd89a'); el(g, (h1(i + 3) - 0.5) * 30, 756 + i * 9, 10 + h1(i + 5) * 30, 1.5, '#e8d0ff'); } g.globalAlpha = 1;
+  hill(p, 872, ['#0d0c26', '#070714'], 21, 40); if (!L.old) p.cut(function (g) { [[96, 60, 0], [136, 42, 1]].forEach(function (q) { folk(g, q[0], ridgeAt(21, 872, 40, 0.004, q[0]) + 4, q[1], { c: '#0a0918', flag: q[2] ? 0 : '#d8d4ea', wind: 1, cape: q[2] ? 0 : '#14122e', arms: q[2] ? 1.5 : 0.1, dir: q[2] ? -1 : 1 }); }); }, { rim: [[0, 2, '#e8c8ff', 0.9]], box: [40, 740, 180, 140] });
   // 스무 별을 잇는 가는 빛: 위의 하나와 아래의 하나가 가운데에서 만난다
   p.end(0.5); p.twinkle(16, 40, 600);
   var Q = starSets(L), up = Q[0], dn = Q[1], off = Q[2];
@@ -502,7 +504,7 @@ S6.redEyes = function (p, L) {
     if (clear) { glow(g, 0, eh, ew * 2.2, '#ff9a6a', 0.55, eh * 0.7); glow(g, 0, eh * 0.2, ew * 1.6, '#6a5a9c', 0.35, eh); }
     else { g.fillStyle = lin(g, 0, -eh, 0, eh, ['rgba(60,0,12,.85)', 'rgba(120,0,20,.4)', 'rgba(255,150,60,.5)']); rr(g, -ew * 0.42, -eh * 0.72, ew * 0.84, eh * 1.5, ew * 0.42); g.fill(); glow(g, 0, eh * 0.75, ew * 1.5, '#ffb050', 0.8, eh * 0.45); }
     if (!far) {      // 눈에 비친 도시와 별
-      ridge(g, p, 4, eh * 0.6, 26, 0.02, clear ? '#3a2434' : '#4a0416', clear ? '#5a3a44' : '#a01420', { x0: -ew, x1: ew, bot: eh }); hanbit(g, k ? -12 : 12, eh * 0.66, 90, { c: clear ? ['#2a1a2c', '#8a6a70', '#ffe0c0'] : ['#3a0410', '#c03028', '#ffd0a0'] });
+      ridge(g, p, 4, eh * 0.6, 26, 0.02, clear ? '#3a2434' : '#4a0416', clear ? '#5a3a44' : '#a01420', { x0: -ew, x1: ew, bot: eh }); if (!L.old) hanbit(g, k ? -12 : 12, eh * 0.66, 90, { c: clear ? ['#2a1a2c', '#8a6a70', '#ffe0c0'] : ['#3a0410', '#c03028', '#ffd0a0'] });
       if (L.star || (!clear)) for (var i2 = 0; i2 < (L.star ? 34 : 7); i2++) { var x = lerp(-ew * 1.2, ew, r()), y = lerp(-eh * 0.8, eh * 0.55, r()), l = 22 + r() * 46; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 1.25); g.strokeStyle = lin(g, x, y, x + l, y - l * 1.25, ['rgba(255,255,230,.95)', 'rgba(255,210,150,0)']); g.lineWidth = 1.6 + r() * 2.2; g.stroke(); el(g, x, y, 1.8 + r() * 1.6, 1.8 + r() * 1.6, '#ffffff'); } }
     g.restore();
     g.globalAlpha = 0.95; el(g, -ew * 0.3, -eh * 0.6, ew * 0.3, eh * 0.17, '#ffffff', 0.15); if (!far) { g.globalAlpha = 0.6; el(g, ew * 0.42, eh * 0.62, ew * 0.12, eh * 0.07, '#ffffff', 0.15); } g.globalAlpha = 1;
@@ -511,8 +513,8 @@ S6.redEyes = function (p, L) {
   if (red && !far) { g.save(); g.globalCompositeOperation = 'lighter'; E.forEach(function (e) { glow(g, e[0], e[1] + 90, 110, '#ff8a3a', 0.4, 90); }); g.restore(); }
   // 아래: 갑천과 다리, 아주 작은 도시
   ridge(g, p, 8, 690, 52, 0.006, clear ? '#6f94b8' : shut ? '#26346c' : '#5c1226', clear ? '#d8d0b8' : shut ? '#4a5890' : '#e0563c', { fog: 740, rim: clear ? 'rgba(255,255,255,.6)' : shut ? 'rgba(170,190,255,.4)' : 'rgba(255,150,100,.6)' });
-  var dk = clear ? '#33506e' : shut ? '#10183c' : '#22061a'; city(g, 23, p.x0, p.x1, 742, 12, 62, dk, clear ? '#fff6d8' : shut ? '#ffd890' : '#ffb070', { den: 0.3, env: function (u) { return 0.5 + 0.8 * f1(u * 10, 2); } });
-  hanbit(g, 0, 748, 190, { c: clear ? ['#33506e', '#b0c4d0', '#ffffff'] : shut ? ['#10183c', '#44548c', '#cfe0ff'] : ['#1c0414', '#7c1c28', '#ffb080'], win: clear ? '#fff2c0' : '#ffd890' }); expo(g, 210, 744, 270, { dark: dk, leg: 16, red: clear ? 0 : '#d83a4a', blue: clear ? 0 : shut ? 0 : '#6a4a9c' });
+  var dk = clear ? '#33506e' : shut ? '#10183c' : '#22061a'; if (!L.old) city(g, 23, p.x0, p.x1, 742, 12, 62, dk, clear ? '#fff6d8' : shut ? '#ffd890' : '#ffb070', { den: 0.3, env: function (u) { return 0.5 + 0.8 * f1(u * 10, 2); } });
+  if (!L.old) hanbit(g, 0, 748, 190, { c: clear ? ['#33506e', '#b0c4d0', '#ffffff'] : shut ? ['#10183c', '#44548c', '#cfe0ff'] : ['#1c0414', '#7c1c28', '#ffb080'], win: clear ? '#fff2c0' : '#ffd890' }); if (!L.old) expo(g, 210, 744, 270, { dark: dk, leg: 16, red: clear ? 0 : '#d83a4a', blue: clear ? 0 : shut ? 0 : '#6a4a9c' });
   water(p, 756, clear ? ['#d8ecf0', '#7fb8d0', '#2a5a80', '#0c2038'] : shut ? ['#5868a8', '#26346c', '#0e1638', '#060814'] : ['#ff7a50', '#a01c2c', '#3a0820', '#0a0410'], clear ? ['#ffffff', '#fff0c8', '#5a98b8'] : shut ? ['#b8c8ff', '#0c1434', '#6a7cc0'] : ['#ffb080', '#2a0618', '#ff5a40'], 31);
   if (!shut) E.forEach(function (e) { for (i = 0; i < 40; i++) { var y = 762 + i * 8.6, w = (far ? 10 : 46) * (0.4 + r() * 0.8) * (1 + i * 0.012); g.globalAlpha = (1 - i / 42) * 0.75; el(g, e[0] * (1 + i * 0.004) + (r() - 0.5) * 16, y, w, 1.6 + i * 0.05, clear ? '#fffbe8' : i % 3 ? '#ff4a3a' : '#ffb070'); } }); g.globalAlpha = 1;
   if (clear) { g.save(); g.translate(E[0][0] + 6, 0); (function () { p.glow(E[0][0] + 6, 560, 90, '#dff6ff', 0.7); g.beginPath(); g.moveTo(0, 494); g.bezierCurveTo(10, 526, 27, 544, 27, 570); g.arc(0, 570, 27, 0, PI); g.bezierCurveTo(-27, 544, -10, 526, 0, 494); g.closePath(); g.fillStyle = rad(g, -8, 562, 46, ['#ffffff', '#bfeaff', '#4f9ad0']); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.4; g.stroke(); el(g, -9, 560, 6, 10, '#ffffff', 0.3); line(g, [0, 484, 0, 494], 'rgba(230,250,255,.8)', 3); })(); g.restore(); }
@@ -1240,6 +1242,15 @@ DS.scenePic = function (key, layer, o) {
   var t0 = performance.now(), p = new Paper(w, h, dpr, /^land_/.test(key)); p.el.dataset.scene = key; f(p, norm(layer)); DS.sceneMs = p.el._ms = performance.now() - t0;
   if (!o.fresh) { PICK.push({ id: id, el: p.el }); if (PICK.length > KEEP) PICK.shift(); }
   return p.el;
+};
+// 그림 한 장을 화폭 하나로 눌러 편다 (서막은 제 화폭에 그린다). 별은 따로 떼어 자리와 그림 두 장(켜짐, 꺼짐)으로 돌려준다. 층 old = 이천 년 전 (도시와 탑과 다리가 없다)
+DS.sceneFlat = function (key, layer, o) {
+  var e = DS.scenePic(key, layer, { w: o.w, h: o.h, dpr: o.dpr, fresh: 1 }); if (!e) return null;
+  var b = e.querySelector('.s6-c'), c = cv(b.width, b.height), g = c.getContext('2d'), st = [[], []];
+  function box(q) { return ['left', 'top', 'width', 'height'].map(function (k) { return parseFloat(q.style[k]) / 100; }); }
+  e.querySelectorAll('canvas').forEach(function (q) { if (q.closest('.s6-star')) return; if (q.classList.contains('s6-c')) { g.drawImage(q, 0, 0, c.width, c.height); return; } var r = box(q); if (!r.some(isNaN)) g.drawImage(q, r[0] * c.width, r[1] * c.height, r[2] * c.width, r[3] * c.height); });
+  e.querySelectorAll('.s6-star').forEach(function (q) { var r = box(q), k = q.querySelectorAll('canvas'); st[+q.dataset.row][+q.dataset.i] = { x: (r[0] + r[2] / 2) * o.w, y: (r[1] + r[3] / 2) * o.h, d: r[2] * o.w, off: k[0], on: k[1], col: q.style.getPropertyValue('--c').trim() }; });
+  return { pic: c, stars: st };
 };
 function still(e) { return !!(e.closest('.dr-still,.still') || (DS.ui && DS.ui.calm && DS.ui.calm()) || (DS.G && DS.G.quiet)); }
 // 그림을 HTML 글로도 걸 수 있게 하는 이름표: <s6-pic k="열쇠" l="{층}">. 붙는 순간 제 크기를 재서 그리고, 바로 앞에 걸렸던 그림 위로 스르르 겹친다

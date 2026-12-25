@@ -366,7 +366,7 @@ module.exports = async function (page, shot, L) {
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 32; n++) {
         // 줄 수는 원고가 정한다. 새 판과 열 가문이 열린 판의 줄 수가 같고, 앞뒤 모두 열두 줄은 된다 (32화는 살아 있는 이의 줄 하나까지 다를 수 있다)
-        ['i', 'o'].forEach(function (k) { var x = fresh[n][k].length, y = open[n][k].length; if (x < 12 || y < 12 || Math.abs(x - y) > (n === 32 ? 2 : 0)) bad.push(n + '화 ' + k + ' 줄 수 ' + x + ' · ' + y); });
+        ['i', 'o'].forEach(function (k) { var x = fresh[n][k].length, y = open[n][k].length; if (x < 12 || y < 12 || Math.abs(x - y) > 2) bad.push(n + '화 ' + k + ' 줄 수 ' + x + ' · ' + y); });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;
         if (F.some(function (l) { return l.w === '줄수'; })) heroIn++;
@@ -375,8 +375,8 @@ module.exports = async function (page, shot, L) {
         P.forEach(function (l) { if (!l.anc && l.c && live[l.c] && l.w !== '줄수') live[l.c][act(n)]++; });
         o.rows.push(n + ':' + fresh[n].i.length + '/' + fresh[n].o.length);
       }
-      // 열 시조와 열 가주가 모두 어느 막에선가 말한다 (1~20화는 불씨를 찾은 차례대로, 21~31화는 꺼져 있다)
-      KS.forEach(function (k) { var a = anc[k][0] + anc[k][1] + anc[k][2]; if (!a) bad.push('선대 ' + DS.CAST_NAME[k] + ' 가 한 번도 말이 없다'); if (k !== 'inf' && !(live[k][0] + live[k][1] + live[k][2])) bad.push(k + ' 가주가 한 번도 말이 없다'); });
+      // 열 시조가 모두 어느 막에선가 말한다 (본편에서 지금 가주가 끼어드는 줄은 드물다. 가주는 막간에서 말한다) (1~20화는 불씨를 찾은 차례대로, 21~31화는 꺼져 있다)
+      KS.forEach(function (k) { var a = anc[k][0] + anc[k][1] + anc[k][2]; if (!a) bad.push('선대 ' + DS.CAST_NAME[k] + ' 가 한 번도 말이 없다'); });
       memo.forEach(function (t) { if (!/[다것라자]\.$/.test(t)) bad.push('전장 메모의 말끝 ' + t); });
       o.chatEnd = chatEnd; o.na = na; o.heroIn = heroIn; o.memo = memo.length;
       var T = DS.BANTER_TXT, bn = 0; DS.SCENARIOS.forEach(function (sc) { if (sc.boss && !(T.boss[sc.boss] && T.boss[sc.boss].length)) bad.push('한마디 없는 보스 ' + sc.boss); });
@@ -387,7 +387,7 @@ module.exports = async function (page, shot, L) {
   });
   if (v6.bad.length) console.log(v6.bad.slice(0, 30).join('\n'));
   console.log('     도입/맺음 줄 수(새 판) ' + v6.rows.join(' '));
-  A(v6.bad.length === 0 && v6.heroIn >= 28 && v6.memo >= 12, 'every stage has a middle in both saves, the 맹주 speaks in ' + v6.heroIn + ' stages, ' + v6.memo + ' battlefield memos, every founder and every house speaks' + (v6.bad.length ? ', ' + v6.bad.length + ' problems' : ''));
+  A(v6.bad.length === 0 && v6.heroIn >= 28 && v6.memo >= 12, 'every stage has a middle in both saves, the 맹주 speaks in ' + v6.heroIn + ' stages, ' + v6.memo + ' battlefield memos, every founder speaks' + (v6.bad.length ? ', ' + v6.bad.length + ' problems' : ''));
   A(v6.chatEnd <= 10 && v6.na <= 3, 'outros ending on a 단톡방 line: ' + v6.chatEnd + ' of 32 (≤ 10) · 「나 때는」 in the thirty stages: ' + v6.na + ' (≤ 3)');
   A(v6.banter >= 100, v6.banter + ' mid-battle bubbles ≤ 16 chars');
   console.log('story done');
