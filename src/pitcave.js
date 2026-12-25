@@ -12,10 +12,10 @@ var EN = DS.ENEMIES, BO = DS.BOSSES, SK = DS.SKILLS; if (!EN || !BO || !SK || !D
 
 // ───────── 갱도에만 나오는 몬스터 ─────────
 SK.e_chomp = SK.e_chomp || { name: '덥석', tick: 40, rng: [1, 1], tg: 'enemy', fx: 'slash', cd: 6, eff: [{ t: 'dmg', m: 1.5 }, { t: 'status', s: 'slow', dur: 3 }] };
-EN.goldSlime = { name: '금빛 슬라임', kind: 'beast', mt: 'foot', sprite: 'goldSlime', skills: ['e_mirage'],
+EN.goldSlime = { name: '금빛 별똥', kind: 'beast', mt: 'foot', sprite: 'goldSlime', skills: ['e_mirage'],
   base: { hp: 54, atk: 9, def: 12, mag: 0, res: 10 }, grow: { hp: 5.0, atk: 0.9, def: 1.5, mag: 0, res: 1.2 }, spd: 14, mv: 0.7, rng: [1, 1], atk: 'melee', info: '단단하고 잽싸다. 잡으면 골드를 쏟는다.' };
-EN.mimic = { name: '궤짝 흉내쟁이', kind: 'beast', mt: 'foot', sprite: 'mimic', skills: ['e_chomp'],
-  base: { hp: 80, atk: 17, def: 9, mag: 0, res: 6 }, grow: { hp: 7.2, atk: 1.5, def: 1.2, mag: 0, res: 0.8 }, spd: 9, mv: 1.2, rng: [1, 1], atk: 'melee', info: '보물 궤짝인 척한다. 입이 크다. 잡으면 골드가 쏟아진다.' };
+EN.mimic = { name: '빵 상자 도깨비', kind: 'beast', mt: 'foot', sprite: 'mimic', skills: ['e_chomp'],
+  base: { hp: 80, atk: 17, def: 9, mag: 0, res: 6 }, grow: { hp: 7.2, atk: 1.5, def: 1.2, mag: 0, res: 0.8 }, spd: 9, mv: 1.2, rng: [1, 1], atk: 'melee', info: '빵 상자인 척한다. 입이 크다. 잡으면 골드가 쏟아진다.' };
 DS.PIT_ONLY = { goldSlime: 8, mimic: 14 };      // 갱도 전용 몬스터 → 골드 배율
 
 // ───────── 굴지기와 굴의 주인 ─────────
@@ -36,7 +36,7 @@ function mulOf(like, p) {
 var ENR = function (add, say, th) { return { th: th || 0.4, atk: 0.12, spd: 0.15, add: add, say: say || '격노' }; };
 function boss(key, o, p) { o.mul = mulOf(o.like, p); if (o.guard == null) o.guard = 4; if (o.sz) { o.sprite = 'bb_' + key; o.pal = ''; } else { o.sprite = o.sprite || 'b_brute'; o.pal = key; } if (!BO[key]) BO[key] = o; }
 // 굴지기 (한 칸)
-boss('pc_gobK', { name: '꺽다리', title: '고블린 굴지기', like: 'orc', skills: ['b_charge', 'b_howl', 'e_smash'] }, { def: 0.9, res: 0.9, spd: 1.1 });
+boss('pc_gobK', { name: '꺽다리', title: '그늘 굴지기', like: 'orc', skills: ['b_charge', 'b_howl', 'e_smash'] }, { def: 0.9, res: 0.9, spd: 1.1 });
 boss('pc_wetK', { name: '고인 물', title: '물 고인 굴지기', like: 'stormcaller', sprite: 'b_caster', mt: 'swim', passive: 'marine', kind: 'spirit', skills: ['b_tide', 'e_soak', 'e_chain'] }, { hp: 0.95, def: 0.75, res: 1.4, spd: 1.1 });
 boss('pc_iceK', { name: '서리지기', title: '얼음 굴지기', like: 'iceGolem', skills: ['b_boulder', 'b_harden', 'bb_stomp'], aura: { s: 'slow', r: 1, dur: 3 } }, { res: 1.1 });
 boss('pc_lavaK', { name: '불지기', title: '쇳물 굴지기', like: 'salamander', tags: ['fire'], passive: 'fireborn', skills: ['b_erupt', 'e_firewall', 'e_smash'], aura: { s: 'burn', r: 1, p: 2, dur: 4 } }, { def: 0.85, res: 1.2, mag: 0.8 });
@@ -47,7 +47,7 @@ boss('pc_rotK', { name: '역병지기', title: '썩은 굴지기', like: 'cultis
 boss('pc_bloodK', { name: '피지기', title: '붉은 굴지기', like: 'demon', sprite: 'b_demon', tags: ['demon'], skills: ['b_cross', 'b_breath', 'e_smash'] }, { atk: 0.92, mag: 0.6 });
 boss('pc_duskK', { name: '그림자지기', title: '어스름 굴지기', like: 'shade', sprite: 'b_caster', tags: ['demon'], skills: ['e_shadow', 'b_scythe', 'b_blink'] }, { hp: 0.9, def: 0.85, res: 1.3, spd: 1.1 });
 // 굴의 주인 (큰 몸). 돌무쇠 · 바닥 큰지렁이 · 갱도 거신은 2.3.0 의 것 그대로 (bigmon.js)
-boss('pc_gobL', { name: '고블린 임금 뚝심', title: '고블린 굴의 주인', like: 'orc', sz: [2, 2], skills: ['b_sumGob', 'bb_rush', 'b_howl', 'bb_stomp', 'e_smash'], enr: ENR(['bu_cataclysm'], '임금이 방망이를 고쳐 쥔다') }, { hp: 1.2, atk: 1.08, def: 0.95, res: 0.9, spd: 1.05 });
+boss('pc_gobL', { name: '그늘 임금 뚝심', title: '그늘 굴의 주인', like: 'orc', sz: [2, 2], skills: ['b_sumGob', 'bb_rush', 'b_howl', 'bb_stomp', 'e_smash'], enr: ENR(['bu_cataclysm'], '임금이 방망이를 고쳐 쥔다') }, { hp: 1.2, atk: 1.08, def: 0.95, res: 0.9, spd: 1.05 });
 boss('pc_wetL', { name: '늪 임금 꾸룩', title: '물 고인 굴의 주인', like: 'toad', sz: [2, 2], mt: 'swim', passive: 'marine', skills: ['bb_pool', 'b_venom', 'bb_slam'], enr: ENR(['bu_plague'], '울음주머니가 부푼다') }, { hp: 0.82, atk: 0.9, def: 0.9, res: 1.1, mag: 0.75 });
 boss('pc_iceL', { name: '얼음 구렁이 시리', title: '얼음 굴의 주인', like: 'iceThorn', sz: [4, 2], kind: 'beast', mv: 1.1, skills: ['bb_frostbreath', 'bb_burrow', 'bb_tail', 'b_frost'], enr: ENR(['bu_glacier'], '굴이 통째로 언다', 0.35) }, { hp: 0.95, def: 0.95, res: 0.8, mag: 0.75, spd: 0.95 });
 boss('pc_lavaL', { name: '쇳물 거인 부글', title: '쇳물 굴의 주인', like: 'magma', sz: [2, 2], kind: 'giant', tags: ['fire'], passive: 'fireborn', skills: ['b_erupt', 'bb_slam', 'bb_meteor', 'e_smash'], enr: ENR(['bu_inferno'], '쇳물이 넘친다') }, { hp: 0.9, atk: 0.95, res: 0.8, mag: 0.7 });
@@ -61,20 +61,20 @@ if (DS.BIG_BOSSES) DS.BIG_BOSSES = Object.keys(BO).filter(function (k) { return 
 
 // 보스 카드의 글 (이름 밑 한 줄 · 첫마디 · 마지막 말)
 var LB = {
-  pc_gobK: ['고블린 굴지기', '통행세다. 없으면 돌아가라.', '거스름돈은… 없다…'],
+  pc_gobK: ['그늘 굴지기', '통행세다. 없으면 돌아가라.', '거스름돈은… 없다…'],
   pc_wetK: ['물 고인 굴지기', '(물이 일어선다. 젖은 발자국이 이쪽으로 온다.)', '(물이 도로 눕는다.)'],
   pc_iceK: ['얼음 굴지기', '(얼음 기둥이 고개를 돌린다.)', '(금이 간다. 조용히 무너진다.)'],
-  pc_lavaK: ['쇳물 굴지기', '불 꺼뜨리지 마라. 이천 년째 당번이다.', '교대는… 언제 오나…'],
+  pc_lavaK: ['쇳물 굴지기', '불 꺼뜨리지 마라. 천 년째 내가 본다.', '이제… 네가 봐라…'],
   pc_tombK: ['잊힌 무덤의 굴지기', '조용히 해라. 다들 겨우 잠들었다.', '이제… 나도 좀… 눕자…'],
   pc_gemK: ['수정 굴지기', '(빛나는 돌덩이가 일어선다. 만지지 말라는 뜻이다.)', '(빛이 꺼진다. 그냥 돌이다.)'],
   pc_sandK: ['모래 굴지기', '(모래가 솟는다. 집게가 먼저 나온다.)', '(모래 속으로 꺼진다.)'],
   pc_rotK: ['썩은 굴지기', '기침 한 번만 하고 가라. 금방 옮는다.', '약은… 안 듣는다…'],
-  pc_bloodK: ['붉은 굴지기', '빚 갚으러 왔나. 이자가 붙었다.', '원금은… 남았다…'],
+  pc_bloodK: ['붉은 굴지기', '여기까지 내려온 놈은 오랜만이군.', '위로… 가져가라…'],
   pc_duskK: ['어스름 굴지기', '(네 그림자가 너보다 먼저 움직인다.)', '(그림자가 제자리로 돌아온다.)'],
-  pc_gobL: ['고블린 굴의 주인', '여기 금은 다 내 거다. 네 주머니 것도 포함이다.', '왕관은… 놓고 가라… 빌린 거다…'],
+  pc_gobL: ['그늘 굴의 주인', '여기 금은 다 내 거다. 네 주머니 것도 포함이다.', '왕관은… 놓고 가라… 빌린 거다…'],
   pc_wetL: ['물 고인 굴의 주인', '(늪이 운다. 한 번 울 때마다 물이 찬다.)', '(큰 물방울 하나가 터진다.)'],
   pc_iceL: ['얼음 굴의 주인', '(얼음 밑에서 긴 것이 돈다. 한 바퀴가 굴 전체다.)', '(얼음이 갈라지고, 다시 언다.)'],
-  pc_lavaL: ['쇳물 굴의 주인', '식기 전에 쳐라. 그게 대장간 법이다.', '잘… 벼렸다…'],
+  pc_lavaL: ['쇳물 굴의 주인', '식기 전에 쳐라. 그게 쇳물 굴 법이다.', '잘… 벼렸다…'],
   pc_tombL: ['잊힌 무덤의 주인', '누가 깨웠나. 오 분만 더 잔다고 했다.', '오 분만… 더…'],
   pc_gemL: ['수정 굴의 주인', '(벽의 보석이 한꺼번에 깜빡인다. 모두 눈이다.)', '(눈이 하나씩 감긴다.)'],
   pc_rotL: ['썩은 굴의 주인', '(윙 소리가 굴을 채운다. 숨을 참아도 들린다.)', '(소리가 멎는다. 냄새는 남는다.)'],
@@ -88,7 +88,7 @@ if (DS.LORE) { DS.LORE.boss = DS.LORE.boss || {}; if (DS.LORE.boss.pitGolem) DS.
 var NAT = function (base, f) { return { base: base || '.', wall: 'M', f: f }; };
 var CAVES = DS.CAVES = [
   { id: 'mine', n: '버려진 갱도', d: '버팀목이 썩었다. 곡괭이 소리가 아직 난다.', th: 'ruins', lay: ['hall', 'fort', 'gate', 'hall', 'hall'], mobs: ['skeleton', 'golem', 'darkMage', 'skelArcher', 'ghost'], keep: 'keeper', lord: 'pitGolem', tr: ['hard', 'swarm'], mk: 1, c: '#b9a88a' },
-  { id: 'gob', n: '고블린 굴', d: '누가 먼저 살았는지는 묻지 마라. 지금은 고블린 것이다.', th: 'canyon', lay: ['cave'], cav: NAT('.', [['h', 0.62, 3], ['M', 0.82, 3], ['p', 0.9, 2, 5, 14]]), mobs: ['goblin', 'gobArcher', 'gobShaman', 'gobRider', 'rockOrc', 'boomer'], keep: 'pc_gobK', lord: 'pc_gobL', tr: ['swarm', 'fast'], mk: 1.06, c: '#8fc46a' },
+  { id: 'gob', n: '그늘 굴', d: '누가 먼저 살았는지는 묻지 마라. 지금은 그늘 것이다.', th: 'canyon', lay: ['cave'], cav: NAT('.', [['h', 0.62, 3], ['M', 0.82, 3], ['p', 0.9, 2, 5, 14]]), mobs: ['goblin', 'gobArcher', 'gobShaman', 'gobRider', 'rockOrc', 'boomer'], keep: 'pc_gobK', lord: 'pc_gobL', tr: ['swarm', 'fast'], mk: 1.06, c: '#8fc46a' },
   { id: 'wet', n: '물 고인 굴', d: '발목까지 찬다. 물 밑에서 뭔가 본다.', th: 'swamp', lay: ['cave'], cav: NAT('.', [['s', 0.6, 3], ['w', 0.74, 4, 4, 15]]), mobs: ['lizard', 'toad', 'leech', 'stormcaller', 'crab'], keep: 'pc_wetK', lord: 'pc_wetL', tr: ['venom', 'hard'], mk: 0.95, mkL: 0.9, c: '#6fb6c8' },
   { id: 'ice', n: '얼음 굴', d: '숨이 얼어 떨어진다. 미끄러지면 끝이다.', th: 'snow', lay: ['cave'], cav: NAT('.', [['i', 0.5, 4], ['w', 0.78, 3, 4, 15], ['p', 0.87, 2, 4, 15]]), mobs: ['iceGolem', 'frostWisp', 'iceThorn', 'ghost', 'skelGuard'], keep: 'pc_iceK', lord: 'pc_iceL', tr: ['rime', 'hard'], mk: 1, c: '#a8dcf0' },
   { id: 'lava', n: '쇳물 굴', d: '옛 대장간의 불이 아직 안 꺼졌다.', th: 'lava', lay: ['cave'], cav: NAT('.', [['L', 0.66, 3, 4, 15], ['h', 0.72, 4], ['M', 0.86, 3]]), mobs: ['salamander', 'magma', 'boomer', 'hellhound', 'emberSeer', 'cultist'], keep: 'pc_lavaK', lord: 'pc_lavaL', tr: ['ember', 'rage'], mk: 1, c: '#ff9a4a' },
@@ -119,8 +119,8 @@ var TR = DS.CAVE_TR = {
   ember: { n: '불길 이는 층', d: '바닥에서 불길이 자꾸 솟는다', env: { k: 'fire', s: 'burn' }, c: '#ff9a3c' },
   rime:  { n: '살얼음 층', d: '바닥에 서리가 자꾸 낀다. 밟으면 느려진다', env: { k: 'frost', s: 'slow' }, c: '#a8dcf0' },
   gold:  { n: '금맥 층', d: '층 골드가 절반 더. 적의 체력이 15% 많다', goldK: 1.5, hp: 1.15, good: 1, c: '#f6cf57' },
-  chest: { n: '궤짝 층', d: '궤짝 흉내쟁이가 숨어 있다. 잡으면 골드가 쏟아진다', add: ['mimic'], good: 1, c: '#f6cf57' },
-  gslime:{ n: '금빛 층', d: '금빛 슬라임 둘이 돌아다닌다. 잡으면 골드가 쏟아진다', add: ['goldSlime', 'goldSlime'], good: 1, c: '#f6cf57' }
+  chest: { n: '빵 상자 층', d: '빵 상자 도깨비가 숨어 있다. 잡으면 골드가 쏟아진다', add: ['mimic'], good: 1, c: '#f6cf57' },
+  gslime:{ n: '금빛 층', d: '금빛 별똥 둘이 돌아다닌다. 잡으면 골드가 쏟아진다', add: ['goldSlime', 'goldSlime'], good: 1, c: '#f6cf57' }
 };
 var TR_ANY = ['rage', 'fast', 'hard', 'swarm', 'elite'], TR_GOOD = ['gold', 'chest', 'gslime'];
 DS.CAVE_ENV = { every: 6, n: 5, dur: 7, p: 2, first: 4 };      // 바닥의 위험: every 초마다 n 칸 · dur 초 남는다 · 초마다 체력의 p%

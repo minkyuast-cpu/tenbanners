@@ -42,7 +42,7 @@ var MAIN = {
   pike: { dm: { vs: 'slow', vx: 1.4 }, k: 0.95, add: [{ t: 'status', s: 'slow', dur: 8 }], w: '물리', x: '둔화된 적에게 1.4배', d: '둔화.', fx: 'thrust', ic: 'skewer' },
   arc:  { dm: { vs: 'low', vx: 1.5 }, k: 0.95, add: [], w: '물리', x: '체력이 절반 아래면 1.5배', d: '', fx: 'arrowRain', ic: 'volley' },
   cle:  { dm: { type: 'magic', stat: 'mix' }, k: 0.95, add: [{ t: 'gauge', v: -50 }], w: '기공', d: '행동 게이지를 크게 깎는다.', fx: 'palm', ic: 'fist' },
-  mon:  { dm: { type: 'holy' }, k: 0.95, add: [{ t: 'aura', r: 2, m: 1.0 }], w: '신성', x: '망자, 악마에게 1.5배', d: '둘레 2칸 아군을 고친다.', fx: 'holy', ic: 'sun' },
+  mon:  { dm: { type: 'holy' }, k: 0.95, add: [{ t: 'aura', r: 2, m: 1.0 }], w: '신성', x: '잔상, 짙은 그늘에게 1.5배', d: '둘레 2칸 아군을 고친다.', fx: 'holy', ic: 'sun' },
   mag:  { dm: { type: 'magic', vs: 'burn', vx: 1.3 }, k: 0.95, add: [{ t: 'status', s: 'burn', dur: 8, p: 3 }], w: '불', x: '화상 입은 적에게 1.3배', d: '화상.', fx: 'fire', ic: 'flame' },
   sha:  { dm: { type: 'magic', drain: 0.4 }, k: 0.9, add: [{ t: 'status', s: 'poison', dur: 10, p: 4 }], w: '흑마법', x: '준 피해의 40%를 되찾는다', d: '중독.', fx: 'dark', ic: 'drain' }
 };

@@ -16,7 +16,7 @@ DS.lampStart = function (sim, sv, sc, map) {
     var a = { key:g, pos:point, n:posts.length+1, lit:false, seen:false };
     posts.push(a); by[g] = a;
   }
-  sim.lamps = { id:sc.id, posts:posts, by:by, waves:waves, theme:'', gen:!!sc.gen, lit:0 };
+  sim.lamps = { id:sc.id, posts:posts, by:by, waves:waves, theme:thread(sv,sc.id), gen:!!sc.gen, lit:0 };
   DS.lampRead(sim);
 };
 // 서로 다른 두 무리가 한꺼번에 붙거나 한 무리를 건너뛰기도 한다. 아직 안 온 습격이나 보스의 호위는 세지 않는다.
@@ -99,12 +99,21 @@ DS.lampStep = function (s,u,o) {
   return (!s.occ[j] || s.canSwap(u,s.occ[j])) && s.pass(u.mt,j%s.w,Math.floor(j/s.w)) &&
     !meeting(s,foes(s));
 };
-// 표지판과 지게, 이름과 콧노래, 작은 의자와 교대 등불. 한 가지를 고른 다음 판부터 길에 남는다.
-var scenes = {};
+// 그 화의 곳에서만 하는 두 마디 [첫 불, 대답]. 갈림길 바로 다음 화(4 · 14 · 25)는 고른 답에 따라 다르다. 한 줄 16자 안쪽.
+var scenes = {
+  1: ['여기 집은 안 떨어졌어.', '말뚝도 있네. 묶고 가자.'],
+  2: ['밤인데 발밑은 보인다.', '새끼들도 따라와. 천천히.'],
+  3: ['발자국 하나가 연못이네.', '물 찼다. 돌아서 가자.'],
+  4: { '': ['끝을 꼭 보고 건너자.', '여기까진 길 있어!'], '3a': ['아래 억쇠 등불 보인다.', '저 불 쪽이 진짜 집이야.'], '3b': ['억쇠가 밑에서 받친대.', '그럼 뛰어도 되겠네.'] },
+  14: { '': ['켜니까 더 무서운데.', '그래도 켜 두자.'], '13a': ['마루네는 지금 누가 설까.', '국자 든 사람. 든든하지.'], '13b': ['하룻밤 약속, 잊지 마.', '나가야 지키지.'] },
+  15: ['오르는데 내려가는 기분.', '난간 꼭 잡아. 위든 아래든.'],
+  16: ['(작게) 불은 낮게 들어.', '(작게) …얼음.'],
+  25: { '': ['(불을 들어 보인다)', '(고개를 끄덕인다)'], '24a': ['(빵을 반으로 나눈다)', '(큰 쪽을 건넨다)'], '24b': ['(보리 어깨를 툭 친다)', '(보리가 웃는다)'] }
+};
 DS.lampSay = function (r, who, reply) {
   var set = scenes[r.id], line = set && (Array.isArray(set) ? set : set[r.theme]);
-  if (who.cls === 'mar' && line && !r.gen) return '악! ' + line[reply ? 1 : 0];
-  if (who.cls === 'mar') return reply ? '악! 맨 뒤까지 다 왔습니다!' : '악! 등불은 제가 듭니다!';
+  if (who.cls === 'mar' && line && !r.gen && r.id !== 25) return '악! ' + line[reply ? 1 : 0];
+  if (who.cls === 'mar' && (r.gen || !line)) return reply ? '악! 맨 뒤까지 다 왔습니다!' : '악! 등불은 제가 듭니다!';
   if (r.gen) return reply ? '다음 애도 켤 수 있게 낮춰 달자.' : '옛날 심지가 아직 따뜻해.';
   if (line) return line[reply ? 1 : 0];
   if (reply) return r.first !== who.id ? '이제 내가 들게. 손 좀 녹여.' : '다음 불은 네 키에 맞췄어.';
@@ -204,36 +213,16 @@ DS.lampFrame = function (s,evs) {
   v.bark(u.id, DS.lampSay(r,u,a.reply), 2.5);
   r.next = v.time+3; r.word = null;
 };
-// 불을 놓은 자리는 길을 막지 않는 바닥그림이다. 옛 선택은 매듭·팻말·기둥에도 남는다.
-function lantern(g,p,theme,spring) {
+// 불을 놓은 자리는 길을 막지 않는 바닥그림이다.
+function lantern(g,p) {
   var x = p[0]*16+8, y = p[1]*16+9;
   g.save(); g.translate(x,y);
   function rect(x,y,w,h,c) { g.fillStyle=c; g.fillRect(x,y,w,h); }
-  var ink='#282032', oak='#a8673a', cream='#ffe38b', gold='#ffac3b', teal='#65dacf';
+  var ink='#282032', oak='#a8673a', cream='#ffe38b', gold='#ffac3b';
   rect(-6,4,12,2,'#1a162667');
   rect(-3,-9,3,14,ink);rect(-2,-8,1,12,oak);rect(-4,-9,10,2,ink);
   rect(0,-7,6,7,ink);rect(1,-6,4,5,gold);rect(2,-5,2,3,'#fff6ad');
   rect(2,0,2,2,'#d14f34');
-  if (theme === '3a') {
-    rect(-8,-5,9,5,ink);rect(-7,-4,7,3,cream);rect(-9,-4,2,3,ink);rect(-8,-3,3,1,cream);
-  } else if (theme === '3b') {
-    rect(-7,-3,6,8,ink);rect(-6,-2,4,6,oak);rect(-6,0,4,1,cream);rect(-5,-3,1,7,cream);
-  } else if (spring && theme === '13a') {
-    // 봄이가 그린 한 귀 토끼. 전투를 마친 빈 칸에만 남긴다.
-    rect(-10,-7,9,8,ink);rect(-9,-6,7,6,'#fff2cc');rect(-9,-11,3,5,ink);rect(-8,-10,1,5,cream);
-    rect(-7,-4,1,2,ink);rect(-4,-4,1,2,ink);rect(-6,-1,2,1,'#cd4834');
-  } else if (spring && theme === '13b') {
-    rect(-10,-4,10,5,ink);rect(-9,-3,8,3,teal);rect(-7,-7,4,1,cream);rect(-9,-10,8,1,cream);
-  } else if (theme === '13a') {
-    rect(-6,-8,5,12,ink);rect(-5,-7,3,10,teal);rect(-4,-6,1,3,ink);rect(-4,-1,1,3,ink);
-  } else if (theme === '13b') {
-    rect(-7,-9,1,6,ink);rect(-9,-4,3,2,ink);rect(-6,-9,2,2,ink);
-    rect(-8,-10,1,6,teal);rect(-10,-5,3,2,teal);rect(-7,-10,2,2,teal);
-  } else if (theme === '24a') {
-    rect(-8,0,8,3,ink);rect(-7,1,6,1,cream);rect(-7,3,2,3,ink);rect(-3,3,2,3,ink);
-  } else if (theme === '24b') {
-    rect(-9,-9,6,2,ink);rect(-9,-7,6,7,ink);rect(-8,-6,4,5,teal);rect(-7,-5,2,3,'#eaffff');
-  }
   g.fillStyle='rgba(255,193,56,.16)';g.beginPath();g.arc(3,-4,8,0,Math.PI*2);g.fill();
   g.restore();
 }
@@ -243,7 +232,7 @@ V.drawGround = function (g) {
   if (!r || this!==G.view || G.sim!==s || G.ending || this.aim || this.dz) return;
   for (var i=0;i<r.posts.length;i++) {
     var p=r.posts[i];
-    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme,false);
+    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos);
   }
   var u = s.byId[G.sel];
   if (!u || u.dead || s.combat || G.hold || G.aim || s.result) return;

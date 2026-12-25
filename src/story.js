@@ -86,6 +86,14 @@ DS.castAnc = function (s, k) {
   if (!r) return !(s.mercs || []).some(function (m) { return m.cast === k; });
   return r.st === 2;
 };
+// 6.0 「선대」 방. 고리를 되찾을 때마다 한 사람씩 들어오고(셋이 모이는 3화 뒤에 단톡방이 된다), 20화 맺음에 모두 나갔다가 32화에 돌아온다. 다음 세대부터는 늘 열려 있다
+var FOUND = { cle: 2, arc: 3, cav: 4, mag: 5, mon: 6, pike: 7, mar: 9, fly: 11, sha: 13 };
+DS.roomOpen = function (s) { var c = (s && s.cleared) || {}; return DS.egGen && DS.egGen(s) > 1 || !!c[32] || !!c[3] && !c[20]; };
+DS.founderHere = function (s, k) {      // 그 집 시조가 지금 곁에 있는가. 맹주와 같은 병과의 시조는 킹기태와 자리를 바꿔 1화에 깬다
+  var c = (s && s.cleared) || {}, h = s && s.chars && s.chars[s.hero], own = h && DS.lordHouse ? DS.lordHouse(s) : 'inf';
+  if (DS.egGen && DS.egGen(s) > 1 || c[32]) return true;
+  return !c[20] && !!c[k === own ? 1 : FOUND[k === 'inf' ? own : k] || 1];
+};
 DS.ancName = function (k) { return '선대 ' + ((DS.CAST_NAME && DS.CAST_NAME[k]) || ''); };
 // 바로 앞 맹주의 이름 ('' = 대를 이은 적이 없다). 가문 기록의 마지막 후계 줄에서 읽는다 (저장은 읽기만)
 DS.storyPrev = function (s) {
@@ -406,6 +414,6 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
 Object.keys((DS.LORE && DS.LORE.cast) || {}).forEach(function (k) {
   var c = DS.LORE.cast[k], d = c && Object.getOwnPropertyDescriptor(c, 't7'); if (!d || !('value' in d) || !d.configurable) return;
   var v = d.value;
-  Object.defineProperty(c, 't7', { enumerable: true, configurable: true, get: function () { var sv = DS.G && DS.G.save; return sv && DS.castHere && DS.castHere(sv, k) ? '' : v; }, set: function (x) { v = x; } });
+  Object.defineProperty(c, 't7', { enumerable: true, configurable: true, get: function () { var sv = DS.G && DS.G.save; return sv && (DS.castHere && DS.castHere(sv, k) || !DS.founderHere(sv, k)) ? '' : v; }, set: function (x) { v = x; } });
 });
 })();

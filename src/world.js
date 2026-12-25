@@ -19,7 +19,7 @@ var BLOCK = { M: 1, w: 1, '#': 1, H: 1, p: 1, F: 1, v: 1, L: 0 };
 DS.ZONES = {
   // 5.3.0: 마을은 전민동 하나다 (도담 · 가온을 없앴다). 그 두 마을의 물건은 전민동에 들어온다 (loot.js DS.townOpen)
   haemil: { name: '전민동', town: true, theme: 'grass', gear: [1, 10], special: true, exits: [{ side: 'N', to: 'dawn' }],
-    npcs: ['들판 한복판 방앗간에 그록 패거리가 눌러앉았다네. 전세 계약서가 있다나.', '중앙상가에 망치 소리가 나면 아침이에요. 오늘은 대장장이가 늦잠을 잤네.', '엑스포코아 잡화점에 약초 두고 왔어요. 싸우기 전에 챙겨 가세요.'] },
+    npcs: ['갑천 둔치 방앗간이 거꾸로 매달렸다네. 가서 밧줄 좀 잡아 주게.', '중앙상가에 망치 소리가 나면 아침이에요. 오늘은 대장장이가 늦잠을 잤네.', '엑스포코아 잡화점에 약초 두고 왔어요. 싸우기 전에 챙겨 가세요.'] },
   dawn: { name: '갑천 둔치', theme: 'grass', w: 64, h: 68, seed: 11, L: [1, 9], mobs: ['slime', 'goblin', 'gobArcher', 'wolf'],
     exits: [{ side: 'S', at: 0.5, to: 'haemil' }, { side: 'E', at: 0.35, to: 'windy' }],
     gates: [{ ids: [1], fx: 0.5, fy: 0.5, icon: 'village' }, { ids: [2], fx: 0.2, fy: 0.22, icon: 'fort' }],
@@ -36,7 +36,7 @@ DS.ZONES = {
     exits: [{ side: 'W', at: 0.45, to: 'stone' }, { side: 'S', at: 0.35, to: 'isle' }, { side: 'E', at: 0.5, to: 'desert' }],
     gates: [{ ids: [8], fx: 0.36, fy: 0.72, icon: 'port' }, { ids: [10], fx: 0.6, fy: 0.2, icon: 'lake' }],
     terr: { forest: 0.7, hill: 0.74, water: 0.66, mount: 0.86 } },
-  isle: { name: '추동 나루', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
+  isle: { name: '가래울 섬', theme: 'isle', w: 64, h: 64, seed: 61, L: [29, 42], mobs: ['lizard', 'golem', 'harpy', 'archer', 'soldier'],
     exits: [{ side: 'N', at: 0.35, to: 'coast' }],
     gates: [{ ids: [9], fx: 0.42, fy: 0.26, icon: 'statue' }], border: 'w',
     terr: { forest: 0.62, hill: 0.7, water: 0.74, mount: 0.84 } },
@@ -44,7 +44,7 @@ DS.ZONES = {
     exits: [{ side: 'W', at: 0.5, to: 'coast' }, { side: 'E', at: 0.4, to: 'mire' }],
     gates: [{ ids: [11], fx: 0.3, fy: 0.3, icon: 'oasis' }, { ids: [12, 13], fx: 0.62, fy: 0.68, icon: 'pyramid' }],
     terr: { forest: 0.9, hill: 0.62, water: 0.9, mount: 0.8 } },
-  mire: { name: '물속 전민동', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
+  mire: { name: '아무도 안 온 전민동', theme: 'styx', w: 72, h: 68, seed: 83, L: [45, 58], mobs: ['ghost', 'skeleton', 'darkPriest', 'gargoyle', 'darkKnight'],
     exits: [{ side: 'W', at: 0.4, to: 'desert' }, { side: 'N', at: 0.5, to: 'spire' }],
     gates: [{ ids: [14, 15], fx: 0.3, fy: 0.72, icon: 'ruin' }, { ids: [16], fx: 0.68, fy: 0.55, icon: 'camp' }, { ids: [17], fx: 0.78, fy: 0.2, icon: 'fort' }],
     terr: { forest: 0.66, hill: 0.74, water: 0.7, mount: 0.84 }, rough: 's' },
@@ -52,7 +52,7 @@ DS.ZONES = {
     exits: [{ side: 'S', at: 0.5, to: 'mire' }, { side: 'N', at: 0.5, to: 'ash', tier: 8 }],
     gates: [{ ids: [18, 19, 20], fx: 0.5, fy: 0.42, icon: 'tower' }],
     terr: { forest: 0.74, hill: 0.66, water: 0.86, mount: 0.74 } },
-  ash: { name: '대전천 거울길', theme: 'blood', w: 80, h: 72, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
+  ash: { name: '꺼진 세계들', theme: 'blood', w: 80, h: 72, seed: 109, L: [70, 81], mobs: ['demon', 'imp', 'iceGolem', 'salamander', 'darkKnight', 'darkPriest'],
     exits: [{ side: 'S', at: 0.5, to: 'spire' }, { side: 'N', at: 0.5, to: 'end', tier: 9 }],
     gates: [{ ids: [21], fx: 0.15, fy: 0.72, icon: 'icecastle' }, { ids: [22], fx: 0.85, fy: 0.74, icon: 'volcano' }, { ids: [23], fx: 0.3, fy: 0.45, icon: 'ruin' },
             { ids: [24], fx: 0.7, fy: 0.45, icon: 'fort' }, { ids: [25], fx: 0.2, fy: 0.2, icon: 'castle' }, { ids: [26], fx: 0.82, fy: 0.2, icon: 'cave' }],
@@ -279,11 +279,11 @@ DS.SCENARIOS = [
   T(6, '감나무 산마을', 'stone', 'pippin', 19, 'village', 'grass', ['goblin', 'gobArcher', 'darkMage'], { join: 'mon' }, null, null),
   T(7, '계족산 사당', 'stone', 'twinsnake', 23, 'hall', 'ruins', ['skeleton', 'lizard', 'darkMage'], { join: 'pike' }, null, null),
   T(8, '대청호 부두', 'coast', 'volko', 27, 'shore', 'coast', ['lizard', 'soldier', 'archer'], { items: { endo: 2 } }, null, null),
-  T(9, '추동 나루', 'isle', 'warden', 31, 'field', 'coast', ['golem', 'lizard', 'harpy'], { join: 'mar' }, null, null),
+  T(9, '가래울 섬', 'isle', 'warden', 31, 'field', 'coast', ['golem', 'lizard', 'harpy'], { join: 'mar' }, null, null),
   T(10, '달못', 'coast', 'nuri', 35, 'lake', 'lake', ['lizard', 'harpy', 'skelArcher'], { gear: 'sword.oath' }, null, null),
   T(11, '미호동 마른샘', 'desert', 'shara', 39, 'oasis', 'desert', ['scorpion', 'mummy', 'skelArcher'], { join: 'fly' }, null, null),
   T(12, '대청댐 돌문', 'desert', 'tombbeast', 42, 'desert', 'desert', ['scorpion', 'mummy', 'skelArcher'], { items: { herb: 5 } }, null, null),
-  T(13, '물밑 왕릉', 'desert', 'king', 45, 'hall', 'tomb', ['mummy', 'skeleton', 'darkMage'], { join: 'sha' }, null, null),
+  T(13, '모래톱 왕릉', 'desert', 'king', 45, 'hall', 'tomb', ['mummy', 'skeleton', 'darkMage'], { join: 'sha' }, null, null),
   T(14, '근린공원 벤치', 'mire', 'mire', 49, 'swamp', 'styx', ['ghost', 'skeleton', 'darkPriest'], { items: { mana: 3 } }, null, null),
   T(15, '거꾸로 선 한빛탑', 'mire', 'orbel', 52, 'hall', 'styx', ['darkMage', 'gargoyle', 'darkPriest'], {}, null, null),
   T(16, '갑천 갈대밭', 'mire', 'hagen', 55, 'field', 'war', ['darkKnight', 'archer', 'soldier'], {}, null, null),
@@ -291,19 +291,21 @@ DS.SCENARIOS = [
   T(18, '소제동 뒷문', 'spire', 'gatekeeper', 61, 'fort', 'nether', ['demon', 'darkMage', 'gargoyle'], {}, null, null),
   T(19, '대전역 대합실', 'spire', 'basil', 64, 'hall', 'nether', ['demon', 'lizard', 'darkPriest'], {}, null, null),
   T(20, '시계탑 꼭대기', 'spire', 'belmar', 68, 'hall', 'palace', ['demon', 'darkKnight', 'imp'], { crest: true }, null, null),
-  T(21, '유성온천 서리궁', 'ash', 'ilva', 72, 'ice', 'snow', ['iceGolem', 'imp', 'darkPriest'], {}, null, null),
+  T(21, '유성온천 얼음숲', 'ash', 'ilva', 72, 'ice', 'snow', ['iceGolem', 'imp', 'darkPriest'], {}, null, null),
   T(22, '원동 불가마', 'ash', 'kardan', 74, 'volcano', 'lava', ['salamander', 'demon', 'darkMage'], {}, null, null),
   T(23, '중앙시장 골목', 'ash', 'swarm', 76, 'swamp', 'rot', ['imp', 'demon', 'gargoyle'], {}, null, null),
   T(24, '으능정이 하늘길', 'ash', 'roen', 77, 'fort', 'canyon', ['darkKnight', 'demon', 'archer'], {}, null, null),
   T(25, '장태산 병실', 'ash', 'morga', 79, 'hall', 'plague', ['skeleton', 'ghost', 'darkPriest', 'demon'], {}, null, null),
   T(26, '목척교 모래밭', 'ash', 'bonewyrm', 80, 'desert', 'desert', ['scorpion', 'mummy', 'skelArcher', 'ghost'], { gear: 'lance.wyrm' }, null, null),
   T(27, '테미고개 표석', 'end', 'apostle', 84, 'volcano', 'blood', ['demon', 'salamander', 'darkPriest'], {}, null, null),
-  T(28, '보문산 얼음성', 'end', 'glacia', 89, 'ice', 'snow', ['iceGolem', 'ghost', 'darkMage'], {}, null, null),
+  T(28, '보문산 얼음 바다', 'end', 'glacia', 89, 'ice', 'snow', ['iceGolem', 'ghost', 'darkMage'], {}, null, null),
   T(29, '보문산 불마루', 'end', 'ignar', 94, 'volcano', 'lava', ['salamander', 'demon', 'gargoyle'], {}, null, null),
   T(30, '갑천 수문', 'end', 'sluice', 96, 'sluice', 'grass', ['iceGolem', 'lizard', 'darkKnight', 'ghost'], {}, null, null),
   T(31, '한빛탑 전망대', 'end', 'chime', 98, 'gallery', 'sky', ['gargoyle', 'darkMage', 'harpy', 'ghost'], {}, null, null),
   T(32, '어스름의 문', 'end', 'herald', 99, 'gate', 'nether', ['demon', 'gargoyle', 'ghost', 'darkMage'], {}, null, null)
 ];
+// 6.0 에서 바뀐 이름. 옛 저장의 기록에는 옛 이름이 글자로 남아 있다 (연대기 영상 film.js 가 배경을 찾을 때 읽는다)
+DS.OLD_PLACE = { '추동 나루': 9, '물밑 왕릉': 13, '유성온천 서리궁': 21, '보문산 얼음성': 28, '물속 전민동': 'mire', '대전천 거울길': 'ash' };
 DS.scn = function (id) { return DS.SCENARIOS[id - 1]; };
 DS.nextScn = function (save) { for (var i = 0; i < DS.SCENARIOS.length; i++) if (!save.cleared[DS.SCENARIOS[i].id]) return DS.SCENARIOS[i]; return null; };
 // 5번은 주인공의 병과에 따라 합류하는 이가 다르다 (보상의 join / alt). 규칙은 그대로 두고, 맺음 글만 맞는 쪽을 내준다.

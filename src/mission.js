@@ -116,7 +116,8 @@ DS.msnNow = function (m, sim) {
   }
   return on;
 };
-DS.msnText = function (k, f, o) { var c = DS.MSN_TXT.c[k]; return c ? String(c[f] || '').replace(/\{(\w+)\}/g, function (a, x) { return o && o[x] != null ? o[x] : ''; }) : ''; };
+DS.msnAir = function (sv, sc) { return !(sc && sc.id === 32) && !DS.roomOpen(sv); };      // 「선대」 방이 없거나 비어 있으면 윤슬의 방송이 대신한다
+DS.msnText = function (k, f, o, air) { var c = (air && DS.MSN_TXT.air.c[k] && DS.MSN_TXT.air.c[k][f] ? DS.MSN_TXT.air.c : DS.MSN_TXT.c)[k]; return c ? String(c[f] || '').replace(/\{(\w+)\}/g, function (a, x) { return o && o[x] != null ? o[x] : ''; }) : ''; };
 // 이번 대에 처음 해냈으면 보상을 넣는다 (순수). 돌려주는 것: 넣은 보상 (이미 받았으면 null)
 DS.msnGive = function (s, sc, rw) {
   var st = state(s); if (st.ok[sc.id]) return null;
@@ -139,7 +140,7 @@ function start(sim, sc) {
   st.a[id] = Math.min(9999, (st.a[id] || 0) + 1);
   var ctx = ctxOf(sim, sc), key = DS.msnPick(sv, id, ctx, st.a[id]);
   M = { key: key, scn: sc, id: id, n: DS.msnPar(sc), sim: sim, heroId: h ? h.id : sim.heroId, cmds: sim.units.filter(function (u) { return u.side === 'ally' && u.role === 'cmd'; }).map(function (u) { return u.id; }),
-        kills: {}, items: 0, ult: 0, hit: 0, cmdDead: 0, mercDead: 0, bossBy: '', rw: DS.msnReward(sv, sc), done: DS.msnDone(sv, id), shown: performance.now() };
+        kills: {}, items: 0, ult: 0, hit: 0, cmdDead: 0, mercDead: 0, bossBy: '', rw: DS.msnReward(sv, sc), done: DS.msnDone(sv, id), air: DS.msnAir(sv, sc), shown: performance.now() };
   var e0 = sim.emit, m = M;
   sim.emit = function (e) { try { if (M === m) DS.msnSee(m, sim, e); } catch (x) {} return e0.call(this, e); };      // 이 싸움의 사건만 몰래 듣는다 (엔진은 그대로)
   if (DS.msnTrace) DS.msnTrace.push({ id: id, key: key, a: st.a[id] });
@@ -160,7 +161,7 @@ function pill(pop) {
   var now = DS.msnNow(M, M.sim), n = M.n, txt = DS.msnText(M.key, 's', { n: n }), rw = M.done ? T().rw.done : DS.msnRwText(M.rw);
   if (pop) {
     e.className = 'pop';
-    e.innerHTML = '<b class="mh">' + esc(T().head) + '</b><span class="mt">' + esc(DS.msnText(M.key, 't', { n: n })) + '</span><small class="mr">' + esc(rw) + '</small>';
+    e.innerHTML = '<b class="mh">' + esc(M.air ? T().air.head : T().head) + '</b><span class="mt">' + esc(DS.msnText(M.key, 't', { n: n }, M.air)) + '</span><small class="mr">' + esc(rw) + '</small>';
     e.hidden = false; M.popAt = performance.now(); M.sig = '';
     return;
   }
@@ -189,11 +190,12 @@ DS.msnLast = null;
 //   (예전: 결과 창이 뜰 때 주어서, 그 앞에서 게임을 닫으면 그 판의 훈수 보상이 사라졌다)
 function settle(m, sv, s, out) {
   var ok = false; try { ok = DS.msnJudge(m, m.sim); } catch (x) { ok = false; }
-  var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v });
+  var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v }, m.air);
   var got = ok ? DS.msnGive(sv, s, m.rw) : null;
   var loss = DS.battleLoss(G);
-  if (loss) line = ok ? '약속은 지켰어. 이제 곁에 있는 사람 손 좀 잡아 줘.' : '오늘 훈수는 여기까지. 너는 어디 다친 데 없니?';
-  var res = out.msn = { key: m.key, ok: ok, line: line, who: who(sv, line, loss || !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
+  if (loss && m.air) line = ok ? T().air.kept : T().air.sad;
+  else if (loss) line = ok ? '약속은 지켰어. 이제 곁에 있는 사람 손 좀 잡아 줘.' : '오늘 훈수는 여기까지. 너는 어디 다친 데 없니?';
+  var res = out.msn = { key: m.key, ok: ok, line: line, who: m.air ? T().air.who : who(sv, line, loss || !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
   DS.msnLast = res; M = null; var e = document.getElementById('msn'); if (e) e.hidden = true;
   return res;
 }

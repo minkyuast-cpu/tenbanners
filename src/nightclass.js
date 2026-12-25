@@ -80,8 +80,8 @@ if (typeof document === 'undefined') return;
 // 두 갈래를 작은 그림으로 한 번 더 구분한다. 같은 그림은 장면이 넘어가도 같은 뜻이다.
 var marks={
   3:['M12 2v3M7 6h10l2 13H5zM9 14l3-5 3 5-3 3zM8 22h8','M7 3l3 18M17 3L14 21M4 6h16M6 11h12M4 16h16'],
-  13:['M3 21l2-6L17 3q4-1 4 4L9 19zM14 6l4 4M5 15l4 4','M9 17V6l11-3v12M9 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3'],
-  24:['M5 8l1 5h12l1-5-4 2-3-6-3 6zM6 17h12M10 20h4','M21 11a9 9 0 0 0-16-5L3 9m0-5v5h5m-5 4a9 9 0 0 0 16 5l2-3m0 5v-5h-5']
+  13:['M4 11h11a5.5 5.5 0 0 1-11 0zM15 11l5-8M8 7q-2-2 0-4M12 7q-2-2 0-4','M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10zM15 4h5l-5 5h5'],
+  24:['M12 20L4.5 12.5a4.7 4.7 0 0 1 7.5-6 4.7 4.7 0 0 1 7.5 6z','M4 4h16v11H11l-5 5v-5H4zM12 7v4M12 12.6v.4']
 };
 DS.nightIcon=function(n,k){
   return '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="'+marks[n][k==='b'?1:0]+'"/></svg>';
@@ -114,10 +114,21 @@ DS.nightArt=function(n,k,step,asking){
       line('M-25-15Q-1 8 26-14M-27 0Q0 20 29 1M-4-25L-8 16M3-25L9 16','#eeb96e',3)+
       path('M-2-25Q-36-41-12-41L0-30Q25-56 17-32L4-25L16-9L-1-20L-16-13Z','#df6247'));
   }
-  function apple(x,y,s) {
-    return place(x,y,s,path('M0-14C-35-33-28 13-12 21L0 19L9 22C25 18 35-33 0-14','#a7223e')+
-      path('M0-14C-35-33-25 11-10 12Q8 11 19-15Q12-21 0-14','#e34140')+
-      line('M-17-4Q-16-12-10-12','#ffb282',4)+line('M0-12Q1-21-5-28','#552834',3)+path('M-2-20Q3-36 21-31Q13-15-2-20','#89b474'));
+  function ladle(x,y,s) {      // 마루네 요리사의 국자
+    return place(x,y,s,line('M8-6L46-74q7-9 13-1','#5d3a2c',8)+line('M8-6L46-74q7-9 13-1','#e0a866',3)+
+      path('M-30-8H22Q22 24-4 24T-30-8Z','#c9d3dc')+path('M-30-8H22L18-2H-26Z','#f2c27a')+
+      line('M-18-18q-7-9 0-17M-4-18q-7-9 0-17','#ffe9bf',2.4));
+  }
+  function board(x,y,s) {      // 차례를 적은 이름판
+    return place(x,y,s,path('M-44-40H44V40H-44Z','#4a2f33')+path('M-39-35H39V35H-39Z','#f3dfb4')+
+      repeat(5,function(i){return line('M-30 '+(-24+i*12)+'h'+(i?34-i*4:46),i?'#8d6a55':'#b8432f',i?3:5);})+
+      place(26,20,.55,disk(0,0,14,'#5d6aa8')+disk(6,-5,12,'#f3dfb4')));
+  }
+  function bread(x,y,s,near) {      // 반으로 가른 튀김소보루
+    function half(d){return '<g transform="translate('+(d*(near?17:34))+' '+(near?0:d*5)+') rotate('+(d*(near?6:16))+') scale('+d+' 1)">'+
+      path('M0-40Q46-42 50-2Q48 34 0 34Z','#7c4423')+path('M3-35Q41-36 45-3Q43 28 3 29Z','#d98e3f')+path('M0-40L6-38L3-20L8-2L2 14L6 32L0 34Z','#ffe6b0')+
+      repeat(9,function(i){return disk(14+(i*17)%28,-26+(i*13)%46,2.6+i%3,i%2?'#f5c26b':'#b4682c');})+'</g>';}
+    return place(x,y,s,half(-1)+half(1));
   }
   // 산 사이로 켜진 창들. 창틀과 탁자는 그대로 두고 대답에 따라 소품을 바꾼다.
   a+=path('M0 0H400V400H0Z',sky)+repeat(49,function(i){return disk((i*59)%400,(i*i*7+13*i)%158,.4+(i%3)*.35,'#ffeacc');})+
@@ -150,35 +161,19 @@ DS.nightArt=function(n,k,step,asking){
     a+=path('M168 186L151 139L179 154L200 119L220 154L249 139L232 186Z','#ac6938')+
       path('M165 169L151 139L180 156L200 119L220 156L249 139L235 169Z',gold)+
       path('M190 156L200 138L210 156L200 169Z','#b83146')+line('M168 177H232','#ffebaa',4);
-    a+='<g transform="rotate(-7 200 212)">'+path('M37 195H355V234H37Z','#5c2e31')+path('M37 198H355V226H37Z','#9b5537')+
-      line('M45 198H350M132 201V230M139 201V230M261 201V230M268 201V230','#ffbe67',3)+
-      (k==='a'?text(199,222,'마 루','#fff2bf',24):line('M153 215Q177 190 199 212T246 210','#ffb080',2))+'</g>';
-    if(song) a+=(asking?'':line('M232 246C300 225 282 205 203 199S123 222 180 232S253 215 237 191','#e44f3c',7))+
-      '<g class="nc-notes">'+path('M235 174V145L256 139V165H252V147L239 151V174Z',gold)+disk(231,173,6,gold)+disk(248,165,6,gold)+'</g>';
-    a+=lamp(120,240,.58)+apple(241,258,1.18);
+    if(k==='a') a+=ladle(196,232,1.25);
+    else if(k==='b') a+=board(200,236,.95);
+    else a+=path('M150 214H250V258H150Z','#5c2e31')+path('M150 216H250V252H150Z','#e9d2a5')+path('M158 208H214V232H158Z','#fff6de')+line('M150 230H250','#b98d5a',2);
+    a+=lamp(108,240,.58)+lamp(294,240,.58);
   }
   if(n===24){
-    var shared=k==='b';
-    a+=path('M151 276V132L163 120H237L249 132V276H237V241H163V276Z','#73403a')+
-      path('M164 131H236V212H164Z','#982f41')+line('M158 273V131L166 124H234L242 131V273M156 215H244M151 232H249',gold,3)+
-      path('M174 158L187 165L200 143L213 165L226 158L218 187H182Z',shared?'#763542':'#ffc966')+
-      path('M99 212H116V262H99Z M284 212H301V262H284Z',ink)+lamp(108,188,.6)+lamp(292,188,.6);
-    if(shared) a+=repeat(12,function(i){var v=i*Math.PI/6;return place(200+97*Math.cos(v),228+48*Math.sin(v),1,path('M-9-16H9V12L0 19L-9 12Z',i?'#fff0bc':'#ca3945')+disk(0,-10,2,ink)+line('M-1-4V9M3-4V6','#91432e',2));});
-    else a+=path('M155 249H246L255 267H145Z','#a35838')+path('M145 267H255V281H145Z','#652f32')+line('M145 267H255',gold,2);
+    a+=lamp(92,196,.62)+lamp(308,196,.62)+path('M96 268H304L326 296H74Z','#f0e2c4')+path('M96 268H304L308 273H92Z','#c9a877')+
+      disk(200,238,82,glow)+bread(200,240,1.15,k==='a')+(k==='a'?'':repeat(6,function(i){return disk(170+i*12,276+i%3*3,1.8,'#d98e3f');}));
   }
   if(end){
     a+=pack?rack(119,208,.76):lamp(124,192,.82);
-    a+=lamp(284,227,.58)+path('M94 289L138 223H265L320 290L317 307H88Z','#8d513e')+
-      path('M131 281L160 204L262 218L240 297Z','#ffdfa2')+
-      repeat(5,function(i){return line('M'+(170-i*4)+' '+(219+i*11)+'l67 10','#b47b52');});
-    if(song)a+=apple(142,241,.65);
-    else a+=path('M166 165H242V196H166Z','#633634')+text(204,186,'마 루',gold,17);
-    if(k[2]==='b') a+=repeat(12,function(i){return disk(139+i*11,300,3,gold);});
-    else a+=path('M107 304L121 310L131 298L141 310L155 304L151 318H111Z',gold);
-    if(step===2)a+='<g transform="rotate(9 190 254)">'+text(190,259,'해준아','#422437',18)+'</g>';
-    a+='<g class="nc-pencil">'+path('M222 267L224 252L233 257Z','#ffe7a5')+
-      path('M222 267L223 261L226 262Z',ink)+line('M229 254L278 165','#30192b',9)+line('M228 251L275 166',gold,2)+
-      line('M269 176L274 179','#c97549',5)+'</g>';
+    a+=song?board(286,214,.62):ladle(276,232,.74);
+    a+=path('M118 286H292L312 312H98Z','#f0e2c4')+disk(204,268,58,glow)+bread(204,272,.72,k[2]==='a');
   }
   return a+'<g class="nc-dust">'+repeat(20,function(i){return disk((i*73)%390,(i*101)%172+119,i%3*.53+.5,'#ffde99');})+'</g></svg>';
 };

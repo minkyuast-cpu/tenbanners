@@ -20,17 +20,17 @@ var T = DS.FILM_TXT = {
   fast: '빠르게', slow: '보통으로', skip: '건너뛰기', close: '닫는다', again: '다시 본다', tap: '누르면 다음 장면',
   btn: '영상', btnA: '{g}대째 연대기 영상 보기', none: '이 대의 기록이 남아 있지 않다',
   k: { rise: '맹주', wed: '혼인', birth: '출생', death: '이별', nat: '천수', heir: '잇다', lapse: '끊긴 대', fuse: '합일', boss: '큰 싸움', stand: '마지막 물결', hand: '넘겨줌', recall: '돌아온 이', adult: '성년', head: '새 가주', legend: '전설' },
-  rise: '{a}{이가} {h}의 깃발을 들었다.', riseHeir: '{a}{이가} {b}의 뒤를 이어 깃발을 들었다.', riseAge: '그때 {age}살이었다.', rise2: ['열 가문이 그 깃발 아래 모였다.', '갈 길은 멀었고 빚은 많았다.', '깃대는 생각보다 무거웠다.'],
+  rise: '{a}{이가} {h}의 깃발을 들었다.', riseHeir: '{a}{이가} {b}의 뒤를 이어 깃발을 들었다.', riseAge: '그때 {age}살이었다.', rise2: ['열 가문이 그 깃발 아래 모였다.', '갈 길은 멀었고 고리는 하나도 없었다.', '깃대는 생각보다 무거웠다.'],
   carry: '{a}{이가} 앞 대에 이어 깃발을 지켰다.', carry2: ['같은 길을 한 번 더 걸었다.', '길은 같아도 적은 더 거셌다.'],
   wed: '{a}{과와} {b}{이가} 성당에서 손을 잡았다.', wedRe: '{a}{이가} {b}{과와} 다시 짝을 이루었다.', wed2: ['종이 세 번 울렸다.', '두 집이 한 상에 앉았다.', '그날은 아무도 싸우지 않았다.'],
   birth: '{b}의 집에 {a}{이가} 태어났다.', birthNo: '{a}{이가} 태어났다.', birth2: ['울음소리가 마을 끝까지 갔다.', '집에 웃음이 하나 늘었다.', '이름은 사흘을 고민해 지었다.'],
   death: '{a}{이가} {at}에서 쓰러졌다.', deathLord: '맹주 {a}{이가} {at}에서 쓰러졌다.', deathHead: '{h}의 가주 {a}{이가} {at}에서 쓰러졌다.',
   lw: '마지막 말은 「{lw}」였다.', fn: '장례에 {n}명이 왔다.', fnBy: '{b}{이가} 끝까지 곁을 지켰다.', death2: ['이름은 깃대에 새겼다.', '빈자리는 오래 비어 있었다.'],
   nat: '{a}{이가} {age}살에 천수를 누리고 눈을 감았다.', natNoAge: '{a}{이가} 천수를 누리고 눈을 감았다.', nat2: ['긴 하루를 다 살고 잠들었다.', '웃는 얼굴이었다고 한다.'],
-  heir: '{a}{이가} {b}의 뒤를 이어 맹주가 되었다.', heirNo: '{a}{이가} 새 맹주가 되었다.', heir2: ['깃발은 내려가지 않았다.', '빚도 함께 넘겨받았다.', '첫날부터 할 일이 많았다.'],
+  heir: '{a}{이가} {b}의 뒤를 이어 맹주가 되었다.', heirNo: '{a}{이가} 새 맹주가 되었다.', heir2: ['깃발은 내려가지 않았다.', '할 일도 함께 넘겨받았다.', '첫날부터 할 일이 많았다.'],
   lapse: '이을 사람이 없어 스무 해가 흘렀다.', lapse2: '그래도 {a}{이가} 깃발을 다시 올렸다.',
   fuse3: '{a}, {b}, {c}{이가} 한 몸이 되었다.', fuse1: '{a}{이가} 합일했다.', fuse2: ['세 이름이 한 깃발 아래 섰다.', '셋의 힘이 하나로 묶였다.'],
-  boss: '{a}{이가} {b}{을를} 쓰러뜨렸다.', bossNo: '{b}{이가} 쓰러졌다.', bossAt: '{at}의 일이다.', king: ['문이 닫히고 북쪽 하늘이 걷혔다.', '서른두 판의 끝이었다.'],
+  boss: '{a}{이가} {b}{을를} 쓰러뜨렸다.', bossNo: '{b}{이가} 쓰러졌다.', bossAt: '{at}의 일이다.', king: ['문은 한 뼘 열려 있고 북쪽 하늘이 걷혔다.', '서른두 판의 끝이었다.'],
   stand: '어스름의 문 앞에서 물결을 {w}번 막았다.', stand0: '어스름의 문 앞에서 끝까지 버텼다.', stand2: '그 덕에 평화가 {yw} 이어졌다.',
   hand: '{a}{이가} {b}에게 집안을 넘겨주었다.', hand2: ['살아서 넘긴 깃대였다.', '넘긴 손은 떨리지 않았다.'],
   recall: '{a}{이가} 이름을 듣고 돌아왔다.', recall2: ['새벽에 부른 이름이었다.'],
@@ -362,7 +362,9 @@ DS.cnKit.por = por; DS.cnKit.hydrate = hydrate; DS.cnKit.bossEl = bossEl;
 var BACK = { title: 'open', end: 'handover', rise: 'open', wed: 'wed', birth: 'birth', death: 'death', nat: 'elder', heir: 'succ', lapse: 'lapse', fuse: 'fuse', boss: 'boss', stand: 'ticket', hand: 'handover', recall: 'wake', adult: 'adult', head: 'rank', legend: 'pit' };
 function placeOf(name) {
   if (!name) return null;
-  var S = DS.SCENARIOS || [], i, z;
+  var S = DS.SCENARIOS || [], i, z, old = DS.OLD_PLACE && DS.OLD_PLACE[name];
+  if (typeof old === 'number') return DS.scn(old);
+  if (old) name = DS.ZONES[old].name;      // 6.0 앞의 기록에 적힌 옛 땅 이름
   for (i = 0; i < S.length; i++) if (S[i] && S[i].name === name) return S[i];
   for (z in (DS.ZONES || {})) if (DS.ZONES[z] && DS.ZONES[z].name === name && !DS.ZONES[z].town) return { theme: DS.ZONES[z].theme, id: 0 };
   return null;

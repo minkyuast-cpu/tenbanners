@@ -73,64 +73,64 @@ DS.BIG_ULT = Object.keys(NEW_SK).filter(function (k) { return NEW_SK[k].bult; })
 // ───────── 새 몬스터 ─────────
 // 능력치는 비슷한 단의 옛 몬스터에 맞췄다. pri: 우리 편 자동 전투가 먼저 노릴 무게 · split: 쓰러지면 갈라진다 · aura: 둘레를 물들인다
 var NEW_EN = {
-  boomer:      { name: '불똥 도깨비', kind: 'beast', mt: 'foot', sprite: 'boomer', tags: ['fire'], passive: 'fireborn', skills: ['e_blast'], pri: 8,
+  boomer:      { name: '부푼 반죽', kind: 'beast', mt: 'foot', sprite: 'boomer', tags: ['fire'], passive: 'fireborn', skills: ['e_blast'], pri: 8,
                  base: { hp: 22, atk: 8, def: 2, mag: 12, res: 3 }, grow: { hp: 2.4, atk: 0.8, def: 0.35, mag: 1.2, res: 0.45 }, spd: 12, mv: 0.85, rng: [1, 1], atk: 'melee', info: '붙으면 터진다. 멀리서 잡아라.' },
-  bigSlime:    { name: '왕슬라임', kind: 'beast', mt: 'foot', sprite: 'bigSlime', split: { type: 'slime', n: 2, dL: 1, hp: 0.75 },
+  bigSlime:    { name: '그늘 왕방울', kind: 'beast', mt: 'foot', sprite: 'bigSlime', split: { type: 'slime', n: 2, dL: 1, hp: 0.75 },
                  base: { hp: 40, atk: 10, def: 3, mag: 0, res: 3 }, grow: { hp: 4.4, atk: 1.0, def: 0.55, mag: 0, res: 0.45 }, spd: 7, mv: 1.3, rng: [1, 1], atk: 'melee', info: '쓰러지면 둘로 갈라진다.' },
-  gobShaman:   { name: '고블린 주술사', kind: 'mage', mt: 'foot', sprite: 'gobShaman', skills: ['e_ward', 'e_drum'], pri: 6,
-                 base: { hp: 24, atk: 3, def: 2, mag: 11, res: 6 }, grow: { hp: 2.8, atk: 0.2, def: 0.4, mag: 1.1, res: 0.8 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '동료에게 보호막을 씌운다. 먼저 쳐라.' },
-  skelGuard:   { name: '해골 방패병', kind: 'inf', mt: 'foot', sprite: 'skelGuard', tags: ['undead'], skills: ['e_bulwark'],
+  gobShaman:   { name: '그늘 북잡이', kind: 'mage', mt: 'foot', sprite: 'gobShaman', skills: ['e_ward', 'e_drum'], pri: 6,
+                 base: { hp: 24, atk: 3, def: 2, mag: 11, res: 6 }, grow: { hp: 2.8, atk: 0.2, def: 0.4, mag: 1.1, res: 0.8 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '북을 쳐서 동료에게 보호막을 씌운다. 먼저 쳐라.' },
+  skelGuard:   { name: '끊긴 방패', kind: 'inf', mt: 'foot', sprite: 'skelGuard', tags: ['undead'], skills: ['e_bulwark'],
                  base: { hp: 44, atk: 10, def: 9, mag: 0, res: 3 }, grow: { hp: 4.6, atk: 1.0, def: 1.3, mag: 0, res: 0.45 }, spd: 8, mv: 1.2, rng: [1, 1], atk: 'melee', info: '방패를 세우고 눈길을 끈다. 신성에 약하다.' },
-  sandworm:    { name: '모래 벌레', kind: 'beast', mt: 'foot', sprite: 'sandworm', skills: ['e_burrow'],
-                 base: { hp: 46, atk: 14, def: 6, mag: 0, res: 3 }, grow: { hp: 4.6, atk: 1.25, def: 0.9, mag: 0, res: 0.45 }, spd: 9, mv: 1.1, rng: [1, 1], atk: 'melee', info: '모래 밑으로 숨어 뒷줄을 노린다.' },
-  shade:       { name: '그림자 자객', kind: 'inf', mt: 'foot', sprite: 'shade', tags: ['demon'], skills: ['e_shadow'],
-                 base: { hp: 30, atk: 15, def: 4, mag: 0, res: 6 }, grow: { hp: 3.2, atk: 1.35, def: 0.6, mag: 0, res: 0.8 }, spd: 13, mv: 0.8, rng: [1, 1], atk: 'melee', info: '그림자로 건너와 약한 이를 찌른다.' },
-  stormcaller: { name: '파도 무당', kind: 'mage', mt: 'foot', sprite: 'stormcaller', skills: ['e_soak', 'e_chain'], pri: 4,
+  sandworm:    { name: '기차 지렁이', kind: 'beast', mt: 'foot', sprite: 'sandworm', skills: ['e_burrow'],
+                 base: { hp: 46, atk: 14, def: 6, mag: 0, res: 3 }, grow: { hp: 4.6, atk: 1.25, def: 0.9, mag: 0, res: 0.45 }, spd: 9, mv: 1.1, rng: [1, 1], atk: 'melee', info: '땅 밑으로 숨어 뒷줄을 노린다. 솟기 전에 기적이 운다.' },
+  shade:       { name: '그늘 자객', kind: 'inf', mt: 'foot', sprite: 'shade', tags: ['demon'], skills: ['e_shadow'],
+                 base: { hp: 30, atk: 15, def: 4, mag: 0, res: 6 }, grow: { hp: 3.2, atk: 1.35, def: 0.6, mag: 0, res: 0.8 }, spd: 13, mv: 0.8, rng: [1, 1], atk: 'melee', info: '바닥으로 건너와 약한 이를 찌른다.' },
+  stormcaller: { name: '별 번개지기', kind: 'mage', mt: 'foot', sprite: 'stormcaller', skills: ['e_soak', 'e_chain'], pri: 4,
                  base: { hp: 26, atk: 3, def: 3, mag: 14, res: 8 }, grow: { hp: 2.9, atk: 0.2, def: 0.45, mag: 1.3, res: 1.0 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '물벼락으로 적시고 번개로 꿴다.' },
-  toad:        { name: '독두꺼비', kind: 'beast', mt: 'swim', sprite: 'toad', passive: 'marine', skills: ['e_spit'], aura: { s: 'poison', r: 1, p: 2, dur: 4 },
+  toad:        { name: '구리 두꺼비', kind: 'beast', mt: 'swim', sprite: 'toad', passive: 'marine', skills: ['e_spit'], aura: { s: 'poison', r: 1, p: 2, dur: 4 },
                  base: { hp: 40, atk: 11, def: 5, mag: 8, res: 5 }, grow: { hp: 4.2, atk: 1.1, def: 0.8, mag: 0.8, res: 0.7 }, spd: 9, mv: 1.1, rng: [1, 1], atk: 'melee', info: '둘레에 독 기운이 돈다. 붙어 싸우면 중독된다.' },
-  frostWisp:   { name: '서리 도깨비불', kind: 'spirit', mt: 'fly', sprite: 'frostWisp', tags: ['fly'], skills: ['e_frostbolt'], aura: { s: 'slow', r: 1, dur: 3 },
+  frostWisp:   { name: '별 등불', kind: 'spirit', mt: 'fly', sprite: 'frostWisp', tags: ['fly'], skills: ['e_frostbolt'], aura: { s: 'slow', r: 1, dur: 3 },
                  base: { hp: 24, atk: 2, def: 3, mag: 13, res: 9 }, grow: { hp: 2.6, atk: 0.2, def: 0.5, mag: 1.25, res: 1.0 }, spd: 12, mv: 0.8, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '곁에 서면 몸이 굳는다.' },
-  banshee:     { name: '곡하는 망령', kind: 'spirit', mt: 'fly', sprite: 'banshee', tags: ['undead', 'ethereal'], skills: ['e_wail', 'e_drain'],
-                 base: { hp: 30, atk: 3, def: 2, mag: 13, res: 9 }, grow: { hp: 3.2, atk: 0.2, def: 0.4, mag: 1.2, res: 1.0 }, spd: 11, mv: 0.9, rng: [1, 1], atk: 'bolt', dtype: 'magic', info: '울음이 게이지를 깎는다. 물리 공격은 절반.' },
-  cultist:     { name: '잿불 광신도', kind: 'mage', mt: 'foot', sprite: 'cultist', skills: ['e_firewall', 'e_fire'],
+  banshee:     { name: '끊긴 노래', kind: 'spirit', mt: 'fly', sprite: 'banshee', tags: ['undead', 'ethereal'], skills: ['e_wail', 'e_drain'],
+                 base: { hp: 30, atk: 3, def: 2, mag: 13, res: 9 }, grow: { hp: 3.2, atk: 0.2, def: 0.4, mag: 1.2, res: 1.0 }, spd: 11, mv: 0.9, rng: [1, 1], atk: 'bolt', dtype: 'magic', info: '토막 난 노래가 게이지를 깎는다. 물리 공격은 절반.' },
+  cultist:     { name: '화덕 사제', kind: 'mage', mt: 'foot', sprite: 'cultist', skills: ['e_firewall', 'e_fire'],
                  base: { hp: 30, atk: 4, def: 3, mag: 15, res: 7 }, grow: { hp: 3.1, atk: 0.3, def: 0.5, mag: 1.35, res: 0.9 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '땅에 불길을 남긴다. 불 위에 서지 마라.' },
-  hellhound:   { name: '지옥 사냥개', kind: 'beast', mt: 'foot', sprite: 'hellhound', tags: ['fire', 'demon'], passive: 'fireborn', skills: ['e_pounce'],
-                 base: { hp: 38, atk: 15, def: 5, mag: 6, res: 6 }, grow: { hp: 3.9, atk: 1.35, def: 0.75, mag: 0.5, res: 0.8 }, spd: 14, mv: 0.75, rng: [1, 1], atk: 'melee', info: '빠르게 덮치고 불을 옮긴다.' }
+  hellhound:   { name: '그늘 불개', kind: 'beast', mt: 'foot', sprite: 'hellhound', tags: ['fire', 'demon'], passive: 'fireborn', skills: ['e_pounce'],
+                 base: { hp: 38, atk: 15, def: 5, mag: 6, res: 6 }, grow: { hp: 3.9, atk: 1.35, def: 0.75, mag: 0.5, res: 0.8 }, spd: 14, mv: 0.75, rng: [1, 1], atk: 'melee', info: '빛을 물러 온 개. 빠르게 덮치고 불을 옮긴다.' }
 };
 // 2.14.0 새 몬스터 열여섯: 밀기 · 끌기 · 치고 빠지기 · 불러내기 · 되받아치기 · 씻기 · 십자 · 고리 (옛 몬스터에 없던 싸움)
 var EN214 = {
-  boar:        { name: '들돼지', kind: 'beast', mt: 'foot', sprite: 'boar', skills: ['e_gore'],
+  boar:        { name: '증기 멧돼지', kind: 'beast', mt: 'foot', sprite: 'boar', skills: ['e_gore'],
                  base: { hp: 34, atk: 12, def: 4, mag: 0, res: 2 }, grow: { hp: 3.7, atk: 1.15, def: 0.65, mag: 0, res: 0.4 }, spd: 10, mv: 0.9, rng: [1, 1], atk: 'melee', info: '곧게 달려와 들이받는다. 붉은 줄에서 비켜라.' },
-  gobRider:    { name: '늑대 탄 고블린', kind: 'cav', mt: 'horse', sprite: 'gobRider', skills: ['e_hitrun'],
+  gobRider:    { name: '그늘 말잡이', kind: 'cav', mt: 'horse', sprite: 'gobRider', skills: ['e_hitrun'],
                  base: { hp: 34, atk: 12, def: 4, mag: 0, res: 3 }, grow: { hp: 3.6, atk: 1.15, def: 0.7, mag: 0, res: 0.45 }, spd: 12, mv: 0.75, rng: [1, 1], atk: 'melee', info: '치고 물러난다. 창병으로 막아라.' },
-  gust:        { name: '돌개바람', kind: 'spirit', mt: 'fly', sprite: 'gust', tags: ['fly'], skills: ['e_gust'],
+  gust:        { name: '별 바람개비', kind: 'spirit', mt: 'fly', sprite: 'gust', tags: ['fly'], skills: ['e_gust'],
                  base: { hp: 24, atk: 2, def: 2, mag: 12, res: 8 }, grow: { hp: 2.7, atk: 0.2, def: 0.4, mag: 1.15, res: 0.9 }, spd: 12, mv: 0.8, rng: [1, 2], atk: 'bolt', dtype: 'magic', info: '바람으로 멀리 밀어낸다. 화살에 약하다.' },
-  rockOrc:     { name: '돌팔매 오크', kind: 'arc', mt: 'foot', sprite: 'rockOrc', skills: ['e_lob'],
-                 base: { hp: 40, atk: 13, def: 5, mag: 0, res: 2 }, grow: { hp: 4.1, atk: 1.2, def: 0.75, mag: 0, res: 0.4 }, spd: 8, mv: 1.2, rng: [2, 3], atk: 'arrow', info: '뒷줄에 바위를 던진다. 붉은 칸에서 흩어져라.' },
-  boneCaller:  { name: '뼈 술사', kind: 'mage', mt: 'foot', sprite: 'boneCaller', skills: ['e_raise'], pri: 7,
-                 base: { hp: 26, atk: 3, def: 2, mag: 12, res: 7 }, grow: { hp: 2.9, atk: 0.2, def: 0.4, mag: 1.15, res: 0.9 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '해골을 자꾸 일으킨다. 먼저 쳐라.' },
-  crab:        { name: '가시 게', kind: 'beast', mt: 'swim', sprite: 'crab', passive: 'marine', skills: ['e_shell'],
+  rockOrc:     { name: '돌빵 기사', kind: 'arc', mt: 'foot', sprite: 'rockOrc', skills: ['e_lob'],
+                 base: { hp: 40, atk: 13, def: 5, mag: 0, res: 2 }, grow: { hp: 4.1, atk: 1.2, def: 0.75, mag: 0, res: 0.4 }, spd: 8, mv: 1.2, rng: [2, 3], atk: 'arrow', info: '이틀 지난 빵을 뒷줄에 던진다. 돌이다. 붉은 칸에서 흩어져라.' },
+  boneCaller:  { name: '끊긴 지휘자', kind: 'mage', mt: 'foot', sprite: 'boneCaller', skills: ['e_raise'], pri: 7,
+                 base: { hp: 26, atk: 3, def: 2, mag: 12, res: 7 }, grow: { hp: 2.9, atk: 0.2, def: 0.4, mag: 1.15, res: 0.9 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '끊긴 병사를 자꾸 불러 세운다. 먼저 쳐라.' },
+  crab:        { name: '집게 로봇', kind: 'beast', mt: 'swim', sprite: 'crab', passive: 'marine', skills: ['e_shell'],
                  base: { hp: 44, atk: 12, def: 9, mag: 0, res: 4 }, grow: { hp: 4.5, atk: 1.15, def: 1.25, mag: 0, res: 0.55 }, spd: 9, mv: 1.1, rng: [1, 1], atk: 'melee', info: '껍질에 숨으면 때린 쪽이 다친다. 멀리서 쳐라.' },
-  pirate:      { name: '작살 해적', kind: 'pike', mt: 'foot', sprite: 'pirate', skills: ['e_harpoon'],
-                 base: { hp: 40, atk: 13, def: 6, mag: 0, res: 4 }, grow: { hp: 4.2, atk: 1.2, def: 0.9, mag: 0, res: 0.55 }, spd: 11, mv: 1, rng: [1, 2], atk: 'thrust', info: '뒷줄을 작살로 끌어온다. 기병은 조심.' },
-  spring:      { name: '샘 정령', kind: 'spirit', mt: 'swim', sprite: 'spring', passive: 'marine', skills: ['e_spring'], pri: 6,
+  pirate:      { name: '집게 기사', kind: 'pike', mt: 'foot', sprite: 'pirate', skills: ['e_harpoon'],
+                 base: { hp: 40, atk: 13, def: 6, mag: 0, res: 4 }, grow: { hp: 4.2, atk: 1.2, def: 0.9, mag: 0, res: 0.55 }, spd: 11, mv: 1, rng: [1, 2], atk: 'thrust', info: '팔보다 긴 빵 집게로 뒷줄을 끌어온다. 기병은 조심.' },
+  spring:      { name: '별 샘지기', kind: 'spirit', mt: 'swim', sprite: 'spring', passive: 'marine', skills: ['e_spring'], pri: 6,
                  base: { hp: 28, atk: 3, def: 3, mag: 12, res: 9 }, grow: { hp: 3.0, atk: 0.2, def: 0.45, mag: 1.15, res: 1.0 }, spd: 11, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '샘을 깔아 무리를 고치고 씻는다. 먼저 쳐라.' },
-  sandMage:    { name: '신기루 술사', kind: 'mage', mt: 'foot', sprite: 'sandMage', skills: ['e_mirage', 'e_dust'],
+  sandMage:    { name: '끊긴 길손', kind: 'mage', mt: 'foot', sprite: 'sandMage', skills: ['e_mirage', 'e_dust'],
                  base: { hp: 28, atk: 3, def: 3, mag: 14, res: 8 }, grow: { hp: 3.0, atk: 0.2, def: 0.45, mag: 1.3, res: 0.95 }, spd: 11, mv: 0.9, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '붙으면 사라진다. 모래바람은 공격을 깎는다.' },
-  leech:       { name: '늪 거머리', kind: 'beast', mt: 'swim', sprite: 'leech', passive: 'marine', skills: ['e_leech'],
-                 base: { hp: 36, atk: 13, def: 4, mag: 0, res: 5 }, grow: { hp: 3.8, atk: 1.25, def: 0.65, mag: 0, res: 0.7 }, spd: 12, mv: 0.9, rng: [1, 1], atk: 'melee', info: '피를 빨아 살아나고 방어를 깎는다. 빨리 잡아라.' },
-  mistFake:    { name: '안개 허깨비', kind: 'spirit', mt: 'fly', sprite: 'mistFake', tags: ['ethereal'], skills: ['e_decoy'],
+  leech:       { name: '그늘 거머리', kind: 'beast', mt: 'swim', sprite: 'leech', passive: 'marine', skills: ['e_leech'],
+                 base: { hp: 36, atk: 13, def: 4, mag: 0, res: 5 }, grow: { hp: 3.8, atk: 1.25, def: 0.65, mag: 0, res: 0.7 }, spd: 12, mv: 0.9, rng: [1, 1], atk: 'melee', info: '기운을 빨아 살아나고 방어를 깎는다. 빨리 잡아라.' },
+  mistFake:    { name: '끊긴 웃음', kind: 'spirit', mt: 'fly', sprite: 'mistFake', tags: ['ethereal'], skills: ['e_decoy'],
                  base: { hp: 26, atk: 2, def: 2, mag: 9, res: 9 }, grow: { hp: 2.9, atk: 0.2, def: 0.4, mag: 0.85, res: 1.0 }, spd: 13, mv: 0.8, rng: [1, 1], atk: 'bolt', dtype: 'magic', info: '눈길만 끄는 가짜다. 속지 말고 다른 적부터.' },
-  spireEye:    { name: '시계탑의 눈', kind: 'spirit', mt: 'fly', sprite: 'spireEye', tags: ['fly', 'demon'], skills: ['e_glare'], pri: 4,
-                 base: { hp: 30, atk: 3, def: 4, mag: 15, res: 9 }, grow: { hp: 3.1, atk: 0.2, def: 0.55, mag: 1.35, res: 1.0 }, spd: 10, mv: 0.9, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '십자로 노려본다. 맞으면 표식이 남는다.' },
-  iceThorn:    { name: '서리 가시', kind: 'giant', mt: 'foot', sprite: 'iceThorn', skills: ['e_icering'],
+  spireEye:    { name: '그늘 눈', kind: 'spirit', mt: 'fly', sprite: 'spireEye', tags: ['fly', 'demon'], skills: ['e_glare'], pri: 4,
+                 base: { hp: 30, atk: 3, def: 4, mag: 15, res: 9 }, grow: { hp: 3.1, atk: 0.2, def: 0.55, mag: 1.35, res: 1.0 }, spd: 10, mv: 0.9, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '문틈처럼 벌어진 눈이 십자로 노려본다. 맞으면 표식이 남는다.' },
+  iceThorn:    { name: '고드름 기계', kind: 'giant', mt: 'foot', sprite: 'iceThorn', skills: ['e_icering'],
                  base: { hp: 58, atk: 12, def: 10, mag: 12, res: 8 }, grow: { hp: 5.4, atk: 1.1, def: 1.35, mag: 1.0, res: 0.85 }, spd: 7, mv: 1.4, rng: [1, 1], atk: 'melee', info: '두세 칸 밖에 가시가 솟는다. 붙거나 멀리 서라.' },
-  magma:       { name: '용암 덩이', kind: 'beast', mt: 'foot', sprite: 'magma', tags: ['fire'], passive: 'fireborn', aura: { s: 'burn', r: 1, p: 2, dur: 4 }, split: { type: 'boomer', n: 2, dL: 1, hp: 1 },
-                 base: { hp: 46, atk: 13, def: 5, mag: 8, res: 5 }, grow: { hp: 4.6, atk: 1.2, def: 0.75, mag: 0.6, res: 0.65 }, spd: 8, mv: 1.3, rng: [1, 1], atk: 'melee', info: '곁에 서면 불이 붙는다. 쓰러지면 불똥 도깨비가 나온다.' },
-  ashGiant:    { name: '재 거인', kind: 'giant', mt: 'foot', sprite: 'ashGiant', tags: ['fire'], passive: 'fireborn', skills: ['e_shove'],
+  magma:       { name: '화덕 덩이', kind: 'beast', mt: 'foot', sprite: 'magma', tags: ['fire'], passive: 'fireborn', aura: { s: 'burn', r: 1, p: 2, dur: 4 }, split: { type: 'boomer', n: 2, dL: 1, hp: 1 },
+                 base: { hp: 46, atk: 13, def: 5, mag: 8, res: 5 }, grow: { hp: 4.6, atk: 1.2, def: 0.75, mag: 0.6, res: 0.65 }, spd: 8, mv: 1.3, rng: [1, 1], atk: 'melee', info: '곁에 서면 불이 붙는다. 쓰러지면 부푼 반죽이 나온다.' },
+  ashGiant:    { name: '화물 거인', kind: 'giant', mt: 'foot', sprite: 'ashGiant', tags: ['fire'], passive: 'fireborn', skills: ['e_shove'],
                  base: { hp: 68, atk: 16, def: 9, mag: 0, res: 6 }, grow: { hp: 6.2, atk: 1.4, def: 1.3, mag: 0, res: 0.7 }, spd: 8, mv: 1.3, rng: [1, 1], atk: 'melee', info: '둘레를 휩쓸어 밀어낸다. 용암을 등지지 마라.' },
-  emberSeer:   { name: '불비 무당', kind: 'mage', mt: 'foot', sprite: 'emberSeer', skills: ['e_emberfall'], pri: 5,
+  emberSeer:   { name: '불티 사제', kind: 'mage', mt: 'foot', sprite: 'emberSeer', skills: ['e_emberfall'], pri: 5,
                  base: { hp: 30, atk: 4, def: 3, mag: 15, res: 8 }, grow: { hp: 3.1, atk: 0.3, def: 0.5, mag: 1.35, res: 0.95 }, spd: 10, mv: 1, rng: [1, 3], atk: 'bolt', dtype: 'magic', info: '어디에 있든 머리 위로 불이 떨어진다. 붉은 칸에서 비켜라.' }
 };
 for (k in NEW_EN) if (!EN[k]) EN[k] = NEW_EN[k];
@@ -142,33 +142,33 @@ DS.MOBS214 = Object.keys(EN214);
 // sz: [가로, 세로] 칸 · enr: 격노 (th 체력 비율 아래로 떨어지면 한 번 — 공격 · 빠르기 + , add 비기) · 기술 목록은 옛 것을 바탕으로 큰 몸의 기술을 얹었다
 var ENR = function (add, say, th) { return { th: th || 0.4, atk: 0.12, spd: 0.15, add: add, say: say || '격노' }; };
 var BIG_STORY = {
-  bargan:    { sz: [2, 2], skills: ['b_erupt', 'bb_slam', 'e_smash'], enr: ENR(['bu_inferno'], '이유는 몰라도 화가 난다') },
-  tormak:    { sz: [1, 2], skills: ['bb_rush', 'b_quake', 'e_smash'], enr: ENR(['bu_horn'], '쿵쿵 소리가 빨라진다') },
-  twinsnake: { sz: [2, 1], skills: ['b_venom', 'bb_pool', 'bb_tail'], enr: ENR(['bu_plague'], '두 머리가 처음으로 뜻을 모았다') },
-  warden:    { sz: [2, 2], skills: ['b_boulder', 'b_harden', 'bb_slam', 'e_smash'], enr: ENR(['bu_cataclysm'], '돌 눈이 붉게 탄다') },
-  shara:     { sz: [2, 2], skills: ['b_spikes', 'bb_burrow', 'bb_tail'], enr: ENR(['bu_plague'], '구독료가 오른다') },
-  king:      { sz: [1, 2], skills: ['b_sumSkel', 'b_curse', 'b_dark'], enr: ENR(['bu_tomb'], '야근이 시작된다') },
-  gatekeeper:{ sz: [2, 2], skills: ['b_quake', 'b_sumImp', 'bb_rocks', 'e_smash'], enr: ENR(['bu_cataclysm'], '인증에 실패했다') },
-  swarm:     { sz: [2, 2], skills: ['b_sumImp', 'b_cloud', 'bb_wing', 'e_smash'], enr: ENR(['bu_plague'], '파리 떼가 하늘을 덮는다', 0.35) },
-  bonewyrm:  { sz: [4, 2], skills: ['bb_bonebreath', 'b_sumSkel', 'bb_wing', 'bb_tail'], enr: ENR(['bu_plague'], '뼈가 일어선다', 0.35) },
-  glacia:    { sz: [4, 2], skills: ['bb_frostbreath', 'bb_wing', 'bb_tail', 'e_smash'], enr: ENR(['bu_glacier'], '숨이 얼어붙는다', 0.35) },
-  ignar:     { sz: [4, 2], skills: ['bb_firebreath', 'b_erupt', 'bb_tail', 'bb_meteor'], enr: ENR(['bu_inferno'], '화산이 깨어난다', 0.35) },
-  duskking:  { sz: [2, 4], enr: ENR(['bu_dusk'], '문 너머가 열린다', 0.3) }
+  bargan:    { sz: [2, 2], skills: ['b_erupt', 'bb_slam', 'e_smash'], enr: ENR(['bu_inferno'], '산이 기운다') },
+  tormak:    { sz: [1, 2], skills: ['bb_rush', 'b_quake', 'e_smash'], enr: ENR(['bu_horn'], '사슬이 끊어진다') },
+  twinsnake: { sz: [2, 1], skills: ['b_venom', 'bb_pool', 'bb_tail'], enr: ENR(['bu_plague'], '두 머리가 처음으로 같은 말을 한다') },
+  warden:    { sz: [2, 2], skills: ['b_boulder', 'b_harden', 'bb_slam', 'e_smash'], enr: ENR(['bu_cataclysm'], '어깨의 섬이 기운다') },
+  shara:     { sz: [2, 2], skills: ['b_spikes', 'bb_burrow', 'bb_tail'], enr: ENR(['bu_plague'], '등의 아이들을 끌어안는다') },
+  king:      { sz: [1, 2], skills: ['b_sumSkel', 'b_curse', 'b_dark'], enr: ENR(['bu_tomb'], '졸음이 온다. 그래서 화가 난다') },
+  gatekeeper:{ sz: [2, 2], skills: ['b_quake', 'b_sumImp', 'bb_rocks', 'e_smash'], enr: ENR(['bu_cataclysm'], '샅바를 고쳐 맨다') },
+  swarm:     { sz: [2, 2], skills: ['b_sumImp', 'b_cloud', 'bb_wing', 'e_smash'], enr: ENR(['bu_plague'], '등잔이 꺼지려 한다', 0.35) },
+  bonewyrm:  { sz: [4, 2], skills: ['bb_bonebreath', 'b_sumSkel', 'bb_wing', 'bb_tail'], enr: ENR(['bu_plague'], '또 별이 떨어진다', 0.35) },
+  glacia:    { sz: [4, 2], skills: ['bb_frostbreath', 'bb_wing', 'bb_tail', 'e_smash'], enr: ENR(['bu_glacier'], '파도가 한 뼘 움직인다', 0.35) },
+  ignar:     { sz: [4, 2], skills: ['bb_firebreath', 'b_erupt', 'bb_tail', 'bb_meteor'], enr: ENR(['bu_inferno'], '웃음이 터지려 한다', 0.35) },
+  duskking:  { sz: [2, 4], enr: ENR(['bu_dusk'], '꺼진 고리 열이 모두 돈다', 0.3) }
 };
 for (k in BIG_STORY) if (BO[k]) { var b0 = BO[k], X = BIG_STORY[k]; b0.sz = X.sz; if (X.skills) b0.skills = X.skills; b0.enr = X.enr; }
 if (BO.shara) { BO.shara.enr.atk = 0; BO.shara.mul.hp = 3.75; }      // 여왕 전갈: 큰 몸이 된 몫(권장 +4)을 되돌린다 — 격노는 빨라지기만, 체력 배율 4.2 → 3.75 (큰 몸 1.12 를 곱하면 예전과 같다)
 // 들판 보스 (field.js DS.FIELD_BOSS — 지역마다 하나, 드물게 나온다): 모두 큰 몸
 var BIG_FIELD = {
   dawn:   { sz: [2, 1], skills: ['bb_rush', 'b_pounce', 'b_howl'], enr: ENR(['bu_moon'], '외눈이 달을 본다') },
-  windy:  { sz: [1, 2], skills: ['b_quake', 'b_boulder', 'bb_rush'], enr: ENR(['bu_cataclysm'], '바람이 멎는다') },
-  stone:  { sz: [2, 2], skills: ['b_boulder', 'bb_slam', 'b_harden'], enr: ENR(['bu_cataclysm'], '돌 눈이 불타오른다') },
-  coast:  { sz: [4, 2], skills: ['b_tide', 'bb_venombreath', 'bb_tail'], enr: ENR(['bu_plague'], '비늘이 곤두선다') },
-  isle:   { sz: [2, 2], skills: ['b_quake', 'b_boulder', 'bb_slam'], enr: ENR(['bu_cataclysm'], '섬이 흔들린다') },
-  desert: { sz: [2, 2], skills: ['b_spikes', 'bb_burrow', 'b_sumScorp', 'bb_rush'], enr: ENR(['bu_plague'], '모래가 끓는다') },
-  mire:   { sz: [2, 2], skills: ['b_dark', 'b_scythe', 'bb_pool'], enr: ENR(['bu_plague'], '물이 검어진다') },
-  spire:  { sz: [1, 2], skills: ['b_cross', 'b_dark', 'bb_rush'], enr: ENR(['bu_tomb'], '시계탑이 사냥감을 고른다') },
-  ash:    { sz: [2, 2], skills: ['b_erupt', 'bb_slam', 'bb_firebreath'], enr: ENR(['bu_inferno'], '재가 불이 된다') },
-  end:    { sz: [4, 2], skills: ['b_meteor', 'bb_firebreath', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '재날개가 날개를 편다') },
+  windy:  { sz: [1, 2], skills: ['b_quake', 'b_boulder', 'bb_rush'], enr: ENR(['bu_cataclysm'], '증기가 새어 나온다') },
+  stone:  { sz: [2, 2], skills: ['b_boulder', 'bb_slam', 'b_harden'], enr: ENR(['bu_cataclysm'], '관이 뒤로 넘어간다') },
+  coast:  { sz: [4, 2], skills: ['b_tide', 'bb_venombreath', 'bb_tail'], enr: ENR(['bu_plague'], '기적이 길게 운다') },
+  isle:   { sz: [2, 2], skills: ['b_quake', 'b_boulder', 'bb_slam'], enr: ENR(['bu_cataclysm'], '등대 불이 붉어진다') },
+  desert: { sz: [2, 2], skills: ['b_spikes', 'bb_burrow', 'b_sumScorp', 'bb_rush'], enr: ENR(['bu_plague'], '톱니가 거꾸로 돈다') },
+  mire:   { sz: [2, 2], skills: ['b_dark', 'b_scythe', 'bb_pool'], enr: ENR(['bu_plague'], '가로등이 다 꺼진다') },
+  spire:  { sz: [1, 2], skills: ['b_cross', 'b_dark', 'bb_rush'], enr: ENR(['bu_tomb'], '막차의 문이 닫힌다') },
+  ash:    { sz: [2, 2], skills: ['b_erupt', 'bb_slam', 'bb_firebreath'], enr: ENR(['bu_inferno'], '석탄이 달아오른다') },
+  end:    { sz: [4, 2], skills: ['b_meteor', 'bb_firebreath', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '재날개가 연기를 뿜는다') },
   beyond:   { sz: [2, 2], skills: ['b_frost', 'bb_slam', 'bb_rush', 'b_howl'], enr: ENR(['bu_moon'], '눈보라가 멎는다') },
   starfall: { sz: [4, 2], skills: ['b_meteor', 'b_dark', 'bb_wing', 'bb_tail'], enr: ENR(['bu_inferno'], '별이 하나 더 진다') }
 };
@@ -178,13 +178,13 @@ if (BO.fb_end) { BO.fb_end.mt = 'fly'; BO.fb_end.tags = ['fly']; }
 // 갱도 수문장 (5층마다 · 10층마다 밑바닥): 큰 몸 셋이 돈다 — 5 · 15 · 25 … 돌무쇠(2×2) · 10 · 30 … 거신(2×4) · 20 · 40 … 큰지렁이(4×2)
 BO.pitGolem = { name: '돌무쇠', title: '갱도 수문장', like: 'golem', sprite: 'bb_pitGolem', pal: '', sz: [2, 2], mul: { hp: 2.8, atk: 1.15, def: 1.15, res: 3.0, spd: 1.2 }, skills: ['b_cavein', 'bb_slam', 'bb_stomp', 'e_smash'], guard: 4, enr: ENR(['bu_cataclysm'], '갱도가 무너진다') };
 BO.pitWorm = { name: '바닥 큰지렁이', title: '갱도 밑바닥에 사는 것', like: 'sandworm', sprite: 'bb_pitWorm', pal: '', sz: [4, 2], mul: { hp: 2.8, atk: 1.15, def: 1.1, res: 2.4, spd: 1.1 }, skills: ['bb_burrow', 'bb_venombreath', 'bb_tail', 'b_cavein'], guard: 4, enr: ENR(['bu_plague'], '땅 밑이 꿈틀댄다') };
-BO.pitTitan = { name: '갱도 거신', title: '바닥 없는 갱도의 주인', like: 'golem', sprite: 'bb_pitTitan', pal: '', sz: [2, 4], mul: { hp: 2.5, atk: 1.1, def: 1.15, res: 3.0, spd: 1.1 }, skills: ['b_cavein', 'bb_rocks', 'bb_slam', 'e_smash'], guard: 4, enr: ENR(['bu_cataclysm'], '거신이 일어선다') };
+BO.pitTitan = { name: '갱도 산거인', title: '바닥 없는 갱도의 주인', like: 'golem', sprite: 'bb_pitTitan', pal: '', sz: [2, 4], mul: { hp: 2.5, atk: 1.1, def: 1.15, res: 3.0, spd: 1.1 }, skills: ['b_cavein', 'bb_rocks', 'bb_slam', 'e_smash'], guard: 4, enr: ENR(['bu_cataclysm'], '산거인이 일어선다') };
 DS.BIG_BOSSES = Object.keys(BO).filter(function (k) { return BO[k].sz && (BO[k].sz[0] > 1 || BO[k].sz[1] > 1); });
 
 // 이야기 글 (보스 카드 · 마지막 말)
 if (DS.LORE) {
   DS.LORE.boss = DS.LORE.boss || {};
-  DS.LORE.boss.pitGolem = DS.LORE.boss.pitGolem || { title: '갱도 수문장', say: '(바위 문이 걸어 나온다. 출입증을 본다.)', last: '(무너진 돌 사이로 아랫길이 보인다.)' };
+  DS.LORE.boss.pitGolem = DS.LORE.boss.pitGolem || { title: '갱도 수문장', say: '(바위 문이 걸어 나온다. 들어온 사람을 내려다본다.)', last: '(무너진 돌 사이로 아랫길이 보인다.)' };
   DS.LORE.boss.pitWorm = DS.LORE.boss.pitWorm || { title: '갱도 밑바닥에 사는 것', say: '(바닥이 울더니 입이 열린다.)', last: '(긴 몸이 땅속으로 다시 가라앉는다.)' };
   DS.LORE.boss.pitTitan = DS.LORE.boss.pitTitan || { title: '바닥 없는 갱도의 주인', say: '더 내려온 자는… 없었다…', last: '너희가… 처음이다… 다음 놈에게… 일러 줘라…' };
 }
