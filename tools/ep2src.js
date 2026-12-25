@@ -1,11 +1,11 @@
 // 원고(ep/*.js)를 소스에 넣는다. 원고가 다듬어지면 다시 한 번 돌리면 된다.
-//   node tools/ep2src.js [원고 폴더]        기본은 /home/user/work/room/ep
+//   node tools/ep2src.js [원고 폴더]        기본은 docs/story6/ep
 //   node tools/ep2src.js [원고 폴더] check   소스가 원고와 같은지만 본다 (다르면 1 로 끝난다)
 // 소스의  // <ep 열쇠>  와  // </ep 열쇠>  사이를 통째로 갈아 끼운다. 그 사이는 손으로 고치지 않는다.
 // 원고는 글자 그대로 옮긴다(셈하지 않는다). 그래서 원고 안의 함수 · 조건 · 메모도 그대로 산다.
 'use strict';
 const fs = require('fs'), path = require('path');
-const EP = process.argv[2] || process.env.EP || '/home/user/work/room/ep', CHECK = process.argv[3] === 'check';
+const EP = process.argv[2] || process.env.EP || path.join(__dirname, '..', 'docs', 'story6', 'ep'), CHECK = process.argv[3] === 'check';
 const SRC = path.join(__dirname, '..', 'src');
 const read = (n) => fs.readFileSync(path.join(EP, n + '.js'), 'utf8');
 
