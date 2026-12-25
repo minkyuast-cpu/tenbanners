@@ -258,7 +258,7 @@ module.exports = async function (page, shot, L) {
     DS.ui.closeAll(); DS.openMenu('help');
     var o = document.querySelector('#app .ov'), hs = [].map.call(o.querySelectorAll('h4'), function (h) { return h.textContent; }), li = [].map.call(o.querySelectorAll('ul.help li'), function (l) { return l.textContent; });
     var bad = li.filter(function (t) { return !t.trim() || /undefined|NaN|\{[^}]*\}|\[object|<b>|<\/b>/.test(t); });
-    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /처음부터 이어 보거나|^선대 단톡방은 |맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
+    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /처음부터 이어 보거나|^선대 단톡방은 고리에서|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
   });
   await sleep(300); await ev(() => { var h = document.querySelector('#app .ov #hj' + (document.querySelectorAll('#app .ov ul.help').length - 1)); if (h) h.scrollIntoView(); }); await sleep(250); await shot('help_world');
   A(hp.bad.length === 0 && hp.n >= 70 && hp.hs[hp.hs.length - 1] === '세계' && hp.world === 3 && hp.jump === hp.hs.length, 'help tab renders ' + hp.n + ' items in ' + hp.hs.length + ' sections (' + hp.hs.join(' · ') + '), the 「세계」 section is visible, no empty or unfilled item' + (hp.bad.length ? ' — ' + JSON.stringify(hp.bad.slice(0, 3)) : ''));

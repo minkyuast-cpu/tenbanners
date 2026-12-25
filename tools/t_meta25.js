@@ -36,7 +36,7 @@ module.exports = async function (page, shot, L) {
   await sleep(400);
   c = await ev(() => { var e = document.getElementById('msn'); return e ? { cls: e.className, t: e.innerText, hid: e.hidden } : null; });
   const AIR = await ev(() => DS.MSN_TXT.air);      // 3화를 깨기 전에는 「선대」 방이 없어 윤슬의 방송이 말한다
-  A(c && !c.hid && /pop/.test(c.cls) && c.t.includes(AIR.head) && c.t.includes(AIR.c.nofall.t) && /해내면/.test(c.t), 'battle start: 윤슬's broadcast throws a condition in a chat bubble — ' + (c && c.t.replace(/\n/g, ' / ')));
+  A(c && !c.hid && /pop/.test(c.cls) && c.t.includes(AIR.head) && c.t.includes(AIR.c.nofall.t) && /해내면/.test(c.t), 'battle start: the broadcast throws a condition in a chat bubble — ' + (c && c.t.replace(/\n/g, ' / ')));
   await shot('msn_pop');
   await sleep(5000);
   c = await ev(() => { var e = document.getElementById('msn'); return e ? { cls: e.className, t: e.innerText, hid: e.hidden, top: e.getBoundingClientRect().top, qb: document.getElementById('top').getBoundingClientRect().bottom } : null; });
@@ -134,7 +134,7 @@ module.exports = async function (page, shot, L) {
   });
   await shot('choice3_nextgen');
   await ev(() => window.__egRestore());
-  A(c.before === 'a' && c.lapse === '' && c.lapseDue === 13 && c.eg === '' && c.egDue === 3 && /또 길을 막았다가/.test(c.q), 'choices reset after a lapse and in the next-generation chapter (' + c.key + '), where the box asks with its own line: ' + c.q);
+  A(c.before === 'a' && c.lapse === '' && c.lapseDue === 13 && c.eg === '' && c.egDue === 3 && c.q.includes(await ev(() => DS.founderText(DS.CHOICE_TXT[3].qg, DS.G.save))), 'choices reset after a lapse and in the next-generation chapter (' + c.key + '), where the box asks with its own line: ' + c.q);
 
   // ── ③ 유품: 맹주가 유니크 무기를 들고 숨을 거둔다 ──
   const W = 'sword.B~deadly8~bwind7';
