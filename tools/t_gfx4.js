@@ -30,24 +30,19 @@ module.exports = async function (page, shot, L, X) {
   let cm = await ev(async () => { var h = document.querySelector('#s-title'), cv = h.querySelector('.title-art canvas'), was = DS.gfxOpt && DS.gfxOpt.calm; DS.gfxOpt = DS.gfxOpt || {}; DS.gfxOpt.calm = true; h.querySelectorAll('.tsc-bg').forEach(function (w) { w.remove(); }); DS.titleArt(cv); await new Promise(function (r) { setTimeout(r, 500); });
     var a = h._tsc, r = { on: a.on(), fr: a.frames(), S: !!a.scene() }; DS.gfxOpt.calm = was; h.querySelectorAll('.tsc-bg').forEach(function (w) { w.remove(); }); DS.titleArt(cv); return r; });
   A(cm.S && !cm.on && cm.fr >= 1 && cm.fr <= 2, 'reduced motion: the title is one still frame, no loop ' + JSON.stringify(cm));
-  // ── ② 도입: 같은 밤 언덕, 깃발이 내려간다 ──
+  // ── ② 여는 장면 (6.0): 한낮의 전민동 그림이 화면을 채우고, 줄을 넘기면 끝까지 가고, 닫으면 흔적이 없다 ──
   await page.click('#btnNew'); await page.waitForSelector('#goNew'); await page.evaluate(() => { DS.startDrawOff = true; });
   await page.click('[data-c="inf"]'); await page.click('#goNew');
   await sleep(900);
   let hid = await ev(() => { var h = document.querySelector('#s-title'), a = h._tsc; return { hidden: h.hidden, on: a ? a.on() : null, size: a ? a.size() : null, S: a ? !!a.scene() : null }; });
   A(hid.hidden && hid.on === false && hid.S === false && hid.size[0] === 1, 'title hidden: the loop is off and the baked picture is dropped ' + JSON.stringify(hid));
   let pr = null;
-  for (let i = 0; i < 12 && !(pr && pr.beat === 'b' && pr.hd); i++) { await page.mouse.click(X.W / 2, X.H * 0.47); await sleep(900); pr = await ev(() => { var o = document.querySelector('.ov.story'), cv = o && o.querySelector('.stg-cv'), a = cv && cv._art; return { beat: o ? o.dataset.beat : '', hd: !!(a && a.hd), on: a ? a.on() : null, cls: cv ? cv.classList.contains('hd') : false, w: cv ? cv.width : 0, cw: cv ? Math.round(cv.getBoundingClientRect().width) : 0 }; }); }
-  A(pr && pr.beat === 'b' && pr.hd && pr.cls && pr.w >= pr.cw && pr.cw > 200, 'prologue: the hill is the same scene kit at screen resolution ' + JSON.stringify(pr));
-  A(await inked('.ov.story .stg-cv') > 40, 'prologue: the hill has a picture in it');
-  await ev(() => { window.__pa = document.querySelector('.ov.story .stg-cv')._art; });
+  for (let i = 0; i < 40 && !(pr && pr.beat && pr.svg); i++) { await sleep(400); pr = await ev(() => { var o = document.querySelector('.ov.story.stg-pro'), v = o && o.querySelector('.stg-bg s6-pic canvas.s6-c'), r = v && v.getBoundingClientRect(), d = v && v.width ? v.getContext('2d').getImageData(0, 0, v.width, v.height).data : [], c = {}; for (var k = 0; k < d.length; k += 4 * 997) c[(d[k] >> 4) + ',' + (d[k + 1] >> 4) + ',' + (d[k + 2] >> 4)] = 1; return { beat: o ? o.dataset.beat : '', svg: !!v, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, n: Object.keys(c).length }; }); }
+  A(pr && pr.svg && pr.w >= X.W && pr.h >= X.H * 0.4 && pr.n > 12, 'opening scene: the drawn town fills the width ' + JSON.stringify(pr));
   await shot('prologue');
-  let dn = -1;
-  for (let i = 0; i < 12 && dn < 9; i++) { await page.mouse.click(X.W / 2, X.H * 0.47); await sleep(700); dn = await ev(() => window.__pa.down()); if (!(await ev(() => !!document.querySelector('.ov.story')))) break; }
-  A(dn === 9, 'prologue: nine banners come down as before (' + dn + ')');
   await ev(() => { DS.G.quiet = true; }); await L.skipStory(page); await sleep(1100);
-  let po = await ev(() => { var a = window.__pa, f = a.frames(); return new Promise(function (r) { setTimeout(function () { r({ on: a.on(), d: a.frames() - f }); }, 400); }); });
-  A(!po.on && po.d === 0, 'prologue closed: its loop is stopped ' + JSON.stringify(po));
+  let po = await ev(() => ({ ov: document.querySelectorAll('.ov.story').length, bg: document.querySelectorAll('.stg-bg').length }));
+  A(po.ov === 0 && po.bg === 0, 'opening scene closed: nothing of it stays on the page ' + JSON.stringify(po));
   // ── ③ 시나리오 카드 ──
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; });
   await L.closeAll(page);
