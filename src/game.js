@@ -61,6 +61,7 @@ function toastLift(t) {
   }
   // 큰 메뉴의 제목과 찾기 단추가 가려지지 않도록, 알림을 닫기 바로 위에 띄운다.
   if (t.classList.contains('over')) {
+    b = 'auto';      // 6.5.0: 낮고 넓은 창의 아래 자리 규칙이 남아 위아래에 함께 붙으면 길게 늘어난다
     var ovs = $$('.ov:not(.ghost)', root()), front = ovs[ovs.length - 1];
     if (front && front.matches('.menu,.dxhall,.findmenu,.twork,.mercs,.gate-window,.ngov,.journey')) {
       t.style.top = 'auto'; b = 'calc(76px + env(safe-area-inset-bottom, 0px))';
