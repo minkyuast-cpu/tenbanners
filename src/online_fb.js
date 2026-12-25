@@ -52,11 +52,11 @@ var BE = DS.OnlineBE = {
     pubNoId: '로그인하면 내 기록도 올라갑니다. 목록은 로그인 없이 보입니다.',
     pubOff: 'Firebase 설정이 없어 기록을 못 올립니다.',
     pubDenied: '권한이 없어 기록을 못 올렸습니다. 로그아웃했다가 다시 로그인하세요.',
-    pubWho: '맹주 이름과 진행이 이 사이트를 여는 모두에게 보입니다.',
+    pubWho: '처음에 적은 이름과 진행, 부대가 이 사이트를 여는 모두에게 보입니다.',
     cloudNoId: '로그인하면 저장을 계정에 올려 다른 기기에서 이어 합니다.',
     cloudOff: 'Firebase 설정이 없어 클라우드 저장을 못 씁니다.',
     cloudDenied: '권한이 없어 클라우드 저장을 못 썼습니다. 로그아웃했다가 다시 로그인하세요.',
-    foot: '맹주 이름과 진행만 보입니다. 로그인 계정의 이름, 메일, 사진은 올리지 않습니다.',
+    foot: '처음에 적은 이름과 진행, 부대만 보입니다. 로그인 계정의 이름, 메일, 사진은 올리지 않습니다.',
     askWho: '이 사이트를 여는 모든 사람에게', askNot: '로그인 계정의 이름, 사진, 메일은 올리지 않습니다.',
     liveN: function (n) { return n ? '최근 5분 안에 다른 ' + n + '명이 접속했습니다' : '최근 5분 안에 접속한 다른 모험가는 없습니다'; }
   },
@@ -107,7 +107,7 @@ var BE = DS.OnlineBE = {
       return '<div class="row fb-row fb-out"><div class="tx"><b>계정 <i class="own">로그인 안 함</i></b><small>로그인하면 클라우드에 저장하고 현황에 기록을 올립니다.' + (PVL.length > 1 ? sep : '') + '</small></div></div>' +
         '<div class="fb-btns">' + PVL.map(function (k) { return pvBtn(k, '', 'wide'); }).join('') + '</div>';
     }
-    return '<div class="row fb-row"><div class="tx"><b>계정 <i class="own">' + (PVN[pvOf(u)] || '') + ' 로그인함</i></b><small>' + esc(who(u)) + (u.email ? ', ' + esc(u.email) : '') + '<br>이 이름과 메일은 나만 봅니다. 현황에는 맹주 이름과 진행만 올라갑니다.' + (PVL.length > 1 ? sep : '') + '</small></div><button class="btn small" data-fb="out">로그아웃</button></div>';
+    return '<div class="row fb-row"><div class="tx"><b>계정 <i class="own">' + (PVN[pvOf(u)] || '') + ' 로그인함</i></b><small>' + esc(who(u)) + (u.email ? ', ' + esc(u.email) : '') + '<br>이 이름과 메일은 나만 봅니다. 현황에는 처음에 적은 이름과 진행, 부대만 올라갑니다.' + (PVL.length > 1 ? sep : '') + '</small></div><button class="btn small" data-fb="out">로그아웃</button></div>';
   },
   loginHtml: function () { return S.off || !S.auth || S.user || !PVL.length ? '' : '<div class="fb-btns onl-login">' + PVL.map(function (k) { return pvBtn(k, '', 'wide'); }).join('') + '</div>'; },      // 2.6.1: 현황 탭의 로그인 단추 (설정 탭의 것과 같다)
   titleHook: function () { bar(); }

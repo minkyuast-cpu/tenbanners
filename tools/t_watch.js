@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
     const b = document.querySelector('#wtNow'), r = [...b.querySelectorAll('.wtrow')], f = e => { const q = e.getBoundingClientRect(); return [q.width, q.height, q.right]; };
     return { h: b.querySelector('h4').textContent, first: document.querySelector('#onlBox').firstElementChild === b, rows: r.map(x => x.querySelector('.tx').textContent), me: r[0].classList.contains('me') && !r[0].querySelector('button'), btn: r.slice(1).map(x => [...x.querySelectorAll('button')].map(y => y.textContent + (y.getAttribute('aria-disabled') || ''))), fit: [...b.querySelectorAll('button')].every(x => { const q = f(x); return q[0] >= 44 && q[1] >= 44 && q[2] <= innerWidth; }), over: document.documentElement.scrollWidth <= innerWidth, old: !!document.querySelector('#onlBox .onl-list'), html: !!b.querySelector('.tx b b') };
   });
-  A(/지금 접속한 사람 3명/.test(c.h) && c.first && c.me && c.rows.length === 3 && /김하나.*나/.test(c.rows[0]) && /이두울/.test(c.rows[1]) && /달빛 가문/.test(c.rows[1]) && /전민동/.test(c.rows[1]) && !c.html, 'the online list sits on top of the tab: me first, then who is here (name, house, place) ' + JSON.stringify(c.rows));
+  A(/지금 접속한 사람 3명/.test(c.h) && c.first && c.me && c.rows.length === 3 && /새벽.*나/.test(c.rows[0]) && /이두울/.test(c.rows[1]) && /달빛 가문/.test(c.rows[1]) && /전민동/.test(c.rows[1]) && !c.html, 'the online list sits on top of the tab: me first, then who is here (name, house, place) ' + JSON.stringify(c.rows));
   A(c.btn[0].join() === '구경,도전' && c.btn[1].join() === '구경true' && c.fit && c.over && c.old, 'buttons: watch (dim when that person turned it off), fight only for a person with a champ, 44px, nothing runs over the edge, the old list follows');
   await shot('list');
   await ev(0, () => DS.ui.closeAll());
@@ -74,10 +74,12 @@ module.exports = async function (page, shot, L) {
   c = await ev(0, () => { const S = DS.watchState(), o = document.querySelector('.wtov'), b = [...o.querySelectorAll('.wt-bot button')].map(x => x.getBoundingClientRect()); return { place: S.place, nm: o.querySelector('.wt-top b').textContent, msg: S.note, btn: b.every(r => r.height >= 44 && r.right <= innerWidth && r.bottom <= innerHeight), peek: DS.G.peek, town: S.sim.mode }; });
   A(/전민동/.test(c.place) && c.nm === '이두울' && !c.msg && c.btn && c.peek === 1 && c.town === 'town', 'name and place on top, two buttons at the bottom ' + JSON.stringify(c));
   c = await ev(1, () => { const e = document.querySelector('#wtSeen'), r = e.getBoundingClientRect(); return { t: e.textContent, on: !e.hidden, fit: r.right <= innerWidth && r.height < 34 }; });
-  A(c.on && c.t === '김하나 님이 구경 중' && c.fit, 'the player sees a small note: ' + c.t);
+  A(c.on && c.t === '새벽 님이 구경 중' && c.fit, 'the player sees a small note: ' + c.t);
+  c = await until(0, () => { const p = document.querySelector('.wt-sq'), st = DS.watchState(); return p && st && st.live && p.querySelector('.sqc.lord') ? { t: p.innerText.replace(/\s+/g, ' '), n: p.querySelectorAll('.sqc').length } : null; }, 6000); const own = await ev(1, () => { const r = DS.squadRead(DS.squadPack(DS.G.save, 1)); return { n: r[0].n, L: r[0].tier + '단 Lv' + r[0].lv }; });
+  A(c && c.n === 10 && c.t.indexOf(own.n) >= 0 && c.t.indexOf(own.L) >= 0, 'the squad that player has now is shown below (' + own.n + ' ' + own.L + ')');
   // 응원
   await page.click('.wtov [data-wv="cheer"]');
-  A(await until(1, () => { const e = document.querySelector('#wtSeen'); return !e.hidden && DS.WATCH_CHEER.some(w => e.textContent === '김하나 님: ' + w); }, 3000), 'a cheer (one of the fixed words) pops up on the player');
+  A(await until(1, () => { const e = document.querySelector('#wtSeen'); return !e.hidden && DS.WATCH_CHEER.some(w => e.textContent === '새벽 님: ' + w); }, 3000), 'a cheer (one of the fixed words) pops up on the player');
   await page2.screenshot({ path: (process.env.OUT || '.') + '/player_cheer.png' });
   A(await ev(0, () => document.querySelector('.wtov [data-wv="cheer"]').disabled), 'the cheer button rests for a while');
 

@@ -50,7 +50,7 @@ function summary(s) {
   for (k in s.chars) { var c = s.chars[k]; if (c && c.L) top = Math.max(top, DS.tierOfL(c.L)); }
   for (k in (s.cleared || {})) if (s.cleared[k]) cleared++;
   merged = DS.fuseUnions ? DS.fuseUnions(s).length : 0;      // 1.0.1: 묶음 수 (자유 합일)
-  return { name: clean(s.name, 8) || '맹주', cls: hero.cls || 'inf', tier: hero.L ? DS.tierOfL(hero.L) : 1, cleared: cleared, top: top, merged: merged, time: Math.round(+s.time || 0), zone: own(DS.ZONES, s.zone) ? s.zone : '' };
+  return { name: clean(DS.playerName ? DS.playerName(s) : s.name, 8) || '맹주', cls: hero.cls || 'inf', tier: hero.L ? DS.tierOfL(hero.L) : 1, cleared: cleared, top: top, merged: merged, time: Math.round(+s.time || 0), zone: own(DS.ZONES, s.zone) ? s.zone : '' };
 }
 // 남이 올린 문서 → 그릴 수 있는 줄 (모르는 칸·엉뚱한 값은 버리거나 범위 안으로)
 function rng(v, lo, hi) { return typeof v === 'number' && isFinite(v) && v === Math.floor(v) && v >= lo && v <= hi ? v : null; }
@@ -60,7 +60,7 @@ function row(id, d) {
   if (!okId(id) || !d || typeof d !== 'object' || d.v !== SEASON) return null;
   var cls = typeof d.cls === 'string' && own(DS.CLASSES, d.cls) ? d.cls : null; if (!cls) return null;
   var C = DS.CLASSES[cls], r = { id: id, name: clean(d.name, 12) || '이름 없음', cls: cls, tier: rng(d.tier, C.start || 1, maxTier()), cleared: rng(d.cleared, 0, nScn()), top: rng(d.top, 1, maxTier()),
-    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '', nw: d.x && typeof d.x === 'object' && d.x.nw ? 1 : 0 };      // nw: 구경을 허락하지 않는 사람 (watch.js)
+    merged: rng(d.merged, 0, nFam()), time: rng(Math.round(+d.time), 0, 1e8), at: +d.at, seen: +d.seen || 0, zone: typeof d.zone === 'string' && own(DS.ZONES, d.zone) ? d.zone : '', nw: d.x && typeof d.x === 'object' && d.x.nw ? 1 : 0, sq: d.x && typeof d.x === 'object' && !d.x.nw && typeof d.x.sq === 'string' ? d.x.sq.slice(0, 400) : '' };      // nw: 구경을 허락하지 않는 사람 (watch.js)
   if (r.tier == null || r.cleared == null || r.top == null || r.merged == null || r.time == null || r.top < r.tier) return null;      // 범위 밖 숫자가 하나라도 있으면 그 문서는 믿지 않는다 (순위를 부풀린 글 거르기)
   if (!(r.at > 1.6e12 && r.at < Date.now() + 864e5)) r.at = 0;
   if (!(r.seen > 1.6e12 && r.seen < Date.now() + 864e5)) r.seen = 0;
@@ -78,11 +78,11 @@ var T = {
   pubNoId: '이 보기에서는 계정을 몰라 못 올립니다. 목록은 보입니다.',
   pubOff: '로그인한 상태로 열면 내 기록도 올라갑니다.',
   pubDenied: '보기 전용 링크라 기록은 못 올립니다. 목록은 보입니다.',
-  pubWho: '맹주 이름과 진행이 이 링크를 가진 모두에게 보입니다.',
+  pubWho: '처음에 적은 이름과 진행, 부대가 이 링크를 가진 모두에게 보입니다.',
   cloudNoId: '이 화면에서는 계정을 알 수 없어 쓸 수 없습니다. 로그인한 상태로 여세요.',
   cloudOff: '로그인한 상태로 열면 저장이 계정에 올라가 다른 기기에서 이어 합니다.',
   cloudDenied: '보기 전용 링크라 클라우드 저장을 못 씁니다.',
-  foot: '모험가의 맹주 이름과 진행만 보입니다. 계정 이름은 올리지 않습니다.',
+  foot: '처음에 적은 이름과 진행, 부대만 보입니다. 계정 이름은 올리지 않습니다.',
   askWho: '이 게임 링크를 가진 모든 사람에게', askNot: '계정 이름, 사진, 메일은 올리지 않습니다.',
   liveN: function (n) { return n ? '지금 다른 ' + n + '명이 게임을 열어 두었습니다' : '지금 게임을 연 다른 사람은 없습니다'; }
 };
@@ -164,7 +164,7 @@ function pubOn() { return !!G().save; }      // 4.0 사용자 결정: 현황 공
 function pubNote() {      // 첫 공개 때 한 번만 한 줄 알림
   var s = G().save; if (!s || !s.opt || s.opt.pubNote) return;
   s.opt.pubNote = 1; try { if (U().persist) U().persist(); } catch (e) {}
-  toast('맹주 이름과 진행이 현황판에 공개된다.', 4200);
+  toast('처음에 적은 이름과 진행, 부대가 현황판에 공개된다.', 4200);
 }
 
 // ── 공개 기록: players/<uid>, 바뀌었을 때만, 최소 60초 간격 ──
@@ -173,10 +173,12 @@ function xOf() {
   if (!DS.onlineXP || !DS.onlineXP.length || meta().xNo === String(DS.VERSION || '') + BE.name) return null;
   var out = null; DS.onlineXP.forEach(function (f) { try { var p = f(G().save); if (p && typeof p === 'object') { out = out || {}; for (var k in p) out[k] = p[k]; } } catch (e) {} });
   if (out && meta().nwNo === String(DS.VERSION || '')) { delete out.nw; if (!Object.keys(out).length) out = null; }      // nw(구경 허락 끔) 칸만 막는 저장소에서는 그것만 뺀다 (주간 기록 · 길손은 그대로)
-  try { if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
+  if (out && out.sq && meta().sqNo === String(DS.VERSION || '')) { delete out.sq; if (!Object.keys(out).length) out = null; }      // 부대 칸만 막는 저장소 (squadview.js)
+  try { if (out && out.sq && JSON.stringify(out).length > 400) { delete out.sq; if (!Object.keys(out).length) out = null; } if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
   return out;
 }
-function sig(sm) { var x = sm ? xOf() : null; return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') + (x ? '|' + JSON.stringify(x) : '') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
+function sig(sm) { var x = sm ? xOf() : null; if (x) delete x.sq;      // 부대는 레벨이 오를 때마다 바뀐다: 그것만으로는 다시 올리지 않고 2분마다의 기록에 얹는다
+  if (x && !Object.keys(x).length) x = null; return sm ? [sm.name, sm.cls, sm.tier, sm.cleared, sm.top, sm.merged, sm.zone, DS.VERSION].join('|') + (x ? '|' + JSON.stringify(x) : '') : ''; }      // 4.0.6: 버전이 바뀌어도 한 번 올린다
 function pubKick(now) {
   if (!canWrite() || !pubOn() || O.pubErr === 'denied') return;
   pubNote();
@@ -200,6 +202,7 @@ function pubWrite(plain) {      // plain: 덧붙는 칸 없이 (2.16.0 lt — �
     if (sig(summary(G().save)) !== O.pubSig) pubKick();      // 쓰는 사이에 또 바뀌었으면 60초 뒤 한 번 더
   }, function (e) {
     O.pubBusy = false;
+    if (bx && bx.sq && kind(e) === 'denied') { setMeta({ sqNo: String(DS.VERSION || '') }); pubWrite(); return; }
     if (bx && bx.nw && kind(e) === 'denied') { setMeta({ nwNo: String(DS.VERSION || '') }); pubWrite(); return; }
     if (bx && kind(e) === 'denied') { pubWrite(true); return; }
     O.pubErr = kind(e);
@@ -281,12 +284,12 @@ function tabBody() {
   html += '<div class="onl-list">';
   list.forEach(function (r, i) {
     var me = r.id === O.uid, live = !!on.ids[r.id] || (me && hasLive() && (!BE.onlineSet || pubOn())), spr = '';
-    try { spr = U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''; } catch (e) { spr = ''; }
+    try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G().save, 0)) : r.sq && DS.squadFace(r.sq))) || (U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''); } catch (e) { spr = ''; }
     html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + esc(r.name) +
       (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
-      '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, ' + hm(r.time) + '</small></div>' +
-      '<small class="oago">' + ago(r.at) + '</small></div>';
+      '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, <span class="otm">' + hm(r.time) + '</span></small></div>' +
+      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (DS.squadOpen && (me || r.sq || (live && !r.nw)) ? '<button class="btn small" data-wt="' + (live && !me && !r.nw ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (live && !me && !r.nw ? '구경' : '부대') + '</button>' : '') + '</div></div>';
   });
   if (O.players.length > SHOW) html += '<p class="hint">' + SHOW + '명까지 보여 줍니다.</p>';
   return html + '</div><p class="hint">' + T.foot + '</p>';
@@ -541,7 +544,7 @@ function hornSend(b) {
   var now = Date.now(), day = kstDay(now), M = meta().horn || {}, low = b.k !== 'fuse' && b.n < HN.big;
   if (M.day !== day) M = { day: day, c: 0, at: +M.at || 0 };
   if (now - (+M.at || 0) < HN.gap || M.c >= HN.day || (low && M.c >= HN.low)) return;      // 기기에서 먼저 거른다 (규칙도 같은 것을 건다)
-  var nm = clean(G().save.name, 8) || '맹주', uid = O.uid, ref;
+  var nm = clean(DS.playerName ? DS.playerName(G().save) : G().save.name, 8) || '맹주', uid = O.uid, ref;
   try { ref = O.db.doc('horn/' + uid); } catch (e) { return; }
   HS.sending = true;
   safeCall(function () { return ref.get(); }).then(function (snap) {
@@ -768,7 +771,7 @@ try {
   css.textContent = '#app .mtabs{grid-template-columns:repeat(6,minmax(0,1fr))}' +
     '.onl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0 4px}' +
     '.onl-live{font-size:var(--fs-m);font-family:var(--f-11);color:var(--mute)}.onl-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--leaf);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 2px rgba(127,207,106,.18)}' +
-    '.row.orow{grid-template-columns:40px minmax(0,1fr) auto;min-height:62px;padding:8px 0}.orow .ofig{width:40px;display:grid;place-items:center}.orow .ofig canvas{max-width:40px;height:auto!important}' +
+    '.orow .otm{white-space:nowrap}.row.orow{grid-template-columns:40px minmax(0,1fr) auto;min-height:62px;padding:8px 0}.orow .ofig{width:40px;display:grid;place-items:center}.orow .ofig canvas{max-width:40px;height:auto!important}' +
     '.orow.me{background:linear-gradient(90deg,rgba(240,182,74,.10),transparent)}.orow .ork{font-style:normal;color:var(--ember);margin-right:6px;font-size:var(--fs-m);font-family:var(--f-11)}' +
     '.orow .ost b{font-size:var(--fs-m);font-family:var(--f-11);color:var(--bone)}.orow .oago{font-size:var(--fs-m);font-family:var(--f-11);color:var(--dim);white-space:nowrap;align-self:start;padding-top:2px}' +
     '.onl-on{font-style:normal;font-weight:400;font-size:var(--fs-m);font-family:var(--f-11);color:var(--leaf);white-space:nowrap;margin-left:4px}' +

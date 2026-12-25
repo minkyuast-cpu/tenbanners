@@ -17,8 +17,8 @@ var W = DS.WATCH = { samp: 1000, gap: { room: 1000, db: 2000 }, delay: { room: 1
 var T = DS.WATCH_TXT = {
   now: '지금 접속한 사람', n: function (n) { return n + '명'; }, alone: '지금은 나 혼자예요.', me: '나', more: function (n) { return '그 밖에 ' + n + '명'; }, noName: '이름 없는 맹주', some: '누군가', at: '둘러보는 중', load: '불러오는 중이에요.',
   see: '구경', fight: '도전', chip: function (n) { return '접속 ' + n + '명'; },
-  optH: '구경 허락', optD: '접속한 사람이 내가 노는 모습을 볼 수 있어요. 끄면 아무도 못 봐요.', on: '켬', off: '끔',
-  title: '구경', link: '연결하는 중이에요', out: '나가기', cheer: '응원', cheered: '응원을 보냈어요',
+  optH: '구경 허락', optD: '다른 사람이 내가 노는 모습과 내 부대를 볼 수 있어요. 끄면 아무도 못 봐요.', on: '켬', off: '끔',
+  title: '구경', sqHide: '부대 접기', sqShow: '부대 보기', sqWait: '부대를 불러오는 중이에요', sqLast: '지금 노는 화면은 받지 못했어요. 마지막으로 올라온 부대예요.', link: '연결하는 중이에요', out: '나가기', cheer: '응원', cheered: '응원을 보냈어요',
   seen: function (n, k) { return n + ' 님' + (k > 1 ? ' 외 ' + (k - 1) + '명이' : '이') + ' 구경 중'; },
   offWhy: '구경을 꺼 둔 사람이에요.', full: '보는 사람이 너무 많아요. 조금 뒤에 다시 해 봐요.', busy: '그 사람도 지금 다른 사람을 구경하고 있어요.', noAns: '대답이 없어요. 조금 뒤에 다시 해 봐요.', title0: '아직 게임을 시작하지 않았어요.',
   lost: '연결이 끊겼어요. 구경을 마쳤어요.', gone: '상대가 나갔어요. 구경을 마쳤어요.', closed: '상대가 구경을 껐어요.', denied: '지금은 구경할 수 없어요.', need: '로그인하면 구경할 수 있어요.', inDuel: '결투를 하는 동안에는 구경할 수 없어요.', netOff: '인터넷이 끊겨서 구경을 마쳤어요.',
@@ -128,7 +128,7 @@ DS.watchParse = function (str) {
     (Array.isArray(f[4]) ? f[4] : []).slice(0, 40).forEach(function (e) { var v = evOf(e, S, seen); if (v) out.ev.push(v); });
     return out.u.length ? out : null;
   }).filter(Boolean);
-  return F.length ? { S: S, F: F, d: int(a[4], 0, 3) || 0 } : null;
+  return F.length ? { S: S, F: F, d: int(a[4], 0, 3) || 0, sq: typeof a[5] === 'string' ? a[5] : '' } : null;
 };
 
 if (typeof window === 'undefined' || typeof document === 'undefined' || !DS.ui || !DS.View) return;
@@ -137,7 +137,7 @@ function A(n) { try { U.A(n); } catch (x) {} }
 function N() { return DS.liveNet ? DS.liveNet.get() : null; }
 function kd() { return (DS.liveNet && DS.liveNet.kind()) === 'db' ? 'db' : 'room'; }
 function perf() { return performance.now(); }
-function myName() { var s = G.save, h = s && s.chars && s.chars[s.hero]; try { return clean(DS.charName ? DS.charName(h, s) : s.name, 12); } catch (x) { return ''; } }
+function myName() { var s = G.save, h = s && s.chars && s.chars[s.hero]; try { return clean(DS.playerName ? DS.playerName(s) : DS.charName ? DS.charName(h, s) : s.name, 12); } catch (x) { return ''; } }
 function tag8() { var k = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '0'); while (k.length < 8) k += '0'; return k; }
 var DENIED = false, NOSEE = {}, SEQ = 0;
 DS.watchDenied = function () { DENIED = true; if (C.on) castOff(); if (SEE) end(T.denied); };
@@ -218,10 +218,10 @@ function sample() {
 }
 // 장면 글 만들기. 길면 먼 유닛부터, 그다음 사건의 칸부터 던다 (한 통의 크기에 위가 있다)
 function build(frames) {
-  var i, str = '', cuts = [W.maxU, 24, 17, 11, 7];
+  var i, str = '', cuts = [W.maxU, 24, 17, 11, 7], sq = DS.squadPack ? DS.squadPack(G.save, 1) : '';      // 여섯째 칸: 지금 부대 (squadview.js). 예전 판의 보는 쪽은 읽지 않고 넘어간다
   for (i = 0; i < cuts.length; i++) {
     var R = {}, fs = frames.map(function (f) { var u = f[3].slice(0, cuts[i] * 5), j; for (j = 0; j < u.length; j += 5) R[u[j]] = 1; f[4].forEach(function (e) { if (e[0] === 'd' && C.refs[e[2]]) R[e[2]] = 1; }); return [f[0], f[1], f[2], u, i > 2 ? f[4].filter(function (e) { return e[0] !== 's' && e[0] !== 'c'; }) : f[4]]; });
-    str = JSON.stringify([1, C.scene, Object.keys(R).slice(0, W.inU).map(function (k) { return rosterRow(+k, C.refs[k]); }), fs, doing()]);
+    str = JSON.stringify([1, C.scene, Object.keys(R).slice(0, W.inU).map(function (k) { return rosterRow(+k, C.refs[k]); }), fs, doing(), sq]);
     if (str.length <= W.maxLen) break;
   }
   return str;
@@ -335,9 +335,9 @@ DS.watchChip = function (force) { if (force) { CH.at = 0; CH.busy = false; } chi
 // ───────── 현황 탭 맨 위: 지금 접속한 사람 (online.js tabBody 가 부른다) ─────────
 function rowHtml(r, me, champ) {
   var spr = '', nm = safeName(r.name, T.noName), hr = DS.hallRowOf ? DS.hallRowOf(r.id) : null, fam = me ? (DS.allyName ? safeName(DS.allyName(G.save), '') : '') : hr && hr.house ? hr.house : '';
-  try { spr = U.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2); } catch (x) { spr = ''; }
+  try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G.save, 0)) : r.sq && DS.squadFace(r.sq))) || U.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2); } catch (x) { spr = ''; }
   var no = r.nw || NOSEE[r.id];
-  return '<div class="row orow wtrow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + esc(nm) + (me ? ' <i class="own">' + T.me + '</i>' : '') + '</b><small>' + (fam ? esc(fam) + ' 가문 · ' : '') + esc(r.zone && DS.ZONES[r.zone] ? DS.ZONES[r.zone].name : T.at) + '</small></div>' +
+  return '<div class="row orow wtrow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + esc(nm) + (me ? ' <i class="own">' + T.me + '</i>' : '') + '</b><small>' + (fam && fam !== nm ? esc(fam) + ' 가문 · ' : '') + esc(r.zone && DS.ZONES[r.zone] ? DS.ZONES[r.zone].name : T.at) + '</small></div>' +
     (me ? '' : '<div class="wtbtn"><button class="btn small' + (no ? ' wtno' : ' gold') + '" data-wt="see" data-id="' + esc(r.id) + '" data-nm="' + esc(nm) + '"' + (no ? ' aria-disabled="true"' : '') + '>' + T.see + '</button>' + (champ ? '<button class="btn small" data-wt="fight" data-id="' + esc(r.id) + '">' + T.fight + '</button>' : '') + '</div>') + '</div>';
 }
 DS.watchNow = function (O, on) {
@@ -358,29 +358,40 @@ document.addEventListener('click', function (e) {
     if (!s || !s.opt) return; if (DS.watchAllow(s)) { s.opt.wt = false; castOff(1); } else { delete s.opt.wt; if (DS.liveListen) DS.liveListen(); }
     A('tap'); U.persist(); if (DS.Online && DS.Online.redraw) DS.Online.redraw();
   } else if (k === 'see') { if (b.getAttribute('aria-disabled') === 'true') { A('deny'); U.toast(T.offWhy); return; } DS.peekStart(b.dataset.id, b.dataset.nm); }
-  else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
+  else if (k === 'squad' && DS.squadOpen) {      // 접속하지 않은 사람의 마지막 부대 · 내 부대
+    A('tap'); var O = DS.Online, mine = O && b.dataset.id === O.uid, r = mine ? null : ((O && O.players) || []).filter(function (x) { return x.id === b.dataset.id; })[0];
+    DS.squadOpen(safeName(b.dataset.nm, T.noName), mine ? DS.squadPack(s, 1) : r && r.sq, '', '');
+  } else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
 });
 
 // ───────── 보는 쪽 ─────────
 var SEE = null;
 DS.peekStart = function (id, name) {
-  id = okId(id); if (SEE || !id || !G.save) return null;
-  var n = N(), why = !DS.liveNet || !DS.liveNet.kind() || !n ? T.need : DENIED ? T.denied : DS.liveNet.busy() ? T.inDuel : id === DS.liveNet.me() ? T.denied : ''; if (why) { A('deny'); U.toast(why); return null; }
+  id = okId(id); var pub = pubSq(id); if (SEE || !id || !G.save) return null;
+  var n = N(), why = !DS.liveNet || !DS.liveNet.kind() || !n ? T.need : DENIED ? T.denied : DS.liveNet.busy() ? T.inDuel : id === DS.liveNet.me() ? T.denied : ''; if (why) { A('deny'); if (pub && !SEE && id !== (DS.liveNet && DS.liveNet.me && DS.liveNet.me())) DS.squadOpen(safeName(name, T.noName), pub, '', why); else U.toast(why); return null; }
   if (C.on) castOff(3);      // 나를 보던 사람들에게 알리고 접는다
-  var ov = U.overlay('<div class="wt-root"><canvas class="px wt-cv" aria-label="구경하는 화면"></canvas><div class="wt-top"><i class="onl-dot"></i><span><b></b><small></small></span></div><div class="wt-msg"><p></p></div><div class="wt-tip" role="status"></div><div class="wt-bot"><button class="btn" data-wv="cheer" disabled>' + T.cheer + '</button><button class="btn gold" data-wv="out">' + T.out + '</button></div></div>', 'wtov modal');
+  var ov = U.overlay('<div class="wt-root"><canvas class="px wt-cv" aria-label="구경하는 화면"></canvas><div class="wt-top"><i class="onl-dot"></i><span><b></b><small></small></span></div><div class="wt-msg"><p></p></div><div class="wt-tip" role="status"></div><div class="wt-bot sq3"><div class="wt-sq"></div><button class="btn" data-wv="cheer" disabled>' + T.cheer + '</button><button class="btn" data-wv="squad" aria-pressed="true">' + T.sqHide + '</button><button class="btn gold" data-wv="out">' + T.out + '</button></div></div>', 'wtov modal');
   ov.classList.add('nodismiss');
   var q = function (s) { return ov.querySelector(s); }, now = Date.now();
   SEE = { id: id, k: tag8(), nm: safeName(name, T.noName), ov: ov, q: q, view: null, sim: null, key: null, buf: [], evq: [], t0: null, play: 0, lastT: -1, lastAt: 0, at: now, born: now, ask: now + W.ask, hid: 0, ch: 0, cw: 0, chAt: 0, raf: 0, us: {}, stat: { in: 0, fr: 0, bad: 0, wr: 0 }, un: null };
+  SEE.pub = pub; squadPut(pub);
   q('.wt-top b').textContent = SEE.nm; note(T.link); A('open');
   G.peek = 1; ov.onclose = stopAll;
   ov.addEventListener('click', function (e) {
     var b = e.target.closest('[data-wv]'); if (!b || b.disabled || !SEE) return; var k = b.dataset.wv;
     if (k === 'out') { A('close'); ov.close(); } else if (k === 'cheer') cheer(b);
+    else if (k === 'squad') { var p = q('.wt-sq'); p.hidden = !p.hidden; b.textContent = p.hidden ? T.sqShow : T.sqHide; b.setAttribute('aria-pressed', !p.hidden); A('tap'); if (SEE.view) inset(); }
     else if (k === 'stay') { A('ok'); SEE.ask = Date.now() + W.ask; SEE.askEnd = 0; note(''); }
   });
   listen(); SEE.tm = setInterval(watchTick, 500); SEE.last = perf(); SEE.raf = requestAnimationFrame(draw);
   return SEE;
 };
+// 부대: 공개 기록에 실린 마지막 부대를 먼저 보이고, 장면이 오면 지금 부대로 바꾼다 (squadview.js)
+function pubSq(id) { var r = ((DS.Online && DS.Online.players) || []).filter(function (x) { return x.id === id; })[0]; return r && r.sq && DS.squadRead && DS.squadRead(r.sq) ? r.sq : ''; }
+function squadPut(t) {
+  var S = SEE, el = S.q('.wt-sq'); if (!el || (t && t === S.sq)) return; var L = t && DS.squadRead ? DS.squadRead(t) : null; if (!L && S.sq) return;
+  S.sq = L ? t : ''; var y = el.scrollTop; el.innerHTML = L ? DS.squadHtml(L) : '<p class="hint">' + T.sqWait + '</p>'; if (L) U.hydrate(el); el.scrollTop = y; if (S.view) inset();
+}
 function say() { var S = SEE, n = N(); if (!S || !n) return; S.sayAt = Date.now(); S.stat.wr++; n.pubW(stamp({ st: 'watch', to: S.id, k: S.k, nm: myName(), ch: S.ch, cw: S.cw })); }
 function listen() { var S = SEE, n = N(); if (S.un) S.un(); say(); S.un = n.see(S.id, function (lv, first, err) { if (SEE !== S) return; if (err) { end(T.denied); return; } if (lv) hearShow(lv, first); }); }
 function stopAll() {      // 창이 닫혔다 (어떤 길로든): 내 게임을 있던 그대로 되돌린다
@@ -415,6 +426,7 @@ function hearShow(o, first) {
   }
   if (f == null || f === S.lastF) return;
   var P = DS.watchParse(f); S.stat.in++; if (!P) { S.stat.bad++; return; }
+  if (P.sq) squadPut(P.sq);
   S.lastF = f; S.at = Date.now(); S.awayAt = 0; if (S.note && !S.askEnd) note('');
   var again = P.S.k !== S.inKey || P.F[P.F.length - 1].t < S.lastT - 3000; S.inKey = P.S.k; if (again) { S.lastT = -1; S.buf = S.buf.slice(-1); }
   P.F.forEach(function (x) { if (x.t <= S.lastT) return; S.lastT = x.t; x.S = P.S; x.fresh = again; again = false; S.buf.push(x); S.stat.fr++; }); if (S.buf.length > 12) S.buf = S.buf.slice(-6);
@@ -425,7 +437,7 @@ function watchTick() {
   var S = SEE, k = kd(), now = Date.now(); if (!S || S.hid) return;
   if (!S.ov.isConnected) { stopAll(); return; }
   if (typeof navigator !== 'undefined' && navigator.onLine === false && now - S.at > 8000) { end(T.netOff); return; }
-  if (!S.lastAt && now - S.born > W.wait && now - S.at > W.wait) { end(T.noAns); return; }
+  if (!S.lastAt && now - S.born > W.wait && now - S.at > W.wait) { var sq0 = S.sq || S.pub, nm0 = S.nm; if (sq0) { end('', true); DS.squadOpen(nm0, sq0, '', T.sqLast); } else end(T.noAns); return; }
   if (S.awayAt) { if (now - S.awayAt > W.away) { end(T.gone); return; } }
   else if (S.lastAt && now - S.at > W.lost[k]) { end(T.lost); return; }
   if (k === 'room' && !DS.liveNet.mock() && S.lastAt && !DS.liveOnline(S.id)) { S.goneAt = S.goneAt || now; if (now - S.goneAt > 3500) { end(T.gone); return; } } else S.goneAt = 0;
