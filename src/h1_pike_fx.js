@@ -37,6 +37,19 @@ var KNIGHT = ['...55....', '..0110...', '.011110..', '.010010..', '.011110..', '
 var WIGHT = ['..0000..', '.022220.', '.065560.', '.022220.', '..0220..', '.022220.', '02022020', '..0..0..'];
 var SKULL = ['..0000000.', '.044444440', '04554445540', '04444444440', '.044444440', '..0404040.'];
 
+// 각성 필살기의 끝동작. 정하지 않으면 공용 모양이 장면을 덮는다. 그 사람의 연출과 이어지는 움직임과 소품을 고른다 (cadence.js 의 짝과 겹치지 않게 · tools/endpairs.js).
+var OWN_END = {
+  okoye: ['plant', 'ring', '창을 꽂고 금빛 고리 퍼뜨리기'], oberyn: ['rain', 'vial', '독방울을 흩뿌리기'],
+  katakuri: ['drop', 'ball', '떡 덩이를 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
+  renji: ['relay', 'chain', '마디 칼을 적마다 이어 감기'], orm: ['rise', 'wave', '발밑에서 물기둥 솟구치기'],
+  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'], saturn: ['cage', 'shield', '둘레에 조용한 벽 세우기'],
+  polnareff: ['rake', 'star', '칼끝 별빛으로 여러 번 찌르기'], nightking: ['drop', 'ice', '얼음 창을 내리꽂기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_pike_' + id;
@@ -65,7 +78,7 @@ function guest(id, cols, sound, pose, target, draw, soft) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
