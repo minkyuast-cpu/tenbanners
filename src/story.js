@@ -8,7 +8,7 @@
 //          · 경로 끝에 + 를 붙이면 그 배열 뒤에 덧붙인다 ('campAll+': [새 막간…]). 막간의 need(sv) 함수도 그대로 쓴다.
 //          · 없는 경로는 아무 말 없이 건너뛴다(새 칸을 만들지 않는다). 무엇을 했는지는 DS.STORY_LOG 에 남는다.
 //   줄의 화자: w 가 say 키('cle' · 'hero' · 'memo' · 'far' · 'dawn' · 'flag' · 보스 키)이거나 s 를 주면 DS.say 로 바꿔 초상이 붙는다.
-//          w 가 「승려 달래」처럼 화면 이름이어도 그 사람의 초상을 붙인다. 그 밖의 화자는 쓴 그대로 둔다.
+//          w 가 「승려 황대웅」처럼 화면 이름이어도 그 사람의 초상을 붙인다. 그 밖의 화자는 쓴 그대로 둔다.
 //   줄의 갈림(r8): { w, t, heir, gone, of } — 화자(또는 of 에 적은 사람)가 숨을 거두어 후계가 이었으면 heir 글, 방금 쓰러져 빈자리면 gone 글. 빈 글('')이면 그 줄을 건너뛴다.
 //          w 없이 { t, of, heir, gone } 이면 지문이다. 화자 칸은 후계가 이었을 때 지금 그 사람의 이름으로 바뀐다(game.js story()).
 //   엔딩: 'ending' 배열에 '{fallen}' 한 줄을 넣으면 그 자리에 이번 판에 쓰러진 이의 수를 읽은 줄이 들어간다(글은 'endingFallen' — some(n, 추모 기록)).
@@ -54,7 +54,7 @@ DS.castNow = function (s, k) {
   }
   if (DS.castAbsent(s, k)) return { st: 2, none: 1 };      // 4.0 ㉑: 대장이 이 집 병과로 섰다 — 이 집 사람은 이 판에 없다 (줄은 적용기가 먼저 걸러 no 글로)
   var h = null; (s.mercs || []).forEach(function (m) { if (m.cast === k) h = m; });
-  if (h) { var q = h.pid && P[h.pid]; if (!q || !(q.gen > 1) || !q.hh) return 0; var tg = DS.castTag ? DS.castTag(h) : ''; return { st: 1, nm: (tg ? tg + ' ' : '') + (h.ttl || h.n || '') }; }      // ⑱ 그 집이 거둔 아이 — 「센주 가문 2대 달래」
+  if (h) { var q = h.pid && P[h.pid]; if (!q || !(q.gen > 1) || !q.hh) return 0; var tg = DS.castTag ? DS.castTag(h) : ''; return { st: 1, nm: (tg ? tg + ' ' : '') + (h.ttl || h.n || '') }; }      // ⑱ 그 집이 거둔 아이 — 「센주 가문 2대 황대웅」
   var C = DS.CLASSES[k], F = C && DS.FAMILY && DS.FAMILY[C.fam], flag = null, any = false;
   Object.keys(s.chars).forEach(function (id) { var c = s.chars[id]; if (c.cls === k) flag = c; else if (F && c.cls === F.master && !flag) flag = c; });
   for (var id in P) if (P[id].cast === k || (P[id].cls === k && P[id].k === 'c' && (P[id].gen || 1) === 1)) { any = true; break; }
@@ -69,7 +69,7 @@ DS.castNow = function (s, k) {
   return b ? { st: 1, nm: b.ttl || b.n || '' } : { st: 2 };
 };
 DS.castOrig = function (s, k) { return !DS.castNow(s, k); };
-// ㉑ 옛 시대에서 데려온 대장이 아홉 집 병과로 섰으면, 그 집의 마지막 사람은 이 판에 오지 않는다(그 시나리오에서는 보병 바우가 대신 온다 — world.js DS.joinOf).
+// ㉑ 옛 시대에서 데려온 대장이 아홉 집 병과로 섰으면, 그 집의 마지막 사람은 이 판에 오지 않는다(그 시나리오에서는 보병 킹기태가 대신 온다 — world.js DS.joinOf).
 //   대장이 든 깃발이 곧 그 집 깃발이다(경전 §1 「기수 가문은 열 집 가운데 한 집의 깃발을 맡아 들었다」). 그 사람의 줄은 줄의 no 글로 바꾸거나(대장의 입·지문), heir 글을 대장이 말하거나, 뺀다.
 DS.castAbsent = function (s, k) {
   if (!s || !s.chars || !DS.CAST_NAME || !DS.CAST_NAME[k]) return false;
@@ -120,7 +120,7 @@ Object.defineProperty(DS.LORE, 'endingFallen', { writable: true, configurable: t
 } });
 
 // ───────── 줄 다듬기 ─────────
-var REV = {};       // 화면 이름 → 초상 키 (「승려 달래」 → cle, 「불목 거인 바르간」 → bargan)
+var REV = {};       // 화면 이름 → 초상 키 (「승려 황대웅」 → cle, 「불목 거인 바르간」 → bargan)
 Object.keys(DS.CAST_NAME || {}).forEach(function (k) { if (DS.CLASSES[k]) REV[DS.CLASSES[k].name + ' ' + DS.CAST_NAME[k]] = k; });
 Object.keys(DS.BOSSES || {}).forEach(function (k) { if (DS.BOSSES[k].name) REV[DS.BOSSES[k].name] = k; });
 var LINE = Object.getPrototypeOf(DS.say('memo', ''));
@@ -301,7 +301,7 @@ function meFit(l, K, hn, out) {
   return false;
 }
 function bare(x, hn) { x = toLine(x); return typeof x === 'string' ? subHero(x, hn) : cpLine(x, hn); }
-// r24: 그 사람 본인이 이 판에 있다 — 합류했고, 숨을 거두지 않았고, 대장이 되지도 않았다 (바우·슬기처럼 대장 병과와 겹칠 수 있는 이의 줄 { need: 키 })
+// r24: 그 사람 본인이 이 판에 있다 — 합류했고, 숨을 거두지 않았고, 대장이 되지도 않았다 (킹기태·이밍규처럼 대장 병과와 겹칠 수 있는 이의 줄 { need: 키 })
 DS.castHere = function (s, k) { return !!(s && DS.CAST_NAME && DS.CAST_NAME[k]) && (s.mercs || []).some(function (m) { return m.cast === k; }) && !DS.castNow(s, k); };
 // 2.5.0 판의 선택지: 줄의 ch = '3a' · '3b' · '3-'(아직 안 골랐다) · '3a-'(a 이거나 안 골랐다). 이번 대에 고른 것은 choice.js 의 DS.chPick (없으면 '' — 안 골랐다)
 DS.chOk = function (sv, spec) {

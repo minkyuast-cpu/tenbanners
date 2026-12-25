@@ -13,7 +13,7 @@
 //       ④ 주고받는다: 줄을 다시 세우고, 둘째 빛줄기, 「지금!」의 필살기에 어스름이 휘청였다가 다시 오고, 큰 것들이 왼쪽 줄을 들이받는다 ⑤ 왕. 맹주가 나설 때 뒤의 싸움터는 듬성듬성하다.
 //     느린 화면은 네 군데뿐 (큰 빛줄기 · 둘째 빛줄기 · 첫 글자 · 고리가 잠길 때). 화면이 원래 가진 slowF 에 얹고, 엔진의 시간을 같은 빠르기로 늦춘다.
 //     선대는 쓰러지지 않는다 (집을 세운 사람들이다 · 체력을 돌본다). 그러나 열 사람 모두 그 싸움에서 크게 다친다 (주인 결정 · WOUND). 다치는 대목은 있는 그대로 보여 준다: 내던져지고, 피가 남고, 붕대를 감는다.
-//       서슬 = 창을 쥐던 손가락 둘 · 우레 = 말에서 떨어져 다시는 타지 못한다 · 너울 = 한쪽 다리 · 바우 = 방패를 들던 팔 · 달래 = 덴 두 손 · 등불 = 소리 · 제비 = 부서진 어깨(다시는 날지 못한다) · 솔개 = 한쪽 눈 · 슬기 = 덴 얼굴 · 그믐 = 허리(지팡이).
+//       앗민 = 창을 쥐던 손가락 둘 · 썽기원 = 말에서 떨어져 다시는 타지 못한다 · 쥬신형 = 한쪽 다리 · 킹기태 = 방패를 들던 팔 · 황대웅 = 덴 두 손 · 정규창 = 소리 · 김썬규 = 부서진 어깨(다시는 날지 못한다) · 이앙기 = 한쪽 눈 · 이밍규 = 덴 얼굴 · 킹태곤 = 허리(지팡이).
 //     이름 없는 병사는 무더기로 쓰러진다. 이김도 짐도 없고, 이야기는 손을 대든 안 대든 같다.
 //     손을 대는 곳이 세 번: 「지금!」(열 가문의 필살기) · 「밀어라!」(누를 때마다 「내 대에서 끝낸다」가 한 글자씩) · 「당겨라!」(고리 줄다리기 · 5.60.0 주인 결정: 잇달아 눌러야 고리가 내려오고, 느리게 누르거나 쉬면 다시 올라가 처음으로 돌아간다. 누를 때마다 손에 떨림 · 숫자는 P 의 ring*).
 //     손댈 곳은 손을 댈 때까지 기다린다 (주인 결정 · 저절로 넘어가지 않는다). 그동안 싸움은 뒤에서 이어지고, 5초쯤 손이 없으면 안내 한 줄이 환해진다. Enter · Space 로도 누른다.
@@ -83,7 +83,7 @@ var NONAME = '문을 닫은 맹주';      // 이름을 받지 못했을 때 (대
 // 이야기는 네 마디뿐이다 (주인 결정): 전투민족이 문을 막는다 · 맹주가 왕을 밀어 넣고 아이들을 찾아 들어간다 · 열 가문이 고리를 내려 빛이 한빛탑이 된다 · 이천 년 뒤 전민동.
 //   곁가지 설정(갚을 것 · 적어 둔 것 · 탑의 아래쪽 이야기)과 가문의 곁말은 넣지 않는다. 모든 줄은 지금 화면의 일만 말한다.
 // 글: {N} 은 맹주의 이름 자리 ({N은} {N이} {N을} {N과} 는 이름 끝 글자에 맞는 조사까지). 선대의 말투는 lore.js 의 가문 말버릇을 따른다
-//   (바우 = 앞에 선다 · 우레 = 짧고 당당하게 · 제비 = 느낌 · 너울 = 해병 말투 · 서슬 = 짧게 끊는다 · 솔개 = 한 대 · 달래 = 요 · 등불 = 습니다)
+//   (킹기태 = 앞에 선다 · 썽기원 = 짧고 당당하게 · 김썬규 = 느낌 · 쥬신형 = 해병 말투 · 앗민 = 짧게 끊는다 · 이앙기 = 한 대 · 황대웅 = 요 · 정규창 = 습니다)
 var T = {
   skip: '건너뛰기', tap: '화면을 누르면 넘어가요', next: '누르면 병과를 골라요',
   nameHead: '귀하의 이름을 입력하세요', nameRule: '한글·영어 1~8자', namePh: '이름',      // 이름 칸의 말은 주인이 정했다
@@ -125,7 +125,7 @@ var T = {
   mon: '빛이 문을 잠갔습니다. 이 탑의 불은 꺼뜨리지 않겠습니다.',
   shut: ['어스름은 빛의 탑 아래 갇혔다.\n{N은} 나오지 않았다.'],
   // 싸움이 남긴 것: 열 선대는 모두 살았고, 저마다 크게 다쳤다 (주인 결정). 있는 그대로, 담담하게 말한다
-  after: ['서슬은 손가락 둘을, 너울은 한쪽 다리를 잃었다.\n우레는 다시는 말을 타지 못했다.\n바우는 방패를 들던 팔을 잃었고, 달래는 두 손을 데었다.', '등불은 소리를 듣지 못하게 되었다.\n제비는 다시는 날지 못했다.\n솔개는 한쪽 눈을 잃었고, 슬기는 얼굴을 데었다.\n그믐은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
+  after: ['앗민은 손가락 둘을, 쥬신형은 한쪽 다리를 잃었다.\n썽기원은 다시는 말을 타지 못했다.\n킹기태는 방패를 들던 팔을 잃었고, 황대웅은 두 손을 데었다.', '정규창은 소리를 듣지 못하게 되었다.\n김썬규는 다시는 날지 못했다.\n이앙기는 한쪽 눈을 잃었고, 이밍규는 얼굴을 데었다.\n킹태곤은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   dawn: ['긴 밤이 끝나고 해가 떴다.\n열 사람은 탑에서 불씨를 받아 왔다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
   peace: [
@@ -493,8 +493,8 @@ function drawWound(g, kind, p, k) {
 }
 // ── 다친 선대의 싸움터 모습 (주인: 「보여줘도 된다 리얼리티가 있어야 돼 어차피 카툰풍이잖아」) ──
 //   위의 작은 붕대 표시만으로는 누가 어디를 다쳤는지 싸움 중에 읽히지 않았다. 다친 순간부터 싸움이 끝날 때까지 그 사람의 그림 자체를 바꾼다 (새 그림 모드에서만 · 옛 그림 모드는 위의 붕대 표시 그대로).
-//     바우 = 방패와 방패 들던 팔이 없다, 어깨를 감았다 · 솔개 = 한쪽 눈을 감았다 · 우레 = 말이 없다, 덧댄 다리 · 서슬 = 감은 손 · 너울 = 한쪽 다리가 무릎 아래로 없다, 목발
-//     달래 = 감은 두 손 · 등불 = 귀와 머리를 감았다 · 제비 = 땅에 내려섰다, 팔걸이 · 슬기 = 얼굴 반쪽을 감았다 · 그믐 = 허리를 감고 굽혔다, 지팡이를 짚는다
+//     킹기태 = 방패와 방패 들던 팔이 없다, 어깨를 감았다 · 이앙기 = 한쪽 눈을 감았다 · 썽기원 = 말이 없다, 덧댄 다리 · 앗민 = 감은 손 · 쥬신형 = 한쪽 다리가 무릎 아래로 없다, 목발
+//     황대웅 = 감은 두 손 · 정규창 = 귀와 머리를 감았다 · 김썬규 = 땅에 내려섰다, 팔걸이 · 이밍규 = 얼굴 반쪽을 감았다 · 킹태곤 = 허리를 감고 굽혔다, 지팡이를 짚는다
 //   다치기 전의 모습(병과의 10단 그림)을 그대로 읽어 와 그 위에 덧그린다. 그리는 일은 art2.js 의 사람 그리기가 하고, 여기서는 네 가지만 시킨다 (S.bend 숙임 · S.noBackArm · S.stump · S.post 덧그림).
 //   모두 조금 숙이고(다리를 다친 사람은 더), 걸을 때 한 발마다 몸이 기운다 (절뚝임). 엔진의 사람(자리 · 빠르기 · 능력)은 건드리지 않는다: 화면이 그릴 때 그림 이름만 바꿔 넣는다.
 //   그림은 한 번 구워 두고 다시 쓴다 (프레임마다 새로 그리지 않는다 · 싸움터를 지을 때 미리 굽는다).
@@ -576,7 +576,7 @@ function woundSpec(cls) {
   if (!sp || !sp.S) return null;
   var S = {}, k, lurch = WLIMP[cls] || 0.04;
   for (k in sp.S) S[k] = sp.S[k];
-  S.ride = 0; S.bust = 0; S.bend = WBEND[cls] || 0.06;      // 탈것에서 내렸다 (우레 · 제비)
+  S.ride = 0; S.bust = 0; S.bend = WBEND[cls] || 0.06;      // 탈것에서 내렸다 (썽기원 · 김썬규)
   S.post = function (g, S2, upper, headT) { WPOST[cls](g, S2, upper, headT); wGrim(g, S2, headT); };
   S.items = (S.items || []).filter(function (n) { return !(cls === 'inf' && n === 'shield'); });
   if (cls === 'inf' || cls === 'fly') S.noBackArm = 1;
@@ -600,7 +600,7 @@ function drawDrops(g, list) {      // 한 빛깔에 한 번씩만 칠한다 (방
 
 // ── 싸움이 남긴 것: 문이 잠긴 뒤, 살아남은 열 사람 (글자 없는 그림 한 장 · 가로로 길다) ──
 //   누가 서 있고, 누가 실려 있고, 누가 누구에게 기대는지. 다친 곳은 있는 그대로 그린다 (주인 결정). 본편의 10단 모습 위에 붕대와 빈 자리를 덧그린다.
-//   그림 칸은 96×96 (10단 모습의 크기). 왼쪽부터: 서슬 · 너울 · 우레 · 바우 · 달래 | 등불 · 제비 · 솔개 · 슬기 · 그믐
+//   그림 칸은 96×96 (10단 모습의 크기). 왼쪽부터: 앗민 · 쥬신형 · 썽기원 · 킹기태 · 황대웅 | 정규창 · 김썬규 · 이앙기 · 이밍규 · 킹태곤
 var AFTER = [
   { c: 'pike', x: 104, r: 0.02 }, { c: 'mar', x: 212, r: -0.11 }, { c: 'cav', x: 372, lie: true }, { c: 'inf', x: 566, r: 0 }, { c: 'cle', x: 668, r: 0.03 },
   { c: 'mon', x: 856, r: -0.03 }, { c: 'fly', x: 972, r: 0 }, { c: 'arc', x: 1100, r: 0.02 }, { c: 'mag', x: 1204, r: 0.12 }, { c: 'sha', x: 1338, r: 0.1 }
@@ -619,7 +619,7 @@ function afterFig(cls) {
   var c = document.createElement('canvas'); c.width = c.height = 96; var g = c.getContext('2d'), spr = null, wn0 = DS.prologueWoundName ? DS.prologueWoundName(cls) : null;
   if (wn0) { try { spr = DS.spriteCanvas(wn0, null, { hd: 1 }); if (spr) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (cls === 'cav') { g.beginPath(); g.ellipse(47, 33, 31, 25.5, 0, 0, 6.2832); g.clip(); } g.drawImage(spr, 0, 0, 96, 96); return c; } } catch (x0) { spr = null; } }      // 싸움터에서 본 그 다친 모습 그대로 (몸에 감긴 붕대). 아래의 네모난 붕대는 옛 그림 모드에서만
   try { spr = DS.spriteCanvas(DS.lookName(cls, 10), null, { hd: 1 }); } catch (x) { spr = null; }
-  if (spr) { if (cls === 'cav') { g.save(); g.beginPath(); g.ellipse(52, 34, 25, 28, 0, 0, 6.2832); g.clip(); g.drawImage(spr, 0, 0, 96, 96); g.restore(); } else g.drawImage(spr, 0, 0, 96, 96); }      // 우레는 들것에 누웠다: 얼굴만 쓴다 (말은 없다)
+  if (spr) { if (cls === 'cav') { g.save(); g.beginPath(); g.ellipse(52, 34, 25, 28, 0, 0, 6.2832); g.clip(); g.drawImage(spr, 0, 0, 96, 96); g.restore(); } else g.drawImage(spr, 0, 0, 96, 96); }      // 썽기원은 들것에 누웠다: 얼굴만 쓴다 (말은 없다)
   switch (cls) {
     case 'inf':      // 방패를 들던 왼팔이 없다: 방패와 팔을 지우고, 어깨에 감은 붕대
       cutOut(g, function (q) { q.ellipse(27, 72, 13, 17, 0, 0, 6.2832); }); cutOut(g, function (q) { q.ellipse(36, 63, 7, 8, 0, 0, 6.2832); });
@@ -668,7 +668,7 @@ function afterArt() {
   AFTER.forEach(function (a) {
     var f = afterFig(a.c), sz = 150;
     g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(a.x, base + 4, a.lie ? 92 : 44, 9, 0, 0, 6.2832); g.fill();
-    if (a.lie) {      // 우레: 들것에 누웠다. 덧댄 다리가 이불 밖으로 나와 있다
+    if (a.lie) {      // 썽기원: 들것에 누웠다. 덧댄 다리가 이불 밖으로 나와 있다
       g.strokeStyle = '#0e0b1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(a.x - 108, base - 6); g.lineTo(a.x + 112, base - 6); g.stroke(); g.strokeStyle = '#7a5e3e'; g.lineWidth = 5; g.stroke();
       g.fillStyle = '#0e0b1c'; g.fillRect(a.x - 92, base - 30, 186, 24); g.fillStyle = '#cfc6b0'; g.fillRect(a.x - 89, base - 27, 180, 18);
       g.save(); g.translate(a.x - 62, base - 34); g.rotate(-1.25); g.drawImage(f, -sz / 2, -sz * 0.36, sz, sz); g.restore();
@@ -690,7 +690,7 @@ function afterArt() {
     if (a.c === 'sha') { g.strokeStyle = '#0e0b1c'; g.lineWidth = 7; g.beginPath(); g.moveTo(52, -58); g.lineTo(60, 4); g.stroke(); g.strokeStyle = '#8a6a44'; g.lineWidth = 3.6; g.stroke(); }      // 지팡이
     g.restore();
   });
-  // 바우의 방패는 발치에 놓여 있다
+  // 킹기태의 방패는 발치에 놓여 있다
   g.save(); g.translate(506, base - 2); g.rotate(-0.35); g.fillStyle = '#0e0b1c'; g.beginPath(); g.ellipse(0, 0, 25, 13, 0, 0, 6.2832); g.fill(); g.fillStyle = '#5b7fb8'; g.beginPath(); g.ellipse(0, 0, 21.5, 10.5, 0, 0, 6.2832); g.fill(); g.fillStyle = '#e8c15a'; g.beginPath(); g.ellipse(0, 0, 6, 3.2, 0, 0, 6.2832); g.fill(); g.restore();
   return cv;
 }
@@ -1264,7 +1264,7 @@ function open(done, opt, out) {
     var fl = V.float; V.float = function (x, y, text, col, oo) { if (!oo || !oo.num || this.floats.length > 26) return { x: 0, y: 0, text: '', s: 0, t: 9, life: 0, cutPlaced: true }; return fl.call(this, x, y, text, col, oo); };      // 걸러 낸 글자도 글자 꼴은 갖춘다 (뒤의 덧그림이 길이를 읽는다)
     var sf = V.sfx; V.sfx = function (name, arg) { var now = this.time; if (bt < hushT || (this.sfxT[name] && now - this.sfxT[name] < 0.2)) return; return sf.call(this, name, arg); };
     // 느린 화면: 화면이 원래 가진 slowF(쓰러지는 장면의 느려짐)에 우리 빠르기를 얹는다. 엔진의 시간은 battleTick 이 같은 빠르기로 늦춘다
-    // 다친 선대는 다친 모습으로 그린다: 화면이 그 사람을 그리는 동안만 그림 이름을 바꿔 넣는다 (엔진의 사람은 그대로다). 날던 제비는 땅에 선 것으로 그린다 (그리는 동안만 꼬리표를 뗀다)
+    // 다친 선대는 다친 모습으로 그린다: 화면이 그 사람을 그리는 동안만 그림 이름을 바꿔 넣는다 (엔진의 사람은 그대로다). 날던 김썬규는 땅에 선 것으로 그린다 (그리는 동안만 꼬리표를 뗀다)
     var du = V.drawUnit; V.drawUnit = function (g, v) {
       var u = v.u, w = B && u && u.pro === 'anc' && B.wound[u.cls] ? woundOf(u) : null;
       if (!w) return du.call(this, g, v);
@@ -1504,7 +1504,7 @@ function open(done, opt, out) {
       pre(11.6, function () { B.surge(18, F.flood[1]); B.back = 1; });
       pre(13.2, function () { say('arc', T.arc); ultSoon('arc', 0.4); });
       pre(15.2, function () { B.surge(20, F.flood[2]); B.back = 2; });
-      // ③ 빛줄기: 모인다(2.6초) → 쏜다(느린 화면) → 빈 줄 → 바우
+      // ③ 빛줄기: 모인다(2.6초) → 쏜다(느린 화면) → 빈 줄 → 킹기태
       pre(18, function () { arc('charge'); say('', T.glow); if (land()) camTo(P.gx + 0.5, P.top + 6, 1, 1); });
       pre(18.5, function () { beamCharge(x1, P.beamW, 2.6); });
       pre(21.1, function () { arc('beam'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.45); });
@@ -1522,7 +1522,7 @@ function open(done, opt, out) {
         prompt('now', T.nowHint, T.now, false, function () {
           arc('reel'); volley('tap'); B.want = F.reel; B.back = 1; B.bend = 0;
           at(4 * BR, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
-          at(5.6 * BR, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 우레가 말에서 떨어진다 (가까이서), 서슬과 너울도 내던져진다
+          at(5.6 * BR, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 썽기원이 말에서 떨어진다 (가까이서), 앗민과 쥬신형도 내던져진다
             var q = ancAt('cav'); hurtOne('cav', -1, 2); hurtOne('pike', -1, 2); hurtOne('mar', 1, 2);
             var m = B.maul(P.gx - 5, 0.6); S.beams.push({ sol: m.sol, rear: m.rear.length, foe: 0, anc: 3, maul: true });
             if (V && !cm) { m.spots.forEach(function (o) { blood(o.x, o.y, 6); }); m.rear.forEach(function (o, n) { if (n % 2 === 0) V.burst(o.x, o.y, ['#3a2a48', '#8a7f98', '#c8323c'], 4, { spd: 22, up: 20, life: 0.9 }); }); fling(m.rear, -1, 0.8); }

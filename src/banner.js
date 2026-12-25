@@ -17,7 +17,7 @@ DS.BN = { slope: 1, cap: 20, grade: [0, 0, 1, 2, 4, 6], gmul: [1, 0.85, 0.95, 1.
 DS.CAST_KIND = { inf: 'm_sword', cav: 'm_lancer', fly: 'm_lancer', mar: 'm_pike', pike: 'm_pike', arc: 'm_archer', cle: 'm_sister', mon: 'm_templar', mag: 'm_sister', sha: 'm_templar', bm: 'm_sword', tm: 'm_pike', mm: 'm_templar' };
 // 아홉의 고정 특성 (1세 대장도 제 병과 줄에서 특성만 받는다). 마스터는 그 묶음의 주인공 병과 줄
 DS.CAST_TRAIT = { inf: 'guard', cav: 'brave', fly: 'swift', mar: 'tough', pike: 'guard', arc: 'deadeye', cle: 'ward', mon: 'tough', mag: 'keen', sha: 'survivor', bm: 'guard', tm: 'deadeye', mm: 'keen' };
-// r44: 1세 맹주(새 판의 대장)의 고정 특성 — 병과 줄(CAST_TRAIT)과 같되, 비병 대장은 「구사일생」(가호 기술이 없고 화살에 약해 첫 가문으로 서면 혼자 먼저 쓰러지던 것 — 봇 8판 측정). 아홉 집 본인(제비)은 그대로
+// r44: 1세 맹주(새 판의 대장)의 고정 특성 — 병과 줄(CAST_TRAIT)과 같되, 비병 대장은 「구사일생」(가호 기술이 없고 화살에 약해 첫 가문으로 서면 혼자 먼저 쓰러지던 것 — 봇 8판 측정). 아홉 집 본인(김썬규)은 그대로
 DS.HERO_TRAIT = { fly: 'survivor' };
 DS.heroTrait = function (cls) { return (DS.HERO_TRAIT && DS.HERO_TRAIT[cls]) || DS.CAST_TRAIT[cls] || 'guard'; };
 DS.CAST_SX = { cav: 'm' };      // 성별이 이야기에 걸리는 이 (16번 「형님」). 나머지는 번호 해시 — 글팀이 확정하면 이 표만 채운다
@@ -533,6 +533,7 @@ DS.bnFix = function (s, wasBn) {
   if (Lr.hns != null) { if (!Array.isArray(Lr.hns)) delete Lr.hns; else Lr.hns = Lr.hns.filter(function (h) { return h && typeof h.n === 'string'; }).slice(-30); }
   delete Lr.stk;      // 연패 면제 세기: 쓸 데 없어졌다
   if (DS.potFix) DS.potFix(s);      // ⑭-4: 옛 아이의 잠재력 (부모 기록으로 한 번)
+  DS.castRename(s);      // 5.69.0: 열 가주의 옛 이름
   // 열쇠(cast)는 한 사람만
   var ck = {}, chk = DS.castHero ? DS.castHero(s) : ''; if (chk) ck[chk] = 1;      // r22: 대장이 쥔 열쇠가 먼저
   s.mercs.forEach(function (m) { if (!m.cast) return; if (!DS.CAST_NAME || !DS.CAST_NAME[m.cast] || ck[m.cast]) delete m.cast; else ck[m.cast] = 1; });

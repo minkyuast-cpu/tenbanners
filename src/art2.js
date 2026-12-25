@@ -186,7 +186,7 @@ function human(g, S) {
   else if (!robe) legs(g, S, step);
   else robeFeet(g, S, step);
   upper(function () {
-    if (!S.noBackArm) backArm(g, S, shield, pose);      // S.noBackArm: 뒤쪽 팔을 그리지 않는다 (서막: 팔을 잃은 바우 · 팔걸이를 한 제비)
+    if (!S.noBackArm) backArm(g, S, shield, pose);      // S.noBackArm: 뒤쪽 팔을 그리지 않는다 (서막: 팔을 잃은 킹기태 · 팔걸이를 한 김썬규)
     torso(g, S, robe);
     if (shield) shieldP(g, S, pose);
   });
@@ -244,7 +244,7 @@ function legs(g, S, step) {
   [[27.4, step === 1 ? 2.6 : 0, -0.6], [35, step === 2 ? 2.6 : 0, 0.6]].forEach(function (L, i) {
     var x = L[0], up = L[1], k = L[2];
     if (bones) { part(g, cap(x, 50, x + k, 58 - up, 1.2), pant, { sd: 0.5 }); part(g, el(x + k + 0.8, 59.8 - up, 2.8, 1.8), boot, { sd: 0.6 }); return; }
-    if (S.stump === i) { part(g, function (g) { RR(g, x - 2.8, 49, 5.6, 5.4, 2); }, i ? pant : sh1(pant), { sd: 1.0 }); return; }      // S.stump: 이 다리는 무릎 아래가 없다 (서막의 너울 · 붕대는 S.post 가 그린다)
+    if (S.stump === i) { part(g, function (g) { RR(g, x - 2.8, 49, 5.6, 5.4, 2); }, i ? pant : sh1(pant), { sd: 1.0 }); return; }      // S.stump: 이 다리는 무릎 아래가 없다 (서막의 쥬신형 · 붕대는 S.post 가 그린다)
     part(g, function (g) { RR(g, x - 2.8, 49, 5.6, 8 - up, 2); }, i ? pant : sh1(pant), { sd: 1.0 });
     part(g, function (g) { g.moveTo(x - 3, 55 - up); g.lineTo(x + 2.6, 55 - up); g.quadraticCurveTo(x + 5.6, 57 - up, x + 5, 61.6 - up); g.lineTo(x - 3.2, 61.6 - up); g.closePath(); }, i ? boot : sh1(boot), { sd: 1.0, gl: armor ? function (g) { E(g, x - 0.8, 56.6 - up, 1, 0.6); } : null });
   });

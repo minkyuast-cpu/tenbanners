@@ -227,7 +227,7 @@ DS.linEvText = function (s, e) {
   if (e.t === 'house') map.house = x.name || DS.castHouse(x.to);
   if (e.t === 'lead' || e.t === 'succ') map.house = x.name || x.house || DS.castHouse(x.to) || '가문';
   if (e.t === 'lapse') map.house = x.old || x.house || '가문';      // r35
-  if (e.t === 'castHeir') { map.house = DS.castHouse(x.house); var cp = L0(s).P[e.a]; if (cp && x.hd) map.a = x.hd + '대 ' + (cp.n || ''); }      // ⑱ 「센주 가문의 깃발을 2대 달래가 이어 들었습니다」 (집 이름은 앞에 한 번만)
+  if (e.t === 'castHeir') { map.house = DS.castHouse(x.house); var cp = L0(s).P[e.a]; if (cp && x.hd) map.a = x.hd + '대 ' + (cp.n || ''); }      // ⑱ 「센주 가문의 깃발을 2대 황대웅이 이어 들었습니다」 (집 이름은 앞에 한 번만)
   if (e.t === 'fuse' && x.name && x.clss instanceof Array && x.clss.length) {      // 1.0.1: 고른 세 가문과 묶음 이름
     k = 'fuseU'; map.house = x.clss.map(function (c) { return String((DS.flagHouse ? DS.flagHouse(s, c) : '') || '').replace(/ 가문$/, '') || (DS.CLASSES[c] || {}).name || ''; }).join(', ') + ' 가문'; map.union = x.name + ' 대가문';
   }
@@ -973,7 +973,7 @@ DS.linAutoWed = function (s) {
 // r13: 옛 저장(4.0 전 성)의 아홉 집 사람 — 이야기 열쇠(cast)를 쥔 이와, 대장 아닌 옛 깃발의 사람(k 'c')만 옮긴다. 두 번 돌려도 같다
 // 4.0.2: 옛 한 글자 한국 성 → 가문명 풀의 하나 (글자마다 늘 같은 성 — 같은 집안은 같은 새 성을 받는다). 두 번 돌려도 같다
 function isHouseSn(sn) { var N = DS.LIN_HOUSE || {}; for (var k in N) if (N[k] === sn) return true; return false; }
-function oldSur(sn) { return typeof sn === 'string' && sn.length === 1 && /[가-힣]/.test(sn) && DS.SURNAMES.indexOf(sn) < 0 && !isHouseSn(sn); }      // r22: 한 글자 집 성 「퀸」은 옛 성이 아니다 (솔개의 성이 저장할 때마다 다른 성으로 바뀌던 것)
+function oldSur(sn) { return typeof sn === 'string' && sn.length === 1 && /[가-힣]/.test(sn) && DS.SURNAMES.indexOf(sn) < 0 && !isHouseSn(sn); }      // r22: 한 글자 집 성 「퀸」은 옛 성이 아니다 (이앙기의 성이 저장할 때마다 다른 성으로 바뀌던 것)
 function surMap(sn) { var c = sn.charCodeAt(0); return DS.SURNAMES[(c * 7 + 3) % DS.SURNAMES.length]; }
 function linSurMove(s, Lr) {
   if (!DS.SURNAMES || !DS.SURNAMES.length) return;
@@ -993,7 +993,7 @@ function linHouseMove(s, Lr) {
   linMarMove(s, Lr, V.mar, N.mar);
 }
 // r29 사용자 「해병계열 가문 명을 앗쎄이 가문으로」: 옛 이름 「스패로우」는 풀에 없는 해병 집 이름뿐이라(DS.SURNAMES 에 없을 때만) 그 집 핏줄·문패·기록까지 모두 옮긴다
-//   (대장이 그 집을 이어 문패가 「스패로우 가문」이 된 저장, 너울의 아이들, 관, 연대기의 문패 기록)
+//   (대장이 그 집을 이어 문패가 「스패로우 가문」이 된 저장, 쥬신형의 아이들, 관, 연대기의 문패 기록)
 function linMarMove(s, Lr, o, n) {
   if (!o || !n || o === n || (DS.SURNAMES || []).indexOf(o) >= 0) return;
   var oh = DS.houseOf(o), nh = DS.houseOf(n);

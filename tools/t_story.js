@@ -393,12 +393,12 @@ module.exports = async function (page, shot, L) {
         o.rows.push(n + ':' + fresh[n].i.length + '/' + fresh[n].o.length);
       }
       KS.forEach(function (k) { if (k === 'inf') return; if (anc[k].some(function (v) { return !v; })) bad.push('선대 ' + DS.CAST_NAME[k] + ' 가 말이 없는 막: ' + anc[k].join('/')); if (live[k].some(function (v) { return !v; })) bad.push(k + ' 가주가 말이 없는 막: ' + live[k].join('/')); });
-      if (anc.inf.some(function (v) { return !v; })) bad.push('선대 바우 가 말이 없는 막: ' + anc.inf.join('/'));      // 맹주가 보병이라 로저스는 두 저장 모두 선대가 말한다
+      if (anc.inf.some(function (v) { return !v; })) bad.push('선대 킹기태 가 말이 없는 막: ' + anc.inf.join('/'));      // 맹주가 보병이라 로저스는 두 저장 모두 선대가 말한다
       if (memo.join('|') !== MEMO.join('|')) bad.push('전장 메모가 달라졌다: ' + memo.filter(function (t) { return MEMO.indexOf(t) < 0; }).join(' / ') + ' (' + memo.length + '줄)');
       var f30 = fresh[32], o30 = open[32];
-      o.gate = { anc: f30.i.filter(function (l) { return l.w === '선대 서슬' && /교대 왔다, 김철수/.test(l.t); }).length, live: o30.i.filter(function (l) { return !l.anc && /교대 왔다/.test(l.t); }).length,
+      o.gate = { anc: f30.i.filter(function (l) { return l.w === '선대 앗민' && /교대 왔다, 김철수/.test(l.t); }).length, live: o30.i.filter(function (l) { return !l.anc && /교대 왔다/.test(l.t); }).length,
         hushA: f30.o.filter(function (l) { return /아늑하지 않아/.test(l.t); }).length, hushL: o30.o.filter(function (l) { return !l.anc && /아늑하지 않아/.test(l.t); }).length,
-        call: f30.o.filter(function (l) { return l.w === '선대 달래' && /옥분이네/.test(l.t); }).length + o30.o.filter(function (l) { return !l.anc && /옥분이네/.test(l.t); }).length };
+        call: f30.o.filter(function (l) { return l.w === '선대 황대웅' && /옥분이네/.test(l.t); }).length + o30.o.filter(function (l) { return !l.anc && /옥분이네/.test(l.t); }).length };
       o.chatEnd = chatEnd; o.na = na; o.heroIn = heroIn; o.memo = memo.length;
       var T = DS.BANTER_TXT, bn = 0; DS.SCENARIOS.forEach(function (sc) { if (sc.boss && !(T.boss[sc.boss] && T.boss[sc.boss].length)) bad.push('한마디 없는 보스 ' + sc.boss); });
       Object.keys(T.boss).forEach(function (k) { T.boss[k].forEach(function (p) { p.forEach(function (t) { if (!t) return; bn++; if (/undefined|NaN|\{[^}]*\}/.test(t) || Array.from(t).length > 16) bad.push('한마디 ' + k + ' | ' + t); }); }); });
@@ -410,6 +410,12 @@ module.exports = async function (page, shot, L) {
   console.log('     도입/맺음 줄 수(새 판) ' + v6.rows.join(' '));
   A(v6.bad.length === 0 && v6.heroIn === 32 && v6.memo === 15, 'every stage has a middle (original range or exact extended scene length in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「이천 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
   A(v6.chatEnd <= 10 && v6.na <= 3, 'outros ending on a 단톡방 line: ' + v6.chatEnd + ' of 32 (≤ 10) · 「나 때는」 in the thirty stages: ' + v6.na + ' (≤ 3)');
-  A(v6.gate.anc === 1 && v6.gate.live === 1 && v6.gate.hushA === 0 && v6.gate.hushL === 1 && v6.gate.call === 2 && v6.banter >= 100, 'stage 32 reads in both voices (선대 서슬 「교대 왔다, 김철수」 / the living 프레이; the hush line only from a living 아담스; 옥분이네 from either 달래) · ' + v6.banter + ' mid-battle bubbles ≤ 16 chars');
+  A(v6.gate.anc === 1 && v6.gate.live === 1 && v6.gate.hushA === 0 && v6.gate.hushL === 1 && v6.gate.call === 2 && v6.banter >= 100, 'stage 32 reads in both voices (선대 앗민 「교대 왔다, 김철수」 / the living 프레이; the hush line only from a living 아담스; 옥분이네 from either 황대웅) · ' + v6.banter + ' mid-battle bubbles ≤ 16 chars');
   console.log('story done');
-};
+{   // 5.69.0: 열 시조의 이름은 주인이 지었다. 옛 이름이 적힌 저장은 읽을 때 고친다 (그 사람만)
+    const r = await page.evaluate(() => { const s = DS.newSave('맹주', 'inf'), P = s.lin && s.lin.P || (s.lin = { P: {} }).P, o = DS.CAST_OLD; P[9001] = { id: 9001, cls: 'cav', n: o.cav, cast: 'cav', gv: 1 }; P[9002] = { id: 9002, cls: 'cav', n: o.cav, gv: 1 };
+      s.mercs.push({ cast: 'cle', n: o.cle }, { n: o.cle }); const k = DS.castRename(s), m = s.mercs.slice(-2).map(x => x.n); return { names: Object.values(DS.CAST_NAME).join(), k, p: [P[9001].n, P[9002].n], m, again: DS.castRename(s) }; });
+    if (r.names !== '킹기태,썽기원,김썬규,쥬신형,앗민,이앙기,황대웅,정규창,이밍규,킹태곤' || r.k !== 2 || r.p.join() !== '썽기원,우레' || r.m.join() !== '황대웅,달래' || r.again !== 0) throw new Error('ASSERT 열 시조의 이름 ' + JSON.stringify(r));
+    console.log('  ok 열 시조의 이름과 옛 저장 ' + JSON.stringify(r));
+  }
+  };

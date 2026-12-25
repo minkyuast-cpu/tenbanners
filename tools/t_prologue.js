@@ -8,7 +8,7 @@
 //   문이 잠긴 뒤, 해가 뜨기 전에 살아남은 열 사람의 그림과 무엇을 잃었는지 말하는 글 장면이 온다.
 //   고리는 줄다리기다 (5.60.0): 「당겨라!」를 잇달아 눌러야 내려오고, 쉬면 다시 올라가 처음으로 돌아간다. 누를 때마다 떨림(navigator.vibrate)을 부른다.
 //   손댈 곳(「지금!」 · 「밀어라!」 · 「당겨라!」)은 손을 댈 때까지 기다린다. 저절로 넘어가지 않고, 그동안은 지킴이도 세지 않는다. Enter · Space 로도 누른다.
-//   다친 선대는 다친 순간부터 다친 모습으로 그려진다 (붕대 · 밴 피 · 말에서 내린 우레 · 땅에 선 제비). 말 상자의 얼굴도 같이 바뀐다. 움직임 줄이기의 멈춘 그림에서도 같다.
+//   다친 선대는 다친 순간부터 다친 모습으로 그려진다 (붕대 · 밴 피 · 말에서 내린 썽기원 · 땅에 선 김썬규). 말 상자의 얼굴도 같이 바뀐다. 움직임 줄이기의 멈춘 그림에서도 같다.
 //   서막의 맹주는 한창때의 싸움꾼 그림(warlord_mundong)이다. 본편 맺음의 노인(elder_mundong)은 그대로다.
 //   한 번 본 기기 · 하던 판이 있는 기기 · 「사건 연출」 끔에서는 틀지 않는다. 자동 시험 브라우저에서는 DS.prologueForce 가 있어야 저절로 튼다 (옛 시험이 그대로 돌게).
 const L = require('./lib.js');
@@ -153,13 +153,13 @@ module.exports = async (page, shot) => {
   const g0 = f.caps.indexOf(TAG + ': ' + T.go);
   await until((n) => DS.prologueInfo().caps.length >= n, g0 + 3, 15000, 'two captions after the start');
   f = await info();
-  A(g0 === 10 && f.caps[g0 - 1] === T.come && f.caps[g0 + 1] === '바우: ' + T.inf && f.caps[g0 + 2] === '너울: ' + T.mar && f.caps.indexOf(T.place) === 0 && f.caps.lastIndexOf(T.place) === 0, 'captions come in order (the place line is said once, before the speech): ' + f.caps.slice(g0 - 1).join(' | '));
+  A(g0 === 10 && f.caps[g0 - 1] === T.come && f.caps[g0 + 1] === '킹기태: ' + T.inf && f.caps[g0 + 2] === '쥬신형: ' + T.mar && f.caps.indexOf(T.place) === 0 && f.caps.lastIndexOf(T.place) === 0, 'captions come in order (the place line is said once, before the speech): ' + f.caps.slice(g0 - 1).join(' | '));
   A(f.spawned > f0.spawned && f.kills > f0.kills && f.ults >= 1 && f.simT > f0.simT + 3, 'the simulation really runs: ' + (f.spawned - f0.spawned) + ' more came out, ' + f.kills + ' fell, ' + f.ults + ' ultimates so far');
   await shot('battle');
   // ③-2 어스름이 쏟아진다: 무더기로 나오고, 줄이 밀리고, 멀리서 본다
   await until(() => { const f = DS.prologueInfo(); return f.arc.indexOf('flood') >= 0 && f.enemy >= 58 && f.back >= 1; }, null, 25000, 'the flood');
   f = await info();
-  A(f.enemy >= 50 && f.camZ <= 0.72 && f.caps.indexOf('우레: ' + T.cav) > 0 && f.back >= 1, 'the dusk floods out in surges: ' + f.enemy + ' at once, the line is pushed back ' + f.back + ' step(s), the camera pulls back (zoom ' + f.camZ + ')');
+  A(f.enemy >= 50 && f.camZ <= 0.72 && f.caps.indexOf('썽기원: ' + T.cav) > 0 && f.back >= 1, 'the dusk floods out in surges: ' + f.enemy + ' at once, the line is pushed back ' + f.back + ' step(s), the camera pulls back (zoom ' + f.camZ + ')');
   await shot('flood');
   // ③-3 빛줄기: 모인다 → 쏜다(느린 화면) → 가운데 줄이 통째로 빈다
   await until(() => DS.prologueInfo().fx.charge, null, 20000, 'the beam charges');
@@ -187,20 +187,20 @@ module.exports = async (page, shot) => {
   A(f.camZ >= 1.1 && f.cap === '', 'the camera closes in on the gap (zoom ' + f.camZ + '), with no caption');
   await shot('gap');
   await until((t) => DS.prologueInfo().cap.indexOf(t) >= 0, T.infHurt, 8000, 'the founder\'s line');
-  await sleep(600); f = await info(); A(f.camZ >= 1.6 && f.lane <= 2, 'the lane stays empty (' + f.lane + ' straggler in it); then close on 바우 (zoom ' + f.camZ + ' at t=' + f.t + '), who lost his people and his shield arm: 「' + T.infHurt + '」');
+  await sleep(600); f = await info(); A(f.camZ >= 1.6 && f.lane <= 2, 'the lane stays empty (' + f.lane + ' straggler in it); then close on 킹기태 (zoom ' + f.camZ + ' at t=' + f.t + '), who lost his people and his shield arm: 「' + T.infHurt + '」');
   A(f.face === f.woundSpr.inf[1], 'the face beside his line is the wounded drawing too (' + f.face + ')');
   await shot('closeup');
   // ④ 주고받는다: 줄을 다시 세우고, 둘째 빛줄기, 「지금!」, 큰 놈들이 들이받는다
   await until(() => DS.prologueInfo().beams.length >= 2, null, 20000, 'the second beam');
   await sleep(150); f = await info();
-  A(f.caps.indexOf('서슬: ' + T.pikeClose) > 0 && f.beams[1].sol >= 1 && f.slowN === 2 && f.wounds.indexOf('arc') >= 0 && f.wounds.indexOf('mag') >= 0 && f.anc === 10, 'the survivors close up; a second, smaller beam takes ' + f.beams[1].sol + ' more and ' + f.beams[1].rear + ' behind; 솔개 and 슬기 are hurt');
+  A(f.caps.indexOf('앗민: ' + T.pikeClose) > 0 && f.beams[1].sol >= 1 && f.slowN === 2 && f.wounds.indexOf('arc') >= 0 && f.wounds.indexOf('mag') >= 0 && f.anc === 10, 'the survivors close up; a second, smaller beam takes ' + f.beams[1].sol + ' more and ' + f.beams[1].rear + ' behind; 이앙기 and 이밍규 are hurt');
   await until(() => DS.prologueInfo().woundArt.length >= 6, null, 3000, 'two more wounded drawings');
   f = await info(); A(f.woundArt.indexOf('arc') >= 0 && f.woundArt.indexOf('mag') >= 0 && f.woundArt.length === 6, 'and both are drawn wounded from then on (' + f.woundSpr.arc[1] + ', ' + f.woundSpr.mag[1] + ')');
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'now'; }, null, 15000, 'the first prompt');
   f = await info();
-  A(f.face === f.woundSpr.arc[1], '솔개 speaks with the bandaged eye in the speech box (' + f.face + ')');
+  A(f.face === f.woundSpr.arc[1], '이앙기 speaks with the bandaged eye in the speech box (' + f.face + ')');
   let act = await box('.prol-act'), cap = await box('.prol-cap'), hint = await ev(() => document.querySelector('.prol-hint').innerText);
-  A(f.caps.indexOf('솔개: ' + T.arcHurt) > 0 && hint === T.nowHint && act.in && act.h >= 44 && apart(act, cap) && act.t > 844 / 2 && f.slow === 1, '「' + T.arcHurt + '」; then the 「' + T.now + '」 button (' + Math.round(act.w) + '×' + Math.round(act.h) + ') in thumb reach, clear of the caption');
+  A(f.caps.indexOf('이앙기: ' + T.arcHurt) > 0 && hint === T.nowHint && act.in && act.h >= 44 && apart(act, cap) && act.t > 844 / 2 && f.slow === 1, '「' + T.arcHurt + '」; then the 「' + T.now + '」 button (' + Math.round(act.w) + '×' + Math.round(act.h) + ') in thumb reach, clear of the caption');
   await sleep(6200);
   f = await info(); c = await ev(() => ({ hint: document.querySelector('.prol-hint').innerText, wait: document.querySelector('.prol-do').classList.contains('wait'), focus: document.activeElement === document.querySelector('.prol-act'), tag: document.querySelector('.prol-act').tagName }));
   A(f.prompt && f.prompt.k === 'now' && f.prompt.wait && c.hint === T.nowWait && c.wait && !f.king && f.dog === 0, 'untouched for 6s it is still waiting; the hint line brightens: 「' + c.hint + '」');
@@ -209,13 +209,13 @@ module.exports = async (page, shot) => {
   await page.click('.prol-act');
   await until((u) => DS.prologueInfo().ults >= u + 6, u0, 8000, 'the volley');
   f = await info();
-  A(f.prompts[0].k === 'now' && f.prompts[0].how === 'tap' && f.caps[f.caps.length - 1] === '제비: ' + T.nowTap, 'tapping it fires the ten houses\' ultimates (' + (f.ults - u0) + ' more): 「' + T.nowTap + '」');
+  A(f.prompts[0].k === 'now' && f.prompts[0].how === 'tap' && f.caps[f.caps.length - 1] === '김썬규: ' + T.nowTap, 'tapping it fires the ten houses\' ultimates (' + (f.ults - u0) + ' more): 「' + T.nowTap + '」');
   A(f.peak >= 90 && f.peak <= 155 && f.ally + f.spawned > 200, 'the scale: ' + f.peak + ' alive at the busiest, ' + (f.ally + f.spawned) + ' fighters so far (plus ' + (await ev(() => DS.PROLOGUE.rows.length * 20)) + ' waiting in the rear ranks at the start)');
   await until(() => DS.prologueInfo().beams.length >= 3, null, 15000, 'the dusk comes again');
-  await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '우레: ' + T.cavHurt, 6000, 'the rider\'s line');
+  await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '썽기원: ' + T.cavHurt, 6000, 'the rider\'s line');
   f = await info();
-  A(f.beams[2].maul && ['cav', 'pike', 'mar'].every(k => f.wounds.indexOf(k) >= 0) && f.anc === 10 && f.camZ >= 1.6, 'the dusk reels and comes again; the big ones run down the left flank (' + f.beams[2].sol + ' soldiers, ' + f.beams[2].rear + ' behind); 우레 is thrown from his horse, in close-up: 「' + T.cavHurt + '」');
-  A(['cav', 'pike', 'mar'].every(k => f.woundArt.indexOf(k) >= 0) && f.face === f.woundSpr.cav[1], 'the three are drawn wounded, and 우레 speaks with the wounded face (' + f.face + ')');
+  A(f.beams[2].maul && ['cav', 'pike', 'mar'].every(k => f.wounds.indexOf(k) >= 0) && f.anc === 10 && f.camZ >= 1.6, 'the dusk reels and comes again; the big ones run down the left flank (' + f.beams[2].sol + ' soldiers, ' + f.beams[2].rear + ' behind); 썽기원 is thrown from his horse, in close-up: 「' + T.cavHurt + '」');
+  A(['cav', 'pike', 'mar'].every(k => f.woundArt.indexOf(k) >= 0) && f.face === f.woundSpr.cav[1], 'the three are drawn wounded, and 썽기원 speaks with the wounded face (' + f.face + ')');
   // ④-2 뒤에 남은 사람들까지 모두 달려온다
   await until(() => DS.prologueInfo().arc.indexOf('reserve') > 0, null, 15000, 'the reserves'); await until((ts) => { const f = DS.prologueInfo(); return f.rear >= 150 && ts.every(t => f.bubs.indexOf(t) >= 0); }, T.moreSay, 20000, 'the reserves answer');
   f = await info(); A(f.rear >= 150 && f.caps.indexOf(T.more) > 0 && T.moreSay.every(t => f.bubs.indexOf(t) >= 0) && f.bodies > 60, 'everyone left behind runs up (' + f.rear + ' in the rear ranks again): 「' + T.more + '」; the fallen stay on the field (' + f.bodies + ')');
@@ -225,11 +225,11 @@ module.exports = async (page, shot) => {
   A(f.caps.indexOf(T.king) > 0 && !f.king.gone && f.king.y === 7, 'the king of the dusk comes out through the gate: 「' + T.king + '」');
   A(f.wounds.length === 10 && f.anc === 10 && f.sol <= 24 && f.arc.indexOf('roar') > 0 && f.fx.aura > 0.8, 'his dark flame bursts out (' + f.fx.aura + ') and throws the last of them: all ten founders are hurt and all ten stand; ' + f.sol + ' soldiers left of 40');
   const kb0 = { r: f.rear, bod: f.bodies };
-  // 다친 모습: 열 사람 모두 제 다친 그림으로 그려진다. 다치기 전의 그림과 화소가 다르고, 붕대에 밴 핏빛이 더해졌다. 우레는 말 없이, 제비는 용 없이 선다
+  // 다친 모습: 열 사람 모두 제 다친 그림으로 그려진다. 다치기 전의 그림과 화소가 다르고, 붕대에 밴 핏빛이 더해졌다. 썽기원은 말 없이, 김썬규는 용 없이 선다
   await until(() => DS.prologueInfo().woundArt.length >= 10, null, 4000, 'ten wounded drawings');
   c = await ev(() => { const f = DS.prologueInfo(), out = {}, red = (p, i) => p[i + 3] > 200 && p[i] > 125 && p[i] < 215 && p[i + 1] < 80 && p[i + 2] < 90; for (const k in f.woundSpr) { const a = DS.spriteCanvas(f.woundSpr[k][0], null, { hd: 1 }), b = DS.spriteCanvas(f.woundSpr[k][1], null, { hd: 1 }), pa = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, pb = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let d = 0, r1 = 0, r0 = 0; for (let i = 0; i < pb.length; i += 4) { if (pa.length !== pb.length || Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]) + Math.abs(pa[i + 3] - pb[i + 3]) > 40) d++; if (red(pb, i)) r1++; if (pa.length === pb.length && red(pa, i)) r0++; } out[k] = { d: d, red: r1 - r0, k0: DS.artSpecOf(f.woundSpr[k][0], null, '').kind, k1: DS.artSpecOf(f.woundSpr[k][1].split('#')[0], null, f.woundSpr[k][1].split('#')[1] || '').kind, same: f.woundSpr[k][1] === DS.prologueWoundName(k) }; } return { n: f.woundArt.length, o: out, lord: f.lord }; });
   A(c.n === 10 && Object.keys(c.o).length === 10 && Object.keys(c.o).every(k => c.o[k].d >= 300 && c.o[k].red >= 12 && c.o[k].same), 'all ten are drawn with their own wound: each wounded drawing differs from the unwounded one and carries blood-stained bandage (' + Object.keys(c.o).map(k => k + ' ' + c.o[k].d + 'px/' + c.o[k].red + ' red').join(', ') + ')');
-  A(c.o.cav.k0 === 'cav' && c.o.cav.k1 === 'human' && c.o.fly.k0 === 'fly' && c.o.fly.k1 === 'human' && c.lord === 'warlord_mundong', '우레 is drawn on foot (no horse) and 제비 on the ground (no dragon); the lord is still ' + c.lord);
+  A(c.o.cav.k0 === 'cav' && c.o.cav.k1 === 'human' && c.o.fly.k0 === 'fly' && c.o.fly.k1 === 'human' && c.lord === 'warlord_mundong', '썽기원 is drawn on foot (no horse) and 김썬규 on the ground (no dragon); the lord is still ' + c.lord);
   // 왕의 빛줄기: 입 앞에 모인 빛이 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다
   await until(() => DS.prologueInfo().fx.orb, null, 15000, 'the king gathers light');
   f = await info(); A(f.bubs[f.bubs.length - 1] === T.kingSay && f.rear >= 120 && f.cap === '', 'he gathers light before his mouth: 「' + T.kingSay + '」; ' + f.rear + ' stand behind the line');
@@ -238,7 +238,7 @@ module.exports = async (page, shot) => {
   await shot('sweep');
   await until(() => DS.prologueInfo().arc.indexOf('empty') > 0, null, 8000, 'the empty rear'); await sleep(1600); f = await info();
   A(f.rear === 0 && f.beams[3].sweep && f.beams[3].rear >= 120 && f.bodies >= kb0.bod + 100 && f.toss === 0 && f.anc === 10 && f.kim, 'nobody stands behind the line any more: ' + f.beams[3].rear + ' fell and lie there (' + f.bodies + ' in all); the ten founders and ' + TAG + ' live');
-  await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '달래: ' + T.rearGone, 5000, 'the monk\'s line');
+  await until((t) => DS.prologueInfo().caps.indexOf(t) > 0, '황대웅: ' + T.rearGone, 5000, 'the monk\'s line');
   await shot('empty');
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 15000, 'the shove prompt');
   await sleep(150);
@@ -274,7 +274,7 @@ module.exports = async (page, shot) => {
   await until(() => DS.prologueInfo().seal.on, null, 20000, 'the seal starts');
   f = await info();
   const nc = f.caps.length;
-  A(f.caps[nc - 3] === '달래: ' + T.cle && f.caps[nc - 2] === TAG + ': ' + T.kimShut && f.caps[nc - 1] === '서슬: …닫는다. ' + TAG + ', 잊지 않겠다.', 'after the silence, three short lines: ' + f.caps.slice(-3).join(' | '));
+  A(f.caps[nc - 3] === '황대웅: ' + T.cle && f.caps[nc - 2] === TAG + ': ' + T.kimShut && f.caps[nc - 1] === '앗민: …닫는다. ' + TAG + ', 잊지 않겠다.', 'after the silence, three short lines: ' + f.caps.slice(-3).join(' | '));
   // ⑥ B. 문 위에 빛이 서고, 열 가문이 고리를 끌어내린다
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'ring'; }, null, 10000, 'the ring prompt');
   f = await info();
@@ -326,7 +326,7 @@ module.exports = async (page, shot) => {
   A(f.enemy === 0 && f.anc === 10 && ink > 800, 'the tower of light (한빛탑) stands over the shut gate (' + ink + ' lit samples); the dusk outside is gone (' + f.enemy + ' left), all ten founders stand (' + f.anc + ')');
   await shot('tower');
   await until(() => /잠갔/.test(DS.prologueInfo().cap), null, 6000, 'the seal caption');
-  f = await info(); A(f.caps[f.caps.length - 1] === '등불: ' + T.mon, 'then the caption: 「' + T.mon + '」');
+  f = await info(); A(f.caps[f.caps.length - 1] === '정규창: ' + T.mon, 'then the caption: 「' + T.mon + '」');
   await until(() => DS.prologueInfo().slow === 1, null, 5000, 'slow motion ends after the lock');
   f = await info();
   A(f.slowN === 5 && f.slow === 1, 'slow motion was used at five instants only (the two beams, the king\'s sweep, the first syllable, the ring locking) and the time scale is back to normal');
@@ -342,7 +342,7 @@ module.exports = async (page, shot) => {
   f = await info();
   c = await ev(() => { const p = document.querySelector('.prol-pic'), b = p.querySelector('.prol-aft'), cv = b && b.querySelector('canvas'); return { k: p.dataset.k, cv: !!cv && cv.width === 1520, at: b && b.dataset.at, bgm: DS.Audio.now(), dawn: !!p.querySelector('canvas.px') }; });
   A(f.ancEnd === 10 && f.wounds.length === 10, 'all ten founders are alive at the end of the battle, and every one of them is hurt');
-  A(c.k === 'after' && c.cv && c.at === 'l' && c.bgm === '' && f.card === T.after[0] && /바우는 방패를 들던 팔을 잃었고/.test(f.card), 'before dawn, in silence: a picture of the ten who are left, and what they lost: 「' + f.card.replace(/\n/g, ' / ') + '」');
+  A(c.k === 'after' && c.cv && c.at === 'l' && c.bgm === '' && f.card === T.after[0] && /킹기태는 방패를 들던 팔을 잃었고/.test(f.card), 'before dawn, in silence: a picture of the ten who are left, and what they lost: 「' + f.card.replace(/\n/g, ' / ') + '」');
   let ac = await box('.prol-card p'), ap = await box('.prol-aft'); A(ac && ac.in && ap && apart(ac, ap), 'the card sits under the picture');
   await shot('after_1');
   await tapScreen(); await sleep(500); f = await info();
@@ -430,7 +430,7 @@ module.exports = async (page, shot) => {
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'shove'; }, null, 25000, 'shove again');
   for (let i = 0; i < 7; i++) { await page.click('.prol-act'); await sleep(300); }
   await until(() => { const p = DS.prologueInfo().prompt; return p && p.k === 'ring'; }, null, 25000, 'ring on the second viewing');
-  f = await info(); A(f.syl.length === 7 && f.prompts[f.prompts.length - 2].how === 'tap' && f.caps.indexOf('서슬: …닫는다. [미르], 잊지 않겠다.') > 0, 'closing the form and pressing 「새로 시작」 asks and plays again: seven taps, seven syllables; 서슬 calls the hero by the typed name');
+  f = await info(); A(f.syl.length === 7 && f.prompts[f.prompts.length - 2].how === 'tap' && f.caps.indexOf('앗민: …닫는다. [미르], 잊지 않겠다.') > 0, 'closing the form and pressing 「새로 시작」 asks and plays again: seven taps, seven syllables; 앗민 calls the hero by the typed name');
   await mash(9, 1100);
   f = await info(); A(f.seal.ring > 0.2 && f.seal.ring < 0.7 && !f.seal.lock, 'the ring is part-way down (' + Math.round(f.seal.ring * 100) + '%)');
   await page.click('.prol-skip'); await sleep(500);
@@ -569,12 +569,12 @@ module.exports = async (page, shot) => {
   await shot('calm_gap');
   kb = await knob(); kk = Object.keys(kb).filter(k => f.wounds.indexOf(k) >= 0);
   A(f.woundArt.length === 4 && f.wounds.every(k => f.woundArt.indexOf(k) >= 0) && kk.length >= 2 && kk.every(k => kb[k] >= 9) && Object.keys(kb).filter(k => f.wounds.indexOf(k) < 0 && k !== 'fly').every(k => kb[k] < 7), 'reduce motion shows the same wounds in the still: the four are drawn wounded, and their pixels differ from the old drawing (' + Object.keys(kb).map(k => k + ' ' + kb[k].toFixed(1)).join(', ') + ')');
-  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.infHurt) >= 0 && f.camZ >= 1.6, 'a close still of 바우: 「' + T.infHurt + '」');
+  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.infHurt) >= 0 && f.camZ >= 1.6, 'a close still of 킹기태: 「' + T.infHurt + '」');
   A(f.face === f.woundSpr.inf[1], 'with his wounded face in the speech box (' + f.face + ')');
   await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.king) >= 0 && f.fx.aura >= 1 && !f.king.gone, 'a still of the king in his dark flame');
   await tapScreen(); await sleep(450); f = await info(); A(f.cap === T.sweepStill && f.rear === 0 && f.beams[1].sweep && f.beams[1].rear >= 150 && f.bodies >= 200 && f.frames === 0, 'a still of the rear after his beam: ' + f.beams[1].rear + ' fell, nobody stands there: 「' + T.sweepStill + '」');
   await shot('calm_sweep');
-  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.rearGone) >= 0, '달래: 「' + T.rearGone + '」'); await tapScreen();
+  await tapScreen(); await sleep(450); f = await info(); A(f.cap.indexOf(T.rearGone) >= 0, '황대웅: 「' + T.rearGone + '」'); await tapScreen();
   await until(() => { const f = DS.prologueInfo(); return f && f.prompt; }, null, 8000, 'calm prompt');
   f = await info();
   A(f.prompt.k === 'shove' && !f.prompt.tug && !f.prompt.multi && f.king && !f.king.gone && f.kimY === f.king.y + 4 && f.caps[f.caps.length - 1] === TAG + ': ' + T.kimGo && f.syl.length === 0 && f.wounds.length === 10 && f.anc === 10, 'a still of the king and ' + TAG + ' face to face, and one plain tap: 「' + T.shove + '」');
@@ -589,7 +589,7 @@ module.exports = async (page, shot) => {
   for (let i = 0; i < 4; i++) { await sleep(380); await tapScreen(); }
   await until(() => DS.prologueInfo().tower, null, 12000, 'calm seal');
   await sleep(300); f = await info(); const ink2 = await towerInk();
-  A(f.seal.lock && f.gate === 1 && f.enemy === 0 && f.anc === 10 && f.prompts.length === 1 && ink2 > 800 && f.caps[f.caps.length - 1] === '등불: ' + T.mon && f.frames === 0, 'then a still of the finished tower (' + ink2 + ' lit samples) with the seal caption, and no second prompt');
+  A(f.seal.lock && f.gate === 1 && f.enemy === 0 && f.anc === 10 && f.prompts.length === 1 && ink2 > 800 && f.caps[f.caps.length - 1] === '정규창: ' + T.mon && f.frames === 0, 'then a still of the finished tower (' + ink2 + ' lit samples) with the seal caption, and no second prompt');
   await shot('calm_tower');
   await ev(() => DS.prologueSkip()); await page.waitForSelector('#goNew', { timeout: 5000 });
   await ev(() => { DS.gfxOpt = {}; });

@@ -1106,7 +1106,7 @@ DS.enhance = function (save, ref, rnd) {
   }
   return res;
 };
-// 화면 글: 「34년 전 · 잿빛 고개에서 · 거쳐 간 손 3」 / 「처음 든 이 바우 → 바우 2세」 / 오래될수록 이름 앞의 꾸밈 한 마디
+// 화면 글: 「34년 전 · 잿빛 고개에서 · 거쳐 간 손 3」 / 「처음 든 이 킹기태 → 킹기태 2세」 / 오래될수록 이름 앞의 꾸밈 한 마디
 DS.ghOf = function (save, id) { return save && save.gh && id && own(save.gh, id) ? save.gh[id] : null; };
 DS.ghAge = function (save, r) { var y = yrNow(save); return r && r.y != null && y != null ? Math.max(0, y - r.y) : null; };
 DS.ghParts = function (save, id) {      // r45 ui: 줄로 잇지 않고 꼬리표로 그릴 수 있게 조각으로
