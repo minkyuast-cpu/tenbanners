@@ -49,6 +49,19 @@ var APPLE = ['...05.','..00..','.0110.','011411','011111','.0110.'];
 var HELM = ['.000.','02220','05250','02220','.000.'];
 var LOTUS = ['..4..','.414.','41414','.111.'];
 
+// 각성 끝동작: 정해 두지 않으면 공용 모양(파랑 · 노랑 반달)이 장면을 덮는다. 그 사람의 연출과 이어지는 움직임과 소품을 고른다 (짝 겹침은 tools/endpairs.js)
+var OWN_END = {
+  orochimaru: ['pull', 'blade', '입에서 꺼낸 칼로 끌어당기기'], doflamingo: ['cage', 'feather', '실 새장에 분홍 깃털 흩날리기'],
+  chrollo: ['pages', 'letter', '훔친 책장을 넘기고 탁 덮기'], douma: ['sweep', 'ice', '부채로 얼음 가루를 쓸어내기'],
+  palpatine: ['sky', 'bolt', '하늘 가득 푸른 번개 내리기'], bellatrix: ['burst', 'star', '깔깔 웃으며 저주 불꽃 터뜨리기'],
+  raven: ['eclipse', 'wing', '검은 날개로 빛을 가리기'], aura: ['beacon', 'lamp', '천칭의 혼불을 높이 들기'],
+  hela: ['rain', 'blade', '검은 칼을 비처럼 내리꽂기'], ryuk: ['float', 'apple', '사과를 떨구고 날아오르기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기, 길이(초)
 function guest(id, cols, sound, pose, target, draw, len, pre) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_sha_' + id, d = len || 1.2;
@@ -80,7 +93,7 @@ function guest(id, cols, sound, pose, target, draw, len, pre) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
@@ -240,7 +253,7 @@ guest('ryuk', ['#3a3a48','#0e0e16','#f2d25c','#5a5a6a','#e83a3a','#5aa83a'], 'me
   var i, layers = p.up ? 2 : 1, k;
   if (p.beat < 0) {
     var sx = x+p.bx, sy = y+p.by-24, grow = ease(u01(f*1.3)), drop = ease(u01((f-.45)/.55));
-    if (f < .5) stamp(g, APPLE, [K, c[6], c[2], c[3], f > .18 ? K : W, c[7]], sx+7, sy, 1);
+    if (f < .5) stamp(g, APPLE, [K, c[5], c[2], c[3], f > .18 ? K : W, c[6]], sx+7, sy, 1);
     if (f > .2 && f < .7) { R(g, sx-6, sy+4, 7, 5, K); R(g, sx-5, sy+5, 5, 3, c[4]); R(g, sx-4+rnd(f*20)%4, sy+6, 2, 1, K); }
     for (k = 0; k < layers; k++) {
       var w = (22+k*8)*s*grow, yy = y-64*(1-drop)-k*5;
