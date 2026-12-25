@@ -11389,3 +11389,51 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
   .prol.pic:has(.prol-years) .prol-card{top:72%}
   .prol-pic[data-k="town"]{width:min(100%,calc(52vh * 1.58));top:33%}
 }
+
+/* 내가 이을게. 오른쪽 삼합기와 그 이름은 비워 둔다. 글과 빈 자리는 전장 터치를 받지 않는다. */
+#bot #link-play {
+ position:absolute;z-index:6;left:8px;bottom:calc(100% + 8px);width:min(324px,calc(100% - 90px));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;pointer-events:none;text-shadow:none;line-height:1.14;
+}
+#link-play>div {display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:#09141ef2;color:#fff7de;font-size:12px;max-width:100%;min-width:0}
+#link-play>div b{color:#ffdc80;white-space:nowrap}
+#link-play>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100px}
+#link-play>div i{width:54px;height:4px;background:#415260;border-radius:2px;flex-shrink:0}
+#link-play>div i:before{content:'';display:block;background:#f5ce75;height:100%;border-radius:2px;transform:scaleX(var(--left));transform-origin:left}
+#link-play>section{min-width:0}
+#link-play>section:only-of-type{grid-column:1 / -1;max-width:184px}
+#link-play>div{grid-column:1 / -1;width:min(100%,219px)}
+#link-play>div em{font:600 11px system-ui;color:#ffdc80;font-variant-numeric:tabular-nums}
+#link-play>div i{margin-left:auto}
+#link-play button span{display:flex;align-items:center;gap:2px}
+#bot #link-play button {
+ pointer-events:auto;touch-action:manipulation;width:100%;box-sizing:border-box;min-height:50px;border:1px solid #73bbbd;border-radius:9px;
+ display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 4px;
+ padding:5px 7px;text-align:left;color:#fffaf2;background:linear-gradient(#183946,#102233);box-shadow:0 2px 6px #000b;
+}
+#bot #link-play button.match{border-color:#ffd368;background:linear-gradient(#553e23,#29231d)}
+#bot #link-play button:active{filter:brightness(1.35)}
+#link-play button b{font-size:13px;letter-spacing:-.35px;white-space:nowrap;text-align:right}
+#link-play button span,#link-play button small{color:#9ef1e7;font-size:11.5px;white-space:nowrap}
+#link-play .match :is(span,small){color:#ffe091}
+#link-play button small{grid-row:2;grid-column:1 / -1}
+#link-play button i{grid-row:2;grid-column:2;justify-self:end;display:flex;align-items:center;color:#aadaff;font:600 12px system-ui}
+#s-game:has(#link-play) #toast:not(.over){bottom:calc(var(--bot-h,150px) + 98px)!important}
+.result.res2 .link-after{padding:9px 11px;margin:8px 0;color:#ffedcb;background:#0e1a2c;border-left:2px solid #ebbe6b;border-radius:4px;text-align:left;font-size:14px;line-height:1.45;word-break:keep-all}
+.result.res2 .link-after small{display:block;font-size:12px;color:#90e1db}
+@media(max-width:359px){
+ #bot #link-play{left:4px;width:calc(100% - 80px);gap:3px}
+ #bot #link-play button{padding:4px;column-gap:1px}
+ #link-play button b{font-size:12px}
+ #link-play button span .ic{display:none}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #bot #link-play{bottom:calc(100% + 36px);width:min(310px,43vw)}
+ html body #app#app #s-game:has(#link-play) #toast:not(.over){left:auto;right:8px;transform:none;max-width:30%;bottom:calc(var(--bot-h,100px) + 128px)!important}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:650px){
+ #bot #link-play{width:248px;gap:3px}
+ #bot #link-play button{padding:4px;column-gap:1px}
+ #link-play button b{font-size:12px}
+ #link-play button span .ic{display:none}
+}

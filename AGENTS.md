@@ -119,6 +119,7 @@
 | 환영 인사와 강조 | 5.59.0. 주인의 말: 「공지사항에 첫번째 정식 배포임을 알리자. 환영합니다」 → `src/notes.js` 의 `DS.WELCOME` 을 공지사항 맨 위 카드로 그린다 (`ui.js` openNotes · `.note-hi` · `{S}` 는 본편 화 수). 「이름 이런 부분은 [] 싸는 거 외에 굵게라던가 색깔을 다르게」 → 서막의 이름은 금빛(`.prol-nm`), 뼈대가 되는 말(이천 년 · 전투민족 · 전민 · 한빛탑 · 어스름의 왕 · 튀김소보루)은 하늘빛(`.prol-key` · `prologue.js` 의 `KEYS`). 「서막 약간 급한데 좀더 호흡 천천히」 → `P.breath` 1.3 (대본의 박자만 늘인다 · 짧게 보기는 그대로), 글 장면 4초, 뒤처리 7초. 다 보면 2분 30초쯤. 「만두도 뜬금없음 튀김소보루도 아니고」 → 끝 줄은 「튀김소보루 줄에서만 싸운다」 |
 | 첫 카드 | 5.59.0. 주인의 말: 「처음하는 사람한테 전체화면이랑 아이콘 만들기 유도하자」. 웹판에서 처음 「새로 시작」을 누르면 이름 칸보다 먼저 카드가 한 번 나온다 (`src/firstrun.js` · `newGame` 의 맨 앞). 저장이 없고, 전체화면도 설치한 앱도 아니고, `DS.phone.can()` 이 둘 가운데 하나라도 된다고 할 때만. 되는 단추만 보인다. 아티팩트 판에는 `phone.js` 가 없어 나오지 않는다 (틀 안에서는 전체화면도 설치도 안 된다). 기기마다 한 번 (`localStorage`). 「지금은 그냥 할게요」를 누르면 설정에도 있다고 한 번 알려 준다. 오류가 나면 예전 흐름 그대로. 자동 시험에서는 `DS.firstRunForce` 를 켜야 나온다. 시험 `tools/t_firstrun.js` |
 | 앱 설치와 기본 전체화면 | 5.63.0 (주인 요청: 「설치 버튼 만들면 앱으로 설치되게」 · 「기본 전체화면으로」). `src/phone.js`. 첫 화면과 설정의 「앱 설치」는 브라우저의 설치 창(`beforeinstallprompt`)을 띄운다. 페이지를 열자마자 누르면 3.5초까지 기다렸다가 띄우고, 끝내 없으면 기기별 설명서. 다른 앱 안(카카오톡 · 인스타그램)에서는 진짜 브라우저로 여는 단추(`outside()`). 휴대폰 · 태블릿에서는 페이지를 연 뒤 첫 터치에 저절로 전체화면(`autoFull` · 브라우저가 사람이 누른 순간에만 허락한다). 「전체화면 해제」를 누르면 `localStorage` 의 `tenbanners_full` 에 0 을 남기고 다시 켜지 않는다. 자동 시험에서는 `DS.autoFullForce` 가 있어야 켜진다. 설치한 앱은 `manifest` 의 `display: fullscreen`. 저절로 전체화면이 되는 기기에서는 첫 카드가 설치만 권한다. `tools/t_phone.js` 는 `file://` 로는 돌지 않는다: 웹 빌드를 `/tenbanners/` 에서 띄우고 손가락 화면으로 돌린다 |
+| 내가 이을게 | 5.65.0. 본편에서 직접 겨눈 기술이 맞으면 lastlight.js가 그 적의 연계 표식을 기억한다. combo.js의 DS.linkOptions와 DS.linkSend가 동료의 보통 기술을 고르고 engine.js가 발동 직전 다시 확인한다. 검사는 tools/h_handtohand.js와 tools/t_handtohand.js. |
 | 불 켜진 집 | 5.64.0. 서막 마지막 네 장은 daejeon.js의 DS.daejeonYears를 prologue.js에서 넘긴다. 고리와 불씨의 내력은 lore.js와 story2.js, 줄거리는 storytrail.js, 확인은 tools/t_prologue.js, tools/t_years.js와 tools/t_story.js. |
 | 줄 끝 좀 잡아 줘 | 5.64.0. outfit.js의 DS.outfitRoutes는 기본 장비 추천과 함께 실제 기술을 살리는 차림을 찾는다. game.js는 기술 봉인과 장비 교체를 반영하며 impact.js는 두 창의 궤적을 그린다. 확인은 tools/h_twohands.js, tools/t_twohands.js. |
 | 셋, 하면 흩어져! | 5.61.6. 본편의 비키기를 위로 밀면 sidestep.js의 DS.sideGroup이 같은 공격 예고에 걸린 동료의 길까지 견준다. 같은 비용과 노출 안에서 경로를 나누며 실제 이동은 평소의 명령을 쓴다. 확인은 tools/h_fieldcraft.js, tools/t_fieldcraft.js. |
@@ -197,7 +198,7 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 - 글을 한 글자라도 바꿨으면 `fontcheck.py`를 돌린다. 글꼴은 쓰는 글자만 잘라 넣기 때문이다.
   모자란 글자가 나오면 Pretendard 1.3.9 정적 OTF로 `python3 tools/fontsub.py <폴더>`를 돌리고 다시 빌드한다
   (`npm pack pretendard@1.3.9` 의 `package/dist/public/static`, `pip install fonttools brotli`).
-- 화면 시험은 `tools/t_*.js` 223개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
+- 화면 시험은 `tools/t_*.js` 224개이고 Playwright와 Chromium이 필요하다. 고친 곳과 닿는 시험은 반드시 돌리고, 할 수 있으면 전부 돌린다. 전부 돌릴 때는 `bash tools/regress.sh` 를 쓴다 (`bash tools/regress.sh 2 3` 처럼 몫을 나눠 여러 기계에서 함께 돌릴 수 있다).
 - 여럿을 한꺼번에 돌리면 가끔 흔들리는 시험이 있다: `t_combo340`, `t_feel26`, `t_final`, `t_spot`, `t_vfix214`, `t_rules26`, `t_stage26`, `t_cave510`. 떨어지면 혼자 다시 돌려 본다.
 - 일부러 바꾼 동작 때문에 옛 시험이 떨어지면 시험을 고친다. 까닭 없이 조건을 느슨하게 하지 않는다.
 - 새 기능에는 `tools/t_<이름>.js` 시험을 하나 더한다. 두 창이 서로 주고받는 시험은 `tools/t_live530.js`를 본뜬다.

@@ -648,7 +648,7 @@ P.hurt = function (v, dmg, src, o) {
   if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
   if (this.rear && this.rear.until>this.t) DS.rearHit(this,src,v,he);
-  if (this.duet) DS.duetHit(this, src, v, he);
+  if (this.duet) DS.duetHit(this, src, v, he, o.skill);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
@@ -1002,7 +1002,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         var d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
         if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
         if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
-        self.hurt(v, d, u, { type: e.type || u.dtype });
+        self.hurt(v, d, u, { type: e.type || u.dtype, skill: id });
         if (e.drain) self.heal(u, d * e.drain);
         else if (self.drainOf(u)) self.leech(u, d * self.drainOf(u));
         if (e.share && !u.dead) { var st = self.mendTgt(u, 4); if (st) { self.emit({ t: 'mend', id: u.id, tid: st.id, dark: 1 }); self.heal(st, d * e.share * (u.side === 'ally' && !S.ult ? 1 : 1) * hup); } }      // 2.2.6 생기 나눔 (사교)
@@ -1518,6 +1518,9 @@ P.ordGuard = function (u) {
 };
 P.runOrder = function (u) {
   var o = u.order, self = this, v, S, r;
+  if (o.link && !DS.linkReady(this,u,o)) {
+    u.order=null; this.say(u,'연계 취소'); return false;
+  }
   switch (o.t) {
     case 'hold':
       v = this.pickTarget(u, this.foes(u).filter(function (f) { return dist(u, f) <= self.reach(u); }));

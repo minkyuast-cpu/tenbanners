@@ -15,7 +15,7 @@ DS.duetCall = function (s, u, o) {
   var d = s.duet;
   if (!d || !actor(u)) return;
   var id = o && (o.t === 'attack' ? o.tid : o.t === 'skill' && DS.SKILLS[o.id] && !DS.SKILLS[o.id].ult ? o.tid || o.wind : null);
-  d.call = d.open = null;
+  d.call = d.open = d.link = null;
   if (id && foe(s.byId[id])) d.call = { a:u.id, id:id, order:o };
 };
 function partner(s,u) {
@@ -54,7 +54,7 @@ DS.duetCover=function (s,u,p,v,e,k) {
   record(s,u,p,v,e,k,7,s.t);
   if (s.duet.best.event===e) s.duet.best.help=true;
 };
-DS.duetHit = function (s,u,v,e) {
+DS.duetHit = function (s,u,v,e,skill) {
   if (actor(v) && foe(u) && e.v>0 && !/^(poison|burn|reflect)$/.test(e.type)) {
     var hurt=s.duet.hurt || (s.duet.hurt={});
     hurt[v.id]={id:u.id,until:u.prov};
@@ -71,6 +71,12 @@ DS.duetHit = function (s,u,v,e) {
   }
   d.last[v.id] = {a:u.id,t:s.t,v:e.v};
   if (call && call.a === u.id && call.id === v.id && (u.order === call.order || call.until >= s.t)) {
+    // 일반 공격, 반사, 다른 기술의 늦은 타격으로 연계 단추를 열지 않는다.
+    var c=v.cmb;
+    if (skill && call.order.t==='skill' && call.order.id===skill && c && c.by===u.id && c.t===s.t) {
+      d.link={id:v.id,c:c};
+      if (call.order.link && c.n>call.order.link.n) d.reply={from:c.from,by:c.by,sk:skill,mark:!!v.st.mark};
+    }
     d.call = null;
     if (v.hp > 0) d.open = {a:u.id,id:v.id,t:s.t,v:e.v,end:s.t+span};
   }
