@@ -11519,6 +11519,54 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
   .prol.pic:has(.prol-years) .prol-card{top:72%}
   .prol-pic[data-k="town"]{width:min(100%,calc(52vh * 1.58));top:33%}
 }
+
+/* 내가 이을게. 오른쪽 삼합기와 그 이름은 비워 둔다. 글과 빈 자리는 전장 터치를 받지 않는다. */
+#bot #link-play {
+ position:absolute;z-index:6;left:8px;bottom:calc(100% + 8px);width:min(324px,calc(100% - 90px));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;pointer-events:none;text-shadow:none;line-height:1.14;
+}
+#link-play>div {display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:#09141ef2;color:#fff7de;font-size:12px;max-width:100%;min-width:0}
+#link-play>div b{color:#ffdc80;white-space:nowrap}
+#link-play>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100px}
+#link-play>div i{width:54px;height:4px;background:#415260;border-radius:2px;flex-shrink:0}
+#link-play>div i:before{content:'';display:block;background:#f5ce75;height:100%;border-radius:2px;transform:scaleX(var(--left));transform-origin:left}
+#link-play>section{min-width:0}
+#link-play>section:only-of-type{grid-column:1 / -1;max-width:184px}
+#link-play>div{grid-column:1 / -1;width:min(100%,219px)}
+#link-play>div em{font:600 11px system-ui;color:#ffdc80;font-variant-numeric:tabular-nums}
+#link-play>div i{margin-left:auto}
+#link-play button span{display:flex;align-items:center;gap:2px}
+#bot #link-play button {
+ pointer-events:auto;touch-action:manipulation;width:100%;box-sizing:border-box;min-height:50px;border:1px solid #73bbbd;border-radius:9px;
+ display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 4px;
+ padding:5px 7px;text-align:left;color:#fffaf2;background:linear-gradient(#183946,#102233);box-shadow:0 2px 6px #000b;
+}
+#bot #link-play button.match{border-color:#ffd368;background:linear-gradient(#553e23,#29231d)}
+#bot #link-play button:active{filter:brightness(1.35)}
+#link-play button b{font-size:13px;letter-spacing:-.35px;white-space:nowrap;text-align:right}
+#link-play button span,#link-play button small{color:#9ef1e7;font-size:11.5px;white-space:nowrap}
+#link-play .match :is(span,small){color:#ffe091}
+#link-play button small{grid-row:2;grid-column:1 / -1}
+#link-play button i{grid-row:2;grid-column:2;justify-self:end;display:flex;align-items:center;color:#aadaff;font:600 12px system-ui}
+#s-game:has(#link-play) #toast:not(.over){bottom:calc(var(--bot-h,150px) + 98px)!important}
+.result.res2 .link-after{padding:9px 11px;margin:8px 0;color:#ffedcb;background:#0e1a2c;border-left:2px solid #ebbe6b;border-radius:4px;text-align:left;font-size:14px;line-height:1.45;word-break:keep-all}
+.result.res2 .link-after small{display:block;font-size:12px;color:#90e1db}
+@media(max-width:359px){
+ #bot #link-play{left:4px;width:calc(100% - 80px);gap:3px}
+ #bot #link-play button{padding:4px;column-gap:1px}
+ #link-play button b{font-size:12px}
+ #link-play button span .ic{display:none}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #bot #link-play{bottom:calc(100% + 36px);width:min(310px,43vw)}
+ html body #app#app #s-game:has(#link-play) #toast:not(.over){left:auto;right:8px;transform:none;max-width:30%;bottom:calc(var(--bot-h,100px) + 128px)!important}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:650px){
+ #bot #link-play{width:248px;gap:3px}
+ #bot #link-play button{padding:4px;column-gap:1px}
+ #link-play button b{font-size:12px}
+ #link-play button span .ic{display:none}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -12720,13 +12768,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.64.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.64.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.65.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.65.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.65.0', date: '2026-12-25', tag: '전투', title: '내가 이을게',
+    lead: '주몽이 표식을 남겼어요. 비병이 내리꽂을까요? 해병이 우리 쪽으로 끌어올까요?',
+    items: [
+      ['새로', '본편에서 적을 직접 겨눠 기술을 맞히세요. 그 적에게 바로 닿는 동료의 기술이 아래에 뜹니다. 하나를 누르면 조작하는 사람을 바꾸지 않고도 동료가 이어 쳐요.'],
+      ['새로', '표식에 급강하, 화상에 얼음창처럼 잘 맞는 기술은 금빛으로 보여요. 둘째가 맞히면 셋째도 부를 수 있어요. 멈춘 채로도 지시할 수 있습니다.'],
+      ['새로', '다 같이 무사히 이겼다면 결과에서 마지막으로 연계를 이어 준 동료의 말을 들어 보세요.'],
+      ['안내', '3초 안에 다른 동료의 기술이 맞아야 해요. 마나와 재사용 시간은 그대로입니다. 동료가 다른 명령이나 예약을 받았거나 적이 멀어지면 쫓아가지 않아요. 그냥 두면 평소처럼 싸워요.']
+    ] },
   { ver: '5.64.0', date: '2026-12-25', tag: '이야기', title: '불 켜진 집',
     lead: '갑천 건너 탑이 두 번 깜빡이자 부엌 등잔도 두 번 깜빡였어요. 전민동 회관에 걸려 온 첫 전화, 기억나세요?',
     items: [
@@ -25750,7 +25806,7 @@ P.hurt = function (v, dmg, src, o) {
   if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
   if (this.rear && this.rear.until>this.t) DS.rearHit(this,src,v,he);
-  if (this.duet) DS.duetHit(this, src, v, he);
+  if (this.duet) DS.duetHit(this, src, v, he, o.skill);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
@@ -26104,7 +26160,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         var d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
         if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
         if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
-        self.hurt(v, d, u, { type: e.type || u.dtype });
+        self.hurt(v, d, u, { type: e.type || u.dtype, skill: id });
         if (e.drain) self.heal(u, d * e.drain);
         else if (self.drainOf(u)) self.leech(u, d * self.drainOf(u));
         if (e.share && !u.dead) { var st = self.mendTgt(u, 4); if (st) { self.emit({ t: 'mend', id: u.id, tid: st.id, dark: 1 }); self.heal(st, d * e.share * (u.side === 'ally' && !S.ult ? 1 : 1) * hup); } }      // 2.2.6 생기 나눔 (사교)
@@ -26620,6 +26676,9 @@ P.ordGuard = function (u) {
 };
 P.runOrder = function (u) {
   var o = u.order, self = this, v, S, r;
+  if (o.link && !DS.linkReady(this,u,o)) {
+    u.order=null; this.say(u,'연계 취소'); return false;
+  }
   switch (o.t) {
     case 'hold':
       v = this.pickTarget(u, this.foes(u).filter(function (f) { return dist(u, f) <= self.reach(u); }));
@@ -52574,7 +52633,7 @@ function tabHelp() {
       '<b>행동 게이지</b>가 차야 움직이고 공격한다. 한 칸 이동에 약 12, 공격에 40이 든다. 아래 정보 줄 오른쪽 모래시계가 지금 고른 가문의 게이지다.',
       '<b>기술은 게이지를 쓰지 않는다.</b> 마나만 들고, 한 번 쓰면 몇 초 뒤에 다시 쓸 수 있다. 남은 초는 단추 그림 위에 뜬다. 마나초는 한 번 쓰면 부대 모두 ' + ((DS.MANA_POT || {}).cd || 30) + '초 동안 못 쓴다.',
       '<b>어스름의 거래</b>: 갱도에서 세 층을 깰 때마다 카드 석 장 가운데 한 장을 받는다. 그 갱도가 끝날 때까지 힘이 쌓인다. 받을 때마다 적도 조금 세지고 층 골드가 10% 는다.',
-      '<b>연계</b>: 한 가주의 기술이 맞은 적에게 3초 안에 다른 가주의 기술이 맞으면 20% 더 아프다. 셋째 가주까지 이으면 40%. 기술 단추가 빛나며 「연계 기회」 가 뜰 때 쓰면 된다.',
+      '<b>연계</b>: 한 가주의 기술이 맞은 적에게 3초 안에 다른 가주의 기술이 맞으면 20% 더 아프다. 셋째 가주까지 이으면 40%. 기술 단추가 빛나며 「연계 기회」가 뜰 때 쓰면 된다. 본편에서 적을 직접 겨눠 기술을 맞히면 동료가 이을 수 있는 기술이 뜬다. 하나를 누르면 그 동료가 같은 적을 노린다. 마나와 재사용 시간은 그대로다.',
       '<b>작전 카드</b>: 시나리오 입장 창에서 세 장 가운데 하나를 고를 수 있다. 「작전」은 얻는 것과 잃는 것이 함께 있고, 「내기」는 적이 세지는 대신 이기면 골드를 더 받는다. 안 골라도 된다.',
       '<b>행동 게이지는 싸울 때나 걸을 때나 같은 빠르기로 찬다.</b> 싸움이 끝나도 비워지지 않고, 마을에 들어가면 가득 찬다. 시나리오와 갱도는 가득 찬 채로 시작한다. 급하면 기운초를 쓴다.',
       '<b>체력과 마나도 싸움이 끝나면 그대로다.</b> 쉬면 아주 천천히 돌아온다. 급하면 약초, 치유 기술, 성당의 치료로 채운다. 기합으로는 안 찬다.',
@@ -60486,12 +60545,97 @@ if (sr0) DS.showResult = function (s, out, cb) {
 })();
 
 // 전민 3.4.0 「연계」 (combo.js): 서로 다른 가주(맹주)의 기술이 같은 적에게 3초 안에 이어 맞으면 그 기술이 더 아프다. 규칙은 engine.js P.combo.
-//   여기는 화면만: ① 맞은 적 머리 위에 「연계 2」 「연계 3!」 ② 셋째 연계에는 화면 위쪽을 가르는 띠 (누가 누구의 뒤를 이었나)
+//   표적에 맞은 보통 기술을 동료가 이어 쓸 때의 명령과 화면: ① 맞은 적 머리 위에 「연계 2」 「연계 3!」 ② 셋째 연계에는 화면 위쪽을 가르는 띠 (누가 누구의 뒤를 이었나)
 //   ③ 지금 조작하는 가주가 이으면 연계가 되는 적이 있으면 기술 줄이 금빛으로 숨 쉰다 (「연계 기회」) ④ 결과 창에 그 판의 연계 수.
 //   띠는 입력을 막지 않는다. 「사건 연출: 끔」과 조용한 시험(G.quiet)에서는 띠가 뜨지 않는다 (DS.comboForce 는 시험이 켠다). 뜨는 글과 단추의 빛은 늘 보인다.
 (function () {
 'use strict';
 var DS = globalThis.DS = globalThis.DS || {};
+// 「내가 이을게」. 직접 겨눈 기술이 맞은 뒤에만, 아직 안 친 동료의 보통 기술을 한 수씩 고른다.
+// 시계와 참여자는 P.combo의 표식을 그대로 쓴다. 별도 판정으로 연계나 피해를 얹지 않는다.
+var moves = {
+  inf_bash:'도발', cav_hunt:'뛰어들기', fly_dive:'치고 빠지기', mar_hook:'끌어오기',
+  pike_pin:'둔화', arc_mark:'표식', arc_retreat:'뒤로 빠지기', cle_combo:'기 전하기',
+  cle_kick:'뛰어들기', cle_palm:'밀어내기', mon_smite:'보호막', mag_ember:'화상',
+  mag_frost:'둔화', mag_bolt:'번개', sha_drain:'아군 회복'
+};
+function stage(s) {
+  return s && s.mode==='scn' && s.duet && s.combat && !s.result && !s.std && !s.expRound &&
+    !(s.tri && s.tri.run) && DS.BAL.combo;
+}
+function live(u) { return u && !u.dead && !u.veil && !u.gone && !u.arena && u.hp>0; }
+function next(s,v,c) {
+  var B=stage(s);
+  return B && live(v) && v.side==='enemy' && v.aggro && !(v._invT>s.t) && c && c===v.cmb &&
+    c.n<B.max && s.t-c.t<=B.win && live(s.byId[c.by]);
+}
+function free(s,u,c,o) {
+  return live(u) && u.role==='cmd' && u.side==='ally' && u.id!==c.by && !(c.ids && c.ids[u.id]) &&
+    (!u.order || u.order===o) && !u.rsv && !u.rsvU && !u.casting && !u.evadeAim && !(u.holdT>s.t) &&
+    !(s.watch && s.watch.pick && s.watch.pick.id===u.id) && !(s.rear && s.rear.line[u.id]) &&
+    !(s.dz.ally[u.y*s.w+u.x]) && !(u.fx && u.fx.seal);
+}
+function move(s,u,v,id) {
+  var S=DS.SKILLS[id];
+  if (!Object.prototype.hasOwnProperty.call(moves,id) || !S || !S.rng || S.ult || S.item ||
+      u.cd[id]>0 || u.gauge<s.skCost(u,S) || u.mp<DS.skMpU(u,S) || u.skills.indexOf(id)<0) return;
+  var lag=(S.beats ? S.beats[0] : 0) + Math.max(0,u.busy || 0);
+  if (s.t-v.cmb.t+lag+0.1>DS.BAL.combo.win) return;
+  var d=DS.fpDist(u,v), aim;
+  if (S.tg==='enemy') {
+    if (d<S.rng[0] || d>S.rng[1]) return;
+  } else {
+    aim=DS.windPlan(s,u,S,v);
+    if (!aim || aim.ids.some(function(k){return !s.byId[k].aggro;})) return;
+  }
+  var e=S.eff[0], boost=e.vs && DS.vsHit(v,e.vs);
+  var text=moves[id];
+  if (v.role==='boss' || DS.fpBig(v)) {
+    if (id==='mar_hook') text='둔화';
+    if (id==='cle_palm') text='기 전하기';
+  }
+  // 연쇄 번개가 건너갈 수 있는 범위에 다음 무리가 있으면 직접 겨눌 때까지 아낀다.
+  if (id==='mag_bolt') {
+    var chain=S.eff.find(function(x){return x.t==='chain';});
+    if (chain && s.units.some(function(f){
+      return f.side==='enemy' && !f.dead && !f.aggro && DS.fpDist(v,f)<=chain.r*chain.n;
+    })) return;
+  }
+  if (boost) {
+    var key=e.vs.split('|').filter(function(k){return DS.vsHit(v,k);})[0];
+    text=(key==='low'?'약해짐':DS.STATUS[key] ? DS.STATUS[key].name : '추가')+' ×'+(e.vx || 1.5);
+  }
+  return {by:u.id, id:id, mp:DS.skMpU(u,S), text:text, rank:boost ? 2 : aim && aim.ids.length>1 ? 1 : 0, aim:aim};
+}
+// 손을 뗄 때와 발동 직전에도 같은 사람이 같은 표적에 닿아야 한다. 추적 이동이나 재예약은 없다.
+DS.linkReady=function(s,u,o) {
+  var v=s.byId[o.tid || o.wind];
+  return next(s,v,o.link) && free(s,u,o.link,o) && move(s,u,v,o.id);
+};
+DS.linkOptions=function(s) {
+  var a=s && s.duet && s.duet.link, v=a && s.byId[a.id], out=[];
+  if (!a || !next(s,v,a.c)) return out;
+  s.cmds().forEach(function(u){
+    if (!free(s,u,a.c)) return;
+    var best;
+    u.skills.forEach(function(id){
+      var p=move(s,u,v,id);
+      if (p && (!best || p.rank>best.rank)) best=p;
+    });
+    if (best) out.push(best);
+  });
+  return out.slice(0,2);
+};
+DS.linkSend=function(s,a,p) {
+  if (!a || !s.duet || a!==s.duet.link || !p) return false;
+  var u=s.byId[p.by], o={t:'skill', id:p.id, tid:a.id, link:a.c};
+  var now=DS.linkReady(s,u,o);
+  if (!now || p.text!==now.text || p.mp!==now.mp) return false;
+  if (now.aim) { delete o.tid; o.wind=a.id; o.x=now.aim.x; o.y=now.aim.y; }
+  s.setOrder(u.id,o);
+  DS.duetCall(s,u,o);
+  return true;
+};
 if (typeof document === 'undefined' || !DS.ui) return;
 var U = DS.ui, G = DS.G, esc = U.esc;
 function nm(u) { var sv = G.save; if (!u) return ''; return u.role === 'cmd' && u.ch != null && sv && sv.chars[u.ch] && DS.charName ? DS.charName(sv.chars[u.ch]) : (u.mn || u.name || ''); }
@@ -60518,6 +60662,83 @@ function see(sim, e) {
   if (DS.Audio && DS.Audio.sfx) try { DS.Audio.sfx(big ? 'slam' : 'star'); } catch (x) {}
   if (big) strip(sim, e);
 }
+// 두 자리의 주인은 고정한다. 손가락을 댄 뒤 사정이 바뀌어도 옆 사람의 명령으로 옮겨 가지 않는다.
+var tray, showing, slots;
+function closeLink() {
+  if (tray) tray.remove();
+  tray=showing=slots=null;
+}
+function visible(s) {
+  return s===G.sim && stage(s) && G.scn && !G.scn.pit && !G.stand && !G.ending && !G.hold &&
+    !G.aim && !G.itemsOpen && !G.softUntil && !(DS.trioUI && DS.trioUI.aim);
+}
+function button(s,a,p) {
+  var u=s.byId[p.by], cls=DS.CLASSES[u.cls] || {}, sk=DS.SKILLS[p.id];
+  var b=document.createElement('button'), label=nm(u)+' · '+sk.name+' · '+p.text+' · 마나 '+p.mp;
+  b.type='button'; b.dataset.link=p.id; b.setAttribute('aria-label',label);
+  var glyph=DS.ICONS.indexOf('sk_'+sk.ic)>=0 ? DS.icon('sk_'+sk.ic,15) : '';
+  b.innerHTML='<span>'+glyph+esc(cls.short || cls.name || nm(u))+'</span><b>'+esc(sk.name)+'</b>'+
+    '<small>'+esc(p.text)+'</small><i>'+DS.icon('drop',11)+p.mp+'</i>';
+  b.classList.toggle('match',p.rank===2);
+  b.addEventListener('click',function(ev) {
+    ev.stopPropagation();
+    if (!b.isConnected || !visible(s) || !DS.linkSend(s,a,p)) { updateLink(); return; }
+    closeLink();
+    if (G.pause) U.toast(nm(u)+' · '+sk.name+' 지시');
+  });
+  return b;
+}
+function updateLink() {
+  var s=G.sim, a=s && s.duet && s.duet.link;
+  if (!a || !visible(s)) return closeLink();
+  var pick=DS.linkOptions(s), host=document.getElementById('bot');
+  if (!host || !pick.length) return closeLink();
+  if (showing!==a || !tray || !tray.isConnected) {
+    closeLink();
+    showing=a; tray=document.createElement('div'); tray.id='link-play';
+    var v=s.byId[a.id];
+    tray.innerHTML='<div><b>'+(a.c.n+1)+'연계</b> <span>'+esc(v.name)+'</span><i></i><em></em></div>';
+    slots=s.cmds().filter(function(u){return u.id!==(a.c.from || a.c.by);}).slice(0,2).map(function(u){
+      var el=document.createElement('section'); tray.appendChild(el); return {by:u.id, el:el};
+    });
+    host.appendChild(tray);
+  }
+  slots.forEach(function(slot){
+    var p=pick.find(function(q){return q.by===slot.by;}), k=p && [p.id,p.text,p.mp].join('/');
+    if (slot.k===k) return;
+    slot.k=k; slot.el.textContent='';
+    if (p) slot.el.appendChild(button(s,a,p));
+  });
+  var remain=Math.max(0,DS.BAL.combo.win-(s.t-a.c.t));
+  tray.style.setProperty('--left',remain/DS.BAL.combo.win);
+  tray.querySelector('em').textContent=remain.toFixed(1)+'초';
+}
+// 전투가 끝난 뒤, 실제로 이어 맞은 기술에만 그 동료가 답한다.
+var replies={
+  inf_bash:'방패 뒤에 붙어. 나도 눈 꼭 감았어.',
+  cav_hunt:'내가 먼저 봤어. 말이 먼저 뛰었고.',
+  fly_dive:'위에서도 그 표식이 딱 보이더라!',
+  mar_hook:'앗쎄이! 줄 좀 잡아 주십시오! 저도 같이 갈 뻔했습니다!',
+  pike_pin:'발 묶어 뒀어. 신발만 벗고 갈 줄은 몰랐지.',
+  arc_mark:'다음에도 같은 데를 노려. 잘 보이게 해 둘게.',
+  arc_retreat:'내가 왜 뒤로 갔게? 네 자리 비워 준 거야.',
+  cle_combo:'셋까지 세고 친다니까. 주먹으로 셌지.',
+  cle_kick:'신발 한 짝 못 봤어? 저쪽으로 날아갔는데.',
+  cle_palm:'손바닥 한 번에 저만큼이야. 박수는 못 쳐.',
+  mon_smite:'등불이 보이면 내 쪽으로 와. 한 번은 막아 줄게.',
+  mag_ember:'손 시리다기에. 너무 뜨거웠어?',
+  mag_frost:'창끝에 혀 대지 마. 지난번에 누가 붙었거든.',
+  mag_bolt:'머리 좀 눌러 줄래? 자꾸 서네.',
+  sha_drain:'따뜻하지? 어디서 났는지는 묻지 말고.'
+};
+function reply(s,box,kv) {
+  var r=s.duet && s.duet.reply;
+  if (!r || !replies[r.sk] || box.querySelector('.rlost') || (G.lost && G.lost.length)) return;
+  var a=s.byId[r.from], b=s.byId[r.by];
+  if (!a || !b || a.dead || b.dead) return;
+  var line=r.sk==='fly_dive' && !r.mark ? '내려오는 건 쉬워. 다시 올라가는 게 일이지.' : replies[r.sk];
+  kv.insertAdjacentHTML('afterend','<p class="link-after"><small>'+esc(nm(a))+' → '+esc(nm(b))+' · '+esc(DS.SKILLS[r.sk].name)+'</small>'+esc(line)+'</p>');
+}
 var row = null, tagEl = null, lit = false;
 function chance() {      // 지금 조작하는 가주가 이으면 연계가 되는 적이 있는가
   var sim = G.sim, B = DS.BAL && DS.BAL.combo; if (!sim || !B || !sim.combat || G.ending) return false;
@@ -60530,7 +60751,8 @@ setInterval(function () {
   try {
     var sim = G.sim;
     if (sim && !sim._cmbW) { sim._cmbW = 1; var e0 = sim.emit; sim.emit = function (e) { if (e && e.t === 'combo') { try { see(sim, e); } catch (x) { if (DS.DEBUG) throw x; } } return e0.call(this, e); }; }
-    var on = chance();
+    updateLink();
+    var on = !tray && chance();
     if (on !== lit) {
       lit = on; row = document.querySelector('#acts .arow.sk');
       if (row) row.classList.toggle('cmbok', on);
@@ -60547,6 +60769,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   var r = sr0.apply(this, arguments);
   if (n > 0) {
     var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], kv = box && box.querySelector('.kv');
+    if (kv) reply(sim,box,kv);
     if (kv) kv.insertAdjacentHTML('beforeend', '<span>연계</span><b class="num cmbkv">' + n + '번' + (top >= 3 ? ' <small>3연계까지</small>' : '') + '</b>');
   }
   return r;
@@ -100252,7 +100475,7 @@ DS.duetCall = function (s, u, o) {
   var d = s.duet;
   if (!d || !actor(u)) return;
   var id = o && (o.t === 'attack' ? o.tid : o.t === 'skill' && DS.SKILLS[o.id] && !DS.SKILLS[o.id].ult ? o.tid || o.wind : null);
-  d.call = d.open = null;
+  d.call = d.open = d.link = null;
   if (id && foe(s.byId[id])) d.call = { a:u.id, id:id, order:o };
 };
 function partner(s,u) {
@@ -100291,7 +100514,7 @@ DS.duetCover=function (s,u,p,v,e,k) {
   record(s,u,p,v,e,k,7,s.t);
   if (s.duet.best.event===e) s.duet.best.help=true;
 };
-DS.duetHit = function (s,u,v,e) {
+DS.duetHit = function (s,u,v,e,skill) {
   if (actor(v) && foe(u) && e.v>0 && !/^(poison|burn|reflect)$/.test(e.type)) {
     var hurt=s.duet.hurt || (s.duet.hurt={});
     hurt[v.id]={id:u.id,until:u.prov};
@@ -100308,6 +100531,12 @@ DS.duetHit = function (s,u,v,e) {
   }
   d.last[v.id] = {a:u.id,t:s.t,v:e.v};
   if (call && call.a === u.id && call.id === v.id && (u.order === call.order || call.until >= s.t)) {
+    // 일반 공격, 반사, 다른 기술의 늦은 타격으로 연계 단추를 열지 않는다.
+    var c=v.cmb;
+    if (skill && call.order.t==='skill' && call.order.id===skill && c && c.by===u.id && c.t===s.t) {
+      d.link={id:v.id,c:c};
+      if (call.order.link && c.n>call.order.link.n) d.reply={from:c.from,by:c.by,sk:skill,mark:!!v.st.mark};
+    }
     d.call = null;
     if (v.hp > 0) d.open = {a:u.id,id:v.id,t:s.t,v:e.v,end:s.t+span};
   }
