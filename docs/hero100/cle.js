@@ -72,7 +72,7 @@ module.exports = [
   },
   "second": {
    "name": "응급 처치 일 분",
-   "when": "save",
+   "when": "hurt",
    "aim": "ally",
    "act": "tonic"
   },
