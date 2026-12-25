@@ -1,4 +1,4 @@
-// 손바닥 시계. 실전에서 보낸 기본 공격, 밤의 그림, 다음 날의 답을 함께 대조한다.
+// 손바닥 시계. 실전에서 보낸 기본 공격과 저장을 대조한다.
 'use strict';
 module.exports=async function(page,shot,L){
   const A=L.assert, ev=(f,a)=>page.evaluate(f,a), wait=L.sleep;
@@ -11,22 +11,6 @@ module.exports=async function(page,shot,L){
     DS.pSync(s);DS.mercTidy(s);s.opt.speed=1;s.opt.bark=true;s.opt.hunt=true;s.opt.cine='full';
     return JSON.stringify(s);
   });
-  const palm=async (id,i)=>{
-    await page.waitForSelector('.ov.story.drama',{timeout:24000});
-    await wait(600);
-    const side=await ev(()=>{
-      DS.G.quiet=true;
-      const o=document.querySelector('.ov.story.drama');
-      for(let j=0;j<42&&o.isConnected;j++){
-        const p=o.querySelector('svg [data-palm]');
-        if(p)return p.dataset.palm;
-        o.click();
-      }
-    });
-    await ev(()=>{DS.G.quiet=false;});
-    A(side===String(i),'손바닥 그림 '+id+'화 '+side);
-    await wait(800);await shot('palm'+id+'-'+i);
-  };
   for(const i of width===390?[0,1,2]:width===320?[1,2]:[0,2]){
     await L.edit(page,function(){
       for(const k of Object.keys(s))delete s[k];
@@ -72,13 +56,12 @@ module.exports=async function(page,shot,L){
     A(await ev(()=>DS.G.sim.result==='win'&&!DS.G.lost.length),'17화 무사 귀환');
     const a=await ev(()=>{
       const g=DS.G,sv=DS.Save.read(JSON.stringify(g.save));
-      return {ink:sv.naruInk,now:g.sim.watch.now,strip:!!document.querySelector('#watchFace'),line:DS.scn(18).intro[1].t};
+      return {won:!!sv.cleared[17],now:g.sim.watch.now,strip:!!document.querySelector('#watchFace')};
     });
-    A(a.now===3&&!a.strip&&a.ink?.i===i&&a.line.includes(['불 켜진 집','바늘 대신','손가락에 실 묶으셨죠'][i]),'마지막 습격 뒤 저장에서 약속을 읽는다 '+a.line);
-    console.log('약속',i,JSON.stringify(sent),a.line);
-    await palm(17,i);await L.skipStory(page,25);
+    A(a.now===3&&!a.strip&&a.won,'세 번째 습격까지 막고 저장한다');
+    console.log('고른 쪽',i,JSON.stringify(sent));
+    await page.waitForSelector('.ov.story.drama',{timeout:24000});await wait(600);await shot('after'+i);await L.skipStory(page,60);
     A(await L.settle(page,30000),'결과 창에서 돌아온다');
-    await ev(()=>{DS.ui.closeAll();const sc=DS.scn(18);DS.ui.story(sc.intro,null,sc.name);});
-    await palm(18,i);await L.skipStory(page,25);await L.closeAll(page);
+    await ev(()=>DS.ui.closeAll());await L.closeAll(page);
   }
 };

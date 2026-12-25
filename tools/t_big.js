@@ -128,7 +128,7 @@ module.exports = async (page, shot, L) => {
   await fight(9, true);
   await ev(() => { var sim = DS.G.sim, b = sim.units.filter(function (u) { return u.role === 'boss'; })[0]; DS.G.view.focus = b.id; sim.rouse(b); });
   let cine = null; for (let i = 0; i < 20 && !cine; i++) { await L.sleep(150); cine = await ev(() => { var el = document.querySelector('.cine.ck-boss'); return el ? { img: !!el.querySelector('img.cbimg'), title: el.querySelector('.crib').textContent, note: (el.querySelector('.cnote') || {}).textContent || '' } : null; }); }
-  A(cine && cine.img && /돌지기/.test(cine.title), 'entrance cinematic for a big boss: ' + JSON.stringify(cine));
+  A(cine && cine.img && cine.title === await ev(() => DS.G.sim.units.filter(u => u.role === 'boss')[0].name), 'entrance cinematic for a big boss: ' + JSON.stringify(cine));
   await L.sleep(700); await vshot('cine_entrance.png'); await shot('cine_entrance');
   for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine')); i++) await L.sleep(200);
   A(!(await ev(() => !!document.querySelector('.cine'))), 'entrance cinematic closes by itself');

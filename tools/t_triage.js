@@ -37,7 +37,7 @@ module.exports=async function (p,shot,L) {
     }
     throw Error('맞붙을 자리 없음');
   });
-  A(party.join(' ').includes('허준 서산대사 드라큘라 해골 방패병 다크 메이지'),'7화 '+party);
+  A(party.join(' ').includes('허준 서산대사 드라큘라 '+await ev(()=>DS.ENEMIES.skelGuard.name+' '+DS.ENEMIES.darkMage.name)),'7화 '+party);
   const skill=id=>'#acts [data-sk="'+id+'"]';
   async function place(who,injured,retaliate) {
     await ev(([i,k,back])=>{

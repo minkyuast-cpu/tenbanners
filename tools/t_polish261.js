@@ -1,6 +1,6 @@
 // 2.6.1 다듬기 시험 (390×844 · 타이틀은 가로 844×390 도): 실제 화면에서 본다.
 //   H=844 OUT=qa_out/polish261 node tools/shot.js tools/t_polish261.js
-//   ① 「맹주」 한 낱말: 타이틀 · 새로 시작 · 맹주 인물 정보 · 인물 탭 · 가문 창 · 맹주 넘기기 · 도움말에 「대장」이 없다 (대장간 · 대장장이 · 이야기 속 김철수를 부르는 말은 그대로) · 옛 저장의 이름 「대장」은 그대로 읽힌다
+//   ① 「맹주」 한 낱말: 타이틀 · 새로 시작 · 맹주 인물 정보 · 인물 탭 · 가문 창 · 맹주 넘기기 · 도움말에 「대장」이 없다 (대장간 · 대장장이는 다른 말) · 옛 저장의 이름 「대장」은 그대로 읽힌다
 //   ② HUD 칩: 이름이 잘리지 않는다 · 대수는 초상의 작은 표 · 등급 테는 그대로
 //   ③ 지도 탭: 「32판 가운데 n판 · n번째 걸음」 · 보스 얼굴 · 훈수 ✓ · 고른 길 · 전리품 ✓ / ? · 지역 칸의 땅 빛깔과 깃발 · 읽기만 한다
 //   ④ 전설 도감 · 입구 창의 「보스 전리품」
@@ -102,13 +102,13 @@ module.exports = async (page, shot, L, env) => {
   await ev(() => DS.openMenu('help')); await sleep(600);
   c = await topText(); A(noDj(c) && /맹주 인물 정보/.test(c) && c.length > 2000, 'help tab (' + c.length + ' chars): 「맹주 인물 정보」, no 「대장」 (대장간 · 대장장이 are other words)');
   await L.closeAll(page);
-  // 글 표(의식 · 넘기기 · 가계 · 훈수 · 그림자 …)를 통째로 훑는다 — 남아도 되는 것은 김철수를 부르는 말과 사냥꾼 대장뿐
+  // 글 표(의식 · 넘기기 · 가계 · 훈수 · 그림자 …)를 통째로 훑는다 — 남아도 되는 것은 위인의 고유 이름뿐
   c = await ev(() => { var hits = [], seen = [], skip = { G: 1, NOTES: 1, ui: 1, Audio: 1, OnlineBE: 1, Online: 1 };
     (function walk(o, p, d) { if (o == null || d > 7) return; if (typeof o === 'string') { var t = o.replace(/대장간|대장장이|초대장/g, ''); if (/대장/.test(t)) hits.push(p + ': ' + o.slice(0, 60)); return; } if (typeof o !== 'object' || (typeof Node !== 'undefined' && o instanceof Node) || seen.indexOf(o) >= 0) return; seen.push(o); if (seen.length > 60000) return;
       var ks; try { ks = Object.keys(o); } catch (x) { return; } for (var i = 0; i < ks.length; i++) { if (d === 0 && skip[ks[i]]) continue; var v; try { v = o[ks[i]]; } catch (x) { continue; } walk(v, p + '.' + ks[i], d + 1); } })(DS, 'DS', 0);
     return hits; });
-  const okDj = /사냥꾼 대장|대장이 안 가셨다|들어가 보겠습니다… 대장|대장이 아직 안에 계신다|대장이 내게 맡기셨다|대장도 우리가 데리고|동짓날입니다, 대장|대장금|경비대장|네버랜드의 대장/;      // 2.19.0: 위인 장금의 각성 필살기 이름 (고유 이름)
-  A(c.every(h => okDj.test(h)) && c.length >= 5, 'text tables: the only 「대장」 left are the intentional ones (the 부관 and the 단톡방 calling 김철수, 사냥꾼 대장 하겐) — ' + c.length + ' lines' + (c.filter(h => !okDj.test(h)).length ? ' · UNEXPECTED ' + c.filter(h => !okDj.test(h)).join(' | ') : ''));
+  const okDj = /대장금|경비대장|네버랜드의 대장/;      // 2.19.0: 위인 장금의 각성 필살기 이름 (고유 이름)
+  A(c.every(h => okDj.test(h)), 'text tables: the only 「대장」 left are proper names: ' + c.length + ' lines' + (c.filter(h => !okDj.test(h)).length ? ' · UNEXPECTED ' + c.filter(h => !okDj.test(h)).join(' | ') : ''));
   c = await ev(() => { var a = DS.storyFit ? 1 : 0; return { calls: /대장/.test(String(DS.storyFit || '')) }; });
 
   // ───────── ③ 지도 탭 ─────────
@@ -133,12 +133,13 @@ module.exports = async (page, shot, L, env) => {
   await ev(() => document.querySelector('.ov [data-loot-dex]').click()); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), cell = function (id) { var e = o.querySelector('[data-dex="' + id + '"]'); return e ? { on: e.classList.contains('on'), t: e.innerText.replace(/\s+/g, ' '), sil: getComputedStyle(e.querySelector('.ico')).filter } : null; };
     return { h: o.dxTitle || o.querySelector('.sh h3').textContent.trim(), n: o.querySelectorAll('.dexc').length, on: o.querySelectorAll('.dexc.on').length, all: DS.legDex(DS.G.save).length, grok: cell('sword.grok'), kardan: cell('sword.kardan'), mire: cell('sword.mire'), blood: cell('sword.first') }; });
-  A(c.h === '전설 도감' && c.n === c.all && c.on >= 3 && c.grok.on && /그록의 방아공이/.test(c.grok.t) && /1번/.test(c.grok.t) && c.kardan.on && !c.mire.on && /\?\?\? 물속 전민동의 보스/.test(c.mire.t) && /brightness\(0\)/.test(c.mire.sil) && /갑천 둔치의 적이 드물게/.test(c.blood.t), 'collection grid: ' + c.on + ' of ' + c.n + ' found; found shows name and origin (「' + c.grok.t + '」), unfound is a silhouette with a hint (「' + c.mire.t + '」 · 「' + c.blood.t + '」)');
+  const U = await ev(() => { const u = DS.UNIQ.sword; return { g: u.grok.n, gl: u.grok.lore, m: u.mire.n, mz: DS.ZONES.mire.name }; });
+  A(c.h === '전설 도감' && c.n === c.all && c.on >= 3 && c.grok.on && c.grok.t.includes(U.g) && /1번/.test(c.grok.t) && c.kardan.on && !c.mire.on && c.mire.t.includes('??? ' + U.mz + '의 보스') && /brightness\(0\)/.test(c.mire.sil) && /갑천 둔치의 적이 드물게/.test(c.blood.t), 'collection grid: ' + c.on + ' of ' + c.n + ' found; found shows name and origin (「' + c.grok.t + '」), unfound is a silhouette with a hint (「' + c.mire.t + '」 · 「' + c.blood.t + '」)');
   await shot('dex_grid');
   await ev(() => document.querySelector('.ov [data-dex="sword.grok"]').click()); await sleep(300);
-  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/그록의 방아공이/.test(c) && /밀가루/.test(c), 'tapping a found piece shows its origin and lore: ' + c.replace(/\s+/g, ' '));
+  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(c.includes(U.g) && c.includes(U.gl), 'tapping a found piece shows its origin and lore: ' + c.replace(/\s+/g, ' '));
   await ev(() => document.querySelector('.ov [data-dex="sword.mire"]').click()); await sleep(300);
-  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/\?\?\?/.test(c) && /물속 전민동의 보스/.test(c) && /아직 찾지 못했다/.test(c) && !/가라앉은 종/.test(c), 'tapping an unfound one keeps the name hidden: ' + c.replace(/\s+/g, ' '));
+  c = await ev(() => (document.querySelector('.ov .dexsel') || {}).innerText || ''); A(/\?\?\?/.test(c) && c.includes(U.mz + '의 보스') && /아직 찾지 못했다/.test(c) && !c.includes(U.m), 'tapping an unfound one keeps the name hidden: ' + c.replace(/\s+/g, ' '));
   await shot('dex_unfound'); await L.closeAll(page);
   await ev(() => DS.openGate(DS.scn(27))); await sleep(600);
   c = await ev(() => (document.querySelector('.ov .gloot') || {}).innerText || ''); A(/\?\?\?/.test(c) && /아직 못 찾았다/.test(c), 'gate 27: 「보스 전리품 ' + c.replace(/\s+/g, ' ') + '」');

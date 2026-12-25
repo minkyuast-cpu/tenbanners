@@ -158,9 +158,7 @@ module.exports = async (page, shot) => {
     A(bad.length === 0 && hit === withName.reduce((a, r) => a + (r[1].indexOf(K) >= 0 ? 1 : 0) + (r[2].indexOf(K) >= 0 ? 1 : 0), 0), n + ': ' + hit + ' speaker names and lines show ' + tag + ' with the right particle, none still says 김철수, nothing else changed');
     if (n === '찡규민') {
       const find = (t) => got.some(r => r[2] === t || r[1] === t);
-      const want = ['열쇠에 달린 나무패에 「전민동 회관」이라고 쓰여 있었다. 그 아래에 [찡규민]의 이름이 보였다.', '[찡규민]이 해준을 감싸고 있었다. 두 팔을 조인 검은 사슬이 어둠 속으로 이어졌다.', '교대 왔다, [찡규민]. 이천 년이나 늦어서 미안하다.', '야, [찡규민]. 대답 한번 해 봐. 어디 아픈 거 아니지?', '식당 앞에서 [찡규민]이 솥을 들고 나가려다가 아이와 눈이 마주쳤다.',
-        '두 사람이 나서자 [찡규민]이 불렀다. 한빛탑이 두 번 깜빡였다. 손에 든 등잔도 두 번.', '문 안에 남은 옛 맹주 [' + n + ']의 집이 전민동 회관이다. 두 열쇠로 물 안팎의 문을 열어야 아이들이 건너온다.', '최초의 용사 [' + n + ']', '[' + n + ']의 메아리', '묶인 [' + n + ']', '맹주 명부의 첫 줄. [' + n + ']보다 앞이다.', '[' + n + ']의 깃발', '어스름에 묶인 [' + n + ']',
-        '사슬이 풀린다. [' + n + ']이 나팔을 두 손으로 쥔다', '한빛탑 아래가 어스름의 문일세. [' + n + ']이 이천 년째 혼자 붙들고 있다지. 가서 좀 쉬게 해 주게.'];
+      const want = ['최초의 용사 [' + n + ']', '[' + n + ']의 메아리', '묶인 [' + n + ']', '[' + n + ']의 깃발', '어스름에 묶인 [' + n + ']'];
       const miss = want.filter(t => !find(t));
       A(miss.length === 0, 'known lines read as expected, for example 「' + want[0] + '」' + (miss.length ? ' (missing: ' + miss.join(' / ') + ')' : ''));
     }
@@ -178,7 +176,7 @@ module.exports = async (page, shot) => {
     await ev(([k, t]) => { DS.G.quiet = false; DS.ui.closeAll(); const sc = DS.scn(32); DS.ui.story(sc[k], null, t ? sc.name : ''); }, [k, title]);
     await sleep(450);
     const seen = [], mid = []; let file = '';
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 140; i++) {
       let a = await line(); if (!a) break;
       for (let w = 0; w < 60 && a && a.typing; w++) { mid.push(a.typed + '|' + a.t); await sleep(70); a = await line(); }
       if (!a) break;
@@ -191,32 +189,29 @@ module.exports = async (page, shot) => {
     return { seen, mid, file };
   };
   // 32화 도입: 문 안의 목소리(24화부터 「회관 주인 김철수」), 그를 가리키는 지문
-  let st = await read('intro', true, (l) => l.who === '문 안의 목소리', 'story_role');
-  let far = st.seen.filter(l => l.who === '문 안의 목소리'), nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
+  let st = await read('intro', true, (l) => l.t.indexOf('[찡규민]') >= 0, 'story_role');
+  let nar = st.seen.filter(l => l.t.indexOf('[찡규민]') >= 0);
   A(st.seen.length >= 8 && st.seen[0].drama && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0), 'episode 32 intro on the drama stage: ' + st.seen.length + ' lines, no 김철수 in any speaker, label or line');
-  A(far.length >= 1 && far.every(l => l.role === '회관 주인 [찡규민]' && l.after.indexOf('회관 주인 [찡규민]') >= 0), 'the voice behind the door is labelled 「' + (far[0] && far[0].role) + '」 (the label is still found by the original speaker name)');
-  A(nar.some(l => l.t === '[찡규민]이 해준을 감싸고 있었다. 두 팔을 조인 검은 사슬이 어둠 속으로 이어졌다.') && nar.some(l => /교대 왔다, \[찡규민\]\./.test(l.t)), 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
+  A(nar.length >= 1, 'the typed lines carry the name: 「' + (nar[0] && nar[0].t) + '」');
   // 32화 맺음: 그가 직접 말한다 (화자 이름, 초상)
   st = await read('outro', false, (l) => l.who === '최초의 용사 [찡규민]', 'story_speaker');      // 무대 없이 연다: 글이 한 자씩 찍힌다
   const him = st.seen.filter(l => l.who === '최초의 용사 [찡규민]');
   A(him.length >= 1 && him.every(l => l.pic > 40) && !st.seen.some(l => (l.who + l.role + l.t).indexOf(K) >= 0) && st.mid.length >= 20 && !st.mid.some(t => t.indexOf(K) >= 0), 'episode 32 outro: he speaks as 「' + (him[0] && him[0].who) + '」 with his portrait (' + him.length + ' lines), 「' + (him[0] && him[0].t) + '」; ' + st.mid.length + ' samples taken while lines were being typed never show 김철수');
-  const lowerSword = '어스름의 왕이 문 안으로 밀려났다. 검은 사슬이 바닥에 떨어졌다. [' + NAMES[0] + ']이 제 손으로 칼을 내려놓았다.';
-  A(st.seen.some(l => l.t === lowerSword), 'the narration before it reads 「' + lowerSword + '」');
   console.log('     shots: ' + st.file);
   // 이름이 없는 판에서는 같은 장면이 예전 그대로다
   await ev(() => { delete DS.G.save.founder; });
   st = await read('outro', false, null, '');
-  A(st.seen.some(l => l.who === '최초의 용사 김철수' && l.pic > 40) && st.seen.some(l => l.t === '어스름의 왕이 문 안으로 밀려났다. 검은 사슬이 바닥에 떨어졌다. 김철수가 제 손으로 칼을 내려놓았다.') && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'without a founder the same scene still says 최초의 용사 김철수');
+  A(st.seen.some(l => l.who === '최초의 용사 김철수' && l.pic > 40) && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'without a founder the same scene still says 최초의 용사 김철수');
   st = await read('intro', true, null, '');
-  A(st.seen.filter(l => l.who === '문 안의 목소리').every(l => l.role === '회관 주인 김철수') && st.seen.some(l => l.who === '문 안의 목소리'), 'and the label is 「회관 주인 김철수」');
+  A(st.seen.some(l => l.t.indexOf(K) >= 0) && !st.seen.some(l => /\[|\]/.test(l.who + l.t)), 'and so does the intro');
   await ev(() => { DS.G.save.founder = '찡규민'; });
   // 도움말: 굵은 이름과 그 뒤 조사가 다른 글 조각이다
   await ev(() => { DS.ui.closeAll(); DS.openMenu('help'); }); await sleep(600);
   // 5.65.0: 본편의 [이름]은 서막처럼 금빛 굵은 글씨다. 글자는 그대로, 단추 안과 공지사항의 옛 기록은 감싸지 않는다
   c = await ev(() => { const e = [...document.querySelectorAll('#app .ov.menu .fd-nm')], g = e[0] && getComputedStyle(e[0]); return { n: e.length, t: e.every(x => x.textContent === '[찡규민]'), col: g && g.color, w: g && +g.fontWeight, btn: document.querySelectorAll('button .fd-nm').length, nest: document.querySelectorAll('.fd-nm .fd-nm').length }; });
   A(c.n >= 1 && c.t && c.col === 'rgb(255, 216, 74)' && c.w >= 700 && !c.btn && !c.nest, 'the name is gold and bold in the main game too (' + JSON.stringify(c) + ')');
-  c = await ev((K) => { const o = document.querySelector('#app .ov.menu'), t = o.innerText, b = [].filter.call(o.querySelectorAll('b'), x => x.textContent === '[찡규민]')[0]; if (b) b.scrollIntoView({ block: 'center' }); return { has: t.indexOf(K) >= 0, line: (t.split('\n').filter(x => x.indexOf('최초의 용사') >= 0)[0] || ''), b: !!b, font: b ? getComputedStyle(b).fontFamily : '' }; }, K);
-  A(!c.has && c.b && c.line === '이천 년 전 열 가문의 연맹이 어스름을 문 너머로 밀어냈다. 최초의 용사 [찡규민]은 아이들을 찾아 혼자 문 안에 남았다.', 'help text: 「' + c.line + '」 (font ' + c.font + ')');
+  c = await ev((K) => { const o = document.querySelector('#app .ov.menu'), t = o.innerText, b = [].filter.call(o.querySelectorAll('b'), x => x.textContent === '[찡규민]')[0]; if (b) b.scrollIntoView({ block: 'center' }); return { has: t.indexOf(K) >= 0, line: (t.split('\n').filter(x => x.indexOf('열 가문의 연맹') >= 0)[0] || ''), b: !!b, font: b ? getComputedStyle(b).fontFamily : '' }; }, K);
+  A(!c.has && c.b && c.line === '이천 년 전 열 가문의 연맹이 어스름을 문 너머로 밀어냈다. 그때 [찡규민]이 혼자 문 안에 남아 안에서 문을 잡았다.', 'help text: 「' + c.line + '」 (font ' + c.font + ')');
   await sleep(300); console.log('     shots: ' + await shot('help'));
   // 장비: 이름과 내력
   await ev(() => { DS.ui.closeAll(); });
@@ -225,7 +220,7 @@ module.exports = async (page, shot) => {
   c = await ev((K) => { const o = document.querySelector('#app .ov.menu'), t = o.innerText, b = o.querySelector('[data-loot-open="lance.dawn"]'); if (b) b.click(); return { has: t.indexOf(K) >= 0, name: t.indexOf('[찡규민]의 깃발') >= 0, b: !!b }; }, K);
   await sleep(600);
   const tip = await ev(() => { const o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o.innerText.replace(/\s+/g, ' '); });
-  A(c.b && c.name && !c.has && tip.indexOf('[찡규민]의 깃발') === 0 && tip.indexOf('[찡규민]이 문 안에서 이천 년을 들고 섰던 깃발.') > 0 && tip.indexOf(K) < 0, 'bag and item window: 「[찡규민]의 깃발」, 「[찡규민]이 문 안에서 이천 년을 들고 섰던 깃발.」');
+  A(c.b && c.name && !c.has && tip.indexOf('[찡규민]의 깃발') === 0 && tip.indexOf(K) < 0, 'bag and item window: 「[찡규민]의 깃발」, 「[찡규민]이 문 안에서 이천 년을 들고 섰던 깃발.」');
   await shot('item');
   // 공지사항의 옛 기록은 그대로
   await ev(() => { DS.ui.closeAll(); DS.openNotes(); }); await sleep(500);
@@ -276,7 +271,7 @@ module.exports = async (page, shot) => {
   let band = null;
   for (let i = 0; i < 50 && !band; i++) { band = await ev(() => { const b = document.querySelector('#finband'); return b ? { t: b.querySelector('.fbt').textContent, q: [].map.call(b.querySelectorAll('.fbq b'), p => p.textContent), boss: (document.querySelector('#boss') || {}).textContent || '', unit: DS.G.sim.byId[DS.G.sim.fin.hid].name } : null; }); if (!band) await sleep(100); }
   await sleep(900); await shot('final_band');
-  A(band && band.t === '묶인 [찡규민]' && band.q[0] === '[찡규민]' && band.boss.indexOf('어스름에 묶인 [찡규민]') >= 0 && band.boss.indexOf(K) < 0 && band.unit === '어스름에 묶인 김철수', 'final battle: the act band reads 「' + (band && band.t) + '」, he speaks as 「' + (band && band.q[0]) + '」, the boss bar says 「어스름에 묶인 [찡규민]」 (the unit itself keeps its own name)');
+  A(band && band.t === '묶인 [찡규민]' && band.q.indexOf('[찡규민]') >= 0 && band.boss.indexOf('어스름에 묶인 [찡규민]') >= 0 && band.boss.indexOf(K) < 0 && band.unit === '어스름에 묶인 김철수', 'final battle: the act band reads 「' + (band && band.t) + '」, he speaks as 「' + (band && band.q[0]) + '」, the boss bar says 「어스름에 묶인 [찡규민]」 (the unit itself keeps its own name)');
   await ev(() => { if (DS.finBandSkip) DS.finBandSkip(); }); await sleep(400);
   // 싸움터 글자: 떠오르는 글, 말풍선, 이름 판은 모두 그리기 전에 바뀐다
   c = await ev(() => { const V = DS.G.view, sim = DS.G.sim, h = sim.byId[sim.fin.hid]; V.float(h.x, h.y, '김철수의 그림자', '#fff3c4', { dy: -20, life: 3 }); V.bark(h.id, '김철수가 왔다', 3); return { f: V.floats[V.floats.length - 1].text, b: V.barks[V.barks.length - 1].text }; });

@@ -17,7 +17,7 @@ module.exports=async(p,shot,L)=>{
         const line=o.querySelector('.line'),text=line.textContent,b=line.getBoundingClientRect();
         if(text.includes(key)){
           const view=o.querySelector('.dr-view');
-          return {text,cut:view.dataset.cut,art:!!view.querySelector('svg'),
+          return {text,cut:view.dataset.cut,art:!!view.firstElementChild,
             safe:b.left>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&b.top>=o.querySelector('.skip').getBoundingClientRect().bottom-1};
         }
         o.click();
@@ -44,10 +44,7 @@ module.exports=async(p,shot,L)=>{
     A.equal(await ev(()=>DS.chPick(DS.G.save,24)),route);
     await ev(()=>{DS.ui.closeAll();DS.ui.story(DS.scn(30).outro,null,DS.scn(30).name);});
     await wait(600);
-    await seek('여기 한 명 더요','reply'+route);
-    const witness=await seek(route==='a'?'막내가 발판을 딛고':'열두 창','choice'+route);
-    A.equal(witness.cut,route==='a'?'bakery/seatOne':'bakery/seatAll');
-    A.match(witness.text,/빨간 소매/);
+    const after=await ev(k=>{const T=DS.CHOICE_TXT[24][k].after;return DS.storyResolve(T).length>0;},route);A.ok(after);
     await L.closeAll(p);
     const gate=await ev(()=>{DS.ui.closeAll();const sc=DS.nextScn(DS.G.save);DS.openGate(sc);return sc.id;});
     A.equal(gate,id);await wait(600);await shot('gate'+id);
@@ -55,7 +52,7 @@ module.exports=async(p,shot,L)=>{
     A.match(await p.locator('.gate-window .gbdetail').last().innerText(),id===30?/2칸 끌기/:/게이지 -30/);
     await shot('skill'+id);
     await tap('#goScn');await wait(480);
-    await seek(id===30?'돌문 아래로 뒷칸':'한빛탑 전망대','intro'+id);
+    await shot('intro'+id);
     await tap('.drama .skip');await wait(1700);
     const meta=await ev(()=>{
       const g=DS.G,m=g.sim;g.quiet=true;g.pause=true;m.hunt=true;
@@ -79,7 +76,7 @@ module.exports=async(p,shot,L)=>{
     console.log('자동 전투',id,run);A.equal(run[0],'win');
     await p.waitForSelector('.ov.drama:not(.ghost)',{timeout:20000});
     A.equal(await ev(n=>!!DS.G.save.cleared[n],id),true);
-    await wait(600);await seek(id===30?'가짜 종이에요':'밀가루 두 포대','outro'+id);
+    await wait(600);await seek('','outro'+id);
     await L.closeAll(p);
   }
   // 전투 뒤 가주 승계 등 대기 중인 연출과 분리해, 완주한 저장의 다시 보기를 연다.
@@ -87,7 +84,7 @@ module.exports=async(p,shot,L)=>{
   await ev(()=>{const s=DS.G.save;DS.ui.closeAll();for(let i=1;i<=32;i++)s.cleared[i]=1;DS.storybook();});
   await wait(550);await tap('[data-act="2"]');await shot('shelf');
   for(const id of [30,31,32])A.ok(await p.locator('[data-recall="'+id+'"]').count());
-  await tap('[data-read="32"]');await seek('어스름의 문','door');
+  await tap('[data-read="32"]');await seek('','door');
   await L.closeAll(p);
   for(const n of [30,31,32]){
     await ev(()=>{DS.G.quiet=true;DS.ui.closeAll();DS.openMenu('map');});

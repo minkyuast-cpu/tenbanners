@@ -63,7 +63,7 @@ module.exports = async function (page, shot, L) {
   await close();
   await ev(()=>{let s=DS.G.save;for(let i=21;i<=32;i++)s.cleared[i]=1;DS.storybook();});
   await tap('[data-act="2"]'); await tap('[data-endstory]'); await see('ending');
-  A(await ev(()=>document.querySelector('.story .line').textContent.includes('먼동')), '본편을 끝내면 엔딩을 다시 읽는다');
+  A(await ev(()=>document.querySelector('.story .line').textContent===DS.storyResolve(DS.LORE.ending)[0].t), '본편을 끝내면 엔딩을 다시 읽는다');
   await tap('.story .skip'); await close();
   await ev(()=>{let g=DS.G;g.gain={exp:1200,gold:23,loot:[]};g.lost=[];g.stats={kills:{}};
     delete g.save.cleared[32];window.routeOut={gold:1200,items:{},joins:[],drops:[],race:{time:593,prev:652}};

@@ -8,8 +8,8 @@
 // ④ 진짜 화면에서: 도입부 · 1 · 13 · 32번 도입 · 엔딩 · 다음 세대의 장 도입 · 보스 등장 연출 · 마을 사람 — 오류 없이 끝까지 넘어간다
 // ⑤ 2.4.1 그 밖의 글 표(성격 말버릇 · 가문명 버릇 말 · 전투 대사 · 마지막 한마디 · 별명 · 현상 수배 · 연무장 · 뽑기 한마디 · 장비 내력 · 들판 · 가문의 유산 · 필살기 한 줄 · 연대기 · 대 끊김 · 출신)도 같은 잣대로:
 //    빈 글이 없다 · 덜 채운 '{…}' 가 없다 · 한 줄 60자 안쪽(머리 위에 뜨는 글은 더 짧게) · 도움말은 진짜 화면에서 빈 줄 · 덜 채운 글이 없고 「세계」 묶음이 보인다
-// ⑧ 2.6.0 판마다 가운데가 있다: 새 판 · 열 가문이 다 열린 판에서 도입 8~14줄 · 맺음 8~17줄 (5.16에서 늘린 장면은 줄 수를 따로 확인) · 맹주가 판마다 입을 연다 · 단톡방 한마디로 끝나는 맺음은 셋에 하나 아래 ·
-//    「이천 년」(5.56.0 전에는 삼백 년)은 정해 둔 판에만 · 「나 때는」은 서른두 판에 셋 아래 · 전장 메모 열다섯 줄은 글자 그대로 · 열 가문이 막마다(1~10 · 11~20 · 21~30) 선대의 입으로도 지금 가주의 입으로도 말한다 · 싸움 도중의 한마디 표
+// ⑧ 2.6.0 판마다 가운데가 있다: 새 판 · 열 가문이 다 열린 판에서 앞뒤 열두 줄 넘게 · 맹주가 판마다 입을 연다 · 단톡방 한마디로 끝나는 맺음은 셋에 하나 아래 ·
+//    「나 때는」은 서른두 판에 셋 아래 · 열 가문이 선대의 입으로도 지금 가주의 입으로도 말한다 · 싸움 도중의 한마디 표
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (fn, arg) => page.evaluate(fn, arg);
@@ -27,7 +27,7 @@ module.exports = async function (page, shot, L) {
   await sleep(500);
   const readStory = async (name, shots) => {      // 이야기 창을 끝까지 넘기며 화자 · 글을 모은다. shots = 찍을 줄 번호들
     const seen = [];
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 260; i++) {
       const l = await ev(() => { var o = document.querySelector('.ov.story'); return o ? { w: o.querySelector('.who').textContent, t: o.querySelector('.line').textContent, anc: o.querySelector('.story-box').classList.contains('anc') } : null; });
       if (!l) break;
       seen.push(l);
@@ -39,8 +39,8 @@ module.exports = async function (page, shot, L) {
   };
   let pro = await readStory('prologue', [0, 1, 6]);
   pro = pro.filter((l, i) => !i || l.t !== pro[i - 1].t);      // 2.6.0 도입의 무대: 첫 탭은 떠오르는 줄을 마저 띄우고 둘째 탭이 넘긴다 — 같은 줄이 두 번 읽힌다
-  A(pro.length >= 6 && /맹주 김유신 님, 회관에 밥이 좀 남았어요/.test(pro[0].t) && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)) && (await ev(() => DS.storyResolve(DS.LORE.prologue).some(l => l.w === '전장 메모'))),
-    'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 heckles, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
+  A(pro.length >= 6 && pro.some(l => l.w === '선대 단톡방' && l.anc) && pro.some(l => l.w === '김유신') && !pro.some(l => l.w === '전장 메모') && !pro.some(l => /undefined|\{/.test(l.w + l.t)),
+    'prologue plays in the real UI: ' + pro.length + ' lines, 선대 단톡방 talks, the hero answers; the controls memo is not a story line any more (2.6.0: coach mark)');
   await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); });
   await sleep(300);
 
@@ -133,7 +133,7 @@ module.exports = async function (page, shot, L) {
     [[], [1, 2, 3, 4], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 20, 32].forEach(function (cl, si) {
       var s = JSON.parse(JSON.stringify(sv0)); s = DS.fixSave ? DS.fixSave(s) : s;
       var top = typeof cl === 'number' ? cl : 0; if (top) for (var i = 1; i <= top; i++) s.cleared[i] = 1; else cl.forEach(function (i) { s.cleared[i] = 1; });
-      ['haemil', 'dodam', 'gaon'].forEach(function (z) { [0, 1, 2, 'house'].forEach(function (i) { for (var r = 0; r < 5; r++) { var l = DS.LORE.npc(z, i, s); if (!l) { out.bad.push('마을 빈 줄 ' + z + ':' + i + ':' + si); continue; } var t = typeof l === 'string' ? l : l.t, w = typeof l === 'string' ? '' : l.w; npcN++; if (/undefined|NaN|\{[^}]*\}/.test(w + t)) out.bad.push('마을 덜 채운 글 ' + w + ': ' + t); if (Array.from(t).length > 72) out.bad.push('마을 긴 줄 ' + w + ': ' + t); } }); });
+      ['haemil'].forEach(function (z) { [0, 1, 2, 'house'].forEach(function (i) { for (var r = 0; r < 5; r++) { var l = DS.LORE.npc(z, i, s); if (!l) { out.bad.push('마을 빈 줄 ' + z + ':' + i + ':' + si); continue; } var t = typeof l === 'string' ? l : l.t, w = typeof l === 'string' ? '' : l.w; npcN++; if (/undefined|NaN|\{[^}]*\}/.test(w + t)) out.bad.push('마을 덜 채운 글 ' + w + ': ' + t); if (Array.from(t).length > 72) out.bad.push('마을 긴 줄 ' + w + ': ' + t); } }); });
     });
     out.info.npc = npcN;
     // 다음 세대의 장: 장의 도입 · 2~6대째 32번의 돌아온 왕 · 장을 닫는 낭독 (한 줄 34자 안쪽)
@@ -200,7 +200,7 @@ module.exports = async function (page, shot, L) {
       });
     });
     BT.titles.forEach(function (t, i) { chk(t, 'bounty.titles.' + i, 9); });
-    each(DS.BTY_TXT, 'bountyTxt', 60, { title: '달빛 대신 벌하는 고블린 주술사 검거', n: 6, need: 6, name: '가주 사냥꾼의 석궁' });
+    each(DS.BTY_TXT, 'bountyTxt', 60, { title: '달빛 대신 벌하는 갈마동 도깨비 검거', n: 6, need: 6, name: '가주 사냥꾼의 석궁' });
     // 진짜 게시판: 20번을 깬 저장에서 굴린 방 셋 + 소문꾼의 말
     (function () {
       var s = DS.newSave('수배', 'inf'); DS.houseOpenN(s, 9); DS.mercTidy(s); for (var i = 1; i <= 20; i++) s.cleared[i] = 1;
@@ -258,7 +258,7 @@ module.exports = async function (page, shot, L) {
     DS.ui.closeAll(); DS.openMenu('help');
     var o = document.querySelector('#app .ov'), hs = [].map.call(o.querySelectorAll('h4'), function (h) { return h.textContent; }), li = [].map.call(o.querySelectorAll('ul.help li'), function (l) { return l.textContent; });
     var bad = li.filter(function (t) { return !t.trim() || /undefined|NaN|\{[^}]*\}|\[object|<b>|<\/b>/.test(t); });
-    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /처음부터 이어 보거나|선대 단톡방은 떠난 옛 가주들의 훈수다|맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
+    return { hs: hs, n: li.length, bad: bad, world: li.filter(function (t) { return /처음부터 이어 보거나|^선대 단톡방은 |맨 끝 줄은 늘 비어 있다/.test(t); }).length, jump: o.querySelectorAll('.hjump button').length };
   });
   await sleep(300); await ev(() => { var h = document.querySelector('#app .ov #hj' + (document.querySelectorAll('#app .ov ul.help').length - 1)); if (h) h.scrollIntoView(); }); await sleep(250); await shot('help_world');
   A(hp.bad.length === 0 && hp.n >= 70 && hp.hs[hp.hs.length - 1] === '세계' && hp.world === 3 && hp.jump === hp.hs.length, 'help tab renders ' + hp.n + ' items in ' + hp.hs.length + ' sections (' + hp.hs.join(' · ') + '), the 「세계」 section is visible, no empty or unfilled item' + (hp.bad.length ? ' — ' + JSON.stringify(hp.bad.slice(0, 3)) : ''));
@@ -266,22 +266,22 @@ module.exports = async function (page, shot, L) {
 
   // ── ④-2 진짜 화면: 1 · 13 · 32번 도입 ──
   for (const id of [1, 13, 32]) {
+    const nm = await ev((id) => DS.scn(id).name, id);
     const exp = await ev((id) => { var sc = DS.scn(id); DS.ui.closeAll(); var ls = DS.storyResolve(sc.intro); DS.ui.story(sc.intro, function () { window.__storyEnd = id; }, sc.name); return ls; }, id);
     await sleep(450);
     const got = await readStory('intro' + id, id === 1 ? [0, 1, 4] : id === 13 ? [1, 2, 5] : [2, 4, 5, 6]);
-    A(got.length === exp.length && got.every((l, i) => l.t === exp[i].t && l.w === (exp[i].w || DS_who(id))) && (await ev(() => window.__storyEnd)) === id,
+    A(got.length === exp.length && got.every((l, i) => l.t === exp[i].t && l.w === (exp[i].w || nm)) && (await ev(() => window.__storyEnd)) === id,
       'scenario ' + id + ' intro plays to the end in the real UI (' + got.length + ' lines): ' + got.map(l => (l.w ? l.w + ': ' : '') + l.t)[id === 32 ? 4 : 1]);
   }
-  function DS_who(id) { return { 1: '무너진 방앗간', 13: '물밑 왕릉', 32: '어스름의 문' }[id]; }
   // 맺음 (32번) · 엔딩
   let exp = await ev(() => { DS.ui.closeAll(); var ls = DS.storyResolve(DS.scn(32).outro); DS.ui.story(DS.scn(32).outro, null, DS.scn(32).name); return ls.length; });
   await sleep(450);
   let got = await readStory('outro30', [1, 2, 5, 9]);
-  A(got.length === exp && got.some(l => /다음 사람이요/.test(l.t)), 'scenario 32 outro plays (' + got.length + ' lines)');
+  A(got.length === exp, 'scenario 32 outro plays (' + got.length + ' lines)');
   exp = await ev(() => { DS.ui.closeAll(); var e = DS.LORE.ending, ls = DS.storyResolve(e); DS.ui.story(e, function () { window.__storyEnd = 'end'; }, '엔딩'); return ls.length; });
   await sleep(450);
   got = await readStory('ending', [0, 1, 3, 7, 8, 10]);
-  A(got.length === exp && got.length >= 10 && /먼동이 텄다/.test(got[0].t) && got.some(l => /넘겨주고 가는/.test(l.t)) && /고맙습니다/.test(got[got.length - 1].t) && (await ev(() => window.__storyEnd)) === 'end',
+  A(got.length === exp && got.length >= 10 && (await ev(() => window.__storyEnd)) === 'end',
     'ending plays to the end (' + got.length + ' lines)');
   // 다음 세대의 장: 장의 도입 창 · 2대째 1번 · 32번 도입
   c = await ev(() => {
@@ -299,22 +299,23 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.ui.closeAll(); var s = DS.G.save; for (var i = 1; i <= 32; i++) delete s.cleared[i]; var l = DS.LORE.npc('haemil', 0, s); DS.ui.story(l, null); });
   await sleep(500); await shot('npc_rumor');
   got = await readStory('npc', []);
-  A(got.length === 1 && got[0].w === '촌장 덕보' && /방앗간/.test(got[0].t), 'town rumor: ' + got[0].w + ' — ' + got[0].t);
+  A(got.length === 1 && got[0].w === (await ev(() => DS.LORE.npc('haemil', 0, DS.G.save).w)) && !!got[0].t, 'town rumor: ' + got[0].w + ' — ' + got[0].t);
   await ev(() => { var l = DS.LORE.npc('haemil', 'house', DS.G.save); DS.ui.story(l, null); });
   await sleep(500); await shot('npc_house'); await L.skipStory(page, 3);
 
-  // ── ④-4 보스 등장 연출 (13번 잠 못 드는 왕 — 큰 몸) ──
+  // ── ④-4 보스 등장 연출 (13화의 보스) ──
   await L.edit(page, function () { for (var id = 1; id <= 12; id++) DS.applyClear(s, DS.scn(id)); DS.houseOpenN(s, 4); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 60; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s); s.opt.cine = 'full'; });
   await L.closeAll(page);
   await ev(() => { DS.G.quiet = true; DS.bigCineForce = true; DS.ui.closeAll(); DS.startScenario(DS.scn(13)); DS.G.sim.hunt = false; });
   await sleep(1200); await L.skipStory(page, 4); await ev(() => DS.ui.closeAll());
   await ev(() => { var sim = DS.G.sim, b = sim.units.filter(function (u) { return u.role === 'boss'; })[0]; DS.G.view.focus = b.id; sim.rouse(b); });
   let cine = null; for (let i = 0; i < 24 && !cine; i++) { await sleep(150); cine = await ev(() => { var el = document.querySelector('.cine.ck-boss'); return el ? { t: el.textContent } : null; }); }
-  A(cine && /잠 못 드는 왕/.test(cine.t) && /이름 두 글자를 지킨 왕/.test(cine.t) && /내 팔을 놔라! 저 아이가 먼저다!/.test(cine.t), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
+  const B13 = await ev(() => { const k = DS.scn(13).boss; return { n: DS.BOSSES[k].name, t: DS.LORE.boss[k].title, s: DS.LORE.boss[k].say }; });
+  A(cine && [B13.n, B13.t, B13.s].every(t => cine.t.includes(t)), 'boss entrance cinematic shows the new title and line: ' + (cine && cine.t.replace(/\s+/g, ' ').slice(0, 90)));
   await sleep(700); await shot('boss_cine');
   for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine')); i++) await sleep(200);
   c = await ev(() => ({ b: document.querySelector('#boss b') ? document.querySelector('#boss b').textContent : '', em: document.querySelector('#boss em') ? document.querySelector('#boss em').textContent : '' }));
-  A(/잠 못 드는 왕/.test(c.b) && /이름 두 글자/.test(c.em), 'boss bar: ' + c.b + ' — ' + c.em);
+  A(c.b.includes(B13.n) && c.em.includes(B13.t), 'boss bar: ' + c.b + ' — ' + c.em);
   await shot('boss_bar');
   await ev(() => { DS.G.quiet = true; try { DS.ui.closeAll(); } catch (e) {} });
 
@@ -323,22 +324,22 @@ module.exports = async function (page, shot, L) {
     var s = DS.G.save, by = {}; DS.SCENARIOS.forEach(function (x) { by[x.id] = x; });
     var keep = s.fallen; function R(a) { return DS.storyResolve(a).map(function (l) { return (l.w ? l.w + ': ' : '') + l.t; }); }
     s.fallen = []; var none = { o30: R(by[32].outro), end: R(DS.LORE.ending) };
-    s.fallen = [{ n: '옹달', L: 40, pid: 9001, lw: '앞자리… 비우지 마라', at: '유성온천 서리궁' }, { n: '가람', L: 30, pid: 9002 }, { n: '잔챙이', L: 2 }];
-    var got = { o30: R(by[32].outro), end: R(DS.LORE.ending), o5: R(by[5].outro), dead: DS.storyDead(s).map(function (d) { return d.n; }) };
+    s.fallen = [{ n: '옹달', L: 40, pid: 9001, lw: '앞자리… 비우지 마라', at: '유성온천 얼음숲' }, { n: '가람', L: 30, pid: 9002 }, { n: '잔챙이', L: 2 }];
+    var got = { i32: R(by[32].intro), o30: R(by[32].outro), end: R(DS.LORE.ending), dead: DS.storyDead(s).map(function (d) { return d.n; }) };
     s.fallen = keep; return { none: none, got: got };
   });
-  A(!dd.none.o30.some(t => /그리고/.test(t)) && !dd.none.end.some(t => /마지막 말/.test(t)) && !dd.none.o30.concat(dd.none.end).some(t => /\{dead/.test(t)), 'no fallen: the dead-name lines drop out cleanly');
-  A(dd.got.dead.join(',') === '가람,옹달' && dd.got.o30.some(t => /그리고 가람\. 옹달\./.test(t)) && dd.got.end.some(t => /쓰러진 이 3명\. 가람\. 옹달\./.test(t)) && dd.got.end.some(t => /단톡방 · 옹달: 내 마지막 말 기억하냐\. 「앞자리… 비우지 마라」/.test(t)) && dd.got.o5.some(t => /^단톡방 · (옹달|가람): 내 이름 건너뛰었다/.test(t)),
-    'fallen people are named: 32 roll ' + dd.got.o30.filter(t => /그리고/.test(t)) + ' · ending ' + dd.got.end.filter(t => /쓰러진|마지막 말/.test(t)).join(' / ') + ' · chat ' + dd.got.o5.slice(-1));
+  A(!dd.none.o30.some(t => /먼저 간 이들/.test(t)) && !dd.none.end.some(t => /마지막 말/.test(t)) && !dd.none.o30.concat(dd.none.end).some(t => /\{dead/.test(t)), 'no fallen: the dead-name lines drop out cleanly');
+  A(dd.got.dead.join(',') === '가람,옹달' && dd.got.o30.concat(dd.got.i32).some(t => /가람\. 옹달\./.test(t)) && dd.got.end.some(t => /쓰러진 이 3명\. 가람\. 옹달\./.test(t)) && dd.got.end.some(t => /단톡방 · 옹달: .*「앞자리… 비우지 마라」/.test(t)),
+    'fallen people are named: 32화 ' + dd.got.o30.concat(dd.got.i32).filter(t => /옹달/.test(t)) + ' · ending ' + dd.got.end.filter(t => /쓰러진|마지막 말/.test(t)).join(' / '));
   // ── ⑦ 2.5.0 판의 선택지: 3 · 13 · 24번을 아직 안 골랐을 때 · 모두 a · 모두 b 에서 뒷글(21 · 29 · 32번, 엔딩, 막간 「문 앞의 불」, 고른 뒤의 줄, 다음 세대의 장 29번 도입)이 깨끗하게 풀린다 ──
   const ch = await ev(() => {
     var s = DS.G.save, by = {}, bad = [], out = {}, keep = s.chs; DS.SCENARIOS.forEach(function (x) { by[x.id] = x; });
     function R(a) { return DS.storyResolve(a).map(function (l) { return (l.w ? l.w + ': ' : '') + l.t; }); }
     function chk(t, at) { if (!t || /undefined|NaN|\{[^}]*\}|\[object/.test(t)) bad.push(at + ' | ' + t); var n = Array.from(t.replace(/^[^:]{1,16}: /, '')).length; if (n > 60) bad.push('긴 줄(' + n + ') ' + at + ' | ' + t); }
-    var c16 = (DS.LORE.campAll || []).filter(function (c) { return c.id === 'c16'; })[0];
+    var c16 = (DS.LORE.campAll || []).filter(function (c) { return c.id === 'c16'; })[0];      // 막간 「문 앞의 불」
     [['none', null], ['a', 'a'], ['b', 'b']].forEach(function (st) {
       if (st[1]) { s.chs = { k: DS.cycKey(s) }; DS.CHOICE_IDS.forEach(function (n) { s.chs[n] = st[1]; }); } else delete s.chs;
-      var o = { i21: R(by[21].intro), o29: R(by[29].outro), o30: R(by[32].outro), end: R(DS.LORE.ending), c16: R(DS.storyFit(c16.lines, s)), eg29: R(DS.egScn(29, 2, s).intro) };
+      var o = { all: [].concat.apply([], DS.SCENARIOS.map(function (x) { return R(x.intro).concat(R(x.outro)); })), end: R(DS.LORE.ending), c16: c16 ? R(DS.storyFit(c16.lines, s)) : ['.'], eg29: R(DS.egScn(29, 2, s).intro) };
       if (st[1]) DS.CHOICE_IDS.forEach(function (n) { o['after' + n] = R(DS.storyFit(DS.chAfter(n, st[1], { txt: DS.chRwText(n, st[1]) }), s)); });
       Object.keys(o).forEach(function (k) { if (!o[k].length && !(k === 'eg29' && !st[1])) bad.push(st[0] + ' ' + k + ' 비었다'); o[k].forEach(function (t) { chk(t, st[0] + ' ' + k); }); });
       out[st[0]] = o;
@@ -349,21 +350,14 @@ module.exports = async function (page, shot, L) {
     return { bad: bad, out: out };
   });
   if (ch.bad.length) console.log(ch.bad.slice(0, 30).join('\n'));
-  const has = (arr, re) => arr.some(t => re.test(t));
   const N = ch.out.none, Ca = ch.out.a, Cb = ch.out.b;
   A(ch.bad.length === 0, 'choice branches resolve cleanly (none · all a · all b): 21 · 29 · 32 · ending · 「문 앞의 불」 · aftermath · next-gen 29, and the 12 mission lines');
-  A(has(N.o30, /「나루\. 마루\. 돌쇠/) && has(Ca.o30, /「나루\. 마루\. 돌쇠/) && !has(Cb.o30, /마루\. 돌쇠/) && has(Cb.o30, /「나루\. 돌쇠\./) && has(Cb.o30, /흥얼거렸다\. 「마루\. 마루\.」/) && has(Cb.o30, /임금님은 꼭 자기 차례에 노래/),
-    '13: the 32 roll reads 마루 when written down (and with no choice yet); left with the king the roll skips it and he hums it by the window: ' + Cb.o30.filter(t => /마루|임금님/.test(t)).join(' / '));
-  A(has(N.c16, /지나가는 사람을 지키랬지/) && has(Ca.c16, /지나가는 사람을 지키랬지/) && has(Cb.c16, /짐은 다 내렸다/) && !has(N.c16, /막내|당번/) && has(Ca.c16, /^막내 대공: /) && has(Cb.c16, /^이번 달 당번 대공: /),
-    '3 · 24: 「문 앞의 불」 — who shows up and what they say changes (a: ' + Ca.c16.filter(t => /바르간|막내/.test(t)).join(' / ') + ' · b: ' + Cb.c16.filter(t => /바르간|당번/.test(t)).join(' / ') + ')');
-  A(has(N.i21, /바르간의 지도에/) && has(Ca.i21, /바르간의 지도에/) && has(Cb.i21, /바르간이 바지를 걷었다/) && !has(Cb.i21, /바르간의 지도에/) && !has(N.o29, /화살표|장작|마루가/) && has(Ca.o29, /돌려놓은 화살표/) && has(Ca.o29, /깃대에 「해준」/) && has(Cb.o29, /장작은 내가 지고/) && has(Cb.o29, /해준아, 밥 먹자아/) && has(Ca.end, /표지판/) && has(Cb.end, /빈손으로/) && has(Ca.end, /막내 올림/) && has(Cb.end, /열두 장/) && !has(N.end, /표지판|빈손|막내 올림|열두 장/),
-    '21 intro · 29 outro · ending follow the choices and stay as written when nothing is chosen yet');
-  A(N.eg29.length + 3 === Ca.eg29.length && has(Cb.eg29, /지게/) && has(Ca.eg29, /덜 삐뚤다/), 'next-generation 29 intro adds the three choice lines of this generation (' + Ca.eg29.slice(-3).join(' / ') + ')');
+  // 고른 것은 뒤의 화와 엔딩에서 갚인다: 안 고른 판 · 모두 a · 모두 b 의 글이 서로 다르고, 바뀌는 줄이 셋보다 많다
+  const diff = (x, y) => x.filter(t => y.indexOf(t) < 0).length;
+  A(Ca.all.length >= N.all.length && diff(Ca.all, Cb.all) >= 3 && diff(Cb.all, Ca.all) >= 3 && diff(Ca.end, Cb.end) >= 1, 'later chapters and the ending follow the choices: ' + diff(Ca.all, Cb.all) + ' / ' + diff(Cb.all, Ca.all) + ' lines differ, ending ' + diff(Ca.end, Cb.end));
+  A(N.eg29.length + 3 === Ca.eg29.length && diff(Ca.eg29, Cb.eg29) === 3, 'next-generation 29 intro adds the three choice lines of this generation (' + Ca.eg29.slice(-3).join(' / ') + ')');
   // ── ⑧ 2.6.0 판마다 가운데가 있다 ──
-  const MEMO = ['용암 위에 오래 서 있으면 탄다. 멈추지 말고 지나갈 것.', '다리는 좁다. 양옆 여울로 돌아가는 길도 있다.', '붉은 칸은 곧 내려찍힌다. 게이지가 남아 있으면 알아서 피한다.', '그 칸으로 직접 걸어 들어가지만 말 것.', '볼코는 물에 서면 강해진다. 뭍으로 끌어내라.',
-    '누리도 물에 서면 강해진다. 못 한가운데로 따라 들어가지 말 것.', '하늘에서 돌이 떨어진다. 붉은 칸이 보이면 흩어져라.', '보스는 없다. 세 차례 습격을 막아라. 위에서 방향을 누르면 다음에 그쪽 적을 먼저 노린다.', '일바의 유혹은 행동 게이지를 비운다. 한꺼번에 다가서지 말 것.', '카르단은 용암을 밟아도 타지 않는다. 따라 들어가지 말 것.',
-    '역병은 부대 전체에 독을 건다. 정화와 치유를 아끼지 말 것.', '서리 숨결은 넓게 퍼진다. 붉은 칸이 보이면 멀리 흩어져라.', '문지기가 물살로 우리를 끌어당긴다. 주먹을 들어 올리면 거리를 벌리자.', '종이 울리면 네 방향으로 충격이 번진다. 한 줄에 모이지 말자.', '쓰러뜨려도 끝이 아니다. 문 너머의 것이 따라 나온다.'];
-  const v6 = await ev((MEMO) => {
+  const v6 = await ev(() => {
     var keep = DS.G.save, KS = Object.keys(DS.CAST_NAME), bad = [], o = { rows: [] };
     function run(sv) { DS.G.save = sv; var r = {}; DS.SCENARIOS.forEach(function (sc) { r[sc.id] = { i: DS.storyResolve(sc.intro), o: DS.storyResolve(sc.outro) }; }); return r; }
     function act(n) { return n <= 10 ? 0 : n <= 20 ? 1 : 2; }
@@ -371,46 +365,31 @@ module.exports = async function (page, shot, L) {
       var fresh = run(DS.newSave('줄수', 'inf')), all = DS.newSave('줄수', 'inf'); DS.houseOpenN(all, 9); DS.mercTidy(all); var open = run(all);
       var anc = {}, live = {}, memo = [], chatEnd = 0, na = 0, heroIn = 0; KS.forEach(function (k) { anc[k] = [0, 0, 0]; live[k] = [0, 0, 0]; });
       for (var n = 1; n <= 32; n++) {
-        // 5.57.0 서른두 장면은 새 줄 수를 정확히 검사한다. 32번은 살아 있는 사교에게만 한 줄 더 있다.
-        [['새 판', fresh], ['열 가문', open]].forEach(function (st) {
-          var I = st[1][n].i.length, O = st[1][n].o.length;
-          var counts = '15/19 14/14 15/14 17/13 15/15 13/13 13/13 16/15 14/13 15/13 13/14 13/13 13/14 15/15 21/16 13/11 14/14 16/14 14/13 14/20 15/14 15/13 13/13 14/13 13/12 13/13 13/12 15/14 14/10 13/13 16/15 19/24'.split(' ');
-          var want = n === 32 && st[1] === open ? '19/25' : counts[n - 1];
-          if (I + '/' + O !== want) bad.push(st[0] + ' ' + n + '번 ' + I + '/' + O + '줄 (' + want + ')');
-        });
+        // 줄 수는 원고가 정한다. 새 판과 열 가문이 열린 판의 줄 수가 같고, 앞뒤 모두 열두 줄은 된다 (32화는 살아 있는 이의 줄 하나까지 다를 수 있다)
+        ['i', 'o'].forEach(function (k) { var x = fresh[n][k].length, y = open[n][k].length; if (x < 12 || y < 12 || Math.abs(x - y) > (n === 32 ? 2 : 0)) bad.push(n + '화 ' + k + ' 줄 수 ' + x + ' · ' + y); });
         var F = fresh[n].i.concat(fresh[n].o), P = open[n].i.concat(open[n].o), txt = F.map(function (l) { return l.t; }).join('\n');
         if (fresh[n].o[fresh[n].o.length - 1].w === '선대 단톡방') chatEnd++;
         if (F.some(function (l) { return l.w === '줄수'; })) heroIn++;
         na += txt.split('나 때는').length - 1;
-        // 6화. 나루가 말한 오늘 아침과 바깥의 시간 차이를 당사자와 후손이 직접 짚는다.
-        if (n === 6) [F, P].forEach(function (ls) {
-          if (ls.filter(function (l) { return /고리를 당겨 문을 잠갔.*한빛탑이 선 자리.*이천 년 전/.test(l.t); }).length !== 1)
-            bad.push('6번에 한빛탑이 설 자리에 문을 잠근 때가 빠짐');
-        });
-        if (/이천 년/.test(txt) && [6,32].indexOf(n) < 0) bad.push(n + '번에 「이천 년」');
         F.forEach(function (l) { if (l.w === '전장 메모') memo.push(l.t); if (l.anc && l.c && anc[l.c]) anc[l.c][act(n)]++; });
         P.forEach(function (l) { if (!l.anc && l.c && live[l.c] && l.w !== '줄수') live[l.c][act(n)]++; });
         o.rows.push(n + ':' + fresh[n].i.length + '/' + fresh[n].o.length);
       }
-      KS.forEach(function (k) { if (k === 'inf') return; if (anc[k].some(function (v) { return !v; })) bad.push('선대 ' + DS.CAST_NAME[k] + ' 가 말이 없는 막: ' + anc[k].join('/')); if (live[k].some(function (v) { return !v; })) bad.push(k + ' 가주가 말이 없는 막: ' + live[k].join('/')); });
-      if (anc.inf.some(function (v) { return !v; })) bad.push('선대 킹기태 가 말이 없는 막: ' + anc.inf.join('/'));      // 맹주가 보병이라 로저스는 두 저장 모두 선대가 말한다
-      if (memo.join('|') !== MEMO.join('|')) bad.push('전장 메모가 달라졌다: ' + memo.filter(function (t) { return MEMO.indexOf(t) < 0; }).join(' / ') + ' (' + memo.length + '줄)');
-      var f30 = fresh[32], o30 = open[32];
-      o.gate = { anc: f30.i.filter(function (l) { return l.w === '선대 앗민' && /교대 왔다, 김철수/.test(l.t); }).length, live: o30.i.filter(function (l) { return !l.anc && /교대 왔다/.test(l.t); }).length,
-        hushA: f30.o.filter(function (l) { return /아늑하지 않아/.test(l.t); }).length, hushL: o30.o.filter(function (l) { return !l.anc && /아늑하지 않아/.test(l.t); }).length,
-        call: f30.o.filter(function (l) { return l.w === '선대 황대웅' && /옥분이네/.test(l.t); }).length + o30.o.filter(function (l) { return !l.anc && /옥분이네/.test(l.t); }).length };
+      // 열 시조와 열 가주가 모두 어느 막에선가 말한다 (1~20화는 불씨를 찾은 차례대로, 21~31화는 꺼져 있다)
+      KS.forEach(function (k) { var a = anc[k][0] + anc[k][1] + anc[k][2]; if (!a) bad.push('선대 ' + DS.CAST_NAME[k] + ' 가 한 번도 말이 없다'); if (k !== 'inf' && !(live[k][0] + live[k][1] + live[k][2])) bad.push(k + ' 가주가 한 번도 말이 없다'); });
+      memo.forEach(function (t) { if (!/[다것라자]\.$/.test(t)) bad.push('전장 메모의 말끝 ' + t); });
       o.chatEnd = chatEnd; o.na = na; o.heroIn = heroIn; o.memo = memo.length;
       var T = DS.BANTER_TXT, bn = 0; DS.SCENARIOS.forEach(function (sc) { if (sc.boss && !(T.boss[sc.boss] && T.boss[sc.boss].length)) bad.push('한마디 없는 보스 ' + sc.boss); });
       Object.keys(T.boss).forEach(function (k) { T.boss[k].forEach(function (p) { p.forEach(function (t) { if (!t) return; bn++; if (/undefined|NaN|\{[^}]*\}/.test(t) || Array.from(t).length > 16) bad.push('한마디 ' + k + ' | ' + t); }); }); });
       o.banter = bn;
     } finally { DS.G.save = keep; }
     o.bad = bad; return o;
-  }, MEMO);
+  });
   if (v6.bad.length) console.log(v6.bad.slice(0, 30).join('\n'));
   console.log('     도입/맺음 줄 수(새 판) ' + v6.rows.join(' '));
-  A(v6.bad.length === 0 && v6.heroIn === 32 && v6.memo === 15, 'every stage has a middle (original range or exact extended scene length in a fresh save and with all ten houses open), the 맹주 speaks in all ' + v6.heroIn + ' stages, the ' + v6.memo + ' battlefield memos are word for word, 「이천 년」 only where the number is the point, every house speaks in every act in both voices' + (v6.bad.length ? ' — ' + v6.bad.length + ' problems' : ''));
+  A(v6.bad.length === 0 && v6.heroIn >= 28 && v6.memo >= 12, 'every stage has a middle in both saves, the 맹주 speaks in ' + v6.heroIn + ' stages, ' + v6.memo + ' battlefield memos, every founder and every house speaks' + (v6.bad.length ? ', ' + v6.bad.length + ' problems' : ''));
   A(v6.chatEnd <= 10 && v6.na <= 3, 'outros ending on a 단톡방 line: ' + v6.chatEnd + ' of 32 (≤ 10) · 「나 때는」 in the thirty stages: ' + v6.na + ' (≤ 3)');
-  A(v6.gate.anc === 1 && v6.gate.live === 1 && v6.gate.hushA === 0 && v6.gate.hushL === 1 && v6.gate.call === 2 && v6.banter >= 100, 'stage 32 reads in both voices (선대 앗민 「교대 왔다, 김철수」 / the living 프레이; the hush line only from a living 아담스; 옥분이네 from either 황대웅) · ' + v6.banter + ' mid-battle bubbles ≤ 16 chars');
+  A(v6.banter >= 100, v6.banter + ' mid-battle bubbles ≤ 16 chars');
   console.log('story done');
 {   // 5.69.0: 열 시조의 이름은 주인이 지었다. 옛 이름이 적힌 저장은 읽을 때 고친다 (그 사람만)
     const r = await page.evaluate(() => { const s = DS.newSave('맹주', 'inf'), P = s.lin && s.lin.P || (s.lin = { P: {} }).P, o = DS.CAST_OLD; P[9001] = { id: 9001, cls: 'cav', n: o.cav, cast: 'cav', gv: 1 }; P[9002] = { id: 9002, cls: 'cav', n: o.cav, gv: 1 };

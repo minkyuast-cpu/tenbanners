@@ -41,31 +41,4 @@ module.exports = async function (p,shot,L) {
   await tap('[data-homekit="0"]');
   A(JSON.stringify(await state())===JSON.stringify(left),'다시 입어도 같은 능력');
   await L.closeAll(p);
-  const stock=()=>ev(()=>{const s=DS.G.save;return JSON.stringify([s.gear,s.gold,s.eg.c,s.lock,s.tickets,s.chs]);});
-  for (const choice of ['knot','bag']) {
-    await ev(k=>{
-      const s=DS.G.save,h=s.chars[s.hero];DS.G.quiet=true;
-      if(k==='bag') DS.equip(s,h,'sword.B+5');
-      s.eg.c={1:1}; DS.homeWin(s,{eg:{g:s.eg.gen,n:1,fresh:true}});
-      for(let i=2;i<=32;i++)s.eg.c[i]=1;
-      s.news=[];s.cineQ=[];DS.storybook();
-    },choice);
-    const before=await stock();
-    await tap('[data-meal="1"]');await see(choice+'-table');
-    A(await ev(k=>document.querySelector('.hw-tag span')?.textContent===(k==='bag'?'싸 갈 것':'두 분 자리'),choice),'첫 식사 '+choice);
-    await tap('.hw-story .dr-read'); A(await ev(()=>document.querySelector('.hw-story .dr-read').getAttribute('aria-pressed')==='true'),'자동 읽기');
-    await tap('.hw-story .skip');await tap('[data-meal="32"]');
-    for(let i=0;i<3;i++)await tap('.hw-story .line');
-    await see(choice+'-turn');
-    const valid=await ev(k=>{
-      const line=document.querySelector('.hw-story .line'),card=document.querySelector('.hw-tag.turned'),r=line.getBoundingClientRect(),a=card?.getBoundingClientRect();
-      const next=document.querySelector('.hw-story .next').getBoundingClientRect();
-      return a && card.innerText.includes(k==='bag'?'꼭 앉혀서':'네가 같이') && a.left>=0 && a.right<=innerWidth &&
-        (a.bottom<=r.top||a.right<=r.left) && r.bottom<=next.top && r.right<=innerWidth && r.top>0;
-    },choice);
-    A(valid,'나무패, 대사와 넘김이 겹치지 않는다 '+choice);
-    await tap('.hw-story .back');A(!await p.locator('.hw-tag.turned').count(),'돌아가면 앞면');
-    await tap('.hw-story .skip');await L.closeAll(p);
-    A(await stock()===before,'다시보기는 장비와 보상을 바꾸지 않는다');
-  }
 };

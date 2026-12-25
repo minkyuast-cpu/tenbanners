@@ -58,7 +58,7 @@ module.exports = async function (page,shot,L) {
   await L.sleep(450);
   A(await ev(()=>{
     const t=document.querySelector('#quest.tracking > span');
-    return t && t.innerText.includes('하피') && t.innerText.includes('0/1') &&
+    return t && t.innerText.includes(DS.ENEMIES.harpy.name) && t.innerText.includes('0/1') &&
       t.scrollHeight<=t.clientHeight+1 && t.scrollWidth<=t.clientWidth+1;
   }),'정예 이름과 진행도 표시');
   await shot('harpy');

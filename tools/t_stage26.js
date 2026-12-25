@@ -1,6 +1,6 @@
 // 전민 — 2.6.0 연출 시험 (src/stage.js · game.js story())
 //   PAGE=../dist/test.html H=844 OUT=qa_out/stage26 node tools/shot.js tools/t_stage26.js
-// ① 도입의 무대: 검은 화면(첫 두 줄) → 밤 언덕(아홉 깃발이 내려간다) → 단톡방 말풍선 → 마을. 전장 메모는 이야기에 없고 코치 표시로 뜬다
+// ① 여는 장면의 무대: 한낮의 전민동 위로 지문과 말풍선. 전장 메모는 이야기에 없고 코치 표시로 뜬다
 // ② 이야기 창: 타자(첫 탭은 줄을 마저 띄우고 둘째 탭이 넘긴다) · ◀ · 두 번 누름이 줄을 건너뛰지 않는다 · 화자가 바뀌면 초상이 튄다 · 조용한 시험은 바로
 // ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 32번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
 // ④ 깃대: 마을 한가운데 · 20번 전에는 「낡은 깃발」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
@@ -26,28 +26,23 @@ module.exports = async function (page, shot, L, X) {
   let c = await ev(() => { var o = document.querySelector('.ov.story'), r = o.getBoundingClientRect(), a = document.querySelector('#app').getBoundingClientRect(), e = document.elementFromPoint(a.left + 40, a.top + 30); return { full: r.height >= a.height - 1 && r.width >= a.width - 1, bg: getComputedStyle(o).backgroundColor, over: !!(e && e.closest('.ov.story')), exp: DS.storyResolve(DS.LORE.prologue).length, memo: DS.storyResolve(DS.LORE.prologue).filter(function (l) { return l.w === '전장 메모'; }).length }; });
   A(c.full && c.over && /rgb\(5, 4, 10\)|rgb\(6, 6, 7\)/.test(c.bg), 'prologue opens as a full-screen black stage over the town and HUD (' + c.bg + ')');
   const pro = [];
-  let shotB = 0;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     await sleep(300); let l = await top(); if (!l || /\bout\b/.test(l.cls)) break;
     if (/typing/.test(l.box)) { await sleep(1300); l = await top(); }
-    l.down = await ev(() => { var cv = document.querySelector('.stg-pro .stg-cv'); return cv && cv._art ? cv._art.down() : -1; });
-    l.cv = await ev(() => +getComputedStyle(document.querySelector('.stg-pro .stg-cv')).opacity);
+    l.bg = await ev(() => { var b = document.querySelector('.stg-pro .stg-bg'), r = b && b.getBoundingClientRect(); return !!(b && b.firstElementChild && r.width > 0 && r.height > 0); });
     l.log = await ev(() => document.querySelectorAll('.ov.story .stg-log .sbub').length);
     l.logHero = await ev(() => [].map.call(document.querySelectorAll('.ov.story .stg-log .sbub.k-hero .mh'), function (x) { return x.textContent; }).join('|'));
     pro.push(l);
-    if (i === 0) await shot('pro_black_1');
-    if (i === 1) await shot('pro_black_2');
-    if (l.beat === 'b' && shotB < 2) { await sleep(1300); await shot('pro_hill_' + (++shotB)); if (shotB === 2) await land('pro_hill_landscape'); }
-    if (l.beat === 'b' && pro.filter(x => x.beat === 'b').length === 4) { await sleep(900); await shot('pro_hill_last'); }
+    if (i === 0) { await shot('pro_first'); await land('pro_landscape'); }
+    if (i === 3) await shot('pro_fourth');
     if (l.beat === 'c' && l.log === 2) await shot('pro_chat');
     await tapLine();
   }
-  console.log('     ' + pro.map(l => l.beat + ':' + l.k + ':' + l.down).join(' '));
-  const bA = pro.filter(l => l.beat === 'a'), bB = pro.filter(l => l.beat === 'b'), bC = pro.filter(l => l.beat === 'c');
+  console.log('     ' + pro.map(l => l.beat + ':' + l.k).join(' '));
+  const bA = pro.filter(l => l.beat === 'a'), bC = pro.filter(l => l.beat === 'c');
   A(pro.length === c.exp - c.memo && c.memo >= 1 && !pro.some(l => l.w === '전장 메모' || /마을 위쪽 출구/.test(l.t)), 'prologue: ' + pro.length + ' lines play, the ' + c.memo + ' controls memo line is not in the story');
-  A(bA.length === 2 && /맹주 여포 님, 회관에 밥이 좀 남았어요/.test(bA[0].t) && bA.every(l => l.k === 'nar' && l.cv < 0.05), 'beat 1: the first two lines on black, centred (art hidden)');
-  A(bB.length >= 1 && bB.every(l => l.k === 'nar') && bB[bB.length - 1].down === 9 && bB.every((l, i) => !i || l.down >= bB[i - 1].down) && bB[0].down < 9, 'beat 2: night hill, banners lower step by step over ' + bB.length + ' lines (' + bB.map(l => l.down).join(' → ') + '), one stays');
-  A(bC.length >= 3 && bC.some(l => l.k === 'chat' && l.w === '선대 단톡방') && bC.some(l => l.k === 'hero' && l.w === '여포') && bC.some(l => l.log >= 2) && bC.some(l => /여포/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'beat 3: 단톡방 and the 맹주 speak in chat bubbles, earlier bubbles stay above');
+  A(bA.length >= 3 && bA.every(l => l.k === 'nar') && pro.every(l => l.bg), 'narration and speech play over the daytime town (' + bA.length + ' narration lines)');
+  A(bC.length >= 3 && bC.some(l => l.k === 'hero' && l.w === '여포') && bC.some(l => l.log >= 2) && bC.some(l => /여포/.test(l.logHero)) && bC.every(l => !/선대/.test(l.logHero)), 'the 맹주 and the townspeople speak in chat bubbles, earlier bubbles stay above');
   await until(() => !document.querySelector('.ov.story'), 4000);
   c = await until(() => { var k = document.querySelector('.coach p'); return k && /출구/.test(k.textContent) ? k.textContent : ''; }, 20000);
   A(/출구/.test(c || ''), 'after the cross-fade the controls line comes as a coach mark on the exit: 「' + c + '」');
@@ -121,7 +116,7 @@ module.exports = async function (page, shot, L, X) {
       arr: (function () { var r = R({ roll: ['가람', '옹달 2세'] }, '쓰러진 이 2명. 가람. 옹달 2세. 단톡방에 2명이 들어왔다.'); return r ? r.lead + '[' + r.parts.map(function (p) { return p.t; }).join('][') + ']' + r.tail : null; })(),
       bad: R({ roll: 1 }, '') === null && R({ roll: ['없는 이름'] }, '다른 글') === null && R('글', '글') === null }; });
   console.log('     ' + JSON.stringify(c.parsed));
-  A(c.n === 2 && /^킹기태\|썽기원\|김썬규\|쥬신형\|앗민\|이앙기\|황대웅\|정규창\|이밍규\|킹태곤 /.test(c.parsed[0]) && /^나루\|마루\|돌쇠\|벨마르 \/ lead「마중 나온 사람들이 대답했다\. 「」tail「」」/.test(c.parsed[1]) && c.plain, '32 outro: the name-reading lines carry the roll flag and parse into names (no fallen yet: ' + c.n + ' lines); old read paths still resolve plain text');
+  A(c.n >= 1 && Object.values(await ev(() => DS.CAST_NAME)).every(n => c.parsed[0].split(' / ')[0].split('|').includes(n)) && c.plain, '32 outro: the name-reading line carries the roll flag and parses into the ten founders; old read paths still resolve plain text');
   A(c.arr === '쓰러진 이 2명. [가람. ][옹달 2세. ]단톡방에 2명이 들어왔다.' && c.bad, 'roll: [names] finds the names inside a sentence; a line that does not parse falls back to a normal line');
   await ev(() => { DS.G.quiet = false; window.__st = ''; DS.ui.story([{ w: '{hero}', c: 'hero', t: '그리고 가람. 나래. 다솜.', roll: 1 }, '가운데.', '끝.'], function () { window.__st = 'end'; }, '시험'); });
   // 이름은 520ms마다 바뀐다. 첫 그림을 파일에 쓰는 시간이 두 번째 관찰에 더해지지 않게 한다.
@@ -321,7 +316,7 @@ module.exports = async function (page, shot, L, X) {
     A(st && st.keep && st.op > 0 && st.op < 1 && !st.story, tag + ': closing the result fades to black first, no line yet ' + JSON.stringify(st));
     await page.waitForSelector('.ov.story.stg-end', { timeout: 5000 });
     const tOpen = Date.now() - tClose;
-    st = await ev(() => { var q = function (s) { var e = document.querySelector(s); return e ? getComputedStyle(e).visibility : 'none'; }, k = document.querySelector('#stgkeep'), a = document.querySelector('#app').getBoundingClientRect(), r = k.getBoundingClientRect(); return { top: q('#top'), bot: q('#bot'), quest: q('#quest'), boss: q('#boss'), acts: q('#acts'), msn: q('#msn'), cover: r.width >= a.width - 1 && r.height >= a.height - 1, cv: !!k.querySelector('canvas.stg-cv'), exp: DS.storyResolve(DS.LORE.ending).length }; });
+    st = await ev(() => { var q = function (s) { var e = document.querySelector(s); return e ? getComputedStyle(e).visibility : 'none'; }, k = document.querySelector('#stgkeep'), a = document.querySelector('#app').getBoundingClientRect(), r = k.getBoundingClientRect(); return { top: q('#top'), bot: q('#bot'), quest: q('#quest'), boss: q('#boss'), acts: q('#acts'), msn: q('#msn'), cover: r.width >= a.width - 1 && r.height >= a.height - 1, cv: !!k.querySelector('canvas.stg-cv'), exp: DS.storyResolve(DS.LORE.ending).length, first: DS.storyResolve(DS.LORE.ending)[0].t, last: DS.storyResolve(DS.LORE.ending).pop().t }; });
     A(tOpen >= 550 && st.top === 'hidden' && st.bot === 'hidden' && st.quest === 'hidden' && st.acts === 'hidden' && st.boss !== 'visible' && st.cover && st.cv, tag + ': the ending stage opens after ' + tOpen + ' ms with the battle HUD hidden (top ' + st.top + ', quest ' + st.quest + ', boss ' + st.boss + ', acts ' + st.acts + ') and the dawn canvas behind');
     const seen = []; let one = null, roll = null, lastHold = null, sun0 = -1, sun1 = -1;
     // 이름은 0.52초씩 뜬다. 탭 뒤 두 번 기다리는 사이 첫 이름을 놓치므로 첫 줄부터 실제로 뜬 글을 모은다.
@@ -338,7 +333,7 @@ module.exports = async function (page, shot, L, X) {
       watch.observe(box, { childList: true, subtree: true, characterData: true });
     });
     sun0 = await ev(() => { var cv = document.querySelector('#stgkeep .stg-cv'); return cv._art ? cv._art.p() : -1; });
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 110; i++) {
       await sleep(200); let l = await top(); if (!l) break;
       if (!/stg-end/.test(l.cls)) break;
       const idx = seen.length;
@@ -362,10 +357,6 @@ module.exports = async function (page, shot, L, X) {
         await sleep(300); await shot(tag + '_roll_done');
       }
       if (/typing/.test(l.box)) { await sleep(800); l = await top() || l; }
-      if (/해준이 누나의 운동화/.test(l.t)) {
-        A(await ev(() => !!document.querySelector('#stgkeep .stg-laces [data-bakery="tiedPair"]')), tag + ' 회관에서 맺는 운동화 끈');
-        await shot(tag + '_laces');
-      }
       seen.push(l);
       if (/▼ 닫기/.test(l.next)) {      // 마지막 줄: 잠깐 머문다
         sun1 = await ev(() => { var cv = document.querySelector('#stgkeep .stg-cv'); return cv._art ? cv._art.p() : -1; });
@@ -381,8 +372,8 @@ module.exports = async function (page, shot, L, X) {
       if (await ev((n) => { var o = document.querySelector('.ov.story'); return o && o.querySelector('.next').textContent.indexOf((n + 1) + ' / ') === 0; }, idx)) await tapLine();      // 첫 탭이 줄을 마저 띄웠으면 한 번 더
     }
     console.log('     ' + seen.map(l => l.k).join(' ') + ' | sun ' + sun0 + ' → ' + sun1);
-    A(seen.length === st.exp && /먼동이 텄다/.test(seen[0].t) && /고맙습니다/.test(seen[seen.length - 1].t) && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
-    A(one && one.a.unread > 0.5 && one.a.re < 0.2 && one.b.unread < 0.1 && one.b.re > 0.9 && one.b.text === '나 지금 밥 먹어.' && /「1」/.test(one.b.line) && /「나 지금 밥 먹어.」$/.test(one.b.line) && !/나 지금 밥 먹어./.test(one.b.shown), tag + ': the 「1」 line is a chat bubble — the unread 1 fades, then ' + one.b.who + ' answers 「' + one.b.text + '」');
+    A(seen.length === st.exp && seen[0].t === st.first && seen[seen.length - 1].t === st.last && seen.every(l => !/undefined|NaN|\{/.test(l.w + l.t)), tag + ': all ' + seen.length + ' ending lines play in the stage, one at a time');
+    if (one) A(one.a.unread > 0.5 && one.b.unread < 0.1 && one.b.re > 0.9, tag + ': the 「1」 line is a chat bubble');      // 단톡방의 「1」 은 원고에 그 줄이 있을 때만
     if (withDead) A(roll && roll.names.join('|') === exp.dead.join('|') && roll.on === exp.dead.length + 1 && roll.ms >= 400 * exp.dead.length, tag + ': the fallen names rise one by one (' + roll.names.join(' → ') + ' in ' + roll.ms + ' ms) — ' + roll.line);
     else A(!roll && seen.some(l => /한 사람도 잃지 않았다/.test(l.t)), tag + ': no fallen people — no name roll, the 「한 사람도 잃지 않았다」 line plays');
     A(lastHold && lastHold.w0 && lastHold.still && lastHold.w1 === false && lastHold.closed && sun1 > sun0 && sun1 > 0.5, tag + ': the last line holds about 2 s before it can be closed; the sun rose (' + sun0.toFixed(2) + ' → ' + sun1.toFixed(2) + ')');

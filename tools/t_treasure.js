@@ -31,7 +31,7 @@ module.exports = async (page, shot) => {
   c = await ev(() => { const sim = DS.G.sim, m = sim.units.find(u => u.treasure), h = sim.units.find(u => u.side === 'ally'); window.__m = m; window.__h = h;
     const r = { name: m.name, gold: m.gold, aggro: !!m.aggro, g0: DS.G.save.gold, q: document.getElementById('quest').innerText.replace(/\s+/g, ' ') };
     sim.unplace && sim.unplace(h); h.x = m.x - 1; h.y = m.y; sim.place && sim.place(h); DS.G.save.opt.hunt = true; sim.hunt = true; return r; });
-  A(c.name === '궤짝 흉내쟁이' && c.gold > 0 && !c.aggro && /목표/.test(c.q) && !/궤짝/.test(c.q), 'in scenario 5 it waits asleep (' + c.name + ', ' + c.gold + ' gold); the goal line still names only the boss: 「' + c.q + '」');
+  A(c.name === await ev(() => DS.ENEMIES.mimic.name) && c.gold > 0 && !c.aggro && /목표/.test(c.q) && c.q.indexOf(c.name) < 0, 'in scenario 5 it waits asleep (' + c.name + ', ' + c.gold + ' gold); the goal line still names only the boss: 「' + c.q + '」');
   await sleep(2600);
   let d = await ev(() => { const m = window.__m, h = window.__h; return { aggro: !!m.aggro, hp: m.hp === m.mhp, dist: Math.abs(h.x - m.x) + Math.abs(h.y - m.y) }; });
   A(!d.aggro && d.hp, 'standing right next to it with auto hunt on does not wake it and nobody attacks it (the lord has walked off, ' + d.dist + ' tiles away)');

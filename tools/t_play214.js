@@ -100,7 +100,7 @@ module.exports = async function (page, shot, L) {
   A(dx.h === '몬스터 도감' && dx.cells >= dx.kinds && dx.on >= 2 && dx.on === dx.met, 'the bestiary lists every field kind read from the data (' + dx.cells + ' cells, ' + dx.on + ' met)');
   await ev(() => { var b = document.querySelector('.ov [data-mdx="goblin"]'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await sleep(300);      // 5.17.0: 새로 적힌 칸은 이미 펼쳐져 있다 (dexslip.js)
   const dw = await ev(() => { var o = document.querySelectorAll('.ov'), sh = o[o.length - 1]; return sh.querySelector('.dexsel').innerText; });
-  A(/고블린/.test(dw) && /약점: /.test(dw) && /3\d마리/.test(dw), 'thirty kills write the weak point (' + dw.replace(/\n/g, ' ') + ')');
+  A(dw.includes(await ev(() => DS.ENEMIES.goblin.name)) && /약점: /.test(dw) && /3\d마리/.test(dw), 'thirty kills write the weak point (' + dw.replace(/\n/g, ' ') + ')');
   await shot('dex');
   const bad = await L.badText(page, '.ov:last-of-type'); A(!bad.length, 'no broken text in the bestiary ' + JSON.stringify(bad));
   A(await ev(() => { var o = document.querySelectorAll('.ov'); return !/—/.test(o[o.length - 1].innerText); }), 'no em-dash in the bestiary');

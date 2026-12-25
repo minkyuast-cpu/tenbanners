@@ -12,7 +12,7 @@ module.exports=async function(p,shot,L){
   });
   const lines=()=>ev(()=>{
     const o=document.querySelector('.story.drama'),b=o.querySelector('.line'),v=b.getBoundingClientRect();
-    return {first:b.textContent,cut:o.querySelector('.dr-view').dataset.cut,art:!!o.querySelector('.dr-view svg'),
+    return {first:b.textContent,cut:o.querySelector('.dr-view').dataset.cut,art:!!o.querySelector('.dr-view').firstElementChild,
       safe:v.top>o.querySelector('.skip').getBoundingClientRect().bottom&&v.bottom<o.querySelector('.dr-meter').getBoundingClientRect().top};
   });
   await L.newGame(p,{cls:'inf'});await L.closeAll(p);

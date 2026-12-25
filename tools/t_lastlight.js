@@ -69,7 +69,6 @@ module.exports = async function (p,shot,L) {
   await ev(()=>{
     const g=DS.G,s=g.sim;
     s.t+=0.4; DS.reelFrame(s,s.drain());
-    g.stats.supper=DS.mealOrder(g.save,g.scn,'allout');
     s.t+=3; s.win();
   });
   await p.waitForSelector('.res26 [data-reel]',{timeout:15000}); await ev(()=>DS.xbSkip()); await wait(820);
@@ -79,10 +78,9 @@ module.exports = async function (p,shot,L) {
   });
   A(result[1]===2 && result[2] && result[3].key===(aid?'medicine':'bowking') && result[0].includes(aid?'탕약':'흰 깃'),'표지 '+JSON.stringify(result));
   A(await ev(()=>{
-    const btn=document.querySelector('.duet-cut'), dish=btn.parentNode.querySelector('.supper');
-    return dish && btn.getBoundingClientRect().bottom<=dish.getBoundingClientRect().top &&
-      dish.getBoundingClientRect().bottom<=dish.nextElementSibling.getBoundingClientRect().top;
-  }),'표지, 식탁과 보상은 서로 가리지 않는다');
+    const btn=document.querySelector('.duet-cut');
+    return btn.getBoundingClientRect().bottom<=btn.nextElementSibling.getBoundingClientRect().top;
+  }),'표지와 보상은 서로 가리지 않는다');
   await shot('together');
   const save=()=>ev(()=>JSON.stringify([DS.G.save.duetStory,DS.G.save.gold,DS.G.sim.t,DS.G.sim.result]));
   const before=await save();

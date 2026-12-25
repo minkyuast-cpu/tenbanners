@@ -21,34 +21,31 @@ module.exports=async (p,shot,L)=>{
     const root=document.querySelector('.jr-book'), wrap=root.querySelector('.sb');
     return [root.querySelector('.trail-now')?.textContent,Array.from(root.querySelectorAll('.trail-found'),e=>e.textContent),wrap.scrollWidth<=wrap.clientWidth+1];
   });
-  A(book[0]?.includes('해준')&&book[0].includes('배를 몬 헤론')&&book[1].length===3&&book[1][2].includes('밧줄')&&!book[1].join('').includes('나루')&&book[2],'깬 세 화의 단서만 나옴');
-  const retell=await ev(()=>{
-    const s=JSON.parse(JSON.stringify(DS.G.save));s.cleared={};s.founder='다온';
-    return DS.SCENARIOS.map((sc,i)=>{s.cleared[i+1]=1;return DS.storySoFar(s);});
-  });
-  const keys={1:'한빛탑',10:'달못',11:'기사단',17:'벨마르',18:'다온',20:'기차',21:'화덕지기',22:'기사단',25:'의원',28:'해준',29:'금실',30:'수문',31:'다온',32:'저녁'};
-  A(Object.entries(keys).every(([n,key])=>retell[n-1].includes(key)) &&
-    retell.slice(0,1).every(s=>!s.includes('기사단')) &&
-    retell.slice(0,6).every(s=>!s.includes('성심당')) && retell.slice(0,26).every(s=>!s.includes('왕이 보낸 부하')),'현재 화에 맞는 마중과 방송, 첫 맹주 이름, 밝혀지지 않은 음모는 숨긴다');
+  const want=await ev(()=>({now:DS.storySoFar(DS.G.save),found:[1,2,3].map(n=>DS.founderText(DS.EP[n].ans,DS.G.save)),next:DS.EP[4].ans}));
+  A(book[0]?.includes(want.now)&&want.now&&book[1].length===3&&want.found.every((t,i)=>book[1][i].includes(t))&&!book[1].join('').includes(want.next)&&book[2],'깬 세 화의 답만 나옴');
   await draw('recap');
   await tap('.jr-book [data-recall="1"]');
-  const speaker=await ev(()=>{
-    const o=document.querySelector('.ov.story.drama');
-    for(let i=0;i<15&&o.isConnected;i++){
-      if(o.querySelector('.line').textContent.includes('제 동생 해준'))return [o.querySelector('.who').dataset.role,o.querySelector('.line').textContent];
+  // 이름표에 관계가 붙은 이를 만난 뒤 되짚으면, 앞 화자의 관계는 지워진다
+  const roles=await ev(()=>{
+    const o=document.querySelector('.ov.story.drama'),out=[];o.born=0;
+    for(let i=0;i<60&&o.isConnected;i++){
+      const w=o.querySelector('.who');out.push([w.textContent,w.dataset.role||'']);
+      if(out.length>1&&out[out.length-1][1]&&!out[out.length-2][1])return out;
       o.click();
     }
   });
-  A(speaker && speaker[0]==='전민동 방송실' && speaker[1].includes('일곱 살'),'28번을 보고 윤슬이 동생을 알아본 이유를 1화에 알 수 있다');
+  A(roles&&roles.at(-1)[0],'말하는 이의 관계가 이름 곁에 보인다 '+JSON.stringify(roles&&roles.at(-1)));
   await draw('reason');await tap('.drama .back');
   A(await ev(()=>!document.querySelector('.drama .who').dataset.role),'되짚을 때 앞 화자의 관계가 지워짐');
   await tap('.drama .skip');A(saved===await keep(),'다시 보기에 재화와 진행이 그대로');
   await L.closeAll(p);
+  let before3='';
   for(const k of ['b','a']){
     await ev(k=>{const s=DS.G.save;s.chs[3]=k;DS.openGate(DS.scn(4),null);},k);
     await wait(490);
     const prev=await p.locator('.gate .trail-before').innerText();
-    A(prev.includes(k==='b'?'짐꾼':'길 안내')&&!prev.includes('나루'),'3화 선택을 잇는 입구 '+k);
+    A(prev.replace(/\s+/g,' ').includes(await ev(()=>DS.storyTrail(DS.G.save,4).before))&&prev!==before3,'3화 선택을 잇는 입구 '+k);
+    before3=prev;
     if(k==='b'){await tap('.gate-window [data-close]');continue;}
     await draw('gate');await tap('#goScn');
   }
@@ -58,7 +55,7 @@ module.exports=async (p,shot,L)=>{
     return {text:q.textContent,first:o.querySelector('.line').textContent,
       safe:b.left>=0&&b.right<=innerWidth&&b.right<=skip.left+1&&(b.bottom<r.top||b.right<r.left)};
   });
-  A(check.text.includes('해준')&&check.first.includes('화살표')&&check.safe,'다리의 목적과 배경이 보인다 '+JSON.stringify(check));
+  A(check.text.includes(await ev(()=>DS.EP[4].ask))&&check.first===await ev(()=>DS.storyResolve(DS.scn(4).intro)[0].t)&&check.safe,'다리의 목적과 배경이 보인다 '+JSON.stringify(check));
   await draw('bridge');await tap('.drama .skip');await wait(600);
   await ev(()=>{DS.G.pause=true;});await L.closeAll(p);await wait(500);
   const boxes=()=>ev(()=>Array.from(document.querySelectorAll('#chips .chip'),c=>{

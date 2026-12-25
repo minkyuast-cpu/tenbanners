@@ -160,10 +160,10 @@ DS.stageEnding = function (lines, cb) {
         }
         lg.innerHTML = '';
         if (keep) DS.lineFx(keep, l, re || quick());
-        if (keep) {      // 첫 승리와 다시 보기가 같은 그림을 쓴다. 그림이 없는 줄에서는 해돋이를 그대로 둔다
+        if (keep) {      // 첫 승리와 다시 보기가 같은 그림을 쓴다. 그림이 없는 줄에는 엔딩의 풍경(land_last)을, 그것도 없으면 해돋이를 둔다
           if (!soul) { soul = el('<div class="dr-soul"></div>'); keep.appendChild(soul); }
           DS.soulPut(soul, l, re, quick(), true);
-          var closeup = $('.stg-laces', keep), prop = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : '';
+          var closeup = $('.stg-laces', keep), own = l && l.pic && DS.storyPic(l.pic, l.layer), prop = own ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : DS.landPic(33) ? 'land' : '';
           o.classList.toggle('has-supper', !!prop);
           if (prop) {
             if (!closeup) {
@@ -172,7 +172,7 @@ DS.stageEnding = function (lines, cb) {
             }
             if (closeup.dataset.prop !== prop) {
               closeup.dataset.prop = prop;
-              closeup.innerHTML = DS.storyPic(l.pic, l.layer);
+              closeup.innerHTML = own || DS.landPic(33);
             }
             closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();

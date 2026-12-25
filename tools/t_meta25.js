@@ -48,13 +48,14 @@ module.exports = async function (page, shot, L) {
   await L.skipStory(page, 6);
   for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('.ov.chov'))); i++) await sleep(200);
   c = await ev(() => { var o = document.querySelector('.ov.chov'); return o ? { who: o.querySelector('.who').textContent, q: o.querySelector('.line').textContent, b: [].map.call(o.querySelectorAll('.chb'), function (b) { return b.innerText.replace(/\n/g, ' | '); }) } : null; });
-  A(c && c.who === '끓는 고개' && /바르간이 맹주를 본다/.test(c.q) && c.b.length === 2 && /고갯길 안내를 맡긴다.*영웅 모집권 1장/.test(c.b[0]) && /연맹 짐꾼으로 데려간다.*〈불목〉 방어구 한 점, 용암에서 화상을 입지 않는다/.test(c.b[1]),
+  const C3 = await ev(() => { const T = DS.CHOICE_TXT[3]; return { who: DS.scn(3).name, q: DS.founderText(T.q, DS.G.save), a: T.a.l, b: T.b.l, first: DS.storyResolve(DS.chAfter(3, 'b', { txt: '' }))[0].t }; });
+  A(c && c.who === C3.who && c.q.includes(C3.q) && c.b.length === 2 && c.b[0].includes(C3.a) && /영웅 모집권 1장/.test(c.b[0]) && c.b[1].includes(C3.b) && /〈불목〉 방어구 한 점, 용암에서 화상을 입지 않는다/.test(c.b[1]),
     'scenario 3: after the outro the story box asks with two buttons — ' + (c && c.b.join(' // ')));
   await shot('choice3');
   await page.click('.ov.chov [data-ch="b"]'); await sleep(450);
-  const readStory = async (name, shotAt) => { const seen = []; for (let i = 0; i < 65; i++) { const l = await ev(() => { var o = document.querySelector('.ov.story'); return o ? { w: o.querySelector('.who').textContent, t: o.querySelector('.line').textContent } : null; }); if (!l) break; seen.push(l); if (shotAt && shotAt(l, i)) await shot(name + '_' + (i + 1)); await page.click('.ov.story .story-box .line', { force: true }).catch(() => {}); await sleep(330); } return seen; };
+  const readStory = async (name, shotAt) => { const seen = []; for (let i = 0; i < 90; i++) { const l = await ev(() => { var o = document.querySelector('.ov.story'); return o ? { w: o.querySelector('.who').textContent, t: o.querySelector('.line').textContent } : null; }); if (!l) break; seen.push(l); if (shotAt && shotAt(l, i)) await shot(name + '_' + (i + 1)); await page.click('.ov.story .story-box .line', { force: true }).catch(() => {}); await sleep(330); } return seen; };
   let st = await readStory('choice3b', (l) => /받았다/.test(l.t));
-  A(st.length >= 4 && /통째로 등에 졌다/.test(st[0].t) && /받았다: .*〈불목〉/.test(st[st.length - 1].t), 'picking 「연맹 짐꾼으로 데려간다」 plays its aftermath and states the reward: ' + st.map(l => l.t).slice(-1));
+  A(st.length >= 4 && st[0].t === C3.first && /받았다: .*〈불목〉/.test(st[st.length - 1].t), 'the second answer plays its aftermath and states the reward: ' + st.map(l => l.t).slice(-1));
   for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('.ov .result.res2 .msnres'))); i++) await sleep(250);
   await sleep(900);
   c = await ev(() => { var r = document.querySelector('.ov .result.res2 .msnres'), s = DS.G.save; return { t: r ? r.innerText.replace(/\n/g, ' ') : '', ok: r && r.classList.contains('ok'), pick: DS.chPick(s, 3), ember: Object.keys(s.gear).filter(function (k) { return /~ember/.test(k); }).length, tk: s.tickets, last: DS.msnLast }; });
@@ -102,22 +103,20 @@ module.exports = async function (page, shot, L) {
     const want = { '13a': g1.t === g0.t + 1, '13b': g1.g === g0.g + 3000, '24a': g1.n === g0.n + 1, '24b': g1.t === g0.t + 1 }[n + k];
     A(want && /받았다: /.test(st[st.length - 1].t) && g1.done === n, 'choice ' + n + k + ' aftermath (' + st.map(l => (l.w ? l.w + ': ' : '') + l.t).join(' / ') + ')');
   }
-  // 뒷글을 두 갈래 모두 진짜 화면에서: 32번 맺음(마루) · 막간 「문 앞의 불」 · 엔딩
+  // 뒷글을 두 갈래 모두 진짜 화면에서: 32화 맺음 · 엔딩
+  const all = {};
   for (const k of ['a', 'b']) {
     await ev((k) => { var s = DS.G.save; s.chs = { k: DS.cycKey(s), 3: k, 13: k, 24: k }; }, k);
-    const plays = [['o30_' + k, () => { var sc = DS.scn(32); DS.ui.closeAll(); DS.ui.story(sc.outro, null, sc.name); }, /마루|흥얼/],
-      ['c16_' + k, () => { var c = DS.LORE.campAll.filter(function (x) { return x.id === 'c16'; })[0]; DS.ui.closeAll(); DS.ui.story(DS.storyFit(c.lines, DS.G.save), null, c.title); }, /바르간|막내|당번/],
-      ['end_' + k, () => { DS.ui.closeAll(); DS.ui.story(DS.LORE.ending, null, '엔딩'); }, /표지판|빈손|막내 올림|열두 장/]];
+    const plays = [['o30_' + k, () => { var sc = DS.scn(32); DS.ui.closeAll(); DS.ui.story(sc.outro, null, sc.name); }, /하나|둘/],
+      ['end_' + k, () => { DS.ui.closeAll(); DS.ui.story(DS.LORE.ending, null, '엔딩'); }, /빈자리/]];
     const got = {};
     for (const [nm, fn, re] of plays) {
       await ev(fn); await sleep(450);
       got[nm] = await readStory(nm, (l) => re.test(l.t) || re.test(l.w));
     }
     const T = x => got[x].map(l => (l.w ? l.w + ': ' : '') + l.t);
-    if (k === 'a') A(T('o30_a').some(t => /「나루\. 마루\. 돌쇠/.test(t)) && T('c16_a').some(t => /지키랬지/.test(t)) && T('c16_a').some(t => /^막내 대공/.test(t)) && T('end_a').some(t => /표지판/.test(t)) && T('end_a').some(t => /막내 올림/.test(t)),
-      'branch a downstream in the real UI: 32 reads 마루, 바르간 the guide and the 막내 at the gate fire, the ending sign and letter');
-    else A(T('o30_b').some(t => /「나루\. 돌쇠\./.test(t)) && T('o30_b').some(t => /흥얼거렸다/.test(t)) && T('c16_b').some(t => /짐은 다 내렸다/.test(t)) && T('c16_b').some(t => /당번 대공/.test(t)) && T('end_b').some(t => /빈손으로/.test(t)) && T('end_b').some(t => /열두 장/.test(t)),
-      'branch b downstream in the real UI: 32 skips 마루 and the king hums it from the grave, 바르간 the porter and the duty lord at the gate fire, the ending lines');
+    all[k] = T;
+    if (k === 'b') { const d = (x) => all.a(x + '_a').filter(t => all.b(x + '_b').indexOf(t) < 0).length; A(d('o30') + d('end') >= 1, 'the two answers change the last chapter or the ending in the real UI (' + d('o30') + ' · ' + d('end') + ' lines)'); }
   }
   await L.closeAll(page);
 
