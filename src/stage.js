@@ -1,5 +1,5 @@
 // 전민 戰民, 열 가문의 시대 — 2.6.0 연출 (무대)
-//   ① 도입의 무대 (DS.stagePrologue): 검은 화면의 첫 두 줄 → 밤 언덕의 열 깃발(아홉이 차례로 내려간다) → 단톡방 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
+//   ① 여는 장면의 무대 (DS.stagePrologue): 한낮의 전민동 → 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
 //   ② 엔딩의 무대 (DS.stageEnding): 검게 가라앉고(싸움 화면 · HUD 가 걷힌다) 해가 8초 남짓 떠오른다. 줄은 가운데 하나씩. 「1」 줄은 말풍선, 먼저 간 이름은 한 사람씩, 마지막 줄은 잠깐 머문다.
 //   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「낡은 깃발」.
 //   ④ 성당의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서 — 어둑한 바탕과 촛불.
@@ -26,70 +26,6 @@ function kindOf(l) {
 }
 DS.stageKind = kindOf;
 
-// ───────── 그림: 도입의 밤 언덕 (타이틀과 같은 붓 — view.js DS.sceneKit) ─────────
-// 열 깃발 가운데 아홉이 하나씩 내려가고 맹주의 깃발 하나만 남는다. 돌려주는 것 { lower(n), stop() }
-var LOW_ORDER = [9, 0, 8, 1, 7, 2, 6, 3, 5, 4];
-// 2.15: 타이틀과 같은 큰 장면(KIT.nightScene)으로 — 화면 폭 × 기기 화소 비로 한 번 굽고, 깃발 · 안개 · 사람만 10 fps 로 다시 그린다. 픽셀 그림 모드는 아래의 옛 그림(prologueArtPx)
-function prologueArt(cv, keep) {
-  var KIT = DS.sceneKit; if (!KIT || !cv.getContext) return { lower: function () {}, stop: function () {} };
-  if (DS.ART === 'pixel' || !KIT.nightScene) return prologueArtPx(cv, keep);
-  var TEN = KIT.TEN, kp = Math.max(0, TEN.indexOf(keep)), order = LOW_ORDER.filter(function (n) { return n !== kp; }), want = {}, dn = TEN.map(function () { return 0; });
-  var S = null, off = false, raf = 0, last = 0, t0 = performance.now(), frames = 0, g = cv.getContext('2d');
-  cv.width = 300; cv.height = 192; cv.classList.add('hd');      // 먼저 비율만 — CSS 가 폭(세로 화면) · 높이(가로 화면)를 정한다
-  function build() {
-    var r = cv.getBoundingClientRect(), W = Math.round(r.width) || 360, H = Math.round(W * 0.64), dpr = Math.min(3, window.devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    S = KIT.nightScene({ W: W, H: H, dpr: dpr, F: { x: 0, y: H * 0.1, w: W, h: H * 0.86 }, base: 0.8, live: true, keep: 0.66, fade: [0.14, 0.12] });
-  }
-  function draw(now) {
-    if (!S) return; frames++;
-    var still = true, n;
-    for (n = 0; n < 10; n++) { var tg = want[n] ? 1 : 0; dn[n] += (tg - dn[n]) * (quick() ? 1 : 0.26); if (Math.abs(tg - dn[n]) < 0.01) dn[n] = tg; else still = false; }      // 10 fps: 한 번에 넉넉히 다가간다 (1.2초 남짓에 다 내려간다)
-    S.frame(g, (now - t0) / 1000, { dn: dn, kp: kp });
-    return still;
-  }
-  function loop(now) { raf = 0; if (off || !cv.isConnected) return; if (now - last >= 96) { last = now; var still = draw(now); if (still && KIT.calm()) return; } raf = requestAnimationFrame(loop); }      // 움직임 줄이기: 깃발이 다 내려가면 멈춘다
-  function kick() { if (!raf && !off && cv.isConnected) raf = requestAnimationFrame(loop); }
-  try { build(); draw(t0); } catch (x) { S = null; cv.classList.remove('hd'); return prologueArtPx(cv, keep); }
-  kick();
-  return (cv._art = { lower: function (n) { want = {}; order.slice(0, Math.max(0, Math.min(9, n))).forEach(function (k) { want[k] = 1; }); kick(); }, stop: function () { off = true; if (raf) cancelAnimationFrame(raf); raf = 0; S = null; }, down: function () { return Object.keys(want).length; }, on: function () { return !!raf; }, frames: function () { return frames; }, hd: 1 });      // _art: 시험이 읽는다
-}
-function prologueArtPx(cv, keep) {
-  var KIT = DS.sceneKit;
-  var W = 180, H = 80; cv.width = W * 2; cv.height = H * 2;
-  var g = cv.getContext('2d'), t = 0, r = KIT.sr(11), stars = [], i, off = false, TEN = KIT.TEN, TT = KIT.TEN_T, K = KIT.K;
-  var kp = Math.max(0, TEN.indexOf(keep)), order = LOW_ORDER.filter(function (n) { return n !== kp; }), want = {}, dn = TEN.map(function () { return 0; });
-  for (i = 0; i < 34; i++) stars.push([Math.floor(r() * W), Math.floor(r() * 40), r() * 6, r() < 0.15]);
-  var cols = TEN.map(function (c) { return (DS.FLAG && DS.FLAG[c]) || '#f6cf57'; });
-  function draw() {
-    if (off || !cv.isConnected) return;
-    t += 1 / 60;
-    g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0);
-    g.clearRect(0, 0, W, H); g.drawImage(KIT.titleBg(W, H), 0, 0);
-    for (i = 0; i < stars.length; i++) { var s = stars[i], a = 0.35 + 0.45 * Math.sin(t * (1.2 + s[2] * 0.3) + s[2] * 7); g.globalAlpha = Math.max(0.1, a); g.fillStyle = s[3] ? '#fff3c4' : '#ffffff'; g.fillRect(s[0], s[1], 1, 1); }
-    g.globalAlpha = 1;
-    TEN.forEach(function (c, n) {
-      var tg = want[n] ? 1 : 0; dn[n] += (tg - dn[n]) * (quick() ? 1 : 0.05); if (Math.abs(tg - dn[n]) < 0.01) dn[n] = tg;
-      var d = dn[n], px = 3 + n * 17 + (n % 2), py = 46 + (n % 2) * 5 + (d < 0.5 ? Math.round(Math.sin(t * 3 + n) * 0.6) : 0), wv = d > 0.4 ? 0 : Math.round(Math.sin(t * 5 + n) * 1), fy = Math.round(d * 12);
-      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(px + 3, py + 15, 10, 2);
-      g.fillStyle = K; g.fillRect(px + 13, py - 13, 1, 16);
-      g.globalAlpha = 1 - d * 0.55;
-      g.fillStyle = K; g.fillRect(px + 14, py - 14 + fy, 8 + wv, 6 - Math.round(d * 2));
-      g.fillStyle = d > 0.6 ? '#5b5870' : cols[n]; g.fillRect(px + 14, py - 13 + fy, 6 + wv, 4 - Math.round(d * 2));
-      g.globalAlpha = 1;
-      g.fillStyle = d > 0.6 ? '#6b6880' : '#f6cf57'; g.fillRect(px + 13, py - 14, 1, 1);
-      try {
-        var sc = DS.spriteCanvas(c + '_' + TT[n], null, d > 0.02 ? { hd: 1, toon: 0, tint: '#1a1528' } : { hd: 1, toon: 0 });
-        if (d > 0.02 && d < 0.98) { g.drawImage(DS.spriteCanvas(c + '_' + TT[n], null, { hd: 1, toon: 0 }), px, py, 16, 16); g.globalAlpha = d; g.drawImage(sc, px, py, 16, 16); g.globalAlpha = 1; }
-        else { g.globalAlpha = d >= 0.98 ? 0.5 : 1; g.drawImage(sc, px, py, 16, 16); g.globalAlpha = 1; }
-      } catch (x) { g.globalAlpha = 1; }
-      if (n === kp) { g.globalAlpha = 0.22 + 0.1 * Math.sin(t * 2); g.fillStyle = '#fff3c4'; g.fillRect(px + 2, py + 16, 12, 1); g.globalAlpha = 1; }      // 남는 하나: 발밑의 옅은 빛
-    });
-    requestAnimationFrame(draw);
-  }
-  draw();
-  return (cv._art = { lower: function (n) { want = {}; order.slice(0, Math.max(0, Math.min(9, n))).forEach(function (k) { want[k] = 1; }); }, stop: function () { off = true; }, down: function () { return Object.keys(want).length; } });      // _art: 시험이 읽는다
-}
 // ───────── 그림: 엔딩의 해돋이 — p(0~1)가 8초 남짓 오른다. 밤하늘이 걷히고 해가 능선 뒤에서 뜨고 열 깃발에 빛이 든다 ─────────
 var skyCache = {};
 function skyCv(key, W, H, cols) {
@@ -123,7 +59,7 @@ function endingArt(cv, ms) {
   draw(t0);
   return (cv._art = { stop: function () { off = true; }, p: function () { return p; } });
 }
-DS.stageArt = { prologue: prologueArt, ending: endingArt };
+DS.stageArt = { ending: endingArt };
 
 // ───────── 말풍선 기록: 무대의 단톡방 줄은 앞의 말이 위에 남는다 ─────────
 function logOf(o) { var lg = $('.stg-log', o); if (!lg) { lg = el('<div class="stg-log" aria-hidden="true"></div>'); var sh = $('.sheet', o), bx = $('.story-box', o); sh.insertBefore(lg, bx); } return lg; }
@@ -134,34 +70,25 @@ function fillLog(o, lines, i, max) {
   logOf(o).innerHTML = chatty(kindOf(lines[i])) ? out.join('') : '';
 }
 
-// ───────── ① 도입 ─────────
-// lines: 도입 글 그대로 (ui.js 가 넘긴다). 전장 메모 줄은 여기서 빼 코치 표시로 띄운다. 줄 수가 달라져도 갈래로 박자를 나눈다:
-//   앞머리 지문 가운데 첫 두 줄 = 전민동 야경 · 그다음 지문(첫 말이 나오기 전까지) = 밤 언덕(아홉 깃발이 그 줄들에 걸쳐 내려간다) · 말(단톡방 · 맹주 · 사람) = 말풍선
+// ───────── ① 여는 장면 ─────────
+// lines: 여는 글 그대로 (ui.js 가 넘긴다). 전장 메모 줄은 여기서 빼 코치 표시로 띄운다. 한낮의 전민동 위로 지문과 말풍선이 뜨고, 그림이 걸린 줄에서는 위쪽에 그 그림이 걸린다.
 DS.stagePrologue = function (lines, cb, who) {
   var all = [].concat(lines || []), memo = [], rest = [];
   all.forEach(function (l) { if (kindOf(l) === 'memo') memo.push(l); else rest.push(l); });
   var tips = memo.length ? DS.storyResolve(memo).map(function (x) { return x.t; }) : [];
   var after = function () { if (cb) cb(); if (tips.length) proTip(tips.join(' ')); };
   if (!rest.length) { after(); return null; }
-  var bg = el('<div class="stg-bg">' + DS.daejeonArt('river') + '<canvas class="px stg-cv" width="180" height="80" aria-hidden="true"></canvas></div>');
-  var hero = G.save && G.save.chars && G.save.chars[G.save.hero], art = null, LS = [], nA = 0, nB = 0;
-  var phone = el('<div class="stg-phone" aria-hidden="true"></div>'), picture = '';
+  var bg = el('<div class="stg-bg">' + (DS.storyPic('land_home') || DS.daejeonArt('dawn')) + '</div>'), LS = [], picture = '';
+  var phone = el('<div class="stg-phone" aria-hidden="true"></div>');
   bg.appendChild(phone);
   var ST = {
-    cls: 'stg-pro', bg: bg,
-    kind: kindOf,
-    init: function (ls) {      // story() 가 지금 판에 맞춘 줄 목록 — 갈래를 훑어 박자를 나눈다
-      LS = ls; var lead = 0; while (lead < LS.length && kindOf(LS[lead]) === 'nar') lead++;
-      nA = Math.min(2, lead); nB = lead - nA;
-    },
-    fade: function (i, l, k) { return k !== 'nar' ? 0 : i < nA ? 1200 : 700; },
+    cls: 'stg-pro', bg: bg, kind: kindOf,
+    init: function (ls) { LS = ls; },      // story() 가 지금 판에 맞춘 줄 목록
+    fade: function (i, l, k) { return k !== 'nar' ? 0 : i ? 700 : 1200; },
     onLine: function (i, l, k, o, re) {
-      var beat = i < nA ? 'a' : i < nA + nB ? 'b' : 'c';
-      o.dataset.beat = beat;
+      o.dataset.beat = k === 'nar' ? 'a' : 'c';
       DS.lineFx(bg, l, re || quick());
       if (!re && i === 0 && !quick()) A('airCall');
-      if (!art && beat !== 'a') art = prologueArt($('.stg-cv', o), hero ? hero.cls : 'inf');
-      if (art) art.lower(beat === 'b' ? Math.round(9 * (i - nA + 1) / nB) : beat === 'c' ? 9 : 0);
       var call = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : '';
       if (picture !== call) {
         picture = call;
@@ -172,7 +99,7 @@ DS.stagePrologue = function (lines, cb, who) {
       fillLog(o, LS, i, call ? 1 : 3);
       if (chatty(k) && !quick()) { var bx = $('.story-box', o); bx.style.animation = 'none'; void bx.offsetWidth; bx.style.animation = ''; A(k === 'hero' ? 'press' : 'ready'); }      // 말풍선이 줄마다 다시 미끄러져 들어온다
     },
-    out: function (fin, o) { o.classList.add('out'); setTimeout(function () { if (art) art.stop(); fin(); }, 720); }
+    out: function (fin, o) { o.classList.add('out'); setTimeout(fin, 720); }
   };
   return U.story(rest, after, who || '', { stage: ST });
 };
@@ -235,7 +162,7 @@ DS.stageEnding = function (lines, cb) {
         if (keep) DS.lineFx(keep, l, re || quick());
         if (keep) {      // 첫 승리와 다시 보기가 같은 그림을 쓴다. 그림이 없는 줄에서는 해돋이를 그대로 둔다
           if (!soul) { soul = el('<div class="dr-soul"></div>'); keep.appendChild(soul); }
-          DS.soulPut(soul, l, re, quick());
+          DS.soulPut(soul, l, re, quick(), true);
           var closeup = $('.stg-laces', keep), prop = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : '';
           o.classList.toggle('has-supper', !!prop);
           if (prop) {

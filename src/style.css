@@ -9888,7 +9888,7 @@ html body #app .ov.story.stg .sheet > .dr-read {
 html body #app .ov.story.stg .sheet > .dr-read[aria-pressed="true"] { background:#ffe1a7; border-color:transparent; color:#25171f; }
 html body #app .ov.story.stg .sheet > .next { bottom:calc(var(--dr-foot) + 11px); left:48px; right:82px; font-size:12px; line-height:18px; white-space:nowrap; color:#c5cad4; }
 html body #app .ov.story.stg .sheet > .back { bottom:var(--dr-foot); left:max(6px,env(safe-area-inset-left,0px)); color:#f8e4c4; }
-.ov.story.stg-pro[data-beat="a"] .stg-bg::after { content:'●　전민동 회관　　오후 6시'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
+.ov.story.stg-pro[data-beat] .stg-bg::after { content:'●　전민동 회관　　낮 12시 10분'; position:absolute; left:0; right:0; top:22%; text-align:center; color:#ffb497; font:700 14px var(--f-11); }
 .ov.story.stg.drama { overflow:hidden; padding:0; background:#080c18; --dr-side:clamp(18px,6vw,42px); }
 .dr-frame,.dr-edge,.dr-view { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .dr-view { bottom:26%; }
@@ -10652,8 +10652,10 @@ html body #app#app .tenlist .tenrow {grid-template-columns:40px minmax(0,1fr) mi
 
 /* 전민동. 부엌 전화가 오기 전에는 원래의 열 깃발 무대로 넘긴다. */
 .stg-pro .stg-bg > svg[data-city] {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.stg-pro[data-beat="a"] .stg-bg > svg[data-city] {opacity:.78;mask-image:linear-gradient(#000 8%,#0009 29%,#0002 44%,#0002 55%,#000 73%,transparent)}
-.ov.story.stg-pro[data-beat="a"] .stg-bg::after {top:14%;color:#ffdfac;text-shadow:0 1px 6px #0a122d}
+.stg-pro[data-beat] .stg-bg > .dr-pic {opacity:.8}
+.stg-pro[data-beat] .stg-bg > svg[data-city] {opacity:.78;mask-image:linear-gradient(#000 8%,#0009 29%,#0002 44%,#0002 55%,#000 73%,transparent)}
+.ov.story.stg-pro.calling .stg-bg::after {display:none}
+.ov.story.stg-pro[data-beat] .stg-bg::after {top:14%;color:#ffdfac;text-shadow:0 1px 6px #0a122d}
 html body #app .ov.story.stg-pro[data-beat="a"] .story-box .line {text-shadow:0 2px 5px #05081a,0 0 15px #05081a}
 .dj-town {isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;height:clamp(56px,10vh,92px);border:1px solid #ffd49661;border-radius:10px;color:#fff0d4;text-align:left;margin:0 0 12px}
 .dj-town svg {overflow:visible;position:absolute;inset:0 0 0 auto;width:72%;height:100%;z-index:-2}
@@ -11464,6 +11466,9 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .dr-soul { position: absolute; left: 0; right: 0; bottom: 27%; height: min(58vw, 250px); display: flex; justify-content: center; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .9s; filter: drop-shadow(0 0 12px #7fd4ff); }
 .dr-soul.on { opacity: .9; }
 .dr-soul canvas { height: 100%; width: auto; animation: soulFloat 4.6s ease-in-out infinite alternate; -webkit-mask-image: radial-gradient(56% 62% at 50% 44%, #000 62%, transparent 100%); mask-image: radial-gradient(56% 62% at 50% 44%, #000 62%, transparent 100%); }
+.dr-soul.cast { filter: drop-shadow(0 6px 10px #05081acc); z-index: 1; bottom: 30%; }
+.dr-soul.cast.on { opacity: 1; }
+.dr-soul.cast canvas { height: 84%; -webkit-mask-image: none; mask-image: none; }
 .dr-soul.many { height: auto; bottom: 36%; flex-wrap: wrap; left: 4%; right: 4%; }
 .dr-soul.many canvas { width: 20%; height: auto; }
 @keyframes soulFloat { from { transform: translateY(3px); } to { transform: translateY(-5px); } }

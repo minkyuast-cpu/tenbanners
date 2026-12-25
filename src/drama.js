@@ -40,7 +40,7 @@ var colors=[
   ['#14213e','#486795','#e3cdd4','#516b89','#293d60','#0e1930','#ffdfb8'],
   ['#433156','#ed8260','#ffe5a2','#a65e58','#653643','#28192a','#fffad9']
 ];
-var hues=[0,0,4,2,1,3,0,3,1,4,3,1,3,0,3,0,1,4,0,3,2,4,2,1,1,3,1,2,4,2,3,1,0,5];
+var hues=[5,5,0,2,0,3,1,0,3,4,4,1,3,5,3,0,1,0,4,3,0,4,2,5,1,3,1,2,4,5,3,0,0,5];
 var shots='roofs mill wolf fire bridge snow gate bell boat boat moon fire gate arch roofs sky birds bridge gate clock clock snow mill roofs bridge birds bones fire snow fire sluice belfry sky roofs'.split(' ');      // 화마다의 바탕 (0 여는 장면 · 33 엔딩). 땅 그림(land_…)이 있으면 그것이 먼저
 function repeat(n,f){var x='';for(var i=0;i<n;i++) x+=f(i);return x;}
 function path(d,c,a){return '<path d="'+d+'" fill="'+c+'" '+(a||'')+'/>';}
@@ -224,13 +224,23 @@ function soulsOf(l){
   if(l.souls)return l.souls.filter(function(k){return DS.CAST_NAME[k];});
   return l.anc&&DS.CAST_NAME[l.c]?[l.c]:[];
 }
+// 말하는 이의 새 그림이 있으면(몬스터 화가의 b6_○○ · kkum○○) 그 사람도 무대에 선다. 없으면 이름만 뜬다. 큰 그림(pic)이 걸린 줄에는 세우지 않는다.
+//   맺음에서는 어깨의 어스름이 걷힌 모습(_free), 별지기는 30화에 눈을 감았다 뜬 뒤부터 맑은 눈(_clear)이다
+var KIN={'꿈돌이':'kkumdori','꿈순이':'kkumsuni','꿈빛이':'kkumbit','꿈결이':'kkumgyeol'}, clearEye=0;
+function castOf(l,after){
+  if(!l||typeof l!=='object'||l.pic||!DS.SPR)return '';
+  var w=DS.storyText(l).w0, k=KIN[w], list=k?[k+(clearEye?'_clear':''),k]:l.c==='orbel'?[after?'kkumdori':'kkumdori_rage']:
+    l.c==='duskking'?[after&&clearEye?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?['b_lord_free']:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
+  return list.filter(function(n){return n&&DS.SPR[n];})[0]||'';
+}
 // 그 줄의 시조들을 el(.dr-soul)에 세운다. 같은 사람들이 이어지면 다시 그리지 않는다 (엔딩의 무대도 쓴다)
-DS.soulPut=function(el,l,back,still){
-  var ks=soulsOf(l), sk=ks.join()+(l&&l.whole?'+':'');
+DS.soulPut=function(el,l,back,still,after){
+  var ks=soulsOf(l), who=!ks.length&&castOf(l,after), sk=who||ks.join()+(l&&l.whole?'+':'');
+  if(who)ks=[who];
   if(ks.length&&sk!==el.dataset.who){
-    el.innerHTML='';el.dataset.who=sk;
-    ks.forEach(function(k,j){var a=DS.soulArt(k,l.whole),c;if(!a)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
-    if(!back&&!still)U.A(ks.length>3?'airChorus':'airLamp');
+    el.innerHTML='';el.dataset.who=sk;el.classList.toggle('cast',!!who);
+    ks.forEach(function(k,j){var a=who?DS.spriteCanvas(k,null,{hd:1}):DS.soulArt(k,l.whole),c;if(!a||!a.width)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';el.appendChild(c);});
+    if(!back&&!still&&!who)U.A(ks.length>3?'airChorus':'airLamp');
   }
   el.classList.toggle('many',ks.length>3);el.classList.toggle('on',!!ks.length);
 };
@@ -285,6 +295,7 @@ DS.dramaStage = function(lines,who,opt) {
       var bio=original && !night && k==='talk' && role(said,id,shot.after);
       if(bio)speaker.dataset.role=DS.founderText ? DS.founderText(bio,G.save) : bio;else delete speaker.dataset.role;
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
+      o.classList.toggle('dr-wide',!!shotArt && !night);      // 그림을 넣기 전에 자리부터 넓힌다 (scene6 은 그 자리의 크기로 그린다)
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
         view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part);
@@ -294,12 +305,12 @@ DS.dramaStage = function(lines,who,opt) {
       }
       bar.style.width=(100*(i+1)/plan.length)+'%';
       // 한 장을 화면 가득 · 흔들림과 번쩍임 · 이름 카드. 한 줄 뒤로 갔을 때와 움직임 줄이기에서는 움직이지 않는다
-      o.classList.toggle('dr-wide',!!shotArt && !night);
       DS.lineFx(bg,l,back||still,1);
       var card=bg.querySelector('.dr-name');
       if(card)card.remove();
       if(l && l.card){card=U.h('<div class="dr-name"><b></b><small></small></div>');[card.firstChild,card.lastChild].forEach(function(e,j){e.textContent=DS.storyText({t:l.card[j]||''}).t;});bg.appendChild(card);}
-      DS.soulPut(soul,night?null:l,back,still);
+      clearEye=id>30||id===30&&shot.after&&i>lines.length*.75;
+      DS.soulPut(soul,night?null:l,back,still,shot.after);
       if(!back&&!still){
         var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;
         if(fx) U.A(fx);

@@ -176,8 +176,7 @@ DS.daejeonArt=function(scene){
   return svg+p('M0 638Q275 695 531 678L900 654V800H0Z',dark)+bike(385)+(day?bike(503):'')+reeds+'</svg>';
 };
 DS.cityCut=function(id,kind,part){
-  if(id===33)return 'dawn';
-  return id===0 || id===1 || id===4 || id===28 ? 'river' : '';
+  return id===0 || id===1 || id===33 ? 'dawn' : id===4 ? 'river' : '';
 };
 DS.cityHeader=function(){
   return '<div class="dj-town">'+DS.daejeonArt('strip')+'<div><small>대전 · 유성구</small><b>전민동</b></div></div>';

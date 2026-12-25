@@ -63,6 +63,29 @@ const PARTS = {
   'r2.js': { SCN: 'var R2_SCN = ' + r2.scn + ';', FIN: 'var R2_FIN = ' + r2.finStory + ';' }
 };
 let bad = 0;
+// 넣기 전에 본다: 화 이름 서른둘이 모두 다른가 · 물음과 답이 있는가 · 한 화의 도입 첫 줄과 맺음 첫 줄이 다른가(이야기 창이 그것으로 앞뒤를 가린다)
+//   · 줄의 표시가 이야기에서 살아남는 것인가(story.js keep) · 그림 열쇠가 정한 이름인가 (그림이 정말 있는지는 화면 시험 t_story6 이 본다)
+(function () {
+  const keep = /function keep\(o, x\) \{ \[([^\]]+)\]/.exec(fs.readFileSync(path.join(SRC, 'story.js'), 'utf8'))[1].match(/'(\w+)'/g).map((x) => x.slice(1, -1)).concat(['w', 't', 'c']);
+  const PIC = ['starsTwenty', 'redEyes', 'riverUp', 'skyWorlds', 'giantWalk', 'doorHill', 'manStanding', 'lakeSky', 'stillBlast', 'sandTower', 'twoTowers', 'twoSeats', 'helmetOpen', 'pushingHand', 'oneLine', 'stairTwelve', 'runningHills'];
+  const DS = require('./load')(), K = DS.HANDS, names = Object.keys(K), seen = {}, say = (m) => { console.log('원고 ' + m); bad++; };
+  for (let n = 0; n <= 33; n++) {
+    let o; try { o = new Function(...names, 'return (' + body(read(pad(n))) + ')')(...names.map((k) => K[k])); } catch (e) { say(n + '화 읽을 수 없다: ' + e.message); continue; }
+    const txt = (l) => (typeof l === 'string' ? l : l.t);
+    if (n >= 1 && n <= 32) {
+      if (!o.title || !o.ask || !o.ans) say(n + '화 title · ask · ans 가운데 빈 것');
+      if (seen[o.title]) say(n + '화 이름이 ' + seen[o.title] + '화와 같다'); seen[o.title] = n;
+      ['outro', 'outroAlt'].forEach((k) => { if (o[k] && txt(o[k][0]) === txt(o.intro[0])) say(n + '화 도입과 ' + k + ' 의 첫 줄이 같다'); });
+      if (n === 5 && !o.outroAlt) say('5화 outroAlt 가 없다');
+    }
+    Object.keys(o).forEach((k) => { if (Array.isArray(o[k])) o[k].forEach((l, i) => {
+      if (l == null || !txt(l)) return say(n + '화 ' + k + ' ' + i + ' 빈 줄');
+      if (typeof l === 'object') Object.keys(l).forEach((m) => { if (keep.indexOf(m) < 0) say(n + '화 ' + k + ' ' + i + ' 모르는 표시 ' + m + ' (story.js keep 과 DS.LINE_ART)'); });
+      if (l.pic && PIC.indexOf(l.pic) < 0) say(n + '화 ' + k + ' ' + i + ' 모르는 그림 ' + l.pic);
+    }); });
+  }
+})();
+if (bad) { console.log('원고를 고친 뒤에 넣는다'); process.exit(1); }
 Object.keys(PARTS).forEach((f) => {
   const p = path.join(SRC, f); let s = fs.readFileSync(p, 'utf8'), was = s;
   Object.keys(PARTS[f]).forEach((k) => {
