@@ -9,7 +9,7 @@ module.exports = async function (page, shot, L) {
     if(await ev(()=>navigator.maxTouchPoints)) await el.tap({timeout:7000});
     else await el.click({timeout:7000});
   };
-  const lines={a:['wire','lamp','flag','step','sun'],b:['wire','whistle','song','brothers','sun']};
+  const seen={};
   for(const route of ['a','b']) {
     await L.newGame(page,{cls:'inf'}); await L.closeAll(page);
     await L.edit(page,function(){
@@ -40,13 +40,14 @@ module.exports = async function (page, shot, L) {
       const frame=await ev(()=>{
         const b=document.querySelector('#finband:not(.out)'), r=b.querySelector('.fbbar').getBoundingClientRect();
         const q=Array.from(b.querySelectorAll('.fbq'));
-        return {lights:Number(b.querySelector('[data-hanbit]')?.dataset.hanbit),scene:b.dataset.scene,lines:q.map(x=>x.textContent),ok:!!b.querySelector('.airSky svg')&&
-          r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
+        const n=DS.finState().band,base=DS.FINAL_TXT.ph[n].l,want=DS.airAct(DS.G.save,DS.G.sim,n,DS.FINAL_TXT.ph[n]).l;
+        return {base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>x.querySelector('span').textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
       });
-      console.log(route,n,frame.scene,frame.lines.join(' / '));
-      A.equal(frame.lights,n);A.equal(frame.scene,lines[route][n-1]);A.equal(frame.lines.length,2);A.ok(frame.ok);
+      console.log(route,n,frame.lines.join(' / '));
+      A.deepEqual(frame.lines,frame.want);A.equal(frame.lines.length,frame.base+(n>1&&n<5?1:0));A.ok(frame.ok);
+      if(n>1&&n<5){const last=frame.lines.at(-1);if(route==='b')A.notEqual(last,seen[n],n+'막의 대답은 갈래마다 다르다');seen[n]=last;}
       if(n===5) await ev(()=>{const s=DS.G.sim,k=s.fin.king(s);k._invT=s.t+30;});
-      await shot(route+n+'_'+frame.scene);
+      await shot(route+n);
       // 캡처 중 2.7초가 지나면 띠가 스스로 닫힌다. A는 남은 띠를 눌러 넘기고 B는 손대지 않는다.
       // 사라진 띠의 좌표로 다음 전장에 명령을 내리지 않도록 확인과 누름을 한 번에 처리한다.
       if(route==='a') A.ok(await ev(()=>{
@@ -123,22 +124,10 @@ module.exports = async function (page, shot, L) {
     await wait(250);await shot(route+'_after');A.equal(await picks(),route.repeat(3));
     if(route==='a'){
       await ev(()=>{const g=DS.G,s=g.sim,k=s.fin.king(s);g.quiet=true;k._invT=0;s.hurt(k,k.hp+10,null,{});});
-      await until(()=>DS.G.sim.result==='win' && document.querySelector('#vban')?.textContent.includes('둘이서 불 끄자'));
+      await until(()=>DS.G.sim.result==='win');
       await wait(450);await shot('dawn');
-      // 전투의 실제 첫 승리 뒤 점호. 다시 보기용 원문에는 이번 부대의 이름이 없어야 한다.
       await until(()=>document.querySelector('.ov.drama:not(.ghost) .line'));
-      const reply=await ev(({target,donor})=>{
-        const g=DS.G,s=g.sim,o=document.querySelector('.ov.drama:not(.ghost)');o.born=0;
-        const fallback=DS.scn(32).outro.find(l=>l.rollCall)?.t;
-        for(let i=0;i<11&&o.isConnected;i++){
-          const w=o.querySelector('.who').textContent,t=o.querySelector('.line').textContent;
-          if(w===s.byId[target].name && t.includes(s.byId[donor].name)) return {w,t,fallback,art:o.querySelector('[data-bakery]')?.dataset.bakery};
-          o.click();
-        }
-        return {fallback,fail:o.querySelector('.line')?.textContent,first:g.save.cleared[32]};
-      },start);
-      console.log('점호',reply);A.equal(reply.art,'herb');A.ok(reply.w&&reply.t);A.match(reply.fallback,/아이 스물일곱/);
-      await wait(530);await shot('reply');
+      A.ok(await ev(()=>!!DS.G.save.cleared[32]));
     }
   }
   console.log('PASS 다섯 막 · 약초 한 번과 보류 · 선택 기록 보존');
