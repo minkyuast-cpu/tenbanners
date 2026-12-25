@@ -3430,7 +3430,7 @@ function loop1(now) {
   if (G.softUntil && (now >= G.softUntil || !G.pause)) softResume();      // r8 hud: 첫 회 안내의 잠깐 멈춤은 저절로 풀린다
   if (G.hold > 0) { G.banAt = G.campAt = G.laterAt = now + 350; }      // 창이 닫히고 한 박자 뒤에
   else {
-    if (G.pendBan && now >= G.banAt) { banner(G.pendBan[0], G.pendBan[1], G.pendBan[2]); G.banEnd = now + (G.pendBan[2] || 2400) - 300; G.pendBan = null; if (G.beatArm && G.scn) { G.beatArm = false; G.beatAt = now; G.beatT = now + BEAT_MS - 120; A('slam'); } }      // 2.6: 시나리오 띠가 뜬 순간이 첫 박자의 0초
+    if (G.pendBan && now >= G.banAt) { banner(G.pendBan[0], G.pendBan[1], G.pendBan[2]); G.banEnd = now + (G.pendBan[2] || 2400) - 300; G.pendBan = null; if (G.beatArm && G.scn) { G.beatArm = false; G.beatAt = now; G.beatT = now + (G.beatMs || BEAT_MS) - 120; A('slam'); } }      // 2.6: 시나리오 띠가 뜬 순간이 첫 박자의 0초
     if (G.beatArm && !G.pendBan) G.beatArm = false;
     if (G.laterQ.length && now >= (G.laterAt || 0)) { var lq = G.laterQ.shift(); toast(lq[0], lq[1]); G.laterAt = now + (lq[1] || 2200) + 300; }
     if (G.pendCamp && !G.quiet && now >= G.campAt && sim && !sim.combat && !G.scn && !G.ending && G.zone.town) {      // 막간 이야기 (자동 테스트는 DS.G.quiet = true 로 끌 수 있다)
