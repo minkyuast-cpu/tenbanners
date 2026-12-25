@@ -10945,7 +10945,11 @@ html body #app#app#app #s-game #bot.dock .arow.sk.hassec .nxw { display: none; }
   html body #app#app#app #s-game #bot.dock .arow.sk.none.hassec .f26nx > small { display: none; }
 }
 html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot .slab { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border: 1px solid #000; border-radius: 8px; background: linear-gradient(180deg, #a6f3df, #3fae95); color: #04241d; font: 700 10.5px/13px var(--f-head); font-style: normal; white-space: nowrap; }
-html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #2f3b3a; color: #b5c9c4; }
+html body #app#app#app #s-game #bot.dock .arow.sk .act.second-slot.off .slab { background: #24524a; color: #bff0e2; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.learned { border-color: #6fe3c8; box-shadow: 0 0 0 1px #6fe3c855, 0 0 9px #35c9a344; }
+html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.go { animation: secGo .9s ease-out; }
+@keyframes secGo { 0% { filter: brightness(2.4); box-shadow: 0 0 0 3px #d8fff4, 0 0 22px #6fffdc; } 100% { filter: none; box-shadow: 0 0 0 1px #6fe3c855, 0 0 9px #35c9a344; } }
+@media (prefers-reduced-motion: reduce) { html body #app#app#app #s-game #bot.dock:not(.town) .arow.sk button.act.second-slot.go { animation: none; } }
 /* 서막 둘째 손질: 이름 한 칸 · 대괄호 이름 · 한 글자씩 외치는 큰 글자 · 번쩍임과 흔들림 */
 .prol-nm {font-style:normal;font-weight:800;color:#ffd84a;text-shadow:0 0 10px #ffb80088,0 2px 6px #000}
 .prol-key {font-weight:800;color:#8fe6ff;text-shadow:0 0 10px #39c8ff66,0 2px 6px #000}

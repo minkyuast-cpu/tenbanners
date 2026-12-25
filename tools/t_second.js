@@ -47,7 +47,7 @@ module.exports=async (p,shot,L)=>{
  const one=await duel(false);console.log(one);
  A(one[1]===10 && !one[3] && one[2]==='1+1','1단은 두 번');
  const strip = p.locator('#acts .arow.sk .second-slot');
- A(await strip.isVisible() && (await strip.innerText()).includes('2단부터') && await strip.evaluate(e=>e.classList.contains('off')),'1단 기술 줄의 한 칸에 예고');
+ A(await strip.isVisible() && (await strip.innerText()).includes('2단 고유') && await strip.evaluate(e=>e.classList.contains('off')),'1단 기술 줄의 한 칸에 예고');
  await shot('skillLocked');
  await ev(()=>{
    const s=DS.G.save,h=s.chars[s.hero]; h.ps.L=h.L=11;DS.pSync(s); DS.refreshUnits();DS.hudRepaint();
@@ -65,6 +65,8 @@ module.exports=async (p,shot,L)=>{
  await wait(150);await shot('cut');
  await ev(()=>DS.renderActs());
  A((await strip.innerText()).includes('빈 칼집') && await strip.locator('.skcd').innerText()==='12' && await strip.evaluate(e=>e.classList.contains('cool')&&!e.classList.contains('off')),'자동 고유기 재사용 시계');
+ A((await strip.innerText()).includes('고유기'),'배운 칸에는 「고유기」라고 적는다');
+ A(await ev(()=>new Promise(ok=>{const g=DS.G,u=g.sim.byId[g.sel];u._second={id:u.wiSt,n:0,ready:0};DS.renderActs();setTimeout(()=>{const b=document.querySelector('.second-slot'),was=b.classList.contains('go');u._second.ready=g.sim.t+12;setTimeout(()=>{const n=document.querySelector('.second-slot');ok(!was&&n.classList.contains('go')&&n.querySelector('.skcd').textContent==='12');},400);},400);})),'나가는 순간 칸이 번쩍인다');
  A(await ev(()=>{const rect=q=>document.querySelector(q).getBoundingClientRect(),bar=rect('.second-slot'),ult=document.querySelector('#acts .arow.sk .act.ult'),u=ult&&ult.getBoundingClientRect();
     const key=rect('#acts .arow.sk [data-sk]');
     return bar.left>=0 && bar.right<=innerWidth+1 && bar.width>=40 && bar.height>=44 && Math.abs(bar.top-key.top)<1.5 && (!u||u.right<=bar.left+.5) && key.bottom<=innerHeight+1 && !document.querySelector('.second-strip');}),'기술 줄 안의 한 칸 (필살기 옆 · 따로 줄을 쓰지 않는다)');

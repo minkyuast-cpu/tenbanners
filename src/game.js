@@ -1810,7 +1810,7 @@ function townRow() {
 }
 // 2단 고유기는 행동 칸이나 예약을 차지하지 않는다. 실제 발동한 사람의 전투 시계만 읽는다.
 // 5.65.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
-//   위의 작은 표 = 저절로 나간다는 「자동」 (1단이면 「2단부터」) · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
+//   위의 작은 표 = 「고유기」 (1단이면 「2단 고유」 · 5.67.0: 「자동」이라고 적었더니 고유기인 줄 알아보지 못했다) · 나가는 순간 칸이 번쩍인다 · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
 var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
 function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
 function secondSlot(row, me, town) {
@@ -1834,11 +1834,13 @@ function secondSlot(row, me, town) {
 function secondTick(e, me) {
   var learned = DS.tierOfL(me.L) >= 2, a = me._second;
   var left = learned && !me.dead && a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
-  var sig = learned + '|' + left;
+  var sig = learned + '|' + left, rd = a && a.id === me.wiSt ? a.ready : 0;
+  if (e.rd != null && rd > e.rd) { e.b.classList.remove('go'); void e.b.offsetWidth; e.b.classList.add('go'); }
+  e.rd = rd;
   if (sig === e.last) return;
   e.last = sig;
   e.state.textContent = left || '';
-  e.lab.textContent = learned ? '자동' : '2단부터';
+  e.lab.textContent = learned ? '고유기' : '2단 고유';
   e.b.classList.toggle('learned', learned);
   e.b.classList.toggle('off', !learned);
   e.b.classList.toggle('cool', left > 0);
