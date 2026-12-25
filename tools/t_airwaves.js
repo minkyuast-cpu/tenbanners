@@ -41,7 +41,7 @@ module.exports = async function (page, shot, L) {
         const b=document.querySelector('#finband:not(.out)'), r=b.querySelector('.fbbar').getBoundingClientRect();
         const q=Array.from(b.querySelectorAll('.fbq'));
         const n=DS.finState().band,base=DS.FINAL_TXT.ph[n].l,want=DS.airAct(DS.G.save,DS.G.sim,n,DS.FINAL_TXT.ph[n]).l;
-        return {base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>x.querySelector('span').textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
+        return {base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>Array.from(x.querySelectorAll('span')).pop().textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
       });
       console.log(route,n,frame.lines.join(' / '));
       A.deepEqual(frame.lines,frame.want);A.equal(frame.lines.length,frame.base+(n>1&&n<5?1:0));A.ok(frame.ok);

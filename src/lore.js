@@ -22,7 +22,8 @@ function S(k, t, x) { return V(k === 'own' ? { t: t, souls: ['inf'], soul0: 1 } 
 function G(t, x) { return V(say('chat', t), x); }
 function P(t) { return { w: '선대 {prev}', t: t }; }
 function B(k, t, x) { return V(say(k, t), x); }
-function W(w, t, c) { var l = { w: w, t: t }; if (c) l.c = c; return l; }
+var KIN = { '꿈돌이': 'kkumdori', '꿈순이': 'kkumsuni', '꿈빛이': 'kkumbit', '꿈결이': 'kkumgyeol' };      // 꿈씨 가족은 이름만 적어도 얼굴 그림(mon6dream.js)의 열쇠가 붙는다
+function W(w, t, c) { var l = { w: w, t: t }; if (c = c || KIN[w]) l.c = c; return l; }
 function M(t) { return say('memo', t); }
 // 2.5.0 판의 선택지: X('3a', 줄) — 3번에서 a 를 골랐을 때만 뜨는 줄 ('3b' · '3-' = 아직 안 골랐다 · '3a-' = a 이거나 안 골랐다). 고르는 셈은 choice.js (DS.chPick), 거르는 것은 story.js storyFit
 function X(ch, l, x) { if (typeof l === 'string') l = { t: l }; l.ch = ch; return V(l, x); }

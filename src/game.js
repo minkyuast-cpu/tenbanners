@@ -285,7 +285,8 @@ function speakerSpr(c) {
     if (own && own.id !== s.hero) return charSpr(own, 2);      // r27: 그 가문의 가주(아홉·부대원)는 제 모습으로 말한다
     return sprTag(DS.lookName(c, t), '', 2);
   }
-  if (B) return sprTag(B.sprite, B.pal, 1.5);
+  if (/^kkum/.test(c)) return DS.SPR[c] ? sprTag(DS.SPR[c + '_clear'] && s && s.cleared[31] ? c + '_clear' : c, '', 2) : '';
+  if (B) { var fr = B.sprite + '_free', ep = s && DS.bossEp(c); return DS.SPR[fr] && ep && s.cleared[ep] ? sprTag(fr, '', 1.5) : sprTag(B.sprite, B.pal, 1.5); }      // 이긴 뒤에는 어깨의 어스름이 걷힌 얼굴
   if (E) return sprTag(E.sprite, '', 2);
   if (c === 'elder_mundong') return sprTag(DS.lordSpr(), '', DS.SPR.b_lord_free ? 1.5 : 2);      // 김철수: 서막과 같은 얼굴 (왕의 투구 속 얼굴과도 같다)
   if (DS.SPR && DS.SPR[c]) return sprTag(c, '', 2);

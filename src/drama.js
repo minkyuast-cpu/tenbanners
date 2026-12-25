@@ -227,23 +227,26 @@ function soulsOf(l){
 }
 // 말하는 이의 새 그림이 있으면(몬스터 화가의 b6_○○ · kkum○○) 그 사람도 무대에 선다. 없으면 이름만 뜬다. 큰 그림(pic)이 걸린 줄에는 세우지 않는다.
 //   맺음에서는 어깨의 어스름이 걷힌 모습(_free), 별지기는 31화에 눈을 감았다 뜬 뒤부터 맑은 눈(_clear)이다
-var KIN={'꿈돌이':'kkumdori','꿈순이':'kkumsuni','꿈빛이':'kkumbit','꿈결이':'kkumgyeol'}, clearEye=0, helmet=0;
+var clearEye=0, helmet=0;
 function figure(n,c){      // 큰 몸은 온몸을, 한 칸은 싸움터의 그림을 세운다
   var B=DS.BOSSES[c], M=DS.mon6, old, a;
-  if(!B||!B.sz||!M||!M.BIG6||!M.BIG6[c])return DS.spriteCanvas(n,null,{hd:1});
+  var big=/_free$/.test(n)?c+'_free':c;
+  if(!B||!B.sz||!M||!M.BIG6||!M.BIG6[big])return DS.spriteCanvas(n,null,{hd:1});
   old=M.kingOpen;if(c==='duskking')M.kingOpen=!!helmet;
-  try{a=DS.bigPortrait(c,B.sz[0],B.sz[1],3);}catch(x){}
+  try{a=DS.bigPortrait(big,B.sz[0],B.sz[1],3);}catch(x){}
   M.kingOpen=old;return a||DS.spriteCanvas(n,null,{hd:1});
 }
-function castOf(l,after){
+function castOf(l,after,id){
   if(!l||typeof l!=='object'||l.pic||!DS.SPR)return '';
-  var w=DS.storyText(l).w0, k=KIN[w], list=k?[k+(clearEye?'_clear':''),k]:l.c==='orbel'?[after?'kkumdori':'kkumdori_rage']:
-    l.c==='duskking'?[helmet?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?[DS.lordSpr()]:l.c&&DS.BOSSES[l.c]?[after?'b6_'+l.c+'_free':'','b6_'+l.c]:[];
+  var k=l.c||'', ep=DS.bossEp(k), free=id===undefined||!ep||id>ep||id===ep&&after,      // 이긴 화의 맺음부터는 늘 걷힌 모습
+    list=/^kkum/.test(k)?[k+(clearEye?'_clear':''),k]:l.c==='orbel'?[after?'kkumdori':'kkumdori_rage']:
+    l.c==='duskking'?[helmet?'duskking_open':DS.SPR.duskking_open?'b_dusk':'']:l.c==='dawn'||/^elder_/.test(l.c||'')?[DS.lordSpr()]:DS.BOSSES[k]?[free?'b6_'+k+'_free':'','b6_'+k]:[];
   return list.filter(function(n){return n&&(DS.SPR[n]||n==='b_dusk');})[0]||'';
 }
 // 그 줄의 시조들을 el(.dr-soul)에 세운다. 같은 사람들이 이어지면 다시 그리지 않는다 (엔딩의 무대도 쓴다)
-DS.soulPut=function(el,l,back,still,after,warm){
-  var ks=soulsOf(l), who=!ks.length&&castOf(l,after), sk=who||ks.join()+(l&&l.whole?'+':'')+(warm?'w':'');
+DS.soulPut=function(el,l,back,still,after,warm,id){
+  if(id===undefined)clearEye=!!warm;      // 엔딩의 무대
+  var ks=soulsOf(l), who=!ks.length&&castOf(l,after,id), sk=who||ks.join()+(l&&l.whole?'+':'')+(warm?'w':'');
   if(who)ks=[who];
   if(ks.length&&sk!==el.dataset.who){
     el.innerHTML='';el.dataset.who=sk;el.classList.toggle('cast',!!who);el.classList.toggle('warm',!!warm&&!who);
@@ -319,7 +322,7 @@ DS.dramaStage = function(lines,who,opt) {
       var upto=lines.slice(0,i+1), shown=function(k,y){return upto.some(function(x){return x&&x.pic===k&&x.layer&&x.layer[y];});};
       clearEye=id>31||id===31&&(shot.after||shown('redEyes','clear'));      // 꿈돌이가 눈을 감았다 뜬 뒤
       helmet=id===32&&!!shot.after||id===20&&shown('helmetOpen','open');      // 왕의 투구는 20화에 처음 열리고, 32화 싸움 끝에 깨진다
-      DS.soulPut(soul,night?null:l,back,still,shot.after,id===33||id===32&&!!shot.after&&upto.some(function(x){return x&&x.souls&&x.souls.length===10;}));      // 열 사람이 김철수 앞에 선 줄에서 핏기가 돌아온다
+      DS.soulPut(soul,night?null:l,back,still,shot.after,id===33||id===32&&!!shot.after&&upto.some(function(x){return x&&x.souls&&x.souls.length===10;}),id);      // 열 사람이 김철수 앞에 선 줄에서 핏기가 돌아온다
       if(!back&&!still){
         var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;
         if(fx) U.A(fx);
