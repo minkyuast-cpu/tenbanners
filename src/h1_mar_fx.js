@@ -41,6 +41,20 @@ function dir(p) {
   if (p.dx || p.dy) { var n = Math.sqrt(p.dx*p.dx+p.dy*p.dy); return [p.dx/n, p.dy/n]; }
   return m ? [-p.bx/m, -p.by/m] : [1, 0];
 }
+// 각성 필살기 끝에 나오는 「끝동작」. 정하지 않으면 공용 모양이 장면을 덮는다. 앞의 연출과 이어지게 골랐다 (h1_cav_fx.js 와 같은 꼴).
+//   id: [움직임, 소품, 도감에 보일 짧은 말] · 짝과 말은 누구와도 겹치지 않는다 (node tools/endpairs.js).
+var OWN_END = {
+  kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'ring', '금빛 고리를 겹겹이 퍼뜨리기'],
+  kisame: ['return', 'blade', '빼앗은 기운을 큰 칼로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
+  blackmanta: ['pull', 'arrow', '작살 줄로 끌어당기기'], captainhook: ['burst', 'bomb', '뱃머리 대포를 한꺼번에 쏘기'],
+  tsuyu: ['sweep', 'leaf', '혀로 쓸고 연잎 띄우기'], reiner: ['plant', 'shield', '갑옷 어깨를 땅에 박고 버티기'],
+  colossus: ['toss', 'ball', '동료를 공처럼 던져 올리기'], hagrid: ['road', 'coin', '달린 길에 금화 흘리기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 var SHARK = ['.......0.....','......010....','0....01110...','00.0011111100','0111111111440','00.0333333300','0....0000....'];
 var BIKE = ['.......000.....','......06660....','.....0666660...','..00006666000..','033333333333330','.03300000033300','044400...004440','040040...040040','.0000.....0000.'];
 var CLOCK = ['.00000.','0444440','0444040','0400440','0444440','.00000.'];
@@ -79,7 +93,7 @@ function guest(id, cols, sound, pose, target, draw, soft) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
