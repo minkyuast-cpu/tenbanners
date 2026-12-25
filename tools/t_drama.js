@@ -7,7 +7,7 @@ module.exports = async function(page, shot, L) {
     const o=document.querySelector('.ov.story.drama'), q=s=>o.querySelector(s);
     if(!o)return null;
     const r=s=>q(s).getBoundingClientRect(), box=r('.line'), frame=o.getBoundingClientRect();
-    return {cut:q('.dr-view').dataset.cut,t:q('.line').textContent, art:!!q('svg'), who:q('.who').textContent,
+    return {cut:q('.dr-view').dataset.cut,t:q('.line').textContent, art:!!q('svg,s6-pic .s6'), who:q('.who').textContent,
       auto:q('.dr-read').getAttribute('aria-pressed'),safe:box.top>r('.skip').bottom&&box.bottom<r('.dr-meter').top&&box.left>=frame.left&&box.right<=frame.right+1};
   });
   const state=()=>ev(()=>{const s=DS.G.save;return JSON.stringify([s.chs,s.gold,s.tickets,s.wtk,s.gear,s.cleared,s.party,s.ferry,s.fallen]);});
