@@ -1479,7 +1479,7 @@ function open(done, opt, out) {
     bat(full ? 5.4 : 5, next);
   }
 
-  function clearFx() { if (!V) return; pev = pev.filter(function (e) { return e.t === 'move' || e.t === 'die' || e.t === 'knock' || e.t === 'spawn'; }); V.tele = {}; V.shapes = []; V.lines = []; V.projs = []; V.floats = []; V.cer = {}; if (V.skReset) V.skReset(); }      // 싸움이 얼어붙을 때 남은 기술 연출을 걷는다
+  function clearFx() { if (!V) return; pev = pev.filter(function (e) { return e.t === 'move' || e.t === 'die' || e.t === 'knock' || e.t === 'spawn'; }); V.tele = {}; V.shapes = []; V.lines = []; V.projs = []; V.hfx = null; V.floats = []; V.cer = {}; if (V.skReset) V.skReset(); }      // 싸움이 얼어붙을 때 남은 기술 연출을 걷는다
   // ── 왕: 그때부터 싸움이 얼어붙는다. 음악도 없다. 발소리뿐이다 ──
   function kingOut() {
     var n = 6, gap = short ? 0.42 : 1.35, i, s0;
@@ -1833,7 +1833,7 @@ function open(done, opt, out) {
     if (!B) build();
     var i;
     // 한꺼번에 돌린 싸움의 지금 모습으로 화면의 사람들을 다시 세운다 (움직임 · 불꽃 없이 선 자리만)
-    function resync() { V.vu = {}; B.sim.units.forEach(function (u) { if (!u.dead) V.vu[u.id] = V.mkVu(u, true); }); V.parts = []; V.floats = []; V.projs = []; V.lines = []; V.rings = []; V.shapes = []; V.tele = {}; V.shake = 0; V.flashA = 0; }
+    function resync() { V.vu = {}; B.sim.units.forEach(function (u) { if (!u.dead) V.vu[u.id] = V.mkVu(u, true); }); V.parts = []; V.floats = []; V.projs = []; V.hfx = null; V.lines = []; V.rings = []; V.shapes = []; V.tele = {}; V.shake = 0; V.flashA = 0; }
     function still() { if (!V) return; B.sim.drain(); resync(); aim(); V.frame(0, []); drawOver(); }
     stillFn = still;
     function redraw() { if (closed || !V) return; if (V.W !== cv.clientWidth || V.H !== cv.clientHeight) { fit(); still(); } timers.push(setTimeout(function () { guard(redraw); }, 400)); }
