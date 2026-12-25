@@ -443,7 +443,7 @@ function story(lines, cb, who, opt) {
       sv = DS.seven(o, text.replace(/[.\s]/g, '').split(''), SEVEN.map(function (v) { return { n: fill(v[0]), c: v[1], col: v[2], p: v[3] }; }), function () {
         if (rv !== me || !o.isConnected) return;
         me.stop(); shown(); lockT = 0; if (++i >= n) { i = n - 1; end(); } else put();
-      }, { line: '다음은 내가 선다', calm: calm(), face: function (c) { return speakerSpr(c === 'hero' ? G.save.chars[G.save.hero].cls : c); } });
+      }, { line: '다음은 내가 선다', button: '선다!', calm: calm(), face: function (c) { return speakerSpr(c === 'hero' ? G.save.chars[G.save.hero].cls : c); } });
     } catch (x) { me.stop(); shown(); if (DS.DEBUG) throw x; }
   }
   function put(noAnim) {

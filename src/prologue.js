@@ -1,30 +1,21 @@
 // 전민 「서막」 (주인 요청): 「새로 시작」을 누르면 병과를 고르기 전에 옛이야기를 먼저 본다 (새 판은 언제나).
-//   차례: 이름 한 칸(문을 닫은 맹주이자 우리 연맹의 이름) → 글 장면 → 싸움 앞의 말(맹주가 줄 앞에 서서 뒤의 병사들에게 · 5.60.0) → 「막아라!」 → 이천 년 전 북쪽 문 앞의 큰 싸움 → 어스름의 왕이 나온다 → 맹주가 일곱 번 쳐서 문 안으로 밀어 넣고 따라 들어간다
-//     → 열 가문이 빛의 고리를 끌어내려 문을 잠근다 (그 빛이 한빛탑이다) → 싸움이 남긴 것(살아남은 열 사람) → 해돋이 → 이천 년 뒤의 전민동 → 「누가 깃발을 들 것인가」 → 병과 고르는 창.
-//   문을 닫은 맹주의 이름은 플레이어가 적은 이름이다 (주인 결정). 「첫 맹주」라고 부르지 않는다 (맹주 명부의 맨 윗줄은 어스름의 왕이다 · lore.js). 서막 안에서는 대괄호로 띄운다: [새벽별]. 조사는 이름의 끝 글자를 따른다 (DS.josa).
-//     적은 이름은 병과 고르는 창의 연맹 이름 칸에 그대로 들어가고, 새 저장의 save.founder 에 남는다 (아직 읽는 곳은 없다). 서막 밖의 이야기(김철수)는 건드리지 않는다.
-//   싸움은 그림 넘기기가 아니라 진짜 엔진(DS.Sim)과 진짜 화면(DS.View)이다 (skillhall.js 와 같은 방식 · 본편의 부대 · 시계 · 저장은 건드리지 않는다).
-//     싸우는 사람: 열 선대(10단 · 이름표) · 맹주 · 가문마다 병사 넷(쓰러지면 뒤에서 한 사람이 달려 나온다) · 문과 앞마당에서 쏟아지는 어스름(물결마다 쉰에서 일흔 남짓) · 큰 것들 · 어스름의 왕. 한꺼번에 백서른 명 안팎.
-//     그 뒤에는 차례를 기다리는 가문 사람 백 명이 줄지어 섰다 (그림만 · 엔진에 넣지 않아 값이 들지 않는다).
-//     싸움 앞의 말 (주인 요청 · 5.60.0): 싸움터가 열리면 어스름은 아직 문 안이고 엔진은 서 있다. 맹주가 줄 앞에 서서 여섯 줄을 말한다 (누르면 다음 줄 · 가만히 두면 저절로 · 줄마다 보는 곳이 다르다).
-//       마지막 줄 「깃발을 들어라!」에 온 줄이 함성으로 답하고, 문이 울리며 어스름이 몰려오고, 화면을 가로지르는 띠 「막아라!」와 번쩍임 · 흔들림 · 떨림 · 싸움 가락으로 싸움이 터진다. 맹주는 줄을 지나 왼쪽 뒤 제자리로 돌아가 지켜본다.
-//     싸움은 물결로 차오른다 (주인 결정: 길고 처절하게): ① 줄이 버틴다 ② 어스름이 무더기로 쏟아지고 줄이 한 걸음씩 밀린다 (멀리서 본다)
-//       ③ 문 안에 빛이 모였다가 큰 빛줄기가 싸움터를 가른다 (느린 화면). 가운데 줄의 병사와 뒤에서 기다리던 사람들이 통째로 쓰러지고, 그 줄은 비어 있다 (가까이서 본다)
-//       ④ 주고받는다: 줄을 다시 세우고, 둘째 빛줄기, 「지금!」의 필살기에 어스름이 휘청였다가 다시 오고, 큰 것들이 왼쪽 줄을 들이받는다 ⑤ 왕. 맹주가 나설 때 뒤의 싸움터는 듬성듬성하다.
-//     느린 화면은 네 군데뿐 (큰 빛줄기 · 둘째 빛줄기 · 첫 글자 · 고리가 잠길 때). 화면이 원래 가진 slowF 에 얹고, 엔진의 시간을 같은 빠르기로 늦춘다.
-//     선대는 쓰러지지 않는다 (집을 세운 사람들이다 · 체력을 돌본다). 그러나 열 사람 모두 그 싸움에서 크게 다친다 (주인 결정 · WOUND). 다치는 대목은 있는 그대로 보여 준다: 내던져지고, 피가 남고, 붕대를 감는다.
-//       앗민 = 창을 쥐던 손가락 둘 · 썽기원 = 말에서 떨어져 다시는 타지 못한다 · 쥬신형 = 한쪽 다리 · 킹기태 = 방패를 들던 팔 · 황대웅 = 덴 두 손 · 정규창 = 소리 · 김썬규 = 부서진 어깨(다시는 날지 못한다) · 이앙기 = 한쪽 눈 · 이밍규 = 덴 얼굴 · 킹태곤 = 허리(지팡이).
-//     이름 없는 병사는 무더기로 쓰러진다. 이김도 짐도 없고, 이야기는 손을 대든 안 대든 같다.
-//     손을 대는 곳이 세 번: 「지금!」(열 가문의 필살기) · 「밀어라!」(누를 때마다 「내 대에서 끝낸다」가 한 글자씩) · 「당겨라!」(고리 줄다리기 · 5.60.0 주인 결정: 잇달아 눌러야 고리가 내려오고, 느리게 누르거나 쉬면 다시 올라가 처음으로 돌아간다. 누를 때마다 손에 떨림 · 숫자는 P 의 ring*).
-//     손댈 곳은 손을 댈 때까지 기다린다 (주인 결정 · 저절로 넘어가지 않는다). 그동안 싸움은 뒤에서 이어지고, 5초쯤 손이 없으면 안내 한 줄이 환해진다. Enter · Space 로도 누른다.
-//   한빛탑 (주인 결정): 문 위에 선 빛기둥과 열 가문이 끌어내린 고리가 곧 한빛탑이다. 어스름은 그 탑 아래 갇혔고, 탑은 이천 년 동안 그 자리에 서 있다.
-//     전민동에서 시작하는 까닭 (주인 결정): 「전민」은 「전투민족」을 줄인 말이다. 문을 지킨 사람들의 후손이 탑 옆에 눌러앉은 마을. 이천 년 뒤의 글 장면에서 능청스럽게 말한다.
-//     햇수도 삼백 년이 아니라 이천 년이다. 본편의 글(삼백 년 · 물속 한빛탑의 오르벨 · 북쪽 끝의 문)은 따로 맞춘다. 여기서는 오늘의 이야기와 끝을 말하지 않는다.
-//   기기에만 남기는 표(localStorage 'tenbanners_prologue'): 이 기기에서 끝까지 본 적이 있는가. 건너뛰기를 둘지 말지만 정한다.
-//     새 판은 언제나 서막부터다 (주인 결정). 하던 판이 있으면 「새로 시작할까?」를 맨 앞에서 먼저 묻는다 (ui.js newGame · 하던 판은 「출발」을 누를 때까지 지워지지 않는다).
-//     처음 볼 때는 건너뛰기가 없다 (주인 결정). 이 기기에서 끝까지 한 번 본 뒤로는 건너뛰기가 있다 (기기 표시는 이것만 정한다).
-//     그래서 저절로 가는 대목은 멈춰 서면 안 된다: 안에서 오류가 나면 창을 닫고 넘어가고, 12초 동안 아무 대목도 넘어가지 않으면 지킴이가 다음 대목으로 넘기고, 다 합쳐 넉 분을 넘으면 끝낸다 (손을 기다리는 시간은 세지 않는다).
-//   설정: 「사건 연출」 끔 = 저절로는 틀지 않는다 · 짧게 = 물결 하나와 큰 빛줄기 하나, 누를 곳은 치기 세 번뿐 (필살기와 고리는 장면으로만 지나간다) · 「움직임 줄이기」 = 같은 일들을 글과 멈춘 그림으로, 누를 곳 하나 (흔들림 · 번쩍임 · 느린 화면 없음).
+//   6.0 에서 다시 지었다 (설계: 작가실 TREATMENT.md 5장의 장면 표). 여덟 분 안팎. 차례:
+//     0 이름 → 1 별이 하나씩 꺼진다 → 2 하늘의 빨간 눈 → 3 문이 열린다 → 4 별을 하나씩 등지고 선 열 사람 → 5 연설 → 6 ✋「깃발을 들어라!」 → 7 문 안의 소리 → 8 「막아라!」
+//     → 9 줄이 버틴다 → 10 ✋「바꿔 서라!」 하나 (뒷줄이 우르르 나온다) → 11 쏟아진다 → 12 ✋「바꿔 서라!」 둘 (아까보다 적다) → 13 큰 빛줄기 → 14 ✋「지금!」
+//     → 15 왕 (그때부터 싸움이 얼어붙는다. 발소리뿐이다) → 16 뒷줄을 훑는 빛 → 17 ✋「바꿔 서라!」 셋 (아무도 안 나온다) → 18 나선다 → 19 ✋ 일곱 글자 → 20 약속 → 21 ✋ 줄다리기 → 22 고요 → 23 날마다 왔다 → 24 이천 년 → 25 오늘.
+//   큰 그림(1~4 · 15의 등 · 20의 얼굴 · 23~25)은 prolart.js, 일곱 글자는 seven.js (32화 맺음도 같은 것을 쓴다), 싸움은 여기서 진짜 엔진(DS.Sim)과 진짜 화면(DS.View)으로 돈다 (본편의 부대 · 시계 · 저장은 건드리지 않는다).
+//   문을 닫은 맹주의 이름은 플레이어가 적은 이름이다 (주인 결정). 「첫 맹주」라고 부르지 않는다. 서막 안에서는 대괄호로 띄운다: [새벽별]. 적은 이름은 병과 고르는 창의 연맹 이름 칸에 들어가고 save.founder 에 남는다.
+//   말로 짚지 않는 것 넷 (두 번째 볼 때 보인다. 글을 더하지 말 것):
+//     ① 왕의 빛이 뒷줄을 다 태우는데 맹주가 선 둘레만 동그랗게 하얗다 (burn · 빛은 그 앞에서 잠깐 사그라든다) ② 일곱 글자의 「끝 · 낸 · 다」는 문 안의 검은 메아리가 먼저 온다 (seven.js 의 echo)
+//     ③ 백 번 쏴서 백 번 맞힌 이앙기의 화살이 빗나간다 (arcMiss) ④ 왕의 투구 문이 한 뼘 열릴 때 우리에게는 등만 보이고, 문 옆의 킹태곤만 고개를 든다 (throwIn · 'pwupsha')
+//   싸우는 사람: 열 선대(10단 · 이름표) · 맹주 · 가문마다 병사 넷 · 문에서 쏟아지는 어스름 · 큰 것들 · 왕. 한꺼번에 백서른 명 안팎. 그 뒤에 선 백예순 명은 그림만이다 (엔진에 넣지 않아 값이 들지 않는다).
+//     선대는 쓰러지지 않는다. 그러나 열 사람 모두 크게 다친다 (주인 결정 · WOUND · WPOST). 이름 없는 병사는 무더기로 쓰러진다. 이야기는 손을 대든 안 대든 같다.
+//     앗민 = 창을 쥐던 손가락 둘 · 썽기원 = 말에서 떨어져 다시는 타지 못한다 · 쥬신형 = 한쪽 다리 · 킹기태 = 방패를 들던 팔 · 황대웅 = 덴 두 손 · 정규창 = 소리 · 김썬규 = 부서진 어깨 · 이앙기 = 한쪽 눈 · 이밍규 = 덴 얼굴 · 킹태곤 = 허리(지팡이).
+//   손댈 곳은 손을 댈 때까지 기다린다 (주인 결정 · 저절로 넘어가지 않는다). 5초쯤 손이 없으면 안내 한 줄이 환해진다. Enter · Space 로도 누른다. 셋째 「바꿔 서라!」만은 처음 누른 뒤 두 번 더 누르거나 4초가 지나면 넘어간다: 멈춤이 아니라 장면이다.
+//   그림: 왕과 어스름 병사는 mon6.js 의 새 그림을 쓴다 (있을 때만 · 없으면 옛 그림). 왕은 u.pro === 'king' 이면 mon6 이 띠와 칼을 반쯤 가린 'duskking_veil' 을 준다. 병사는 P.shade 의 이름으로 입힌다.
+//   기기에만 남기는 표(localStorage 'tenbanners_prologue'): 이 기기에서 끝까지 본 적이 있는가. 처음 볼 때는 건너뛰기가 없다 (주인 결정). 끝까지 한 번 본 뒤로는 있다.
+//     그래서 저절로 가는 대목은 멈춰 서면 안 된다: 안에서 오류가 나면 창을 닫고 넘어가고, 12초 동안 아무것도 움직이지 않으면 지킴이가 다음 대목으로 넘기고, 다 합쳐 P.cap 을 넘으면 끝낸다 (손을 기다리는 시간은 세지 않는다).
+//   설정: 「사건 연출」 끔 = 저절로는 틀지 않는다 · 짧게 = 별 셋 → 넓은 화면의 열 사람 → 막아라 → 빛줄기 → 왕 → 셋째 「바꿔 서라!」 → 일곱 글자(세 번) → 약속 → 오늘 · 「움직임 줄이기」 = 같은 일들을 글과 멈춘 그림으로 (흔들림 · 번쩍임 · 느린 화면 없음).
 //   시험 (tools/t_prologue.js): DS.prologueOff (틀지 않는다 · tools/lib.js 의 L.newGame 이 켠다) · DS.prologueForce · DS.prologueInfo() · DS.prologueSkip() · DS.prologueFail (그 대목에서 일부러 오류) · DS.prologueStall (저절로 넘어가는 것을 끈다).
 //     자동 시험 브라우저(navigator.webdriver)에서는 DS.prologueForce 가 없으면 저절로 틀지 않는다. #btnNew 를 바로 누르는 옛 시험들이 이름 칸 없이 그대로 돌게 하려는 것이다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -49,29 +40,32 @@ DS.prologueWanted = function () {
 
 // ── 숫자와 글은 모두 여기 ──
 var P = DS.PROLOGUE = {
-  card: 4000, cardShort: 2500, cardCalm: 5200, guard: 320, breath: 1.3,      // breath: 대본의 박자를 이만큼 늘인다 (주인: 「약간 급한데 좀더 호흡 천천히」 · 싸움은 그대로 돌고 대목 사이만 길어진다 · 짧게 보기는 그대로)
-       // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때
+  card: 4000, cardShort: 2500, cardCalm: 5200, guard: 320, breath: 1,      // 글 장면 한 장이 머무는 시간(ms) · 누름을 받기 시작하는 때 · breath: 싸움 대본의 박자를 이만큼 늘인다 (6.0: 대본에 장면 표의 초를 그대로 적었다 · 싸움은 그대로 돌고 대목 사이만 길어진다)
   hintAt: 5000,                                                  // 손댈 곳에서 이만큼(ms) 손을 대지 않으면 안내 한 줄이 환해진다 (저절로 넘어가지는 않는다 · 주인 결정)
   // 고리는 줄다리기다 (주인 결정 · 5.60.0): 잇달아 눌러야 내려오고, 쉬면 다시 올라가 처음으로 돌아간다. 한 번 누를 때마다 ringTap 만큼 내려오고, 1초에 ringBack + ringBackV × (내려온 만큼) 씩 되올라간다 (내려올수록 더 세게 버틴다).
   //   ringSlipAt 초 동안 누르지 않으면 놓친 것이다: ringSlipK 배로 빨리 올라간다. 1초에 다섯 번 누르면 여덟 초쯤, 여섯 번이면 여섯 초쯤 걸린다 (셈으로 잡은 값 · 사람 손으로는 재지 않았다).
   //   빨리 누르기 어려운 사람도 끝낼 수 있게: 놓칠 때마다 버티는 힘이 ringEase 배로 줄고, ringEaseAt 초 넘게 당기고 있으면 1초에 ringEaseDt 씩 더 준다 (ringEaseMin 까지 · 그러면 1초에 한 번만 눌러도 끝난다).
   ringTap: 0.05, ringBack: 0.07, ringBackV: 0.09, ringSlipAt: 0.9, ringSlipK: 4, ringEase: 0.8, ringEaseAt: 12, ringEaseDt: 0.04, ringEaseMin: 0.2, ringNear: 0.7,
-  rally: true, rallyLine: 3400, rallyLineShort: 2800,            // 싸움 앞의 말 (주인 요청 · 5.60.0): 켤지 (시험이 끈다) · 한 줄이 머무는 시간(ms · breath 만큼 늘어난다 · 누르면 바로 넘어간다)
+  rally: true, rallyLine: 6900,                                  // 연설 (주인 요청 · 5.60.0): 켤지 (시험이 끈다) · 한 줄이 머무는 시간(ms · 누르면 바로 넘어간다)
   kingAt: 0, kingAtShort: 0,                                     // 시험: 왕을 이때(싸움 시계 · 초) 바로 부른다 (0 = 대본대로. 그 뒤의 대목은 뺀다)
   sylMin: 0.22,                                                  // 잇달아 눌러도 한 글자와 다음 글자 사이는 이만큼(초) 둔다
-  dog: 12000, dogBt: 14, cap: 300000,                            // 지킴이: 이만큼(ms) 아무 대목도 넘어가지 않으면 다음 대목으로 · 싸움 안에서는 싸움 시계로 이만큼(초) · 다 합쳐 이만큼(ms)을 넘으면 끝낸다 (싸움이 길어져 넉 분). 손을 기다리는 동안은 세지 않는다
+  hollow: 4, hollowN: 3,                                         // 셋째 「바꿔 서라!」: 처음 누른 뒤 이만큼(초) 지나거나 이만큼 누르면 뒤를 돌아본다
+  promise: 4200,                                                 // 닫히는 문틈의 다섯 줄: 한 줄이 머무는 시간(ms)
+  dog: 12000, dogBt: 16, cap: 900000,                            // 지킴이: 이만큼(ms) 아무것도 움직이지 않으면 다음 대목으로 · 싸움 안에서는 싸움 시계로 이만큼(초) · 다 합쳐 이만큼(ms)을 넘으면 끝낸다. 손을 기다리는 동안은 세지 않는다
   top: 11, mw: 23, mh: 43, gx: 11, lineY: 27,                    // 문 위의 하늘 줄 수 · 싸움터 칸 수 · 문의 가운데 줄 · 선대가 서는 줄
   towerH: 9.2,                                                   // 문 위에 서는 빛의 탑 높이(칸)
-  sol: 4, solShort: 3,                                           // 가문마다 병사 수 (쓰러진 자리는 뒤에서 달려온 병사가 채운다 · 손을 기다리는 동안에도 줄이 비지 않게 끝없이)
+  sol: 4, solShort: 3,                                           // 가문마다 병사 수
+  swapN: [4, 2],                                                 // 「바꿔 서라!」 하나와 둘에서 집마다 나오는 사람
   rows: [33, 34, 35, 36, 38, 39, 40, 41], rowsShort: [33, 34, 35, 37],           // 뒤에서 차례를 기다리는 가문 사람들이 서는 줄 (그림만 · 싸움에는 들지 않는다)
-  // 한꺼번에 서 있는 어스름: 줄이 버틸 때 · 쏟아질 때(물결마다) · 빛줄기 뒤 주고받을 때 · 필살기에 휘청일 때 · 왕이 나온 뒤. 문이 열려 있는 동안은 끝없이 나온다
-  foes: { hold: 44, flood: [50, 62, 72], trade: [56, 54, 60], reel: 16, king: 44 }, foesShort: { hold: 26, flood: [44, 44, 44], trade: [40, 40, 40], reel: 16, king: 34 }, maxFoes: 80,
-  pour: [5, 9, 13, 16, 13], pourShort: [6, 12, 16],              // 문에서 걸어 나와 앞마당을 메우는 어스름 (「막아라!」 앞 · 점점 많이)
-  sweep: 1.5, sweepShort: 1.1, sweepY: 37.5,                     // 왕의 빛줄기가 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는 시간(초)과 닿는 줄
-  beamW: 9, beamW2: 4, beamX2: 5,                                // 큰 빛줄기의 너비(칸 · 문 가운데 줄을 따라) · 둘째 빛줄기의 너비와 자리(문 가운데에서 오른쪽으로)
-  keep: 7,                                                       // 마지막 병사 몇은 쓰러지지 않는다 (기다리는 동안에도 싸움터가 텅 비지 않게)
-  slow: { beam: 0.22, beam2: 0.35, syl: 0.3, lock: 0.3 },        // 느린 화면: 네 군데뿐 (빛줄기 · 둘째 빛줄기 · 첫 글자 · 고리가 잠길 때). 화면의 slowF 를 같이 쓴다
-  dpr: 2, lite: false, rear: true, adapt: true,                  // 화면 화소 배율의 위 끝 · 덧그림(빛 · 물비늘) 끄기 · 뒷줄 그리기 · 느리면 스스로 가볍게 (재 볼 때 바꿔 본다)
+  // 한꺼번에 서 있는 어스름: 줄이 버틸 때 · 쏟아질 때(물결마다) · 빛줄기 뒤 · 필살기에 휘청일 때 · 왕이 나온 뒤
+  foes: { hold: 44, flood: [50, 62, 72], trade: 58, reel: 16, king: 44 }, foesShort: { hold: 30, flood: [44, 44, 44], trade: 40, reel: 16, king: 34 }, maxFoes: 80,
+  pour: [5, 9, 13, 16, 13], pourShort: [24, 20],                 // 문에서 걸어 나와 앞마당을 메우는 어스름 (「막아라!」 앞 · 점점 많이)
+  shade: ['duskSoldier'],                                        // 어스름 졸개에게 입히는 mon6.js 의 그림 (차례대로 돌려 입힌다 · 그림이 없으면 옛 졸개 그대로)
+  sweep: 2.4, sweepShort: 1.4, sweepY: 37.5,                     // 왕의 빛줄기가 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는 시간(초)과 닿는 줄
+  beamW: 9, beamW2: 4, beamX2: 5,                                // 큰 빛줄기의 너비(칸 · 문 가운데 줄을 따라) · (둘째 빛줄기의 자리: 이제 쓰지 않는다)
+  keep: 7,                                                       // 마지막 병사 몇은 쓰러지지 않는다 (싸움터가 텅 비지 않게)
+  slow: { beam: 0.22, syl: 0.3, lock: 0.3 },                     // 느린 화면: 빛줄기 · 훑는 빛 · 첫 글자 · 고리가 잠길 때뿐. 화면의 slowF 를 같이 쓴다
+  dpr: 2, lite: false, rear: true, adapt: true, every: 1,                  // 화면 화소 배율의 위 끝 · 덧그림(빛 · 물비늘) 끄기 · 뒷줄 그리기 · 느리면 스스로 가볍게 · 몇 프레임에 한 번 그리나 (재 볼 때와 시험에서 바꿔 본다)
   woundArt: true,                                                // 다친 선대를 다친 모습으로 그린다 (끄면 예전의 작은 붕대 표시 · 재 볼 때와 시험에서 바꿔 본다)
   L: { anc: 100, sol: 72, foe: 76, big: 84 }, hm: 3, am: 3, bigHm: 1.5, bigAm: 1.5, ancHp: 5, solHp: 0.6
 };
@@ -80,65 +74,50 @@ var ULT = { inf: 'u_riposte', cav: 'u_stampede', fly: 'u_gale', mar: 'u_landing'
 var MOBS = ['demon', 'ghost', 'shade', 'hellhound', 'gargoyle', 'darkMage', 'demon', 'ghost', 'banshee', 'shade'];
 var BIGS = ['pc_duskL', 'fb_mire', 'fb_spire'];      // 큰 어스름: 갱도 · 들판의 큰 몸을 빌려 쓴다 (이름은 띄우지 않는다)
 var NONAME = '문을 닫은 맹주';      // 이름을 받지 못했을 때 (대괄호 없이). 「첫 맹주」라고 하지 않는다: 맹주 명부의 맨 윗줄은 따로 있다 (lore.js)
-// 이야기는 네 마디뿐이다 (주인 결정): 전투민족이 문을 막는다 · 맹주가 왕을 밀어 넣고 아이들을 찾아 들어간다 · 열 가문이 고리를 내려 빛이 한빛탑이 된다 · 이천 년 뒤 전민동.
-//   곁가지 설정(갚을 것 · 적어 둔 것 · 탑의 아래쪽 이야기)과 가문의 곁말은 넣지 않는다. 모든 줄은 지금 화면의 일만 말한다.
-// 글: {N} 은 맹주의 이름 자리 ({N은} {N이} {N을} {N과} 는 이름 끝 글자에 맞는 조사까지). 선대의 말투는 lore.js 의 가문 말버릇을 따른다
-//   (킹기태 = 앞에 선다 · 썽기원 = 짧고 당당하게 · 김썬규 = 느낌 · 쥬신형 = 해병 말투 · 앗민 = 짧게 끊는다 · 이앙기 = 한 대 · 황대웅 = 요 · 정규창 = 습니다)
+// 글은 장면 표(TREATMENT.md 5장) 그대로다. {N} 은 맹주의 이름 자리 ({N은} {N이} {N을} {N과} 는 이름 끝 글자에 맞는 조사까지). 모든 줄은 지금 화면의 일만 말한다.
+//   병사들이 바꿔 서는 일은 「바꿔 서다」 · 「바꿔 주다」로만 쓴다 (본편이 아껴 두는 낱말은 여기에 쓰지 않는다).
 var T = {
   skip: '건너뛰기', tap: '화면을 누르면 넘어가요', next: '누르면 병과를 골라요',
   nameHead: '귀하의 이름을 입력하세요', nameRule: '한글·영어 1~8자', namePh: '이름',      // 이름 칸의 말은 주인이 정했다
   nameGuide: '되도록 실명을 입력하세요.', nameSeen: '이 이름은 전당에서 다른 사람에게도 보여요.', nameGo: '시작',
-  intro: ['이천 년 전.', '북쪽 끝의 문이 열렸다.\n그 안에서 어스름이 쏟아져 나왔다.', '열 가문이 깃발을 들고 문 앞에 섰다.\n여기서 못 막으면 뒤에는 마을뿐이다.'],
-  introShort: ['이천 년 전, 북쪽 끝의 문이 열렸다.', '열 가문이 깃발을 들고 문 앞에 섰다.'],
-  place: '북쪽 문 앞. 전투민족이라 불린 열 가문이 한 줄로 섰다.',
-  // 싸움 앞의 말 (주인 요청 · 5.60.0): 맹주가 줄 앞에 서서 뒤의 병사들에게 말한다. 마지막 줄에 온 줄이 함성으로 답하고, 「막아라!」에 싸움이 터진다. 지금 화면의 일만 말한다 (아이들 이야기는 왕 앞에서 처음 나온다)
-  rally: ['모두 들어라.', '저 문에서 나오는 것은 끝이 없다. 우리는 이백 명이다.', '우리가 비키면 저것들은 마을까지 간다.', '무서우면 옆 사람을 봐라. 그 사람도 너를 믿고 서 있다.', '오늘 밤 이 줄 뒤로는 하나도 못 보낸다.', '깃발을 들어라!'],
-  rallyShort: ['우리가 비키면 저것들은 마을까지 간다.', '깃발을 들어라!'],
+  sky: ['이천 년 전, 가을.', '밤하늘의 별이\n하루에 하나씩 꺼졌다.', '열흘째 밤,\n열 번째 별이 꺼졌다.', '열하루째,\n북쪽 끝에서 문이 열렸다.', '그 안에서\n어스름이 쏟아져 나왔다.'],
+  ten: ['열 가문이 문 앞에 섰다.', '전투민족이라 불린 사람들이다.', '여기서 못 막으면\n뒤에는 마을뿐이다.'],
+  // 연설 (주인 요청 · 5.60.0): 맹주가 줄 앞에 서서 뒤의 병사들에게 말한다
+  rally: ['모두 들어라.', '저 문에서 나오는 것은 끝이 없다. 우리는 이백 명이다.', '우리가 비키면 저것들은 마을까지 간다.', '무서우면 옆 사람을 봐라. 그 사람도 너를 믿고 서 있다.', '지치면 말해라. 옆에서 바꿔 선다. 혼자 버티는 사람은 없다.', '오늘 밤 이 줄 뒤로는 하나도 못 보낸다.'],
+  flag: '깃발을 들어라!', flagHint: '단추를 누르면 깃발이 올라가요', flagWait: '병사들이 기다리고 있어요. 단추를 눌러요',
   roar: '와아아!', come: '문이 울렸다. 어스름이 몰려온다.', go: '막아라!',
-  // 뒤에 선 병사들의 대답 (주인 요청): 연설의 몇째 줄에 누가 뭐라고 외치나 (말주머니). 갈수록 커진다
-  crowd: { 2: ['못 비킨다!', '우리 마을이다!', '안 된다!'], 3: ['믿는다!', '나도 믿는다!'], 4: ['하나도!', '못 보낸다!', '절대로!'], 5: ['와아아!', '가자!', '막자!', '와아아!'] },
-  // 문 안에서 외치는 소리 (주인이 준 말) · 왕이 빛줄기를 쏘기 앞의 한마디
-  dusk: ['더러운 닌겐들…', '모조리 삼켜 주마!'], duskShort: ['더러운 닌겐들!'], kingSay: '사라져라.', duskName: '어스름',
-  more: '뒤에 남은 사람들까지 모두 달려왔다.', moreSay: ['우리도 싸운다!', '아직 안 졌다!'],
-  rearGone: '뒤가… 뒤에 아무도 없어요.', sweepStill: '왕이 뿜은 빛이 뒤에 선 사람들을 모두 휩쓸었다.',
-  inf: '앞줄은 내가 선다. 하루 종일도 설 수 있다.',
+  // 뒤에 선 병사들의 대답 (주인 요청): 연설의 몇째 줄에 누가 뭐라고 외치나 (말주머니). 갈수록 커진다. roar = 깃발이 오를 때
+  crowd: { 2: ['못 비킨다!', '우리 마을이다!', '안 된다!'], 3: ['믿는다!', '나도 믿는다!'], 4: ['바꿔 선다!', '내가 바꿔 줄게!', '바꿔 선다!'], 5: ['하나도!', '못 보낸다!', '절대로!'], roar: ['와아아!', '가자!', '막자!', '와아아!'] },
+  dusk: ['더러운 닌겐들…', '모조리 삼켜 주마!'], kingSay: '사라져라.', duskName: '어스름', kingName: '어스름의 왕',      // 문 안에서 수백이 한꺼번에 외치는 소리 (주인이 준 말) · 왕의 말은 이 한마디뿐이다
+  inf: '앞줄은 내가 선다. 해 뜰 때까지는 선다.',
   mar: '악! 한 발도 안 물러선다는 것이다!',
+  swap: '바꿔 서라!', swapHint: '단추를 누르면 뒷줄이 바꿔 서요', swapWait: '앞줄이 지쳤어요. 단추를 눌러요', swapSay: ['바꿔!', '우리 차례다!', '비켜라!'], moreSay: ['우리도 싸운다!', '아직 안 졌다!'], moreName: '뒷줄',
   cav: '큰 놈들이 나온다. 한 놈도 못 지나간다!',
   arc: '끝이 안 보인다. 그래도 쏜다.',
   glow: '문 안쪽에서 빛이 모였다.',
   beamStill: '빛줄기가 싸움터를 갈랐다. 가운데 줄이 사라졌다.',
   infHurt: '…방금까지 내 뒤에 있었는데.',
-  pikeClose: '줄을 다시 세운다. 빈자리로 못 들어오게 해!',
-  arcHurt: '…한쪽은 아직 보인다.',
-  cavHurt: '다리가 부러졌다. 그게 어때서!',
-  nowHint: '단추를 누르면 열 가문이 필살기를 쏟아요', now: '지금!', nowWait: '열 가문이 기다리고 있어요. 단추를 눌러요',
-  nowTap: '느낌이 왔어. 지금이야, 남은 걸 다 쏟아!',
+  nowTap: '느낌이 왔어. 지금이야, 남은 걸 다 쏟아!', nowHint: '단추를 누르면 열 가문이 필살기를 쏟아요', now: '지금!', nowWait: '열 가문이 기다리고 있어요. 단추를 눌러요',
   king: '문이 크게 열렸다. 어스름의 왕이 걸어 나왔다.',
-  kimGo: '아이들이 아직 문 안에 있다. 저건 내가 민다.',
+  arcMiss: '…내가? 빗나가?',
+  sweepStill: '왕이 뿜은 빛이 뒤에 선 사람들을 모두 휩쓸었다.', rearGone: '뒤가… 뒤에 아무도 없어요.',
+  kimGo: '문은 안에서도 잡아야 닫힌다. 저건 내가 민다.',
   shoveHint: '단추를 누를 때마다 한 글자씩 외쳐요', shoveCalmHint: '단추를 누르면 왕을 문 안으로 밀어 넣어요', shove: '밀어라!', shoveWait: '{N이} 기다리고 있어요. 단추를 눌러요',
   shout: '내 대에서 끝낸다',
-  cle: '혼자는 안 돼요! 나와요!',
-  kimShut: '…문을 닫아라. 아이들은 내가 찾는다.',
-  pike: '…닫는다. {N}, 잊지 않겠다.',
+  promise: [['cle', '혼자는 안 돼요! 나와요!'], ['kim', '…문을 닫아라. 안쪽은 내가 잡는다.'], ['pike', '해 뜨면 바꿔 주러 온다!'], ['kim', '…천천히 와라.'], ['pike', '…닫는다.']],
   ringHint: '단추를 빠르게 잇달아 눌러요. 쉬면 고리가 다시 올라가요', ring: '당겨라!', ringWait: '열 가문이 줄을 잡고 기다려요. 단추를 잇달아 눌러요',
   ringSlip: '고리가 올라가요! 더 빨리 눌러요', ringNear: '거의 다 왔어요. 조금만 더!',
-  mon: '빛이 문을 잠갔습니다. 이 탑의 불은 꺼뜨리지 않겠습니다.',
+  mon: '이 탑의 불은 꺼뜨리지 않겠습니다.',
   shut: ['어스름은 빛의 탑 아래 갇혔다.\n{N은} 나오지 않았다.'],
   // 싸움이 남긴 것: 열 선대는 모두 살았고, 저마다 크게 다쳤다 (주인 결정). 있는 그대로, 담담하게 말한다
   after: ['앗민은 손가락 둘을, 쥬신형은 한쪽 다리를 잃었다.\n썽기원은 다시는 말을 타지 못했다.\n킹기태는 방패를 들던 팔을 잃었고, 황대웅은 두 손을 데었다.', '정규창은 소리를 듣지 못하게 되었다.\n김썬규는 다시는 날지 못했다.\n이앙기는 한쪽 눈을 잃었고, 이밍규는 얼굴을 데었다.\n킹태곤은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
-  afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
-  dawn: ['긴 밤이 끝나고 해가 떴다.\n열 사람은 탑에서 불씨를 받아 왔다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: [
-    '갑천 가에 천막을 쳤다.\n돌아올 사람들이 길을 찾도록\n밤마다 등잔에 불을 밝혔다.',
-    '천막 자리에 마을이 생겼다.\n전투민족의 마을, 줄여서 전민.\n아이들은 나룻배로 학교에 다녔다.',
-    '갑천에 다리가 놓이고 도시가 자랐다.\n사람들은 빛의 고리를 유리로 둘러\n전망대를 만들었다.',
-    '이천 년 뒤, 대전 전민동.\n한빛탑의 불이 두 번 깜빡였다.\n회관 등잔도 두 번 깜빡였다.'
-  ],
-  peaceShort: ['이천 년 뒤, 대전 전민동.\n빛의 고리는 한빛탑의 전망대가 됐다.\n탑이 깜빡이자 회관 등잔도 깜빡였다.'],
-  last: '오늘, 누가 깃발을 들 것인가.'
+  days: ['해가 떴다.\n문은 밖에서 열리지 않았다.', '열 사람은 날마다 왔다.', '…날마다 왔다.', '그 문은 무늬 없는 깃발에만 열렸다.\n깃발은 문 안에 있었다.'],
+  years: ['천막 자리에 마을이 생겼다.', '전투민족의 마을,\n줄여서 전민.', '갑천에 다리가 놓이고\n도시가 자랐다.', '사람들은 누가 왜\n불을 켜 두었는지 잊었다.'],
+  today: ['이천 년 뒤, 대전 전민동.', '오늘, 누가 깃발을 들 것인가.']
 };
 DS.PROLOGUE_TEXT = T;
 var SYL_FULL = ['내', '대', '에', '서', '끝', '낸', '다'], SYL_SHORT = ['내 대', '에서', '끝낸다'];
+var ECHO_FULL = ['late', 'late', 'late', 'late', 'first', 'first', 'first'], ECHO_SHORT = ['late', 'late', 'first'];      // 문 안의 메아리: 앞의 넷은 그냥 울림이다. 뒤의 셋은 먼저 온다
 var SYL_SND = ['punch', 'hit', 'crit', 'shieldSlam', 'quakeHit', 'thunder', 'thunderBig'];
 function nameOf(k) { return (DS.CAST_NAME && DS.CAST_NAME[k]) || ''; }
 function clsName(k) { return DS.CLASSES[k] ? DS.CLASSES[k].name : ''; }
@@ -171,13 +150,17 @@ function rows() {
   }
   return out;
 }
-// 문 너머의 밤하늘 (성벽 위). 빛의 탑이 여기에 선다
-function drawSky(g) {
-  var w = P.mw * 16, h = P.top * 16, i, gr = g.createLinearGradient(0, 0, 0, h);
+// 문 너머의 밤하늘 (성벽 위). 빛의 탑이 여기에 선다. st = 남은 별 열 개의 밝기 (LINE 차례 · 가문마다 하나) · 깃발이 오를 때 하나씩 밝아진다
+var STAR = { gap: 21, y: 26 }, starTex = {};
+function starAt(i) { var c = (i - 4.5) / 4.5; return { x: P.gx * 16 + 8 + (i - 4.5) * STAR.gap, y: STAR.y + c * c * 8 }; }
+function starCv(col) { if (starTex[col]) return starTex[col]; var c = document.createElement('canvas'); c.width = c.height = 96; var g = c.getContext('2d'), q = g.createRadialGradient(48, 48, 0, 48, 48, 48), i; q.addColorStop(0, col); q.addColorStop(0.25, col + '88'); q.addColorStop(1, col + '00'); g.fillStyle = q; g.fillRect(0, 0, 96, 96); g.fillStyle = '#fffef4'; g.translate(48, 48); for (i = 0; i < 4; i++) { g.rotate(1.5708); g.beginPath(); g.moveTo(-3.4, 0); g.lineTo(0, -34); g.lineTo(3.4, 0); g.fill(); } g.beginPath(); g.arc(0, 0, 7, 0, 6.2832); g.fill(); return (starTex[col] = c); }
+function drawSky(g, st, t, still, seen) {
+  var w = P.mw * 16, h = P.top * 16, i, gr = g.createLinearGradient(0, 0, 0, h); if (seen === false) return;
   gr.addColorStop(0, '#07060f'); gr.addColorStop(0.7, '#150f2a'); gr.addColorStop(1, '#2a1c4a');
   g.fillStyle = gr; g.fillRect(0, 0, w, h + 2);
   g.fillStyle = '#e0c8ff';
-  for (i = 0; i < 46; i++) { g.globalAlpha = 0.25 + (i * 37 % 10) / 20; g.fillRect((i * 53 + i * i * 7) % w, (i * 31 + i * i * 3) % (h - 22), i % 5 ? 0.5 : 1, i % 5 ? 0.5 : 1); }
+  for (i = 0; i < 46; i++) { g.globalAlpha = 0.18 + (i * 37 % 10) / 30; g.fillRect((i * 53 + i * i * 7) % w, (i * 31 + i * i * 3) % (h - 22), i % 5 ? 0.5 : 1, i % 5 ? 0.5 : 1); }
+  if (st) for (i = 0; i < 10; i++) { if (st[i] <= 0.01) continue; var p = starAt(i), r = (9 + 13 * st[i]) * (still ? 1 : 1 + 0.07 * Math.sin(t * 2.1 + i * 1.9)); g.globalAlpha = Math.min(1, 0.35 + 0.65 * st[i]); g.drawImage(starCv(DS.prolArt.WCOL[LINE[i]]), p.x - r, p.y - r, r * 2, r * 2); }
   g.globalAlpha = 1;
   // 성벽 머리: 이 위는 하늘
   g.fillStyle = '#1b1626'; g.fillRect(0, h - 7, w, 8);
@@ -234,19 +217,24 @@ function drawGate(g, c, t, still) {
   g.fillStyle = '#f0c860'; for (i = 0; i < 9; i++) g.fillRect(x0 - 16 + i * 14, 7, 2, 2);
   g.restore();
 }
-// 문 위의 빛: 세 다리와 가는 기둥, 뾰족한 꼭지, 그리고 내려와 걸리는 고리. 치수는 daejeon.js 가 그리는 한빛탑(tower)의 것을 그대로 옮겼다 (높이 270 · 고리는 가운데쯤)
+// 문 위의 빛: 세 다리와 가는 기둥, 뾰족한 꼭지, 그리고 하늘에서 끌어내린 고리 열. 치수는 daejeon.js 가 그리는 한빛탑(tower)의 것을 그대로 옮겼다 (높이 270)
 //   S = { rise 기둥이 솟은 만큼 · ring 고리가 내려온 만큼 · lines 줄이 뻗은 만큼 · lock 잠긴 뒤 흐른 초(잠기기 전 -1) · pull 방금 당긴 힘(0~1 · 줄다리기) · slip 놓쳐서 올라가는 중 } · anc = 열 선대가 선 자리 [{ x, y, c 깃발색 }]
+//   고리 열은 하늘에 남아 있던 별 열 개다. 내려올 때마다 그 안에 다른 땅이 비친다 (5분의 1씩 또렷해진다)
 var TOWER = null;
 function towerPaths() {
   if (TOWER) return TOWER;
   try { TOWER = { legs: new Path2D('M-51 0L-18-103L-7-151H7L18-103L51 0H34L5-103L14 0H-14L-5-103L-34 0Z'), shaft: new Path2D('M-12-123L-8-200L-3-241H3L8-200L12-123Z'), dish: new Path2D('M-58-136L-36-145L-12-150H12L36-145L58-136L45-119L23-114L13-105H-13L-23-114L-45-119Z') }; } catch (x) { TOWER = {}; }
   return TOWER;
 }
+function ringPos(i, S, t, still) {      // 고리 하나의 자리 (지도 화소)
+  var a = starAt(i), q = Math.PI * (1.1 - i / 9 * 1.2), h = P.towerH * 16, cx = P.gx * 16 + 8, by = P.top * 16 + 2, ex = cx + Math.cos(q) * h * 0.38, ey = by - h * 0.5 - Math.sin(q) * h * 0.36, v = S.lock >= 0 ? 1 : cl(S.ring), e = v * v * (3 - 2 * v), j = 0;
+  if (S.lock < 0 && !still) j = 5 * cl(S.pull || 0) + (S.slip && v > 0 ? Math.sin(t * 46 + i) * 1.6 : Math.sin(t * 2.2 + i) * 1.1);
+  return { x: a.x + (ex - a.x) * e, y: a.y - 8 + (ey - a.y + 8) * e + j, r: 9.6 };
+}
 function drawSeal(g, S, anc, t, still) {
-  var cx = P.gx * 16 + 8, by = P.top * 16 + 2, s = P.towerH * 16 / 270, rise = cl(S.rise), ring = cl(S.ring), lock = S.lock >= 0, TP = towerPaths(), i, e;
+  var cx = P.gx * 16 + 8, by = P.top * 16 + 2, s = P.towerH * 16 / 270, rise = cl(S.rise), ring = cl(S.ring), lock = S.lock >= 0, TP = towerPaths(), i, e, AR = DS.prolArt;
   if (rise <= 0) return;
-  var ringY = lock ? -135 : -312 + (312 - 135) * (ring * ring * (3 - 2 * ring)), pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1), pull = lock || still ? 0 : cl(S.pull || 0);
-  if (!lock && !still) ringY += 9 * pull + (S.slip && ring > 0 ? Math.sin(t * 46) * 2.5 : 0);      // 줄다리기: 당기면 덜컥 내려앉고, 놓치면 떨면서 올라간다
+  var pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1), pull = lock || still ? 0 : cl(S.pull || 0), show = lock ? 1 : Math.floor(ring * 5 + 1e-6) / 5;
   g.save(); g.translate(cx, by); g.scale(s, s); g.lineJoin = 'round';
   // 빛기둥의 번짐
   var col = g.createLinearGradient(-52, 0, 52, 0); col.addColorStop(0, 'rgba(255,241,196,0)'); col.addColorStop(0.5, 'rgba(255,241,196,1)'); col.addColorStop(1, 'rgba(255,241,196,0)');
@@ -260,36 +248,32 @@ function drawSeal(g, S, anc, t, still) {
   g.fillRect(-1.5, -270, 3, 46);
   g.restore();
   if (rise >= 1) { g.globalAlpha = 0.35 + 0.3 * pulse; g.fillStyle = '#ff896a'; g.beginPath(); g.arc(0, -270, 9, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(0, -270, 4, 0, 6.2832); g.fill(); }
-  // 고리
-  if (S.lines > 0 || lock) {
-    if (!lock) {
-      g.globalAlpha = 0.28; g.strokeStyle = '#ffd98a'; g.lineWidth = 16; g.beginPath(); g.ellipse(0, ringY, 58, 13, 0, 0, 6.2832); g.stroke();
-      g.globalAlpha = 1; g.strokeStyle = '#ffe9a0'; g.lineWidth = 7; g.beginPath(); g.ellipse(0, ringY, 58, 13, 0, 0, 6.2832); g.stroke();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, ringY, 58, 13, 0, 0, 6.2832); g.stroke();
-    } else if (TP.dish) {
-      e = still ? 1 : cl(S.lock / 0.9);
-      if (e < 1) { g.globalAlpha = (1 - e) * 0.8; g.strokeStyle = '#fff6d8'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, -135, 58 + 150 * e, 13 + 34 * e, 0, 0, 6.2832); g.stroke(); }      // 잠기는 순간 퍼지는 빛 고리
-      g.globalAlpha = 0.34; g.strokeStyle = '#ffd98a'; g.lineWidth = 10; g.stroke(TP.dish);
-      g.globalAlpha = 1; g.fillStyle = '#fff6d8'; g.fill(TP.dish);
-      g.fillStyle = '#ffffff'; g.fillRect(-36, -146, 72, 3);
-      g.fillStyle = '#ff9875'; g.fillRect(-53, -133, 106, 4);
-      g.fillStyle = '#f3d88e'; for (i = 0; i < 16; i++) g.fillRect(-47 + i * 6, -127, 4, 5);
-    }
+  if (lock && TP.dish) {      // 잠기면 탑의 고리(전망대 자리)가 맺힌다
+    e = still ? 1 : cl(S.lock / 0.9);
+    if (e < 1) { g.globalAlpha = (1 - e) * 0.8; g.strokeStyle = '#fff6d8'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, -135, 58 + 150 * e, 13 + 34 * e, 0, 0, 6.2832); g.stroke(); }      // 잠기는 순간 퍼지는 빛 고리
+    g.globalAlpha = 0.34 * e; g.strokeStyle = '#ffd98a'; g.lineWidth = 10; g.stroke(TP.dish);
+    g.globalAlpha = e; g.fillStyle = '#fff6d8'; g.fill(TP.dish);
+    g.fillStyle = '#ffffff'; g.fillRect(-36, -146, 72, 3);
+    g.fillStyle = '#ff9875'; g.fillRect(-53, -133, 106, 4);
+    g.fillStyle = '#f3d88e'; for (i = 0; i < 16; i++) g.fillRect(-47 + i * 6, -127, 4, 5);
   }
   g.restore();
-  // 열 가문의 줄: 선 자리에서 고리까지. 고리가 내려올수록 왼쪽부터 하나씩 환해진다. 잠기면 스러진다
-  var la = lock ? (still ? 0.35 : cl(1 - S.lock / 1.4)) : 1, reach = cl(S.lines);
+  // 열 가문의 줄: 선 자리에서 제 고리까지. 고리가 내려올수록 왼쪽부터 하나씩 환해진다. 잠기면 스러진다
+  var la = lock ? (still ? 0.35 : cl(1 - S.lock / 1.4)) : 1, reach = cl(S.lines), R = []; for (i = 0; i < 10; i++) R.push(ringPos(i, S, t, still));
   if (anc && reach > 0 && la > 0) {
     g.lineCap = 'round';
     for (i = 0; i < anc.length; i++) {
-      var a = anc[i], ex = cx + ((i - (anc.length - 1) / 2) / ((anc.length - 1) / 2 || 1)) * 56 * s, ey = by + ringY * s, lit = lock || ring * anc.length > i + 0.02;
-      var tx = a.x + (ex - a.x) * reach, ty = a.y + (ey - a.y) * reach, mx = (a.x + tx) / 2 + (a.x - cx) * 0.18 * (1 - 0.85 * pull), my = (a.y + ty) / 2;      // 당기는 순간 줄이 곧게 펴진다
+      var a = anc[i], ex = R[i].x, ey = R[i].y + R[i].r, lit = lock || ring * anc.length > i + 0.02;
+      var tx = a.x + (ex - a.x) * reach, ty = a.y + (ey - a.y) * reach, mx = (a.x + tx) / 2 + (a.x - cx) * 0.18 * (1 - 0.85 * pull), my = (a.y + ty) / 2 + 12 * (1 - pull);      // 당기는 순간 줄이 곧게 펴진다
       g.globalAlpha = la * Math.min(1, (lit ? 0.95 : 0.4) + 0.4 * pull); g.strokeStyle = a.c; g.lineWidth = (lit ? 2 : 0.9) + 1.1 * pull;
       g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, tx, ty); g.stroke();
       if (lit) { g.globalAlpha = la * 0.8; g.strokeStyle = '#ffffff'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, tx, ty); g.stroke(); }
     }
   }
   g.globalAlpha = 1;
+  // 고리 열: 별이 고리가 되고, 그 안에 다른 땅이 비친다
+  var grow = lock ? 1 : cl((rise - 0.4) / 0.6);
+  if (grow > 0) for (i = 0; i < 10; i++) { var q = R[i]; AR.orb(g, q.x, q.y, q.r * (0.5 + 0.5 * grow), LINE[i], lock ? 1 : 0.55 + 0.45 * ring, Math.max(show, 0.04), true); }
 }
 
 // 뒤에서 차례를 기다리는 가문 사람들: 엔진에 넣지 않고 그림으로만 세운다 (한 사람이 쓰러지면 여기서 한 사람이 앞으로 나간다)
@@ -307,6 +291,7 @@ function rearBuild(list) {
   }
   return { L: L, y0: y0, h: y1 - y0 + 1 };
 }
+function rearPut(R, r) { r.on = true; if (!R) return; var g = R.L[r.p].g, px = r.x * 16, py = (r.y - R.y0) * 16; g.fillStyle = 'rgba(0,0,0,.26)'; g.fillRect(px + 4, py + 13, 8, 2); try { g.drawImage(DS.spriteCanvas(r.spr, null, { hd: 1 }), px + 1.5, py + 1, 13, 13); } catch (x) {} }      // 물러난 사람이 뒷줄에 선다
 function rearTake(R, r) { r.on = false; if (R) R.L[r.p].g.clearRect(r.x * 16, (r.y - R.y0) * 16, 16, 16); }
 function drawRear(g, R, t, still, cheer, cam, vh, B) {
   if (!R || R.y0 * 16 > cam.y + vh + 8 || (R.y0 + R.h) * 16 < cam.y - 8) return;
@@ -323,6 +308,18 @@ function drawRear(g, R, t, still, cheer, cam, vh, B) {
   g.imageSmoothingEnabled = sm;
   if (B) drawFlags(g, B, t, still, ce, slide);
 }
+// 바꿔 선 사람들: 지친 앞줄이 뒷줄의 빈자리로 걸어 돌아간다 (그림만). 닿으면 뒷줄에 선다
+function drawWalk(g, B, t) {
+  for (var i = B.walk.length - 1; i >= 0; i--) {
+    var w = B.walk[i], q = cl((t - w.t0) / w.dur), x = w.x + (w.r.x - w.x) * q, y = w.y + (w.r.y - w.y) * q, c;
+    if (q >= 1) { w.r.spr = w.spr; rearPut(B.rearL, w.r); B.walk.splice(i, 1); continue; }
+    try { c = DS.spriteCanvas(w.spr, null, { hd: 1, step: 1 + (Math.floor(t * 7 + i) % 2) }); g.fillStyle = 'rgba(0,0,0,.26)'; g.fillRect(x * 16 + 4, y * 16 + 13, 8, 2); g.imageSmoothingEnabled = true; g.save(); g.translate(x * 16 + 8, y * 16 + 14); g.transform(1, 0, 0.1, 0.93, 0, 0); g.drawImage(c, -7.5, -14, 15, 15); g.restore(); } catch (x0) {}
+  }
+}
+// 열 선대의 깃발 (가문의 무늬). B.fl[i] = 0 땅을 본다 → 1 곧게 섰다. 줄에 꽂혀 있다가 왕의 기운에 넘어진다
+function drawBanners(g, B, t, still) {
+  for (var i = 0; i < 10; i++) { var a = B.anc[LINE[i]]; if (!a || B.flDown[i]) continue; DS.prolArt.flag(g, a.post.x * 16 + 8 + (i < 5 ? -7 : 7), P.lineY * 16 + 14, 31, LINE[i], still ? 0 : t, B.fl[i], i < 5 ? -1 : 1); }
+}
 // 뒤에 선 가문들의 깃발 (글자도 무늬도 없는 가문 빛깔의 천): 연설 앞에서는 낮게, 「깃발을 들어라!」에 한꺼번에 올라간다. 그 자리의 사람이 쓰러지면 깃발도 없다
 function drawFlags(g, B, t, still, ce, slide) {
   var i, f, up = B.flagUp, h, x, y, w, q;
@@ -338,13 +335,15 @@ function drawFlags(g, B, t, still, ce, slide) {
   }
 }
 // ── 문 안의 눈 · 앞마당의 안개 (어스름이 나오기 앞) ──
-var EYES = [[-1.1, 2.7, 1], [0.9, 2.2, 1.2], [-0.2, 3.3, 0.9], [1.7, 3.1, 0.8], [-1.9, 3.2, 0.8], [0.3, 1.6, 1.5], [-1.4, 1.7, 1], [1.4, 1.5, 0.9], [-0.7, 2.2, 0.8], [0.6, 2.9, 0.7], [-2, 2.3, 0.7], [2, 2.3, 0.7], [-0.4, 1.1, 0.8], [1.1, 3.6, 0.7]];
+//   한 사람이 아니다: 하얀 눈이 수백 개다 (mon6 의 그늘 병사와 같은 눈빛)
+var EYES = []; (function () { for (var i = 0; i < 150; i++) { var a = Math.sin(i * 91.7 + 3) * 43758.5, b = Math.sin(i * 47.3 + 9) * 24634.6, c = Math.sin(i * 13.9 + 5) * 11213.7; a -= Math.floor(a); b -= Math.floor(b); c -= Math.floor(c); EYES.push([(a - 0.5) * 4.5, 1.1 + b * 2.9, 0.34 + 0.5 * c * (0.5 + b * 0.6)]); } })();
 function drawEyes(g, a, t, still) {      // a = 0..1: 눈이 하나둘 켜진다
-  var n = Math.ceil(EYES.length * a), i, e, x, y, r, k;
-  for (i = 0; i < n; i++) {
-    e = EYES[i]; k = still ? 1 : Math.sin(t * 1.7 + i * 2.3) > 0.94 ? 0.1 : 1; x = (P.gx + 0.5 + e[0]) * 16; y = (P.top + e[1]) * 16; r = e[2] * 1.7;
-    g.fillStyle = 'rgba(255,60,80,.28)'; g.beginPath(); g.ellipse(x, y, r * 4, r * 2.2, 0, 0, 6.2832); g.fill();
-    g.fillStyle = i % 3 === 1 ? '#ffd24a' : '#ff5468'; g.beginPath(); g.ellipse(x - r * 1.4, y, r, r * 0.62 * k, 0.35, 0, 6.2832); g.ellipse(x + r * 1.4, y, r, r * 0.62 * k, -0.35, 0, 6.2832); g.fill();
+  var n = Math.ceil(EYES.length * Math.pow(cl(a), 1.5)), i, e, x, y, r, k, col;
+  g.fillStyle = 'rgba(150,120,255,.16)'; g.beginPath(); for (i = 0; i < n; i++) { e = EYES[i]; x = (P.gx + 0.5 + e[0]) * 16; y = (P.top + e[1]) * 16; r = e[2] * 1.7; g.moveTo(x + r * 3.4, y); g.ellipse(x, y, r * 3.4, r * 2, 0, 0, 6.2832); } g.fill();
+  for (col = 0; col < 2; col++) {
+    g.fillStyle = col ? '#ffffff' : 'rgba(214,204,255,.86)'; g.beginPath();
+    for (i = col; i < n; i += 2) { e = EYES[i]; k = still ? 1 : Math.sin(t * 1.7 + i * 2.3) > 0.95 ? 0.12 : 1; x = (P.gx + 0.5 + e[0]) * 16; y = (P.top + e[1]) * 16; r = e[2] * 1.7; g.moveTo(x - r * 0.4, y); g.ellipse(x - r * 1.4, y, r, r * 0.62 * k, 0.35, 0, 6.2832); g.moveTo(x + r * 2.4, y); g.ellipse(x + r * 1.4, y, r, r * 0.62 * k, -0.35, 0, 6.2832); }
+    g.fill();
   }
 }
 function drawMist(g, a) {
@@ -371,8 +370,8 @@ function drawAura(g, x, y, k, t, still) {      // x, y = 왕의 발밑 가운데
 }
 function drawAuraLight(g, x, y, k, t, still) {
   var gr, r = 92 * k, i, a, q; g.save(); g.globalCompositeOperation = 'lighter';
-  gr = g.createRadialGradient(x, y - 36, 4, x, y - 36, r); gr.addColorStop(0, 'rgba(190,50,120,' + (0.3 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(100,30,170,' + (0.2 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,10,120,0)'); g.fillStyle = gr; g.fillRect(x - r, y - 36 - r, r * 2, r * 2);
-  g.fillStyle = '#ff6aa0'; for (i = 0; i < 22; i++) { q = still ? (i * 0.37) % 1 : (t * (0.5 + (i % 5) * 0.12) + i * 0.37) % 1; a = (1 - q) * Math.min(1, k); g.globalAlpha = a; g.fillRect(x + Math.sin(i * 2.4) * 38 * k + Math.sin(t * 3 + i) * 3, y - q * 120 * k, 1.8, 4 + 5 * (1 - q)); }      // 치솟는 불티
+  gr = g.createRadialGradient(x, y - 36, 4, x, y - 36, r); gr.addColorStop(0, 'rgba(190,50,120,' + (0.12 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(100,30,170,' + (0.12 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,10,120,0)'); g.fillStyle = gr; g.fillRect(x - r, y - 36 - r, r * 2, r * 2);
+  g.fillStyle = '#ff6aa0'; for (i = 0; i < 22; i++) { if (Math.abs(Math.sin(i * 2.4)) < 0.55) continue; q = still ? (i * 0.37) % 1 : (t * (0.5 + (i % 5) * 0.12) + i * 0.37) % 1; a = (1 - q) * Math.min(1, k); g.globalAlpha = a; g.fillRect(x + Math.sin(i * 2.4) * 38 * k + Math.sin(t * 3 + i) * 3, y - q * 120 * k, 1.8, 4 + 5 * (1 - q)); }      // 치솟는 불티
   g.restore();
 }
 // ── 왕의 빛줄기: 입 앞에 모인 빛이 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다. 지나간 자리는 한 박자 뒤에 터진다 ──
@@ -406,7 +405,7 @@ function drawBlast(g, b, now) {      // 터지는 자리: 번쩍 → 부풀며 �
 }
 // ── 말주머니: 병사들의 대답(하얀 주머니) · 문 안에서 외치는 소리(검은 가시 주머니 · 떨린다). 화면 좌표에 그린다 ──
 function drawBubble(g, b, px, py, W, H, fam, now, still) {
-  var q = now - b.t0, dark = b.dark, s = still ? 1 : q < 0.22 ? 1.18 * Math.sin(Math.min(1, q / 0.18) * 1.5708) : 1 + 0.18 * Math.max(0, 1 - (q - 0.22) / 0.12), a = still ? 1 : cl((b.dur - q) / 0.3), fs = dark ? Math.min(b.big ? 40 : 32, W * (b.big ? 0.098 : 0.08), H * 0.09) : Math.min(16, Math.max(12.5, W * 0.037)), i;
+  var loud = b.loud, q = now - b.t0, dark = b.dark, s = still ? 1 : q < 0.22 ? 1.18 * Math.sin(Math.min(1, q / 0.18) * 1.5708) : 1 + 0.18 * Math.max(0, 1 - (q - 0.22) / 0.12), a = still ? 1 : cl((b.dur - q) / 0.3), fs = dark ? Math.min(b.big ? 40 : 32, W * (b.big ? 0.098 : 0.08), H * 0.09) : Math.min(16, Math.max(12.5, W * 0.037)) * (loud ? 1.7 : 1), i;
   if (a <= 0 || q < 0) return;
   g.save(); g.font = (dark ? '800 ' : '700 ') + fs.toFixed(1) + 'px ' + fam; var tw = g.measureText(b.text).width, w = tw / 2 + (dark ? fs * 0.95 : 9);
   if (dark && w * 1.46 > W / 2 - 4) { fs *= (W / 2 - 4) / (w * 1.46); g.font = '800 ' + fs.toFixed(1) + 'px ' + fam; w = g.measureText(b.text).width / 2 + fs * 0.95; }      // 좁은 화면: 가시까지 화면 안에
@@ -444,6 +443,10 @@ function drawScorch(g, B, t, still) {
     if (d.k === 'blood') { g.fillStyle = 'rgba(122,16,30,.8)'; g.beginPath(); g.ellipse(cx, cy, 6.5, 2.6, 0, 0, 6.2832); g.fill(); g.fillStyle = 'rgba(170,30,44,.8)'; g.beginPath(); g.ellipse(cx - 1.5, cy - 0.3, 3, 1.2, 0, 0, 6.2832); g.fill(); g.fillRect(cx + 7, cy + 1.5, 2, 1); g.fillRect(cx - 9.5, cy - 1.5, 1.5, 1); }
     else if (d.k === 'shield') {      // 떨어진 방패 (글자도 무늬도 없는 둥근 방패)
       g.save(); g.translate(cx + 7, cy + 1); g.rotate(-0.5); g.fillStyle = '#120e1c'; g.beginPath(); g.ellipse(0, 0, 6.2, 4.4, 0, 0, 6.2832); g.fill(); g.fillStyle = '#5b7fb8'; g.beginPath(); g.ellipse(0, 0, 5.2, 3.5, 0, 0, 6.2832); g.fill(); g.fillStyle = '#e8c15a'; g.beginPath(); g.ellipse(0, 0, 1.6, 1.1, 0, 0, 6.2832); g.fill(); g.restore();
+    } else if (d.k === 'horse') {      // 쓰러진 말: 옆으로 누웠다. 빈 안장
+      g.save(); g.translate(cx, cy - 1); g.lineCap = 'round'; g.lineJoin = 'round'; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 4, 17, 4.5, 0, 0, 6.2832); g.fill();
+      [['#120e1c', 1.5], ['#241f2c', 0]].forEach(function (q) { var w = q[1]; g.strokeStyle = g.fillStyle = q[0]; g.lineWidth = 2.6 + w; g.beginPath(); g.moveTo(-8, 2); g.lineTo(-13, 7); g.lineTo(-19, 6.4); g.moveTo(-5, 3); g.lineTo(-8, 8.6); g.lineTo(-13, 9.6); g.moveTo(6, 3); g.lineTo(10, 8.2); g.lineTo(16, 7.6); g.moveTo(8, 2); g.lineTo(14, 5.4); g.lineTo(19, 3.4); g.stroke(); g.beginPath(); g.ellipse(0, 0, 11 + w / 2, 5 + w / 2, 0.06, 0, 6.2832); g.fill(); g.beginPath(); g.ellipse(13.5, -3, 6 + w / 2, 2.9 + w / 2, -0.35, 0, 6.2832); g.fill(); g.beginPath(); g.ellipse(20, -4, 4.4 + w / 2, 2.3 + w / 2, 0.25, 0, 6.2832); g.fill(); });
+      g.strokeStyle = '#8fd8e6'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(9, -5); g.quadraticCurveTo(13, -8, 18, -6.4); g.moveTo(-11, 0); g.quadraticCurveTo(-17, -3, -19, 1); g.stroke(); g.fillStyle = '#120e1c'; g.beginPath(); g.ellipse(-0.5, -3.6, 5.6, 2.9, 0.1, 0, 6.2832); g.fill(); g.fillStyle = '#c8383c'; g.beginPath(); g.ellipse(-0.5, -3.9, 4.7, 2.1, 0.1, 0, 6.2832); g.fill(); g.fillStyle = '#e8bb45'; g.fillRect(-1.2, -5.6, 1.4, 3.2); g.restore();
     } else if (d.k === 'banner') {      // 쓰러진 깃발: 깃대와 천 (글자 없음)
       g.save(); g.translate(cx, cy); g.scale(d.f || 1, 1); g.rotate(0.16);
       g.strokeStyle = '#120e1c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-13, 0); g.lineTo(13, 0); g.stroke(); g.strokeStyle = '#8a6a44'; g.lineWidth = 1.2; g.stroke();
@@ -570,13 +573,13 @@ var WPOST = {
     wStain(g, 23.3, 47.8, 2.6, 1.6);
   }); }
 };
-function woundSpec(cls) {
+function woundSpec(cls, vary) {      // vary: 'up' 고개를 든 킹태곤 · 'old' 머리가 센 뒤 (날마다 온 사람들)
   if (!WPOST[cls] || !AT || !HT) return null;
   var orig = WREG[cls] || DS.lookName(cls, 10), hs = orig.indexOf('#'), sp = DS.artSpecOf(hs > 0 ? orig.slice(0, hs) : orig, null, hs > 0 ? orig.slice(hs + 1) : '');
   if (!sp || !sp.S) return null;
   var S = {}, k, lurch = WLIMP[cls] || 0.04;
   for (k in sp.S) S[k] = sp.S[k];
-  S.ride = 0; S.bust = 0; S.bend = WBEND[cls] || 0.06;      // 탈것에서 내렸다 (썽기원 · 김썬규)
+  S.ride = 0; S.bust = 0; S.bend = vary === 'up' ? -0.05 : (WBEND[cls] || 0.06) + (vary === 'old' ? 0.1 : 0); if (vary === 'old') S.age = 'elder';      // 탈것에서 내렸다 (썽기원 · 김썬규)
   S.post = function (g, S2, upper, headT) { WPOST[cls](g, S2, upper, headT); wGrim(g, S2, headT); };
   S.items = (S.items || []).filter(function (n) { return !(cls === 'inf' && n === 'shield'); });
   if (cls === 'inf' || cls === 'fly') S.noBackArm = 1;
@@ -588,8 +591,9 @@ function woundSpec(cls) {
       DS.artHuman(g, S); g.restore();
     } };
 }
+DS.prologueFigName = function (cls, old) { return wArt() && WPOST[cls] ? 'pw' + (old ? 'old' : '') + cls : DS.lookName(cls, 10); };      // 날마다 온 열 사람 (prolart.js days)
 DS.prologueWoundName = function (cls) { return wArt() && WPOST[cls] ? wName(cls, WREG[cls] || DS.lookName(cls, 10)) : null; };      // 다친 모습의 그림 이름 (한 장으로 보기 tools/prolsheet.js · 시험)
-if (DS.artSpec2) { var artSpec0 = DS.artSpec2; DS.artSpec2 = function (name) { var m = /^pw([a-z]+)$/.exec(name), w = m ? woundSpec(m[1]) : null; return w || artSpec0.apply(this, arguments); }; }
+if (DS.artSpec2) { var artSpec0 = DS.artSpec2; DS.artSpec2 = function (name) { var m = /^pw(old|up)?(inf|cav|fly|mar|pike|arc|cle|mon|mag|sha)$/.exec(name), w = m ? woundSpec(m[2], m[1]) : null; return w || artSpec0.apply(this, arguments); }; }
 // 다친 순간 발밑에 떨어진 핏방울 (그림만 · 땅 위, 사람들 아래)
 var WDROP = [[-0.34, 0.62, 2.1], [0.3, 0.74, 1.5], [-0.1, 0.92, 1.1], [0.52, 0.5, 0.9]];
 function drawDrops(g, list) {      // 한 빛깔에 한 번씩만 칠한다 (방울마다 따로 칠하지 않는다)
@@ -705,7 +709,7 @@ function spec(cls, L, id) {
 function Battle(short, heroTag, wait) {
   var R = rows(), sim = new DS.Sim({ map: R, seed: 300, inv: {}, mode: 'scn', objective: null }), self = this;
   this.rows = R; this.sim = sim; this.short = !!short; this.anc = {}; this.sol = []; this.spawned = 0; this.kills = 0; this.fell = 0; this.ults = 0; this.gate = 0; this.kimIn = false; this.bigs = 0; this.qT = 0; this.keepT = 0; this.bend = 0; this.holding = true; this.rear = []; this.rearL = null; this.more = 0; this.solN = 0; this.moreQ = []; this.king = null;
-  this.crowd = null; this.rearIn = null; this.flags = []; this.flagUp = 0.3; this.horde = []; this.poured = false;
+  this.crowd = null; this.rearIn = null; this.walk = []; this.fl = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; this.flTo = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; this.flDown = {}; this.tired = 0; this.tiredTo = 0; this.kneel = 0; this.kneelTo = 0; this.guardOn = false; this.frozen = false; this.look = ''; this.swaps = []; this.flags = []; this.flagUp = 0.3; this.horde = []; this.poured = false;
   this.back = 0; this.burstN = 0; this.gap = null; this.wound = {}; this.scorch = []; this.decals = []; this.beams = []; this.solLive = 0;
   this.want = (short ? P.foesShort : P.foes).hold; this.open = true;
   LINE.forEach(function (cls, i) {
@@ -714,13 +718,14 @@ function Battle(short, heroTag, wait) {
     u.id = 'anc_' + cls; u.x = x; u.y = P.lineY; u.name = nameOf(cls); u.pro = 'anc';
     u.mhp = u.hp = Math.round(u.mhp * P.ancHp); u.mp = u.mmp = 9999;
     u.ult = ULT[cls]; u.ultP = u.ultR = 1; u.uc = 20 + (i * 37) % 60;
+    u.flag = false;      // 깃발은 손에 들지 않고 줄에 꽂는다 (drawBanners)
     u.st = 'side';      // 병사는 제 가주 곁에서 싸운다 (엔진의 「곁에」 태세)
     var a = sim.add(u); if (!a) return; self.anc[cls] = a; a.holdT = 1e9; a.post = { x: x, y: P.lineY, i: i };      // 줄을 지킨다: 닿는 적만 치고 자리를 뜨지 않는다 (엔진의 「옮긴 자리 지키기」). 마지막에 풀어 준다
     for (var j = 0; j < (short ? P.solShort : P.sol); j++) self.soldier(a, x + (j % 2), P.lineY + 2 + Math.floor(j / 2));
   });
   // 문을 닫은 맹주: 한창때의 싸움꾼 (갑옷 · 칼 · 금빛 이마 띠와 망토 · art3.js 의 warlord_mundong). 본편 맺음의 노인(elder_mundong)과 같은 사람이라 빛깔을 맞췄다. 줄 뒤에서 지켜보다가 왕이 나오면 혼자 나선다 (그동안은 누구도 그를 노리지 않는다)
   var k = spec('mon', P.L.anc, 9099);
-  this.kimPost = { x: P.gx - 6, y: P.lineY + 1 };
+  this.kimPost = { x: P.gx - 5, y: P.lineY + 5 };      // 앞줄과 뒷줄 사이. 왕의 빛이 비켜 가는 자리다
   k.id = 'kim'; k.x = wait ? P.gx : this.kimPost.x; k.y = wait ? P.lineY - 3 : this.kimPost.y; k.name = heroTag || NONAME; k.pro = 'kim'; k.look = null; k.sprite = LORD; k.pal = null; k.flag = true; k.flagCol = '#f6cf57'; k.hero = true;      // 왼쪽 뒤에서 지켜본다 (빛줄기가 지나는 가운데 줄 밖)
   k.mhp = k.hp = k.mhp * 20; k.mp = k.mmp = 9999; k.skills = [];
   this.kim = sim.add(k); if (this.kim) this.kim.holdT = 1e9;
@@ -763,9 +768,9 @@ BP.march = function (dur) {
 BP.refill = function (t) { this.rear.forEach(function (r) { r.on = true; }); try { this.rearL = P.rear ? rearBuild(this.rear) : null; } catch (x) { this.rearL = null; } this.rearIn = { t0: t, dur: 1.8 }; this.flagUp = 1; };
 // 왕의 빛줄기가 x 칸까지 훑었다: 거기까지의 뒤에 선 사람들과, 줄 뒤쪽의 병사가 쓰러진다. 선대는 다치지 않는다 (이미 모두 크게 다쳤다)
 BP.sweepTo = function (x) {
-  var sim = this.sim, self = this, out = [], y0 = P.lineY + 3;
+  var sim = this.sim, self = this, out = [];
   this.rear.forEach(function (r) { if (r.on && r.x <= x) { out.push({ x: r.x, y: r.y, spr: r.spr }); rearTake(self.rearL, r); } });
-  this.sol.forEach(function (u) { if (!u.dead && u.x <= x && u.y >= y0) sim.kill(u, null); });
+  this.sol.forEach(function (u) { if (!u.dead && u.x <= x) sim.kill(u, null); });
   this.moreQ = [];
   return out;
 };
@@ -788,6 +793,7 @@ BP.spawn = function (y, big) {
     mist = !y && this.spawned % 5 >= 2;      // 다섯에 둘은 문으로 걸어 나오고, 셋은 문 앞마당의 어스름 속에서 솟는다 (가운데로만 몰리지 않게 넓게)
     u = DS.enemySpec(t, P.L.foe, { diff: 1, hm: P.hm, am: P.am, x: mist ? 2 + Math.floor(sim.rand() * (P.mw - 4)) : P.gx - 2 + Math.floor(sim.rand() * 5), y: mist ? P.top + 5 + Math.floor(sim.rand() * 4) : y || P.top + 2 + Math.floor(sim.rand() * 3) });
     if (!u.pal && DS.ART_ZV && DS.ART_ZV[u.sprite] && DS.ART_ZV[u.sprite].nether) u.pal = 'z:nether';      // 보랏빛 땅의 빛깔 (sprites2.js 가 본편 화면의 땅을 보고 하던 일)
+    if (DS.ART === 'new' && DS.mon6 && P.shade.length) { var sd = P.shade[this.spawned % P.shade.length]; if (DS.mon6.MON6[sd]) { u.sprite = sd; u.pal = null; } }      // 새 그림의 그늘 병사 (mon6.js)
     u.pro = 'foe';
   }
   u.exp = 0; u.gold = 0;
@@ -803,12 +809,13 @@ BP.step = function (dt) {
   for (k in this.anc) { a = this.anc[k]; if (a.dead) continue; if (this.wound[k]) { if (a.hp < a.mhp * 0.14 || a.hp > a.mhp * 0.36) a.hp = Math.round(a.mhp * 0.28); } else if (a.hp < a.mhp * 0.45) a.hp = Math.round(a.mhp * 0.8); }      // 선대는 쓰러지지 않는다 (틱마다 살핀다). 다친 선대의 체력 막대는 낮게 머문다
   for (i = 0; i < this.sol.length; i++) if (!this.sol[i].dead) n++;
   this.solLive = n;
+  if (this.guardOn) for (i = 0; i < this.sol.length; i++) { s = this.sol[i]; if (!s.dead) s.hp = Math.max(s.hp, Math.round(s.mhp * 0.7)); }      // 손을 기다리는 동안에는 줄이 줄지 않는다 (언제까지나 버틴다)
   if (n <= P.keep) for (i = 0; i < this.sol.length; i++) { s = this.sol[i]; if (!s.dead && s.hp < s.mhp * 0.5) s.hp = Math.round(s.mhp * 0.8); }      // 마지막 몇은 끝까지 선다
   this.qT -= dt; this.keepT -= dt;
   if (this.open && this.qT <= 0) {
     var lv = this.live('enemy');
     if (this.burstN > 0 && lv < P.maxFoes) { this.qT = 0.1; for (i = 0; i < 3 && this.burstN > 0; i++) { this.spawn(); this.burstN--; } }      // 물결: 한꺼번에 무더기로
-    else if (lv < this.want) { this.qT = 0.22; this.spawn(); this.spawn(); }
+    else if (lv < this.want * (this.want0 || 1)) { this.qT = 0.22; this.spawn(); this.spawn(); }
   }
   if (this.keepT <= 0) {
     this.keepT = 0.4;
@@ -843,6 +850,47 @@ BP.maul = function (x1, frac) {
   this.moreQ = [];
   return out;
 };
+// 바꿔 선다: 지친 앞줄은 뒷줄의 빈자리로 걸어 돌아가고, 뒷줄에서 집마다 n 명이 달려 나온다. 돌려주는 것 = { back, come, run [[사람, x, y]] } (달리기는 다음 박자에 건다: 화면이 새 사람을 먼저 세워야 한다)
+BP.swap = function (n, t) {
+  var self = this, sim = this.sim, out = { back: 0, come: 0, run: [] }, sprOf = function (c) { return DS.lookName(c, DS.tierOfL(P.L.sol)); }, free;
+  this.moreQ = [];
+  LINE.forEach(function (cls) {      // 나올 사람: 앞에 선 사람부터
+    var a = self.anc[cls], L = self.rear.filter(function (r) { return r.on && r.cls === cls; }).sort(function (p, q) { return p.y - q.y; }).slice(0, n);
+    if (!a || a.dead) return; L.forEach(function (r, j) { rearTake(self.rearL, r); out.run.push([r, a, a.post.x + (j % 2), P.lineY - 2 + Math.floor(j / 2) + self.back]); });
+  });
+  free = this.rear.filter(function (r) { return !r.on; }).sort(function (p, q) { return q.y - p.y; });
+  this.sol.forEach(function (u) { if (u.dead) return; var k = -1, bd = 1e9; free.forEach(function (r, i) { var d = Math.abs(r.x - u.x) + (r.cls === u.cls ? 0 : 6) + (41 - r.y) * 0.5; if (d < bd) { bd = d; k = i; } }); self.fade(u, 0.05); out.back++; if (k >= 0) { var r = free.splice(k, 1)[0]; r.cls = u.cls; self.walk.push({ spr: sprOf(u.cls), x: u.x, y: u.y, r: r, t0: t + (u.x % 5) * 0.05, dur: 0.9 + Math.abs(r.y - u.y) * 0.1 }); } });
+  this.sol = []; out.run = out.run.map(function (q) { var m = self.soldier(q[1], q[0].x, q[0].y); if (!m) return null; m.busy = 1.2; out.come++; return [m, q[2], q[3]]; }).filter(Boolean);
+  this.swaps.push(out.come); return out;
+};
+BP.runUp = function (list) { var sim = this.sim; list.forEach(function (q) { var u = q[0], p; if (u.dead) return; p = sim.freeNear(q[1], q[2], u.mt || 'foot', 5); if (p) { sim.moveTo(u, p.x, p.y); sim.emit({ t: 'move', id: u.id, x: p.x, y: p.y, dur: 0.34 + 0.04 * (u.x % 4) }); } }); };
+// 새 줄이 어스름을 밀어낸다: 줄 앞의 것들이 뒤로 날아가고, 셋에 하나는 쓰러진다
+BP.shovel = function (k) {
+  var sim = this.sim, self = this, out = [], n = 0;
+  sim.units.slice().forEach(function (u) { if (u.dead || u.side !== 'enemy' || u === self.king || u.y < P.lineY - 10) return; var far = 3 + (n % 3); if (u.pro === 'foe' && n++ % 3 < k) { out.push({ x: u.x, y: u.y, spr: u.sprite, pal: u.pal }); self.fade(u, 0.05); self.kills++; return; } var p = sim.freeNear(u.x, Math.max(P.top + 7, u.y - far), u.mt || 'foot', 5); if (p) { u.order = null; u.busy = Math.max(u.busy || 0, 0.7); sim.moveTo(u, p.x, p.y); sim.emit({ t: 'knock', id: u.id, x: p.x, y: p.y }); } });
+  return out;
+};
+// 남은 사람들이 빈자리를 메워 다시 줄을 선다 (맹주가 선 둘레는 비워 둔다)
+BP.closeRanks = function () {
+  var on = this.rear.filter(function (r) { return r.on; }), k = this.kimPost, cells = [], y, x, rows = P.rows;
+  this.walk.forEach(function (w) { if (on.indexOf(w.r) < 0) on.push(w.r); }); this.walk = [];
+  for (y = 0; y < rows.length; y++) for (x = 0; x < 20; x++) { var cx = P.gx - 9 + ((x % 2) ? 1 : -1) * Math.ceil(x / 2) + 9; if (Math.hypot(cx - k.x, (rows[y] - k.y) * 1.2) < 2.6) continue; cells.push([cx, rows[y]]); }
+  on.sort(function (a, b) { return a.y - b.y; }).forEach(function (r, i) { var c = cells[i] || [r.x, r.y]; r.x = c[0]; r.y = c[1]; r.on = true; });
+  this.rear = on; try { this.rearL = P.rear ? rearBuild(on) : null; } catch (e) { this.rearL = null; } this.flags = this.flags.filter(function (f) { return on.indexOf(f.r) >= 0; }); return on.length;
+};
+// 왕이 나온다: 어스름이 스스로 길을 비켜 양쪽에 늘어선다. 그때부터 엔진은 서 있다 (frozen)
+BP.part = function () {
+  var sim = this.sim, L = [], R = [], s, c, y, SL = [], SR = [];
+  for (c = 4; c <= 9; c++) for (y = P.top + 9; y <= P.lineY - 4; y++) { SL.push([P.gx - c, y]); SR.push([P.gx + c, y]); }
+  sim.units.forEach(function (u) { if (u.dead || u.side !== 'enemy') return; (u.x < P.gx ? L : R).push(u); }); s = this; this.horde = [];
+  [[L, SL, 1], [R, SR, -1]].forEach(function (q) { q[0].sort(function (a, b) { return Math.abs(a.x - P.gx) - Math.abs(b.x - P.gx); }).forEach(function (u, i) { u.busy = 1e6; u.order = null; u.face = q[2]; if ((u.fw || 1) > 1 || !q[1][i * 2 % q[1].length]) { s.fade(u, 0.5); return; } var t = q[1][i]; if (!t) { s.fade(u, 0.5); return; } s.horde.push({ u: u, i: i, x: t[0], y: t[1] }); }); });
+  sim.ev = sim.ev.filter(function (e) { return e.t === 'move' || e.t === 'die' || e.t === 'knock' || e.t === 'spawn'; });      // 이 박자에 막 시작한 기술의 예고도 남기지 않는다
+  sim.tele = []; sim.zn = []; sim.sq = []; sim.hz = []; try { sim.reDanger(); } catch (e) {}      // 땅에 남은 기술도 걷는다
+  sim.units.forEach(function (u) { u.buffs = {}; u.casting = null; u.veil = false; if (u.st && typeof u.st === 'object') u.st = {}; });
+  this.frozen = true; this.open = false; this.moreQ = []; this.burstN = 0;
+};
+// 줄에 선 선대를 한꺼번에 옮긴다 (화면이 다른 곳을 보는 동안). f(i) → [x, y]
+BP.stand = function (f) { var sim = this.sim, self = this, ids = []; LINE.forEach(function (c) { var a = self.anc[c]; if (a && !a.dead) sim.unplace(a); }); LINE.forEach(function (c, i) { var a = self.anc[c], q = f(i, c), p; if (!a || a.dead || !q) return; p = sim.freeNear(q[0], q[1], 'foot', 4); if (p) { a.x = p.x; a.y = p.y; } a.order = null; a.away = null; sim.place(a); ids.push(a.id); }); return ids; };
 BP.surge = function (n, want) { this.burstN += n; if (want) this.want = want; };
 // 선대 한 사람이 크게 다친다: 내던져지고(dx · dy 칸), 그 자리에 피가 남고, 한동안 거기 쓰러져 있다가 줄로 돌아온다. 쓰러지지는 않는다 (집을 세울 사람들이다)
 BP.hurt = function (cls, dx, dy, drop) {
@@ -876,6 +924,7 @@ BP.beam = function (x0, w) {
   });
   // 가문의 깃발 둘이 그 줄에 쓰러져 남는다
   var fl = LINE.filter(function (c) { var a = self.anc[c]; return a && inL(a.post.x); });
+  fl.forEach(function (c) { self.flDown[LINE.indexOf(c)] = 1; });
   fl.slice(0, 2).forEach(function (c, j) { self.decals.push({ k: 'banner', x: self.anc[c].post.x + (j ? 0.6 : -0.2), y: P.lineY + 3 + j * 2, c: DS.FLAG[c], f: j ? -1 : 1 }); });
   this.moreQ = [];
   this.scorch.push({ x0: x0, w: w }); this.beams.push(out);
@@ -915,7 +964,7 @@ BP.kingOut = function () {
   u = DS.enemySpec(null, P.L.big, { boss: 'duskking', diff: 1, x: x, y: y });
   u.name = ''; u.title = ''; delete u.phase2; delete u.enr; u.pro = 'king'; u.exp = 0; u.gold = 0; u.skills = []; u.mhp = u.hp = 1e7;
   e = sim.add(u); if (!e) return null;
-  e.veil = true; e.aggro = true; e.busy = 1e6; this.king = e;
+  e.veil = false; e.aggro = false; e.busy = 1e6; this.king = e;      // 엔진이 서 있어 아무도 겨누지 않는다. 체력 막대는 밀려날 때부터 보인다
   return e;
 };
 BP.kingStep = function (dy, knock) {
@@ -929,7 +978,7 @@ BP.kingGone = function () { var k = this.king; if (k && !k.dead) { this.sim.emit
 // 맹주가 한 칸: 앞을 막은 어스름은 베고, 우리 편과는 자리를 바꾼다. 닿으면 true
 BP.kimTo = function (tx, ty, dur) {
   var sim = this.sim, k = this.kim; if (!k || k.dead) return true;
-  k.veil = true; k.order = null;
+  k.order = null;
   if (k.x === tx && k.y === ty) return true;
   var nx = k.x < tx ? k.x + 1 : k.x > tx ? k.x - 1 : k.x, ny = nx === k.x ? (k.y > ty ? k.y - 1 : k.y + 1) : k.y, o = sim.at(nx, ny), fx = k.x, fy = k.y;
   if (o && o !== k && !o.dead && o !== this.king) {
@@ -976,13 +1025,13 @@ DS.prologue = function (cb, opt) {
 function open(done, opt, out) {
   var mode = opt.mode || cine(), cm = opt.calm != null ? !!opt.calm : calm(), short = mode === 'short', replay = opt.skip != null ? !!opt.skip : seen();      // replay: 이 기기에서 끝까지 본 적이 있다 = 건너뛰기를 둔다
   if (mode === 'off') { done(); return null; }      // 끈 설정: 틀지 않는다
-  var hero = heroOf(opt.name), SYL = short ? SYL_SHORT : SYL_FULL;
+  var hero = heroOf(opt.name), SYL = short ? SYL_SHORT : SYL_FULL, AR = DS.prolArt;
   var html = '<div class="prol' + (cm ? ' calm' : '') + (short ? ' short' : '') + '" role="dialog" aria-label="서막" data-ph="card">' +
     '<canvas class="prol-cv px" aria-hidden="true"></canvas>' +
+    '<canvas class="prol-film px" aria-hidden="true" hidden></canvas>' +
     '<div class="prol-pic" aria-hidden="true"></div>' +
     '<div class="prol-veil" aria-hidden="true"></div>' +
     '<div class="prol-flash" aria-hidden="true"></div>' +
-    '<div class="prol-syl" aria-hidden="true" hidden></div>' +
     '<div class="prol-go" aria-hidden="true" hidden><b></b></div>' +
     '<div class="prol-card" aria-live="polite"><p></p></div>' +
     '<form class="prol-name" hidden autocomplete="off"><p class="prol-nh" id="prolNh"></p><label><small></small><input class="prol-nin" aria-labelledby="prolNh" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="prol-nt"></p><p class="prol-nq"></p><p class="prol-nerr" role="alert" hidden></p><button type="submit" class="prol-ngo"></button></form>' +
@@ -992,15 +1041,16 @@ function open(done, opt, out) {
     '<small class="prol-tap" hidden>' + esc(T.tap) + '</small>' +
     (replay ? '<button type="button" class="prol-skip">' + esc(T.skip) + '</button>' : '') + '</div>';      // 처음 볼 때는 건너뛰기가 없다 (주인 결정). 끝까지 한 번 본 기기에서만
   var o = active = U.overlay(html, 'modal prolog'), root = o.querySelector('.prol');
-  var cv = root.querySelector('.prol-cv'), pic = root.querySelector('.prol-pic'), veil = root.querySelector('.prol-veil'), flashEl = root.querySelector('.prol-flash'), sylEl = root.querySelector('.prol-syl');
+  var cv = root.querySelector('.prol-cv'), fcv = root.querySelector('.prol-film'), pic = root.querySelector('.prol-pic'), veil = root.querySelector('.prol-veil'), flashEl = root.querySelector('.prol-flash');
   var goEl = root.querySelector('.prol-go');
   var card = root.querySelector('.prol-card'), cardP = card.querySelector('p'), cap = root.querySelector('.prol-cap'), cut = root.querySelector('.prol-cut'), nameBox = root.querySelector('.prol-name');
   var doBox = root.querySelector('.prol-do'), hint = root.querySelector('.prol-hint'), act = root.querySelector('.prol-act'), tapEl = root.querySelector('.prol-tap'), skipEl = root.querySelector('.prol-skip');
-  var timers = [], raf = 0, closed = false, prevBgm = '', B = null, V = null, art = null;
+  var timers = [], raf = 0, closed = false, prevBgm = '', B = null, V = null, sv = null;
   var wn = {}, wseen = {}, drops = [], stillFn = null;      // 다친 선대: 병과 → 다친 모습의 그림 이름 · 화면에 다친 모습으로 그려진 병과 · 발밑의 핏방울 · 멈춘 그림 다시 그리기 (시험)
-  var S = { ph: 'card', buzz: 0, tugBack: 0, caps: [], cards: [], prompts: [], syl: [], bubs: [], drawErr: '', t: 0, peak: 0, mode: mode, calm: cm, replay: replay, skipped: false, err: '', frames: 0, simMs: 0, drawMs: 0, simMax: 0, drawMax: 0, qual: P.lite ? 1 : 0, dog: 0, capped: false, tower: false, beatAt: performance.now(), beatBt: 0, frameAt: performance.now(), dogF: 0, run: 0, arc: [], beams: [], slow: 1, slowN: 0, wounds: [] };
+  var S = { ph: 'card', buzz: 0, tugBack: 0, caps: [], cards: [], prompts: [], syl: [], echo: [], bubs: [], drawErr: '', t: 0, peak: 0, mode: mode, calm: cm, replay: replay, skipped: false, err: '', frames: 0, simMs: 0, drawMs: 0, simMax: 0, drawMax: 0, qual: P.lite ? 1 : 0, dog: 0, capped: false, tower: false, beatAt: performance.now(), beatBt: 0, frameAt: performance.now(), dogF: 0, run: 0, arc: [], beams: [], slow: 1, slowN: 0, wounds: [], swaps: [], hollow: 0, missed: false, looked: false, films: [], fframes: 0, filmMs: 0, t0: performance.now() };
   try { prevBgm = DS.Audio && DS.Audio.now ? DS.Audio.now() : ''; } catch (x) {}
   function bgm(n) { try { if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm(n); } catch (x) {} }
+  function AA(n, a) { try { DS.Audio.sfx(n, a); } catch (x) {} }      // 값을 주는 소리 (prolart.js 의 pr…)
   function later(fn, ms) { var id = setTimeout(function () { if (closed) return; guard(fn); }, ms); timers.push(id); return id; }
   function guard(fn) { try { fn(); } catch (x) { fail(x); } }
   function fail(x) { S.err = String((x && x.message) || x); if (DS.DEBUG) { try { console.warn('prologue', x); } catch (y) {} } end(false); }      // 무슨 일이 있어도 새 판은 시작된다
@@ -1008,15 +1058,15 @@ function open(done, opt, out) {
   function beat() { S.beatAt = performance.now(); S.beatBt = bt; }      // 대목 하나가 넘어갔다 (지킴이가 본다)
   function stop() {
     closed = true; timers.forEach(clearTimeout); timers = [];
-    if (raf) cancelAnimationFrame(raf); raf = 0;
-    if (art && art.stop) { try { art.stop(); } catch (x) {} } art = null;
-    bodies = null; toss = []; blasts = []; bubs = []; deadCv = {};
+    if (raf) cancelAnimationFrame(raf); raf = 0; if (fraf) cancelAnimationFrame(fraf); fraf = 0; film = null; over = null;
+    if (sv) { try { sv.close(); } catch (x) {} } sv = null;
+    bodies = null; toss = []; blasts = []; bubs = []; deadCv = {}; burn = null; if (AR) AR.free();
     if (V) { V.map = null; V.sim = null; V = null; } B = null;      // 싸움과 화면을 놓아 준다 (skillhall.js stop 과 같다)
     document.removeEventListener('keydown', onKey, true);
   }
   function end(skipped) {
     if (closed && !o.isConnected) return;
-    S.skipped = !!skipped; S.ph = 'end';
+    S.skipped = !!skipped; S.ph = 'end'; DS.prologueLast = { sec: Math.round((performance.now() - S.t0) / 100) / 10, run: S.run };
     if (!skipped && !S.err && !S.capped) out.full = true;      // 끝까지 보았다: 다음부터는 건너뛰기가 있다 (건너뛰었거나 오류 · 시간 끝으로 끝난 것은 치지 않는다)
     stop();
     try { bgm(prevBgm || 'title'); } catch (x) {}
@@ -1029,9 +1079,9 @@ function open(done, opt, out) {
 
   // ── 글 장면: 한 장씩. 누르면 다음 장, 가만히 두면 저절로 ──
   var cardNext = null, cardAt = 0;
+  function setCard(text) { cardP.innerHTML = hero.html(text); card.hidden = !text; card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); if (text) S.cards.push(hero.text(text)); cardAt = performance.now(); tapEl.hidden = false; beat(); }
   function showCard(text, ms, next) {
-    cardP.innerHTML = hero.html(text); card.hidden = false; card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
-    S.cards.push(hero.text(text)); cardAt = performance.now(); tapEl.hidden = false; beat();
+    setCard(text);
     var t = stall('card') ? 0 : later(function () { if (cardNext === go) go(); }, ms);
     function go() { clearTimeout(t); cardNext = null; next(); }
     cardNext = go;
@@ -1042,6 +1092,41 @@ function open(done, opt, out) {
   }
   function hideCard() { card.hidden = true; cardNext = null; tapEl.hidden = true; }
   function tapCard() { if (cardNext && performance.now() - cardAt >= P.guard) { var f = cardNext; A('tap'); guard(f); return true; } return false; }
+
+  // ── 큰 그림 (prolart.js): 화면을 가득 채우는 장면. 글은 아래에 뜬다. 누르면 다음 글이 있는 때로 건너뛴다 ──
+  var film = null, fraf = 0, fg = null, fw = 0, fh = 0, fdpr = 0, over = null, fema = 0;
+  function filmFit() { var w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, d = Math.min(P.dpr, window.devicePixelRatio || 1, [9, 9, 1.5, 1.25, 1.25][S.qual] || 9); if (w === fw && h === fh && d === fdpr) return; fw = w; fh = h; fdpr = d; fcv.width = Math.round(w * d); fcv.height = Math.round(h * d); fg = fcv.getContext('2d'); }
+  function shadeBelow(g, k) { var y = fh * (fw > fh ? 0.6 : 0.72), q = g.createLinearGradient(0, y, 0, fh); q.addColorStop(0, 'rgba(6,4,14,0)'); q.addColorStop(0.5, 'rgba(6,4,14,' + 0.5 * k + ')'); q.addColorStop(1, 'rgba(6,4,14,' + 0.72 * k + ')'); g.fillStyle = q; g.fillRect(0, y, fw, fh - y); }      // 글이 읽히게 아래를 눌러 준다
+  function filmDraw(T, still) { filmFit(); fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); fg.globalAlpha = 1; film.sc.draw(fg, fw, fh, T, still); shadeBelow(fg, 1); }
+  function play(name, TX, next) {
+    var sc = AR.scene(name, TX, short), base = [], acc = 0, i, segs = sc.segs; for (i = 0; i < segs.length; i++) { base.push(acc); acc += segs[i].d; }
+    sc.cues.sort(function (a, b) { return a[0] - b[0]; }); S.films.push(name); film = { name: name, sc: sc, T: 0, seg: -1, cue: 0, last: performance.now() }; fcv.hidden = false; root.classList.add('film'); veil.classList.remove('on');
+    function step() {
+      var n = ++film.seg; if (n >= segs.length) { film.fin = true; cardNext = null; return next(); }
+      film.T = Math.max(film.T, base[n]); while (film.cue < sc.cues.length && sc.cues[film.cue][0] < film.T - 0.02) film.cue++;      // 건너뛴 때의 소리는 내지 않는다
+      var s = segs[n]; if (s.last) { tapEl.textContent = T.next; card.classList.add('last'); } setCard(s.text); cardNext = function () { cardNext = null; if (film) step(); };
+      if (cm) { filmDraw(s.still, true); var f = cardNext, two = s.still2 ? 1 : 0; if (two) later(function () { if (cardNext === f) filmDraw(s.still2, true); }, P.cardCalm); if (!stall('card')) later(function () { if (cardNext === f) f(); }, (s.text ? P.cardCalm : 2600) * (1 + two)); }
+    }
+    step(); if (cm) { film.redo = function () { filmDraw(segs[film.seg].still, true); }; return; }
+    film.lim = function () { return base[film.seg] + segs[film.seg].d; };
+    filmDraw(film.T, false); if (!fraf) fraf = requestAnimationFrame(filmTick);
+  }
+  function filmTick(now) {
+    if (closed || !film || film.fin) { fraf = 0; return; } fraf = requestAnimationFrame(filmTick);
+    var raw = now - film.last, dt = Math.max(0, Math.min(0.08, raw / 1000)); film.last = now; if (document.hidden) return;
+    guard(function () {
+      failAt('film'); fema = fema ? fema * 0.92 + Math.min(120, raw) * 0.08 : raw; if (P.adapt && film.T > 1.5 && fema > 34 && S.qual < 2) { S.qual = 2; fema = 20; }      // 느린 기기: 화면 화소를 낮춘다
+      film.T += dt; S.fframes++; var lim = film.lim(), t0 = performance.now();
+      while (film.cue < film.sc.cues.length && film.sc.cues[film.cue][0] <= film.T) film.sc.cues[film.cue++][1]();
+      if (film.T >= lim) { if (stall('card')) film.T = lim - 0.001; else { film.T = lim; var f = cardNext; if (f) f(); } } else beat();
+      if (closed || !film || film.fin || S.fframes % P.every) return; filmDraw(film.T, false); S.filmMs += performance.now() - t0;
+    });
+  }
+  function filmOff() { film = null; fcv.hidden = true; root.classList.remove('film'); card.classList.remove('last'); }
+  // 싸움 위에 잠깐 덮는 큰 그림 (하늘에서 본 왕의 등 · 닫히는 문틈의 얼굴)
+  function overOn(k, v) { over = { k: k, t0: bt, v: v }; fcv.hidden = false; overDraw(); }
+  function overOff() { over = null; fcv.hidden = true; }
+  function overDraw() { if (!over) return; filmFit(); fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); if (over.k === 'back') AR.kingBackShot(fg, fw, fh, bt - over.t0, cm); else { over.g = over.g == null ? over.v : over.g + (over.v - over.g) * (cm ? 1 : 0.045); AR.halfFace(fg, fw, fh, over.g, bt - over.t0, cm); shadeBelow(fg, 0.8); } }
 
   // ── 싸움 위의 말 ──
   function capHead(who) {
@@ -1059,6 +1144,7 @@ function open(done, opt, out) {
     cap.querySelector('i').innerHTML = hero.html(text);
     S.caps.push((who ? (who === 'kim' ? hero.tag : nameOf(who)) + ': ' : '') + hero.text(text)); beat();
   }
+  function mute() { cap.hidden = true; }
   function banner(text, col) {
     var e = document.createElement('p'); e.textContent = text; e.style.setProperty('--fc', col || '#f6cf57');
     while (cut.children.length >= 3) cut.removeChild(cut.firstChild);
@@ -1072,7 +1158,7 @@ function open(done, opt, out) {
   var pr = null;
   function prompt(k, hintText, label, tug, onDone, waitText) {
     pr = { k: k, tug: !!tug, v: 0, taps: 0, tapAt: 0, t1: 0, slip: false, ease: 1, pull: 0, hk: '', t0: performance.now(), inputAt: performance.now(), touched: false, done: false, cb: onDone, hint: hintText, wait: waitText || '', nudged: false };
-    hint.innerHTML = hero.html(hintText); act.querySelector('span').textContent = label; act.style.setProperty('--v', '0'); act.dataset.k = k; act.classList.toggle('tug', !!tug); act.classList.remove('pull'); doBox.classList.remove('wait'); doBox.classList.remove('slip');
+    hint.innerHTML = hero.html(hintText); act.querySelector('span').textContent = label; act.style.setProperty('--v', '0'); act.dataset.k = k; act.classList.toggle('tug', !!tug); act.classList.remove('pull', 'dud'); doBox.classList.remove('wait'); doBox.classList.remove('slip');
     doBox.hidden = false; doBox.classList.remove('on'); void doBox.offsetWidth; doBox.classList.add('on');
     try { act.focus({ preventScroll: true }); } catch (x) {}      // 글쇠로도 누를 수 있게 (Enter · Space, 줄다리기는 글쇠를 잇달아 누르기)
     S.prompts.push({ k: k, how: '' }); beat();
@@ -1093,7 +1179,8 @@ function open(done, opt, out) {
     pr.v = Math.min(1, pr.v + P.ringTap); pr.taps++; pr.tapAt = now; pr.slip = false; pr.pull = 1; if (!pr.t1) pr.t1 = now;
     touched(); doBox.classList.remove('slip');
     act.classList.remove('pull'); void act.offsetWidth; act.classList.add('pull');
-    A(pr.taps % 2 ? 'mar_chain' : 'tap'); buzz(Math.round(10 + 24 * pr.v)); quake(1 + 3 * pr.v, 150);      // 내려올수록 떨림과 흔들림이 세다
+    AA('prRope', pr.v); buzz(Math.round(10 + 24 * pr.v)); quake(1 + 3 * pr.v, 150);      // 내려올수록 떨림과 흔들림이 세다. 줄이 점점 높이 운다
+    if (V && B) LINE.forEach(function (c, i) { var a = B.anc[c], vu = a && V.vu[a.id]; if (vu && (i + pr.taps) % 2 === 0) vu.lunge = { dx: 0, dy: 0.5, t: 0 }; });
     if (e && e.preventDefault) e.preventDefault();
   }
   function tugTick(dt) {
@@ -1112,10 +1199,10 @@ function open(done, opt, out) {
     var v = pr.v; if (v >= 1) resolve('tug');
     return v;
   }
-  function press() {      // 단추를 한 번 눌렀다 (누를 때마다 한 글자 · 한 번 누르는 단추)
-    if (!pr || pr.done || pr.tug) return;
+  function press() {      // 단추를 한 번 눌렀다
+    if (!pr || pr.done || pr.tug || pr.ext) return;
     touched();
-    if (pr.multi) blow(); else { A('ok'); resolve('tap'); }
+    if (pr.hollow) hollowPress(); else { A('ok'); resolve('tap'); }
   }
   act.addEventListener('pointerdown', function (e) { tugTap(e); });
   act.addEventListener('click', function (e) { e.stopPropagation(); press(); });
@@ -1125,6 +1212,7 @@ function open(done, opt, out) {
     if (e.key === 'Escape') { if (replay) { e.preventDefault(); end(true); } return; }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (skipEl && document.activeElement === skipEl) return;
+    if (pr && pr.ext) return;      // 일곱 글자는 seven.js 가 받는다
     e.preventDefault();
     if (pr && !pr.done) { if (e.repeat) return; if (pr.tug) tugTap(); else press(); return; }
     tapCard();
@@ -1134,12 +1222,14 @@ function open(done, opt, out) {
   root.addEventListener('click', function (e) { if (e.target.closest('.prol-skip') || e.target.closest('.prol-do') || e.target.closest('.prol-name')) return; tapCard(); });
 
   // ── 싸움 화면 ──
-  var baseK = 1, bt = 0, last = 0, seq = [], kimGoal = null, kimT = 0, volT = [], ultAt = 0, quiet = false, hush = false, ultHold = false, kimMark = false, gateC = 0, gateT = 0, hushT = 0, shove = null, names = null, rallyOn = false, shotN = 0;
-  var bubs = [], toss = [], bodies = null, blasts = [], deadCv = {}, pouring = false, marchT = 0, flagTo = 0.3;      // 말주머니 · 날아가는 사람 · 쓰러져 남은 사람(한 장에 굽는다) · 터지는 자리 · 걸어 나오는 어스름 · 깃발 높이
-  var fx = { dim: 0, dimTo: 0, charge: null, beam: null, eyes: 0, eyesTo: 0, mist: 0, mistTo: 0, aura: 0, auraTo: 0, orb: null, sweep: null }, tk = 1, slowK = 1, slowEnd = 0, follow = null;      // 빛줄기의 덧그림 · 느린 화면의 빠르기(1 = 보통) · 카메라가 따라가는 사람
-  var seal = { on: false, rise: 0, ring: 0, lines: 0, lock: -1, riseT: -1, linesT: -1, lockT: -1, auto: false, riseDur: short ? 0.6 : 1.2 };
+  var baseK = 1, bt = 0, last = 0, seq = [], kimGoal = null, kimT = 0, volT = [], ultAt = 0, quiet = false, hush = false, ultHold = false, kimMark = false, gateC = 0, gateTo = 0, gateT = 0, hushT = 0, names = null, rallyOn = false, shotN = 0;
+  var bubs = [], toss = [], bodies = null, blasts = [], deadCv = {}, pouring = false, marchT = 0, flagTo = 0.3, burn = null, pantT = 0;      // 말주머니 · 날아가는 사람 · 쓰러져 남은 사람(한 장에 굽는다) · 터지는 자리 · 걸어 나오는 어스름 · 깃발 높이 · 탄 자리
+  var fx = { dim: 0, dimTo: 0, charge: null, beam: null, eyes: 0, eyesTo: 0, mist: 0, mistTo: 0, aura: 0, auraTo: 0, orb: null, sweep: null, wave: null, ride: null, aim: null, arrow: null, bolt: null, kback: null, reach: null }, tk = 1, slowK = 1, slowEnd = 0, follow = null;      // 덧그림 · 느린 화면의 빠르기(1 = 보통) · 카메라가 따라가는 사람
+  var stars = [], starTo = []; for (var si = 0; si < 10; si++) { stars.push(0.22); starTo.push(0.22); }      // 하늘에 남은 별 열 개
+  var seal = { on: false, rise: 0, ring: 0, lines: 0, lock: -1, riseT: -1, linesT: -1, lockT: -1, auto: false, riseDur: short ? 0.6 : 1.4 };
   var cam = { x: 7.5, y: P.top + (short ? 16 : 25), z: 1, f: NaN }, camG = null;
   function at(d, fn) { seq.push([bt + d, fn]); }      // 싸움 시계로 d 초 뒤에
+  function bat(d, fn) { at(d * (short ? 1 : P.breath || 1), fn); }      // 호흡(breath)을 따르는 대목
   function land() { return V && V.W > V.H; }
   function camSet(x, y, z, f) { cam = { x: x, y: y, z: z, f: f == null ? NaN : f }; camG = null; }
   function camTo(x, y, z, dur, f) { camG = { a: { x: cam.x, y: cam.y, z: cam.z, f: cam.f }, b: { x: x, y: y, z: z, f: f == null ? NaN : f }, t0: bt, dur: Math.max(0.01, dur) }; }
@@ -1154,7 +1244,7 @@ function open(done, opt, out) {
   }
   function fit() {
     V.resize();
-    var cap2 = Math.min(P.dpr, [9, 9, 1.5, 1.25][S.qual] || 9);
+    var cap2 = Math.min(P.dpr, [9, 9, 1.5, 1.25, 1.25][S.qual] || 9);
     if (V.dpr > cap2) { V.dpr = cap2; cv.width = Math.round(V.W * cap2); cv.height = Math.round(V.H * cap2); }      // 세 배 화소 기기: 백 명을 그리는 화면은 두 배까지만. 느린 기기는 아래에서 더 낮춘다
     baseK = Math.max(V.W / (P.mw * 16), Math.min(V.W, V.H) / (15 * 16));
   }
@@ -1170,29 +1260,49 @@ function open(done, opt, out) {
   function ancSpots() {      // 열 선대가 지금 선 자리 (줄 차례대로 · 지도 좌표)
     return LINE.map(function (c) { var a = B.anc[c], vu = a && V.vu[a.id]; return { x: (vu ? vu.x : a ? a.x : P.gx) * 16 + 8, y: (vu ? vu.y : a ? a.y : P.lineY) * 16 + 2, c: DS.FLAG[c] || '#f6cf57' }; });
   }
+  function mapT(g, s) { g.setTransform(s, 0, 0, s, -Math.round(V.cam.x * s), -Math.round(V.cam.y * s)); }
   function drawOver() {
-    var g = V.g, s = V.dpr * V.k;
+    var g = V.g, s = V.dpr * V.k, i, q;
     if (fx.dim > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(6,2,14,' + (0.52 * fx.dim).toFixed(3) + ')'; g.fillRect(0, 0, cv.width, cv.height); }      // 빛이 모이는 동안 화면이 어두워진다
-    var ka = fx.aura > 0.02 || fx.orb || fx.sweep ? kingAt() : null;
-    if (toss.length || blasts.length || ka) {
-      g.setTransform(s, 0, 0, s, -Math.round(V.cam.x * s), -Math.round(V.cam.y * s));
-      if (ka && fx.aura > 0.02) drawAuraLight(g, ka.x, ka.y, fx.aura, V.time, cm);
-      drawToss(g);
-      for (var bi = 0; bi < blasts.length; bi++) drawBlast(g, blasts[bi], bt);
-      if (ka && fx.orb) drawOrb(g, ka.x, ka.y - 40, cl((bt - fx.orb.t0) / fx.orb.dur), V.time, cm);
-      if (ka && fx.sweep) { var sw = fx.sweep, sp = cl((bt - sw.t0) / sw.dur), sa = cl(1 - (bt - sw.t0 - sw.dur) / 0.35); if (sa > 0) drawSweep(g, ka.x, ka.y - 40, sweepX(sp) * 16, (P.sweepY + Math.sin(sp * 3.1416) * 1.6) * 16, sa, bt, cm); }
-    }
-    if (fx.charge || fx.beam) { g.setTransform(s, 0, 0, s, -Math.round(V.cam.x * s), -Math.round(V.cam.y * s)); drawBeam(g, fx, bt, cm); }
-    if (seal.on) { g.setTransform(s, 0, 0, s, -Math.round(V.cam.x * s), -Math.round(V.cam.y * s)); drawSeal(g, seal, ancSpots(), V.time, cm); }
+    var ka = fx.aura > 0.02 || fx.orb || fx.sweep || fx.aim || fx.arrow || fx.bolt ? kingAt() : null; mapT(g, s);
+    if (ka && fx.aura > 0.02) drawAuraLight(g, ka.x, ka.y, fx.aura, V.time, cm);
+    drawToss(g);
+    for (i = 0; i < blasts.length; i++) drawBlast(g, blasts[i], bt);
+    if (B && B.tired > 0.1) drawPant(g);
+    if (fx.wave) { q = (bt - fx.wave.t0) / 0.75; if (q < 1) { var wy = (P.lineY + 2 - 13 * q) * 16; g.save(); g.globalAlpha = (1 - q) * fx.wave.k; var wg = g.createLinearGradient(0, wy - 34, 0, wy + 26); wg.addColorStop(0, 'rgba(255,246,208,0)'); wg.addColorStop(0.55, 'rgba(255,236,170,.75)'); wg.addColorStop(1, 'rgba(246,207,87,0)'); g.fillStyle = wg; g.beginPath(); g.moveTo(0, wy + 26); g.quadraticCurveTo(P.mw * 8, wy - 60, P.mw * 16, wy + 26); g.lineTo(P.mw * 16, wy + 40); g.quadraticCurveTo(P.mw * 8, wy - 16, 0, wy + 40); g.fill(); g.restore(); } else fx.wave = null; }      // 새 줄이 밀어내는 물결
+    if (ka && fx.aim) drawAim(g, ka);
+    if (ka && fx.arrow) drawArrow(g, ka);
+    if (ka && fx.bolt) { q = (bt - fx.bolt.t0) / 0.42; if (q < 1) { var bx = ka.x + (fx.bolt.x - ka.x) * Math.min(1, q * 1.6), by = ka.y - 46 + (fx.bolt.y - ka.y + 46) * Math.min(1, q * 1.6); g.save(); g.globalAlpha = 1 - q * 0.6; g.lineCap = 'round'; g.strokeStyle = 'rgba(20,4,30,.9)'; g.lineWidth = 7; g.beginPath(); g.moveTo(ka.x, ka.y - 46); g.lineTo(bx, by); g.stroke(); g.strokeStyle = '#c79bff'; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 0.9; g.stroke(); g.restore(); } else fx.bolt = null; }
+    if (ka && fx.orb) drawOrb(g, ka.x, ka.y - 46, cl((bt - fx.orb.t0) / fx.orb.dur), V.time, cm);
+    if (ka && fx.sweep) { var sw = fx.sweep, sp = cl((bt - sw.t0) / sw.dur), sa = cl(1 - (bt - sw.t0 - sw.dur) / 0.35), sx = sweepX(sp) * 16; if (B.kim) sa *= 0.12 + 0.88 * cl((Math.abs(sx - B.kim.x * 16 - 8) - 26) / 22); if (sa > 0) drawSweep(g, ka.x, ka.y - 46, sx, (P.sweepY + Math.sin(sp * 3.1416) * 1.6) * 16, sa, bt, cm); }      // 맹주 앞에서는 빛이 사그라들었다가 지나가서 다시 선다 (말로 짚지 않는다)
+    if (fx.kback) { q = (bt - fx.kback.t0) / fx.kback.dur; if (q < 1) { var e = q * q * (3 - 2 * q); g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); AR.kingBack(g, fx.kback.x, fx.kback.y + (P.top * 16 + 74 - fx.kback.y) * Math.min(1, e * 1.7), 104 * (1 - 0.4 * e), V.time, { slit: cl((q - 0.3) / 0.25) * cl((1 - q) / 0.2), shake: 0.5 }); g.restore(); } else fx.kback = null; }
+    if (fx.charge || fx.beam) { mapT(g, s); drawBeam(g, fx, bt, cm); }
+    if (seal.on) { mapT(g, s); drawSeal(g, seal, ancSpots(), V.time, cm); }
     drawNames(); drawBubs();
   }
+  function drawPant(g) {      // 하얗게 뿜는 숨 (지친 앞줄)
+    var i, u, vu, q; g.fillStyle = '#ffffff'; for (i = 0; i < B.sol.length; i++) { u = B.sol[i]; vu = V.vu[u.id]; if (u.dead || !vu) continue; g.fillStyle = '#ffffff'; q = cm ? 0.4 : (V.time * 0.62 + i * 0.37) % 1; if (q > 0.7) continue; q /= 0.7; g.globalAlpha = 0.85 * (1 - q) * B.tired; var x = (vu.x + 0.5) * 16 + (u.face < 0 ? -1 : 1) * (4 + 7 * q), y = vu.y * 16 + 5 - 5 * q; g.beginPath(); g.arc(x, y, 1.5 + 2.8 * q, 0, 6.2832); g.arc(x + 2.4, y - 1.6, 1.1 + 2 * q, 0, 6.2832); g.fill(); } g.globalAlpha = 1;
+  }
+  function bowAt() { var a = B.anc.arc, vu = a && V.vu[a.id]; return { x: (vu ? vu.x : a.x) * 16 + 12, y: (vu ? vu.y : a.y) * 16 + 4 }; }
+  function drawAim(g, ka) { var a = bowAt(), q = cl((bt - fx.aim.t0) / fx.aim.dur), j = cm ? 0 : Math.sin(bt * 37) * 0.7 * q, tx = ka.x + j * 3, ty = ka.y - 62; g.save(); g.strokeStyle = 'rgba(255,240,190,' + (0.16 + 0.2 * q).toFixed(2) + ')'; g.lineWidth = 0.8; g.setLineDash([3, 5]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]); var d = Math.atan2(ty - a.y, tx - a.x); g.translate(a.x - Math.cos(d) * 5 * q + j, a.y - Math.sin(d) * 5 * q); g.rotate(d); g.strokeStyle = '#120e1c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-8, 0); g.lineTo(10, 0); g.stroke(); g.strokeStyle = '#ffe9b0'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(14, 0); g.lineTo(8, -2.4); g.lineTo(8, 2.4); g.fill(); g.restore(); }      // 활을 든 채 멈칫한다: 화살 끝이 떨린다
+  function drawArrow(g, ka) { var A0 = fx.arrow, q = cl((bt - A0.t0) / A0.dur); if (q >= 1) { fx.arrow = null; return; } var tx = ka.x + 25, ty = ka.y - 66, d = Math.atan2(ty - A0.y, tx - A0.x), L = Math.hypot(tx - A0.x, ty - A0.y) * 1.5, x = A0.x + Math.cos(d) * L * q, y = A0.y + Math.sin(d) * L * q; g.save(); g.translate(x, y); g.rotate(d); var tr = g.createLinearGradient(-60, 0, 0, 0); tr.addColorStop(0, 'rgba(255,250,220,0)'); tr.addColorStop(1, 'rgba(255,250,220,.9)'); g.strokeStyle = tr; g.lineWidth = 2; g.beginPath(); g.moveTo(-60, 0); g.lineTo(0, 0); g.stroke(); g.strokeStyle = '#120e1c'; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.stroke(); g.strokeStyle = '#ffe9b0'; g.lineWidth = 1.5; g.stroke(); g.restore(); }      // 투구 옆을 스쳐 문 안으로 사라진다
   function sweepX(p) { return -1 + (P.mw + 2) * p; }
   function kingAt() { var k = B && B.king, vu = k && V && V.vu[k.id]; if (!k) return null; return { x: ((vu ? vu.x : k.x + 0.5) + 0.5) * 16, y: ((vu ? vu.y : k.y + 3) + 1) * 16 - 3 }; }      // 왕의 발밑 가운데 (지도 화소)
+  // 빛이 지나간 바닥: 까맣게 탄다. 맹주가 선 둘레만 동그랗게 하얗다
+  var BNY = P.lineY + 3, BNS = 2;
+  function burnTo(x) {
+    var g, i, w = P.mw * 16, h = (P.mh - BNY) * 16; if (!burn) { burn = document.createElement('canvas'); burn.width = w * BNS; burn.height = h * BNS; burn.g = burn.getContext('2d'); burn.x = 0; }
+    var x1 = Math.min(w, x * 16); if (x1 <= burn.x) return; g = burn.g; g.setTransform(BNS, 0, 0, BNS, 0, 0); g.globalCompositeOperation = 'source-over';
+    for (i = Math.floor(burn.x / 5); i * 5 < x1; i++) { var r = Math.sin(i * 12.99) * 43758.5; r -= Math.floor(r); g.fillStyle = 'rgba(9,4,13,.93)'; g.fillRect(i * 5, 5 + r * 15, 5.4, h); g.fillStyle = 'rgba(9,4,13,.5)'; g.fillRect(i * 5, r * 9, 5.4, 12); if (i % 2 === 0) { g.fillStyle = 'rgba(255,' + (90 + (i * 37) % 90) + ',90,.75)'; g.fillRect(i * 5 + r * 3, 22 + ((i * 53) % (h - 30)), 1.6, 1.6); g.fillRect(i * 5 + 2, 26 + ((i * 97) % (h - 34)), 1.2, 1.2); } }
+    if (B && B.kim) { var kx = B.kim.x * 16 + 8, ky = (B.kim.y - BNY) * 16 + 12; g.globalCompositeOperation = 'destination-out'; var q = g.createRadialGradient(kx, ky, 26, kx, ky, 37); q.addColorStop(0, '#000'); q.addColorStop(0.6, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(kx, ky, 38, 0, 6.2832); g.fill(); g.globalCompositeOperation = 'source-over'; }
+    burn.x = x1;
+  }
+  function drawBurn(g) { if (!burn) return; if (B && B.kim && B.holeAt && burn.x > B.holeAt.x) { var q = g.createRadialGradient(B.holeAt.x, B.holeAt.y, 8, B.holeAt.x, B.holeAt.y, 35); q.addColorStop(0, 'rgba(244,238,255,.46)'); q.addColorStop(0.75, 'rgba(236,228,250,.4)'); q.addColorStop(1, 'rgba(236,228,250,0)'); g.fillStyle = q; g.beginPath(); g.arc(B.holeAt.x, B.holeAt.y, 36, 0, 6.2832); g.fill(); } g.drawImage(burn, 0, BNY * 16, P.mw * 16, (P.mh - BNY) * 16); }
   // 쓰러진 사람: 날아가다 떨어지면 그 자리에 남는다. 남은 사람은 한 장의 그림에 굽는다 (프레임마다 다시 그리지 않는다)
-  function deadOf(spr) {
-    if (deadCv[spr] !== undefined) return deadCv[spr];
-    var c = null; try { c = document.createElement('canvas'); c.width = c.height = 52; var q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(DS.spriteCanvas(spr, null, { hd: 1, pose: 'hit' }), 0, 0, 52, 52); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(26,8,22,.46)'; q.fillRect(0, 0, 52, 52); } catch (x) { c = null; }
-    return (deadCv[spr] = c);
+  function deadOf(spr, pal) {
+    var key = spr + '|' + (pal || ''); if (deadCv[key] !== undefined) return deadCv[key];
+    var c = null; try { c = document.createElement('canvas'); c.width = c.height = 52; var q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(DS.spriteCanvas(spr, pal || null, { hd: 1, pose: 'hit' }), 0, 0, 52, 52); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(26,8,22,.46)'; q.fillRect(0, 0, 52, 52); } catch (x) { c = null; }
+    return (deadCv[key] = c);
   }
   var BY0 = P.top + 4, BSC = 3;
   function lay(spr, x, y, rot) {      // x, y = 지도 화소 (발밑)
@@ -1202,27 +1312,27 @@ function open(done, opt, out) {
     g.fillStyle = 'rgba(112,14,28,.72)'; g.beginPath(); g.ellipse(x + 1, y + 1.5, 7.5, 2.8, 0, 0, 6.2832); g.fill(); g.fillStyle = 'rgba(164,28,42,.7)'; g.beginPath(); g.ellipse(x - 1, y + 1.2, 3.6, 1.3, 0, 0, 6.2832); g.fill();
     g.translate(x, y - 3); g.rotate(rot); g.imageSmoothingEnabled = true; g.drawImage(c, -6.5, -6.5, 13, 13);
   }
-  function fling(list, dirX, pw) {      // 여럿이 한꺼번에 날아간다 (아흔까지. 넘치면 그 자리에 쓰러진다)
+  function fling(list, dirX, pw, ghost, up) {      // 여럿이 한꺼번에 날아간다 (아흔까지. 넘치면 그 자리에 쓰러진다). ghost = 어스름: 떨어지며 스러진다 (땅에 남지 않는다) · up = 위(문 쪽)로 날리는 힘
     list.forEach(function (q, i) {
       var x = q.x * 16 + 8, y = q.y * 16 + 13, r = Math.sin(q.x * 12.9 + q.y * 78.2 + i) * 0.5 + 0.5, sg = i % 2 ? 1 : -1;
-      if (cm || toss.length > 90) { lay(q.spr, x + (r - 0.5) * 10, y, sg * (1.25 + r * 0.6)); return; }
-      toss.push({ spr: q.spr, x: x, y: y, h: 2, vx: (dirX || 0) * (18 + r * 40) * pw + (r - 0.5) * 46, vy: (r - 0.4) * 18, vz: (46 + r * 78) * pw, rot: 0, vr: sg * (5 + r * 9) });
+      if (cm || toss.length > 90) { if (!ghost) lay(q.spr, x + (r - 0.5) * 10, y, sg * (1.25 + r * 0.6)); return; }
+      toss.push({ spr: q.spr, pal: q.pal, ghost: ghost, x: x, y: y, h: 2, vx: (dirX || 0) * (18 + r * 40) * pw + (r - 0.5) * 46, vy: (r - 0.4) * 18 - (up || 0) * (30 + 40 * r), vz: (46 + r * 78) * pw, rot: 0, vr: sg * (5 + r * 9) });
     });
   }
   function tossTick(dt) {
-    for (var i = toss.length - 1; i >= 0; i--) { var q = toss[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.h += q.vz * dt; q.vz -= 210 * dt; q.rot += q.vr * dt; if (q.h <= 0) { lay(q.spr, Math.max(6, Math.min(P.mw * 16 - 6, q.x)), Math.max(BY0 * 16 + 16, Math.min(P.mh * 16 - 4, q.y)), (q.vr > 0 ? 1 : -1) * (1.3 + Math.abs(Math.sin(q.rot)) * 0.5)); toss.splice(i, 1); } }
+    for (var i = toss.length - 1; i >= 0; i--) { var q = toss[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.h += q.vz * dt; q.vz -= 210 * dt; q.rot += q.vr * dt; if (q.h <= 0) { if (q.ghost) { if (V && !cm) V.burst(q.x / 16 - 0.5, q.y / 16 - 0.6, ['#3a2a68', '#8f7dff', '#1a1230'], 5, { spd: 20, up: 16, life: 0.5 }); } else lay(q.spr, Math.max(6, Math.min(P.mw * 16 - 6, q.x)), Math.max(BY0 * 16 + 16, Math.min(P.mh * 16 - 4, q.y)), (q.vr > 0 ? 1 : -1) * (1.3 + Math.abs(Math.sin(q.rot)) * 0.5)); toss.splice(i, 1); } }
   }
   function drawToss(g) {
-    for (var i = 0; i < toss.length; i++) { var q = toss[i], c = deadOf(q.spr); if (!c) continue; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(q.x, q.y, 5, 1.8, 0, 0, 6.2832); g.fill(); g.save(); g.translate(q.x, q.y - 6 - q.h); g.rotate(q.rot); g.drawImage(c, -7, -7, 14, 14); g.restore(); }
+    for (var i = 0; i < toss.length; i++) { var q = toss[i], c = deadOf(q.spr, q.pal); if (!c) continue; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(q.x, q.y, 5, 1.8, 0, 0, 6.2832); g.fill(); g.save(); g.translate(q.x, q.y - 6 - q.h); g.rotate(q.rot); g.drawImage(c, -7, -7, 14, 14); g.restore(); }
   }
   // 말주머니를 띄운다: x, y = 지도 칸
-  function bubble(x, y, text, o) { o = o || {}; bubs.push({ x: x, y: y, text: text, t0: bt + (o.in || 0), dur: o.dur || 1.5, dark: !!o.dark, big: !!o.big }); if (bubs.length > 9) bubs.shift(); S.bubs.push(text); }
-  function duskSay(text, dur, big) {      // 문 안에서 외친다: 검은 말주머니 · 화면이 떨린다
+  function bubble(x, y, text, o) { o = o || {}; bubs.push({ x: x, y: y, text: text, t0: bt + (o.in || 0), dur: o.dur || 1.5, dark: !!o.dark, big: !!o.big, loud: !!o.loud }); if (bubs.length > 9) bubs.shift(); S.bubs.push(text); }
+  function duskSay(text, dur, big) {      // 문 안에서 외친다 (수백이 한꺼번에): 검은 말주머니 · 화면이 떨린다
     bubble(P.gx, P.top + 2.4, text, { dark: true, big: big, dur: dur }); S.caps.push(T.duskName + ': ' + text); beat();
-    A(big ? 'bossIn' : 'darkWave'); A(big ? 'boom' : 'warnBig'); quake(big ? 11 : 5, big ? 900 : 700); buzz(big ? [60, 30, 120] : [40, 30, 40]); if (V && !cm) V.shake = Math.max(V.shake, big ? 0.8 : 0.4);
+    AA('prHorde', big); A(big ? 'boom' : 'warnBig'); quake(big ? 11 : 5, big ? 900 : 700); buzz(big ? [60, 30, 120] : [40, 30, 40]); if (V && !cm) V.shake = Math.max(V.shake, big ? 0.8 : 0.4);
   }
-  function crowd(amp, dur) { if (!B || !V) return; B.crowd = { t0: V.time, dur: dur, amp: amp }; V.cheer = V.time; A('shout'); }
-  function crowdSay(list, dur) { var X = [7, 15, 11, 8]; list.forEach(function (t, i) { bubble(X[i % X.length], P.lineY + 7 + (i * 5) % 7, t, { in: i * 0.22, dur: dur || 1.7 }); }); }
+  function crowd(amp, dur) { if (!B || !V) return; B.crowd = { t0: V.time, dur: dur, amp: amp }; V.cheer = V.time; AA('prCrowd', Math.min(1.3, 0.4 + amp * 0.13)); }
+  function crowdSay(list, dur, y) { var X = [7, 15, 11, 8]; list.forEach(function (t, i) { bubble(X[i % X.length], (y || P.lineY + 7) + (i * 5) % 7, t, { in: i * 0.22, dur: dur || 1.7 }); }); }
   function rumble(from, dur, a0, a1) { for (var q = 0; q < dur; q += 0.42) (function (k) { at(from + k * dur, function () { quake(a0 + (a1 - a0) * k, 440); }); })(q / dur); }      // 이어지는 흔들림 (점점 세게)
   function drawBubs() {
     if (!bubs.length) return; var g = V.g, fam = names || (names = getComputedStyle(root).fontFamily || 'sans-serif'), i, b, p;
@@ -1238,7 +1348,7 @@ function open(done, opt, out) {
     for (k = 0; k < list.length; k++) {
       a = list[k]; vu = V.vu[a.id]; if (!vu || a.dead || vu.dying >= 0) continue;
       p = V.screenOf(vu.x, vu.y); if (p.x < -20 || p.x > V.W + 20 || p.y < 0 || p.y > V.H + 30) continue;
-      var y = p.y - 25 * V.k, txt = a.name, me = a.pro === 'kim';
+      var y = p.y - 25 * V.k + (a.pro === 'anc' ? 4 * V.k * B.kneel : 0), txt = a.name, me = a.pro === 'kim';
       if (me && kimMark) { g.strokeStyle = '#120e1c'; g.lineWidth = 4; g.beginPath(); g.ellipse(p.x, p.y + 6 * V.k, 9 * V.k, 3.4 * V.k, 0, 0, 6.2832); g.stroke(); g.strokeStyle = '#f6cf57'; g.lineWidth = 2; g.stroke(); }
       g.font = '700 ' + (me ? px + 2 : px) + 'px ' + fam;      // 맹주의 이름표는 조금 크고 밝게
       g.lineWidth = 3; g.strokeStyle = '#120e1c'; g.strokeText(txt, p.x, y);
@@ -1253,30 +1363,44 @@ function open(done, opt, out) {
     if (n === undefined) { try { WREG[c] = DS.unitSpriteName(u); n = WPOST[c] ? wName(c, WREG[c]) : null; if (n && !DS.artCanvas(n, null, {})) n = null; } catch (x) { n = null; } wn[c] = n; }
     return n;
   }
+  function groundOver(g, view) {      // 땅 위, 사람들 아래에 그리는 것
+    var t = view.time; drawGate(g, gateC, t, cm); if (fx.eyes > 0.01) drawEyes(g, fx.eyes, t, cm); if (fx.mist > 0.02) drawMist(g, fx.mist); drawScorch(g, B, t, cm); drawBurn(g);
+    if (wArt()) drawDrops(g, drops); if (bodies) { g.imageSmoothingEnabled = true; g.drawImage(bodies, 0, BY0 * 16, P.mw * 16, (P.mh - BY0) * 16); }
+    drawRear(g, B.rearL, t, cm, view.cheer, view.cam, view.H / view.k, B); if (B.walk.length) drawWalk(g, B, bt); drawBanners(g, B, t, cm);
+    var ka = fx.aura > 0.02 ? kingAt() : null; if (ka) drawAura(g, ka.x, ka.y, fx.aura, t, cm);
+  }
   function build() {
     failAt('build');
     B = new Battle(short, hero.tag, true);      // 어스름은 아직 내보내지 않는다 (싸움을 열 때 B.begin())
     V = new DS.View(cv);
     V.setScene(B.sim, { rows: B.rows, theme: 'nether', seed: 300, pois: [], decor: [] });
     V.focus = null; V.trans = null; if (P.lite) V.lowFx = true;
-    var ground = V.drawGround; V.drawGround = function (g) { try { drawSky(g); } catch (x0) {} ground.call(this, g); try { drawGate(g, gateC, this.time, cm); if (fx.eyes > 0.01) drawEyes(g, fx.eyes, this.time, cm); if (fx.mist > 0.02) drawMist(g, fx.mist); drawScorch(g, B, this.time, cm); if (wArt()) drawDrops(g, drops); if (bodies) { g.imageSmoothingEnabled = true; g.drawImage(bodies, 0, BY0 * 16, P.mw * 16, (P.mh - BY0) * 16); } drawRear(g, B.rearL, this.time, cm, this.cheer, this.cam, this.H / this.k, B); var ka = fx.aura > 0.02 ? kingAt() : null; if (ka) drawAura(g, ka.x, ka.y, fx.aura, this.time, cm); } catch (x) { S.drawErr = String(x && x.message || x); } };
+    var ground = V.drawGround; V.drawGround = function (g) { try { drawSky(g, seal.on && seal.rise > 0.3 ? null : stars, this.time, cm, this.cam.y < P.top * 16); } catch (x0) { S.drawErr = String(x0 && x0.message || x0); } ground.call(this, g); try { groundOver(g, this); } catch (x) { S.drawErr = String(x && x.message || x); } };
     // 백 명의 싸움: 글자는 숫자만, 소리는 드문드문 (본편의 싸움보다 훨씬 많은 사람이 한꺼번에 친다). 고요한 대목에서는 싸움 소리를 멈춘다
-    var fl = V.float; V.float = function (x, y, text, col, oo) { if (!oo || !oo.num || this.floats.length > 26) return { x: 0, y: 0, text: '', s: 0, t: 9, life: 0, cutPlaced: true }; return fl.call(this, x, y, text, col, oo); };      // 걸러 낸 글자도 글자 꼴은 갖춘다 (뒤의 덧그림이 길이를 읽는다)
-    var sf = V.sfx; V.sfx = function (name, arg) { var now = this.time; if (bt < hushT || (this.sfxT[name] && now - this.sfxT[name] < 0.2)) return; return sf.call(this, name, arg); };
-    // 느린 화면: 화면이 원래 가진 slowF(쓰러지는 장면의 느려짐)에 우리 빠르기를 얹는다. 엔진의 시간은 battleTick 이 같은 빠르기로 늦춘다
+    var fl = V.float; V.float = function (x, y, text, col, oo) { if (!oo || !oo.num || this.floats.length > 9) return { x: 0, y: 0, text: '', s: 0, t: 9, life: 0, cutPlaced: true }; return fl.call(this, x, y, text, col, oo); };      // 걸러 낸 글자도 글자 꼴은 갖춘다 (뒤의 덧그림이 길이를 읽는다)
+    var sf = V.sfx; V.sfx = function (name, arg) { var now = this.time; if (bt < hushT || (B && B.frozen) || (this.sfxT[name] && now - this.sfxT[name] < 0.2)) return; return sf.call(this, name, arg); };
     // 다친 선대는 다친 모습으로 그린다: 화면이 그 사람을 그리는 동안만 그림 이름을 바꿔 넣는다 (엔진의 사람은 그대로다). 날던 김썬규는 땅에 선 것으로 그린다 (그리는 동안만 꼬리표를 뗀다)
     var du = V.drawUnit; V.drawUnit = function (g, v) {
-      var u = v.u, w = B && u && u.pro === 'anc' && B.wound[u.cls] ? woundOf(u) : null;
-      if (!w) return du.call(this, g, v);
-      if (!wseen[u.cls]) { wseen[u.cls] = 1; for (var q = 0; q < WDROP.length; q++) drops.push({ x: (u.x + 0.5 + WDROP[q][0]) * 16, y: (u.y + WDROP[q][1]) * 16, r: WDROP[q][2] }); }      // 다친 순간: 떨어진 자리에 핏방울
-      var tg = u.tags; v.dn = w; v.dnT = this.time; if (WFOOT[u.cls]) u.tags = NOTAG;
-      try { return du.call(this, g, v); } finally { u.tags = tg; }
+      var u = v.u, k, w; if (!B || !u) return du.call(this, g, v);
+      if (u.pro === 'sol' && B.tired > 0.05) { k = B.tired; g.save(); g.translate(v.x * 16 + 8, v.y * 16 + 14); g.transform(1, 0, 0.1 * k * (u.face < 0 ? 1 : -1), 1 - 0.1 * k - (cm ? 0 : 0.03 * k * Math.sin(this.time * 4 + v.bob)), 0, 0); g.translate(-v.x * 16 - 8, -v.y * 16 - 14); try { return du.call(this, g, v); } finally { g.restore(); } }      // 어깨가 처졌다
+      if (u.pro === 'foe' && !(v.dying >= 0)) { var hp0 = u.hp, ag = u.aggro; u.hp = u.mhp; u.aggro = false; try { return du.call(this, g, v); } finally { u.hp = hp0; u.aggro = ag; } }      // 떼로 몰려오는 어스름에는 체력 막대를 띄우지 않는다 (무리가 무리로 보이게)
+      w = u.pro === 'anc' && B.wound[u.cls] ? woundOf(u) : null; k = u.pro === 'anc' ? B.kneel : 0; if (k && fx.reach && u.cls === 'inf') k *= 1 - 0.6 * reachK();
+      if (k > 0.02) { g.save(); g.beginPath(); g.rect(v.x * 16 - 22, v.y * 16 - 44, 60, 58.6); g.clip(); g.translate(0, 3.1 * k); }      // 무릎을 꿇었다: 다리가 땅에 묻힌다
+      if (fx.reach && u.cls === 'inf') { var rk = reachK(); g.save(); g.translate(v.x * 16 + 8, v.y * 16 + 14); g.rotate(0.2 * rk + (cm ? 0 : Math.sin(bt * 34) * 0.018 * rk)); g.translate(-v.x * 16 - 8 + 2.6 * rk, -v.y * 16 - 14); }
+      try {
+        if (!w) return du.call(this, g, v);
+        if (!wseen[u.cls]) { wseen[u.cls] = 1; for (var q = 0; q < WDROP.length; q++) drops.push({ x: (u.x + 0.5 + WDROP[q][0]) * 16, y: (u.y + WDROP[q][1]) * 16, r: WDROP[q][2] }); }      // 다친 순간: 떨어진 자리에 핏방울
+        var tg = u.tags; v.dn = B.look === u.cls ? 'pwup' + u.cls : w; v.dnT = this.time; if (WFOOT[u.cls]) u.tags = NOTAG;
+        try { return du.call(this, g, v); } finally { u.tags = tg; }
+      } finally { if (fx.reach && u.cls === 'inf') g.restore(); if (k > 0.02) g.restore(); }
     };
+    // 느린 화면: 화면이 원래 가진 slowF(쓰러지는 장면의 느려짐)에 우리 빠르기를 얹는다. 엔진의 시간은 battleTick 이 같은 빠르기로 늦춘다
     var dz = V.dzTick; V.dzTick = function (d) { var z = dz ? dz.call(this, d) : 1; if (tk < 1) this.slowF = Math.min(this.slowF || 1, tk); return z; };
     fit();
     later(function () { warm(0); }, 60);
     later(function () { LINE.forEach(function (c) { deadOf(DS.lookName(c, DS.tierOfL(P.L.sol))); }); }, 500);
   }
+  function reachK() { var q = (bt - fx.reach.t0) / fx.reach.dur; return q <= 0 || q >= 1 ? 0 : Math.sin(Math.PI * Math.min(1, q * 1.25)) * (q < 0.8 ? 1 : (1 - q) / 0.2); }      // 붙잡으려는데 팔이 올라가지 않는다
   // 다친 모습의 그림을 미리 구워 둔다 (한 번에 한 사람씩 · 다치는 순간의 느린 화면이 끊기지 않게)
   function warm(i) {
     if (!B || i >= LINE.length) return;
@@ -1288,8 +1412,9 @@ function open(done, opt, out) {
     if (V.W !== cv.clientWidth || V.H !== cv.clientHeight) fit();
     camStep(); aim();
     V.sel = null;      // 화면이 스스로 고른 사람의 이름 판(단 이름이 붙는다)은 띄우지 않는다
+    if (over && over.k === 'half' && !cm) { V.time += dt; overDraw(); return; }      // 문틈의 얼굴이 화면을 다 덮는 동안 싸움터는 그리지 않는다
     V.frame(dt, evs || []);
-    drawOver();
+    drawOver(); if (over) overDraw();
   }
   function handle(evs) {
     var i, e, u;
@@ -1300,7 +1425,7 @@ function open(done, opt, out) {
       if (e.t === 'ult' && !quiet) { u = B.sim.byId[e.id]; if (u && u.pro === 'anc' && DS.SKILLS[e.sk]) banner(u.name + ' · ' + DS.SKILLS[e.sk].name, DS.FLAG[u.cls]); }
     }
   }
-  // ── 대본: 싸움 시계(bt)에 맞춘 차례. 왕이 나온 뒤로는 누름에 따라 길이가 달라지므로 앞 대목이 다음 대목을 예약한다 ──
+  // ── 대본: 싸움 시계(bt)에 맞춘 차례. 손을 기다리는 곳에서 다음 대목이 다음 대목을 예약한다 ──
   function ultSoon(cls, d) { volT.push([bt + (d || 0), cls]); }
   function arc(k) { S.arc.push(k); beat(); }      // 싸움의 마디 (시험과 지킴이가 본다)
   function FO() { return short ? P.foesShort : P.foes; }
@@ -1308,235 +1433,273 @@ function open(done, opt, out) {
   function far(dur) { if (land()) camTo(P.gx + 0.5, P.top + 17, 1, dur); else camTo(P.gx + 0.5, P.top + 16, 0.66, dur, 0.5); }      // 멀리서: 세로 화면은 싸움터가 통째로 보인다
   function mid(dur) { camTo(P.gx + 0.5, P.top + 13, land() ? 1 : 0.9, dur); }
   function closeUp(x, y, dur, z) { camTo(x + 0.5, y, z || 1.5, dur || 0.6, land() ? 0.6 : 0.46); }
+  function rearCam(dur, z) { camTo(P.gx + 0.5, P.lineY + 9, land() ? 1 : z || 1.12, dur, land() ? 0.62 : 0.5); }
   function blood(x, y, n) { if (V && !cm) V.burst(x, y, ['#c8323c', '#8f1d2a', '#e2555d'], n || 14, { spd: 36, up: 14, life: 0.7 }); }
   function volley(how) {
     var all = how === 'tap', list = all ? LINE.slice() : ['mag', 'arc', 'cav', 'mar', 'pike', 'sha'];
     list.forEach(function (c, i) { ultSoon(c, 0.15 + i * (all ? 0.16 : 0.25)); });
     if (all) at(1.5, function () { if (V) { V.cheer = V.time; if (!cm) V.flashA = Math.max(V.flashA, 0.1); } A('swell'); });
-    A('ult'); if (all) say('fly', T.nowTap);
+    A('ult');
   }
   function bigs(n) { B.bend = 1; for (var i = 0; i < (n || (short ? 1 : 3)); i++) B.spawn(null, BIGS[i % BIGS.length]); A('bossIn'); if (V && !cm) V.shake = Math.max(V.shake, 0.4); }
+  function starAll(v) { for (var i = 0; i < 10; i++) starTo[i] = v; }
   // 빛줄기: 모인다(어두워지고, 땅에 예고 줄, 소리가 차오른다) → 쏜다(느린 화면) → 지나간 자리
   function beamCharge(x0, w, dur) {
-    cap.hidden = true; cut.innerHTML = '';
+    mute(); cut.innerHTML = '';
     fx.charge = { x0: x0, w: w, t0: bt, dur: dur }; fx.dimTo = 1;
-    A('darkWave'); A('swell'); hushT = bt + dur;
+    A('darkWave'); A('swell'); hushT = bt + dur; starAll(0.1);
     at(dur, function () { beamFire(x0, w); });
   }
   function beamFire(x0, w) {
-    var big = w >= P.beamW, r = B.beam(x0, w), i;
-    cap.hidden = true;      // 느린 화면의 한가운데에는 글을 띄우지 않는다
-    fx.charge = null; fx.beam = { x0: x0, w: w, t0: bt, hold: big ? 1.0 : 0.5 }; fx.dimTo = 0.3;
+    var r = B.beam(x0, w);
+    mute();      // 느린 화면의 한가운데에는 글을 띄우지 않는다
+    fx.charge = null; fx.beam = { x0: x0, w: w, t0: bt, hold: 1.0 }; fx.dimTo = 0.3;
     S.beams.push({ sol: r.sol, rear: r.rear.length, foe: r.foe, anc: r.anc.length });
-    if (big) { B.open = false; ultHold = true; volT = []; }      // 큰 빛줄기 뒤로 한동안 문에서 아무것도 나오지 않고, 선대도 필살기로 뛰어들지 않는다 (빈 줄이 비어 있게 · 줄을 다시 세울 때 다시 쏟아진다)
-    A('thunderBig'); A('boom'); hushT = bt + (big ? 1.7 : 0.8);
-    slowFor(big ? P.slow.beam : P.slow.beam2, big ? 1.8 : 0.7);
+    B.open = false; ultHold = true; volT = [];      // 큰 빛줄기 뒤로 한동안 문에서 아무것도 나오지 않고, 선대도 필살기로 뛰어들지 않는다 (빈 줄이 비어 있게)
+    A('thunderBig'); A('boom'); hushT = bt + 2.6; bgm(null);      // 모든 소리가 끊겼다가 돌아온다
+    slowFor(P.slow.beam, 1.8);
     if (!cm && V) {
-      V.shake = Math.max(V.shake, big ? 0.9 : 0.5); quake(big ? 9 : 5, big ? 700 : 400); flash(big ? 0.26 : 0.16, 700);      // 번쩍임은 옅게 (눈이 아프지 않게)
+      V.shake = Math.max(V.shake, 0.9); quake(9, 700); flash(0.26, 700);      // 번쩍임은 옅게 (눈이 아프지 않게)
       r.spots.slice(0, 18).forEach(function (q) { V.burst(q.x, q.y, ['#3a2a48', '#7a5aa0', '#ffb070', '#c8323c'], 7, { spd: 30, up: 22, life: 0.9 }); });      // 타서 쓰러지는 병사들
       r.rear.forEach(function (q, n) { if (n % 3 === 0) V.burst(q.x, q.y, ['#3a2a48', '#7a5aa0', '#ffb070'], 4, { spd: 22, up: 26, life: 1.1 }); });      // 뒤에서 기다리던 사람들
       fling(r.rear, 0, 1);
       r.anc.forEach(function (h) { blood(h.from.x, h.from.y, 16); });
     }
-    at(big ? 1.3 : 0.6, function () { fx.dimTo = 0; });
-    at(big ? 2.2 : 1.4, function () { fx.beam = null; });
+    at(1.3, function () { fx.dimTo = 0; starAll(0.7); });
+    at(2.2, function () { fx.beam = null; });
     return r;
   }
   // 선대 한 사람이 다치는 대목 (빛줄기 밖에서): 내던져지고 피가 튄다
   function hurtOne(cls, dx, dy, drop) { var h = B.hurt(cls, dx, dy, drop); if (h) { blood(h.from.x, h.from.y, 16); if (V && !cm) V.shake = Math.max(V.shake, 0.35); A('crit'); } return h; }
   function ancAt(cls) { var a = B.anc[cls]; return a ? { x: a.x, y: a.y } : { x: P.gx, y: P.lineY }; }
-  // 뒤에 남은 사람들까지 모두 달려온다: 잠깐의 희망 (곧 왕이 나온다)
-  function reserve() {
-    if (!B) return; arc('reserve'); B.refill(V.time); flagTo = 1; crowd(5, 3); A('swell'); buzz(30);
-    camTo(P.gx + 0.5, P.lineY + 8, land() ? 1 : 0.86, 0.7, land() ? 0.62 : 0.5); say('', T.more);
-    at(0.9, function () { crowdSay(T.moreSay, 2); A('shout'); });
+
+  // ── 「바꿔 서라!」: 지친 앞줄이 물러나고 뒷줄이 나온다 (하나 · 둘). 셋째는 hollow ──
+  function tiredOn() { B.tiredTo = 1; pantT = 0; }
+  function askSwap(n, next) {      // n = 0 처음 · 1 둘째
+    arc('tired' + (n + 1)); mute(); B.guardOn = true; tiredOn(); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.8, 0.5); else { camTo(P.gx + 0.5, P.lineY + 1.4, 1.95, 0.8, 0.46); at(2.2, function () { camTo(P.gx + 0.5, P.lineY + 1.5, 1.2, 0.7, 0.46); }); }      // 가까이서: 어깨가 처지고 숨이 하얗다
+    bat(short ? 0.6 : 2.6, function () { prompt('swap', T.swapHint, T.swap, false, function () { doSwap(n, next); }, T.swapWait); });
   }
-  // 왕의 빛줄기: 입 앞에 빛이 모인다 → 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다 → 고요
-  function kingBeam(next) {
-    var dur = short ? P.sweepShort : P.sweep, ch = short ? 1 : 1.7;
-    if (!B || !B.king) return next();
-    arc('orb'); ultHold = true; volT = []; cap.hidden = true; if (land()) camTo(P.gx + 0.5, B.king.y + 2, 1, 0.6, 0.6); else far(0.9); fx.orb = { t0: bt, dur: ch }; fx.dimTo = 0.85; fx.auraTo = 1.35; A('swell'); A('darkWave'); hushT = bt + ch + dur; rumble(0, ch, 3, 9);
-    bubble(P.gx, B.king.y + 1.4, T.kingSay, { dark: true, dur: ch }); S.caps.push('어스름의 왕: ' + T.kingSay);
+  function doSwap(n, next) {
+    var full = n === 0, r = B.swap(P.swapN[n], bt); arc('swap' + (n + 1)); S.swaps.push({ come: r.come, back: r.back }); B.guardOn = false; B.tiredTo = 0; B.tired = 0.6;
+    bubble(B.kim ? B.kim.x : P.gx, P.lineY + 3, T.swap, { loud: true, dur: 1.3 }); S.caps.push(hero.tag + ': ' + T.swap); AA('prSwap', full ? 1.25 : 0.7); buzz([30, 20, 60]);
+    at(0.05, function () { if (B) B.runUp(r.run); });
+    at(full ? 0.38 : 0.45, function () {      // 새 줄이 앞을 치고 나간다
+      var out = B.shovel(full ? 2 : 1); B.back = full ? -1 : Math.max(0, B.back - 1); B.bend = 0; if (full) B.want = Math.round(FO().hold * 0.8);
+      fling(out, 0, full ? 1.25 : 0.9, true, 1.2); fx.wave = cm ? null : { t0: bt, k: full ? 1 : 0.6 };
+      A('shieldSlam'); A('quakeHit'); if (full) A('boom'); quake(full ? 11 : 6, full ? 620 : 420); flash(full ? 0.24 : 0.12, 360); buzz(full ? [70, 30, 40] : 30);
+      if (V && !cm) { V.shake = Math.max(V.shake, full ? 0.8 : 0.45); V.hitStop(full ? 0.09 : 0.04); r.run.forEach(function (q, i) { if (i % 2 === 0) V.burst(q[1], q[2] - 1, ['#fff6d0', '#f6cf57', '#ffffff'], 6, { spd: 44, up: 20, life: 0.5 }); }); for (var i = 0; i < (full ? 10 : 5); i++) V.rings.push({ x: P.gx - 9 + i * (full ? 2 : 4), y: P.lineY - 2, t: -i * 0.03, dur: 0.5, c: DS.FLAG[LINE[i]] || '#f6cf57', r: 26 }); }
+    });
+    at(0.3, function () { crowd(full ? 6 : 3, 2); crowdSay(full ? T.swapSay : T.moreSay, full ? 1.5 : 2.2, full ? P.lineY + 1 : P.lineY + 5); if (!full) S.caps.push(T.moreName + ': ' + T.moreSay.join(' ')); });
+    if (land()) camTo(P.gx + 0.5, P.lineY - 2, 1, 0.6, 0.5); else camTo(P.gx + 0.5, P.lineY - 3, full ? 0.94 : 1, 0.9, 0.46);
+    bat(full ? 5.4 : 5, next);
+  }
+
+  function clearFx() { if (!V) return; pev = pev.filter(function (e) { return e.t === 'move' || e.t === 'die' || e.t === 'knock' || e.t === 'spawn'; }); V.tele = {}; V.shapes = []; V.lines = []; V.projs = []; V.floats = []; V.cer = {}; if (V.skReset) V.skReset(); }      // 싸움이 얼어붙을 때 남은 기술 연출을 걷는다
+  // ── 왕: 그때부터 싸움이 얼어붙는다. 음악도 없다. 발소리뿐이다 ──
+  function kingOut() {
+    var n = 6, gap = short ? 0.42 : 1.35, i, s0;
+    quiet = true; volT = []; cut.innerHTML = ''; arc('king'); bgm(null); hushT = bt + 1e6; if (pr) { pr.done = true; pr = null; doBox.hidden = true; }
+    fx.charge = null; fx.dimTo = 0.42; fx.mistTo = 0.8; fx.eyesTo = 0; ultHold = true; B.tiredTo = 0; B.guardOn = false; starAll(0.14); B.back = 1;
+    say('', T.king); B.part(); clearFx(); pouring = true; AA('prLow'); AA('prHorde', false);
+    camTo(P.gx + 0.5, P.top + 7, land() ? 1 : 1.05, 1.2, land() ? 0.6 : 0.5);      // 어스름이 스스로 길을 비킨다
+    at(short ? 0.9 : 2.6, function () {      // 기운이 먼저 나온다: 그 바람에 아직 성하던 선대도 내던져진다 (이앙기만 남는다)
+      if (!B) return; B.kingOut(); arc('roar'); fx.aura = 1.9; fx.auraTo = 1; mute();
+      LINE.forEach(function (c, k) { if (!B.wound[c] && c !== 'arc') hurtOne(c, k < 5 ? -1 : 1, 2); }); B.fl.forEach(function (f, k) { B.flTo[k] = 0; });
+      A('bossIn'); A('thunderBig'); A('boom'); quake(14, 1100); flash(0.2, 600); buzz([80, 40, 140]);
+      if (V && !cm) { V.shake = Math.max(V.shake, 1); for (var q = 0; q < 4; q++) V.rings.push({ x: P.gx, y: P.top + 4, t: -q * 0.13, dur: 0.9, c: q % 2 ? '#ff5a8a' : '#b181e6', r: 70 + q * 46 }); }
+      camTo(P.gx + 0.5, P.top + 6, land() ? 1 : 1.3, 0.8, land() ? 0.62 : 0.52);
+    });
+    // 걸음마다 땅이 울린다. 발소리 사이가 길다
+    function stepOut() { if (!B || !B.king) return; B.kingStep(1, false); quake(8, 420); AA('prStep'); buzz(40); beat(); if (V && !cm) { V.shake = Math.max(V.shake, 0.5); V.rings.push({ x: B.king.x + 0.5, y: B.king.y + 3, t: 0, dur: 0.6, c: '#b181e6', r: 40 }); V.burst(B.king.x + 0.5, B.king.y + 3, ['#3a2a48', '#7a5aa0', '#c22a5c'], 8, { spd: 34, up: 10, life: 0.6 }); } }
+    s0 = short ? 1.7 : 4.6; for (i = 0; i < n; i++) at(s0 + i * gap, stepOut);
+    if (!short) at(s0 + 2 * gap + 0.45, function () { arc('back'); overOn('back'); at(cm ? 3 : 0.8, overOff); });      // 하늘에서 내려다본 왕의 등이 스친다
+    at(s0 + 3 * gap, function () { camTo(P.gx + 0.5, P.top + 11, land() ? 1 : 1.05, 1.4, land() ? 0.62 : 0.5); });
+    at(s0 + n * gap + (short ? 0.3 : 0.6), function () { if (short) { hurtOne('arc', 1, 2); kingBeam(); } else arcMiss(kingBeam); });
+  }
+  // 이앙기가 쏜다: 백 번 쏴서 백 번 맞힌 사람이 활을 든 채 멈칫한다. 화살이 투구 옆을 스친다. 그다음 순간 그 눈을 잃는다
+  function arcMiss(next) {
+    var q = ancAt('arc'); arc('aim'); closeUp(q.x - 1, q.y - 0.5, 0.7, 1.75); fx.aim = { t0: bt + 0.5, dur: 1.5 }; at(0.5, function () { A('ready'); });
+    at(2.3, function () { var a = bowAt(); fx.aim = null; fx.arrow = { t0: bt, dur: 0.62, x: a.x, y: a.y }; S.missed = true; AA('prShot'); var vu = V && V.vu[B.anc.arc.id]; if (vu) vu.lunge = { dx: -0.5, dy: -0.4, t: 0 }; var ka = kingAt(); if (ka) camTo(ka.x / 16 + 0.4, ka.y / 16 - 3.4, land() ? 1 : 1.6, 0.42, land() ? 0.6 : 0.46); });
+    at(3.6, function () { var p = ancAt('arc'); arc('miss'); closeUp(p.x, p.y + 0.6, 0.5, 1.8); });
+    at(4, function () { say('arc', T.arcMiss); });
+    at(6.2, function () { var a = bowAt(); fx.bolt = { t0: bt, x: a.x - 4, y: a.y }; A('zap'); });
+    at(6.45, function () { hurtOne('arc', 1, 1); flash(0.16, 300); quake(6, 420); mute(); });
+    at(8, next);
+  }
+  // 왕의 빛줄기: 입 앞에 빛이 모인다 → 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다 → 비켜 간 자리
+  function kingBeam() {
+    var dur = short ? P.sweepShort : P.sweep, ch = short ? 1 : 1.9;
+    if (!B || !B.king) return hole();
+    arc('orb'); mute(); if (land()) camTo(P.gx + 0.5, B.king.y + 2, 1, 0.6, 0.6); else far(0.9); fx.orb = { t0: bt, dur: ch }; fx.dimTo = 0.85; fx.auraTo = 1.35; A('swell'); AA('prLow'); rumble(0, ch, 3, 9);
+    bubble(P.gx, B.king.y + 1.4, T.kingSay, { dark: true, dur: ch }); S.caps.push(T.kingName + ': ' + T.kingSay);
+    B.holeAt = B.kim ? { x: B.kim.x * 16 + 8, y: B.kim.y * 16 + 12 } : null;
     at(ch, function () {
       arc('sweep'); fx.orb = null; fx.dimTo = 0.35; fx.sweep = { t0: bt, dur: dur, n: 0, b: -9 }; S.beams.push({ sweep: true, sol: 0, rear: 0, foe: 0, anc: 0 });
       if (land()) camTo(P.gx + 0.5, P.lineY + 9, 1, 0.3, 0.6);      // 눕힌 화면은 좁다: 빛이 닿는 뒤쪽으로 바로 내려간다
       A('thunderBig'); A('boom'); slowFor(0.55, dur); flash(0.22, 600); rumble(0, dur + 0.5, 13, 7); buzz([90, 30, 90, 30, 160]);
     });
-    at(ch + dur + 0.6, function () { fx.sweep = null; fx.dimTo = 0; fx.auraTo = 0.8; hushT = bt + 1.6; bgm(null); });
-    at(ch + dur + (short ? 0.8 : 1.1), function () { arc('empty'); camTo(P.gx + 0.5, P.lineY + 9, land() ? 1 : 1.12, 1.1, land() ? 0.62 : 0.5); });      // 뒤에는 아무도 서 있지 않다
-    at(ch + dur + (short ? 1.4 : 2.4), function () { say('cle', T.rearGone); });
-    at(ch + dur + (short ? 2.8 : 5), function () { bgm('boss'); ultHold = false; next(); });
+    at(ch + dur + 0.6, function () { fx.sweep = null; fx.dimTo = 0; fx.auraTo = 0.8; if (B) burnTo(P.mw); });
+    at(ch + dur + (short ? 0.8 : 1), function () { if (!B) return; arc('spared'); var k = B.kim || { x: P.gx, y: P.lineY + 5 }; closeUp(k.x, k.y + 1.6, 1, 1.3); });      // 바닥이 다 까맣게 탔는데 맹주가 선 둘레만 동그랗게 하얗다. 한 박자 머문다 (글 없이)
+    at(ch + dur + (short ? 2.4 : 4.4), hole);
   }
   function sweepTick() {      // 빛이 지나가는 만큼 쓰러뜨린다. 한 박자 뒤에 그 자리가 터진다
     var w = fx.sweep, p, x, r, B0; if (!w || !B) return;
-    p = cl((bt - w.t0) / w.dur); x = sweepX(p); r = B.sweepTo(x); B0 = S.beams[S.beams.length - 1]; if (B0 && B0.sweep) B0.rear += r.length;
+    p = cl((bt - w.t0) / w.dur); x = sweepX(p); r = B.sweepTo(x); burnTo(x); B0 = S.beams[S.beams.length - 1]; if (B0 && B0.sweep) B0.rear += r.length;
     if (r.length) { fling(r, 1, 1.15); if (V && !cm) { r.forEach(function (q, i) { if (i % 3 === 0) V.burst(q.x, q.y, ['#c8323c', '#8f1d2a', '#ff9ab8', '#2a0a20'], 6, { spd: 40, up: 34, life: 0.9 }); }); V.shake = Math.max(V.shake, 0.7); } }
-    while (p < 1 && x > w.b + 1.5) { w.b = Math.max(w.b + 1.5, 0); blasts.push({ x: w.b, y: P.sweepY + ((w.n * 5) % 7) - 3, t: bt + 0.26, s: (w.n * 3 % 5) / 5 }); if (w.n++ % 3 === 0) A('quakeHit'); if (x > P.mw + 3) break; }
+    while (p < 1 && x > w.b + 1.5) { w.b = Math.max(w.b + 1.5, 0); if (!B.kim || Math.abs(w.b - B.kim.x) > 3) blasts.push({ x: w.b, y: P.sweepY + ((w.n * 5) % 7) - 3, t: bt + 0.26, s: (w.n * 3 % 5) / 5 }); if (w.n++ % 3 === 0) A('quakeHit'); if (x > P.mw + 3) break; }
   }
-  // A. 왕이 나온다 → 맹주가 혼자 나선다 → 한 글자에 한 번씩 쳐서 문 안으로
-  function kingOut() {
-    var F = FO(), n = short ? 4 : 6, sd = short ? 0.2 : 0.3, i;
-    quiet = true; volT = []; cut.innerHTML = ''; arc('king');
-    fx.charge = null; fx.dimTo = 0.5; fx.aura = 0.05; fx.auraTo = 1; fx.mistTo = 0.8; fx.eyesTo = 0;
-    say('', T.king); B.kingOut(); B.open = true; ultHold = false; B.want = F.king; B.bend = 1; B.back = 2;
-    A('bossIn'); A('darkWave'); if (!cm) { V.shake = Math.max(V.shake, 0.6); }
-    camTo(P.gx + 0.5, P.top + (short ? 6 : 5), 1.3, 0.9, land() ? 0.62 : 0.5); rumble(0, short ? 1 : 1.5, 3, 8);
-    // 기운이 터진다: 그 바람에 아직 성하던 선대도 내던져진다 (열 사람 모두 그 싸움에서 크게 다쳤다)
-    var roar = short ? 0.9 : 1.5;
-    at(roar, function () {
-      if (!B || !B.king) return; arc('roar'); fx.aura = 1.9; fx.auraTo = 1;
-      LINE.forEach(function (c, k) { if (!B.wound[c]) hurtOne(c, k < 5 ? -1 : 1, 2); });
-      A('bossIn'); A('thunderBig'); A('boom'); quake(14, 1100); flash(0.2, 600); buzz([80, 40, 140]);
-      if (V && !cm) { V.shake = Math.max(V.shake, 1); for (var q = 0; q < 4; q++) V.rings.push({ x: B.king.x + 0.5, y: B.king.y + 3, t: -q * 0.13, dur: 0.9, c: q % 2 ? '#ff5a8a' : '#b181e6', r: 70 + q * 46 }); }
-      camTo(P.gx + 0.5, P.top + (short ? 9 : 11), 1.05, 0.9, land() ? 0.62 : 0.5);
-    });
-    // 걸음마다 땅이 울린다
-    function stepOut() { if (!B || !B.king) return; B.kingStep(1, false); quake(7, 330); if (!cm) { V.shake = Math.max(V.shake, 0.45); V.rings.push({ x: B.king.x + 0.5, y: B.king.y + 3, t: 0, dur: 0.5, c: '#ff5a8a', r: 34 }); V.burst(B.king.x + 0.5, B.king.y + 3, ['#3a2a48', '#7a5aa0', '#c22a5c'], 8, { spd: 34, up: 10, life: 0.6 }); } A('walkStone'); A('quakeHit'); }
-    var s0 = roar + (short ? 0.5 : 0.9); sd = short ? 0.22 : 0.44;
-    for (i = 1; i <= n; i++) at(s0 + i * sd, stepOut);
-    at(s0 + n * sd + 0.5, function () { kingBeam(kimOut); });
+  // 「바꿔 서라!」 셋: 누른다. 아무도 안 나온다. 단추가 그대로 남는다
+  function hole() {
+    if (!B) return; arc('kneel'); mute(); B.back = 0; B.kneelTo = 1; AA('prPant'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.8, 0.5); else camTo(P.gx + 0.5, P.lineY + 1.5, 1.2, 1, 0.46);
+    var ids = B.stand(function (i) { return [P.gx - 9 + i * 2, P.lineY]; }); ids.forEach(function (id) { var a = B.sim.byId[id]; B.sim.emit({ t: 'move', id: id, x: a.x, y: a.y, dur: 0.6 }); });
+    at(short ? 1 : 2.2, function () { arc('hollow'); var p = prompt('swap', T.swapHint, T.swap, false, lookBack, T.swapWait); p.hollow = { n: 0, t: 0 }; });
   }
+  function hollowPress() {
+    var h = pr.hollow; h.n++; S.hollow = h.n; act.classList.remove('dud'); void act.offsetWidth; act.classList.add('dud');      // 불만 깜빡인다
+    if (h.n === 1) { h.t = bt || 0.001; bubble(B.kim ? B.kim.x : P.gx, P.lineY + 3, T.swap, { loud: true, dur: 1.4 }); S.caps.push(hero.tag + ': ' + T.swap); A('shout'); if (cm && stillFn) stillFn(); }
+    AA('prWind'); beat();
+  }
+  function lookBack() {
+    arc('empty'); bubs = []; rearCam(1.5); AA('prWind');      // 카메라가 뒤를 돈다. 텅 비었다
+    at(short ? 1.1 : 2.2, function () { say('cle', T.rearGone); });
+    at(short ? 2.8 : 5.4, kimOut);
+  }
+  // 나선다: 빈 뒤를 보고, 앞을 보고, 걷는다. 킹기태 옆을 지난다
   function kimOut() {
-    fx.auraTo = 0.9; say('kim', T.kimGo); A('holy'); kimMark = true; arc('walk');      // 나선 뒤로는 발밑에 금빛 고리 (난전에서도 눈에 띄게)
-    follow = { id: 'kim', z: 1.42, f: land() ? 0.66 : 0.56 };      // 걸어 나가는 등을 가까이서 따라간다
-    kimGoal = { x: P.gx, y: B.king ? B.king.y + 4 : P.top + 11, dur: short ? 0.15 : 0.2, cb: function () { at(short ? 0.4 : 0.7, askShove); } }; kimT = 0;
+    var k = B.kim, ix = ancAt('inf'); arc('walk'); mute(); if (!k) return askShove(); kimMark = true; fx.auraTo = 0.9;
+    k.face = -1; closeUp(k.x, k.y + 0.6, 0.8, 1.6);
+    at(short ? 0.3 : 1.3, function () { k.face = 1; AA('prFoot'); });
+    at(short ? 0.5 : 2.2, function () { say('kim', T.kimGo); follow = { id: 'kim', z: 1.42, f: land() ? 0.66 : 0.56 }; });
+    at(short ? 0.9 : 4, function () {
+      kimGoal = { x: ix.x + 1, y: ix.y + 1, dur: short ? 0.12 : 0.34, cb: function () {
+        kimGoal = null; if (!short) { arc('reach'); fx.reach = { t0: bt, dur: 1.7 }; AA('prPant'); }      // 킹기태가 붙잡으려는데 팔이 안 올라간다
+        at(short ? 0 : 1.3, function () { mute(); kimGoal = { x: ix.x + 1, y: ix.y - 1, dur: short ? 0.12 : 0.34, cb: function () { fx.reach = null; kimGoal = { x: P.gx, y: B.king ? B.king.y + 5 : P.top + 12, dur: short ? 0.12 : 0.34, cb: function () { at(short ? 0.3 : 0.7, askShove); } }; } }; });
+      } }; kimT = 0;
+    });
   }
-  function sylLine(n, end) {      // 말 상자의 한 줄: 「내 대에서 끝낸다」 가운데 외친 글자만 환하다
-    var c = 0, h = '';
-    T.shout.split('').forEach(function (ch) { if (ch === ' ') { h += ' '; return; } h += '<u' + (c < n ? ' class="on"' : '') + '>' + esc(ch) + '</u>'; c++; });
-    cap.querySelector('i').innerHTML = '<span class="prol-shout">' + h + (end ? '<u class="on">!</u>' : '') + '</span>';
-  }
-  function glyph(text, i, n) {
-    var b = document.createElement('b'); b.textContent = text; b.style.setProperty('--h', String(Math.round(46 - 40 * (i / Math.max(1, n - 1))))); b.dataset.n = String(Array.from(text).length);
-    if (i === n - 1) b.className = 'end';      // 마지막 글자는 고요가 끝날 때까지 남는다
-    sylEl.innerHTML = ''; sylEl.appendChild(b); sylEl.hidden = false;
-  }
+  // 일곱 글자 (seven.js): 누를 때마다 한 글자씩 외치며 왕을 문 안으로 민다. 누르지 않으면 왕은 그 자리에 서 있다
   function askShove() {
-    follow = null; arc('shove');
-    capHead('kim'); sylLine(0, false);
-    shove = { i: 0, chars: 0, lastT: bt, done: false, step: short ? 2 : 1 };
-    prompt('shove', T.shoveHint, T.shove, false, function () {}, T.shoveWait).multi = true;      // 누를 때마다 한 글자. 누르지 않으면 왕은 그 자리에 서 있고, 싸움은 뒤에서 이어진다
+    follow = null; arc('shove'); mute(); S.prompts.push({ k: 'shove', how: '' });
+    var st = Math.max(1, Math.round(6 / Math.max(1, SYL.length - 1))); pr = { k: 'shove', ext: true, multi: true, done: false, inputAt: performance.now() };
+    sv = DS.seven(root, SYL, { n: hero.tag, c: 'kim', col: '#f6cf57', p: 196 }, function () {}, { line: T.shout, button: T.shove, hint: hero.html(T.shoveHint), wait: hero.html(T.shoveWait), end: '!', echo: short ? ECHO_SHORT : ECHO_FULL, gap: P.sylMin, keep: true, calm: cm, cls: 'prol7',
+      html: function (n) { return '<em class="prol-nm">' + esc(n) + '</em>'; }, face: function () { return faceOf('kim'); }, ready: function () { return !closed && !!B; }, snd: function (i, n) { A(SYL_SND[Math.min(6, Math.round(i / Math.max(1, n - 1) * 6))]); AA('prDrum', 3 + i); },
+      onEcho: function (i, first) { S.echo.push([i, first ? 'first' : 'late', S.syl.length]); fx.eyesTo = Math.min(0.5, 0.1 + i * 0.07); }, onHit: function (i, ch, last) { guard(function () { blow(i, ch, last, st); }); } });
     camTo(P.gx + 0.5, (B.king ? B.king.y : P.top + 7) + 3.5, 1.2, 0.5, land() ? 0.62 : 0.5);
   }
-  function blow() {
-    if (!shove || shove.done || !B) return;
-    if (bt - shove.lastT < P.sylMin && shove.i > 0) return;      // 마구 눌러도 한 글자씩은 보인다
-    var i = shove.i, n = SYL.length, lastOne = i === n - 1, k = (i + 1) / n, king = B.king, kim = B.kim, txt = SYL[i];
-    shove.i++; shove.lastT = bt; shove.chars += txt.replace(/ /g, '').length;
-    S.syl.push(txt); glyph(txt + (lastOne ? '!' : ''), i, n); sylLine(shove.chars, lastOne); beat();
+  function blow(i, txt, lastOne, step) {
+    if (!B) return; var n = SYL.length, k = (i + 1) / n, king = B.king, kim = B.kim; S.syl.push(txt); beat(); pr.inputAt = performance.now();
     if (i === 0) slowFor(P.slow.syl, 0.5);      // 첫 글자가 닿는 순간만 느리게
     if (king && !king.dead) {
       if (kim && !kim.dead) B.sim.emit({ t: 'atk', id: kim.id, tid: king.id, kind: 'slash', tx: king.x, ty: king.y + 3 });
-      king.hp = Math.round(king.mhp * Math.max(0.03, 1 - k));      // 체력 막대가 글자마다 줄어든다 (쓰러지지는 않는다: 문 안으로 밀려날 뿐이다)
+      king.hp = Math.round(king.mhp * Math.max(0.03, 1 - k));      // 체력 막대가 글자마다 줄어든다 (쓰러지지는 않는다: 문 안으로 밀려날 뿐이다). 왕은 칼을 들지 않는다
       var hx = king.x + 0.5, hy = king.y + 3;
-      if (!cm) {      // 맞은 자리의 빛 고리와 불똥, 번쩍임과 흔들림은 글자마다 커진다
+      if (!cm && V) {      // 맞은 자리의 빛 고리와 불똥, 번쩍임과 흔들림은 글자마다 커진다
         V.rings.push({ x: hx, y: hy, t: 0, dur: 0.4, c: '#fff6d0', r: 16 + 30 * k }); V.rings.push({ x: hx, y: hy, t: -0.08, dur: 0.55, c: '#f6cf57', r: 26 + 46 * k });
         V.burst(hx, hy, ['#ffffff', '#fff6d0', '#f6cf57'], Math.round(8 + 16 * k), { spd: 30 + 40 * k, up: 18, life: 0.5 });
         V.shake = Math.max(V.shake, 0.22 + 0.4 * k); V.hitStop(0.03 + 0.05 * k);
-        flash(0.16 + 0.44 * k, 300 + 200 * k); quake(2 + 9 * k, 300 + 160 * k);
+        flash(0.16 + 0.44 * k, 300 + 200 * k); quake(2 + 9 * k, 300 + 160 * k); buzz(20 + 40 * k);
       }
-      if (!lastOne) { B.kingStep(-shove.step, true); if (kim && !kim.dead) for (var s2 = 0; s2 < shove.step; s2++) B.kimTo(P.gx, B.king.y + 4, 0.14); camTo(P.gx + 0.5, B.king.y + 3.5, 1.2 + 0.1 * k, 0.3, land() ? 0.62 : 0.5); }
+      if (!lastOne) { B.kingStep(-step, true); if (kim && !kim.dead) for (var s2 = 0; s2 < step; s2++) B.kimTo(P.gx, B.king.y + 5, 0.14); camTo(P.gx + 0.5, B.king.y + 3.5, 1.2 + 0.1 * k, 0.3, land() ? 0.62 : 0.5); }
     }
-    A(SYL_SND[Math.min(SYL_SND.length - 1, Math.round(i / Math.max(1, n - 1) * (SYL_SND.length - 1)))]);
-    if (lastOne) {
-      shove.done = true; S.caps.push(hero.tag + ': ' + T.shout + '!');
-      var p = pr; if (p && p.multi) { p.done = true; pr = null; doBox.hidden = true; S.prompts[S.prompts.length - 1].how = 'tap'; }
-      at(0.12, throwIn);
-    }
+    if (lastOne) { S.caps.push(hero.tag + ': ' + T.shout + '!'); pr.done = true; pr = null; S.prompts[S.prompts.length - 1].how = 'tap'; at(0.12, throwIn); }
   }
-  function throwIn() {      fx.auraTo = 0; fx.mistTo = 0;      // 「다!」: 왕이 문 안으로 날아가고, 맹주가 따라 들어간다. 그리고 고요
-    B.kingGone(); B.open = false; B.want = 0; B.bend = 0; hush = true;
+  function svOff() { if (sv) { sv.close(); sv = null; } }
+  function throwIn() {      // 「다!」: 왕이 문 안으로 밀려난다. 투구 문이 한 뼘 열린다. 우리에게는 등만 보인다. 맹주가 따라 들어간다. 그리고 문 옆의 킹태곤만 고개를 든다
+    var ka = kingAt(); fx.auraTo = 0; fx.mistTo = 0; B.want = 0; hush = true; if (ka) fx.kback = { t0: bt, dur: 1.9, x: ka.x, y: ka.y }; if (B.king) { B.kingStep(-1, true); B.fade(B.king, 0.04); }
     A('boom'); A('ult'); flash(0.85, 900); quake(12, 700); if (!cm && V) { V.shake = Math.max(V.shake, 0.8); V.rings.push({ x: P.gx + 0.5, y: P.top + 3, t: 0, dur: 0.7, c: '#ffffff', r: 90 }); }
-    bgm(null); hushT = bt + (short ? 1.2 : 1.9);
     camTo(P.gx + 0.5, P.top + 6, 1.22, 0.9, land() ? 0.62 : 0.5);
-    at(0.3, function () { kimGoal = { x: P.gx, y: P.top + 3, dur: 0.12, cb: function () { at(0.12, function () { if (B) { B.kimGone(); A('dark'); } }); } }; kimT = 0; });
-    if (short) { at(1.5, function () { sylEl.hidden = true; say('kim', T.kimShut); }); at(3.3, sealStart); }
-    else { var b2 = P.breath || 1; at(1.9, function () { sylEl.hidden = true; say('cle', T.cle); }); at(1.9 + 1.8 * b2, function () { say('kim', T.kimShut); }); at(1.9 + 3.9 * b2, function () { say('pike', T.pike); }); at(1.9 + 5.9 * b2, sealStart); }
+    at(0.9, function () { if (B) B.fadeFoes(); AA('prWind'); });      // 어스름이 왕을 따라 문 안으로 빨려 들어간다
+    at(1.7, function () { svOff(); fx.eyesTo = 0; kimGoal = { x: P.gx, y: P.top + 3, dur: 0.24, cb: function () { at(0.12, function () { if (B) { B.kimGone(); A('dark'); } }); } }; kimT = 0; });
+    at(2.9, function () { gateTo = 0.3; AA('prDoor'); if (!short) gather(); });
+    if (short) return at(3.6, promise);
+    at(3.6, function () { var a = B.anc.sha; arc('look'); closeUp(a.x - 0.2, a.y + 0.4, 0.6, 3.1); });
+    at(4.5, function () { if (!B) return; B.look = 'sha'; S.looked = true; });      // 말이 없다
+    at(6.4, function () { B.look = ''; promise(); });
   }
-  // B. 문 위에 빛이 서고, 열 가문이 고리를 끌어내려 잠근다
+  function gather() { B.kneelTo = 0.6; resee(B.stand(function (i, c) { return c === 'sha' ? [P.gx + 5, P.top + 7] : [P.gx - 9 + i * 2, P.lineY - 4]; })); }      // 문 앞으로 모인다. 킹태곤이 문에 가장 가깝다
+  function resee(ids) { ids.forEach(function (id) { var u = B.sim.byId[id]; if (u && V) V.vu[id] = V.mkVu(u, true); }); }
+  // 약속: 닫히는 문틈으로 얼굴 반쪽
+  function promise() {
+    arc('promise'); mute(); svOff(); overOn('half', 1); gateTo = 0.55; var G = [0.86, 0.68, 0.5, 0.32, 0.14];
+    talk(T.promise.map(function (l, i) { return [l[0], l[1], function () { if (over) over.v = G[i]; AA('prDoor'); arc('gap' + (i + 1)); }, short ? 2700 : P.promise]; }), function () { mute(); if (over) over.v = 0; AA('prShut'); quake(6, 500); buzz([60, 30, 60]); at(short ? 0.5 : 1.1, function () { overOff(); sealStart(); }); });
+  }
+  // 문 위에 빛이 서고, 열 가문이 하늘의 고리 열을 끌어내려 잠근다
   function sealStart() {
-    failAt('seal');
-    cap.hidden = true; sylEl.hidden = true; arc('seal');
-    B.charge(); seal.on = true; seal.riseT = bt; beat();
-    A('holy'); A('swell');
-    camTo(P.gx + 0.5, P.top - 5, 1, 1.4, land() ? 0.5 : 0.44);
+    failAt('seal'); mute(); svOff(); arc('seal'); overOff(); gateC = Math.max(gateC, 0.55); gateTo = gateC; B.kneel = 0.25; B.kneelTo = 0;
+    resee(B.stand(function (i) { return [P.gx - 9 + i * 2, P.top + 9 + Math.round(Math.abs(i - 4.5) * 0.5)]; }));      // 다친 몸으로 문 앞에 늘어섰다
+    seal.on = true; seal.riseT = bt; beat(); A('holy'); A('swell'); camSet(P.gx + 0.5, P.top + 5, land() ? 1 : 1.1, land() ? 0.6 : 0.5); if (land()) camTo(P.gx + 0.5, P.top - 5, 1, 1.6, 0.4); else camTo(P.gx + 0.5, P.top - 1, 1, 1.6, 0.42);
     at(seal.riseDur + 0.1, function () { seal.linesT = bt; A('swoosh'); beat(); });
     if (short) at(seal.riseDur + 0.5, function () { seal.auto = true; });
-    else at(seal.riseDur + 0.9, function () { prompt('ring', T.ringHint, T.ring, true, function () {}, T.ringWait); });      // 줄다리기 단추
+    else at(seal.riseDur + 1.1, function () { prompt('ring', T.ringHint, T.ring, true, function () {}, T.ringWait); });      // 줄다리기 단추
   }
   function lock() {
-    seal.lockT = bt; seal.lock = 0; seal.ring = 1; gateC = 1; S.tower = true; arc('lock');
+    seal.lockT = bt; seal.lock = 0; seal.ring = 1; gateC = gateTo = 1; S.tower = true; arc('lock');
     slowFor(P.slow.lock, 0.9);      // 고리가 잠기는 순간
     if (pr && pr.k === 'ring') resolve('tug');
     buzz([70, 40, 160]); seal.pull = 0; seal.slip = false;
-    A('mon_bell'); A('boom'); flash(1, 1100); quake(6, 500); if (!cm && V) V.shake = Math.max(V.shake, 0.5);
-    B.shutAt(1); B.fadeFoes(); if (V) V.cheer = V.time;
-    hushT = bt + 1.6;
-    at(short ? 1.2 : 1.8, function () { say('mon', T.mon); });
-    at(short ? 3.2 : 1.8 + 2.3 * (P.breath || 1) + 0.6, afterBattle);
+    A('mon_bell'); A('boom'); flash(1, 1100); quake(6, 500); if (!cm && V) V.shake = Math.max(V.shake, 0.5); for (var i = 0; i < 10; i++) (function (i) { at(0.2 + i * 0.07, function () { AA('prStar', i); }); })(i);
+    B.shutAt(1); B.fadeFoes(); if (V && !cm) V.rings.push({ x: P.gx + 0.5, y: P.top + 2, t: 0, dur: 1, c: '#fff6d8', r: 150 });
+    if (short) return at(2.4, afterBattle);
+    at(2.2, function () { say('mon', T.mon); });
+    at(6, afterBattle);
   }
-  // 싸움은 물결로 차오른다: ① 줄이 버틴다 ② 어스름이 쏟아진다 ③ 빛줄기 ④ 주고받는다 ⑤ 왕 (그 뒤는 누름에 달렸다)
+  // 대본의 앞부분: 줄이 버틴다 → 「바꿔 서라!」 하나 → 쏟아진다 → 둘 → 빛줄기 → 「지금!」 → 왕
   function plan() {
-    var F = FO(), K = short ? P.kingAtShort : P.kingAt, x1 = P.gx - Math.floor(P.beamW / 2), x2 = P.gx + P.beamX2;
-    var BR = short ? 1 : (P.breath || 1);
-    function pre(t, fn) { if (!(K > 0) || t < K - 0.4) at(t * BR, fn); }      // 시험에서 왕을 일찍 부르면 그 뒤의 대목은 뺀다
+    var F = FO(), K = short ? P.kingAtShort : P.kingAt, x1 = P.gx - Math.floor(P.beamW / 2);
     arc('hold');
+    if (K > 0) { camTo(P.gx + 0.5, P.top + 14, 1, 2); return at(Math.max(1.5, K), kingOut); }      // 시험: 왕을 일찍 부른다
     if (short) {
-      camTo(15.5, P.top + 14, 1, 3);
-      if (!P.rally) pre(0.2, function () { say('', T.place); });
-      pre(1.8, function () { say('inf', T.inf); ultSoon('inf', 0.5); });
-      pre(3.4, function () { arc('flood'); far(1.6); B.surge(16, F.flood[0]); bigs(1); B.back = 1; say('cav', T.cav); });
-      pre(6, function () { arc('charge'); beamCharge(x1, P.beamW, 1.6); });
-      pre(7.6, function () { arc('beam'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.45); });
-      pre(9.4, function () { arc('gap'); closeUp(P.gx, P.lineY + 2.5, 0.6, 1.2); });
-      pre(10.8, function () { var q = ancAt('inf'); closeUp(q.x, q.y + 1, 0.5, 1.6); say('inf', T.infHurt); });
-      pre(13.2, function () { arc('trade1'); B.open = true; ultHold = false; B.surge(14, F.trade[0]); B.back = 2; mid(1); volley(''); });
-      if (!(K > 0)) at(16, kingOut);
-    } else {
-      camTo(7.5, P.top + 15, 1, 3.5);
-      if (!P.rally) pre(0.3, function () { say('', T.place); });      // 싸움 앞의 말이 있으면 거기서 먼저 말한다
-      pre(3, function () { say('inf', T.inf); ultSoon('inf', 0.6); });
-      pre(3.4, function () { camTo(15.5, P.top + 14, 1, 4.2); });
-      pre(5.6, function () { say('mar', T.mar); ultSoon('mar', 0.5); });
-      // ② 쏟아진다: 물결 셋. 줄이 한 걸음씩 밀리고, 멀리서 본다
-      pre(8, function () { arc('flood'); B.surge(14, F.flood[0]); far(2.6); });
-      pre(9.4, function () { bigs(); say('cav', T.cav); });
-      pre(11.6, function () { B.surge(18, F.flood[1]); B.back = 1; });
-      pre(13.2, function () { say('arc', T.arc); ultSoon('arc', 0.4); });
-      pre(15.2, function () { B.surge(20, F.flood[2]); B.back = 2; });
-      // ③ 빛줄기: 모인다(2.6초) → 쏜다(느린 화면) → 빈 줄 → 킹기태
-      pre(18, function () { arc('charge'); say('', T.glow); if (land()) camTo(P.gx + 0.5, P.top + 6, 1, 1); });
-      pre(18.5, function () { beamCharge(x1, P.beamW, 2.6); });
-      pre(21.1, function () { arc('beam'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.45); });
-      pre(23.2, function () { arc('gap'); closeUp(P.gx, P.lineY + 2.5, 0.8, 1.2); });      // 가운데 줄이 통째로 비었다 (글 없이)
-      pre(25.6, function () { var q = ancAt('inf'); closeUp(q.x, q.y + 1, 0.7, 1.7); });
-      pre(26.2, function () { say('inf', T.infHurt); });
-      // ④ 주고받는다: 셋. 갈수록 짧고 거칠다
-      pre(29, function () { arc('trade1'); B.open = true; ultHold = false; B.surge(16, F.trade[0]); mid(1.2); say('pike', T.pikeClose); ultSoon('pike', 0.5); ultSoon('mar', 0.9); });
-      pre(32.6, function () { arc('charge2'); beamCharge(x2, P.beamW2, 1.3); if (!land()) camTo(x2 + 1.5, P.top + 17, 0.8, 1); else camTo(x2 + 1.5, P.lineY + 1, 1, 1); });
-      pre(33.9, function () { arc('beam2'); });
-      pre(34.9, function () { var q = ancAt('arc'); closeUp(q.x, q.y + 1, 0.5, 1.7); if (V && !cm) blood(q.x, q.y, 8); say('arc', T.arcHurt); });
-      pre(37.4, function () {
-        arc('now'); mid(0.9);
-        // 「지금!」은 누를 때까지 기다린다. 누르면 열 가문이 남은 것을 다 쏟고, 어스름이 휘청였다가 다시 온다
-        prompt('now', T.nowHint, T.now, false, function () {
-          arc('reel'); volley('tap'); B.want = F.reel; B.back = 1; B.bend = 0;
-          at(4 * BR, function () { arc('trade3'); B.surge(22, F.trade[2]); bigs(2); B.back = 2; camTo(P.gx - 6, P.top + 15, 1.1, 1); });
-          at(5.6 * BR, function () {      // 큰 놈들이 왼쪽 줄을 들이받는다: 썽기원이 말에서 떨어진다 (가까이서), 앗민과 쥬신형도 내던져진다
-            var q = ancAt('cav'); hurtOne('cav', -1, 2); hurtOne('pike', -1, 2); hurtOne('mar', 1, 2);
-            var m = B.maul(P.gx - 5, 0.6); S.beams.push({ sol: m.sol, rear: m.rear.length, foe: 0, anc: 3, maul: true });
-            if (V && !cm) { m.spots.forEach(function (o) { blood(o.x, o.y, 6); }); m.rear.forEach(function (o, n) { if (n % 2 === 0) V.burst(o.x, o.y, ['#3a2a48', '#8a7f98', '#c8323c'], 4, { spd: 22, up: 20, life: 0.9 }); }); fling(m.rear, -1, 0.8); }
-            closeUp(q.x, q.y + 2, 0.4, 1.7); if (V && !cm) { V.shake = Math.max(V.shake, 0.6); quake(5, 400); }
-          });
-          at(5.6 * BR + 0.9, function () { say('cav', T.cavHurt); });
-          at(5.6 * BR + 3.2, reserve);
-          at(5.6 * BR + 6.6, kingOut);
-        }, T.nowWait);
-      });
+      camTo(P.gx + 0.5, P.top + 14, 1, 2); at(2.4, function () { arc('charge'); say('', T.glow); }); at(3, function () { beamCharge(x1, P.beamW, 1.6); });
+      at(4.6, function () { arc('beam'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.45); }); at(6.6, function () { arc('gap'); closeUp(P.gx, P.lineY + 2.5, 0.6, 1.2); });
+      at(8, function () { var q = ancAt('inf'); closeUp(q.x, q.y + 1, 0.5, 1.6); say('inf', T.infHurt); }); return at(10.6, function () { B.closeRanks(); kingOut(); });
     }
-    if (K > 0) at(Math.max(1.5, K * BR), kingOut);
+    camTo(7.5, P.top + 15, 1, 3);
+    bat(2.6, function () { say('inf', T.inf); ultSoon('inf', 0.6); var q = ancAt('inf'); closeUp(q.x + 0.5, q.y, 1.2, 1.45); });
+    bat(7.6, function () { mute(); camTo(14.5, P.top + 15, 1.05, 2.4); });
+    bat(9.6, function () { say('mar', T.mar); ultSoon('mar', 0.5); });
+    bat(13.4, function () { mute(); mid(1.6); volley(''); });
+    bat(17.6, function () { askSwap(0, flood); });
+    function flood() {      // 어스름이 산처럼 부푼다. 큰 것 셋. 썽기원이 옆을 친다
+      arc('flood'); B.surge(18, F.flood[0]); far(2.4); AA('prHorde', false);
+      bat(1.8, function () { bigs(); say('cav', T.cav); });
+      bat(4.6, function () { mute(); var q = ancAt('cav'); closeUp(q.x + 2, q.y - 2, 0.7, 1.25); });
+      bat(5.4, function () { arc('ride'); ride(); });
+      bat(9.8, function () { B.surge(20, F.flood[1]); far(1.4); B.back = Math.max(B.back, 1); });
+      bat(11.2, function () { say('arc', T.arc); ultSoon('arc', 0.4); });
+      bat(14.6, function () { mute(); B.surge(20, F.flood[2]); B.back = 2; B.bend = 1; });
+      bat(17.4, function () { arc('ram'); ram(); });      // 큰 것들이 왼쪽 줄을 들이받는다
+      bat(20.8, function () { B.back = 3; askSwap(1, beamAct); });
+    }
+    function beamAct() {
+      arc('charge'); say('', T.glow); if (land()) camTo(P.gx + 0.5, P.top + 6, 1, 1); else mid(0.8);
+      at(1.6, function () { beamCharge(x1, P.beamW, 2.6); });
+      at(4.2, function () { arc('beam'); if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.45); });
+      at(6.6, function () { arc('gap'); closeUp(P.gx, P.lineY + 2.5, 0.8, 1.2); });      // 가운데 줄이 통째로 비었다 (글 없이)
+      at(9, function () { var q = ancAt('inf'); closeUp(q.x, q.y + 1, 0.7, 1.7); });
+      at(9.8, function () { say('inf', T.infHurt); });
+      at(13.4, nowAct);
+    }
+    function nowAct() {
+      arc('trade'); mute(); bgm('boss'); B.open = true; ultHold = false; B.surge(18, F.trade); mid(1.2); if (land()) camTo(P.gx + 0.5, P.top + 13, 1, 1);
+      at(0.9, function () { B.closeRanks(); });
+      at(2, function () { arc('now'); say('fly', T.nowTap); });
+      at(4.4, function () { prompt('now', T.nowHint, T.now, false, function () { arc('reel'); B.guardOn = false; mute(); volley('tap'); starAll(1.35); B.want = F.reel; B.back = 0; B.bend = 0; flash(0.3, 700); far(1.2); at(2.6, function () { starAll(0.8); crowd(6, 2.4); }); bat(6.6, kingOut); }, T.nowWait); B.guardOn = true; });
+    }
   }
-  var ema = 0, qualT = 0;
+  // 썽기원이 어스름의 옆구리를 가로질러 달린다. 끝에서 말이 쓰러진다
+  function ride() { var a = B.anc.cav; if (!a) return; fx.ride = { x: a.x, y: P.lineY - 4, to: P.gx + 7, t: 0, n: 0 }; follow = { id: a.id, z: 1.25, f: land() ? 0.6 : 0.46 }; a.order = null; a.holdT = 1e9; a.busy = 1e6; A('charge'); }
+  function rideTick(dt) {
+    var r = fx.ride, a = B && B.anc.cav, sim = B && B.sim; if (!r || !a) return; r.t -= dt; if (r.t > 0) return; r.t = 0.075; r.x++; r.n++;
+    var hit = []; sim.units.slice().forEach(function (u) { if (!u.dead && u.pro === 'foe' && Math.abs(u.x - r.x) <= 1 && Math.abs(u.y - r.y) <= 1) { hit.push({ x: u.x, y: u.y, spr: u.sprite, pal: u.pal }); B.fade(u, 0.04); B.kills++; } }); fling(hit, 0.8, 1.1, true, 0.6);
+    var p = sim.freeNear(r.x, r.y, 'foot', 2); if (p) { a.order = null; a.face = 1; sim.moveTo(a, p.x, p.y); sim.emit({ t: 'move', id: a.id, x: p.x, y: p.y, dur: 0.085 }); if (V && !cm) V.burst(p.x, p.y + 0.4, ['#b9a58a', '#8f7dff', '#e8bb45'], 5, { spd: 30, up: 12, life: 0.4 }); } if (hit.length) { A('hit'); quake(4, 200); } if (r.n % 3 === 0) A('charge');
+    if (r.x >= r.to) { fx.ride = null; a.busy = 0; arc('fall'); var h = hurtOne('cav', 2, 2, 'horse'); A('boom'); quake(9, 600); flash(0.14, 300); buzz([50, 20, 90]); if (V && !cm) { V.shake = Math.max(V.shake, 0.7); V.hitStop(0.1); } if (h) a.away = { x: a.x, y: a.y, until: B.sim.t + 3.4 }; at(1.6, function () { follow = null; }); }
+  }
+  function ram() {
+    hurtOne('pike', -1, 2); hurtOne('mar', 1, 2); var m = B.maul(P.gx - 5, 0.5), q = ancAt('mar'); S.beams.push({ sol: m.sol, rear: m.rear.length, foe: 0, anc: 2, maul: true });
+    if (V && !cm) { m.spots.forEach(function (o) { blood(o.x, o.y, 6); }); m.rear.forEach(function (o, n) { if (n % 2 === 0) V.burst(o.x, o.y, ['#3a2a48', '#8a7f98', '#c8323c'], 4, { spd: 22, up: 20, life: 0.9 }); }); fling(m.rear, -1, 0.8); V.shake = Math.max(V.shake, 0.6); quake(7, 500); }
+    A('quakeHit'); A('boom'); closeUp(q.x - 1, q.y + 1.6, 0.5, 1.5);
+  }
+  var ema = 0, qualT = 0, pdt = 0, pev = [];
   function battleTick(now) {
     if (closed) return;
     raf = requestAnimationFrame(battleTick);
@@ -1544,128 +1707,135 @@ function open(done, opt, out) {
     if (document.hidden) return;
     guard(function () {
       failAt('battle');
-      // 프레임이 꾸준히 늦으면(평균 36ms 넘게 · 초당 28장 아래) 스스로 가볍게: ① 덧그림(빛 · 물비늘) 끄기 ② 화면 화소 1.5배 ③ 1.25배. 사람 수는 줄이지 않는다
+      // 프레임이 꾸준히 늦으면(평균 27ms 넘게 · 초당 37장 아래) 스스로 가볍게: ① 덧그림(빛 · 물비늘) 끄기 ② 화면 화소 1.5배 ③ 1.25배 ④ 어스름의 수를 셋에 둘로
       ema = ema ? ema * 0.92 + Math.min(120, raw) * 0.08 : raw;
-      if (P.adapt && bt > 1.2 && bt - qualT > 1.4 && ema > 36 && S.qual < 3) { S.qual++; qualT = bt; ema = 22; if (S.qual === 1) V.lowFx = true; else fit(); }
+      if (P.adapt && bt > 1.2 && bt - qualT > 1.4 && ema > 27 && S.qual < 4) { S.qual++; qualT = bt; ema = 19; if (S.qual === 1) V.lowFx = true; else if (S.qual < 4) fit(); }
       bt += dt; S.t = bt; S.frames++; S.frameAt = performance.now();
       var p0 = performance.now(), i;
       // 느린 화면: 엔진의 시간을 늦춘다 (대본의 시계 bt 는 실제 시간 그대로). 화면의 움직임은 slowF 로 같이 느려진다
       var tw = bt < slowEnd ? slowK : 1; tk += (tw - tk) * Math.min(1, dt / 0.1); if (tw === 1 && tk > 0.985) tk = 1; S.slow = tk;
       fx.dim += (fx.dimTo - fx.dim) * Math.min(1, dt / 0.25);
-      fx.eyes += (fx.eyesTo - fx.eyes) * Math.min(1, dt / 0.7); fx.mist += (fx.mistTo - fx.mist) * Math.min(1, dt / 0.9); fx.aura += (fx.auraTo - fx.aura) * Math.min(1, dt / 0.35); if (B) B.flagUp += (flagTo - B.flagUp) * Math.min(1, dt / 0.16);
-      tossTick(dt * tk); if (fx.sweep) sweepTick(); for (var bl = blasts.length - 1; bl >= 0; bl--) if (bt - blasts[bl].t > 1) blasts.splice(bl, 1);
+      fx.eyes += (fx.eyesTo - fx.eyes) * Math.min(1, dt / 0.7); fx.mist += (fx.mistTo - fx.mist) * Math.min(1, dt / 0.9); fx.aura += (fx.auraTo - fx.aura) * Math.min(1, dt / 0.35);
+      for (i = 0; i < 10; i++) stars[i] += (starTo[i] - stars[i]) * Math.min(1, dt / 0.3);
+      if (B) { B.flagUp += (flagTo - B.flagUp) * Math.min(1, dt / 0.16); B.tired += (B.tiredTo - B.tired) * Math.min(1, dt / 0.6); B.kneel += (B.kneelTo - B.kneel) * Math.min(1, dt / 0.35); for (i = 0; i < 10; i++) B.fl[i] += (B.flTo[i] - B.fl[i]) * Math.min(1, dt / (B.flTo[i] ? 0.12 : 0.3)); if (B.tiredTo && (pantT -= dt) < 0) { pantT = 1.5; AA('prPant'); } B.want0 = S.qual >= 4 ? 0.66 : 1; }
+      tossTick(dt * tk); if (fx.sweep) sweepTick(); if (fx.ride) rideTick(dt); for (var bl = blasts.length - 1; bl >= 0; bl--) if (bt - blasts[bl].t > 1) blasts.splice(bl, 1);
       if (pouring && B) { marchT -= dt; if (marchT <= 0) { marchT = 0.17; B.march(0.19); } }
-      if (!rallyOn) B.step(dt * tk);      // 싸움 앞의 말을 하는 동안에는 엔진이 서 있다 (어스름은 아직 문 안이다)
+      if (!rallyOn && !B.frozen) B.step(dt * tk);      // 연설을 하는 동안 · 왕이 나온 뒤로는 엔진이 서 있다
       // 때가 된 대본 (이른 것부터)
       if (seq.length) { seq.sort(function (a, b) { return a[0] - b[0]; }); while (seq.length && bt >= seq[0][0] && B) { seq.shift()[1](); beat(); } }
       if (!B) return;
+      if (pr && pr.hollow && pr.hollow.n > 0 && (pr.hollow.n >= P.hollowN || bt - pr.hollow.t > P.hollow)) resolve('hollow');      // 셋째: 멈춤이 아니라 장면이다
       // 대본이 맡긴 필살기 · 가끔 저절로 터지는 필살기 (왕이 나온 뒤로는 쉰다)
-      for (i = volT.length - 1; i >= 0; i--) if (bt >= volT[i][0]) { B.ult(volT[i][1]); volT.splice(i, 1); }
-      if (bt >= ultAt && !hush && !ultHold && !rallyOn) { ultAt = bt + (short ? 2.6 : 2.2); B.ult(LINE[Math.floor(bt * 7.3) % LINE.length]); }
-      if (kimGoal) { kimT -= dt; if (kimT <= 0) { kimT = kimGoal.dur; if (V && !cm && B.kim && !B.kim.dead) V.burst(B.kim.x, B.kim.y, ['#fff6d0', '#f6cf57'], 5, { spd: 16, up: 14, life: 0.5 }); if (B.kimTo(kimGoal.x, kimGoal.y, kimGoal.dur)) { var kc = kimGoal.cb; kimGoal = null; if (kc) kc(); } } }
-      // 고리: 누른 만큼 내려온다 (짧게 볼 때는 스스로). 고리가 내려오는 만큼 문짝도 닫힌다
+      if (!B.frozen) for (i = volT.length - 1; i >= 0; i--) if (bt >= volT[i][0]) { B.ult(volT[i][1]); volT.splice(i, 1); }
+      if (bt >= ultAt && !hush && !ultHold && !rallyOn && !B.frozen) { ultAt = bt + (short ? 2.6 : 2.2); B.ult(LINE[Math.floor(bt * 7.3) % LINE.length]); }
+      if (kimGoal) { kimT -= dt; if (kimT <= 0) { kimT = kimGoal.dur; if (B.frozen && !rallyOn) AA('prFoot'); if (V && !cm && B.kim && !B.kim.dead) V.burst(B.kim.x, B.kim.y, ['#fff6d0', '#f6cf57'], 3, { spd: 14, up: 10, life: 0.4 }); var kg = kimGoal; if (B.kimTo(kg.x, kg.y, kg.dur)) { kimGoal = null; if (kg.cb) kg.cb(); } } }
+      // 고리: 누른 만큼 내려온다 (짧게 볼 때는 스스로). 고리가 내려오는 만큼 문짝도 마저 닫힌다
       if (seal.on) {
         seal.rise = cl((bt - seal.riseT) / seal.riseDur); seal.lines = seal.linesT < 0 ? 0 : cl((bt - seal.linesT) / 0.7);
         if (seal.lock < 0) {
           var rv = pr && pr.k === 'ring' ? tugTick(dt) : seal.ring, st;      // 줄다리기: 잇달아 누르는 만큼 내려오고, 쉬면 다시 올라간다 (문짝도 다시 벌어진다)
           seal.pull = pr && pr.k === 'ring' ? pr.pull : 0; seal.slip = !!(pr && pr.k === 'ring' && pr.slip);
-          if (seal.auto) rv = Math.min(1, seal.ring + dt / 2);
-          if (rv !== seal.ring) { seal.ring = rv; gateC = rv; B.shutAt(rv); st = Math.floor(rv * 10 + 1e-6); if (st !== gateT) { if (st > gateT) A('walkStone'); gateT = st; beat(); } }
+          if (seal.auto) rv = Math.min(1, seal.ring + dt / 1.6);
+          if (rv !== seal.ring) { seal.ring = rv; gateC = gateTo = 0.55 + 0.45 * rv; B.gate = gateC; st = Math.floor(rv * 10 + 1e-6); if (st !== gateT) { if (st > gateT) { A('walkStone'); AA('prStar', st - 1); } gateT = st; beat(); } }
           if (seal.ring >= 1) lock();
         } else seal.lock = bt - seal.lockT;
-      }
+      } else if (gateC !== gateTo) gateC += (gateTo - gateC) * Math.min(1, dt / 0.8);
       var evs = B.sim.drain(); handle(evs);
       var lv = B.live('ally') + B.live('enemy'); if (lv > S.peak) S.peak = lv;
       var p1 = performance.now();
-      paint(dt, evs);
+      pdt += dt; if (evs.length) pev = pev.concat(evs); if (S.frames % P.every) return; paint(pdt, pev); pdt = 0; pev = [];
       var p2 = performance.now(); S.simMs += p1 - p0; S.drawMs += p2 - p1; if (p1 - p0 > S.simMax) S.simMax = p1 - p0; if (p2 - p1 > S.drawMax) S.drawMax = p2 - p1;      // 싸움과 그림에 든 시간 (DS.prologueInfo 로 읽는다)
     });
   }
   // 싸움 위의 말을 한 줄씩: 누르면 다음 줄, 가만히 두면 저절로. 줄 = [말하는 사람, 글, 그 줄에서 할 일, 머무는 시간(ms)]
   function talk(lines, next) {
-    var n = 0;
+    var n = 0; tapEl.hidden = false;
     (function one() {
-      if (n >= lines.length) { cardNext = null; return next(); }
+      if (n >= lines.length) { cardNext = null; tapEl.hidden = true; return next(); }
       var l = lines[n++]; if (l[2]) l[2](); say(l[0], l[1]); cardAt = performance.now();
       var t = stall('card') ? 0 : later(function () { if (cardNext === go) go(); }, l[3] || P.cardCalm);
       var go = function () { clearTimeout(t); cardNext = null; one(); };
       cardNext = go;
     })();
   }
-  // ── 싸움 앞의 말 (주인 요청 · 5.60.0): 맹주가 줄 앞에 서서 뒤의 병사들에게 말한다 → 온 줄이 함성으로 답한다 → 문이 울리고 어스름이 몰려온다 → 「막아라!」 ──
-  //   말하는 동안 엔진은 서 있고(어스름은 아직 문 안), 화면만 돈다. 줄마다 보는 곳이 다르다: 맹주 · 문 · 뒤에 선 사람들 · 줄을 따라 · 맹주 · 온 줄
-  var RSHOT = ['kim', 'gate', 'rear', 'line', 'kim2', 'all'], RSHOT_SHORT = ['kim', 'all'];
+  // ── 연설 (주인 요청 · 5.60.0): 맹주가 줄 앞에 서서 뒤의 병사들에게 말한다 → 「깃발을 들어라!」 → 문 안에서 외친다 → 어스름이 몰려온다 → 「막아라!」 ──
+  //   말하는 동안 엔진은 서 있고(어스름은 아직 문 안), 화면만 돈다. 줄마다 보는 곳이 다르다: 맹주 · 문 · 뒤에 선 사람들 · 서로를 보는 두 병사 · 줄을 따라 · 맹주
+  var RSHOT = ['kim', 'gate', 'rear', 'pair', 'line', 'kim2'];
   function rallyShot(k) {
     var kx = P.gx + 0.5, ky = P.lineY - 3, my = ++shotN, f = land() ? 0.62 : 0.5;
     if (k === 'kim') camTo(kx, ky + 0.6, 1.5, 0.6, f);
-    else if (k === 'gate') { camTo(kx, P.top + 9, 1.05, 0.9, f); A('darkWave'); quake(2, 320); fx.eyesTo = 0.15; }      // 문 안이 한 번 꿈틀한다: 눈이 두엇 켜진다
+    else if (k === 'gate') { camTo(kx, P.top + 9, 1.05, 0.9, f); AA('prLow'); quake(2, 320); fx.eyesTo = 0.24; }      // 문 안이 한 번 꿈틀한다: 눈이 몇 켜진다
     else if (k === 'rear') camTo(kx, P.lineY + 7, land() ? 1 : 0.95, 1, f);
-    else if (k === 'line') { camTo(5.5, P.lineY + 1.5, 1.5, 0.7, f); at(0.8, function () { if (shotN === my) camTo(17.5, P.lineY + 1.5, 1.5, 2.4, f); }); }      // 줄을 따라 훑는다 (그사이 다음 줄로 넘어갔으면 그만둔다)
-    else if (k === 'kim2') camTo(kx, ky + 0.6, 1.7, 0.6, f);
-    else {      // 온 줄이 답한다: 깃발이 한꺼번에 올라가고, 다 같이 뛰고, 열 가문의 빛깔 고리가 번지고, 함성이 인다
-      if (land()) camTo(kx, P.lineY + 5, 1, 0.5); else camTo(kx, P.lineY + 6, 0.8, 0.6, 0.5);
-      A('shout'); A('swell'); quake(5, 700); buzz(30); flagTo = 1; crowd(7, short ? 2 : 3.6); crowdSay(short ? T.crowd[5].slice(0, 2) : T.crowd[5], 2);
-      [0.7, 1.4, 2.1].forEach(function (d) { at(d, function () { if (shotN === my && V) { V.cheer = V.time; A('shout'); quake(4, 420); } }); });
-      if (V) { V.cheer = V.time; if (!cm) LINE.forEach(function (c, i) { var a = B.anc[c]; if (a) V.rings.push({ x: a.x + 0.5, y: a.y + 0.5, t: -i * 0.05, dur: 0.6, c: DS.FLAG[c] || '#f6cf57', r: 18 }); }); }
-      ['inf', 'cav', 'arc'].forEach(function (c, i) { later(function () { banner(T.roar, DS.FLAG[c]); }, 120 + i * 170); });
-    }
+    else if (k === 'pair') {      // 병사 둘이 서로를 본다
+      var L = B.sol.filter(function (u) { return u.cls === 'cle' && u.y === P.lineY + 2; }).sort(function (a, b) { return a.x - b.x; }); if (L.length < 2) return camTo(kx, P.lineY + 2, 1.6, 0.8, f);
+      camTo(L[0].x + 1, L[0].y + 0.4, land() ? 2 : 2.7, 1.1, f); L[0].face = -1; L[1].face = 1; at(1.3, function () { if (shotN === my) L[0].face = 1; }); at(2, function () { if (shotN === my) L[1].face = -1; }); at(3, function () { if (shotN === my && V) [L[0], L[1]].forEach(function (u) { var v = V.vu[u.id]; if (v) v.lunge = { dx: u.face * 0.3, dy: 0.2, t: 0 }; }); });
+    } else if (k === 'line') { camTo(5.5, P.lineY + 1.5, 1.5, 0.7, f); at(0.8, function () { if (shotN === my) camTo(17.5, P.lineY + 1.5, 1.5, 4.2, f); }); }      // 줄을 따라 훑는다 (그사이 다음 줄로 넘어갔으면 그만둔다)
+    else camTo(kx, ky + 0.6, 1.7, 0.6, f);
   }
   // 뒤에 선 병사들이 대답한다: 말이 끝날 즈음 화면이 뒤로 옮겨 가고, 물결치듯 뛰며 외친다 (다음 줄로 넘어갔으면 그만둔다)
   function answer(i) {
-    var my = shotN, L = T.crowd[i], k = i - 1; if (!L || short || i === T.rally.length - 1) return;
-    at(2, function () { if (shotN !== my || !rallyOn) return; camTo(P.gx + 0.5, P.lineY + 9, land() ? 1 : 1.12, 0.5, land() ? 0.62 : 0.5); flagTo = 0.3 + 0.15 * k; crowd(2.5 + k, 1.9); crowdSay(L, 1.8); quake(1 + k, 420); });
-    at(2.7, function () { if (shotN === my && rallyOn) A('shout'); });
+    var my = shotN, L = T.crowd[i], k = i - 1, d = i === 3 ? 4.1 : 3.4; if (!L) return;
+    at(d, function () { if (shotN !== my || !rallyOn) return; rearCam(0.5); flagTo = 0.3 + 0.12 * k; crowd(2.5 + k, 2.4); crowdSay(L, 2.2); quake(1 + k, 420); });
+    at(d + 0.9, function () { if (shotN === my && rallyOn) AA('prCrowd', 0.5 + 0.16 * k); });
   }
-  function rallyLines() {
-    var list = short ? T.rallyShort : T.rally, shots = short ? RSHOT_SHORT : RSHOT, ms = short ? P.rallyLineShort : P.rallyLine * (P.breath || 1);      // 느린 호흡(breath)을 따른다. 누르면 바로 넘어간다
-    return list.map(function (t, i) { return ['kim', t, cm ? null : function () { rallyShot(shots[i] || 'kim'); answer(i); }, cm ? P.cardCalm : i === list.length - 1 ? (short ? 2300 : 3600) : ms]; });
-  }
+  function rallyLines() { return T.rally.map(function (t, i) { return ['kim', t, cm ? null : function () { rallyShot(RSHOT[i] || 'kim'); answer(i); }, cm ? P.cardCalm : P.rallyLine * (P.breath || 1)]; }); }
   function rally() {
     var kx = P.gx + 0.5;
-    arc('rally'); kimMark = true;
-    camSet(kx, P.lineY + (short ? 7 : 10), 1); camTo(kx, P.lineY - 1.5, land() ? 1 : 1.2, short ? 1.8 : 2.8, land() ? 0.62 : 0.5);      // 뒤에서 기다리는 사람들부터 줄 앞의 맹주까지 훑어 올라간다
-    talk([['', T.place, null, short ? 2400 : 3200 * (P.breath || 1)]].concat(rallyLines()), goStart);
+    arc('rally'); kimMark = true; AA('prWind');
+    camSet(kx, P.lineY + 11, land() ? 1 : 1.1); camTo(kx, P.lineY - 1.5, land() ? 1 : 1.2, 3.2, land() ? 0.62 : 0.5);      // 뒤에서 기다리는 사람들부터 줄 앞의 맹주까지 훑어 올라간다
+    at(3, function () { talk(rallyLines(), askFlag); });
+  }
+  // 깃발은 모두 땅을 보고 있다. 누르면 열 깃발이 차례로 솟고, 솟을 때마다 위의 별이 하나씩 밝아진다
+  function askFlag() {
+    shotN++; mute(); arc('flag'); flagTo = 0.05; if (land()) camTo(P.gx + 0.5, P.lineY + 1, 1, 0.9); else camTo(P.gx + 0.5, P.top + 10, 0.66, 1.2, 0.42);
+    at(1.2, function () { prompt('flag', T.flagHint, T.flag, false, flagsUp, T.flagWait); });
+  }
+  function flagsUp() {
+    arc('flagup'); S.caps.push(hero.tag + ': ' + T.flag); AA('prHorn'); buzz([30, 20, 30, 20, 60]); if (land()) camTo(P.gx + 0.5, P.top + 8, 1, 2.2, 0.4);
+    LINE.forEach(function (c, i) { at(0.25 + i * 0.16, function () { if (!B) return; B.flTo[i] = 1; starTo[i] = 0.95; stars[i] = 1.5; AA('prStar', i); AA('prDrum', i); if (V && !cm) { V.rings.push({ x: B.anc[c].x + 0.5, y: B.anc[c].y + 0.5, t: 0, dur: 0.6, c: DS.FLAG[c] || '#f6cf57', r: 20 }); quake(1.5 + i * 0.3, 160); } }); });
+    at(1.9, function () { flagTo = 1; crowd(7, 3.4); crowdSay(T.crowd.roar, 2); quake(6, 700); buzz(40); ['inf', 'cav', 'arc'].forEach(function (c, i) { later(function () { banner(T.roar, DS.FLAG[c]); }, 120 + i * 170); }); });
+    at(2.9, function () { if (V) V.cheer = V.time; AA('prCrowd', 1.2); quake(4, 420); });
+    at(5.2, goStart);
   }
   // 문 안에 눈이 켜진다 → 안에서 외친다 → 어스름이 점점 많이 걸어 나와 앞마당을 메운다 → 「막아라!」. 그때부터 엔진이 돈다 (주인 요청)
   function goStart() {
     failAt('battle0');
-    var kx = P.gx + 0.5, f = land() ? 0.62 : 0.5, L = short ? P.pourShort : P.pour, t0 = short ? 2.4 : 5.2, gap = short ? 0.75 : 1.05, tn = t0 + L.length * gap;
-    cap.hidden = true; cut.innerHTML = ''; bubs = []; shotN++; arc('start'); phase('battle'); B.crowd = null; flagTo = 0.75;
-    fx.dimTo = 0.5; fx.eyesTo = 1; fx.mistTo = 0.55; A('darkWave'); quake(3, 600);
+    var kx = P.gx + 0.5, f = land() ? 0.62 : 0.5, L = short ? P.pourShort : P.pour, t0 = short ? 0.2 : 6.6, gap = short ? 0.6 : 1.5, tn = t0 + L.length * gap;
+    mute(); cut.innerHTML = ''; bubs = []; shotN++; arc('start'); phase('battle'); B.crowd = null; flagTo = 0.75; if (pr) { pr.done = true; pr = null; doBox.hidden = true; } if (short) { for (var z = 0; z < 10; z++) { B.fl[z] = B.flTo[z] = 1; stars[z] = starTo[z] = 0.8; } }
+    fx.dimTo = 0.5; fx.eyesTo = 1; fx.mistTo = 0.55; AA('prLow'); quake(3, 600);
     camTo(kx, P.top + 5, 1.35, 0.9, f);
-    if (short) at(0.7, function () { duskSay(T.duskShort[0], 1.7, true); });
-    else { at(1.2, function () { duskSay(T.dusk[0], 1.9, false); }); at(3.3, function () { duskSay(T.dusk[1], 2, true); flash(0.18, 500); }); }
+    if (!short) { at(1.6, function () { duskSay(T.dusk[0], 2.2, false); }); at(4.2, function () { duskSay(T.dusk[1], 2.2, true); flash(0.18, 500); }); }
     at(t0, function () { say('', T.come); pouring = true; fx.dimTo = 0.2; camTo(kx, P.top + 12, land() ? 1 : 0.86, (L.length + 0.4) * gap, f); });      // 카메라가 천천히 물러나며 불어나는 무리를 다 보여 준다
-    L.forEach(function (n, i) { at(t0 + i * gap, function () { if (!B) return; B.pour(n); fx.mistTo = 0.55 + 0.45 * (i + 1) / L.length; A('walkStone'); A(i % 2 ? 'darkWave' : 'warnBig'); quake(3 + 2 * i, 620); if (V && !cm) V.shake = Math.max(V.shake, 0.15 + 0.1 * i); if (i === L.length - 1) { var bg = B.spawn(null, BIGS[0]); if (bg) { bg.busy = 1e6; B.horde.push({ u: bg, i: 99, x: bg.x, y: bg.y }); } A('bossIn'); } }); });
-    at(tn - 0.2, function () { kimGoal = { x: B.kimPost.x, y: B.kimPost.y, dur: 0.11, cb: function () { kimMark = false; } }; kimT = 0; });      // 맹주는 줄을 지나 제자리(왼쪽 뒤)로 돌아가 지켜본다
-    at(tn + 0.5, function () { cap.hidden = true; camTo(kx, P.lineY - 3, 1.15, 0.3, f); fx.dimTo = 0; });
+    L.forEach(function (n, i) { at(t0 + i * gap, function () { if (!B) return; B.pour(n); fx.mistTo = 0.55 + 0.45 * (i + 1) / L.length; A('walkStone'); AA(i % 2 ? 'prLow' : 'prHorde', false); quake(3 + 2 * i, 620); if (V && !cm) V.shake = Math.max(V.shake, 0.15 + 0.1 * i); if (i === L.length - 1) { var bg = B.spawn(null, BIGS[0]); if (bg) { bg.busy = 1e6; B.horde.push({ u: bg, i: 99, x: bg.x, y: bg.y }); } A('bossIn'); } }); });
+    at(Math.max(0.1, tn - 1.2), function () { kimGoal = { x: B.kimPost.x, y: B.kimPost.y, dur: 0.11, cb: function () { kimMark = false; } }; kimT = 0; });      // 맹주는 줄을 지나 앞줄과 뒷줄 사이로 돌아가 지켜본다
+    at(tn + 0.5, function () { mute(); camTo(kx, P.lineY - 3, 1.15, 0.3, f); fx.dimTo = 0; });
     at(tn + 0.95, slam);
   }
   function goBand(on) { goEl.querySelector('b').textContent = T.go; goEl.hidden = !on; goEl.classList.remove('on'); if (on) { void goEl.offsetWidth; goEl.classList.add('on'); } }
   function slam() {
-    cap.hidden = true; S.caps.push(hero.tag + ': ' + T.go); arc('go');
+    mute(); S.caps.push(hero.tag + ': ' + T.go); arc('go');
     pouring = false; rallyOn = false; B.begin(); fx.mistTo = 0.35; fx.eyesTo = 0.4;
     goBand(true); later(function () { goEl.hidden = true; }, 1750);
-    bgm('boss'); A('slam'); A('thunderBig'); A('shieldUp'); A('shout');
+    bgm('boss'); A('slam'); A('thunderBig'); A('shieldUp'); AA('prCrowd', 1.3); AA('prDrum', 9);
     flash(0.5, 520); quake(9, 560); buzz([50, 30, 110]);
     if (!cm && V) { V.shake = Math.max(V.shake, 0.7); V.hitStop(0.08); V.cheer = V.time; V.rings.push({ x: P.gx + 0.5, y: P.lineY - 1, t: 0, dur: 0.6, c: '#f6cf57', r: 110 }); }
     plan();
   }
   function startBattle() {
     failAt('battle0');
-    hideCard(); phase(P.rally ? 'rally' : 'battle');
+    hideCard(); filmOff(); phase(P.rally && !short ? 'rally' : 'battle');
     if (!B) build();
     veil.classList.remove('on');
-    last = performance.now(); bt = 0;
-    if (P.rally) { rallyOn = true; rally(); } else { B.begin(); plan(); bgm('boss'); }
+    last = performance.now(); bt = 0; rallyOn = true;
+    if (short) { camSet(P.gx + 0.5, P.top + 8, 1); goStart(); } else if (P.rally) { bgm('dark'); rally(); } else goStart();
     paint(0, []);
-    S.frameAt = performance.now();      // 첫 그림을 기다리는 시간에 앞의 글 세 장(12초)을 더하지 않는다.
+    S.frameAt = performance.now();      // 첫 그림을 기다리는 시간에 앞의 장면을 더하지 않는다.
     raf = requestAnimationFrame(battleTick);
   }
-  // 멈춘 그림으로 보는 싸움 (움직임 줄이기): 엔진을 몇 초 돌려 한 장을 그리고, 말은 글 장면처럼 한 줄씩 넘긴다. 누를 곳은 하나(「밀어라!」)
+  // 멈춘 그림으로 보는 싸움 (움직임 줄이기): 엔진을 몇 초 돌려 한 장을 그리고, 말은 글 장면처럼 한 줄씩 넘긴다. 누를 곳은 둘 (셋째 「바꿔 서라!」 · 「밀어라!」)
   function stillBattle() {
     failAt('battle0');
-    hideCard(); phase(P.rally ? 'rally' : 'battle');
+    hideCard(); filmOff(); phase(P.rally ? 'rally' : 'battle');
     if (!B) build();
     var i;
     // 한꺼번에 돌린 싸움의 지금 모습으로 화면의 사람들을 다시 세운다 (움직임 · 불꽃 없이 선 자리만)
@@ -1674,10 +1844,9 @@ function open(done, opt, out) {
     stillFn = still;
     function redraw() { if (closed || !V) return; if (V.W !== cv.clientWidth || V.H !== cv.clientHeight) { fit(); still(); } timers.push(setTimeout(function () { guard(redraw); }, 400)); }
     function put(u, x, y) { var o = B.sim.at(x, y); if (o && o !== u && !o.dead) { if (o.side === 'enemy') B.fade(o, 0.1); else { var p = B.sim.freeNear(x, y + 2, 'foot', 6); if (p) B.sim.moveTo(o, p.x, p.y); } } B.sim.moveTo(u, x, y); }
-    // 싸움 앞의 말 (멈춘 그림 한 장: 줄 앞에 선 맹주) → 「막아라!」 띠와 함께 싸움의 첫 장
     function duskStill() {      // 문 안의 눈과 말주머니, 앞마당을 메운 무리 (멈춘 한 장)
-      B.flagUp = 1; fx.eyes = 1; fx.mist = 0.8; P.pour.forEach(function (n) { B.pour(n); for (var q = 0; q < 14; q++) B.march(0); }); for (var z = 0; z < 20; z++) B.march(0);
-      bubble(P.gx, P.top + 2.4, T.dusk[1], { dark: true, big: true }); camSet(P.gx + 0.5, P.top + 11, 1, 0.5); still(); A('darkWave');
+      B.flagUp = 1; for (i = 0; i < 10; i++) { B.fl[i] = B.flTo[i] = 1; stars[i] = 0.9; } fx.eyes = 1; fx.mist = 0.8; P.pour.forEach(function (n) { B.pour(n); for (var q = 0; q < 14; q++) B.march(0); }); for (var z = 0; z < 20; z++) B.march(0);
+      bubble(P.gx, P.top + 2.4, T.dusk[1], { dark: true, big: true }); camSet(P.gx + 0.5, P.top + 11, 1, 0.5); still(); AA('prHorde', false);
     }
     function first() {
       bubs = []; fx.eyes = 0.4; fx.mist = 0.35;
@@ -1687,13 +1856,13 @@ function open(done, opt, out) {
       B.spawn(null, BIGS[0]); for (i = 0; i < 20; i++) B.step(0.05);
       B.count(B.sim.drain()); S.peak = B.live('ally') + B.live('enemy');
       camSet(11.5, P.top + 12, 1.1); still();
-      arc('hold'); talk(script(), shoveStill);
+      arc('hold'); talk(script(), hollowStill);
       if (P.rally) { goBand(true); S.caps.push(hero.tag + ': ' + T.go); A('slam'); }      // 「막아라!」 띠는 멈춘 채로 떠 있다가 다음 줄에서 걷힌다
     }
     var F = FO(), x1 = P.gx - Math.floor(P.beamW / 2);
     function run(n) { for (var q = 0; q < n; q++) B.step(0.05); B.count(B.sim.drain()); var lv = B.live('ally') + B.live('enemy'); if (lv > S.peak) S.peak = lv; }
     function floodStill() {      // 어스름이 쏟아진다: 멀리서 본 한 장
-      arc('flood'); B.surge(44, F.flood[2]); for (var q = 0; q < (short ? 1 : 3); q++) B.spawn(null, BIGS[q]); B.back = 2; run(60);
+      arc('flood'); B.surge(44, F.flood[2]); for (var q = 0; q < 3; q++) B.spawn(null, BIGS[q]); B.back = 2; run(60);
       if (land()) camSet(P.gx + 0.5, P.top + 17, 1); else camSet(P.gx + 0.5, P.top + 16, 0.66, 0.5); still();
     }
     function chargeStill() { arc('charge'); fx.charge = { x0: x1, w: P.beamW, t0: 0, dur: 1 }; fx.dim = 1; if (land()) camSet(P.gx + 0.5, P.top + 8, 1); still(); A('darkWave'); }      // 문 안에 빛이 모인다: 어두워진 한 장 (깜박이지 않는다)
@@ -1703,113 +1872,86 @@ function open(done, opt, out) {
       camSet(P.gx + 0.5, P.lineY + 2.5, 0.94, land() ? 0.6 : 0.46); still(); A('boom');
     }
     function infStill() { var q = ancAt('inf'); camSet(q.x + 0.5, q.y + 1, 1.7, land() ? 0.6 : 0.46); still(); }
-    function kingStill() {      // 왕이 나와 서 있고, 맹주가 그 앞에 혼자 섰다
-      arc('king'); B.open = true; B.want = F.king; run(20);
-      B.kingOut(); B.kingStep(6, false); B.bend = 1; fx.aura = 1.1; fx.mist = 0.6;
+    function kingStill() {      // 어스름이 길을 비키고 왕이 서 있다
+      arc('king'); bgm(null); B.closeRanks(); B.open = true; B.want = F.king; run(30); B.part(); for (var z = 0; z < 40; z++) B.march(0);
+      B.kingOut(); B.kingStep(6, false); fx.aura = 1.1; fx.mist = 0.6; for (z = 0; z < 10; z++) { B.fl[z] = B.flTo[z] = 0; stars[z] = 0.14; }
       LINE.forEach(function (c, k) { if (!B.wound[c]) B.hurt(c, k < 5 ? -1 : 1, 2); });      // 열 사람 모두 그 싸움에서 크게 다쳤다
-      if (B.kim && !B.kim.dead) { B.kim.veil = true; put(B.kim, P.gx, B.king ? B.king.y + 4 : P.top + 11); }
-      camSet(P.gx + 0.5, P.top + 11, 1.16, 0.5); kimMark = true; still();
+      camSet(P.gx + 0.5, P.top + 11, 1.1, 0.5); still();
     }
-    function sweepStill() {      // 왕의 빛줄기가 지나간 뒤: 뒤에는 아무도 서 있지 않다 (쓰러진 사람들만)
-      arc('sweep'); bubs = []; B.refill(0); B.rearIn = null; var r = B.sweepTo(P.mw); fling(r, 0, 1); S.beams.push({ sweep: true, sol: 0, rear: r.length, foe: 0, anc: 0 }); B.count(B.sim.drain());
+    function sweepStill() {      // 왕의 빛줄기가 지나간 뒤: 뒤에는 아무도 서 있지 않다. 맹주가 선 둘레만 하얗다
+      arc('sweep'); bubs = []; B.holeAt = B.kim ? { x: B.kim.x * 16 + 8, y: B.kim.y * 16 + 12 } : null; var r = B.sweepTo(P.mw); burnTo(P.mw); fling(r, 0, 1); S.beams.push({ sweep: true, sol: 0, rear: r.length, foe: 0, anc: 0 }); B.sim.units.forEach(function (u) { if (u.pro === 'sol' && u.dead && !u.laid) { u.laid = 1; } }); B.count(B.sim.drain());
       camSet(P.gx + 0.5, P.lineY + 8, land() ? 1 : 0.95, land() ? 0.62 : 0.5); still(); A('boom');
     }
-    function facing() { camSet(P.gx + 0.5, P.top + 13, 0.86, 0.5); still(); }      // 왕과 맹주, 그 뒤에 선 다친 선대들까지 한 장에
-    function script() { return [['', P.rally ? T.come : T.place], ['inf', T.inf, function () { goEl.hidden = true; }], ['cav', T.cav, floodStill], ['', T.glow, chargeStill], ['', T.beamStill, beamStill], ['inf', T.infHurt, infStill], ['', T.king, kingStill], ['', T.sweepStill, sweepStill], ['cle', T.rearGone], ['kim', T.kimGo, facing]]; }
+    function facing() { mute(); kimMark = true; if (B.kim && !B.kim.dead) put(B.kim, P.gx, B.king ? B.king.y + 5 : P.top + 12); camSet(P.gx + 0.5, P.top + 13, 0.86, 0.5); still(); }      // 왕과 맹주, 그 뒤에 무릎 꿇은 선대들까지 한 장에
+    function script() { return [['', T.come], ['inf', T.inf, function () { goEl.hidden = true; }], ['cav', T.cav, floodStill], ['', T.glow, chargeStill], ['', T.beamStill, beamStill], ['inf', T.infHurt, infStill], ['', T.king, kingStill], ['arc', T.arcMiss], ['', T.sweepStill, sweepStill]]; }
+    function hollowStill() {      // 「바꿔 서라!」를 눌러도 아무도 안 나온다 (한 번 누르면 4초 뒤에, 또는 두 번 더 누르면 넘어간다)
+      mute(); arc('kneel'); arc('hollow'); B.kneel = B.kneelTo = 1; resee(B.stand(function (i) { return [P.gx - 9 + i * 2, P.lineY]; })); camSet(P.gx + 0.5, P.lineY + 1.5, land() ? 1 : 1.2, 0.46); still();
+      var p = prompt('swap', T.swapHint, T.swap, false, function () { arc('empty'); bubs = []; camSet(P.gx + 0.5, P.lineY + 8, land() ? 1 : 0.95, land() ? 0.62 : 0.5); still(); talk([['cle', T.rearGone], ['kim', T.kimGo, facing]], shoveStill); }, T.swapWait); p.hollow = { n: 0, t: 0 };
+      (function wait() { if (pr !== p) return; if (p.hollow.n > 0 && !p.hollow.at) p.hollow.at = performance.now(); if (p.hollow.n >= P.hollowN || (p.hollow.at && performance.now() - p.hollow.at > P.hollow * 1000)) return resolve('hollow'); later(wait, 200); })();
+    }
     function shoveStill() {
-      prompt('shove', T.shoveCalmHint, T.shove, false, function () {
+      mute(); arc('shove'); S.prompts.push({ k: 'shove', how: '' }); pr = { k: 'shove', ext: true, done: false, inputAt: performance.now() };
+      sv = DS.seven(root, [T.shout], { n: hero.tag, c: 'kim', col: '#f6cf57' }, function () {
         failAt('seal');
-        SYL_FULL.forEach(function (s) { S.syl.push(s); }); S.caps.push(hero.tag + ': ' + T.shout + '!');
-        sylEl.innerHTML = '<b class="row">' + esc(T.shout + '!') + '</b>'; sylEl.hidden = false;      // 일곱 글자를 한 줄로 (움직이지 않는다 · 크기와 빛깔만)
-        capHead('kim'); sylLine(99, true); arc('shove');
-        fx.aura = 0; fx.mist = 0; B.fade(B.king, 0.1); B.kimGone(); B.open = false; B.want = 0; B.bend = 0;
-        A('slam'); bgm(null); camSet(P.gx + 0.5, P.top + 6, 1.2, 0.5); still();
-        cardAt = performance.now();
-        var t = stall('card') ? 0 : later(function () { if (cardNext === go) go(); }, P.cardCalm);
-        var go = function () {
-          clearTimeout(t); cardNext = null; sylEl.hidden = true;
-          talk([['cle', T.cle], ['kim', T.kimShut], ['pike', T.pike]], function () {
-            cap.hidden = true;
-            seal.on = true; seal.rise = 1; seal.lines = 1; seal.ring = 1; seal.lock = 9; gateC = 1; S.tower = true; arc('seal'); arc('lock');
-            B.charge(); B.shutAt(1); B.fadeFoes();
-            camSet(P.gx + 0.5, P.top - 5, 1, land() ? 0.5 : 0.44); still();
-            A('mon_bell'); say('mon', T.mon);
-            later(afterBattle, 3000);
-          });
-        };
-        cardNext = go;
-      }, T.shoveWait);
+        svOff(); arc('promise'); overOn('half', 0.6); talk(T.promise.map(function (l, i) { return [l[0], l[1], function () { if (over) { over.v = over.g = [0.7, 0.6, 0.5, 0.36, 0.2][i]; overDraw(); } }]; }), function () {
+          mute(); overOff();
+          fx.eyes = 0; seal.on = true; seal.rise = 1; seal.lines = 1; seal.ring = 1; seal.lock = 9; gateC = gateTo = 1; S.tower = true; arc('seal'); arc('lock'); B.kneel = B.kneelTo = 0;
+          B.stand(function (i) { return [P.gx - 9 + i * 2, P.top + 9 + Math.round(Math.abs(i - 4.5) * 0.5)]; }); B.shutAt(1); B.fadeFoes();
+          if (land()) camSet(P.gx + 0.5, P.top - 5, 1, 0.4); else camSet(P.gx + 0.5, P.top - 1, 1, 0.42); still();
+          A('mon_bell'); say('mon', T.mon);
+          later(afterBattle, 3600);
+        });
+      }, { line: T.shout, button: T.shove, hint: esc(T.shoveCalmHint), wait: hero.html(T.shoveWait), end: '!', keep: true, calm: true, cls: 'prol7 row', html: function (n) { return '<em class="prol-nm">' + esc(n) + '</em>'; }, face: function () { return faceOf('kim'); },
+        onHit: function () { guard(function () { SYL_FULL.forEach(function (s) { S.syl.push(s); }); S.caps.push(hero.tag + ': ' + T.shout + '!'); pr = null; S.prompts[S.prompts.length - 1].how = 'tap'; fx.aura = 0; fx.mist = 0; B.fade(B.king, 0.1); B.kimGone(); B.fadeFoes(); B.want = 0; A('slam'); camSet(P.gx + 0.5, P.top + 6, 1.2, 0.5); still(); }); } });
     }
     fit(); veil.classList.remove('on'); redraw();
-    if (P.rally) { arc('rally'); kimMark = true; camSet(P.gx + 0.5, P.lineY - 1.5, land() ? 1 : 1.2, land() ? 0.62 : 0.5); still(); talk([['', T.place]].concat(rallyLines(), [['', T.duskName + ': ' + T.dusk.join(' '), duskStill]]), first); }
+    if (P.rally) { bgm('dark'); arc('rally'); kimMark = true; camSet(P.gx + 0.5, P.lineY - 1.5, land() ? 1 : 1.2, land() ? 0.62 : 0.5); still(); talk(rallyLines().concat([['kim', T.flag, function () { for (i = 0; i < 10; i++) { B.fl[i] = B.flTo[i] = 1; stars[i] = 0.9; } B.flagUp = 1; if (land()) camSet(P.gx + 0.5, P.lineY, 1); else camSet(P.gx + 0.5, P.top + 16, 0.66, 0.5); still(); }], ['', T.duskName + ': ' + T.dusk.join(' '), duskStill]]), first); }
     else first();
   }
-  // ── 문이 닫힌 뒤: 고요 → 해돋이 → 이천 년 뒤의 저녁 → 넘겨주는 한 줄 ──
+  // ── 문이 닫힌 뒤: 고요 → 날마다 왔다 → 이천 년 → 오늘 ──
   function afterBattle() {
     if (S.ph !== 'battle') return;
     failAt('after');
     if (B) { S.wounds = Object.keys(B.wound); S.ancEnd = Object.keys(B.anc).filter(function (c) { return !B.anc[c].dead; }).length; }      // 싸움이 끝났을 때 살아 있는 선대 · 다친 선대 (시험이 본다)
-    phase('shut'); cap.hidden = true; doBox.hidden = true; pr = null; cut.innerHTML = ''; sylEl.hidden = true; seq = []; shove = null; kimGoal = null;
+    phase('shut'); mute(); svOff(); overOff(); doBox.hidden = true; pr = null; cut.innerHTML = ''; seq = []; kimGoal = null; bgm(null);
     veil.classList.add('on');
     later(function () {
       if (raf) cancelAnimationFrame(raf); raf = 0;
-      if (V) { V.map = null; V.sim = null; V = null; } B = null; cv.hidden = true;      // 싸움은 여기서 놓아 준다 (뒤의 장면은 그림 한 장씩이다)
-      cards(T.shut, after, cm ? P.cardCalm : short ? 2400 : 4200);
+      if (V) { V.map = null; V.sim = null; V = null; } B = null; stillFn = null; bodies = null; burn = null; cv.hidden = true;      // 싸움은 여기서 놓아 준다 (뒤의 장면은 그림 한 장씩이다)
+      cards(T.shut, short ? today : after, cm ? P.cardCalm : short ? 2400 : 4200);
     }, cm ? 300 : 1200);
   }
-  // 싸움이 남긴 것: 살아남은 열 사람의 그림을 천천히 훑고, 무엇을 잃었는지 담담하게 말한다 (소리 없이). 그 뒤에 해가 뜬다
+  // 싸움이 남긴 것: 살아남은 열 사람의 그림을 천천히 훑고, 무엇을 잃었는지 담담하게 말한다 (소리 없이)
   function after() {
     failAt('after');
     phase('after'); hideCard();
-    var box = document.createElement('div'), list = short ? T.afterShort : T.after, n = 0; box.className = 'prol-aft' + (cm ? ' calm' : ''); box.dataset.at = short ? 'mid' : 'l';
+    var box = document.createElement('div'), list = T.after, n = 0; box.className = 'prol-aft' + (cm ? ' calm' : ''); box.dataset.at = 'l';
     try { box.appendChild(afterArt()); } catch (x) { if (DS.DEBUG) throw x; }
     setPic('after', box); veil.classList.remove('on'); root.classList.add('pic');
     (function one() {
-      if (n >= list.length) return dawn();
-      box.dataset.at = short ? 'mid' : ['l', 'r', 'mid'][n] || 'mid';      // 왼쪽 다섯 → 오른쪽 다섯 → 가운데
+      if (n >= list.length) return days();
+      box.dataset.at = ['l', 'r', 'mid'][n] || 'mid';      // 왼쪽 다섯 → 오른쪽 다섯 → 가운데
       var last = n === list.length - 1; showCard(list[n++], cm ? P.cardCalm + (last ? 0 : 1800) : last ? 5000 : 7000, one);
     })();
   }
   function setPic(k, node) { pic.innerHTML = ''; pic.dataset.k = k; if (node) pic.appendChild(node); pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on'); }
-  function dawn() {
-    failAt('dawn');
-    phase('dawn'); hideCard(); bgm('ending'); A('holy');
-    var c = document.createElement('canvas'); c.className = 'px'; setPic('dawn', c);
-    try { art = DS.stageArt && DS.stageArt.ending ? DS.stageArt.ending(c, short ? 2600 : 5200) : null; } catch (x) { art = null; }      // 본편 맺음의 해돋이 그림 (stage.js)
-    veil.classList.remove('on'); root.classList.add('pic');
-    cards(short ? T.dawnShort : T.dawn, peace);
-  }
-  function peace() {
-    failAt('peace');
-    phase('peace'); hideCard(); bgm('night');
-    if (art && art.stop) { try { art.stop(); } catch (x) {} } art = null;
-    var box = document.createElement('div'); box.className = 'prol-town prol-years' + (cm ? ' calm' : '');
-    box.dataset.age = short ? '3' : '0';
-    if (DS.daejeonYears) box.innerHTML = DS.daejeonYears();
-    setPic('town', box);
-    cards(short ? T.peaceShort : T.peace, lastCard, short ? P.cardCalm : 5700, function (i) {
-      box.dataset.age = short ? '3' : String(i);
-    });
-  }
-  function lastCard() {
-    failAt('last');
-    phase('last'); hideCard(); root.classList.remove('pic'); pic.classList.remove('on'); pic.innerHTML = '';
-    tapEl.textContent = T.next;
-    showCard(T.last, cm ? P.cardCalm : 4600, function () { A('ok'); end(false); });
-    card.classList.add('last');
-  }
+  function clearPic() { hideCard(); root.classList.remove('pic'); pic.classList.remove('on'); pic.innerHTML = ''; }
+  function days() { failAt('days'); clearPic(); phase('days'); play('days', T.days, years); }      // 23 날마다 왔다
+  function years() { failAt('years'); hideCard(); phase('years'); play('years', T.years, today); }      // 24 이천 년
+  function today() { failAt('last'); clearPic(); phase('last'); play('today', T.today, function () { A('ok'); end(false); }); }      // 25 오늘
   // ── 지킴이: 처음 볼 때는 건너뛰기가 없으니, 어느 대목에서도 멈춰 서지 않게 한다 ──
   function nudge() {
     S.dog++; beat();
     if (cardNext) { var f = cardNext; guard(f); return; }
     switch (S.ph) {
-      case 'card': guard(cm ? stillBattle : startBattle); break;
-      case 'rally': if (cm) end(false); else guard(goStart); break;      // 싸움 앞의 말에서 섰다: 싸움을 연다 (멈춘 그림에서는 줄마다 스스로 넘어가니 여기까지 올 일이 없다)
+      case 'sky': guard(ten); break;
+      case 'ten': guard(cm ? stillBattle : startBattle); break;
+      case 'rally': if (cm) end(false); else guard(goStart); break;      // 연설에서 섰다: 싸움을 연다 (멈춘 그림에서는 줄마다 스스로 넘어가니 여기까지 올 일이 없다)
       case 'battle': guard(afterBattle); break;
-      case 'shut': guard(after); break;
-      case 'after': guard(dawn); break;
-      case 'dawn': guard(peace); break;
-      case 'peace': guard(lastCard); break;
+      case 'shut': guard(short ? today : after); break;
+      case 'after': guard(days); break;
+      case 'days': guard(years); break;
+      case 'years': guard(today); break;
       default: end(false);
     }
   }
@@ -1817,14 +1959,14 @@ function open(done, opt, out) {
     if (closed) return;
     timers.push(setTimeout(watch, 500));
     var now = performance.now();
-    if (S.ph === 'name' || document.hidden) { S.beatAt = now; S.frameAt = now; return; }      // 이름을 적는 동안 · 창이 가려진 동안은 세지 않는다
+    if (S.ph === 'name' || document.hidden) { S.beatAt = now; S.frameAt = now; S.beatBt = bt; return; }      // 이름을 적는 동안 · 창이 가려진 동안은 세지 않는다
     if (pr && !pr.done) {      // 손을 기다리는 동안: 지킴이도 시간 끝도 세지 않는다 (언제까지나 기다린다). 한동안 손이 없으면 안내 줄만 환해진다
       S.beatAt = now; S.beatBt = bt; S.frameAt = now;
-      if (!pr.nudged && pr.wait && !pr.down && now - pr.inputAt >= P.hintAt) { pr.nudged = true; hint.innerHTML = hero.html(pr.wait); doBox.classList.add('wait'); }
+      if (!pr.ext && !pr.nudged && pr.wait && now - pr.inputAt >= P.hintAt) { pr.nudged = true; hint.innerHTML = hero.html(pr.wait); doBox.classList.add('wait'); }
       return;
     }
     S.run += 500; if (S.run > P.cap) { S.capped = true; end(false); return; }      // 다 합쳐 이만큼을 넘으면 끝내고 창을 연다
-    if (S.ph === 'battle' && raf) {
+    if ((S.ph === 'battle' || S.ph === 'rally') && raf) {
       if (S.frames !== S.dogF) { S.dogF = S.frames; if (bt - S.beatBt > P.dogBt) guard(nudge); }      // 그림은 도는데 대본이 서 있다
       else if (now - S.frameAt > P.dog) guard(nudge);      // 그림이 멈췄다
     } else if (now - S.beatAt > P.dog) guard(nudge);
@@ -1849,31 +1991,39 @@ function open(done, opt, out) {
       guard(next);
     });
   }
+  // 1~3 별 · 눈 · 문 → 4 열 사람 → 싸움터
   function begin() {
     failAt('start');
-    S.hero = hero.tag;
-    phase('card'); veil.classList.add('on');
-    cards(short ? T.introShort : T.intro, cm ? stillBattle : startBattle);
-    // 글 장면이 떠 있는 동안 싸움터를 미리 짓고 한 장 그려 둔다 (지도와 그림 조각을 굽는 첫 프레임이 싸움 첫머리에서 끊기지 않게 · 검은 막 뒤라 보이지 않는다)
-    later(function () { if (!B && S.ph === 'card') { build(); BIGS.concat(['duskking']).forEach(function (id) { try { var u = DS.enemySpec(null, 1, { boss: id }); DS.spriteCanvas(u.sprite, u.pal, { hd: 1 }); } catch (x) {} }); paint(0, []); } }, 450);
+    S.hero = hero.tag; S.t0 = performance.now(); bgm(null);
+    phase('sky'); veil.classList.add('on'); play('sky', T.sky, ten);
+    // 까만 하늘이 떠 있는 동안 싸움터를 미리 짓고 한 장 그려 둔다 (지도와 그림 조각을 굽는 첫 프레임이 싸움 첫머리에서 끊기지 않게 · 큰 그림 뒤라 보이지 않는다). 그 뒤로 열 사람의 큰 그림을 하나씩 굽는다
+    later(function () {
+      if (!B && S.ph === 'sky') { build(); BIGS.concat(['duskking']).forEach(function (id) { try { var u = DS.enemySpec(null, 1, { boss: id }); DS.spriteCanvas(u.sprite, u.pal, { hd: 1 }); } catch (x) {} }); paint(0, []); }
+      AR.warm(fw, fh).forEach(function (f, i) { later(function () { if (S.ph === 'sky') f(); }, 500 + i * 260); });
+    }, 90);
   }
+  function ten() { failAt('ten'); hideCard(); phase('ten'); play('ten', T.ten, cm ? stillBattle : startBattle); }
   // ── 시작 ──
-  o.pro = { info: info, end: end, state: S, tap: tapCard, prompt: function () { return pr; }, redraw: function () { if (stillFn && V && B && !closed) { stillFn(); return true; } return false; } };
+  o.pro = { info: info, end: end, state: S, tap: tapCard, prompt: function () { return pr; }, redraw: function () { if (stillFn && V && B && !closed) { stillFn(); return true; } return false; }, film: function (T) { if (film && !cm) film.T = T; } };
   bgm('dark');
   try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (x) {}      // 뒤에 가려진 단추(새로 시작)에 글쇠가 가지 않게
   watch();
   if (opt.ask) nameStep(begin); else begin();
   function info() {
-    var r = { ph: S.ph, hero: hero.tag, name: out.name, caps: S.caps.slice(), cards: S.cards.slice(), syl: S.syl.slice(), prompts: S.prompts.map(function (p) { return { k: p.k, how: p.how }; }), t: Math.round(bt * 10) / 10, mode: S.mode, calm: S.calm, replay: S.replay, peak: S.peak, frames: S.frames, err: S.err, simMs: S.simMs, drawMs: S.drawMs, simMax: S.simMax, drawMax: S.drawMax, qual: S.qual, dpr: V ? V.dpr : 0, dog: S.dog, capped: S.capped, tower: S.tower, skip: !!skipEl,
-      prompt: pr && !pr.done ? { k: pr.k, tug: pr.tug, v: pr.v, multi: !!pr.multi, wait: pr.nudged, slip: pr.slip, taps: pr.taps, ease: Math.round(pr.ease * 100) / 100 } : null, rally: rallyOn, go: !goEl.hidden, buzz: S.buzz, tugBack: S.tugBack, run: S.run, gate: gateC, seal: { on: seal.on, rise: seal.rise, ring: seal.ring, lines: seal.lines, lock: seal.lock >= 0, lit: seal.lock >= 0 ? 10 : Math.min(10, Math.floor(seal.ring * 10 + 0.98)) },
-      arc: S.arc.slice(), beams: S.beams.slice(), slow: Math.round(S.slow * 100) / 100, slowN: S.slowN, wounds: S.wounds.slice(), ancEnd: S.ancEnd, pic: pic.dataset.k || '', fx: { dim: Math.round(fx.dim * 100) / 100, charge: !!fx.charge, beam: !!fx.beam, eyes: Math.round(fx.eyes * 100) / 100, mist: Math.round(fx.mist * 100) / 100, aura: Math.round(fx.aura * 100) / 100, orb: !!fx.orb, sweep: !!fx.sweep }, bubs: S.bubs.slice(), bubNow: bubs.length, toss: toss.length, bodies: bodies ? bodies.n : 0, drawErr: S.drawErr, flagUp: B ? Math.round(B.flagUp * 100) / 100 : 0, horde: B ? B.horde.length : 0, crowd: !!(B && B.crowd && V && V.time - B.crowd.t0 < B.crowd.dur),
-      card: card.hidden ? '' : cardP.textContent, cap: cap.hidden ? '' : cap.innerText.replace(/\s+/g, ' ').trim(), face: cap.hidden ? '' : cap.dataset.spr || '', glyph: sylEl.hidden ? '' : sylEl.textContent };
-    if (B) { r.ally = B.live('ally'); r.enemy = B.live('enemy'); r.spawned = B.spawned; r.kills = B.kills; r.fell = B.fell; r.ults = B.ults; r.anc = Object.keys(B.anc).filter(function (c) { return !B.anc[c].dead; }).length; r.kim = !!(B.kim && !B.kim.dead); r.kimY = B.kim ? B.kim.y - P.top : null; r.tag = B.kim ? B.kim.name : ''; r.king = B.king ? { y: B.king.y - P.top, gone: !!B.king.dead } : null; r.simT = Math.round(B.sim.t * 10) / 10; r.sol = B.solLive; r.rear = B.rear.filter(function (q) { return q.on; }).length; r.back = B.back; r.wounds = Object.keys(B.wound); r.camZ = Math.round(cam.z * 100) / 100; r.lord = B.kim ? B.kim.sprite : ''; r.woundArt = Object.keys(wseen); r.woundSpr = {}; r.box = {}; if (V) LINE.forEach(function (c) { var a = B.anc[c], vu = a && V.vu[a.id], q; if (wseen[c]) r.woundSpr[c] = [WREG[c], wn[c]]; if (vu) { q = V.screenOf(vu.x, vu.y); r.box[c] = { x: Math.round((q.x - 8 * V.k) * V.dpr), y: Math.round((q.y - 10 * V.k) * V.dpr), w: Math.round(16 * V.k * V.dpr), h: Math.round(16 * V.k * V.dpr) }; } });      // 맹주의 그림 · 다친 모습으로 그려진 선대와 그 그림 이름 [다치기 전, 다친 뒤] · 선대의 몸이 화면에 그려진 칸 (캔버스 화소 · 깃발과 체력 막대는 그 밖이다 · 시험이 본다)
+    var svi = sv ? sv.info() : null;
+    var r = { ph: S.ph, hero: hero.tag, name: out.name, caps: S.caps.slice(), cards: S.cards.slice(), syl: S.syl.slice(), echo: S.echo.slice(), prompts: S.prompts.map(function (p) { return { k: p.k, how: p.how }; }), t: Math.round(bt * 10) / 10, mode: S.mode, calm: S.calm, replay: S.replay, peak: S.peak, frames: S.frames, err: S.err, simMs: S.simMs, drawMs: S.drawMs, simMax: S.simMax, drawMax: S.drawMax, qual: S.qual, dpr: V ? V.dpr : 0, dog: S.dog, capped: S.capped, tower: S.tower, skip: !!skipEl, sec: Math.round((performance.now() - S.t0) / 100) / 10, films: S.films.slice(), fframes: S.fframes, filmMs: S.filmMs,
+      film: film ? { name: film.name, T: Math.round(film.T * 100) / 100, seg: film.seg, left: film.sc.left ? film.sc.left(film.T) : null, who: film.sc.who ? film.sc.who(film.T) : null } : null, over: over ? over.k : '', gapW: over && over.g != null ? Math.round(over.g * 100) / 100 : null,
+      prompt: pr && !pr.done ? { k: pr.k, tug: !!pr.tug, v: pr.v || 0, multi: !!pr.multi, wait: pr.ext ? !!(svi && svi.wait) : !!pr.nudged, slip: !!pr.slip, taps: pr.taps || 0, ease: Math.round((pr.ease || 1) * 100) / 100, hollow: pr.hollow ? pr.hollow.n : null } : null, rally: rallyOn, go: !goEl.hidden, buzz: S.buzz, tugBack: S.tugBack, run: S.run, gate: Math.round(gateC * 1000) / 1000, seal: { on: seal.on, rise: seal.rise, ring: seal.ring, lines: seal.lines, lock: seal.lock >= 0, lit: seal.lock >= 0 ? 10 : Math.min(10, Math.floor(seal.ring * 10 + 0.98)) },
+      arc: S.arc.slice(), beams: S.beams.slice(), slow: Math.round(S.slow * 100) / 100, slowN: S.slowN, wounds: S.wounds.slice(), ancEnd: S.ancEnd, swaps: S.swaps.slice(), hollow: S.hollow, missed: S.missed, looked: S.looked, stars: stars.map(function (x) { return Math.round(x * 100) / 100; }), pic: pic.dataset.k || '', fx: { dim: Math.round(fx.dim * 100) / 100, charge: !!fx.charge, beam: !!fx.beam, eyes: Math.round(fx.eyes * 100) / 100, mist: Math.round(fx.mist * 100) / 100, aura: Math.round(fx.aura * 100) / 100, orb: !!fx.orb, sweep: !!fx.sweep, ride: !!fx.ride, kback: !!fx.kback }, bubs: S.bubs.slice(), bubNow: bubs.length, toss: toss.length, bodies: bodies ? bodies.n : 0, drawErr: S.drawErr, flagUp: B ? Math.round(B.flagUp * 100) / 100 : 0, horde: B ? B.horde.length : 0, crowd: !!(B && B.crowd && V && V.time - B.crowd.t0 < B.crowd.dur),
+      card: card.hidden ? '' : cardP.textContent, cap: cap.hidden ? '' : cap.innerText.replace(/\s+/g, ' ').trim(), face: cap.hidden ? '' : cap.dataset.spr || '', glyph: svi ? svi.glyph : '', shadow: svi ? svi.shadow : '' };
+    if (B) { r.ally = B.live('ally'); r.enemy = B.live('enemy'); r.spawned = B.spawned; r.kills = B.kills; r.fell = B.fell; r.ults = B.ults; r.anc = Object.keys(B.anc).filter(function (c) { return !B.anc[c].dead; }).length; r.kim = !!(B.kim && !B.kim.dead); r.kimX = B.kim ? B.kim.x - P.gx : null; r.kimY = B.kim ? B.kim.y - P.top : null; r.tag = B.kim ? B.kim.name : ''; r.king = B.king ? { y: B.king.y - P.top, gone: !!B.king.dead, type: B.king.type } : null; r.simT = Math.round(B.sim.t * 10) / 10; r.sol = B.sol.filter(function (u) { return !u.dead; }).length; r.rear = B.rear.filter(function (q) { return q.on; }).length; r.back = B.back; r.wounds = Object.keys(B.wound); r.camZ = Math.round(cam.z * 100) / 100; r.lord = B.kim ? B.kim.sprite : ''; r.flags = B.fl.map(function (x) { return Math.round(x * 100) / 100; }); r.tired = Math.round(B.tired * 100) / 100; r.kneel = Math.round(B.kneel * 100) / 100; r.frozen = B.frozen; r.look = B.look; r.woundArt = Object.keys(wseen); r.woundSpr = {}; r.box = {}; if (V) LINE.forEach(function (c) { var a = B.anc[c], vu = a && V.vu[a.id], q; if (wseen[c]) r.woundSpr[c] = [WREG[c], wn[c]]; if (vu) { q = V.screenOf(vu.x, vu.y); r.box[c] = { x: Math.round((q.x - 8 * V.k) * V.dpr), y: Math.round((q.y - 10 * V.k) * V.dpr), w: Math.round(16 * V.k * V.dpr), h: Math.round(16 * V.k * V.dpr) }; } });      // 맹주의 그림 · 다친 모습으로 그려진 선대와 그 그림 이름 [다치기 전, 다친 뒤] · 선대의 몸이 화면에 그려진 칸 (캔버스 화소 · 깃발과 체력 막대는 그 밖이다 · 시험이 본다)
+      r.foeArt = B.sim.units.filter(function (u) { return !u.dead && u.pro === 'foe'; }).map(function (u) { return u.sprite; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); if (burn && B.holeAt && V) { var c0 = V.screenOf(B.holeAt.x / 16 - 0.5, B.holeAt.y / 16 - 0.5), c1 = V.screenOf(B.holeAt.x / 16 + 3.6, B.holeAt.y / 16 + 0.2); r.hole = { x: Math.round(c0.x * V.dpr), y: Math.round((c0.y + 6 * V.k) * V.dpr), bx: Math.round(c1.x * V.dpr), by: Math.round(c1.y * V.dpr) }; }
       r.lane = B.beams.length ? B.sol.filter(function (u) { return !u.dead && u.x > B.beams[0].x0 && u.x < B.beams[0].x0 + B.beams[0].w - 1; }).length : -1; }      // 큰 빛줄기가 지나간 줄의 안쪽에 선 병사 수
     return r;
   }
   return o;
 }
+
 // 시험과 이어 가기용
 DS.prologueInfo = function () { return active && active.pro ? active.pro.info() : null; };
 DS.prologueSkip = function () { if (active && active.pro) { active.pro.end(true); return true; } return false; };

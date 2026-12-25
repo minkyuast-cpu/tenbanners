@@ -76,7 +76,7 @@ DS.RISE_SIG = SIG; DS.RISE_KIT = KIT;
 for (var sk in SK) { SK[sk].grand = G; SK[sk].rise = 1; DS.SKILLS[sk] = SK[sk]; }
 // ── 윗길 필살기 (8단부터 — 사람이 타고난 필살기 자리 그대로 이것으로 쓴다). DS.ULTS 에는 넣지 않는다 (타고난 굴림의 후보가 바뀌지 않게)
 var UX = {
-  u_bastion: { name: '천년 성벽', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'guard', ic: 'bulwark', eff: [{ t: 'buff', s: 'def', p: 70, dur: 16 }, { t: 'buff', s: 'shd', m: 2.2, stat: 'atk', dur: 16 }, { t: 'taunt', to: 'foe', r: 4, dur: 10 }], fl: '하루 종일도 선다. 천 년째 서 있다.', desc: '둘레 2칸 아군의 방어 +70%, 보호막(공격의 220%, 16초). 둘레 4칸 적은 나를 노린다.' },
+  u_bastion: { name: '천년 성벽', tick: 40, tg: 'self', area: 'r2', side: 'ally', fx: 'guard', ic: 'bulwark', eff: [{ t: 'buff', s: 'def', p: 70, dur: 16 }, { t: 'buff', s: 'shd', m: 2.2, stat: 'atk', dur: 16 }, { t: 'taunt', to: 'foe', r: 4, dur: 10 }], fl: '해 뜰 때까지는 선다. 천 년째 서 있다.', desc: '둘레 2칸 아군의 방어 +70%, 보호막(공격의 220%, 16초). 둘레 4칸 적은 나를 노린다.' },
   u_ram:     { name: '성문 파쇄', tick: 40, rng: [1, 1], tg: 'enemy', fx: 'shield', ic: 'shieldbash', eff: [{ t: 'dmg', m: 4.4 }, { t: 'gauge', v: -80 }, { t: 'knock', n: 3 }], fl: '문은 두 번 안 두드린다.', desc: '붙은 적 하나에 440%, 게이지를 크게 깎고 3칸 밀어낸다.' },
   u_riposte: { name: '강철 회오리', tick: 40, tg: 'self', area: 'r2', side: 'enemy', fx: 'wind', ic: 'gust', eff: [{ t: 'dmg', m: 2.5 }, { t: 'knock', n: 1 }, { t: 'buff', s: 'ctr', p: 120, dur: 12, to: 'self' }], fl: '둘러싸였나. 잘됐다. 한 번에 돈다.', desc: '둘레 2칸 모든 적에게 250%, 밀어낸다. 12초 동안 붙어 때린 적을 120%로 되친다.' },
   u_goldrush:{ name: '뇌광 돌격', tick: 40, tg: 'dir', len: 8, dash: true, fx: 'thunder', ic: 'charge', eff: [{ t: 'dmg', m: 3.4 }, { t: 'gauge', v: -60 }, { t: 'chain', n: 3, r: 2, m: 0.6 }], fl: '길이 없으면 낸다. 통행료는 안 받는다.', desc: '직선 8칸을 번개처럼 꿰뚫는다. 340%, 게이지를 깎고 곁의 셋에게 번개.' },
