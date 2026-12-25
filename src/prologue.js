@@ -331,28 +331,17 @@ function drawMist(g, a) {
   gr.addColorStop(0, 'rgba(30,8,44,' + (0.72 * a).toFixed(3) + ')'); gr.addColorStop(0.6, 'rgba(46,14,64,' + (0.4 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(46,14,64,0)');
   g.fillStyle = gr; g.fillRect(cx - r, (P.top + 2) * 16, r * 2, r + 3 * 16);
 }
-// ── 왕의 기운: 발밑에서 솟는 어두운 불길 세 겹 (사람들 아래) · 그 위에 얹는 빛 (사람들 위) ──
-var AURA = [['#16061f', 1.25, 0.82], ['#5a1f96', 1, 0.7], ['#c22a5c', 0.66, 0.6]];
+// ── 왕의 기운: 발밑에서 번지는 어둠 (사람들 아래) · 그 위에 얹는 희미한 빛 (사람들 위). 불꽃이 아니다: 너울거리지 않고, 솟지 않고, 느리게 기어 나온다 ──
 function drawAura(g, x, y, k, t, still) {      // x, y = 왕의 발밑 가운데 (지도 화소) · k = 세기 (1 = 서 있을 때, 그 위는 터질 때)
-  var i, j, L, w, h, n = 9, px, py;
-  g.save(); g.translate(x, y);
-  g.globalAlpha = Math.min(1, k); g.fillStyle = 'rgba(10,2,16,.75)'; g.beginPath(); g.ellipse(0, 1, 34 * k, 11 * k, 0, 0, 6.2832); g.fill();
-  g.strokeStyle = '#b03a6a'; g.lineWidth = 1; g.beginPath(); for (i = 0; i < 9; i++) { var a = i * 0.698 + 0.2, r1 = 12 * k, r2 = (30 + (i % 3) * 10) * k; g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.34); g.lineTo(Math.cos(a + 0.12) * r2, Math.sin(a + 0.12) * r2 * 0.34); } g.stroke();      // 갈라진 땅
-  for (i = 0; i < 3; i++) {
-    L = AURA[i]; w = 33 * L[1] * k; h = 98 * L[1] * k; g.globalAlpha = L[2] * Math.min(1, k); g.fillStyle = L[0]; g.beginPath(); g.moveTo(-w, 3);
-    for (j = 0; j <= n * 2; j++) {
-      px = -w + (w * 2) * j / (n * 2); var arch = Math.sqrt(Math.max(0, 1 - (px / w) * (px / w))), fl = still ? 0.12 : Math.sin(t * 9 + j * 1.9 + i * 2) * 0.12 + Math.sin(t * 15 + j * 3.1) * 0.07;
-      py = -h * (0.18 + 0.82 * arch) * ((j & 1 ? 1.06 : 0.72) + fl); g.lineTo(px * (1 - 0.12 * arch), py);
-    }
-    g.lineTo(w, 3); g.closePath(); g.fill();
-  }
+  var i, gr, r, px, py, a = Math.min(1, k), T = still ? 0 : t; g.save();
+  // 등 뒤에 선 어둠의 장막: 가장자리가 없는 크고 흐린 덩어리 셋
+  for (i = 0; i < 3; i++) { r = (62 - i * 8) * k; px = x + (i - 1) * 20 * k + Math.sin(T * 0.5 + i * 2) * 2; py = y - (34 + (i === 1 ? 26 : 0)) * k; gr = g.createRadialGradient(px, py, r * 0.2, px, py, r); gr.addColorStop(0, 'rgba(7,5,13,' + (0.6 * a).toFixed(3) + ')'); gr.addColorStop(0.6, 'rgba(9,6,16,' + (0.32 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(10,7,18,0)'); g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2); }
+  if (DS.prolArt && DS.prolArt.creep) DS.prolArt.creep(g, x, y, 30 * k, t, a, still, 0.4);
+  gr = g.createRadialGradient(x, y - 50, 8, x, y - 50, 56 * k); gr.addColorStop(0, 'rgba(206,196,232,' + (0.38 * a).toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(150,138,186,' + (0.22 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(120,110,160,0)'); g.fillStyle = gr; g.fillRect(x - 56 * k, y - 50 - 56 * k, 112 * k, 112 * k);      // 까만 덩어리를 떼어 내는 뒤의 빛
   g.restore();
 }
-function drawAuraLight(g, x, y, k, t, still) {
-  var gr, r = 92 * k, i, a, q; g.save(); g.globalCompositeOperation = 'lighter';
-  gr = g.createRadialGradient(x, y - 36, 4, x, y - 36, r); gr.addColorStop(0, 'rgba(190,50,120,' + (0.12 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(100,30,170,' + (0.12 * Math.min(1, k)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,10,120,0)'); g.fillStyle = gr; g.fillRect(x - r, y - 36 - r, r * 2, r * 2);
-  g.fillStyle = '#ff6aa0'; for (i = 0; i < 22; i++) { if (Math.abs(Math.sin(i * 2.4)) < 0.55) continue; q = still ? (i * 0.37) % 1 : (t * (0.5 + (i % 5) * 0.12) + i * 0.37) % 1; a = (1 - q) * Math.min(1, k); g.globalAlpha = a; g.fillRect(x + Math.sin(i * 2.4) * 38 * k + Math.sin(t * 3 + i) * 3, y - q * 120 * k, 1.8, 4 + 5 * (1 - q)); }      // 치솟는 불티
-  g.restore();
+function drawAuraLight(g, x, y, k, t, still) {      // 느리게 떠오르는 재
+  var i, q, a, sx; g.save(); for (i = 0; i < 16; i++) { q = still ? (i * 0.37) % 1 : (t * (0.09 + (i % 5) * 0.022) + i * 0.37) % 1; sx = Math.sin(i * 2.4) * 40; a = Math.sin(q * 3.1416) * 0.5 * Math.min(1, k); g.globalAlpha = a; g.fillStyle = i % 3 ? '#0a0711' : '#b8b0cc'; g.beginPath(); g.arc(x + sx * k + Math.sin(q * 5 + i) * 4, y - q * 104, i % 3 ? 1.3 : 0.7, 0, 6.2832); g.fill(); } g.restore();
 }
 // ── 왕의 빛줄기: 입 앞에 모인 빛이 뒤에 선 사람들을 왼쪽에서 오른쪽까지 훑는다. 지나간 자리는 한 박자 뒤에 터진다 ──
 function drawOrb(g, x, y, k, t, still) {      // 모이는 빛 (k 0..1)
