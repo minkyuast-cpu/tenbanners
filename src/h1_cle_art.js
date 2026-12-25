@@ -32,7 +32,8 @@ function hero(id, hat, back, hand, front) {
 }
 // 비치는 조각: 칠 도구는 #rrggbb 만 읽으니 투명도는 globalAlpha 로 준다
 function ghost(g, a, f) { g.save(); g.globalAlpha *= a; f(); g.restore(); }
-function look(id, hair, a, A2, b) { DS.h1Look(id, hair, a, A2, b); }
+// head 를 넘기면 기본 머리 모양을 바꾼다 ('bald': 머리카락 없이 매끈한 머리. 창병 묶음의 오코예 · 다스 몰과 같은 길)
+function look(id, hair, a, A2, b, head) { DS.h1Look(id, hair, a, A2, b); var w = DS.WI[id]; if (head && w && w.look) w.look.head = head; }
 
 // 하루노 사쿠라: 어깨까지 곧게 내린 분홍 머리, 이마 보호대, 빨간 윗옷, 검은 장갑. 각성하면 보호대를 벗고 이마의 보랏빛 마름모에서 줄무늬가 번진다
 look('sakura', '#f29bb8', '#c8343c', '#8a2028', '#3a3a46');
@@ -97,7 +98,7 @@ hero('shifu', function (g, S) {
 }, function (g) { chest(g, '#5a2a1e'); face(g, [29.6, 38, 34.4, 38, 32, 41.6], '#f2ede2'); line(g, [22, 44.6, 42, 44.6], '#c8a060', 1.4); });
 
 // 천진반: 민머리와 이마의 셋째 눈, 초록 민소매, 빨간 허리띠. 각성하면 셋째 눈이 빛나고 둘레에 노란 기가 피어오른다
-look('tien', skin, '#3a8a4a', '#24603a', '#c83030');
+look('tien', skin, '#3a8a4a', '#24603a', '#c83030', 'bald');
 hero('tien', function (g, S) {
   curve(g, 22, 12, 27, 8, 32, 7.4, white, 0.9);
   oval(g, 34.6, 14.6, 2.2, 3.2, white); dot(g, 34.6, 14.8, 1.2, S.wa ? '#ffb020' : ink); line(g, [31.6, 11.2, 37.6, 11.2], ink, 0.7);
@@ -177,7 +178,7 @@ hero('daewi', function (g, S) {
 }, function (g) { chest(g, '#f2f2ee'); face(g, [22, 38, 28, 38, 30, 47, 22, 47], '#6a7280'); face(g, [42, 38, 36, 38, 34, 47, 42, 47], '#6a7280'); line(g, [32, 38.6, 32, 42], '#2a4a8a', 1.2); });
 
 // 히메지마 교메이: 민머리와 이마의 굵은 흉터, 눈물 두 줄이 흐르는 하얀 눈, 목의 굵은 염주, 사슬 끝의 철구. 각성하면 철구가 붉게 달고 뺨에 바위 무늬가 생긴다
-look('gyomei', skin, '#3a3a30', '#24241e', '#8a7a50');
+look('gyomei', skin, '#3a3a30', '#24241e', '#8a7a50', 'bald');
 hero('gyomei', function (g, S) {
   curve(g, 38, 8, 42, 9.4, 44, 13, white, 0.9);
   line(g, [30, 8.6, 33, 16.6], '#8a5a44', 1.6); line(g, [30, 8.6, 33, 16.6], '#c08a6a', 0.6);
