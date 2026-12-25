@@ -11675,3 +11675,7 @@ html body #app#app#app .ov.repov .sh h3 { padding:0; margin:0; letter-spacing:0 
   html body #app#app#app .menu .hgrid .hk9 .hk .hkf { width:46px; height:46px; justify-self:center; margin-right:14px }
   html body #app#app#app .menu .hgrid .hk9 .hk .hkf :is(canvas,img) { max-width:42px; max-height:42px }
 }
+/* 한낮의 여는 장면: 지문 뒤에만 옅은 그늘을 깔아 글이 또렷하다 */
+.ov.story.stg-pro[data-beat="a"] .stg-bg::before { content:''; position:absolute; z-index:1; left:0; right:0; top:38%; height:26%; background:linear-gradient(transparent, rgba(8,22,40,.62) 32%, rgba(8,22,40,.62) 68%, transparent); }
+.ov.story.stg-pro[data-beat] .stg-bg::after { z-index:2; }
+.ov.story.stg-pro.calling .stg-bg::before { display:none; }
