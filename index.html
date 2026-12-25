@@ -7042,6 +7042,14 @@ html body #app#app .wiback { align-self: flex-start; margin: 0 0 6px; }
 .wifind input::placeholder { color: var(--dim); font-size: 14px; }
 .wifilters > * { flex: 1 1 0; }
 .wifind select { padding-inline: 4px 0; }
+.wicls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+html body #app#app .wifind .wicls button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; padding: 5px 2px; }
+html body #app#app .wicls b { font-size: 13px; line-height: 1.2; }
+html body #app#app .wicls small { font-size: 11px; font-weight: 400; color: var(--dim); }
+html body #app#app .wifind .wicls button.on { background: var(--ember); border-color: var(--ember); color: var(--night); }
+html body #app#app .wicls button.on small { color: inherit; }
+.wicls button:disabled { opacity: .4; }
+@media (min-width: 700px) { .wicls { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 .wifind [aria-pressed] { color: var(--ember); border-color: var(--ember2); }
 .wifind [aria-pressed=true] { background: var(--ember); color: var(--night); }
 .wiinfo { justify-content: space-between; align-items: baseline; gap: 14px; font-size: 13px; padding: 0 4px; }
@@ -11590,6 +11598,19 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
 .lgate .lg-body { display: grid; gap: 10px; } .lgate .lg-body > * { margin: 0; } .lgate a.btn { text-decoration: none; }
 .lgate .lg-pri { font-size: 12px; opacity: .75; } .lgate .lg-help { font-size: 13px; color: #ffd98a; } .lgate .lg-wait { min-height: 46px; display: grid; place-items: center; }
 .lgate .lg-url { width: 100%; min-height: 44px; }
+/* 5.70.0 붉은 달의 늑대: 싸울지 물러날지 */
+#app .ov.moonaskov > .sheet { width: 100%; max-width: 360px; }
+.moonask { gap: 6px; text-align: center; background: radial-gradient(110% 60% at 50% 0%, rgba(190, 24, 44, .42), transparent 70%); }
+.moonask h2, .moonask p { margin: 0; } .moonask .ma-eye { color: #ff8a8a; letter-spacing: .2em; font-weight: 700; }
+.moonask .ma-pic { display: grid; place-items: center; min-height: 96px; filter: drop-shadow(0 0 16px #ff3048aa); }
+.moonask .ma-lv { color: #ffd0c8; font-size: 14px; } .moonask .ma-gain { font-size: 13px; color: #ffe2a8; }
+.moonask .ma-rate { display: grid; gap: 6px; justify-items: center; padding: 10px 12px; border: 1px solid #ffffff22; border-radius: 10px; background: #0006; min-height: 92px; align-content: center; --c: #9aa3b2; }
+.moonask .ma-rate[data-k="1"] { --c: #6fe08a; } .moonask .ma-rate[data-k="2"] { --c: #b8e06a; } .moonask .ma-rate[data-k="3"] { --c: #ffd24a; } .moonask .ma-rate[data-k="4"] { --c: #ff9440; } .moonask .ma-rate[data-k="5"] { --c: #ff4a4a; }
+.moonask .ma-rate b { font-size: 20px; color: var(--c); } .moonask .ma-rate small { font-size: 13px; line-height: 1.45; word-break: keep-all; }
+.moonask .ma-bar { display: flex; gap: 5px; } .moonask .ma-bar i { width: 26px; height: 8px; border-radius: 4px; background: #ffffff22; }
+.moonask .ma-rate[data-k="1"] i:nth-child(-n+1), .moonask .ma-rate[data-k="2"] i:nth-child(-n+2), .moonask .ma-rate[data-k="3"] i:nth-child(-n+3), .moonask .ma-rate[data-k="4"] i:nth-child(-n+4), .moonask .ma-rate[data-k="5"] i { background: var(--c); }
+.moonask .ma-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .moonask .ma-btns .btn { min-height: 50px; }
+@media (max-height: 560px) { .moonask .ma-pic { display: none; } .moonask .ma-rate { min-height: 0; padding: 6px 10px; } }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -12791,13 +12812,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '5.69.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '10.69.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '5.70.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '10.70.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '5.70.0', date: '2026-12-25', tag: '사냥', title: '늑대 앞에서 한 번 더',
+    lead: '붉은 달의 늑대와 싸울지 물러날지 고를 수 있습니다.',
+    items: [
+      ['선물', '이번 패치 전부터 하던 분께 영웅 모집권 10장을 우편으로 보냅니다. 12월 31일까지 접속하면 받을 수 있어요. 메리 크리스마스!'],
+      ['추가', '붉은 달에 「달 먹는 늑대」가 나타나기 전에 「싸운다」와 「퇴각한다」를 고릅니다. 퇴각하면 다음 붉은 달에 다시 만날 수 있어요.'],
+      ['추가', '지금 부대로 이길 수 있는지 난이도를 다섯 단계로 보여 줍니다. 남은 체력까지 헤아려요.'],
+      ['변경', '도감소의 위인 탭을 병과별로 나누었습니다. 병과 그림을 누르면 그 병과만 나와서 훨씬 빨리 열려요. 이름을 찾을 때는 모든 병과에서 찾습니다.']
+    ] },
   { ver: '5.69.0', date: '2026-12-25', tag: '이야기', title: '열 시조의 이름',
     lead: '이천 년 전 문을 지킨 열 시조가 새 이름을 얻었습니다.',
     items: [
@@ -25146,7 +25175,8 @@ DS.returneePerk = function (r, late) {
 // 2.7.3 운영진 선물 우편: 이 판이 나올 때 이미 플레이하던 저장(마지막으로 저장한 판이 그보다 옛것)에 한 번 — 새로 시작한 판에는 오지 않는다.
 //   s.pmail = 받기 전의 우편 [{ id, t, b, tk }] · s.gotMail = 받은 우편 id. 화면은 이어하기 뒤 DS.showGiftMail 로 연다 (받기를 눌러야 들어간다)
 // 5.18.0까지의 운영 우편은 모두 종료. 받은 수량과 사용한 표는 저장에 그대로 둔다.
-DS.GIFT_MAIL = [];
+// 5.70.0 (주인 요청 「최근 접속 유저에게 뽑기권 10장 선물」): 이 판 전부터 하던 판이 있고 until 까지 들어온 사람에게 한 번. 온 편지는 그 뒤에도 받을 수 있다.
+DS.GIFT_MAIL = [{ id: 'xmas26', t: '성탄 선물이 왔어요', b: '함께해 주셔서 고맙습니다. 영웅 모집권 10장을 드려요. 메리 크리스마스!', from: '전민동 회관', tk: 10, before: '5.70.0', until: Date.parse('2027-01-01T00:00:00+09:00') }];
 function giftLetter(g, fresh) {
   var m = { id: g.id, t: g.t, b: g.b, from: g.from };
   ['tk', 'gold', 'ltk', 'wtk'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
@@ -25158,6 +25188,7 @@ DS.giftMail = function (s) {
   if (!DS.GIFT_MAIL.length && !s.pmail) return false;
   var got = Array.isArray(s.gotMail) ? s.gotMail : (s.gotMail = []), pm = DS.giftInbox(s), add = false, v = vnum(s.ver);
   DS.GIFT_MAIL.forEach(function (g) {
+    if (g.until && Date.now() >= g.until) return;
     if (g.fresh || (!g.all && (!v || v >= vnum(g.before))) || got.indexOf(g.id) >= 0 || pm.some(function (m) { return m && m.id === g.id; })) return;
     pm.push(giftLetter(g)); add = true;
   });
@@ -89885,6 +89916,7 @@ function workBook(B, s, byId, opener, changed) {
     v.onclose = function () { done(); if (b.isConnected) b.focus({preventScroll: true}); };
   });
 }
+var wiTab = '';      // 지난번에 본 병과 (창을 닫아도 그 자리에서 이어 본다)
 DS.wiDexOpen = function (at, visibleOnly) {
   var s = sv(); if (!s) return null;
   try { DS.wiSync(s); } catch (x) {}
@@ -89900,43 +89932,58 @@ DS.wiDexOpen = function (at, visibleOnly) {
   Object.keys(DS.CLASSES).forEach(function (c) {
     var people = byClass[c]; if (!people) return;
     // 이미 만난 사람과 바로 구경할 수 있는 사람부터 보인다.
-    groups.push({ cls: c, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
+    groups.push({ cls: c, got: people.filter(function (r) { return r.st !== 'none'; }).length, rows: people.sort(function (a, b) { return rank(a) - rank(b); }) });
   });
   var header = '<header class="wixh"><b>위인 도감</b><small>만난 위인 ' + got + '/' + rows.length + (DS.WI_P.only ? (DS.wiWishes(s).length ? ' · 찜한 위인까지 ' + DS.wiPityLeft(s) + '번' : '') : ' · 위인까지 ' + DS.wiPityLeft(s) + '번') + '</small></header>';
   var h = '<div class="wilist">' + (DS.brStripHtml ? DS.brStripHtml(s) : '') + '<div class="wifind">' +
     '<div class="wiquery"><input type="search" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="위인 이름, 초성, 기술, 동작, 전법, 작품 찾기" placeholder="이름 · 고유기 · 기술 · 작품"><button data-wireset>지우기</button></div>' +
-    '<div class="wifilters"><select aria-label="병과" data-wiclass><option value="">모든 병과</option>' + groups.map(function (g) { return '<option value="' + g.cls + '">' + esc(CLSN(g.cls)) + '</option>'; }).join('') + '</select>' +
-    '<select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
+    '<div class="wicls" role="group" aria-label="병과">' + groups.map(function (g) { return '<button type="button" data-wiclass="' + g.cls + '">' + DS.houseCrest(g.cls, 20) + '<b>' + esc(CLSN(g.cls)) + '</b><small></small></button>'; }).join('') + '</div>' +
+    '<div class="wifilters"><select aria-label="만난 상태" data-wistate><option value="">모든 위인</option><option value="met">만난 위인</option><option value="live">함께 있는</option><option value="aw">각성한</option><option value="dead">떠난</option><option value="none">만나기 전</option><option value="wish">찜한</option></select>' +
     '<button data-wipeek aria-pressed="false" aria-label="기술 구경 가능한 위인만 보기">기술 구경</button></div><div class="wipin" hidden><span role="status"></span><button data-wicancel>취소</button></div></div>' +
     '<div class="wiinfo"><output aria-live="polite"></output><details><summary>위인 모집</summary><p class="hint sm">' + (DS.WI_P.only ? '영웅관에는 위인만 온다. 같은 위인이 또 오면 각성한다. 각성한 위인이 또 오면 ' + DS.WI_YOUNG.years + '살 젊어진다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면 한 번에 ' + DS.WI_WISH.p + '%로 그 가운데 한 사람이 오고, ' + DS.WI_WISH.pity + '번 안에는 반드시 온다.' : '영웅관에서 한 번에 ' + DS.WI_P.rate + '%로 찾아온다. ' + DS.WI_P.pity + '번 안에는 반드시 온다. 같은 위인이 또 오면 각성한다. 갖고 싶은 위인을 ' + DS.WI_WISH.max + '명까지 찜해 두면, 위인이 올 때 절반은 찜한 위인 가운데서 온다.') + '</p></details></div>' +
-    (DS.wbBondHtml ? DS.wbBondHtml(s) : '') +
     '<p class="wiempty" hidden>맞는 위인이 없다.<br><button class="btn small" data-wireset>모두 보기</button></p>';
   groups.forEach(function (g) {
     h += '<section class="wiclass"><h5 class="wigh">' + DS.houseCrest(g.cls, 20) + esc(CLSN(g.cls)) + '<small></small></h5><div class="wigrid">' + g.rows.map(cardHtml).join('') + '</div></section>';
   });
+  h += DS.wbBondHtml ? DS.wbBondHtml(s) : '';      // 5.70.0: 인연 상자는 얼굴 아래에
   var o = U.overlay('<div class="widex">' + header + '<div class="wipage">' + h + '</div></div><div class="pbtns"><button class="btn wide" data-close>닫기</button></div></div>', 'wiov');
-  var page = o.querySelector('.wipage'), list = page.firstChild, input = list.querySelector('input'), cls = list.querySelector('[data-wiclass]'), state = list.querySelector('[data-wistate]'), peek = list.querySelector('[data-wipeek]'), banner = list.querySelector('.wipin');
+  var page = o.querySelector('.wipage'), list = page.firstChild, input = list.querySelector('input'), tabs = [].slice.call(list.querySelectorAll('[data-wiclass]')), state = list.querySelector('[data-wistate]'), peek = list.querySelector('[data-wipeek]'), banner = list.querySelector('.wipin');
   var sections = list.querySelectorAll('.wiclass');
   groups.forEach(function (g, i) {
     g.el = sections[i];
     var cards = g.el.querySelectorAll('.wicard');
     g.rows.forEach(function (r, j) { r.card = cards[j]; });
   });
+  // 5.70.0 (주인 요청): 한 번에 한 병과만 보여 주고 그 얼굴만 그린다. 찾거나 고를 때는 모든 병과에서 찾고, 병과를 누르면 그 안으로 좁힌다.
+  var lord = DS.CLASSES[s.hero] ? s.hero : (s.chars && s.chars[s.hero] || {}).cls, narrow = false, drawing = 0;
+  var tab = byClass[wiTab] ? wiTab : byClass[lord] ? lord : groups[0].cls;
+  if (DS.wiOk(at)) tab = byId[at].w.cls;
+  // 보이는 얼굴만 한 줌씩 나누어 그린다: 여럿이 걸려도 화면이 멎지 않는다.
+  function portraits() {
+    var my = ++drawing;
+    (function some() {
+      if (my !== drawing || list.parentNode !== page) return;
+      var n = 0;
+      for (var i = 0; i < matches.length && n < 12; i++) if (!matches[i].drawn) { matches[i].drawn = 1; U.hydrate(matches[i].card); n++; }
+      if (n === 12) requestAnimationFrame(some);
+    })();
+  }
   function scrollBox() { return o.closest('.sb') || o.querySelector('.sheet'); }
   // 입력하는 동안 목록과 그림을 그대로 둬서 한글을 쓰는 중에도 글자와 커서가 남는다.
   function filter() {
     var q = compact(input.value), st = state.value, preview = peek.getAttribute('aria-pressed') === 'true', wl = DS.wiWishes(s);
-    var showNames = preview || !!q || st === 'wish';      // 찜한 위인은 이름을 아는 사람이다
+    var wide = preview || !!q || !!st, only = !wide || narrow ? tab : '', showNames = preview || !!q || st === 'wish';      // 찜한 위인은 이름을 아는 사람이다
     list.classList.toggle('wishow', showNames);
     matches = [];
-    groups.forEach(function (g) {
-      var n = 0;
+    groups.forEach(function (g, gi) {
+      var n = 0, all = 0;
       g.rows.forEach(function (r) {
-        var ok = (!cls.value || cls.value === g.cls) && (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a) || (st === 'wish' && wl.indexOf(r.w.id) >= 0)) &&
+        var ok = (!st || st === r.st || (st === 'met' && r.st !== 'none') || (st === 'aw' && r.a) || (st === 'wish' && wl.indexOf(r.w.id) >= 0)) &&
           (!preview || canShow(r)) && (!q || r.key.indexOf(q) >= 0);
         if (r.card.hidden !== !ok) r.card.hidden = !ok;
         r.card.classList.toggle('wished', wl.indexOf(r.w.id) >= 0);
-        if (!ok) return;
+        if (ok) all++;
+        if (!ok || (only && only !== g.cls)) return;
         if (r.st === 'none' && canShow(r)) {
           var name = r.card.querySelector('b'), text = r.w.n;      // 5.39.0: 이름은 늘 보인다
           if (name.textContent !== text) name.textContent = text;
@@ -89949,12 +89996,17 @@ DS.wiDexOpen = function (at, visibleOnly) {
       });
       g.el.hidden = !n;
       g.el.querySelector('h5 small').textContent = n + '명';
+      tabs[gi].classList.toggle('on', only === g.cls);
+      tabs[gi].setAttribute('aria-pressed', String(only === g.cls));
+      tabs[gi].disabled = wide && !all;
+      tabs[gi].lastChild.textContent = wide ? all + '명' : g.got + '/' + g.rows.length;
     });
     list.querySelector('output').textContent = matches.length + '명';
     list.querySelector('.wiempty').hidden = !!matches.length;
     list.querySelectorAll('.wbbox, .brstrip').forEach(function (box) {      // 찾는 동안에는 인연 상자와 「인연 기록」 띠를 접는다
-      box.hidden = !!(q || st || cls.value || preview || pin);
+      box.hidden = !!(wide || pin);
     });
+    portraits();
     banner.hidden = !pin;
     if (pin) banner.querySelector('span').textContent = (canShow(pin) ? pin.w.n : pin.w.sk.name) + ' · 비교할 위인을 고르세요';
   }
@@ -89976,8 +90028,6 @@ DS.wiDexOpen = function (at, visibleOnly) {
   function back(keep) {
     if (!keep) pin = null;
     page.replaceChildren(list); filter();
-    // 이름으로 곧장 연 때는 처음 목록으로 돌아올 때만 초상을 그린다.
-    if (list.querySelector('i[data-spr]')) U.hydrate(list);
     var box = scrollBox(); box.scrollTop = top;
     if (anchor && !anchor.card.hidden) {
       var y = anchor.card.getBoundingClientRect(), bar = list.querySelector('.wifind').getBoundingClientRect(), area = box.getBoundingClientRect();
@@ -89998,10 +90048,10 @@ DS.wiDexOpen = function (at, visibleOnly) {
   if (visibleOnly) peek.setAttribute('aria-pressed', 'true');
   filter();
   if (DS.wiOk(at)) { anchor = byId[at]; show(anchor); }
-  else U.hydrate(o);
   input.addEventListener('input', change);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
-  cls.addEventListener('change', change); state.addEventListener('change', change);
+  input.addEventListener('input', function () { if (!input.value) narrow = false; });
+  state.addEventListener('change', function () { narrow = false; change(); });
   o.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !o.contains(b)) return;
     if (b.dataset.work) {
@@ -90013,8 +90063,15 @@ DS.wiDexOpen = function (at, visibleOnly) {
     if (b.hasAttribute('data-show-wi')) { DS.skillHall(b.dataset.showWi); return; }
     if (b.hasAttribute('data-close')) return;
     A('tap');
-    if (b === peek) { peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
-    else if (b.hasAttribute('data-wireset')) { input.value = cls.value = state.value = ''; peek.setAttribute('aria-pressed', 'false'); change(); }
+    if (b.dataset.wiclass) {
+      var c = b.dataset.wiclass, wide = input.value || state.value || peek.getAttribute('aria-pressed') === 'true';
+      if (wide) narrow = !(narrow && tab === c);
+      tab = wiTab = c; filter();
+      var fb = scrollBox(), fy = list.querySelector('.wifind').getBoundingClientRect().top - fb.getBoundingClientRect().top;
+      if (fy < 0 || fb.scrollTop > 400) fb.scrollTop += fy;
+    }
+    else if (b === peek) { narrow = false; peek.setAttribute('aria-pressed', peek.getAttribute('aria-pressed') !== 'true'); change(); }
+    else if (b.hasAttribute('data-wireset')) { input.value = state.value = ''; narrow = false; peek.setAttribute('aria-pressed', 'false'); change(); }
     else if (b.hasAttribute('data-wicancel')) { pin = null; filter(); }
     else if (b.dataset.wiwish) toggleWish(s, current, b, wishChanged);
     else if (b.dataset.wiid) { top = scrollBox().scrollTop; anchor = byId[b.dataset.wiid]; show(anchor); }
@@ -90022,7 +90079,7 @@ DS.wiDexOpen = function (at, visibleOnly) {
     else if (b.hasAttribute('data-wipick')) {
       pin = current;
       // 한 명만 찾은 뒤 비교를 누르면 고를 사람이 없으니 조건을 풀어 준다.
-      if (matches.length === 1) { input.value = cls.value = state.value = ''; top = 0; anchor = null; }
+      if (matches.length === 1) { input.value = state.value = ''; narrow = false; top = 0; anchor = null; }
       back(true);
     }
     else if (b.hasAttribute('data-wirepick')) back(true);
@@ -98920,6 +98977,34 @@ DS.moonWolfKill = function (save, e, rnd) {
   if (DS.bountyReward) drops = DS.bountyReward(save, { id: 'mw' + m.n, title: '달 먹는 늑대', L: e.L, z: e.zone || save.zone, r: { grade: DS.MOON.wolf.grade } }, rnd).filter(function (d) { return d && d.kind !== 'bounty'; });
   return { drops: drops, n: m.wolves };
 };
+// ── 5.70.0 미리 싸워 보기 (주인 요청: 「대충 난이도를 표시해줘야할듯」): 지금 부대의 사본이 늑대와 몰래 몇 번 싸워 보고, 그 결과로 어려움을 말한다. 저장과 싸움터는 건드리지 않는다 ──
+//   live: 지금 싸움터의 우리 편 (있으면 지금 남은 체력과 마나로 싸운다) · 한 번에 0.1초쯤이라 화면에서는 한 판씩 끊어 돌린다 (moonTry 를 runs 번)
+DS.MOON_TRY = { runs: 5, sec: 90, dt: 0.1 };
+DS.moonTry = function (save, zone, live, seed) {
+  var s = JSON.parse(JSON.stringify(save)), party = JSON.parse(JSON.stringify(DS.partySpecs(s))).slice(0, 18), T = DS.MOON_TRY, had = {}, n0 = 0, hp0 = 0;
+  (live || []).forEach(function (u) { if (u.side === 'ally' && !u.summoned) had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.mid] = u; });
+  var sim = new DS.Sim({ map: DS.ARENA.map, mode: 'scn', objective: 'all', inv: {}, seed: (seed >>> 0) + 101 });
+  sim.hunt = true;
+  party.forEach(function (u, j) {
+    var h = live ? had[u.role === 'cmd' ? 'c' + u.ch : 'm' + u.mid] : null;
+    if (h && h.dead) return;
+    u.hp = Math.max(1, Math.round(u.mhp * (h ? Math.max(0, Math.min(1, h.hp / h.mhp)) : 1))); u.mp = h ? Math.min(u.mmp, h.mp) : u.mmp; u.auto = true;
+    u.x = j < 9 ? 2 : 1; u.y = 6 + (j % 2 ? -1 : 1) * Math.ceil((j % 9) / 2);
+    if (sim.add(u)) { n0++; hp0 += u.hp; } if (u.hero) sim.heroId = u.id;
+  });
+  var c0 = sim.cmds()[0], w = c0 && DS.moonWolfSpec(s, zone, 8, 6); if (!w) return null;
+  sim.leader = c0.id; sim.add(w).aggro = true; sim.combat = true;
+  while (!sim.result && sim.t < T.sec) { sim.update(T.dt); if (sim.drain) sim.drain(); }
+  var al = sim.units.filter(function (u) { return u.side === 'ally' && !u.summoned && (u.role === 'cmd' || u.role === 'merc'); });
+  return { win: sim.result === 'win' ? 1 : 0, dead: al.filter(function (u) { return u.dead; }).length, n: n0, hp0: hp0, sec: sim.t };
+};
+// 결과 몇 판 → 다섯 단계. 이겨도 쓰러지는 사람이 있으면 「할 만함」이 아니다 (쓰러진 사람은 돌아오지 못한다)
+DS.moonRate = function (rs) {
+  rs = (rs || []).filter(Boolean); if (!rs.length) return null;
+  var n = rs.length, w = 0, d = 0; rs.forEach(function (r) { w += r.win; d += r.win ? r.dead : 0; });
+  var avg = w ? d / w : 0, k = w === n ? (d === 0 ? 1 : avg < 1 ? 2 : 3) : w >= n * 0.5 ? 4 : 5;
+  return { k: k, name: ['', '쉬움', '할 만함', '힘듦', '위험', '매우 위험'][k], win: w, n: n, dead: w ? Math.max(0, Math.round(avg)) : 0 };
+};
 var spec0 = DS.fieldSpec;
 if (spec0) DS.fieldSpec = function (type, L, o) {
   var N = DS.NIGHT, M = DS.MOON, night = o && o.save && !o.boss && !/^(nm|fb)/.test(String(o.grp)) && DS.isNight(o.save), blood = night && DS.isBlood(o.save);
@@ -98994,6 +99079,37 @@ DS.moonShow = function (hit) {
   if (U.persist) U.persist();
 };
 var wolfDue = null;
+// 늑대가 나타나기 앞에 묻는다: 싸운다 · 퇴각한다 (주인 요청). 창이 떠 있는 동안 싸움터는 멈춘다. 퇴각하면 이번 달에는 더 오지 않고, 다음 붉은 달에 다시 온다
+function wolfAsk(sim) {
+  var G = DS.G, s = G.save, done = false, rs = [], T = DS.MOON_TRY, zone = G.zone.id, W = DS.moonWolfSpec(s, zone, 0, 0);
+  if (!W) return;
+  var pic = ''; try { pic = U.sprTag(W.sprite, W.pal || '', 5); } catch (x) { pic = ''; }
+  var o = U.overlay('<div class="result moonask" role="dialog" aria-labelledby="moonaskH"><small class="ma-eye">붉은 달</small><i class="ma-pic" aria-hidden="true">' + pic + '</i><h2 id="moonaskH">달 먹는 늑대</h2>' +
+    '<p class="ma-lv">' + DS.tierOfL(W.L) + '단 Lv' + DS.lvOfL(W.L) + '</p><div class="ma-rate" aria-live="polite"><b>난이도를 재고 있어요…</b><span class="ma-bar">' + '<i></i><i></i><i></i><i></i><i></i>' + '</span><small></small></div>' +
+    '<p class="ma-gain">이기면 유니크 장비를 떨어뜨려요.</p><div class="ma-btns"><button type="button" class="btn" data-ma="run">퇴각한다</button><button type="button" class="btn gold" data-ma="fight">싸운다</button></div></div>', 'modal center moonaskov');
+  try { U.hydrate(o); } catch (x) {}
+  U.A('bossIn');
+  function rate() {
+    var r = DS.moonRate(rs), box = o.querySelector('.ma-rate'); if (!r || !box) return;
+    box.dataset.k = r.k; box.querySelector('b').textContent = r.name;
+    box.querySelector('small').textContent = '지금 부대로 미리 ' + r.n + '번 싸워 보니 ' + (r.win === r.n ? '모두 이겼어요' : r.win ? r.win + '번 이겼어요' : '한 번도 못 이겼어요') + (r.win ? r.dead ? '. 이겨도 ' + r.dead + '명쯤 쓰러져요.' : '. 쓰러진 사람은 거의 없어요.' : '.');
+  }
+  (function next(i) {
+    if (done || !o.isConnected) return;
+    if (i >= T.runs) { rate(); return; }
+    setTimeout(function () { if (done || !o.isConnected) return; try { rs.push(DS.moonTry(s, zone, sim.units, i * 7919 + (s.moon ? s.moon.n : 0))); } catch (x) { if (DS.DEBUG) throw x; } next(i + 1); }, i ? 16 : 260);
+  })(0);
+  function pick(fight) {
+    if (done) return; done = true; o.close();
+    if (G.sim !== sim || !s.moon || s.moon.w) return;
+    if (fight) { wolfCome(sim); return; }
+    s.moon.w = 1; U.A('close');
+    band('here', '붉은 달', '늑대를 피해 물러났다', '다음 붉은 달에 다시 나타난다', 3000);
+    if (U.persist) U.persist();
+  }
+  o.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-ma]') : null; if (!b || performance.now() - o.born < 350) return; U.A('ok'); pick(b.dataset.ma === 'fight'); });      // 싸움터를 누르던 손가락이 단추에 떨어지지 않게
+  o.onclose = function () { if (!done) pick(false); };
+}
 function wolfCome(sim) {
   var G = DS.G, s = G.save, me = sim.byId[G.sel] || sim.cmds()[0]; if (!me || !s.moon || s.moon.w) return;
   var spots = [[5, 0], [-5, 0], [0, 5], [0, -5], [4, 3], [-4, 3], [4, -3], [-4, -3]], at = null, i;
@@ -99023,7 +99139,7 @@ function tick(v) {
     var m = s.moon && s.moon.n === lastNo ? s.moon : null;
     if (!G.scn) band('here', '붉은 달', '붉은 달이 졌다', m && m.k ? '사냥 ' + m.k + '마리' + (m.best > m.k ? ' · 최고 ' + m.best : ' · 새 기록') : '이번에는 사냥하지 않았다', 3200);
   }
-  if (wolfDue) { var ws = wolfDue; wolfDue = null; if (ws === G.sim && field) wolfCome(ws); }
+  if (wolfDue) { var ws = wolfDue; wolfDue = null; if (ws === G.sim && field) { if (G.quiet && !DS.moonAskForce) wolfCome(ws); else if (G.hold > 0) wolfDue = ws; else wolfAsk(ws); } }
   if (on && field && v._moonSim !== G.sim) { v._moonSim = G.sim; stain(G.sim); }      // 들판이 바뀔 때마다 한 번
   else if (on && field && (v._moonT || 0) + 2 < v.time) { v._moonT = v.time; stain(G.sim); }      // 뒤늦게 나온 무리 (2초마다)
   if (!on) v._moonSim = null;
