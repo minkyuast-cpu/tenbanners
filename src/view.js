@@ -1352,7 +1352,7 @@ function bracket(g, x, y, w, h, c, n) {
 // 중앙시장. 지나온 초소의 마지막 적이 쓰러지면 가게에서 두 번 답하고 문을 연다.
 // 기존 소품 자리만 쓴다. 전투 판정과 별도로 화면에서만 시간을 재고, 즉시 보기에서는 열린 모습으로 그린다.
 DS.marketFronts = function (b, sv) {
-  var pack=DS.chPick(sv,3)==='b';
+  var pack=false;
   b.decor.forEach(function(d){
     var i=-1;
     for(var j=0;j<b.posts.length && b.posts[j][1]>d.y;j++)i=j;

@@ -321,7 +321,7 @@ function storyLines(lines) {
     if (self === 1) { if (r.nm) w = r.nm; if (r.c) c = r.c; if (r.one != null && !one[r.one]) one[r.one] = l.c; }
     if (c === 'hero') { var hc = G.save && G.save.chars[G.save.hero]; c = hc ? hc.cls : ''; }
     if (w === l.w && c === l.c && t === l.t) return l;
-    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat; if (l.parcel) nl.parcel = l.parcel;      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
+    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat; DS.LINE_ART.forEach(function (k) { if (l[k] != null) nl[k] = l[k]; });      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
     return nl;
   }
   return lines.map(castLine).filter(function (l) { return l != null; });
@@ -717,7 +717,6 @@ function startScenario(s) {
   DS.forgeStart(sim,sv,s);
   DS.relayStart(sim,sv,s);
   DS.watchStart(sim,s);
-  if (s.id===10 && !s.pit && !s.stand && !s.gen && sim.mode==='scn' && !sv.cleared[10]) sim.lakeEcho={};
   DS.gapStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
@@ -1053,8 +1052,6 @@ function onWin() {
   if (G.sim && G.sim.rear && G.sim.rear.first && !DS.battleLoss(G)) out.rear=G.sim.rear;
   if (G.sim && G.sim.relayKit && !DS.battleLoss(G)) out.relayKit=G.sim.relayKit;
   if (G.sim && G.sim.forgeBest && !DS.battleLoss(G)) out.forgeBest = G.sim.forgeBest;
-  if (!DS.battleLoss(G)) { DS.watchWin(G.sim,sv,out); DS.gapWin(G.sim,sv,out); if (G.sim.lakeEcho) DS.lakeWin(G.sim,sv,out); }
-  DS.mealWin(G, out);
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
   persist();

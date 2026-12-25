@@ -1556,8 +1556,7 @@ DS.openGate = function (s, lock) {
     var trail = !lock && !s.gen && !s.pit && DS.storyTrail(sv, s.id);
     var clue = trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '전민동 회관' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
-      clue += s.id===8 ? '<div class="dj-way"><b>빨간 배</b> <span class="dock-tow">↑ 다리에서 줄 당기기</span> · ↑ 여울에서 그물 끊기</div>' :
-        '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
+      clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
     '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
@@ -1822,7 +1821,7 @@ DS.showResult = function (s, out, cb) {
     '<span class="rstars" role="img" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function (i) { return '<i class="st' + (i < stars ? '' : ' off') + '" style="--i:' + i + '">' + ic('star', i === 1 ? 40 : 30) + '</i>'; }).join('') + '</span>' +
     '<h2><span class="gtext">승리</span></h2><p class="rn"><span>' + (s.pit ? '갱도 ' + s.pit + '층' : '시나리오 ' + s.id) + ' · ' + esc(s.name) + '</span></p></div>' +
     (anyDead ? '<p class="rlost">' + (deadNames.length ? '<b>' + deadNames.map(esc).join(', ') + '</b>, 돌아오지 못했다.' : '') + (deadNames.length && natNames.length ? '<br>' : '') + (natNames.length ? '<b>' + natNames.map(esc).join(', ') + '</b>, 천수를 누리고 눈을 감았다.' : '') + '<small>창을 닫으면 떠난 이를 기리고 후계를 정합니다.</small></p>' : '') +
-    (anyDead || lostM ? '' : DS.mealResult(out.supper) + DS.rearResult(out.rear) + DS.relayResult(out.relayKit) + DS.forgeResult(out.forgeBest) + DS.thirdResult(out.thirdLast)) +
+    (anyDead || lostM ? '' : DS.rearResult(out.rear) + DS.relayResult(out.relayKit) + DS.forgeResult(out.forgeBest) + DS.thirdResult(out.thirdLast)) +
     '<h5 class="sec-h gfx-in" style="--i:' + (gi++) + '">보상</h5><div class="rw">';
   var slot = function (icn, acc, q, label, cls) { return '<div class="slot gfx-in' + (cls ? ' ' + cls : '') + '" style="--i:' + (gi++) + '"><span class="box" style="--ic-a:' + acc + '">' + icn + '</span>' + (q ? '<span class="q num">' + q + '</span>' : '') + '<small>' + label + '</small></div>'; };
   html += slot(ic('coin', 30), '#f0c860', '<b data-cu="' + (out.gold || 0) + '" data-pre="+">+' + fmtN(out.gold || 0) + '</b>', '골드');

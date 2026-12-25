@@ -158,14 +158,15 @@ DS.stagePrologue = function (lines, cb, who) {
     onLine: function (i, l, k, o, re) {
       var beat = i < nA ? 'a' : i < nA + nB ? 'b' : 'c';
       o.dataset.beat = beat;
+      DS.lineFx(bg, l, re || quick());
       if (!re && i === 0 && !quick()) A('airCall');
       if (!art && beat !== 'a') art = prologueArt($('.stg-cv', o), hero ? hero.cls : 'inf');
       if (art) art.lower(beat === 'b' ? Math.round(9 * (i - nA + 1) / nB) : beat === 'c' ? 9 : 0);
-      var call = l && /^(ring|phone(-[a-z]+)?)$/.test(l.parcel) ? l.parcel : '';
+      var call = l && l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : l && /^(ring|phone(-[a-z]+)?)$/.test(l.parcel) ? l.parcel : '';
       if (picture !== call) {
         picture = call;
         o.classList.toggle('calling', !!call);
-        phone.innerHTML = call ? DS.parcelArt(call) : '';
+        phone.innerHTML = !call ? '' : /^pic\//.test(call) ? DS.storyPic(l.pic, l.layer) : DS.parcelArt(call);
         phone.classList.toggle('still', quick() || re);
       }
       fillLog(o, LS, i, call ? 1 : 3);
@@ -233,9 +234,10 @@ DS.stageEnding = function (lines, cb) {
           if (t.t.indexOf('운동화 끈을 한 번') !== -1) A('airTap');
         }
         lg.innerHTML = '';
+        if (keep) DS.lineFx(keep, l, re || quick());
         if (keep && DS.parcelArt) {
           // 첫 승리와 다시 보기가 같은 소품을 쓴다. 점호와 단톡방에서는 해돋이를 그대로 둔다.
-          var closeup = $('.stg-laces', keep), prop = l && l.parcel;
+          var closeup = $('.stg-laces', keep), prop = l && (l.pic && DS.storyPic(l.pic, l.layer) ? 'pic/' + l.pic + JSON.stringify(l.layer || '') : l.parcel);
           o.classList.toggle('has-supper', !!prop);
           if (prop) {
             if (!closeup) {
@@ -244,7 +246,7 @@ DS.stageEnding = function (lines, cb) {
             }
             if (closeup.dataset.prop !== prop) {
               closeup.dataset.prop = prop;
-              closeup.innerHTML = DS.parcelArt(prop);
+              closeup.innerHTML = /^pic\//.test(prop) ? DS.storyPic(l.pic, l.layer) : DS.parcelArt(prop);
             }
             closeup.classList.toggle('seat-moving', !quick() && !re);
           } else if (closeup) closeup.remove();

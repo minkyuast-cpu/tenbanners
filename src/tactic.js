@@ -151,7 +151,7 @@ DS.tacGate = function (s, sc) {
   var tip = sel && aim[sel] ? '<span class="aimtip"><strong>자동 기본 공격</strong> ' + esc(aim[sel][1]) + '</span>' : '';
   return h + '</div><p class="tacsel" aria-live="polite">' +
     (sel ? (tip ? tip + '<br>' : '') + esc('「' + C[sel].n + '」' + DS.josa1(C[sel].n,'을를') + ' 들고 들어간다 · 다시 눌러 취소') : '고르지 않으면 평소대로 싸운다') +
-    '</p>' + DS.mealGate(s, sc, sel) + '</section>';
+    '</p></section>';
 };
 function mode() { return DS.cineMode ? DS.cineMode() : 'full'; }
 function cutin(key) {
@@ -173,7 +173,6 @@ function arm(sc) {
   unmark(sc);      // 4.0.0 고침: 두 번째 길의 「빈 가방」 표시(r2.js 가 건 것)는 건드리지 않는다
   if (!sv || !sim || !DS.tacCan(sc)) { pick = null; return; }
   // 싸움이 끝날 때 가주가 바뀌어도 출발할 때 쪽지를 쓴 이를 기억한다.
-  G.stats.supper = DS.mealOrder(sv, sc, DS.tacPicked(sc));
   var pk = pick; pick = null;
   st(sv); armed = { sim: sim, id: sc.id };      // 4.2.0: 석 장은 판이 가려졌을 때(이기거나 졌을 때) 바뀐다. 들어갔다 바로 물러나면 그대로 (예전: 들어가기만 해도 바뀌어 공짜로 다시 뽑았다)
   if (!pk || pk.id !== sc.id || !C[pk.key]) return;

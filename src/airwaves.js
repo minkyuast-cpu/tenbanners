@@ -3,6 +3,7 @@
 'use strict';
 var DS = globalThis.DS;
 DS.airAct = function (sv, sim, n, base) {
+  return base;
   if (!sim || !sim.fin || sim.fin.gen >= 2 || !DS.chPick) return base;
   var pass = DS.chPick(sv, 3), hill = DS.chPick(sv, 13), gap = DS.chPick(sv, 24);
   if (!pass && !hill && !gap) return base;
@@ -31,6 +32,7 @@ DS.airAct = function (sv, sim, n, base) {
 
 // 왕이 쓰러지는 순간의 원래 승리 자막 안에서 2막의 부름에 답한다.
 DS.airDawn = function (sv,sim,fallback) {
+  return fallback;
   if (sim.fin.gen >= 2 || !sim.fin.dawn(sim)) return fallback;
   var pass=DS.chPick(sv,3);
   if (pass==='a') return '바르간 「내려와라. 둘이서 불 끄자.」';

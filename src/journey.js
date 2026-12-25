@@ -54,6 +54,7 @@ function replayList(s) {
 }
 // 문 앞 식당. 판 번호 대신 이번 장에서 이긴 서로 다른 판을 센다.
 // 길을 거꾸로 걷거나 32번을 먼저 깨도 이어진다. 읽을 때는 지금의 선택으로 들려준다.
+DS.MEALS_OFF = 1;
 var meals = [1, 5, 10, 15, 20, 25, 32];
 function progress(s) {
   if (!s.eg || s.eg.gen < 2 || !DS.egOn(s) || DS.egPassOn(s)) return 0;
@@ -62,6 +63,7 @@ function progress(s) {
   return !s.eg.on && s.openedAt30 && n === 30 && s.eg.c[32] ? 32 : n;
 }
 DS.springChapter = function (s, n) {
+  if (DS.MEALS_OFF) return null;
   if (meals.indexOf(n) < 0 || n > progress(s)) return null;
   var a = DS.chPick(s, 3), b = DS.chPick(s, 13), c = DS.chPick(s, 24);
   var dish = DS.mealMemory(s);
@@ -230,6 +232,7 @@ function replay(s, candidates, index) {
     (candidates.length > 1 ? '<div class="jr-flip"><button data-jflip="-1">‹ 이전 판</button><button data-jflip="1">다른 판 ›</button></div>' : '');
 }
 function mealShelf(s, n, compact) {
+  if (DS.MEALS_OFF) return '';
   var read = meals.filter(function (at) { return at <= n; }), next = meals[read.length];
   var latest = DS.springChapter(s, read[read.length-1]);
   var buttons = (compact ? read.slice(-1) : read).map(function (at) {
@@ -313,7 +316,7 @@ DS.storybook = function () {
     }).join('');
   }
   if (s.cleared[DS.SCENARIOS.length]) rows += '<button class="jr-end" data-endstory>엔딩 다시 보기 ›</button>';
-  var record = DS.ferryRecord && DS.ferryRecord(s);
+  var record = '';
   var o = U.overlay('<header class="sh"><h3>이야기 다시 보기</h3><b>' + done.length + ' / ' + DS.SCENARIOS.length + '편</b></header>' +
     '<div class="jr-acts">' + tabs + '</div><div class="sb">' +
     (recap ? '<section class="trail-now"><b>' + (n ? '이번 선택으로 읽는 본편' : '지금까지의 이야기') + '</b>' + esc(recap) + '</section>' : '<p>지금의 동료와 이번 선택으로 읽어요.</p>') + rows +

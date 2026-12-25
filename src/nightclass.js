@@ -8,7 +8,7 @@ var questions = {
   13:{a:'왕이 깃대에 새긴 이름을 짚었다. “밤 학교 아이들이 이걸 베껴도 되느냐?”',b:'“내 노래를 들은 녀석이 글로도 써 달라는구나.” 왕이 깃대를 내민다.'},
   24:{a:'막내가 쓰던 의자를 밤 학교에서 빌려 달란다. 의자 없이 누가 결재할까?',b:'당번표 뒤에 의자 한 칸을 그려 보냈다. “밤 학교에 빌려주세요.” 누가 도장을 맡을까?'}
 };
-DS.nightAsk = function (n, old) { return old && questions[n] ? questions[n][old] : ''; };
+DS.nightAsk = function (n, old) { return ''; return old && questions[n] ? questions[n][old] : ''; };
 function giant(t) { return DS.say('bargan',t); }
 function king(t) { return DS.say('king',t); }
 function boy(t) { return {w:'막내 대공',t:t}; }
@@ -35,6 +35,7 @@ var scripts = {
   }
 };
 DS.nightClass = function (s, n) {
+  return null;
   if (!s || !s.eg || s.eg.gen < 2 || !s.eg.c) return null;
   if (n === 29) {
     var a=DS.chPick(s,3), b=DS.chPick(s,13), c=DS.chPick(s,24);

@@ -271,7 +271,6 @@ V.drawGround=function(g){
   var u=s.byId[G.sel], way=u && u.order, show=available(s,u);
   var view=this, marks=r.marks={unit:u && u.id,list:[]};
   g.save();
-  if(r.id===8)redBoat(g,s,r,this.calmN);
   r.bands.forEach(function(b){
     b.ways.forEach(function(w){
       if(w.bridge && r.id===4)rails(g,w);

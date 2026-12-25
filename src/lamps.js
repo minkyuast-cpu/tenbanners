@@ -16,7 +16,7 @@ DS.lampStart = function (sim, sv, sc, map) {
     var a = { key:g, pos:point, n:posts.length+1, lit:false, seen:false };
     posts.push(a); by[g] = a;
   }
-  sim.lamps = { id:sc.id, posts:posts, by:by, waves:waves, theme:thread(sv,sc.id), gen:!!sc.gen, lit:0 };
+  sim.lamps = { id:sc.id, posts:posts, by:by, waves:waves, theme:'', gen:!!sc.gen, lit:0 };
   DS.lampRead(sim);
 };
 // 서로 다른 두 무리가 한꺼번에 붙거나 한 무리를 건너뛰기도 한다. 아직 안 온 습격이나 보스의 호위는 세지 않는다.
@@ -100,31 +100,7 @@ DS.lampStep = function (s,u,o) {
     !meeting(s,foes(s));
 };
 // 표지판과 지게, 이름과 콧노래, 작은 의자와 교대 등불. 한 가지를 고른 다음 판부터 길에 남는다.
-var scenes = {
-  1: ['장화 자국이 한쪽뿐이야.', '나머지 한 짝, 갖다주자.'],
-  2: ['셋 다 따라오나 봐 줘.', '꼬리에 둘. 내 바지에 하나.'],
-  3: ['밧줄 한쪽 잡아 줄래?', '이번엔 안 놓쳐.'],
-  4: {
-    '3a':['저 팻말, 글씨가 왜 뒤에 있지?', '돌아오는 애들 보라고.'],
-    '3b':['지게가 자꾸 딸랑대네.', '바르간, 주머니 좀 뒤져 봐.']
-  },
-  14: {
-    '13a':['깃대에 물이 찼어!', '마루 두 글자만 보송해.'],
-    '13b':['이 노래, 어디서 들었더라?', '왕이 제 이름 부르던 가락이야.']
-  },
-  15: {
-    '13a':['봄이가 쓴 글씨 좀 봐.', '어? 받침이 웃어!'],
-    '13b':['돌에서 밥 먹으래!', '대답해. 기다리겠다.']
-  },
-  16: {
-    '13a':['천에 토끼 귀가 하나야.', '한쪽은 봄이가 먹었대.'],
-    '13b':['돌에서 애가 노래해.', '끝을 길게 빼야 한대!']
-  },
-  25: {
-    '24a':['발판에 국새가 찍혔네?', '꼬마도 창문을 열 수 있겠어.'],
-    '24b':['교대 종이 왜 자꾸 울려?', '열둘 다 쉬는 법을 모르네.']
-  }
-};
+var scenes = {};
 DS.lampSay = function (r, who, reply) {
   var set = scenes[r.id], line = set && (Array.isArray(set) ? set : set[r.theme]);
   if (who.cls === 'mar' && line && !r.gen) return '악! ' + line[reply ? 1 : 0];
@@ -267,7 +243,7 @@ V.drawGround = function (g) {
   if (!r || this!==G.view || G.sim!==s || G.ending || this.aim || this.dz) return;
   for (var i=0;i<r.posts.length;i++) {
     var p=r.posts[i];
-    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme,!r.gen && r.id===16);
+    if (p.lit && p.pos && !s.at(p.pos[0],p.pos[1]) && !s.dz.ally[p.pos[1]*s.w+p.pos[0]]) lantern(g,p.pos,r.theme,false);
   }
   var u = s.byId[G.sel];
   if (!u || u.dead || s.combat || G.hold || G.aim || s.result) return;

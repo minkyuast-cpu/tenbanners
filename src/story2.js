@@ -33,6 +33,10 @@ function X(ch, l, x) { if (typeof l === 'string') l = { t: l }; l.ch = ch; retur
 
 // 같은 물건을 다른 시각에 다시 보여 준다. 갈림길에서 줄 수가 바뀌어도 소품은 화자를 따라간다.
 function parcel(k, line) { return V(typeof line === 'string' ? {t:line} : line,{parcel:k}); }
+// 큰 그림 · 화면 효과 · 이름 카드 (storypic.js · drama.js): pic('riverUp', 줄, {king:1}) · fx('shake' | 'flash' | 'dark' | 'hush', 줄) · card('꿈돌이', '별지기', 줄)
+function pic(k, line, layer) { var l = V(typeof line === 'string' ? {t:line} : line,{pic:k}); if (layer) l.layer = layer; return l; }
+function fx(k, line) { return V(typeof line === 'string' ? {t:line} : line,{fx:k}); }
+function card(name, sub, line) { return V(typeof line === 'string' ? {t:line} : line,{card:[name, sub]}); }
 
 DS.DRAMA_TITLES = [
   '식구가 좀 늘었습니다', '늑대가 물고 온 등불', '밧줄을 자른 사람', '다리 밑에 난 길',

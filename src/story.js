@@ -126,7 +126,8 @@ Object.keys(DS.BOSSES || {}).forEach(function (k) { if (DS.BOSSES[k].name) REV[D
 var LINE = Object.getPrototypeOf(DS.say('memo', ''));
 function isKey(k) { if (typeof k !== 'string' || !k) return false; var l = DS.say(k, ''); return l.w !== k || !!l.c; }
 // r8: 화자의 사망·후계에 따라 갈리는 글 — heir(자리를 이은 이가 있을 때) · gone(방금 쓰러져 빈자리일 때) · of(그 줄이 기대는 사람 키). 읽는 쪽은 game.js 의 story()
-function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'rollCall', 'chat', 'ferry', 'parcel', 'signal'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
+function keep(o, x) { ['heir', 'gone', 'of', 'no', 'ab', 'me', 'need', 'a', 'y', 'dz', 'ch', 'roll', 'rollCall', 'chat', 'ferry', 'parcel', 'signal', 'anc', 'souls', 'soul0', 'own', 'house', 'other', 'whole', 'pic', 'layer', 'fx', 'snd', 'card'].forEach(function (k) { if (own(x, k)) o[k] = x[k]; }); return o; }
+DS.LINE_ART = ['parcel', 'pic', 'layer', 'fx', 'snd', 'card'];      // 화자가 바뀌어도 줄에 남는 그림 · 소리 표시 (game.js castLine 도 읽는다)
 function toLine(x) {
   if (x == null || typeof x !== 'object' || typeof x.t !== 'string' || 'lines' in x) return x;
   if (x.s && isKey(x.s)) return keep(DS.say(x.s, x.t), x);
@@ -236,9 +237,8 @@ if (endingTouched) {
     var get = function () {
       var sv = DS.G && DS.G.save, f = sv && sv.fallen, out = fix.slice(), F = DS.LORE.endingFallen || {};
       if (at >= 0) out[at] = !f || f.length >= 30 ? (F.base || FALLEN_OLD) : f.length ? (typeof F.some === 'function' ? F.some(f.length, f) : F.base) : (F.none || F.base);
-      if (sv && DS.seatEnding) {
+      if (sv) {
         if (at >= 0 && f && !f.length && DS.tableLoss(sv)) out[at]=DS.storyDead(sv,1).length ? F.base : '창가에 먼저 간 사람들의 깃발을 세웠다. 바람 한 점 없는데 옷자락처럼 살랑거렸다.';
-        out=DS.seatEnding(sv,out);
       }
       return DS.storyFit ? DS.storyFit(out) : out;
     };
@@ -370,7 +370,7 @@ DS.storyFit = function (lines, sv) {
     if (l.c && DS.CAST_NAME[l.c] && l.gone === undefined && l.no === undefined && DS.castAnc(sv, l.c)) {      // 2.4.0: 선대의 훈수로
       if (l.a === '') return;
       var an = Object.create(LINE); an.w = DS.ancName(l.c); an.c = l.c; an.t = subHero(l.a != null ? l.a : l.t, hn); an.anc = 1;
-      if (l.parcel) an.parcel = l.parcel;
+      DS.LINE_ART.forEach(function (k) { if (l[k] != null) an[k] = l[k]; });
       out.push(an); return;
     }
     if (K && meFit(l, K, hn, out)) return;
@@ -395,9 +395,7 @@ DS.storyCastOK = function (lines, sv) {      // 막간: 이 판에 없는 사람
     var d = Object.getOwnPropertyDescriptor(sc, k); if (!d || !d.configurable) return;
     var get = d.get ? d.get : function () { return d.value; }, set = d.get ? null : function (v) { d.value = v; };
     Object.defineProperty(sc, k, { enumerable: true, configurable: true, get: function () { var lines = DS.storyFit(get.call(sc));
-      if ((sc.id===10 || sc.id===11 || sc.id===19) && DS.lakeLines) return DS.lakeLines(DS.G && DS.G.save,sc.id,k,lines);
-      if ((sc.id===4 || sc.id===8 || sc.id===9 || sc.id===14 || sc.id===26 || sc.id===28 || sc.id===30) && DS.gapLines) return DS.gapLines(DS.G && DS.G.save,sc.id,k,lines);
-      return (sc.id===17 || sc.id===18 || sc.id===20 || sc.id===32) && DS.watchLines ? DS.watchLines(DS.G && DS.G.save,sc.id,k,lines) : lines; }, set: set || undefined });
+      return lines; }, set: set || undefined });
   });
 });
 // 다음 세대의 장: 30번의 두 얼굴은 대마다 다르게 말한다 (boss.herald · boss.duskking 의 say/last 에 genSay 배열을 주면 2대째부터 그것을 — 대수에 따라 돌아가며)
