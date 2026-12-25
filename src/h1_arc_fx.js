@@ -207,6 +207,20 @@ function hit(c, x, y, cols, n, snd, up) {
 // 한 사람을 겨눈 필살기의 맞는 자리 (사라졌으면 건 자리)
 function aim(c) { return [c.cx, c.cy]; }
 
+// 각성 끝동작: 그 사람의 연출과 이어지는 움직임과 소품 (cadence.js 의 짝 · tools/endpairs.js 가 겹침을 본다)
+var OWN_END = {
+  riza: ['bounce', 'coin', '튀어 떨어지는 탄피'], hansolo: ['road', 'bolt', '곧게 그은 빨간 광선'],
+  sasha: ['send', 'feather', '깃 달린 화살 나눠 쏘기'], quill: ['pulse', 'star', '노래 박자마다 별 터뜨리기'],
+  rocket: ['drop', 'bomb', '높이 던진 폭탄 떨구기'], greenarrow: ['split', 'arrow', '갈라져 꽂히는 꼼수 화살'],
+  akai: ['drop', 'arrow', '아득한 곳에서 꽂히는 한 발'], kamo: ['return', 'vial', '흩어진 피를 다시 불러오기'],
+  haewonmaek: ['pull', 'chain', '끈으로 감아 끌어당기기'], tenten: ['rain', 'blade', '무기를 비처럼 쏟기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
+
 var FX = {};
 // 1. 리자 호크아이: 무릎을 꿇고 조준 표시가 좁혀진 뒤, 소총의 짧은 불꽃과 노란 총알 줄. 탄피가 떨어지고 강아지가 고개를 든다
 FX.riza = {
@@ -351,7 +365,7 @@ DS.H1_IDS.forEach(function (id) {
     var sid = 'w_' + id + sfx, up = !!sfx;
     if (!DS.SKILLS[sid]) return;
     var spec = { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { F.cast(c, up); },
+      cast: function (c) { ownEnd(); F.cast(c, up); },
       beat: function (c, i, last) { F.beat(c, i, last, up); } };
     if (F.mark) spec.mark = function (c, e) { F.mark(c, e); };
     if (F.chain) spec.chain = function (c, a, b, n) { F.chain(c, a, b, n); };
