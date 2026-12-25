@@ -171,9 +171,10 @@ function hanbit(g, x, y, h, o) {
   if (o.win) { g.fillStyle = o.win; for (i = 0; i < 19; i++) if (h1(i + 4) > 0.12) g.fillRect(-113 + i * 12, -515, 8.4, 19); }
   g.beginPath(); g.moveTo(-132, -520); g.quadraticCurveTo(-138, -536, -118, -541); g.lineTo(-58, -568); g.lineTo(58, -568); g.lineTo(118, -541); g.quadraticCurveTo(138, -536, 132, -520); g.closePath(); g.fillStyle = metal(132); g.fill();
   }
+  if (o.nodish) { g.beginPath(); g.moveTo(-45, -464); g.quadraticCurveTo(-40, -515, -50, -572); g.lineTo(50, -572); g.quadraticCurveTo(40, -515, 45, -464); g.closePath(); g.fillStyle = metal(47); g.fill(); }      // 접시가 없어도 몸은 이어져 있다
   // 원뿔 몸 · 마디 · 바늘
   g.beginPath(); g.moveTo(-50, -566); g.lineTo(-17, -846); g.lineTo(17, -846); g.lineTo(50, -566); g.closePath(); g.fillStyle = metal(48); g.fill();
-  for (i = 0; i < 11; i++) { var yy = -592 - i * 23, w = lerp(47, 20, i / 10.6); g.fillStyle = A(c[0], 0.75); g.fillRect(-w, yy, w * 2, 7); if (o.win) { g.fillStyle = A(o.win, 0.85); g.fillRect(-w * 0.1, yy + 1.4, w * 0.95, 4); } }
+  if (!o.plain) for (i = 0; i < 11; i++) { var yy = -592 - i * 23, w = lerp(47, 20, i / 10.6); g.fillStyle = A(c[0], 0.75); g.fillRect(-w, yy, w * 2, 7); if (o.win) { g.fillStyle = A(o.win, 0.85); g.fillRect(-w * 0.1, yy + 1.4, w * 0.95, 4); } }
   pfill(g, [-20, -842, -8, -868, 8, -868, 20, -842], c[1]); pfill(g, [-6, -866, -1.6, -1000, 1.6, -1000, 6, -866], c[2]);
   if (o.beacon) { el(g, 0, -1000, 9, 9, o.beacon); }
   g.restore();
@@ -200,7 +201,7 @@ function folk(g, x, y, h, o) {
   if (o.gear === 'spear') { line(g, [-20, 2, -20, -122], o.pole || c, 3); pfill(g, [-25, -120, -20, -140, -15, -120], o.pole || c); } else if (o.gear === 'bow') { g.beginPath(); g.arc(-10, -50, 34, PI * 0.62, PI * 1.38); g.strokeStyle = o.pole || c; g.lineWidth = 3; g.stroke(); } else if (o.gear === 'staff') { line(g, [-22, 2, -22, -104], o.pole || c, 3.4); el(g, -22, -110, 7, 7, o.gem || '#fff2c0'); } else if (o.gear === 'sword') { line(g, [-20, -36, -32, 2], o.pole || c, 4.4); }
   g.restore();
 }
-DS.scene6kit = { RING: RING, rnd: rnd, A: A, mix: mix, glow: glow, tint: tint, bank: bank, ridge: ridge, city: city, hanbit: hanbit, expo: expo, folk: folk, part: part, spark: spark, Paper: Paper };
+DS.scene6kit = { RING: RING, rnd: rnd, A: A, mix: mix, glow: glow, tint: tint, bank: bank, ridge: ridge, city: city, hanbit: hanbit, hoop: hoop, expo: expo, folk: folk, part: part, spark: spark, Paper: Paper };
 
 // ═════════ 1. starsTwenty — 위의 열, 아래의 열. 가운데 한 점에서 서로 이어진 모래시계 ═════════
 //   층: up 켜진 위쪽 별(수 또는 [번호…], 0) · down 켜진 아래쪽 별(10) · off 방금 꺼진 아래쪽 별(수 또는 번호들)
