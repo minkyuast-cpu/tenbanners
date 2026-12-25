@@ -1,6 +1,6 @@
 // node check.js NN [show]   화 하나를 검사한다 · node check.js all  모두
 const fs=require('fs'),path=require('path'),D=path.join(__dirname,'ep')+'/';
-const NAME={inf:'킹기태',cav:'썽기원',fly:'김썬규',mar:'쥬신형',pike:'앗민',arc:'이앙기',cle:'황대웅',mon:'정규창',mag:'이밍규',sha:'킹태곤'};
+const NAME={inf:'킹기태',cav:'썽기원',fly:'김썬규',mar:'쥬신형',pike:'앗민',arc:'이앙기',cle:'황대웅',mon:'짱규창',mag:'이밍규',sha:'킹태곤'};
 const TEN=Object.keys(NAME), FOUND={cle:2,arc:3,cav:4,mag:5,mon:6,pike:7,mar:9,fly:11,sha:13};
 const mk=(k,o,x)=>Object.assign({k},o,x||{});
 const V=(l,x)=>Object.assign(l,x||{});

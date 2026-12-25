@@ -10862,6 +10862,7 @@ html body #app#app .ov.prolog>.sheet {position:fixed;inset:0;max-width:none;widt
 .prol-cv[hidden] {display:none}
 .prol-film {position:absolute;inset:0;width:100%;height:100%;display:block}
 .prol-film[hidden] {display:none}
+.prol .prol-tap.lamp {bottom:calc(env(safe-area-inset-bottom,0px) + 15vh);font-size:clamp(18px,5.4vw,24px);font-weight:700;color:#ffe6ae;text-shadow:0 0 14px #ff9e48,0 2px 8px #000}
 .prol.film .prol-card {top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 7.5vh);transform:none}
 .prol.film .prol-card p {font-size:clamp(20px,6vw,30px);line-height:1.5;text-shadow:0 0 14px #05040a,0 2px 8px #05040a,0 0 3px #05040a}
 .prol-veil {position:absolute;inset:0;background:#05040a;opacity:0;pointer-events:none;transition:opacity 1.1s ease}

@@ -83,7 +83,10 @@ var WORK_DEF = [
   ['w_sw', '스타워즈', '머나먼 은하', '아주 먼 옛날, 아주 먼 곳에서', { d: 8, r: 6 }, ['머나먼 은하'], ['yoda', 'darthvader']],
   ['w_dawn', '새벽 수호대', '새벽 수호대', '전민동의 첫 불빛을 지키는 넷', { r: 8, d: 6 }, ['새벽 수호대'], []],
   ['w_moon', '달그늘 문파', '달그늘 문파', '달이 지면 일하는 사람들', { g: 12, d: 6 }, ['달그늘 문파'], []],
-  ['w_sail', '붉은돛 해적단', '붉은돛 해적단', '붉은 돛 하나에 탄 셋', { d: 8, g: 10 }, ['붉은돛 해적단'], []]
+  ['w_sail', '붉은돛 해적단', '붉은돛 해적단', '붉은 돛 하나에 탄 셋', { d: 8, g: 10 }, ['붉은돛 해적단'], []],
+  ['w_got', '왕좌의 게임', '일곱 왕국', '겨울이 오면 누구나 불가로 모인다', { r: 8, d: 6 }, ['칠왕국'], ['jonsnow', 'daenerys']],
+  ['w_cnn', '명탐정 코난', '탐정 사무소', '범인은 이 안에 있다. 우리도 이 안에 있다', { g: 12, d: 6 }, ['탐정 사무소'], []],
+  ['w_aqua', '아쿠아맨', '바닷속 왕국', '파도 밑에서도 집안싸움은 시끄럽다', { d: 8, r: 6 }, ['바닷속 동아리'], []]
 ];
 var WORK = DS.WI_WORK = [];
 WORK_DEF.forEach(function (X) {
@@ -92,7 +95,7 @@ WORK_DEF.forEach(function (X) {
 });
 // 5.44.0 단짝 인연 (DS.WI_DUO): 위인이 둘뿐인 작품은 그 둘이 한 집에 살아 있으면 맺어진다. 틀은 작품 인연과 같고(need 2 · duo 1),
 //   덤은 작품 인연의 절반이며 필살기 메아리도 절반이다 (DS.WI_BOND_P.duoEcho). 작품 인연의 수(DS.WI_WORK)에는 넣지 않는다.
-//   사람은 묶음 이름(era.set)으로 찾는다. 그 묶음의 위인이 꼭 둘이 아니면(늘거나 줄면) 그 단짝은 만들지 않는다.
+//   사람은 묶음 이름(era.set)으로 찾는다. 그 묶음의 위인이 둘보다 적으면 만들지 않는다. 100명이 새로 와서 셋이 된 묶음도 그 가운데 둘이면 맺어진다 (예전에 맺은 단짝이 풀리지 않게).
 var DUO_DEF = [
   ['d_hero', '영웅 협회', '한 방과 소문', '한 사람은 정말로 세고 한 사람은 소문이 세다', { d: 4, r: 3 }],
   ['d_snow', '겨울 왕국', '녹지 않는 눈사람', '여름을 좋아하는 눈사람과 그를 빚은 사람', { h: 6, r: 3 }],
@@ -106,12 +109,16 @@ var DUO_DEF = [
   ['d_bog', '늪', '늪의 두 친구', '시끄러운 친구와 조용히 살고 싶은 친구', { r: 4, d: 3 }],
   ['d_fam', '초능력 식구', '힘센 아빠와 늘어나는 엄마', '집안일도 나쁜 놈도 둘이 나눠 맡는다', { d: 4, r: 3 }],
   ['d_city', '동물들의 도시', '토끼 경찰과 여우', '누구나 무엇이든 될 수 있는 도시의 짝', { g: 6, d: 3 }],
-  ['d_noodle', '평화의 골짜기', '국수와 표범', '같은 스승 밑에서 다른 길을 간 둘', { d: 4, g: 5 }]
+  ['d_noodle', '평화의 골짜기', '국수와 표범', '같은 스승 밑에서 다른 길을 간 둘', { d: 4, g: 5 }],
+  ['d_never', '네버랜드', '요정 가루와 갈고리', '시계 소리가 나면 한 사람만 웃는다', { g: 6, d: 3 }],
+  ['d_lune', '달빛 세일러', '달과 토성', '달이 지켜 주면 토성도 낫을 내려놓는다', { h: 6, r: 3 }],
+  ['d_high', '고등학교 무술 대회', '첫 상대', '한 번 붙어 보면 친구가 된다', { d: 4, r: 3 }],
+  ['d_note', '검은 공책', '사과 한 알', '공책을 주운 사람과 떨어뜨린 사람', { d: 4, g: 5 }]
 ];
 var DUO = DS.WI_DUO = [];
 DUO_DEF.forEach(function (X) {
   var ids = LIST.filter(function (w) { return w && okId(w.id) && ((w.era && w.era.set) || []).indexOf(X[1]) >= 0; }).map(function (w) { return w.id; });
-  if (ids.length === 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1 });
+  if (ids.length >= 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1 });
 });
 DS.WI_BOND_P.duoEcho = 6;
 var BK = {}; BOND.forEach(function (B) { BK[B.k] = B; }); WORK.forEach(function (B) { BK[B.k] = B; }); DUO.forEach(function (B) { BK[B.k] = B; });

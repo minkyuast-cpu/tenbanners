@@ -394,7 +394,7 @@ module.exports = async function (page, shot, L) {
 {   // 5.69.0: 열 시조의 이름은 주인이 지었다. 옛 이름이 적힌 저장은 읽을 때 고친다 (그 사람만)
     const r = await page.evaluate(() => { const s = DS.newSave('맹주', 'inf'), P = s.lin && s.lin.P || (s.lin = { P: {} }).P, o = DS.CAST_OLD; P[9001] = { id: 9001, cls: 'cav', n: o.cav, cast: 'cav', gv: 1 }; P[9002] = { id: 9002, cls: 'cav', n: o.cav, gv: 1 };
       s.mercs.push({ cast: 'cle', n: o.cle }, { n: o.cle }); const k = DS.castRename(s), m = s.mercs.slice(-2).map(x => x.n); return { names: Object.values(DS.CAST_NAME).join(), k, p: [P[9001].n, P[9002].n], m, again: DS.castRename(s) }; });
-    if (r.names !== '킹기태,썽기원,김썬규,쥬신형,앗민,이앙기,황대웅,정규창,이밍규,킹태곤' || r.k !== 2 || r.p.join() !== '썽기원,우레' || r.m.join() !== '황대웅,달래' || r.again !== 0) throw new Error('ASSERT 열 시조의 이름 ' + JSON.stringify(r));
+    if (r.names !== '킹기태,썽기원,김썬규,쥬신형,앗민,이앙기,황대웅,짱규창,이밍규,킹태곤' || r.k !== 2 || r.p.join() !== '썽기원,우레' || r.m.join() !== '황대웅,달래' || r.again !== 0) throw new Error('ASSERT 열 시조의 이름 ' + JSON.stringify(r));
     console.log('  ok 열 시조의 이름과 옛 저장 ' + JSON.stringify(r));
   }
   };
