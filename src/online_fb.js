@@ -27,7 +27,7 @@ function pvOf(u) {
 }
 // 브랜드 기본 색·문구 (로고 그림 대신 글자)
 function pvBtn(k, id, cls) {
-  var lab = { google: '<i class="fb-g" aria-hidden="true">G</i>Google 로 로그인', kakao: '카카오 로그인', naver: '<i class="fb-n" aria-hidden="true">N</i>네이버 로그인' }[k];
+  var lab = { google: '<i class="fb-g" aria-hidden="true">G</i>Google로 로그인', kakao: '카카오 로그인', naver: '<i class="fb-n" aria-hidden="true">N</i>네이버 로그인' }[k];
   return '<button class="btn ' + cls + ' fb-pv fb-' + k + '"' + (id ? ' id="' + id + '"' : '') + ' data-fb="in" data-pv="' + k + '"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '로그인 중…' : lab) + '</button>';
 }
 
@@ -73,14 +73,17 @@ var BE = DS.OnlineBE = {
       var auth = app.auth(), db = app.firestore();
       if (emu) { auth.useEmulator('http://' + host + ':9099', { disableWarnings: true }); db.useEmulator(host, 8080); }
       S.auth = auth; o.db = db;
-      if (ssGet(RKEY)) auth.getRedirectResult().catch(function (e) { ssSet(RKEY, null); toast(failMsg(e), 4200); });
+      if (ssGet(RKEY)) auth.getRedirectResult().then(function (r) {      // 갔다 왔는데 로그인이 안 되어 있다 (아이폰의 설치한 앱 등): 조용히 넘어가지 않는다
+        if ((r && r.user) || auth.currentUser) return;
+        ssSet(RKEY, null); toast('로그인을 마치지 못했어요. 크롬이나 사파리에서 게임을 열고 다시 로그인해 주세요', 5200);
+      }).catch(function (e) { ssSet(RKEY, null); toast(failMsg(e), 4200); });
       auth.onAuthStateChanged(function (u) {
-        S.user = u || null;
+        S.user = u || null; S.known = true;
         var how = '';
         if (u && (S.pending || ssGet(RKEY))) { how = 'login'; S.pending = false; ssSet(RKEY, null); toast(who(u) + ' 님, 어서 오세요'); }
         api.setUser(u ? u.uid : null, how);
         mailLoad();      // r10: 운영진 우편
-        bar();
+        bar(); gateStep();
       }, function () { o.st = 'off'; api.redraw(); });
       naverReturn();
     } catch (e) { S.off = true; o.st = 'off'; api.redraw(); bar(); }
@@ -145,6 +148,7 @@ function login(pv) {
       S.auth.signInWithRedirect(p).catch(function (x) { ssSet(RKEY, null); toast(failMsg(x), 4200); });
       return;
     }
+    if (GT) GT.fail = true;
     toast(failMsg(e), 4200); bar(); redrawOpt();
   });
 }
@@ -310,7 +314,55 @@ setInterval(function () { if (S.user && !document.hidden) mailDot(); }, 4000);
 
 
 // 타이틀 화면: 「Google 로 로그인」 / 「○○ 님 · 로그아웃」 — renderTitle 이 화면을 새로 그릴 때마다 다시 붙인다
+// ── 5.68.0 (주인 결정): 구글로 로그인하지 않으면 새로 시작할 수 없다 ──
+//   「새로 시작」을 누른 바로 뒤, 첫걸음 안내와 서막보다 앞이다 (ui.js newGame). 하던 판을 이어 하는 사람은 막지 않는다.
+//   로그인이 끝나면: 계정에 저장이 없으면 그대로 새 판으로 넘어간다. 저장이 있으면 온라인 쪽(online.js afterLogin)이 어느 저장으로 할지 묻고, 새 판은 저절로 열지 않는다.
+//   카카오톡 같은 앱 안의 창에서는 구글이 로그인을 막는다 → 크롬이나 사파리로 여는 길을 보여 준다.
+//   로그인 기능 자체를 쓸 수 없을 때(S.off: 설정이 없거나 Firebase 를 불러오지 못했다)는 막지 않는다. 그때 막으면 아무도 시작할 수 없다.
+var GT = null;
+function gateHtml() {
+  var ph = DS.phone || {}, out = ph.inApp && ph.outside ? ph.outside() : '', ios = /iPad|iPhone|iPod/i.test(navigator.userAgent), to = ios ? 'Safari' : 'Chrome';
+  if (ph.inApp) return '<h2 id="lgH">' + to + '에서 열어 주세요</h2><p>다른 앱 안에서는 구글 로그인이 안 돼요.' + (out ? '' : '<br>주소를 복사해서 ' + to + '에 붙여 넣어 주세요.') + '</p>' +
+    (out ? '<a class="btn gold wide" data-lg="out" href="' + esc(out) + '">밖에서 열기</a>' : '') + '<button type="button" class="btn wide' + (out ? '' : ' gold') + '" data-lg="copy">게임 주소 복사</button><input class="lg-url" aria-label="게임 주소" readonly hidden value="' + esc(DS.WEB_URL || '') + '">';
+  var wait = (!S.known && !GT.slow) || GT.wait;
+  return '<h2 id="lgH">로그인하고 시작해요</h2><p>휴대폰을 바꿔도 이어서 할 수 있어요.</p>' +
+    (wait ? '<p class="lg-wait" role="status">로그인을 확인하고 있어요…</p>' : PVL.map(function (k) { return pvBtn(k, '', 'wide gold'); }).join('')) +
+    '<p class="lg-pri">계정의 이름, 메일, 사진은 다른 사람에게 보이지 않아요.</p>' +
+    (GT.fail ? '<p class="lg-help" role="status">계속 안 되면 ' + to + '에서 게임을 열어 주세요.</p>' : '');
+}
+function gateDraw() { if (!GT || !GT.o.isConnected) return; var b = GT.o.querySelector('.lg-body'), h = gateHtml(); if (b && GT.h !== h) { GT.h = h; b.innerHTML = h; } }
+function gateStep() {
+  if (!GT) return;
+  if (!S.user) { GT.wait = false; gateDraw(); return; }
+  if (GT.wait) return;
+  GT.wait = true; gateDraw();
+  var g = GT, t0 = Date.now();
+  (function look() {      // 계정에 저장이 있는지 본 다음에 넘어간다 (모르고 새 판으로 덮지 않게). 늦으면 기다리지 않는다
+    if (GT !== g || !g.o.isConnected) return;
+    if (!S.user) { g.wait = false; gateDraw(); return; }
+    var o = O(), st = o.cloudState; if ((st === 'idle' || st === 'loading') && Date.now() - t0 < 8000) { setTimeout(look, 120); return; }
+    var go = !o.cloud && !g.has; GT = null; g.o.close(); if (go) g.next();
+  })();
+}
+DS.loginGate = function (hasSave, next) {
+  if (S.off || !S.auth || !PVL.length || S.user) return false;
+  if (GT && GT.o.isConnected) return true;
+  var o = DS.ui.overlay('<div class="result frun lgate" role="dialog" aria-labelledby="lgH"><div class="lg-body"></div><button type="button" class="frun-skip" data-lg="close">닫기</button></div>', 'modal center frunov lgateov');
+  GT = { o: o, has: !!hasSave, next: next, wait: false, fail: false, h: '' };
+  o.onclose = function () { if (GT && GT.o === o) GT = null; };
+  o.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-lg]') : null; if (!b) return; snd('tap');
+    if (b.dataset.lg === 'close') o.close();
+    if (b.dataset.lg === 'copy') {
+      var man = function () { var i = o.querySelector('.lg-url'); i.hidden = false; i.focus(); i.select(); b.textContent = '주소를 길게 눌러 복사'; };
+      try { navigator.clipboard.writeText(DS.WEB_URL).then(function () { b.textContent = '주소 복사 완료'; }, man); } catch (x) { man(); }
+    }
+  });
+  var g = GT; setTimeout(function () { if (GT === g) { g.slow = true; gateDraw(); } }, 7000);      // 대답이 끝내 오지 않으면 로그인 단추라도 보인다
+  gateDraw(); return true;
+};
 function bar() {
+  gateDraw();
   try {
     var el = document.getElementById('s-title'), tb = el && el.querySelector('.title-bottom'); if (!tb) return;
     var box = document.getElementById('fbAcct');

@@ -11456,3 +11456,7 @@ html body #app .ov.story.stg-end.has-supper .sheet {padding:39vh 20px 54px;justi
  #link-play button b{font-size:12px}
  #link-play button span .ic{display:none}
 }
+/* 5.68.0 새로 시작 앞의 로그인 (웹판) */
+.lgate .lg-body { display: grid; gap: 10px; } .lgate .lg-body > * { margin: 0; } .lgate a.btn { text-decoration: none; }
+.lgate .lg-pri { font-size: 12px; opacity: .75; } .lgate .lg-help { font-size: 13px; color: #ffd98a; } .lgate .lg-wait { min-height: 46px; display: grid; place-items: center; }
+.lgate .lg-url { width: 100%; min-height: 44px; }

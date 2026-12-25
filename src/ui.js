@@ -4793,8 +4793,13 @@ function askNew(yes) {
 //   안내가 뜨지 않거나 안에서 오류가 나면 예전 그대로 바로 넘어간다. 어떤 일이 있어도 새 판은 한 번만 열린다
 function newGame(hasSave, r) {
   var went = false, next = function () { if (went) return; went = true; newGameGo(hasSave, r); };
-  try { if (DS.firstRun && DS.firstRun(hasSave, r, next)) return; } catch (x) { if (DS.DEBUG) try { console.warn('firstrun', x); } catch (y) {} }
-  next();
+  var first = function () {
+    try { if (DS.firstRun && DS.firstRun(hasSave, r, next)) return; } catch (x) { if (DS.DEBUG) try { console.warn('firstrun', x); } catch (y) {} }
+    next();
+  };
+  // 5.68.0 (주인 결정): 웹판에서는 구글로 로그인해야 새로 시작할 수 있다 (online_fb.js). 하던 판을 이어 하는 데에는 로그인이 필요 없다
+  try { if (DS.loginGate && DS.loginGate(hasSave, first)) return; } catch (x) { if (DS.DEBUG) try { console.warn('logingate', x); } catch (y) {} }
+  first();
 }
 function newGameGo(hasSave, r) {
   var opened = false, form = function (name, asked) { if (opened) return; opened = true; newForm(hasSave, r, typeof name === 'string' && DS.allyOK && DS.allyOK(name) ? name : '', asked); };

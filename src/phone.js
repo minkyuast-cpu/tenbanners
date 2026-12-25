@@ -184,6 +184,7 @@ DS.phone = {
   can: function () { return { full: !launchedFull && !current() && !!canExpand(), home: !installed && !pending, isFull: launchedFull || !!current(), isApp: installed }; },
   full: function (then) { if (current()) { if (then) then(true); return; } toggleSize(then || function () {}); },
   home: function (then) { install(then); },
+  inApp: embedded, outside: outside,      // 카카오톡 같은 앱 안의 창인가 · 진짜 브라우저로 여는 주소 (구글 로그인은 앱 안의 창에서 되지 않는다)
   auto: autoOk,      // 다음 터치에 저절로 전체화면이 되는가
   icon: icon
 };
