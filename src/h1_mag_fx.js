@@ -41,6 +41,20 @@ var KNIGHT = ['..555...', '.56665..', '..555..4', '.5555554', '5.5555.4', '..555
 var PHX = ['3.........3', '33.......33', '.331...133.', '..3311133..', '...31113...', '....111....', '...1.1.1...'];
 var FIST = ['.0000000.', '055555550', '055555550', '000000550', '055550550', '.0222220.'];
 
+// 각성 필살기의 끝동작 (cadence.js 의 움직임 · 소품 · 도감에 보일 말). 정해 두지 않으면 공용 반달과 번개가 장면을 덮는다.
+//   그 사람의 본 장면과 이어지게 골랐다. 짝과 말은 tools/endpairs.js 로 아무와도 겹치지 않는지 본다.
+var OWN_END = {
+  wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'], jeangrey: ['rise', 'feather', '불새 깃털을 솟구치게 하기'],
+  endeavor: ['burst', 'sun', '온몸의 불을 해처럼 터뜨리기'], zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
+  saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
+  denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
+  yamamoto: ['cage', 'flame', '불의 성벽으로 둘러싸기'], jiraiya: ['drop', 'ball', '푸른 소용돌이 공 내리꽂기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리), 본 장면, 예고 장면(없으면 null)과 그 자리('u' 나 · 't' 맞을 자리)
 function guest(id, cols, sound, pose, target, draw, pre, at) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'h1_mag_' + id;
@@ -78,7 +92,7 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
     var sid = 'w_' + id + suffix, up = !!suffix;
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
-      cast: function (c) { H.con(c); cast(c, up); },
+      cast: function (c) { ownEnd(); H.con(c); cast(c, up); },
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
