@@ -79,6 +79,12 @@ function quiet() {
   return !g || !g.running || g.pause || g.hold || g.ending || g.mournOn || g.saveStale ||
     !g.save || !g.save.opt.sfx || document.hidden || (DS.cineBusy && DS.cineBusy());
 }
+// 다른 파일의 싸움 소리도 멈춤과 함께 끊기게 맡긴다 (hitfx.js)
+DS.battleVoice = function (g, end) {
+  if (!g) return;
+  if (g.context.state !== 'running') { g.disconnect(); return; }
+  voices.push({ g: g, end: end });
+};
 function hush() {
   while (voices.length) voices.pop().g.disconnect();
   scene = null;
@@ -110,7 +116,7 @@ V.handle = function () {
     this.strikeTurn = (i + 1) % turns.length;
     this.strikeAfter = this.time + at + (b.focus ? 0.085 : 0.125);
     sfx.call(this, 'strike' + b.id, { kind: b.kind, at: at, live: true, vol: b.focus ? 1 : 0.68, pitch: turns[i] * b.pitch });
-    if (b.hf) sfx.call(this, b.hf);      // 그 사람 평타의 제 소리 한 겹 (hitfx.js)
+    if (b.hf) sfx.call(this, b.hf, { live: true });      // 그 사람 평타의 제 소리 한 겹 (hitfx.js). 총과 활은 쏘는 때의 소리라 곧바로 난다. 멈추거나 화면을 가리면 함께 멎는다
   }
   return r;
 };

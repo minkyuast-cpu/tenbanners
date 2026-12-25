@@ -481,7 +481,12 @@ HF.pose = function (l, out) {
 HF.SND = {};
 if (DS.Audio && DS.Audio.def) (function () {
   // 크기는 tools/sklvl.js 로 재어 -31 에 맞췄다 (타격 소리 위의 얇은 한 겹)
-  function d(n, lv, why, fn) { HF.SND[n] = why; DS.Audio.def('hf_' + n, fn, lv); }
+  function d(n, lv, why, fn) { HF.SND[n] = why; DS.Audio.def('hf_' + n, function (tone, noise, a, now) {
+    if (!a || !a.live || !DS.battleVoice) return fn(tone, noise);
+    // 싸움 가운데서 나는 소리는 battleaudio.js 가 붙들고 있다가 멈춤 · 가림 · 장면 바뀜 때 끊는다
+    fn(function (f0, f1, dur, type, vol, when) { DS.battleVoice(tone(f0, f1, dur, type, vol, when), now + (when || 0) + dur + 0.03); },
+      function (dur, vol, freq, q, when, type) { DS.battleVoice(noise(dur, vol, freq, q, when, type), now + (when || 0) + dur + 0.03); });
+  }, lv); }
   d('gun', 1.43, '총', function (t, n) { n(0.05, 0.24, 1700, 0.5); n(0.12, 0.12, 420, 0.6, 0.01, 'lowpass'); t(210, 60, 0.07, 'square', 0.06); });
   d('laser', 1.73, '광선총 · 빛줄기', function (t) { t(1700, 420, 0.13, 'sawtooth', 0.04); t(880, 260, 0.13, 'sine', 0.05); });
   d('blade', 3.2, '맑은 칼', function (t, n) { n(0.07, 0.12, 4600, 1.6); t(2100, 1700, 0.13, 'triangle', 0.028, 0.02); });

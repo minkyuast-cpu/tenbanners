@@ -90,6 +90,9 @@ module.exports = async function (page, shot, L) {
     return r;
   });
   console.log('전투', result);
+  // 6.2.0: 타격 소리 뒤에 그 사람 평타의 제 소리(hf_)가 한 겹 붙는다. 여기서는 타격 소리만 견준다
+  const strike = x => typeof x === 'string' ? x.split(',').filter(n => !/^hf_/.test(n)).join() : Array.isArray(x) ? x.map(strike) : x;
+  ['weapon', 'counter', 'guard', 'broken', 'miss', 'warn', 'unpaired', 'poison', 'priority', 'spam', 'real'].forEach(k => { if (typeof result[k] === 'string' || Array.isArray(result[k])) result[k] = strike(result[k]); });
   L.assert(result.weapon.join() === 'strikeEdge,strikePike,strikeArrow,strikeBolt' && result.counter === 'strikeFist', '검과 창, 활과 마법, 되치기가 다르다');
   L.assert(result.combo.every((v, i, all) => !i || v > all[i-1]), '가주 연타의 높낮이를 이어 간다');
   L.assert(result.guard === 'strikeGuard' && result.broken === 'shdBreak' && result.miss === 'miss' && result.warn.startsWith('warn') && !result.warn.includes('strike'), '막음, 깨짐, 빗나감, 예고가 겹치지 않는다');
