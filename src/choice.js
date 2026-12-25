@@ -128,13 +128,13 @@ DS.chOpen = function (n, sc, cb) {
     var l = DS.chAfter(n, k, got, sv); try { l = DS.storyFit ? DS.storyFit(l, sv) : l; } catch (x) {}
     if (G.quiet && !DS.chUi) { U.toast(String(DS.CHOICE_TXT.got).replace('{r}', got.txt), 2400); if (cb) cb(); return; }
     // 본편에서 줄마다 다른 소품을 준비한 경우에는 다시 보기와 같은 그림을 쓴다.
-    var ownArt = !egc && l.some(function(line){return line && line.parcel;});
+    var ownArt = !egc && l.some(function(line){return line && (line.parcel || line.pic);});
     U.story(l, cb, T.who, ownArt ? {} : { night:DS.nightShot(sv, n, k) });
   }
   if (G.quiet && !DS.chUi) { after('a'); return null; }
   var old = egc ? DS.chOld(sv, n) : '', night = DS.nightAsk(n,old);
   var btn = function (k) { return '<button class="chb" data-ch="' + k + '">' + DS.nightIcon(n,k) + '<b>' + esc(T[k].l) + '</b>' + (T[k].sub ? '<i>' + esc(T[k].sub) + '</i>' : '') + '<small>보상: ' + esc(DS.chRwText(n, k)) + '</small></button>'; };
-  var o = U.overlay('<div class="nc-view" aria-hidden="true">' + DS.nightArt(n, old, 0, true) + '</div>' +
+  var o = U.overlay('<div class="nc-view" aria-hidden="true">' + (DS.storyPic('choice_' + n) || DS.nightArt(n, old, 0, true)) + '</div>' +
     '<div class="story-box talk chbox"><div class="nc-head"><p class="who">' + esc(T.who) + '</p><span>' +
     (old ? '지난 대 · ' + esc(T[old].tag) : n + '화 · 이번 대의 선택') + '</span></div>' +
     '<p class="line">' + esc(night || (egc ? T.qg : T.q)) + '</p><div class="chs">' + btn('a') + btn('b') +

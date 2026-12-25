@@ -321,7 +321,7 @@ function storyLines(lines) {
     if (self === 1) { if (r.nm) w = r.nm; if (r.c) c = r.c; if (r.one != null && !one[r.one]) one[r.one] = l.c; }
     if (c === 'hero') { var hc = G.save && G.save.chars[G.save.hero]; c = hc ? hc.cls : ''; }
     if (w === l.w && c === l.c && t === l.t) return l;
-    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat; if (l.parcel) nl.parcel = l.parcel;      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
+    var nl = { w: w, c: c, t: t }; if (l.roll) nl.roll = l.roll; if (l.chat) nl.chat = l.chat; DS.LINE_ART.forEach(function (k) { if (l[k] != null) nl[k] = l[k]; });      // 2.6.0: 이름 낭독 · 말풍선 표시는 화자 칸이 바뀌어도 남는다
     return nl;
   }
   return lines.map(castLine).filter(function (l) { return l != null; });

@@ -190,6 +190,8 @@ function palm(side,dawn) {
   return group('translate(46 51) scale(.90)',a,'data-palm="'+side+'"');
 }
 function picture(kind, hue, id, part, imprint) {
+  var land=imprint==null && DS.landPic(id);
+  if(land)return land;
   var city=DS.cityCut(id,kind,part);
   if(city && imprint==null)return DS.daejeonArt(city);
   var p=colors[hue],warm=p[6],ink=p[5],x=part?312:583,y=part?284:245;
@@ -266,7 +268,8 @@ function cuts(lines,id,after){
     if(id===33&&i===4)kind='house';
     if(id===33&&i>=lines.length-7)kind='window';
     if(/똑똑|톡톡|두드렸|뚝 끊겼|톡. 톡./.test(t))effect='airTap';
-    out.push({kind:kind,hue:hue,part:part,fx:effect});
+    var ln=lines[i];
+    out.push({kind:kind,hue:hue,part:part,fx:ln && ln.fx==='hush' ? '' : ln && (ln.snd || DS.PIC_SND[ln.fx]) || effect});
   }
   return out;
 }
@@ -370,6 +373,8 @@ DS.dramaStage = function(lines,who,opt) {
       if (imprint!=null) key='palm/'+id+'/'+imprint;
       var bread=l && l.parcel;
       if(bread)key='bakery/'+bread;
+      var shotArt=l && l.pic && DS.storyPic(l.pic,l.layer);
+      if(shotArt)key='pic/'+l.pic+JSON.stringify(l.layer||'');
       var night=l && l.night || opt && opt.night;
       var question=bg.querySelector('.trail-ask');
       if(question)question.hidden=!!night;
@@ -380,11 +385,18 @@ DS.dramaStage = function(lines,who,opt) {
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       if(last!==key){
         bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
-        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : bread ? DS.parcelArt(bread) :
-          picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint);
+        view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || (bread ? DS.parcelArt(bread) :
+          picture(cut.kind,imprint==null?cut.hue:id===18?5:0,id,cut.part,imprint));
         view.dataset.cut=key; last=key;
+        view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)
       }
       bar.style.width=(100*(i+1)/plan.length)+'%';
+      // 한 장을 화면 가득 · 흔들림과 번쩍임 · 이름 카드. 한 줄 뒤로 갔을 때와 움직임 줄이기에서는 움직이지 않는다
+      o.classList.toggle('dr-wide',!!shotArt && !night);
+      DS.lineFx(bg,l,back||still,1);
+      var card=bg.querySelector('.dr-name');
+      if(card)card.remove();
+      if(l && l.card){card=U.h('<div class="dr-name"><b></b><small></small></div>');[card.firstChild,card.lastChild].forEach(function(e,j){e.textContent=DS.storyText({t:l.card[j]||''}).t;});bg.appendChild(card);}
       var ks=night?[]:soulsOf(l), sk=ks.join()+(l&&l.whole?'+':'');
       if(ks.length&&sk!==lastSoul){
         soul.innerHTML='';
