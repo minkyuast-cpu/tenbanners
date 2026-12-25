@@ -42,9 +42,9 @@ var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.111111
 //   제 연출과 이어지는 움직임과 소품을 고르고, 아무도 안 쓴 짝으로 둔다 (node tools/endpairs.js).
 //   cadence.js 는 이 파일보다 늦게 읽히므로 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
 var OWN_END = {
-  carol: ['burst', 'star', '별빛을 사방으로 터뜨리기'], storm: ['rain', 'bolt', '먹구름에서 번개 비 뿌리기'],
-  kara: ['sweep', 'fist', '주먹 바람으로 쓸어 내기'], marco: ['float', 'feather', '푸른 깃털을 띄워 감싸기'],
-  boba: ['drop', 'bomb', '손목 로켓을 떨어뜨리기'], tatsumaki: ['orbit', 'stone', '돌 조각을 둘레로 돌리기'],
+  carol: ['rise', 'star', '별빛 주먹으로 솟구치기'], storm: ['orbit', 'kite', '바람을 둘러 하늘로 띄우기'],
+  kara: ['sweep', 'feather', '망토 바람으로 쓸어 내기'], marco: ['float', 'flame', '푸른 불꽃을 띄워 올리기'],
+  boba: ['plant', 'bomb', '발밑에 폭탄 심고 떠오르기'], tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
   hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
   gohan: ['sweep', 'sun', '빛줄기로 길게 쓸기'], ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
 };

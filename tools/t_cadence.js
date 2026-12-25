@@ -47,8 +47,8 @@ module.exports=async(p,shot,L)=>{
   return {total,n:frames.size,count:titles.size,dupes,signals,same:before===JSON.stringify(D.G.save),err:X.stat.err};
  });
  console.log(JSON.stringify(report));
- A(!report.err && report.same && report.count>=290 && report.count===report.n && !report.dupes.length,'위인마다 다른 세 장면과 도감 설명');
- A(Object.keys(report.total).length===10 && Object.values(report.total).every(n=>n>=29),'열 병과 모두 확인');
+ A(!report.err && report.same && report.count>=390 && report.count===report.n && !report.dupes.length,'위인마다 다른 세 장면과 도감 설명');
+ A(Object.keys(report.total).length===10 && Object.values(report.total).every(n=>n>=39),'열 병과 모두 확인');
  const a=report.signals;
  A(a.heojun===2 && a.janggeum===2 && a.nightingale.join()==='4,3' && a.narae===4 && a.honggildong===5,'실제로 기술이 닿은 자리');
 };

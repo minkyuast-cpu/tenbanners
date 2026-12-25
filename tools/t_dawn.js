@@ -5,7 +5,7 @@ module.exports = async function (page, shot, L) {
   await page.waitForSelector('#btnNew');
   var before = await ev(function () { return JSON.stringify([DS.G.save,localStorage]); });
   await page.evaluate(() => { DS.skillHall(); });
-  A(await ev(function () { return DS.WI_DAWN_IDS.length===10 && DS.WI_LIST.length=== 290 && document.querySelector('.skill-room').dataset.skill==='w_seongdol'; }), 'roster and title');
+  A(await ev(function () { return DS.WI_DAWN_IDS.length===10 && DS.WI_LIST.length=== 390 && document.querySelector('.skill-room').dataset.skill==='w_seongdol'; }), 'roster and title');
   for(var i=0;i<3;i++) {
     await click('group',i);
     await click('awake');

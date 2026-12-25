@@ -37,7 +37,7 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.all === 290 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 29), '290 위인, twenty-three in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
+  A(c.all === 390 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 39), '390 위인, twenty-three in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
   A(!c.bad.length && !c.long.length && !c.nocon.length && !c.dj.length, 'new text: no em-dash, no 「위력」, no 「대장」, last words ≤ 24, epitaph ≤ 40, three stories, every skill names its 약점' + (c.bad.length + c.long.length + c.nocon.length + c.dj.length ? ' (' + c.bad.concat(c.long, c.nocon, c.dj).join(',') + ')' : ''));
   c = await ev(() => DS.WI3_IDS.filter(function (id) { return DS.WI[id].cls === 'mar'; }).filter(function (id) { var w = DS.WI[id]; return !/것이다|악!/.test(w.q) || !/것이다|악!/.test(w.sk.fl) || !w.an.every(function (a) { return /것이다/.test(a); }); }));
   A(!c.length, '해병 위인 speak in 해병 말투 (quote, skill line, stories)' + (c.length ? ' — ' + c.join(',') : ''));
@@ -181,8 +181,8 @@ module.exports = async function (page, shot, L) {
     var box = o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ') : '';
     return { cards: cards.length, per: per, shadow: shadow, met: met, q3: q3, box: box, txt: o.innerText, live: DS.WI_LIST.filter(function (w) { return DS.wiLive(DS.G.save, w.id); }).length };
   });
-  A(c.cards === 290 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 29), '도감: 290 cards, twenty-three per class ' + JSON.stringify(c.per));
-  A(c.met === c.live && c.shadow === 290 - c.live && c.q3 === 0, '도감: ' + c.met + ' met, ' + c.shadow + ' not met yet, none shown as 「???」 (5.39.0)');
+  A(c.cards === 390 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 39), '도감: 390 cards, twenty-three per class ' + JSON.stringify(c.per));
+  A(c.met === c.live && c.shadow === 390 - c.live && c.q3 === 0, '도감: ' + c.met + ' met, ' + c.shadow + ' not met yet, none shown as 「???」 (5.39.0)');
   A(/숨은 인연 4\/12/.test(c.box) && /왕과 두 주술사/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
   A(!new RegExp(BADS).test(c.txt), '도감 text: no NaN / undefined / em-dash');
   await shot('dex_170_portrait'); A(await noScroll(), '도감: no horizontal scroll at 390');
@@ -208,7 +208,7 @@ module.exports = async function (page, shot, L) {
   A(c.ok && c.n >= 10 && c.sim && !c.wtr, 'a 2.16.1 save opens as before ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); }); await sleep(600);
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, box: o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ').slice(0, 30) : '' }; });
-  A(c.cards === 290 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 290 위인 and 「' + c.box + '」');
+  A(c.cards === 390 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 390 위인 and 「' + c.box + '」');
   await shot('old_save_dex');
   await closeAll();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));

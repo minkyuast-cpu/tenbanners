@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'inf', name: '김구경' }); await L.closeAll(page);
   await ev(() => { const s = DS.G.save; s.gotMail = (s.gotMail || []).concat((DS.GIFT_MAIL || []).map(g => g.id)); delete s.pmail; });
   c = await ev(() => { const rows = DS.wiShelfRows(); return { n: rows.length, all: DS.WI_LIST.length, old: ['luffy', 'naruto', 'tanjiro', 'yisunsin', 'kimyusin'].every(id => rows.some(r => r.w.id === id)) }; });
-  A(c.n === c.all && c.all === 290 && c.old, 'all ' + c.n + ' heroes can be previewed, the older set too (루피, 나루토, 탄지로, 이순신, 김유신)');
+  A(c.n === c.all && c.all === 390 && c.old, 'all ' + c.n + ' heroes can be previewed, the older set too (루피, 나루토, 탄지로, 이순신, 김유신)');
   // ③ 도감: 만나기 전의 옛 묶음 위인도 이름이 보이고 「기술 구경」과 「찜하기」가 있다
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen('luffy'); }); await L.sleep(700);
   c = await ev(() => { const o = document.querySelector('.widex'), d = o.querySelector('.widet'); return { name: d.querySelector('.widh b').textContent, show: !!d.querySelector('[data-show-wi="luffy"]'), wish: !!d.querySelector('[data-wiwish="luffy"]'), work: (d.querySelector('.wklink') || {}).textContent || '', t: d.innerText.replace(/\s+/g, ' ').slice(0, 80) }; });
