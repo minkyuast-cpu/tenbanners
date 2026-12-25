@@ -38,6 +38,22 @@ var CARD = ['0000', '0110', '0140', '0110', '0000'];
 var HAND = ['.4.4.4.', '.4.4.4.', '4444444', '4444444', '.44444.', '..444..'];
 var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.1111111', '..111111', '...1111.'];
 
+// 각성 필살기의 끝동작 (cadence.js 의 D.awakeScore). 정해 주지 않으면 공용 모양(반달 · 번개)이 장면을 덮고, 다른 위인과 겹친다.
+//   제 연출과 이어지는 움직임과 소품을 고르고, 아무도 안 쓴 짝으로 둔다 (node tools/endpairs.js).
+//   cadence.js 는 이 파일보다 늦게 읽히므로 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
+var OWN_END = {
+  carol: ['burst', 'star', '별빛을 사방으로 터뜨리기'], storm: ['rain', 'bolt', '먹구름에서 번개 비 뿌리기'],
+  kara: ['sweep', 'fist', '주먹 바람으로 쓸어 내기'], marco: ['float', 'feather', '푸른 깃털을 띄워 감싸기'],
+  boba: ['drop', 'bomb', '손목 로켓을 떨어뜨리기'], tatsumaki: ['orbit', 'stone', '돌 조각을 둘레로 돌리기'],
+  hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
+  gohan: ['sweep', 'sun', '빛줄기로 길게 쓸기'], ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
+};
+function ownEnd() {
+  var S = DS.awakeScore, k; if (!S) return;
+  for (k in OWN_END) if (!S[k]) S[k] = { path: OWN_END[k][0], prop: OWN_END[k][1], text: OWN_END[k][2] };
+}
+if (typeof Promise === 'function') Promise.resolve().then(ownEnd);
+
 function piece(name, draw) {
   X.kind(name, { L: 1, draw: function (g, p, f, time, view, x, y) {
     g.globalAlpha = X.env(f, .05, .22);
@@ -59,7 +75,7 @@ function hero(id, cols, o) {
     if (!DS.SKILLS[sid]) return;
     var spec = { tier: up ? 5 : 4, guest: id,
       cast: function (c) {
-        H.con(c);
+        ownEnd(); H.con(c);
         c.dim(up ? 1.4 : 1).castPose(col).light(c.ux, c.uy, 30, col, .55, .45);
         if (!c.calm) { c.pose(o.pose, .36, up ? 5 : 3); if (o.cast) c.fx(nc, P(c, c.ux, c.uy, up, 0, o.castDur || .55)); }
       },
