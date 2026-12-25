@@ -1174,7 +1174,7 @@ DS.pitFarm = function (save) { var pl = DS.partyL(save) - DS.REC.farm, nx = DS.p
 function hasOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function btyOn(save) { return !!(save && DS.BTY.mul > 0 && save.cleared && (save.cleared[DS.BTY.from] || save.crest || Object.keys(save.cleared).filter(function (k) { return save.cleared[k]; }).length >= DS.BTY.from)); }      // 2.14.0: 2번부터 (2번을 건너뛰어도 두 판을 끝냈으면 · 깃대가 있으면)      // 2.14.0: 깃대가 있으면 20번을 다시 안 깨도 (대가 끊긴 뒤 순서 없이 걸을 때)
 function btxt(k, f) { var L = DS.LORE && DS.LORE.bounty && DS.LORE.bounty[k]; return (L && typeof L[f] === 'string' && L[f]) || ''; }      // 2.4.1: 글은 lore.js 한 곳에만 (가려져 쓰이지 않던 data.js 의 옛 기본 글을 걷었다)
-function fill(t, b) { return String(t).replace(/\{zone\}/g, (DS.ZONES && DS.ZONES[b.z] && DS.ZONES[b.z].name) || b.z).replace(/\{mob\}/g, (DS.ENEMIES[b.t] || {}).name || '적').replace(/\{n\}/g, b.n).replace(/\{name\}/g, b.name || ''); }
+function fill(t, b) { return String(t).replace(/\{zone\}/g, (DS.ZONES && DS.ZONES[b.z] && DS.ZONES[b.z].name) || b.z).replace(/\{mob\}/g, (DS.foeLook ? DS.foeLook(b.t, b.z).n : (DS.ENEMIES[b.t] || {}).name) || '적').replace(/\{n\}/g, b.n).replace(/\{name\}/g, (DS.foeName ? DS.foeName(b.name, b.t, b.z) : b.name) || ''); }
 // 갈 수 있는 필드(가 본 곳)를 부대 평균 레벨에 가까운 쪽으로 고른다
 function btyZones(save) {
   var T = DS.partyL(save), out = [];

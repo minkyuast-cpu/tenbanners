@@ -2,7 +2,7 @@
 //   졸개 15: slime bigSlime gobArcher gobShaman gobRider wolf darkMage leech imp gargoyle demon shade hellhound spireEye nameless
 //   보스 7: shewolf nuri mire belmar chime · 큰 몸 gatekeeper(2×2) swarm(2×2)
 //   들판 3: fb_mire fb_spire fb_dawn
-//   31화 옷: at('harpy', [31], { sprite: 'dusk_gargoyle', name: '그늘 날개' })
+//   화마다 갈아입는 옷은 stem.js 의 표 하나에 모았다
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -323,7 +323,6 @@ function nameless(i) {
 mob('nameless', nameless(0)); for (var ni = 1; ni < 10; ni++) add('dusk_nameless_' + ni, nameless(ni));
 var unitA = DS.unitSprite, NC = 0;
 DS.unitSprite = function (u) { if (u && u.type === 'nameless' && u.side === 'enemy' && !u.nm6) { u.nm6 = 1; if (u.sprite === 'dusk_nameless') { var n = NC++ % 10; if (n) u.sprite = 'dusk_nameless_' + n; } } return unitA.apply(this, arguments); };
-at('harpy', [31], { sprite: 'dusk_gargoyle', name: '그늘 날개' });
 
 // ───────── 보스 (어스름이 앉은 모습과 걷힌 모습이 함께 만들어진다) ─────────
 // 2화 늑대골 어미늑대: 밤의 하나뿐인 불을 입에 물었다. 배 밑에 새끼가 숨어 있다

@@ -1545,7 +1545,8 @@ function bigLine(B) {
 }
 DS.openGate = function (s, lock) {
   var sv = G.save, B = s.boss ? DS.BOSSES[s.boss] : null, pl = DS.partyL(sv), rec = DS.recLOf ? DS.recLOf(s) : s.L, low = DS.recLow ? !!DS.recLow(sv, s) : pl < rec - 2, rtg = DS.recTag ? DS.recTag(sv, s) : { tag: '', cls: '', tc: '' };      // 2.2.3: 잰 값으로 — 반반 아래 「위험」 · 권장 아래 「권장 미달」 · 넉넉하면 「여유」
-  var foes = s.mobs.map(function (m) { return sprTag(DS.ENEMIES[m].sprite, '', 2); }).join('');
+  var foes = s.mobs.map(function (m) { return sprTag(DS.foeLook(m, s).s, '', 2); }).join('') + (DS.stemWho(s, sv) ? '<small class="foewho">' + esc(DS.stemWho(s, sv)) + '</small>' : ''),
+    goal = DS.stemGo(s, sv);      // 무엇을 하려는 싸움이고 누가 왜 막나 (stem.js)
   var lb = B && LORE().boss && LORE().boss[s.boss], title = B ? (lb && lb.title ? lt(lb.title) : B.title) : '';
   var empt = DS.bnEmpty ? DS.bnEmpty(sv).length : 0, hp = partyHp();      // 2.2.0: 빈 가문 (가주도 막사의 같은 병과도 없다)
   // r12 screen: 흐름 창 — 닫기 | 입장(금) 아래 한 줄. 경고는 한 줄씩, 권유는 그 자리의 단추로
@@ -1559,8 +1560,8 @@ DS.openGate = function (s, lock) {
       clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
-    '<dl class="facts"><dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
-    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + DS.gateBrief(B) + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (pb ? '<dt>' + (s.gen ? '이번 대 최고' : '내 최고') + '</dt><dd class="pace-value">' + esc(pb) + '</dd>' : '') + (DS.starsGate ? DS.starsGate(sv, s) : '') + (DS.winsGate ? DS.winsGate(sv, s) : '') + '</dl>' +
+    '<dl class="facts">' + (goal ? '<dt>목표</dt><dd class="gogo">' + esc(goal) + '</dd>' : '') + '<dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
+    '<dt>적</dt><dd class="foes">' + foes + '</dd>' + DS.gateBrief(B, s) + '<dt>보상</dt><dd>' + esc(rewardText(s)) + '</dd>' + gateLoot(s) + (pb ? '<dt>' + (s.gen ? '이번 대 최고' : '내 최고') + '</dt><dd class="pace-value">' + esc(pb) + '</dd>' : '') + (DS.starsGate ? DS.starsGate(sv, s) : '') + (DS.winsGate ? DS.winsGate(sv, s) : '') + '</dl>' +
     sortieBar(sv, 'gate') +      // 2.2.8: 출전 셋 · 바꾸기
     DS.duetGate(sv, s) +
     (DS.tacGate ? DS.tacGate(sv, s) : '') +      // 3.3.0 작전 카드 (tactic.js): 세 장 가운데 하나
@@ -1596,7 +1597,7 @@ DS.openGate = function (s, lock) {
       redraw(); return;
     }
     if (e.target.closest('[data-tactics]')) { A('tap'); showTactics(); return; }
-    var move = e.target.closest('[data-gbm]'); if (move) { A('tap'); DS.gateRead(move, B); return; }
+    var move = e.target.closest('[data-gbm]'); if (move) { A('tap'); DS.gateRead(move, B, s); return; }
     if (e.target.closest('[data-go="party"]')) { A('tap'); o.close(); DS.openMenu('party'); return; }
     if (e.target.closest('[data-trio]')) { A('tap'); if (DS.trioOpen) DS.trioOpen(); return; }      // 삼합 칩
     var tcb = e.target.closest('[data-tac]'); if (tcb) { if (DS.tacTap && DS.tacTap(s, tcb.dataset.tac)) { A(DS.tacPicked(s) ? 'ok' : 'tap'); redraw(); requestAnimationFrame(showTactics); } return; }      // 3.3.0 작전 카드
@@ -1632,7 +1633,7 @@ DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 �
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
-    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>다섯 층마다 다른 굴. 바닥은 없다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
+    '<div class="gate-head">' + sprTag(DS.BOSSES.keeper.sprite, DS.BOSSES.keeper.pal, 3) + '<div><h2>' + (best ? '최고 <b class="num">' + best + '</b>층' : '아직 깬 층이 없다') + '</h2><p>한빛탑의 뿌리를 따라 내려간다. 어스름은 이 밑에서도 올라온다</p></div><button class="mgq" data-pithelp="1" aria-expanded="false" aria-label="갱도 규칙">?</button></div>' +
     '<ul class="pitrule" hidden>' + DS.PIT_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
     (DS.caveStrip ? DS.caveStrip(best) : '') + '<div class="pitso"></div><dl class="facts pitf"></dl>' + (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     '</div><div class="sfoot two' + (DS.pitFrom(sv) ? ' pit3' : '') + '"><button class="btn" data-close>닫기</button>' + (DS.pitFrom(sv) ? '<button class="btn" id="goPit1"' + (lock ? ' disabled' : '') + '>1층부터</button><button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + ' data-from="' + DS.pitFrom(sv) + '">' + DS.pitFrom(sv) + '층부터</button>' : '<button class="btn gold" id="goPit"' + (lock ? ' disabled' : '') + '>입장</button>') + '</div>');
@@ -2411,7 +2412,7 @@ function bountyBoard() {
   return '<h4 class="fam">현상 수배 <i class="own">' + (sh && sh.need ? '깃술 조각 ' + (sh.have || 0) + ' / ' + sh.need + (sh.next ? ' → ' + esc(sh.next) : '') : '경험치는 그대로, 골드, 모집권, 장비') + '</i></h4><div class="bty">' + l.map(function (b) {
     var p = b.need ? Math.min(100, (b.have || 0) / b.need * 100) : 0;
     var mob = b.kind !== 'sweep' && DS.ENEMIES[b.type], story = mob ? DS.warrantNote(b.kind, b.type, b.need)[0] : b.line;
-    var art = mob ? '<i class="btArt" aria-hidden="true">' + sprTag(mob.sprite, '', 2) + '</i>' : '';
+    var art = mob ? '<i class="btArt" aria-hidden="true">' + sprTag(DS.foeLook(b.type, b.zone).s, '', 2) + '</i>' : '';
     return '<div class="row bt' + (b.done ? ' done' : '') + (cur === b.id ? ' on' : '') + '"><div class="tx">' + art + '<b><i class="bk k-' + esc(b.kind || '') + '">' + (BKIND[b.kind] || '수배') + '</i>' + esc(b.title || '') + '</b>' +
       (story && !b.done ? '<small class="llore">' + esc(story) + '</small>' : '') +
       '<small>' + esc(b.zoneName || (DS.ZONES[b.zone] ? DS.ZONES[b.zone].name : '')) + (b.need ? ' · <b class="num">' + (b.kind === 'elite' ? '우두머리 ' : '') + (b.have || 0) + ' / ' + b.need + '</b>' : '') + (b.reward ? ', ' + esc(b.reward) : '') + '</small>' +

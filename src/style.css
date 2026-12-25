@@ -216,6 +216,7 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .noboss { width: 72px; height: 72px; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 8px; font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute); }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; padding: 10px 0 16px; border-top: 1px solid var(--line); font-size: var(--fs-m); font-family: var(--f-11); align-items: center; }
 .facts dt { color: var(--mute); font-size: var(--fs-m); font-family: var(--f-11); white-space: nowrap; } .facts .foes { display: flex; gap: 6px; flex-wrap: wrap; }
+.facts .foewho { flex: 0 0 100%; color: var(--mute); font-size: var(--fs-m); line-height: 1.45; word-break: keep-all; } .facts .gogo { font-weight: 700; word-break: keep-all; }      /* 무엇을 하려는 싸움이고 누가 왜 막나 (stem.js) */
 
 /* 결과·승급 */
 .ov.center { align-items: center; justify-content: center; padding: 16px var(--gut-r) 16px var(--gut-l); }
@@ -11551,6 +11552,7 @@ html body #app .ov.story.stg.drama.dr-wide .story-box[data-k] { min-height:0; }
 .dr-name b { display:block; font:700 clamp(30px,10.5vw,52px)/1.2 var(--f-title,var(--f-14)); color:#fff3c4; text-shadow:0 0 18px #ffe39c99,0 2px 0 #000; word-break:keep-all; }
 .dr-name small { display:block; margin-top:4px; font:700 15px/1.4 var(--f-11); letter-spacing:.12em; color:#ffcfa0; }
 .dr-name small:empty { display:none; }
+.dr-view.dr-turn { rotate:var(--turn,0deg); }
 .dr-fx-dark .dr-view, .dr-fx-dark .dr-soul, .stg-bg.dr-fx-dark > *, .stgkeep.dr-fx-dark > * { opacity:0 !important; }
 @media(orientation:landscape) { .dr-name { right:48%; } .drama.dr-wide .dr-name { right:0; }
   html body #app .ov.story.stg.drama.dr-wide .sheet { justify-content:flex-end; padding-left:max(24px,env(safe-area-inset-left,0px)); } }
@@ -11563,6 +11565,7 @@ html body #app .ov.story.stg.drama.dr-wide .story-box[data-k] { min-height:0; }
   html:not(.calm) .drama:not(.dr-still) .dr-view { transition:opacity .35s; }
   html:not(.calm) .drama:not(.dr-still) .dr-view.same :is(.dr-pic,svg) { animation:none; }
   html:not(.calm) :is(.dr-fx-shake .dr-view,.stg-bg.dr-fx-shake,.stgkeep.dr-fx-shake) { animation:drShake .55s ease-out; }
+  html:not(.calm) .drama:not(.dr-still) .dr-view.dr-turn { transition:opacity .35s, rotate 2.6s cubic-bezier(.45,0,.25,1); }      /* 15화: 탑 안의 위아래가 뒤집힌다 (stem.js) */
   html:not(.calm) .dr-fx-flash::after { content:''; position:absolute; inset:0; background:#fff3d6; opacity:0; animation:drFlash .6s ease-out; }
   html:not(.calm) .drama:not(.dr-still) .dr-name { animation:drNameIn .42s cubic-bezier(.2,1.2,.4,1) both; }
 }

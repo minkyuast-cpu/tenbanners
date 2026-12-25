@@ -95,9 +95,9 @@ function banner(title, sub, ms) {
 }
 // 2.15 시나리오 카드: 가운데 띠 대신 위아래 검은 띠 사이에 그 땅의 풍경과 보스의 검은 모습(view.js DS.cardArt), 금빛 제목과 붉은 리본.
 //   첫 박자(BEAT_MS) 안에 다 걷힌다 — 싸움이 움직이기 시작할 때는 화면에 남지 않는다 (예전 띠는 2.6초라 싸움 위에 반쯤 비쳐 남았다)
-function scnCard(s) {
+function scnCard(s, beat) {
   var art = null; try { art = DS.cardArt ? DS.cardArt(s) : null; } catch (x) { art = null; }
-  return { ms: BEAT_MS - 200, art: art, boss: !!(s && s.boss) };
+  return { ms: (beat || BEAT_MS) - 100, art: art, boss: !!(s && s.boss) };
 }
 // ───────── r26 juice: 누름·거절·코인·배너·코치 ─────────
 // 움직임 줄이기: 설정(opt.calm) → DS.gfxOpt.calm → html.calm. 비워 두면 기기 설정(prefers-reduced-motion)을 따른다
@@ -629,7 +629,7 @@ function zoneSub(z, s) {
     G.seaSeen = { save: s, key: key, heat: ht };
   }
   if (sea) return sea.trim();
-  if (!z.town) return '들판, ' + zoneRec(z);
+  if (!z.town) return DS.stemZone && DS.stemZone(z.id, s) || '들판, ' + zoneRec(z);      // 본편을 깬 만큼 달라지는 들판의 말 (stem.js). 권장 레벨은 왼쪽 위에 늘 있다
   G.townN = (G.townSave === s ? G.townN || 0 : 0) + 1; G.townSave = s;
   if (!c || (!Object.keys(s.cleared || {}).length && G.townN <= 3)) return '간판을 누르면 가게까지 걸어가요';
   try { hn = DS.houseName ? DS.houseName(s) : ''; var h = s.chars[s.hero], P = s.lin && s.lin.P, p = h && P && P[h.pid]; gen = (p && p.gen) || 1; } catch (x) { hn = ''; }
@@ -738,12 +738,13 @@ function startScenario(s) {
   if (s.pit && s.wi && s.wi.length && DS.WI) { var wiN = s.wi.map(function (id) { return DS.WI[id] ? DS.WI[id].n : ''; }).filter(Boolean); if (wiN.length) setTimeout(function () { if (G.scn === s && !G.ending) toast('위인이 길을 막는다: ' + wiN.join(', '), 4600); }, G.quiet ? 80 : wallL ? 8200 : 3400); }      // 5.3.0 갱도의 위인 (pitcave.js)
   if (s.pit && s.caveN) bannerSoon(s.pit + '층, ' + s.caveN, cvT ? cvT.n + ': ' + cvT.d : s.caveK === 4 ? '굴의 주인 ' + josa(bossNm, '을를') + ' 쓰러뜨려라' : s.caveK === 0 && cvC ? cvC.d : wallL || josa(bossNm, '을를') + ' 쓰러뜨려라', cvT || s.caveK === 0 || s.caveK === 4 ? 2800 : 2200); else
   if (run && run.n > 1) bannerSoon(s.pit + '층', pitWall(s) || josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라', 2200); else
-  bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);
-  G.pendBan[3] = scnCard(s);
+  bannerSoon(s.pit ? s.name : '시나리오 ' + s.id, s.pit ? josa(DS.BOSSES[s.boss] ? DS.BOSSES[s.boss].name : '갱도지기', '을를') + ' 쓰러뜨려라' : DS.stemSay(s, sv) || s.name + (s.boss ? ', ' + DS.BOSSES[s.boss].name + ' 격파' : ', 습격을 모두 막아라'), 2600);      // 무엇을 하려는 싸움인가 (stem.js). 판 이름은 왼쪽 위에 있다
+  var beat = !s.pit && !s.gen && !sv.cleared[s.id] && DS.stemSay(s, sv) ? BEAT_MS + 200 : BEAT_MS;      // 처음 하는 화는 한 줄을 읽을 틈을 조금 더 준다
+  G.pendBan[3] = scnCard(s, beat);
   // 휴대폰에서 전장을 그리느라 이미 지난 시간은 입장 띠 앞에서 다시 기다리지 않는다.
   // 띠가 보인 뒤 훈수와 전투가 시작될 때까지의 시간은 그대로 둔다.
   G.banAt = enteredAt + 120;
-  G.beatArm = true; G.beatAt = performance.now(); G.beatT = G.beatAt + BEAT_MS;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
+  G.beatArm = true; G.beatAt = performance.now(); G.beatMs = beat; G.beatT = G.beatAt + beat;      // 2.6 첫 박자: 띠가 내리꽂히고 한 박자(1.2초) 뒤에 싸움이 움직인다 (loop1 이 띠가 뜬 때부터 다시 잰다 · 훈수 말풍선은 0.8초에 — mission.js)
   if (s.id === 1 && !s.pit && !s.gen && !sv.seen.autoTip && !sv.opt.hunt) setTimeout(function () { autoTipScn(sim, 0); }, 600);      // 1번 싸움: 첫 적을 잡고 멍하니 서 있지 않게 「전체 자동」을 먼저 밝힌다
 }
 var BEAT_MS = 1200;
@@ -2286,14 +2287,14 @@ function updateQuest() {
   var goScn = null;      // 3.1.0: 안내가 가리키는 시나리오 (마을 아래 판의 「출전」 단추)
   if (G.stand) { text = DS.standQuest ? DS.standQuest(G.stand.std) : '마지막 물결'; quit = !G.stand.fin; }      // 2.8: 물러날 수 없다 (누르면 칼을 내려놓을지 묻는다)
   else if (G.scn && G.scn.pit && G.pitRun) { var pr = G.pitRun, pl = G.sim ? G.sim.cmds().length : 0; text = (pr.rest ? '숨 돌리기, 깬 층 ' + pr.cleared : '갱도 ' + G.scn.pit + '층, 깬 층 ' + pr.cleared) + ', 남은 가주 ' + pl + '명'; quit = !pr.fin; }      // 2.18.1: 물러나기 대신 「그만두기」
-  else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
+  else if (G.scn) { text = (DS.finQuest && DS.finQuest()) || (DS.stemGo(G.scn, sv) ? '목표: ' + DS.stemGo(G.scn, sv) : G.scn.boss ? '목표: ' + DS.BOSSES[G.scn.boss].name + ' 격파' : '목표: 습격을 모두 막아라'); retreat = true; }
   else if (G.goal && G.goal.trip) { guide = G.goal.poi; text = guide.label; }
   else if (hb) {      // 부대 탭 「현상 수배」에서 고른 것: 그 지역까지 길 안내, 닿으면 진행도
     if (z.id !== hb.zone) { text = '수배: ' + hb.title + ', ' + (hb.zoneName || DS.ZONES[hb.zone].name) + ' 쪽'; guide = wayTo(z, hb.zone, function () { return false; }); dest = { zone: hb.zone }; }
     else {
       // 전단 전체 이름은 게시판에 두고, 좁은 목표 줄에는 지금 찾을 적과 남은 수를 보인다.
       var prey = DS.ENEMIES[hb.type];
-      text = (hb.kind === 'sweep' ? '출몰 · 모든 적' : prey ? (hb.kind === 'elite' ? '정예 ' : '수배 ') + prey.name : hb.title) +
+      text = (hb.kind === 'sweep' ? '출몰 · 모든 적' : prey ? (hb.kind === 'elite' ? '정예 ' : '수배 ') + DS.foeLook(hb.type, hb.zone).n : hb.title) +
         (hb.need ? ' ' + (hb.have || 0) + '/' + hb.need : '');
       if (G.sim && G.sim.hunt) untrack = true;
       else if (hb.x != null && hb.y != null) guide = { t: 'spot', x: hb.x, y: hb.y };      // 정예 무리: 그 자리까지 화살표·길 안내

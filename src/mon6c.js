@@ -2,7 +2,7 @@
 //   졸개 9: skeleton skelArcher skelGuard ghost banshee mummy boneCaller mistFake sandMage · 갈아입는 옷 3: echo_darkPriest echo_soldier echo_darkKnight
 //   보스 6: basil ilva · 큰 몸 king(1×2) · 긴 몸 bonewyrm glacia ignar(4×2)
 //   들판 3: fb_coast fb_end fb_starfall
-//   옷: at('darkPriest', [14, 15, 'mire'], { sprite: 'echo_darkPriest', name: '끊긴 의원' }) · at('soldier', [16], { sprite: 'echo_soldier', name: '끊긴 문지기' }) · at('archer', [16], { sprite: 'echo_skelArcher', name: '끊긴 활잡이' }) · at('darkKnight', [16, 'mire'], { sprite: 'echo_darkKnight', name: '끊긴 말잡이' })
+//   화마다 갈아입는 옷은 stem.js 의 표 하나에 모았다
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -39,7 +39,9 @@ function echoLite(g, pose) {
 }
 function echoGlow(g) { halo(g, 32, 36, 27, EC.cy, 0.24); }
 // 끊긴 이 하나를 올리는 틀: fn(g, pose, step) 는 온전한 몸을 그린다
+var RAW = N.echoRaw = {}, FACE = N.echoFace = { k: '' };      // stemart.js 가 빌려 쓴다: 잘리지 않은 온전한 몸 · 얼굴 ('' 빈 얼굴 · 'black' 까만 눈 · 'sleep' 감은 눈)
 function echo(n, o) {
+  RAW[n] = o;
   add(n, { g: 'echo', glow: function (g, p) { echoGlow(g, p); if (o.glow) o.glow(g, p); }, lite: function (g, p) { echoLite(g, p); if (o.lite) o.lite(g, p); },
     draw: function (g, pose, step) {
       g.translate(32, 60); g.scale(o.s || 0.95, o.s || 0.95); g.translate(-32, -61); var die = pose === 'die', p = die ? 'hit' : pose;
@@ -50,7 +52,12 @@ function echo(n, o) {
 }
 function legs(g, step, c, boot, o) { o = o || {}; [[o.x0 || 25.8, step === 1 ? 2 : 0], [o.x1 || 37, step === 2 ? 2 : 0]].forEach(function (L, i) { part(g, function (g) { RR(g, L[0] - 3.6, 48, 7.2, 11.6 - L[1], 2.4); }, i ? c : sh1(m(c)), { sd: 1.4, hl: 0.7 }); part(g, el(L[0] + 1.2, 59.6 - L[1], 4.8, 2.3), boot || EC.D, { sd: 0.7, hl: 0.7 }); }); }
 // 빈 얼굴: 눈도 입도 없는 매끈한 얼굴
-function noFace(g, o) { o = o || {}; part(g, function (g) { g.moveTo(18.6, 24); g.quadraticCurveTo(18.6, 11, 32, 11); g.quadraticCurveTo(45.6, 11, 45.4, 25); g.quadraticCurveTo(45, 34, 38.4, 36.6); g.quadraticCurveTo(32, 38.4, 26, 36.4); g.quadraticCurveTo(18.6, 33, 18.6, 24); g.closePath(); }, o.c || EC.f, { sd: 4, hl: 1.2 }); part(g, el(20.4, 27.4, 2.8, 3.4, -0.1), o.c || EC.f, { sd: 1, hl: 0.4 }); }
+function noFace(g, o) { o = o || {}; part(g, function (g) { g.moveTo(18.6, 24); g.quadraticCurveTo(18.6, 11, 32, 11); g.quadraticCurveTo(45.6, 11, 45.4, 25); g.quadraticCurveTo(45, 34, 38.4, 36.6); g.quadraticCurveTo(32, 38.4, 26, 36.4); g.quadraticCurveTo(18.6, 33, 18.6, 24); g.closePath(); }, o.c || EC.f, { sd: 4, hl: 1.2 }); part(g, el(20.4, 27.4, 2.8, 3.4, -0.1), o.c || EC.f, { sd: 1, hl: 0.4 }); faceOn(g); }
+function faceOn(g) {      // 겉옷 (stem.js) 이 얼굴을 고를 때만
+  if (FACE.k === 'black') { [[28, 26.4], [38.6, 26]].forEach(function (e) { g.fillStyle = '#0c0a14'; g.beginPath(); E(g, e[0], e[1], 3.1, 4.4); g.fill(); }); curve(g, 30.4, 33.4, 33.2, 32.2, 36, 33.2, '#4a3c48', 1.1); }
+  else if (FACE.k === 'sleep') { curve(g, 24.6, 26, 28, 29, 31.2, 26, '#2a2430', 1.4); curve(g, 35.4, 25.8, 38.8, 28.8, 42, 25.8, '#2a2430', 1.4); part(g, circ(33.6, 32.4, 1.7), '#7a4a55', { sd: 0, hl: 0, ln: 0.6 }); part(g, circ(42.6, 32.6, 3.2), '#dff4ff', { sd: 0.6, hl: 0.8, ln: 0.6 }); }
+}
+N.echoKit = { EC: EC, legs: legs, noFace: noFace, arm: function () { return arm.apply(null, arguments); }, xf: xf };
 function arm(g, x0, y0, h, c, r, hand) { part(g, cap(x0, y0, h[0], h[1], r || 2.6), c, { sd: 1.1, hl: 0.8 }); part(g, circ(h[0], h[1], (r || 2.6) + 0.1), hand || EC.f, { sd: 0.8, hl: 0.6 }); }
 
 // ───────── 졸개: 끊긴 아홉 ─────────
@@ -311,7 +318,6 @@ echo('echo_darkPriest', { s: 0.93, cut: [[26, 0.07], [47, -0.05]],
   },
   lite: function (g, pose) { if (pose === 'die') return; halo(g, 52.4, 19, pose === 'cast' ? 17 : 10, '#5ff0dd', pose === 'cast' ? 0.75 : 0.5); }
 });
-at('darkPriest', [14, 15, 'mire'], { sprite: 'echo_darkPriest', name: '끊긴 의원' });
 
 // 끊긴 문지기: 챙 모자를 쓴 수위. 문은 없어졌는데 차단기만 메고 서 있다
 echo('echo_soldier', { s: 0.94, cut: [[25.4, 0.06], [46, -0.05]],
@@ -337,8 +343,6 @@ echo('echo_soldier', { s: 0.94, cut: [[25.4, 0.06], [46, -0.05]],
     });
   }
 });
-at('soldier', [16], { sprite: 'echo_soldier', name: '끊긴 문지기' });
-at('archer', [16], { sprite: 'echo_skelArcher', name: '끊긴 활잡이' });
 
 // 끊긴 말잡이: 멈춘 회전목마를 아직 타고 있는 이. 늘 같은 자리를 돈다
 echo('echo_darkKnight', { s: 0.9, cut: [[31, 0.05], [45, -0.07]],
@@ -364,7 +368,6 @@ echo('echo_darkKnight', { s: 0.9, cut: [[31, 0.05], [45, -0.07]],
     g.restore();
   }
 });
-at('darkKnight', [16, 'mire'], { sprite: 'echo_darkKnight', name: '끊긴 말잡이' });
 
 // ───────── 보스 (어스름이 앉은 모습과 걷힌 모습이 함께 만들어진다) ─────────
 // 사람 얼굴의 두 눈. o.lid 0 뜬 눈 … 1 감은 눈 · o.bag 눈밑 그늘 빛깔 · o.iris
