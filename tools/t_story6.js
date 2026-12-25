@@ -25,6 +25,23 @@ module.exports = async function (p, shot, L) {
     }
     return;
   }
+  // 그림의 열쇠와 층: 원고가 거는 것마다 그림이 있고, 층 하나를 켜면 바탕 그림과 달라진다 (이름을 잘못 적은 층은 여기서 걸린다)
+  const pics = await ev(async () => {
+    const SAME = { 'helmetOpen.closed': 1, 'starsTwenty.down': 1 };      // 바탕 그림과 같은 뜻으로 적은 층
+    const use = new Map(), bad = [], raw = DS.storyFit; DS.storyFit = l => l;
+    try { [DS.LORE.prologue, DS.LORE.ending].concat(...DS.SCENARIOS.map(x => [x.intro, x.outro])).forEach(ls => ls.forEach(l => { if (l && l.pic) use.set(l.pic + JSON.stringify(l.layer || {}), [l.pic, l.layer || {}]); })); } finally { DS.storyFit = raw; }
+    if (!DS.SCENE6) return { n: use.size, bad: ['scene6.js 가 없다'] };
+    const look = (k, y) => { const e = DS.scenePic(k, y, { w: 130, h: 260, fresh: 1 }); return !e ? '' : e.innerHTML.replace(/s6-\d+/g, '') + [...e.querySelectorAll('canvas')].map(c => c.toDataURL()).join(); };
+    for (const [k, y] of use.values()) {
+      if (!DS.storyPic(k, y)) { bad.push(k + ' 그림이 없다'); continue; }
+      const full = look(k, y); if (!full) bad.push(k + ' 안 그려진다');
+      for (const n of Object.keys(y)) if (!SAME[k + '.' + n] && look(k, { [n]: y[n] }) === look(k, {})) bad.push(k + ' 의 층 ' + n + ' 이 아무것도 바꾸지 않는다 ' + JSON.stringify(y));
+      await new Promise(r => setTimeout(r));
+    }
+    ['dawn', 'windy', 'stone', 'coast', 'isle', 'desert', 'mire', 'spire', 'ash', 'end', 'home', 'last'].forEach(z => { if (!DS.storyPic('land_' + z)) bad.push('바탕 land_' + z); });
+    return { n: use.size, bad };
+  });
+  A(!pics.bad.length, '그림 ' + pics.n + '가지의 열쇠와 층 ' + pics.bad.join(' · '));
   let lines = 0;
   for (const [cls, route] of [['arc', '---'], ['mag', 'aaa'], ['inf', 'bbb'], ['cle', 'aba']]) {
     const d = await ev(([base, cls, route]) => {

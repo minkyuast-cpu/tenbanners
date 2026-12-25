@@ -35,7 +35,8 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.msnForce('nofall'));
   await sleep(400);
   c = await ev(() => { var e = document.getElementById('msn'); return e ? { cls: e.className, t: e.innerText, hid: e.hidden } : null; });
-  A(c && !c.hid && /pop/.test(c.cls) && /단톡방 · 훈수/.test(c.t) && /이번 판은 아무도 쓰러지지 마라/.test(c.t) && /해내면/.test(c.t), 'battle start: the 단톡방 throws a condition in a chat bubble — ' + (c && c.t.replace(/\n/g, ' / ')));
+  const AIR = await ev(() => DS.MSN_TXT.air);      // 3화를 깨기 전에는 「선대」 방이 없어 윤슬의 방송이 말한다
+  A(c && !c.hid && /pop/.test(c.cls) && c.t.includes(AIR.head) && c.t.includes(AIR.c.nofall.t) && /해내면/.test(c.t), 'battle start: 윤슬's broadcast throws a condition in a chat bubble — ' + (c && c.t.replace(/\n/g, ' / ')));
   await shot('msn_pop');
   await sleep(5000);
   c = await ev(() => { var e = document.getElementById('msn'); return e ? { cls: e.className, t: e.innerText, hid: e.hidden, top: e.getBoundingClientRect().top, qb: document.getElementById('top').getBoundingClientRect().bottom } : null; });
@@ -59,7 +60,7 @@ module.exports = async function (page, shot, L) {
   for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('.ov .result.res2 .msnres'))); i++) await sleep(250);
   await sleep(900);
   c = await ev(() => { var r = document.querySelector('.ov .result.res2 .msnres'), s = DS.G.save; return { t: r ? r.innerText.replace(/\n/g, ' ') : '', ok: r && r.classList.contains('ok'), pick: DS.chPick(s, 3), ember: Object.keys(s.gear).filter(function (k) { return /~ember/.test(k); }).length, tk: s.tickets, last: DS.msnLast }; });
-  A(c.pick === 'b' && c.ember === 1 && /선대 단톡방|단톡방 · /.test(c.t) && (c.ok ? /다 살아 왔네.*훈수 성공, \+\d+골드/.test(c.t) : /못 지켰구나.*훈수 놓침/.test(c.t)),
+  A(c.pick === 'b' && c.ember === 1 && c.t.includes(AIR.who) && (c.ok ? c.t.includes(AIR.c.nofall.ok) && /훈수 성공, \+\d+골드/.test(c.t) : c.t.includes(AIR.c.nofall.no) && /훈수 놓침/.test(c.t)),
     'result screen: one chat line for the mission (' + c.t + '), choice stored (3 = b) and the 불목 armour is in the bag');
   await shot('result_msn_ok');
   await L.settle(page, 30000); await L.closeAll(page);
