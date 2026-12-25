@@ -36,9 +36,9 @@ module.exports = async (p,shot,L) => {
   }
   await enter({x:14,y:7});
   await tap('[data-twd=more]');
-  A(await ev(()=>['엑스포코아','잡화점','중앙상가','대장간','근린공원','칼 뽑기'].every(x=>document.querySelector('.twork').innerText.includes(x)))&&await legible(),'마을 일의 지명과 용도');
+  A(await ev(()=>['엑스포코아','잡화점','대화공단','대장간','근린공원','칼 뽑기'].every(x=>document.querySelector('.twork').innerText.includes(x)))&&await legible(),'마을 일의 지명과 용도');
   await shot('town');await tap('.twork .findgo');
-  for(const [q,k] of [['대장간','forge'],['중앙상가','forge'],['잡화점','item'],['엑스포코아','item'],['칼무덤','blades'],['근린공원','blades']]){
+  for(const [q,k] of [['대장간','forge'],['대화공단','forge'],['잡화점','item'],['엑스포코아','item'],['칼무덤','blades'],['근린공원','blades']]){
     await p.locator('.findmenu input').fill(q);
     A(await p.locator('.findmenu [data-place='+k+']').isVisible(),q+' 검색');
   }

@@ -97,19 +97,36 @@ function duck(a, ms) { try { if (DS.Audio && DS.Audio.duck) DS.Audio.duck(a, ms)
 var LIT = { w: '#f1ecdf', v: '#9d86ff', g: '#ffc94a' };      // 새는 빛: 흰빛(일반) · 푸른 보랏빛(유니크) · 금빛(전설)
 function litOf(k) { return k === 'leg' ? 'g' : k === 'uq' ? 'v' : 'w'; }
 // ── 그림: 공원(실루엣 판은 가운데 칼을 비운다) · 뽑히는 칼 · 손 · 부적 ──
-var imgC = {};
+var imgC = {}, smC = {};
 function moundSrc(sil) {
   var z = G.zone && G.zone.town ? G.zone : null, th = (z && (z.def || DS.ZONES[z.id] || {}).theme) || ((DS.ZONES[(G.save && G.save.town) || 'haemil'] || {}).theme) || 'grass', se = DS.seasonNow ? DS.seasonNow() : 0;
-  var key = th + ':' + se + ':' + (sil ? 1 : 0);
+  var key = th + ':' + se + ':' + (sil ? 1 : 0) + (fine() && DS.w3Sprite('shop-parkx', DS.w3Leaf(se)) && DS.w3Sprite('shop-park', DS.w3Leaf(se)) ? ':3' : '');
   if (!imgC[key] && DS.bladeMoundCanvas) { try { imgC[key] = DS.bladeMoundCanvas(th, se || 0, 1, { sil: sil }).toDataURL(); } catch (x) { imgC[key] = ''; } }
   return imgC[key] || '';
 }
 var KC = '#1b1626';
+// 고급 차림: 3D 공원 앞에서 도트로 튀지 않게 칼 · 손 · 부적도 여덟 배로 곱게 그린다 (자리와 크기는 도트 그림과 같다)
+function fine() { return !!(DS.blOn && DS.blOn() && DS.w3Sprite); }
+function smooth(w, h, draw) {
+  var cv = document.createElement('canvas'); cv.width = w * 8; cv.height = h * 8; var g = cv.getContext('2d'); g.scale(8, 8); g.lineJoin = g.lineCap = 'round';
+  function ramp(x0, x1, cols) { var a = g.createLinearGradient(x0, 0, x1, 0); cols.forEach(function (c, i) { a.addColorStop(i / (cols.length - 1), c); }); return a; }
+  function poly(p, fill, line) { g.beginPath(); p.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = KC; g.stroke(); } }
+  function pill(x, y, ww, hh, r, fill, line) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, ww, hh, r); else g.rect(x, y, ww, hh); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = KC; g.stroke(); } }
+  draw(g, ramp, poly, pill); return cv.toDataURL();
+}
 var BPAL = { plain: ['#c9cdd8', '#6f7486', '#5a5466', '#8a6a3a'], uq: ['#ddd4fa', '#7a64c0', '#7a5ac8', '#b181e6'], leg: ['#fff4d0', '#e0b85a', '#f6cf57', '#ffe27a'], prot: ['#c9cdd8', '#6f7486', '#5a5466', '#8a6a3a'] };
 function sprite(w, h, draw) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d'); draw(function (x, y, ww, hh, c) { g.fillStyle = c; g.fillRect(x, y, ww, hh); }); return cv.toDataURL(); }
 function bladeSrc(k) {      // 12 × 42: 0 둘레 · 1 머리 · 2~5 자루 · 6 코 · 7~39 날 · 40 끝
   var key = 'b:' + k; if (imgC[key]) return imgC[key];
   var P = BPAL[k] || BPAL.plain;
+  if (fine()) return smC[key] || (smC[key] = smooth(12, 42, function (g, ramp, poly, pill) {
+    poly([[3.6, 8], [8.4, 8], [8.2, 38.4], [6, 41.6], [3.8, 38.4]], ramp(3.6, 8.4, [P[0], '#ffffff', P[0], P[1], P[1]]), 0.45);
+    poly([[5.7, 8], [6.3, 8], [6.2, 36], [5.8, 36]], 'rgba(40,34,60,.28)');
+    pill(4.6, 1.8, 2.8, 5, 0.8, ramp(4.6, 7.4, ['#5a3626', '#a06a44', '#7a4a30', '#3a2018']), 0.4);
+    g.strokeStyle = 'rgba(30,16,14,.5)'; g.lineWidth = 0.35; [3, 4, 5].forEach(function (y) { g.beginPath(); g.moveTo(4.7, y + 0.3); g.lineTo(7.3, y - 0.3); g.stroke(); });
+    pill(0.5, 6, 11, 2, 0.9, ramp(0.5, 11.5, [P[2], P[3], '#fffbe8', P[3], P[2]]), 0.4); pill(5, 5.9, 2, 2.2, 1, '#2fd0b0', 0.35);
+    pill(4.2, 0.3, 3.6, 2.3, 1.1, ramp(4.2, 7.8, [P[2], '#fffbe8', P[3], P[2]]), 0.4);
+  }));
   return (imgC[key] = sprite(12, 42, function (R) {
     R(4, 0, 4, 1, KC); R(3, 1, 6, 5, KC); R(0, 5, 12, 3, KC); R(3, 8, 6, 32, KC); R(4, 40, 4, 1, KC); R(5, 41, 2, 1, KC);
     R(4, 1, 4, 1, P[3]); R(5, 1, 1, 1, '#ffffff');
@@ -119,6 +136,13 @@ function bladeSrc(k) {      // 12 × 42: 0 둘레 · 1 머리 · 2~5 자루 · 6
   }));
 }
 function handSrc() {      // 16 × 22: 주먹(위) · 손목 · 소매가 오른쪽 아래로
+  if (fine()) return smC.hand || (smC.hand = smooth(16, 22, function (g, ramp, poly, pill) {
+    poly([[3.4, 6.4], [9.6, 6.4], [15.4, 22], [8.4, 22]], ramp(4, 15, ['#6a58a0', '#54448a', '#33284f']), 0.6);
+    poly([[3, 5.8], [10, 5.8], [10.8, 8.8], [4, 9.2]], ramp(3, 11, ['#ffe3a0', '#dfae58', '#8f6426']), 0.5);
+    pill(0.8, 0.8, 10, 6, 2.2, ramp(1, 11, ['#ffdcba', '#f0be96', '#c98d66']), 0.6);
+    g.strokeStyle = 'rgba(120,66,44,.7)'; g.lineWidth = 0.4; [3.4, 5.8, 8.2].forEach(function (x) { g.beginPath(); g.moveTo(x, 1.6); g.quadraticCurveTo(x + 0.4, 3.6, x, 5.6); g.stroke(); });
+    pill(0.5, 3.4, 6.2, 2.1, 1, ramp(0.5, 6.7, ['#ffe2c4', '#eab68e']), 0.4);
+  }));
   if (imgC.hand) return imgC.hand;
   return (imgC.hand = sprite(16, 22, function (R) {
     var y, x0;
@@ -127,6 +151,11 @@ function handSrc() {      // 16 × 22: 주먹(위) · 손목 · 소매가 오른
   }));
 }
 function charmSrc() {      // 10 × 16: 누런 종이에 붉은 글씨
+  if (fine()) return smC.charm || (smC.charm = smooth(10, 16, function (g, ramp, poly, pill) {
+    pill(0.5, 0.5, 9, 15, 0.7, ramp(0.5, 9.5, ['#fff3c4', '#f6dd8c', '#d9ba62']), 0.5);
+    g.strokeStyle = '#c0303a'; g.lineWidth = 0.75;
+    [[[5, 1.8], [5, 7.6]], [[3, 3], [7, 3]], [[2.8, 5.2], [7.2, 5.2]], [[2.4, 9.2], [7.6, 9.2], [7, 13.6]], [[3.4, 9.4], [3, 13.6]], [[4.4, 12], [5.8, 12]]].forEach(function (p) { g.beginPath(); p.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); });
+  }));
   if (imgC.charm) return imgC.charm;
   return (imgC.charm = sprite(10, 16, function (R) {
     R(0, 0, 10, 16, KC); R(1, 1, 8, 14, '#f3dc8a'); R(1, 1, 8, 1, '#fff1c0'); R(8, 2, 1, 13, '#d8bc68');

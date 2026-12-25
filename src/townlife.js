@@ -4,14 +4,14 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 if (typeof document==='undefined'||!DS.View) return;
 var V=DS.View.prototype, ambient=V.drawAmbient, sheet;
-var dogW=38, dogH=28, cartW=56, cartH=40, stops=[120,68,120,203];
+var dogW=38, dogH=28, cartW=56, cartH=40, Q=5, stops=[120,68,120,203];
 
 // 걸음과 인사를 한 장에 구워 둔다. 걷는 동안은 발걸음에 맞춰 바퀴와 꽃도 움직인다.
 function market() {
   var c=document.createElement('canvas');
-  c.width=cartW*8*2; c.height=(dogH+cartH)*2;
+  c.width=cartW*8*Q; c.height=(dogH+cartH)*Q;
   var g=c.getContext('2d'), ink='#372030', honey='#f5933c', fur='#fff5db', sun='#ffe48b';
-  g.scale(2,2);
+  g.scale(Q,Q);
   function shape(col,edge) {
     g.fillStyle=col; g.fill();
     if (edge) { g.strokeStyle=ink; g.lineWidth=edge*.83; g.stroke(); }
@@ -139,7 +139,7 @@ function tick(s,u,dt) {
 function stamp(g,a,y,w,h,top) {
   g.save();
   g.translate(a.x,y); g.scale(a.dir,1);
-  g.drawImage(sheet,a.frame*w*2,top*2,w*2,h*2,-w/4,-h/2,w/2,h/2);
+  g.drawImage(sheet,a.frame*w*Q,top*Q,w*Q,h*Q,-w/4,-h/2,w/2,h/2);
   g.restore();
 }
 V.drawAmbient=function (g,dt) {

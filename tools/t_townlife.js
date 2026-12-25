@@ -15,8 +15,8 @@ module.exports=async function (p,shot,L) {
     function draw(n) { for(var j=0;j<n;j++) v.drawAmbient(g,.05); }
     var before=map();
     g.drawImage=function (img,x,y,w,h) {
-      if(w!==76&&w!==112) return;
-      if(h!==56&&h!==80) return;
+      if(w!==190&&w!==280) return;
+      if(h!==140&&h!==200) return;
       if(pic&&pic!==img) same=false;
       pic=img; seen++;
     };
