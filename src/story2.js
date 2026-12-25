@@ -14,6 +14,15 @@ var say = DS.say;
 function V(l, x) { Object.keys(x || {}).forEach(function (k) { l[k] = x[k]; }); return l; }
 function H(t, x) { return V(say('hero', t), x); }
 function C(k, t, a, x) { var l = say(k, t); if (a != null) l.a = a; return V(l, x); }
+// 5.70.0 시조의 영혼 (drama.js soulArt 가 푸르게 그린다)
+//   A('cle', '…', x)        언제나 시조 본인의 말 (가문이 열려 있든 닫혀 있든)
+//   Own({ inf: '…', cav: '…', … 열 병과 모두 }, x)   맹주와 같은 병과의 시조가 말한다
+//   S(['inf','cav'], '지문', x)   지문 위에 시조 여럿을 세운다 · S('own', '지문') 은 맹주 집 시조 · S('all', '지문') 은 열 사람 모두
+//   x.house: 'cle' 그 집 맹주일 때만 · x.other: 'cle' 그 집 맹주가 아닐 때만 · x.whole: 1 다치기 전의 모습 (32화에서만)
+var TEN = ['inf', 'cav', 'fly', 'mar', 'pike', 'arc', 'cle', 'mon', 'mag', 'sha'];
+function A(k, t, x) { return V({ w: '선대 ' + DS.CAST_NAME[k], c: k, t: t, anc: 1 }, x); }
+function Own(o, x) { return V({ w: '선대 ' + DS.CAST_NAME.inf, c: 'inf', t: o.inf, anc: 1, own: o }, x); }
+function S(k, t, x) { return V(k === 'own' ? { t: t, souls: ['inf'], soul0: 1 } : { t: t, souls: k === 'all' ? TEN : k }, x); }
 function G(t, x) { return V(say('chat', t), x); }
 function P(t) { return { w: '선대 {prev}', t: t }; }
 function B(k, t, x) { return V(say(k, t), x); }

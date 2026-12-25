@@ -317,6 +317,10 @@ function letter(sv) {
   return pick === 'a' ? 'l' : pick === 'b' ? 'r' : '-';
 }
 DS.naruSignal = letter;      // 지도도 본편과 같은 순서로 옛 편지와 고개에서 한 선택을 읽는다.
+// 5.70.0 시조의 영혼이 나오는 줄 (story2.js 의 A · own). 가문이 열려 있든 닫혀 있든 언제나 시조 본인이 말한다
+//   own: { inf: 글, cav: 글, … }  지금 맹주의 병과와 같은 집 시조가 말한다 (1화) · house: 'cle' 그 집 맹주일 때만 · other: 'cle' 그 집 맹주가 아닐 때만
+function lordHouse(sv) { var h = sv.chars[sv.hero], c = (h && h.cls) || 'inf'; return (DS.RISE_BASE && DS.RISE_BASE[c]) || (DS.CLASSES[c] && DS.CLASSES[c].master && DS.CLASSES[c].fam ? DS.CLASSES[c].fam : c); }
+DS.lordHouse = lordHouse;
 DS.storyFit = function (lines, sv) {
   sv = sv || (DS.G && DS.G.save);
   if (!Array.isArray(lines) || !sv || !sv.chars) return lines;
@@ -346,6 +350,12 @@ DS.storyFit = function (lines, sv) {
   lines.forEach(function (l) {
     if (l && l.ferry && l.ferry.indexOf(letter(sv)) < 0) return;
     if (l && typeof l === 'object' && l.ch && !DS.chOk(sv, l.ch)) return;      // 2.5.0 판의 선택지
+    if (l && typeof l === 'object' && (l.house || l.other || l.own || l.soul0)) {
+      var lh = lordHouse(sv);
+      if (l.house && l.house !== lh || l.other && l.other === lh) return;
+      if (l.own) { if (!l.own[lh]) return; var oo = Object.create(LINE); Object.keys(l).forEach(function (k) { if (k !== 'own') oo[k] = l[k]; }); oo.c = lh; oo.w = DS.ancName(lh); oo.t = l.own[lh]; l = oo; }
+      if (l.soul0) { var so = Object.create(LINE); Object.keys(l).forEach(function (k) { if (k !== 'soul0') so[k] = l[k]; }); so.souls = [lh]; l = so; }
+    }
     if (l && typeof l === 'object' && l.dz && deadOf().length) return;
     if (hasDead(l)) { if (!deadOf().length) return; l = subDead(l); if (l == null) return; }
     if (l && typeof l === 'object' && l.y && typeof l.t === 'string' && deadOf().length) {      // 단톡방이 이번 대의 사람들로 채워진다
@@ -356,6 +366,7 @@ DS.storyFit = function (lines, sv) {
     if (hasPrev(l)) { if (!prevOf()) return; l = subPrev(l); }
     if (typeof l === 'string') { if (!(K && twoOf(l, K))) out.push(subHero(l, hn)); return; }
     if (!l || typeof l !== 'object' || typeof l.t !== 'string') { out.push(l); return; }
+    if (l.anc || l.souls) { out.push(cpLine(l, hn)); return; }      // 5.70.0 시조의 영혼: 그대로 둔다 (맹주가 같은 집이어도 시조는 따로 있다)
     if (l.c && DS.CAST_NAME[l.c] && l.gone === undefined && l.no === undefined && DS.castAnc(sv, l.c)) {      // 2.4.0: 선대의 훈수로
       if (l.a === '') return;
       var an = Object.create(LINE); an.w = DS.ancName(l.c); an.c = l.c; an.t = subHero(l.a != null ? l.a : l.t, hn); an.anc = 1;

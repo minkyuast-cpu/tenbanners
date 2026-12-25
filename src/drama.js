@@ -284,7 +284,7 @@ function role(w,id,after) {
   if(id===25 && w.indexOf('모르가')!==-1)return '장태산 병실의 의원';
   if(id===26 && w.indexOf('볼코')!==-1)return '대청호에서 만난 선장';
   if(id===27 && w==='잿불의 사도')return '성심당 화덕지기';
-  if(id===27 && w==='선대 등불')return '처음 탑을 세운 열 사람 중 하나';
+  if(id===27 && w===DS.ancName('mon'))return '처음 탑을 세운 열 사람 중 하나';
   if(id===28 && w==='해준')return '갑천 수문에 걸린 뒷칸';
   if(w==='그릇집 주인')return '대전역 종의 추를 맡은 상인';
   if(w==='주방장')return '중앙시장 칼국숫집';
@@ -306,6 +306,24 @@ function role(w,id,after) {
   if(w==='문 안의 목소리' && id>1)return id>=24?'회관 주인 김철수':'옛 맹주 김철수';
   if(w==='어스름의 왕' && id>=25)return '문 너머의 왕';
   return '';
+}
+// 5.70.0 시조의 영혼 (주인 결정: 「선대들의 영혼이 스토리에 등장해서」). 서막에서 다친 모습 그대로를 푸르게 구워 이야기 무대에 세운다.
+//   줄의 anc(말하는 시조 한 사람) 또는 souls: ['inf','cav', …] (지문 위에 여럿) · whole: 다치기 전의 모습 (마지막 화에서만)
+var souls={};
+DS.soulArt=function(cls,whole){
+  var key=cls+(whole?'+':''),c=souls[key]; if(c)return c;
+  var n=!whole&&DS.prologueWoundName&&DS.prologueWoundName(cls)||DS.lookName(cls,10),s=DS.spriteCanvas(n,null,{hd:1}),g;
+  if(!s||!s.width)return null;
+  c=document.createElement('canvas');c.width=s.width;c.height=s.height;g=c.getContext('2d');g.drawImage(s,0,0);
+  g.globalAlpha=.72;g.globalCompositeOperation='color';g.fillStyle='#4fb4ff';g.fillRect(0,0,c.width,c.height);
+  g.globalAlpha=.6;g.globalCompositeOperation='screen';g.fillStyle='#1c4f86';g.fillRect(0,0,c.width,c.height);
+  g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(s,0,0);
+  return souls[key]=c;
+};
+function soulsOf(l){
+  if(!l||typeof l!=='object')return [];
+  if(l.souls)return l.souls.filter(function(k){return DS.CAST_NAME[k];});
+  return l.anc&&DS.CAST_NAME[l.c]?[l.c]:[];
 }
 DS.dramaStage = function(lines,who,opt) {
   var shot=opt&&opt.shot, original=!(shot && shot.gen);
@@ -333,10 +351,10 @@ DS.dramaStage = function(lines,who,opt) {
     sub=shot.gen+'대째　·　전투 전';
     name=who;
   }
-  var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-edge"></div>'+
+  var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-soul"></div><div class="dr-edge"></div>'+
     '<div class="dr-caption"><small><i></i>'+sub+'</small><strong>'+U.esc(name)+'</strong>'+
     (thread && thread.ask ? '<div class="trail-ask">'+U.esc(thread.ask)+'</div>' : '')+'</div><div class="dr-meter"><b></b></div></div>');
-  var view=bg.querySelector('.dr-view'), bar=bg.querySelector('.dr-meter b');
+  var view=bg.querySelector('.dr-view'), soul=bg.querySelector('.dr-soul'), lastSoul='', bar=bg.querySelector('.dr-meter b');
   return {cls:'drama',bg:bg,kind:DS.stageKind,
     // 5.53.0: 맺음의 마지막 줄(다음 화로 넘기는 갈고리)은 한 박자 머문다. 이어 보기와 움직임 줄이기에서는 머물지 않는다.
     hold:function(i){return shot.after && original && !(opt && opt.chain) && !(opt && opt.night) && id>0 && id<=32 && i===plan.length-1 && !G.quiet && !U.calm() ? 900 : 0;},
@@ -367,6 +385,13 @@ DS.dramaStage = function(lines,who,opt) {
         view.dataset.cut=key; last=key;
       }
       bar.style.width=(100*(i+1)/plan.length)+'%';
+      var ks=night?[]:soulsOf(l), sk=ks.join()+(l&&l.whole?'+':'');
+      if(ks.length&&sk!==lastSoul){
+        soul.innerHTML='';
+        ks.forEach(function(k,j){var a=DS.soulArt(k,l.whole),c;if(!a)return;c=document.createElement('canvas');c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.dataset.soul=k;c.style.animationDelay=(j*70)+'ms';soul.appendChild(c);});
+        if(!back&&!still)U.A(ks.length>3?'airChorus':'airLamp');
+      }
+      soul.classList.toggle('many',ks.length>3);soul.classList.toggle('on',!!ks.length);if(ks.length)lastSoul=sk;
       if(!back&&!still){
         var fx=night ? (night.step===2?'airTap':!i?'airLamp':'') : cut.fx;
         if(fx) U.A(fx);
