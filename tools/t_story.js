@@ -384,8 +384,8 @@ module.exports = async function (page, shot, L) {
         na += txt.split('나 때는').length - 1;
         // 6화. 나루가 말한 오늘 아침과 바깥의 시간 차이를 당사자와 후손이 직접 짚는다.
         if (n === 6) [F, P].forEach(function (ls) {
-          if (ls.filter(function (l) { return /고리를 당겨 한빛탑을 세웠.*이천 년 전/.test(l.t); }).length !== 1)
-            bad.push('6번에 한빛탑을 세운 때가 빠짐');
+          if (ls.filter(function (l) { return /고리를 당겨 문을 잠갔.*한빛탑이 선 자리.*이천 년 전/.test(l.t); }).length !== 1)
+            bad.push('6번에 한빛탑이 설 자리에 문을 잠근 때가 빠짐');
         });
         if (/이천 년/.test(txt) && [6,32].indexOf(n) < 0) bad.push(n + '번에 「이천 년」');
         F.forEach(function (l) { if (l.w === '전장 메모') memo.push(l.t); if (l.anc && l.c && anc[l.c]) anc[l.c][act(n)]++; });

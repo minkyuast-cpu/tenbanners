@@ -127,9 +127,14 @@ var T = {
   // 싸움이 남긴 것: 열 선대는 모두 살았고, 저마다 크게 다쳤다 (주인 결정). 있는 그대로, 담담하게 말한다
   after: ['서슬은 손가락 둘을, 너울은 한쪽 다리를 잃었다.\n우레는 다시는 말을 타지 못했다.\n바우는 방패를 들던 팔을 잃었고, 달래는 두 손을 데었다.', '등불은 소리를 듣지 못하게 되었다.\n제비는 다시는 날지 못했다.\n솔개는 한쪽 눈을 잃었고, 슬기는 얼굴을 데었다.\n그믐은 지팡이를 짚고 걸었다.', '열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
   afterShort: ['열 사람은 모두 살아서 집으로 돌아갔다.\n성한 몸으로 돌아간 사람은 없었다.'],
-  dawn: ['긴 밤이 끝나고 해가 떴다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
-  peace: ['이천 년이 흘렀다.\n빛의 탑은 아직 서 있다. 이름은 한빛탑.', '싸우던 사람들의 아이들은 탑 옆에 눌러앉았다.\n사람들은 그곳을 전투민족의 마을이라 불렀다.', '이천 년을 부르다 보니 두 글자만 남았다.\n전민.', '대전 전민동.\n전투민족의 후손들은 요즘 튀김소보루 줄에서만 싸운다.'],
-  peaceShort: ['이천 년이 흘렀다. 빛의 탑은 한빛탑이 되었다.\n전투민족의 마을은 줄여서 전민이 되었다.'],
+  dawn: ['긴 밤이 끝나고 해가 떴다.\n열 사람은 탑에서 불씨를 받아 왔다.'], dawnShort: ['긴 밤이 끝나고 해가 떴다.'],
+  peace: [
+    '갑천 가에 천막을 쳤다.\n돌아올 사람들이 길을 찾도록\n밤마다 등잔에 불을 밝혔다.',
+    '천막 자리에 마을이 생겼다.\n전투민족의 마을, 줄여서 전민.\n아이들은 나룻배로 학교에 다녔다.',
+    '갑천에 다리가 놓이고 도시가 자랐다.\n사람들은 빛의 고리를 유리로 둘러\n전망대를 만들었다.',
+    '이천 년 뒤, 대전 전민동.\n한빛탑의 불이 두 번 깜빡였다.\n회관 등잔도 두 번 깜빡였다.'
+  ],
+  peaceShort: ['이천 년 뒤, 대전 전민동.\n빛의 고리는 한빛탑의 전망대가 됐다.\n탑이 깜빡이자 회관 등잔도 깜빡였다.'],
   last: '오늘, 누가 깃발을 들 것인가.'
 };
 DS.PROLOGUE_TEXT = T;
@@ -818,17 +823,18 @@ BP.step = function (dt) {
     // 쓰러진 병사의 자리는 뒤에서 달려온 병사가 채운다. 빛줄기가 지나간 뒤로는 뒤에 남은 사람이 있는 집만 (쓸려 간 집의 빈자리는 비어 있다)
     if (this.moreQ.length && sim.t >= this.moreQ[0].t) { var q = this.moreQ.shift(), own = sim.byId[q.o]; var rs = own && !own.dead ? this.rear.filter(function (r) { return r.on && r.cls === own.cls; })[0] : null; if (own && !own.dead && (rs || !this.beams.length) && this.soldier(own, rs ? rs.x : own.x, rs ? rs.y : Math.min(P.mh - 2, own.y + 8))) { this.more++; if (rs) rearTake(this.rearL, rs); } }
     if (this.kim && !this.kim.dead) this.kim.hp = this.kim.mhp;
-    // 큰 빛줄기가 지나간 줄은 한동안 비어 있다: 그 안으로 들어선 병사는 탄 자리 밖으로 물러선다 (줄을 다시 세울 때까지)
-    if (this.gap && sim.t < this.gap.until) {
-      var G0 = this.gap, gm = (G0.x0 + G0.x1) / 2;
-      for (i = 0; i < this.sol.length; i++) {
-        s = this.sol[i]; if (s.dead || s.x <= G0.x0 || s.x >= G0.x1) continue;
-        var gp = sim.freeNear(s.x < gm ? G0.x0 - 1 : G0.x1 + 1, s.y, s.mt || 'foot', 4);
-        if (gp && (gp.x <= G0.x0 || gp.x >= G0.x1)) { s.order = null; sim.moveTo(s, gp.x, gp.y); sim.emit({ t: 'move', id: s.id, x: gp.x, y: gp.y, dur: 0.3 }); }
-      }
+  }
+  // 전열을 점검하는 0.4초 사이에도 병사는 걷는다. 카메라가 비추는 동안은 매 걸음 뒤에 탄 자리를 비운다.
+  var gap = this.gap;
+  if (gap && sim.t < gap.until) {
+    for (i = 0; i < this.sol.length; i++) {
+      s = this.sol[i]; if (s.dead || s.x <= gap.x0 || s.x >= gap.x1) continue;
+      var left = s.x < (gap.x0 + gap.x1) / 2, side = left ? -1 : 1, edge = left ? gap.x0 : gap.x1;
+      // 양옆이 붐빌 때 안쪽 빈칸을 다시 고르지 않게, 탐색 범위를 바깥에만 둔다.
+      var gp = sim.freeNear(edge + side, s.y, s.mt || 'foot', 1) || sim.freeNear(edge + 3 * side, s.y, s.mt || 'foot', 3);
+      if (gp) { s.order = null; sim.moveTo(s, gp.x, gp.y); sim.emit({ t: 'move', id: s.id, x: gp.x, y: gp.y, dur: 0.3 }); }
     }
   }
-  if (sim.result) sim.result = null;      // 이 싸움에는 이김도 짐도 없다
 };
 BP.maul = function (x1, frac) {
   var sim = this.sim, self = this, out = { sol: 0, rear: [], spots: [] }, n = 0;
@@ -1030,9 +1036,9 @@ function open(done, opt, out) {
     function go() { clearTimeout(t); cardNext = null; next(); }
     cardNext = go;
   }
-  function cards(list, next, ms) {
+  function cards(list, next, ms, frame) {
     var i = 0;
-    (function one() { if (i >= list.length) { cardNext = null; return next(); } showCard(list[i++], ms || (cm ? P.cardCalm : short ? P.cardShort : P.card), one); })();
+    (function one() { if (i >= list.length) { cardNext = null; return next(); } if (frame) frame(i); showCard(list[i++], ms || (cm ? P.cardCalm : short ? P.cardShort : P.card), one); })();
   }
   function hideCard() { card.hidden = true; cardNext = null; tapEl.hidden = true; }
   function tapCard() { if (cardNext && performance.now() - cardAt >= P.guard) { var f = cardNext; A('tap'); guard(f); return true; } return false; }
@@ -1777,10 +1783,13 @@ function open(done, opt, out) {
     failAt('peace');
     phase('peace'); hideCard(); bgm('night');
     if (art && art.stop) { try { art.stop(); } catch (x) {} } art = null;
-    var box = document.createElement('div'); box.className = 'prol-town';
-    try { box.innerHTML = DS.daejeonArt ? DS.daejeonArt('strip').replace('viewBox="0 156 900 378"', 'viewBox="70 150 760 480"').replace('xMaxYMid meet', 'xMidYMid slice') : ''; } catch (x) { box.innerHTML = ''; }      // 전민동의 저녁 풍경 (daejeon.js): 한빛탑이 가운데 서 있다
+    var box = document.createElement('div'); box.className = 'prol-town prol-years' + (cm ? ' calm' : '');
+    box.dataset.age = short ? '3' : '0';
+    if (DS.daejeonYears) box.innerHTML = DS.daejeonYears();
     setPic('town', box);
-    cards(short ? T.peaceShort : T.peace, lastCard);
+    cards(short ? T.peaceShort : T.peace, lastCard, short ? P.cardCalm : 5700, function (i) {
+      box.dataset.age = short ? '3' : String(i);
+    });
   }
   function lastCard() {
     failAt('last');

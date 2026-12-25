@@ -1921,6 +1921,78 @@ DS.parcelArt=function(k){
   var base=k==='lock'||k.indexOf('porch')===0||k.indexOf('seat')===0||k.indexOf('reply')===0||k.indexOf('market')===0||k.indexOf('rail')===0||k.indexOf('maru')===0||k.indexOf('lake')===0||/^(address|replies|pebble|voices|twoSpoons|thirdSpoon|litKitchen|breath|firstBell|otherBell|bellDusk|snag|lastBoat|towBoat|cutBoat|soup)$/.test(k)?'<svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">':DS.daejeonArt(scene).slice(0,-6);
   return base+group('data-bakery="'+k+'"',k==='lock'?seal():parcelArt(k))+'</svg>';
 };
+// 한 자리에서 바라본 갑천. 유리 전망대를 씌운 뒤에도 고리와 등잔의 자리는 움직이지 않는다.
+DS.daejeonYears=function(){
+  var ink='#142039', cream='#fff2be', orange='#ef8849';
+  function grad(id,a,b,c){
+    return '<linearGradient id="yr-'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".69" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>';
+  }
+  function band(cls,s){return group('class="yr-'+cls+'"',s);}
+  function roof(x,y,i){
+    return group('transform="translate('+x+' '+y+')"',
+      r(-28,-32,56,32,'#bd7656')+r(-28,-31,25,31,'#533d49')+
+      r(2,-21,17,12,'#ffd286')+r(9,-21,2,12,ink)+r(-20,-22,12,22,ink)+
+      (i%2?p('M-39-29Q-33-56-8-52Q19-58 36-29Z','#dfa75a'):p('M-40-35Q-21-34-10-54L25-53Q26-39 41-35L25-28H-27Z','#243555'))+
+      l('M-35-31H34','#392842',5)+r(24,-29,4,29,ink));
+  }
+  function crane(x,y,d){
+    return group('transform="translate('+x+' '+y+') scale('+d+' 1)"',
+      l('M0 0V-150H10V0M-45-150H131V-160H-45ZM-42-160L4-191L120-160M4-191V-155M91-150V-80',ink,4)+
+      times(6,function(i){return l('M0-'+25*i+'l10-25',ink,3);})+
+      r(-14,-174,17,14,orange)+r(-42,-151,24,20,ink)+r(74,-80,34,11,'#da9768')+dot(4,-192,4,'#ff7453'));
+  }
+  var first=times(10,function(i){
+    var x=95+59*i+(i>4?64:0), y=446+i%3*6;
+    return p('M'+(x-29)+' '+y+'l27-40 33 40Z',i%2?'#944d42':'#e6ad74')+
+      p('M'+(x-13)+' '+y+'l11-36 9 36Z',ink)+r(x-4,y-72,3,42,ink)+p('M'+(x-1)+' '+(y-71)+'l27 8-27 10Z','#e15340');
+  });
+  var village=times(12,function(i){return roof(38+i*64,436+i%3*8,i);})+
+    times(6,function(i){return roof(97+i*96+(i>=3?75:0),466-i%2*4,i+1);});
+  var ford=times(15,function(i){return r(i*55,489+i%3*4,32,8,'#3e3950');});
+  var wood=r(0,482,840,11,'#462c32')+l('M0 482H840','#efaf6a',3)+times(13,function(i){return r(i*66,470,7,61,ink);})+
+    l('M0 472H840','#41293a',4);
+  var ferry=p('M528 537h130l-27 15h-86Z',ink)+p('M580 465v68h-45Z','#ffde9e')+l('M580 459v82',ink,4);
+  var city=times(19,function(i){
+    var x=41*i,y=428-(i*27)%80;
+    return r(x,y,36,461-y,'#394361')+r(x,y,8,461-y,'#263456')+r(x+14,y-5,14,5,ink)+
+      times(12,function(j){return r(x+11+j%3*8,y+7+Math.floor(j/3)*8,4,4,(i+j)%3?'#ffd997':'#5c6886');});
+  });
+  var beam=group('transform="translate(396 459)"',
+    p('M-75 0L-12-252H12L75 0Z','#ffde7e44')+p('M-34 0L-4-269H4L34 0Z','#fff3c1')+
+    l('M-37 0L-7-121L0-269L7-121L37 0','#ffe689',6));
+  var halo='<ellipse cx="396" cy="329" rx="57" ry="14" fill="none" stroke="#ffaf52" stroke-width="12"/>'+
+    '<ellipse cx="396" cy="329" rx="57" ry="14" fill="none" stroke="#fffacb" stroke-width="5"/>';
+  var glass=group('transform="translate(396 459)"',tower());
+  var bridge=arch(135,107,'#578bdf','#87ecff')+arch(292,112,'#ee5058','#ffbf97')+
+    r(0,490,810,14,ink)+r(0,488,810,4,cream)+r(0,497,810,3,'#ff826a')+
+    times(6,function(i){return p('M'+i*149+' 504h30l-7 10v15h-16v-15Z',ink);});
+  var lamp=group('transform="translate(146 345)"',
+    l('M0-86V-12',ink,5)+r(-22,-14,44,57,'#aa583a')+r(-17,-10,34,45,'#ffbc51')+
+    band('wick',dot(0,11,57,'#ffb53326')+dot(0,11,33,'#ffda6366')+p('M0 30Q-16 28 2-5Q15 27 0 30Z','#ffffd6'))+
+    r(-24,40,48,7,ink)+p('M-28-12L-6-28H6L28-12Z',ink)+l('M-17-12L-13 41M17-12L13 41',ink,4));
+  return '<svg data-city="years" viewBox="16 134 760 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+
+    grad('dawn','#387dae','#ffda9c','#b86747')+grad('noon','#3684bf','#ffe69c','#e26b3e')+
+    grad('dusk','#433a76','#ff9562','#a05250')+grad('night','#101631','#76669b','#ff9d88')+
+    grad('water','#4787a1','#233b64','#091934')+'</defs>'+
+    r(0,130,820,372,'url(#yr-dawn)')+band('village',r(0,130,820,372,'url(#yr-noon)'))+
+    band('works',r(0,130,820,372,'url(#yr-dusk)'))+band('now',r(0,130,820,372,'url(#yr-night)')+
+      times(44,function(i){return dot(31*i%813,140+137*i%213,1+i%2,cream);}))+
+    band('sun',dot(569,270,79,'#fff6aa25')+dot(569,270,59,'#fff7c639')+dot(569,270,42,'#fff7d1'))+
+    p('M42 283l68-12 43 6h90l71 6ZM418 247l67-9 51 4h102l62 5Z','#ffebd17f')+
+    p('M0 392L78 312L143 384L265 308L338 382L411 358L535 403L656 314L729 378L855 311V490H0Z','#50517b')+
+    p('M0 421Q155 339 267 399T530 410T813 365V490H0Z','#24505b')+
+    band('camp',first)+band('village',village)+band('city',city)+
+    band('works',crane(277,455,1)+crane(661,465,-1))+
+    band('light',beam)+band('glass',glass)+band('ring',halo)+
+    p('M0 452Q114 433 187 451T351 451T535 451T810 425V486H0Z',ink)+
+    r(0,471,820,144,'url(#yr-water)')+times(87,function(i){
+      var x=i*131%806,y=473+i*43%143;return r(x,y,5+i*13%48,2,i%3?'#67cfdf66':'#ffc78e99');
+    })+band('reflection',times(17,function(i){return r(380-i*1.2+i%3*6,475+i*7,25+i*2,4,'#ffda87ae');}))+
+    band('camp',ford)+band('village',wood+ferry)+band('works',wood)+band('now',bridge)+
+    p('M0 129H85L200 245L257 259L200 275L80 258V615H0Z','#10192e')+
+    p('M0 595Q88 518 198 574L284 596L454 608L551 590L650 604L810 539V620H0Z',ink)+lamp+'</svg>';
+};
+
 DS.daejeonArt=function(scene){
   var day=scene==='dawn', deep=scene==='below', strip=scene==='strip', top=day?'#6883aa':deep?'#05132b':'#121633',
     rim=day?'#ffe6b0':deep?'#397791':'#ff9f84', lights=bank(day,!strip), moon=day?'#fff9dd':'#fff1c6';

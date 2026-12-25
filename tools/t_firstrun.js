@@ -1,5 +1,5 @@
 // 「첫걸음 안내」 (firstrun.js · 주인 요청): 처음 하는 사람이 「새로 시작」을 누르면 이름 칸보다 먼저 전체화면과 홈 화면 아이콘을 한 번 권한다
-//   뜨는 때: 이 기기에서 본 적이 없다 · 하던 판이 없다 · 지금 전체화면도 설치한 앱도 아니다 · 둘 가운데 하나는 여기서 된다 (phone.js 의 DS.phone.can)
+//   뜨는 때: 이 기기에서 본 적이 없다 · 하던 판이 없다 · 설치한 앱이 아니다 · 둘 가운데 하나는 여기서 된다 (phone.js 의 DS.phone.can)
 //   되는 단추만 보인다. 어느 것을 고르든 이름 칸으로 넘어간다. 「지금은 그냥 할게요」와 Esc 는 설정에도 있다는 한 줄을 한 번 띄운다.
 //   안에서 오류가 나도 이름 칸까지 간다. 자동 시험 브라우저에서는 DS.firstRunForce 가 있어야 뜨고, DS.prologueOff 면 언제나 뜨지 않는다.
 //   HTML 하나짜리 판에는 phone.js 가 없다: 여기서는 DS.phone 을 흉내 내어 본다. 웹 판 파일로 돌리면(PAGE=../dist/web/index.html) 끝에서 진짜 phone.js 의 길도 본다.
@@ -202,10 +202,12 @@ module.exports = async (page, shot) => {
     A(await ev(() => document.fullscreenElement === document.documentElement) && !c.card && !c.toast, 'web build: the button really goes fullscreen, then the name step comes');
     await ev(() => DS.ui.closeAll()); await sleep(300);
     c = await ev(() => ({ can: DS.phone.can(), w: (DS.firstRunReset(), localStorage.removeItem('tenbanners_firstrun'), DS.firstRunWanted(false)) }));
-    A(c.can.isFull && !c.can.full && !c.w, 'web build: while fullscreen the card is not wanted');
+    A(c.can.isFull && !c.can.full && c.can.home && c.w, 'web build: a fullscreen browser can still offer installation');
     await ev(() => document.exitFullscreen()); await sleep(400);
     await fresh({ stub: false }); await press();
-    await page.click('[data-fr="home"]'); await sleep(600); c = await state();
+    await page.click('[data-fr="home"]');
+    // 처음 누른 직후에는 설치 요청이 늦게 올 수 있어 phone.js가 최대 3.5초를 기다린다.
+    await page.waitForSelector('.ov.phone-help:not(.ghost)', { timeout: 5000 }); c = await state();
     A(c.help && c.card && !c.name && /앱으로 설치/.test(await ev(() => document.querySelector('.ov.phone-help:not(.ghost)').innerText)), 'web build: with no install prompt the icon button opens the instructions from phone.js');
     await shot('web_help');
     await page.click('.ov.phone-help:not(.ghost) [data-close]'); c = await toName('web instructions closed');
@@ -221,8 +223,10 @@ module.exports = async (page, shot) => {
     await fresh({ stub: false });
     await page.click('#s-title [data-phone="size"]'); await sleep(400);
     A(await ev(() => !!document.fullscreenElement && document.querySelector('#s-title [data-phone="size"]').textContent === '전체화면 해제'), 'web build: the title button still toggles fullscreen');
-    await press(); c = await toName('web already fullscreen');
-    A(!c.card, 'web build: someone already fullscreen is not asked');
+    await press(); c = await state();
+    A(c.card && c.btn.join('|') === 'home:' + T.home + '|skip:' + T.skip, 'web build: only install and skip while fullscreen');
+    await page.click('[data-fr="skip"]'); c = await toName('web already fullscreen');
+    A(!c.card && c.name && await ev(()=>!!document.fullscreenElement), 'web build: skip keeps fullscreen and reaches the name step');
     await ev(() => document.exitFullscreen()); await sleep(300);
   } else console.log('  (single file build: no phone.js here, the web-only part ran against a stand-in)');
   console.log('PASS t_firstrun');
