@@ -1949,6 +1949,7 @@ function cerBody(g, cv, x, y, w, cp, spn, pal, flip, step, pose, alpha) {
   if (cp.glow > 0.01) { var wc = DS.spriteCanvas(spn, pal, { flip: flip, tint: '#fff8e0', hd: 1, step: step, pose: pose }); g.globalAlpha = alpha * Math.min(1, cp.glow); g.drawImage(wc, x, y, w, w); }
   g.restore(); g.globalAlpha = alpha;
 }
+function tzOf(w, id) { var o = w.vu[id], z = o && o.bz || 1; return z > 1 ? z : 1 + (z - 1) * 0.6; }      // 이름표는 그 사람의 키를 따라간다 (작은 사람은 조금만 내린다)
 V.drawUnit = function (g, v) {
   if (v.ds && this.drawDeath) { this.drawDeath(g, v); return; }      // r16 fx: 죽음 장면
   if (v.gone) return;
@@ -1968,6 +1969,7 @@ V.drawUnit = function (g, v) {
   var cmd = u.side === 'ally' && u.role === 'cmd', merc = u.side === 'ally' && u.role !== 'cmd' && u.role !== 'shade', boss = u.role === 'boss' && !u.fake;      // 2.5.0: 그림자는 가주 크기로
   // r11 gfx: 아군은 옷차림(장비·나이)을 입힌 이름 — 1초에 한 번만 다시 읽는다. bearer = 깃발을 든 사람(4.0 u.flag, 없으면 지휘관)
   var spn = sp[0]; if ((u.side === 'ally' || u.arSide) && !sp[1] && DS.unitSpriteName) { if (!v.dn || t - v.dnT > 1) { try { v.dn = DS.unitSpriteName(u.arSide ? Object.assign(Object.create(u), { side: 'ally' }) : u); } catch (e0) { v.dn = sp[0]; } v.dnT = t; } spn = v.dn; }
+  var BZ = v.bz = DS.wiBodyOf ? DS.wiBodyOf(spn) : 1;      // 6.6.0 덩치 (bodysize.js)
   var bearer = u.flag != null ? !!u.flag : cmd;
   var lx = 0, ly = 0, K = '#1b1626';
   if (v.lunge) { var q = Math.sin(v.lunge.t * Math.PI) * 4; lx = v.lunge.dx * q; ly = v.lunge.dy * q; }
@@ -2072,7 +2074,9 @@ V.drawUnit = function (g, v) {
   }
   var en = cmd ? (u.enh || 0) : 0, EF = DS.ENH_FX[DS.enhStep(en)] || null, sX = Math.round(px + lx), sY = Math.round(py - 2 + ly + bob);
   var live = !!(cv && cv.art) && !this.calmN && dq < 0 && !cpOn;      // 2.15.0 생기: 새 그림은 발밑을 축으로 숨 쉬고(이어지는 움직임), 내려앉을 때 눌리고, 내디딜 때 늘어난다 (움직임 줄이기면 끈다). 몸에 붙는 윤곽 · 무기 빛도 같이 움직이게 변환으로 감싼다 — 막대 · 표식은 그 밖
-  if (live) { liveOf(v, t, fly, boss); g.save(); g.transform(LVX, 0, 0, LVY, (px + lx + 8) * (1 - LVX), (py + ly + bob + 14) * (1 - LVY)); }
+  if (live) liveOf(v, t, fly, boss);
+  var BX = (live ? LVX : 1) * BZ, BY = (live ? LVY : 1) * BZ;
+  if (live || BZ !== 1) { g.save(); g.transform(BX, 0, 0, BY, (px + lx + 8) * (1 - BX), (py + ly + bob + 14) * (1 - BY)); }
   if (EF && dq < 0 && !white && !big && !merc && !cpOn) enhBack(g, v, u, EF, Math.min(10, en), sX, sY, spn, u.face < 0, step, t);
   var breath = !(cv && cv.art) && v.t >= 1 && !v.lunge && !fly && dq < 0 && !cpOn && Math.sin(t * 2.4 + v.bob * 2) > 0.35;
   if ((u.elite != null || u.gp || u.nmk || u.pitElite || u.pitRare) && u.side === 'enemy' && dq < 0 && !white && !big) {      // 정예 우두머리: 주황 윤곽이 숨 쉰다 (금빛 무리는 금빛 윤곽)
@@ -2104,10 +2108,10 @@ V.drawUnit = function (g, v) {
       if (wm && v.leg) legendGlint(g, v, wm, sX, sY, t);
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
-  if (live) g.restore();
+  if (live || BZ !== 1) g.restore();
   // 체력·틱
   if (v.dying < 0) {
-    var top = py - (big ? 13 : 5) + (fly ? -3 : 0), w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
+    var top = py - (big ? 13 : 5) + (fly ? -3 : 0) - Math.round(19 * (BZ - 1) * 2) / 2, w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
     if (!this.aim && u.side === 'enemy' && DS.forgeTip(this.sim,this.sel,u)) DS.forgeDraw(g,x0-3,top+1);
     // 용병의 체력바는 다쳤거나 싸우는 중에만 — 멀쩡히 걸어 다닐 때는 등급 표식만 머리 위에
     var show = u.side === 'ally' ? (cmd || hp < 1) : (u.aggro || hp < 1);      // 2.8: 멀쩡한 용병은 싸움 중에도 등급 표식만 (난전에서 막대 더미가 줄어든다)
@@ -3041,7 +3045,7 @@ V.drawText = function (g, dt) {
     var nx = Math.max(tw / 2 + 5, Math.min(this.W - tw / 2 - 5, ns.x)), th = ttl ? 26 : 15;
     var below = (nearB || fightN) && ns.y + 8 * k + 1 + th <= this.H - this.inset.bottom;
     // y 는 판의 한가운데. 두 줄 판은 머리 위에서는 위로, 발밑에서는 아래로 한 줄만큼 자란다 (몸을 더 가리지 않게)
-    tags.push({ t: tx, s: ttl, h: th, x: nx, y: (below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20) + (below ? 1 : -1) * (th - 15) / 2, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
+    tags.push({ t: tx, s: ttl, h: th, x: nx, y: (below ? ns.y + 8 * k + 7 : ns.y - 8 * k - 20 - 19 * k * (tzOf(this, uu.id) - 1)) + (below ? 1 : -1) * (th - 15) / 2, low: below, w: tw, sel: uu.id === this.sel, col: uu.enh ? DS.enhColor(uu.enh) : (uu.id === this.sel ? '#f6cf57' : '#efe6d0') });
   }
   tags.sort(function (a, b) { return (b.sel ? 1 : 0) - (a.sel ? 1 : 0) || b.y - a.y; });
   for (ti = 0; ti < tags.length; ti++) {

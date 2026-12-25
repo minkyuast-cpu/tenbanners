@@ -10822,6 +10822,12 @@ html body #app#app#app #s-game #top #chips .chip .cn:not(.two) b { line-height: 
 html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 9px/10px var(--f-ui); font-style: normal; letter-spacing: -.03em; color: var(--a-mute); text-shadow: none; }
 html body #app#app#app #s-game #top #chips .chip .cn.two .ctt { line-height: 9px; }
 html body #app#app#app #s-game #top #chips .chip .cn .ctt:empty { display: none; }
+/* 6.6.0 긴 이름과 긴 단 이름은 자르지 않는다: 초상 곁의 빈 자리까지 칸을 넓히고, 그래도 길면 폭만 좁힌다 (game.js chipFit) */
+html body #app#app#app #s-game #top #chips .chip .cn { margin-left: -4px; margin-right: -3px; }
+html body #app#app#app #s-game #top #chips .chip .cn b { display: block; overflow: visible; max-height: none; text-overflow: clip; white-space: nowrap; }
+html body #app#app#app #s-game #top #chips .chip .cn b > span, html body #app#app#app #s-game #top #chips .chip .cn .ctt { display: block; width: max-content; overflow: visible; text-overflow: clip; transform-origin: 0 50%; }
+html body #app#app#app #s-game #top #chips .chip .cn.two { margin-top: 0; }
+@media (max-width: 380px) { html body #app#app#app #s-game #top #chips .chip .cn { margin-right: 0; } }
 html body #app#app#app #s-game #top #chips .chip .bars { gap: 1px; margin-bottom: 11px; }
 html body #app#app#app #s-game #top #chips .chip .agc { bottom: 1px; }
 @media (orientation: portrait), (orientation: landscape) and (min-height: 561px) {

@@ -65,7 +65,8 @@ module.exports = async (page, shot) => {
   });
   await town();
   c = await checkChips('town 390, three chips', 3);
-  A(c.rows[0].cut, 'in a narrow chip the longest title ends in an ellipsis instead of widening the chip');
+  const fit = await ev(() => { const el = document.querySelector('#chips .chip'), t = el.querySelector('.ctt').getBoundingClientRect(), r = el.getBoundingClientRect(); return { t: el.querySelector('.ctt').textContent, over: t.right - r.right, w: r.width }; });
+  A(!c.rows[0].cut && fit.t === '그레이트 엠퍼러' && fit.over <= 0.5, 'in a narrow chip the longest title is squeezed to fit, not cut, and the chip stays ' + Math.round(fit.w) + 'px wide');
   await shot('town_three');
   await size(320, 640); await town();
   await checkChips('town 320, three chips', 3);

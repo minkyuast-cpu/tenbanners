@@ -1578,6 +1578,24 @@ DS.vetBadge = vetBadge;
 // 이름 밑의 작은 한 줄: 그 단의 병과 이름 (파이터, 카이저 같은 것). 사람 이름만 보여서는 무슨 단인지 알기 어려웠다
 function chipTtl(ch) { var c = DS.CLASSES[ch.cls]; return c && c.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) : ''; }
 function chipNameW(t) { var w = 0; Array.from(String(t || '')).forEach(function (c) { w += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1 : c === ' ' ? 0.3 : /[A-Z0-9mwMW]/.test(c) ? 0.66 : 0.55; }); return w; }      // 이름의 너비 (한글 한 자 = 1)
+// 6.6.0 긴 이름은 띄어쓴 곳에서 두 줄로 나눈다 (「미야모 / 토 무사시」가 되던 것). 띄어쓰기가 없으면 반으로. 넉 자까지는 한 줄
+function chipLines(t) {
+  if (chipNameW(t) <= 4.4) return [t];
+  var w = t.split(' '), best = null, i, a, b, m;
+  for (i = 1; i < w.length; i++) { a = w.slice(0, i).join(' '); b = w.slice(i).join(' '); m = Math.max(chipNameW(a), chipNameW(b)); if (!best || m < best[2]) best = [a, b, m]; }
+  if (best) return [best[0], best[1]];
+  i = Math.ceil(t.length / 2); return [t.slice(0, i), t.slice(i)];
+}
+DS.chipLines = chipLines;
+// 칸보다 긴 줄은 자르지 않고 폭만 좁힌다 (이름의 줄들과 단 이름)
+function chipFit(box) {
+  var L = [], els = box.querySelectorAll('.cn b > span, .cn .ctt'), i;
+  for (i = 0; i < els.length; i++) els[i].style.transform = '';
+  for (i = 0; i < els.length; i++) L.push([els[i], els[i].parentNode.closest('.cn').clientWidth, els[i].scrollWidth]);
+  L.forEach(function (x) { if (x[1] > 0 && x[2] > x[1]) x[0].style.transform = 'scaleX(' + (Math.floor(x[1] / x[2] * 1000) / 1000) + ')'; });
+}
+DS.chipFit = chipFit;
+window.addEventListener('resize', function () { var b = $('#chips'); if (b && b.firstChild) requestAnimationFrame(function () { chipFit(b); }); });
 DS.hudRepaint = function () { try { if (G.sim && G.save) { renderChips(); renderActs(); } } catch (x) { if (DS.DEBUG) throw x; } };      // 4.1.0 고급: 그림 느낌을 바꾸면 위 띠의 얼굴 · 기술 칸도 새 그림으로
 function renderChips() {
   var box = $('#chips'), sv = G.save, sim = G.sim; box.innerHTML = ''; G.chipEls = {};
@@ -1589,10 +1607,10 @@ function renderChips() {
     var uid = 'c' + id, u = sim && sim.byId[uid];
     var nm = DS.charName(ch);      // 클래스명은 길다 — 이름은 한 줄을 통째로 쓰고, 단·레벨은 얼굴 아래에 둔다
     // 2.6.1: 「봇 2세」가 「봇 …」으로 잘렸다 — 대수(「2세」)는 초상 왼쪽 아래의 작은 표로 옮기고 이름 칸은 이름만 쓴다. 긴 이름은 글씨를 줄이고, 그래도 넘치면 두 줄 (style.css .cn.n3 · .two · .tiny)
-    var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), ncl = nw > 6.2 ? ' two tiny' : nw > 3.1 ? ' two' : nw > 2.6 ? ' n3' : '';
+    var gm = /^(.*\S)\s+(\d+)세$/.exec(nm), base = gm ? gm[1] : nm, nw = chipNameW(base), lines = chipLines(base), ncl = lines.length > 1 ? ' two' : nw > 2.6 ? ' n3' : '';
     // r26 art: 둥근 초상 테(--hc 가문 색) · 문장은 테 왼쪽 위 · 레벨은 초상 밑 알약 · 이름 옆 작은 「n단」 · 체력 막대 뒤에 흰 잔상(lag)
     var el = h('<button class="chip' + (u ? '' : ' down') + '" data-u="' + uid + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '" style="--hc:' + (DS.FLAG[ch.cls] || '#c9a96a') + '"><span class="por ' + DS.gfrCls(DS.gradeOfCh(sv, ch), { lord: id === sv.hero }) + '" data-gp="' + (id === sv.hero ? 'c' + id : (DS.bearer && DS.bearer(sv, ch) ? 'm' + DS.bearer(sv, ch).id : '')) + '">' + charSpr(ch, 1.5) + '</span>' + (gm ? '<i class="cgen num" aria-hidden="true">' + gm[2] + '세</i>' : '') + (DS.houseCrestOf ? '<i class="ccr">' + DS.houseCrestOf(sv, ch, 16) + '</i>' : '') + (id === sv.hero && DS.lgBadge ? DS.lgBadge(sv).replace('lgxgen', 'lgxgen chipg') : '') + '<em class="lv num">' + DS.tierOfL(ch.L) + '단 <i>Lv' + DS.lvOfL(ch.L) + '</i></em>' +
-      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + esc(base) + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
+      vetBadge(vetOfCh(sv, ch)) + '<span class="cn' + ncl + '"><b>' + lines.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(base.indexOf(' ') > 0 ? ' ' : '') + '</b><i class="ctt">' + esc(chipTtl(ch)) + '</i></span><small class="tr clv num">Lv' + DS.lvOfL(ch.L) + '</small>' +
       '<span class="bars"><i class="hp"><u class="lag"></u><u class="v"></u></i><i class="mp"><u></u></i><i class="tk"><u></u></i></span><span class="md"></span><i class="urd" aria-hidden="true">필</i><i class="crs" aria-hidden="true">예</i><span class="ghost">' + icon('skull', 16) + '<b>쓰러짐</b><small>' + esc(nm) + '</small></span></button>');
     // 누르고 있는 동안 다른 이가 다쳐도 손을 뗄 때 바뀐 적을 치지 않는다.
     var aidDown;
@@ -1618,7 +1636,7 @@ function renderChips() {
   DS.xpHud.mount(G);
   if (G.chipEls[G.sel]) G.chipEls[G.sel].el.classList.add('sel');
   G.mdT = 0;
-  chipFollow(G.sel, true); chipEdges(box);
+  chipFit(box); chipFollow(G.sel, true); chipEdges(box);
 }
 // ───────── 2.2.2 칩 줄 밀기 ─────────
 //   손가락: 브라우저의 가로 스크롤(관성 · scroll-snap 이 칩 가장자리에 맞춘다). 마우스·펜: 끌면 직접 밀고, 놓으면 관성 뒤 가장 가까운 칩 가장자리로.
@@ -2966,7 +2984,7 @@ function onEvents(evs) {
   }
   if (expDrop && G.sim === sim) { try { DS.xpHud.reward(G, expDrop); } catch (x) { loopErr(x, 'xp'); } }
   if (G.huntDirty) { G.huntDirty = false; updateQuest(); }
-  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) c.tt.textContent = tt2; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
+  if (lvl) { refreshUnits(); for (var id in G.chipEls) { var c = G.chipEls[id], ch2 = sv.chars[+id.slice(1)]; if (ch2 && c.L !== ch2.L) { var pro0 = DS.tierOfL(ch2.L) > DS.tierOfL(c.L); c.L = ch2.L; c.lv.innerHTML = DS.tierOfL(ch2.L) + '단 <i>Lv' + DS.lvOfL(ch2.L) + '</i>'; if (c.tr) c.tr.textContent = 'Lv' + DS.lvOfL(ch2.L); if (c.tt) { var tt2 = chipTtl(ch2); if (c.tt.textContent !== tt2) { c.tt.textContent = tt2; chipFit(c.el); }; } if (!calm()) { c.el.classList.remove('lvup', 'promo'); void c.el.offsetWidth; c.el.classList.add('lvup'); if (pro0) c.el.classList.add('promo'); } var nb = $('.cn b', c.el), nn = DS.charName(ch2); if (nb && nb.textContent !== nn) { nb.textContent = nn; nb.parentNode.classList.toggle('long', nn.length >= 7); }; } } if (!G.scn) updateQuest(); renderActs(); }
   // 전투 시작·끝
   if (sim.combat !== G.wasCombat) {
     G.wasCombat = sim.combat;
