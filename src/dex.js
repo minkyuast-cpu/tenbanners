@@ -17,6 +17,7 @@ DS.dexOpen = function (pick) {      // pick: 열자마자 펼칠 몬스터 종�
     detail = function (sel) {
       return '<div class="dexsel' + (sel.n ? ' on' : ' no') + '" role="status">' + '<b>' + esc(sel.n ? sel.name : '???') + '</b><small>' + (sel.n ? '잡은 수 ' + sel.n.toLocaleString() + '마리' : '아직 만나지 못했다') + '</small>' +
         (sel.places.length ? '<p>나오는 곳 · ' + esc(sel.places.map(function (k) { return DS.ZONES[k].name; }).join(', ')) + '</p>' : '') +
+        (sel.kin ? '<p>' + esc(sel.kin) + (sel.other.length ? ' 다른 모습: ' + esc(sel.other.join(', ')) + '.' : '') + '</p>' : '') +
         '<p>' + esc(sel.n ? sel.info : '처음 잡으면 이름이 남고 골드를 받는다.') + (sel.n ? (sel.weak ? ' 약점: ' + esc(sel.weak) + '.' : ' ' + (K - sel.n) + '마리를 더 잡으면 약점이 적힌다.') : '') + '</p></div>';
     };
     var zones = [], by = {};

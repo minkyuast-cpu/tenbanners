@@ -104,7 +104,7 @@ DS.fpDone = function (save, zone, key) { return !!(save && save.fp && save.fp.k 
 function lairMap(zone) { var z = DS.buildZone(zone); if (!z._lair) { z._lair = {}; z.spawns.forEach(function (s) { if (s.lair) z._lair[s.id] = s; }); } return z._lair; }
 function lairName(zone, s, type) {
   var tl = (DS.LORE && DS.LORE.bounty && DS.LORE.bounty.titles) || ['이름난'], Z = DS.ZONES[zone] || {};
-  return tl[((Z.seed || 7) * 5 + s.lair * 11 + s.x) % tl.length] + ' ' + ((DS.ENEMIES[type] || {}).name || '우두머리');
+  return tl[((Z.seed || 7) * 5 + s.lair * 11 + s.x) % tl.length] + ' ' + ((DS.foeLook ? DS.foeLook(type, zone).n : (DS.ENEMIES[type] || {}).name) || '우두머리');
 }
 function houseMerit(save, per) {
   var n = 0; if (!DS.hAdd || !per) return 0;
@@ -179,7 +179,7 @@ DS.playMark = function (z, save, sim) {
     if (p.t === 'chest') { var op = DS.fpDone(save, z.id, p.k); p.done = op; p.label = op ? '' : '보물 상자'; p.sub = ''; p.state = 'open'; p.lx = p.x; p.ly = p.y - 0.9; }
     else if (p.t === 'stele') { p.done = DS.fpDone(save, z.id, p.k); p.label = '선대의 표석'; p.sub = ''; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.1; }
     else if (p.t === 'rest') { p.done = !!(pl && pl.rest[p.k]); p.label = '쉼터'; p.sub = ''; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.1; }
-    else if (p.t === 'lair') { p.done = DS.fpDone(save, z.id, p.k); p.label = '소굴'; p.sub = ''; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.9; }
+    else if (p.t === 'lair') { p.done = DS.fpDone(save, z.id, p.k); p.label = '소굴'; p.sub = p.done ? '' : '어스름이 고인 곳'; p.state = p.done ? 'lock' : 'open'; p.lx = p.x; p.ly = p.y - 1.9; }
     else if (p.t === 'den') {
       var here = !!(B && B.far && B.den === p && !B.u.dead), out = !!(B && !B.far && B.den === p && !B.u.dead);      // out = 보스가 터에서 나와 맞서는 중: 표지를 걷는다 (보스 · 말풍선 · 숫자를 덮던 것)
       p.boss = here ? B.u.name : ''; p.label = here ? B.u.name : out ? '' : '필드 보스의 터'; p.sub = here ? '필드 보스' : ''; p.state = here ? 'next' : 'lock'; p.lx = p.x; p.ly = p.y - 1.5;
@@ -346,7 +346,7 @@ if (rd0) DS.rollDrop = function (save, e, rnd) {
 DS.dexHit = function (save, e) {
   if (!e || e.sum || e.boss || !own(DS.ENEMIES, e.type)) return null;
   if (!save.dex || typeof save.dex !== 'object' || Array.isArray(save.dex)) save.dex = {};
-  var c = save.dex[e.type] = (+save.dex[e.type] || 0) + 1, nm = DS.ENEMIES[e.type].name, out = { type: e.type, n: c };
+  var c = save.dex[e.type] = (+save.dex[e.type] || 0) + 1, nm = DS.foeLook ? DS.foeLook(e.type).n : DS.ENEMIES[e.type].name, out = { type: e.type, n: c };
   if (c === 1) {
     out.gold = Math.round(C.dex.gold * Math.max(1, +e.L || 1) * balGold()); save.gold = (+save.gold || 0) + out.gold;
     note('처음 잡았다: ' + nm + '. 골드 +' + out.gold.toLocaleString());
@@ -373,7 +373,7 @@ DS.dexWeak = function (type) {
 };
 DS.dexList = function (save) {
   var d = (save && save.dex) || {}, seen = {}, out = [];
-  function row(k, zone) { var E = DS.ENEMIES[k]; if (!E || seen[k]) return; seen[k] = 1; var n = +d[k] || 0; out.push({ type: k, zone: zone, name: E.name, sprite: E.sprite, n: n, info: n > 0 ? E.info || '' : '', weak: n >= C.dex.know ? DS.dexWeak(k) : '' }); }
+  function row(k, zone) { var E = DS.ENEMIES[k]; if (!E || seen[k]) return; seen[k] = 1; var n = +d[k] || 0; out.push({ type: k, zone: zone, name: E.name, sprite: E.sprite, n: n, info: n > 0 ? E.info || '' : '', kin: n > 0 && DS.stemKin ? DS.stemKin(k, save) : '', other: n > 0 && DS.stemOther ? DS.stemOther(k, save) : [], weak: n >= C.dex.know ? DS.dexWeak(k) : '' }); }
   for (var z in DS.ZONES) if (DS.ZONES[z].mobs) DS.ZONES[z].mobs.forEach(function (k) { row(k, z); });
   for (var k in DS.ENEMIES) if (d[k] > 0) row(k, '');      // 시나리오 · 갱도에서만 만난 것
   return out;
@@ -470,7 +470,7 @@ function onPlay(e) {
   else if (e.k === 'goldEnd') { if (!e.win) nowT('금빛 무리가 달아났다', 2400); }
   else if (e.k === 'lair') {
     snd('rare');
-    later('소굴을 무너뜨렸다. ' + e.name + ' 격파. 골드 +' + e.gold.toLocaleString() + (e.drops.length ? ', ' + e.drops.map(function (d) { return d.name; }).join(', ') : ''), 4200);
+    later('소굴을 비웠다. 고였던 어스름이 흩어진다. 골드 +' + e.gold.toLocaleString() + (e.drops.length ? ', ' + e.drops.map(function (d) { return d.name; }).join(', ') : ''), 4200);
     if (v) e.drops.forEach(function (d, i) { v.float(e.x, e.y, d.name, (DS.gearCol && DS.gearCol(d.grade)) || '#f6cf57', { dy: -12 - i * 9, life: 2.4, big: true, delay: 0.4 }); });
     if (e.drops.length && DS.lootCall) DS.lootCall(e.drops, { delay: 1200 });
     DS.playMarkZone();

@@ -26,7 +26,7 @@ function mark(s, type) {
 // 쪽지 한 장에 적을 것. why: 'meet' 마주침 · 'first' 처음 잡음 · 'weak' 약점을 알아냄
 DS.dexSlipInfo = function (save, type, why, gold) {
   var E = DS.ENEMIES[type]; if (!E) return null;
-  var n = +((save && save.dex) || {})[type] || 0, K = know(), o = { type: type, why: why, n: n, sprite: E.sprite, name: n > 0 ? E.name : '???', pct: Math.min(100, Math.round(n / K * 100)) };
+  var n = +((save && save.dex) || {})[type] || 0, K = know(), W = DS.foeLook ? DS.foeLook(type) : { n: E.name, s: E.sprite }, o = { type: type, why: why, n: n, sprite: W.s, name: n > 0 ? W.n : '???', pct: Math.min(100, Math.round(n / K * 100)) };
   var weak = n >= K ? DS.dexWeak(type).split('. ').slice(0, 2).join('. ') : '';
   if (why === 'first') { o.tag = '새 기록'; o.line = '골드 +' + (+gold || 0).toLocaleString() + ' · 약점까지 ' + n + ' / ' + K; }
   else if (why === 'weak') { o.tag = '약점 확인'; o.line = weak; }
@@ -105,7 +105,7 @@ DS.fieldFrame = function (now, evs) {
       // 방금 적힌 기록: 한 줄 알림을 걷고 쪽지로 띄운다
       while (pend.length) {
         var p = pend.shift(); if (p.save !== G.save) continue;
-        var nm = DS.ENEMIES[p.type].name, head = p.why === 'first' ? '처음 잡았다: ' + nm + '.' : '몬스터 도감: ' + nm + '의 약점을 알아냈다';
+        var nm = DS.foeLook ? DS.foeLook(p.type).n : DS.ENEMIES[p.type].name, head = p.why === 'first' ? '처음 잡았다: ' + nm + '.' : '몬스터 도감: ' + nm + '의 약점을 알아냈다';
         for (var i = 0; i < DS.playQ.length; i++) if (DS.playQ[i].indexOf(head) === 0) { DS.playQ.splice(i, 1); break; }
         push(p);
       }

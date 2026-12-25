@@ -4,6 +4,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 if (typeof document === 'undefined' || !DS.ui) return;
 var esc = DS.ui.esc;
+var here = null;      // 지금 보는 입구의 시나리오 (불러내는 졸개의 이름이 그 화의 겉옷을 따른다)
 function moves(b) {
   var list = [];
   function group(body, phase) {
@@ -42,7 +43,7 @@ function effects(s) {
     if (e.t === 'knock') a.push(e.n + '칸 밀기');
     if (e.t === 'blink') a.push('순간 이동');
     if (e.t === 'emerge') a.push('땅에서 솟기');
-    if (e.t === 'summon') a.push((DS.ENEMIES[e.type] || {}).name + ' ' + e.n + '마리 소환');
+    if (e.t === 'summon') a.push((DS.foeLook ? DS.foeLook(e.type, here).n : (DS.ENEMIES[e.type] || {}).name) + ' ' + e.n + '마리 소환');
   });
   return a.join(' · ');
 }
@@ -73,14 +74,16 @@ function detail(m) {
   return grid + '<div><b>' + esc(m.tag + s.name) + '</b><em>' + (s.cast ? '예고 ' + s.cast + '초' : '바로 사용') + '</em><p>' + esc(shape(s)) + '</p><p>' + esc(effects(s)) + '</p>' +
     (grid ? '<small>빨강은 맞는 칸' + (s.tg === 'dir' || s.tg === 'self' ? ' · 금빛은 보스' : ' · 흰 테는 목표') + '</small>' : '') + '</div>';
 }
-DS.gateBrief = function (b) {
+DS.gateBrief = function (b, s) {
+  here = s || null;
   var list = moves(b);
   if (!list.length) return '';
   return '<dt class="gbtitle">보스의 기술<small>눌러 보기</small></dt><dd class="moves gbmoves">' + list.map(function (m, i) {
     return '<button type="button" aria-expanded="false" data-gbm="' + i + '">' + (m.tag ? '<small>' + esc(m.tag) + '</small>' : '') + esc(m.sk.name) + '</button>';
   }).join('') + '</dd><dd class="gbdetail" hidden aria-live="polite"></dd>';
 };
-DS.gateRead = function (btn, b) {
+DS.gateRead = function (btn, b, s) {
+  here = s || null;
   var host = btn.closest('.gbmoves'), panel = host.nextElementSibling, prev = host.querySelector('[aria-expanded="true"]');
   var m = moves(b)[+btn.dataset.gbm];
   if (!m) return;

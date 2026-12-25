@@ -3941,7 +3941,7 @@ function foeArt(s) {      // 그 싸움의 얼굴: 보스(큰 몸이면 큰 그�
   try {
     if (B && B.sz && DS.bigPortrait) { cv = DS.bigPortrait(s.boss, B.sz[0], B.sz[1], 4); add(cv); }
     if (B && !out.length) add(DS.spriteCanvas(B.sprite, B.pal, { hd: 1, flip: true }));
-    if (!B && s && s.mobs && DS.ENEMIES) s.mobs.slice(0, 3).forEach(function (m) { var E = DS.ENEMIES[m]; if (E) add(DS.spriteCanvas(E.sprite, '', { hd: 1, flip: true })); });
+    if (!B && s && s.mobs && DS.ENEMIES) s.mobs.slice(0, 3).forEach(function (m) { var E = DS.ENEMIES[m]; if (E) add(DS.spriteCanvas(DS.foeLook ? DS.foeLook(m, s).s : E.sprite, '', { hd: 1, flip: true })); });
   } catch (e) {}
   return out;
 }

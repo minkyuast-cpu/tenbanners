@@ -106,7 +106,7 @@ DS.dealOpen = null;      // 지금 떠 있는 창 (시험)
 function open(run, s, of) {
   var have = run.deals, m = DS.dealMul(have), cl = calm();
   var h = '<div class="result deal' + (cl ? ' calm' : '') + '"><i class="deal-fog" aria-hidden="true"></i><p class="eyebrow">' + s.pit + '층 아래, 어둠 속에서</p><h2 class="deal-h">어스름의 거래</h2>' +
-    '<p class="deal-sub">한 장을 받는다. 이번 갱도가 끝날 때까지 간다.</p><div class="deal-row">';
+    '<p class="deal-sub">어스름이 속삭인다. 한 장 받고 어깨를 조금만 빌려 달란다. 이번 갱도가 끝나면 도로 내린다.</p><div class="deal-row">';
   of.forEach(function (k, i) {
     var c = D.up[k], n = cnt(have, k);
     h += '<button class="dealc" data-deal="' + k + '" style="--i:' + i + ';--c:' + c.c + '" aria-pressed="false" aria-label="' + esc(c.n + '. ' + c.t) + '"><span class="dealc-in"><i class="deal-pip tl" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-pip br" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-ic">' + embRich(c, k) + '</i><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span>' +

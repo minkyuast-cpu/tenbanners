@@ -64,7 +64,7 @@ DS.moonWolfSpec = function (save, zone, x, y) {
   var u = DS.enemySpec('wolf', L, o);
   if (!u) return null;
   var hk = curve(W.hp, pl), ak = curve(W.atk, pl);
-  u.name = '달 먹는 늑대'; u.title = '붉은 달의 사냥꾼'; u.moonWolf = 1; u.night = 1;
+  u.name = '달 먹는 늑대'; u.title = '달못의 달을 노리는 그늘'; u.moonWolf = 1; u.night = 1;
   u.hp = u.mhp = Math.round(u.mhp * hk); u.atk = Math.round(u.atk * ak); if (u.mag) u.mag = Math.round(u.mag * ak);
   u.exp = Math.round((u.exp || 0) * W.exp); u.gold = Math.round((u.gold || 0) * W.gold);
   return u;
@@ -234,7 +234,7 @@ function tick(v) {
   var on = DS.isBlood(s), no = DS.nightNo(s), field = G.sim.mode === 'zone' && !G.scn && G.zone && !G.zone.town;
   if (on && (state !== 1 || lastNo !== no)) {
     state = 1; lastNo = no;
-    if (!G.scn) { band('amb', '붉은 달', '붉은 달이 떴다', field ? '무리가 사나워진다. 잡은 만큼 상을 받는다' : '들판의 무리가 사나워진다. 나가면 사냥이 시작된다', 3800); U.A('bossIn'); }
+    if (!G.scn) { band('amb', '붉은 달', '붉은 달이 떴다', field ? '어스름이 달을 한입 물었다. 잡은 만큼 상을 받는다' : '어스름이 달을 물어 무리가 사나워진다. 나가면 사냥이 시작된다', 3800); U.A('bossIn'); }
   } else if (!on && state === 1) {
     state = 0;
     var m = s.moon && s.moon.n === lastNo ? s.moon : null;

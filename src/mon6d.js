@@ -119,7 +119,7 @@ function clayHead(g, pose) {      // 한쪽으로 튼 상투, 붉은 끈, 볼의
   crack(g, [26, 27, 27.4, 22.6, 25, 19.6], CL.a, 1); crack(g, [25, 34.6, 27, 37], CL.a, 1);
 }
 function claySpear(g) { P(g, cap(0, 16, 0, -24, 1.3), '#6e4a34', 0.7, 0.4); P(g, D('M-2.4 -23 Q-6 -22 -7 -26 Q-3 -26 -2.6 -29 Q-4 -34 0 -41 Q4 -34 2.6 -29 Q3 -26 7 -26 Q6 -22 2.4 -23 Z'), CL.br, 1.2, 0.8); line(g, [0, -38, 0, -26], css(sh1(m(CL.br))), 0.8); P(g, D('M-2 -21 Q-6 -16 -4 -11 L0 -14 L3 -10 Q5 -16 2 -21 Z'), '#c8433c', 0.9, 0.5); }
-function clayP(g, pose, step) {
+function clayP(g, pose, step, wp, shield) {      // wp · shield: 손에 쥔 것과 앞에 세운 것 (stemart.js 의 흙인형 칼잡이 · 방패)
   if (pose === 'die') {
     P(g, B([7, 60, 9, 52, 18, 47, 30, 49, 36, 55, 36, 60]), CL.G, 2.2, 1); P(g, V([10, 58, 14, 50, 20, 52, 18, 59]), CL.a, 1, 0.6); P(g, V([26, 60, 28, 53, 35, 54, 34, 60]), CL.A, 1, 0.6);
     g.save(); g.translate(46, 47); g.rotate(0.5); g.scale(0.72, 0.72); g.translate(-32, -25); clayHead(g, 'die'); g.restore(); popped(g, 24, 28, 0.95); clock(g, 24, 53, 4.4, { fly: 1 }); return;
@@ -133,10 +133,11 @@ function clayP(g, pose, step) {
     clock(g, 31.6, 47, 5.6);
     P(g, D('M19 36 Q31 33 44 36 Q47 40 42 41.6 Q31 39.4 21 41.6 Q16.6 40 19 36 Z'), '#c8433c', 1.4, 0.8);
     clayHead(g, pose);
-    turn(g, h[0], h[1], ra, 1, 1, function () { g.translate(0, pose === 'atk' ? 4 : 0); g.scale(0.92, 0.92); claySpear(g); });
-    P(g, cap(42, 40.4, h[0], h[1], 2.8), CL.a, 1.1, 0.8); P(g, el(42, 39.6, 4.8, 4, 0.2), CL.g, 1.4, 0.9); P(g, circ(h[0], h[1], 2.8), CL.h, 0.7, 0.6);
+    turn(g, h[0], h[1], ra, 1, 1, function () { g.translate(0, pose === 'atk' ? 4 : 0); g.scale(0.92, 0.92); (wp || claySpear)(g); });
+    P(g, cap(42, 40.4, h[0], h[1], 2.8), CL.a, 1.1, 0.8); P(g, el(42, 39.6, 4.8, 4, 0.2), CL.g, 1.4, 0.9); P(g, circ(h[0], h[1], 2.8), CL.h, 0.7, 0.6); if (shield) shield(g, pose);
   });
 }
+N.clayP = clayP; N.clayCL = CL;
 add('lost_lizard', { g: 'lost', draw: clayP, glow: lostGlow, lite: function (g, p) { if (p === 'die') return; shine(g, 24, 17, p === 'cast' ? 3.4 : 2, '#eafff6', 0.8); if (p === 'cast') halo(g, 51, 14, 13, '#8fe6d8', 0.6); } });
 wear('lizard', { sprite: 'lost_lizard', old: 'lizard' });
 
@@ -440,7 +441,6 @@ stars('frostWisp', 0.88, function (M) {
       topStar(g, 18.6, 5.8, 5.6, '#ffd84e', M);
     }); } };
 });
-at('frostWisp', [17], { sprite: 'star_frostWisp_dim', name: '꺼진 등불' });
 // 별 번개지기: 구름을 이고 선 작은 별 아이
 function kid(o, M) { return N.dream.make(Object.assign({ st: 0, side: 0, ear: 'none', gap: 3.7 }, o), M); }
 stars('stormcaller', 0.92, function (M) {
