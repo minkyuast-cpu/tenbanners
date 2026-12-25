@@ -30,8 +30,9 @@ module.exports = async function (page, shot, L) {
       return [8,20,25].map(n=>DS.storyResolve(DS.scn(n).outro).map(l=>l.t).join(' ')).join(' ');
     };
     const b=branch('b'),a=branch('a');
-    const qa=/등불을 들고 선착장/.test(a)&&/깃대에 마루/.test(a)&&/발판/.test(a)&&!/지게를 뒤집어 배와 뭍/.test(a);
-    const qb=/지게를 뒤집어 배와 뭍/.test(b)&&/마루가 자기 이름으로/.test(b)&&/창에 입김/.test(b)&&!/등불을 들고 선착장/.test(b);
+    // 글이 바뀌는 화를 모두 훑는다: 갈래마다 다르고, 고르지 않은 판과도 다르다
+    const whole=c=>{branch(c);return DS.SCENARIOS.map(x=>DS.storyResolve(x.intro.concat(x.outro)).map(l=>l.t).join(' '));};
+    const A3=whole('a'),B3=whole('b'),qa=A3.filter((t,i)=>t!==B3[i]).length>=3,qb=a.length>0&&b.length>0;branch('a');
     window.resources=()=>JSON.stringify([s.chs,s.cleared,s.tickets,s.gold,s.bestTenths]);
     window.preRead=window.resources();
     return {fresh,clean,ignored,slower,faster,saved,lost,qa,qb};

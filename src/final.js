@@ -527,13 +527,13 @@ var VP = DS.View && DS.View.prototype;
 // 다섯째 막의 김철수: 쥔 것도 없는데 두 팔이 내려오지 않는다. 벌린 두 팔과, 손끝에서 오르는 빛을 몸 위에 얹는다
 function lordArms(g, v, t) {
   if (v.dying >= 0) return;
-  var x = v.x * 16 + 8, y = v.y * 16 + 5, k, i;
+  var x = v.x * 16 + 8, y = v.y * 16 + 9.6, k, i;
   g.save(); g.globalAlpha = v.alpha == null ? 1 : v.alpha; g.lineCap = 'round';
   for (k = -1; k <= 1; k += 2) {
-    var sx = x + k * 3.4, hx = x + k * 10.4, hy = y - 4.6 + Math.sin(t * 2.4 + k) * 0.4;
-    [['#1a130f', 4.2], ['#6a7a5a', 2.8]].forEach(function (q) { g.strokeStyle = q[0]; g.lineWidth = q[1]; g.beginPath(); g.moveTo(sx, y + 2.6); g.lineTo(x + k * 7.2, y + 0.8); g.lineTo(hx, hy); g.stroke(); });
-    g.fillStyle = '#1a130f'; g.beginPath(); g.arc(hx, hy, 2.1, 0, 7); g.fill(); g.fillStyle = '#e0ac7c'; g.beginPath(); g.arc(hx, hy, 1.4, 0, 7); g.fill();
-    for (i = 0; i < 3; i++) { var f = (t * 0.5 + i / 3) % 1; g.fillStyle = 'rgba(255,240,190,' + (0.75 * (1 - f)).toFixed(2) + ')'; g.fillRect(hx - 0.5 + k * f * 1.5, hy - 3 - f * 9, 1, 2.4); }
+    var sx = x + k * 1.9, hx = x + k * 5.6, hy = y - 5.2 + Math.sin(t * 2.4 + k) * 0.25;
+    [['#1a130f', 2.7], ['#6a7a5a', 1.7]].forEach(function (q) { g.strokeStyle = q[0]; g.lineWidth = q[1]; g.beginPath(); g.moveTo(sx, y); g.lineTo(x + k * 4.3, y - 1.4); g.lineTo(hx, hy); g.stroke(); });
+    g.fillStyle = '#1a130f'; g.beginPath(); g.arc(hx, hy, 1.35, 0, 7); g.fill(); g.fillStyle = '#e0ac7c'; g.beginPath(); g.arc(hx, hy, 0.85, 0, 7); g.fill();
+    for (i = 0; i < 3; i++) { var f = (t * 0.5 + i / 3) % 1; g.fillStyle = 'rgba(255,240,190,' + (0.75 * (1 - f)).toFixed(2) + ')'; g.fillRect(hx - 0.4 + k * f * 1.2, hy - 2.4 - f * 8, 0.8, 2); }
   }
   g.restore();
 }
