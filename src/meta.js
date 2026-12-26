@@ -173,10 +173,10 @@ DS.autoEquip = function (save, ch) {
   return changed;
 };
 
-// 강화: 골드(DS.enhCost)를 내고 굴린다. 실패하면 장비가 부서진다 — 강화 보호 부적(ref.prot, save.items.prot)을 쓰면 실패해도 그대로. 무기·방어구 같은 확률표.
+// 강화: 골드(DS.enhCost)를 내고 굴린다. 실패하면 장비가 부서진다 — 강화 보호 부적(ref.prot, save.items.prot)을 바르면 실패해도 그대로 (바른 부적은 성공해도 사라진다). 무기·방어구 같은 확률표, 부서지지 않는 장비만 rateN.
 //   골드가 모자라면 null (화면은 단추에서 미리 막는다). 돌려주는 것에 cost(낸 골드)·kept(실패했지만 남음)·prot(부적을 썼다)
 // ref = { ch: 지휘관 id, sl: 'w'|'a' (없으면 'w'), prot: 부적을 쓸까 } (입고 있는 장비) 또는 { id: 가방의 장비, prot }
-DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.ENH.rate[g.enh + 1] : 0; };
+DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] : 0; };
 DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
   if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || g.enh >= DS.ENH.max) return null;
@@ -184,13 +184,14 @@ DS.enhance = function (save, ref, rnd) {
   var cost = DS.enhCost ? DS.enhCost(g) : 0;
   if (cost && !((save.gold || 0) >= cost)) return null;
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
-  save.gold -= cost;
-  var ok = (rnd || Math.random)() * 100 < DS.ENH.rate[g.enh + 1], nid = g.base + '+' + (g.enh + 1);
-  if (!ok && (safe || prot)) { if (prot) save.items.prot--; return { ok: false, kept: true, prot: prot, from: g, to: null, rate: DS.ENH.rate[g.enh + 1], cost: cost }; }      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
+  var rate = DS.enhTable(g)[g.enh + 1];
+  save.gold -= cost; if (prot) save.items.prot--;      // 7.0.1 (주인의 말): 바른 부적은 성공해도 사라진다
+  var ok = (rnd || Math.random)() * 100 < rate, nid = g.base + '+' + (g.enh + 1);
+  if (!ok && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
   if (ch) { ch[sl] = ok ? nid : null; if (save.lock && save.lock[id] && !(save.gear[id] > 0)) { delete save.lock[id]; if (ok) save.lock[nid] = 1; } }      // 실패하면 부서져 사라진다
   else { save.gear[id]--; if (!save.gear[id]) delete save.gear[id]; if (ok) save.gear[nid] = (save.gear[nid] || 0) + 1;
     if (save.lock && save.lock[id] && !save.gear[id]) { delete save.lock[id]; if (ok) save.lock[nid] = 1; } }      // 잠금은 강화한 물건을 따라간다 (실패해 부서지면 기록만 지운다)
-  return { ok: ok, from: g, to: ok ? DS.gear(nid) : null, rate: DS.ENH.rate[g.enh + 1], cost: cost };
+  return { ok: ok, from: g, to: ok ? DS.gear(nid) : null, prot: prot, rate: rate, cost: cost };
 };
 // 캐릭터 능력치 (장비 포함). 2.1.0: 장비 수치는 그 깃발 줄의 레벨(= 든 사람의 개인 레벨)과 병과로 (DS.gearAt)
 DS.charStats = function (ch) {

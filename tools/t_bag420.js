@@ -25,7 +25,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { window.__r0 = Math.random; Math.random = function () { return 0.999; }; document.querySelector('[data-loot-open="lance.A~hex"]').click(); }); await sleep(500);
   await ev(() => { var b = document.querySelector('.ov [data-loot-enh]'); if (b) b.click(); }); await sleep(600);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-enh-go], .enhgo, .btn.gold, .btn.red'); var bs = [].map.call(o.querySelectorAll('button'), function (x) { return x.innerText.replace(/\s+/g, ' ').trim(); }); return { cls: o.className, bs: bs }; });
-  const goTxt = c.bs.filter(function (t) { return /^강화 \d+%|부서져도 강화한다|^강화한다/.test(t); })[0];
+  const goTxt = c.bs.filter(function (t) { return /^부적 바르고 강화/.test(t); })[0];
   A(!!goTxt, 'the forge ask window offers the roll (' + c.bs.join(' | ') + ')');
   await ev((t) => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); var b = [].filter.call(o.querySelectorAll('button'), function (x) { return x.innerText.replace(/\s+/g, ' ').trim() === t; })[0]; b.click(); }, goTxt); await sleep(3200);
   c = await ev(() => { Math.random = window.__r0; var s = DS.G.save, o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { lock: !!s.lock['lance.A~hex'], gear: s.gear['lance.A~hex'] || 0, plus: s.gear['lance.A~hex+1'] || 0, t: o.innerText.replace(/\s+/g, ' ') }; });
