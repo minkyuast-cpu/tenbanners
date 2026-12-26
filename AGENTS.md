@@ -143,6 +143,7 @@
 | 덩치 | 6.6.0. `src/bodysize.js` 의 표에서 위인마다 키를 정한다 (0.66에서 1.26, 없으면 1). 보이는 것만 바꾼다: 칸과 능력치는 그대로. 초상 칩의 긴 이름은 `DS.chipLines`(띄어쓴 곳에서 나눔)와 `DS.chipFit`(폭만 좁힘). 시험 `t_bodysize`. |
 | 친구의 부대 | 6.7.0 (주인의 말). `src/squadview.js`. 남에게 보이는 이름은 `DS.playerName(save)`(처음에 적은 이름)이다. 맹주 영웅의 이름을 쓰지 않는다. 부대 글(`DS.squadPack` · `DS.squadRead`)은 공개 기록의 `x.sq` 와 구경 장면의 여섯째 칸에 실린다. 저장소가 `sq` 를 막으면 그 칸만 빼고 다시 올린다(`sqNo`). 시험 `t_squadview` · `t_watch`. |
 | 계승식 | 6.9.0 (주인의 말). 부대 탭 맹주 칸의 「물려주기」(`data-nk`) → `handover.js` 의 창 → `src/passing.js` `DS.passScene`. 규칙은 `DS.nkDo` 그대로이고 장면은 보여 주기만 한다. 짧은 연출 · 움직임 줄이기 · `DS.PASS.off` 는 예전 장면(cine 'handover'). 시험 `t_passing` · `t_rules26`. |
+| 숙적 난입 | 8.3.0. `src/nemraid.js` (`DS.NEMRAID`). 살아 있는 숙적이 시나리오 싸움에 뛰어든다. 60초 안에 쓰러뜨리면 복수 보상과 함께 가주 모두의 필살 게이지가 가득 찬다. 쓰러진 적은 `sim.units` 에서 곧 지워지니 남은 수는 처음 수에서 빼서 센다. `tools/h_nemraid.js`, `tools/t_nemraid.js`. |
 | 합동 필살기 | 8.2.0. `src/jointult.js` (`DS.JOINT`). 인연(`u._wb.k`)으로 이어진 두 위인이 10초 안에 필살기를 이어 쓰면 둘째의 피해 × 1.25 와 함께 내리치는 한 방. 연무장과 결투, 11단 혼자 나가는 싸움에는 걸리지 않는다. 봇으로 재니 늘 인연 부대여도 난이도는 그대로다. `tools/h_joint.js`, `tools/t_joint.js`. |
 | 도전 결투의 재미 셋 | 8.1.0 (주인의 말). `src/duelfun.js`: 필살 대결(명령 `g`, 결과만 오간다. 누르는 때는 제 화면에서 잰다), 싸움터 뽑기(`DS.DUELFIELD`, 씨앗에서 정한다), 한마디(명령 `e`, 정해진 글만). `momentum.js` 끝에서 붙는다. 실시간의 두 기기가 같아야 하니 난수는 `sim.rand` 만 쓴다. `tools/h_duelfun.js`, `tools/h_live.js`, `tools/t_duelfun.js`. |
 | 무술대회의 보정 | 8.1.0 (주인의 말: 10단 이하는 모두 11단 레벨 1의 능력치로). `arena.js` 의 `DS.tourneySpec`, `TN.even`. 병과 배율 `cls` 는 이길 확률을 재서 맞춘 것이다. 1:1 대결과 전당에는 걸지 않는다. `tools/t_evenup.js`. |

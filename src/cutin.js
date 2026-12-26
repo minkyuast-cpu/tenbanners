@@ -85,6 +85,10 @@ DS.cutin = function (kind, o) {
       var pl = document.getElementById('trioplate'); if (d && pl) { pl.classList.add('cn4'); setTimeout(function () { pl.classList.remove('cn4'); }, 1750); }      // 가운데 이름판의 글 상자는 컷인이 대신한다 (빛살은 그대로)
       return d;
     }
+    if (kind === 'raid') {      // 8.3.0 숙적 난입 (nemraid.js): 우리 앞사람과 숙적이 마주 선다
+      if (!o.foe) return 0;
+      return show('boss', { tag: o.tag || '', name: o.name || '', sub: o.sub || '', pics: [o.by ? unitPic(o.by, false) : null], foe: unitPic(o.foe, true), c: '#ff4d6d', snd: 'slam' });
+    }
     if (kind === 'joint') {      // 8.2.0 합동 필살기 (jointult.js): 두 사람의 초상이 갈라 선다
       if (!o.a || !o.b) return 0;
       return show('joint', { tag: o.tag || '', name: o.name || '', sub: unitName(o.a) + ' · ' + unitName(o.b), pics: [unitPic(o.a, false), unitPic(o.b, true)], c: '#ffd75e', snd: 'slam' });

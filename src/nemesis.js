@@ -621,6 +621,8 @@ if (P) {
   }, tick0);
 }
 
+DS.nemKit = { peek: peek, ctx: ctx, lead: lead, hpAvg: hpAvg, ring: ring, spawn: spawn, leave: leave, now: calNow, name: fullName, trait: function (R) { return TRAIT[R.tr] || TRAIT.tough; }, jo: jo };      // 8.3.0 난입 (nemraid.js) 이 같은 손을 쓴다
+
 // ───────── 목록 (화면 · 시험이 읽는다) ─────────
 DS.nemList = function (s) {
   var S = peek(s); if (!S) return { live: [], past: [], bg: [], max: N.max };
@@ -670,7 +672,7 @@ function ban(kind, eye, title, sub, ms) {
   void e.offsetWidth; e.className = 'on ' + kind + (calm() ? ' calm' : '');
   clearTimeout(e._t); e._t = setTimeout(function () { e.className = 'out ' + kind; e._t = setTimeout(function () { e.className = ''; e.innerHTML = ''; }, 320); }, ms || 2600);
 }
-DS.nemBan = ban;
+DS.nemBan = ban; DS.nemKit.hud = function (sim, u) { hudShow(sim, u); }; DS.nemKit.cap = lvT;
 var Q = [], scene = null, seenSim = null, hudU = null, hudT = 0;
 // 맞붙은 숙적은 보스처럼 위에 체력 막대가 뜬다 (게임의 #boss 를 빌린다 — 쓰러지면 게임이 스스로 감춘다. 진정해 돌아가면 여기서 감춘다)
 function hudShow(sim, u) {
