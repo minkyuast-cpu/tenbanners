@@ -19,7 +19,7 @@ module.exports=async function(page,shot,L){
     DS.G.quiet=true;
     const z=DS.legDex(s).filter(x=>x.kind==='zone'),w=z.filter(x=>DS.gear(x.id).slot==='w').map(x=>x.id),a=z.filter(x=>DS.gear(x.id).slot==='a').map(x=>x.id);
     [w[0],w[0],w[0],a[0],a[1],a[2],w[3]+'+6'].forEach(id=>DS.lootPut(s,id,{at:'들판'}));
-    DS.ui.persist();DS.openMenu('bag');
+    DS.ui.persist();DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();
     return [w[0],a[0]];
   });
   await L.sleep(480);await shot('bag');

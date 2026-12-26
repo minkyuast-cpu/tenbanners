@@ -25,4 +25,28 @@ A((() => { const D = mk('inf', 'mag', 3); let q; for (let i = 0; i < 60000 && !D
 { let ok = true; for (let i = 1; i < 60; i++) for (const s of ['arA', 'arB']) { const z = DS.duelZone(i, s); if (z - F.good / 2 < 0 || z + F.good / 2 > 1 || DS.duelGrade(z, z) !== 2 || DS.duelGrade(z + F.good, z) !== 0) ok = false; } A(ok && DS.duelNeedle(0) === 0 && Math.abs(DS.duelNeedle(F.sweep) - 1) < 1e-9 && F.run < F.me, '바늘과 칸'); console.log('     금빛 위에 머무는 때 ' + Math.round(F.gold * F.sweep * 1000) + 'ms, 초록 ' + Math.round(F.good * F.sweep * 1000) + 'ms'); }
 // ⑥ 연무장 집안 대결과 무술대회에는 붙지 않는다
 A(!DS.arenaDuel(SP.inf, SP.mag, { seed: 5 }).field, '집안 대결은 그대로다');
+// 두 종류가 겹치거나 막 닫힌 창 위에 다음 선택이 뜨지 않는다. 무승부 재대결은 같은 판이다.
+{
+  let overlap = 0, shortest = Infinity, afterHand = 0, afterClash = 0;
+  for (let seed = 1; seed <= 16; seed++) {
+    const D = mk('inf','cav',seed);
+    let last = '', closed = 0;
+    for (let i = 0; i < 20000 && !D.done; i++) {
+      const kind = () => D.rps ? 'hand' : D.clash ? 'clash' : '';
+      const before = kind();
+      if (D.rps && D.rps.res == null) {
+        D.rpsPick('arA',1,D.rps.id); D.rpsPick('arB',0,D.rps.id);
+      }
+      D.step(.0125,false,.025);
+      const now = kind();
+      if (D.rps && D.clash) overlap++;
+      if (before && !now) { last = before; closed = D.sim.t; }
+      if (now && !before && last && now !== last) {
+        shortest = Math.min(shortest, (D.sim.t - closed) / DS.DUEL_PACE);
+        if (last === 'hand') afterHand++; else afterClash++;
+      }
+    }
+  }
+  A(!overlap && afterHand && afterClash && shortest >= 3-1e-6, '두 방향 전환 '+afterHand+'/'+afterClash+', 겹침 '+overlap+', 가장 짧은 전투 '+shortest.toFixed(2)+'초');
+}
 console.log(fail ? 'FAILED ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

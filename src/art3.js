@@ -315,6 +315,83 @@ function mount(g, M, H, S, maskOnly, at0) {
   if (!maskOnly && M.front) M.front(g, H, S);
 }
 DS.WI_MOUNT = DS.WI_MOUNT || {};
+// 공용 말과 비룡을 타지 않는 위인. 병과, 이동과 공격은 그대로이고 그림과 가면에만 적용한다.
+(function (M) {
+  function use(ids, def) { ids.split(' ').forEach(function (id) { if (!M[id]) M[id] = def; }); }
+  function panel(g, points, col) {
+    part(g, function (g) { poly(g, points); }, col, { sd: 1.3, hl: .65, ln: .9 });
+  }
+  function speed(col) {
+    return { none: true, under: function (g) {
+      line(g, [5,49,23,49], col, 1.3);
+      line(g, [1,54,15,54], '#fff6dc', .9);
+      line(g, [9,60,23,60], col, 1.8);
+    } };
+  }
+  use('donquixote jjangi dpool walker maitogai buggy denji rak kiyoung donkey', { none: true });
+  use('hannibal skat cassie yoruichi', speed('#94e4ff'));
+  use('minato zenitsu flash hani', speed('#ffcf63'));
+  // 바퀴와 범퍼가 달린 작은 차체
+  use('taku', { at: [31,42,.82], draw: function (g) {
+    panel(g,[8,49,12,37,36,36,47,45,57,47,59,55,7,55],'#edf1f8');
+    panel(g,[14,45,17,38,35,38,44,45],'#446182');
+  }, front: function (g) {
+    panel(g,[7,46,46,46,59,48,59,55,7,55],'#f3f1de');
+    line(g,[7,52,59,52],'#28334b',3);
+    panel(g,[48,47,58,48,57,51,48,50],'#ffe792');
+    [17,46].forEach(function (x) { dot(g,x,55,6,'#151729'); dot(g,x,55,3.6,'#9296ad'); dot(g,x,55,1.6,'#414962'); });
+  } });
+  function air(back) { return { at: [31,43,.82], tilt: .11, back: back }; }
+  use('peterpan thor seonnyeo narae sera vegeta frieza ochako hitsugaya douner superman tinker', air(function (g) {
+    curve(g,5,40,10,44,24,45,'#d1ecff',1.1);
+    curve(g,13,55,27,59,44,55,'#8fccec',1.2);
+    dot(g,46,51,1,'#ffe7aa'); dot(g,9,46,.8,'#fff6ce');
+  }));
+  use('toni buzz icarus johnny mustang',air(function (g) {
+    panel(g,[27,37,35,46,8,60,13,53,2,55],'#f98942');
+    panel(g,[30,40,33,45,15,54,19,49,12,50],'#fff1a0');
+    dot(g,8,49,1.2,'#ffad4b'); dot(g,4,60,1,'#ffd976');
+  }));
+  use('ribawi mikasa',air(function (g) {
+    line(g,[17,43,62,12],'#e7faff',1.2); line(g,[14,44,59,5],'#739cbd',1);
+    panel(g,[12,41,23,39,26,46,15,49],'#7c93a1');
+    line(g,[5,53,15,47],'#e7faff',1.8);
+  }));
+  // 양쪽으로 접히는 날개. 나무 뼈대와 천, 금속 깃 두 가지.
+  function wings(cloth, edge, tip) { return { at:[31,44,.84], back:function (g) {
+    for (var j = 0; j < 2; j++) {
+      g.save();
+      if (j) { g.translate(64,0); g.scale(-1,1); }
+      if (cloth) {
+        panel(g,[31,30,4,14,3,32,8,31,13,39,18,37,21,44,31,42],edge);
+        line(g,[4,14,13,39,29,34,8,31],tip,1.3);
+        line(g,[4,14,21,44],tip,1);
+      } else {
+        for (var n = 2; n >= 0; n--) {
+          var y = 13 + n*8, x = 2 + n*3;
+          panel(g,[28,31+n*3,x,y,x+3,y+10,14,35+n*4,27,42],n === 1 ? tip : edge);
+          line(g,[x+3,y+6,21,33+n*3],'#fff4cb',.85);
+        }
+      }
+      g.restore();
+    }
+  } }; }
+  use('davinci jeongpyeonggu pororo',wings(true,'#ebc382','#89523a'));
+  use('sam joaquin',wings(false,'#8399bc','#d8ecf2'));
+  use('earhart',wings(false,'#be4248','#ff8564'));
+  use('beru',wings(false,'#675193','#a08ed1'));
+  use('aladdin',{ at:[31,45,.84], draw:function(g) {
+    panel(g,[3,49,24,47,60,47,54,55,33,59,16,57,6,54],'#6b46b5');
+    curve(g,6,51,28,61,57,50,'#ffda76',1.6);
+    [6,10,14,49,53].forEach(function (x) { line(g,[x,54,x-3,58],'#ffc65b',1.5); });
+  } });
+  use('honggildong',{ at:[31,44,.84], draw:function(g) {
+    [[9,53,4],[17,51,6],[29,50,8],[44,51,6],[52,51,4]].forEach(function(a){
+      dot(g,a[0],a[1],a[2]+.9,'#456997');dot(g,a[0],a[1]-1,a[2],'#dbf4fa');
+    });
+    curve(g,18,51,29,63,49,51,'#c1e6fa',5);
+  } });
+})(DS.WI_MOUNT);
 // 묘사 → 그림 층 (lw 단위)
 function paint(sp, opt, maskOnly, scale, pad) {
   var lw = sp.lw || 16, cv = T.layer(lw, scale || (sp.S && sp.S.wi ? 8 : 0), pad), g = cv.getContext('2d'), S = sp.S, pose = opt.pose || '', step = opt.step || 0;

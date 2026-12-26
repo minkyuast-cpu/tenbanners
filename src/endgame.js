@@ -1,6 +1,6 @@
 // 열 개의 깃발 — 맺음 뒤: 「다음 세대의 장」 (설계서 r7/endgame_spec.md · 3.3.0 r9/nextgen/SPEC.md)
 // 32번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
-// 그다음 1번부터 32번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
+// 2대째부터는 32화에서 이기면 그 장을 마친다. 가문·후계·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
 // 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll, dawn? } (DS.egFix 가 채움, SAVE_V 그대로)
 //   위쪽은 순수 함수(화면과 봇 tools/campaign.js 가 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -65,7 +65,7 @@ DS.egFix = function (s) {
   if ((e.table !== 'bag' && e.table !== 'knot') || e.gen < 2 || !Object.keys(e.c).length) delete e.table;
   if (DS.journeyClean) DS.journeyClean(e, e.c);
   e.t0 = Math.max(0, +e.t0 || 0);
-  e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
+  e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (o.g >= 2 && Number.isInteger(h.n) && h.n > 0 && h.n < DS.EG.last) o.n = h.n; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
   e.intro = e.intro ? 1 : 0;
   // 3.3.0
   if (!(+e.seed >= 1 && +e.seed <= 2147483647 && Math.floor(+e.seed) === +e.seed) && s.chars) e.seed = DS.egSeed(s);
@@ -81,7 +81,7 @@ DS.egFix = function (s) {
   return s;
 };
 function E(s) { if (!s.eg || typeof s.eg !== 'object') DS.egFix(s); return s.eg; }
-DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.openedAt30 === 1 || (s.eg && s.eg.on)) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 32번만으로는 모른다)
+DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.openedAt30 === 1 || (s.eg && s.eg.on)) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 첫 장은 전판 승리가 필요하다. 다음 대의 승리는 본편과 따로 eg.c에 센다.
 DS.egActive = function (s) { return DS.egOn(s) && !!(s.eg && s.eg.on); };      // 장이 진행 중인가
 DS.egGen = function (s) { return s && s.eg ? s.eg.gen || 1 : 1; };
 DS.egDone = function (s) { if (!DS.egActive(s)) return 0; var n = 0; for (var k in s.eg.c) if (s.eg.c[k]) n++; return n; };      // 이 장에서 깬 수
@@ -206,7 +206,7 @@ DS.egGate = function (p, s) {
   for (var i = 0; i < p.ids.length; i++) if (!s.eg.c[p.ids[i]]) return DS.egScn(p.ids[i], s.eg.gen, s);
   return DS.egScn(p.ids[p.ids.length - 1], s.eg.gen, s);
 };
-// 잠금(game.js scnLock): 장 안의 앞 번호를 먼저 · 스무 해 창이 열려 있으면 잠근다
+// 잠금(game.js scnLock): 스무 해 창과 지난 장만 막는다.
 DS.egLock = function (sc, s) {
   if (DS.egPassOn(s)) return '평화의 창을 먼저 닫아야 합니다';
   if (!sc || !sc.gen || !DS.egActive(s)) return null;
@@ -219,7 +219,7 @@ DS.egLock = function (sc, s) {
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
   if (!(s.cleared && s.cleared[DS.EG.last])) return { ok: false, why: '32번 엔딩을 본 뒤에 열린다' };
-  if (!DS.egOn(s)) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 32번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
+  if (!DS.egOn(s)) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 첫 장에서는 32화를 먼저 깨도 남은 판을 모두 마쳐야 한다.
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
   if (DS.egActive(s)) return { ok: false, why: E(s).gen + '대째의 장이 진행 중입니다' };
@@ -491,7 +491,8 @@ function lastDawn(s) {
   if (e.dawn) return e.dawn;
   if (e.gen < 2 || e.on || !e.c || !e.c[DS.EG.last]) return null;
   var n = Object.keys(e.c).length;
-  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30)) return null;
+  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30) &&
+      !e.hist.some(function (h) { return h.g === e.gen && h.n === n; })) return null;
   return dawnRecord(s, e.gen, Math.min(9, Math.max(1, oldDawns(s, e.gen))));
 }
 function nextDawn(s) {
@@ -570,15 +571,36 @@ if (bs0) DS.buildScenario = function (s, a, b, c) {
   if (r.mk) { var mk0 = r.mk; r.mk = function (t, o) { return egGold(mk0(t, o)); }; }
   return r;
 };
+// 2대부터 승리한 32화가 이 장의 맺음이다. 옛 저장은 다른 판을 계속 돌 수도 있다.
+// 저장을 읽을 때 전투나 보상을 재현하지 않는다. 지도에서 마칠 때도 같은 결산을 한 번만 쓴다.
+DS.egCanFinish = function (s) {
+  return DS.egActive(s) && s.eg.gen >= 2 && !DS.egPassOn(s) && !!s.eg.c[DS.EG.last];
+};
+function finishChapter(save, out) {
+  var e = save.eg, n = DS.egDone(save), h = { g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) };
+  if (n < DS.SCENARIOS.length) h.n = n;
+  if (DS.lgFix && !save.lg) DS.lgFix(save);
+  e.dawn = dawnRecord(save, e.gen, nextDawn(save));
+  e.on = 0;
+  e.hist = e.hist.concat([h]).slice(-20);
+  if (DS.lgSettle) out.lg = DS.lgSettle(save, e.gen, 'gen');
+}
+DS.egFinishSaved = function (save, g) {
+  if (!DS.egCanFinish(save) || save.eg.gen !== g || inFight() || save.chPend) return false;
+  var road = DS.r2On && DS.r2On(save);
+  finishChapter(save, {});
+  if (road) DS.r2Finish(save, g);
+  return true;
+};
 var ac0 = DS.applyClear;
 DS.applyClear = function (save, s) {
   var out = ac0(save, s);
-  if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
+  if (s && s.gen && !s.pit && DS.egActive(save) && !DS.egPassOn(save) && s.gen === save.eg.gen) {
     var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
-    out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
-    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 32번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
-      e.dawn = dawnRecord(save, e.gen, nextDawn(save));
-      e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
+    var n = DS.egDone(save), of = DS.SCENARIOS.length;
+    var done = DS.egCanFinish(save) && (s.id === DS.EG.last || n === of);
+    out.eg = { g: e.gen, fresh: fresh, n: n, of: of, done: done };
+    if (done) finishChapter(save, out);
   }
   return out;
 };
@@ -643,7 +665,7 @@ DS.egPartyRow = function (s) {
   var e = E(s), act = DS.egActive(s), last = e.hist[e.hist.length - 1];
   if (e.pass) return '<div class="row lgentry egrow"><div class="tx"><b>' + e.gen + '대째, ' + esc(DS.egYW(s)) + '</b><small>가주 ' + esc(DS.heroCall(s)) + '</small></div><button class="btn small gold" data-eg="pass">평화의 창</button></div>';
   var title = act ? e.gen + '대째의 장 <i class="own">' + DS.egDone(s) + ' / ' + DS.SCENARIOS.length + '</i>' : (last ? last.g : 1) + '대째의 장을 마쳤다';
-  var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 1번부터 같은 길을 다시 걷는다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
+  var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 32화에서 이기면 이번 장을 마친다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
   return '<div class="row lgentry egrow"><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + (act ? '' : '<button class="btn small gold" data-eg="start">다음 세대의 장</button>') + '</div>';
 };
 // 목표 줄 (game.js updateQuest 의 「엔딩 뒤」): 장이 없을 때만
@@ -658,7 +680,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), cb, '한빛탑 문 앞', { shot: { id: 33, gen: eg.g, dawn: DS.egDawn(sv()) } }); };
   var r = sr0(s, out, next);
   if (eg) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
-    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
+    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? '판 승리 · 장을 마쳤다' : '') + '</p>');
       var nl = eg.done && ft.querySelector('.nextl'); if (nl) nl.innerHTML = '<i>다음</i>' + esc((eg.g + 1) + '대째의 장은 부대 탭에서 원할 때 연다'); } }
   return r;
 };
@@ -856,6 +878,14 @@ DS.egPassOpen = function (S) {
 };
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest && e.target.closest('[data-eg]'); if (!b) return;
+  if (b.dataset.eg === 'finish') {
+    var S = sv(), g = +b.dataset.gen;
+    if (!DS.egFinishSaved(S, g)) { U.toast(S.chPend ? '먼저 갈림길에서 답을 골라 주세요.' : '싸움을 마치고 다시 열어 주세요.'); return; }
+    U.persist();
+    var menu = b.closest('.ov'); if (menu && menu.close) menu.close();
+    U.story(DS.egCloseLines(g, S), function () { DS.openMenu('party'); }, '한빛탑 문 앞', { shot: { id: 33, gen: g, dawn: DS.egDawn(S) } });
+    return;
+  }
   if (b.dataset.eg === 'start') { U.A('tap'); DS.egOpenStart(b.closest('.ov')); }
   else if (b.dataset.eg === 'pass') { U.A('tap'); var o = b.closest('.ov'); if (o && o.close) o.close(); DS.egPassOpen(sv()); }
 });

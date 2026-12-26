@@ -55,15 +55,14 @@ module.exports = async function (page, shot, L) {
   await shot('people_sticky');
   // ③ 가방
   await tabTo('bag');
-  c = await ev(() => { var sb = document.querySelector('.ov.menu .sb'); return { h: [].map.call(sb.querySelectorAll(':scope > h4'), function (h) { return h.textContent; }), chips: [].map.call(sb.querySelectorAll('.hjump.stk [data-hj]'), function (b) { return b.dataset.hj; }).join(), t: sb.innerText }; });
-  A(c.h.join('|') === '회복|들판 물건|모집권과 기타' && c.chips === 'b0,b1,b2' && !BAD.test(c.t), 'bag: items are grouped ' + c.h.join(' / ') + '; jump chips ' + c.chips);
-  await ev(() => document.querySelector('.ov.menu [data-hj="b2"]').click()); await sleep(250);
-  tb = await geo('.ov.menu .mtabs'); let jn = await geo('.ov.menu .hjump.stk'), hd = await geo('#hjb2');
-  A(Math.abs(jn.top - tb.bot) <= 3 && hd.top >= jn.bot - 1 && hd.top <= jn.bot + 16, 'bag: the jump row sticks under the tabs and 「장비」 lands just below it ' + JSON.stringify({ tabs: tb.bot, jump: [jn.top, jn.bot], head: hd.top }));
+  tb = await geo('.ov.menu .mtabs'); let jn = await geo('.ov.menu .hjump.stk'), hd = await geo('.lootbag .baghead');
+  A(Math.abs(jn.top - tb.bot) <= 3 && hd.top >= jn.bot - 1 && hd.top <= jn.bot + 16, 'bag: equipment under the sticky pages');
   await shot('bag_gear');
-  await ev(() => document.querySelector('.ov.menu [data-hj="b1"]').click()); await sleep(250);
-  jn = await geo('.ov.menu .hjump.stk'); hd = await geo('#hjb1');
-  A(hd.top >= jn.bot - 1 && hd.top <= jn.bot + 16, 'bag: 「모집권」 lands just below the jump row (' + jn.bot + ' / ' + hd.top + ')');
+  await page.click('[data-bag-page=items]'); await sleep(250);
+  c = await ev(() => { var sb = document.querySelector('.ov.menu .sb'); return { h: Array.from(sb.querySelectorAll(':scope > h4'), h => h.textContent), chips: Array.from(sb.querySelectorAll('.hjump.stk [data-bag-page]'), b => b.dataset.bagPage).join(), t: sb.innerText }; });
+  A(c.h.join('|') === '회복|들판 물건|모집권과 기타' && c.chips === 'gear,items,kits' && !BAD.test(c.t), 'bag: all items grouped under 소지품 ' + c.h.join(' / '));
+  await page.click('[data-bag-page=kits]'); await sleep(250);
+  A(await page.locator('.lootbag [data-loot-dex]').isVisible(), '전설 도감은 장비 관리에');
   // ⑥ 설정
   await tabTo('opt');
   c = await ev(() => { var sb = document.querySelector('.ov.menu .sb'), sw = [].filter.call(sb.querySelectorAll('.row .btn.small[data-opt]'), function (b) { return /^(켬|끔)/.test(b.textContent); }), plain = sw.filter(function (b) { return getComputedStyle(b, '::after').content === 'none'; }); return { h: [].map.call(sb.querySelectorAll('h4.ogh'), function (h) { return h.textContent; }).join('|'), chips: sb.querySelectorAll('.ojump [data-hj]').length, sw: sw.length, plain: plain.map(function (b) { return b.dataset.opt; }).join(), t: sb.innerText }; });

@@ -268,10 +268,11 @@ function build(s) {
   gens.forEach(function (G1) {
     var g = G1.g, hs = hist.filter(function (x) { return x && +x.g === g; })[0], rl = roll.filter(function (x) { return x && +x.g === g; })[0];
     var relapse = G1.lapse.length || runs.some(function (x) { return x && +x.g === g; });
-    if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: DS.SCENARIOS.length, all: 1, re: !!relapse };
+    if (g >= 2 && hs && hs.n > 0 && hs.n < DS.SCENARIOS.length) G1.scn = { n: hs.n, king: 1 };
+    else if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: DS.SCENARIOS.length, all: 1, re: !!relapse };
     else if (g > 1 && DS.egActive && DS.egActive(s)) G1.scn = { n: tryF(function () { return DS.egDone(s); }, 0) };
     else G1.scn = { n: topCleared(s) };
-    var top = G1.scn.all ? ((DS.EG && DS.EG.last) || 32) : G1.scn.n;
+    var top = G1.scn.all || G1.scn.king ? ((DS.EG && DS.EG.last) || 32) : G1.scn.n;
     G1.boss = top ? (top === ((DS.EG && DS.EG.last) || 32) ? (g >= 2 ? (DS.lgTwists && DS.lgTwists(g).length ? fill(T.kingTw, { n: DS.lgTwists(g).length }) : T.kingBack) : T.king) : bossName(top)) : '';
     if (hs && hs.w != null) G1.wave = { w: Math.max(0, Math.round(num(hs.w, 0))), p: Math.round(num(hs.p, 0)) };
     if (rl) G1.peace = { y: Math.round(num(rl.y, 0)), sw: rl.sw != null ? Math.round(num(rl.sw, 0)) : null, left: Math.round(num(rl.left, 0)), call: rl.call && P[rl.call] ? given(s, rl.call) : '', ok: !!rl.ok };
@@ -281,12 +282,12 @@ function build(s) {
   return { head: H, gens: gens, sum: sumOf(s, gens, lg, P), now: nowOf(s, RS) };
 }
 function carryOf(gens, G1) { for (var i = G1.g - 2; i >= 0; i--) { var rs = gens[i].reigns; if (rs.length) return rs[rs.length - 1]; } return null; }
-function done(G1) { return !G1.cur || !!(G1.scn && G1.scn.all); }      // 끝난 대 (지금 대라도 서른두 판을 마쳤으면)
+function done(G1) { return !G1.cur || !!(G1.scn && (G1.scn.all || G1.scn.king)); }
 function listN(arr, n) { var a = arr.filter(Boolean), more = a.length - n; return a.slice(0, n).join(', ') + (more > 0 ? ' ' + fill(T.moreN, { n: more }) : ''); }
 // 한 대의 줄: [이름표, 글] (0 인 것은 넣지 않는다)
 function rowsOf(s, G1) {
   var R = [], K = T.k;
-  if (G1.scn) R.push([K.scn, G1.scn.all ? (G1.scn.re ? T.scnRe : T.scnAll) : G1.scn.n ? fill(T.scnN, { n: G1.scn.n }) : '']);
+  if (G1.scn) R.push([K.scn, G1.scn.all ? (G1.scn.re ? T.scnRe : T.scnAll) : G1.scn.king ? G1.scn.n + '판을 이기고 32화에서 장을 마쳤다' : G1.scn.n ? fill(T.scnN, { n: G1.scn.n }) : '']);
   if (G1.boss) R.push([K.boss, G1.boss]);
   if (G1.wave) R.push([K.wave, fill(T.wave, { ww: WW(G1.wave.w), yw: YW(G1.wave.p) })]);
   G1.lapse.forEach(function (l) { R.push([K.lapse, l.y0 && l.y1 ? fill(T.lapse, { a: l.y0, b: l.y1 }) : T.lapseNoY]); });

@@ -6,7 +6,7 @@ module.exports=async function(page,shot,L){
   await L.newGame(page,{cls:'inf',name:'나루'});await L.closeAll(page);
   const add=(n,seed)=>ev(([n,seed])=>{const s=DS.G.save,r=DS.rng(seed);let k=0;while(k<n){const id=DS.rollGear({L:20,grade:3,save:s},r),g=DS.gear(id);if(g.hi||g.enh||DS.lootBetter(s,g))continue;s.gear[id]=(s.gear[id]||0)+1;k++;}},[n,seed]);
   await ev(()=>{const s=DS.G.save;DS.G.quiet=true;s.gold=0;s.gear={};s.lock={};s.chars[s.hero].w='sword.A+9';DS.pSync(s);s.gear['lance.A']=9;s.gear['bow.A']=4;s.gear['bow.A+3']=1;});
-  await add(24,5);await ev(()=>{DS.ui.persist();DS.openMenu('bag');});
+  await add(24,5);await ev(()=>{DS.ui.persist();DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();});
   await L.sleep(500);await shot('bag');
   let c=await ev(()=>({u:document.querySelector('[data-uniq]').innerText.replace(/\s+/g,' '),t:[...document.querySelectorAll('[data-loot-tidy]')].map(b=>b.innerText.replace(/\s+/g,' ')),cap:document.querySelector('.lcount').textContent}));
   A(/24 \/ 30/.test(c.u)&&c.t.length===2&&/^보통 13점 팔기/.test(c.t[0])&&/^유니크 24점 팔기/.test(c.t[1])&&/24 \/ 60/.test(c.cap),'the bag shows progress and two sell buttons '+JSON.stringify(c));

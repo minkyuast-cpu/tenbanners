@@ -4,7 +4,7 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
   await L.newGame(page, { cls: 'inf' }); await L.skipStory(page);
   let c = await ev(() => { const r = (id, n) => DS.enhRate(DS.gear(id + (n ? '+' + n : ''))); return { oath: [0, 3, 4, 5, 6, 7, 8, 12, 19].map(n => r('sword.oath', n)), end: r('sword.oath', 20), plain: [3, 4, 5, 9, 19].map(n => r('sword.A', n)), safe: DS.enhSafe(DS.gear('sword.oath+9')) }; });
-  A(c.oath.join() === '90,60,40,30,20,10,10,10,10' && c.end === 0 && c.plain.join() === '60,50,50,50,50' && c.safe, 'the oath sword: 40, 30, 20, then 10% for good, other gear as before ' + JSON.stringify(c));
+  A(c.oath.join() === '90,60,40,30,20,10,10,10,10' && c.end === 0 && c.plain.join() === '60,50,50,50,10' && c.safe, 'the oath sword: 40, 30, 20, then 10% for good, ordinary gear reaches 10% at the top ' + JSON.stringify(c));
   c = await ev(() => { const mk = () => { const s = JSON.parse(JSON.stringify(DS.G.save)); s.gold = 1e7; s.items.prot = 3; s.gear = { 'sword.A+5': 1, 'sword.oath+5': 1 }; return s; }, out = {}; let s, r;
     s = mk(); r = DS.enhance(s, { id: 'sword.A+5', prot: true }, () => 0); out.win = [r.ok, r.prot, s.items.prot, !!s.gear['sword.A+6']];
     s = mk(); r = DS.enhance(s, { id: 'sword.A+5', prot: true }, () => 0.999); out.keep = [r.ok, r.kept, s.items.prot, !!s.gear['sword.A+5']];

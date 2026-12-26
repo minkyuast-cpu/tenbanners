@@ -24,7 +24,9 @@ module.exports=async function(page,shot,L){
      +peak[0][1].replace(/\D/g,'')===await ev(()=>Math.max(...DS.hallCands(DS.G.save).map(r=>r.pow))),'후보와 조회한 챔프의 최고 전투력, 공동 최고');
   await shot('peak');
   await L.closeAll(page);await ev(()=>DS.openMenu('bag'));await L.sleep(500);
+  await tap('[data-bag-page=items]');
   A(await ev(()=>{const prices=[...document.querySelectorAll('.irow .bagprice')].map(e=>e.innerText);return prices.includes('비매품')&&prices.includes('개당 '+DS.ITEMS.herb.price+'골드');}),'소모품의 낱개 값과 비매품 구분');
+  await tap('[data-bag-page=gear]');
   await tap('[data-loot-sort=score]');
   A(await ev(()=>{
     const rows=[...document.querySelectorAll('[data-loot-open]')];

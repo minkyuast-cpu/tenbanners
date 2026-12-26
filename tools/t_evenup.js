@@ -24,6 +24,21 @@ module.exports = async (page, shot, L) => {
   const w = await page.$('[data-ar="twatch"]') || await page.$('.ar-tpanel .btn.gold'); await w.tap(); await L.sleep(3800); await shot('fight');
   const f = await page.evaluate(() => { const T = DS.arenaState && DS.arenaState(); return { fight: !!document.querySelector('.ar-fight') }; });
   A(f.fight, '대회 경기가 열린다');
+  const meters = await page.evaluate(() => {
+    const d = DS.arenaState().D;
+    return ['L','R'].map((side,i) => {
+      const u = i ? d.B : d.A, box = document.querySelector('.ar-hp.' + side);
+      return [u.gauge, u.mmp ? 100*u.mp/u.mmp : null, u.ult ? u.uc||0 : null].map((v,j) => {
+        const b = box.querySelectorAll('.ar-vb')[j], track = b.querySelector('q').getBoundingClientRect(), fill = b.querySelector('u').getBoundingClientRect();
+        const n = Math.max(0, Math.min(100, Math.round(v||0)));
+        return b.contains(document.elementFromPoint(track.x+track.width/2,track.y+track.height/2)) &&
+          track.width >= 38 && track.height >= 5 && Math.abs(fill.width-track.width*n/100)<1.2 &&
+          b.querySelector('em').innerText === (v == null ? '없음' : n+'%') &&
+          Math.abs(i ? track.right-fill.right : track.left-fill.left)<1;
+      });
+    });
+  });
+  A(meters.flat().every(Boolean), '청팀과 홍팀 행동·마나·필살 수치, 너비와 채움 방향 '+JSON.stringify(meters));
   const bout = await page.evaluate(() => { const D = DS, s = D.G.save, k = D.arenaRoster(s).map(e => D.tourneySpec(s, e.key)), out = []; for (let i = 0; i < 12; i++) { const a = k[i % k.length], b = k[(i * 3 + 1) % k.length]; if (a === b) continue; const x = D.tourneyBout(a, b, { seed: i + 5 }); out.push(x.t); } out.sort((x, y) => x - y); return { mid: out[out.length >> 1], n: out.length }; });
   A(bout.mid >= 12 && bout.mid <= 60, '한 판이 볼 만한 길이다 ' + JSON.stringify(bout));
 };

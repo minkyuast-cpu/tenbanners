@@ -20,7 +20,7 @@ module.exports=async function(p,shot,L) {
     for(const c of ['mag','inf'])DS.houseOpen(s,c,null,3);
     DS.mercTidy(s);DS.pSync(s);s.gear={};s.lock={};
     s.party.forEach((k,i)=>{const c=s.chars[k];c.w=['staff.A','sword.A','bow.A'][i];c.a=null;});
-    DS.rebuildParty();DS.openMenu('bag');
+    DS.rebuildParty();DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();
   });
   A(/셋이 돌려 들기/.test(await card()),'가방에 남는 무기가 없어도 셋이 바꾼다');
   await shot('three');await tap('[data-gt]');

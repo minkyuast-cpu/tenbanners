@@ -112,7 +112,7 @@ module.exports = async function (page, shot, L) {
   await L.edit(page, function () { ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; }); s.opt.cine = 'off'; s.gold = 50000; s.items.camp = 2; s.items.prot = 1; });
   const town = await ev(() => DS.G.save.town);
   // 가방: 물건 · 보호 부적도 보인다
-  let bag = await ev(async () => { DS.openMenu('bag'); await new Promise(r => setTimeout(r, 400)); var t = document.querySelector('.ov .sheet').textContent; return { bell: /바람 방울|장착 물건/.test(t), prot: t.indexOf('강화 보호 부적') >= 0, camp: t.indexOf('모닥불 꾸러미') >= 0, use: !!document.querySelector('.ov [data-use="camp"]') }; });
+  let bag = await ev(async () => { DS.openMenu('bag'); document.querySelector('[data-bag-page=items]').click(); await new Promise(r => setTimeout(r, 400)); var t = document.querySelector('.ov .sheet').textContent; return { bell: /바람 방울|장착 물건/.test(t), prot: t.indexOf('강화 보호 부적') >= 0, camp: t.indexOf('모닥불 꾸러미') >= 0, use: !!document.querySelector('.ov [data-use="camp"]') }; });
   A(!bag.bell && bag.prot && bag.camp && bag.use, 'the bag hides old charms and lists the forge talisman and the camp bundle (with a use button) ' + JSON.stringify(bag));
   await shot('bag');
   // 마을에서 모닥불: 못 쓴다 (까닭)

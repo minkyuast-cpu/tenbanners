@@ -408,7 +408,7 @@ DS.outfitClick = function (e,s,redraw) {
   if (redraw) {
     // 짝을 지키기로 한 뒤 같은 자리에서 두 번 눌러도 짝이 풀리지 않게 결과를 남긴다.
     redraw();
-    var dex = document.querySelector('.lootbag .dexlk');
+    var dex = document.querySelector('.lootbag .kit-title');
     if (dex) {
       var next = dex.nextElementSibling;
       if (next && next.classList.contains('oft')) next.innerHTML = done;

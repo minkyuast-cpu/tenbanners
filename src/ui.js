@@ -177,11 +177,13 @@ function protShelf(s, any) {
   return '<h4>팔지 않는 물건</h4><div class="row prot">' + icon('item', 'prot') + '<div class="tx"><b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">' + (s.items.prot || 0) + '장</i></b><small>골드로 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 권장보다 ' + ((DS.PLAY && DS.PLAY.dare && DS.PLAY.dare.prot) || 8) + '레벨 낮게 이기기, 근린공원에서 얻는다.</small></div></div>';
 }
 // ───────── 강화 (대장간: 무기·방어구) ─────────
-function rateTable(cur) {      // 2.1.0: +5 부터 끝(+20)까지 같은 확률이라 한 칸으로 묶는다
-  var h = '<div class="rtab">', fl = 1;
-  while (fl < DS.ENH.max && DS.ENH.rate[fl + 1] !== DS.ENH.rate[fl]) fl++;
-  for (var n = 1; n < fl; n++) h += '<span class="' + (n === cur ? 'now' : '') + ' ' + enhCls(n) + '"><i>+' + n + '</i><b>' + DS.ENH.rate[n] + '%</b></span>';
-  h += '<span class="' + (cur >= fl ? 'now' : '') + ' ' + enhCls(fl) + '"><i>+' + fl + '~' + DS.ENH.max + '</i><b>' + DS.ENH.rate[fl] + '%</b></span>';
+function rateTable(cur) {
+  var h = '<div class="rtab">', rates = DS.ENH.rate;
+  for (var n = 1, end; n <= DS.ENH.max; n = end + 1) {
+    end = n;
+    while (end < DS.ENH.max && rates[end + 1] === rates[n]) end++;
+    h += '<span class="' + (cur >= n && cur <= end ? 'now' : '') + ' ' + enhCls(n) + '"><i>+' + n + (end > n ? '~' + end : '') + '</i><b>' + rates[n] + '%</b></span>';
+  }
   return h + '</div>';
 }
 // ── r4 forge: 강화 창 하나로 — 확인(확률·전후 능력치) → 망치질 → 결과(「한 번 더」), 창을 닫지 않는다. 대장간·지휘관 창·가방 자세히가 함께 쓴다 ──
@@ -394,7 +396,7 @@ function forge(parent, sl0) {
     html += '<p class="mggist fggist"><i>' + W + '</i>한 단계마다 ' + (sl === 'a' ? '방어·마방' : '공격·마공') + ' <b>+' + per + '%</b>. ' + (DS.ENH.safe ? '+' + DS.ENH.safe + '까지는 실패해도 남아요.' : '실패하면 부서져요.') + '</p>';
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
-      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 성공 확률</h5>' + rateTable(0) +
+      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
       '<p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
@@ -1564,6 +1566,12 @@ DS.openGate = function (s, lock) {
     var clue = tale ? '<div class="trail-before tale"><b>여기까지의 이야기</b> ' + esc(DS.taleText(sv, s.id)) + '</div>' : trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + esc(trail.label) + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
       clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
+    if (s.gen >= 2 && !s.pit && s.id === DS.EG.last) {
+      var left = DS.SCENARIOS.length - DS.egDone(sv) - (sv.eg.c[s.id] ? 0 : 1);
+      clue += '<div class="trail-before"><b>이번 장의 끝</b> ' +
+        (s.r2 && left ? '여기서 이기면 장이 끝나요. 완주 공훈과 기념패를 원하면 앞의 ' + left + '판을 먼저 깨세요.' :
+         '여기서 이기면 앞선 판이 남아 있어도 다음 세대로 갈 수 있어요.') + '</div>';
+    }
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + (DS.finScn && DS.finScn(s) ? '' : bigLine(B)) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
     '<dl class="facts">' + (goal ? '<dt>목표</dt><dd class="gogo">' + esc(goal) + '</dd>' : '') + '<dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
@@ -2733,24 +2741,24 @@ function partyClick(e, o) {
   if ((b = t.closest('[data-bnslot]'))) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return true; } A('tap'); bnPick(+b.dataset.bnslot, o); return true; }
   return false;
 }
-function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한 줄 · 줄 끝 단추 하나
+var bagPage = 'gear';
+function tabBag() {
   var s = G.save, gn = Object.keys(s.gear).filter(function (id) { return s.gear[id] > 0; }).length;
-  var html = '<nav class="hjump stk"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b1">모집권</button><button class="chipbtn" data-hj="b2">장비 <b class="num">' + gn + '</b></button></nav>', grp = { heal: '', field: '', merc: '', etc: '' }, gi = 0;
-  html += DS.lootUI.recast(s);
+  var html = '<nav class="hjump stk bagpages" aria-label="가방 구역">' +
+    [['gear', '장비 <b class="num">' + gn + '</b>'], ['items', '소지품'], ['kits', '장비 관리']].map(function (a) {
+      return '<button class="chipbtn" data-bag-page="' + a[0] + '" aria-pressed="' + (bagPage === a[0]) + '">' + a[1] + '</button>';
+    }).join('') + '</nav>';
+  if (bagPage !== 'items') return html + '<div class="lootbag">' + (bagPage === 'kits' ? DS.lootUI.kits(s) : DS.lootUI.bag(s)) + '</div>';
+  var grp = { heal: '', field: '', etc: '' };
   (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
     var it = DS.ITEMS[k], use = (it.ctl || k === 'camp') && (s.items[k] || 0) > 0;
     var price = !it.forge && it.price > 0 && (it.town || ITEM4.indexOf(k) >= 0) ? '개당 ' + it.price.toLocaleString() + '골드' : '비매품';
     grp[it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i> <i class="bagprice">' + price + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
-  [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
-  html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
+  [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh">' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
+  html += '<h4 class="bgh">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 성당에서 합일한다.</small></div></div>';
-  if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
-  var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
-  html += '<h4 id="hjb2">장비 ' + gl.length + '종</h4>';
-  if (!gl.length) html += '<p class="hint empty">가방에 남는 장비가 없다.</p>';
-  gl.forEach(function (id) { var g = DS.gear(id); html += '<div class="row"><div class="tx">' + gearLine(g) + '<small>' + s.gear[id] + '개</small></div><button class="btn small" data-wearpick="' + id + '">장착</button></div>'; });
   return html;
 }
 // r4 map: 지도 탭 — 가 본 지역·시나리오 입구를 누르면 바로 이동 (game.js DS.warpTo). 칸: 이름·권장 단·여기·현상 수배·다음 시나리오
@@ -2944,6 +2952,13 @@ function tabMap() {
       '<b>' + focus.id + '. ' + esc(focus.name) + '</b><small>권장 ' + lv(DS.recLOf ? DS.recLOf(focus) : focus.L) +
       '<em class="' + tag.k + '">' + esc(tag.tag || '권장 충족') + '</em></small></span>' +
       '<strong>' + (block ? '못 가는 이유' : '입구로 ›') + '</strong></button>';
+  }
+  if (egA && !DS.egPassOn(s) && !DS.r2Offer(s) && (!focus || focus.id !== DS.EG.last || DS.egCanFinish(s))) {
+    var won = DS.egCanFinish(s), finalId = DS.EG.last;
+    var way = won ? 'data-eg="finish" data-gen="' + s.eg.gen + '"' : 'data-scn="' + finalId + '"';
+    var hint = won ? (DS.r2On(s) ? '지금 마치면 완주 공훈과 기념패는 없어요.' : '다시 싸우지 않아도 돼요.') : '앞선 판이 남아도 이기면 장이 끝나요.';
+    target += '<button class="eg-final" ' + way + '><span><b>' + finalId + '화 · ' + esc(DS.scn(finalId).name) + (won ? ' 승리' : '') +
+      '</b><small>' + hint + '</small></span><strong>' + (won ? '장 마치기' : '입구로') + ' ›</strong></button>';
   }
   return target + jump + DS.journeyLink(s) + (DS.reelLink ? DS.reelLink(s) : '') + html + pitCard + listHead + rows + '</div>';
 }
@@ -3456,6 +3471,7 @@ var TAB_IC = { party: 'party', people: 'people', bag: 'bag', map: 'map', online:
 function tabCounts(s) { var o = {}; if (!s) return o; o.people = 1 + (s.mercs || []).length; o.bag = Object.keys(s.gear || {}).filter(function (id) { return s.gear[id] > 0 && DS.gear(id); }).length || ''; return o; }
 DS.openMenu = function (tab) {
   BSEL = null;      // 2.10.1: 창을 새로 열면 일괄 방출 고르기는 풀린다
+  bagPage = 'gear';
   if (DS.lootUI && DS.lootUI.reset) DS.lootUI.reset();      // 4.2.0: 가방의 한꺼번에 팔기 고르기도 풀린다
   var cur = tab || 'party', tpos = {};      // tpos: 탭마다 내려 본 자리 (이 창이 열려 있는 동안) — 다른 탭을 보고 돌아와도 그 자리
   if (cur === 'bag') { var bmn0 = document.getElementById('bMenu'); if (bmn0) bmn0.classList.remove('newdot'); G.bagNew = false; }
@@ -3497,6 +3513,13 @@ DS.openMenu = function (tab) {
     if (cur === 'party' && partyClick(e, o)) return;      // r12: 깃발 카드 칸 · 막사 여럿 고르기
     if (cur === 'people' && peopleClick(e, o)) return;      // r16 person: 인물 탭
     if (e.target.closest('.sfoot [data-loot-sellsel]') && DS.lootUI && DS.lootUI.sellSel) { A('tap'); DS.lootUI.sellSel(function () { if (o.isConnected) o.draw(); }); return; }
+    var bp = e.target.closest('[data-bag-page]');
+    if (cur === 'bag' && bp) {
+      if (bagPage !== bp.dataset.bagPage) {
+        bagPage = bp.dataset.bagPage; DS.lootUI.reset(); A('tab'); o.draw();
+      }
+      $('.sb', o).scrollTop = 0; return;
+    }
     if (cur === 'bag' && e.target.closest('[data-uniq]')) { DS.openUniqDraw(s, function () { if (o.isConnected) o.draw(); }); return; }
     if (cur === 'bag' && e.target.closest('[data-recast]')) { DS.openRecast(s, function () { if (o.isConnected) o.draw(); }); return; }
     var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o), jn = hj.closest('.hjump.stk'); if (jn && getComputedStyle(jn).position !== 'sticky') jn = null; sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - (jn ? jn.offsetHeight : 0) - 6; } A('tap'); return; }

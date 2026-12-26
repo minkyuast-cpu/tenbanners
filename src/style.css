@@ -9037,6 +9037,9 @@ html body #app#app#app .first-team button { display:flex; align-items:center; ju
 html body #app#app#app .first-team button strong { flex:none; color:var(--nav-gilt) }
 html body #app#app#app .ov.mercs .f26keep { background:none; border:0; padding:0 2px; margin:0 0 10px; box-shadow:none }
 html body #app#app#app .ov.mercs .gacha { background:var(--nav-dark); border:1px solid var(--nav-rim); box-shadow:none }
+html body #app#app#app .ov.menu .eg-final { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:9px 12px; margin:0 0 10px; background:linear-gradient(105deg,#30273b,#1d2336); border:1px solid #8b7259; border-radius:10px; text-align:left; color:var(--nav-gilt); font-size:14px }
+.eg-final strong { flex:none }
+.eg-final small { display:block; color:var(--nav-light); margin-top:3px; font-size:12px; line-height:1.4; word-break:keep-all }
 html body #app#app#app .ov.menu .map-target { display:flex; width:100%; align-items:center; gap:10px; border-radius:12px; margin:10px 0 8px; padding:10px; background:radial-gradient(ellipse at left center,hsla(177,48%,46%,.18),transparent 65%),var(--nav-deep); border:1px solid hsl(176,43%,48%); color:var(--nav-white); text-align:left }
 html body #app#app#app .map-target .target-face { flex:none; display:grid; place-items:center; width:50px; height:52px; border-radius:10px; background:radial-gradient(ellipse at center,hsl(208,24%,32%),var(--nav-night)); border:1px solid hsl(179,21%,42%) }
 html body #app#app#app .map-target .target-main { flex:1; display:grid; gap:3px }
@@ -11843,11 +11846,17 @@ html body #app#app .orow .obtn .olv { flex: 1.35 1 0; display: flex; align-items
 html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; }
 
 /* 7.2.0 결투: 행동력 · 마나 · 필살 막대 */
-.ar-vb { grid-column: 1 / 3; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 5px; height: 13px; font-style: normal; } .ar-vb[hidden] { display: none; }
-.ar-vb small { font: 600 12px/13px var(--f-ui); color: #c9c3d8; white-space: nowrap; } .ar-vb q { quotes: none; position: relative; height: 6px; border-radius: 3px; background: #2a2440; overflow: hidden; } .ar-vb q::before, .ar-vb q::after { content: none; }
+.ar-vb { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-width: 0; height: 14px; font-style: normal; }
+.ar-vb small { flex: 0 0 24px; font: 600 12px/14px var(--f-ui); color: #e2dff0; white-space: nowrap; }
+.ar-vb em.num { flex: 0 0 31px; font: 600 11px/14px var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; color: #f3efff; }
+.ar-vb q { display: block; flex: 1 1 0; min-width: 0; quotes: none; position: relative; height: 7px; border-radius: 3px; background: #37324b; overflow: hidden; }
+.ar-vb q::before, .ar-vb q::after { content: none; }
+.ar-vb.off { opacity: .65; }
 .ar-vb u { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 3px; text-decoration: none; } .ar-vb.g u { background: linear-gradient(90deg, #f0a23a, #ffe07a); } .ar-vb.m u { background: linear-gradient(90deg, #3f7fe0, #7fd0ff); } .ar-vb.u u { background: linear-gradient(90deg, #a04ae0, #ff8ad8); }
 .ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
-.ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
+.ar-hp.R .ar-vb { flex-direction: row-reverse; }
+.ar-hp.R .ar-vb em.num { text-align: left; }
+.ar-hp.R .ar-vb u { left: auto; right: 0; }
 html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } html body #app#app .ar-ctl.lv .lvbar .lvk { width: 100%; min-width: 0; min-height: 48px; padding: 3px 2px; }
 
 /* 같은 아침의 다음 줄에서는 화면을 고정하고 기차만 창 한 칸만큼 움직인다. */
@@ -12165,3 +12174,42 @@ html body #app#app i.gvalue .gain { color:#a6ef9d; }
 html body #app#app i.gvalue .loss { color:#ffab9b; }
 html body #app#app .ldet .lsub { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 html body #app#app .irow .bagprice { color:#e3c38d; font-size:11px; font-weight:500; font-style:normal; white-space:nowrap; }
+
+/* 가방. 목록은 장비, 장비를 바꾸는 제안과 도감은 장비 관리에 둔다. */
+#app .hjump.bagpages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 6px 0; }
+#app .bagpages .chipbtn { min-height: 40px; border-radius: 9px; padding: 0 3px; white-space: nowrap; }
+#app .bagpages button[aria-pressed=true], #app .lootbag .lt2 button[aria-pressed=true] { background: #173e42; color: #95f8e6; border-color: #5ed9c8; }
+#app .baghead, #app .bagtrade { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 6px 0; }
+#app .baghead .bulkb { min-height: 40px; margin: 0; border-radius: 8px; padding: 4px 12px; }
+#app .baghead .bulkb.on { border-color: #da8880; color: #ffb4af; }
+#app .baghead .lcount { font-size: var(--fs-m); margin: 0; }
+#app .lootbag .ltools { margin: 6px 0 10px; display: grid; gap: 6px; }
+#app .lootbag .lt1 { gap: 12px; }
+#app .lootbag .lt1 .seg { flex: 1; display: flex; }
+#app .lootbag .lt1 .seg button { flex: 1; }
+#app .lootbag .lt2 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 0; padding: 0; }
+#app .lootbag .lt2 button { padding: 0 2px; border-radius: 7px; min-width: 0; white-space: nowrap; }
+#app .lootbag .lt2 .num { font-size: 11px; }
+html body #app#app .lootbag .bpk button { flex: 1; padding: 0 2px; }
+html body #app#app .lootbag .row.baggear { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px; }
+#app .baggear .tx { min-width: 0; overflow-wrap: anywhere; }
+#app .baggear .bagact { display: grid; align-items: center; gap: 2px; justify-items: center; }
+#app .bagact .ck { width: 44px; height: 44px; margin: 0; }
+html body #app#app .bagact .ck::before { inset: 0; }
+html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10px; }
+#app .bagact .btn { width: 100%; min-width: 0; padding-inline: 6px; }
+#app .baglock { border: 1px solid transparent; background: transparent; font: 500 12px var(--f-ui); min-height: 36px; min-width: 58px; padding: 0 3px; color: #bac8de; border-radius: 6px; }
+#app .baglock[aria-pressed=true] { color: #ffdb8c; background: #382e20; border-color: #826338; }
+#app .ldet .bagtrade .btn { flex: 1 1 auto; min-width: 0; padding: 6px; min-height: 44px; margin: 0; }
+#app .bagtrade .btn:disabled { opacity: .55; }
+#app .fgrule .rtab { grid-template-columns: repeat(5,minmax(0,1fr)); }
+#app .lootbag .lt2 button { display: flex; align-items: center; justify-content: center; gap: 4px; }
+#app .baghead .bulkb { border: 1px solid #776242; background: #2e271f; color: #ffdd94; }
+#app .baghead .bulkb.on { background: #39252a; }
+#app .baggear.lr5 { border-left: 3px solid #edbb69; }
+#app .baggear.lr4 { border-left: 3px solid #b294e1; }
+@media (max-height: 660px) {
+  #app .baghead { margin: 3px 0; }
+  #app .lootbag .ltools { gap: 3px; margin: 2px 0 6px; }
+  html body #app#app .lootbag .lt1 .seg button, html body #app#app .lootbag .lt2 button { min-height: 36px; padding-block: 2px; }
+}

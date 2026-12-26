@@ -33,7 +33,10 @@ DS.rpsAttach = function (D, o) {
   [D.A, D.B].forEach(function (u) { u.mhp = u.hp = Math.round(u.mhp * HT.mul); u.hpK = HT.mul; }); D.tmax = HT.tmax;
   var gr = o.ab ? DS.duelGrit(o.ab[0], o.ab[1]) : [1, 1]; D.grit = { arA: gr[0], arB: gr[1] }; [D.A, D.B].forEach(function (u) { var f = D.grit[u.id]; if (f > 1) u.mhp = u.hp = Math.round(u.mhp * f); });
   D.heat = function () { return Math.min(HT.max, 1 + Math.floor(sim.t / HT.every)); };
-  D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0; D.rlog = [];
+  D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0;
+  // 결투 속도에 맞춘 전투 시간으로 센다. 선택창과 결과를 보는 시간은 제외한다.
+  D.promptAt = 0;
+  D.restPrompt = function () { D.promptAt = sim.t + 3 * DS.DUEL_PACE; }; D.rlog = [];
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
@@ -88,7 +91,7 @@ DS.rpsAttach = function (D, o) {
       return;
     }
     if (!D.fast && q.t < (q.res ? R.show : R.showDraw) - 1e-6) return;
-    if (!q.res && q.k < R.again) open(q.k + 1); else { D.rps = null; D.rnAt = sim.t + R.gap; }
+    if (!q.res && q.k < R.again) open(q.k + 1); else { D.rps = null; D.rnAt = sim.t + R.gap; D.restPrompt(); }
   }
   // wall: 실제로 흐른 초 (결투의 시계와 가위바위보의 시계는 배속과 상관없다)
   D.step = function (dt, one, wall) {
@@ -98,7 +101,7 @@ DS.rpsAttach = function (D, o) {
     var was = sim.t, ev = step0(dt, one), el = sim.t - was;
     if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
     ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
-    if (!D.done && !D.ko && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
+    if (!D.done && !D.ko && !D.clash && sim.t >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
   D.run = function (max) { D.fast = 1; return run0(max); };
@@ -110,7 +113,7 @@ DS.rpsAttach = function (D, o) {
   if (cmd0) D.cmd = function (s, op, a, b) { return op === 'r' ? !D.done && D.rpsPick(s === 'arB' ? 'arB' : 'arA', a, b) : cmd0(s, op, a, b); };
   if (hash0) D.hash = function () {
     var h = hash0(), q = D.rps;
-    [D.rn, D.mo.arA, q ? q.id : -1, q ? Math.round(q.t * 20) : 0, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
+    [D.rn, Math.round(D.promptAt * 1000), D.mo.arA, q ? q.id : -1, q ? Math.round(q.t * 20) : 0, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
     return h;
   };
   if (DS.duelFun) DS.duelFun(D, o);      // 8.1.0 필살 대결 · 싸움터 뽑기 · 한마디 (duelfun.js)

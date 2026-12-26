@@ -21,7 +21,7 @@ module.exports = async function (page,shot,L) {
       g.gain={exp:14,gold:0,loot:[]};g.stats={kills:{}};g.lost=[];
       if(k==='one') DS.pitRunResult({cleared:1,top:1,drops,first:[],gold:14},()=>{});
       else if(k==='pass') DS.showResult(DS.scn(1),{gold:14,items:{},tickets:0,joins:[],drops,first:false},()=>{});
-      else DS.openMenu('bag');
+      else { DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click(); }
       if(k!=='pair')DS.xbSkip();
     },k);
     await sleep(600);

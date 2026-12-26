@@ -9,7 +9,7 @@ module.exports=async(p,shot,L)=>{
       const g=DS.G,s=g.save,c=s.chars[s.hero];g.quiet=true;s.opt.hunt=false;s.opt.cine='off';
       c.ps.L=51;c.ps.hp=1;c.ps.mp=1;DS.pSync(s);c.w='sword.A';
       s.gear={'lance.volko':1,'lance.claw':1};DS.rebuildParty();
-      if(where==='bag')DS.openMenu('bag');
+      if(where==='bag'){DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();}
       else {
         const drops=[{kind:'gear',id:'lance.volko',name:DS.gear('lance.volko').name,n:1,grade:1}];
         g.gain={exp:14,gold:0,loot:[]};g.stats={kills:{}};g.lost=[];
@@ -95,7 +95,7 @@ module.exports=async(p,shot,L)=>{
     },gear),'한 번에 장착하고 이전 무기 보관');
     await L.closeAll(p);await battle(hook);
   }
-  await ev(()=>DS.openMenu('bag'));await wait(450);
+  await ev(()=>{DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();});await wait(450);
   const restore=p.locator('.lootbag .oft [data-kit]').first();
   await restore.scrollIntoViewIfNeeded({timeout:5000});
   A(/기술 되찾기/.test(await restore.innerText()) && /갈고리 작살/.test(await restore.innerText()),'공격이 낮아져도 기술을 되찾는 차림');

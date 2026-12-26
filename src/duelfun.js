@@ -36,7 +36,7 @@ DS.duelFun = function (D, o) {
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.cast = function (u, id, tgt, free) {
     var K = S[id];
-    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
+    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || sim.t < D.promptAt || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
     if ((u.fx && u.fx.seal) || u.ult !== id || !((u.uc || 0) >= 100) || u.gauge < this.skCost(u, K) || (u.mp || 0) < DS.skMpU(u, K) || u.cd[id] > 0) return cast0.call(this, u, id, tgt, free);
     D.clash = { id: ++C.id, by: u.id, sk: id, tgt: tgt || null, t: 0, pick: { arA: null, arB: null }, res: null, wait: o.live ? F.live : F.me };
     return true;
@@ -56,7 +56,7 @@ DS.duelFun = function (D, o) {
       return;
     }
     if (!D.fast && q.t < F.show - 1e-6) return;
-    u = q.by === 'arA' ? D.A : D.B; v = u === D.A ? D.B : D.A; D.clash = null; C.n[u.id]++; C.at = sim.t + F.gap;
+    u = q.by === 'arA' ? D.A : D.B; v = u === D.A ? D.B : D.A; D.clash = null; D.restPrompt(); C.n[u.id]++; C.at = sim.t + F.gap;
     boost = { by: u.id, until: sim.t + F.win, mul: q.res }; C.pass = { by: u.id, until: sim.t + F.win };
     if (q.pick[def] === 2) { v.gauge = Math.min(100, v.gauge + F.gauge); if (v.ult) v.uc = Math.min(100, (v.uc || 0) + F.uc); }
     cast0.call(sim, u, q.sk, q.tgt);      // 못 쏘게 되었으면 (멀어짐) 게이지가 남아 곧 다시 쏜다. 결과는 win 초 동안 그대로다

@@ -547,7 +547,7 @@ function pickHtml() {
 }
 function fightHtml() {
   var a = entry(ST.sel[0]), b = entry(ST.sel[1]);
-  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q></i>'; }).join('') + '</div>'; }
+  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q><em class="num"></em></i>'; }).join('') + '</div>'; }
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut L" hidden></div><div class="ar-cut R" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
@@ -678,7 +678,12 @@ function hud() {
     var lw = parseFloat(lag.style.width || '100'); if (lw < f * 100) lw = f * 100; else lw = Math.max(f * 100, lw - 0.6); lag.style.width = lw.toFixed(1) + '%';
     el.classList.toggle('low', f < 0.3);
     [['.g', u.gauge], ['.m', u.mmp ? 100 * u.mp / u.mmp : null], ['.u', u.ult ? u.uc || 0 : null]].forEach(function (v) {      // 7.2.0 행동력 · 마나 · 필살기
-      var b = el.querySelector('.ar-vb' + v[0]), w = Math.max(0, Math.min(100, v[1] || 0)).toFixed(0); if (b.hidden !== (v[1] == null)) b.hidden = v[1] == null; if (b._w !== w) { b._w = w; b.querySelector('u').style.width = w + '%'; b.classList.toggle('full', w >= 100); }
+      var b = el.querySelector('.ar-vb' + v[0]), has = v[1] != null;
+      var w = has ? Math.max(0, Math.min(100, Math.round(v[1] || 0))) : -1;
+      if (b._w === w) return;
+      b._w = w; b.querySelector('u').style.width = Math.max(0, w) + '%';
+      b.querySelector('em').textContent = has ? w + '%' : '없음';
+      b.classList.toggle('off', !has); b.classList.toggle('full', w === 100);
     });
   });
   if (D.mo && DS.rpsView && ST.phase !== 'done') {

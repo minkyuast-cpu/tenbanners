@@ -3,7 +3,7 @@
 //   길목의 첫 무리는 숨어 있다가 뒤에서 온다, 적이 아는 길의 그 대보다 DS.R2.k 배 세다. 쓰러진 사람은 아는 길과 똑같이 돌아오지 않는다.
 //   차례를 지역 안에서만 뒤집는 까닭: 평화 뒤에는 모두 1레벨이고 들판은 지역마다 레벨이 정해져 있다. 지역의 차례까지 바꾸면 1레벨 부대가 높은 들판의 입구 앞에 서야 한다.
 //   적 레벨은 「자리」의 것 (n번째 걸음 = 아는 길 n번의 레벨 · 단), 지도 · 보스 · 적 종류는 그 판의 것 그대로.
-//   저장: save.r2 = { ask: 물을 대, g: 두 번째 길을 걷는 대, c: { 판 번호: 1 }, hist: [{ g, n, fin(1 끝까지 · 0 대가 끊김), y }] } — 없어도 된다 (DS.r2Fix). 옛 저장 · 1대째 · 걷던 대는 그대로 아는 길.
+//   저장: save.r2 = { ask: 물을 대, g: 두 번째 길을 걷는 대, c: { 판 번호: 1 }, hist: [{ g, n, fin(1 완주), y, king?(32화 승리로 일찍 마친 경우만 1) }] } — 없어도 된다 (DS.r2Fix). 옛 저장 · 1대째 · 걷던 대는 그대로 아는 길.
 //   고르지 않으면 (봇 · 묻는 창을 못 본 판) 아는 길이고, 그때는 이 파일이 아무것도 바꾸지 않는다 (감싼 함수들이 원래 값을 그대로 돌려준다).
 //   지면: 아는 길과 같다 (같은 판을 다시 · 들판에서 더 다지고). 대가 끊기면: 아는 길과 같이 장이 닫히고 1번부터 (DS.lapseRestart) — 두 번째 길은 거기서 끝난다 (hist 에 fin 0).
 //   위쪽은 순수 함수 (봇 tools/bot.js BOTR2=1 이 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
@@ -77,7 +77,7 @@ var TX = DS.R2_TXT = {
   diff: ['같은 땅, 같은 싸움터를 지역마다 거꾸로 걷는다', '판마다 비틀기가 하나 붙는다', '길목의 첫 무리가 숨어 있다가 뒤에서 온다', '적이 아는 길보다 {k}% 더 세다. 권장 레벨은 2에서 10까지 높다'],
   hard: '아는 길보다 훨씬 어렵다. 전멸도 잦고, 쓰러지는 사람이 몇 배로 는다. 쓰러진 사람은 여기서도 돌아오지 않는다.',
   once: '이번 대에만 정한다. 고르면 바꿀 수 없다. 대가 끊기면 길도 거기서 끝난다.',
-  rw: '끝까지 걸으면 선 가문마다 가문 공훈 +{m}. 박물관에 패가 걸린다.',
+  rw: '32화에서 이기면 장이 끝난다. 32판을 모두 깨면 가문 공훈 +{m}과 박물관 기념패를 받는다.',
   goKnown: '아는 길로', goR2: '두 번째 길로', sure: '두 번째 길로 간다. 한 번 더 누르면 정한다',
   picked: '두 번째 길로 나선다', pickedKnown: '아는 길로 걷는다',
   gateEye: '두 번째 길, {p}번째 걸음', rear: '첫 무리가 뒤에서 온다. 「여기서 받기」를 누르면 자동 동료들이 멀리 쫓지 않고 맞선다.', lvl: '적 레벨은 이 걸음의 것이다',
@@ -85,6 +85,7 @@ var TX = DS.R2_TXT = {
   res: '두 번째 길, {n} / {of}', fin: '두 번째 길을 끝까지 걸었다. 선 가문 {h}곳에 가문 공훈 +{m}',
   finStory: R2_FIN,
   plaqueH: '두 번째 길', plaque: '아무도 걷지 않은 길을 끝까지 걸은 대', plaqueCut: '두 번째 길에서 대가 끊겼다. {n}판을 걸었다', plaqueNow: '두 번째 길을 걷는 중이다. {n}판을 걸었다',
+  direct: '두 번째 길에서 {n}판을 이기고 왕을 쓰러뜨렸다.',
   saga: '두 번째 길', sagaFin: '아무도 걷지 않은 길을 끝까지 걸었다', sagaCut: '두 번째 길을 {n}판 걷다가 대가 끊겼다', sagaNow: '두 번째 길을 걷는다. {n}판째',
   film: '두 번째 길을 걸은 대', mapTag: '두 번째 길',
   // 판마다 한 줄 (그 대에 처음 들어갈 때 도입 끝에)
@@ -99,6 +100,12 @@ DS.r2IdAt = function (p) { return R2.order[p - 1] || p; };      // 걸음 → �
 DS.r2SlotOf = function (id) { return slots()[id] || id; };      // 판 번호 → 걸음
 
 // ── 저장 ──
+// 완주와 중단은 종전 기록을 그대로 쓴다. 32화로 먼저 마쳤을 때만 구분한다.
+function roadRecord(g, n, fin, y, king) {
+  var h = { g: g, n: n, fin: fin ? 1 : 0, y: y };
+  if (!fin && king && n > 0 && n < N()) h.king = 1;
+  return h;
+}
 DS.r2Fix = function (s) {
   if (!s || typeof s !== 'object' || s.r2 == null) return s;
   var r = s.r2; if (typeof r !== 'object' || Array.isArray(r)) { delete s.r2; return s; }
@@ -109,7 +116,7 @@ DS.r2Fix = function (s) {
   if (o.g && r.c && typeof r.c === 'object' && !Array.isArray(r.c)) for (var k in r.c) if (own(r.c, k) && +k >= 1 && +k <= N() && r.c[k]) o.c[+k] = 1;
   (Array.isArray(r.hist) ? r.hist : []).forEach(function (h) {
     if (!h || typeof h !== 'object' || !(+h.g >= 2)) return;
-    o.hist.push({ g: Math.round(+h.g), n: Math.max(0, Math.min(N(), Math.round(+h.n || 0))), fin: h.fin ? 1 : 0, y: Math.max(0, Math.round(+h.y || 0)) });
+    o.hist.push(roadRecord(Math.round(+h.g), Math.max(0, Math.min(N(), Math.round(+h.n || 0))), h.fin, Math.max(0, Math.round(+h.y || 0)), h.king === 1));
   });
   o.hist = o.hist.slice(-40);
   s.r2 = o; return s;
@@ -134,7 +141,7 @@ DS.r2Count = function (s) { var n = 0, R = s && s.r2; if (R && R.c) for (var k i
 DS.r2Walk = function (s, g) {
   var R = s && s.r2; if (!R) return null;
   if (DS.r2On(s) && s.eg.gen === g) return { g: g, n: DS.r2Count(s), fin: 0, cur: 1 };
-  for (var i = (R.hist || []).length - 1; i >= 0; i--) if (R.hist[i] && R.hist[i].g === g) return { g: g, n: R.hist[i].n, fin: R.hist[i].fin ? 1 : 0, cur: 0 };
+  for (var i = (R.hist || []).length - 1; i >= 0; i--) if (R.hist[i] && R.hist[i].g === g) return { g: g, n: R.hist[i].n, king: R.hist[i].king, fin: R.hist[i].fin ? 1 : 0, cur: 0 };
   return null;
 };
 var fx0 = DS.fixSave;
@@ -259,10 +266,12 @@ DS.r2Arm = function (sim, save, sc) {
 function yrNow(s) { try { return DS.calNow ? DS.calNow(s).yr : 0; } catch (x) { return 0; } }
 DS.r2Finish = function (save, g) {
   var R = RR(save, true), m = R2.rw.merit, hs = 0;
-  if (DS.hAdd && DS.charList) DS.charList(save).forEach(function (ch) { if (ch.vac) return; DS.hAdd(save, ch, m); hs++; });
-  R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([{ g: g, n: N(), fin: 1, y: yrNow(save) }]).slice(-40);
+  if (R.g !== g || save.eg.on || !save.eg.c[DS.EG.last]) return null;
+  var n = DS.SCENARIOS.filter(function (sc) { return save.eg.c[sc.id]; }).length, full = n === N();
+  if (full && DS.hAdd && DS.charList) DS.charList(save).forEach(function (ch) { if (ch.vac) return; DS.hAdd(save, ch, m); hs++; });
+  R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([roadRecord(g, n, full, yrNow(save), !full)]).slice(-40);
   R.g = 0; R.c = {};
-  return { g: g, merit: m, houses: hs };
+  return full ? { g: g, merit: m, houses: hs } : null;
 };
 var ac0 = DS.applyClear;
 if (ac0) DS.applyClear = function (save, s) {
@@ -281,11 +290,11 @@ var lr0 = DS.lapseRestart;
 if (lr0) DS.lapseRestart = function (save) {
   var on = DS.r2On(save), g = on ? save.eg.gen : 0, n = on ? DS.r2Count(save) : 0;
   var r = lr0(save), R = save && save.r2;
-  if (R) { if (on) R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([{ g: g, n: n, fin: 0, y: yrNow(save) }]).slice(-40); R.g = 0; R.ask = 0; R.c = {}; }
+  if (R) { if (on) R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([roadRecord(g, n, false, yrNow(save), false)]).slice(-40); R.g = 0; R.ask = 0; R.c = {}; }
   return r;
 };
 // 연대기 (saga.js): 그 대의 줄에 한 줄
-function walkLine(w) { return w.cur ? fillT(TX.sagaNow, w) : w.fin ? TX.sagaFin : fillT(TX.sagaCut, w); }
+function walkLine(w) { return w.cur ? fillT(TX.sagaNow, w) : w.fin ? TX.sagaFin : fillT(w.king ? TX.direct : TX.sagaCut, w); }
 DS.r2WalkLine = walkLine;
 var sd0 = DS.sagaData;
 if (sd0) DS.sagaData = function (s) {
@@ -398,9 +407,9 @@ if (sr0) DS.showResult = function (s, out, cb) {
 // 박물관 (museum.js 의 대 방) · 필름 (film.js 의 첫 장): 그 대가 두 번째 길을 걸었으면 패 한 장
 DS.r2Plaque = function (s, g) {
   var w = DS.r2Walk(s, g); if (!w) return '';
-  return '<div class="r2plq' + (w.fin ? ' fin' : '') + '"><i aria-hidden="true"></i><div><b>' + esc(TX.plaqueH) + '</b><span>' + esc(w.cur ? fillT(TX.plaqueNow, w) : w.fin ? TX.plaque : fillT(TX.plaqueCut, w)) + '</span></div></div>';
+  return '<div class="r2plq' + (w.fin ? ' fin' : '') + '"><i aria-hidden="true"></i><div><b>' + esc(TX.plaqueH) + '</b><span>' + esc(w.cur ? fillT(TX.plaqueNow, w) : w.fin ? TX.plaque : fillT(w.king ? TX.direct : TX.plaqueCut, w)) + '</span></div></div>';
 };
-DS.r2FilmLine = function (s, g) { var w = DS.r2Walk(s, g); return w && !w.cur ? '<p class="fm-r2">' + esc(w.fin ? TX.film : fillT(TX.sagaCut, w)) + '</p>' : ''; };
+DS.r2FilmLine = function (s, g) { var w = DS.r2Walk(s, g); return w && !w.cur ? '<p class="fm-r2">' + esc(w.fin ? TX.film : walkLine(w)) + '</p>' : ''; };
 // 지도 탭의 꼬리표
 DS.r2MapTag = function (sc) { var t = sc && sc.r2 ? DS.r2Twist(sc.r2.tw) : null; return t ? '<i class="mt r2t">' + esc(t.n) + '</i>' : ''; };
 })();

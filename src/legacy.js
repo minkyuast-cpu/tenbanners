@@ -137,7 +137,9 @@ DS.lgLost = lostSince;
 // k: 'main' (메인 맺음) · 'gen' (다음 세대의 장) · 'retro' (옛 저장) · gens: retro 에서 마친 장 수(메인 포함)
 DS.lgRows = function (s, g, k, gens) {
   var P = DS.LG.pt, L = LG(s), e = s.eg || {}, t0 = k === 'gen' ? (e.t0 || 0) : 0, many = k === 'retro' ? Math.max(1, gens || 1) : 1, rows = [];
-  var nScn = k === 'retro' ? DS.SCENARIOS.length * many : DS.SCENARIOS.length, ids = DS.SCENARIOS.map(function (x) { return x.id; });
+  // 본편의 cleared는 앞 세대 기록이다. 이번 대에 실제로 이긴 판과 그 우두머리만 센다.
+  var ids = DS.SCENARIOS.filter(function (x) { return k !== 'gen' || !!(e.c && e.c[x.id]); }).map(function (x) { return x.id; });
+  var nScn = ids.length * many;
   rows.push(['scn', nScn, nScn * P.scn]);
   var nb = bossN(ids) * many; rows.push(['boss', nb, nb * P.boss]);
   rows.push(['king', many, many * P.king]);
@@ -229,7 +231,7 @@ if (ac0) DS.applyClear = function (save, s) {
     var L = LG(save);
     if (L.att && s && L.att.id === s.id) delete L.att;
     if (main && !L.s1) out.lg = DS.lgSettle(save, 1, 'main');
-    else if (out.eg && out.eg.done) out.lg = DS.lgSettle(save, out.eg.g, 'gen');
+    // 2대부터는 저장된 32화 승리도 같은 결산을 쓰도록 endgame.js의 finishChapter에서 처리한다.
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 };
