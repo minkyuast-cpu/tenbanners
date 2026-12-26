@@ -46,9 +46,10 @@ module.exports = async function (page, shot, L) {
   // 이길 때까지 (상대가 낸 것을 보고 낸다)
   c = await until(() => { const S = DS.arenaState(), D = S.D, q = D.rps; if (q && q.res == null && q.pick.arB != null && q.pick.arA == null) { document.querySelector('.ar-rps [data-p="' + (q.pick.arB + 1) % 3 + '"]').click(); return { ok: q.pick.arA != null, id: q.id }; } return null; }, 6000);
   A(c && c.ok, 'my press is taken'); await until(() => { const e = document.querySelector('.ar-rps.hit'); return !!e; }, 3000); await sleep(350); await shot('win');
-  c = await ev(() => ({ t: document.querySelector('.ar-rps').textContent, mo: DS.arenaState().D.mo })); A(/이겼다/.test(c.t) && /\+20%/.test(c.t) && c.mo.arA === 1 && c.mo.arB === -1, 'win: +20% for me, -20% for the other ' + JSON.stringify(c));
+  c = await ev(() => ({ t: document.querySelector('.ar-rps').textContent, mo: DS.arenaState().D.mo, K: DS.arenaState().D.rpsK })); const K = c.K, up = '+' + K * 20 + '%', dn = '-' + K * 20 + '%';      // 8.1.0: 승부사의 마당이 뽑히면 두 배
+  A(/이겼다/.test(c.t) && c.t.indexOf(up) >= 0 && c.mo.arA === K && c.mo.arB === -K, 'win: +20% for me, -20% for the other ' + JSON.stringify(c));
   await until(() => !document.querySelector('.ar-rps'), 5000); await sleep(500);
-  c = await ev(() => [...document.querySelectorAll('.ar-mo')].map(x => [x.textContent, x.hidden, x.classList.contains('up')])); A(c.length === 2 && /\+20%/.test(c[0][0]) && !c[0][1] && c[0][2] && /-20%/.test(c[1][0]) && !c[1][1], 'the momentum stays on screen for both ' + JSON.stringify(c)); await shot('mo');
+  c = await ev(() => [...document.querySelectorAll('.ar-mo')].map(x => [x.textContent, x.hidden, x.classList.contains('up')])); A(c.length === 2 && c[0][0].indexOf(up) >= 0 && !c[0][1] && c[0][2] && c[1][0].indexOf(dn) >= 0 && !c[1][1], 'the momentum stays on screen for both ' + JSON.stringify(c)); await shot('mo');
   // 7.3.3 싸움터가 눌리지 않는다: 그림의 크기 = 보이는 크기, 해설이 길어져도
   { const q = () => ev(() => { const c = document.querySelector('.ar-cv'), V = DS.arenaState().view; return [V.W, V.H, c.clientWidth, c.clientHeight, c.width / c.clientWidth / (c.height / c.clientHeight)]; });
     const a = await q(); await ev(() => { document.querySelector('.ar-cast span').textContent = '아주 긴 해설입니다. '.repeat(12); }); const b = await q();

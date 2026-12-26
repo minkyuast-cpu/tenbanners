@@ -36,8 +36,8 @@ module.exports = async function (page, shot, L) {
     if (!n) { await shot('rps'); }
     await Promise.all([ev(0, () => document.querySelector('.ar-rps [data-p="1"]').click()), ev(1, () => document.querySelector('.ar-rps [data-p="0"]').click())]);
     const say = await Promise.all([0, 1].map(i => until(i, () => { const e = document.querySelector('.ar-rps.hit'); return e ? e.textContent : null; }, 6000))); if (!n) await Promise.all([shot('won'), shot2('lost')]);
-    c = await both(() => ({ mo: DS.liveDbg().D.mo, log: DS.liveDbg().D.rlog.slice(-1)[0] }));
-    A(c[0].log.slice(1).join() === '1,0,1' && c[1].log.slice(1).join() === '1,0,1' && /이겼다/.test(say[0]) && /졌다/.test(say[1]) && c[0].mo.arA === n + 1 && c[1].mo.arB === -n - 1, 'throw ' + (n + 1) + ': both hands reach both phones, one wins and one loses ' + JSON.stringify([c, say]));
+    c = await both(() => ({ K: DS.liveDbg().D.rpsK, mo: DS.liveDbg().D.mo, log: DS.liveDbg().D.rlog.slice(-1)[0] }));
+    A(c[0].log.slice(1).join() === '1,0,1' && c[1].log.slice(1).join() === '1,0,1' && /이겼다/.test(say[0]) && /졌다/.test(say[1]) && c[0].K === c[1].K && c[0].mo.arA === (n + 1) * c[0].K && c[1].mo.arB === (-n - 1) * c[0].K, 'throw ' + (n + 1) + ': both hands reach both phones, one wins and one loses ' + JSON.stringify([c, say]));
     await Promise.all([0, 1].map(i => until(i, () => !document.querySelector('.ar-rps'), 6000)));
   }
   c = await Promise.all([0, 1].map(i => until(i, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { t: r.textContent.replace(/\s+/g, ' '), w: r.classList.contains('hlwin') } : null; }, 100000)));
