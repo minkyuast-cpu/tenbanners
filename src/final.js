@@ -34,10 +34,10 @@ var F = DS.FINAL = {
   //   잰 값(왕 앞에서 60초): 81레벨 셋 550 ~ 1,200 · 11단 105 셋 31,000 ~ 53,000. lv: 81레벨 0.1 · 10단 100 0.3 · 각성 +10 1.3 · 11단 하나 3.8 · 11단 셋 5.1
   //   재어 본 값 (tools/finrate.js · 봇이 32화 앞까지 키운 부대 넷 × 12판 · 자동 · 퇴각 없이): 첫 도전에서 이긴 몫과 가운데 초
   //     81레벨 79% 153초 · 90~95 98% 149 · 10단 100 98% 123 · 각성 +10 98% 124 (예전에는 모두 100% · 110 · 66 · 53 · 28초)
-  //     11단 혼자(7.4.0 · 병과 열 × 18판 · 약초 30): 105레벨 47% 213초 · 110레벨 60% 208초. 봇이 키운 맹주 넷을 그대로 11단으로 38%. 한 번 진 뒤 73% · 세 번 진 뒤 79%
-  //     병과마다(105 · 18판 가운데): 기병 11 비병 11 신관 14 사교 12 법사 8 보병 7 해병 6 궁병 6 승려 6 창병 3
-  //     다음 세대의 장(2대): 90~95 88% (예전과 같다) · 11단 혼자 43%
-  pow: { k11: 3.6, k10: 1.35, p0: 1100, max: 6 },
+  //     11단 혼자(7.4.0 · 기술을 다 갖고 오른 뒤 · 병과 열 × 18판 · 약초 30): 105레벨 49% 200초 · 110레벨 45% 192초. 봇이 키운 맹주 넷을 그대로 11단으로 50%. 한 번 진 뒤 62% · 세 번 진 뒤 78%
+  //     병과마다(105 · 18판 가운데): 비병 13 보병 11 궁병 11 사교 11 기병 10 신관 9 창병 7 법사 7 해병 6 승려 3 (승려 40판 28% · 법사 40판 38%)
+  //     다음 세대의 장(2대): 11단 혼자 39% · 세 번 진 뒤 67%
+  pow: { k11: 4, k10: 1.35, p0: 1100, max: 6 },
   scale: { herald: [22, 3], king: [44, 16], hurt: [0.9, 0.17, 3], per: [4, 0.8], mob: [0.5, 0.12], mobHp: 0.5 },
   armor: { full: 0.08, back: 0.018, leak: [0.6, -0.06], cap: 0.2, capBack: 0.05 },      // 한꺼번에 최대 체력의 full 까지 · 1초에 back 씩 되돌고 · 넘친 피해는 leak 만 · 그래도 한순간에 cap 은 못 넘는다 (어떤 부대도 고비를 한 방에 건너뛰지 못한다)
   floor: { fin_judge: 0.42, fin_rain: 0.32, b_cross: 0.3, fin_breath: 0.26, e_smash: 0.26, fin_hand: 0.24, fin_arc: 0.22, b_dark: 0.2, atk: 0.09, mob: 0.03, merc: 0.6 },      // 맞으면 적어도 최대 체력의 이만큼 (× 아픔). 평타와 졸개는 가볍게: 지는 까닭이 늘 눈에 보인 예고이게 · merc: 가문원은 그 몫의 0.6
@@ -51,7 +51,8 @@ var F = DS.FINAL = {
   thin: { at: [60, 60, 75, 75, 60, 45], per: 0.04, wait: 25, hurt: 0.015 },      // 고비가 at 초를 넘으면 적이 받는 피해가 1초에 per 씩 는다 (느린 부대가 막히지 않게) · 거기서 wait 초가 더 지나면 우리가 맞는 것도 1초에 hurt 씩 는다 (혼자 남아 끝없이 버티지 않게)
   // 7.4.0 11단은 언제나 혼자 나간다 (주인 결정). 셋이 나가든 혼자 나가든 「세 번 쓰러지면 진다」: 모자란 사람 수만큼(rise.n - 나간 가주) 줄 든 사람이 그 자리에서 일으켜 세운다 (줄 하나를 놓는다). 받아 줄 사람이 없으면 일어나지 못하고 떠난다
   rise: { n: 3, hp: 0.5, inv: 2.5, ease: 0.8 },      // ease: 일으켜 세운 이들이 곁에 붙어, 그 뒤로 맞는 아픔이 이만큼으로 준다 (밀리던 싸움을 뒤집을 틈)
-  solo: { hunt: 0, per: 1, big: 1, dash: 0.5, heal: 0.0008, hurt: 1.32, gap: 2, calm: 6, mend: 0.2, mendBack: 0.004, shd: 0.12, pet: 0.3 },
+  solo: { hunt: 0, per: 1, big: 1, dash: 0.5, heal: 0.0008, hurt: 1.36, gap: 2, calm: 6, mend: 0.2, mendBack: 0.004, shd: 0.12, pet: 0.3,
+    cls: { mar: 0.9, sha: 1.12 } },      // 같은 공격 수치라도 실제로 내고 버티는 힘이 다른 병과: 왕의 체력과 아픔을 이만큼으로 (해병은 제 기술이 끌고 미는 것이라 피해가 다른 병과의 7할 · 사교는 피를 빨아 버틴다)
   // 혼자 나온 싸움: heal 서 있는 줄 하나마다 1초에 돌아오는 체력의 몫 (고쳐 줄 동료가 없는 병과도 버티게 — 뒤에 선 이들이 숨을 돌려 준다) · hurt 아픔에 이만큼 더 · 줄 끊는 어스름의 수 · 물결의 몫 · 큰 어스름의 수 · 돌진은 줄 든 사람들이 등을 받쳐 이만큼만 맞는다
   help: { max: 3, up: 0.04, hurt: 0.12, rest: 0.4, swap: 0.35 },      // 진 횟수만큼(max 까지) 줄의 힘 · 아픔 · 고비마다의 숨 · 대열 정비의 숨이 이 값으로 다가가고, 뒷줄이 고비마다 한 번 더 나온다
   pay: 12, paySum: [4, 12]      // 경험치의 합을 예전과 같게: 예전 막 ②의 졸개 수 (반 몫씩) · 왕이 부른 그늘은 이만큼까지만 준다 (본편 · 다음 세대 — 오래 끌수록 이득이 되지 않게)
@@ -228,12 +229,12 @@ CP.late = function (sim) { return Math.max(0, sim.t - this.pt - F.thin.at[this.s
 CP.wardP = function () { return F.p5.ward * this.hands(); };
 // 한 번 잰다: 부대의 힘 (첫 틱 — 우리 편이 다 들어온 뒤)
 CP.weigh = function (sim) {
-  var P = F.pow, S = F.scale, p = 0, n = 0, a = 0, h = this.herald(sim);
-  sim.cmds().forEach(function (u) { var t11 = (u.tier || 1) >= 11; p += Math.max(u.atk || 0, u.mag || 0) * (t11 ? P.k11 : P.k10); n++; if (t11) a++; });
-  this.w = 1; this.solo = n === 1; this.lives = Math.max(0, F.rise.n - n); this.pow = p; this.asc = a; this.allAsc = n > 0 && a === n;
+  var P = F.pow, S = F.scale, p = 0, n = 0, a = 0, h = this.herald(sim), c1 = '', kc;
+  sim.cmds().forEach(function (u) { var t11 = (u.tier || 1) >= 11; p += Math.max(u.atk || 0, u.mag || 0) * (t11 ? P.k11 : P.k10); n++; c1 = u.cls; if (t11) a++; });
+  this.w = 1; this.solo = n === 1; kc = this.solo ? F.solo.cls[c1] || 1 : 1; p *= kc; this.lives = Math.max(0, F.rise.n - n); this.pow = p; this.asc = a; this.allAsc = n > 0 && a === n;
   this.lv = Math.max(0, Math.min(P.max, Math.log(Math.max(1, p) / P.p0) / Math.LN2));
   var q = this.adv.lv / F.help.max; this.up = F.rope.up + (F.help.up - F.rope.up) * q; this.restK = F.rest + (F.help.rest - F.rest) * q; this.swapK = F.swap.heal + (F.help.swap - F.swap.heal) * q;
-  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], Math.max(0, Math.min(P.max, Math.log(Math.max(1, p * 3 / Math.max(1, n)) / P.p0) / Math.LN2))); if (this.gen >= 2) this.dk *= F.genHurt; if (this.solo) this.dk *= F.solo.hurt;
+  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], Math.max(0, Math.min(P.max, Math.log(Math.max(1, p * 3 / Math.max(1, n)) / P.p0) / Math.LN2))); if (this.gen >= 2) this.dk *= F.genHurt; if (this.solo) this.dk *= F.solo.hurt * kc;
   if (h) this.heavy(h, p * lin(S.herald, this.lv) * this.gk());
   var ad = Math.round(F.pay * (this.more ? F.p2.more : 1)), e = null, pay = (h && h.finPay) || { exp: 0, gold: 0, n: 0 };      // 경험치 · 골드의 합은 예전과 같게 (들머리 초소 + 반 몫짜리 졸개 열둘)
   try { e = sim.mk(this.mobs[0], { x: 0, y: 0, grp: 'fin', L: Math.max(1, this.L - F.p2.dL) }); } catch (x) { e = null; }

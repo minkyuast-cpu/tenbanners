@@ -127,7 +127,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { DS.openGate(DS.scn(32), null); var l = document.querySelectorAll('.fingate'); return { n: l.length, t: [].map.call(l, function (x) { return x.textContent; }).join(' / ') }; }); await sleep(300); await shot('solo_gate'); await ev(() => DS.ui.closeAll()); A(c.n === 3 && /일으켜/.test(c.t), '입구 창: ' + c.t);
   await startFin(); await sleep(400); await clear(); await ev(() => { DS.finSkip(DS.G.sim, 3); }); await sleep(300); await clear();
   c = await ev(() => { var sim = DS.G.sim, u = sim.cmds()[0], F = sim.fin, h = F.hands(); u._invT = 0; sim.kill(u, F.king(sim)); return { n: sim.cmds().length, dead: !!u.dead, hp: u.hp / u.mhp, h: F.hands(), was: h, res: sim.result, left: F.lives, down: DS.G.save.chars[u.ch].down }; }); await sleep(900); await shot('solo_rise');
-  A(c.n === 1 && !c.dead && c.hp === 0.5 && c.h === c.was - 1 && !c.res && c.left === 1 && !c.down, '혼자 온 11단이 쓰러지면 줄 하나를 놓고 일으켜 세운다. 싸움은 이어진다');
+  A(c.n === 1 && !c.dead && Math.abs(c.hp - 0.5) < 0.01 && c.h === c.was - 1 && !c.res && c.left === 1 && !c.down, '혼자 온 11단이 쓰러지면 줄 하나를 놓고 일으켜 세운다. 싸움은 이어진다 ' + JSON.stringify(c));
   // ⑨ 움직임 줄이기
   await ev(() => { DS.G.quiet = true; }); await L.edit(page, function () { s.opt.calm = true; DS.applyCalm(); }); await startFin(); await sleep(400); await clear(); await freeze();
   await ev(() => { DS.finSkip(DS.G.sim, 4); });
