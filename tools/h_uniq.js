@@ -18,6 +18,8 @@ for(let q=0;q<60;q++){
 A.ok(out>0);
 // 지킬 것만 가득하면 새것을 판다
 {const s=fresh();uniq(s,60,5);Object.keys(s.gear).forEach(k=>s.lock[k]=1);const was=JSON.stringify(s.gear);A.ok(D.lootPut(s,one(s,D.rng(3))).sold>0);A.equal(JSON.stringify(s.gear),was);}
+// 잠근 적이 없는 저장(lock 칸이 없다)에서도 가방이 열린다
+{const s=fresh();uniq(s,5,8);delete s.lock;delete s.lootGot;A.equal(D.uniqPlan(s).all,5);A.ok(/5 \/ 30/.test(D.uniqEntry(s)));}
 // 서른 점
 {
   const s=fresh();uniq(s,29,11);let raw=JSON.stringify(s);A.equal(D.uniqDraw(s,()=>0),null);A.equal(JSON.stringify(s),raw);

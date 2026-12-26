@@ -25,6 +25,8 @@ module.exports = async function (page, shot, L) {
   await ev(() => DS.startScenario(DS.scn(12))); A(await until(() => DS.G.scn && DS.G.sim.mode === 'scn', 12000), 'the scenario starts'); await L.closeAll(page); await sleep(1500);
   c = await ev(id => { const S = DS.G.sim; return { al: S.units.filter(u => u.side === 'ally').map(u => u.id), hid: S.heroId, sel: DS.G.sel, tri: !!S.tri }; }, X);
   A(c.al.length >= 1 && c.al[0] === 'c' + X && c.al.every(i => i.charAt(0) !== 'c' || i === 'c' + X) && c.hid === 'c' + X, 'alone on the field and leading ' + JSON.stringify(c)); await shot('scn');
+  c = await ev(() => { const r = document.querySelector('#acts .arow.sk'), b = [...r.querySelectorAll('.act')], q = r.getBoundingClientRect(); return { n: b.length, scroll: r.scrollWidth > r.clientWidth, h: q.height, ok: b.every(x => x.getBoundingClientRect().height >= 44), page: document.documentElement.scrollWidth <= innerWidth }; });
+  A(c.n >= 9 && c.ok && c.page, 'every skill has a button in the row ' + JSON.stringify(c)); await ev(() => { const r = document.querySelector('#acts .arow.sk'); r.scrollLeft = r.scrollWidth; }); await sleep(300); await shot('acts');
   // 쓰러진다: 맹주는 살아 있고 다시 맹주가 나선다
   await ev(id => { const u = DS.G.sim.byId['c' + id]; DS.G.sim.kill(u, null); }, X);
   A(await until(() => !DS.G.scn || !!document.querySelector('#app .ov.r26, #app .result.lose'), 15000), 'the loss screen comes'); await sleep(1200); await shot('lose');

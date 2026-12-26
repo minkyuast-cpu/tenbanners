@@ -120,7 +120,7 @@ DS.hallSnap = function (s, key) {
   var c = DS.hallCands(s).filter(function (x) { return x.key === key; })[0]; if (!c) return null;
   var u = DS.arenaSpec(s, key); if (!u) return null;
   var hero = heroOf(s), isH = key === 'h', ch = isH ? hero : c.ch, m = c.m;
-  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).slice(0, 8).join(',');
+  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).filter(function (id, i, a) { return i < 12 && a.slice(0, i + 1).join(',').length <= 200; }).join(',');
   var ul = u.ult && DS.ULTS && own(DS.ULTS, DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) ? (DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) : '';
   var cls = u.cls && own(DS.CLASSES, u.cls) ? u.cls : ch.cls;
   var hs = isH ? (s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls) : ch.cls;

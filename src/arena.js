@@ -233,7 +233,7 @@ function skAllowed(id, tier) {
 DS.arenaChampSnap = function (s) {
   var hero = heroOf(s), u = specOf(s, 'h'); if (!hero || !u) return null;
   var hs = s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls;
-  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).slice(0, 8).join(',');
+  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).filter(function (id, i, a) { return i < 12 && a.slice(0, i + 1).join(',').length <= 200; }).join(',');
   return { v: 1, name: clean(DS.charName ? DS.charName(hero) : s.name, 12) || '맹주', house: clean(houseOf(s), 16), cls: hero.cls, hs: hs, L: Math.max(1, Math.min(hero.tk && DS.ascCls(hero.tk) ? 110 : 100, hero.L | 0)), tk: hero.L > 100 && hero.tk && DS.ascCls(hero.tk) ? hero.tk : undefined, g: Math.max(1, Math.min(5, (hero.ps && hero.ps.g) | 0 || 3)),
     pow: Math.max(0, Math.min(1e7, Math.round(DS.power(u)))), hp: u.mhp | 0, mp: u.mmp | 0, atk: Math.round(u.atk), def: Math.round(u.def), mag: Math.round(u.mag), res: Math.round(u.res),
     spd: Math.round((+u.spd || 10) * 100), cr: Math.round((+u.crit || 0) * 1000), dr: Math.round((+u.drain || 0) * 1000), r0: (u.rng && u.rng[0]) | 0, r1: (u.rng && u.rng[1]) | 0, bs: Math.round((+u.basic || 1) * 100),
@@ -252,7 +252,7 @@ DS.arenaChampRow = function (id, d) {
   var ref = { cls: d.cls, L: Lv, tk: tk }, rs; try { DS.stdGear(ref, tier); rs = DS.charStats(ref); } catch (x) { return null; }
   var top = Math.max(rs.atk, rs.mag), wall = Math.max(rs.def, rs.res);
   // 2.2.5 · 2.2.6: 옛 판이 올린 기록의 기술 → 그 병과의 새 기술 (DS.SK_OLD — 승려의 치유 · 정화 · 모두 치유도), 필살기 이름은 DS.skAlias
-  var sk = (typeof d.sk === 'string' ? d.sk.slice(0, 200).split(',') : []).map(function (k) { return DS.skOld ? DS.skOld(k, d.cls) : k; }).filter(function (k, i, a) { return a.indexOf(k) === i && (skAllowed(k, tier) || !!(tk && /^xu_/.test(k) && DS.ascUltSk && DS.ascUltSk(k.slice(3)) === k)); }).slice(0, 8);      // 2.28.3: 11단은 세 사람의 필살기를 기술로
+  var sk = (typeof d.sk === 'string' ? d.sk.slice(0, 200).split(',') : []).map(function (k) { return DS.skOld ? DS.skOld(k, d.cls) : k; }).filter(function (k, i, a) { return a.indexOf(k) === i && (skAllowed(k, tier) || !!(tk && /^xu_/.test(k) && DS.ascUltSk && DS.ascUltSk(k.slice(3)) === k)); }).slice(0, 12);      // 2.28.3: 11단은 세 사람의 필살기를 기술로
   var r1 = Math.round(num(d.r1, 1, 6, C.rng ? C.rng[1] : 1)), r0 = Math.round(num(d.r0, 0, r1, 1));
   var row = { id: id, name: clean(d.name, 12) || '이름 없는 맹주', house: clean(d.house, 16), cls: d.cls, hs: typeof d.hs === 'string' && own(DS.CLASSES, d.hs) ? d.hs : d.cls, L: Lv, tier: tier,
     g: Math.round(num(d.g, 1, 5, 3)), hp: Math.round(num(d.hp, 1, rs.hp * 2.5, rs.hp)), mp: Math.round(num(d.mp, 0, Math.max(50, rs.mp * 3), rs.mp)),

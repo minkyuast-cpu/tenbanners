@@ -58,7 +58,7 @@ module.exports = async function (page, shot, L) {
   const DS_UX = c.ux3, sH = c.three.reduce((a, t) => a + t.hp, 0), sM = c.three.reduce((a, t) => a + t.main, 0), m101 = Math.max(c.st101.atk, c.st101.mag);
   A(c.st101.hp > sH && m101 > sM * 1.5, 'one 11단 Lv1 outweighs the three 10단 Lv10 together (hp ' + c.st101.hp + ' vs ' + sH + ', attack ' + m101 + ' vs ' + sM + ')');
   A(c.ulB === 5, 'the 11단 ultimate strikes in five beats');
-  A(c.skills[0] === c.A.sk && c.skills.length === 4, '11단 skill first, then three more: ' + c.skills.join(', '));
+  A(c.skills[0] === c.A.sk && c.skills.length > 4 && c.skills.slice(1, 4).every(k => /^xu_/.test(k)) && new Set(c.skills).size === c.skills.length, '11단 skill first, the three ultimates, then every 10단 skill (7.4.0): ' + c.skills.join(', '));
   A(c.ux.every(Boolean) && c.asU.join() === c.ux.join() && c.rowU.join() === c.ux.join(), 'the three ultimates they had before merging are kept: ' + c.ux.join(', '));
   A(c.xs.length === 3 && c.xs.every((x, i) => x.k === 'xu_' + c.ux[i] && !x.ult && x.mp === DS_UX.mp && x.cd === DS_UX.cd && x.from === c.ux[i] && x.name === x.uname), 'those ultimates are now normal skills (mp ' + DS_UX.mp + ', cd ' + DS_UX.cd + '): ' + c.xs.map(x => x.name).join(', '));
   A(c.ux[1] === c.wul && c.skills.indexOf('xu_' + c.wul) >= 0 && c.xs[1].name === c.xs[1].uname, 'a great person brings their own ultimate as a skill: ' + c.xs[1].name + ' (' + c.wul + ')');

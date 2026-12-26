@@ -2373,13 +2373,13 @@ function charSheet(id, parent) {
       html += sbs.length ? '<p class="hint sm">가주가 떠나면 가장 나은 이가 저절로 잇는다</p>' : '<p class="hint dimh">없다. 가주가 떠나면 빈 가문이 된다 <button class="lnk" data-gohall="1">영웅관</button></p>';
     }
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
-    var t = DS.tierOfL(ch.L), nHas = c.skills.filter(function (sk) { return t >= sk[1]; }).length;
+    var t = DS.tierOfL(ch.L), skl = bw && DS.ascOk(bw) ? DS.charSkills(ch).map(function (k) { return [k, 1]; }) : c.skills, nHas = skl.filter(function (sk) { return t >= sk[1]; }).length;      // 7.4.0: 11단은 실제로 쓰는 기술을 모두 보인다
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
-    html += foldBtn('csk', '기술 ' + nHas + (c.skills.length > nHas ? ' <i class="own">/ ' + c.skills.length + '</i>' : ''), pills(auto.concat(c.skills.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
+    html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
-      c.skills.forEach(function (sk) {
+      skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
       });

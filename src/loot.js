@@ -1293,6 +1293,7 @@ function bagIds(save) {
 //   · 켜고 끄는 「빼기」 칩은 없앴다 (누를 것이 하나 줄었다). 전설은 칩이 없다 — 직접 고른다.
 var PICK_GRADES = [1, 4], pickG = 0, pickDone = {};      // pickDone = 이미 한 번 골라 준 등급 (4.2.0: 다시 돌아와도 손으로 뺀 것을 도로 고르지 않는다)      // pickG = 지금 모아 보는 등급 (0 = 모두)
 function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모두
+  lootState(save);      // 7.4.0: 잠근 적이 없는 저장에는 이 칸이 없다
   return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
 function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
