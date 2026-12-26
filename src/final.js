@@ -728,7 +728,7 @@ DS.finArm = function (sim, sc) {
   css(); if (DS.finStage) DS.finStage.arm(sim, sim.fin); if (DS.finHud) DS.finHud.on();
   S.tm = setInterval(function () { if (!live(sim)) return; if (G.sim !== sim) finOff(); else talk(); }, 250);      // 들판으로 돌아가면 무대를 걷는다
   if (sim.fin.key && sim.fin.ph === 1) {      // 문 앞에서 바로 시작한다. 시나리오 이름 띠가 걷힌 뒤에
-    var t0 = performance.now(); setTimeout(function go() { if (!live(sim) || S.seen[1] || S.C.ph !== 1) return; var b = document.getElementById('banner'), up = !G.quiet && (G.pendBan || (b && b.classList.contains('on') && b.textContent)); if (up && performance.now() - t0 < 3400) { setTimeout(go, 120); return; } phase(1, S.C.hid); }, 120);
+    var t0 = performance.now(); setTimeout(function go() { if (!live(sim) || S.seen[1] || S.C.ph !== 1) return; var up = !G.quiet && (G.pendBan || performance.now() < (G.banEnd || 0) + 200); if (up && performance.now() - t0 < 3400) { setTimeout(go, 120); return; } phase(1, S.C.hid); }, 120);
   }
 };
 function finOff() {
@@ -798,7 +798,7 @@ function phase(n, focus) {
   if (!S || S.seen[n]) return; S.seen[n] = 1;
   var k = key(), F = S.prev === 'F' && k === 'G' && S.C.key ? act('F') : null, sim = S.sim;
   if (F && F.last && F.last.length && cineMode() !== 'off' && !(G.quiet && !DS.finStageForce)) {
-    if (ST()) ST().train(); var L = F.last.slice(0, 1).map(function (q) { return { w: 'radio', nm: q[0], t: q[2], nar: q[1], face: '' }; });
+    var stt = ST(); if (stt) setTimeout(function () { if (live(sim)) stt.train(); }, 350); var L = F.last.slice(0, 1).map(function (q) { return { w: 'radio', nm: q[0], t: q[2], nar: q[1], face: '' }; });
     band(n, { t: '', sub: '' }, L, calm() || cineMode() === 'short', { pre: 1, end: L[0] && L[0].nar, then: function () { if (live(sim)) { if (F.last[1]) push([[F.last[1][0], F.last[1][2]]], true); scene(k, n, focus); } } }); return;
   }
   scene(k, n, focus);
@@ -921,7 +921,7 @@ function band(n, P, lines, short, o) {
     '<i class="fbtime"></i></div>';
   sg.appendChild(el);
   try { if (U().hydrate) U().hydrate(el); } catch (x) {}
-  G.hold = (G.hold || 0) + 1;
+  G.hold = (G.hold || 0) + 1; if (G.view) { G.view.spot = null; G.view.pan.y = 0; }      // 큰 기술로 다가가 있던 화면을 무대로 되돌린다
   var born = performance.now(), b = S.band = { n: n, el: el, born: born, then: o.then };
   if (fl && s) {
     var sec = s.film(fl[0], { onNext: function (m) { if (m.t >= fl[1] - 0.1) el.classList.add('all'); } }, function () { if (S && S.band === b) closeBand(); });
