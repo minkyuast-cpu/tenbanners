@@ -26,36 +26,35 @@ module.exports = async function (page, shot, L) {
     }
     const picks=()=>ev(()=>[3,13,24].map(n=>DS.chPick(DS.G.save,n)).join(''));
     A.equal(await picks(),route.repeat(3));
-    await ev(()=>{DS.G.quiet=true;DS.ui.closeAll();DS.startScenario(DS.scn(32));DS.G.sim.hunt=true;DS.G.pause=true;});
-    await wait(880);await L.skipStory(page,30);
     await ev(()=>{
-      DS.ui.closeAll();const g=DS.G,s=g.sim,h=s.byId[s.fin.hid];g.quiet=false;g.pause=false;
-      s.units.forEach(u=>{if(u.side==='enemy'&&/^g\d/.test(u.grp)&&!u.dead)s.kill(u,null)});
-      g.view.focus=h.id;s.rouse(h);
+      const g=DS.G;DS.ui.closeAll();g.quiet=false;g.pause=false;DS.startScenario(DS.scn(32));g.sim.hunt=true;window.__say=[];
+      const st=DS.finStage;if(st&&!st._log){st._log=1;const b0=st.bubble;st.bubble=function(i,t){window.__say.push(t);return b0.apply(this,arguments);};}
+      const t0=DS.ui.toast;if(!DS.ui._log){DS.ui._log=1;DS.ui.toast=function(t){window.__say.push(t);return t0.apply(this,arguments);};}
+      g.sim.cmds().forEach(u=>{u._invT=1e9;});
     });
-    for(let n=1;n<=5;n++){
+    for(let n=1;n<=6;n++){
       if(n>1)await ev(k=>DS.finSkip(DS.G.sim,k),n);
-      await until(k=>DS.finState()?.band===k&&document.querySelector('#finband:not(.out)'),n);
+      await until(k=>{const b=document.querySelector('#finband:not(.out) .fbt');return DS.finState()?.band===k&&b&&b.textContent===DS.finText().ph[k].t;},n);
       await wait(780);
       const frame=await ev(()=>{
         const b=document.querySelector('#finband:not(.out)'), r=b.querySelector('.fbbar').getBoundingClientRect();
         const q=Array.from(b.querySelectorAll('.fbq'));
-        const n=DS.finState().band,base=DS.FINAL_TXT.ph[n].l,want=DS.airAct(DS.G.save,DS.G.sim,n,DS.FINAL_TXT.ph[n]).l;
-        return {base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>Array.from(x.querySelectorAll('span')).pop().textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
+        const n=DS.finState().band,base=DS.FINAL_TXT.ph[n].l,want=DS.airAct(DS.G.save,DS.G.sim,n,DS.FINAL_TXT.ph[n]).l,pick=DS.airPick(DS.G.save,DS.G.sim,DS.FINAL_TXT.ph[n]);
+        return {pick:pick&&pick[1],base:base.length,want:want.map(l=>DS.founderText(l[1],DS.G.save)),lines:q.map(x=>Array.from(x.querySelectorAll('span')).pop().textContent),ok:r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth+1&&q.every(x=>x.scrollWidth<=x.clientWidth+1)};
       });
       console.log(route,n,frame.lines.join(' / '));
-      A.deepEqual(frame.lines,frame.want.slice(0,2));A.equal(frame.want.length,frame.base+(n>1&&n<5?1:0));      // 띠에는 두 줄, 나머지는 띠가 닫힌 뒤 말풍선과 알림으로A.ok(frame.ok);
-      if(n>1&&n<5){const last=frame.want.at(-1);if(route==='b')A.notEqual(last,seen[n],n+'막의 대답은 갈래마다 다르다');seen[n]=last;}
-      if(n===5) await ev(()=>{const s=DS.G.sim,k=s.fin.king(s);k._invT=s.t+30;});
+      const has=[1,2,5].includes(n);A.deepEqual(frame.lines,frame.want.slice(0,2));A.equal(frame.want.length,frame.base+(has?1:0));A.ok(frame.ok);      // 띠에는 두 줄, 나머지는 띠가 닫힌 뒤 말풍선으로
+      if(has){const last=frame.want.at(-1);if(route==='b')A.notEqual(last,seen[n],n+'막의 대답은 갈래마다 다르다');seen[n]=last;}
+      if(n===6) await ev(()=>{const s=DS.G.sim,k=s.fin.king(s);k._invT=s.t+30;});
       await shot(route+n);
       // 캡처 중 2.7초가 지나면 띠가 스스로 닫힌다. A는 남은 띠를 눌러 넘기고 B는 손대지 않는다.
       // 사라진 띠의 좌표로 다음 전장에 명령을 내리지 않도록 확인과 누름을 한 번에 처리한다.
       if(route==='a') A.ok(await ev(()=>{
-        const band=document.querySelector('#finband:not(.out)');
-        if(band)band.click();
+        DS.finBandSkip();if(DS.finStage)DS.finStage.filmEnd(true);
         return !DS.finBusy();
       }),'누른 뒤 막 닫힘');
       else await until(()=>!DS.finBusy());
+      if(n===1) await until(t=>window.__say.some(x=>String(x).includes(t)),frame.pick);      // 고른 길의 대답이 싸우는 동안 말풍선으로 온다
       await wait(400);
     }
     await until(()=>DS.G.sim.fin.cnt&&document.querySelector('#fincount.on'));
@@ -103,7 +102,8 @@ module.exports = async function (page, shot, L) {
       const v=DS.G.sim.byId[id];return [v.hp,v.buffs.shd.p];
     },start.target);
     console.log('폭발 전 체력과 방패',route,before);
-    A.deepEqual(before,[route==='a'?860:360,250]);
+    const hands=await ev(()=>DS.G.sim.fin.hands()), ward=Math.round(1000*.035*hands);      // 7.3.0: 줄 하나마다 3.5%
+    A.ok(hands>=7);A.deepEqual(before,[route==='a'?860:360,ward]);
     await wait(230);await shot(route+'_shield');
     await until(()=>DS.G.sim.fin.n.blast>0);
     const result=await ev(id=>{
@@ -112,7 +112,7 @@ module.exports = async function (page, shot, L) {
     },start.target);
     console.log('결과',route,JSON.stringify(result));
     A.equal(result.ward,1);A.equal(result.blast,1);A.equal(result.count,false);
-    A.equal(result.hp,route==='a'?450:0);
+    A.equal(result.hp,route==='a'?860-(780-ward):0);
     A.equal(result.dead,route==='b');A.equal(result.herb,start.herb-(route==='a'?1:0));
     if(route==='a'){
       A.equal(result.sel,start.sel);
@@ -123,12 +123,12 @@ module.exports = async function (page, shot, L) {
     }
     await wait(250);await shot(route+'_after');A.equal(await picks(),route.repeat(3));
     if(route==='a'){
-      await ev(()=>{const g=DS.G,s=g.sim,k=s.fin.king(s);g.quiet=true;k._invT=0;s.hurt(k,k.hp+10,null,{});});
+      await ev(()=>{const g=DS.G,s=g.sim,k=s.fin.king(s);g.quiet=true;k._invT=0;s.hurt(k,k.hp+10,null,{fin:1});});
       await until(()=>DS.G.sim.result==='win');
       await wait(450);await shot('dawn');
       await until(()=>document.querySelector('.ov.drama:not(.ghost) .line'));
       A.ok(await ev(()=>!!DS.G.save.cleared[32]));
     }
   }
-  console.log('PASS 다섯 막 · 약초 한 번과 보류 · 선택 기록 보존');
+  console.log('PASS 고비 여섯 · 약초 한 번과 보류 · 선택 기록 보존');
 };

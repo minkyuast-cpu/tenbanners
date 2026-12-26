@@ -644,7 +644,9 @@ DS.finGate = function (s, save) {
   return L.filter(Boolean);
 };
 // 입구 창 「보스의 기술」 (gatebrief.js): 이 싸움에서 정말로 쓰는 것들
-DS.finMoves = function () { return ['fin_arc', 'fin_hand', 'fin_judge', 'fin_breath', 'fin_rain'].map(function (k) { return SK[k]; }).filter(Boolean); };
+DS.finMoves = function () {
+  return ['fin_arc', 'fin_hand', 'fin_judge', 'fin_breath', 'fin_rain'].map(function (k) { var s = {}, q; for (q in SK[k]) s[q] = SK[k][q]; if (s.fall && !s.cast) s.cast = s.fall.delay; return { sk: s, body: /arc|hand/.test(k) ? { sz: [1, 1] } : BO.duskking, tag: '' }; });
+};
 // 진 까닭: 가장 많이 잃은 공격 하나 (글은 FINAL_TXT.lose.why)
 DS.finLose = function (sim) {
   var C = sim && sim.fin; if (!C) return null;
