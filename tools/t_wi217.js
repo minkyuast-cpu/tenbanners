@@ -229,7 +229,9 @@ module.exports = async function (page, shot, L) {
 
   // ⑦ 도감 · 박물관
   await ev(() => { DS.ui.closeAll(); DS.wiDexOpen(); });
-  await sleep(700);
+  // 처음에는 맹주의 병과만 그린다. 기술 구경으로 열 병과를 모두 펼친 뒤 실제 그림을 센다.
+  await page.click('.widex [data-wipeek]');
+  A(await until(() => document.querySelectorAll('.widex .wicard .wipor canvas').length === 390,30000), '도감 전체 390명의 그림이 완성된다');
   c = await ev(() => { var o = document.querySelector('.widex'); return { cards: o.querySelectorAll('.wicard').length, live: o.querySelectorAll('.wicard.st-live').length, aw: o.querySelectorAll('.wicard.aw').length, unk: Array.from(o.querySelectorAll('.wicard.st-none b')).filter(function (b) { return b.textContent && b.textContent !== '???'; }).length, por: o.querySelectorAll('.wipor .spr, .wipor canvas').length, t: o.querySelector('.wixh').innerText.replace(/\s+/g, ' ') }; });
   A(c.cards === 390 && c.live === CNT.n && c.aw === CNT.aw && c.unk === 390 - CNT.n && c.por === 390, '도감: 390 cards, ' + c.live + ' met, ' + c.aw + ' awakened, ' + c.unk + ' not met yet but named (5.39.0: no 「???」) (' + c.t + ')');
   await shot('dex_grid');

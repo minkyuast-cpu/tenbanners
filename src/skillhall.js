@@ -137,10 +137,10 @@ DS.dawnFace = function (h,aw) {
   var nm = DS.dressName(DS.lookName(h.cls,6),{x:h.look.sx});
   return DS.ui.sprTag(DS.wiDressAdd(nm,h.id,aw),'',2);
 };
-DS.skillHall = function (id) {
+DS.skillHall = function (id, awakened) {
   if (active && active.isConnected) return active;
   var U = DS.ui, esc = U.esc, w = DS.wiOk(id) ? DS.WI[id] : DS.WI.seongdol;
-  var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = false, cls = 'inf', sel = 0;
+  var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = awakened === true, cls = 'inf', sel = 0;
   var ov = active = U.overlay('<div class="skill-room"></div>','skill-hall'), box = ov.querySelector('.skill-room');
   var tactics = true, frame, view, slow = false, stopped = false, watcher, refresh;
   // 멈춘 화면에서도 기기를 돌리면 같은 시각의 장면을 새 해상도로 그린다.

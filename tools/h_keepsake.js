@@ -25,7 +25,13 @@ for(const key of D.ASC_ORD){
     assert.ok(D.thirdDir(u,S)); assert.ok(!D.thirdDir({...u,arena:true},S)); dirs++;
   }
   const skills=D.ascSkills(h), names=w.as3.slice(), ids=w.asU.slice();
-  assert.equal(skills.length,4);
+  // 7.4.0부터 앞의 네 칸 뒤에 대표가 10단 때 갖고 있던 기술도 이어진다.
+  const core=[A.sk,...ids.map(D.ascUltSk)];
+  assert.equal(core.length,4);
+  assert.deepEqual(skills.slice(0,4),core);
+  const inherited=D.charSkills(base.chars[i]).filter(id=>!core.includes(id));
+  assert.deepEqual(skills.slice(4),inherited,key+' 대표의 10단 기술');
+  assert.equal(new Set(skills).size,skills.length);
   function check(save){
     const c=save.chars[i], shot=D.ascSkills(c);
     assert.deepEqual(c.asU,ids);
