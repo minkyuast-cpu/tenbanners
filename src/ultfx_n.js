@@ -60,8 +60,8 @@ function davi(sid, big) {
       B.forEach(function (t, i) { var l = i === n, b = i * 2.3; c.at(t - 0.24, function () { var bx = l ? x : x + cos(b) * 1.4, by = l ? y : y + sin(b) * 1; c.fx('dav_bomb', { x: bx - s * 1.2, y: y, x1: bx, y1: by, h0: (y - 4) * 16, r: l ? (big ? 11 : 8) : 4.6, dur: 0.24 }); if (l) c.sfx('fallWhistle'); }); });
     },
     beat: function (c, i, last) {
-      var b = i * 2.3, x = c.cx + (last ? 0 : cos(b) * 1.4), y = c.cy + (last ? 0 : sin(b)); c.fx('dav_boom', { x: x, y: y, r: last ? (big ? 48 : 36) : 19, n: last ? (big ? 8 : 6) : 2, dur: last ? 0.72 : 0.42 }); if (!last) { c.sfx('explode').shake(0.14).burst(x, y, [DV.fire, DV.sail, DV.ink], 4, { spd: 90, up: 50, life: 0.4, size: 2 }); return; }
-      c.boom('explode').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(DV.hot, big ? 0.1 : 0.07).light(x, y, 44, DV.fire, 0.8,0.5); if (big) c.wash(DV.fire, 0.08,0.7); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 32, n: 9, c: DV.fire, dur: 2.3 }); bits(c, x, y, [DV.fire, DV.wood, DV.sail], big ? 18 : 12);
+      var b = i * 2.3, x = c.cx + (last ? 0 : cos(b) * 1.4), y = c.cy + (last ? 0 : sin(b)); c.fx('dav_boom', { x: x, y: y, r: last ? (big ? 48 : 36) : 19, n: last ? (big ? 8 : 6) : 2, dur: last ? 0.72 : 0.42 }); if (!last) { c.sfx('boom').shake(0.14).burst(x, y, [DV.fire, DV.sail, DV.ink], 4, { spd: 90, up: 50, life: 0.4, size: 2 }); return; }
+      c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(DV.hot, big ? 0.1 : 0.07).light(x, y, 44, DV.fire, 0.8,0.5); if (big) c.wash(DV.fire, 0.08,0.7); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 32, n: 9, c: DV.fire, dur: 2.3 }); bits(c, x, y, [DV.fire, DV.wood, DV.sail], big ? 18 : 12);
     } });
 }
 
@@ -113,7 +113,7 @@ function dany(sid, big) {
       var a = c.a0, L = big ? 6 : 5, o = c.o, x = o[0] + cos(a) * 0.5, y = o[1] + sin(a) * 0.5, ex = o[0] + cos(a) * L * 0.6, ey = o[1] + sin(a) * L * 0.6; c.boom('fireRoar').shake(i ? 0.3 : 0.16).stop(i ? 0.06 : 0.03).light(ex, ey, 44, FI[1], 0.8, i ? 0.7 : 0.35);
       c.hits(function (hx, hy) { c.burst(hx, hy, [FI[1], FI[2], '#4a2418'], i ? 5 : 3, { spd: 90, up: 70, life: 0.5, size: 2.1 }); }, 5); if (!i) { c.fx('dany_wall', { x: x, y: y, a: a, s: c.s0, len: L * 16, n: 5, rows: 1, h: 22, run: 0.24, dur: 0.6 }); return; }
       c.fx('dany_wall', { x: x, y: y, a: a, s: c.s0, len: L * 16, n: c.lite ? 5 : 6, rows: big ? 2 : 1, h: big ? 56 : 42, run: 0.2, dur: big ? 0.88 : 0.8 }); c.fx('uf_scar', { x: x, y: y + 0.35, a: a, len: L * 16, w: big ? 4 : 3, c: FI[1], c2: FI[2], grow: 0.24, dur: 2.7 });
-      c.at(0.24, function () { c.boom('explode').shake(big ? 0.45 : 0.28).stop(big ? 0.08 : 0.05).flash(FI[2], big ? 0.09 : 0.06); if (big) c.wash(FI[1], 0.1,0.8); bits(c, ex, ey, [FI[1], FI[2], '#3a1c14'], big ? 20 : 12); c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 36 : 26, n: 8, c: FI[1], dur: 2.4 }); });
+      c.at(0.24, function () { c.boom('boom').shake(big ? 0.45 : 0.28).stop(big ? 0.08 : 0.05).flash(FI[2], big ? 0.09 : 0.06); if (big) c.wash(FI[1], 0.1,0.8); bits(c, ex, ey, [FI[1], FI[2], '#3a1c14'], big ? 20 : 12); c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 36 : 26, n: 8, c: FI[1], dur: 2.4 }); });
     } });
 }
 
@@ -186,7 +186,7 @@ function alad(sid, big) {
     beat: function (c) {
       var a = c.a0, L = 6, o = c.o, s = c.s0, m = [o[0] + cos(a) * L * 0.55, o[1] + sin(a) * L * 0.55], T = big ? [0.42,1] : [0.46], i; c.shake(0.18).stop(0.04).streak(big ? 10 : 6, a, AL.gold, 0.35,0.22).light(m[0], m[1], 40, AL.gold, 0.6,0.4).fx('alad_rug', { x: o[0], y: o[1], a: a, s: s, len: L * 16, dur: 0.62 }); c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L * 16, w: 2, c: AL.purp, c2: AL.gold, grow: 0.25, dur: 2.2 }); c.hits(function (x, y, j) { c.fx('uf_slit', { x: x, y: y, tid: c.ids[j], lx: x, ly: y, jx: 0, jy: -3, a: a, len: 34, w: 2.4, core: W, c: AL.gold, dur: 0.26 }); }, 5);
       c.at(0.24, function () { c.sfx('chant').fx('alad_jinn', { x: o[0] - cos(a) * 0.4, y: o[1] - 0.4, s: s, sz: big ? 1.12 : 0.9, ts: T, dur: T[T.length - 1] + 0.62 }); });
-      T.forEach(function (t, j) { var l = j === T.length - 1; c.at(t + 0.24, function () { c.boom(l ? 'explode' : 'smash').shake(l ? (big ? 0.42 : 0.28) : 0.2).stop(l ? 0.07 : 0.04).flash(AL.gold, l && big ? 0.09 : 0.06).light(m[0], m[1], 44, AL.gold, 0.8,0.5); if (l && big) c.wash(AL.purp, 0.1,0.8); c.fx('alad_wish', { x: o[0], y: o[1] - (big ? 4.6 : 3.8), r: 15, n: 5, dur: 0.35 }); c.fx('alad_wish', { x: m[0], y: m[1], r: l ? (big ? 48 : 37) : 30, n: l ? 9 : 6, dur: l ? 0.75 : 0.5 }); bits(c, m[0], m[1],[AL.gold, AL.lit, W, AL.purp], l && big ? 18 : 12, { spd: 130, up: 70, grav: 110, life: 0.7, size: 2.3 }); }); });
+      T.forEach(function (t, j) { var l = j === T.length - 1; c.at(t + 0.24, function () { c.boom(l ? 'boom' : 'slam').shake(l ? (big ? 0.42 : 0.28) : 0.2).stop(l ? 0.07 : 0.04).flash(AL.gold, l && big ? 0.09 : 0.06).light(m[0], m[1], 44, AL.gold, 0.8,0.5); if (l && big) c.wash(AL.purp, 0.1,0.8); c.fx('alad_wish', { x: o[0], y: o[1] - (big ? 4.6 : 3.8), r: 15, n: 5, dur: 0.35 }); c.fx('alad_wish', { x: m[0], y: m[1], r: l ? (big ? 48 : 37) : 30, n: l ? 9 : 6, dur: l ? 0.75 : 0.5 }); bits(c, m[0], m[1],[AL.gold, AL.lit, W, AL.purp], l && big ? 18 : 12, { spd: 130, up: 70, grav: 110, life: 0.7, size: 2.3 }); }); });
     } });
 }
 
@@ -240,7 +240,7 @@ function kara(sid, big) {
     mark: function (c, e) { c.sfx('fallWhistle').fx('kara_fall', { x: c.o[0], y: c.o[1], x1: c.cx, y1: c.cy, sz: big ? 1.05 : 0.9, go: e.dur, dur: e.dur + 0.24 }); },
     beat: function (c) {
       var x = c.cx, y = c.cy, s = c.s0; c.boom('quakeHit').shake(big ? 0.4 : 0.32).stop(0.07).flash(KA.air, 0.08).light(x, y, 44, KA.air, 0.7,0.4).fx('kara_pit', { x: x, y: y, r: big ? 40 : 36, n: big ? 3 : 2, dur: big ? 0.8 : 1.3 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 34, n: 10, c: '#2a2024', dur: 2.6 }); bits(c, x, y, ['#a48a70', '#5a4840', KA.air], 14); c.at(0.06, function () { c.sfx('swoosh').fx('kara_land', { x: x, y: y, s: s, r: big ? 42 : 46, sz: big ? 1 : 0.95, dur: big ? 0.6 : 0.74 }); }); if (!big) return;
-      c.at(0.58, function () { c.boom('smash').shake(0.45).stop(0.09).flash(KA.air, 0.1).wash(KA.blue, 0.1,0.8).light(x, y, 44, KA.red, 0.8,0.5).fx('kara_pit', { x: x, y: y, r: 66, n: 4, dur: 1.35 }); c.fx('kara_rise', { x: x, y: y, dur: 0.75 }); bits(c, x, y, ['#a48a70', '#5a4840', KA.air, KA.red], 24, { spd: 150, up: 110, grav: 200, life: 0.8, size: 2.8 }); });
+      c.at(0.58, function () { c.boom('slam').shake(0.45).stop(0.09).flash(KA.air, 0.1).wash(KA.blue, 0.1,0.8).light(x, y, 44, KA.red, 0.8,0.5).fx('kara_pit', { x: x, y: y, r: 66, n: 4, dur: 1.35 }); c.fx('kara_rise', { x: x, y: y, dur: 0.75 }); bits(c, x, y, ['#a48a70', '#5a4840', KA.air, KA.red], 24, { spd: 150, up: 110, grav: 200, life: 0.8, size: 2.8 }); });
     } });
 }
 
@@ -261,7 +261,7 @@ function john(sid, big) {
     cast: function (c) { con(c); var o = c.o, g = B[n - 1] + 0.12; c.dim(big ? 1.8 : 1.3).castPose(JS[2]).sfx('fire').fx('john_ring', { x: o[0], y: o[1], r: big ? 58 : 50, b: c.s0 < 0 ? 0 : PI, s: c.s0, turn: big ? 2.6 : 2.1, sz: big ? 0.95 : 0.85, go: g, dur: g + 0.16 }); if (big) c.at(0.12, function () { c.fx('john_ring', { x: o[0], y: o[1], r: 36, b: c.s0 < 0 ? PI : 0, s: -c.s0, turn: 2.2, sz: 0.6, go: g - 0.14, dur: g + 0.02 }); }); c.at(B[n] - 0.24, function () { c.sfx('charge').fx('john_nova', { x: o[0], y: o[1], r: big ? 60 : 42, go: 0.24, blue: big, dur: big ? 1.05 : 0.85 }); }); },
     beat: function (c, i, last) {
       var o = c.o, Q = marks(c); if (!last) { c.sfx('fire').shake(0.12).light(o[0], o[1], 40, JS[1], 0.6,0.25); Q.slice(0,6).forEach(function (q) { c.burst(q[0], q[1],[JS[1], JS[2], '#4a2418'], 3, { spd: 70, up: 70, life: 0.45, size: 2.1 }); }); return; }
-      c.boom('explode').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(JS[3], big ? 0.1 : 0.08).light(o[0], o[1], 44, JS[1], 0.85,0.6); if (big) c.wash(JS[1], 0.1,0.8); c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 48 : 36, n: 11, c: JS[1], dur: 2.5 }); Q.slice(0,6).forEach(function (q) { bits(c, q[0], q[1],[JS[2], JS[1], '#3a1c14'], big ? 4 : 3); });
+      c.boom('boom').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(JS[3], big ? 0.1 : 0.08).light(o[0], o[1], 44, JS[1], 0.85,0.6); if (big) c.wash(JS[1], 0.1,0.8); c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 48 : 36, n: 11, c: JS[1], dur: 2.5 }); Q.slice(0,6).forEach(function (q) { bits(c, q[0], q[1],[JS[2], JS[1], '#3a1c14'], big ? 4 : 3); });
     } });
 }
 
