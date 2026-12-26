@@ -141,18 +141,21 @@ X.kind('dpool_whirl', { L: 1, draw: function (g, p, f, time, V) {
   ball(g, DP.blk, px, py, 9.4, 9.4); ball(g, DP.red, px, py, 8, 8); ball(g, DP.blk, px + 2, py - 3, 3.6, 3); ball(g, DP.eye, px + 3, py - 3.4, 1.4, 0.9);      // 말아 쥔 몸과 눈 하나
   g.globalAlpha = 1;
 } });
-// 마지막: 등을 돌려 앉은 그림자 뒤로 베인 자국들이 한꺼번에 벌어지며 터진다
+// 마지막: 붉은 X 자 베인 자국들이 차례로 벌어지고, 두 칼을 등 뒤에서 엇갈려 메는 뒷모습의 어깨 위쪽이 크게 선다
 X.kind('dpool_sit', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.12)), op = out(u01((f - 0.3) / 0.12)), a = fade(f, 0.7), i, S = p.sz;
-  var T = []; for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) T.push([w.x * 16 + 8, w.y * 16 - 8, i]); }
+  var a = fade(f, 0.72), i, T = [];
+  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) T.push([w.x * 16 + 8, w.y * 16 - 8, i]); }
   function lz(x0, y0, an, L, wd) { var c = cos(an), sn = sin(an); g.moveTo(x0 - c * L, y0 - sn * L); g.quadraticCurveTo(x0 - sn * wd, y0 + c * wd, x0 + c * L, y0 + sn * L); g.quadraticCurveTo(x0 + sn * wd, y0 - c * wd, x0 - c * L, y0 - sn * L); g.closePath(); }      // 양끝이 뾰족한 칼자국 하나
-  g.globalAlpha = a; [[DP.rdk, -0.7, 26, 2.8], [DP.red, -0.7, 24, 2], [DP.edge, 0.8, 26, 2.8], [DP.blade, 0.8, 24, 2]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); T.forEach(function (q) { lz(q[0], q[1], C[1] + q[2] * 0.3, C[2], (2 + op * 6 + (C[3] > 2 ? 1.4 : 0)) * 1.1); }); g.fill(); });      // 벌어지는 베인 자국
-  if (op > 0 && op < 1) { g.globalAlpha = a * (1 - op); g.fillStyle = DP.red; g.beginPath(); T.forEach(function (q) { disc(g, q[0], q[1], 12 * op + 4, 10 * op + 3, 1); }); g.fill(); }      // 붉은 터짐
-  g.globalAlpha = a; at(g, x, y + 6, 0, [S * e, S * e], function () {
-    col(g, DP.blk, [-17, 1, -12, -3, -7, -4, -11, -14, -12, -24, -7, -29, 7, -29, 12, -24, 11, -14, 7, -4, 12, -3, 17, 1, 9, 3, 0, 1, -9, 3]); col(g, DP.red, [-15, 0, -11, -2.4, -6, -3.4, -10, -14, -10.6, -23, -6, -27.4, 6, -27.4, 10.6, -23, 10, -14, 6, -3.4, 11, -2.4, 15, 0, 9, 1.6, 0, -0.4, -9, 1.6]);      // 넓은 등, 좁은 허리, 양옆으로 벌려 앉은 다리
-    col(g, DP.rdk, [-1, -27, 1, -27, 1.4, -6, -1.4, -6]); col(g, DP.rdk, [-10, -14, -6, -18, -6, -6, -9, -8]); col(g, DP.rdk, [10, -14, 6, -18, 6, -6, 9, -8]);      // 등줄기와 팔의 그늘
-    ball(g, DP.blk, 0, -34, 6.6, 6.8); ball(g, DP.red, 0, -34, 5.6, 5.8); col(g, DP.blk, [-5.4, -35, 5.4, -35, 5, -33, -5, -33]);      // 뒤통수와 두건의 매듭 띠
-    g.fillStyle = DP.blk; g.beginPath(); seg(g, -9, -10, 11, -36, 2.6, 1); seg(g, 9, -10, -11, -36, 2.6, 1); g.fill(); g.fillStyle = DP.edge; g.fillRect(-13.4, -39, 4.4, 3); g.fillRect(9, -39, 4.4, 3);      // 등에 엇갈려 멘 두 칼
+  function op(q) { return out(u01((f - q[2] * 0.08) / 0.12)); }      // 하나씩 차례로 벌어진다
+  g.globalAlpha = a; [[DP.rdk, -0.7, 28, 1.4], [DP.red, -0.7, 26, 0], [DP.rdk, 0.75, 28, 1.4], [DP.red, 0.75, 26, 0]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); T.forEach(function (q) { var o = op(q); if (o > 0) lz(q[0], q[1], C[1], C[2] * min(1, o * 1.5), 1.5 + o * 6 + C[3]); }); g.fill(); });      // 붉은 X
+  g.fillStyle = W; g.beginPath(); T.forEach(function (q) { var o = op(q); if (o > 0 && o < 1) { lz(q[0], q[1], -0.7, 20 * o, 1 + o * 2); lz(q[0], q[1], 0.75, 20 * o, 1 + o * 2); } }); g.fill();      // 벌어지는 순간의 흰 심지
+  var e = out(u01((f - p.tb) / 0.15)), S = p.sz * e; if (e <= 0) { g.globalAlpha = 1; return; }
+  g.globalAlpha = a; at(g, x, y, 0, [S, S], function () {
+    col(g, DP.blk, [-34, 14, -30, -2, -20, -10, -8, -13, -8, -18, 8, -18, 8, -13, 20, -10, 30, -2, 34, 14]); col(g, DP.red, [-31, 14, -27.6, -0.6, -18.6, -8, -6.6, -11, -6.6, -16, 6.6, -16, 6.6, -11, 18.6, -8, 27.6, -0.6, 31, 14]);      // 넓은 두 어깨 (가슴 위쪽만, 아래는 잘린다)
+    col(g, DP.rdk, [-1.4, -12, 1.4, -12, 1.4, 14, -1.4, 14]); col(g, DP.rdk, [-22, -4, -12, -8, -14, 14, -24, 14]); col(g, DP.rdk, [22, -4, 12, -8, 14, 14, 24, 14]);      // 등줄기와 어깨뼈의 그늘
+    ball(g, DP.blk, 0, -28, 12, 13); ball(g, DP.red, 0, -28.6, 10.6, 11.6); col(g, DP.blk, [-11, -30, 11, -30, 10.6, -26, -10.6, -26]);      // 뒤통수와 두건의 띠
+    g.fillStyle = DP.blk; g.beginPath(); seg(g, -20, 12, 24, -46, 4.4, 1); seg(g, 20, 12, -24, -46, 4.4, 1); g.fill();      // 등 뒤에서 엇갈린 두 칼집
+    g.fillStyle = DP.edge; g.beginPath(); pk(g, [20, -40, 30, -48, 32, -45, 22, -37]); pk(g, [-20, -40, -30, -48, -32, -45, -22, -37]); g.fill(); g.fillStyle = DP.blk; g.beginPath(); pk(g, [27, -50, 36, -60, 39, -57, 30, -47]); pk(g, [-27, -50, -36, -60, -39, -57, -30, -47]); g.fill(); g.fillStyle = DP.red; g.fillRect(31, -56, 3, 3); g.fillRect(-34, -56, 3, 3);      // 어깨 위로 솟은 코등이와 손잡이
   });
   g.globalAlpha = 1;
 } });
@@ -172,7 +175,7 @@ function dpool(sid, big) {
     var to = [], sx = 0, sy = 0; c.hits(function (x, y, k, u) { if (u) { to.push(u.id); sx += x; sy += y; } }, 6); var n = max(1, to.length), mx = sx / n, my = sy / n;
     c.fx('dpool_whirl', { sx: c.o[0], sy: c.o[1], ex: mx, ey: my, dir: mx >= c.o[0] ? 1 : -1, dur: 0.75 });
     c.hits(function (x, y, k, u) { c.at(0.06 + k * 0.07, function () { c.sfx('slash'); c.burst(x, y - 0.4, [DP.red, DP.blade], 3, { spd: 60, up: 20, life: 0.3, size: 2 }); }); }, 6);
-    c.at(0.42, function () { c.fx('dpool_sit', { x: mx, y: my + 1.4, to: to, sz: big ? 1.25 : 1.1, dur: big ? 1.0 : 0.9 }); });
+    c.at(0.4, function () { c.fx('dpool_sit', { x: mx, y: my + 0.4, to: to, sz: big ? 1.35 : 1.15, tb: 0.3, dur: big ? 1.1 : 1.0 }); });
     c.at(0.74, function () { c.boom('slam').shake(big ? 0.46 : 0.34).stop(big ? 0.09 : 0.07).light(mx, my, 50, DP.red, 0.7, 0.4); c.burst(mx, my - 0.4, [DP.red, DP.rdk, DP.blade], big ? 18 : 12, { spd: 90, up: 50, life: 0.5, size: 3 }); if (big) c.wash(DP.rdk, 0.08, 0.5); });
   });
 }
