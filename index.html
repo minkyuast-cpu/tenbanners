@@ -13797,13 +13797,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.1.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.1.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.1.4';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.1.4';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.1.4', date: '2026-12-26', tag: '가방', title: '좋은 유니크는 남겨 둔다',
+    lead: '옵션이 아주 좋은 유니크는 한꺼번에 팔거나 뽑기에 쓸 때 빼 둡니다.',
+    items: [
+      ['고침', '새 장비가 잠기지 않게 되면서, 귀한 유니크가 「한꺼번에 정리」와 「유니크 30점 뽑기」에 함께 들어가던 것을 고쳤습니다. 팔고 싶으면 가방에서 직접 고르세요.'],
+      ['고침', '근린공원에서 전설을 얻을 때 「잠근 채로 넣었다」고 나오던 옛 안내를 바로잡았습니다.']
+    ] },
   { ver: '8.1.3', date: '2026-12-26', tag: '가방', title: '전설도 한 번에 고르기',
     lead: '가방에서 골라서 팔기를 열고 전설을 누르면 강화한 전설까지 한꺼번에 고릅니다.',
     items: [
@@ -18156,7 +18162,7 @@ function build(id) {
   var any = false; for (k in f) any = true;
   g.fx = any ? f : null;
   g.grade = U ? 5 : list.length ? 4 : 1;
-  g.hi = !U && (hi || big);      // 높은 굴림 (옛 영웅) — 등급 이름으로 드러내지 않는다. 얻을 때 잠긴 채로 들어온다
+  g.hi = !U && (hi || big);      // 높은 굴림 (옛 영웅) — 등급 이름으로 드러내지 않는다. 한꺼번에 팔 때 남겨 둔다 (keepWhy)
   var pre = g.affix.filter(function (a) { return a.pre; })[0], suf = g.affix.filter(function (a) { return !a.pre; })[0];
   var bare = U ? U.n : gear0(ax[0]).name;
   g.short = (pre ? pre.name + ' ' : '') + bare + (en ? ' +' + en : '');      // 이름 줄에 쓰는 짧은 이름 (접미는 둘째 줄로)
@@ -19042,7 +19048,7 @@ function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모�
   lootState(save);      // 7.4.0: 잠근 적이 없는 저장에는 이 칸이 없다
   return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
-function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
+function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!g.hi || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 옵션이 아주 좋거나(높은 굴림) 지금 것보다 좋다. 8.1.3: 새 장비를 잠그지 않게 되어, 한꺼번에 팔기와 유니크 30점 뽑기에 휩쓸리지 않게 여기서 지킨다
 function pickIds(save, grade) { if (grade === 5) return []; return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
 // 7.4.0 한 번에 정리: 등급마다 단추 하나. 쓸 만한 것(잠금 · 유품 · 강화 · 지금 것보다 좋은 것)은 빼고 확인 창에서 한 번 더 묻는다
 DS.lootSpare = function (save, grade) { return pickIds(save, grade).sort(function (a, b) { return DS.gearScore(DS.gear(a)) - DS.gearScore(DS.gear(b)); }); };
@@ -19077,7 +19083,7 @@ function pickLine(save, si) {
         (rest.length ? ' <button class="lnk" data-loot-pick="rest">전설 모두 선택</button>' : '') + none + '</span>';
     }
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
-      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
+      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나, 옵션이 아주 좋거나, 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
       (rest.length ? ' <button class="lnk" data-loot-pick="rest">남긴 것도 고르기</button>' : '') + none + '</span>';
   }
   return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">전설을 누르면 강화한 전설까지 모두 고른다. 보통·유니크는 쓸 만한 것을 남긴다. 잠근 장비와 유품은 제외한다.</span>');
@@ -19289,7 +19295,7 @@ function sellSel(redraw, grade) {      // 고른 것을 판다: 확인 창 하�
   var warnings = [legendary && '전설 ' + legendary + '점', enhanced && '강화한 장비 ' + enhanced + '점', heirs && '유품 ' + heirs + '점'].filter(Boolean);
   var up = si.ids.filter(function (id) { return !!better(s, DS.gear(id)); });
   var q = U.overlay('<div class="result ldet"><h2>' + si.n + '점을 팔까?</h2><ul class="mlist">' + si.ids.map(function (id) { return '<li>' + DS.gearTitle(DS.gear(id)) + (s.gear[id] > 1 ? ' ×' + s.gear[id] : '') + '</li>'; }).join('') + '</ul>' +
-    (warnings.length ? '<p class="mwarn">' + warnings.join(' · ') + ' 포함</p>' : '') + (up.length ? '<p class="mwarn">지금 입은 것보다 좋은 장비 ' + cnt(s, up) + '점이 들어 있다.</p>' : '') + (left > 0 ? '<p>' + DS.GEAR_GRADE[grade].name + ' ' + left + '점은 남긴다. 잠갔거나, 강화했거나, 지금 것보다 좋은 것이다.</p>' : '') + (grade === 4 ? '<p>팔지 않고 ' + DS.UNIQ_DRAW + '점을 모으면 전설을 뽑을 수 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
+    (warnings.length ? '<p class="mwarn">' + warnings.join(' · ') + ' 포함</p>' : '') + (up.length ? '<p class="mwarn">지금 입은 것보다 좋은 장비 ' + cnt(s, up) + '점이 들어 있다.</p>' : '') + (left > 0 ? '<p>' + DS.GEAR_GRADE[grade].name + ' ' + left + '점은 남긴다. 잠갔거나, 강화했거나, 옵션이 아주 좋거나, 지금 것보다 좋은 것이다.</p>' : '') + (grade === 4 ? '<p>팔지 않고 ' + DS.UNIQ_DRAW + '점을 모으면 전설을 뽑을 수 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
     '<button class="btn red wide" data-loot-yes="1">판매 +' + (+si.gold).toLocaleString() + '골드</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   q.addEventListener('click', function (e) {
     if (!e.target.closest('[data-loot-yes]') || q.dataset.done) return; q.dataset.done = '1';
@@ -55952,7 +55958,7 @@ function tabHelp() {
       '<b>강화</b>는 대화공단 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
       '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
-      '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. <b>골라서 팔기</b>에서 <b>전설</b>을 누르면 강화한 전설까지 모두 고른다. <b>보통</b>과 <b>유니크</b>는 강화했거나 지금 입은 것보다 좋은 장비를 남긴다. <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 등급으로 고를 때는 잠근 장비와 유품이 빠진다. 남길 장비는 체크를 풀고 아래 붉은 단추로 목록과 금액을 확인한다.']],
+      '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. <b>골라서 팔기</b>에서 <b>전설</b>을 누르면 강화한 전설까지 모두 고른다. <b>보통</b>과 <b>유니크</b>는 강화했거나, 옵션이 아주 좋거나, 지금 입은 것보다 좋은 장비를 남긴다. <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 등급으로 고를 때는 잠근 장비와 유품이 빠진다. 남길 장비는 체크를 풀고 아래 붉은 단추로 목록과 금액을 확인한다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',
@@ -67627,7 +67633,7 @@ function noteOf(r) {
   if (r.k === 'prot') return r.n ? (r.miss ? '부적 ' + r.n + '장을 받고, 가득 차 못 든 ' + r.miss + '장은 ' + fmtN(r.refund) + '골드로 돌려받았다' : '부적 ' + r.n + '장을 받았다') : '부적이 가득 차 ' + r.miss + '장 모두 ' + fmtN(r.refund) + '골드로 돌려받았다';
   if (r.sold) return '가방이 가득 차 그 자리에서 팔았다 (+' + fmtN(r.sold) + '골드)';
   if (r.d && r.d.out) return '가방이 가득 차 대신 ' + r.d.out.name + ' 하나를 팔았다 (+' + fmtN(r.d.out.sold) + '골드)';
-  return r.k === 'leg' || (r.g && r.g.hi) ? '잠근 채로 가방에 넣었다' : '가방에 넣었다';
+  return '가방에 넣었다';
 }
 function detail(r) {
   var body = r.k === 'prot' ? '<b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">×' + T().protN + '</i></b><small>' + esc(DS.ITEMS.prot.desc) + '</small>' : (DS.gearHtml ? DS.gearHtml(r.g) : esc(nameOf(r)));
