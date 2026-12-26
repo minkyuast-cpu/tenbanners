@@ -352,23 +352,22 @@ function reed(sid, big) {      // 엔진이 0.4초 뒤에 떨어뜨린다 (fall)
 reed('w_reed', false); reed('w_reed_x', true);
 
 // ───────── 고스트 · 몸째로 지나간다 ─────────
-//   두건 쓴 윗몸이 손을 뻗고 줄을 몸째로 지나가며 세 겹(푸름 · 붉음 · 잿빛)으로 갈라졌다가 하나로 모인다. 빼앗은 기운은 흰 빛으로 돌아온다. 깜빡임
+//   몸은 그리지 않는다: 줄을 따라 가로로 잘린 띠들이 푸름 · 붉음으로 어긋나며 지직거리고, 적마다 흰 육각 조각이 튀고, 끝에 띠가 맞춰지며 흰 줄이 번쩍. 빼앗은 기운은 흰 빛으로 돌아온다. 깜빡임
 var GH = { k: '#141418', s: '#3a3a44', l: '#c8ccd8', c: '#3af0ff', m: '#ff3aa8', w: '#f4f6ff', g: '#8affc8' };
-// 두건 쓴 윗몸의 곡선 윤곽과 앞으로 뻗은 손 (허리가 원점 · 앞이 +x)
-function hood(g, a, fill, edge) {
-  g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(-14, -16, -9, -27); g.quadraticCurveTo(-10, -40, 0, -43); g.quadraticCurveTo(9, -42, 9, -33); g.quadraticCurveTo(10, -29, 8, -27);
-  g.quadraticCurveTo(20, -27, 32, -24); g.lineTo(37, -27); g.lineTo(42, -24); g.lineTo(38, -21); g.quadraticCurveTo(22, -19, 10, -17); g.quadraticCurveTo(12, -8, 8, 0); g.closePath();
-  al(g, a); g.fillStyle = fill; g.fill(); g.strokeStyle = edge; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#000'; g.beginPath(); g.ellipse(3.5, -33, 4, 4.6, 0.2, 0, PI * 2); g.fill();
-}
-X.kind('ghost_phase', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 몸째로 지나간다: 몸이 세 겹(푸름 · 붉음 · 잿빛)으로 갈라져 어긋났다가 하나로 모인다
-  var L = p.len, k = out(u01(f / 0.45)), a = f < 0.7 ? 1 : (1 - f) / 0.3, i, fl = V.calmN ? 0 : Math.floor(time * 18), S = p.sz, sp = sin(PI * u01(f / 0.6)) * 9;
-  frame(g, x, y + 4, p.a, function () {
-    var T = []; for (i = 0; i < (p.lean ? 5 : 10); i++) { var s2 = hs(i, p.sd) * k, bx = L * s2, by = -6 - hs(i + 3, p.sd) * 30; T.push(bx, by, bx + 5, by, bx + 5, by + 4); } al(g, a * 0.7); tri(g, T, GH.l);
-    g.save(); g.translate(L * k * 0.85 + (hs(fl, 7) - 0.5) * 2, 0); g.scale(S, S * (cos(p.a) < 0 ? -1 : 1));
-    g.save(); g.translate(-sp, -sp * 0.4); hood(g, a * 0.6, GH.c, GH.c); g.restore(); g.save(); g.translate(sp, sp * 0.4); hood(g, a * 0.6, GH.m, GH.m); g.restore(); hood(g, a, GH.s, GH.l);
-    g.restore();
+X.kind('ghost_phase', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 몸은 그리지 않는다: 줄을 따라 가로로 얇게 잘린 띠 아홉이 푸름 · 붉음으로 좌우로 어긋나며 지직거리다가, 끝에 한순간 맞춰지며 흰 줄이 번쩍
+  var L = p.len + 16, n = p.lean ? 5 : 9, H = 64 * p.sz, fl = V.calmN ? 0 : Math.floor(time * 20), snap = u01((f - 0.72) / 0.06), a = f < 0.8 ? min(1, f / 0.08) : max(0, 1 - (f - 0.8) / 0.2), i, go = out(u01(f / 0.3));
+  frame(g, x, y - 6, p.a, function () {
+    for (i = 0; i < n; i++) { var by = -H / 2 + i * H / n, bh = H / n * 0.82, sh = (hs(i + fl, p.sd) - 0.5) * 30 * (1 - snap), w = L * go * (0.55 + 0.45 * hs(i * 3 + fl, 9)), x0 = 4 + hs(i, p.sd + 2) * 8;
+      al(g, a * 0.6 * (1 - snap)); g.fillStyle = GH.c; g.fillRect(x0 + sh - 3, by, w, bh); g.fillStyle = GH.m; g.fillRect(x0 - sh + 3, by, w, bh);
+      al(g, a * (0.5 + 0.3 * snap)); g.fillStyle = i % 2 ? GH.s : '#5a5a6a'; g.fillRect(x0 + sh * 0.3, by + bh * 0.25, w, bh * 0.5); }
+    if (snap > 0) { var q = u01((f - 0.72) / 0.2); al(g, (1 - q)); g.fillStyle = W; g.fillRect(0, -2 - 4 * (1 - q), L, 4 + 8 * (1 - q)); g.fillStyle = GH.c; g.fillRect(0, -H / 2 - 2, L * (1 - q * 0.3), 1.4); g.fillStyle = GH.m; g.fillRect(0, H / 2, L * (1 - q * 0.3), 1.4); }
   });
   al(g, 1);
+} });
+X.kind('ghost_hex', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적마다 튀어나가는 흰 육각 조각
+  var t = U.follow(V, p), q = out(f), a = 1 - f, i, j;
+  g.beginPath(); for (i = 0; i < 5; i++) { var an = i / 5 * PI * 2 + p.ph, r = 6 + 22 * q, cx = t[0] + cos(an) * r, cy = t[1] - 10 + sin(an) * r * 0.7, z = 3.6 * (1 - f * 0.5); g.moveTo(cx + z, cy); for (j = 1; j <= 6; j++) g.lineTo(cx + cos(j * PI / 3) * z, cy + sin(j * PI / 3) * z); }
+  al(g, a); g.fillStyle = GH.w; g.fill(); g.strokeStyle = i % 2 ? GH.c : GH.m; g.lineWidth = 1; g.stroke(); al(g, 1);
 } });
 X.kind('ghost_drain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이에게서 쓴 이에게로 돌아오는 흰 기운
   var t = U.follow(V, p), i;
@@ -384,9 +383,9 @@ function ghost(sid, big) {
     cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(GH.c).sfx('phase').light(c.ux, c.uy, 22, GH.c, 0.4, B[0]); if (!c.calm) c.ghost(0, 0, GH.c, 0.3, 0.5); },
     beat: function (c, i, L) {
       var o = c.o, fin = big && L;
-      c.fx('ghost_phase', { x: o[0], y: o[1], a: o[2] + (i % 2 ? 0.05 : -0.05), len: len, sz: fin ? 1.4 : 1.1, lean: c.lite, dur: 0.6 });
+      c.fx('ghost_phase', { x: o[0], y: o[1], a: o[2], len: len, sz: fin ? 1.3 : 1, lean: c.lite, dur: 0.6 });
       c.sfx(L ? 'dark' : 'phase').shake(L ? (big ? 0.34 : 0.22) : 0.12).light(c.cx, c.cy, 36, GH.c, 0.5, 0.2); if (fin) c.stop(0.05).wash(GH.k, 0.1, 0.5);
-      c.hits(function (tx, ty, n, w) { if (L && n < 4) c.fx('ghost_drain', { x: tx, y: ty, tid: w && w.id, lx: tx, ly: ty, ox: o[0] * 16 + 8, oy: o[1] * 16 + 4, dur: 0.7, d: 0.1 + n * 0.05 }); c.burst(tx, ty - 0.4, [GH.c, GH.m, GH.l], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 8);
+      c.hits(function (tx, ty, n, w) { c.fx('ghost_hex', { x: tx, y: ty, tid: w && w.id, lx: tx, ly: ty, ph: n + i, dur: 0.5, d: 0.05 }); if (L && n < 4) c.fx('ghost_drain', { x: tx, y: ty, tid: w && w.id, lx: tx, ly: ty, ox: o[0] * 16 + 8, oy: o[1] * 16 + 4, dur: 0.7, d: 0.1 + n * 0.05 }); c.burst(tx, ty - 0.4, [GH.c, GH.m, GH.l], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 8);
     } });
 }
 U.km.ghost = 1.06; U.km.ghostx = 1.1;
