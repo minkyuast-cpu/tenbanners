@@ -845,7 +845,7 @@ P.victims = function (u, S, tiles) {
     return true;
   });
 };
-P.say = function (u, text) { this.emit({ t: 'say', id: u.id, text: text }); };
+P.say = function (u, text) { if (u.shade) return; this.emit({ t: 'say', id: u.id, text: text }); };
 // 기술 사용. tgt = 유닛 또는 {x,y}. 비용이 모자라면 false.
 P.cast = function (u, id, tgt, free) {
   var S = SK[id], c = this.skCost(u, S), self = this;
@@ -901,7 +901,7 @@ P.cast = function (u, id, tgt, free) {
     this.reDanger();
     return true;
   }
-  if (S.beats || S.fall) return this.seqStart(u, id, tiles, tgt && tgt.id ? tgt : null, [tx, ty]);      // 여러 박자 · 예고 낙하: 지금은 걸어만 두고 박자마다 푼다
+  if (S.beats || S.fall) return this.seqStart(u, id, tiles, tgt && tgt.id ? tgt : null, [tx, ty], ride);      // 여러 박자 · 예고 낙하: 지금은 걸어만 두고 박자마다 푼다
   this._at = [tx, ty];
   this.resolve(u, id, tiles, tgt && tgt.id ? tgt : null, ride && ride.kind === 'split' ? { split: ride, last: true } : undefined);
   this._at = null;
@@ -981,7 +981,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
   if (o && o.vs) vs = o.vs;
   else if ((S.tg === 'enemy' || S.tg === 'ally') && unitTgt) vs = unitTgt.dead ? [] : [unitTgt];
   else vs = this.victims(u, S, tiles);
-  if (!o || o.split) this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y] });
+  if (!o || (o.split && bi < 0)) this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y] });
   var hk0 = u.side === 'ally' && !S.ult && !S.item ? DS.BAL.healAlly : 1, hup = u.fx && u.fx.healUp ? 1 + u.fx.healUp : 1, by = u.side === 'ally' ? u.id : null, ctr0 = vs[0] || null;
   // 2.2.6 to: 그 덧효과만 다른 무리에게 — 'self' 쓰는 이 · 'ally' / 'foe' 쓰는 이(at: 'tgt' 면 첫 대상) 둘레 r 칸
   function grp(e) {
@@ -1161,11 +1161,13 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
 //   사건: skill { qid, beats, fall } (걸 때 한 번) · mark { qid, tiles, dur, side } · beat { qid, i, n, last, tiles, ids } (그 박자의 hit 들 바로 앞) · seqEnd { qid, cancel }
 //         zone { zid, k, tiles, dur, side, to } · zoneTick { zid, n, ids } · zoneEnd { zid, cancel }
 P.ZN = { max: 10 };
-P.seqStart = function (u, id, tiles, tgt, c) {
+P.seqStart = function (u, id, tiles, tgt, c, ride) {
   var S = SK[id], B = S.beats || [0], F = S.fall || null, d0 = F ? (F.delay == null ? 0.8 : F.delay) : 0;
   var Q = { id: ++this._qid, u: u, sk: id, tiles: tiles, tgt: tgt, c: c, t: 0, bi: 0, at: B, n: B.length, d0: d0, dz: !!(F && F.dz !== 0 && tiles), side: u.side, end: false, tele: !!this._teleQ || !!(F && tiles) };      // tele: 예고된(붉은 칸) 기술 — 박자마다 teleRes 가 듣는다
   // 직접 지시한 한 수인지 박자에 붙여 둔다. 나중에 다음 기술을 눌러도 원래 공격과 섞이지 않는다.
   if (this.duet && tgt && u.order && u.order.t==='skill' && u.order.id===id && u.order.tid===tgt.id && DS.triageSkill(this,u,id)) Q.help=true;
+  // 모양을 잡은 순간의 길을 기억하고, 적이 움직여도 같은 길로 돌파한다.
+  if (ride && ride.kind) Q.ride = ride;
   this.sq.push(Q);
   this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || this.victims(u, S, null).map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y], qid: Q.id, beats: Q.n, fall: d0, dur: d0 + B[B.length - 1] });
   if (F && tiles) { this.emit({ t: 'mark', qid: Q.id, id: u.id, sk: id, tiles: tiles, dur: d0 + B[0], side: u.side }); if (Q.dz) this.reDanger(); }
@@ -1182,12 +1184,13 @@ P.seqBeat = function (Q) {
   this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
   var tl0 = this._tele; if (Q.tele) this._tele = true;
   var helped=Q.help && !i && DS.triageBeat(this,Q);
-  this._at = Q.c; this.resolve(u, Q.sk, tiles, Q.tgt, { b: i, last: last, vs: vs }); this._at = null;
+  this._at = Q.c; this.resolve(u, Q.sk, tiles, Q.tgt, { b: i, last: last, vs: vs, split: Q.ride && Q.ride.kind === 'split' && Q.ride }); this._at = null;
   if (helped) DS.triageStory(this,Q,helped);
   this._tele = tl0;
   if (!last) return;
   Q.end = true;
-  if (S.dash && tiles && !u.dead && !this.result) this.dashTo(u, tiles);
+  if (Q.ride && !u.dead && !this.result) DS.rideFinish(this, u, Q.ride, tiles);
+  else if (S.dash && tiles && !u.dead && !this.result) this.dashTo(u, tiles);
   if (S.back && !u.dead && !this.result) this.hopBack(u, S.back, Q.tgt);
 };
 P.seqTick = function (dt) {

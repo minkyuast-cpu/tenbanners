@@ -133,8 +133,8 @@ module.exports = async function (page, shot, L) {
   A(c.after.n === c.T && c.fT === c.T && c.after.sum && c.after.rows >= 6, 'reopening the window redraws every row and anecdote from the save, and the summary waits: ' + JSON.stringify(c));
   await sleep(700);
   await ev(() => { document.querySelector('.ov.egpass .yrsum [data-yr="sum"]').click(); }); await sleep(600);
-  c = await ev(() => { const s = DS.G.save, o = document.querySelector('.ov.egpass'); return { sum: s.eg.pass ? s.eg.pass.yr.sum : -1, f: s.eg.pass ? s.eg.pass.f : '', gone: !o || !o.querySelector('.yrsum'), pane: o ? o.querySelector('.egpp').innerText.replace(/\s+/g, ' ').slice(0, 60) : '' }; });
-  A(c.sum === 1 && c.gone, '「다음」 closes the summary once and the window goes on to its last faces (' + c.f + ': ' + c.pane + ')');
+  c = await ev(() => { const s = DS.G.save, o = document.querySelector('.ov.egpass'); return { closed: !s.eg.pass && !!s.eg.roll.length, sum: s.eg.pass ? s.eg.pass.yr.sum : -1, f: s.eg.pass ? s.eg.pass.f : '', gone: !o || !o.querySelector('.yrsum'), pane: o ? o.querySelector('.egpp').innerText.replace(/\s+/g, ' ').slice(0, 60) : '' }; });
+  A((c.closed || (c.f === 'hand' && c.sum === 1)) && c.gone, '「다음」 closes the summary and finishes or waits for succession (' + c.f + ': ' + c.pane + ')');
   await shot('after_summary');
   // 창을 끝까지 (정책대로) — 창과 함께 세월의 칸도 지워진다
   c = await ev(() => { const s = DS.G.save; DS.ui.closeAll(); DS.YR.demo = false; const r = DS.egRunAuto(s, { keep: 'none', call: 'none' }); DS.ui.persist(); let ok = true; try { DS.fixSave(JSON.parse(JSON.stringify(s))); } catch (x) { ok = false; } return { pass: !!s.eg.pass, ok, r: !!r }; });

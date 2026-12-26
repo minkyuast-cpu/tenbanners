@@ -1,6 +1,6 @@
-// 2.5.0 「이름 부르기」 시험 (390×844): 출전마다 한 번, 먼저 간 이의 그림자를 불러 잠깐 같이 싸운다 (src/shade.js).
+// 2.5.0 「추모등」 시험 (390×844): 출전마다 한 번, 먼저 간 이의 기술을 이어 쓴다 (src/shade.js).
 //   H=844 OUT=qa_out/shade node tools/shot.js tools/t_shade.js   (V250=폴더 면 보고용 화면을 그 폴더에 · 웹 판: PAGE=…/dist/web/index.html)
-//   ① 먼저 간 이가 없으면 단추는 꺼진 채 (누르면 까닭) · ② 먼저 간 이가 있으면 단추 → 이름 고르기 → 그림자가 와서 싸우고 → 걷힌다 (한마디 · 「…또 불러라.」)
+//   ① 먼저 간 이가 없으면 단추는 꺼진 채 (누르면 까닭) · ② 먼저 간 이가 있으면 단추 → 이름 고르기 → 등불이 돕고 → 꺼진다
 //   ③ 추모 기록 · 가계 기록 · 가주 · 가방이 그대로 · 한 싸움에 한 번 · 고침을 받지 않는다 · 이름 지우기 대상이 아니다 · 쓰러져도 죽음이 아니다
 //   ④ 자동: 맹주가 「자동」이면 가주가 위태로울 때 스스로 부른다 · 「수동」이면 부르지 않는다 ⑤ 들판 · 연무장에는 없다 · 30번의 이름 지우기 중에는 쓸 수 없다
 'use strict';
@@ -19,7 +19,7 @@ module.exports = async (page, shot, L) => {
   c = Object.assign(c, await ev(() => { var b = document.querySelector('#acts .act.item.shade'); return { btn: !!b, off: !!(b && b.classList.contains('off')), why: DS.shadeUI.why(), items: document.querySelectorAll('#acts .arow.it .act.item').length }; }));
   A(c.dead === 0 && c.armed && c.n === 0, 'no one has died yet: sortie armed with no names (' + JSON.stringify(c) + ')');
   A(c.btn && c.off && c.why === DS_T(c, 'none'), 'button shown but off: 「' + c.why + '」');
-  A(c.items === 4, 'item row has four slots in a sortie (herb · mana · endo · 이름 부르기)');
+  A(c.items === 4, 'item row has four slots in a sortie (herb · mana · endo · 추모등)');
   await page.click('#acts .act.item.shade'); await sleep(350);
   c = await ev(() => ({ pick: !!document.querySelector('#shadepick'), tip: (document.querySelector('#acts .act.item.shade .deny, .denyTag, #toast') || {}).textContent || '' }));
   A(!c.pick, 'tap with no names does not open the picker');
@@ -48,15 +48,29 @@ module.exports = async (page, shot, L) => {
   await page.click('#acts .act.item.shade'); await sleep(400);
   c = await ev(() => { var p = document.querySelector('#shadepick'); if (!p) return null; var r = p.getBoundingClientRect(); return { n: p.querySelectorAll('.spn').length, names: [...p.querySelectorAll('.spn b')].map(b => b.textContent), sub: [...p.querySelectorAll('.spn small')].map(b => b.textContent), head: (p.querySelector('.sph') || {}).textContent, r: [r.left, r.right, r.top, r.bottom], docW: document.documentElement.scrollWidth }; });
   A(c && c.n >= 1 && c.n <= 3 && c.names[0] === dead[0][0] && c.r[0] >= 0 && c.r[1] <= 390 && c.r[2] > 100 && c.docW <= 390, 'picker: ' + JSON.stringify(c));
+  A(await ev(() => {
+    const msg=document.getElementById('toast'), close=document.querySelector('#shadepick .spx');
+    const row=document.querySelector('#shadepick .spn'), r=row.getBoundingClientRect();
+    return close.offsetWidth>=44 && close.offsetHeight>=44 &&
+      (!msg || !msg.classList.contains('on') || msg.getBoundingClientRect().bottom<=r.top);
+  }), '닫기 단추가 충분히 크고 보상 알림이 동료의 이름을 가리지 않는다');
   await snap('picker');
   const bad0 = await L.badText(page, '#shadepick'); A(!bad0.length, 'picker text clean');
   // 싸움을 붙여 두고(적을 깨운다) 첫 이름을 부른다
   await ev(() => { var sim = DS.G.sim; sim.units.forEach(function (e) { if (e.side === 'enemy' && !e.dead) e.aggro = true; }); sim.combat = true; });
   await page.click('#shadepick .spn[data-i="0"]'); await sleep(120);
   c = await ev(() => { var sim = DS.G.sim, S = sim.shd, u = S && sim.byId[S.id]; return { used: S.used, auto: S.auto, id: S.id, role: u && u.role, name: u && u.name, cls: u && u.cls, hp: u && u.mhp, life: u && u.life, pick: !!document.querySelector('#shadepick'), cut: (document.querySelector('#shadecut.on b') || {}).textContent || '' }; });
-  A(c.used && !c.auto && c.role === 'shade' && c.name === dead[0][0] && c.cls === dead[0][1] && c.life > 11 && !c.pick, 'called by hand: shade of ' + c.name + ' (' + c.cls + ', ' + c.hp + ' hp, ' + c.life + ' s)');
-  A(c.cut === dead[0][0] + '!', 'call line 「' + c.cut + '」');
-  // 그림자의 세기: 같은 병과 · 레벨의 가주보다 약하다 (≈ 70%) · 고침을 받지 않는다 · 고침 · 가호의 대상(friends)이 아니다 · 이름 지우기 후보가 아니다
+  A(c.used && !c.auto && c.role === 'shade' && c.name === '추모등' && c.name !== dead[0][0] && c.cls === dead[0][1] && c.life > 11 && !c.pick, 'called by hand: shade of ' + c.name + ' (' + c.cls + ', ' + c.hp + ' hp, ' + c.life + ' s)');
+  A(c.cut === dead[0][0], 'call line 「' + c.cut + '」');
+  await ev(() => {
+    window.lampPortrait=false;
+    window.lampWatch=new MutationObserver(()=>{
+      const head=document.querySelector('#ultcut .uct small');
+      if (head && head.textContent.includes('추모등')) window.lampPortrait=true;
+    });
+    window.lampWatch.observe(document.querySelector('#s-game'),{childList:true,subtree:true});
+  });
+  // 추모등의 세기: 같은 병과 · 레벨의 가주보다 약하다 (≈ 70%) · 고침을 받지 않는다 · 고침 · 가호의 대상(friends)이 아니다 · 이름 지우기 후보가 아니다
   c = await ev(() => { var sim = DS.G.sim, u = sim.byId[sim.shd.id], ref = { cls: u.cls, L: u.L }; DS.stdGear(ref, u.tier); var st = DS.charStats(ref), h0 = u.hp; u.hp = Math.round(u.mhp / 2); var got = sim.heal(u, 999), hero = sim.byId['c' + DS.G.save.hero], fr = sim.friends(hero).some(function (f) { return f === u; }); u.hp = h0;
     return { k: u.mhp / st.hp, ka: u.atk / st.atk, hk: DS.SHADE.hk, kk: DS.SHADE.k, healed: got, inFriends: fr, L: u.L, refL: DS.partyL(DS.G.save) }; });
   A(Math.abs(c.k - c.hk) < 0.02 && Math.abs(c.ka - c.kk) < 0.02 && c.k < 0.8 && c.L <= Math.max(c.refL, 1) && c.healed === 0 && !c.inFriends, 'shade is a weaker copy (SHADE.k / hk), gets no healing, is nobody\'s heal target ' + JSON.stringify(c));
@@ -67,18 +81,19 @@ module.exports = async (page, shot, L) => {
     if (r) { const f = await page.screenshot({ clip: { x: Math.max(0, r.x - 70), y: Math.max(0, r.y - 70), width: 140, height: 110 } }); require('fs').writeFileSync(require('path').join(require('path').dirname(await shot('zoom_ref')), 'shade_zoom.png'), f); } }
   for (let i = 0; i < 30; i++) { const h = await ev(() => window.__shHit); if (h > 0) break; await sleep(300); }
   c = await ev(() => ({ hits: window.__shHit, live: !!(DS.G.sim.byId[DS.G.sim.shd.id] && !DS.G.sim.byId[DS.G.sim.shd.id].dead), bark: (DS.G.view.barks || []).map(function (b) { return b.text; }) }));
+  A(await ev(()=>{window.lampWatch.disconnect();return !window.lampPortrait}), '등불이 기술을 써도 전사자의 얼굴이 나타나지 않는다');
   A(c.hits > 0, 'shade fights (' + c.hits + ' hits on enemies)');
   // 한 싸움에 한 번
   c = await ev(() => { var sim = DS.G.sim, n0 = sim.units.filter(function (u) { return u.role === 'shade'; }).length, r = sim.shadeCall(1); return { again: !!r, n: sim.units.filter(function (u) { return u.role === 'shade'; }).length === n0, why: DS.shadeUI.why() }; });
-  A(!c.again && c.n && (c.why === '이름은 한 싸움에 한 번 부른다' || c.why === '그림자가 다녀갔다'), 'once per battle: second call refused 「' + c.why + '」');
+  A(!c.again && c.n && (c.why === '추모등은 한 싸움에 한 번만 켠다' || c.why === '추모등이 꺼졌다'), 'once per battle: second call refused 「' + c.why + '」');
   // 걷힌다: 남은 시간을 줄여 끝까지
   await ev(() => { var sim = DS.G.sim, u = sim.byId[sim.shd.id]; if (u && !u.dead) { u.hp = u.mhp; u.life = 0.4; } });      // 걷히기 전에 맞아 죽으면 「시간」이 아니라 「죽음」이 된다 — 체력을 채워 두고 잰다
   for (let i = 0; i < 20; i++) { const g = await ev(() => { var u = DS.G.sim.units.filter(function (x) { return x.role === 'shade'; })[0]; return !u || u.dead; }); if (g) break; await sleep(150); }
   await sleep(250);
-  c = await ev(() => { var sim = DS.G.sim, u = sim.units.filter(function (x) { return x.role === 'shade'; })[0], V = DS.G.view; return { gone: !u || u.dead, why: u && u.shadeGone, fled: u && u.fled, float: (V.floats || []).map(function (f) { return f.text; }).filter(function (t) { return /불러라|잊지/.test(t); }), why2: DS.shadeUI.why(), btnOff: !!document.querySelector('#acts .act.item.shade.off') }; });
+  c = await ev(() => { var sim = DS.G.sim, u = sim.units.filter(function (x) { return x.role === 'shade'; })[0], V = DS.G.view; return { gone: !u || u.dead, why: u && u.shadeGone, fled: u && u.fled, float: (V.floats || []).map(function (f) { return f.text; }).filter(function (t) { return /추모등이 꺼졌다/.test(t); }), why2: DS.shadeUI.why(), btnOff: !!document.querySelector('#acts .act.item.shade.off') }; });
   A(c.gone && c.why === 'time' && c.fled, 'shade fades on time (not a death)');
   A(c.float.length >= 1, 'fade line: ' + JSON.stringify(c.float));
-  A(c.why2 === '그림자가 다녀갔다' && c.btnOff, 'after it fades: button off 「' + c.why2 + '」');
+  A(c.why2 === '추모등이 꺼졌다' && c.btnOff, 'after it fades: button off 「' + c.why2 + '」');
   await snap('fade_line');
   await ev(() => { DS.G.pause = true; });
   const after = await ev(() => { var s = DS.G.save; return { fallen: JSON.stringify(s.fallen), lin: JSON.stringify(s.lin), mercs: s.mercs.length, chars: JSON.stringify(Object.keys(s.chars).map(function (k) { return [k, s.chars[k].L, !!s.chars[k].vac]; })), items: JSON.stringify(s.gear || {}) }; });
@@ -123,4 +138,4 @@ module.exports = async (page, shot, L) => {
   c = await ev(() => document.documentElement.scrollWidth);
   A(c <= 390, 'no horizontal scroll (' + c + ')');
 };
-function DS_T(c, k) { return { none: '아직 부를 이름이 없다' }[k]; }
+function DS_T(c, k) { return { none: '아직 기릴 이름이 없다' }[k]; }

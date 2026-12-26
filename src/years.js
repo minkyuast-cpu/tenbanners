@@ -137,7 +137,7 @@ function choose(c, rnd) {
 }
 function deadList(s, y) {
   var ps = passOf(s), P = LP(s), Yr = Y_(s, false), out = [];
-  ((ps && ps.dead) || []).forEach(function (pid) { var p = P[pid]; if (!p || (p.st !== 'dead' && p.st !== 'coffin')) return; var dy = Yr && Yr.dy[pid]; if (!(dy >= 1) || y - dy < 1) return; var n = nm(s, pid); if (!n || n === '누군가') return; out.push({ id: pid, name: n, pa: p.pa || [], lsp: p.lsp || 0, sx: p.sx || 'm' }); });
+  ((ps && ps.dead) || []).forEach(function (pid) { var p = P[pid]; if (!p || (p.st !== 'dead')) return; var dy = Yr && Yr.dy[pid]; if (!(dy >= 1) || y - dy < 1) return; var n = nm(s, pid); if (!n || n === '누군가') return; out.push({ id: pid, name: n, pa: p.pa || [], lsp: p.lsp || 0, sx: p.sx || 'm' }); });
   return out;
 }
 function relDead(k, a, d, P) {
@@ -400,7 +400,7 @@ DS.yrCount = function (s) { var ps = passOf(s), Yr = Y_(s, false); return { born
 DS.yrSummary = function (s) {
   var ps = passOf(s), Yr = Y_(s, false), P = LP(s); if (!ps) return null;
   var y0 = ps.y0 || 0, years = DS.egYears ? DS.egYears(s) : (ps.years || 20), o = { y0: y0, y1: y0 + years, yw: DS.egYW ? DS.egYW(s) : years + '년', born: [], grown: [], dead: [], houses: [], tales: [] };
-  var one = function (pid) { var p = P[pid]; if (!p) return null; var n = nm(s, pid); if (!n || n === '누군가') return null; var e = p.st === 'young' ? p : p.m ? mercOf(s, p.m) : p.c && s.chars[p.c] ? s.chars[p.c] : null; return { pid: pid, name: n, age: p.st === 'dead' || p.st === 'coffin' ? (p.age != null ? p.age : null) : e ? DS.ageOf(s, e) : null, alive: p.st === 'live' || p.st === 'young' }; };
+  var one = function (pid) { var p = P[pid]; if (!p) return null; var n = nm(s, pid); if (!n || n === '누군가') return null; var e = p.st === 'young' ? p : p.m ? mercOf(s, p.m) : p.c && s.chars[p.c] ? s.chars[p.c] : null; return { pid: pid, name: n, age: p.st === 'dead' ? (p.age != null ? p.age : null) : e ? DS.ageOf(s, e) : null, alive: p.st === 'live' || p.st === 'young' }; };
   ((Yr && Yr.B) || []).forEach(function (pid) { var x = one(pid); if (x) o.born.push(x); });
   ((Yr && Yr.G) || []).forEach(function (pid) { var x = one(pid); if (x) o.grown.push(x); });
   (ps.dead || []).forEach(function (pid) { var x = one(pid); if (!x || x.alive) return; var R = roleOf(s, P[pid], null); x.role = R.w || ''; x.tier = R.tier; o.dead.push(x); });
@@ -539,7 +539,7 @@ DS.yrAttach = function (S, o, h) {
     season(se != null && se >= 0 ? se : Yy && Yy.se[y] != null ? Yy.se[y] : -1);
     if (yb.textContent !== y + '년') { yb.textContent = y + '년'; yb.classList.remove('tick'); void yb.offsetWidth; yb.classList.add('tick'); }
     if (bar) bar.style.width = Math.max(0, Math.min(100, (y - y0) / Math.max(1, DS.egYears ? DS.egYears(S) : 20) * 100)) + '%';
-    clock.querySelector('.yrh-cn').innerHTML = '<span class="yrcn b"><i class="yrcn-i" data-ic="cradle"></i>' + esc(T.cBorn) + ' <b>' + n.born + '</b></span><span class="yrcn d"><i class="yrcn-i" data-ic="coffin"></i>' + esc(T.cDead) + ' <b>' + n.dead + '</b></span>';
+    clock.querySelector('.yrh-cn').innerHTML = '<span class="yrcn b"><i class="yrcn-i" data-ic="cradle"></i>' + esc(T.cBorn) + ' <b>' + n.born + '</b></span><span class="yrcn d"><i class="yrcn-i" data-ic="memorial"></i>' + esc(T.cDead) + ' <b>' + n.dead + '</b></span>';
     [].forEach.call(clock.querySelectorAll('.yrcn-i'), function (el) { try { var ic = DS.iconCanvas && DS.iconCanvas('misc', el.dataset.ic); if (ic) { var c2 = mk(ic.width, ic.height); c2.getContext('2d').drawImage(ic, 0, 0); el.appendChild(c2); } } catch (x) {} });
     var fam = DS.yrFam(S), F = T.fam || {}, more = Math.max(0, fam.length - 6);
     clock.querySelector('.yrh-fam').innerHTML = fam.slice(0, 6).map(function (x) {

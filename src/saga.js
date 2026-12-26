@@ -335,10 +335,10 @@ function sumOf(s, gens, lg, P) {
   for (k in P) { var p = P[k]; if (!p) continue; if (p.st === 'live' || p.st === 'young') cand(given(s, p.id), ageNow(s, p), true); else cand(given(s, p.id), p.age != null ? p.age : p.d0 && p.d0.age, false); }
   (s.fallen || []).forEach(function (f) { if (f && f.age != null) cand(str(f.n, 16), f.age, false); });
   (s.mercs || []).forEach(function (m) { if (m && !(m.pid && P[m.pid])) cand(str(m.ttl || m.n, 16), ageNow(s, m), true); });
-  var cof = s.coffins && Array.isArray(s.coffins.list) ? s.coffins.list.length : 0, sb = DS.standBest ? tryF(function () { return DS.standBest(s); }, null) : null;
+  var sb = DS.standBest ? tryF(function () { return DS.standBest(s); }, null) : null;
   var cells = [[T.sumWin, win, T.unitT], [T.sumKill, Math.round(num(s.kills, 0)), ''],
     [T.sumLost, lost, T.unitP], [T.sumBorn, born, T.unitP], [T.sumLeg, legList.length, T.unitN], [T.sumFuse, Math.round(num(s.fuN2, 0)), T.unitW],
-    [T.sumPit, Math.round(num(s.pitBest, 0)), T.unitF], [T.sumWave, sb ? Math.round(num(sb.w, 0)) : 0, T.unitW], [T.sumCof, cof, T.unitP]].filter(function (c) { return c[1] > 0; });
+    [T.sumPit, Math.round(num(s.pitBest, 0)), T.unitF], [T.sumWave, sb ? Math.round(num(sb.w, 0)) : 0, T.unitW]].filter(function (c) { return c[1] > 0; });
   var anyDead = gens.some(function (g) { return g.lost.length || g.nat.length; });
   return { cells: cells, oldest: best && (anyDead || best.age >= 40) ? best : null, legends: legList };
 }

@@ -219,12 +219,6 @@ if (heirs0) DS.linHeirs = function (s, chId) {
     return h;
   });
 };
-var ent0 = DS.linEntomb;
-if (ent0) DS.linEntomb = function (s, pid) {
-  var p = s.lin.P[pid], rec = ent0(s, pid);
-  if (rec && p) { rec.age = p.age != null ? p.age : null; rec.ls = p.ls || null; }
-  return rec;
-};
 // 4.0: 합일의 나이 잇기는 없앴다 — 나이는 사람의 것이고, 합일해도 사람은 그대로다 (meta.js 의 DS.fuse 가 대장 줄의 사람 칸을 마스터 줄로 옮긴다)
 // 새로 오는 이에게 나이를
 var ac0 = DS.addChar;
@@ -257,7 +251,6 @@ DS.ageFix = function (s) {
     if (p.st === 'young' && (!p.ya || typeof p.ya !== 'object' || !DS.MERCS[p.ya.type] || !isFinite(+p.by))) { p.st = 'gone'; delete p.ya; }      // 깨진 미성년 기록
     if (p.age != null && !(p.age >= 0)) delete p.age;
   }
-  if (s.coffins && Array.isArray(s.coffins.list)) s.coffins.list.forEach(function (r) { if (r.age != null && !(r.age >= 0)) r.age = null; });
   return s;
 };
 var ns0 = DS.newSave;

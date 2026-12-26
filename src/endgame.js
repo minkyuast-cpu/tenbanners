@@ -70,13 +70,11 @@ DS.egFix = function (s) {
   // 3.3.0
   if (!(+e.seed >= 1 && +e.seed <= 2147483647 && Math.floor(+e.seed) === +e.seed) && s.chars) e.seed = DS.egSeed(s);
   if (e.call && (typeof e.call !== 'object' || Array.isArray(e.call) || !(+e.call.g >= 1))) delete e.call;
-  if (e.call) { e.call.g = Math.round(+e.call.g); e.call.used = [0, 1, 2].indexOf(+e.call.used) >= 0 ? +e.call.used : 0; }
-  if (e.on && e.gen > 1 && !e.call) e.call = { g: e.gen, used: 0, late: 1 };      // 3.2.x 의 진행 중인 장: 「밀린 새벽」 한 번 (마을에서 알림)
+  if (e.call && e.call.used !== 1) delete e.call;      // 이미 끝난 옛 기록만 남긴다.
   var ps = e.pass;
   if (ps && (typeof ps !== 'object' || Array.isArray(ps) || +ps.g !== e.gen || !FACES[ps.f] || !e.on)) { delete e.pass; ps = null; }
   if (ps) { ps.years = +ps.years >= 1 && +ps.years <= 60 ? Math.round(+ps.years) : DS.EG.years; ps.y = Math.max(0, Math.min(ps.years, Math.round(+ps.y || 0))); if (!Array.isArray(ps.L)) ps.L = []; if (!Array.isArray(ps.dead)) ps.dead = []; ps.nl = Math.max(0, +ps.nl || 0); ps.na = Math.max(0, +ps.na || 0); }
   e.roll = (Array.isArray(e.roll) ? e.roll : []).filter(function (r) { return r && typeof r === 'object' && +r.g >= 1; });
-  if (s.coffins && Array.isArray(s.coffins.list) && DS.linRecRg) s.coffins.list.forEach(function (r) { if (!(+r.rg >= 1 && +r.rg <= 5)) r.rg = DS.linRecRg(r); if (r.tr) r.tr = 1; var q = s.lin && s.lin.P && s.lin.P[r.pid]; if (!r.seat && q && q.seat) r.seat = q.seat; if (!r.head && q && q.k === 'c' && q.seat && q.seat === s.hero) r.head = 1; });
   cleanDawn(e);
   if (DS.standFix) DS.standFix(s);      // 2.8 마지막 물결: 치르던 표는 그때까지 막은 물결로 끝낸다
   if (s.chars) s.need = '3.3.0';      // 이 저장을 읽을 최소 판 (앞으로의 판이 거른다 — save.js)
@@ -247,8 +245,7 @@ DS.egForecast = function (s) {
     else if (left != null && left - Y <= DS.AGE.elder) { var k2 = kidAt(Y); flag.k = k2 ? 'hand' : 'nokid'; if (k2) flag.kid = nm(s, k2.id); }
     if ((flag.k === 'keep' || flag.k === 'nokid') && left != null && left - Y <= 1) flag.late = true;
   }
-  var cf = s.coffins || { have: 0, list: [] };
-  return { leave: leave, grow: grow, flag: flag, cof: { have: cf.have || 0, used: (cf.list || []).length, free: Math.max(0, (cf.have || 0) - (cf.list || []).length) }, barr: DS.reserve(s).length >= DS.MERC_MAX };
+  return { leave: leave, grow: grow, flag: flag };
 };
 // 기수 가문 아이: 가주의 자식(친자 먼저, 나이 순), 없으면 선대 가주의 자식. alsoYoung: 미성년도 (예보용)
 DS.egHouseKids = function (s, alsoYoung) {
@@ -268,7 +265,6 @@ DS.egStart = function (s) {
   e.gen += 1; e.on = 1; e.c = {}; delete e.table; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
-  e.call = { g: e.gen, used: 0 };
   var woke = DS.fzWakeTick ? DS.fzWakeTick(s) : [];      // 2.2.9: 지난 세대에 합일로 잠든 가문이 깨어난다 (영웅관에서 다시 열 수 있다 · 화면은 save.fzWake 를 연출로)
   return { g: e.gen, years: years, woke: woke };
 };
@@ -385,22 +381,17 @@ DS.egMourn = function (s) {
     else if (p.k === 'c' && (sn.cls || p.cls)) role = flagName(sn.cls || p.cls, s) + ' ' + DS.tierOfL(sn.L || p.L || 1) + '단';
     else if (hp && (p.lsp === hp.id || (P[p.lsp] && P[p.lsp].seat === s.hero && P[p.lsp].k === 'c'))) role = '가주의 짝';
     else role = kindName(sn.type || p.type, sn.g || p.g);
-    out.push({ pid: p.id, name: nm(s, p.id), role: role, rg: DS.linRecRg({ k: p.k, L: sn.L || p.L, snap: sn, g: p.g }), age: p.age != null ? p.age : null, at: p.d.at, twice: !!p.rv });
+    out.push({ pid: p.id, name: nm(s, p.id), role: role, age: p.age != null ? p.age : null, at: p.d.at, twice: !!p.rv });
   });
   return out;
 };
-// picks = { entomb: [pid], bury: [관 번호] } — bury 먼저, 그다음 모심. 남은 이는 묻는다 (d.fr 을 닫는다)
-DS.egKeep = function (s, picks) {
+// 옛 저장의 keep, call 단계도 평화의 끝까지 이어 준다. 떠난 이는 돌아보기에 남는다.
+DS.egKeep = function (s) {
   var e = E(s), ps = e.pass; if (!ps || ps.f !== 'keep') return { ok: false, why: '때가 아닙니다' };
-  picks = picks || {};
-  var bury = (picks.bury || []).slice().sort(function (a, b) { return b - a; }), ent = picks.entomb || [], cf = DS.coffins(s);
-  if (ent.length > Math.max(0, cf.have - cf.list.length) + bury.length) return { ok: false, why: '빈 관이 모자란다.' };
-  bury.forEach(function (i) { DS.linBury(s, i); });
-  var n = 0; ent.forEach(function (pid) { if (DS.linEntomb(s, pid)) n++; });
   var P = LP(s); for (var k in P) if (P[k].d && P[k].d.fr) delete P[k].d.fr;
   if (DS.linPrune) DS.linPrune(s);
   ps.f = DS.egHandOpts(s).length ? 'hand' : 'call';
-  return { ok: true, n: n };
+  return { ok: true, n: 0 };
 };
 // 끝 면 2 — 깃대 넘김: 노년 가주(남은 해 ≤ 10) + 다 자란 기수 가문 아이
 DS.egHandOpts = function (s) {
@@ -414,81 +405,9 @@ DS.egHand = function (s, mid) {
   if (ps) { ps.hand = { a: r.a, b: r.b }; ps.f = 'call'; }
   return { a: a, b: nm(s, r.b), c: DS.heroCall(s), y: yr(s), seed: r.a };
 };
-// 끝 면 3 — 다시 부름
-DS.egCallP = function (s, rec) {      // 정수 % — 표 12. 금(rec.tr)은 표시와 한마디일 뿐 가망을 바꾸지 않는다 (사용자 결정 17:30)
-  if (!rec) return 0;
-  var g = Math.max(1, Math.min(5, +rec.rg || DS.linRecRg(rec))), p = DS.EG.P[g];
-  if (DS.egFresh(s, rec)) p = Math.min(DS.EG.freshCap, p + DS.EG.fresh);
-  return p;
-};
-DS.egFresh = function (s, rec) { return !!rec && +rec.w === E(s).gen; };      // 지난 새벽 뒤(지난 장의 싸움터와 이번 스무 해)에 관에 든 이
-DS.egCallRoll = function (s) { var e = E(s); return h2(e.seed || DS.egSeed(s), e.gen, DS.EG.salt); };
-DS.egCallList = function (s) {
-  var list = (s.coffins && s.coffins.list) || [], P = LP(s), ps = E(s).pass;
-  var out = list.map(function (c, i) {
-    var cmd = c.k === 'c' && c.cls, p = P[c.pid], thisYear = !!(ps && ps.dead && ps.dead.indexOf(c.pid) >= 0);
-    var role = c.head ? '가주' : cmd ? flagName(c.cls, s) + ' ' + DS.tierOfL(c.L || 1) + '단' : kindName((c.snap || {}).type, (c.snap || {}).g);
-    return { i: i, pid: c.pid, name: p ? nm(s, c.pid) : c.n || c.name, kind: c.k, rg: +c.rg || DS.linRecRg(c), p: DS.egCallP(s, c), fresh: DS.egFresh(s, c), thisYear: thisYear, tr: !!c.tr, cls: c.cls || null, t: cmd ? DS.tierOfL(c.L || 1) : 0, role: role, age: c.age };
-  });
-  return out.sort(function (a, b) { return (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0) || a.i - b.i; });
-};
-DS.egCallOpen = function (s) { var e = E(s), c = e.call; return !!c && c.g === e.gen && c.used === 0 && ((e.pass && e.pass.f === 'call') || c.late); };
-function caller(s, p) {      // 부르는 이: 살아 있는 자식 → 짝 → 부모 → 가주
-  var P = LP(s), hp = heroP(s), k = kidsOf(s, p).filter(function (q) { return entP(s, q); })[0];
-  if (k) return k;
-  var sp = p.lsp && P[p.lsp]; if (sp && entP(s, sp)) return sp;
-  var pa = (p.pa || []).map(function (x) { return P[x]; }).filter(function (q) { return q && entP(s, q); })[0]; if (pa) return pa;
-  return hp;
-}
-function relOf(s, p, b) {
-  var P = LP(s); if (!b) return { k: 'none', b: '' };
-  var bn = nm(s, b.id);
-  if (isKid(b, p)) return { k: 'kid', b: bn };
-  var mid = (b.pa || []).map(function (x) { return P[x]; }).filter(function (q) { return q && isKid(q, p); })[0];
-  if (mid) return { k: 'grand', b: bn, pa: mid.sx === 'f' ? '어머니' : '아버지' };
-  if (p.lsp === b.id || p.sp === b.id) return { k: 'spouse', b: bn };
-  if ((p.pa || []).indexOf(b.id) >= 0) return { k: 'mate', b: bn };
-  if (b !== heroP(s)) return { k: 'mate', b: bn };
-  // 가주: 같은 장을 걸었는가 — 고인이 숨질 때 가주가 이미 명부에 있었는가 (사람 번호는 늘어나기만 한다 · 숨진 해의 연대기 번호와 견준다)
-  var lg = (s.lin && s.lin.log) || [], deathAt = -1, bornAt = -1;
-  for (var i = 0; i < lg.length; i++) { var e = lg[i]; if (e.a === p.id && e.t === 'death' && deathAt < 0) deathAt = i; if (e.a === b.id && (e.t === 'birth' || e.t === 'adult' || e.t === 'heir' || e.t === 'kin' || e.t === 'adopt') && bornAt < 0) bornAt = i; }
-  if (b.id < p.id || (deathAt >= 0 && bornAt >= 0 && bornAt < deathAt)) return { k: 'mate', b: bn };
-  if (deathAt >= 0 && bornAt >= 0) return { k: 'head', b: bn };
-  return b.id > p.id ? { k: 'head', b: bn } : { k: 'none', b: bn };
-}
-function doCall(s, i, ok) {
-  var e = E(s), list = s.coffins.list, rec = list[i]; if (!rec) return { ok: false, why: '관이 비었다' };
-  var pid = rec.pid, P = LP(s), name = P[pid] ? nm(s, pid) : rec.n, p = DS.egCallP(s, rec), seed = h2(pid, e.gen, 5) * 3;
-  e.call.used = 1; e.call.pid = pid; e.call.ok = ok ? 1 : 0;
-  var res = { ok: true, ret: !!ok, pid: pid, name: name, p: p, g: e.gen, seed: seed };
-  var cp = P[pid] ? caller(s, P[pid]) : heroP(s); res.caller = cp ? nm(s, cp.id) : s.name;
-  if (ok) {
-    var R = DS.egReturn(s, i); if (!R) return { ok: false, why: '부활시킬 수 없다' };
-    if (DS.mercTidy) DS.mercTidy(s);      // 2.2.0: 돌아온 이는 맹주 집 사람이면 가문원, 아니면 막사로
-    var q = P[pid] || LP(s)[R.a]; res.mid = R.mid; res.skill = R.skill ? (DS.SKILLS[R.skill] || {}).name || '' : ''; res.nick = R.nick || ''; res.age = R.age; res.kind = kindName(R.type, R.g);
-    res.rel = relOf(s, q, cp && cp.id !== q.id ? cp : null); res.re = R.re ? nm(s, R.re) : '';
-  } else rec.tr = 1;
-  if (DS.egOnCall) { try { DS.egOnCall(s, res); } catch (x) {} }
-  return res;
-}
-DS.egCall = function (s, i) {
-  if (!DS.egCallOpen(s)) return { ok: false, why: '이번 새벽은 지났다' };
-  var rec = s.coffins && s.coffins.list[i]; if (!rec) return { ok: false, why: '관이 비었다' };
-  var ok = DS.egCallRoll(s) * 100 < DS.egCallP(s, rec);
-  return doCall(s, i, ok);
-};
-// 메타 기록(기기에만 남는 egc)을 다시 입힌다: 부르기 전 저장으로 되돌려도 같은 새벽의 결과는 그대로 (다른 이를 골라도 기록된 이와 결과)
-DS.egCallForce = function (s, pid, ok) {
-  if (!DS.egCallOpen(s)) return null;
-  var list = (s.coffins && s.coffins.list) || [], i = -1;
-  for (var k = 0; k < list.length; k++) if (list[k].pid === pid) i = k;
-  if (i < 0) return null;
-  return doCall(s, i, !!ok);
-};
-DS.egSkip = function (s) { var e = E(s); if (e.call && e.call.g === e.gen && e.call.used === 0) e.call.used = 2; return true; };
 // 2.7.1 스무 해의 평화: 칼을 놓은 스무 해 동안 모두 싸우는 법을 잊는다 — 창이 닫힐 때 살아 있는 모든 사람이 1레벨(1단 Lv1)로 돌아간다.
 //   합일의 힘은 한 세대만: 8단 위(합일 · 大 가문)도 1레벨로, 합일 표(fz) · 大 표(dx · ch.dae)는 걷힌다 (합일로 늘어난 수명 · 가계도의 합일 기록은 그대로).
-//   단마다 받은 성장(pgn)도 처음부터 — 다시 단이 오르면 같은 성장을 다시 받는다 (기질에서 정해진다). 장비 · 공훈 · 가호 · 관 · 혈통은 그대로 이어진다.
+//   단마다 받은 성장(pgn)도 처음부터 — 다시 단이 오르면 같은 성장을 다시 받는다 (기질에서 정해진다). 장비 · 공훈 · 가호 · 혈통은 그대로 이어진다.
 //   돌려주는 것: 화면이 보여 줄 줄 [{ k: 'c' | 'm', id, name, cls, L0 (잊기 전 레벨), fz (합일했었나) }] — 가주 · 맹주가 먼저, 레벨이 높은 순
 DS.egPeace = function (s) {
   if (!s || !s.chars) return [];
@@ -515,7 +434,7 @@ DS.egPeace = function (s) {
 DS.egClose = function (s) {
   var e = E(s), ps = e.pass; if (!ps) return null;
   if (ps.f !== 'call' && ps.f !== 'hand') return null;
-  if (e.call && e.call.g === e.gen && e.call.used === 0) e.call.used = 2;
+  if (e.call && e.call.g !== e.gen) delete e.call;
   var P = LP(s); for (var k in P) if (P[k].cord) delete P[k].cord;
   var how = ps.hand ? 'hand' : ps.hd ? 'nat' : 'keep';
   var r = { g: e.gen, head: DS.heroCall(s), how: how, left: ps.nl || 0, call: (e.call && e.call.used === 1 && e.call.pid) || 0, ok: e.call && e.call.used === 1 ? (e.call.ok ? 1 : 0) : 0, y: ps.years || DS.EG.years };
@@ -536,33 +455,11 @@ DS.egRunAuto = function (s, pol) {
   }
   if (!e.pass) return out;
   out.years = e.pass.y; out.left = e.pass.nl;
-  if (e.pass.f === 'keep') {
-    var mo = DS.egMourn(s), cf = DS.coffins(s), free = Math.max(0, cf.have - cf.list.length), ent = [], bury = [];
-    if (mo.length && pol.keep !== 'none' && cf.have > 0) {
-      var cand = mo.filter(function (m) { return !m.twice; }).sort(function (a, b) { return pol.keep === 'light' ? a.rg - b.rg : b.rg - a.rg; });
-      cand.forEach(function (m) {
-        if (ent.length < free) { ent.push(m.pid); return; }
-        if (pol.keep !== 'heavy') return;
-        var low = -1; cf.list.forEach(function (c, i) { if (bury.indexOf(i) < 0 && (+c.rg || 1) < m.rg && (low < 0 || (+c.rg || 1) < (+cf.list[low].rg || 1))) low = i; });
-        if (low >= 0) { bury.push(low); ent.push(m.pid); out.presses += 2; }
-      });
-    }
-    if (mo.length) out.presses += ent.length + 1;
-    DS.egKeep(s, { entomb: ent, bury: bury }); out.kept = ent.length; out.buried = bury.length;
-  }
+  if (e.pass.f === 'keep') DS.egKeep(s);
   if (e.pass && e.pass.f === 'hand') {
     var ho = DS.egHandOpts(s);
     if (ho.length && pol.hand !== false && pol.hand !== 0) { DS.egHand(s, ho[0].mid); out.hand = 1; out.presses += ho.length > 1 ? 2 : 1; }
     else e.pass.f = 'call';
-  }
-  if (e.pass && e.pass.f === 'call') {
-    var L = DS.egCallList(s), pick = null;
-    if (L.length && pol.call && pol.call !== 'none' ) {
-      var by = pol.call === 'light' ? function (a, b) { return b.p - a.p || a.i - b.i; } : pol.call === 'gold' ? function (a, b) { return (b.tr ? 1 : 0) - (a.tr ? 1 : 0) || b.rg - a.rg || a.i - b.i; } : function (a, b) { return b.rg - a.rg || b.p - a.p || a.i - b.i; };
-      pick = L.slice().sort(by)[0];
-    }
-    if (pick) { var cr = DS.egCall(s, pick.i); out.presses += 3; if (cr && cr.ok) { out.called = cr.pid; out.ok = cr.ret ? 1 : 0; out.p = cr.p; } }
-    else { DS.egSkip(s); out.presses += 1; }
   }
   DS.egClose(s);
   return out;
@@ -629,7 +526,7 @@ DS.egDawn = function (s) {
   return d ? dawnScene(d) : null;
 };
 DS.egIntroLines = function () { return lines('intro', {}); };
-// 장을 닫는 낭독: 실패한 이를 맨 앞에, 이번 대에 떠난 이 여섯까지 · 실패한 이의 한 줄 · 두 번 떠난 이 · 관에서 기다리는 수
+// 장을 닫는 낭독: 실패한 이를 맨 앞에, 이번 대에 떠난 이 여섯까지 · 실패한 이의 한 줄 · 두 번 떠난 이
 DS.egCloseLines = function (g, s) {
   s = s || (DS.G && DS.G.save);
   var out = lines('close.open', { n: g });
@@ -651,8 +548,6 @@ DS.egCloseLines = function (g, s) {
     var o = typeof l === 'string' ? { t: l } : l;
     o.pic = 'starsTwenty'; o.layer = { up: scene.prev }; return o;
   }).concat(scene.lines);
-  var cn = (s.coffins && s.coffins.list || []).length;
-  if (cn) flat.push({ t: lines('close.cof', { k: numN(cn) })[0], pic: 'starsTwenty', layer: { up: scene.count } });
   return flat;
 };
 
@@ -713,7 +608,7 @@ DS.PEACE_TXT = {
   waves: '물결을 {ww} 막았다. 어스름은 {yw} 동안 오지 못했다.', waves0: '물결은 금방 넘쳤다. 그래도 문은 {yw} 동안 닫혀 있었다.',      // 2.8: 이 창을 연 마지막 물결
   lines: ['싸움 없는 {yw}{이가} 흘렀다.', '싸움을 모르는 아이들이 자랐고, 어른들은 칼 쥐는 법을 잊었다.', '손이 먼저 잊었다. 몸이 따라 잊었다.'],
   fz: '합일의 힘이 흩어졌다', more: '그리고 {n}명 더',
-  keep: '모두 1단 Lv1에서 다시 시작한다. 장비와 공훈, 가호, 관은 그대로다.', go: '다시 칼을 든다',
+  keep: '모두 1단 Lv1에서 다시 시작한다. 장비와 공훈, 가호는 그대로다.', go: '다시 칼을 든다',
   cH: '평화', cL: ['막은 물결만큼 평화가 이어진다.', '평화가 끝나면 모두 1단 Lv1에서 다시 시작한다.', '합일의 힘도 흩어진다. 장비와 공훈, 가호는 남는다.']
 };
 DS.egPeaceShow = function (s, rows, done) {
@@ -749,8 +644,7 @@ DS.egPartyRow = function (s) {
   if (e.pass) return '<div class="row lgentry egrow"><div class="tx"><b>' + e.gen + '대째, ' + esc(DS.egYW(s)) + '</b><small>가주 ' + esc(DS.heroCall(s)) + '</small></div><button class="btn small gold" data-eg="pass">평화의 창</button></div>';
   var title = act ? e.gen + '대째의 장 <i class="own">' + DS.egDone(s) + ' / ' + DS.SCENARIOS.length + '</i>' : (last ? last.g : 1) + '대째의 장을 마쳤다';
   var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 1번부터 같은 길을 다시 걷는다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
-  var late = DS.egCallOpen(s) && e.call.late ? '<button class="btn small gold" data-eg="late">밀린 새벽</button>' : '';
-  return '<div class="row lgentry egrow"><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + (act ? late : '<button class="btn small gold" data-eg="start">다음 세대의 장</button>') + '</div>';
+  return '<div class="row lgentry egrow"><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + (act ? '' : '<button class="btn small gold" data-eg="start">다음 세대의 장</button>') + '</div>';
 };
 // 목표 줄 (game.js updateQuest 의 「엔딩 뒤」): 장이 없을 때만
 DS.egQuest = function (s) {
@@ -815,12 +709,9 @@ DS.egIntro = function (cb) {
 };
 // ── 확인 창 (설계서 ②-가) ──
 function confirmHtml(S) {
-  var F = DS.egForecast(S), sky = DS.egDawnGoal(S), g = E(S).gen + 1, T = DS.egT, h = '', c = F.cof, f = F.flag;
+  var F = DS.egForecast(S), sky = DS.egDawnGoal(S), g = E(S).gen + 1, T = DS.egT, h = '', f = F.flag;
   var sec = function (head, body) { return '<div class="egsec"><h5>' + esc(head) + '</h5>' + linesHtml(body, 'in') + '</div>'; };
   if (DS.standConfirm) { var scf = DS.standConfirm(S); h += sec(scf.h, scf.L); }      // 2.8: 먼저 마지막 물결
-  var call = c.have <= 0 ? T('confirm.call.none0', {}) : c.used <= 0 ? T('confirm.call.empty', {}) : c.free <= 0 ? T('confirm.call.base', { u: c.used, f: c.free }).slice(0, 2).concat(T('confirm.call.full', { u: c.used })) : T('confirm.call.base', { u: c.used, f: c.free });
-  if (F.barr) call = call.concat(T('confirm.call.barr', {}));
-  h += sec(DS.egT1('confirm.callH'), call);
   var fl = T('confirm.flag.' + f.k, { a: f.who, b: f.kid }); if (f.late) fl = fl.concat(T('confirm.flag.late', { a: f.who }));
   h += sec(DS.egT1('confirm.flagH'), fl);
   var lv = F.leave.slice(0, 3).map(function (x) { return x.name + (x.role === 'head' ? DS.egT1('confirm.leave.head') : ''); }).join(', ');
@@ -912,36 +803,9 @@ DS.egPassOpen = function (S) {
       tm = setTimeout(step, STEP); return;
     }
     if (YR && YR.sumDue()) { YR.summary(step); return; }      // 2.16.0: 끝의 돌아보기 (한 번)
-    if (f === 'keep') { keepFace(); return; }
+    if (f === 'keep') { DS.egKeep(S); persist(); step(); return; }
     if (f === 'hand') { handFace(); return; }
-    if (f === 'call') { callFace(); return; }
-  }
-  // 끝 면 1 — 모심
-  function keepFace() {
-    var mo = DS.egMourn(S), cf = DS.coffins(S), free = Math.max(0, cf.have - cf.list.length), T = DS.egT;
-    if (!mo.length) { DS.egKeep(S, {}); persist(); step(); return; }
-    var n = 0; for (var k in ui.picks) if (ui.picks[k]) n++;
-    var h = '<div class="egface egkeep"><h5>' + esc(DS.egT1('keep.head')) + '</h5>';
-    if (cf.have <= 0) {
-      h += P_(mo.map(function (m) { return m.name; }).join(', ')) + linesHtml(T('keep.none0', {})) + '<button class="btn gold wide" data-lk="1" data-keep="go">' + esc(DS.egT1('keep.none0Yes')) + '</button>';
-      pane.innerHTML = h + '</div>'; lockBtns(); scrollEnd(); trace('face', 'keep'); return;
-    }
-    h += P_(free > 0 ? DS.egT1('keep.free', { f: free }) : DS.egT1('keep.fullHead'), 'dim');
-    if (free <= 0 && !ui.open) h += linesHtml(T('keep.full', {})) + '<button class="btn wide" data-copen="1">' + esc(DS.egT1('keep.open')) + '</button>';
-    if (ui.open) {
-      h += '<div class="egcof">' + cf.list.map(function (c, i) {
-        if (ui.bury === i) return '<div class="egconf2">' + linesHtml(T('keep.bury', { a: c.name || c.n })) + '<button class="btn red wide" data-lk="1" data-cbury="' + i + '">' + esc(DS.egT1('keep.buryYes')) + '</button><button class="btn wide" data-cno="1">' + esc(DS.egT1('keep.buryNo')) + '</button></div>';
-        return '<button class="egrowb" data-cpick="' + i + '">' + egRowH(c.name || c.n, [c.age != null ? '향년 ' + c.age : '', /천수/.test(c.why || '') ? '천수' : c.at || '']) + '</button>';
-      }).join('') + '</div>';
-    }
-    h += mo.map(function (m) {
-      var on = !!ui.picks[m.pid];
-      if (m.twice) return '<div class="egrowb dim">' + egRowH(m.name, [DS.egT1('keep.twice')]) + '</div>';
-      return '<button class="egrowb egchk' + (on ? ' on' : '') + '" data-mpick="' + m.pid + '" aria-pressed="' + on + '"><i>' + (on ? '☑' : '☐') + '</i>' + egRowH(m.name, [m.role, m.age != null ? '향년 ' + m.age : '']) + '</button>';
-    }).join('');
-    if (n > free) h += P_(DS.egT1('keep.short'), 'lock');
-    h += linesHtml(T('keep.foot', {}), 'dim') + '<button class="btn gold wide" data-lk="1" data-keep="go"' + (n > free ? ' aria-disabled="true"' : '') + '>' + esc(DS.egT1('keep.yes')) + '</button>';
-    pane.innerHTML = h + '</div>'; lockBtns(); scrollEnd(); trace('face', 'keep');
+    if (f === 'call') { finish(); return; }
   }
   // 끝 면 2 — 깃대 넘김 (치르는 장면)
   function handFace() {
@@ -959,8 +823,6 @@ DS.egPassOpen = function (S) {
     h += '<button class="btn gold wide" data-lk="1" data-go="call">' + esc(DS.egT1('hand.go')) + '</button>';
     pane.innerHTML = h + '</div>'; lockBtns(); scrollEnd(); head(); trace('face', 'handScene');
   }
-  // 끝 면 3 — 다시 부름
-  function callFace() { DS.egCallPane(S, pane, { go: finish, lock: lockBtns, scroll: scrollEnd, step: ui }); trace('face', 'call'); }
   function finish() {
     clearTimeout(tm);
     var r = DS.egClose(S); persist(); trace('close', 'pass');
@@ -969,12 +831,10 @@ DS.egPassOpen = function (S) {
     if (r && r.peace && r.peace.length && DS.egPeaceShow) DS.egPeaceShow(S, r.peace, go); else go();      // 2.7.1: 스무 해의 평화 연출
     return r;
   }
-  o.draw = function () { if (e.pass && e.pass.f === 'call') callFace(); };      // 막사 내보내기 창이 닫힌 뒤 ([data-fire])
   o.addEventListener('click', function (ev) {
     var t = ev.target, b = t.closest && t.closest('button');
     if (!b) { if (YR && YR.tap()) return; if (e.pass && e.pass.f === 'years' && tm) { trace('ff'); step(); } return; }
     if (b.dataset.yr) { if (YR) YR.btn(b); return; }
-    if (b.closest('.egface.egcall')) return;      // 부름 면은 제 손이 다룬다
     if (b.dataset.more) { U.A('tap'); ui.more = true; if (ui.stop) { pane.innerHTML = stopHtml(ui.stop); scrollEnd(); } return; }
     if (b.dataset.heir != null) {
       if (locked() || b.disabled) return;
@@ -983,17 +843,6 @@ DS.egPassOpen = function (S) {
       if (!r) { U.A('cancel'); U.toast('정할 수 없다. 다른 이를 고른다'); var ns = DS.egStop(S); if (ns) showStop(ns); return; }
       U.A('level'); trace('press', 'seat'); persist(); ui.stop = null; ui.more = false;
       addLines([{ y: r.y, t: r.t }]); head(); pane.innerHTML = ''; step(); return;
-    }
-    if (b.dataset.mpick) { U.A('tap'); var id = +b.dataset.mpick; ui.picks[id] = !ui.picks[id]; trace('press', 'mpick'); keepFace(); return; }
-    if (b.dataset.copen) { U.A('tap'); ui.open = true; trace('press', 'copen'); keepFace(); return; }
-    if (b.dataset.cpick != null) { U.A('tap'); ui.bury = +b.dataset.cpick; trace('press', 'cpick'); keepFace(); return; }
-    if (b.dataset.cno) { U.A('cancel'); ui.bury = -1; keepFace(); return; }
-    if (b.dataset.cbury != null) { if (locked()) return; DS.linBury(S, +b.dataset.cbury); ui.bury = -1; U.A('cancel'); trace('press', 'cbury'); persist(); keepFace(); return; }
-    if (b.dataset.keep) {
-      if (locked() || b.getAttribute('aria-disabled') === 'true') return;
-      var ent = []; for (var k in ui.picks) if (ui.picks[k]) ent.push(+k);
-      var kr = DS.egKeep(S, { entomb: ent }); if (!kr.ok) { U.A('cancel'); U.toast(kr.why); return; }
-      U.A('holy'); trace('press', 'keep'); persist(); step(); return;
     }
     if (b.dataset.hkid) { if (locked()) return; U.A('tap'); ui.kid = +b.dataset.hkid; trace('press', 'hkid'); handFace(); return; }
     if (b.dataset.go === 'call') { if (locked()) return; U.A('tap'); trace('press', 'handGo'); step(); return; }
@@ -1005,114 +854,9 @@ DS.egPassOpen = function (S) {
   o.onclose = function () { clearTimeout(tm); if (YR) YR.free(); };
   return o;
 };
-// 부름 면 (끝 면 3 · 밀린 새벽): pane 에 그린다. h = { go: 닫기, lock, scroll }
-DS.egCallPane = function (S, pane, h) {
-  var e = E(S), T = DS.egT, st = { at: 'list', i: -1, res: null }, ps = e.pass;
-  var lockAt = 0;
-  function lock() { lockAt = performance.now(); var bs = pane.querySelectorAll('[data-lk]'); bs.forEach(function (b) { b.disabled = true; }); setTimeout(function () { bs.forEach(function (b) { if (b.isConnected) b.disabled = false; }); }, LOCK); }
-  function locked() { return performance.now() - lockAt < LOCK; }
-  function goBtn() { return '<button class="btn gold wide" data-cgo="1">' + esc(DS.egT1('call.go', { n: e.gen })) + '</button>'; }
-  function put(html) { pane.innerHTML = '<div class="egface egcall">' + html + '</div>'; lock(); if (h.scroll) h.scroll(); }
-  function draw() {
-    var c = e.call;
-    if (c && c.g === e.gen && c.used === 1 && st.at !== 'res') {      // 이미 불렀다 (창을 다시 열었다)
-      var nmp = LP(S)[c.pid] ? nm(S, c.pid) : '';
-      put(linesHtml(c.ok ? T('call.after.yes', { a: nmp }) : T('call.after.no', { a: nmp })) + goBtn()); return;
-    }
-    if (!c || c.g !== e.gen || c.used === 2) { put(linesHtml(T('call.pass', {})) + goBtn()); return; }
-    var L = DS.egCallList(S);
-    if (st.at === 'list') {
-      if (!L.length) { put(linesHtml(T('call.empty', {})) + '<button class="btn gold wide" data-cskip="1">' + esc(DS.egT1('call.go', { n: e.gen })) + '</button>'); return; }
-      var near = L.some(function (x) { return x.fresh; });
-      var html = linesHtml(T('call.dawn', {}).concat(near ? T('call.near', {}) : []));
-      html += L.map(function (x) {
-        var sub = [x.fresh ? (x.thisYear ? DS.egT1('call.thisYear') : DS.egT1('call.lastCh')) : '', x.tr ? DS.egT1('call.crack') : ''].filter(Boolean);
-        return '<button class="egrowb egcrow" data-lk="1" data-cask="' + x.i + '">' + egRowH(x.name, [x.role, x.age != null ? '향년 ' + x.age : '']) + '<small class="egcp"><b class="num">' + esc(x.p + '%') + '</b>' + sub.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</small></button>';
-      }).join('');
-      html += '<button class="btn wide" data-cskip="1">' + esc(DS.egT1('call.skip')) + '</button>';
-      put(html); return;
-    }
-    if (st.at === 'ask') {
-      var x = L.filter(function (q) { return q.i === st.i; })[0]; if (!x) { st.at = 'list'; draw(); return; }
-      var rec = S.coffins.list[x.i], type = x.kind === 'c' ? DS.RET_KIND[x.cls] : (rec.snap || {}).type, K = DS.AGE_KIND && DS.AGE_KIND[type], age = Math.min(15, K ? K.start[0] : 15);
-      var full = DS.reserve(S).length >= DS.MERC_MAX;
-      var ask = T('call.ask.head', { a: x.name }).concat(T('call.ask.come', { age: AGEW[age] || age, k: kindName(type, x.rg) })).concat(T(x.kind === 'c' ? 'call.ask.keepC' : 'call.ask.keepM', {})).concat(T('call.ask.once', {}));
-      var html2 = linesHtml(ask);
-      if (full) html2 += P_(DS.egT1('call.barr'), 'lock') + '<button class="btn wide" data-cfire="1">' + esc(DS.egT1('call.fire')) + '</button>';
-      html2 += '<button class="btn red wide" data-lk="1" data-cyes="' + x.i + '"' + (full ? ' disabled data-full="1"' : '') + '>' + esc(DS.egT1('call.yes')) + '</button><button class="btn wide" data-cback="1">' + esc(DS.egT1('call.other')) + '</button>';
-      put(html2); if (full) { var yb = pane.querySelector('[data-cyes]'); setTimeout(function () { if (yb) yb.disabled = true; }, LOCK + 10); } return;
-    }
-    if (st.at === 'fire') {
-      var R = DS.reserve(S).filter(function (m) { return !m.lk; }).slice().sort(function (a, b) { return a.g - b.g || DS.pL(a) - DS.pL(b); });
-      put('<h5>' + esc(DS.egT1('call.fire')) + '</h5>' + R.slice(0, 12).map(function (m) { return '<div class="egfire"><span>' + esc(DS.mercName(m)) + '</span><button class="btn small" data-fire="' + m.id + '">방출</button></div>'; }).join('') + '<button class="btn wide" data-cback2="1">' + esc(DS.egT1('call.other')) + '</button>');
-      return;
-    }
-    if (st.at === 'res') {
-      var r = st.res, out;
-      if (r.ret) {
-        out = T('call.yesL', { a: r.name, age: AGEW[r.age] || r.age });
-        var rk = r.rel && r.rel.k || 'none', rel = T('call.rel.' + rk, { a: r.name, b: r.rel && r.rel.b, pa: r.rel && r.rel.pa }).map(function (l) { return typeof l === 'object' ? l : { w: r.name, t: [l] }; });
-        out = out.concat(rel);
-        if (r.re) out = out.concat(T('call.re', { a: r.name, b: r.re }));
-        if (r.skill) out = out.concat(T('call.skill', { a: r.name, sk: '「' + r.skill + '」' }));
-        else if (r.nick) out = out.concat(T('call.nick', { a: r.name, nk: '「' + r.nick + '」' }));
-      } else {
-        out = T('call.no', { a: r.name }).concat(T('close.wait', {}, r.seed).map(function (l) { return typeof l === 'object' ? l : { w: r.name, t: [l] }; }));
-      }
-      pane.innerHTML = '<div class="egface egcall egres2">' + linesHtml(out) + goBtn() + '</div>'; lock(); if (h.scroll) h.scroll(); return;
-    }
-  }
-  function voice(r) {      // 부르는 동안: 저절로 뜨고, 누르면 넘어간다 (결과는 이미 저장됐다)
-    var L = T('call.voice', { a: r.name, b: r.caller }), i = 0, tv = null;
-    pane.innerHTML = '<div class="egface egcall egvoice"></div>';
-    var vb = pane.querySelector('.egvoice');
-    function next() { clearTimeout(tv); if (!vb.isConnected) return; if (i >= L.length) { st.at = 'res'; st.res = r; draw(); return; } vb.insertAdjacentHTML('beforeend', linesHtml([L[i++]])); if (h.scroll) h.scroll(); tv = setTimeout(next, 650); }
-    vb.addEventListener('click', function () { next(); });
-    next();
-  }
-  pane.onclick = function (ev) {
-    var b = ev.target.closest && ev.target.closest('button'); if (!b || !pane.contains(b)) return;
-    if (b.dataset.cask != null) { if (locked()) return; U.A('tap'); st.at = 'ask'; st.i = +b.dataset.cask; trace('press', 'cask'); draw(); return; }
-    if (b.dataset.cback) { U.A('tap'); st.at = 'list'; draw(); return; }
-    if (b.dataset.cback2) { U.A('tap'); st.at = 'ask'; draw(); return; }
-    if (b.dataset.cfire) { U.A('tap'); st.at = 'fire'; draw(); return; }
-    if (b.dataset.cyes != null) {
-      if (locked() || b.disabled) return;
-      var res = DS.egCall(S, +b.dataset.cyes); trace('press', 'cyes');
-      if (!res || !res.ok) { U.A('cancel'); U.toast((res && res.why) || '부활시킬 수 없다'); st.at = 'list'; draw(); return; }
-      try { U.persist(); } catch (x) {}
-      U.A(res.ret ? 'holy' : 'cancel'); voice(res); return;
-    }
-    if (b.dataset.cskip) { if (locked()) return; DS.egSkip(S); try { U.persist(); } catch (x) {} trace('press', 'cskip'); U.A('tap'); h.go(); return; }
-    if (b.dataset.cgo) { if (locked()) return; trace('press', 'cgo'); U.A('ok'); h.go(); return; }
-  };
-  pane.redraw = draw;
-  // 메타 기록: 같은 씨앗·같은 새벽의 결과가 기기에 남아 있으면 그것을 입힌다 (되돌려 다시 굴리는 길을 막는다)
-  try { var mt = DS.Save && DS.Save.meta && DS.Save.meta().egc; if (mt && mt.seed === e.seed && mt.g === e.gen && DS.egCallOpen(S)) { var fr = DS.egCallForce(S, mt.pid, mt.ok); if (fr && fr.ok) { try { U.persist(); } catch (x) {} st.at = 'res'; st.res = fr; } } } catch (x) {}
-  draw();
-};
-DS.egOnCall = function (s, res) { try { if (DS.Save && DS.Save.setMeta && s === sv()) DS.Save.setMeta({ egc: { seed: E(s).seed, g: res.g, pid: res.pid, ok: res.ret ? 1 : 0 } }); } catch (x) {} };
-// 끝 면 3 단독 (밀린 새벽): 마을에서 연다
-DS.egCallFace = function (S, cb) {
-  S = S || sv(); if (!DS.egCallOpen(S)) { if (cb) cb(); return null; }
-  var o = U.overlay('<div class="egp"><header class="egph"><p class="egey">' + esc(E(S).gen + '대째') + '</p><h2>' + esc(DS.egT1('late.title') || '밀린 새벽') + '</h2></header><div class="egpp"></div></div>', 'modal egpass egcallov'); trace('open', 'late');
-  var pane = o.querySelector('.egpp');
-  o.draw = function () { if (pane.redraw) pane.redraw(); };
-  DS.egCallPane(S, pane, { go: function () { o.close(); if (cb) cb(); }, scroll: function () { var sb = o.querySelector('.sheet'); if (sb) sb.scrollTop = sb.scrollHeight; } });
-  return o;
-};
-// 옛 저장 알림 (한 번, 마을에서): 진행 중 장 저장의 밀린 새벽
-DS.egLateNote = function (S) {
-  S = S || sv(); var e = E(S); if (!DS.egCallOpen(S) || !e.call.late || e.call.seen) return null;
-  e.call.seen = 1; try { U.persist(); } catch (x) {}
-  var o = U.overlay('<div class="result egcard">' + linesHtml(DS.egT('late.lines', {})) + '<button class="btn gold wide" id="egLateGo">' + esc(DS.egT1('late.go')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('late.later')) + '</button></div>', 'modal center'); trace('open', 'lateNote');
-  o.querySelector('#egLateGo').addEventListener('click', function () { U.A('ok'); o.close(); DS.egCallFace(S); });
-  return o;
-};
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest && e.target.closest('[data-eg]'); if (!b) return;
   if (b.dataset.eg === 'start') { U.A('tap'); DS.egOpenStart(b.closest('.ov')); }
   else if (b.dataset.eg === 'pass') { U.A('tap'); var o = b.closest('.ov'); if (o && o.close) o.close(); DS.egPassOpen(sv()); }
-  else if (b.dataset.eg === 'late') { U.A('tap'); var o2 = b.closest('.ov'); if (o2 && o2.close) o2.close(); DS.egCallFace(sv()); }
 });
 })();

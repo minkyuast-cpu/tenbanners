@@ -268,8 +268,8 @@ DS.castJoin = function (s, key, ch) {
 };
 
 // ───────── ㉑ 새 시대를 연다: 옛 저장에서 사람 목록 → 한 사람을 새 판의 대장(1세)으로 ─────────
-// DS.oldPeople(옛 저장 글 또는 객체) → [{ key, src:'hero'|'cmd'|'merc'|'young'|'coffin', name(화면), n, sn, sx, cls(지휘관·관 속 지휘관), type, g, t, q, v, nk, ttl, note }]
-//   옛 저장은 고치지 않는다(복사본에서 읽는다). 대장 · 지휘관 열 · 용병 · 가계도의 산 사람(미성년 포함) · 관 속 사람. 같은 사람(가계도 번호)은 한 번만.
+// DS.oldPeople(옛 저장 글 또는 객체) → [{ key, src:'hero'|'cmd'|'merc'|'young', name(화면), n, sn, sx, cls(지휘관), type, g, t, q, v, nk, ttl, note }]
+//   옛 저장은 고치지 않는다(복사본에서 읽는다). 대장 · 지휘관 열 · 용병 · 가계도의 산 사람(미성년 포함)만. 같은 사람(가계도 번호)은 한 번만.
 DS.oldPeople = function (raw) {
   var s = null; try { s = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw)); } catch (e) { s = null; }
   if (!s || typeof s !== 'object' || !s.chars || typeof s.chars !== 'object') return [];
@@ -292,11 +292,7 @@ DS.oldPeople = function (raw) {
     var p = P[k]; if (!p || p.st !== 'young' || !p.ya || !DS.MERCS[p.ya.type]) return;
     add({ src: 'young', n: p.ya.n || p.n, sn: p.sn || '', sx: p.ya.sx || p.sx, type: p.ya.type, g: p.ya.g, t: p.ya.t, q: p.ya.q, v: p.ya.v || 0, ttl: p.ttl || '', note: '아이' }, +k);
   });
-  ((s.coffins && Array.isArray(s.coffins.list)) ? s.coffins.list : []).forEach(function (r) {
-    if (!r) return; var sn0 = r.snap || {}, cls = r.k === 'c' && DS.CLASSES[r.cls] ? r.cls : null, p = r.pid && P[r.pid];
-    add({ src: 'coffin', n: (p && p.gv ? p.n : r.n) || r.name, sn: r.sn || '', sx: r.sx, cls: cls, type: cls ? null : sn0.type, g: cls ? 0 : sn0.g || r.g, t: sn0.t, q: sn0.q, v: sn0.v || 0, nk: sn0.nk, ttl: r.ttl || '', note: '관 속 — ' + (cls ? DS.CLASSES[cls].name : (DS.MERCS[sn0.type] || {}).name || '') }, +r.pid || 0);
-  });
-  var RK = { hero: 0, cmd: 1, merc: 2, young: 3, coffin: 4 };
+  var RK = { hero: 0, cmd: 1, merc: 2, young: 3 };
   return out.map(function (o, i) { o._i = i; return o; }).sort(function (a, b) { return RK[a.src] - RK[b.src] || a._i - b._i; }).map(function (o) { delete o._i; return o; });
 };
 // 고른 사람의 병과: 옛 지휘관이면 그 병과(마스터면 그 묶음의 첫 병과), 용병이면 null (화면이 새 게임 병과 고르기로)

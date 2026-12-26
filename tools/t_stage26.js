@@ -3,7 +3,7 @@
 // ① 여는 장면의 무대: 한낮의 전민동 위로 지문과 말풍선. 전장 메모는 이야기에 없고 코치 표시로 뜬다
 // ② 이야기 창: 타자(첫 탭은 줄을 마저 띄우고 둘째 탭이 넘긴다) · ◀ · 두 번 누름이 줄을 건너뛰지 않는다 · 화자가 바뀌면 초상이 튄다 · 조용한 시험은 바로
 // ③ 이름 낭독(roll): 이름이 하나씩 가운데에 뜨고 상자에 모인다 · 32번 맺음의 세 줄에 표시가 붙어 있다 · 모르는 길(DS.storyResolve)에는 해가 없다
-// ④ 깃대: 마을 한가운데 · 20번 전에는 「마을 깃대」 · 대마다 새긴 이름 · 이름 카드 · 「이름을 부른다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
+// ④ 깃대: 마을 한가운데 · 20번 전에는 「마을 깃대」 · 대마다 새긴 이름 · 이름 카드 · 「추모한다」(저장은 그대로) · 영웅관의 추모는 깃대로 가는 줄
 // ⑤ 쓰러짐 창: 죽음 연출 뒤에 · 두 줄 + 「자세히」
 // ⑥ 성당의 의식: 「성당으로」 → 마을 · HUD 걷힘 · 촛불 → 추도 ↔ 후계를 오가도 비문과 가족의 말이 그대로 → 후계 → 마을
 // ⑦ 엔딩의 무대: HUD 걷힘 · 해돋이 · 「1」 말풍선 · 먼저 간 이름 낭독 · 마지막 줄 머묾 · 기록 → 들판 (먼저 간 이가 있는 저장 / 없는 저장)
@@ -183,7 +183,7 @@ module.exports = async function (page, shot, L, X) {
   await page.click('.ov.poleov [data-pcall]'); await sleep(350);
   c = await ev(() => { var o = document.querySelector('.ov.poleov'); return { glow: !!o.querySelector('.pl-n.call'), h3: !!o.querySelector('.pc-in h3.call'), say: o.querySelector('.pc-say').textContent }; });
   await shot('pole_call');
-  A(c.glow && c.h3 && c.say === '…또 불러라.', '「이름을 부른다」: the name glows and answers 「' + c.say + '」');
+  A(c.glow && c.h3 && /기억합니다[.]$/.test(c.say), '「추모한다」: the name glows with a remembrance 「' + c.say + '」');
   await sleep(2400);
   c = await ev((b) => ({ glow: !!document.querySelector('.ov.poleov .pl-n.call'), same: JSON.stringify([DS.G.save.fallen, DS.G.save.lin, DS.G.save.seen, DS.G.save.gold]) === b }), before);
   A(!c.glow && c.same, 'the glow fades after about 2 s and nothing in the save changed (cosmetic only)');

@@ -714,7 +714,6 @@ function enterZone(id, from, pos) {
     var aq = []; try { aq = DS.ageCheck(s, z.name).concat(DS.ageSettle ? DS.ageSettle(s, z.name) : []); } catch (x) { if (DS.DEBUG) throw x; }      // 자연사만 확정 (싸움 밖에서 down 인 지휘관은 정상 플레이에선 생기지 않는다 — 시험의 유령을 건드리지 않게)
     if (aq.length) { G.lineageQ = (G.lineageQ || []).concat(aq); setTimeout(function () { if (G.zone === z && !G.scn && G.sim && !G.sim.combat) lineageFlush(function () { rebuildParty(); persist(); }); }, 900); }
     if (DS.standLateGo && DS.standLate && DS.standLate(s)) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0 || document.querySelector('.ov')) { setTimeout(go, 800); return; } DS.standLateGo(s); }, 1400);      // 2.8: 마지막 물결을 치르다 꺼진 판, 그때까지 막은 물결로 끝났다. 결과를 보이고 창을 연다
-    if (DS.egLateNote && DS.egCallOpen && DS.egCallOpen(s) && s.eg.call.late && !s.eg.call.seen) setTimeout(function go() { if (G.zone !== z || G.scn) return; if (G.hold > 0) { setTimeout(go, 800); return; } DS.egLateNote(s); }, 1600);      // 3.3.0: 3.2.x 의 진행 중 장 — 밀린 새벽 알림 (한 번)
   }
   if (DS.nightHello) DS.nightHello(z);      // 5.7.0 밤 사냥: 밤의 들판에 처음 들어서면 한 번 알려 준다 (nighthunt.js)
   persist();
@@ -742,13 +741,13 @@ function startScenario(s) {
   G.goal = null; G.bcast = null; G.pendCamp = null; G.scnSaid = false; G.stats = { kills: {}, dmg: {} }; G.dangerOn = false; G.bearLost = [];
   var cvS = $('#cv'); if (cvS) cvS.classList.remove('defeat');
   sim.heroId = 'c' + sv.hero;
-  if (DS.linBattleStart) DS.linBattleStart(sv);      // 갓 숨진 이를 관에 모실 때는 다음 싸움 전까지
+  if (DS.linBattleStart) DS.linBattleStart(sv);      // 추모 기록 정리
   placeParty(sim, 6, (b.h || 20) - 3, b.start);
   if (!sim.byId[sim.heroId] && sim.leader) sim.heroId = sim.leader;      // 7.4.0: 11단 가주가 혼자 나온 싸움은 그가 앞장선다
        // 5.34.0: 싸움터의 길이는 판마다 다르다 (긴 던전 36칸 · 갱도 20칸)
   DS.lampStart(sim, sv, s, b);
   if (DS.r2Arm) DS.r2Arm(sim, sv, s);      // 2.17.0 r2: 두 번째 길의 비틀기 (r2.js — 그 길의 판이 아니면 아무것도 하지 않는다)
-  if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 이름 부르기: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
+  if (DS.shadeArm) { if (DS.shadeUI) DS.shadeUI.off(); DS.shadeArm(sim, sv, { scn: s }); }      // 2.5.0 추모등: 출전마다 부를 이름 (shade.js — 갱도 · 다음 세대의 장도)
   sim.hunt = !!sv.opt.hunt;
   if (run && run.n > 1 && s.caveK === 0) { try { if (DS.w3Flush) DS.w3Flush(); if (DS.bigFlush) DS.bigFlush(); } catch (x) {} }      // 5.1.0: 굴이 바뀌면 앞 굴의 땅 무늬 · 큰 보스 그림을 내려놓는다 (깊이 내려갈수록 그림이 쌓이지 않게)
   if(s.id===23 && s.boss==='swarm' && !s.gen && !s.pit && !s.stand && b.decor && b.posts)DS.marketFronts(b,sv);
@@ -1792,7 +1791,7 @@ function itemPlan() {
   var base = ITEM_BASE.filter(function (k) { return DS.ITEMS[k]; });      // r15: 늘 세 칸 (0개여도 남긴다 — 떨어진 줄 알아야 한다)
   var ext = Object.keys(DS.FIELD_ITEMS || {}).filter(function (k) { return DS.ITEMS[k] && inv[k] > 0; }), open = !!G.itemsOpen && ext.length > 1;      // 2.14.0 들판의 소모품
   if (G.itemsOpen && ext.length <= 1) G.itemsOpen = null;      // 판을 펼 것이 없어졌으면 「펴 둠」도 잊는다 (나중에 물건이 다시 늘 때 판이 저절로 펴지던 것)
-  var sh = !!(DS.shadeOn && DS.shadeOn(G.sim));      // 2.5.0: 출전이면 넷째 칸에 「이름 부르기」 (판이 시작될 때 정해져 싸우는 동안 칸 수가 바뀌지 않는다)
+  var sh = !!(DS.shadeOn && DS.shadeOn(G.sim));      // 2.5.0: 출전이면 넷째 칸에 「추모등」 (판이 시작될 때 정해져 싸우는 동안 칸 수가 바뀌지 않는다)
   return { base: base, ext: ext, one: ext.length === 1, open: open, aim: null, n: base.length + (ext.length ? 1 : 0) + (sh ? 1 : 0), sh: sh, sig: base.join() + '|' + ext.join() + (open ? '|o' : '') + (fight ? '|f' : '') + (sh ? '|s' : '') };
 }
 // 들판의 소모품을 지금 못 쓰는 까닭 ('' = 쓸 수 있다): 겨누지 않는 것(모닥불 · 연막)과 깃발은 들판에서만, 싸움 안팎이 정해져 있다
@@ -2018,7 +2017,7 @@ function renderActs() {
     irow.appendChild(mb);
     if (tray) plan.ext.forEach(function (key) { itemBtn(key, tray); });
   }
-  if (plan.sh && DS.shadeUI) DS.shadeUI.btn(irow);      // 2.5.0 이름 부르기 (shade.js)
+  if (plan.sh && DS.shadeUI) DS.shadeUI.btn(irow);      // 2.5.0 추모등 (shade.js)
   box.appendChild(irow); if (tray) box.appendChild(tray);
   updateActs(); layoutInsets();
   var sgT = $('#s-game'), trH = tray && tray.offsetParent !== null ? tray.offsetHeight + 8 : 0;      // 2.14.0: 펼친 판의 높이: 삼합기 고리가 세로 화면에서 그만큼 비켜 올라간다 (style.css #trioBtn)
@@ -2153,7 +2152,7 @@ function updateActs() {
   for (var i = 0; i < els.length; i++) {
     var e = els[i];
     if (e.second) { secondTick(e, me); continue; }
-    if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 이름 부르기
+    if (e.shade) { if (DS.shadeUI) DS.shadeUI.upd(e); continue; }      // 2.5.0 추모등
     if (e.ult || e.lock) { var hu = G.sim.byId[e.hid]; if (hu && !hu.dead && !e.lock && !gearSeal(hu)) updateUlt(e, hu); continue; }      // 2.1.0: 조작하는 사람의 필살기 칸 (잠긴 칸은 그대로)
     if (e.S) {
       if (gearSeal(me)) continue;
@@ -3053,7 +3052,7 @@ function onEvents(evs) {
         else if (!(sim.rear && sim.rear.sign>sim.t && $('#r2Hud'))) vban('wave', e.text || '증원!', '', 1400);
         A('warn'); break;
       case 'finRise': finRose(e); break;      // 7.4.0 마지막 싸움: 줄 든 사람이 혼자 온 이를 일으켜 세웠다
-      case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
+      case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 추모등 (shade.js)
       case 'trio': case 'trioSet': case 'trioReady': case 'trioPhase': case 'trioFinPre': case 'trioFin': case 'trioBeat': case 'trioMark': case 'trioEnd': case 'trioGuard': case 'trioExec': case 'trioSteal': case 'trioSwap': if (DS.trioUI) DS.trioUI.ev(e, sim); break;      // 삼합기 (trio.js)
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;
       case 'cast':
@@ -3293,10 +3292,10 @@ function spotBig(u, want, dur) {
 }
 function ultFx(u, sk) {
   var S = SK[sk]; if (!S || !G.view) return;
-  var now = performance.now(), own = u.role === 'cmd' ? u.id : u.owner, mine = own === G.sel, big = u.side === 'ally' && (u.role === 'cmd' || mine || now - (G.ultCutT || 0) > 7000);
+  var now = performance.now(), own = u.role === 'cmd' ? u.id : u.owner, mine = own === G.sel, big = !u.shade && u.side === 'ally' && (u.role === 'cmd' || mine || now - (G.ultCutT || 0) > 7000);
   if (!G.view.onScreen(u.x, u.y) && !mine && u.role !== 'cmd') return;
   A('ult');
-  var asc = !!(S.asc && S.ult && DS.ascUltShow);      // 2.28.3: 11단 필살기 — 삼합기보다 큰 판
+  var asc = !u.shade && !!(S.asc && S.ult && DS.ascUltShow);      // 2.28.3: 11단 필살기 — 삼합기보다 큰 판
   if (asc) { G.ultCutT = now; ultCut(u, S); DS.ascUltShow(u, sk); }
   else if (big && now - (G.ultCutT || 0) > 1400) { G.ultCutT = now; ultCut(u, S); spotBig(u, S.grand ? 1.15 : 1.08, 1.5); }
   else G.view.float(u.x, u.y, S.name, '#f6cf57', { dy: -20, life: 1.3, call: true });

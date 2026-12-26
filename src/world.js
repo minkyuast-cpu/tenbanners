@@ -616,8 +616,20 @@ DS.pitClear = function (save, s, out) {
   save.pitCur = f; save.pit = (+save.pitBest || 0) + 1;      // save.pit = 열린 다음 층 (옛 칸 — 글·지도가 읽는다)
   return out;
 };
+// 처음 깰 때와 새 세대의 첫 도전, 거래나 도전 조건의 보너스는 그대로 둔다.
+// 반복 돌파 골드만 조정한다. 깊은 층에서 더 적게 받는 역전이 없도록 층수와 함께 완만히 오른다.
+DS.clearGold = function (save, s) {
+  var gold = DS.scnGold(s), next = s.gen && save.eg && save.eg.c && !save.eg.c[s.id];
+  if (s.pit) {
+    if (s.pit <= (+save.pitBest || 0)) gold /= 1 + Math.max(0, s.pit - 20) / 50;
+  } else if (save.cleared[s.id]) {
+    var late = next ? 0 : Math.max(0, Math.min(12, s.id - 20));
+    gold *= 0.35 / (1 + late / 26);
+  }
+  return Math.round(gold * DS.BAL.gold);
+};
 DS.applyClear = function (save, s) {
-  var first = !save.cleared[s.id], out = { gold: Math.round(DS.scnGold(s) * (first ? 1 : 0.35) * DS.BAL.gold), joins: [], items: {}, gear: null, first: first, crest: false, tickets: 0 };
+  var first = !save.cleared[s.id], out = { gold: DS.clearGold(save, s), joins: [], items: {}, gear: null, first: first, crest: false, tickets: 0 };
   save.gold += out.gold;
   if (s.pit) return DS.pitClear(save, s, out);
   save.cleared[s.id] = (save.cleared[s.id] || 0) + 1;

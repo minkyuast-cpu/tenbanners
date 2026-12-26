@@ -2025,7 +2025,24 @@ function tzOf(w, id) { var o = w.vu[id], z = o && o.bz || 1; return z > 1 ? z : 
 V.drawUnit = function (g, v) {
   if (v.ds && this.drawDeath) { this.drawDeath(g, v); return; }      // r16 fx: 죽음 장면
   if (v.gone) return;
-  if (v.u.shade && !v.shdIn) { var a0 = v.alpha, gx = v.x * 16 + 8, gy = v.y * 16 + 5; g.globalAlpha = a0 * (0.32 + 0.1 * Math.sin(this.time * 2.2 + v.bob)); g.drawImage(glowTex('#c9d3ff'), gx - 15, gy - 15, 30, 30); v.shdIn = 1; v.alpha = a0 * (0.72 + 0.08 * Math.sin(this.time * 3 + v.bob)); try { this.drawUnit(g, v); } finally { v.alpha = a0; v.shdIn = 0; g.globalAlpha = 1; } return; }      // 2.5.0 이름 부르기의 그림자: 비쳐 보이고 숨 쉬듯 흔들린다 (아래 blit 이 흰빛을 덧씌운다)
+  if (v.u.shade) {      // 추모등은 부대의 깃대와 같은 금빛으로, 바람에 불꽃과 술이 살짝 흔들린다.
+    var still = this.lite || (DS.calmOn && DS.calmOn()), phase = still ? 0 : this.time * 3 + v.bob;
+    var flame = Math.sin(phase), swing = still ? 0 : Math.round(Math.sin(phase * .7));
+    g.save();
+    g.translate(Math.round(v.x*16+8), Math.round(v.y*16+6+flame));
+    g.globalAlpha = v.alpha * (.65 + .12*flame);
+    g.drawImage(glowTex('#ffb649'), -16, -16, 32, 32);
+    g.globalAlpha = v.alpha;
+    g.fillStyle='#44263a'; g.fillRect(-2,-9,4,3); g.fillRect(-5,-7,10,13); g.fillRect(-6,-5,12,9);
+    g.fillStyle='#ffc85c'; g.fillRect(-1,-8,2,1); g.fillRect(-4,-6,8,1); g.fillRect(-4,4,8,1);
+    g.fillStyle='#de563c'; g.fillRect(-5,-4,10,7); g.fillRect(-1,6,2,2); g.fillRect(swing-1,8,2,2);
+    g.fillStyle='#ffaf42'; g.fillRect(-4,-4,8,7);
+    g.fillStyle='#fff5b6'; g.fillRect(-3,-4,6,7);
+    g.fillStyle='#ed7827'; g.fillRect(-2,-1,4,3); g.fillRect(-1,-2,2,1); g.fillRect(swing,-3,1,1);
+    g.fillStyle='#fffeeb'; g.fillRect(0,0,1,2); g.fillRect(-4,-6,3,1);
+    g.restore();
+    return;
+  }
   if (v.u.std === 'h' && !(v.ds)) { var ha = v.alpha, hx = v.x * 16 + 8, hy = v.y * 16 + 7; g.globalAlpha = ha * (0.45 + 0.15 * Math.sin(this.time * 3 + v.bob)); g.drawImage(glowTex('#9a4dff'), hx - 14, hy - 14, 28, 28); g.globalAlpha = ha; }      // 2.9.1 이름 잃은 영웅: 발밑에 어스름빛
   if (v.u.gp && v.u.side === 'enemy' && !(v.dying >= 0)) {      // 2.14.0 금빛 무리: 몸 둘레의 금빛과 반짝이 둘 (무리 하나뿐이라 싸다)
     var gpa = v.alpha, gpx = v.x * 16 + 8, gpy = v.y * 16 + 8, gpt = this.time * 3 + v.bob;
@@ -2177,7 +2194,6 @@ V.drawUnit = function (g, v) {
   else if (cpOn) cerBody(g, cv, sX, sY, lwOf(cv), cp, spn, sp[1], cflip, step, pose, v.alpha);      // r16 fx: 도는 동안은 무기 빛을 쉰다 (자리가 어긋난다)
   else {
     blit(g, cv, sX, sY, lwOf(cv), lwOf(cv), breath, sq, lean);
-    if (u.shade && !white) { var shc = DS.spriteCanvas(spn, sp[1], { flip: cflip, tint: '#c3cdee', hd: 1, step: step, pose: pose }), sha0 = g.globalAlpha; g.globalAlpha = sha0 * 0.38; blit(g, shc, sX, sY, lwOf(shc), lwOf(shc), breath, sq, lean); g.globalAlpha = sha0; }      // 2.5.0: 그림자 — 잿빛 흰 막
     if (cmd && dq < 0 && !white && sq >= 1 && ((!breath && !lean) || pose)) {      // r11: 무기 빛 (몸 위) — 숨·기울기 프레임에는 무기 자리가 어긋나므로 쉰다 (짧다)
       var wm = DS.spriteCanvas(spn, null, { flip: u.face < 0, hd: 1, step: step, mask: 1, pose: pose });
       if (EF) enhFront(g, v, u, EF, Math.min(10, en), sX, sY, wm, u.face < 0, t);
@@ -3169,13 +3185,13 @@ V.drawText = function (g, dt) {
     if (plates) txDraw(g, txSprite(eu.name, eu.nmk ? '#ff8a9a' : '#ffb070', 10, 'n', ''), es.x, eny); else label(g, eu.name, es.x, eny, eu.nmk ? '#ff8a9a' : '#ffb070', 10);      // 2.15.0: 이름 판
     boxes.push(es.x, eny, enw);
   }
-  for (var shid in this.vu) {      // 2.5.0 이름 부르기: 그림자의 이름 (머리 위, 잿빛 흰 글자)
+  for (var shid in this.vu) {      // 추모등 이름표
     var shv = this.vu[shid], shu = shv.u;
     if (!shu.shade || shu.side !== 'ally' || !shu.name || (shv.dying >= 0 && !shv.flee)) continue;
     var shs = this.screenOf(shv.x, shv.y);
     if (shs.x < -20 || shs.y < this.inset.top || shs.x > this.W + 20 || shs.y > this.H - this.inset.bottom + 20) continue;
     var sha1 = g.globalAlpha; g.globalAlpha = sha1 * Math.max(0, Math.min(1, shv.alpha == null ? 1 : shv.alpha));
-    if (plates) txDraw(g, txSprite(shu.name, '#dfe6ff', 10, 'n', ''), shs.x, shs.y - 16 * k * 0.5 - 20); else label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#dfe6ff', 10);
+    if (plates) txDraw(g, txSprite(shu.name, '#ffe2a1', 10, 'n', ''), shs.x, shs.y - 16 * k * 0.5 - 20); else label(g, shu.name, shs.x, shs.y - 16 * k * 0.5 - 20, '#ffe2a1', 10);
     g.globalAlpha = sha1;
   }
   // 용병 이름표: 고른 지휘관의 용병에게만(설정 G.view.mtag: 'sel' 기본 · 'all' · 'off'), 작게, 발밑에 등급색으로 — 지휘관 이름표(머리 위)와 자리가 갈린다
@@ -3286,7 +3302,7 @@ var T = {
   saddle: ['............', '..2.......2.', '..21.....12.', '..2111111 2.', '..21111112..', '..21333112..', '.2113333112.', '.2111111112.', '..2g2222g2..', '...g....g...', '...gg...gg..', '............'],
   tassel: ['.....oo.....', '....o..o....', '.....oo.....', '....1331....', '....1111....', '...gggggg...', '...131111...', '...131111...', '..13111111..', '..11111111..', '..1.11.1.1..', '..1.1..1.1..'],
   // r8 gfx: 가문 화면용 — 관·혼인 고리·요람·가문 문장(깃대 방패)·지팡이(노년)
-  coffin: ['....2222....', '...213312...', '..21311112..', '.2131gg1112.', '.211gggg112.', '.2111gg1112.', '..211gg112..', '..211gg112..', '..21111112..', '...211112...', '...211122...', '....2222....'],
+  memorial: ['............','....2222....','...211112...','..21111112..','..21131112..','..21131112..','..21131112..','..21111112..','..21111112..','.2222222222.','.2111111112.','.2222222222.'],
   rings: ['............', '...c........', '..111.......', '.1...1.333..', '1.....1...3.', '1....31....3', '1....31....3', '.1...3.....3', '..111.3...3.', '.......333..', '............', '............'],
   cradle: ['............', '.2222.......', '213312......', '2311.2......', '231.........', '231..www....', '21lwwwwwll12', '211111111112', '.2111111112.', '..22222222..', '.22......22.', '..22222222..'],
   fcrest: ['.2222222222.', '.2133333312.', '.21g1111112.', '.21gwww1112.', '.21gwwww112.', '.21gwww1112.', '.21g1111112.', '..2g111112..', '..21g11112..', '...211112...', '....2112....', '.....22.....'],
@@ -3316,7 +3332,7 @@ var ICON = {
   },
   gear: { sword: P('sword', 'steel'), lance: P('spear', 'steel'), bow: P('bow', 'wood'), wand: P('mace', 'steel', { m: '#f6cf57', 2: '#c08f2c' }), staff: P('staff', 'violet'), heavy: P('plate', 'steel'), light: P('vest', 'leather', { h: '#5e3a22' }), robe: P('robe', 'violet'), fist: P('knuckle', 'steel', { g: '#e0525e' }), gi: P('gi', 'white', { g: '#e0525e' }) },
   misc: { ticket: P('ticket', 'gold'), crest: P('banner', 'red'), gold: P('coinbag', 'leather'),
-    coffin: P('coffin', 'wood'), rings: P('rings', 'gold'), cradle: P('cradle', 'wood'), fcrest: P('fcrest', 'red'), cane: P('cane', 'wood') }      // r8 가문 화면: DS.icon('misc', 'coffin'|'rings'|'cradle'|'fcrest'|'cane')
+    memorial: P('memorial', 'wood'), rings: P('rings', 'gold'), cradle: P('cradle', 'wood'), fcrest: P('fcrest', 'red'), cane: P('cane', 'wood') }      // r8 가문 화면: DS.icon('misc', 'coffin'|'rings'|'cradle'|'fcrest'|'cane')
 };
 // 전설 손질: 전설마다 제 그림 (12×12 형판 · 색 묶음 · 덧칠). 열쇠 = 계열.형 — specOf · keyOf 가 전설이면 이 그림을 쓴다 (금빛 테두리는 등급이 그대로 준다)
 var LEG = {
@@ -3652,20 +3668,25 @@ function flagOn(g, x, y, col, mst, wv) {
   g.fillStyle = '#f6cf57'; g.fillRect(x, y - 16, 1, 1);
 }
 // r8 gfx: 가문 사건 띠 그림 — 'rite' 장례 · 'wed' 혼인 · 'birth' 출생 · 'revive' 부활. 둘째 인자(선택) { spr, col, spr2, col2 }: 그 사람의 모습·깃발 색 (없으면 주인공)
-function coffinSide(g, x, y, open) {      // 옆에서 본 관 (24×7). open: 뚜껑이 들려 틈으로 빛이 샌다
-  g.fillStyle = K; g.fillRect(x, y, 24, 7); g.fillStyle = '#8a5a36'; g.fillRect(x + 1, y + 1, 22, 5); g.fillStyle = '#5e3a22'; g.fillRect(x + 1, y + 5, 22, 1); g.fillRect(x + 7, y + 2, 1, 3); g.fillRect(x + 16, y + 2, 1, 3);
-  if (open) { g.fillStyle = '#fff6d8'; g.fillRect(x + 1, y, 22, 1); g.fillStyle = K; g.fillRect(x - 3, y - 4, 24, 3); g.fillStyle = '#a8754a'; g.fillRect(x - 2, y - 3, 22, 1); }
-  else { g.fillStyle = '#a8754a'; g.fillRect(x + 1, y + 1, 22, 1); g.fillStyle = '#f6cf57'; g.fillRect(x + 11, y + 2, 2, 3); g.fillRect(x + 10, y + 3, 4, 1); }
+function memorial(g, x, y) {
+  g.fillStyle = K; g.fillRect(x+7,y-4,10,11); g.fillRect(x+5,y+4,14,3);
+  g.fillStyle = '#afabc1'; g.fillRect(x+8,y-3,8,7); g.fillRect(x+6,y+5,12,1);
+  g.fillStyle = '#676583'; g.fillRect(x+13,y-2,3,6); g.fillRect(x+10,y-1,1,4);
+  [1,4,19,22].forEach(function(k) {
+    g.fillStyle = '#628960'; g.fillRect(x+k,y+3,1,4);
+    g.fillStyle = '#fff5cc'; g.fillRect(x+k-1,y+2,3,2); g.fillRect(x+k,y+1,1,4);
+    g.fillStyle = '#ffbd54'; g.fillRect(x+k,y+3,1,1);
+  });
 }
 function heroLook() { var l = partyLooks()[0]; return l || { spr: 'inf_2', col: '#f6cf57' }; }
 function person(g, spr, x, y, o) { try { var sc = DS.spriteCanvas(spr, null, { hd: 1, flip: !!(o && o.flip), tint: (o && o.tint) || null }); if (o && o.a) g.globalAlpha = o.a; if (sc.toon) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; } g.drawImage(sc, x, y, 16, 16); g.globalAlpha = 1; } catch (x2) { g.globalAlpha = 1; } }
 function famArt(g, kind, W, H, o, r) {
   var me = heroLook(), spr = o.spr || me.spr, col = o.col || me.col, spr2 = o.spr2 || 'cle_2', col2 = o.col2 || '#f6cf57', i, y;
-  if (kind === 'rite') {      // 저녁. 반쯤 내린 깃발, 관, 고개 숙인 두 사람, 떠나는 이의 옅은 모습
+  if (kind === 'rite') {      // 저녁. 반쯤 내린 깃발, 꽃과 비석, 고개 숙인 두 사람, 떠나는 이의 옅은 모습
     sky(g, W, 0, 31, ['#1c1736', '#2a2048', '#4a2c56', '#7a3e5c', '#b0605a', '#d98a5e']);
     ridge(g, W, H, 29, 2, 0.09, 0.035, 2.1, '#2a2040'); g.fillStyle = '#27402e'; g.fillRect(0, 32, W, H - 32); g.fillStyle = '#3c5e42'; g.fillRect(0, 32, W, 1);
     g.fillStyle = K; g.fillRect(52, 5, 1, 29); g.fillRect(53, 15, 10, 7); g.fillStyle = col; g.fillRect(53, 16, 9, 5); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(53, 20, 9, 1); g.fillStyle = '#f6cf57'; g.fillRect(52, 4, 1, 1);
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(57, 36, 26, 1); coffinSide(g, 58, 29, false);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(57, 36, 26, 1); memorial(g, 58, 29);
     person(g, spr, 62, 11, { tint: '#d9c8e8', a: 0.3 });
     person(g, 'inf_2', 28, 19, { tint: '#1a1528' }); person(g, 'cle_2', 90, 19, { tint: '#1a1528', flip: true });
     g.fillStyle = '#ffd98a'; g.fillRect(48, 33, 1, 1); g.fillRect(86, 33, 1, 1); g.fillStyle = '#fff6d8'; g.fillRect(48, 32, 1, 1); g.fillRect(86, 32, 1, 1);      // 촛불 둘
@@ -3689,18 +3710,9 @@ function famArt(g, kind, W, H, o, r) {
     g.fillStyle = '#fff3c4'; g.fillRect(61, 12, 1, 5); g.fillRect(59, 14, 5, 1); g.fillStyle = '#ffffff'; g.fillRect(61, 14, 1, 1);      // 첫 별
     for (i = 0; i < 12; i++) { g.fillStyle = '#ffffff'; g.globalAlpha = 0.3 + r() * 0.4; g.fillRect(Math.floor(r() * W), Math.floor(r() * 16), 1, 1); } g.globalAlpha = 1;
     person(g, spr, 26, 19); if (o.spr2) person(g, spr2, 82, 19, { flip: true });
-  } else {      // revive — 밤. 들린 관 뚜껑 틈에서 빛기둥이 오르고, 그 안에 돌아오는 이
-    sky(g, W, 0, 34, ['#0e0c1a', '#131024', '#1a1630', '#221c3a']);
-    for (i = 0; i < 14; i++) { g.fillStyle = '#ffffff'; g.globalAlpha = 0.25 + r() * 0.4; g.fillRect(Math.floor(r() * W), Math.floor(r() * 20), 1, 1); } g.globalAlpha = 1;
-    ridge(g, W, H, 31, 2, 0.07, 0.03, 1.1, '#1c1830'); g.fillStyle = '#22382a'; g.fillRect(0, 34, W, H - 34); g.fillStyle = '#2f5a3a'; g.fillRect(0, 34, W, 1);
-    for (y = 0; y < 30; y++) { var hw = 7 + (29 - y) * 0.45, x; for (x = Math.round(60 - hw); x <= Math.round(60 + hw); x++) { var ed = Math.abs(x - 60) / hw, th = (BAYER[(x & 3) + (y & 3) * 4] + 0.5) / 16; if (ed * ed * 0.9 + (29 - y) / 60 > th + 0.25) continue; g.fillStyle = ed < 0.45 ? '#fff6d8' : '#f6cf57'; g.globalAlpha = ed < 0.45 ? 0.55 : 0.35; g.fillRect(x, y, 1, 1); } }
-    g.globalAlpha = 1;
-    person(g, spr, 52, 10, { tint: '#fff6d8', a: 0.45 }); person(g, spr, 52, 10, { a: 0.75 });
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(47, 37, 26, 1); coffinSide(g, 48, 30, true);
-    g.fillStyle = '#fff6d8'; for (i = 0; i < 10; i++) { g.globalAlpha = 0.5 + r() * 0.5; g.fillRect(44 + Math.floor(r() * 32), 2 + Math.floor(r() * 26), 1, 1); } g.globalAlpha = 1;
   }
 }
-var FAM = { rite: 1, wed: 1, birth: 1, revive: 1 };
+var FAM = { rite: 1, wed: 1, birth: 1 };
 DS.sceneArt = function (kind, fo) {
   if (typeof document === 'undefined') return '';
   try {

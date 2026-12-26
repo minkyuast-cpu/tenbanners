@@ -2192,7 +2192,6 @@ function backOne(sv) {      // 관에서 돌아와 지금 살아 있는 이 가�
   for (var k in P) { var p = P[k]; if (p && (p.rv || p.ret) && p.st === 'live' && (!best || p.id < best.id)) best = p; }
   return best;
 }
-function coffinN(sv) { var c = sv && sv.coffins; return c && c.list ? c.list.length : 0; }
 // 화면의 campPick 은 when 만 안다. need 는 lore 의 camp 게터가 걸러 준다. lines 는 열릴 때마다 지금 저장으로 만든다(조건이 안 맞으면 빈 배열).
 function camp(id, title, when, test, make) {
   var c = { id: id, title: title, when: when, need: function (sv) { try { return !!(sv && test(sv)); } catch (x) { return false; } } };
@@ -2230,12 +2229,13 @@ var CAMP2 = [
         '깃발도, 전화도, 「선대」 방도 그대로 따라왔다.',
         '문패가 조금 비뚤었다. 지나가던 사람마다 한 번씩 고쳐서 더 비뚤어졌다.'];
     }),
-    camp('cc1', '성당 뒷방', {}, function (sv) { return !!first(sv, isT('coffin')); }, function (sv) {
-      var a = nm(sv, first(sv, isT('coffin')).a);
-      return [jo(a, '을를') + ' 모신 관을 성당 뒷방에 두었다. 뚜껑에 이름을 깊게 새겼다.',
-        C('sha', '관은 기다리는 방이야. 아늑하게 해 둬.', ''),
-        '평화가 끝나는 새벽에 부를 이름이다.',
-        '다음 날 가 보니 뚜껑 위에 베개가 하나 놓여 있었다.'];
+    camp('cc1', '밥그릇 하나', {}, function (sv) { return !!first(sv, isT('death')); }, function (sv) {
+      var a = nm(sv, first(sv, isT('death')).a);
+      return ['저녁을 짓다가 밥그릇을 하나 더 꺼냈다.',
+        H('아, 맞다. ' + jo(a, '은는') + ' 늘 내 옆에서 먹었지.'),
+        C('sha', '맨날 네 반찬도 가져갔잖아.', ''),
+        H('응. 그래서 오늘도 계란을 두 개나 부쳤네.'),
+        '둘이 계란을 하나씩 나눠 먹었다.'];
     }),
     // ── 맺음 뒤: 돌아온 김철수 ──
     camp('e01', '밀린 드라마', { ended: true }, function (sv) { return done(sv, 32); }, function () {
@@ -2262,17 +2262,18 @@ var CAMP2 = [
         { w: k, t: '할아버지요.' },
         B('dawn', '…그럼 됐다.')];
     }),
-    camp('e04', '깨우는 길', { eg: { g: 2, after: 1 } }, function (sv) { return done(sv, 32) && coffinN(sv) > 0; }, function () {
-      return ['김철수가 성당 뒷방에서 관을 하나씩 들여다보았다. 이름도 소리 내어 읽었다.',
-        B('dawn', '이 관들, 다 네 식구냐.'),
-        H('네. 같이 밥 먹던 사람들입니다.'),
-        B('dawn', '깨울 때는 이름을 불러라. 나도 누가 불러서 나왔다.'),
-        B('dawn', '새벽 종은 한 대에 한 번 운다. 누구를 부를지 정해 둬라.')];
+    camp('e04', '낯익은 글씨', { eg: { g: 2, after: 1 } }, function (sv) { return done(sv, 32) && !!first(sv, isT('death')); }, function (sv) {
+      var a = nm(sv, first(sv, isT('death')).a);
+      return ['회관 부엌 문에 낡은 종이가 붙어 있었다. 「계란은 한 사람에 하나씩.」',
+        B('dawn', '이 글씨, 기억나냐?'),
+        H('네. ' + jo(a, '이가') + ' 써 붙였어요. 제 것까지 먹고 나서요.'),
+        B('dawn', '그럼 저 밑에 새로 쓴 건 누구냐?'),
+        H('저요. 「당번은 두 개.」')];
     }),
     camp('e05', '말이 적은 둘', { eg: { g: 2, after: 0 } }, function (sv) { return done(sv, 32) && !!backOne(sv); }, function (sv) {
       var a = nm(sv, backOne(sv).id);
-      return [jo(a, '이가') + ' 관에서 돌아와 김철수 곁에 앉았다.',
-        B('dawn', '돌아오니 어떠냐.'),
+      return [jo(a, '이가') + ' 김철수 곁에 앉았다.',
+        B('dawn', '강바람이 차지?'),
         { w: a, t: '…춥습니다. 그래도 국이 따뜻합니다.' },
         B('dawn', '짜지.'),
         { w: a, t: '네. 짭니다.' },

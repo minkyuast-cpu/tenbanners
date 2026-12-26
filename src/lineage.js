@@ -51,8 +51,6 @@ DS.LIN_MOOD = {
   grief: { name: '비탄', v: 0.9, n: 2, desc: '가족을 잃은 슬픔. 공격, 마공 −10%' },
   will:  { name: '유지(遺志)', v: 1.1, n: 2, desc: '떠난 이의 뜻을 잇는다. 공격, 마공 +10%' }
 };
-DS.COFFIN_MAX = 10;
-// 3.3.0: 1만 골드 확정 부활(DS.revive·reviveCond·REVIVE_COST)은 없앴다. 관에서 나오는 길은 「다시 부름」(DS.egReturn — 다음 세대의 장, 스무 해 끝 새벽)과 [묻는다](DS.linBury) 둘이다.
 // 돌아온 이·깃대를 넘긴 선대의 용병 종류 (설계서 4-3). 4.0 의 CAST_KIND 가 굳으면 이 표만 바꾼다
 DS.RET_KIND = { inf: 'm_sword', cav: 'm_lancer', fly: 'm_lancer', mar: 'm_pike', pike: 'm_pike', arc: 'm_archer', cle: 'm_sister', mon: 'm_templar', mag: 'm_sister', sha: 'm_templar', bm: 'm_sword', tm: 'm_pike', mm: 'm_templar' };
 DS.RET_L = function (s, L, g) { return Math.max(DS.recruitL ? DS.recruitL(s, g) : 1, Math.min(70, Math.round((+L || 1) * 0.6))); };      // r42: 돌아온 이의 개인 레벨 — 옛 레벨의 6할 (부대에 새로 오는 이보다 낮지 않게)
@@ -413,13 +411,11 @@ DS.linAfterScn = function (s, o, rnd) {
 DS.FALLX_TK = 10;
 function fallTk(s, p) { var sn = p && p.snap || {}; if (!p || p.tk10 || !(+sn.L > 70 || sn.fz)) return; p.tk10 = DS.FALLX_TK; s.tickets = (s.tickets || 0) + DS.FALLX_TK; }
 function snapMerc(m) { var o = { id: m.id, type: m.type, g: m.g, t: m.t, v: m.v || 0, L: DS.pL(m), k: m.k || 0, b: m.b || 0 }; if (m.fz) o.fz = 1; ['q', 'bk', 'sv', 'it', 's', 'nk', 'ttl', 'pk', 'rv', 'lw'].forEach(function (k) { if (m[k] != null) o[k] = m[k]; }); var tt = DS.mercTitle ? DS.mercTitle(m) : ''; if (tt) o.title = tt; return o; }
-function emptyCoffins(s) { var c = s.coffins; return c ? Math.max(0, c.have - c.list.length) : 0; }
-// 용병(아이 포함)이 죽었다 (DS.loseMerc 뒤에 부른다: m = 잃은 용병). 가계도에 오른 이거나 빈 관이 있으면 사람으로 남긴다.
 DS.linMercDied = function (s, m, at, why) {
   var evs = []; if (!m) return evs;
   var fl = s.fallen, fr = fl && fl.length ? fl[fl.length - 1] : null; if (fr && m.id && fr.id === m.id && fr.tm == null) fr.tm = Math.round(s.time || 0);      // 2.6.1: 추모 기록에 쓰러진 때 — 가계 기록이 없는 사람도 「싸우다 잃은 사람」 셈에 든다 (legacy.js lostSince)
-  var P = L0(s).P, p = m.pid && P[m.pid] && P[m.pid].m === m.id ? P[m.pid] : null, fb = m.h && m.o && s.chars[m.o] ? m.o : 0;      // ⑭-3: 쓰러질 때 깃발을 들고 있었는가 (관에 모실 수 있는 이)
-  if (!p && !emptyCoffins(s) && !(s.eg && s.eg.pass)) return evs;      // ⑰-1: 관은 누구나 (빈 관이 있을 때 임시 사람)      // 3.3.0: 스무 해 창 동안은 빈 관이 없어도 사람으로 남긴다 (끝 면에서 내려 묻고 모실 수 있게)
+  var P = L0(s).P, p = m.pid && P[m.pid] && P[m.pid].m === m.id ? P[m.pid] : null, fb = m.h && m.o && s.chars[m.o] ? m.o : 0;      // ⑭-3: 쓰러질 때 깃발을 들고 있었는가
+  if (!p && !fb && !(s.eg && s.eg.pass)) return evs;      // 가계도 밖의 부대원은 영웅관 추모 목록에 남는다.
   if (!p) { mercFix(m); p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, type: m.type, g: m.g, m: 0, gv: 1, ttl: m.ttl }); }
   p.type = m.type; p.g = m.g; p.n = m.n; p.st = 'dead'; p.m = 0; p.snap = snapMerc(m); if (m.lw) p.lw = String(m.lw).slice(0, 24);      // r32: 마지막 한마디
   fallTk(s, p);
@@ -455,12 +451,11 @@ DS.linSettle = function (s, at) {
 DS.linVacant = function (s) { return DS.charList(s).filter(function (c) { return !!c.vac && c.id === s.hero; }); };      // 4.0: 빈자리(후계 의식)는 대장 자리뿐
 // 전투가 시작된다: 갓 죽은 이의 관 모시기 창은 닫힌다
 DS.linBattleStart = function (s) { var P = L0(s).P; for (var k in P) if (P[k].d && P[k].d.fr) delete P[k].d.fr; DS.linPrune(s); };
-// r8 (tech 3): 가계도 밖에서 쓰러진 용병의 임시 사람을 걷어 낸다 — 빈 관이 있을 때 「관에 모신다」를 고를 수 있게 잠깐 만든 것(DS.linMercDied)이 영영 남아
 //   명부(lin.P)와 사건 300칸을 이름 없는 전사로 채우던 것. 지우는 이: 죽은 용병 가운데 모실 때(d.fr)가 지났고, 관에 없고, 부모·배우자(사별 포함)·자식·입양·합일·깃발 자리 어느 연결도 없는 사람. 그 사람의 사건도 함께.
 DS.linPrune = function (s) {
   var Lr = L0(s), P = Lr.P, keep = {}, cut = {}, n = 0, k, mark = function (id) { if (id) keep[id] = 1; };
   for (k in P) { var q = P[k]; (q.pa || []).forEach(mark); (q.fu instanceof Array ? q.fu : []).forEach(mark); mark(q.sp); mark(q.lsp); }
-  ((s.coffins && s.coffins.list) || []).forEach(function (r) { if (r) mark(r.pid); });
+  for (k in P) if (P[k].memorial) mark(P[k].id);
   DS.charList(s).forEach(function (ch) { mark(ch.pid); if (ch.vac) mark(ch.vac.pid); });
   (s.mercs || []).forEach(function (m) { mark(m.pid); });
   for (k in P) {
@@ -854,41 +849,6 @@ DS.linTree = function (s, pid) {
 };
 DS.linPeople = function (s) { var P = L0(s).P; return Object.keys(P).map(function (k) { return sync(s, P[k]); }); };
 
-// ── 관과 부활 ──
-DS.coffinPrice = function (s) { return 2 * DS.mercCost(DS.heroTier(s)); };
-DS.coffins = function (s) { if (!s.coffins || typeof s.coffins !== 'object') s.coffins = { have: 0, list: [] }; return s.coffins; };
-DS.buyCoffin = function (s) { var c = DS.coffins(s), pr = DS.coffinPrice(s); if (c.have >= DS.COFFIN_MAX || s.gold < pr) return false; s.gold -= pr; c.have++; return true; };
-DS.linCanEntomb = function (s, pid) {
-  var p = L0(s).P[pid]; if (!p || p.st !== 'dead') return { ok: false, why: '모실 수 없다' };
-  if (p.rv) return { ok: false, why: '한 번 돌아왔다' };      // 3.3.0: 다시 부름으로 한 번 돌아온 이는 다시 관에 들지 않는다
-  if (!(p.d && p.d.fr)) return { ok: false, why: '때가 지났다' };
-  if (!emptyCoffins(s)) return { ok: false, why: '빈 관이 없다' };
-  return { ok: true, why: '' };
-};
-DS.linEntomb = function (s, pid) {
-  if (!DS.linCanEntomb(s, pid).ok) return null;
-  var P = L0(s).P, p = P[pid], sn = p.snap || {}, nm = function (id) { return id && P[id] ? DS.linName(s, id) : ''; };
-  var rec = { pid: p.id, k: p.k, sn: p.sn, n: p.n, ttl: p.ttl || '', sx: p.sx, gen: p.gen, cls: sn.cls || p.cls || null, L: sn.L || p.L || 0, snap: JSON.parse(JSON.stringify(sn)),
-    pa: (p.pa || []).map(nm).filter(Boolean), sp: nm(p.lsp), kids: kidsOf(s, p, false).map(function (q) { return DS.linName(s, q.id); }),
-    why: p.d.why, at: p.d.at, s: p.d.s, tm: p.d.tm, name: DS.linName(s, p.id) };
-  if (p.lw) rec.lw = p.lw;      // r32: 마지막 한마디
-  if (rec.snap.it) { s.items[rec.snap.it] = (s.items[rec.snap.it] || 0) + 1; delete rec.snap.it; }      // 지녔던 물건은 가방으로
-  // 3.3.0: 돌아올 등급(rg) · 「갓 떠난 이」가 되는 새벽의 세대(w — 모실 때 다음 새벽) · 지휘관 칸(seat — 제 옛 깃발 되찾기)
-  var e = s.eg, gen = e && e.gen ? e.gen : 1;
-  rec.rg = DS.linRecRg(rec); rec.w = e && e.pass ? gen : gen + 1; if (p.seat) rec.seat = p.seat;
-  if (p.c === s.hero || (p.seat && p.seat === s.hero)) rec.head = 1;
-  DS.coffins(s).list.push(rec); p.st = 'coffin'; delete p.d.fr;
-  logE(s, 'coffin', p.id);
-  return rec;
-};
-DS.linRecRg = function (rec) { if (!rec) return 1; if (rec.k === 'c') return DS.RET_RG(DS.tierOfL(rec.L || 1)); var g = +((rec.snap || {}).g || rec.g || 1); return Math.max(1, Math.min(5, Math.round(g))); };
-// 관 한 칸을 비운다: 그 사람은 전민동 뒷산에 묻힌다 (되돌릴 수 없다)
-DS.linBury = function (s, i) {
-  var list = DS.coffins(s).list, c = list[i]; if (!c) return null;
-  list.splice(i, 1);
-  var p = L0(s).P[c.pid]; if (p && p.st === 'coffin') { p.st = 'dead'; if (p.d) delete p.d.fr; }
-  return logE(s, 'bury', p ? p.id : 0);
-};
 // 가주의 호: 「하람 · 한울 2세」 (아이의 제 이름이 앞에). 시조는 제 이름만
 DS.heroCall = function (s) {
   var ch = s && s.chars && s.chars[s.hero]; if (!ch) return (s && s.name) || '맹주';
@@ -918,49 +878,6 @@ DS.linHandOver = function (s, mid) {
   if (m.by != null) { A.by = m.by; A.ls = m.ls; }
   logE(s, 'hand', A.id, kp.id);
   return { a: A.id, b: kp.id, ttl: DS.heroCall(s), mid: m.id };
-};
-// 다시 부름으로 돌아온다 (설계서 「기억」 표): 관 한 칸 → 열다섯 살 부대원. 이름·가계도 칸·연대기·첫 죽음(d0)은 남고, 단·레벨·장비·자리는 사라진다
-DS.egReturn = function (s, i) {
-  var list = DS.coffins(s).list, c = list[i]; if (!c) return null;
-  var P = L0(s).P, p = P[c.pid], sn = c.snap || {}, cmd = c.k === 'c' && c.cls && DS.CLASSES[c.cls];
-  var g = Math.max(1, Math.min(5, +c.rg || DS.linRecRg(c))), type = cmd ? DS.RET_KIND[c.cls] || DS.baseMercTypes(c.cls)[0] : DS.MERCS[sn.type] ? sn.type : 'm_sword';
-  var m = DS.addMerc(s, type, g, 0), keys = Object.keys(DS.TRAITS), seed = c.pid || 1, skill = null;
-  if (cmd) {      // 깃발 들던 이: 사람 번호로 정해 고정한 특성·생김, 단에 맞는 공훈, 옛 깃발의 기술 하나
-    m.t = keys[Math.floor(hsh(seed, 61, 3) * keys.length) % keys.length]; m.v = Math.floor(hsh(seed, 67, 5) * 4); delete m.q;
-    var fit = Object.keys(DS.QUIRKS || {}).filter(function (q) { return DS.quirkFits(type, q); });
-    if (hsh(seed, 71, 7) < (DS.QUIRK_P || 0) && fit.length) m.q = fit[Math.floor(hsh(seed, 73, 9) * fit.length) % fit.length];
-    m.L = DS.RET_L(s, c.L || 1, g); m.k = 0; m.b = 0;
-    skill = DS.egOldSkill(c.cls, DS.tierOfL(c.L || 1), seed); if (skill) m.s = skill;
-    m.pk = 100000 + seed;
-  } else {      // 부대원이던 이: 종류·특성·버릇·생김·공훈·처치·전투·별명·고유 기술 그대로
-    ['t', 'v', 'k', 'b', 'q', 'bk', 'sv', 's', 'nk'].forEach(function (k) { if (sn[k] != null) m[k] = sn[k]; else if (k === 'q') delete m.q; });
-    m.L = DS.RET_L(s, sn.L || 1, g);
-    m.pk = sn.pk || sn.id || 100000 + seed;
-  }
-  m.n = c.n; m.sn = c.sn; m.sx = c.sx; if (c.ttl && !cmd) m.ttl = c.ttl; m.rv = 1;
-  if (p && p.cast && DS.CAST_NAME && DS.CAST_NAME[p.cast]) m.n = DS.CAST_NAME[p.cast];      // ⑱ 돌아온 1세는 제 이름만 — 이야기 화자(cast)는 그 집의 대를 잇는 사람 하나
-  // 나이: 열다섯 (그리폰·와이번·오우거는 그 종의 가장 어린 합류 나이가 더 어리면 그 나이) · 수명: min(제 수명, 90)
-  var K = DS.AGE_KIND && DS.AGE_KIND[type], adult = (DS.AGE && DS.AGE.adult) || 15, age = Math.min(adult, K && DS.AGE_KIND[type] ? K.start[0] : adult);
-  var ls = Math.min(90, Math.round(+c.ls || +m.ls || 70)); if (ls <= age + 1) ls = Math.min(90, age + 20);
-  if (s.cal && DS.AGE) { m.by = s.cal.t - age * DS.AGE.year; m.ls = ls; delete m.eld; }
-  if (!p) p = mkP(s, { k: 'm', sn: c.sn, n: c.n, sx: c.sx, gen: c.gen, gv: 1 });
-  var d = p.d || { at: c.at, why: c.why, s: c.s, tm: c.tm };
-  p.d0 = { at: d.at || c.at || '', why: d.why || c.why || '', s: d.s != null ? d.s : c.s, age: c.age != null ? c.age : p.age, tm: d.tm != null ? d.tm : c.tm }; delete p.d;
-  p.st = 'live'; p.k = 'm'; p.c = 0; p.m = m.id; p.rv = 1; p.type = type; p.g = g; if (c.seat && !p.seat) p.seat = c.seat;
-  if (m.by != null) { p.by = m.by; p.ls = m.ls; } delete p.age;
-  m.pid = p.id;
-  var re = 0, osp = p.lsp && P[p.lsp];      // ⑱ 옛 짝 재결합은 대장 가문 안에서만, 그리고 묻는다 — 자동으로 맺지 않고 reAsk 로 돌려준다 (DS.linRewed)
-  var reAsk = !p.sp && osp && osp.st === 'live' && !osp.sp && entOf(s, osp) && osp.k === 'c' && osp.c === s.hero ? osp.id : 0;
-  list.splice(i, 1);
-  var ev = logE(s, 'recall', p.id, 0, { g: s.eg ? s.eg.gen : 1 });
-  return { t: 'recall', a: p.id, mid: m.id, skill: skill, nick: !cmd ? DS.mercTitle(m) : '', re: re, reAsk: reAsk, age: age, type: type, g: g, ev: ev };
-};
-// 옛 깃발의 기술 하나: 그 단에서 배운 기술 가운데 호령·카리스마·소환을 뺀 것에서 사람 번호로 (등급과 관계없이 지닌다)
-DS.egOldSkill = function (cls, tier, seed) {
-  var C = DS.CLASSES[cls]; if (!C) return null;
-  var L = C.skills.filter(function (x) { return x[1] <= Math.max(tier, C.start || 1) && !/^cmd_|^charisma$|^summon$|^cure$/.test(x[0]) && DS.SKILLS[x[0]]; }).map(function (x) { return x[0]; });
-  if (!L.length) L = C.skills.filter(function (x) { return !/^cmd_|^charisma$|^summon$|^cure$/.test(x[0]) && DS.SKILLS[x[0]]; }).map(function (x) { return x[0]; }).slice(0, 1);
-  return L.length ? L[Math.floor(hsh(seed, 79, 11) * L.length) % L.length] : null;
 };
 
 // ── 봇·자동: 짝 없는 맹주에게 성별이 다른 가장 귀한 사람(막사 · 다른 가문의 가주)을 짝지어 준다 ──
@@ -1044,9 +961,28 @@ DS.linFix = function (s) {
     if (m.osn != null && !(typeof m.osn === 'string' && m.osn)) delete m.osn;
   });
   Object.keys(Lr.bd).forEach(function (key) { var b = Lr.bd[key]; if (!b || typeof b !== 'object' || !Lr.P[b.h]) delete Lr.bd[key]; else b.b = Math.max(0, Math.min(DS.LIN_BOND, Math.round(+b.b || 0))); });
-  var c = s.coffins; if (!c || typeof c !== 'object' || Array.isArray(c)) c = s.coffins = { have: 0, list: [] };
-  c.have = Math.max(0, Math.min(DS.COFFIN_MAX, Math.round(+c.have || 0))); if (!Array.isArray(c.list)) c.list = [];
-  c.list = c.list.filter(function (r) { return r && typeof r === 'object' && (r.k === 'c' || r.k === 'm'); }).slice(0, DS.COFFIN_MAX); c.have = Math.max(c.have, c.list.length);
+  // 옛 저장의 추모 기록은 가족이 없는 부대원도 보존한다. 장비와 소지품은 사망 때 이미 가방에 돌아갔다.
+  var archived = s.coffins && s.coffins.list;
+  if (Array.isArray(archived)) archived.forEach(function (r) {
+    if (!r || (r.k !== 'c' && r.k !== 'm')) return;
+    var q = Lr.P[+r.pid];
+    if (!q) {
+      q = mkP(s, { k:r.k, n:r.n || r.name, sn:r.sn, sx:r.sx, gen:r.gen, cls:r.cls, L:r.L, ttl:r.ttl, type:r.snap && r.snap.type });
+      q.st = 'dead';
+    }
+    if (q.st !== 'coffin' && q.st !== 'dead') return;
+    if (!q.snap && r.snap) q.snap = r.snap;
+    if (!q.lw && r.lw) q.lw = r.lw;
+    if (q.age == null && r.age != null) q.age = r.age;
+    if (!q.d) q.d = { at:r.at || '', why:r.why || '전사', s:r.s, tm:r.tm };
+    q.memorial = 1;
+  });
+  for (k in Lr.P) {
+    var departed = Lr.P[k];
+    if (departed.st === 'coffin') { departed.st = 'dead'; departed.memorial = 1; }
+    if (departed.memorial && departed.d) delete departed.d.fr;
+  }
+  delete s.coffins;
   if (old) DS.charList(s).forEach(function (ch) { if (ch.down && !ch.vac) { ch.down = false; ch.hp = Math.max(0.3, ch.hp || 0.3); } });      // 옛 저장의 유령: 영구 사망 전의 일이라 그대로 일으킨다
   DS.linTidy(s);
   if (!old) { var zz = DS.ZONES && DS.ZONES[s.zone]; DS.linSettle(s, zz && !zz.town ? zz.name : ''); }      // 싸움 중에 꺼진 판: 쓰러진 지휘관은 그대로 죽음이 확정된다 (자리: 사냥터면 그 지역, 시나리오였으면 비워 둔다 → 글은 「전장」)

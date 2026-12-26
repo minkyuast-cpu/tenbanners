@@ -13,7 +13,6 @@ module.exports = async function (page, shot, L) {
     ['tele', 'combat', 'taunt', 'mdead', 'idle', 'stance', 'shade', 'trio'].forEach(function (k) { s.seen[k] = 1; });
     Object.keys(DS.ZONES).forEach(function (k) { s.visited[k] = true; });
     s.opt.cine = 'full'; s.opt.calm = false; DS.mercTidy(s); DS.pSync(s);
-    DS.buyCoffin(s); DS.buyCoffin(s);      // 빈 관이 있으면 쓰러진 가주가 가계의 사람으로 남는다 (사람 창의 「…에게 쓰러졌다」 줄을 본다)
     delete s.pmail; s.gotMail = DS.GIFT_MAIL.map(function (g) { return g.id; });      // 우편 창이 끼어들지 않게 (시험 표시를 끄는 대목이 있다)
   });
   await L.closeAll(page);
@@ -67,7 +66,7 @@ module.exports = async function (page, shot, L) {
     const card = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
     A(card.indexOf(b0.name + '에게 쓰러졌다') >= 0, 'the victim’s person window says who struck them down');
     await shot('person_card'); await ev(() => DS.ui.closeAll());
-  } else console.log('note: the fallen 가주 had no family record (no empty coffin) — person window line not shown for them');
+  } else console.log('note: the fallen 가주 had no family record — person window line not shown for them');
 
   // ── 돌아옴: 그 들판에 다시 들어서면 서 있다 ──
   await ev(() => { DS.ui.closeAll(); DS.enterZone('haemil'); }); await sleep(1000); await ev(() => DS.ui.closeAll());

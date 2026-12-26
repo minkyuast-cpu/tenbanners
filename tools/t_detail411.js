@@ -27,7 +27,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var r = document.querySelector('.ov .sb > .row'), cs = getComputedStyle(r), k = getComputedStyle(document.querySelector('.ov .f26keep .kf')), cf = document.querySelector('.ov .lid.cofi'); return { lux: DS.LUX, layers: cs.backgroundImage.split('gradient(').length - 1, kring: k.boxShadow.split('rgb').length - 1, cof: cf ? getComputedStyle(cf).backgroundImage.split('gradient(').length - 1 : -1 }; });
   A(c.lux && c.layers >= 3, 'list rows carry the fine top line (' + c.layers + ' layers)');
   A(c.kring >= 3, 'the keeper portrait has a ring (' + c.kring + ')');
-  A(c.cof >= 4, 'the coffin picture has its cross (' + c.cof + ')');
+  A(c.cof === -1, '성당에 관 구매가 없다');
   await shot('church');
   // 예전 그림에서는 줄 카드가 예전 그대로
   c = await ev(() => { DS.setLux(false); var r = document.querySelector('.ov .sb > .row'); var n = getComputedStyle(r).backgroundImage.split('gradient(').length - 1; DS.setLux(true); return n; });
