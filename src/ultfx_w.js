@@ -255,37 +255,34 @@ function mcgonagall(sid, big) {
 mcgonagall('w_mcgonagall', false); mcgonagall('w_mcgonagall_x', true);
 
 // ───────── 벨라트릭스 레스트레인지 · 크루시오 / 미친 웃음 ─────────
-//   보통: 적마다 굵은 검보랏빛 번개 한 줄기가 세 번 꺾여 꽂히고 그 자리에서 가시가 돋는다. 둘째 박자에 한 번 더. 그 위로 바람에 풀어헤친 긴 머리카락의 어두운 옆얼굴이 턱을 젖히고 이를 드러낸 채 웃는다. 각성: 번개가 더 굵고 웃는 얼굴이 더 크다
+//   보통: 적마다 굵은 검보랏빛 번개 한 줄기가 세 번 꺾여 꽂히고 그 자리에서 가시가 돋는다. 둘째 박자에 한 번 더. 어둠 속에서 큰 웃는 입 하나가 벌어지고(짙은 입술과 이만), 번개는 그 입에서 뻗어 나간다. 각성: 번개가 더 굵고 웃는 얼굴이 더 크다
 var BL = { core: '#f0c8ff', mid: '#9a3ad8', deep: '#2a0838', glow: '#c86aff', hair: '#120814', hairL: '#3a1a44' };
 X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적마다 굵은 한 줄기가 세 번 꺾여 꽂히고, 꽂힌 자리에서 가시가 돋는다
-  var t = follow(V, p), x0 = x + p.s * 6, y0 = y - 16, ex = t[0], ey = t[1] - 8, dx = ex - x0, dy = ey - y0, D = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / D, ny = dx / D, go = out(u01(f / 0.25)), a = f < 0.6 ? 1 : (1 - f) / 0.4, o = (hs(p.sd, 3) - 0.5) * 2;
+  var t = follow(V, p), x0 = x + p.s * 14, y0 = y - 30, ex = t[0], ey = t[1] - 8, dx = ex - x0, dy = ey - y0, D = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / D, ny = dx / D, go = out(u01(f / 0.25)), a = f < 0.6 ? 1 : (1 - f) / 0.4, o = (hs(p.sd, 3) - 0.5) * 2;
   var P = [[x0, y0], [x0 + dx * 0.33 + nx * 16 * o, y0 + dy * 0.33 + ny * 16 * o], [x0 + dx * 0.66 - nx * 14 * o, y0 + dy * 0.66 - ny * 14 * o], [ex, ey]], L = go * 3, j, w;
   for (w = 0; w < 3; w++) { g.globalAlpha = a * [0.35, 1, 1][w]; g.strokeStyle = [BL.glow, BL.deep, BL.core][w]; g.lineWidth = [11, 6, 2][w] * p.sz; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0);
     for (j = 1; j <= 3; j++) { var u = Math.min(1, L - (j - 1)); if (u <= 0) break; g.lineTo(P[j - 1][0] + (P[j][0] - P[j - 1][0]) * u, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * u); } g.stroke(); }
   var th = u01((f - 0.22) / 0.2); if (th > 0) for (j = 0; j < 6; j++) { var an = -PI / 2 + (j - 2.5) * 0.45, l = (8 + hs(j, p.sd) * 7) * th * p.sz; frame(g, ex, ey + 6, an, function () { g.globalAlpha = a; g.fillStyle = BL.deep; pg(g, [[-2.6, 0], [0, -l], [2.6, 0]]); g.fill(); g.fillStyle = BL.core; pg(g, [[-0.8, -1], [0, -l * 0.85], [0.8, -1]]); g.fill(); }); }
   g.lineJoin = 'miter'; g.lineCap = 'butt'; g.globalAlpha = 1;
 } });
-X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바람에 풀어헤친 긴 곡선 머리카락 십여 가닥 · 어두운 옆얼굴 · 젖힌 턱 · 벌린 입과 이
-  var up = out(f * 3), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.92, sh = V.calmN ? 0 : sin(f * 50) * 1.2, wv = V.calmN ? 0 : f * 7, i;
-  frame(g, x + p.s * 18, y - 14 + sh, 0, function () { g.scale(p.s * p.sz * up, p.sz * up); g.lineCap = 'round';
-    for (i = 0; i < 13; i++) { var r0 = -24 + i * 2.4, ox = -6 - i * 0.6, len = 26 + hs(i, 4) * 14, bend = sin(wv + i * 0.7) * 5;
-      for (var w = 0; w < 2; w++) { g.globalAlpha = a * (w ? 0.9 : 1); g.strokeStyle = w ? BL.glow : BL.hair; g.lineWidth = w ? 1 : 4 - i * 0.12; g.beginPath(); g.moveTo(ox + 6, r0);
-        g.bezierCurveTo(ox - len * 0.35, r0 - 8 + bend, ox - len * 0.7, r0 + 6 - bend, ox - len, r0 + 2 + bend * 1.4 + i * 0.6); g.stroke(); } }
-    g.lineCap = 'butt'; var F = [[-4, 26], [6, 26], [7, 8], [14, 1], [17, -3], [10, -6], [18, -9], [20, -15], [16, -19], [11, -25], [0, -27], [-9, -19], [-7, 6]];
-    g.globalAlpha = a; g.fillStyle = '#0c0610'; pg(g, F); g.fill(); g.strokeStyle = BL.glow; g.lineWidth = 1; g.stroke();
-    g.fillStyle = '#05020a'; pg(g, [[10, -7], [17, -3.5], [18, -9], [11, -10]]); g.fill();
-    g.fillStyle = '#f4ecf8'; pg(g, [[11.4, -9.4], [17.4, -8.4], [17, -7.4], [11.6, -8.4]]); g.fill(); pg(g, [[11, -6.6], [16.6, -4.2], [16.4, -3.4], [11, -5.6]]); g.fill();
-    dot(g, 10, -18, 1.2, BL.core, a); });
+X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 어둠 속에서 벌어지는 큰 웃는 입 하나: 짙은 입술 · 위아래 이 · 검은 속
+  var op = out(u01(f / 0.2)), a = f < 0.75 ? 1 : (1 - f) / 0.25, sh = V.calmN ? 0 : sin(f * 60) * 1.4 * op, W = 30 * p.sz, H = 13 * p.sz * op, i;
+  frame(g, x + p.s * 14, y - 30 + sh, 0, function () {
+    g.globalAlpha = a * 0.55; g.fillStyle = '#05020a'; g.beginPath(); g.ellipse(0, 0, W * 1.5, W * 0.8, 0, 0, TAU); g.fill();
+    g.globalAlpha = a; g.fillStyle = '#5a0a2a'; g.beginPath(); g.moveTo(-W, 0); g.bezierCurveTo(-W * 0.5, -H - 6, W * 0.5, -H - 6, W, 0); g.bezierCurveTo(W * 0.5, H + 8, -W * 0.5, H + 8, -W, 0); g.fill();
+    g.fillStyle = '#0a0004'; g.beginPath(); g.moveTo(-W * 0.86, 0); g.bezierCurveTo(-W * 0.45, -H, W * 0.45, -H, W * 0.86, 0); g.bezierCurveTo(W * 0.45, H + 2, -W * 0.45, H + 2, -W * 0.86, 0); g.fill();
+    g.fillStyle = '#f2eae0'; for (i = 0; i < 8; i++) { var u = (i + 0.5) / 8, tx = -W * 0.8 + u * W * 1.6, top = -H * 0.9 * sin(u * PI) - 0.5, tw = W * 0.09; pg(g, [[tx - tw, top], [tx + tw, top], [tx + tw * 0.7, top + 5 * p.sz * op], [tx - tw * 0.7, top + 5 * p.sz * op]]); g.fill();
+      var bot = (H + 1) * 0.9 * sin(u * PI) + 0.5; if (i > 0 && i < 7) { pg(g, [[tx - tw, bot], [tx + tw, bot], [tx + tw * 0.7, bot - 4 * p.sz * op], [tx - tw * 0.7, bot - 4 * p.sz * op]]); g.fill(); } }
+    g.strokeStyle = BL.glow; g.lineWidth = 1; g.globalAlpha = a * 0.6; g.beginPath(); g.moveTo(-W, 0); g.bezierCurveTo(-W * 0.5, -H - 6, W * 0.5, -H - 6, W, 0); g.stroke(); });
   g.globalAlpha = 1;
 } });
 function bellatrix(sid, big) {
   ult(sid, big, 'bellatrix', { col: BL.mid, pose: 'shake', snd: 'curse',
+    cast: function (c) { var s = c.dx < -0.01 ? -1 : 1; c.fx('bl_laugh', { x: c.ux, y: c.uy, s: s, sz: big ? 1.3 : 1.05, dur: 1.2 }); c.wash(BL.deep, 0.1, 1.1); },
     beat: function (c, i, last) {
-      var s = c.dx < -0.01 ? -1 : 1; c.wash(BL.deep, 0.08, 0.6);
-      (c.ids || []).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('bl_bolt', { x: c.ux, y: c.uy, s: s, tid: id, lx: q[0], ly: q[1], sz: big ? 1.3 : 1.05, sd: 3 + j + i * 5, dur: 0.5 }); });
+      var s = c.dx < -0.01 ? -1 : 1; (c.ids || []).slice(0, 3).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('bl_bolt', { x: c.ux, y: c.uy, s: s, tid: id, lx: q[0], ly: q[1], sz: big ? 1.3 : 1.05, sd: 3 + j + i * 5, dur: 0.55 }); });
       c.hits(function (x, y) { c.burst(x, y - 0.4, [BL.core, BL.mid, BL.deep], 5, { spd: 50, up: 20, life: 0.4 }); }, 6);
-      if (!last) { c.sfx('thunder').shake(0.18).flash(BL.glow, 0.05); return; }
-      c.fx('bl_laugh', { x: c.ux, y: c.uy, s: s, sz: big ? 1.25 : 1.05, dur: 0.95 }); c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, BL.glow, 0.6, 0.5);
+      c.sfx(last ? 'curse' : 'thunder').shake(last ? (big ? 0.34 : 0.24) : 0.18).flash(BL.glow, 0.05); if (last) c.light(c.ux, c.uy, 60, BL.glow, 0.6, 0.5);
     } });
 }
 bellatrix('w_bellatrix', false); bellatrix('w_bellatrix_x', true);
