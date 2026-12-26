@@ -36,6 +36,7 @@ module.exports=async(p,shot,L)=>{
     }
    }
    if(cancel)return;
+   if(D.SKFX[sid].own){if(seen.size||!last)bad.push(sid+' own '+[seen.size,last]);return;}      // 7.4.0 명품 필살기는 공용 마무리를 얹지 않는다
    if(seen.size!==+up || !!D.awakeMotion(s)!==up || !last || v.skfx.some(o=>o.k==='aw_motion'))bad.push(sid+' '+[seen.size,last]);
    if(up && seen.size){
     const fx=[...seen][0],k=fx.form;

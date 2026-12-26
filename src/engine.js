@@ -1091,6 +1091,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         else if (Math.abs(v.x - un.x) >= Math.abs(v.y - un.y) && (v.x !== un.x || v.y !== un.y)) dx = v.x >= un.x ? 1 : -1; else dy = v.y >= un.y ? 1 : -1;
         for (var n = 0; n < e.n; n++) {
           var nx = v.x + dx, ny = v.y + dy;
+          if (e.row) self.shoveRow(v, dx, dy, u.side, 3);      // 7.4.0: 뒤에 선 적까지 줄줄이 민다
           if (!self.pass(v.mt, nx, ny) || self.occ[ny * self.w + nx]) { if (kx && n === 0) { dx = -dx; dy = -dy; nx = v.x + dx; ny = v.y + dy; if (!self.pass(v.mt, nx, ny) || self.occ[ny * self.w + nx]) break; } else break; }
           self.moveTo(v, nx, ny);
         }
@@ -1516,6 +1517,17 @@ P.ordGuard = function (u) {
   if (this.dodge(u)) return true;
   if (this.combat && u.order.t !== 'item' && u.hp < u.mhp * 0.3 && this.inv.herb > 0 && u.gauge >= TK.item) return this.useItem(u, 'herb', u);
   return false;
+};
+// 7.4.0 줄줄이 밀기 (eff knock 의 row): v 의 바로 뒤에 선 같은 편을 한 칸 먼저 민다 (left 명까지). 보스 · 큰 몸 · 벽 앞에서는 멈춘다
+P.shoveRow = function (v, dx, dy, side, left) {
+  if (left <= 0) return;
+  var nx = v.x + dx, ny = v.y + dy, w = null, i, q;
+  if (!this.occ[ny * this.w + nx]) return;
+  for (i = 0; i < this.units.length; i++) { q = this.units[i]; if (!q.dead && q !== v && q.x === nx && q.y === ny) { w = q; break; } }
+  if (!w || w.side === side || w.side !== v.side || w.role === 'boss' || isBig(w)) return;
+  this.shoveRow(w, dx, dy, side, left - 1);
+  if (!this.pass(w.mt, nx + dx, ny + dy) || this.occ[(ny + dy) * this.w + nx + dx]) return;
+  this.moveTo(w, nx + dx, ny + dy); this.emit({ t: 'knock', id: w.id, x: w.x, y: w.y });
 };
 P.runOrder = function (u) {
   var o = u.order, self = this, v, S, r;

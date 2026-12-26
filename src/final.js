@@ -33,9 +33,11 @@ var F = DS.FINAL = {
   // ── 부대에 맞추기: 힘 = 가주마다 max(공격, 마공) × (11단이면 k11, 아니면 k10) 의 합 ≈ 1초에 내는 피해. 힘 단계 lv = log2(힘 ÷ p0), 0 ~ max. [a, b] 는 a + b × lv
   //   잰 값(왕 앞에서 60초): 81레벨 셋 550 ~ 1,200 · 11단 105 셋 31,000 ~ 53,000. lv: 81레벨 0.1 · 10단 100 0.3 · 각성 +10 1.3 · 11단 하나 3.8 · 11단 셋 5.1
   //   재어 본 값 (tools/finrate.js · 봇이 32화 앞까지 키운 부대 넷 × 12판 · 자동 · 퇴각 없이): 첫 도전에서 이긴 몫과 가운데 초
-  //     81레벨 79% 153초 · 90~95 98% 149 · 10단 100 98% 123 · 각성 +10 98% 124 · 11단 하나 44% 266 · 11단 105 셋 50% 288 · 110 셋 56% 253 (예전에는 모두 100% · 11단 셋은 20초)
-  //     세 번 진 뒤: 81레벨 98% · 11단 하나 55% · 11단 셋 78%. 다음 세대의 장(2대): 90~95 88% (예전과 같다) · 11단 셋 38%
-  pow: { k11: 3.6, k10: 1.35, p0: 1100, max: 6 },
+  //     81레벨 79% 153초 · 90~95 98% 149 · 10단 100 98% 123 · 각성 +10 98% 124 (예전에는 모두 100% · 110 · 66 · 53 · 28초)
+  //     11단 혼자(7.4.0 · 기술을 다 갖고 오른 뒤 · 병과 열 × 18판 · 약초 30): 105레벨 49% 200초 · 110레벨 45% 192초. 봇이 키운 맹주 넷을 그대로 11단으로 50%. 한 번 진 뒤 62% · 세 번 진 뒤 78%
+  //     병과마다(105 · 18판 가운데): 비병 13 보병 11 궁병 11 사교 11 기병 10 신관 9 창병 7 법사 7 해병 6 승려 3 (승려 40판 28% · 법사 40판 38%)
+  //     다음 세대의 장(2대): 11단 혼자 39% · 세 번 진 뒤 67%
+  pow: { k11: 4, k10: 1.35, p0: 1100, max: 6 },
   scale: { herald: [22, 3], king: [44, 16], hurt: [0.9, 0.17, 3], per: [4, 0.8], mob: [0.5, 0.12], mobHp: 0.5 },
   armor: { full: 0.08, back: 0.018, leak: [0.6, -0.06], cap: 0.2, capBack: 0.05 },      // 한꺼번에 최대 체력의 full 까지 · 1초에 back 씩 되돌고 · 넘친 피해는 leak 만 · 그래도 한순간에 cap 은 못 넘는다 (어떤 부대도 고비를 한 방에 건너뛰지 못한다)
   floor: { fin_judge: 0.42, fin_rain: 0.32, b_cross: 0.3, fin_breath: 0.26, e_smash: 0.26, fin_hand: 0.24, fin_arc: 0.22, b_dark: 0.2, atk: 0.09, mob: 0.03, merc: 0.6 },      // 맞으면 적어도 최대 체력의 이만큼 (× 아픔). 평타와 졸개는 가볍게: 지는 까닭이 늘 눈에 보인 예고이게 · merc: 가문원은 그 몫의 0.6
@@ -47,6 +49,11 @@ var F = DS.FINAL = {
   sweep: { warn: 2.2, half: 0.5, heal: 0.35 },
   swap: { at: 2, late: 25, heal: 0.18 }, ask: 10,      // 「대열 정비!」: 둘이 넘어졌거나 late 초가 지나면 묻는다 · 답이 없으면 ask 초 뒤 저절로
   thin: { at: [60, 60, 75, 75, 60, 45], per: 0.04, wait: 25, hurt: 0.015 },      // 고비가 at 초를 넘으면 적이 받는 피해가 1초에 per 씩 는다 (느린 부대가 막히지 않게) · 거기서 wait 초가 더 지나면 우리가 맞는 것도 1초에 hurt 씩 는다 (혼자 남아 끝없이 버티지 않게)
+  // 7.4.0 11단은 언제나 혼자 나간다 (주인 결정). 셋이 나가든 혼자 나가든 「세 번 쓰러지면 진다」: 모자란 사람 수만큼(rise.n - 나간 가주) 줄 든 사람이 그 자리에서 일으켜 세운다 (줄 하나를 놓는다). 받아 줄 사람이 없으면 일어나지 못하고 떠난다
+  rise: { n: 3, hp: 0.5, inv: 2.5, ease: 0.8 },      // ease: 일으켜 세운 이들이 곁에 붙어, 그 뒤로 맞는 아픔이 이만큼으로 준다 (밀리던 싸움을 뒤집을 틈)
+  solo: { hunt: 0, per: 1, big: 1, dash: 0.5, heal: 0.0008, hurt: 1.36, gap: 2, calm: 6, mend: 0.2, mendBack: 0.004, shd: 0.12, pet: 0.3,
+    cls: { mar: 0.9, sha: 1.12 } },      // 같은 공격 수치라도 실제로 내고 버티는 힘이 다른 병과: 왕의 체력과 아픔을 이만큼으로 (해병은 제 기술이 끌고 미는 것이라 피해가 다른 병과의 7할 · 사교는 피를 빨아 버틴다)
+  // 혼자 나온 싸움: heal 서 있는 줄 하나마다 1초에 돌아오는 체력의 몫 (고쳐 줄 동료가 없는 병과도 버티게 — 뒤에 선 이들이 숨을 돌려 준다) · hurt 아픔에 이만큼 더 · 줄 끊는 어스름의 수 · 물결의 몫 · 큰 어스름의 수 · 돌진은 줄 든 사람들이 등을 받쳐 이만큼만 맞는다
   help: { max: 3, up: 0.04, hurt: 0.12, rest: 0.4, swap: 0.35 },      // 진 횟수만큼(max 까지) 줄의 힘 · 아픔 · 고비마다의 숨 · 대열 정비의 숨이 이 값으로 다가가고, 뒷줄이 고비마다 한 번 더 나온다
   pay: 12, paySum: [4, 12]      // 경험치의 합을 예전과 같게: 예전 막 ②의 졸개 수 (반 몫씩) · 왕이 부른 그늘은 이만큼까지만 준다 (본편 · 다음 세대 — 오래 끌수록 이득이 되지 않게)
 };
@@ -126,7 +133,7 @@ function Ctl(sim, h) {
   this.ph = 1; this.key = 'A'; this.hid = h.id; this.kid = null; this.did = null; this.pt = sim.t; this.woke = false;
   this.at = {}; this.q = []; this.qT = 0; this.adds = {}; this.made = 0; this.killed = 0; this.plan = 0;
   this.cnt = null; this.tp = null; this.zi = 0; this.last = -99; this.done = false; this.log = [[1, 0]];
-  this.n = { hand: 0, judge: 0, rain: 0, zone: 0, tp: 0, blast: 0, ward: 0, cut: 0, cutOk: 0, dash: 0, dashOk: 0, swap: 0, sweep: 0, now: 0, lost: 0, back: 0 };
+  this.n = { hand: 0, judge: 0, rain: 0, zone: 0, tp: 0, blast: 0, ward: 0, cut: 0, cutOk: 0, dash: 0, dashOk: 0, swap: 0, sweep: 0, now: 0, rise: 0, lost: 0, back: 0 };
   this.mobs = (h.finMobs && h.finMobs.length ? h.finMobs : ['demon', 'gargoyle', 'ghost', 'darkMage']).filter(function (m) { return EN[m]; });
   if (!this.mobs.length) this.mobs = ['demon'];
   this.L = h.L; this.gen = h.finGen || 1;
@@ -141,7 +148,7 @@ function Ctl(sim, h) {
   this.gap = { x: 6, y: F.rope.y };
   this.rope = ROPES.map(function (q, i) { return { i: i, who: q[0], by: i ? 'hero' : 'hand', hp: 1, x: q[1], y: F.rope.y, held: !i }; });
   this.gold = null; this.swp = null; this.swept = false; this.asking = null; this.askT = 0; this.asked = {}; this.back2 = {}; this.caught = {}; this.catches = {}; this.fell = 0; this.hits = {}; this.armT = -9;
-  this.slots = null; this.sums = 0; this.wire(sim);
+  this.slots = null; this.sums = 0; this.lives = 0; this.solo = false; this.wire(sim);
 }
 DS.FinalCtl = Ctl;
 var CP = Ctl.prototype;
@@ -152,6 +159,7 @@ CP.dawn = function (sim) { var d = this.did && sim.byId[this.did]; return d && !
 CP.boss = function (sim) { return this.kid ? this.king(sim) : this.herald(sim); };
 function allies(sim) { return sim.units.filter(function (u) { return !u.dead && u.side === 'ally' && !u.veil; }); }
 function ours(sim) { return sim.units.filter(function (u) { return !u.dead && u.side === 'ally' && (u.role === 'cmd' || u.role === 'merc'); }); }
+function marks(sim) { return sim.fin && sim.fin.solo ? allies(sim).filter(function (u) { return u.role !== 'summon' || u.fin === 'dawn'; }) : allies(sim); }      // 예고가 겨누는 이: 혼자 온 이가 부른 것들은 과녁을 대신하지 못한다
 function shuffle(sim, a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(sim.rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function walk(sim, x, y) { return sim.pass('foot', x, y); }
 function inArena(x, y) { return x >= ARENA.x0 && x <= ARENA.x1 && y >= ARENA.y0 && y <= ARENA.y1; }
@@ -159,8 +167,10 @@ function onBody(k, x, y) { return !!k && x >= k.x && x < k.x + (k.fw || 1) && y 
 
 // ── 이 싸움의 sim 한 벌에만 거는 것 (다른 싸움의 엔진은 그대로다) ──
 CP.wire = function (sim) {
-  var C = this, hurt0 = sim.hurt, kill0 = sim.kill, res0 = sim.resolve, ai0 = sim.aiEnemy, sk = '';
-  sim.resolve = function (u, id) { var p = sk; sk = id; try { return res0.apply(this, arguments); } finally { sk = p; } };      // 지금 어느 기술의 피해인가
+  var C = this, hurt0 = sim.hurt, kill0 = sim.kill, res0 = sim.resolve, ai0 = sim.aiEnemy, heal0 = sim.heal, sk = '';
+  sim.resolve = function (u, id) {
+    if (C.solo && u && u.id === C.kid && F.floor[id]) C.last = this.t;      // 혼자 온 이에게는 큰 공격 둘을 잇달아 내리지 않는다 (숨을 맞자마자 멸망의 줄이 오면 비킬 틈도 약초 먹을 틈도 없다)
+    var p = sk; sk = id; try { return res0.apply(this, arguments); } finally { sk = p; } };      // 지금 어느 기술의 피해인가
   sim.hurt = function (v, dmg, src, o) {
     if (!C.done && v && !v.dead && !v.veil && dmg > 0) { dmg = C.dmg(this, v, dmg, src, o || {}, sk); if (!(dmg > 0)) return; }
     return hurt0.call(this, v, dmg, src, o);
@@ -169,7 +179,9 @@ CP.wire = function (sim) {
     if (!v || v.dead) return kill0.call(this, v, by);
     if (v.id === C.kid && C.slots) { v.exp = (v.exp || 0) + C.slots.exp; v.gold = (v.gold || 0) + C.slots.gold; C.slots = null; }      // 못 나눠 준 경험치는 왕이 갖는다 (한 판의 합은 늘 같다)
     if (v.side === 'enemy' && v.summoned && ++C.sums > F.paySum[C.gen >= 2 ? 1 : 0]) { v.exp = 0; v.gold = 0; }
-    var mine = v.side === 'ally' && (v.role === 'cmd' || v.role === 'merc'), c = mine && !C.done ? C.catcher(v) : null, n = this.ev.length, safe = this.safe, r;
+    var mine = v.side === 'ally' && (v.role === 'cmd' || v.role === 'merc'), c = mine && !C.done ? C.catcher(v) : null;
+    if (c && v.role === 'cmd' && C.lives > 0) { C.riseUp(this, v, c); return; }
+    var n = this.ev.length, safe = this.safe, r;
     if (c) this.safe = 1;      // 받아 낸 이는 정말로 쓰러진 것이 아니다 (숙적이 되지 않는다)
     try { r = kill0.call(this, v, by); } finally { this.safe = safe; }
     if (v.dead && mine) {
@@ -183,6 +195,13 @@ CP.wire = function (sim) {
     }
     return r;
   };
+  sim.heal = function (v, amt) {      // 혼자 온 이의 상처는 한꺼번에 다 아물지 않는다: 최대 체력의 mend 까지, 1초에 mendBack 씩 다시 찬다 (피를 빨거나 제 몸을 고치는 짝만 끝없이 버티지 않게). 줄 든 이들이 돌려 주는 숨과 약초는 그대로
+    if (!C.solo || C.ourHeal || C.done || !v || v.dead || v.role !== 'cmd' || v.side !== 'ally' || !(amt > 0)) return heal0.apply(this, arguments);
+    var S = F.solo, m = v._finM || (v._finM = { v: S.mend, t: this.t }), g; m.v = Math.min(S.mend, m.v + (this.t - m.t) * S.mendBack); m.t = this.t;
+    arguments[1] = Math.min(amt, m.v * v.mhp); if (!(arguments[1] >= 1)) return 0;
+    g = heal0.apply(this, arguments); m.v -= (g || 0) / v.mhp; return g;
+  };
+  ['useItem', 'useSelfItem'].forEach(function (k) { var f0 = sim[k]; if (f0) sim[k] = function () { var p = C.ourHeal; C.ourHeal = 1; try { return f0.apply(this, arguments); } finally { C.ourHeal = p; } }; });
   sim.aiEnemy = function (u) { if (u.cut && !u.dead && C.bite(this, u)) return; return ai0.call(this, u); };
 };
 // 누가 받는가: 가장 가까운 줄 든 사람 (만석은 맨 나중). 첫 도전의 만석은 줄을 놓지 않고 몇 번이고 받는다. 가문원은 줄이 하나라도 서 있으면 뒷줄이 받는다 (줄이 줄지 않는다)
@@ -193,6 +212,16 @@ CP.catcher = function (v) {
   if (a.length) return { i: a[0].i };
   return first ? { i: 0, free: 1 } : hs.length ? { i: 0 } : null;
 };
+// 쓰러지는 사람을 받아 그 자리에 도로 세운다 (혼자 나온 11단은 두 번 · 둘이 나온 부대는 한 번)
+CP.riseUp = function (sim, v, c) {
+  var R = this.rope[c.i], b; this.lives--; this.dk *= F.rise.ease; this.fell++; this.n.rise++;
+  if (!c.free) { R.by = 'gone'; R.hp = 0; this.n.lost++; }
+  v.hp = Math.max(1, Math.round(v.mhp * F.rise.hp)); for (b in v.st) v.st[b].t = 0; for (b in v.buffs) if (v.buffs[b].p < 0) v.buffs[b].t = 0;      // 지우지 않고 다 된 것으로 (독이 돌고 있는 셈 한가운데일 수 있다)
+ 
+  v._invT = Math.max(v._invT || 0, sim.t + F.rise.inv); v.casting = null; v.busy = 0.8; v.order = null; v.gauge = 100; sim.tele = sim.tele.filter(function (T) { if (T.u !== v) return true; sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); return false; }); sim.reDanger();
+  sim.emit({ t: 'finRise', id: v.id, i: c.i, free: c.free ? 1 : 0, left: this.lives, hp: v.hp });
+  if (!c.free) this.ropeEv(sim, R, 'gone', 0.6);
+};
 CP.hands = function () { var n = 0; this.rope.forEach(function (r) { if (r.by === 'hand') n++; }); return n; };
 CP.outs = function () { return this.rope.filter(function (r) { return r.by === 'out'; }); };
 CP.step = function () { return Math.max(0, Math.min(5, this.ph - 1)); };      // 고비마다의 표에서 몇째 칸 (A · B · D · E · F · G)
@@ -200,12 +229,12 @@ CP.late = function (sim) { return Math.max(0, sim.t - this.pt - F.thin.at[this.s
 CP.wardP = function () { return F.p5.ward * this.hands(); };
 // 한 번 잰다: 부대의 힘 (첫 틱 — 우리 편이 다 들어온 뒤)
 CP.weigh = function (sim) {
-  var P = F.pow, S = F.scale, p = 0, n = 0, a = 0, h = this.herald(sim);
-  sim.cmds().forEach(function (u) { var t11 = (u.tier || 1) >= 11; p += Math.max(u.atk || 0, u.mag || 0) * (t11 ? P.k11 : P.k10); n++; if (t11) a++; });
-  this.w = 1; this.pow = p; this.asc = a; this.allAsc = n > 0 && a === n;
+  var P = F.pow, S = F.scale, p = 0, n = 0, a = 0, h = this.herald(sim), c1 = '', kc;
+  sim.cmds().forEach(function (u) { var t11 = (u.tier || 1) >= 11; p += Math.max(u.atk || 0, u.mag || 0) * (t11 ? P.k11 : P.k10); n++; c1 = u.cls; if (t11) a++; });
+  this.w = 1; this.solo = n === 1; kc = this.solo ? F.solo.cls[c1] || 1 : 1; p *= kc; this.lives = Math.max(0, F.rise.n - n); this.pow = p; this.asc = a; this.allAsc = n > 0 && a === n;
   this.lv = Math.max(0, Math.min(P.max, Math.log(Math.max(1, p) / P.p0) / Math.LN2));
   var q = this.adv.lv / F.help.max; this.up = F.rope.up + (F.help.up - F.rope.up) * q; this.restK = F.rest + (F.help.rest - F.rest) * q; this.swapK = F.swap.heal + (F.help.swap - F.swap.heal) * q;
-  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], this.lv); if (this.gen >= 2) this.dk *= F.genHurt;
+  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], Math.max(0, Math.min(P.max, Math.log(Math.max(1, p * 3 / Math.max(1, n)) / P.p0) / Math.LN2))); if (this.gen >= 2) this.dk *= F.genHurt; if (this.solo) this.dk *= F.solo.hurt * kc;
   if (h) this.heavy(h, p * lin(S.herald, this.lv) * this.gk());
   var ad = Math.round(F.pay * (this.more ? F.p2.more : 1)), e = null, pay = (h && h.finPay) || { exp: 0, gold: 0, n: 0 };      // 경험치 · 골드의 합은 예전과 같게 (들머리 초소 + 반 몫짜리 졸개 열둘)
   try { e = sim.mk(this.mobs[0], { x: 0, y: 0, grp: 'fin', L: Math.max(1, this.L - F.p2.dL) }); } catch (x) { e = null; }
@@ -217,7 +246,9 @@ CP.payTo = function (u) { var S = this.slots; u.exp = 0; u.gold = 0; if (!S || !
 CP.dmg = function (sim, v, dmg, src, o, sk) {
   if (o.fin || !this.w) return dmg;
   if (v.side === 'ally') {
-    var cm = v.role === 'cmd'; if (!cm && v.role !== 'merc') return dmg;
+    var cm = v.role === 'cmd';
+    if (this.solo && v.role === 'summon' && v.fin !== 'dawn' && src && src.side === 'enemy') return Math.max(dmg, Math.round(v.mhp * F.solo.pet));      // 부른 것들이 벽이 되어 혼자 온 이를 통째로 가리지 않게
+    if (!cm && v.role !== 'merc') return dmg;
     if (src && src.side === 'enemy' && !o.refl) {
       var boss = src.id === this.hid || src.id === this.kid, f = sk ? F.floor[sk] : boss ? F.floor.atk : null, k = this.dk;
       if (!sk && !boss) { f = F.floor.mob * (src.big1 ? F.pc.atk : 1); k = lin(F.scale.mob, this.lv); }
@@ -240,6 +271,7 @@ CP.dmg = function (sim, v, dmg, src, o, sk) {
 CP.note = function (sk, share) { var H = this.hits[sk] || (this.hits[sk] = [0, 0]); H[0]++; H[1] += Math.min(1, share); };
 // ── 줄 ──
 CP.ropeEv = function (sim, r, how, dur) { sim.emit({ t: 'finRope', i: r.i, how: how, who: r.who, dur: dur || 0, x: r.x, y: r.y }); };
+CP.breath = function (sim, u, k) { this.ourHeal = 1; try { sim.heal(u, u.mhp * k, true); } finally { this.ourHeal = 0; } };      // 뒤에 선 이들이 돌려 주는 숨
 CP.come = function (sim, r) { if (r.by !== 'hero') return; r.by = 'hand'; r.hp = 1; r.held = true; sim.emit({ t: 'finCome', who: r.who, i: r.i }); this.ropeEv(sim, r, 'take', 0.6); };
 CP.ropeHit = function (sim, r, d) {
   if (r.by !== 'hand') return; var low = r.hp <= F.rope.low; r.hp = Math.max(0, r.hp - d / 100);
@@ -275,6 +307,7 @@ CP.ask = function (sim, k) {
   return true;
 };
 CP.answer = function (sim, k, by) {
+  var C = this;
   if (!k || this.asking !== k || this.done || sim.result) return false;
   this.asking = null; sim.emit({ t: 'finAnswer', k: k, by: by || 'hand' });
   if (k === 'now') {
@@ -283,7 +316,7 @@ CP.answer = function (sim, k, by) {
     return true;
   }
   this.n.swap++; this.ropeBack(sim);
-  var h = k === 'swap3' ? Math.max(F.sweep.heal, this.swapK) : this.swapK; ours(sim).forEach(function (u) { sim.heal(u, u.mhp * h); });
+  var h = k === 'swap3' ? Math.max(F.sweep.heal, this.swapK) : this.swapK; ours(sim).forEach(function (u) { C.breath(sim, u, h); });
   if (k === 'swap3') { this.lull(sim); this.last = sim.t; }
   return true;
 };
@@ -335,7 +368,7 @@ CP.go = function (sim, n) {
   this.rope.forEach(function (r) { if (ROPES[r.i][2] < n) C.come(sim, r); });      // 이 고비 앞에 올 사람은 다 와 있다
   this.ph = n; this.key = KEYS[n]; this.pt = t; this.log.push([n, Math.round(t - (this.log[0][1] || 0))]); this.last = t; this.tp = null;
   this.cancel(sim, h); this.cancel(sim, k); this.lull(sim);
-  ours(sim).forEach(function (u) { sim.heal(u, u.mhp * (C.restK || F.rest), true); if (u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * F.restMp); });      // 우리 편도 한숨 돌린다
+  ours(sim).forEach(function (u) { C.breath(sim, u, C.restK || F.rest); if (u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * F.restMp); });      // 우리 편도 한숨 돌린다
   this.at.hunt = t + 6;
   var focus = h ? h.id : null;
   if (n === 2 && h) {      // 사슬 하나가 끊어지고 김철수가 문 앞에 무릎 꿇는다
@@ -344,13 +377,13 @@ CP.go = function (sim, n) {
       var p = sim.fits(h, F.kneel.x, F.kneel.y) ? { x: F.kneel.x, y: F.kneel.y } : sim.freeNear(F.kneel.x, F.kneel.y, 'foot', 3);
       if (p) { sim.moveTo(h, p.x, p.y); sim.emit({ t: 'blink', id: h.id, x: h.x, y: h.y }); }
     }
-    var per = Math.round(lin(F.scale.per, this.lv) * (this.more ? F.p2.more : 1)), N = per * F.p2.waves;
+    var per = Math.round(lin(F.scale.per, this.lv) * (this.solo ? F.solo.per : 1) * (this.more ? F.p2.more : 1)), N = per * F.p2.waves;
     for (i = 0; i < N; i++) this.q.push({ type: this.mobs[Math.floor(sim.rand() * this.mobs.length)], at: t + F.lull + Math.floor(i / per) * F.p2.gap, w: Math.floor(i / per) + 1 });
     this.plan = N; this.at.hand = t + F.lull + F.p2.hand0;
   } else if (n === 3) {      // 열 깃발: 큰 어스름 둘이 줄을 밟고 들어온다. 다 막으면(또는 dur 초) 왕이 나온다
     if (h) h.chain = 1;
     this.big = []; this.at.now = t + F.lull + F.pc.now;
-    for (i = 0; i < F.pc.n; i++) {
+    for (i = 0; i < (this.solo ? F.solo.big : F.pc.n); i++) {
       var B = sim.mk(BO[F.pc.boss] ? null : this.mobs[0], { boss: BO[F.pc.boss] ? F.pc.boss : null, x: i ? 9 : 2, y: 3, grp: 'fin8', L: Math.max(1, this.L - F.p2.dL) });
       B.role = 'mob'; B.name = '큰 어스름'; B.title = ''; B.skills = ['e_smash'].filter(function (x) { return SK[x]; }); delete B.enr; delete B.aura; B.phase2 = null; B.finAdd = 8; B.big1 = 1; B.cut = 1;
       this.payTo(B); this.heavy(B, this.pow * F.pc.hp);
@@ -453,14 +486,14 @@ CP.spawn = function (sim, it) {      // it: { type, w 물결 (9 = 줄 끊는 어
 };
 // 별비의 칸 고르기: 우리 편이 선 칸 + 그 둘레 몇 칸. 왕의 몸 · 벽은 빼고, 비켜 설 칸은 늘 남는다
 CP.rainTiles = function (sim, k) {
-  var al = shuffle(sim, allies(sim).slice()), out = [], seen = {}, N = F.p4.rainN;
+  var al = shuffle(sim, marks(sim).slice()), out = [], seen = {}, N = F.p4.rainN;
   function add(x, y) { var key = x + ',' + y; if (seen[key] || !inArena(x, y) || !walk(sim, x, y) || onBody(k, x, y) || out.length >= N) return; seen[key] = 1; out.push([x, y]); }
   al.forEach(function (u) { if (inArena(u.x, u.y)) add(u.x, u.y); });
   for (var g = 0; g < 40 && out.length < N; g++) { var b = al.length ? al[g % al.length] : { x: 6, y: 6 }; add(b.x + Math.floor(sim.rand() * 5) - 2, b.y + Math.floor(sim.rand() * 5) - 2); }
   return out;
 };
 CP.zoneTiles = function (sim, k) {
-  var al = allies(sim).filter(function (u) { return inArena(u.x, u.y); }); if (!al.length) al = allies(sim);
+  var al = marks(sim).filter(function (u) { return inArena(u.x, u.y); }); if (!al.length) al = marks(sim);
   var used = {}, nUsed = 0, tot = 0, x, y;
   sim.zn.forEach(function (Z) { Z.tiles.forEach(function (t) { used[t[0] + ',' + t[1]] = 1; nUsed++; }); });
   for (y = ARENA.y0; y <= ARENA.y1; y++) for (x = ARENA.x0; x <= ARENA.x1; x++) if (walk(sim, x, y)) tot++;
@@ -473,7 +506,7 @@ CP.zoneTiles = function (sim, k) {
 };
 CP.judgeRows = function (sim, k) {      // 우리 편이 가장 많이 선 줄 (둘까지 · 왕이 선 줄도 된다 — 몸 둘레는 그대로 친다)
   var cnt = {}, rows = [];
-  allies(sim).forEach(function (u) { if (u.y >= ARENA.y0 && u.y <= 15) cnt[u.y] = (cnt[u.y] || 0) + 1; });
+  marks(sim).forEach(function (u) { if (u.y >= ARENA.y0 && u.y <= 15) cnt[u.y] = (cnt[u.y] || 0) + 1; });
   Object.keys(cnt).map(Number).sort(function (a, b) { return cnt[b] - cnt[a] || a - b; }).forEach(function (y) { if (rows.length < F.p3.rows && rows.every(function (r) { return Math.abs(r - y) > 1; })) rows.push(y); });
   var out = []; rows.forEach(function (y) { for (var x = 1; x < sim.w - 1; x++) if (walk(sim, x, y) && !onBody(k, x, y)) out.push([x, y]); });
   return out;
@@ -497,7 +530,7 @@ CP.goldEnd = function (sim, k) {      // k 없음 = 거둔다 (고비가 바뀌�
   if (k) {
     this.unhold(sim, k, g.tid); k.busy = Math.max(k.busy, 0.4); this.last = sim.t;
     by = sim.cmds().filter(function (u) { return Math.abs(u.x - g.x) + Math.abs(u.y - g.y) <= g.r; }).sort(function (a, b) { return b.hp / b.mhp - a.hp / a.mhp; }).slice(0, g.k === 'dash' ? 2 : 1); ok = by.length > 0;
-    var d = (g.k === 'dash' ? F.dash.dmg / Math.max(1, by.length) : F.cut.block) * this.dk;
+    var d = (g.k === 'dash' ? F.dash.dmg / Math.max(1, by.length) * (this.solo && this.hands() ? F.solo.dash : 1) : F.cut.block) * this.dk;
     if (ok) { this.n[g.k + 'Ok']++; by.forEach(function (u) { C.note('fin_' + g.k, d); sim.hurt(u, Math.max(1, Math.round(u.mhp * d)), k, { type: 'dark', fin: 1 }); }); }
     else if (g.k === 'cut') { if (R) this.ropeHit(sim, R, F.rope.cut); }
     else { this.rope.filter(function (r) { return r.by === 'hand'; }).sort(function (a, b) { return Math.abs(a.x - g.x) - Math.abs(b.x - g.x); }).slice(0, F.dash.out).forEach(function (r) { C.ropeHit(sim, r, 1000); }); k.hp = Math.max(k.hp, Math.min(Math.round(k.mhp * F.th.F), Math.round(k.hp + k.mhp * F.dash.heal))); }
@@ -517,9 +550,12 @@ CP.tick = function (sim, dt) {
     for (m = 0; m < 2 && this.q.length && this.q[0].at <= t && this.liveAdds(sim) < F.p2.live; m++) { var it = this.q.shift(); it.cut = sim.rand() < F.p2.cut; this.spawn(sim, it); }
   }
   if (d) { var own = sim.byId[d.owner]; if (!own || own.dead) { var c0 = sim.cmds()[0]; if (c0) d.owner = c0.id; } }      // 김철수는 산 가주 곁에
+  if (this.solo) sim.units.forEach(function (u) { if (u.role === 'summon' && u.side === 'ally' && u.fin !== 'dawn' && u.shun == null) u.shun = 40; });      // 적은 부른 것보다 산 사람을 먼저 노린다
+  if (this.solo) ours(sim).forEach(function (u) { var b = u.buffs.shd, m = Math.round(u.mhp * F.solo.shd); if (b && !b.fin && b.p > m) { b.p = m; b.mx = m; } });      // 11단의 힘으로 두른 방패는 제 체력보다 두껍다. 이 싸움에서는 체력의 shd 까지만
+  if (this.solo && F.solo.heal) ours(sim).forEach(function (u) { u._finR = (u._finR || 0) + dt; if (u._finR < 1) return; u._finR -= 1; C.breath(sim, u, F.solo.heal * C.hands()); });
   if (k && (this.swp || this.asking === 'swap3')) { this.sweepTick(sim, k, dt); return; }
   if (F.hunt.every[i] && t >= this.at.hunt && this.key !== 'C') {      // 줄 끊는 어스름
-    this.at.hunt = t + F.hunt.every[i]; var hn = Math.max(1, F.hunt.n[i] + Math.round(lin(F.hunt.add, this.lv)));
+    this.at.hunt = t + F.hunt.every[i]; var hn = Math.max(1, F.hunt.n[i] + Math.round(lin(F.hunt.add, this.lv)) + (this.solo ? F.solo.hunt : 0));
     for (m = 0; m < hn && this.liveAdds(sim) < F.p2.live; m++) this.spawn(sim, { type: this.mobs[Math.floor(sim.rand() * this.mobs.length)], w: 9, cut: 1 });
   }
   // 「대열 정비!」: 둘이 넘어졌거나 고비가 무르익으면 (B · D). 진 뒤의 도움: 뒷줄이 묻지 않고 한 번 더
@@ -528,7 +564,7 @@ CP.tick = function (sim, dt) {
   else if (on >= F.swap.at && this.adv.lv >= 1 && !this.back2[this.ph] && !this.asking && (this.ph !== 4 || this.swept) && (!sw || this.asked[sw])) { this.back2[this.ph] = 1; this.ropeBack(sim); }
   if (this.ph === 2) {
     if (h && t >= this.at.hand && t - this.last >= F.gap * 0.5) {      // 땅에서 손이 올라온다 (우리 편 발밑 · 셋까지)
-      var hs = shuffle(sim, allies(sim).slice()).slice(0, F.p2.hands).map(function (u) { return [u.x, u.y]; });
+      var hs = shuffle(sim, marks(sim).slice()).slice(0, F.p2.hands).map(function (u) { return [u.x, u.y]; });
       if (hs.length && this.fall(sim, h, 'fin_hand', hs)) this.n.hand++;
       this.at.hand = t + F.p2.hand;
     }
@@ -566,7 +602,7 @@ CP.tick = function (sim, dt) {
   if (t >= this.at.rain && this.free(sim, k)) {      // 검은 별비
     var rt = this.rainTiles(sim, k);
     if (rt.length && this.fall(sim, k, 'fin_rain', rt)) this.n.rain++;
-    this.at.rain = t + F.p4.rain;
+    this.at.rain = t + F.p4.rain; if (this.solo) k.busy = Math.max(k.busy, F.solo.gap);
   }
   if (t >= this.at.zone) {      // 번지는 검은 땅 (셋까지 · 싸움터의 cover 만큼까지)
     var live = sim.zn.filter(function (Z) { return /^fin_dusk/.test(Z.sk); }).length;
@@ -582,14 +618,14 @@ CP.last6 = function (sim, k, d) {
     C = this.cnt = { t0: t, end: t + P.cd, n: Math.ceil(P.cd), ward: false, tid: tid };
     sim.emit({ t: 'finCount', id: k.id, n: C.n, start: 1, dur: P.cd });
   }
-  if (this.asc && t >= this.at.rain && t - this.last >= F.gap && (!C || C.end - t > 3)) { var rt = this.rainTiles(sim, k); if (rt.length && this.fall(sim, k, 'fin_rain', rt)) this.n.rain++; this.at.rain = t + P.rain; }      // 남은 밤: 세는 동안에도 별비
+  if (this.asc && t >= this.at.rain && t - this.last >= F.gap && (!C || C.end - t > (this.solo ? F.solo.calm : 3))) { var rt = this.rainTiles(sim, k); if (rt.length && this.fall(sim, k, 'fin_rain', rt)) this.n.rain++; this.at.rain = t + P.rain; }      // 남은 밤: 세는 동안에도 별비
   if (!C) return;
   var left = C.end - t, nn = Math.max(0, Math.ceil(left - 1e-6));
   if (nn < C.n) { C.n = nn; if (nn > 0) sim.emit({ t: 'finCount', id: k.id, n: nn }); }
   if (!C.ward && left <= P.wardAt) {      // 줄 하나마다 방패 한 겹
     C.ward = true; var w = this.wardP();
     if (w > 0) {
-      allies(sim).forEach(function (u) { var amt = Math.round(u.mhp / (u.hpK || 1) * w), ob = u.buffs.shd; u.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: P.wardDur, mx: amt }; sim.emit({ t: 'buff', id: u.id, s: 'shd', p: amt }); });
+      allies(sim).forEach(function (u) { var amt = Math.round(u.mhp / (u.hpK || 1) * w), ob = u.buffs.shd; u.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: P.wardDur, mx: amt, fin: 1 }; sim.emit({ t: 'buff', id: u.id, s: 'shd', p: amt }); });
       if (d) sim.emit({ t: 'skill', id: d.id, sk: 'fin_ward', fx: 'holy', tiles: allies(sim).map(function (u) { return [u.x, u.y]; }), from: [d.x, d.y] });
       sim.emit({ t: 'finWard', id: d ? d.id : k.id, n: this.hands() }); this.n.ward++;
     }
@@ -644,7 +680,9 @@ DS.finNote = function (s, sim, how) {      // 끝났다: how = win · lose · re
 // 입구 창의 줄 (ui.js openGate): 쓰러지면 어떻게 되는가 · 우리가 센 만큼 왕도 세다 · 진 뒤의 도움
 DS.finGate = function (s, save) {
   var T = DS.FINAL_TXT || {}, W = T.gate; if (!W || !finScn(s)) return [];
-  var y = DS.finTry(save, s.gen), L = [y.first ? W.first : W.next, W.pow]; if (y.n && T.help) L.push(T.help);
+  var y = DS.finTry(save, s.gen), L = [y.first ? W.first : W.next, W.pow], ids = DS.partyIds ? DS.partyIds(save) : [];
+  if (ids.length === 1) L.splice(1, 0, W.solo || '혼자 나가면, 쓰러져도 두 번까지 줄 든 사람이 일으켜 세운다.');      // 7.4.0 (글은 원고의 gate.solo 가 있으면 그것)
+  if (y.n && T.help) L.push(T.help);
   return L.filter(Boolean);
 };
 // 입구 창 「보스의 기술」 (gatebrief.js): 이 싸움에서 정말로 쓰는 것들
@@ -657,7 +695,7 @@ DS.finLose = function (sim) {
   var W = (DS.FINAL_TXT && DS.FINAL_TXT.lose && DS.FINAL_TXT.lose.why) || {}, top = '', best = 0, k;
   var gone = sim.units.filter(function (u) { return u.dead && u.side === 'ally' && !u.fled && (u.role === 'cmd' || u.role === 'merc') && !u.caught; }).length;
   for (k in C.hits) if (W[k] && C.hits[k][1] > best) { best = C.hits[k][1]; top = k; }
-  return { ph: C.ph, key: C.key, best: Math.max(C.adv.best || 0, C.ph), n: C.adv.n + 1, gone: gone, top: top, name: SK[top] ? SK[top].name : '', topN: top ? C.hits[top][0] : 0, tip: W[top] || '' };
+  return { ph: C.ph, key: C.key, best: Math.max(C.adv.best || 0, C.ph), n: C.adv.n + 1, gone: gone, top: top, name: SK[top] ? SK[top].name : '', topN: top ? C.hits[top][0] : 0, tip: C.solo && top === 'fin_dash' ? W.fin_dash_solo || '금빛 칸이 뜨면 먼저 들어가 막는다' : W[top] || '' };
 };
 // 시험 · 도구: 고비를 건너뛴다 (그 고비의 문턱까지 체력을 내려 엔진이 넘기게 한다)
 DS.finSkip = function (sim, n) {

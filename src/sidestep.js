@@ -267,6 +267,7 @@ function release(e){
   moves.forEach(function(p){p.order=command(p);send(p.u,p.order);});
   v.mark=v.stepWord=null;
   v.sideCall={cast:h.plan.cast.id,moves:moves};
+  if(DS.reelStep)DS.reelStep(G.sim,moves[0].u,h.plan.cast.id);
   clear();
 }
 function command(p){
@@ -287,6 +288,7 @@ function choose(e) {
   if (!p || (old && !same(old,p)) || !same(p,plan(G.sim,p.u))) { clear(); return; }
   G.goal = G.guideExit = G.pendPoi = null;
   send(p.u,command(p));
+  if(DS.reelStep)DS.reelStep(G.sim,p.u);
   if (G.view) {
     G.view.mark = null;
     G.view.stepWord = p.focus || p.friend ? {u:p.u, x:p.x, y:p.y, until:p.s.t+8, foe:p.focus, mate:p.friend} : null;
@@ -395,7 +397,7 @@ function checkCall(v,e,s){
   }))return;
   var lead=c.moves[0].u;
   if(follow(v,s))v.stepRing={at:s.t,moves:c.moves};
-  if(DS.bark && !(v.barks && v.barks.length))DS.bark(lead,'skill',true,replies[lead.cls] || '다들 나왔지?');
+  if(DS.bark && !(v.barks && v.barks.length))DS.bark(lead,'skill',true,(DS.reelReply && DS.reelReply(s,e.tid)) || replies[lead.cls] || '다들 나왔지?');
 }
 V.handle1 = function (e,s) {
   if (this.stepWord && s) stepWord(this,e,s);

@@ -1,0 +1,33 @@
+// 7.3.3 한 번에 팔기 단추 · 유니크 제물 (화면)
+'use strict';
+module.exports=async function(page,shot,L){
+  const ev=(f,a)=>page.evaluate(f,a),A=L.assert,root='.rc-ov:not(.ghost) ';
+  const fits=sel=>ev(sel=>[...document.querySelectorAll(sel)].every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.height>=44&&e.scrollWidth<=e.clientWidth+2;}),sel);
+  await L.newGame(page,{cls:'inf',name:'나루'});await L.closeAll(page);
+  const add=(n,seed)=>ev(([n,seed])=>{const s=DS.G.save,r=DS.rng(seed);let k=0;while(k<n){const id=DS.rollGear({L:20,grade:3,save:s},r),g=DS.gear(id);if(g.hi||g.enh||DS.lootBetter(s,g))continue;s.gear[id]=(s.gear[id]||0)+1;k++;}},[n,seed]);
+  await ev(()=>{const s=DS.G.save;DS.G.quiet=true;s.gold=0;s.gear={};s.lock={};s.chars[s.hero].w='sword.A+9';DS.pSync(s);s.gear['lance.A']=9;s.gear['bow.A']=4;s.gear['bow.A+3']=1;});
+  await add(24,5);await ev(()=>{DS.ui.persist();DS.openMenu('bag');});
+  await L.sleep(500);await shot('bag');
+  let c=await ev(()=>({u:document.querySelector('[data-uniq]').innerText.replace(/\s+/g,' '),t:[...document.querySelectorAll('[data-loot-tidy]')].map(b=>b.innerText.replace(/\s+/g,' ')),cap:document.querySelector('.lcount').textContent}));
+  A(/24 \/ 30/.test(c.u)&&c.t.length===2&&/^보통 13점 팔기/.test(c.t[0])&&/^유니크 24점 팔기/.test(c.t[1])&&/24 \/ 60/.test(c.cap),'the bag shows progress and two sell buttons '+JSON.stringify(c));
+  A(await fits('[data-uniq],[data-loot-tidy]'),'buttons fit');
+  await ev(()=>document.querySelector('[data-loot-tidy]').scrollIntoView({block:'center'}));await L.sleep(200);await shot('tidy');
+  await page.click('[data-loot-tidy="1"]');await L.sleep(400);await shot('sell');
+  c=await ev(()=>[].slice.call(document.querySelectorAll('#app .ov')).pop().innerText.replace(/\s+/g,' '));
+  A(/13점을 팔까/.test(c)&&/보통 1점은 남긴다/.test(c),'the confirm says what stays: '+c.slice(0,160));
+  await page.click('[data-loot-yes]');await L.sleep(500);
+  c=await ev(()=>{const s=DS.G.save;return{a:s.gear['lance.A']||0,b:s.gear['bow.A']||0,e:s.gear['bow.A+3'],g:s.gold,u:DS.uniqPlan(s).all};});
+  A(!c.a&&!c.b&&c.e===1&&c.g>0&&c.u===24,'plain ones sold, the enhanced one and all uniques stay '+JSON.stringify(c));
+  await page.click('[data-uniq]');await L.sleep(500);
+  A(await ev(r=>document.querySelector(r+'[data-offer]').disabled&&/6점 더/.test(document.querySelector(r+'[data-offer]').innerText),root),'24 is not enough');await shot('short');
+  await page.click(root+'[data-close]');await L.sleep(400);
+  await add(9,77);await ev(()=>{DS.ui.persist();document.querySelector('#app .ov.menu').draw();});await L.sleep(300);
+  await page.click('[data-uniq]');await L.sleep(500);await shot('ready');
+  A(await fits(root+'button'),'the sheet fits');
+  await page.click(root+'[data-offer]');await L.sleep(1100);await shot('melt');
+  await ev(()=>new Promise(r=>{const t=setInterval(()=>{if(document.querySelector('.uq-prize')){clearInterval(t);r();}},80);setTimeout(r,6000);}));await L.sleep(700);await shot('prize');
+  c=await ev(()=>{const f=s=>{const w=Object.keys(s.gear).filter(k=>s.gh[k]&&s.gh[k].at==='유니크 제물');return[w.length,!!s.lock[w[0]],w[0]?DS.gear(w[0]).grade:0,DS.uniqPlan(s).all];};return[f(DS.G.save),f(DS.Save.read(DS.Save.raw())),!!document.querySelector('.uq-prize')];});
+  A(c[2]&&[c[0],c[1]].every(x=>x[0]===1&&x[1]&&x[2]===5&&x[3]===3),'30 are gone, one locked legend came, saved '+JSON.stringify(c));
+  await page.click(root+'footer [data-close]');await L.sleep(400);
+  console.log('PASS');
+};

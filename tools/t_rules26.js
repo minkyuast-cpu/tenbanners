@@ -170,7 +170,7 @@ module.exports = async (page, shot, L) => {
   // (다) 가방 한도: 보통 장비가 한도(40)를 넘겨도 돌아오는 장비는 그대로 들어간다
   c = await ev(() => {
     var s = DS.G.save, t = JSON.parse(JSON.stringify(s)); t = DS.fixSave(t);
-    for (var i = 0; i < 60; i++) t.gear['sword.A+' + (1 + i % 20)] = (t.gear['sword.A+' + (1 + i % 20)] || 0) + 1;
+    for (var i = 0; i < 80; i++) t.gear['sword.A+' + (1 + i % 20)] = (t.gear['sword.A+' + (1 + i % 20)] || 0) + 1;
     var h = t.chars[t.hero], w = h.w, a = h.a, n = 0, k; for (k in t.gear) n += t.gear[k];
     h.down = true; DS.linSettle(t, '시험'); var n2 = 0; for (k in t.gear) n2 += t.gear[k];
     return { cap: DS.DROP.plain.bag, n: n, n2: n2, w: t.gear[w] || 0, a: t.gear[a] || 0 };
