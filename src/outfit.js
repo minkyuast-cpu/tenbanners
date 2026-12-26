@@ -177,9 +177,116 @@ DS.outfitWear = function (s,token) {
     return p;
   });
 };
+// 가방에 첫 물건이 없어도 이미 든 장비끼리는 한 바퀴 돌 수 있다.
+// 가방에서는 전원에게 이득인 차림만, 직접 고른 칸에서는 기술의 주인을 바꾸는 수도 살핀다.
+DS.gearTurns = function (s,who,slot) {
+  if (!s || !s.party || s.party.length<2 || s.party.length>3 || (slot!=='w' && slot!=='a')) return [];
+  DS.gearRefSave(s);
+  var team=s.party.map(function(id){return s.chars[id];});
+  if (team.some(function(c,i){return !c || team.indexOf(c)!==i;})) return [];
+  var held=team.map(function(c){return c[slot];}), gear=held.map(function(id){return id && DS.gear(id);});
+  var ready=team.map(function(c,i){
+    var id=held[i];
+    return gear[i] && gear[i].slot===slot && !c.vac && (c.id===s.hero || DS.bearer(s,c,true)) &&
+      !(s.lock && s.lock[id]) && !DS.hlOf(s,id);
+  });
+  var arms=team.map(function(c){return key(c.w);}), coats=team.map(function(c){return key(c.a);});
+  var paired=links(arms,coats), out=[];
+  function turn(path) {
+    if (!path.every(function(i){return ready[i];}) || (who && !path.some(function(i){return team[i].id===who;}))) return;
+    var tags=(slot==='w'?arms:coats).slice(), gain=0, better=true, rows=[], taught=false;
+    for (var j=0;j<path.length;j++) {
+      var i=path[j], from=path[(j+1)%path.length], c=team[i], g=gear[from], id=held[from];
+      if (id===held[i] || !DS.canEquip(c,id) || !DS.gearFits(c.cls,g)) return;
+      var d=DS.gearScore(g,c)-DS.gearScore(gear[i],c);
+      if (d<=0) better=false;
+      if (!better && (!who || path.length>2)) return;
+      gain+=d; tags[i]=key(id);
+      var next=Object.assign({},c); next[slot]=id;
+      var a=fighter(s,c), b=fighter(s,next);
+      if (sealed(a) || sealed(b)) return;
+      var was=usable(a), now=usable(b);
+      var add=now.filter(function(k){return was.indexOf(k)<0;}), lost=was.filter(function(k){return now.indexOf(k)<0;});
+      if (add.length && g.fx && g.fx.skills && add.some(function(k){return g.fx.skills.indexOf(k)>=0;})) taught=true;
+      var stat=slot==='a'?'def':DS.gearPowKind(null,c.cls)==='mag'?'mag':'atk';
+      rows.push({ch:c.id, pid:c.id===s.hero?c.pid:DS.bearer(s,c,true).pid, cls:c.cls, old:held[i], id:id, from:team[from].cls, add:add, lost:lost,
+        stat:stat, before:Math.round(a[stat]), after:Math.round(b[stat]), hp:Math.round(b.mhp)-Math.round(a.mhp)});
+    }
+    // 기술을 다룰 수 없는 사람에게 넘기거나, 쓰던 짝을 풀거나, 봉인을 옮기지는 않는다.
+    var on=slot==='w'?links(tags,coats):links(arms,tags);
+    if (paired.some(function(p,i){return p!==on[i];})) return;
+    if (rows.some(function(r){return r.lost.some(function(k){return !rows.some(function(o){return o.add.indexOf(k)>=0;});});})) return;
+    if (!better && !taught) return;
+    if (!who && rows.some(function(r){return r.lost.length || r.hp<0 || r.after<r.before;})) return;
+    out.push({slot:slot,rows:rows,gain:gain,token:JSON.stringify([who,slot,s.hero,rows])});
+  }
+  turn([0,1]);
+  if (team.length===3) { turn([0,2]);turn([1,2]);turn([0,1,2]);turn([0,2,1]); }
+  return out.sort(function(a,b){return b.gain-a.gain;});
+};
+DS.turnGear = function(s,who,slot,token) {
+  var plan=DS.gearTurns(s,who,slot).filter(function(x){return x.token===token;})[0];
+  if (!plan) return null;
+  // 가방과 후계 몫은 그대로 둔다. 옛 저장의 첫 주인도 남기되, 돌리는 도중의 임시 주인은 기록하지 않는다.
+  var draft=Object.assign({},s,JSON.parse(JSON.stringify({chars:s.chars,mercs:s.mercs,gh:s.gh || {}})));
+  DS.ghWorn(draft,plan.rows.map(function(r){return r.old;}));
+  plan.rows.forEach(function(r){draft.chars[r.ch][slot]=r.id;});
+  DS.ghTouch(draft);
+  plan.rows.forEach(function(r){s.chars[r.ch][slot]=r.id;});
+  s.gh=draft.gh;
+  return plan;
+};
 if (typeof document === 'undefined') return;
 var U = DS.ui, esc = U.esc;
 function cls(c) { return DS.CLASSES[c.cls].name; }
+function turnCard(p,who) {
+  var verb=p.slot==='a'?'입기':'들기', action=p.rows.length===3?'셋이 돌려 ':'서로 바꿔 ';
+  var row=p.rows.map(function(r) {
+    var sign=r.after<r.before?' down':'';
+    function skill(k) {return DS.SKILLS[k].name;}
+    var delta=(r.stat==='mag'?'마공':r.stat==='atk'?'공격':'방어')+' '+r.before+(r.before===r.after?' 유지':'→'+r.after);
+    var say=r.add[0] && hints[r.add[0]];
+    return '<span class="gt-pass">'+DS.iconHtml('gear',r.id,{size:28})+
+      '<span><b>'+esc(DS.CLASSES[r.from].name)+' → '+esc(DS.CLASSES[r.cls].name)+'</b>'+
+      '<em class="gt-diff'+sign+'">'+esc(delta)+'</em></span><span>'+esc(DS.gear(r.id).name)+
+      (r.hp?' · 체력 '+(r.hp>0?'+':'')+r.hp:'')+'</span>'+
+      (r.lost.length?'<strong class="down">'+esc(r.lost.map(skill).join(' · '))+' 사용 불가</strong>':'')+
+      (r.add.length?'<strong>'+esc(r.add.map(skill).join(' · '))+' 사용</strong>':'')+
+      (say?'<span class="gt-note">'+esc(say)+'</span>':'')+'</span>';
+  }).join('');
+  return '<button class="oft-pick" type="button" data-gt="'+esc(p.token)+'" data-gt-slot="'+p.slot+'">'+
+    '<span class="oft-head"><b>'+action+verb+'</b><em>'+(who?'출전 동료':'전원 병과에 맞게')+'</em></span>'+row+'</button>';
+}
+DS.gearTurnHtml=function(s,who,slot) {
+  var plans=who?DS.gearTurns(s,who,slot):DS.gearTurns(s,0,'w').concat(DS.gearTurns(s,0,'a')).slice(0,1);
+  return plans.length?'<div class="oft gt-list">'+plans.map(function(p){return turnCard(p,who);}).join('')+'</div>':'';
+};
+function turnWord(p) {
+  var r=p.rows.find(function(x){return x.add.length;}) || p.rows.find(function(x){return x.cls==='mar';}) || p.rows[0];
+  var line, art=r.add[0];
+  if (r.cls==='mar') line=art==='harpoon'?'악! 줄은 제가 당기겠습니다!':'악! 제 이름이 여기 적혀 있습니다!';
+  else if (art==='harpoon') line=r.cls==='arc'?'이번엔 쏘고 나서 화살을 주우러 안 가도 되겠네.':'줄은 네가 잡아. 내가 던질게!';
+  else if (art==='whirl') line='잠깐만. 다들 내 팔 길이만큼만 물러서 봐.';
+  else if (art==='thunder') line='머리카락 서면 알려 줘. 그때 내리칠게.';
+  else if (art==='cure') line='넌 쉬어. 오늘은 내가 돌볼게.';
+  else if (art) line='아까 네가 한 거, 나도 한번 해 볼게.';
+  else if (p.slot==='a') line='어쩐지 소매가 길더라. 두 번이나 접었어.';
+  else if (r.cls==='arc' && DS.gear(r.id).cat==='bow') line='이제야 활이 왔네. 화살만 잔뜩 챙겼는데.';
+  else if (r.cls==='mag' && DS.gear(r.old).cat==='sword') line='어쩐지 주문을 외워도 칼만 번쩍하더라.';
+  else line=p.rows.length===3?'그럼 우리 셋 다 남의 걸 들고 싸운 거야?':'손잡이에 네 이름이 있더라. 이제 봤어.';
+  return DS.CLASSES[r.cls].name+' 「'+line+'」';
+}
+DS.gearTurnClick=function(e,s,who,done) {
+  var b=e.target.closest('[data-gt]');
+  if (!b) return false;
+  if (!b.isConnected || b.disabled || s!==DS.G.save || DS.G.saveStale) return true;
+  b.disabled=true;
+  var p=DS.turnGear(s,who,b.dataset.gtSlot,b.dataset.gt);
+  if (p) { DS.refreshUnits(); U.persist(); U.A('ok'); }
+  done();
+  U.toast(p?turnWord(p):'차림이 바뀌었어요. 다시 살펴보세요.',3000);
+  return true;
+};
 function names(p) { return p.team.map(function (c,i) { return p.on[i] && cls(c); }).filter(Boolean).join(' · '); }
 function gear(m) { return DS.gear(m.id).name; }
 function rows(p) {
