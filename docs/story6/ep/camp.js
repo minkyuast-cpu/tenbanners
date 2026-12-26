@@ -120,7 +120,7 @@
     { id: 'k17', title: '식사는 하셨습니까', when: { cleared: 12 }, need: function (sv) { return !(sv.cleared && sv.cleared[20]); }, lines: ['맹주가 「선대」 방에 처음으로 먼저 글을 썼다.',
       H('식사는 하셨습니까.'), G('먹었다.'), G('거짓말. 우리 못 먹잖아.'), G('…물어봐 준 게 오랜만이라 그랬다.'),
       '맹주는 다음 날도 물었다. 그다음 날도 물었다.'] },
-    { id: 'ka1', title: '눈 쓸기', when: { cleared: 17, at: 17 }, need: function (sv) { return !(sv.cleared && sv.cleared[20]); }, lines: ['감이 익을 때 나갔는데 마당에 눈이 쌓여 있었다.',
+    { id: 'ka1', title: '눈 쓸기', when: { cleared: 17, at: 17 }, need: function (sv) { return !(sv.cleared && sv.cleared[20]); }, lines: ['마당에 백 일 치 눈이 쌓여 있었다.',
       W('윤슬', '방송에서 뭐라고 하죠? 빨래 걷으라고 해요, 눈 쓸라고 해요?'), A('pike', '쓸어라. 나도 간다.'),
       '마당이 다 쓸렸다. 앗민이 빗자루를 들고 왔다.', A('pike', '…새벽에 나왔는데.')] },
     { id: 'k16', title: '얼음', when: { cleared: 17, at: 17 }, need: function (sv) { return !(sv.cleared && sv.cleared[20]); }, lines: ['집에 돌아와서도 다들 버릇처럼 굳었다. 바람 소리에 얼음. 숟가락 소리에 얼음.',

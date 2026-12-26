@@ -61,4 +61,9 @@ A.equal(D.storyTrail(split,32).found,'');
   for(const c of [3,13,24]){const v=D.newSave('주몽','arc');for(let i=1;i<=c;i++)v.cleared[i]=1;v.chs={k:D.cycKey(v),[c]:'a'};const line=D.taleText(v,c+1);A.ok(line.indexOf(D.TALE.ep[c])>=0&&line.indexOf(D.TALE.ep[c])<line.indexOf(D.TALE.pick[c][1]),'갈림길 '+c);}
   D.taleSeen(t);A.ok(!D.taleDue(t,32));A.equal(t.seen.tale,D.TALE.rev);D.TALE.rev++;A.ok(D.taleDue(t,32),'이야기를 또 고치면 다시 한 번');D.TALE.rev--;
 }
+// 막간의 자리: at 은 그 화와 다음 화 사이. 19 · 20화 뒤는 비운다. 게임 말은 안내 줄(전장 메모)에만
+D.LORE.campAll.forEach(c=>{const w=c.when||{};if(w.at!=null){A.equal(w.at,w.cleared,c.id);A.ok(w.at!==19&&w.at!==20,c.id);}
+  if(Object.getOwnPropertyDescriptor(c,'lines').get)return;const memo=(D.say('memo','')||{}).w;
+  c.lines.forEach(l=>{const t=typeof l==='string'?l:l.t||'';if(!l.w||l.w!==memo)A.doesNotMatch(t,/Lv|\d단|합일|모집권/,c.id+' '+t);});});
+[3,18,19,20,24,27,28].forEach(n=>A.ok(D.LORE.campHush[n],'쉬는 이야기를 안 꺼내는 자리 '+n));
 console.log('PASS 물음 32, 답 32, 갈림 여섯, 건너뛴 화');
