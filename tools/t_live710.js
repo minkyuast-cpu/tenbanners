@@ -10,7 +10,7 @@ module.exports = async function (page, shot, L) {
   }
   await Promise.all(P.map(async (x, i) => { await L.newGame(x.p, { cls: x.cls }); await L.skipStory(x.p);
     await x.p.evaluate(([me, nm, o]) => { DS.G.quiet = true; const s = DS.G.save, now = Date.now(); s.opt.cine = 'off'; s.founder = nm; DS.charList(s).forEach(c => { c.L = 45; }); DS.pSync(s); delete s.hall;
-      DS.hallMock({ me, docs: {} }); DS.liveMock({ me, kind: 'room', send: j => window.__lvSend(j) });
+      DS.DUEL_HP.mul = 3; DS.hallMock({ me, docs: {} }); DS.liveMock({ me, kind: 'room', send: j => window.__lvSend(j) });
       const O = DS.Online; O.st = 'ready'; O.uid = me; O.plState = 'ok'; O.plUnsub = () => {}; O.roomUnsub = () => {}; O.room = {}; const none = { orderBy: () => none, limit: () => none, where: () => none, get: () => Promise.resolve({ docs: [] }), onSnapshot: () => () => {} }; O.db = { collection: () => none, doc: () => ({ set: () => Promise.resolve(), get: () => Promise.resolve(null) }) };
       const mk = (id, name) => ({ id, name, cls: 'cav', tier: 5, cleared: 4, top: 5, merged: 0, time: 4000, at: now, seen: now, zone: '', nw: 0, sq: '' }); O.players = [mk(me, nm), mk(o[0], o[1]), Object.assign(mk('uOff', '차돌'), { at: now - 9e7 })]; O.peers = [{ kind: 'viewer', by: o[0], peer: 'p' }]; }, [x.me, x.nm, [P[1 - i].me, P[1 - i].nm]]); }));
   const ev = (i, f, a) => P[i].p.evaluate(f, a), both = (f, a) => Promise.all([ev(0, f, a), ev(1, f, a)]);

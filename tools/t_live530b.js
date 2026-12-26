@@ -20,7 +20,7 @@ module.exports = async function (page, shot, L) {
       window.__bad = 0;
       O.db = { doc: (path) => ({ update: (o) => { try { strict(o, false); } catch (e) { window.__bad++; throw e; } window.__dbPut(path.split('/')[1], JSON.stringify(o)); return Promise.resolve(); } }),
         collection: () => ({ where: (f, op, v) => ({ onSnapshot: (cb) => { sub = { f, v, cb }; setTimeout(() => cb({ docs: [] }), 0); return () => { sub = null; }; } }) }) };
-      DS.liveMock(null); DS.liveListen();
+      DS.DUEL_HP.mul = 1; DS.liveMock(null); DS.liveListen();
     }, [x.me, x.al]);
   }
   const ev = (i, f, a) => P[i].p.evaluate(f, a), both = (f, a) => Promise.all([ev(0, f, a), ev(1, f, a)]);

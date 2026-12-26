@@ -204,7 +204,7 @@ DS.arenaDuel = function (a, b, o) {
     if (!D.done) {
       if (one) sim.tick(0.05); else sim.update(dt);
       D.t = sim.t;
-      if (!D.ko && sim.t >= AR.tmax) {
+      if (!D.ko && sim.t >= (D.tmax || AR.tmax)) {
         var ra = D.A.hp / D.A.mhp, rb = D.B.hp / D.B.mhp;
         D.win = ra === rb ? (D.dmg.arA >= D.dmg.arB ? 'arA' : 'arB') : ra > rb ? 'arA' : 'arB'; D.how = 'time'; sim.result = 'time';
       }
@@ -219,7 +219,7 @@ DS.arenaDuel = function (a, b, o) {
     return ev;
   };
   D.run = function (max) { var n = 0; while (!D.done && n++ < (max || 4000)) D.step(0.05); return D; };      // 시험용: 끝까지
-  if (o.rps && DS.rpsAttach) DS.rpsAttach(D, o.live ? { live: 1 } : o.rps);      // 7.0.0 도전 결투: 가위바위보와 기세 (momentum.js)
+  if (o.rps && DS.rpsAttach) DS.rpsAttach(D, o.live ? { live: 1, ab: [a, b] } : Object.assign({ ab: [a, b] }, o.rps));      // 7.0.0 도전 결투: 가위바위보와 기세 (momentum.js)
   return D;
 };
 
@@ -494,9 +494,10 @@ function fightHtml() {
     introHtml(a, b) + '<div class="ar-res" hidden></div></div>';
 }
 function card(e, i) {
+  var gr = 0; if (ST.hall && DS.duelGrit) { try { gr = DS.duelGrit(specFor(ST.sel[0]), specFor(ST.sel[1]))[i]; } catch (x) { gr = 0; } }      // 7.1.1 모자란 쪽의 패기
   var k = ST.T && ST.luck ? ST.luck[i] : null;
   return '<div class="ar-ic ' + (i ? 'R' : 'L') + '"><span class="ar-cor">' + (i ? '홍' : '청') + '</span><span class="ar-icr">' + crestOf(e, 30) + '</span><span class="ar-isp">' + sprOf(e, 4) + '</span><b>' + esc(e.name) + '</b><small>' + esc(e.place) + (e.house ? '<br>' + esc(e.house) : '') + '</small><em><small>전투력</small> <b class="num">' + fmt(e.pow) + '</b></em>' +
-    (k ? '<p class="ar-luck ' + (k.f > 1.005 ? 'up' : k.f < 0.995 ? 'dn' : '') + '">' + esc(DS.tourneyLuckText(k)) + '</p>' : '') + '</div>';
+    (k ? '<p class="ar-luck ' + (k.f > 1.005 ? 'up' : k.f < 0.995 ? 'dn' : '') + '">' + esc(DS.tourneyLuckText(k)) + '</p>' : '') + (gr > 1 ? '<p class="ar-grit">패기 +' + Math.round((gr - 1) * 100) + '%</p>' : '') + '</div>';
 }
 function introHtml(a, b) {
   return '<div class="ar-intro" data-ar="skip">' + (ST.T && ST.M ? '<p class="ar-itag">' + LT.title + ' · ' + DS.tourneyRoundName(ST.T, ST.M.r) + (ST.M.r < ST.T.R.length - 1 ? ' ' + (ST.M.i + 1) + '경기' : '') + '</p>' : '') +
@@ -557,9 +558,10 @@ function begin() {
   ST.phase = 'fight'; clearTimeout(ST.tm); clearTimeout(ST.tm2);
   if (ST.hall && ST.hall.live && ST.hall.live.begin) { try { ST.hall.live.begin(ST.D, ST.view, ST.root); } catch (x) { if (DS.DEBUG) throw x; } }
   var intro = ST.root.querySelector('.ar-intro'); if (intro) { intro.classList.add('out'); setTimeout(function () { if (intro.parentNode) intro.remove(); }, 260); }
+  if (ST.D.grit && ST.view) [ST.D.A, ST.D.B].forEach(function (u) { var f = ST.D.grit[u.id]; if (f > 1) { ST.view.float(u.x, u.y, '패기 +' + Math.round((f - 1) * 100) + '%', '#9ff0c8', { dy: -24, life: 2.4, s: 1.2 }); castSay(nameOf(u) + ' 쪽이 이를 악뭅니다. 체력과 피해가 ' + Math.round((f - 1) * 100) + '% 오릅니다!'); } });
   barkSoon(ST.D.A, 'open', 200); barkSoon(ST.D.B, 'open', 1500);
   var ea = entry(ST.sel[0]), eb = entry(ST.sel[1]), D0 = ST.D;
-  castSay(ST.T && ST.cast ? ST.cast : sayIn(L.duel, 'open', { a: ea ? ea.name : '', b: eb ? eb.name : '' }));
+  if (!(D0.grit && (D0.grit.arA > 1 || D0.grit.arB > 1))) castSay(ST.T && ST.cast ? ST.cast : sayIn(L.duel, 'open', { a: ea ? ea.name : '', b: eb ? eb.name : '' }));
   if (!ST.T && ea && eb) setTimeout(function () { if (!ST || ST.D !== D0 || ST.phase !== 'fight') return; var hi = ea.pow >= eb.pow ? ea : eb, lo = hi === ea ? eb : ea, q = hi.pow / Math.max(1, lo.pow); castSay(q < 1.12 ? say('even', {}) : say('lop', { f: hi.name, u: lo.name })); }, 3200);
   if (ST.T && ST.luck && ST.view) [ST.D.A, ST.D.B].forEach(function (u, i) { var k = ST.luck[i]; if (k) ST.view.float(u.x, u.y, DS.tourneyLuckText(k), k.f >= 1 ? '#9fe08a' : '#ff9a8a', { dy: -22, life: 2.2, s: 1 }); });
 }
@@ -580,7 +582,7 @@ function loop(now) {
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'arena'); }
   for (var i = 0; i < evs.length; i++) onEv(evs[i]);
   hud(); stands();
-  if (ST.phase === 'fight' && !ST.half && D.t > AR.tmax / 2) { ST.half = 1; castSay(sayIn(L.duel, 'half', {})); }
+  if (ST.phase === 'fight' && !ST.half && !D.mo && D.t > AR.tmax / 2) { ST.half = 1; castSay(sayIn(L.duel, 'half', {})); }
   if (D.done && ST.phase === 'fight') finish();
 }
 function onEv(e) {

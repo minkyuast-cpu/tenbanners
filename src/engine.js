@@ -550,7 +550,7 @@ P.fxGuard = function (v, dmg, src, o) {
     this.emit({ t: 'gearfx', id: v.id, k: 'shed', v: cut });
     if (dmg <= 0) { this.emit({ t: 'miss', id: v.id, by: src.id }); return 0; }
   }
-  if (f.capHit) { var cap = v.mhp * 0.15; if (dmg > cap) { dmg = Math.round(cap + (dmg - cap) * (1 - Math.min(0.6, f.capHit))); this.gfx(v, 'capHit'); } }
+  if (f.capHit) { var cap = v.mhp / (v.hpK || 1) * 0.15; if (dmg > cap) { dmg = Math.round(cap + (dmg - cap) * (1 - Math.min(0.6, f.capHit))); this.gfx(v, 'capHit'); } }
   if (f.manaShield && v.mmp && v.mp > 0) {
     var part = dmg * Math.min(0.4, f.manaShield), cost = part / (v.mhp || 1) * v.mmp * 2;
     if (cost > v.mp) { part *= v.mp / cost; cost = v.mp; }
@@ -574,7 +574,7 @@ P.fxShare = function (v, dmg, src, o) {
 P.fxCleanse = function (u) {
   var self = this, k = Math.min(0.2, u.fx.ultCleanse);
   this.emit({ t: 'aura', id: u.id, r: 3 }); this.gfx(u, 'ultCleanse');
-  this.units.forEach(function (f) { if (f.dead || f.side !== u.side || dist(u, f) > 3) return; f.st = {}; for (var b in f.buffs) if (f.buffs[b].p < 0) delete f.buffs[b]; self.heal(f, f.mhp * k); });
+  this.units.forEach(function (f) { if (f.dead || f.side !== u.side || dist(u, f) > 3) return; f.st = {}; for (var b in f.buffs) if (f.buffs[b].p < 0) delete f.buffs[b]; self.heal(f, f.mhp / (f.hpK || 1) * k); });
 };
 // 싸우는 동안 흐르는 것: 싸움의 시작 · 통행세 · 빗장(도발) · 물빛(씻기). 싸움이 끝나면 싸움마다의 몫을 비운다
 P.fxTick = function (u, peace, dt) {
@@ -604,7 +604,7 @@ P.fxTick = function (u, peace, dt) {
   }
   if (f.wash && this.t >= u._wsT) {
     u._wsT = this.t + 8; u.st = {}; for (var b in u.buffs) if (u.buffs[b].p < 0) delete u.buffs[b];
-    this.emit({ t: 'gearfx', id: u.id, k: 'wash' }); this.heal(u, u.mhp * Math.min(0.06, f.wash));
+    this.emit({ t: 'gearfx', id: u.id, k: 'wash' }); this.heal(u, u.mhp / (u.hpK || 1) * Math.min(0.06, f.wash));
   }
 };
 P.rouse = function (e) {
@@ -617,6 +617,7 @@ P.rouse = function (e) {
   this.combat = true;
   this.hushT = 0;      // 연막 주머니는 싸움이 붙으면 끝난다
 };
+// 7.1.1 hpK: 도전 결투에서 체력을 몇 배로 늘렸는가. 「최대 체력의 몇 %」로 듣는 독 · 화상 · 치유 · 보호막은 늘리기 전의 체력으로 센다 (다른 싸움에는 없다)
 P.hurt = function (v, dmg, src, o) {
   if (v.dead || v.veil) return;      // 2.9 veil: 막 사이에 물러나 있는 이 (30번 무릎 꿇은 김철수) — 맞지 않는다
   o = o || {};
@@ -635,7 +636,7 @@ P.hurt = function (v, dmg, src, o) {
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
   if (this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
-    if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
+    if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp / (v.hpK || 1) * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
     if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
   }
   if (v.fin && this.fin) this.fin.hurt(this, v);      // 2.9 마지막 싸움: 막의 문턱 (그 아래로는 다음 막이 와야 내려간다)
@@ -2500,7 +2501,7 @@ P.tick = function (dt) {
     for (k in u.st) {
       var s = u.st[k]; s.t -= dt;
       if (k === 'slow') slow = true;
-      if (k === 'poison' || k === 'burn') { s.acc += dt; if (s.acc >= 2) { s.acc -= 2; var dsrc = s.by ? this.byId[s.by] : null; this.hurt(u, Math.max(1, Math.round(u.mhp * s.p / 100 * (u.role === 'boss' ? 0.25 : 1))), dsrc && !dsrc.dead ? dsrc : null, { type: k, refl: true }); if (u.dead) break; } }      // 2.2.6 화상 (법사): 중독과 같은 셈, 따로 쌓인다
+      if (k === 'poison' || k === 'burn') { s.acc += dt; if (s.acc >= 2) { s.acc -= 2; var dsrc = s.by ? this.byId[s.by] : null; this.hurt(u, Math.max(1, Math.round(u.mhp / (u.hpK || 1) * s.p / 100 * (u.role === 'boss' ? 0.25 : 1))), dsrc && !dsrc.dead ? dsrc : null, { type: k, refl: true }); if (u.dead) break; } }      // 2.2.6 화상 (법사): 중독과 같은 셈, 따로 쌓인다
       if (s.t <= 0) { delete u.st[k]; this.emit({ t: 'statusEnd', id: u.id, s: k }); }
     }
     if (u.dead) continue;
@@ -2521,7 +2522,7 @@ P.tick = function (dt) {
       } else if (u.side === 'ally' && u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.002);
       if (!peace && u.fx && u.fx.mpRegen && u.mmp && u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * u.fx.mpRegen);
       if (peace && u.side === 'ally' && this.mode !== 'town' && u.fx && u.fx.restGauge && u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * Math.min(3, u.fx.restGauge) * u.spd / 10);      // 2.18.0: 덤도 이제 늘 같은 빠르기(TK.regen)에 견준다 (200% = 세 배)      // 2.14.0 장비: 쉬는 동안 게이지가 더 빨리 찬다 (초마다 덤)
-      if (!peace && u.fx && u.fx.hpRegen && u.hp < u.mhp) this.heal(u, u.mhp * Math.min(0.02, u.fx.hpRegen), true);      // 2.1.0 장비: 싸우는 동안 HP 가 조금씩 찬다
+      if (!peace && u.fx && u.fx.hpRegen && u.hp < u.mhp) this.heal(u, u.mhp / (u.hpK || 1) * Math.min(0.02, u.fx.hpRegen), true);      // 2.1.0 장비: 싸우는 동안 HP 가 조금씩 찬다
       if (!peace && u.fx && u.fx.curse && u.hp > u.mhp * 0.3) { u.hp = Math.max(Math.ceil(u.mhp * 0.3), u.hp - Math.max(1, Math.round(u.mhp * u.fx.curse))); u.cursed = (u.cursed || 0) + 1; }      // 2.1.0 저주받은 장비: 초마다 HP 를 잃는다 (30% 아래로는 깎지 않는다 — 쓰러뜨리지 않는다)
       if (peace && u.fxK) u.fxK = 0;      // 처치 흡혈(killDrain) 쌓인 것은 그 싸움까지
       if (u.leechAcc >= 1) { this.emit({ t: 'heal', id: u.id, v: Math.round(u.leechAcc), drain: true }); u.leechAcc = 0; }

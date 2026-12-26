@@ -438,7 +438,7 @@ DS.hallChallenge = function (id, revKey, any) {
     var a = entryOf(can.mine, 'x:a', true), bb = entryOf(can.them, 'x:b', false);
     if (can.off) { b.pd = { id: id, k: revKey || '', at: Date.now(), tp: can.tp, p: Math.round(can.mine.pow), q: Math.round(can.them.pow), n: famOf(row), cn: can.them.name }; persist(); }
     LIVE = 1;
-    var ov = DS.arenaHallDuel({ a: a, b: bb, note: '기록이 대신 싸운다. 체력이 깎이면 가위바위보로 기세를 겨룬다.',
+    var ov = DS.arenaHallDuel({ a: a, b: bb, note: '기록이 대신 싸운다. 체력은 10배, 시간이 갈수록 서로 더 아프다.',
       onDone: function (res) { last = settle(sv(), id, can, res, revKey); return last; },
       line: function (o) { return o.off ? T.resOff(o.w, o.l, o.d, o.pt) : T.resPr; }, back: any ? '돌아가기' : T.resBack, after: function () { LIVE = 0; if (DS.hallRedraw) DS.hallRedraw(); gifts(last); last = null; } });
     if (!ov) { LIVE = 0; delete b.pd; persist(); }

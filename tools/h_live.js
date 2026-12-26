@@ -70,10 +70,15 @@ function play(o) {
     if (q && q.res == null && q.pick.arB != null && q.pick.arA == null) A(D.rpsPick('arA', (q.pick.arB + 1) % 3, q.id), 'the pick is taken'); D.step(0.0125, false, 0.025); if (q && D.sim.t !== t0) froze = false; }
   A(D.done && froze && ids.length >= 1 && ids.length <= 3 && D.mo.arA === ids.length && D.mo.arB === -ids.length, 'winning every throw piles up +20% each, the other side loses as much, the fight stands still meanwhile (' + ids.length + ' throws at ' + hp.map(x => Math.round(x * 100)).join() + '%, ' + D.mo.arA + '/' + D.mo.arB + ')');
   // 피해가 정말 그만큼 달라진다
+  D = mk({ rps: { me: 'arA' } }); const M0 = mk({}).B.mhp; A(D.B.mhp === Math.round(M0 * 10 * D.grit.arB) && D.B.hp === D.B.mhp && D.heat() === 1, 'challenge duels: ten times the health (' + M0 + ' → ' + D.B.mhp + ')');
+  D.sim.t = 24.5; const hh = D.B.hp; D.sim.hurt(D.B, 100, D.A, {}); A(D.heat() === 3 && hh - D.B.hp === Math.round(300 * D.grit.arA), 'the heat rises one step every 12 seconds and every blow with it');
+  { const w = o => { const X = mk(o); X.B.st = { poison: { t: 9, acc: 1.99, p: 10, by: 'arA' } }; const b = X.B.hp; const e = []; const h1 = X.sim.hurt; X.sim.hurt = function (v, d, s, k) { if (k && k.type === 'poison') e.push(d); return h1.apply(this, arguments); }; for (let i = 0; i < 4 && !e.length; i++) X.step(0.05); return e[0]; }; const a = w({}), b = w({ rps: { me: 'arA' } }); A(a > 0 && Math.abs(b / a - D.grit.arB) < 0.02, 'poison counts the health from before the tenfold (' + a + ' = ' + b + ')'); }
   D = mk({ rps: { me: 'arA' } }); const h0 = D.B.hp; D.mo.arA = 1; D.sim.hurt(D.B, 100, D.A, {}); const d1 = h0 - D.B.hp; D.mo.arA = -2; D.sim.hurt(D.B, 100, D.A, {}); const d2 = h0 - D.B.hp - d1;
-  A(d1 === 120 && d2 === 60, 'one win = 120% damage, two losses = 60% (' + d1 + ', ' + d2 + ')');
+  A(d1 === Math.round(120 * D.grit.arA) && d2 === Math.round(60 * D.grit.arA), 'one win = 120% damage, two losses = 60% (' + d1 + ', ' + d2 + ')');
   D = mk({ rps: { me: 'arA' } }); D.B.hp = D.B.mhp * 0.65; D.step(0.05); const q0 = D.rps; A(q0 && !D.rpsPick('arA', 1, q0.id + 1) && !D.rpsPick('arA', 5, q0.id) && D.rpsPick('arA', 1, q0.id) && !D.rpsPick('arA', 2, q0.id), 'late, odd or second picks are refused');
   D = mk({ rps: { me: 'arA' } }); D.run(); A(D.done && D.rn >= 1 && D.rlog.length >= D.rn, 'skipping to the result still throws for both (' + D.rn + ')');
+  { const u = (t, p) => ({ side: 'ally', role: 'cmd', cls: 'inf', L: t * 10 - 5, tier: t, hp: 1000 * p, mhp: 1000 * p, atk: 100 * p, mag: 10, def: 30, res: 30, spd: 10, rng: [1, 1], skills: [], crit: 0 }), g = (a, b) => DS.duelGrit(a, b);
+    A(g(u(10, 1), u(11, 1.4))[0] > 1.1 && g(u(10, 1), u(11, 1.4))[1] === 1 && g(u(11, 1.4), u(10, 1))[1] === g(u(10, 1), u(11, 1.4))[0] && g(u(5, 1), u(9, 3)).join() === '1,1' && g(u(10, 1), u(11, 9))[0] === 1.6 && g(u(10, 1), u(10, 1)).join() === '1,1', 'the weaker side gets grit within two tiers, either seat, never past 1.6 ' + JSON.stringify([g(u(10, 1), u(11, 1.4)), g(u(9, 1), u(11, 1.4))])); }
   D = mk({}); D.run(); A(D.done && !D.mo && D.rps === undefined, 'house duels in the yard keep the old rules'); }
 console.log(fail ? 'FAILED ' + fail : 'ALL OK');
 process.exit(fail ? 1 : 0);

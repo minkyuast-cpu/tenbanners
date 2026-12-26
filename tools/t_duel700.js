@@ -32,7 +32,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { const x = DS.hallCanAny('uSq'); return { nm: x.them.name, tier: x.them.tier, wi: x.them.wi, off: x.off, pow: x.them.pow > 100, before: JSON.stringify(DS.G.save.hall || null) }; });
   A(c.nm === '네테로' && c.tier === 5 && c.wi === 'ali' && !c.off && c.pow, 'the stand-in is that person\'s lord as shown in the list ' + JSON.stringify(c));
   // ── 싸움 ──
-  await ev(() => document.querySelector('#app .ov.hllov [data-hl3="go"]').click()); await until(() => { const S = DS.arenaState(); return S && S.phase === 'fight'; }, 9000);
+  await ev(() => document.querySelector('#app .ov.hllov [data-hl3="go"]').click()); A(await until(() => { const g = document.querySelector('.ar-ic.R .ar-grit'); return g && /패기 \+\d+%/.test(g.textContent); }, 3000), 'the card tells the grit of the weaker side'); await sleep(500); await shot('card'); await until(() => { const S = DS.arenaState(); return S && S.phase === 'fight'; }, 9000);
   c = await ev(() => ({ a: document.querySelector('.ar-hp.L b').textContent, b: document.querySelector('.ar-hp.R b').textContent, spd: DS.spdOf(), t: DS.arenaState().D.sim.t, at: performance.now() })); await sleep(2500);
   const c1 = await ev(() => ({ t: DS.arenaState().D.sim.t, at: performance.now(), pace: DS.arenaState().view.pace, rps: !!DS.arenaState().D.rps }));
   const sp = (c1.t - c.t) / ((c1.at - c.at) / 1000);
@@ -49,6 +49,11 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ t: document.querySelector('.ar-rps').textContent, mo: DS.arenaState().D.mo })); A(/이겼다/.test(c.t) && /\+20%/.test(c.t) && c.mo.arA === 1 && c.mo.arB === -1, 'win: +20% for me, -20% for the other ' + JSON.stringify(c));
   await until(() => !document.querySelector('.ar-rps'), 5000); await sleep(500);
   c = await ev(() => [...document.querySelectorAll('.ar-mo')].map(x => [x.textContent, x.hidden, x.classList.contains('up')])); A(c.length === 2 && /\+20%/.test(c[0][0]) && !c[0][1] && c[0][2] && /-20%/.test(c[1][0]) && !c[1][1], 'the momentum stays on screen for both ' + JSON.stringify(c)); await shot('mo');
+  // 7.1.1 체력 10배 · 열기 · 패기
+  c = await ev(() => { const D = DS.arenaState().D; D.rnAt = D.sim.t + 99; D.sim.t = Math.ceil(D.sim.t / 12) * 12 + 11.6; return { k: D.B.hpK, g: D.grit, t: D.sim.t }; }); A(c.k === 10 && c.g.arB > 1.05 && c.g.arA === 1, 'ten times the health, and the weaker side has grit ' + JSON.stringify(c));
+  await until(() => document.querySelector('.ar-heat b.on') && /열기 [3-9]배/.test(document.querySelector('.ar-heat em').textContent), 6000); await sleep(250); await shot('heat');
+  c = await ev(() => { const e = document.querySelector('.ar-heat em'), q = e.getBoundingClientRect(), m = [...document.querySelectorAll('.ar-mo')].map(x => x.getBoundingClientRect()); return { t: e.textContent, clear: m.every(r => r.right <= q.left || r.left >= q.right) }; }); A(/열기 [3-9]배/.test(c.t) && c.clear, 'the heat shows and stands clear of the momentum chips ' + JSON.stringify(c));
+  await ev(() => { DS.arenaState().D.rnAt = 0; });
   // 아무것도 누르지 않으면 저절로 낸다 · 결과만 보기
   await ev(() => { const D = DS.arenaState().D; if (!D.done) D.A.hp = Math.min(D.A.hp, D.A.mhp * 0.39); });
   c = await until(() => { const D = DS.arenaState() && DS.arenaState().D; return !D || D.done || D.rlog.length > 1 ? { n: D ? D.rlog.length : 9 } : null; }, 14000); A(!!c, 'left alone, a hand is thrown for me ' + JSON.stringify(c));
