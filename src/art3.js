@@ -253,6 +253,7 @@ DS.ART_ZV = DS.ART_ZV || {}; DS.ART_ZV.darkKnight = { styx: 1, nether: 1, blood:
 function specOf0(name, palKey, dress) {
   var o = dress && DS.dressParse ? DS.dressParse(dress) : {}, m, look;
   var base = { age: o.g || '', sx: o.x || '', faded: !!o.f, w: o.w ? DS.artWDesc(o.w) : null, a: o.a ? aDesc(o.a) : null, wi: o.wi || '', wa: o.wa ? 1 : 0 };
+  if (o.act && base.wi && DS.heroActSpec) base.act = DS.heroActSpec(base, o.act);
   if ((m = /^([a-z]+)_(\d+)$/.exec(name))) {
     var cls = m[1], t = +m[2];
     look = (DS.LOOKP && DS.LOOKP[name]) || HUM[name];
@@ -462,8 +463,9 @@ DS.heroPlate = function (name, size) {
 };
 
 // ═════════ 굽기 + 캐시 (sprites.js hdCanvas 가 부른다) ═════════
-var AC = {}, specC = {};
-DS.artFlush = function () { AC = {}; specC = {}; };
+// 전투 동작은 조합이 많다. 초상과 기본 모습은 그대로 두고 최근 동작만 남긴다.
+var AC = {}, specC = {}, acting = new Map();
+DS.artFlush = function () { AC = {}; specC = {}; acting.clear(); };
 function tintOf(src, col) { var cv = T.mk(src.width), g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); return T.tag(cv, src.lw); }
 function flipOf(src) { var cv = T.mk(src.width), g = cv.getContext('2d'); g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0); return T.tag(cv, src.lw); }
 DS.artCanvas = function (name, palKey, opt) {
@@ -471,10 +473,20 @@ DS.artCanvas = function (name, palKey, opt) {
   opt = opt || {};
   var hs = name.indexOf('#'), dress = hs > 0 ? name.slice(hs + 1) : '', base = hs > 0 ? name.slice(0, hs) : name;
   var sk = name + '|' + (palKey || '');
-  var sp = specC[sk]; if (sp === undefined) { try { sp = specOf(base, palKey, dress); } catch (e) { sp = null; } specC[sk] = sp; }
-  if (!sp) return null;
   var key = sk + '|' + (opt.flip ? 1 : 0) + '|' + (opt.tint || '') + '|' + (opt.step || 0) + '|' + (opt.pose || '') + '|' + (opt.mask ? 'M' : '') + '|' + (opt.rim || '') + '|' + (opt.bust ? 'B' : '');
-  if (key in AC) return AC[key];
+  var action=dress.indexOf(',act=')>=0;
+  if (action && acting.has(key)) {
+    var frame=acting.get(key);
+    acting.delete(key); acting.set(key,frame);
+    return frame;
+  }
+  if (!action && key in AC) return AC[key];
+  var sp=specC[sk];
+  if (sp===undefined) {
+    try { sp=specOf(base,palKey,dress); } catch (e) { sp=null; }
+    if (!action) specC[sk]=sp;
+  }
+  if (!sp) return null;
   var t0 = performance.now(), out;
   if (opt.tint) out = tintOf(DS.artCanvas(name, palKey, { flip: opt.flip, step: opt.step, pose: opt.pose }), opt.tint);
   else if (opt.flip) { var o2 = {}; for (var k in opt) o2[k] = opt[k]; o2.flip = false; var b = DS.artCanvas(name, palKey, o2); out = b ? flipOf(b) : null; }
@@ -484,8 +496,13 @@ DS.artCanvas = function (name, palKey, opt) {
     if (any) { mg.globalCompositeOperation = 'source-in'; mg.fillStyle = '#ffffff'; mg.fillRect(0, 0, W, W); out = T.tag(lay, sp.lw || 16); } else out = null;
   } else if (opt.bust) out = DS.artBust ? DS.artBust(sp, opt) : null;
   else out = withAura(T.finish(enamel(paint(sp, opt, false), sp.S), sp.lw || 16, { rim: opt.rim, olw: sp.olw }), sp);
-  if (out && !opt.tint && !opt.mask && !opt.step && !opt.pose && !opt.bust) reg(out, name, palKey, sp, !!opt.flip);
+  if (!action && out && !opt.tint && !opt.mask && !opt.step && !opt.pose && !opt.bust) reg(out, name, palKey, sp, !!opt.flip);
   T.stat.ms += performance.now() - t0;
+  if (action) {
+    if (acting.size>=192) acting.delete(acting.keys().next().value);
+    acting.set(key,out);
+    return out;
+  }
   return (AC[key] = out);
 };
 // 2.2.9: 오라는 테두리 선을 그린 뒤 그림 뒤에 깐다 (빛의 가장자리에 선이 서지 않게). 자리는 탈것마다
