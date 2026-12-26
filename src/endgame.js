@@ -1,7 +1,7 @@
 // 열 개의 깃발 — 맺음 뒤: 「다음 세대의 장」 (설계서 r7/endgame_spec.md · 3.3.0 r9/nextgen/SPEC.md)
 // 32번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
 // 그다음 1번부터 32번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
-// 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll } (DS.egFix 가 채움, SAVE_V 그대로)
+// 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll, dawn? } (DS.egFix 가 채움, SAVE_V 그대로)
 //   위쪽은 순수 함수(화면과 봇 tools/campaign.js 가 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -12,7 +12,7 @@ DS.EG = { years: 20, L0: 70, step: 0.35, cap: 2.0, last: DS.SCENARIOS.length, P:
 // <ep EG> 원고에서 온다 (tools/ep2src.js). 손으로 고치지 않는다
 DS.EG_TXT = {
     act: {
-      1: ['저쪽 강도 하늘로 흐른다. 이 이야기는 자장가로 들었다. 끝은 못 듣고 잠들었다.', '저쪽 방앗간도 거꾸로 떠 있다. 저쪽 만석이 소리친다. 「오지 마유!」', '선대 방이 길을 일러 준다. 「왼쪽이다.」 「아니다, 오른쪽이다.」'],
+      1: ['저쪽 강도 하늘로 흐른다. 이 이야기는 자장가로 들었다. 끝은 못 듣고 잠들었다.', '저쪽 방앗간도 거꾸로 떠 있다. 저쪽 만석이 소리친다. 「오지 마유!」', '고리에서 목소리가 들렸다. 「왼쪽이다.」 길이 없었다. 「아, 내 쪽에서 왼쪽.」'],
       2: ['지난 대의 발자국이 모래에 남아 있다. 우리 발보다 조금 크다.', '모래 위에 발자국이 두 줄이다. 지난 대는 여기서 혼자가 아니었다.', '처음 보는 모래톱인데, 어디서 꺼지는지 발이 안다.'],
       3: ['지난 대는 여기서 혼자 떨어졌다. 이번에는 다 같이 뛰어내린다.', '얼어붙은 김 사이로 저쪽 사람들이 웃으며 잔다. 이번에는 우리가 늦지 않는다.', '얼어붙은 온천에 낯익은 등이 엎드려 있다. 이번에는 저쪽 황대웅이다.']
     },
@@ -77,6 +77,7 @@ DS.egFix = function (s) {
   if (ps) { ps.years = +ps.years >= 1 && +ps.years <= 60 ? Math.round(+ps.years) : DS.EG.years; ps.y = Math.max(0, Math.min(ps.years, Math.round(+ps.y || 0))); if (!Array.isArray(ps.L)) ps.L = []; if (!Array.isArray(ps.dead)) ps.dead = []; ps.nl = Math.max(0, +ps.nl || 0); ps.na = Math.max(0, +ps.na || 0); }
   e.roll = (Array.isArray(e.roll) ? e.roll : []).filter(function (r) { return r && typeof r === 'object' && +r.g >= 1; });
   if (s.coffins && Array.isArray(s.coffins.list) && DS.linRecRg) s.coffins.list.forEach(function (r) { if (!(+r.rg >= 1 && +r.rg <= 5)) r.rg = DS.linRecRg(r); if (r.tr) r.tr = 1; var q = s.lin && s.lin.P && s.lin.P[r.pid]; if (!r.seat && q && q.seat) r.seat = q.seat; if (!r.head && q && q.k === 'c' && q.seat && q.seat === s.hero) r.head = 1; });
+  cleanDawn(e);
   if (DS.standFix) DS.standFix(s);      // 2.8 마지막 물결: 치르던 표는 그때까지 막은 물결로 끝낸다
   if (s.chars) s.need = '3.3.0';      // 이 저장을 읽을 최소 판 (앞으로의 판이 거른다 — save.js)
   return s;
@@ -262,6 +263,8 @@ DS.egHouseKids = function (s, alsoYoung) {
 DS.egStart = function (s) {
   if (!DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
+  // 옛 판의 마지막 아침도 선택과 승리 기록이 바뀌기 전에 남긴다.
+  var prev = lastDawn(s); if (prev) e.dawn = prev;
   e.gen += 1; e.on = 1; e.c = {}; delete e.table; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
@@ -564,6 +567,67 @@ DS.egRunAuto = function (s, pol) {
   DS.egClose(s);
   return out;
 };
+// 서막의 공까지 두 별. 마지막 물결은 새 장을 열기 전의 일이라 승리 수에 넣지 않는다.
+// 옛 저장은 끊긴 대를 빼고 센다. 끊긴 기록이 잘렸으면 아직 남아 있는 맺음만 센다.
+function oldDawns(s, g) {
+  var runs = s.runs || {}, history = Array.isArray(runs.hist) ? runs.hist : [], lost = {}, done = {};
+  history.forEach(function (h) { if (h && h.g >= 2 && h.g <= g) lost[h.g] = true; });
+  if (!(runs.n > history.length)) return Math.max(0, g - 1 - Object.keys(lost).length);
+  (s.eg.hist || []).forEach(function (h) { if (h.g >= 2 && h.g <= g && !lost[h.g]) done[h.g] = true; });
+  return Object.keys(done).length;
+}
+function cleanDawn(e) {
+  var d = e.dawn;
+  if (!d || !Number.isInteger(d.g) || d.g < 2 || d.g > e.gen || (e.on && d.g === e.gen) ||
+      !Number.isInteger(d.n) || d.n < 1 || d.n > Math.min(9, d.g - 1) ||
+      (d.k !== 'a' && d.k !== 'b' && d.k !== '')) { delete e.dawn; return; }
+  e.dawn = { g: d.g, n: d.n, k: d.k, r: d.r === 1 ? 1 : 0 };
+}
+// 한 장만 보관한다. 다음 대에 답을 바꿔도 지난 아침은 그때 모습 그대로다.
+// n은 다 켠 뒤에는 9에 머문다. 층이나 보상, 전투용 별과 무관하다.
+function dawnRecord(s, g, n) {
+  var street = txt('close.streets')[n - 1], walk = DS.r2Walk && DS.r2Walk(s, g);
+  return { g: g, n: n, k: street && DS.chPick ? DS.chPick(s, street.id) : '', r: walk && (walk.fin || walk.cur) ? 1 : 0 };
+}
+function lastDawn(s) {
+  var e = s.eg;
+  if (e.dawn) return e.dawn;
+  if (e.gen < 2 || e.on || !e.c || !e.c[DS.EG.last]) return null;
+  var n = Object.keys(e.c).length;
+  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30)) return null;
+  return dawnRecord(s, e.gen, Math.min(9, Math.max(1, oldDawns(s, e.gen))));
+}
+function nextDawn(s) {
+  var e = s.eg, prev = lastDawn(s);
+  return Math.min(9, 1 + (prev ? prev.n : oldDawns(s, e.gen - (e.on ? 1 : 0))));
+}
+DS.egDawnGoal = function (s) {
+  var n = nextDawn(s), t = txt('close.streets')[n - 1];
+  if (!t) return { title: '저쪽 별 열 개가 다 켜졌다', text: '이번에는 한빛탑의 아침 당번을 바꿔 주러 간다.' };
+  var pick = s.eg.on && s.eg.c[t.id] && DS.chPick && DS.chPick(s, t.id);
+  return { title: '저쪽 별 ' + numA(n + 1) + ' 개가 켜졌다. 다음은 ' + t.place,
+    text: t.wait + ' ' + (pick ? t.hint[pick] : '이번 장을 마치면 저곳의 시간이 다시 간다.') };
+};
+// 갈림길이 이 장의 마지막 전투였다면 승리 기록을 남긴 다음에야 답이 들어온다.
+DS.egDawnAnswer = function (s, id, k) {
+  var e = s.eg, d = e && e.dawn, street = d && txt('close.streets')[d.n - 1];
+  if (street && d.g === e.gen && !e.on && !d.k && street.id === +id && e.c && e.c[id]) d.k = k;
+};
+function dawnScene(d) {
+  var t = txt('close.streets')[d.n - 1], watch = txt('close.watch');
+  var row = t ? t[d.k || 'none'] : watch[d.g % watch.length];
+  var count = Math.min(10, d.n + 2), place = t ? t.place : '한빛탑 아침 당번';
+  return { g: d.g, title: place, count: count, prev: t ? count - 1 : count, road: d.r,
+    lines: [row[0], row[2], row[3]].map(function (line, i) {
+      var l = { t: line, pic: 'morning', layer: { n: d.n, k: d.k, r: d.r, step: i } };
+      if (i === 1) l.w = row[1];
+      return l;
+    }) };
+}
+DS.egDawn = function (s) {
+  var d = s && s.eg && lastDawn(s);
+  return d ? dawnScene(d) : null;
+};
 DS.egIntroLines = function () { return lines('intro', {}); };
 // 장을 닫는 낭독: 실패한 이를 맨 앞에, 이번 대에 떠난 이 여섯까지 · 실패한 이의 한 줄 · 두 번 떠난 이 · 관에서 기다리는 수
 DS.egCloseLines = function (g, s) {
@@ -580,9 +644,16 @@ DS.egCloseLines = function (g, s) {
   if (fail && P[fail]) { out = out.concat(lines('close.back', {})); lines('close.wait', {}, h2(fail, g, 13) * 3).forEach(function (l) { out.push(typeof l === 'object' ? l : { w: nm(s, fail), t: [l] }); }); }
   if (twice.length) out = out.concat(lines('close.twice', { list: twice.join(', ') }));
   if (names.length) { out = out.concat(lines('close.flee', {}, r)); if (g >= 3) out = out.concat(lines('close.deep', {}, Math.min(g - 3, 2))); }      // 4.0: 다 흩어지지는 않는다 — 스무 해 뒤 · 맨 밑의 읽히지 않는 이름
-  out = out.concat(lines(g <= 3 ? 'close.end' : 'close.endHead', { h: hn }, r));
-  var cn = (s.coffins && s.coffins.list || []).length; if (cn) out = out.concat(lines('close.cof', { k: numN(cn) }));
-  return flatSpk(out, hn);
+  var d = lastDawn(s);
+  if (!d || d.g !== g) d = dawnRecord(s, g, Math.min(9, Math.max(1, oldDawns(s, g))));
+  var scene = dawnScene(d);
+  var flat = flatSpk(out, hn).map(function (l) {
+    var o = typeof l === 'string' ? { t: l } : l;
+    o.pic = 'starsTwenty'; o.layer = { up: scene.prev }; return o;
+  }).concat(scene.lines);
+  var cn = (s.coffins && s.coffins.list || []).length;
+  if (cn) flat.push({ t: lines('close.cof', { k: numN(cn) })[0], pic: 'starsTwenty', layer: { up: scene.count } });
+  return flat;
 };
 
 // ── 원래 함수 감싸기 (장이 없으면 원래 결과 그대로) ──
@@ -611,6 +682,7 @@ DS.applyClear = function (save, s) {
     var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
     out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
     if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 32번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
+      e.dawn = dawnRecord(save, e.gen, nextDawn(save));
       e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
   return out;
@@ -689,7 +761,7 @@ DS.egQuest = function (s) {
 var sr0 = DS.showResult;
 if (sr0) DS.showResult = function (s, out, cb) {
   var eg = out && out.eg, next = cb;
-  if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), function () { if (cb) cb(); }, eg.g + '대째의 장'); };
+  if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), cb, '한빛탑 문 앞', { shot: { id: 33, gen: eg.g, dawn: DS.egDawn(sv()) } }); };
   var r = sr0(s, out, next);
   if (eg) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
     if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
@@ -743,7 +815,7 @@ DS.egIntro = function (cb) {
 };
 // ── 확인 창 (설계서 ②-가) ──
 function confirmHtml(S) {
-  var F = DS.egForecast(S), g = E(S).gen + 1, T = DS.egT, h = '', c = F.cof, f = F.flag;
+  var F = DS.egForecast(S), sky = DS.egDawnGoal(S), g = E(S).gen + 1, T = DS.egT, h = '', c = F.cof, f = F.flag;
   var sec = function (head, body) { return '<div class="egsec"><h5>' + esc(head) + '</h5>' + linesHtml(body, 'in') + '</div>'; };
   if (DS.standConfirm) { var scf = DS.standConfirm(S); h += sec(scf.h, scf.L); }      // 2.8: 먼저 마지막 물결
   var call = c.have <= 0 ? T('confirm.call.none0', {}) : c.used <= 0 ? T('confirm.call.empty', {}) : c.free <= 0 ? T('confirm.call.base', { u: c.used, f: c.free }).slice(0, 2).concat(T('confirm.call.full', { u: c.used })) : T('confirm.call.base', { u: c.used, f: c.free });
@@ -756,7 +828,7 @@ function confirmHtml(S) {
   h += sec(DS.egT1('confirm.leaveH'), F.leave.length ? [lv] : T('confirm.leave.none', {}));
   if (F.grow.length) h += sec(DS.egT1('confirm.growH'), [F.grow.map(function (x) { return x.name; }).join(', ')]);
   h += sec(DS.PEACE_TXT.cH, DS.PEACE_TXT.cL);      // 2.7.1: 스무 해의 평화 — 모두 1레벨로
-  return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(DS.egT1('confirm.tail'), 'dim') +
+  return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(sky.title + '. ' + sky.text, 'dim') + P_(DS.egT1('confirm.tail'), 'dim') +
     '<button class="btn gold wide" id="egYes">' + esc(DS.egT1('confirm.yes')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('confirm.no')) + '</button></div>';
 }
 DS.egOpenStart = function (parent) {
