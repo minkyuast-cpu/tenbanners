@@ -1096,8 +1096,8 @@ if (VP) VP.drawFin = function (g, L, dt) {
   if (St.vig > 0.01) {
     if (this.lite || cm) { g.fillStyle = 'rgba(10,6,22,' + (St.vig * 0.35).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
     else {      // 한 번 구워 둔 가장자리를 늘여 찍는다 (프레임마다 새로 칠하면 느린 휴대폰에서 무겁다)
-      var vc = St.vigC; if (!vc || vc.w0 !== W || vc.h0 !== H) { vc = St.vigC = document.createElement('canvas'); vc.w0 = W; vc.h0 = H; vc.width = Math.ceil(W / 4); vc.height = Math.ceil(H / 4); var vx = vc.getContext('2d'), vg = vx.createRadialGradient(W / 8, H / 8, Math.min(W, H) / 16, W / 8, H / 8, Math.max(W, H) * 0.175); vg.addColorStop(0, 'rgba(10,6,22,0)'); vg.addColorStop(1, 'rgba(10,6,22,1)'); vx.fillStyle = vg; vx.fillRect(0, 0, vc.width, vc.height); }
-      var va = g.globalAlpha, vs = g.imageSmoothingEnabled, vq = g.imageSmoothingQuality; g.globalAlpha = St.vig; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(vc, 0, 0, W, H); g.globalAlpha = va; g.imageSmoothingEnabled = vs; g.imageSmoothingQuality = vq;
+      var vd = Math.min(2, this.dpr || 1), vc = St.vigC; if (!vc || vc.w0 !== W || vc.h0 !== H) { vc = St.vigC = document.createElement('canvas'); vc.w0 = W; vc.h0 = H; vc.width = Math.round(W * vd); vc.height = Math.round(H * vd); var vx = vc.getContext('2d'); vx.scale(vd, vd); var vg = vx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7); vg.addColorStop(0, 'rgba(10,6,22,0)'); vg.addColorStop(1, 'rgba(10,6,22,1)'); vx.fillStyle = vg; vx.fillRect(0, 0, W, H); }
+      var va = g.globalAlpha, vs = g.imageSmoothingEnabled; g.globalAlpha = St.vig; g.imageSmoothingEnabled = false; g.drawImage(vc, 0, 0, W, H); g.globalAlpha = va; g.imageSmoothingEnabled = vs;
     }
   }
   if (St.dawnT != null) {
