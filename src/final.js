@@ -23,6 +23,7 @@ var F = DS.FINAL = {
   rest: 0.22, restMp: 0.1,            // 고비가 바뀔 때 우리 편이 돌리는 숨 (최대 체력 · 마나의 몫). 고치는 이가 없는 부대도 버티게
   gap: 2.2,                           // 막의 공격(줄 · 별비 · 손 · 옮겨 감)끼리 적어도 이만큼 띄운다 (엔진 초)
   genHp: 0.85,                        // 다음 세대의 장(2대째부터): 김철수 · 왕의 체력 배율에 이만큼 더 (대마다 세기가 오르니 싸움 길이는 비슷하게)
+  genHurt: 1.18,                      // 다음 세대의 장: 우리가 맞는 아픔에 이만큼 더 (대마다 세지는 적의 힘이 큰 공격의 몫에도 닿게)
   p1: { hp: 2.3, atk: 0.85, to: 0.5, leash: 3, skills: ['fin_arc', 'b_cross', 'b_curse'] },
   p2: { waves: 3, more: 1.25, gap: 11, dur: 46, live: 13, cut: 0.45, hands: 3, hand0: 2.5, hand: 5.5, mobHp: 0.55, mobAtk: 0.45, dL: 2 },
   pc: { n: 2, boss: 'pc_duskL', hp: 5, atk: 2.5, bite: 30, dur: 24, now: 6 },      // C: 큰 어스름 (체력 = 힘 × hp 초어치) · now 초에 「지금!」
@@ -31,6 +32,9 @@ var F = DS.FINAL = {
   p5: { to: 0.15, cd0: 1.5, cd: 12, again: 16, wardAt: 2.5, ward: 0.035, wardDur: 6, blast: 0.78, deep: 0.16, rain: 6, dawnHp: 1.6, dawnK: 1.0, heal: 0.6 },      // G: 터지면 최대 체력의 blast · 줄 하나마다 ward 의 방패 · 11단이 있으면 왕이 deep 만큼 되찾는다
   // ── 부대에 맞추기: 힘 = 가주마다 max(공격, 마공) × (11단이면 k11, 아니면 k10) 의 합 ≈ 1초에 내는 피해. 힘 단계 lv = log2(힘 ÷ p0), 0 ~ max. [a, b] 는 a + b × lv
   //   잰 값(왕 앞에서 60초): 81레벨 셋 550 ~ 1,200 · 11단 105 셋 31,000 ~ 53,000. lv: 81레벨 0.1 · 10단 100 0.3 · 각성 +10 1.3 · 11단 하나 3.8 · 11단 셋 5.1
+  //   재어 본 값 (tools/finrate.js · 봇이 32화 앞까지 키운 부대 넷 × 12판 · 자동 · 퇴각 없이): 첫 도전에서 이긴 몫과 가운데 초
+  //     81레벨 79% 153초 · 90~95 98% 149 · 10단 100 98% 123 · 각성 +10 98% 124 · 11단 하나 44% 266 · 11단 105 셋 50% 288 · 110 셋 56% 253 (예전에는 모두 100% · 11단 셋은 20초)
+  //     세 번 진 뒤: 81레벨 98% · 11단 하나 55% · 11단 셋 78%. 다음 세대의 장(2대): 90~95 88% (예전과 같다) · 11단 셋 38%
   pow: { k11: 3.6, k10: 1.35, p0: 1100, max: 6 },
   scale: { herald: [22, 3], king: [44, 16], hurt: [0.9, 0.17, 3], per: [4, 0.8], mob: [0.5, 0.12], mobHp: 0.5 },
   armor: { full: 0.08, back: 0.018, leak: [0.6, -0.06], cap: 0.2, capBack: 0.05 },      // 한꺼번에 최대 체력의 full 까지 · 1초에 back 씩 되돌고 · 넘친 피해는 leak 만 · 그래도 한순간에 cap 은 못 넘는다 (어떤 부대도 고비를 한 방에 건너뛰지 못한다)
@@ -201,7 +205,7 @@ CP.weigh = function (sim) {
   this.w = 1; this.pow = p; this.asc = a; this.allAsc = n > 0 && a === n;
   this.lv = Math.max(0, Math.min(P.max, Math.log(Math.max(1, p) / P.p0) / Math.LN2));
   var q = this.adv.lv / F.help.max; this.up = F.rope.up + (F.help.up - F.rope.up) * q; this.restK = F.rest + (F.help.rest - F.rest) * q; this.swapK = F.swap.heal + (F.help.swap - F.swap.heal) * q;
-  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], this.lv);
+  this.dk = S.hurt[0] + (S.hurt[1] + (F.help.hurt - S.hurt[1]) * q) * Math.min(S.hurt[2], this.lv); if (this.gen >= 2) this.dk *= F.genHurt;
   if (h) this.heavy(h, p * lin(S.herald, this.lv) * this.gk());
   var ad = Math.round(F.pay * (this.more ? F.p2.more : 1)), e = null, pay = (h && h.finPay) || { exp: 0, gold: 0, n: 0 };      // 경험치 · 골드의 합은 예전과 같게 (들머리 초소 + 반 몫짜리 졸개 열둘)
   try { e = sim.mk(this.mobs[0], { x: 0, y: 0, grp: 'fin', L: Math.max(1, this.L - F.p2.dL) }); } catch (x) { e = null; }
