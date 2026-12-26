@@ -138,13 +138,17 @@ CP.vis = function (x, y) { return this.V.onScreen(x, y); };
 CP.burst = function (x, y, cols, n, o) {
   if (!this.V.onScreen(x, y)) return this;
   n = Math.min(Math.ceil(n * this.pk), this.B.parts - this.pn); if (n <= 0) return this;
-  this.pn += n; this.V.burst(x, y, cols, n, o); return this;
+  var start = this.V.parts.length;
+  this.pn += n; this.V.burst(x, y, cols, n, o);
+  if (DS.ultfx && n > 1) DS.ultfx.gift(this, start);
+  return this;
 };
 // 한쪽으로 튀는 알갱이: ang 쪽으로 ±spread (부서진 조각 · 부채꼴 불티). 나머지는 V.burst 와 같다
 CP.spray = function (x, y, cols, n, ang, spread, o) {
   var V = this.V, pool, p, i, a, sp; o = o || {};
   if (!V.onScreen(x, y)) return this;
   n = Math.min(Math.ceil(n * this.pk * (V.fxK < 1 ? V.fxK : 1)), this.B.parts - this.pn, 240 - V.parts.length); if (n <= 0) return this;
+  var start = V.parts.length;
   this.pn += n; pool = V.pfree || (V.pfree = []);
   for (i = 0; i < n; i++) {
     a = ang + (Math.random() - 0.5) * 2 * spread; sp = (o.spd || 40) * (0.5 + Math.random() * 0.8); p = pool.length ? pool.pop() : {};
@@ -154,6 +158,7 @@ CP.spray = function (x, y, cols, n, ang, spread, o) {
     p.k = VX.pkind ? VX.pkind(p.c, o, i, V.lite ? 999 : V.parts.length) : 0;      // 2.15.0: 알갱이의 모양 (view.js)
     V.parts.push(p);
   }
+  if (DS.ultfx && n > 1) DS.ultfx.gift(this, start);
   return this;
 };
 CP.ring = function (x, y, r, col, o) {

@@ -661,14 +661,21 @@ V.drawUltDim = function (g) {
 V.handle = function (evs) {
   var self = this, sim = this.sim;
   // 2.6: 한 기술이 셋 이상에게 같은 가호를 걸면 글자는 쓴 이 머리 위에 한 번만 (「전군 방어↑」) — 유닛마다 뜨던 글자 더미를 걷는다
-  var bi, be, bc = null, bg = null, bk;
+  var bi, be, bc = null, bg = null, bk, volley = null, hits = null;
   for (bi = 0; bi < evs.length; bi++) { be = evs[bi];
+    // 이번 묶음의 실제 타격만 센다. 예고 칸, 빗나간 공격, 같은 사람의 다음 평타는 빼고 사건 원본은 그대로 둔다.
+    if (be.t === 'skill' || be.t === 'beat' || be.t === 'atk' || be.t === 'seqEnd') {
+      var fx = (be.t === 'beat' || (be.t === 'skill' && !be.qid)) && DS.SKFX && DS.SKFX[be.sk];
+      volley = fx && fx.own ? { e: be, count: 0, tag: {}, delay: fx.numberDelay } : null;
+    } else if (volley && be.t === 'hit' && be.by === volley.e.id && be.type !== 'reflect' && be.type !== 'poison' && be.type !== 'burn') {
+      volley.count++; (hits || (hits = []))[bi] = volley;
+    }
     if (be.t === 'skill') { bc = be.id; continue; }
     if (be.t !== 'buff' || !(be.p > 0) || be.s === 'shd' || !bc || !this.vu[bc]) continue;
     bk = bc + '|' + be.s; bg = bg || {}; (bg[bk] || (bg[bk] = [])).push(be);
   }
   if (bg) for (bk in bg) { if (bg[bk].length < 3) continue; try { this.buffAll(bk.split('|')[0], bk.split('|')[1], bg[bk]); } catch (x) {} }
-  evs.forEach(function (e) { try { self.handle1(e, sim); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fx:' + e.t); } });      // r30: 사건 하나의 그림 오류가 나머지를 막지 않게
+  evs.forEach(function (e, i) { try { self.handle1(e, sim, hits && hits[i]); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fx:' + e.t); } });      // r30: 사건 하나의 그림 오류가 나머지를 막지 않게
 };
 V.buffAll = function (cid, st, list) {
   var cv = this.vu[cid], cu = cv && cv.u, i, v, n = 0, sim = this.sim; if (!cu) return;
@@ -708,7 +715,7 @@ function skidMark(g,v) {
   }
   g.restore();
 }
-V.handle1 = function (e, sim) {
+V.handle1 = function (e, sim, volley) {
   var self = this;
   (function () {
     var v = e.id ? self.vu[e.id] : null, u = v && v.u, on = u && self.onScreen(u.x, u.y), ux = u ? u.x + fox(u) : 0, uy = u ? u.y + foy(u) : 0;
@@ -768,11 +775,27 @@ V.handle1 = function (e, sim) {
         var ovk = !!(e.over && mineHit), wkh = !ally && v.wkHit === self.time;      // 2.14.0: 넘치게 끝낸 한 방 · 맞물림이 터진 한 방은 숫자가 크다
         if (ovk) { nS *= 1.3; nP *= 1.4; if (!calmFx()) self.shake = Math.max(self.shake, 0.15); } else if (wkh && !e.crit) { nS *= 1.2; nP *= 1.3; }
         if (uh) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: self.ultHit.c || '#ffd24a', r: u.big ? 12 : 9 }); }
-        // 3배속 난전: 같은 유닛에 아주 짧은 사이로 들어온 보통 피해는 숫자 하나로 합친다 (겹친 숫자 더미 대신 커지는 숫자 하나) — 합칠 때 다시 튄다
+        // 여럿을 동시에 맞혀도 숫자가 첫 동작을 가리지 않게 한다. 치명타와 한 명에게 꽂는 한 방은 크게.
+        var compact = volley && volley.count > 1, hang = 0;
+        if (compact) {
+          nS = Math.min(nS, e.crit ? 1.8 : 1.38); nP = Math.min(nP, e.crit ? 2.1 : 1.58);
+          if (!self.calmN && self.spd < 2 && volley.e.from && volley.delay) hang = volley.delay(v, volley.e.from);
+        }
         if (uh && !e.crit) ncol = '#fff0b0';
-        if (lf && !e.crit && (!lf.big || uh) && lf.col === ncol && lf.t < (self.spd >= 2 ? 0.25 : 0.12) && self.floats.indexOf(lf) >= 0 && /^[0-9]+$/.test(lf.text) && typeof e.v === 'number') { lf.text = String(+lf.text + e.v); lf.t = Math.min(lf.t, 0.04); }
-        else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh || ovk, s: nS, pk: nP, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5, ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
-        self.burst(ux, uy, ['#ffffff', ally ? '#ff8a9a' : '#ffd75e'], e.crit ? 7 : 3, { spd: 30, life: 0.25 });
+        // 빠른 광역 연타는 새 타격에 맞춰 앞 수치를 걷는다. 다른 시전이나 치명타는 건드리지 않는다.
+        var sequence = volley && volley.e.qid;
+        if (compact && sequence && lf && lf.seq === sequence && lf.batch !== volley.tag && !lf.critical && !e.crit) {
+          lf.t = Math.max(lf.t, lf.life * 0.87); fn = 0;
+        }
+        // 배속 중 같은 타격을 묶더라도 서로 다른 기술이나 평타와는 합치지 않는다.
+        if (lf && (volley ? lf.batch === volley.tag : !lf.ult) && !e.crit && (!lf.big || uh) && lf.col === ncol && lf.t < (self.spd >= 2 ? 0.25 : 0.12) && self.floats.indexOf(lf) >= 0 && /^[0-9]+$/.test(lf.text) && typeof e.v === 'number') { lf.text = String(+lf.text + e.v); lf.t = Math.min(lf.t, 0.04); }
+        else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh || ovk, s: nS, pk: nP, delay: hang, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5 - (compact ? 5 : 0), ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
+        if (volley && v.lastNum) {
+          v.lastNum.ult = true; v.lastNum.seq = sequence; v.lastNum.critical = e.crit; v.lastNum.batch = volley.tag;
+        }
+        var firstPart = self.parts.length;
+        self.burst(volley ? v.x : ux, volley ? v.y : uy, ['#ffffff', ally ? '#ff8a9a' : '#ffd75e'], e.crit ? 7 : 3, { spd: 30, life: 0.25 });
+        if (volley && DS.ultfx) DS.ultfx.contact(self, firstPart, volley.e, v.x, v.y);
         if (!ally && e.by && e.by === self.sel && !e.crit) { self.combo = self.time - (self.comboT || -9) < 1.2 ? Math.min(4, (self.combo || 0) + 1) : 0; self.comboT = self.time; }      // r26: 고른 가문의 연타는 소리가 조금씩 오른다
         self.sfx(e.crit ? 'crit' : 'hit', !e.crit && !ally && e.by === self.sel ? Math.pow(2, (self.combo || 0) * 2 / 12) : 1);
         if (e.crit) v.barFlash = 0.08;
@@ -1162,8 +1185,16 @@ V.frame = function (dt, evs) {
   for (i = 0; i < list.length; i++) { if (list[i].occ || list[i].tall) { var oq = list[i].occ || list[i].tall; g.globalAlpha = list[i].occ ? 0.66 : 0.36; if (oq.flip) { g.save(); g.translate(oq.cx * 2, 0); g.scale(-1, 1); g.drawImage(oq.cv, oq.x, oq.y, oq.w, oq.h); g.restore(); } else g.drawImage(oq.cv, oq.x, oq.y, oq.w, oq.h); g.globalAlpha = 1; } else if (list[i].decor) this.drawDecor(g, list[i].decor); else this.drawUnit(g, list[i]); }
   g.imageSmoothingEnabled = false;
   if (this.ultDim) { g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.drawUltDim(g); g.setTransform(s, 0, 0, s, ox, oy); }      // 2.2.5 필살기의 어둠 — 유닛 위, 이펙트 아래
+  if (this.ultNums) this.ultNums.length = 0;
   this.drawFx(g, fdt);
   if (this.skDraw) this.skDraw(g, 1);      // 2.7 기술 연출: 공중의 겹
+  if (this.ultNums && this.ultNums.length) {
+    for (i = 0; i < this.ultNums.length; i++) {
+      var num = this.ultNums[i]; g.globalAlpha = num.numAlpha;
+      drawNum(g, num.text, num.numX, num.numY - num.numScale * 2.5, num.numScale, num.numInk, num.out || '#1b1626', num.ow || 0);
+    }
+    g.globalAlpha = 1;
+  }
   if (this.fin && this.drawFin) { try { this.drawFin(g, 1, fdt); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fin1'); } }      // 2.9: 어스름의 사슬
   if (this.cer) for (var cid in this.cer) { this.drawCer(g, true); break; }
   if (this.lights && GO.light !== 0 && rich) this.drawLights(g, fdt); else if (this.lights) this.lights.length = 0;
@@ -2644,6 +2675,12 @@ function drawFloatNum(v, g, i, p, x, y, sc, col) {
     }
   }
   p.numX = cx; p.numY = cy; p.numSlide = cx - x; p.numLift = Math.max(0, mid - cy);
+  // 숫자 자리는 다른 타격과 함께 정하고 큰 그림 위에 한 번만 쓴다.
+  if (p.ult) {
+    p.numInk = col; p.numScale = sc; p.numAlpha = g.globalAlpha;
+    (v.ultNums || (v.ultNums = [])).push(p);
+    return;
+  }
   drawNum(g, p.text, cx, cy - sc * 2.5, sc, col, p.out || '#1b1626', p.ow || 0);
 }
 V.drawFx = function (g, dt) {
@@ -2702,6 +2739,10 @@ V.drawFx = function (g, dt) {
     if (p.t >= p.life) { pl[i] = pl[pl.length - 1]; pl.pop(); if (pool.length < PMAX) pool.push(p); continue; }      // 2.2.5: 끝에 것을 이 자리로 (splice 없이) · 다 쓴 것은 모아 둔다
     p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     if (sm && p.k) {      // 2.15.0: 모양 있는 알갱이 — 남은 시간의 단계에 맞는 칸 하나 (크기와 옅기는 구워져 있다). 불티 · 반짝임은 모아 두었다가 아래에서 'lighter' 로 한꺼번에
+      if (p.k.facet != null) {
+        if (!this.calmN && !this.lite) DS.ultfx.drawContact(g, p);
+        continue;
+      }
       var pi = (p.t / p.life * PSN) | 0, ps;
       if (pi >= PSN - 2) { ps = p.s * 0.4 + 0.5; g.globalAlpha = pi === PSN - 2 ? 0.4 : 0.14; g.fillStyle = p.c; g.fillRect(p.x + p.s / 2 - ps / 2, p.y + p.s / 2 - ps / 2, ps, ps); g.globalAlpha = 1; continue; }      // 꺼져 가는 마지막 두 단계는 작고 옅어 모양이 보이지 않는다: 값싼 점 하나로
       ps = p.st; if (!ps || ps._q !== fxQ || ps._col !== p.c || ps._k !== p.k || ps._s !== p.s) ps = p.st = partStrip(p.c, p.k, p.s);
