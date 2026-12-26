@@ -12212,6 +12212,14 @@ html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; 
 .ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
 .ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
 html body #app#app .lvbar { display: flex; flex-wrap: wrap; gap: 6px; } html body #app#app .lvbar .lvk { flex: 1 1 22%; min-width: 0; min-height: 46px; }
+
+/* 같은 아침의 다음 줄에서는 화면을 고정하고 기차만 창 한 칸만큼 움직인다. */
+.drama:not(.dr-still) .dr-view svg.eg-morning.eg-next { animation:none }
+@media (prefers-reduced-motion:no-preference) {
+  .drama:not(.dr-still) .eg-morning.eg-next .eg-train { animation:egTrain .65s ease-out both }
+  .eg-morning.eg-reverse { --eg-from:12px }
+}
+@keyframes egTrain { from { translate:var(--eg-from,-12px) 0 } to { translate:0 0 } }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -13417,13 +13425,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.2.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.2.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.2.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.2.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.2.2', date: '2026-12-26', tag: '다음 세대', title: '기차가 다시 간다',
+    lead: '대전역 시계가 한 칸 움직였어요. 기차 안 아이가 창문에 동그라미를 마저 그립니다.',
+    items: [
+      ['새로', '엔딩 뒤 한 장을 마칠 때마다 저쪽 별 하나가 켜져요. 대전역부터 전민동 중앙광장까지, 여덟 곳에 아침이 와요.'],
+      ['새로', '억쇠에게 맡긴 일, 마루와 한 약속, 보리에게 건넨 말에 따라 깨어난 동네의 풍경이 달라져요. 지도에서 이야기 다시 보기를 열면 지난 아침을 볼 수 있어요.'],
+      ['고침', '대가 끊긴 장은 빼고 별을 세요. 열 개를 다 켜고 나면 한빛탑에서 아침 당번을 바꿔 줘요.']
+    ] },
   { ver: '7.2.1', date: '2026-12-26', tag: '마지막 물결', title: '물결은 쌓인다',
     lead: '마지막 물결이 뒤로 갈수록 훨씬 무서워집니다.',
     items: [
@@ -23053,7 +23068,7 @@ var GEN = {
     },
     leaveH: '떠난다 ({yw}라면)', leave: { none: '없다. 모두 {yw}{을를} 넘긴다.', more: ' · {k} 더', head: '(가주)' },
     growH: '자란다',
-    tail: '저쪽 탑의 서른두 곳을 켜러 간다. 적은 더 강하다.',
+    tail: '서른두 곳에서 모두 이겨야 한다. 적은 더 강하다.',
     yes: '문 앞으로 간다', no: '아직'
   },
   pass: {
@@ -23155,7 +23170,7 @@ var GEN = {
     open: ['{n}대째가 문 앞에 섰다.', '빈 갑옷이 무릎을 꿇었다. 속에서 바람 소리가 났다.'],
     call: '갑옷에 걸려 있던 이름을 하나씩 불렀다.',
     light: { pick: ['부를 때마다 갑옷 속의 불빛이 하나씩 걸어 나왔다.', ['이름 하나에 불빛 하나. 하늘로 올라가다가', '한 번씩 뒤를 돌아보았다.'], '부를 때마다 갑옷이 가벼워졌다. 마지막에는 바람에 덜컹거렸다.'] },
-    thank: { pick: ['풀려난 빛 하나가 {a}의 목소리로 웃었다.', ['빛 하나가 멈칫하더니 {a}의 목소리를 냈다.', '「…단톡방이 어느 쪽이지.」'], ['마지막 빛이 {a}의 목소리로 대답했다.', '「여기 있어.」']] },      // 풀려난 이름의 한마디. {a} 이 대에 떠난 이 (관에서 대답이 없던 이는 빼고)
+    thank: { pick: ['풀려난 빛 하나가 {a}의 목소리로 웃었다.', ['빛 하나가 멈칫하더니 {a}의 목소리를 냈다.', '「…내 목소리, 거기까지 들려?」'], ['마지막 빛이 {a}의 목소리로 대답했다.', '「여기 있어.」']] },      // 풀려난 이름의 한마디. {a} 이 대에 떠난 이 (관에서 대답이 없던 이는 빼고)
     peace: ['{p}대째가 막은 물결 {ww}.', '그 {yw}의 평화가 끝났다.'], peace0: ['{p}대째가 지킨 {yw}의 평화가 끝났다.'],      // 2.8: 이 대를 연 마지막 물결
     flee: { pick: [['갑옷이 와르르 무너졌다. 빈 투구 하나가 문틈으로 굴러갔다.', { w: '어스름의 왕', t: ['문 앞에서 또 뵙겠습니다.', '몇 해 뒤일지는 물결이 정하겠지요.'] }],
                    ['갑옷이 스스로 투구를 주워 썼다. 꾸벅 인사했다.', { w: '어스름의 왕', t: ['여러분은 부르고, 세상은 잊습니다.', '저는 기다리기만 하면 됩니다.'] }],
@@ -23164,8 +23179,55 @@ var GEN = {
     deep: { pick: ['굴러가는 투구 안쪽이 잠깐 보였다. 하루하루 금을 그은 자국이 빽빽했다.', ['투구 안쪽 맨 끝에 작은 글씨가 있었다.', '읽기 전에 투구가 닫혔다.'],
                    ['이번에는 투구 안쪽의 글씨를 읽었다.', '「다음 분께. 문은 열어 두세요.」', '저쪽 탑에 혼자 서 있던 사람의 글씨였다.', { w: '어스름의 왕', t: ['그래서 열어 두었습니다.', '시키신 대로요.', '…제가 뭘 잘못 읽었습니까?'] }],
                    '투구 안쪽의 글씨는 이제 다들 외운다. 「다음 분께. 문은 열어 두세요.」'] },      // 3대째부터 차례로 (5대째에 글씨를 읽는다). 엔딩의 「다음 분.」과 이어진다
-    end: { pick: [['저쪽 하늘에서 꺼졌던 별 하나가 켜졌다.', { w: '김철수', t: ['하나 켰네.', '한 대에 하나면 된다. 안 급하다.'] }], ['저쪽 하늘에 별이 하나 더 켜졌다. 꿈돌이가 셋을 세었다.', { w: '김철수', t: ['나는 혼자 다 하려다가', '이천 년에 하나도 못 켰다.'] }]] },
-    endHead: { pick: [['저쪽 하늘에 별이 하나 더 켜졌다.', { w: '{h}', t: ['다음 별은 다음 사람 몫입니다.', '자리는 닦아 두겠습니다.'] }], ['저쪽 하늘에 별이 하나 더 켜졌다.', { w: '{h}', t: ['끝내는 게 아닙니다.', '넘겨주는 겁니다.'] }]] },
+    // 저쪽 탑에서는 한 별이 대전 하나다. 문이 열릴 때 그중 한 동네의 아침을 본다.
+    // 한 장의 끝 세 줄. 어느 길로 왔든, 이 대에서 한 약속을 지킨다. 답이 없는 옛 장은 따로 쓴다.
+    streets: [
+      { place: '대전역', id: 3, wait: '기차가 서 있다. 창문에 아이가 그리다 만 동그라미가 있다.',
+        hint: { a: '억쇠가 어귀에서 역 쪽으로 등을 돌려 놓았다.', b: '억쇠가 걷다 말고 지게를 내려놓았다. 승강장에 뭔가 떨어져 있다.' },
+        a: ['대전역 시계가 한 칸 갔다. 기차가 움직이자 아이가 창문에 동그라미를 마저 그렸다.', '기차 안의 아이', '엄마, 저 불 또 보여! 아까부터 우릴 따라와!', '전민동 어귀에 앉은 억쇠가 기차를 따라 등을 천천히 돌리고 있었다.'],
+        b: ['대전역 시계가 한 칸 갔다. 막 떠나려던 기차 옆으로 억쇠가 지게를 지고 달렸다.', '억쇠', '기차 좀 세워 봐유! 저 꼬마가 가방을 놓고 갔슈!', '창문으로 아이가 손을 내밀었다. 지게 한가운데 노란 책가방 하나가 달랑 매달려 있었다.'],
+        none: ['대전역 시계가 한 칸 갔다. 아이가 창문에 동그라미를 마저 그렸다.', '기차 안의 아이', '봐, 엄마. 여기에 귀 두 개만 붙이면 돼.', '토끼 한 마리가 기차를 타고 대전을 떠났다.'] },
+      { place: '유성온천', id: 13, wait: '발을 담근 할아버지 무릎 위에 김 한 줄기가 멈춰 있다.',
+        hint: { a: '왕릉을 지킨 요리사가 국자를 들고 온천으로 향했다.', b: '왕릉에서 밤을 샜다. 발만 잠깐 담그고 가자.' },
+        a: ['유성온천에 다시 김이 올랐다. 왕릉에서 밤을 새운 요리사가 맨 먼저 발을 담갔다.', '요리사', '아이고, 시원하다. …어르신, 왜 다들 발을 빼세요?', '손에 든 국자를 보고 국을 끓이는 줄 알았단다.'],
+        b: ['왕릉에서 밤을 새우고 돌아오니 유성온천에 다시 김이 올랐다.', '발을 담근 할아버지', '자다 물에 빠지겠어. 이리 기대. 이번엔 내가 봐 줄게.', '눈을 뜨니 해가 높았다. 할아버지의 한쪽 어깨가 푹 젖어 있었다.'],
+        none: ['유성온천에서 김이 피어올랐다. 할아버지 입에서 긴 한숨이 나왔다.', '발을 담근 할아버지', '어휴, 이제야 발이 좀 녹네.', '옆에 앉은 사람들이 한꺼번에 발가락을 꼼지락거렸다.'] },
+      { place: '중앙시장', id: 24, wait: '가게 문이 반쯤 열려 있다. 아이가 깨진 접시를 들고 서 있다.',
+        hint: { a: '보리가 아이 앞에 앉았다. 자기가 들었던 말을 해 주려나 보다.', b: '보리가 속상할 때는 솔직히 말하기로 한 약속을 떠올렸다.' },
+        a: ['중앙시장 문이 마저 열렸다. 아이가 깨진 접시를 내밀자 보리가 조각 하나를 집었다.', '보리', '괜찮아. 나도 누가 그렇게 말해 줬어. 근데 이 꽃무늬 참 예쁘다.', '둘은 조각을 주워 화분에 붙였다. 봄이 오기 전에 꽃이 피었다.'],
+        b: ['중앙시장 문이 마저 열렸다. 아끼던 접시가 깨졌다. 보리가 입을 열었다.', '보리', '나 지금 좀 속상해. …가지 마. 너랑 고른 거라 더 그랬어.', '아이가 보리 옆에 쪼그려 앉았다. 둘이서 꽃무늬를 하나씩 맞췄다.'],
+        none: ['중앙시장 문이 마저 열렸다. 깨진 접시 조각을 아이가 하나씩 주웠다.', '시장 아주머니', '잠깐. 그 조각은 저기 붙이면 딱 맞겠다.', '가게 앞 화분에 꽃무늬가 하나 늘었다.'] },
+      { place: '갑천 징검다리', id: 3, wait: '징검다리 한가운데서 빨간 장화 한 짝이 물 위에 떠 있다.',
+        hint: { a: '어귀에 앉은 억쇠가 등불을 물 쪽으로 낮췄다.', b: '우리와 걷던 억쇠가 지게를 벗고 소매를 걷었다.' },
+        a: ['갑천이 흐르기 시작했다. 억쇠가 어귀에서 등을 낮추자 물 위에 빨간 점이 보였다.', '억쇠', '저기유! 저 오리가 물고 가유!', '오리 뒤에는 오리 새끼 여섯 마리와 장화 주인이 줄을 지어 헤엄치고 있었다.'],
+        b: ['갑천이 흐르기 시작했다. 억쇠가 지게를 물에 담갔다가 천천히 들어 올렸다.', '억쇠', '장화 한 짝 맞쥬? 딸려 온 건 어쩐대유?', '오리 새끼 여섯 마리가 지게를 타고 징검다리를 건넜다.'],
+        none: ['갑천이 흐르기 시작했다. 장화 한 짝이 물살을 타고 내려갔다.', '장화 주인', '잡았다! …어, 너는 왜 여기 있어?', '장화 속에서 오리 새끼 한 마리가 고개를 내밀었다.'] },
+      { place: '한밭수목원', id: 13, wait: '나뭇잎 끝에 물방울이 매달려 있다. 바로 아래에 빈 벤치가 있다.',
+        hint: { a: '밤 당번을 마친 요리사가 빈 벤치를 보고 하품했다.', b: '밤마다 왕릉에 들렀더니 오늘은 마루가 우리를 찾아왔다.' },
+        a: ['한밭수목원에 이슬이 떨어졌다. 왕릉에서 밤을 샌 요리사가 벤치에 누웠다.', '요리사', '국자는 여기 둘 테니 다음 사람 오면 깨워 줘요.', '다음 사람은 국자만 살짝 빼 갔다. 빈손에 따뜻한 군밤 한 알을 쥐여 줬다.'],
+        b: ['한밭수목원에 이슬이 떨어졌다. 벤치에 맹주가 밤마다 왕릉에 들고 가던 베개가 있었다.', '마루', '짐이 자는 동안 너는 언제 잤느냐. 자, 오늘 밤은 내가 서마.', '맹주가 눈을 감았다. 마루가 발끝으로 조용히 낙엽을 밀어 냈다.'],
+        none: ['한밭수목원에 이슬이 떨어졌다. 벤치 아래에서 고양이가 튀어나왔다.', '공원지기', '잘 잤니? 난 네가 거기 있는 줄도 몰랐다.', '고양이가 빈 벤치 위로 올라가 다시 잠들었다.'] },
+      { place: '으능정이', id: 24, wait: '하늘길 아래 빵집. 문에 달린 종이 비스듬히 떠 있다.',
+        hint: { a: '보리가 늦는 아이 몫으로 빵을 반 갈라 두었다.', b: '보리가 문밖을 내다봤다. 오늘도 아이가 늦는다.' },
+        a: ['으능정이 빵집 문에서 딸랑 소리가 났다. 문밖에 지각한 아이가 서 있었다.', '보리', '늦어도 괜찮아. 여기 네 몫 남겨 놨어.', '아이가 반쪽 남은 튀김소보루를 또 반으로 갈랐다. 문 뒤에 동생이 숨어 있었다.'],
+        b: ['으능정이 빵집 문에서 딸랑 소리가 났다. 늦은 아이가 눈치를 살폈다.', '보리', '기다리다가 화났지. 그래서 네 빵을 한 입 먹었어.', '아이가 빵을 돌려 보더니 웃었다. 「언니, 이건 세 입인데요.」'],
+        none: ['으능정이 빵집 문에서 딸랑 소리가 났다. 아이가 빵 봉지를 끌어안았다.', '빵집 아이', '따뜻해! 아까 구운 거 맞죠?', '봉지를 열자 고소한 냄새가 한꺼번에 골목으로 퍼졌다.'] },
+      { place: '엑스포다리', id: 3, wait: '다리 위에서 자전거 두 바퀴가 나란히 공중에 떠 있다.',
+        hint: { a: '어귀에 앉은 억쇠가 자전거를 비출 준비를 한다.', b: '함께 걷던 억쇠의 지게에서 달그락 소리가 났다.' },
+        a: ['엑스포다리에 자전거가 턱 내려앉았다. 억쇠가 어귀에서 등을 비췄다.', '자전거 탄 아이', '아빠, 이제 뒤에서 안 잡아 줘도 돼!', '그림자가 하나였다. 아빠는 벌써 다리 저 끝에서 두 손을 흔들고 있었다.'],
+        b: ['엑스포다리에 자전거가 턱 내려앉았다. 억쇠의 지게에서 작은 바퀴 두 개가 굴러 나왔다.', '억쇠', '이제 이거 안 달아도 돼유? 그럼 지가 써도 될까유?', '그날부터 억쇠의 지게는 내리막에서 누구보다 빨랐다.'],
+        none: ['엑스포다리에 자전거가 턱 내려앉았다. 아이가 힘껏 페달을 밟았다.', '자전거 탄 아이', '아빠, 나 혼자 왔어!', '아빠가 달려왔다. 아이는 아직 멈추는 법을 몰랐다.'] },
+      { place: '전민동 중앙광장', id: 24, wait: '둥근 광장에 아이들이 두 팔을 벌리고 서 있다. 술래의 손끝이 닿기 직전이다.',
+        hint: { a: '보리가 머뭇거렸다. 이번에는 아이들이 먼저 손을 내밀었다.', b: '보리가 아이들 앞에 섰다. 얼마나 기다렸는지 물어볼 참이다.' },
+        a: ['마지막 별이 켜졌다. 전민동 중앙광장에서 술래가 보리의 손끝을 쳤다. 「땡!」', '보리', '얘들아, 나도 그냥 끼워 주는 거야?', '「그럼요.」 아이들이 보리의 손을 잡았다. 저쪽 별 열 개가 다 켜졌다.'],
+        b: ['마지막 별이 켜졌다. 전민동 중앙광장에서 술래가 보리의 손끝을 쳤다. 「땡!」', '보리', '나 때문에 오래 기다렸지? 화났으면 화났다고 해도 돼.', '「엄청요! 그러니까 한 판 더 해요.」 저쪽 별 열 개가 다 켜졌다.'],
+        none: ['마지막 별이 켜졌다. 전민동 중앙광장에서 술래가 아이의 손끝을 쳤다. 「땡!」', '술래', '하나, 둘… 열! 이제 다 있네.', '제일 늦게 풀려난 아이가 다음 술래를 맡았다. 저쪽 별 열 개가 다 켜졌다.'] }
+    ],
+    watch: [
+      ['저쪽 별 열 개가 밤새 환했다. 한빛탑 문밖에 작은 의자가 하나 더 놓였다.', '문을 지키는 아이', '옆에 앉아도 돼요? 혼자 있으면 자꾸 졸려서요.', '둘이 꾸벅꾸벅 졸았다. 아침에 보니 어깨마다 담요가 한 장씩 덮여 있었다.'],
+      ['저쪽 별 열 개가 다 보였다. 전민동 회관 지붕에 누가 유리창을 달았다.', '회관 할머니', '비는 새고 별은 봐야겠고. 이게 딱이지.', '바닥에서 빗물을 받던 양동이는 오늘부터 꽃병이 됐다.'],
+      ['별 열 개가 모두 밝았다. 한빛탑에서 아침 당번을 부르자 사방에서 발소리가 났다.', '아침 당번', '저기요, 교대하러 왔는데요. 줄이 어디까지예요?', '맨 뒤에 선 사람이 손을 들었다. 갑천 건너편이었다.']
+    ],
     more: ' 그 밖에도 {k}.',
     back: '문 너머에서 한 줄이 돌아왔다.',
     wait: { pick: ['…가는 중이다.', '…종소리는 들었다.', '…다섯 분만 더.'] },
@@ -56930,7 +56992,7 @@ function play(ev) {
 // 열 개의 깃발 — 맺음 뒤: 「다음 세대의 장」 (설계서 r7/endgame_spec.md · 3.3.0 r9/nextgen/SPEC.md)
 // 32번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
 // 그다음 1번부터 32번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
-// 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll } (DS.egFix 가 채움, SAVE_V 그대로)
+// 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll, dawn? } (DS.egFix 가 채움, SAVE_V 그대로)
 //   위쪽은 순수 함수(화면과 봇 tools/campaign.js 가 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -56941,7 +57003,7 @@ DS.EG = { years: 20, L0: 70, step: 0.35, cap: 2.0, last: DS.SCENARIOS.length, P:
 // <ep EG> 원고에서 온다 (tools/ep2src.js). 손으로 고치지 않는다
 DS.EG_TXT = {
     act: {
-      1: ['저쪽 강도 하늘로 흐른다. 이 이야기는 자장가로 들었다. 끝은 못 듣고 잠들었다.', '저쪽 방앗간도 거꾸로 떠 있다. 저쪽 만석이 소리친다. 「오지 마유!」', '선대 방이 길을 일러 준다. 「왼쪽이다.」 「아니다, 오른쪽이다.」'],
+      1: ['저쪽 강도 하늘로 흐른다. 이 이야기는 자장가로 들었다. 끝은 못 듣고 잠들었다.', '저쪽 방앗간도 거꾸로 떠 있다. 저쪽 만석이 소리친다. 「오지 마유!」', '고리에서 목소리가 들렸다. 「왼쪽이다.」 길이 없었다. 「아, 내 쪽에서 왼쪽.」'],
       2: ['지난 대의 발자국이 모래에 남아 있다. 우리 발보다 조금 크다.', '모래 위에 발자국이 두 줄이다. 지난 대는 여기서 혼자가 아니었다.', '처음 보는 모래톱인데, 어디서 꺼지는지 발이 안다.'],
       3: ['지난 대는 여기서 혼자 떨어졌다. 이번에는 다 같이 뛰어내린다.', '얼어붙은 김 사이로 저쪽 사람들이 웃으며 잔다. 이번에는 우리가 늦지 않는다.', '얼어붙은 온천에 낯익은 등이 엎드려 있다. 이번에는 저쪽 황대웅이다.']
     },
@@ -57006,6 +57068,7 @@ DS.egFix = function (s) {
   if (ps) { ps.years = +ps.years >= 1 && +ps.years <= 60 ? Math.round(+ps.years) : DS.EG.years; ps.y = Math.max(0, Math.min(ps.years, Math.round(+ps.y || 0))); if (!Array.isArray(ps.L)) ps.L = []; if (!Array.isArray(ps.dead)) ps.dead = []; ps.nl = Math.max(0, +ps.nl || 0); ps.na = Math.max(0, +ps.na || 0); }
   e.roll = (Array.isArray(e.roll) ? e.roll : []).filter(function (r) { return r && typeof r === 'object' && +r.g >= 1; });
   if (s.coffins && Array.isArray(s.coffins.list) && DS.linRecRg) s.coffins.list.forEach(function (r) { if (!(+r.rg >= 1 && +r.rg <= 5)) r.rg = DS.linRecRg(r); if (r.tr) r.tr = 1; var q = s.lin && s.lin.P && s.lin.P[r.pid]; if (!r.seat && q && q.seat) r.seat = q.seat; if (!r.head && q && q.k === 'c' && q.seat && q.seat === s.hero) r.head = 1; });
+  cleanDawn(e);
   if (DS.standFix) DS.standFix(s);      // 2.8 마지막 물결: 치르던 표는 그때까지 막은 물결로 끝낸다
   if (s.chars) s.need = '3.3.0';      // 이 저장을 읽을 최소 판 (앞으로의 판이 거른다 — save.js)
   return s;
@@ -57191,6 +57254,8 @@ DS.egHouseKids = function (s, alsoYoung) {
 DS.egStart = function (s) {
   if (!DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
+  // 옛 판의 마지막 아침도 선택과 승리 기록이 바뀌기 전에 남긴다.
+  var prev = lastDawn(s); if (prev) e.dawn = prev;
   e.gen += 1; e.on = 1; e.c = {}; delete e.table; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
@@ -57493,6 +57558,67 @@ DS.egRunAuto = function (s, pol) {
   DS.egClose(s);
   return out;
 };
+// 서막의 공까지 두 별. 마지막 물결은 새 장을 열기 전의 일이라 승리 수에 넣지 않는다.
+// 옛 저장은 끊긴 대를 빼고 센다. 끊긴 기록이 잘렸으면 아직 남아 있는 맺음만 센다.
+function oldDawns(s, g) {
+  var runs = s.runs || {}, history = Array.isArray(runs.hist) ? runs.hist : [], lost = {}, done = {};
+  history.forEach(function (h) { if (h && h.g >= 2 && h.g <= g) lost[h.g] = true; });
+  if (!(runs.n > history.length)) return Math.max(0, g - 1 - Object.keys(lost).length);
+  (s.eg.hist || []).forEach(function (h) { if (h.g >= 2 && h.g <= g && !lost[h.g]) done[h.g] = true; });
+  return Object.keys(done).length;
+}
+function cleanDawn(e) {
+  var d = e.dawn;
+  if (!d || !Number.isInteger(d.g) || d.g < 2 || d.g > e.gen || (e.on && d.g === e.gen) ||
+      !Number.isInteger(d.n) || d.n < 1 || d.n > Math.min(9, d.g - 1) ||
+      (d.k !== 'a' && d.k !== 'b' && d.k !== '')) { delete e.dawn; return; }
+  e.dawn = { g: d.g, n: d.n, k: d.k, r: d.r === 1 ? 1 : 0 };
+}
+// 한 장만 보관한다. 다음 대에 답을 바꿔도 지난 아침은 그때 모습 그대로다.
+// n은 다 켠 뒤에는 9에 머문다. 층이나 보상, 전투용 별과 무관하다.
+function dawnRecord(s, g, n) {
+  var street = txt('close.streets')[n - 1], walk = DS.r2Walk && DS.r2Walk(s, g);
+  return { g: g, n: n, k: street && DS.chPick ? DS.chPick(s, street.id) : '', r: walk && (walk.fin || walk.cur) ? 1 : 0 };
+}
+function lastDawn(s) {
+  var e = s.eg;
+  if (e.dawn) return e.dawn;
+  if (e.gen < 2 || e.on || !e.c || !e.c[DS.EG.last]) return null;
+  var n = Object.keys(e.c).length;
+  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30)) return null;
+  return dawnRecord(s, e.gen, Math.min(9, Math.max(1, oldDawns(s, e.gen))));
+}
+function nextDawn(s) {
+  var e = s.eg, prev = lastDawn(s);
+  return Math.min(9, 1 + (prev ? prev.n : oldDawns(s, e.gen - (e.on ? 1 : 0))));
+}
+DS.egDawnGoal = function (s) {
+  var n = nextDawn(s), t = txt('close.streets')[n - 1];
+  if (!t) return { title: '저쪽 별 열 개가 다 켜졌다', text: '이번에는 한빛탑의 아침 당번을 바꿔 주러 간다.' };
+  var pick = s.eg.on && s.eg.c[t.id] && DS.chPick && DS.chPick(s, t.id);
+  return { title: '저쪽 별 ' + numA(n + 1) + ' 개가 켜졌다. 다음은 ' + t.place,
+    text: t.wait + ' ' + (pick ? t.hint[pick] : '이번 장을 마치면 저곳의 시간이 다시 간다.') };
+};
+// 갈림길이 이 장의 마지막 전투였다면 승리 기록을 남긴 다음에야 답이 들어온다.
+DS.egDawnAnswer = function (s, id, k) {
+  var e = s.eg, d = e && e.dawn, street = d && txt('close.streets')[d.n - 1];
+  if (street && d.g === e.gen && !e.on && !d.k && street.id === +id && e.c && e.c[id]) d.k = k;
+};
+function dawnScene(d) {
+  var t = txt('close.streets')[d.n - 1], watch = txt('close.watch');
+  var row = t ? t[d.k || 'none'] : watch[d.g % watch.length];
+  var count = Math.min(10, d.n + 2), place = t ? t.place : '한빛탑 아침 당번';
+  return { g: d.g, title: place, count: count, prev: t ? count - 1 : count, road: d.r,
+    lines: [row[0], row[2], row[3]].map(function (line, i) {
+      var l = { t: line, pic: 'morning', layer: { n: d.n, k: d.k, r: d.r, step: i } };
+      if (i === 1) l.w = row[1];
+      return l;
+    }) };
+}
+DS.egDawn = function (s) {
+  var d = s && s.eg && lastDawn(s);
+  return d ? dawnScene(d) : null;
+};
 DS.egIntroLines = function () { return lines('intro', {}); };
 // 장을 닫는 낭독: 실패한 이를 맨 앞에, 이번 대에 떠난 이 여섯까지 · 실패한 이의 한 줄 · 두 번 떠난 이 · 관에서 기다리는 수
 DS.egCloseLines = function (g, s) {
@@ -57509,9 +57635,16 @@ DS.egCloseLines = function (g, s) {
   if (fail && P[fail]) { out = out.concat(lines('close.back', {})); lines('close.wait', {}, h2(fail, g, 13) * 3).forEach(function (l) { out.push(typeof l === 'object' ? l : { w: nm(s, fail), t: [l] }); }); }
   if (twice.length) out = out.concat(lines('close.twice', { list: twice.join(', ') }));
   if (names.length) { out = out.concat(lines('close.flee', {}, r)); if (g >= 3) out = out.concat(lines('close.deep', {}, Math.min(g - 3, 2))); }      // 4.0: 다 흩어지지는 않는다 — 스무 해 뒤 · 맨 밑의 읽히지 않는 이름
-  out = out.concat(lines(g <= 3 ? 'close.end' : 'close.endHead', { h: hn }, r));
-  var cn = (s.coffins && s.coffins.list || []).length; if (cn) out = out.concat(lines('close.cof', { k: numN(cn) }));
-  return flatSpk(out, hn);
+  var d = lastDawn(s);
+  if (!d || d.g !== g) d = dawnRecord(s, g, Math.min(9, Math.max(1, oldDawns(s, g))));
+  var scene = dawnScene(d);
+  var flat = flatSpk(out, hn).map(function (l) {
+    var o = typeof l === 'string' ? { t: l } : l;
+    o.pic = 'starsTwenty'; o.layer = { up: scene.prev }; return o;
+  }).concat(scene.lines);
+  var cn = (s.coffins && s.coffins.list || []).length;
+  if (cn) flat.push({ t: lines('close.cof', { k: numN(cn) })[0], pic: 'starsTwenty', layer: { up: scene.count } });
+  return flat;
 };
 
 // ── 원래 함수 감싸기 (장이 없으면 원래 결과 그대로) ──
@@ -57540,6 +57673,7 @@ DS.applyClear = function (save, s) {
     var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
     out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
     if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 32번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
+      e.dawn = dawnRecord(save, e.gen, nextDawn(save));
       e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
   }
   return out;
@@ -57618,7 +57752,7 @@ DS.egQuest = function (s) {
 var sr0 = DS.showResult;
 if (sr0) DS.showResult = function (s, out, cb) {
   var eg = out && out.eg, next = cb;
-  if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), function () { if (cb) cb(); }, eg.g + '대째의 장'); };
+  if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), cb, '한빛탑 문 앞', { shot: { id: 33, gen: eg.g, dawn: DS.egDawn(sv()) } }); };
   var r = sr0(s, out, next);
   if (eg) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
     if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
@@ -57672,7 +57806,7 @@ DS.egIntro = function (cb) {
 };
 // ── 확인 창 (설계서 ②-가) ──
 function confirmHtml(S) {
-  var F = DS.egForecast(S), g = E(S).gen + 1, T = DS.egT, h = '', c = F.cof, f = F.flag;
+  var F = DS.egForecast(S), sky = DS.egDawnGoal(S), g = E(S).gen + 1, T = DS.egT, h = '', c = F.cof, f = F.flag;
   var sec = function (head, body) { return '<div class="egsec"><h5>' + esc(head) + '</h5>' + linesHtml(body, 'in') + '</div>'; };
   if (DS.standConfirm) { var scf = DS.standConfirm(S); h += sec(scf.h, scf.L); }      // 2.8: 먼저 마지막 물결
   var call = c.have <= 0 ? T('confirm.call.none0', {}) : c.used <= 0 ? T('confirm.call.empty', {}) : c.free <= 0 ? T('confirm.call.base', { u: c.used, f: c.free }).slice(0, 2).concat(T('confirm.call.full', { u: c.used })) : T('confirm.call.base', { u: c.used, f: c.free });
@@ -57685,7 +57819,7 @@ function confirmHtml(S) {
   h += sec(DS.egT1('confirm.leaveH'), F.leave.length ? [lv] : T('confirm.leave.none', {}));
   if (F.grow.length) h += sec(DS.egT1('confirm.growH'), [F.grow.map(function (x) { return x.name; }).join(', ')]);
   h += sec(DS.PEACE_TXT.cH, DS.PEACE_TXT.cL);      // 2.7.1: 스무 해의 평화 — 모두 1레벨로
-  return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(DS.egT1('confirm.tail'), 'dim') +
+  return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(sky.title + '. ' + sky.text, 'dim') + P_(DS.egT1('confirm.tail'), 'dim') +
     '<button class="btn gold wide" id="egYes">' + esc(DS.egT1('confirm.yes')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('confirm.no')) + '</button></div>';
 }
 DS.egOpenStart = function (parent) {
@@ -64087,6 +64221,7 @@ DS.chSet = function (s, n, k, sc) {
     if (old) c.back = old;
   }
   c[n] = k; if (s.chPend && +s.chPend.n === +n) delete s.chPend;
+  if (DS.egDawnAnswer && completed(s, DS.egGen(s))) DS.egDawnAnswer(s, n, k);
   return give(s, n, k, sc || (DS.scn ? DS.scn(n) : null));
 };
 // 순서가 자유로운 장에서는 갈림길이 서른 번째 승리일 수 있다.
@@ -65292,6 +65427,91 @@ function circle(x,y,r,c,a){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill=
 function group(t,x,a){return '<g transform="'+t+'" '+(a||'')+'>'+x+'</g>';}
 function stroke(d,c,w){return path(d,'none','stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"');}
 function rect(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';}
+// 저쪽 대전. 화면 가운데에 별 열 자리와 한빛탑을 둬서 작은 폰에서도 글에 가리지 않는다.
+// 집집마다 불이 켜지고, 마지막 한 줄에서야 지게에 실린 것이나 물에 뜬 것이 보인다.
+var morningSerial=0;
+DS.PIC=DS.PIC||{};
+DS.PIC.morning=function(L){
+  var id='wake'+(++morningSerial), n=L.n, step=L.step, end=step===2, k=L.k, ink='#13172f', gold='#ffd287';
+  var lit=Math.min(n+2,10), order=[4,5,3,6,2,7,1,8,0,9];
+  var url=function(key){return 'url(#'+id+key+')';};
+  function wash(key,cols){return '<linearGradient id="'+id+key+'" x2="0" y2="1">'+cols.map(function(c,i){return '<stop offset="'+i/(cols.length-1)+'" stop-color="'+c+'"/>';}).join('')+'</linearGradient>';}
+  function shine(x,y,r){return circle(x,y,r,url('glow'));}
+  function beam(x,y,s){return group('translate('+x+' '+y+') scale('+s+')',shine(0,0,29)+path('M0 -14L2 -2L10 0L2 2L0 14L-2 2L-10 0L-2 -2Z','#fff8d4')+circle(0,0,3,'white'));}
+  var sky=end?['#121939','#444575','#c4757d','#ffbf77','#ffe1a4']:['#080f29','#1b2855','#454577','#a96077','#ffb675'];
+  var a='<svg class="eg-morning' + (step?' eg-next':'') + (L.r?' eg-reverse':'') + '" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    wash('sky',sky)+wash('water',[sky[3],'#42416b','#131936'])+wash('glass',['#fff2b5','#f7a668','#bb5f52'])+
+    '<radialGradient id="'+id+'glow"><stop stop-color="#fff2ac"/><stop offset=".35" stop-color="#ffb859" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a56" stop-opacity="0"/></radialGradient></defs>';
+  a+=rect(0,0,360,700,'#0e1020')+rect(0,0,360,335,url('sky'));
+  a+=repeat(83,function(i){return circle((i*233)%360,(17*i*i+31*i)%239,i%7?.6:1.1,'#fff3ec','opacity=".55"');});
+  a+=path('M0 259L83 253L114 256L48 257L84 260ZM198 227L351 216L360 223L284 225L300 228Z','#ffcbb438');
+  for(var i=0;i<10;i++){
+    var x=63+i*26, y=151+Math.round((i-4.5)*(i-4.5)*2.6);
+    a+=order.indexOf(i)<lit?'<g class="eg-lit">'+beam(x,y,n<9&&i===order[lit-1]?1.28:.78)+'</g>':circle(x,y,3.8,'none','stroke="#c9c9ef" opacity=".52"');
+  }
+  a+=shine(229,301,97)+circle(229,312-step*6,29,'#ffecb2')+
+    path('M0 274L25 270L45 279L77 273L122 289L163 292L203 302L248 291L265 293L323 261L360 273V330H0Z','#685074')+
+    path('M0 286L25 294L48 284L77 295L110 289L212 314L259 306L317 278L360 292V330H0Z','#39345a');
+  a+=repeat(27,function(i){
+    var x=i*14, y=309-(i*31%24);
+    return rect(x,y,13,331-y,'#242441')+rect(x+2,y-3,7,4,'#242441')+repeat(6,function(j){
+      return rect(x+3+j%2*5,y+3+Math.floor(j/2)*5,2.5,2,(i*17+j*3)%7<step+1?'#ffdb8b':'#565278');
+    });
+  });
+  a+=rect(0,326,360,143,url('water'))+repeat(59,function(i){
+    return rect((53*i)%344,331+(i*17)%76,7+i%22,1,i%4?'#ffddb362':'#44345780');
+  });
+  a+=path('M112 316L124 257H132L145 316H137L128 278L120 316ZM121 249L128 213L135 249Z',ink)+
+    rect(127,202,1.7,22,gold)+path('M104 253Q128 239 152 253L143 263H113Z',ink)+
+    rect(108,253,40,3,gold)+rect(115,260,26,2,'#b96e53')+beam(128,202,.64);
+  for(i=0;i<2;i++){
+    var c=i?'#56b4db':'#ed7560';
+    a+=group('translate('+(i*23)+' 0)',stroke('M24 334Q154 235 279 334',c,3.6)+repeat(19,function(j){
+      var f=(j+1)/20,x=24+255*f;return rect(x,332-196*f*(1-f),1,196*f*(1-f),c+'99');
+    }));
+  }
+  a+=rect(0,330,360,6,ink)+rect(0,329,360,2,'#ffe1a7')+repeat(6,function(j){return rect(j*66,335,7,15,ink);});
+  // 강 건너 풍경은 그대로 두고 가까운 물건에 초점을 맞춘다.
+  a+=path('M0 416L360 403V700H0Z',ink)+stroke('M0 416L360 403','#e8a064',3);
+  function lamp(x,y){
+    return group('translate('+x+' '+y+')',rect(-2,0,4,100,ink)+rect(-10,-17,20,23,'#ec984b')+rect(-7,-15,14,18,'#fff5ad')+path('M-16-17L0-26L16-17ZM-11 4H11V8H-11Z',ink)+shine(0,-6,43));
+  }
+  if(n===1){
+    var car=rect(-160,343,680,87,'#343756')+rect(-160,349,680,64,'#e0b882')+rect(-160,395,680,8,'#b0423e');
+    car+=repeat(8,function(j){var x=-156+j*87;return rect(x,353,80,40,ink)+rect(x+3,356,74,33,url('glass'))+
+      circle(x+16,380,6,ink)+path('M'+(x+5)+' 389q10-16 22 0Z',ink)+rect(x+65,355,2,36,ink);});
+    car+=circle(148,373,11,'none','stroke="#fff4ca" stroke-width="2.4"');
+    if(!k&&end)car+=stroke('M141 364q-5-19 5-3M151 362q9-15 4 3','#fff4ca',2);
+    a+=group('translate('+(L.r?-1:1)*step*12+' 0)',car,'class="eg-train"')+rect(0,429,360,5,'#986051')+lamp(65,342);
+    if(k==='a')a+=shine(66+step*25,365,65);
+    if(k==='b')a+=stroke('M218 460l-23-118M263 460l16-118M197 362h78M201 388h70M207 417h58','#6e3c2b',8)+
+      (end?stroke('M230 405q8-18 16 0',ink,3)+rect(223,403,30,28,'#ffcd47')+rect(226,417,24,11,'#ed9135')+rect(235,413,5,6,ink):'');
+  }else if(n===2||n===5){
+    a+=lamp(68,337)+rect(88,387,185,9,'#693f3c')+rect(88,399,185,8,'#b36b4e')+rect(79,415,201,9,'#e1955d')+rect(98,423,6,30,'#523548')+rect(256,423,6,30,'#523548');
+    if(n===2)a+=repeat(6,function(i){return stroke('M'+(94+i*33)+' 435q-19-19 0-32t0-29','#ffedcb65',4);});
+    else a+=repeat(26,function(i){return circle(54+(i*43)%266,281+(i*7)%59,1+i%3,i%2?gold:'#cf6954');});
+    if(k==='a')a+=stroke('M195 415l57-59',gold,5)+circle(193,412,11,'#e1ac72');
+    if(k==='b')a+=path('M109 394L165 386L179 417H114Z','#f3c597')+stroke('M115 413L173 407','#dc6a52',3);
+  }else if(n===3||n===6){
+    a+=rect(0,354,360,67,'#31233c')+repeat(9,function(i){return rect(i*44+5,373,35,44,url('glass'))+rect(i*44+21,373,3,44,ink);})+
+      repeat(18,function(i){var c=i%2?'#ffe0a3':'#bd4345';return rect(i*20,350,20,19,c)+circle(i*20+10,368,10,c);})+rect(66,404,228,45,'#7e453b')+rect(62,402,236,6,gold);
+    if(n===3)a+=path('M154 383H206L201 422H159Z','#87aca7')+repeat(end?7:3,function(i){return circle(180+10*Math.cos(i*.9),403+10*Math.sin(i*.9),5,'#fff0bd');});
+    else a+=repeat(end?2:1,function(i){return circle(168+i*26,394,14,'#cd6538')+circle(166+i*26,391,11,'#ffbe5b');});
+  }else if(n===4){
+    a+=repeat(6,function(i){return path('M'+(i*64-25)+' 395l8-12h39l8 12Z',ink);});
+    a+=path('M162 364H182V376H195V385H162Z','#ff5742');
+    a+=repeat(!k?1:end?6:2,function(i){return circle(96+i*28,405-i,6,gold)+circle(102+i*28,400-i,4,'#ffebae');});
+  }else if(n===7){
+    a+=lamp(61,331)+group('translate('+step*14+' 0)',circle(120,400,24,'none','stroke="#f7d090" stroke-width="4"')+
+      circle(198,400,24,'none','stroke="#f7d090" stroke-width="4"')+stroke('M120 400L144 371H186L159 400H120M159 400L134 359H122M198 400L180 354H195','#e65744',5));
+  }else{
+    a+=lamp(76,330)+lamp(284,330)+repeat(10,function(i){
+      var x=90+i*20,y=411-28*Math.sin(i*.35);
+      return circle(x,y,7,ink)+rect(x-6,y+5,12,22,ink)+stroke('M'+(x-11)+' '+(y+9)+'h22',ink,4)+beam(x,y+10,.42);
+    });
+  }
+  return a+'</svg>';
+};
 function hand(x,y,z,c){
   //  앞을 보는 인물. 머리카락, 옷자락, 내민 손을 한 덩어리로 자른다.
   var body=path('M-11-55Q-14-67-7-73Q4-81 12-69L15-57L10-58L6-48L7-44Q15-43 17-32L24-14L17-8L15-12Q14 5 31 23L14 20L11 38L17 42L5 42L0 18L-7 40L-20 40L-13 33L-13 20L-35 24Q-18 4-16-20L-25-12L-40-29L-42-36L-38-33L-37-36L-34-27L-26-22L-16-40L-8-45L-8-49L-16-46L-13-53L-18-51L-13-64Z',c);
@@ -65525,7 +65745,7 @@ DS.dramaStage = function(lines,who,opt) {
   var sub=!id?'전민동 회관':id===33?'후일담':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
   if(shot.gen) {
     // 다음 대의 도입은 본편과 대사가 다르다. 첫 줄을 대조하면 전투 전에 이미 '전투 후'로 뜬다.
-    sub=shot.gen+'대째　·　전투 전';
+    sub=shot.gen+'대째　·　'+(shot.dawn?'한빛탑':'전투 전');
     name=who;
   }
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-soul"></div><div class="dr-edge"></div>'+
@@ -65542,7 +65762,7 @@ DS.dramaStage = function(lines,who,opt) {
         if(stop) stop.textContent='그만 보기';
         if(i===plan.length-1 && shot.more) o.querySelector('.next').textContent=(i+1)+' / '+plan.length+'  ▼ 다음 장면';
       }
-      o.classList.toggle('dr-still',!!still);
+      o.classList.toggle('dr-still',!!still || !!(shot.dawn && back));
       var shotArt=l && l.pic && DS.storyPic(l.pic,l.layer);
       var land=shotArt ? '' : DS.landPic(id,shot.after,lines.slice(0,i+1));      // 이야기를 따라 바탕이 바뀐다 (불이 꺼지고, 해가 뜨고)
       if(land)key+=land;
@@ -65557,7 +65777,12 @@ DS.dramaStage = function(lines,who,opt) {
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       o.classList.toggle('dr-wide',!!shotArt && !night);      // 그림을 넣기 전에 자리부터 넓힌다 (scene6 은 그 자리의 크기로 그린다)
       if(last!==key){
-        bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
+        var morning=shot.dawn && l && l.pic==='morning';
+        if(shot.dawn) {
+          var dawn=shot.dawn, at=morning?dawn.count:l && l.layer && l.layer.up || dawn.prev;
+          bg.querySelector('.dr-caption small').textContent=dawn.g+'대째 · 저쪽 별 '+at+' / 10';
+        }
+        bg.querySelector('.dr-caption strong').textContent=morning ? dawn.title : night ? night.title : name;
         view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part,land);
         view.dataset.cut=key; last=key;
         view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)
@@ -73607,7 +73832,7 @@ var R2_SCN = {
     };
 // </ep SCN>
 // <ep FIN>
-var R2_FIN = ['{g}대째는 아무도 걷지 않은 길을 끝까지 걸었다.', '박물관에 패가 하나 걸렸다. 선대 방에서 다들 사진을 저장했다.'];
+var R2_FIN = ['{g}대째는 아무도 걷지 않은 길을 끝까지 걸었다.', '박물관에 패가 하나 걸렸다. 뒷면에 누가 적었다. 「이쪽도 길이에요.」'];
 // </ep FIN>
 var TX = DS.R2_TXT = {
   name: '두 번째 길', known: '아는 길',
@@ -100962,8 +101187,10 @@ function pathAhead(s, goal) {
   var last = s.eg.roll && s.eg.roll[s.eg.roll.length - 1];
   var banner = '<div class="jr-road"><b>' + (r ? '두 번째 길' : '아는 길') + '</b><span>' +
     (last && last.g === g && last.y > 0 && last.y <= 60 ? esc(DS.standYW(+last.y)) + '의 평화 뒤 · ' : '') + '우리 ' + lv(DS.partyL(s)) + '</span></div>';
+  var sky = DS.egDawnGoal(s);
   return banner + stage(s, goal, (s.pin ? '고른 목표' : '다음 판') + ' · ' + DS.ZONES[goal.zone].name, pathNote(goal)) +
     (note ? '<p class="jr-tip">' + note + '</p>' : '') + grow(s, goal) +
+    '<p class="jr-tip"><b>' + esc(sky.title) + '</b><br>' + esc(sky.text) + '</p>' +
     (more.length ? '<section><h4>이어지는 길</h4>' + more.map(function (sc) {
       var x = DS.egScn(sc.id, g, s);
       return stage(s, x, DS.ZONES[x.zone].name, pathNote(x));
@@ -100995,6 +101222,8 @@ DS.storybook = function () {
   if (!done.length) return;
   var recap = DS.storySoFar(s);
   var n = progress(s), rows = n ? nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = [[1, 7, '떨어지는 세계'], [8, 20, '두 개의 탑'], [21, 26, '꺼진 세계'], [27, DS.SCENARIOS.length, '돌아가는 길']];
+  var dawn = DS.egDawn(s);
+  if (dawn) rows = '<button class="jr-end" data-dawn>' + dawn.g + '대째의 아침 · ' + esc(dawn.title) + ' ›</button>' + rows;
   rows += '<button class="jr-end dr-run" data-run-drama>첫 장면부터 이어 보기 ▷</button>';
   for (var i = 0; i < acts.length; i++) {
     var start = acts[i][0], end = acts[i][1];
@@ -101021,6 +101250,11 @@ DS.storybook = function () {
     var b = e.target.closest('button');
     if (!b || !o.isConnected || s !== G.save) return;
     var d = b.dataset;
+    if (b.hasAttribute('data-dawn') && dawn) {
+      U.A('tap');
+      U.story(dawn.lines, null, dawn.title, { shot: { id: 33, gen: dawn.g, dawn: dawn } });
+      return;
+    }
     if (d.night) {
       var page=nightPage(s,+d.night);
       if (page) {
