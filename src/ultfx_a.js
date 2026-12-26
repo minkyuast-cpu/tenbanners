@@ -1,6 +1,6 @@
 // 명품 필살기 (a): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   칼잡이 열 명. 저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개, 탄지로 = 물띠와 불띠,
-//   요리이치 = 해, 렌고쿠 = 불의 왕관, 힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
+//   요리이치 = 해, 렌고쿠 = 불의 왕관과 호랑이, 힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -121,6 +121,12 @@ X.kind('shanks_line', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 
   frame(g, x, y - 3, p.a, function () { var L = p.len, w = f < 0.22 ? 1.1 : p.w * out((f - 0.22) * 6) * (f < 0.5 ? 1 : 1 - (f - 0.5) * 2); lay(g, 1, SH.red, f < 0.26 ? W : SH.red, f < 0.26 ? W : SH.core, function (m) { lens(g, -L * 0.5, -L * 0.5 + L * out(f * 9), w * m); g.fill(); }); });
   g.globalAlpha = 1;
 } });
+// 한 칼로 모인다: 사방으로 벌어진 다섯 궤적이 접히며, 머리 위로 치켜든 칼 한 줄이 된다
+X.kind('shanks_gather', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var q = X.ease(u01(f * 1.6 - 0.15)), a = X.env(f, 0.08, 0.06), i, L = p.r * (0.75 + 0.25 * q);
+  for (i = 0; i < 5; i++) { var o = (i - 2) * (1 - q), w = 7 - 3 * q; if (q >= 1 && i !== 2) continue; g.save(); g.translate(x, y - 4); g.rotate(p.a + o * 0.66); lay(g, a * (i === 2 ? 1 : 0.9 - 0.4 * q), SH.red, q >= 1 ? SH.pale : SH.red, SH.core, function (m) { var b = o * 13; g.beginPath(); g.moveTo(-8 * q, 0); g.quadraticCurveTo(L * 0.6, b - w * m, L, b * 0.4); g.quadraticCurveTo(L * 0.6, b + w * m * 0.7, -8 * q, 0); g.closePath(); g.fill(); }); g.restore(); }
+  g.globalAlpha = 1;
+} });
 X.sound && X.sound('shanksHaki', function (tone, noise) { tone(58, 34, 0.5, 'sine', 0.24); noise(0.35, 0.16, 160, 0.8, 0, 'lowpass'); tone(1400, 300, 0.05, 'sawtooth', 0.03, 0.04); }, 1.5);
 function shanks(sid, big) {
   var B = big ? [0.62, 0.78, 0.94, 1.1, 1.72] : [0.5, 0.68, 1.06], last0 = B.length - 1;
@@ -130,7 +136,7 @@ function shanks(sid, big) {
     cast: function (c) {
       open(c).dim(B[last0] + 0.45).castPose(SH.red).pose('rise', B[0], big ? 5 : 4).sfx(big ? 'dark' : 'leap');
       if (!big) c.fx('shanks_wings', { x: c.ux, y: c.uy, r: 38, dur: B[0] + 0.12 });
-      else { c.light(c.ux, c.uy - 0.5, 40, SH.red, 0.5, B[0]).ring(c.ux, c.uy, 40, SH.red, { inv: 1, dur: B[0] }); c.at(0.38, function () { c.fx('star', { x: c.ux + c.s * 0.2, y: c.uy - 0.55, s: 9, c: SH.pale, dur: 0.24 }); c.sfx('guard'); }); c.at(1.24, function () { c.fx('shanks_wings', { x: c.o[0], y: c.o[1], r: 58, dur: 0.6 }); c.pose('back', 0.44, 8).sfx('swoosh'); }); }
+      else { c.light(c.ux, c.uy - 0.5, 40, SH.red, 0.5, B[0]).ring(c.ux, c.uy, 40, SH.red, { inv: 1, dur: B[0] }); c.at(0.38, function () { c.fx('star', { x: c.ux + c.s * 0.2, y: c.uy - 0.55, s: 9, c: SH.pale, dur: 0.24 }); c.sfx('guard'); }); c.at(1.24, function () { c.fx('shanks_gather', { x: c.o[0], y: c.o[1], a: -PI / 2 - c.s * 0.3, r: 66, dur: 0.52 }); c.pose('back', 0.44, 8).sfx('swoosh'); }); }
     },
     beat: function (c, i, last) {
       var a = c.a0, m = on(c, big ? 2.6 : 2.2), e = on(c, big ? 4.6 : 3.6);
@@ -375,7 +381,7 @@ function yoriichi(sid, big) {
 }
 yoriichi('w_yoriichi', false); yoriichi('w_yoriichi_x', true);
 
-// ───────── 렌고쿠 · 불의 왕관 ─────────
+// ───────── 렌고쿠 · 불의 왕관과 호랑이 ─────────
 var RE = { deep: '#8a1208', rim: '#ff4a14', mid: '#ffae26', pale: '#fff2b0' };
 function blaze(g, a, z, y, w, h, k, sd) { g.globalAlpha = a * 0.3; g.fillStyle = RE.rim; fire(g, z, y, w * 1.35, h * 1.1, k, sd); g.globalAlpha = a; g.fillStyle = RE.rim; fire(g, z, y, w, h, k, sd); g.fillStyle = RE.mid; fire(g, z, y, w * 0.7, h * 0.72, k, sd + 1); g.fillStyle = RE.pale; fire(g, z, y, w * 0.36, h * 0.42, k, sd + 2); }
 // 크게 휘두른 불의 칼길: 몸을 한 바퀴 반 감는다
@@ -385,29 +391,47 @@ X.kind('rengoku_swing', { L: 1, draw: function (g, p, f, time, V, x, y) {
   lay(g, a, RE.rim, RE.rim, RE.mid, function (m) { g.beginPath(); for (i = 0; i <= n; i++) { var z = hd - sw * i / n, r = p.r * (1 + (i % 2 ? 0.3 * m * hs(i + k * 5, p.sd) + 0.06 : 0) * (1 - i / n * 0.4)); g.lineTo(cos(z) * r, sin(z) * r); } for (i = n; i >= 0; i--) { z = hd - sw * i / n; r = p.r * (1 - 0.44 * m * sin(PI * Math.pow(1 - i / n, 0.6))); g.lineTo(cos(z) * r, sin(z) * r); } g.closePath(); g.fill(); });
   g.restore(); g.globalAlpha = 1;
 } });
-// 둘레에서 솟는 불기둥의 관. big 이면 한가운데 커다란 불꽃 하나가 선다
+// 둘레에서 솟는 불기둥의 관.
 X.kind('rengoku_crown', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var el = f * p.dur, k = V.calmN ? 0 : Math.floor(el * 12), a = f < 0.62 ? 1 : (1 - f) / 0.38, n = p.lean ? 7 : 11, i, o = [];
   for (i = 0; i < n; i++) { var z = i / n * PI * 2 + 0.2; o.push([cos(z), sin(z), i]); } o.sort(function (A, B) { return A[1] - B[1]; });
-  function big() { if (p.big) { var u = out(el * 3.4); blaze(g, a * 0.94, x, y + 12, 27 * u, 100 * u, k, p.sd + 9); } }
-  var done = 0; o.forEach(function (P) { if (!done && P[1] > 0) { done = 1; big(); } var u = out((el - hs(P[2], 5) * 0.1) * 5), R = p.r * (0.75 + 0.25 * u); if (u > 0) blaze(g, a, x + P[0] * R, y + 5 + P[1] * R * 0.6, 7.5, p.h * u * (0.75 + 0.4 * hs(P[2] + k, p.sd)), k + P[2], p.sd + P[2]); });
+  o.forEach(function (P) { var u = out((el - hs(P[2], 5) * 0.1) * 5), R = p.r * (0.75 + 0.25 * u); if (u > 0) blaze(g, a, x + P[0] * R, y + 5 + P[1] * R * 0.6, 7.5, p.h * u * (0.75 + 0.4 * hs(P[2] + k, p.sd)), k + P[2], p.sd + P[2]); });
   g.globalAlpha = 1;
+} });
+// 달려드는 불의 호랑이: 뒤에서 뛰어올라 앞발로 내리찍고 불길로 흩어진다. 오른쪽을 보고 그린다
+var TG = { back: [[-36, -10, -48, -14, -57, -28, -52, -44, -63, -36, -69, -24, -60, -8, -44, -1], [-36, -8, -20, -2, -30, 10, -46, 14, -60, 22, -65, 16, -50, 6, -40, 2], [14, -14, 28, -16, 42, -8, 60, -8, 68, -4, 62, 2, 44, 2, 24, 0]],
+  body: [[-36, 0, -39, -12, -31, -20, -36, -29, -21, -23, -22, -33, -9, -24, -8, -35, 4, -25, 8, -34, 18, -24, 26, -6, 14, 4, 0, 0, -14, 1, -26, 6], [6, -8, 22, -10, 34, 1, 50, 6, 58, 4, 61, 10, 54, 16, 40, 14, 24, 8, 10, 4]],
+  head: [[16, -8, 8, -20, 14, -26, 8, -36, 18, -35, 21, -46, 30, -38, 41, -37, 54, -30, 58, -24, 54, -19, 51, -11, 47, -19, 39, -18, 33, -10], [22, -12, 34, -9, 44, -5, 48, -12, 51, -3, 44, 3, 30, 1, 18, -4]],
+  mark: [[-30, -18, -22, -21, -25, -7], [-17, -21, -10, -23, -14, -5], [-4, -23, 3, -24, -1, -5], [9, -16, 14, -17, 13, -2], [28, -37, 32, -37, 29, -30], [20, -32, 25, -33, 23, -24], [19, -20, 30, -18, 20, -15], [30, 0, 34, 2, 28, 7], [40, 4, 44, 5, 38, 12], [-40, 2, -34, 0, -38, 11]] };
+X.kind('rengoku_tiger', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var el = f * p.dur, q = u01(el / p.hit), e = q * q * (3 - 2 * q), a = min(1, q * 5) * (1 - u01((el - p.hit - 0.2) * 3.6)), k = V.calmN ? 0 : Math.floor(el * 12), i, z = 0.55 + 0.35 * e;
+  g.save(); g.translate(x + p.s * (-46 + 58 * e), y - 6 - sin(PI * Math.pow(e, 0.8)) * 30); g.scale(p.s * z, z); g.rotate(-0.42 + 0.62 * e);
+  function all(L, dy) { L.forEach(function (b) { poly(g, b); }); }
+  g.globalAlpha = a; for (i = 0; i < 4; i++) { g.save(); g.translate(-30 + i * 15, -12); g.rotate(-1.15); g.fillStyle = i % 2 ? RE.mid : RE.rim; fire(g, 0, 0, 6, 26 + 12 * hs(i + k, p.sd), k + i, 3); g.restore(); }
+  g.globalAlpha = a * 0.3; g.fillStyle = RE.rim; g.save(); g.scale(1.12, 1.14); all(TG.back); all(TG.body); all(TG.head); g.restore();
+  g.globalAlpha = a; g.fillStyle = RE.deep; all(TG.back); g.save(); g.translate(1.5, -2); g.fillStyle = RE.rim; g.scale(0.94, 0.94); all(TG.back); g.restore();
+  g.fillStyle = RE.rim; all(TG.body); g.fillStyle = RE.mid; g.save(); g.translate(1, -2); g.scale(0.93, 0.86); all(TG.body); g.restore();
+  g.fillStyle = RE.deep; poly(g, [32, -20, 52, -20, 47, -4, 28, -4]); g.fillStyle = RE.rim; all(TG.head); g.fillStyle = RE.mid; g.save(); g.translate(2, -2.5); g.scale(0.93, 0.88); all(TG.head); g.restore();
+  g.fillStyle = RE.deep; all(TG.mark); g.fillStyle = RE.pale; poly(g, [38, -25, 53, -27, 52, -21, 42, -21]); poly(g, [48, -20, 53, -20, 51, -10]); poly(g, [40, -19, 44, -19, 42, -13]); poly(g, [44, -4, 48, -4, 47.5, -12]); poly(g, [52, 14, 60, 12, 63, 18, 57, 15, 55, 19]);
+  g.fillStyle = RE.deep; poly(g, [32, -32, 42, -29, 40, -25, 34, -27]); g.fillStyle = W; poly(g, [34, -30, 41, -28, 37, -26.5]); poly(g, [55, -27, 58, -24, 54, -23]);
+  g.restore(); g.globalAlpha = 1;
 } });
 function rengoku(sid, big) {
   var B = big ? [0.6, 0.78, 0.96, 1.5] : [0.45, 0.63, 1.0], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '불길로 둘레 2칸 적을 세 번 휘감은 뒤 커다란 불꽃을 터뜨린다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
+  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '불길로 둘레 2칸 적을 세 번 휘감은 뒤, 불의 호랑이가 달려들어 덮친다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
     : { beats: B, w: [1, 1, 2.4], k: 1.18, desc: '불길을 두르고 둘레 2칸 적을 두 번 휘감아 벤 뒤 불기둥을 세운다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' })) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'rengoku', own: 1,
     cast: function (c) {
       open(c).dim(B[last0] + 0.5).castPose(RE.rim).pose('sink', B[0], big ? 5 : 4).sfx('charge').ring(c.ux, c.uy, big ? 46 : 34, RE.rim, { inv: 1, dur: B[0] }).light(c.ux, c.uy, 40, RE.rim, 0.6, B[0]);
       c.fx('ichigo_aura', { x: c.ux, y: c.uy, s: c.s, b: 2, no: 1, h: big ? 60 : 44, dur: B[0] + 0.08 });
       if (big) c.at(1.06, function () { c.pose('sink', 0.42, 6).sfx('charge').ring(c.o[0], c.o[1], 56, RE.mid, { inv: 1, dur: 0.4 }); });
+      if (big) c.at(1.14, function () { c.fx('rengoku_tiger', { x: c.o[0], y: c.o[1], s: c.s, hit: 0.38, dur: 1.05 }); c.sfx('ichigoRoar'); });
     },
     beat: function (c, i, last) {
       var x = c.ux, y = c.uy, cols = [RE.rim, RE.mid, RE.pale, RE.deep];
       if (!i) { c.fx('rengoku_swing', { x: x, y: y, r: big ? 42 : 36, s: c.s, dur: B[last0 - 1] - B[0] + 0.4 }); if (!c.calm) c.pose('spin', 0.3, 4); }
       if (!last) { c.sfx('fireRoar').shake(big ? 0.2 : 0.14); c.hits(function (hx, hy) { c.burst(hx, hy, cols, 4, { spd: 40, up: 60, life: 0.5, size: 2 }); }, 4); return; }
-      c.fx('rengoku_crown', { x: x, y: y, r: big ? 40 : 34, h: big ? 44 : 38, big: big, lean: c.lite, dur: big ? 1.15 : 0.85 });
+      c.fx('rengoku_crown', { x: x, y: y, r: big ? 40 : 34, h: big ? 30 : 38, lean: c.lite, dur: big ? 1 : 0.85 });
       bang(c, big, 'fireRoar', x, y, RE.pale, cols, -PI / 2, 3); if (big) c.wash(RE.deep, 0.1, 1);
       c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 44, w: 5, c: RE.mid, dust: RE.rim, dur: 0.5 }); c.fx('stain', { x: x, y: y + 0.3, r: big ? 40 : 32, c: '#2a0c06', c2: RE.rim, dur: 2.4 });
       c.at(0.3, function () { c.ring(x, y, 24, RE.pale, { dur: 0.5, rise: 8 }).sfx('shield'); });
