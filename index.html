@@ -7343,7 +7343,7 @@ html body #app#app .wiclass .wicard:disabled { opacity: .5; border: 1px dashed v
 .wipin span { flex: 1; color: var(--ember); font-size: 13px; padding-left: 4px; overflow-wrap: anywhere; }
 .winav { margin: 8px 0 12px; }
 .winav button { min-width: 52px; }
-.winav button:first-child { margin-right: auto; color: var(--ember); }
+.winav button[data-wiback] { margin-left: auto; color: var(--ember); }
 .winav button:disabled { opacity: .45; }
 .winav small { min-width: 52px; text-align: center; color: var(--mute); font-size: 12px; }
 .wiactions .btn, .wipair .btn { flex: 1; padding-inline: 3px; font-size: 14px; }
@@ -9755,7 +9755,7 @@ html body #app#app#app .rl-copy > .sheet::after { pointer-events:none }
 .rl-copy img { width:100%; min-height:0; flex:1; object-fit:contain; user-select:auto; -webkit-user-select:auto; -webkit-touch-callout:default }
 .rl-copy .sheet > div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; flex:none }
 .rl-copy small { width:100%; text-align:center; font:500 13px/1.45 var(--f-ui) }
-html body #app#app#app .rl-copy button { min-height:44px; min-width:98px; border-radius:10px; font:700 15px var(--f-ui); color:#20180c; background:#ffd48a }
+html body #app#app#app .rl-copy button:not(.nav-exit) { min-height:44px; min-width:98px; border-radius:10px; font:700 15px var(--f-ui); color:#20180c; background:#ffd48a }
 html body #app#app#app .rl-copy [hidden] { display:none }
 @media (orientation:landscape) and (max-height:510px) {
   html body #app#app#app .rl-copy > .sheet { flex-direction:row; width:min(100%,690px) }
@@ -12475,6 +12475,63 @@ html body #app#app .ov.hdwov>.sheet {position:fixed;inset:0;max-width:none;width
 #app#app button.ppor.pwis {position:relative;appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;color:inherit}
 #app#app button.ppor.pwis:active {transform:scale(.96)}
 .ppor.pwis .pwk {position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 0 4px;background:#17110cd9;color:#ffd98d;font:800 13px/1.1 var(--f-ui);text-align:center;white-space:nowrap;border-top:1px solid #a8803c}
+
+/* 닫기와 한 단계 뒤로. 테두리 밖 여백까지 손가락으로 누를 수 있다. */
+#app .ov button.nav-exit {
+  display:grid; place-items:center; position:relative; order:99; flex:none; box-sizing:border-box;
+  width:44px; height:44px; padding:0; border:0; border-radius:12px; margin:0;
+  background:transparent; box-shadow:none; color:#f8e8c4; touch-action:manipulation;
+}
+#app .ov button.nav-exit::before {
+  content:""; position:absolute; inset:4px; border:1px solid #e2c18366; border-radius:10px;
+  background:linear-gradient(#30394a,#192132); box-shadow:inset 0 1px #ffffff10;
+}
+#app .ov button.nav-exit::after {
+  content:""; position:relative; width:18px; height:18px; transform:rotate(45deg);
+  background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;
+}
+#app .ov button.nav-back::after {
+  width:12px; height:12px; border:solid currentColor; border-width:0 0 2px 2px;
+  transform:translateX(2px) rotate(45deg); background:none;
+}
+#app .ov button.nav-exit:active::before {background:#55432e;border-color:#ffdf95}
+#app .ov button.nav-exit:focus-visible {outline:2px solid #ffdf95;outline-offset:-2px}
+#app .sg-layer header b, #app .mush > span {margin-right:auto}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {
+  padding-right:8px; gap:6px; min-height:46px; height:auto; padding-block:3px;
+}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3 {
+  flex:0 1 auto; min-width:0; margin:0 auto 0 0; padding:0; letter-spacing:0;
+  background:none; border:0; box-shadow:none; clip-path:none; justify-content:flex-start;
+  white-space:normal; overflow-wrap:anywhere; word-break:keep-all;
+}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3::before {display:none}
+@media(max-width:380px) {
+  html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {padding-inline:10px 5px;gap:4px}
+  html body #app#app#app .ov .sh .findgo {width:44px; flex:none}
+  html body #app#app#app .ov .sh .gold .cur {gap:2px;padding-inline:2px 4px}
+  html body #app#app#app .ov .sh .gold .cur b {font-size:12px;letter-spacing:-.3px}
+  html body #app#app#app .ov .sh .findgo span {display:none}
+}
+html body #app#app#app .ov.mercs > .sheet > .sh h3 {flex:none}
+html body #app#app#app .ov.mercs > .sheet > .sh .gold {
+  display:flex; flex:0 1 auto; min-width:0; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:2px 4px;
+}
+.sh .gold .tkpill {margin:0}
+#app .ov button.nav-exit:disabled {opacity:.4}
+.skill-room .sr-end {display:block;width:100%;min-height:44px;margin-top:12px}
+.xe .xe-back {border:1px solid #485b72;background:#182539}
+.nav-title, .rl-copy header {display:flex; align-items:center; width:100%; gap:6px}
+#app .ov:is(.mvout,.lgateov) .nav-title h2 {font-size:18px; line-height:1.35; margin:0}
+.nav-title > :first-child {flex:1; min-width:0; overflow-wrap:anywhere}
+#app .ov .ascpop {position:relative}
+#app .ov .ascpop .nav-exit {position:absolute; right:6px; top:6px; z-index:1}
+.ascpop .asct {padding-right:36px}
+#app .ov .bldc.done > .nav-exit {position:absolute; top:max(8px,var(--up-t,env(safe-area-inset-top))); right:10px; z-index:2}
+@media(orientation:landscape) {
+  .bldc.done .bctitle {padding-right:44px}
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -13680,13 +13737,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.10.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.10.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.10.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.10.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.10.1', date: '2026-12-26', tag: '화면', title: '오른쪽 위에서 닫기',
+    lead: '부대부터 가방과 상점까지, 오른쪽 위의 ×를 누르면 지금 보는 창만 닫힙니다.',
+    items: [
+      ['변경', '아래에 있던 닫기도 그대로 쓸 수 있습니다. 장비를 살펴보거나 도감에서 기술을 구경한 뒤에도 오른쪽 위로 돌아오세요.'],
+      ['변경', '위인 찾기와 기술 비교의 뒤로 가기, 다섯 고개에서 나가는 단추도 오른쪽 위로 옮겼습니다. 위인과 편지에서 목록으로 돌아가는 단추는 오른쪽에 있습니다.']
+    ] },
   { ver: '7.10.0', date: '2026-12-26', tag: '필살기', title: '물건이 말한다',
     lead: '영웅 58명의 필살기를 더 새로 만들었습니다. 이제 314명입니다.',
     items: [
@@ -18963,7 +19026,7 @@ function detail(id, redraw) {
   var U = DS.ui, s = DS.G.save;
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
-    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '"><h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2><p class="lsub">' + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
+    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
     if (gs.length || gc) h += '<p class="lher">' + tagsH(gs.map(esc), 'gh') + (gs.length && gc ? '<br>' : '') + esc(gc) + '</p>';
     if (DS.hlHtml && DS.hlOf(s, id)) h += '<p class="lhlp">' + DS.hlHtml(s, id, null) + '</p>';      // 2.5.0 유품: 누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤
@@ -48952,9 +49015,29 @@ function wipeSave() { DS.Save.wipe(); }
 function root() { return app || (app = $('#app')); }
 function show(id) { $$('.screen', root()).forEach(function (s) { s.hidden = s.id !== id; }); }
 // 겹쳐 띄우는 창. 열려 있는 동안 게임 시간은 멈춘다.
+// 따로 머리글이 없는 정보 창. 확인이나 보상을 받는 창에는 붙이지 않는다.
+function navTitle(content) {
+  return '<div class="nav-title">' + content + '<button type="button" class="nav-exit" data-close aria-label="닫기"></button></div>';
+}
+// 위쪽 단추도 이 창의 아래쪽 닫기를 누른다. 다시 그린 뒤의 단추와 수령 중 잠금도 그대로 따른다.
+function headerExit(o) {
+  var head = o.querySelector('.sheet > .sh, .sheet > .mush');
+  if (!head) return;
+  var foot = o.querySelector('.sheet > .sfoot, .sheet > .musnav');
+  if (!foot) return;
+  var exit = h('<button type="button" class="nav-exit" aria-label="닫기"></button>');
+  head.appendChild(exit);
+  exit.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (e.isTrusted && performance.now() - o.born < 250) return;
+    var close = foot.querySelector('button[data-close]:not([hidden]):enabled');
+    if (close) close.click();
+  });
+}
 function overlay(html, cls) {
   var o = h('<div class="ov ' + (cls || '') + '"><div class="sheet">' + html + '</div></div>');
   o.born = performance.now();      // 창을 연 탭의 click 이 곧바로 새 창(바탕·이야기)에 떨어지는 것을 막는다 (마을 사람을 다시 누르면 창이 열리자마자 닫히던 결함)
+  headerExit(o);
   root().appendChild(o); G.hold++; toastPlace();
   var story0 = o.classList.contains('story');
   if (!story0 && !o.classList.contains('modal')) A('open');      // r26: 창 여는 소리 (안드로이드 「뒤로」는 histInit 이 맨 위 창을 닫는다)
@@ -49213,7 +49296,7 @@ function story(lines, cb, who, opt) {
   put();
   return o;
 }
-DS.ui = { josa: josa, $: $, $$: $$, h: h, esc: esc, sprTag: sprTag, charSpr: charSpr, toast: toast, banner: banner, overlay: overlay, closeAll: closeAll, story: story, A: A, persist: persist, load: load, wipeSave: wipeSave, show: show, hydrate: hydrate,
+DS.ui = { josa: josa, $: $, $$: $$, h: h, esc: esc, sprTag: sprTag, charSpr: charSpr, toast: toast, banner: banner, overlay: overlay, navTitle: navTitle, closeAll: closeAll, story: story, A: A, persist: persist, load: load, wipeSave: wipeSave, show: show, hydrate: hydrate,
   deny: deny, haptic: haptic, calm: calm, countUp: countUp, coach: coach, vban: vban, svg: icon, fmtN: fmtN };
 
 // ───────── 부대 배치 ─────────
@@ -52660,7 +52743,7 @@ function keeperPut(body, title) {
 }
 function sheet(title, render, cls, after) {
   var kind = title || cls ? title + '|' + (cls || '') : '', under = kind ? sheetReuse(kind) : null;
-  // r12 screen: 단추 위치 문법 — 머리 ✕ 없음. 닫기는 아래 한 곳, 으뜸 행동(o.foot 이 돌려주는 단추)이 있으면 1:2 로 나눈다
+  // 오른쪽 위 닫기는 overlay에서 붙인다. 아래 닫기 옆에는 으뜸 행동(o.foot)을 둔다.
   var o = overlay('<header class="sh"><h3>' + esc(title) + '</h3><span class="gold"></span></header><div class="sb"></div><div class="sfoot"></div>', cls || '');
   if (G.save && STREETS[title] && cls !== 'sub') {
     var street = STREETS[title];
@@ -53775,7 +53858,7 @@ function ascDex() {
     var b = e.target.closest('[data-ascx]'); if (!b) return;
     var A0 = DS.ASC[b.dataset.ascx]; if (!A0) return; A('tap');
     if (!seen[A0.key]) { toast(ascRole(A0.cs) + '. 아직 아무도 이 길에 오르지 않았다', 2600); return; }
-    overlay('<div class="result ascpop">' + ascCard(A0, true) + '<q class="say">' + esc(A0.say) + '</q><button class="btn wide" data-close>닫기</button></div>', 'modal center');
+    overlay('<div class="result ascpop"><button class="nav-exit" data-close aria-label="닫기"></button>' + ascCard(A0, true) + '<q class="say">' + esc(A0.say) + '</q><button class="btn wide" data-close>닫기</button></div>', 'modal center');
   });
 }
 DS.ascDex = ascDex;
@@ -54586,7 +54669,7 @@ DS.showRecord = function (cb, ending) {
   var sbest = DS.standBest ? DS.standBest(sv) : null;      // 2.8: 마지막 물결 가문 최고
   var cu = function (n) { return '<b class="num" data-cu="' + n + '">' + fmtN(n) + '</b>'; }, gens = [];
   try { gens = lgOn() ? recGens(sv) : []; } catch (x) { gens = []; if (DS.DEBUG) throw x; }
-  var html = '<div class="result record poster"><p class="eyebrow">' + (ending ? '엔딩' : '기록') + '</p>' + (ending ? scene('ending') : '') + '<h2>' + esc(sv.name) + '의 가문</h2>' +
+  var html = '<div class="result record poster">' + (ending ? '<p class="eyebrow">엔딩</p>' : U.navTitle('<p class="eyebrow">기록</p>')) + (ending ? scene('ending') : '') + '<h2>' + esc(sv.name) + '의 가문</h2>' +
     (DS.allyFull ? '<p class="recally">' + esc(DS.allyFull(sv)) + (DS.calNow ? ' · 가문력 ' + fmtN(DS.calNow(sv).yr) + '년' : '') + '</p>' : '');
   if (gens.length) html += '<ol class="recg">' + gens.map(function (g) {
     return '<li' + (g.cur ? ' class="cur"' : '') + '><span class="rgp">' + (g.p ? lgFr(g.p, 'm') : '') + '</span><span class="rgt"><b><i class="num">' + g.g + '대</i> ' + esc(g.name) + '</b><small>' + (g.y1 ? '가문력 ' + fmtN(g.y0) + '~' + fmtN(g.y1) + '년' : '가문력 ' + fmtN(g.y0) + '년~') + ' · ' + esc(g.why) + '</small></span>' +
@@ -54717,6 +54800,7 @@ DS.showGiftMail = function (done) {
       }).join('');
     $('.sfoot', o).innerHTML = '<button class="btn" data-close>나중에</button><button class="btn gold" aria-live="polite" ' + (many ? 'data-gmall>모두 받기 · ' + letters.length + '통' : 'data-gmtake="' + letters[0].id + '">선물 받기') + '</button>';
     body.scrollTop = 0; U.hydrate(body);
+    $('.sh .nav-exit', o).disabled = false;
     pending = false;
   }
   draw(); A('open');
@@ -54728,7 +54812,7 @@ DS.showGiftMail = function (done) {
     if (!taken.length) { o.close(); return; }
     U.persist(); A('coin'); DS.updateQuest();
     var receipt = giftSummary(taken, 'receipt');
-    $$('.letter button,.sfoot button', o).forEach(function (btn) { btn.disabled = true; });
+    $$('.sh .nav-exit,.letter button,.sfoot button', o).forEach(function (btn) { btn.disabled = true; });
     b.classList.add('delivered');
     b.textContent = all ? taken.length + '통 모두 받았다' : receipt + (taken[0].gold ? '를' : '을') + ' 받았다';
     if (all && !U.calm()) $('.giftmail', o).classList.add('taken');
@@ -64605,7 +64689,7 @@ function sumLines(list) {
 function pct(x) { return Math.round((x - 1) * 100); }
 DS.dealList = function () {
   var run = G.pitRun, list = (run && run.deals) || [], m = DS.dealMul(list); if (!m.n) return null;
-  return U.overlay('<div class="result deal deal-list"><p class="eyebrow">바닥 없는 갱도</p><h2 class="deal-h">모은 거래 ' + m.n + '장</h2><ul class="deal-sum">' + sumLines(list) + '</ul>' +
+  return U.overlay('<div class="result deal deal-list">' + U.navTitle('<p class="eyebrow">바닥 없는 갱도</p>') + '<h2 class="deal-h">모은 거래 ' + m.n + '장</h2><ul class="deal-sum">' + sumLines(list) + '</ul>' +
     '<p class="deal-cost">적의 공격 +' + pct(m.e.atk) + '%, 체력 +' + pct(m.e.hp) + '%. 층 골드 +' + Math.round(D.gold * 100 * m.n) + '%</p>' +
     '<p class="deal-note">이번 갱도가 끝나면 모두 사라진다.</p><button class="btn gold wide" data-close>닫기</button></div>', 'center dealov');
 };
@@ -67646,6 +67730,7 @@ function show(res, parent, ov) {
     var best = many ? res.list[bestOf(res.list)].k : k1;
     lit(litOf(best)); if (best === 'leg') root.classList.add('pil');
     ov.querySelectorAll('.bcrow i').forEach(function (e) { e.classList.add('on'); });
+    root.insertAdjacentHTML('beforeend', '<button class="nav-exit" data-close aria-label="닫기"></button>');
     resEl.innerHTML = resHtml(res, sel); resEl.hidden = false; if (U.hydrate) U.hydrate(resEl);
     var rr = root.getBoundingClientRect(); root.style.setProperty('--k', Math.max(2, Math.floor(kOf() * (rr.width > rr.height ? 1 : many ? 0.42 : 0.62))));
     snd(best === 'leg' ? 'legend' : best === 'uq' ? 'rare' : best === 'prot' ? 'ward' : 'star');
@@ -113845,14 +113930,14 @@ DS.wiDexOpen = function (at, visibleOnly) {
       peek.setAttribute('aria-pressed','false'); filter();
     }
     var i = matches.indexOf(r);
-    var nav = '<nav class="winav"><button data-wiback>◀ 목록</button>';
+    var nav = '<nav class="winav">';
     if (pin) {
       if (canShow(pin) && canShow(r)) nav += '<button data-wiboth>나란히 보기</button>';
       nav += '<button data-wirepick>다른 위인 고르기</button>';
     }
     else nav += '<button data-wistep="-1"' + (i <= 0 ? ' disabled' : '') + '>이전</button><small>' + (i + 1) + '/' + matches.length + '</small><button data-wistep="1"' + (i + 1 >= matches.length ? ' disabled' : '') + '>다음</button>';
     // 목록을 잠시 떼어 두면 돌아올 때 위인의 초상을 다시 그리지 않아도 된다.
-    page.innerHTML = nav + '</nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
+    page.innerHTML = nav + '<button data-wiback>‹ 목록</button></nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
     if (!pin) previewForm(page,r,!!r.a);
     U.hydrate(page);
     var box = scrollBox(); if (box) box.scrollTop = 0;
@@ -115800,7 +115885,7 @@ DS.menuShortcuts = function () {
 };
 DS.menuFindButton = function (o) {
   var hd = o.querySelector('.sh');
-  hd.querySelector('h3').insertAdjacentHTML('afterend','<button class="findgo" type="button">' + glass + '메뉴 찾기</button>');
+  hd.querySelector('h3').insertAdjacentHTML('afterend','<button class="findgo" type="button" aria-label="메뉴 찾기">' + glass + '<span>메뉴 찾기</span></button>');
   hd.querySelector('.findgo').addEventListener('click', function () { find(o); });
 };
 // 이름, 하는 일, 자주 쓰는 말. 잠긴 곳도 어디에 있는지와 언제 열리는지 보여 준다.
@@ -118236,7 +118321,7 @@ DS.expOpen = function () {
   ov.onclose = function () { clearTimeout(midnight); if (review) review.close(); if (cleanup) cleanup(); active = null; };
   function header() {
     var s = String(run.seed);
-    return '<header><button data-xe="exit" aria-label="닫기">‹</button><b>다섯 고개</b><span>' + s.slice(4,6) + '.' + s.slice(6) + ' · 하루 도전</span></header>';
+    return '<header><b>다섯 고개</b><span>' + s.slice(4,6) + '.' + s.slice(6) + ' · 하루 도전</span><button class="nav-exit" data-xe="exit" aria-label="닫기"></button></header>';
   }
   function trail() {
     var scene = run.state === 'done' && log[log.length-1].win ? 'win' : run.state;
@@ -118360,13 +118445,15 @@ DS.expOpen = function () {
     }
     h += badgeRow(mask, fresh, paidTk, aim);
     if (run.state === 'ready') h += '<p class="xe-help">남은 체력으로 다음 고개에 오른다. 본편에서 죽거나 물건을 잃지 않는다. <span class="xe-rule"></span></p>';
+    if (run.state === 'ready' || run.state === 'camp') h += '<button class="xe-back" data-xe="exit">돌아가기</button>';
     root.innerHTML = h; U.hydrate(root); root.scrollTop = 0;
     showAim(); rewardLabels();
   }
   function fightHeader(round, hard, replaying) {
-    return '<header class="xe-fighting"><button ' + (replaying ? 'data-close aria-label="돌아가기"' : 'data-xe="exit" aria-label="닫기"') + '>‹</button>' +
+    return '<header class="xe-fighting">' +
       '<h3>' + names[round-1] + ' · ' + (hard ? '험한 길' : '큰길') + '</h3><span>' +
-      (replaying ? '다시 보기' : round + ' / 5') + '</span></header><div class="xe-view"></div>';
+      (replaying ? '다시 보기' : round + ' / 5') + '</span><button ' +
+      (replaying ? 'class="nav-exit nav-back" data-close aria-label="돌아가기"' : 'class="nav-exit" data-xe="exit" aria-label="닫기"') + '></button></header><div class="xe-view"></div>';
   }
   // 이 창을 닫으면 다섯 번의 출발 부대도 함께 비운다. 다시 보기는 정산으로 이어지지 않는다.
   function replay(row) {
@@ -119773,7 +119860,7 @@ DS.skillHall = function (id, awakened) {
     box.dataset.group = side;
     stop();
     var army = side === 3, list = army ? skills(cls) : [], sid = army ? list[sel] : DS.wiUlt(w.id,aw);
-    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button aria-label="닫기" data-sr="close">✕</button></header>';
+    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button class="nav-exit" aria-label="닫기" data-sr="close"></button></header>';
     if (side !== 4) h += '<nav>' + groups.map(function (s,i) { return btn('group',i,s,i===side); }).join('') + '</nav>';
     if (army) {
       h += '<div class="sr-choose"><select aria-label="병과" data-sel="cls">' + classes.concat('persona').map(function (k) {
@@ -119804,6 +119891,7 @@ DS.skillHall = function (id, awakened) {
     h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : DS.wiSkillText(sk))+'</p>';
     if (!army) h += DS.secondCard(w.id);
     if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(DS.SKILLS[DS.wiUlt(w.id,!aw)].name)+'</b><p>'+esc(DS.wiSkillText(DS.SKILLS[DS.wiUlt(w.id,!aw)]))+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
+    h += '<button class="sr-end" data-sr="close">닫기</button>';
     box.innerHTML = h; U.hydrate(box); box.scrollTop = 0;
     box.dataset.skill = sid; show(sid);
   }
@@ -119871,7 +119959,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 if (!DS.ui || typeof document === 'undefined') return;
 var U=DS.ui, esc=U.esc;
 function head(title) {
-  return '<header><button data-close aria-label="뒤로">‹ 뒤로</button><b>'+title+'</b></header>';
+  return '<header><b>'+title+'</b><button type="button" class="nav-exit nav-back" data-close aria-label="뒤로"></button></header>';
 }
 function options(keys,text) {
   return '<option value="">'+text+'</option>'+keys.map(function(k){
@@ -121175,7 +121263,8 @@ function open(r) {
   // 창 안에서 다운로드를 막는 곳도 있다. 같은 파일을 그림으로 열어 길게 누르거나 직접 공유할 수 있게 한다.
   function showGif() {
     if(!gif || preview) return;
-    var copy=preview=U.overlay('<img alt="전장의 필름 · 움직이는 전투 장면"><div><small role="status">그림을 길게 누르면 기기에 따라 저장할 수 있어요.</small>' +
+    var copy=preview=U.overlay('<header><small role="status">그림을 길게 누르면 기기에 따라 저장할 수 있어요.</small><button class="nav-exit nav-back" data-close aria-label="필름으로"></button></header>' +
+      '<img alt="전장의 필름 · 움직이는 전투 장면"><div>' +
       '<button hidden data-rshare>공유</button><button data-close>필름으로</button></div>', 'rl-copy');
     var img=copy.querySelector('img'), share=copy.querySelector('[data-rshare]'), msg=copy.querySelector('small');
     img.onerror=function(){ msg.textContent='그림을 열지 못했어요. 필름으로 돌아가 GIF 받기를 눌러 보세요.'; };
@@ -137670,10 +137759,10 @@ setInterval(function () { if (S.user && !document.hidden) mailDot(); }, 4000);
 var GT = null;
 function gateHtml() {
   var ph = DS.phone || {}, out = ph.inApp && ph.outside ? ph.outside() : '', ios = /iPad|iPhone|iPod/i.test(navigator.userAgent), to = ios ? 'Safari' : 'Chrome';
-  if (ph.inApp) return '<h2 id="lgH">' + to + '에서 열어 주세요</h2><p>다른 앱 안에서는 구글 로그인이 안 돼요.' + (out ? '' : '<br>주소를 복사해서 ' + to + '에 붙여 넣어 주세요.') + '</p>' +
+  if (ph.inApp) return DS.ui.navTitle('<h2 id="lgH">' + to + '에서 열어 주세요</h2>') + '<p>다른 앱 안에서는 구글 로그인이 안 돼요.' + (out ? '' : '<br>주소를 복사해서 ' + to + '에 붙여 넣어 주세요.') + '</p>' +
     (out ? '<a class="btn gold wide" data-lg="out" href="' + esc(out) + '">밖에서 열기</a>' : '') + '<button type="button" class="btn wide' + (out ? '' : ' gold') + '" data-lg="copy">게임 주소 복사</button><input class="lg-url" aria-label="게임 주소" readonly hidden value="' + esc(DS.WEB_URL || '') + '">';
   var wait = (!S.known && !GT.slow) || GT.wait;
-  return '<h2 id="lgH">로그인하고 시작해요</h2><p>휴대폰을 바꿔도 이어서 할 수 있어요.</p>' +
+  return DS.ui.navTitle('<h2 id="lgH">로그인하고 시작해요</h2>') + '<p>휴대폰을 바꿔도 이어서 할 수 있어요.</p>' +
     (wait ? '<p class="lg-wait" role="status">로그인을 확인하고 있어요…</p>' : PVL.map(function (k) { return pvBtn(k, '', 'wide gold'); }).join('')) +
     '<p class="lg-pri">계정의 이름, 메일, 사진은 다른 사람에게 보이지 않아요.</p>' +
     (GT.fail ? '<p class="lg-help" role="status">계속 안 되면 ' + to + '에서 게임을 열어 주세요.</p>' : '');
@@ -137750,7 +137839,7 @@ try {
     '.fb-new{color:var(--blood)!important}.fb-mlist{display:grid;gap:6px;padding:4px 0}.fb-mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--ink2);color:var(--bone)}' +
     '.fb-mi b{display:block;color:var(--bone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-m);font-family:var(--f-11)}.fb-mi small{display:block;color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}.fb-mi em{font-style:normal;color:var(--dim);font-size:var(--fs-m);font-family:var(--f-11);white-space:nowrap}' +
     '.fb-mi.k-new em{color:var(--blood)}.fb-mi.k-got,.fb-mi.k-dead{opacity:.7}.fb-mdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blood);margin-right:6px;vertical-align:2px}' +
-    '.fb-mail1{display:grid;gap:8px;padding:4px 0}.fb-mail1>.btn{justify-self:start}.fb-mail1 h2{color:var(--ember);font-size:var(--fs-x);font-family:var(--f-11);line-height:30px;overflow-wrap:anywhere}.fb-mfrom{color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}' +
+    '.fb-mail1{display:grid;gap:8px;padding:4px 0}.fb-mail1>.btn{justify-self:end}.fb-mail1 h2{color:var(--ember);font-size:var(--fs-x);font-family:var(--f-11);line-height:30px;overflow-wrap:anywhere}.fb-mfrom{color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}' +
     '.fb-mb{font-size:var(--fs-m);font-family:var(--f-11);line-height:22px;overflow-wrap:anywhere;padding:8px 10px;border-left:3px solid var(--line);background:rgba(19,17,31,.4)}.fb-mail1 .warn{color:var(--blood);font-size:var(--fs-m);font-family:var(--f-11)}';
   (document.head || document.documentElement).appendChild(css);
 } catch (e) {}
@@ -139518,7 +139607,7 @@ function onlReady() {
 M.open = function () {
   if (fighting()) { snd('cancel'); toast('싸움이 끝난 뒤에 옮기세요', 3200); return; }      // 쓰러진 지휘관이 받는 쪽에서 전사로 확정되지 않게 (review A-7)
   flush();
-  var q = ov('<h2>' + (WEB ? '공식 주소로 옮겨 가기' : '저장 가지고 이사하기') + '</h2><div id="mvBody" class="mvbody"><p class="dim">저장을 읽는 중…</p></div><button class="btn wide" data-close id="mvClose">닫기</button>', 'mvout');
+  var q = ov(U().navTitle('<h2>' + (WEB ? '공식 주소로 옮겨 가기' : '저장 가지고 이사하기') + '</h2>') + '<div id="mvBody" class="mvbody"><p class="dim">저장을 읽는 중…</p></div><button class="btn wide" data-close id="mvClose">닫기</button>', 'mvout');
   if (!q) return;
   snd('open');
   var body = q.querySelector('#mvBody'), o = onl(), lraw = lsGet(KEY);
