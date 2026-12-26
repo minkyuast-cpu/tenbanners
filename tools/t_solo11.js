@@ -31,6 +31,7 @@ module.exports = async function (page, shot, L) {
   await ev(id => { const u = DS.G.sim.byId['c' + id]; DS.G.sim.kill(u, null); }, X);
   A(await until(() => !DS.G.scn || !!document.querySelector('#app .ov.r26, #app .result.lose'), 15000), 'the loss screen comes'); await sleep(1200); await shot('lose');
   for (let i = 0; i < 40 && await ev(() => !!DS.G.scn || !DS.G.running && !!DS.G.ending); i++) { await ev(() => { const b = [...document.querySelectorAll('#app .ov:not(.ghost) [data-close], #app .ov:not(.ghost) .btn.gold')].pop(); if (b) b.click(); }); await sleep(500); }
+  for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine, #app .ov:not(.ghost)')); i++) { if (await page.$('.cine')) await page.click('.cine').catch(() => {}); else await ev(() => { const b = [...document.querySelectorAll('#app .ov:not(.ghost) [data-close], #app .ov:not(.ghost) .btn.gold')].pop(); if (b) b.click(); }); await sleep(500); }      // 7.10.2: 쓰러진 가주의 추모 장면과 추도 창을 사람처럼 넘긴다
   await L.closeAll(page); await sleep(800); c = await st(); A(c.p[0] === c.hero && c.p.indexOf(X) < 0 && c.al.indexOf('c' + c.hero) >= 0, 'afterwards the lord stands again ' + JSON.stringify(c));
   console.log('PASS');
 };
