@@ -1045,7 +1045,7 @@ function onWin() {
   if (G.scn && G.scn.pit && G.pitRun && !G.pitRun.fin) { pitWin(G.scn); return; }      // 2.18.1: 갱도는 결과 창 없이 다음 층으로
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
   if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
-  DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win');
+  if (!(DS.finLast && DS.finLast())) { DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win'); }      // 32화: 마지막 장면(final.js)의 고요를 깨지 않는다
   dangerOff();
   syncVitals();
   G.vetUps = meritAll(10);
@@ -1065,12 +1065,7 @@ function onWin() {
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
   persist();
-  // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
-  var bh = G.bossHold > performance.now();
-  if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
-  var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
-  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
-  setTimeout(function () {
+  function after() {
     var lines = out.first && !s.pit ? s.outro : null;
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
     story(lines, function () {
@@ -1082,7 +1077,14 @@ function onWin() {
         });
       });
     }, s.name);
-  }, (bh ? 3100 : 1900) + fin);
+  }
+  if (DS.finLast && DS.finLast(function () { if (G.scn === s) { DS.Audio.bgm('victory'); after(); } })) return;      // 32화: 일곱 글자와 마지막 일격이 끝난 뒤에 맺음으로. 「승리」 띠는 없다
+  // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
+  var bh = G.bossHold > performance.now();
+  if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
+  var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
+  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
+  setTimeout(after, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
 // 싸움이 끝났다: 시나리오면 슬픔 판 수·부부의 정·출산(이겼을 때), 그리고 쓰러진 지휘관의 죽음 확정 → 사건을 G.lineageQ 에

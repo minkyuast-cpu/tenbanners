@@ -1076,11 +1076,13 @@ V.frame = function (dt, evs) {
   var mw = this.mw * 16, mh = this.mh * 16;
   tx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));
   var xt = 0; for (i = 0; i < bl.length; i++) if (fpBig(bl[i].u) && bl[i].u.y < 6) { var b6 = DS.mon6 && DS.mon6.BIG6[bl[i].u.type]; xt = Math.max(xt, 56 / k, b6 ? Math.min(64, 70 / k + (b6.up || 0) - bl[i].u.y * 16) : 0); }      // 2.3.0: 큰 보스가 지도 위쪽에 있으면 보스 막대 밑으로 머리까지 보이게 위로 조금 더 올라갈 수 있다 (6.0: 새 큰 그림은 솟은 머리만큼 더. 훈수 카드에 머리가 가리지 않게)
-  ty = (mh + it + ib) <= vh ? -it - (vh - it - ib - mh) / 2 : Math.max(-it - xt, Math.min(mh - vh + ib, ty));
+  var fcy = this.fin && DS.finCam && !dzf ? DS.finCam(this) : null; if (this.fin && DS.finSky) xt = Math.max(xt, DS.finSky(this));      // 32화 마지막 싸움 (finalstage.js): 하늘과 뒷줄이 한눈에 드는 무대. 큰 기술의 줌이 먼저다
+  ty = fcy != null ? fcy + this.pan.y : (mh + it + ib) <= vh ? -it - (vh - it - ib - mh) / 2 : Math.max(-it - xt, Math.min(mh - vh + ib, ty));
   if (this.snap) { this.cam.x = tx; this.cam.y = ty; this.snap = false; }
   else { var a = Math.min(1, dt * 8); this.cam.x += (tx - this.cam.x) * a; this.cam.y += (ty - this.cam.y) * a; }
   var sx = 0, sy = 0;
   if (this.shake > 0) { this.shake -= dt; sx = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); sy = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); }
+  if (this.fin) sx = 0;      // 32화 마지막 싸움에는 좌우 떨림이 없다 (주인 결정)
   var s = this.dpr * k, ox = -Math.round((this.cam.x + sx) * s), oy = -Math.round((this.cam.y + sy) * s);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#0d0b16'; g.fillRect(0, 0, this.cv.width, this.cv.height);
@@ -1102,7 +1104,7 @@ V.frame = function (dt, evs) {
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
   var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
-  for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
+  for (id in this.vu) { v = this.vu[id]; if (v.u.role === 'rope') continue; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
   // 5.0: 건물 · 명소 뒤에 선 유닛은 그 건물에 가려진다 (지붕 위에 선 것처럼 보이지 않게). 다만 아주 가리지는 않고 비쳐 보이게 반투명으로 덮는다
   var occL = mp0 && mp0._w3occ, on0 = list.length;
@@ -2184,7 +2186,7 @@ V.drawBig = function (g, v) {
   else if (u.id === this.tgt && dq < 0) { bracket(g, ax - 2 - bp, ay - 2 - bp, fwP + 4 + bp * 2, fhP + 4 + bp * 2, '#ff4d6d', 7); reticle(g, cx, ay + fhP / 2, true, t, this.calmN, ay - 12); }
   // 몸
   var pose = DS.ART === 'new' ? (dq >= 0 ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';
-  var white = v.flash > 0 || (dq >= 0 && Math.floor(t * 18) % 2 === 0), flip = u.face < 0;
+  var white = v.flash > 0 || (dq >= 0 && Math.floor(t * 18) % 2 === 0), flip = u.face < 0, edge = white && u.fin === 'king'; if (edge) white = false;      // 32화의 왕은 온몸이 하얘지지 않는다. 가장자리만 밝다
   var cv = DS.bigCanvas ? DS.bigCanvas(u, { pose: pose, flip: flip, tint: white ? '#ffffff' : null }) : null;
   var dx0, dy0, cw, ch, top;
   if (cv) {
@@ -2195,6 +2197,7 @@ V.drawBig = function (g, v) {
       var rc = preScaled(DS.bigCanvas(u, { pose: pose, flip: flip, tint: '#ff3a4a' }), this.k * this.dpr);
       if (rc) { g.globalAlpha = v.alpha * (0.45 + 0.25 * Math.sin(t * 6)); g.drawImage(rc, dx0 - 1.5, dy0 - 1.5, cw + 3, ch + 2); if (!lite) { g.globalAlpha *= 0.5; g.drawImage(rc, dx0 - 2.5, dy0 - 2.5, cw + 5, ch + 3); } }      // 한두 겹 (큰 그림을 네 번 그리면 느린 폰에서 무겁다)
     }
+    if (edge && dq < 0) { var ec = preScaled(DS.bigCanvas(u, { pose: pose, flip: flip, tint: '#f4ecff' }), this.k * this.dpr); if (ec) { g.globalAlpha = v.alpha * 0.85; g.drawImage(ec, dx0 - 1.6, dy0 - 1.6, cw + 3.2, ch + 2.2); } }
     g.globalAlpha = v.alpha;
     var sq = dq >= 0.35 ? 1 - (dq - 0.35) / 0.65 * 0.5 : 1, pcv = preScaled(cv, this.k * this.dpr);
     if (sq < 1) { var hh = ch * sq; g.drawImage(pcv, dx0, dy0 + ch - hh, cw, hh); } else g.drawImage(pcv, dx0, dy0, cw, ch);

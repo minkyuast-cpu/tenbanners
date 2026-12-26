@@ -10208,7 +10208,7 @@ html body #app#app#app .wiclass .wicard.st-live { border-width: 2px; padding: 5p
 #s-game #finband.air .fbq b{color:#ffd088;font-size:.95em}
 #s-game #finband.air .fbq .fbf+b{color:#a8e8e2}
 #s-game #finband.air .fbtime{background:#ffd088}
-#s-game #fincount.on{display:flex;align-items:center;gap:9px;max-width:calc(100% - 14px);width:max-content;box-sizing:border-box;text-align:left;padding:5px 8px 7px;top:53%;background:#171325f5;border:1px solid #9783c2;border-radius:9px;box-shadow:0 4px 14px #0c061a99}
+#s-game #fincount.on{display:flex;align-items:center;gap:9px;max-width:calc(100% - 14px);width:max-content;box-sizing:border-box;text-align:left;padding:5px 8px 7px;top:calc(var(--top-h,151px) + 4px);background:#171325f5;border:1px solid #9783c2;border-radius:9px;box-shadow:0 4px 14px #0c061a99}
 #s-game #fincount.on:after{content:"";position:absolute;bottom:2px;left:3%;height:2px;width:calc(.94 * var(--left));background:#d4bcff}
 #s-game #fincount.hot{border-color:#fc796d}
 #s-game #fincount.hot:after{background:#fc796d}

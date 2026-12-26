@@ -101,6 +101,7 @@ DS.cutinDie = function (e, sim) {
   try {
     if (!e || !sim || G.sim !== sim || G.stand || !G.view) return;
     var w = G.view.vu[e.id], u = w && w.u; if (!u || e.flee) return;
+    if (u.fin === 'king' && DS.finStage && DS.finStage.on()) return;      // 32화의 왕: 마지막 일격은 finalstage.js 가 맡는다. 띠를 겹치지 않는다
     var scn = G.scn, real = scn && !scn.stand;
     // ① 우두머리에게 마지막 한 방
     var bk = scn && scn.boss ? String(scn.boss) : '', B2 = bk && DS.BOSSES && DS.BOSSES[bk] ? DS.BOSSES[bk].phase2 : '';
