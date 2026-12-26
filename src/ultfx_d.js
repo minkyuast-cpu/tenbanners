@@ -1,7 +1,9 @@
 // 명품 필살기 (d): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   주먹 열 사람. 주먹의 크기, 수, 방향, 멈춤이 저마다 다르다:
 //   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신이 사방에서 달려들고 회오리 구슬, 손오공 = 늘어나는 여의봉 한 바퀴,
-//   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람
+//   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
+//   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
+//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 섬광, 가로우 = 흐르는 물처럼 감아 돌리다 바위를 부수는 손
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -238,4 +240,173 @@ function allmight(sid, big) {
     } });
 }
 allmight('w_allmight', false); allmight('w_allmight_x', true);
+// ───────── 쿠죠 죠타로 · 곁의 푸른 투사가 쉴 새 없이 작은 주먹을 퍼붓는다 (각성은 시간이 멈춘 잿빛 속에서) ─────────
+var JT = { st: '#7a6ae0', deep: '#1a1450', skin: '#d8d0ff', hot: '#ffe27a', grey: '#a8b0c8' };
+X.kind('jotaro_ora', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), a = X.env(f, 0.06, 0.2), n = p.lean ? 6 : p.n, i, q, an, r, s = p.s;
+  if (p.stand) { g.globalAlpha = a * 0.5; g.fillStyle = JT.deep; blob(g, t[0] - s * 12, t[1] - 18, 8, 9); g.fill(); blob(g, t[0] - s * 12, t[1] - 31, 4.4, 4.8); g.fill();      // 맨 앞 적 곁에만 투사의 어깨와 머리
+    g.globalAlpha = a * 0.75; g.fillStyle = JT.st; blob(g, t[0] - s * 12, t[1] - 18, 6.4, 7.2); g.fill(); blob(g, t[0] - s * 12, t[1] - 31, 3.4, 3.8); g.fill(); g.fillStyle = JT.hot; g.fillRect(t[0] - s * 12 - 2.4, t[1] - 32, 4.8, 1.2); }
+  for (i = 0; i < n; i++) {
+    q = (f * p.rate + hs(i, p.sd)) % 1; an = (hs(i + 7, p.sd) - 0.5) * 1.6 + (s < 0 ? PI : 0); r = 4 + 10 * (1 - sin(PI * q));
+    frame(g, t[0] - cos(an) * r, t[1] - 8 - sin(an) * r, an, function () { fist(g, 0.72, JT.skin, JT.deep, a * (0.35 + 0.65 * sin(PI * q))); });
+  }
+  g.globalAlpha = 1;
+} });
+function jotaro(sid, big) {
+  if (!DS.SKILLS[sid]) return;
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'jotaro', own: 1,
+    cast: function (c) { cast0(c, JT.st, 'back', 0.3, big ? 4 : 3); c.sfx('swoosh'); if (big) { c.wash(JT.grey, 0.1, 1.1); c.ring(c.ux, c.uy, 26, JT.grey, { inv: 1, dur: 0.4 }); } },
+    beat: function (c) {
+      var k = 0;
+      c.hits(function (x, y, j, u) { c.fx('jotaro_ora', { x: x, y: y, tid: u && u.id, lx: x, ly: y, s: c.s0, stand: !k, n: k ? (big ? 7 : 5) : (big ? 12 : 9), rate: big ? 9 : 7, lean: c.lite, d: k * 0.06, dur: big ? 0.95 : 0.75 }); k++; }, 5);
+      c.sfx('punch'); [0.15, 0.3, 0.45, 0.6].forEach(function (d, j) { c.at(d, function () { c.sfx('punch'); c.hits(function (x, y) { c.burst(x, y - 0.4, [JT.skin, W, JT.st], 2, { spd: 60, up: 10, life: 0.2, size: 2 }); }, 5); if (j === 3) c.shake(big ? 0.3 : 0.2); }); });
+      c.at(big ? 0.85 : 0.7, function () { c.boom('punch').stop(big ? 0.07 : 0.05); c.hits(function (x, y) { c.fx('shock', { x: x, y: y + 0.2, r0: 3, r: big ? 18 : 14, w: 3, c: JT.st, dur: 0.4 }); c.light(x, y, 24, JT.st, 0.6, 0.2); }, 5); });
+    } });
+}
+jotaro('w_jotaro', false); jotaro('w_jotaro_x', true);
+
+// ───────── 네테로 · 두 손을 모으면 뒤에 금빛 큰 형상, 하늘에서 큰 손바닥 둘과 큰 주먹 하나 (각성은 손이 더 크고 마지막에 빛기둥) ─────────
+var NT = { gold: '#ffd24a', deep: '#a8701c', pale: '#fff4c8', robe: '#f4f0e8' };
+function palm(g, s, a, fistOn) {
+  g.globalAlpha = a * 0.3; g.fillStyle = NT.pale; blob(g, 0, 0, 9 * s, 8 * s); g.fill();
+  g.globalAlpha = a; g.fillStyle = NT.deep; blob(g, 0, 0, 6.4 * s, 6 * s); g.fill(); g.fillStyle = NT.gold; blob(g, 0, 0, 5.6 * s, 5.2 * s); g.fill();
+  if (fistOn) { g.fillStyle = NT.deep; [-3, 0, 3].forEach(function (k) { g.fillRect(-4 * s, k * s - 0.4 * s, 8 * s, 0.8 * s); }); return; }
+  [-3.9, -1.3, 1.3, 3.9, -6.4].forEach(function (k, i) { var L = i === 4 ? 9 : i === 1 || i === 2 ? 12.5 : 11; g.save(); g.translate(i === 4 ? 0 : 3 * s, k * s); if (i === 4) g.rotate(-0.8); g.fillStyle = NT.deep; lens(g, 0, L * s, 1.5 * s); g.fill(); g.fillStyle = NT.gold; lens(g, 0.6 * s, (L - 0.8) * s, 1 * s); g.fill(); g.restore(); });      // 앞으로 뻗은 손가락 넷과 엄지
+}
+X.kind('netero_idol', { L: 0, draw: function (g, p, f, time, V, x, y) {
+  var a = X.env(f, 0.12, 0.25) * 0.5, up = out(f / 0.3), i, h = (p.big ? 56 : 44) * up;
+  g.globalAlpha = a; g.fillStyle = NT.gold; blob(g, x - p.s * 4, y - h * 0.55, 13, h * 0.5); g.fill(); blob(g, x - p.s * 4, y - h - 6, 7, 7); g.fill();
+  for (i = 0; i < (p.big ? 6 : 4); i++) { var an = -PI / 2 + (i - (p.big ? 2.5 : 1.5)) * 0.42; g.save(); g.translate(x - p.s * 4, y - h * 0.6); g.rotate(an); lens(g, 6, 22 + (p.big ? 8 : 4), 3); g.fill(); g.restore(); }
+  g.globalAlpha = 1;
+} });
+X.kind('netero_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), drop = out(f / 0.3), sx = p.side * 40 * (1 - drop), sy = -60 * (1 - drop), a = f < 0.6 ? 1 : (1 - f) / 0.4;
+  frame(g, t[0] + sx, t[1] - 10 + sy, Math.atan2(-sy || 1, -sx) + (p.fist ? 0 : PI), function () { palm(g, p.big ? 2.3 : 1.8, a, p.fist); });
+  g.globalAlpha = 1;
+} });
+function netero(sid, big) {
+  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'ali', own: 1,
+    cast: function (c) { cast0(c, NT.gold, 'sink', B[1] - 0.1, 2); c.sfx('holy'); },
+    beat: function (c, i, last) {
+      var T = tgt(c);
+      if (i === 0) { c.fx('netero_idol', { x: c.o[0], y: c.o[1], s: c.s0, big: big, dur: B[3] - B[0] + 0.5 }); c.light(c.o[0], c.o[1] - 1, 34, NT.gold, 0.6, B[1]); c.burst(c.o[0], c.o[1] - 0.6, [NT.gold, NT.pale], 6, { spd: 20, up: 30, life: 0.5, size: 2 }); return; }
+      c.fx('netero_hand', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, side: i === 1 ? -1 : 1, fist: last, big: big || last, dur: last ? 0.6 : 0.4 });
+      if (big && !last) c.fx('netero_hand', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, side: i === 1 ? 0.4 : -0.4, big: 0, d: 0.04, dur: 0.36 });
+      c.at(0.1, function () {
+        if (!last) { c.sfx('slam').shake(0.16).light(T.x, T.y, 26, NT.gold, 0.55, 0.15); c.burst(T.x, T.y - 0.3, [NT.gold, NT.pale, W], 4, { spd: 70, up: 16, life: 0.3, size: 2 }); return; }
+        c.boom('quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.06).light(T.x, T.y, big ? 44 : 36, NT.gold, 0.85, 0.35);
+        c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 6, r: big ? 38 : 28, w: 4, c: NT.gold, dur: 0.5 }); c.fx('crack', { x: T.x, y: T.y + 0.3, r: big ? 30 : 22, n: 7, c: NT.gold, dur: 2 });
+        if (big) c.fx('column', { x: T.x, y: T.y, w: 12, h: 90, c: NT.pale, dur: 0.6 });
+        c.burst(T.x, T.y, ['#8a7a5a', NT.gold, W], big ? 12 : 8, { spd: 60, up: 55, life: 0.55, grav: 150, size: 2 });
+      });
+    } });
+}
+netero('w_ali', false); netero('w_ali_x', true);
+
+// ───────── 아카자 · 발밑에 눈꽃 나침반, 그 바늘을 따라 곧은 주먹이 네 번 뻗는다 (각성은 나침반이 크고 마지막에 눈꽃이 터진다) ─────────
+var AK = { ice: '#8ae8ff', deep: '#2a5a9a', pink: '#ff7ab8', line: '#3a3aa8' };
+X.kind('akaza_compass', { L: 0, draw: function (g, p, f, time, V, x, y) {
+  var r = (p.big ? 46 : 36) * out(f / 0.2), a = X.env(f, 0.05, 0.2), sp = V.calmN ? 0 : f * 0.6, i;
+  g.globalAlpha = a * 0.4; g.fillStyle = AK.ice; blob(g, x, y + 2, r, r * 0.5); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = AK.deep; blob(g, x, y + 2, r * 0.3, r * 0.15); g.fill();
+  for (i = 0; i < 12; i++) { var an = sp + i * PI / 6, L = i % 3 ? r * 0.6 : r; g.save(); g.translate(x, y + 2); g.scale(1, 0.5); g.rotate(an); g.globalAlpha = a; g.fillStyle = i % 3 ? AK.deep : W; lens(g, 3, L, i % 3 ? 2 : 3.4); g.fill();
+    if (!(i % 3)) { g.fillStyle = AK.pink; g.beginPath(); g.moveTo(L, 0); g.lineTo(L - 5, -3); g.lineTo(L - 10, 0); g.lineTo(L - 5, 3); g.closePath(); g.fill(); } g.restore(); }
+  g.globalAlpha = 1;
+} });
+X.kind('akaza_jab', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2, D = max(8, Math.sqrt(dx * dx + dy * dy)), k = out(f / 0.25), a = f < 0.5 ? 1 : (1 - f) / 0.5;
+  frame(g, x, y - 6, Math.atan2(dy, dx), function () {
+    g.globalAlpha = a * 0.35; g.fillStyle = AK.ice; lens(g, 4, D * k, 4); g.fill(); g.globalAlpha = a; g.fillStyle = AK.line; lens(g, 6, D * k, 1.6); g.fill(); g.fillStyle = W; lens(g, D * k * 0.5, D * k, 0.8); g.fill();
+    g.translate(D * k - 3, 0); fist(g, 0.8, AK.pink, AK.line, a, AK.ice);
+  });
+  g.globalAlpha = 1;
+} });
+function akaza(sid, big) {
+  var S = DS.SKILLS[sid]; if (!S) return;
+  U.combo(sid, { beats: [0.5, 0.64, 0.78, 1.05], w: [0.2, 0.2, 0.2, 0.4], k: (big ? U.m.akx : U.m.ak) || 1, desc: S.desc.replace('둘레 3칸 적에게 기공', '둘레 3칸 적에게 곧은 주먹을 네 번 뻗어 모두 기공') });
+  var B = DS.SKILLS[sid].beats || [0], n = B.length - 1;
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'akaza', own: 1,
+    cast: function (c) { cast0(c, AK.ice, 'sink', B[0], 3); c.sfx('freeze'); c.fx('akaza_compass', { x: c.ux, y: c.uy, big: big, dur: B[n] + 0.5 }); },
+    beat: function (c, i, last) {
+      if (!c.calm) c.lunge(c.dx * (i % 2 ? -0.4 : 0.4), c.dy);
+      c.hits(function (x, y, j, u) { if (j < (last ? 6 : 3)) c.fx('akaza_jab', { x: c.o[0], y: c.o[1], tid: u && u.id, lx: x, ly: y, dur: last ? 0.4 : 0.26 }); }, 6);
+      if (!last) { c.sfx('punch').light(c.o[0], c.o[1], 22, AK.ice, 0.45, 0.12); return; }
+      c.boom('iceBreak').shake(big ? 0.4 : 0.26).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 44 : 34, AK.ice, 0.8, 0.3);
+      c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 8, r: big ? 48 : 38, w: 3, c: AK.ice, dur: 0.5 });
+      c.hits(function (x, y) { c.burst(x, y - 0.3, [AK.ice, W, AK.pink], big ? 5 : 3, { spd: 80, up: 18, life: 0.4, size: 2 }); }, 6);
+      if (big) c.burst(c.o[0], c.o[1] - 0.2, [AK.ice, W, AK.pink], 14, { spd: 120, up: 10, life: 0.5, size: 2, flat: 1 });
+    } });
+}
+U.m.ak = 1.26; U.m.akx = 1.2;      // 아카자: 네 번 나눠 때리면 방어에 네 번 깎인다. 옛 한 방과 같게 잰 보탬 (tools/skdmg.js)
+akaza('w_akaza', false); akaza('w_akaza_x', true);
+
+// ───────── 이타도리 유지 · 주먹이 닿고 한 박자 늦게 주력이 한 번 더 닿는다. 막타는 검은 섬광, 몇 초 뒤 몸 안에서 터진다 ─────────
+var YJ = { red: '#d8342c', blue: '#6ac8ff', skin: '#f2d6b0', blk: '#16101e', spark: '#ff2a4a' };
+X.kind('yuji_hit', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), k = out(f / 0.3), q = u01((f - 0.28) / 0.5), a = f < 0.7 ? 1 : (1 - f) / 0.3;
+  frame(g, t[0] - p.s * 6, t[1] - 8, p.s < 0 ? PI : 0, function () { fist(g, p.blk ? 1.7 : 1.25, YJ.skin, p.blk ? YJ.blk : '#7a4a2c', a * (1 - q), p.blk ? YJ.spark : YJ.blue); });
+  if (q > 0 && q < 1) { g.globalAlpha = (1 - q) * 0.9; g.fillStyle = YJ.blue; blob(g, t[0], t[1] - 8, 4 + q * 12, 3 + q * 9); g.fill(); g.globalAlpha = (1 - q) * 0.6; g.fillStyle = W; blob(g, t[0], t[1] - 8, 2 + q * 8, 1.6 + q * 6); g.fill(); }
+  if (p.blk && f < 0.7) { var i; g.globalAlpha = 1 - f / 0.7; g.fillStyle = YJ.blk; blob(g, t[0], t[1] - 8, 10, 8); g.fill(); for (i = 0; i < 7; i++) { var an = hs(i, p.sd) * PI * 2, r = 16 + hs(i + 3, p.sd) * 16; frame(g, t[0], t[1] - 8, an, function () { g.fillStyle = YJ.blk; g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.5, -2); g.lineTo(r * 0.45, 1); g.lineTo(r, -1.5); g.lineTo(r * 0.5, 2.5); g.lineTo(r * 0.55, -0.5); g.closePath(); g.fill(); g.fillStyle = YJ.spark; g.fillRect(r - 2, -2, 2.4, 2.4); }); } }
+  g.globalAlpha = 1;
+} });
+X.kind('yuji_doom', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), e = out(f / 0.3), a = 1 - u01((f - 0.3) / 0.7), i;
+  g.globalAlpha = a * 0.5; g.fillStyle = p.big ? YJ.blk : YJ.blue; blob(g, t[0], t[1] - 8, 6 + e * 18, 5 + e * 14); g.fill();
+  g.globalAlpha = a; g.fillStyle = p.big ? YJ.spark : W; for (i = 0; i < 6; i++) { var an = i * PI / 3 + 0.3; frame(g, t[0], t[1] - 8, an, function () { lens(g, 4, 6 + e * 16, 1.4); g.fill(); }); }
+  g.globalAlpha = 1;
+} });
+function yuji(sid, big) {
+  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1, dm = (S.eff.filter(function (e) { return e.t === 'wDoom'; })[0] || {}).dur || 3;
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'kenshiro', own: 1,
+    cast: function (c) { cast0(c, YJ.blue, 'back', B[0], 4); c.sfx('swoosh'); },
+    beat: function (c, i, last) {
+      var T = tgt(c);
+      if (!c.calm) c.lunge(c.dx, c.dy);
+      c.fx('yuji_hit', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, s: c.s0, blk: last, dur: last ? 0.7 : 0.32 });
+      c.sfx('punch'); c.at(0.08, function () { c.sfx(last ? 'thunder' : 'qi').light(T.x, T.y, last ? 40 : 22, last ? YJ.spark : YJ.blue, last ? 0.8 : 0.45, 0.15); });      // 늦게 닿는 두 번째 울림
+      if (!last) return;
+      c.shake(big ? 0.4 : 0.28).stop(big ? 0.09 : 0.06); if (big) c.flash(YJ.blk, 0.08);
+      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 30 : 22, w: 3, c: YJ.spark, dur: 0.45 });
+      c.burst(T.x, T.y - 0.3, [YJ.blk, YJ.spark, W], big ? 12 : 8, { spd: 110, up: 20, life: 0.4, size: 2 });
+      c.at(dm, function () { c.fx('yuji_doom', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, dur: 0.6 }); c.boom('boom').shake(0.2); });
+    } });
+}
+yuji('w_kenshiro', false); yuji('w_kenshiro_x', true);
+
+// ───────── 가로우 · 흐르는 물처럼 손이 감아 돌며 받아 넘기고, 쌓인 힘으로 바위를 부수듯 (각성은 괴인의 보랏빛 별가루) ─────────
+var GR = { w: '#f4f4f4', aq: '#8ae8ff', dk: '#2a2a3a', pu: '#9a5aff', star: '#ffe0ff', rock: '#8a8070' };
+X.kind('garou_flow', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var t = follow(V, p), a = X.env(f, 0.06, 0.2), sp = V.calmN ? 0.6 : f * p.rate, i, c1 = p.big ? GR.pu : GR.aq, c2 = p.big ? GR.star : GR.w;
+  for (i = 0; i < 3; i++) {
+    var an = sp * PI * 2 + i * 2.1, r = (16 + i * 4) * (f < 0.78 ? out(f / 0.2) : 1 - 0.75 * u01((f - 0.78) / 0.22));      // 끝에서 한 점으로 감겨 든다
+    g.save(); g.translate(t[0], t[1] - 9); g.scale(1, 0.75); g.rotate(an);
+    g.globalAlpha = a * 0.35; g.fillStyle = c1; g.beginPath(); g.moveTo(r, 0); g.quadraticCurveTo(r * 0.8, r * 0.9, -r * 0.2, r); g.quadraticCurveTo(r * 0.6, r * 0.6, r * 0.7, 0); g.closePath(); g.fill();
+    g.globalAlpha = a; g.fillStyle = c2; g.beginPath(); g.moveTo(r * 1.05, 0); g.quadraticCurveTo(r * 0.9, r * 0.8, 0, r * 1.02); g.quadraticCurveTo(r * 0.6, r * 0.5, r * 0.72, 0); g.closePath(); g.fill(); g.fillStyle = c1; g.fillRect(r * 0.8, -1, 2.4, 2.4);
+    g.restore();
+  }
+  if (p.big) for (i = 0; i < 5; i++) { g.globalAlpha = a * hs(i + Math.floor(f * 12), p.sd); g.fillStyle = GR.star; g.fillRect(t[0] + (hs(i, p.sd) - 0.5) * 34, t[1] - 9 + (hs(i + 5, p.sd) - 0.5) * 26, 1.4, 1.4); }
+  g.globalAlpha = 1;
+} });
+function garou(sid, big) {
+  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1, dm = (S.eff.filter(function (e) { return e.t === 'wDoom'; })[0] || {}).dur || 3;
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'garou', own: 1,
+    cast: function (c) { cast0(c, big ? GR.pu : GR.aq, 'sink', B[0], 2); c.sfx('wind'); },
+    beat: function (c, i, last) {
+      var T = tgt(c);
+      if (i === 0) c.fx('garou_flow', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, rate: 2.2, dur: B[n] - B[0] + 0.3 });
+      c.sfx('punch').light(T.x, T.y, last ? 34 : 20, big ? GR.pu : GR.aq, last ? 0.7 : 0.4, 0.14);
+      c.burst(T.x, T.y - 0.4, [big ? GR.pu : GR.aq, GR.w], last ? 6 : 2, { spd: 50, up: 10, life: 0.3, size: 2, flat: 1 });
+      if (!last) return;
+      if (!c.calm) c.pose('back', 0.14, 5).lunge(c.dx, c.dy);
+      c.shake(big ? 0.34 : 0.22).stop(big ? 0.07 : 0.05);
+      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 26 : 20, w: 3, c: big ? GR.pu : GR.w, dur: 0.45 });
+      c.at(dm, function () {      // 쌓인 힘이 몸 안에서 바위를 부수듯 터진다
+        var p = T.id != null ? c.pos(T.id) : null, x = p ? p[0] : T.x, y = p ? p[1] : T.y;
+        c.boom('quakeHit').shake(0.24).light(x, y, 32, big ? GR.pu : GR.w, 0.7, 0.25);
+        c.fx('crack', { x: x, y: y + 0.3, r: big ? 24 : 18, n: 6, c: big ? GR.pu : GR.aq, dur: 1.6 });
+        c.burst(x, y - 0.2, [GR.rock, '#5a5448', big ? GR.star : GR.w], big ? 12 : 9, { spd: 70, up: 50, life: 0.6, grav: 160, size: 2 });
+      });
+    } });
+}
+garou('w_garou', false); garou('w_garou_x', true);
 })();
