@@ -310,10 +310,9 @@ function rosterCats(sv) {
   DS.charList(sv).forEach(function (c) { var G = DS.CLS_GEAR && DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
   return o;
 }
-function giveGear(sv, id, at) {      // loot.js 의 putGear 와 같게: 가방에 넣고, 높은 굴림·전설은 잠그고, 내력(얻은 해·곳)을 남긴다
+function giveGear(sv, id, at) {      // loot.js 의 putGear 와 같게: 가방에 넣고, 내력(얻은 해·곳)을 남긴다
   var g = DS.gear && DS.gear(id); if (!g) return null;
   sv.gear = sv.gear || {}; sv.gear[id] = (sv.gear[id] || 0) + 1;
-  if (g.hi || g.grade >= 5) { if (!sv.lock || typeof sv.lock !== 'object') sv.lock = {}; sv.lock[id] = 1; }
   if (g.grade >= 4) {
     if (!sv.gh || typeof sv.gh !== 'object' || Array.isArray(sv.gh)) sv.gh = {};
     if (!Object.prototype.hasOwnProperty.call(sv.gh, id)) { var r = { h: [], at: String(at || '').slice(0, 24), w: 1 }; try { var y = DS.calNow ? DS.calNow(sv).yr : null; if (y != null) r.y = y; } catch (x) {} sv.gh[id] = r; }

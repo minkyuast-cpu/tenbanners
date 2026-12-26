@@ -46,7 +46,6 @@ DS.hlMake = function (s, ch, who) {
     var y = yrNow(s), hn = ''; try { hn = DS.flagHouse ? DS.flagHouse(s, ch.cls) || '' : ''; } catch (x) { hn = ''; }
     r.hl = { n: str(who.n, 12), p: +who.p || 0, lw: str(who.lw, 24), at: str(who.at, 24), hc: ch.id, hn: str(hn || (DS.flagName ? DS.flagName(ch.cls, s) : ''), 16), k: who.k === 'h' ? 'h' : 'c', N: 1, g: DS.egGen ? DS.egGen(s) : 1 };
     if (y != null) r.hl.y = y;
-    s.lock[id] = 1;
     made = { id: id, sl: sl };
     return true;
   });

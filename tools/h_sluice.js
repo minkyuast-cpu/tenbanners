@@ -22,7 +22,7 @@ top.film={v:1,bk:[{sid:30,g:1,b:'herald',n:'새봄'}],g:{1:{g:1,sc:[
 ]}}};
 const s=read(top);
 A.equal(s.film.bk[0].sid,32);A.equal(s.film.g[1].sc[1].x.sid,29);A.equal(s.film.g[1].sc[2].x.sid,32);
-A.equal(s.v,15);A.ok(D.egOn(s));A.ok(D.egCanStart(s).ok);
+A.equal(s.v,D.SAVE_V);A.ok(D.egOn(s));A.ok(D.egCanStart(s).ok);
 A.equal(s.founder,'새봄');A.equal(s.cleared[32],1);
 A.equal(s.stars[32],3);A.equal(s.starPaid,3);
 A.equal(s.bestTenths[32],714);A.equal(s.tac.n[32],4);
@@ -77,4 +77,4 @@ A.equal(D.R2.order.length,32);A.equal(new Set(D.R2.order).size,32);
 A.equal(D.R2.order.at(-1),32);
 A.deepEqual(D.ZONES.end.gates.flatMap(g=>g.ids),[27,28,29,30,31,32]);
 A.equal(D.starsMax(),96);
-console.log('PASS 14→15 · 엔딩 전후, 순서 변경, 별·기록·작전·훈수, 두 번째 길, 두 보스와 32화');
+console.log('PASS 14→15→16 · 엔딩 전후, 순서 변경, 별·기록·작전·훈수, 두 번째 길, 두 보스와 32화');

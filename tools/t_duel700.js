@@ -33,11 +33,11 @@ module.exports = async function (page, shot, L) {
   A(c.nm === '네테로' && c.tier === 5 && c.wi === 'ali' && !c.off && c.pow, 'the stand-in is that person\'s lord as shown in the list ' + JSON.stringify(c));
   // ── 싸움 ──
   await ev(() => document.querySelector('#app .ov.hllov [data-hl3="go"]').click()); A(await until(() => { const g = document.querySelector('.ar-ic.R .ar-grit'); return g && /패기 \+\d+%/.test(g.textContent); }, 3000), 'the card tells the grit of the weaker side'); await sleep(500); await shot('card'); await until(() => { const S = DS.arenaState(); return S && S.phase === 'fight'; }, 9000);
-  c = await ev(() => ({ a: document.querySelector('.ar-hp.L b').textContent, b: document.querySelector('.ar-hp.R b').textContent, spd: DS.spdOf(), t: DS.arenaState().D.sim.t, at: performance.now() })); await sleep(2500);
+  c = await ev(() => ({ a: document.querySelector('.ar-hp.L b').textContent, b: document.querySelector('.ar-hp.R b').textContent, spd: DS.arenaState().view.spd, t: DS.arenaState().D.sim.t, at: performance.now() })); await sleep(2500);
   const c1 = await ev(() => ({ t: DS.arenaState().D.sim.t, at: performance.now(), pace: DS.arenaState().view.pace, rps: !!DS.arenaState().D.rps }));
   const sp = (c1.t - c.t) / ((c1.at - c.at) / 1000);
   A(/^달래의 /.test(c.a) && c.b === '봄이의 네테로', 'both names in the fight are 「누구의 누구」 (' + c.a + ' / ' + c.b + ')');
-  A(c1.rps || (sp <= c.spd * 0.5 + 0.06 && sp > 0.1 && c1.pace === 0.5), 'the fight runs at half the old pace (' + sp.toFixed(2) + ' of ' + c.spd + ')');
+  A(c.spd === 0.5 && (c1.rps || (sp <= c.spd + 0.06 && sp > 0.1 && c1.pace === c.spd)), '기록 상대도 실시간과 같은 1배속 (' + sp.toFixed(2) + ' of ' + c.spd + ')');
   // 체력을 내려 가위바위보를 부른다
   await ev(() => { const D = DS.arenaState().D; if (!D.rps && !D.rn) D.B.hp = D.B.mhp * 0.69; });
   c = await until(() => { const e = document.querySelector('.ar-rps [data-p="1"]'); if (!e) return null; const D = DS.arenaState().D, r = [...document.querySelectorAll('.ar-rps button')].map(x => { const q = x.getBoundingClientRect(); return [q.width, q.height, q.left, q.right]; }); return { n: r.length, r, t: document.querySelector('.ar-rps').textContent.replace(/\s+/g, ' ') }; }, 9000);

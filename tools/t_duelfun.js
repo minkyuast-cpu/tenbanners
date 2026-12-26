@@ -28,7 +28,7 @@ module.exports = async (page, shot, L) => {
   await page.waitForFunction(() => document.querySelector('.df-cl.res'), null, { timeout: 5000 }); await L.sleep(300); await shot('res');
   await page.waitForFunction(() => !document.querySelector('.df-cl'), null, { timeout: 8000 }); await L.sleep(500); await shot('after');
   // 첫 필살 대결 직후에는 가위바위보와 다음 필살 대결 모두 쉬어야 한다.
-  await page.waitForFunction(() => { const D = DS.arenaState().D; return D.sim.t >= D.promptAt && !D.rps; }, null, { timeout: 30000 });
+  await page.waitForFunction(() => { const D = DS.arenaState().D; return D.wt >= D.promptAt && !D.rps; }, null, { timeout: 30000 });
   await fire('me'); await L.sleep(300); await shot('atk'); A(await ev(() => document.querySelector('.df-cl').classList.contains('atk')), '힘껏: 내가 쏠 때');
   await page.waitForFunction(() => !document.querySelector('.df-cl'), null, { timeout: 9000 }); A(true, '누르지 않아도 싸움은 이어진다');
   for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.ar-rps')); i++) await L.sleep(300);

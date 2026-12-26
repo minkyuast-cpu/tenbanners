@@ -902,7 +902,6 @@ function putGear(save, id, src) {
   if (g.grade < 4 && DS.hlOf && DS.hlOf(save, id) && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 보통 유품과 같은 물건은 겹치지 않는다 (겹치면 모두 유품이 된다). 지금 입은 것보다 좋으면 남긴다
   if (g.grade < 2 && plainCount(save) >= DS.DROP.plain.bag && !better(save, g) && sellWorst(save, g, d)) return d;      // r37: 보통 장비가 넘치면 쓸 데 없는 것은 그 자리에서 판다
   save.gear[id] = (save.gear[id] || 0) + 1;
-  if (g.hi || g.grade >= 5) save.lock[id] = 1;      // 높은 굴림의 유니크와 전설은 잠긴 채로 들어온다 (잘못 파는 일을 막는다)
   if (g.grade >= 4) ghNew(save, id, src);
   if (d.out && DS.ghTidy) DS.ghTidy(save);
   return d;
@@ -1030,7 +1029,7 @@ DS.lootRetro = function (save) {
     if (!save.cleared[s.id]) return;
     bossKeys(s).forEach(function (b) {
       var u = uniqFrom(b); if (!u || save.lootGot[b]) return;
-      save.lootGot[b] = 1; save.gear[u] = (save.gear[u] || 0) + 1; save.lock[u] = 1; got.push(u);
+      save.lootGot[b] = 1; save.gear[u] = (save.gear[u] || 0) + 1; got.push(u);
     });
   });
   return got;
@@ -1330,7 +1329,7 @@ function pickLine(save, si) {
   });
   h += '</span>';
   var none = si.n ? ' <button class="lnk" data-loot-pick="none">해제</button>' : '';
-  if (pickG === 5) return h + '<span class="bpn">전설은 잠금을 풀고 직접 고른다. ' + (si.n ? '전체 ' + si.n + '점 선택' + none : '') + '</span>';
+  if (pickG === 5) return h + '<span class="bpn">전설은 팔 것만 직접 고른다. ' + (si.n ? '전체 ' + si.n + '점 선택' + none : '') + '</span>';
   if (pickG) {
     var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +

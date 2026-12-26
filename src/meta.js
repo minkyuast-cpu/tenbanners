@@ -840,7 +840,7 @@ DS.enemySpec = function (type, L, o) {
 DS.START_TICKETS = 0;
 DS.newSave = function (name, heroCls) {
   var s = {
-    v: DS.SAVE_V || 11, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
+    v: DS.SAVE_V || 11, lock: {}, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
     items: { herb: 5, mana: 2, endo: 1 }, cleared: {}, visited: { haemil: true },
     gear: {}, mercs: [], mnid: 1, sortie: [], tickets: DS.START_TICKETS, pity: 0, fallen: [],
    

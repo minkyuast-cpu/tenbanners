@@ -22,8 +22,8 @@ module.exports = async (page, shot, L) => {
   A(/11단 레벨 1/.test(set.rule) && set.tags.length > 3 && set.tags.every(t => /11단 보정/.test(t)) && set.over <= 0, '안내와 꼬리표 ' + JSON.stringify(set));
   await page.tap('[data-ar="tgo"]'); await L.sleep(500); await shot('bracket');
   const w = await page.$('[data-ar="twatch"]') || await page.$('.ar-tpanel .btn.gold'); await w.tap(); await L.sleep(3800); await shot('fight');
-  const f = await page.evaluate(() => { const T = DS.arenaState && DS.arenaState(); return { fight: !!document.querySelector('.ar-fight') }; });
-  A(f.fight, '대회 경기가 열린다');
+  const f = await page.evaluate(() => { const T = DS.arenaState && DS.arenaState(); return { fight: !!document.querySelector('.ar-fight'), speed: T.view.spd }; });
+  A(f.fight && f.speed === 1, '대회 경기가 1배속으로 열린다');
   const meters = await page.evaluate(() => {
     const d = DS.arenaState().D;
     return ['L','R'].map((side,i) => {

@@ -28,7 +28,7 @@ A.ok(out>0);
   A.throws(()=>D.uniqDraw(s,()=>0,()=>{throw Error('x');}));A.equal(JSON.stringify(s),raw);
   const p=D.uniqPlan(s);A.ok(p.ok);
   const won=D.uniqDraw(s,()=>0.4,()=>true),g=D.gear(won);
-  A.ok(g.grade===5&&s.lock[won]&&s.gear[won]===1&&s.gh[won].at==='유니크 제물');A.equal(s.gear[lock],nl);A.equal(total(s),6);
+  A.ok(g.grade===5&&!s.lock[won]&&s.gear[won]===1&&s.gh[won].at==='유니크 제물');A.equal(s.gear[lock],nl);A.equal(total(s),6);
   A.equal(D.legDex(s).find(x=>x.id===won).kind,'zone');A.ok(!p.use.some(x=>x.id===lock));
 }
 // 아직 없는 것부터, 끝까지 모으면 모두 가진다

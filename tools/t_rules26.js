@@ -127,7 +127,7 @@ module.exports = async (page, shot, L) => {
   let f = await fell();
   A(f.pre && f.pre.w && f.pre.a && f.post.w == null && f.post.a == null && f.post.bag === f.pre.bag + 2 && f.post.bw >= 1 && f.post.ba >= 1 && !f.post.whet && !f.pre.whet,
     'a 가주 falls in a real field fight: weapon and armour leave the house and land in the bag (' + f.pre.w + ', ' + f.pre.a + '), no third item');
-  A(f.post.hl === f.pre.hl + 1 && f.post.hlW && f.post.lock && f.post.gb === 2 && f.post.q.join() === '2', 'exactly one heirloom is made (the weapon, locked, now in the bag); the death event says 2 pieces came back');
+  A(f.post.hl === f.pre.hl + 1 && f.post.hlW && !f.post.lock && f.post.gb === 2 && f.post.q.join() === '2', 'exactly one heirloom is made (the weapon, unlocked, now in the bag); the death event says 2 pieces came back');
   // 싸움이 끝나면: 이별 연출 → 추도 창 → (막사의 같은 병과가 잇는다) 잇는 연출 → 「장비가 없다」 창
   await ev(() => { var s = DS.G.save, f = window.__f, ch = s.chars[f.ch], m = DS.addMerc(s, DS.baseMercTypes(ch.cls)[0], 4, 0); m.sb = 1; m.nc = DS.houseCls(ch); m.L = 33; m.n = '이음'; DS.mercTidy(s); DS.lineageFlush(function () { DS.bnNote(DS.sbTick(s)); DS.rebuildParty(); DS.ui.persist(); }); });
   c = await waitFor(() => { var el = document.querySelector('.cine.ck-death'); return el ? { gb: (el.querySelector('.cgb') || {}).textContent || '', hl: (el.querySelector('.chl') || {}).textContent || '' } : null; });
@@ -316,7 +316,7 @@ module.exports = async (page, shot, L) => {
   }, pickMid);
   A(c.st === 'dead' && c.why === '맹주 자리를 넘김' && c.nk === 1 && c.gb === 2 && c.deaths === 1 && /한울이 살아서 맹주 자리를 넘기고 눈을 감았다/.test(c.text[0]), 'the old 맹주 is dead by the normal path, once, with the reason 「' + c.why + '」 — chronicle: ' + c.text[0] + ' [' + c.log.join(', ') + ']');
   A(c.heirN === '다온' && c.heirWas && !c.vac && c.prev === '한울' && c.mood === 'will', 'the picked successor (' + c.heirN + ' → ' + c.name + ', Lv ' + c.L + ') is 맹주 by the normal path; 「선대 ' + c.prev + '」 works; 유지 on the heir');
-  A(c.hl === 1 && c.mine.length === 1 && c.mine[0] === snap0.w && c.lock && c.w == null && c.a == null && c.bw >= 1 && c.ba >= 1, 'exactly one heirloom (' + c.mine[0] + ', locked) and both pieces are in the bag; the heir starts bare');
+  A(c.hl === 1 && c.mine.length === 1 && c.mine[0] === snap0.w && !c.lock && c.w == null && c.a == null && c.bw >= 1 && c.ba >= 1, 'exactly one heirloom (' + c.mine[0] + ', unlocked) and both pieces are in the bag; the heir starts bare');
   A(c.lapse === 0 && c.cleared === 0 && c.gold === 0 && c.yr === 0 && c.tickets === 0 && c.final, 'no 스무 해: lapse count, cleared scenarios, gold and the calendar are untouched; the death is final');
   A(c.spouse && c.spouse.gr === 'grief' && !c.spouse.sp && !c.can.ok && /한 해가 지나야 넘길 수 있다/.test(c.can.why), 'the death rules ran (spouse widowed and grieving ' + JSON.stringify(c.spouse) + '); the new 맹주 cannot hand over again at once: ' + c.can.why);
   await page.click('.ov .gbd [data-gbd]'); await sleep(700);

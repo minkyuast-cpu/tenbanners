@@ -1,7 +1,7 @@
 // 열 개의 깃발 — 저장: 판 올림(이어받기), 손상 복구, 회귀자 기록
 var DS = globalThis.DS = globalThis.DS || {};
 // 새로 시작할 때와 옛 저장을 읽을 때 같은 빠르기로 맞춘다. 큰 기술처럼 따로 정한 연출 시간은 살린다.
-DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
+DS.spdOf = function (v) { return v === 1.5 || v === 2 ? v : 1; };
 (function () {
 'use strict';
 // 4.0 (㉑): 4.0 은 모두 새로 시작한다 — 새 키 tenbanners_v2 에 새 저장(v10)만 쓰고 읽는다. 옛 저장(tenbanners_v1 과 그 _bak · 클라우드 v9 문서 · 이사 코드)은
@@ -13,7 +13,7 @@ DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
 //   옛 저장(tenbanners_v4 · tenbanners_v3)은 지우지 않고 보관만 한다. 클라우드 문서(saves4)의 v13 저장은 「옛 판」으로 안내만 하고(DS.SAVE_ERA), 새로 시작한 저장을 올리면 그 문서를 덮는다.
 //   read() 는 v12 · v13 을 여전히 옮길 수 있다 (시험의 옛 저장 · 판 올림 길) — 이어 하지 않게 막는 것은 키(load) · isOld(클라우드 · 이사 코드)다.
 var KEY = 'tenbanners_v5', OLD = 'tenbanners_v4', OLD1 = 'tenbanners_v3', META = 'tenbanners_meta', LEGACY = 'darksaver_muta_v1';
-DS.SAVE_V = 15;      // 5.56.1: v14의 어스름의 문을 32번으로 옮긴다.
+DS.SAVE_V = 16;      // 8.1.2: 갖고 있던 장비의 잠금을 한 번만 푼다.
 DS.SAVE_ERA = 14;    // 2.7.1: 이어 할 수 있는 가장 옛 「시대」 — 이보다 옛 저장은 클라우드 · 이사 코드에서 옛 판으로 안내만 한다
 //      // 2.2.0 「한 사람 한 사람」: v12 → v13 판 올림 (가솔·막사가 없어졌다 — MIGRATE[12]). 키·클라우드 문서(tenbanners_v4 · saves4)는 그대로
 // 2.2.3 끝없는 갱도: s.pitBest = 깬 가장 깊은 층(0 = 아직) · s.pitCur = 마지막으로 들어간 층 · s.pit = 열린 다음 층(옛 칸, pitBest + 1) · s.pitV = 2 (새 셈).
@@ -176,6 +176,10 @@ var MIGRATE = {
     if (r && +r.best === 30) r.best = 32;
     if (r && Array.isArray(r.hist)) r.hist.forEach(function (h) { if (h && +h.top === 30) h.top = 32; });
     s.v = 15;
+  },
+  15: function (s) {   // 장비의 잠금만 초기화한다. 다음에 직접 잠근 것은 그대로 둔다.
+    s.lock = {};
+    s.v = 16;
   }
 };
 // 2.2.0 판 올림: 가주는 그대로 · 맹주 집 사람(핏줄 아이·배우자·물러난 선대)은 맹주 가문의 가문원 · 옛 가솔과 막사의 사람은 모두 막사로 (떠나는 이도 돌려받는 골드도 없다)
@@ -334,7 +338,7 @@ DS.fixSave = function (s) {
     delete m.it;
   });
   if (gone > 0) { s.gold = (+s.gold || 0) + gone; Object.defineProperty(s, '_goneGold', { value: gone, configurable: true }); }
-  if (s.lock != null && (typeof s.lock !== 'object' || Array.isArray(s.lock))) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
+  if (!s.lock || typeof s.lock !== 'object' || Array.isArray(s.lock)) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
   var soNew = !Array.isArray(s.sortie);      // 2.2.8: 출전 칸이 없던 옛 저장 — 맨 끝(모든 정리 뒤)에 가장 센 둘로
   if (s.sortieBack != null) { var sbk = s.sortieBack; if (!sbk || typeof sbk !== 'object' || !Array.isArray(sbk.h)) delete s.sortieBack; else s.sortieBack = { h: sbk.h.map(Number).filter(function (h) { return own(s.chars, h); }).slice(0, 2), g: Math.max(0, Math.min(2, Math.round(+sbk.g || 0))) }; }      // 7.4.0
   if (s.sortie != null) {      // 2.2.8 출전 (맹주 밖 가주 둘): [{ h: 가문 번호, m: 가주 번호, n: 이름 }] — 깨진 칸은 걷고, 없으면 DS.sortieFix 가 가장 센 둘로 (옛 저장)

@@ -62,9 +62,9 @@ module.exports = async (p,shot,L) => {
   A(await ev(()=>{
     const s=JSON.parse(JSON.stringify(DS.G.save));s.gold=10000;s.blades={n:9,p:9};
     const drop=DS.bladesPull(s,1,DS.rng(159)).list[0],r=DS.ghOf(s,drop.id);
-    if(drop.k!=='leg'||s.gold!==0||s.blades.p!==0||r.at!=='근린공원'||!s.lock[drop.id])return false;
+    if(drop.k!=='leg'||s.gold!==0||s.blades.p!==0||r.at!=='근린공원'||s.lock[drop.id])return false;
     r.at='칼무덤';return DS.ghShort(s,drop.id).includes('근린공원')&&r.at==='칼무덤';
-  }),'사본에서 열 번째 전설 확정, 값과 잠금, 옛 내력 원본 보존');
+  }),'사본에서 열 번째 전설 확정, 값과 잠금 해제, 옛 내력 원본 보존');
   const lights=await ev(()=>['river','below','dawn'].map(k=>{
     const e=document.createElement('div');e.innerHTML=DS.daejeonArt(k);
     return [...e.querySelectorAll('[data-expo] text')].filter(t=>t.getAttribute('fill')==='#fff6c5').map(t=>t.textContent).join('');

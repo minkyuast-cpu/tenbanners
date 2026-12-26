@@ -146,7 +146,7 @@ module.exports = async function (page, shot, L) {
     DS.openLineageRite(evs, function () { window.__rite = 1; });
     return { hl: DS.hlOf(s, W), lock: !!s.lock[W], pre: [u0.atk, uO.atk] };
   }, W);
-  A(c.hl && c.hl.n === '김새벽' && c.hl.lw === '뒤를 부탁한다' && c.hl.at === '끓는 고개' && c.hl.N === 1 && c.lock, 'the 맹주 dies holding a unique sword: it becomes 「새벽의 유품」 with last words and place, and is locked (' + JSON.stringify(c.hl) + ')');
+  A(c.hl && c.hl.n === '김새벽' && c.hl.lw === '뒤를 부탁한다' && c.hl.at === '끓는 고개' && c.hl.N === 1 && !c.lock, 'the 맹주 dies holding a unique sword: it becomes 「새벽의 유품」 with last words and place, and is unlocked (' + JSON.stringify(c.hl) + ')');
   let cine = null; for (let i = 0; i < 30 && !cine; i++) { await sleep(200); cine = await ev(() => { var el = document.querySelector('.cine'); return el ? { k: el.className, hl: (el.querySelector('.chl') || {}).textContent || '' } : null; }); }
   A(cine && /유품: 김새벽의 /.test(cine.hl), 'farewell cinematic carries the sub-line 「' + (cine && cine.hl) + '」');
   await sleep(2300); await shot('hl_cine');
@@ -165,6 +165,8 @@ module.exports = async function (page, shot, L) {
   await shot('hl_equip');
   // 가방: 표 · 자세히 창 · 판매 막힘 · 일괄 정리에서 빠짐
   await ev((W) => { var s = DS.G.save; DS.ui.closeAll(); DS.unequip(s, s.chars[s.hero], 'w'); DS.openMenu('bag'); }, W); await sleep(600);
+  await page.locator('[data-bag-lock="'+W+'"]').tap();
+  await page.locator('[data-loot-bulk]').tap();
   c = await ev((W) => { var r = document.querySelector('[data-loot-open="' + W + '"]'); if (r) r.scrollIntoView(); return { row: !!r, mark: !!(r && r.querySelector('.lhl')), ck: !!(r && r.querySelector('.ck[disabled]')) }; }, W);
   A(c.row && c.mark && c.ck, 'bag row shows the 유품 mark and cannot be ticked for bulk sale');
   await shot('hl_bag');

@@ -27,7 +27,7 @@ module.exports=async function(page,shot,L){
   await page.click(root+'[data-offer]');await L.sleep(1100);await shot('melt');
   await ev(()=>new Promise(r=>{const t=setInterval(()=>{if(document.querySelector('.uq-prize')){clearInterval(t);r();}},80);setTimeout(r,6000);}));await L.sleep(700);await shot('prize');
   c=await ev(()=>{const f=s=>{const w=Object.keys(s.gear).filter(k=>s.gh[k]&&s.gh[k].at==='유니크 제물');return[w.length,!!s.lock[w[0]],w[0]?DS.gear(w[0]).grade:0,DS.uniqPlan(s).all];};return[f(DS.G.save),f(DS.Save.read(DS.Save.raw())),!!document.querySelector('.uq-prize')];});
-  A(c[2]&&[c[0],c[1]].every(x=>x[0]===1&&x[1]&&x[2]===5&&x[3]===3),'30 are gone, one locked legend came, saved '+JSON.stringify(c));
+  A(c[2]&&[c[0],c[1]].every(x=>x[0]===1&&!x[1]&&x[2]===5&&x[3]===3),'30 are gone, one unlocked legend came, saved '+JSON.stringify(c));
   await page.click(root+'footer [data-close]');await L.sleep(400);
   console.log('PASS');
 };

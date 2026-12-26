@@ -95,7 +95,7 @@ module.exports = async (page, shot, L, X) => {
     return { k: u.k, gr: u.gr, sold: u.sold, gold: gold, inBag: !!sv.gear[u.id], bt: !!(DS.lootBetter && u.id && DS.gear(u.id) && DS.lootBetter(sv, DS.gear(u.id))), lk: l.k, lIn: sv.gear[l.id] > 0, lLock: !!sv.lock[l.id], gh: sv.gh && sv.gh[l.id] && sv.gh[l.id].at };
   });
   A(r.k === 'uq' && r.gr === 2 && (r.bt ? r.inBag && !r.sold && r.gold === 0 : !r.inBag && r.sold > 0 && r.gold === r.sold), 'bag full: a unique is sold on the spot (' + r.sold + ' gold) unless it beats what is worn (kept: ' + r.inBag + ')');      // 4.2.0: 지금 것보다 좋으면 남긴다
-  A(r.lk === 'leg' && r.lIn && r.lLock && r.gh === '근린공원', 'bag full: a legendary still goes in, locked, its history says 「' + r.gh + '」');
+  A(r.lk === 'leg' && r.lIn && !r.lLock && r.gh === '근린공원', 'bag full: a legendary still goes in, unlocked, its history says 「' + r.gh + '」');
   // 저장: 왕복 · 바로잡기
   r = await ev(() => {
     var base = JSON.parse(JSON.stringify(DS.G.save)), rd = function (b) { var s = JSON.parse(JSON.stringify(base)); if (b === undefined) delete s.blades; else s.blades = b; var o = DS.Save.read(JSON.stringify(s)); return o ? (o.blades === undefined ? 'none' : JSON.stringify(o.blades)) : 'fail'; };

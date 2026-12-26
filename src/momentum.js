@@ -34,9 +34,9 @@ DS.rpsAttach = function (D, o) {
   var gr = o.ab ? DS.duelGrit(o.ab[0], o.ab[1]) : [1, 1]; D.grit = { arA: gr[0], arB: gr[1] }; [D.A, D.B].forEach(function (u) { var f = D.grit[u.id]; if (f > 1) u.mhp = u.hp = Math.round(u.mhp * f); });
   D.heat = function () { return Math.min(HT.max, 1 + Math.floor(sim.t / HT.every)); };
   D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0;
-  // 결투 속도에 맞춘 전투 시간으로 센다. 선택창과 결과를 보는 시간은 제외한다.
+  // 안내창이 닫힌 뒤 결투 시계로 6초. 기록 상대의 전투 배속이나 결과를 보는 시간은 넣지 않는다.
   D.promptAt = 0;
-  D.restPrompt = function () { D.promptAt = sim.t + 3 * DS.DUEL_PACE; }; D.rlog = [];
+  D.restPrompt = function () { D.promptAt = D.wt + 6; }; D.rlog = [];
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
@@ -101,7 +101,7 @@ DS.rpsAttach = function (D, o) {
     var was = sim.t, ev = step0(dt, one), el = sim.t - was;
     if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
     ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
-    if (!D.done && !D.ko && !D.clash && sim.t >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
+    if (!D.done && !D.ko && !D.clash && D.wt >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
   D.run = function (max) { D.fast = 1; return run0(max); };

@@ -8,7 +8,10 @@ const seedOf = k => { for (let i = 1; i < 500; i++) if (DS.duelFieldOf(i).k === 
 { const n = {}; for (let i = 1; i <= 5000; i++) { const k = DS.duelFieldOf(i * 13 + 5).k; n[k] = (n[k] || 0) + 1; } A(Object.keys(n).length === 5 && Object.values(n).every(x => x > 800 && x < 1200), '싸움터 다섯이 고르게 ' + JSON.stringify(n)); A(mk('inf', 'mag', 77).field === mk('arc', 'cav', 77).field, '씨앗이 같으면 같은 싸움터'); }
 // ② 필살 대결: 싸움이 멈추고, 결과대로 피해가 오르내린다
 const drive = (D, pa, pb, max) => { let paused = 0, froze = true; for (let i = 0; i < (max || 60000) && !D.done; i++) { const q = D.clash, t = D.sim.t; if (q && !D.rps) { paused++; if (q.res == null && q.t > 0.3) { if (pa != null) D.clashPick('arA', pa, q.id); if (pb != null) D.clashPick('arB', pb, q.id); } } if (D.rps && D.rps.res == null && D.rps.t > 0.2) { D.rpsPick('arA', 0, D.rps.id); D.rpsPick('arB', 0, D.rps.id); } D.step(0.0125, false, 0.025); if (q && !D.rps && D.clash === q && D.sim.t !== t) froze = false; } return { paused, froze }; };
-{ const D = mk('inf', 'cav', 5), r = drive(D, 2, 0); A(D.done && r.paused > 0 && r.froze && D.cl.log.length >= 2 && D.cl.n.arA <= F.max && D.cl.n.arB <= F.max, '필살기마다 멈춘다, 한 사람 세 번까지 ' + JSON.stringify([D.cl.n, D.cl.log.length]));
+// 1번은 양쪽 모두 바늘을 맞추고, 5번은 6초 안에 필살기가 바로 나간다.
+{ const D = mk('inf', 'cav', 5), r = drive(D, 2, 0);
+  A(D.done && r.paused && r.froze && D.cl.log.length === 1 && D.ults.arA > 0 && D.ults.arB > 0, '대결 사이에는 바늘 없이도 양쪽 필살기가 나간다'); }
+{ const D = mk('inf', 'cav', 1), r = drive(D, 2, 0); A(D.done && r.paused > 0 && r.froze && D.cl.log.length >= 2 && [D.cl.n.arA, D.cl.n.arB].every(n => n > 0 && n <= F.max), '양쪽 필살 대결에서 멈춘다, 한 사람 세 번까지 ' + JSON.stringify([D.cl.n, D.cl.log.length]));
   A(D.cl.log.every(e => e[4] === (e[1] === 'arA' ? 1.3 : 0.5)), '완벽하게 쏘면 1.3배, 완벽하게 막으면 절반'); }
 { const one = p => { const D = mk('inf', 'mag', seedOf('gamble')); D.A.uc = 100; D.A.gauge = 100; let out = null, id = 0; for (let i = 0; i < 60000 && !D.done && out == null; i++) { const q = D.clash; if (q && q.by === 'arA') id = q.id; if (q && q.res == null && q.t > 0.2) { const A1 = q.by === 'arA'; D.clashPick('arA', A1 ? p[0] : 0, q.id); D.clashPick('arB', A1 ? p[1] : 0, q.id); } if (D.rps && D.rps.res == null) { D.rpsPick('arA', 0, D.rps.id); D.rpsPick('arB', 0, D.rps.id); } D.step(0.0125, false, 0.025); if (id && !D.clash) { const v0 = D.B.hp = D.B.mhp; D.B.buffs = {}; D.sim.hurt(D.B, 1000, D.A, {}); out = (v0 - D.B.hp) / D.heat() / (1 + 0.1 * D.mo.arA); } } return out; };
   const n = one([0, 0]), up = one([2, 0]), dn = one([0, 2]); A(n > 0 && Math.abs(up / n - 1.3) < 0.03 && Math.abs(dn / n - 0.5) < 0.03, '필살기 뒤의 피해 ' + [n, up, dn].map(x => x && x.toFixed(0))); }
@@ -26,27 +29,31 @@ A((() => { const D = mk('inf', 'mag', 3); let q; for (let i = 0; i < 60000 && !D
 // ⑥ 연무장 집안 대결과 무술대회에는 붙지 않는다
 A(!DS.arenaDuel(SP.inf, SP.mag, { seed: 5 }).field, '집안 대결은 그대로다');
 // 두 종류가 겹치거나 막 닫힌 창 위에 다음 선택이 뜨지 않는다. 무승부 재대결은 같은 판이다.
-{
+// 기록 상대와 싸울 때의 1배속과 실시간 결투의 고정 틱을 각각 넣고, 엔진 시각과 별개로 전투 시간을 잰다.
+for (const live of [false, true]) {
+  const wall = live ? DS.LIVE.tick / 1000 : .025;
+  const dt = live ? 0 : wall * DS.DUEL_PACE;
   let overlap = 0, shortest = Infinity, afterHand = 0, afterClash = 0;
   for (let seed = 1; seed <= 16; seed++) {
-    const D = mk('inf','cav',seed);
-    let last = '', closed = 0;
+    const D = mk('inf','cav',seed,{live});
+    let last = '', elapsed = 0;
     for (let i = 0; i < 20000 && !D.done; i++) {
       const kind = () => D.rps ? 'hand' : D.clash ? 'clash' : '';
       const before = kind();
       if (D.rps && D.rps.res == null) {
         D.rpsPick('arA',1,D.rps.id); D.rpsPick('arB',0,D.rps.id);
       }
-      D.step(.0125,false,.025);
+      if (!before) elapsed += wall;
+      D.step(dt, live, wall);
       const now = kind();
       if (D.rps && D.clash) overlap++;
-      if (before && !now) { last = before; closed = D.sim.t; }
+      if (before && !now) { last = before; elapsed = 0; }
       if (now && !before && last && now !== last) {
-        shortest = Math.min(shortest, (D.sim.t - closed) / DS.DUEL_PACE);
+        shortest = Math.min(shortest, elapsed);
         if (last === 'hand') afterHand++; else afterClash++;
       }
     }
   }
-  A(!overlap && afterHand && afterClash && shortest >= 3-1e-6, '두 방향 전환 '+afterHand+'/'+afterClash+', 겹침 '+overlap+', 가장 짧은 전투 '+shortest.toFixed(2)+'초');
+  A(!overlap && afterHand && afterClash && shortest >= 6-1e-6, (live ? '실시간 ' : '기록 ')+'두 방향 전환 '+afterHand+'/'+afterClash+', 겹침 '+overlap+', 가장 짧은 전투 '+shortest.toFixed(2)+'초');
 }
 console.log(fail ? 'FAILED ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

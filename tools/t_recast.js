@@ -19,6 +19,7 @@ module.exports=async function(page,shot,L){
     DS.G.quiet=true;
     const z=DS.legDex(s).filter(x=>x.kind==='zone'),w=z.filter(x=>DS.gear(x.id).slot==='w').map(x=>x.id),a=z.filter(x=>DS.gear(x.id).slot==='a').map(x=>x.id);
     [w[0],w[0],w[0],a[0],a[1],a[2],w[3]+'+6'].forEach(id=>DS.lootPut(s,id,{at:'들판'}));
+    Object.keys(s.gear).forEach(id=>s.lock[id]=1); // 직접 잠근 장비만 이번 제물로 허용한다.
     DS.ui.persist();DS.openMenu('bag'); document.querySelector('[data-bag-page=kits]').click();
     return [w[0],a[0]];
   });
@@ -45,8 +46,8 @@ module.exports=async function(page,shot,L){
     const s=DS.G.save,t=DS.Save.read(DS.Save.raw());
     return [s,t].every(x=>{
       const won=Object.keys(x.gear).filter(k=>x.gh[k]&&x.gh[k].at==='전설 제물');
-      return won.length===1&&x.gear[won[0]]===1&&x.lock[won[0]]&&DS.gear(won[0]).slot==='w'&&x.gear[ids[1]]===1&&
+      return won.length===1&&x.gear[won[0]]===1&&!x.lock[won[0]]&&DS.gear(won[0]).slot==='w'&&x.gear[ids[1]]===1&&
         !x.gear[ids[0]]&&DS.legFound(x,ids[0])===1&&x.offered.length===1;
     });
-  },ids),'paid once, different locked weapon, untouched armor and old discovery survive reload');
+  },ids),'paid once, different unlocked weapon, untouched armor and old discovery survive reload');
 };
