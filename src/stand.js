@@ -16,7 +16,7 @@ var ST = DS.STAND = {
   mob0: 4, mobPer: 2, mobMax: 60,       // M(n) = min(mobMax, mob0 + mobPer · n)
   live: 34,                             // 한꺼번에 서 있는 적 (넘는 몫은 줄을 서서 자리가 나면 들어온다)
   Lbase: 100, Lmax: 100,                // 2.9.1 적 레벨은 우리와 상관없이 10단 10레벨(100)에 고정 (첫 물결의 보스부터 10단 셋이 버거워야 한다)
-  k0: 1.2, kW: 0.06,                    // 적 세기 = (k0 + kW · (n - 1)) × 대마다 배율 (DS.EG.step · cap, 장 시나리오와 같다)
+  k0: 1.2, kW: 0.12,                    // 7.3.0 (주인의 말: 「물결마다 복리로 강해져야」) 적 세기 = k0 × (1 + kW)^(n - 1) × 대마다 배율. 11단 셋이 낀 부대가 전에는 46 ~ 53번째까지 막았다 (이제 17 ~ 19 · 10단 열 명은 10번째 안팎) (DS.EG.step · cap, 장 시나리오와 같다)
   rage: { lim: 35, every: 12, per: 0.2, max: 10 },      // 2.9.1 광폭화: 한 물결이 lim 초를 넘으면 1단계, 그 뒤 every 초마다 한 단계. 단계마다 그 물결의 적 공격 · 마공 +20% (보스가 다 쓰러지면 멈춘다)
   bossHp: 2.0, bossAtk: 1.3, bossRef: 3000,      // 보스 체력 · 공격 손잡이 · 2.9.1 보스마다 체력을 고르게 (10단 10레벨에서 bossRef 에 맞춘다. 첫 판 보스라고 약하지 않게)
   mobHp: 0.35, mobAtk: 0.45,            // 무리 체력 · 공격 손잡이 (무리는 많다. 하나하나는 가볍게)
@@ -42,7 +42,8 @@ DS.standPeace = function (w) {      // 여섯 물결까지는 다섯 해씩(서�
 DS.standB = function (n) { return Math.min(ST.bossMax, ST.boss0 + Math.floor((n - 1) / ST.bossEvery)); };
 DS.standM = function (n) { return Math.min(ST.mobMax, ST.mob0 + ST.mobPer * n); };
 function genK(g) { var C = DS.EG || { step: 0.35, cap: 2 }; return Math.min(C.cap, 1 + C.step * (Math.max(1, g) - 1)); }
-DS.standK = function (n, g) { return (ST.k0 + ST.kW * (n - 1)) * genK(g || 1); };
+DS.standK = function (n, g) { return ST.k0 * DS.standGrow(n) * genK(g || 1); };
+DS.standGrow = function (n) { return Math.pow(1 + ST.kW, Math.max(0, n - 1)); };      // 첫 물결의 몇 배인가
 DS.standL = function () { return Math.max(1, Math.min(ST.Lmax, ST.Lbase)); };
 DS.standRage = function (dt) { var Q = ST.rage; return dt < Q.lim ? 0 : Math.min(Q.max, 1 + Math.floor((dt - Q.lim) / Q.every)); };      // 물결이 시작된 지 dt 초: 광폭 단계
 DS.standRageAt = function (e) { var Q = ST.rage; return e <= 0 ? Q.lim : Q.lim + Q.every * e; };      // e+1 단계가 되는 때 (물결 시작부터 초)
@@ -349,7 +350,7 @@ var TX = DS.STAND_TXT = {
   rBest: '가문의 기록이다. 지난 기록은 {b}번.', rBest1: '가문의 첫 기록이다.', rBestKeep: '가문의 기록은 {n}대째의 {b}번.', rLate: '싸우는 도중에 끝났다. 그때까지 막은 물결로 적는다.', rGo: '계속',
   rMeta: '이 대의 마지막 물결은 이미 치렀다. 그때의 기록으로 이어 간다.',
   // 확인 창
-  cH: '마지막 물결', cL: ['싸우는 이 {k}명. 맹주와 가주 {c}, 가문원 {m}.', '물결마다 보스와 무리가 는다. 한 대에 한 번뿐이다.', '한 물결을 35초 안에 막지 못하면 적이 광폭해진다. 12초마다 한 단계씩, 20%씩 더 세진다.', '쓰러져도 죽지 않는다. 그 싸움에서만 빠진다.', '물결 하나를 막을 때마다 평화가 {pw}씩 는다. {fy}부터는 한 해씩 는다. 가장 길면 {hi}.'],
+  cH: '마지막 물결', cL: ['싸우는 이 {k}명. 맹주와 가주 {c}, 가문원 {m}.', '물결마다 적이 12%씩 더 강해지고, 그 힘이 쌓인다. 한 대에 한 번뿐이다.', '한 물결을 35초 안에 막지 못하면 적이 광폭해진다. 12초마다 한 단계씩, 20%씩 더 세진다.', '쓰러져도 죽지 않는다. 그 싸움에서만 빠진다.', '물결 하나를 막을 때마다 평화가 {pw}씩 는다. {fy}부터는 한 해씩 는다. 가장 길면 {hi}.'],
   // 연대기
   chron: '{a}{이가} 어스름의 문 앞에서 물결을 {ww} 막았다. 평화 {yw}.', chron0: '{a}{이가} 어스름의 문 앞에 섰다. 물결은 금방 넘쳤다. 평화 {yw}.',
   poster: '물결 {w}', posterBest: '마지막 물결 최고'
@@ -365,7 +366,8 @@ if (ev0) DS.linEvText = function (s, e) {
   return ev0(s, e);
 };
 DS.standWaveTitle = function (n) { return fillT(TX.wave, { n: n }); };
-DS.standWaveLine = function (n) {
+DS.standWaveLine = function (n) { var t = waveLine(n); return n > 1 ? '적의 힘 ' + (Math.round(DS.standGrow(n) * 10) / 10) + '배' + (t ? ' · ' + t : '') : t; };
+function waveLine(n) {
   var L = TX.waveL, ln = L[Math.min(L.length - 1, n - 1)], per = ST.perW || 1;
   if (n * per <= (ST.fastY || ST.maxY)) return ln + ' · ' + fillT(TX.waveM, { yw: DS.standYW(DS.standPeace(n)) });      // 2.15.1: 다섯 해씩 느는 물결마다 「막으면 n 해」
   if (n % 5 === 0) return DS.standPeace(n) < ST.maxY || DS.standPeace(n - 1) < ST.maxY ? fillT(TX.waveM, { yw: DS.standYW(DS.standPeace(n)) }) : TX.waveX;      // 그 뒤로는 다섯 물결마다
