@@ -571,14 +571,14 @@ DS.wiDexOpen = function (at, visibleOnly) {
       peek.setAttribute('aria-pressed','false'); filter();
     }
     var i = matches.indexOf(r);
-    var nav = '<nav class="winav"><button data-wiback>◀ 목록</button>';
+    var nav = '<nav class="winav">';
     if (pin) {
       if (canShow(pin) && canShow(r)) nav += '<button data-wiboth>나란히 보기</button>';
       nav += '<button data-wirepick>다른 위인 고르기</button>';
     }
     else nav += '<button data-wistep="-1"' + (i <= 0 ? ' disabled' : '') + '>이전</button><small>' + (i + 1) + '/' + matches.length + '</small><button data-wistep="1"' + (i + 1 >= matches.length ? ' disabled' : '') + '>다음</button>';
     // 목록을 잠시 떼어 두면 돌아올 때 위인의 초상을 다시 그리지 않아도 된다.
-    page.innerHTML = nav + '</nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
+    page.innerHTML = nav + '<button data-wiback>‹ 목록</button></nav>' + (pin ? pairHtml(pin, r) : detailHtml(r, s));
     if (!pin) previewForm(page,r,!!r.a);
     U.hydrate(page);
     var box = scrollBox(); if (box) box.scrollTop = 0;

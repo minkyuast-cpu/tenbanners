@@ -32,6 +32,9 @@ module.exports = async (page, shot) => {
   await load({ fbMode: 'cancel' }); await open(); c = await st();
   A(c.gate && !c.form && /로그인하고 시작해요/.test(c.t) && /Google로 로그인/.test(c.t) && /다른 사람에게 보이지 않아요/.test(c.t) && await fit(), '새로 시작을 누르면 로그인부터: 「' + c.t + '」');
   await shot('gate');
+  await page.click(gate + ' .nav-exit'); await sleep(400); c = await st();
+  A(!c.gate && !c.form && !c.save && await ev(() => __fb.asked === 0), '오른쪽 위 닫기로 첫 화면에 돌아온다');
+  await open();
   await page.click(gate + ' [data-fb="in"]'); await sleep(500); c = await st();
   A(c.gate && !c.form && await ev(() => __fb.asked === 1) && /계속 안 되면 (Chrome|Safari)에서/.test(c.t), '로그인을 그만두면 그대로 기다린다');
   await page.click(gate + ' [data-lg="close"]'); await sleep(400); c = await st(); A(!c.gate && !c.form && !c.save, '닫으면 첫 화면이다. 시작되지 않는다');

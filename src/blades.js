@@ -275,6 +275,7 @@ function show(res, parent, ov) {
     var best = many ? res.list[bestOf(res.list)].k : k1;
     lit(litOf(best)); if (best === 'leg') root.classList.add('pil');
     ov.querySelectorAll('.bcrow i').forEach(function (e) { e.classList.add('on'); });
+    root.insertAdjacentHTML('beforeend', '<button class="nav-exit" data-close aria-label="닫기"></button>');
     resEl.innerHTML = resHtml(res, sel); resEl.hidden = false; if (U.hydrate) U.hydrate(resEl);
     var rr = root.getBoundingClientRect(); root.style.setProperty('--k', Math.max(2, Math.floor(kOf() * (rr.width > rr.height ? 1 : many ? 0.42 : 0.62))));
     snd(best === 'leg' ? 'legend' : best === 'uq' ? 'rare' : best === 'prot' ? 'ward' : 'star');

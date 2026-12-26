@@ -91,7 +91,7 @@ DS.expOpen = function () {
   ov.onclose = function () { clearTimeout(midnight); if (review) review.close(); if (cleanup) cleanup(); active = null; };
   function header() {
     var s = String(run.seed);
-    return '<header><button data-xe="exit" aria-label="닫기">‹</button><b>다섯 고개</b><span>' + s.slice(4,6) + '.' + s.slice(6) + ' · 하루 도전</span></header>';
+    return '<header><b>다섯 고개</b><span>' + s.slice(4,6) + '.' + s.slice(6) + ' · 하루 도전</span><button class="nav-exit" data-xe="exit" aria-label="닫기"></button></header>';
   }
   function trail() {
     var scene = run.state === 'done' && log[log.length-1].win ? 'win' : run.state;
@@ -215,13 +215,15 @@ DS.expOpen = function () {
     }
     h += badgeRow(mask, fresh, paidTk, aim);
     if (run.state === 'ready') h += '<p class="xe-help">남은 체력으로 다음 고개에 오른다. 본편에서 죽거나 물건을 잃지 않는다. <span class="xe-rule"></span></p>';
+    if (run.state === 'ready' || run.state === 'camp') h += '<button class="xe-back" data-xe="exit">돌아가기</button>';
     root.innerHTML = h; U.hydrate(root); root.scrollTop = 0;
     showAim(); rewardLabels();
   }
   function fightHeader(round, hard, replaying) {
-    return '<header class="xe-fighting"><button ' + (replaying ? 'data-close aria-label="돌아가기"' : 'data-xe="exit" aria-label="닫기"') + '>‹</button>' +
+    return '<header class="xe-fighting">' +
       '<h3>' + names[round-1] + ' · ' + (hard ? '험한 길' : '큰길') + '</h3><span>' +
-      (replaying ? '다시 보기' : round + ' / 5') + '</span></header><div class="xe-view"></div>';
+      (replaying ? '다시 보기' : round + ' / 5') + '</span><button ' +
+      (replaying ? 'class="nav-exit nav-back" data-close aria-label="돌아가기"' : 'class="nav-exit" data-xe="exit" aria-label="닫기"') + '></button></header><div class="xe-view"></div>';
   }
   // 이 창을 닫으면 다섯 번의 출발 부대도 함께 비운다. 다시 보기는 정산으로 이어지지 않는다.
   function replay(row) {

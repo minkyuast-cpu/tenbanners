@@ -51,7 +51,7 @@ function keeperPut(body, title) {
 }
 function sheet(title, render, cls, after) {
   var kind = title || cls ? title + '|' + (cls || '') : '', under = kind ? sheetReuse(kind) : null;
-  // r12 screen: 단추 위치 문법 — 머리 ✕ 없음. 닫기는 아래 한 곳, 으뜸 행동(o.foot 이 돌려주는 단추)이 있으면 1:2 로 나눈다
+  // 오른쪽 위 닫기는 overlay에서 붙인다. 아래 닫기 옆에는 으뜸 행동(o.foot)을 둔다.
   var o = overlay('<header class="sh"><h3>' + esc(title) + '</h3><span class="gold"></span></header><div class="sb"></div><div class="sfoot"></div>', cls || '');
   if (G.save && STREETS[title] && cls !== 'sub') {
     var street = STREETS[title];
@@ -1166,7 +1166,7 @@ function ascDex() {
     var b = e.target.closest('[data-ascx]'); if (!b) return;
     var A0 = DS.ASC[b.dataset.ascx]; if (!A0) return; A('tap');
     if (!seen[A0.key]) { toast(ascRole(A0.cs) + '. 아직 아무도 이 길에 오르지 않았다', 2600); return; }
-    overlay('<div class="result ascpop">' + ascCard(A0, true) + '<q class="say">' + esc(A0.say) + '</q><button class="btn wide" data-close>닫기</button></div>', 'modal center');
+    overlay('<div class="result ascpop"><button class="nav-exit" data-close aria-label="닫기"></button>' + ascCard(A0, true) + '<q class="say">' + esc(A0.say) + '</q><button class="btn wide" data-close>닫기</button></div>', 'modal center');
   });
 }
 DS.ascDex = ascDex;
@@ -1977,7 +1977,7 @@ DS.showRecord = function (cb, ending) {
   var sbest = DS.standBest ? DS.standBest(sv) : null;      // 2.8: 마지막 물결 가문 최고
   var cu = function (n) { return '<b class="num" data-cu="' + n + '">' + fmtN(n) + '</b>'; }, gens = [];
   try { gens = lgOn() ? recGens(sv) : []; } catch (x) { gens = []; if (DS.DEBUG) throw x; }
-  var html = '<div class="result record poster"><p class="eyebrow">' + (ending ? '엔딩' : '기록') + '</p>' + (ending ? scene('ending') : '') + '<h2>' + esc(sv.name) + '의 가문</h2>' +
+  var html = '<div class="result record poster">' + (ending ? '<p class="eyebrow">엔딩</p>' : U.navTitle('<p class="eyebrow">기록</p>')) + (ending ? scene('ending') : '') + '<h2>' + esc(sv.name) + '의 가문</h2>' +
     (DS.allyFull ? '<p class="recally">' + esc(DS.allyFull(sv)) + (DS.calNow ? ' · 가문력 ' + fmtN(DS.calNow(sv).yr) + '년' : '') + '</p>' : '');
   if (gens.length) html += '<ol class="recg">' + gens.map(function (g) {
     return '<li' + (g.cur ? ' class="cur"' : '') + '><span class="rgp">' + (g.p ? lgFr(g.p, 'm') : '') + '</span><span class="rgt"><b><i class="num">' + g.g + '대</i> ' + esc(g.name) + '</b><small>' + (g.y1 ? '가문력 ' + fmtN(g.y0) + '~' + fmtN(g.y1) + '년' : '가문력 ' + fmtN(g.y0) + '년~') + ' · ' + esc(g.why) + '</small></span>' +
@@ -2108,6 +2108,7 @@ DS.showGiftMail = function (done) {
       }).join('');
     $('.sfoot', o).innerHTML = '<button class="btn" data-close>나중에</button><button class="btn gold" aria-live="polite" ' + (many ? 'data-gmall>모두 받기 · ' + letters.length + '통' : 'data-gmtake="' + letters[0].id + '">선물 받기') + '</button>';
     body.scrollTop = 0; U.hydrate(body);
+    $('.sh .nav-exit', o).disabled = false;
     pending = false;
   }
   draw(); A('open');
@@ -2119,7 +2120,7 @@ DS.showGiftMail = function (done) {
     if (!taken.length) { o.close(); return; }
     U.persist(); A('coin'); DS.updateQuest();
     var receipt = giftSummary(taken, 'receipt');
-    $$('.letter button,.sfoot button', o).forEach(function (btn) { btn.disabled = true; });
+    $$('.sh .nav-exit,.letter button,.sfoot button', o).forEach(function (btn) { btn.disabled = true; });
     b.classList.add('delivered');
     b.textContent = all ? taken.length + '통 모두 받았다' : receipt + (taken[0].gold ? '를' : '을') + ' 받았다';
     if (all && !U.calm()) $('.giftmail', o).classList.add('taken');

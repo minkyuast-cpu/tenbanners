@@ -241,9 +241,29 @@ function wipeSave() { DS.Save.wipe(); }
 function root() { return app || (app = $('#app')); }
 function show(id) { $$('.screen', root()).forEach(function (s) { s.hidden = s.id !== id; }); }
 // 겹쳐 띄우는 창. 열려 있는 동안 게임 시간은 멈춘다.
+// 따로 머리글이 없는 정보 창. 확인이나 보상을 받는 창에는 붙이지 않는다.
+function navTitle(content) {
+  return '<div class="nav-title">' + content + '<button type="button" class="nav-exit" data-close aria-label="닫기"></button></div>';
+}
+// 위쪽 단추도 이 창의 아래쪽 닫기를 누른다. 다시 그린 뒤의 단추와 수령 중 잠금도 그대로 따른다.
+function headerExit(o) {
+  var head = o.querySelector('.sheet > .sh, .sheet > .mush');
+  if (!head) return;
+  var foot = o.querySelector('.sheet > .sfoot, .sheet > .musnav');
+  if (!foot) return;
+  var exit = h('<button type="button" class="nav-exit" aria-label="닫기"></button>');
+  head.appendChild(exit);
+  exit.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (e.isTrusted && performance.now() - o.born < 250) return;
+    var close = foot.querySelector('button[data-close]:not([hidden]):enabled');
+    if (close) close.click();
+  });
+}
 function overlay(html, cls) {
   var o = h('<div class="ov ' + (cls || '') + '"><div class="sheet">' + html + '</div></div>');
   o.born = performance.now();      // 창을 연 탭의 click 이 곧바로 새 창(바탕·이야기)에 떨어지는 것을 막는다 (마을 사람을 다시 누르면 창이 열리자마자 닫히던 결함)
+  headerExit(o);
   root().appendChild(o); G.hold++; toastPlace();
   var story0 = o.classList.contains('story');
   if (!story0 && !o.classList.contains('modal')) A('open');      // r26: 창 여는 소리 (안드로이드 「뒤로」는 histInit 이 맨 위 창을 닫는다)
@@ -502,7 +522,7 @@ function story(lines, cb, who, opt) {
   put();
   return o;
 }
-DS.ui = { josa: josa, $: $, $$: $$, h: h, esc: esc, sprTag: sprTag, charSpr: charSpr, toast: toast, banner: banner, overlay: overlay, closeAll: closeAll, story: story, A: A, persist: persist, load: load, wipeSave: wipeSave, show: show, hydrate: hydrate,
+DS.ui = { josa: josa, $: $, $$: $$, h: h, esc: esc, sprTag: sprTag, charSpr: charSpr, toast: toast, banner: banner, overlay: overlay, navTitle: navTitle, closeAll: closeAll, story: story, A: A, persist: persist, load: load, wipeSave: wipeSave, show: show, hydrate: hydrate,
   deny: deny, haptic: haptic, calm: calm, countUp: countUp, coach: coach, vban: vban, svg: icon, fmtN: fmtN };
 
 // ───────── 부대 배치 ─────────

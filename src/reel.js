@@ -695,7 +695,8 @@ function open(r) {
   // 창 안에서 다운로드를 막는 곳도 있다. 같은 파일을 그림으로 열어 길게 누르거나 직접 공유할 수 있게 한다.
   function showGif() {
     if(!gif || preview) return;
-    var copy=preview=U.overlay('<img alt="전장의 필름 · 움직이는 전투 장면"><div><small role="status">그림을 길게 누르면 기기에 따라 저장할 수 있어요.</small>' +
+    var copy=preview=U.overlay('<header><small role="status">그림을 길게 누르면 기기에 따라 저장할 수 있어요.</small><button class="nav-exit nav-back" data-close aria-label="필름으로"></button></header>' +
+      '<img alt="전장의 필름 · 움직이는 전투 장면"><div>' +
       '<button hidden data-rshare>공유</button><button data-close>필름으로</button></div>', 'rl-copy');
     var img=copy.querySelector('img'), share=copy.querySelector('[data-rshare]'), msg=copy.querySelector('small');
     img.onerror=function(){ msg.textContent='그림을 열지 못했어요. 필름으로 돌아가 GIF 받기를 눌러 보세요.'; };

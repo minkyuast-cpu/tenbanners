@@ -322,10 +322,10 @@ setInterval(function () { if (S.user && !document.hidden) mailDot(); }, 4000);
 var GT = null;
 function gateHtml() {
   var ph = DS.phone || {}, out = ph.inApp && ph.outside ? ph.outside() : '', ios = /iPad|iPhone|iPod/i.test(navigator.userAgent), to = ios ? 'Safari' : 'Chrome';
-  if (ph.inApp) return '<h2 id="lgH">' + to + '에서 열어 주세요</h2><p>다른 앱 안에서는 구글 로그인이 안 돼요.' + (out ? '' : '<br>주소를 복사해서 ' + to + '에 붙여 넣어 주세요.') + '</p>' +
+  if (ph.inApp) return DS.ui.navTitle('<h2 id="lgH">' + to + '에서 열어 주세요</h2>') + '<p>다른 앱 안에서는 구글 로그인이 안 돼요.' + (out ? '' : '<br>주소를 복사해서 ' + to + '에 붙여 넣어 주세요.') + '</p>' +
     (out ? '<a class="btn gold wide" data-lg="out" href="' + esc(out) + '">밖에서 열기</a>' : '') + '<button type="button" class="btn wide' + (out ? '' : ' gold') + '" data-lg="copy">게임 주소 복사</button><input class="lg-url" aria-label="게임 주소" readonly hidden value="' + esc(DS.WEB_URL || '') + '">';
   var wait = (!S.known && !GT.slow) || GT.wait;
-  return '<h2 id="lgH">로그인하고 시작해요</h2><p>휴대폰을 바꿔도 이어서 할 수 있어요.</p>' +
+  return DS.ui.navTitle('<h2 id="lgH">로그인하고 시작해요</h2>') + '<p>휴대폰을 바꿔도 이어서 할 수 있어요.</p>' +
     (wait ? '<p class="lg-wait" role="status">로그인을 확인하고 있어요…</p>' : PVL.map(function (k) { return pvBtn(k, '', 'wide gold'); }).join('')) +
     '<p class="lg-pri">계정의 이름, 메일, 사진은 다른 사람에게 보이지 않아요.</p>' +
     (GT.fail ? '<p class="lg-help" role="status">계속 안 되면 ' + to + '에서 게임을 열어 주세요.</p>' : '');
@@ -402,7 +402,7 @@ try {
     '.fb-new{color:var(--blood)!important}.fb-mlist{display:grid;gap:6px;padding:4px 0}.fb-mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--ink2);color:var(--bone)}' +
     '.fb-mi b{display:block;color:var(--bone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-m);font-family:var(--f-11)}.fb-mi small{display:block;color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}.fb-mi em{font-style:normal;color:var(--dim);font-size:var(--fs-m);font-family:var(--f-11);white-space:nowrap}' +
     '.fb-mi.k-new em{color:var(--blood)}.fb-mi.k-got,.fb-mi.k-dead{opacity:.7}.fb-mdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blood);margin-right:6px;vertical-align:2px}' +
-    '.fb-mail1{display:grid;gap:8px;padding:4px 0}.fb-mail1>.btn{justify-self:start}.fb-mail1 h2{color:var(--ember);font-size:var(--fs-x);font-family:var(--f-11);line-height:30px;overflow-wrap:anywhere}.fb-mfrom{color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}' +
+    '.fb-mail1{display:grid;gap:8px;padding:4px 0}.fb-mail1>.btn{justify-self:end}.fb-mail1 h2{color:var(--ember);font-size:var(--fs-x);font-family:var(--f-11);line-height:30px;overflow-wrap:anywhere}.fb-mfrom{color:var(--mute);font-size:var(--fs-m);font-family:var(--f-11)}' +
     '.fb-mb{font-size:var(--fs-m);font-family:var(--f-11);line-height:22px;overflow-wrap:anywhere;padding:8px 10px;border-left:3px solid var(--line);background:rgba(19,17,31,.4)}.fb-mail1 .warn{color:var(--blood);font-size:var(--fs-m);font-family:var(--f-11)}';
   (document.head || document.documentElement).appendChild(css);
 } catch (e) {}
