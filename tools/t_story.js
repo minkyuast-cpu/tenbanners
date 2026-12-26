@@ -325,7 +325,7 @@ module.exports = async function (page, shot, L) {
     var keep = s.fallen; function R(a) { return DS.storyResolve(a).map(function (l) { return (l.w ? l.w + ': ' : '') + l.t; }); }
     s.fallen = []; var none = { o30: R(by[32].outro), end: R(DS.LORE.ending) };
     s.fallen = [{ n: '옹달', L: 40, pid: 9001, lw: '앞자리… 비우지 마라', at: '유성온천 얼음숲' }, { n: '가람', L: 30, pid: 9002 }, { n: '잔챙이', L: 2 }];
-    var got = { i32: R(by[32].intro), o30: R(by[32].outro), end: R(DS.LORE.ending), dead: DS.storyDead(s).map(function (d) { return d.n; }) };
+    var got = { i32: R(by[32].intro).concat(R(DS.storyFit(DS.FINAL_TXT.ph[4].third.film, s))), o30: R(by[32].outro), end: R(DS.LORE.ending), dead: DS.storyDead(s).map(function (d) { return d.n; }) };
     s.fallen = keep; return { none: none, got: got };
   });
   A(!dd.none.o30.some(t => /먼저 간 이들/.test(t)) && !dd.none.end.some(t => /마지막 말/.test(t)) && !dd.none.o30.concat(dd.none.end).some(t => /\{dead/.test(t)), 'no fallen: the dead-name lines drop out cleanly');

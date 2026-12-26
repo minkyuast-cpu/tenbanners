@@ -3,7 +3,8 @@
 const D=require('./load')(), A=require('node:assert/strict');
 const first={fin:{gen:1}}, next={fin:{gen:2}}, save={}, ph=D.FINAL_TXT.ph;
 save.chs={k:D.cycKey(save)};
-for(const i of [1,2,3,4,5])A.equal(D.airAct(save,first,i,ph[i]),ph[i]);
+const ALL=[1,2,'C',3,4,5,6], WHO={1:'억쇠',2:'마루',5:'보리'};      // 7.3.0: 대답은 원고의 고비마다 pick 칸에 있다 (3화 · 13화 · 24화)
+for(const i of ALL)A.equal(D.airAct(save,first,i,ph[i]),ph[i]);
 const replies=new Set();
 for(const cls of ['mar','inf','cav','fly','pike','arc','cle','mon','mag','sha']){
   const msg=D.airThanks({chars:[{cls}]},{ch:0},{name:'가람'});
@@ -15,8 +16,8 @@ const old=JSON.stringify(ph);
 for(const a of ['a','b'])for(const b of ['a','b'])for(const c of ['a','b']){
   Object.assign(save.chs,{3:a,13:b,24:c});
   const before=JSON.stringify(save), said=[];
-  for(const i of [1,2,3,4,5]){
-    const base=ph[i],part=D.airAct(save,first,i,base),more={2:'보리',3:'마루',4:'억쇠'}[i];
+  for(const i of ALL){
+    const base=ph[i],part=D.airAct(save,first,i,base),more=WHO[i];
     A.equal(D.airAct(save,next,i,base),base);A.equal(part.t,base.t);A.equal(part.sub,base.sub);
     A.deepEqual(part.l.slice(0,base.l.length),base.l);A.equal(part.l.length,base.l.length+(more?1:0));
     if(more){const l=part.l.at(-1);A.equal(l[0],'radio');A.equal(l[2],more);A.ok([...l[1]].length<=34);said.push(l[1]);}
@@ -25,22 +26,22 @@ for(const a of ['a','b'])for(const b of ['a','b'])for(const c of ['a','b']){
 }
 A.equal(replies.size,18);
 delete save.chs[13];
-A.equal(D.airAct(save,first,3,ph[3]),ph[3]);
-save.runs={n:4};A.equal(D.airAct(save,first,2,ph[2]),ph[2]);
+A.equal(D.airAct(save,first,2,ph[2]),ph[2]);
+save.runs={n:4};A.equal(D.airAct(save,first,1,ph[1]),ph[1]);
 A.equal(JSON.stringify(ph),old);
 const s=new D.Sim({map:['........','........'],inv:{herb:2}});
 function add(x){return s.add({x,y:0,hp:100,role:'cmd',side:'ally',mt:'foot'});}
 const v=add(0), u=add(2), h=add(6);
 const c={tid:42,end:s.t+8,ward:false};
-s.fin={cnt:c,dawn:()=>h.dead?null:h};
+let ropes=8; s.fin={cnt:c,hands:()=>ropes,wardP:()=>D.FINAL.p5.ward*ropes};      // 7.3.0: 방패는 서 있는 줄의 수만큼 (한 가닥에 3.5%)
 s.heroId=h.id;
 const pick=()=>D.airAid(s);
 A.equal(pick(),null);
-v.hp=42;A.equal(pick(),null);
-v.hp=41;A.equal(pick().from,v);
+v.hp=51;A.equal(pick(),null);
+v.hp=50;A.equal(pick().from,v);
 v.buffs.shd={p:29,t:9};A.equal(pick(),null);
 v.buffs.shd.t=4;A.equal(pick().to,v);
-v.hp=60;h.dead=true;A.equal(pick().to,v);h.dead=false;
+v.hp=60;ropes=0;A.equal(pick().to,v);ropes=8;
 c.ward=true;A.equal(pick().to,v);v.buffs.shd={p:25,t:9};A.equal(pick(),null);
 c.ward=false;v.buffs={};v.hp=36;u.fx={itemUp:.25};
 const cost=s.itemCost(u);A.equal(pick().from,u);
