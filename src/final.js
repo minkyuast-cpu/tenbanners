@@ -727,7 +727,9 @@ DS.finArm = function (sim, sc) {
   if (G.view) { G.view.fin = sim.fin; G.view.finS = S; }
   css(); if (DS.finStage) DS.finStage.arm(sim, sim.fin); if (DS.finHud) DS.finHud.on();
   S.tm = setInterval(function () { if (!live(sim)) return; if (G.sim !== sim) finOff(); else talk(); }, 250);      // 들판으로 돌아가면 무대를 걷는다
-  if (sim.fin.key && sim.fin.ph === 1) setTimeout(function () { if (live(sim) && !S.seen[1] && S.C.ph === 1) phase(1, S.C.hid); }, 120);      // 문 앞에서 바로 시작한다
+  if (sim.fin.key && sim.fin.ph === 1) {      // 문 앞에서 바로 시작한다. 시나리오 이름 띠가 걷힌 뒤에
+    var t0 = performance.now(); setTimeout(function go() { if (!live(sim) || S.seen[1] || S.C.ph !== 1) return; var b = document.getElementById('banner'), up = !G.quiet && (G.pendBan || (b && b.classList.contains('on') && b.textContent)); if (up && performance.now() - t0 < 3400) { setTimeout(go, 120); return; } phase(1, S.C.hid); }, 120);
+  }
 };
 function finOff() {
   if (S && S.band) closeBand(true);
@@ -823,11 +825,12 @@ function scene(k, n, focus) {
   if (md === 'off') { if (DS.vban) DS.vban('wave', fillT(T.eye, { n: n }) + ' · ' + (P.t || ''), P.sub || '', 1600); }
   else band(n, P, now, short, { end: end, film: filmed ? fl : null });
   // 싸우는 동안 흩어서 할 말: 남은 띠의 말 → 안내 → 온 사람과 저마다의 한마디
-  var q = S.talk; q.q = []; push(later); if (T.hint && (T.hint[ACT[k]])) q.q.push({ hint: 1, t: T.hint[ACT[k]] });
-  asc(k, q.q); var pk = P.pick, id = pk && Object.keys(pk)[0], pv = id && DS.chPick && !(C.gen >= 2) ? DS.chPick(G.save, +id) : ''; if (pv && pk[id][pv]) q.q.push({ w: pk[id][pv][0], t: pk[id][pv][1], slow: 1 });
+  var q = S.talk, left = q.q.filter(function (l) { return l.keep; }).slice(0, 4); q.q = []; push(later);      // 고비가 짧아 못 한 도착의 말은 다음 고비의 첫머리에 if (T.hint && (T.hint[ACT[k]])) q.q.push({ hint: 1, t: T.hint[ACT[k]] });
+  asc(k, q.q); var pl = pickLine(P); q.pick = pl; if (pl && !(C.rope && (P.come || []).some(function (c) { return c[0] === pl.w && isRope(c[3]); }))) { q.q.unshift(pl); q.pick = null; }      // 줄을 받으러 오는 사람이면 올 때 바로 말한다 (come). 짧은 고비에서도 빠지지 않게
   var comes = (P.come || []).filter(function (c) { return !(C.rope && isRope(c[3])); }), barks = (P.bark || []).slice(); while (comes.length || barks.length) { var c = comes.shift(), b = barks.shift(); if (c) q.q.push({ w: '', t: c[1], slow: 1 }, { w: c[0], t: c[2] }); if (b) q.q.push({ w: b[0], t: b[1], slow: 1 }); }
-  if (DS.updateQuest) try { DS.updateQuest(); } catch (x) {}
+  q.q = left.concat(q.q); if (DS.updateQuest) try { DS.updateQuest(); } catch (x) {}
 }
+function pickLine(P) { var pk = P.pick, id = pk && Object.keys(pk)[0], pv = id && DS.chPick && !(S.C.gen >= 2) ? DS.chPick(G.save, +id) : '', l = pv && pk[id][pv]; return l ? { w: l[0], t: l[1] } : null; }      // 갈림길에서 고른 것의 대답
 function isRope(w) { return !!w && (DS.finWho || []).some(function (r) { return r.who === w; }); }
 function asc(k, q) {      // 11단이 나가 있을 때만
   var X = TX().asc, n = S.C.asc || 0, L; if (!X || !S.C.key) return; if (k === 'A' && S.C.allAsc && X.allA) L = [X.allA]; else if (n && X[k]) L = X[k]; else if (!n && k === 'G' && X.noAsc) L = X.noAsc;
@@ -848,11 +851,11 @@ function say(l) {
 function ascU(sim) { var sv = G.save, r = null; try { sim.cmds().forEach(function (u) { var ch = sv.chars[u.ch], b = ch && (u.ch === sv.hero ? ch.ps : DS.bearer && DS.bearer(sv, ch)); if (!r && b && DS.ascOf && DS.ascOf(b)) r = u; }); } catch (x) {} return r || heroU(sim); }
 // 누가 왔다: 무엇이 일어났는지 한 줄, 그 사람의 말, 줄을 받으며 한마디
 function come(who) {
-  var P = act(key()), c = (P.come || []).filter(function (q) { return q[3] === who; })[0], r = (P.rope || []).filter(function (q) { return q[2] === who; })[0], L = []; if (who === 'bori' && P.before) L = L.concat(P.before); if (c) L.push(['', c[1]], [c[0], c[2]]); if (r) L.push([r[0], r[1]]); if (who === 'bori' && P.free) L.push(['', P.free]); push(L, true); if (ST()) ST().cheer(1.2);
+  var P = act(key()), c = (P.come || []).filter(function (q) { return q[3] === who; })[0], r = (P.rope || []).filter(function (q) { return q[2] === who; })[0], L = []; if (who === 'bori' && P.before) L = L.concat(P.before); var pl = S.talk.pick; if (c) L.push(['', c[1]], [c[0], c[2]]); if (c && pl && pl.w === c[0]) { L.push([pl.w, pl.t]); S.talk.pick = null; } if (r) L.push([r[0], r[1]]); if (who === 'bori' && P.free) L.push(['', P.free]); push(L, true); S.talk.q.slice(0, L.length).forEach(function (l) { l.keep = 1; }); if (ST()) ST().cheer(1.2);
 }
 function hand(who) { var H = TX().hands || {}; return H[who] || null; }
 function ropeSay(e) {
-  var t = performance.now(), H = hand(e.who || ((S.C.rope || [])[e.i] || {}).who); if (!ST() || DS.finBusy()) return; if (e.how === 'warn' && H && t > (S.callT || 0)) { S.callT = t + 6000; ST().bubble(e.i, H.call, { n: H.n, dur: 2 }); }
+  var t = performance.now(), H = hand(e.who || ((S.C.rope || [])[e.i] || {}).who); if (!ST() || DS.finBusy()) return; S.calls = S.calls || {}; if (e.how === 'warn' && H && t > (S.callT || 0) && t > (S.calls[e.i] || 0)) { S.callT = t + 8000; S.calls[e.i] = t + 45000; ST().bubble(e.i, H.call, { n: H.n, dur: 2 }); }
 }
 function caught(e) {
   var T = TX(), r = (S.C.rope || [])[e.i], H = hand(r && r.who), u = S.sim.byId[e.id], nm = u ? (u.mn || u.name || '') : '', X = T.caught || {}, f = H && H.free; if (u && u.ch != null && G.save.chars[u.ch] && DS.charName) try { nm = DS.charName(G.save.chars[u.ch]) || nm; } catch (x) {}
