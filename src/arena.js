@@ -58,16 +58,17 @@ function seatOf(s, m) {
   return { k: 'bar', ch: heroOf(s) };
 }
 function mercOf(s, id) { for (var i = 0; i < (s.mercs || []).length; i++) if (s.mercs[i].id === id) return s.mercs[i]; return null; }
-function rawSpec(s, key) {
-  var hero = heroOf(s); if (!hero) return null;
-  if (key === 'h') return hero.down || hero.vac ? null : DS.cmdSpec(hero, true, hero.ps);
+function atLv(o, L) { var c = {}; for (var k in o) if (own(o, k)) c[k] = o[k]; c.L = L; return c; }
+function rawSpec(s, key, L) {      // L: 그 레벨이라고 치고 (무술대회의 보정). 저장은 건드리지 않는다
+  var hero = heroOf(s), as = function (o) { return L && o ? atLv(o, L) : o; }; if (!hero) return null;
+  if (key === 'h') return hero.down || hero.vac ? null : DS.cmdSpec(as(hero), true, as(hero.ps));
   var m = key && key.charAt(0) === 'm' ? mercOf(s, +key.slice(1)) : null; if (!m) return null;
   var st = seatOf(s, m); if (!st.ch) return null;
-  return st.k === 'bear' ? DS.cmdSpec(st.ch, false, m) : DS.mercSpec(st.ch, m);
+  return st.k === 'bear' ? DS.cmdSpec(as(st.ch), false, as(m)) : DS.mercSpec(as(st.ch), as(m));
 }
 // 연무장에 세울 사양: 온전한 체력·마나 (저장의 지금 체력은 읽지 않는다 — 다쳐 있어도 연무장에서는 새 몸)
-function specOf(s, key) {
-  var u = null; try { u = rawSpec(s, key); } catch (x) { if (DS.DEBUG) throw x; u = null; }
+function specOf(s, key, L) {
+  var u = null; try { u = rawSpec(s, key, L); } catch (x) { if (DS.DEBUG) throw x; u = null; }
   if (!u) return null;
   u = clone(u); u.hp = u.mhp = Math.max(1, Math.round(+u.mhp || +u.hp || 1)); u.mmp = Math.max(0, Math.round(+u.mmp || +u.mp || 0)); u.mp = u.mmp;
   u.arKey = key; return u;
@@ -150,7 +151,7 @@ DS.arenaDuel = function (a, b, o) {
   D.sim = sim; D.A = sim.byId.arA; D.B = sim.byId.arB;
   if (!D.A || !D.B) return null;
   sim.hunt = true; sim.combat = true; sim.heroId = null;
-  [D.A, D.B].forEach(function (u) { if (!o.raw) { u.mhp = u.hp = Math.max(1, Math.round(u.mhp * AR.hpMul)); } D.dmg[u.id] = 0; D.ults[u.id] = 0; u.uc = u.ult ? AR.ult0 : 0; u.gauge = 60; u.busy = 0.6 + sim.rand() * 0.3; });
+  [D.A, D.B].forEach(function (u) { if (!o.raw) { u.mhp = u.hp = Math.max(1, Math.round(u.mhp * AR.hpMul * (o.hpk || 1))); } D.dmg[u.id] = 0; D.ults[u.id] = 0; u.uc = u.ult ? AR.ult0 : 0; u.gauge = 60; u.busy = 0.6 + sim.rand() * 0.3; });
   if (o.luck) { luckApply(D.A, o.luck[0], D.B); luckApply(D.B, o.luck[1], D.A); D.luck = o.luck; }      // r43 무술대회만: 기세 (1:1 대결은 o.luck 이 없어 그대로)
   var think0 = sim.think, kill0 = sim.kill;
   sim.think = function (u) {
@@ -285,6 +286,55 @@ var TN = DS.TOURNEY = {
   k: 5, edge: 0.9, oMin: 1.2, oMax: 8,
   betPct: 0.1, cap0: 300, capL: 50, chN: 10
 };
+// 8.1.0 (주인의 말: 「무술대회는 재미요소이기 때문에 10단 10레벨 이하는 모두 11단 1레벨의 능력치로 보정」)
+//   체력 · 공격 · 방어 · 마방 · 빠르기를 제 병과의 11단 레벨 1 기준(그 병과가 드는 짝 모두의 평균)에 맞춘다. 등급과 성격, 장비에서 오는 차이는 ×lo ~ ×hi 안에서만 남는다.
+//   기술과 필살기는 10단까지 익힌 것으로 친다. 모습은 그대로. 이미 11단인 사람은 손대지 않는다. 저장은 바뀌지 않는다.
+TN.even = { L: 101, lo: 0.92, hi: 1.12, hpk: 7,
+  real: 1.4,      // real: 제힘으로 11단이 된 사람과 보정받은 사람이 만날 때의 배당 셈 (잰 승률 0.9 쯤)
+  cls: { inf: 0.56, cle: 0.46, mon: 0.72, sha: 0.93, arc: 1.06, mag: 1.2, cav: 1.25, pike: 1.25, fly: 1.48, mar: 1.85 } };      // 병과마다 이길 확률이 고르도록 잰 체력 배율 (보정받은 사람에게만. 전투력 · 배당에는 넣지 않는다)
+DS.tourneyHpk = function (a, b) { return Math.min(a.L, b.L) >= TN.even.L ? TN.even.hpk : 1; };      // 11단끼리는 공격이 세서 몇 초면 끝난다: 필살기를 주고받을 만큼 체력을 더 준다 (둘 다 똑같이)
+var REF = {};
+function stdOf(cls, L, tk) { var r = { cls: cls, L: L }; if (tk) r.tk = tk; DS.stdGear(r, DS.tierOfL(L)); var x = DS.charStats(r); return { hp: x.hp, mp: x.mp, main: Math.max(x.atk, x.mag), def: x.def, res: x.res, spd: x.spd }; }
+function refOf(cls) {
+  if (own(REF, cls)) return REF[cls];
+  var a = Object.keys(DS.ASC || {}).filter(function (k) { return k.split('+').indexOf(cls) >= 0; }).map(function (k) { return stdOf(cls, TN.even.L, k); }), o = null;
+  if (a.length) { o = {}; Object.keys(a[0]).forEach(function (k) { o[k] = a.reduce(function (n, x) { return n + x[k]; }, 0) / a.length; }); }
+  return (REF[cls] = o);
+}
+// u: 온전한 사양, cls: 능력치를 볼 병과, from: u 가 서 있는 레벨
+function evenUp(u, cls, from) {
+  var E = TN.even, T = refOf(cls); if (!u || !T || !(from < E.L)) return u;
+  var S = stdOf(cls, from), fit = function (v, k) { return T[k] * Math.max(E.lo, Math.min(E.hi, v / Math.max(1e-6, S[k]))); };
+  var m0 = Math.max(u.atk, u.mag, 1), km = fit(m0, 'main') / m0;
+  u.atk = Math.round(u.atk * km); u.mag = Math.round(u.mag * km);
+  u.hp = u.mhp = Math.round(fit(u.mhp, 'hp')); u.def = Math.round(fit(u.def, 'def')); u.res = Math.round(fit(u.res, 'res')); u.spd = fit(u.spd, 'spd');
+  if (u.mmp > 0) u.mp = u.mmp = Math.round(Math.max(u.mmp, T.mp));
+  u.L = E.L; u.even = 1; u.pw = DS.power(u); u.hp = u.mhp = Math.round(u.mhp * (E.cls[cls] || 1)); return u;
+}
+// 막사에 있거나 자리가 없는 사람도 대회에서는 제 병과의 가주처럼 선다 (제 기술과 제 필살기를 쓴다)
+function lordOf(s, m) {
+  var c = (m.wi && DS.WI && DS.WI[m.wi] && DS.WI[m.wi].cls) || (seatOf(s, m).ch || {}).cls, hero = heroOf(s); if (hero && hero.cls === c) return hero;
+  return DS.charList(s).filter(function (x) { return x && x.cls === c; })[0] || seatOf(s, m).ch;
+}
+function lordSpec(s, key) {
+  var m = key === 'h' ? null : mercOf(s, +key.slice(1)), L = TN.even.L - 1, u = null; if (!m) return specOf(s, key, L);
+  if (seatOf(s, m).k === 'bear') return specOf(s, key, L);
+  var ch = lordOf(s, m); try { u = ch && clone(DS.cmdSpec(atLv(ch, L), false, atLv(m, L))); } catch (x) { if (DS.DEBUG) throw x; u = null; }
+  if (!u) return specOf(s, key, L);
+  u.hp = u.mhp = Math.max(1, Math.round(+u.mhp || 1)); u.mp = u.mmp = Math.max(0, Math.round(+u.mmp || 0)); u.arKey = key; u.lord = ch.cls; return u;
+}
+DS.tourneySpec = function (s, key) {
+  var u = specOf(s, key); if (!u || u.L >= TN.even.L) return u;
+  var v = lordSpec(s, key); if (!v) return u;
+  ['look', 'tier', 'sprite', 'pal', 'big', 'plook'].forEach(function (k) { if (own(u, k)) v[k] = u[k]; else delete v[k]; });
+  var m = key === 'h' ? null : mercOf(s, +key.slice(1)), ch = m ? seatOf(s, m).ch : heroOf(s);
+  var c = v.lord || ch.cls; delete v.lord; return evenUp(v, c, TN.even.L - 1);
+};
+DS.tourneyChampSpec = function (r) {      // 다른 맹주
+  var u = DS.arenaChampSpec(r); if (r.L >= TN.even.L) return u;
+  DS.charSkills({ cls: r.cls, L: TN.even.L - 1 }).forEach(function (k) { if (DS.SKILLS[k] && u.skills.indexOf(k) < 0) u.skills.push(k); });
+  return evenUp(u, r.cls, r.L);
+};
 var LUCK_EV = ['first', 'crit', 'ult', 'guard'];
 DS.TOURNEY_EV = { first: '선공', crit: '급소', ult: '투지', guard: '철벽' };
 DS.tourneyLuck = function (rnd, ult) {
@@ -345,7 +395,7 @@ DS.tourneyNext = function (T) {
 DS.tourneyBout = function (a, b, o) {
   o = o || {};
   var lk = o.luck || [DS.tourneyLuck(o.rnd, !!a.ult), DS.tourneyLuck(o.rnd, !!b.ult)];
-  var D = DS.arenaDuel(a, b, { seed: o.seed, luck: lk }); if (!D) return null;
+  var D = DS.arenaDuel(a, b, { seed: o.seed, luck: lk, hpk: DS.tourneyHpk(a, b) }); if (!D) return null;
   D.run(); return D;
 };
 // 대회 기록 (s.arena.t) — 없거나 이상하면 0 으로 읽는다
@@ -404,12 +454,20 @@ function crestOf(e, sz) {
   } catch (x) { return ''; }
 }
 function gradeCol(g) { return DS.gradeCol ? DS.gradeCol(g) : (DS.GRADES[g] || {}).col || '#a9a59b'; }      // 2.6.0: 등급색의 출처는 DS.GRADES 하나
+// 무술대회에서는 보정한 사양으로 전투력(시드 · 배당)을 다시 잰다
 function entry(key) {
+  var e = entry0(key); if (!e || !ST || ST.mode !== 'tour' || ST.ext) return e;
+  var c = ST.ev || (ST.ev = {}), v = c[key];
+  if (!v) { var sp = tSpec(key, e), x = {}; for (var k in e) x[k] = e[k]; if (sp) { x.pow = sp.pw || DS.power(sp); x.even = !!sp.even; } v = c[key] = x; }
+  return v;
+}
+function tSpec(key, e) { return key.indexOf('c:') === 0 ? DS.tourneyChampSpec(e.champ) : DS.tourneySpec(G().save, key); }
+function entry0(key) {
   if (ST && ST.ext && own(ST.ext, key)) return ST.ext[key];      // 2.27.0 전당 결투: 밖에서 건넨 두 사람
   if (key && key.indexOf('c:') === 0) { var r = (CH.list || []).filter(function (x) { return 'c:' + x.id === key; })[0]; return r ? { key: key, champ: r, name: r.name, house: r.house, place: '다른 맹주 · ' + r.tier + '단', g: r.g, pow: r.pow, rec: null } : null; }
   return (ST.roster || []).filter(function (e) { return e.key === key; })[0] || null;
 }
-function specFor(key) { if (ST && ST.ext && own(ST.ext, key)) return clone(ST.ext[key].spec); if (key && key.indexOf('c:') === 0) { var e = entry(key); return e ? DS.arenaChampSpec(e.champ) : null; } return specOf(G().save, key); }
+function specFor(key) { if (ST && ST.ext && own(ST.ext, key)) return clone(ST.ext[key].spec); if (ST && ST.mode === 'tour' && key) { var e1 = entry0(key); return e1 ? tSpec(key, e1) : null; } if (key && key.indexOf('c:') === 0) { var e = entry(key); return e ? DS.arenaChampSpec(e.champ) : null; } return specOf(G().save, key); }
 
 DS.arenaCan = function () {
   var g = G(); if (!g || !g.save || !g.sim || !g.zone) return '아직 갈 수 없다';
@@ -540,7 +598,7 @@ function start() {
   var a = specFor(ST.sel[0]), b = specFor(ST.sel[1]);
   if (!a || !b) { U().toast('그 사람을 세울 수 없다'); ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.scr = 'fight'; ST.pause = false; draw();
-  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, ctl: 1, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
+  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck, hpk: DS.tourneyHpk(a, b) } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, ctl: 1, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
   // 7.3.3: 단추 줄을 먼저 채우고 싸움터를 잰다 (나중에 채우면 줄어든 싸움터에 그림이 눌린다)
   try { if (ST.hall && ST.hall.live) { if (ST.hall.live.bar) ST.hall.live.bar(D, ST.root); } else if (ST.hall && DS.duelPad) { ST.pad = DS.duelPad.make('arA', 1); ST.pad.hud(D, ST.root, performance.now()); } } catch (x) { if (DS.DEBUG) throw x; }
@@ -701,7 +759,7 @@ var LT = L.t = {
   duel: '1:1 대결', auto: '자동 배치', man: '수동 배치',
   hAuto: '전투력 순으로 16명까지 뽑아 시드를 정한다.', hMan: '누른 순서가 시드다. 다시 누르면 뺀다.',
   go: '대회 개최', few: '두 명 이상 있어야 연다',
-  rule: '경기마다 기세(공격·체력 ±, 선공·급소·투지·철벽)가 붙는다. 배팅은 골드만 오간다.',
+  rule: '10단 이하는 모두 11단 레벨 1의 능력치로 싸운다. 누구든 우승할 수 있다. 경기마다 기세(공격·체력 ±, 선공·급소·투지·철벽)가 붙는다. 배팅은 골드만 오간다.',
   watch: '관람', quick: '결과만 보기', all: '남은 경기 모두 결과만',
   cast: {
     open: ['천하제일 무술대회, 지금 시작합니다.', '관중석이 꽉 찼습니다. 절반은 선대입니다.', '중계에 저, 훈수에 선대 단톡방입니다.'],
@@ -744,7 +802,7 @@ function modeHtml() {
 }
 function isChamp(e) { return !!(e && e.champ); }
 function pool() {
-  var out = (ST.roster || []).slice();
+  var out = (ST.roster || []).map(function (e) { return entry(e.key); });
   if (webOn() && CH.state === 'ok') (CH.list || []).forEach(function (r) { var e = entry('c:' + r.id); if (e) out.push(e); });
   return out;
 }
@@ -785,7 +843,7 @@ function tsetHtml() {
   on.concat(off).forEach(function (e) {
     var i = sel.indexOf(e.key);
     h += '<li><button class="ar-row ar-tsrow' + (i >= 0 ? ' in' : '') + '" data-ar="tent" data-k="' + esc(e.key) + '"><span class="ar-tseed">' + (i >= 0 ? (i + 1) : '+') + '</span><span class="ar-sp">' + frOf(e, 2) + '</span><span class="ar-cr">' + crestOf(e, 18) + '</span>' +
-      '<span class="ar-nm"><b style="color:' + gradeCol(e.g) + '">' + esc(e.name) + '</b><small>' + esc(e.place) + (e.house ? ' · ' + esc(e.house) : '') + '</small></span><span class="ar-pw"><b class="num">' + fmt(e.pow) + '</b><small>' + (i >= 0 ? (i + 1) + '번 시드' : '빠짐') + '</small></span></button></li>';
+      '<span class="ar-nm"><b style="color:' + gradeCol(e.g) + '">' + esc(e.name) + '</b><small>' + esc(e.place) + (e.house ? ' · ' + esc(e.house) : '') + '</small></span><span class="ar-pw"><b class="num">' + fmt(e.pow) + '</b><small>' + (e.even ? '11단 보정 · ' : '') + (i >= 0 ? (i + 1) + '번 시드' : '빠짐') + '</small></span></button></li>';
   });
   h += '</ul><p class="ar-rule">' + LT.rule + '</p><div class="ar-foot"><button class="btn gold wide" data-ar="tgo"' + (n >= TN.min ? '' : ' disabled') + '>' + LT.go + ' <small>' + (n >= TN.min ? n + '명' : '') + '</small></button></div></div>';
   return h;
@@ -861,18 +919,19 @@ function tchampHtml() {
 }
 // ── 진행 ──
 function tSetup() {
-  ST.mode = 'tour'; ST.scr = 'tset'; ST.T = null; ST.M = null; ST.D = null; ST.view = null; ST.lastR = null;
+  ST.mode = 'tour'; ST.ev = {}; ST.scr = 'tset'; ST.T = null; ST.M = null; ST.D = null; ST.view = null; ST.lastR = null;
   ST.roster = DS.arenaRoster(G().save);
   if (!ST.ts) ST.ts = { auto: true, keys: [] };
   if (ST.ts.auto || !ST.ts.keys.length) ST.ts.keys = autoKeys();
   else ST.ts.keys = ST.ts.keys.filter(function (k) { return !!entry(k); });
 }
+function betPow(e, o) { return e.pow * (!e.even && o.even ? TN.even.real : 1); }
 function tCurrent(first) {
   var T = ST.T, M = DS.tourneyNext(T);
   ST.M = M; ST.D = null; ST.view = null; ST.luck = null;
   if (!M) { ST.scr = 'tchamp'; var ce = entry(T.champ); ST.cast = say('champ', { w: ce ? ce.name : '' }); return; }
   var a = entry(M.a), b = entry(M.b);
-  ST.odds = DS.tourneyOdds(a.pow, b.pow); ST.bet = { side: null };
+  ST.odds = DS.tourneyOdds(betPow(a, b), betPow(b, a)); ST.bet = { side: null };
   var f = a.pow >= b.pow ? a : b, u = f === a ? b : a, r = f.pow / Math.max(1, u.pow);
   ST.cast = ST.lastR && ST.lastR.upset && !first ? ST.lastR.cast : M.r === T.R.length - 1 ? say('fin', {}) : first ? say('open', {}) : r < 1.12 ? say('even', {}) : say('lop', { f: f.name, u: u.name });
   ST.scr = 'tbr';
