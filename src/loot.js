@@ -1090,10 +1090,17 @@ DS.lootFix = function (s) {
   return s;
 };
 // 입히기: 내력이 없는 유니크·전설(옛 저장)은 처음 들린 순간부터 기록한다 — 얻은 해·곳은 모르니 비워 둔다
+DS.ghWorn = function (save, ids) {
+  ids.forEach(function (id) {
+    var g = DS.gear(id);
+    if (g && g.grade >= 4) { var gh = ghState(save); if (!own(gh, id)) gh[id] = { h: [] }; }
+  });
+  DS.ghTouch(save);
+};
 var eq0 = DS.equip;
 DS.equip = function (save, ch, id) {
   var ok = eq0.apply(this, arguments);
-  if (ok) { var g = DS.gear(id); if (g && g.grade >= 4) { var gh = ghState(save); if (!own(gh, id)) gh[id] = { h: [] }; } DS.ghTouch(save); }
+  if (ok) DS.ghWorn(save,[id]);
   return ok;
 };
 // 강화: 기록이 새 식별자를 따라간다 (부서지면 지운다)
@@ -1298,8 +1305,8 @@ DS.lootUI = {
     h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     var bo = bulkOpen || si.n > 0;
+    if (!bo && DS.outfitHtml) h += DS.outfitHtml(save) || DS.gearTurnHtml(save,0);      // 팔 물건을 고르는 동안에는 장비를 옮기지 않는다
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
-    if (!bo && DS.outfitHtml) h += DS.outfitHtml(save);      // 팔 물건을 고르는 동안에는 가방에서 빼지 않는다
     if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
       bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">한꺼번에 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
@@ -1331,6 +1338,7 @@ DS.lootUI = {
     root.addEventListener('click', function (e) {
       var U = DS.ui, s = DS.G.save, t = e.target, b;
       if (!t.closest) return;
+      if (DS.gearTurnClick && DS.gearTurnClick(e,s,0,redraw)) return;
       if (DS.outfitClick && DS.outfitClick(e,s,redraw)) return;
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }

@@ -9,7 +9,7 @@ module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'inf', name: '시험' });
   // ① 새 판: 맹주의 성 = 맹주 가문의 이름
   let c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero], p = s.lin.P[h.pid]; return { sur: s.lin.sur, osur: s.lin.osur || '', sn: p.sn, osn: p.osn || '', house: DS.houseName(s), hs: DS.houseSur(s, h), of: DS.surOf(s, h.ps) }; });
-  A(c.sur === '로저스' && c.sn === '로저스' && !c.osn && !c.osur && c.house === '로저스 가문' && c.hs === '로저스' && c.of === '로저스', 'new game: 맹주 surname = house name (' + c.sn + ' / ' + c.house + '), nothing remembered');
+  A(c.sur === '로저스' && c.sn === '로저스' && !c.osn && !c.osur && c.house === '보병' && c.hs === '로저스' && c.of === '로저스', 'new game: 맹주 surname = house name (' + c.sn + ' / ' + c.house + '), nothing remembered');
   // ② 모집한 사람: 막사에서는 제 성, 가주가 되면 그 가문의 이름
   c = await L.edit(page, function () {
     var m = DS.addMerc(s, DS.heroType('cav'), 3, 0); m.sb = 1; DS.mercTidy(s);
@@ -18,12 +18,12 @@ module.exports = async function (page, shot, L) {
     return { id: m.id, ch: ch.id, sn0: sn0, pool: pool, bar: bar, sn: m.sn, osn: m.osn, psn: p && p.sn, posn: p && p.osn, house: DS.flagHouse(s, 'cav'), full: DS.fullName(m), of: DS.surOf(s, m) };
   });
   A(c.pool && c.bar === '' && c.sn0 !== '라니스터', 'a hired person waits in 막사 with a pool surname (' + c.sn0 + '), no house');
-  A(c.sn === '라니스터' && c.osn === c.sn0 && c.psn === '라니스터' && c.posn === c.sn0 && c.house === '라니스터 가문' && c.of === '라니스터' && !/ /.test(c.full), 'as 가주 the house name is 라니스터 (2.25.0: the person shows a Korean full name without the house name): ' + c.full + ' of ' + c.house + ', original 「' + c.osn + '」 remembered (person row and family-tree row)');
+  A(c.sn === '라니스터' && c.osn === c.sn0 && c.psn === '라니스터' && c.posn === c.sn0 && c.house === '기병' && c.of === '라니스터' && !/ /.test(c.full), 'as 가주 the house name is 라니스터 (2.25.0: the person shows a Korean full name without the house name): ' + c.full + ' of ' + c.house + ', original 「' + c.osn + '」 remembered (person row and family-tree row)');
   const cav = c;
   await L.closeAll(page);
   await ev((id) => { DS.ui.closeAll(); DS.ui.mercInfo(id); }, cav.id); await sleep(800);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), h = o.querySelector('.ph2 h2'), pl = o.querySelector('.row.place b'); return { name: h ? h.innerText.replace(/\s+/g, ' ').trim() : '', place: pl ? pl.innerText.replace(/\s+/g, ' ').trim() : '', sw: document.documentElement.scrollWidth }; });
-  A(/ 라니스터$/.test(c.name) && c.place === '기병 가주' && c.sw <= 390, 'person window shows 「' + c.name + '」 and 「' + c.place + '」 with the surname in the name and only the class in the duty');
+  A(c.name && !/라니스터/.test(c.name) && c.place === '기병 가주' && c.sw <= 390, 'person window shows 「' + c.name + '」 and 「' + c.place + '」 with only the name and class');
   A((await L.badText(page, '#app .ov:last-of-type')).length === 0, 'no NaN/undefined in the person window');
   await shot('bearer_sheet');
   await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-pfold="pmore"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await sleep(400);
@@ -61,7 +61,7 @@ module.exports = async function (page, shot, L) {
   }, cav);
   A(c.wed && c.sp === '로저스' && c.sposn === c.sp0 && c.kn === 1 && c.spP === '로저스/' + c.sp0, 'the 맹주\'s spouse joins the 맹주 house: 「' + c.sp0 + '」 → 「' + c.sp + '」 (original remembered)');
   A(c.young === '로저스' && !c.yosn && c.adult && c.kid === '로저스' && !c.kosn && c.kin, 'a child is born and grows up with the house surname 「' + c.kid + '」');
-  A(c.go && c.goSn === '퀸' && c.goOsn === '로저스' && c.goHouse === '퀸 가문' && c.back === 'kin' && c.backSn === '로저스' && !c.backOsn && c.arcSn === '퀸', 'the child heads 퀸 가문 as 「퀸」 (was 로저스), and is 「로저스」 again after coming home');
+  A(c.go && c.goSn === '퀸' && c.goOsn === '로저스' && c.goHouse === '궁병' && c.back === 'kin' && c.backSn === '로저스' && !c.backOsn && c.arcSn === '퀸', 'the child heads 궁병 as 「퀸」 (was 로저스), and is 「로저스」 again after coming home');
   const fam = c;
   // ⑤ 손으로 바꾸는 길은 없다
   c = await L.edit(page, function (a) {
@@ -78,15 +78,15 @@ module.exports = async function (page, shot, L) {
   A(c.inputs === 0 && !c.t, '2.25.0: the rename window never opens');
   await ev(() => { DS.ui.closeAll(); DS.openLineage('tree'); }); await sleep(900);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), hd = o.querySelector('.lghead'); return { btns: hd ? [].map.call(hd.querySelectorAll('button'), function (b) { return b.innerText.trim(); }).join('|') : '', inputs: o.querySelectorAll('input').length, title: (o.querySelector('.sh h3') || {}).innerText || '', t: o.innerText.replace(/\s+/g, ' '), sw: document.documentElement.scrollWidth }; });
-  A(/연맹 이름/.test(c.btns) && !/성\b|가문 이름|가문의 성/.test(c.btns.replace(/연맹 이름/, '').replace(/남|여|\|/g, '')) && c.inputs === 0 && /로저스 가문/.test(c.title) && c.sw <= 390, 'family-tree header: only 「연맹 이름」 and the sex switch (' + c.btns + '), title 「' + c.title.trim() + '」');
-  A(/로저스 가문/.test(c.t) && !/undefined|NaN/.test(c.t), 'family tree lists the 로저스 가문 tree');
+  A(/연맹 이름/.test(c.btns) && !/성\b|가문 이름|가문의 성/.test(c.btns.replace(/연맹 이름/, '').replace(/남|여|\|/g, '')) && c.inputs === 0 && /가문 기록/.test(c.title) && c.sw <= 390, 'family-tree header: only 「연맹 이름」 and the sex switch (' + c.btns + '), title 「' + c.title.trim() + '」');
+  A(/보병/.test(c.t) && !/로저스|라니스터|undefined|NaN/.test(c.t), 'family tree lists the 보병 tree');
   await shot('tree_header');
   await page.click('.lghead [data-lgsur]'); await sleep(500);
   c = await top();
   A(/직접 적거나 아래에서 고른다/.test(c) && /가문 이름과 사람의 성은 바뀌지 않는다/.test(c), 'the button opens the alliance-name picker, which says surnames do not change');
   await ev(() => { var b = [].filter.call(document.querySelectorAll('[data-lgsn]'), function (x) { return x.dataset.lgsn === '스타크'; })[0]; if (b) b.click(); }); await sleep(600);
   c = await ev(() => { var s = DS.G.save; return { ally: DS.allyName(s), sur: s.lin.sur, house: DS.houseName(s) }; });
-  A(c.ally === '스타크' && c.sur === '로저스' && c.house === '로저스 가문', 'picking 「스타크」 renames the alliance only (' + c.ally + ' 연맹, ' + c.house + ', surname ' + c.sur + ')');
+  A(c.ally === '스타크' && c.sur === '로저스' && c.house === '보병', 'picking 「스타크」 renames the alliance only (' + c.ally + ' 연맹, ' + c.house + ', surname ' + c.sur + ')');
   await L.closeAll(page);
   // 가계도의 사람 칸: 배우자의 「옛 성」
   await ev(() => { DS.ui.closeAll(); DS.openMenu('people'); }); await sleep(800);
@@ -118,9 +118,9 @@ module.exports = async function (page, shot, L) {
     return out;
   }, { id: cav.id, bid: cav2.bid, kidId: fam.kidId });
   A(!c.err, c.err || 'move succession ran');
-  A(c.cls === 'cav' && c.sur === '라니스터' && c.osur === '로저스' && c.house === '라니스터 가문' && c.psn === '라니스터' && c.posn === c.b0, 'another house\'s 가주 became 맹주: lin.sur and the 맹주 follow the new house (「' + c.full + '」 of ' + c.house + ', original 「' + c.posn + '」)');
+  A(c.cls === 'cav' && c.sur === '라니스터' && c.osur === '로저스' && c.house === '기병' && c.psn === '라니스터' && c.posn === c.b0, 'another house\'s 가주 became 맹주: lin.sur and the 맹주 follow the new house (「' + c.full + '」 of ' + c.house + ', original 「' + c.posn + '」)');
   A(new RegExp('^' + cav.sn0 + '//sb$').test(c.sp), 'the old 맹주\'s widow left the house and has the original surname again: ' + c.sp);
-  A(/^로저스\/\/(h:(大 )?로저스 가문|sb)$/.test(c.kid) && c.dead === '로저스', 'the old house keeps its people as 「로저스」 (child: ' + c.kid + '), the dead 맹주 stays 「' + c.dead + '」');
+  A(/^로저스\/\/(h:(大 )?보병|sb)$/.test(c.kid) && c.dead === '로저스', 'the old house keeps its people as 「로저스」 (child: ' + c.kid + '), the dead 맹주 stays 「' + c.dead + '」');
   A(!c.young0 || /^로저스(,로저스)*$/.test(c.youngOld), 'young children of the old house keep 「로저스」: ' + c.youngOld);
   A(c.wed && c.wsn === '라니스터' && c.nk === '라니스터', 'the new 맹주\'s spouse and new child are 「라니스터」');
   A(c.idem && c.sur3 === '라니스터' && c.p3 === '라니스터', 'saving and loading twice changes nothing' + (c.df ? ' · differs: ' + c.df : ''));
@@ -135,7 +135,7 @@ module.exports = async function (page, shot, L) {
     var p = s.lin.P[s.chars[s.hero].pid];
     return { sur: s.lin.sur, house: DS.houseName(s), psn: p.sn, n: p.n, rh: r.house, old: r.old };
   });
-  A(!c.err && c.sur === '로저스' && c.house === '로저스 가문' && c.psn === '로저스' && c.n === '김새별' && c.rh === c.old, 'lapse: the stranger who lifts the banner is 「' + c.n + ' ' + c.psn + '」 of ' + c.house + ' (a house pick is ignored)');
+  A(!c.err && c.sur === '로저스' && c.house === '보병' && c.psn === '로저스' && c.n === '김새별' && c.rh === c.old, 'lapse: the stranger who lifts the banner is 「' + c.n + ' ' + c.psn + '」 of ' + c.house + ' (a house pick is ignored)');
   // ⑧ 성이 어긋난 옛 저장: 읽을 때 고친다 · 본디 성은 남는다 · 떠난 이는 그대로 · 두 번 읽어도 같다
   const raw = await ev((a) => {
     var t = JSON.parse(JSON.stringify(DS.G.save)), hp = t.lin.P[t.chars[t.hero].pid];
@@ -152,6 +152,7 @@ module.exports = async function (page, shot, L) {
     var s = DS.Save.read(raw); if (!s) return { err: 'unreadable' };
     var h = s.chars[s.hero], hp = s.lin.P[h.pid], bad = [], out = { sur: s.lin.sur, osur: s.lin.osur, hsn: hp.sn, hosn: hp.osn, dead: s.lin.P[9001] ? s.lin.P[9001].sn : 'pruned' };
     s.mercs.forEach(function (m) { var want = DS.surOf(s, m), p = m.pid && s.lin.P[m.pid]; if (want ? m.sn !== want : false) bad.push(m.n + ' ' + m.sn + ' ≠ ' + want); if (p && (p.sn !== m.sn || (p.osn || '') !== (m.osn || ''))) bad.push('tree row ' + m.n); });
+    out.labels = Object.keys(DS.LIN_HOUSE).filter(k => DS.CLASSES[k] && !DS.CLASSES[k].master).map(k => [DS.CLASSES[k].name, DS.flagName(k, s), DS.snName(DS.LIN_HOUSE[k], '새별')]);
     out.bad = bad.join('; '); out.bear = s.mercs.filter(function (m) { return m.h; }).map(function (m) { return m.sn + '<' + (m.osn || '') + '@' + DS.flagHouseRaw(s, s.chars[m.o].cls); }).join(' ');
     out.kin = s.mercs.filter(function (m) { return DS.isKin(m); }).map(function (m) { return m.sn + '<' + (m.osn || ''); }).join(' ');
     out.bar = s.mercs.filter(function (m) { return DS.isSb(m); }).map(function (m) { return m.sn + '<' + (m.osn || ''); }).join(' ');
@@ -169,6 +170,7 @@ module.exports = async function (page, shot, L) {
     return out;
   }, raw);
   A(!c.err && c.sur === '로저스' && c.osur === '펜드래곤' && c.hsn === '로저스' && c.hosn === '펜드래곤', 'old save: 맹주 「펜드래곤」 → 「' + c.hsn + '」, the old surname is kept (lin.osur ' + c.osur + ', 옛 성 ' + c.hosn + ')');
+  A(c.labels.length >= 10 && c.labels.every(([cls, flag, n]) => cls === flag && n === '새별'), 'old save: classes and given names only ' + c.labels.map(r => r[1]).join(' '));
   A(!c.bad && /라니스터<스타크@라니스터 가문/.test(c.bear) && /퀸<웨인@퀸 가문/.test(c.bear), 'old save: every 가주 follows the house, originals kept — ' + c.bear);
   A(c.kin && c.kin.split(' ').every(function (x) { return /^로저스</.test(x); }), 'old save: 가문원 follow the 맹주 house — ' + c.kin);
   A(c.dead === '켄트', 'old save: the dead keep their surname (' + c.dead + ')');
@@ -183,11 +185,11 @@ module.exports = async function (page, shot, L) {
   A(c.sn === '라니스터' && c.osn === '스타크' && c.sur === '로저스', 'continued from the old save: the game runs with fixed surnames (' + c.sn + ', 옛 성 ' + c.osn + ')');
   await ev((id) => { DS.ui.closeAll(); DS.ui.mercInfo(id); }, cav2.bid); await sleep(800);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), h = o.querySelector('.ph2 h2'), pl = o.querySelector('.row.place b'); return { name: h ? h.innerText.replace(/\s+/g, ' ').trim() : '', place: pl ? pl.innerText.replace(/\s+/g, ' ').trim() : '' }; });
-  A(/ 라니스터$/.test(c.name) && c.place === '기병 가주', 'old save on screen: 「' + c.name + '」, 「' + c.place + '」');
+  A(c.name && !/라니스터/.test(c.name) && c.place === '기병 가주', 'old save on screen: 「' + c.name + '」, 「' + c.place + '」');
   await shot('old_save_bearer');
   await ev(() => { DS.ui.closeAll(); DS.openLineage('tree'); }); await sleep(900);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), heads: [].map.call(o.querySelectorAll('h5.lghd'), function (x) { return x.innerText.replace(/\s+/g, ' ').trim(); }).join('|'), sw: document.documentElement.scrollWidth }; });
-  A(/로저스 가문/.test(c.heads) && !/펜드래곤 가문/.test(c.t) && c.sw <= 390 && !/undefined|NaN/.test(c.t), 'old save family tree: headed 「로저스 가문」, no stale house name — ' + c.heads);
+  A(/보병/.test(c.heads) && !/로저스|라니스터|펜드래곤 가문/.test(c.t) && c.sw <= 390 && !/undefined|NaN/.test(c.t), 'old save family tree: headed 「보병」, no stale house name — ' + c.heads);
   await shot('old_save_tree');
   await ev(() => { var n = document.querySelector('#app .ov .lgn, #app .ov [data-lgp]'); if (n) n.click(); }); await sleep(600);
   await shot('old_save_tree_person');

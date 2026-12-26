@@ -91,7 +91,7 @@ module.exports = async (page, shot, L) => {
   await shot('r3_bag_detail');
   await ev(() => { delete DS.G.save.gear[window.__g2.id]; });
   await ev(() => { DS.ui.closeAll(); DS.openMenu('help'); }); await sleep(400);
-  c = await ev(() => { var t = document.querySelector('.ov .sb').innerText; return { off: /병과에 맞지 않는 장비는 그 장비의 수치와 옵션 수치가 50% 깎인다/.test(t), bag: /떠난 가주나 맹주가 입던 장비는 모두 가방으로 돌아온다/.test(t), nk: /맹주 넘기기/.test(t) && /넘긴 맹주는 기운을 모두 쏟고 눈을 감는다\. 되돌릴 수 없다/.test(t), old: /장비와 공훈은 가문에 남는다/.test(t) }; });
+  c = await ev(() => { var t = document.querySelector('.ov .sb').innerText; return { off: /병과에 맞지 않는 장비는 그 장비의 수치와 옵션 수치가 50% 깎인다/.test(t), bag: /떠난 가주나 맹주가 입던 장비는 모두 가방으로 돌아온다/.test(t), nk: /맹주 물려주기/.test(t) && /넘긴 맹주는 기운을 모두 쏟고 눈을 감는다\. 되돌릴 수 없다/.test(t), old: /장비와 공훈은 가문에 남는다/.test(t) }; });
   A(c.off && c.bag && c.nk && !c.old, 'help states the three rules exactly (−50% · gear returns to the bag · 맹주 넘기기), and no longer says gear stays with the house');
   c = await ev(() => {      // 옛 저장(이 규칙을 모르던 저장)을 읽으면 소식 한 줄, 한 번만
     var s = JSON.parse(JSON.stringify(DS.G.save)); delete s.r26; s.news = []; var h = s.chars[s.hero]; h.w = 'staff.A';
@@ -209,6 +209,7 @@ module.exports = async (page, shot, L) => {
   });
   A(c.why === '천수를 누림' && c.gb === 2 && c.w == null && c.a == null && c.bw >= 1 && c.ba >= 1, 'the 맹주 dies of old age: same rule (why 「' + c.why + '」, ' + c.gb + ' pieces back)');
 
+  await ev(() => { DS.PASS.off = 1; });      // 여기서는 예전 장면(짧은 연출이 쓰는 길)을 본다. 큰 장면은 t_passing
   // ───────── ③ 맹주 넘기기 ─────────
   // 꺼진 단추와 까닭
   c = await ev(() => { var t = DS.newSave('혼자', 'mag'); return DS.nkCan(t); });
@@ -226,7 +227,7 @@ module.exports = async (page, shot, L) => {
   const snap0 = await ev(() => { var s = DS.G.save, h = s.chars[s.hero], P = s.lin.P; window.__o = { name: DS.charName(h), pid: h.pid, w: h.w, a: h.a, L: h.L, lapse: s.lapse || 0, cleared: Object.keys(s.cleared).length, gold: s.gold, yr: DS.calNow(s).yr, tickets: s.tickets, hl: Object.keys(s.gh || {}).filter(function (k) { return s.gh[k].hl; }).length, auto: (DS.linAutoPick(s, s.hero) || {}).mid, log: s.lin.log.length, bag: JSON.parse(JSON.stringify(s.gear)) }; return window.__o; });
   await ev(() => DS.heroInfo()); await sleep(500);
   c = await ev(() => { var b = document.querySelector('[data-nk]'), w = document.querySelector('.nkwhy'); b.scrollIntoView({ block: 'center' }); return { dis: b.disabled, t: b.textContent, why: w.textContent }; });
-  A(!c.dis && c.t === '맹주 넘기기' && /넘긴 맹주는 눈을 감는다/.test(c.why), 'hero window: 「' + c.t + '」 at the bottom, with a plain hint (' + c.why + ')');
+  A(!c.dis && c.t === '맹주 물려주기' && /물려준 맹주는 눈을 감는다/.test(c.why), 'hero window: 「' + c.t + '」 at the bottom, with a plain hint (' + c.why + ')');
   await sleep(300); await shot('r1_hero_button');
   await page.click('[data-nk]');
   // 화면 캡처와 원격 왕복이 잠금 시간을 넘길 수 있어, 창을 열자마자 누른다.
@@ -254,7 +255,7 @@ module.exports = async (page, shot, L) => {
   A(/k-o2/.test(c.sel) && /막사이가 막사에서 나와 새 맹주가 된다\. 제 레벨 3단 Lv10 그대로/.test(c.cons), 'picking the 막사 person updates the list: ' + c.cons.split(' | ')[3]);
   await ev(() => { var r = [].slice.call(document.querySelectorAll('.nkh.k-o3'))[0]; r.click(); }); await sleep(250);
   c = await ev(() => ({ cons: [].slice.call(document.querySelectorAll('.nkc li')).map(function (l) { return l.textContent; }).join(' | '), ho: document.querySelectorAll('[data-nkho]').length }));
-  A(/맹주 자리가 .+ 가문으로 간다\. .+ 제 장비와 공훈 그대로 맹주가 된다/.test(c.cons) && /로저스 가문은 보통 가문이 된다/.test(c.cons) && !/새 맹주는 장비 없이 시작한다/.test(c.cons) && c.ho === 2, 'another house\'s 가주: the seat moves, that house keeps its gear; 호 choice shown');
+  A(/맹주 자리가 (?:승려로|신관으로|법사로|사교로|[보기창궁해비]병으로) 간다\. .+ 제 장비와 공훈 그대로 맹주가 된다/.test(c.cons) && /보병은 보통 가문이 된다/.test(c.cons) && !/새 맹주는 장비 없이 시작한다/.test(c.cons) && c.ho === 2, 'another house\'s 가주: the seat moves, that house keeps its gear; 호 choice shown ' + c.cons);
   await ev(() => { var r = [].slice.call(document.querySelectorAll('.nkh.k-o1'))[1]; r.click(); }); await sleep(250);      // 둘째 자식(다온)을 고른다 — 기본이 아닌 사람
   const pickMid = await ev(() => +document.querySelector('.nkh[aria-checked="true"]').dataset.nkheir);
   A(pickMid && pickMid !== snap0.auto, 'the player picks someone other than the default (#' + pickMid + ')');

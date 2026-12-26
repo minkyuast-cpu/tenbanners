@@ -124,7 +124,8 @@ DS.gearBare = function (s) { return DS.charList(s).filter(function (ch) { return
 // ───────── ② 맹주 넘기기: 규칙 ─────────
 DS.NK = { wait: 1, hold: 1400, lock: 900, why: '맹주 자리를 넘김', tk: 10 };      // wait: 자리에 앉은 뒤 넘길 수 있을 때까지(해) · hold: 길게 누르는 시간(ms) · lock: 단추가 켜질 때까지(ms)
 DS.NK_TXT = {
-  btn: '맹주 넘기기', hint: '살아서 자리를 넘긴다. 넘긴 맹주는 눈을 감는다',
+  will: ['「혼자 들지 마라. 나눠 들어라.」', '「나는 앞만 봤다. 너는 옆도 봐라.」', '「깃발이 가벼웠다. 같이 들어 줘서.」', '「밥은 꼭 다 같이 먹어라.」', '「무서우면 뒤를 봐라. 다 있다.」', '「네가 있어서 안심하고 간다.」'],
+  btn: '맹주 물려주기', hint: '살아서 자리를 물려준다. 물려준 맹주는 눈을 감는다',
   no: {
     none: '맹주의 자리가 비어 있다', pass: '평화의 창에서는 넘기지 않는다', scn: '시나리오 중에는 넘길 수 없다', fight: '싸우는 동안에는 넘길 수 없다', end: '지금은 넘길 수 없다',
     wait: '자리에 앉은 지 한 해가 지나야 넘길 수 있다 ({n}계절 남음)', heir: '받을 사람이 없다. 어른 자식, 막사의 같은 병과, 다른 가문의 가주만 받는다'
@@ -133,9 +134,9 @@ DS.NK_TXT = {
     spouse: '맹주의 배우자는 잇지 못한다', hand: '깃대를 넘긴 선대는 잇지 못한다', back: '한 번 돌아온 이는 잇지 못한다', anc: '맹주의 윗대는 잇지 못한다', young: '아직 어리다',
     sb: '막사의 다른 병과. 맹주와 같은 병과만 잇는다', kin: '핏줄이 아닌 가문원', hx: '옛 맹주 가문 사람', cast: '제 가문의 가주가 아니다', etc: '후계 규칙에 들지 않는다'
   },
-  eye: '맹주 넘기기', h2: '{a}, 자리를 넘긴다',
+  eye: '맹주 물려주기', h2: '{a}, 자리를 물려준다',
   warn: '{a}{은는} 제 기운을 모두 후계에게 쏟고 죽는다. 영영 떠난다. 되돌릴 수 없다.',
-  whoH: '누구에게 넘기나', g1: '자식', g2: '막사', g3: '다른 가문', noH: '넘길 수 없는 사람',
+  whoH: '누구에게 물려주나', g1: '자식', g2: '막사', g3: '다른 가문', noH: '넘길 수 없는 사람',
   say1: '맹주가 된다. 선대와의 레벨 차이 일부를 받는다', say2: '막사에서 나와 맹주가 된다. 제 레벨 그대로', say3: '맹주 자리가 이 가문으로 간다',
   thenH: '넘기면 이렇게 된다',
   c: {
@@ -152,7 +153,7 @@ DS.NK_TXT = {
   },
   bodyH: '{a}{을를} 어떻게 보내나', keep: '관에 모신다', keepN: '빈 관 {n}개', bury: '전민동 뒷산에 묻는다', buryN: '이름은 깃대에 남는다', noCof: '빈 관이 없다',
   hoH: '새 맹주의 호',
-  next: '넘길 준비를 한다', quit: '그만둔다',
+  next: '물려줄 준비를 한다', quit: '그만둔다',
   eye2: '마지막 확인', h22: '{a}{이가} 죽는다', ep2: '{b}에게 맹주 자리를 넘긴다.', warn2: '{a}{은는} 영영 떠난다. 되돌릴 수 없다.',
   hold: '길게 눌러 넘긴다', holdN: '누른 채 기다린다. 손을 떼면 멈춘다', holdTap: '길게 누르고 있어야 넘어간다', back: '← 다시 생각한다',
   fail: '넘길 수 없다. 다시 고른다',
@@ -236,6 +237,7 @@ DS.nkPreview = function (s, row) {
 function lastLine(s, dp, heir) {
   var name = dp ? DS.linName(s, dp.id) : '', L = DS.LORE && DS.LORE.lineage && DS.LORE.lineage.will, t = '';
   if (dp && dp.lw) return { say: fill(DS.NK_TXT.cLw, { lw: dp.lw }), lw: '' };
+  if (DS.NK_TXT.will && DS.NK_TXT.will.length) L = DS.NK_TXT.will;      // 6.9.0: 물려주는 자리의 말은 따로 (가문 기록의 유언 줄은 웃음이 섞여 있다)
   if (L && L.length) t = fill(L[Math.floor(DS.hash2((dp ? dp.id : 1) | 0, 733, 11) * L.length) % L.length], { a: heir || '', b: name });
   var q = /「([^」]{1,24})」/.exec(t);
   return { say: t, lw: q ? q[1] : '' };
@@ -384,13 +386,14 @@ DS.nkClick = function (e, parent) {
   var c = DS.nkCan(G.save); if (!c.ok) { A('cancel'); U.toast(c.why, 2600); return true; }
   A('tap'); DS.nkOpen(parent); return true;
 };
-function heirSpr(s, row, px) { var m = mercOf(s, row.mid); return m ? mercSpr(m, px) : ''; }
+function realSpr(m, px) { return U.mercSpr ? U.mercSpr(m, px) : mercSpr(m, px); }      // 6.9.0: 위인은 제 모습으로 (전에는 병사 그림이 나왔다)
+function heirSpr(s, row, px) { var m = mercOf(s, row.mid); return m ? realSpr(m, px) : ''; }
 function heirRow(s, row, on) {
   var T = DS.NK_TXT, m = mercOf(s, row.mid), ch = heroCh(s), hf = row.opt === 3 && (row.hf || row.h) ? s.chars[row.hf || row.h] : null; if (!m || !ch) return '';
   var pw = 0; try { pw = DS.flagPower(s, hf || ch, m); } catch (x) { pw = 0; }
   var cls = hf ? hf.cls : ch.cls, sub = [row.opt === 1 ? (row.sx === 'f' ? '딸' : '아들') : '', DS.CLASSES[cls] ? (hf ? DS.flagName(hf.cls, s) + ' 가주' : DS.CLASSES[cls].name) : '', lvT(DS.pL(m)) + (row.opt === 1 && row.nL > DS.pL(m) ? ' → ' + lvT(row.nL) : '')].filter(Boolean);
   var gc = DS.GRADES[m.g] ? DS.GRADES[m.g].col : '';
-  return '<button class="lgcb lgh nkh k-o' + row.opt + '" data-nkheir="' + row.mid + '" role="radio" aria-checked="' + !!on + '"' + (on ? ' aria-pressed="true"' : '') + '>' + mercSpr(m, 2) + '<span><span class="lgnm"><b' + (gc ? ' style="color:' + gc + '"' : '') + '>' + esc(row.name || '') + '</b>' + (U.gbadge ? U.gbadge(m.g) : '') + '</span><small>' + esc(sub.join(', ')) + '</small><small class="lgsay">' + esc(T['say' + row.opt] || '') + '</small></span><em class="lgpw"><b class="pw num sm">' + (pw > 0 ? U.fmtN(pw) : '—') + '</b><small>전투력</small></em></button>';
+  return '<button class="lgcb lgh nkh k-o' + row.opt + '" data-nkheir="' + row.mid + '" role="radio" aria-checked="' + !!on + '"' + (on ? ' aria-pressed="true"' : '') + '>' + realSpr(m, 2) + '<span><span class="lgnm"><b' + (gc ? ' style="color:' + gc + '"' : '') + '>' + esc(row.name || '') + '</b>' + (U.gbadge ? U.gbadge(m.g) : '') + '</span><small>' + esc(sub.join(', ')) + '</small><small class="lgsay">' + esc(T['say' + row.opt] || '') + '</small></span><em class="lgpw"><b class="pw num sm">' + (pw > 0 ? U.fmtN(pw) : '—') + '</b><small>전투력</small></em></button>';
 }
 function consq(s, row) {
   var T = DS.NK_TXT.c, v = DS.nkPreview(s, row), out = []; if (!v) return out;
@@ -477,7 +480,12 @@ DS.nkOpen = function (parent) {
     var ev = { k: 'handover', old: spr0, por: [flip(U.charSpr(nh, 4)), was], fc: fc, names: [r.old, r.name], title: fill(T.cT, { b: r.name }), sub: fill(T.cS, { a: r.old }), say: r.say, chat: chat, by: by,
       hl: r.hl && DS.hlCineTxt ? DS.hlCineTxt(s, -1, r.hl) : '', gb: DS.gbTxt(r.gb), gift: r.tk ? fill(T.gift, { n: r.tk }) : '' };
     var end = function () { endDlg(r); };
-    if (DS.cine) DS.cine(ev, end); else end();
+    if (DS.passScene && DS.passOK()) {      // 6.9.0 계승식 (passing.js). 뒤에 서는 사람들: 우리 병과의 대표들
+      var folk = []; try { DS.charList(s).forEach(function (c) { var b = c.id === +s.hero ? null : DS.bearer(s, c); if (b && folk.length < 7) folk.push(U.charSpr(c, 4)); }); } catch (x) { folk = []; }
+      var wn = nh && nh.ps && DS.WI && DS.WI[nh.ps.wi] ? DS.WI[nh.ps.wi].n : ''; if (wn) ev.names = [r.old, wn];      // 새길 이름은 짧게
+      if (nh && DS.FLAG[nh.cls]) ev.fc = DS.FLAG[nh.cls];      // 받은 깃발은 새 맹주의 병과 빛깔
+      DS.passScene(ev, folk, end);
+    } else if (DS.cine) DS.cine(ev, end); else end();
   }
   function endDlg(r) {
     var nh = heroCh(s), lines = [{ t: fill(T.epE, { a: r.old }), cls: 'ep' }, { t: fill(r.kept ? T.kept : T.buried, { a: r.old }), cls: 'dim' }];

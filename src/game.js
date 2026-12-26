@@ -3408,7 +3408,7 @@ function bnNote(list) {
   (list || []).forEach(function (e) {
     if (e && e.text) later(e.text, 4200);      // 기록 · 알림 글은 그대로
     var ch = e && e.t === 'sbSeat' && G.save && G.save.chars[e.ch], m = ch && DS.bearer ? DS.bearer(G.save, ch) : null;
-    if (m && DS.cine) DS.cine({ k: 'succ', por: [charSpr(ch, 4)], pg: [m.g], fc: DS.FLAG[ch.cls] || '', title: (m.n || '') + ', ' + DS.flagName(ch.cls) + ' 가주', sub: '막사에서 나와 가문을 이었다. 인수인계는 단톡방에서 한다' });      // 2.2.4: 가주를 잇는 순간 (한가할 때)
+    if (m && DS.cine) DS.cine({ k: 'succ', por: [charSpr(ch, 4)], pg: [m.g], fc: DS.FLAG[ch.cls] || '', title: (m.n || '') + ', ' + DS.flagName(ch.cls) + ' 가주', sub: '막사에서 나와 가문을 이었다. 먼저 깃발을 두 손으로 받았다' });      // 2.2.4: 가주를 잇는 순간 (한가할 때)
   });
 }
 DS.bnNote = bnNote;

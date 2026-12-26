@@ -72,7 +72,17 @@ S.prologue = async (g, each) => {
   await each('name');
   await g.ev(() => { document.querySelector('.prol-nin').value = '찡규민'; document.querySelector('.prol-ngo').click(); }); await g.run(4000);
   await each('prol_sky');
-  for (let i = 0; i < 60 && !(await g.ev(() => { const f = DS.prologueInfo(); return !!(f && f.prompt); })); i++) { await g.ev(() => { DS.PROLOGUE.every = 8; }); await step(1000); }
+  // 서막 길이는 고정이 아니다. 두 화면 모두 첫 깃발을 직접 올리기 직전까지 대사를 넘겨 같은 장면을 비교한다.
+  await g.ev(() => { DS.PROLOGUE.every = 8; });
+  const atFlag = () => g.ev(() => {
+    const f = DS.prologueInfo();
+    return !!(f && f.prompt && f.prompt.k === 'flag');
+  });
+  for (let i = 0; i < 240 && !await atFlag(); i++) {
+    await g.ev(() => document.querySelector('.prol-card').click());
+    await step(500);
+  }
+  if (!await atFlag()) throw Error('서막의 깃발 차례에 도달하지 못했다');
   await g.ev(() => { DS.PROLOGUE.every = 1; }); await g.run(300); await each('prol_battle');
 };
 S.shot = async (g, file) => {
