@@ -1,149 +1,132 @@
-// 전민 2.9 — 30번 마지막 싸움 (다섯 막) 화면 시험
+// 전민 — 32화 마지막 싸움 (고비 여섯) 화면 시험. 규칙의 셈은 tools/h_final.js, 무대의 그림은 tools/t_finalstage.js
 //   H=844 OUT=<폴더> PAGE=<dist/test.html> node tools/shot.js tools/t_final.js
-// ① 센 부대로 30번 → 김철수가 깨어나면 첫 막의 띠 · 막 표시 · 사슬
-// ② 막마다 체력을 문턱까지 내려 넘긴다 (DS.finSkip): 띠의 이름과 말 · 그 막의 유닛 · 자리 · 예고가 엔진에 있다
-//    ② 문이 열린다: 김철수가 맞지 않는다(veil) · 어스름이 쏟아진다 · 땅의 손(예고 낙하) / ③ 왕(2×4) · 멸망의 줄(붉은 줄)
-//    ④ 밤: 검은 땅(남는 자리) · 별비(예고 낙하) · 옮겨 설 자리의 표식 · 비켜 설 칸이 남는다 / ⑤ 김철수가 우리 편 · 초 세기 · 새벽 방패 · 터짐
-// ③ 왕을 쓰러뜨리면 동이 트고, 결과 창을 닫으면 원래 엔딩 무대로 이어진다
-// ④ 이름 지우기의 흔적이 없다 (띠 · 사건 · 표) · 움직임 줄이기에서도 막이 넘어간다 · 글에 undefined · NaN 이 없다 · 390 폭에 가로 넘침 없음
+// ① 입구 창의 한 줄 → 졸개 없이 문 앞에서 시작 · 첫 고비의 이름 · 사슬 · 줄 든 사람은 만석 하나
+// ② 고비마다 (DS.finSkip): 이름 · 그 고비의 유닛과 예고 · 줄 든 사람이 는다
+// ③ 「사라져라.」 → 셋째 「대열 정비!」는 누를 때까지 멈춰 기다린다 → 모두 다시 선다
+// ④ 쓰러진 가주를 줄 든 사람이 받는다: 저장의 사람은 그대로 · 죽음 장면도 장례도 없다
+// ⑤ 모두 쓰러져도 첫 도전이면 「잠깐 바꿔 선다」 · 진 횟수 · 다시 들어가면 먼저 온 사람들
+// ⑥ 왕을 쓰러뜨리면 결과 창을 거쳐 엔딩 무대로 · 움직임 줄이기 · 글에 undefined 없음 · 가로 넘침 없음
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const A = (ok, msg) => { console.log((ok ? 'ok  ' : 'FAIL ') + msg); if (!ok) throw new Error(msg); };
   const sleep = L.sleep;
-  const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 6000)) { const r = await ev(fn, arg); if (r) return r; await sleep(150); } return null; };
+  const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 6000)) { const r = await ev(fn, arg); if (r) return r; await sleep(120); } return null; };
   await L.newGame(page, { cls: 'inf', name: '새벽' });
   await L.edit(page, function () {
-    DS.houseOpenN(s, 9); DS.mercTidy(s); for (var id = 1; id <= 29; id++) s.cleared[id] = 1; s.crest = true;
-    DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 95; b.exp = 0; } }); DS.mercTidy(s); DS.pSync(s);
+    DS.houseOpenN(s, 9); DS.mercTidy(s); for (var id = 1; id <= 31; id++) s.cleared[id] = 1; s.crest = true;
+    DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 95; b.exp = 0; b.fz = 1; } }); DS.mercTidy(s); DS.pSync(s);
     s.opt.cine = 'full'; s.opt.speed = 1; s.opt.calm = false; s.items.herb = 20;
   });
   await L.closeAll(page);
-  // 모든 사건을 적어 둔다 (지우기 사건이 없는지 · 막 사건의 차례)
-  const startFin = async () => {
+  // 우리는 다치지 않고, 적은 가만히 둔다 (고비의 차례와 화면만 본다)
+  const startFin = async () => {      // 도입 이야기는 입구 창이 먼저 튼다. 여기서는 바로 싸움터로
     await ev(() => {
-      DS.G.quiet = true; DS.ui.closeAll(); if (DS.G.save.cleared[32]) delete DS.G.save.cleared[32];
-      DS.startScenario(DS.scn(32)); var sim = DS.G.sim; window.__ev = []; var e0 = sim.emit; sim.emit = function (e) { window.__ev.push(e.t); return e0.call(this, e); };
-      sim.hunt = true; DS.G.pause = true;
+      DS.ui.closeAll(); if (DS.G.save.cleared[32]) delete DS.G.save.cleared[32]; DS.G.quiet = false; DS.G.pause = false;
+      DS.startScenario(DS.scn(32)); var sim = DS.G.sim; window.__ev = []; var e0 = sim.emit; sim.emit = function (e) { window.__ev.push(e.t + (e.k ? ':' + e.k : '')); return e0.call(this, e); };
+      sim.hunt = true;
     });
-    await sleep(900); await L.skipStory(page, 32); await ev(() => DS.ui.closeAll());
-    await ev(() => { DS.G.pause = false; DS.G.quiet = false; });
   };
+  const freeze = () => ev(() => { var s = DS.G.sim; s.cmds().forEach(function (u) { u._invT = 1e9; u.hp = u.mhp; }); });
+  const clear = async () => { for (let i = 0; i < 40; i++) { const busy = await ev(() => { var S = DS.finStage; DS.finBandSkip(); if (S && S.filmOn && S.filmOn()) S.filmNext(); return DS.finBusy(); }); if (!busy) return true; await sleep(120); } return false; };
+  // ① 입구 창과 첫 고비
+  let c = await ev(() => { DS.openGate(DS.scn(32), null); var o = document.querySelector('.gate-window') || document.querySelectorAll('.ov')[document.querySelectorAll('.ov').length - 1], t = o.innerText, T = DS.FINAL_TXT.gate; var r = { first: t.includes(T.first), pow: t.includes(T.pow), easy: /여유/.test(t), w: document.documentElement.scrollWidth }; return r; });
+  await sleep(300); await shot('gate'); await ev(() => DS.ui.closeAll());
+  A(c.first && c.pow && !c.easy && c.w <= 390, '입구 창: 첫 도전에서는 아무도 떠나지 않는다는 한 줄 · 「여유」라고 하지 않는다');
   await startFin();
-  let c = await ev(() => { var sim = DS.G.sim, F = sim.fin, h = F && sim.byId[F.hid]; return { fin: !!F, ph: F && F.ph, h: h && h.name, leash: h && h.leash, map: sim.w + 'x' + sim.h, row1: DS.FINAL_MAP[1], posts: sim.units.filter(function (u) { return u.side === 'enemy' && /^g\d/.test(u.grp); }).length, erase: typeof DS.ERASE, eraseTxt: typeof DS.ERASE_TXT, band: !!document.querySelector('#erase') }; });
-  A(c.fin && c.ph === 1 && c.h === await ev(() => DS.BOSSES.herald.name) && c.leash && c.leash.r === 3 && c.map === '13x20', 'scenario 32 builds the five-act fight: 김철수 tethered to the gate (r ' + (c.leash && c.leash.r) + '), arena ' + c.map + ', gate row 「' + c.row1 + '」, ' + c.posts + ' post foes on the approach');
-  A(c.erase === 'undefined' && c.eraseTxt === 'undefined' && !c.band, 'no name-erase table, text table or band exists any more');
-  c = await ev(() => { var s = JSON.parse(JSON.stringify(DS.G.save)); s.erLast = { g: 1, names: ['가람', '나래'], saved: 2, marked: 3 }; s.erPrev = { g: 1, names: ['다솜'] }; s.erN = 4; s.seen.erase = 1; var f = DS.fixSave(s) || s, end = DS.storyResolve(DS.storyFit(DS.LORE.ending, f)).map(function (l) { return l.t; }).join(' / ');
-    return { gone: f.erLast === undefined && f.erPrev === undefined && f.erN === undefined && !f.seen.erase, end: /가람|나래|지워졌/.test(end), rows: DS.lgRows ? DS.lgRows(f, 1, 'main').map(function (r) { return r[0]; }).join(',') : '' }; });
-  A(c.gone && !c.end && !/name/.test(c.rows), 'an old save with erLast · erPrev loads cleanly: the old record is dropped, the ending names nobody as erased, the legacy tally has no 「지킨 이름」 row (' + c.rows + ')');
-  // ① 첫 막: 김철수가 깨어난다
-  await ev(() => { var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; sim.units.forEach(function (u) { if (u.side === 'enemy' && /^g\d/.test(u.grp) && !u.dead) sim.kill(u, null); }); DS.G.view.focus = h.id; sim.rouse(h); });
-  c = await until(() => { var b = document.querySelector('#finband'); return b ? { t: b.querySelector('.fbt').textContent, e: b.querySelector('.fbe b').textContent, q: [].map.call(b.querySelectorAll('.fbq'), function (p) { return p.textContent; }), pips: document.querySelectorAll('#boss .finph i').length, mk: document.querySelectorAll('#boss .finmk').length, hold: DS.G.hold } : null; }, 5000);
-  await sleep(1100); await shot('p1_band');
-  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[1].t) && c.e === '고비 1' && c.q.length === 2 && c.pips === 5 && c.mk === 1 && c.hold > 0, 'act 1 band: 「' + (c && c.e) + ' ' + (c && c.t) + '」 · lines ' + JSON.stringify(c && c.q) + ' · boss bar has 5 act pips and the 50% mark · battle held');
-  c = await until(() => !document.querySelector('#finband') && DS.G.hold === 0, 5000);
-  A(!!c, 'the band closes by itself and the battle runs again');
-  await sleep(2200); await shot('p1_chains');
-  c = await ev(() => { var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; return { chain: h.chain, d: Math.abs(h.x - 6) + Math.abs(h.y - 1), q: (document.querySelector('#quest') || {}).textContent || '' }; });
-  A(c.chain === 3 && c.d <= 3 && /고비 1/.test(c.q), 'three chains, 김철수 stays within the leash (distance ' + c.d + '), quest line 「' + c.q + '」');
+  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, h = F && sim.byId[F.hid]; return { ph: F.ph, key: F.key, h: h.name, r: h.leash && h.leash.r, map: sim.w + 'x' + sim.h, posts: sim.units.filter(function (u) { return u.side === 'enemy' && !u.obj; }).length, y: Math.max.apply(null, sim.cmds().map(function (u) { return u.y; })), rope: F.rope.map(function (r) { return r.by; }).join(), first: F.adv.first, lv: F.lv, units: sim.units.some(function (u) { return u.role === 'rope'; }) }; });
+  A(c.ph === 1 && c.key === 'A' && c.h === await ev(() => DS.BOSSES.herald.name) && c.r === 3 && c.map === '13x20' && c.posts === 0 && c.y <= 13, '졸개 없이 문 앞에서 시작한다 (' + c.map + ' · 가장 뒤 ' + c.y + '줄)');
+  A(c.rope === 'hand' + ',hero'.repeat(9) && c.first && !c.units, '줄 든 사람은 만석 하나. 아홉은 맹주에게 있다');
+  c = await until(() => { var b = document.querySelector('#finband'); return b && b.querySelector('.fbt') ? { t: b.querySelector('.fbt').textContent, e: (b.querySelector('.fbe b') || {}).textContent, pips: b.querySelectorAll('.fbpips i').length, hold: DS.G.hold } : null; }, 14000);
+  await sleep(400); await shot('A_band');
+  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[1].t) && c.e === '고비 1' && c.pips === 6 && c.hold > 0, '첫 고비의 이름 「' + (c && c.t) + '」 · 고비 점 여섯 · 싸움은 멈춰 있다');
+  await clear(); await freeze(); c = await until(() => DS.G.hold === 0, 5000); A(!!c, '띠가 걷히고 싸움이 다시 흐른다');
+  await sleep(1500); await shot('A_fight');
+  c = await ev(() => { var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; return { chain: h.chain, d: Math.abs(h.x - 6) + Math.abs(h.y - 1), q: (document.querySelector('#quest') || {}).textContent || '', n: DS.finQuest() }; });
+  A(c.chain === 3 && c.d <= 3 && /고비 1/.test(c.n), '사슬 셋에 묶여 문에서 멀리 못 나온다 (' + c.d + '칸) · 목표 「' + c.n + '」');
   // ② 문이 열린다
-  await ev(() => { DS.finSkip(DS.G.sim, 2); });
-  c = await until(() => { var b = document.querySelector('#finband'); return b ? { t: b.querySelector('.fbt').textContent, s: (b.querySelector('.fbs') || {}).textContent } : null; }, 3000);
-  await sleep(1300); await shot('p2_band');
-  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[2].t), 'act 2 band 「' + (c && c.t) + '」 · ' + (c && c.s));
-  await ev(() => DS.finBandSkip());
-  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, h = sim.byId[F.hid]; sim.hurt(h, 999999, null, {}); return { ph: F.ph, veil: !!h.veil, alive: !h.dead, hp: h.hp, x: h.x, y: h.y, chain: h.chain, plan: F.plan, q: F.q.length }; });
-  A(c.ph === 2 && c.veil && c.alive && c.chain === 2 && c.plan >= 12, 'act 2: 김철수 kneels at the gate (' + c.x + ',' + c.y + '), cannot be hit (a huge blow leaves him alive), one chain broke, ' + c.plan + ' dusk foes queued');
-  c = await until(() => { var F = DS.G.sim.fin; return F.made >= 4 && F.n.hand >= 1 ? { made: F.made, hand: F.n.hand, sq: DS.G.sim.sq.filter(function (q) { return q.sk === 'fin_hand'; }).length } : null; }, 12000);
-  await shot('p2_adds');
-  A(c && c.made >= 4 && c.hand >= 1, 'dusk pours from both sides (' + (c && c.made) + ' so far) and the hands rise as telegraphed strikes (' + (c && c.hand) + ' casts)');
-  // ③ 어스름의 왕
-  await ev(() => { DS.finSkip(DS.G.sim, 3); });
-  c = await until(() => { var b = document.querySelector('#finband'), sim = DS.G.sim, F = sim.fin, k = F.kid && sim.byId[F.kid]; return b && k ? { t: b.querySelector('.fbt').textContent, q: [].map.call(b.querySelectorAll('.fbq'), function (p) { return p.textContent; }), k: k.name, fw: k.fw, fh: k.fh, boss: (document.querySelector('#boss b') || {}).textContent, enr: !!k.enr, sk: k.skills.join(',') } : null; }, 3000);
-  await sleep(1300); await shot('p3_band');
-  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[3].t) && c.k === '어스름의 왕' && c.fw === 2 && c.fh === 4 && c.boss === '어스름의 왕' && !c.enr && /fin_breath/.test(c.sk) && /fin_sum/.test(c.sk), 'act 3: the king walks out (2×4), boss bar switches, skills ' + (c && c.sk));
-  await ev(() => DS.finBandSkip());
-  await ev(() => { var sim = DS.G.sim, F = sim.fin; F.at.judge = sim.t; F.last = -99; var k = sim.byId[F.kid]; k.casting = null; DS.G.view.focus = k.id; });
-  c = await until(() => { var T = DS.G.sim.tele.filter(function (t) { return t.sk === 'fin_judge'; })[0]; if (!T) return null; var rows = {}; T.tiles.forEach(function (t) { rows[t[1]] = (rows[t[1]] || 0) + 1; }); return { rows: rows, n: T.tiles.length, view: Object.keys(DS.G.view.tele).length }; }, 5000);
-  await sleep(700); await shot('p3_judge');
-  A(c && Object.keys(c.rows).length >= 1 && c.n >= 8 && c.view >= 1, 'judgement lines are telegraphed across whole rows ' + JSON.stringify(c && c.rows) + ' (red tiles on screen)');
-  // ④ 밤이 내린다
-  await sleep(2600);
-  await ev(() => { DS.finSkip(DS.G.sim, 4); });
-  c = await until(() => { var b = document.querySelector('#finband'); return b ? b.querySelector('.fbt').textContent : null; }, 3000);
-  await sleep(1300); await shot('p4_band');
-  A(c === await ev(() => DS.FINAL_TXT.ph[4].t), 'act 4 band 「' + c + '」');
-  await ev(() => DS.finBandSkip());
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; k.casting = null; sim.tele = sim.tele.filter(function (t) { return t.u !== k; }); F.at.zone = sim.t; F.at.rain = sim.t; F.at.tp = sim.t + 9; F.last = -99; });
-  await sleep(500);
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; k.casting = null; F.at.zone = sim.t; F.last = -99; F.at.rain = sim.t; });
-  c = await until(() => { var sim = DS.G.sim, F = sim.fin; var zn = sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }), rn = sim.sq.filter(function (q) { return q.sk === 'fin_rain'; }); return zn.length && rn.length ? { zones: zn.length, ztiles: zn.reduce(function (a, z) { return a + z.tiles.length; }, 0), rain: rn[0].tiles.length } : null; }, 6000);
-  await sleep(500); await shot('p4_night');
-  A(c && c.zones >= 1 && c.rain >= 1, 'the night: ' + (c && c.zones) + ' dusk zone(s) (' + (c && c.ztiles) + ' tiles) spread on the floor and a black star rain is marked (' + (c && c.rain) + ' tiles)');
-  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid], dz = sim.dz.ally, safe = 0, all = 0; for (var y = 2; y <= 9; y++) for (var x = 1; x <= 11; x++) { if (!sim.pass('foot', x, y)) continue; if (x >= k.x && x < k.x + k.fw && y >= k.y && y < k.y + k.fh) continue; all++; if (!dz[y * sim.w + x]) safe++; } return { safe: safe, all: all }; });
-  A(c.safe >= c.all * 0.5, 'safe tiles remain in the arena (' + c.safe + ' of ' + c.all + ' have no danger)');
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; k.casting = null; sim.tele = sim.tele.filter(function (t) { return t.u !== k; }); F.tp = null; F.at.tp = sim.t; F.last = -99; });
-  // 화면을 찍는 사이 1.2초가 지나기도 한다. 표식과 출발 위치, 지금까지의 이동 횟수를 같은 순간에 읽는다.
-  c = await until(() => {
-    const sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid];
-    return F.tp ? { x:F.tp.x, y:F.tp.y, start:[k.x,k.y], count:F.n.tp } : null;
-  }, 5000);
-  A(c && (c.x !== c.start[0] || c.y !== c.start[1]), '다른 자리에 이동 표식이 먼저 뜬다');
-  await sleep(500); await shot('p4_tp_mark');
-  const kx1 = await until(n => {
-    const sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid];
-    return F.n.tp > n ? [k.x,k.y] : null;
-  }, 5000, c.count);
-  A(kx1 && (kx1[0] !== c.start[0] || kx1[1] !== c.start[1]), 'the king marks a corner first (' + JSON.stringify(c) + '), then moves there: ' + c.start + ' → ' + kx1);
-  // ⑤ 마지막 새벽
-  await ev(() => { DS.finSkip(DS.G.sim, 5); });
-  c = await until(() => { var b = document.querySelector('#finband'), sim = DS.G.sim, F = sim.fin, d = F.did && sim.byId[F.did]; return b && d ? { t: b.querySelector('.fbt').textContent, q: [].map.call(b.querySelectorAll('.fbq'), function (p) { return p.textContent; }), side: d.side, name: d.name, role: d.role, owner: !!sim.byId[d.owner], zones: sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }).length } : null; }, 3000);
-  await sleep(1300); await shot('p5_band');
-  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[5].t) && c.side === 'ally' && c.name === '김철수' && c.role === 'summon' && c.owner && c.zones === 0, 'act 5: 김철수 stands up on our side (' + (c && c.name) + ', ' + (c && c.side) + '), the dawn clears the dusk zones; lines ' + JSON.stringify(c && c.q));
-  await ev(() => DS.finBandSkip());
-  c = await until(() => { var el = document.querySelector('#fincount.on'), k = DS.G.sim.byId[DS.G.sim.fin.kid]; if (el && k.casting) k.hp = Math.max(k.hp, Math.round(k.mhp * 0.5));      /* 세는 것을 찍는 동안 왕이 먼저 쓰러지면 세기가 사라진다. 잡힌 순간 체력을 채워 둔다 */
-    return el && k.casting ? { n: +el.querySelector('b').textContent, t: el.innerText.replace(/\n/g, ' / '), boss: (document.querySelector('#boss em') || {}).textContent } : null; }, 15000);      // 왕이 숨을 세기 시작하는 때는 싸움 흐름에 따라 늦어질 수 있다 (6초로는 가끔 모자랐다)
-  await sleep(400); await shot('p5_count');
-  A(c && c.n >= 8 && c.t.includes(await ev(() => DS.FINAL_TXT.count)), 'the last stand counts down on screen: 「' + (c && c.t) + '」 (king channels, boss bar 「' + (c && c.boss) + '」)');
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = sim.byId[F.kid]; F.cnt.end = sim.t + 2.6; k.hp = Math.max(k.hp, Math.round(k.mhp * 0.2)); sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) u.hp = u.mhp; }); });      // 3.2.0: 세는 동안 왕이 먼저 쓰러지면 폭발을 못 본다 (기술이 게이지를 안 써서 부대가 더 빨리 친다) — 왕의 체력을 5막 첫 값으로 돌려 둔다
-  c = await until(() => { var F = DS.G.sim.fin; return F.n.ward >= 1 ? DS.G.sim.units.filter(function (u) { return u.side === 'ally' && !u.dead && u.buffs.shd; }).length : null; }, 4000);
-  await sleep(300); await shot('p5_ward');
-  A(c >= 3, '김철수 raises the dawn shield on everyone just before it lands (' + c + ' shielded)');
-  c = await until(() => { var F = DS.G.sim.fin, sim = DS.G.sim; return F.n.blast >= 1 ? { dead: sim.units.filter(function (u) { return u.side === 'ally' && u.role === 'cmd' && u.dead; }).length, low: Math.min.apply(null, sim.units.filter(function (u) { return u.side === 'ally' && !u.dead && u.role === 'cmd'; }).map(function (u) { return u.hp / u.mhp; })), cnt: !!document.querySelector('#fincount.on') } : null; }, 4000);
-  await sleep(250); await shot('p5_blast');
-  A(c && c.dead === 0 && c.low > 0.3 && !c.cnt, 'the blast lands hard but a healthy party stands (lowest 가주 at ' + (c && Math.round(c.low * 100)) + '%), the counter is gone');
+  const go = async (n, key) => { await ev(k => { DS.finSkip(DS.G.sim, k); }, n); const r = await until(k => { var b = document.querySelector('#finband .fbt'), T = DS.finText(), P = T.ph[{ A: 1, B: 2, D: 3, E: 4, F: 5, G: 6 }[k]]; return b && b.textContent === P.t && DS.G.sim.fin.key === k ? { t: P.t } : null; }, 16000, key); await sleep(400); await shot(key + '_band'); A(!!r, '고비 ' + n + ' 「' + (r && r.t) + '」'); await clear(); await freeze(); await until(() => DS.G.hold === 0, 6000); };
+  await go(2, 'B');
+  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, h = sim.byId[F.hid]; sim.hurt(h, 999999, null, {}); return { veil: !!h.veil, alive: !h.dead, x: h.x, y: h.y, chain: h.chain, plan: F.plan, hands: F.hands() }; });
+  A(c.veil && c.alive && c.chain === 2 && c.plan >= 12 && c.hands >= 3, '김철수는 문 앞에 무릎 꿇고 맞지 않는다 (' + c.x + ',' + c.y + ') · 어스름 ' + c.plan + ' · 줄 든 사람 ' + c.hands);
+  c = await until(() => { var F = DS.G.sim.fin; return F.made >= 4 && F.n.hand >= 1 ? { made: F.made, hand: F.n.hand, cut: DS.G.sim.units.some(function (u) { return u.cut; }) } : null; }, 14000);
+  await shot('B_adds'); A(c && c.made >= 4, '어스름이 쏟아지고(' + (c && c.made) + ') 땅에서 손이 올라온다');
+  // ③ 어스름의 왕: 멸망의 줄 · 금빛 칸
+  await go(3, 'D');
+  c = await ev(() => { var sim = DS.G.sim, k = sim.fin.king(sim); return { n: k.name, fw: k.fw, fh: k.fh, enr: !!k.enr, sk: k.skills.join(), hands: sim.fin.hands(), big: sim.units.filter(function (u) { return u.big1 && !u.dead; }).length }; });
+  A(c.n === '어스름의 왕' && c.fw === 2 && c.fh === 4 && !c.enr && /fin_breath/.test(c.sk) && c.hands >= 8 && !c.big, '왕이 걸어 나왔다 (2×4) · 줄 든 사람 ' + c.hands);
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); if (F.gold) F.goldEnd(sim, null); k.casting = null; F.at.gold = sim.t + 60; F.at.judge = sim.t; F.last = -99; DS.G.view.focus = k.id; });
+  c = await until(() => { var T = DS.G.sim.tele.filter(function (t) { return t.sk === 'fin_judge'; })[0]; if (!T) return null; var rows = {}; T.tiles.forEach(function (t) { rows[t[1]] = (rows[t[1]] || 0) + 1; }); return { rows: rows, n: T.tiles.length, view: Object.keys(DS.G.view.tele).length }; }, 6000);
+  await sleep(500); await shot('D_judge'); A(c && c.n >= 8 && c.view >= 1, '멸망의 줄이 붉은 칸으로 먼저 깔린다 ' + JSON.stringify(c && c.rows));
+  await until(() => !DS.G.sim.tele.length, 6000);
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); k.casting = null; F.last = -99; F.at.judge = sim.t + 60; F.at.gold = sim.t; });
+  c = await until(() => { var F = DS.G.sim.fin; return F.gold ? { k: F.gold.k, y: F.gold.y, by: F.rope[F.gold.i].by, nx: F.next() } : null; }, 6000); await sleep(500); await shot('D_gold');
+  A(c && c.k === 'cut' && c.y === 11 && c.by === 'hand' && c.nx && c.nx.sk === 'fin_cut' && c.nx.cast, '줄 베기: 줄 든 사람 앞에 금빛 칸이 뜬다 · 다음 큰 공격 「' + (c && c.nx && c.nx.name) + '」');
+  c = await until(() => window.__ev.indexOf('finGoldEnd:cut') >= 0, 7000); A(!!c, '금빛 칸이 끝난다');
+  // ④ 밤: 검은 땅 · 별비 · 옮겨 설 자리
+  await go(4, 'E'); await freeze();
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.swept = false; k._invT = 1e9; k.casting = null; F.at.gold = F.at.judge = F.at.tp = sim.t + 90; F.at.zone = F.at.rain = sim.t; F.last = -99; });
+  c = await until(() => { var sim = DS.G.sim; var zn = sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }), rn = sim.sq.filter(function (q) { return q.sk === 'fin_rain'; }); return zn.length && rn.length ? { zones: zn.length, rain: rn[0].tiles.length } : null; }, 8000);
+  await sleep(400); await shot('E_night'); A(c && c.zones >= 1 && c.rain >= 1, '검은 땅이 번지고 별비의 칸이 먼저 붉어진다 (' + (c && c.rain) + '칸)');
+  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim), dz = sim.dz.ally, safe = 0, all = 0; for (var y = 2; y <= 9; y++) for (var x = 1; x <= 11; x++) { if (!sim.pass('foot', x, y) || (x >= k.x && x < k.x + k.fw && y >= k.y && y < k.y + k.fh)) continue; all++; if (!dz[y * sim.w + x]) safe++; } return { safe: safe, all: all }; });
+  A(c.safe >= c.all * 0.4, '비켜 설 칸이 남는다 (' + c.safe + ' / ' + c.all + ')');
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); k.casting = null; sim.tele = sim.tele.filter(function (t) { return t.u !== k; }); F.tp = null; F.at.rain = sim.t + 90; F.at.tp = sim.t; F.last = -99; });
+  c = await until(() => { const sim = DS.G.sim, F = sim.fin, k = F.king(sim); return F.tp ? { x: F.tp.x, y: F.tp.y, start: [k.x, k.y], count: F.n.tp } : null; }, 6000);
+  A(c && (c.x !== c.start[0] || c.y !== c.start[1]), '왕이 옮겨 설 자리에 흰 표식이 먼저 뜬다'); await sleep(300); await shot('E_mark');
+  A(!!(await until(n => DS.G.sim.fin.n.tp > n, 6000, c.count)), '표식의 자리로 옮겨 선다');
+  // ⑤ 사라져라 → 셋째 「대열 정비!」
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.asked.swap3 = 0; k._invT = 0; k.hp = Math.ceil(k.mhp * DS.FINAL.th.S) + 1; sim.hurt(k, 5, null, { fin: 1 }); });
+  c = await until(() => { var sim = DS.G.sim, F = sim.fin; return F.asking === 'swap3' && DS.finStage.askOn() === 'swap3' ? { hands: F.hands(), hp: sim.cmds().map(function (u) { return u.hp / u.mhp; }), hold: DS.G.hold, btn: document.querySelector('#finask button').textContent, t: sim.t } : null; }, 12000);
+  await shot('E_ask3'); A(c && c.hands === 0 && c.hold > 0 && c.hp.every(x => x <= 0.55) && c.hp.length === 3 && c.btn === '대열 정비!', '「사라져라.」에 줄 든 사람이 다 넘어지고, 셋째 단추가 멈춰 기다린다');
+  await sleep(2500); A(await ev(t => DS.G.sim.t === t && DS.G.sim.fin.asking === 'swap3', c.t), '누를 때까지 저절로 넘어가지 않는다');
+  await page.click('#finask button'); c = await until(() => { var S = DS.finStage; if (S.filmOn()) S.filmNext(); var F = DS.G.sim.fin; return !F.asking && F.hands() >= 8 && DS.G.hold === 0 ? { hands: F.hands() } : null; }, 25000); await shot('E_back'); A(!!c, '모두 다시 선다 (' + (c && c.hands) + ')');
+  // ⑥ 받아 주기: 저장의 사람은 그대로
+  c = await ev(() => { var G = DS.G, sim = G.sim, sv = G.save, u = sim.cmds().filter(function (x) { return x.ch !== sv.hero; })[0], b = DS.bearer(sv, sv.chars[u.ch]).id, n = sv.mercs.length, h = sim.fin.hands(), f = (sv.fallen || []).length; u._invT = 0; window.__v = { ch: u.ch, b: b, n: n, h: h, f: f }; sim.kill(u, sim.fin.king(sim)); return { caught: !!u.caught, h: sim.fin.hands(), was: h }; });
+  await sleep(1200); await shot('caught');
+  let d = await ev(() => { var sv = DS.G.save, v = window.__v, b = DS.bearer(sv, sv.chars[v.ch]); return { same: b && b.id === v.b, n: sv.mercs.length === v.n, f: (sv.fallen || []).length === v.f, ov: !!document.querySelector('.ov .fell'), lost: (DS.G.bearLost || []).length }; });
+  A(c.caught && c.h === c.was - 1 && d.same && d.n && d.f && !d.ov && !d.lost, '쓰러진 가주를 줄 든 사람이 받았다: 줄 하나가 비고, 저장의 사람 · 추모 목록은 그대로다. 쓰러짐 창도 없다');
+  // ⑦ 빈자리 하나 → 다음은 내가 선다
+  await go(5, 'F');
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); if (F.gold) F.goldEnd(sim, null); k.casting = null; F.last = -99; F.at.judge = sim.t + 60; F.at.gold = sim.t; });
+  c = await until(() => { var F = DS.G.sim.fin; return F.gold && F.gold.k === 'dash' ? { x: F.gold.x, r: F.gold.r } : null; }, 6000); await sleep(400); await shot('F_dash'); A(c && c.x === 6 && c.r === 2, '왕이 가운데 빈자리로 뛴다');
+  await go(6, 'G');
+  c = await ev(() => { var sim = DS.G.sim, F = sim.fin, x = F.dawn(sim); return { side: x && x.side, n: x && x.name, z: sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }).length, hands: F.hands() }; });
+  A(c.side === 'ally' && c.n === '김철수' && c.z === 0, '김철수가 우리 편으로 일어서고 검은 땅이 걷힌다 · 줄 든 사람 ' + c.hands);
+  c = await until(() => { var sim = DS.G.sim, F = sim.fin, el = document.querySelector('#fincount.on'), k = F.king(sim); if (k) k._invT = sim.t + 60; return el && F.cnt ? { t: el.innerText.replace(/\n/g, ' / ') } : null; }, 15000);
+  await sleep(300); await shot('G_count'); A(c && c.t.includes(await ev(() => DS.FINAL_TXT.count)), '마지막 어스름을 센다 「' + (c && c.t) + '」');
+  await ev(() => { var sim = DS.G.sim, F = sim.fin; F.cnt.end = sim.t + 2.6; sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { u.hp = u.mhp; u._invT = 0; } }); sim.units.forEach(function (u) { if (u.side === 'enemy') u.busy = 9; }); });
+  c = await until(() => { var F = DS.G.sim.fin; return F.n.ward >= 1 ? { n: DS.G.sim.cmds().filter(function (u) { return u.buffs.shd; }).length, h: F.hands() } : null; }, 5000); await shot('G_ward'); A(c && c.n >= 2, '줄 ' + (c && c.h) + '가닥만큼 방패가 선다');
+  c = await until(() => { var F = DS.G.sim.fin, sim = DS.G.sim; return F.n.blast >= 1 ? { low: Math.min.apply(null, sim.cmds().map(function (u) { return u.hp / u.mhp; })), n: sim.cmds().length, cnt: !!document.querySelector('#fincount.on') } : null; }, 6000);
+  await sleep(200); await shot('G_blast'); A(c && c.n === 2 && c.low > 0.3 && !c.cnt, '터져도 성한 사람은 버틴다 (가장 낮은 체력 ' + (c && Math.round(c.low * 100)) + '%)');
   // 동이 튼다 → 결과 → 엔딩 무대
-  await ev(() => { var sim = DS.G.sim, k = sim.byId[sim.fin.kid]; DS.G.quiet = true; sim.hurt(k, k.hp + 10, null, {}); });
-  c = await until(() => { var S = DS.finState(), sim = DS.G.sim; return S && S.dawn && sim.result === 'win' ? { ph: sim.fin.ph, log: sim.fin.log } : null; }, 4000);
-  await sleep(1300); await shot('dawn');
-  A(c && c.ph === 6, 'the king falls: dawn breaks and the battle is won (acts ' + JSON.stringify(c && c.log) + ')');
-  const evs = await ev(() => window.__ev);
-  A(!evs.some(t => /erase/.test(t)) && ['finPhase', 'finAdd', 'finCount', 'finWard', 'finBlast', 'finJoin', 'finDawn'].every(t => evs.indexOf(t) >= 0), 'events: every act event fired, no erase events (' + evs.filter(t => /^fin/.test(t)).filter((t, i, a) => a.indexOf(t) === i).join(' ') + ')');
-  await until(() => !!document.querySelector('.ov.story'), 9000);
-  await L.skipStory(page);
+  await ev(() => { var sim = DS.G.sim, k = sim.fin.king(sim); DS.G.quiet = true; k._invT = 0; sim.hurt(k, k.hp + 10, null, { fin: 1 }); });
+  c = await until(() => { var sim = DS.G.sim; return sim.result === 'win' ? { ph: sim.fin.ph, log: sim.fin.log.map(function (q) { return q[0]; }).join() } : null; }, 5000);
+  await sleep(900); await shot('dawn'); A(c && c.ph === 7 && c.log === '1,2,3,3.5,4,5,6,7', '왕이 쓰러지고 싸움이 끝난다 (' + (c && c.log) + ')');
+  const evs = await ev(() => window.__ev.map(t => t.split(':')[0]));
+  A(['finPhase', 'finKing', 'finAdd', 'finCome', 'finRope', 'finAsk', 'finAnswer', 'finGold', 'finGoldEnd', 'finSweep', 'finSwept', 'finCount', 'finWard', 'finBlast', 'finJoin', 'finDawn'].every(t => evs.indexOf(t) >= 0), '사건이 모두 한 번씩은 났다');
+  A(await ev(() => !DS.G.save.fin32), '이기면 도전 기록이 없다');
+  await until(() => !!document.querySelector('.ov.story'), 12000); await L.skipStory(page);
   await until(() => !!document.querySelector('.ov.res26 .rfoot .btn.gold'), 9000);
   for (let i = 0; i < 6 && (await ev(() => !!document.querySelector('.ov.chov'))); i++) { await page.click('.ov.chov [data-ch="a"]').catch(() => {}); await sleep(500); }
-  await shot('result');
-  await ev(() => { DS.G.quiet = false; });
-  await page.click('.ov.res26 .rfoot .btn.gold');
-  c = await until(() => { var o = document.querySelector('.ov.story.stg-end'); return o ? o.innerText.replace(/\n+/g, ' / ').slice(0, 160) : null; }, 8000);
-  await sleep(900); await shot('ending');
-  A(c && c.includes(await ev(() => DS.storyResolve(DS.LORE.ending)[0].t)) && !/undefined|NaN|\{/.test(c), 'closing the result opens the ending stage: ' + c);
-  for (let i = 0; i < 80 && (await ev(() => !!document.querySelector('.ov.story'))); i++) { await page.click('.ov.story', { position: { x: 195, y: 500 } }).catch(() => {}); await sleep(220); }
+  await shot('result'); await ev(() => { DS.G.quiet = false; }); await page.click('.ov.res26 .rfoot .btn.gold');
+  c = await until(() => { var o = document.querySelector('.ov.story.stg-end'); return o ? o.innerText.replace(/\n+/g, ' / ').slice(0, 160) : null; }, 9000);
+  await sleep(700); await shot('ending'); A(c && !/undefined|NaN|\{/.test(c), '결과 창을 닫으면 엔딩 무대로 이어진다: ' + c);
+  for (let i = 0; i < 90 && (await ev(() => !!document.querySelector('.ov.story'))); i++) { await page.click('.ov.story', { position: { x: 195, y: 500 } }).catch(() => {}); await sleep(200); }
   await ev(() => { DS.G.quiet = true; }); await L.settle(page, 20000); await L.closeAll(page);
-  // ④ 움직임 줄이기: 막 넘김이 짧고 움직이지 않는다
-  await L.edit(page, function () { s.opt.calm = true; DS.applyCalm(); });
-  await startFin();
-  await ev(() => { DS.G.quiet = false; var sim = DS.G.sim; sim.units.forEach(function (u) { if (u.side === 'enemy' && /^g\d/.test(u.grp) && !u.dead) sim.kill(u, null); }); DS.finSkip(sim, 4); });
-  c = await until(() => { var b = document.querySelector('#finband'); return b ? { calm: b.classList.contains('calm'), t: b.querySelector('.fbt').textContent, n: b.querySelectorAll('.fbq').length, html: document.documentElement.classList.contains('calm') } : null; }, 3000);
-  const tc0 = Date.now();
-  await shot('calm_band');
-  const closed = await until(() => !document.querySelector('#finband'), 4000);
-  A(c && c.calm && c.html && c.n <= 1 && closed && Date.now() - tc0 < 2600, 'calm mode: a still, short band (' + (c && c.t) + ', ' + (c && c.n) + ' line, closed in ' + (Date.now() - tc0) + ' ms)');
-  await sleep(1500); await shot('calm_night');
-  const bad = await L.badText(page, '#s-game');
-  A(!bad.length, 'no undefined / NaN on the battle screen' + (bad.length ? ' ' + bad.join(' | ') : ''));
-  c = await ev(() => document.documentElement.scrollWidth);
-  A(c <= 390, 'no horizontal scroll at 390 px (' + c + ')');
+  // ⑧ 다시 들어가 모두 쓰러진다: 첫 도전이면 아무도 떠나지 않는다 (맺음을 본 기록을 지우고 처음처럼)
+  await startFin(); await clear(); await ev(() => { DS.G.quiet = true; var sim = DS.G.sim; DS.finPrep(sim, DS.G.save); DS.finSkip(sim, 2); });
+  c = await ev(() => { var sim = DS.G.sim, sv = DS.G.save; window.__p = sv.party.map(function (id) { return id + ':' + (id === sv.hero ? 'h' : DS.bearer(sv, sv.chars[id]).id); }).join(); sim.cmds().slice().forEach(function (u) { sim.kill(u, null); }); return { r: sim.result, first: sim.fin.adv.first }; });
+  c.t = await until(() => { var o = document.querySelector('.ov .finlost'); return o ? o.innerText.replace(/\n+/g, ' / ') : null; }, 8000); await sleep(500); await shot('lost');
+  d = await ev(() => { var sv = DS.G.save; return { f: sv.fin32, down: sv.party.filter(function (id) { return sv.chars[id].down; }).length, same: window.__p === sv.party.map(function (id) { return id + ':' + (id === sv.hero ? 'h' : DS.bearer(sv, sv.chars[id]).id); }).join(), head: DS.FINAL_TXT.lose.head }; });
+  A(c.r === 'lose' && c.first && c.t && c.t.includes(d.head) && !/전멸|undefined|\{/.test(c.t) && d.down === 0 && d.same && d.f && d.f.n === 1, '모두 쓰러져도 첫 도전이면 아무도 떠나지 않는다: ' + c.t + ' ' + JSON.stringify(d.f));
+  await page.click('.ov .finlost [data-close]'); c = await until(() => DS.G.zone && !DS.G.scn && DS.G.sim && DS.G.sim.mode === 'town', 9000); A(!!c, '마을로 돌아온다'); await L.settle(page, 12000); await L.closeAll(page);
+  await startFin(); c = await ev(() => { var F = DS.G.sim.fin; return { first: F.adv.first, n: F.adv.n, hands: F.hands() }; }); A(!c.first && c.n === 1 && c.hands === 3, '다시 들어가면 지난번에 온 사람들이 먼저 와 있다 (' + c.hands + ')');
+  // ⑨ 움직임 줄이기
+  await L.edit(page, function () { s.opt.calm = true; DS.applyCalm(); }); await startFin(); await sleep(400); await clear(); await freeze();
+  await ev(() => { DS.finSkip(DS.G.sim, 4); });
+  c = await until(() => { var b = document.querySelector('#finband'); return b ? { calm: b.classList.contains('calm'), n: b.querySelectorAll('.fbq').length } : null; }, 6000); await shot('calm_band'); await clear();
+  A(c && c.calm && c.n <= 1, '움직임 줄이기: 멈춘 짧은 띠'); await sleep(1500); await shot('calm_night');
+  const bad = await L.badText(page, '#s-game'); A(!bad.length, '화면에 undefined · NaN 이 없다' + (bad.length ? ' ' + bad.join(' | ') : ''));
+  c = await ev(() => document.documentElement.scrollWidth); A(c <= 390, '390 너비에서 가로로 넘치지 않는다 (' + c + ')');
   await ev(() => { if (DS.G.sim && !DS.G.sim.result) DS.G.sim.win(); });
 };

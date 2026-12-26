@@ -182,6 +182,17 @@ module.exports = async (page, shot) => {
       if (!a) break;
       seen.push(a);
       if (stopAt && !file && stopAt(a)) { await sleep(500); file = await shot(name); }
+      // 32화의 맹세는 대사 칸으로 넘길 수 없다. 한 글자씩 직접 말하고 다음 줄을 기다린다.
+      if (await ev(() => !!document.querySelector('.ov.story.sevening'))) {
+        const speak = '.ov.story.sevening .sv7-act';
+        for (let j = 0; j < 7; j++) {
+          await page.click(speak + ':enabled', { timeout: 3000 });
+          await page.waitForFunction(n => document.querySelectorAll('.ov.story .sv7-say u.on').length === n, j + 1, { timeout: 3000 });
+          await sleep(260);
+        }
+        await page.waitForSelector(speak, { state: 'detached', timeout: 4000 });
+        continue;
+      }
       await sleep(240);
       for (let w = 0; w < 24; w++) { if (w % 6 === 0) await next(); await sleep(70); const b = await line(); if (!b || b.n !== a.n) break; }
     }
