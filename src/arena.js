@@ -542,6 +542,8 @@ function start() {
   ST.scr = 'fight'; ST.pause = false; draw();
   var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, ctl: 1, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
+  // 7.3.3: 단추 줄을 먼저 채우고 싸움터를 잰다 (나중에 채우면 줄어든 싸움터에 그림이 눌린다)
+  try { if (ST.hall && ST.hall.live) { if (ST.hall.live.bar) ST.hall.live.bar(D, ST.root); } else if (ST.hall && DS.duelPad) { ST.pad = DS.duelPad.make('arA', 1); ST.pad.hud(D, ST.root, performance.now()); } } catch (x) { if (DS.DEBUG) throw x; }
   var cv = ST.root.querySelector('.ar-cv'), V = new DS.View(cv);
   ST.view = V; V.mtag = 'all'; V.liveDuel = !!(ST.hall && ST.hall.live);      // 실시간 결투는 두 기기가 같은 걸음으로 간다
   ST.rpk = null;
@@ -579,6 +581,7 @@ function loop(now) {
     ST.view.pace = !ST.hall ? 1 : D.rps && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
     if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.spdOf() * (DS.DUEL_PACE || 1), false, dt) : D.step(dt * DS.spdOf());
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
+    if (ST.view.W !== ST.view.cv.clientWidth || ST.view.H !== ST.view.cv.clientHeight) ST.view.resize();      // 7.3.3: 싸움터의 크기가 바뀌면 다시 잰다
     ST.view.frame(dt * slow, evs);
     if (ST.koAt && ST.loser) ST.view.vu[ST.loser] && (ST.view.vu[ST.loser].alpha = 0.45);
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'arena'); }

@@ -461,6 +461,7 @@ function hooks(sess) {
     side: sess.role === 'host' ? 'arA' : 'arB',
     rps: function (a, id) { return !!(sess.core && sess.core.input('r', a, id)); },
     ctlHtml: function () { return '<div class="lvbar"></div>'; },
+    bar: function (D, root) { pad.hud(D, root, performance.now()); },
     begin: function (D) { var c = ensure(D); c.t0 = performance.now(); sess.lastPump = performance.now(); },
     pump: function (D, now, view, root) {
       var c = ensure(D), t = nowMs(), was = sess.lastPump; sess.lastPump = now;

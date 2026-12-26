@@ -3916,6 +3916,7 @@ html.calm .ar-ic, html.calm .ar-go { transform: none !important; transition: non
 .ar-tlast { padding: 5px 10px; border-radius: 6px; background: var(--ink2); color: var(--mute); font-size: var(--fs-m); line-height: 17px; box-shadow: inset 3px 0 0 var(--line); }
 .ar-tlast b { color: var(--bone); } .ar-tlast.tok { box-shadow: inset 3px 0 0 var(--leaf); } .ar-tlast.tok b.num { color: var(--leaf); } .ar-tlast.tno { box-shadow: inset 3px 0 0 var(--blood); } .ar-tlast.tno b.num { color: #ff8f8f; }
 .ar-tcast { display: flex; align-items: baseline; gap: 7px; font-size: var(--fs-m); line-height: 17px; color: var(--bone); text-align: left; }
+.ar-cast { height: 34px; overflow: hidden; box-sizing: content-box; } .ar-cast span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }      /* 7.3.3: 해설이 두 줄이 되어도 싸움터가 줄지 않게 */
 .ar-tcast i { flex: none; font-style: normal; font-size: var(--fs-s); font-weight: 700; line-height: 16px; padding: 0 5px; border-radius: 4px; color: #2a1c05; background: var(--ember); }
 .ar-tvs { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; gap: 4px; }
 .ar-tside { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 6px; row-gap: 1px; min-height: 76px; padding: 9px 8px 6px 4px; border: 2px solid var(--line); border-radius: 8px; background: var(--ink); text-align: left; }
@@ -10582,6 +10583,24 @@ html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc
 .rc-entry>span:first-child {display:grid;grid-template-columns:repeat(2,10px);gap:3px;padding:0 5px;transform:rotate(45deg)}
 .rc-entry i {height:10px;background:#f9c166;border:1px solid #ffda9a;box-shadow:0 0 8px #d1803144}
 .rc-entry i+i {background:#b07948}
+.rc-entry.uq i {background:#a884ee;border-color:#d8c6ff;box-shadow:0 0 8px #8258d044}
+.rc-entry.uq i+i {background:#6f55b0}
+#app#app .menu .rc-entry.uq.ready {border-color:#ffd98d;background:linear-gradient(113deg,#4a3470,#2a2140 68%)}
+#app#app .menu .rc-entry+.rc-entry {margin-top:-4px}
+.uq-bar {position:relative;height:28px;margin:10px 0;border-radius:8px;overflow:hidden;background:#111725;border:1px solid #57496f}
+.uq-bar i {display:block;height:100%;background:linear-gradient(90deg,#6f55b0,#b795ff)}
+.uq-bar b {position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+.uq-melt {position:relative;height:min(62vh,420px);overflow:hidden;background:radial-gradient(circle,#4a3470,#121827 62%)}
+.uq-melt span {position:absolute;left:50%;top:50%;margin:-15px;animation:uqIn .95s var(--d) cubic-bezier(.6,0,.9,.4) both}
+.uq-melt>i {position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe08a 45%,transparent 70%);animation:uqCore 2.3s ease-in both}
+@keyframes uqIn {from{transform:translate(var(--x),var(--y));opacity:0} 25%{opacity:1} 90%{opacity:1} to{transform:translate(0,0) rotate(200deg) scale(.2);opacity:0}}
+@keyframes uqCore {from{transform:scale(0)} 80%{transform:scale(2.6)} to{transform:scale(22)}}
+.uq-prize>div {animation:uqPop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes uqPop {from{transform:scale(.3);opacity:0} to{transform:none;opacity:1}}
+.ltidyrow {display:flex;gap:8px;margin:6px 0 8px}
+#app#app .ltidyrow .ltidy {flex:1;min-width:0;min-height:48px;display:grid;gap:1px;place-items:center;padding:5px 6px}
+.ltidyrow small {font-size:12px;color:#ffd98d}
+#app#app .ltidyrow .ltidy.g4 {border-color:#8d70d0}
 .rc-entry span:nth-child(2),.rc-item span {display:grid;flex:1;min-width:0;gap:2px;word-break:keep-all}
 .rc-entry small,.rc-item small {font-size:12px;color:#cdc6bd}
 .rc-entry strong,.rc-item strong {font-size:13px;color:#ffd98d;flex:none}
