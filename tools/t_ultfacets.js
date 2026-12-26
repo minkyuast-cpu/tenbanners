@@ -2,6 +2,7 @@
 'use strict';
 module.exports = async function (page, shot, L) {
   await L.newGame(page, { cls: 'arc', hero: 'jumong' }); await L.closeAll(page);
+  await page.evaluate(() => { DS.gfxOpt = Object.assign({}, DS.gfxOpt, { force: 1 }); }); await L.sleep(400);      // 기계가 바쁘면 스스로 가벼워지는 것(view.js fxLow)을 묶어 둔다
   const r = await page.evaluate(() => {
     const D = DS, X = D.skfx, cv = document.createElement('canvas'), g = cv.getContext('2d'), v = new D.View(cv);
     const before = JSON.stringify(D.G.save), seen = {}, types = new Set(), skipped = [], bad = [];
@@ -27,7 +28,6 @@ module.exports = async function (page, shot, L) {
           if (e.t === 'skill' && e.sk === id) source = e.id;
           if (e.t === 'hit' && e.by === source) { marks.add(e.id); count++; }
         }
-        v.lite = mode === 'lite'; v.calmN = mode === 'calm'; v.fxK = v.lite ? 0.55 : 1;      // 기계가 바쁘면 스스로 가벼워지는 것(저사양 자동)을 묶어 둔다
         v.skClock(); v.handle(events); v.skFrame(0.04);
         if (v.parts.length > 240 || v.skfx.length > X.CAP.fx) throw Error('상한 ' + id);
         limit = Math.max(limit, v.parts.length);
