@@ -78,7 +78,7 @@ function kingShade() {      // 하늘을 덮는 왕의 그림자 (문까지 덮�
   });
 }
 function bakeSky(v, key) {
-  var S = Math.min(2, v.dpr) * v.k0 * (v.lite ? 0.6 : 1), x0 = Math.min(-24, Math.floor((208 - v.W / v.k0) / 2) - 8), w = 208 - x0 * 2, y0 = Math.floor(st.top * 16 - (st.fix ? Math.min(v.inset.top / v.k0, 14) : 40)), h = 33 - y0, c = cvs(w * S, h * S), g = c.getContext('2d'), M = MOOD[key] || MOOD.A, q, i;
+  var S = Math.min(2, v.dpr) * v.k0 * (v.lite ? 0.6 : 1), x0 = Math.min(-24, Math.floor((208 - v.W / v.k0) / 2) - 8), w = 208 - x0 * 2, y0 = Math.floor(st.top * 16 - (st.fix ? 2 : 40)), h = 33 - y0, c = cvs(w * S, h * S), g = c.getContext('2d'), M = MOOD[key] || MOOD.A, q, i;
   g.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   q = g.createLinearGradient(0, st.top * 16 - 20, 0, 6); q.addColorStop(0, M.s[0]); q.addColorStop(0.55, M.s[1]); q.addColorStop(1, M.s[2]); g.fillStyle = q; g.fillRect(x0, y0, w, -y0 + 1); g.fillRect(x0, 0, -x0, 17); g.fillRect(208, 0, -x0, 17);
   if (M.red) { q = g.createLinearGradient(0, -52, 0, 3); q.addColorStop(0, 'rgba(226,84,58,0)'); q.addColorStop(1 - 0.35 * M.red, 'rgba(206,64,58,' + (0.35 * M.red).toFixed(2) + ')'); q.addColorStop(1, 'rgba(255,170,104,' + (0.8 * M.red).toFixed(2) + ')'); g.fillStyle = q; g.fillRect(x0, -52, w, 55); }
@@ -154,7 +154,7 @@ function back(g, v, dt) {
   st.live = live; if (live) under(g, v, key, R, t, cm, false);
   else {
     var s = st.one; if (!s || s.sig !== sig) {
-      var S = Math.min(2, v.dpr) * v.k0, y1 = 15.6 * 16; if (!s || s.S !== S || s.y !== bk.y || s.x !== bk.x) s = st.one = { cv: cvs(bk.w * S, (y1 - bk.y) * S), S: S, x: bk.x, y: bk.y, w: bk.w, h: y1 - bk.y }; s.sig = sig; st.ones = (st.ones || 0) + 1;
+      var S = Math.min(2, v.dpr) * v.k0, y1 = st.fix ? Math.min(15.6 * 16, st.top * 16 + (v.H - v.inset.top - v.inset.bottom) / v.k0 + 6) : 15.6 * 16; if (!s || s.S !== S || s.y !== bk.y || s.x !== bk.x || Math.abs(s.h - (y1 - bk.y)) > 0.5) s = st.one = { cv: cvs(bk.w * S, (y1 - bk.y) * S), S: S, x: bk.x, y: bk.y, w: bk.w, h: y1 - bk.y }; s.sig = sig; st.ones = (st.ones || 0) + 1;
       var q = s.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, s.cv.width, s.cv.height); q.setTransform(S, 0, 0, S, -s.x * S, -s.y * S); q.imageSmoothingQuality = 'high'; under(q, v, key, R, t, cm, true);
     } var ql = g.imageSmoothingQuality; g.globalAlpha = 1; g.imageSmoothingEnabled = Math.abs(s.S - v.dpr * v.k) > 0.001; g.imageSmoothingQuality = 'low'; var ya = Math.round((34 - s.y) * s.S), yb = Math.round((MID - s.y) * s.S), cw = s.cv.width, chh = s.cv.height;
     g.drawImage(s.cv, 0, 0, cw, ya, s.x, s.y, cw / s.S, ya / s.S); g.drawImage(s.cv, 0, yb, cw, chh - yb, s.x, s.y + yb / s.S, cw / s.S, (chh - yb) / s.S); g.imageSmoothingQuality = ql;      // 가운데(싸움터)는 비어 있으니 위와 아래만 찍고, 줄만 긋는다
