@@ -6,6 +6,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
+function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
@@ -76,73 +77,78 @@ function shoto(sid, big) {
 }
 shoto('w_shoto', false); shoto('w_shoto_x', true);
 // ───────── 엔데버 · 제트 번 / 프로미넌스 번 ─────────
-//   보통: 등 뒤로 불을 뿜는 불덩이가 길을 따라 곧게 날아가며 몇 번이고 들이받고, 끝에서 터진다. 각성: 온몸의 불이 타오르다 한 줄로 모여 하얗게 뜨거운 불줄기가 길을 쓸고 간다 (땅에 번지는 불과 달리 한 줄기)
-var EN = { core: '#8a1a08', red: '#ff4a1a', org: '#ffa02a', yel: '#ffe680', blue: '#9ad8ff', white: '#ffffff' };
-X.kind('endeavor_comet', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 불을 뿜으며 날아가는 불덩이
-  var d = p.len * Math.min(1, f * 1.2), a = f < 0.85 ? 1 : (1 - f) / 0.15, k = V.calmN ? 0 : time * 30, i;
-  frame(g, x, y - 8, p.a, function () {
-    for (i = 0; i < 3; i++) { var L = [40, 30, 18][i], w = [9, 7, 4][i]; g.globalAlpha = a * [0.5, 0.9, 1][i]; g.fillStyle = [EN.core, EN.red, EN.yel][i]; g.beginPath(); g.moveTo(d + w, 0); g.quadraticCurveTo(d, -w * 1.4, d - L, sin(k + i) * 3); g.quadraticCurveTo(d, w * 1.4, d + w, 0); g.fill(); }
-    dot(g, d + 2, 0, 5, EN.white, a); dot(g, d + 2, 0, 8, EN.org, a * 0.35);
-  });
+//   보통: 몸을 웅크려 온몸이 불덩이가 되었다가, 주먹을 앞세운 사람 모양의 불이 줄을 따라 날아가 들이받고, 끝에서 하늘로 치솟아 해처럼 터진다. 각성: 더 오래 모으고 더 큰 불사람, 더 큰 해와 햇살
+var EN = { deep: '#8a1a08', red: '#ff4a1a', org: '#ffa02a', yel: '#ffe680' };
+var MAN = [[[-6, -6], [4, -7], [6, 0], [-2, 4], [-10, 2]], [[2, -6], [15, -4], [15, 0], [3, -1]], [[-3, -5], [-12, -10], [-13, -7], [-4, -2]], [[-8, 0], [-21, -3], [-23, 1], [-9, 5]], [[-6, 2], [-18, 6], [-19, 10], [-4, 6]]];
+function man(g, k, sw) {      // 주먹을 앞세워 날아가는 사람 (앞이 +x): 붉은 테 · 주황 몸 · 노란 속
+  [[1.15, EN.deep, 0.85], [1, EN.red, 1], [0.72, EN.org, 1], [0.42, EN.yel, 1]].forEach(function (L) {
+    g.save(); g.scale(k * L[0], k * L[0]); g.globalAlpha = L[2]; g.fillStyle = L[1]; MAN.forEach(function (P) { pg(g, P); g.fill(); });
+    g.beginPath(); g.arc(4, -10, 4.4, 0, TAU); g.moveTo(21, -2); g.arc(17, -2, 4, 0, TAU); g.fill(); g.restore(); });
+  for (var i = 0; i < 3; i++) frame(g, -12 * k, (i - 1) * 4 * k, -PI / 2 + sw * 0.15, function () { tongue(g, 16 * k * (1 - i * 0.12), 3 * k, i % 2 ? EN.red : EN.org, 0.9, sw * 3); });
   g.globalAlpha = 1;
+}
+X.kind('en_man', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 웅크린 불덩이 → 날아가는 불사람 → 끝에서 하늘로
+  var el = f * p.dur, k = p.m ? 1.7 : 1.3, sw = V.calmN ? 0 : sin(time * 30), q, i;
+  if (el < p.t0) { q = out(el / p.t0); dot(g, x, y - 8, 9 * k * q, EN.deep, 0.7); for (i = 0; i < 10; i++) frame(g, x, y - 8, i * TAU / 10 + time * 3, function () { tongue(g, 12 * k * q, 3 * k, i % 2 ? EN.red : EN.org, 1, sw * 2); }); dot(g, x, y - 8, 6 * k * q, EN.yel, 1); g.globalAlpha = 1; return; }
+  var d = p.len * u01((el - p.t0) / (p.t1 - p.t0)), up = out(u01((el - p.t1) / (p.t2 - p.t1))), ex = x + cos(p.a) * d, ey = y - 8 + sin(p.a) * d;
+  if (el > p.t2) return;
+  frame(g, ex, ey - up * p.h, up > 0 ? -PI / 2 : p.a, function () { if (cos(p.a) < 0 && !up) g.scale(1, -1); man(g, k, sw); });
 } });
-X.kind('endeavor_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 줄로 모인 불: 바깥은 붉고 심지는 희고 푸르다
-  var L = p.len * out(f * 6), w = p.w * (f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3) * (V.calmN ? 1 : 1 + sin(time * 40) * 0.06), a = f < 0.8 ? 1 : (1 - f) / 0.2, i;
-  frame(g, x, y - 7, p.a, function () {
-    beam(g, 4, L, w, EN.org, EN.red, a); g.globalAlpha = a * 0.9; g.fillStyle = EN.blue; g.fillRect(4, -w * 0.3, L, w * 0.6); g.fillStyle = W; g.fillRect(4, -w * 0.12, L, w * 0.24);
-    for (i = 0; i < 8; i++) { var q = (f * 3 + i / 8) % 1; frame(g, 6 + L * q, (hs(i, 3) - 0.5) * w * 2.4, 0, function () { tongue(g, w * 1.2, w * 0.5, EN.red, a * (1 - q), 0); }); }
-  });
-  g.globalAlpha = 1;
+X.kind('en_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 터지는 해: 흰 속 · 노란 몸 · 돌아가는 햇살
+  var R = p.r * out(f * 4), a = f < 0.5 ? 1 : (1 - f) / 0.5, i, cy = y - 8 - p.h;
+  frame(g, x, cy, V.calmN ? 0 : f * 1.5, function () { g.globalAlpha = a; g.fillStyle = EN.org; g.beginPath();
+    for (i = 0; i < 24; i++) { var t = i * TAU / 24, r = i % 2 ? R * 1.05 : R * (1.5 + (i % 4 ? 0 : 0.35)); g.lineTo(cos(t) * r, sin(t) * r); } g.fill(); });
+  dot(g, x, cy, R * 0.9, EN.red, a * 0.5); dot(g, x, cy, R * 0.8, EN.yel, a); dot(g, x, cy, R * 0.5, W, a); g.globalAlpha = 1;
 } });
 function endeavor(sid, big) {
-  ult(sid, big, 'endeavor', { col: EN.org, pose: big ? 'shake' : 'back', snd: 'fireRoar',
-    combo: { beats: big ? [0.62, 0.72, 0.82, 0.92, 1.25] : [0.28, 0.4, 0.52, 0.8], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.8], k: 1.52, push: big ? [4] : [3], desc: (DS.SKILLS[sid] || { desc: '' }).desc.replace(/(직선 \d칸)에/, big ? '$1을 다섯 번 쓸어 모두 더해' : '$1을 네 번 들이받아 모두 더해') },
+  var T = big ? [0.5, 0.92, 1.3] : [0.32, 0.62, 0.95];
+  ult(sid, big, 'endeavor', { col: EN.org, pose: 'sink', snd: 'fireRoar',
+    combo: { beats: big ? [0.6, 0.7, 0.8, 0.9, 1.35] : [0.4, 0.5, 0.6, 1], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.8], k: 1.52, push: big ? [4] : [3], desc: (DS.SKILLS[sid] || { desc: '' }).desc.replace(/(직선 \d칸)에/, big ? '$1을 다섯 번 쓸어 모두 더해' : '$1을 네 번 들이받아 모두 더해') },
     cast: function (c, B, L) {
-      var len = (c.tiles.length + 0.5) * 16;
-      if (big) { c.fx('stain', { x: c.ux, y: c.uy + 0.3, r: 30, c: '#3a1408', dur: 2 }); c.ring(c.ux, c.uy, 34, EN.org, { inv: 1, dur: B[0] }); c.at(0.05, function () { c.fx('emit', { x: c.ux, y: c.uy, rate: 14, n: 2, dur: B[0], cols: [EN.yel, EN.org, EN.red], o: { spd: 14, up: 50, grav: -20, life: 0.6, size: 2 } }); }); c.at(B[0] - 0.05, function () { c.fx('endeavor_beam', { x: c.ux, y: c.uy, a: c.ang, len: len, w: 6, dur: B[L] - B[0] + 0.5 }); }); }
-      else c.at(B[0] - 0.12, function () { c.fx('endeavor_comet', { x: c.ux, y: c.uy, a: c.ang, len: len, dur: B[L] - B[0] + 0.25 }); c.fx('uf_scar', { x: c.ux, y: c.uy + 0.3, a: c.ang, len: len, w: 2, c: EN.org, c2: EN.yel, grow: B[L] - B[0], dur: 2 }); });
+      var len = c.tiles.length * 16; c.pose('sink', T[0], 4);
+      c.fx('en_man', { x: c.ux, y: c.uy, a: c.ang, len: len, t0: T[0], t1: T[1], t2: T[2], h: big ? 50 : 40, m: big ? 1 : 0, dur: T[2] + 0.05 });
+      c.fx('emit', { x: c.ux, y: c.uy, rate: 16, n: 2, dur: T[0], cols: [EN.yel, EN.org, EN.red], o: { spd: 20, up: 40, grav: -30, life: 0.5, size: 2 } });
+      c.at(T[0], function () { c.sfx('fireRoar').lunge(); c.fx('uf_scar', { x: c.ux, y: c.uy + 0.3, a: c.ang, len: len, w: 3, c: EN.red, c2: EN.yel, grow: T[1] - T[0], dur: 1.6 }); });
     },
     beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [EN.yel, EN.org, EN.red], last ? 6 : 3, { spd: last ? 60 : 40, up: 30, life: 0.45 }); }, 8);
-      c.sfx(last ? 'fireRoar' : 'emberPop').shake(last ? (big ? 0.42 : 0.28) : 0.1);
-      if (!last) return;
-      var e = [c.ux + c.dx * c.tiles.length, c.uy + c.dy * c.tiles.length];
-      c.boom('boom').stop(big ? 0.08 : 0.05).light(e[0], e[1], 56, big ? EN.white : EN.org, 0.85, 0.45).fx('shock', { x: e[0], y: e[1], r: big ? 50 : 36, c: EN.org, c2: EN.red, w: 3, dur: 0.6 });
-      c.fx('stain', { x: e[0], y: e[1] + 0.3, r: big ? 34 : 24, c: '#3a1408', dur: 2 }); if (big) c.flash(EN.yel, 0.08);
+      c.hits(function (x, y) { c.burst(x, y - 0.3, [EN.yel, EN.org, EN.red], last ? 5 : 3, { spd: 50, up: 30, life: 0.45 }); }, 8);
+      if (!last) { c.sfx('emberPop').shake(0.14); return; }
+      var n = c.tiles.length, ex = c.ux + c.dx * n, ey = c.uy + c.dy * n;
+      c.fx('en_sun', { x: ex, y: ey, r: big ? 26 : 19, h: big ? 50 : 40, dur: big ? 1 : 0.8 });
+      c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.05).flash(EN.yel, big ? 0.1 : 0.07).light(ex, ey - 2.5, big ? 80 : 60, EN.yel, 0.9, 0.6);
+      c.burst(ex, ey - 2.8, [W, EN.yel, EN.org], big ? 20 : 12, { spd: 90, up: 10, grav: 60, life: 0.7 });
     } });
 }
 endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
+
 // ───────── 쿠치키 루키아 · 첫 번째 춤 월백 / 백하벌 ─────────
-//   보통: 칼끝이 땅에 흰 원을 한 바퀴 그리고, 원 안이 소리 없이 하얗게 얼어 서리 깃이 번진 뒤 작은 얼음꽃이 돋았다 부서진다. 각성: 원이 세 겹으로 차례로 번지며 넓게 얼고, 얼음꽃이 둘레에 피었다 흩어진다
-var RU = { w: '#ffffff', pale: '#e6f0ff', lav: '#c4c8ff', dim: '#7a88c0' };
-X.kind('rukia_moon', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅의 흰 원: 그려지고 → 안이 얼어 번지고 → 옅어진다
-  var el = f * p.dur, q = u01(el / p.tb), fz = u01((el - p.tb) / 0.4), fa = f < 0.7 ? 1 : (1 - f) / 0.3, R = p.r, i, j;
-  g.lineWidth = 2.2; g.strokeStyle = RU.w; g.globalAlpha = fa; g.beginPath(); g.ellipse(x, y, R, R * 0.45, 0, -PI / 2, -PI / 2 + TAU * q); g.stroke();
-  if (q < 1) { dot(g, x + cos(-PI / 2 + TAU * q) * R, y + sin(-PI / 2 + TAU * q) * R * 0.45, 3, RU.w, 1); g.globalAlpha = 1; return; }
-  g.lineWidth = 1.4;
-  for (j = 0; j < (p.m ? 3 : 1); j++) { var z = u01(fz * 1.6 - j * 0.35), rr = R * (1 + j * 0.45) * out(z); if (z <= 0) continue;
-    oval(g, x, y, rr, rr * 0.45, RU.pale, fa * 0.3 * (1 - j * 0.25)); g.globalAlpha = fa * 0.9; g.strokeStyle = j ? RU.lav : RU.w; g.beginPath(); g.ellipse(x, y, rr, rr * 0.45, 0, 0, TAU); g.stroke(); }
-  g.strokeStyle = RU.w; g.lineWidth = 0.9; g.globalAlpha = fa * 0.8;
-  for (i = 0; i < 8; i++) { var t = i * TAU / 8 + 0.2, L = R * (p.m ? 1.3 : 0.95) * out(fz); g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(t) * L, y + sin(t) * L * 0.45);
-    for (j = 1; j < 3; j++) { var bx = x + cos(t) * L * j / 3, by = y + sin(t) * L * 0.45 * j / 3; g.moveTo(bx, by); g.lineTo(bx + cos(t + 0.7) * 4, by + sin(t + 0.7) * 2); g.moveTo(bx, by); g.lineTo(bx + cos(t - 0.7) * 4, by + sin(t - 0.7) * 2); } g.stroke(); }
-  g.globalAlpha = 1;
+//   보통: 소리 없이 둘레의 색이 빠지며 하얘지고, 발밑에서 번진 서리가 적에게 닿아 한 송이 큰 얼음꽃으로 굳었다가, 가는 금이 가며 조용히 부서진다. 각성: 더 하얗고, 눈이 내리고, 꽃잎이 두 겹인 더 큰 꽃
+var RU = { w: '#ffffff', pale: '#e4f0ff', ice: '#b4d4f4', deep: '#5a7ab0' };
+X.kind('rukia_veil', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 색이 빠지는 땅 + 발밑에서 적에게 번지는 서리 길
+  var el = f * p.dur, a = u01(el / 0.35) * (1 - u01((el - p.tb - 0.6) / 0.5)), q = out(u01(el / p.tb)), ex = x + (p.ex - x) * q, ey = y + (p.ey - y) * q;
+  g.globalAlpha = a * (p.m ? 0.55 : 0.42); g.fillStyle = RU.pale; g.fillRect(x - 300, y - 220, 600, 440);
+  g.globalAlpha = a; g.strokeStyle = RU.w; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); g.lineWidth = 1; g.strokeStyle = RU.ice; g.beginPath();
+  for (var i = 1; i < 9; i++) { var bx = x + (ex - x) * i / 9, by = y + (ey - y) * i / 9, s = i % 2 ? 1 : -1; g.moveTo(bx, by); g.lineTo(bx + 5, by + s * 6); } g.stroke(); g.lineCap = 'butt'; g.globalAlpha = 1;
 } });
-function bloom(g, h, a, one) { g.globalAlpha = a; g.fillStyle = RU.lav; g.beginPath(); g.moveTo(0, 0); g.lineTo(-2.5, -h * 0.5); g.lineTo(0, -h); g.lineTo(2.5, -h * 0.5); g.fill(); if (one) return; g.fillStyle = RU.w; g.beginPath(); g.moveTo(0, 0); g.lineTo(-1, -h * 0.5); g.lineTo(0, -h); g.fill(); }
-X.kind('rukia_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 얼음꽃: 돋았다가 금 가서 조각으로 흩어진다
-  var up = out(f * 5), br = u01((f - 0.55) / 0.45), n = p.lean ? 6 : 10, i;
-  for (i = 0; i < n; i++) { var t = hs(i, 2) * TAU, d = p.r * Math.sqrt(hs(i, 5)), bx = x + cos(t) * d, by = y + sin(t) * d * 0.45, h = (6 + hs(i, 9) * 8) * (p.m ? 1.4 : 1);
-    if (!br) frame(g, bx, by, (hs(i, 3) - 0.5) * 0.5, function () { bloom(g, h * up, 1); });
-    else for (var j = 0; j < 2; j++) frame(g, bx + (j ? 1 : -1) * br * 8, by - h * 0.5 - br * 6 + br * br * 14, br * 5 * (j ? 1 : -1), function () { bloom(g, h * 0.45, 1 - br, 1); }); }
-  g.globalAlpha = 1;
+function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
+X.kind('rukia_flower', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 송이 큰 얼음꽃: 피고 → 금이 가고 → 조각이 떨어진다
+  var el = f * p.dur, op = out(el / 0.16), cr = u01((el - 0.45) / 0.2), br = u01((el - 0.7) / 0.5), R = p.r * op, n = p.lean ? 6 : 9, i, j;
+  for (j = 0; j < (p.m ? 2 : 1); j++) for (i = 0; i < n; i++) { var t = (i + j * 0.5) * TAU / n, d = br * R * (0.6 + hs(i, 3) * 0.5), fall = br * br * 26;
+    g.save(); g.translate(x + cos(t) * d, y + sin(t) * d * 0.5 + fall); g.scale(1, 0.5); g.rotate(t + PI / 2 + br * hs(i, 7) * 2); g.globalAlpha = (1 - br) * 0.9; g.fillStyle = j ? RU.pale : RU.ice; petal(g, R * (1 - j * 0.3), R * 0.26); g.fill(); g.strokeStyle = RU.w; g.lineWidth = 1.5; g.stroke();
+    if (cr && !j) { g.strokeStyle = RU.deep; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -R * 0.15); g.lineTo(R * 0.08 * cr, -R * 0.45 * cr); g.lineTo(-R * 0.05, -R * 0.75 * cr); g.stroke(); } g.restore(); }
+  for (i = 0; i < 5; i++) { var b = -PI / 2 + (i - 2) * 0.42; frame(g, x + (i - 2) * 3 * br * 4, y + br * br * 30, b + PI / 2 + br * (i - 2), function () { g.globalAlpha = 1 - br; g.fillStyle = i % 2 ? RU.pale : RU.w; petal(g, R * 0.7 * (1 - abs(i - 2) * 0.15), R * 0.2); g.fill(); g.strokeStyle = RU.ice; g.lineWidth = 1; g.stroke(); }); }
+  dot(g, x, y - R * 0.12, R * 0.12, RU.w, 1 - br); g.globalAlpha = 1;
 } });
 function rukia(sid, big) {
-  ult(sid, big, 'rukia', { col: RU.w, pose: 'lunge', snd: 'freeze',
-    mark: function (c, e) { c.fx('rukia_moon', { x: c.cx, y: c.cy + 0.2, r: 30, m: big ? 1 : 0, tb: e.dur, dur: e.dur + (big ? 1.5 : 1.2) }); },
+  ult(sid, big, 'rukia', { col: RU.w, pose: 'lunge', snd: 'frost',
+    mark: function (c, e) {
+      c.fx('rukia_veil', { x: c.ux, y: c.uy + 0.2, ex: c.cx * 16 + 8, ey: c.cy * 16 + 7, m: big ? 1 : 0, tb: e.dur, dur: e.dur + 1.2 }); c.wash(RU.w, 0.1, e.dur + 1);
+      if (big) c.fx('emit', { x: c.cx, y: c.cy - 3, rate: 14, n: 1, dur: e.dur + 1, cols: [RU.w, RU.pale], o: { spd: 6, up: -8, grav: 10, life: 1.4, size: 1.6 } });
+    },
     beat: function (c) {
-      var x = c.cx, y = c.cy; c.sfx('iceBreak').shake(big ? 0.22 : 0.12).stop(big ? 0.06 : 0.03).light(x, y, 54, RU.pale, 0.7, 0.6);
-      c.fx('rukia_bloom', { x: x, y: y + 0.2, r: big ? 36 : 26, m: big ? 1 : 0, lean: c.lite, dur: big ? 1.3 : 1 });
-      c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [RU.w, RU.pale, RU.lav], 4, { spd: 26, up: 22, life: 0.6, grav: 20 }); }, 6);
-      if (big) { c.flash(RU.w, 0.06); c.fx('emit', { x: x, y: y, rate: 20, n: 1, dur: 1, cols: [RU.w, RU.pale], o: { spd: 10, up: 16, grav: 8, life: 1, size: 1.5 } }); }
+      var x = c.cx, y = c.cy; c.sfx('freeze').light(x, y, 60, RU.pale, 0.7, 0.8);
+      c.fx('rukia_flower', { x: x, y: y + 0.3, r: big ? 46 : 36, m: big ? 1 : 0, lean: c.lite, dur: 1.25 });
+      c.at(0.7, function () { c.sfx('iceBreak'); c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [RU.w, RU.pale, RU.ice], 4, { spd: 24, up: 10, grav: 60, life: 0.7 }); }, 6); });
     } });
 }
 rukia('w_rukia', false); rukia('w_rukia_x', true);
@@ -322,37 +328,41 @@ function toru(sid, big) {
 toru('w_toru', false); toru('w_toru_x', true);
 
 // ───────── 덤블도어 · 불사조의 불 / 가장 어두운 때의 빛 ─────────
-//   보통: 붉은 불사조가 하늘에서 곡선을 그리며 내려와 겨눈 자리에 부딪혀 불꽃으로 흩어진다. 각성: 지팡이 끝의 불줄이 겨눈 자리를 둥글게 감고, 조여드는 순간 그 안에서 불사조가 날아오른다
-var DB = { red: '#d8281c', gold: '#ffc23a', yel: '#fff0a0', deep: '#6a0a0a' };
-function bird(g, s, flap, a) {      // 불사조: 긴 꼬리 · 몸 · 두 날개 (앞이 +x)
-  g.globalAlpha = a; g.strokeStyle = DB.gold; g.lineWidth = 1.6; g.beginPath();
-  for (var i = -1; i <= 1; i++) { g.moveTo(-4 * s, 0); g.quadraticCurveTo(-14 * s, i * 4 * s, -24 * s, i * 7 * s + flap * 2); } g.stroke();
-  g.fillStyle = DB.red; g.beginPath(); g.moveTo(-6 * s, 0); g.quadraticCurveTo(-3 * s, -flap * 15 * s, 4 * s, -flap * 13 * s); g.quadraticCurveTo(2 * s, -2 * s, 4 * s, 0); g.quadraticCurveTo(2 * s, flap * 10 * s, -2 * s, flap * 12 * s); g.fill();
-  oval(g, 0, 0, 7 * s, 3 * s, DB.gold, a); dot(g, 7 * s, -1 * s, 2.4 * s, DB.yel, a);
+//   보통: 넓은 두 날개와 긴 꼬리깃 셋, 굽은 부리의 불사조가 날갯짓하며 내려와 날개로 감싸 안듯 적 둘레에 불의 고리를 두른다. 각성: 더 큰 불사조, 두 겹의 고리, 감싼 뒤 하늘로 날아오른다
+var DB = { red: '#d8281c', deep: '#7a0a0a', gold: '#ffc23a', yel: '#fff0a0' };
+function wing(g, fl, c, rim) {      // 어깨(0,0)에서 뒤로 펼친 넓은 날개. fl 1 = 위로, -1 = 아래로
+  var P = [[0, 0], [-4, -16 * fl], [-14, -30 * fl], [-28, -34 * fl], [-24, -26 * fl], [-34, -24 * fl], [-26, -16 * fl], [-34, -12 * fl], [-20, -6 * fl], [-14, 2]];
+  g.fillStyle = c; pg(g, P); g.fill(); g.strokeStyle = rim; g.lineWidth = 1.4; g.stroke();
 }
-X.kind('db_bird', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 곡선으로 날아드는 (또는 날아오르는) 불사조
-  var q = p.up ? out(f * 1.3) : f * f * (3 - 2 * f), a = f < 0.85 ? 1 : (1 - f) / 0.15, fl = V.calmN ? 0.7 : sin(time * 18) * 0.6 + 0.4;
-  var bx = p.up ? x + p.s * 24 * q : x - p.s * 80 * (1 - q), by = p.up ? y - 8 - 70 * q : y - 8 - 80 * (1 - q) * (1 - q) - 20 * (1 - q);
-  var dx = p.up ? p.s * 24 : p.s * 80, dy = p.up ? -70 : 160 * (1 - q) + 20;
-  frame(g, bx, by, Math.atan2(dy, dx), function () { if (p.s < 0) g.scale(1, -1); bird(g, p.m ? 1.8 : 1.5, fl, a); }); g.globalAlpha = 1;
+function phoenix(g, fl, a) {      // 옆에서 본 불사조 (앞이 +x)
+  g.globalAlpha = a; g.strokeStyle = DB.gold; g.lineWidth = 2.6; g.beginPath();
+  for (var i = 0; i < 3; i++) { g.moveTo(-12, 1); g.quadraticCurveTo(-30, -2 + i * 5, -52 - i * 3, -8 + i * 9 + fl * 2); } g.stroke();
+  for (i = 0; i < 3; i++) oval(g, -53 - i * 3, -8 + i * 9 + fl * 2, 4, 2.4, DB.yel, a);
+  g.globalAlpha = a * 0.85; wing(g, fl * 0.8, DB.deep, DB.red); g.globalAlpha = a;
+  g.fillStyle = DB.red; pg(g, [[16, -4], [8, -7], [-6, -5], [-14, 0], [-6, 4], [8, 3]]); g.fill();
+  g.beginPath(); g.arc(15, -6, 4.5, 0, TAU); g.fill(); g.fillStyle = DB.gold; pg(g, [[12, -10], [6, -15], [9, -9]]); g.fill();
+  g.beginPath(); g.moveTo(18, -8); g.quadraticCurveTo(25, -8, 23, -2); g.lineTo(19, -4); g.fill(); dot(g, 16, -7, 1, DB.deep, a);
+  g.save(); g.translate(2, -3); wing(g, fl, DB.red, DB.gold); g.restore(); g.globalAlpha = 1;
+}
+X.kind('db_phx', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날갯짓하며 내려와 → 날개를 펴 감싸고 → (각성) 날아오른다
+  var el = f * p.dur, k = p.m ? 1.5 : 1.2, q = u01(el / p.tb), e = q * q * (3 - 2 * q), up = p.m ? out(u01((el - p.tb - 0.45) / 0.5)) : 0, a = p.m ? 1 - u01((el - p.tb - 0.75) / 0.2) : 1 - u01((el - p.tb - 0.4) / 0.3);
+  var px = x - p.s * 90 * (1 - e), py = y - 22 - 60 * (1 - e) * (1 - e) - up * 70, ang = el < p.tb ? p.s * 0.35 * (1 - e) : -up * p.s * 0.9;
+  var fl = el < p.tb ? (V.calmN ? 0.6 : sin(el * 18)) : el < p.tb + 0.4 ? -1 + u01((el - p.tb) / 0.1) * 0.2 : (V.calmN ? 0.6 : sin(el * 16));
+  frame(g, px, py, ang, function () { g.scale(p.s * k, k); phoenix(g, fl, a); });
 } });
-X.kind('db_lasso', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 둥글게 감기는 불줄: 그리고 → 조이고 → 꺼진다
-  var el = f * p.dur, q = u01(el / p.tb), ti = u01((el - p.tb) / 0.2), a = f < 0.75 ? 1 : (1 - f) / 0.25, R = p.r * (1 - ti * 0.45), n = p.lean ? 6 : 10, k = V.calmN ? 0 : time * 20, i;
-  g.globalAlpha = a; g.strokeStyle = DB.gold; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, y, R, R * 0.45, 0, PI, PI + TAU * q); g.stroke();
-  for (i = 0; i < n * q; i++) { var t = PI + i * TAU / n; frame(g, x + cos(t) * R, y + sin(t) * R * 0.45, 0, function () { tongue(g, 9 + ti * 6, 3, DB.red, a, sin(k + i) * 2); }); }
+X.kind('db_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 감싼 자리에 도는 불의 고리
+  var R = p.r * out(f * 6), a = f < 0.6 ? 1 : (1 - f) / 0.4, n = p.lean ? 8 : 14, k = V.calmN ? 0 : time * 2, i;
+  g.globalAlpha = a * 0.8; g.strokeStyle = DB.gold; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, R, R * 0.42, 0, 0, TAU); g.stroke();
+  for (i = 0; i < n; i++) { var t = i * TAU / n + k; frame(g, x + cos(t) * R, y + sin(t) * R * 0.42, 0, function () { tongue(g, 14 + sin(time * 20 + i) * 3, 4, DB.red, a, 0); tongue(g, 8, 2.2, DB.yel, a, 0); }); }
   g.globalAlpha = 1;
 } });
 function dumbledore(sid, big) {
-  ult(sid, big, 'dumbledore', { col: DB.gold, pose: 'lunge', snd: big ? 'fire' : 'swoosh',
-    mark: function (c, e) {
-      if (big) c.fx('db_lasso', { x: c.cx, y: c.cy + 0.2, r: 30, tb: e.dur, lean: c.lite, dur: e.dur + 0.8 });
-      else c.fx('db_bird', { x: c.cx, y: c.cy, s: c.s, dur: e.dur });
-    },
+  ult(sid, big, 'dumbledore', { col: DB.gold, pose: 'lunge', snd: 'swoosh',
+    mark: function (c, e) { c.fx('db_phx', { x: c.cx, y: c.cy, s: c.s, m: big ? 1 : 0, tb: e.dur, dur: e.dur + (big ? 1 : 0.7) }); },
     beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('fireRoar').shake(big ? 0.4 : 0.26).stop(big ? 0.07 : 0.04).light(x, y - 1, 60, DB.gold, 0.85, 0.5);
-      c.burst(x, y - 0.5, [DB.yel, DB.gold, DB.red], big ? 22 : 16, { spd: 70, up: 40, life: 0.6 });
-      c.fx('stain', { x: x, y: y + 0.3, r: 26, c: DB.deep, dur: 1.2 });
-      if (big) { c.flash(DB.gold, 0.08); c.fx('db_bird', { x: x, y: y, s: c.s, up: 1, m: 1, dur: 0.9 }); } else c.fx('shock', { x: x, y: y, r: 40, c: DB.gold, c2: DB.red, w: 2, dur: 0.45 });
+      var x = c.cx, y = c.cy; c.boom('fireRoar').shake(big ? 0.38 : 0.25).stop(big ? 0.07 : 0.04).light(x, y - 1, 60, DB.gold, 0.85, 0.6);
+      c.fx('db_ring', { x: x, y: y + 0.3, r: 32, lean: c.lite, dur: 1 }); if (big) { c.fx('db_ring', { x: x, y: y + 0.3, r: 48, lean: 1, dur: 1.1 }); c.flash(DB.gold, 0.08); }
+      c.burst(x, y - 0.5, [DB.yel, DB.gold, DB.red], big ? 18 : 12, { spd: 60, up: 40, life: 0.6 }); c.fx('stain', { x: x, y: y + 0.3, r: 28, c: DB.deep, dur: 1.2 });
     } });
 }
 dumbledore('w_dumbledore', false); dumbledore('w_dumbledore_x', true);
