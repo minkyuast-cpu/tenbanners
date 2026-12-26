@@ -21,8 +21,8 @@ module.exports=async (p,shot,L)=>{
   A(tale[0].startsWith('여기까지의 이야기')&&tale[0].includes(tale[1])&&tale[2]&&tale[3]===1,'옛 저장의 입구: '+tale[0]);await draw('tale');
   await tap('.gate-window [data-close]');await ev(()=>DS.openGate(DS.scn(4),null));await wait(300);
   A(await ev(()=>/여기까지의 이야기/.test(document.querySelector('.gate').innerText)),'닫기만 하면 다시 볼 수 있다');
-  await ev(()=>{DS.ui.closeAll();DS.taleSeen(DS.G.save);DS.openGate(DS.scn(4),null);});await wait(300);
-  A(await ev(()=>/지난 이야기/.test([...document.querySelectorAll('.gate')].pop().innerText)),'한 번 들은 뒤에는 지난 이야기');      // 닫히는 앞 창이 아직 남아 있을 수 있다
+  await ev(()=>{DS.ui.closeAll();DS.taleSeen(DS.G.save);DS.openGate(DS.scn(4),null);});await wait(490);
+  A(await ev(()=>/지난 이야기/.test([...document.querySelectorAll('.gate .trail-before')].pop().innerText)),'한 번 들은 뒤에는 지난 이야기');      // 닫히는 앞 창이 아직 남아 있을 수 있다
   await L.closeAll(p);await ev(()=>DS.openMenu('map'));await wait(450);
   const saved=await keep();
   await tap('.menu:not(.ghost) [data-storybook]');
