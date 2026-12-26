@@ -25,4 +25,6 @@ const first=s.party[0],second=three[1]===first?three[2]:three[1];r=D.sortieToggl
 D.sortieToggle(s,first);s.chars[first].down=true;A.ok(sync(s).includes(s.hero));
 // 쉬는 맹주도 쉬는 몫의 경험치
 s=mk();asc(s,X);D.sortieToggle(s,X);s.chars[s.hero].ps.L=50;s.chars[s.hero].L=50;D.pSync(s);const h=s.chars[s.hero].ps,l0=h.L+(h.exp||0)/1e6;D.gainExp(s,5000,100);A.ok(h.L+(h.exp||0)/1e6>l0);
+// 초월해도 대표의 10단 기술은 모두 남는다 (병과 열)
+for(const cls of CL){const s=D.newSave('a',cls);D.houseOpenN(s,10);D.charList(s).forEach(c=>{const b=c.id===s.hero?c.ps:D.bearer(s,c);b.L=100;b.fz=1;c.L=100;});D.pSync(s);const h=s.chars[s.hero],was=D.cmdSpec(h,true,h.ps).skills.slice();A.ok(D.ascend(s,D.ascCands(s).slice(0,3).map(c=>c.key)));const u=D.cmdSpec(h,true,h.ps);A.ok(was.every(k=>u.skills.includes(k)),cls);A.equal(u.skills.length,was.length+4);A.equal(u.skills[0],D.ASC[h.tk].sk);const r=D.arenaChampRow('u1',D.arenaChampSnap(s));A.equal(r.skills.length,u.skills.length,cls+' 전당');}
 console.log('PASS 11단은 혼자 나간다');

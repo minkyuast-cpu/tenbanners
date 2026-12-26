@@ -396,7 +396,7 @@ function Pad(side, solo) {
   function bar(D, root) {
     var el = root.querySelector('.lvbar'); if (!el) return;
     var u = my(D), SKL = DS.SKILLS, h = '';
-    (u.skills || []).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult || i > 9) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
+    (u.skills || []).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult || i > 11) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
     if (u.ult && SKL[u.ult]) h += '<button class="sy lvk lvu" data-ar="lv" data-op="u"><b>' + T.ult + '</b><small>&nbsp;</small></button>';
     h += '<button class="sy lvk lva" data-ar="lv" data-op="a"><b>' + T.auto + '</b><small>&nbsp;</small></button>';
     h += solo ? '<button class="sy lvk" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy lvk" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy lvk lvq" data-ar="lv" data-op="q"><b>' + T.quit + '</b><small>&nbsp;</small></button>';

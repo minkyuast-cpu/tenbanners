@@ -11862,3 +11862,5 @@ html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: rep
   .eg-morning.eg-reverse { --eg-from:12px }
 }
 @keyframes egTrain { from { translate:var(--eg-from,-12px) 0 } to { translate:0 0 } }
+/* 7.4.0: 11단이 혼자 나간 동안 쉬는 맹주의 단추는 다른 가주의 「쉼」과 같은 꼴 */
+html body #app#app#app#app .menu .hgrid.hk2 .hk.lord .hkduo .hkso.rs { background: transparent; color: #d9d3c6; border: 1px solid #6b6275; box-shadow: none; }
