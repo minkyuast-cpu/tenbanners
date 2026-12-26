@@ -211,7 +211,7 @@ DS.skillHall = function (id, awakened) {
     var pair = hero && quips[hero.id], start = performance.now(), fired = false, end = 0;
     var v = view = new DS.View(canvas);
     v.setScene(r.sim,{rows:r.rows,theme:['highland','moon','coast','grass','meadow'][side],seed:61,pois:[],decor:[]});
-    v.trans = null; v.focus = null;
+    v.trans = null; v.focus = null; v.skillPreview = true;
     // 아래에 효과 설명이 있으므로 시연에서는 반복 문구를 걷고 피해와 회복 수치만 남긴다.
     var label = v.float;
     v.float = function (x,y,text,color,o) {

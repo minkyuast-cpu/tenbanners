@@ -490,12 +490,27 @@ function foeRow(s, row, opt) {
     (can && can.ok && DS.liveReady && DS.liveReady() && (opt.fr || DS.liveOnline(row.id)) ? '<button class="btn small lvb' + (DS.liveOnline(row.id) ? ' on' : '') + '" data-hl="live" data-id="' + esc(row.id) + '">' + DS.LIVE_TXT.btn + '</button>' : '') +
     (opt.del ? '<button class="hlx" data-hl="del" data-id="' + esc(row.id) + '" aria-label="' + T.del + '">' + (FOLD.del === row.id ? T.delAgain : '✕') + '</button>' : '') + '</span></li>';
 }
+// 전당 순위는 결투 점수순이다. 전투력 최고치는 순위표를 자르기 전에 따로 찾는다.
+function peakLine(label, rows, registered) {
+  var peak=null, ties=0;
+  rows.forEach(function(row){
+    var c=registered ? row.champ : row;
+    if(!c || !isFinite(c.pow))return;
+    if(!peak || c.pow>peak.pow){peak=c;ties=0;}
+    else if(c.pow===peak.pow)ties++;
+  });
+  if(!peak)return '';
+  return '<div class="hlpeak"><small>'+label+'</small><span>'+esc(peak.name)+(ties?' 외 '+ties+'명':'')+'</span><b class="num">'+fmt(peak.pow)+'</b></div>';
+}
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
   var h = '';
   if (!on) h += '<p class="hlnote">' + T.off + '</p>';
   else if (HS.werr === 'denied' || HS.rerr === 'denied') h += '<p class="hlnote">' + T.shut + '</p>';
   // ① 내 챔프
+  h += '<h4 class="fam">현재 최고 전투력</h4>';
+  h += peakLine('내 후보',DS.hallCands(s),false);
+  if (on && HS.state==='ok' && !HS.rerr) h += peakLine('조회한 챔프',DS.hallRank(s).list,true);
   h += '<h4 class="fam">내 챔프</h4>';
   if (mine) h += statue(mine, b) + '<div class="hlbtns"><button class="btn small" data-hl="pick">' + T.reinduct + '</button></div>';
   else h += '<div class="hlempty"><b>' + T.none + '</b><small>' + T.noneSub + '</small><button class="btn gold wide" data-hl="pick">' + T.induct + '</button></div>';

@@ -221,8 +221,10 @@ DS.skillPair = function (id, other, awakened) {
   function draw(p,dt) {
     var v=p.view, cv=v.cv;
     if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
-    v.k0=v.kb=v.k=Math.min(v.W/176,v.H/104);
-    v.cam.x=(176-v.W/v.k)/2; v.cam.y=(144-v.H/v.k)/2;
+    // 짧은 폰에서는 원래의 인물 크기를 지키고, 긴 화면만 기술 위에 여백을 둔다.
+    var span=Math.min(122,Math.max(104,v.H*.72));
+    v.k0=v.kb=v.k=Math.min(v.W/176,v.H/span);
+    v.cam.x=(176-v.W/v.k)/2; v.cam.y=(124-v.H/v.k)/2;
     var events=p.sample.sim.drain();
     p.read(events);
     v.frame(dt,events);
@@ -262,7 +264,7 @@ DS.skillPair = function (id, other, awakened) {
     actors=[a,b].map(function(w,i) {
       var cell=grid.children[i], sample=DS.skillSample(w.cls,w,cell.dataset.move,true), v=new DS.View(cell.querySelector('canvas'));
       v.setScene(sample.sim,{rows:sample.rows,theme:'grass',seed:61,pois:[],decor:[]});
-      v.trans=null; v.focus=null;
+      v.trans=null; v.focus=null; v.skillPreview=true;
       // 이름은 각 화면 위에 있으므로 겹치는 말풍선은 생략하고 소리는 한 쪽만 낸다.
       var label=v.float;
       v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,Object.assign({},opt,{s:1,pk:1.15,big:false})) : {};};
