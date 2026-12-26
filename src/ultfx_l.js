@@ -169,21 +169,25 @@ nelson('w_nelson', false); nelson('w_nelson_x', true);
 // ───────── 검은 수염 · 연기 나는 수염 / 앤 여왕의 복수 ─────────
 //   수염의 불씨에서 검은 연기가 번지고 그 속에서 붉은 눈이 뜬다. 이어 권총이 불을 뿜는다. 각성은 연기 속에서 유령선이 옆구리로 포를 쏜다. 연기
 var BB = { k: '#16161c', g: '#4a4a56', l: '#9a9aa8', e: '#ff3a2a', f: '#ffb03a', y: '#fff0b0' };
-var SHIP = [[-70, -14], [-62, 8], [52, 8], [66, -12], [72, -16], [40, -12], [-40, -12]];
+var SHIP = [[-66, -26], [-52, -26], [-50, -14], [40, -14], [60, -18], [86, -24], [62, -12], [50, 8], [-56, 8], [-64, -6]];
 X.kind('blackbeard_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var R = p.r, q = out(f / 0.35), a = f < 0.55 ? 1 : (1 - f) / 0.45, i, an, r, n = p.lean ? 6 : 10, dr = V.calmN ? 0 : time * 0.6;
-  for (i = 0; i < n; i++) { an = i / n * PI * 2 + dr; r = R * q * (0.55 + 0.3 * hs(i, p.sd)); g.save(); g.translate(x + cos(an) * r, y - 6 + sin(an) * r * 0.45 - 6 * q); g.scale(1, 0.75); three(g, a * 0.5, BB.k, BB.g, function (m) { blob(g, (12 + 8 * hs(i + 3, p.sd)) * q * m, p.sd + i, i); }); g.restore(); }
+  for (i = 0; i < n; i++) { an = i / n * PI * 2 + dr; r = R * q * (0.55 + 0.3 * hs(i, p.sd)); g.save(); g.translate(x + cos(an) * r, y - 6 + sin(an) * r * 0.45 - 6 * q); g.scale(1, 0.75); three(g, a * (p.soft ? 0.3 : 0.5), BB.k, BB.g, function (m) { blob(g, (12 + 8 * hs(i + 3, p.sd)) * q * m, p.sd + i, i); }); g.restore(); }
   if (f > 0.15 && f < 0.8) { al(g, a * u01((f - 0.15) / 0.1)); g.fillStyle = BB.e; for (i = 0; i < 4; i++) { an = i / 4 * PI * 2 + 0.4 + dr; r = R * 0.65 * q; var ex = x + cos(an) * r, ey = y - 12 + sin(an) * r * 0.45; g.fillRect(ex - 4, ey, 3, 1.6); g.fillRect(ex + 1, ey, 3, 1.6); } }
   al(g, a); g.fillStyle = BB.f; for (i = 0; i < 6; i++) g.fillRect(x - 6 + hs(i, 3) * 12, y - 20 + hs(i + 4, 3) * 8 - ((f * 3 + i / 6) % 1) * 14, 2, 2);
   al(g, 1);
 } });
-X.kind('blackbeard_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 연기 속의 유령선: 검은 배 · 찢긴 돛 · 옆구리의 포문
-  var up = out(f / 0.3), a = f < 0.7 ? 0.72 : (1 - f) / 0.3 * 0.72, d = p.dr, i, T = [], rk = V.calmN ? 0 : sin(time * 3) * 0.03;
-  g.save(); g.translate(x - d * 14, y + 2 + (1 - up) * 16); g.scale(d * 0.6, 0.6); g.rotate(rk);
-  for (i = 0; i < 3; i++) { var mx = -36 + i * 36, h = i === 1 ? 82 : 66; T.push(mx - 2, -12, mx + 2, -12, mx, -12 - h); T.push(mx - 20, -18 - h * 0.85, mx + 20, -18 - h * 0.85, mx + 22, -14 - h * 0.2, mx - 18, -14 - h * 0.25, mx - 20, -18 - h * 0.85, mx - 6, -10 - h * 0.15); }
-  three(g, a * up, BB.k, BB.l, function (m) { pl(g, SHIP, m); });
-  al(g, a * up * 0.85); tri(g, T, BB.g);
-  al(g, a * up); g.fillStyle = BB.f; for (i = 0; i < 5; i++) g.fillRect(-40 + i * 20, -4, 4, 3);
+X.kind('blackbeard_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 유령선: 높은 고물 · 뱃머리의 긴 활대 · 찢긴 돛 셋 (밝은 테) · 포문 여섯이 차례로 번쩍인다 (p.fire 부터)
+  var up = out(f / 0.3), a = (f < 0.75 ? 1 : (1 - f) / 0.25) * up, d = p.dr, i, j, rk = V.calmN ? 0 : sin(time * 3) * 0.03, M = [[-30, 70], [4, 86], [34, 66]];
+  g.save(); g.translate(x - d * 18, y + 4 + (1 - up) * 16); g.scale(d * 0.66, 0.66); g.rotate(rk);
+  g.strokeStyle = BB.k; g.lineWidth = 3; g.beginPath(); M.forEach(function (m) { g.moveTo(m[0], -14); g.lineTo(m[0], -14 - m[1]); }); g.moveTo(86, -24); g.lineTo(4, -14 - 86); al(g, a); g.stroke();
+  M.forEach(function (m, n) { var t0 = -14 - m[1] * 0.92, b0 = -14 - m[1] * 0.3, w = 17, P = [[m[0] - w, t0], [m[0] + w, t0], [m[0] + w + 2, b0]]; for (j = 0; j < 4; j++) P.push([m[0] + w - (j + 0.5) * w / 2, b0 - (j % 2 ? 9 + 5 * hs(j + n, 3) : 0)]); P.push([m[0] - w - 2, b0]);
+    pl(g, P); al(g, a * 0.9); g.fillStyle = '#2a2a34'; g.fill(); al(g, a); g.strokeStyle = BB.y; g.lineWidth = 1.8; g.stroke(); });
+  pl(g, [[80, -22], [10, -92], [10, -24]]); al(g, a * 0.9); g.fillStyle = '#2a2a34'; g.fill(); al(g, a); g.stroke();
+  three(g, a, BB.k, '#e8dcc0', function (m) { pl(g, SHIP, m, 0, -8); });
+  al(g, a); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-54, -2); g.lineTo(50, -2); g.stroke();
+  for (i = 0; i < 6; i++) { var px = -40 + i * 16, q = p.fire != null ? u01((f - p.fire - i * 0.045) / 0.12) : 0; g.fillStyle = q > 0 && q < 1 ? BB.y : BB.f; g.fillRect(px - 2.5, -9, 5, 4);
+    if (q > 0 && q < 1) { al(g, a * (1 - q)); tri(g, [px - 4, -7, px, -7 + 26 * out(q), px + 4, -7, px - 7, -5, px + 7, -5, px, 14 * out(q)], BB.f); al(g, a * (1 - q) * 0.6); g.fillStyle = BB.l; g.beginPath(); g.arc(px, 4 + 14 * q, 5 + 8 * q, 0, PI * 2); g.fill(); al(g, a); } }
   g.restore(); al(g, 1);
 } });
 X.kind('blackbeard_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 총구의 불꽃과 날아가는 탄
@@ -199,9 +203,9 @@ function blackbeard(sid, big) {
     cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(last(B) + 0.6).castPose(BB.f).sfx('fire').light(c.ux, c.uy, 24, BB.f, 0.5, B[0]); },
     beat: function (c, i, L) {
       var o = c.o, k = 0;
-      if (!L) { c.fx('blackbeard_smoke', { x: o[0], y: o[1], r: big ? 44 : 38, lean: c.lite, dur: 1.1 }); if (big) c.fx('blackbeard_ship', { x: o[0], y: o[1], dr: o[2], dur: 1.2 }); c.sfx('dark').shake(0.1); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, [BB.g, BB.k, BB.e], c.lite ? 2 : 4, { spd: 30, up: 20, life: 0.5 }); }, 8); return; }
+      if (!L) { c.fx('blackbeard_smoke', { x: o[0], y: o[1], r: big ? 44 : 38, lean: c.lite, soft: big, dur: 1.1 }); if (big) c.fx('blackbeard_ship', { x: o[0], y: o[1], dr: o[2], fire: (B[1] - B[0]) / 1.4, dur: 1.4 }); c.sfx('dark').shake(0.1); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, [BB.g, BB.k, BB.e], c.lite ? 2 : 4, { spd: 30, up: 20, life: 0.5 }); }, 8); return; }
       c.boom(big ? 'boom' : 'arrow').shake(big ? 0.34 : 0.2).stop(0.03);
-      c.hits(function (tx, ty, n, w) { if (k++ < (c.lite ? 3 : 6)) c.fx('blackbeard_shot', { x: big ? o[0] + (n % 5 - 2) * 0.5 - o[2] * 0.9 : o[0], y: big ? o[1] - 0.2 : o[1], tid: w && w.id, lx: tx, ly: ty, dur: 0.35, d: n * 0.04 }); c.burst(tx, ty - 0.3, [BB.f, BB.y, BB.k], c.lite ? 3 : 5, { spd: 70, up: 20, life: 0.35 }); }, 8);
+      c.hits(function (tx, ty, n, w) { if (k++ < (c.lite ? 3 : 6)) c.fx('blackbeard_shot', { x: big ? o[0] + ((n % 6) * 16 - 40) * 0.66 / 16 * o[2] - o[2] * 18 / 16 : o[0], y: big ? o[1] - 0.05 : o[1], tid: w && w.id, lx: tx, ly: ty, dur: 0.35, d: (n % 6) * 0.045 }); c.burst(tx, ty - 0.3, [BB.f, BB.y, BB.k], c.lite ? 3 : 5, { spd: 70, up: 20, life: 0.35 }); }, 8);
     } });
 }
 blackbeard('w_blackbeard', false); blackbeard('w_blackbeard_x', true);
@@ -298,7 +302,7 @@ U.km.alphonse = 1.06; U.km.alphonsex = 1.08;
 alphonse('w_alphonse', false); alphonse('w_alphonse_x', true);
 
 // ───────── 조자룡 · 장판파 단기 / 일신시담 ─────────
-//   은빛 창끝이 붉은 술을 날리며 줄을 뚫고 달리고, 뒤로 흰 물결이 남는다. 각성의 마지막은 일곱 개의 창끝이 부채처럼 핀다. 창
+//   은빛 창끝이 맨 앞에서 붉은 술을 날리며 줄을 뚫고, 뒤로 물결이 두 줄로 갈라진다. 각성은 아기를 품은 사람이 흰 말을 타고 적진을 꿰뚫고 지나간다. 창
 var ZY = { k: '#3a4a5a', s: '#d8e0ea', p: '#ffffff', b: '#7ab8ff', r: '#d8323a', g: '#ffd24a' };
 var SPEAR = [[0, -3], [10, -9], [34, -7], [52, 0], [34, 7], [10, 9], [0, 3]];
 function spearhead(g, a, s) {      // 앞이 +x · 원점은 창날 뿌리
@@ -307,33 +311,49 @@ function spearhead(g, a, s) {      // 앞이 +x · 원점은 창날 뿌리
   three(g, a, ZY.k, ZY.s, function (m) { pl(g, SPEAR, m, 26, 0); });
   al(g, a); g.fillStyle = ZY.p; g.fillRect(12, -1, 36, 1.6);
 }
-X.kind('zhaoyun_charge', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len, k = out(u01(f / p.t1)), hx = -10 + L * 0.92 * k, a = f < 0.75 ? 1 : (1 - f) / 0.25, S = p.big ? 1.5 : 1.25, sw = V.calmN ? 0 : sin(time * 30) * 3, i;
+X.kind('zhaoyun_charge', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 창끝이 맨 앞, 그 뒤로 갈라져 흐르는 두 줄 물결
+  var L = p.len, k = out(u01(f / p.t1)), hx = -10 + L * 0.75 * k, a = f < 0.75 ? 1 : (1 - f) / 0.25, S = 0.95, sw = V.calmN ? 0 : sin(time * 30) * 3, i, s;
   frame(g, x, y - 8, p.a, function () {
-    three(g, a * 0.55, ZY.b, ZY.p, function (m) { g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(hx * 0.5, -22 * m * S, hx, -6 * m); g.lineTo(hx, 6 * m); g.quadraticCurveTo(hx * 0.5, 22 * m * S, -10, 0); g.closePath(); });
-    al(g, a * 0.8); g.strokeStyle = ZY.p; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 4; i++) { var yy = (i - 1.5) * 8 * S; g.moveTo(hx - 30 - i * 9, yy); g.lineTo(hx - 70 - i * 9, yy * 1.3); } g.stroke();
+    for (s = -1; s < 2; s += 2) { var P = []; for (i = 0; i <= 8; i++) { var q = i / 8, bx = hx + 40 * S - q * min(hx + 30, 120); P.push([bx, s * (3 + q * 26 * S) + sin(q * 8 - time * 18) * 2 * q]); } three(g, a * 0.8, ZY.p, ZY.b, function (m) { band(g, P, function (u) { return (3.2 - 2.6 * u) * m; }); }); }
+    al(g, a * 0.7); g.strokeStyle = ZY.p; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 4; i++) { var yy = (i - 1.5) * 4; g.moveTo(hx - 64 - i * 6, yy); g.lineTo(hx - 110 - i * 6, yy); } g.stroke();
     g.translate(hx, 0); g.scale(S, S); spearhead(g, a, sw);
   });
   al(g, 1);
 } });
-X.kind('zhaoyun_fan', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 일곱 창끝이 부채처럼 피었다 접힌다
-  var k = out(f / 0.25), a = f < 0.4 ? 1 : (1 - f) / 0.6, i;
-  for (i = 0; i < 7; i++) frame(g, x, y - 8, p.a + (i - 3) * 0.26 * k, function () { g.translate(14 + 30 * k, 0); g.scale(0.8, 0.8); spearhead(g, a, 0); });
-  al(g, a * 0.5); g.strokeStyle = ZY.p; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 8, 70 * k, p.a - 0.85, p.a + 0.85); g.stroke(); al(g, 1);
+// 흰 말을 탄 사람이 품에 아기를 안고 적진을 꿰뚫고 지나간다 (옆모습 · 앞이 +x)
+var HORSE = [[-24, -22], [-10, -26], [10, -26], [20, -25], [26, -31], [31, -41], [37, -45], [43, -43], [45, -38], [39, -35], [33, -27], [29, -18], [18, -14], [-14, -14], [-24, -16], [-28, -20]];
+X.kind('zhaoyun_rider', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var k = f, d = p.dr, px = x + (p.tx - x) * k, py = y + (p.ty - y) * k, a = f < 0.85 ? min(1, f / 0.08) : (1 - f) / 0.15, gp = V.calmN ? 0 : time * 22, i, S = 1.15;
+  g.save(); g.translate(px, py + 6); g.scale(d * S, S);
+  al(g, a * 0.35); g.fillStyle = ZY.p; g.fillRect(-70, -30, 40, 2); g.fillRect(-80, -20, 46, 2); g.fillRect(-64, -40, 30, 2);
+  g.strokeStyle = '#8a94a8'; g.lineCap = 'round';
+  [[-18, -16, 0], [-12, -16, 1.6], [14, -16, 3.1], [20, -16, 4.7]].forEach(function (L2) { var sw = sin(gp + L2[2]) * 0.7, kx = L2[0] + sin(sw) * 8, ky = L2[1] + 8, fx2 = kx + sin(sw + 0.6) * 8, fy2 = ky + 8; al(g, a); g.lineWidth = 5.5; g.beginPath(); g.moveTo(L2[0], L2[1]); g.lineTo(kx, ky); g.lineTo(fx2, fy2); g.stroke(); g.lineWidth = 3.4; g.strokeStyle = '#f4f4f0'; g.stroke(); g.strokeStyle = '#8a94a8'; });
+  g.lineCap = 'butt';
+  var T = []; for (i = 0; i < 5; i++) T.push(-26, -20, -40 - i * 2, -14 + i * 4 + sin(gp + i) * 2, -28, -16 + i * 0.5); al(g, a); tri(g, T, '#e8e8e4');
+  three(g, a, '#f8f8f4', '#8a94a8', function (m) { pl(g, HORSE, m, 8, -24); });
+  al(g, a); tri(g, [22, -27, 28, -38, 30, -30, 26, -33, 32, -43, 34, -35], '#c8ccd8'); g.fillStyle = ZY.k; g.fillRect(38, -42, 2.4, 2.4);
+  var cp = []; for (i = 0; i <= 6; i++) cp.push([-2 - i * 7, -44 + i * 2.6 + sin(gp * 0.6 + i) * 2]); three(g, a, ZY.r, '#7a1418', function (m) { band(g, cp, function (u) { return (3 + 3 * u) * m; }); });
+  three(g, a, ZY.s, ZY.k, function (m) { pl(g, [[-6, -26], [-6, -44], [-2, -48], [8, -48], [10, -42], [8, -26]], m, 2, -36); });
+  al(g, a); g.fillStyle = ZY.s; g.beginPath(); g.arc(3, -53, 5, 0, PI * 2); g.fill(); g.strokeStyle = ZY.k; g.lineWidth = 1.2; g.stroke(); tri(g, [1, -57, -8, -64, 3, -59], ZY.r);
+  g.fillStyle = '#f0e0c8'; g.beginPath(); g.ellipse(9, -38, 5, 4, 0.3, 0, PI * 2); g.fill(); g.strokeStyle = '#a89878'; g.stroke(); g.fillStyle = '#e8b890'; g.beginPath(); g.arc(11, -40, 2, 0, PI * 2); g.fill();
+  g.fillStyle = '#6a4a2a'; g.fillRect(4, -36, 48, 2.4); tri(g, [52, -38, 64, -34.8, 52, -31.6], ZY.s);
+  g.restore(); al(g, 1);
 } });
 function zhaoyun(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
-  if (!S.beats) U.combo(sid, big ? { beats: [0.28, 0.48, 0.85], w: [0.25, 0.25, 0.5], k: U.km.zhaoyunx, desc: '직선 8칸을 홀로 세 번 뚫고 달리고 마지막에 창끝 일곱을 펼쳐 모두 280%, 내 방어 +60% (12초). 둘레 3칸 적은 나를 노린다. 약점: 적에게 둘러싸이면 세고, 아군이 넉넉하면 약하다.' }
+  if (!S.beats) U.combo(sid, big ? { beats: [0.28, 0.48, 0.85], w: [0.25, 0.25, 0.5], k: U.km.zhaoyunx, desc: '창끝으로 뚫고, 아기를 품에 안은 채 흰 말로 직선 8칸을 꿰뚫고 지나가 모두 280%, 내 방어 +60% (12초). 둘레 3칸 적은 나를 노린다. 약점: 적에게 둘러싸이면 세고, 아군이 넉넉하면 약하다.' }
     : { beats: [0.3, 0.55], w: [0.45, 0.55], k: U.km.zhaoyun, desc: '직선 6칸을 홀로 두 번 뚫고 달려 길 위의 적에게 모두 220%, 내 방어 +40% (10초). 둘레 2칸 적은 나를 노린다. 약점: 적에게 둘러싸이면 세고, 아군이 넉넉하면 약하다.' });
   var B = S.beats || [0.3], len = (S.len || 6) * 16;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'zhaoyun', own: 1,
     cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(ZY.s).sfx('charge').light(c.ux, c.uy, 26, ZY.p, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 5); },
     beat: function (c, i, L) {
       var o = c.o;
-      c.fx('zhaoyun_charge', { x: o[0], y: o[1], a: o[2] + (L ? 0 : (i % 2 ? 0.06 : -0.06)), len: len, big: big && L, t1: 0.5, dur: 0.5 });
+      var ride = big && i === 1, ex = o[0] + Math.cos(o[2]) * (len / 16 + 2), ey = o[1] + Math.sin(o[2]) * (len / 16 + 2);
+      if (ride) { c.fx('zhaoyun_rider', { x: o[0] - Math.cos(o[2]) * 1.5, y: o[1] - Math.sin(o[2]) * 1.5, tx: ex * 16 + 8, ty: ey * 16 + 4, dr: Math.cos(o[2]) < 0 ? -1 : 1, dur: 0.75 }); c.sfx('charge'); }
+      else if (!(big && L)) c.fx('zhaoyun_charge', { x: o[0], y: o[1], a: o[2] + (i % 2 ? 0.06 : -0.06), len: len, big: false, t1: 0.5, dur: 0.5 });
       if (!c.calm) c.lunge(c.dx, c.dy).ghost(-c.dx * 0.4, -c.dy * 0.4, ZY.s, 0.3, 0.4);
       c.sfx(L ? 'sword' : 'swoosh').shake(L ? (big ? 0.36 : 0.24) : 0.12).light(c.cx, c.cy, 40, ZY.p, 0.6, 0.2);
-      if (L && big) c.at(0.2, function () { c.fx('zhaoyun_fan', { x: o[0] + Math.cos(o[2]) * len / 16 * 0.7, y: o[1] + Math.sin(o[2]) * len / 16 * 0.7, a: o[2], dur: 0.7 }); c.boom('slash').stop(0.05).wash('#2a3a5a', 0.08, 0.5); });
+      if (L && big) { c.boom('slash').stop(0.05).wash('#2a3a5a', 0.08, 0.5); }
       c.hits(function (tx, ty) { c.spray(tx, ty - 0.3, [ZY.p, ZY.s, ZY.r], c.lite ? 3 : 6, o[2], 0.6, { spd: 110, up: 15, life: 0.4, size: 2 }); }, 8);
     } });
 }
@@ -341,18 +361,35 @@ U.km.zhaoyun = 1.06; U.km.zhaoyunx = 1.06;
 zhaoyun('w_zhaoyun', false); zhaoyun('w_zhaoyun_x', true);
 
 // ───────── 장비 · 장판교의 호령 / 만인을 막는 호령 ─────────
-//   쓴 이 뒤로 수염이 곤두선 커다란 얼굴이 입을 벌리고, 굵은 소리 물결이 퍼져 적이 굳는다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 소리
-var ZF = { k: '#2a1a14', r: '#ffcf6a', m: '#6a3a1a', w: '#fff4d8', e: '#c8322c' };
-var BEARD = [[-26, -6], [-30, 8], [-24, 24], [-14, 34], [-8, 28], [0, 40], [8, 28], [14, 34], [24, 24], [30, 8], [26, -6], [22, -26], [10, -34], [-10, -34], [-22, -26]];
-X.kind('zhangfei_face', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var S = (p.big ? 1.25 : 1) * (0.8 + 0.2 * out(f / 0.15)), a = (f < 0.4 ? 1 : (1 - f) / 0.6) * 0.7, sh = V.calmN ? 0 : sin(time * 50) * 1.2 * (1 - f), i;
-  g.save(); g.translate(x + sh, y - 34); g.scale(S * 0.85, S * 0.85);
-  three(g, a * 0.85, ZF.k, ZF.r, function (m) { pl(g, BEARD, m, 0, 0); });
-  al(g, a); g.fillStyle = ZF.e; g.beginPath(); g.ellipse(0, 12, 11, 9 * (0.7 + 0.3 * out(f / 0.12)), 0, 0, PI * 2); g.fill();
-  tri(g, [-9, 6, -6, 10, -3, 6, 3, 6, 6, 10, 9, 6, -6, 18, -3, 14, 0, 18, 0, 18, 3, 14, 6, 18], ZF.w);
-  tri(g, [-20, -14, -4, -6, -6, -12, 20, -14, 4, -6, 6, -12], ZF.r);
-  g.fillStyle = ZF.w; g.fillRect(-15, -8, 8, 4); g.fillRect(7, -8, 8, 4); g.fillStyle = ZF.k; g.fillRect(-12, -7, 2.4, 2.4); g.fillRect(9.6, -7, 2.4, 2.4);
+//   쓴 이 위로 짙은 윤곽의 큰 얼굴(부릅뜬 눈, 뻗친 수염)이 입을 벌리고, 소리 물결에 앞의 나무다리가 끊어져 무너지며 적이 굳는다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 소리
+var ZF = { k: '#1a1210', r: '#ffcf6a', m: '#6a3a1a', w: '#fff4d8', e: '#a81a1a', s: '#d89a68', b: '#8a5a2a', B: '#4a2e14' };
+// 옆으로 뻗친 굵은 수염 (아래로 톱니)
+var BEARD = [[-20, 2], [-38, -2], [-30, 6], [-44, 10], [-30, 14], [-38, 22], [-22, 22], [-24, 32], [-12, 28], [-8, 40], [0, 32], [8, 40], [12, 28], [24, 32], [22, 22], [38, 22], [30, 14], [44, 10], [30, 6], [38, -2], [20, 2]];
+X.kind('zhangfei_face', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 짙은 윤곽: 곤두선 머리털 · 부릅뜬 둥근 눈 · 치켜선 눈썹 · 옆으로 뻗친 수염 · 크게 벌린 입
+  var S = (p.big ? 1.25 : 1.05) * (0.8 + 0.2 * out(f / 0.15)), a = f < 0.5 ? 1 : (1 - f) / 0.5, sh = V.calmN ? 0 : sin(time * 50) * 1.2 * (1 - f), mo = 0.6 + 0.4 * out(f / 0.12);
+  g.save(); g.translate(x + sh, y - 36); g.scale(S, S); g.lineJoin = 'round';
+  al(g, a); tri(g, [-16, -14, -22, -30, -8, -18, -8, -18, -6, -34, 2, -19, 2, -19, 8, -34, 10, -18, 10, -18, 22, -30, 16, -14], ZF.k);
+  g.strokeStyle = ZF.k; g.lineWidth = 2.6;
+  g.fillStyle = ZF.s; g.beginPath(); g.ellipse(0, -2, 18, 20, 0, 0, PI * 2); g.fill(); g.stroke();
+  pl(g, BEARD); g.fillStyle = ZF.k; g.fill(); al(g, a * 0.9); g.strokeStyle = ZF.B; g.lineWidth = 1.2; g.stroke(); al(g, a);
+  g.fillStyle = ZF.e; g.strokeStyle = ZF.k; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 10, 10, 8 * mo, 0, 0, PI * 2); g.fill(); g.stroke();
+  tri(g, [-7, 4, -5, 8, -3, 4, 3, 4, 5, 8, 7, 4, -6, 16, -4, 12, -2, 16, 2, 16, 4, 12, 6, 16], ZF.w);
+  g.fillStyle = ZF.w; g.beginPath(); g.arc(-7.5, -6, 4.6, 0, PI * 2); g.moveTo(12.1, -6); g.arc(7.5, -6, 4.6, 0, PI * 2); g.fill(); g.lineWidth = 1.8; g.stroke();
+  g.fillStyle = ZF.k; g.beginPath(); g.arc(-7, -6, 1.8, 0, PI * 2); g.moveTo(9.8, -6); g.arc(8, -6, 1.8, 0, PI * 2); g.fill();
+  fp(g, [-15, -16, -2, -10, -3, -13, -14, -20], ZF.k); fp(g, [15, -16, 2, -10, 3, -13, 14, -20], ZF.k);
   g.restore(); al(g, 1);
+} });
+X.kind('zhangfei_bridge', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 쓴 이 앞의 나무다리 (장판교): 호령에 가운데가 끊어져 두 쪽이 아래로 무너진다
+  var d = p.dr, Lb = 34, cut = u01((f - 0.22) / 0.55), fall = cut * cut, a = f < 0.8 ? 1 : (1 - f) / 0.2, cx = x + d * 46, s;
+  al(g, a * 0.5 * (1 - cut * 0.5)); g.fillStyle = '#2a4a6a'; g.beginPath(); g.ellipse(cx, y + 14, Lb * 1.3, 8, 0, 0, PI * 2); g.fill();
+  for (s = -1; s < 2; s += 2) {
+    g.save(); g.translate(cx + s * Lb, y + 6); g.rotate(-s * fall * 1.1); g.translate(0, fall * 18);
+    al(g, a * (1 - cut * 0.4)); var P = [[0, 0], [-s * Lb * 0.98, -6], [-s * Lb * 0.98, 0], [0, 5]]; pl(g, P); g.fillStyle = ZF.b; g.fill(); g.strokeStyle = ZF.B; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); for (var i = 1; i < 5; i++) { var bx = -s * Lb * i / 5; g.moveTo(bx, -1 - i * 1.2); g.lineTo(bx, 4 - i * 0.6); } g.moveTo(0, -8); g.lineTo(-s * Lb * 0.98, -14); for (i = 0; i < 4; i++) { var rx = -s * Lb * i / 4; g.moveTo(rx, -1 - i * 1.4); g.lineTo(rx, -8 - i * 1.5); } g.stroke();
+    g.restore();
+  }
+  if (cut > 0 && cut < 0.6) { al(g, (0.6 - cut) * 1.6); tri(g, [cx - 3, y, cx, y - 16 * cut - 4, cx + 3, y, cx - 8, y + 2, cx - 14, y - 10 * cut, cx - 4, y + 2, cx + 4, y + 2, cx + 14, y - 12 * cut, cx + 8, y + 2], ZF.w); }
+  al(g, 1);
 } });
 X.kind('zhangfei_roar', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 굵게 퍼지는 소리 물결 (톱니 테) 셋
   var R = p.r, i, j, k, a;
@@ -364,7 +401,7 @@ X.kind('zhangfei_roar', { L: 1, draw: function (g, p, f, time, V, x, y) {      /
 function zhangfei(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'zhangfei', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.4 : 1.2).castPose(ZF.r).sfx('shout'); if (!c.calm) c.pose('rise', 0.2, 4); c.fx('zhangfei_face', { x: c.ux, y: c.uy, big: big, dur: big ? 1.3 : 1.1 }); },
+    cast: function (c) { con(c); c.dim(big ? 1.4 : 1.2).castPose(ZF.r).sfx('shout'); if (!c.calm) c.pose('rise', 0.2, 4); c.fx('zhangfei_bridge', { x: c.ux, y: c.uy, dr: dirOf(c), dur: 1.2 }); c.fx('zhangfei_face', { x: c.ux, y: c.uy, big: big, dur: big ? 1.3 : 1.1 }); c.at(0.28, function () { c.sfx('iceBreak'); }); },
     beat: function (c) {
       c.fx('zhangfei_roar', { x: c.ux, y: c.uy, r: big ? 66 : 54, dur: big ? 1 : 0.85 }); c.boom('shout').shake(big ? 0.4 : 0.28).stop(0.05).light(c.ux, c.uy, 46, ZF.r, 0.6, 0.4); if (big) c.wash(ZF.m, 0.08, 0.6);
       c.hits(function (tx, ty) { c.fx('crack', { x: tx, y: ty + 0.2, r: 8, n: 4, c: ZF.w, dur: big ? 2.5 : 2 }); c.burst(tx, ty - 0.4, [ZF.w, ZF.r], c.lite ? 2 : 4, { spd: 40, up: 30, life: 0.5 }); }, 8);
