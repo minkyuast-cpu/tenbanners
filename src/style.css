@@ -12123,11 +12123,15 @@ html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {
   padding-right:8px; gap:6px; min-height:46px; height:auto; padding-block:3px;
 }
 html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3 {
-  flex:0 1 auto; min-width:0; margin:0 auto 0 0; padding:0; letter-spacing:0;
-  background:none; border:0; box-shadow:none; clip-path:none; justify-content:flex-start;
+  flex:0 1 auto; min-width:0; margin:0 auto 0 0; justify-content:flex-start;
   white-space:normal; overflow-wrap:anywhere; word-break:keep-all;
 }
-html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3::before {display:none}
+/* 8.0.0: 민무늬 제목은 새 그림 느낌에서만. 「예전」에서는 옻칠 리본이 그대로 남는다 */
+html.lux body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3 {padding:0; letter-spacing:0; background:none; border:0; box-shadow:none; clip-path:none}
+html.lux body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3::before {display:none}
+@media(orientation:landscape) and (max-height:430px) {
+  html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {min-height:44px; padding-block:0}
+}
 @media(max-width:380px) {
   html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {padding-inline:10px 5px;gap:4px}
   html body #app#app#app .ov .sh .findgo {width:44px; flex:none}

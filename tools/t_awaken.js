@@ -73,10 +73,10 @@ module.exports=async(p,shot,L)=>{
    }
   }
   v.map=null;g.fillRect=fill;g.drawImage=blit;g.stroke=stroke;
-  return {bad:bad.slice(0,14),forms,n:D.WI_LIST.length,err:X.stat.err-errors,same:init===JSON.stringify([D.G.save,localStorage]),most};
+  return {bad:bad.slice(0,14),forms,own:D.WI_LIST.reduce((n,w)=>n+[false,true].filter(up=>D.SKFX[D.wiUlt(w.id,up)]?.own).length,0),n:D.WI_LIST.length,err:X.stat.err-errors,same:init===JSON.stringify([D.G.save,localStorage]),most};
  });
  console.log(JSON.stringify(report));
  A(report.n>=390 && report.err===0 && !report.bad.length && report.same,'위인 전체의 기본과 각성, 중단, 저장 보존');
  A(['save','net','turn','split','bait'].every(k=>report.forms['ride_'+k]),'다섯 전법에 맞는 끝동작');
- A(Object.keys(report.forms).length>=25 && report.most<=100,'네 방향과 움직임 줄이기, 그림 한 조각 100회 이하');
+ A(report.own===780 && report.most<=100,'390명 모두 기본과 각성에 제 필살기가 있고, 공용 끝동작이 섞이지 않는다 '+report.own);      // 8.0.0
 };

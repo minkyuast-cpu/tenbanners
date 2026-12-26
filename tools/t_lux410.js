@@ -39,7 +39,8 @@ module.exports = async function (page, shot, L) {
   const P0 = await probe();
   A(!/rgb\(26, 26, 29\)/.test(P0.sheetAll) && /rgb\(47, 38, 28\)|rgb\(34, 27, 20\)/.test(P0.sheetAll), 'the old wood panel is back (' + P0.sheetAll.slice(-160) + ')');
   A(/rgb\(154, 49, 39\)|rgb\(110, 31, 25\)/.test(P0.h3Bg), 'the old lacquer ribbon is back (' + P0.h3Bg + ')');
-  A(P0.h3r === P1.h3r && P0.btnR === P1.btnR && P0.rowR === P1.rowR && P0.tabR === P1.tabR && P0.sheetR === P1.sheetR, 'sizes and places are the same in both styles (' + [P0.h3r, P1.h3r, P0.btnR, P1.btnR, P0.rowR, P1.rowR].join(' | ') + ')');
+  const lt = q => { const z = q.split(','); return [z[0], z[1], z[3]].join(); };      // 7.10.1: 새 그림 느낌의 제목은 리본 안쪽 여백이 없어 폭만 다르다
+  A(lt(P0.h3r) === lt(P1.h3r) && P0.btnR === P1.btnR && P0.rowR === P1.rowR && P0.tabR === P1.tabR && P0.sheetR === P1.sheetR, 'sizes and places are the same in both styles (' + [P0.h3r, P1.h3r, P0.btnR, P1.btnR, P0.rowR, P1.rowR].join(' | ') + ')');
   await shot('lux_old_opt');
   await ev(() => DS.ui.closeAll()); await sleep(900); await shot('lux_old_field');
   // 지도와 사람 그림도 예전 색으로 다시 구웠다: 같은 그림의 색 세기를 견준다
