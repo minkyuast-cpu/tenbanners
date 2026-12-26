@@ -2472,7 +2472,7 @@ function hgCell(s, ch, cls) {
   var ae = dn ? null : m.hero ? ch : b, ai = ae ? agInfo(ae) : null, ag = ai && ai.old && !ai.dead && ai.left != null ? '<i class="hkag' + (ai.left <= 3 ? ' hot' : '') + '" title="' + esc('남은 해 ' + ai.left + '년') + '">' + ai.left + '년</i>' : '';      // 2.10.1: 노년이면 초상에 남은 해
   var por = '<span class="hkf ' + DS.gfrCls(DS.gradeOfCh(s, ch), { lord: m.hero }) + '" data-gp="' + (m.hero ? 'c' + ch.id : b ? 'm' + b.id : '') + '">' + charSpr(ch, m.hero ? 4 : 3) + ag + (dn ? '<i class="hkx">쓰러짐</i>' : '') + '</span>';
   var full = m.pi < 0 && s.sortie.length >= DS.SORTIE_N();
-  var sot = dn || !b ? '' : m.hero ? '<span class="hkso lk" data-solord="1">출전</span>' : '<span class="hkso' + (m.pi >= 0 ? '' : ' rs') + '" role="button" tabindex="0" data-sotg="' + ch.id + '" ' + (full ? 'aria-expanded="false"' : 'aria-pressed="' + (m.pi >= 0) + '"') + ' aria-label="' + esc(m.bn + (m.pi >= 0 ? ' 쉬기' : full ? ' 교체 미리 보기' : ' 출전')) + '">' + (m.pi >= 0 ? '✓ 출전' : '쉼') + '</span>';      // 2.2.8 출전 셋 · 2.6.0: 꼬리표가 곧 단추 (누르면 출전 ↔ 쉼) · 5.71.0: 지금 상태를 적는다
+  var sot = dn || !b ? '' : m.hero ? '<span class="hkduo"><span class="hkso lk" data-solord="1">출전</span>' + (DS.nkCan ? '<span class="hkpass' + (DS.nkCan(s).ok ? '' : ' dim') + '" role="button" tabindex="0" data-nk="1" aria-label="맹주 자리 물려주기">물려주기</span>' : '') + '</span>' : '<span class="hkso' + (m.pi >= 0 ? '' : ' rs') + '" role="button" tabindex="0" data-sotg="' + ch.id + '" ' + (full ? 'aria-expanded="false"' : 'aria-pressed="' + (m.pi >= 0) + '"') + ' aria-label="' + esc(m.bn + (m.pi >= 0 ? ' 쉬기' : full ? ' 교체 미리 보기' : ' 출전')) + '">' + (m.pi >= 0 ? '✓ 출전' : '쉼') + '</span>';      // 2.2.8 출전 셋 · 2.6.0: 꼬리표가 곧 단추 (누르면 출전 ↔ 쉼) · 5.71.0: 지금 상태를 적는다
   // 5.71.0 (주인 요청): 칸에서 바로 그 병과의 대표 영웅을 고른다. 막사에 같은 병과가 있을 때만
   var pick = m.hero || dn || !(m.sb || !b) ? '' : '<span class="hkrep" role="button" tabindex="0" data-rep="' + ch.id + '" aria-label="' + esc(unitLabel(ch) + ' 대표 영웅 고르기, 막사에 ' + m.sb + '명') + '">바꾸기' + (m.sb ? ' <i class="num">' + m.sb + '</i>' : '') + '</span>';
   var foot = b ? xpBar(dn ? 0 : pFrac(b)) + '<span class="hkw">' + pwNum(m.pw, 'sm') + '</span>' : '<small class="hkv">' + (m.sb ? '막사의 같은 병과 ' + m.sb + '명' : '영웅관에서 모집') + '</small>';
@@ -2707,6 +2707,7 @@ function partyClick(e, o) {
   if ((b = t.closest('[data-sbset]'))) { var sk = b.dataset.sbset.split(':'); if (+sk[1] && seatNow(+sk[1], +sk[0]) && o.isConnected) o.draw(); return true; }      // 2.6.0: 막사 줄의 「가주로」 — 고르기 창을 거치지 않고 바로 (다시 누르면 되돌릴 수 있어 묻지 않는다 · 태생이 다르면 한 번만 묻는다)
   if ((b = t.closest('.hgm [data-info], .hkk [data-info], .bar2 [data-info]'))) { A('tap'); mercInfo(+b.dataset.info, o); return true; }
   if (t.closest('[data-hinfo]')) { A('tap'); heroInfo(o); return true; }
+  if (t.closest('[data-nk]')) { DS.nkClick(e, o); return true; }      // 6.9.0 물려주기 (handover.js · passing.js)
   if (t.closest('[data-solord]')) { A('cancel'); toast('맹주는 늘 출전한다'); return true; }
   if ((b = t.closest('.swap-line [data-pass]'))) {
     var plan = b.closest('.swap-line').kitPlans[+b.dataset.pass], kit = plan && plan.offer;
@@ -3103,7 +3104,7 @@ function tabHelp() {
       '나이는 인물 정보 위쪽에 크게, 목록과 가문 카드에 작게 표시된다.',
       '남은 해가 10년 아래로 내려가면 <b>노년</b>이 된다. 남은 해가 표시되고, 공격과 마공이 조금 줄어든다. 15살이 안 된 아이는 <b>어린</b>, 72살을 넘기면 <b>장수</b> 표시가 붙는다.',
       '수명은 노년이 되기 전까지 아무도 모른다. 노년이 되면, 그리고 남은 해가 5년, 3년, 1년이 되면 알려 준다. 그 사이에 후계를 정해 두자. 인수인계는 살아 있을 때 한다.',
-      '<b>맹주 넘기기</b>: 맹주 인물 정보 맨 아래에서, 살아 있는 맹주가 자리를 넘길 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
+      '<b>맹주 물려주기</b>: 부대 탭 맹주 칸의 「물려주기」를 누르면, 살아 있는 맹주가 자리를 물려줄 수 있다. 받을 수 있는 사람은 맹주가 쓰러졌을 때와 같다(어른 자식, 막사의 같은 병과, 다른 가문의 가주). <b>넘긴 맹주는 기운을 모두 쏟고 눈을 감는다. 되돌릴 수 없다.</b> 입던 장비는 가방으로 돌아오고 무기는 유품이 된다. 스무 해는 흐르지 않는다. 싸우는 동안에는 넘길 수 없다.']],
     ['세계', 0, [
       '<b>해 뜨면 바꿔 주러 온다</b>. 하늘에 금이 가고 다른 세계들이 조각나 대전으로 떨어진다. 한빛탑이 떡꼬치처럼 꿰고 있던 열 세계다. 맹주는 빠진 고리를 하나씩 되찾는다.',
       '<b>지난 이야기</b>는 첫 전투를 이긴 뒤 지도에서 「이야기 다시 보기」를 누르면 읽을 수 있다. 처음부터 이어 보거나 원하는 화의 전투 전후를 골라 볼 수 있다.',
