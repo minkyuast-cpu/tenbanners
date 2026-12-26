@@ -126,6 +126,7 @@ function heroPt(v) { var sim = st.sim, h = sim.heroId && sim.byId[sim.heroId], u
 function line(g, x0, y0, x1, y1, bow, w, c, a) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bow, (y0 + y1) / 2, x1, y1); g.stroke(); }
 function rowsOf(key) { return st.full || key === 'F' || key === 'G' || key === 'Z' ? 4 : key === 'A' ? 1 : 2; }
 // 싸움 아래에 깔리는 것 모두. 아무것도 움직이지 않는 동안에는 한 장으로 구워 둔 것을 한 번만 찍는다 (still = 그 한 장을 굽는 중)
+var MID = 9.6 * 16;
 function under(g, v, key, R, t, cm, still) {
   var i, r, x, y, a, bk = st.bake, n = rowsOf(key), hop = !still && st.cheer > t && !cm ? Math.abs(Math.sin((st.cheer - t) * 7)) : 0; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.lineCap = 'round'; g.drawImage(bk.cv, bk.x, bk.y, bk.w, bk.h);
   if (st.prev && !still) { a = 1 - (t - st.prevT) / 0.6; if (a <= 0) st.prev = null; else { g.globalAlpha = a; g.drawImage(st.prev.cv, st.prev.x, st.prev.y, st.prev.w, st.prev.h); g.globalAlpha = 1; } }
@@ -135,7 +136,7 @@ function under(g, v, key, R, t, cm, still) {
   for (i = 0; i < 10; i++) {      // 줄: 별에서 손까지. 싸움을 가리지 않게 사람들 아래에 옅게 (맹주에게 간 줄은 맹주를 따라가니 따로 그린다)
     r = R[i]; if (r.by === 'hero' || (st.warn[i] > t && r.by === 'hand') || (st.mv[i] != null && t - st.mv[i] < P.move && r.by === 'hand')) continue; x = starX(i); y = starY(i) + 6; var col = AR.WCOL[WHO[i].c], dim = 0.4 + 0.6 * st.litA[i];
     if (r.by === 'hand') { line(g, x, y, sx(i), sy(i) - 13, 0, 1.6, col, 0.4 * dim); line(g, x, y, sx(i), sy(i) - 13, 0, 0.5, '#ffffff', 0.16 * dim); }
-    else line(g, x, y, r.by === 'gone' ? x + 5 : sx(i) + 6, r.by === 'gone' ? 30 : sy(i) - 2, 10, 1.1, col, 0.2 * dim);
+    else if (!still) line(g, x, y, r.by === 'gone' ? x + 5 : sx(i) + 6, r.by === 'gone' ? 30 : sy(i) - 2, 10, 1.1, col, 0.2 * dim);
   }
   if (v.lite) n = Math.min(2, n); g.globalAlpha = 1; g.drawImage(crowdCv(n), -12, 13.35 * 16 - hop * 3 + (!still && st.runIn > t && !cm ? (st.runIn - t) * 60 : 0), 232, n * 7 + 22);      // 뒤에 선 사람들
   for (var o = 0; o < 10; o++) seat(g, o === 0 ? 1 : o === 1 ? 0 : o, R, t, cm || still, hop);
@@ -155,7 +156,9 @@ function back(g, v, dt) {
     var s = st.one; if (!s || s.sig !== sig) {
       var S = Math.min(2, v.dpr) * v.k0, y1 = 15.6 * 16; if (!s || s.S !== S || s.y !== bk.y || s.x !== bk.x) s = st.one = { cv: cvs(bk.w * S, (y1 - bk.y) * S), S: S, x: bk.x, y: bk.y, w: bk.w, h: y1 - bk.y }; s.sig = sig; st.ones = (st.ones || 0) + 1;
       var q = s.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, s.cv.width, s.cv.height); q.setTransform(S, 0, 0, S, -s.x * S, -s.y * S); q.imageSmoothingQuality = 'high'; under(q, v, key, R, t, cm, true);
-    } var ql = g.imageSmoothingQuality; g.globalAlpha = 1; g.imageSmoothingEnabled = Math.abs(s.S - v.dpr * v.k) > 0.001; g.imageSmoothingQuality = 'low'; g.drawImage(s.cv, s.x, s.y, s.cv.width / s.S, s.cv.height / s.S); g.imageSmoothingQuality = ql;      // 같은 배율이면 고운 줄이기를 거치지 않는다 (느린 휴대폰에서 값이 크다)
+    } var ql = g.imageSmoothingQuality; g.globalAlpha = 1; g.imageSmoothingEnabled = Math.abs(s.S - v.dpr * v.k) > 0.001; g.imageSmoothingQuality = 'low'; var ya = Math.round((34 - s.y) * s.S), yb = Math.round((MID - s.y) * s.S), cw = s.cv.width, chh = s.cv.height;
+    g.drawImage(s.cv, 0, 0, cw, ya, s.x, s.y, cw / s.S, ya / s.S); g.drawImage(s.cv, 0, yb, cw, chh - yb, s.x, s.y + yb / s.S, cw / s.S, (chh - yb) / s.S); g.imageSmoothingQuality = ql;      // 가운데(싸움터)는 비어 있으니 위와 아래만 찍고, 줄만 긋는다
+    g.lineCap = 'butt'; for (i = 0; i < 10; i++) { if (R[i].by === 'hero' || (R[i].by === 'hand' && st.warn[i] > t)) continue; var x0 = starX(i), y0 = starY(i) + 6, x1 = sx(i), y2 = sy(i) - 13, wc = AR.WCOL[WHO[i].c], dm = 0.4 + 0.6 * st.litA[i]; if (R[i].by !== 'hand') { line(g, x0, y0, R[i].by === 'gone' ? x0 + 5 : x1 + 6, R[i].by === 'gone' ? 30 : sy(i) - 2, 10, 1.1, wc, 0.2 * dm); continue; } var qa = (34 - y0) / (y2 - y0), qb = (MID - y0) / (y2 - y0); line(g, x0 + (x1 - x0) * qa, 34, x0 + (x1 - x0) * qb, MID, 0, 1.6, wc, 0.44 * dm); }      // 같은 배율이면 고운 줄이기를 거치지 않는다 (느린 휴대폰에서 값이 크다)
   }
   var hp = null; g.lineCap = 'round'; for (i = 0; i < 10; i++) if (R[i].by === 'hero') { hp = hp || heroPt(v); line(g, starX(i), starY(i) + 6, hp.x + (i - 4.5) * 0.7, hp.y, 0, 1.1, AR.WCOL[WHO[i].c], 0.42 * (0.4 + 0.6 * st.litA[i])); }
   if (!cm && !v.lite) { g.fillStyle = '#ffffff'; for (i = 0; i < 10; i++) if (st.lit[i]) { a = Math.sin(t * 1.7 + i * 2.3); if (a > 0.55) { g.globalAlpha = (a - 0.55) * 1.6; g.fillRect(starX(i) + 3, starY(i) - 4, 1, 1); } } }      // 별이 이따금 반짝인다
@@ -361,4 +364,5 @@ if (DS.SCENE6) DS.SCENE6.tenSun = function (p) {
   for (k = 0; k < 10; k++) AR.flag(g, (k - 4.5) * 72 + (k < 5 ? 10 : -10), y + 286 - Math.pow((k - 4.5) / 4.5, 2) * 40, 210, WHO[ORD[k]].c, 1 + k * 0.2, 1, k < 5 ? -1 : 1);
   if (p.end) p.end(0.35);
 };
+if (DS.PIC && DS.PIC.oneLine) DS.PIC.tenSun = function (L) { return DS.PIC.oneLine(L).replace(/oneLine/g, 'tenSun'); };
 })();
