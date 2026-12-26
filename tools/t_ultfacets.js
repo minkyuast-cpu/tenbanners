@@ -27,6 +27,7 @@ module.exports = async function (page, shot, L) {
           if (e.t === 'skill' && e.sk === id) source = e.id;
           if (e.t === 'hit' && e.by === source) { marks.add(e.id); count++; }
         }
+        v.lite = mode === 'lite'; v.calmN = mode === 'calm'; v.fxK = v.lite ? 0.55 : 1;      // 기계가 바쁘면 스스로 가벼워지는 것(저사양 자동)을 묶어 둔다
         v.skClock(); v.handle(events); v.skFrame(0.04);
         if (v.parts.length > 240 || v.skfx.length > X.CAP.fx) throw Error('상한 ' + id);
         limit = Math.max(limit, v.parts.length);
