@@ -146,6 +146,7 @@
 | 땅 미리 굽기 | 8.3.1. `src/view.js` 의 `DS.mapWarm`. 출전 창이 열려 있는 동안 싸움터의 땅 한 장을 구워 두고 `V.setScene` 이 쓴다. `startScenario` 에서 지도나 소품을 고치는 줄을 더하면 `mapWarm` 에도 같은 줄을 넣어야 한다(아니면 새로 굽는다). `tools/t_mapwarm.js`. |
 | 숙적 난입 | 8.3.0. `src/nemraid.js` (`DS.NEMRAID`). 살아 있는 숙적이 시나리오 싸움에 뛰어든다. 60초 안에 쓰러뜨리면 복수 보상과 함께 가주 모두의 필살 게이지가 가득 찬다. 쓰러진 적은 `sim.units` 에서 곧 지워지니 남은 수는 처음 수에서 빼서 센다. `tools/h_nemraid.js`, `tools/t_nemraid.js`. |
 | 합동 필살기 | 8.2.0. `src/jointult.js` (`DS.JOINT`). 인연(`u._wb.k`)으로 이어진 두 위인이 10초 안에 필살기를 이어 쓰면 둘째의 피해 × 1.25 와 함께 내리치는 한 방. 연무장과 결투, 11단 혼자 나가는 싸움에는 걸리지 않는다. 봇으로 재니 늘 인연 부대여도 난이도는 그대로다. `tools/h_joint.js`, `tools/t_joint.js`. |
+| 21~26화의 이야기 바탕 | 8.5.0. `src/scene6b.js` (그림 여섯, 별이 켜진 뒤의 층 하나씩). 붓은 `DS.scene6kit`, 명부에는 `DS.scene6reg()` 로 올린다(안 올리면 걸리지 않는다). 바뀌는 줄은 `src/storypic.js` `DS.LAND_CUE`, 글을 고치면 함께 고친다(`h_story6` 이 본다). `tools/t_landscene.js`. |
 | 비책 싸움 | 8.4.0. `src/duelpick.js` (`DS.DUELCARD`, `D.pk`, 명령 `c`). 결투의 첫 순간에 똑같은 셋에서 몰래 하나씩, 같으면 둘 다 사라진다. 세기는 같은 병과끼리 붙여 이긴 비율이 45~55%에 들게 맞췄다. 숫자를 바꾸면 다시 잰다. 시험에서 바로 싸움부터 보려면 `DS.DUELPICK.on = false`. `tools/h_duelpick.js`, `tools/t_duelpick.js`. |
 | 도전 결투의 재미 셋 | 8.1.0 (주인의 말). `src/duelfun.js`: 필살 대결(명령 `g`, 결과만 오간다. 누르는 때는 제 화면에서 잰다), 싸움터 뽑기(`DS.DUELFIELD`, 씨앗에서 정한다), 한마디(명령 `e`, 정해진 글만). `momentum.js` 끝에서 붙는다. 실시간의 두 기기가 같아야 하니 난수는 `sim.rand` 만 쓴다. `tools/h_duelfun.js`, `tools/h_live.js`, `tools/t_duelfun.js`. |
 | 무술대회의 보정 | 8.1.0 (주인의 말: 10단 이하는 모두 11단 레벨 1의 능력치로). `arena.js` 의 `DS.tourneySpec`, `TN.even`. 병과 배율 `cls` 는 이길 확률을 재서 맞춘 것이다. 1:1 대결과 전당에는 걸지 않는다. `tools/t_evenup.js`. |

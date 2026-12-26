@@ -201,7 +201,8 @@ function folk(g, x, y, h, o) {
   if (o.gear === 'spear') { line(g, [-20, 2, -20, -122], o.pole || c, 3); pfill(g, [-25, -120, -20, -140, -15, -120], o.pole || c); } else if (o.gear === 'bow') { g.beginPath(); g.arc(-10, -50, 34, PI * 0.62, PI * 1.38); g.strokeStyle = o.pole || c; g.lineWidth = 3; g.stroke(); } else if (o.gear === 'staff') { line(g, [-22, 2, -22, -104], o.pole || c, 3.4); el(g, -22, -110, 7, 7, o.gem || '#fff2c0'); } else if (o.gear === 'sword') { line(g, [-20, -36, -32, 2], o.pole || c, 4.4); }
   g.restore();
 }
-DS.scene6kit = { RING: RING, rnd: rnd, A: A, mix: mix, glow: glow, tint: tint, bank: bank, ridge: ridge, city: city, hanbit: hanbit, hoop: hoop, expo: expo, folk: folk, part: part, spark: spark, Paper: Paper };
+DS.scene6kit = { RING: RING, rnd: rnd, A: A, mix: mix, glow: glow, tint: tint, bank: bank, ridge: ridge, city: city, hanbit: hanbit, hoop: hoop, expo: expo, folk: folk, part: part, spark: spark, Paper: Paper,
+  poly: poly, pfill: pfill, line: line, el: el, rr: rr, blob: blob, smooth: sm_, curve: curve, lin: lin, rad: rad, water: water, hill: hill, lamp: lamp, flame: flame, snow: snow, lerp: lerp, h1: h1, f1: f1, ridgeAt: ridgeAt };      // 8.5.0 멈춘 별들의 땅 (scene6b.js) 이 같은 붓을 쓴다
 
 // ═════════ 1. starsTwenty — 위의 열, 아래의 열. 가운데 한 점에서 서로 이어진 모래시계 ═════════
 //   층: up 켜진 위쪽 별(수 또는 [번호…], 0) · down 켜진 아래쪽 별(10) · off 방금 꺼진 아래쪽 별(수 또는 번호들)
@@ -1292,6 +1293,7 @@ if (globalThis.customElements && !customElements.get('s6-pic')) customElements.d
 });
 function tag(k) { return function (L) { var o = norm(L); return '<s6-pic k="' + k + '" l="' + JSON.stringify(o).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></s6-pic>'; }; }
 DS.PIC = DS.PIC || {};
+DS.scene6reg = function () { Object.keys(S6).forEach(function (k) { if (!DS.PIC[k]) DS.PIC[k] = tag(k); }); };      // 뒤에 더한 그림(scene6b.js)도 이 손으로 명부에 올린다
 Object.keys(S6).forEach(function (k) { DS.PIC[k] = tag(k); });
 // 갈림길을 고르는 창: 그 화의 큰 그림을 빌려 건다
 [['choice_3', 'giantWalk', {}], ['choice_13', 'sandTower', { sunset: 1 }], ['choice_24', 'skyWorlds', { road: 1 }]].forEach(function (q) { if (!DS.PIC[q[0]]) DS.PIC[q[0]] = function () { return tag(q[1])(q[2]); }; });

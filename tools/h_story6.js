@@ -76,8 +76,8 @@ const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8'); (css.match(/co
 // 괄호: 합칠 때 닫는 괄호 하나가 빠지면 그 뒤의 모양이 통째로 죽는다. 끝에서 열린 채 남은 묶음이 없어야 한다 (옛 군더더기 닫는 괄호 둘은 −2)
 { const c = css.replace(/\/\*[\s\S]*?\*\//g, ''), d = c.split('{').length - c.split('}').length; if (d !== -2) say('style.css 괄호 ' + d); }
 // 바탕이 바뀌는 줄: 원고에 그 글이 꼭 한 번 있고, 그 바탕을 그리는 손이 있다
-{ const sc6 = fs.readFileSync(path.join(SRC, 'scene6.js'), 'utf8'), cue = new Function('var DS = {}; ' + /DS\.LAND_CUE = \{[\s\S]*?\n\};/.exec(fs.readFileSync(path.join(SRC, 'storypic.js'), 'utf8'))[0] + ' return DS.LAND_CUE;')();
+{ const sc6 = fs.readFileSync(path.join(SRC, 'scene6.js'), 'utf8') + fs.readFileSync(path.join(SRC, 'scene6b.js'), 'utf8'), cue = new Function('var DS = {}; ' + /DS\.LAND_CUE = \{[\s\S]*?\n\};/.exec(fs.readFileSync(path.join(SRC, 'storypic.js'), 'utf8'))[0] + ' return DS.LAND_CUE;')();
   for (const id in cue) { const ep = fs.readFileSync(path.join(SRC, '..', 'docs', 'story6', 'ep', ('0' + id).slice(-2) + '.js'), 'utf8'), cut = ep.search(/\n\s*outro:/);
-    for (const k of ['a', 'b']) cue[id][k].forEach(c => { const part = k === 'a' ? ep.slice(0, cut) : ep.slice(cut); if (c[0] && part.split(c[0]).length !== 2) say('바탕의 신호 ' + id + k + ' 「' + c[0] + '」'); if (!new RegExp('\\n  ' + c[1] + ': function').test(sc6)) say('바탕 그림 ' + c[1]); }); } }
+    for (const k of ['a', 'b']) cue[id][k].forEach(c => { const part = k === 'a' ? ep.slice(0, cut) : ep.slice(cut); if (c[0] && part.split(c[0]).length !== 2) say('바탕의 신호 ' + id + k + ' 「' + c[0] + '」'); if (!new RegExp('\\n  ' + c[1] + ': function|\\nS6\\.land_' + c[1] + ' = function').test(sc6)) say('바탕 그림 ' + c[1]); }); } }
 if (bad.length) { console.log(bad.slice(0, 80).join('\n')); console.log('FAIL ' + bad.length + '곳'); process.exit(1); }
 console.log('PASS 원고의 규칙 · 병과 열 × 갈림 넷 ' + n + '줄 · 소스의 글 ' + seen + '토막에 옛 이야기가 없다');

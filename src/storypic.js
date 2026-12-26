@@ -13,6 +13,12 @@ DS.storyPic = function (k, layer) {
 // 화마다 이야기가 선 곳: [그 줄부터 (줄에 든 글. 빈 글은 처음부터), 바탕, 층]. 적지 않은 화는 땅의 바탕을 쓴다. a 도입 · b 맺음. 글을 고치면 여기도 고친다 (h_story6 이 본다)
 DS.LAND_CUE = {
   1: { a: [['', 'noon', { hole: 1 }]], b: [['', 'noon', { hole: 1 }]] },
+  21: { a: [['', 'noon'], ['늑대네 밤의 나라였다', 'icewood']], b: [['', 'icewood'], ['얼음 숲은 따뜻한 비가 되었다', 'icewood', { rain: 1 }]] },
+  22: { a: [['', 'hatrail']], b: [['', 'hatrail'], ['하늘에 걸렸던 모자들이', 'hatrail', { gone: 1 }]] },
+  23: { a: [['', 'bigmarket']], b: [['', 'bigmarket'], ['온 시장이 한꺼번에 왁자해졌다', 'bigmarket', { lit: 1 }]] },
+  24: { a: [['', 'end', { dark: 1 }], ['구름을 뚫고, 하늘을 뚫고', 'skyroad']], b: [['', 'skyroad'], ['백 층의 길이 한꺼번에 흘렀다', 'skyroad', { lit: 1 }]] },
+  25: { a: [['', 'doorwood']], b: [['', 'doorwood'], ['마지막 소리까지 제 방을 찾았다', 'doorwood', { lit: 1 }]] },
+  26: { a: [['', 'ribtown']], b: [['', 'ribtown'], ['불티 만 개가 온 사막에', 'ribtown', { bloom: 1 }]] },
   27: { a: [['', 'burn']], b: [['', 'burn'], ['재 밑에서 풀이 올라왔다', 'burn', { green: 1 }]] },
   28: { a: [['', 'icesea']], b: [['', 'icesea'], ['그리고 정말로 갈라져서', 'icesea', { melt: 1 }], ['온 하늘이 다른 밤으로 바뀌었다', 'end', { dark: 1 }], ['밤이 걷혔다', 'icesea', { melt: 1 }]] },
   29: { a: [['', 'sunland']], b: [['', 'sunland'], ['처음으로 밤이 왔다', 'sunland', { night: 1 }], ['해가 둥실 떠올랐다', 'noon']] },
