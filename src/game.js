@@ -1177,7 +1177,13 @@ function select(id) {
   for (var k in G.chipEls) G.chipEls[k].el.classList.toggle('sel', k === u.id);
   chipFollow(u.id);      // 2.2.2: 밀어 보는 칩 줄에서 고른 가문이 보이게 (부드럽게)
 }
+function signalField(u) {
+  var s = G.sim;
+  return !u.arena && !G.stand && s.expRound == null &&
+    (s.mode === 'zone' || (s.mode === 'scn' && G.scn && !G.scn.pit));
+}
 function order(u, o) {
+  if (o && o.t === 'attack' && signalField(u)) o.signal = true;
   // 손으로 적을 짚은 첫 평타만. 자동, 기술, 갱도, 결투에는 명령을 보태지 않는다.
   if (o && o.t === 'attack' && G.scn && !G.scn.pit && !G.stand && G.sim.mode === 'scn') o.footing = true;
   softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
@@ -2016,7 +2022,10 @@ function rsvTap(u, id, b) {
   var why = sim.rsvNever(u, id); if (why) { deny(b, '못 씀', S.name + ': ' + why); return true; }
   cancelAim(); if (u.order && u.order.t === 'skill') u.order = null;
   if (S.ult) sim.reserveUlt(u.id, true); else sim.reserve(u.id, id);
-  A('ok'); haptic(8); setInfo(S.name + ' 예약. 쓸 수 있게 되면 가장 먼저 쓴다', 2600); updateActs(); chipRsv();
+  var hint = S.name + ' 예약';
+  if (!S.ult && DS.signalAttack(S) && signalField(u))
+    hint = u.order && u.order.signal ? '다른 적을 눌러 변경' : '적을 눌러 지정';
+  A('ok'); haptic(8); setInfo(hint, 2600); updateActs(); chipRsv();
   return true;
 }
 DS.rsvTap = function (sk) { var me = G.sim && G.sim.byId[G.sel], b = document.querySelector('#acts .act[data-sk="' + sk + '"]'); return me ? rsvTap(SK[sk] && SK[sk].ult ? ultU() || me : me, sk, b) : false; };      // 시험용

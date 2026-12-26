@@ -1588,6 +1588,9 @@ P.runOrder = function (u) {
       if (o.vow && (this.mode!=='zone' || this.leader!==u.id || DS.vowPack(this).indexOf(v)<0)) { u.order=null; return false; }
       if (!v || v.dead) { u.order = null; return false; }
       this.rouseNear(u, v);
+      // 손으로 짚은 적을 따라가며 예약도 살핀다. 쓰고 나도 평타 명령과 첫발은 남는다.
+      if (o.signal && u.auto && (u.rsv || u.rsvU) && v.aggro && !v.veil && !v.gone &&
+          !(v._invT > this.t) && this.rsvTry(u, this.foes(u), v)) return true;
       if (o.footing && DS.footOrder(this,u,v,o)) return true;
       return this.engage(u, v, 1, this.reach(u), function () { return this.attack(u, v); }, 80);
     case 'skill':
@@ -1973,17 +1976,46 @@ P.rsvTarget = function (u, S, foes) {
   }
   return null;
 };
+// 쏠 때마다 현재 칸에서 다시 겨눈다. 아군 지원과 소환은 적에게 돌리지 않는다.
+DS.signalAttack = function (S) {
+  return !!(S && !S.item && (S.tg === 'enemy' || S.tg === 'dir' || S.tg === 'tile' ||
+    (S.tg === 'self' && S.side === 'enemy')));
+};
+P.signalPlan = function (u, S, v) {
+  if (!DS.signalAttack(S) || !v || v.side !== 'enemy' || v.dead || v.gone || v.veil || v._invT > this.t) return null;
+  if (S.tg === 'enemy') {
+    var d = dist(u,v);
+    return d >= S.rng[0] && d <= S.rng[1] ? {t:v, ids:[v.id]} : null;
+  }
+  if (DS.windSkill(u,S)) {
+    var a = DS.windPlan(this,u,S,v);
+    return a && {t:{x:a.x,y:a.y}, ids:a.ids};
+  }
+  var s = this, best = null;
+  function aim(t) {
+    var vs = s.victims(u,S,s.areaTiles(u,S,t.x,t.y));
+    if (vs.indexOf(v) >= 0 && (!best || vs.length > best.ids.length))
+      best = {t:S.tg === 'self' ? null : t, ids:vs.map(function (x) { return x.id; })};
+  }
+  if (S.tg === 'self') aim(u);
+  else if (S.tg === 'tile') {
+    var pt = nearT(v,u.x,u.y), r = DS.fpTile(pt.x,pt.y,u);
+    if (r >= S.rng[0] && r <= S.rng[1]) aim(pt);
+  }
+  else DIR.forEach(function (dd) { aim({x:u.x+dd[0],y:u.y+dd[1]}); });
+  return best;
+};
 // 예약을 살핀다. true = 이번 생각은 예약이 썼다(쓰거나 틱을 모으며 기다림)
-P.rsvTry = function (u, foes) {
+P.rsvTry = function (u, foes, mark) {
   if (u.rsvU && u.ult && (u.uc || 0) >= 100 && foes.length && !(u.fx && u.fx.seal)) {      // 필살기: 가득 차면 보통 자동 겨눔으로 (틱이 모자라면 모은다)
     if (u.gauge < this.skCost(u, SK[u.ult])) { u.saving = true; this.wait(u, 0.2); return true; }
-    if (this.aiUlt(u, foes)) { u.rsvU = false; u.saving = false; this.emit({ t: 'rsvCast', id: u.id, sk: u.ult }); return true; }
+    if (this.aiUlt(u, foes, mark)) { u.rsvU = false; u.saving = false; this.emit({ t: 'rsvCast', id: u.id, sk: u.ult }); return true; }
   }
   var id = u.rsv, S = id && SK[id]; if (!S) { if (id) u.rsv = null; return false; }
   if (u.fx && u.fx.seal) return false;
   if ((u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0) return false;      // 마나 · 재사용을 기다린다 (그동안 aiSkill 이 마나 드는 다른 기술을 막는다)
   if (u.hp < u.mhp * 0.3 && this.inv.herb > 0 && u.gauge >= TK.item) return false;      // 숨이 넘어가면 제 약초가 먼저
-  var tg = this.rsvTarget(u, S, foes); if (!tg) return false;
+  var tg = mark && DS.signalAttack(S) ? this.signalPlan(u,S,mark) : this.rsvTarget(u, S, foes); if (!tg) return false;
   if (u.gauge < this.skCost(u, S)) { u.saving = true; this.wait(u, 0.2); return true; }
   if (this.cast(u, id, tg.t)) { u.rsv = null; u.saving = false; u.actT = this.t; u.owe = false; this.emit({ t: 'rsvCast', id: u.id, sk: id }); return true; }
   return false;
@@ -2286,13 +2318,14 @@ P.aiMerc = function (u) {
 // ── r32 필살기 자동 사용: 게이지가 가득하고, 지금 선 자리에서(걷지 않고) 쓸 만한 대상이 있으면 쓴다. 난수를 부르지 않는다.
 //   공격: 보스가 있으면 보스를 맞힐 때, 아니면 둘 이상 맞을 때 (한 사람 기술은 체력이 넉넉한 적에게). 치유: 70% 아래 둘 이상이거나 지휘관 40% 아래.
 //   가호: 큰 싸움(보스 또는 적 셋 이상)에서 받을 이가 둘 이상(자기만 받는 것은 곁에 적이 있을 때). 소환: 적 둘 이상, 부른 이가 없을 때.
-P.aiUlt = function (u, foes) {
+P.aiUlt = function (u, foes, mark) {
   var id = u.ult, S = SK[id]; if (!S || !((u.uc || 0) >= 100) || !foes.length) return false;
   if (u.fx && u.fx.seal) return false;
   if (u.gauge < this.skCost(u, S)) return false;
   var nt, self = this, e0 = S.eff[0], boss = foes.some(function (f) { return f.role === 'boss'; }), big = boss || foes.length >= 3, r0 = S.rng ? S.rng[0] : 0, r1 = S.rng ? S.rng[1] : 0, i, v, d;
   function cnt(vs) { var n = 0, b = false; vs.forEach(function (x) { n += x.role === 'boss' ? 2 : 1; if (x.role === 'boss') b = true; }); return { n: n, b: b }; }
   function good(c) { return c.n >= 2; }
+  function goodTile(c) { return c.n >= 3 || (c.b && c.n >= 2); }
   if (e0.t === 'summon') {
     var have = this.units.some(function (m) { return !m.dead && m.owner === u.id && m.role === 'summon'; });
     return !have && foes.length >= 2 && this.cast(u, id, null);
@@ -2310,6 +2343,14 @@ P.aiUlt = function (u, foes) {
     return (low >= 2 || crit) && this.cast(u, id, null);
   }
   if (S.tg === 'multi') return (foes.length >= 2 || boss) && this.cast(u, id, null);
+  // 예약 필살기도 평소 아끼는 기준을 그대로 쓴다. 직접 짚은 적을 뺀 다른 무리에는 쓰지 않는다.
+  if (mark && S.tg === 'enemy') foes = [mark];
+  else if (mark && DS.signalAttack(S)) {
+    var plan = this.signalPlan(u,S,mark);
+    if (!plan) return false;
+    var hits = cnt(plan.ids.map(function (k) { return self.byId[k]; }));
+    return (S.tg === 'tile' ? goodTile(hits) : good(hits)) && this.cast(u,id,plan.t);
+  }
   if (S.tg === 'enemy') {
     var best = null, bs = -1;
     for (i = 0; i < foes.length; i++) { v = foes[i]; d = dist(u, v); if (d > r1 || d < r0) continue; var sc = (v.role === 'boss' ? 1e6 : 0) + v.hp; if (sc > bs) { bs = sc; best = v; } }
@@ -2320,7 +2361,7 @@ P.aiUlt = function (u, foes) {
   if (S.tg === 'tile') {
     var bt = null, bc = { n: 0, b: false };
     for (i = 0; i < foes.length; i++) { v = foes[i]; d = dist(u, v); if (d > r1 || d < r0) continue; var c = cnt(this.victims(u, S, this.areaTiles(u, S, (nt = nearT(v, u.x, u.y)).x, nt.y))); if (c.n > bc.n) { bc = c; bt = nt; } }
-    return !!bt && (bc.n >= 3 || (bc.b && bc.n >= 2)) && this.cast(u, id, { x: bt.x, y: bt.y });
+    return !!bt && goodTile(bc) && this.cast(u, id, { x: bt.x, y: bt.y });
   }
   if (S.tg === 'self') { var cs = cnt(this.victims(u, S, this.areaTiles(u, S, u.x, u.y))); return good(cs) && this.cast(u, id, null); }
   if (S.tg === 'dir') {
