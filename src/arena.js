@@ -219,6 +219,7 @@ DS.arenaDuel = function (a, b, o) {
     return ev;
   };
   D.run = function (max) { var n = 0; while (!D.done && n++ < (max || 4000)) D.step(0.05); return D; };      // 시험용: 끝까지
+  if (o.rps && DS.rpsAttach) DS.rpsAttach(D, o.live ? { live: 1 } : o.rps);      // 7.0.0 도전 결투: 가위바위보와 기세 (momentum.js)
   return D;
 };
 
@@ -386,7 +387,7 @@ function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + '
 function webOn() { return !!(CH.mock || (DS.OnlineBE && DS.OnlineBE.name === 'firebase')); }
 function sprOf(e, px) {
   var Ui = U(), s = G().save;
-  if (e.lk && DS.SPR && DS.SPR[e.lk[0]]) return Ui.sprTag(e.lk[0], e.lk[1] || '', px * (e.lk[2] || 1));      // 2.27.0 전당 챔프: 굳힌 모습
+  if (e.lk && (DS.hallLookOK ? DS.hallLookOK(e.lk[0]) : DS.SPR && DS.SPR[e.lk[0]])) return Ui.sprTag(e.lk[0], e.lk[1] || '', px * (e.lk[2] || 1));      // 2.27.0 전당 챔프: 굳힌 모습
   if (e.champ) return Ui.sprTag(DS.lookName(e.champ.cls, e.champ.tier, e.champ.tk), '', px);
   if (e.key === 'h') return Ui.charSpr(heroOf(s), px);
   if (e.seat === 'bear') return Ui.charSpr(e.ch, px, null, e.m);
@@ -508,6 +509,10 @@ function onClick(ev) {
   if (k === 'x') { DS.arenaClose(); return; }
   if (k === 'exp') { DS.expOpen(); return; }
   if (k === 'lv' && ST.hall && ST.hall.live) { if (ST.phase === 'fight') ST.hall.live.click(t, ST.D, ST.view); return; }
+  if (k === 'rps') {      // 7.0.0 가위바위보를 낸다
+    var Dr = ST.D, pr = +t.dataset.p, ir = +t.dataset.id; if (!Dr || !Dr.rps || Dr.rps.id !== ir || ST.rpk && ST.rpk.id === ir) return;
+    var okr = ST.hall.live ? ST.hall.live.rps(pr, ir) : Dr.rpsPick('arA', pr, ir); if (okr) ST.rpk = { id: ir, a: pr }; A(okr ? 'ok' : 'deny'); return;
+  }
   if (k === 'tskip' && ST.hall) { var Dh = ST.D; if (!Dh || ST.phase === 'ko' || ST.phase === 'done') return; A('tap'); if (ST.phase === 'intro') begin(); Dh.run(); Dh.sim.drain(); return; }      // 2.27.0 전당 결투: 결과만
   if (k === 'mode' || k.charAt(0) === 't' && k !== 'tab') { if (tClick(k, t)) return; }
   if (k === 'slot') { ST.slot = +t.dataset.s; if (ST.slot === 0 && ST.tab === 'champ') ST.tab = 'own'; A('tap'); draw(); return; }
@@ -532,10 +537,11 @@ function start() {
   var a = specFor(ST.sel[0]), b = specFor(ST.sel[1]);
   if (!a || !b) { U().toast('그 사람을 세울 수 없다'); ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.scr = 'fight'; ST.pause = false; draw();
-  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall && ST.hall.seed ? { seed: ST.hall.seed, live: ST.hall.live ? 1 : 0 } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
+  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
   var cv = ST.root.querySelector('.ar-cv'), V = new DS.View(cv);
-  ST.view = V; V.mtag = 'all'; V.liveDuel = !!D.live;      // 실시간 결투는 두 기기 모두 한 틱에 0.05초
+  ST.view = V; V.mtag = 'all'; V.liveDuel = !!D.live;      // 실시간 결투는 두 기기가 같은 걸음으로 간다
+  ST.rpk = null;
   V.setScene(D.sim, { rows: AR.map, theme: 'highland', seed: 39, pois: [], decor: [] });
   V.focus = null; V.inset = { top: 0, bottom: 0 };
   ST.last = performance.now();
@@ -566,7 +572,8 @@ function loop(now) {
   var D = ST.D, evs = [], slow = 1;
   if (ST.koAt) { var kt = (now - ST.koAt) / 1000; slow = kt < 1.3 ? 0.28 : 1; }
   try {
-    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : D.step(dt * DS.spdOf());
+    ST.view.pace = !ST.hall ? 1 : D.rps && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
+    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.spdOf() * (DS.DUEL_PACE || 1), false, dt) : D.step(dt * DS.spdOf());
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
     ST.view.frame(dt * slow, evs);
     if (ST.koAt && ST.loser) ST.view.vu[ST.loser] && (ST.view.vu[ST.loser].alpha = 0.45);
@@ -597,7 +604,11 @@ function hud() {
     el.classList.toggle('low', f < 0.3);
     var ub = el.querySelector('.ar-ub'); ub.hidden = !u.ult; if (u.ult) { ub.querySelector('u').style.width = Math.min(100, u.uc || 0).toFixed(0) + '%'; ub.classList.toggle('full', (u.uc || 0) >= 100); }
   });
-  var c = r.querySelector('.ar-clock'); if (c) c.textContent = mmss(D.t);
+  if (D.mo && DS.rpsView && ST.phase !== 'done') {
+    var me = ST.hall.live && ST.hall.live.side ? ST.hall.live.side : 'arA';
+    DS.rpsView({ D: D, me: me, root: r, view: ST.view, say: castSay, pend: ST.rpk, name: function (s) { return nameOf(s === 'arA' ? D.A : D.B); } });
+  }
+  var c = r.querySelector('.ar-clock'); if (c) c.textContent = mmss(D.wt != null ? D.wt : D.t);
 }
 function finish() {
   var D = ST.D, V = ST.view, g = G(), s = g.save;
@@ -613,7 +624,7 @@ function finish() {
   if (ST.hall) hallSettle(D);      // 2.27.0 전당 결투: 전당 기록만 (연무장 재미 기록에는 넣지 않는다)
   else if (ST.T) tResolve(ST.M, wk);      // 무술대회: 대진표와 배팅만 (1:1 재미 기록에는 넣지 않는다)
   else try { recAdd(s, wk, lk, champ); U().persist(); } catch (x) {}
-  ST.res = { win: win, lose: lose, how: D.how, t: D.t, dmg: D.dmg, ults: D.ults };
+  ST.res = { win: win, lose: lose, how: D.how, t: D.wt || D.t, dmg: D.dmg, ults: D.ults, mo: D.mo };
   castSay(ST.T && ST.lastR && ST.lastR.m === ST.M && ST.lastR.cast ? ST.lastR.cast : D.how === 'out' ? nameOf(lose) + ' 쪽이 자리를 떴습니다. ' + nameOf(win) + '의 승리.' : sayIn(L.duel, D.how === 'ko' ? 'ko' : 'time', { w: nameOf(win), l: nameOf(lose) }));
   ST.tm = setTimeout(function () { if (ST && ST.D === D) bark(win, 'win'); }, 1000);
   ST.tm2 = setTimeout(function () { if (ST && ST.D === D) result(); }, U().calm() ? 700 : 1900);
@@ -665,7 +676,7 @@ function hallSettle(D) {
 function hallResult(el, R) {
   var o = ST.hall, info = ST.hallRes || {}, me = entry('x:a'), th = entry('x:b'), meB = !!(o.b && o.b.mine && !(o.a && o.a.mine)), won = R.win === (meB ? ST.D.B : ST.D.A);      // 5.3.0: 실시간 결투의 손님은 홍 쪽이 나다
   var ko = ST.root.querySelector('.ar-ko'); if (ko) ko.hidden = true;
-  function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + '</span></li>'; }
+  function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + (R.mo && R.mo[u.id] ? ' · 기세 ' + DS.moPct(R.mo[u.id]) : '') + '</span></li>'; }
   var we = R.win === ST.D.A ? me : th;
   el.innerHTML = '<div class="ar-rcard ' + (won ? 'hlwin' : 'hllose') + '"><small class="ar-rk">' + (R.how === 'ko' ? '쓰러뜨려 끝났다' : R.how === 'out' ? '한쪽이 자리를 떠서 끝났다' : '판정으로 끝났다') + '</small><span class="ar-rsp">' + sprOf(we, 4) + '</span><span class="ar-rcr">' + crestOf(we, 28) + '</span>' +
     '<h2>' + (won ? '승리' : '패배') + '</h2><p class="ar-rsub">' + esc(we.name) + ' 승 · ' + esc(o.line ? o.line(info) : '') + '</p>' +

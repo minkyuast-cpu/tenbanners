@@ -25,14 +25,16 @@ DS.squadPack = function (s, full) {
     var out = lord || party.indexOf(c.id) >= 0, wi = p && own(DS.WI, p.wi) ? p.wi : '', sx = p && (p.x === 'f' || p.sx === 'f');
     var nm = wi || String(lord ? DS.charName(c, s) : p.n || '').replace(/[,;|]/g, '').slice(0, 10), g = out || full;
     return [c.cls, c.L | 0, nm, (lord ? B.lord : 0) | (out ? B.out : 0) | (p && p.wa ? B.aw : 0) | (wi ? B.wi : 0) | (sx ? B.f : 0), g ? gearTxt(c.w) : '', g ? gearTxt(c.a) : ''].join(',').replace(/,+$/, '');
-  }).filter(Boolean).slice(0, MAX).join(';');
+  }).filter(Boolean).slice(0, MAX).concat(['@,' + Math.max(1, (s.eg && s.eg.gen) | 0) + ',' + Math.max(0, Math.round((s.lg && +s.lg.pts) || 0))]).join(';');      // 7.0.0: 맨 끝에 가문의 명성 (몇 대째 · 위업 점수). 옛 판은 모르는 칸이라 건너뛴다
 };
+// 부대 글에 실린 가문의 명성 → { g: 몇 대째, n: 등급 이름, r: 등급 번호 }
+DS.squadHouse = function (t) { var m = typeof t === 'string' && t.length <= 900 && /(?:^|;)@,(\d{1,3}),(\d{1,7})$/.exec(t); if (!m || !DS.lgRank || !DS.LG) return null; var p = +m[2]; return { g: Math.max(1, +m[1]), n: DS.LG.ranks[DS.lgRank(p)].n + (DS.lgStars(p) ? ' ' + DS.lgStars(p) + '별' : ''), r: DS.lgRank(p) }; };
 function cleanName(v) { v = String(v || '').trim(); return v.length <= 10 && /^[가-힣A-Za-z0-9 .]+$/.test(v) && !(DS.NAME_BAN || []).some(function (w) { return v.toLowerCase().replace(/ /g, '').indexOf(String(w).toLowerCase()) >= 0; }) ? v : ''; }
 function gearOK(t) { if (!t || !/^[A-Za-z0-9_]+\.[A-Za-z0-9]+(\+\d{1,2})?$/.test(t)) return null; var g = null; try { g = DS.gear(t); } catch (x) { g = null; } return g && g.name ? g : null; }
 DS.squadRead = function (t) {
   if (typeof t !== 'string' || !t || t.length > 900) return null;
   var out = [], seen = {}, lord = 0;
-  t.split(';').slice(0, MAX).forEach(function (r) {
+  t.split(';').filter(function (r) { return r.charAt(0) !== '@'; }).slice(0, MAX).forEach(function (r) {
     var a = r.split(','), C = own(DS.CLASSES, a[0]) ? DS.CLASSES[a[0]] : null, L = +a[1], f = +a[3]; if (!C || seen[a[0]] || !(L >= 1 && L <= 200 && L === Math.floor(L)) || !(f >= 0 && f < 32 && f === Math.floor(f))) return;
     var wi = f & B.wi && own(DS.WI, a[2]) ? DS.WI[a[2]] : null; if (f & B.lord) { if (lord) return; lord = 1; } seen[a[0]] = 1;
     out.push({ cls: a[0], L: L, tier: DS.tierOfL(L), lv: DS.lvOfL(L), wi: wi ? wi.id : '', n: wi ? (f & B.aw && wi.at ? wi.n : wi.n) : cleanName(a[2]) || C.name, lord: !!(f & B.lord), out: !!(f & B.out), aw: !!(wi && f & B.aw), sx: wi ? wi.look && wi.look.sx || 'm' : f & B.f ? 'f' : 'm', w: gearOK(a[4]), a: gearOK(a[5]) });
@@ -40,7 +42,7 @@ DS.squadRead = function (t) {
   return out.length && lord === 1 ? out : null;
 };
 // 공개 기록에 싣는 칸 (online.js 가 400자를 넘으면 이 칸부터 뺀다)
-(DS.onlineXP = DS.onlineXP || []).push(function (s) { if (!s || (DS.watchAllow && !DS.watchAllow(s))) return null; var q = DS.squadPack(s, 0); return q && q.length <= 340 ? { sq: q } : null; });
+(DS.onlineXP = DS.onlineXP || []).push(function (s) { if (!s || (DS.watchAllow && !DS.watchAllow(s))) return null; var q = DS.squadPack(s, 0); return q && q.length <= 356 ? { sq: q } : null; });
 
 if (typeof document === 'undefined' || !DS.ui) return;
 var U = DS.ui, esc = U.esc;

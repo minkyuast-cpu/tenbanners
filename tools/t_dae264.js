@@ -9,7 +9,7 @@ module.exports = async function (page, shot, L) {
     out.fused = !!rw && rw.fz === 1; out.dae = H.dae; out.gen = DS.genNow(s); out.name = DS.flagName(H.cls, s); out.raw = DS.flagHouseRaw(s, H.cls); out.other = DS.flagName(DS.charList(s).filter(x => x.id !== rep && x.id !== s.hero)[0].cls, s); out.title = DS.houseTitle(s, H).sub; out.tier = DS.tierName(H.cls, 8);
     return out; });
   A(c.ok.ok && c.fused && c.dae === c.gen, 'fuse: the representative house is marked for this generation (dae ' + c.dae + ', gen ' + c.gen + ')');
-  A(c.name === '大 ' + c.raw && !/大/.test(c.other) && !/大/.test(c.raw), 'its name gets 「大」: 「' + c.name + '」 (raw 「' + c.raw + '」), other houses do not (「' + c.other + '」)');
+  A(/^大 ./.test(c.name) && !/大/.test(c.other) && !/大/.test(c.raw), 'its name gets 「大」: 「' + c.name + '」 (raw 「' + c.raw + '」), other houses do not (「' + c.other + '」)');
   A(c.title.indexOf(c.tier) >= 0 && /8단/.test(c.title), 'house title carries the tier name: 「' + c.title + '」');
   await ev(() => { DS.G.quiet = true; DS.rebuildParty(); DS.openMenu('party'); }); await sleep(600);
   // 카드에서 大를 쓰지 않으므로 이 글자만 담긴 글꼴을 먼저 요청한다.

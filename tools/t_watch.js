@@ -34,11 +34,12 @@ module.exports = async function (page, shot, L) {
   }, nw);
   await list(true); await L.sleep(600);
   c = await ev(0, () => {
-    const b = document.querySelector('#wtNow'), r = [...b.querySelectorAll('.wtrow')], f = e => { const q = e.getBoundingClientRect(); return [q.width, q.height, q.right]; };
-    return { h: b.querySelector('h4').textContent, first: document.querySelector('#onlBox').firstElementChild === b, rows: r.map(x => x.querySelector('.tx').textContent), me: r[0].classList.contains('me') && !r[0].querySelector('button'), btn: r.slice(1).map(x => [...x.querySelectorAll('button')].map(y => y.textContent + (y.getAttribute('aria-disabled') || ''))), fit: [...b.querySelectorAll('button')].every(x => { const q = f(x); return q[0] >= 44 && q[1] >= 44 && q[2] <= innerWidth; }), over: document.documentElement.scrollWidth <= innerWidth, old: !!document.querySelector('#onlBox .onl-list'), html: !!b.querySelector('.tx b b') };
+    const b = document.querySelector('#onlBox'), r = [...b.querySelectorAll('.onl-list .orow')], f = e => { const q = e.getBoundingClientRect(); return [q.width, q.height, q.right]; };
+    return { now: !!document.querySelector('#wtNow'), rows: r.map(x => [x.querySelector('.tx').textContent, !!x.querySelector('.onl-on'), [...x.querySelectorAll('button')].map(y => y.textContent).join()]), fit: [...b.querySelectorAll('.orow button')].every(x => f(x)[1] >= 43.5 && f(x)[2] <= innerWidth), html: !!b.querySelector('.onl-list .tx b b') };
   });
-  A(/지금 접속한 사람 3명/.test(c.h) && c.first && c.me && c.rows.length === 3 && /새벽.*나/.test(c.rows[0]) && /이두울/.test(c.rows[1]) && /달빛 가문/.test(c.rows[1]) && /전민동/.test(c.rows[1]) && !c.html, 'the online list sits on top of the tab: me first, then who is here (name, house, place) ' + JSON.stringify(c.rows));
-  A(c.btn[0].join() === '구경,도전' && c.btn[1].join() === '구경true' && c.fit && c.over && c.old, 'buttons: watch (dim when that person turned it off), fight only for a person with a champ, 44px, nothing runs over the edge, the old list follows');
+  const rw = re => c.rows.filter(x => re.test(x[0]))[0];
+  A(!c.now && c.rows.length === 3 && rw(/이두울/)[1] && rw(/박셋/)[1] && !rw(/옛사람/)[1] && !c.html, '7.0.0: one list only; who is here is marked in the row, a name with tags stays text ' + JSON.stringify(c.rows));
+  A(rw(/이두울/)[2] === '도전,구경' && rw(/박셋/)[2] === '도전' && rw(/옛사람/)[2] === '도전' && c.fit, 'buttons: fight for everyone, watch only for who is here and allows it, 44px');
   await shot('list');
   await ev(0, () => DS.ui.closeAll());
 
@@ -214,7 +215,7 @@ module.exports = async function (page, shot, L) {
   A(await until(0, () => { const b = document.querySelector('#onlChip'); return !b.hidden && b.textContent === '접속 3명'; }, 6000), 'a small chip in town: 접속 3명'); await shot('chip');
   c = await ev(0, () => { const b = document.querySelector('#onlChip').getBoundingClientRect(), t = document.querySelector('#bot').getBoundingClientRect(); const q0 = window.__q; for (let i = 0; i < 20; i++) DS.watchChip(); return { ok: b.width >= 44 && b.height >= 44 && b.right <= innerWidth && b.bottom <= innerHeight, over: !(b.right > t.left && b.left < t.right && b.bottom - 6 > t.top && b.top < t.bottom), q: window.__q - q0 }; });
   A(c.ok && c.over && c.q === 0, 'it is big enough to press, sits above the bar, and reads once in three minutes ' + JSON.stringify(c));
-  await page.click('#onlChip'); A(await until(0, () => !!document.querySelector('#app .ov.menu #wtNow'), 3000), 'pressing it opens the list');
+  await page.click('#onlChip'); A(await until(0, () => !!document.querySelector('#app .ov.menu #onlBox .onl-list'), 3000), 'pressing it opens the list');
   await ev(0, () => { DS.ui.closeAll(); const z = Object.keys(DS.ZONES).find(k => !DS.ZONES[k].town); DS.enterZone(z); }); A(await until(0, () => document.querySelector('#onlChip').hidden, 5000), 'outside of town the chip is gone');
   await ev(0, () => { const O = DS.Online; O.uid = null; DS.enterZone('haemil'); O.players = []; DS.openMenu('online'); }); await L.sleep(500);
   A(await ev(0, () => !document.querySelector('#wtNow') && !!document.querySelector('#onlBox .onl-me')), 'signed out: only the old guide');

@@ -4,7 +4,7 @@ const DS = require('./load.js')();
 let fail = 0; const A = (c, m) => { if (!c) { fail++; console.log('FAIL ' + m); } else console.log('  ok ' + m); };
 function champ(cls, L) { const s = DS.newSave('김시험', cls); s.chars[s.hero].L = L; if (DS.pSync) DS.pSync(s); return DS.arenaSpec(s, 'h'); }
 const SP = { inf: champ('inf', 60), mag: champ('mag', 60), arc: champ('arc', 55), cav: champ('cav', 62) };
-function duel(ka, kb, seed) { const a = JSON.parse(JSON.stringify(SP[ka])), b = JSON.parse(JSON.stringify(SP[kb])); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, { seed, live: 1 }); }
+function duel(ka, kb, seed) { const a = JSON.parse(JSON.stringify(SP[ka])), b = JSON.parse(JSON.stringify(SP[kb])); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, { seed, live: 1, rps: 1 }); }
 function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 // 한 판: lat = 통로가 늦는 ms (± jit) · every = 소식을 내는 틈 ms · drop = 소식이 사라질 몫. 통로는 「마지막 것만」 남긴다
 function play(o) {
@@ -17,6 +17,8 @@ function play(o) {
     // 사람 손: 가끔 누른다
     if (!Dh.done && R() < o.rate) { const r = R(); H.input(r < 0.5 ? 'k' : r < 0.7 ? 'u' : r < 0.9 ? 'm' : 'a', r < 0.5 ? Math.floor(R() * 4) : r < 0.9 ? 2 + Math.floor(R() * 8) : (R() < 0.5 ? 1 : 0), 2 + Math.floor(R() * 6)); cmds++; }
     if (!Dg.done && R() < o.rate) { const r = R(); G.input(r < 0.5 ? 'k' : r < 0.7 ? 'u' : r < 0.9 ? 'm' : 'a', r < 0.5 ? Math.floor(R() * 4) : r < 0.9 ? 2 + Math.floor(R() * 8) : (R() < 0.5 ? 1 : 0), 2 + Math.floor(R() * 6)); cmds++; }
+    // 7.0.0 가위바위보: 두 사람이 저마다 조금 뒤에 낸다 (가끔은 내지 않아 저절로 나간다)
+    if (o.rate) [[H, Dh, 'arA'], [G, Dg, 'arB']].forEach(([X, D, s]) => { const q = D.rps; if (q && q.res == null && q.pick[s] == null && X.asked !== q.id && R() < 0.02) { X.asked = q.id; if (R() < 0.8) { X.input('r', Math.floor(R() * 3), q.id); cmds++; } } });
     H.pump(now); G.pump(now);
     if (now >= nextH) { nextH = now + o.every; if (R() >= o.drop) wire.push([now + o.lat + (R() - 0.5) * 2 * o.jit, 'g', JSON.stringify(H.out())]); }
     if (now >= nextG) { nextG = now + o.every; if (R() >= o.drop) wire.push([now + o.lat + (R() - 0.5) * 2 * o.jit, 'h', JSON.stringify(G.out())]); }
@@ -59,5 +61,19 @@ function play(o) {
   A(flat(o.c) && flat(o.x) && o.c.length === 2 && typeof o.c[0] === 'string' && o.x.length > 0 && typeof o.x[0] === 'string' && JSON.stringify(o).indexOf('undefined') < 0, 'what goes on the line has no array inside an array: ' + JSON.stringify(o).slice(0, 90));
   A(!H.input('constructor', 0, 0) && !H.input('__proto__', 0, 0) && !H.input(['k'], 0, 0), 'odd command names are refused');
   let n = 0; for (let i = 0; i < 60; i++) if (H.input('m', 2, 2)) n++; A(n <= 40 && H.out().c.length <= 40, 'the host stops taking commands once 40 are waiting for the other side (' + n + ')'); }
+// ⑦ 7.0.0 가위바위보와 기세
+{ const w = DS.rpsWin; A(w(1, 0) === 1 && w(2, 1) === 1 && w(0, 2) === 1 && w(0, 1) === -1 && w(2, 0) === -1 && w(1, 1) === 0, 'rock beats scissors, paper beats rock, scissors beat paper');
+  const mk = (o) => { const a = JSON.parse(JSON.stringify(SP.inf)), b = JSON.parse(JSON.stringify(SP.cav)); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, Object.assign({ seed: 71 }, o)); };
+  // 언제나 이기는 손을 내면: 셋 다 이겨 +60% / -60%, 멈춘 동안 싸움이 흐르지 않는다
+  let D = mk({ rps: { me: 'arA' } }), froze = true, ids = [], hp = [];
+  for (let i = 0; i < 20000 && !D.done; i++) { const q = D.rps, t0 = D.sim.t; if (q && ids.indexOf(q.id) < 0) { ids.push(q.id); hp.push(Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp)); }
+    if (q && q.res == null && q.pick.arB != null && q.pick.arA == null) A(D.rpsPick('arA', (q.pick.arB + 1) % 3, q.id), 'the pick is taken'); D.step(0.0125, false, 0.025); if (q && D.sim.t !== t0) froze = false; }
+  A(D.done && froze && ids.length >= 1 && ids.length <= 3 && D.mo.arA === ids.length && D.mo.arB === -ids.length, 'winning every throw piles up +20% each, the other side loses as much, the fight stands still meanwhile (' + ids.length + ' throws at ' + hp.map(x => Math.round(x * 100)).join() + '%, ' + D.mo.arA + '/' + D.mo.arB + ')');
+  // 피해가 정말 그만큼 달라진다
+  D = mk({ rps: { me: 'arA' } }); const h0 = D.B.hp; D.mo.arA = 1; D.sim.hurt(D.B, 100, D.A, {}); const d1 = h0 - D.B.hp; D.mo.arA = -2; D.sim.hurt(D.B, 100, D.A, {}); const d2 = h0 - D.B.hp - d1;
+  A(d1 === 120 && d2 === 60, 'one win = 120% damage, two losses = 60% (' + d1 + ', ' + d2 + ')');
+  D = mk({ rps: { me: 'arA' } }); D.B.hp = D.B.mhp * 0.65; D.step(0.05); const q0 = D.rps; A(q0 && !D.rpsPick('arA', 1, q0.id + 1) && !D.rpsPick('arA', 5, q0.id) && D.rpsPick('arA', 1, q0.id) && !D.rpsPick('arA', 2, q0.id), 'late, odd or second picks are refused');
+  D = mk({ rps: { me: 'arA' } }); D.run(); A(D.done && D.rn >= 1 && D.rlog.length >= D.rn, 'skipping to the result still throws for both (' + D.rn + ')');
+  D = mk({}); D.run(); A(D.done && !D.mo && D.rps === undefined, 'house duels in the yard keep the old rules'); }
 console.log(fail ? 'FAILED ' + fail : 'ALL OK');
 process.exit(fail ? 1 : 0);

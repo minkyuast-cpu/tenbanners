@@ -1029,9 +1029,9 @@ V.frame = function (dt, evs) {
   var fxl = DS.fxLite(); this.fxK = fxl ? 0.55 : 1; this.lite = fxl || this.lowFx;      // 2.2.5 설정 「효과」 (가볍게: 알갱이 절반 남짓 · 덧그림 없이) · 느린 기기(lowFx)는 덧그림만 줄인다
   // r7: 프레임이 꾸준히 늦으면(평균 28ms↑, 중저가 폰) 이 장면 동안은 덧그림(빛·물비늘·비)을 끈다 — 켰다 껐다 하지 않게 장면 끝까지 유지
   this.ema = (this.ema || 0.016) * 0.97 + dt * 0.03; if (!this.lowFx && this.ema > 0.028 && this.time > 3) this.lowFx = true;
-  var Gs = DS.G && DS.G.save; this.spd = this.liveDuel ? 1 : DS.spdOf(Gs && Gs.opt && Gs.opt.speed);      // 실시간 결투는 상대와 같은 시계로 본다
+  var Gs = DS.G && DS.G.save; this.spd = (this.liveDuel ? 1 : DS.spdOf(Gs && Gs.opt && Gs.opt.speed)) * (this.pace || 1);      // 실시간 결투는 상대와 같은 시계로 본다
   if (this.spot) this.spd = Math.min(this.spd, 1);      // 2.12.1: 큰 기술 동안은 1배속 (game.js 가 엔진도 1배로 묶는다)
-  this.spdV = Math.max(1, Math.min(2, this.spd));      // 1.0.4: 화면의 걸음·예고도 배속을 따른다 (전에는 걸음 그림이 늘 1배속이라 필드에서 배속이 안 먹는 것처럼 보였다)
+  this.spdV = Math.max(Math.min(1, this.pace || 1), Math.min(2, this.spd));      // 1.0.4: 화면의 걸음·예고도 배속을 따른다 (전에는 걸음 그림이 늘 1배속이라 필드에서 배속이 안 먹는 것처럼 보였다)
   if (this.skClock) this.skClock();      // 2.7 기술 연출의 게임 시계 (사건을 받기 전에)
   if (evs && evs.length) this.handle(evs);
   if (this.time - (this.seaT || 0) > 1) { this.seaT = this.time; try { this.seasonTick(); } catch (x) {} }      // 2.6 계절

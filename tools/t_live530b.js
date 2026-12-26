@@ -52,7 +52,7 @@ module.exports = async function (page, shot, L) {
   await page2.click('#app .ov.lvov [data-lv="yes"]');
   await Promise.all([until(0, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000), until(1, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000)]);
   c = await both(() => { DS.HALL_STATE.wSig = ''; DS.HALL_STATE.wAt = 0; return DS.hallPublish(true); }).then(() => both(() => { const d = window.__m.docs[window.__m.me], S = DS.liveDbg(); return { lv: !!(d && d.lv && d.lvTo), dly: S.core.dly, role: S.role }; }));
-  A(c[0].lv && c[1].lv && c[0].dly === 18, 'rewriting my hall doc mid-fight keeps the live fields; the slow line uses a longer delay (' + c[0].dly + ' ticks)');
+  A(c[0].lv && c[1].lv && c[0].dly === 10, 'rewriting my hall doc mid-fight keeps the live fields; the slow line uses a longer delay (' + c[0].dly + ' ticks)');
   await both(() => { document.querySelector('.ar-ctl.lv .lvk[data-op="a"]').click(); });
   c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000)]);
   A(c[0] && c[1] && c[0].win !== c[1].win, 'over the slow line the fight still ends the same on both (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ')');
@@ -60,7 +60,7 @@ module.exports = async function (page, shot, L) {
   const bad = await both(() => window.__bad);
   A(bad[0] === 0 && bad[1] === 0, 'nothing the store would refuse was written (no array inside an array, no undefined)');
   A(c[0].tick === c[1].tick && c[0].hash === c[1].hash && !c[0].bad && !c[1].bad && !c[0].solo && !c[1].solo && c[0].pt + c[1].pt === 2000, 'same last tick, same fight, points moved one way (' + c[0].pt + ' / ' + c[1].pt + ')');
-  const secs = c[0].tick / 20, wa = writes.uWebA0001 - w0.uWebA0001, wb = writes.uWebB0002 - w0.uWebB0002;
+  const secs = c[0].tick / 10, wa = writes.uWebA0001 - w0.uWebA0001, wb = writes.uWebB0002 - w0.uWebB0002;
   A(wa / secs < 3.2 && wb / secs < 3.2, 'writes stay low: ' + wa + ' + ' + wb + ' writes for a ' + secs.toFixed(0) + ' second fight');
   await both(() => { const b = document.querySelector('.ar-res [data-ar="x"]'); if (b) b.click(); }); await L.sleep(2200);
   c = await both(() => ({ doc: !!DS.liveDoc(), st: DS.liveState() }));

@@ -309,7 +309,7 @@ function cheerIn(nm, say) {
 // 접속한 사람 수: 마을에 있을 때만, 3분에 한 번까지. 방(아티팩트)이면 이미 들리는 것을 센다 (읽기 없음). 웹이면 「최근 5분에 기록을 올린 사람」만 한 번 읽는다 (사람 수만큼만 읽는다 · 구독하지 않는다)
 var CH = { n: 0, at: 0, busy: false, reads: 0 };
 function chipShow() {
-  var b = box().querySelector('#onlChip'), z = G.zone, ok = !!(G.running && G.save && z && z.town && !G.scn && !G.ending && !SEE && CH.n > 0) && !document.getElementById('s-game').hidden;
+  var b = box().querySelector('#onlChip'), z = G.zone, ok = !!(G.running && G.save && z && z.town && !G.scn && !G.ending && !SEE && CH.n > 0) && !document.getElementById('s-game').hidden && !document.querySelector('#app .ov.arena:not(.ghost)');
   put(b, ok ? T.chip(CH.n + 1) : '', ok); if (ok || C.on) seat();
 }
 function chipTick() {
@@ -332,24 +332,6 @@ function chipTick() {
 setInterval(chipTick, 2500);
 DS.watchChip = function (force) { if (force) { CH.at = 0; CH.busy = false; } chipTick(); return CH; };
 
-// ───────── 현황 탭 맨 위: 지금 접속한 사람 (online.js tabBody 가 부른다) ─────────
-function rowHtml(r, me, champ) {
-  var spr = '', nm = safeName(r.name, T.noName), hr = DS.hallRowOf ? DS.hallRowOf(r.id) : null, fam = me ? (DS.allyName ? safeName(DS.allyName(G.save), '') : '') : hr && hr.house ? hr.house : '';
-  try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G.save, 0)) : r.sq && DS.squadFace(r.sq))) || U.sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2); } catch (x) { spr = ''; }
-  var no = r.nw || NOSEE[r.id];
-  return '<div class="row orow wtrow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + esc(nm) + (me ? ' <i class="own">' + T.me + '</i>' : '') + '</b><small>' + (fam && fam !== nm ? esc(fam) + ' 가문 · ' : '') + esc(r.zone && DS.ZONES[r.zone] ? DS.ZONES[r.zone].name : T.at) + '</small></div>' +
-    (me ? '' : '<div class="wtbtn"><button class="btn small' + (no ? ' wtno' : ' gold') + '" data-wt="see" data-id="' + esc(r.id) + '" data-nm="' + esc(nm) + '"' + (no ? ' aria-disabled="true"' : '') + '>' + T.see + '</button>' + (champ ? '<button class="btn small" data-wt="fight" data-id="' + esc(r.id) + '">' + T.fight + '</button>' : '') + '</div>') + '</div>';
-}
-DS.watchNow = function (O, on) {
-  var l = (O.players || []).filter(function (r) { return r.id !== O.uid && on.ids[r.id]; }).sort(function (a, b) { return b.at - a.at; }), s = G.save, me = null, more = Math.max(0, on.others - l.length), h;
-  l = l.slice(0, 30);
-  if (l.length && DS.hallPeek) DS.hallPeek(l.map(function (r) { return r.id; }), function () { O.redraw(); });
-  if (s && O.sumOf) { var m = O.sumOf(s); if (m) me = { id: O.uid, name: m.name, cls: m.cls, tier: m.tier, zone: m.zone }; }
-  h = '<div class="wtnow" id="wtNow"><h4><i class="onl-dot"></i>' + T.now + ' <b class="num">' + T.n(on.others + (me ? 1 : 0)) + '</b></h4>' + (me ? rowHtml(me, true) : '');
-  h += l.map(function (r) { var c = DS.hallRowOf ? DS.hallRowOf(r.id) : null; return rowHtml(r, false, !!(c && c.champ)); }).join('');
-  if (!l.length) h += '<p class="hint wtalone">' + (O.plState === 'ok' || O.plState === 'slow' ? (more ? T.more(more) : T.alone) : O.plState === 'err' ? '' : T.load) + '</p>'; else if (more) h += '<p class="hint wtalone">' + T.more(more) + '</p>';
-  return h + '</div>';
-};
 DS.watchOpt = function () { var s = G.save, on = DS.watchAllow(s); return '<div class="row"><div class="tx"><b>' + T.optH + '</b><small>' + T.optD + '</small></div><button class="btn small' + (on ? ' gold' : '') + '" data-wt="sw"' + (s ? '' : ' disabled') + '>' + (on ? T.on : T.off) + '</button></div>'; };
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-wt]'); if (!b || b.disabled) return;
@@ -361,7 +343,7 @@ document.addEventListener('click', function (e) {
   else if (k === 'squad' && DS.squadOpen) {      // 접속하지 않은 사람의 마지막 부대 · 내 부대
     A('tap'); var O = DS.Online, mine = O && b.dataset.id === O.uid, r = mine ? null : ((O && O.players) || []).filter(function (x) { return x.id === b.dataset.id; })[0];
     DS.squadOpen(safeName(b.dataset.nm, T.noName), mine ? DS.squadPack(s, 1) : r && r.sq, '', '');
-  } else if (k === 'fight' && DS.hallChallenge) { A('tap'); DS.hallChallenge(b.dataset.id); }
+  } else if (k === 'fight' && DS.hallDuel) { A('tap'); DS.hallDuel(b.dataset.id); }
 });
 
 // ───────── 보는 쪽 ─────────
@@ -515,7 +497,6 @@ css.textContent = '#onlDock{position:absolute;left:8px;bottom:160px;z-index:20;d
   '#wtSeen,#onlChip{display:flex;align-items:center;gap:2px;max-width:100%;color:var(--bone);font:600 13px/18px var(--f-11);text-shadow:0 1px 2px #000}#wtSeen span,#onlChip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
   '#wtSeen{padding:4px 10px 4px 8px;border-radius:13px;background:rgba(15,13,24,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#wtSeen.ch{color:#ffe0ea;box-shadow:inset 0 0 0 1px rgba(255,160,190,.55);animation:wtPop .3s ease-out}@keyframes wtPop{from{transform:scale(.86)}to{transform:none}}' +
   '#onlChip{pointer-events:auto;min-width:44px;min-height:44px;margin:-6px 0;padding:0;border:0;background:none}#onlChip::before{content:"";position:absolute}#onlChip>span{padding:0}#onlChip{position:relative}#onlChip::before{inset:8px 0;border-radius:14px;background:rgba(15,13,24,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#onlChip>*{position:relative}#onlChip .onl-dot{margin-left:10px}#onlChip>span{padding-right:11px}#onlChip:active::before{filter:brightness(1.5)}' +
-  '.wtnow{margin:0 0 10px;padding:10px 0 6px;border-bottom:1px solid var(--line)}.wtnow h4{margin:0 0 2px;padding:0;border:0;font-size:var(--fs-l);color:var(--bone)}.wtnow h4 b{color:var(--ember)}.wtnow h4::before,.wtnow h4::after{display:none}.wtnow .row.orow{min-height:56px}.wtnow .wtbtn{display:flex;gap:6px}.wtnow .wtbtn .btn{min-width:52px;min-height:44px;padding:0 10px}.wtnow .btn.wtno{opacity:.45;filter:grayscale(.7)}.wtnow .tx{min-width:0}.wtnow .tx b,.wtnow .tx small{overflow:hidden;text-overflow:ellipsis}.wtnow .wtalone{padding:8px 0 4px}' +
   '#app .ov.wtov{align-items:stretch;padding:0;background:#0d0b16;z-index:40}#app .ov.wtov>.sheet{width:100%;max-width:none;height:100%;max-height:100%;margin:0;padding:0;border:0;border-radius:0;background:#0d0b16;box-shadow:none;overflow:hidden;display:block}#app .ov.wtov>.sheet::before,#app .ov.wtov>.sheet::after{display:none}' +
   '.wt-root{position:relative;width:100%;height:100%}.wt-cv{position:absolute;inset:0;width:100%;height:100%}.wt-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:4px;padding:max(9px,env(safe-area-inset-top,0px)) 14px 14px;background:linear-gradient(rgba(10,8,18,.9),rgba(10,8,18,.6) 70%,transparent);pointer-events:none}.wt-top span{min-width:0;display:grid}.wt-top b,.wt-top small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wt-top b{font-size:var(--fs-l);line-height:21px;color:var(--bone)}.wt-top small{font-size:var(--fs-m);line-height:17px;color:#cfc8dc;min-height:17px}' +
   '.wt-bot{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:14px 12px max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,8,18,.75) 40%)}.wt-bot .btn{min-height:48px}.wt-bot .btn[disabled]{opacity:.5}' +

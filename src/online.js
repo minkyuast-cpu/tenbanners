@@ -270,7 +270,7 @@ function hasLive() { return BE.onlineSet ? true : !!O.room; }
 function tabBody() {
   if (O.st === 'wait') return '<p class="hint">현황을 불러오는 중…</p>';
   if (O.st !== 'ready') return T.noWhat ? offBody() : NOPE;
-  var on = onlineSet(), html = DS.watchNow && O.uid ? DS.watchNow(O, on) : '';      // 지금 접속한 사람 (watch.js)
+  var on = onlineSet(), html = '';      // 7.0.0 주인의 말: 위의 「지금 접속한 사람」 목록은 아래와 겹쳐 뺐다. 접속은 줄마다 「접속 중」으로만 보인다
   // 내 기록 공개 상태
   var mine = pubOn();
   html += '<div class="row onl-me"><div class="tx"><b>내 기록 <i class="own">' + (O.uid ? '공개' : '로그인 안 함') + '</i></b><small>' + pubLine() + '</small></div></div>' + (!O.uid && BE.loginHtml ? BE.loginHtml() : '');      // 2.6.1: 로그인하지 않았으면 그 자리에 로그인 단추
@@ -282,17 +282,24 @@ function tabBody() {
   var list = sorted();
   if (!list.length) return html + (O.plState === 'ok' || O.plState === 'slow' ? '<p class="hint">아직 기록을 올린 모험가가 없습니다.</p>' : '<p class="hint">현황을 불러오는 중…</p>');
   html += '<div class="onl-list">';
+  if (O.uid && DS.hallPeek) DS.hallPeek(list.filter(function (r) { return r.id !== O.uid; }).map(function (r) { return r.id; }), redraw);      // 명성과 챔프: 그 사람들의 전당 문서만 (한 사람에 10분에 한 번)
   list.forEach(function (r, i) {
     var me = r.id === O.uid, live = !!on.ids[r.id] || (me && hasLive() && (!BE.onlineSet || pubOn())), spr = '';
     try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G().save, 0)) : r.sq && DS.squadFace(r.sq))) || (U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''); } catch (e) { spr = ''; }
-    html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + esc(r.name) +
-      (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' +
+    html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + whoHtml(r, me) +
+      (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' + (DS.hallFame ? DS.hallFame(r.id, me) : '') +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
       '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, <span class="otm">' + hm(r.time) + '</span></small></div>' +
-      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (DS.squadOpen && (me || r.sq || (live && !r.nw)) ? '<button class="btn small" data-wt="' + (live && !me && !r.nw ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (live && !me && !r.nw ? '구경' : '부대') + '</button>' : '') + '</div></div>';
+      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (!me && O.uid && DS.hallDuel ? '<button class="btn small gold" data-wt="fight" data-id="' + esc(r.id) + '">도전</button>' : '') + (DS.squadOpen && (me || r.sq || (live && !r.nw)) ? '<button class="btn small" data-wt="' + (live && !me && !r.nw ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (live && !me && !r.nw ? '구경' : '부대') + '</button>' : '') + '</div></div>';
   });
   if (O.players.length > SHOW) html += '<p class="hint">' + SHOW + '명까지 보여 줍니다.</p>';
   return html + '</div><p class="hint">' + T.foot + '</p>';
+}
+// 「귀똑뚜리의 네테로」: 처음에 적은 이름과 지금 맹주
+function whoHtml(r, me) {
+  var L = null, l; try { L = DS.squadRead ? DS.squadRead(me ? DS.squadPack(G().save, 0) : r.sq) : null; } catch (e) { L = null; }
+  l = L && L.filter(function (p) { return p.lord; })[0]; var h = !l && DS.hallRowOf && DS.hallRowOf(r.id), n = l ? l.n : h && h.champ && h.champ.k === 'lord' ? h.champ.name : '';
+  return '<span class="onm">' + esc(r.name) + '</span>' + (n && n !== r.name ? '<i class="oof">의</i> <span class="olord">' + esc(n) + '</span>' : '');
 }
 function pubLine() {
   if (O.st === 'ready' && !O.uid) return T.pubNoId;

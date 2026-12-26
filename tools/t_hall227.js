@@ -108,7 +108,7 @@ module.exports = async function (page, shot, L) {
   await page.click('#app .ov.hllov [data-hl3="go"]'); await sleep(1200);
   c = await ev(() => { var o = document.querySelector('#app .ov.arhall'); return { has: !!o, note: o ? (o.querySelector('.ar-inote') || {}).textContent : '', skip: !!(o && o.querySelector('[data-ar="tskip"]')) }; });
   await shot('duel');
-  A(c.has && /자리에 없고/.test(c.note) && c.skip, 'the duel plays in the arena with a note that the friend is away and a 결과만 button ' + JSON.stringify(c));
+  A(c.has && /기록이 대신/.test(c.note) && c.skip, 'the duel plays in the arena with a note that the friend is away and a 결과만 button ' + JSON.stringify(c));
   await ev(() => { var b = document.querySelector('#app .ov.arhall [data-ar="tskip"]'); if (b) b.click(); }); await sleep(4500);
   c = await ev(() => { var o = document.querySelector('#app .ov.arhall'), card = o && o.querySelector('.ar-rcard'); var b = DS.G.save.hall, g = b.lg.filter(function (x) { return x.d && x.w; })[0];
     return { card: card ? card.className : '', txt: card ? card.innerText.replace(/\s+/g, ' ').slice(0, 100) : '', back: !!(o && o.querySelector('[data-ar="x"]')), rv: g && g.rv, wl: b.w + b.l, dy: JSON.stringify(b.dy) }; });

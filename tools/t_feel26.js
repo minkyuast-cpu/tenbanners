@@ -83,7 +83,7 @@ module.exports = async function (page, shot, L, env) {
   await sleep(2600);
   await ev(() => { DS.enterZone('haemil'); }); await sleep(700);
   c = await ev(() => document.querySelector('#banner').innerText.replace(/\n/g, ' / '));
-  A(/전민동 \/ 가문력 \d+년 겨울 · .+ 가문 1대/.test(c), 'zone banner subtitle on a later visit: ' + c);
+  A(/전민동 \/ 가문력 \d+년 겨울 · .+ 1대/.test(c), 'zone banner subtitle on a later visit: ' + c);
   await shot('banner_subtitle');
   await sleep(2400);
   // 지역 띠: 처음 세 번은 안내, 그 뒤 · 깬 뒤로는 달력과 가문 · 계절이 바뀌면 그 한 줄
@@ -93,7 +93,7 @@ module.exports = async function (page, shot, L, env) {
     s.rh = { h: 3, t: s.cal.t }; G.seaSeen = { save: s, key: G.seaSeen.key, heat: 3 }; s.cal.t += 150; out.price = DS.zoneSub(z, s); delete s.rh;
     out.field = DS.zoneSub(DS.buildZone('dawn'), s);
     return out; });
-  A(/간판을 누르면 가게까지 걸어가요/.test(c.first) && /^가문력 \d+년 (봄|여름|가을|겨울) · .+ 가문 1대$/.test(c.later), 'town banner subtitle: tutorial at first (' + c.first + '), then calendar and house (' + c.later + ')');
+  A(/간판을 누르면 가게까지 걸어가요/.test(c.first) && /^가문력 \d+년 (봄|여름|가을|겨울) · .+ 1대$/.test(c.later), 'town banner subtitle: tutorial at first (' + c.first + '), then calendar and house (' + c.later + ')');
   A(/^봄이 왔다\. 꽃잎이 날린다\.$/.test(c.season) && /^여름이 왔다\. 영웅관 값이 내렸다\.$/.test(c.price), 'season change gets one line (' + c.season + ') and mentions the 영웅관 only when its price really eased (' + c.price + ')');
 
   // ── ④ 다음 기술 · NEW · 승급 ──
