@@ -410,7 +410,7 @@ function workBook(B, s, byId, opener, changed) {
     '<small>함께 있는 위인 ' + n + '명 · ' + (on ? (B.duo ? '두 사람에게 적용' : '같은 작품의 위인에게 적용') : (B.duo ? '둘이 한 집에 있으면' : '한 집에 ' + B.need + '명부터')) + '</small>' +
     '<p class="wkgain">' + esc(DS.wbPasTxt(B)) + '</p></div>' +
     (B.talk ? DS.wbSeen(s, B.k) ? '<div class="wbsheet">' + DS.wbTalk(s, B, 1) + '</div>' : '<div class="wkhelp wktalk">처음 함께 싸우러 나갈 때 서로 한마디씩 해요.</div>' : '') +
-    '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 ' + (B.duo ? '짝' : '나머지') + '의 필살 게이지가 ' + DS.wbEchoN(B) + ' 올라요. 같은 효과는 가장 큰 것만 받아요.</div>' +
+    '<div class="wkhelp">함께 싸울 때 한 명이 필살기를 쓰면 ' + (B.duo ? '짝' : '나머지') + '의 필살 게이지가 ' + DS.wbEchoN(B) + ' 올라요. 10초 안에 이어서 필살기를 쓰면 <b>합동 필살기</b>가 됩니다. 같은 효과는 가장 큰 것만 받아요.</div>' +
     '<div class="wkpeople">' + roster.map(function (r) {
       var w = r.w, live = r.st === 'live', at = r.who;
       var where = !live ? (r.st === 'dead' ? '떠남' : '만나기 전') :

@@ -6,7 +6,7 @@
 //         「움직임 줄이기」는 움직임 없이 멈춘 한 장. 「사건 연출: 끔」과 조용한 시험(G.quiet)에서는 뜨지 않는다 (DS.cutinForce 는 시험이 켠다).
 //         결과 · 피해 · 난수는 건드리지 않는다 (화면만). 마지막 물결(G.stand)과 연무장에서는 뜨지 않는다.
 //   그림: 사람은 가슴 위 초상(새 그림) · 큰 적은 큰 그림. 한 번에 캔버스 둘셋만 만들고, 지나가면 비운다. 프레임마다 그리는 것은 없다 (CSS 움직임뿐).
-//   밖에서 부르는 문: DS.cutin(kind, data) — kind = 'boss' | 'trio4' | 'last'
+//   밖에서 부르는 문: DS.cutin(kind, data) — kind = 'boss' | 'trio4' | 'joint' | 'last'
 //   큰 적을 쓰러뜨린 사람은 연대기 영상이 쓰게 적어 둔다 (film.js DS.filmBossKill — 시나리오의 우두머리만).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -84,6 +84,10 @@ DS.cutin = function (kind, o) {
       var d = show('trio4', { tag: T.trio, name: e.name || '', sub: e.shout || '', pics: pics, c: pal });
       var pl = document.getElementById('trioplate'); if (d && pl) { pl.classList.add('cn4'); setTimeout(function () { pl.classList.remove('cn4'); }, 1750); }      // 가운데 이름판의 글 상자는 컷인이 대신한다 (빛살은 그대로)
       return d;
+    }
+    if (kind === 'joint') {      // 8.2.0 합동 필살기 (jointult.js): 두 사람의 초상이 갈라 선다
+      if (!o.a || !o.b) return 0;
+      return show('joint', { tag: o.tag || '', name: o.name || '', sub: unitName(o.a) + ' · ' + unitName(o.b), pics: [unitPic(o.a, false), unitPic(o.b, true)], c: '#ffd75e', snd: 'slam' });
     }
     if (kind === 'last') {
       var u = o.u; if (!u) return 0;
