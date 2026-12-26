@@ -152,14 +152,14 @@ DS.storybook = function () {
   var s = G.save, done = DS.SCENARIOS.filter(function (sc) { return !!s.cleared[sc.id]; });
   if (!done.length) return;
   var recap = DS.storySoFar(s);
-  var n = progress(s), rows = n ? nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = [[1, 7, '떨어지는 세계'], [8, 20, '두 개의 탑'], [21, 26, '꺼진 세계'], [27, DS.SCENARIOS.length, '돌아가는 길']];
+  var n = progress(s), rows = n ? nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = DS.ACTS;
   rows += '<button class="jr-end dr-run" data-run-drama>첫 장면부터 이어 보기 ▷</button>';
   for (var i = 0; i < acts.length; i++) {
-    var start = acts[i][0], end = acts[i][1];
+    var start = acts[i].a, end = acts[i].z;
     var part = done.filter(function (sc) { return sc.id >= start && sc.id <= end; });
     if (!part.length) continue;
-    tabs += '<button data-act="' + i + '">' + start + ' ~ ' + end + '번</button>';
-    rows += '<h4 data-part="' + i + '">' + esc(acts[i][2]) + '</h4>';
+    tabs += '<button data-act="' + i + '">' + (i + 1) + '막</button>';
+    rows += '<h4 data-part="' + i + '">' + (i + 1) + '막 ' + esc(acts[i].n) + ' <b>' + start + ' ~ ' + end + '화</b></h4><div class="act-q"><b>' + esc(acts[i].q) + '</b>' + (s.cleared[end] ? ' ' + esc(DS.founderText ? DS.founderText(acts[i].r, s) : acts[i].r) : '') + '</div>';
     rows += part.map(function (sc) {
       var pick = DS.chPick(s, sc.id), choice = pick && DS.CHOICE_TXT[sc.id][pick];
       return '<div class="jr-chapter">' + portrait(sc) + '<div><b>' + sc.id + '. ' + esc(sc.name) + '</b>' +

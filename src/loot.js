@@ -136,7 +136,7 @@ var UNIQ = {
   },
   bow: {
     shara:   { n: '여왕전갈의 꼬리 활', pow: 0.95, crit: 0.16, x: { eng: { stackHit: 0.05 } }, from: 'shara', lore: '만 명을 나르던 전갈의 꼬리로 시위를 걸었다. 같은 놈에게 쏠수록 더 깊이 박힌다.' },
-    hagen:   { n: '보라매의 석궁', pow: 1.2, spd: -0.04, x: { eng: { markHit: 0.12 } }, from: 'hagen', lore: '서른 해 동안 다리를 막던 석궁. 맞은 놈은 돌아가라는 말을 듣는다. 등에 표가 붙는다.' },
+    hagen:   { n: '보라매의 석궁', pow: 1.2, spd: -0.04, x: { eng: { markHit: 0.12 } }, from: 'hagen', lore: '앞만 보고 다리를 막던 석궁. 맞은 놈은 돌아가라는 말을 듣는다. 등에 표가 붙는다.' },
     harpy:   { n: '별 연 깃 활', pow: 0.9, spd: 0.10, x: { eng: { hitGauge: 0.15 } }, from: 'zone:windy', lore: '별 연의 꼬리로 살깃을 단 활. 바람을 타서 손이 바빠진다. 가끔은 쉴 틈 없이 한 발 더.' },
     pierce:  { n: '꿰뚫는 활', pow: 0.95, x: { eng: { pierce: 0.6 } }, from: 'zone:desert', lore: '모래바람을 뚫으라고 만든 활. 화살이 앞사람에서 멈출 줄을 모른다.' },
     gale:    { n: '바람 매 활', pow: 0.85, x: { eng: { atkTick: 0.8 } }, from: 'zone:coast', lore: '매처럼 연달아 내리꽂는다. 시위가 식을 틈이 없다. 팔도 그렇다.' },
@@ -146,7 +146,7 @@ var UNIQ = {
   },
   wand: {
     tormak:  { n: '황토뿔 메이스', pow: 1.25, mp: -0.10, x: { eng: { quake: 0.6 } }, from: 'tormak', lore: '산의 발목을 붙들던 거인의 뿔. 네 번 내려치면 땅이 대답한다. 밤에는 삼갈 것.' },
-    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 천 년 만에 잠들었지만 홀은 아직 안 졸리단다. 밤마다 혼자 깨어 있다.' },
+    king:    { n: '잠 못 드는 왕의 홀', pow: 1.05, mp: 0.15, x: { skill: 'curse' }, from: 'king', lore: '왕은 처음으로 잠들었지만 홀은 아직 안 졸리단다. 밤마다 혼자 깨어 있다.' },
     morga:   { n: '장태산 병실 향로', pow: 1.05, mp: 0.25, x: { skill: 'deathCloud' }, from: 'morga', lore: '소리 없는 병실에서 피우던 향로. 이제는 적진 쪽으로만 연기를 보낸다. 콜록.' },
     scale:   { n: '장사꾼의 저울추', pow: 1.0, x: { eng: { goldUp: 0.3 } }, from: 'zone:isle', lore: '가래울 시장에서 무게를 속이던 저울추. 이제는 우리 쪽으로만 속인다.' },
     mercy:   { n: '자비의 홀', pow: 0.9, mp: 0.15, x: { eng: { healUp: 0.35 } }, from: 'zone:stone', lore: '사람들이 계족산을 넘으며 돌려 쥐던 홀. 쥐면 고치는 손이 후해진다.' },
@@ -177,7 +177,7 @@ var UNIQ = {
   },
   light: {
     shewolf: { n: '늑대골 털가죽', def: 0.9, res: 0.5, spd: 0.08, x: { eng: { killQuick: 0.15 } }, from: 'shewolf', lore: '늑대골에 깔려 있던 털가죽. 어미 것은 아니다. 한 놈을 잡으면 발이 더 가벼워진다.' },
-    tomb:    { n: '돌사자의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '둑의 금을 천 년 물고 있던 돌사자의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
+    tomb:    { n: '돌사자의 갈기', def: 1.25, res: 1.0, spd: -0.03, x: { eng: { stand: 0.2 } }, from: 'tombbeast', lore: '둑의 금을 내내 물고 있던 돌사자의 갈기. 가만히 서 있을수록 돌처럼 단단해진다.' },
     basil:   { n: '살살이의 비늘옷', def: 0.85, res: 0.8, spd: 0.10, x: { eng: { shed: 1 } }, from: 'basil', lore: '막차 역무원이 벗어 둔 허물. 독은 빠지고 날램만 남았다. 가끔 또 허물을 벗는다.' },
     swarm:   { n: '왕파리의 겉날개', def: 0.85, res: 0.7, spd: 0.10, x: { eng: { gaugeSap: 10 } }, from: 'swarm', lore: '거인네 시장의 보통 파리 날개다. 우리한테는 갑옷이다. 맞은 놈은 손을 휘젓느라 바쁘다.' },
     young:   { n: '막내의 가죽옷', def: 0.95, res: 0.6, spd: 0.05, x: { pair: 'bro', eng: { hurtGauge: 4 } }, from: 'zone:ash', lore: '형을 따라나선 막내의 가죽옷. 맞으면서 큰다. 형 갑옷과 같은 문장이다. 물려 입은 건 아니다.' },
@@ -196,7 +196,7 @@ var UNIQ = {
     star:    { n: '별빛 로브', def: 0.75, res: 1.2, x: { eng: { ultUp: 0.5 } }, from: 'zone:spire', lore: '꺼진 별이 마지막으로 보낸 빛을 받아 짠 로브. 이제야 도착했다. 그래서 빠르다.' },
     clear:   { n: '맑은 샘 로브', def: 0.8, res: 1.25, x: { eng: { immune: { poison: 1, slow: 1 } } }, from: 'zone:desert', lore: '샘이 다시 솟던 날 그 물로 빨았다. 중독도 둔화도 안 묻는다.' },
     well:    { n: '샘솟는 로브', def: 0.75, res: 1.1, mp: 0.3, x: { eng: { mpRegen: 0.016 } }, from: 'zone:isle', lore: '가래울 섬 우물지기의 로브. 섬이 가라앉아도 마를 날은 없었다.' },
-    moss:    { n: '이끼 두루마기', def: 0.75, res: 1.1, mp: 0.15, x: { eng: { itemUp: 0.5 } }, from: 'fb_isle', lore: '등대가 천 년을 걸치고 있던 이끼다.' }
+    moss:    { n: '이끼 두루마기', def: 0.75, res: 1.1, mp: 0.15, x: { eng: { itemUp: 0.5 } }, from: 'fb_isle', lore: '등대가 오래 걸치고 있던 이끼다.' }
   },
   // 전설 손질: 무투가의 전설 (권갑 · 도복) — 그 지역의 적 · 깃술 조각 · 칼무덤에서
   fist: {

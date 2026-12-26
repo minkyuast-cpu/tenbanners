@@ -1556,7 +1556,7 @@ DS.openGate = function (s, lock) {
     var pb = DS.journeyTime(sv, s);
     var trail = !lock && !s.gen && !s.pit && DS.storyTrail(sv, s.id);
     var tale = trail && DS.taleDue(sv, s.id);      // 앞 화를 옛 이야기로 깬 사람에게 한 번: 여기까지의 이야기 (storytrail.js DS.TALE)
-    var clue = tale ? '<div class="trail-before tale"><b>여기까지의 이야기</b> ' + esc(DS.taleText(sv, s.id)) + '</div>' : trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + (s.id === 1 ? '전민동 회관' : '지난 이야기') + '</b> ' + esc(trail.before) + '</div>' : '';
+    var clue = tale ? '<div class="trail-before tale"><b>여기까지의 이야기</b> ' + esc(DS.taleText(sv, s.id)) + '</div>' : trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + esc(trail.label) + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
       clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + bigLine(B) + '</div>' + clue + '</div>' +
