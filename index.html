@@ -13675,13 +13675,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.8.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.8.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.8.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.8.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.8.1', date: '2026-12-26', tag: '화면', title: '제 크기로',
+    lead: '몇몇 휴대폰에서 초상이 네 배로 크게 나오던 것을 고쳤습니다.',
+    items: [
+      ['고침', '전당, 부대, 도감의 얼굴 그림이 어느 휴대폰에서나 제 크기로 나옵니다.']
+    ] },
   { ver: '7.8.0', date: '2026-12-26', tag: '영웅관', title: '다섯을 보내고 하나를 맞다',
     lead: '안 쓰는 영웅 다섯 명을 보내고 새 영웅 한 명을 뽑습니다.',
     items: [
@@ -34562,8 +34567,9 @@ var SIG = {};
 function sigOf(cv) {
   try { var W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, cv.height).data, h = 2166136261, n = d.length >> 2; for (var i = 0; i < n; i += 37) { var j = i << 2; h ^= d[j] | (d[j + 1] << 8) | (d[j + 2] << 16) | (d[j + 3] << 24); h = Math.imul(h, 16777619) >>> 0; } return W + ':' + h; } catch (e) { return null; }
 }
-function reg(cv, name, pal, sp, flip) { var k = sigOf(cv); if (k) SIG[k] = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; }
-DS.artLookup = function (cv) { if (DS.ART !== 'new' || !cv || !cv.width) return null; var k = sigOf(cv); return k ? SIG[k] || null : null; };
+// 7.8.1: 누구의 그림인지 캔버스에 적어 둔다. 점을 읽어 알아보는 길은 어떤 휴대폰에서 빗나가, 초상이 네 배로 크게 남았다
+function reg(cv, name, pal, sp, flip) { cv.artOf = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; var k = sigOf(cv); if (k) SIG[k] = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; }
+DS.artLookup = function (cv) { if (DS.ART !== 'new' || !cv || !cv.width) return null; var o = cv.artOf || cv.artSrc && cv.artSrc.artOf; if (o) return o; var k = sigOf(cv); return k ? SIG[k] || null : null; };
 DS.artBust = function (sp, opt) {
   if (sp.kind !== 'human') return null;
   var Z = sp.S.wi ? 192 : 144, s = Z / 50, cv = T.mk(Z), g = cv.getContext('2d');
@@ -40725,6 +40731,7 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
         return;
       }
     }
+    if (c.artSrc && c.artSrc.lw) { var w1 = parseFloat(c.style.width), h1 = parseFloat(c.style.height), k1 = 2 * c.artSrc.lw / w; if (w1) { c.style.width = w1 * k1 + 'px'; c.style.height = h1 * k1 + 'px'; c.style.imageRendering = 'auto'; c.classList.add('toon'); } return; }      // 7.8.1: 못 알아봐도 크기는 맞춘다
     if (w !== 16 * X && w !== 24 * X) return;
     var sw = parseFloat(c.style.width), sh = parseFloat(c.style.height); if (!sw) return;
     c.style.width = sw * 2 / X + 'px'; c.style.height = sh * 2 / X + 'px'; c.style.imageRendering = 'auto'; c.classList.add('toon');
@@ -48712,7 +48719,7 @@ function hydrate(root) {
     }
     var src = DS.spriteCanvas(i.dataset.spr, i.dataset.pal || null, { flip: !!i.dataset.flip, hd: 1 }), px = +i.dataset.px || 2, f = src.width >= 32 ? 2 : 1;
     var c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.className = 'px';
-    c.getContext('2d').drawImage(src, 0, 0);
+    c.getContext('2d').drawImage(src, 0, 0); c.artSrc = src;      // 7.8.1: 원본을 이어 두어 누구의 그림이고 얼마나 촘촘한지 바로 안다 (view.js 초상 손보기)
     c.style.width = src.width / f * px + 'px'; c.style.height = src.height / f * px + 'px';
     i.replaceWith(c);
   });
@@ -129252,7 +129259,7 @@ function small(name, o) {
   else if (o.tint) out = sil(small(name, { pose: o.pose, step: o.step, X: o.X }).mask, o.tint);
   else { var t0 = performance.now(); out = bake(sp, lw, lw, X, function (fn, g) { fn(g, pose, st); }, o.rim); out.body = null; stat.n++; stat.ms += performance.now() - t0; }
   T.tag(out, lw);
-  if (!o.tint && !pose && !st && !o.rim && X === AX) { var k = sigOf(out); if (k) SIG[k] = { name: q[0], flip: !!o.flip, lw: lw }; }
+  if (!o.tint && !pose && !st && !o.rim && X === AX) { out.monOf = { name: q[0], flip: !!o.flip, lw: lw }; var k = sigOf(out); if (k) SIG[k] = out.monOf; }
   return (AC[key] = out);
 }
 var artCanvas0 = DS.artCanvas, artSpec0 = DS.artSpec2, bustFor0 = DS.artBustFor, big0 = DS.bigCanvas, flush0 = DS.artFlush, bflush0 = DS.bigFlush, unit0 = DS.unitSprite;
@@ -129261,7 +129268,7 @@ DS.artCanvas = function (name, pal, o) {
   o = o || {}; if (o.mask) return null; return small(name, o.bust ? { flip: o.flip, X: 9 } : o);
 };
 DS.artSpec2 = function (name) { var sp = MON6[split(String(name))[0]]; return sp ? { kind: 'mon6', lw: sp.lw || 16, draw: function (g, p, s, mask) { if (!mask) sp.draw(g, p, s); } } : artSpec0 ? artSpec0.apply(this, arguments) : null; };
-DS.artBustFor = function (c) { var k = c && c.width && DS.ART === 'new' ? sigOf(c) : null, r = k && SIG[k]; return r ? { lw: r.lw, bust: bustPic(r) } : bustFor0 ? bustFor0(c) : null; };      // 창 속 얼굴은 두 배로 새로 구워 또렷하게
+DS.artBustFor = function (c) { var o0 = c && DS.ART === 'new' && (c.monOf || c.artSrc && c.artSrc.monOf), k = !o0 && c && c.width && DS.ART === 'new' && !(c.artSrc && c.artSrc.artOf) ? sigOf(c) : null, r = o0 || k && SIG[k]; return r ? { lw: r.lw, bust: bustPic(r) } : bustFor0 ? bustFor0(c) : null; };      // 창 속 얼굴은 두 배로 새로 구워 또렷하게
 function bustPic(r) { var b = MON6[r.name].bust, n = r.name; if (b) { n = r.name + '_bust'; MON6[n] = b; } return small(n, { flip: r.flip, X: r.lw > 16 ? 8 : 12 }); }
 DS.artFlush = function () { AC = {}; if (flush0) flush0(); };
 // 큰 보스
