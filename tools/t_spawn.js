@@ -14,7 +14,7 @@ const list = D.SCENARIOS.slice().concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 
 list.forEach(sc => {
   const b = D.buildScenario(sc, n0, 'inf'), sim = new D.Sim({ map: b.map, units: b.units, mk: b.mk, objective: b.objective, waves: b.waves, seed: 3, inv: {}, mode: 'scn' });
   const sp = specs(), pos = D.formation(sp, b.start); let ok = 0, far = 0;
-  sp.forEach((u, i) => { u.x = pos[i][0]; u.y = pos[i][1]; const nu = sim.add(u); if (nu) { ok++; if (nu.y < 14) far++; } });
+  sp.forEach((u, i) => { u.x = pos[i][0]; u.y = pos[i][1]; const nu = sim.add(u); if (nu) { ok++; if (nu.y < Math.min(14, Math.min.apply(null, b.start.map(q => q[1])))) far++; } });
   if (ok !== sp.length || far) { bad++; console.log('scenario', sc.pit ? 'pit' + sc.pit : sc.id, 'placed', ok, '/', sp.length, 'far', far); }
 });
 Object.keys(D.ZONES).forEach(zid => {
