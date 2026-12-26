@@ -2023,5 +2023,8 @@ DS.prologueInfo = function () { return active && active.pro ? active.pro.info() 
 DS.prologueSkip = function () { if (active && active.pro) { active.pro.end(true); return true; } return false; };
 DS.prologueOn = function () { return !!(active && active.isConnected); };
 DS.PROLOGUE_LORD = LORD;      // 서막의 맹주 그림 이름 (본편 맺음의 노인 elder_mundong 과 다른 그림)
+// 32화 마지막 싸움(finalstage.js)이 서막의 그 문 · 그 눈 · 왕의 빛을 그대로 쓴다. 자리를 받아 그리고 되돌린다 (cx 문 가운데 지도 화소 · top 문 위 끝 칸)
+function atGate(cx, top, fn) { var x = P.gx, y = P.top; P.gx = (cx - 8) / 16; P.top = top; try { fn(); } finally { P.gx = x; P.top = y; } }
+DS.prologueKit = { gate: function (g, cx, top, c, t, still) { atGate(cx, top, function () { drawGate(g, c, t, still); }); }, eyes: function (g, cx, top, a, t, still) { atGate(cx, top, function () { drawEyes(g, a, t, still); }); }, orb: drawOrb, sweep: drawSweep };
 DS.prologueRedraw = function () { return !!(active && active.pro && active.pro.redraw()); };      // 멈춘 그림(움직임 줄이기)을 다시 그린다 (시험: 다친 모습을 켜고 끈 두 장을 견준다)
 })();

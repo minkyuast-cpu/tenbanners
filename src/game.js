@@ -739,6 +739,7 @@ function startScenario(s) {
   DS.watchStart(sim,s);
   DS.gapStart(sim,s);
   if (!s.pit && DS.reelStart) DS.reelStart(sim, s);
+  if (sim.fin && DS.finPrep) DS.finPrep(sim, sv);      // 7.3.0: 몇 번째 도전인가 (첫 도전은 아무도 안 떠난다 · 진 뒤의 도움)
   if (DS.finArm) DS.finArm(sim, s);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막 — 막 넘김 띠 · 막 표시 · 그림
   select(G.sel); renderChips(); renderActs(); updateQuest(); renderSys();
   $('#zName').textContent = s.name; $('#zSub').textContent = s.pit ? (s.caveN || '던전') : '시나리오 ' + s.id; if (DS.caveChip) DS.caveChip(); if (DS.hudCal) try { DS.hudCal(); } catch (x) {}
@@ -1056,7 +1057,7 @@ function onWin() {
   if (G.scn && G.scn.pit && G.pitRun && !G.pitRun.fin) { pitWin(G.scn); return; }      // 2.18.1: 갱도는 결과 창 없이 다음 층으로
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
   if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
-  DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win');
+  if (!(DS.finLast && DS.finLast())) { DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win'); }      // 32화: 마지막 장면(final.js)의 고요를 깨지 않는다
   dangerOff();
   syncVitals();
   G.vetUps = meritAll(10);
@@ -1068,6 +1069,7 @@ function onWin() {
   if (out.gear && DS.gear(out.gear)) drops.unshift({ kind: 'gear', id: out.gear, n: 1, grade: DS.gear(out.gear).grade, name: DS.gear(out.gear).name, boss: s.boss || 'scn' });      // 2.1.0: 정해진 보상 전설 (맹세의 검 · 용뼈 창)
   out.drops = drops; if (!ulw0 && DS.ultOpen && DS.ultOpen(sv)) G.ulwArm = true;
   if (!DS.battleLoss(G)) barkAny('win', true);
+  if (G.sim && G.sim.fin && DS.finNote) DS.finNote(sv, G.sim, 'win');
   linEnd(true);      // 2.9 가계도: 쓰러진 지휘관은 숨을 거둔다 (예전: 간신히 일어났다) · 함께 이긴 부부의 정·출산 · 슬픔 판 수
   if (G.sim && G.sim.thirdLast && !DS.battleLoss(G)) out.thirdLast=G.sim.thirdLast;
   if (G.sim && G.sim.rear && G.sim.rear.first && !DS.battleLoss(G)) out.rear=G.sim.rear;
@@ -1076,12 +1078,7 @@ function onWin() {
   DS.duetWin(G);
   try { if (DS.journeyWin) DS.journeyWin(sv, s, G.sim, out); if (DS.starsAtWin) DS.starsAtWin(s, out); if (DS.winsAtWin) DS.winsAtWin(s, out); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승 (wins.js)      // 4.2.0 별 모으기: 결과 창을 보기 전에 창을 닫아도 별과 선물이 남는다
   persist();
-  // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
-  var bh = G.bossHold > performance.now();
-  if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
-  var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
-  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
-  setTimeout(function () {
+  function after() {
     var lines = out.first && !s.pit ? s.outro : null;
     if (lines && !s.gen && DS.resultStars() < 3) lines = DS.lossLines(s.id).concat(lines);
     story(lines, function () {
@@ -1093,7 +1090,14 @@ function onWin() {
         });
       });
     }, s.name);
-  }, (bh ? 3100 : 1900) + fin);
+  }
+  if (DS.finLast && DS.finLast(function () { if (G.scn === s) { DS.Audio.bgm('victory'); after(); } })) return;      // 32화: 일곱 글자와 마지막 일격이 끝난 뒤에 맺음으로. 「승리」 띠는 없다
+  // r26 juice: 마지막 적이 쓰러지면 잠깐 번쩍 → 「승리」 띠가 내리꽂힌다 → 결과 창
+  var bh = G.bossHold > performance.now();
+  if (G.view && !calm()) { G.view.flashA = Math.max(G.view.flashA || 0, 0.08); }
+  var fin = 0; try { fin = DS.finisher ? DS.finisher(s) || 0 : 0; } catch (x) { fin = 0; } if (bh) fin = 0;      // 4.2.0 마지막 일격 (finish.js): 느려지고 다가가는 동안 띠와 결과 창이 기다린다. 보스는 제 연출이 이미 기다린다
+  setTimeout(function () { if (G.scn !== s) return; vban('win', '승리', s.pit ? s.name : '시나리오 ' + s.id + ' · ' + s.name, 1250); A('slam'); if (DS.Audio.duck) DS.Audio.duck(6, 1400); if (G.view && !calm()) G.view.shake = Math.max(G.view.shake || 0, 0.25); }, (bh ? 1500 : 380) + fin);
+  setTimeout(after, (bh ? 3100 : 1900) + fin);
 }
 // ───────── 가계도 (2.9) ─────────
 // 싸움이 끝났다: 시나리오면 슬픔 판 수·부부의 정·출산(이겼을 때), 그리고 쓰러진 지휘관의 죽음 확정 → 사건을 G.lineageQ 에
@@ -1128,6 +1132,8 @@ function loseWhy() {
   var sv = G.save, s = G.scn, out = [], st = G.stats || {}, it = sv.items || {}, top = null, k;
   try {
     if (s) { var rec = recL(s), pl = G.scnPL && G.scnPL.id === s.id && G.scnPL.pit === (s.pit || 0) && G.scnPL.L > 0 ? G.scnPL.L : DS.partyL(sv); out.push((DS.recText ? DS.recText(s) : '권장 ' + lvText(rec)) + ', 우리 평균 ' + lvText(pl) + (pl < rec ? ', ' + (rec - pl) + '레벨 모자랐다' : '')); }
+    var fl = G.sim && G.sim.fin && DS.finLose ? DS.finLose(G.sim) : null, fT = DS.finText ? DS.finText() : DS.FINAL_TXT || {};      // 7.3.0 마지막 싸움: 가장 많이 잃은 공격과 고칠 길 · 남은 이들의 말
+    if (fl && fl.top) out.push('가장 많이 잃은 공격 ' + fl.name + ' ' + fl.topN + '번. ' + fl.tip); if (fl && fT.lose && fT.lose.fallen) out.push(fT.lose.fallen);
     for (k in st.hurt || {}) if (!top || st.hurt[k] > st.hurt[top]) top = k;
     if (top && st.hurtAll > 0) out.push('가장 아팠던 상대 ' + top + ', 받은 피해의 ' + Math.round(st.hurt[top] / st.hurtAll * 100) + '%');
     out.push(it.endo > 0 ? '남은 기운초 ' + it.endo + ' (자동 전투는 급할 때만 씀)' : '기운초 없음 (엑스포코아)');
@@ -1138,12 +1144,14 @@ function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lost
 function onLose() {
   if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 성당으로 가지 않는다)
   if (G.ending) return; G.ending = true; lostMark();
+  var fin = G.sim && G.sim.fin && DS.finLose ? DS.finLose(G.sim) : null; if (fin) DS.finNote(G.save, G.sim, 'lose');
   var sv = G.save, n = sv.party.filter(function (id) { return sv.chars[id] && sv.chars[id].down; }).length + (G.bearLost || []).length, why = loseWhy(), hd = !!(sv.chars[sv.hero] && sv.chars[sv.hero].down);      // 4.0: 쓰러진 대장 + 그 자리에서 잠든 든 사람
   dangerOff(); DS.Audio.bgm(null); A('lose'); G.mournOn = true; setTimeout(function () { if (G.mournOn && G.ending) DS.Audio.bgm('mourn'); }, 1300);      // 2.6 애도 곡: 「전멸」 소리가 가라앉으면 시작해 의식 · 성당 앞까지 잇는다
   var cvL = $('#cv'); if (cvL) cvL.classList.add('defeat');      // r26: 화면이 잿빛으로 가라앉고 「전멸」이 떨어진다
-  setTimeout(function () { if (G.ending) { vban('lose', '전멸', '', 1000); A('slam'); } }, 420);
+  setTimeout(function () { if (G.ending && !(fin && !fin.gone)) { vban('lose', '전멸', '', 1000); A('slam'); } }, 420);
   try { if (DS.winsAtLose) DS.winsAtLose(G.scn); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0 연승이 끊긴다 (wins.js)
   if (G.sim.duet) delete sv.duetStory;
+  if (fin && !fin.gone) { linEnd(false); persist(); finLost(fin); return; }      // 7.3.0: 마지막 싸움에서 모두 받아 냈다. 전멸이 아니라 잠깐 바꿔 서는 것
   linEnd(false); persist();      // 2.9 가계도: 쓰러진 지휘관은 모두 숨을 거두었다 (부활 골드 없음) — 성당에서 후계를 정한다
   setTimeout(function () {
     toastOff();
@@ -1153,6 +1161,19 @@ function onLose() {
       '<button class="btn gold wide" data-close>성당으로</button></div>', 'modal center');
     o.onclose = function () { if (!toChurch()) lineageFlush(function () { backToField(true); }); };
     if (DS.fieldReport) DS.fieldReport(o, G.scn, true);
+  }, 1400);
+}
+// 7.3.0 마지막 싸움에서 졌지만 아무도 떠나지 않았다: 줄 든 이의 한마디 · 가장 많이 잃은 공격 하나와 고칠 길. 그리고 마을로
+function finLost(f) {
+  var sv = G.save, T = (DS.finText ? DS.finText() : DS.FINAL_TXT) || {}, L = T.lose || {}, w = L[f.key] || ['', ''], P = (T.ph || {})[f.key === 'C' ? 'C' : f.ph] || {}, spk = DS.founderText ? DS.founderText(w[0], sv) : w[0];
+  setTimeout(function () {
+    toastOff();
+    var o = overlay('<div class="result lose r26 finlost"><div class="rhead"><h2><span class="gtext">' + esc(L.head || '잠깐 바꿔 선다') + '</span></h2></div>' +
+      (w[1] ? '<p class="gfx-in" style="--i:0">' + (spk ? '<b>' + esc(spk) + '</b> ' : '') + '「' + esc(w[1]) + '」</p>' : '') +
+      '<ul class="why"><li class="gfx-in" style="--i:1">' + esc((T.eye || '고비 {n}').replace('{n}', f.ph) + (P.t ? ' 「' + P.t + '」' : '') + '까지 갔다') + '</li>' +
+      (f.top ? '<li class="gfx-in" style="--i:2">' + esc('가장 많이 잃은 공격 ' + f.name + ' ' + f.topN + '번') + '</li><li class="gfx-in" style="--i:3">' + esc(f.tip) + '</li>' : '') + '</ul>' +
+      '<p class="dim">아무도 떠나지 않았다.' + (T.help ? ' ' + esc(T.help) + '.' : '') + '</p><button class="btn gold wide" data-close>돌아간다</button></div>', 'modal center');
+    o.onclose = function () { lineageFlush(function () { backToField(true); }); };
   }, 1400);
 }
 // 2.6.0: 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서. 「성당으로」 → 검게 가라앉는다 → 마을의 성당 문 앞(HUD 는 걷힌다) → 어둑한 바탕과 촛불 위에서 의식 → 다시 밝아진다.
@@ -2543,11 +2564,30 @@ function retreatAsk(fell, goneNm, goneM) {
 }
 // 물러난다: 쓰러진 지휘관이 있으면 그 죽음을 여기서 확정하고(가계도 훅 linEnd — 진 판으로 센다) 후계 의식을 거친 뒤 들판으로. 아무도 쓰러지지 않았으면 예전 그대로.
 function doRetreat() {
-  if (G.ending) return; G.ending = true; DS.Audio.bgm(null); lostMark();
+  if (G.ending) return; G.ending = true; DS.Audio.bgm(null); lostMark(); if (G.sim && G.sim.fin && DS.finNote) DS.finNote(G.save, G.sim, 'retreat');
   if (DS.winsMid) try { DS.winsMid(true); } catch (x) { if (DS.DEBUG) throw x; }      // 4.3.0: 누가 쓰러진 뒤의 퇴각은 연승을 끊는다. 아무도 잃지 않은 퇴각은 그대로
   var back = function () { backToField(false); flushPromos(); };
   if (downNames().length && DS.linSettle) { linEnd(false); persist(); var veil = !!(DS.riteVeil && DS.linVacant && DS.linVacant(G.save).length && !(DS.egPassOn && DS.egPassOn(G.save))); if (veil) DS.riteVeil(true, { solid: 1 }); lineageFlush(back, veil); }      // 2.6.0: 맹주를 잃고 물러났으면 의식은 싸움터를 가린 어둑한 장막 위에서 (들판으로 돌아가면 걷힌다)
   else back();
+}
+// 7.3.0 마지막 싸움 (final.js): 줄 든 사람이 받아 낸 이. 이름과 한마디만 남기고 이 싸움에서 빠진다. 「받았다」의 말과 줄의 그림은 화면(finCatch)이 맡는다
+function finFall(u, e) {
+  var sv = G.save, sim = G.sim, C = sim.fin, T = DS.finText ? DS.finText() : DS.FINAL_TXT || {}; if (e.flee || !C) return;
+  var ch = u.role === 'cmd' ? sv.chars[u.ch] : null, nm = ch && u.ch === sv.hero ? DS.charName(ch) : (u.mn || u.name || ''), K = C.catches && C.catches[u.id] || {}, who = T.hands && T.hands[K.who] ? T.hands[K.who].n : '', W = T.caught || {}, fl = function (t) { return String(t || '').replace('{a}', nm).replace('{who}', who); };
+  barkDown(u);
+  if (u.role !== 'cmd') return;
+  A('mourn'); if (G.view && !calm()) G.view.burst(u.x, u.y, ['#fff6d0', '#f6cf57', '#ffffff'], 12, { spd: 26, up: 18, life: 0.8 });
+  var left = C.hands(), L = T.left || {}, tail = !sim.cmds().length ? '' : C.adv.first ? '' : left === 1 ? L.one : left === 0 ? L.none : '';
+  if (!DS.finStage) toast(fl(K.free ? W.free : W.toast) + (tail ? '. ' + tail : ''), 3400);      // 무대(finalstage.js)가 있으면 그쪽이 말풍선과 함께 알린다
+  if (u.id === G.sel) { var nx = sim.cmds()[0]; if (nx) select(nx.id); }
+  updateQuest(); if (left === 0 && !C.adv.first) pulseRetreat();
+}
+// 7.4.0 (final.js riseUp): 받아서 그 자리에 도로 세웠다. 화면(finEv)이 이 사건을 다 받으면 여기에는 오지 않는다
+function finRose(e) {
+  var sim = G.sim, u = sim && sim.byId[e.id], C = sim && sim.fin, T = DS.finText ? DS.finText() : DS.FINAL_TXT || {}; if (!u || !C) return;
+  var ch = G.save.chars[u.ch], nm = ch && u.ch === G.save.hero ? DS.charName(ch) : (u.mn || u.name || ''), H = T.hands && T.hands[(C.rope[e.i] || {}).who] || {}, W = T.caught || {}, t = e.left > 0 ? W.rise : W.rise0 || W.rise;
+  A('ward'); if (G.view) { G.view.float(u.x, u.y, H.catch ? '「' + H.catch + '」' : '', '#ffe9a8', { dy: -26, life: 2.4 }); if (!calm()) G.view.burst(u.x, u.y, ['#fff6d0', '#f6cf57', '#ffffff'], 16, { spd: 30, up: 20, life: 0.8 }); }
+  toast(String(t || (e.left > 0 ? '{a} · 줄 든 이가 일으켜 세웠다. 한 번 더 남았다' : '{a} · 줄 든 이가 일으켜 세웠다. 이번이 마지막이다')).replace('{a}', nm).replace('{who}', H.n || ''), 3400);
 }
 // 그 판(시나리오 한 판·들판의 한 싸움)에서 첫 지휘관이 쓰러졌다: 싸움을 멈추고 알린다. 둘째부터는 토스트.
 //   자동 사냥·자동 진행 중에도 멈춘다 — 영구 사망은 승급 창처럼 미뤄 둘 소식이 아니다. 들판에서는 자동 사냥을 끈다(자리를 비운 사이 줄줄이 쓰러지지 않게).
@@ -2922,6 +2962,7 @@ function onEvents(evs) {
         u = G.view.vu[e.id] && G.view.vu[e.id].u;
         if (DS.cutinDie) DS.cutinDie(e, sim);      // 2.16.0: 결정타 · 혼자 남았다 컷인 (화면만 — cutin.js)
         if (G.pitRun && G.scn && G.scn.pit) { var pu = u || sim.byId[e.id]; if (pu && pu.side === 'ally' && (pu.role === 'cmd' || pu.role === 'merc')) { pitFall(pu, e); break; } }      // 2.18.1 갱도: 이 판에서만 빠진다 (쓰러짐 · 죽음 장면 · 가계 · 추모 · 가문원 잃기를 모두 건너뛴다)
+        if (sim.fin && (u || sim.byId[e.id]) && (u || sim.byId[e.id]).caught) { finFall(u || sim.byId[e.id], e); break; }      // 7.3.0 마지막 싸움: 줄 든 사람이 받아 냈다. 이 싸움에서만 빠진다 (죽음 · 장례 · 가계를 모두 건너뛴다)
         if (u && u.role === 'boss' && e.id === G.bossId && !e.flee) { var lw = bossQuote(u, 'last'); if (lw) { bossSay(lw); G.bossHold = performance.now() + 3000; } }      // 보스의 마지막 한마디
         if (u && u.side === 'ally' && u.role === 'cmd') {      // 4.0: 대장은 미뤄진 죽음(싸움이 끝나면 DS.linSettle → 후계 의식), 든 사람은 그 자리에서 확정 — 따르는 이와 같은 길 (깃발은 아무것도 잃지 않는다)
           var dch = sv.chars[u.ch], gone = null, dsMs = 0, bm0 = null;
@@ -2991,6 +3032,7 @@ function onEvents(evs) {
         if (sim.watch) DS.watchChime(sim,e);
         else if (!(sim.rear && sim.rear.sign>sim.t && $('#r2Hud'))) vban('wave', e.text || '증원!', '', 1400);
         A('warn'); break;
+      case 'finRise': finRose(e); break;      // 7.4.0 마지막 싸움: 줄 든 사람이 혼자 온 이를 일으켜 세웠다
       case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
       case 'trio': case 'trioSet': case 'trioReady': case 'trioPhase': case 'trioFinPre': case 'trioFin': case 'trioBeat': case 'trioMark': case 'trioEnd': case 'trioGuard': case 'trioExec': case 'trioSteal': case 'trioSwap': if (DS.trioUI) DS.trioUI.ev(e, sim); break;      // 삼합기 (trio.js)
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;

@@ -67,7 +67,7 @@ let bad = 0;
 //   · 줄의 표시가 이야기에서 살아남는 것인가(story.js keep) · 그림 열쇠가 정한 이름인가 (그림이 정말 있는지는 화면 시험 t_story6 이 본다)
 (function () {
   const keep = /function keep\(o, x\) \{ \[([^\]]+)\]/.exec(fs.readFileSync(path.join(SRC, 'story.js'), 'utf8'))[1].match(/'(\w+)'/g).map((x) => x.slice(1, -1)).concat(['w', 't', 'c']);
-  const PIC = ['starsTwenty', 'redEyes', 'riverUp', 'skyWorlds', 'giantWalk', 'doorHill', 'manStanding', 'lakeSky', 'stillBlast', 'sandTower', 'twoTowers', 'twoSeats', 'helmetOpen', 'pushingHand', 'oneLine', 'stairTwelve', 'runningHills'];
+  const PIC = ['starsTwenty', 'tenSun', 'redEyes', 'riverUp', 'skyWorlds', 'giantWalk', 'doorHill', 'manStanding', 'lakeSky', 'stillBlast', 'sandTower', 'twoTowers', 'twoSeats', 'helmetOpen', 'pushingHand', 'oneLine', 'stairTwelve', 'runningHills'];
   const DS = require('./load')(), K = DS.HANDS, names = Object.keys(K), seen = {}, say = (m) => { console.log('원고 ' + m); bad++; };
   for (let n = 0; n <= 33; n++) {
     let o; try { o = new Function(...names, 'return (' + body(read(pad(n))) + ')')(...names.map((k) => K[k])); } catch (e) { say(n + '화 읽을 수 없다: ' + e.message); continue; }

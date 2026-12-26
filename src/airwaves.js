@@ -3,14 +3,16 @@
 'use strict';
 var DS = globalThis.DS;
 // 갈림길에서 만난 이가 막마다 한마디씩 대답한다. 띠의 글(FINAL_TXT)은 그대로 두고 끝에 한 줄만 붙인다.
-var ANSWER = {
-  2: [24, '보리', { a: '저 여기 있어요! 이번엔 안 가요!', b: '저 여기 있어요! 화는 이따 마저 내요!' }],
-  3: [13, '마루', { a: '짐의 요리사도 왔느니라. 국자를 들고.', b: '하룻밤씩 들러 준 이들이다. 짐도 서마.' }],
-  4: [3, '억쇠', { a: '등불 들고 왔슈. 여기 있슈!', b: '이번에도 같이 가유. 여기 있슈!' }]
+//   글은 원고의 고비마다 pick 칸에 있다: { 화: { a: [이름, 말], b: [이름, 말] } } (7.3.0 docs/story6/ep/final.js). 다음 세대의 장에는 없다
+DS.airPick = function (sv, sim, base) {
+  var P = base && base.pick; if (!P || !sim || !sim.fin || sim.fin.gen >= 2 || !DS.chPick) return null;
+  for (var id in P) { var k = DS.chPick(sv, +id), a = k && P[id][k]; if (a) return a; }
+  return null;
 };
 DS.airAct = function (sv, sim, n, base) {
-  var a = ANSWER[n], k = a && sim && sim.fin && !(sim.fin.gen >= 2) && DS.chPick ? DS.chPick(sv, a[0]) : '';
-  return k ? { t: base.t, sub: base.sub, l: (base.l || []).concat([['radio', a[2][k], a[1]]]) } : base;
+  var a = DS.airPick(sv, sim, base), o, q; if (!a) return base;
+  o = {}; for (q in base) o[q] = base[q];
+  o.l = (base.l || []).concat([['radio', a[1], a[0]]]); return o;
 };
 
 // 폭발을 넘긴 당사자가 답한다. 약초를 건넨 동료가 보이지 않아도 부를 수 있게 이름을 넣는다.
@@ -30,7 +32,7 @@ function risk(s,v) {
   var c=s.fin.cnt, f=DS.FINAL.p5, sh=v.buffs && v.buffs.shd;
   if (v.dead || v.veil || v._invT>c.end || v.hp>=v.mhp) return -1;
   var p=sh && sh.t>c.end-s.t ? sh.p : 0;
-  if (!c.ward && s.fin.dawn(s)) p=Math.max(p,Math.round(v.mhp*f.ward));
+  if (!c.ward) p=Math.max(p,Math.round(v.mhp*s.fin.wardP()));      // 7.3.0: 방패는 서 있는 줄의 수만큼
   var hit=Math.max(1,Math.round(v.mhp*f.blast));
   if (s.heroId===v.id && s.tac && s.tac.a && s.tac.a.heroTake) hit=Math.round(hit*s.tac.a.heroTake);
   return (hit-v.hp-p)/v.mhp;
@@ -86,7 +88,7 @@ DS.airHud = function (g,give) {
   if (!el || !el.classList.contains('on')) return;
   if (!el._airSim) wire(g,el,give);
   var c=s.fin.cnt, b=el.querySelector('button'), a=option(g), key=sign(a);
-  var msg=c.ward ? (el._airWard ? '전원 방패 발동' : '방패 없음') : s.fin.dawn(s) ? '전원 방패 대기' : '방패 없음';
+  var msg=c.ward ? (el._airWard ? '전원 방패 발동' : '방패 없음') : s.fin.hands() ? '줄 '+s.fin.hands()+'가닥만큼 방패' : '방패 없음';
   if (el._airLine!==msg) { el.querySelector('.airWard').textContent=msg; el._airLine=msg; }
   if (key===el._airKey) return;
   el._airKey=key;
