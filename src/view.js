@@ -650,6 +650,9 @@ V.drawUltDim = function (g) {
   if (f >= 1 || !v) { this.ultDim = null; return; }
   var a = (f < 0.12 ? f / 0.12 : f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5) * (this.calmN ? 0.25 : 0.55) * (this.lite ? 0.8 : 1), tex = spotTex();
   var sx = (v.x * 16 + 8 - this.cam.x) * this.k, sy = (v.y * 16 + 4 - this.cam.y) * this.k, R = 30 * this.k, W = this.W, H = this.H;
+  // 조명 그림과 네 둘레의 경계를 같은 화면 픽셀에 맞춘다. 반 칸 어긋나면 가는 네모가 남는다.
+  var dp = this.dpr || 1;
+  sx = Math.round(sx * dp) / dp; sy = Math.round(sy * dp) / dp; R = Math.round(R * dp) / dp;
   g.globalAlpha = Math.max(0, a); g.fillStyle = 'rgb(6,4,12)';
   if (tex) {
     g.imageSmoothingEnabled = true; g.drawImage(tex, sx - R, sy - R, R * 2, R * 2); g.imageSmoothingEnabled = false;
@@ -772,10 +775,11 @@ V.handle1 = function (e, sim, volley) {
         var mineHit = !ally && !!e.by && e.by === self.sel;
         var ncol = e.crit ? '#ffd24a' : e.type === 'poison' ? '#9ccc3c' : e.type === 'burn' ? '#ff9a3c' : ally ? (self.hot ? '#ffe0e6' : '#ff5a6a') : mineHit ? '#fff3c4' : '#ffffff', lf = v.lastNum;      // r8: 붉은 땅에서는 아군 피해 숫자를 더 밝게 + 굵은 외곽선
         var nS = e.crit ? 2.5 : e.type === 'poison' || e.type === 'burn' ? 1 : mineHit ? 1.75 : 1.5, nP = e.crit ? 3.4 : e.type === 'poison' || e.type === 'burn' ? 1 : mineHit ? 2.4 : ally ? 2 : 2.1;
-        var uh = !ally && self.ultHit && e.by === self.ultHit.id && self.time - self.ultHit.t < 0.3;      // 2.2.5: 필살기가 맞힌 숫자는 크게 · 충격 빛
+        var ultMark = u.arena ? self.vu[e.by] && self.vu[e.by].ultHit : !ally && self.ultHit;
+        var uh = ultMark && e.by === ultMark.id && self.time - ultMark.t < 0.3;      // 2.2.5: 필살기가 맞힌 숫자는 크게 · 충격 빛
         var ovk = !!(e.over && mineHit), wkh = !ally && v.wkHit === self.time;      // 2.14.0: 넘치게 끝낸 한 방 · 맞물림이 터진 한 방은 숫자가 크다
         if (ovk) { nS *= 1.3; nP *= 1.4; if (!calmFx()) self.shake = Math.max(self.shake, 0.15); } else if (wkh && !e.crit) { nS *= 1.2; nP *= 1.3; }
-        if (uh) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: self.ultHit.c || '#ffd24a', r: u.big ? 12 : 9 }); }
+        if (uh) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: ultMark.c || '#ffd24a', r: u.big ? 12 : 9 }); }
         // 여럿을 동시에 맞혀도 숫자가 첫 동작을 가리지 않게 한다. 치명타와 한 명에게 꽂는 한 방은 크게.
         var compact = volley && volley.count > 1, hang = 0;
         if (compact) {
@@ -819,8 +823,11 @@ V.handle1 = function (e, sim, volley) {
         else { self.fx(e.fx, e.tiles, e.from); if (DS.SKILLS && DS.SKILLS[e.sk] && DS.SKILLS[e.sk].grand) self.grandFx(e.tiles, e.from, DS.SKILLS[e.sk]); }
         if (v && on && !sg) { var cc = (FXC[e.fx] || FXC.slash)[0]; v.cast = { t: 0, c: cc }; self.light(v.x * 16 + 8, v.y * 16 + 6, 14, cc, 0.5, 0.45); }      // 2.2.9: 윗길 기술 · 필살기의 금빛 덧빛 (grandFx)
         var echo = DS.thirdEcho && DS.thirdEcho(self,u,e);
-        var SU = DS.SKILLS && DS.SKILLS[e.sk]; if (!sg && SU && SU.ult && u && u.side === 'ally' && (on || u.role === 'cmd')) { try { self.ultBlast(e, SU, u); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'ultBlast'); } }      // 2.2.5 필살기 연출
-        if (sg && SU && SU.ult && u && u.side === 'ally') self.ultHit = { id: u.id, t: self.time, c: (FXC[e.fx] || FXC.slash)[0] };
+        var SU = DS.SKILLS && DS.SKILLS[e.sk];
+        var showUlt = SU && SU.ult && u && (u.side === 'ally' || u.arena);      // 결투는 청·홍 모두 필살기 빛과 타격을 보인다
+        if (!sg && showUlt && (on || u.role === 'cmd')) { try { self.ultBlast(e, SU, u); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'ultBlast'); } }      // 2.2.5 필살기 연출
+        if (sg && showUlt) self.ultHit = { id: u.id, t: self.time, c: (FXC[e.fx] || FXC.slash)[0] };
+        if (showUlt && u.arena && v) v.ultHit = self.ultHit;      // 동시에 쏘면 각자 자기 타격에 빛을 남긴다
         // r26: 내가 고른 가문(또는 수동 가문)의 기술은 더 무겁게 — 멈칫 · 흔들림 · 그 색의 번쩍임 · 머리 위 기술 이름 판
         if (v && on && u.side === 'ally' && u.role === 'cmd' && (e.id === self.sel || !u.auto) && !/^i_/.test(e.sk || '')) {
           var hostile = HOSTILE_FX[e.fx], cm = calmFx();

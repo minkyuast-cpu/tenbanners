@@ -3797,9 +3797,16 @@ html body #app#app #s-game .tb.bardot::before { content: ""; position: absolute;
 .ar-cv.ko { transform: scale(1.14); }
 .ar-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px var(--gut-r) max(10px, env(safe-area-inset-bottom, 0px)) var(--gut-l); background: var(--ink); border-top: 2px solid var(--line); }
 .ar-ctl small { color: var(--dim); font-size: var(--fs-s); }
-.ar-cut { position: absolute; left: 0; right: 0; top: 18%; display: grid; justify-items: center; padding: 8px 0; background: linear-gradient(90deg, transparent, rgba(240, 182, 74, .85) 20%, rgba(240, 182, 74, .85) 80%, transparent); color: #2a1c05; pointer-events: none; transform: translateX(-100%); }
-.ar-cut.R { transform: translateX(100%); } .ar-cut.on { transform: none; transition: transform .22s ease-out; }
-.ar-cut small { font-size: var(--fs-s); font-weight: 700; } .ar-cut b { font-size: var(--fs-x); line-height: 30px; letter-spacing: 2px; }
+.ar-cut { position: absolute; z-index: 3; top: max(38px, 9%); width: calc(50% - 2px); box-sizing: border-box; display: grid; justify-items: center; padding: 4px;
+  color: #ffe599; background: linear-gradient(100deg, #192d50f5, #10152bea); border-block: 1px solid #7caeff; pointer-events: none; text-align: center; }
+.ar-cut.L { left: 0; border-radius: 0 8px 8px 0; transform: translateX(-100%); }
+.ar-cut.R { right: 0; border-radius: 8px 0 0 8px; border-color: #ff928c; background: linear-gradient(80deg, #251322ea, #52202af5); transform: translateX(100%); }
+.ar-cut.on { transform: none; transition: transform .18s ease-out; }
+.ar-cut small { font-size: var(--fs-s); font-weight: 700; color: #c1dbff; }
+.ar-cut.R small { color: #ffd1c9; }
+.ar-cut b { font-size: clamp(14px, 4.5vw, 18px); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-height: 700px) { .ar-cut small { display: none; } }
+html.calm .ar-cut.on { transition: none; }
 .ar-ko { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .ar-ko b { font-size: 40px; line-height: 48px; color: #ffd75e; letter-spacing: 6px; text-shadow: 0 3px 0 #2a1c05, 0 0 18px rgba(255, 215, 94, .6); transform: scale(2.2); opacity: 0; }
 .ar-ko.on b { transform: none; opacity: 1; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }

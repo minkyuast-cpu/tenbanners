@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async function(page,shot,L){
   await L.newGame(page,{cls:'inf',hero:'jeanne'});await L.closeAll(page);
-  const out=await page.evaluate(()=>{
+  const out=await page.evaluate(inherited=>{
     const D=DS,A=D.direction,all=Object.values(D.WI),save=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
     const cv=document.createElement('canvas'),v=new D.View(cv),g=cv.getContext('2d');
     cv.width=192;cv.height=160;
@@ -11,7 +11,7 @@ module.exports=async function(page,shot,L){
     let n=0,paint=0,buffs=0,beats=0,follow=0;
     const custom=new Set();
     function cast(w,aw,mode){
-      const key=D.wiUlt(w.id,aw),sample=D.skillSample(w.cls,w,key,true),sim=sample.sim;
+      const base=D.wiUlt(w.id,aw),key=inherited?D.ascUltSk(base):base,sample=D.skillSample(w.cls,w,key,true),sim=sample.sim;
       if(!v.map)v.setScene(sim,{rows:sample.rows,theme:'grass',seed:61,pois:[],decor:[]});
       v.sim=sim;v.skReset();v.vu={};v.time=0;v.spd=1;v.lite=mode==='lite';v.calmN=mode==='calm';v.fxK=v.lite?.55:1;
       for(const k of ['parts','rings','shapes','floats','lights','lines','projs'])v[k]=[];
@@ -20,6 +20,11 @@ module.exports=async function(page,shot,L){
       const events=sim.drain();v.handle(events);
       if(v.lite||v.calmN){if(v.scenes.length||v.blessings.length)bad.push(key+' calm');return;}
       const p=v.scenes[0],dir=A.book[w.id];
+      if(inherited){
+        const S=D.SKILLS[key],ev=events.find(e=>e.t==='skill'&&e.sk===key),c=ev&&v.skLast[ev.id];
+        if(S.ult || S.mp!==D.ASC_UX.mp || S.cd!==D.ASC_UX.cd || S.tick!==D.ASC_UX.tick || events.some(e=>e.t==='ult') ||
+           (D.SKFX[base] && (!c||c.id!==base||c.e.sk!==key)))bad.push(key+' inheritance');
+      }
       if(!dir||dir.cls!==w.cls||!p||p.sk!==key||p.aw!==aw||!isFinite(p.dur)){bad.push(key+' data');return;}
       if(mode==='cancel'){
         if(!p.qid)throw Error('cancel test needs a sequence');
@@ -69,7 +74,7 @@ module.exports=async function(page,shot,L){
     for(const mode of ['lite','calm','cancel','max'])cast(D.WI.junghyuk,true,mode);
     return {bad:bad.slice(0,18),n,paint,beats,buffs,follow,counts,modes:modes.size,kinds:[...kinds],heroes:all.length,
       custom:[...custom],registered:Object.keys(A.book).length,errors:D.skfx.stat.err-errors,stable:save===JSON.stringify(D.G.save)};
-  });
+  },process.env.INHERITED==='1');
   console.log(JSON.stringify(out));
   L.assert(!out.bad.length&&out.registered===out.heroes&&out.heroes>=390&&out.n===out.heroes*2&&out.paint===out.n,'모든 위인의 기본기와 각성기');
   L.assert(Object.keys(out.counts).length===10&&out.modes>=70&&out.kinds.length>=8&&out.beats&&out.buffs&&out.follow,'열 병과의 동작과 타격, 가호, 이동');

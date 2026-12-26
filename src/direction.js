@@ -36,7 +36,7 @@ function aim(V,p,tiles,known) {
 }
 function start(V,e) {
   var info=V.vu[e.id],S=D.SKILLS[e.sk];
-  if (!info || !S || !S.wi || S.maskOnly || !S.ult || info.u.shade) return;
+  if (!info || !S || !S.wi || S.maskOnly || (!S.ult && !S.asx) || info.u.shade) return;
   var id=S.wi, dir=book[id];
   if(!dir) return;
   var at=e.from || [info.x,info.y],x=at[0]*16+8,y=at[1]*16+8;

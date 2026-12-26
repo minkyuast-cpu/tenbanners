@@ -262,7 +262,9 @@ DS.arenaChampRow = function (id, d) {
     skills: sk, ult: typeof d.ul === 'string' && own(DS.ULTS, DS.skAlias(d.ul)) ? (DS.ultUp ? DS.ultUp(DS.skAlias(d.ul), Lv) : DS.skAlias(d.ul)) : null, ultP: num(+d.up / 100, 1, 2.5, 1), ultR: num(+d.ur / 100, 0.5, 2.5, 1),
     tk: tk || undefined, at: +d.at || 0, w: typeof d.w === 'string' && DS.gear && DS.gear(d.w) ? d.w : '', a: typeof d.a === 'string' && DS.gear && DS.gear(d.a) ? d.a : '' };
   if (!(row.at > 1.6e12 && row.at < Date.now() + 864e5)) row.at = 0;
-  if (tk && row.ult) row.ult = DS.ASC[tk].ul;      // 11단의 필살기
+  // 초월 필살기는 일반 필살기 목록에 없어 옛 전당 기록의 ul이 비어 있다.
+  // 위에서 병과와 레벨을 확인한 조합만으로 복원한다. 문서가 지정한 필살기는 쓰지 않는다.
+  if (tk) row.ult = DS.ASC[tk].ul;
   row.pow = DS.power(DS.arenaChampSpec(row));      // 올린 전투력은 믿지 않는다 — 걸러 낸 값으로 다시 잰다
   return row;
 };
@@ -547,7 +549,7 @@ function fightHtml() {
   var a = entry(ST.sel[0]), b = entry(ST.sel[1]);
   function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q></i>'; }).join('') + '</div>'; }
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
-    '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
+    '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut L" hidden></div><div class="ar-cut R" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
     (ST.hall && ST.hall.live ? '<div class="ar-ctl lv">' + ST.hall.live.ctlHtml() : ST.hall && DS.duelPad ? '<div class="ar-ctl lv">' + DS.duelPad.html : '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button>') + (ST.hall && (ST.hall.live || DS.duelPad) ? '' : ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
     introHtml(a, b) + '<div class="ar-res" hidden></div></div>';
@@ -660,8 +662,10 @@ function onEv(e) {
   if (e.t === 'hit' && (e.id === 'arA' || e.id === 'arB')) { var v = D.sim.byId[e.id]; if (v && !ST.said[v.id] && v.hp > 0 && v.hp < v.mhp * 0.35) { ST.said[v.id] = 1; bark(v, 'low'); castSay(sayIn(L.duel, 'low', { u: nameOf(v) })); } }
 }
 function cut(u, S) {
-  var el = ST.root.querySelector('.ar-cut'); if (!el) return;
-  el.className = 'ar-cut ' + (u.side === 'ally' ? 'L' : 'R'); el.innerHTML = '<small>필살기</small><b>' + esc(S.name) + '</b>'; el.hidden = false;
+  // 연달아 써도 다른 쪽의 이름과 표시 시간을 덮어쓰지 않는다.
+  var left = u.side === 'ally', el = ST.root.querySelector(left ? '.ar-cut.L' : '.ar-cut.R'); if (!el) return;
+  el.classList.remove('on');
+  el.innerHTML = '<small>' + (left ? '청팀' : '홍팀') + ' 필살기</small><b>' + esc(S.name) + '</b>'; el.hidden = false;
   void el.offsetWidth; el.classList.add('on'); A('ultReady');
   clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; el.classList.remove('on'); }, 1200);
 }

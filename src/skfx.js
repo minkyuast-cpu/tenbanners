@@ -107,7 +107,9 @@ X.mkZap = mkZap;
 // ───────── 기술 하나의 연출 맥락 (c) ─────────
 function Ctx(V, e, S, u, v, tier) {
   var B = X.BUDGET[tier] || X.BUDGET[1], T = e.tiles || [], i, sx = 0, sy = 0, n = 0;
-  this.V = V; this.e = e; this.S = S; this.u = u; this.v = v; this.id = e.sk; this.tier = tier; this.B = B; this.qid = e.qid || 0;
+  // 물려받은 기술은 원 주인의 동작·각성 연출을 쓴다. 실제 사건과 타격 순서는 그대로 둔다.
+  this.id = S.asx || e.sk;
+  this.V = V; this.e = e; this.S = DS.SKILLS[this.id]; this.u = u; this.v = v; this.tier = tier; this.B = B; this.qid = e.qid || 0;
   this.lite = !!V.lite; this.calm = !!V.calmN; this.pk = this.lite && !(V.fxK < 1) ? 0.5 : 1;      // 가볍게: 알갱이 절반 (설정의 「가볍게」는 V.burst 가 이미 줄인다)
   this.pn = 0; this.sn = 0; this.dn = 0; this.gn = 0; this.t0 = V.gclk || 0; this.i = 0; this.ids = null;
   this.ux = v ? v.x : e.from ? e.from[0] : 0; this.uy = v ? v.y : e.from ? e.from[1] : 0;
@@ -262,7 +264,7 @@ VP.skClock = function () {
 };
 // 'skill' 사건: 제 연출이 있으면 그것으로 (true). 한순간에 풀리는 기술은 cast 뒤에 곧바로 beat(0).
 VP.skSkill = function (e, v, u) {
-  var F = DS.SKFX[e.sk], S = DS.SKILLS[e.sk], c;
+  var S = DS.SKILLS[e.sk], F = S && DS.SKFX[S.asx || e.sk], c;
   if (!F || !S || !u) return false;
   c = new Ctx(this, e, S, u, v, X.tierOf(e.sk));
   if (e.qid) this.skSeq[e.qid] = c;
@@ -290,13 +292,13 @@ VP.skEv = function (e, v, u) {
   switch (e.t) {
     case 'mark':
       this.tele['q' + e.qid] = { tiles: e.tiles, dur: e.dur, t: 0, side: e.side };      // 예고 칸은 옛 약속 그대로 (적 = 붉게 · 우리 = 푸르게)
-      c = this.skSeq[e.qid]; F = DS.SKFX[e.sk];
+      c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id];
       if (c && F && F.mark) { try { F.mark(c, e); } catch (x) { skErr(x, e.sk); } }
       if (e.side === 'enemy' || !c) this.sfx('warn');
       break;
     case 'beat':
       if (e.i === 0) delete this.tele['q' + e.qid];
-      c = this.skSeq[e.qid]; F = DS.SKFX[e.sk]; S = DS.SKILLS[e.sk];
+      c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id]; S = DS.SKILLS[e.sk];
       if (c && F) {
         c.t0 = this.gclk || 0; c.i = e.i; c.ids = e.ids; c.cn = 0;
         if (c.v) { c.ux = c.v.x; c.uy = c.v.y; }
@@ -309,13 +311,13 @@ VP.skEv = function (e, v, u) {
       else if (S && (e.i > 0 || S.fall)) { this.fx(S.fx, e.tiles, e.from); if (S.grand) this.grandFx(e.tiles, e.from, S); }      // 제 연출이 없는 여러 박자 기술: 박자마다 공용 연출
       break;
     case 'seqEnd':
-      delete this.tele['q' + e.qid]; c = this.skSeq[e.qid]; F = DS.SKFX[e.sk];
+      delete this.tele['q' + e.qid]; c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id];
       if (c && e.cancel && c.S.wa) X.awakeEnd(c,true);
       if (c && e.cancel && F && F.cancel) { try { F.cancel(c); } catch (x) { skErr(x, e.sk); } }
       delete this.skSeq[e.qid];
       break;
     case 'zone':
-      S = DS.SKILLS[e.sk]; F = DS.SKFX[e.sk]; if (!S) break;
+      S = DS.SKILLS[e.sk]; if (!S) break; F = DS.SKFX[S.asx || e.sk];
       c = new Ctx(this, e, S, u, v, X.tierOf(e.sk)); c.B = X.BUDGET[1];      // 자리: 깔릴 때 T1 예산 · 맥박마다 T2 까지 · 다할 때 T3 까지 (기술 단계가 낮으면 그 단계)
       this.skZone[e.zid] = { c: c, k: e.k, pulse: 0, edge: null };
       if (F && F.zone) { try { F.zone(c, e); } catch (x) { skErr(x, e.sk); } }
