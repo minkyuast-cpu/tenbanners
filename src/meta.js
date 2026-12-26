@@ -474,6 +474,7 @@ function sortieWho(save, ch) { var b = DS.bearer ? DS.bearer(save, ch, 1) : null
 DS.sortieFix = function (save) {
   if (!save || !save.chars) return [];
   if (DS.sortieHold && DS.sortieHold()) return (save.sortie || []).map(function (e) { return e.h; });
+  if (ascCh(save, save.hero)) { save.sortie = []; delete save.sortieGap; delete save.sortieBack; return []; }      // 7.4.0: 11단 맹주는 혼자
   var fresh = !Array.isArray(save.sortie), cur = fresh ? [] : save.sortie, cands = DS.sortieCands(save), ok = {}, keep = [], gone = [], N = DS.SORTIE_N(), heirs = [];
   cands.forEach(function (ch) { ok[ch.id] = ch; });
   var inCur = {}, benchL = 0; cur.forEach(function (e) { if (e) inCur[e.h] = 1; });
@@ -491,7 +492,10 @@ DS.sortieFix = function (save) {
     if (vch && e.h !== +save.hero && !vch.down && DS.vacant && DS.vacant(save, vch) && DS.sbOf && DS.sbOf(save, vch.id).length && keep.length < N && keep.every(function (k) { return k.h !== vch.id; })) { keep.push({ h: vch.id, m: e.m || 0, n: e.n || '', wait: 1 }); return; }
     if (e && save.chars[e.h] && e.h !== +save.hero) gone.push(e);      // 맹주가 된 가문은 소식 없이 빠진다
   });
-  var news = heirs.filter(function (n) { return n.out && n.out !== n.in; }), left = DS.sortieRank(save, cands.filter(function (ch) { return keep.every(function (k) { return k.h !== ch.id; }); }));
+  var asc1 = keep.filter(function (k) { return !k.wait && ascCh(save, k.h); }).sort(function (a, b) { return DS.sortiePow(save, save.chars[b.h]) - DS.sortiePow(save, save.chars[a.h]); })[0];
+  if (asc1) { if (!save.sortieBack && keep.length > 1) save.sortieBack = { h: keep.filter(function (k) { return !ascCh(save, k.h); }).map(function (k) { return k.h; }), g: 0 }; save.sortie = [{ h: asc1.h, m: asc1.m, n: sortieWho(save, save.chars[asc1.h]) }]; return [asc1.h]; }      // 7.4.0: 고른 11단은 혼자
+  delete save.sortieBack;
+  var news = heirs.filter(function (n) { return n.out && n.out !== n.in; }), left = DS.sortieRank(save, cands.filter(function (ch) { return !ascCh(save, ch.id) && keep.every(function (k) { return k.h !== ch.id; }); }));
   // 2.6.3: 일부러 비워 둔 자리(save.sortieGap)는 채우지 않는다 — 「쉼」을 누르면 다른 가주가 저절로 들어와, 원하는 사람을 내보내기 어려웠다. 가주가 쓰러져 빈 자리는 예전처럼 채운다
   var gap = fresh ? 0 : Math.max(0, Math.min(N - keep.length, Math.round(+save.sortieGap || 0))), want = N - gap;
   if (gap > 0) save.sortieGap = gap; else delete save.sortieGap;
@@ -511,6 +515,18 @@ DS.sortieNewsText = function (save) {      // 화면: 저절로 채운 출전 �
   delete save.sortieNews;
   return l.map(function (n) { return n.out ? n.out + ' 대신 ' + n.in + ' 출전' : n.in + ' 출전'; }).join(' · ');
 };
+// 7.4.0 (주인의 말: 「11단은 한 명이고 셋일 수 없다. 11단이 되면 출전도 1명」): 11단은 언제나 혼자 나간다.
+//   맹주가 11단이면 맹주 혼자. 다른 가주가 11단이면 그를 고른 동안 맹주도 쉰다. 저절로 채우는 자리에는 11단을 넣지 않는다 (고를 때만). 따르는 가문원도 쉰다
+//   save.sortieBack = { h: [가문 번호], g: 빈자리 } — 11단을 고르기 전의 출전 (쉬게 하면 돌아온다)
+function ascCh(save, id) { var ch = save.chars[id], w = !ch || ch.down || ch.vac ? null : +id === +save.hero ? ch.ps : DS.bearer ? DS.bearer(save, ch, 1) : null; return !!(w && DS.ascOk(w)); }
+DS.ascHouse = function (save, id) { return !!(save && save.chars) && ascCh(save, id); };
+DS.ascSolo = function (save) {      // 혼자 나가는 11단의 가문 번호 (없으면 0)
+  if (!save || !save.chars) return 0;
+  if (ascCh(save, save.hero)) return +save.hero;
+  var l = (Array.isArray(save.sortie) ? save.sortie : []).filter(function (e) { return e && ascCh(save, e.h); });
+  return l.length ? +l[0].h : 0;
+};
+DS.kinFight = function (save, id) { return DS.ascSolo(save) ? [] : DS.mercsOf(save, id).filter(function (m) { return !DS.ascOk(m); }); };      // 함께 싸우는 가문원 (물러난 11단은 곁따르지 않는다)
 DS.sortieOn = function (save, id) { return (save.sortie || []).some(function (e) { return e.h === +id; }); };
 // 고르기: ids = 맹주 밖 가문 번호 (많아야 둘). 모자란 자리는 가장 센 이로 채운다. 돌려주는 것: 출전 가문 번호
 DS.sortieSet = function (save, ids) {
@@ -527,7 +543,25 @@ DS.sortieSet = function (save, ids) {
 //   예전(2.2.8 ~ 2.6.2): 쉬기 → 쉬는 가주 가운데 가장 센 이가 대신 · 출전 → 둘 가운데 약한 이와 바꾼다. 누른 것과 다른 사람이 함께 움직여 원하는 조합을 만들기 어려웠다
 DS.sortieToggle = function (save, id) {
   id = +id; var on = DS.sortieOn(save, id), cur = (save.sortie || []).map(function (e) { return e.h; }), ch = save.chars[id], N = DS.SORTIE_N();
+  if (ascCh(save, save.hero)) return { ok: false, why: '11단은 혼자 나간다. 맹주가 11단이라 다른 가주는 쉰다' };
+  var solo = DS.ascSolo(save), back = save.sortieBack;
+  if (solo && (id === +save.hero || on)) {      // 11단이 쉬고 맹주와 앞의 출전이 돌아온다
+    delete save.sortieBack; if (back && back.g > 0) save.sortieGap = back.g; else delete save.sortieGap;
+    DS.sortieSet(save, back && Array.isArray(back.h) ? back.h : []);
+    return { ok: true, in: '맹주', out: sortieWho(save, save.chars[solo]) };
+  }
   if (!ch || id === +save.hero) return { ok: false, why: '맹주는 늘 출전한다' };
+  if (DS.sortieCands(save).indexOf(ch) >= 0 && (solo || ascCh(save, id))) {
+    if (ascCh(save, id)) {
+      var bk = solo ? back : { h: cur, g: Math.max(0, Math.round(+save.sortieGap || 0)) };
+      delete save.sortieGap; if (bk) save.sortieBack = bk;
+      DS.sortieSet(save, [id]);
+      return { ok: true, in: sortieWho(save, ch), out: '', solo: true };
+    }
+    delete save.sortieBack; save.sortieGap = Math.max(0, N - 1);      // 11단 대신 다른 가주: 맹주와 그 가주가 나간다
+    DS.sortieSet(save, [id]);
+    return { ok: true, in: '맹주, ' + sortieWho(save, ch), out: sortieWho(save, save.chars[solo]) };
+  }
   if (on) {
     save.sortieGap = Math.min(N, Math.max(0, Math.round(+save.sortieGap || 0)) + 1);
     DS.sortieSet(save, cur.filter(function (h) { return h !== id; }));
@@ -545,6 +579,7 @@ DS.partyIds = function (save) {
   if (!save || !save.chars) return [];
   var hid = +save.hero, so = DS.sortieFix(save);
   var list = DS.charList(save).filter(function (ch) { return !ch.down && !ch.vac && (ch.id === hid ? !!ch.ps : so.indexOf(ch.id) >= 0 && !!(DS.bearer && DS.bearer(save, ch, 1))); });
+  var solo = DS.ascSolo(save); if (solo && list.some(function (ch) { return ch.id === solo; })) return [solo];      // 7.4.0: 11단은 혼자
   return list.sort(function (a, b) { return (b.id === hid) - (a.id === hid) || DS.houseOrd(a, b); }).map(function (ch) { return ch.id; });
 };
 DS.partyOrder = function (save, ids) {      // 2.2.3: 아무 가문 번호 목록이나 같은 차례로 (맹주 → DS.houseOrd). 싸움 중에 쓰러진 가문도 빼지 않는다 (칩 줄 · 결과 창)
@@ -756,7 +791,7 @@ DS.partySpecs = function (save) {
     var ch = save.chars[id]; if (!ch || ch.down || ch.vac) return;
     var who = DS.bearer ? DS.bearer(save, ch) : null; if (DS.bearer && !who) return;
     out.push(DS.cmdSpec(ch, id === save.hero, who));
-    DS.mercsOf(save, id).forEach(function (m) { kin.push(DS.mercSpec(ch, m)); });
+    DS.kinFight(save, id).forEach(function (m) { kin.push(DS.mercSpec(ch, m)); });
   });
   return out.concat(kin);
 };
@@ -769,7 +804,7 @@ DS.KGOLD = { knee: 40, slope: 0.4, from: 20, low: 0.075, lowMin: 0.25, zone: { s
 DS.killGoldL = function (L) { var K = DS.KGOLD; return L <= K.knee ? L : K.knee + (L - K.knee) * K.slope; };
 DS.killGoldLow = function (save, L) {
   var K = DS.KGOLD; if (!save || !DS.partyL) return 1;
-  var d = L - DS.partyL(save); return d >= 0 ? 1 : Math.max(K.lowMin, 1 + d * K.low);
+  var d = L - Math.min(100, DS.partyL(save)); return d >= 0 ? 1 : Math.max(K.lowMin, 1 + d * K.low);
 };
 DS.enemySpec = function (type, L, o) {
   o = o || {};
@@ -905,12 +940,12 @@ DS.pSync = function (s) {
 DS.persons = function (s) {
   var out = [], seen = {}; if (!s || !s.chars) return out;
   DS.pSync(s);      // 바깥이 가문 줄의 레벨을 바꿨으면 먼저 가주에게
-  var hid = s.hero, party = s.party || [];
+  var hid = s.hero, party = s.party || [], solo = DS.ascSolo(s);
   DS.charList(s).forEach(function (ch) {
     var hero = ch.id === hid, b = hero ? DS.heroPs(s) : (DS.bearer ? DS.bearer(s, ch, 1) : null);
     var dep = party.indexOf(ch.id) >= 0 && !ch.down && !ch.vac && !!b;
     if (b) { out.push({ who: b, ch: ch, role: hero ? 'hero' : 'bear', dep: dep }); if (!hero) seen[b.id] = 1; }
-    DS.mercsOf(s, ch.id).forEach(function (m) { if (seen[m.id]) return; seen[m.id] = 1; out.push({ who: m, ch: ch, role: 'kin', dep: dep }); });
+    DS.mercsOf(s, ch.id).forEach(function (m) { if (seen[m.id]) return; seen[m.id] = 1; out.push({ who: m, ch: ch, role: 'kin', dep: dep && !solo && !DS.ascOk(m) }); });
   });
   DS.barracks(s).forEach(function (m) { if (seen[m.id]) return; seen[m.id] = 1; out.push({ who: m, ch: null, role: 'sb', dep: false }); });      // 막사 (가문에 매이지 않는다)
   (s.mercs || []).forEach(function (m) { if (!seen[m.id]) out.push({ who: m, ch: null, role: 'bench', dep: false }); });
@@ -937,7 +972,7 @@ DS.gainExp = function (save, amount, eL) {
       gain *= DS.BAL.sbShare || 0;
     } else {
       var wl = Math.min(100, w.L), d = (eL || wl) - wl, f = d >= 0 ? Math.min(1.5, 1 + d * 0.08) : Math.max(0.25, 1 + d * 0.075);
-      var rest = !p.dep && p.role === 'bear' && p.ch && !p.ch.down && !p.ch.vac;      // 2.2.8: 쉬는 가주는 DS.BAL.sortieExp
+      var rest = !p.dep && (p.role === 'bear' || p.role === 'hero') && p.ch && !p.ch.down && !p.ch.vac;      // 2.2.8: 쉬는 가주는 DS.BAL.sortieExp
       f *= (p.dep ? 1 : rest ? DS.BAL.sortieExp : DS.BAL.bench) * DS.BAL.exp * (1 + Math.min(DS.PEXP.catchCap, Math.max(0, top - w.L - 2) * 0.15)) * (1 + perk) * (DS.potMul ? DS.potMul(w) : 1);
       gain = amount * f;
       if ((p.role === 'bear' || p.role === 'hero') && (p.dep || rest) && p.ch && w.L < cap) got[p.ch.id] = gain;      // 막사는 같은 병과 가주가 얻은 몫의 sbShare (그 가주가 쉬면 쉬는 몫의)

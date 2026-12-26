@@ -938,7 +938,7 @@ DS.rollDrop = function (save, e, rnd) {
   if (!save || !e || e.boss) return out;                                       // 보스는 승리 처리(bossLoot·pitLoot)에서 준다
   if (e.sum || (e.exp != null && e.exp / (e.ek || 1) < (6 + 1.6 * e.L) * 0.5)) return out;      // 소환된 적(경험치 25%)은 떨어뜨리지 않는다
   if (DS.bountyHit) DS.bountyHit(save, e, rnd).forEach(function (b) { out.push.apply(out, DS.bountyReward(save, b, rnd)); });      // 현상 수배: 달성하면 알림·보상이 전리품 목록에 섞여 나온다
-  if (!(T.mul > 0) || e.L < DS.partyL(save) + T.minL) return out;              // 한참 약한 적
+  if (!(T.mul > 0) || e.L < Math.min(100, DS.partyL(save)) + T.minL) return out;              // 한참 약한 적
   var R = BIG[e.type] ? T.big : T.mob, zone = e.zone || save.zone, d, bm = DS.bountyMul ? DS.bountyMul(save, zone, 'drop') : 1;
   if (e.elite != null || e.eliteCrew != null) bm *= e.elite != null ? 6 : 2;      // 정예 무리는 더 잘 떨어뜨린다 (우두머리 장비는 현상금 보상으로 따로)
   var dk = e.dk > 0 ? e.dk : 1; bm *= dk;

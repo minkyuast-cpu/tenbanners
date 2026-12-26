@@ -134,7 +134,12 @@ function starts(rows) {
   var d = function (p) { return Math.abs(p[0] - HOLD[0]) + Math.abs(p[1] - HOLD[1]) * 1.3; };
   return a.sort(function (p, q) { return d(p) - d(q) || p[1] - q[1] || p[0] - q[0]; });
 }
-DS.wkIds = function (s) { return s && s.chars && DS.partyIds ? DS.partyIds(s).slice(0, WK.party) : []; };
+DS.wkIds = function (s) {
+  if (!s || !s.chars || !DS.partyIds) return [];
+  var ids = DS.partyIds(s), h = s.chars[s.hero];
+  if (!DS.ascSolo(s) || !h || h.vac || h.down || !h.ps) return ids.slice(0, WK.party);
+  return [+s.hero].concat(ids, DS.sortieRank(s).map(function (c) { return c.id; })).filter(function (id, i, a) { return a.indexOf(id) === i; }).slice(0, WK.party);      // 7.4.0: 주간 도전은 모두 10단으로 맞추니 11단이 혼자 나가는 규칙이 없다
+};
 DS.wkSpec = function (s, ch, plan) {
   var hid = +s.hero, hero = ch.id === hid, who = DS.bearer ? DS.bearer(s, ch, 1) : null;
   var real = DS.cmdSpec(ch, hero, who);
