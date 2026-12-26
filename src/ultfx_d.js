@@ -357,7 +357,7 @@ function akaza(sid, big) {
       if (big) c.burst(c.o[0], c.o[1] - 0.2, [AK.ice, W, AK.pink], 14, { spd: 120, up: 10, life: 0.5, size: 2, flat: 1 });
     } });
 }
-U.m.ak = 1.26; U.m.akx = 1.2;      // 아카자: 네 번 나눠 때리면 방어에 네 번 깎인다. 옛 한 방과 같게 잰 보탬 (tools/skdmg.js)
+U.m.ak = 1.26; U.m.akx = 1.2;      // 아카자: 네 번 나눠 때리면 방어에 네 번 깎인다. 옛 한 방과 같게 잰 배수 (tools/skdmg.js)
 akaza('w_akaza', false); akaza('w_akaza_x', true);
 
 // ───────── 이타도리 유지 · 주먹이 닿고 한 박자 늦게 주력이 한 번 더 울린다. 막타는 주먹에서 뻗는 검은 번개 (붉은 테), 몇 초 뒤 몸 안에서 터진다 ─────────
