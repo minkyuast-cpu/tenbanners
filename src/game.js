@@ -34,7 +34,7 @@ function hydrate(root) {
     }
     var src = DS.spriteCanvas(i.dataset.spr, i.dataset.pal || null, { flip: !!i.dataset.flip, hd: 1 }), px = +i.dataset.px || 2, f = src.width >= 32 ? 2 : 1;
     var c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.className = 'px';
-    c.getContext('2d').drawImage(src, 0, 0);
+    c.getContext('2d').drawImage(src, 0, 0); c.artSrc = src;      // 7.8.1: 원본을 이어 두어 누구의 그림이고 얼마나 촘촘한지 바로 안다 (view.js 초상 손보기)
     c.style.width = src.width / f * px + 'px'; c.style.height = src.height / f * px + 'px';
     i.replaceWith(c);
   });

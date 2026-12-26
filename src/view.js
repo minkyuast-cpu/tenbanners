@@ -3537,6 +3537,7 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
         return;
       }
     }
+    if (c.artSrc && c.artSrc.lw) { var w1 = parseFloat(c.style.width), h1 = parseFloat(c.style.height), k1 = 2 * c.artSrc.lw / w; if (w1) { c.style.width = w1 * k1 + 'px'; c.style.height = h1 * k1 + 'px'; c.style.imageRendering = 'auto'; c.classList.add('toon'); } return; }      // 7.8.1: 못 알아봐도 크기는 맞춘다
     if (w !== 16 * X && w !== 24 * X) return;
     var sw = parseFloat(c.style.width), sh = parseFloat(c.style.height); if (!sw) return;
     c.style.width = sw * 2 / X + 'px'; c.style.height = sh * 2 / X + 'px'; c.style.imageRendering = 'auto'; c.classList.add('toon');

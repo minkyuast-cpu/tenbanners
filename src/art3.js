@@ -426,8 +426,9 @@ var SIG = {};
 function sigOf(cv) {
   try { var W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, cv.height).data, h = 2166136261, n = d.length >> 2; for (var i = 0; i < n; i += 37) { var j = i << 2; h ^= d[j] | (d[j + 1] << 8) | (d[j + 2] << 16) | (d[j + 3] << 24); h = Math.imul(h, 16777619) >>> 0; } return W + ':' + h; } catch (e) { return null; }
 }
-function reg(cv, name, pal, sp, flip) { var k = sigOf(cv); if (k) SIG[k] = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; }
-DS.artLookup = function (cv) { if (DS.ART !== 'new' || !cv || !cv.width) return null; var k = sigOf(cv); return k ? SIG[k] || null : null; };
+// 7.8.1: 누구의 그림인지 캔버스에 적어 둔다. 점을 읽어 알아보는 길은 어떤 휴대폰에서 빗나가, 초상이 네 배로 크게 남았다
+function reg(cv, name, pal, sp, flip) { cv.artOf = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; var k = sigOf(cv); if (k) SIG[k] = { name: name, pal: pal, sp: sp, flip: flip, lw: cv.lw }; }
+DS.artLookup = function (cv) { if (DS.ART !== 'new' || !cv || !cv.width) return null; var o = cv.artOf || cv.artSrc && cv.artSrc.artOf; if (o) return o; var k = sigOf(cv); return k ? SIG[k] || null : null; };
 DS.artBust = function (sp, opt) {
   if (sp.kind !== 'human') return null;
   var Z = sp.S.wi ? 192 : 144, s = Z / 50, cv = T.mk(Z), g = cv.getContext('2d');

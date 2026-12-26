@@ -356,7 +356,7 @@ function small(name, o) {
   else if (o.tint) out = sil(small(name, { pose: o.pose, step: o.step, X: o.X }).mask, o.tint);
   else { var t0 = performance.now(); out = bake(sp, lw, lw, X, function (fn, g) { fn(g, pose, st); }, o.rim); out.body = null; stat.n++; stat.ms += performance.now() - t0; }
   T.tag(out, lw);
-  if (!o.tint && !pose && !st && !o.rim && X === AX) { var k = sigOf(out); if (k) SIG[k] = { name: q[0], flip: !!o.flip, lw: lw }; }
+  if (!o.tint && !pose && !st && !o.rim && X === AX) { out.monOf = { name: q[0], flip: !!o.flip, lw: lw }; var k = sigOf(out); if (k) SIG[k] = out.monOf; }
   return (AC[key] = out);
 }
 var artCanvas0 = DS.artCanvas, artSpec0 = DS.artSpec2, bustFor0 = DS.artBustFor, big0 = DS.bigCanvas, flush0 = DS.artFlush, bflush0 = DS.bigFlush, unit0 = DS.unitSprite;
@@ -365,7 +365,7 @@ DS.artCanvas = function (name, pal, o) {
   o = o || {}; if (o.mask) return null; return small(name, o.bust ? { flip: o.flip, X: 9 } : o);
 };
 DS.artSpec2 = function (name) { var sp = MON6[split(String(name))[0]]; return sp ? { kind: 'mon6', lw: sp.lw || 16, draw: function (g, p, s, mask) { if (!mask) sp.draw(g, p, s); } } : artSpec0 ? artSpec0.apply(this, arguments) : null; };
-DS.artBustFor = function (c) { var k = c && c.width && DS.ART === 'new' ? sigOf(c) : null, r = k && SIG[k]; return r ? { lw: r.lw, bust: bustPic(r) } : bustFor0 ? bustFor0(c) : null; };      // 창 속 얼굴은 두 배로 새로 구워 또렷하게
+DS.artBustFor = function (c) { var o0 = c && DS.ART === 'new' && (c.monOf || c.artSrc && c.artSrc.monOf), k = !o0 && c && c.width && DS.ART === 'new' && !(c.artSrc && c.artSrc.artOf) ? sigOf(c) : null, r = o0 || k && SIG[k]; return r ? { lw: r.lw, bust: bustPic(r) } : bustFor0 ? bustFor0(c) : null; };      // 창 속 얼굴은 두 배로 새로 구워 또렷하게
 function bustPic(r) { var b = MON6[r.name].bust, n = r.name; if (b) { n = r.name + '_bust'; MON6[n] = b; } return small(n, { flip: r.flip, X: r.lw > 16 ? 8 : 12 }); }
 DS.artFlush = function () { AC = {}; if (flush0) flush0(); };
 // 큰 보스
