@@ -198,7 +198,7 @@ var LVL = {"tap":3.63,"ok":1.95,"cancel":2.26,"step":1.3,"slash":2.26,"punch":2.
   "shieldSlam":1.5,"shieldUp":2.88,"wallUp":1.81,"quakeHit":1.17,"whirl":2.82,"shout":2.57,"emberPop":3.89,"fireRoar":2.29,"iceShot":3.67,"iceBreak":3.43,"freeze":1.62,"zap":2.83,"thunderBig":0.98,
   "fallWhistle":1.46,"meteorHit":1.06,"starFall":1.62,"chant":1.66,"runeTick":3.43,"skL2":1.53,"skL3":0.99,"skL4":1.1,"skL5":0.8};      // 2.6: 같은 probe 로 혼인 −22 · 출생 −23.5 (오르골은 조금 작게)      // r26: 새 화면 소리 — 같은 probe 로 조작 −32 · 동전 똑딱 −40 · 기대 −27 · 띠 −22 · 심장 −27
 var skT = {};
-var BGV = {"map":1.86,"town":1.6,"battle":1.17,"boss":1.06,"title":1.92,"dark":2.04,"victory":1.35,"ending":1.89,"night":2.0,"mourn":1.93,"firstday":1.05};
+var BGV = {"map":1.86,"town":1.6,"battle":1.17,"boss":1.06,"title":1.92,"dark":2.04,"victory":1.35,"ending":1.89,"night":2.0,"mourn":1.93,"firstday":1.05,"lastline":0.82};
 
 // ── 배경음: 16분음표 시퀀서 ──
 // 음 이름 → 주파수
@@ -242,10 +242,19 @@ var TRACKS = {
   firstday: { bpm: 164, lead: pat('B4 - E5 - E5 F#5 G#5 - F#5 - E5 - B4 - - - C#5 - E5 - E5 F#5 G#5 - B5 - G#5 - E5 - - - A4 - C#5 - E5 F#5 E5 - C#5 - E5 - A5 - G#5 - F#5 - F#5 G#5 A5 - B5 - B5 - A5 B5 C#6 - D#6 - E6 - - B5 - G#5 B5 - D#6 - - B5 - F#5 B5 - C#6 - - G#5 - E5 G#5 B5 A5 - G#5 A5 C#6 - B5 - E6 - - B5 - G#5 B5 E6 F#6 - D#6 - B5 - D#6 - C#6 - C#6 E6 D#6 - D#6 F#6 E6 - - - B5 - E5 -'),
     bass: pat('E2 - E2 E2 E3 - E2 E2 E2 - E2 E2 E3 - E2 E2 C#2 - C#2 C#2 C#3 - C#2 C#2 C#2 - C#2 C#2 C#3 - C#2 C#2 A2 - A2 A2 A3 - A2 A2 A2 - A2 A2 A3 - A2 A2 B2 - B2 B2 B3 - B2 B2 B2 - B2 B2 B3 - B2 B2 E2 - E2 E2 E3 - E2 E2 B2 - B2 B2 B3 - B2 B2 C#2 - C#2 C#2 C#3 - C#2 C#2 A2 - A2 A2 A3 - A2 A2 E2 - E2 E2 E3 - E2 E2 B2 - B2 B2 B3 - B2 B2 A2 - A2 A2 B2 - B2 B2 E2 - E2 E2 E3 - B2 E2'),
     harm: pat('G#4 - - - B4 - - - G#4 - - - B4 - - - E4 - - - G#4 - - - E4 - - - G#4 - - - E4 - - - A4 - - - E4 - - - A4 - - - F#4 - - - B4 - - - F#4 - - - B4 - - - G#4 - - - B4 - - - F#4 - - - B4 - - - E4 - - - G#4 - - - E4 - - - A4 - - - G#4 - - - B4 - - - F#4 - - - B4 - - - E4 - - - F#4 - - - G#4 - - - B4 - - -'), lv: 0.024, bv: 0.05, hv: 0.014, type: 'square', rock: true },
+  // 32화 마지막 싸움의 뒷고비 — 라단조. 큰북(taiko) 위에 여럿이 길게 끄는 소리 같은 화음(soft). 우리가 지은 가락이다 (다른 노래의 가락을 옮기지 않는다)
+  lastline: { bpm: 96, lead: pat('D4 - - - - - F4 - E4 - - - - - C4 - D4 - - - - - A4 - G4 - - - F4 - E4 - F4 - - - - - A4 - C5 - - - - - A4 - A#4 - A4 - G4 - F4 - E4 - - - - - - -'),
+    bass: pat('D2 - - D2 - - D2 - C2 - - C2 - - C2 - A#1 - - A#1 - - A#1 - A1 - - A1 - - A1 - F2 - - F2 - - F2 - C2 - - C2 - - C2 - G2 - - G2 - - G2 - A2 - - A2 - - A2 -'),
+    harm: pat('A3 - - - D4 - - - G3 - - - C4 - - - F3 - - - A#3 - - - E3 - - - C#4 - - - A3 - - - C4 - - - G3 - - - E4 - - - A#3 - - - D4 - - - A3 - - - C#4 - - -'), lv: 0.026, bv: 0.055, hv: 0.018, type: 'triangle', echo: true, soft: true, taiko: true },
   // 엔딩 — 따뜻한 장조
   ending: { bpm: 80, lead: pat('G4 - B4 - D5 - - - E5 - D5 - B4 - - - C5 - E5 - G5 - - - F#5 - E5 - D5 - - - G4 - B4 - D5 - - - G5 - F#5 - E5 - - - D5 - C5 - B4 - A4 - G4 - - - - - - -'),
     bass: pat('G2 - - - D3 - - - E2 - - - B2 - - - C3 - - - G2 - - - D3 - - - D2 - - - G2 - - - D3 - - - E2 - - - B2 - - - C3 - - - D3 - - - G2 - - - - - - -'), lv: 0.034, bv: 0.05, type: 'triangle', echo: true }
 };
+// 여럿이 길게 끄는 소리: 천천히 커졌다가 잦아든다. 살짝 어긋난 둘을 겹친다
+function voice(f, dur, vol, when, dest) {
+  if (!ctx) return; var t = ctx.currentTime + T0 + (when || 0);
+  [0.9965, 1.0035].forEach(function (d) { var o = ctx.createOscillator(), g = ctx.createGain(), q = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f * d; q.type = 'lowpass'; q.frequency.value = Math.min(1400, f * 3); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.4, dur * 0.35)); g.gain.setValueAtTime(vol, t + dur * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + dur); o.connect(q); q.connect(g); g.connect(dest || bgmG); o.start(t); o.stop(t + dur + 0.02); });
+}
 function schedule(horizon) {
   if (!ctx || !seq.name) return;
   var tr = TRACKS[seq.name], dur = 60 / tr.bpm / 2;
@@ -256,7 +265,9 @@ function schedule(horizon) {
     var l = tr.lead[i], b = tr.bass[i % tr.bass.length];
     if (l !== '-' && N[l]) { tone(N[l], N[l], dur * 1.6, tr.type, tr.lv, when, out); if (tr.echo) tone(N[l], N[l], dur * 1.6, tr.type, tr.lv * 0.35, when + dur * 1.5, out); }
     if (b !== '-' && N[b]) tone(N[b], N[b], dur * 1.8, 'triangle', tr.bv, when, out);
-    if (tr.harm) { var hm = tr.harm[i % tr.harm.length]; if (hm !== '-' && N[hm]) tone(N[hm], N[hm], dur * 3.8, 'triangle', tr.hv || 0.012, when, out); }      // 5.37.0: 받쳐 주는 화음 줄
+    if (tr.soft && tr.harm) { var hs = tr.harm[i % tr.harm.length]; if (hs !== '-' && N[hs]) { voice(N[hs], dur * 4.4, tr.hv, when, out); voice(N[hs] * 1.5, dur * 4.2, tr.hv * 0.5, when + 0.03, out); } }
+    if (tr.taiko && (i % 8 === 0 || i % 8 === 3 || i % 8 === 6)) tone(i % 8 ? 86 : 96, 36, 0.24, 'sine', i % 8 ? 0.075 : 0.12, when, out);
+    if (tr.harm && !tr.soft) { var hm = tr.harm[i % tr.harm.length]; if (hm !== '-' && N[hm]) tone(N[hm], N[hm], dur * 3.8, 'triangle', tr.hv || 0.012, when, out); }      // 5.37.0: 받쳐 주는 화음 줄
     if (tr.rock) {      // 5.37.0: 달리는 북 (킥 1 · 3박, 스네어 2 · 4박, 여덟 분 심벌)
       if (i % 8 === 0 || i % 8 === 4 || i % 16 === 11) tone(125, 45, 0.09, 'sine', 0.09, when, out);
       var rt = ctx.currentTime + when, sn = i % 4 === 2, rs = ctx.createBufferSource(), rg = ctx.createGain(), rf = ctx.createBiquadFilter();

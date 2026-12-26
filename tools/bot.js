@@ -222,6 +222,7 @@ function run(sim, mode, zid, maxT) {
         D.gainExp(s, e.exp, e.L);
       } else if (e.t === 'die') {
         const u = sim.byId[e.id]; if (!u) continue;
+        if (u.caught) { st.caught = (st.caught || 0) + 1; continue; }      // 7.3.0 마지막 싸움: 줄 든 사람이 받아 냈다 (이 싸움에서만 빠진다)
         if (u.side === 'ally' && !e.flee) {
           if (u.role === 'cmd' && mode === 'scn' && RETREAT && !res) fell++;      // 2.2.9: 시나리오에서 가주 · 맹주가 둘째로 쓰러지면 남은 이를 지키러 물러난다 (사람이 하듯 — 쓰러짐 창의 「퇴각」)
           if (u.role === 'cmd') {
@@ -251,7 +252,7 @@ function run(sim, mode, zid, maxT) {
     if (sim.result) res = sim.result;
     const mayRet = mode !== 'scn' || curTries <= RETREAT_TRIES;
     if (mayRet && fell >= RETREAT_AT && !res && sim.units.some(u => !u.dead && u.side === 'ally' && u.role === 'cmd')) { res = 'retreat'; st.retreats = (st.retreats || 0) + 1; }
-    if (RETREAT && mayRet && !res && sim.units.some(u => !u.dead && u.side === 'ally' && u.role === 'cmd' && u.tier >= 8 && u.hp < u.mhp * RETREAT_HP * (u.hero ? 2 : 1))) {      // 합일한 맹주는 더 일찍 (맹주가 쓰러지면 퇴각해도 떠난다)      // 2.2.9: 합일한 가주(8단~)가 위태로우면 물러난다 — 시나리오는 퇴각(진 판), 들판은 싸움을 버리고 떠난다 (8단은 다시 얻기 어렵다)
+    if (RETREAT && mayRet && !res && !(sim.fin && sim.fin.catcher({ role: 'cmd', x: 6 })) && sim.units.some(u => !u.dead && u.side === 'ally' && u.role === 'cmd' && u.tier >= 8 && u.hp < u.mhp * RETREAT_HP * (u.hero ? 2 : 1))) {      // 합일한 맹주는 더 일찍 (맹주가 쓰러지면 퇴각해도 떠난다)      // 2.2.9: 합일한 가주(8단~)가 위태로우면 물러난다 — 시나리오는 퇴각(진 판), 들판은 싸움을 버리고 떠난다 (8단은 다시 얻기 어렵다)
       if (mode === 'scn') { res = 'retreat'; st.retreats = (st.retreats || 0) + 1; st.retX = (st.retX || 0) + 1; } else { res = 'end'; st.fieldRet = (st.fieldRet || 0) + 1; }
     }
     if (mode === 'zone' && !res) {
@@ -365,7 +366,9 @@ function scenario(sc) {
   if (D.nemArm) D.nemArm(sim, s, { sc: sc });
   place(sim, D.partySpecs(s), b.start); arm(sim); if (D.caveApply) D.caveApply(sim, sc);      // 5.1.0: 층의 성질
   if (D.r2Arm) D.r2Arm(sim, s, sc);      // 2.17.0 r2: 두 번째 길의 비틀기 (그 길의 판이 아니면 아무것도 하지 않는다)
+  if (sim.fin && D.finPrep) D.finPrep(sim, s);
   const t0s = st.simT, r = run(sim, 'scn', null, 900);
+  if (sim.fin && D.finNote) { D.finNote(s, sim, r === 'win' ? 'win' : r === 'retreat' ? 'retreat' : 'lose'); st.fin32 = (st.fin32 || []).concat([[r, Math.round(sim.t), sim.fin.key, sim.fin.fell]]); }
   if (!st.tAt[sc.id]) st.tAt[sc.id] = Math.round(st.simT - t0s);      // 2.2.7: 처음 싸운 길이 (초)
   st.scn++; st.over += SCN_OVER; s.time += SCN_OVER; D.ageAdvance(s, SCN_OVER);
   if (r === 'win') {
@@ -450,7 +453,7 @@ if (gen2 && !stuck && s.cleared[D.SCENARIOS.length]) {      // 다음 세대의 
   }
 }
 const H = (st.simT + st.over) / 3600;
-const out = { cls, seed, main, g2, wi: st.wi || [], hours: +H.toFixed(2), choices: st.choices || 0, heirlooms: Object.keys(s.gh || {}).filter(k => s.gh[k] && s.gh[k].hl).length, reEquip: st.reEquip || 0, reKeep: st.reKeep || 0, bare: D.gearBare ? D.gearBare(s).length : 0, bag: Object.keys(s.gear || {}).reduce((n, k) => n + s.gear[k], 0), shade: st.shade || 0, trio: st.trio || 0, trioAt: st.trioAt || {}, trioSt: st.trioSt || {}, trioTap: TRIO_TAP ? 1 : 0, shadeAuto: st.shadeAuto || 0, shadeDmg: Math.round(st.shadeDmg || 0), shadeEnd: st.shadeEnd || {}, shAt: st.shAt || {}, cleared: Object.keys(s.cleared).length, wipes: st.wipes, deaths: st.deaths, heroDeaths: st.heroDeaths, bearDeaths: st.bearDeaths, kinDeaths: st.kinDeaths, bdc: st.bdc, dmg: st.dmg, dsk: st.dsk, atkN: st.atkN, sk: st.sk, ult: st.ult, dAt: st.dAt, wAt: st.wAt, uAt: st.uAt, tAt: st.tAt, ft: st.ft, hcls: D.charList(s).map(c => c.cls),
+const out = { cls, seed, main, g2, fin32: st.fin32 || [], caught: st.caught || 0, wi: st.wi || [], hours: +H.toFixed(2), choices: st.choices || 0, heirlooms: Object.keys(s.gh || {}).filter(k => s.gh[k] && s.gh[k].hl).length, reEquip: st.reEquip || 0, reKeep: st.reKeep || 0, bare: D.gearBare ? D.gearBare(s).length : 0, bag: Object.keys(s.gear || {}).reduce((n, k) => n + s.gear[k], 0), shade: st.shade || 0, trio: st.trio || 0, trioAt: st.trioAt || {}, trioSt: st.trioSt || {}, trioTap: TRIO_TAP ? 1 : 0, shadeAuto: st.shadeAuto || 0, shadeDmg: Math.round(st.shadeDmg || 0), shadeEnd: st.shadeEnd || {}, shAt: st.shAt || {}, cleared: Object.keys(s.cleared).length, wipes: st.wipes, deaths: st.deaths, heroDeaths: st.heroDeaths, bearDeaths: st.bearDeaths, kinDeaths: st.kinDeaths, bdc: st.bdc, dmg: st.dmg, dsk: st.dsk, atkN: st.atkN, sk: st.sk, ult: st.ult, dAt: st.dAt, wAt: st.wAt, uAt: st.uAt, tAt: st.tAt, ft: st.ft, hcls: D.charList(s).map(c => c.cls),
   vacMax: st.vacMax, vacAvg: +(st.vacSum / Math.max(1, st.vacN)).toFixed(2), vacEnd: D.bnEmpty(s).length, recruits: st.recruits, recruitGold: st.recruitGold, tickets: st.tickets, kinSent: st.kinSent, sbSeat: st.sbSeat,
   births: st.births, inv: invBad, pit: st.pit || 0, pitBest: st.pitBest || 0, pitLoss: st.pitLoss || 0, pitTickets: st.pitTickets || 0, pick: [st.pick1 || 0, st.pick2 || 0, st.pick3 || 0], fuse: st.fuse, lapse: st.lapse, lapses: st.lapses || [], g2lapse: st.g2lapse || 0, runs: s.runs || null, field: st.field, fieldH: +(st.fieldT / 3600).toFixed(2), opens: st.opens || 0, reopens: st.reopens || 0, houses: D.charList(s).length, openGold: st.openGold || 0, xDeaths: st.xDeaths || 0, xNat: st.xNat || 0, retreats: st.retreats || 0, retX: st.retX || 0, fieldRet: st.fieldRet || 0, fuseAt: st.fuseAt || [], shut: st.shut || [], wake: st.wake || [], fzEnd: D.persons(s).filter(p => p.who.fz).length, sortieSw: st.sortieSw || 0, fuseTrain: st.fuseTrain || 0,
   hAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.houses), LAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.L), eL: Object.keys(st.eL).map(k => st.eL[k]), replays: st.replays || 0, rAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.rL), hrAt: st.perScn.filter(p => !/^g/.test(p.n)).map(p => p.h), scn: st.scn, units: D.partySpecs(s).length, gold: s.gold, realS: +((Date.now() - t0) / 1000).toFixed(1), stuck };

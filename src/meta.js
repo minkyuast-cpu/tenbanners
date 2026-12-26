@@ -1190,6 +1190,7 @@ DS.recTag = function (save, s) {
   var pl = DS.partyL(save), r = DS.recL(s), h = DS.recHalf(s), ov = recPair(s)[2];
   if (pl < h || (ov && pl >= 100 && DS.pitK(s.pit) > 1.2)) return { k: 'risk', tag: '위험', cls: 'warn', tc: '' };
   if (pl < r) return { k: 'low', tag: '권장 미달', cls: 'warn', tc: 'soft' };
+  if (DS.finScn && DS.finScn(s)) return { k: 'ok', tag: '', cls: '', tc: '' };      // 7.3.0 마지막 싸움은 부대의 힘에 맞춰 세진다 (final.js CP.weigh): 아무리 세도 「여유」가 아니다
   if (!ov && pl >= (s && !s.pit && !s.gen && DS.REC.scn[s.id] ? Math.max(r + 1, DS.recSafe(s)) : r + DS.REC.easy)) {
     // 2.6 (표시만): 「여유」는 가주 셋이 나갈 때 잰 값이다 — 나가는 가주가 셋보다 적으면 붙이지 않는다 (맹주 혼자면 「여유」 레벨에서도 1 · 2번은 체력이 35% 아래로 내려가고 3~6번은 열에 다섯도 못 이긴다)
     var nc = 3; try { nc = DS.partySpecs ? DS.partySpecs(save).filter(function (u) { return u.role === 'cmd'; }).length : 3; } catch (e) { nc = 3; }
