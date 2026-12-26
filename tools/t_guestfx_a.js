@@ -17,7 +17,7 @@ module.exports = async function (page, shot, L) {
         if (!F || F.guest !== id || F.tier !== (aw ? 5 : 4) || !DS.skfx.KINDS['wi_guest_' + id]) bad.push(sid);
       });
     });
-    DS.WI_DOOM_IDS.concat(DS.WI_DAWN_IDS).forEach(function (id) { var F = DS.SKFX[DS.wiUlt(id, false)]; if (F && F.guest) bad.push('other:' + id); });
+    DS.WI_DOOM_IDS.concat(DS.WI_DAWN_IDS).forEach(function (id) { var F = DS.SKFX[DS.wiUlt(id, false)]; if (F && F.guest && !F.own) bad.push('other:' + id); });
     return bad;
   }, ids);
   A(!reg.length, 'every guest ultimate has its own effect, nobody else was touched ' + reg.join(','));

@@ -8,6 +8,7 @@ module.exports = async function (page, shot, L) {
   // ① 걸려 있는 것: 서른 명 모두 기본과 각성에 제 연출, 그림 조각도 서른 가지
   let c = await ev(() => { const F = DS.WI_DOOM_FX, bad = [], kinds = {};
     DS.WI_DOOM_IDS.forEach(id => { ['', '_x'].forEach(s => { const sid = 'w_' + id + s, f = DS.SKFX[sid];
+      if (f && f.own) return;      // 7.5.0 명품 필살기는 h_ultfx 와 t_skfx 가 본다
       if (!DS.SKILLS[sid] || !f || f.doom !== id || f.tier !== (s ? 5 : 4) || typeof f.cast !== 'function' || typeof f.beat !== 'function') bad.push(sid);
       if (DS.SKILLS[sid] && DS.SKILLS[sid].fall && (!f || typeof f.mark !== 'function')) bad.push(sid + ':mark'); });
       const k = F && F.kinds[id]; if (!k || !DS.skfx.KINDS[k] || !DS.WI_VFX['doom_' + id]) bad.push(id + ':kind'); else kinds[k] = 1; });
@@ -32,7 +33,7 @@ module.exports = async function (page, shot, L) {
     runs[sid] = await ev(s => DS.skfx.stat.runs[s] || 0, sid);
     if (snap) await shot(sid);
   }
-  const ids = ids0;
+  const own = await ev(() => DS.WI_DOOM_IDS.filter(id => (DS.SKFX['w_' + id] || {}).own)), ids = ids0.filter(id => own.indexOf(id) < 0);
   for (const id of ids) {
     await ev(i => { DS.skillHall(i); }, id);
     await watch(id, 'w_' + id, shots[id] && !shots[id][0] && shots[id][1]);
@@ -41,7 +42,7 @@ module.exports = async function (page, shot, L) {
     await page.click('[data-sr="close"]', { timeout: 5000 });
     await page.waitForFunction(() => !document.querySelector('.skill-room'), null, { timeout: 5000 });
   }
-  c = await ev(() => ({ err: DS.skfx.stat.err, last: DS.skfx.lastErr || '', seen: DS.WI_DOOM_IDS.filter(id => !(DS.WI_DOOM_FX.seen[id] > 10)), runs: DS.WI_DOOM_IDS.filter(id => !(DS.skfx.stat.runs['w_' + id] > 0 && DS.skfx.stat.runs['w_' + id + '_x'] > 0)) }));
+  c = await ev(() => ({ err: DS.skfx.stat.err, last: DS.skfx.lastErr || '', seen: DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own && !(DS.WI_DOOM_FX.seen[id] > 10)), runs: DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own && !(DS.skfx.stat.runs['w_' + id] > 0 && DS.skfx.stat.runs['w_' + id + '_x'] > 0)) }));
   A(c.err === 0 && !c.seen.length && !c.runs.length, 'every hero drew the dedicated effect in the skill hall, base and awakened, with no effect error' + (c.err ? ' ERR ' + c.last : '') + (c.seen.length ? ' NOT DRAWN ' + c.seen : ''));
   // ③ 가볍게 + 움직임 줄이기: 같은 서른 명이 줄인 그림으로도 오류 없이 그려진다. 한 프레임의 네모 수도 잰다
   c = await ev(async () => {
@@ -65,9 +66,9 @@ module.exports = async function (page, shot, L) {
       v.map = null; return n;
     }
     try {
-      DS.WI_DOOM_IDS.forEach(id => { [false, true].forEach(aw => { if (run(id, aw, false) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':full'); }); });
+      DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own).forEach(id => { [false, true].forEach(aw => { if (run(id, aw, false) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':full'); }); });
       DS.fxLite = () => true; DS.gfxOpt = Object.assign({}, g0 || {}, { calm: true });
-      DS.WI_DOOM_IDS.forEach(id => { [false, true].forEach(aw => { if (run(id, aw, true) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':lite'); }); });
+      DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own).forEach(id => { [false, true].forEach(aw => { if (run(id, aw, true) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':lite'); }); });
     } finally {
       DS.fxLite = lite0; DS.gfxOpt = g0; P.fillRect = fill; P.stroke = stroke; P.fill = fillPath;
       DS.WI_DOOM_IDS.forEach(id => { K[DS.WI_DOOM_FX.kinds[id]].draw = wrapped[id]; }); cv.remove();

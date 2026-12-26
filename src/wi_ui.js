@@ -91,7 +91,7 @@ DS.wiPullShow = function (r, cb) {
     var o = U.overlay('<section class="ink-join"><div class="ink-body">' +
       DS.wiPortrait(w,porOf(r,5),w.t,cn + ' · ' + DS.pL(r.m) + '레벨') +
       '<h2>' + esc(r.role === 'open' ? '새 병과 합류' : k === 'again' ? '다시 만난 동료' : '새 동료') + '<span>' + esc(where) + '</span></h2>' +
-      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
+      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(DS.wiSkillText(sk)) +
       '</p><p class="ink-con">' + esc(w.con.d) + '</p></article><div class="ink-vs">같은 병과 기본 능력과 비교</div>' +
       DS.wiDeltas(w) + '<div class="ink-traits">' + U.arrivalStats(r.m) + '</div></div>' +
       '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
@@ -109,7 +109,7 @@ DS.wiAwakeShow = function (r, cb) {
   var o = U.overlay('<section class="ink-join ink-awake"><div class="ink-body">' +
     DS.wiPortrait(w, porOf(r, 5), w.at, CLSN(w.cls) + (lv ? ' · ' + lv + '레벨' : '')) +
     '<h2>' + (r.wi.wish ? '찜한 위인 각성' : '각성') + '<span>' + (r.wi.gain ? '능력 +' + r.wi.gain + '%' : '') + '</span></h2>' +
-    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(w.sk.aw.desc) + '</p></article></div>' +
+    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(DS.wiSkillText(now)) + '</p></article></div>' +
     '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
   U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
   o.onclose = function () { if (o.ulStage) o.ulStage.stop(); if (cb) cb(); };
@@ -243,15 +243,20 @@ function ridingOf(w) {
   return k && DS.rideBook[k];
 }
 // 도감과 첫 화면에서 같은 기술을 찾는다. 이야기 속 단어와 실제 효과를 구별한다.
+// 위인 원고를 등록한 뒤 기술 연출에서 박자와 설명을 함께 고치기도 한다.
+// 도감은 전투 기술을 읽고, 옆에 따로 적은 약점만 뺀다.
+DS.wiSkillText = function (s) {
+  return String(s.desc || '').replace(/\s+약점\s*[:：][\s\S]*$/, '');
+};
 DS.wiSkillTags = function (w, aw) {
   var s = DS.SKILLS[DS.wiUlt(w.id,aw)], out = [];
   function add(t) { if (t && out.indexOf(t)<0) out.push(t); }
   if (s.ride) add(DS.rideBook[s.ride].name);
   s.eff.forEach(function(e) {
-    if (e.t==='buff') add(({shd:'보호막',atk:'공격 강화',def:'방어 강화'})[e.s]);
+    if (e.t==='buff') add(({shd:'보호막',atk:e.p<0?'공격 약화':'공격 강화',def:e.p<0?'방어 약화':'방어 강화'})[e.s]);
     else if (e.t==='status') add(({burn:'화상',mark:'표식',slow:'둔화',wet:'젖음'})[e.s]);
     else if (e.t==='gauge') add(e.v>0?'게이지 회복':'게이지 감소');
-    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',taunt:'도발',blink:'순간 이동'})[e.t]);
+    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',wPullTo:'끌어당기기',wAloft:'비행',taunt:'도발',blink:'순간 이동'})[e.t]);
   });
   if (s.dash) add('돌진');
   if (s.back) add('후퇴');
@@ -268,8 +273,8 @@ DS.secondCard = function (id, who, promo) {
     '<div class="second-do"><span>'+esc(t.aim)+'</span> '+esc(t.effect)+'</div></div>';
 };
 function searchKey(r) {
-  var w = r.w, sk = w.sk;
-  var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
+  var w = r.w, sk = DS.SKILLS[DS.wiUlt(w.id,false)], up = DS.SKILLS[DS.wiUlt(w.id,true)];
+  var words = [sk.name, up.name, DS.wiSkillText(sk), DS.wiSkillText(up)];
   var ride = ridingOf(w);
   if (ride) words.push('기병 전법 ' + ride.name);
   if (canShow(r)) {
@@ -278,7 +283,7 @@ function searchKey(r) {
       r.secondKey = [personal.name,personal.when,personal.aim,personal.effect,'2단 고유기'].map(compact).join('|');
       words.push(r.secondKey);
     }
-    words.push(w.n, w.t, w.at, DS.awakeMotion(DS.SKILLS[DS.wiUlt(w.id,true)]));
+    words.push(w.n, w.t, w.at, DS.awakeMotion(up));
     var work = DS.wbWorkOf(w.id);
     if (work) words.push(work.work, work.n);
     if (DS.WI_SCR_IDS.indexOf(w.id)>=0) words.push('극장에서 온 위인');
@@ -315,7 +320,7 @@ function previewForm(page, r, aw) {
   face.querySelectorAll('[data-form-wi]').forEach(function (b) {
     b.setAttribute('aria-pressed', String(aw === (b.dataset.formWi === '1')));
   });
-  face.querySelector('.form-skill').textContent = (aw ? '각성' : '기본') + ' · ' + (aw ? w.sk.aw.name : w.sk.name);
+  face.querySelector('.form-skill').textContent = (aw ? '각성' : '기본') + ' · ' + DS.SKILLS[DS.wiUlt(w.id,aw)].name;
   exhibit(face,w,aw,true);
 }
 function detailHtml(r, s) {
@@ -334,11 +339,11 @@ function detailHtml(r, s) {
   var bow = DS.bowTip(S), wind = !bow && DS.windTip(S);
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q><p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p>';
   h += '<div class="ink-vs">같은 병과 기본 능력과 비교</div>' + DS.wiDeltas(w);
-  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
+  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(DS.wiSkillText(S)) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
     (S.ride ? '<p class="wi-ride"><b>기병 전법 · '+esc(DS.rideBook[S.ride].name)+'</b>'+esc(DS.rideBook[S.ride].text)+'</p>' : '') +
     (wind ? '<p class="wi-ride"><b>함께 겨누기 · 수동 필살기</b>'+esc(wind)+'</p>' : '') +
     (bow ? '<p class="wi-ride"><b>궁병 조준 · 수동 필살기</b>'+esc(bow)+'</p>' : '') + '</div>';
-  h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b>' + awGainHtml(r) + '<p><em class="aw-action">'+esc(DS.awakeMotion(X))+'</em> ' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
+  h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b>' + awGainHtml(r) + '<p><em class="aw-action">'+esc(DS.awakeMotion(X))+'</em> ' + esc(DS.wiSkillText(X)) + '</p></div>';
   if (met) h += '<div class="wian"><small>이야기</small>' + [0, 1, 2].map(function (i) { return '<p>' + esc(DS.wiAnec(w, s, i)) + '</p>'; }).join('') + '</div>';
   if (r.st === 'dead') h += '<div class="wiend"><small>마지막 말</small><p>「' + esc(w.lw) + '」</p><small>묘비</small><p>' + esc(w.ep) + '</p>' + (r.at ? '<small>쓰러진 곳</small><p>' + esc(r.at) + '</p>' : '') + '</div>';
   if (r.n > 1) h += '<p class="hint sm">만난 수 ' + r.n + '번' + (r.d ? ', 떠난 수 ' + r.d + '번' : '') + '</p>';
@@ -380,8 +385,8 @@ function pairHtml(a, b) {
         var ride = ridingOf(r.w);
         return ride ? '<b>' + esc(ride.name) + '</b><p>' + esc(ride.text) + '</p>' : '없음';
       }
-      var sk = i === 0 ? r.w.sk : r.w.sk.aw;
-      return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
+      var sk = DS.SKILLS[DS.wiUlt(r.w.id,i === 1)];
+      return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(DS.wiSkillText(sk)) + '</p>';
     });
   });
   return h + cells(function (r) {

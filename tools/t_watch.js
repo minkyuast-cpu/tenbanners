@@ -215,6 +215,7 @@ module.exports = async function (page, shot, L) {
   A(await until(0, () => { const b = document.querySelector('#onlChip'); return !b.hidden && b.textContent === '접속 3명'; }, 6000), 'a small chip in town: 접속 3명'); await shot('chip');
   c = await ev(0, () => { const b = document.querySelector('#onlChip').getBoundingClientRect(), t = document.querySelector('#bot').getBoundingClientRect(); const q0 = window.__q; for (let i = 0; i < 20; i++) DS.watchChip(); return { ok: b.width >= 44 && b.height >= 44 && b.right <= innerWidth && b.bottom <= innerHeight, over: !(b.right > t.left && b.left < t.right && b.bottom - 6 > t.top && b.top < t.bottom), q: window.__q - q0 }; });
   A(c.ok && c.over && c.q === 0, 'it is big enough to press, sits above the bar, and reads once in three minutes ' + JSON.stringify(c));
+  await ev(0, () => { const O = DS.Online; O.plUnsub = O.plUnsub || (() => {}); O.plState = 'ok'; if (!O.players || !O.players.length) O.players = window.__pl0 || []; });      // 가짜 저장소에는 목록 구독이 없다
   await page.click('#onlChip'); A(await until(0, () => !!document.querySelector('#app .ov.menu #onlBox .onl-list'), 3000), 'pressing it opens the list');
   await ev(0, () => { DS.ui.closeAll(); const z = Object.keys(DS.ZONES).find(k => !DS.ZONES[k].town); DS.enterZone(z); }); A(await until(0, () => document.querySelector('#onlChip').hidden, 5000), 'outside of town the chip is gone');
   await ev(0, () => { const O = DS.Online; O.uid = null; DS.enterZone('haemil'); O.players = []; DS.openMenu('online'); }); await L.sleep(500);
