@@ -1532,6 +1532,8 @@ function campPick(sv) {
     var c = list[i], w = c && c.when || {}; if (!c || !c.lines || !c.lines.length || sv.seen['camp_' + c.id]) continue;
     if (seq && w.cleared != null && sv.cleared[w.cleared] && w.cleared < top - 3 && w.fused == null && !w.ended) { sv.seen['camp_' + c.id] = 1; continue; }      // 한참 지난 막간은 본 것으로 (옛 저장에서 지난 이야기가 마을마다 하나씩 밀려 나오던 것 — QA)
     if (w.cleared != null && !sv.cleared[w.cleared]) continue;
+    if (w.at != null && sv.cleared[w.at + 1]) { sv.seen['camp_' + c.id] = 1; continue; }      // 그 화와 다음 화 사이에만 맞는 장면
+    if (seq && w.at == null && L.campHush && L.campHush[top]) continue;      // 다음 화로 곧장 이어지는 자리에서는 쉬는 이야기를 꺼내지 않는다
     if (w.L != null && DS.partyL(sv) < w.L) continue;
     if (w.fused != null && w.fused !== false && !(typeof w.fused === 'string' ? masters >= 1 : masters >= (w.fused === true ? 1 : +w.fused))) continue;
     if (w.eg) { if (!(DS.egActive && DS.egActive(sv) && !DS.egPassOn(sv) && DS.egGen(sv) >= (w.eg.g || 2) && DS.egDone(sv) >= (w.eg.after || 0))) continue; }      // 3.3.0: 맺음 뒤 막간을 장 안에 나눈다 — 그 세대 이상이고 그 장에서 after 판 이상 깼을 때
