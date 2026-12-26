@@ -89,9 +89,9 @@ module.exports = async function (page, shot, L) {
   A(c.n === 8 && c.no.join() === '1,2,3' && c.me === 1 && c.meBtn === 0 && !c.over, 'the ranking tab numbers everyone, marks my row, and I cannot fight myself ' + JSON.stringify(c));
   await ev(() => { document.querySelector('#app .ov.hallov [data-t="foe"]').click(); }); await L.sleep(300);
   await ev(() => { DS.G.save.hall.dy = {}; DS.hallRedraw(); document.querySelector('#app .ov.hallov [data-hl="fight"]').click(); }); await L.sleep(700);
-  c = await ev(() => { const o = document.querySelector('#app .ov.hllov'); return { has: !!o, stake: o ? (o.querySelector('.hlstake') || {}).textContent : '', who: o ? o.querySelector('.hlside.R small').textContent : '' }; });
+  c = await ev(() => { const o = document.querySelector('#app .ov.hllov'); return { has: !!o, stake: o ? (o.querySelector('.hlstake') || {}).textContent : '', who: o ? o.querySelector('.hlside.R b').textContent : '' }; });
   await shot('letter');
-  A(c.has && /이기면 \+\d+점, 지면 -\d+점/.test(c.stake) && /의 챔프/.test(c.who), 'the challenge letter shows what is at stake ' + JSON.stringify(c));
+  A(c.has && /이기면 \+\d+점, 지면 -\d+점/.test(c.stake) && /.의 ./.test(c.who), 'the challenge letter shows what is at stake ' + JSON.stringify(c));
   await ev(() => DS.ui.closeAll()); await L.sleep(300);
   // ④ 갱도 이어하기: 가장 깊이 깬 층의 다음 층부터
   await ev(() => { const s = DS.G.save; DS.houseOpenN(s, 3, 4); DS.charList(s).forEach(c => { c.L = 90; }); (s.mercs || []).forEach(m => { m.L = 90; }); DS.pSync(s); s.pitBest = 0; });

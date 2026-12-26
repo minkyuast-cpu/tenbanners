@@ -8,7 +8,7 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var LV = DS.LIVE = { tick: 100, chk: 20, ask: 30000, askOld: 60000, lost: 8000, wait: 12000, room: { hb: 150, ghb: 450, dly: 4, gap: 90 }, db: { hb: 500, ghb: 2000, dly: 10, gap: 400 }, maxOut: 40, maxIn: 64 };
+var LV = DS.LIVE = { tick: 100, chk: 20, ask: 30000, hold: 50000, askOld: 60000, lost: 8000, wait: 12000, room: { hb: 150, ghb: 450, dly: 4, gap: 90 }, db: { hb: 500, ghb: 2000, dly: 10, gap: 400 }, maxOut: 40, maxIn: 64 };
 var OPS = { k: 1, u: 1, m: 1, a: 1, s: 1, r: 1 };      // r: 가위바위보 (a = 무엇 · b = 몇 번째 판, momentum.js)
 function isOp(op) { return typeof op === 'string' && Object.prototype.hasOwnProperty.call(OPS, op); }
 // 통로에 싣는 모양: 배열 속의 배열을 쓰지 않는다 (웹 저장소 Firestore 가 받지 않는다). 명령 하나 = 「1,30,0,k,1,0,0」 꼴의 글 · 견줌 값 = 「20:1234」
@@ -109,14 +109,15 @@ DS.liveCore = function (role, D, dly) { return new Core(role, D, dly); };
 // ───────── 여기서부터는 화면 ─────────
 if (typeof window === 'undefined' || typeof document === 'undefined') return;
 var T = DS.LIVE_TXT = {
-  btn: '실시간', title: '실시간 결투', hint: '지금 접속한 상대와 바로 겨룬다. 기술과 필살기는 직접 누른다.',
+  held: '상대가 싸우는 중이다. 싸움이 끝나면 바로 물어본다.', heldMe: function (w) { return w + ' 쪽에서 실시간 도전이 왔다. 싸움이 끝나면 받을 수 있다.'; },
+  btn: '실시간', title: '실시간 도전', hint: '지금 접속한 상대와 바로 겨룬다. 기술과 필살기는 직접 누른다.',
   asking: function (who) { return who + '에게 실시간 결투를 청했다.'; }, waitAns: '답을 기다리는 중', cancel: '그만두기',
   asked: function (who, ch) { var j = ch; try { j = DS.ui.josa(ch, '이가'); } catch (x) { j = ch + '이'; } return String(who).replace(/ 가문$/, '') + '의 ' + j + ' 실시간 결투를 청했다.'; }, yes: '받는다', no: '거절',
   off: '공식 결투다. 이기면 점수를 얻고 지면 잃는다. 도중에 나가면 진다.', pr: '연습 결투다. 기록에 남지 않는다.',
   noAns: '답이 없다. 상대가 자리에 없는 듯하다.', refused: '상대가 거절했다.', busy: '상대가 지금 싸우는 중이다.', ver: '서로 게임 판이 다르다. 둘 다 새로 고친 뒤 다시 청한다.', gone: '상대가 청을 거두었다.',
   needChamp: '먼저 내 챔프를 전당에 올린다.', needNet: '실시간 결투는 온라인에 로그인해야 한다.', inUse: '이미 실시간 결투를 하는 중이다.', badChamp: '상대의 챔프 기록을 읽지 못했다.',
   dbNo: '저장소가 실시간 결투의 칸을 받지 않는다. 운영자가 저장소 규칙을 고쳐야 한다.',
-  noteHost: '실시간 결투다. 기술과 필살기는 직접 누른다. 싸움터를 찍으면 그리로 간다.',
+  noteHost: '체력이 깎일 때마다 둘이 가위바위보로 기세를 겨룬다. 기술도 직접 누른다.',
   voidT: '두 기기의 싸움이 어긋나 무효가 됐다. 기록도 점수도 없다.', lostT: '상대의 소식이 끊겼다. 여기서부터는 따로 싸운다. 상대 챔프는 자동이다.', byeT: '상대가 나갔다.',
   awayT: '화면이 8초 넘게 멈춰 있었다. 나간 것으로 적혔다.', noOpen: '싸움터를 열지 못했다. 이 판은 없던 일이 된다.',
   quit: '나가기', quitAsk: '한 번 더 누르면 나간다. 나가면 진다.', meTag: '나',
@@ -218,7 +219,7 @@ function pub(o) { var N = net(); if (!N || N.err === 'denied') return false; if 
 // 전당 문서를 통째로 다시 쓸 때 실시간 칸을 지우지 않게 (hall.js myDoc)
 DS.liveDoc = function () { return NET && NET.kind === 'db' && !MOCK && NET.err !== 'denied' && NET.cur ? plain(NET.cur) : null; };
 DS.liveOnline = function (id) { return !!ONLINE[id]; };
-DS.liveReady = function () { var N = NET; return !!netKind() && !(N && N.err === 'denied') && !!(HL() && HL().me()); };
+DS.liveReady = function () { var N = NET; return !!netKind() && !(N && N.err === 'denied') && !!(HL() && HL().has()); };
 // 듣기 시작 (청을 받으려면 먼저 듣고 있어야 한다)
 DS.liveListen = function () { if (DS.liveReady() || (DS.watchOK && DS.watchOK())) net(); };      // 구경을 허락한 사람도 같은 하나의 듣기로 듣는다 (새 구독이 아니다)
 // 구경(watch.js)이 쓰는 문
@@ -233,7 +234,7 @@ function quiet() {
 }
 function sane(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
-  if (['ask', 'ok', 'no', 'run', 'end', 'bye', 'void'].indexOf(o.st) < 0) return null;
+  if (['ask', 'hold', 'ok', 'no', 'run', 'end', 'bye', 'void'].indexOf(o.st) < 0) return null;
   if (typeof o.k !== 'string' || !/^[a-z0-9]{6,16}$/.test(o.k)) return null;
   return o;
 }
@@ -243,12 +244,14 @@ function onState(from, raw) {
   if (!o || !from || !me || from === me || o.to !== me) return;
   var n = +o.n || 0, key = from + ':' + o.k; if (SEEN[key] != null && n <= SEEN[key]) return; SEEN[key] = n;
   if (o.st === 'ask') return onAsk(from, o);
+  if (HELD && HELD.from === from && HELD.o.k === o.k && o.st === 'bye') { dropHeld(); clearPub(); return; }
   if (!S || S.id !== from || S.k !== o.k) return;
   S.lastIn = nowMs();
   if (o.st === 'no') {      // 거절은 답을 기다리는 동안에만 듣는다 (싸우는 중에 온 것은 버린다)
     if (S.st !== 'ask') return;
     var why = o.why === 'busy' ? T.busy : o.why === 'ver' ? T.ver : T.refused; closeAsk(); endSession(); clearPub(); A('deny'); U().toast(why, 3600); return;
   }
+  if (o.st === 'hold') { if (S.st === 'ask' && !S.held) { S.held = 1; S.left = Math.round((LV.hold + LV.ask) / 1000); var hp = S.ov && S.ov.querySelector('.lvheld'); if (hp) hp.hidden = false; } return; }      // 상대가 싸우는 중이다: 끝나면 물어본다
   if (o.st === 'ok') { if (S.role === 'host' && S.st === 'ask') onOk(o); return; }
   if (o.st === 'void') { if (S.st === 'run' || S.st === 'wait') voidOut(false); return; }
   if (o.st === 'bye') return onBye();
@@ -271,18 +274,32 @@ DS.liveAsk = function (id) {
   var why = DS.arenaCan ? DS.arenaCan() : null; if (why) { A('deny'); U().toast(why); return false; }
   if (!id || id === meId() || !net() || NET.err === 'denied') { A('deny'); U().toast(NET && NET.err === 'denied' ? T.dbNo : T.needNet); return false; }
   var k = Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, '0'); while (k.length < 8) k += '0';
-  var row = DS.hallRowOf ? DS.hallRowOf(id) : null, who = row && DS.hallFam ? DS.hallFam(row) : '', of = 1;
+  var row = DS.hallRowOf ? DS.hallRowOf(id) : null, who = DS.hallFam ? DS.hallFam(row || { id: id }) : '', of = 1;
   try { if (row && row.champ) { var c0 = DS.hallCan(sv(), id); of = c0.ok && !c0.off && c0.left > 0 ? 0 : 1; } } catch (x) {}      // 내 쪽에서 보아 연습이면 미리 알린다 (횟수가 다 찬 것은 받는 쪽도 안다)
+  if (me.fr) of = 0;
   S = { id: id, k: k, role: 'host', st: 'ask', lastIn: nowMs(), who: who || '상대' };
   pub({ st: 'ask', to: id, k: k, c: me.c, pt: me.pt, al: me.al, of: of });
-  var left = Math.round(LV.ask / 1000);
-  var ov = U().overlay('<div class="result lvask"><h2>' + T.title + '</h2><p>' + esc(T.asking(S.who)) + '</p><p class="lvwait"><i class="lvdot"></i>' + T.waitAns + ' <b class="num">' + left + '</b></p><button class="btn wide" data-close>' + T.cancel + '</button></div>', 'modal center lvov');
+  S.left = Math.round(LV.ask / 1000);
+  var ov = U().overlay('<div class="result lvask"><h2>' + T.title + '</h2><p>' + esc(T.asking(S.who)) + '</p><p class="lvheld" hidden>' + T.held + '</p><p class="lvwait"><i class="lvdot"></i>' + T.waitAns + ' <b class="num">' + S.left + '</b></p><button class="btn wide" data-close>' + T.cancel + '</button></div>', 'modal center lvov');
   S.ov = ov; ov.classList.add('nodismiss'); A('open');
-  S.iv = setInterval(function () { left--; var b = ov.querySelector('.lvwait b'); if (b) b.textContent = Math.max(0, left); if (left <= 0 && S && S.st === 'ask') { closeAsk(); endSession(); clearPub(); A('deny'); U().toast(T.noAns, 3600); } }, 1000);
+  S.iv = setInterval(function () { if (!S || S.ov !== ov) return; var left = --S.left, b = ov.querySelector('.lvwait b'); if (b) b.textContent = Math.max(0, left); if (left <= 0 && S.st === 'ask') { closeAsk(); endSession(); clearPub(); A('deny'); U().toast(T.noAns, 3600); } }, 1000);
   ov.onclose = function () { if (S && S.st === 'ask' && S.ov === ov) { var bid = S.id, bk = S.k; endSession(); pub({ st: 'bye', to: bid, k: bk }); clearPub(2500); } };      // 청을 거둔다 (상대의 묻는 창도 닫힌다)
   return true;
 };
 function closeAsk() { if (S && S.ov) { var o = S.ov; S.ov = null; try { o.onclose = null; o.close(); } catch (x) {} } }
+// 싸우는 중에 온 청: 거절하지 않고 맡아 두었다가 싸움이 끝나면 묻는다 (자동 사냥 중인 사람이 많아 늘 「싸우는 중」이면 겨룰 수가 없다)
+var HELD = null;
+function dropHeld() { if (HELD) clearInterval(HELD.iv); HELD = null; }
+function hold(from, o, fam) {
+  var h = HELD = { from: from, o: o, till: nowMs() + LV.hold };
+  pub({ st: 'hold', to: from, k: o.k }); A('open'); U().toast(T.heldMe(fam || '누군가'), 4200);
+  h.iv = setInterval(function () {
+    if (HELD !== h) { clearInterval(h.iv); return; }
+    if (S || nowMs() > h.till) { dropHeld(); if (!S) { DONE_K[o.k] = 1; pub({ st: 'no', to: from, k: o.k, why: 'busy' }); clearPub(3000); } return; }
+    if (quiet()) { dropHeld(); onAsk(from, o); }
+  }, 400);
+}
+DS.liveHeld = function () { return HELD ? { from: HELD.from } : null; };      // 시험
 // 청을 받았다 (손님)
 function onAsk(from, o) {
   var H = HL(), me = H && H.me(), t = nowMs();
@@ -296,9 +313,9 @@ function onAsk(from, o) {
   var reply = function (why) { onAsk.both = 0; DONE_K[o.k] = 1; pub({ st: 'no', to: from, k: o.k, why: why }); clearPub(3000); };
   if (!me) { onAsk.both = 0; return; }
   if (String(o.v || '') !== String(DS.BUILD || '')) return reply('ver');
-  if (!quiet()) return reply('busy');
   var peer = H.peer(from, o.c, rowPt(from, me.pt), o.al, 'lvA'); if (!peer) return reply('bad');
-  var can = H.can(peer), off = !!(can.off && o.of !== 0);
+  if (!quiet()) { if (HELD) return HELD.from === from ? undefined : reply('busy'); onAsk.both = 0; hold(from, o, peer.fam); return; }
+  var can = H.can(peer), off = !!(can.off && o.of !== 0 && !me.fr);
   S = { id: from, k: o.k, role: 'guest', st: 'asked', lastIn: t, peer: peer, off: off };
   var accept = function () {
     var why = DS.arenaCan ? DS.arenaCan() : null, mine = HL().me();

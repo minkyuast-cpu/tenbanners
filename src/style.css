@@ -11812,3 +11812,18 @@ html body #app#app .hkar { font-style: normal; color: #ffd75e; font-size: 20px; 
 html body #app#app .hkdiff { margin: 0; font-size: 16px; line-height: 23px; font-weight: 700; color: #ffe08a; word-break: keep-all; } html body #app#app .hkdiff.dn { color: #b9d0f5; }
 html body #app#app .hkbt { grid-template-columns: 1fr 1fr; }
 html body #app#app .hlkeep.calm * { animation: none !important; }
+
+/* 7.0.1 강화: 부적 바르고 · 그냥 */
+.enhag { display: grid; gap: 6px; width: 100%; } .enhag[hidden] { display: none; }
+html body #app#app .enhov .enhp { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 6px 10px; }
+html body #app#app .enhov .enhp > :first-child { flex: none; width: 28px; height: 28px; margin: 0; }
+html body #app#app .enhov .enhp > span { display: grid; justify-items: center; gap: 1px; min-width: 0; }
+html body #app#app .enhov .enhj { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; padding: 6px 10px; }
+html body #app#app .enhov :is(.enhp, .enhj) b { font-size: 16px; line-height: 21px; } html body #app#app .enhov :is(.enhp, .enhj) .bsub { margin: 0; }
+html body #app#app .enhov .enhag .btn { width: 100%; min-height: 48px; margin: 0; padding: 2px 10px; }
+
+/* 7.1.0 현황 줄의 단추: 글 아래 한 줄로 */
+html body #app#app .orow .obtn { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+html body #app#app .orow .obtn .btn { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0; padding: 0 6px; white-space: nowrap; }
+html body #app#app .orow .obtn .olv { flex: 1.35 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; }

@@ -386,7 +386,7 @@ function build(id) {
       else if (k === 'dtype') { f.dtype = X.dtype; g.special.push('기본 공격이 ' + (X.dtype === 'holy' ? '신성' : X.dtype) + ' 속성이 된다 (마공으로 친다)'); }
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');
-      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다'); }
+      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); }
       else if (k === 'pair') {
         f.eng = DS.fxMerge(f.eng, { pair: X.pair + '.' + p[0] });
         var pn = PAIR_NAME[X.pair] || [], other = pn.filter(function (n) { return n !== U.n; })[0] || '짝';
@@ -648,7 +648,7 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
   }
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
   //   얻는 곳: 가온 대장간 진열(옛 「귀한 물건」 자리) · 깃술 조각 보상 · 위업 가호. 값은 시나리오를 깰수록 오른다(DS.protPrice)
-  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화에 실패해도 장비가 부서지지 않는다. 한 번 쓰면 사라진다.', max: 20, town: null, forge: true };
+  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 DS.buyProt = function (save) { var c = DS.protPrice(save); if (!save || save.gold < c || (save.items.prot || 0) >= DS.itemMax('prot')) return false; save.gold -= c; save.items.prot = (save.items.prot || 0) + 1; return true; };

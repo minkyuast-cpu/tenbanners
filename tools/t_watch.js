@@ -39,7 +39,7 @@ module.exports = async function (page, shot, L) {
   });
   const rw = re => c.rows.filter(x => re.test(x[0]))[0];
   A(!c.now && c.rows.length === 3 && rw(/이두울/)[1] && rw(/박셋/)[1] && !rw(/옛사람/)[1] && !c.html, '7.0.0: one list only; who is here is marked in the row, a name with tags stays text ' + JSON.stringify(c.rows));
-  A(rw(/이두울/)[2] === '도전,구경' && rw(/박셋/)[2] === '도전' && rw(/옛사람/)[2] === '도전' && c.fit, 'buttons: fight for everyone, watch only for who is here and allows it, 44px');
+  A(rw(/이두울/)[2] === '실시간 도전,기록과 도전,구경' && rw(/박셋/)[2] === '실시간 도전,기록과 도전' && rw(/옛사람/)[2] === '도전' && c.fit, 'buttons: fight for everyone, watch only for who is here and allows it, 44px');
   await shot('list');
   await ev(0, () => DS.ui.closeAll());
 

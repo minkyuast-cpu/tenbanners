@@ -250,31 +250,32 @@ function forgeOpen(ref, opt) {
   if (enhOpen && enhOpen.isConnected) return enhOpen;      // 연타로 창이 둘 뜨지 않게
   if (busy()) { no('전투 중', '싸우는 중에는 강화할 수 없다'); return null; }
   var s = G.save, first = enhGear(ref); if (!first || !DS.enhRate(first.g)) { A('cancel'); toast(first ? '최고 단계다' : '강화할 장비가 없다'); return null; }
-  var o = overlay('', 'modal center enhov'), sh = $('.sheet', o), rolling = false, readyAt = 0, protPick = null;
+  var o = overlay('', 'modal center enhov'), sh = $('.sheet', o), rolling = false, readyAt = 0;
   var offers = [];
   enhOpen = o;
-  // 2.1.0 강화 보호 부적: 가진 것이 있으면 값진 장비(+4 이상·유니크·전설·잠금)에는 저절로 켠다. 단추로 끄고 켠다
-  function protOn(g) { if (!(s.items.prot > 0) || (DS.enhSafe && DS.enhSafe(g))) return false; if (protPick != null) return protPick; return g.enh >= 4 || (g.grade || 1) >= 4 || !!(s.lock && s.lock[g.id]); }
-  function protRow(g) {
-    if (!(s.items.prot > 0) || (DS.enhSafe && DS.enhSafe(g))) return '';
-    var on = protOn(g);
-    return '<button class="btn wide ptog' + (on ? ' on' : '') + '" id="protEnh" aria-pressed="' + on + '">' + icon('item', 'prot') + '<span>' + esc(DS.ITEMS.prot.name) + (on ? ' 쓴다' : ' 쓰지 않는다') + ' <small>' + s.items.prot + '개 남음</small></span></button>';
+  // 7.0.1 (주인의 말): 강화할 때마다 「부적 바르고」와 「그냥」을 고른다. 바른 부적은 성공해도 사라진다
+  function canProt(g) { return s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
+  function twoBtns(g, w, ids, r) {      // [부적 바르고, 그냥] 두 단추 (부적이 없거나 부서지지 않는 장비면 하나)
+    var c = enhCostOf(g), poor = s.gold < c, off = poor ? ' disabled' : '', pay = '<i>' + (poor ? '골드 부족 ' : '') + fmtN(c) + '골드</i>', step = '<i>+' + g.enh + ' → +' + (g.enh + 1) + '</i>';
+    if (!canProt(g)) return '<button class="btn gold wide" id="' + ids[1] + '"' + off + '>' + w + ' <small class="bsub">' + step + '<i>' + r + '%</i>' + pay + '</small></button>';
+    return '<button class="btn gold wide enhp" id="' + ids[0] + '"' + off + '>' + icon('item', 'prot') + '<span><b>부적 바르고 ' + w + '</b><small class="bsub"><i>' + r + '%</i>' + pay + '<i>부적 ' + s.items.prot + '장 있음</i></small></span></button>' +
+      '<button class="btn wide enhj" id="' + ids[1] + '"' + off + '><b>그냥 ' + w + '</b><small class="bsub"><i>' + r + '%</i>' + pay + '<i>실패하면 부서진다</i></small></button>';
   }
   function ask() {
     var x = enhGear(ref); if (!x) { o.close(); return; }
-    var g = x.g, own = x.own, r = DS.enhRate(g), nx = DS.gear(g.base + '+' + (g.enh + 1)); ref.prot = protOn(g); var risk = enhRisk(g, ref);
+    var g = x.g, own = x.own, r = DS.enhRate(g), nx = DS.gear(g.base + '+' + (g.enh + 1)), cp = canProt(g); ref.prot = false; var risk = cp ? [] : enhRisk(g, ref);
     sh.innerHTML = '<div class="result enhq"><h2><span class="' + ((g.grade || 1) >= 2 ? 'lg lg' + g.grade : enhCls(g.enh)) + '">' + esc(g.name) + '</span></h2>' +
       (risk.length ? '<p class="risk">' + risk.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '<span>한 번 더 확인</span></p>' : '') +
       enhPv(g, own) +
-      '<div class="odds"><div class="win"><b>' + r + '%</b><span>성공</span><small>' + esc(nx.name) + '</small></div><div class="lose"><b>' + (100 - r) + '%</b><span>실패</span><small>' + enhFailTxt(g, ref.prot) + '</small></div></div>' +
-      protRow(g) + (own && !(DS.enhSafe && DS.enhSafe(g)) && !ref.prot ? '<p class="lock">' + esc(DS.charName(own)) + '의 ' + enhWord(g) + '다. 부서지면 ' + enhBare(g) + '이다.</p>' : '') +
+      '<div class="odds"><div class="win"><b>' + r + '%</b><span>성공</span><small>' + esc(nx.name) + '</small></div><div class="lose"><b>' + (100 - r) + '%</b><span>실패</span><small>' + (cp ? '부적을 바르면 그대로 남는다' : enhFailTxt(g, false)) + '</small></div></div>' +
+      (own && !cp && !(DS.enhSafe && DS.enhSafe(g)) ? '<p class="lock">' + esc(DS.charName(own)) + '의 ' + enhWord(g) + '다. 부서지면 ' + enhBare(g) + '이다.</p>' : '') +
       enhPay(g) + '<button class="btn wide" data-close>취소</button></div>';
   }
   // 값 줄 + 강화 단추 (골드가 모자라면 단추를 끄고 까닭을 적는다)
   function enhPay(g) {
     var c = enhCostOf(g), r = DS.enhRate(g), poor = s.gold < c;
     return '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
-      '<button class="btn gold wide" id="yesEnh"' + (poor ? ' disabled' : '') + '>' + (poor ? '골드가 모자라다' : '강화 ' + r + '% <small class="bsub"><i>' + fmtN(c) + '골드</i></small>') + '</button>';
+      (poor ? '<p class="lock">골드가 모자라다</p>' : '') + twoBtns(g, '강화', ['protEnh', 'yesEnh'], r) + (canProt(g) ? '<p class="hint sm">바른 부적은 성공해도 사라진다.</p>' : '');
   }
   // 잠금·유니크·전설·고단계: 굴리기 전에 붉은 단추로 한 번 더 (2.8.0 에는 없던 확인 — audit F4)
   function sure() {
@@ -286,7 +287,7 @@ function forgeOpen(ref, opt) {
       (x.own ? '<p class="lock">' + esc(DS.charName(x.own)) + '의 ' + enhWord(g) + '다. 부서지면 ' + enhBare(g) + '이다.</p>' : '') +
       '<button class="btn red wide" id="yesRisk"' + (s.gold < enhCostOf(g) ? ' disabled' : '') + '>부서져도 강화한다 <small class="bsub"><i>' + r + '%</i><i>' + fmtN(enhCostOf(g)) + '골드</i></small></button><button class="btn wide" data-close>취소</button></div>';
   }
-  function go() { var x = enhGear(ref); if (x) ref.prot = protOn(x.g); if (x && enhRisk(x.g, ref).length) sure(); else roll(); }
+  function go(p) { var x = enhGear(ref); if (x) ref.prot = !!p && canProt(x.g); if (x && enhRisk(x.g, ref).length) sure(); else roll(); }
   function roll() {
     if (rolling) return; var x = enhGear(ref); if (!x || !DS.enhRate(x.g)) return;
     if (s.gold < enhCostOf(x.g)) { no('골드', '골드가 모자라다. ' + fmtN(s.gold) + ' / ' + fmtN(enhCostOf(x.g))); goldShake(); return; }
@@ -297,11 +298,11 @@ function forgeOpen(ref, opt) {
     if (lk) { if (res.ok && res.to) s.lock[res.to.id] = 1; if (had <= 1 && !(s.gear[ref.id] > 0)) delete s.lock[ref.id]; }      // 잠금이 새 식별자(+1)를 따라간다 (QA)
     var own = x.own;
     if (!own) ref = res.ok ? { id: res.to.id } : ref;
-    ref.prot = false;      // 다음 굴림 앞에 go() 가 다시 정한다
+    ref = Object.assign({}, ref, { prot: false });      // 다음 굴림 앞에 go() 가 다시 정한다
     DS.refreshUnits(); U.persist(); if (opt.done) opt.done(res, ref);
     var to = res.to, t = res.ok ? DS.enhTier(to.enh) : 0;
     sh.innerHTML = '<div class="result forge"><p class="eyebrow">강화 <i class="esep"></i>성공 ' + res.rate + '%' + (res.cost ? '<i class="esep"></i>' + fmtN(res.cost) + '골드' : '') + '</p><div class="anvil"><span class="blade ' + enhCls(res.from.enh) + '">' + esc(res.from.name) + '</span><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div><h2 class="fr">…</h2><p class="rn fr2"></p><div class="fdone" hidden></div>' +
-      '<button class="btn gold wide" id="againEnh" hidden></button>' + (own && !res.ok ? '<button class="btn wide" id="swapEnh" hidden>교체</button>' : '') + '<button class="btn wide" data-close hidden>닫기</button></div>';
+      '<div class="enhag" hidden></div>' + (own && !res.ok ? '<button class="btn wide" id="swapEnh" hidden>교체</button>' : '') + '<button class="btn wide" data-close hidden>닫기</button></div>';
     A('punch'); setTimeout(function () { A('punch'); }, 380); setTimeout(function () { A('punch'); }, 760);
     setTimeout(function () {
       if (!o.isConnected) return;
@@ -325,34 +326,35 @@ function forgeOpen(ref, opt) {
         }
         var r2 = DS.enhRate(to);
         if (r2) {
-          var risk = enhRisk(to, ref), ab = $('#againEnh', o);
+          var risk = canProt(to) ? [] : enhRisk(to, ref);
           dn.insertAdjacentHTML('beforeend', '<p class="enhnext">다음 <b class="' + enhCls(to.enh + 1) + '">+' + (to.enh + 1) + '</b>' + enhNextGain(to, own) + ' <span class="sch"><i>성공</i><b>' + r2 + '%</b></span>' + (risk.length ? '<small class="enrk">' + risk.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '한 번 더 확인</small>' : '') + '</p>');
-          ab.innerHTML = againTxt('한 번 더', to, r2); ab.hidden = false; ab.dataset.risk = risk.length ? '1' : '';
+          again('한 번 더', to, r2);
         } else dn.insertAdjacentHTML('beforeend', '<p class="enhnext">최고 단계다.</p>');
+        if (res.prot) dn.insertAdjacentHTML('afterbegin', '<p class="hint sm enhpu">바른 부적이 사라졌다. ' + (s.items.prot || 0) + '장 남았다.</p>');
       } else if (res.kept) {      // r37: 안전 구간(+3 까지)의 실패 — 골드만 들고 그대로
         box.classList.add('fail', 'kept');
-        $('.fr', o).textContent = '실패, 그대로다'; $('.fr2', o).textContent = res.from.name + '. 부서지지 않았다. ' + (res.prot ? DS.ITEMS.prot.name + '이 지켰다. 남은 부적 ' + (s.items.prot || 0) + '개.' : res.from.nobrk ? '닳지 않는 장비다.' : '+' + DS.ENH.safe + '까지는 실패해도 남는다.');
+        $('.fr', o).textContent = '실패, 그대로다'; $('.fr2', o).textContent = res.from.name + '. 부서지지 않았다. ' + (res.prot ? DS.ITEMS.prot.name + '이 지켰다. ' + (s.items.prot || 0) + '장 남았다.' : res.from.nobrk ? '닳지 않는 장비다.' : '+' + DS.ENH.safe + '까지는 실패해도 남는다.');
         A('cancel');
-        var ak = $('#againEnh', o), rk2 = DS.enhRate(res.from);
+        var rk2 = DS.enhRate(res.from);
         dn.innerHTML = '<p class="enhnext">다시 <b class="' + enhCls(res.from.enh + 1) + '">+' + (res.from.enh + 1) + '</b> <span class="sch"><i>성공</i><b>' + rk2 + '%</b></span></p>'; dn.hidden = false;
-        ak.innerHTML = againTxt('다시', res.from, rk2); ak.hidden = false; ak.dataset.risk = '';
+        again('다시', res.from, rk2);
       } else {
         box.classList.add('fail'); blade.classList.add('broken');
         $('.fr', o).textContent = '부서졌다'; $('.fr2', o).textContent = res.from.name + '. 산산조각 났다.' + (own ? ' ' + josa(DS.charName(own), '은는') + ' 지금 ' + enhBare(res.from) + '이다.' : '');
         A('crit'); setTimeout(function () { A('lose'); }, 200);
         var sw = $('#swapEnh', o); if (sw) sw.hidden = false;
         if (!own && s.gear[ref.id] > 0) {      // 가방에 같은 장비가 더 있으면 그것으로 다시
-          var rf = DS.enhRate(res.from), rk = enhRisk(res.from, ref), ab2 = $('#againEnh', o);
+          var rf = DS.enhRate(res.from);
           dn.innerHTML = '<p class="enhnext">같은 ' + enhWord(res.from) + ' ×' + s.gear[ref.id] + ' <span class="sch"><i>성공</i><b>' + rf + '%</b></span></p>'; dn.hidden = false;
-          ab2.innerHTML = againTxt('남은 것으로 다시', res.from, rf); ab2.hidden = false; ab2.dataset.risk = rk.length ? '1' : '';
+          again('남은 것으로 다시', res.from, rf);
         }
       }
       $('[data-close]', o).hidden = false;
       rolling = false; readyAt = performance.now() + 600;      // 결과가 뜨자마자 들어온 연타는 「한 번 더」로 받지 않는다 (잠깐 흐리게 보였다가 켜진다)
-      var ag = $('#againEnh', o); if (ag && !ag.hidden) { ag.disabled = true; setTimeout(function () { ag.disabled = false; }, 600); }
+      $$('.enhag button', o).forEach(function (ag) { if (ag.disabled) return; ag.disabled = true; setTimeout(function () { ag.disabled = false; }, 600); });
     }, 1250);
   }
-  function againTxt(w, g, r) { var c = enhCostOf(g); return w + ' <small class="bsub"><i>+' + g.enh + ' → +' + (g.enh + 1) + '</i><i>' + r + '%</i><i>' + (s.gold < c ? '골드 부족 ' : '') + fmtN(c) + '골드</i></small>'; }
+  function again(w, g, r) { var b = $('.enhag', o); b.innerHTML = twoBtns(g, w, ['againProt', 'againEnh'], r); b.hidden = false; }
   ask();
   o.addEventListener('click', function (e) {
     if (rolling) { e.stopPropagation(); return; }
@@ -368,10 +370,10 @@ function forgeOpen(ref, opt) {
       return;
     }
     if (e.target.closest('#yesEnh')) { A('tap'); go(); return; }
-    if (e.target.closest('#protEnh')) { var px = enhGear(ref); if (px) { protPick = !protOn(px.g); A('tap'); ask(); } return; }
+    if (e.target.closest('#protEnh')) { A('tap'); go(1); return; }
     if (e.target.closest('#yesRisk')) { A('tap'); roll(); return; }
-    var ab = e.target.closest('#againEnh');
-    if (ab) { if (performance.now() < readyAt) return; A('tap'); go(); return; }
+    var ab = e.target.closest('#againEnh, #againProt');
+    if (ab) { if (performance.now() < readyAt) return; A('tap'); go(ab.id === 'againProt'); return; }
     if (e.target.closest('#swapEnh')) { var cid = ref.ch; A('tap'); o.close(); if (cid) pickGear(cid, enhSl(ref), opt.parent || null); return; }
   }, true);
   o.onclose = function () { if (enhOpen === o) enhOpen = null; if (opt.close) opt.close(); };
@@ -400,7 +402,8 @@ function forge(parent, sl0) {
     html += '<p class="mggist fggist"><i>' + W + '</i>한 단계마다 ' + (sl === 'a' ? '방어·마방' : '공격·마공') + ' <b>+' + per + '%</b>. ' + (DS.ENH.safe ? '+' + DS.ENH.safe + '까지는 실패해도 남아요.' : '실패하면 부서져요.') + '</p>';
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
-      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>실패해도 부서지지 않는다</small></dd>' : '') + '</dl><h5 class="sub">단계별 성공 확률</h5>' + rateTable(0) +
+      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 성공 확률</h5>' + rateTable(0) +
+      '<p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
     var any = false;

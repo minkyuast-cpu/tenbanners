@@ -346,8 +346,8 @@ var en0 = DS.enhance, er0 = DS.enhRate;
 function enhAdd(r, v) { return r > 0 ? Math.min(95, r + v) : r; }
 if (en0) DS.enhance = function (save) {
   var v = DS.lgVal(save, 'enh'); if (!v || !DS.ENH) return en0.apply(this, arguments);
-  var R = DS.ENH.rate; DS.ENH.rate = R.map(function (x) { return enhAdd(x, v); });
-  try { return en0.apply(this, arguments); } finally { DS.ENH.rate = R; }
+  var R = DS.ENH.rate, N = DS.ENH.rateN, up = function (x) { return enhAdd(x, v); }; DS.ENH.rate = R.map(up); DS.ENH.rateN = N.map(up);
+  try { return en0.apply(this, arguments); } finally { DS.ENH.rate = R; DS.ENH.rateN = N; }
 };
 if (er0) DS.enhRate = function (g) { var r = er0.apply(this, arguments), v = DS.lgVal(null, 'enh'); return v ? enhAdd(r, v) : r; };
 // 공훈

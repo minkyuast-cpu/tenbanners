@@ -414,13 +414,13 @@ function standIn(pl) {
 }
 DS.hallStandIn = standIn;
 function lordRow(s) { var c = null; try { c = DS.hallSnap(s, 'h'); } catch (x) { c = null; } return c ? champRow(meId() || 'me', c) : null; }      // 전당에 아직 올리지 않은 나: 지금 맹주
-function lvOK(id) { try { return !!(DS.liveReady && DS.liveReady() && rowOf(id) && rowOf(id).champ && (DS.liveOnline(id) || (DS.Online && DS.Online.onlineSet && DS.Online.onlineSet().ids[id]))); } catch (x) { return false; } }
+function lvOK(id) { try { return !!(DS.liveReady && DS.liveReady() && (DS.liveOnline(id) || (DS.Online && DS.Online.onlineSet && DS.Online.onlineSet().ids[id]))); } catch (x) { return false; } }
 // 겨룰 수 있나 (누구나): 둘 다 전당에 챔프가 있으면 hallCan 그대로, 아니면 지금 맹주끼리의 연습 결투
 function canAny(s, id, revKey) {
   var can = DS.hallCan(s, id, revKey); if (can.ok || id === meId()) { can.lv = can.ok && !can.rev && lvOK(id); return can; }
   var mine = can.mine || lordRow(s), row = rowOf(id), them = (row && row.champ) || standIn(plOf(id));
   if (!mine || !them) return can;
-  return { ok: true, off: false, rev: false, left: 0, mine: mine, them: them, free: 1, why: (!can.mine ? '내 챔프를 전당에 올리면 점수를 걸고 겨룬다. ' : '상대가 아직 전당에 챔프를 올리지 않았다. 지금 맹주와 겨룬다. ') + '이번은 연습 결투라 기록에 남지 않는다.' };
+  return { ok: true, off: false, rev: false, left: 0, mine: mine, them: them, free: 1, lv: lvOK(id), why: (!can.mine ? '내 챔프를 전당에 올리면 점수를 걸고 겨룬다. ' : '상대가 아직 전당에 챔프를 올리지 않았다. 지금 맹주와 겨룬다. ') + '이번은 연습 결투라 기록에 남지 않는다.' };
 }
 DS.hallCanAny = function (id) { return canAny(sv(), id); };
 // 현황의 「도전」: 그 사람의 전당 문서를 먼저 한 장 읽고 도전장을 연다
@@ -663,7 +663,7 @@ function letter(can, id, go) {
     '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(H.daily - can.left) : can.rev ? ' 복수전이라 하루 횟수를 쓰지 않는다.' : '') + '</p>' +
     (can.off ? '<p class="hlstake num">' + T.stake(can.pw, can.pl) + '</p>' : '') +
     '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.letter)) + '</p></div><i class="hlrod B" aria-hidden="true"></i></div>' +
-    (can.lv ? '<button class="btn wide hllv" data-hl3="live"><i class="onl-dot"></i>지금 접속 중이다. 실시간으로 청하기</button>' : '') +
+    (can.lv ? '<button class="btn wide hllv" data-hl3="live"><i class="onl-dot"></i>지금 접속 중이다. 실시간으로 도전</button>' : '') +
     '<div class="hlbtn2"><button class="btn" data-close>' + T.back + '</button><button class="btn gold" data-hl3="go">' + T.go + '</button></div></div>', 'modal hllov');
   A('open');
   o.addEventListener('click', function (e) {
@@ -733,7 +733,10 @@ function tick() {
 DS.hallTick = tick;
 // ───────── 5.3.0 실시간 결투(live.js)가 쓰는 문 ─────────
 DS.hallLive = {
-  me: function () { var s = sv(), b = s && box(s, false), r = b && b.c ? myRow(s) : null; return r ? { id: meId(), c: b.c, pt: b.pt, al: allyOf(s) } : null; },
+  me: function () { var s = sv(), b = s && box(s, false), r = b && b.c ? myRow(s) : null; if (r) return { id: meId(), c: b.c, pt: b.pt, al: allyOf(s) };
+    var c = null; try { c = s && heroOf(s) ? DS.hallSnap(s, 'h') : null; } catch (x) { c = null; }      // 7.1.0: 전당에 챔프가 없어도 지금 맹주로 겨룬다 (fr 1 = 언제나 연습 결투)
+    return c && champRow('me', c) ? { id: meId(), c: c, pt: H.pt0, al: allyOf(s), fr: 1 } : null; },
+  has: function () { var s = sv(), b = s && box(s, false); return !!(b && b.c) || !!(s && heroOf(s) && !heroOf(s).vac); },
   row: function (c, key) { return champRow(key, c); },
   peer: function (id, c, pt, al, key) {
     var r = champRow(key, c); if (!r || !okId(id)) return null;
@@ -741,7 +744,7 @@ DS.hallLive = {
     var a = clean(al, 16); return { id: id, row: r, pt: typeof pt === 'number' ? int(pt, 0, 9999, H.pt0) : H.pt0, fam: famOf({ id: id, house: allyOK(a) ? a : '' }) };
   },
   can: function (peer) {
-    var s = sv(), b = box(s, true), mine = myRow(s), dl = DS.hallDelta(b.pt, peer.pt);
+    var s = sv(), b = box(s, true), own1 = myRow(s), mine = own1 || lordRow(s), dl = DS.hallDelta(b.pt, peer.pt); if (!own1) return { ok: true, off: false, rev: false, live: 1, left: 0, mine: mine, them: peer.row, tp: peer.pt, pw: 0, pl: 0, n: peer.fam, cn: peer.row.name };
     var powOK = mine.pow <= 0 || peer.row.pow >= mine.pow * H.range, inRange = powOK || peer.pt >= b.pt + H.up, left = Math.max(0, H.daily - dayCount(b, peer.id));
     return { ok: true, off: inRange && left > 0, rev: false, live: 1, left: left, mine: mine, them: peer.row, tp: peer.pt, pw: powOK ? dl.win : Math.min(dl.win, H.weakWin), pl: dl.lose, n: peer.fam, cn: peer.row.name };
   },

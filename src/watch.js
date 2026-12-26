@@ -343,6 +343,7 @@ document.addEventListener('click', function (e) {
   else if (k === 'squad' && DS.squadOpen) {      // 접속하지 않은 사람의 마지막 부대 · 내 부대
     A('tap'); var O = DS.Online, mine = O && b.dataset.id === O.uid, r = mine ? null : ((O && O.players) || []).filter(function (x) { return x.id === b.dataset.id; })[0];
     DS.squadOpen(safeName(b.dataset.nm, T.noName), mine ? DS.squadPack(s, 1) : r && r.sq, '', '');
+  } else if (k === 'live' && DS.liveAsk) { A('tap'); DS.liveAsk(b.dataset.id);      // 7.1.0: 접속한 사람에게 바로 실시간 도전
   } else if (k === 'fight' && DS.hallDuel) { A('tap'); DS.hallDuel(b.dataset.id); }
 });
 
