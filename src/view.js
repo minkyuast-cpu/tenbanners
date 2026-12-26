@@ -787,6 +787,7 @@ V.handle1 = function (e, sim, volley) {
         var kd = Math.sqrt(kx * kx + ky * ky);
         if (e.type !== 'poison' && e.type !== 'burn') v.hit = kd > 0 ? { dx: kx / kd, dy: ky / kd, t: -0.3, k: e.crit ? 4 : 2.5 } : { dx: 0, dy: -1, t: 0, k: 1.5 };
         if (!on) break;
+        if (e.crit && self.takeBlow) self.takeBlow(v, 'crit', kx, ky);
         if (self.hfHit) self.hfHit(e, v);
         var ally = u.side === 'ally', fn = self.time - v.fnT < 0.5 ? v.fn + 1 : 0;      // 한 유닛에 숫자가 겹치지 않게 번갈아 비킨다
         v.fn = fn; v.fnT = self.time;
@@ -835,7 +836,7 @@ V.handle1 = function (e, sim, volley) {
       case 'heal': if (on) { self.float(ux, uy, '+' + Math.round(e.v), '#7fe07a', { num: true, s: 1.5, pk: 2, slow: true, life: 1 }); } break;
       case 'mana': if (on) { self.float(ux, uy, '+' + Math.round(e.v), '#62b0ee', { num: true, s: 1.25, pk: 1.6, slow: true, life: 1 }); self.sfx('heal'); } break;
       case 'item': if (on) { self.burst(ux, uy, FXC.heal, 6, { up: 20, grav: -20, spd: 6 }); self.sfx(e.key === 'endo' ? 'buff' : 'heal'); if (e.key === 'endo') self.float(ux, uy, '기운초!', '#f6cf57', { life: 1 }); } break;
-      case 'skill': if (self.lastSk) self.lastSk[e.id] = { fx: e.fx, t: self.time };
+      case 'skill': if (self.lastSk) self.lastSk[e.id] = { fx: e.fx, sk: e.sk, t: self.time };
         var sg = false; if (self.skSkill) { try { sg = self.skSkill(e, v, u); } catch (x) { sg = false; if (DS.loopErr) DS.loopErr(x, 'skfx'); } }      // 2.7: 그 기술만의 연출이 있으면 그것으로 (skfx.js DS.SKFX) — 없으면 아래 공용 연출 그대로
         if (sg) { if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }
         else if (e.fall) { if (!self.fbHear || self.fbHear(e.tiles, e.from)) self.sfx('skill'); if (e.from) self.lastSkill = { x: e.from[0], y: e.from[1], t: self.time }; }      // 예고 낙하(제 연출 없음): 떨어질 때 공용 연출 (skEv 의 beat)
@@ -905,6 +906,7 @@ V.handle1 = function (e, sim, volley) {
         self.rings.push({ x: mv2.x, y: mv2.y, t: 0, dur: 0.4, c: mc[1], r: 8, rise: true }); break;
       case 'shd':      // 2.2.6 보호막이 받아 낸 피해: 옅은 푸른 숫자 (작게) · 다 깨지면 조각
         if (!v || !on) break;
+        if (self.takeBlow) self.takeBlow(v, e.end ? 'break' : 'block');
         if (u.role === 'cmd' && self.time - (v.shdT || -9) > 0.9) { v.shdT = self.time; self.float(ux, uy, '막음 ' + e.v, '#bfe8ff', { dy: -12, life: 0.7, s: 1 }); }      // 가주만 · 0.9초에 한 번 (난전에서 글자가 쌓이지 않게)
         if (e.end && self.fbShdBreak) self.fbShdBreak(v, u, ux, uy);      // 2.14.0: 조각 · 고리 · (가주) 글자와 소리
         else if (e.end) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.3, c: '#d6ecff', r: 10 }); self.burst(v.x, v.y, ['#d6ecff', '#ffffff'], 5, { spd: 30, life: 0.3 }); }
@@ -1184,6 +1186,8 @@ V.frame = function (dt, evs) {
   var rich = !this.lowFx || GO.force;
   if (GO.water !== 0 && rich) this.drawWater(g);
   this.drawAmbient(g, dt);
+  if (this.drawStageVista) this.drawStageVista(g, dt);
+  if (this.stageLights) this.stageLights(g, rich && GO.light !== 0, fdt);
   this.drawGround(g);
   if (sim.hz && sim.hz.length) this.drawHazard(g);      // 2.3.0 땅의 위험
   if (this.hfx) this.hfDraw(g, 0, 0);      // 평타가 땅에 남기는 금
@@ -2167,9 +2171,12 @@ V.drawUnit = function (g, v) {
     lean = Math.sign(v.skid.dx);
     if (DS.ART==='new') pose='hit';
   }
+  var act = boss && dq < 0 && DS.bossAction && DS.bossAction(this, v, pose);
+  if (act) pose = act.pose;
   if (pose) { step = 0; } curPose = pose;
   var CE = this.cer && this.cer[u.id], cp = CE && CE.c && dq < 0 && !white ? cerPose(CE.c) : null, cpOn = !!(cp && (cp.sc < 0.999 || cp.glow > 0.01)), cflip = (u.face < 0) !== !!(cp && cp.sc < 0);      // r16 fx: 오름 연출 중의 몸 (돌기·빛·옛 모습)
   if (cp) { if (cp.old) spn = cp.old; bob -= cp.lift; if (cp.sc < 0.999) { step = 0; lean = 0; } }
+  if (DS.heroActName && dq < 0 && !cpOn && !white && !big && u.fin !== 'dawn') spn = DS.heroActName(spn, v, t, pose, step, this);
   var cv = DS.spriteCanvas(spn, sp[1], { flip: cflip, tint: white ? '#ffffff' : null, hd: 1, step: step, pose: pose, rim: !white && u.side === 'enemy' ? (this.hot ? 'e' : DARK[this.theme] && DS.ART === 'new' ? 'd' : undefined) : undefined });      // r8: 붉은·보랏빛 땅의 적은 밝은 윗 테
   if (v.cast && dq < 0) {      // r7 시전: 발밑에 도는 작은 마법진, 몸이 반 픽셀 떠오른다
     var cf = v.cast.t, ca = v.alpha * (cf < 0.2 ? cf / 0.2 : 1 - (cf - 0.2) / 0.8), cr = big ? 12 : 8, ci;
@@ -2193,6 +2200,8 @@ V.drawUnit = function (g, v) {
     if (u.hero) { g.fillStyle = '#fff6d0'; g.fillRect(fx0, fy0 - 1, 1, 1); }
   }
   var en = cmd ? (u.enh || 0) : 0, EF = DS.ENH_FX[DS.enhStep(en)] || null, sX = Math.round(px + lx), sY = Math.round(py - 2 + ly + bob);
+  if (act) { g.save(); act.body(g, px + 8, py + 15); }
+  var kick = v.react && this.bodyResponse && this.bodyResponse(g, v, px + 8, py + 14, dq >= 0 || cpOn);
   var live = !!(cv && cv.art) && !this.calmN && dq < 0 && !cpOn;      // 2.15.0 생기: 새 그림은 발밑을 축으로 숨 쉬고(이어지는 움직임), 내려앉을 때 눌리고, 내디딜 때 늘어난다 (움직임 줄이기면 끈다). 몸에 붙는 윤곽 · 무기 빛도 같이 움직이게 변환으로 감싼다 — 막대 · 표식은 그 밖
   if (live) liveOf(v, t, fly, boss);
   var BX = (live ? LVX : 1) * BZ, BY = (live ? LVY : 1) * BZ;
@@ -2227,7 +2236,14 @@ V.drawUnit = function (g, v) {
       if (wm && v.leg) legendGlint(g, v, wm, sX, sY, t);
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
+  if (this.lightOnBody && dq < 0 && !white && !cpOn) {
+    if (big) this.lightOnBody(g,v,cv,bx0,by0,24*bs,24*bs,breath,lean);
+    else if (merc) this.lightOnBody(g,v,cv,sX+1.5,sY+3,13,13,breath,lean);
+    else this.lightOnBody(g,v,cv,sX,sY,lwOf(cv),lwOf(cv),breath,lean);
+  }
   if (live || BZ !== 1) g.restore();
+  if (kick) g.restore();
+  if (act) g.restore();
   // 체력·틱
   if (v.dying < 0) {
     var top = py - (big ? 13 : 5) + (fly ? -3 : 0) - Math.round(19 * (BZ - 1) * 2) / 2, w = big ? 22 : 14, x0 = px + 8 - w / 2, hp = Math.max(0, u.hp / u.mhp);
@@ -2304,12 +2320,15 @@ V.drawBig = function (g, v) {
   // 몸
   var pose = DS.ART === 'new' ? (dq >= 0 ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';
   var white = v.flash > 0 || (dq >= 0 && Math.floor(t * 18) % 2 === 0), flip = u.face < 0, edge = white && u.fin === 'king'; if (edge) white = false;      // 32화의 왕은 온몸이 하얘지지 않는다. 가장자리만 밝다
+  var act = boss && dq < 0 && DS.bossAction && DS.bossAction(this, v, pose);
+  if (act) pose = act.pose;
   var cv = DS.bigCanvas ? DS.bigCanvas(u, { pose: pose, flip: flip, tint: white ? '#ffffff' : null }) : null;
   var dx0, dy0, cw, ch, top;
   if (cv) {
     dx0 = Math.round(ax + lx) - cv.ox; dy0 = Math.round(ay + ly + bob) - cv.oy; cw = cv.lw; ch = cv.lh; top = dy0 + (cv.pad || 0);
     var live = !this.calmN && !lite && dq < 0;      // 2.15.0 생기: 큰 몸은 느리게 들썩인다 (발밑이 축 · 가볍게와 느린 기기에서는 끈다 — 미리 줄여 둔 그림을 그대로 찍는 쪽이 싸다)
     if (live) { liveOf(v, t, fly, true); g.save(); g.transform(LVX, 0, 0, LVY, (cx + lx) * (1 - LVX), (ay + fhP + ly + bob - 2) * (1 - LVY)); }
+    if (act && live) act.body(g, cx + lx, ay + fhP + ly + bob - 2);
     if ((u.enraged || u.stdE) && !white && dq < 0) {      // 격노 · 2.9.1 마지막 물결의 광폭: 붉은 윤곽이 숨 쉰다 (가볍게: 한 겹)
       var rc = preScaled(DS.bigCanvas(u, { pose: pose, flip: flip, tint: '#ff3a4a' }), this.k * this.dpr);
       if (rc) { g.globalAlpha = v.alpha * (0.45 + 0.25 * Math.sin(t * 6)); g.drawImage(rc, dx0 - 1.5, dy0 - 1.5, cw + 3, ch + 2); if (!lite) { g.globalAlpha *= 0.5; g.drawImage(rc, dx0 - 2.5, dy0 - 2.5, cw + 5, ch + 3); } }      // 한두 겹 (큰 그림을 네 번 그리면 느린 폰에서 무겁다)
@@ -2318,6 +2337,8 @@ V.drawBig = function (g, v) {
     g.globalAlpha = v.alpha;
     var sq = dq >= 0.35 ? 1 - (dq - 0.35) / 0.65 * 0.5 : 1, pcv = preScaled(cv, this.k * this.dpr);
     if (sq < 1) { var hh = ch * sq; g.drawImage(pcv, dx0, dy0 + ch - hh, cw, hh); } else g.drawImage(pcv, dx0, dy0, cw, ch);
+    if (act && act.sun && !white) act.sun(g, dx0, dy0, cw, ch, flip);
+    if (this.lightOnBody && !white && dq < 0) this.lightOnBody(g,v,cv,dx0,dy0,cw,ch);
     if (live) g.restore();
   } else {      // 그림이 없으면 옛 큰 그림을 몸 폭으로 늘려 그린다
     var sp = DS.unitSprite(u), oc = DS.spriteCanvas(sp[0], sp[1], { flip: flip, tint: white ? '#ffffff' : null, hd: 1 }), sw = fwP + 8;

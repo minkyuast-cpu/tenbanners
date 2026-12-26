@@ -695,7 +695,9 @@ function hdCanvas(name, palKey, opt) {
   if (opt.rim == null && !opt.tint && opt.dress) { var rd = /(?:^|,)r=([sg])/.exec(opt.dress); if (rd) opt = mixo(opt, { rim: rd[1] }); }      // r27: 옷차림의 r= (가주가 된 부대원의 단)
   if (opt.rim == null && !opt.tint) { var lm = /^([a-z]+)_(\d+)$/.exec(name); if (lm && DS.CLASSES && DS.CLASSES[lm[1]]) opt = mixo(opt, { rim: DS.rimOf(+lm[2]) }); }      // 지휘관 모습(병과_단)은 단으로 테두리 빛을 정한다 — 칩·승급 창 초상도 같은 그림
   if (DS.ART === 'new' && opt.toon !== 0 && DS.artCanvas) {      // r14 새 그림: 코드로 그린 카툰이 있는 이름이면 그것을 쓴다 (없으면 아래의 자동 카툰)
-    var acv = DS.artCanvas(hs > 0 ? name + '#' + opt.dress : name, palKey, opt); if (acv) return (hdCache[key] = acv);
+    var acv = DS.artCanvas(hs > 0 ? name + '#' + opt.dress : name, palKey, opt);
+    if (hs > 0 && opt.dress.indexOf(',act=') >= 0) return acv;      // 전투 동작은 art3의 한정된 캐시에만 둔다
+    if (acv) return (hdCache[key] = acv);
     if (opt.mask && DS.artSpecOf && DS.artSpecOf(name, palKey, opt.dress)) return (hdCache[key] = null);      // 새 그림인데 무기가 없는 모습
   }
   // r7: rim = 테두리 빛 색 단계('s' 은빛 4~7단, 'g' 금빛 8단↑), step = 걷기 프레임(1 왼발·2 오른발을 반 픽셀 든다)

@@ -152,11 +152,13 @@ function human(g, S) {
   var shield = !child && has('shield') && !(S.w && S.w.cat !== 'sword' && S.w.cat !== 'wand');
   var bs = child ? 0.74 : age === 'teen' ? 0.9 : 1, hs = child ? 0.92 : age === 'teen' ? 0.96 : 1, bend = S.bend != null ? S.bend : age === 'elder' ? 0.15 : 0;      // S.bend: 윗몸을 이만큼 숙인다 (서막의 다친 선대 · prologue.js)
   var lean = pose === 'atk' ? 0.12 : pose === 'hit' ? -0.17 : pose === 'cast' ? -0.05 : 0, dx = pose === 'hit' ? -1.6 : pose === 'atk' ? 1.2 : 0;
+  var act = S.act;
+  if (act) lean += act.lean;
   var robe = !S.ride && S.body !== 'gi' && (S.body === 'robe' || (S.a && S.a.cat === 'robe'));      // 2.2.6: 도복을 입은 무투가는 로브를 걸쳐도 도복 꼴
   var step = S.step || 0;
   g.save(); g.translate(32 + dx, 61.5); g.scale(bs, bs); g.translate(-32, -61.5);
   function upper(fn) { g.save(); g.translate(31, 51); g.rotate(lean + bend); g.translate(-31, -51); fn(); g.restore(); }
-  function headT(fn) { upper(function () { g.save(); g.translate(31, 37); if (bend) g.translate(1.2, 1.4); g.rotate(pose === 'hit' ? -0.12 : pose === 'atk' ? 0.06 : bend * 0.4); g.scale(hs / bs, hs / bs); g.translate(-31, -37); fn(); g.restore(); }); }
+  function headT(fn) { upper(function () { g.save(); g.translate(31, 37); if (bend) g.translate(1.2, 1.4); g.rotate((pose === 'hit' ? -0.12 : pose === 'atk' ? 0.06 : bend * 0.4) + (act ? act.nod : 0)); g.scale(hs / bs, hs / bs); g.translate(-31, -37); fn(); g.restore(); }); }
   // 손 자리 (자세마다)
   var hand = pose === 'atk' ? [48.5, 42] : pose === 'cast' ? [43.5, 33] : pose === 'hit' ? [42, 45.5] : [44.5, 47.5];
   var ang = 0;
@@ -168,17 +170,20 @@ function human(g, S) {
     else ang = w.cat === 'sword' || w.cat === 'axe' || w.cat === 'club' ? 0.32 : w.cat === 'wand' && w.kind === 'mace' ? 0.25 : 0;
     if (w.cat === 'bow' && pose === 'atk') hand = [50, 40];
   }
+  if (act) { hand = act.hand || hand; ang += act.turn; }
   S._hand = hand; S._ang = ang; S._wd = w;
   if (S.maskOnly) { upper(function () { if (w) { g.save(); g.translate(hand[0], hand[1]); g.rotate(ang); weapon(g, w); g.restore(); } else if (S._fist) fistP(g, S, hand, true); }); g.restore(); return; }
   // ── 뒤: 망토 · 날개 · 긴 머리
   upper(function () {
     if (has('mwing') || has('mwing2')) wings(g, C('w'), has('mwing2'), pose);
     if (S.a && S.a.sh === 'wings') wings(g, mute(S.a.m[1]), false, pose);
+    if (act) { g.save(); DS.heroDrape(g, S); }
     if (has('cape')) cape(g, C('q'), C('b'), pose, step);
     if (has('scarf')) scarf(g, C('q'), pose, step);      // 2.2.6 무투가: 뒤로 날리는 긴 목도리
+    if (act) g.restore();
     if (S.a && S.a.cat === 'light' && S.a.line === 'B') smallWings(g, mute(S.a.m[0]));
   });
-  headT(function () { headBack(g, S); });
+  headT(function () { if (act) DS.heroLocks(g, S); headBack(g, S); });
   // ── 다리
   if (S.bust) {}
   else if (S.ride) rideLeg(g, S);
@@ -186,8 +191,9 @@ function human(g, S) {
   else if (!robe) legs(g, S, step);
   else robeFeet(g, S, step);
   upper(function () {
-    if (!S.noBackArm) backArm(g, S, shield, pose);      // S.noBackArm: 뒤쪽 팔을 그리지 않는다 (서막: 팔을 잃은 킹기태 · 팔걸이를 한 김썬규)
+    if (!S.noBackArm && !(act && act.free)) backArm(g, S, shield, pose);      // S.noBackArm: 뒤쪽 팔을 그리지 않는다 (서막: 팔을 잃은 킹기태 · 팔걸이를 한 김썬규)
     torso(g, S, robe);
+    if (act) DS.heroCollar(g, S);
     if (shield) shieldP(g, S, pose);
   });
   headT(function () { headFront(g, S); });
@@ -388,8 +394,13 @@ function headBack(g, S) {
 }
 function face(g, S, cx, cy, sc) {      // 오른쪽 3/4 얼굴: 눈 둘 · 눈썹 · 입 · 볼
   var pose = S.pose || '', el = S.age === 'elder', f = isF(S), skin = S.C('s');
+  if (S.act && !el) pose = S.act.mood || pose;
   var ex = [cx + 1.8, cy + 1.6], ex2 = [cx + 9.2, cy + 1.4], ry = (f ? 3.3 : 3.0) * sc, rx = 2.05 * sc, iris = mute(S.pal.eye || (S.cls === 'sha' ? '#7a3a5a' : S.cls === 'mar' ? '#2f6a7a' : '#4a3424'));
   var linec = css(ink(skin));
+  if (S.act && !el) {
+    ry *= S.act.eye;
+    ex[0] += S.act.look; ex2[0] += S.act.look;
+  }
   if (pose === 'hit') { [ex, ex2].forEach(function (e, i) { line(g, [e[0] - 1.7, e[1] - 1.6, e[0] + 1.3 * (i ? -1 : 1) * 0 + 1.2, e[1], e[0] - 1.7, e[1] + 1.6], linec, 1.0); }); curve(g, cx + 4, cy + 7.6, cx + 5.5, cy + 6.2, cx + 7, cy + 7.6, linec, 0.8); return; }
   if (pose === 'cast' || el && pose !== 'atk') {
     [ex, ex2].forEach(function (e, i) { var w = i ? 0.82 : 1; curve(g, e[0] - 1.9 * w, e[1] + (el ? 0.2 : 0.6), e[0], e[1] + (el ? 1.4 : -1), e[0] + 1.9 * w, e[1] + (el ? 0.2 : 0.6), linec, 1.0); });

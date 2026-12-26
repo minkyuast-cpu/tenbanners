@@ -742,16 +742,63 @@ function puff(g, x, y, r, c) { BP(g, bl([x - r, y + r * 0.4, x - r * 0.9, y - r 
 function chimney(g, x, y, r, s, smoke) {      // 뿔이 곧 굴뚝이다
   xf(g, x, y, r, s, function (g) { if (smoke) { puff(g, 12, -70, 11); puff(g, 1, -52, 8); } BP(g, pg([-10, 8, -8, -32, 8, -32, 10, 8]), IG.br, 4, 1.4, 1.8); [[-9, -8, 9, -8], [-8.6, -20, 8.6, -20], [0, -8, 0, 4], [-3, -20, -3, -8], [3, -31, 3, -20]].forEach(function (l) { line(g, l, css(sh2(m(IG.br))), 1.4); }); BP(g, function (g) { RR(g, -12, -40, 24, 9, 2.4); }, '#6a4048', 2, 1.2, 1.7); });
 }
+// 전투 전용 다섯 장. 자세를 구울 때마다 두 손, 볼, 날개, 굴뚝을 각자의 관절에서 옮긴다.
+// 불숨은 움켜쥔 배에서 두 볼로. 불비는 작은 날개로 버티며 두 뿔을 위로 세운다.
+var ovens = {
+  ovenDraw: { belly: 78, cheek: 1.15, hx: 246, hy: 124, tilt: -0.08, wing: 0.12 },
+  ovenFull: { belly: 67, cheek: 1.50, hx: 232, hy: 127, tilt: -0.16, wing: 0.25 },
+  ovenJaw:  { belly: 63, cheek: 1.03, hx: 279, hy: 156, tilt: 0.08, wing: -0.08, jaw: 1 },
+  ovenWing: { belly: 85, cheek: 0.86, hx: 234, hy: 125, tilt: -0.30, wing: 0.54, rain: 1 },
+  ovenSky:  { belly: 88, cheek: 0.68, hx: 204, hy: 119, tilt: -0.62, wing: -0.10, rain: 1 }
+};
+// 4×2칸 원화의 비늘 세 줄. 그림을 체력마다 다시 굽지 않고 중앙에서 양옆으로 난 틈만 덧칠한다.
+// 왼쪽을 보는 그림도 본체와 같은 축에 맞춘다. 셋째 줄은 손보다 안쪽에서 끝난다.
+DS.oven = { sun: function (g, x, y, w, h, flip) {
+  var o = ovens[this.pose], r = (o ? o.belly : 84) / 84;
+  g.save();
+  g.translate(x + (flip ? w : 0), y + h);
+  g.scale(flip ? -0.25 : 0.25, 0.25); g.translate(178, -98); g.scale(r, r);
+  g.globalAlpha *= this.heat;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath();
+  for (var d = -1; d <= 1; d += 2) {
+    g.moveTo(d*15, -17); g.lineTo(d*29, -24); g.lineTo(d*36, -13);
+    g.lineTo(d*48, -23); g.lineTo(d*60, -11); g.lineTo(d*67, -20);
+    g.moveTo(d*25, 3); g.lineTo(d*36, 11); g.lineTo(d*48, 0); g.lineTo(d*56, 10);
+    g.moveTo(d*6, 25); g.lineTo(d*24, 35); g.lineTo(d*36, 25); g.lineTo(d*48, 36);
+  }
+  g.moveTo(-25, -42); g.lineTo(-12, -33); g.lineTo(0, -44); g.lineTo(12, -33); g.lineTo(24, -42);
+  g.strokeStyle = '#ff9e2a'; g.lineWidth = 8; g.stroke();
+  g.strokeStyle = '#fffce1'; g.lineWidth = 3.8; g.stroke();
+  g.restore();
+} };
 function ovenHead(g, pose, free, shut, boom) {      // 머리 가운데 (0,0)
   var pf = pose === 'hit' ? 1.16 : free || shut ? 0.62 : boom ? 0.7 : 1;
-  chimney(g, -30, -34, -0.32, 0.96, !free && !shut); chimney(g, 28, -38, 0.2, 0.9, !free && !shut && pose !== 'cast');
+  var o = ovens[pose];
+  if (o) pf = o.cheek;
+  if (o && o.rain) {
+    // 몸은 뒤로, 굴뚝은 위로. 굴뚝 안쪽에 맺힌 불이 보인다.
+    [-1, 1].forEach(function (d) {
+      xf(g, d * 31, -35, -o.tilt + d * 0.14, 1.14, function (g) {
+        chimney(g, 0, 0, 0, 1, false);
+        BP(g, el(0, -40, 11, 4.7), '#ff9b2d', 1, 0.7, 1.3);
+        BP(g, el(0, -41, 7.4, 2.8), IG.core, 0, 0, 0.1);
+      });
+    });
+  } else {
+    chimney(g, -30, -34, -0.32, 0.96, !free && !shut && !o); chimney(g, 28, -38, 0.2, 0.9, !free && !shut && pose !== 'cast' && !o);
+  }
   [[-54, 22, -2.1, 0.8], [-60, 0, -1.66, 1], [-56, -24, -1.2, 1.05], [-42, -42, -0.8, 0.9], [-2, -50, 0, 0.8], [50, -30, 0.95, 0.9], [57, -8, 1.45, 0.9]].forEach(function (q) { xf(g, q[0], q[1], q[2], q[3], function (g) { BP(g, function (g) { g.moveTo(-13, 10); g.quadraticCurveTo(-10, -14, 5, -30); g.quadraticCurveTo(6, -10, 13, 10); g.closePath(); }, '#f0953c', 3.4, 1.8, 1.8); }); });      // 불꽃 갈기
   BP(g, bl([-52, 0, -50, -34, -20, -48, 14, -50, 46, -38, 54, -6, 50, 26, 20, 40, -18, 40, -48, 28]), IG.a, 9, 3, 2, function (g) { E(g, -26, -34, 11, 4, -0.4); });
   // 터질 듯한 두 볼
   [[-38, 16], [50, 12]].forEach(function (q, i) { var R = (i ? 23 : 27) * pf; BP(g, circ(q[0] - (i ? 0 : 6) * pf, q[1], R), pf > 0.8 ? '#f28a52' : IG.h, 7 * pf, 2.6, 1.9, function (g) { E(g, q[0] - 10 * pf, q[1] - 12 * pf, 6 * pf, 3 * pf, -0.5); }); });
   // 용의 주둥이: 콧구멍 두 개가 봉긋하고 아랫니가 삐져나왔다
   whisker(g, -16, 14, '#ffd98a', -0.8, -8); whisker(g, 34, 12, '#ffd98a', 0.8, -8);
-  if (boom) { BP(g, bl([-24, 14, 8, 6, 40, 12, 40, 34, 10, 54, -20, 38]), '#5a1420', 0, 0, 1.9); BP(g, el(11, 40, 17, 9), '#ff9a3c', 2, 1, 1.3); }
+  if (o && o.jaw) {
+    BP(g, bl([-24, 14, 8, 6, 40, 12, 48, 45, 30, 68, 4, 64, -20, 40]), '#5a1420', 0, 0, 2);
+    BP(g, el(17, 46, 21, 14), '#ff7426', 2, 1, 1.3); BP(g, el(17, 47, 13, 9), IG.core, 0, 0, 0.2);
+    BP(g, bl([-9, 54, 19, 61, 45, 48, 41, 65, 14, 70, -2, 65]), IG.b, 3, 1, 1.8);
+  } else if (boom) { BP(g, bl([-24, 14, 8, 6, 40, 12, 40, 34, 10, 54, -20, 38]), '#5a1420', 0, 0, 1.9); BP(g, el(11, 40, 17, 9), '#ff9a3c', 2, 1, 1.3); }
   else BP(g, bl([-24, 18, 8, 14, 40, 16, 38, 34, 24, 43, -8, 43, -24, 34]), IG.b, 4, 1, 1.8);
   BP(g, bl([-28, 10, -24, -4, -10, -10, 8, -6, 26, -11, 40, -5, 45, 9, 38, 22, 22, 22, 8, 25, -8, 23, -24, 22]), IG.h, 6, 2.2, 1.9, function (g) { E(g, -12, -4, 6, 2.2, -0.3); });
   [[-5, 1], [24, 0]].forEach(function (p) { part(g, el(p[0], p[1], 5, 3.2, p[0] < 0 ? 0.3 : -0.3), '#4a1018', { flat: 1, ln: 1.3 }); });
@@ -769,8 +816,11 @@ function ovenHead(g, pose, free, shut, boom) {      // 머리 가운데 (0,0)
 boss('ignar', { side: 14, up: 44, bust: [200, 34, 0.66],
   draw: function (g, W, H, pose, on) {
     var die = pose === 'die', free = !on.is && !die, a = die ? 0 : pA(pose), cast = pose === 'cast', lit = !free && !die, cx = 168, cy = 212, R = lit ? 84 : 70, i; g.translate(4, H - 312); if (die) { cy = 214; }
+    var o = ovens[pose];
+    if (o) R = o.belly;
     // 날개 (몸에 견주어 너무 작다)
-    [[96, 150, -1, 1], [236, 150, 1, 0.8]].forEach(function (q) { xf(g, q[0], q[1], die ? 0.5 * q[2] : a * -0.1, q[3], function (g) { g.scale(q[2], 1); BP(g, function (g) { g.moveTo(-6, 14); g.quadraticCurveTo(10, -40, 52, -74); g.quadraticCurveTo(56, -52, 74, -50); g.quadraticCurveTo(66, -34, 80, -20); g.quadraticCurveTo(62, -14, 64, 6); g.quadraticCurveTo(40, 2, 30, 24); g.closePath(); }, '#e58a3e', 7, 2.4, 2); [[52, -74], [74, -50], [80, -20], [64, 6]].forEach(function (p, i) { if (i) curve(g, 2, 6, p[0] * 0.5, p[1] * 0.7 - 8, p[0], p[1], css(ink(m(IG.A))), 2); }); cord(g, [-4, 12, 14, -30, 52, -74], 6, IG.A); }); });
+    var wings = o && o.rain ? [[96, 131, -1, 1.08], [241, 131, 1, 1.05]] : [[96, 150, -1, 1], [236, 150, 1, 0.8]];
+    wings.forEach(function (q) { xf(g, q[0], q[1], die ? 0.5 * q[2] : o ? -o.wing * q[2] : a * -0.1, q[3], function (g) { g.scale(q[2], 1); BP(g, function (g) { g.moveTo(-6, 14); g.quadraticCurveTo(10, -40, 52, -74); g.quadraticCurveTo(56, -52, 74, -50); g.quadraticCurveTo(66, -34, 80, -20); g.quadraticCurveTo(62, -14, 64, 6); g.quadraticCurveTo(40, 2, 30, 24); g.closePath(); }, '#e58a3e', 7, 2.4, 2); [[52, -74], [74, -50], [80, -20], [64, 6]].forEach(function (p, i) { if (i) curve(g, 2, 6, p[0] * 0.5, p[1] * 0.7 - 8, p[0], p[1], css(ink(m(IG.A))), 2); }); cord(g, [-4, 12, 14, -30, 52, -74], 6, IG.A); }); });
     // 꼬리: 끝에 불씨
     var tl = sweep([[112, 270, 28], [66, 280, 21], [30, 264, 15], [24, 228, 10], [44, 202, 5]], 8); BP(g, tubeP(tl), IG.a, 7, 2.4, 2); beads(tl, 1.7).forEach(function (q, i) { var u = off(q, 0.96), v = off(q, 1.7); if (i) xf(g, u[0], u[1], q[3], 1, function (g) { var k = q[2] * 0.55; BP(g, pg([-k, -2, k, -2, 0, k * 1.6]), '#e58a3e', 1.6, 1, 1.5); }); });
     BP(g, function (g) { g.moveTo(42, 214); g.quadraticCurveTo(20, 196, 36, 172); g.quadraticCurveTo(38, 184, 46, 180); g.quadraticCurveTo(42, 162, 58, 148); g.quadraticCurveTo(58, 168, 68, 176); g.quadraticCurveTo(78, 200, 42, 214); g.closePath(); }, '#ff9a3c', 5, 1.6, 1.9); BP(g, bl([44, 206, 40, 192, 52, 178, 60, 192, 56, 206]), IG.sun, 1.6, 0.8, 0.01);
@@ -789,10 +839,11 @@ boss('ignar', { side: 14, up: 44, bust: [200, 34, 0.66],
     on(98, 104, 2.2);
     // 머리
     var hx = 256 + a * 16, hy = die ? 150 : 122 + (a > 0 ? 16 : a < 0 ? 4 : cast ? 8 : 0);
-    
-    xf(g, hx, hy, die ? 0.2 : a > 0 ? 0.16 : a < 0 ? -0.12 : cast ? 0.1 : 0, 1, function (g) { ovenHead(g, pose, free, die, cast); });
+    if (o) { hx = o.hx; hy = o.hy; }
+    xf(g, hx, hy, o ? o.tilt : die ? 0.2 : a > 0 ? 0.16 : a < 0 ? -0.12 : cast ? 0.1 : 0, 1, function (g) { ovenHead(g, pose, free, die, cast || (o && o.jaw)); });
     // 배를 움켜쥔 두 손
-    var up = a > 0 ? -34 : 0, dn = die ? 26 : 0; [[[104, 160], [74, 200], [102, 230]], [[256 + dn * 0.3, 172 + dn * 1.4], [294, 208 + up * 0.6 + dn], [252 + (up ? 46 : 0), 240 + up + dn * 0.6]]].forEach(function (A) { BP(g, limb(sweep([[A[0][0], A[0][1], 17], [A[1][0], A[1][1], 12.6], [A[2][0], A[2][1], 12]], 8)), IG.a, 6, 2.2, 2); var h = A[2], d = h[0] < cx ? 1 : -1; BP(g, bl([h[0] - 14, h[1] - 2, h[0] - 4, h[1] - 14, h[0] + 12, h[1] - 10, h[0] + 15, h[1] + 6, h[0], h[1] + 13]), IG.a, 4, 1.8, 1.9); [-9, 0, 9].forEach(function (k) { BP(g, pg([h[0] + d * 8, h[1] + k - 4, h[0] + d * 8, h[1] + k + 4, h[0] + d * 21, h[1] + k * 1.2 + 1]), '#fff1cf', 1.2, 0.8, 1.3); }); });
+    var up = a > 0 ? -34 : 0, dn = die ? 26 : 0, press = o ? 84 - R : 0;
+    [[[104, 160], [74 + press, 200], [102 + press, 230 - press]], [[256 + dn * 0.3, 172 + dn * 1.4], [294 - press, 208 + up * 0.6 + dn], [252 + (up ? 46 : 0) - press, 240 + up + dn * 0.6 - press]]].forEach(function (A) { BP(g, limb(sweep([[A[0][0], A[0][1], 17], [A[1][0], A[1][1], 12.6], [A[2][0], A[2][1], 12]], 8)), IG.a, 6, 2.2, 2); var h = A[2], d = h[0] < cx ? 1 : -1; BP(g, bl([h[0] - 14, h[1] - 2, h[0] - 4, h[1] - 14, h[0] + 12, h[1] - 10, h[0] + 15, h[1] + 6, h[0], h[1] + 13]), IG.a, 4, 1.8, 1.9); [-9, 0, 9].forEach(function (k) { BP(g, pg([h[0] + d * 8, h[1] + k - 4, h[0] + d * 8, h[1] + k + 4, h[0] + d * 21, h[1] + k * 1.2 + 1]), '#fff1cf', 1.2, 0.8, 1.3); }); });
   },
   glow: function (g, W, H, pose, on) { if (on.is) { halo(g, 178, H - 100, 172, '#ffb02e', pose === 'cast' ? 0.8 : 0.66); } else halo(g, 178, H - 100, 130, '#ffb878', 0.3); if (pose === 'die') { halo(g, 280, H - 280, 60, '#ffd040', 0.9); } },
   lite: function (g, W, H, pose, on) {

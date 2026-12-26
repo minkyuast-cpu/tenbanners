@@ -83,6 +83,7 @@ function bakeSky(v, key) {
   q = g.createLinearGradient(0, st.top * 16 - 20, 0, 6); q.addColorStop(0, M.s[0]); q.addColorStop(0.55, M.s[1]); q.addColorStop(1, M.s[2]); g.fillStyle = q; g.fillRect(x0, y0, w, -y0 + 1); g.fillRect(x0, 0, -x0, 17); g.fillRect(208, 0, -x0, 17);
   if (M.red) { q = g.createLinearGradient(0, -52, 0, 3); q.addColorStop(0, 'rgba(226,84,58,0)'); q.addColorStop(1 - 0.35 * M.red, 'rgba(206,64,58,' + (0.35 * M.red).toFixed(2) + ')'); q.addColorStop(1, 'rgba(255,170,104,' + (0.8 * M.red).toFixed(2) + ')'); g.fillStyle = q; g.fillRect(x0, -52, w, 55); }
   g.fillStyle = '#e0d8ff'; for (i = 0; i < 110; i++) { g.globalAlpha = (0.14 + (i * 37 % 10) / 24) * M.dots; q = i % 7 ? 0.5 : 0.9; g.fillRect(x0 + (i * 53 + i * i * 7) % w, y0 + (i * 31 + i * i * 3) % Math.max(20, -y0 - 10), q, q); } g.globalAlpha = 1;
+  if (DS.paintVistaSky) DS.paintVistaSky(g, key);
   if (DS.prologueKit) {
     DS.prologueKit.gate(g, 104, -3, M.gate, 0, true); if (M.eyes) DS.prologueKit.eyes(g, 104, -3, M.eyes, 0, true);
     if (M.light) { q = g.createLinearGradient(0, -34, 0, 32); q.addColorStop(0, 'rgba(255,150,96,.35)'); q.addColorStop(1, 'rgba(255,220,160,.95)'); g.fillStyle = q; g.fillRect(64, -34, 80, 66); } else if (M.gate > 0) { g.fillStyle = 'rgba(196,156,255,.85)'; g.fillRect(103.2, -34, 1.6, 66); }
