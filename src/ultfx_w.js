@@ -210,4 +210,144 @@ function snape(sid, big) {
     } });
 }
 snape('w_snape', false); snape('w_snape_x', true);
+// ───────── 맥고나걸 · 피에르토툼 로코모토르 / 이 성은 우리가 지킨다 ─────────
+//   보통: 지팡이를 들자 돌 기사 셋이 방패를 앞세우고 겨눈 자리로 걸어 들어가, 박자에 칼을 내리친다. 각성: 기사 다섯이 줄을 맞춰 걸어 들어온다
+var MG = { st: '#6a6c74', stL: '#9a9ca6', stD: '#33353c', slit: '#1a1a20', glow: '#ffe8a0' };
+function knight(g, sw, a) {      // 돌 기사: 투구 · 몸 · 연 모양 방패 · 든 칼 (앞이 +x)
+  g.globalAlpha = a; g.fillStyle = MG.stD; g.fillRect(-4, -4, 3, 4); g.fillRect(1, -4, 3, 4); g.fillStyle = MG.st; pg(g, [[-6, -18], [6, -18], [5, -4], [-5, -4]]); g.fill();
+  g.fillStyle = MG.stL; g.beginPath(); g.arc(0, -22, 5, PI, 0); g.lineTo(5, -18); g.lineTo(-5, -18); g.fill(); g.fillStyle = MG.slit; g.fillRect(-1, -22, 5, 1.4);
+  frame(g, -3, -16, -1.2 + sw * 2.4, function () { g.fillStyle = MG.stD; g.fillRect(-1, -2, 2, 4); g.fillStyle = MG.stL; pg(g, [[-1, -2], [-1, -18], [0, -20], [1, -18], [1, -2]]); g.fill(); g.fillStyle = MG.stD; g.fillRect(-3, -3, 6, 1.4); });
+  g.fillStyle = MG.stD; pg(g, [[4, -16], [10, -16], [10, -9], [7, -3], [4, -9]]); g.fill(); g.fillStyle = MG.st; pg(g, [[5, -15], [9, -15], [9, -9], [7, -5], [5, -9]]); g.fill();
+}
+X.kind('mg_march', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄지어 걸어 들어와 → 칼을 내리친다
+  var el = f * p.dur, n = p.lean ? Math.min(3, p.n) : p.n, q = u01(el / p.tb), sw = out(u01((el - p.tb) / 0.12)), a = 1 - u01((el - p.tb - 0.45) / 0.3), i;
+  for (i = 0; i < n; i++) { var off = (i - (n - 1) / 2), back = (1 - q) * 46 + (i % 2) * 12 - 4, bx = x - p.dx * back - p.dy * off * 16, by = y - p.dy * back * 0.5 + p.dx * off * 9, bob = V.calmN ? 0 : abs(sin(el * 14 + i)) * 2 * (q < 1 ? 1 : 0);
+    oval(g, bx, by + 1, 8, 2.6, '#000000', 0.25 * a); frame(g, bx, by - bob, 0, function () { g.scale(p.s * 1.2, 1.2); knight(g, sw, a); }); }
+  g.globalAlpha = 1;
+} });
+function mcgonagall(sid, big) {
+  ult(sid, big, 'mcgonagall', { col: MG.glow, pose: 'rise', snd: 'step',
+    mark: function (c, e) { c.fx('mg_march', { x: c.cx, y: c.cy + 0.2, dx: c.dx, dy: c.dy, s: c.dx < -0.01 ? -1 : 1, n: big ? 5 : 3, tb: e.dur, dur: e.dur + 0.8 }); },
+    beat: function (c) {
+      var x = c.cx, y = c.cy; c.boom('slam').shake(big ? 0.36 : 0.26).stop(0.06).light(x, y, 54, MG.glow, 0.6, 0.4);
+      c.fx('crack', { x: x, y: y + 0.3, r: 30, c: MG.stD, dur: 1.2 }); c.burst(x, y - 0.2, [MG.stL, MG.st, MG.glow], big ? 16 : 10, { spd: 60, up: 40, grav: 140, life: 0.5 });
+    } });
+}
+mcgonagall('w_mcgonagall', false); mcgonagall('w_mcgonagall_x', true);
+
+// ───────── 벨라트릭스 레스트레인지 · 크루시오 / 미친 웃음 ─────────
+//   보통: 지팡이를 마구 휘둘러 구불구불 꺾이는 보랏빛 저주를 적마다 꽂고, 이어 깔깔 웃으며 한 번 더. 웃음이 몸 둘레에 뒤틀린 고리로 번진다. 각성: 저주가 더 굵고 검은 연기가 피어오른다
+var BL = { vio: '#c84aff', pink: '#ff8ae8', dark: '#2a0a3a', smoke: '#1a1020' };
+X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이에게서 맞은 이까지 꺾이며 닿는 저주
+  var t = follow(V, p), dx = t[0] - x, dy = t[1] - 8 - (y - 10), D = Math.sqrt(dx * dx + dy * dy) || 1, go = out(f * 6), a = f < 0.5 ? 1 : (1 - f) / 0.5, k = V.calmN ? 0 : Math.floor(f * 20), w, j;
+  for (w = 0; w < 2; w++) { g.globalAlpha = a; g.strokeStyle = w ? BL.pink : BL.vio; g.lineWidth = (w ? 1.2 : 3.2) * p.sz; g.beginPath(); g.moveTo(x, y - 10);
+    for (j = 1; j <= 8; j++) { var q = j / 8 * go, o = j < 8 ? (hs(j + k * 7, p.sd) - 0.5) * 12 : 0; g.lineTo(x + dx * q - dy / D * o, y - 10 + dy * q + dx / D * o); } g.stroke(); }
+  if (go >= 1) dot(g, t[0], t[1] - 8, 5 * (1 - f) + 2, BL.pink, a); g.globalAlpha = 1;
+} });
+X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 웃음: 몸 둘레로 번지는 뒤틀린 고리 · (각성) 검은 연기
+  var a = 1 - f, i;
+  for (i = 0; i < 3; i++) { var q = u01(f * 1.6 - i * 0.2), r = 8 + q * 30; if (q <= 0 || q >= 1) continue; g.globalAlpha = a * (1 - q); g.strokeStyle = i % 2 ? BL.pink : BL.vio; g.lineWidth = 2; g.beginPath();
+    for (var j = 0; j <= 16; j++) { var t = j / 16 * TAU, rr = r * (1 + sin(t * 5 + f * 20) * 0.12); g.lineTo(x + cos(t) * rr, y - 8 + sin(t) * rr * 0.5); } g.stroke(); }
+  if (p.m) for (i = 0; i < 6; i++) { var t2 = i * TAU / 6, d = 8 + f * 26; oval(g, x + cos(t2) * d, y - 6 - f * 16 + sin(t2) * d * 0.4, 6 + f * 6, 4 + f * 4, BL.smoke, a * 0.5); }
+  g.globalAlpha = 1;
+} });
+function bellatrix(sid, big) {
+  ult(sid, big, 'bellatrix', { col: BL.vio, pose: 'shake', snd: 'curse',
+    beat: function (c, i, last) {
+      (c.ids || []).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('bl_bolt', { x: c.ux, y: c.uy, tid: id, lx: q[0], ly: q[1], sz: big ? 1.3 : 1, sd: 3 + j + i * 5, dur: 0.4 }); });
+      c.hits(function (x, y) { c.burst(x, y - 0.4, [BL.pink, BL.vio, BL.dark], 4, { spd: 40, up: 20, life: 0.4 }); }, 6);
+      if (!last) { c.sfx('zap').shake(0.14); return; }
+      c.fx('bl_laugh', { x: c.ux, y: c.uy, m: big ? 1 : 0, dur: 0.9 }); c.sfx('curse').shake(big ? 0.3 : 0.2).light(c.ux, c.uy, 50, BL.vio, 0.6, 0.5);
+    } });
+}
+bellatrix('w_bellatrix', false); bellatrix('w_bellatrix_x', true);
+
+// ───────── 레이븐 · 감춰 둔 마음 / 네 개의 붉은 눈 ─────────
+//   보통: 등 뒤로 검은 망토 같은 큰 까마귀가 날개를 펴며 피어나고, 박자에 둘레를 발톱처럼 할퀸다. 각성: 까마귀 머리에 붉은 눈 넷이 켜지고 그림자가 더 크다
+var RV = { ink: '#120a1e', vio: '#5a2a8a', rim: '#a86ae8', red: '#ff2a2a', claw: '#d8c8ff' };
+X.kind('rv_bird', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날개를 편 검은 까마귀 (앞모습) → 할퀸 뒤 흩어진다
+  var el = f * p.dur, up = out(u01(el / 0.3)), go = u01((el - p.tb) / 0.4), a = (1 - go) * 0.92, fl = V.calmN ? 0 : sin(el * 7) * 0.1, k = p.sz * up * (1 + go * 0.4);
+  frame(g, x, y - 20, 0, function () { g.scale(k, k); g.globalAlpha = a;
+    for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.fillStyle = RV.ink; pg(g, [[3, -6], [16, -18], [34, -22], [44, -14], [36, -12], [42, -4], [32, -4], [36, 4], [24, 2], [8, 8]]); g.fill(); g.strokeStyle = RV.rim; g.lineWidth = 1; g.stroke(); g.restore(); }
+    g.fillStyle = RV.ink; pg(g, [[0, -16], [7, -8], [5, 14], [-5, 14], [-7, -8]]); g.fill(); g.beginPath(); g.arc(0, -15, 6, 0, TAU); g.fill(); pg(g, [[-2, -13], [0, -6], [2, -13]]); g.fill();
+    if (p.m) { dot(g, -3, -17, 1.3, RV.red, a); dot(g, 3, -17, 1.3, RV.red, a); dot(g, -2.2, -13.5, 1.1, RV.red, a); dot(g, 2.2, -13.5, 1.1, RV.red, a); dot(g, 0, -15, 9, RV.red, a * 0.2); }
+    else { dot(g, -2.5, -16, 1.2, W, a); dot(g, 2.5, -16, 1.2, W, a); } });
+  g.globalAlpha = 1;
+} });
+X.kind('rv_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레를 할퀴는 세 줄 발톱 자국
+  var q = out(f * 6), a = f < 0.4 ? 1 : (1 - f) / 0.6, n = p.lean ? 3 : 5, i, j;
+  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.3; frame(g, x + cos(t) * 18, y - 6 + sin(t) * 8, t + PI / 2, function () { g.globalAlpha = a; g.strokeStyle = RV.claw; g.lineWidth = 1.8;
+    g.beginPath(); for (j = -1; j <= 1; j++) { g.moveTo(j * 4 - 8 * q, -6 * q); g.quadraticCurveTo(j * 4, 0, j * 4 + 8 * q, 6 * q); } g.stroke(); }); }
+  g.globalAlpha = 1;
+} });
+function raven(sid, big) {
+  ult(sid, big, 'raven', { col: RV.vio, pose: 'rise', snd: 'dark',
+    beat: function (c, i, last, T, B, L) {
+      if (!last) { c.fx('rv_bird', { x: c.ux, y: c.uy, sz: big ? 1.3 : 1, m: big ? 1 : 0, tb: B[L] - B[0], dur: B[L] + 0.4 }); c.sfx('dark'); if (big) c.wash(RV.ink, 0.08, 1); return; }
+      c.fx('rv_claw', { x: c.ux, y: c.uy, lean: c.lite, dur: 0.6 }); c.sfx('slash').shake(big ? 0.36 : 0.26).stop(0.06).light(c.ux, c.uy, 56, RV.rim, 0.6, 0.4);
+      c.hits(function (x, y) { c.burst(x, y - 0.4, [RV.claw, RV.vio, RV.ink], 5, { spd: 60, up: 20, life: 0.4 }); }, 8);
+    } });
+}
+raven('w_raven', false); raven('w_raven_x', true);
+
+// ───────── 갈라드리엘 · 별빛 병 / 거울 속의 내일 ─────────
+//   보통: 작은 유리병을 높이 들면 그 안의 별이 하얗게 피어 여덟 갈래로 반짝이고, 별빛 조각이 아군마다 내려앉는다. 각성: 발밑에 은빛 물동이 거울이 둥글게 비치고, 물결 위로 별빛이 흔들린다
+var GL = { w: '#ffffff', star: '#eaf4ff', blue: '#a8d0ff', silver: '#c8d0e0', water: '#6a8ac8' };
+X.kind('gl_phial', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 든 유리병과 피어나는 여덟 갈래 별
+  var up = out(f * 4), a = f < 0.65 ? 1 : (1 - f) / 0.35, R = 26 * up * p.sz, rot = V.calmN ? 0 : f * 1.2, cy = y - 30, i;
+  g.globalAlpha = a * 0.8; g.fillStyle = GL.star; g.beginPath(); for (i = 0; i < 16; i++) { var t = rot + i * PI / 8, r = i % 2 ? R * 0.12 : R * (i % 4 ? 0.55 : 1); g.lineTo(x + cos(t) * r, cy + sin(t) * r); } g.fill();
+  dot(g, x, cy, R * 0.35, GL.blue, a * 0.4); oval(g, x, cy + 3, 3.2, 4.2, GL.silver, a); g.fillStyle = GL.silver; g.fillRect(x - 1.2, cy - 4, 2.4, 4); dot(g, x, cy + 3, 2.4, GL.w, a);
+  g.globalAlpha = 1;
+} });
+X.kind('gl_mirror', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 발밑의 은빛 물동이 거울과 흔들리는 별빛
+  var q = out(f * 3), a = f < 0.6 ? 1 : (1 - f) / 0.4, k = V.calmN ? 0 : time * 3, i;
+  oval(g, x, y, 36 * q, 14 * q, GL.water, a * 0.55); g.globalAlpha = a; g.strokeStyle = GL.silver; g.lineWidth = 2.6; g.beginPath(); g.ellipse(x, y, 36 * q, 14 * q, 0, 0, TAU); g.stroke();
+  g.strokeStyle = GL.star; g.lineWidth = 0.8; for (i = 0; i < 3; i++) { var r = ((k * 0.2 + i / 3) % 1) * 30 * q; g.globalAlpha = a * (1 - r / 30); g.beginPath(); g.ellipse(x, y, r, r * 0.4, 0, 0, TAU); g.stroke(); }
+  for (i = 0; i < 5; i++) dot(g, x + cos(i * 1.3 + k) * 22 * q, y + sin(i * 1.3 + k) * 8 * q, 1.6, GL.w, a);
+  g.globalAlpha = 1;
+} });
+function galadriel(sid, big) {
+  ult(sid, big, 'galadriel', { col: GL.star, pose: 'rise', snd: 'holy',
+    beat: function (c) {
+      var x = c.ux, y = c.uy; c.fx('gl_phial', { x: x, y: y, sz: big ? 1.3 : 1, dur: 1.3 }); c.sfx('heal').light(x, y - 2, big ? 80 : 64, GL.star, 0.8, 1);
+      if (big) { c.fx('gl_mirror', { x: x, y: y + 0.2, dur: 1.4 }); c.flash(GL.w, 0.06); }
+      c.hits(function (hx, hy) { c.burst(hx, hy - 1, [GL.w, GL.star, GL.blue], 5, { spd: 16, up: -20, grav: 30, life: 0.8, size: 1.6 }); }, 10);
+    } });
+}
+galadriel('w_galadriel', false); galadriel('w_galadriel_x', true);
+
+// ───────── 드라큘라 · 피의 밤 / 영원한 밤 ─────────
+//   보통: 망토 자락에서 박쥐 떼가 소용돌이치며 둘레 적에게 날아가 물고, 박자마다 붉은 기운이 드라큘라에게 빨려 돌아온다. 각성: 등 뒤로 박쥐 날개 같은 망토가 크게 펼쳐지고 붉은 달이 뜬다
+var DR = { bat: '#1a1018', batL: '#4a2a3a', red: '#d81a2a', redL: '#ff6a6a', moon: '#c81a2a', cape: '#2a0a14', capeIn: '#8a0a1a' };
+function bat(g, fl) { g.fillStyle = DR.bat; pg(g, [[0, -1], [-4, -3 - fl * 4], [-9, -2 - fl * 5], [-7, 0], [-9, 2], [-4, 1], [0, 2], [4, 1], [9, 2], [7, 0], [9, -2 - fl * 5], [4, -3 - fl * 4]]); g.fill(); g.beginPath(); g.arc(0, 0, 1.8, 0, TAU); g.fill(); }
+X.kind('dr_bats', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 소용돌이치며 둘레로 퍼졌다 돌아오는 박쥐 떼
+  var el = f * p.dur, n = p.lean ? 6 : 10, a = f < 0.85 ? 1 : (1 - f) / 0.15, i;
+  for (i = 0; i < n; i++) { var t = i * TAU / n + el * (2 + hs(i, 3)), r = p.r * sin(u01(el / p.dur) * PI) * (0.6 + hs(i, 5) * 0.5) + 6, bx = x + cos(t) * r, by = y - 10 + sin(t) * r * 0.45 - hs(i, 7) * 10, fl = V.calmN ? 0.5 : sin(el * 30 + i * 2);
+    frame(g, bx, by, 0, function () { g.globalAlpha = a; g.scale(1.7, 1.7); bat(g, fl); }); }
+  g.globalAlpha = 1;
+} });
+X.kind('dr_drain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이에게서 드라큘라에게 빨려 오는 붉은 기운
+  var t = follow(V, p), q = out(f * 1.4), a = f < 0.7 ? 1 : (1 - f) / 0.3, j;
+  g.globalAlpha = a * 0.8; g.strokeStyle = DR.red; g.lineWidth = 2; g.beginPath();
+  for (j = 0; j <= 10; j++) { var u = j / 10 * q, w = sin(u * 8 + f * 10) * 4 * (1 - u); g.lineTo(t[0] + (x - t[0]) * u + w, t[1] - 8 + (y - 10 - t[1] + 8) * u); } g.stroke();
+  dot(g, t[0] + (x - t[0]) * q, t[1] - 8 + (y - 10 - t[1] + 8) * q, 2.4, DR.redL, a); g.globalAlpha = 1;
+} });
+X.kind('dr_cape', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 등 뒤로 펼쳐지는 박쥐 날개 망토와 붉은 달
+  var up = out(f * 3) * 1.5, a = f < 0.7 ? 0.9 : (1 - f) / 0.3 * 0.9, i;
+  dot(g, x + 30, y - 40 * up, 9 * up, DR.moon, a * 0.85); dot(g, x + 27, y - 41 * up, 6 * up, DR.redL, a * 0.3);
+  for (var s = -1; s <= 1; s += 2) { g.globalAlpha = a; g.fillStyle = DR.cape; pg(g, [[x, y - 18], [x + s * 18 * up, y - 34 * up], [x + s * 40 * up, y - 30 * up], [x + s * 34 * up, y - 18], [x + s * 40 * up, y - 8], [x + s * 26 * up, y - 6], [x + s * 22 * up, y + 2], [x, y - 2]]); g.fill();
+    g.fillStyle = DR.capeIn; pg(g, [[x, y - 16], [x + s * 16 * up, y - 28 * up], [x + s * 30 * up, y - 24 * up], [x + s * 20 * up, y - 6], [x, y - 4]]); g.fill(); }
+  g.globalAlpha = 1;
+} });
+function dracula(sid, big) {
+  ult(sid, big, 'dracula', { col: DR.red, pose: 'rise', snd: 'dark',
+    combo: { beats: [0.3, 0.55, 0.8], w: [1, 1, 1.3], k: big ? 1.29 : 1.38 },
+    cast: function (c, B, L) { c.fx('dr_bats', { x: c.ux, y: c.uy, r: 46, lean: c.lite, dur: B[L] + 0.4 }); c.sfx('wind'); if (big) { c.fx('dr_cape', { x: c.ux, y: c.uy, dur: B[L] + 0.6 }); c.wash(DR.cape, 0.08, B[L] + 0.6); } },
+    beat: function (c, i, last) {
+      (c.ids || []).slice(0, c.lite ? 3 : 5).forEach(function (id) { var q = c.pos(id); if (q) c.fx('dr_drain', { x: c.ux, y: c.uy, tid: id, lx: q[0], ly: q[1], dur: 0.5 }); });
+      c.hits(function (x, y) { c.burst(x, y - 0.4, [DR.redL, DR.red, DR.bat], last ? 5 : 3, { spd: 40, up: 20, life: 0.4 }); }, 8);
+      c.sfx(last ? 'curse' : 'hit').shake(last ? (big ? 0.32 : 0.22) : 0.1); if (last) c.light(c.ux, c.uy, 50, DR.red, 0.7, 0.4);
+    } });
+}
+dracula('w_dracula', false); dracula('w_dracula_x', true);
 })();
