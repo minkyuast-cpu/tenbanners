@@ -10283,6 +10283,13 @@ html body #app#app .oft :is(.oft-stay,.oft-done) {color:#b6f1da;background:#1527
 .oft-link {color:#a9e8d7;font-size:12px;padding-top:2px}
 html body #app#app .oft .oft-done .oft-say {text-align:left;color:#f4e4bf;font-size:13px;padding:5px 0 1px;margin:0}
 .oft-pick:active {filter:brightness(1.26)}
+.gt-list .gt-pass {display:grid;grid-template-columns:28px minmax(0,1fr);gap:1px 8px;border-top:1px solid #f8e7c724;padding:6px 0 2px;color:#efe4d4}
+.gt-list .gt-pass>* {grid-column:2;min-width:0}
+.gt-list .gt-pass>:first-child {grid-column:1;grid-row:1/3;align-self:center}
+.gt-list .gt-pass b,.gt-list .gt-pass strong {color:#98ead3}
+.gt-list .gt-diff {float:right;font-style:normal;color:#fff1b9}
+.gt-list .gt-pass .down {color:#ffb89d}
+.gt-list .gt-note {font-size:12px;color:#d1d9ed}
 
 /* 5.36.0 저녁 먹고 가세요. 그림과 대사의 자리를 나누고 화면 모서리는 넘김 단추에 남겨 둔다. */
 .ov.story.stg { --dr-foot:max(12px,var(--up-b,env(safe-area-inset-bottom,0px))); }
@@ -13354,13 +13361,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '6.9.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '11.9.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '6.9.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '11.9.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '6.9.1', date: '2026-12-26', tag: '장비', title: '어쩐지 소매가 길더라',
+    lead: '궁병에게는 활을, 법사에게는 지팡이를. 셋 다 남의 걸 들고 있었다면 한 번에 돌려 쓸 수 있어요.',
+    items: [
+      ['새로', '출전한 동료의 무기나 방어구 칸을 눌러 보세요. 둘이나 셋이 서로 바꿔 쓰면 더 잘 맞는 장비를 보여 줍니다. 가방에 남는 장비가 없어도 돼요.'],
+      ['새로', '작살을 누가 던질까요? 같은 무기를 다루는 두 사람이 장비를 바꿔 기술을 넘길 수 있어요. 바꾼 뒤 누가 어떤 기술을 쓰고 잃는지 먼저 보세요.'],
+      ['안내', '잠긴 장비와 유품은 건드리지 않아요. 쓰던 짝이 풀리는 교환도 권하지 않습니다.']
+    ] },
   { ver: '6.9.0', date: '2026-12-26', tag: '맹주', title: '깃발을 물려주다',
     lead: '부대 탭에서 바로 맹주 자리를 물려줍니다. 물려주는 장면이 커졌습니다.',
     items: [
@@ -18047,10 +18061,17 @@ DS.lootFix = function (s) {
   return s;
 };
 // 입히기: 내력이 없는 유니크·전설(옛 저장)은 처음 들린 순간부터 기록한다 — 얻은 해·곳은 모르니 비워 둔다
+DS.ghWorn = function (save, ids) {
+  ids.forEach(function (id) {
+    var g = DS.gear(id);
+    if (g && g.grade >= 4) { var gh = ghState(save); if (!own(gh, id)) gh[id] = { h: [] }; }
+  });
+  DS.ghTouch(save);
+};
 var eq0 = DS.equip;
 DS.equip = function (save, ch, id) {
   var ok = eq0.apply(this, arguments);
-  if (ok) { var g = DS.gear(id); if (g && g.grade >= 4) { var gh = ghState(save); if (!own(gh, id)) gh[id] = { h: [] }; } DS.ghTouch(save); }
+  if (ok) DS.ghWorn(save,[id]);
   return ok;
 };
 // 강화: 기록이 새 식별자를 따라간다 (부서지면 지운다)
@@ -18255,8 +18276,8 @@ DS.lootUI = {
     h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     var bo = bulkOpen || si.n > 0;
+    if (!bo && DS.outfitHtml) h += DS.outfitHtml(save) || DS.gearTurnHtml(save,0);      // 팔 물건을 고르는 동안에는 장비를 옮기지 않는다
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
-    if (!bo && DS.outfitHtml) h += DS.outfitHtml(save);      // 팔 물건을 고르는 동안에는 가방에서 빼지 않는다
     if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
       bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">한꺼번에 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
@@ -18288,6 +18309,7 @@ DS.lootUI = {
     root.addEventListener('click', function (e) {
       var U = DS.ui, s = DS.G.save, t = e.target, b;
       if (!t.closest) return;
+      if (DS.gearTurnClick && DS.gearTurnClick(e,s,0,redraw)) return;
       if (DS.outfitClick && DS.outfitClick(e,s,redraw)) return;
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
@@ -51808,20 +51830,23 @@ function pickGear(chId, slot, parent) {
     var s = G.save, ch = s.chars[chId], cur = DS.gear(ch[slot]), html = '', bb = bestInBag(ch, slot);
     html += '<div class="gpk-cur">' + (cur ? (DS.iconHtml ? DS.iconHtml('gear', cur.id, { size: 40 }) : '') + '<div class="tx"><small class="gpk-now">지금 입은 것, 이 장비가 주는 수치</small>' + gearLine(cur, ch) + '</div><div class="gpk-b">' + (DS.enhRate(cur) ? enhBtn(cur, 'data-enh-' + slot + '="' + ch.id + '"') : '<span class="why">최고 단계</span>') + '<button class="btn small" data-off="1">해제</button></div>'
       : '<span class="gph" aria-hidden="true">' + W + '</span><div class="tx"><b>' + (slot === 'a' ? '맨몸' : '맨손') + '</b><small>' + esc(unitLabel(ch)) + '</small></div>') + '</div>';
-    html += '<button class="btn wide' + (bb ? ' gold' : '') + '" data-gbest="1"' + (bb ? '' : ' disabled') + '>' + (bb ? '가장 좋은 것 <small>' + esc(DS.gear(bb).name) + '</small>' : '지금 것이 가장 좋다') + '</button>';
+    var turns = DS.gearTurnHtml(s,chId,slot);
+    if (bb || !turns) html += '<button class="btn wide' + (bb ? ' gold' : '') + '" data-gbest="1"' + (bb ? '' : ' disabled') + '>' + (bb ? '가장 좋은 것 <small>' + esc(DS.gear(bb).name) + '</small>' : '지금 것이 가장 좋다') + '</button>';
+    html += turns;
     var list = Object.keys(s.gear).filter(function (id) { var g = DS.gear(id); return g && g.slot === slot && s.gear[id] > 0; }).sort(function (a, b) { return DS.gearScore(DS.gear(b), ch) - DS.gearScore(DS.gear(a), ch); });      // 2.1.0: 누구나 입는다 (맞지 않는 병과는 수치가 깎인다 — 2.6.0 −50%, 점수에 들어 있다)
-    html += '<h4>가방 <i class="own">' + list.length + '종</i></h4>';
-    if (!list.length) html += '<p class="hint">가방에 ' + W + '가 없다. 적에게서 얻는다</p>';
+    if (list.length || !turns) html += '<h4>가방 <i class="own">' + list.length + '종</i></h4>';
+    if (!list.length && !turns) html += '<p class="hint">가방에 ' + W + '가 없다. 적에게서 얻는다</p>';
     list.forEach(function (id) {
       var g = DS.gear(id), ok = DS.canEquip(ch, id), gr = Math.max(1, Math.min(5, +g.grade || 1));
       html += '<button class="gpk-r' + (ok ? '' : ' dim') + (id === bb ? ' best' : '') + '"' + (ok ? ' data-on="' + esc(id) + '"' : ' disabled') + ' style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') +
         '<span class="tx">' + gearRowName(g) + '<small class="gpk-m"><i class="lcnt">×' + s.gear[id] + '</i>' + offTag(ch, g) + (id === bb ? '<i class="gbest">가장 좋음</i>' : '') + '</small>' + (ok ? '<span class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</span>' : '<small class="why">입을 수 없다</small>') + '</span></button>';
     });
-    html += '<p class="hint sm">줄의 수는 입었을 때 바뀌는 능력치다 (지금→입은 뒤). 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
+    if (list.length || !turns) html += '<p class="hint sm">줄의 수는 입었을 때 바뀌는 능력치다 (지금→입은 뒤). 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
     return html;
   }, 'sub');
   o.addEventListener('click', function (e) {
     var s = G.save, ch = s.chars[chId], on = e.target.closest('[data-on]'), off = e.target.closest('[data-off]'), best = e.target.closest('[data-gbest]');
+    if (DS.gearTurnClick(e,s,chId,function () { o.close(); })) return;
     if (cmdGearClick(e, chId, o)) return;      // 강화 (대장간 창)
     var done = function (txt) { A('ok'); DS.refreshUnits(); U.persist(); if (txt) toast(txt, 1800); o.close(); };
     if (best) { var bid = bestInBag(ch, slot); if (bid && DS.equip(s, ch, bid)) done(DS.gear(bid).name + ' 장착'); return; }
@@ -108848,9 +108873,116 @@ DS.outfitWear = function (s,token) {
     return p;
   });
 };
+// 가방에 첫 물건이 없어도 이미 든 장비끼리는 한 바퀴 돌 수 있다.
+// 가방에서는 전원에게 이득인 차림만, 직접 고른 칸에서는 기술의 주인을 바꾸는 수도 살핀다.
+DS.gearTurns = function (s,who,slot) {
+  if (!s || !s.party || s.party.length<2 || s.party.length>3 || (slot!=='w' && slot!=='a')) return [];
+  DS.gearRefSave(s);
+  var team=s.party.map(function(id){return s.chars[id];});
+  if (team.some(function(c,i){return !c || team.indexOf(c)!==i;})) return [];
+  var held=team.map(function(c){return c[slot];}), gear=held.map(function(id){return id && DS.gear(id);});
+  var ready=team.map(function(c,i){
+    var id=held[i];
+    return gear[i] && gear[i].slot===slot && !c.vac && (c.id===s.hero || DS.bearer(s,c,true)) &&
+      !(s.lock && s.lock[id]) && !DS.hlOf(s,id);
+  });
+  var arms=team.map(function(c){return key(c.w);}), coats=team.map(function(c){return key(c.a);});
+  var paired=links(arms,coats), out=[];
+  function turn(path) {
+    if (!path.every(function(i){return ready[i];}) || (who && !path.some(function(i){return team[i].id===who;}))) return;
+    var tags=(slot==='w'?arms:coats).slice(), gain=0, better=true, rows=[], taught=false;
+    for (var j=0;j<path.length;j++) {
+      var i=path[j], from=path[(j+1)%path.length], c=team[i], g=gear[from], id=held[from];
+      if (id===held[i] || !DS.canEquip(c,id) || !DS.gearFits(c.cls,g)) return;
+      var d=DS.gearScore(g,c)-DS.gearScore(gear[i],c);
+      if (d<=0) better=false;
+      if (!better && (!who || path.length>2)) return;
+      gain+=d; tags[i]=key(id);
+      var next=Object.assign({},c); next[slot]=id;
+      var a=fighter(s,c), b=fighter(s,next);
+      if (sealed(a) || sealed(b)) return;
+      var was=usable(a), now=usable(b);
+      var add=now.filter(function(k){return was.indexOf(k)<0;}), lost=was.filter(function(k){return now.indexOf(k)<0;});
+      if (add.length && g.fx && g.fx.skills && add.some(function(k){return g.fx.skills.indexOf(k)>=0;})) taught=true;
+      var stat=slot==='a'?'def':DS.gearPowKind(null,c.cls)==='mag'?'mag':'atk';
+      rows.push({ch:c.id, pid:c.id===s.hero?c.pid:DS.bearer(s,c,true).pid, cls:c.cls, old:held[i], id:id, from:team[from].cls, add:add, lost:lost,
+        stat:stat, before:Math.round(a[stat]), after:Math.round(b[stat]), hp:Math.round(b.mhp)-Math.round(a.mhp)});
+    }
+    // 기술을 다룰 수 없는 사람에게 넘기거나, 쓰던 짝을 풀거나, 봉인을 옮기지는 않는다.
+    var on=slot==='w'?links(tags,coats):links(arms,tags);
+    if (paired.some(function(p,i){return p!==on[i];})) return;
+    if (rows.some(function(r){return r.lost.some(function(k){return !rows.some(function(o){return o.add.indexOf(k)>=0;});});})) return;
+    if (!better && !taught) return;
+    if (!who && rows.some(function(r){return r.lost.length || r.hp<0 || r.after<r.before;})) return;
+    out.push({slot:slot,rows:rows,gain:gain,token:JSON.stringify([who,slot,s.hero,rows])});
+  }
+  turn([0,1]);
+  if (team.length===3) { turn([0,2]);turn([1,2]);turn([0,1,2]);turn([0,2,1]); }
+  return out.sort(function(a,b){return b.gain-a.gain;});
+};
+DS.turnGear = function(s,who,slot,token) {
+  var plan=DS.gearTurns(s,who,slot).filter(function(x){return x.token===token;})[0];
+  if (!plan) return null;
+  // 가방과 후계 몫은 그대로 둔다. 옛 저장의 첫 주인도 남기되, 돌리는 도중의 임시 주인은 기록하지 않는다.
+  var draft=Object.assign({},s,JSON.parse(JSON.stringify({chars:s.chars,mercs:s.mercs,gh:s.gh || {}})));
+  DS.ghWorn(draft,plan.rows.map(function(r){return r.old;}));
+  plan.rows.forEach(function(r){draft.chars[r.ch][slot]=r.id;});
+  DS.ghTouch(draft);
+  plan.rows.forEach(function(r){s.chars[r.ch][slot]=r.id;});
+  s.gh=draft.gh;
+  return plan;
+};
 if (typeof document === 'undefined') return;
 var U = DS.ui, esc = U.esc;
 function cls(c) { return DS.CLASSES[c.cls].name; }
+function turnCard(p,who) {
+  var verb=p.slot==='a'?'입기':'들기', action=p.rows.length===3?'셋이 돌려 ':'서로 바꿔 ';
+  var row=p.rows.map(function(r) {
+    var sign=r.after<r.before?' down':'';
+    function skill(k) {return DS.SKILLS[k].name;}
+    var delta=(r.stat==='mag'?'마공':r.stat==='atk'?'공격':'방어')+' '+r.before+(r.before===r.after?' 유지':'→'+r.after);
+    var say=r.add[0] && hints[r.add[0]];
+    return '<span class="gt-pass">'+DS.iconHtml('gear',r.id,{size:28})+
+      '<span><b>'+esc(DS.CLASSES[r.from].name)+' → '+esc(DS.CLASSES[r.cls].name)+'</b>'+
+      '<em class="gt-diff'+sign+'">'+esc(delta)+'</em></span><span>'+esc(DS.gear(r.id).name)+
+      (r.hp?' · 체력 '+(r.hp>0?'+':'')+r.hp:'')+'</span>'+
+      (r.lost.length?'<strong class="down">'+esc(r.lost.map(skill).join(' · '))+' 사용 불가</strong>':'')+
+      (r.add.length?'<strong>'+esc(r.add.map(skill).join(' · '))+' 사용</strong>':'')+
+      (say?'<span class="gt-note">'+esc(say)+'</span>':'')+'</span>';
+  }).join('');
+  return '<button class="oft-pick" type="button" data-gt="'+esc(p.token)+'" data-gt-slot="'+p.slot+'">'+
+    '<span class="oft-head"><b>'+action+verb+'</b><em>'+(who?'출전 동료':'전원 병과에 맞게')+'</em></span>'+row+'</button>';
+}
+DS.gearTurnHtml=function(s,who,slot) {
+  var plans=who?DS.gearTurns(s,who,slot):DS.gearTurns(s,0,'w').concat(DS.gearTurns(s,0,'a')).slice(0,1);
+  return plans.length?'<div class="oft gt-list">'+plans.map(function(p){return turnCard(p,who);}).join('')+'</div>':'';
+};
+function turnWord(p) {
+  var r=p.rows.find(function(x){return x.add.length;}) || p.rows.find(function(x){return x.cls==='mar';}) || p.rows[0];
+  var line, art=r.add[0];
+  if (r.cls==='mar') line=art==='harpoon'?'악! 줄은 제가 당기겠습니다!':'악! 제 이름이 여기 적혀 있습니다!';
+  else if (art==='harpoon') line=r.cls==='arc'?'이번엔 쏘고 나서 화살을 주우러 안 가도 되겠네.':'줄은 네가 잡아. 내가 던질게!';
+  else if (art==='whirl') line='잠깐만. 다들 내 팔 길이만큼만 물러서 봐.';
+  else if (art==='thunder') line='머리카락 서면 알려 줘. 그때 내리칠게.';
+  else if (art==='cure') line='넌 쉬어. 오늘은 내가 돌볼게.';
+  else if (art) line='아까 네가 한 거, 나도 한번 해 볼게.';
+  else if (p.slot==='a') line='어쩐지 소매가 길더라. 두 번이나 접었어.';
+  else if (r.cls==='arc' && DS.gear(r.id).cat==='bow') line='이제야 활이 왔네. 화살만 잔뜩 챙겼는데.';
+  else if (r.cls==='mag' && DS.gear(r.old).cat==='sword') line='어쩐지 주문을 외워도 칼만 번쩍하더라.';
+  else line=p.rows.length===3?'그럼 우리 셋 다 남의 걸 들고 싸운 거야?':'손잡이에 네 이름이 있더라. 이제 봤어.';
+  return DS.CLASSES[r.cls].name+' 「'+line+'」';
+}
+DS.gearTurnClick=function(e,s,who,done) {
+  var b=e.target.closest('[data-gt]');
+  if (!b) return false;
+  if (!b.isConnected || b.disabled || s!==DS.G.save || DS.G.saveStale) return true;
+  b.disabled=true;
+  var p=DS.turnGear(s,who,b.dataset.gtSlot,b.dataset.gt);
+  if (p) { DS.refreshUnits(); U.persist(); U.A('ok'); }
+  done();
+  U.toast(p?turnWord(p):'차림이 바뀌었어요. 다시 살펴보세요.',3000);
+  return true;
+};
 function names(p) { return p.team.map(function (c,i) { return p.on[i] && cls(c); }).filter(Boolean).join(' · '); }
 function gear(m) { return DS.gear(m.id).name; }
 function rows(p) {
