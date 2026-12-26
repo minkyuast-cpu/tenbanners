@@ -20,7 +20,7 @@ module.exports = async function (page, shot, L) {
   const row = n => c.rows.filter(x => x.t.indexOf(n) >= 0)[0] || { t: '', f: '', b: [] };
   A(!c.now && c.rows.length === 4, 'the double list on top is gone, each person is listed once ' + JSON.stringify(c).slice(0, 400));
   A(/봄이의 네테로/.test(row('봄이').t) && row('봄이').on && /구름의 번개/.test(row('구름').t) && !row('구름').on, 'names read 「누구의 누구」, and only who is here is marked ' + JSON.stringify(c.rows.map(x => x.t)));
-  A(['봄이', '구름', '차돌'].every(n => row(n).b.indexOf('도전') >= 0) && row('달래').b.indexOf('도전') < 0 && c.fit && c.big, 'everyone but me has a 도전 button, here or not ' + JSON.stringify(c.rows.map(x => x.b)));
+  A(['봄이', '구름', '차돌'].every(n => /도전/.test(row(n).b.join())) && !/도전/.test(row('달래').b.join()) && c.fit && c.big, 'everyone but me has a 도전 button, here or not ' + JSON.stringify(c.rows.map(x => x.b)));
   A(/은패/.test(row('구름').f) && /1,180점/.test(row('구름').f) && /대명문/.test(row('봄이').f) && /4대째/.test(row('봄이').f) && /명문/.test(row('달래').f) && /3대째/.test(row('달래').f), 'fame shows: badge and points, house rank and generation ' + JSON.stringify(c.rows.map(x => x.f)));
   await ev(() => { const l = document.querySelector('#onlBox .onl-list'); l.scrollIntoView({ block: 'start' }); }); await sleep(200); await shot('list');
   // ── 전당에 아무것도 없는 사람 · 나도 챔프가 없다: 연습 도전 ──

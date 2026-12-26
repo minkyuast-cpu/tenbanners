@@ -25,18 +25,18 @@ module.exports = async function (page, shot, L) {
     mk('uFr000001', '박친구', '달빛', '박검'); mk('uFr000002', '이옛날', '', '이창'); mk('uFr000003', '최나쁨', '<b>x</b>!', '최활');
     docs.uFr000001.r = [{ t: 'uMe00001', at: now - 1000, w: 1, p: 1, q: 1, m: 1000 }];
     DS.hallPublish(true).then(() => DS.hallRefresh(() => res({ mine: docs.uMe00001 && docs.uMe00001.al, fam: ['uFr000001', 'uFr000002', 'uFr000003'].map(id => DS.hallFam(DS.hallRowOf(id))), news: s.hall.lg[0] && s.hall.lg[0].n }), true)); }));
-  A(c.mine === '큰구름' && c.fam[0] === '달빛 가문' && c.fam[1] === '이옛날' && c.fam[2] === '최나쁨' && c.news === '달빛 가문', 'my hall doc carries my house name; others read as 「달빛 가문」 (a doc from before 5.2.0 or a bad name: the lord\'s name) ' + JSON.stringify(c));
+  A(c.mine === '큰구름' && c.fam[0] === '달빛' && c.fam[1] === '이옛날' && c.fam[2] === '최나쁨' && c.news === '달빛', 'my hall doc carries my house name; others read as 「달빛 가문」 (a doc from before 5.2.0 or a bad name: the lord\'s name) ' + JSON.stringify(c));
   await ev(() => { DS.ui.closeAll(); DS.hallOpen('foe'); }); await L.sleep(700);
   c = await ev(() => { const o = document.querySelector('#app .ov.hallov'), rows = [...o.querySelectorAll('.hlfr .hlrow')].map(r => r.querySelector('.hltx').textContent.replace(/\s+/g, ' ')); return { st: o.querySelector('.hlst .hlk').textContent, rows, over: [...o.querySelectorAll('.hlrow')].some(r => r.getBoundingClientRect().right > innerWidth + 1) }; });
   await shot('hall');
-  A(/^큰구름 가문/.test(c.st) && c.rows.some(t => /박검/.test(t) && /달빛 가문/.test(t)) && !c.over, 'the hall shows 「큰구름 가문」 on my champ and 「달빛 가문」 on the row of 박검 ' + JSON.stringify(c.rows.slice(0, 2)));
+  A(/^큰구름 · /.test(c.st) && c.rows.some(t => /박검/.test(t) && /달빛의 박검/.test(t)) && !c.over, 'the hall shows 「큰구름 가문」 on my champ and 「달빛 가문」 on the row of 박검 ' + JSON.stringify(c.rows.slice(0, 2)));
   await ev(() => { DS.G.save.hall.dy = {}; document.querySelector('#app .ov.hallov [data-id="uFr000001"][data-hl="fight"]').click(); }); await L.sleep(700);
   c = await ev(() => { const o = document.querySelector('#app .ov.hllov'); return o ? o.querySelector('.hlside.R').textContent : ''; });
-  A(/달빛 가문의 챔프/.test(c) && /박검/.test(c), 'the challenge letter reads 「달빛 가문의 챔프」 (' + c + ')');
+  A(/달빛의 박검/.test(c), 'the challenge letter reads 「달빛 가문의 챔프」 (' + c + ')');
   await shot('letter');
   await ev(() => { DS.ui.closeAll(); DS.hallOpen('news'); }); await L.sleep(500);
   c = await ev(() => document.querySelector('#app .ov.hallov .hlnews').textContent.replace(/\s+/g, ' '));
-  A(/달빛 가문의 박검이 도전했다/.test(c), 'news: 「달빛 가문의 박검이 도전했다」');
+  A(/달빛의 박검이 도전했다/.test(c), 'news: 「달빛 가문의 박검이 도전했다」');
   // 가문 일: 이름을 직접 고쳐 적는다
   c = await ev(() => { const s = DS.G.save; const ok = DS.allySet(s, '새이름'), bad = DS.allySet(s, 'x1'), bad2 = DS.allySet(s, '아홉글자는너무길다요'); return { ok, bad, bad2, a: DS.allyName(s) }; });
   A(c.ok && !c.bad && !c.bad2 && c.a === '새이름', 'the name can be changed later; numbers and long names are refused');

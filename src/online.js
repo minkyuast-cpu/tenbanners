@@ -290,11 +290,14 @@ function tabBody() {
       (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' + (DS.hallFame ? DS.hallFame(r.id, me) : '') +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
       '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, <span class="otm">' + hm(r.time) + '</span></small></div>' +
-      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (!me && O.uid && DS.hallDuel ? '<button class="btn small gold" data-wt="fight" data-id="' + esc(r.id) + '">도전</button>' : '') + (DS.squadOpen && (me || r.sq || (live && !r.nw)) ? '<button class="btn small" data-wt="' + (live && !me && !r.nw ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (live && !me && !r.nw ? '구경' : '부대') + '</button>' : '') + '</div></div>';
+      '<div class="oend"><small class="oago">' + ago(r.at) + '</small>' + (me && DS.squadOpen ? squadB(r, me, live) : '') + '</div>' + (me ? '' : '<div class="obtn">' +
+      (live && O.uid && DS.liveAsk ? '<button class="btn small gold olv" data-wt="live" data-id="' + esc(r.id) + '"><i class="onl-dot"></i>실시간 도전</button>' : '') +
+      (O.uid && DS.hallDuel ? '<button class="btn small' + (live ? '' : ' gold') + '" data-wt="fight" data-id="' + esc(r.id) + '">' + (live ? '기록과 도전' : '도전') + '</button>' : '') + (DS.squadOpen && (r.sq || (live && !r.nw)) ? squadB(r, me, live) : '') + '</div>') + '</div>';
   });
   if (O.players.length > SHOW) html += '<p class="hint">' + SHOW + '명까지 보여 줍니다.</p>';
   return html + '</div><p class="hint">' + T.foot + '</p>';
 }
+function squadB(r, me, live) { var see = live && !me && !r.nw; return '<button class="btn small" data-wt="' + (see ? 'see' : 'squad') + '" data-id="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">' + (see ? '구경' : '부대') + '</button>'; }
 // 「귀똑뚜리의 네테로」: 처음에 적은 이름과 지금 맹주
 function whoHtml(r, me) {
   var L = null, l; try { L = DS.squadRead ? DS.squadRead(me ? DS.squadPack(G().save, 0) : r.sq) : null; } catch (e) { L = null; }
