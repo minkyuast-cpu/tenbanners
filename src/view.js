@@ -1156,6 +1156,7 @@ V.frame = function (dt, evs) {
   if (this.drawBarks && this.barks && this.barks.length) { try { this.drawBarks(g); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'barks'); } }      // r32 전투 대사
   if (this.drawDeathOver && (this.dzVig > 0.01 || this.dz || this.time - (this.dsSeen == null ? -9 : this.dsSeen) < 0.2)) { try { this.drawDeathOver(g); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'deathOver'); } }      // r30: 죽음 연출의 어두운 테두리·말풍선
   this.drawText(g, dt);
+  if (this.fin && DS.finStage) { try { DS.finStage.over(g, this); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'finOver'); } }      // 32화: 줄 든 사람들의 말풍선은 이름표보다 위에
   if (this.cer) for (var cid2 in this.cer) { this.drawCerText(g); break; }
   if (this.trans) this.drawTrans(g);
 };

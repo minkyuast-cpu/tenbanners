@@ -803,6 +803,7 @@ DS.finEv = function (e) {
     case 'finDeep': P = TX().asc; if (P && P.deep) push(P.deep, true); A('prHorde'); return true;
     case 'finArmor': u = V && V.vu[C.kid]; if (u) V.float(u.x, u.y, TX().armor || '', '#d6ccff', { dy: -30, life: 1.2 }); return true;
     case 'finCatch': caught(e); return true;
+    case 'finRise': if (!ST()) return false; risen(e); return true;
     case 'finTp':
       if (e.land) { if (V && !calm()) V.shake = Math.max(V.shake || 0, 0.25); A('dark'); }
       else { S.tp = { x: e.x, y: e.y, w: e.w || 2, h: e.h || 4, t0: V ? V.time : 0, dur: e.dur || 1 }; A('warn'); if (!S.tpN++ && V && V.bark) V.bark(e.id, TX().tp || '', 2.2); }
@@ -884,7 +885,10 @@ function say(l) {
   if (!S || !G.view || !l || !l.t) return; var sim = S.sim, w = l.w, s, V = G.view;
   if (l.hint) { toast(l.t, 3200); return; } if (!w) { toast(l.t, 2600); return; }
   if (w === 'herald' || w === 'king' || w === 'dawn' || w === 'hero' || w === 'asc') { s = w === 'asc' ? { u: ascU(sim) } : spk(sim, w); if (s.u && !s.u.dead && V.bark) V.bark(s.u.id, l.t, 2.6); return; }
-  var nm = w === 'radio' ? l.nm : w, st = ST(); if (!st) { toast(nm + '  「' + l.t + '」', 2400); return; } if (nm === '어스름') { st.bubble('gate', l.t, { dark: 1, n: nm }); A('prHorde', false); } else st.bubble(st.whoIdx(nm), l.t, { n: nm });
+  var nm = w === 'radio' ? l.nm : w, st = ST();
+  if (w === '맹주') {      // 맹주만의 말: 다른 이가 이끄는 판에서도 맹주의 얼굴과 이름으로
+    var o = st && st.lord(), ln = ''; try { ln = DS.charName(G.save.chars[G.save.hero]) || w; } catch (x) { ln = w; } if (o && o.out && !o.out.dead && V.bark) V.bark(o.out.id, l.t, 2.6); else if (st) st.bubble('lord', l.t, { n: ln, face: o.art }); else toast(ln + '  「' + l.t + '」', 2400); return;
+  } if (!st) { toast(nm + '  「' + l.t + '」', 2400); return; } if (nm === '어스름') { st.bubble('gate', l.t, { dark: 1, n: nm }); A('prHorde', false); } else st.bubble(st.whoIdx(nm), l.t, { n: nm });
 }
 function ascU(sim) { var sv = G.save, r = null; try { sim.cmds().forEach(function (u) { var ch = sv.chars[u.ch], b = ch && (u.ch === sv.hero ? ch.ps : DS.bearer && DS.bearer(sv, ch)); if (!r && b && DS.ascOf && DS.ascOf(b)) r = u; }); } catch (x) {} return r || heroU(sim); }
 // 누가 왔다: 무엇이 일어났는지 한 줄, 그 사람의 말, 줄을 받으며 한마디
@@ -895,8 +899,14 @@ function hand(who) { var H = TX().hands || {}; return H[who] || null; }
 function ropeSay(e) {
   var t = performance.now(), H = hand(e.who || ((S.C.rope || [])[e.i] || {}).who); if (!ST() || DS.finBusy()) return; S.calls = S.calls || {}; if (e.how === 'warn' && H && t > (S.callT || 0) && t > (S.calls[e.i] || 0)) { S.callT = t + 8000; S.calls[e.i] = t + 45000; ST().bubble(e.i, H.call, { n: H.n, dur: 2 }); }
 }
+function nameOf(u) { var nm = u ? (u.mn || u.name || '') : ''; if (u && u.ch != null && G.save.chars[u.ch] && DS.charName) try { nm = DS.charName(G.save.chars[u.ch]) || nm; } catch (x) {} return nm; }
+// 쓰러진 사람을 줄 든 사람이 그 자리에 도로 세웠다 (혼자 나온 11단은 두 번까지)
+function risen(e) {
+  var T = TX(), r = (S.C.rope || [])[e.i], H = hand(r && r.who), X = T.caught || {}, f = H && H.free, t = e.left > 0 ? X.rise : X.rise0 || X.rise;
+  if (H) ST().bubble(e.i, e.free && f ? f[(S.freeN = (S.freeN || 0) + 1) % f.length] : H.catch, { n: H.n, dur: 2.8 }); toast(fillT(t, { a: nameOf(S.sim.byId[e.id]), who: H ? H.n : '' }), 3400);
+}
 function caught(e) {
-  var T = TX(), r = (S.C.rope || [])[e.i], H = hand(r && r.who), u = S.sim.byId[e.id], nm = u ? (u.mn || u.name || '') : '', X = T.caught || {}, f = H && H.free; if (u && u.ch != null && G.save.chars[u.ch] && DS.charName) try { nm = DS.charName(G.save.chars[u.ch]) || nm; } catch (x) {}
+  var T = TX(), r = (S.C.rope || [])[e.i], H = hand(r && r.who), nm = nameOf(S.sim.byId[e.id]), X = T.caught || {}, f = H && H.free;
   if (ST() && H) ST().bubble(e.i, e.free && f ? f[(S.freeN = (S.freeN || 0) + 1) % f.length] : H.catch, { n: H.n, dur: 2.8 }); toast(fillT(e.free ? X.free : X.toast, { a: nm, who: H ? H.n : '' }), 3000); A('ward');
   var n = (S.C.rope || []).filter(function (q) { return q.by !== 'gone' && q.by !== 'hero'; }).length, L = T.left || {}; if (!e.free && !(S.C.adv && S.C.adv.first) && (n === 1 || n === 0)) push([['', n ? L.one : L.none]], true);
 }
@@ -1081,7 +1091,6 @@ if (VP) VP.drawFin = function (g, L, dt) {
     return;
   }
   // L === 2: 화면 겹. 밤의 가장자리, 이긴 뒤에는 하늘 끝(화면 위쪽)만 붉다. 해는 맺음의 닭 울음에 뜬다
-  if (stg) stg.over(g, this);
   var W = this.W, H = this.H, dark = ph >= 4 ? 0.5 : 0;
   St.vig = (St.vig || 0) + (dark - (St.vig || 0)) * Math.min(1, dt * 1.4);
   if (St.vig > 0.01) {

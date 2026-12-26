@@ -46,7 +46,7 @@ var CSS = [
   '#boss .bbar{position:relative}#boss .finmk{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff3d6;opacity:.95;z-index:2}',
   // ── 왕의 판 (세로 화면과 큰 가로 화면) ──
   R + ':is(#msn,#streak,#foes,#cmbin,#cmbtag,#trioBtn .trn){display:none!important}',
-  R + '#toast:not(.over){top:calc(var(--top-h,151px) + 6px)!important;bottom:auto!important;font-size:12.5px;padding:6px 24px}' + R + ':is(#s-game,#top):has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}html body #app#app#app #s-game.fin32:has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}',
+  R + '#toast:not(.over){top:calc(var(--top-h,151px) + 6px)!important;bottom:auto!important;font-size:12.5px;padding:6px 24px;text-wrap:balance;word-break:keep-all}' + R + ':is(#s-game,#top):has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}html body #app#app#app #s-game.fin32:has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}',
   R.replace(/ $/, '') + ':has(#finfilm) #toast{visibility:hidden}',
   R.replace(/ $/, '') + ':has(#finband,#finfilm,#finask.hold) :is(#triocut,#trioplate,#cutin,#ultcut,#tacin,#shadecut,.tr-sight){visibility:hidden!important}',      // 고비의 띠와 큰 장면 위에 필살기 판이 겹치지 않게
   R + '#top #boss :is(em,.bct,.bmFace+.x){display:none}' + R + '#bsay{display:none}',
