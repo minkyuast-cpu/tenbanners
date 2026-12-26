@@ -4292,6 +4292,7 @@ html.calm .ar-ic, html.calm .ar-go { transform: none !important; transition: non
 .ar-tlast { padding: 5px 10px; border-radius: 6px; background: var(--ink2); color: var(--mute); font-size: var(--fs-m); line-height: 17px; box-shadow: inset 3px 0 0 var(--line); }
 .ar-tlast b { color: var(--bone); } .ar-tlast.tok { box-shadow: inset 3px 0 0 var(--leaf); } .ar-tlast.tok b.num { color: var(--leaf); } .ar-tlast.tno { box-shadow: inset 3px 0 0 var(--blood); } .ar-tlast.tno b.num { color: #ff8f8f; }
 .ar-tcast { display: flex; align-items: baseline; gap: 7px; font-size: var(--fs-m); line-height: 17px; color: var(--bone); text-align: left; }
+.ar-cast { height: 34px; overflow: hidden; box-sizing: content-box; } .ar-cast span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }      /* 7.3.3: 해설이 두 줄이 되어도 싸움터가 줄지 않게 */
 .ar-tcast i { flex: none; font-style: normal; font-size: var(--fs-s); font-weight: 700; line-height: 16px; padding: 0 5px; border-radius: 4px; color: var(--q9,#2a1c05); background: var(--ember); }
 .ar-tvs { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; gap: 4px; }
 .ar-tside { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 6px; row-gap: 1px; min-height: 76px; padding: 9px 8px 6px 4px; border: 2px solid var(--line); border-radius: 8px; background: var(--ink); text-align: left; }
@@ -10961,6 +10962,24 @@ html body #app#app#app .ov.nc-ask > .sheet::before,html body #app#app#app .ov.nc
 .rc-entry>span:first-child {display:grid;grid-template-columns:repeat(2,10px);gap:3px;padding:0 5px;transform:rotate(45deg)}
 .rc-entry i {height:10px;background:#f9c166;border:1px solid #ffda9a;box-shadow:0 0 8px #d1803144}
 .rc-entry i+i {background:#b07948}
+.rc-entry.uq i {background:#a884ee;border-color:#d8c6ff;box-shadow:0 0 8px #8258d044}
+.rc-entry.uq i+i {background:#6f55b0}
+#app#app .menu .rc-entry.uq.ready {border-color:#ffd98d;background:linear-gradient(113deg,#4a3470,#2a2140 68%)}
+#app#app .menu .rc-entry+.rc-entry {margin-top:-4px}
+.uq-bar {position:relative;height:28px;margin:10px 0;border-radius:8px;overflow:hidden;background:#111725;border:1px solid #57496f}
+.uq-bar i {display:block;height:100%;background:linear-gradient(90deg,#6f55b0,#b795ff)}
+.uq-bar b {position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+.uq-melt {position:relative;height:min(calc(var(--vh,1vh)*62),420px);overflow:hidden;background:radial-gradient(circle,#4a3470,#121827 62%)}
+.uq-melt span {position:absolute;left:50%;top:50%;margin:-15px;animation:uqIn .95s var(--d) cubic-bezier(.6,0,.9,.4) both}
+.uq-melt>i {position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe08a 45%,transparent 70%);animation:uqCore 2.3s ease-in both}
+@keyframes uqIn {from{transform:translate(var(--x),var(--y));opacity:0} 25%{opacity:1} 90%{opacity:1} to{transform:translate(0,0) rotate(200deg) scale(.2);opacity:0}}
+@keyframes uqCore {from{transform:scale(0)} 80%{transform:scale(2.6)} to{transform:scale(22)}}
+.uq-prize>div {animation:uqPop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes uqPop {from{transform:scale(.3);opacity:0} to{transform:none;opacity:1}}
+.ltidyrow {display:flex;gap:8px;margin:6px 0 8px}
+#app#app .ltidyrow .ltidy {flex:1;min-width:0;min-height:48px;display:grid;gap:1px;place-items:center;padding:5px 6px}
+.ltidyrow small {font-size:12px;color:#ffd98d}
+#app#app .ltidyrow .ltidy.g4 {border-color:#8d70d0}
 .rc-entry span:nth-child(2),.rc-item span {display:grid;flex:1;min-width:0;gap:2px;word-break:keep-all}
 .rc-entry small,.rc-item small {font-size:12px;color:#cdc6bd}
 .rc-entry strong,.rc-item strong {font-size:13px;color:#ffd98d;flex:none}
@@ -13427,13 +13446,22 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.3.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.3.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.3.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.3.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.3.3', date: '2026-12-26', tag: '가방', title: '유니크 서른 점의 쓸모',
+    lead: '유니크 30점을 모으면 전설을 뽑습니다. 가방은 커지고, 안 쓰는 장비는 단추 하나로 팝니다.',
+    items: [
+      ['새로', '가방 맨 위의 「유니크 제물」에서 안 쓰는 유니크 30점을 바치면 전설 1점이 나옵니다. 아직 없는 들판 전설부터 나옵니다.'],
+      ['새로', '「보통 팔기」와 「유니크 팔기」 단추가 안 쓰는 장비를 한 번에 팝니다. 잠근 것, 유품, 강화한 것, 지금 것보다 좋은 것은 남습니다.'],
+      ['변경', '가방이 커졌습니다. 보통 장비 40점에서 60점, 유니크와 전설 40점에서 60점입니다.'],
+      ['고침', '도전 싸움터가 위아래로 눌려 보이던 것을 바로잡았습니다.'],
+      ['고침', '가방이 가득 차면 새 장비와 가방 속 장비를 견줘 가장 나쁜 것을 팝니다. 전에는 더 좋은 새 장비가 팔릴 수 있었습니다.']
+    ] },
   { ver: '7.3.2', date: '2026-12-26', tag: '도전', title: '몇 번이든 붙어 보자',
     lead: '도전 횟수에 끝이 없습니다. 기술도 직접 고를 수 있습니다.',
     items: [
@@ -17859,7 +17887,7 @@ DS.DROP = {
   fieldItem: [0.25, 1],        // 2.14.0: 떨어지는 소모품 가운데 들판의 소모품 하나의 무게 (약초 3 · 마나초 2 · 기운초 1 에 견주어) — 여느 들판 / 제 들판
   tierUp: [0.25, 0.05],        // 2.1.0: 장비에 단이 없다 — 「한 단 위」 굴림은 등급과 옵션의 질만 올린다 (한 번마다 옵션 둘 +15%p · 높은 굴림 +4%p)
   enh: [0.04, 0.015, 0.005],   // 무기·방어구가 +1, +2, +3 인 채로 나올 확률
-  bag: 40,                     // 유니크·전설 소지 한도 (가득 차면 높은 굴림이 아닌 유니크는 그 자리에서 판다)
+  bag: 60,                     // 유니크·전설 소지 한도 (7.4.0 주인의 말로 40 → 60. 가득 차면 새것과 가방의 것 가운데 가장 나쁜 하나를 판다)
   // r37: 무기점·방어구점이 없어졌다 — 보통 장비(옵션 없음)도 적이 떨어뜨린다. 계열은 주로 출전 가문이 쓰는 것 (2.1.0: 수치는 입은 사람의 레벨)
   plain: {
     mob: 0.006, big: 0.01,
@@ -17868,7 +17896,7 @@ DS.DROP = {
     tierUp: [0.3, 0.06],         // 「한 단 위」 굴림 (보스는 tierUp[0] 이 두 배) — 2.1.0: 한 번마다 강화된 채 나올 확률 ×2
     enh: [0.06, 0.02],           // +1, +2 인 채로 나올 확률
     aim: [0.6, 0.25],            // 출전 가문의 계열 · 가문 누구든의 계열 (나머지는 적이 쓰던 계열이나 아무것)
-    bag: 40,                     // 가방의 보통 장비 한도 (넘치면 누구에게도 낫지 않은 것은 그 자리에서 판다)
+    bag: 60,                     // 가방의 보통 장비 한도 (넘치면 같은 규칙으로 가장 나쁜 하나를 판다)
     sell: 0.1                    // 되팔 값 = 정가의 10%
   },
   fx: null                     // 엔진 새 훅이 필요한 옵션(성수 바른 등)을 굴릴지. null = 엔진이 그 칸을 읽는지 보고 정한다
@@ -18006,18 +18034,29 @@ DS.rollPlain = function (o, rnd) {
 function plainCount(save) { var n = 0, k, g; for (k in save.gear) { g = DS.gear(k); if (g && g.grade < 2) n += save.gear[k]; } return n; }
 function lootState(save) { if (!save.lock || typeof save.lock !== 'object') save.lock = {}; if (!save.lootGot || typeof save.lootGot !== 'object') save.lootGot = {}; return save; }
 function fancyCount(save) { var n = 0, k, g; for (k in save.gear) { g = DS.gear(k); if (g && g.grade >= 2) n += save.gear[k]; } return n; }
-// 장비 한 점을 가방에 넣고 화면에 보일 항목을 돌려준다. 가방(유니크·전설 DROP.bag 점)이 가득하면 높은 굴림이 아닌 유니크는 그 자리에서 판다.
+// 7.4.0 가방이 가득할 때: 같은 등급에서 가장 나쁜 하나를 판다. 새것이 가장 나쁘면 새것을, 아니면 가방의 것을 (d.out).
+//   잠근 것, 유품, 강화한 것, 지금 입은 것보다 좋은 것, 높은 굴림은 절대 팔지 않는다
+function sellWorst(save, g, d) {
+  var lo = null;
+  pickIds(save, g.grade).forEach(function (id) { var x = DS.gear(id), v; if (x.hi) return; v = DS.gearScore(x); if (!lo || v < lo.v) lo = { id: id, g: x, v: v }; });
+  if (!lo || lo.v >= DS.gearScore(g)) { save.gold += g.sell; d.sold = g.sell; return true; }
+  if (!--save.gear[lo.id]) delete save.gear[lo.id];
+  save.gold += lo.g.sell; d.out = { id: lo.id, name: lo.g.name, sold: lo.g.sell };
+  return false;
+}
+// 장비 한 점을 가방에 넣고 화면에 보일 항목을 돌려준다. 가방(유니크·전설 DROP.bag 점)이 가득하면 sellWorst.
 // src = 내력에 남길 얻은 곳 { at: 이름, w: 1 이면 「…에게서」(보스) }
 function putGear(save, id, src) {
   var g = DS.gear(id); if (!g) return null;
   lootState(save); DS.gearRefSave(save);
   var d = { kind: 'gear', id: id, n: 1, grade: g.grade, name: g.name };
-  if (g.grade === 4 && !g.hi && fancyCount(save) >= DS.DROP.bag && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 지금 것보다 좋으면 한도를 넘어도 남긴다 (보통 장비와 같게)
+  if (g.grade === 4 && !g.hi && fancyCount(save) >= DS.DROP.bag && !better(save, g) && sellWorst(save, g, d)) return d;      // 4.2.0: 지금 것보다 좋으면 한도를 넘어도 남긴다 (보통 장비와 같게)
   if (g.grade < 4 && DS.hlOf && DS.hlOf(save, id) && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 보통 유품과 같은 물건은 겹치지 않는다 (겹치면 모두 유품이 된다). 지금 입은 것보다 좋으면 남긴다
-  if (g.grade < 2 && plainCount(save) >= DS.DROP.plain.bag && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // r37: 보통 장비가 넘치면 쓸 데 없는 것은 그 자리에서 판다
+  if (g.grade < 2 && plainCount(save) >= DS.DROP.plain.bag && !better(save, g) && sellWorst(save, g, d)) return d;      // r37: 보통 장비가 넘치면 쓸 데 없는 것은 그 자리에서 판다
   save.gear[id] = (save.gear[id] || 0) + 1;
   if (g.hi || g.grade >= 5) save.lock[id] = 1;      // 높은 굴림의 유니크와 전설은 잠긴 채로 들어온다 (잘못 파는 일을 막는다)
   if (g.grade >= 4) ghNew(save, id, src);
+  if (d.out && DS.ghTidy) DS.ghTidy(save);
   return d;
 }
 DS.lootBetter = function (save, g) { return better(save, g); };      // 4.2.0: 시험 · 다른 화면이 「지금 것보다 좋은가」를 물을 때
@@ -18409,6 +18448,16 @@ function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모�
 }
 function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
 function pickIds(save, grade) { return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
+// 7.4.0 한 번에 정리: 등급마다 단추 하나. 쓸 만한 것(잠금 · 유품 · 강화 · 지금 것보다 좋은 것)은 빼고 확인 창에서 한 번 더 묻는다
+DS.lootSpare = function (save, grade) { return pickIds(save, grade).sort(function (a, b) { return DS.gearScore(DS.gear(a)) - DS.gearScore(DS.gear(b)); }); };
+function tidyHtml(save) {
+  var h = PICK_GRADES.map(function (gr) {
+    var si = saleInfo(save, pickIds(save, gr));
+    return si.n ? '<button class="btn small ltidy g' + gr + '" data-loot-tidy="' + gr + '"><b>' + DS.GEAR_GRADE[gr].name + ' ' + si.n + '점 팔기</b><small>+' + (+si.gold).toLocaleString() + '골드</small></button>' : '';
+  }).join('');
+  return h ? '<div class="ltidyrow">' + h + '</div>' : '';
+}
+function saleInfo(save, ids) { var n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
 function cnt(save, ids) { var n = 0; ids.forEach(function (id) { n += save.gear[id] || 0; }); return n; }
 function pickLine(save, si) {
   var h = '<span class="chips2 bpk"><i>등급 모아 보기</i>';
@@ -18430,20 +18479,20 @@ var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 �
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
 function bselInfo(save) { var ids = Object.keys(BSEL).filter(function (id) { return bselCan(save, id); }), n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
 DS.lootUI = {
-  recast: function (s) { return bulkOpen || bselInfo(s).n ? '' : DS.recastEntry(s); },
+  recast: function (s) { return bulkOpen || bselInfo(s).n ? '' : DS.recastEntry(s) + DS.uniqEntry(s); },
   // 가방 탭의 장비 구역 (HTML). r12: 줄 문법 = [고르기] 그림 · 눈금 이름 · 수치 · 줄 끝 「장착」 하나. 줄을 누르면 자세히. 파는 것은 창 아래 붉은 단추 하나
   bag: function (save) {
     lootState(save);
     var ids = bagIds(save), fancy = fancyCount(save), si = bselInfo(save), h = '';
     var dex = DS.legDex(save), dn = dex.filter(function (x) { return x.found; }).length;      // 2.6.1: 소지 한도 옆에 전설 도감으로 가는 단추
-    h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' +
+    h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' + (bulkOpen || si.n ? '' : tidyHtml(save)) +
       '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
     var bo = bulkOpen || si.n > 0;
     if (!bo && DS.outfitHtml) h += DS.outfitHtml(save) || DS.gearTurnHtml(save,0);      // 팔 물건을 고르는 동안에는 장비를 옮기지 않는다
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
     if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
     h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
-      bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">한꺼번에 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
+      bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">골라서 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
     var row = function (id) {
       var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
       return '<div class="row lrow grow' + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '"><button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="선택"' + (lk ? ' disabled' : '') + '></button>' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
@@ -18489,6 +18538,7 @@ DS.lootUI = {
         else { pickG = gr; if (!pickDone[gr]) { pickDone[gr] = 1; pickIds(s, gr).forEach(function (i) { BSEL[i] = 1; }); } }
         U.A('tap'); redraw(); return;
       }
+      if ((b = t.closest('[data-loot-tidy]'))) { U.A('tap'); sellSel(redraw, +b.dataset.lootTidy); return; }
       if ((b = t.closest('[data-loot-sellsel]'))) { U.A('tap'); sellSel(redraw); return; }
       if (t.closest('[data-wearpick]')) return;      // 줄 끝 「장착」은 ui.js 가 받는다
       if ((b = t.closest('[data-loot-open]'))) { U.A('tap'); detail(b.dataset.lootOpen, redraw); return; }
@@ -18501,7 +18551,7 @@ DS.lootUI = {
       if (d.kind === 'item') { if (!items[d.id]) { items[d.id] = 0; order.push(d.id); } items[d.id] += d.n; return; }
       if (d.kind === 'bounty') { h += '<li class="ldrop lr' + (d.grade || 4) + ' lbty"><b>' + esc(d.line || d.name) + '</b></li>'; return; }      // 현상금 달성 · 깃술 조각
       var g = DS.gear(d.id); if (!g) return;
-      h += '<li class="ldrop lr' + g.grade + '">' + (DS.iconHtml ? DS.iconHtml('gear', d.id, { cls: 'li-ico' }) : '') + '<b>' + gname(g) + '</b> ' + tagsH([DS.gearTag(g) || '보통', esc(g.kind), d.boss ? '보스 전리품' : d.zl ? '이 땅의 전설' : '', d.sold ? '가방이 가득해 ' + (+d.sold).toLocaleString() + '골드에 팔았다' : ''], 'lgr') + DS.statChips(g.stat) + (d.sold ? '' : ghLine(d.id));
+      h += '<li class="ldrop lr' + g.grade + '">' + (DS.iconHtml ? DS.iconHtml('gear', d.id, { cls: 'li-ico' }) : '') + '<b>' + gname(g) + '</b> ' + tagsH([DS.gearTag(g) || '보통', esc(g.kind), d.boss ? '보스 전리품' : d.zl ? '이 땅의 전설' : '', d.sold ? '가방이 가득해 ' + (+d.sold).toLocaleString() + '골드에 팔았다' : d.out ? '가방이 가득해 대신 ' + esc(d.out.name) + ' 판매 +' + (+d.out.sold).toLocaleString() + '골드' : ''], 'lgr') + DS.statChips(g.stat) + (d.sold ? '' : ghLine(d.id));
       (g.affix || []).forEach(function (a) { h += '<small class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</small>'; });
       (g.special || []).forEach(function (x) { h += '<small class="lax"><i>고유</i> ' + esc(x) + '</small>'; });
       if (g.lore) h += '<small class="llore">' + esc(g.lore) + '</small>';
@@ -18577,17 +18627,17 @@ function ask(title, html, yes, fn) {
   var U = DS.ui, q = U.overlay('<div class="result ldet"><h2>' + title + '</h2><p>' + html + '</p><button class="btn red wide" data-loot-yes="1">' + yes + '</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   q.addEventListener('click', function (e) { if (e.target.closest('[data-loot-yes]') && !q.dataset.done) { q.dataset.done = '1'; q.close(); fn(); } });
 }
-function sellSel(redraw) {      // 고른 것을 판다: 확인 창 하나, 확인 단추만 「판다 +n골드」
-  var U = DS.ui, s = DS.G.save, si = bselInfo(s);
+function sellSel(redraw, grade) {      // 고른 것을 판다: 확인 창 하나, 확인 단추만 「판다 +n골드」. grade = 한 번에 정리 (그 등급의 안 쓰는 것)
+  var U = DS.ui, s = DS.G.save, info = function () { return grade ? saleInfo(s, pickIds(s, grade)) : bselInfo(s); }, si = info(), left = grade ? cnt(s, Object.keys(s.gear).filter(function (id) { var g = DS.gear(id); return g && g.grade === grade; })) - si.n : 0;
   if (!si.n) return;
   var fancy = si.ids.filter(function (id) { var g = DS.gear(id); return g.grade >= 5 || (g.enh || 0) >= 1 || (DS.hlOf && DS.hlOf(s, id)); });
   var up = si.ids.filter(function (id) { return !!better(s, DS.gear(id)); });
   var q = U.overlay('<div class="result ldet"><h2>' + si.n + '점을 팔까?</h2><ul class="mlist">' + si.ids.slice(0, 12).map(function (id) { return '<li>' + DS.gearTitle(DS.gear(id)) + (s.gear[id] > 1 ? ' ×' + s.gear[id] : '') + '</li>'; }).join('') + (si.ids.length > 12 ? '<li>그 외 ' + (si.ids.length - 12) + '종</li>' : '') + '</ul>' +
-    (fancy.length ? '<p class="mwarn">전설이나 강화한 장비, 유품 ' + cnt(s, fancy) + '점이 들어 있다.</p>' : '') + (up.length ? '<p class="mwarn">지금 입은 것보다 좋은 장비 ' + cnt(s, up) + '점이 들어 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
+    (fancy.length ? '<p class="mwarn">전설이나 강화한 장비, 유품 ' + cnt(s, fancy) + '점이 들어 있다.</p>' : '') + (up.length ? '<p class="mwarn">지금 입은 것보다 좋은 장비 ' + cnt(s, up) + '점이 들어 있다.</p>' : '') + (left > 0 ? '<p>' + DS.GEAR_GRADE[grade].name + ' ' + left + '점은 남긴다. 잠갔거나, 강화했거나, 지금 것보다 좋은 것이다.</p>' : '') + (grade === 4 ? '<p>팔지 않고 ' + DS.UNIQ_DRAW + '점을 모으면 전설을 뽑을 수 있다.</p>' : '') + '<p class="dim">판매한 물건은 되돌릴 수 없다.</p>' +
     '<button class="btn red wide" data-loot-yes="1">판매 +' + (+si.gold).toLocaleString() + '골드</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   q.addEventListener('click', function (e) {
     if (!e.target.closest('[data-loot-yes]') || q.dataset.done) return; q.dataset.done = '1';
-    var L = bselInfo(s); if (!L.n) { q.close(); redraw(); return; }
+    var L = info(); if (!L.n) { q.close(); redraw(); return; }
     L.ids.forEach(function (id) { delete s.gear[id]; });
     BSEL = {}; pickG = 0; pickDone = {}; DS.ghTidy(s); s.gold += L.gold; U.A('coin'); U.persist(); q.close(); U.toast(L.n + '점을 팔아 ' + (+L.gold).toLocaleString() + '골드를 받았다.'); redraw();
   });
@@ -18726,6 +18776,77 @@ DS.openRecast = function (s,redraw) {
     };
   }
   render();
+};
+
+// ── 유니크 30점으로 전설 1점 (7.4.0 주인의 말) ──
+//   안 쓰는 유니크(DS.lootSpare: 잠금 · 유품 · 강화 · 지금 것보다 좋은 것은 뺀다)를 나쁜 것부터 30점 쓴다. 전설은 근린공원과 같은 후보(아직 없는 들판 전설 먼저)
+DS.UNIQ_DRAW = 30;
+DS.uniqPlan = function (s) {
+  var use = [], n = 0, all = 0;
+  DS.lootSpare(s,4).forEach(function (id) {
+    var have = s.gear[id], k = Math.min(have,DS.UNIQ_DRAW - n);
+    all += have;
+    if (k > 0) { use.push({ id:id, n:k }); n += k; }
+  });
+  return { all:all, use:use, ok:n === DS.UNIQ_DRAW, pool:DS.bladesLegPool(s) };
+};
+DS.uniqDraw = function (s,rnd,write) {
+  var p = DS.uniqPlan(s), out = p.ok && p.pool[Math.floor((rnd || Math.random)() * p.pool.length)];
+  if (!out) return null;
+  var old = {}, fields = ['gear','lock','gh'], ok = false;
+  fields.forEach(function (k) { old[k] = s[k]; });
+  try {
+    fields.forEach(function (k) { s[k] = Object.assign({},s[k]); });
+    p.use.forEach(function (x) { s.gear[x.id] -= x.n; if (!(s.gear[x.id] > 0)) delete s.gear[x.id]; });
+    DS.ghTidy(s);
+    if (!DS.lootPut(s,out,{ at:'유니크 제물' }) || !(s.gear[out] > 0)) return null;
+    ok = !write || write() === true;
+    return ok ? out : null;
+  } finally {
+    if (!ok) fields.forEach(function (k) { if (old[k] === undefined) delete s[k]; else s[k] = old[k]; });
+  }
+};
+DS.uniqEntry = function (s) {
+  var p = DS.uniqPlan(s), N = DS.UNIQ_DRAW;
+  return '<button class="rc-entry uq' + (p.ok ? ' ready' : '') + '" data-uniq><span aria-hidden="true"><i></i><i></i><i></i></span><span><b>유니크 제물</b><small>유니크 ' + N + '점으로 전설 1점 뽑기</small></span><strong>' + (p.ok ? '뽑기' : p.all + ' / ' + N) + ' ›</strong></button>';
+};
+DS.openUniqDraw = function (s,redraw) {
+  var U = DS.ui, esc = U.esc, N = DS.UNIQ_DRAW, done = false, start = performance.now();
+  if (DS.townBusy()) return U.toast(DS.townWorkWhy());
+  var o = U.overlay('<section class="rc"></section>', 'center rc-ov'), panel = o.querySelector('.rc'), p = DS.uniqPlan(s);
+  function icon(id,sz) { return DS.iconHtml('gear',id,{size:sz}); }
+  function header(t) { return '<header><h2>' + t + '</h2><button data-close>닫기</button></header>'; }
+  panel.innerHTML = header('유니크 제물') + '<div class="rc-list"><div class="uq-bar"><i style="width:' + Math.min(100,p.all / N * 100) + '%"></i><b>' + Math.min(p.all,N) + ' / ' + N + '</b></div>' +
+    '<p>안 쓰는 유니크 ' + N + '점을 바치면 전설 1점이 나와요. ' + (DS.bladesLegPool(s).some(function (id) { return DS.legFound(s,id) !== 2; }) ? '아직 없는 들판 전설부터 나와요.' : '들판 전설을 모두 갖고 있어서 그 가운데 하나가 나와요.') + '</p>' +
+    '<p>잠근 것, 유품, 강화한 것, 지금 입은 것보다 좋은 것은 세지 않고 쓰지도 않아요.</p>' +
+    (p.ok ? '<p class="rc-loss">아래 ' + N + '점이 사라져요.</p>' : '') +
+    p.use.map(function (x) { return '<div class="rc-item">' + icon(x.id,32) + '<span><b>' + esc(DS.gear(x.id).short) + '</b></span><strong>' + x.n + '점</strong></div>'; }).join('') +
+    '</div><footer><button class="btn wide gold" data-offer' + (p.ok ? '' : ' disabled') + '>' + (p.ok ? N + '점 바치고 뽑기' : (N - p.all) + '점 더 모으면 뽑을 수 있어요') + '</button></footer>';
+  U.hydrate(panel);
+  function prize(out) {
+    if (!o.isConnected || !panel.querySelector('.uq-melt')) return;
+    var best = DS.lootBetter(s,DS.gear(out));
+    U.A('rare');
+    panel.onclick = null;
+    panel.innerHTML = header('새 전설') + '<div class="rc-list rc-prize uq-prize"><div>' + icon(out,66) + '</div><article>' + DS.gearHtml(DS.gear(out),true) + '</article><p>' +
+      (best ? esc(DS.charName(best.ch,s)) + '에게 더 좋은 장비예요. ' : '') + '가방에 잠가 두었어요.</p></div><footer><button class="btn wide gold" data-close>가방으로</button></footer>';
+    U.hydrate(panel);
+  }
+  panel.onclick = function (e) {
+    if (!o.isConnected || done || !e.target.closest('[data-offer]') || !p.ok || performance.now() - start < 300) return;
+    var G = DS.G, live = DS.uniqPlan(s);
+    if (s !== G.save || G.saveStale || DS.townBusy() || JSON.stringify(live) !== JSON.stringify(p)) { o.close(); U.toast('가방과 전투 상태를 다시 확인해 주세요.'); return; }
+    done = true;
+    var out = DS.uniqDraw(s,null,U.persist);
+    if (!out) { done = false; U.toast('저장하지 못해 제물을 돌려놓았어요.'); return; }
+    if (redraw) redraw();
+    // 서른 점이 빛이 되어 한가운데로 모이고, 터지면 전설. 누르면 바로 넘어간다. 결과는 이미 저장되어 있다
+    var ids = [], k = 0; p.use.forEach(function (x) { for (var i = 0; i < x.n; i++) ids.push(x.id); });
+    panel.innerHTML = '<div class="uq-melt" role="status" aria-label="제물을 바치는 중">' + ids.map(function (id) { var a = k * 2.4, r = 70 + k * 2.6; return '<span style="--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r) + 'px;--d:' + (k++ * 34) + 'ms">' + icon(id,30) + '</span>'; }).join('') + '<i></i></div>';
+    U.hydrate(panel); U.A('ok');
+    var t = setTimeout(function () { prize(out); }, U.calm && U.calm() ? 60 : 2300);
+    panel.onclick = function () { clearTimeout(t); prize(out); };
+  };
 };
 })();
 
@@ -54831,7 +54952,7 @@ function tabHelp() {
       '<b>강화</b>는 대화공단 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
       '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 대화공단 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 근린공원에서도 나온다.',
       '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
-      '가방의 장비는 여럿을 골라 한꺼번에 판다. 장비 탭의 <b>한꺼번에 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
+      '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. 하나씩 고르려면 장비 탭의 <b>골라서 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [
       '경험치는 <b>사람마다</b> 받는다. 싸우는 맹주, 가주, 가문원은 모두 받는다. 쉬는 가주는 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%를 받는다. 막사의 사람은 같은 병과 가주가 얻는 경험치의 ' + Math.round(DS.BAL.sbShare * 100) + '%를 함께 얻는다. 뒤처진 사람은 더 빨리 따라잡는다.',
       '레벨 10마다 <b>단</b>이 오른다. 맹주는 모습이 바뀌고, 가주와 가문원은 테두리 빛이 바뀐다. 가주의 단만큼 가문의 기술이 열리고, 가문원은 3단, 5단, 7단에 제 기술을 익힌다.',
@@ -55248,6 +55369,7 @@ DS.openMenu = function (tab) {
     if (cur === 'party' && partyClick(e, o)) return;      // r12: 깃발 카드 칸 · 막사 여럿 고르기
     if (cur === 'people' && peopleClick(e, o)) return;      // r16 person: 인물 탭
     if (e.target.closest('.sfoot [data-loot-sellsel]') && DS.lootUI && DS.lootUI.sellSel) { A('tap'); DS.lootUI.sellSel(function () { if (o.isConnected) o.draw(); }); return; }
+    if (cur === 'bag' && e.target.closest('[data-uniq]')) { DS.openUniqDraw(s, function () { if (o.isConnected) o.draw(); }); return; }
     if (cur === 'bag' && e.target.closest('[data-recast]')) { DS.openRecast(s, function () { if (o.isConnected) o.draw(); }); return; }
     var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o), jn = hj.closest('.hjump.stk'); if (jn && getComputedStyle(jn).position !== 'sticky') jn = null; sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - (jn ? jn.offsetHeight : 0) - 6; } A('tap'); return; }
     var zb = e.target.closest('[data-zoom]');
@@ -61969,6 +62091,8 @@ function start() {
   ST.scr = 'fight'; ST.pause = false; draw();
   var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, ctl: 1, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
+  // 7.3.3: 단추 줄을 먼저 채우고 싸움터를 잰다 (나중에 채우면 줄어든 싸움터에 그림이 눌린다)
+  try { if (ST.hall && ST.hall.live) { if (ST.hall.live.bar) ST.hall.live.bar(D, ST.root); } else if (ST.hall && DS.duelPad) { ST.pad = DS.duelPad.make('arA', 1); ST.pad.hud(D, ST.root, performance.now()); } } catch (x) { if (DS.DEBUG) throw x; }
   var cv = ST.root.querySelector('.ar-cv'), V = new DS.View(cv);
   ST.view = V; V.mtag = 'all'; V.liveDuel = !!(ST.hall && ST.hall.live);      // 실시간 결투는 두 기기가 같은 걸음으로 간다
   ST.rpk = null;
@@ -62006,6 +62130,7 @@ function loop(now) {
     ST.view.pace = !ST.hall ? 1 : D.rps && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
     if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.spdOf() * (DS.DUEL_PACE || 1), false, dt) : D.step(dt * DS.spdOf());
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
+    if (ST.view.W !== ST.view.cv.clientWidth || ST.view.H !== ST.view.cv.clientHeight) ST.view.resize();      // 7.3.3: 싸움터의 크기가 바뀌면 다시 잰다
     ST.view.frame(dt * slow, evs);
     if (ST.koAt && ST.loser) ST.view.vu[ST.loser] && (ST.view.vu[ST.loser].alpha = 0.45);
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'arena'); }
@@ -64737,7 +64862,7 @@ DS.nightArt=function(n,k,step,asking){
 //   (셋째 규칙 「병과에 맞지 않는 장비 −50%」는 data.js DS.GEAR_OFF · meta.js DS.gearAt · loot.js fxOff 에 있다)
 // ① 떠난 이의 장비는 가방으로: 가주나 맹주가 영영 떠나면(전사 · 천수 · 맹주 넘기기 — 어느 길이든) 그 가문 줄에 입혀 있던 무기 · 방어구가 모두 가방으로 돌아온다.
 //     뒤를 잇는 사람은 빈 칸으로 시작한다. 유품(heirloom.js)은 그대로 — 유품이 된 뒤에 벗겨져 가방에 놓이고, 그 가문이 다시 들면 덤이 붙는다.
-//     가방 한도(DROP.bag · DROP.plain.bag 40점)는 「새로 떨어진 것」에만 걸린다 — 돌아오는 장비는 한도를 넘겨도 그대로 들어간다(잃는 것 없음). 넘친 동안은 예전 규칙대로 새 드랍이 그 자리에서 팔린다.
+//     가방 한도(DROP.bag · DROP.plain.bag 60점)는 「새로 떨어진 것」에만 걸린다 — 돌아오는 장비는 한도를 넘겨도 그대로 들어간다(잃는 것 없음). 넘친 동안은 예전 규칙대로 새 드랍이 그 자리에서 팔린다.
 //     가주가 들던 물건(숫돌 …)은 예전부터 가방으로 돌아왔다 (game.js bearerFell · age.js) — 여기서는 그 한 점을 「돌아온 수」에 함께 센다.
 //     죽음 사건에 gb(돌아온 수)를 싣고 사람 줄의 d.gb 에도 남긴다 → 이별 연출 · 추도 창의 「장비 N점이 가방으로 돌아왔다」. 옛 저장은 건드리지 않는다(소급 없음).
 //     새 가주 · 새 맹주가 서면 「장비가 없다」 창이 한 번 뜬다 (가방에서 가장 좋은 것을 한 번에 입히는 단추). 가문 창 · 인물 창의 장비 칸 밑에도 같은 단추.
@@ -66250,6 +66375,7 @@ function nameOf(r) { return r.k === 'prot' ? DS.ITEMS.prot.name : r.g ? (r.g.sho
 function noteOf(r) {
   if (r.k === 'prot') return r.n ? (r.miss ? '부적 ' + r.n + '장을 받고, 가득 차 못 든 ' + r.miss + '장은 ' + fmtN(r.refund) + '골드로 돌려받았다' : '부적 ' + r.n + '장을 받았다') : '부적이 가득 차 ' + r.miss + '장 모두 ' + fmtN(r.refund) + '골드로 돌려받았다';
   if (r.sold) return '가방이 가득 차 그 자리에서 팔았다 (+' + fmtN(r.sold) + '골드)';
+  if (r.d && r.d.out) return '가방이 가득 차 대신 ' + r.d.out.name + ' 하나를 팔았다 (+' + fmtN(r.d.out.sold) + '골드)';
   return r.k === 'leg' || (r.g && r.g.hi) ? '잠근 채로 가방에 넣었다' : '가방에 넣었다';
 }
 function detail(r) {
@@ -102778,6 +102904,7 @@ function hooks(sess) {
     side: sess.role === 'host' ? 'arA' : 'arB',
     rps: function (a, id) { return !!(sess.core && sess.core.input('r', a, id)); },
     ctlHtml: function () { return '<div class="lvbar"></div>'; },
+    bar: function (D, root) { pad.hud(D, root, performance.now()); },
     begin: function (D) { var c = ensure(D); c.t0 = performance.now(); sess.lastPump = performance.now(); },
     pump: function (D, now, view, root) {
       var c = ensure(D), t = nowMs(), was = sess.lastPump; sess.lastPump = now;
