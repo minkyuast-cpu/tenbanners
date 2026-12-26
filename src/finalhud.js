@@ -47,6 +47,7 @@ var CSS = [
   // ── 왕의 판 (세로 화면과 큰 가로 화면) ──
   R + ':is(#msn,#streak,#foes,#cmbin,#cmbtag,#trioBtn .trn){display:none!important}',
   R + '#toast:not(.over){top:calc(var(--top-h,151px) + 6px)!important;bottom:auto!important;font-size:12.5px;padding:6px 24px}' + R + ':is(#s-game,#top):has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}html body #app#app#app #s-game.fin32:has(#fincount.on) #toast:not(.over){top:calc(var(--top-h,151px) + 66px)!important}',
+  R.replace(/ $/, '') + ':has(#finfilm) #toast{visibility:hidden}',
   R + '#top #boss :is(em,.bct,.bmFace+.x){display:none}' + R + '#bsay{display:none}',
   R + '#top #boss{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:16px 12px 22px;gap:2px 8px;align-content:center;align-items:center;box-sizing:border-box;min-height:64px;padding:4px 62px 4px 50px;border:1px solid #6a2a3a;border-radius:10px;background:linear-gradient(180deg,rgba(52,16,28,.97),rgba(20,10,24,.97))}',
   R + '#top #boss>b{grid-area:1/1;font-size:13px;line-height:16px;letter-spacing:0;color:#ffe9e0}' + R + '#top #boss .finph{grid-area:1/2;display:block;order:0}' + R + '#top #boss .finph i{display:none}' + R + '#top #boss .finph small{margin:0;font:600 12px/16px var(--f-11);color:#e8c9ff;white-space:nowrap}',

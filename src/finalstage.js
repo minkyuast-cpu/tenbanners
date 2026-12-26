@@ -78,7 +78,7 @@ function kingShade() {      // 하늘을 덮는 왕의 그림자 (문까지 덮�
   });
 }
 function bakeSky(v, key) {
-  var S = Math.min(2, v.dpr) * v.k0 * (v.lite ? 0.6 : 1), x0 = Math.min(-24, Math.floor((208 - v.W / v.k0) / 2) - 8), w = 208 - x0 * 2, y0 = Math.floor((st.top - 1) * 16 - (st.fix ? v.inset.top / v.k0 : 40)), h = 33 - y0, c = cvs(w * S, h * S), g = c.getContext('2d'), M = MOOD[key] || MOOD.A, q, i;
+  var S = Math.min(2, v.dpr) * v.k0 * (v.lite ? 0.6 : 1), x0 = Math.min(-24, Math.floor((208 - v.W / v.k0) / 2) - 8), w = 208 - x0 * 2, y0 = Math.floor(st.top * 16 - (st.fix ? Math.min(v.inset.top / v.k0, 14) : 40)), h = 33 - y0, c = cvs(w * S, h * S), g = c.getContext('2d'), M = MOOD[key] || MOOD.A, q, i;
   g.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   q = g.createLinearGradient(0, st.top * 16 - 20, 0, 6); q.addColorStop(0, M.s[0]); q.addColorStop(0.55, M.s[1]); q.addColorStop(1, M.s[2]); g.fillStyle = q; g.fillRect(x0, y0, w, -y0 + 1); g.fillRect(x0, 0, -x0, 17); g.fillRect(208, 0, -x0, 17);
   if (M.red) { q = g.createLinearGradient(0, -52, 0, 3); q.addColorStop(0, 'rgba(226,84,58,0)'); q.addColorStop(1 - 0.35 * M.red, 'rgba(206,64,58,' + (0.35 * M.red).toFixed(2) + ')'); q.addColorStop(1, 'rgba(255,170,104,' + (0.8 * M.red).toFixed(2) + ')'); g.fillStyle = q; g.fillRect(x0, -52, w, 55); }
@@ -125,27 +125,40 @@ function warm() {
 function heroPt(v) { var sim = st.sim, h = sim.heroId && sim.byId[sim.heroId], u; if (!h || h.dead) h = sim.cmds()[0]; u = h && v.vu[h.id]; return u ? { x: u.x * 16 + 8, y: u.y * 16 + 3 } : { x: 104, y: 9 * 16 }; }
 function line(g, x0, y0, x1, y1, bow, w, c, a) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bow, (y0 + y1) / 2, x1, y1); g.stroke(); }
 function rowsOf(key) { return st.full || key === 'F' || key === 'G' || key === 'Z' ? 4 : key === 'A' ? 1 : 2; }
-function back(g, v, dt) {
-  if (!st || !v.fin) return; var C = st.C, key = st.look || keyOf(C), t = v.time, cm = v.calmN, R = ropes(C), i, r, x, y, a, sm0 = g.imageSmoothingEnabled, bk = st.bake, sg = v.W + 'x' + v.H + '|' + v.k0.toFixed(3) + '|' + (v.lite ? 1 : 0); g.imageSmoothingEnabled = true;
-  if (!bk || bk.key !== key || bk.sg !== sg) { st.bake = bakeSky(v, key); st.bake.sg = sg; if (bk && bk.sg === sg && !cm) { st.prev = bk; st.prevT = t; } bk = st.bake; st.bakes++; }
-  g.globalAlpha = 1; g.drawImage(bk.cv, bk.x, bk.y, bk.w, bk.h);
-  if (st.prev) { a = 1 - (t - st.prevT) / 0.6; if (a <= 0) st.prev = null; else { g.globalAlpha = a; g.drawImage(st.prev.cv, st.prev.x, st.prev.y, st.prev.w, st.prev.h); g.globalAlpha = 1; } }
-  var hp = heroPt(v); g.lineCap = 'round';
+// 싸움 아래에 깔리는 것 모두. 아무것도 움직이지 않는 동안에는 한 장으로 구워 둔 것을 한 번만 찍는다 (still = 그 한 장을 굽는 중)
+function under(g, v, key, R, t, cm, still) {
+  var i, r, x, y, a, bk = st.bake, n = rowsOf(key), hop = !still && st.cheer > t && !cm ? Math.abs(Math.sin((st.cheer - t) * 7)) : 0; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.lineCap = 'round'; g.drawImage(bk.cv, bk.x, bk.y, bk.w, bk.h);
+  if (st.prev && !still) { a = 1 - (t - st.prevT) / 0.6; if (a <= 0) st.prev = null; else { g.globalAlpha = a; g.drawImage(st.prev.cv, st.prev.x, st.prev.y, st.prev.w, st.prev.h); g.globalAlpha = 1; } }
   for (i = 0; i < 10; i++) {      // 별
-    st.litA[i] += (st.lit[i] - st.litA[i]) * (cm ? 1 : Math.min(1, dt * 7)); a = st.litA[i]; x = starX(i); y = starY(i);
-    if (a < 0.98) { g.globalAlpha = 1 - a; g.drawImage(orbCv(WHO[i].c, 0), x - 15, y - 15, 30, 30); } if (a > 0.02) { g.globalAlpha = a * (cm || v.lite ? 1 : 0.9 + 0.1 * Math.sin(t * 1.7 + i * 2.3)); g.drawImage(orbCv(WHO[i].c, 1), x - 15, y - 15, 30, 30); }
+    a = st.litA[i]; x = starX(i); y = starY(i); if (a < 0.98) { g.globalAlpha = 1 - a; g.drawImage(orbCv(WHO[i].c, 0), x - 15, y - 15, 30, 30); } if (a > 0.02) { g.globalAlpha = a; g.drawImage(orbCv(WHO[i].c, 1), x - 15, y - 15, 30, 30); }
   }
-  for (i = 0; i < 10; i++) {      // 줄: 별에서 손까지. 싸움을 가리지 않게 사람들 아래에 옅게
-    r = R[i]; if ((st.warn[i] > t && r.by === 'hand') || (st.mv[i] != null && t - st.mv[i] < P.move && r.by === 'hand')) continue; x = starX(i); y = starY(i) + 6; var col = AR.WCOL[WHO[i].c], dim = 0.4 + 0.6 * st.litA[i];
-    if (r.by === 'hero') line(g, x, y, hp.x + (i - 4.5) * 0.7, hp.y, 0, 1.1, col, 0.42 * dim);
-    else if (r.by === 'hand') { line(g, x, y, sx(i), sy(i) - 13, 0, 1.6, col, 0.4 * dim); line(g, x, y, sx(i), sy(i) - 13, 0, 0.5, '#ffffff', 0.16 * dim); }
+  for (i = 0; i < 10; i++) {      // 줄: 별에서 손까지. 싸움을 가리지 않게 사람들 아래에 옅게 (맹주에게 간 줄은 맹주를 따라가니 따로 그린다)
+    r = R[i]; if (r.by === 'hero' || (st.warn[i] > t && r.by === 'hand') || (st.mv[i] != null && t - st.mv[i] < P.move && r.by === 'hand')) continue; x = starX(i); y = starY(i) + 6; var col = AR.WCOL[WHO[i].c], dim = 0.4 + 0.6 * st.litA[i];
+    if (r.by === 'hand') { line(g, x, y, sx(i), sy(i) - 13, 0, 1.6, col, 0.4 * dim); line(g, x, y, sx(i), sy(i) - 13, 0, 0.5, '#ffffff', 0.16 * dim); }
     else line(g, x, y, r.by === 'gone' ? x + 5 : sx(i) + 6, r.by === 'gone' ? 30 : sy(i) - 2, 10, 1.1, col, 0.2 * dim);
   }
-  var n = rowsOf(key), hop = st.cheer > t && !cm ? Math.abs(Math.sin((st.cheer - t) * 7)) : 0; if (v.lite) n = Math.min(2, n); g.globalAlpha = 1;
-  g.drawImage(crowdCv(n), -12, 13.35 * 16 - hop * 3 + (st.runIn > t && !cm ? (st.runIn - t) * 60 : 0), 232, n * 7 + 22);      // 뒤에 선 사람들
-  for (var o = 0; o < 10; o++) seat(g, o === 0 ? 1 : o === 1 ? 0 : o, R, t, cm, hop);
-  if (key === 'F' && !st.train) { a = cm ? 0.6 : 0.45 + 0.25 * Math.sin(t * 2.4); g.globalAlpha = a; g.strokeStyle = '#fff6d8'; g.lineWidth = 1; g.beginPath(); g.ellipse(104, 12.9 * 16 - 1, 9, 3.4, 0, 0, PI2); g.stroke(); g.fillStyle = 'rgba(255,240,200,.28)'; g.fill(); g.globalAlpha = 1; }      // 가운데의 빈자리
+  if (v.lite) n = Math.min(2, n); g.globalAlpha = 1; g.drawImage(crowdCv(n), -12, 13.35 * 16 - hop * 3 + (!still && st.runIn > t && !cm ? (st.runIn - t) * 60 : 0), 232, n * 7 + 22);      // 뒤에 선 사람들
+  for (var o = 0; o < 10; o++) seat(g, o === 0 ? 1 : o === 1 ? 0 : o, R, t, cm || still, hop);
+  if (key === 'F' && !st.train) { g.globalAlpha = 0.65; g.strokeStyle = '#fff6d8'; g.lineWidth = 1; g.beginPath(); g.ellipse(104, 12.9 * 16 - 1, 9, 3.4, 0, 0, PI2); g.stroke(); g.fillStyle = 'rgba(255,240,200,.28)'; g.fill(); g.globalAlpha = 1; }      // 가운데의 빈자리
   else if (st.train || key === 'G' || key === 'Z') g.drawImage(once('pike', function () { try { return DS.spriteCanvas(DS.lookName('pike', 10), null, { hd: 1 }); } catch (e) { return cvs(2, 2); } }), 95, 12.9 * 16 - 17, 18, 18);
+}
+function back(g, v, dt) {
+  if (!st || !v.fin) return; var C = st.C, key = st.look || keyOf(C), t = v.time, cm = v.calmN, R = ropes(C), i, a, sm0 = g.imageSmoothingEnabled, bk = st.bake, sg = v.W + 'x' + v.H + '|' + v.k0.toFixed(3) + '|' + v.dpr + (v.lite ? 1 : 0), live = st.cheer > t || st.runIn > t; if (cm) live = false;
+  if (!bk || bk.key !== key || bk.sg !== sg) { st.bake = bakeSky(v, key); st.bake.sg = sg; st.bake.n = ++st.bakes; if (bk && bk.sg === sg && !cm) { st.prev = bk; st.prevT = t; } bk = st.bake; }
+  var sig = bk.n + '|' + (st.full ? 1 : 0) + (st.train ? 1 : 0); if (st.prev) live = true;
+  for (i = 0; i < 10; i++) {
+    a = st.lit[i] - st.litA[i]; if (cm || Math.abs(a) < 0.02) st.litA[i] = st.lit[i]; else { st.litA[i] += a * Math.min(1, dt * 7); live = true; }
+    if (!cm && st.mv[i] != null && t - st.mv[i] < P.move + 0.05) live = true; sig += '|' + R[i].by.charAt(1) + R[i].by.charAt(0) + st.lit[i] + (st.warn[i] > t ? 'w' : '') + (R[i].by === 'hand' && R[i].hp < 0.98 ? Math.round(R[i].hp * 13) + (R[i].hp < 0.4 ? 'r' : '') : '') + (AR.crest(WHO[i].c) ? '' : 'x');
+  }
+  st.live = live; if (live) under(g, v, key, R, t, cm, false);
+  else {
+    var s = st.one; if (!s || s.sig !== sig) {
+      var S = Math.min(2, v.dpr) * v.k0, y1 = 15.6 * 16; if (!s || s.S !== S || s.y !== bk.y || s.x !== bk.x) s = st.one = { cv: cvs(bk.w * S, (y1 - bk.y) * S), S: S, x: bk.x, y: bk.y, w: bk.w, h: y1 - bk.y }; s.sig = sig; st.ones = (st.ones || 0) + 1;
+      var q = s.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, s.cv.width, s.cv.height); q.setTransform(S, 0, 0, S, -s.x * S, -s.y * S); q.imageSmoothingQuality = 'high'; under(q, v, key, R, t, cm, true);
+    } var ql = g.imageSmoothingQuality; g.globalAlpha = 1; g.imageSmoothingEnabled = Math.abs(s.S - v.dpr * v.k) > 0.001; g.imageSmoothingQuality = 'low'; g.drawImage(s.cv, s.x, s.y, s.cv.width / s.S, s.cv.height / s.S); g.imageSmoothingQuality = ql;      // 같은 배율이면 고운 줄이기를 거치지 않는다 (느린 휴대폰에서 값이 크다)
+  }
+  var hp = null; g.lineCap = 'round'; for (i = 0; i < 10; i++) if (R[i].by === 'hero') { hp = hp || heroPt(v); line(g, starX(i), starY(i) + 6, hp.x + (i - 4.5) * 0.7, hp.y, 0, 1.1, AR.WCOL[WHO[i].c], 0.42 * (0.4 + 0.6 * st.litA[i])); }
+  if (!cm && !v.lite) { g.fillStyle = '#ffffff'; for (i = 0; i < 10; i++) if (st.lit[i]) { a = Math.sin(t * 1.7 + i * 2.3); if (a > 0.55) { g.globalAlpha = (a - 0.55) * 1.6; g.fillRect(starX(i) + 3, starY(i) - 4, 1, 1); } } }      // 별이 이따금 반짝인다
   for (i = 0; i < st.gold.length; i++) goldTiles(g, st.gold[i], t, cm);      // 금빛 칸: 들어가 막는다
   g.globalAlpha = 1; g.imageSmoothingEnabled = sm0;
 }
@@ -270,7 +283,7 @@ function heroArt() { var sim = st && st.sim, u = sim && (sim.byId[sim.heroId] ||
 FILM.open = { beats: [5.2], still: 8, start: function () { bgm(null); }, end: function () { bgm('boss'); },
   cues: [[0.5, function () { A('prDrum', 9); }]].concat(ORD.map(function (n, k) { return [1.5 + k * 0.32, function () { A('prDrum', k); A('prStar', k); }]; })).concat([[5.2, function () { A('prHorn'); }], [6.4, function () { A('prLow'); }]]),
   draw: function (g, W, H, T, still, me) {
-    var land = W > H, sp = Math.min(W / 10.6, 96), h = Math.min(sp * 2.4, H * 0.24), y = H * 0.68, i, k, o = still ? 1 : sm(0.7, 2.4, T), R = st ? ropes(st.C) : []; g.fillStyle = '#04030a'; g.fillRect(0, 0, W, H); if (o <= 0) return;
+    var land = W > H, sp = Math.min(W / 10.6, 96), h = Math.min(sp * 2.4, H * 0.24), y = Math.min(H * 0.68, H - 300), i, k, o = still ? 1 : sm(0.7, 2.4, T), R = st ? ropes(st.C) : []; g.fillStyle = '#04030a'; g.fillRect(0, 0, W, H); if (o <= 0) return;
     g.globalAlpha = o; sky(g, W, H, [[0, '#04040d'], [0.45, '#0b0b24'], [0.8, '#231b46'], [1, '#141026']]); g.globalAlpha = 1; specks(g, W, H, o); glow(g, W / 2, y, W * 0.7, '#8a6ad0', 0.22 * o);
     g.fillStyle = '#100b20'; g.beginPath(); g.moveTo(0, y - h * 0.12); g.quadraticCurveTo(W / 2, y - h * 0.24, W, y - h * 0.12); g.lineTo(W, H); g.lineTo(0, H); g.fill(); var hx = W / 2 + sp * 0.5, hy = y + h * 0.62;
     for (k = 0; k < 10; k++) {
@@ -336,7 +349,7 @@ DS.finStage = {
   on: function () { return !!st; }, back: back, front: front, over: over, ev: ev, bubble: bubble, whoIdx: whoIdx, film: film, filmOK: filmOK, filmNext: filmNext, filmEnd: filmEnd, caption: function (t) { caption(null, t); }, filmNow: function () { return fm; }, filmOn: function () { return fm ? fm.k : ''; }, redraw: function () { if (fm && fm.cm) { fm.pv = fm.p || 0; drawFilm(fm, 2); } }, seen: seenOf,
   ask: ask, askOff: askOff, askOn: function () { return ak ? ak.k : ''; }, askGo: function () { if (ak) ak.go('hand'); }, starsOut: starsOut, starOn: starOn, mute: mute, buzz: buzz, beats: function (k) { return FILM[k] && FILM[k].beats || []; },
   cheer: function (s) { if (st && G.view) st.cheer = G.view.time + (s || 1.6); }, runIn: function () { if (st && G.view) st.runIn = G.view.time + 0.8; }, look: function (k) { if (st) st.look = k; }, full: function () { if (st) st.full = 1; }, train: function () { if (st && G.view) { st.train = G.view.time; A('prHorn'); A('boom'); } }, warnOf: function (i) { return !!(st && G.view && st.warn[i] > G.view.time); },
-  info: function () { return { on: !!st, key: st ? st.look || keyOf(st.C) : '', film: fm ? { k: fm.k, t: fm.t, n: fm.n, again: fm.again, err: fm.err || '', cap: fm.cap.textContent } : null, ask: ak ? ak.k : '', lit: st ? st.lit.slice() : [], fix: st ? st.fix : null, top: st ? st.top : 0, bakes: st ? st.bakes : 0, gold: st ? st.gold.length : 0, bub: st ? st.bub.map(function (b) { return b.text; }) : [], train: !!(st && st.train), full: !!(st && st.full) }; }
+  info: function () { return { on: !!st, key: st ? st.look || keyOf(st.C) : '', film: fm ? { k: fm.k, t: fm.t, n: fm.n, again: fm.again, err: fm.err || '', cap: fm.cap.textContent } : null, ask: ak ? ak.k : '', lit: st ? st.lit.slice() : [], fix: st ? st.fix : null, top: st ? st.top : 0, bakes: st ? st.bakes : 0, ones: st ? st.ones || 0 : 0, live: !!(st && st.live), gold: st ? st.gold.length : 0, bub: st ? st.bub.map(function (b) { return b.text; }) : [], train: !!(st && st.train), full: !!(st && st.full) }; }
 };
 // 맺음의 「꼬끼오!」: 해가 뜬다. 뒤에서 본 열 깃발과 한빛탑 (storypic.js 의 pic: 'tenSun')
 if (DS.SCENE6) DS.SCENE6.tenSun = function (p) {
@@ -344,7 +357,7 @@ if (DS.SCENE6) DS.SCENE6.tenSun = function (p) {
   g.save(); glow(g, 0, y - 20, 560, '#fff2c0', 0.85); g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(0, y - 24, 72, 0, PI2); g.fill(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,220,150,.1)'; for (i = 0; i < 14; i++) { var a = -Math.PI * (i + 0.5) / 14; g.beginPath(); g.moveTo(0, y - 24); g.lineTo(Math.cos(a - 0.05) * 1100, y - 24 + Math.sin(a - 0.05) * 1100); g.lineTo(Math.cos(a + 0.05) * 1100, y - 24 + Math.sin(a + 0.05) * 1100); g.fill(); } g.restore();
   g.fillStyle = '#4a2c48'; g.beginPath(); g.moveTo(p.x0, y + 60); g.lineTo(p.x0, y + 4); g.quadraticCurveTo(-240, y - 40, -90, y + 2); g.quadraticCurveTo(60, y - 24, 150, y - 14); g.lineTo(206, y - 74); g.lineTo(222, y - 88); g.lineTo(232, y - 74); g.lineTo(330, y - 6); g.quadraticCurveTo(420, y - 30, p.x1, y); g.lineTo(p.x1, y + 60); g.fill(); AR.tower(g, -210, y + 22, 250, 0.9, 1, 0.9);
   g.fillStyle = '#1d1226'; g.fillRect(p.x0, y + 20, W, p.y1 - y);
-  for (r = 0; r < 6; r++) for (i = -2; i < W / 19; i++) { var z = 9 + r * 5, x = p.x0 + (i + (r % 2) * 0.5) * 19.5, yy = y + 26 + r * r * 7 + 12; g.fillStyle = ['#5a3450', '#4a2a46', '#3c213c', '#301a32', '#26142a', '#1d1024'][r]; g.beginPath(); g.arc(x, yy - z, z * 0.52, 0, PI2); g.fill(); g.fillRect(x - z * 0.55, yy - z * 0.7, z * 1.1, z * 2.4); g.strokeStyle = 'rgba(255,226,160,.7)'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, yy - z, z * 0.52, 3.6, 5.8); g.stroke(); }
+  for (r = 0; r < 6; r++) for (i = -1; i < W / (13 + r * 7); i++) { var z = 10 + r * 6, x = p.x0 + (i + (r % 2) * 0.5) * (13 + r * 7.4), yy = y + 30 + r * r * 7 + r * 8; g.fillStyle = ['#5a3450', '#4a2a46', '#3c213c', '#301a32', '#26142a', '#1d1024'][r]; g.beginPath(); g.arc(x, yy - z, z * 0.52, 0, PI2); g.fill(); g.fillRect(x - z * 0.55, yy - z * 0.7, z * 1.1, z * 2.4); g.strokeStyle = 'rgba(255,226,160,.7)'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, yy - z, z * 0.52, 3.6, 5.8); g.stroke(); }
   for (k = 0; k < 10; k++) AR.flag(g, (k - 4.5) * 72 + (k < 5 ? 10 : -10), y + 286 - Math.pow((k - 4.5) / 4.5, 2) * 40, 210, WHO[ORD[k]].c, 1 + k * 0.2, 1, k < 5 ? -1 : 1);
   if (p.end) p.end(0.35);
 };

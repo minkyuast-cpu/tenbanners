@@ -395,7 +395,7 @@ DS.finArm = function (sim, sc) {
   S = { sim: sim, C: sim.fin, band: null, seen: {}, cnt: null, dawnT: null, q: [], tpN: 0, talk: { q: [], next: 0 }, once: {} };
   if (G.view) { G.view.fin = sim.fin; G.view.finS = S; }
   css(); if (DS.finStage) DS.finStage.arm(sim, sim.fin); if (DS.finHud) DS.finHud.on();
-  S.tm = setInterval(function () { if (live(sim)) talk(); }, 250);
+  S.tm = setInterval(function () { if (!live(sim)) return; if (G.sim !== sim) finOff(); else talk(); }, 250);      // 들판으로 돌아가면 무대를 걷는다
   if (sim.fin.key && sim.fin.ph === 1) setTimeout(function () { if (live(sim) && !S.seen[1] && S.C.ph === 1) phase(1, S.C.hid); }, 120);      // 문 앞에서 바로 시작한다
 };
 function finOff() {
@@ -561,7 +561,7 @@ DS.finLast = function (cb) { if (!S || !S.last) return false; if (cb) S.last.cb.
 var FACE = { king: 'b6_king_free', pippin: 'b6_pippin_free', shara: 'b6_shara_free', tormak: 'b6_tormak_free', warden: 'b6_warden_free', ilva: 'b6_ilva_free', bori: 'knight_soldier' }, VO = { king: ['#ffd257', 147], pippin: ['#cfd6ff', 330], shara: ['#ffb35a', 165], tormak: ['#ff9a5a', 98], warden: ['#b8c8b0', 82], ilva: ['#d9c8ff', 294], bori: ['#ffcf8a', 262] };
 function lastScene() {
   var s = ST(), sim = S.sim, T = TX(), P = act('G'), L = P.seven, host, own = null, cm = calm(); if (!s || s.mute() || !DS.seven || !L || !L.length) return false;
-  S.last = { cb: [] }; if (S.band) closeBand(true); s.askOff(); s.starOn(); s.look('Z'); clearInterval(S.tm); hold(); try { DS.Audio.bgm(null); } catch (x) {}
+  S.last = { cb: [] }; if (S.band) closeBand(true); s.askOff(); s.starOn(); s.look('Z'); hold(); try { DS.Audio.bgm(null); } catch (x) {}
   var b = document.querySelector('#toast'); if (b) b.classList.remove('on');
   function fin() { if (!S || !S.last) return; var c = S.last.cb; S.last = null; letGo(); if (own) own.remove(); c.forEach(function (f) { try { f(); } catch (x) { if (DS.DEBUG) throw x; } }); }
   function blow() { if (!live(sim)) return; if (own) { own.remove(); own = null; } if (!s.film('last', { at: function (n) { s.caption(n ? T.dawnBreak : T.dawnSub); } }, fin)) { if (DS.vban) DS.vban('win', T.dawnBreak || '', T.dawnSub || '', 1800); A('mon_bell'); setTimeout(function () { if (live(sim)) fin(); }, 2100); } }
@@ -714,7 +714,10 @@ if (VP) VP.drawFin = function (g, L, dt) {
   St.vig = (St.vig || 0) + (dark - (St.vig || 0)) * Math.min(1, dt * 1.4);
   if (St.vig > 0.01) {
     if (this.lite || cm) { g.fillStyle = 'rgba(10,6,22,' + (St.vig * 0.35).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
-    else { var vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7); vg.addColorStop(0, 'rgba(10,6,22,0)'); vg.addColorStop(1, 'rgba(10,6,22,' + St.vig.toFixed(3) + ')'); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+    else {      // 한 번 구워 둔 가장자리를 늘여 찍는다 (프레임마다 새로 칠하면 느린 휴대폰에서 무겁다)
+      var vc = St.vigC; if (!vc || vc.w0 !== W || vc.h0 !== H) { vc = St.vigC = document.createElement('canvas'); vc.w0 = W; vc.h0 = H; vc.width = Math.ceil(W / 4); vc.height = Math.ceil(H / 4); var vx = vc.getContext('2d'), vg = vx.createRadialGradient(W / 8, H / 8, Math.min(W, H) / 16, W / 8, H / 8, Math.max(W, H) * 0.175); vg.addColorStop(0, 'rgba(10,6,22,0)'); vg.addColorStop(1, 'rgba(10,6,22,1)'); vx.fillStyle = vg; vx.fillRect(0, 0, vc.width, vc.height); }
+      var va = g.globalAlpha, vs = g.imageSmoothingEnabled, vq = g.imageSmoothingQuality; g.globalAlpha = St.vig; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(vc, 0, 0, W, H); g.globalAlpha = va; g.imageSmoothingEnabled = vs; g.imageSmoothingQuality = vq;
+    }
   }
   if (St.dawnT != null) {
     var e2 = t - St.dawnT, a2 = Math.max(0, Math.min(1, e2 / (cm ? 0.6 : 1.8))) * (e2 > 5 ? Math.max(0, 1 - (e2 - 5) / 2) : 1);
