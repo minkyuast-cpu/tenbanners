@@ -13604,13 +13604,18 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.4.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.4.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.4.4';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.4.4';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.4.4', date: '2026-12-26', tag: '화면', title: '흔들림 없이',
+    lead: '움직임 줄이기를 켠 분의 화면을 고쳤습니다.',
+    items: [
+      ['고침', '움직임 줄이기를 켜면 세게 맞을 때도 화면이 흔들리지 않습니다.']
+    ] },
   { ver: '7.4.3', date: '2026-12-26', tag: '기술 구경', title: '밀려난 자리',
     lead: '한 사람을 여러 번 때린 걸까요? 한 번에 여럿을 맞힌 걸까요? 기본과 각성을 나란히 놓고 보세요.',
     items: [
@@ -13620,11 +13625,6 @@ DS.NOTES = [
       ['고침', '한 사람을 미는 기술을 구경할 때 뒤에 선 적에게 막히던 자리를 비웠어요. 뒤까지 미는 기술은 두 적을 앞뒤로 세워 보여 줘요.'],
       ['고침', '도감과 기술 구경에도 바뀐 연격과 밀기 설명이 나옵니다. 적의 공격이나 방어를 낮추는 기술은 약화로 찾을 수 있어요.'],
       ['고침', '비병과 창병, 사교의 11단 직업은 이제 혈월백작입니다. 소개 글과 직업 이름의 작위를 맞췄어요.']
-    ] },
-  { ver: '7.4.2', date: '2026-12-26', tag: '우편', title: '선물이 도착했어요',
-    lead: '한 분께 보내는 선물 편지를 더했습니다.',
-    items: [
-      ['선물', '받는 분이 하던 판을 이어서 열면 편지가 보입니다. 「받기」를 누르면 바로 들어옵니다.']
     ] },
   { ver: '7.4.1', date: '2026-12-26', tag: '위인과 초월', title: '각성의 두 얼굴과 해룡무신',
     lead: '도감에서 같은 위인의 두 모습을 번갈아 보세요. 눈빛부터 손에 든 무기까지 더 또렷해졌어요.',
@@ -27401,12 +27401,14 @@ DS.GIFT_MAIL = [{ id: 'xmas26', t: '성탄 선물이 왔어요', b: '함께해 �
   // 6.8.2 (주인 요청): 한 사람에게만 가는 편지. to = 처음에 적은 이름(DS.playerName)을 바꾼 값 (저장소가 공개라 이름은 적지 않는다). 새로 시작한 판에는 가지 않는다
   { id: 'to1226a', to: '1ggeg22', t: '이세계에서 온 편지', b: '열겜에 감사드립니다...', from: '이세계의 관장자 찡규민', gold: 1000000, before: '6.8.2' },
   // 7.4.2 (주인 요청): 한 사람에게만 가는 편지
-  { id: 'to1226b', to: '1ywx18j', t: '선물이 도착했어요', b: '100만 골드와 영웅 모집권 30장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', gold: 1000000, tk: 30, before: '7.4.2' }];
+  { id: 'to1226b', to: '1ywx18j', t: '선물이 도착했어요', b: '100만 골드와 영웅 모집권 30장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', gold: 1000000, tk: 30, before: '7.4.2' },
+  { id: 'to1226c', to: '1ywx18j', t: '선물이 도착했어요', b: '강화 보호 부적 20장과 100만 골드를 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', gold: 1000000, prot: 20, before: '7.4.4' },
+  { id: 'to1226d', to: '1ggeg22', t: '선물이 도착했어요', b: '강화 보호 부적 5장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', prot: 5, before: '7.4.4' }];
 DS.giftTo = function (n) { n = String(n == null ? '' : n).replace(/[\[\]\s]/g, '').toLowerCase(); var a = 2166136261; for (var i = 0; i < n.length; i++) { a ^= n.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(36); };
 function giftMine(g, s) { return !g.to || g.to === DS.giftTo(DS.playerName ? DS.playerName(s) : ''); }
 function giftLetter(g, fresh) {
   var m = { id: g.id, t: g.t, b: g.b, from: g.from };
-  ['tk', 'gold', 'ltk', 'wtk'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
+  ['tk', 'gold', 'ltk', 'wtk', 'prot'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
   if (fresh) m.nw = 1;
   return m;
 }
@@ -27450,6 +27452,7 @@ DS.giftClaim = function (s, ids) {
     if (g.gold) s.gold = (+s.gold || 0) + g.gold;
     if (g.ltk) s.tickets = (+s.tickets || 0) + g.ltk;      // 5.32.0: 모집권은 한 가지
     if (g.wtk) s.tickets = (+s.tickets || 0) + g.wtk;
+    if (g.prot) { s.items = s.items || {}; s.items.prot = Math.max(0, Math.round(+s.items.prot || 0)) + g.prot; }      // 강화 보호 부적: 가진 수에 그대로 더한다
     if (g.pwi) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + g.pwi);
     (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
     taken.push(m);
@@ -38068,6 +38071,7 @@ V.frame = function (dt, evs) {
   if (this.snap) { this.cam.x = tx; this.cam.y = ty; this.snap = false; }
   else { var a = Math.min(1, dt * 8); this.cam.x += (tx - this.cam.x) * a; this.cam.y += (ty - this.cam.y) * a; }
   var sx = 0, sy = 0;
+  if (this.shake > 0 && calmFx()) this.shake = 0;      // 움직임 줄이기에서는 맞는 흔들림도 없다
   if (this.shake > 0) { this.shake -= dt; sx = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); sy = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); }
   var s = this.dpr * k, ox = -Math.round((this.cam.x + sx) * s), oy = -Math.round((this.cam.y + sy) * s);
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -54315,14 +54319,14 @@ function showPerk(p, cb) {
 // 이어받은 저장에 쌓인 소식 (업데이트 선물 등)
 // 5.15.0 선물 우편. 봉투를 열어도 받기를 누르기 전에는 저장을 건드리지 않는다.
 function giftSummary(letters, mode) {
-  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', gold: '골드' }, parts = [];
+  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', prot: '강화 보호 부적', gold: '골드' }, parts = [];
   Object.keys(names).forEach(function (k) {
     var n = letters.reduce(function (a, m) { return a + (m[k] || 0); }, 0);
     if (!n) return;
     var label = names[k], qty = k === 'gold' ? fmtN(n) : '×' + n;
-    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml('misc', k === 'gold' ? 'gold' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
+    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml(k === 'prot' ? 'item' : 'misc', k === 'gold' ? 'gold' : k === 'prot' ? 'prot' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
     else if (mode === 'receipt') parts.push(k === 'gold' ? qty + '골드' : label + ' ' + n + '장');
-    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : label.split(' ')[0]) + ' ' + qty + '</i>');
+    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : k === 'prot' ? '보호 부적' : label.split(' ')[0]) + ' ' + qty + '</i>');
   });
   return parts.join(mode === 'receipt' ? ', ' : '');
 }
