@@ -13797,13 +13797,21 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.1.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.1.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.1.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.1.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.1.2', date: '2026-12-26', tag: '결투와 장비', title: '다음 승부까지 6초',
+    lead: '가위바위보와 필살 대결 사이에 최소 6초 동안 싸움이 이어집니다.',
+    items: [
+      ['변경', '결과가 사라진 뒤부터 6초를 셉니다. 그사이에 필살기를 쓰면 바늘을 맞추지 않아도 바로 나갑니다.'],
+      ['변경', '전투를 1배속으로 맞췄습니다. 기록 상대와 싸울 때도 실시간 결투와 같은 빠르기로 진행됩니다.'],
+      ['변경', '전설을 비롯해 새로 얻는 장비는 잠기지 않습니다. 전설은 팔 것만 직접 고르세요.'],
+      ['안내', '기존 저장을 처음 열 때 모든 장비의 잠금이 한 번만 풀립니다. 지키고 싶은 장비는 가방에서 다시 잠가 주세요.']
+    ] },
   { ver: '8.1.1', date: '2026-12-26', tag: '가방', title: '필요한 것부터 꺼내요',
     lead: '가방을 열면 장비부터 보입니다. 두 번째 세대부터는 마지막 싸움에 바로 도전할 수 있습니다.',
     items: [
@@ -17181,7 +17189,7 @@ DS.enemySpec = function (type, L, o) {
 DS.START_TICKETS = 0;
 DS.newSave = function (name, heroCls) {
   var s = {
-    v: DS.SAVE_V || 11, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
+    v: DS.SAVE_V || 11, lock: {}, name: name || '맹주', nid: 1, chars: {}, party: [], hero: 0, gold: 300,
     items: { herb: 5, mana: 2, endo: 1 }, cleared: {}, visited: { haemil: true },
     gear: {}, mercs: [], mnid: 1, sortie: [], tickets: DS.START_TICKETS, pity: 0, fallen: [],
    
@@ -18622,7 +18630,6 @@ function putGear(save, id, src) {
   if (g.grade < 4 && DS.hlOf && DS.hlOf(save, id) && !better(save, g)) { save.gold += g.sell; d.sold = g.sell; return d; }      // 4.2.0: 보통 유품과 같은 물건은 겹치지 않는다 (겹치면 모두 유품이 된다). 지금 입은 것보다 좋으면 남긴다
   if (g.grade < 2 && plainCount(save) >= DS.DROP.plain.bag && !better(save, g) && sellWorst(save, g, d)) return d;      // r37: 보통 장비가 넘치면 쓸 데 없는 것은 그 자리에서 판다
   save.gear[id] = (save.gear[id] || 0) + 1;
-  if (g.hi || g.grade >= 5) save.lock[id] = 1;      // 높은 굴림의 유니크와 전설은 잠긴 채로 들어온다 (잘못 파는 일을 막는다)
   if (g.grade >= 4) ghNew(save, id, src);
   if (d.out && DS.ghTidy) DS.ghTidy(save);
   return d;
@@ -18750,7 +18757,7 @@ DS.lootRetro = function (save) {
     if (!save.cleared[s.id]) return;
     bossKeys(s).forEach(function (b) {
       var u = uniqFrom(b); if (!u || save.lootGot[b]) return;
-      save.lootGot[b] = 1; save.gear[u] = (save.gear[u] || 0) + 1; save.lock[u] = 1; got.push(u);
+      save.lootGot[b] = 1; save.gear[u] = (save.gear[u] || 0) + 1; got.push(u);
     });
   });
   return got;
@@ -19050,7 +19057,7 @@ function pickLine(save, si) {
   });
   h += '</span>';
   var none = si.n ? ' <button class="lnk" data-loot-pick="none">해제</button>' : '';
-  if (pickG === 5) return h + '<span class="bpn">전설은 잠금을 풀고 직접 고른다. ' + (si.n ? '전체 ' + si.n + '점 선택' + none : '') + '</span>';
+  if (pickG === 5) return h + '<span class="bpn">전설은 팔 것만 직접 고른다. ' + (si.n ? '전체 ' + si.n + '점 선택' + none : '') + '</span>';
   if (pickG) {
     var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
@@ -27245,7 +27252,7 @@ Object.keys((DS.LORE && DS.LORE.cast) || {}).forEach(function (k) {
 // 열 개의 깃발 — 저장: 판 올림(이어받기), 손상 복구, 회귀자 기록
 var DS = globalThis.DS = globalThis.DS || {};
 // 새로 시작할 때와 옛 저장을 읽을 때 같은 빠르기로 맞춘다. 큰 기술처럼 따로 정한 연출 시간은 살린다.
-DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
+DS.spdOf = function (v) { return v === 1.5 || v === 2 ? v : 1; };
 (function () {
 'use strict';
 // 4.0 (㉑): 4.0 은 모두 새로 시작한다 — 새 키 tenbanners_v2 에 새 저장(v10)만 쓰고 읽는다. 옛 저장(tenbanners_v1 과 그 _bak · 클라우드 v9 문서 · 이사 코드)은
@@ -27257,7 +27264,7 @@ DS.spdOf = function (v) { return v === 1 || v === 2 ? v : 1.5; };
 //   옛 저장(tenbanners_v4 · tenbanners_v3)은 지우지 않고 보관만 한다. 클라우드 문서(saves4)의 v13 저장은 「옛 판」으로 안내만 하고(DS.SAVE_ERA), 새로 시작한 저장을 올리면 그 문서를 덮는다.
 //   read() 는 v12 · v13 을 여전히 옮길 수 있다 (시험의 옛 저장 · 판 올림 길) — 이어 하지 않게 막는 것은 키(load) · isOld(클라우드 · 이사 코드)다.
 var KEY = 'tenbanners_v5', OLD = 'tenbanners_v4', OLD1 = 'tenbanners_v3', META = 'tenbanners_meta', LEGACY = 'darksaver_muta_v1';
-DS.SAVE_V = 15;      // 5.56.1: v14의 어스름의 문을 32번으로 옮긴다.
+DS.SAVE_V = 16;      // 8.1.2: 갖고 있던 장비의 잠금을 한 번만 푼다.
 DS.SAVE_ERA = 14;    // 2.7.1: 이어 할 수 있는 가장 옛 「시대」 — 이보다 옛 저장은 클라우드 · 이사 코드에서 옛 판으로 안내만 한다
 //      // 2.2.0 「한 사람 한 사람」: v12 → v13 판 올림 (가솔·막사가 없어졌다 — MIGRATE[12]). 키·클라우드 문서(tenbanners_v4 · saves4)는 그대로
 // 2.2.3 끝없는 갱도: s.pitBest = 깬 가장 깊은 층(0 = 아직) · s.pitCur = 마지막으로 들어간 층 · s.pit = 열린 다음 층(옛 칸, pitBest + 1) · s.pitV = 2 (새 셈).
@@ -27420,6 +27427,10 @@ var MIGRATE = {
     if (r && +r.best === 30) r.best = 32;
     if (r && Array.isArray(r.hist)) r.hist.forEach(function (h) { if (h && +h.top === 30) h.top = 32; });
     s.v = 15;
+  },
+  15: function (s) {   // 장비의 잠금만 초기화한다. 다음에 직접 잠근 것은 그대로 둔다.
+    s.lock = {};
+    s.v = 16;
   }
 };
 // 2.2.0 판 올림: 가주는 그대로 · 맹주 집 사람(핏줄 아이·배우자·물러난 선대)은 맹주 가문의 가문원 · 옛 가솔과 막사의 사람은 모두 막사로 (떠나는 이도 돌려받는 골드도 없다)
@@ -27578,7 +27589,7 @@ DS.fixSave = function (s) {
     delete m.it;
   });
   if (gone > 0) { s.gold = (+s.gold || 0) + gone; Object.defineProperty(s, '_goneGold', { value: gone, configurable: true }); }
-  if (s.lock != null && (typeof s.lock !== 'object' || Array.isArray(s.lock))) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
+  if (!s.lock || typeof s.lock !== 'object' || Array.isArray(s.lock)) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
   var soNew = !Array.isArray(s.sortie);      // 2.2.8: 출전 칸이 없던 옛 저장 — 맨 끝(모든 정리 뒤)에 가장 센 둘로
   if (s.sortieBack != null) { var sbk = s.sortieBack; if (!sbk || typeof sbk !== 'object' || !Array.isArray(sbk.h)) delete s.sortieBack; else s.sortieBack = { h: sbk.h.map(Number).filter(function (h) { return own(s.chars, h); }).slice(0, 2), g: Math.max(0, Math.min(2, Math.round(+sbk.g || 0))) }; }      // 7.4.0
   if (s.sortie != null) {      // 2.2.8 출전 (맹주 밖 가주 둘): [{ h: 가문 번호, m: 가주 번호, n: 이름 }] — 깨진 칸은 걷고, 없으면 DS.sortieFix 가 가장 센 둘로 (옛 저장)
@@ -31059,10 +31070,9 @@ function rosterCats(sv) {
   DS.charList(sv).forEach(function (c) { var G = DS.CLS_GEAR && DS.CLS_GEAR[c.cls]; if (G) G.w.concat(G.a).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); });
   return o;
 }
-function giveGear(sv, id, at) {      // loot.js 의 putGear 와 같게: 가방에 넣고, 높은 굴림·전설은 잠그고, 내력(얻은 해·곳)을 남긴다
+function giveGear(sv, id, at) {      // loot.js 의 putGear 와 같게: 가방에 넣고, 내력(얻은 해·곳)을 남긴다
   var g = DS.gear && DS.gear(id); if (!g) return null;
   sv.gear = sv.gear || {}; sv.gear[id] = (sv.gear[id] || 0) + 1;
-  if (g.hi || g.grade >= 5) { if (!sv.lock || typeof sv.lock !== 'object') sv.lock = {}; sv.lock[id] = 1; }
   if (g.grade >= 4) {
     if (!sv.gh || typeof sv.gh !== 'object' || Array.isArray(sv.gh)) sv.gh = {};
     if (!Object.prototype.hasOwnProperty.call(sv.gh, id)) { var r = { h: [], at: String(at || '').slice(0, 24), w: 1 }; try { var y = DS.calNow ? DS.calNow(sv).yr : null; if (y != null) r.y = y; } catch (x) {} sv.gh[id] = r; }
@@ -38469,7 +38479,7 @@ V.frame = function (dt, evs) {
   var fxl = DS.fxLite(); this.fxK = fxl ? 0.55 : 1; this.lite = fxl || this.lowFx;      // 2.2.5 설정 「효과」 (가볍게: 알갱이 절반 남짓 · 덧그림 없이) · 느린 기기(lowFx)는 덧그림만 줄인다
   // r7: 프레임이 꾸준히 늦으면(평균 28ms↑, 중저가 폰) 이 장면 동안은 덧그림(빛·물비늘·비)을 끈다 — 켰다 껐다 하지 않게 장면 끝까지 유지
   this.ema = (this.ema || 0.016) * 0.97 + dt * 0.03; if (!this.lowFx && this.ema > 0.028 && this.time > 3) this.lowFx = true;
-  var Gs = DS.G && DS.G.save; this.spd = (this.liveDuel ? 1 : DS.spdOf(Gs && Gs.opt && Gs.opt.speed)) * (this.pace || 1);      // 실시간 결투는 상대와 같은 시계로 본다
+  var Gs = DS.G && DS.G.save; this.spd = this.pace || (this.liveDuel ? 1 : DS.spdOf(Gs && Gs.opt && Gs.opt.speed));      // 결투와 무술대회는 지정한 빠르기에 본편 배속을 덧붙이지 않는다
   if (this.spot) this.spd = Math.min(this.spd, 1);      // 2.12.1: 큰 기술 동안은 1배속 (game.js 가 엔진도 1배로 묶는다)
   this.spdV = Math.max(Math.min(1, this.pace || 1), Math.min(2, this.spd));      // 1.0.4: 화면의 걸음·예고도 배속을 따른다 (전에는 걸음 그림이 늘 1배속이라 필드에서 배속이 안 먹는 것처럼 보였다)
   if (this.skClock) this.skClock();      // 2.7 기술 연출의 게임 시계 (사건을 받기 전에)
@@ -63314,7 +63324,7 @@ function loop(now) {
   if (ST.koAt) { var kt = (now - ST.koAt) / 1000; slow = kt < 1.3 ? 0.28 : 1; }
   try {
     ST.view.pace = !ST.hall ? 1 : (D.rps || D.clash) && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
-    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.spdOf() * (DS.DUEL_PACE || 1), false, dt) : D.step(dt * DS.spdOf());
+    if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.DUEL_PACE, false, dt) : D.step(dt);
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
     if (ST.view.W !== ST.view.cv.clientWidth || ST.view.H !== ST.view.cv.clientHeight) ST.view.resize();      // 7.3.3: 싸움터의 크기가 바뀌면 다시 잰다
     ST.view.frame(dt * slow, evs);
@@ -65619,7 +65629,6 @@ DS.hlMake = function (s, ch, who) {
     var y = yrNow(s), hn = ''; try { hn = DS.flagHouse ? DS.flagHouse(s, ch.cls) || '' : ''; } catch (x) { hn = ''; }
     r.hl = { n: str(who.n, 12), p: +who.p || 0, lw: str(who.lw, 24), at: str(who.at, 24), hc: ch.id, hn: str(hn || (DS.flagName ? DS.flagName(ch.cls, s) : ''), 16), k: who.k === 'h' ? 'h' : 'c', N: 1, g: DS.egGen ? DS.egGen(s) : 1 };
     if (y != null) r.hl.y = y;
-    s.lock[id] = 1;
     made = { id: id, sl: sl };
     return true;
   });
@@ -125921,9 +125930,9 @@ DS.rpsAttach = function (D, o) {
   var gr = o.ab ? DS.duelGrit(o.ab[0], o.ab[1]) : [1, 1]; D.grit = { arA: gr[0], arB: gr[1] }; [D.A, D.B].forEach(function (u) { var f = D.grit[u.id]; if (f > 1) u.mhp = u.hp = Math.round(u.mhp * f); });
   D.heat = function () { return Math.min(HT.max, 1 + Math.floor(sim.t / HT.every)); };
   D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0;
-  // 결투 속도에 맞춘 전투 시간으로 센다. 선택창과 결과를 보는 시간은 제외한다.
+  // 안내창이 닫힌 뒤 결투 시계로 6초. 기록 상대의 전투 배속이나 결과를 보는 시간은 넣지 않는다.
   D.promptAt = 0;
-  D.restPrompt = function () { D.promptAt = sim.t + 3 * DS.DUEL_PACE; }; D.rlog = [];
+  D.restPrompt = function () { D.promptAt = D.wt + 6; }; D.rlog = [];
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
@@ -125988,7 +125997,7 @@ DS.rpsAttach = function (D, o) {
     var was = sim.t, ev = step0(dt, one), el = sim.t - was;
     if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
     ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
-    if (!D.done && !D.ko && !D.clash && sim.t >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
+    if (!D.done && !D.ko && !D.clash && D.wt >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
   D.run = function (max) { D.fast = 1; return run0(max); };
@@ -126118,7 +126127,7 @@ DS.duelFun = function (D, o) {
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.cast = function (u, id, tgt, free) {
     var K = S[id];
-    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || sim.t < D.promptAt || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
+    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || D.wt < D.promptAt || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
     if ((u.fx && u.fx.seal) || u.ult !== id || !((u.uc || 0) >= 100) || u.gauge < this.skCost(u, K) || (u.mp || 0) < DS.skMpU(u, K) || u.cd[id] > 0) return cast0.call(this, u, id, tgt, free);
     D.clash = { id: ++C.id, by: u.id, sk: id, tgt: tgt || null, t: 0, pick: { arA: null, arB: null }, res: null, wait: o.live ? F.live : F.me };
     return true;
