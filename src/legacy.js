@@ -122,12 +122,13 @@ function since(s, t0, t) { var n = 0; logs(s).forEach(function (e) { if (e && e.
 //   가계도 밖의 사람(가문원 · 혼인하지 않은 가주)은 빈 관이 없으면 가계 기록이 생기지 않는다(lineage.js DS.linMercDied) — 예전에는 깃대에 이름이 열 개여도 「잃은 사람 없음」으로 나왔다.
 //   추모 기록의 때: f.tm (2.6.1 부터 적는다) → 가계 기록의 때 → 없으면 바로 앞 기록의 때 (추모 기록은 쓰러진 차례대로다)
 function lostSince(s, t0) {
-  var n = since(s, t0, 'death'), P = (s.lin && s.lin.P) || {}, last = 0;
+  var n = since(s, t0, 'death'), P = (s.lin && s.lin.P) || {}, last = 0, dead = {};
+  logs(s).forEach(function (e) { if (e && e.t === 'death' && P[e.a] && P[e.a].snap && P[e.a].snap.id) dead[P[e.a].snap.id] = 1; });      // 8.1.0: 7.10.2 에서 이어지지 않은 채 남은 기록도 부대원 번호로 알아본다
   (s.fallen || []).forEach(function (f) {
     if (!f || typeof f !== 'object') return;
     var p = f.pid && P[f.pid], tm = f.tm != null && isFinite(+f.tm) ? +f.tm : p && p.d && p.d.tm != null ? +p.d.tm : null;
     if (tm != null) last = tm; else tm = last;
-    if ((p && p.d) || /천수/.test(f.why || '')) return;      // 가계 기록에 죽음이 적혔으면 위에서 셌다 · 천수는 잃은 것이 아니다
+    if ((p && p.d) || (f.id && dead[f.id]) || /천수/.test(f.why || '')) return;      // 가계 기록에 죽음이 적혔으면 위에서 셌다 · 천수는 잃은 것이 아니다
     if (tm >= t0) n++;
   });
   return n;

@@ -416,7 +416,7 @@ DS.linMercDied = function (s, m, at, why) {
   var fl = s.fallen, fr = fl && fl.length ? fl[fl.length - 1] : null; if (fr && m.id && fr.id === m.id && fr.tm == null) fr.tm = Math.round(s.time || 0);      // 2.6.1: 추모 기록에 쓰러진 때 — 가계 기록이 없는 사람도 「싸우다 잃은 사람」 셈에 든다 (legacy.js lostSince)
   var P = L0(s).P, p = m.pid && P[m.pid] && P[m.pid].m === m.id ? P[m.pid] : null, fb = m.h && m.o && s.chars[m.o] ? m.o : 0;      // ⑭-3: 쓰러질 때 깃발을 들고 있었는가
   if (!p && !fb && !(s.eg && s.eg.pass)) return evs;      // 가계도 밖의 부대원은 영웅관 추모 목록에 남는다.
-  if (!p) { mercFix(m); p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, type: m.type, g: m.g, m: 0, gv: 1, ttl: m.ttl }); }
+  if (!p) { mercFix(m); p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, type: m.type, g: m.g, m: 0, gv: 1, ttl: m.ttl }); if (fr && m.id && fr.id === m.id && !fr.pid) fr.pid = p.id; }      // 8.1.0: 새로 만든 가계 기록과 추모 기록을 잇는다 (한 사람을 두 번 세지 않게)
   p.type = m.type; p.g = m.g; p.n = m.n; p.st = 'dead'; p.m = 0; p.snap = snapMerc(m); if (m.lw) p.lw = String(m.lw).slice(0, 24);      // r32: 마지막 한마디
   fallTk(s, p);
   p.d = { at: at || '', why: why || '전사', s: scnN(s), tm: Math.round(s.time || 0), fr: 1 };
