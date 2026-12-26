@@ -359,12 +359,17 @@ X.kind('palp_storm', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 // 뼈대가 비친다: 맞는 순간 적의 몸이 검푸르게 꺼지고 흰 뼈가 번쩍 (한 싸움에 두 번까지)
 X.kind('palp_bone', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x = t[0], y = t[1] - 14, a = f < 0.5 ? 1 : (1 - f) * 2, S = p.big ? 1.25 : 1.1, i;
+  var t = U.follow(V, p), x = t[0], y = t[1] - 22, a = f < 0.5 ? 1 : (1 - f) * 2, S = p.big ? 1.3 : 1.15, sd = V.calmN ? 3 : Math.floor(time * 24), i, s;
   frame(g, x, y, 0, function () {
-    g.scale(S, S); g.globalAlpha = a * 0.8; g.fillStyle = PA.deep; disc(g, 0, -10, 9, 9); g.fill(); poly(g, [-9, -2, 9, -2, 11, 16, 5, 30, -5, 30, -11, 16]);      // 몸의 그림자
-    g.globalAlpha = a; g.fillStyle = PA.bone; disc(g, 0, -10, 6.4, 6.8); g.fill();
-    g.fillStyle = PA.deep; g.fillRect(-3.4, -11.5, 2.4, 2.6); g.fillRect(1, -11.5, 2.4, 2.6);      // 눈구멍
-    g.fillStyle = PA.bone; g.beginPath(); seg(g, 0, -3, 0, 18, 2, 1); for (i = 0; i < 3; i++) { seg(g, -1, 1 + i * 3.6, -7, 4 + i * 3.6, 1.4, 1); seg(g, 1, 1 + i * 3.6, 7, 4 + i * 3.6, 1.4, 1); } seg(g, -1, 0, -10, 10, 1.4, 1); seg(g, 1, 0, 10, 10, 1.4, 1); seg(g, -1, 18, -4, 30, 1.6, 1); seg(g, 1, 18, 4, 30, 1.6, 1); g.fill();      // 등뼈 · 갈비 · 팔 · 다리
+    g.scale(S, S); g.globalAlpha = a * 0.8; g.fillStyle = PA.deep; disc(g, 0, -12, 10, 11); g.fill(); poly(g, [-12, -2, 12, -2, 10, 18, 0, 22, -10, 18]);      // 머리와 몸통의 검푸른 그림자 (허리 아래는 없다)
+    g.globalAlpha = a; g.fillStyle = PA.bone; g.beginPath(); disc(g, 0, -14, 7.4, 7, 1); poly(g, [-5.6, -11, 5.6, -11, 4.2, -4, -4.2, -4], 1); g.fill();      // 머리뼈와 턱
+    g.fillStyle = PA.deep; g.beginPath(); disc(g, -2.9, -13.5, 2.2, 2.5, 1); disc(g, 2.9, -13.5, 2.2, 2.5, 1); poly(g, [0, -11.4, 1, -9.4, -1, -9.4], 1); for (i = -2; i <= 2; i++) g.rect(i * 1.6 - 0.4, -7, 0.8, 2.4); g.fill();      // 눈구멍 · 코 · 이 사이
+    g.lineCap = 'round'; g.strokeStyle = PA.bone;
+    g.lineWidth = 2; g.beginPath(); g.moveTo(0, -3); g.lineTo(0, 16); for (s = -1; s <= 1; s += 2) { g.moveTo(0, -1.5); g.lineTo(s * 7, -2); g.lineTo(s * 13, -10); g.lineTo(s * 17, -20); } g.stroke();      // 등뼈 · 빗장뼈 · 벌린 두 팔
+    g.lineWidth = 1.5; g.beginPath(); for (i = 0; i < 4; i++) for (s = -1; s <= 1; s += 2) { var ry = 1.5 + i * 3.3; g.moveTo(0, ry); g.quadraticCurveTo(s * (10 - i), ry - 1, s * (8 - i * 0.8), ry + 3); } g.stroke();      // 굽은 갈비뼈 네 쌍
+    g.lineWidth = 1; g.beginPath(); for (s = -1; s <= 1; s += 2) for (i = 0; i < 4; i++) { var an = -PI / 2 + s * (0.1 + i * 0.32); g.moveTo(s * 17, -20); g.lineTo(s * 17 + cos(an) * 6 * s * s, -20 + sin(an) * 6); } g.stroke();      // 손가락뼈
+    g.globalAlpha = a * 0.85; g.fillStyle = PA.b; g.beginPath(); for (i = 0; i < 3; i++) bolt1(g, (i - 1) * 6, 16, (i - 1) * 9 + (hs(i, sd) - 0.5) * 8, 32, 3, 3, sd + i * 5, 1.2); g.fill();      // 허리 아래는 번개에 흐려진다
+    g.lineCap = 'butt';
   });
   g.globalAlpha = 1;
 } });
