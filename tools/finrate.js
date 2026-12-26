@@ -1,6 +1,6 @@
 // 전민 — 32화 마지막 싸움 재기 (final.js). 봇이 32화 앞까지 실제로 키운 판(BOTSNAP=폴더 node tools/bot.js <병과> <씨앗> → <병과>_<씨앗>_32.json)으로 싸운다.
 //   timeout 110 node tools/finrate.js <폴더> <상태들> [판마다 시도=6]
-//   상태: rec 81레벨 · nat 봇이 닿은 그대로 · t10 10단 100 · t10g 각성 · 장비 +10 · a1 11단 105 하나 + 10단 둘 · a3 11단 105 셋 · a3x 110 셋 · +15
+//   상태: rec 81레벨 · nat 봇이 닿은 그대로 · t10 10단 100 · t10g 각성 · 장비 +10 · a1 11단 105 하나 + 10단 둘 · a3 11단 105 셋 · a3x 110 셋 · +15 · L88 처럼 적으면 셋 모두 그 레벨
 //   TRY=n 진 횟수 (0 = 첫 도전, 기본) · GEN=2 다음 세대의 장 · TRIO=0 삼합기 없이 · V=1 공격마다 몇 대 · 부대마다 · F=mag 그 판만 · Q='{"scale":{"king":[50,16]}}' DS.FINAL 을 덮어 잰다 · WALL=90 이만큼(초) 지나면 스스로 멈춘다
 //   자동이고 물러나지 않는다. ph 는 고비마다의 가운데 초 [A, B, C, D, E, F, G] · fell 쓰러진 가주 · real 받아 줄 사람이 없어 정말로 떠난 이 · end 진 판이 멈춘 고비
 'use strict';
@@ -14,6 +14,7 @@ const CL = ['inf', 'cav', 'fly', 'mar', 'pike', 'arc', 'cle', 'mon', 'mag', 'sha
 const ST = { rec: [81, 0, 0, 0], nat: null, t10: [100, 0, 0, 0], t10g: [100, 1, 10, 0], a1: [105, 1, 10, 1], a3: [105, 1, 10, 3], a3x: [110, 1, 15, 3] };
 function party(f, st) {
   const s = JSON.parse(fs.readFileSync(f, 'utf8')); D.pSync(s); D.mercTidy(s); D.pSync(s);
+  if (/^L\d+$/.test(st)) ST[st] = [+st.slice(1), 0, 0, 0];      // L88 = 셋 모두 88레벨
   if (!(st in ST)) throw new Error('상태: ' + Object.keys(ST).join(' '));
   if (ST[st]) {
     const [L, aw, en, asc] = ST[st];

@@ -1576,6 +1576,7 @@ DS.openGate = function (s, lock) {
     (hp < 0.6 ? '<p class="lock">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</p>' : '') +
     (low ? '<p class="lock">자동 전투는 스스로 물러나지 않는다. 위태로우면 직접 퇴각하자</p>' : '') +      // r8 hud (fun 6 · newbie 1d)
     (!low && pl < rec && !sv.cleared[s.id] && s.id <= 3 ? '<p class="soft">권장: 들판에서 ' + lv(rec) + '까지</p>' : '') +      // 첫 판들: 안내대로 곧장 들어가 지는 일이 많았다 (QA K9)
+    (DS.finGate ? DS.finGate(s, sv).map(function (t) { return '<p class="soft fingate">' + esc(t) + '</p>'; }).join('') : '') +      // 7.3.0 마지막 싸움: 쓰러지면 누가 받아 주는가 (final.js)
     (lock ? '<p class="lock">' + esc(lock) + '</p>' : '') +
     (!s.pit && DS.linHeirRisk && Object.keys(sv.cleared || {}).length >= 5 && DS.linHeirRisk(sv) ? '<p class="soft">맹주의 뒤를 이을 어른 자식도, 막사의 같은 병과도 없다. 다 쓰러지면 대가 끊기고 1번 시나리오부터 다시 걷는다</p>' : '');      // 2.3.2
   };

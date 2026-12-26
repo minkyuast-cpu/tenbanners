@@ -23,17 +23,17 @@ var F = DS.FINAL = {
   rest: 0.22, restMp: 0.1,            // 고비가 바뀔 때 우리 편이 돌리는 숨 (최대 체력 · 마나의 몫). 고치는 이가 없는 부대도 버티게
   gap: 2.2,                           // 막의 공격(줄 · 별비 · 손 · 옮겨 감)끼리 적어도 이만큼 띄운다 (엔진 초)
   genHp: 0.85,                        // 다음 세대의 장(2대째부터): 김철수 · 왕의 체력 배율에 이만큼 더 (대마다 세기가 오르니 싸움 길이는 비슷하게)
-  p1: { hp: 2.3, atk: 0.85, leash: 3, skills: ['fin_arc', 'b_cross', 'b_curse'] },
+  p1: { hp: 2.3, atk: 0.85, to: 0.5, leash: 3, skills: ['fin_arc', 'b_cross', 'b_curse'] },
   p2: { waves: 3, more: 1.25, gap: 11, dur: 46, live: 13, cut: 0.45, hands: 3, hand0: 2.5, hand: 5.5, mobHp: 0.55, mobAtk: 0.45, dL: 2 },
   pc: { n: 2, boss: 'pc_duskL', hp: 5, atk: 2.5, bite: 30, dur: 24, now: 6 },      // C: 큰 어스름 (체력 = 힘 × hp 초어치) · now 초에 「지금!」
   p3: { hp: 3.9, atk: 0.7, mag: 0.95, skills: ['fin_breath', 'fin_sum', 'b_dark', 'e_smash'], judge0: 5, judge: 13, rows: 2 },
-  p4: { judge: 18, tp0: 3, tp: 12, tpWarn: 1.2, rain0: 2, rain: 9, rainN: 7, zone0: 1, zone: 6.5, zoneMax: 3, cover: 0.3 },
-  p5: { cd0: 1.5, cd: 12, again: 16, wardAt: 2.5, ward: 0.035, wardDur: 6, blast: 0.78, deep: 0.16, rain: 6, dawnHp: 1.6, dawnK: 1.0, heal: 0.6 },      // G: 터지면 최대 체력의 blast · 줄 하나마다 ward 의 방패 · 11단이 있으면 왕이 deep 만큼 되찾는다
+  p4: { to: 0.55, judge: 18, tp0: 3, tp: 12, tpWarn: 1.2, rain0: 2, rain: 9, rainN: 7, zone0: 1, zone: 6.5, zoneMax: 3, cover: 0.3 },
+  p5: { to: 0.15, cd0: 1.5, cd: 12, again: 16, wardAt: 2.5, ward: 0.035, wardDur: 6, blast: 0.78, deep: 0.16, rain: 6, dawnHp: 1.6, dawnK: 1.0, heal: 0.6 },      // G: 터지면 최대 체력의 blast · 줄 하나마다 ward 의 방패 · 11단이 있으면 왕이 deep 만큼 되찾는다
   // ── 부대에 맞추기: 힘 = 가주마다 max(공격, 마공) × (11단이면 k11, 아니면 k10) 의 합 ≈ 1초에 내는 피해. 힘 단계 lv = log2(힘 ÷ p0), 0 ~ max. [a, b] 는 a + b × lv
   //   잰 값(왕 앞에서 60초): 81레벨 셋 550 ~ 1,200 · 11단 105 셋 31,000 ~ 53,000. lv: 81레벨 0.1 · 10단 100 0.3 · 각성 +10 1.3 · 11단 하나 3.8 · 11단 셋 5.1
   pow: { k11: 3.6, k10: 1.35, p0: 1100, max: 6 },
   scale: { herald: [22, 3], king: [44, 16], hurt: [0.9, 0.17, 3], per: [4, 0.8], mob: [0.5, 0.12], mobHp: 0.5 },
-  armor: { full: 0.08, back: 0.018, leak: [0.6, -0.06] },      // 한꺼번에 최대 체력의 full 까지 · 1초에 back 씩 되돌고 · 넘친 피해는 leak 만
+  armor: { full: 0.08, back: 0.018, leak: [0.6, -0.06], cap: 0.2, capBack: 0.05 },      // 한꺼번에 최대 체력의 full 까지 · 1초에 back 씩 되돌고 · 넘친 피해는 leak 만 · 그래도 한순간에 cap 은 못 넘는다 (어떤 부대도 고비를 한 방에 건너뛰지 못한다)
   floor: { fin_judge: 0.42, fin_rain: 0.32, b_cross: 0.3, fin_breath: 0.26, e_smash: 0.26, fin_hand: 0.24, fin_arc: 0.22, b_dark: 0.2, atk: 0.09, mob: 0.03, merc: 0.6 },      // 맞으면 적어도 최대 체력의 이만큼 (× 아픔). 평타와 졸개는 가볍게: 지는 까닭이 늘 눈에 보인 예고이게 · merc: 가문원은 그 몫의 0.6
   rope: { up: 0.025, y: 12, bite: 11, cut: 60, low: 0.4 },      // 줄 든 사람의 체력은 100
   hunt: { n: [3, 0, 4, 4, 4, 4], every: [15, 0, 15, 13, 13, 10], add: [-1, 0.25] },      // 줄 끊는 어스름: 고비마다 몇이 · 몇 초마다 (add: 힘 단계로 더한다)
@@ -136,7 +136,7 @@ function Ctl(sim, h) {
   this.adv = { n: 0, first: true, lv: 0, best: 0 };
   this.gap = { x: 6, y: F.rope.y };
   this.rope = ROPES.map(function (q, i) { return { i: i, who: q[0], by: i ? 'hero' : 'hand', hp: 1, x: q[1], y: F.rope.y, held: !i }; });
-  this.gold = null; this.swp = null; this.swept = false; this.asking = null; this.askT = 0; this.asked = {}; this.back2 = {}; this.caught = {}; this.fell = 0; this.hits = {}; this.armT = -9;
+  this.gold = null; this.swp = null; this.swept = false; this.asking = null; this.askT = 0; this.asked = {}; this.back2 = {}; this.caught = {}; this.catches = {}; this.fell = 0; this.hits = {}; this.armT = -9;
   this.slots = null; this.sums = 0; this.wire(sim);
 }
 DS.FinalCtl = Ctl;
@@ -171,7 +171,7 @@ CP.wire = function (sim) {
     if (v.dead && mine) {
       if (v.role === 'cmd') C.fell++;
       if (c) {
-        v.caught = 1; C.caught[v.id] = 1;
+        v.caught = 1; C.caught[v.id] = 1; C.catches[v.id] = { who: C.rope[c.i].who, free: c.free ? 1 : 0 };
         var ev = [{ t: 'finCatch', id: v.id, i: c.i, free: c.free ? 1 : 0 }];
         if (!c.free) { var R = C.rope[c.i]; R.by = 'gone'; R.hp = 0; C.n.lost++; ev.push({ t: 'finRope', i: c.i, how: 'gone', who: R.who, dur: 0.6, x: R.x, y: R.y }); }
         this.ev.splice.apply(this.ev, [Math.min(n, this.ev.length), 0].concat(ev));      // 「받았다」는 「쓰러졌다」보다 먼저 알린다
@@ -226,11 +226,12 @@ CP.dmg = function (sim, v, dmg, src, o, sk) {
   if (v.id !== this.kid && v.id !== this.hid) return src && src.side === 'ally' ? dmg * (1 + this.up * this.hands()) * (1 + this.late(sim)) : dmg;
   if (this.swp || this.asking === 'swap3') return 0;      // 「사라져라.」부터 셋째 「대열 정비!」까지는 서로 치지 않는다
   if (src && src.side === 'ally') dmg *= 1 + this.up * this.hands();
-  var A = F.armor, late = this.late(sim), b = this.arm[v.id] || (this.arm[v.id] = { v: A.full, t: sim.t }); dmg *= 1 + late;
-  b.v = Math.min(A.full, b.v + (sim.t - b.t) * A.back * (1 + late)); b.t = sim.t;
+  var A = F.armor, late = this.late(sim), b = this.arm[v.id] || (this.arm[v.id] = { v: A.full, c: A.cap, t: sim.t }); dmg *= 1 + late;
+  b.v = Math.min(A.full, b.v + (sim.t - b.t) * A.back * (1 + late)); b.c = Math.min(A.cap, b.c + (sim.t - b.t) * A.capBack * (1 + late)); b.t = sim.t;
   var s = dmg / v.mhp, thru = Math.min(s, b.v); b.v -= thru;
   if (s - thru > 0.02 && sim.t - this.armT >= 2) { this.armT = sim.t; sim.emit({ t: 'finArmor', id: v.id }); }
-  return Math.max(1, Math.round((thru + (s - thru) * Math.max(0.1, lin(A.leak, this.lv))) * v.mhp));
+  var got = Math.min(b.c, thru + (s - thru) * Math.max(0.1, lin(A.leak, this.lv))); b.c -= got;
+  return Math.max(1, Math.round(got * v.mhp));
 };
 CP.note = function (sk, share) { var H = this.hits[sk] || (this.hits[sk] = [0, 0]); H[0]++; H[1] += Math.min(1, share); };
 // ── 줄 ──
@@ -635,6 +636,12 @@ DS.finNote = function (s, sim, how) {      // 끝났다: how = win · lose · re
   if (how === 'retreat' && C.ph < 2 && !C.fell) return;
   var r = DS.fin32Fix(s.fin32), g = C.gen; if (!r || r.g !== g) r = { g: g, n: 0, best: 1 };
   r.n = Math.min(999, r.n + 1); r.best = Math.max(r.best, Math.min(6, C.ph)); s.fin32 = r;
+};
+// 입구 창의 줄 (ui.js openGate): 쓰러지면 어떻게 되는가 · 우리가 센 만큼 왕도 세다 · 진 뒤의 도움
+DS.finGate = function (s, save) {
+  var T = DS.FINAL_TXT || {}, W = T.gate; if (!W || !finScn(s)) return [];
+  var y = DS.finTry(save, s.gen), L = [y.first ? W.first : W.next, W.pow]; if (y.n && T.help) L.push(T.help);
+  return L.filter(Boolean);
 };
 // 진 까닭: 가장 많이 잃은 공격 하나 (글은 FINAL_TXT.lose.why)
 DS.finLose = function (sim) {
