@@ -9416,6 +9416,9 @@ html body #app#app#app .first-team button { display:flex; align-items:center; ju
 html body #app#app#app .first-team button strong { flex:none; color:var(--nav-gilt) }
 html body #app#app#app .ov.mercs .f26keep { background:none; border:0; padding:0 2px; margin:0 0 10px; box-shadow:none }
 html body #app#app#app .ov.mercs .gacha { background:var(--nav-dark); border:1px solid var(--nav-rim); box-shadow:none }
+html body #app#app#app .ov.menu .eg-final { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:9px 12px; margin:0 0 10px; background:linear-gradient(105deg,#30273b,#1d2336); border:1px solid #8b7259; border-radius:10px; text-align:left; color:var(--nav-gilt); font-size:14px }
+.eg-final strong { flex:none }
+.eg-final small { display:block; color:var(--nav-light); margin-top:3px; font-size:12px; line-height:1.4; word-break:keep-all }
 html body #app#app#app .ov.menu .map-target { display:flex; width:100%; align-items:center; gap:10px; border-radius:12px; margin:10px 0 8px; padding:10px; background:radial-gradient(ellipse at left center,hsla(177,48%,46%,.18),transparent 65%),var(--nav-deep); border:1px solid hsl(176,43%,48%); color:var(--nav-white); text-align:left }
 html body #app#app#app .map-target .target-face { flex:none; display:grid; place-items:center; width:50px; height:52px; border-radius:10px; background:radial-gradient(ellipse at center,hsl(208,24%,32%),var(--nav-night)); border:1px solid hsl(179,21%,42%) }
 html body #app#app#app .map-target .target-main { flex:1; display:grid; gap:3px }
@@ -12222,11 +12225,17 @@ html body #app#app .orow .obtn .olv { flex: 1.35 1 0; display: flex; align-items
 html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; }
 
 /* 7.2.0 결투: 행동력 · 마나 · 필살 막대 */
-.ar-vb { grid-column: 1 / 3; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 5px; height: 13px; font-style: normal; } .ar-vb[hidden] { display: none; }
-.ar-vb small { font: 600 12px/13px var(--f-ui); color: #c9c3d8; white-space: nowrap; } .ar-vb q { quotes: none; position: relative; height: 6px; border-radius: 3px; background: #2a2440; overflow: hidden; } .ar-vb q::before, .ar-vb q::after { content: none; }
+.ar-vb { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-width: 0; height: 14px; font-style: normal; }
+.ar-vb small { flex: 0 0 24px; font: 600 12px/14px var(--f-ui); color: #e2dff0; white-space: nowrap; }
+.ar-vb em.num { flex: 0 0 31px; font: 600 11px/14px var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; color: #f3efff; }
+.ar-vb q { display: block; flex: 1 1 0; min-width: 0; quotes: none; position: relative; height: 7px; border-radius: 3px; background: #37324b; overflow: hidden; }
+.ar-vb q::before, .ar-vb q::after { content: none; }
+.ar-vb.off { opacity: .65; }
 .ar-vb u { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 3px; text-decoration: none; } .ar-vb.g u { background: linear-gradient(90deg, #f0a23a, #ffe07a); } .ar-vb.m u { background: linear-gradient(90deg, #3f7fe0, #7fd0ff); } .ar-vb.u u { background: linear-gradient(90deg, #a04ae0, #ff8ad8); }
 .ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
-.ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
+.ar-hp.R .ar-vb { flex-direction: row-reverse; }
+.ar-hp.R .ar-vb em.num { text-align: left; }
+.ar-hp.R .ar-vb u { left: auto; right: 0; }
 html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } html body #app#app .ar-ctl.lv .lvbar .lvk { width: 100%; min-width: 0; min-height: 48px; padding: 3px 2px; }
 
 /* 같은 아침의 다음 줄에서는 화면을 고정하고 기차만 창 한 칸만큼 움직인다. */
@@ -12544,6 +12553,45 @@ html body #app#app i.gvalue .gain { color:#a6ef9d; }
 html body #app#app i.gvalue .loss { color:#ffab9b; }
 html body #app#app .ldet .lsub { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 html body #app#app .irow .bagprice { color:#e3c38d; font-size:11px; font-weight:500; font-style:normal; white-space:nowrap; }
+
+/* 가방. 목록은 장비, 장비를 바꾸는 제안과 도감은 장비 관리에 둔다. */
+#app .hjump.bagpages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 6px 0; }
+#app .bagpages .chipbtn { min-height: 40px; border-radius: 9px; padding: 0 3px; white-space: nowrap; }
+#app .bagpages button[aria-pressed=true], #app .lootbag .lt2 button[aria-pressed=true] { background: #173e42; color: #95f8e6; border-color: #5ed9c8; }
+#app .baghead, #app .bagtrade { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 6px 0; }
+#app .baghead .bulkb { min-height: 40px; margin: 0; border-radius: 8px; padding: 4px 12px; }
+#app .baghead .bulkb.on { border-color: #da8880; color: #ffb4af; }
+#app .baghead .lcount { font-size: var(--fs-m); margin: 0; }
+#app .lootbag .ltools { margin: 6px 0 10px; display: grid; gap: 6px; }
+#app .lootbag .lt1 { gap: 12px; }
+#app .lootbag .lt1 .seg { flex: 1; display: flex; }
+#app .lootbag .lt1 .seg button { flex: 1; }
+#app .lootbag .lt2 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 0; padding: 0; }
+#app .lootbag .lt2 button { padding: 0 2px; border-radius: 7px; min-width: 0; white-space: nowrap; }
+#app .lootbag .lt2 .num { font-size: 11px; }
+html body #app#app .lootbag .bpk button { flex: 1; padding: 0 2px; }
+html body #app#app .lootbag .row.baggear { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px; }
+#app .baggear .tx { min-width: 0; overflow-wrap: anywhere; }
+#app .baggear .bagact { display: grid; align-items: center; gap: 2px; justify-items: center; }
+#app .bagact .ck { width: 44px; height: 44px; margin: 0; }
+html body #app#app .bagact .ck::before { inset: 0; }
+html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10px; }
+#app .bagact .btn { width: 100%; min-width: 0; padding-inline: 6px; }
+#app .baglock { border: 1px solid transparent; background: transparent; font: 500 12px var(--f-ui); min-height: 36px; min-width: 58px; padding: 0 3px; color: #bac8de; border-radius: 6px; }
+#app .baglock[aria-pressed=true] { color: #ffdb8c; background: #382e20; border-color: #826338; }
+#app .ldet .bagtrade .btn { flex: 1 1 auto; min-width: 0; padding: 6px; min-height: 44px; margin: 0; }
+#app .bagtrade .btn:disabled { opacity: .55; }
+#app .fgrule .rtab { grid-template-columns: repeat(5,minmax(0,1fr)); }
+#app .lootbag .lt2 button { display: flex; align-items: center; justify-content: center; gap: 4px; }
+#app .baghead .bulkb { border: 1px solid #776242; background: #2e271f; color: #ffdd94; }
+#app .baghead .bulkb.on { background: #39252a; }
+#app .baggear.lr5 { border-left: 3px solid #edbb69; }
+#app .baggear.lr4 { border-left: 3px solid #b294e1; }
+@media (max-height: 660px) {
+  #app .baghead { margin: 3px 0; }
+  #app .lootbag .ltools { gap: 3px; margin: 2px 0 6px; }
+  html body #app#app .lootbag .lt1 .seg button, html body #app#app .lootbag .lt2 button { min-height: 36px; padding-block: 2px; }
+}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -13346,11 +13394,11 @@ DS.CLS_GEAR = {
 DS.GEAR_ALSO = {};
 DS.GEAR_OFF = 0.5;      // 2.6.0: 병과에 맞지 않는 장비는 그 장비가 주는 덤(위력·방어·마방·HP·치명타·행동 회복·마나·강화 몫·옵션 수치)을 절반만 낸다 (2.1.0 ~ 2.5.0 은 0.9, 위력·방어·마방·HP 만). 깎는 값(대가)은 그대로, 기술·특성 같은 효과는 그대로 — meta.js DS.gearAt · loot.js fxOff
 // 강화(무기·방어구): 대장간에서 골드를 내고 한 번 굴린다. rate[n] = +n 으로 올릴 때의 성공 확률(%).
-//   r37 확률: 사용자 「90%부터 10%씩」 + 「50프로를 하한으로」 — +1 90%, +2 80%, +3 70%, +4 60%, +5 부터 끝까지 50%. 실패하면 부서진다(강화 보호 부적이 있으면 그대로).
+//   +5~10은 50%. +11 도전부터 5%p씩 내려 +18~20은 10%. 실패하면 부서진다(강화 보호 부적이 있으면 그대로).
 //   2.1.0: 장비에 단이 없어지고 강화가 장비를 키우는 길이다 — 끝을 +20 으로, 한 단계의 몫은 무기 공격·마공 +6%·치명타 +1% · 방어구 방어·마방·방어구 HP +6%.
 //   값 = cost.base × (지금 단계 + 1)^cost.pow × 등급(유니크 1.5 · 전설 2), 성공과 상관없이 든다 — 단이 아니라 단계만 본다.
 //   safe: +safe 까지는 실패해도 부서지지 않는다(골드만 든다). 0 = 늘 부서진다 (지금 값)
-DS.ENH = { max: 20, rate: [0, 90, 80, 70, 60, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
+DS.ENH = { max: 20, rate: [0, 90, 80, 70, 60, 50, 50, 50, 50, 50, 50, 45, 40, 35, 30, 25, 20, 15, 10, 10, 10],
   // 7.0.1 (주인의 말): 부서지지 않는 장비(맹세의 검)는 대신 +5 부터 40 · 30 · 20, 그 뒤로는 10%
   rateN: [0, 90, 80, 70, 60, 40, 30, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
   amp: 0.06, crit: 0.01, ad: 0.06, safe: 0,
@@ -13749,13 +13797,23 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.1.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.1.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.1.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.1.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.1.1', date: '2026-12-26', tag: '가방', title: '필요한 것부터 꺼내요',
+    lead: '가방을 열면 장비부터 보입니다. 두 번째 세대부터는 마지막 싸움에 바로 도전할 수 있습니다.',
+    items: [
+      ['변경', '가방을 장비, 소지품, 장비 관리로 나눴습니다. 무기와 방어구를 가치순으로 비교하거나 전설만 모아 볼 수 있습니다.'],
+      ['변경', '전설은 목록에서 잠금을 풀고 직접 골라 팔 수 있습니다. 자동으로 고르지 않습니다. 추천 장착과 도감, 제물과 한꺼번에 정리는 장비 관리에 있습니다.'],
+      ['변경', '일반 강화의 기본 성공률은 +10까지 그대로입니다. +11은 45%, 이후 한 단계마다 5%p씩 낮아져 +18부터는 10%입니다. 부서지지 않는 장비의 확률은 그대로입니다.'],
+      ['변경', '2대째부터는 앞선 판을 남겨도 32화에서 이기면 장을 마칩니다. 이미 이겼다면 지도에서 장을 마치세요. 두 번째 길의 완주 보상은 32판을 모두 이겨야 받습니다.'],
+      ['변경', '무술대회에서 양쪽의 행동, 마나, 필살을 막대와 숫자로 함께 보여 줍니다. 도전 결투에서는 가위바위보와 필살 대결 사이에 전투가 이어집니다.'],
+      ['변경', '스스로 날거나 달리는 영웅은 말이나 용에서 내렸습니다. 날틀과 양탄자를 타는 모습도 볼 수 있습니다.']
+    ] },
   { ver: '8.1.0', date: '2026-12-26', tag: '결투', title: '받아쳐라!',
     lead: '도전과 실시간 결투에 재미 셋을 더했습니다. 무술대회는 누구나 우승할 수 있게 바뀌었습니다.',
     items: [
@@ -18950,7 +19008,7 @@ function diffHtml(ch, g) {
   return out.length ? '<span class="schips">' + out.join('') + '</span>' : '능력치 변화 없음';
 }
 DS.gearDiffHtml = diffHtml;
-var sortBy = 'grade';
+var sortBy = 'grade', bagFilter = 'all';
 var lowOpen = false, bulkOpen = false, LOW_FOLD = 5, TOP_MAX = 12;      // r8 menus: 가방의 「지금 것보다 좋지 않은」 장비가 이보다 많으면 한 줄로 접는다 (이 판 동안 기억)
 function bagIds(save) {
   var ids = Object.keys(save.gear).filter(function (id) { return DS.gear(id) && save.gear[id] > 0; });
@@ -18965,14 +19023,14 @@ function bagIds(save) {
 // 4.1.0 등급으로 모아 보고 한꺼번에 고르기 (2.15.1 의 칩을 고쳤다):
 //   · 「보통」「유니크」 칩의 수 = 그 등급에서 팔 수 있는 것 모두 (잠근 것 · 유품만 뺀다). 예전에는 강화한 것 · 더 좋은 것을 말없이 빼고 세어서 "유니크가 다 안 골라진다"로 보였다.
 //   · 칩을 누르면 ① 그 등급만 모아 보여 주고 ② 쓸 만한 것(강화한 것 · 지금 것보다 좋은 것)만 남기고 모두 고른다. 남긴 것이 있으면 몇 점인지 말하고 「남긴 것도 고르기」를 준다.
-//   · 켜고 끄는 「빼기」 칩은 없앴다 (누를 것이 하나 줄었다). 전설은 칩이 없다 — 직접 고른다.
+//   · 켜고 끄는 「빼기」 칩은 없앴다 (누를 것이 하나 줄었다). 전설 칩은 모아 보기만 한다. 잠금 해제와 판매 선택은 각각 직접 한다.
 var PICK_GRADES = [1, 4], pickG = 0, pickDone = {};      // pickDone = 이미 한 번 골라 준 등급 (4.2.0: 다시 돌아와도 손으로 뺀 것을 도로 고르지 않는다)      // pickG = 지금 모아 보는 등급 (0 = 모두)
 function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모두
   lootState(save);      // 7.4.0: 잠근 적이 없는 저장에는 이 칸이 없다
   return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
 function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
-function pickIds(save, grade) { return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
+function pickIds(save, grade) { if (grade === 5) return []; return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
 // 7.4.0 한 번에 정리: 등급마다 단추 하나. 쓸 만한 것(잠금 · 유품 · 강화 · 지금 것보다 좋은 것)은 빼고 확인 창에서 한 번 더 묻는다
 DS.lootSpare = function (save, grade) { return pickIds(save, grade).sort(function (a, b) { return DS.gearScore(DS.gear(a)) - DS.gearScore(DS.gear(b)); }); };
 function tidyHtml(save) {
@@ -18985,47 +19043,74 @@ function tidyHtml(save) {
 function saleInfo(save, ids) { var n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
 function cnt(save, ids) { var n = 0; ids.forEach(function (id) { n += save.gear[id] || 0; }); return n; }
 function pickLine(save, si) {
-  var h = '<span class="chips2 bpk"><i>등급 모아 보기</i>';
-  PICK_GRADES.forEach(function (gr) {
-    var n = cnt(save, sellIds(save, gr)), on = pickG === gr, G = DS.GEAR_GRADE[gr];
+  var h = '<span class="chips2 bpk">';
+  PICK_GRADES.concat(5).forEach(function (gr) {
+    var n = cnt(save, gr === 5 ? bagIds(save).filter(function (id) { return DS.gear(id).grade === 5; }) : sellIds(save, gr)), on = pickG === gr, G = DS.GEAR_GRADE[gr];
     h += '<button data-loot-pg="' + gr + '" aria-pressed="' + on + '"' + (on ? ' aria-current="true"' : '') + (n || on ? '' : ' disabled') + (gr > 1 ? ' style="--gc:' + G.col + '"' : '') + '>' + G.name + ' <b class="num">' + n + '</b></button>';
   });
   h += '</span>';
   var none = si.n ? ' <button class="lnk" data-loot-pick="none">해제</button>' : '';
+  if (pickG === 5) return h + '<span class="bpn">전설은 잠금을 풀고 직접 고른다. ' + (si.n ? '전체 ' + si.n + '점 선택' + none : '') + '</span>';
   if (pickG) {
     var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
       (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
       (rest.length ? ' <button class="lnk" data-loot-pick="rest">남긴 것도 고르기</button>' : '') + none + '</span>';
   }
-  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 그 등급만 모아 보고 한꺼번에 고른다. 잠근 것은 팔 수 없다. 전설과 유품은 직접 고른다.</span>');
+  return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 보통·유니크는 쓸 만한 것을 남기고 고른다. 잠근 것은 팔 수 없다. 전설과 유품은 직접 고른다.</span>');
 }
 var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 동안만
 function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
 function bselInfo(save) { var ids = Object.keys(BSEL).filter(function (id) { return bselCan(save, id); }), n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
+function bagCapacity(save) {
+  var n = fancyCount(save);
+  return '<small class="lcount' + (n >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 <b class="num">' + n + ' / ' + DS.DROP.bag + '</b></small>';
+}
 DS.lootUI = {
-  recast: function (s) { return bulkOpen || bselInfo(s).n ? '' : DS.recastEntry(s) + DS.uniqEntry(s); },
-  // 가방 탭의 장비 구역 (HTML). r12: 줄 문법 = [고르기] 그림 · 눈금 이름 · 수치 · 줄 끝 「장착」 하나. 줄을 누르면 자세히. 파는 것은 창 아래 붉은 단추 하나
+  kits: function (save) {
+    lootState(save);
+    var dex = DS.legDex(save), dn = dex.filter(function (x) { return x.found; }).length;
+    return '<h4 class="kit-title">추천 장착</h4>' + (DS.outfitHtml(save) || DS.gearTurnHtml(save, 0) || '<div class="oft"><p class="hint">지금 바꿀 만한 장비가 없다.</p></div>') +
+      '<h4>도감과 제물 ' + bagCapacity(save) + '</h4><button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>' +
+      DS.recastEntry(save) + DS.uniqEntry(save) + tidyHtml(save);
+  },
   bag: function (save) {
     lootState(save);
-    var ids = bagIds(save), fancy = fancyCount(save), si = bselInfo(save), h = '';
-    var dex = DS.legDex(save), dn = dex.filter(function (x) { return x.found; }).length;      // 2.6.1: 소지 한도 옆에 전설 도감으로 가는 단추
-    h += '<h4>장비 ' + ids.length + '종 <small class="lcount' + (fancy >= DS.DROP.bag ? ' full' : '') + '">유니크·전설 ' + fancy + ' / ' + DS.DROP.bag + '</small></h4>' + (bulkOpen || si.n ? '' : tidyHtml(save)) +
-      '<button class="pfold dexlk" data-loot-dex="1"><b>전설 도감 <em class="num">' + dn + ' / ' + dex.length + '</em></b><small>찾은 전설과 아직 못 찾은 전설이 나오는 곳</small><i aria-hidden="true">▸</i></button>';
-    var bo = bulkOpen || si.n > 0;
-    if (!bo && DS.outfitHtml) h += DS.outfitHtml(save) || DS.gearTurnHtml(save,0);      // 팔 물건을 고르는 동안에는 장비를 옮기지 않는다
+    var ids = bagIds(save), si = bselInfo(save), bo = bulkOpen || si.n > 0;
+    var h = '<div class="baghead">' + bagCapacity(save) +
+      (ids.length ? '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">' + (bo ? '판매 취소' : '골라서 팔기') + '</button>' : '') + '</div>';
     if (!ids.length) return h + '<p class="hint">가방에 남는 장비가 없다.</p>';
+    var filters = [['all','전체'],['w','무기'],['a','방어구'],['leg','전설']];
+    function matches(id, key) {
+      var g = DS.gear(id);
+      return key === 'all' || (key === 'leg' ? g.grade === 5 : g.slot === key);
+    }
+    if (!ids.some(function (id) { return matches(id, bagFilter); })) bagFilter = 'all';
+    var chips = bo ? '' : filters.map(function (f) {
+      var n = ids.filter(function (id) { return matches(id, f[0]); }).length;
+      return '<button data-bag-filter="' + f[0] + '" aria-pressed="' + (f[0] === bagFilter) + '"' + (n ? '' : ' disabled') + '>' + f[1] + ' <b class="num">' + n + '</b></button>';
+    }).join('');
     if (!bo || (pickG && !ids.some(function (id) { return DS.gear(id).grade === pickG; }))) pickG = 0;
-    h += DS.ui.listTools([['grade', '등급'], ['score', '좋은 순'], ['kind', '종류']].map(function (s) { return '<button data-loot-sort="' + s[0] + '"' + (sortBy === s[0] ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join(''), '',
-      bo ? pickLine(save, si) : '', '<button class="bulkb' + (bo ? ' on' : '') + '" data-loot-bulk="1" aria-expanded="' + bo + '">골라서 팔기 ' + (bo ? '▾' : '▸') + '</button>');      // 3.0.0: 한꺼번에 고르는 칩은 이 단추 뒤에
+    h += DS.ui.listTools([['grade', '등급'], ['score', '가치'], ['kind', '종류']].map(function (k) {
+      return '<button data-loot-sort="' + k[0] + '" aria-pressed="' + (sortBy === k[0]) + '">' + k[1] + '</button>';
+    }).join(''), chips, bo ? pickLine(save, si) : '');
+    if (!bo) ids = ids.filter(function (id) { return matches(id, bagFilter); });
     var row = function (id) {
       var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
-      return '<div class="row lrow grow' + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '"><button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="선택"' + (lk ? ' disabled' : '') + '></button>' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
+      var lock = '<button class="baglock" data-bag-lock="' + esc(id) + '" aria-label="' + esc(g.name) + ' ' + (lk ? '잠금 해제' : '잠그기') + '" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>';
+      var check = '<button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(g.name) + ' 판매 선택"' + (lk ? ' disabled' : '') + '></button>';
+      return '<div class="row lrow grow baggear lr' + g.grade + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '">' +
+        (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
         DS.statChips(g.stat, '', ax.length ? '<span class="sch tag laxn">' + ax.join(' ') + '</span>' : '') +
-        '<small class="lmeta">' + DS.valueChip(g) + '<i class="lcnt">×' + save.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
-        '<button class="btn small' + (bt ? ' gold' : '') + '" data-wearpick="' + esc(id) + '">장착</button></div>';
+        '<small class="lmeta">' + DS.valueChip(g) + '<i class="lcnt">×' + save.gear[id] + '</i>' +
+        (bo ? '<i class="bagprice">+' + (save.gear[id] * g.sell).toLocaleString() + '골드</i>' : '') +
+        (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
+        '<div class="bagact">' + (bo ? check : '<button class="btn small' + (bt ? ' gold' : '') + '" data-wearpick="' + esc(id) + '">장착</button>') + lock + '</div></div>';
     };
-    if (pickG) { ids.forEach(function (id) { if (DS.gear(id).grade === pickG) h += row(id); }); return h; }      // 4.1.0: 한 등급만 모아 본다 (접지 않는다)
+    if (bo || bagFilter !== 'all' || sortBy !== 'grade') {
+      ids.forEach(function (id) { if (!pickG || DS.gear(id).grade === pickG) h += row(id); });
+      return h;
+    }
     var cut = 4, top = [], low = [], open = function (id) { var g = DS.gear(id); return (cut === 4 ? g.grade >= 4 : g.grade >= 5 || !!save.lock[id]) || !!better(save, g); };
     if (ids.filter(open).length > TOP_MAX) cut = 5;
     ids.forEach(function (id) { (open(id) ? top : low).push(id); });
@@ -19038,7 +19123,7 @@ DS.lootUI = {
   },
   // 창 아래 줄의 으뜸 행동(붉은 판매 단추). 고른 것이 없으면 ''
   sellSel: function (redraw) { sellSel(redraw); },
-  reset: function () { BSEL = {}; pickG = 0; pickDone = {}; bulkOpen = false; },      // 4.2.0: 창을 새로 열 때 (지난번에 고른 것이 남아 몰래 불어나지 않게)
+  reset: function () { bagFilter = 'all'; BSEL = {}; pickG = 0; pickDone = {}; bulkOpen = false; },      // 4.2.0: 창을 새로 열 때 (지난번에 고른 것이 남아 몰래 불어나지 않게)
   sellFoot: function (save) { var si = bselInfo(save); return si.n ? '<button class="btn red" data-loot-sellsel="1">' + si.n + '점 판매 +' + (+si.gold).toLocaleString() + '</button>' : ''; },
   // root = 가방이 그려지는 창(다시 그려도 남는 요소), redraw = 다시 그리는 함수. 한 번만 묶인다.
   bind: function (root, redraw) {
@@ -19049,17 +19134,23 @@ DS.lootUI = {
       if (DS.gearTurnClick && DS.gearTurnClick(e,s,0,redraw)) return;
       if (DS.outfitClick && DS.outfitClick(e,s,redraw)) return;
       if ((b = t.closest('[data-loot-dex]'))) { U.A('tap'); if (DS.openDex) DS.openDex(); return; }
+      if ((b = t.closest('[data-bag-filter]'))) { bagFilter = b.dataset.bagFilter; U.A('tap'); redraw(); return; }
+      if ((b = t.closest('[data-bag-lock]'))) {
+        var lid = b.dataset.bagLock;
+        if (s.lock[lid]) delete s.lock[lid]; else { s.lock[lid] = 1; delete BSEL[lid]; }
+        U.A('tap'); U.persist(); redraw(); return;
+      }
       if ((b = t.closest('[data-loot-sort]'))) { sortBy = b.dataset.lootSort; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-low]'))) { lowOpen = !lowOpen; U.A('tap'); redraw(); return; }
-      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (wasOn) { BSEL = {}; pickG = 0; pickDone = {}; } U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
-      if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else BSEL[id] = 1; U.A('tap'); redraw(); return; }
+      if ((b = t.closest('[data-loot-bulk]'))) { var wasOn = b.getAttribute('aria-expanded') === 'true'; bulkOpen = !wasOn; if (bulkOpen && bagFilter === 'leg') pickG = 5; if (wasOn) { BSEL = {}; pickG = 0; pickDone = {}; } U.A('tap'); redraw(); return; }      // 3.0.0: 닫으면 고른 것도 푼다
+      if ((b = t.closest('[data-loot-ck]'))) { var id = b.dataset.lootCk; if (BSEL[id]) delete BSEL[id]; else if (bselCan(s, id)) BSEL[id] = 1; U.A('tap'); redraw(); return; }
       if ((b = t.closest('[data-loot-pick]'))) {      // 「해제」 = 고른 것을 모두 푼다 · 「남긴 것도 고르기」 = 모아 보는 등급에서 팔 수 있는 것을 모두 고른다
-        if (b.dataset.lootPick === 'rest' && pickG) sellIds(s, pickG).forEach(function (i) { BSEL[i] = 1; }); else { BSEL = {}; pickDone = {}; }
+        if (b.dataset.lootPick === 'rest' && pickG && pickG !== 5) sellIds(s, pickG).forEach(function (i) { BSEL[i] = 1; }); else { BSEL = {}; pickDone = {}; }
         U.A('tap'); redraw(); return;
       }
       if ((b = t.closest('[data-loot-pg]'))) {      // 4.1.0: 그 등급만 모아 보고 쓸 만한 것만 남기고 고른다 · 다시 누르면 그 등급을 풀고 모두 보기로
         var gr = +b.dataset.lootPg;
-        if (pickG === gr) { sellIds(s, gr).forEach(function (i) { delete BSEL[i]; }); pickG = 0; delete pickDone[gr]; }
+        if (pickG === gr) { if (gr !== 5) sellIds(s, gr).forEach(function (i) { delete BSEL[i]; }); pickG = 0; delete pickDone[gr]; }
         else { pickG = gr; if (!pickDone[gr]) { pickDone[gr] = 1; pickIds(s, gr).forEach(function (i) { BSEL[i] = 1; }); } }
         U.A('tap'); redraw(); return;
       }
@@ -19098,6 +19189,8 @@ function detail(id, redraw) {
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
     var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
+    h += '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+      '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
     if (gs.length || gc) h += '<p class="lher">' + tagsH(gs.map(esc), 'gh') + (gs.length && gc ? '<br>' : '') + esc(gc) + '</p>';
@@ -19118,8 +19211,6 @@ function detail(id, redraw) {
     var er = DS.forgeOpen && DS.enhRate ? DS.enhRate(g) : 0;      // r4 forge: 무기·방어구는 여기서 바로 강화 (확률·부서짐을 단추 곁에)
     var ec = er && DS.enhCost ? DS.enhCost(g) : 0;      // r37: 강화 값 (골드)
     h += '</div>' + (g.lore ? '<p class="llore">' + esc(g.lore) + '</p>' : '') + (er ? '<button class="btn wide' + (s.gold < ec ? ' poor' : '') + '" data-loot-enh="1">강화 ' + er + '% <small class="bsub"><i>+' + g.enh + ' → +' + (g.enh + 1) + '</i><i>' + (s.gold < ec ? '골드 부족 ' : '') + ec.toLocaleString() + '골드</i></small></button>' : '') +
-      '<button class="btn wide" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠금') + '</button>' +
-      '<div class="dangerz one"><button class="btn red wide" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>' +
       '<button class="btn wide" data-close>닫기</button></div>';
     return h;
   }
@@ -19138,10 +19229,10 @@ function detail(id, redraw) {
       U.A('tap'); DS.forgeOpen({ id: id }, { done: function (res, ref) { if (ref && ref.id && s.gear[ref.id] > 0) id = ref.id; else if (res.ok && res.to && s.gear[res.to.id] > 0 && !(s.gear[id] > 0)) id = res.to.id; }, close: again });
       return;
     }
-    if (e.target.closest('[data-loot-lock]')) { if (s.lock[id]) delete s.lock[id]; else s.lock[id] = 1; U.A('tap'); U.persist(); again(); return; }
+    if (e.target.closest('[data-loot-lock]')) { if (s.lock[id]) delete s.lock[id]; else { s.lock[id] = 1; delete BSEL[id]; } U.A('tap'); U.persist(); again(); return; }
     if (e.target.closest('[data-loot-sell]')) {
       if (s.lock[id]) return;
-      var doSell = function () { if (!(s.gear[id] > 0)) return; s.gear[id]--; if (!s.gear[id]) delete s.gear[id]; DS.ghTidy(s); s.gold += g.sell; U.A('coin'); U.persist(); again(); };
+      var doSell = function () { if (!bselCan(s, id)) return; delete BSEL[id]; s.gear[id]--; if (!s.gear[id]) delete s.gear[id]; DS.ghTidy(s); s.gold += g.sell; U.A('coin'); U.persist(); again(); };
       var hlw = DS.hlOf && DS.hlOf(s, id);      // 2.5.0: 유품은 잠금을 풀었어도 한 번 더 묻는다
       if (g.grade >= 4 || g.enh >= 1 || hlw) ask('판매할까?', gname(g) + (hlw ? '<br>' + esc(DS.HL_TXT.of.replace('{n}', hlw.n)) + '이다.' : '') + '<br>판매한 물건은 되돌릴 수 없다.', '판매 +' + (+g.sell).toLocaleString() + '골드', doSell); else doSell();
     }
@@ -23656,7 +23747,7 @@ var GEN = {
     },
     leaveH: '떠난다 ({yw}라면)', leave: { none: '없다. 모두 {yw}{을를} 넘긴다.', more: ' · {k} 더', head: '(가주)' },
     growH: '자란다',
-    tail: '서른두 곳에서 모두 이겨야 한다. 적은 더 강하다.',
+    tail: '적은 더 강하다. 32화에서 이기면 앞의 싸움은 건너뛸 수 있다.',
     yes: '문 앞으로 간다', no: '아직'
   },
   pass: {
@@ -34472,6 +34563,83 @@ function mount(g, M, H, S, maskOnly, at0) {
   if (!maskOnly && M.front) M.front(g, H, S);
 }
 DS.WI_MOUNT = DS.WI_MOUNT || {};
+// 공용 말과 비룡을 타지 않는 위인. 병과, 이동과 공격은 그대로이고 그림과 가면에만 적용한다.
+(function (M) {
+  function use(ids, def) { ids.split(' ').forEach(function (id) { if (!M[id]) M[id] = def; }); }
+  function panel(g, points, col) {
+    part(g, function (g) { poly(g, points); }, col, { sd: 1.3, hl: .65, ln: .9 });
+  }
+  function speed(col) {
+    return { none: true, under: function (g) {
+      line(g, [5,49,23,49], col, 1.3);
+      line(g, [1,54,15,54], '#fff6dc', .9);
+      line(g, [9,60,23,60], col, 1.8);
+    } };
+  }
+  use('donquixote jjangi dpool walker maitogai buggy denji rak kiyoung donkey', { none: true });
+  use('hannibal skat cassie yoruichi', speed('#94e4ff'));
+  use('minato zenitsu flash hani', speed('#ffcf63'));
+  // 바퀴와 범퍼가 달린 작은 차체
+  use('taku', { at: [31,42,.82], draw: function (g) {
+    panel(g,[8,49,12,37,36,36,47,45,57,47,59,55,7,55],'#edf1f8');
+    panel(g,[14,45,17,38,35,38,44,45],'#446182');
+  }, front: function (g) {
+    panel(g,[7,46,46,46,59,48,59,55,7,55],'#f3f1de');
+    line(g,[7,52,59,52],'#28334b',3);
+    panel(g,[48,47,58,48,57,51,48,50],'#ffe792');
+    [17,46].forEach(function (x) { dot(g,x,55,6,'#151729'); dot(g,x,55,3.6,'#9296ad'); dot(g,x,55,1.6,'#414962'); });
+  } });
+  function air(back) { return { at: [31,43,.82], tilt: .11, back: back }; }
+  use('peterpan thor seonnyeo narae sera vegeta frieza ochako hitsugaya douner superman tinker', air(function (g) {
+    curve(g,5,40,10,44,24,45,'#d1ecff',1.1);
+    curve(g,13,55,27,59,44,55,'#8fccec',1.2);
+    dot(g,46,51,1,'#ffe7aa'); dot(g,9,46,.8,'#fff6ce');
+  }));
+  use('toni buzz icarus johnny mustang',air(function (g) {
+    panel(g,[27,37,35,46,8,60,13,53,2,55],'#f98942');
+    panel(g,[30,40,33,45,15,54,19,49,12,50],'#fff1a0');
+    dot(g,8,49,1.2,'#ffad4b'); dot(g,4,60,1,'#ffd976');
+  }));
+  use('ribawi mikasa',air(function (g) {
+    line(g,[17,43,62,12],'#e7faff',1.2); line(g,[14,44,59,5],'#739cbd',1);
+    panel(g,[12,41,23,39,26,46,15,49],'#7c93a1');
+    line(g,[5,53,15,47],'#e7faff',1.8);
+  }));
+  // 양쪽으로 접히는 날개. 나무 뼈대와 천, 금속 깃 두 가지.
+  function wings(cloth, edge, tip) { return { at:[31,44,.84], back:function (g) {
+    for (var j = 0; j < 2; j++) {
+      g.save();
+      if (j) { g.translate(64,0); g.scale(-1,1); }
+      if (cloth) {
+        panel(g,[31,30,4,14,3,32,8,31,13,39,18,37,21,44,31,42],edge);
+        line(g,[4,14,13,39,29,34,8,31],tip,1.3);
+        line(g,[4,14,21,44],tip,1);
+      } else {
+        for (var n = 2; n >= 0; n--) {
+          var y = 13 + n*8, x = 2 + n*3;
+          panel(g,[28,31+n*3,x,y,x+3,y+10,14,35+n*4,27,42],n === 1 ? tip : edge);
+          line(g,[x+3,y+6,21,33+n*3],'#fff4cb',.85);
+        }
+      }
+      g.restore();
+    }
+  } }; }
+  use('davinci jeongpyeonggu pororo',wings(true,'#ebc382','#89523a'));
+  use('sam joaquin',wings(false,'#8399bc','#d8ecf2'));
+  use('earhart',wings(false,'#be4248','#ff8564'));
+  use('beru',wings(false,'#675193','#a08ed1'));
+  use('aladdin',{ at:[31,45,.84], draw:function(g) {
+    panel(g,[3,49,24,47,60,47,54,55,33,59,16,57,6,54],'#6b46b5');
+    curve(g,6,51,28,61,57,50,'#ffda76',1.6);
+    [6,10,14,49,53].forEach(function (x) { line(g,[x,54,x-3,58],'#ffc65b',1.5); });
+  } });
+  use('honggildong',{ at:[31,44,.84], draw:function(g) {
+    [[9,53,4],[17,51,6],[29,50,8],[44,51,6],[52,51,4]].forEach(function(a){
+      dot(g,a[0],a[1],a[2]+.9,'#456997');dot(g,a[0],a[1]-1,a[2],'#dbf4fa');
+    });
+    curve(g,18,51,29,63,49,51,'#c1e6fa',5);
+  } });
+})(DS.WI_MOUNT);
 // 묘사 → 그림 층 (lw 단위)
 function paint(sp, opt, maskOnly, scale, pad) {
   var lw = sp.lw || 16, cv = T.layer(lw, scale || (sp.S && sp.S.wi ? 8 : 0), pad), g = cv.getContext('2d'), S = sp.S, pose = opt.pose || '', step = opt.step || 0;
@@ -52821,11 +52989,13 @@ function protShelf(s, any) {
   return '<h4>팔지 않는 물건</h4><div class="row prot">' + icon('item', 'prot') + '<div class="tx"><b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">' + (s.items.prot || 0) + '장</i></b><small>골드로 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 권장보다 ' + ((DS.PLAY && DS.PLAY.dare && DS.PLAY.dare.prot) || 8) + '레벨 낮게 이기기, 근린공원에서 얻는다.</small></div></div>';
 }
 // ───────── 강화 (대장간: 무기·방어구) ─────────
-function rateTable(cur) {      // 2.1.0: +5 부터 끝(+20)까지 같은 확률이라 한 칸으로 묶는다
-  var h = '<div class="rtab">', fl = 1;
-  while (fl < DS.ENH.max && DS.ENH.rate[fl + 1] !== DS.ENH.rate[fl]) fl++;
-  for (var n = 1; n < fl; n++) h += '<span class="' + (n === cur ? 'now' : '') + ' ' + enhCls(n) + '"><i>+' + n + '</i><b>' + DS.ENH.rate[n] + '%</b></span>';
-  h += '<span class="' + (cur >= fl ? 'now' : '') + ' ' + enhCls(fl) + '"><i>+' + fl + '~' + DS.ENH.max + '</i><b>' + DS.ENH.rate[fl] + '%</b></span>';
+function rateTable(cur) {
+  var h = '<div class="rtab">', rates = DS.ENH.rate;
+  for (var n = 1, end; n <= DS.ENH.max; n = end + 1) {
+    end = n;
+    while (end < DS.ENH.max && rates[end + 1] === rates[n]) end++;
+    h += '<span class="' + (cur >= n && cur <= end ? 'now' : '') + ' ' + enhCls(n) + '"><i>+' + n + (end > n ? '~' + end : '') + '</i><b>' + rates[n] + '%</b></span>';
+  }
   return h + '</div>';
 }
 // ── r4 forge: 강화 창 하나로 — 확인(확률·전후 능력치) → 망치질 → 결과(「한 번 더」), 창을 닫지 않는다. 대장간·지휘관 창·가방 자세히가 함께 쓴다 ──
@@ -53038,7 +53208,7 @@ function forge(parent, sl0) {
     html += '<p class="mggist fggist"><i>' + W + '</i>한 단계마다 ' + (sl === 'a' ? '방어·마방' : '공격·마공') + ' <b>+' + per + '%</b>. ' + (DS.ENH.safe ? '+' + DS.ENH.safe + '까지는 실패해도 남아요.' : '실패하면 부서져요.') + '</p>';
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
-      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 성공 확률</h5>' + rateTable(0) +
+      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
       '<p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
@@ -54208,6 +54378,12 @@ DS.openGate = function (s, lock) {
     var clue = tale ? '<div class="trail-before tale"><b>여기까지의 이야기</b> ' + esc(DS.taleText(sv, s.id)) + '</div>' : trail && trail.before && !sv.cleared[s.id] ? '<div class="trail-before"><b>' + esc(trail.label) + '</b> ' + esc(trail.before) + '</div>' : '';
     if (!lock && !s.gen && !s.pit && (s.id===4 || s.id===8))
       clue += '<div class="dj-way"><b>건너기</b> 전투에서 ↑를 누르세요. 금빛은 다리, 물빛은 여울.</div>';
+    if (s.gen >= 2 && !s.pit && s.id === DS.EG.last) {
+      var left = DS.SCENARIOS.length - DS.egDone(sv) - (sv.eg.c[s.id] ? 0 : 1);
+      clue += '<div class="trail-before"><b>이번 장의 끝</b> ' +
+        (s.r2 && left ? '여기서 이기면 장이 끝나요. 완주 공훈과 기념패를 원하면 앞의 ' + left + '판을 먼저 깨세요.' :
+         '여기서 이기면 앞선 판이 남아 있어도 다음 세대로 갈 수 있어요.') + '</div>';
+    }
     return '<div class="gate-head gbland ' + DS.gateShade(s) + '">' + (B ? sprTag(B.sprite, B.pal, 3) : '<span class="noboss">방어전</span>') + '<div><h2>' + esc(s.name) + '</h2><p>' + (B ? '<b class="boss">' + esc(B.name) + '</b>' + (title ? ', ' + esc(title) : '') : '세 차례 습격을 모두 막아라') + '</p>' + (DS.finScn && DS.finScn(s) ? '' : bigLine(B)) + '</div>' + clue + '</div>' +
     DS.homeHtml(sv,home) +
     '<dl class="facts">' + (goal ? '<dt>목표</dt><dd class="gogo">' + esc(goal) + '</dd>' : '') + '<dt>권장</dt><dd>' + lv(rec) + '' + (rec !== s.L ? ' <small class="dim">적 ' + lv(s.L) + '</small>' : '') + '</dd><dt>우리 부대</dt><dd class="' + rtg.cls + '">' + (DS.partySpecs ? DS.partySpecs(sv).length + '명, ' : '') + '평균 ' + lv(pl) + (rtg.tag ? ' <i class="tagw ' + rtg.tc + '">' + rtg.tag + '</i>' : '') + '</dd>' +
@@ -55377,24 +55553,24 @@ function partyClick(e, o) {
   if ((b = t.closest('[data-bnslot]'))) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return true; } A('tap'); bnPick(+b.dataset.bnslot, o); return true; }
   return false;
 }
-function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한 줄 · 줄 끝 단추 하나
+var bagPage = 'gear';
+function tabBag() {
   var s = G.save, gn = Object.keys(s.gear).filter(function (id) { return s.gear[id] > 0; }).length;
-  var html = '<nav class="hjump stk"><button class="chipbtn" data-hj="b0">소모품</button><button class="chipbtn" data-hj="b1">모집권</button><button class="chipbtn" data-hj="b2">장비 <b class="num">' + gn + '</b></button></nav>', grp = { heal: '', field: '', merc: '', etc: '' }, gi = 0;
-  html += DS.lootUI.recast(s);
+  var html = '<nav class="hjump stk bagpages" aria-label="가방 구역">' +
+    [['gear', '장비 <b class="num">' + gn + '</b>'], ['items', '소지품'], ['kits', '장비 관리']].map(function (a) {
+      return '<button class="chipbtn" data-bag-page="' + a[0] + '" aria-pressed="' + (bagPage === a[0]) + '">' + a[1] + '</button>';
+    }).join('') + '</nav>';
+  if (bagPage !== 'items') return html + '<div class="lootbag">' + (bagPage === 'kits' ? DS.lootUI.kits(s) : DS.lootUI.bag(s)) + '</div>';
+  var grp = { heal: '', field: '', etc: '' };
   (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
     var it = DS.ITEMS[k], use = (it.ctl || k === 'camp') && (s.items[k] || 0) > 0;
     var price = !it.forge && it.price > 0 && (it.town || ITEM4.indexOf(k) >= 0) ? '개당 ' + it.price.toLocaleString() + '골드' : '비매품';
     grp[it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i> <i class="bagprice">' + price + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
-  [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
-  html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
+  [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh">' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
+  html += '<h4 class="bgh">모집권과 기타</h4>' + grp.etc;
   html += '<div class="row">' + icon('misc', 'ticket') + '<div class="tx"><b>영웅 모집권 <i class="own">×' + (s.tickets || 0) + '</i></b><small>영웅 모집 1회 (영웅관)</small></div></div>';
   if (s.crest) html += '<div class="row">' + icon('misc', 'crest') + '<div class="tx"><b>맹세의 깃대</b><small>서로 다른 가문의 7단 Lv10 가주 셋을 골라 성당에서 합일한다.</small></div></div>';
-  if (DS.lootUI && DS.lootUI.bag) return html + '<div class="lootbag" id="hjb2">' + DS.lootUI.bag(s) + '</div>';      // 정렬·잠금·모두 팔기는 그 안에서 (openMenu 가 손잡이를 단다)
-  var gl = Object.keys(s.gear).filter(function (id) { return DS.gear(id); }).sort(function (a, b) { return DS.gearScore(DS.gear(b)) - DS.gearScore(DS.gear(a)); });
-  html += '<h4 id="hjb2">장비 ' + gl.length + '종</h4>';
-  if (!gl.length) html += '<p class="hint empty">가방에 남는 장비가 없다.</p>';
-  gl.forEach(function (id) { var g = DS.gear(id); html += '<div class="row"><div class="tx">' + gearLine(g) + '<small>' + s.gear[id] + '개</small></div><button class="btn small" data-wearpick="' + id + '">장착</button></div>'; });
   return html;
 }
 // r4 map: 지도 탭 — 가 본 지역·시나리오 입구를 누르면 바로 이동 (game.js DS.warpTo). 칸: 이름·권장 단·여기·현상 수배·다음 시나리오
@@ -55588,6 +55764,13 @@ function tabMap() {
       '<b>' + focus.id + '. ' + esc(focus.name) + '</b><small>권장 ' + lv(DS.recLOf ? DS.recLOf(focus) : focus.L) +
       '<em class="' + tag.k + '">' + esc(tag.tag || '권장 충족') + '</em></small></span>' +
       '<strong>' + (block ? '못 가는 이유' : '입구로 ›') + '</strong></button>';
+  }
+  if (egA && !DS.egPassOn(s) && !DS.r2Offer(s) && (!focus || focus.id !== DS.EG.last || DS.egCanFinish(s))) {
+    var won = DS.egCanFinish(s), finalId = DS.EG.last;
+    var way = won ? 'data-eg="finish" data-gen="' + s.eg.gen + '"' : 'data-scn="' + finalId + '"';
+    var hint = won ? (DS.r2On(s) ? '지금 마치면 완주 공훈과 기념패는 없어요.' : '다시 싸우지 않아도 돼요.') : '앞선 판이 남아도 이기면 장이 끝나요.';
+    target += '<button class="eg-final" ' + way + '><span><b>' + finalId + '화 · ' + esc(DS.scn(finalId).name) + (won ? ' 승리' : '') +
+      '</b><small>' + hint + '</small></span><strong>' + (won ? '장 마치기' : '입구로') + ' ›</strong></button>';
   }
   return target + jump + DS.journeyLink(s) + (DS.reelLink ? DS.reelLink(s) : '') + html + pitCard + listHead + rows + '</div>';
 }
@@ -56100,6 +56283,7 @@ var TAB_IC = { party: 'party', people: 'people', bag: 'bag', map: 'map', online:
 function tabCounts(s) { var o = {}; if (!s) return o; o.people = 1 + (s.mercs || []).length; o.bag = Object.keys(s.gear || {}).filter(function (id) { return s.gear[id] > 0 && DS.gear(id); }).length || ''; return o; }
 DS.openMenu = function (tab) {
   BSEL = null;      // 2.10.1: 창을 새로 열면 일괄 방출 고르기는 풀린다
+  bagPage = 'gear';
   if (DS.lootUI && DS.lootUI.reset) DS.lootUI.reset();      // 4.2.0: 가방의 한꺼번에 팔기 고르기도 풀린다
   var cur = tab || 'party', tpos = {};      // tpos: 탭마다 내려 본 자리 (이 창이 열려 있는 동안) — 다른 탭을 보고 돌아와도 그 자리
   if (cur === 'bag') { var bmn0 = document.getElementById('bMenu'); if (bmn0) bmn0.classList.remove('newdot'); G.bagNew = false; }
@@ -56141,6 +56325,13 @@ DS.openMenu = function (tab) {
     if (cur === 'party' && partyClick(e, o)) return;      // r12: 깃발 카드 칸 · 막사 여럿 고르기
     if (cur === 'people' && peopleClick(e, o)) return;      // r16 person: 인물 탭
     if (e.target.closest('.sfoot [data-loot-sellsel]') && DS.lootUI && DS.lootUI.sellSel) { A('tap'); DS.lootUI.sellSel(function () { if (o.isConnected) o.draw(); }); return; }
+    var bp = e.target.closest('[data-bag-page]');
+    if (cur === 'bag' && bp) {
+      if (bagPage !== bp.dataset.bagPage) {
+        bagPage = bp.dataset.bagPage; DS.lootUI.reset(); A('tab'); o.draw();
+      }
+      $('.sb', o).scrollTop = 0; return;
+    }
     if (cur === 'bag' && e.target.closest('[data-uniq]')) { DS.openUniqDraw(s, function () { if (o.isConnected) o.draw(); }); return; }
     if (cur === 'bag' && e.target.closest('[data-recast]')) { DS.openRecast(s, function () { if (o.isConnected) o.draw(); }); return; }
     var hj = e.target.closest('[data-hj]'); if (hj) { var hd = $('#hj' + hj.dataset.hj, o), sb = $('.sb', o); if (hd && sb) { var nv = $('.mtabs', o), jn = hj.closest('.hjump.stk'); if (jn && getComputedStyle(jn).position !== 'sticky') jn = null; sb.scrollTop += hd.getBoundingClientRect().top - sb.getBoundingClientRect().top - (nv ? nv.offsetHeight : 0) - (jn ? jn.offsetHeight : 0) - 6; } A('tap'); return; }
@@ -58030,7 +58221,7 @@ function play(ev) {
 
 // 열 개의 깃발 — 맺음 뒤: 「다음 세대의 장」 (설계서 r7/endgame_spec.md · 3.3.0 r9/nextgen/SPEC.md)
 // 32번 맺음 뒤 원할 때 장을 열면 스무 해가 한 해씩 흐르고(스무 해 창), 그 끝 새벽에 관의 한 사람을 열다섯 살로 다시 부른다.
-// 그다음 1번부터 32번까지 같은 길을 다시 걷는다. 가문·후계·관·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
+// 2대째부터는 32화에서 이기면 그 장을 마친다. 가문·후계·장비·공훈은 이어지고, 사람의 레벨은 스무 해의 평화 동안 모두 1로 돌아간다 (2.7.1 DS.egPeace). 적은 본편의 레벨에 대마다 세기 배율이 붙는다.
 // 저장: save.eg = { gen, on, c, t0, hist, intro, seed, call, pass?, roll, dawn? } (DS.egFix 가 채움, SAVE_V 그대로)
 //   위쪽은 순수 함수(화면과 봇 tools/campaign.js 가 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -58095,7 +58286,7 @@ DS.egFix = function (s) {
   if ((e.table !== 'bag' && e.table !== 'knot') || e.gen < 2 || !Object.keys(e.c).length) delete e.table;
   if (DS.journeyClean) DS.journeyClean(e, e.c);
   e.t0 = Math.max(0, +e.t0 || 0);
-  e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
+  e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(function (h) { return h && typeof h === 'object' && +h.g >= 1; }).map(function (h) { var o = { g: Math.round(+h.g), t: Math.max(0, Math.round(+h.t || 0)) }; if (o.g >= 2 && Number.isInteger(h.n) && h.n > 0 && h.n < DS.EG.last) o.n = h.n; if (h.w != null && DS.standFixRec) { var r = DS.standFixRec(h); o.w = r.w; o.r = r.r; o.b = r.b; o.p = r.p; o.last = r.last; if (r.lp) o.lp = r.lp; } return o; }).slice(-20);      // 2.8: 그 대의 마지막 물결 (stand.js)
   e.intro = e.intro ? 1 : 0;
   // 3.3.0
   if (!(+e.seed >= 1 && +e.seed <= 2147483647 && Math.floor(+e.seed) === +e.seed) && s.chars) e.seed = DS.egSeed(s);
@@ -58111,7 +58302,7 @@ DS.egFix = function (s) {
   return s;
 };
 function E(s) { if (!s.eg || typeof s.eg !== 'object') DS.egFix(s); return s.eg; }
-DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.openedAt30 === 1 || (s.eg && s.eg.on)) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 맺음을 보았고 서른 판을 모두 끝냈는가 (2.14.0: 순서가 풀려 32번만으로는 모른다)
+DS.egOn = function (s) { if (!(s && s.cleared && s.cleared[DS.EG.last])) return false; if (s.openedAt30 === 1 || (s.eg && s.eg.on)) return true; for (var i = 0; i < DS.SCENARIOS.length; i++) if (!s.cleared[DS.SCENARIOS[i].id]) return false; return true; };      // 첫 장은 전판 승리가 필요하다. 다음 대의 승리는 본편과 따로 eg.c에 센다.
 DS.egActive = function (s) { return DS.egOn(s) && !!(s.eg && s.eg.on); };      // 장이 진행 중인가
 DS.egGen = function (s) { return s && s.eg ? s.eg.gen || 1 : 1; };
 DS.egDone = function (s) { if (!DS.egActive(s)) return 0; var n = 0; for (var k in s.eg.c) if (s.eg.c[k]) n++; return n; };      // 이 장에서 깬 수
@@ -58236,7 +58427,7 @@ DS.egGate = function (p, s) {
   for (var i = 0; i < p.ids.length; i++) if (!s.eg.c[p.ids[i]]) return DS.egScn(p.ids[i], s.eg.gen, s);
   return DS.egScn(p.ids[p.ids.length - 1], s.eg.gen, s);
 };
-// 잠금(game.js scnLock): 장 안의 앞 번호를 먼저 · 스무 해 창이 열려 있으면 잠근다
+// 잠금(game.js scnLock): 스무 해 창과 지난 장만 막는다.
 DS.egLock = function (sc, s) {
   if (DS.egPassOn(s)) return '평화의 창을 먼저 닫아야 합니다';
   if (!sc || !sc.gen || !DS.egActive(s)) return null;
@@ -58249,7 +58440,7 @@ DS.egLock = function (sc, s) {
 function inFight() { var G = DS.G; return !!(G && (G.scn || (G.sim && G.sim.combat) || G.ending)); }
 DS.egCanStart = function (s) {
   if (!(s.cleared && s.cleared[DS.EG.last])) return { ok: false, why: '32번 엔딩을 본 뒤에 열린다' };
-  if (!DS.egOn(s)) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 2.13.0: 32번을 먼저 깰 수 있다 — 장은 서른 판을 다 끝낸 뒤에
+  if (!DS.egOn(s)) return { ok: false, why: '모든 시나리오를 끝낸 뒤에 열린다' };      // 첫 장에서는 32화를 먼저 깨도 남은 판을 모두 마쳐야 한다.
   if (DS.egPassOn(s)) return { ok: false, why: '평화의 창이 열려 있다' };
   if (DS.standOn && DS.standOn(s) && inFight()) return { ok: false, why: '마지막 물결을 막는 중이다' };
   if (DS.egActive(s)) return { ok: false, why: E(s).gen + '대째의 장이 진행 중입니다' };
@@ -58521,7 +58712,8 @@ function lastDawn(s) {
   if (e.dawn) return e.dawn;
   if (e.gen < 2 || e.on || !e.c || !e.c[DS.EG.last]) return null;
   var n = Object.keys(e.c).length;
-  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30)) return null;
+  if (n !== DS.SCENARIOS.length && !(s.openedAt30 && n === 30) &&
+      !e.hist.some(function (h) { return h.g === e.gen && h.n === n; })) return null;
   return dawnRecord(s, e.gen, Math.min(9, Math.max(1, oldDawns(s, e.gen))));
 }
 function nextDawn(s) {
@@ -58600,15 +58792,36 @@ if (bs0) DS.buildScenario = function (s, a, b, c) {
   if (r.mk) { var mk0 = r.mk; r.mk = function (t, o) { return egGold(mk0(t, o)); }; }
   return r;
 };
+// 2대부터 승리한 32화가 이 장의 맺음이다. 옛 저장은 다른 판을 계속 돌 수도 있다.
+// 저장을 읽을 때 전투나 보상을 재현하지 않는다. 지도에서 마칠 때도 같은 결산을 한 번만 쓴다.
+DS.egCanFinish = function (s) {
+  return DS.egActive(s) && s.eg.gen >= 2 && !DS.egPassOn(s) && !!s.eg.c[DS.EG.last];
+};
+function finishChapter(save, out) {
+  var e = save.eg, n = DS.egDone(save), h = { g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) };
+  if (n < DS.SCENARIOS.length) h.n = n;
+  if (DS.lgFix && !save.lg) DS.lgFix(save);
+  e.dawn = dawnRecord(save, e.gen, nextDawn(save));
+  e.on = 0;
+  e.hist = e.hist.concat([h]).slice(-20);
+  if (DS.lgSettle) out.lg = DS.lgSettle(save, e.gen, 'gen');
+}
+DS.egFinishSaved = function (save, g) {
+  if (!DS.egCanFinish(save) || save.eg.gen !== g || inFight() || save.chPend) return false;
+  var road = DS.r2On && DS.r2On(save);
+  finishChapter(save, {});
+  if (road) DS.r2Finish(save, g);
+  return true;
+};
 var ac0 = DS.applyClear;
 DS.applyClear = function (save, s) {
   var out = ac0(save, s);
-  if (s && s.gen && !s.pit && DS.egActive(save) && s.gen === save.eg.gen) {
+  if (s && s.gen && !s.pit && DS.egActive(save) && !DS.egPassOn(save) && s.gen === save.eg.gen) {
     var e = save.eg, fresh = !e.c[s.id]; e.c[s.id] = 1;
-    out.eg = { g: e.gen, fresh: fresh, n: DS.egDone(save), of: DS.SCENARIOS.length, done: false };
-    if (DS.egDone(save) >= DS.SCENARIOS.length) {      // 2.13.0: 순서가 풀려 32번이 마지막이라는 보장이 없다 — 이 장의 서른 판을 모두 깨면 맺는다
-      e.dawn = dawnRecord(save, e.gen, nextDawn(save));
-      e.on = 0; e.hist = e.hist.concat([{ g: e.gen, t: Math.max(0, Math.round((+save.time || 0) - e.t0)) }]).slice(-20); out.eg.done = true; }
+    var n = DS.egDone(save), of = DS.SCENARIOS.length;
+    var done = DS.egCanFinish(save) && (s.id === DS.EG.last || n === of);
+    out.eg = { g: e.gen, fresh: fresh, n: n, of: of, done: done };
+    if (done) finishChapter(save, out);
   }
   return out;
 };
@@ -58673,7 +58886,7 @@ DS.egPartyRow = function (s) {
   var e = E(s), act = DS.egActive(s), last = e.hist[e.hist.length - 1];
   if (e.pass) return '<div class="row lgentry egrow"><div class="tx"><b>' + e.gen + '대째, ' + esc(DS.egYW(s)) + '</b><small>가주 ' + esc(DS.heroCall(s)) + '</small></div><button class="btn small gold" data-eg="pass">평화의 창</button></div>';
   var title = act ? e.gen + '대째의 장 <i class="own">' + DS.egDone(s) + ' / ' + DS.SCENARIOS.length + '</i>' : (last ? last.g : 1) + '대째의 장을 마쳤다';
-  var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 1번부터 같은 길을 다시 걷는다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
+  var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 32화에서 이기면 이번 장을 마친다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
   return '<div class="row lgentry egrow"><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + (act ? '' : '<button class="btn small gold" data-eg="start">다음 세대의 장</button>') + '</div>';
 };
 // 목표 줄 (game.js updateQuest 의 「엔딩 뒤」): 장이 없을 때만
@@ -58688,7 +58901,7 @@ if (sr0) DS.showResult = function (s, out, cb) {
   if (eg && eg.done) next = function () { trace('close', eg.g); U.story(DS.egCloseLines(eg.g, sv()), cb, '한빛탑 문 앞', { shot: { id: 33, gen: eg.g, dawn: DS.egDawn(sv()) } }); };
   var r = sr0(s, out, next);
   if (eg) { var ov = document.querySelectorAll('.ov .result.res2'), box = ov[ov.length - 1], ft = box && box.querySelector('.rfoot');
-    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? ', 마쳤다' : '') + '</p>');
+    if (ft) { ft.insertAdjacentHTML('afterbegin', '<p class="egres' + (s.r2 ? ' r2res' : '') + '">' + eg.g + '대째 · ' + (s.r2 ? '두 번째 길' : '아는 길') + ', <b class="num">' + eg.n + '</b> / ' + eg.of + (eg.done ? '판 승리 · 장을 마쳤다' : '') + '</p>');
       var nl = eg.done && ft.querySelector('.nextl'); if (nl) nl.innerHTML = '<i>다음</i>' + esc((eg.g + 1) + '대째의 장은 부대 탭에서 원할 때 연다'); } }
   return r;
 };
@@ -58886,6 +59099,14 @@ DS.egPassOpen = function (S) {
 };
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest && e.target.closest('[data-eg]'); if (!b) return;
+  if (b.dataset.eg === 'finish') {
+    var S = sv(), g = +b.dataset.gen;
+    if (!DS.egFinishSaved(S, g)) { U.toast(S.chPend ? '먼저 갈림길에서 답을 골라 주세요.' : '싸움을 마치고 다시 열어 주세요.'); return; }
+    U.persist();
+    var menu = b.closest('.ov'); if (menu && menu.close) menu.close();
+    U.story(DS.egCloseLines(g, S), function () { DS.openMenu('party'); }, '한빛탑 문 앞', { shot: { id: 33, gen: g, dawn: DS.egDawn(S) } });
+    return;
+  }
   if (b.dataset.eg === 'start') { U.A('tap'); DS.egOpenStart(b.closest('.ov')); }
   else if (b.dataset.eg === 'pass') { U.A('tap'); var o = b.closest('.ov'); if (o && o.close) o.close(); DS.egPassOpen(sv()); }
 });
@@ -61996,7 +62217,9 @@ DS.lgLost = lostSince;
 // k: 'main' (메인 맺음) · 'gen' (다음 세대의 장) · 'retro' (옛 저장) · gens: retro 에서 마친 장 수(메인 포함)
 DS.lgRows = function (s, g, k, gens) {
   var P = DS.LG.pt, L = LG(s), e = s.eg || {}, t0 = k === 'gen' ? (e.t0 || 0) : 0, many = k === 'retro' ? Math.max(1, gens || 1) : 1, rows = [];
-  var nScn = k === 'retro' ? DS.SCENARIOS.length * many : DS.SCENARIOS.length, ids = DS.SCENARIOS.map(function (x) { return x.id; });
+  // 본편의 cleared는 앞 세대 기록이다. 이번 대에 실제로 이긴 판과 그 우두머리만 센다.
+  var ids = DS.SCENARIOS.filter(function (x) { return k !== 'gen' || !!(e.c && e.c[x.id]); }).map(function (x) { return x.id; });
+  var nScn = ids.length * many;
   rows.push(['scn', nScn, nScn * P.scn]);
   var nb = bossN(ids) * many; rows.push(['boss', nb, nb * P.boss]);
   rows.push(['king', many, many * P.king]);
@@ -62088,7 +62311,7 @@ if (ac0) DS.applyClear = function (save, s) {
     var L = LG(save);
     if (L.att && s && L.att.id === s.id) delete L.att;
     if (main && !L.s1) out.lg = DS.lgSettle(save, 1, 'main');
-    else if (out.eg && out.eg.done) out.lg = DS.lgSettle(save, out.eg.g, 'gen');
+    // 2대부터는 저장된 32화 승리도 같은 결산을 쓰도록 endgame.js의 finishChapter에서 처리한다.
   } catch (x) { if (DS.DEBUG) throw x; }
   return out;
 };
@@ -62998,7 +63221,7 @@ function pickHtml() {
 }
 function fightHtml() {
   var a = entry(ST.sel[0]), b = entry(ST.sel[1]);
-  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q></i>'; }).join('') + '</div>'; }
+  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q><em class="num"></em></i>'; }).join('') + '</div>'; }
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut L" hidden></div><div class="ar-cut R" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
@@ -63129,7 +63352,12 @@ function hud() {
     var lw = parseFloat(lag.style.width || '100'); if (lw < f * 100) lw = f * 100; else lw = Math.max(f * 100, lw - 0.6); lag.style.width = lw.toFixed(1) + '%';
     el.classList.toggle('low', f < 0.3);
     [['.g', u.gauge], ['.m', u.mmp ? 100 * u.mp / u.mmp : null], ['.u', u.ult ? u.uc || 0 : null]].forEach(function (v) {      // 7.2.0 행동력 · 마나 · 필살기
-      var b = el.querySelector('.ar-vb' + v[0]), w = Math.max(0, Math.min(100, v[1] || 0)).toFixed(0); if (b.hidden !== (v[1] == null)) b.hidden = v[1] == null; if (b._w !== w) { b._w = w; b.querySelector('u').style.width = w + '%'; b.classList.toggle('full', w >= 100); }
+      var b = el.querySelector('.ar-vb' + v[0]), has = v[1] != null;
+      var w = has ? Math.max(0, Math.min(100, Math.round(v[1] || 0))) : -1;
+      if (b._w === w) return;
+      b._w = w; b.querySelector('u').style.width = Math.max(0, w) + '%';
+      b.querySelector('em').textContent = has ? w + '%' : '없음';
+      b.classList.toggle('off', !has); b.classList.toggle('full', w === 100);
     });
   });
   if (D.mo && DS.rpsView && ST.phase !== 'done') {
@@ -67744,10 +67972,11 @@ function build(s) {
   gens.forEach(function (G1) {
     var g = G1.g, hs = hist.filter(function (x) { return x && +x.g === g; })[0], rl = roll.filter(function (x) { return x && +x.g === g; })[0];
     var relapse = G1.lapse.length || runs.some(function (x) { return x && +x.g === g; });
-    if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: DS.SCENARIOS.length, all: 1, re: !!relapse };
+    if (g >= 2 && hs && hs.n > 0 && hs.n < DS.SCENARIOS.length) G1.scn = { n: hs.n, king: 1 };
+    else if (!G1.cur || (DS.egOn && DS.egOn(s) && !(DS.egActive && DS.egActive(s)))) G1.scn = { n: DS.SCENARIOS.length, all: 1, re: !!relapse };
     else if (g > 1 && DS.egActive && DS.egActive(s)) G1.scn = { n: tryF(function () { return DS.egDone(s); }, 0) };
     else G1.scn = { n: topCleared(s) };
-    var top = G1.scn.all ? ((DS.EG && DS.EG.last) || 32) : G1.scn.n;
+    var top = G1.scn.all || G1.scn.king ? ((DS.EG && DS.EG.last) || 32) : G1.scn.n;
     G1.boss = top ? (top === ((DS.EG && DS.EG.last) || 32) ? (g >= 2 ? (DS.lgTwists && DS.lgTwists(g).length ? fill(T.kingTw, { n: DS.lgTwists(g).length }) : T.kingBack) : T.king) : bossName(top)) : '';
     if (hs && hs.w != null) G1.wave = { w: Math.max(0, Math.round(num(hs.w, 0))), p: Math.round(num(hs.p, 0)) };
     if (rl) G1.peace = { y: Math.round(num(rl.y, 0)), sw: rl.sw != null ? Math.round(num(rl.sw, 0)) : null, left: Math.round(num(rl.left, 0)), call: rl.call && P[rl.call] ? given(s, rl.call) : '', ok: !!rl.ok };
@@ -67757,12 +67986,12 @@ function build(s) {
   return { head: H, gens: gens, sum: sumOf(s, gens, lg, P), now: nowOf(s, RS) };
 }
 function carryOf(gens, G1) { for (var i = G1.g - 2; i >= 0; i--) { var rs = gens[i].reigns; if (rs.length) return rs[rs.length - 1]; } return null; }
-function done(G1) { return !G1.cur || !!(G1.scn && G1.scn.all); }      // 끝난 대 (지금 대라도 서른두 판을 마쳤으면)
+function done(G1) { return !G1.cur || !!(G1.scn && (G1.scn.all || G1.scn.king)); }
 function listN(arr, n) { var a = arr.filter(Boolean), more = a.length - n; return a.slice(0, n).join(', ') + (more > 0 ? ' ' + fill(T.moreN, { n: more }) : ''); }
 // 한 대의 줄: [이름표, 글] (0 인 것은 넣지 않는다)
 function rowsOf(s, G1) {
   var R = [], K = T.k;
-  if (G1.scn) R.push([K.scn, G1.scn.all ? (G1.scn.re ? T.scnRe : T.scnAll) : G1.scn.n ? fill(T.scnN, { n: G1.scn.n }) : '']);
+  if (G1.scn) R.push([K.scn, G1.scn.all ? (G1.scn.re ? T.scnRe : T.scnAll) : G1.scn.king ? G1.scn.n + '판을 이기고 32화에서 장을 마쳤다' : G1.scn.n ? fill(T.scnN, { n: G1.scn.n }) : '']);
   if (G1.boss) R.push([K.boss, G1.boss]);
   if (G1.wave) R.push([K.wave, fill(T.wave, { ww: WW(G1.wave.w), yw: YW(G1.wave.p) })]);
   G1.lapse.forEach(function (l) { R.push([K.lapse, l.y0 && l.y1 ? fill(T.lapse, { a: l.y0, b: l.y1 }) : T.lapseNoY]); });
@@ -75115,7 +75344,7 @@ DS.rearDraw=function (v,g) {
 //   길목의 첫 무리는 숨어 있다가 뒤에서 온다, 적이 아는 길의 그 대보다 DS.R2.k 배 세다. 쓰러진 사람은 아는 길과 똑같이 돌아오지 않는다.
 //   차례를 지역 안에서만 뒤집는 까닭: 평화 뒤에는 모두 1레벨이고 들판은 지역마다 레벨이 정해져 있다. 지역의 차례까지 바꾸면 1레벨 부대가 높은 들판의 입구 앞에 서야 한다.
 //   적 레벨은 「자리」의 것 (n번째 걸음 = 아는 길 n번의 레벨 · 단), 지도 · 보스 · 적 종류는 그 판의 것 그대로.
-//   저장: save.r2 = { ask: 물을 대, g: 두 번째 길을 걷는 대, c: { 판 번호: 1 }, hist: [{ g, n, fin(1 끝까지 · 0 대가 끊김), y }] } — 없어도 된다 (DS.r2Fix). 옛 저장 · 1대째 · 걷던 대는 그대로 아는 길.
+//   저장: save.r2 = { ask: 물을 대, g: 두 번째 길을 걷는 대, c: { 판 번호: 1 }, hist: [{ g, n, fin(1 완주), y, king?(32화 승리로 일찍 마친 경우만 1) }] } — 없어도 된다 (DS.r2Fix). 옛 저장 · 1대째 · 걷던 대는 그대로 아는 길.
 //   고르지 않으면 (봇 · 묻는 창을 못 본 판) 아는 길이고, 그때는 이 파일이 아무것도 바꾸지 않는다 (감싼 함수들이 원래 값을 그대로 돌려준다).
 //   지면: 아는 길과 같다 (같은 판을 다시 · 들판에서 더 다지고). 대가 끊기면: 아는 길과 같이 장이 닫히고 1번부터 (DS.lapseRestart) — 두 번째 길은 거기서 끝난다 (hist 에 fin 0).
 //   위쪽은 순수 함수 (봇 tools/bot.js BOTR2=1 이 같은 것을 부른다). 「── 화면」 아래는 브라우저에서만.
@@ -75189,7 +75418,7 @@ var TX = DS.R2_TXT = {
   diff: ['같은 땅, 같은 싸움터를 지역마다 거꾸로 걷는다', '판마다 비틀기가 하나 붙는다', '길목의 첫 무리가 숨어 있다가 뒤에서 온다', '적이 아는 길보다 {k}% 더 세다. 권장 레벨은 2에서 10까지 높다'],
   hard: '아는 길보다 훨씬 어렵다. 전멸도 잦고, 쓰러지는 사람이 몇 배로 는다. 쓰러진 사람은 여기서도 돌아오지 않는다.',
   once: '이번 대에만 정한다. 고르면 바꿀 수 없다. 대가 끊기면 길도 거기서 끝난다.',
-  rw: '끝까지 걸으면 선 가문마다 가문 공훈 +{m}. 박물관에 패가 걸린다.',
+  rw: '32화에서 이기면 장이 끝난다. 32판을 모두 깨면 가문 공훈 +{m}과 박물관 기념패를 받는다.',
   goKnown: '아는 길로', goR2: '두 번째 길로', sure: '두 번째 길로 간다. 한 번 더 누르면 정한다',
   picked: '두 번째 길로 나선다', pickedKnown: '아는 길로 걷는다',
   gateEye: '두 번째 길, {p}번째 걸음', rear: '첫 무리가 뒤에서 온다. 「여기서 받기」를 누르면 자동 동료들이 멀리 쫓지 않고 맞선다.', lvl: '적 레벨은 이 걸음의 것이다',
@@ -75197,6 +75426,7 @@ var TX = DS.R2_TXT = {
   res: '두 번째 길, {n} / {of}', fin: '두 번째 길을 끝까지 걸었다. 선 가문 {h}곳에 가문 공훈 +{m}',
   finStory: R2_FIN,
   plaqueH: '두 번째 길', plaque: '아무도 걷지 않은 길을 끝까지 걸은 대', plaqueCut: '두 번째 길에서 대가 끊겼다. {n}판을 걸었다', plaqueNow: '두 번째 길을 걷는 중이다. {n}판을 걸었다',
+  direct: '두 번째 길에서 {n}판을 이기고 왕을 쓰러뜨렸다.',
   saga: '두 번째 길', sagaFin: '아무도 걷지 않은 길을 끝까지 걸었다', sagaCut: '두 번째 길을 {n}판 걷다가 대가 끊겼다', sagaNow: '두 번째 길을 걷는다. {n}판째',
   film: '두 번째 길을 걸은 대', mapTag: '두 번째 길',
   // 판마다 한 줄 (그 대에 처음 들어갈 때 도입 끝에)
@@ -75211,6 +75441,12 @@ DS.r2IdAt = function (p) { return R2.order[p - 1] || p; };      // 걸음 → �
 DS.r2SlotOf = function (id) { return slots()[id] || id; };      // 판 번호 → 걸음
 
 // ── 저장 ──
+// 완주와 중단은 종전 기록을 그대로 쓴다. 32화로 먼저 마쳤을 때만 구분한다.
+function roadRecord(g, n, fin, y, king) {
+  var h = { g: g, n: n, fin: fin ? 1 : 0, y: y };
+  if (!fin && king && n > 0 && n < N()) h.king = 1;
+  return h;
+}
 DS.r2Fix = function (s) {
   if (!s || typeof s !== 'object' || s.r2 == null) return s;
   var r = s.r2; if (typeof r !== 'object' || Array.isArray(r)) { delete s.r2; return s; }
@@ -75221,7 +75457,7 @@ DS.r2Fix = function (s) {
   if (o.g && r.c && typeof r.c === 'object' && !Array.isArray(r.c)) for (var k in r.c) if (own(r.c, k) && +k >= 1 && +k <= N() && r.c[k]) o.c[+k] = 1;
   (Array.isArray(r.hist) ? r.hist : []).forEach(function (h) {
     if (!h || typeof h !== 'object' || !(+h.g >= 2)) return;
-    o.hist.push({ g: Math.round(+h.g), n: Math.max(0, Math.min(N(), Math.round(+h.n || 0))), fin: h.fin ? 1 : 0, y: Math.max(0, Math.round(+h.y || 0)) });
+    o.hist.push(roadRecord(Math.round(+h.g), Math.max(0, Math.min(N(), Math.round(+h.n || 0))), h.fin, Math.max(0, Math.round(+h.y || 0)), h.king === 1));
   });
   o.hist = o.hist.slice(-40);
   s.r2 = o; return s;
@@ -75246,7 +75482,7 @@ DS.r2Count = function (s) { var n = 0, R = s && s.r2; if (R && R.c) for (var k i
 DS.r2Walk = function (s, g) {
   var R = s && s.r2; if (!R) return null;
   if (DS.r2On(s) && s.eg.gen === g) return { g: g, n: DS.r2Count(s), fin: 0, cur: 1 };
-  for (var i = (R.hist || []).length - 1; i >= 0; i--) if (R.hist[i] && R.hist[i].g === g) return { g: g, n: R.hist[i].n, fin: R.hist[i].fin ? 1 : 0, cur: 0 };
+  for (var i = (R.hist || []).length - 1; i >= 0; i--) if (R.hist[i] && R.hist[i].g === g) return { g: g, n: R.hist[i].n, king: R.hist[i].king, fin: R.hist[i].fin ? 1 : 0, cur: 0 };
   return null;
 };
 var fx0 = DS.fixSave;
@@ -75371,10 +75607,12 @@ DS.r2Arm = function (sim, save, sc) {
 function yrNow(s) { try { return DS.calNow ? DS.calNow(s).yr : 0; } catch (x) { return 0; } }
 DS.r2Finish = function (save, g) {
   var R = RR(save, true), m = R2.rw.merit, hs = 0;
-  if (DS.hAdd && DS.charList) DS.charList(save).forEach(function (ch) { if (ch.vac) return; DS.hAdd(save, ch, m); hs++; });
-  R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([{ g: g, n: N(), fin: 1, y: yrNow(save) }]).slice(-40);
+  if (R.g !== g || save.eg.on || !save.eg.c[DS.EG.last]) return null;
+  var n = DS.SCENARIOS.filter(function (sc) { return save.eg.c[sc.id]; }).length, full = n === N();
+  if (full && DS.hAdd && DS.charList) DS.charList(save).forEach(function (ch) { if (ch.vac) return; DS.hAdd(save, ch, m); hs++; });
+  R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([roadRecord(g, n, full, yrNow(save), !full)]).slice(-40);
   R.g = 0; R.c = {};
-  return { g: g, merit: m, houses: hs };
+  return full ? { g: g, merit: m, houses: hs } : null;
 };
 var ac0 = DS.applyClear;
 if (ac0) DS.applyClear = function (save, s) {
@@ -75393,11 +75631,11 @@ var lr0 = DS.lapseRestart;
 if (lr0) DS.lapseRestart = function (save) {
   var on = DS.r2On(save), g = on ? save.eg.gen : 0, n = on ? DS.r2Count(save) : 0;
   var r = lr0(save), R = save && save.r2;
-  if (R) { if (on) R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([{ g: g, n: n, fin: 0, y: yrNow(save) }]).slice(-40); R.g = 0; R.ask = 0; R.c = {}; }
+  if (R) { if (on) R.hist = (R.hist || []).filter(function (h) { return h.g !== g; }).concat([roadRecord(g, n, false, yrNow(save), false)]).slice(-40); R.g = 0; R.ask = 0; R.c = {}; }
   return r;
 };
 // 연대기 (saga.js): 그 대의 줄에 한 줄
-function walkLine(w) { return w.cur ? fillT(TX.sagaNow, w) : w.fin ? TX.sagaFin : fillT(TX.sagaCut, w); }
+function walkLine(w) { return w.cur ? fillT(TX.sagaNow, w) : w.fin ? TX.sagaFin : fillT(w.king ? TX.direct : TX.sagaCut, w); }
 DS.r2WalkLine = walkLine;
 var sd0 = DS.sagaData;
 if (sd0) DS.sagaData = function (s) {
@@ -75510,9 +75748,9 @@ if (sr0) DS.showResult = function (s, out, cb) {
 // 박물관 (museum.js 의 대 방) · 필름 (film.js 의 첫 장): 그 대가 두 번째 길을 걸었으면 패 한 장
 DS.r2Plaque = function (s, g) {
   var w = DS.r2Walk(s, g); if (!w) return '';
-  return '<div class="r2plq' + (w.fin ? ' fin' : '') + '"><i aria-hidden="true"></i><div><b>' + esc(TX.plaqueH) + '</b><span>' + esc(w.cur ? fillT(TX.plaqueNow, w) : w.fin ? TX.plaque : fillT(TX.plaqueCut, w)) + '</span></div></div>';
+  return '<div class="r2plq' + (w.fin ? ' fin' : '') + '"><i aria-hidden="true"></i><div><b>' + esc(TX.plaqueH) + '</b><span>' + esc(w.cur ? fillT(TX.plaqueNow, w) : w.fin ? TX.plaque : fillT(w.king ? TX.direct : TX.plaqueCut, w)) + '</span></div></div>';
 };
-DS.r2FilmLine = function (s, g) { var w = DS.r2Walk(s, g); return w && !w.cur ? '<p class="fm-r2">' + esc(w.fin ? TX.film : fillT(TX.sagaCut, w)) + '</p>' : ''; };
+DS.r2FilmLine = function (s, g) { var w = DS.r2Walk(s, g); return w && !w.cur ? '<p class="fm-r2">' + esc(w.fin ? TX.film : walkLine(w)) + '</p>' : ''; };
 // 지도 탭의 꼬리표
 DS.r2MapTag = function (sc) { var t = sc && sc.r2 ? DS.r2Twist(sc.r2.tw) : null; return t ? '<i class="mt r2t">' + esc(t.n) + '</i>' : ''; };
 })();
@@ -125682,7 +125920,10 @@ DS.rpsAttach = function (D, o) {
   [D.A, D.B].forEach(function (u) { u.mhp = u.hp = Math.round(u.mhp * HT.mul); u.hpK = HT.mul; }); D.tmax = HT.tmax;
   var gr = o.ab ? DS.duelGrit(o.ab[0], o.ab[1]) : [1, 1]; D.grit = { arA: gr[0], arB: gr[1] }; [D.A, D.B].forEach(function (u) { var f = D.grit[u.id]; if (f > 1) u.mhp = u.hp = Math.round(u.mhp * f); });
   D.heat = function () { return Math.min(HT.max, 1 + Math.floor(sim.t / HT.every)); };
-  D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0; D.rlog = [];
+  D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0;
+  // 결투 속도에 맞춘 전투 시간으로 센다. 선택창과 결과를 보는 시간은 제외한다.
+  D.promptAt = 0;
+  D.restPrompt = function () { D.promptAt = sim.t + 3 * DS.DUEL_PACE; }; D.rlog = [];
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
@@ -125737,7 +125978,7 @@ DS.rpsAttach = function (D, o) {
       return;
     }
     if (!D.fast && q.t < (q.res ? R.show : R.showDraw) - 1e-6) return;
-    if (!q.res && q.k < R.again) open(q.k + 1); else { D.rps = null; D.rnAt = sim.t + R.gap; }
+    if (!q.res && q.k < R.again) open(q.k + 1); else { D.rps = null; D.rnAt = sim.t + R.gap; D.restPrompt(); }
   }
   // wall: 실제로 흐른 초 (결투의 시계와 가위바위보의 시계는 배속과 상관없다)
   D.step = function (dt, one, wall) {
@@ -125747,7 +125988,7 @@ DS.rpsAttach = function (D, o) {
     var was = sim.t, ev = step0(dt, one), el = sim.t - was;
     if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
     ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
-    if (!D.done && !D.ko && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
+    if (!D.done && !D.ko && !D.clash && sim.t >= D.promptAt && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
   D.run = function (max) { D.fast = 1; return run0(max); };
@@ -125759,7 +126000,7 @@ DS.rpsAttach = function (D, o) {
   if (cmd0) D.cmd = function (s, op, a, b) { return op === 'r' ? !D.done && D.rpsPick(s === 'arB' ? 'arB' : 'arA', a, b) : cmd0(s, op, a, b); };
   if (hash0) D.hash = function () {
     var h = hash0(), q = D.rps;
-    [D.rn, D.mo.arA, q ? q.id : -1, q ? Math.round(q.t * 20) : 0, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
+    [D.rn, Math.round(D.promptAt * 1000), D.mo.arA, q ? q.id : -1, q ? Math.round(q.t * 20) : 0, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
     return h;
   };
   if (DS.duelFun) DS.duelFun(D, o);      // 8.1.0 필살 대결 · 싸움터 뽑기 · 한마디 (duelfun.js)
@@ -125877,7 +126118,7 @@ DS.duelFun = function (D, o) {
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.cast = function (u, id, tgt, free) {
     var K = S[id];
-    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
+    if (free || !K || !K.ult || (u !== D.A && u !== D.B) || D.done || D.ko || D.clash || D.rps || sim.t < D.promptAt || C.n[u.id] >= F.max || sim.t < C.at || (C.pass && C.pass.by === u.id && sim.t < C.pass.until) || !hurts(K)) return cast0.call(this, u, id, tgt, free);
     if ((u.fx && u.fx.seal) || u.ult !== id || !((u.uc || 0) >= 100) || u.gauge < this.skCost(u, K) || (u.mp || 0) < DS.skMpU(u, K) || u.cd[id] > 0) return cast0.call(this, u, id, tgt, free);
     D.clash = { id: ++C.id, by: u.id, sk: id, tgt: tgt || null, t: 0, pick: { arA: null, arB: null }, res: null, wait: o.live ? F.live : F.me };
     return true;
@@ -125897,7 +126138,7 @@ DS.duelFun = function (D, o) {
       return;
     }
     if (!D.fast && q.t < F.show - 1e-6) return;
-    u = q.by === 'arA' ? D.A : D.B; v = u === D.A ? D.B : D.A; D.clash = null; C.n[u.id]++; C.at = sim.t + F.gap;
+    u = q.by === 'arA' ? D.A : D.B; v = u === D.A ? D.B : D.A; D.clash = null; D.restPrompt(); C.n[u.id]++; C.at = sim.t + F.gap;
     boost = { by: u.id, until: sim.t + F.win, mul: q.res }; C.pass = { by: u.id, until: sim.t + F.win };
     if (q.pick[def] === 2) { v.gauge = Math.min(100, v.gauge + F.gauge); if (v.ult) v.uc = Math.min(100, (v.uc || 0) + F.uc); }
     cast0.call(sim, u, q.sk, q.tgt);      // 못 쏘게 되었으면 (멀어짐) 게이지가 남아 곧 다시 쏜다. 결과는 win 초 동안 그대로다
@@ -133353,7 +133594,7 @@ DS.outfitClick = function (e,s,redraw) {
   if (redraw) {
     // 짝을 지키기로 한 뒤 같은 자리에서 두 번 눌러도 짝이 풀리지 않게 결과를 남긴다.
     redraw();
-    var dex = document.querySelector('.lootbag .dexlk');
+    var dex = document.querySelector('.lootbag .kit-title');
     if (dex) {
       var next = dex.nextElementSibling;
       if (next && next.classList.contains('oft')) next.innerHTML = done;
