@@ -35,12 +35,13 @@ module.exports=async(p,shot,L)=>{
    const g=DS.G,m=g.sim,u=m.cmds()[0],a=m.cmds()[k],events=[];
    if(!u.order)throw Error('명령 없음');
    m.runOrder(u);
-   for(let i=0;i<62;i++){m.t+=1/60;m.seqTick(1/60);const e=m.drain();events.push(...e);g.view.frame(1/60,e);}
-   const lamp=g.view.skfx.find(o=>o.k==='aw_motion'&&o.move.path==='lamp');
-   return {name:a.name,casts:events.filter(e=>e.t==='skill').length,correct:events.find(e=>e.t==='mend')?.tid===a.id,spot:[a.x,a.y],lit:lamp?.lit,uc:u.uc,err:DS.skfx.stat.err};
+   let near=1e9;      // 새 필살기(night_glow): 고쳐 받은 사람 바로 위에 작은 등불이 켜진다. 자리의 어긋남을 화면 칸(16)으로 잰다
+   for(let i=0;i<62;i++){m.t+=1/60;m.seqTick(1/60);const e=m.drain();events.push(...e);g.view.frame(1/60,e);
+    const V=g.view.vu[a.id];for(const o of g.view.skfx)if(o.k==='night_glow')near=Math.min(near,Math.hypot(o.x-V.x,o.y-V.y));}
+   return {name:a.name,casts:events.filter(e=>e.t==='skill').length,correct:events.find(e=>e.t==='mend')?.tid===a.id,spot:[a.x,a.y],near:Math.round(near*10)/10,uc:u.uc,err:DS.skfx.stat.err};
   },chosen);
   console.log(JSON.stringify(r));
-  A(r.correct && r.lit?.join()===r.spot.join() && r.casts===1 && r.uc<5 && !r.err,'집중 치료를 받은 사람의 자리 '+r.name);
+  A(r.correct && r.near<12 && r.casts===1 && r.uc<5 && !r.err,'집중 치료를 받은 사람의 자리 '+r.name);
   seen.add(r.name);await shot('lamp'+chosen);
  }
  A(seen.size===3,'동료 둘과 자신');
