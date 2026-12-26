@@ -38,6 +38,19 @@ U.frame = frame; U.lens = lens;
 // 맞은 이의 지금 화면 자리 (밀려나는 동안 따라간다). 사라졌으면 마지막 자리
 function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 
+U.follow = follow; U.u01 = u01; U.out = out;
+// 한 방짜리 필살기를 여러 박자로: o = { beats: [초…], w: [박자마다의 몫(합은 저절로 1로)], k: 방어에 깎이는 만큼의 보탬(skdmg 로 잰다), push: [한 칸씩 밀 박자], row: 1 줄줄이, desc }
+//   피해 말고의 효과(약화 · 상태 · 게이지 …)는 마지막 박자에. 피해가 둘 이상이거나 이미 박자가 있는 기술은 손으로 X.def 한다 (false 를 돌려준다)
+U.combo = function (sid, o) {
+  var S = DS.SKILLS[sid], d, rest, n, sum = 0; if (!S || S.beats || S.fall) return false;
+  d = S.eff.filter(function (e) { return e.t === 'dmg'; }); if (d.length !== 1) return false;
+  n = o.beats.length; rest = S.eff.filter(function (e) { return e !== d[0] && !(o.push && e.t === 'knock'); }).map(function (e) { var c = JSON.parse(JSON.stringify(e)); c.b = n - 1; return c; });
+  o.w.forEach(function (v) { sum += v; });
+  X.def(sid, { beats: o.beats, desc: o.desc || S.desc, eff: o.w.map(function (v, b) { var c = JSON.parse(JSON.stringify(d[0])); c.m = Math.round(d[0].m * v / sum * (o.k || 1) * 1000) / 1000; c.b = b; return c; })
+    .concat((o.push || []).map(function (b) { var c = { t: 'knock', n: 1, b: b }; if (o.row) c.row = 1; return c; }), rest) });
+  return true;
+};
+
 // 땅에 남는 긴 칼자국: 검게 패인 금과, 식어 가는 빛
 X.kind('uf_scar', { L: 0, draw: function (g, p, f, time, V, x, y) {
   var n = 14, L = p.len * out(f * p.dur / p.grow), a = X.env(f, 0.01, 0.3), i, seg = [], q;
