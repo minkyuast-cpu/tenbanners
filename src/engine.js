@@ -1271,7 +1271,7 @@ P.hazTick = function (dt) {
     if (!v || v.dead || v.side === h.side || v.side === 'neutral' || v._hzT === this.t) continue;
     if (h.k === 'fire' && v.passive === 'fireborn') continue;
     v._hzT = this.t;
-    var src = this.byId[h.by], d = Math.max(1, Math.round(v.mhp * h.p / 100 * (v.role === 'boss' ? this.HZ.boss : 1)));
+    var src = this.byId[h.by], d = Math.max(1, Math.round(v.mhp / (v.hpK || 1) * h.p / 100 * (v.role === 'boss' ? this.HZ.boss : 1)));
     this.hurt(v, d, src && !src.dead ? src : null, { type: h.k === 'fire' ? 'burn' : h.k === 'poison' ? 'poison' : 'magic', refl: true, hz: 1 });
     if (!v.dead && h.s && !v.st[h.s]) this.addStatus(v, h.s, h.s === 'slow' ? 3 : 4, h.s === 'burn' || h.s === 'poison' ? 2 : 0, null);
   }
