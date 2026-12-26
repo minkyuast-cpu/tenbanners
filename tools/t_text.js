@@ -84,14 +84,14 @@ module.exports = async function (page, shot, L) {
   await sleep(1200);
   c = await ev(() => { var el = document.querySelector('.cine.ck-birth'); return el ? { t: el.querySelector('.crib').textContent, sub: (el.querySelector('.csub') || {}).textContent || '' } : null; });
   await shot('cine_birth');
-  A(c && /태어났다/.test(c.t) && /의 아이\. 선대 단톡방이 잠깐 순해졌다/.test(c.sub), 'birth cinematic: ' + (c && c.t) + ' — ' + (c && c.sub));
+  A(c && /태어났다/.test(c.t) && /의 아이\. 작은 손이 손가락을 꼭 쥐었다/.test(c.sub), 'birth cinematic: ' + (c && c.t) + ' — ' + (c && c.sub));
   await ev(() => DS.cineSkip()); await sleep(400); await L.closeAll(page);
   await ev(() => { var s = DS.G.save, ch = DS.charList(s).filter(function (x) { return x.id !== s.hero; })[0], b = DS.bearer(s, ch); var hc = DS.houseCls ? DS.houseCls(ch) : ch.cls; s.mercs = s.mercs.filter(function (x) { return !(x.sb && (x.nc || '') === hc); });      /* 5.29.0 부터 모집한 사람이 모두 위인이라 막사에 같은 병과의 위인이 먼저 있을 수 있다. 「이음」이 잇게 그 자리를 비운다 */ var m = DS.addMerc(s, b.type, 4, 0); m.sb = 1; m.nc = hc; m.L = 33; m.n = '이음'; DS.loseMerc(s, b.id); DS.mercTidy(s); DS.bnNote(DS.sbTick(s)); });
   for (let t = 0; t < 25 && !(await ev(() => !!document.querySelector('.cine.ck-succ'))); t++) await sleep(200);
   await sleep(1400);
   c = await ev(() => { var el = document.querySelector('.cine.ck-succ'); return el ? { t: el.querySelector('.crib').textContent, sub: (el.querySelector('.csub') || {}).textContent || '' } : null; });
   await shot('cine_succ');
-  A(c && /이음/.test(c.t) && /막사에서 나와 가문을 이었다\. 인수인계는 단톡방에서 한다/.test(c.sub), 'succession cinematic: ' + (c && c.t) + ' — ' + (c && c.sub));
+  A(c && /이음/.test(c.t) && /막사에서 나와 가문을 이었다\. 먼저 깃발을 두 손으로 받았다/.test(c.sub), 'succession cinematic: ' + (c && c.t) + ' — ' + (c && c.sub));
   await ev(() => DS.cineSkip()); await sleep(400);
   // 모집권 · 갱도 연출의 한 줄 (가벼운 연출 — 같은 글을 화면이 띄운다)
   await ev(() => { DS.ui.closeAll(); DS.cine({ k: 'adult', por: [DS.ui.charSpr(DS.charList(DS.G.save)[1], 4)], title: '새싹이 성년이 되었다', sub: '이제 한 사람 몫을 한다. 밥은 두 사람 몫을 먹는다' }, function () {}); });

@@ -12,7 +12,7 @@ var A = DS.trioAdd; if (!A) return;
 // 1. 보병 · 창병 · 궁병 — 방패 뒤에 창, 창 뒤에 활. 벽이 서고, 화살이 벽을 따라 쓸고 지나간다
 A('arc+inf+pike', {
   name: '창벽', names: ['창벽', '창벽 일제 사격', '천 자루 창벽', '불락 창궁진'],
-  fl: '로저스가 서고, 프레이가 걸고, 퀸이 쏜다.',
+  fl: '보병이 막고 창병이 발을 걸면 궁병이 쏜다.',
   order: ['inf', 'pike', 'arc'], ph: { inf: 'wall', pike: 'gate', arc: 'volley' },
   say: { inf: '앞은 내가 선다', pike: '빗장 건다. 교대 없다', arc: '실망시키지 마라' },
   shout: ['창을 세워라', '쏴라, 창 너머로', '천 자루를 세워라', '이 벽은 무너지지 않는다'],
@@ -202,7 +202,7 @@ A('cav+pike+sha', {
   name: '연회', names: ['초대장', '빗장 건 연회장', '붉은 혼례', '청구서는 망자에게'],
   fl: '문은 안에서 잠그고, 계산은 나가면서 한다.',
   order: ['pike', 'sha', 'cav'], ph: { pike: 'feast', sha: 'supper', cav: 'debt' },
-  say: { pike: '문은 안에서 걸었다', sha: '식탁에 빈자리는 없다', cav: '라니스터는 빚을 갚는다' },
+  say: { pike: '문은 안에서 걸었다', sha: '식탁에 빈자리는 없다', cav: '빚은 꼭 갚는다' },
   shout: ['자리에 앉으시죠', '문은 잠겼습니다', '건배는 피로 하지', '계산은 끝났다'],
   open: { form: 'surround', cut: 'mirror', snd: 'warn' },
   fin: { by: 'sha', at: 'foe', area: 'all', time: { k: 'echo', delay: 1.3, k2: 0.6 }, mech: 'steal',

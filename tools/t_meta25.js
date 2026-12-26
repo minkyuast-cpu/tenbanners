@@ -40,7 +40,7 @@ module.exports = async function (page, shot, L) {
   await shot('msn_pop');
   await sleep(5000);
   c = await ev(() => { var e = document.getElementById('msn'); return e ? { cls: e.className, t: e.innerText, hid: e.hidden, top: e.getBoundingClientRect().top, qb: document.getElementById('top').getBoundingClientRect().bottom } : null; });
-  A(c && !c.hid && /pill/.test(c.cls) && /훈수/.test(c.t) && /아무도 안 쓰러지기/.test(c.t) && /(지키는 중|놓쳤다)/.test(c.t) && c.top >= c.qb - 1, 'then it sits under the HUD in small text with live status: ' + c.t.replace(/\n/g, ' ') + ' (top ' + Math.round(c.top) + ' ≥ HUD ' + Math.round(c.qb) + ')');
+  A(c && !c.hid && /pill/.test(c.cls) && /훈수/.test(c.t) && /가주 모두 지키기/.test(c.t) && /(지키는 중|놓쳤다)/.test(c.t) && c.top >= c.qb - 1, 'then it sits under the HUD in small text with live status: ' + c.t.replace(/\n/g, ' ') + ' (top ' + Math.round(c.top) + ' ≥ HUD ' + Math.round(c.qb) + ')');
   await shot('msn_pill');
   const tk0 = await ev(() => DS.G.save.tickets);
   for (let i = 0; i < 300 && !(await ev(() => DS.G.sim && DS.G.sim.result)); i++) await sleep(400);
@@ -157,7 +157,7 @@ module.exports = async function (page, shot, L) {
     var s = DS.G.save, h = s.chars[s.hero], w0 = h.w, a0 = h.a, bag = s.gear[W] || 0, eq = DS.equip(s, h, W), o = {}; for (var k in h) o[k] = h[k]; o.id = 9999;
     return { heir: DS.charName(h), w0: w0, a0: a0, bag: bag, eq: eq, w: h.w, same: DS.cmdSpec(h, true).atk, other: DS.cmdSpec(o, true).atk, bt: DS.hlBonusTxt(s, W, h) };
   }, W);
-  A(c.w0 == null && c.a0 == null && c.bag === 1 && c.eq && c.w === W && c.same > c.other && Math.abs(c.same / c.other - 1.03) < 0.02 && /로저스 가문이 들면 공격 \+3%/.test(c.bt), 'heir ' + c.heir + ' starts bare, the heirloom waits in the bag; re-equipped: same house atk ' + c.same + ' vs another house ' + c.other + ' (+3%) — ' + c.bt);
+  A(c.w0 == null && c.a0 == null && c.bag === 1 && c.eq && c.w === W && c.same > c.other && Math.abs(c.same / c.other - 1.03) < 0.02 && /보병이 들면 공격 \+3%/.test(c.bt), 'heir ' + c.heir + ' starts bare, the heirloom waits in the bag; re-equipped: same house atk ' + c.same + ' vs another house ' + c.other + ' (+3%) — ' + c.bt);
   // 장비 고르기 창(지금 것 줄): 유품 표와 내력
   await ev(() => { var s = DS.G.save; DS.ui.closeAll(); DS.openMenu('party'); DS.gearPickOpen(s.hero, 'w'); }); await sleep(600);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o && o.querySelector('.lhlb'); return { mark: !!(o && o.querySelector('.lhl')), t: b ? b.innerText.replace(/\n/g, ' / ') : '' }; });

@@ -34,9 +34,15 @@ DS.SURNAMES = DS.SURNAME_SRC.reduce(function (a, g) { return a.concat(g[1]); }, 
 DS.LIN_HOUSE = { inf: '로저스', cav: '라니스터', fly: '스카이워커', mar: '앗쎄이', pike: '프레이', arc: '퀸', cle: '센주', mon: '카마도', mag: '그레인저', sha: '아담스', bm: '타르가르옌', tm: '아트레이데스', mm: '죠스타' };
 // 4.0 까지의 집 성 — 옛 저장의 아홉 집 사람을 새 이름으로 옮길 때만 쓴다 (DS.linFix)
 DS.LIN_HOUSE_OLD = { inf: '한', cav: '백', fly: '하', mar: '해', pike: '도', arc: '류', cle: '서', mon: '진', mag: '윤', sha: '모', bm: '강', tm: '여', mm: '설' };
-// 표시 형식 하나: 이름 + 띄어 쓰기 + 가문명 (성이 없으면 이름만)
-DS.snName = function (sn, n) { sn = sn == null ? '' : String(sn); n = n == null ? '' : String(n); if (n && DS.knOK && DS.knOK(n)) return n; return sn && n ? n + ' ' + sn : (n || sn); };      // 2.25.0: 한국식 온이름(성 + 이름)은 그대로 — 가문 이름은 붙이지 않는다 (깃발의 이름)
-DS.houseOf = function (sn) { return sn ? sn + ' 가문' : ''; };      // 「스타크 가문」 (「○○가」는 토씨와 헷갈려 쓰지 않는다)
+// 옛 저장의 혈연 대조와 문장에는 원래 키를 쓴다. 사람 이름에는 붙이지 않는다.
+var bannerLabel = Object.create(null);
+Object.keys(DS.LIN_HOUSE).forEach(function (k) {
+  var c = DS.CLASSES[k];
+  if (c) bannerLabel[DS.LIN_HOUSE[k]] = c.name;
+});
+DS.classForHouse = function (sn) { return typeof sn === 'string' && bannerLabel[sn] || ''; };
+DS.snName = function (sn, n) { if (DS.classForHouse(sn)) return n || DS.classForHouse(sn); sn = sn == null ? '' : String(sn); n = n == null ? '' : String(n); if (n && DS.knOK && DS.knOK(n)) return n; return sn && n ? n + ' ' + sn : (n || sn); };      // 2.25.0: 한국식 온이름(성 + 이름)은 그대로 — 가문 이름은 붙이지 않는다 (깃발의 이름)
+DS.houseOf = function (sn) { return DS.classForHouse(sn) || (sn ? sn + ' 가문' : ''); };      // 「스타크 가문」 (「○○가」는 토씨와 헷갈려 쓰지 않는다)
 DS.castHouse = function (key) { return DS.houseOf((DS.LIN_HOUSE && DS.LIN_HOUSE[key]) || ''); };
 DS.LIN_LOSS = {};      // 4.0: 후계 레벨 손실·먼 친척·되찾기 2배는 없어졌다 (깃발의 레벨은 깎이지 않는다). 옛 화면이 읽어도 0 이 되게 빈 표로 남긴다
 DS.LIN_BOND = 3;        // 함께 이긴 시나리오 몇 판마다 아이가 태어나나
@@ -737,11 +743,11 @@ DS.linLapse = function (s, chId, opt) {
 };
 // 이야기 줄 (lore.js LINEAGE.lapse 가 있으면 그쪽). {house} 옛 가문 · {a} 새 대장 · {b} 떠난 대장 · {y1} 새 해 · {new} 새 가문
 DS.LAPSE_TXT = {
-  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 성당 벽에 걸렸다.', '선대 단톡방에 산 사람이 하나도 안 남았다.'],
+  fall: ['{b}{이가} 쓰러졌다. 이을 사람이 없다.', '{house}의 깃발이 접혀 성당 벽에 걸렸다.', '회관에 불을 켤 사람이 남지 않았다.'],
   pass: ['봄이 스무 번 오고 갔다.', '전민동 뒷산의 무덤에 풀이 자랐다.'],
   kid: ['그 사이 남겨진 아이가 자라 어른이 되었다.', '아이는 접힌 깃발 앞에 오래 서 있었다.'],
   stranger: ['어느 가을, 낯선 이가 성당 문을 두드렸다.', '벽에 걸린 깃발의 이름을 소리 내어 읽었다.'],
-  rise: ['{a}{이가} 먼지 앉은 깃발을 내려 손에 쥐었다.', '가문력 {y1}년. 깃발이 다시 오른다. 단톡방도 다시 시끄럽다.'],
+  rise: ['{a}{이가} 먼지 앉은 깃발을 내려 손에 쥐었다.', '가문력 {y1}년. 깃발이 다시 오른다. 회관 부엌이 다시 시끄럽다.'],
   keep: '옛 이름 {house}{을를} 그대로 잇는다.',
   renew: '옛 깃발에 새 이름 {new}{을를} 건다.',
   cost: '금고의 절반이 흩어졌다.',

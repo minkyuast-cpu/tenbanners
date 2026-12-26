@@ -4994,6 +4994,16 @@ html body #app#app #vban.rage b { font-size: 30px; background: linear-gradient(1
 #msn .mh { color: #b9c4d8; font-weight: 700; white-space: nowrap; }
 #msn .mt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #msn .ms { font-style: normal; white-space: nowrap; color: #9fd08a; }
+#msn.mend .ms { color:#80ead1; }
+#msn.turn .ms { color:#ffe39a; }
+#chips .chip[data-goal="50%"] { --msn-line:50%; }
+#chips .chip[data-goal="70%"] { --msn-line:70%; }
+#chips .chip[data-goal$="%"] .bars i.hp { position:relative; }
+#chips .chip[data-goal$="%"] .bars i.hp::before { content:''; position:absolute; inset:0 auto 0 calc(var(--msn-line) - 1px); z-index:3; width:2px; background:#fff7d7; box-shadow:0 0 0 1px #291916; pointer-events:none; }
+#chips .chip[data-msn="turn"] .cn b { color:#ffe39a; }
+#chips .chip[data-msn="mend"] .cn b { color:#80ead1; }
+#chips .chip[data-msn="turn"] .bars, #chips .chip[data-msn="mend"] .bars { outline:1px solid currentColor; outline-offset:1px; border-radius:3px; color:#ffe39a; }
+#chips .chip[data-msn="mend"] .bars { color:#80ead1; }
 #msn.miss .ms { color: #ff9a9a; } #msn.ok .ms { color: #f6cf57; }
 #msn.pop { flex-direction: column; align-items: flex-start; gap: 2px; border-radius: 10px; padding: 8px 12px; max-width: min(86%, 360px); background: rgba(22, 20, 30, .92); border-color: rgba(185, 196, 216, .5); box-shadow: 0 6px 18px rgba(0, 0, 0, .4); font-size: var(--fs-m); animation: gfxRise .25s ease-out both; }
 #msn.pop .mh { font-size: var(--fs-s); } #msn.pop .mt { white-space: normal; color: #eef1f7; font-size: var(--fs-l); font-family: var(--f-14); } #msn.pop .mr { color: #e0c088; font-size: var(--fs-s); }

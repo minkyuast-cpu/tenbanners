@@ -111,7 +111,7 @@ DS.hlWhen = function (h) { if (!h) return ''; var T = DS.HL_TXT; return h.y != n
 DS.hlBonusTxt = function (s, id, ch) {
   s = S(s); var h = DS.hlOf(s, id), g = DS.gear(id); if (!h || !g) return '';
   var hc = s && s.chars && s.chars[h.hc], cls = hc ? hc.cls : ch ? ch.cls : null; if (!cls) return '';
-  var hn = h.hn || '그 가문', c = hn.charCodeAt(hn.length - 1), j = hn + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가');
+  var hn = DS.classForHouse(String(h.hn || '').replace(/^大 /, '').replace(/ 가문$/, '')) || h.hn || '그 가문', c = hn.charCodeAt(hn.length - 1), j = hn + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가');
   return fill(DS.HL_TXT.bonus, { h: j, s: DS.hlStat(cls, g.slot)[1], v: Math.round(DS.HL.step * DS.hlStep(h) * 100) });
 };
 DS.hlHtml = function (s, id, ch) {

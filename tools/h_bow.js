@@ -37,7 +37,7 @@ function choices(sim,u,S) {
   return tiles.map(([x,y])=>hits(sim,u,S,x,y));
 }
 const skills=Object.entries(DS.SKILLS).filter(([,s])=>DS.bowTip(s));
-assert.equal(skills.length,40);
+assert.equal(skills.length,54);      // 6.1 이후 추가된 사격까지 같은 100개 배치에서 모두 대조한다.
 let trials=0,aimed=0;
 for(let i=0;i<100;i++){
   const sim=field(),u=sim.units[0],picked=u.order?.tid,state=JSON.stringify(sim.units);
