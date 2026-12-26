@@ -148,13 +148,35 @@ function tag(view,g,a,b,c,label,done) {
   else{g.moveTo(-4,0);g.lineTo(5,0);g.moveTo(1,-4);g.lineTo(5,0);g.lineTo(1,4);}
   g.strokeStyle=c;g.lineWidth=2;g.stroke();
 }
+// 전장 위에는 예약 중인 일반 공격 기술 한 가지만. 쓸 때는 이 그림을 믿지 않고 새로 겨눈다.
+function paintSignal(view,g,s,u,o,v,a,r) {
+  var S=DS.SKILLS[u.rsv];
+  if(!o.signal||!u.auto||!DS.signalAttack(S)||!v||v.dead||v.veil||!view.onScreen(v.x,v.y))return false;
+  var last=view.signalLast;
+  if(!last||last.sim!==s||last.order!==o||last.sk!==S||last.until<=view.time||
+      last.x!==u.x||last.y!==u.y||last.vx!==v.x||last.vy!==v.y) {
+    last=view.signalLast={sim:s,order:o,sk:S,until:view.time+.10,x:u.x,y:u.y,vx:v.x,vy:v.y,plan:s.signalPlan(u,S,v)};
+  }
+  var b=view.screenOf(v.x,v.y), p=last.plan;
+  if(p){
+    stroke(g,a,b,blue,true);
+    p.ids.forEach(function(id){
+      var m=s.byId[id];
+      if(m&&!m.dead&&!m.veil)ring(g,view.screenOf(m.x,m.y),m===v?gold:blue,r);
+    });
+  }
+  tag(view,g,a,b,p?blue:gold,S.name+(p?' · '+p.ids.length+'명':' · 조준 대기'),false);
+  return true;
+}
 function paint(view,g) {
   var s=view.sim;
-  if(!s||s!==G.sim||!G.scn||G.aim||G.hold||G.ending||G.itemsOpen||s.result)return;
+  if(!s||s!==G.sim||G.aim||G.hold||G.ending||G.itemsOpen||s.result)return;
   var u=s.byId[view.sel],o=u&&u.order;
   if(!o||o.t!=='attack'||u.dead||u.veil||u.casting||view.tgt!==o.tid)return;
   var a=view.screenOf(u.x,u.y), v=s.byId[o.tid], r=Math.max(9,view.k*7);
   if(!view.onScreen(u.x,u.y))return;
+  if(u.rsv && paintSignal(view,g,s,u,o,v,a,r))return;
+  if(!G.scn)return;
   var last=view.footLast;
   if(last&&last.sim===s&&last.order===o&&last.until>view.time){
     var f=last.hit.foot;
@@ -186,6 +208,7 @@ V.handle1=function(e,s){
   return handle.apply(this,arguments);
 };
 V.drawText=function(g,dt){
+  if(this.signalLast && (this.signalLast.sim!==this.sim||this.signalLast.until<=this.time))this.signalLast=null;
   if(this.footLast && (this.footLast.sim!==this.sim||this.footLast.until<=this.time))this.footLast=null;
   if(this.tgt){
     g.save();
