@@ -422,7 +422,7 @@ function build(id) {
   var any = false; for (k in f) any = true;
   g.fx = any ? f : null;
   g.grade = U ? 5 : list.length ? 4 : 1;
-  g.hi = !U && (hi || big);      // 높은 굴림 (옛 영웅) — 등급 이름으로 드러내지 않는다. 얻을 때 잠긴 채로 들어온다
+  g.hi = !U && (hi || big);      // 높은 굴림 (옛 영웅) — 등급 이름으로 드러내지 않는다. 한꺼번에 팔 때 남겨 둔다 (keepWhy)
   var pre = g.affix.filter(function (a) { return a.pre; })[0], suf = g.affix.filter(function (a) { return !a.pre; })[0];
   var bare = U ? U.n : gear0(ax[0]).name;
   g.short = (pre ? pre.name + ' ' : '') + bare + (en ? ' +' + en : '');      // 이름 줄에 쓰는 짧은 이름 (접미는 둘째 줄로)
@@ -1308,7 +1308,7 @@ function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모�
   lootState(save);      // 7.4.0: 잠근 적이 없는 저장에는 이 칸이 없다
   return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
-function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 지금 것보다 좋다
+function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!g.hi || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 옵션이 아주 좋거나(높은 굴림) 지금 것보다 좋다. 8.1.3: 새 장비를 잠그지 않게 되어, 한꺼번에 팔기와 유니크 30점 뽑기에 휩쓸리지 않게 여기서 지킨다
 function pickIds(save, grade) { if (grade === 5) return []; return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
 // 7.4.0 한 번에 정리: 등급마다 단추 하나. 쓸 만한 것(잠금 · 유품 · 강화 · 지금 것보다 좋은 것)은 빼고 확인 창에서 한 번 더 묻는다
 DS.lootSpare = function (save, grade) { return pickIds(save, grade).sort(function (a, b) { return DS.gearScore(DS.gear(a)) - DS.gearScore(DS.gear(b)); }); };
@@ -1333,7 +1333,7 @@ function pickLine(save, si) {
   if (pickG) {
     var all = sellIds(save, pickG), picked = all.filter(function (id) { return BSEL[id]; }), rest = all.filter(function (id) { return !BSEL[id]; }), keep = rest.filter(function (id) { return keepWhy(save, id); }), other = si.n - cnt(save, picked), G2 = DS.GEAR_GRADE[pickG];
     return h + '<span class="bpn">' + G2.name + ' <b class="num">' + cnt(save, all) + '</b>점 가운데 <b class="num">' + cnt(save, picked) + '</b>점 선택.' +
-      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
+      (keep.length ? ' 남긴 <b class="num">' + cnt(save, keep) + '</b>점은 강화했거나, 옵션이 아주 좋거나, 지금 것보다 좋다.' : '') + (other > 0 ? ' 그 밖에 <b class="num">' + other + '</b>점도 골라 두었다.' : '') +
       (rest.length ? ' <button class="lnk" data-loot-pick="rest">남긴 것도 고르기</button>' : '') + none + '</span>';
   }
   return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">등급을 누르면 보통·유니크는 쓸 만한 것을 남기고 고른다. 잠근 것은 팔 수 없다. 전설과 유품은 직접 고른다.</span>');

@@ -218,7 +218,7 @@ function noteOf(r) {
   if (r.k === 'prot') return r.n ? (r.miss ? '부적 ' + r.n + '장을 받고, 가득 차 못 든 ' + r.miss + '장은 ' + fmtN(r.refund) + '골드로 돌려받았다' : '부적 ' + r.n + '장을 받았다') : '부적이 가득 차 ' + r.miss + '장 모두 ' + fmtN(r.refund) + '골드로 돌려받았다';
   if (r.sold) return '가방이 가득 차 그 자리에서 팔았다 (+' + fmtN(r.sold) + '골드)';
   if (r.d && r.d.out) return '가방이 가득 차 대신 ' + r.d.out.name + ' 하나를 팔았다 (+' + fmtN(r.d.out.sold) + '골드)';
-  return r.k === 'leg' || (r.g && r.g.hi) ? '잠근 채로 가방에 넣었다' : '가방에 넣었다';
+  return '가방에 넣었다';
 }
 function detail(r) {
   var body = r.k === 'prot' ? '<b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">×' + T().protN + '</i></b><small>' + esc(DS.ITEMS.prot.desc) + '</small>' : (DS.gearHtml ? DS.gearHtml(r.g) : esc(nameOf(r)));

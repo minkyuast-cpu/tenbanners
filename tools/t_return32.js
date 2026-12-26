@@ -30,7 +30,7 @@ module.exports = async (p,shot,L) => {
   await L.sleep(490);await tap('.eg-final');await L.sleep(630);await shot('road');
   A(await ev(()=>[...document.querySelectorAll('.trail-before')].some(b=>b.innerText.includes('31판'))),'두 번째 길은 31판과 완주 공훈 안내');
   await ev(()=>{DS.ui.closeAll();const s=DS.G.save;s.eg.c[32]=1;s.r2.c[32]=1;DS.ui.persist();DS.openMenu('map');});
-  await L.sleep(460);await shot('already');await tap('[data-eg=finish]');
+  await L.sleep(460);await shot('already');await ev(()=>{DS.G.sim.combat=false;});await tap('[data-eg=finish]');
   A(await ev(()=>{const s=DS.G.save;return !s.eg.on&&DS.egCanStart(s).ok&&DS.r2Walk(s,2).n===1&&!DS.r2Walk(s,2).fin;}),'이미 이긴 저장은 재전투 없이 정산');
   await L.skipStory(p);await tap('[data-eg=start]');await shot('next');
 };
