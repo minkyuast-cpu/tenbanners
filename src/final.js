@@ -223,7 +223,7 @@ CP.dmg = function (sim, v, dmg, src, o, sk) {
     }
     return dmg;
   }
-  if (v.id !== this.kid && v.id !== this.hid) return src && src.side === 'ally' ? dmg * (1 + this.up * this.hands()) * (1 + this.late(sim)) : dmg;
+  if (v.id !== this.kid && v.id !== this.hid) return src && src.side === 'ally' ? Math.max(1, Math.round(dmg * (1 + this.up * this.hands()) * (1 + this.late(sim)))) : dmg;
   if (this.swp || this.asking === 'swap3') return 0;      // 「사라져라.」부터 셋째 「대열 정비!」까지는 서로 치지 않는다
   if (src && src.side === 'ally') dmg *= 1 + this.up * this.hands();
   var A = F.armor, late = this.late(sim), b = this.arm[v.id] || (this.arm[v.id] = { v: A.full, c: A.cap, t: sim.t }); dmg *= 1 + late;
@@ -643,6 +643,8 @@ DS.finGate = function (s, save) {
   var y = DS.finTry(save, s.gen), L = [y.first ? W.first : W.next, W.pow]; if (y.n && T.help) L.push(T.help);
   return L.filter(Boolean);
 };
+// 입구 창 「보스의 기술」 (gatebrief.js): 이 싸움에서 정말로 쓰는 것들
+DS.finMoves = function () { return ['fin_arc', 'fin_hand', 'fin_judge', 'fin_breath', 'fin_rain'].map(function (k) { return SK[k]; }).filter(Boolean); };
 // 진 까닭: 가장 많이 잃은 공격 하나 (글은 FINAL_TXT.lose.why)
 DS.finLose = function (sim) {
   var C = sim && sim.fin; if (!C) return null;

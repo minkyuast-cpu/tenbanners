@@ -1157,7 +1157,7 @@ function finLost(f) {
     toastOff();
     var o = overlay('<div class="result lose r26 finlost"><div class="rhead"><h2><span class="gtext">' + esc(L.head || '잠깐 바꿔 선다') + '</span></h2></div>' +
       (w[1] ? '<p class="gfx-in" style="--i:0">' + (spk ? '<b>' + esc(spk) + '</b> ' : '') + '「' + esc(w[1]) + '」</p>' : '') +
-      '<ul class="why"><li class="gfx-in" style="--i:1">' + esc((T.eye || '고비 {n}').replace('{n}', f.ph) + (P.t ? ' ' + P.t : '') + '까지 갔다') + '</li>' +
+      '<ul class="why"><li class="gfx-in" style="--i:1">' + esc((T.eye || '고비 {n}').replace('{n}', f.ph) + (P.t ? ' 「' + P.t + '」' : '') + '까지 갔다') + '</li>' +
       (f.top ? '<li class="gfx-in" style="--i:2">' + esc('가장 많이 잃은 공격 ' + f.name + ' ' + f.topN + '번') + '</li><li class="gfx-in" style="--i:3">' + esc(f.tip) + '</li>' : '') + '</ul>' +
       '<p class="dim">아무도 떠나지 않았다.' + (T.help ? ' ' + esc(T.help) + '.' : '') + '</p><button class="btn gold wide" data-close>돌아간다</button></div>', 'modal center');
     o.onclose = function () { lineageFlush(function () { backToField(true); }); };

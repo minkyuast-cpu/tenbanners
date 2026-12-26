@@ -16,6 +16,7 @@ function moves(b) {
     (body.skills || []).forEach(function (k) { add(k, false); });
     if (body.enr) (body.enr.add || []).forEach(function (k) { add(k, true); });
   }
+  if (DS.finScn && DS.finScn(here)) return DS.finMoves().map(function (s) { return { sk: s, body: b, tag: '' }; });      // 7.3.0 마지막 싸움은 제 기술이 따로 있다
   group(b, false);
   if (b && b.phase2) group(DS.BOSSES[b.phase2], true);
   return list;
