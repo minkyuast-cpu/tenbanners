@@ -102,13 +102,17 @@ X.kind('gwang_rear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   horse(g, a, GW.core, GW.rim, V.calmN ? 0 : Math.floor(el * 12), GW.red, 5); g.fillStyle = GW.rim; for (i = 0; i < 7; i++) { g.fillRect(-19 + i * 5.4, -11 + (i % 2), 3.4, 4); g.fillRect(-17 + i * 5.4, -5 + (i % 2), 3.4, 4); }
   pts(g, [[27, -29], [36, -20], [31, -20], [25, -25]]); g.fill(); g.fillStyle = GW.pale; g.fillRect(27, -24.5, 3, 1.4); g.restore(); g.globalAlpha = 1;
 } });
-X.kind('gwang_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 해와 세발까마귀
-  var up = out(f * 2.2), a = f > 0.78 ? (1 - f) / 0.22 : 1, fl = V.calmN ? 0.6 : 0.5 + 0.5 * sin(f * p.dur * 7), cy = y - 30 * up - 8, R = 27 * up, i, b, w, sp = sg(f, p.go - 0.04, p.go + 0.06);
+X.kind('gwang_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 해에서 세발까마귀가 솟았다가 날개를 펴고 내려 덮친다
+  var up = out(f * 2.2), a, fl = V.calmN ? 0.6 : 0.5 + 0.5 * sin(f * p.dur * 7), cy = y - 30 * up - 8, R = 27 * up, i, b, w, el = f * p.dur, G = p.go, lift = X.ease(sg(el, G - 0.46, G - 0.18)), dv = sg(el, G - 0.18, G), aft = sg(el, G, p.dur), sp = lift, k; dv *= dv; a = 1 - sg(el, G - 0.1, G + 0.12);
   g.globalAlpha = a * 0.22; g.fillStyle = GW.rim; ell(g, x, cy, R * 1.5, R * 1.5); g.fill(); g.globalAlpha = a * 0.9;
   for (i = 0; i < 12; i++) { b = i * PI / 6 + f * 0.8; g.save(); g.translate(x, cy); g.rotate(b); g.fillStyle = i % 2 ? GW.red : GW.rim; pts(g, [[R * 1.04, -3.4], [R * (1.3 + 0.7 * sp), 0], [R * 1.04, 3.4]]); g.fill(); g.restore(); }
   g.fillStyle = GW.red; ell(g, x, cy, R, R); g.fill(); g.fillStyle = GW.rim; ell(g, x, cy, R * 0.9, R * 0.9); g.fill();
-  g.save(); g.translate(x, cy + 2); g.scale(up, up); w = 34 + sp * 22; g.fillStyle = '#2a0c10'; g.globalAlpha = a;
-  [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(s * w * 0.5, -24 - fl * 12, s * w, -8 - fl * 16); for (i = 1; i <= 5; i++) { b = 1 - i / 5.5; g.lineTo(s * w * (b + 0.1), 7 - i * 0.6 - fl * 13 * b); g.lineTo(s * w * b, -1 - fl * 9 * b); } g.lineTo(0, 3); g.closePath(); g.fill(); });
+  a = el < G ? 1 : 0.85 * (1 - aft); k = up * (1 + lift * 0.2 + dv * 0.35 + out(aft) * 0.55); if (el > G - 0.4) fl = lift * (1 - dv) * 1.25 + (1 - lift) * fl - dv * 0.35 - out(aft) * 0.45; w = 34 + lift * 6 + dv * 12;
+  if (dv > 0 && !aft) { g.globalAlpha = 0.5; g.fillStyle = GW.rim; pts(g, [[x - 26 * k, cy - 34], [x, y + 6], [x + 26 * k, cy - 34]]); g.fill(); }
+  g.save(); g.translate(x, cy + 2 - lift * 16 + dv * (y - cy + 10)); g.scale(k, k);
+  if (lift > 0) { g.save(); g.scale(1.07, 1.1); wing(GW.rim); g.restore(); } wing('#2a0c10');
+  function wing(col) { g.fillStyle = col; g.globalAlpha = a;
+  [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(s * w * 0.5, -24 - fl * 12, s * w, -8 - fl * 16); for (i = 1; i <= 5; i++) { b = 1 - i / 5.5; g.lineTo(s * w * (b + 0.1), 7 - i * 0.6 - fl * 13 * b); g.lineTo(s * w * b, -1 - fl * 9 * b); } g.lineTo(0, 3); g.closePath(); g.fill(); }); }
   pts(g, [[-1, -21], [4, -20], [13, -16], [5, -14], [6, 0], [2, 7], [-2, 7], [-6, 0], [-5, -13]]); g.fill(); [-1, 0, 1].forEach(function (d) { band(g, [[d * 2, 5], [d * 7, 13], [d * 7, 21]], function () { return 0.9; }); g.fill(); pts(g, [[d * 7 - 3.6, 23], [d * 7, 19.5], [d * 7 + 3.6, 23], [d * 7, 21.6]]); g.fill(); }); g.fillStyle = GW.pale; g.fillRect(3, -18, 2, 1.6); g.restore(); g.globalAlpha = 1;
 } });
 function gwang(sid, big) {
@@ -118,7 +122,7 @@ function gwang(sid, big) {
     cast: function (c) {
       con(c); var s = c.v && c.v.u && c.v.u.face < 0 ? -1 : 1, n = B.length - 1; c.s0 = s; c.dim(B[n] + 0.4).castPose(GW.rim).sfx('shout');
       c.fx('gwang_land', { x: c.ux, y: c.uy, ts: B, r: 42, dur: B[n] + (big ? 1.5 : 1.1) });
-      if (big) c.fx('gwang_sun', { x: c.ux, y: c.uy, dur: B[n] + 0.5, go: B[n] / (B[n] + 0.5) });
+      if (big) c.fx('gwang_sun', { x: c.ux, y: c.uy, dur: B[n] + 0.5, go: B[n] });
       else c.fx('gwang_rear', { x: c.ux, y: c.uy, s: s, k: 0.98, go: 0.38, d: B[1] + 0.06, dur: 0.6 });
       c.ring(c.ux, c.uy, 26, GW.rim, { inv: 1, dur: B[0] });
     },
