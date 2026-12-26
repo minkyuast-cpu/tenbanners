@@ -43,8 +43,8 @@ module.exports = async function (page, shot, L) {
   await tap(4); p=await read();
   A(p.active===1 && p.hits===72 && p.foe===8 && p.txt.includes('격노') && p.fits,'격노 뒤 얼음 시대 '+JSON.stringify(p));
   await tap(4); A((await read()).hidden, '같은 기술을 다시 누르면 닫힌다');
-  await open(32); await tap(0); p=await read();
-  A(p.active===1 && p.hits===13 && p.fits,'긴 십자와 두 번째 몸');
+  await open(32); await tap(2); p=await read();      // 7.6.0 32화의 새 마지막 싸움
+  A(p.active===1 && p.txt.includes('가로 한 줄') && p.hits>=13 && p.fits,'가로 한 줄을 쓰는 어스름의 왕 '+JSON.stringify(p));
   await shot('last');
   await open(2); await tap(0); p=await read();
   A(p.txt.includes('적 모두') && p.txt.includes('공격 +25%') && !p.hits && p.fits,'공격하는 기술과 적을 돕는 기술 구별');
