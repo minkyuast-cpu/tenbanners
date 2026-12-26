@@ -9,7 +9,8 @@ function mk(id, cls, L, x, y) {
   return { id: 'c' + id, side: 'ally', role: 'cmd', cls, name: C.name, L, tier: t, look: [cls, t], hp: st.hp * 20, mhp: st.hp * 20, mp: 999, mmp: 999, atk: st.atk, def: st.def, mag: st.mag, res: st.res, spd: st.spd, mv: C.mv, mt: C.mt, rng: st.rng,
     atkKind: C.atk, dtype: C.dtype, kind: C.kind, tags: C.tags || [], basic: C.basic || 1, skills: [], crit: 0, enh: 0, hero: true, x, y, auto: true };
 }
-function clsOf(id) { const K = D.SKILLS[id]; if (K.cls) return [K.cls, 55]; if (K.up) return [K.up, 95]; for (const c in D.CLASSES) { if (D.CLASSES[c].master && !D.CLASSES[c].rise) continue; for (const s of D.CLASSES[c].skills || []) if (s[0] === id) return [D.CLASSES[c].rise || c, (s[1] - 1) * 10 + 5]; } return ['inf', 25]; }
+function clsOf(id) { const K = D.SKILLS[id]; if (K.wi && D.WI[K.wi]) return [D.WI[K.wi].cls, +process.env.WL || 55];      // 7.8.0: 위인 필살기는 그 위인의 병과로 잰다 (모두 보병으로 재던 것)
+  if (K.cls) return [K.cls, 55]; if (K.up) return [K.up, 95]; for (const c in D.CLASSES) { if (D.CLASSES[c].master && !D.CLASSES[c].rise) continue; for (const s of D.CLASSES[c].skills || []) if (s[0] === id) return [D.CLASSES[c].rise || c, (s[1] - 1) * 10 + 5]; } return ['inf', 25]; }
 function run(id, seed) {
   const K = D.SKILLS[id], [cls, L] = clsOf(id), self = K.tg === 'self', d = K.tg === 'dir' ? 1 : self ? 0 : Math.max(K.rng ? K.rng[0] : 1, Math.min(K.rng ? K.rng[1] : 1, 3));
   const cx = 6, cy = 6, tx = cx + d, units = [mk(1, cls, L, cx, cy), mk(2, 'pike', L, cx - 1, cy + 1), mk(3, 'mon', L, cx - 1, cy - 1)];

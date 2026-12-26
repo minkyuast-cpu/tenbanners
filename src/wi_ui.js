@@ -43,6 +43,7 @@ function porOf(r, px) {
   } catch (x) {}
   return lookOf(w, r.m && r.m.wa, px);
 }
+U.wiPor = porOf;
 var CLSN = function (c) { return (DS.CLASSES[c] || {}).name || ''; };
 // 특색 한 줄 (wi_stats.js 가 숫자에서 짓는다)
 function traitTxt(w) { return DS.wiTrait ? DS.wiTrait(w.id) : ''; }
@@ -147,6 +148,7 @@ DS.wiTenShow = function (rs, cb) {
     return o;
   }
   if ((G.quiet && !DS.wiCutForce) || mode() === 'off') return sheet();
+  if (DS.heroWalk) { DS.heroWalk(rs, function () { sheet(); }); return; }      // 7.8.0: 한 명씩 넘겨 보고, 끝에 한 장으로 모아 본다
   DS.wiCut(best, function () { sheet(); });
 };
 // ── 영웅관 한 줄: 위인까지 n번 · 도감 ──

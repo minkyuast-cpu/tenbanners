@@ -10,7 +10,7 @@ if (typeof window === 'undefined' || typeof document === 'undefined') return;
 var KEY = (DS.Save && DS.Save.KEY) || 'tenbanners_v1', BAK = KEY + '_cloudbak';
 var GAP = 60000, UPGAP = 60000, WAIT = 10000, MAXDOC = 240 * 1024, SHOW = 100;      // r10: 자동 클라우드 저장 문지기 60초 → 3분 (UPGAP — Spark 쓰기 한도, SPEC §1-5). 공개 기록은 60초 그대로
 var O = DS.Online = { st: 'wait', db: null, user: null, room: null, uid: null, canW: null,
-  players: [], plState: 'idle', peers: [], sort: 'prog',
+  players: [], plState: 'idle', peers: [], sort: 'fame',
   lastPubAt: 0, pubSig: null, pubT: null, pubBusy: false, pubErr: '',
   cloud: null, cloudState: 'idle', lastUpAt: 0, upT: null, upBusy: false, dirty: false, lastRaw: null, conflict: null, cloudErr: '', mute: false };
 
@@ -253,7 +253,10 @@ function onlineSet() {
 function sorted() {
   var a = O.players.slice();
   if (O.sort === 'recent') a.sort(function (x, y) { return y.at - x.at; });
-  else a.sort(function (x, y) { return y.merged - x.merged || y.top - x.top || y.cleared - x.cleared || y.at - x.at; });
+  else {
+    var f = {}, fame = O.sort === 'fame' && DS.hallPts; if (fame) a.forEach(function (r) { f[r.id] = DS.hallPts(r.id, r.id === O.uid); });      // 7.8.0 (주인의 말): 명성 순위가 처음. 전당에 아직 없는 사람은 그 아래에 진행순으로
+    a.sort(function (x, y) { return (fame ? f[y.id] - f[x.id] : 0) || y.merged - x.merged || y.top - x.top || y.cleared - x.cleared || y.at - x.at; });
+  }
   return a.slice(0, SHOW);
 }
 
@@ -274,11 +277,12 @@ function tabBody() {
   // 내 기록 공개 상태
   var mine = pubOn();
   html += '<div class="row onl-me"><div class="tx"><b>내 기록 <i class="own">' + (O.uid ? '공개' : '로그인 안 함') + '</i></b><small>' + pubLine() + '</small></div></div>' + (!O.uid && BE.loginHtml ? BE.loginHtml() : '');      // 2.6.1: 로그인하지 않았으면 그 자리에 로그인 단추
-  html += '<div class="onl-bar"><div class="seg" role="group" aria-label="정렬">' + [['prog', '진행순'], ['recent', '최근순']].map(function (x) { return '<button data-onl-sort="' + x[0] + '"' + (O.sort === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+  html += '<div class="onl-bar"><div class="seg" role="group" aria-label="정렬">' + [['fame', '명성순'], ['prog', '진행순'], ['recent', '최근순']].map(function (x) { return '<button data-onl-sort="' + x[0] + '"' + (O.sort === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
     (hasLive() ? '<small class="onl-live"><i class="onl-dot"></i>' + T.liveN(on.others) + '</small>' : '') + '</div>';
   html += hornTab();      // r10: 「오늘의 소문」 접힌 줄 (웹 판만)
   if (O.plState === 'err') return html + '<p class="hint">현황을 불러오지 못했습니다. 잠시 뒤 다시 여세요.</p>';
   if (O.plState === 'slow') html += '<p class="hint">현황 서버가 느립니다. 아래 목록은 조금 지난 것일 수 있습니다.</p>';
+  if (O.uid && O.sort === 'fame' && DS.hallRefresh && !(Date.now() - O.fameAt < 120000)) { O.fameAt = Date.now(); DS.hallRefresh(redraw); }      // 명성은 전당 문서에 있다: 모두의 것을 한 번에 (두 분에 한 번까지)
   var list = sorted();
   if (!list.length) return html + (O.plState === 'ok' || O.plState === 'slow' ? '<p class="hint">아직 기록을 올린 모험가가 없습니다.</p>' : '<p class="hint">현황을 불러오는 중…</p>');
   html += '<div class="onl-list">';
@@ -286,7 +290,7 @@ function tabBody() {
   list.forEach(function (r, i) {
     var me = r.id === O.uid, live = !!on.ids[r.id] || (me && hasLive() && (!BE.onlineSet || pubOn())), spr = '';
     try { spr = (DS.squadFace && (me ? DS.squadFace(DS.squadPack(G().save, 0)) : r.sq && DS.squadFace(r.sq))) || (U().sprTag ? U().sprTag(DS.lookName(r.cls, r.tier, r.tk), '', 2) : ''); } catch (e) { spr = ''; }
-    html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' ? '<i class="ork num">' + (i + 1) + '</i>' : '') + whoHtml(r, me) +
+    html += '<div class="row orow' + (me ? ' me' : '') + '"><span class="ofig">' + spr + '</span><div class="tx"><b>' + (O.sort === 'prog' || O.sort === 'fame' && DS.hallPts && DS.hallPts(r.id, me) >= 0 ? '<i class="ork num">' + (i + 1) + '</i>' : '') + whoHtml(r, me) +
       (me ? ' <i class="own">나</i>' : '') + (live ? ' <i class="onl-on"><i class="onl-dot"></i>접속 중</i>' : '') + '</b>' + (DS.hallFame ? DS.hallFame(r.id, me) : '') +
       '<small>' + esc(clsName(r.cls, r.tier)) + ', ' + r.tier + '단' + (r.zone ? ', ' + esc(DS.ZONES[r.zone].name) : '') + '</small>' +
       '<small class="ost">시나리오 <b class="num">' + r.cleared + '</b>, 최고 <b class="num">' + r.top + '</b>단, 합일 <b class="num">' + r.merged + '</b>, <span class="otm">' + hm(r.time) + '</span></small></div>' +
@@ -753,7 +757,7 @@ O.horn = { send: hornSend, row: hornRow, rank: hornRank, take: hornTake, pump: h
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('[data-onl],[data-onl-sort]') : null; if (!t || t.disabled) return;
   try {
-    if (t.dataset.onlSort) { O.sort = t.dataset.onlSort === 'recent' ? 'recent' : 'prog'; snd('tap'); redraw(); return; }
+    if (t.dataset.onlSort) { O.sort = ['recent', 'prog'].indexOf(t.dataset.onlSort) >= 0 ? t.dataset.onlSort : 'fame'; snd('tap'); redraw(); return; }
     var k = t.dataset.onl;
     if (k === 'hornFold') { snd('tap'); HS.fold = !HS.fold; redraw(); return; }
     if (k === 'hornIn') { snd('tap'); var so = G().save && G().save.opt; if (!so) return; so.hornIn = so.hornIn === false; try { if (U().persist) U().persist(); } catch (x) {} if (so.hornIn) hornWatch(); else hornStop(); redraw(); return; }

@@ -61,10 +61,10 @@ module.exports = async function (page, shot, L) {
   await ev(() => { const s = DS.G.save; s.gold = 9999999; DS.G.quiet = true; const have = id => s.mercs.some(m => m.wi === id); const pick = DS.WI_LIST.map(w => w.id).filter(id => !have(id));
     const a = pick[0], b = pick[1], w = pick[2]; DS.wiForce = a; const r1 = DS.recruitHero(s, Math.random, {}); const r2 = DS.recruitHero(s, Math.random, {}); DS.wiForce = b; const r3 = DS.recruitHero(s, Math.random, {}); DS.wiWishToggle(s, w); DS.wiForce = w; const r4 = DS.recruitHero(s, Math.random, {}); DS.wiForce = null;
     window.__rs = [r1, r2, r3, r4]; window.__w = DS.WI[w].n; DS.G.quiet = false; DS.wiTenShow(window.__rs); }); await L.sleep(1200);
-  c = await ev(() => { const o = document.querySelector('.wicutov'); return { cut: !!o, t: o ? o.innerText.replace(/\s+/g, ' ') : '', w: window.__w, sheet: !!document.querySelector('.tenov') }; });
-  A(c.cut && !c.sheet && c.t.indexOf(c.w) >= 0 && /찜한 위인이 왔다/.test(c.t), 'first one scene, for the wished hero (' + c.w + ')');
-  await shot('ten_cut');
-  await ev(() => DS.wiCutEnd()); await L.sleep(900);
+  // 7.8.0: 한 명씩 넘겨 본다. 찜한 위인이 맨 끝
+  const names = [];
+  for (let i = 0; i < 4; i++) { await page.waitForFunction(() => document.querySelector('.hdw-card.open'), null, { timeout: 5000 }); await L.sleep(320); names.push(await ev(() => document.querySelector('.hdw-front h2').textContent)); if (i === 3) await shot('ten_cut'); await page.click('[data-hdwnext]'); await L.sleep(80); }
+  A(names[3] === await ev(() => window.__w), 'one hero at a time, the wished hero (' + names[3] + ') last: ' + names.join(', ')); await L.sleep(700);
   c = await ev(() => { const o = document.querySelector('.tenov'), rows = o ? [...o.querySelectorAll('.tenrow')] : []; return { n: rows.length, h2: o ? o.querySelector('h2').textContent : '', k: rows.map(r => r.className.replace(/tenrow\s*/, '')).join('|'), tags: rows.map(r => r.querySelector('.tentag').textContent).join('|'), sum: o ? o.querySelector('.tensum').textContent : '' }; });
   A(c.n === 4 && c.h2 === '4명이 왔다' && /k-new/.test(c.k) && /k-up/.test(c.k) && /wish/.test(c.k) && /각성 \+25%/.test(c.tags) && /찜새로/.test(c.tags) && /각성 1명/.test(c.sum), 'then the sheet marks the awakening (+25%) and the wished hero: ' + c.tags);
   await shot('ten_marks');

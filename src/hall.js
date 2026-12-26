@@ -14,7 +14,7 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: Infinity, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
+var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, liveK: 3, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: Infinity, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
 var T = DS.HALL_TXT = {
   title: '전설의 전당', keeper: '전당지기', rowSub: '누구와나 챔프끼리 겨루기',
   tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 몇 번이든 도전할 수 있다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
@@ -197,7 +197,8 @@ DS.hallRow = function (id, d) {
     return { t: e.t, at: t, w: e.w ? 1 : 0, p: int(e.p, 0, 1e7, 0), q: int(e.q, 0, 1e7, 0), m: int(e.m, 0, 9999, 0) };
   }).filter(Boolean);
   var dr = Array.isArray(d.dr) ? [int(d.dr[0], 0, 1e6, 0), int(d.dr[1], 0, 1e6, 0)] : [0, 0], wl = Array.isArray(d.wl) ? [int(d.wl[0], 0, 1e6, 0), int(d.wl[1], 0, 1e6, 0)] : [0, 0];
-  var pt = typeof d.pt === 'number' ? Math.min(int(d.pt, 0, 9999, H.pt0), H.pt0 + H.K * wl[0] + H.KD * dr[0]) : H.pt0;      // 점수는 제 입으로 적는 것이라, 이긴 판 수로 얻을 수 있는 만큼까지만 믿는다
+  var pt = typeof d.pt === 'number' ? Math.min(int(d.pt, 0, 9999, H.pt0), H.pt0 + H.K * H.liveK * wl[0] + H.KD * dr[0]) : H.pt0;      // 7.8.0: 실시간 결투의 승리는 세 배까지
+       // 점수는 제 입으로 적는 것이라, 이긴 판 수로 얻을 수 있는 만큼까지만 믿는다
   if (c) { if (!shownOK(c.name)) c.name = '이름 없는 챔프'; if (c.house && !shownOK(c.house)) c.house = ''; if (!shownOK(c.pl)) c.pl = c.k === 'lord' ? '맹주' : '가주'; }
   return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: allyOK(clean(d.al, 16)) ? clean(d.al, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
 };
@@ -339,6 +340,8 @@ DS.hallRank = function (s) {
 function dayCount(b, id) { var e = b.dy[id]; return Array.isArray(e) && e[0] === kstDay() ? e[1] | 0 : 0; }
 function revCount(b, id) { var e = b.dy[id]; return Array.isArray(e) && e[0] === kstDay() ? e[2] | 0 : 0; }
 function myRow(s) { var b = box(s, false); return b && b.c ? champRow(meId() || 'me', b.c) : null; }
+// 현황의 명성 차례: 전당에 챔프가 있으면 점수, 없으면 -1
+DS.hallPts = function (id, me) { var b, r; if (me) { b = sv() && box(sv(), false); return b && b.c ? b.pt : -1; } r = rowOf(id); return r && r.champ ? r.pt : -1; };
 DS.hallMyRow = function (s) { return myRow(s || sv()); };
 // 이 상대와 겨룰 수 있나: { ok, why, off (공식), rev, left, mine, them }
 DS.hallCan = function (s, id, revKey) {
@@ -386,6 +389,7 @@ function forfeit() {
   var pd = b.pd, mine = myRow(s);
   if (!mine) { delete b.pd; persist(); return null; }
   var can = { off: true, rev: !!pd.k, live: pd.lv ? 1 : 0, mine: { pow: +pd.p || mine.pow, tier: mine.tier }, them: { pow: +pd.q || 0 }, tp: int(pd.tp, 0, 9999, H.pt0), n: clean(pd.n, 12), cn: clean(pd.cn, 12) };
+  if (can.live) { var fd = DS.hallDelta(b.pt, can.tp); can.pw = 0; can.pl = fd.lose * H.liveK; }      // 끊긴 실시간 결투도 세 배로 잃는다
   var out = settle(s, pd.id, can, { win: false, ff: 1 }, pd.k || null, +pd.at || Date.now());
   HS.ff = 1;
   return out;
@@ -748,7 +752,7 @@ DS.hallLive = {
   can: function (peer) {
     var s = sv(), b = box(s, true), own1 = myRow(s), mine = own1 || lordRow(s), dl = DS.hallDelta(b.pt, peer.pt); if (!own1) return { ok: true, off: false, rev: false, live: 1, left: 0, mine: mine, them: peer.row, tp: peer.pt, pw: 0, pl: 0, n: peer.fam, cn: peer.row.name };
     var powOK = mine.pow <= 0 || peer.row.pow >= mine.pow * H.range, inRange = powOK || peer.pt >= b.pt + H.up, left = Math.max(0, H.daily - dayCount(b, peer.id));
-    return { ok: true, off: inRange && left > 0, rev: false, live: 1, left: left, mine: mine, them: peer.row, tp: peer.pt, pw: powOK ? dl.win : Math.min(dl.win, H.weakWin), pl: dl.lose, n: peer.fam, cn: peer.row.name };
+    return { ok: true, off: inRange && left > 0, rev: false, live: 1, left: left, mine: mine, them: peer.row, tp: peer.pt, pw: (powOK ? dl.win : Math.min(dl.win, H.weakWin)) * H.liveK, pl: dl.lose * H.liveK, n: peer.fam, cn: peer.row.name };      // 7.8.0 (주인의 말): 실시간 결투는 명성이 세 배로 움직인다
   },
   start: function (peer, can) { var b = box(sv(), true); LIVE = 1; if (can.off) { b.pd = { id: peer.id, k: '', at: Date.now(), tp: can.tp, p: Math.round(can.mine.pow), q: Math.round(can.them.pow), n: peer.fam, cn: peer.row.name, lv: 1 }; persist(); } },
   settle: function (peer, can, win) { LIVE = 0; return settle(sv(), peer.id, can, { win: !!win }, null); },

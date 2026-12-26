@@ -170,19 +170,11 @@ function pickWearer(id, parent) {
   });
   o.onclose = function () { if (parent && parent.isConnected && parent.draw) parent.draw(); };
 }
-// 가온(Z.special) 대장간의 「귀한 물건」: 2.1.0 강화 보호 부적 (옛 유물 진열 자리). 값은 깬 시나리오만큼 오른다 (loot.js DS.protPrice)
 function shopZ() { var s = G.save, z = G.zone; if (z && z.town) return { id: z.id, def: z.def || DS.ZONES[z.id] || {} }; var t = (s && s.town) || 'haemil'; return { id: t, def: DS.ZONES[t] || {} }; }      // 2.1.0: 마을 밖에서 연 가게(「마을 일」)는 마지막에 들른 마을의 진열
+// 7.8.0 (주인의 말: 「강화보호권은 돈으로는 살 수 없게」): 파는 자리를 걷고, 가진 수와 얻는 길만 알린다
 function protShelf(s, any) {
   var Z = shopZ().def; if (!DS.ITEMS.prot || !(any || (Z && Z.special && DS.townOpen && DS.townOpen(s, 'gaon')))) return '';
-  var c = DS.protPrice(s), have = s.items.prot || 0, full = have >= DS.itemMax('prot');
-  return '<h4>귀한 물건</h4><div class="row prot">' + icon('item', 'prot') + '<div class="tx"><b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">' + have + '개</i></b><small>' + esc(DS.ITEMS.prot.desc) + '</small></div>' +
-    (full ? '<span class="why">가득</span>' : '<button class="btn small' + (s.gold >= c ? ' gold' : ' poor') + '" data-prot="1">' + coin(c) + '</button>') + '</div>';
-}
-function protBuy(o) {
-  var s = G.save, c = DS.protPrice(s);
-  if (s.gold < c) { no('골드', '골드가 모자라다. ' + fmtN(s.gold) + ' / ' + fmtN(c)); goldShake(); return; }
-  if (!DS.buyProt(s)) { A('cancel'); toast('더 가질 수 없다'); return; }
-  A('coin'); U.persist(); o.draw(); toast(DS.ITEMS.prot.name + ' ×' + s.items.prot);
+  return '<h4>팔지 않는 물건</h4><div class="row prot">' + icon('item', 'prot') + '<div class="tx"><b>' + esc(DS.ITEMS.prot.name) + ' <i class="own">' + (s.items.prot || 0) + '장</i></b><small>골드로 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 권장보다 ' + ((DS.PLAY && DS.PLAY.dare && DS.PLAY.dare.prot) || 8) + '레벨 낮게 이기기, 근린공원에서 얻는다.</small></div></div>';
 }
 // ───────── 강화 (대장간: 무기·방어구) ─────────
 function rateTable(cur) {      // 2.1.0: +5 부터 끝(+20)까지 같은 확률이라 한 칸으로 묶는다
@@ -433,8 +425,7 @@ function forge(parent, sl0) {
     return html;
   }, 'forge');
   o.addEventListener('click', function (e) {
-    var bc = e.target.closest('[data-enh-ch]'), bi = e.target.closest('[data-enh-id]'), bp = e.target.closest('[data-enh-pick]'), bt = e.target.closest('[data-fsl]'), br = e.target.closest('[data-prot]');
-    if (br) { protBuy(o); return; }
+    var bc = e.target.closest('[data-enh-ch]'), bi = e.target.closest('[data-enh-id]'), bp = e.target.closest('[data-enh-pick]'), bt = e.target.closest('[data-fsl]');
     if (e.target.closest('[data-fghelp]')) { FORGE_HELP = !FORGE_HELP; A('tap'); o.draw(); return; }
     if (bt) { if (FORGE_SL !== bt.dataset.fsl) { FORGE_SL = bt.dataset.fsl; A('tap'); o.draw(); } return; }
     if (bp) { A('tap'); pickGear(+bp.dataset.enhPick, FORGE_SL, o); return; }
@@ -643,6 +634,8 @@ function askSwap(ids, done, changed) {
     if (done) done(now, r2);
   });
 }
+// 7.8.0 영웅 교환(herodraw.js)이 막사와 같은 규칙을 쓴다
+U.fireMercs = fireMercs; U.fireWhy = fireWhy; U.famWarn = famWarn; U.workLoss = workLoss; U.gfM = gfM;
 // 어느 창이든 [data-fire] 단추 하나로. 끝나면 그 창을 다시 그리거나(data-fclose 면) 닫는다
 document.addEventListener('click', function (e) {
   var f = e.target && e.target.closest ? e.target.closest('.ov [data-fire]') : null; if (!f) return;
@@ -912,14 +905,15 @@ DS.TEN = { n: 10 };
 //   골드 값은 부를 때마다 다시 매긴다. 빈 가문이 찰수록 값이 오르므로(DS.recruitEmp) 미리 정확히 알 수 없다 (어느 병과가 올지는 뽑아 봐야 안다).
 //   그래서 단추에는 가장 많이 들 때의 값을 적는다 (gold: 부를 때마다 빈 가문이 하나씩 찬다고 친 값 · 실제로는 그보다 같거나 적게 든다). min = 빈 가문이 그대로일 때.
 // 한 번 부른다. 5.11.0 「패러디 영웅이 오는 장」(save.pwi)이 남아 있으면 그 수만큼은 패러디 위인 가운데서 온다 (예전에는 위인 모집권의 몫이었다)
-function recruit1(s) {
+function recruit1(s, rnd) {
   if (+s.pwi > 0 && DS.WI_PARODY_IDS) {
     var wl = wiTkPool(s).filter(function (x) { return DS.WI_PARODY_IDS.indexOf(x.w.id) >= 0; }), pk = wl[Math.floor(Math.random() * wl.length)];
     var r = pk ? DS.recruitHero(s, null, { wi: pk.w.id }) : null;
     if (r) { s.pwi = Math.round(+s.pwi) - 1; if (!(s.pwi > 0)) delete s.pwi; return r; }
   }
-  return DS.recruitHero(s);
+  return DS.recruitHero(s, rnd);
 }
+DS.recruitOne = recruit1;
 function tenPlan(s) {
   var n = DS.TEN.n, w = 0, t = Math.min(n, Math.max(0, Math.floor(+s.tickets || 0))), g = n - t, gold = 0, min = 0;
   if (g) {
@@ -970,6 +964,7 @@ function mercShop() {
       (tk ? '' : '<div class="gprice"><span>지금 ' + coin(cost) + '</span><i aria-hidden="true">→</i><span>다음 ' + coin(next) + '</span></div>') +
       '<div class="gbtn' + (WO ? ' two' : ' one') + '"><button class="btn' + (can ? ' gold' : ' poor') + (tk ? ' bytk' : '') + '" data-pull="1"' + (why ? ' disabled aria-disabled="true"' : '') + '><span>' + (tk ? '한 번 모집' : '골드로 모집') + '</span><small>' + (why ? '막사 가득' : tk ? '모집권 ' + tk + '장 → ' + (tk - 1) + '장' : coin(cost)) + '</small></button>' + (WO ? tenBtn(s, why) : '') + '</div>' +
       '<p class="hint sm gwarn"><b class="warn">모집한 사람은 쓰러지면 돌아오지 못한다</b></p></div>' +
+      (DS.heroSwapEntry ? DS.heroSwapEntry(s) : '') +      // 7.8.0 영웅 교환
       (DS.wiPityHtml ? DS.wiPityHtml(s) : '') +      // 2.17.0 위인까지 n번
       (!hr.length && !shut.length ? heroRoomLine(s) :
         foldBtn('ghouse', '가문 자리', (shut.length ? '닫힌 가문 ' + shut.length + '곳, ' + (od >= 100 ? '이번에 꼭 연다' : '열 확률 ' + od + '%') : vacN ? '빈 가문 ' + vacN + '곳' : '모두 찼다') + (zzN ? ' · 잠든 가문 ' + zzN + '곳' : '') + ' · 막사 ' + DS.barracks(s).length + '/' + DS.MERC_MAX) + (FOLD.ghouse ? heroRoomLine(s) : '')) +
@@ -1087,7 +1082,6 @@ function itemShop(tw) {      // tw = 「마을 일」에서 열었다 (보호 �
     return html;
   });
   o.addEventListener('click', function (e) {
-    if (e.target.closest('[data-prot]')) { protBuy(o); return; }
     var b = e.target.closest('[data-it]'); if (!b) return;
     var k = b.dataset.it, it = DS.ITEMS[k], n = +b.dataset.n, have = G.save.items[k] || 0;
     if (it.max) { if (have >= it.max) { A('cancel'); toast(it.name + ': 더 들 수 없다 (최대 ' + it.max + '개)'); return; } n = Math.min(n, it.max - have); }
@@ -2574,7 +2568,7 @@ function barPick(s, list, w) {
     return '<button class="btn small bq" data-bq="' + key + '" aria-pressed="' + (!checked ? 'false' : checked === members.length ? 'true' : 'mixed') + '">' + esc(label) + ' ' + members.length + '</button>';
   }
   var buttons = group('wi', '위인') + DS.GRADES.map(function (g, i) { return g ? group('g' + i, g.name) : ''; }).join('') + group('lone', '가문 없는 이');
-  var hint = !n ? sw + '명을 보내면 영웅 모집권 한 장, 모두 위인이면 위인 모집권 한 장을 받아요.' :
+  var hint = !n ? sw + '명을 보내면 영웅 모집권 한 장을 받아요.' :
     rw ? swapText(rw) : (sw - n % sw) + '명 더 고르면 교환할 수 있어요.';
   return '<div class="bselbar"><div class="bqrow">' + buttons + '</div></div>' +
     '<div class="bar2 bpick">' + list.map(function (m) {
@@ -3079,7 +3073,7 @@ function tabHelp() {
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 대화공단 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 6단이 되면 대화공단 대장간에서 살 수 있고, 깃술 조각을 모으면 받는다. 근린공원에서도 나온다.',
+      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
       '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. 하나씩 고르려면 장비 탭의 <b>골라서 팔기</b>를 누르고 <b>보통</b>이나 <b>유니크</b>를 누르면 그 등급만 모아 보여 주고 한꺼번에 고른다. 강화한 것과 지금 것보다 좋은 것은 남겨 두는데, <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 고른 뒤 아래 붉은 단추로 판다. 잠근 장비와 유품은 팔 수 없다.']],
     ['성장과 합일', 0, [

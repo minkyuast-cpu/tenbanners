@@ -658,11 +658,10 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
     if (fi.sk) DS.SKILLS['i_' + k] = Object.assign({ name: fi.name, mp: 0, item: true, desc: fi.desc }, fi.sk);
   }
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
-  //   얻는 곳: 가온 대장간 진열(옛 「귀한 물건」 자리) · 깃술 조각 보상 · 위업 가호. 값은 시나리오를 깰수록 오른다(DS.protPrice)
+  //   얻는 곳: 붉은 달 · 깃술 조각 · 낮은 레벨로 이기기 · 근린공원 · 선물. 7.8.0 부터 팔지 않는다 (DS.protPrice 는 근린공원에서 넘친 부적을 골드로 돌려줄 때만 쓴다)
   DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
-DS.buyProt = function (save) { var c = DS.protPrice(save); if (!save || save.gold < c || (save.items.prot || 0) >= DS.itemMax('prot')) return false; save.gold -= c; save.items.prot = (save.items.prot || 0) + 1; return true; };
 // 5.3.0: 마을이 전민동 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 전민동에 들어온다
 //   도담의 것 = 계족산에 가 봤거나 5번을 깬 뒤 · 가온의 것 = 부대가 6단이거나 예전에 가온에 가 봤다
 DS.townOpen = function (save, t) {
