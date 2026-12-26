@@ -153,9 +153,9 @@ var FX = {
     if (best) { best._wCv = { by: u.id, t: sim.t + (e.dur || 10), k: e.k || 1.3 }; sim.emit({ t: 'wiMark', id: u.id, k: 'cover', ids: [best.id] }); }
   },
   wPurify: function (sim, u, e, T, pw) {
-    T.forEach(function (v) { if (v.dead) return; var n = 0, k; for (k in v.st) n++; for (k in v.buffs) if (v.buffs[k].p < 0) n++; sim.healSay(v, v.mhp * ((e.b0 || 3) + (e.per || 8) * n) / 100 * pw); });
+    T.forEach(function (v) { if (v.dead) return; var n = 0, k; for (k in v.st) n++; for (k in v.buffs) if (v.buffs[k].p < 0) n++; sim.healSay(v, v.mhp / (v.hpK || 1) * ((e.b0 || 3) + (e.per || 8) * n) / 100 * pw); });
   },
-  wHealPct: function (sim, u, e, T, pw) { T.forEach(function (v) { if (!v.dead) sim.healSay(v, v.mhp * (e.p || 10) / 100 * pw); }); },
+  wHealPct: function (sim, u, e, T, pw) { T.forEach(function (v) { if (!v.dead) sim.healSay(v, v.mhp / (v.hpK || 1) * (e.p || 10) / 100 * pw); }); },
   wMhp: function (sim, u, e, T) {
     T.forEach(function (v) { if (v.dead || v.role === 'shade') return; var p = e.p || 8, was = v._wMhp || 0; if (was >= p) return; var a = Math.round(v.mhp / (1 + was / 100) * (p - was) / 100); v.mhp += a; v.hp += a; v._wMhp = p; sim.emit({ t: 'heal', id: v.id, v: a }); });
   },

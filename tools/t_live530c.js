@@ -11,7 +11,7 @@ module.exports = async function (page, shot, L) {
     await x.p.exposeFunction('__lvSend', (json) => { if (cut) return; setTimeout(() => { other.p.evaluate(([from, j]) => { try { DS.liveIn(from, j); } catch (e) { window.__lvErr = String(e && e.stack || e); } }, [x.me, json]).catch(() => {}); }, 50); });
     await L.newGame(x.p, { cls: x.cls, name: x.name });
     await x.p.evaluate(([me, al]) => { DS.G.quiet = true; const s = DS.G.save; s.opt.cine = 'off'; s.gold = 90000; DS.allySet(s, al); DS.charList(s).forEach(c => { c.L = 60; }); DS.pSync(s);
-      window.__m = { me, docs: {} }; DS.hallMock(window.__m); DS.hallInduct(s, 'h'); DS.liveMock({ me, kind: 'room', send: (j) => window.__lvSend(j) }); }, [x.me, x.al]);
+      window.__m = { me, docs: {} }; DS.hallMock(window.__m); DS.hallInduct(s, 'h'); DS.DUEL_HP.mul = 1; DS.liveMock({ me, kind: 'room', send: (j) => window.__lvSend(j) }); }, [x.me, x.al]);
   }
   const ev = (i, f, a) => P[i].p.evaluate(f, a), both = (f, a) => Promise.all([ev(0, f, a), ev(1, f, a)]);
   const until = async (i, f, ms, a) => { const t0 = Date.now(); for (;;) { const v = await ev(i, f, a); if (v) return v; if (Date.now() - t0 > ms) return null; await L.sleep(120); } };
@@ -49,7 +49,7 @@ module.exports = async function (page, shot, L) {
   c = await both(() => ({ st: DS.liveState(), on: DS.arenaHallOn(), pd: !!DS.G.save.hall.pd, toast: (document.querySelector('#toast') || {}).textContent || '' }));
   A(!c[0].st && !c[1].st && !c[0].pd && !c[1].pd && !/무효/.test(c[0].toast + c[1].toast), 'no session, no pending marker, no void notice afterwards');
   // ④ 거절한 사람이 바로 다시 청해도 창은 뜨지 않는다 (60초)
-  await both(() => DS.liveMock(null)); await both(() => { DS.liveMock({ me: window.__m.me, kind: 'room', send: (j) => window.__lvSend(j) }); });
+  await both(() => DS.liveMock(null)); await both(() => { DS.DUEL_HP.mul = 1; DS.liveMock({ me: window.__m.me, kind: 'room', send: (j) => window.__lvSend(j) }); });
   await ev(0, () => DS.liveAsk('uLiveB002'));
   A(await until(1, () => !!document.querySelector('#app .ov.lvov [data-lv="no"]'), 6000), 'asked a third time'); await page2.click('#app .ov.lvov [data-lv="no"]'); await L.sleep(3300);
   await ev(0, () => DS.liveAsk('uLiveB002')); await L.sleep(1500);

@@ -9,17 +9,29 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 DS.DUEL_PACE = 0.5;
 var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
+// 7.1.1 (주인의 말: 「도전에서 체력을 10배는 늘려야, 너무 금방 끝나 박진감이 없다」): 체력 10배. 대신 싸움이 늘어지지 않게 every 초(엔진)마다 두 사람의 피해가 한 배씩 커진다 (열기)
+var HT = DS.DUEL_HP = { mul: 10, every: 12, max: 20, tmax: 150 };
+// 7.1.1 (주인의 말: 「10단도 11단에 비벼질 만하게」): 전투력이 모자란 쪽의 「패기」. 단이 하나 차이까지면 모자란 만큼의 pull 몫을 체력과 피해로 메워 준다. 둘 차이면 절반, 셋부터는 없다 (단을 올린 보람은 남긴다)
+var GR = DS.DUEL_GRIT = { pull: [0.7, 0.7, 0.35], cap: 1.6 };
+DS.duelGrit = function (a, b) {
+  var p = [0, 0]; try { p = [Math.max(1, Math.round(DS.power(a))), Math.max(1, Math.round(DS.power(b)))]; } catch (x) { return [1, 1]; }
+  var gap = Math.abs((a.tier || DS.tierOfL(a.L)) - (b.tier || DS.tierOfL(b.L))), e = GR.pull[gap] || 0, lo = p[0] < p[1] ? 0 : 1, F = Math.round(100 * Math.min(GR.cap, Math.pow(p[1 - lo] / p[lo], e))) / 100;
+  return F < 1.03 ? [1, 1] : lo ? [1, F] : [F, 1];
+};
 // a 가 b 를 이기면 1, 지면 -1, 비기면 0 (0 가위 · 1 바위 · 2 보)
 DS.rpsWin = function (a, b) { return a === b ? 0 : (a - b + 3) % 3 === 1 ? 1 : -1; };
 DS.moPct = function (n) { var p = Math.round(n * R.step * 100); return (p > 0 ? '+' : p < 0 ? '-' : '') + Math.abs(p) + '%'; };
 // D = DS.arenaDuel 의 한 판. o = { me: 'arA' } (화면 앞의 사람. 다른 쪽은 스스로 낸다) 또는 { live: 1 }
 DS.rpsAttach = function (D, o) {
   var sim = D.sim, step0 = D.step, run0 = D.run, hurt0 = sim.hurt, hash0 = D.hash, cmd0 = D.cmd;
+  [D.A, D.B].forEach(function (u) { u.mhp = u.hp = Math.round(u.mhp * HT.mul); u.hpK = HT.mul; }); D.tmax = HT.tmax;
+  var gr = o.ab ? DS.duelGrit(o.ab[0], o.ab[1]) : [1, 1]; D.grit = { arA: gr[0], arB: gr[1] }; [D.A, D.B].forEach(function (u) { var f = D.grit[u.id]; if (f > 1) u.mhp = u.hp = Math.round(u.mhp * f); });
+  D.heat = function () { return Math.min(HT.max, 1 + Math.floor(sim.t / HT.every)); };
   D.mo = { arA: 0, arB: 0 }; D.rn = 0; D.rps = null; D.wt = 0; D.rnAt = 0; D.rlog = [];
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
-    if (n && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.step * n)));
+    if (w && w !== side(v) && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.step * n) * D.heat() * D.grit[w]));
     return hurt0.call(this, v, dmg, src, ho);
   };
   function open(k) { D.rps = { n: D.rn, k: k, id: D.rn * 10 + k, t: 0, pick: { arA: null, arB: null }, res: null, wait: R.wait }; }
@@ -83,6 +95,7 @@ DS.rpsView = function (st) {
     c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     if (n && st.view) { var u = s === 'arA' ? D.A : D.B; try { st.view.float(u.x, u.y, T.mo + ' ' + DS.moPct(n), n > 0 ? '#ffd75e' : '#8fb4e8', { dy: -22, life: 1.8, s: 1.2 }); } catch (x) {} }
   });
+  heatView(st, stage);
   if (!q) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'ar-rps' + (U.calm && U.calm() ? ' calm' : ''); stage.appendChild(el); }
   var mine = q.pick[me], pend = st.pend && st.pend.id === q.id ? st.pend.a : null, sig = q.id + ':' + (q.res == null ? 'c' : 'r');
@@ -109,6 +122,16 @@ DS.rpsView = function (st) {
     if (st.say) st.say(r2 ? st.name(r2 > 0 ? me : th) + ' 쪽이 가위바위보를 이겼습니다. 기세가 넘어갑니다.' : '비겼습니다. 숨 막히는 눈치 싸움입니다.');
   } else if (q.res != null && q.t <= 0.05 && el._shown) { el._shown = 0; el.classList.remove('hit'); }
 };
+// 열기: 한 배 오를 때마다 가운데에 크게 한 번, 시계 아래에 늘. 싸움터 가장자리가 점점 붉어진다
+function heatView(st, stage) {
+  var D = st.D, h = D.heat ? D.heat() : 1, c = stage.querySelector('.ar-heat'); if (c && c._h === h) return;
+  if (!c) { c = document.createElement('div'); c.className = 'ar-heat'; c.innerHTML = '<i></i><em hidden></em><b></b>'; stage.appendChild(c); }
+  var was = c._h || 1; c._h = h; var e = c.querySelector('em'), b = c.querySelector('b'); e.hidden = h < 2; e.textContent = '열기 ' + h + '배';
+  c.style.setProperty('--h', Math.min(1, (h - 1) / 7).toFixed(2)); if (h <= was || D.done) return;
+  b.textContent = '열기 ' + h + '배!'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+  A(h > 4 ? 'crit' : 'slam'); try { U.haptic(20); } catch (x) {} if (st.view && !(U.calm && U.calm())) st.view.shake = Math.max(st.view.shake || 0, 0.18 + Math.min(0.25, h * 0.03));
+  if (st.say) st.say(h === 2 ? '싸움이 달아오릅니다! 이제부터 서로 두 배로 아픕니다!' : h < 5 ? '열기 ' + h + '배! 한 대 한 대가 무거워집니다!' : '열기 ' + h + '배! 이제 한 방이면 뒤집힙니다!');
+}
 var css = document.createElement('style'); css.id = 'rpCss';
 css.textContent = '.ar-mo{position:absolute;top:8px;z-index:3;padding:3px 10px;border-radius:13px;font:700 14px/20px var(--f-ui);font-style:normal;color:#cfe0ff;background:rgba(24,36,66,.88);box-shadow:inset 0 0 0 2px #5f7fb8}.ar-mo.L{left:8px}.ar-mo.R{right:8px}#app .ar-stage .ar-mo.up{color:#2a1a05;background:linear-gradient(#ffe48a,#f2a93b);box-shadow:0 0 14px rgba(255,190,70,.75),inset 0 0 0 2px #fff3c4}.ar-mo.pop{animation:rpPop .45s cubic-bezier(.3,1.7,.5,1)}@keyframes rpPop{from{transform:scale(1.9)}to{transform:none}}' +
   '.ar-rps{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 45%,rgba(60,24,70,.72),rgba(8,6,16,.9));animation:rpIn .18s ease-out;font-family:var(--f-ui)}@keyframes rpIn{from{opacity:0}to{opacity:1}}' +
@@ -117,6 +140,7 @@ css.textContent = '.ar-mo{position:absolute;top:8px;z-index:3;padding:3px 10px;b
   '.rp-b{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rp-b button{min-height:128px;display:grid;justify-items:center;align-content:center;gap:4px;padding:8px 4px;border-radius:14px;border:2px solid #d9a94a;background:linear-gradient(180deg,#4a2f63,#291a3e);color:var(--bone);transition:transform .12s,opacity .15s}.rp-b button:active{transform:scale(.95)}.rp-b svg{width:min(78px,100%);height:auto}.rp-b b{font-size:18px;line-height:24px}.rp-b .on{transform:translateY(-6px) scale(1.04);border-color:#fff3c4;box-shadow:0 0 20px rgba(255,215,94,.7)}.rp-b .off{opacity:.35}' +
   '.rp-v{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}.rp-h{position:relative;min-width:0;display:grid;justify-items:center;gap:2px}.rp-h i{display:block;width:min(120px,34vw)}.rp-h svg{width:100%;height:auto;display:block}.rp-h b{max-width:100%;font-size:15px;line-height:20px;word-break:keep-all;overflow-wrap:anywhere}.rp-h small{font-size:15px;line-height:20px;font-weight:700;color:#ffd75e;visibility:hidden}.rp-o{display:none!important}.rp-x{font-style:normal;font-weight:700;font-size:20px;color:#ff8f7a}.rp-h.R svg{transform:scaleX(-1)}' +
   '.ar-rps.res .rp-f{animation:rpShake .24s ease-in-out 3 alternate}@keyframes rpShake{from{transform:translateY(6px)}to{transform:translateY(-22px)}}.ar-rps.hit .rp-f{display:none}.ar-rps.hit .rp-o{display:block!important;animation:rpPop .3s cubic-bezier(.3,1.7,.5,1)}.ar-rps.hit .rp-h small{visibility:visible}.rp-r,.rp-g{visibility:hidden}.ar-rps.hit .rp-r,.ar-rps.hit .rp-g{visibility:visible;animation:rpPop .35s cubic-bezier(.3,1.7,.5,1)}.rp-c .rp-r.l{color:#9fc0f2;text-shadow:0 3px 0 #0a1430}.rp-c .rp-r.d{color:#fff}.rp-c .rp-g{font-size:20px;line-height:26px;font-weight:700;color:#ffe48a}.rp-c .rp-g.l{color:#b9d0f5}.rp-g small{display:block;font-size:14px;line-height:20px;color:#d8d0e6;font-weight:400}' +
-  '.ar-rps.calm,.ar-rps.calm *{animation:none!important}@media (prefers-reduced-motion:reduce){.ar-rps,.ar-rps *,.ar-mo.pop{animation:none!important}}@media (max-height:640px){.rp-b button{min-height:96px}.rp-b svg{width:54px}.rp-h i{width:84px}}';
+  '#app .ar-ic .ar-grit{margin:2px 0 0;padding:1px 10px;border-radius:11px;font:700 14px/20px var(--f-ui);color:#0c3a26;background:linear-gradient(#b8ffdc,#5fd6a0)}.ar-heat{position:absolute;inset:0;z-index:2;pointer-events:none;--h:0}.ar-heat i{position:absolute;inset:0;box-shadow:inset 0 0 90px 24px rgba(255,64,24,.75);opacity:var(--h);transition:opacity .6s}.ar-heat em{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:3px 10px;border-radius:13px;font:700 14px/20px var(--f-ui);font-style:normal;white-space:nowrap;color:#fff2d8;background:linear-gradient(#ff7a3c,#c22a1c);box-shadow:0 0 14px rgba(255,90,40,.7)}.ar-heat em.on{animation:htPop .5s cubic-bezier(.3,1.7,.5,1)}@keyframes htPop{from{transform:translateX(-50%) scale(1.8)}to{transform:translateX(-50%)}}.ar-heat b{position:absolute;left:0;right:0;top:24%;text-align:center;font:700 38px/46px var(--f-ui);color:#ffcf5a;text-shadow:0 3px 0 #5a0f08,0 0 22px rgba(255,90,30,.9);opacity:0}.ar-heat b.on{animation:htBig 1.3s ease-out}@keyframes htBig{0%{opacity:0;transform:scale(2.2)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}' +
+  '.ar-rps.calm,.ar-rps.calm *{animation:none!important}@media (prefers-reduced-motion:reduce){.ar-heat em.on{animation:none!important}.ar-rps,.ar-rps *,.ar-mo.pop{animation:none!important}}@media (max-height:640px){.rp-b button{min-height:96px}.rp-b svg{width:54px}.rp-h i{width:84px}}';
 (document.head || document.documentElement).appendChild(css);
 })();

@@ -11,7 +11,7 @@ module.exports = async function (page, shot, L) {
     await x.p.exposeFunction('__lvSend', (json) => { if (cut) return; setTimeout(() => { other.p.evaluate(([from, j]) => { try { DS.liveIn(from, j); } catch (e) { window.__lvErr = String(e && e.stack || e); } }, [x.me, json]).catch(() => {}); }, lag); });
     await L.newGame(x.p, { cls: x.cls, name: x.name });
     await x.p.evaluate(([me, al]) => { DS.G.quiet = true; const s = DS.G.save; s.opt.cine = 'off'; s.gold = 90000; DS.allySet(s, al); DS.charList(s).forEach(c => { c.L = 60; }); DS.pSync(s);
-      window.__m = { me, docs: {} }; DS.hallMock(window.__m); DS.hallInduct(s, 'h'); DS.liveMock({ me, kind: 'room', send: (j) => window.__lvSend(j) }); }, [x.me, x.al]);
+      window.__m = { me, docs: {} }; DS.hallMock(window.__m); DS.hallInduct(s, 'h'); DS.DUEL_HP.mul = 1; DS.liveMock({ me, kind: 'room', send: (j) => window.__lvSend(j) }); }, [x.me, x.al]);
   }
   const ev = (i, f, a) => P[i].p.evaluate(f, a), both = (f, a) => Promise.all([ev(0, f, a), ev(1, f, a)]);
   const until = async (i, f, ms, a) => { const t0 = Date.now(); for (;;) { const v = await ev(i, f, a); if (v) return v; if (Date.now() - t0 > ms) return null; await L.sleep(150); } };

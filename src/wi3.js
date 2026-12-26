@@ -35,7 +35,7 @@ FX.wWish = function (sim, u, e, T, pw, c, tgt, top, tiles, hits) {
   (hits || []).concat(T || []).forEach(function (v) { if (!v.dead && foe(u, v) && !seen[v.id]) { seen[v.id] = 1; vs.push(v); } });
   got.forEach(function (w) {
     sim.say(u, w.say);
-    if (w.k === 'hp') mates(sim, u).forEach(function (v) { sim.healSay(v, v.mhp * (e.hp || 15) / 100 * pw); });
+    if (w.k === 'hp') mates(sim, u).forEach(function (v) { sim.healSay(v, v.mhp / (v.hpK || 1) * (e.hp || 15) / 100 * pw); });
     else if (w.k === 'atk') mates(sim, u).forEach(function (v) { buffUp(sim, v, 'atk', e.atk || 25, 10); });
     else vs.forEach(function (v) { hitM(sim, u, v, (e.m || 1.2) * pw, e); });
   });
@@ -78,7 +78,7 @@ FX.wFour = function (sim, u, e, T, pw) {
   T.forEach(function (v) {
     if (v.dead || v.side !== u.side || v.role === 'shade') return;
     var k = fourOf(v); n++;
-    if (k === 'heal') sim.healSay(v, v.mhp * p / 100 * pw); else buffUp(sim, v, k, p, dur);
+    if (k === 'heal') sim.healSay(v, v.mhp / (v.hpK || 1) * p / 100 * pw); else buffUp(sim, v, k, p, dur);
   });
   if (n) sim.emit({ t: 'wiFour', id: u.id, n: n });
 };
