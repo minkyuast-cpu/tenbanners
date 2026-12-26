@@ -48,6 +48,91 @@ function circle(x,y,r,c,a){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill=
 function group(t,x,a){return '<g transform="'+t+'" '+(a||'')+'>'+x+'</g>';}
 function stroke(d,c,w){return path(d,'none','stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"');}
 function rect(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';}
+// 저쪽 대전. 화면 가운데에 별 열 자리와 한빛탑을 둬서 작은 폰에서도 글에 가리지 않는다.
+// 집집마다 불이 켜지고, 마지막 한 줄에서야 지게에 실린 것이나 물에 뜬 것이 보인다.
+var morningSerial=0;
+DS.PIC=DS.PIC||{};
+DS.PIC.morning=function(L){
+  var id='wake'+(++morningSerial), n=L.n, step=L.step, end=step===2, k=L.k, ink='#13172f', gold='#ffd287';
+  var lit=Math.min(n+2,10), order=[4,5,3,6,2,7,1,8,0,9];
+  var url=function(key){return 'url(#'+id+key+')';};
+  function wash(key,cols){return '<linearGradient id="'+id+key+'" x2="0" y2="1">'+cols.map(function(c,i){return '<stop offset="'+i/(cols.length-1)+'" stop-color="'+c+'"/>';}).join('')+'</linearGradient>';}
+  function shine(x,y,r){return circle(x,y,r,url('glow'));}
+  function beam(x,y,s){return group('translate('+x+' '+y+') scale('+s+')',shine(0,0,29)+path('M0 -14L2 -2L10 0L2 2L0 14L-2 2L-10 0L-2 -2Z','#fff8d4')+circle(0,0,3,'white'));}
+  var sky=end?['#121939','#444575','#c4757d','#ffbf77','#ffe1a4']:['#080f29','#1b2855','#454577','#a96077','#ffb675'];
+  var a='<svg class="eg-morning' + (step?' eg-next':'') + (L.r?' eg-reverse':'') + '" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    wash('sky',sky)+wash('water',[sky[3],'#42416b','#131936'])+wash('glass',['#fff2b5','#f7a668','#bb5f52'])+
+    '<radialGradient id="'+id+'glow"><stop stop-color="#fff2ac"/><stop offset=".35" stop-color="#ffb859" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a56" stop-opacity="0"/></radialGradient></defs>';
+  a+=rect(0,0,360,700,'#0e1020')+rect(0,0,360,335,url('sky'));
+  a+=repeat(83,function(i){return circle((i*233)%360,(17*i*i+31*i)%239,i%7?.6:1.1,'#fff3ec','opacity=".55"');});
+  a+=path('M0 259L83 253L114 256L48 257L84 260ZM198 227L351 216L360 223L284 225L300 228Z','#ffcbb438');
+  for(var i=0;i<10;i++){
+    var x=63+i*26, y=151+Math.round((i-4.5)*(i-4.5)*2.6);
+    a+=order.indexOf(i)<lit?'<g class="eg-lit">'+beam(x,y,n<9&&i===order[lit-1]?1.28:.78)+'</g>':circle(x,y,3.8,'none','stroke="#c9c9ef" opacity=".52"');
+  }
+  a+=shine(229,301,97)+circle(229,312-step*6,29,'#ffecb2')+
+    path('M0 274L25 270L45 279L77 273L122 289L163 292L203 302L248 291L265 293L323 261L360 273V330H0Z','#685074')+
+    path('M0 286L25 294L48 284L77 295L110 289L212 314L259 306L317 278L360 292V330H0Z','#39345a');
+  a+=repeat(27,function(i){
+    var x=i*14, y=309-(i*31%24);
+    return rect(x,y,13,331-y,'#242441')+rect(x+2,y-3,7,4,'#242441')+repeat(6,function(j){
+      return rect(x+3+j%2*5,y+3+Math.floor(j/2)*5,2.5,2,(i*17+j*3)%7<step+1?'#ffdb8b':'#565278');
+    });
+  });
+  a+=rect(0,326,360,143,url('water'))+repeat(59,function(i){
+    return rect((53*i)%344,331+(i*17)%76,7+i%22,1,i%4?'#ffddb362':'#44345780');
+  });
+  a+=path('M112 316L124 257H132L145 316H137L128 278L120 316ZM121 249L128 213L135 249Z',ink)+
+    rect(127,202,1.7,22,gold)+path('M104 253Q128 239 152 253L143 263H113Z',ink)+
+    rect(108,253,40,3,gold)+rect(115,260,26,2,'#b96e53')+beam(128,202,.64);
+  for(i=0;i<2;i++){
+    var c=i?'#56b4db':'#ed7560';
+    a+=group('translate('+(i*23)+' 0)',stroke('M24 334Q154 235 279 334',c,3.6)+repeat(19,function(j){
+      var f=(j+1)/20,x=24+255*f;return rect(x,332-196*f*(1-f),1,196*f*(1-f),c+'99');
+    }));
+  }
+  a+=rect(0,330,360,6,ink)+rect(0,329,360,2,'#ffe1a7')+repeat(6,function(j){return rect(j*66,335,7,15,ink);});
+  // 강 건너 풍경은 그대로 두고 가까운 물건에 초점을 맞춘다.
+  a+=path('M0 416L360 403V700H0Z',ink)+stroke('M0 416L360 403','#e8a064',3);
+  function lamp(x,y){
+    return group('translate('+x+' '+y+')',rect(-2,0,4,100,ink)+rect(-10,-17,20,23,'#ec984b')+rect(-7,-15,14,18,'#fff5ad')+path('M-16-17L0-26L16-17ZM-11 4H11V8H-11Z',ink)+shine(0,-6,43));
+  }
+  if(n===1){
+    var car=rect(-160,343,680,87,'#343756')+rect(-160,349,680,64,'#e0b882')+rect(-160,395,680,8,'#b0423e');
+    car+=repeat(8,function(j){var x=-156+j*87;return rect(x,353,80,40,ink)+rect(x+3,356,74,33,url('glass'))+
+      circle(x+16,380,6,ink)+path('M'+(x+5)+' 389q10-16 22 0Z',ink)+rect(x+65,355,2,36,ink);});
+    car+=circle(148,373,11,'none','stroke="#fff4ca" stroke-width="2.4"');
+    if(!k&&end)car+=stroke('M141 364q-5-19 5-3M151 362q9-15 4 3','#fff4ca',2);
+    a+=group('translate('+(L.r?-1:1)*step*12+' 0)',car,'class="eg-train"')+rect(0,429,360,5,'#986051')+lamp(65,342);
+    if(k==='a')a+=shine(66+step*25,365,65);
+    if(k==='b')a+=stroke('M218 460l-23-118M263 460l16-118M197 362h78M201 388h70M207 417h58','#6e3c2b',8)+
+      (end?stroke('M230 405q8-18 16 0',ink,3)+rect(223,403,30,28,'#ffcd47')+rect(226,417,24,11,'#ed9135')+rect(235,413,5,6,ink):'');
+  }else if(n===2||n===5){
+    a+=lamp(68,337)+rect(88,387,185,9,'#693f3c')+rect(88,399,185,8,'#b36b4e')+rect(79,415,201,9,'#e1955d')+rect(98,423,6,30,'#523548')+rect(256,423,6,30,'#523548');
+    if(n===2)a+=repeat(6,function(i){return stroke('M'+(94+i*33)+' 435q-19-19 0-32t0-29','#ffedcb65',4);});
+    else a+=repeat(26,function(i){return circle(54+(i*43)%266,281+(i*7)%59,1+i%3,i%2?gold:'#cf6954');});
+    if(k==='a')a+=stroke('M195 415l57-59',gold,5)+circle(193,412,11,'#e1ac72');
+    if(k==='b')a+=path('M109 394L165 386L179 417H114Z','#f3c597')+stroke('M115 413L173 407','#dc6a52',3);
+  }else if(n===3||n===6){
+    a+=rect(0,354,360,67,'#31233c')+repeat(9,function(i){return rect(i*44+5,373,35,44,url('glass'))+rect(i*44+21,373,3,44,ink);})+
+      repeat(18,function(i){var c=i%2?'#ffe0a3':'#bd4345';return rect(i*20,350,20,19,c)+circle(i*20+10,368,10,c);})+rect(66,404,228,45,'#7e453b')+rect(62,402,236,6,gold);
+    if(n===3)a+=path('M154 383H206L201 422H159Z','#87aca7')+repeat(end?7:3,function(i){return circle(180+10*Math.cos(i*.9),403+10*Math.sin(i*.9),5,'#fff0bd');});
+    else a+=repeat(end?2:1,function(i){return circle(168+i*26,394,14,'#cd6538')+circle(166+i*26,391,11,'#ffbe5b');});
+  }else if(n===4){
+    a+=repeat(6,function(i){return path('M'+(i*64-25)+' 395l8-12h39l8 12Z',ink);});
+    a+=path('M162 364H182V376H195V385H162Z','#ff5742');
+    a+=repeat(!k?1:end?6:2,function(i){return circle(96+i*28,405-i,6,gold)+circle(102+i*28,400-i,4,'#ffebae');});
+  }else if(n===7){
+    a+=lamp(61,331)+group('translate('+step*14+' 0)',circle(120,400,24,'none','stroke="#f7d090" stroke-width="4"')+
+      circle(198,400,24,'none','stroke="#f7d090" stroke-width="4"')+stroke('M120 400L144 371H186L159 400H120M159 400L134 359H122M198 400L180 354H195','#e65744',5));
+  }else{
+    a+=lamp(76,330)+lamp(284,330)+repeat(10,function(i){
+      var x=90+i*20,y=411-28*Math.sin(i*.35);
+      return circle(x,y,7,ink)+rect(x-6,y+5,12,22,ink)+stroke('M'+(x-11)+' '+(y+9)+'h22',ink,4)+beam(x,y+10,.42);
+    });
+  }
+  return a+'</svg>';
+};
 function hand(x,y,z,c){
   //  앞을 보는 인물. 머리카락, 옷자락, 내민 손을 한 덩어리로 자른다.
   var body=path('M-11-55Q-14-67-7-73Q4-81 12-69L15-57L10-58L6-48L7-44Q15-43 17-32L24-14L17-8L15-12Q14 5 31 23L14 20L11 38L17 42L5 42L0 18L-7 40L-20 40L-13 33L-13 20L-35 24Q-18 4-16-20L-25-12L-40-29L-42-36L-38-33L-37-36L-34-27L-26-22L-16-40L-8-45L-8-49L-16-46L-13-53L-18-51L-13-64Z',c);
@@ -281,7 +366,7 @@ DS.dramaStage = function(lines,who,opt) {
   var sub=!id?'전민동 회관':id===33?'후일담':('0'+id).slice(-2)+'화　'+(shot.after?'전투 후':'전투 전');
   if(shot.gen) {
     // 다음 대의 도입은 본편과 대사가 다르다. 첫 줄을 대조하면 전투 전에 이미 '전투 후'로 뜬다.
-    sub=shot.gen+'대째　·　전투 전';
+    sub=shot.gen+'대째　·　'+(shot.dawn?'한빛탑':'전투 전');
     name=who;
   }
   var bg=U.h('<div class="dr-frame" aria-hidden="true"><div class="dr-view"></div><div class="dr-soul"></div><div class="dr-edge"></div>'+
@@ -298,7 +383,7 @@ DS.dramaStage = function(lines,who,opt) {
         if(stop) stop.textContent='그만 보기';
         if(i===plan.length-1 && shot.more) o.querySelector('.next').textContent=(i+1)+' / '+plan.length+'  ▼ 다음 장면';
       }
-      o.classList.toggle('dr-still',!!still);
+      o.classList.toggle('dr-still',!!still || !!(shot.dawn && back));
       var shotArt=l && l.pic && DS.storyPic(l.pic,l.layer);
       var land=shotArt ? '' : DS.landPic(id,shot.after,lines.slice(0,i+1));      // 이야기를 따라 바탕이 바뀐다 (불이 꺼지고, 해가 뜨고)
       if(land)key+=land;
@@ -313,7 +398,12 @@ DS.dramaStage = function(lines,who,opt) {
       if(night) key='desk/'+night.n+'/'+night.pick+'/'+(night.step || 0);
       o.classList.toggle('dr-wide',!!shotArt && !night);      // 그림을 넣기 전에 자리부터 넓힌다 (scene6 은 그 자리의 크기로 그린다)
       if(last!==key){
-        bg.querySelector('.dr-caption strong').textContent=night ? night.title : name;
+        var morning=shot.dawn && l && l.pic==='morning';
+        if(shot.dawn) {
+          var dawn=shot.dawn, at=morning?dawn.count:l && l.layer && l.layer.up || dawn.prev;
+          bg.querySelector('.dr-caption small').textContent=dawn.g+'대째 · 저쪽 별 '+at+' / 10';
+        }
+        bg.querySelector('.dr-caption strong').textContent=morning ? dawn.title : night ? night.title : name;
         view.innerHTML=night ? DS.nightArt(night.n,night.pick,night.step) : shotArt || picture(cut.kind,cut.hue,id,cut.part,land);
         view.dataset.cut=key; last=key;
         view.classList.toggle('same',!!shotArt && view.dataset.pic===l.pic);view.dataset.pic=shotArt ? l.pic : '';      // 같은 그림에서 층만 바뀌면 다시 들어오지 않는다 (별 하나만 꺼진다)

@@ -11833,3 +11833,11 @@ html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; 
 .ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
 .ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
 html body #app#app .lvbar { display: flex; flex-wrap: wrap; gap: 6px; } html body #app#app .lvbar .lvk { flex: 1 1 22%; min-width: 0; min-height: 46px; }
+
+/* 같은 아침의 다음 줄에서는 화면을 고정하고 기차만 창 한 칸만큼 움직인다. */
+.drama:not(.dr-still) .dr-view svg.eg-morning.eg-next { animation:none }
+@media (prefers-reduced-motion:no-preference) {
+  .drama:not(.dr-still) .eg-morning.eg-next .eg-train { animation:egTrain .65s ease-out both }
+  .eg-morning.eg-reverse { --eg-from:12px }
+}
+@keyframes egTrain { from { translate:var(--eg-from,-12px) 0 } to { translate:0 0 } }
