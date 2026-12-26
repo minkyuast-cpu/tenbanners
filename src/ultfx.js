@@ -12,6 +12,14 @@ function out(v) { v = 1 - u01(v); return 1 - v * v * v; }
 var U = DS.ultfx = { own: {} };
 ['awakeStart', 'awakeEnd'].forEach(function (k) { var f = X[k]; if (f) X[k] = function (c) { var F = c && DS.SKFX[c.id]; if (F && F.own) return; return f.apply(this, arguments); }; });
 
+// 위인 필살기의 설명을 새로 써도 약점 문장은 잃지 않는다
+var def0 = X.def;
+X.def = function (id, patch) {
+  var S = DS.SKILLS[id], w = S && S.wi && S.desc && /약점: .*$/.exec(S.desc);
+  if (w && patch && patch.desc && patch.desc.indexOf('약점: ') < 0) { var c = {}, k; for (k in patch) c[k] = patch[k]; c.desc = patch.desc.replace(/\s+$/, '') + ' ' + w[0]; patch = c; }
+  return def0.call(this, id, patch);
+};
+
 // ── 붓 (모두 제자리 좌표: 앞이 +x 인 돌린 틀 안에서 그린다) ──
 function lens(g, x0, x1, w, bend) {      // 양끝이 뾰족한 칼자국
   var m = (x0 + x1) / 2; g.beginPath(); g.moveTo(x0, 0); g.quadraticCurveTo(m, (bend || 0) - w, x1, 0); g.quadraticCurveTo(m, (bend || 0) + w, x0, 0); g.closePath();
