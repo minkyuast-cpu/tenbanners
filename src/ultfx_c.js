@@ -81,19 +81,25 @@ yisunsin('w_yisunsin', false); yisunsin('w_yisunsin_x', true);
 
 // ───────── 헐크 · 헐크 스매시 / 화난 채로 박사 ─────────
 //   맞잡은 두 주먹, 꺼지는 땅과 솟는 바위판. 땅
-var HU = { s: '#5fb84a', d: '#1e4a1a', l: '#b8f08a', r: '#8a7a64', R: '#3a3028', u: '#d8c8a8' };
-X.kind('hunk_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 윗몸 · 두 팔 · 맞잡은 주먹 (p.hit 에 땅에 닿는다)
-  var h0 = p.hit, k = u01(f / h0), sw = k * k, a = f < h0 + 0.08 ? min(1, f / 0.1) : u01(1 - (f - h0 - 0.08) / 0.25), S = p.big ? 0.95 : 0.85, fy = -82 + 78 * sw, sh = -52 + 12 * sw;
+var HU = { s: '#5fb84a', d: '#0e2a0c', k: '#1d4a18', l: '#c8ff9a', r: '#8a7a64', R: '#3a3028', u: '#d8c8a8' };
+X.kind('hunk_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥근 어깨 두 덩이 · 짧은 목과 찌푸린 머리 · 가운데로 모여 맞잡은 주먹 (p.hit 에 땅에 닿는다)
+  var h0 = p.hit, k = u01(f / h0), sw = k * k, a = f < h0 + 0.08 ? min(1, f / 0.1) : u01(1 - (f - h0 - 0.08) / 0.25), S = p.big ? 0.9 : 0.8, fy = -72 + 68 * sw, sh = -48 + 10 * sw, hy = sh - 13, i;
   if (a <= 0) return;
+  // 조각마다 길을 만든다: 넓은 테를 먼저 다 그리고 속을 나중에 채워 하나로 이어진 몸이 된다
+  var P = [function () { g.moveTo(-24, sh - 4); g.quadraticCurveTo(0, sh - 13, 24, sh - 4); g.lineTo(15, sh + 24); g.quadraticCurveTo(0, sh + 31, -15, sh + 24); g.closePath(); },
+    function () { g.ellipse(0, hy, 9, 9.5, 0, 0, PI * 2); },
+    function () { g.ellipse(-24, sh, 15, 13, -0.3, 0, PI * 2); }, function () { g.ellipse(24, sh, 15, 13, 0.3, 0, PI * 2); },
+    function () { g.ellipse(0, fy, 15, 11, 0, 0, PI * 2); }];
+  [-1, 1].forEach(function (d) { P.push(function () { var c = (36 - 18 * sw) * d, m = (sh + fy) / 2, w0 = 10, w1 = 7.5; g.moveTo(d * (24 + w0), sh + 2); g.quadraticCurveTo(c + d * w0, m, d * (8 + w1), fy - 2); g.lineTo(d * (8 - w1), fy - 6); g.quadraticCurveTo(c - d * w0, m, d * (24 - w0), sh + 4); g.closePath(); }); });
   frame(g, x - 6, y, 0, function () {
-    g.scale(S, S);
-    g.save(); g.translate(0, sh); three(g, a * 0.9, HU.d, HU.s, function (m) { pl(g, [[-30, 8], [-24, -4], [-9, -9], [9, -9], [24, -4], [30, 8], [14, 22], [-14, 22]], m); }); g.restore();
-    g.save(); g.translate(0, sh - 15); three(g, a, HU.d, HU.s, function (m) { g.beginPath(); g.arc(0, 0, 8 * m, 0, PI * 2); }); g.restore();
-    [-1, 1].forEach(function (d) { three(g, a, HU.d, HU.s, function (m) { band(g, [[d * 25, sh - 2], [d * (30 - 18 * sw), (sh + fy) / 2], [d * 6, fy]], function (q) { return (7.5 - 2.5 * q) * m; }); }); });
-    g.save(); g.translate(0, fy); three(g, a, HU.d, HU.s, function (m) { pl(g, [[-13, -8], [13, -8], [15, 4], [9, 10], [-9, 10], [-15, 4]], m); }); g.restore();
-    g.globalAlpha = a; g.fillStyle = HU.l; g.fillRect(-9, fy - 6, 18, 2); g.fillStyle = HU.d; g.fillRect(-1, fy - 7, 2, 15);
+    g.scale(S, S); g.lineJoin = 'round';
+    for (i = 0; i < 3; i++) P.forEach(function (fn) { g.beginPath(); fn(); if (i < 2) { al(g, i ? a : a * 0.26); g.strokeStyle = HU.l; g.lineWidth = i ? 5 : 11; g.stroke(); } else { al(g, a); g.fillStyle = HU.k; g.fill(); } });
+    al(g, a * 0.7); g.fillStyle = HU.s; g.beginPath(); g.ellipse(-26, sh - 4, 9, 5, -0.4, 0, PI * 2); g.moveTo(35, sh - 4); g.ellipse(26, sh - 4, 9, 5, 0.4, 0, PI * 2); g.moveTo(-4, fy - 4); g.ellipse(-7, fy - 4, 5, 3, 0, 0, PI * 2); g.fill(); al(g, a);
+    g.strokeStyle = HU.s; g.lineWidth = 2; g.beginPath(); g.arc(-24, sh + 2, 10, 3.6, 5.2); g.moveTo(14, sh - 7); g.arc(24, sh + 2, 10, 4.2, 5.8); g.moveTo(-12, sh + 8); g.quadraticCurveTo(0, sh + 14, 12, sh + 8); g.moveTo(0, sh + 6); g.lineTo(0, sh + 22); g.moveTo(-9, fy - 2); g.lineTo(9, fy - 2); g.moveTo(-3, fy - 10); g.lineTo(-3, fy + 6); g.moveTo(3, fy - 10); g.lineTo(3, fy + 6); g.stroke();
+    g.strokeStyle = HU.d; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-7, hy - 4); g.lineTo(-1, hy - 1); g.lineTo(1, hy - 1); g.lineTo(7, hy - 4); g.stroke();
+    g.fillStyle = HU.l; g.fillRect(-5.5, hy - 0.5, 3.5, 1.6); g.fillRect(2, hy - 0.5, 3.5, 1.6); g.fillRect(-3, hy + 4, 6, 1.4);
   });
-  g.globalAlpha = 1;
+  al(g, 1);
 } });
 X.kind('hunk_quake', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 접시처럼 꺼지는 땅과 둘레에서 솟는 바위판
   var R = p.r, n = p.n, i, an, k, h, a = X.env(f, 0.02, 0.35), ring = out(f / 0.3);
