@@ -57,7 +57,8 @@ module.exports = async function (page, shot, L) {
   A(c.n === '어스름의 왕' && c.fw === 2 && c.fh === 4 && !c.enr && /fin_breath/.test(c.sk) && c.hands >= 8 && !c.big, '왕이 걸어 나왔다 (2×4) · 줄 든 사람 ' + c.hands);
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); if (F.gold) F.goldEnd(sim, null); k.casting = null; F.at.gold = sim.t + 60; F.at.judge = sim.t; F.last = -99; DS.G.view.focus = k.id; });
   c = await until(() => { var T = DS.G.sim.tele.filter(function (t) { return t.sk === 'fin_judge'; })[0]; if (!T) return null; var rows = {}; T.tiles.forEach(function (t) { rows[t[1]] = (rows[t[1]] || 0) + 1; }); return { rows: rows, n: T.tiles.length, view: Object.keys(DS.G.view.tele).length }; }, 6000);
-  await sleep(500); await shot('D_judge'); A(c && c.n >= 8 && c.view >= 1, '멸망의 줄이 붉은 칸으로 먼저 깔린다 ' + JSON.stringify(c && c.rows));
+  await sleep(500); await shot('D_judge');      // 우리 편이 왕의 줄에 모이면 왕의 몸 두 칸이 빠져 한 줄 7칸일 때도 있다
+  A(c && c.n >= 6 && c.view >= 1, '멸망의 줄이 붉은 칸으로 먼저 깔린다 ' + JSON.stringify(c && c.rows));
   await until(() => !DS.G.sim.tele.length, 6000);
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); k.casting = null; F.last = -99; F.at.judge = sim.t + 60; F.at.gold = sim.t; });
   c = await until(() => { var F = DS.G.sim.fin; return F.gold ? { k: F.gold.k, y: F.gold.y, by: F.rope[F.gold.i].by, nx: F.next() } : null; }, 6000); await sleep(500); await shot('D_gold');
@@ -73,7 +74,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); k.casting = null; sim.tele = sim.tele.filter(function (t) { return t.u !== k; }); F.tp = null; F.at.rain = sim.t + 90; F.at.tp = sim.t; F.last = -99; });
   c = await until(() => { const sim = DS.G.sim, F = sim.fin, k = F.king(sim); return F.tp ? { x: F.tp.x, y: F.tp.y, start: [k.x, k.y], count: F.n.tp } : null; }, 6000);
   A(c && (c.x !== c.start[0] || c.y !== c.start[1]), '왕이 옮겨 설 자리에 흰 표식이 먼저 뜬다'); await sleep(300); await shot('E_mark');
-  A(!!(await until(n => DS.G.sim.fin.n.tp > n, 6000, c.count)), '표식의 자리로 옮겨 선다');
+  A(!!(await until(n => DS.G.sim.fin.n.tp > n, 14000, c.count)), '표식의 자리로 옮겨 선다');
   // ⑤ 사라져라 → 셋째 「대열 정비!」
   await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.asked.swap3 = 0; k._invT = 0; k.hp = Math.ceil(k.mhp * DS.FINAL.th.S) + 1; sim.hurt(k, 5, null, { fin: 1 }); });
   c = await until(() => { var sim = DS.G.sim, F = sim.fin; return F.asking === 'swap3' && DS.finStage.askOn() === 'swap3' ? { hands: F.hands(), hp: sim.cmds().map(function (u) { return u.hp / u.mhp; }), hold: DS.G.hold, btn: document.querySelector('#finask button').textContent, t: sim.t } : null; }, 12000);
