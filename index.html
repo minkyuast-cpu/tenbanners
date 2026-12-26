@@ -9824,6 +9824,7 @@ html body #app#app .ov.skill-hall.sg-layer:not(.story)>.sheet {max-width:680px;d
 .sg-fields strong {font-size:15px}
 .sg-fields canvas {display:block;width:100%;height:clamp(116px,calc(calc(var(--vh,var(--dvh))*50) - 180px),217px);background:#0d1c2e}
 .sg-fields small {display:block;color:var(--sg);text-align:center;padding:5px;font-size:13px}
+.sg-fields small.sg-result {font-weight:600;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,transparent,#3e577766,transparent)}
 .sg-meter {height:4px;flex:none;margin:9px 0;background:#344760}
 .sg-meter i {display:block;width:100%;height:100%;background:linear-gradient(90deg,#ffcd73,#76e5d1);transform-origin:left}
 .sg-actions [data-hold] {background:#ffdd99;color:#241a12;border-color:#ffedb8}
@@ -13603,13 +13604,23 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.4.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.4.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.4.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.4.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.4.3', date: '2026-12-26', tag: '기술 구경', title: '밀려난 자리',
+    lead: '한 사람을 여러 번 때린 걸까요? 한 번에 여럿을 맞힌 걸까요? 기본과 각성을 나란히 놓고 보세요.',
+    items: [
+      ['변경', '밀린 적은 발을 버티다 미끄러지고, 끌려올 때는 가까워질수록 빨라져요. 지나온 땅에 짧은 자국이 남습니다. 싸움의 거리와 시간은 그대로예요.'],
+      ['새로', '기술을 나란히 보면 실제로 맞은 사람 수와 연타, 밀려난 거리, 회복이나 보호막을 받은 사람 수가 그림 아래에 나와요. 아군을 공중에 띄우면 몇 명이 몇 초 동안 나는지도 보여요.'],
+      ['새로', '주몽, 이순신, 허준 등 여덟 위인에게 기술을 쓴 뒤의 한마디가 생겼어요. 기술 구경에서 각성한 뒤의 대사도 읽어 보세요.'],
+      ['고침', '한 사람을 미는 기술을 구경할 때 뒤에 선 적에게 막히던 자리를 비웠어요. 뒤까지 미는 기술은 두 적을 앞뒤로 세워 보여 줘요.'],
+      ['고침', '도감과 기술 구경에도 바뀐 연격과 밀기 설명이 나옵니다. 적의 공격이나 방어를 낮추는 기술은 약화로 찾을 수 있어요.'],
+      ['고침', '비병과 창병, 사교의 11단 직업은 이제 혈월백작입니다. 소개 글과 직업 이름의 작위를 맞췄어요.']
+    ] },
   { ver: '7.4.2', date: '2026-12-26', tag: '우편', title: '선물이 도착했어요',
     lead: '한 분께 보내는 선물 편지를 더했습니다.',
     items: [
@@ -37618,16 +37629,47 @@ V.buffAll = function (cid, st, list) {
   for (i = 0; i < sim.units.length; i++) if (sim.units[i].side === cu.side && !sim.units[i].dead) n++;
   this.float(cu.x + fox(cu), cu.y + foy(cu), (list.length >= n ? '전군 ' : '아군 ') + (BUFFTXT[st] || st) + '↑', '#f6cf57', { dy: -10, delay: 0.15, life: 1.2 });
 };
+// 밀리면 발을 버티고 미끄러진다. 같은 쪽으로 잇달아 맞을 때만 처음 자국에서 잇는다.
+// 벽에 막힌 밀기에도 사건은 오므로 화면의 보간 위치가 아니라 앞서 정한 도착 칸과 비교한다.
+function shove(v, e, x, y) {
+  if (e.t!=='knock') return null;
+  var dx=x-v.tx, dy=y-v.ty, a=v.skid;
+  if (!dx && !dy) return a;
+  var join=a && a.t<.32 && a.pull===!!e.pull && dx*a.dx+dy*a.dy>0 && dx*a.dy===dy*a.dx;
+  return {x:join?a.x:v.x,y:join?a.y:v.y,dx:dx,dy:dy,pull:!!e.pull,t:0};
+}
+// 지나온 길에만 발자국 두 줄. 새 알갱이를 만들지 않고 땅에 그려 수치와 얼굴을 비워 둔다.
+function skidMark(g,v) {
+  var a=v.skid, dx=(v.x-a.x)*16, dy=(v.y-a.y)*16, len=Math.sqrt(dx*dx+dy*dy);
+  if (len<3 || v.gone || v.u.tags && v.u.tags.indexOf('fly')>=0) return;
+  var fade=Math.max(0,Math.min(1,(.62-a.t)/.38));
+  g.save();
+  g.translate(v.x*16+8,v.y*16+14); g.rotate(Math.atan2(dy,dx));
+  g.globalAlpha=.58*fade; g.fillStyle='#342036';
+  for (var i=-1;i<=1;i+=2) {
+    var w=Math.min(80,len)*(i===1?1:.84);
+    g.fillRect(-w,1.65*i-.6,w,1.2);
+  }
+  g.fillStyle=a.pull?'#86e2fa':'#ffe5a0'; g.globalAlpha=.82*fade;
+  for (var d=3;d<len && d<80;d+=16) {
+    g.fillRect(-d-1,1,2,.9); g.fillRect(-d-2,-2.4,2,.9);
+  }
+  if (v.t<1) {
+    g.fillRect(-6,2.5,4,.8); g.fillRect(-8,-3.5,5,.8);
+  }
+  g.restore();
+}
 V.handle1 = function (e, sim) {
   var self = this;
   (function () {
     var v = e.id ? self.vu[e.id] : null, u = v && v.u, on = u && self.onScreen(u.x, u.y), ux = u ? u.x + fox(u) : 0, uy = u ? u.y + foy(u) : 0;
     switch (e.t) {
       case 'spawn': u = sim.byId[e.id]; if (u) { ux = u.x + fox(u); uy = u.y + foy(u); self.vu[u.id] = self.mkVu(u, false); if (self.onScreen(u.x, u.y) && u.side === 'enemy' && sim.t > 1) { self.burst(ux, uy, FXC.dark, 8, { spd: 14 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#b181e6', r: 9, inv: true }); self.sfx('spawn'); } } break;
-      case 'move': if (v) { v.fx = v.x; v.fy = v.y; v.tx = e.x + fox(u); v.ty = e.y + foy(u); v.t = 0; v.dur = e.dur; if (on && u.side === 'ally' && u.role === 'cmd' && Math.random() < 0.3) self.sfx('step'); } break;
+      case 'move': if (v) { v.skid = null; v.fx = v.x; v.fy = v.y; v.tx = e.x + fox(u); v.ty = e.y + foy(u); v.t = 0; v.dur = e.dur; if (on && u.side === 'ally' && u.role === 'cmd' && Math.random() < 0.3) self.sfx('step'); } break;
       case 'leap': case 'knock': case 'blink':
         if (v) {
           var bx2 = e.x + fox(u), by2 = e.y + foy(u), bc2 = e.burrow ? FXC.quake : FXC.dark;
+          v.skid = shove(v,e,bx2,by2);
           if (e.t === 'blink') { self.burst(v.x, v.y, bc2, 10, { spd: 20 }); v.x = bx2; v.y = by2; v.t = 1; v.tx = bx2; v.ty = by2; self.burst(bx2, by2, bc2, e.burrow ? 16 : 10, { spd: e.burrow ? 34 : 20, up: e.burrow ? 26 : 0 }); if (e.burrow) { self.rings.push({ x: bx2, y: by2, t: 0, dur: 0.4, c: '#d8c39a', r: 12 + fox(u) * 8 }); self.shake = Math.max(self.shake, 0.2); } if (on) self.sfx(e.burrow ? 'boom' : 'blink'); }
           else { v.fx = v.x; v.fy = v.y; v.tx = bx2; v.ty = by2; v.t = 0; v.dur = e.big ? 0.32 : 0.16; if (on && e.t === 'leap') self.sfx('leap'); if (e.big && on) { self.shake = Math.max(self.shake, 0.3); self.burst(bx2, by2 + foy(u), FXC.quake, 10, { up: 16, grav: 60, spd: 30, life: 0.5, spread: 16 }); } }
         } break;
@@ -37988,7 +38030,13 @@ V.frame = function (dt, evs) {
   if (!sim) return;
   for (id in this.vu) {
     v = this.vu[id];
-    if (v.t < 1) { v.t = Math.min(1, v.t + fdt * (this.spdV || 1) / Math.max(0.01, v.dur)); v.x = v.fx + (v.tx - v.fx) * v.t; v.y = v.fy + (v.ty - v.fy) * v.t; }
+    if (v.skid && (v.skid.t += fdt * this.spdV) >= .62) v.skid = null;
+    if (v.t < 1) {
+      v.t = Math.min(1, v.t + fdt * this.spdV / Math.max(0.01, v.dur));
+      // 밀려날 때는 처음이 빠르고 당길 때는 중심에 가까워지며 빨라진다. 도착 시각은 같다.
+      var travel = !v.skid || this.calmN ? v.t : v.skid.pull ? v.t*v.t : v.t*(2-v.t);
+      v.x = v.fx + (v.tx - v.fx) * travel; v.y = v.fy + (v.ty - v.fy) * travel;
+    }
     if (v.flash > 0) v.flash -= fdt;
     if (v.alpha < 1 && v.dying < 0) v.alpha = Math.min(1, v.alpha + dt * 4);
     if (v.lunge) { v.lunge.t += fdt / 0.22; if (v.lunge.t >= 1) v.lunge = null; }
@@ -38042,7 +38090,7 @@ V.frame = function (dt, evs) {
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
   var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
-  for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
+  for (id in this.vu) { v = this.vu[id]; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; if (v.skid && !this.lite && !this.calmN) skidMark(g,v); list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
   // 5.0: 건물 · 명소 뒤에 선 유닛은 그 건물에 가려진다 (지붕 위에 선 것처럼 보이지 않게). 다만 아주 가리지는 않고 비쳐 보이게 반투명으로 덮는다
   var occL = mp0 && mp0._w3occ, on0 = list.length;
@@ -38915,7 +38963,7 @@ V.drawUnit = function (g, v) {
   if (v.lunge) { var q = Math.sin(v.lunge.t * Math.PI) * 4; lx = v.lunge.dx * q; ly = v.lunge.dy * q; }
   if (v.hit && v.hit.t > 0) { var hq = Math.sin(Math.min(1, v.hit.t) * Math.PI) * v.hit.k; lx += v.hit.dx * hq; ly += v.hit.dy * hq; }      // 맞고 밀린다
   if (v.skp) { lx += v.skp.ox; ly += v.skp.oy; }      // 2.7 기술 연출의 몸짓 (skfx.js c.pose)
-  var bob = fly ? Math.round(Math.sin(t * 4 + v.bob) * 1.5) - 3 : (v.t < 1 ? -Math.abs(Math.sin(v.t * Math.PI)) * 1.5 : 0);
+  var bob = fly ? Math.round(Math.sin(t * 4 + v.bob) * 1.5) - 3 : (v.t < 1 && !v.skid ? -Math.abs(Math.sin(v.t * Math.PI)) * 1.5 : 0);
   var dq = v.dying >= 0 && !v.flee ? 1 - v.dying / v.dieDur : -1;      // 쓰러지는 중: 0 → 1
   if (this.cheer != null && u.side === 'ally' && !u.dead && dq < 0 && !fly && v.t >= 1) { var ct = t - this.cheer - (v.bob % 1) * 0.3; if (ct > 0 && ct < 0.9) bob -= Math.abs(Math.sin(ct * Math.PI / 0.45)) * (ct < 0.45 ? 4 : 2.5); }      // 4.2.0 이긴 뒤의 환호 (finish.js): 살아남은 아군이 두 번 폴짝
   if (dq >= 0 && boss) lx += Math.random() * 2 - 1;
@@ -38984,9 +39032,13 @@ V.drawUnit = function (g, v) {
   }
   var white = v.flash > 0 || (dq >= 0 && (boss ? Math.floor(t * 18) % 2 === 0 : dq < 0.3));
   // r7 프레임: 칸 사이를 걷는 동안 발을 번갈아 들고(2프레임), 공격 앞부분엔 윗몸이 앞으로, 맞으면 뒤로 젖혀진다
-  var step = (v.t < 1 && !fly && dq < 0 && !white) ? ((((Math.round(v.tx) + Math.round(v.ty)) & 1) ^ (v.t < 0.5 ? 1 : 0)) ? 1 : 2) : 0;
+  var step = (v.t < 1 && !v.skid && !fly && dq < 0 && !white) ? ((((Math.round(v.tx) + Math.round(v.ty)) & 1) ^ (v.t < 0.5 ? 1 : 0)) ? 1 : 2) : 0;
   var lean = dq >= 0 || u.fin === 'dawn' ? 0 : v.lunge && v.lunge.t < 0.7 ? (v.lunge.dx > 0.3 ? 1 : v.lunge.dx < -0.3 ? -1 : (u.face < 0 ? -1 : 1)) : (v.hit && v.hit.t > 0 && v.hit.dx ? (v.hit.dx > 0 ? 1 : -1) : 0);
   var pose = DS.ART === 'new' ? (dq >= 0 || u.fin === 'dawn' ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';      // r14 새 그림: 공격·피격·시전 자세 그림
+  if (v.skid && v.t<1 && !fly && dq<0 && u.fin!=='dawn' && !this.calmN) {
+    lean = Math.sign(v.skid.dx);
+    if (DS.ART==='new') pose='hit';
+  }
   if (pose) { step = 0; } curPose = pose;
   var CE = this.cer && this.cer[u.id], cp = CE && CE.c && dq < 0 && !white ? cerPose(CE.c) : null, cpOn = !!(cp && (cp.sc < 0.999 || cp.glow > 0.01)), cflip = (u.face < 0) !== !!(cp && cp.sc < 0);      // r16 fx: 오름 연출 중의 몸 (돌기·빛·옛 모습)
   if (cp) { if (cp.old) spn = cp.old; bob -= cp.lift; if (cp.sc < 0.999) { step = 0; lean = 0; } }
@@ -72054,7 +72106,7 @@ A('fly+mon+sha', { t: '흉가의주인', fl: '성을 통째로 들어 올렸다�
   fx: 'dive', ufx: 'curse', ic: 'hex', uic: 'mark',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'wand', sh: 0, wing: 1, cape: 0, scarf: 0,
         a: '#c8d0e8', q: '#7a6aa8', m: '#e8e0ff', b: '#b8a8ff', Y: '#9a8aff' } });
-A('fly+pike+sha', { t: '흡혈대공', fl: '밤에만 깨어나는 천 년 된 성의 백작.', role: ['fly', 'sha', 'pike'], lean: 'hp',
+A('fly+pike+sha', { t: '혈월백작', fl: '천 년 된 성의 주인. 달이 붉어지면 박쥐 떼와 함께 날아오른다.', role: ['fly', 'sha', 'pike'], lean: 'hp',
   sk: '박쥐 떼 낙하', ul: '핏빛 가시 숲', ulfl: '해가 뜨기 전에 끝내 주지.', say: '어서 오게. 저녁 먹을 시간이군.',
   fx: 'dark', ufx: 'thrust', ic: 'dive', uic: 'skewer',
   lk: { k: 'human', head: 'darkhood', body: 'armor', wpn: 'halberd', sh: 0, wing: 2, cape: 1, scarf: 0,
@@ -96373,6 +96425,14 @@ var tactics={save:'동료를 감싸는 날개',turn:'꺾인 길을 되짚는 빛
 D.awakeMotion=function (s) {
   var k=key(s);
   if (!k) return '';
+  // 전용 연출에서 끝동작을 새로 짰으면 그 설명을 먼저 쓴다.
+  var fx=D.SKFX && D.SKFX[D.wiUlt(s.wi,true)];
+  if (fx && fx.own) {
+    if (typeof fx.motion==='string' && fx.motion) return fx.motion;
+    if (s.wi==='jumong') return '큰 활로 한 줄을 꿰뚫기';
+    if (s.wi==='yisunsin') return '거북선 포격에 밀려오는 파도';
+    if (s.eff.some(function(e){return e.t==='knock' && e.row;})) return '뒤에 선 적까지 줄줄이 밀기';
+  }
   var move=D.awakeScore && D.awakeScore[s.wi];
   if (move) return move.text+(s.ride && tactics[s.ride] ? ' · '+D.rideBook[s.ride].name : '');
   if (s.ride && tactics[s.ride]) return D.rideBook[s.ride].name+' 때 '+tactics[s.ride];
@@ -99640,7 +99700,7 @@ DS.wiPullShow = function (r, cb) {
     var o = U.overlay('<section class="ink-join"><div class="ink-body">' +
       DS.wiPortrait(w,porOf(r,5),w.t,cn + ' · ' + DS.pL(r.m) + '레벨') +
       '<h2>' + esc(r.role === 'open' ? '새 병과 합류' : k === 'again' ? '다시 만난 동료' : '새 동료') + '<span>' + esc(where) + '</span></h2>' +
-      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(w.sk.desc) +
+      '<p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p><article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, false) : '') + '<strong>필살기 · ' + esc(sk.name) + '</strong><p>' + esc(DS.wiSkillText(sk)) +
       '</p><p class="ink-con">' + esc(w.con.d) + '</p></article><div class="ink-vs">같은 병과 기본 능력과 비교</div>' +
       DS.wiDeltas(w) + '<div class="ink-traits">' + U.arrivalStats(r.m) + '</div></div>' +
       '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
@@ -99658,7 +99718,7 @@ DS.wiAwakeShow = function (r, cb) {
   var o = U.overlay('<section class="ink-join ink-awake"><div class="ink-body">' +
     DS.wiPortrait(w, porOf(r, 5), w.at, CLSN(w.cls) + (lv ? ' · ' + lv + '레벨' : '')) +
     '<h2>' + (r.wi.wish ? '찜한 위인 각성' : '각성') + '<span>' + (r.wi.gain ? '능력 +' + r.wi.gain + '%' : '') + '</span></h2>' +
-    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(w.sk.aw.desc) + '</p></article></div>' +
+    '<article>' + (DS.ultStageHtml ? DS.ultStageHtml(w.id, true) : '') + '<p class="ulwas"><s>' + esc(was.name) + '</s><i aria-hidden="true">▸</i><strong>' + esc(now.name) + '</strong></p><p>' + esc(DS.wiSkillText(now)) + '</p></article></div>' +
     '<footer><button class="btn" data-widex="' + w.id + '">위인 도감</button><button class="btn gold" data-close>확인</button></footer></section>', 'modal center pullov ink-ov');
   U.hydrate(o); if (DS.ultStageRun) DS.ultStageRun(o);
   o.onclose = function () { if (o.ulStage) o.ulStage.stop(); if (cb) cb(); };
@@ -99792,15 +99852,20 @@ function ridingOf(w) {
   return k && DS.rideBook[k];
 }
 // 도감과 첫 화면에서 같은 기술을 찾는다. 이야기 속 단어와 실제 효과를 구별한다.
+// 위인 원고를 등록한 뒤 기술 연출에서 박자와 설명을 함께 고치기도 한다.
+// 도감은 전투 기술을 읽고, 옆에 따로 적은 약점만 뺀다.
+DS.wiSkillText = function (s) {
+  return String(s.desc || '').replace(/\s+약점\s*[:：][\s\S]*$/, '');
+};
 DS.wiSkillTags = function (w, aw) {
   var s = DS.SKILLS[DS.wiUlt(w.id,aw)], out = [];
   function add(t) { if (t && out.indexOf(t)<0) out.push(t); }
   if (s.ride) add(DS.rideBook[s.ride].name);
   s.eff.forEach(function(e) {
-    if (e.t==='buff') add(({shd:'보호막',atk:'공격 강화',def:'방어 강화'})[e.s]);
+    if (e.t==='buff') add(({shd:'보호막',atk:e.p<0?'공격 약화':'공격 강화',def:e.p<0?'방어 약화':'방어 강화'})[e.s]);
     else if (e.t==='status') add(({burn:'화상',mark:'표식',slow:'둔화',wet:'젖음'})[e.s]);
     else if (e.t==='gauge') add(e.v>0?'게이지 회복':'게이지 감소');
-    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',taunt:'도발',blink:'순간 이동'})[e.t]);
+    else add(({heal:'치유',cleanse:'정화',summon:'소환',knock:'밀치기',wPullTo:'끌어당기기',wAloft:'비행',taunt:'도발',blink:'순간 이동'})[e.t]);
   });
   if (s.dash) add('돌진');
   if (s.back) add('후퇴');
@@ -99817,8 +99882,8 @@ DS.secondCard = function (id, who, promo) {
     '<div class="second-do"><span>'+esc(t.aim)+'</span> '+esc(t.effect)+'</div></div>';
 };
 function searchKey(r) {
-  var w = r.w, sk = w.sk;
-  var words = [sk.name, sk.aw.name, sk.desc, sk.aw.desc];
+  var w = r.w, sk = DS.SKILLS[DS.wiUlt(w.id,false)], up = DS.SKILLS[DS.wiUlt(w.id,true)];
+  var words = [sk.name, up.name, DS.wiSkillText(sk), DS.wiSkillText(up)];
   var ride = ridingOf(w);
   if (ride) words.push('기병 전법 ' + ride.name);
   if (canShow(r)) {
@@ -99827,7 +99892,7 @@ function searchKey(r) {
       r.secondKey = [personal.name,personal.when,personal.aim,personal.effect,'2단 고유기'].map(compact).join('|');
       words.push(r.secondKey);
     }
-    words.push(w.n, w.t, w.at, DS.awakeMotion(DS.SKILLS[DS.wiUlt(w.id,true)]));
+    words.push(w.n, w.t, w.at, DS.awakeMotion(up));
     var work = DS.wbWorkOf(w.id);
     if (work) words.push(work.work, work.n);
     if (DS.WI_SCR_IDS.indexOf(w.id)>=0) words.push('극장에서 온 위인');
@@ -99864,7 +99929,7 @@ function previewForm(page, r, aw) {
   face.querySelectorAll('[data-form-wi]').forEach(function (b) {
     b.setAttribute('aria-pressed', String(aw === (b.dataset.formWi === '1')));
   });
-  face.querySelector('.form-skill').textContent = (aw ? '각성' : '기본') + ' · ' + (aw ? w.sk.aw.name : w.sk.name);
+  face.querySelector('.form-skill').textContent = (aw ? '각성' : '기본') + ' · ' + DS.SKILLS[DS.wiUlt(w.id,aw)].name;
   exhibit(face,w,aw,true);
 }
 function detailHtml(r, s) {
@@ -99883,11 +99948,11 @@ function detailHtml(r, s) {
   var bow = DS.bowTip(S), wind = !bow && DS.windTip(S);
   if (met) h += '<q class="wiq">' + esc(w.q) + '</q><p class="ink-moment">' + esc(DS.wiMoment(w)) + '</p>';
   h += '<div class="ink-vs">같은 병과 기본 능력과 비교</div>' + DS.wiDeltas(w);
-  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(w.sk.desc) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
+  h += '<div class="wisk"><small>필살기</small><b>' + esc(S.name) + '</b><p>' + esc(DS.wiSkillText(S)) + '</p><p class="wicon"><b>약점</b> ' + esc(w.con.d) + '</p>' + traitHtml(w) +
     (S.ride ? '<p class="wi-ride"><b>기병 전법 · '+esc(DS.rideBook[S.ride].name)+'</b>'+esc(DS.rideBook[S.ride].text)+'</p>' : '') +
     (wind ? '<p class="wi-ride"><b>함께 겨누기 · 수동 필살기</b>'+esc(wind)+'</p>' : '') +
     (bow ? '<p class="wi-ride"><b>궁병 조준 · 수동 필살기</b>'+esc(bow)+'</p>' : '') + '</div>';
-  h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b>' + awGainHtml(r) + '<p><em class="aw-action">'+esc(DS.awakeMotion(X))+'</em> ' + esc((w.sk.aw && w.sk.aw.desc) || '') + '</p></div>';
+  h += '<div class="wisk aw' + (r.a ? ' on' : '') + '"><small>각성하면 (겹쳐 만나면)</small><b>' + esc(X.name) + '</b>' + awGainHtml(r) + '<p><em class="aw-action">'+esc(DS.awakeMotion(X))+'</em> ' + esc(DS.wiSkillText(X)) + '</p></div>';
   if (met) h += '<div class="wian"><small>이야기</small>' + [0, 1, 2].map(function (i) { return '<p>' + esc(DS.wiAnec(w, s, i)) + '</p>'; }).join('') + '</div>';
   if (r.st === 'dead') h += '<div class="wiend"><small>마지막 말</small><p>「' + esc(w.lw) + '」</p><small>묘비</small><p>' + esc(w.ep) + '</p>' + (r.at ? '<small>쓰러진 곳</small><p>' + esc(r.at) + '</p>' : '') + '</div>';
   if (r.n > 1) h += '<p class="hint sm">만난 수 ' + r.n + '번' + (r.d ? ', 떠난 수 ' + r.d + '번' : '') + '</p>';
@@ -99929,8 +99994,8 @@ function pairHtml(a, b) {
         var ride = ridingOf(r.w);
         return ride ? '<b>' + esc(ride.name) + '</b><p>' + esc(ride.text) + '</p>' : '없음';
       }
-      var sk = i === 0 ? r.w.sk : r.w.sk.aw;
-      return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(sk.desc) + '</p>';
+      var sk = DS.SKILLS[DS.wiUlt(r.w.id,i === 1)];
+      return i === 3 ? '<span class="witrait">' + esc(traitTxt(r.w)) + '</span>' : i === 2 ? esc(r.w.con.d) : '<b>' + esc(sk.name) + '</b><p>' + esc(DS.wiSkillText(sk)) + '</p>';
     });
   });
   return h + cells(function (r) {
@@ -105499,6 +105564,17 @@ var quips = {
   baram:['바람아, 우리를 보물섬으로 데려가 줘!','돛부터 다시 달고.'],
   nol:['이 불빛을 따라 보물을 찾자!','아, 지도에 불이 붙었다.']
 };
+// 첫마디는 위인의 대사. 시연을 본 뒤 같은 사람이 기본과 각성에서 다르게 받는다.
+var after={
+  jumong:['화살은 한 발이면 됐지.','다음 화살은 저 표식을 노려라.'],
+  yisunsin:['두 번째 포성에 물길이 열렸다.','지금이다. 모든 배는 포를 쏴라!'],
+  heojun:['다 나았다고 뛰면 또 옵니다.','이번엔 다치기 전에 손을 썼지요.'],
+  janggeum:['천천히 드세요. 한 솥 더 있어요.','다들 그릇까지 씹으실 기세네요.'],
+  sejong:['한 자씩 읽어 보거라.','이제 너희가 답을 쓸 차례다.'],
+  newton:['사과가 나무를 당기기도 하지.','그러게, 나무 밑은 비워 두랬지.'],
+  musashi:['두 번째 칼도 보였나?','이젠 네 차례다. 먼저 쳐 봐라.'],
+  gwanggaeto:['적이 물러났다. 한 걸음 더 나가라.','땅이 넓어졌으니 말도 뛰겠구나.']
+};
 var active, classes = ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha'];
 function skills(cls) {
   var out = [];
@@ -105529,9 +105605,29 @@ function sample(cls, hero, sid, tactics) {
       u.wiShow = hero.id; u.wiShowA = !!sk.wa; u.arSide = 1; u.sx = hero.look.sx; u.name = hero.n; }
     return sim.add(u);
   }
+  var ring = line ? [[0,0],[1,0],[2,0],[3,0],[4,0]] : self ? [[1,0],[0,1],[0,-1],[2,0],[-2,0]] : [[0,0],[1,-1],[0,1],[2,0],[1,1]];
+  // 한 사람을 미는 기술은 끝까지 밀 길을 둔다. 기본 · 각성은 같은 거리에서 시작한다.
+  // 뒤까지 밀 때만 일렬로 세우고 나머지 적은 길 양옆에서 보게 한다.
+  if (hero && sk.tg==='enemy' && sk.rng) {
+    var room=0, row=false;
+    [sk,DS.SKILLS[DS.wiUlt(hero.id,!sk.wa)]].forEach(function(s) {
+      if (!s || s.tg!=='enemy') return;
+      var n=0, chain=false;
+      s.eff.forEach(function(e){
+        if (e.t==='knock') { n+=e.n; if (e.row) chain=true; }
+      });
+      room=Math.max(room,n+(chain?1:0));
+      if (s===sk && chain) row=true;
+    });
+    if (room) {
+      var gap=Math.max(sk.rng[0],Math.min(tx-x,9-x-room));
+      x=Math.max(2,Math.min(x,9-room-gap));
+      tx=x+gap;
+      ring=[[0,0],[1,-1],[0,1],row?[1,0]:[0,-1],[1,1]];
+    }
+  }
   var caster = actor(0,cls,x,y), ally = actor(1,'pike',x-1,y-1), friend = actor(2,'mon',x-1,y+1);
   ally.hp = Math.ceil(ally.mhp*.32); friend.hp = Math.ceil(friend.mhp*.56);
-  var ring = line ? [[0,0],[1,0],[2,0],[3,0],[4,0]] : self ? [[1,0],[0,1],[0,-1],[2,0],[-2,0]] : [[0,0],[1,-1],[0,1],[2,0],[1,1]];
   // 전법과 직선을 같은 위인으로 번갈아 본다. 실제 전투에서 쓰는 판단을 그대로 거친다.
   var ride = tactics && sk.ride;
   if (ride==='save') {
@@ -105686,6 +105782,7 @@ DS.skillHall = function (id, awakened) {
       v.frame(dt,events);
     }
     delete box.dataset.ride;
+    var reply=pair ? pair[1] : hero && after[hero.id] && after[hero.id][aw?1:0];
     if (pair) word.textContent = pair[0];
     else word.textContent = hero ? hero.q : DS.SKILLS[sid].name;
     function tick(now) {
@@ -105697,7 +105794,9 @@ DS.skillHall = function (id, awakened) {
         if (!fired && r.sim.t >= .4) { r.cast(); fired = true; }
         paint(dt);
         bar.style.transform = 'scaleX('+Math.min(1,r.sim.t/5.5)+')';
-        if (pair && !box.dataset.ride && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
+        if (reply && !box.dataset.ride && !end && r.sim.t >= 1.9 && !r.sim.sq.length) {
+          word.textContent = reply; end = 1;
+        }
       }
       if (r.sim.t < 5.5) frame = requestAnimationFrame(tick);
       else { stopped = true; pause.dataset.mode = 'again'; pause.setAttribute('aria-label','다시 보기'); }
@@ -105862,9 +105961,9 @@ DS.skillHall = function (id, awakened) {
         return '<option value="'+k+'"'+(k===opponent?' selected':'')+'>'+esc(DS.WI[k].n)+' · '+esc(DS.CLASSES[DS.WI[k].cls].name)+'</option>';
       }).join('')+'</select>'+btn('vs',0,'상대와 겨루기',false)+'</div>';
     }
-    h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : aw ? w.sk.aw.desc : w.sk.desc)+'</p>';
+    h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : DS.wiSkillText(sk))+'</p>';
     if (!army) h += DS.secondCard(w.id);
-    if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(aw?w.sk.name:w.sk.aw.name)+'</b><p>'+esc(aw?w.sk.desc:w.sk.aw.desc)+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
+    if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(DS.SKILLS[DS.wiUlt(w.id,!aw)].name)+'</b><p>'+esc(DS.wiSkillText(DS.SKILLS[DS.wiUlt(w.id,!aw)]))+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
     box.innerHTML = h; U.hydrate(box); box.scrollTop = 0;
     box.dataset.skill = sid; show(sid);
   }
@@ -106049,6 +106148,75 @@ DS.skillShelf = function () {
   filter();
   return o;
 };
+// 한 번에 여럿을 맞힌 것과 한 사람을 거듭 맞힌 것을 나눠 읽는다.
+// 기술이 끝나면 세기를 멈춰 뒤늦은 화상이나 평타가 앞선 연격에 끼지 않게 한다.
+function playResult(sample,sid,slot) {
+  var sim=sample.sim, targets={}, hits={}, heal={}, shield={}, marks={}, pulled={}, boost={}, moved={};
+  sim.units.forEach(function(u){if (u.side==='enemy') targets[u.id]=[u.x,u.y];});
+  var effects={}, flight='', on=false, seq=null;
+  function effect(name,id) {
+    if (!name) return;
+    if (!effects[name]) effects[name]={};
+    effects[name][id]=1;
+  }
+  function count(set) { return Object.keys(set).length; }
+  function line() {
+    var n=count(hits), times=Object.keys(hits).map(function(id){return hits[id];});
+    var top=n ? Math.max.apply(null,times) : 0;
+    var first=n ? n+'명 명중' : '';
+    if (top>1) first=n===1 ? top+'연타' : n+'명 · '+(Math.min.apply(null,times)===top ? top+'타씩':'최대 '+top+'타');
+    if (count(heal)) first=count(heal)+'명 회복';
+    var extra='';
+    if (count(moved)) {
+      var ds=Object.keys(moved).map(function(id){return moved[id];}), max=Math.max.apply(null,ds);
+      extra=(ds.length===1?'':Math.min.apply(null,ds)===max?ds.length+'명 ':'최대 ')+max+'칸 밀침';
+    } else if (count(pulled)) extra=count(pulled)+'명 끌어당김';
+    else if (flight) extra=flight;
+    else if (count(shield)) extra=count(shield)+'명 보호막';
+    else if (count(boost)) extra=count(boost)+'명 공격 강화';
+    else if (count(marks)) extra=count(marks)+'명 표식';
+    // 공격에 딸린 상태도 실제로 걸렸을 때만 보여 준다. 전체 효과는 본문에 남는다.
+    if (!extra) {
+      var type=Object.keys(effects)[0];
+      if (type) extra=count(effects[type])+'명 '+type;
+    }
+    return [first,extra].filter(Boolean).join(' · ');
+  }
+  return function(events) {
+    if (seq===false || !events.length) return;
+    events.forEach(function(e){
+      if (e.t==='skill' && e.sk===sid && e.id===sim.heroId) { on=true; seq=e.qid; }
+      if (!on) return;
+      var id=e.id, pos=targets[id];
+      if (e.t==='wiMark' && e.k==='aloft' && id===sim.heroId && e.ids.length) {
+        flight=e.ids.length+'명 '+e.dur+'초 비행';
+      }
+      if (pos) {
+        if (e.t==='hit' && e.by===sim.heroId) hits[id]=(hits[id]||0)+1;
+        if (e.t==='status' && e.s==='mark') marks[id]=1;
+        if (e.t==='status') effect(({burn:'화상',slow:'둔화',wet:'젖음'})[e.s],id);
+        if (e.t==='buff' && e.p<0) effect(({atk:'공격 약화',def:'방어 약화'})[e.s],id);
+        if (e.t==='knock') {
+          var d=Math.abs(e.x-pos[0])+Math.abs(e.y-pos[1]);
+          if (d>0) { if (e.pull) pulled[id]=1; else moved[id]=d; }
+        }
+      } else {
+        if (e.t==='heal' && e.v>0) heal[id]=1;
+        if (e.t==='buff' && e.s==='def' && e.p>0) effect('방어 강화',id);
+        if (e.t==='buff' && e.s==='shd') shield[id]=1;
+        if (e.t==='buff' && e.s==='atk' && e.p>0) boost[id]=1;
+      }
+      if (e.t==='seqEnd' && e.qid===seq) { on=false; seq=false; }
+    });
+    if (!on && seq!==false) return;
+    var result=line();
+    if (result && result!==slot.textContent) {
+      slot.textContent=result;
+      slot.classList.add('sg-result');
+    }
+    if (!seq) seq=false;
+  };
+}
 // 각 창에 별도 모의 전장을 두되 두 쪽 모두 같은 순간에 기술을 건다. 피해량은 서로 다른 표적을 합산하지 않는다.
 DS.skillPair = function (id, other, awakened) {
   var a=DS.WI[id], b=other ? DS.WI[other] : a;
@@ -106080,7 +106248,9 @@ DS.skillPair = function (id, other, awakened) {
     if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
     v.k0=v.kb=v.k=Math.min(v.W/176,v.H/104);
     v.cam.x=(176-v.W/v.k)/2; v.cam.y=(144-v.H/v.k)/2;
-    v.frame(dt,p.sample.sim.drain());
+    var events=p.sample.sim.drain();
+    p.read(events);
+    v.frame(dt,events);
   }
   function advance(dt) {
     time=Math.min(5.5,time+dt);
@@ -106105,7 +106275,7 @@ DS.skillPair = function (id, other, awakened) {
     grid.innerHTML=[a,b].map(function(w,i){
       var up=same ? !!i : aw, sid=DS.wiUlt(w.id,up), s=DS.SKILLS[sid], title=same ? (up?'각성':'기본') : w.n;
       var tags=DS.wiSkillTags(w,up).join(' · ');
-      notes+='<p><b>'+esc(title)+'</b> '+(up ? '<em class="aw-action">'+esc(DS.awakeMotion(s))+'</em> ' : '')+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
+      notes+='<p><b>'+esc(title)+'</b> '+(up ? '<em class="aw-action">'+esc(DS.awakeMotion(s))+'</em> ' : '')+esc(DS.wiSkillText(s))+'</p>';
       return '<section data-move="'+esc(sid)+'"><div><b>'+esc(title)+'</b><strong>'+esc(s.name)+'</strong></div>'+
         '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
     }).join('');
@@ -106122,7 +106292,7 @@ DS.skillPair = function (id, other, awakened) {
       var label=v.float;
       v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,Object.assign({},opt,{s:1,pk:1.15,big:false})) : {};};
       if(i) v.sfx=function(){};
-      return {view:v,sample:sample,fired:false};
+      return {view:v,sample:sample,fired:false,read:playResult(sample,cell.dataset.move,cell.querySelector('small'))};
     });
     if (window.ResizeObserver) {
       obs=new ResizeObserver(function(){ actors.forEach(function(p){ draw(p,0); }); });
