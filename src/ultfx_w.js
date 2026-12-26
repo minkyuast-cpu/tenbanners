@@ -255,7 +255,7 @@ function mcgonagall(sid, big) {
 mcgonagall('w_mcgonagall', false); mcgonagall('w_mcgonagall_x', true);
 
 // ───────── 벨라트릭스 레스트레인지 · 크루시오 / 미친 웃음 ─────────
-//   보통: 적마다 굵은 검보랏빛 번개 한 줄기가 세 번 꺾여 꽂히고 그 자리에서 가시가 돋는다. 둘째 박자에 한 번 더. 그 위로 부풀어 오른 곱슬머리의 머리와 어깨가 턱을 젖히고 입을 벌려 웃는다. 각성: 번개가 더 굵고 웃는 얼굴이 더 크다
+//   보통: 적마다 굵은 검보랏빛 번개 한 줄기가 세 번 꺾여 꽂히고 그 자리에서 가시가 돋는다. 둘째 박자에 한 번 더. 그 위로 바람에 풀어헤친 긴 머리카락의 어두운 옆얼굴이 턱을 젖히고 이를 드러낸 채 웃는다. 각성: 번개가 더 굵고 웃는 얼굴이 더 크다
 var BL = { core: '#f0c8ff', mid: '#9a3ad8', deep: '#2a0838', glow: '#c86aff', hair: '#120814', hairL: '#3a1a44' };
 X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적마다 굵은 한 줄기가 세 번 꺾여 꽂히고, 꽂힌 자리에서 가시가 돋는다
   var t = follow(V, p), x0 = x + p.s * 6, y0 = y - 16, ex = t[0], ey = t[1] - 8, dx = ex - x0, dy = ey - y0, D = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / D, ny = dx / D, go = out(u01(f / 0.25)), a = f < 0.6 ? 1 : (1 - f) / 0.4, o = (hs(p.sd, 3) - 0.5) * 2;
@@ -265,13 +265,17 @@ X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적�
   var th = u01((f - 0.22) / 0.2); if (th > 0) for (j = 0; j < 6; j++) { var an = -PI / 2 + (j - 2.5) * 0.45, l = (8 + hs(j, p.sd) * 7) * th * p.sz; frame(g, ex, ey + 6, an, function () { g.globalAlpha = a; g.fillStyle = BL.deep; pg(g, [[-2.6, 0], [0, -l], [2.6, 0]]); g.fill(); g.fillStyle = BL.core; pg(g, [[-0.8, -1], [0, -l * 0.85], [0.8, -1]]); g.fill(); }); }
   g.lineJoin = 'miter'; g.lineCap = 'butt'; g.globalAlpha = 1;
 } });
-X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 떠오른 머리와 어깨: 부풀어 오른 곱슬머리 · 뒤로 젖힌 턱 · 벌린 입 (옆얼굴)
-  var up = out(f * 3), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.9, sh = V.calmN ? 0 : sin(f * 50) * 1.2, i;
-  frame(g, x + p.s * 18, y - 14 + sh, 0, function () { g.scale(p.s * p.sz * up, p.sz * up); g.globalAlpha = a; g.fillStyle = BL.hair;
-    g.beginPath(); for (i = 0; i < 11; i++) { var t = PI * 0.55 + i * PI * 1.25 / 10, r = 15 + (i % 2) * 4; g.moveTo(-4 + cos(t) * r + 7, -12 + sin(t) * r); g.arc(-4 + cos(t) * r, -12 + sin(t) * r, 7, 0, TAU); } g.fill(); g.strokeStyle = BL.glow; g.lineWidth = 1.2; g.globalAlpha = a * 0.7; g.stroke(); g.globalAlpha = a;
-    cv(g, [[-22, 30], [-14, 14], [-4, 10], [6, 12], [18, 18], [24, 30]]); g.fill();
-    g.fillStyle = BL.hairL; pg(g, [[-2, 12], [-4, -2], [-2, -14], [6, -20], [12, -24], [16, -20], [14, -16], [18, -13], [14, -10], [17, -6], [10, -8], [9, -2], [4, 4], [3, 12]]); g.fill(); g.strokeStyle = BL.core; g.lineWidth = 1; g.stroke();
-    g.fillStyle = '#05020a'; pg(g, [[12, -14], [17, -12.5], [14, -8.5]]); g.fill(); g.fillStyle = BL.core; dot(g, 9, -18.5, 1.3, BL.core, a); });
+X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바람에 풀어헤친 긴 곡선 머리카락 십여 가닥 · 어두운 옆얼굴 · 젖힌 턱 · 벌린 입과 이
+  var up = out(f * 3), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.92, sh = V.calmN ? 0 : sin(f * 50) * 1.2, wv = V.calmN ? 0 : f * 7, i;
+  frame(g, x + p.s * 18, y - 14 + sh, 0, function () { g.scale(p.s * p.sz * up, p.sz * up); g.lineCap = 'round';
+    for (i = 0; i < 13; i++) { var r0 = -24 + i * 2.4, ox = -6 - i * 0.6, len = 26 + hs(i, 4) * 14, bend = sin(wv + i * 0.7) * 5;
+      for (var w = 0; w < 2; w++) { g.globalAlpha = a * (w ? 0.9 : 1); g.strokeStyle = w ? BL.glow : BL.hair; g.lineWidth = w ? 1 : 4 - i * 0.12; g.beginPath(); g.moveTo(ox + 6, r0);
+        g.bezierCurveTo(ox - len * 0.35, r0 - 8 + bend, ox - len * 0.7, r0 + 6 - bend, ox - len, r0 + 2 + bend * 1.4 + i * 0.6); g.stroke(); } }
+    g.lineCap = 'butt'; var F = [[-4, 26], [6, 26], [7, 8], [14, 1], [17, -3], [10, -6], [18, -9], [20, -15], [16, -19], [11, -25], [0, -27], [-9, -19], [-7, 6]];
+    g.globalAlpha = a; g.fillStyle = '#0c0610'; pg(g, F); g.fill(); g.strokeStyle = BL.glow; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#05020a'; pg(g, [[10, -7], [17, -3.5], [18, -9], [11, -10]]); g.fill();
+    g.fillStyle = '#f4ecf8'; pg(g, [[11.4, -9.4], [17.4, -8.4], [17, -7.4], [11.6, -8.4]]); g.fill(); pg(g, [[11, -6.6], [16.6, -4.2], [16.4, -3.4], [11, -5.6]]); g.fill();
+    dot(g, 10, -18, 1.2, BL.core, a); });
   g.globalAlpha = 1;
 } });
 function bellatrix(sid, big) {
