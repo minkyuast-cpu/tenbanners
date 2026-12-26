@@ -2,7 +2,7 @@
 //   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
 //   장보고 = 바다를 메운 돛배, 레오니다스 = 낭떠러지 사이 좁은 길의 방패벽과 튕겨 나는 화살 비, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
 //   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 투구 깃의 전사와 금빛 큰 창, 서산대사 = 도는 염주와 피는 연꽃,
-//   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 물마루를 가르며 다가오는 뱃머리, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 큰 활과 바람 길 끝의 섬광
+//   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 말려 부서지는 파도를 가르는 뱃머리와 뒤따르는 배 셋, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 큰 활과 바람 길 끝의 섬광
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -305,30 +305,40 @@ function samyeong(sid, big) {
 }
 samyeong('w_samyeong', false); samyeong('w_samyeong_x', true);
 
-// ───────── 왕건 · 앞에서 본 큰 뱃머리가 물마루를 가르며 다가와 적 한가운데에 닿고, 양옆으로 물보라가 갈라진다 (각성은 돛에 바람이 가득) ─────────
-var WG = { hull: '#7a4420', hdk: '#2a160a', hhi: '#b8783e', sail: '#ece0c4', sdk: '#7a6a4a', sea: '#2f7fd0', deep: '#16407a', foam: '#eef9ff', gold: '#ffd24a' };
-function prow(g, s, full) {      // 앞에서 본 배: 돛대 · 살이 든 네모 돛 · 뱃전 · 가운데 이물 기둥 · 가로 널빤지 결의 V 자 몸통 (글자 · 문양 없음)
-  var i, b = full ? 4 * s : 0;
-  g.fillStyle = WG.hdk; g.fillRect(-1.8 * s, -70 * s, 3.6 * s, 40 * s);
-  g.fillStyle = WG.hdk; g.beginPath(); g.moveTo(-29 * s, -62 * s); g.lineTo(29 * s, -62 * s); g.lineTo(31 * s, -33 * s); g.quadraticCurveTo(0, -33 * s + b, -31 * s, -33 * s); g.closePath(); g.fill();
-  g.fillStyle = WG.sail; g.beginPath(); g.moveTo(-27.4 * s, -60.6 * s); g.lineTo(27.4 * s, -60.6 * s); g.lineTo(29.4 * s, -34.6 * s); g.quadraticCurveTo(0, -34.6 * s + b, -29.4 * s, -34.6 * s); g.closePath(); g.fill();
-  g.fillStyle = WG.sdk; for (i = 1; i < 4; i++) g.fillRect(-28 * s, (-60 + i * 6.6) * s + b * i / 5, 56 * s, 1 * s); g.fillStyle = W; g.fillRect(-20 * s, -57 * s, 10 * s, 1.6 * s);
-  g.fillStyle = WG.hdk; poly(g, [[-28 * s, -36 * s], [28 * s, -36 * s], [0, 8 * s]]); g.fillStyle = WG.hull; poly(g, [[-25.6 * s, -33.6 * s], [25.6 * s, -33.6 * s], [0, 4.6 * s]]);
-  for (i = 1; i < 5; i++) { var yy = -33.6 + i * 7.2, w = 25.6 * (4.6 - yy) / 38.2; g.fillStyle = WG.hdk; g.fillRect(-w * s, yy * s, 2 * w * s, 1 * s); g.fillStyle = WG.hhi; g.fillRect(-w * s, (yy + 1) * s, w * 0.6 * s, 0.8 * s); }
-  g.fillStyle = WG.hdk; g.fillRect(-30 * s, -39 * s, 60 * s, 4.6 * s); g.fillStyle = WG.hhi; g.fillRect(-29 * s, -38 * s, 58 * s, 1.8 * s);
-  g.fillStyle = WG.hdk; poly(g, [[-3 * s, -44 * s], [3 * s, -44 * s], [2 * s, 6 * s], [-2 * s, 6 * s]]); g.fillStyle = WG.hhi; poly(g, [[-1.6 * s, -42.6 * s], [1.6 * s, -42.6 * s], [0.8 * s, 3 * s], [-0.8 * s, 3 * s]]);
+// ───────── 왕건 · 아래에서 올려다본 큰 뱃머리가 끝이 말려 부서지는 파도를 가르며 다가와 적 한가운데에 닿고, 뒤로 작은 배 셋이 따라온다 (각성은 돛에 바람이 더 가득) ─────────
+var WG = { hull: '#7a4420', hdk: '#2a1408', hmid: '#5a3016', hhi: '#c08048', sail: '#f2e6cc', sdk: '#6a5a3e', smid: '#d2c2a0', deep: '#0f3d6e', sea: '#2b87c8', sky: '#8fdcf0', foam: '#f4fdff' };
+function prow(g, s, full) {      // 아래에서 본 배: 불룩한 돛 · 휘어 솟은 뱃전 · 널빤지 결 · 그늘과 빛 · 이물 기둥 (글자 없음)
+  var i, b = (full ? 9 : 6) * s;
+  g.fillStyle = WG.hdk; g.fillRect(-2 * s, -76 * s, 4 * s, 46 * s);
+  g.fillStyle = WG.sdk; g.beginPath(); g.moveTo(-27 * s, -68 * s); g.quadraticCurveTo(0, -72 * s, 27 * s, -68 * s); g.quadraticCurveTo(33 * s + b * 0.4, -52 * s, 30 * s, -38 * s); g.quadraticCurveTo(0, -38 * s + b, -30 * s, -38 * s); g.quadraticCurveTo(-33 * s - b * 0.4, -52 * s, -27 * s, -68 * s); g.fill();
+  g.fillStyle = WG.smid; g.beginPath(); g.moveTo(-25.6 * s, -66.6 * s); g.quadraticCurveTo(0, -70.4 * s, 25.6 * s, -66.6 * s); g.quadraticCurveTo(31.4 * s + b * 0.4, -52 * s, 28.6 * s, -39.6 * s); g.quadraticCurveTo(0, -39.6 * s + b, -28.6 * s, -39.6 * s); g.quadraticCurveTo(-31.4 * s - b * 0.4, -52 * s, -25.6 * s, -66.6 * s); g.fill();
+  g.fillStyle = WG.sail; g.beginPath(); g.moveTo(-6 * s, -69 * s); g.quadraticCurveTo(20 * s, -68 * s, 24 * s, -64 * s); g.quadraticCurveTo(29 * s + b * 0.4, -52 * s, 26 * s, -41 * s); g.quadraticCurveTo(6 * s, -40 * s + b, -4 * s, -40 * s + b * 0.9); g.quadraticCurveTo(4 * s, -54 * s, -6 * s, -69 * s); g.fill();
+  g.fillStyle = WG.sdk; for (i = 1; i < 4; i++) { var yy = -68 + i * 7.4, bb = b * i / 4; g.beginPath(); g.moveTo(-30 * s, yy * s); g.quadraticCurveTo(0, yy * s + bb, 30 * s, yy * s); g.lineTo(30 * s, yy * s + 1 * s); g.quadraticCurveTo(0, yy * s + 1 * s + bb, -30 * s, yy * s + 1 * s); g.fill(); }
+  function hullP(m) { g.beginPath(); g.moveTo(-36 * s - m, -48 * s - m); g.quadraticCurveTo(-24 * s, -34 * s, -18 * s - m, -38 * s); g.lineTo(18 * s + m, -38 * s); g.quadraticCurveTo(24 * s, -34 * s, 36 * s + m, -48 * s - m); g.quadraticCurveTo(30 * s, -20 * s, 0, 10 * s + m); g.quadraticCurveTo(-30 * s, -20 * s, -36 * s - m, -48 * s - m); g.closePath(); }
+  g.fillStyle = WG.hdk; hullP(2 * s); g.fill();
+  g.save(); hullP(0); g.clip();
+  g.fillStyle = WG.hmid; g.fillRect(-40 * s, -52 * s, 40 * s, 66 * s); g.fillStyle = WG.hull; g.fillRect(0, -52 * s, 40 * s, 66 * s);
+  g.fillStyle = WG.hhi; g.beginPath(); g.moveTo(4 * s, -38 * s); g.quadraticCurveTo(22 * s, -30 * s, 30 * s, -44 * s); g.lineTo(34 * s, -44 * s); g.quadraticCurveTo(26 * s, -22 * s, 4 * s, 2 * s); g.fill();
+  g.strokeStyle = WG.hdk; g.lineWidth = 1.1 * s; for (i = 1; i < 6; i++) { var yy2 = -38 + i * 8; g.beginPath(); g.moveTo(-40 * s, (yy2 - 14) * s); g.quadraticCurveTo(0, (yy2 + 6) * s, 40 * s, (yy2 - 14) * s); g.stroke(); }
+  g.restore();
+  g.fillStyle = WG.hdk; poly(g, [[-3.4 * s, -50 * s], [3.4 * s, -50 * s], [2 * s, 9 * s], [-2 * s, 9 * s]]); g.fillStyle = WG.hhi; poly(g, [[-1.6 * s, -48.6 * s], [1.6 * s, -48.6 * s], [0.6 * s, 6 * s], [-0.6 * s, 6 * s]]);
+  g.fillStyle = WG.hhi; poly(g, [[-36 * s, -48 * s], [-33 * s, -49 * s], [-20 * s, -39.6 * s], [-22 * s, -38.4 * s]]); poly(g, [[36 * s, -48 * s], [33 * s, -49 * s], [20 * s, -39.6 * s], [22 * s, -38.4 * s]]);
+}
+function curl(g, H, w, a) {      // 끝이 말려 부서지는 파도 (네 겹)
+  [[WG.foam, 1.08], [WG.sky, 0.98], [WG.sea, 0.84], [WG.deep, 0.5]].forEach(function (C) { var h = H * C[1]; g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-6, 6); g.quadraticCurveTo(10, -h * 0.3, 22, -h * 0.76); g.quadraticCurveTo(32, -h * 1.18, 50, -h * 0.9); g.quadraticCurveTo(58, -h * 0.66, 51, -h * 0.42 + 2 * sin(w)); g.quadraticCurveTo(46, -h * 0.62, 40, -h * 0.5); g.quadraticCurveTo(52, -h * 0.1, 64, 6); g.closePath(); g.fill(); });
+  g.fillStyle = WG.foam; for (var i = 0; i < 5; i++) { blob(g, 30 + i * 5.4, -H * (1.02 - Math.abs(i - 2) * 0.06) + sin(w + i) * 1.2, 3.4, 2.4); g.fill(); }
+}
+function skiff(g, s) {      // 뒤따르는 작은 배 (옆모습)
+  g.fillStyle = WG.hdk; poly(g, [[-16 * s, -4 * s], [16 * s, -4 * s], [12 * s, 3 * s], [-12 * s, 3 * s]]); g.fillStyle = WG.hull; poly(g, [[-14.6 * s, -3 * s], [14.6 * s, -3 * s], [11 * s, 1.8 * s], [-11 * s, 1.8 * s]]);
+  g.fillStyle = WG.hdk; g.fillRect(-0.8 * s, -24 * s, 1.6 * s, 21 * s); g.fillStyle = WG.sdk; g.beginPath(); g.moveTo(-9 * s, -22 * s); g.lineTo(9 * s, -22 * s); g.quadraticCurveTo(12 * s, -13 * s, 9 * s, -6 * s); g.lineTo(-9 * s, -6 * s); g.quadraticCurveTo(-6 * s, -13 * s, -9 * s, -22 * s); g.fill();
+  g.fillStyle = WG.sail; g.beginPath(); g.moveTo(-7.6 * s, -20.6 * s); g.lineTo(7.6 * s, -20.6 * s); g.quadraticCurveTo(10 * s, -13 * s, 7.6 * s, -7.4 * s); g.lineTo(-7.6 * s, -7.4 * s); g.quadraticCurveTo(-5 * s, -13 * s, -7.6 * s, -20.6 * s); g.fill();
 }
 X.kind('wang_prow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.14)), a = f < 0.7 ? u01(f / 0.04) : (1 - f) / 0.3, s = (p.big ? 0.9 : 0.8) * (0.45 + 0.55 * q), py = y + 4 - 30 * (1 - q) + (V.calmN ? 0 : sin(f * 12) * 1.2), sp = u01((f - 0.08) / 0.45), i, k;
+  var q = out(u01(f / 0.14)), a = f < 0.72 ? u01(f / 0.04) : (1 - f) / 0.28, s = (p.big ? 0.8 : 0.72) * (0.5 + 0.5 * q), py = y + 4 - 26 * (1 - q) + (V.calmN ? 0 : sin(f * 12) * 1.2), sp = u01((f - 0.06) / 0.5), w = V.calmN ? 0 : f * 16, i, k;
+  if (!p.lean) for (i = 0; i < 3; i++) { var fx = x + (i - 1) * 40, fy = py - 34 - (i === 1 ? 8 : 0), fq = out(u01((f - 0.08 - i * 0.05) / 0.3)); g.globalAlpha = a * fq * 0.85; g.save(); g.translate(fx, fy + (1 - fq) * 10); skiff(g, 0.7); g.restore(); g.globalAlpha = a * fq * 0.7; g.fillStyle = WG.foam; blob(g, fx, fy + 3, 14, 2); g.fill(); }
   g.globalAlpha = a; g.save(); g.translate(x, py); prow(g, s, p.big); g.restore();
-  for (k = -1; k <= 1; k += 2) {      // 양옆으로 갈라지는 물보라
-    var h = 10 + 40 * sp * (1 - sp * 0.5), w = 14 + 40 * sp;
-    band(g, [[x + k * 4, py + 2], [x + k * w * 0.4, py - h * 0.45], [x + k * w * 0.8, py - h * 0.9], [x + k * w, py - h]], 2, 9 * (0.6 + sp), WG.sea, WG.foam, 0, a * (1 - sp * 0.5));
-    for (i = 0; i < (p.lean ? 3 : 7); i++) { var d = sp * (0.6 + hs(i, p.sd) * 0.6); g.globalAlpha = a * (1 - sp); g.fillStyle = i % 2 ? WG.foam : W; blob(g, x + k * w * d * 1.2, py - h * d - (hs(i + 5, p.sd)) * 16 + sp * sp * 30, 2.4, 2.4); g.fill(); }
-  }
-  var T = [], u; for (i = 0; i <= 14; i++) { u = (i - 7) / 7; T.push([x + u * 56, py + 2 - (1 - u * u) * (4 + 6 * q) + sin(i * 1.7 + f * 14) * 1.4 * (1 - u * u)]); }      // 뱃머리 밑에 둥글게 솟은 물마루
-  g.globalAlpha = a; [[WG.deep, 0, 12], [WG.sea, 2.4, 8]].forEach(function (L) { g.fillStyle = L[0]; g.beginPath(); g.moveTo(T[0][0], T[0][1] + L[1]); for (i = 1; i <= 14; i++) g.lineTo(T[i][0], T[i][1] + L[1]); for (i = 14; i >= 0; i--) { u = (i - 7) / 7; g.lineTo(T[i][0], py + 2 + L[2] * (1 - u * u)); } g.closePath(); g.fill(); });
-  g.fillStyle = WG.foam; for (i = 1; i < 14; i++) { u = (i - 7) / 7; blob(g, T[i][0], T[i][1], 4.4 * (1 - u * u * 0.6), 2.2); g.fill(); }
+  for (k = -1; k <= 1; k += 2) { g.save(); g.translate(x + k * 4, py + 8); g.scale(k * (0.7 + 0.5 * sp), 0.7 + 0.5 * sp); curl(g, (p.big ? 30 : 26) * (0.5 + 0.5 * q), w + k, a * (1 - u01((sp - 0.8) / 0.2) * 0.5)); g.restore();
+    for (i = 0; i < (p.lean ? 3 : 7); i++) { var d = sp * (0.5 + hs(i + k * 9, p.sd) * 0.7); g.globalAlpha = a * (1 - sp); g.fillStyle = i % 2 ? WG.foam : W; blob(g, x + k * (40 + 40 * d), py - 20 * d - hs(i + 5, p.sd) * 14 + sp * sp * 26, 2.4, 2.4); g.fill(); } }
   g.globalAlpha = 1;
 } });
 function wanggeon(sid, big) {
