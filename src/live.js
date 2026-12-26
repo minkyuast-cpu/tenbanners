@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var LV = DS.LIVE = { tick: 100, chk: 20, ask: 30000, hold: 50000, askOld: 60000, lost: 8000, wait: 12000, room: { hb: 150, ghb: 450, dly: 4, gap: 90 }, db: { hb: 500, ghb: 2000, dly: 10, gap: 400 }, maxOut: 40, maxIn: 64 };
-var OPS = { k: 1, u: 1, m: 1, a: 1, s: 1, r: 1 };      // r: 가위바위보 (a = 무엇 · b = 몇 번째 판, momentum.js)
+var OPS = { k: 1, u: 1, m: 1, a: 1, s: 1, r: 1, g: 1, e: 1 };      // r: 가위바위보 (a = 무엇 · b = 몇 번째 판, momentum.js)
 function isOp(op) { return typeof op === 'string' && Object.prototype.hasOwnProperty.call(OPS, op); }
 // 통로에 싣는 모양: 배열 속의 배열을 쓰지 않는다 (웹 저장소 Firestore 가 받지 않는다). 명령 하나 = 「1,30,0,k,1,0,0」 꼴의 글 · 견줌 값 = 「20:1234」
 function enc(e) { return e.join(','); }
@@ -460,6 +460,7 @@ function hooks(sess) {
   return {
     side: sess.role === 'host' ? 'arA' : 'arB',
     rps: function (a, id) { return !!(sess.core && sess.core.input('r', a, id)); },
+    fun: function (op, a, b) { return !!(sess.core && sess.core.input(op, a, b)); },      // 8.1.0 필살 대결(g) · 한마디(e)
     ctlHtml: function () { return '<div class="lvbar"></div>'; },
     bar: function (D, root) { pad.hud(D, root, performance.now()); },
     begin: function (D) { var c = ensure(D); c.t0 = performance.now(); sess.lastPump = performance.now(); },

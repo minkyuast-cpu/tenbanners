@@ -148,7 +148,7 @@ DS.arenaDuel = function (a, b, o) {
       def: Math.round(w.def * 0.9), res: Math.round(w.res * 0.7), spd: M.spd, mv: M.mv, mt: M.mt, rng: M.rng.slice(), atkKind: M.atk, dtype: M.dtype, kind: M.kind, tags: (M.tags || []).slice(), life: 20, x: q.x, y: q.y, arSide: 1 };
   };
   var sim = new DS.Sim({ map: AR.map, mode: 'scn', units: [prep(a, 'arA', 'ally', AR.posA), prep(b, 'arB', 'enemy', AR.posB)], seed: o.seed || ((Date.now() & 0xffff) + 1), inv: {}, mk: mk });
-  D.sim = sim; D.A = sim.byId.arA; D.B = sim.byId.arB;
+  D.seed = sim.seed0 | 0; D.sim = sim; D.A = sim.byId.arA; D.B = sim.byId.arB;
   if (!D.A || !D.B) return null;
   sim.hunt = true; sim.combat = true; sim.heroId = null;
   [D.A, D.B].forEach(function (u) { if (!o.raw) { u.mhp = u.hp = Math.max(1, Math.round(u.mhp * AR.hpMul * (o.hpk || 1))); } D.dmg[u.id] = 0; D.ults[u.id] = 0; u.uc = u.ult ? AR.ult0 : 0; u.gauge = 60; u.busy = 0.6 + sim.rand() * 0.3; });
@@ -570,6 +570,7 @@ function onClick(ev) {
   if (k === 'exp') { DS.expOpen(); return; }
   if (k === 'lv' && ST.hall && !ST.hall.live && ST.pad) { if (ST.phase === 'fight') ST.pad.press(t, ST.D, function (op, a, b) { return ST.D.cmd('arA', op, a, b); }, 0); return; }
   if (k === 'lv' && ST.hall && ST.hall.live) { if (ST.phase === 'fight') ST.hall.live.click(t, ST.D, ST.view); return; }
+  if (k === 'dfhit' || k === 'dfsay') { if (ST.phase === 'fight' && ST.hall && DS.duelFunHit) { if (k === 'dfhit') DS.duelFunHit(funSt()); else DS.duelFunSay(funSt(), t); } return; }      // 8.1.0
   if (k === 'rps') {      // 7.0.0 가위바위보를 낸다
     var Dr = ST.D, pr = +t.dataset.p, ir = +t.dataset.id; if (!Dr || !Dr.rps || Dr.rps.id !== ir || ST.rpk && ST.rpk.id === ir) return;
     var okr = ST.hall.live ? ST.hall.live.rps(pr, ir) : Dr.rpsPick('arA', pr, ir); if (okr) ST.rpk = { id: ir, a: pr }; A(okr ? 'ok' : 'deny'); return;
@@ -636,7 +637,7 @@ function loop(now) {
   var D = ST.D, evs = [], slow = 1;
   if (ST.koAt) { var kt = (now - ST.koAt) / 1000; slow = kt < 1.3 ? 0.28 : 1; }
   try {
-    ST.view.pace = !ST.hall ? 1 : D.rps && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
+    ST.view.pace = !ST.hall ? 1 : (D.rps || D.clash) && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
     if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.spdOf() * (DS.DUEL_PACE || 1), false, dt) : D.step(dt * DS.spdOf());
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
     if (ST.view.W !== ST.view.cv.clientWidth || ST.view.H !== ST.view.cv.clientHeight) ST.view.resize();      // 7.3.3: 싸움터의 크기가 바뀌면 다시 잰다
@@ -648,8 +649,13 @@ function loop(now) {
   if (ST.phase === 'fight' && !ST.half && !D.mo && D.t > AR.tmax / 2) { ST.half = 1; castSay(sayIn(L.duel, 'half', {})); }
   if (D.done && ST.phase === 'fight') finish();
 }
+function funSt() {
+  var lv = ST.hall && ST.hall.live, me = lv && lv.side ? lv.side : 'arA', D = ST.D;
+  return { D: D, me: me, root: ST.root, view: ST.view, phase: ST.phase, live: !!lv, say: castSay, name: function (s) { return nameOf(s === 'arA' ? D.A : D.B); }, send: function (op, a, b) { return lv ? lv.fun(op, a, b) : D.cmd(me, op, a, b); } };
+}
 function onEv(e) {
   var D = ST.D;
+  if (e.t === 'duelsay' || e.t === 'duelzap') { if (e.t === 'duelzap' || !(G().save.opt && G().save.opt.bark === false)) DS.duelFunEv(funSt(), e); return; }
   if (e.t === 'ult') { var u = D.sim.byId[e.id], S = SK[e.sk]; if (u && S) { cut(u, S); castSay(sayIn(L.duel, 'ult', { w: nameOf(u), s: S.name })); } }
   if (e.t === 'hit' && (e.id === 'arA' || e.id === 'arB')) { var v = D.sim.byId[e.id]; if (v && !ST.said[v.id] && v.hp > 0 && v.hp < v.mhp * 0.35) { ST.said[v.id] = 1; bark(v, 'low'); castSay(sayIn(L.duel, 'low', { u: nameOf(v) })); } }
 }
@@ -675,6 +681,7 @@ function hud() {
     if (!ST.hall.live && DS.duelPad) { if (!ST.pad) ST.pad = DS.duelPad.make('arA', 1); ST.pad.hud(D, r, performance.now()); }
     var me = ST.hall.live && ST.hall.live.side ? ST.hall.live.side : 'arA';
     DS.rpsView({ D: D, me: me, root: r, view: ST.view, say: castSay, pend: ST.rpk, name: function (s) { return nameOf(s === 'arA' ? D.A : D.B); } });
+    if (ST.hall && D.field && DS.duelFunView) DS.duelFunView(funSt());
   }
   var c = r.querySelector('.ar-clock'); if (c) c.textContent = mmss(D.wt != null ? D.wt : D.t);
 }

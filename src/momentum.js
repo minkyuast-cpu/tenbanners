@@ -84,7 +84,7 @@ DS.rpsAttach = function (D, o) {
       ['arA', 'arB'].forEach(function (s) { if (q.pick[s] == null && q.t >= limit(s) - 1e-6) { q.pick[s] = Math.min(2, Math.floor(sim.rand() * 3)); q.self = q.self || {}; q.self[s] = 1; } });
       if (q.pick.arA == null || q.pick.arB == null) return;
       q.res = DS.rpsWin(q.pick.arA, q.pick.arB); q.t = 0; D.rlog.push([q.n, q.pick.arA, q.pick.arB, q.res]);
-      if (q.res) { shift(D.A, q.res); shift(D.B, -q.res); }
+      if (q.res) { shift(D.A, q.res * (D.rpsK || 1)); shift(D.B, -q.res * (D.rpsK || 1)); }
       return;
     }
     if (!D.fast && q.t < (q.res ? R.show : R.showDraw) - 1e-6) return;
@@ -113,6 +113,7 @@ DS.rpsAttach = function (D, o) {
     [D.rn, D.mo.arA, q ? q.id : -1, q ? Math.round(q.t * 20) : 0, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
     return h;
   };
+  if (DS.duelFun) DS.duelFun(D, o);      // 8.1.0 필살 대결 · 싸움터 뽑기 · 한마디 (duelfun.js)
   return D;
 };
 
@@ -153,7 +154,7 @@ DS.rpsView = function (st) {
     } else {
       var r = me === 'arA' ? q.res : -q.res, L = q.pick.arA, Rr = q.pick.arB;
       el.innerHTML = '<div class="rp-c"><div class="rp-v"><span class="rp-h L"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(L) + '</i><b>' + esc(st.name('arA')) + '</b><small>' + R.names[L] + '</small></span><i class="rp-x">VS</i><span class="rp-h R"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(Rr) + '</i><b>' + esc(st.name('arB')) + '</b><small>' + R.names[Rr] + '</small></span></div>' +
-        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r) + '<small>' + (r > 0 ? '행동력 +' + R.gain + ', 마나 +' + Math.round(R.mp * 100) + '%' : '행동력 -' + R.loss) + ' · 지금 기세 ' + (DS.moPct(D.mo[me]) || '0%') + '</small></p>' : '') + '</div>';
+        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r * (D.rpsK || 1)) + '<small>' + (r > 0 ? '행동력 +' + R.gain + ', 마나 +' + Math.round(R.mp * 100) + '%' : '행동력 -' + R.loss) + ' · 지금 기세 ' + (DS.moPct(D.mo[me]) || '0%') + '</small></p>' : '') + '</div>';
       el.dataset.r = r; A('tap');
     }
   }

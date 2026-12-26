@@ -2,9 +2,11 @@
 //   node tools/h_live.js  → 마지막 줄 ALL OK
 const DS = require('./load.js')();
 let fail = 0; const A = (c, m) => { if (!c) { fail++; console.log('FAIL ' + m); } else console.log('  ok ' + m); };
+const ULT = { inf: 'w_musashi', mag: 'w_merlin', arc: 'w_jumong', cav: 'w_guanyu' };
 function champ(cls, L) { const s = DS.newSave('김시험', cls); s.chars[s.hero].L = L; if (DS.pSync) DS.pSync(s); return DS.arenaSpec(s, 'h'); }
 const SP = { inf: champ('inf', 60), mag: champ('mag', 60), arc: champ('arc', 55), cav: champ('cav', 62) };
-function duel(ka, kb, seed) { const a = JSON.parse(JSON.stringify(SP[ka])), b = JSON.parse(JSON.stringify(SP[kb])); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, { seed, live: 1, rps: 1 }); }
+let WITHULT = 0;      // 통로 시험은 필살기를 지닌 챔프로 (필살 대결까지 맞는지 본다)
+function duel(ka, kb, seed) { const a = JSON.parse(JSON.stringify(SP[ka])), b = JSON.parse(JSON.stringify(SP[kb])); if (WITHULT) [[a, ka], [b, kb]].forEach(([u, k]) => { u.ult = ULT[k]; u.ultP = u.ultR = 1; }); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, { seed, live: 1, rps: 1 }); }
 function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 // 한 판: lat = 통로가 늦는 ms (± jit) · every = 소식을 내는 틈 ms · drop = 소식이 사라질 몫. 통로는 「마지막 것만」 남긴다
 function play(o) {
@@ -19,6 +21,8 @@ function play(o) {
     if (!Dg.done && R() < o.rate) { const r = R(); G.input(r < 0.5 ? 'k' : r < 0.7 ? 'u' : r < 0.9 ? 'm' : 'a', r < 0.5 ? Math.floor(R() * 4) : r < 0.9 ? 2 + Math.floor(R() * 8) : (R() < 0.5 ? 1 : 0), 2 + Math.floor(R() * 6)); cmds++; }
     // 7.0.0 가위바위보: 두 사람이 저마다 조금 뒤에 낸다 (가끔은 내지 않아 저절로 나간다)
     if (o.rate) [[H, Dh, 'arA'], [G, Dg, 'arB']].forEach(([X, D, s]) => { const q = D.rps; if (q && q.res == null && q.pick[s] == null && X.asked !== q.id && R() < 0.02) { X.asked = q.id; if (R() < 0.8) { X.input('r', Math.floor(R() * 3), q.id); cmds++; } } });
+    // 8.1.0 필살 대결: 저마다 제 화면에서 재고 결과를 보낸다 (가끔은 누르지 않는다) · 한마디
+    if (o.rate) [[H, Dh, 'arA'], [G, Dg, 'arB']].forEach(([X, D, s]) => { const q = D.clash; if (q && !D.rps && q.res == null && q.pick[s] == null && X.askedC !== q.id && R() < 0.02) { X.askedC = q.id; if (R() < 0.8) { X.input('g', Math.floor(R() * 3), q.id); cmds++; } } if (!D.done && R() < 0.002) { X.input('e', Math.floor(R() * 6), 0); cmds++; } });
     H.pump(now); G.pump(now);
     if (now >= nextH) { nextH = now + o.every; if (R() >= o.drop) wire.push([now + o.lat + (R() - 0.5) * 2 * o.jit, 'g', JSON.stringify(H.out())]); }
     if (now >= nextG) { nextG = now + o.every; if (R() >= o.drop) wire.push([now + o.lat + (R() - 0.5) * 2 * o.jit, 'h', JSON.stringify(G.out())]); }
@@ -35,9 +39,9 @@ function play(o) {
  { a: 'mag', b: 'cav', seed: 13, dly: 18, lat: 350, jit: 250, every: 500, drop: 0.2, rate: 0.04 },
  { a: 'inf', b: 'arc', seed: 14, dly: 18, lat: 600, jit: 500, every: 500, drop: 0.4, rate: 0.06 },
  { a: 'cav', b: 'inf', seed: 15, dly: 6, lat: 30, jit: 20, every: 150, drop: 0, rate: 0 }].forEach((o, i) => {
-  const r = play(o);
+  WITHULT = 1; const r = play(o); WITHULT = 0;
   A(r.Dh.done && r.Dg.done && r.Dh.win === r.Dg.win && r.H.tick === r.G.tick && !r.H.bad && !r.G.bad && r.Dh.hash() === r.Dg.hash(),
-    'case ' + (i + 1) + ' (' + o.a + ' vs ' + o.b + ', 늦음 ' + o.lat + '±' + o.jit + 'ms, 샘 ' + o.drop + '): same end on both, ' + r.Dh.win + ' ' + r.Dh.how + ' at tick ' + r.H.tick + '/' + r.G.tick + ', ' + r.cmds + ' commands, bad=' + (r.H.bad || r.G.bad || '-'));
+    'case ' + (i + 1) + ' (' + o.a + ' vs ' + o.b + ', 늦음 ' + o.lat + '±' + o.jit + 'ms, 샘 ' + o.drop + '): same end on both, ' + r.Dh.win + ' ' + r.Dh.how + ' at tick ' + r.H.tick + '/' + r.G.tick + ', ' + r.cmds + ' commands, clashes ' + r.Dh.cl.log.length + ', bad=' + (r.H.bad || r.G.bad || '-'));
 });
 // ② 명령이 실제로 먹는다: 손을 대지 않은 판과 끝이 다르다 (또는 틱이 다르다)
 { const q = play({ a: 'inf', b: 'mag', seed: 21, dly: 6, lat: 80, jit: 40, every: 150, drop: 0, rate: 0 }), w = play({ a: 'inf', b: 'mag', seed: 21, dly: 6, lat: 80, jit: 40, every: 150, drop: 0, rate: 0.08 });
@@ -63,7 +67,7 @@ function play(o) {
   let n = 0; for (let i = 0; i < 60; i++) if (H.input('m', 2, 2)) n++; A(n <= 40 && H.out().c.length <= 40, 'the host stops taking commands once 40 are waiting for the other side (' + n + ')'); }
 // ⑦ 7.0.0 가위바위보와 기세
 { const w = DS.rpsWin; A(w(1, 0) === 1 && w(2, 1) === 1 && w(0, 2) === 1 && w(0, 1) === -1 && w(2, 0) === -1 && w(1, 1) === 0, 'rock beats scissors, paper beats rock, scissors beat paper');
-  const mk = (o) => { const a = JSON.parse(JSON.stringify(SP.inf)), b = JSON.parse(JSON.stringify(SP.cav)); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, Object.assign({ seed: 71 }, o)); };
+  const mk = (o) => { const a = JSON.parse(JSON.stringify(SP.inf)), b = JSON.parse(JSON.stringify(SP.cav)); a.arKey = 'x:a'; b.arKey = 'x:b'; return DS.arenaDuel(a, b, Object.assign({ seed: 73 }, o)); };
   // 언제나 이기는 손을 내면: 셋 다 이겨 +60% / -60%, 멈춘 동안 싸움이 흐르지 않는다
   let D = mk({ rps: { me: 'arA' } }), froze = true, ids = [], hp = [];
   for (let i = 0; i < 20000 && !D.done; i++) { const q = D.rps, t0 = D.sim.t; if (q && ids.indexOf(q.id) < 0) { ids.push(q.id); hp.push(Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp)); }
