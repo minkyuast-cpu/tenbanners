@@ -26,5 +26,9 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.wbShow(DS.wbByKey('h_king')); }); await L.sleep(2800); await shot('scene_three'); await ev(() => { document.querySelector('.wbcutov').wbEnd(); DS.wbForce = false; DS.G.quiet = true; DS.G.save.wtr = ['h_clock']; }); await L.sleep(400);
   c = await book('h_clock'); A(c.p === 2 && /물이 알아서/.test(c.t) && !c.wide, 'what they said stays in the dex'); await shot('book');
   // 장면이 없는 단짝은 예전 그대로
-  A(await ev(() => DS.wbTalk(DS.G.save, DS.wbByKey('d_toy')) === ''), 'the other pairs are as before');
+  // 8.6.0 작품 단짝도 모두에게 한마디. 장면에서는 셋까지
+  c = await ev(() => { const D = DS.WI_DUO.filter(b => !b.old), txt = D.map(b => b.talk.map(t => t[1]).join(' ')).join(' '); return { n: D.length, all: D.every(b => b.talk.length === b.ids.length && b.ids.every(id => b.talk.some(t => t[0] === id)) && b.talk.every(t => t[1].length <= 32)), bad: /[—–]|위력|undefined/.test(txt) || /대장(?!간|장)/.test(txt), none: DS.wbTalk(DS.G.save, DS.wbByKey('d_toy')) === '' }; });
+  A(c.n === 17 && c.all && !c.bad && c.none, c.n + ' work pairs: every member has a line');
+  await add(['saita', 'king', 'mumen', 'tatsumaki', 'garou']); await ev(() => { DS.ui.closeAll(); DS.G.quiet = false; DS.wbForce = true; DS.wbShow(DS.wbByKey('d_hero')); }); await L.sleep(2800); await shot('work_five');
+  c = await ev(() => { const o = document.querySelector('.wbcutov'), r = o.querySelector('.wicin').getBoundingClientRect(); return { n: o.querySelectorAll('.wbtalk p').length, fit: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth + 0.5 }; }); A(c.n === 3 && c.fit, 'five heroes: three lines, still fits');
 };

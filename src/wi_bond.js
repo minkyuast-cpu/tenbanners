@@ -115,10 +115,30 @@ var DUO_DEF = [
   ['d_high', '고등학교 무술 대회', '첫 상대', '한 번 붙어 보면 친구가 된다', { d: 4, r: 3 }],
   ['d_note', '검은 공책', '사과 한 알', '공책을 주운 사람과 떨어뜨린 사람', { d: 4, g: 5 }]
 ];
+// 8.6.0 작품 단짝의 첫마디. 누가 만나도 말이 통하게 모두에게 한마디씩 있다. 우리가 새로 쓴 말만 (원작의 대사는 옮기지 않는다)
+var DUO_TALK = {
+  d_hero: [['saita', '장 보러 가는 길인데, 금방 끝나지?'], ['king', '이 쿵쿵 소리? 내 심장이다. 무서운 건 아니다.'], ['mumen', '늦었습니다! 자전거 바퀴에 바람이 빠져서요!'], ['tatsumaki', '다들 비켜. 혼자 하는 게 빨라.'], ['garou', '센 놈이 이렇게 많아? 오늘 운이 좋네.']],
+  d_snow: [['elssa', '또 녹으면 다시 빚어 줄게.'], ['olaf', '그럼 이번엔 키도 조금만 늘려 주세요!']],
+  d_star: [['jotaro', '말이 길면 해가 진다. 가자.'], ['dio', '시계는 보지 마라. 지금이 몇 시인지는 내가 정한다.'], ['polnareff', '둘이 그렇게 노려보지 마! 나까지 굳잖아!'], ['josuke', '다치면 말해요. 머리 모양 흉만 안 보면 고쳐 줄게요.']],
+  d_home: [['yor', '저녁은 제가 할게요. 이번에는 안 태울게요.'], ['anya', '아냐는 땅콩이면 돼!']],
+  d_play: [['pororo', '오늘은 눈싸움 말고 진짜 싸움이래!'], ['crong', '크롱! 크롱크롱!']],
+  d_card: [['goni', '이번 판은 내가 먼저 뗀다.'], ['agwi', '손이 떨리는데? 천천히 해라.']],
+  d_dead: [['dukchun', '저 사람들, 아직 명부에 이름이 없어요.'], ['gangrim', '앞만 보고 걸어라. 뒤는 내가 본다.'], ['haewonmaek', '그럼 오늘은 칼 말고 입만 써도 됩니까?']],
+  d_tea: [['rai', '차가 아직 뜨겁군.'], ['frank', '싸움이 끝나면 딱 맞게 식어 있을 겁니다.']],
+  d_toy: [['woody', '상자 밖은 오랜만이야. 다들 발밑 조심해!'], ['buzz', '여기가 새 행성인가? 공기는 괜찮군.'], ['jessie', '달리기라면 자신 있어! 누가 먼저 갈래?']],
+  d_bog: [['donkey', '우리 같이 가는 거지? 노래해도 되지?'], ['shrek', '노래는 안 돼. 따라오는 건 봐준다.'], ['puss', '나는 발소리가 안 난다오. 장화를 신었는데도.']],
+  d_fam: [['incredible', '허리띠가 좀 끼는군. 그래도 간다!'], ['elasti', '오른쪽은 내가 볼게. 여기서도 손이 닿거든.'], ['dash', '아직도 출발 안 했어? 난 벌써 다녀왔어!']],
+  d_city: [['judy', '출동이에요! 안전띠 매요!'], ['nick', '우리 걸어가는 건데, 안전띠를 어디에 매?']],
+  d_noodle: [['po', '싸우기 전에 국수 한 그릇만 먹으면 안 돼요?'], ['tailung', '두 그릇 먹어라. 그래도 내가 이긴다.'], ['tigress', '둘 다 입보다 발이 먼저다.'], ['shifu', '조용히. 찻잔에 물결이 일었다.']],
+  d_never: [['peterpan', '하늘로 가면 금방이야. 걱정은 두고 와!'], ['tinker', '가루는 한 사람에 한 줌만이야!'], ['captainhook', '똑딱 소리가 들리면 나는 먼저 가겠네.']],
+  d_lune: [['sera', '무서워도 같이 서면 괜찮아.'], ['saturn', '네가 앞에 서면, 나는 낫을 내려놓을게.']],
+  d_high: [['mori', '한 판 더 붙자! 아, 오늘은 같은 편이지?'], ['daewi', '같은 편일 때가 더 힘들어. 너를 말려야 하니까.']],
+  d_note: [['light', '이름은 묻지 마. 묻는 건 내가 한다.'], ['ryuk', '사과 있어? 있으면 구경하고 갈게.']]
+};
 var DUO = DS.WI_DUO = [];
 DUO_DEF.forEach(function (X) {
   var ids = LIST.filter(function (w) { return w && okId(w.id) && (((w.era && w.era.set) || []).indexOf(X[1]) >= 0 || (X[5] || []).indexOf(w.id) >= 0); }).map(function (w) { return w.id; });
-  if (ids.length >= 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1 });
+  if (ids.length >= 2 && !ids.some(function (id) { return WORK.some(function (B) { return B.ids.indexOf(id) >= 0; }); })) DUO.push({ k: X[0], work: X[1], n: X[2], fl: X[3], pas: X[4], ids: ids, need: 2, duo: 1, talk: (DUO_TALK[X[0]] || []).filter(function (t) { return ids.indexOf(t[0]) >= 0; }) });
 });
 // 6.4.0 옛사람 단짝: 역사와 옛이야기 속에서 이어지는 짝. 사람은 정해져 있고(ids), 처음 맺어질 때 서로 한마디씩 한다(talk). 덤의 크기는 다른 단짝과 같다.
 //   [열쇠, 어디의 단짝, 이름, 한 줄, 덤, [[위인, 말], …]]. 셋이면 그 가운데 둘만 있어도 맺어지고, 있는 사람만 말한다.
@@ -151,7 +171,7 @@ OLD_DEF.forEach(function (X) {
 });
 // 처음 만나 나누는 말: 지금 이 집에 있는 사람의 것만 차례대로 (없으면 '')
 DS.wbTalk = function (s, B, all) {
-  if (!B || !B.talk) return ''; var mine = all ? B.ids : DS.wbMine(s, B), L = B.talk.filter(function (t) { return mine.indexOf(t[0]) >= 0; }); if (L.length < 2) return '';
+  if (!B || !B.talk) return ''; var mine = all ? B.ids : DS.wbMine(s, B), L = B.talk.filter(function (t) { return mine.indexOf(t[0]) >= 0; }); if (L.length < 2) return ''; if (!all) L = L.slice(0, 3);      // 장면에서는 셋까지, 도감에서는 모두
   return '<div class="wbtalk">' + L.map(function (t, i) { return '<p class="' + (i % 2 ? 'r' : 'l') + '" style="--i:' + i + '"><b>' + esc0(W[t[0]].n) + '</b><span>' + esc0(t[1]) + '</span></p>'; }).join('') + '</div>';
 };
 DS.WI_BOND_P.duoEcho = 6;
@@ -485,7 +505,7 @@ DS.wbShow = function (B, cb) {
   var kind = DS.wbKind(B) || '숨은 인연';
   if (!B || (G.quiet && !DS.wbForce) || cmode() === 'off') { if (B) U.toast(kind + ' 「' + B.n + '」이 맺어졌다. ' + DS.wbPasTxt(B) + upLine(B), 3600); return done(); }
   var cm = calm(), md = cmode(), talk = DS.wbTalk(G.save, B), dur = (md === 'short' || cm ? DS.WB_CUT.short : DS.WB_CUT.full) + (talk ? DS.WB_CUT.talk : 0);
-  var faces = (B.need ? DS.wbMine(G.save, B).slice(0, B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
+  var faces = (B.need ? DS.wbMine(G.save, B).slice(0, talk ? 3 : B.need) : B.ids).map(function (id) { return '<span class="wbf"><i class="wbmar">' + lookOf(id, 4) + '</i><b>' + esc(W[id].n) + '</b></span>'; });
   if (B.lord) faces.push('<span class="wbf"><i class="wbmar">' + (heroFace(4) || '') + '</i><b>' + esc(B.lord + ' 맹주') + '</b></span>');
   if (B.mar) faces.push('<span class="wbf"><i class="wbmar">' + U.sprTag(DS.lookName('mar', 6), '', 4) + '</i><b>해병</b></span>');
   var html = '<div class="wicut wbcut' + (cm ? ' calm' : '') + (md === 'short' ? ' short' : '') + '" role="dialog" aria-label="' + esc(kind + ' ' + B.n) + '"><div class="wicbd"></div>' +
