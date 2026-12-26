@@ -412,21 +412,21 @@ U.km.beast = 1.09; U.km.beastx = 1.14;
 beast('w_beast', false); beast('w_beast_x', true);
 
 // ───────── 콜로서스 · 패스트볼 스페셜 / 강철의 동무들 ─────────
-//   화면 아래에서 솟는 강철 두 팔(이두 · 팔뚝 덩어리, 가로 띠, 빛나는 모서리)이 동무를 받쳐 앞으로 던진다. 동무가 혜성처럼 떨어지면 강철빛이 땅에 번진다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 강철
+//   강철빛으로 물든 큰 주먹 하나가 과녁의 땅을 내리찍어 쇳빛 물결이 번지고, 이어 동무들이 혜성처럼 떨어진다. 동무가 혜성처럼 떨어지면 강철빛이 땅에 번진다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 강철
 var CO = { s: '#a8b0bc', d: '#262c36', l: '#eef2f8', m: '#6a7484', b: '#5ab0ff', r: '#c8322c' };
-X.kind('colossus_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면 아래에서 솟는 강철 두 팔: 이두 · 팔뚝의 덩어리, 가로 강철 띠, 빛나는 모서리. 두 손바닥에 동무를 받쳤다가 앞으로 던진다
-  var up = out(u01(f / 0.25)), k = out(u01((f - 0.3) / 0.15)), a = f < 0.7 ? 1 : (1 - f) / 0.3, d = p.dr, S = p.sz, i, s;
-  g.save(); g.translate(x, y + 30 + (1 - up) * 60); g.scale(S, S);
-  for (s = -1; s < 2; s += 2) {
-    var sx = s * 16, ex = s * 22 + d * 6 * k, ey = -36 - 4 * k, hx = s * 9 + d * 26 * k, hy = -66 + 16 * k;
-    var P1 = [[sx, 10], [(sx + ex) / 2 + s * 4, -14], [ex, ey]], P2 = [[ex, ey], [(ex + hx) / 2 + s * 3, (ey + hy) / 2], [hx, hy]];
-    three(g, a, CO.s, CO.l, function (m) { band(g, P1, function (u) { return (8 + 8 * sin(PI * u)) * m; }); });
-    three(g, a, CO.s, CO.l, function (m) { band(g, P2, function (u) { return (6 + 5.5 * sin(PI * (0.15 + 0.6 * u))) * m; }); });
-    al(g, a); g.strokeStyle = CO.d; g.lineWidth = 1.4; g.beginPath(); [[P1, 0.3, 10], [P1, 0.65, 11], [P2, 0.35, 8], [P2, 0.7, 7]].forEach(function (q) { var A = q[0][0], B = q[0][2], u = q[1], cx = A[0] + (B[0] - A[0]) * u, cy = A[1] + (B[1] - A[1]) * u, nx = -(B[1] - A[1]), ny = B[0] - A[0], L = Math.hypot(nx, ny) || 1; g.moveTo(cx + nx / L * q[2], cy + ny / L * q[2]); g.lineTo(cx - nx / L * q[2], cy - ny / L * q[2]); }); g.stroke();
-    g.strokeStyle = W; g.lineWidth = 1; g.beginPath(); g.moveTo(sx - s * 5, 4); g.quadraticCurveTo((sx + ex) / 2 - s * 8, -16, ex - s * 5, ey); g.stroke();
-    g.fillStyle = CO.d; g.beginPath(); g.arc(hx, hy, 7.6, 0, PI * 2); g.fill(); g.fillStyle = CO.s; g.beginPath(); g.arc(hx, hy, 6.2, 0, PI * 2); g.fill(); g.fillStyle = CO.l; g.fillRect(hx - 3, hy - 5, 6, 1.4);
-  }
-  if (k < 0.6) { var bx = d * 26 * k, by = -74 + 16 * k; g.fillStyle = CO.d; g.beginPath(); g.arc(bx, by, 8, 0, PI * 2); g.fill(); g.fillStyle = CO.b; g.beginPath(); g.arc(bx, by, 6.6, 0, PI * 2); g.fill(); g.fillStyle = CO.l; g.beginPath(); g.arc(bx + 2, by - 7, 3.6, 0, PI * 2); g.fill(); }
+X.kind('colossus_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 강철빛으로 물든 큰 주먹 하나가 위에서 땅을 내리찍고 (0.28), 쇳빛 물결이 겹겹이 번진다
+  var h = 0.28, k = u01(f / h), e = k * k, b = u01((f - h) / (1 - h)), a = b < 0.3 ? 1 : max(0, 1 - (b - 0.3) / 0.35), S = p.sz, i;
+  if (b > 0) { var q = out(b / 0.6); for (i = 3; i >= 0; i--) { var r = (18 + i * 16) * q * S; al(g, (1 - b) * (0.75 - i * 0.14)); g.fillStyle = i % 2 ? CO.m : CO.l; g.beginPath(); g.ellipse(x, y + 4, r, r * 0.38, 0, 0, PI * 2); g.fill(); }
+    al(g, 1 - b); g.strokeStyle = CO.d; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + 0.2; g.moveTo(x + cos(an) * 10, y + 4 + sin(an) * 4); g.lineTo(x + cos(an) * 46 * q * S, y + 4 + sin(an) * 18 * q * S); } g.stroke(); }
+  if (a <= 0) return;
+  al(g, 0.4 * k * a); g.fillStyle = CO.d; g.beginPath(); g.ellipse(x, y + 4, 30 * S * k, 11 * S * k, 0, 0, PI * 2); g.fill();
+  g.save(); g.translate(x, y - 8 - 110 * (1 - e) + 3 * sin(PI * min(1, b * 6))); g.scale(S, S); g.lineJoin = 'round';
+  al(g, a); g.fillStyle = CO.d; g.fillRect(-15, -70, 30, 44); g.fillStyle = CO.m; g.fillRect(-13, -70, 26, 42); g.fillStyle = CO.l; g.fillRect(-12, -70, 3, 42);
+  g.beginPath(); g.moveTo(-22, -30); g.quadraticCurveTo(-24, -8, -18, 4); g.lineTo(18, 4); g.quadraticCurveTo(24, -8, 22, -30); g.closePath(); g.fillStyle = CO.s; g.fill(); g.strokeStyle = CO.d; g.lineWidth = 2.4; g.stroke();
+  for (i = 0; i < 4; i++) { var fx = -18 + i * 9; g.beginPath(); g.moveTo(fx, -6); g.quadraticCurveTo(fx, 6, fx + 4.5, 7); g.quadraticCurveTo(fx + 9, 6, fx + 9, -6); g.closePath(); g.fillStyle = i % 2 ? CO.s : '#c8d0dc'; g.fill(); g.strokeStyle = CO.d; g.lineWidth = 1.8; g.stroke(); }
+  g.beginPath(); g.moveTo(-23, -26); g.quadraticCurveTo(-10, -22, -4, -12); g.quadraticCurveTo(-12, -8, -22, -12); g.closePath(); g.fillStyle = CO.m; g.fill(); g.stroke();
+  g.fillStyle = CO.l; for (i = 0; i < 4; i++) g.fillRect(-16 + i * 9, -4, 4, 1.6); g.fillRect(-20, -28, 14, 1.6);
+  g.strokeStyle = CO.d; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-15, -50); g.lineTo(15, -50); g.moveTo(-15, -38); g.lineTo(15, -38); g.stroke();
   g.restore(); al(g, 1);
 } });
 X.kind('colossus_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 동무들이 혜성처럼 날아가 떨어지고, 강철빛이 땅에 번진다
@@ -442,9 +442,9 @@ X.kind('colossus_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {      
 function colossus(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'colossus', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(1.4).castPose(CO.l).sfx('swell'); c.fx('colossus_body', { x: c.ux, y: c.uy, dr: c.o[2], sz: big ? 1.0 : 0.88, dur: 0.9 }); },
+    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(1.5).castPose(CO.l).sfx('swell'); c.fx('colossus_fist', { x: c.cx, y: c.cy, sz: big ? 1.25 : 1.05, dur: 1.1 }); c.at(0.28, function () { c.boom('quakeHit').shake(big ? 0.4 : 0.28).stop(0.05).light(c.cx, c.cy, 44, CO.l, 0.7, 0.3); }); },
     beat: function (c) {
-      var o = c.o; c.fx('colossus_throw', { x: o[0] + o[2] * 1.4, y: o[1] - 1.2, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, n: big ? 4 : 3, dur: 1.1, d: 0.32 });
+      var o = c.o; c.fx('colossus_throw', { x: o[0], y: o[1] - 2, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, n: big ? 4 : 3, dur: 1.1, d: 0.32 });
       c.at(0.32, function () { c.sfx('swoosh'); }); c.at(0.72, function () { c.boom('slam').shake(big ? 0.42 : 0.3).stop(0.05).light(c.cx, c.cy, 44, CO.l, 0.7, 0.3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 26 : 20, n: 7, c: CO.d, dur: 1.6 }); if (big) c.wash(CO.d, 0.08, 0.5); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [CO.s, CO.l, CO.b], c.lite ? 3 : 5, { spd: 60, up: 40, life: 0.45 }); }, 8); });
     } });
 }
