@@ -12213,7 +12213,7 @@ html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; 
 .ar-vb u { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 3px; text-decoration: none; } .ar-vb.g u { background: linear-gradient(90deg, #f0a23a, #ffe07a); } .ar-vb.m u { background: linear-gradient(90deg, #3f7fe0, #7fd0ff); } .ar-vb.u u { background: linear-gradient(90deg, #a04ae0, #ff8ad8); }
 .ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
 .ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
-html body #app#app .lvbar { display: flex; flex-wrap: wrap; gap: 6px; } html body #app#app .lvbar .lvk { flex: 1 1 22%; min-width: 0; min-height: 46px; }
+html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } html body #app#app .ar-ctl.lv .lvbar .lvk { width: 100%; min-width: 0; min-height: 48px; padding: 3px 2px; }
 
 /* 같은 아침의 다음 줄에서는 화면을 고정하고 기차만 창 한 칸만큼 움직인다. */
 .drama:not(.dr-still) .dr-view svg.eg-morning.eg-next { animation:none }
@@ -13427,13 +13427,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.3.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.3.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.3.2';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.3.2';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.3.2', date: '2026-12-26', tag: '도전', title: '몇 번이든 붙어 보자',
+    lead: '도전 횟수에 끝이 없습니다. 기술도 직접 고를 수 있습니다.',
+    items: [
+      ['변경', '한 상대에게 하루 세 번이던 공식 결투를 몇 번이든 할 수 있습니다.'],
+      ['새로', '기록과 겨루는 도전에도 기술 단추가 있습니다. 처음은 자동입니다. 기술이나 필살기를 누르면 그것을 먼저 씁니다.'],
+      ['새로', '「자동」을 누르면 「직접」으로 바뀝니다. 그러면 누른 기술만 씁니다. 싸움터를 누르면 그 자리로 갑니다.']
+    ] },
   { ver: '7.3.1', date: '2026-12-26', tag: '전투', title: '저 녀석한테 써!',
     lead: '“불씨 아껴 두랬지, 지팡이로 끝까지 패랬느냐?”',
     items: [
@@ -61596,18 +61603,19 @@ DS.arenaDuel = function (a, b, o) {
     }
     return kill0.call(this, v, by);
   };
-  if (o.live) {
+  if (o.live || o.ctl) {      // ctl (7.3.2): 기록과 겨룰 때도 내 쪽 기술을 골라 쓴다
+    D.picked = { arA: null, arB: null };
     D.live = { arA: { man: 0, ult: 0 }, arB: { man: 0, ult: 0 } };      // 7.2.0: 처음부터 스스로 기술을 쓴다. 누른 기술이 언제나 먼저다
     var ais0 = sim.aiSkill;
     sim.aiSkill = function (u, foes, dry) { var Lm = D.live[u.id]; if (Lm && Lm.man && !dry) return false; return ais0.apply(this, arguments); };
     // 명령 하나 (두 기기가 같은 틱에 같은 차례로 넣는다). op: k 기술 예약(a = 몇 번째 기술) · u 필살기 · m 이동(a, b 칸) · a 자동(a = 1 켬) · s 예약 지우기
     D.cmd = function (side, op, a, b) {
       var u = side === 'arB' ? D.B : D.A, Lm = D.live[u.id]; if (!u || D.done) return false;
-      if (op === 'k') { var sk = (u.skills || [])[a | 0]; if (!sk || !SK[sk] || SK[sk].ult) return false; sim.reserve(u.id, u.rsv === sk ? null : sk); return true; }
+      if (op === 'k') { var sk = (u.skills || [])[a | 0]; if (!sk || !SK[sk] || SK[sk].ult) return false; var same = D.picked[u.id] === sk && u.rsv === sk; D.picked[u.id] = same ? null : sk; sim.reserve(u.id, same ? null : sk); return true; }
       if (op === 'u') { if (!u.ult) return false; Lm.ult = Lm.ult ? 0 : 1; return true; }
       if (op === 'm') { a |= 0; b |= 0; if (!sim.inb(a, b)) return false; u.order = { t: 'move', x: a, y: b }; u.holdT = 0; return true; }
-      if (op === 'a') { Lm.man = a ? 0 : 1; if (!Lm.man) { Lm.ult = 0; sim.reserve(u.id, null); } return true; }
-      if (op === 's') { Lm.ult = 0; sim.reserve(u.id, null); u.order = null; return true; }
+      if (op === 'a') { Lm.man = a ? 0 : 1; Lm.ult = 0; D.picked[u.id] = null; sim.reserve(u.id, null); return true; }
+      if (op === 's') { Lm.ult = 0; D.picked[u.id] = null; sim.reserve(u.id, null); u.order = null; return true; }
       return false;
     };
     // 두 기기의 싸움이 같은지 견주는 값 (정수만)
@@ -61910,7 +61918,7 @@ function fightHtml() {
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
-    (ST.hall && ST.hall.live ? '<div class="ar-ctl lv">' + ST.hall.live.ctlHtml() : '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button>') + (ST.hall && ST.hall.live ? '' : ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
+    (ST.hall && ST.hall.live ? '<div class="ar-ctl lv">' + ST.hall.live.ctlHtml() : ST.hall && DS.duelPad ? '<div class="ar-ctl lv">' + DS.duelPad.html : '<div class="ar-ctl"><button class="sy" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button>') + (ST.hall && (ST.hall.live || DS.duelPad) ? '' : ST.T || ST.hall ? '<button class="sy" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy" data-ar="quit"><b>✕</b><small>그만</small></button>') + '</div>' +
     introHtml(a, b) + '<div class="ar-res" hidden></div></div>';
 }
 function card(e, i) {
@@ -61929,6 +61937,7 @@ function onClick(ev) {
   var k = t.dataset.ar;
   if (k === 'x') { DS.arenaClose(); return; }
   if (k === 'exp') { DS.expOpen(); return; }
+  if (k === 'lv' && ST.hall && !ST.hall.live && ST.pad) { if (ST.phase === 'fight') ST.pad.press(t, ST.D, function (op, a, b) { return ST.D.cmd('arA', op, a, b); }, 0); return; }
   if (k === 'lv' && ST.hall && ST.hall.live) { if (ST.phase === 'fight') ST.hall.live.click(t, ST.D, ST.view); return; }
   if (k === 'rps') {      // 7.0.0 가위바위보를 낸다
     var Dr = ST.D, pr = +t.dataset.p, ir = +t.dataset.id; if (!Dr || !Dr.rps || Dr.rps.id !== ir || ST.rpk && ST.rpk.id === ir) return;
@@ -61958,10 +61967,10 @@ function start() {
   var a = specFor(ST.sel[0]), b = specFor(ST.sel[1]);
   if (!a || !b) { U().toast('그 사람을 세울 수 없다'); ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.scr = 'fight'; ST.pause = false; draw();
-  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
+  var D = DS.arenaDuel(a, b, ST.T ? { luck: ST.luck } : ST.hall ? { seed: ST.hall.seed || 0, live: ST.hall.live ? 1 : 0, ctl: 1, rps: { me: 'arA' } } : undefined); if (!D) { ST.scr = ST.T ? 'tbr' : 'pick'; draw(); return; }
   ST.D = D; ST.phase = 'intro'; ST.koAt = 0; ST.said = {}; ST.stdSig = ''; ST.half = 0;
   var cv = ST.root.querySelector('.ar-cv'), V = new DS.View(cv);
-  ST.view = V; V.mtag = 'all'; V.liveDuel = !!D.live;      // 실시간 결투는 두 기기가 같은 걸음으로 간다
+  ST.view = V; V.mtag = 'all'; V.liveDuel = !!(ST.hall && ST.hall.live);      // 실시간 결투는 두 기기가 같은 걸음으로 간다
   ST.rpk = null;
   V.setScene(D.sim, { rows: AR.map, theme: 'highland', seed: 39, pois: [], decor: [] });
   V.focus = null; V.inset = { top: 0, bottom: 0 };
@@ -62029,6 +62038,7 @@ function hud() {
     });
   });
   if (D.mo && DS.rpsView && ST.phase !== 'done') {
+    if (!ST.hall.live && DS.duelPad) { if (!ST.pad) ST.pad = DS.duelPad.make('arA', 1); ST.pad.hud(D, r, performance.now()); }
     var me = ST.hall.live && ST.hall.live.side ? ST.hall.live.side : 'arA';
     DS.rpsView({ D: D, me: me, root: r, view: ST.view, say: castSay, pend: ST.rpk, name: function (s) { return nameOf(s === 'arA' ? D.A : D.B); } });
   }
@@ -62082,9 +62092,9 @@ DS.arenaHallDuel = function (o) {
   if (g.view && !own(g.view, 'frame')) { g.view.frame = function () {}; ST.viewOff = true; }
   ov.onclose = closeUp;
   ST.root.addEventListener('click', onClick);
-  if (o.live) ST.root.addEventListener('pointerdown', function (ev) {      // 실시간: 싸움터를 찍으면 그 칸으로 간다
-    if (!ST || !ST.hall || !ST.hall.live || ST.phase !== 'fight' || !ST.view || !ev.target.closest || !ev.target.closest('.ar-cv')) return;
-    var tl = ST.view.tileAt(ev.clientX, ev.clientY); ST.hall.live.tap(tl.x, tl.y, ST.D, ST.view);
+  ST.root.addEventListener('pointerdown', function (ev) {      // 싸움터를 찍으면 그 칸으로 간다
+    if (!ST || !ST.hall || !(ST.hall.live || ST.pad) || ST.phase !== 'fight' || !ST.view || !ev.target.closest || !ev.target.closest('.ar-cv')) return;
+    var tl = ST.view.tileAt(ev.clientX, ev.clientY); if (ST.hall.live) ST.hall.live.tap(tl.x, tl.y, ST.D, ST.view); else if (!ST.pause && !ST.D.rps) ST.pad.tap(tl.x, tl.y, ST.D, ST.view, function (op, a, b) { return ST.D.cmd('arA', op, a, b); });
   });
   start();
   return ov;
@@ -101550,7 +101560,7 @@ DS.journeyAfter = function (s, action) {
 //   · 친구: 친구 코드(6글자)로 찾는다. 코드는 계정 번호에서 정해진다 (바뀌지 않는다). 친구는 20명까지.
 //   · 결투: 내 챔프 대 친구의 챔프. 연무장 엔진(DS.arenaDuel) 그대로 · 상대가 꺼져 있어도 그 챔프를 AI 가 움직인다 (비동기).
 //     전투력이 비슷하면(약한 쪽이 강한 쪽의 80% 이상) 공식 결투: 기록에 남고 상대에게도 알려진다. 아니면 연습 결투: 아무것도 남지 않는다.
-//     공식 결투는 한 상대에게 하루 3번까지 (한국 시간). 싸우다 창을 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다).
+//     7.3.2 (주인의 말): 도전 횟수에 끝이 없다 (전에는 한 상대에게 하루 세 번까지). 싸우다 창을 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다).
 //   · 떠나 있는 동안 생긴 일: 남이 내 챔프에게 도전한 결과를 그 사람의 전당 문서에서 읽어 와 알려 준다. 뚫린 판에는 복수전 한 번 (하루 횟수를 쓰지 않는다).
 //   · 저장소: hall/{uid} 한 문서 (공개 읽기 · 본인만 쓰기). 남이 쓴 것은 믿지 않는다: 이름은 거르개 · 챔프는 연무장의 거르개(DS.arenaChampRow)로 병과 · 레벨 기준치에 묶는다.
 //     결과는 도전한 쪽이 제 문서에 적는다 (남의 문서에는 못 쓴다). 지금은 친구끼리의 판이라 그 정도로 믿는다.
@@ -101558,10 +101568,10 @@ DS.journeyAfter = function (s, action) {
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
+var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: Infinity, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
 var T = DS.HALL_TXT = {
   title: '전설의 전당', keeper: '전당지기', rowSub: '누구와나 챔프끼리 겨루기',
-  tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 한 상대와 공식 결투는 하루 세 번이다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
+  tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 몇 번이든 도전할 수 있다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
   pt: function (n) { return n.toLocaleString() + '점'; }, next: function (nm, n) { return nm + '까지 ' + n + '점'; }, top: '가장 높은 패다', stake: function (w, l) { return '이기면 +' + w + '점, 지면 -' + l + '점'; },
   firstWin: function (g) { return '오늘의 첫 승리. 골드 +' + g.toLocaleString(); }, tierUp: function (nm) { return nm + '에 올랐다'; }, tierGift: function (g, t) { return (g ? '골드 +' + g.toLocaleString() : '') + (g && t ? ', ' : '') + (t ? '모집권 ' + t + '장' : ''); },
   none: '아직 전당에 올린 사람이 없다.', noneSub: '맹주나 가주 한 사람을 지금 모습 그대로 올린다. 다른 사람들이 그 챔프와 겨룬다.',
@@ -101572,7 +101582,7 @@ var T = DS.HALL_TXT = {
   add: '친구 찾기', addPh: '친구 코드 6글자', addGo: '찾기', addBad: '친구 코드는 영어와 숫자 6글자다.', addMe: '내 코드다.', addNo: '그 코드의 전당을 찾지 못했다. 친구가 챔프를 올리고 게임을 켜 두었는지 물어본다.',
   addFull: '친구는 20명까지다.', addHas: '이미 친구다.', added: function (n) { return n + '의 전당을 친구로 등록했다.'; },
   friends: '친구의 전당', noFriends: '아직 친구가 없다. 친구 코드를 주고받는다.', gone: '오래 접속하지 않았다', noChamp: '아직 챔프를 올리지 않았다',
-  fight: '도전', practice: '연습', official: '공식', today: function (n) { return '오늘 ' + n + '/' + H.daily; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
+  fight: '도전', practice: '연습', official: '공식', today: function (n) { return n ? '오늘 ' + n + '번 겨뤘다' : '오늘 처음이다'; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
   news: '소식', noNews: '아직 소식이 없다.', rev: '복수전',
   off: '전당은 온라인에 로그인해야 열린다. 챔프는 지금도 올릴 수 있다.', load: '전당을 불러오는 중', err: '전당을 불러오지 못했다.', stale: '새로 불러오지 못했다. 조금 전 모습이다.', retry: '다시 불러오기', quitLose: '결투 도중에 나가서 진 것으로 적혔다.', shut: '전당 문이 아직 닫혀 있다 (저장소 준비 중).',
   needChamp: '먼저 내 챔프를 전당에 올린다.', limit: '이 상대와는 오늘 공식 결투를 다 했다. 연습 결투는 할 수 있다.',
@@ -101892,7 +101902,7 @@ DS.hallCan = function (s, id, revKey) {
   var dl = DS.hallDelta(b.pt, row.pt); out.pw = dl.win; out.pl = dl.lose; out.tp = row.pt;
   if (!powOK) out.pw = Math.min(out.pw, H.weakWin);      // 점수만 높고 챔프는 훨씬 약하다: 이겨도 조금만 얻는다 (약한 챔프를 세워 점수를 퍼 줄 수 없다)
   var g = revKey && revCount(b, id) < 1 ? b.lg.filter(function (x) { return x.k === revKey && x.id === id && x.w && !x.rv; })[0] : null;      // 복수전은 한 상대와 하루 한 번
-  out.left = Math.max(0, H.daily - dayCount(b, id));
+  out.n = dayCount(b, id); out.left = Math.max(0, H.daily - out.n);
   out.rev = !!g; out.off = inRange && (out.rev || out.left > 0); out.ok = true;
   out.why = !inRange ? T.rangeNo : !out.off ? T.limit : T.rangeOk;
   return out;
@@ -102023,7 +102033,7 @@ function foeRow(s, row, opt) {
   var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
   return '<li class="hlrow' + (opt.me ? ' me' : '') + '">' + (opt.n ? '<i class="hlno num">' + opt.n + '</i>' : '') + '<span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + (c && famOf(row) ? '<i class="hlfam">' + esc(famOf(row)) + '의</i> ' : '') + esc(c ? c.name : row.name || opt.fn || '???') + '</b><small>' +
     (c ? DS.hallFame(row.id, opt.me) + '</small><small>' + (opt.me ? T.me + ' · ' : '') + c.tier + '단 · 전투력 ' + fmt(c.pow) + (opt.me ? '' : ' · ' + T.wl(row.wl[0] + row.dr[0], row.wl[1] + row.dr[1])) : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + (opt.blank ? T.err : T.gone) : opt.blank ? T.err : T.gone)) + '</small>' +
-    (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(H.daily - can.left)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
+    (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(can.n)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
     '<span class="hlact">' + (can && can.ok ? '<button class="btn small' + (can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(row.id) + '">' + (can.off ? T.fight : T.practice) + '</button>' : '') +
     (can && can.ok && DS.liveReady && DS.liveReady() && (opt.fr || DS.liveOnline(row.id)) ? '<button class="btn small lvb' + (DS.liveOnline(row.id) ? ' on' : '') + '" data-hl="live" data-id="' + esc(row.id) + '">' + DS.LIVE_TXT.btn + '</button>' : '') +
     (opt.del ? '<button class="hlx" data-hl="del" data-id="' + esc(row.id) + '" aria-label="' + T.del + '">' + (FOLD.del === row.id ? T.delAgain : '✕') + '</button>' : '') + '</span></li>';
@@ -102204,7 +102214,7 @@ function letter(can, id, go) {
   var side = function (r, who, cls) { return '<div class="hlside ' + cls + '"><span class="hlcr2">' + crestOf(r, 26) + '</span><span class="hlsp2">' + sprOf(r, 3) + '</span><b>' + esc(whoOf(who, r.name)) + '</b><small>' + esc(cls === 'L' ? '나' : '상대') + '</small><small class="num">' + r.tier + '단 · ' + fmt(r.pow) + '</small></div>'; };
   var o = U().overlay('<div class="hlletter' + (quiet ? ' calm' : '') + '"><div class="hlscroll"><i class="hlrod T" aria-hidden="true"></i><div class="hlpaper"><p class="hltag3">' + T.letter + '</p>' +
     '<div class="hlvs">' + side(me, allyOf(sv()), 'L') + '<i class="hlvsx">VS</i>' + side(th, can.own || famOf(row), 'R') + '</div>' +
-    '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(H.daily - can.left) : can.rev ? ' 복수전이라 하루 횟수를 쓰지 않는다.' : '') + '</p>' +
+    '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(can.n) : can.rev ? ' 복수전이다.' : '') + '</p>' +
     (can.off ? '<p class="hlstake num">' + T.stake(can.pw, can.pl) + '</p>' : '') +
     '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.letter)) + '</p></div><i class="hlrod B" aria-hidden="true"></i></div>' +
     (can.lv ? '<button class="btn wide hllv" data-hl3="live"><i class="onl-dot"></i>지금 접속 중이다. 실시간으로 도전</button>' : '') +
@@ -102428,7 +102438,7 @@ var T = DS.LIVE_TXT = {
   voidT: '두 기기의 싸움이 어긋나 무효가 됐다. 기록도 점수도 없다.', lostT: '상대의 소식이 끊겼다. 여기서부터는 따로 싸운다. 상대 챔프는 자동이다.', byeT: '상대가 나갔다.',
   awayT: '화면이 8초 넘게 멈춰 있었다. 나간 것으로 적혔다.', noOpen: '싸움터를 열지 못했다. 이 판은 없던 일이 된다.',
   quit: '나가기', quitAsk: '한 번 더 누르면 나간다. 나가면 진다.', meTag: '나',
-  auto: '자동', man: '직접', ult: '필살기', move: '이동', rsv: '준비', cd: function (n) { return n + '초'; }, mp: '마나', wait: '상대를 기다리는 중',
+  auto: '자동', man: '직접', ult: '필살기', move: '이동', rsv: '먼저 쓴다', noMp: '마나 부족', toMan: '눌러서 직접', toAuto: '눌러서 자동', isAuto: '이제 스스로 기술을 쓴다', isMan: '이제 누른 기술만 쓴다', cd: function (n) { return n + '초'; }, mp: '마나', wait: '상대를 기다리는 중',
   resOut: '상대가 나가서 이겼다', resVoid: '무효'
 };
 function U() { return DS.ui; }
@@ -102696,9 +102706,56 @@ function onBye() {
   var D = sess.D; if (!D) { sess.byeEarly = 1; return; }
   if (!D.done) { D.win = sess.role === 'host' ? 'arA' : 'arB'; D.how = 'out'; D.done = true; U().toast(T.byeT, 3200); }
 }
+// ── 기술 단추 줄 (7.3.2: 실시간과 기록 도전이 같이 쓴다) ──
+//   처음은 자동이다. 기술을 누르면 그것을 가장 먼저 쓰고, 「자동」을 누르면 「직접」이 되어 누른 기술만 쓴다. solo = 기록과 겨룰 때 (멈춤 · 결과만이 같은 줄에 선다)
+function Pad(side, solo) {
+  var hudAt = 0, pend = {}, my = function (D) { return side === 'arB' ? D.B : D.A; };
+  function bar(D, root) {
+    var el = root.querySelector('.lvbar'); if (!el) return;
+    var u = my(D), SKL = DS.SKILLS, h = '';
+    (u.skills || []).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult || i > 9) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
+    if (u.ult && SKL[u.ult]) h += '<button class="sy lvk lvu" data-ar="lv" data-op="u"><b>' + T.ult + '</b><small>&nbsp;</small></button>';
+    h += '<button class="sy lvk lva" data-ar="lv" data-op="a"><b>' + T.auto + '</b><small>&nbsp;</small></button>';
+    h += solo ? '<button class="sy lvk" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy lvk" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy lvk lvq" data-ar="lv" data-op="q"><b>' + T.quit + '</b><small>&nbsp;</small></button>';
+    el.innerHTML = h; el.dataset.on = '1';
+    var hp = root.querySelector('.ar-hp.' + (side === 'arA' ? 'L' : 'R') + ' b'); if (!solo && hp && !hp.dataset.me) { hp.dataset.me = '1'; hp.insertAdjacentHTML('beforeend', ' <i class="lvme">' + T.meTag + '</i>'); }
+  }
+  return {
+    pend: pend,
+    hud: function (D, root, now) {
+      if (now - hudAt < 180) return false; hudAt = now;
+      var el = root.querySelector('.lvbar'); if (!el) return false; if (!el.dataset.on) bar(D, root);
+      var u = my(D), Lm = D.live[u.id], SKL = DS.SKILLS;
+      el.querySelectorAll('.lvk[data-op]').forEach(function (b) {
+        var op = b.dataset.op, sm = b.querySelector('small'), txt = '', on = false, dim = false;
+        if (op === 'k') {
+          var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
+          on = u.rsv === id && D.picked[u.id] === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.noMp : need ? T.mp + ' ' + Math.round(need) : '';
+        } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
+        else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = Lm.man ? T.toAuto : T.toMan; }
+        else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
+        if (pend[op + (b.dataset.i || '')] > now) on = true;
+        b.classList.toggle('on', on); b.classList.toggle('dim', dim && !on); if (sm && txt) sm.textContent = txt; else if (sm) sm.innerHTML = '&nbsp;';
+      });
+      return true;
+    },
+    press: function (t, D, send, ms) {
+      if (D.done) return; var op = t.dataset.op, Lm = D.live[side], ok = false;
+      if (op === 'k') { ok = send('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + ms; }
+      else if (op === 'u') { ok = send('u', 0, 0); pend.u = performance.now() + ms; }
+      else if (op === 'a') { ok = send('a', Lm.man ? 1 : 0, 0); if (ok) U().toast(Lm.man === (ms ? 1 : 0) ? T.isAuto : T.isMan, 2200); }
+      A(ok ? 'tap' : 'deny'); hudAt = 0;
+    },
+    tap: function (x, y, D, view, send) {
+      if (D.done || !D.sim.inb(x, y)) return;
+      if (send('m', x, y)) { A('tap'); try { view.float(x, y, T.move, '#9fd0ff', { dy: -6, life: 0.8, s: 0.9 }); } catch (e) {} }
+    }
+  };
+}
+DS.duelPad = { html: '<div class="lvbar"></div>', make: Pad };
 // ── 연무장이 부르는 것들 ──
 function hooks(sess) {
-  var my = function (D) { return sess.role === 'host' ? D.A : D.B; }, hudAt = 0, pend = {};
+  var pad = Pad(sess.role === 'host' ? 'arA' : 'arB'), pend = pad.pend;
   function ensure(D) {
     if (sess.core) return sess.core;
     sess.D = D; sess.core = new Core(sess.role, D, sess.kindCfg.dly);
@@ -102707,31 +102764,8 @@ function hooks(sess) {
     if (sess.byeEarly) { D.win = sess.role === 'host' ? 'arA' : 'arB'; D.how = 'out'; D.done = true; }
     return sess.core;
   }
-  function bar(D, root) {
-    var el = root.querySelector('.lvbar'); if (!el) return;
-    var u = my(D), SKL = DS.SKILLS, h = '';
-    (u.skills || []).slice(0, 8).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
-    if (u.ult && SKL[u.ult]) h += '<button class="sy lvk lvu" data-ar="lv" data-op="u"><b>' + T.ult + '</b><small>&nbsp;</small></button>';
-    h += '<button class="sy lvk lva" data-ar="lv" data-op="a"><b>' + T.man + '</b><small>조작</small></button>';
-    h += '<button class="sy lvk lvq" data-ar="lv" data-op="q"><b>' + T.quit + '</b><small>&nbsp;</small></button>';
-    el.innerHTML = h; el.dataset.on = '1';
-    var hp = root.querySelector('.ar-hp.' + (sess.role === 'host' ? 'L' : 'R') + ' b'); if (hp && !hp.dataset.me) { hp.dataset.me = '1'; hp.insertAdjacentHTML('beforeend', ' <i class="lvme">' + T.meTag + '</i>'); }
-  }
   function hud(D, root, now) {
-    if (now - hudAt < 180) return; hudAt = now;
-    var el = root.querySelector('.lvbar'); if (!el) return; if (!el.dataset.on) bar(D, root);
-    var u = my(D), Lm = D.live[u.id], SKL = DS.SKILLS;
-    el.querySelectorAll('.lvk').forEach(function (b) {
-      var op = b.dataset.op, sm = b.querySelector('small'), txt = '', on = false, dim = false;
-      if (op === 'k') {
-        var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
-        on = u.rsv === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.mp : need ? T.mp + ' ' + Math.round(need) : '';
-      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
-      else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = '조작'; }
-      else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
-      if (pend[op + (b.dataset.i || '')] > now) on = true;
-      b.classList.toggle('on', on); b.classList.toggle('dim', dim && !on); if (sm && txt) sm.textContent = txt; else if (sm) sm.innerHTML = '&nbsp;';
-    });
+    if (!pad.hud(D, root, now)) return;
     var cast = root.querySelector('.ar-tcast span');
     if (cast && sess.role === 'guest' && sess.core && !sess.core.solo && sess.core.tick > sess.core.hz && !D.done) { if (!sess.stall) sess.stall = now; if (now - sess.stall > 1200) cast.textContent = T.wait; } else sess.stall = 0;
   }
@@ -102759,17 +102793,10 @@ function hooks(sess) {
     },
     click: function (t, D) {
       var c = sess.core; if (!c || D.done) return;
-      var op = t.dataset.op, u = my(D), Lm = D.live[u.id], ok = false;
-      if (op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
-      if (op === 'k') { ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'u') { ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'a') ok = c.input('a', Lm.man ? 1 : 0, 0);
-      A(ok ? 'tap' : 'deny');
+      if (t.dataset.op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
+      pad.press(t, D, function (op, a, b) { return c.input(op, a, b); }, c.dly * LV.tick + 300);
     },
-    tap: function (x, y, D, view) {
-      var c = sess.core; if (!c || D.done || !D.sim.inb(x, y)) return;
-      if (c.input('m', x, y)) { A('tap'); try { view.float(x, y, T.move, '#9fd0ff', { dy: -6, life: 0.8, s: 0.9 }); } catch (e) {} }
-    },
+    tap: function (x, y, D, view) { var c = sess.core; if (c) pad.tap(x, y, D, view, function (op, a, b) { return c.input(op, a, b); }); },
     leave: leave
   };
 }
@@ -102833,7 +102860,7 @@ DS.rpsAttach = function (D, o) {
   function dist(x, y, f) { return Math.abs(x - f.x) + Math.abs(y - f.y); }
   function step(u) {      // 발놀림 하나. true = 이번 생각은 걸음에 썼다
     if (u.order && u.order.foot) { if (sim.runOrder(u)) return true; u.order = null; u.holdT = 0; }
-    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man)) return false;
+    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man && u.holdT > sim.t)) return false;      // 직접 고를 때도 발놀림은 스스로 한다 (찍은 자리에 막 섰으면 지킨다)
     var f = u === D.A ? D.B : D.A, far = sim.reach(u), d = dist(u.x, u.y, f), dz = sim.dz && sim.dz[u.side], list, i, x, y, k, C = [], want;
     foot[u.id] = sim.t + MV.foot[0] + sim.rand() * (MV.foot[1] - MV.foot[0]);
     if (d > far + 1) return false;      // 아직 다가가는 중이다
@@ -102848,7 +102875,9 @@ DS.rpsAttach = function (D, o) {
   }
   var show = { arA: { t: 3, n: {}, k: null, at: 0 }, arB: { t: 4.5, n: {}, k: null, at: 0 } };
   function turn(u) {      // 가진 기술을 돌아가며 꺼낸다: 덜 쓴 것 먼저, 같으면 앞의 것(높은 단의 큰 기술)
-    var w = show[u.id]; if (D.live && D.live[u.id].man) return;
+    var w = show[u.id], pk = D.picked; if (pk && pk[u.id] && u.rsv !== pk[u.id]) pk[u.id] = null;      // 고른 기술을 썼다
+    if (pk && pk[u.id] && w.k === pk[u.id]) w.k = null;
+    if (D.live && D.live[u.id].man) return;
     if (w.k && (u.rsv !== w.k || sim.t - w.at > MV.give)) { if (u.rsv === w.k) { sim.reserve(u.id, null); w.n[w.k] = (w.n[w.k] || 0) + 1; } w.k = null; w.t = sim.t + MV.turn * 0.5; }
     if (w.k || u.rsv || sim.t < w.t) return;
     var best = null; (u.skills || []).forEach(function (id) { var K = DS.SKILLS[id]; if (!K || K.ult || u.cd[id] > 0 || (u.mp || 0) < DS.skMpU(u, K)) return; if (best == null || (w.n[id] || 0) < (w.n[best] || 0)) best = id; });
