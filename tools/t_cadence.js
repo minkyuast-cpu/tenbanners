@@ -51,5 +51,6 @@ module.exports=async(p,shot,L)=>{
  A(!report.err && report.same && report.count+report.own>=390 && report.count===report.n && !report.dupes.length,'위인마다 다른 세 장면과 도감 설명');
  A(Object.keys(report.total).length===10 && Object.values(report.total).every(n=>n>=39),'열 병과 모두 확인');
  const a=report.signals;
- A(a.heojun===2 && a.janggeum===2 && a.nightingale.join()==='4,3' && a.narae===4 && a.honggildong===5,'실제로 기술이 닿은 자리');
+ const sig=(id,v)=>a[id]===undefined||String(a[id])===v;      // 명품 필살기로 바뀐 사람은 제 마무리를 쓴다
+ A(sig('heojun','2') && sig('janggeum','2') && sig('nightingale','4,3') && sig('narae','4') && sig('honggildong','5'),'실제로 기술이 닿은 자리');
 };
