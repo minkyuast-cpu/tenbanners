@@ -12204,6 +12204,14 @@ html body #app#app .orow .obtn { grid-column: 1 / -1; display: flex; gap: 8px; m
 html body #app#app .orow .obtn .btn { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0; padding: 0 6px; white-space: nowrap; }
 html body #app#app .orow .obtn .olv { flex: 1.35 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
 html body #app#app .lvask .lvheld { margin: 0; color: #ffe08a; font-size: 14px; }
+
+/* 7.2.0 결투: 행동력 · 마나 · 필살 막대 */
+.ar-vb { grid-column: 1 / 3; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 5px; height: 13px; font-style: normal; } .ar-vb[hidden] { display: none; }
+.ar-vb small { font: 600 12px/13px var(--f-ui); color: #c9c3d8; white-space: nowrap; } .ar-vb q { quotes: none; position: relative; height: 6px; border-radius: 3px; background: #2a2440; overflow: hidden; } .ar-vb q::before, .ar-vb q::after { content: none; }
+.ar-vb u { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 3px; text-decoration: none; } .ar-vb.g u { background: linear-gradient(90deg, #f0a23a, #ffe07a); } .ar-vb.m u { background: linear-gradient(90deg, #3f7fe0, #7fd0ff); } .ar-vb.u u { background: linear-gradient(90deg, #a04ae0, #ff8ad8); }
+.ar-vb.u.full q { box-shadow: 0 0 8px #ff8ad8; } .ar-vb.u.full u { background: #ffe4f7; }
+.ar-hp.R .ar-vb { grid-template-columns: minmax(0, 1fr) 26px; } .ar-hp.R .ar-vb small { grid-column: 2; grid-row: 1; text-align: right; } .ar-hp.R .ar-vb q { grid-column: 1; grid-row: 1; } .ar-hp.R .ar-vb u { left: auto; right: 0; }
+html body #app#app .lvbar { display: flex; flex-wrap: wrap; gap: 6px; } html body #app#app .lvbar .lvk { flex: 1 1 22%; min-width: 0; min-height: 46px; }
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -13409,13 +13417,23 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '7.1.1';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '12.1.1';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '7.2.0';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '12.2.0';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '7.2.0', date: '2026-12-26', tag: '도전', title: '가진 것을 다 꺼내라',
+    lead: '도전 결투에서 저마다 가진 기술을 모두 쓰고, 움직이면서 싸웁니다.',
+    items: [
+      ['고침', '영웅의 고유기와 전설 장비의 효과가 도전 결투에서 빠져 있던 것을 고쳤습니다.'],
+      ['고침', '오른쪽에 선 사람의 마나가 싸우는 동안 차지 않던 것을 고쳤습니다. 이제 둘 다 똑같이 찹니다.'],
+      ['변경', '가진 기술을 돌아가며 씁니다. 상대 둘레를 돌고, 물러났다 다시 붙고, 멀리 싸우는 영웅은 거리를 벌립니다.'],
+      ['새로', '체력 아래에 행동, 마나, 필살 막대가 보입니다.'],
+      ['변경', '기세가 행동력과 마나에 이어집니다. 가위바위보를 이기면 그 자리에서 행동력과 마나가 오르고, 기세만큼 더 빨리 찹니다. 피해는 기세의 절반만큼 바뀝니다.'],
+      ['변경', '실시간 도전은 처음부터 스스로 기술을 씁니다. 단추를 누르면 그 기술을 먼저 씁니다. 「자동」을 눌러 모두 직접 고를 수도 있습니다.']
+    ] },
   { ver: '7.1.1', date: '2026-12-26', tag: '도전', title: '한 방에 끝나지 않는다',
     lead: '도전 결투가 너무 금방 끝나던 것을 고쳤습니다.',
     items: [
@@ -17624,6 +17642,17 @@ DS.cmdSpec = function (ch, hero) {
   if (f.eng) u.fx = DS.fxMerge(u.fx, f.eng);
   var L = f.lead;      // 2.2.0: 옛 「가솔의 ○○ +%」(매듭·고유 장비)는 입은 깃발 유닛 자신에게 걸린다 (가솔이 없다)
   if (L) { if (L.at) { u.atk = Math.round(u.atk * L.at); u.mag = Math.round(u.mag * L.at); } if (L.def) u.def = Math.round(u.def * L.def); if (L.res) u.res = Math.round(u.res * L.res); if (L.spd) u.spd = u.spd * L.spd; if (L.hp) { u.hp = Math.round(u.hp * L.hp); u.mhp = u.hp; } }
+  return u;
+};
+// 7.2.0 굳힌 챔프(전당 · 도전)에게 그 장비의 효과를 돌려준다. 능력치는 이미 굳힌 숫자에 들어 있으니 효과와 기술만 얹는다
+DS.gearKit = function (u, ch) {
+  var f = null; try { f = gearFx(ch); } catch (x) { f = null; } if (!f) return u;
+  if (f.trait) u.trait = f.trait; u.survX = !!f.surv; u.twin = !!f.twin;
+  if (f.passive && !u.passive) u.passive = f.passive;
+  if (f.dtype) u.dtype = f.dtype;
+  if (f.tags) f.tags.forEach(function (t) { if (u.tags.indexOf(t) < 0) u.tags = u.tags.concat([t]); });
+  if (f.skills) f.skills.forEach(function (k) { if (DS.SKILLS[k] && u.skills.indexOf(k) < 0) u.skills = u.skills.concat([k]); });
+  if (f.eng) u.fx = DS.fxMerge(u.fx || null, f.eng);
   return u;
 };
 // ───────── 소모품 ─────────
@@ -27508,7 +27537,7 @@ P.hurt = function (v, dmg, src, o) {
     v.ctrT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id });
     this.hurt(src, this.calc(v, src, v.buffs.ctr.p / 100), v, { type: v.dtype || 'phys', refl: true });
   }
-  if (DS.secondHurt && src && src.side === 'enemy' && v.side === 'ally' && !o.refl && dmg > 0 && !v.dead && !src.dead && !this.result) DS.secondHurt(this, v, src);
+  if (DS.secondHurt && src && (this.vs ? src.side !== v.side : src.side === 'enemy' && v.side === 'ally') && !o.refl && dmg > 0 && !v.dead && !src.dead && !this.result) DS.secondHurt(this, v, src);
 };
 P.heal = function (v, amt, quiet, healer) {
   if (v.dead || amt <= 0 || v.role === 'shade') return 0;      // 2.5.0: 그림자는 고칠 수 없다
@@ -28235,7 +28264,7 @@ P.attack = function (u, v, choices) {
     if (u.fx && u.fx.hitSt && !v.dead) for (var sk in u.fx.hitSt) if (this.rand() < Math.min(0.6, u.fx.hitSt[sk])) this.addStatus(v, sk, sk === 'poison' ? 8 : 6, sk === 'poison' ? 3 : 0);      // 적중 시 상태
     if (u.fx && !this.result && !u.dead) this.fxOnHit(u, v, dmg, crit);      // 전설 손질: 기본 공격의 덤
   }
-  if (landed && DS.secondHit && u.side === 'ally' && v.side === 'enemy' && !this.result && !u.dead) DS.secondHit(this, u, v, startHp);
+  if (landed && DS.secondHit && (this.vs ? u.side !== v.side : u.side === 'ally' && v.side === 'enemy') && !this.result && !u.dead) DS.secondHit(this, u, v, startHp);
   u.busy = 0.5;
   return true;
 };
@@ -29366,7 +29395,7 @@ P.tick = function (dt) {
       if (!peace && u.fx && u.fx.mpRegen && u.mmp && u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * u.fx.mpRegen);
       if (peace && u.side === 'ally' && this.mode !== 'town' && u.fx && u.fx.restGauge && u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * Math.min(3, u.fx.restGauge) * u.spd / 10);      // 2.18.0: 덤도 이제 늘 같은 빠르기(TK.regen)에 견준다 (200% = 세 배)      // 2.14.0 장비: 쉬는 동안 게이지가 더 빨리 찬다 (초마다 덤)
       if (!peace && u.fx && u.fx.hpRegen && u.hp < u.mhp) this.heal(u, u.mhp / (u.hpK || 1) * Math.min(0.02, u.fx.hpRegen), true);      // 2.1.0 장비: 싸우는 동안 HP 가 조금씩 찬다
-      if (!peace && u.fx && u.fx.curse && u.hp > u.mhp * 0.3) { u.hp = Math.max(Math.ceil(u.mhp * 0.3), u.hp - Math.max(1, Math.round(u.mhp * u.fx.curse))); u.cursed = (u.cursed || 0) + 1; }      // 2.1.0 저주받은 장비: 초마다 HP 를 잃는다 (30% 아래로는 깎지 않는다 — 쓰러뜨리지 않는다)
+      if (!peace && u.fx && u.fx.curse && u.hp > u.mhp * 0.3) { u.hp = Math.max(Math.ceil(u.mhp * 0.3), u.hp - Math.max(1, Math.round(u.mhp / (u.hpK || 1) * u.fx.curse))); u.cursed = (u.cursed || 0) + 1; }      // 2.1.0 저주받은 장비: 초마다 HP 를 잃는다 (30% 아래로는 깎지 않는다 — 쓰러뜨리지 않는다)
       if (peace && u.fxK) u.fxK = 0;      // 처치 흡혈(killDrain) 쌓인 것은 그 싸움까지
       if (u.leechAcc >= 1) { this.emit({ t: 'heal', id: u.id, v: Math.round(u.leechAcc), drain: true }); u.leechAcc = 0; }
     }
@@ -61209,7 +61238,7 @@ DS.arenaDuel = function (a, b, o) {
     return kill0.call(this, v, by);
   };
   if (o.live) {
-    D.live = { arA: { man: 1, ult: 0 }, arB: { man: 1, ult: 0 } };
+    D.live = { arA: { man: 0, ult: 0 }, arB: { man: 0, ult: 0 } };      // 7.2.0: 처음부터 스스로 기술을 쓴다. 누른 기술이 언제나 먼저다
     var ais0 = sim.aiSkill;
     sim.aiSkill = function (u, foes, dry) { var Lm = D.live[u.id]; if (Lm && Lm.man && !dry) return false; return ais0.apply(this, arguments); };
     // 명령 하나 (두 기기가 같은 틱에 같은 차례로 넣는다). op: k 기술 예약(a = 몇 번째 기술) · u 필살기 · m 이동(a, b 칸) · a 자동(a = 1 켬) · s 예약 지우기
@@ -61518,7 +61547,7 @@ function pickHtml() {
 }
 function fightHtml() {
   var a = entry(ST.sel[0]), b = entry(ST.sel[1]);
-  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i><i class="ar-ub"><u></u></i></div>'; }
+  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q></i>'; }).join('') + '</div>'; }
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
@@ -61636,7 +61665,9 @@ function hud() {
     bar.style.width = (f * 100).toFixed(1) + '%';
     var lw = parseFloat(lag.style.width || '100'); if (lw < f * 100) lw = f * 100; else lw = Math.max(f * 100, lw - 0.6); lag.style.width = lw.toFixed(1) + '%';
     el.classList.toggle('low', f < 0.3);
-    var ub = el.querySelector('.ar-ub'); ub.hidden = !u.ult; if (u.ult) { ub.querySelector('u').style.width = Math.min(100, u.uc || 0).toFixed(0) + '%'; ub.classList.toggle('full', (u.uc || 0) >= 100); }
+    [['.g', u.gauge], ['.m', u.mmp ? 100 * u.mp / u.mmp : null], ['.u', u.ult ? u.uc || 0 : null]].forEach(function (v) {      // 7.2.0 행동력 · 마나 · 필살기
+      var b = el.querySelector('.ar-vb' + v[0]), w = Math.max(0, Math.min(100, v[1] || 0)).toFixed(0); if (b.hidden !== (v[1] == null)) b.hidden = v[1] == null; if (b._w !== w) { b._w = w; b.querySelector('u').style.width = w + '%'; b.classList.toggle('full', w >= 100); }
+    });
   });
   if (D.mo && DS.rpsView && ST.phase !== 'done') {
     var me = ST.hall.live && ST.hall.live.side ? ST.hall.live.side : 'arA';
@@ -100155,8 +100186,10 @@ DS.secondInfo = function (id) {
   return {name:g.name, when:w, aim:aim, effect:effects[g.act], cd:CD};
 };
 function field(s) { return (s.mode === 'scn' || s.mode === 'zone') && s.expRound == null && !s.result; }
-function friend(a) { return a.side === 'ally' && !a.dead && !a.veil && !a.gone && !a.arena && (a.role === 'cmd' || a.role === 'merc'); }
-function foe(s, a) { return a && a.side === 'enemy' && a.hp > 0 && !a.dead && !a.veil && !a.gone && !a.arena && a.aggro && !(a.calmT > s.t || a._invT > s.t); }
+var ME = 'ally', VS = false;      // 7.2.0 도전 결투(sim.vs): 고유기를 쓰는 사람의 편에서 본다. 다른 싸움은 언제나 ally
+function see(s, side, f) { ME = s.vs ? side : 'ally'; VS = !!s.vs; try { return f(); } finally { ME = 'ally'; VS = false; } }
+function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc'); }
+function foe(s, a) { return a && (VS ? a.side !== ME && a.side !== 'neutral' : a.side === 'enemy') && a.hp > 0 && !a.dead && !a.veil && !a.gone && (VS || !a.arena && a.aggro) && !(a.calmT > s.t || a._invT > s.t); }
 function talent(u) { return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt]; }
 function memo(u) {
   if (!u._second || u._second.id !== u.wiSt) u._second = {id:u.wiSt, n:0, ready:0};
@@ -100360,7 +100393,7 @@ function fire(s,u,g,v,mate) {
   });
   if (!done.length) return;
   m.ready=s.t+CD;
-  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side==='ally'});
+  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME});
 }
 // 일회성 후속타. 새 고유기보다 먼저 꺼내야 심은 사람이 같은 칼질로 터뜨리지 않는다.
 function follow(s,u,v) {
@@ -100376,8 +100409,9 @@ function follow(s,u,v) {
     if (key==='firehand') s.addStatus(v,'burn',5,1.5,owner.id);
   });
 }
-DS.secondHit = function (s,u,v,before) {
-  if (!field(s) || !friend(u) || v.arena) return;
+DS.secondHit = function (s,u,v,before) { return see(s,u.side,function () { return hit2(s,u,v,before); }); };
+function hit2(s,u,v,before) {
+  if (!field(s) || !friend(u) || (v.arena && !VS)) return;
   var g=talent(u), t=g && g.when, m=g && memo(u), last=m && m.last, team=v._secondBy && v._secondBy!==u.id && s.t-v._secondAt<=4;
   v._secondBy=u.id; v._secondAt=s.t;
   if (m) { m.last=v.id; m.n++; }
@@ -100409,7 +100443,8 @@ DS.secondHit = function (s,u,v,before) {
   }
   if (ok) fire(s,u,g,v);
 };
-DS.secondHurt = function (s,v,src) {
+DS.secondHurt = function (s,v,src) { return see(s,v.side,function () { return hurt2(s,v,src); }); };
+function hurt2(s,v,src) {
   if (!field(s) || !friend(v) || !foe(s,src)) return;
   var close=dist(v,src)<=1, low=hp(v)<=0.5;
   allies(s).forEach(function (u) {
@@ -100424,7 +100459,8 @@ DS.secondHurt = function (s,v,src) {
     if (ok) fire(s,u,g,src,v);
   });
 };
-DS.secondCast = function (s,u) {
+DS.secondCast = function (s,u) { return see(s,u.side,function () { return cast2(s,u); }); };
+function cast2(s,u) {
   var g=talent(u);
   if (g && g.when==='cast' && field(s)) fire(s,u,g,null);
 };
@@ -101196,8 +101232,8 @@ function champRow(id, c) {
   if (r.wi && !(r.lk && r.lk[0].indexOf('wi=') >= 0)) { try { r.lk = [wiLook(r, r.wi, r.wa), '', 1]; } catch (x) {} }
   return r;
 }
-DS.hallChampRow = champRow;
-function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; } return u; }      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
+DS.hallChampRow = champRow; DS.hallSpec = function (r, key) { return specOfRow(r, key); };
+function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; u.wiSt = r.wi; } if (DS.gearKit && (r.w || r.a)) DS.gearKit(u, { cls: r.cls, L: r.L, w: r.w, a: r.a, tk: r.tk }); return u; }      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
 
 // ───────── 친구 코드 (계정 번호에서) ─────────
 var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -102231,8 +102267,7 @@ function hooks(sess) {
       if (op === 'k') {
         var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
         on = u.rsv === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.mp : need ? T.mp + ' ' + Math.round(need) : '';
-        if (!Lm.man) dim = true;
-      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); if (!Lm.man) dim = true; }
+      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
       else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = '조작'; }
       else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
       if (pend[op + (b.dataset.i || '')] > now) on = true;
@@ -102267,8 +102302,8 @@ function hooks(sess) {
       var c = sess.core; if (!c || D.done) return;
       var op = t.dataset.op, u = my(D), Lm = D.live[u.id], ok = false;
       if (op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
-      if (op === 'k') { if (!Lm.man) { A('deny'); return; } ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'u') { if (!Lm.man) { A('deny'); return; } ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
+      if (op === 'k') { ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
+      else if (op === 'u') { ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
       else if (op === 'a') ok = c.input('a', Lm.man ? 1 : 0, 0);
       A(ok ? 'tap' : 'deny');
     },
@@ -102290,14 +102325,15 @@ setTimeout(function () { DS.liveListen(); setInterval(DS.liveListen, 20000); }, 
 // 7.0.0 도전 결투의 기세 싸움 (주인의 말: 「속도를 절반으로, 체력 30퍼센트마다 가위바위보를 넣어 기세 ±20퍼센트씩 쌓이게」)
 //   · 도전 결투(전당 · 현황의 도전 · 실시간)에만 붙는다. 연무장의 집안 대결과 무술대회는 그대로다.
 //   · 둘 가운데 한 사람의 체력이 70% · 40% · 10% 아래로 내려가는 첫 순간마다 싸움이 멈추고 가위바위보를 한다 (한 판에 많아야 세 번).
-//     이긴 쪽은 주는 피해 +20%, 진 쪽은 -20%. 쌓인다 (세 번 다 이기면 +60%). 비기면 다시 한다 (두 번까지, 그래도 비기면 그대로 간다).
+//     이긴 쪽은 기세 +20%, 진 쪽은 -20%. 쌓인다 (세 번 다 이기면 +60%). 7.2.0 (주인의 말): 기세만큼 행동력과 마나가 빨리 차고, 피해는 그 절반만큼 오르내린다.
+//     이기는 순간 행동력 +30 · 마나 15%, 지는 쪽은 행동력 -20. 비기면 다시 한다 (두 번까지, 그래도 비기면 그대로 간다).
 //   · 시간이 다 되면 저절로 낸다. 실시간에서는 「무엇을 냈나」도 명령 하나(r)로 오간다: 두 기기가 같은 틱에 같은 결과를 본다. 엔진의 난수만 쓴다.
 //   · 결투의 속도(DS.DUEL_PACE)는 전의 절반이다. 엔진의 셈은 그대로고 흐르는 빠르기만 다르다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 DS.DUEL_PACE = 0.5;
-var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
+var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, dmg: 0.1, gain: 30, loss: 20, mp: 0.15, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
 // 7.1.1 (주인의 말: 「도전에서 체력을 10배는 늘려야, 너무 금방 끝나 박진감이 없다」): 체력 10배. 대신 싸움이 늘어지지 않게 every 초(엔진)마다 두 사람의 피해가 한 배씩 커진다 (열기)
 var HT = DS.DUEL_HP = { mul: 10, every: 12, max: 20, tmax: 150 };
 // 7.1.1 (주인의 말: 「10단도 11단에 비벼질 만하게」): 전투력이 모자란 쪽의 「패기」. 단이 하나 차이까지면 모자란 만큼의 pull 몫을 체력과 피해로 메워 준다. 둘 차이면 절반, 셋부터는 없다 (단을 올린 보람은 남긴다)
@@ -102307,6 +102343,11 @@ DS.duelGrit = function (a, b) {
   var gap = Math.abs((a.tier || DS.tierOfL(a.L)) - (b.tier || DS.tierOfL(b.L))), e = GR.pull[gap] || 0, lo = p[0] < p[1] ? 0 : 1, F = Math.round(100 * Math.min(GR.cap, Math.pow(p[1 - lo] / p[lo], e))) / 100;
   return F < 1.03 ? [1, 1] : lo ? [1, F] : [F, 1];
 };
+// 7.2.0 (주인의 말: 「각자 가진 기술을 쓰고, 움직이면서 싸우게」)
+//   regen: 엔진 1초에 차는 마나의 몫 (두 편이 같다. 전에는 오른쪽 사람의 마나가 싸우는 동안 전혀 차지 않았다) · again: 같은 기술을 다시 쓰기까지 (여러 기술을 돌려 쓰게)
+//   foot: 발놀림의 틈 (엔진 초). 붙어 싸우는 이는 상대 둘레를 돌거나 물러났다 다시 붙고, 멀리 싸우는 이는 거리를 벌린다. 걸음 값은 돌려준다
+var MV = DS.DUEL_MOVE = { regen: 0.012, again: 7, foot: [2.2, 3.8], back: 0.35, refund: 14,
+  turn: 5, give: 4.5 };      // turn: 이 틈마다 아직 안 쓴 기술을 하나 골라 꺼낸다 (큰 기술부터 돌아가며) · give: 이만큼 기다려도 못 쓰면 거둔다
 // a 가 b 를 이기면 1, 지면 -1, 비기면 0 (0 가위 · 1 바위 · 2 보)
 DS.rpsWin = function (a, b) { return a === b ? 0 : (a - b + 3) % 3 === 1 ? 1 : -1; };
 DS.moPct = function (n) { var p = Math.round(n * R.step * 100); return (p > 0 ? '+' : p < 0 ? '-' : '') + Math.abs(p) + '%'; };
@@ -102320,9 +102361,42 @@ DS.rpsAttach = function (D, o) {
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
-    if (w && w !== side(v) && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.step * n) * D.heat() * D.grit[w]));
+    if (w && w !== side(v) && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.dmg * n) * D.heat() * D.grit[w]));
     return hurt0.call(this, v, dmg, src, ho);
   };
+  // 기세가 한 칸 움직인다: 행동력이 차는 빠르기가 그만큼 바뀌고, 그 자리에서 행동력과 마나도 오간다
+  function shift(u, d) {
+    var n = D.mo[u.id]; u.spd = u.spd / (1 + R.step * n) * (1 + R.step * (n + d)); D.mo[u.id] = n + d;
+    u.gauge = Math.max(0, Math.min(100, u.gauge + (d > 0 ? R.gain : -R.loss))); if (d > 0 && u.mmp) u.mp = Math.min(u.mmp, u.mp + Math.round(u.mmp * R.mp));
+  }
+  sim.vs = true;      // 고유기를 두 편이 저마다 쓴다 (second.js)
+  var foot = { arA: 1.5, arB: 2.2 }, think0 = sim.think;
+  function dist(x, y, f) { return Math.abs(x - f.x) + Math.abs(y - f.y); }
+  function step(u) {      // 발놀림 하나. true = 이번 생각은 걸음에 썼다
+    if (u.order && u.order.foot) { if (sim.runOrder(u)) return true; u.order = null; u.holdT = 0; }
+    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man)) return false;
+    var f = u === D.A ? D.B : D.A, far = sim.reach(u), d = dist(u.x, u.y, f), dz = sim.dz && sim.dz[u.side], list, i, x, y, k, C = [], want;
+    foot[u.id] = sim.t + MV.foot[0] + sim.rand() * (MV.foot[1] - MV.foot[0]);
+    if (d > far + 1) return false;      // 아직 다가가는 중이다
+    var back = far > 1 || sim.rand() < MV.back; list = sim.flood(u, 4);
+    for (i = 0; i < list.length; i++) {
+      k = list[i]; x = k % sim.w; y = (k - x) / sim.w; if (sim.occ[k] || (dz && dz[k]) || (x === u.x && y === u.y)) continue; want = dist(x, y, f);
+      if (far > 1 ? want >= Math.max(2, far - 1) && want <= far && want >= d : back ? want >= 2 && want <= 3 : want === 1) C.push([x, y]);
+    }
+    if (!C.length) return false;
+    C = C[Math.min(C.length - 1, Math.floor(sim.rand() * C.length))]; u.order = { t: 'move', x: C[0], y: C[1], foot: 1 }; u.gauge = Math.min(100, u.gauge + MV.refund);
+    if (sim.runOrder(u)) return true; u.order = null; return false;
+  }
+  var show = { arA: { t: 3, n: {}, k: null, at: 0 }, arB: { t: 4.5, n: {}, k: null, at: 0 } };
+  function turn(u) {      // 가진 기술을 돌아가며 꺼낸다: 덜 쓴 것 먼저, 같으면 앞의 것(높은 단의 큰 기술)
+    var w = show[u.id]; if (D.live && D.live[u.id].man) return;
+    if (w.k && (u.rsv !== w.k || sim.t - w.at > MV.give)) { if (u.rsv === w.k) { sim.reserve(u.id, null); w.n[w.k] = (w.n[w.k] || 0) + 1; } w.k = null; w.t = sim.t + MV.turn * 0.5; }
+    if (w.k || u.rsv || sim.t < w.t) return;
+    var best = null; (u.skills || []).forEach(function (id) { var K = DS.SKILLS[id]; if (!K || K.ult || u.cd[id] > 0 || (u.mp || 0) < DS.skMpU(u, K)) return; if (best == null || (w.n[id] || 0) < (w.n[best] || 0)) best = id; });
+    if (best == null) { w.t = sim.t + 1; return; }
+    w.k = best; w.at = sim.t; w.t = sim.t + MV.turn; sim.reserve(u.id, best);
+  }
+  sim.think = function (u) { if ((u === D.A || u === D.B) && !D.done) { turn(u); if (step(u)) return; } return think0.call(this, u); };
   function open(k) { D.rps = { n: D.rn, k: k, id: D.rn * 10 + k, t: 0, pick: { arA: null, arB: null }, res: null, wait: R.wait }; }
   function limit(s) { if (D.fast) return 0; if (o.live) return D.live[s].man ? R.wait : R.auto; return s === o.me ? R.wait : R.foe; }
   function tick(w) {
@@ -102331,7 +102405,7 @@ DS.rpsAttach = function (D, o) {
       ['arA', 'arB'].forEach(function (s) { if (q.pick[s] == null && q.t >= limit(s) - 1e-6) { q.pick[s] = Math.min(2, Math.floor(sim.rand() * 3)); q.self = q.self || {}; q.self[s] = 1; } });
       if (q.pick.arA == null || q.pick.arB == null) return;
       q.res = DS.rpsWin(q.pick.arA, q.pick.arB); q.t = 0; D.rlog.push([q.n, q.pick.arA, q.pick.arB, q.res]);
-      if (q.res) { D.mo.arA += q.res; D.mo.arB -= q.res; }
+      if (q.res) { shift(D.A, q.res); shift(D.B, -q.res); }
       return;
     }
     if (!D.fast && q.t < (q.res ? R.show : R.showDraw) - 1e-6) return;
@@ -102342,7 +102416,9 @@ DS.rpsAttach = function (D, o) {
     if (wall == null) wall = (one ? 0.05 : dt) / DS.DUEL_PACE;
     if (D.rps && !D.done) { tick(wall); return sim.drain(); }
     if (!D.done) D.wt += wall;
-    var ev = step0(dt, one);
+    var was = sim.t, ev = step0(dt, one), el = sim.t - was;
+    if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
+    ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
     if (!D.done && !D.ko && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
@@ -102363,7 +102439,7 @@ DS.rpsAttach = function (D, o) {
 
 if (typeof document === 'undefined' || !DS.ui) return;
 // ───────── 화면 ─────────
-var U = DS.ui, esc = U.esc, T = { head: '가위바위보!', sub: '이기면 기세 +20%, 지면 기세 -20%', wait: '상대가 고르는 중', win: '이겼다!', lose: '졌다!', draw: '비겼다! 한 번 더!', drawEnd: '비겼다! 그대로 싸운다!', mo: '기세' };
+var U = DS.ui, esc = U.esc, T = { head: '가위바위보!', sub: '이기면 행동력과 마나가 빨리 찬다', wait: '상대가 고르는 중', win: '이겼다!', lose: '졌다!', draw: '비겼다! 한 번 더!', drawEnd: '비겼다! 그대로 싸운다!', mo: '기세' };
 function A(k) { try { U.A(k); } catch (x) {} }
 // 손 그림 (0 가위 · 1 바위 · 2 보): 장갑 낀 손을 큰 덩어리로만 그린다
 function hand(i) {
@@ -102398,7 +102474,7 @@ DS.rpsView = function (st) {
     } else {
       var r = me === 'arA' ? q.res : -q.res, L = q.pick.arA, Rr = q.pick.arB;
       el.innerHTML = '<div class="rp-c"><div class="rp-v"><span class="rp-h L"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(L) + '</i><b>' + esc(st.name('arA')) + '</b><small>' + R.names[L] + '</small></span><i class="rp-x">VS</i><span class="rp-h R"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(Rr) + '</i><b>' + esc(st.name('arB')) + '</b><small>' + R.names[Rr] + '</small></span></div>' +
-        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r) + '<small>지금 ' + DS.moPct(D.mo[me]) + '</small></p>' : '') + '</div>';
+        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r) + '<small>' + (r > 0 ? '행동력 +' + R.gain + ', 마나 +' + Math.round(R.mp * 100) + '%' : '행동력 -' + R.loss) + ' · 지금 기세 ' + (DS.moPct(D.mo[me]) || '0%') + '</small></p>' : '') + '</div>';
       el.dataset.r = r; A('tap');
     }
   }
