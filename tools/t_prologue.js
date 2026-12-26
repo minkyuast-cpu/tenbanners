@@ -1,5 +1,5 @@
 // 「서막」 (prologue.js · prolart.js · seven.js · 주인 요청): 새 판은 언제나 옛이야기부터다. 6.0 의 장면 표(0~25번)를 처음부터 끝까지 본다
-//   이름 한 칸 → 별이 하나씩 꺼진다 → 빨간 눈 → 문 → 별을 등진 열 사람 → 연설 → ✋깃발 → 「더러운 인간들…」 → 「막아라!」 → ✋바꿔 서라 하나 → 쏟아진다 → ✋바꿔 서라 둘 → 큰 빛줄기 → ✋지금!
+//   이름 한 칸 → 별이 하나씩 꺼진다 → 빨간 눈 → 문 → 별을 등진 열 사람 → 연설 → ✋깃발 → 「더러운 닌겐들…」 → 「막아라!」 → ✋바꿔 서라 하나 → 쏟아진다 → ✋바꿔 서라 둘 → 큰 빛줄기 → ✋지금!
 //     → 왕 (싸움이 얼어붙는다) → 빗나간 화살 → 훑는 빛 (맹주 둘레만 하얗다) → ✋대열 정비 셋 (아무도 안 나온다) → 나선다 → ✋일곱 글자 (뒤의 셋은 메아리가 먼저) → 킹태곤만 고개를 든다 → 약속 → ✋줄다리기 → 고요 → 날마다 왔다 → 이천 년 → 오늘 → 병과 고르는 창
 //   시간은 시험이 돌린다 (tools/vclock.js): 벽시계로 재우지 않고 상태를 기다린다. 컴퓨터가 바빠도 같은 결과가 나온다.
 //   긴 시험이라 세 묶음으로 나눠 돌릴 수 있다 (서로 기대지 않는다): PROL_PART=a (처음부터 끝까지 한 번 · 하던 판) · b (건너뛰기 · 짧게 · 끔 · 오류 · 지킴이) · c (움직임 줄이기 · 좁은 화면). 비워 두면 모두
@@ -103,7 +103,7 @@ module.exports = async (page, shot) => {
   await press(); await run(1); f = await info(); const up = f.flags.filter(x => x > 0.5).length; A(up > 1 && up < 10 && f.stars.filter(x => x > 0.8).length <= up + 1, 'the banners rise one after another (' + up + ' so far), each lighting its star'); await shot('06_rising');
   await run(1.7); f = await info(); c = await ev(() => [].map.call(document.querySelectorAll('.prol-cut p'), e => e.textContent)); A(f.flags.every(x => x > 0.9) && f.stars.every(x => x > 0.8) && f.crowd && c[0] === T.roar, 'all ten up, ten stars bright, and the whole line answers: 「' + c.join(' ') + '」'); await shot('06_up');
   // ⑥ 7번: 문 안의 소리 → 점점 많이 걸어 나온다 · 8번: 막아라
-  await until((t) => DS.prologueInfo().bubs.indexOf(t) >= 0, T.dusk[0], 20, 'the first shout'); await run(0.6); f = await info(); A(T.dusk[0] === '더러운 인간들…' && f.enemy === 0 && f.fx.eyes > 0.6 && f.caps[f.caps.length - 1] === '어스름: ' + T.dusk[0] && (await ev(() => window.__snd.some(n => /^prHorde/.test(n)))), 'hundreds of white eyes in the gate, and a voice of hundreds: 「' + T.dusk[0] + '」'); await shot('07_dusk');
+  await until((t) => DS.prologueInfo().bubs.indexOf(t) >= 0, T.dusk[0], 20, 'the first shout'); await run(0.6); f = await info(); A(T.dusk[0] === '더러운 닌겐들…' && f.enemy === 0 && f.fx.eyes > 0.6 && f.caps[f.caps.length - 1] === '어스름: ' + T.dusk[0] && (await ev(() => window.__snd.some(n => /^prHorde/.test(n)))), 'hundreds of white eyes in the gate, and a voice of hundreds: 「' + T.dusk[0] + '」'); await shot('07_dusk');
   await until((t) => DS.prologueInfo().bubs.indexOf(t) >= 0, T.dusk[1], 10, 'the second shout'); await run(0.4); await shot('07_dusk2');
   const grow = []; for (let i = 0; i < 80; i++) { f = await info(); if (f.horde && f.horde !== grow[grow.length - 1]) { grow.push(f.horde); if (grow.length === 3) await shot('07_pour'); } if (f.horde >= 56) break; await run(0.3); }
   A(grow.length >= 4 && grow[0] <= 6 && grow[grow.length - 1] >= 50 && f.simT === 0, 'the dusk walks out little by little, more each time, while the line waits: ' + grow.join(' → '));
