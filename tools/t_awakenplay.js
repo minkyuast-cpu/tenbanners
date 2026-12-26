@@ -34,7 +34,7 @@ module.exports=async(p,shot,L)=>{
      v.frame(1/60,e);
     }
     const fx=v.skfx.find(o=>o.k==='aw_motion');
-    return {events,uc:u.uc,err:DS.skfx.stat.err,form:fx?.form,phase:fx && Math.sign(fx.t-fx.wind)};
+    return {own:!!DS.SKFX[u.ult].own,n:v.skfx.length,events,uc:u.uc,err:DS.skfx.stat.err,form:fx?.form,phase:fx && Math.sign(fx.t-fx.wind)};
    },[start,end]);
    const cut=id==='musashi',a=await frame([0,cut?45:24]);
    await shot(key);
@@ -43,7 +43,7 @@ module.exports=async(p,shot,L)=>{
    const log=cut?a.events:a.events.concat(b.events);
    A(log.filter(e=>e[1]==='skill').length===1 && b.uc<5 && !b.err,'한 번 눌러 한 번 소비');
    A(log.filter(e=>e[1]==='hit').map(e=>e[0]).join()===(cut?'10,25':'29'),'기존 타격 시점 유지 '+JSON.stringify(log));
-   A(up ? (cut?a.form==='cut':a.form==='fire'&&a.phase<0&&b.phase>0) : !a.form && !b.form,'각성 끝동작 '+JSON.stringify(a));
+   A(a.own ? !a.form && !b.form && a.n>0 : up ? (cut?a.form==='cut':a.form==='fire'&&a.phase<0&&b.phase>0) : !a.form && !b.form,'각성 끝동작 '+JSON.stringify(a));
    if(up){
     await ev(id=>{DS.wiDexOpen(id);},id);await wait(400);
     await p.tap('.widet [data-show-wi="'+id+'"]',{timeout:8000});await wait(450);

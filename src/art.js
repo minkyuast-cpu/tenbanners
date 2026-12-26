@@ -84,7 +84,7 @@ function dot(g, x, y, r, col, a) { g.beginPath(); E(g, x, y, r, r); g.fillStyle 
 // ───────── 굽기: 그림 층 → 색 있는 바깥 윤곽 + 테 빛 ─────────
 function mk(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
 function finish(L, lw, o) {
-  o = o || {}; var W = L.width, out = mk(W), g = out.getContext('2d'), r = o.r || (o.olw || 1.45) * AX / 4, pop = !!DS.LUX;
+  o = o || {}; var W = L.width, out = mk(W), g = out.getContext('2d'), r = o.r || (o.olw || 1.45) * W / lw / 4, pop = !!DS.LUX;
   if (pop) r *= 1.08;      // 4.1.0 고급: 바깥 윤곽은 또렷한 검정 한 줄 (옷의 검은 선 두름처럼)
   var T = mk(W), tg = T.getContext('2d'); tg.drawImage(L, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = pop ? 'rgb(' + INKP.join(',') + ')' : 'rgba(' + INK.join(',') + ',0.86)'; tg.fillRect(0, 0, W, W);
   for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832; g.drawImage(T, Math.cos(a) * r, Math.sin(a) * r); }
@@ -99,7 +99,12 @@ function finish(L, lw, o) {
 }
 var RIMC = { s: ['#d6e2f2', 0.75], g: ['#f0cf78', 0.85], e: ['#f4e2d6', 0.55], d: ['#dfe9f8', 0.5] };      // 2.15.0: d = 어두운 땅(망각의 늪 · 잿빛 변경 …)의 적 — 달빛 같은 찬 테
 function tag(cv, lw) { cv.lw = lw; cv.toon = 1; cv.art = 1; stat.n++; stat.px += cv.width * cv.height; return cv; }
-function layer(lw) { var c = mk(lw * AX), g = c.getContext('2d'); g.scale(AX / 4, AX / 4); return c; }
+function layer(lw, scale, pad) {
+  var x = scale || AX, c = mk(lw * x + 2 * (pad || 0)), g = c.getContext('2d');
+  if (pad) g.translate(pad,pad);
+  g.scale(x / 4, x / 4);
+  return c;
+}
 DS.artTools = { mk: mk, tag: tag, stat: stat, part: part, mute: mute, blob: blob, E: E, RR: RR, poly: poly, line: line, curve: curve, dot: dot, finish: finish, layer: layer, mix: mix, rgb: rgb, css: css, sh1: sh1, sh2: sh2, lt: lt, ink: ink };
 
 // ───────── 재질 ─────────

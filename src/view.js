@@ -678,16 +678,47 @@ V.buffAll = function (cid, st, list) {
   for (i = 0; i < sim.units.length; i++) if (sim.units[i].side === cu.side && !sim.units[i].dead) n++;
   this.float(cu.x + fox(cu), cu.y + foy(cu), (list.length >= n ? '전군 ' : '아군 ') + (BUFFTXT[st] || st) + '↑', '#f6cf57', { dy: -10, delay: 0.15, life: 1.2 });
 };
+// 밀리면 발을 버티고 미끄러진다. 같은 쪽으로 잇달아 맞을 때만 처음 자국에서 잇는다.
+// 벽에 막힌 밀기에도 사건은 오므로 화면의 보간 위치가 아니라 앞서 정한 도착 칸과 비교한다.
+function shove(v, e, x, y) {
+  if (e.t!=='knock') return null;
+  var dx=x-v.tx, dy=y-v.ty, a=v.skid;
+  if (!dx && !dy) return a;
+  var join=a && a.t<.32 && a.pull===!!e.pull && dx*a.dx+dy*a.dy>0 && dx*a.dy===dy*a.dx;
+  return {x:join?a.x:v.x,y:join?a.y:v.y,dx:dx,dy:dy,pull:!!e.pull,t:0};
+}
+// 지나온 길에만 발자국 두 줄. 새 알갱이를 만들지 않고 땅에 그려 수치와 얼굴을 비워 둔다.
+function skidMark(g,v) {
+  var a=v.skid, dx=(v.x-a.x)*16, dy=(v.y-a.y)*16, len=Math.sqrt(dx*dx+dy*dy);
+  if (len<3 || v.gone || v.u.tags && v.u.tags.indexOf('fly')>=0) return;
+  var fade=Math.max(0,Math.min(1,(.62-a.t)/.38));
+  g.save();
+  g.translate(v.x*16+8,v.y*16+14); g.rotate(Math.atan2(dy,dx));
+  g.globalAlpha=.58*fade; g.fillStyle='#342036';
+  for (var i=-1;i<=1;i+=2) {
+    var w=Math.min(80,len)*(i===1?1:.84);
+    g.fillRect(-w,1.65*i-.6,w,1.2);
+  }
+  g.fillStyle=a.pull?'#86e2fa':'#ffe5a0'; g.globalAlpha=.82*fade;
+  for (var d=3;d<len && d<80;d+=16) {
+    g.fillRect(-d-1,1,2,.9); g.fillRect(-d-2,-2.4,2,.9);
+  }
+  if (v.t<1) {
+    g.fillRect(-6,2.5,4,.8); g.fillRect(-8,-3.5,5,.8);
+  }
+  g.restore();
+}
 V.handle1 = function (e, sim) {
   var self = this;
   (function () {
     var v = e.id ? self.vu[e.id] : null, u = v && v.u, on = u && self.onScreen(u.x, u.y), ux = u ? u.x + fox(u) : 0, uy = u ? u.y + foy(u) : 0;
     switch (e.t) {
       case 'spawn': u = sim.byId[e.id]; if (u) { ux = u.x + fox(u); uy = u.y + foy(u); self.vu[u.id] = self.mkVu(u, false); if (self.onScreen(u.x, u.y) && u.side === 'enemy' && sim.t > 1) { self.burst(ux, uy, FXC.dark, 8, { spd: 14 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#b181e6', r: 9, inv: true }); self.sfx('spawn'); } } break;
-      case 'move': if (v) { v.fx = v.x; v.fy = v.y; v.tx = e.x + fox(u); v.ty = e.y + foy(u); v.t = 0; v.dur = e.dur; if (on && u.side === 'ally' && u.role === 'cmd' && Math.random() < 0.3) self.sfx('step'); } break;
+      case 'move': if (v) { v.skid = null; v.fx = v.x; v.fy = v.y; v.tx = e.x + fox(u); v.ty = e.y + foy(u); v.t = 0; v.dur = e.dur; if (on && u.side === 'ally' && u.role === 'cmd' && Math.random() < 0.3) self.sfx('step'); } break;
       case 'leap': case 'knock': case 'blink':
         if (v) {
           var bx2 = e.x + fox(u), by2 = e.y + foy(u), bc2 = e.burrow ? FXC.quake : FXC.dark;
+          v.skid = shove(v,e,bx2,by2);
           if (e.t === 'blink') { self.burst(v.x, v.y, bc2, 10, { spd: 20 }); v.x = bx2; v.y = by2; v.t = 1; v.tx = bx2; v.ty = by2; self.burst(bx2, by2, bc2, e.burrow ? 16 : 10, { spd: e.burrow ? 34 : 20, up: e.burrow ? 26 : 0 }); if (e.burrow) { self.rings.push({ x: bx2, y: by2, t: 0, dur: 0.4, c: '#d8c39a', r: 12 + fox(u) * 8 }); self.shake = Math.max(self.shake, 0.2); } if (on) self.sfx(e.burrow ? 'boom' : 'blink'); }
           else { v.fx = v.x; v.fy = v.y; v.tx = bx2; v.ty = by2; v.t = 0; v.dur = e.big ? 0.32 : 0.16; if (on && e.t === 'leap') self.sfx('leap'); if (e.big && on) { self.shake = Math.max(self.shake, 0.3); self.burst(bx2, by2 + foy(u), FXC.quake, 10, { up: 16, grav: 60, spd: 30, life: 0.5, spread: 16 }); } }
         } break;
@@ -1048,7 +1079,13 @@ V.frame = function (dt, evs) {
   if (!sim) return;
   for (id in this.vu) {
     v = this.vu[id];
-    if (v.t < 1) { v.t = Math.min(1, v.t + fdt * (this.spdV || 1) / Math.max(0.01, v.dur)); v.x = v.fx + (v.tx - v.fx) * v.t; v.y = v.fy + (v.ty - v.fy) * v.t; }
+    if (v.skid && (v.skid.t += fdt * this.spdV) >= .62) v.skid = null;
+    if (v.t < 1) {
+      v.t = Math.min(1, v.t + fdt * this.spdV / Math.max(0.01, v.dur));
+      // 밀려날 때는 처음이 빠르고 당길 때는 중심에 가까워지며 빨라진다. 도착 시각은 같다.
+      var travel = !v.skid || this.calmN ? v.t : v.skid.pull ? v.t*v.t : v.t*(2-v.t);
+      v.x = v.fx + (v.tx - v.fx) * travel; v.y = v.fy + (v.ty - v.fy) * travel;
+    }
     if (v.flash > 0) v.flash -= fdt;
     if (v.alpha < 1 && v.dying < 0) v.alpha = Math.min(1, v.alpha + dt * 4);
     if (v.lunge) { v.lunge.t += fdt / 0.22; if (v.lunge.t >= 1) v.lunge = null; }
@@ -1081,6 +1118,7 @@ V.frame = function (dt, evs) {
   if (this.snap) { this.cam.x = tx; this.cam.y = ty; this.snap = false; }
   else { var a = Math.min(1, dt * 8); this.cam.x += (tx - this.cam.x) * a; this.cam.y += (ty - this.cam.y) * a; }
   var sx = 0, sy = 0;
+  if (this.shake > 0 && calmFx()) this.shake = 0;      // 움직임 줄이기에서는 맞는 흔들림도 없다
   if (this.shake > 0) { this.shake -= dt; sx = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); sy = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); }
   if (this.fin) sx = 0;      // 32화 마지막 싸움에는 좌우 떨림이 없다 (주인 결정)
   var s = this.dpr * k, ox = -Math.round((this.cam.x + sx) * s), oy = -Math.round((this.cam.y + sy) * s);
@@ -1104,7 +1142,7 @@ V.frame = function (dt, evs) {
   if (this.graves && this.graves.length && this.drawGraves) this.drawGraves(g, dt);
   // 유닛 (아래쪽이 나중에)
   var list = [], cx0 = this.cam.x / 16 - 5, cy0 = this.cam.y / 16 - 5, cx1 = (this.cam.x + vw) / 16 + 4, cy1 = (this.cam.y + vh) / 16 + 5;
-  for (id in this.vu) { v = this.vu[id]; if (v.u.role === 'rope') continue; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
+  for (id in this.vu) { v = this.vu[id]; if (v.u.role === 'rope') continue; if (!v.ds && (v.x < cx0 || v.x > cx1 || v.y < cy0 || v.y > cy1)) continue; if (v.skid && !this.lite && !this.calmN) skidMark(g,v); list.push(v); }      // 2.13.0: 넓어진 들판 — 화면 밖 유닛은 그리지 않는다 (둘레 네다섯 칸은 남겨 큰 몸 · 깃발이 잘리지 않게)
   for (i = 0; i < this.decor.length; i++) list.push({ decor: this.decor[i], y: this.decor[i].y, x: this.decor[i].x });
   // 5.0: 건물 · 명소 뒤에 선 유닛은 그 건물에 가려진다 (지붕 위에 선 것처럼 보이지 않게). 다만 아주 가리지는 않고 비쳐 보이게 반투명으로 덮는다
   var occL = mp0 && mp0._w3occ, on0 = list.length;
@@ -1978,7 +2016,7 @@ V.drawUnit = function (g, v) {
   if (v.lunge) { var q = Math.sin(v.lunge.t * Math.PI) * 4; lx = v.lunge.dx * q; ly = v.lunge.dy * q; }
   if (v.hit && v.hit.t > 0) { var hq = Math.sin(Math.min(1, v.hit.t) * Math.PI) * v.hit.k; lx += v.hit.dx * hq; ly += v.hit.dy * hq; }      // 맞고 밀린다
   if (v.skp) { lx += v.skp.ox; ly += v.skp.oy; }      // 2.7 기술 연출의 몸짓 (skfx.js c.pose)
-  var bob = fly ? Math.round(Math.sin(t * 4 + v.bob) * 1.5) - 3 : (v.t < 1 ? -Math.abs(Math.sin(v.t * Math.PI)) * 1.5 : 0);
+  var bob = fly ? Math.round(Math.sin(t * 4 + v.bob) * 1.5) - 3 : (v.t < 1 && !v.skid ? -Math.abs(Math.sin(v.t * Math.PI)) * 1.5 : 0);
   var dq = v.dying >= 0 && !v.flee ? 1 - v.dying / v.dieDur : -1;      // 쓰러지는 중: 0 → 1
   if (this.cheer != null && u.side === 'ally' && !u.dead && dq < 0 && !fly && v.t >= 1) { var ct = t - this.cheer - (v.bob % 1) * 0.3; if (ct > 0 && ct < 0.9) bob -= Math.abs(Math.sin(ct * Math.PI / 0.45)) * (ct < 0.45 ? 4 : 2.5); }      // 4.2.0 이긴 뒤의 환호 (finish.js): 살아남은 아군이 두 번 폴짝
   if (dq >= 0 && boss) lx += Math.random() * 2 - 1;
@@ -2047,9 +2085,13 @@ V.drawUnit = function (g, v) {
   }
   var white = v.flash > 0 || (dq >= 0 && (boss ? Math.floor(t * 18) % 2 === 0 : dq < 0.3));
   // r7 프레임: 칸 사이를 걷는 동안 발을 번갈아 들고(2프레임), 공격 앞부분엔 윗몸이 앞으로, 맞으면 뒤로 젖혀진다
-  var step = (v.t < 1 && !fly && dq < 0 && !white) ? ((((Math.round(v.tx) + Math.round(v.ty)) & 1) ^ (v.t < 0.5 ? 1 : 0)) ? 1 : 2) : 0;
+  var step = (v.t < 1 && !v.skid && !fly && dq < 0 && !white) ? ((((Math.round(v.tx) + Math.round(v.ty)) & 1) ^ (v.t < 0.5 ? 1 : 0)) ? 1 : 2) : 0;
   var lean = dq >= 0 || u.fin === 'dawn' ? 0 : v.lunge && v.lunge.t < 0.7 ? (v.lunge.dx > 0.3 ? 1 : v.lunge.dx < -0.3 ? -1 : (u.face < 0 ? -1 : 1)) : (v.hit && v.hit.t > 0 && v.hit.dx ? (v.hit.dx > 0 ? 1 : -1) : 0);
   var pose = DS.ART === 'new' ? (dq >= 0 || u.fin === 'dawn' ? '' : v.lunge && v.lunge.t < 0.7 ? 'atk' : v.hit && v.hit.t > 0 ? 'hit' : v.cast && v.cast.t < 0.8 ? 'cast' : '') : '';      // r14 새 그림: 공격·피격·시전 자세 그림
+  if (v.skid && v.t<1 && !fly && dq<0 && u.fin!=='dawn' && !this.calmN) {
+    lean = Math.sign(v.skid.dx);
+    if (DS.ART==='new') pose='hit';
+  }
   if (pose) { step = 0; } curPose = pose;
   var CE = this.cer && this.cer[u.id], cp = CE && CE.c && dq < 0 && !white ? cerPose(CE.c) : null, cpOn = !!(cp && (cp.sc < 0.999 || cp.glow > 0.01)), cflip = (u.face < 0) !== !!(cp && cp.sc < 0);      // r16 fx: 오름 연출 중의 몸 (돌기·빛·옛 모습)
   if (cp) { if (cp.old) spn = cp.old; bob -= cp.lift; if (cp.sc < 0.999) { step = 0; lean = 0; } }

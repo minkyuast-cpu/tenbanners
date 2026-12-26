@@ -45,15 +45,17 @@ module.exports = async function (page, shot, L) {
       const sk = JSON.parse(JSON.stringify(w.sk)); delete sk.name; delete sk.desc; delete sk.fl; delete sk.aw.name; delete sk.aw.desc;
       const o = { cls: w.cls, k: w.con.k, sk: sk }; if (w.con.u) o.u = w.con.u;
       const a = DS.SKILLS['w_' + id], b = DS.SKILLS['w_' + id + '_x'];
-      out[id] = { o: o, eff: a && a.eff, effx: b && b.eff, len: [a && a.len, b && b.len], rng: [a && a.rng, b && b.rng], con: typeof DS.WI_CON[w.con.k] }; });
+      out[id] = { own: [!!(DS.SKFX['w_' + id] || {}).own, !!(DS.SKFX['w_' + id + '_x'] || {}).own], o: o, eff: a && a.eff, effx: b && b.eff, len: [a && a.len, b && b.len], rng: [a && a.rng, b && b.rng], con: typeof DS.WI_CON[w.con.k] }; });
     return out; }, ids);
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
+  // 7.5.0 명품 필살기는 한 방을 박자로 나눌 수 있다: 피해의 합(방어에 깎이는 몫까지 1.6배 안)과 나머지 효과가 그대로인지 본다
+  const same = (own, x, y) => { if (!own) return canon(x) === canon(y); const dm = l => l.filter(e => e.t === 'dmg').reduce((a, e) => a + e.m, 0), rest = l => { const o = []; let kn = 0; l.forEach(e => { if (e.t === 'dmg') return; if (e.t === 'knock') { kn += e.n; return; } const q = Object.assign({}, e); delete q.b; o.push(canon(q)); }); return o.sort().join() + kn; }; return dm(x) >= dm(y) * 0.95 && dm(x) <= dm(y) * 1.6 && rest(x) === rest(y); };
   const bad = [];
   ids.forEach(id => { const r = c[id], b = BASE[id];
     if (!r) { bad.push(id + ':gone'); return; }
     if (canon(r.o) !== canon(b)) bad.push(id + ':mechanics');
-    if (canon(r.eff) !== canon(b.sk.eff)) bad.push(id + ':skill');
-    if (canon(r.effx) !== canon(b.sk.aw.eff)) bad.push(id + ':awakened');
+    if (!same(r.own[0], r.eff, b.sk.eff)) bad.push(id + ':skill');
+    if (!same(r.own[1], r.effx, b.sk.aw.eff)) bad.push(id + ':awakened');
     if (canon(r.len[0]) !== canon(b.sk.len) || canon(r.len[1]) !== canon(b.sk.aw.len || b.sk.len)) bad.push(id + ':len');
     if (canon(r.rng[0]) !== canon(b.sk.rng) || canon(r.rng[1]) !== canon(b.sk.aw.rng || b.sk.rng)) bad.push(id + ':rng');
     if (r.con !== 'function') bad.push(id + ':con'); });

@@ -1173,8 +1173,10 @@ DS.ascDex = ascDex;
 function ascAsk(s, pick, rk, closeFn) {
   var cls = ascCls3(s, pick), tk = DS.ascKey(cls), A0 = DS.ASC[tk], who = pick.map(function (k) { return DS.pByKey(s, k); }), rw = DS.pByKey(s, rk); if (!A0 || !rw) return;
   var q = overlay('<div class="result fuask ascask"><h2>초월할까?</h2><div class="fuaskr">' + who.map(function (w) { var hs = DS.whoHouse(s, w); return '<span class="' + (w === rw ? 'up' : 'dn') + '">' + crestH(hs, 26) + '<b>' + esc(unitLabel(hs)) + '</b><small>' + esc(ascWho(s, w)) + '</small></span>'; }).join('') + '</div>' +
-    '<div class="ascaskf">' + DS.ascSprOf(tk, 4) + '</div><p class="mnote">' + esc(ascWho(s, rw)) + esc(josa(ascWho(s, rw), '이가').slice(-1)) + ' 11단 ' + esc(A0.t) + esc(josa(A0.t, '이가').slice(-1)) + ' 된다</p><p class="mnote">' + esc(who.filter(function (w) { return w !== rw; }).map(function (w) { return ascWho(s, w); }).join(', ')) + '. 둘은 사라진다</p><p class="mnote">11단은 언제나 혼자 출전한다</p>' +
-    '<p class="mwarn">되돌릴 수 없음</p><button class="btn gold wide" id="yesAsc">초월</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
+    '<div class="asc-crown"><div class="ascaskf">' + DS.ascSprOf(tk, 4) + '</div><div><small>11단 · ' + esc(ascWho(s,rw)) + '</small><b>' + esc(A0.t) + '</b><span>' + esc(A0.fl) + '</span></div></div>' +
+    '<p class="mnote">' + esc(ascWho(s,rw)) + esc(josa(ascWho(s,rw),'은는').slice(-1)) + ' 이제 혼자 출전한다</p>' +
+    '<p class="mnote loss">' + esc(who.filter(function (w) { return w !== rw; }).map(function (w) { return ascWho(s,w); }).join(', ')) + '. 둘은 사라진다</p>' +
+    '<p class="mwarn">되돌릴 수 없음</p><div class="asc-choice"><button class="btn wide" data-close>취소</button><button class="btn gold wide" id="yesAsc">초월</button></div></div>', 'modal center');
   $('#yesAsc', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
     if (!DS.ascOk3(s, pick, { rep: rk }).ok) return;
@@ -1264,7 +1266,7 @@ function ascPanel(s, st, both) {
   }
   var pair=cls.slice(0,2), compare=pair.length===2;
   html += '</div><div class="third-roster"><p class="fuhd mgph">'+(full?'다른 사람을 누르면 셋째만 교체':compare?'마지막 한 명과 11단 기술':'가주 고르기')+' <b class="num">'+pk.length+' / '+DS.ASC_N+'</b></p>';
-  if (A0) html += '<div class="third-now">'+DS.ascSprOf(A0.key,2)+'<div><b>'+esc(ascWho(s,rw))+' · '+esc(A0.t)+'</b><span>'+esc(A0.sn)+' / '+esc(A0.un)+'</span></div></div>';
+  if (A0) html += '<div class="third-now">'+DS.ascSprOf(A0.key,2)+'<div><b>'+esc(A0.t)+' <em>11단 · '+esc(ascWho(s,rw))+'</em></b><span>'+esc(A0.sn)+' / '+esc(A0.un)+'</span></div></div>';
   html += '<div class="mggrid'+(compare?' third-grid':'')+'">'+cands.map(function(c) {
     var pos=pk.indexOf(c.key), on=pos>=0, dup=!on && pair.indexOf(c.cls)>=0;
     var path=compare && !dup && (pos===2 || !on) ? DS.thirdPath(pair,c.cls) : null;
@@ -2079,14 +2081,14 @@ function showPerk(p, cb) {
 // 이어받은 저장에 쌓인 소식 (업데이트 선물 등)
 // 5.15.0 선물 우편. 봉투를 열어도 받기를 누르기 전에는 저장을 건드리지 않는다.
 function giftSummary(letters, mode) {
-  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', gold: '골드' }, parts = [];
+  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', prot: '강화 보호 부적', gold: '골드' }, parts = [];
   Object.keys(names).forEach(function (k) {
     var n = letters.reduce(function (a, m) { return a + (m[k] || 0); }, 0);
     if (!n) return;
     var label = names[k], qty = k === 'gold' ? fmtN(n) : '×' + n;
-    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml('misc', k === 'gold' ? 'gold' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
+    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml(k === 'prot' ? 'item' : 'misc', k === 'gold' ? 'gold' : k === 'prot' ? 'prot' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
     else if (mode === 'receipt') parts.push(k === 'gold' ? qty + '골드' : label + ' ' + n + '장');
-    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : label.split(' ')[0]) + ' ' + qty + '</i>');
+    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : k === 'prot' ? '보호 부적' : label.split(' ')[0]) + ' ' + qty + '</i>');
   });
   return parts.join(mode === 'receipt' ? ', ' : '');
 }
@@ -4872,8 +4874,12 @@ function newForm(hasSave, r, founder, asked) {
     (hasSave ? '<p class="lock">하던 판이 있습니다. 새로 시작하면 그 판은 지워집니다.</p>' : '') + '</div><div class="ngr">' +
     '<p class="hint"><b>시작 병과</b> <span>하나를 선택하세요</span></p><div class="pick ten">' +
     startClasses().map(function (k) { return startCard(k, k === pick); }).join('') +
-    '</div><div class="ndet" aria-live="polite">' + startDetail(pick) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">출발</button></div>', 'ngov');
-  function det() { var d = $('.ndet', o); if (d) { d.innerHTML = startDetail(pick); U.hydrate(d); } }
+    '</div><div class="ndet" aria-live="polite">' + startDetail(pick) + '</div></div></div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goNew">' + esc(DS.CLASSES[pick].name) + ' · 출발</button></div>', 'ngov');
+  function det() {
+    var d = $('.ndet', o);
+    if (d) { d.innerHTML = startDetail(pick); U.hydrate(d); }
+    $('#goNew',o).textContent = DS.CLASSES[pick].name + ' · 출발';
+  }
   o.addEventListener('click', function (e) {
     var c = e.target.closest('[data-c]'); if (!c) return;
     pick = c.dataset.c; A('tap'); $$('.pcard', o).forEach(function (b) { b.classList.toggle('on', b === c); b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); }); det();

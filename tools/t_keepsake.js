@@ -34,12 +34,12 @@ module.exports=async function(page,shot,L){
     A(a.key===t&&a.who.includes(t)&&a.on.length===3&&['h',ids.cle,ids[k]].every(x=>a.on.includes(x))&&a.fit,'셋째 한 번에 교체 '+JSON.stringify(a));
     await shot(k);
   };
-  await route('cav','트리플크라운');await route('mag','어쌔신');
+  await route('cav','삼관패왕');await route('mag','무영살수');
   await tap('[data-ascgo]');await shot('confirm');
   A(await ev(()=>/되돌릴 수 없음/.test(document.querySelector('.ascask').innerText)),'확인 경고 유지');
   await tap('.ascask [data-close]');
   A(await stock()===before,'비교하고 취소해도 사람과 기록은 그대로');
-  await route('cav','트리플크라운');await tap('[data-ascgo]');await tap('#yesAsc');
+  await route('cav','삼관패왕');await tap('[data-ascgo]');await tap('#yesAsc');
   await wait(600);await ev(()=>DS.cineSkip());await wait(650);await L.closeAll(page);
   const result=await ev(()=>{
     const s=DS.G.save,h=s.chars[s.hero],saved=DS.Save.read(JSON.stringify(s)),old=JSON.parse(JSON.stringify(s));

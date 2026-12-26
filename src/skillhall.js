@@ -15,6 +15,17 @@ var quips = {
   baram:['바람아, 우리를 보물섬으로 데려가 줘!','돛부터 다시 달고.'],
   nol:['이 불빛을 따라 보물을 찾자!','아, 지도에 불이 붙었다.']
 };
+// 첫마디는 위인의 대사. 시연을 본 뒤 같은 사람이 기본과 각성에서 다르게 받는다.
+var after={
+  jumong:['화살은 한 발이면 됐지.','다음 화살은 저 표식을 노려라.'],
+  yisunsin:['두 번째 포성에 물길이 열렸다.','지금이다. 모든 배는 포를 쏴라!'],
+  heojun:['다 나았다고 뛰면 또 옵니다.','이번엔 다치기 전에 손을 썼지요.'],
+  janggeum:['천천히 드세요. 한 솥 더 있어요.','다들 그릇까지 씹으실 기세네요.'],
+  sejong:['한 자씩 읽어 보거라.','이제 너희가 답을 쓸 차례다.'],
+  newton:['사과가 나무를 당기기도 하지.','그러게, 나무 밑은 비워 두랬지.'],
+  musashi:['두 번째 칼도 보였나?','이젠 네 차례다. 먼저 쳐 봐라.'],
+  gwanggaeto:['적이 물러났다. 한 걸음 더 나가라.','땅이 넓어졌으니 말도 뛰겠구나.']
+};
 var active, classes = ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha'];
 function skills(cls) {
   var out = [];
@@ -45,9 +56,29 @@ function sample(cls, hero, sid, tactics) {
       u.wiShow = hero.id; u.wiShowA = !!sk.wa; u.arSide = 1; u.sx = hero.look.sx; u.name = hero.n; }
     return sim.add(u);
   }
+  var ring = line ? [[0,0],[1,0],[2,0],[3,0],[4,0]] : self ? [[1,0],[0,1],[0,-1],[2,0],[-2,0]] : [[0,0],[1,-1],[0,1],[2,0],[1,1]];
+  // 한 사람을 미는 기술은 끝까지 밀 길을 둔다. 기본 · 각성은 같은 거리에서 시작한다.
+  // 뒤까지 밀 때만 일렬로 세우고 나머지 적은 길 양옆에서 보게 한다.
+  if (hero && sk.tg==='enemy' && sk.rng) {
+    var room=0, row=false;
+    [sk,DS.SKILLS[DS.wiUlt(hero.id,!sk.wa)]].forEach(function(s) {
+      if (!s || s.tg!=='enemy') return;
+      var n=0, chain=false;
+      s.eff.forEach(function(e){
+        if (e.t==='knock') { n+=e.n; if (e.row) chain=true; }
+      });
+      room=Math.max(room,n+(chain?1:0));
+      if (s===sk && chain) row=true;
+    });
+    if (room) {
+      var gap=Math.max(sk.rng[0],Math.min(tx-x,9-x-room));
+      x=Math.max(2,Math.min(x,9-room-gap));
+      tx=x+gap;
+      ring=[[0,0],[1,-1],[0,1],row?[1,0]:[0,-1],[1,1]];
+    }
+  }
   var caster = actor(0,cls,x,y), ally = actor(1,'pike',x-1,y-1), friend = actor(2,'mon',x-1,y+1);
   ally.hp = Math.ceil(ally.mhp*.32); friend.hp = Math.ceil(friend.mhp*.56);
-  var ring = line ? [[0,0],[1,0],[2,0],[3,0],[4,0]] : self ? [[1,0],[0,1],[0,-1],[2,0],[-2,0]] : [[0,0],[1,-1],[0,1],[2,0],[1,1]];
   // 전법과 직선을 같은 위인으로 번갈아 본다. 실제 전투에서 쓰는 판단을 그대로 거친다.
   var ride = tactics && sk.ride;
   if (ride==='save') {
@@ -137,10 +168,10 @@ DS.dawnFace = function (h,aw) {
   var nm = DS.dressName(DS.lookName(h.cls,6),{x:h.look.sx});
   return DS.ui.sprTag(DS.wiDressAdd(nm,h.id,aw),'',2);
 };
-DS.skillHall = function (id) {
+DS.skillHall = function (id, awakened) {
   if (active && active.isConnected) return active;
   var U = DS.ui, esc = U.esc, w = DS.wiOk(id) ? DS.WI[id] : DS.WI.seongdol;
-  var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = false, cls = 'inf', sel = 0;
+  var side = DS.WI_DAWN_IDS.indexOf(w.id) < 0 ? 4 : groups.indexOf(w.era.set[0]), aw = awakened === true, cls = 'inf', sel = 0;
   var ov = active = U.overlay('<div class="skill-room"></div>','skill-hall'), box = ov.querySelector('.skill-room');
   var tactics = true, frame, view, slow = false, stopped = false, watcher, refresh;
   // 멈춘 화면에서도 기기를 돌리면 같은 시각의 장면을 새 해상도로 그린다.
@@ -202,6 +233,7 @@ DS.skillHall = function (id) {
       v.frame(dt,events);
     }
     delete box.dataset.ride;
+    var reply=pair ? pair[1] : hero && after[hero.id] && after[hero.id][aw?1:0];
     if (pair) word.textContent = pair[0];
     else word.textContent = hero ? hero.q : DS.SKILLS[sid].name;
     function tick(now) {
@@ -213,7 +245,9 @@ DS.skillHall = function (id) {
         if (!fired && r.sim.t >= .4) { r.cast(); fired = true; }
         paint(dt);
         bar.style.transform = 'scaleX('+Math.min(1,r.sim.t/5.5)+')';
-        if (pair && !box.dataset.ride && !end && r.sim.t >= 1.9) { word.textContent = pair[1]; end = 1; }
+        if (reply && !box.dataset.ride && !end && r.sim.t >= 1.9 && !r.sim.sq.length) {
+          word.textContent = reply; end = 1;
+        }
       }
       if (r.sim.t < 5.5) frame = requestAnimationFrame(tick);
       else { stopped = true; pause.dataset.mode = 'again'; pause.setAttribute('aria-label','다시 보기'); }
@@ -378,9 +412,9 @@ DS.skillHall = function (id) {
         return '<option value="'+k+'"'+(k===opponent?' selected':'')+'>'+esc(DS.WI[k].n)+' · '+esc(DS.CLASSES[DS.WI[k].cls].name)+'</option>';
       }).join('')+'</select>'+btn('vs',0,'상대와 겨루기',false)+'</div>';
     }
-    h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : aw ? w.sk.aw.desc : w.sk.desc)+'</p>';
+    h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : DS.wiSkillText(sk))+'</p>';
     if (!army) h += DS.secondCard(w.id);
-    if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(aw?w.sk.name:w.sk.aw.name)+'</b><p>'+esc(aw?w.sk.desc:w.sk.aw.desc)+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
+    if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(DS.SKILLS[DS.wiUlt(w.id,!aw)].name)+'</b><p>'+esc(DS.wiSkillText(DS.SKILLS[DS.wiUlt(w.id,!aw)]))+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
     box.innerHTML = h; U.hydrate(box); box.scrollTop = 0;
     box.dataset.skill = sid; show(sid);
   }

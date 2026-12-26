@@ -32,6 +32,14 @@ var tactics={save:'동료를 감싸는 날개',turn:'꺾인 길을 되짚는 빛
 D.awakeMotion=function (s) {
   var k=key(s);
   if (!k) return '';
+  // 전용 연출에서 끝동작을 새로 짰으면 그 설명을 먼저 쓴다.
+  var fx=D.SKFX && D.SKFX[D.wiUlt(s.wi,true)];
+  if (fx && fx.own) {
+    if (typeof fx.motion==='string' && fx.motion) return fx.motion;
+    if (s.wi==='jumong') return '큰 활로 한 줄을 꿰뚫기';
+    if (s.wi==='yisunsin') return '거북선 포격에 밀려오는 파도';
+    if (s.eff.some(function(e){return e.t==='knock' && e.row;})) return '뒤에 선 적까지 줄줄이 밀기';
+  }
   var move=D.awakeScore && D.awakeScore[s.wi];
   if (move) return move.text+(s.ride && tactics[s.ride] ? ' · '+D.rideBook[s.ride].name : '');
   if (s.ride && tactics[s.ride]) return D.rideBook[s.ride].name+' 때 '+tactics[s.ride];

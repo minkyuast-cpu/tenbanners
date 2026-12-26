@@ -23,6 +23,15 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function sprTag(name, pal, px, flip) { return '<i class="spr" data-spr="' + name + '" data-pal="' + (pal || '') + '" data-px="' + (px || 2) + '"' + (flip ? ' data-flip="1"' : '') + '></i>'; }
 function hydrate(root) {
   $$('i[data-spr]', root).forEach(function (i) {
+    // 크게 만나는 위인은 도감과 같은 전신 원화로. 빠르게 넘기는 후보와 작은 칩에는 기존 초상을 쓴다.
+    var asc = i.closest('.ascaskf,.third-now');
+    if (DS.heroPlate && !i.dataset.flip && (asc || (i.dataset.spr.indexOf('wi=') >= 0 && i.closest('.sdbig,.wicpor,.ink-face')))) {
+      var plate = DS.heroPlate(i.dataset.spr,asc && asc.classList.contains('third-now') ? 128 : 384);
+      if (plate) {
+        plate.className = 'px toon art exhibit'; plate.__tf = 1;
+        i.replaceWith(plate); return;
+      }
+    }
     var src = DS.spriteCanvas(i.dataset.spr, i.dataset.pal || null, { flip: !!i.dataset.flip, hd: 1 }), px = +i.dataset.px || 2, f = src.width >= 32 ? 2 : 1;
     var c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.className = 'px';
     c.getContext('2d').drawImage(src, 0, 0);

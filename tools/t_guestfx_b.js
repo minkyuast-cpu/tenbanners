@@ -8,6 +8,7 @@ module.exports = async function (page, shot, L) {
   // ① 걸려 있는 것: 서른 명 모두 기본과 각성에 제 연출, 그림 조각도 서른 가지
   let c = await ev(() => { const F = DS.WI_DOOM_FX, bad = [], kinds = {};
     DS.WI_DOOM_IDS.forEach(id => { ['', '_x'].forEach(s => { const sid = 'w_' + id + s, f = DS.SKFX[sid];
+      if (f && f.own) return;      // 7.5.0 명품 필살기는 h_ultfx 와 t_skfx 가 본다
       if (!DS.SKILLS[sid] || !f || f.doom !== id || f.tier !== (s ? 5 : 4) || typeof f.cast !== 'function' || typeof f.beat !== 'function') bad.push(sid);
       if (DS.SKILLS[sid] && DS.SKILLS[sid].fall && (!f || typeof f.mark !== 'function')) bad.push(sid + ':mark'); });
       const k = F && F.kinds[id]; if (!k || !DS.skfx.KINDS[k] || !DS.WI_VFX['doom_' + id]) bad.push(id + ':kind'); else kinds[k] = 1; });
