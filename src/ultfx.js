@@ -239,7 +239,7 @@ function yoru(sid, big) {
 U.m = { s: 0.66, l: 1.42, xs: 0.415, xl: 2.35 };      // 나눠 때리면 방어에 여러 번 깎인다: 한 번에 때리던 값과 같게 잰 몫 (tools/skdmg.js)
 yoru('w_mihawk', false); yoru('w_mihawk_x', true);
 // 보류 명단: 아직 다듬는 사람은 ultfx_*.js 에 그림이 있어도 옛 필살기를 그대로 쓴다. 통과하면 여기서 이름을 뺀다 (ultfx_end.js 가 거르개를 거둔다)
-U.HOLD = 'zhangfei napoleon ondal leejema hermione wanggeon nightking bellatrix tanjiru huatuo douma kisame tsunade chrollo josuke polnareff rokki dpool joker flash mando boba puss tanosu gambit carol beast colossus'.split(' ');
+U.HOLD = 'bellatrix ondal tanosu colossus josuke polnareff dpool wednesday tamayo heiter recoverygirl shoko mantis dende seolhwa byunggu tinker ppopa doraeng dooly jjangi shrek woody gildong gonan'.split(' ');
 if (DS.ULT_ALL) U.HOLD = [];      // 영상 찍기 (tools/ultfilm.js): 보류한 것도 본다
 var held = function (sid) { var m = /^w_(.+?)(_x)?$/.exec(String(sid)); return !!m && U.HOLD.indexOf(m[1]) >= 0; }, reg1 = X.reg, def1 = X.def;
 X.reg = function (sid) { return held(sid) ? undefined : reg1.apply(this, arguments); };
