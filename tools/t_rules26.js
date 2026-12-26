@@ -84,7 +84,7 @@ module.exports = async (page, shot, L) => {
   await page.click('[data-loot-open="' + G2 + '"] .tx'); await sleep(500);
   c = await ev(() => {
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), rows = [].slice.call(o.querySelectorAll('.lcmp .row')), note = o.querySelector('.lcmp p.goffn');
-    var s = DS.G.save, g = DS.gear(window.__g2.id), by = {}, wrong = 0; rows.forEach(function (r) { var id = +r.querySelector('[data-loot-wear]').dataset.lootWear, ch = s.chars[id], off = !!r.querySelector('.goff.g50'); if (off === DS.gearFits(ch.cls, g)) wrong++; by[id] = { off: off, arrow: (r.querySelector('em') || {}).textContent || '' }; });
+    var s = DS.G.save, g = DS.gear(window.__g2.id), by = {}, wrong = 0; rows.forEach(function (r) { var id = +r.querySelector('[data-loot-wear]').dataset.lootWear, ch = s.chars[id], off = !!r.querySelector('.goff.g50'); if (off === DS.gearFits(ch.cls, g)) wrong++; by[id] = { off: off, arrow: (function (t) { var m = /가치\s*[\d.,]+\s*([+\-−])\s*[\d.,]/.exec(t); return m ? (m[1] === '+' ? '▲' : '▼') : ''; })(r.textContent) }; });      // 7.11.0: 화살표 대신 가치의 차이를 숫자로 보여 준다
     return { note: note ? note.textContent : '', hero: by[s.hero], fit: by[window.__g2.ch], n: rows.length, wrong: wrong };
   });
   A(/병과 안 맞음 −50%/.test(c.note) && /깎인 뒤의 값/.test(c.note) && c.wrong === 0 && c.hero && c.hero.off && c.hero.arrow === '▼' && c.fit && !c.fit.off && c.fit.arrow === '▲', 'bag detail of ' + G2 + ': every off-class house row is tagged (' + c.n + ' rows), the 보병 맹주 gets ▼, the fitting house ▲ — ' + c.note.slice(0, 60));
