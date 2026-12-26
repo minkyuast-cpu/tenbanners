@@ -193,11 +193,30 @@ DS.View = View;
 var V = View.prototype;
 
 var MAPC = null;
+// 8.3.1 땅 미리 굽기: 출전 창을 읽는 동안 그 싸움터의 땅을 한 장 구워 둔다. 「입장」을 누르면 굽느라 멈추지 않고 그대로 쓴다.
+//   한 장만 쥐고, 쓰거나 창을 닫으면 놓는다. 줄 · 빛깔 · 계절 · 소품이 하나라도 다르면 쓰지 않고 새로 굽는다.
+var WARM = null;
+function warmKey(m) { return JSON.stringify([m.rows, m.theme || '', m.season == null ? null : m.season, m.seed, m.pois ? 1 : 0, m.decor || []]); }
+function warmSeason(m) { if (m.season == null && DS.seasonNow && DS.seasonLand && DS.seasonLand(m.theme)) { var n = DS.seasonNow(); if (n != null) m.season = n; } return m; }
+DS.mapWarm = function (s, sv) {
+  if (!s || s.pit || s.stand || typeof document === 'undefined') return false;
+  try {
+    var b = DS.buildScenario(s, DS.partySpecs ? DS.partySpecs(sv).length : sv.party.length, sv.chars[sv.hero] ? sv.chars[sv.hero].cls : 'inf');
+    if (s.id === 23 && s.boss === 'swarm' && !s.gen && b.decor && b.posts && DS.marketFronts) DS.marketFronts(b, sv);      // game.js startScenario 와 같은 손질
+    var m = warmSeason({ rows: b.map, theme: b.theme, seed: s.id, decor: DS.ART === 'new' || DS.ART == null ? b.decor || [] : [] }), k = warmKey(m);
+    if (WARM && WARM.k === k) return true;
+    WARM = null; var c = DS.paintMap(m, 0); if (DS.w3On && DS.w3On(m) && !(c && c._w3)) return false;      // 땅 그림을 아직 읽는 중이면 쥐지 않는다 (읽기는 시작되었다)
+    WARM = { k: k, c: c }; return true;
+  } catch (x) { WARM = null; if (DS.DEBUG) throw x; return false; }
+};
+DS.mapWarmOff = function () { WARM = null; };
+DS.mapWarmHas = function () { return !!WARM; };
+function warmTake(m) { var w = WARM; WARM = null; if (!w) return null; DS.mapWarmHit = (DS.mapWarmHit || 0) + (w.k === warmKey(m) ? 1 : 0); return w.k === warmKey(m) ? w.c : null; }
 V.setScene = function (sim, map) {
   this.sim = sim; this.map = map;
   if (map.season == null && DS.seasonNow && DS.seasonLand && DS.seasonLand(map.theme)) { var sn0 = DS.seasonNow(); if (sn0 != null) map.season = sn0; }      // 2.6 계절: 온화한 땅은 달력의 계절 빛깔로 굽는다 (tiles.js palOf)
   var mc = MAPC && MAPC.rows === map.rows && MAPC.season === map.season && MAPC.theme === map.theme ? MAPC : null;      // 2.13.0: 넓어진 들판은 굽는 데 네 배가 든다 — 마지막 들판 한 장을 쥐고 있다가 (시나리오 · 마을에서) 돌아오면 그대로 쓴다
-  this.maps = mc ? mc.maps : [DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  this.maps = mc ? mc.maps : [warmTake(map) || DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
   if (!mc && sim && sim.mode === 'zone') MAPC = { rows: map.rows, season: map.season, theme: map.theme, maps: this.maps };
   // r30: 둘째 장은 덩이 일감으로 쉴 때 조금씩 (한 번에 굽던 때는 장면이 뜨고 1.5초 뒤 300ms 넘게 멈췄다). 한 조각은 8ms 안쪽, 남으면 다음 쉼에
   var selfM = this, mapM = map, job = null, ric = typeof requestIdleCallback === 'function', bake = function (dl) {

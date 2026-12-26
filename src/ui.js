@@ -1589,6 +1589,12 @@ DS.openGate = function (s, lock) {
   };
   var o = overlay('<header class="sh"><h3>' + (s.pit ? esc(s.name) : '시나리오 ' + s.id) + '</h3></header><div class="sb gate">' + gateBody() +
     '</div><div class="sfoot two"><button class="btn" data-close>닫기</button><button class="btn gold" id="goScn"' + (lock ? ' disabled' : '') + '>입장</button></div>', 'gate-window');
+  if (!lock && !s.pit && DS.mapWarm) setTimeout(function warm() {      // 8.3.1: 읽는 동안 싸움터의 땅을 미리 굽는다 (view.js)
+    if (!o.isConnected) { if (DS.mapWarmHas() && ($('.ov.story') || (DS.cineBusy && DS.cineBusy()))) setTimeout(warm, 2500); else DS.mapWarmOff(); return; }      // 처음 하는 화는 입장 뒤에 이야기가 먼저 나온다: 그동안은 쥐고 있는다
+    var go = function () { if (o.isConnected && G.save === sv) DS.mapWarm(s, sv); };
+    if (!DS.mapWarmHas()) { if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1200 }); else go(); }
+    setTimeout(warm, 2500);
+  }, 420);
   var redraw = function () { var gb = $('.sb.gate', o); if (!gb || !o.isConnected) return; var top = gb.scrollTop; gb.innerHTML = gateBody(); U.hydrate(gb); gb.scrollTop = top; goTxt(); };
   function showTactics() {
     var row = $('.tacg', o), body = $('.sb', o);
