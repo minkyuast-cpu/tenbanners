@@ -39,7 +39,7 @@ U.frame = frame; U.lens = lens;
 function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 
 U.follow = follow; U.u01 = u01; U.out = out;
-// 한 방짜리 필살기를 여러 박자로: o = { beats: [초…], w: [박자마다의 몫(합은 저절로 1로)], k: 방어에 깎이는 만큼의 보탬(skdmg 로 잰다), push: [한 칸씩 밀 박자], row: 1 줄줄이, desc }
+// 한 방짜리 필살기를 여러 박자로: o = { beats: [초…], w: [박자마다의 몫(합은 저절로 1로)], k: 방어에 깎이는 만큼 더할 배수(skdmg 로 잰다), push: [한 칸씩 밀 박자], row: 1 줄줄이, desc }
 //   피해 말고의 효과(약화 · 상태 · 게이지 …)는 마지막 박자에. 피해가 둘 이상이거나 이미 박자가 있는 기술은 손으로 X.def 한다 (false 를 돌려준다)
 U.combo = function (sid, o) {
   var S = DS.SKILLS[sid], d, rest, n, sum = 0; if (!S || S.beats || S.fall) return false;

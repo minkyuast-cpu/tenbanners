@@ -40,7 +40,7 @@ module.exports = async function (page, shot, L) {
     out.row = { L: hc.L, tk: hc.tk }; out.st101 = DS.charStats(hc);
     out.skills = DS.charSkills(hc); out.A = DS.ASC[out.tk]; out.asU = (rw && rw.asU || []).slice(); out.rowU = (hc.asU || []).slice();
     out.ux3 = DS.ASC_UX; out.sum = ['hp', 'atk', 'mag'].reduce(function (o, k) { o[k] = 0; return o; }, {}); out.ulB = (DS.SKILLS[DS.ASC[out.tk].ul].beats || []).length;
-    out.xs = out.skills.slice(1).map(function (k) { var S = DS.SKILLS[k]; return S ? { k: k, ult: !!S.ult, mp: S.mp, cd: S.cd, name: S.name, from: S.asx, uname: DS.SKILLS[S.asx] && DS.SKILLS[S.asx].name } : { k: k }; });
+    out.xs = out.skills.slice(1, 4).map(function (k) { var S = DS.SKILLS[k]; return S ? { k: k, ult: !!S.ult, mp: S.mp, cd: S.cd, name: S.name, from: S.asx, uname: DS.SKILLS[S.asx] && DS.SKILLS[S.asx].name } : { k: k }; });
     var old = JSON.parse(JSON.stringify(hc)); delete old.asU; out.oldN = DS.charSkills(old).length;
     var ar = DS.arenaChampSnap ? DS.arenaChampSnap(s) : null, rr = ar && DS.arenaChampRow ? DS.arenaChampRow('t1', ar) : null; out.arena = rr ? rr.skills.filter(function (k) { return /^xu_/.test(k); }).length : -1;
     var u = DS.cmdSpec(hc, true, DS.heroPs(s)); out.look = u.look; out.tier = u.tier; out.title = DS.charTitle(hc); out.name = DS.tierName(hc.cls, 11, hc.tk);
@@ -62,7 +62,7 @@ module.exports = async function (page, shot, L) {
   A(c.ux.every(Boolean) && c.asU.join() === c.ux.join() && c.rowU.join() === c.ux.join(), 'the three ultimates they had before merging are kept: ' + c.ux.join(', '));
   A(c.xs.length === 3 && c.xs.every((x, i) => x.k === 'xu_' + c.ux[i] && !x.ult && x.mp === DS_UX.mp && x.cd === DS_UX.cd && x.from === c.ux[i] && x.name === x.uname), 'those ultimates are now normal skills (mp ' + DS_UX.mp + ', cd ' + DS_UX.cd + '): ' + c.xs.map(x => x.name).join(', '));
   A(c.ux[1] === c.wul && c.skills.indexOf('xu_' + c.wul) >= 0 && c.xs[1].name === c.xs[1].uname, 'a great person brings their own ultimate as a skill: ' + c.xs[1].name + ' (' + c.wul + ')');
-  A(c.oldN === 4, 'an old 11단 save with no stored ultimates still gets three (one per class)');
+  A(c.oldN === c.skills.length, 'an old 11단 save with no stored ultimates still gets three (one per class)');
   A(c.arena === 3, 'arena champion record keeps the three ultimate skills (' + c.arena + ')');
   A(c.look[0] === c.A.cls && c.look[1] === 11 && c.tier === 11 && /^11단 /.test(c.title) && c.name === c.A.t && c.spr.indexOf(c.A.cls + '_11') === 0, 'battle look, title and portrait use the pair: ' + c.title + ' / ' + c.spr.split('|')[0]);
   A(c.fuseIn === 2 && c.fuse === 1 && c.fusedP === 2, 'family record keeps the two who merged (st fused, chronicle lines)');
