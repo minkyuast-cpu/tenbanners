@@ -822,6 +822,7 @@ P.areaTiles = function (u, S, tx, ty, ride) {
     case 'r1': return this.diamond(tx, ty, 1);
     case 'r2': return this.diamond(tx, ty, 2);
     case 'r3': return this.diamond(tx, ty, 3);
+    case 'r4': return this.diamond(tx, ty, 4);
     case 'ring': return this.diamond(tx, ty, 3).filter(function (t) { return Math.abs(t[0] - tx) + Math.abs(t[1] - ty) >= (S.r0 || 2); });
     case 'adj':
       for (var ay = -1; ay <= 1; ay++) for (var ax = -1; ax <= 1; ax++) if ((ax || ay) && this.inb(tx + ax, ty + ay)) out.push([tx + ax, ty + ay]);
@@ -853,6 +854,9 @@ P.cast = function (u, id, tgt, free) {
     if (u.fx && u.fx.seal && !S.item) return false;      // 기술 봉인: 기본 공격과 아이템만
     if (u.gauge < c || (u.mp || 0) < DS.skMpU(u, S) || u.cd[id] > 0) return false;
     if (S.ult && (u.ult !== id || !((u.uc || 0) >= 100))) return false;      // r32: 필살기는 제 것이고, 게이지가 가득해야 한다
+    // 명령 뒤 행동력을 기다리는 사이 마지막 적이 범위를 벗어나도 게이지를 지킨다.
+    var sweep = S.ult && DS.ascSweep && DS.ascSweep(this, u, S);
+    if (sweep && !sweep.target) return false;
     if (S.item) { var key = id.slice(2); if (!(this.inv[key] > 0)) return false; this.inv[key]--; this.emit({ t: 'inv' }); }
     u.gauge -= c; u.mp -= DS.skMpU(u, S);
     if (u.fx && u.fx.mpRefund && S.mp && this.rand() < Math.min(0.5, u.fx.mpRefund)) { u.mp += DS.skMpU(u, S); this.emit({ t: 'gearfx', id: u.id, k: 'mpRefund', sk: id }); }      // 전설 손질: 요술 지팡이가 마나를 돌려준다

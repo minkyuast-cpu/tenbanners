@@ -29,7 +29,7 @@ var SHAPE = {
   pike: [{ s: { tg: 'tile', rng: [1, 3], area: 'cross' }, m: 2.6, d: '3칸 안 한 곳에서 십자로 솟는 창끝,' }, { s: { tg: 'tile', rng: [1, 4], area: 'cross' }, m: 3.4, d: '4칸 안 한 곳에서 십자로 솟는 창끝,' }],
   arc:  [{ s: { tg: 'dir', len: 6, fan: true }, m: 2.5, d: '부채꼴 6칸에' }, { s: { tg: 'dir', len: 8, fan: true }, m: 3.3, d: '부채꼴 8칸에' }],
   cle:  [{ s: { tg: 'enemy', rng: [1, 1], fist: true }, m: 4.2, hits: 4, d: '붙은 적을 네 번 친다. 모두', fx: 'fist' }, { s: { tg: 'enemy', rng: [1, 1], fist: true }, m: 6.0, hits: 6, d: '붙은 적을 여섯 번 친다. 모두', fx: 'fist' }],
-  mon:  [{ s: { tg: 'self', area: 'r3', side: 'enemy' }, m: 2.3, d: '둘레 3칸 적에게' }, { s: { tg: 'self', area: 'all', side: 'enemy' }, m: 2.2, d: '전장의 모든 적에게' }],
+  mon:  [{ s: { tg: 'self', area: 'r3', side: 'enemy' }, m: 2.3, d: '둘레 3칸 적에게' }, { s: { tg: 'self', area: 'r4', side: 'enemy' }, m: 2.2, d: '내 둘레 4칸 안의 적에게' }],
   mag:  [{ s: { tg: 'tile', rng: [2, 6], area: 'r2' }, m: 2.6, d: '2칸 반경에' }, { s: { tg: 'tile', rng: [2, 7], area: 'r3' }, m: 3.4, d: '3칸 반경에' }],
   sha:  [{ s: { tg: 'tile', rng: [1, 5], area: 'ring', r0: 2 }, m: 2.6, d: '가운데를 비운 테 모양(2~3칸)에' }, { s: { tg: 'self', area: 'ring', r0: 2, side: 'enemy' }, m: 3.4, d: '내 둘레의 큰 테(2~3칸)에' }]
 };
@@ -83,6 +83,14 @@ function mkSkill(sh, mn, rd, big) {
   return o;
 }
 DS.ascMkSkill = mkSkill;
+// 전장 전체를 치던 11단 필살기. 단추의 예고와 실제 다섯 박자가 같은 칸을 쓴다.
+DS.ascSweep = function (sim, u, S) {
+  if (!S || !S.asc || !S.ult || S.area !== 'r4') return null;
+  var tiles = sim.areaTiles(u, S, u.x, u.y);
+  var ids = sim.victims(u, S, tiles).filter(function (v) { return v.side !== 'neutral'; }).map(function (v) { return v.id; });
+  return { target: ids.length ? {} : null, ids: ids, label: ids.length ? ids.length + '명' : '4칸 안',
+    hint: ids.length ? '둘레 4칸 안의 적 ' + ids.length + '명' : '적이 4칸 안에 들어오면 쓸 수 있다' };
+};
 function idOf(key) { return key.split('+').join(''); }
 // 세기: 세 윗길의 L100 값
 function statOf(cs, lean) {
