@@ -980,8 +980,9 @@ function mercShop() {
       '<p class="pity">' + (pityLeft <= 5 || FOLD.rates ? pg + '까지 ' + pityLeft + '회, ' : '') + '<button class="lnk" data-pfold="rates" aria-expanded="' + !!FOLD.rates + '">등급 확률 ' + (FOLD.rates ? '▾' : '▸') + '</button></p>' +
       (FOLD.rates ? '<p class="rates">' + [1, 2, 3, 4, 5].filter(function (g) { return DS.GRADES[g].p > 0; }).map(function (g) { return '<i>' + gbadge(g) + ' <b class="num">' + DS.GRADES[g].p + '%</b></i>'; }).join('') + '</p>' + (DS.WI_P ? '<p class="hint sm rwi">위인은 ' + DS.WI_P.rate + '%다. 전설 ' + DS.GRADES[5].p + '% 안에 든다.</p>' : '') : '')) + '</div>';      // 2.21.0
     var fl = (s.fallen || []).slice().reverse();
-    if (fl.length) {
-      if (DS.poleOpen && DS.poleInfo) html += '<button class="pfold polelk" data-polego="1"><b>추모 ' + fl.length + '명</b><small>마을 한가운데 ' + esc(DS.poleInfo(s).name) + '에 새겼다. 가서 읽어 주자</small><i aria-hidden="true">▸</i></button>';      // 2.6.0: 추모는 깃대에서 (stage.js)
+    var count = DS.poleCount ? DS.poleCount(s) : fl.length;
+    if (count) {
+      if (DS.poleOpen && DS.poleInfo) html += '<button class="pfold polelk" data-polego="1"><b>추모 ' + count + '명</b><small>마을 한가운데 ' + esc(DS.poleInfo(s).name) + '에 새겼다. 가서 읽어 주자</small><i aria-hidden="true">▸</i></button>';      // 2.6.0: 추모는 깃대에서 (stage.js)
       else { html += foldBtn('mfl', '추모 ' + fl.length + '명', '쓰러진 이들의 이름. 가끔 읽어 주자');
         if (FOLD.mfl) html += '<div class="flist">' + fl.map(fallenRow).join('') + '</div>'; }      // r32: 모두 (스크롤) · 마지막 한마디
     }
@@ -1333,7 +1334,6 @@ function church() {
     var hurt = partyHp(), fee = 20 * DS.heroTier(s);
     html += '<div class="row"><span class="ico i-herb"></span><div class="tx"><b>치료 <i class="own">부대 체력 ' + Math.round(hurt * 100) + '%</i></b><small>부대 모두의 체력과 마나를 채운다. 쉬면 아주 천천히 차지만 여기가 빠르다.</small></div>' +
       (hurt < 0.995 ? '<button class="btn small gold" data-act="heal">' + coin(fee) + '</button>' : '<span class="why">치료 불필요</span>') + '</div>';
-    html += lgChurchRow();      // r4 가문: 관
     // r38: 「맹주의 필살기」 바꾸기 줄은 없앴다 — 필살기는 고르는 것이 아니라 타고난다 (사람 창의 「타고난 필살기」)
     html += mgPanel(s, fst, ast);      // 2.29.0: 합체 판 (합일 · 초월 가운데 지금 단계 하나)
     return html;
@@ -1346,7 +1346,6 @@ function church() {
   o.draw();
   o.addEventListener('click', function (e) {
     var s = G.save;
-    if (lgChurchClick(e, o)) return;      // r4 가문: 관
     if (e.target.closest('[data-act="heal"]')) {
       if (!spend(20 * DS.heroTier(s))) return;
       DS.charList(s).forEach(function (c) { if (!c.down) { c.hp = 1; c.mp = 1; } }); s.mercs.forEach(function (m) { m.hp = 1; });
@@ -1403,7 +1402,7 @@ DS.townWorkWhy = function () { return G.scn ? '시나리오 중에는 마을 일
 DS.openTownWork = function (parent) {
   if (DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return null; }
   var o = sheet('마을 일', function () {
-    var s = G.save, cf = lgCoffins ? lgCoffins() : null, z = shopZ();
+    var s = G.save, z = shopZ();
     // 2.30.0: 긴 줄 목록 대신 두 줄 타일. 지금 할 일이 있는 곳에는 알림 딱지
     var row = function (k, ic, nm, sub, bd) { return '<button class="row twrow' + (bd ? ' hot' : '') + '" data-tw="' + k + '">' + (U.svg ? '<i class="twic" aria-hidden="true">' + U.svg(ic, 22) + '</i>' : '') + '<span class="tx"><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' + (bd ? '<em class="twbd">' + esc(bd) + '</em>' : '') + '<i class="twgo" aria-hidden="true">›</i></button>'; };
     // 아래 줄과 같은 알림을 보여 줘서, 창을 열어도 필요한 가게를 놓치지 않게 한다.
@@ -1419,12 +1418,10 @@ DS.openTownWork = function (parent) {
     if (lgOn && lgOn()) html += row('wed', 'tw_rings', '혼인과 이별', '맹주의 혼인');
     if (DS.ltTownRows) html += DS.ltTownRows(row, s);      // 2.16.0 lt: 주간 도전 · 가문 박물관 (weekly.js · museum.js)
     html += '</div>';
-    if (cf) html += lgBuyRow(cf);
     return html;
   }, 'twork');
   DS.menuFindButton(o);
   o.addEventListener('click', function (e) {
-    if (lgCoffinClick && lgCoffinClick(e, o)) return;
     var b = e.target.closest('[data-tw]'); if (!b) return;
     DS.townVisit(b.dataset.tw, o);
   });
@@ -1527,8 +1524,8 @@ DS.openDex = function () {
 };
 function rewardText(s) {
   var r = s.reward || {}, out = [], sv = G.save;
-  if (s.pit) return fmtN(DS.scnGold(s)) + '골드';
-  if (sv.cleared[s.id]) return fmtN(Math.round(DS.scnGold(s) * 0.35)) + (s.gen && !sv.eg.c[s.id] ? '골드 (이번 대 첫 도전)' : '골드 (다시 도전)');
+  if (s.pit) return fmtN(DS.clearGold(sv,s)) + '골드' + (s.pit > (+sv.pitBest || 0) ? ' + 첫 돌파 보너스' : ' (다시 도전)');
+  if (sv.cleared[s.id]) return fmtN(DS.clearGold(sv,s)) + (s.gen && !sv.eg.c[s.id] ? '골드 (이번 대 첫 도전)' : '골드 (다시 도전)');
   out.push(fmtN(DS.scnGold(s)) + '골드');
   if (r.gear && DS.gear(r.gear)) out.push('전설 「' + DS.gear(r.gear).short + '」');      // 2.1.0: 정해진 보상 전설 장비
   if (r.crest && !sv.crest) out.push('맹세의 깃대');      // 2.3.2: 이미 가진 깃대는 보상으로 적지 않는다
@@ -1640,7 +1637,7 @@ function pitGo(from) {      // 입장: 1층부터, 또는 지난번에 멈춘 �
 // 이어서 내려갈 수 있는 층 (없으면 0): 가장 깊이 깬 층의 다음 층. 「1층부터」를 골라도 이 자리는 남는다
 DS.pitFrom = function (sv) { var b = Math.round(+(sv && sv.pitBest) || 0); return b >= 1 ? DS.pitFloor(b + 1) : 0; };
 DS.pitGo = pitGo;
-DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다. 9층부터는 굴의 넷째 층마다 위인이 길을 막는다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 이미 깬 층은 판마다 달라진다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다.'];
+DS.PIT_RULES = ['1층부터, 또는 가장 깊이 깬 층의 다음 층부터 내려간다. 층을 깨면 잠깐 숨을 고르고 다음 층으로 간다.', '다섯 층마다 굴이 바뀐다. 굴마다 몬스터와 굴지기가 다르고, 다섯째 층에는 굴의 주인이 있다. 9층부터는 굴의 넷째 층마다 위인이 길을 막는다.', '굴의 둘째, 셋째, 넷째 층에는 층의 성질이 하나씩 붙는다. 이미 깬 층은 판마다 달라진다.', '쓰러진 이는 이번 판에서만 빠진다. 죽지 않는다.', '모두 쓰러지거나 그만두면 끝난다. 깬 층마다 보상이 쌓인다. 21층부터 이미 깬 층은 돌파 골드가 줄어든다.'];
 DS.openPit = function (lock) {
   var sv = G.save, best = sv.pitBest || 0;
   var o = overlay('<header class="sh"><h3>바닥 없는 갱도</h3></header><div class="sb gate pitw">' +
@@ -1654,7 +1651,7 @@ DS.openPit = function (lock) {
     o.querySelector('.pitf').innerHTML = (pf ? '<dt>이어하기</dt><dd>' + pf + '층, ' + esc(sc.caveN || '') + ', ' + esc(DS.recText(sc)) + '</dd><dt>처음부터</dt><dd>1층, ' + esc(DS.recText(DS.pit(1))) + '</dd>' : '<dt>시작</dt><dd>1층, ' + esc(DS.recText(sc)) + '</dd>') +
       (sv.pitOld > best ? '<dt>예전 기록</dt><dd>' + sv.pitOld + '층. 층마다 세지는 폭이 커져, 같은 세기의 ' + best + '층으로 옮겼다</dd>' : '') +
       '<dt>우리 부대</dt><dd class="' + tg.cls + '">' + DS.partySpecs(sv).length + '명, 평균 ' + lv(pl) + (tg.tag ? ' <i class="tagw ' + tg.tc + '">' + esc(tg.tag) + '</i>' : '') + '</dd>' +
-      '<dt>보상</dt><dd>층마다 골드와 적 경험치, 처음 깬 층은 골드 한 번 더' + (DS.PIT.ticketEvery ? ', ' + DS.PIT.ticketEvery + '층마다 처음 깨면 모집권' : '') + '</dd>' +
+      '<dt>보상</dt><dd>처음 깨면 층 골드 두 배. 다시 깨면 21층부터 층 골드 감소' + (DS.PIT.ticketEvery ? ', ' + DS.PIT.ticketEvery + '층마다 처음 깨면 모집권' : '') + '</dd>' +
       (hp < 0.6 ? '<dt></dt><dd class="warn">부대 체력 ' + Math.round(hp * 100) + '% (쉬어도 아주 천천히 찬다)</dd>' : '');
   }
   draw(); U.hydrate(o);
@@ -3053,7 +3050,7 @@ function tabHelp() {
       '<b>기술 예약</b>: 자동 전투 중 쓸 수 없는 기술을 누르면 예약된다. 쓸 수 있게 되면 가장 먼저 쓴다. 다시 누르면 취소. 예약한 기술은 단추에 「예약」, 위쪽 초상에 「예」가 붙는다. 필살기도 덜 찼으면 예약된다.',
       '<b>위인 고유기</b>는 각자 2단에 익힌다. 들판과 본편에서 조건이 맞으면 저절로 쓰며, 다시 쓰려면 12초가 걸린다. 사람 창과 위인 도감에서 볼 수 있다.',
       '<b>필살기</b>는 누구나 하나씩 타고나고 개인 5단에 깨어난다. 기술 줄 왼쪽 끝 ✦ 칸은 지금 조작하는 가문의 가주 것이다. 누르면 겨누지 않고 바로 쓴다. 조작이 자동인 가문은 게이지가 차면 쓸 때를 골라 스스로 쓴다. 보스가 있으면 보스에게, 아니면 여럿을 맞힐 때. 아끼고 싶으면 그 가문을 수동으로 두면 된다. 조작하던 사람이 쓰러지면 맹주의 것으로 바뀐다.',
-      '<b>이름 부르기</b>: 시나리오와 갱도에서 한 싸움에 한 번, 먼저 간 이의 이름을 부른다. 아이템 줄 넷째 칸이다. 그 사람의 그림자가 ' + ((DS.SHADE && DS.SHADE.dur) || 12) + '초 동안 같이 싸우고 걷힌다. 그림자는 고칠 수 없고, 쓰러져도 죽음이 아니다. 맹주가 자동이면 가주가 위태로울 때 스스로 부른다. 들판과 연무장에서는 부를 수 없다.',      // 2.5.0
+      '<b>추모등</b>은 시나리오와 갱도에서 한 싸움에 한 번 켠다. 아이템 줄 넷째 칸에서 먼저 간 동료의 이름을 고르면 등불이 ' + DS.SHADE.dur + '초 동안 그 동료의 기술로 부대를 돕는다. 등불은 고칠 수 없다. 맹주가 자동이면 가주가 위태로울 때 스스로 켠다. 들판과 연무장에서는 쓸 수 없다.',
       '<b>태세 돌격/호위</b>: 맹주를 따르는 가문원에게만 있다. 돌격은 먼저 달려들고, 호위는 맹주 곁의 적만 상대한다.',
       '<b>전체 자동</b>을 켜면 모든 가문이 자동이 되어 적을 찾아 싸운다. 멈춤을 누르면 잠시 쉬며 명령을 내릴 수 있다.',
       '전투 중에 조이스틱으로 걸으면 자동이든 수동이든 그 걸음이 먼저다. 손을 떼면 잠시 그 자리를 지킨다.',
@@ -3121,7 +3118,7 @@ function tabHelp() {
       '이천 년 전 열 가문의 <b>연맹</b>이 어스름을 문 너머로 밀어냈다. 그때 <b>김철수</b>가 혼자 문 안에 남아 안에서 문을 잡았다.',
       '<b>선대 단톡방</b>은 이천 년 전에 문을 막은 열 사람과, 먼저 떠난 옛 가주들의 방이다. 고리가 울리면 그 안에서 깨어난 사람의 말이 전화에 글로 뜬다. 이야기에 따라 방이 비는 때도 있다. 그동안의 훈수는 윤슬이 방송으로 전한다. 가문이 아직 닫혀 있으면 그 집의 목소리는 선대가 대신 낸다. 가문이 열리면 지금 가주가 같은 말버릇으로 말한다.',
       '<b>마을 깃대</b>는 전민동 한가운데에 있다. 함께 싸운 맹주와 가주의 이름을 새긴다. 20화를 이기면 <b>맹세의 깃대</b>가 되고, 그때부터 합일할 수 있다. 맨 끝 줄은 늘 비어 있다. 다음 사람 자리다.',
-      '<b>새벽 종</b>은 한 대에 한 번 운다. 평화가 끝나는 새벽, 관에서 기다리던 한 사람을 이름으로 부르면 열다섯 살로 돌아온다. 대답하지 않는 이도 있다.',
+      '<b>추모</b>에서 함께 싸우다 떠난 사람을 기억한다. 한 번 전사한 사람은 돌아오지 않는다. 가족의 이야기는 가계도와 연대기에 남는다.',
       '<b>마지막 물결</b>: 다음 세대의 장을 열면 넘겨주기 전에 맹주와 모든 가주, 맹주의 어른 가문원이 어스름의 문 앞에서 끝없는 물결을 막는다. 물결마다 보스와 무리가 늘고, 그 물결의 보스를 모두 쓰러뜨리면 막은 것이다. 쓰러진 이는 그 싸움에서만 빠진다. 한 대에 한 번뿐이다. 물결 하나를 막을 때마다 평화가 다섯 해씩 는다. 여섯 물결로 서른 해가 되면 그 뒤로는 물결 하나에 한 해씩 는다(' + (DS.STAND ? DS.STAND.minY + '년에서 ' + DS.STAND.maxY + '년' : '다섯 해에서 예순 해') + '). 언제 다시 문 앞에 설지는 마지막 물결이 정한다.',
       '이 이야기에 나오는 사람, 단체, 사건은 모두 지어낸 것이다. 실제와는 관계가 없다.']]
   ];
@@ -3551,7 +3548,7 @@ DS.openMenu = function (tab) {
 };
 
 // ───────── r4 가문 (lineage_ui): 가계도·연대기·혼인·출생·후계 의식·슬픔·관 ─────────
-// 규칙과 저장은 lineage 팀(src/lineage.js, 설계서 r4/lineage_spec.md)의 save.lin·save.coffins 와 DS.lin* 함수가 맡는다.
+// 규칙과 저장은 lineage 팀(src/lineage.js, 설계서 r4/lineage_spec.md)의 save.lin 와 DS.lin* 함수가 맡는다.
 // 여기서는 읽어서 보여 주고, 고른 것을 그 함수에 넘기기만 한다. 그 함수·칸이 없으면 단추도 창도 나타나지 않는다 (지금 게임 그대로).
 function LGL() { return (LORE().lineage) || {}; }
 function LGU() { return LGL().ui || {}; }      // 화면 전용 글 (설계서 키와 겹치지 않게 ui 아래에)
@@ -3598,7 +3595,7 @@ function lgNorm(r, s) {
   if (young && role) role = (AGL().youngRole || '자라면') + ' ' + role;      // r6 나이: 아직 아이 — 성년이 되면 될 용병
   return { id: r.id, kind: r.k === 'c' ? 'ch' : 'merc', ref: ch ? ch.id : m ? m.id : 0, ch: ch, m: m, name: name, full: full !== name ? full : '', sur: r.sn || '', sx: r.sx || (ch && ch.sx) || (m && m.sx) || '',
     gen: r.gen || 0, role: role, grade: cls ? 0 : g || 0, L: L || 0, alive: alive, st: r.st || 'live', pa: (r.pa || []).slice(), ad: !!r.ad, osn: r.osn || '', spouses: [], kids: [], died: r.d || null, fu: r.fu || null,
-    fused: r.st === 'fused', into: r.into || 0, coffin: r.st === 'coffin', born: r.born || 0, mood: mood, spr: lgSpr(r, ch, m, cls, type, g, L), young: young, ag: agInfo(ch || m || r),
+    fused: r.st === 'fused', into: r.into || 0, born: r.born || 0, mood: mood, spr: lgSpr(r, ch, m, cls, type, g, L), young: young, ag: agInfo(ch || m || r),
     gf: ch ? DS.gradeOfCh(s, ch) : DS.gradeNum(g || (r.k === 'c' ? DS.CAST_G || 3 : 0)), lord: r.k === 'c', gp: ch ? 'c' + ch.id : m ? 'm' + m.id : lgGoneKey(s, r), wi: (m && m.wi) || (ch && ch.id === s.hero && ch.ps && ch.ps.wi) || r.wi || '' };      // 2.6.0 등급 테: gf = 테의 등급 (맹주 = ch.ps.g · 떠난 이는 기록의 등급 그대로) · lord = 맹주(였던 이) · gp = 사람 열쇠
 }
 function lgGoneKey(s, r) { var fl = s.fallen || [], i; for (i = fl.length - 1; i >= 0; i--) if (fl[i] && fl[i].pid === r.id && fl[i].id) return 'm' + fl[i].id; return 'p' + r.id; }      // 떠난 이의 사람 열쇠: 추모 기록의 옛 번호 (살아 있을 때와 같은 열쇠)
@@ -3636,15 +3633,9 @@ function lgEvents() {
     return { k: k, s: e.s, at: (e.x && e.x.at) || '', text: t, who: [e.a, e.b].concat((e.x && e.x.pa) || []).filter(Boolean).map(String), raw: e };
   });
 }
-function lgCoffins() {
-  var c = G.save && (DS.coffins ? lgTry(function () { return DS.coffins(G.save); }) : G.save.coffins); if (!c || !DS.buyCoffin) return null;
-  var max = DS.COFFIN_MAX || 10, have = Math.max(0, Math.min(max, +c.have || 0)), list = c.list || [];
-  return { max: max, have: have, list: list, used: list.length, free: Math.max(0, have - list.length), price: DS.coffinPrice ? lgTry(function () { return DS.coffinPrice(G.save); }) : 0 };
-}
 // ── 가계도 한 칸
 function lgTag(p) {
   if (p.fused) return '<small class="fzt">' + esc(LGU().fuseTag || '함께 오름') + '</small>';
-  if (p.coffin) return '<small class="dd">관에 모심</small>';
   if (!p.alive) return '<small class="dd">' + esc(p.ag ? agWord(p.ag) + (p.died && /천수/.test(p.died.why || '') ? ', 천수' : '') : p.died && p.died.s != null ? lgWhen(p.died) + ' 잠듦' : '잠듦') + '</small>';
   if (p.young) return '<small class="gn yg">' + esc(agWord(p.ag) + ', ' + (AGL().youngTag || '15살에 성년')) + '</small>';      // r6 나이: 아직 막사에 들지 않은 아이
   return p.gen ? '<small class="gn"><i>' + p.gen + '대</i>' + (p.ad ? '<i>양' + (p.sx === 'f' ? '녀' : '자') + '</i>' : '') + (p.ag ? '<i class="agt' + (p.ag.old ? ' old' : '') + '">' + p.ag.y + '살</i>' : p.kind === 'ch' ? '<i>맹주</i>' : '') + '</small>' : '';      // r45 ui: 쉼표 → 칸
@@ -3698,7 +3689,7 @@ function lgTree(cur) {
   if (!Object.keys(all).length) return '<p class="hint lgempty">아직 가문의 기록이 없다.</p>';
   roots.forEach(function (r) {
     if (seen[r.id]) return;
-    if (!r.spouses.length && !r.kids.length && !r.fu) { seen[r.id] = 1; if (r.kind === 'ch' && r.alive) alone.push(r); return; }      // 짝도 자식도 없는 용병(관에 모신 이 등)은 나무에 그리지 않는다      // 혼인도 자식도 없는 이는 아래에 한 줄로 모은다
+    if (!r.spouses.length && !r.kids.length && !r.fu) { seen[r.id] = 1; if (r.kind === 'ch' && r.alive) alone.push(r); return; }      // 가계도 밖의 부대원은 깃대에 남긴다      // 혼인도 자식도 없는 이는 아래에 한 줄로 모은다
     var b = lgBranch(r, all, seen, cur); if (!b) return;
     html += '<h5 class="lghd">' + esc(r.sur ? DS.houseOf(r.sur) : '가문') + (r.fu ? ' <i>합일</i>' : '') + '</h5><div class="lgwrap" data-lgwrap><ul class="lgt">' + b + '</ul></div>';
   });
@@ -3719,7 +3710,7 @@ function lgCard(id, parent) {
     var title = p.ch && p.ch.id === G.save.hero && DS.heroCall ? DS.heroCall(G.save) : p.name;
     var html = '<div class="chead lgch' + (p.alive ? '' : ' dead') + '">' + (lgFr(p, 'm') || '<span class="noboss">' + esc(lgSexTxt(p.sx)) + '</span>') + '<div><h2' + (p.grade && p.alive ? ' style="color:' + gcol(p.grade) + '"' : '') + '>' + esc(title) + '</h2>' + (badge ? '<small class="egbadge">' + esc(badge) + '</small>' : '') +
       '<p class="chsub">' + (p.sx ? '<i class="csx sx-' + esc(p.sx) + '">' + esc(lgSexTxt(p.sx)) + '</i>' : '') + (p.role ? '<i class="ccls">' + esc(String(p.role).replace(/,\s*/g, ' ')) + '</i>' : '') + (p.L ? '<i class="ccls">' + lvS(p.L) + '</i>' : '') + (p.gen ? '<i class="ccls">' + p.gen + '대</i>' : '') + agTag(p.ch || p.m || LS().P[p.id]) + ' ' + lgMoodTxt(p.mood) + '</p>' +
-      (p.alive ? '' : '<small class="dd">' + esc(p.fused ? (LGU().fuseTag || '함께 오름') + (p.fusedInto && all[p.fusedInto] ? ' → ' + all[p.fusedInto].name : '') : p.coffin ? '관에 모심, ' + lgDiedTxt(p) : lgDiedTxt(p)) + '</small>') + '</div></div>';
+      (p.alive ? '' : '<small class="dd">' + esc(p.fused ? (LGU().fuseTag || '함께 오름') + (p.fusedInto && all[p.fusedInto] ? ' → ' + all[p.fusedInto].name : '') : lgDiedTxt(p)) + '</small>') + '</div></div>';
     html += '<dl class="facts lgf"><dt>이름, 성</dt><dd>' + esc(p.full || p.name) + (p.osn && !DS.classForHouse(p.osn) ? ' <i class="own">옛 성 ' + esc(p.osn) + '</i>' : '') + '</dd>' +
       (p.ag ? '<dt>나이</dt><dd>' + esc(agWord(p.ag) + (p.ag.old && p.alive ? ', ' + (AGL().elderWord || '노년') : '') + (p.young ? ', ' + (AGL().youngHint || '15살에 가문원이 되어 함께 싸운다.') : '')) + '</dd>' : '') +
       '<dt>부모</dt><dd>' + lgNames(p.pa) + (p.ad ? ' <i class="own">양' + kidW + '</i>' : '') + '</dd>' +
@@ -3743,7 +3734,7 @@ function lgCard(id, parent) {
   return o;
 }
 // ── 연대기: 시간순, 「시나리오 n 뒤」가 바뀔 때마다 머리줄
-var LG_KIND = { stand: '물결', wed: '혼인', part: '이별', birth: '출생', adopt: '입양', death: '잠듦', heir: '계승', kin: '먼 친척', grief: '슬픔', fuse: '합일', coffin: '관', bury: '묻음', revive: '돌아옴', recall: '돌아옴', hand: '맡김', nat: '천수', adult: '성년', elder: '노년', rename: '개명', succ: '계승', lead: '계승', castHeir: '계승', lapse: '끊김', house: '문패' };
+var LG_KIND = { stand: '물결', wed: '혼인', part: '이별', birth: '출생', adopt: '입양', death: '잠듦', heir: '계승', kin: '먼 친척', grief: '슬픔', fuse: '합일', coffin: '추모', bury: '묻음', revive: '돌아옴', recall: '돌아옴', hand: '맡김', nat: '천수', adult: '성년', elder: '노년', rename: '개명', succ: '계승', lead: '계승', castHeir: '계승', lapse: '끊김', house: '문패' };
 function lwLine(t) { return t ? '<small class="lw">마지막 말 「' + esc(t) + '」</small>' : ''; }
 // 2.6.1 연대기: 머리는 가문력 해와 계절 · 같은 일이 셋 넘게 이어지면 한 줄로 접는다(「합일 8건」) · 줄마다 테 두른 작은 초상 · 거르기 단추 · 죽음 줄은 어두운 띠.
 //   사건은 종류와 사람 번호로 저장되어 있고(save.lin.log) 글은 읽을 때 만든다 — 옛 저장도 새 글로 읽힌다.
@@ -3787,14 +3778,13 @@ function lgChronHtml(list, plain) {
 // ── 「가문」 창: 가계도 / 연대기 / 관
 DS.openLineage = function (tab, focus, parent) {
   if (!lgOn()) { toast('가문 기록이 아직 없다'); return null; }
-  var cur = tab || 'tree', logSeen = false, treeSeen = false, o = null;
+  var cur = tab === 'log' ? 'log' : 'tree', logSeen = false, treeSeen = false, o = null;
   o = sheet('가문', function () {
-    var ev = lgEvents(), cf = lgCoffins();
-    var html = '<nav class="lgtab">' + [['tree', '가계도'], ['log', '연대기 ' + ev.length], ['coffin', '관' + (cf ? ' ' + cf.used + '/' + cf.have : '')]].filter(function (t) { return t[0] !== 'coffin' || cf; })
+    var ev = lgEvents();
+    var html = '<nav class="lgtab">' + [['tree', '가계도'], ['log', '연대기 ' + ev.length]]
       .map(function (t) { return '<button data-lgtab="' + t[0] + '"' + (t[0] === cur ? ' aria-current="true"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
     if (cur === 'tree') html += lgHead() + (DS.lgPartyRow ? DS.lgPartyRow(G.save) : '') + lgTree(focus);      // r33 legacy: 가문의 유산 줄      // r6 나이: 달력
     else if (cur === 'log') html += ev.length ? lgChronHtml(ev) : '<p class="hint">아직 적힌 일이 없다.</p>';
-    else html += lgCoffinHtml();
     return html;
   }, 'lgs', function (body, ov) {
     var L0 = LS(), hh = ov.querySelector('.sh h3'); if (hh && DS.crestHtml && L0 && !hh.dataset.crest) { hh.dataset.crest = '1'; hh.innerHTML = (DS.houseCrestOf && G.save.chars[G.save.hero] ? DS.houseCrestOf(G.save, G.save.chars[G.save.hero], 24) : DS.crestHtml(L0.sur || L0.hn || '', 24)) + ' 가문 기록'; }      // r12: 그래픽 2차, 제목 앞 문패 문장
@@ -3808,7 +3798,6 @@ DS.openLineage = function (tab, focus, parent) {
     var cf = e.target.closest('[data-lgcf]'); if (cf) { LGCF = cf.dataset.lgcf; logSeen = false; A('tap'); o.draw(); return; }      // 2.6.1: 연대기 거르기
     var pb = e.target.closest('[data-lgp]'); if (pb) { A('tap'); focus = pb.dataset.lgp; lgCard(pb.dataset.lgp, o); return; }
     if (lgHouseClick(e, o)) return;
-    if (lgCoffinClick(e, o)) return;
   });
   o.onclose = function () { if (parent && parent.isConnected && parent.draw) parent.draw(); };
   return o;
@@ -4024,7 +4013,7 @@ function lgMournHtml(d, griefs) {
   var ms = lgMourners(d, griefs); if (!ms.length) return '';
   return '<ul class="lgmourn">' + ms.slice(0, 4).map(function (x) { var t = lgGriefSay(x.rel, d.sx); return '<li><b>' + esc(x.p.name) + '</b><small>' + esc(x.rel === 'spouse' ? '배우자' : x.rel === 'child' ? (x.p.sx === 'f' ? '딸' : '아들') : (x.p.sx === 'f' ? '어머니' : '아버지')) + '</small>' + (t ? '<q>' + esc(t) + '</q>' : '') + '</li>'; }).join('') + '</ul>';
 }
-// ── 사망과 후계 지정 의식 (지휘관): 추도 → 관에 모신다/묻는다 → 후계 고르기 → 되돌릴 수 없음 확인 → 이어받는 글
+// ── 사망과 후계 지정 의식 (지휘관): 추도 → 후계 고르기 → 되돌릴 수 없음 확인 → 이어받는 글
 //   창 바깥을 눌러도 닫히지 않는다(modal). 끝까지 가야 닫힌다 — 빈자리는 저장을 넘어가지 않는다(설계서 §6).
 function lgHeirKind(c) {      // 설계서 linHeirs: kind 'kid' | 'adopt' | 'kin', kin 0 혈육 · 1 들인 자식 · 2 들일 용병 · 3.3.0 'back' 제 옛 자리를 되찾는 돌아온 이 · 4.0 'pull' 값없는 모집 한 번
   if (!c || c.kind === 'kin') return 'kin';
@@ -4052,8 +4041,7 @@ function lgRite(ev, cb, griefs, seen) {
   if (!d || !chId || !s.chars[chId]) { if (cb) cb(); return; }
   if (DS.cine && !seen) { var fx0 = lgFallX(d), hl0 = DS.hlCineTxt ? DS.hlCineTxt(s, d.id) : '', gb0 = DS.gbCineTxt ? DS.gbCineTxt(s, [d.id]) : ''; DS.cine(fx0 ? { k: 'fallx', por: [lgBig(d.spr)], pg: [d.gf], pl: d.lord ? 0 : -1, pw: [d.gp], title: d.name, sub: fx0.sub, names: fx0.names, note: fx0.note, gift: fx0.gift, hl: hl0, gb: gb0 } : { k: 'death', por: [d.spr || ''], pg: [d.gf], pl: d.lord ? 0 : -1, pw: [d.gp], title: d.name, sub: [chId === s.hero ? '맹주' : d.role, lgDiedTxt(d)].filter(Boolean).join(', '), hl: hl0, gb: gb0 }, function () { lgRite(ev, cb, griefs, true); }); return; }      // 2.5.0 hl: 「유품: ○○의 검」      // 2.2.4: 의식 앞에 조용한 연출 · 2.2.9: 합일한 넋(8단 위)은 무거운 연출
   var step = 'mourn', pick = null, more = false, lock = 0, HO = { k: 'new', t: '' };      // 4.0 ⑬: 가문이 옮겨 갈 때의 호 (확인 걸음)
-  var canE = DS.linEntomb && DS.linCanEntomb ? lgTry(function () { return DS.linCanEntomb(s, d.id); }) : null, cf = lgCoffins();
-  var body = canE && canE.ok ? 'keep' : 'bury', nat = agNatural(d, ev);      // r6 나이: 천수를 누린 이는 이야기 창부터 조용히
+  var nat = agNatural(d, ev);      // r6 나이: 천수를 누린 이는 이야기 창부터 조용히
   if (nat && !ev.natSaid) { ev.natSaid = 1; agNaturalStory(d, function () { lgRite(ev, cb, griefs); }); return; }
   A2('mourn', 'lose');
   var o = overlay('<div class="result lgrite' + (nat ? ' nat' : '') + '"></div>', 'modal center rite');
@@ -4075,7 +4063,6 @@ function lgRite(ev, cb, griefs, seen) {
     if (!nm || (DS.nameOK && !DS.nameOK(nm))) { A('cancel'); toast('이름은 한글 1~8자입니다'); return; }
     var kv = DS.knValid ? DS.knValid(nm) : { ok: true }; if (!kv.ok) { A('cancel'); toast(kv.why, 3200); return; }      // 2.25.0: 성 + 이름 규칙
     if (DS.CAST_NAME && Object.keys(DS.CAST_NAME).some(function (k) { return DS.CAST_NAME[k] === nm; })) { A('cancel'); toast('이야기 인물의 이름이다. 다른 이름을 고른다'); return; }
-    if (body === 'keep' && DS.linEntomb) lgTry(function () { return DS.linEntomb(s, d.id); });
     var res = lgTry(function () { return DS.linLapse(s, chId, { name: nm }); });
     if (!res) { var still = DS.linVacant ? DS.linVacant(s).some(function (x) { return x.id === chId; }) : false; if (still && DS.linAutoHeir) lgTry(function () { return DS.linAutoHeir(s, chId); }); }      // 갇히지 않게: 어떤 까닭으로 못 하면 자동 후계
     lgCache = null; if (DS.rebuildParty) lgTry(function () { DS.rebuildParty(); }); U.persist(); o.close();
@@ -4093,24 +4080,19 @@ function lgRite(ev, cb, griefs, seen) {
     else rise();
   }
   function draw() {
-    var box = $('.lgrite', o), H = LGU().heir || {}, C = LGU().coffin || {}, html = '', at = (d.died && d.died.at) || (ev.x && ev.x.at) || '';
+    var box = $('.lgrite', o), H = LGU().heir || {}, html = '', at = (d.died && d.died.at) || (ev.x && ev.x.at) || '';
     if (step === 'pick' && !cands().length) step = 'lapse';      // r35 · 2.2.0: 고를 이가 아무도 없으면 대가 끊긴다
     if (step === 'mourn') {
       html = '<p class="eyebrow">' + (nat ? esc(AGL().natTitle || '천수') : '추도') + '</p>' + (d.spr ? '<div class="lgdead gk">' + lgFr(d, 'l', true) + '</div>' : '') + '<h2>' + esc(d.name) + '</h2><p class="rn">' + esc([d.full && d.full.indexOf(d.name) < 0 ? d.full : '', d.role, d.gen ? d.gen + '대' : '', d.ag ? agWord(d.ag) : ''].filter(Boolean).join(', ')) + '</p>' +
         '<p class="ep">' + esc(lgFill(nat ? (LGL().deathNat && LGL().deathNat[0]) || '{a}{이가} 천수를 누리고 잠들었다.' : ev._ep || (ev._ep = lgPick(LGL().death) || '{a}, {at}에서 잠들다.'), { a: d.name, at: at || '싸움터', house: d.sur })) + '</p>' +      // 2.6.0: 비문은 그 죽음에 한 번만 고른다 (추도 ↔ 후계를 오가도 바뀌지 않게 — 대기열의 그 사건에 적어 둔다)
         (d.died && (d.died.why || at) ? '<p class="dim">' + esc([lgWhen(d.died), at, d.died.why].filter(Boolean).join(', ')) + '</p>' : '') + (DS.gbHtml ? DS.gbHtml(s, d.id) : '') + (ev._mh != null ? ev._mh : (ev._mh = lgMournHtml(d, griefs)));      // 2.6.0: 「장비 N점이 가방으로 돌아왔다」 · 남은 가족의 말도 한 번만
-      var twice = (LS().P[d.id] || {}).rv, TW = (GN().rite && GN().rite.twice) || [];
-      if (DS.linEntomb && twice) html += '<p class="dim lgtwice">' + TW.map(function (l) { return esc(lgFill(l, { a: d.name })); }).join('<br>') + '</p>';      // 3.3.0: 한 번 돌아온 이는 다시 관에 들지 않는다
-      else if (DS.linEntomb) html += '<h5>' + esc(lgFill(C.ask || '{a:을를} 어떻게 보냅니까?', { a: d.name })) + '</h5><div class="seg2" role="group">' +
-        '<button data-lgbody="keep"' + (body === 'keep' ? ' aria-pressed="true"' : '') + (canE && canE.ok ? '' : ' disabled') + '><b>' + esc(C.keep || '관에 모신다') + '</b><small>' + esc(canE && canE.ok ? (C.keepNote || '') + (cf ? ' 빈 관 ' + cf.free + '개.' : '') : (canE && canE.why) || C.empty || '빈 관이 없다.') + '</small></button>' +
-        '<button data-lgbody="bury"' + (body === 'bury' ? ' aria-pressed="true"' : '') + '><b>' + esc(C.bury || '묻는다') + '</b><small>' + esc(C.buryNote || '') + '</small></button></div>';
       html += '<button class="btn gold wide" data-lgstep="pick">후계를 정한다</button>';
     } else if (step === 'lapse') {      // r35 가문이 끊겼다: 스무 해가 흐르고 새 대장이 옛 깃발을 든다
       var LT = DS.LAPSE_TXT, lost = Math.floor((s.gold || 0) * DS.LAPSE.gold / 10) * 10, yk = lpYoung();
       html = '<p class="eyebrow">가문이 끊겼다</p><h2>이을 사람이 없다</h2><p class="rn">' + esc(d.name) + '의 자리, ' + esc(d.role) + '</p>' +
         '<p class="ep">' + LT.fall.map(function (l) { return esc(lgFill(l, lpV())); }).join('<br>') + '</p>' +
         (lpCleared() ? '<div class="lpscn"><p><b>깬 시나리오 ' + lpCleared() + '개</b>가 사라진다. 1번부터 다시</p>' + U.lpStrip(lpCleared()) + '</div>' : '') +      // 2.3.2
-        '<ul class="lgafter"><li>스무 해가 흐른다. 모두 스무 살을 더 먹는다</li>' + (lpCleared() ? '<li class="lploss">깬 시나리오는 사라진다. 1번 시나리오부터 다시 걷는다</li>' + (DS.egActive && DS.egActive(s) ? '<li class="lploss">' + DS.egGen(s) + '대째의 장도 닫힌다. 32번을 다시 깨면 다음 장이 열린다</li>' : '') + '<li>다시 깨면 처음 깬 보상(골드, 장비, 모집권)을 또 받는다</li>' : '') + '<li>가문과 사람, 레벨, 장비, 가방, 깃대, 관은 남는다</li><li>금고의 절반을 잃는다' + (lost ? ' (' + U.fmtN(lost) + '골드)' : '') + '</li><li>빈 깃발은 다시 세워야 한다. 모집권 ' + DS.LAPSE.tickets + '장을 받는다</li>' +
+        '<ul class="lgafter"><li>스무 해가 흐른다. 모두 스무 살을 더 먹는다</li>' + (lpCleared() ? '<li class="lploss">깬 시나리오는 사라진다. 1번 시나리오부터 다시 걷는다</li>' + (DS.egActive && DS.egActive(s) ? '<li class="lploss">' + DS.egGen(s) + '대째의 장도 닫힌다. 32번을 다시 깨면 다음 장이 열린다</li>' : '') + '<li>다시 깨면 처음 깬 보상(골드, 장비, 모집권)을 또 받는다</li>' : '') + '<li>가문과 사람, 레벨, 장비, 가방, 깃대, 추모 기록은 남는다</li><li>금고의 절반을 잃는다' + (lost ? ' (' + U.fmtN(lost) + '골드)' : '') + '</li><li>빈 깃발은 다시 세워야 한다. 모집권 ' + DS.LAPSE.tickets + '장을 받는다</li>' +
         '<li>' + (yk ? esc(josa(yk.name, '이가')) + ' 자라 뒤를 잇는다' : '새 맹주가 옛 깃발을 든다. 이름과 가문 이름을 고른다') + '</li></ul>' +
         '<button class="btn gold wide" data-lgstep="lpass">스무 해를 보낸다</button><button class="btn wide" data-lgstep="mourn">← 추도로</button>';
     } else if (step === 'lname') {
@@ -4177,7 +4159,6 @@ function lgRite(ev, cb, griefs, seen) {
     return '<button class="lgcb k-' + kk + '" data-lgheir="' + esc(c._k) + '">' + (c._spr || '<span class="lgnoq">' + (kk === 'kin' ? '친' : '?') + '</span>') + '<span><b' + (c.g ? ' style="color:' + gcol(c.g) + '"' : '') + '>' + esc(c.name || (kk === 'kin' ? '먼 친척' : '')) + '</b>' + (hg ? ' ' + gbadge(hg) : '') + '<small>' + pills(sub) + '</small></span><i>›</i></button>';
   }
   o.addEventListener('click', function (e) {
-    var bb = e.target.closest('[data-lgbody]'); if (bb && !bb.disabled) { body = bb.dataset.lgbody; A('tap'); draw(); return; }
     if (e.target.closest('#lpYes')) { lapseGo(); return; }
     var hob = e.target.closest('[data-lgho]'); if (hob) { var hi = $('#lgHoIn', o), hn0 = $('#lgHnIn', o); if (hi) HO.t = hi.value; if (hn0) HO.hn = hn0.value; HO.k = hob.dataset.lgho; A('tap'); draw(); return; }
     if (e.target.closest('[data-lgmore]')) { more = true; A('tap'); draw(); return; }
@@ -4188,8 +4169,6 @@ function lgRite(ev, cb, griefs, seen) {
     if (e.target.closest('#yesHeir')) { if (performance.now() - lock < 900) return; var hin = $('#lgHoIn', o), hnn = $('#lgHnIn', o); if (hin) HO.t = hin.value; if (hnn) HO.hn = hnn.value; if (pick && pick.move && HO.hn != null && !(DS.linHouseOK && DS.linHouseOK(HO.hn))) { A('cancel'); toast('가문 이름은 한글 1~12자입니다'); return; } if (pick && pick.move && HO.k === 'free' && !(DS.linHoOK && DS.linHoOK(HO.t))) { A('cancel'); toast('호는 한글 1~6자, 끝에 「N세」를 붙일 수 있다'); return; } finish(pick); }
   });
   function finish(c) {
-    var kept = false;
-    if (body === 'keep' && DS.linEntomb) kept = !!lgTry(function () { return DS.linEntomb(s, d.id); });
     var res = c ? lgTry(function () { return DS.linSucceed(s, chId, c, { ho: HO, house: HO.hn }); }) : (DS.linAutoHeir ? lgTry(function () { return DS.linAutoHeir(s, chId); }) : null);
     if (c && !res) {      // 이미 자리가 찼거나(안전망·다른 탭) 후보가 사라졌으면 갇히지 않게 닫고 넘어간다 (3.2.2)
       var still = DS.linVacant ? DS.linVacant(s).some(function (x) { return x.id === chId; }) : true;
@@ -4200,9 +4179,8 @@ function lgRite(ev, cb, griefs, seen) {
     var H = LGL(), kk = c ? lgHeirKind(c) : 'kin', ch = s.chars[s.hero] || s.chars[chId], heir = ch ? DS.charName(ch) : (c && c.name) || '';      // 4.0 ⑬: 가문이 옮겨 가면 대장의 깃발이 바뀐다
     // 글 자리표: {a} = 자리를 잇는 이, {b} = 떠난 이 (lore.js heir·adopt·kin). 관·무덤 글은 {a} = 떠난 이 — 3.2.1: 둘이 뒤바뀌어 「고인이 후계의 깃발을 이었다」로 나오던 것
     var hn = c && c.kind !== 'kin' && c.name ? c.name : ((ch && DS.fullName ? lgTry(function () { return DS.fullName(ch, s); }) : '') || heir);
-    var v = { a: hn, b: d.name, heir: heir, house: d.sur ? DS.houseOf(d.sur) : '가문', at: (d.died && d.died.at) || '' }, vd = { a: d.name, house: v.house, at: v.at }, C = LGU().coffin || {};
+    var v = { a: hn, b: d.name, heir: heir, house: d.sur ? DS.houseOf(d.sur) : '가문', at: (d.died && d.died.at) || '' }, vd = { a: d.name, house: v.house, at: v.at };
     var lines = [];
-    if (DS.linEntomb) lines.push(lgFill(lgPick(kept ? (LGL().coffin || C.keepLine) : C.buryLine) || '', vd));
     var sbE = c && c.sb && res instanceof Array ? res.filter(function (e) { return e.t === 'heir' && e.sb && e.ev; })[0] : null;
     lines.push(sbE ? DS.linEvText(s, sbE.ev) : lgFill(lgPick(kk === 'merc' ? H.adopt : kk === 'kin' ? H.kin : H.heir) || '{a}, {b}의 뒤를 잇다.', v));      // 2.2.0: 막사의 같은 병과가 이었다
     if (heir && c && c.name && heir !== c.name) lines.push(lgFill(LGU().heirName || '이제 {b:은는} {heir:으로} 불린다.', { b: c.name, heir: heir }));
@@ -4224,22 +4202,19 @@ function lgMournOthers(evs, cb, griefs, seen) {
   var fxs = ds.map(lgFallX), fxi = fxs.findIndex ? fxs.findIndex(Boolean) : -1;
   if (DS.cine && !seen && fxi >= 0 && !lgMournOthers.fx) { var dx = ds[fxi], fq = fxs[fxi]; lgMournOthers.fx = 1; DS.cine({ k: 'fallx', por: [lgBig(dx.spr)], pg: [dx.gf], pl: dx.lord ? 0 : -1, pw: [dx.gp], title: dx.name, sub: fq.sub, names: fq.names, note: fq.note, gift: fq.gift, hl: DS.hlCineTxt ? DS.hlCineTxt(G.save, dx.id) : '', gb: DS.gbCineTxt ? DS.gbCineTxt(G.save, [dx.id]) : '' }, function () { try { lgMournOthers(evs, cb, griefs, ds.length === 1); } finally { lgMournOthers.fx = 0; } }); return; }      // 2.2.9: 합일한 넋이 졌다 (먼저 무거운 연출)
   if (DS.cine && !seen) { DS.cine({ k: 'death', por: ds.slice(0, 3).map(function (d) { return d.spr || ''; }), pg: ds.slice(0, 3).map(function (d) { return d.gf; }), pl: ds.slice(0, 3).map(function (d) { return !!d.lord; }).indexOf(true), pw: ds.slice(0, 3).map(function (d) { return d.gp; }), title: ds.length > 1 ? ds.length + '명이 잠들었다' : ds[0].name, sub: ds.length > 1 ? ds.slice(0, 3).map(function (d) { return d.name; }).join(', ') + (ds.length > 3 ? ' 외' : '') : [ds[0].role, lgDiedTxt(ds[0])].filter(Boolean).join(', '), hl: DS.hlCineTxt ? ds.map(function (d) { return DS.hlCineTxt(G.save, d.id); }).filter(Boolean)[0] || '' : '', gb: DS.gbCineTxt ? DS.gbCineTxt(G.save, ds.map(function (d) { return d.id; })) : '' }, function () { lgMournOthers(evs, cb, griefs, true); }); return; }      // 2.2.4: 먼저 조용한 연출
-  var C = LGU().coffin || {}, kept = {};
   A2('mourn', 'lose');
   var o = overlay('<div class="result lgrite lgothers"></div>', 'modal center rite');
   function draw() {
     var natAll = ds.every(function (d) { return agNatural(d); });
     var html = '<p class="eyebrow">' + (natAll ? esc(AGL().natTitle || '천수') : '추도') + '</p><h2>' + (ds.length > 1 ? '잠든 이 ' + ds.length + '명' : esc(ds[0].name)) + '</h2>' + (natAll && ds.length === 1 ? '<p class="ep">' + esc(lgFill((LGL().deathNat && LGL().deathNat[0]) || '{a}{이가} 천수를 누리고 잠들었다.', { a: ds[0].name })) + '</p>' : '');
     ds.forEach(function (d) {
-      var can = DS.linEntomb && DS.linCanEntomb ? lgTry(function () { return DS.linCanEntomb(G.save, d.id); }) : null;
       html += '<div class="lgod">' + (d.spr ? '<div class="lgdead gk">' + lgFr(d) + '</div>' : '') + '<span><b>' + esc(d.name) + '</b><small>' + esc([d.full, d.role, d.ag ? agWord(d.ag) : '', lgDiedTxt(d)].filter(Boolean).join(', ')) + '</small></span>' +
-        (kept[d.id] ? '<em class="why">관에 모심</em>' : can && can.ok ? '<button class="btn small" data-lgkeep="' + esc(d.id) + '">' + esc(C.keep || '관에 모신다') + '</button>' : '') + '</div>' +
-        ((LS().P[d.id] || {}).rv ? '<p class="dim lgtwice">' + ((GN().rite && GN().rite.twice) || []).map(function (l) { return esc(lgFill(l, { a: d.name })); }).join('<br>') + '</p>' : '') + (DS.gbHtml ? DS.gbHtml(G.save, d.id) : '') + lgMournHtml(d, griefs);      // 2.6.0: 가주의 장비가 가방으로
+        '</div>' +
+        (DS.gbHtml ? DS.gbHtml(G.save, d.id) : '') + lgMournHtml(d, griefs);      // 2.6.0: 가주의 장비가 가방으로
     });
     html += '<button class="btn gold wide" data-close>' + esc(LGU().farewell || '보낸다') + '</button>';
     var box = $('.lgrite', o); box.innerHTML = html; U.hydrate(box);
   }
-  o.addEventListener('click', function (e) { var k = e.target.closest('[data-lgkeep]'); if (!k) return; if (lgTry(function () { return DS.linEntomb(G.save, k.dataset.lgkeep); })) { kept[k.dataset.lgkeep] = 1; lgCache = null; A('holy'); U.persist(); } else { A('cancel'); toast((LGU().coffin || {}).empty || '모실 수 없다'); } draw(); });
   o.onclose = function () { if (cb) cb(); };
   draw();
 }
@@ -4279,72 +4254,12 @@ DS.openLineageRite = function (queue, done) {
     });
   };
 })();
-// ── 관: 열 칸. 산 관 수만큼 빈 관, 모신 이(이름·병과·레벨·사인·모신 날), 부르기
-function lgCofName(c) { return c.name || c.ttl || DS.snName(c.sn, c.n) || '이름 없음'; }
-function lgCofRole(c) { var sn = c.snap || {}, cls = c.cls && DS.CLASSES[c.cls], M = (c.type || sn.type) && DS.MERCS[c.type || sn.type]; c = { L: c.L, g: c.g || sn.g }; return cls ? cls.name + (c.L ? ', ' + lvS(c.L) : '') : M ? (c.g && DS.GRADES[c.g] ? DS.GRADES[c.g].name + ' ' : '') + M.name : ''; }
-function lgCofSpr(c) { var sn = c.snap || {}; return lgTry(function () { return lgSpr(c, null, null, c.cls, sn.type, sn.g, c.L); }) || ''; }
 function GN() { return (LORE().gen) || {}; }
-function lgCoffinHtml() {
-  var cf = lgCoffins(), C = LGU().coffin || {}; if (!cf) return '';
-  var g = GN(), cofH = (g.cof && g.cof.head) || [C.listHint || ''], late = DS.egCallOpen && DS.egCallOpen(G.save) && G.save.eg.call.late;
-  var html = '<p class="hint">' + cofH.map(esc).join('<br>') + '</p>' + (late ? '<div class="row lgbuy"><div class="tx"><b>' + esc((g.late && g.late.title) || '밀린 새벽') + '</b><small>' + esc(((g.late && g.late.lines) || [])[1] || '') + '</small></div><button class="btn small gold" data-eg="late">' + esc((g.late && g.late.go) || '관으로') + '</button></div>' : '') + lgBuyRow(cf) + '<div class="lgcof">';
-  for (var i = 0; i < cf.max; i++) {
-    var c = cf.list[i];
-    if (!c && i >= cf.have) { html += '<div class="cofs none unbought"><i class="lid"></i><span class="tx"><b>' + (cf.max - i) + '자리 더 마련한다</b></span></div>'; break; }
-    if (!c) { html += '<div class="cofs none"><i class="lid"></i><span class="tx"><b>' + esc(C.emptySlot || '빈 관') + '</b></span></div>'; continue; }
-    var d = c, pr = DS.egCallP ? lgTry(function () { return DS.egCallP(G.save, c); }) : null;
-    html += '<div class="cofs"><i class="lid on' + (c.tr ? ' tr' : '') + '"></i><span class="tx"><b>' + esc(lgCofName(c)) + '</b><small>' + esc([c.ttl && c.n ? DS.snName(c.sn, c.n) : '', lgSexTxt(c.sx), lgCofRole(c), c.gen ? c.gen + '대' : ''].filter(Boolean).join(', ')) + '</small><small class="dd">' + esc([c.age != null ? '향년 ' + c.age : '', d.why, d.at, lgWhen(d)].filter(Boolean).join(', ')) + '</small>' + lwLine(c.lw || ((LS().P[c.pid] || {}).lw)) +
-      (pr != null ? '<small class="egp2">' + esc((c.tr ? ((g.call && g.call.crack) || '뚜껑에 금') + ', ' : '') + pr + '%') + '</small>' : '') + '</span>' +
-      '<div class="btns">' + (c.pid && lgP(c.pid) ? '<button class="btn small" data-lgp="' + esc(c.pid) + '">가계도</button>' : '') + '<button class="btn small" data-lgbury="' + i + '">' + esc((g.cof && g.cof.bury) || '묻는다') + '</button></div></div>';
-  }
-  return html + '</div>';
-}
-function lgBuyRow(cf) {
-  var C = LGU().coffin || {}, town = lgInTown();
-  return '<div class="row lgbuy"><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + ', 모신 이 ' + cf.used + '</i></b><small>' + esc(G.zone && G.zone.town ? (C.buyNote || '마을 성당에서 마련합니다.') : town ? '마을 일에서 어디서나 마련한다.' : '싸우는 동안에는 살 수 없다.') + '</small></div>' +
-    (cf.have >= cf.max ? '<span class="why">가득</span>' : town ? '<button class="btn small gold" data-lgbuy="1">' + coin(cf.price || 0) + '</button>' : '') + '</div>';
-}
-function lgCoffinClick(e, o) {
-  var b = e.target.closest('[data-lgbuy]'), r = e.target.closest('[data-lgbury]');
-  if (b) {
-    var cf = lgCoffins(); if (!cf) return true;
-    if (!lgInTown()) { A('cancel'); toast(DS.townWorkWhy()); return true; }
-    if (G.save.gold < (cf.price || 0)) { A('cancel'); toast('골드가 모자랍니다'); return true; }
-    var ok = lgTry(function () { return DS.buyCoffin(G.save); });
-    if (!ok) { A('cancel'); toast(cf.have >= cf.max ? '관은 ' + cf.max + '개까지입니다' : '관을 살 수 없다'); } else { A('coin'); U.persist(); toast('관을 마련했다 (' + (cf.have + 1) + ' / ' + cf.max + ')'); o.draw(); }
-    return true;
-  }
-  if (r) { A('tap'); lgBury(+r.dataset.lgbury, o); return true; }
-  return false;
-}
-// 3.3.0: 관의 한 사람을 묻는다 (1만 골드 부활 자리) — 되돌릴 수 없다. 0.9초 잠금
-function lgBury(i, parent) {
-  var cf = lgCoffins(), c = cf && cf.list[i]; if (!c) return;
-  if (DS.egPassOn && DS.egPassOn(G.save)) { A('cancel'); toast('평화의 창에서 묻는다'); return; }
-  var g = GN().cof || {}, nm = lgCofName(c), spr = lgCofSpr(c);
-  var q = overlay('<div class="result lgev revive"><p class="eyebrow">관</p>' + (spr ? '<div class="lgdead">' + spr + '</div>' : '') + '<h2>' + esc(lgFill(g.buryAsk || '{a:을를} 묻는다', { a: nm })) + '</h2><p class="rn">' + esc(lgCofRole(c)) + '</p>' +
-    '<p class="dim">' + esc(g.buryNote || '이름은 깃대에 남는다. 되돌릴 수 없다.') + '</p><button class="btn red wide" id="yesBury" disabled>' + esc(g.bury || '묻는다') + '</button><button class="btn wide" data-close>' + esc(g.buryNo || '취소') + '</button></div>', 'modal center rite');
-  var y = $('#yesBury', q), at = performance.now();
-  setTimeout(function () { if (y.isConnected) y.disabled = false; }, 900);
-  y.addEventListener('click', function () {
-    if (performance.now() - at < 900) return;
-    var list = lgCoffins().list, k = list.indexOf(c); q.close(); if (k < 0) return;
-    lgTry(function () { return DS.linBury(G.save, k); }); lgCache = null; U.persist(); A('cancel');
-    if (parent && parent.isConnected && parent.draw) parent.draw();
-  });
-}
 // ── 들머리들
 function lgPartyRow() {      // 부대 탭 맨 위
-  var all = lgAll(), ids = Object.keys(all), live = ids.filter(function (k) { return all[k].alive; }).length, cf = lgCoffins(), ev = lgEvents(), last = ev.length ? ev[ev.length - 1] : null;
-  return '<div class="row lgentry"><div class="tx"><b>가계도 <i class="own">' + live + '명' + (ids.length > live ? ', 잠든 이 ' + (ids.length - live) : '') + (cf && cf.have ? ', 관 ' + cf.used + '/' + cf.have : '') + '</i></b><small>' + esc(last ? last.text || '' : '혼인, 출생, 후계가 가계도에 남는다') + '</small></div><button class="btn small gold" data-lgmenu="1">보기</button></div>';
+  var all = lgAll(), ids = Object.keys(all), live = ids.filter(function (k) { return all[k].alive; }).length, ev = lgEvents(), last = ev.length ? ev[ev.length - 1] : null;
+  return '<div class="row lgentry"><div class="tx"><b>가계도 <i class="own">' + live + '명' + (ids.length > live ? ', 잠든 이 ' + (ids.length - live) : '') + '</i></b><small>' + esc(last ? last.text || '' : '혼인, 출생, 후계가 가계도에 남는다') + '</small></div><button class="btn small gold" data-lgmenu="1">보기</button></div>';
 }
-function lgChurchRow() {      // 성당
-  var cf = lgCoffins(); if (!cf || !lgOn()) return '';
-  var C = LGU().coffin || {};
-  return '<h4>관</h4><div class="row lgbuy"><i class="lid cofi"></i><div class="tx"><b>' + esc(C.buy || '관') + ' <i class="own">' + cf.have + ' / ' + cf.max + (cf.used ? ', 모신 이 ' + cf.used : '') + '</i></b><small>' + esc(C.churchNote || C.listHint || '') + '</small></div>' +
-    '<div class="btns">' + (cf.have < cf.max ? '<button class="btn small gold" data-lgbuy="1">' + coin(cf.price || 0) + '</button>' : '<span class="why">가득</span>') + '<button class="btn small" data-lgcof="1">관 보기</button></div></div>';
-}
-function lgChurchClick(e, o) { if (e.target.closest('[data-lgcof]')) { A('tap'); DS.openLineage('coffin', null, o); return true; } return lgCoffinClick(e, o); }
 // 결과 창: 이번 판의 가문 소식 (G.lineageQ — 창이 닫힌 뒤 의식이 이어진다)
 function lgResultRows() {
   var q = (G.lineageQ || []).filter(Boolean); if (!q.length || !lgOn()) return '';
@@ -4729,7 +4644,7 @@ DS.openNewEra = function () {      // r42 (2.0.0): 옛 판 저장(1.x)은 이어
 };
 var newEra0 = function (raw, hasSave) {
   var L = DS.oldPeople(raw), ver = '', pick = -1; try { ver = JSON.parse(raw).ver || ''; } catch (e) {}
-  var SRC = { hero: '옛 맹주', cmd: '가주였던 이', merc: '사람', young: '아이', coffin: '관 속' };
+  var SRC = { hero: '옛 맹주', cmd: '가주였던 이', merc: '사람', young: '아이' };
   function face(p) {
     try {
       if (p.cls && DS.CLASSES[p.cls]) return sprTag(DS.lookName(p.cls, DS.CLASSES[p.cls].start || 1), '', 2);

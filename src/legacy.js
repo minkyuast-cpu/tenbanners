@@ -31,12 +31,10 @@ DS.LG_BOON = {
   atk:    { n: '날 선 가문원', d: '가문원의 공격과 마공 +{v}%', v: 3, u: '%', line: '칼도 집안 내력을 탄다. 잔소리 들은 칼이 잘 든다.' },
   spd:    { n: '빠른 손', d: '가주와 가문원의 행동 회복 +{v}%', v: 2, u: '%', line: '한 박자 먼저 움직인다. 퇴근도 한 박자 빠르다.' },
   grade:  { n: '이름이 부르는 사람', d: '모집에서 고급 이상이 나올 확률 +{v}%p', v: 2, u: '%p', line: '좋은 사람은 이름난 집을 찾아온다. 소문은 선대가 낸다.' },
-  coffin: { n: '넉넉한 관', d: '빈 관 하나를 바로 들인다', v: 1, u: '개', line: '모실 자리가 하나 더 생긴다. 아늑하게 해 뒀다.' },
   birth:  { n: '번성', d: '아이가 태어날 확률 +{v}%', v: 5, u: '%', line: '집에 아이 울음이 끊이지 않는다. 단톡방은 순해진다.' },
   enh:    { n: '대장장이의 연', d: '강화 성공률 +{v}%p', v: 3, u: '%p', line: '대대로 같은 대장간을 쓴다. 단골 것은 덜 터진다.' },
   merit:  { n: '기억되는 공', d: '가문 공훈 획득 +{v}%', v: 5, u: '%', line: '세운 공은 집이 기억한다. 선대는 제 공만 기억하지만.' },
   gold:   { n: '두터운 곳간', d: '시나리오 보상 골드 +{v}%', v: 5, u: '%', line: '곳간 문이 닫힐 날이 없다. 빚쟁이 발길도 그렇다.' },
-  call:   { n: '부르는 목소리', d: '다시 부름 가망 +{v}%p', v: 3, u: '%p', line: '부르는 목소리가 한 대씩 두꺼워진다.' },
   herb:   { n: '약초밭', d: '약초 회복량 +{v}%', v: 10, u: '%', line: '집 뒤에 약초밭을 일군다. 선대 때는 약초도 없었단다.' },
   exp:    { n: '배움의 집', d: '얻는 경험치 +{v}%', v: 3, u: '%', line: '윗대가 아랫대를 가르친다. 「나 때는」은 빼고.' },
   ult:    { n: '타오르는 기세', d: '맹주 필살기 충전 +{v}%', v: 5, u: '%', line: '집의 기세가 칼끝에 모인다. 기합은 덤이다.', need: function () { return !!DS.ULT; } }
@@ -77,6 +75,8 @@ DS.lgFix = function (s) {
   L.hist = (Array.isArray(L.hist) ? L.hist : []).filter(function (h) { return h && typeof h === 'object' && Array.isArray(h.rows); }).slice(-30).map(function (h) {
     return { g: Math.max(1, Math.round(num(h.g, 1))), k: ['main', 'gen', 'retro'].indexOf(h.k) >= 0 ? h.k : 'gen', rows: h.rows.filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string'; }).map(function (r) { return [r[0], Math.round(num(r[1], 0)), Math.round(num(r[2], 0))]; }), tot: Math.round(num(h.tot, 0)), p0: Math.max(0, Math.round(num(h.p0, 0))), p1: Math.max(0, Math.round(num(h.p1, 0))) };
   });
+  // 사라진 가호는 딱 한 번 다시 고를 수 있다.
+  var retired = (Array.isArray(L.picks) ? L.picks : []).slice(0,40).filter(function (k) { return k === 'coffin' || k === 'call'; }).length;
   L.picks = (Array.isArray(L.picks) ? L.picks : []).filter(function (k) { return own(DS.LG_BOON, k); }).slice(0, 40);
   L.pend = (Array.isArray(L.pend) ? L.pend : []).filter(function (i) { return i >= 0 && i < L.hist.length; });
   var d = L.don; if (!d || typeof d !== 'object') d = L.don = {}; d.g = Math.max(1, Math.round(num(d.g, 1))); d.gold = Math.max(0, Math.round(num(d.gold, 0))); d.pts = Math.max(0, Math.round(num(d.pts, 0)));
@@ -84,7 +84,7 @@ DS.lgFix = function (s) {
   L.gens = Math.max(0, Math.round(num(L.gens, 0)));
   // 2.15.1: 가호는 세대를 끝낼 때마다 하나 (등급이 오르면 그 몫, 안 올라도 하나). bon = 등급과 상관없이 받은 몫.
   //   bon 이 없는 옛 저장은 한 번 채운다: 끝낸 세대 수(gens)보다 덜 받았으면 그만큼 더 고르게 한다
-  var owe0 = Math.round(num(L.owe, 0));
+  var owe0 = Math.round(num(L.owe, 0)) + retired;
   if (L.bon == null) { L.bon = Math.max(0, Math.min(40, L.gens - DS.lgSteps(L.pts))); owe0 += L.bon; }
   L.bon = Math.max(0, Math.min(40, Math.round(num(L.bon, 0))));
   L.owe = Math.max(0, Math.min(DS.lgSteps(L.pts) + L.bon - L.picks.length, 40 - L.picks.length, owe0));
@@ -174,8 +174,6 @@ DS.lgOffer = function (s) {
   var pool = Object.keys(DS.LG_BOON).filter(function (k) {
     var B = DS.LG_BOON[k]; if (B.need && !B.need()) return false;
     if (DS.lgCount(s, k) >= DS.LG.boonMax) return false;
-    if (k === 'coffin') { var c = DS.coffins ? DS.coffins(s) : { have: 10 }; if (c.have >= (DS.COFFIN_MAX || 10)) return false; }
-    if (k === 'call' && !(DS.egOn && DS.egOn(s))) return false;
     return true;
   });
   var seed = ((s.eg && s.eg.seed) || 7) + L.picks.length * 977, out = [], i;
@@ -186,7 +184,6 @@ DS.lgOffer = function (s) {
 DS.lgPick = function (s, k) {
   var L = LG(s); if (!(L.owe > 0) || DS.lgOffer(s).indexOf(k) < 0) return false;
   L.picks.push(k); L.owe--;
-  if (k === 'coffin' && DS.coffins) { var c = DS.coffins(s); c.have = Math.min(DS.COFFIN_MAX || 10, (c.have || 0) + 1); }
   return true;
 };
 DS.lgAutoPick = function (s) { var n = 0; while (LG(s).owe > 0 && n < 20) { var o = DS.lgOffer(s); if (!o.length || !DS.lgPick(s, o[0])) break; n++; } return n; };
@@ -356,9 +353,6 @@ if (ha0) DS.hAdd = function (s, ch, pts) { var v = DS.lgVal(s, 'merit'); return 
 // 보상 골드
 var sg0 = DS.scnGold;
 if (sg0) DS.scnGold = function (sc) { var g = sg0.apply(this, arguments), v = DS.lgVal(null, 'gold'); return v ? Math.round(g * (1 + v / 100)) : g; };
-// 다시 부름
-var cp0 = DS.egCallP;
-if (cp0) DS.egCallP = function (s, rec) { var p = cp0.apply(this, arguments), v = DS.lgVal(s, 'call'); return v && p > 0 ? Math.min(95, p + v) : p; };
 // 경험치 + 한계 돌파 (레벨 100 위로 넘친 몫을 모은다)
 var ge0 = DS.gainExp;
 if (ge0) DS.gainExp = function (save, amount, eL) {

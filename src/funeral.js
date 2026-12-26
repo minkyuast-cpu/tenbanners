@@ -4,7 +4,7 @@
 //   가까움은 이미 있는 것으로만 센다 (새 관계 수치는 없다): 같은 출전 +2 · 같은 계열 병과 +1 · 싸움 열 번을 넘긴 사이 +1 · 떠난 이가 맹주 +2.
 //   한 줄씩: 가족은 추도 창의 말(DS.lgGriefSay 와 같은 글) · 다른 가주는 성격의 말(DS.mercPersona) · 버릇과 특성 · 이미 비탄에 잠긴 이 · 해병 가문은 해병 말투.
 //   적어 두는 것(작다 · 없어도 된다): 가계 기록의 그 사람 줄에 p.fn, 가계 기록이 없는 가주는 추모 기록에 f.fn
-//     fn = { y: 가문력 해, at: 'coffin' | 'grave', hn: 그때의 가문 이름, ep: 묘비에 새긴 한 줄, in: [{ n, r, f?, s? }], out: [{ n, w }] }   (in 여덟 · out 넷까지. 모습 f 와 말 s 는 가장 가까운 장례 열둘만 남긴다)
+//     fn = { y: 가문력 해, at: 'grave', hn: 그때의 가문 이름, ep: 묘비에 새긴 한 줄, in: [{ n, r, f?, s? }], out: [{ n, w }] }   (in 여덟 · out 넷까지. 모습 f 와 말 s 는 가장 가까운 장례 열둘만 남긴다)
 //   규칙에 닿는 것 하나: 같은 출전에서 함께 싸우던 다른 가문의 가주가 장례에 오면 다음 한 판 동안 비탄(공격, 마공 −10% — 이미 있는 비탄과 같은 것)에 잠긴다. 쉬워지는 것은 없다.
 //   마지막 물결(잠시 쓰러짐)과 평화의 창에서는 열리지 않는다. 대가 끊긴 뒤(스무 해 뒤)에도 열리지 않는다.
 //   밖에서 부르는 문: DS.funeral(who, cb) (who = { pid } 또는 { f: 추모 기록 }) · DS.funeralHold(save, who) · DS.funeralOf(save, who)
@@ -16,7 +16,7 @@ var K = DS.cnKit; if (!K) return;
 var T = DS.FUN_TXT = {
   eye: '장례', h: '{a}의 장례', lord: '맹주', head: '{h}의 가주', yr: '가문력 {y}년', atAge: '{at}에서, {age}살', at: '{at}에서', age: '{age}살',
   lw: '마지막 말', came: '장례에 온 이', away: '오지 못한 이', ep: '묘비에 새긴 말', none: '곁을 지킨 이가 없었다.', send: '보낸다', tap: '누르면 모두 보인다',
-  coffin: '관에 모셨다', grave: '언덕에 묻었다', again: '장례 다시 보기',
+  grave: '전민동 뒷산에 꽃을 놓았다', again: '장례 다시 보기',
   grief: '{a}{은는} 다음 한 판 동안 비탄에 잠긴다.',
   rel: { spouse: '배우자', son: '아들', dau: '딸', heirS: '아들, 새 맹주', heirD: '딸, 새 맹주', father: '아버지', mother: '어머니', bro: '형제', sis: '자매', heir: '새 맹주', next: '뒤를 이은 가주', house: '같은 가문', lord: '맹주', head: '가주' },
   say: {
@@ -133,7 +133,7 @@ DS.funeralHold = function (s, who, o) {
   // 묘비에 새긴 한 줄
   var E = T.epi, sdE = hsh((p && p.id) || (f && f.id) || 1, D.tm + 7), ep = D.nat ? pick(E.nat, sdE) : D.b >= 30 && sdE % 2 ? fill(E.many, { b: D.b }) : fill(pick(D.lord ? E.lord : E.head, sdE), { at: D.at || '싸움터', h: D.house || '가문' });
   if (!D.at && !D.nat && /싸움터에서/.test(ep)) ep = D.lord ? E.lord[0] : fill(E.head[0], { h: D.house || '가문' });
-  var rec = { y: K.yrOf(D.tm), at: p && p.st === 'coffin' ? 'coffin' : 'grave', hn: str(D.house, 16), ep: str(ep, 40),
+  var rec = { y: K.yrOf(D.tm), at: 'grave', hn: str(D.house, 16), ep: str(ep, 40),
     in: IN.map(function (x) { var r = { n: x.n, r: x.r }; if (x.h) r.h = x.h; if (x.f) r.f = x.f; if (x.s) r.s = str(x.s, 40); return r; }), out: OUT };
   var cy = tryF(function () { return DS.calNow(s).yr; }, 0); if (cy >= 1) rec.y = Math.round(cy);
   if (o.dry) return rec;
@@ -158,7 +158,7 @@ function fnFix(fn) {
   if (!fn || typeof fn !== 'object' || Array.isArray(fn)) return null;
   var IN = (Array.isArray(fn.in) ? fn.in : []).filter(function (x) { return x && typeof x === 'object' && typeof x.n === 'string' && x.n && own(REL, x.r); }).slice(0, DS.FUN.inMax).map(function (x) { var r = { n: str(x.n, 16), r: x.r }, lk = K.lookFix(x.f); if (typeof x.h === 'string' && x.h) r.h = str(x.h, 16); if (lk) r.f = lk; if (typeof x.s === 'string' && x.s) r.s = str(x.s, 40); return r; });
   var OUT = (Array.isArray(fn.out) ? fn.out : []).filter(function (x) { return x && typeof x === 'object' && typeof x.n === 'string' && x.n && own(WHY, x.w); }).slice(0, DS.FUN.outMax).map(function (x) { return { n: str(x.n, 16), w: x.w }; });
-  var o = { y: Math.max(1, Math.round(num(fn.y, 1))), at: fn.at === 'coffin' ? 'coffin' : 'grave', hn: str(fn.hn, 16), ep: str(fn.ep, 40), in: IN, out: OUT };
+  var o = { y: Math.max(1, Math.round(num(fn.y, 1))), at: 'grave', hn: str(fn.hn, 16), ep: str(fn.ep, 40), in: IN, out: OUT };
   if (Array.isArray(fn.gr)) { var g = fn.gr.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 3).map(function (x) { return str(x, 16); }); if (g.length) o.gr = g; }
   return o;
 }
@@ -193,9 +193,9 @@ DS.funeral = function (who, cb, opt) {
   if (cur) { try { cur.close(); } catch (x) {} }
   var o = U.overlay('<div class="fun at-' + rec.at + (cm ? ' calm' : '') + (D.nat ? ' nat' : '') + '"><div class="fu-bg" aria-hidden="true"></div><i class="fu-veil" aria-hidden="true"></i>' +
     '<div class="fu-in"><header class="fu-h"><p class="fu-eye">' + esc(T.eye) + '</p>' +
-    '<div class="fu-dead"><span class="fu-box" aria-hidden="true"><i class="fu-cdl l"></i><i class="fu-' + (rec.at === 'coffin' ? 'cof' : 'grv') + '"></i><i class="fu-cdl r"></i></span>' + K.por(D.look && [D.look[0], D.look[1], D.look[2], (D.look[3] | 2) | (D.lord ? 1 : 0)], 'big') + '</div>' +
+    '<div class="fu-dead"><span class="fu-box" aria-hidden="true"><i class="fu-cdl l"></i><i class="fu-grv"></i><i class="fu-cdl r"></i></span>' + K.por(D.look && [D.look[0], D.look[1], D.look[2], (D.look[3] | 2) | (D.lord ? 1 : 0)], 'big') + '</div>' +
     '<h2 class="fu-n">' + esc(D.n) + '</h2><p class="fu-r">' + esc(D.lord ? T.lord + (D.house ? ', ' + D.house : '') : fill(T.head, { h: D.house || '가문' })) + '</p>' + (sub ? '<p class="fu-sub">' + esc(sub) + '</p>' : '') +
-    '<p class="fu-how">' + esc(rec.at === 'coffin' ? T.coffin : T.grave) + '</p>' +
+    '<p class="fu-how">' + esc(T.grave) + '</p>' +
     (D.lw ? '<p class="fu-lw"><small>' + esc(T.lw) + '</small><q>「' + esc(D.lw) + '」</q></p>' : '') + '</header>' +
     '<div class="fu-list"><section class="fu-s in"><h4>' + esc(T.came) + (rec.in.length ? ' <b class="num">' + rec.in.length + '</b>' : '') + '</h4>' + (rows ? '<ul class="fu-ps">' + rows + '</ul>' : '<p class="fu-none">' + esc(T.none) + '</p>') + '</section>' +
     (outs ? '<section class="fu-s out" style="--i:' + rec.in.length + '"><h4>' + esc(T.away) + '</h4><ul class="fu-os">' + outs + '</ul></section>' : '') +

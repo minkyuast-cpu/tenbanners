@@ -108,7 +108,7 @@ module.exports = async (page, shot, L) => {
   const fell = async () => {
     const pre = await ev(() => {
       var s = DS.G.save, sim = DS.G.sim, u = sim.units.filter(function (x) { return x.side === 'ally' && x.role === 'cmd' && !x.dead && x.ch !== s.hero; })[0]; if (!u) return null;
-      var ch = s.chars[u.ch], b = DS.bearer(s, ch); s.coffins.have = Math.max(s.coffins.have || 0, 2);
+      var ch = s.chars[u.ch], b = DS.bearer(s, ch);
       var n = 0; for (var k in s.gear) n += s.gear[k];
       window.__f = { ch: ch.id, w: ch.w, a: ch.a, mid: b.id, n: b.n, bag: n, whet: s.items.mg_whet || 0, hl: Object.keys(s.gh || {}).filter(function (k) { return s.gh[k].hl; }).length };
       return window.__f;
@@ -215,7 +215,7 @@ module.exports = async (page, shot, L) => {
   c = await ev(() => { var t = DS.newSave('혼자', 'mag'); return DS.nkCan(t); });
   A(!c.ok && /받을 사람이 없다/.test(c.why), 'no eligible successor → not allowed: ' + c.why);
   await setup('한울');
-  await L.edit(page, function () { var h = s.chars[s.hero]; s.gear['sword.A~keen7'] = 1; DS.equip(s, h, 'sword.A~keen7'); s.coffins.have = 1; });
+  await L.edit(page, function () { var h = s.chars[s.hero]; s.gear['sword.A~keen7'] = 1; DS.equip(s, h, 'sword.A~keen7'); });
   // 시나리오 중 · 싸우는 중: 판정이 읽는 깃발(G.scn · sim.combat)을 한 박자 세워 단추가 꺼지고 까닭이 보이는지 본다 (진짜 싸움을 벌이면 그 뒤처리가 아래 흐름과 섞인다)
   c = await ev(() => { var G = DS.G, was = G.scn; G.scn = DS.scn(3); var r = DS.nkCan(G.save), o0 = DS.heroInfo(), b = o0.querySelector('[data-nk]'), w = o0.querySelector('.nkwhy'); var o = { dis: b.disabled, why: w.textContent, can: r.ok }; G.scn = was; DS.ui.closeAll(); return o; });
   A(c.dis && c.why === '시나리오 중에는 넘길 수 없다' && !c.can, 'mid-scenario: button disabled with the reason 「' + c.why + '」');
@@ -259,9 +259,7 @@ module.exports = async (page, shot, L) => {
   await ev(() => { var r = [].slice.call(document.querySelectorAll('.nkh.k-o1'))[1]; r.click(); }); await sleep(250);      // 둘째 자식(다온)을 고른다 — 기본이 아닌 사람
   const pickMid = await ev(() => +document.querySelector('.nkh[aria-checked="true"]').dataset.nkheir);
   A(pickMid && pickMid !== snap0.auto, 'the player picks someone other than the default (#' + pickMid + ')');
-  await ev(() => { var b = document.querySelector('[data-nkbody="keep"]'); b.scrollIntoView({ block: 'center' }); }); await sleep(200);
-  c = await ev(() => { var k = document.querySelector('[data-nkbody="keep"]'); return { dis: k.disabled, on: k.getAttribute('aria-pressed'), t: k.innerText.replace(/\n/g, ' ') }; });
-  A(!c.dis && c.on === 'true' && /빈 관 1개/.test(c.t), 'coffin choice like any death: ' + c.t);
+  A(await ev(() => !document.querySelector('[data-nkbody]')), '추모만 하고 후계 지정을 이어 간다');
   await shot('r1_warning_bottom');
   await sleep(900);
   await page.click('#nkNext'); await sleep(300);
@@ -305,7 +303,7 @@ module.exports = async (page, shot, L) => {
   await page.mouse.click(195, 760); await sleep(600);
   // 끝 창 · 저장
   c = await ev(() => { var o = document.querySelector('.ov .gbd'); return { cine: !!document.querySelector('.cine'), q: DS.cineQ(), t: o ? o.innerText.replace(/\n+/g, ' / ') : '', rites: DS.linVacant(DS.G.save).length, lq: (DS.G.lineageQ || []).length }; });
-  A(!c.cine && !c.q.length && !c.rites && !c.lq && /새 맹주/.test(c.t) && /한울의 이름은 깃대에 남았다/.test(c.t) && /한울을 관에 모셨다/.test(c.t) && /유품: 한울의 날 선 롱소드/.test(c.t) && /장비 2점이 가방으로 돌아왔다/.test(c.t) && /장비 자동 착용/.test(c.t),
+  A(!c.cine && !c.q.length && !c.rites && !c.lq && /새 맹주/.test(c.t) && /한울의 이름은 깃대에 남았다/.test(c.t) && /한울을 전민동 뒷산에 묻었다/.test(c.t) && /유품: 한울의 날 선 롱소드/.test(c.t) && /장비 2점이 가방으로 돌아왔다/.test(c.t) && /장비 자동 착용/.test(c.t),
     'one tap closes it; no second death/succession cinematic, no rite pending; closing sheet: ' + c.t);
   await shot('r1_end_sheet');
   c = await ev((mid) => {
@@ -314,12 +312,12 @@ module.exports = async (page, shot, L) => {
     return { st: dp.st, why: dp.d && dp.d.why, nk: dp.d && dp.d.nk, gb: dp.d && dp.d.gb, at: dp.d && dp.d.at, heirN: np && np.n, heirWas: !s.mercs.some(function (m) { return m.id === mid; }), vac: !!h.vac, w: h.w, a: h.a, bw: s.gear[o.w] || 0, ba: s.gear[o.a] || 0,
       hl: hls.length - o.hl, mine: mine, lock: mine.length ? !!s.lock[mine[0]] : false, lapse: (s.lapse || 0) - o.lapse, cleared: Object.keys(s.cleared).length - o.cleared, gold: s.gold - o.gold, yr: DS.calNow(s).yr - o.yr, tickets: s.tickets - o.tickets,
       log: lg.map(function (e) { return e.t + (e.x && e.x.why ? '(' + e.x.why + ')' : ''); }), text: lg.filter(function (e) { return e.t === 'death'; }).map(function (e) { return DS.linEvText(s, e); }), deaths: s.lin.log.filter(function (e) { return e.t === 'death' && e.a === o.pid; }).length,
-      prev: DS.storyPrev(s), coffin: s.coffins.list.some(function (r) { return r.pid === o.pid; }), name: DS.charName(h), L: h.L, can: DS.nkCan(s), mood: h.gr && h.gr.k, spouse: (function () { var sp = s.mercs.filter(function (m) { return m.id === window.__spid; })[0]; return sp ? { gr: sp.gr && sp.gr.k, sp: (P[sp.pid] || {}).sp } : null; })() };
+      prev: DS.storyPrev(s), final: !s.coffins && !DS.egReturn, name: DS.charName(h), L: h.L, can: DS.nkCan(s), mood: h.gr && h.gr.k, spouse: (function () { var sp = s.mercs.filter(function (m) { return m.id === window.__spid; })[0]; return sp ? { gr: sp.gr && sp.gr.k, sp: (P[sp.pid] || {}).sp } : null; })() };
   }, pickMid);
-  A(c.st === 'coffin' && c.why === '맹주 자리를 넘김' && c.nk === 1 && c.gb === 2 && c.deaths === 1 && /한울이 살아서 맹주 자리를 넘기고 눈을 감았다/.test(c.text[0]), 'the old 맹주 is dead by the normal path, once, with the reason 「' + c.why + '」 — chronicle: ' + c.text[0] + ' [' + c.log.join(', ') + ']');
+  A(c.st === 'dead' && c.why === '맹주 자리를 넘김' && c.nk === 1 && c.gb === 2 && c.deaths === 1 && /한울이 살아서 맹주 자리를 넘기고 눈을 감았다/.test(c.text[0]), 'the old 맹주 is dead by the normal path, once, with the reason 「' + c.why + '」 — chronicle: ' + c.text[0] + ' [' + c.log.join(', ') + ']');
   A(c.heirN === '다온' && c.heirWas && !c.vac && c.prev === '한울' && c.mood === 'will', 'the picked successor (' + c.heirN + ' → ' + c.name + ', Lv ' + c.L + ') is 맹주 by the normal path; 「선대 ' + c.prev + '」 works; 유지 on the heir');
   A(c.hl === 1 && c.mine.length === 1 && c.mine[0] === snap0.w && c.lock && c.w == null && c.a == null && c.bw >= 1 && c.ba >= 1, 'exactly one heirloom (' + c.mine[0] + ', locked) and both pieces are in the bag; the heir starts bare');
-  A(c.lapse === 0 && c.cleared === 0 && c.gold === 0 && c.yr === 0 && c.tickets === 0 && c.coffin, 'no 스무 해: lapse count, cleared scenarios, gold and the calendar are untouched; the body went to the chosen coffin');
+  A(c.lapse === 0 && c.cleared === 0 && c.gold === 0 && c.yr === 0 && c.tickets === 0 && c.final, 'no 스무 해: lapse count, cleared scenarios, gold and the calendar are untouched; the death is final');
   A(c.spouse && c.spouse.gr === 'grief' && !c.spouse.sp && !c.can.ok && /한 해가 지나야 넘길 수 있다/.test(c.can.why), 'the death rules ran (spouse widowed and grieving ' + JSON.stringify(c.spouse) + '); the new 맹주 cannot hand over again at once: ' + c.can.why);
   await page.click('.ov .gbd [data-gbd]'); await sleep(700);
   c = await ev(() => { var s = DS.G.save, h = s.chars[s.hero]; return { w: h.w, a: h.a, bonus: DS.hlBonus(s, h) || { atk: 0 } }; });

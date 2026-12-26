@@ -162,8 +162,6 @@ var lf0 = DS.linFix;
 if (lf0) DS.linFix = function (s) { var r = lf0(s); try { DS.tmSync(s); } catch (e) { if (DS.DEBUG) throw e; } return r; };
 var ac0 = DS.ageCheck;
 if (ac0) DS.ageCheck = function (s, at) { var r = ac0(s, at); DS.tmSync(s); return r; };
-var eg0 = DS.egReturn;
-if (eg0) DS.egReturn = function (s, i) { var r = eg0(s, i); DS.tmSync(s); return r; };
 // 죽은 이의 기질을 가계도에 남긴다 (관에서 돌아올 때 같은 사람으로)
 var md0 = DS.linMercDied;
 if (md0) DS.linMercDied = function (s, m, at, why) {

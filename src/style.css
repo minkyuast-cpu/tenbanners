@@ -1019,7 +1019,7 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .lgn small { font-size: var(--fs-s); font-family: var(--f-9); color: var(--mute); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lgn .gn { color: var(--ember); font-weight: 700; }
 .lgn.dead { background: #1a1828; border-style: solid; filter: grayscale(.85); opacity: .62; }
-.lgn.dead b { color: var(--mute) !important; } .lgn .dd, .lgch .dd, .cofs .dd { color: #b9a6c9; }
+.lgn.dead b { color: var(--mute) !important; } .lgn .dd, .lgch .dd { color: #b9a6c9; }
 .lgn.fz { border-color: var(--ember2); } .lgn .fzt, .lgch .fzt { color: var(--ember); }
 .lgn.cur { box-shadow: 0 0 0 2px var(--ember); }
 .lglegend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
@@ -1039,7 +1039,7 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .lgc li i { font-style: normal; font-size: var(--fs-m); font-family: var(--f-11); font-weight: 700; text-align: center; padding: 2px 0; border-radius: 3px; background: var(--ink3); color: var(--mute); }
 .lgc .k-wed i { color: var(--ember); } .lgc .k-birth i { color: var(--leaf); } .lgc .k-adopt i, .lgc .k-heir i { color: var(--azure); }
 .lgc .k-death i, .lgc .k-bury i { color: #ff8a9a; } .lgc .k-grief i { color: #b9a6c9; } .lgc .k-fuse i { color: var(--ember); } .lgc .k-revive i { color: #d6eef2; }
-/* 혼인·출생·부활 연출 */
+/* 혼인·출생 연출 */
 .lgev h2 em { font-style: normal; color: var(--mute); }
 .lgrings { position: relative; width: 64px; height: 34px; }
 .lgrings i { position: absolute; top: 3px; width: 28px; height: 28px; border: 3px solid var(--ember); border-radius: 50%; animation: lgring .9s ease-out both; }
@@ -1064,14 +1064,6 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .seg2 button b { font-size: var(--fs-m); font-family: var(--f-11); } .seg2 button small { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute); line-height: 17px; }
 .seg2 button[aria-pressed="true"] { border-color: var(--ember); background: #2f2a4d; }
 .seg2 button:disabled { opacity: .5; }
-/* 관 열 칸 */
-.lgcof { display: grid; gap: 6px; padding-bottom: 8px; }
-.cofs { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 60px; padding: 8px 10px; background: #1a1828; border: 1px solid #4a4466; border-radius: 6px; }
-.cofs .lid { width: 18px; height: 40px; background: linear-gradient(180deg, #5a4630, #3b2d1f); clip-path: polygon(30% 0, 70% 0, 100% 22%, 80% 100%, 20% 100%, 0 22%); }
-.cofs .tx { display: grid; min-width: 0; } .cofs b { font-size: var(--fs-m); font-family: var(--f-11); } .cofs small { font-size: var(--fs-m); font-family: var(--f-11); color: var(--mute); }
-.cofs.none { grid-template-columns: 22px minmax(0, 1fr); min-height: 40px; padding: 4px 10px; opacity: .75; } .cofs.none .lid { height: 26px; background: var(--ink3); }
-.cofs.unbought { opacity: .35; border-style: dashed; }
-.cofs .btns { display: flex; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .lgrings i { animation: none; } }
 /* r4 lineage (2): 집 머리줄·합일·추도·후계 */
 .lghd { display: flex; align-items: baseline; gap: 6px; margin: 14px 0 0; font-size: var(--fs-m); font-family: var(--f-11); color: var(--ember); }
@@ -1102,7 +1094,6 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 .lgsep { width: 60%; border: 0; border-top: 1px dashed var(--line); margin: 6px 0; }
 .lgentry { border: 1px solid var(--ember2); border-radius: 6px; padding: 8px 10px; margin: 2px 0 6px; background: rgba(240, 182, 74, .05); }
 .lgentry small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lid.cofi { display: block; width: 18px; height: 36px; background: linear-gradient(180deg, #5a4630, #3b2d1f); clip-path: polygon(30% 0, 70% 0, 100% 22%, 80% 100%, 20% 100%, 0 22%); }
 .lgres li.born { border-left-color: var(--leaf); }
 .lgcond { list-style: none; display: grid; gap: 4px; text-align: left; } .lgcond li { font-size: var(--fs-m); font-family: var(--f-11); }
 @media (max-width: 370px) { .lgn { width: 84px; } .lgn small { font-size: var(--fs-s); font-family: var(--f-9); } .seg2 button small { font-size: var(--fs-m); font-family: var(--f-11); } }
@@ -1183,7 +1174,7 @@ html body #app#app #s-game #quest:has(.qs) > b { padding-left: 5px; }
 
 /* r32 추모: 모두 스크롤 · 마지막 말 */
 .flist { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-top: 1px solid rgba(210, 176, 114, .15); }
-.row.fallen small.lw, .cofs small.lw, .lgc small.lw { display: block; color: #cbbfdd; font-style: normal; }
+.row.fallen small.lw, .lgc small.lw { display: block; color: #cbbfdd; font-style: normal; }
 .lgf dd.lw { color: #cbbfdd; }
 /* r32: 공훈 단계표의 필살기 표식 · 별 줄 · 사람 창의 필살기 칸 · 초상 공훈 표식의 별 */
 .rkl li.ult { position: relative; }
@@ -1339,12 +1330,10 @@ html.calm body #app#app #s-game #bot.dock .arow.sk .act.ult.full { animation: no
 .egrowb small { color: var(--mute); font-size: var(--fs-m); font-family: var(--f-11); }
 .egrowb b { font-weight: 400; }
 .egchk { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; } .egchk i { font-style: normal; color: var(--dim); } .egchk.on { border-color: var(--ember); } .egchk.on i { color: var(--ember); }
-.egcof { display: grid; gap: 6px; padding: 4px 0; }
 .egconf2 { display: grid; gap: 6px; padding: 8px; border: 2px dashed var(--blood); border-radius: 6px; }
 .egvoice { min-height: 120px; cursor: pointer; }
 .egfire { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: var(--fs-m); font-family: var(--f-11); min-height: 44px; }
 .egpp .btn, .egcard .btn { min-height: 46px; white-space: normal; }
-.cofs .egp2 { color: var(--azure); } .lid.tr { background-image: linear-gradient(115deg, transparent 46%, var(--dim) 47%, var(--dim) 53%, transparent 54%); }
 .lgch .egbadge { display: block; color: var(--azure); font-size: var(--fs-m); font-family: var(--f-11); }
 .lgtwice { line-height: 1.6; }
 /* ── r11 gfx ── */
@@ -5208,6 +5197,8 @@ html body #app#app #s-game #bot.dock .act.item.shade.cool > .ic { filter: drop-s
 @keyframes shBreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 #shadepick { position: absolute; left: var(--gut-l, 10px); right: var(--gut-r, 10px); bottom: 150px; z-index: 31; max-width: 340px; margin: 0 auto; padding: 10px 12px 12px; text-align: center;
   background: rgba(14, 12, 28, .95); border: 1px solid #4f4a78; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .55), 0 0 18px rgba(150, 160, 230, .2); animation: erIn .22s ease both; }
+/* 싸움이 끝나고 밀려 나온 골드 안내가 추모할 이름을 가리지 않게 한다. */
+html body #app#app:has(#shadepick) #toast { bottom: auto; top: max(12px, env(safe-area-inset-top, 0px)); }
 #shadepick .sph { margin: 0 34px 0; font-family: var(--f-11); font-size: var(--fs-m); font-weight: 700; color: #efe6d0; }
 #shadepick .sps { display: block; margin: 2px 0 8px; font-family: var(--f-11); font-size: var(--fs-s); color: #a9a3c4; }
 #shadepick .spl { display: grid; gap: 6px; }
@@ -5215,7 +5206,7 @@ html body #app#app #s-game #bot.dock .act.item.shade.cool > .ic { filter: drop-s
 #shadepick .spn:active { background: #2f2c4e; border-color: #cdd6f6; }
 #shadepick .spn b { font-family: var(--f-11); font-size: var(--fs-l, 16px); color: #eef2ff; }
 #shadepick .spn small { font-family: var(--f-11); font-size: var(--fs-s); color: #b4aed2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#shadepick .spx { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: #a9a3c4; }
+#shadepick .spx { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #a9a3c4; }
 #shadecut { position: absolute; left: var(--gut-l, 10px); right: var(--gut-r, 10px); top: calc(var(--top-h, 157px) + 52px); z-index: 23; display: grid; justify-items: center; gap: 1px; padding: 6px 10px 7px; pointer-events: none; opacity: 0; visibility: hidden;
   background: linear-gradient(90deg, transparent, rgba(16, 16, 34, .82) 18%, rgba(16, 16, 34, .82) 82%, transparent); text-align: center; }
 #shadecut.on { visibility: visible; animation: shCut 2.2s ease both; }
@@ -6718,8 +6709,6 @@ html body #app#app .ov.funov > .sheet { height: 100%; max-height: 100%; border: 
 .fun .fu-eye { font: var(--fs-m) / 1 var(--f-11); letter-spacing: .4em; color: #b9b2a2; }
 .fun .fu-dead { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-top: 4px; }
 .fun .fu-box { position: relative; display: flex; align-items: flex-end; gap: 7px; height: 84px; }
-.fun .fu-cof { display: block; width: 44px; height: 76px; background: linear-gradient(180deg, #5b4630, #3a2c1d); clip-path: polygon(22% 0, 78% 0, 100% 22%, 80% 100%, 20% 100%, 0 22%); position: relative; }
-.fun .fu-cof::after { content: ""; position: absolute; left: 50%; top: 20%; width: 4px; height: 34px; margin-left: -2px; background: #c9b483; box-shadow: -8px 9px 0 0 transparent; } .fun .fu-cof::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 31%; width: 20px; height: 4px; margin-left: -10px; background: #c9b483; }
 .fun .fu-grv { display: block; position: relative; width: 46px; height: 62px; border-radius: 22px 22px 3px 3px; background: linear-gradient(180deg, #8f8a80, #5c574e); box-shadow: inset 0 0 0 2px #45413a, 0 6px 0 -1px #2d3a22; }
 .fun .fu-grv::after { content: ""; position: absolute; left: 50%; top: 14px; width: 4px; height: 26px; margin-left: -2px; background: #3b3731; } .fun .fu-grv::before { content: ""; position: absolute; left: 50%; top: 22px; width: 18px; height: 4px; margin-left: -9px; background: #3b3731; }
 html body #app#app .fun .cn-por.big { --ps: 96px; }
@@ -6746,7 +6735,7 @@ html body #app#app .fu-dd .own { margin: 0; } html body #app#app .fu-re { margin
 @media (orientation: landscape) and (max-height: 560px) {
   .fun .fu-in { display: grid; grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0 18px; padding-top: 8px; } .fun .fu-bg { width: 40%; right: auto; height: 100%; } .fun .fu-veil { background: linear-gradient(90deg, rgba(7, 6, 11, .5) 0, rgba(7, 6, 11, .9) 36%, #07060b 42%); }
   .fun .fu-h { grid-column: 1; grid-row: 1; align-content: center; min-height: 0; overflow: hidden; } .fun .fu-list { grid-column: 2; grid-row: 1 / 3; margin-top: 0; padding-bottom: 10px; gap: 8px; } .fun .fu-f { grid-column: 1; grid-row: 2; padding-top: 4px; }
-  .fun .fu-ps { grid-template-columns: 1fr 1fr; } .fun .fu-os { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fun .fu-box { height: 66px; } .fun .fu-cof { height: 62px; width: 36px; } .fun .fu-grv { height: 54px; width: 40px; } html body #app#app .fun .cn-por.big { --ps: 72px; }
+  .fun .fu-ps { grid-template-columns: 1fr 1fr; } .fun .fu-os { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fun .fu-box { height: 66px; } .fun .fu-grv { height: 54px; width: 40px; } html body #app#app .fun .cn-por.big { --ps: 72px; }
   .fun .fu-tap { display: none; } .fun .fu-n { font-size: 19px; } .fun .fu-how { display: none; }
 }
 /* ── 결정적 한 방 컷인 (#cutin: 싸움 화면 위 · 손을 막지 않는다) ── */
@@ -7463,7 +7452,6 @@ html body #app#app .twork .twgrid .twrow .tx b { display: block; font-size: 15px
 html body #app#app .twork .twgrid .twrow .tx small { line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html body #app#app .twork .twgrid .twrow.hot { box-shadow: inset 0 0 0 1px rgba(232, 192, 112, .6), 0 0 12px rgba(232, 192, 112, .16); }
 html body #app#app .twork .twbd { position: absolute; top: -6px; right: 6px; padding: 1px 8px; border-radius: 9px; font: 800 11px/1.6 var(--f-ui); font-style: normal; color: #1a1206; background: #e8c070; white-space: nowrap; }
-html body #app#app .twork .lgbuy { margin-top: 10px; }
 .gacha .gmain .gbtn.one { grid-template-columns: minmax(0, 1fr); }
 .gacha .gmain .gbtn.one .btn { width: 100%; }
 html body #app .ov.bldsh .bldlink { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
@@ -7940,7 +7928,6 @@ html body #app#app .twork .twrow .twic::after { content: ''; position: absolute;
 html body #app#app .twork .twrow.hot .twic { box-shadow: inset 0 0 0 1px #f3d58a, inset 0 0 0 3px rgba(0, 0, 0, .38), inset 0 0 0 4px rgba(232, 192, 112, .35), 0 0 10px rgba(232, 192, 112, .3); }
 .f26keep { background: linear-gradient(90deg, rgba(232, 192, 112, .08), rgba(0, 0, 0, .28) 46%); }
 .f26keep .kf { margin: 3px 2px 3px 3px; background: radial-gradient(circle at 50% 30%, rgba(236, 220, 186, .18), rgba(0, 0, 0, .25)); box-shadow: 0 0 0 1px rgba(232, 192, 112, .55), 0 0 0 3px rgba(0, 0, 0, .4), 0 0 0 4px rgba(232, 192, 112, .18); }
-.lid.cofi, .cofs:not(.none) .lid:not(.tr) { background: linear-gradient(#d9b46a, #d9b46a) 8px 8px / 2px 13px no-repeat, linear-gradient(#d9b46a, #d9b46a) 5px 12px / 8px 2px no-repeat, linear-gradient(90deg, rgba(255, 240, 210, .16), rgba(255, 240, 210, 0) 42%, rgba(0, 0, 0, .32)), linear-gradient(180deg, #6a5238, #3b2d1f); }
 .mz.unseen .mzimg::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23cbb682' stroke-opacity='.42'/%3E%3Cpath d='M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5L2.500 12l7.5-2z' fill='%23cbb682' fill-opacity='.38'/%3E%3Ccircle cx='12' cy='12' r='1.3' fill='%23171310'/%3E%3C/svg%3E") 50% 24% / 20px 20px no-repeat, repeating-linear-gradient(135deg, rgba(20, 16, 12, .5) 0 5px, rgba(46, 40, 32, .3) 5px 10px), linear-gradient(180deg, rgba(14, 10, 7, .25), rgba(14, 10, 7, .92) 70%); }
 .mz.town.unseen .mzimg::after { background-size: 0 0, auto, auto; }
 /* ── 4.2.0 마지막 일격 (finish.js) · 별 모으기 (stars.js) ── */

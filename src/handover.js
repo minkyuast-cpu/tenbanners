@@ -151,7 +151,6 @@ DS.NK_TXT = {
     sp: '배우자 {sp}{과와} 사별한다', mood: '가족은 비탄에 잠긴다 (공격, 마공 −10%, 두 판). 새 맹주는 유지를 잇는다 (공격, 마공 +10%, 두 판)',
     keep: '스무 해는 흐르지 않는다. 깬 시나리오와 금고는 그대로다', name: '이름은 깃대에 남는다. {a}{은는} 선대 단톡방에 들어간다'
   },
-  bodyH: '{a}{을를} 어떻게 보내나', keep: '관에 모신다', keepN: '빈 관 {n}개', bury: '전민동 뒷산에 묻는다', buryN: '이름은 깃대에 남는다', noCof: '빈 관이 없다',
   hoH: '새 맹주의 호',
   next: '물려줄 준비를 한다', quit: '그만둔다',
   eye2: '마지막 확인', h22: '{a}{이가} 죽는다', ep2: '{b}에게 맹주 자리를 넘긴다.', warn2: '{a}{은는} 영영 떠난다. 되돌릴 수 없다.',
@@ -164,7 +163,7 @@ DS.NK_TXT = {
   chatBy: '단톡방 · {n}', chatAll: '선대 단톡방',
   gift: '남긴 뜻: 다음 사람을 불러라. 모집권 {n}장',
   // 끝 창
-  eyeE: '새 맹주', epE: '{a}의 이름은 깃대에 남았다.', kept: '{a}{을를} 관에 모셨다.', buried: '{a}{을를} 전민동 뒷산에 묻었다.',
+  eyeE: '새 맹주', epE: '{a}의 이름은 깃대에 남았다.', buried: '{a}{을를} 전민동 뒷산에 묻었다.',
   log: '{a}{이가} 살아서 맹주 자리를 넘기고 눈을 감았다.'
 };
 function no(w) { return { ok: false, why: w }; }
@@ -228,10 +227,9 @@ DS.nkPreview = function (s, row) {
   var ps = ch.ps || {}, L = ps.L != null ? DS.pL(ps) : ch.L, gear = ['w', 'a'].map(function (sl) { return ch[sl]; }).filter(function (id) { return id && DS.gear(id); });
   var hl = hlWould(s, ch, dp ? dp.id : 0), x8 = L > 70 || !!ps.fz, m = mercOf(s, row.mid);
   var sp = dp && dp.sp && P[dp.sp] ? DS.linName(s, dp.sp) : '', hf = row.move && (row.hf || row.h) ? s.chars[row.hf || row.h] : null;
-  var cof = s.coffins ? Math.max(0, (s.coffins.have || 0) - ((s.coffins.list || []).length)) : 0;
   return { old: DS.charName(ch, s), oldL: L, gear: gear, hl: hl.made, step: hl.step, x8: x8, dae: !!(DS.houseDaeGen && DS.houseDaeGen(s, ch)), tk: x8 && !(dp && dp.tk10) ? (DS.FALLX_TK || DS.NK.tk) : 0,
     heir: row.name || '', l0: m ? DS.pL(m) : row.pL || 1, l1: row.opt === 1 ? row.nL || row.pL || 1 : m ? DS.pL(m) : row.pL || 1, opt: row.opt, move: !!hf, house: hf ? DS.flagName(hf.cls, s) : '', oldHouse: DS.flagName(ch.cls, s),
-    spouse: sp, coffin: cof, canKeep: cof > 0 && !!DS.linEntomb && !(dp && dp.rv) };
+    spouse: sp };
 };
 // 마지막 말: 남긴 한마디(P.lw)가 있으면 그 말, 없으면 가문 기록의 유언 줄(lore.js lineage.will) — 따옴표 안의 말이 24자 안쪽이면 마지막 한마디로도 남긴다 (유품 · 추모에 실린다)
 function lastLine(s, dp, heir) {
@@ -243,8 +241,8 @@ function lastLine(s, dp, heir) {
   return { say: t, lw: q ? q[1] : '' };
 }
 function restore(s, snap) { var o = JSON.parse(snap), k; for (k in s) if (own(s, k)) delete s[k]; for (k in o) s[k] = o[k]; }
-// 넘긴다. pick = 받을 사람(DS.nkList 의 줄 또는 부대원 번호), opt = { at 곳, body 'keep' | 'bury', ho 다른 가문으로 갈 때의 호 }
-//   돌려주는 것: { evs, dead 떠난 이의 사람 번호, heir 새 맹주의 사람 번호, old 떠난 이 이름, name 새 맹주 이름, gb 돌아온 장비 수, hl 유품 식별자 | '', tk 모집권, kept 관에 모셨는가, say 마지막 말, move } 또는 null (아무것도 바뀌지 않는다)
+// 넘긴다. pick = 받을 사람(DS.nkList 의 줄 또는 부대원 번호), opt = { at 곳, ho 다른 가문으로 갈 때의 호 }
+//   돌려주는 것: { evs, dead 떠난 이의 사람 번호, heir 새 맹주의 사람 번호, old 떠난 이 이름, name 새 맹주 이름, gb 돌아온 장비 수, hl 유품 식별자 | '', tk 모집권, say 마지막 말, move } 또는 null (아무것도 바뀌지 않는다)
 DS.nkDo = function (s, pick, opt) {
   opt = opt || {};
   if (!s || !DS.nkCan(s).ok) return null;
@@ -257,13 +255,12 @@ DS.nkDo = function (s, pick, opt) {
     ch.down = true; nkFlag = ch.id;
     var evs = DS.linSettle(s, opt.at || '') || [], d = evs.filter(function (e) { return e && e.t === 'death' && e.k === 'c' && e.ch === oldId; })[0];
     if (!d || !ch.vac) throw new Error('nk settle');
-    var pid = d.a, kept = false;
-    if (opt.body === 'keep' && DS.linEntomb) kept = !!DS.linEntomb(s, pid);
+    var pid = d.a;
     var r = DS.linSucceed(s, oldId, row, { ho: opt.ho || { k: 'new' } });
     if (!r) throw new Error('nk succeed');
     var nh = heroCh(s), made = '';
     for (id in s.gh || {}) if (!hl0[id] && DS.hlOf && DS.hlOf(s, id)) made = id;
-    return { evs: evs.concat(r), dead: pid, heir: nh ? nh.pid : 0, old: old, name: nh ? DS.charName(nh, s) : row.name || '', gb: d.gb || 0, hl: made, tk: Math.max(0, (s.tickets || 0) - tk0), kept: kept, say: ll.say, move: !!row.move, from: oldId };
+    return { evs: evs.concat(r), dead: pid, heir: nh ? nh.pid : 0, old: old, name: nh ? DS.charName(nh, s) : row.name || '', gb: d.gb || 0, hl: made, tk: Math.max(0, (s.tickets || 0) - tk0), say: ll.say, move: !!row.move, from: oldId };
   } catch (x) {
     restore(s, snap);
     if (DS.DEBUG && !/^nk /.test(String(x && x.message))) throw x;
@@ -416,9 +413,8 @@ function consq(s, row) {
 }
 DS.nkOpen = function (parent) {
   var s = G.save, T = DS.NK_TXT, c0 = DS.nkCan(s); if (!c0.ok) { U.toast(c0.why, 2600); return null; }
-  var ch = heroCh(s), L = DS.nkList(s), pick = L.def, step = 'pick', body = 'bury', more = false, HO = { k: 'new' }, lockT = 0, holdRaf = 0, holdT0 = 0, fired = false;
+  var ch = heroCh(s), L = DS.nkList(s), pick = L.def, step = 'pick', more = false, HO = { k: 'new' }, lockT = 0, holdRaf = 0, holdT0 = 0, fired = false;
   var old = DS.charName(ch, s), oldSpr = U.charSpr(ch, 4);
-  var pv0 = DS.nkPreview(s, pick); if (pv0 && pv0.canKeep) body = 'keep';
   var o = U.overlay('<div class="result lgrite nkd"></div>', 'modal center rite nkov');
   function draw() {
     var box = $('.nkd', o), h = '', pv = DS.nkPreview(s, pick);
@@ -434,8 +430,6 @@ DS.nkOpen = function (parent) {
         if (more) { var by = {}, ks = []; L.no.forEach(function (n) { if (!by[n.why]) { by[n.why] = []; ks.push(n.why); } by[n.why].push(n.name); }); h += '<ul class="nkno">' + ks.map(function (w) { var ns = by[w]; return '<li><b>' + esc(ns.slice(0, 4).join(', ') + (ns.length > 4 ? ' 외 ' + (ns.length - 4) + '명' : '')) + '</b><small>' + esc(w) + '</small></li>'; }).join('') + '</ul>'; }
       }
       h += '<h5 class="lghd">' + esc(T.thenH) + '</h5><ul class="lgafter nkc">' + consq(s, pick).join('') + '</ul>';
-      if (DS.linEntomb) h += '<h5 class="lghd">' + esc(fill(T.bodyH, { a: old })) + '</h5><div class="seg2" role="group"><button data-nkbody="keep"' + (body === 'keep' ? ' aria-pressed="true"' : '') + (pv && pv.canKeep ? '' : ' disabled') + '><b>' + esc(T.keep) + '</b><small>' + esc(pv && pv.canKeep ? fill(T.keepN, { n: pv.coffin }) : T.noCof) + '</small></button>' +
-        '<button data-nkbody="bury"' + (body === 'bury' ? ' aria-pressed="true"' : '') + '><b>' + esc(T.bury) + '</b><small>' + esc(T.buryN) + '</small></button></div>';
       if (pick && pick.move) { var own0 = pick.name || ''; var dp = heroP(s), gen = dp ? dp.gen || 1 : 1; h += '<h5 class="lghd">' + esc(T.hoH) + '</h5><div class="seg2 lgho" role="group">' + [['new', own0 + ' 1세'], ['cont', own0 + ' ' + (gen + 1) + '세']].map(function (x) { return '<button data-nkho="' + x[0] + '"' + (HO.k === x[0] ? ' aria-pressed="true"' : '') + '><b>' + esc(x[1]) + '</b></button>'; }).join('') + '</div>'; }
       h += '<button class="btn red wide" id="nkNext" disabled>' + esc(T.next) + '</button><button class="btn wide" data-close>' + esc(T.quit) + '</button>';
     } else {
@@ -469,7 +463,7 @@ DS.nkOpen = function (parent) {
     var nth = 0, P = s.lin.P; for (var k in P) if (P[k] && P[k].d && P[k].d.nk) nth++;
     var cls0 = DS.houseCls ? DS.houseCls(ch) : ch.cls, fc = DS.FLAG[ch.cls] || '';
     by = dead0.length ? fill(T.chatBy, { n: dead0[0].n }) : DS.CAST_NAME && DS.CAST_NAME[cls0] && DS.ancName ? fill(T.chatBy, { n: DS.ancName(cls0) }) : T.chatAll;
-    var r = c.ok ? DS.nkDo(s, heir, { at: at, body: body, ho: HO }) : null;
+    var r = c.ok ? DS.nkDo(s, heir, { at: at, ho: HO }) : null;
     if (!r) { fired = false; holdStop(); A('cancel'); U.toast(c.ok ? T.fail : c.why, 2600); L = DS.nkList(s); pick = L.def; if (!pick) { o.close(); return; } step = 'pick'; draw(); return; }
     o.onclose = null; U.closeAll();
     var nh = heroCh(s);
@@ -488,7 +482,7 @@ DS.nkOpen = function (parent) {
     } else if (DS.cine) DS.cine(ev, end); else end();
   }
   function endDlg(r) {
-    var nh = heroCh(s), lines = [{ t: fill(T.epE, { a: r.old }), cls: 'ep' }, { t: fill(r.kept ? T.kept : T.buried, { a: r.old }), cls: 'dim' }];
+    var nh = heroCh(s), lines = [{ t: fill(T.epE, { a: r.old }), cls: 'ep' }, { t: fill(T.buried, { a: r.old }), cls: 'dim' }];
     if (r.hl && DS.hlCineTxt) lines.push({ t: DS.hlCineTxt(s, -1, r.hl), cls: 'gbn' });
     if (r.gb) lines.push({ t: DS.gbTxt(r.gb), cls: 'gbn gbl2' });
     if (r.tk) lines.push({ t: fill(T.gift, { n: r.tk }), cls: 'gbn' });
@@ -498,9 +492,8 @@ DS.nkOpen = function (parent) {
   }
   o.addEventListener('click', function (e) {
     var hb = e.target.closest('[data-nkheir]');
-    if (hb) { var r = L.ok.filter(function (x) { return x.mid === +hb.dataset.nkheir; })[0]; if (r) { pick = r; var pv = DS.nkPreview(s, pick); if (!(pv && pv.canKeep)) body = 'bury'; A('tap'); var st = $('.nkd', o).scrollTop; draw(); $('.nkd', o).scrollTop = st; } return; }
+    if (hb) { var r = L.ok.filter(function (x) { return x.mid === +hb.dataset.nkheir; })[0]; if (r) { pick = r; A('tap'); var st = $('.nkd', o).scrollTop; draw(); $('.nkd', o).scrollTop = st; } return; }
     if (e.target.closest('[data-nkmore]')) { more = !more; A('tap'); var st2 = $('.nkd', o).scrollTop; draw(); $('.nkd', o).scrollTop = st2; return; }
-    var bb = e.target.closest('[data-nkbody]'); if (bb && !bb.disabled) { body = bb.dataset.nkbody; A('tap'); var st3 = $('.nkd', o).scrollTop; draw(); $('.nkd', o).scrollTop = st3; return; }
     var ho = e.target.closest('[data-nkho]'); if (ho) { HO = { k: ho.dataset.nkho }; A('tap'); var st4 = $('.nkd', o).scrollTop; draw(); $('.nkd', o).scrollTop = st4; return; }
     if (e.target.closest('#nkNext')) { if (performance.now() - lockT < DS.NK.lock || !pick) return; var c = DS.nkCan(s); if (!c.ok) { A('cancel'); U.toast(c.why, 2600); o.close(); return; } A('tap'); step = 'confirm'; draw(); return; }
     var sb = e.target.closest('[data-nkstep]'); if (sb) { holdStop(); A('tap'); step = sb.dataset.nkstep; draw(); return; }

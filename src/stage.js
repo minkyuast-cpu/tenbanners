@@ -1,7 +1,7 @@
 // 전민 戰民, 열 가문의 시대 — 2.6.0 연출 (무대)
 //   ① 여는 장면의 무대 (DS.stagePrologue): 한낮의 전민동 → 말풍선 → 마을로 스민다. 조작 안내(전장 메모)는 이야기에서 빼 코치 표시로.
 //   ② 엔딩의 무대 (DS.stageEnding): 검게 가라앉고(싸움 화면 · HUD 가 걷힌다) 해가 8초 남짓 떠오른다. 줄은 가운데 하나씩. 「1」 줄은 말풍선, 먼저 간 이름은 한 사람씩, 마지막 줄은 잠깐 머문다.
-//   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「이름을 부른다」 (보기만 — 규칙은 없다). 20번 전에는 「마을 깃대」.
+//   ③ 깃대 (DS.poleOpen): 마을 한가운데의 깃대. 대마다 새긴 이름, 이름을 누르면 그 사람의 카드, 「추모한다」 (보기만 — 규칙은 없다). 20번 전에는 「마을 깃대」.
 //   ④ 성당의 의식 (DS.riteVeil): 전멸 뒤의 추도 · 후계는 싸움터가 아니라 성당에서 — 어둑한 바탕과 촛불.
 //   줄을 넘기는 창은 game.js 의 story() 그대로다 (opt.stage). 조용한 시험(G.quiet) · 움직임 줄이기는 모두 바로.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -252,6 +252,18 @@ DS.poleData = function (s) {
     var ch = f.f && s.chars && s.chars[f.f], cls = ch ? ch.cls : (f.cast && DS.CLASSES[f.cast] ? f.cast : '');
     gens[gi].names.push({ wi: f.wi ? 1 : 0, n: f.n, nk: f.nk || '', role: [ch ? DS.flagName(ch.cls, s) + ' 가주' : '', DS.MERCS[f.type] ? DS.MERCS[f.type].name : ''].filter(Boolean).join(', '), at: f.at || '', why: (p && p.d && p.d.why) || '', lw: f.lw || (p && p.lw) || '', k: f.k || 0, b: f.b || 0, L: f.L || 0, gr: f.g || 1, cls: cls, type: f.type || '', pid: f.pid || 0, mid: f.id || 0, lord: !!ch });
   });
+  // 옛 명단에서 이미 밀려난 사람도 추모한다. 같은 대장이나 전사 기록을 두 번 세지 않는다.
+  Object.keys(P).forEach(function (id) {
+    var p=P[id];
+    if (!p.memorial || p.st !== 'dead' || seen[id]) return;
+    var d=p.d || {}, sn=p.snap || {}, name=pName(s,p), k=0;
+    if (fl.some(function (f) {
+      return f && (f.pid ? +f.pid === +id : (f.n === p.n || f.n === name) && f.at === d.at && (f.tm == null || f.tm === d.tm));
+    })) return;
+    while (k<gens.length-1 && (d.tm || 0)>gens[k].tm) k++;
+    gens[k].names.push({n:name, pid:p.id, wi:p.wi || sn.wi ? 1 : 0, nk:sn.nk || '', role:'추모', at:d.at || '', why:d.why || '',
+      lw:p.lw || '', type:sn.type || p.type || '', cls:sn.cls || p.cls || '', L:sn.L || p.L || 0, gr:sn.g || p.g || 1, k:sn.k || 0, b:sn.b || 0});
+  });
   gens.forEach(function (g) { if (g.hd) g.names.push(g.hd); });
   return gens.filter(function (g) { return g.names.length || g.cur; });
 };
@@ -293,18 +305,18 @@ DS.poleOpen = function () {
       (DS.funeralPole ? DS.funeralPole(s, e) : '') +      // 2.16.0: 장례에 온 이 (funeral.js)
       (e.head ? '' : '<dt>싸움</dt><dd>전투 <b class="num">' + (e.b || 0) + '</b>, 처치 <b class="num">' + (e.k || 0) + '</b></dd>') +
       (hl ? '<dt>유품</dt><dd>' + esc(hl.name) + '<small>' + esc(hl.who ? hl.who + '이 들고 있다' : '가방에 있다') + '</small></dd>' : '') + '</dl>' +
-      '<p class="pc-say" aria-live="polite"></p><div class="pc-b"><button class="btn gold" data-pcall="1">이름을 부른다</button><button class="btn" data-pback="1">돌아간다</button></div>';
+      '<p class="pc-say" aria-live="polite"></p><div class="pc-b"><button class="btn gold" data-pcall="1">추모한다</button><button class="btn" data-pback="1">돌아간다</button></div>';
     U.hydrate(card); card.hidden = false; o.classList.add('carded');
     $$('.pl-n', o).forEach(function (b) { b.classList.toggle('sel', +b.dataset.pn === e.i); });
   }
   o.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-pn]'); if (b) { A('tap'); show(flat[+b.dataset.pn]); return; }
     if (ev.target.closest('[data-pback]')) { A('close'); card.hidden = true; o.classList.remove('carded'); $$('.pl-n.sel', o).forEach(function (x) { x.classList.remove('sel'); }); return; }
-    if (ev.target.closest('[data-pcall]') && cur) {      // 이름을 부른다 — 보기만 (규칙은 없다). 이름이 2초 남짓 빛나고 한마디가 돌아온다
-      var nb = $('.pl-n[data-pn="' + cur.i + '"]', o), say = $('.pc-say', o), T = DS.SHADE_TXT || {};
+    if (ev.target.closest('[data-pcall]') && cur) {      // 추모 — 함께 지낸 시간을 떠올린다.
+      var nb = $('.pl-n[data-pn="' + cur.i + '"]', o), say = $('.pc-say', o);
       A('holy'); clearTimeout(callT);
       [nb, $('.pc-in h3', o)].forEach(function (x) { if (x) { x.classList.remove('call'); void x.offsetWidth; x.classList.add('call'); } });
-      if (say) { say.textContent = (T.fade && T.fade[0]) || '…또 불러라.'; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); }
+      if (say) { say.textContent = cur.head ? '그날 함께 든 깃발을 기억합니다.' : cur.b ? '함께 싸운 ' + cur.b + '번의 전투를 기억합니다.' : '함께한 날들을 기억합니다.'; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); }
       callT = setTimeout(function () { [nb, $('.pc-in h3', o)].forEach(function (x) { if (x) x.classList.remove('call'); }); }, 2200);
     }
   });

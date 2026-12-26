@@ -33,7 +33,16 @@ function probe(w,aw,mode) {
   assert(tiles.length<=S.len && tiles.every(t=>sim.inb(t[0],t[1])));
   assert.equal(sim.drain().length,0);
   assert(mode==='auto'?sim.aiUlt(u,sim.foes(u)):sim.cast(u,sid,{x:x+1,y}));
-  const ev=sim.drain(), hit=ev.filter(e=>e.t==='skill');
+  const ev=sim.drain();
+  if (S.beats && S.beats[0]>0) {
+    assert.equal(ev.some(e=>e.t==='ride'),false);
+    assert.deepEqual([u.x,u.y],[x,y]);
+    sim.seqTick(S.beats[S.beats.length-1]);
+    ev.push(...sim.drain());
+    assert.equal(ev.filter(e=>e.t==='beat').length,S.beats.length);
+    assert.equal(ev.filter(e=>e.t==='ride').length,active?1:0);
+  }
+  const hit=ev.filter(e=>e.t==='skill');
   assert.equal(hit.length,1); assert.deepEqual(hit[0].tiles,tiles);
   assert.equal(ev.find(e=>e.t==='ride')?.kind,plan.kind);
   assert.equal(u.ultN,1); assert(u.uc<100); occupied(sim);
