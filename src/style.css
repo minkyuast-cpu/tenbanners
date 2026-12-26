@@ -12140,3 +12140,17 @@ html body #app#app#app .ov.mercs > .sheet > .sh .gold {
 @media(orientation:landscape) {
   .bldc.done .bctitle {padding-right:44px}
 }
+
+/* 점수는 긴 이름이나 판매가와 떨어져 읽히게 한다. */
+html body #app#app .hlpeak { display:flex; align-items:center; gap:9px; padding:7px 11px; background:#152439; border-left:2px solid #e5bc73; border-radius:3px 9px 9px 3px; margin:3px 0; }
+html body #app#app .hlpeak + .hlpeak { border-color:#84d6d3; }
+html body #app#app .hlpeak small { flex:none; min-width:5em; font-size:12px; color:#c3d2e4; }
+html body #app#app .hlpeak span { flex:1; min-width:0; font-size:13px; overflow-wrap:anywhere; color:#fff6e0; }
+html body #app#app .hlpeak b { flex:none; font-size:17px; color:#ffda92; }
+html body #app#app .hlpeak + .hlpeak b { color:#a6f2ed; }
+html body #app#app i.gvalue, html body #app#app .lmeta > i.gvalue { display:inline-flex; width:max-content; max-width:100%; align-items:center; gap:6px; white-space:nowrap; font:600 11.5px/17px var(--f-ui); font-variant-numeric:tabular-nums; color:#ffe1a2; padding:1px 6px; border-radius:5px; background:#2e2830; box-shadow:inset 0 0 0 1px #765937; vertical-align:middle; }
+html body #app#app i.gvalue span { color:#c9cbdb; font-size:11.5px; }
+html body #app#app i.gvalue .gain { color:#a6ef9d; }
+html body #app#app i.gvalue .loss { color:#ffab9b; }
+html body #app#app .ldet .lsub { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+html body #app#app .irow .bagprice { color:#e3c38d; font-size:11px; font-weight:500; font-style:normal; white-space:nowrap; }

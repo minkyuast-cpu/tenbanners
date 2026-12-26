@@ -252,7 +252,7 @@ X.Ctx = Ctx;
 function skErr(x, id) { X.stat.err++; X.lastErr = id + ': ' + (x && x.message); if (DS.loopErr) DS.loopErr(x, 'skfx:' + id); else if (typeof console !== 'undefined') console.error('skfx ' + id, x); }
 
 // ───────── 화면(View)에 얹는 것 ─────────
-VP.skReset = function () { this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this.gclk = null; this.gdt = 0; };
+VP.skReset = function () { this.scenes = []; this.blessings = []; this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this.gclk = null; this.gdt = 0; };
 // 게임 시계: 엔진 시간 + 아직 틱이 안 된 몫 — 멈춤 · 배속 · 느려짐을 그대로 따른다 (프레임마다 사건을 받기 전에 한 번)
 VP.skClock = function () {
   var s = this.sim, g = s ? s.t + (s.acc || 0) : 0;
@@ -337,6 +337,7 @@ VP.skEv = function (e, v, u) {
 VP.skFrame = function (fdt) {
   var q = this.skq, i, n = 0, it, now = this.gclk || 0, d = fdt > 0 ? this.gdt : 0, L = this.skfx, p, st = X.stat, v, s, f, k;
   if (!L) { this.skReset(); return; }
+  if (DS.direction) DS.direction.tick(this,d);
   if (this.sim && this.sim.result && !this.skOver) { this.skOver = true; for (k in this.tele) if (k.charAt(0) === 'q') delete this.tele[k]; } else if (this.sim && !this.sim.result) this.skOver = false;      // 판이 끝나면 남은 예고 표시를 지운다 (연무장은 끝난 뒤 틱이 돌지 않는다)
   for (i = 0; i < q.length; i++) { it = q[i]; if (it.T <= now + 1e-6) { try { it.fn(it.c); } catch (x) { skErr(x, it.c.id); } } else q[n++] = it; }
   q.length = n;
@@ -565,6 +566,9 @@ VP.skDraw = function (g, layer) {
   var L = this.skfx, i, p, f, w;
   if (!L) return;
   if (layer === 0) this.skZones(g);
+  if (DS.direction) {
+    try { DS.direction.draw(this,g,layer); } catch (x) { skErr(x,'direction'); this.scenes.length=0; this.blessings.length=0; }
+  }
   for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit') continue; f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
   if (layer === 2 && (w = this.skWash) && VX.hexA) { f = w.t / w.dur; g.fillStyle = VX.hexA(w.c, w.a * env(f, 0.2, 0.5)); g.fillRect(0, 0, this.W, this.H); }
   g.globalAlpha = 1;

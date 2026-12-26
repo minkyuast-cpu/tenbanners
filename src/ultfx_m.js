@@ -31,11 +31,18 @@ function both(fn) { fn(false); fn(true); }
 var JE = { pole: '#8a6a3c', gold: '#ffd668', cream: '#fff8e6', shade: '#d9c9a4', blue: '#8fb6ff' };
 // 커다란 깃발: 장대가 솟고, 말렸던 천이 바람에 풀린다. 각성은 천이 화면을 가로질러 흐른다
 X.kind('jeanne_flag', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  // 구경 창에서는 깃대 끝과 펄럭이는 천까지 들어오도록 발치에 고정한다.
+  if (V.skillPreview) {
+    var k=Math.max(.38,Math.min(1,(y-V.cam.y-3)/(p.big?92:76),
+      (p.s>0 ? V.W/V.k+V.cam.x-x : x-V.cam.x)/(p.big?94:62)));
+    g.save();g.translate(x,y);g.scale(k,k);g.translate(-x,-y);
+  }
   var el = f * p.dur, up = out(el * 4), q = X.ease(u01((el - 0.12) / (p.big ? 0.75 : 0.45))), a = f < 0.78 ? 1 : (1 - f) / 0.22, H = (p.big ? 82 : 66) * up, L = (p.big ? 112 : 66) * q, h = p.big ? 40 : 32, n = 14, i, s = p.s, X0 = x - s * (p.big ? 26 : 12), T = y - H + 5;
   function yy(t) { return (V.calmN ? sin(t * 7) * 3 : sin(t * 7 - el * 8) * 5) * t - 5 * t; }
   function cloth(o) { g.beginPath(); for (i = 0; i <= n; i++) g.lineTo(X0 + s * (1 + (L - o) * i / n), T + o + yy(i / n)); g.lineTo(X0 + s * L * 0.76, T + h * 0.5 + yy(0.85)); for (i = n; i >= 0; i--) g.lineTo(X0 + s * (1 + (L - o) * i / n), T + h - o + yy(i / n)); g.closePath(); g.fill(); }
   g.globalAlpha = a; g.fillStyle = JE.pole; g.fillRect(X0 - 1.4, T - 4, 2.8, H + 2); col(g, JE.gold, [X0 - 3.4, T - 4, X0, T - 15, X0 + 3.4, T - 4]);
   if (L > 3) { g.globalAlpha = a * 0.3; g.fillStyle = JE.gold; cloth(-4); g.globalAlpha = a * 0.96; cloth(0); g.fillStyle = JE.cream; cloth(3); g.fillStyle = JE.shade; for (i = 1; i < 6; i++) { var t = i / 6 + (V.calmN ? 0 : (el * 0.5 % 0.16)); if (t > 0.92) continue; poly(g, [X0 + s * L * t, T + 4 + yy(t), X0 + s * (L * t + 5), T + h * 0.5 + yy(t), X0 + s * L * t, T + h - 4 + yy(t), X0 + s * (L * t + 1.5), T + h * 0.5 + yy(t)]); } }
+  if (V.skillPreview) g.restore();
   g.globalAlpha = 1;
 } });
 // 아군 머리 위의 작은 빛 깃발

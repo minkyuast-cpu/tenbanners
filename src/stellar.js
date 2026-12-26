@@ -75,6 +75,7 @@ function glow(g,x,y,r,c,a) {
   g.globalAlpha *= sat(a); g.fillStyle=q; g.fillRect(x-r,y-r,2*r,2*r); g.globalAlpha=old;
 }
 var D = { sat:sat, gem:gem, spark:spark, glow:glow, ring:ring, line:line };
+A.brush = D;
 
 // 파천강기. 칼이 지나간 금에서 세 무리의 별이 흘러나온다. 마지막 별은 하늘이 깨질 때 떨어진다.
 function night(g,p,f,x,y) {
@@ -147,7 +148,8 @@ X.kind('stellar', { L:1, draw:function(g,p,f,time,V,x,y) {
   if (V.calmN || V.lite || f>=1 || f<=0) return;
   g.save();
   try {
-    g.globalAlpha=.92*sat(f*10)*sat((1-f)*9);
+    var directed=DS.direction && DS.direction.book[p.id] && p.id!=='junghyuk';
+    g.globalAlpha=(directed ? .22+.33*sat((f-p.hit+.14)/.15) : .92)*sat(f*10)*sat((1-f)*9);
     if(p.id==='junghyuk') night(g,p,f,x,y);
     else designs[p.skill].draw(g,p,f,x,y,D);
   } finally { g.restore(); }

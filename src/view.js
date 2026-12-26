@@ -659,6 +659,7 @@ V.drawUltDim = function (g) {
 };
 // 엔진 이벤트 → 연출
 V.handle = function (evs) {
+  if (DS.direction) DS.direction.read(this,evs);
   var self = this, sim = this.sim;
   // 2.6: 한 기술이 셋 이상에게 같은 가호를 걸면 글자는 쓴 이 머리 위에 한 번만 (「전군 방어↑」) — 유닛마다 뜨던 글자 더미를 걷는다
   var bi, be, bc = null, bg = null, bk, volley = null, hits = null;

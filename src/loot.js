@@ -1209,6 +1209,20 @@ function pips(g) {      // 옛 등급 눈금 — 2.1.0 부터 장비 화면에�
   var n = g.grade >= 5 ? 5 : g.grade >= 4 ? 4 : 1, h = '<i class="gp" role="img" aria-label="' + esc(DS.gearTag(g) || '보통') + '">'; for (var i = 0; i < n; i++) h += '<b' + (i === 4 ? ' class="g5"' : '') + '></b>'; return h + '</i>'; }
 DS.gearPips = pips;
 // 가방·가게·대장간이 함께 쓰는 줄 머리: 등급색 이름 · 계열 (2.1.0: 단 없음 · 눈금 없음)
+// 가방의 좋은 순과 같은 점수. 교체할 때만 착용자의 레벨·병과·유품을 반영한다.
+// gearScore의 빈칸 정렬값(-1)은 장비 가치가 아니므로 여기서는 0으로 센다.
+DS.gearValue = function (g,ch) {
+  var score=g && DS.gearScore(g,ch);
+  return isFinite(score) && g ? Math.round(score*10)/10 : 0;
+};
+DS.valueChip = function (g,ch,compare) {
+  var score=DS.gearValue(g,ch), delta='', diff;
+  if (ch && compare) {
+    diff=Math.round((score-DS.gearValue(DS.gear(ch[g.slot]),ch))*10)/10;
+    delta='<span class="'+(diff>0?'gain':diff<0?'loss':'')+'">'+(diff>0?'+':'')+(diff || '동일')+'</span>';
+  }
+  return '<i class="gvalue">가치 '+score+delta+'</i>';
+};
 DS.gearTitle = function (g) { return '<b>' + gname(g) + ' <i class="own">' + gtag(g) + g.kind + '</i></b>'; };
 // 입은 사람 기준 글: 「병과 안 맞음 −50%」 (2.6.0 — 붉은 꼬리표. 옛 글 「맞지 않는 병과: 능력치 −10%」)
 function offTxt() { return '병과 안 맞음 −' + pct(1 - DS.GEAR_OFF) + '%'; }
@@ -1234,7 +1248,7 @@ DS.gearHtml = function (g, full, ch) {
   if (!g) return '';
   var st = ch ? DS.gearStatTxt(g, DS.gearAt(g, ch.L, ch.cls, ch.gt), ch.cls) : g.stat;      // 2.1.0: 그 사람 기준 수치 · r45: 칩 줄로, 맞지 않는 병과는 붉은 칩 하나 더
   var off = !!ch && !DS.gearFits(ch.cls, g);
-  var h = '<b>' + gname(g) + ' <i class="own">' + gtag(g) + g.kind + '</i></b>' + DS.statChips(st, '', off ? offChip() : '') + (off ? '<small class="goffn">' + esc(DS.gearOffNote()) + '</small>' : '') + (g.grade >= 4 ? ghLine(g.id, full) : '') + (DS.hlHtml ? DS.hlHtml(curSave(), g.id, ch) : '');      // 2.6.0: 깎인 수치(칩) + 규칙 한 줄
+  var h = '<b>' + gname(g) + ' <i class="own">' + gtag(g) + g.kind + '</i></b>' + DS.valueChip(g,ch) + DS.statChips(st, '', off ? offChip() : '') + (off ? '<small class="goffn">' + esc(DS.gearOffNote()) + '</small>' : '') + (g.grade >= 4 ? ghLine(g.id, full) : '') + (DS.hlHtml ? DS.hlHtml(curSave(), g.id, ch) : '');      // 2.6.0: 깎인 수치(칩) + 규칙 한 줄
   (g.affix || []).forEach(function (a) { h += '<small class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</small>'; });
   h += DS.temperHtml(g, ch, false);
   (g.special || []).forEach(function (t) { h += '<small class="lax"><i>고유</i> ' + esc(t) + '</small>'; });
@@ -1346,7 +1360,7 @@ DS.lootUI = {
       var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
       return '<div class="row lrow grow' + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '"><button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="선택"' + (lk ? ' disabled' : '') + '></button>' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
         DS.statChips(g.stat, '', ax.length ? '<span class="sch tag laxn">' + ax.join(' ') + '</span>' : '') +
-        '<small class="lmeta"><i class="lcnt">×' + save.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
+        '<small class="lmeta">' + DS.valueChip(g) + '<i class="lcnt">×' + save.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
         '<button class="btn small' + (bt ? ' gold' : '') + '" data-wearpick="' + esc(id) + '">장착</button></div>';
     };
     if (pickG) { ids.forEach(function (id) { if (DS.gear(id).grade === pickG) h += row(id); }); return h; }      // 4.1.0: 한 등급만 모아 본다 (접지 않는다)
@@ -1400,7 +1414,7 @@ DS.lootUI = {
       if (d.kind === 'item') { if (!items[d.id]) { items[d.id] = 0; order.push(d.id); } items[d.id] += d.n; return; }
       if (d.kind === 'bounty') { h += '<li class="ldrop lr' + (d.grade || 4) + ' lbty"><b>' + esc(d.line || d.name) + '</b></li>'; return; }      // 현상금 달성 · 깃술 조각
       var g = DS.gear(d.id); if (!g) return;
-      h += '<li class="ldrop lr' + g.grade + '">' + (DS.iconHtml ? DS.iconHtml('gear', d.id, { cls: 'li-ico' }) : '') + '<b>' + gname(g) + '</b> ' + tagsH([DS.gearTag(g) || '보통', esc(g.kind), d.boss ? '보스 전리품' : d.zl ? '이 땅의 전설' : '', d.sold ? '가방이 가득해 ' + (+d.sold).toLocaleString() + '골드에 팔았다' : d.out ? '가방이 가득해 대신 ' + esc(d.out.name) + ' 판매 +' + (+d.out.sold).toLocaleString() + '골드' : ''], 'lgr') + DS.statChips(g.stat) + (d.sold ? '' : ghLine(d.id));
+      h += '<li class="ldrop lr' + g.grade + '">' + (DS.iconHtml ? DS.iconHtml('gear', d.id, { cls: 'li-ico' }) : '') + '<b>' + gname(g) + '</b> ' + DS.valueChip(g) + tagsH([DS.gearTag(g) || '보통', esc(g.kind), d.boss ? '보스 전리품' : d.zl ? '이 땅의 전설' : '', d.sold ? '가방이 가득해 ' + (+d.sold).toLocaleString() + '골드에 팔았다' : d.out ? '가방이 가득해 대신 ' + esc(d.out.name) + ' 판매 +' + (+d.out.sold).toLocaleString() + '골드' : ''], 'lgr') + DS.statChips(g.stat) + (d.sold ? '' : ghLine(d.id));
       (g.affix || []).forEach(function (a) { h += '<small class="lax"><i>' + (a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉') + '</i> ' + esc(a.desc) + '</small>'; });
       (g.special || []).forEach(function (x) { h += '<small class="lax"><i>고유</i> ' + esc(x) + '</small>'; });
       if (g.lore) h += '<small class="llore">' + esc(g.lore) + '</small>';
@@ -1421,7 +1435,8 @@ function detail(id, redraw) {
   var U = DS.ui, s = DS.G.save;
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
-    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
+    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
+    h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
     if (gs.length || gc) h += '<p class="lher">' + tagsH(gs.map(esc), 'gh') + (gs.length && gc ? '<br>' : '') + esc(gc) + '</p>';
     if (DS.hlHtml && DS.hlOf(s, id)) h += '<p class="lhlp">' + DS.hlHtml(s, id, null) + '</p>';      // 2.5.0 유품: 누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤
@@ -1430,13 +1445,13 @@ function detail(id, redraw) {
     h += DS.temperHtml(g, null, false, true) + DS.temperHtml(g, null, true, !temper(g));
     var list = DS.charList(s).filter(function (c) { return DS.canEquip(c, id); });
     list.sort(function (a, b) { var ia = s.party.indexOf(a.id), ib = s.party.indexOf(b.id); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || a.id - b.id; });
-    h += '<div class="lcmp"><h4 class="lcmph">누가 입을까 <i class="own">입으면 바뀌는 능력치, 부대 Lv ' + DS.gearRefL() + ' 기준</i></h4>';
-    if (list.some(function (ch) { return !DS.gearFits(ch.cls, g); })) h += '<p class="goffn">' + esc(offTxt()) + ': ' + esc(DS.gearOffNote()) + ' 아래 화살표와 수치는 깎인 뒤의 값이다.</p>';      // 2.6.0
+    h += '<div class="lcmp"><h4 class="lcmph">누가 입을까 <i class="own">입었을 때의 능력치 변화</i></h4>';
+    if (list.some(function (ch) { return !DS.gearFits(ch.cls, g); })) h += '<p class="goffn">' + esc(offTxt()) + ': ' + esc(DS.gearOffNote()) + ' 아래 가치와 수치는 깎인 뒤의 값이다.</p>';      // 2.6.0
     list.forEach(function (ch) {
       var cur = DS.gear(ch[g.slot]), gain = DS.gearScore(g, ch) - DS.gearScore(cur, ch), dtx = diffHtml(ch, g), off = !DS.gearFits(ch.cls, g);
       if (dtx === '능력치 변화 없음') { gain = 0; if (cur && cur.id !== g.id && ((g.affix && g.affix.length) || (cur.affix && cur.affix.length))) dtx = '능력치 같음, 옵션만 다름'; }      // r4 forge: 숫자가 그대로인데 ▲ 가 뜨던 것 (audit F7)
-      h += '<div class="row">' + (U.gfC ? U.gfC(ch, 2) : U.charSpr(ch, 2)) + '<div class="tx"><b>' + esc(DS.charName(ch)) + (s.party.indexOf(ch.id) < 0 ? ' <i class="own">대기</i>' : '') + ' <em class="' + (gain < 0 ? 'neg' : '') + '">' + (gain > 0.5 ? '▲' : gain < -0.5 ? '▼' : '＝') + '</em></b>' +
-        '<small>지금 ' + (cur ? esc(cur.name) : '없음') + '</small>' + (off ? '<span class="schips">' + offChip() + '</span>' : '') + (/^</.test(dtx) ? dtx : '<small>' + dtx + '</small>') + '</div><button class="btn small' + (gain > 0.5 ? ' gold' : '') + '" data-loot-wear="' + ch.id + '">장착</button></div>';
+      h += '<div class="row">' + (U.gfC ? U.gfC(ch, 2) : U.charSpr(ch, 2)) + '<div class="tx"><b>' + esc(DS.charName(ch)) + (s.party.indexOf(ch.id) < 0 ? ' <i class="own">대기</i>' : '') + '</b>' +
+        DS.valueChip(g,ch,true) + '<small>지금 ' + (cur ? esc(cur.name) : '없음') + '</small>' + (off ? '<span class="schips">' + offChip() + '</span>' : '') + (/^</.test(dtx) ? dtx : '<small>' + dtx + '</small>') + '</div><button class="btn small' + (gain > 0.5 ? ' gold' : '') + '" data-loot-wear="' + ch.id + '">장착</button></div>';
     });
     var er = DS.forgeOpen && DS.enhRate ? DS.enhRate(g) : 0;      // r4 forge: 무기·방어구는 여기서 바로 강화 (확률·부서짐을 단추 곁에)
     var ec = er && DS.enhCost ? DS.enhCost(g) : 0;      // r37: 강화 값 (골드)

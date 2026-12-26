@@ -404,7 +404,7 @@ function forge(parent, sl0) {
       if (!g) { html += '<div class="row grow dim">' + charSpr(ch, 2) + '<div class="tx"><b>' + esc(unitLabel(ch)) + benchTag(ch) + '</b><small>' + (sl === 'a' ? '맨몸' : '맨손') + '</small></div><button class="btn small" data-enh-pick="' + ch.id + '">장착</button></div>'; return; }
       any = true;
       var r = DS.enhRate(g), lk = s.lock && s.lock[g.id];
-      html += '<div class="row grow">' + (DS.iconHtml ? DS.iconHtml('gear', g.id) : charSpr(ch, 2)) + '<div class="tx">' + gearRowName(g) + '<small>' + esc(unitLabel(ch)) + benchTag(ch) + offTag(ch, g) + (lk ? ' <i class="llock">잠김</i>' : '') + '</small>' + fgStep(g, pn) + '</div>' +
+      html += '<div class="row grow">' + (DS.iconHtml ? DS.iconHtml('gear', g.id) : charSpr(ch, 2)) + '<div class="tx">' + gearRowName(g) + DS.valueChip(g,ch) + '<small>' + esc(unitLabel(ch)) + benchTag(ch) + offTag(ch, g) + (lk ? ' <i class="llock">잠김</i>' : '') + '</small>' + fgStep(g, pn) + '</div>' +
         enhBtn(g, 'data-enh-ch="' + ch.id + '"') + '</div>';
     });
     if (!any) html += '<p class="hint">' + W + ' 장착한 가문 없음</p>';
@@ -419,7 +419,7 @@ function forge(parent, sl0) {
     if (FOLD[fk]) bag.forEach(function (id) {
       var g = DS.gear(id), r = DS.enhRate(g), us = users(g), lk = s.lock && s.lock[id];
       var fits = us.filter(function (c) { return DS.gearFits(c.cls, g); });      // 2.1.0: 누구나 입는다 — 장비와 맞는 병과만 알약으로 (계열은 줄 머리에)
-      html += '<div class="row grow">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + gearRowName(g) + '<small class="lmeta"><i class="lcnt">×' + s.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (fits.length ? fits.slice(0, 3).map(function (c) { return '<i class="who" title="맞는 병과">' + esc(unitLabel(c)) + '</i>'; }).join('') : '<i class="warn goff">맞는 병과 없음</i>') + '</small>' + fgStep(g, pn) + '</div>' +
+      html += '<div class="row grow">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + gearRowName(g) + '<small class="lmeta">' + DS.valueChip(g) + '<i class="lcnt">×' + s.gear[id] + '</i>' + (lk ? '<i class="llock">잠김</i>' : '') + (fits.length ? fits.slice(0, 3).map(function (c) { return '<i class="who" title="맞는 병과">' + esc(unitLabel(c)) + '</i>'; }).join('') : '<i class="warn goff">맞는 병과 없음</i>') + '</small>' + fgStep(g, pn) + '</div>' +
         enhBtn(g, 'data-enh-id="' + id + '"') + '</div>';
     });
     return html;
@@ -487,9 +487,9 @@ function pickGear(chId, slot, parent) {
     list.forEach(function (id) {
       var g = DS.gear(id), ok = DS.canEquip(ch, id), gr = Math.max(1, Math.min(5, +g.grade || 1));
       html += '<button class="gpk-r' + (ok ? '' : ' dim') + (id === bb ? ' best' : '') + '"' + (ok ? ' data-on="' + esc(id) + '"' : ' disabled') + ' style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') +
-        '<span class="tx">' + gearRowName(g) + '<small class="gpk-m"><i class="lcnt">×' + s.gear[id] + '</i>' + offTag(ch, g) + (id === bb ? '<i class="gbest">가장 좋음</i>' : '') + '</small>' + (ok ? '<span class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</span>' : '<small class="why">입을 수 없다</small>') + '</span></button>';
+        '<span class="tx">' + gearRowName(g) + '<small class="gpk-m">' + DS.valueChip(g,ch,ok) + '<i class="lcnt">×' + s.gear[id] + '</i>' + offTag(ch, g) + (id === bb ? '<i class="gbest">가장 좋음</i>' : '') + '</small>' + (ok ? '<span class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</span>' : '<small class="why">입을 수 없다</small>') + '</span></button>';
     });
-    if (list.length || !turns) html += '<p class="hint sm">줄의 수는 입었을 때 바뀌는 능력치다 (지금→입은 뒤). 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
+    if (list.length || !turns) html += '<p class="hint sm">가치는 이 사람의 레벨과 병과로 매긴 점수다. 옆의 수는 지금 장비와의 차이다. 능력치는 지금→입은 뒤 순서로 보인다. 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
     return html;
   }, 'sub');
   o.addEventListener('click', function (e) {
@@ -2739,7 +2739,8 @@ function tabBag() {      // r12: 줄 문법 = 그림 · 이름 ×n · 풀이 한
   html += DS.lootUI.recast(s);
   (DS.itemKeys ? DS.itemKeys(s, 'bag').filter(function (x) { return DS.ITEMS[x]; }) : itemKeys()).forEach(function (k) {      // 2.14.0: 가방은 가진 것을 모두 보인다 (사람에게 들리는 물건 · 강화 보호 부적도)
     var it = DS.ITEMS[k], use = (it.ctl || k === 'camp') && (s.items[k] || 0) > 0;
-    grp[it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
+    var price = !it.forge && it.price > 0 && (it.town || ITEM4.indexOf(k) >= 0) ? '개당 ' + it.price.toLocaleString() + '골드' : '비매품';
+    grp[it.forge ? 'etc' : it.field ? 'field' : 'heal'] += '<div class="row irow' + ((s.items[k] || 0) > 0 ? '' : ' none') + '">' + itemIco(k) + '<div class="tx"><b>' + it.name + ' <i class="own">' + itemHave(k) + '</i> <i class="bagprice">' + price + '</i></b><small>' + it.desc + '</small></div>' + (use ? '<button class="btn small gold" data-use="' + k + '">사용</button>' : '') + '</div>';
   });
   [['heal', '회복'], ['field', '들판 물건']].forEach(function (g) { if (grp[g[0]]) html += '<h4 class="bgh"' + (gi++ ? '' : ' id="hjb0"') + '>' + g[1] + '</h4>' + grp[g[0]]; });      // 2.20 탭 손질: 소모품을 쓰임새로 나눈다
   html += '<h4 class="bgh" id="hjb1">모집권과 기타</h4>' + grp.etc;
