@@ -261,10 +261,12 @@ X.kind('jotaro_stand', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.fillStyle = JT.deep; [-4, 0, 4].forEach(function (h) { g.beginPath(); g.moveTo(h - 2.4, -31); g.lineTo(h, -37); g.lineTo(h + 2.4, -31); g.fill(); });      // 뻗친 머리
   g.fillRect(-7, 6, 14, 1.6); g.fillStyle = JT.hot; g.fillRect(-3.6, -28, 2.6, 1.4); g.fillRect(1.2, -28, 2.6, 1.4);
   g.restore();
-  for (i = 0; i < n; i++) {      // 부채꼴로 뻗는 팔과 주먹: 꼬리가 길게 남는다
-    an = p.a + (i / (n - 1 || 1) - 0.5) * 0.9; q = stop ? 0.45 + hs(i, p.sd) * 0.2 : (f * p.rate + hs(i, p.sd)) % 1; d = 10 + (p.big && f >= 0.55 ? 1 : sin(PI * q)) * p.rch * (p.big && f >= 0.55 ? out((f - 0.55) / 0.12) : 1);
-    fx = ox + s * 10 + cos(an) * d; fy = oy - 12 + sin(an) * d * 0.8;
-    frame(g, ox + s * 10, oy - 12, Math.atan2(fy - oy + 12, fx - ox - s * 10), function () { g.globalAlpha = a * 0.45; g.fillStyle = stop ? JT.grey : JT.trail; lens(g, 0, d, 3.2); g.fill(); g.translate(d, 0); fist(g, 1.05, stop ? '#d8dce8' : JT.skin, JT.deep, a); });
+  for (i = 0; i < n; i++) {      // 사방으로 엇갈려 쏟아지는 주먹: 앞(z 큼)은 크고 진하게, 뒤는 작고 흐리게. 거리 · 각도 · 높이가 제각각
+    var z = hs(i + 21, p.sd), sz = 0.6 + z * 0.75, rr = p.rch * (0.55 + hs(i + 4, p.sd) * 0.6), oyy = (hs(i + 13, p.sd) - 0.5) * 18;
+    an = p.a + (hs(i + 3, p.sd) - 0.5) * 1.5; q = stop ? 0.45 + hs(i, p.sd) * 0.25 : (f * p.rate * (0.8 + z * 0.5) + hs(i, p.sd)) % 1;
+    d = 8 + (p.big && f >= 0.55 ? out((f - 0.55) / 0.12) : sin(PI * q)) * rr;
+    fx = ox + s * 10 + cos(an) * d; fy = oy - 12 + oyy + sin(an) * d * 0.8;
+    frame(g, ox + s * 10, oy - 12 + oyy, Math.atan2(fy - oy + 12 - oyy, fx - ox - s * 10), function () { g.globalAlpha = a * (0.15 + z * 0.3); g.fillStyle = stop ? JT.grey : JT.trail; lens(g, d * 0.3, d, 1.6 + z * 2.4); g.fill(); g.translate(d, 0); fist(g, sz, stop ? '#d8dce8' : JT.skin, JT.deep, a * (0.35 + z * 0.65)); });
   }
   g.globalAlpha = 1;
 } });
@@ -274,7 +276,7 @@ function jotaro(sid, big) {
     cast: function (c) { cast0(c, JT.st, 'back', 0.3, big ? 4 : 3); c.sfx('swoosh'); if (big) { c.wash(JT.grey, 0.1, 0.8); c.ring(c.ux, c.uy, 26, JT.grey, { inv: 1, dur: 0.4 }); c.sfx('freeze'); } },
     beat: function (c) {
       var hit = function (x, y) { c.burst(x, y - 0.4, [JT.skin, W, JT.st], 2, { spd: 60, up: 10, life: 0.2, size: 2 }); }, D = Math.min(80, Math.max(30, c.dist * 16 + 10));
-      c.fx('jotaro_stand', { x: c.o[0], y: c.o[1], a: c.a0, s: c.s0, big: big, rch: D, n: big ? 10 : 8, rate: 7, lean: c.lite, dur: big ? 1.3 : 1 });
+      c.fx('jotaro_stand', { x: c.o[0], y: c.o[1], a: c.a0, s: c.s0, big: big, rch: D, n: big ? 14 : 11, rate: 7, lean: c.lite, dur: big ? 1.3 : 1 });
       if (!big) [0.12, 0.26, 0.4, 0.54, 0.68].forEach(function (d, j) { c.at(d, function () { c.sfx('punch'); c.hits(hit, 5); if (j === 4) c.shake(0.2); }); });
       c.at(big ? 0.72 : 0.78, function () { c.boom('punch').shake(big ? 0.42 : 0.24).stop(big ? 0.08 : 0.05); if (big) c.flash(W, 0.08); c.hits(function (x, y) { hit(x, y); c.fx('shock', { x: x, y: y + 0.2, r0: 3, r: big ? 22 : 15, w: 3, c: JT.st, dur: 0.4 }); c.light(x, y, 26, JT.st, 0.65, 0.2); }, 5); });
     } });
