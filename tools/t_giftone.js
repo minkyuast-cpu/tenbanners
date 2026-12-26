@@ -1,4 +1,4 @@
-// 6.8.1 한 사람에게만 가는 편지: 그 이름의 하던 판에만 한 번. 다른 사람과 새 판에는 가지 않는다
+// 6.8.2 한 사람에게만 가는 편지: 그 이름의 하던 판에만 한 번. 다른 사람과 새 판에는 가지 않는다
 'use strict';
 module.exports = async function (page, shot, L) {
   const ev = (f, a) => page.evaluate(f, a), A = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  ok ' + m); };
@@ -6,7 +6,7 @@ module.exports = async function (page, shot, L) {
   // 진짜 편지의 받는 이는 시험에서 바꿔 끼운다
   let c = await ev(() => { const g = DS.GIFT_MAIL.filter(x => x.to)[0]; g.to = DS.giftTo('시험이'); const s0 = DS.G.save, mk = (o) => Object.assign(JSON.parse(JSON.stringify(s0)), { gotMail: DS.GIFT_MAIL.filter(x => !x.to).map(x => x.id), pmail: undefined, ver: '6.8.0' }, o), ids = s => (s.pmail || []).map(m => m.id);
     const out = {}, run = (k, o) => { const s = mk(o); DS.giftMail(s); out[k] = ids(s).indexOf(g.id) >= 0; return s; };
-    const s = run('me', { founder: '시험이' }); run('ally', { founder: undefined, ally: '시험이' }); run('other', { founder: '다른이' }); run('late', { founder: '시험이', ver: '6.8.1' }); run('hero', { founder: '다른이', name: '시험이' }); run('br', { founder: '[시험이]' });
+    const s = run('me', { founder: '시험이' }); run('ally', { founder: undefined, ally: '시험이' }); run('other', { founder: '다른이' }); run('late', { founder: '시험이', ver: '6.8.2' }); run('hero', { founder: '다른이', name: '시험이' }); run('br', { founder: '[시험이]' });
     const f = mk({ founder: '시험이', ver: undefined }); DS.giftFresh(f); out.fresh = ids(f).indexOf(g.id) >= 0;
     const g0 = s.gold, m = s.pmail[0]; DS.giftTake(s, g.id); out.plus = s.gold - g0; DS.giftMail(s); out.again = ids(s).length; out.letter = [m.t, m.b, m.from, m.gold].join('|'); return out; });
   A(c.me && c.ally && c.br && !c.other && !c.late && !c.hero && !c.fresh, 'only the running game of that name gets it');

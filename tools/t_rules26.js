@@ -254,7 +254,7 @@ module.exports = async (page, shot, L) => {
   A(/k-o2/.test(c.sel) && /막사이가 막사에서 나와 새 맹주가 된다\. 제 레벨 3단 Lv10 그대로/.test(c.cons), 'picking the 막사 person updates the list: ' + c.cons.split(' | ')[3]);
   await ev(() => { var r = [].slice.call(document.querySelectorAll('.nkh.k-o3'))[0]; r.click(); }); await sleep(250);
   c = await ev(() => ({ cons: [].slice.call(document.querySelectorAll('.nkc li')).map(function (l) { return l.textContent; }).join(' | '), ho: document.querySelectorAll('[data-nkho]').length }));
-  A(/맹주 자리가 .+ 가문으로 간다\. .+ 제 장비와 공훈 그대로 맹주가 된다/.test(c.cons) && /로저스 가문은 보통 가문이 된다/.test(c.cons) && !/새 맹주는 장비 없이 시작한다/.test(c.cons) && c.ho === 2, 'another house\'s 가주: the seat moves, that house keeps its gear; 호 choice shown');
+  A(/맹주 자리가 (?:승려로|신관으로|법사로|사교로|[보기창궁해비]병으로) 간다\. .+ 제 장비와 공훈 그대로 맹주가 된다/.test(c.cons) && /보병은 보통 가문이 된다/.test(c.cons) && !/새 맹주는 장비 없이 시작한다/.test(c.cons) && c.ho === 2, 'another house\'s 가주: the seat moves, that house keeps its gear; 호 choice shown ' + c.cons);
   await ev(() => { var r = [].slice.call(document.querySelectorAll('.nkh.k-o1'))[1]; r.click(); }); await sleep(250);      // 둘째 자식(다온)을 고른다 — 기본이 아닌 사람
   const pickMid = await ev(() => +document.querySelector('.nkh[aria-checked="true"]').dataset.nkheir);
   A(pickMid && pickMid !== snap0.auto, 'the player picks someone other than the default (#' + pickMid + ')');

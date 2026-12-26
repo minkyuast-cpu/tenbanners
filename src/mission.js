@@ -1,4 +1,4 @@
-// 전민 戰民, 열 가문의 시대 — 2.5.0 「선대의 훈수」: 시나리오 싸움이 시작되면 선대 단톡방이 조건 하나를 던진다 (글은 story2.js DS.MSN_TXT · 경전 §11)
+// 전민 戰民, 열 가문의 시대 — 2.5.0 「선대의 훈수」: 시나리오 싸움이 시작되면 윤슬이나 고리에서 깨어난 선대가 한마디 건넨다 (글은 story2.js DS.MSN_TXT · 경전 §11)
 // 규칙은 바꾸지 않는다 — 싸움의 사건(sim.emit)을 몰래 듣고, 이긴 뒤 결과 창 앞에서 판정한다. 조건은 고르지 않아도 되는 덤이다.
 //   고르기: (저장 씨앗, 시나리오 번호, 그 판에 들어간 수, 이번 대의 열쇠 DS.cycKey) 로 정해진다 — 다시 들어가면 · 대가 끊기면 · 다음 세대의 장이면 바뀐다. 그 판에서 못 하는 것(보스 없는 17번의 막타 · 필살기가 아직 없는 맹주의 필살기)은 뺀다.
 //   보상: 이번 대(DS.cycKey)에 그 시나리오에서 처음 해낼 때만 — 5의 배수 판은 영웅 모집권 1장, 그 밖은 그 판 처음 깬 골드의 3할. 되풀이해 벌 수 없다.
@@ -77,39 +77,130 @@ DS.msnJudge = function (m, sim) {
   }
   return false;
 };
+// 같은 싸움의 처음과 끝에는 같은 사람이 말한다. 고리를 아직 못 찾았으면 이름을 미리 보여 주지 않는다.
+// 20화 맺음에서 빈 방은 다음 판부터 조용하다. 32화는 싸움에 돌아온 열 사람이 다시 돕는다.
+var call = {
+  nofall:   ['inf', '가주들은 끝까지 서 있어라. 뒤는 내가 봐 줄게.', '마지막까지 다들 서 있네. 이제 좀 앉아라.', '다친 사람부터 보자. 뒤는 내가 볼게.'],
+  fast:     ['cav', '{n}초 안에 끝내자. 식기 전에 한술 뜨게.', '{v}초. 말보다 빠르면 나는 뭘 타냐.', '{v}초 걸렸다. 밥은 데워 먹어라.'],
+  noitem:   ['mag', '직접 쓴 약만 적을게요. 오늘은 빈칸으로 둬 볼까요?', '정말 빈칸이네요. 여긴 꽃이나 그려야겠다.', '쓴 건 적었어요. 아낀다고 참진 마세요.'],
+  bosshero: ['arc', '우두머리한테 마지막 한 발은 맹주가 쏴.', '한 발 남겨 두길 잘했네.', '다른 손이 좀 더 빨랐네.'],
+  hp50:     ['cle', '가주들 체력 절반은 남겨요. 약은 아끼지 말고요.', '다들 절반은 남겼어요. 저도 이제 밥 먹어도 돼요?', '먼저 붕대 좀 풀어 봐요. 어디 다쳤어요?'],
+  herohp:   ['mon', '맹주님, 끝날 때 체력이 70%는 되어야 합니다.', '얼굴에 핏기가 도네요. 안심했습니다.', '괜찮다는 말은 입 모양만 봐도 압니다. 좀 앉으세요.'],
+  ult:      ['fly', '위에서 보고 있을게. 맹주 필살기 한 번만 보여 줘!', '여기까지 보였어. 나 방금 날갯짓도 까먹었다!', '벌써 끝났어? 나 이제 막 올라왔는데.'],
+  herotop:  ['pike', '누가 제일 많이 잡나 세어 보지. 맹주, 공동 일등도 쳐준다.', '내가 두 번 세어 봤다. 일등 맞다.', '한 번 더 세어 볼까?'],
+  allkill:  ['mar', '악! 가주마다 하나씩 잡고 점호하겠다는 것이다!', '악! 한 사람도 빠짐없이 해냈다는 것이다!', '악! 동료를 돌본 손도 잊지 않는다는 것이다!'],
+  nomerc:   ['inf', '가문원들 다 데리고 와라. 난 맨 뒤에 서마.', '마지막 한 사람까지 왔구나. 문 닫는다.', '같이 기다려 줄게.'],
+  rest:     ['sha', '오늘 맹주는 하나도 잡지 마. 쉬는 것도 연습이 필요해.', '어때? 동료들한테 맡기니까 살 것 같지?', '손이 먼저 나갔지? 난 가끔 손만 나가.'],
+  clean:    ['arc', '맹주, 한 대도 맞지 마. 쏘고 옆으로 한 걸음. 알지?', '한 대도 안 맞았네. 내 옆에서 활 배울래?', '아팠지? 다음엔 내가 먼저 알려 줄게.']
+};
+DS.msnCoach = function (sv, sc, key) {
+  var air = DS.msnAir(sv, sc), k = call[key][0];
+  if (air) return { air:true, who:DS.MSN_TXT.air.who, head:DS.MSN_TXT.air.head };
+  if (sc.id !== 32 && !DS.founderHere(sv, k)) return { who:'선대', head:DS.MSN_TXT.head };
+  return { cls:k, who:DS.CAST_NAME[k], head:DS.CAST_NAME[k] + '의 훈수' };
+};
+function advice(m, f, v) {
+  var text = m.coach.cls && call[m.key][f === 't' ? 1 : f === 'ok' ? 2 : 3];
+  return text ? text.replace('{n}', m.n).replace('{v}', v) : DS.msnText(m.key, f, { n:m.n, v:v }, m.air);
+}
+function job(u) { return u && DS.CLASSES[u.cls] && DS.CLASSES[u.cls].name || '가주'; }
+function label(m, u) { return u && u.id === m.heroId ? '맹주' : job(u); }
+function hpPct(u) { return Math.floor(100 * u.hp / Math.max(1, u.mhp)); }
+// 마지막 한 사람과 회복이 필요한 동료. 전투 도중의 체력은 바뀔 수 있으니 실제로 쓰러지기 전에는 실패로 찍지 않는다.
+function health(m, sim) {
+  var hero = m.key === 'herohp', ids = hero ? [m.heroId] : m.cmds, u, worst;
+  if (!hero && m.cmdDead) return null;
+  for (var i = 0; i < ids.length; i++) {
+    u = sim.byId[ids[i]];
+    if (!u || u.dead) return null;
+    if (!worst || u.hp * worst.mhp < worst.hp * u.mhp) worst = u;
+  }
+  return worst;
+}
+function waiting(m) { return m.cmds.filter(function (id) { return !m.kills[id]; }); }
+// 쓰러뜨린 순서와 다시 채운 체력을 싸움 하나 동안만 기억한다. 공격이나 회복을 추측해서 누구의 공으로 돌리지는 않는다.
+function reply(m, ok, v) {
+  var sim = m.sim, a = m.air, u, n, extra, text = advice(m, ok ? 'ok' : 'no', v);
+  if (m.key === 'allkill') {
+    if (ok && m.lastIn) {
+      n = label(m, sim.byId[m.lastIn]);
+      return a ? '마지막은 ' + n + '! 이제 다들 한 번씩 해냈어요.' :
+        m.coach.cls ? '악! ' + n + '까지 점호 끝! 전원 한몫씩 했다는 것이다!' : n + '까지 하나씩. 딱 맞게 나눠 잡았네.';
+    }
+    if (!ok && waiting(m).length === 1) return label(m, sim.byId[waiting(m)[0]]) + (a ? '도 같이 싸웠죠. 숫자엔 그게 안 찍히네요.' : ' 몫만 비었네. 잡은 수가 다는 아니지.');
+  }
+  if (m.key === 'hp50' || m.key === 'herohp') {
+    u = health(m, sim);
+    if (ok && m.back) {
+      n = label(m, sim.byId[m.back]);
+      if (a) return n + ' 체력이 다시 찼어요. 저도 이제 숨 좀 쉴게요.';
+      if (m.coach.cls === 'cle') return n + ' 체력이 다시 절반은 됐어요. 아까 붕대 꺼내 둔 거 봤죠?';
+      if (m.coach.cls === 'mon') return '다시 70%는 채우셨군요. 그제야 웃으시네요.';
+      return n + ' 체력이 돌아왔네. 끝까지 지켜보길 잘했어.';
+    }
+    if (!ok && u) return label(m, u) + ' ' + hpPct(u) + '%. ' + text;
+  }
+  if (m.key === 'bosshero' && m.bossBy && (u = sim.byId[m.bossBy]) && u.side === 'ally') {
+    n = u.role === 'cmd' ? label(m, u) : u.role === 'merc' ? '가문원' : '';
+    if (n) return a ? '마지막 한 방은 ' + n + '! 잘 녹음됐어요.' :
+      ok ? '딱 그 한 발이야. 내 활은 안 써도 됐네.' : '마지막 한 방은 ' + n + '. 너보다 빨랐어.';
+  }
+  if (m.key === 'herotop') {
+    n = m.kills[m.heroId] || 0; extra = 0;
+    Object.keys(m.kills).forEach(function (k) { if (k !== m.heroId) extra = Math.max(extra, m.kills[k]); });
+    if (n && n === extra) return '나란히 ' + n + '명씩 잡았네. ' + (a ? '공동 일등이에요! 박수도 두 배로!' : '공동 일등이다. 손바닥이 두 개라 다행이네.');
+    if (!ok && extra > n) return '맹주 ' + n + ', 일등 ' + extra + '. ' + text;
+  }
+  return text;
+}
+
 // 몰래 듣기: 싸움의 사건 하나 (순수)
 DS.msnSee = function (m, sim, e) {
   if (!m || !e) return;
   var u = e.id != null ? sim.byId[e.id] : null;
+  if (e.t === 'heal' && u && e.v > 0 && !e.drain && (m.key === 'hp50' && m.cmds && m.cmds.indexOf(u.id) >= 0 || m.key === 'herohp' && u.id === m.heroId)) {
+    var line = u.mhp * (m.key === 'hp50' ? DS.MSN.hp : DS.MSN.heroHp);
+    if (u.hp - e.v < line && u.hp >= line) m.back = u.id;
+  }
   if (e.t === 'die' && u && !e.flee) {
     if (u.side === 'ally' && u.role === 'cmd') m.cmdDead++;
     else if (u.side === 'ally' && u.role === 'merc') m.mercDead++;
     else if (u.side === 'enemy') {
       var by = e.by != null ? sim.byId[e.by] : null;
-      if (by && by.side === 'ally') m.kills[by.id] = (m.kills[by.id] || 0) + 1;
+      if (by && by.side === 'ally') {
+        if (!m.kills[by.id] && m.cmds && m.cmds.indexOf(by.id) >= 0) m.lastIn = by.id;
+        m.kills[by.id] = (m.kills[by.id] || 0) + 1;
+      }
       if (u.obj && !u.phase2) m.bossBy = e.by || '-';
     }
   } else if (e.t === 'item' && u && u.side === 'ally' && u.order && u.order.t === 'item') m.items++;      // 손으로 시킨 것만 센다 (숨넘어갈 때 저절로 먹는 약초는 봐준다)
   else if (e.t === 'ult' && e.id === m.heroId) m.ult++;
   else if (e.t === 'hit' && e.id === m.heroId && e.v > 0) m.hit++;
 };
-// 지금 어떤가 (전투 화면의 작은 글): { t: 글, c: 'on' | 'miss' | 'ok' }
+// 지금 어떤가 (전투 화면의 작은 글): { t: 글, c: 'on' | 'miss' | 'ok' | 'turn' | 'mend' }
 DS.msnNow = function (m, sim) {
   var S = DS.MSN_TXT.st, f = function (t, o) { return String(t).replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : ''; }); };
   if (!m || !sim) return { t: '', c: 'on' };
-  var hero = sim.byId[m.heroId], hk = m.kills[m.heroId] || 0, top = 0;
+  var hk = m.kills[m.heroId] || 0, top = 0;
   Object.keys(m.kills).forEach(function (k) { if (k !== m.heroId) top = Math.max(top, m.kills[k]); });
   var on = { t: S.on, c: 'on' }, miss = { t: S.miss, c: 'miss' }, ok = { t: S.ok, c: 'ok' };
   switch (m.key) {
     case 'nofall': return m.cmdDead ? miss : on;
-    case 'fast': var left = Math.ceil(m.n - sim.t); return left > 0 ? { t: f(S.left, { v: left }), c: 'on' } : miss;
+    case 'fast': var left = Math.ceil(m.n - sim.t); return sim.t <= m.n ? { t: f(S.left, { v: left }), c: 'on' } : miss;
     case 'noitem': return m.items ? miss : on;
     case 'bosshero': return m.bossBy ? (m.bossBy === m.heroId ? ok : miss) : { t: S.wait, c: 'on' };
-    case 'hp50': if (m.cmdDead) return miss; var lo = 1; m.cmds.forEach(function (id) { var u = sim.byId[id]; if (u && !u.dead) lo = Math.min(lo, u.hp / Math.max(1, u.mhp)); }); return { t: f(S.low, { v: Math.round(lo * 100) }), c: lo >= DS.MSN.hp ? 'on' : 'miss' };
-    case 'herohp': if (!hero || hero.dead) return miss; var r = hero.hp / Math.max(1, hero.mhp); return { t: f(S.low, { v: Math.round(r * 100) }), c: r >= DS.MSN.heroHp ? 'on' : 'miss' };
+    case 'hp50': case 'herohp':
+      var u = health(m, sim); if (!u) return miss;
+      var below = u.hp < u.mhp * (m.key === 'hp50' ? DS.MSN.hp : DS.MSN.heroHp);
+      return { t: (m.key === 'hp50' ? label(m, u) + ' ' : '') + (below ? '회복 필요' : Math.ceil(100 * u.hp / u.mhp) + '%'), c:below ? 'mend' : 'on', aid:below ? u.id : '' };
     case 'ult': return m.ult ? ok : { t: S.wait, c: 'on' };
     case 'herotop': return { t: f(S.kills, { a: hk, b: top }), c: hk > 0 && hk >= top ? 'ok' : 'on' };
-    case 'allkill': var got = m.cmds.filter(function (id) { return (m.kills[id] || 0) > 0; }).length; return { t: f(S.each, { a: got, b: m.cmds.length }), c: got >= m.cmds.length ? 'ok' : 'on' };
+    case 'allkill':
+      var leftIds = waiting(m);
+      if (!leftIds.length) return ok;
+      if (leftIds.some(function (id) { var u = sim.byId[id]; return !u || u.dead; })) return miss;
+      if (leftIds.length === 1) return { t:label(m, sim.byId[leftIds[0]]) + ' 차례', c:'turn', aid:leftIds[0] };
+      return { t:f(S.each, { a:m.cmds.length - leftIds.length, b:m.cmds.length }), c:'on' };
     case 'nomerc': return m.mercDead ? miss : on;
     case 'rest': return hk ? miss : on;
     case 'clean': return m.hit ? miss : on;
@@ -139,8 +230,9 @@ function start(sim, sc) {
   var sv = G.save, st = state(sv), id = sc.id, h = heroOf(sim);
   st.a[id] = Math.min(9999, (st.a[id] || 0) + 1);
   var ctx = ctxOf(sim, sc), key = DS.msnPick(sv, id, ctx, st.a[id]);
-  M = { key: key, scn: sc, id: id, n: DS.msnPar(sc), sim: sim, heroId: h ? h.id : sim.heroId, cmds: sim.units.filter(function (u) { return u.side === 'ally' && u.role === 'cmd'; }).map(function (u) { return u.id; }),
-        kills: {}, items: 0, ult: 0, hit: 0, cmdDead: 0, mercDead: 0, bossBy: '', rw: DS.msnReward(sv, sc), done: DS.msnDone(sv, id), air: DS.msnAir(sv, sc), shown: performance.now() };
+  var coach = DS.msnCoach(sv, sc, key);
+  M = { key: key, coach: coach, scn: sc, id: id, n: DS.msnPar(sc), sim: sim, heroId: h ? h.id : sim.heroId, cmds: sim.units.filter(function (u) { return u.side === 'ally' && u.role === 'cmd'; }).map(function (u) { return u.id; }),
+        kills: {}, items: 0, ult: 0, hit: 0, cmdDead: 0, mercDead: 0, bossBy: '', rw: DS.msnReward(sv, sc), done: DS.msnDone(sv, id), air: !!coach.air, shown: performance.now() };
   var e0 = sim.emit, m = M;
   sim.emit = function (e) { try { if (M === m) DS.msnSee(m, sim, e); } catch (x) {} return e0.call(this, e); };      // 이 싸움의 사건만 몰래 듣는다 (엔진은 그대로)
   if (DS.msnTrace) DS.msnTrace.push({ id: id, key: key, a: st.a[id] });
@@ -149,7 +241,7 @@ function start(sim, sc) {
 }
 DS.msnTrace = [];
 DS.msnCur = function () { return M; };
-DS.msnForce = function (k, n) { if (M) { M.key = k; if (n > 0) M.n = n; M.popDue = 0; pill(true); } };      // 시험용: 지금 싸움의 조건을 바꾼다
+DS.msnForce = function (k, n) { if (M) { M.key = k; M.coach = DS.msnCoach(G.save, M.scn, k); M.back = ''; if (n > 0) M.n = n; M.popDue = 0; pill(true); } };      // 시험용: 지금 싸움의 조건을 바꾼다
 function el() {
   var e = document.getElementById('msn'); if (e) return e;
   var sg = document.getElementById('s-game'); if (!sg) return null;
@@ -159,9 +251,17 @@ function pill(pop) {
   var e = el(); if (!e) return;
   if (!M || G.scn !== M.scn) { e.hidden = true; return; }
   var now = DS.msnNow(M, M.sim), n = M.n, txt = DS.msnText(M.key, 's', { n: n }), rw = M.done ? T().rw.done : DS.msnRwText(M.rw);
+  // 원래 누르던 초상과 체력 막대에만 표시한다. 다른 싸움의 초상으로 넘어가지 않는다.
+  M.cmds.forEach(function (id) {
+    var chip = G.chipEls && G.chipEls[id], el = chip && chip.el; if (!el) return;
+    var pct = M.key === 'hp50' && !M.cmdDead ? '50%' : M.key === 'herohp' && id === M.heroId ? '70%' : '';
+    var mark = now.aid === id ? now.c : '';
+    if (el.dataset.msn !== mark) el.dataset.msn = mark;
+    if (el.dataset.goal !== pct) el.dataset.goal = pct;
+  });
   if (pop) {
     e.className = 'pop';
-    e.innerHTML = '<b class="mh">' + esc(M.air ? T().air.head : T().head) + '</b><span class="mt">' + esc(DS.msnText(M.key, 't', { n: n }, M.air)) + '</span><small class="mr">' + esc(rw) + '</small>';
+    e.innerHTML = '<b class="mh">' + esc(M.coach.head) + '</b><span class="mt">' + esc(advice(M, 't')) + '</span><small class="mr">' + esc(rw) + '</small>';
     e.hidden = false; M.popAt = performance.now(); M.sig = '';
     return;
   }
@@ -179,23 +279,20 @@ setInterval(function () {
     if (!M.popAt && !M.popDue) pill(false);
   } catch (x) { if (DS.DEBUG) throw x; }
 }, 250);
-// 결과 창: 판정 → 보상 → 원래 창 → 「다음」 줄 위에 단톡방 한 줄
-function who(sv, line, plain) {
-  var d = []; if (!plain) { try { d = DS.storyDead ? DS.storyDead(sv) : []; } catch (x) { d = []; } }
-  if (!d.length) return '선대 단톡방';
-  return '단톡방 · ' + d[hstr(line) % d.length].n;
-}
+// 20화처럼 이기는 순간 곁에 있는 사람이 달라져도 입장 때 말을 건 이가 끝맺는다.
 DS.msnLast = null;
 // 4.2.0: 판정과 보상은 이긴 그 자리에서 (applyClear · onWin 의 저장보다 앞). 결과 창은 그리기만 한다
 //   (예전: 결과 창이 뜰 때 주어서, 그 앞에서 게임을 닫으면 그 판의 훈수 보상이 사라졌다)
 function settle(m, sv, s, out) {
   var ok = false; try { ok = DS.msnJudge(m, m.sim); } catch (x) { ok = false; }
-  var v = Math.round(m.sim.t || 0), line = DS.msnText(m.key, ok ? 'ok' : 'no', { n: m.n, v: v }, m.air);
+  var v = Math.ceil(m.sim.t || 0), line = reply(m, ok, v);
   var got = ok ? DS.msnGive(sv, s, m.rw) : null;
   var loss = DS.battleLoss(G);
   if (loss && m.air) line = ok ? T().air.kept : T().air.sad;
+  else if (loss && m.coach.cls === 'mar') line = '악! 돌아오지 못한 전우의 이름도 부르겠다는 것이다.';
+  else if (loss && /^(cle|mon|mag)$/.test(m.coach.cls)) line = '저도 여기 있을게요. 지금은 곁에 있는 분 손을 잡아 주세요.';
   else if (loss) line = ok ? '약속은 지켰어. 이제 곁에 있는 사람 손 좀 잡아 줘.' : '오늘 훈수는 여기까지. 너는 어디 다친 데 없니?';
-  var res = out.msn = { key: m.key, ok: ok, line: line, who: m.air ? T().air.who : who(sv, line, loss || !ok && (m.key === 'nofall' || m.key === 'nomerc')), got: got, done: ok && !got };
+  var res = out.msn = { key: m.key, ok: ok, line: line, who: m.coach.who, got: got, done: ok && !got };
   DS.msnLast = res; M = null; var e = document.getElementById('msn'); if (e) e.hidden = true;
   return res;
 }

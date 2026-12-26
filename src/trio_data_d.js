@@ -199,11 +199,11 @@ A('arc+mon+pike', {
 
 // 12. 기병 · 보병 · 승려 — 라니스터 보험. 기병이 손님을 끌어오고(가입 권유), 보병과 승려가 맞아 주고, 맞은 만큼 보호막(보험금)이 나온다
 A('cav+cle+inf', {
-  name: '보험', names: ['가입 권유', '종신 계약', '철갑 보증서', '라니스터 무한 보장'],
+  name: '보험', names: ['가입 권유', '종신 계약', '철갑 보증서', '기마대 무한 보장'],
   fl: '맞으면 보험금이 나온다. 약관은 기병만 읽었다.',
   order: ['cav', 'inf', 'cle'], ph: { cav: 'debt', inf: 'wall', cle: 'stance' },
   say: { cav: '서명만 하시면 됩니다', inf: '보장은 내가 선다', cle: '맞고 나서 청구해요' },
-  shout: ['가입하시죠', '도장 찍으셨습니다', '보장 범위를 넓혀라', '라니스터는 보험금을 준다'],
+  shout: ['가입하시죠', '도장 찍으셨습니다', '보장 범위를 넓혀라', '보험금은 내가 준다'],
   open: { form: 'wedge', cut: 'stack', snd: 'buff' },
   fin: { by: 'inf', at: 'foe', area: 'dia', r: [2, 2, 3, 3], time: { k: 'pull', n: 2, gap: 0.5 }, mech: 'shieldwall',
     eff: [{ t: 'dmg', m: [1.1, 1.3, 1.6, 1.9], by: 'cav' }, { t: 'taunt', to: 'foe', r: 3, dur: 5, by: 'inf' }, { t: 'buff', s: 'shd', m: [1.0, 1.2, 1.4, 1.6], stat: 'atk', dur: 14, to: 'ally', r: 4, by: 'inf' }],

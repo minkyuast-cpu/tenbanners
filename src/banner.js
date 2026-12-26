@@ -637,7 +637,7 @@ DS.famTop = famTop;
 DS.fuseHouse = function (s, key) {
   s = s || (DS.G && DS.G.save); if (!s || !DS.fuseUnions) return '';
   var U = DS.fuseUnions(s), u = null;
-  if (typeof key === 'string' && DS.FAMILY[key]) { u = U.filter(function (x) { return x.fam === key; })[0]; if (!u) { var n = s.fuN && s.fuN[key] ? s.fuN[key] : famTop(s, key); return n ? n + ' 대가문' : ''; } }
+  if (typeof key === 'string' && DS.FAMILY[key]) { u = U.filter(function (x) { return x.fam === key; })[0]; if (!u) { var n = s.fuN && s.fuN[key] ? s.fuN[key] : famTop(s, key); return n ? (DS.classForHouse(n) || n) + ' 대가문' : ''; } }
   else u = DS.unionOf(s, key && key.id != null ? key.id : key);
   return u ? DS.unionName(s, u) : '';
 };
@@ -645,7 +645,7 @@ function houseOfCls(s, cls, raw) {      // 2.1.0: 가문 이름은 줄(병과)�
   var CC = DS.CLASSES[cls]; if (CC && CC.master && CC.fam && s && s.chars) { var fh = DS.fuseHouse(s, CC.fam); if (fh) return fh; }
   var sn = DS.LIN_HOUSE && DS.LIN_HOUSE[cls];
   if (!sn && CC && CC.master && CC.fam && DS.FAMILY[CC.fam]) sn = DS.LIN_HOUSE[DS.FAMILY[CC.fam].members[0]];
-  var hn = sn && DS.houseOf ? DS.houseOf(sn) : '';
+  var hn = sn && DS.houseOf ? (raw ? sn + ' 가문' : DS.houseOf(sn)) : '';
   if (hn && !raw && s && s.chars && DS.houseDae) { for (var k in s.chars) { var c = s.chars[k]; if (c && c.cls === cls) { if (DS.houseDae(s, c)) hn = DS.DAE + ' ' + hn; break; } } }      // 2.6.4: 합일의 대표 가문 = 「大 ○○ 가문」
   return hn;
 }
@@ -657,7 +657,7 @@ DS.houseTitle = function (s, ch) {
   if (!ch) return { name: '가문', sub: '', cls: '' };
   var C = DS.CLASSES[ch.cls] || {}, hero = !!(s && s.chars && ch.id === hid(s));
   var hn = houseOfCls(s, ch.cls);
-  return { name: hn || (C.name ? C.name + ' 가문' : '가문'), sub: (C.name || '') + (ch.L ? ' ' + DS.tierOfL(ch.L) + '단 ' + (C.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) + ' ' : '') + 'Lv' + DS.lvOfL(ch.L) : ''), cls: C.name || '' };
+  return { name: hn || (C.name ? C.name + ' 가문' : '가문'), sub: (hn === C.name ? '' : (C.name || '')) + (ch.L ? (hn === C.name ? '' : ' ') + DS.tierOfL(ch.L) + '단 ' + (C.tiers ? DS.tierName(ch.cls, DS.tierOfL(ch.L), ch.tk) + ' ' : '') + 'Lv' + DS.lvOfL(ch.L) : ''), cls: C.name || '' };
 };
 DS.flagTitle = DS.houseTitle;      // 앞서 쓰던 이름
 DS.flagName = function (cls, s) { s = s || (DS.G && DS.G.save); var hn = houseOfCls(s, cls), C = DS.CLASSES[cls]; return hn || (C && !C.master ? C.name + ' 가문' : C ? fn0(cls) : '가문'); };      // r16 words: 판이 없을 때도 「보병 가문」 꼴 (옛 「보병 깃발」은 flagNameOld)

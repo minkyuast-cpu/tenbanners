@@ -113,14 +113,14 @@ module.exports = async (page, shot, L) => {
     window.__bp = p.id; DS.showBirth(p.id, function () { window.__born = 1; }); });
   await L.sleep(900);
   const bn = await ev(() => ({ cine: !!document.querySelector('.cine.ck-birth'), win: !!document.querySelector('.ov .lgev.birth'), t: (document.querySelector('.cine .crib') || {}).textContent, sub: (document.querySelector('.cine .csub') || {}).textContent || '' }));
-  A(bn.cine && !bn.win && /태어났다/.test(bn.t) && /의 아이\. 선대 단톡방이 잠깐 순해졌다/.test(bn.sub), 'birth: the cinematic comes first (' + bn.t + ' — ' + bn.sub + ')');
+  A(bn.cine && !bn.win && /태어났다/.test(bn.t) && /의 아이\. 작은 손이 손가락을 꼭 쥐었다/.test(bn.sub), 'birth: the cinematic comes first (' + bn.t + ' — ' + bn.sub + ')');
   await ev(() => DS.cineSkip()); await L.sleep(500);
   A(await ev(() => !!document.querySelector('.ov .lgev.birth')), 'birth: then the birth window with the details');
   await L.closeAll(page);
   await ev(() => { var s = DS.G.save, ch = DS.charList(s).filter(function (c) { return c.id !== s.hero; })[0], b = DS.bearer(s, ch); var m = DS.addMerc(s, b.type, 4, 0); m.sb = 1; m.nc = DS.houseCls ? DS.houseCls(ch) : ch.cls; m.L = 33; m.n = '이음'; DS.loseMerc(s, b.id); DS.mercTidy(s); DS.bnNote(DS.sbTick(s)); });
   for (let t = 0; t < 20 && !(await ev(() => !!document.querySelector('.cine'))); t++) await L.sleep(200);
   const sb = await ev(() => { var el = document.querySelector('.cine'); return el ? { k: el.className, t: el.querySelector('.crib').textContent, sub: (el.querySelector('.csub') || {}).textContent || '' } : null; });
-  A(sb && /ck-succ/.test(sb.k) && /이음/.test(sb.t) && /막사에서 나와 가문을 이었다\. 인수인계는 단톡방에서 한다/.test(sb.sub), 'seat filled from the 막사 plays the succession cinematic (' + (sb && sb.t) + ' — ' + (sb && sb.sub) + ')');
+  A(sb && /ck-succ/.test(sb.k) && /이음/.test(sb.t) && /막사에서 나와 가문을 이었다\. 먼저 깃발을 두 손으로 받았다/.test(sb.sub), 'seat filled from the 막사 plays the succession cinematic (' + (sb && sb.t) + ' — ' + (sb && sb.sub) + ')');
   await ev(() => DS.cineSkip()); await L.sleep(300);
   const bad = await L.badText(page, 'body'); A(!bad.length, 'no NaN/undefined');
   console.log('cine done');
