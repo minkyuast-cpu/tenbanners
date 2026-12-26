@@ -54,7 +54,8 @@ module.exports = async function (page, shot, L) {
         return !DS.finBusy();
       }),'누른 뒤 막 닫힘');
       else await until(()=>!DS.finBusy());
-      if(n===1) await until(t=>window.__say.some(x=>String(x).includes(t)),frame.pick);      // 고른 길의 대답이 싸우는 동안 말풍선으로 온다
+      if(n===1) await page.waitForFunction(t=>(DS.G.sim.byId[DS.G.sim.fin.hid]._invT=1e9)&&window.__say.some(x=>String(x).includes(t)),frame.pick,{timeout:60000});      // 고른 길의 대답이 싸우는 동안 말풍선으로 온다
+      if(n===1) await ev(()=>{DS.G.sim.byId[DS.G.sim.fin.hid]._invT=0;});
       await wait(400);
     }
     await until(()=>DS.G.sim.fin.cnt&&document.querySelector('#fincount.on'));

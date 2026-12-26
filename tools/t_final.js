@@ -65,7 +65,7 @@ module.exports = async function (page, shot, L) {
   c = await until(() => window.__ev.indexOf('finGoldEnd:cut') >= 0, 7000); A(!!c, '금빛 칸이 끝난다');
   // ④ 밤: 검은 땅 · 별비 · 옮겨 설 자리
   await go(4, 'E'); await freeze();
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.swept = false; k.casting = null; F.at.gold = F.at.judge = F.at.tp = sim.t + 90; F.at.zone = F.at.rain = sim.t; F.last = -99; });
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.swept = false; k._invT = 1e9; k.casting = null; F.at.gold = F.at.judge = F.at.tp = sim.t + 90; F.at.zone = F.at.rain = sim.t; F.last = -99; });
   c = await until(() => { var sim = DS.G.sim; var zn = sim.zn.filter(function (z) { return /^fin_dusk/.test(z.sk); }), rn = sim.sq.filter(function (q) { return q.sk === 'fin_rain'; }); return zn.length && rn.length ? { zones: zn.length, rain: rn[0].tiles.length } : null; }, 8000);
   await sleep(400); await shot('E_night'); A(c && c.zones >= 1 && c.rain >= 1, '검은 땅이 번지고 별비의 칸이 먼저 붉어진다 (' + (c && c.rain) + '칸)');
   c = await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim), dz = sim.dz.ally, safe = 0, all = 0; for (var y = 2; y <= 9; y++) for (var x = 1; x <= 11; x++) { if (!sim.pass('foot', x, y) || (x >= k.x && x < k.x + k.fw && y >= k.y && y < k.y + k.fh)) continue; all++; if (!dz[y * sim.w + x]) safe++; } return { safe: safe, all: all }; });
@@ -75,7 +75,7 @@ module.exports = async function (page, shot, L) {
   A(c && (c.x !== c.start[0] || c.y !== c.start[1]), '왕이 옮겨 설 자리에 흰 표식이 먼저 뜬다'); await sleep(300); await shot('E_mark');
   A(!!(await until(n => DS.G.sim.fin.n.tp > n, 6000, c.count)), '표식의 자리로 옮겨 선다');
   // ⑤ 사라져라 → 셋째 「대열 정비!」
-  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.asked.swap3 = 0; k.hp = Math.ceil(k.mhp * DS.FINAL.th.S) + 1; sim.hurt(k, 5, null, { fin: 1 }); });
+  await ev(() => { var sim = DS.G.sim, F = sim.fin, k = F.king(sim); F.asked.swap3 = 0; k._invT = 0; k.hp = Math.ceil(k.mhp * DS.FINAL.th.S) + 1; sim.hurt(k, 5, null, { fin: 1 }); });
   c = await until(() => { var sim = DS.G.sim, F = sim.fin; return F.asking === 'swap3' && DS.finStage.askOn() === 'swap3' ? { hands: F.hands(), hp: sim.cmds().map(function (u) { return u.hp / u.mhp; }), hold: DS.G.hold, btn: document.querySelector('#finask button').textContent, t: sim.t } : null; }, 12000);
   await shot('E_ask3'); A(c && c.hands === 0 && c.hold > 0 && c.hp.every(x => x <= 0.55) && c.hp.length === 3 && c.btn === '대열 정비!', '「사라져라.」에 줄 든 사람이 다 넘어지고, 셋째 단추가 멈춰 기다린다');
   await sleep(2500); A(await ev(t => DS.G.sim.t === t && DS.G.sim.fin.asking === 'swap3', c.t), '누를 때까지 저절로 넘어가지 않는다');
