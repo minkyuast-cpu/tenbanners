@@ -40,12 +40,12 @@ module.exports = async function (page, shot, L) {
   await ev(() => { var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; sim.units.forEach(function (u) { if (u.side === 'enemy' && /^g\d/.test(u.grp) && !u.dead) sim.kill(u, null); }); DS.G.view.focus = h.id; sim.rouse(h); });
   c = await until(() => { var b = document.querySelector('#finband'); return b ? { t: b.querySelector('.fbt').textContent, e: b.querySelector('.fbe b').textContent, q: [].map.call(b.querySelectorAll('.fbq'), function (p) { return p.textContent; }), pips: document.querySelectorAll('#boss .finph i').length, mk: document.querySelectorAll('#boss .finmk').length, hold: DS.G.hold } : null; }, 5000);
   await sleep(1100); await shot('p1_band');
-  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[1].t) && c.e === '1막' && c.q.length === 2 && c.pips === 5 && c.mk === 1 && c.hold > 0, 'act 1 band: 「' + (c && c.e) + ' ' + (c && c.t) + '」 · lines ' + JSON.stringify(c && c.q) + ' · boss bar has 5 act pips and the 50% mark · battle held');
+  A(c && c.t === await ev(() => DS.FINAL_TXT.ph[1].t) && c.e === '고비 1' && c.q.length === 2 && c.pips === 5 && c.mk === 1 && c.hold > 0, 'act 1 band: 「' + (c && c.e) + ' ' + (c && c.t) + '」 · lines ' + JSON.stringify(c && c.q) + ' · boss bar has 5 act pips and the 50% mark · battle held');
   c = await until(() => !document.querySelector('#finband') && DS.G.hold === 0, 5000);
   A(!!c, 'the band closes by itself and the battle runs again');
   await sleep(2200); await shot('p1_chains');
   c = await ev(() => { var sim = DS.G.sim, h = sim.byId[sim.fin.hid]; return { chain: h.chain, d: Math.abs(h.x - 6) + Math.abs(h.y - 1), q: (document.querySelector('#quest') || {}).textContent || '' }; });
-  A(c.chain === 3 && c.d <= 3 && /1막/.test(c.q), 'three chains, 김철수 stays within the leash (distance ' + c.d + '), quest line 「' + c.q + '」');
+  A(c.chain === 3 && c.d <= 3 && /고비 1/.test(c.q), 'three chains, 김철수 stays within the leash (distance ' + c.d + '), quest line 「' + c.q + '」');
   // ② 문이 열린다
   await ev(() => { DS.finSkip(DS.G.sim, 2); });
   c = await until(() => { var b = document.querySelector('#finband'); return b ? { t: b.querySelector('.fbt').textContent, s: (b.querySelector('.fbs') || {}).textContent } : null; }, 3000);

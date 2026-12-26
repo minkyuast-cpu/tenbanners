@@ -495,13 +495,13 @@ function chainBreak(sim) {      // 사슬 한 가닥이 끊어진다 (조각이 
 // 막 표시: 보스 막대 위 다섯 점 · 막대에 다음 막의 문턱 금
 function pips(n) {
   var bx = document.getElementById('boss'); if (!bx) return;
-  var p = bx.querySelector('.finph'); if (!p) { p = document.createElement('span'); p.className = 'finph'; p.setAttribute('aria-label', '다섯 막'); bx.appendChild(p); }
+  var p = bx.querySelector('.finph'); if (!p) { p = document.createElement('span'); p.className = 'finph'; p.setAttribute('aria-label', '다섯 고비'); bx.appendChild(p); }
   p.innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i < n ? 'done' : i === n ? 'on' : '') + '"></i>'; }).join('') + '<small>' + esc(fillT(TX().eye, { n: n })) + '</small>';
   Array.prototype.forEach.call(bx.querySelectorAll('.finmk'), function (m) { m.remove(); });
   var bar = bx.querySelector('.bbar'), mk = n === 1 ? [F.p1.to] : n === 3 ? [F.p4.to, F.p5.to] : n === 4 ? [F.p5.to] : [];
   if (bar) mk.forEach(function (f) { var m = document.createElement('b'); m.className = 'finmk'; m.style.left = (f * 100).toFixed(1) + '%'; bar.appendChild(m); });
 }
-DS.finQuest = function () { if (!S || !G.sim || S.sim !== G.sim || S.C.ph > 5) return ''; var n = S.C.ph, P = TX().ph[n] || {}; return fillT(TX().quest || '{n}막: {t}', { n: n, t: P.t || '' }); };
+DS.finQuest = function () { if (!S || !G.sim || S.sim !== G.sim || S.C.ph > 5) return ''; var n = S.C.ph, P = TX().ph[n] || {}; return fillT(TX().quest || '고비 {n}: {t}', { n: n, t: P.t || '' }); };
 // 초 세기 (막 ⑤): 화면 위쪽 가운데 큰 수
 function count(e) {
   var sg = document.getElementById('s-game'); if (!sg) return;
