@@ -128,7 +128,7 @@ module.exports = async (page, shot, L, env) => {
   // ───────── ④ 전설 도감 · 입구 창 ─────────
   await ev(() => DS.openMenu('bag')); await sleep(600);
   c = await ev(() => { var b = document.querySelector('.ov [data-loot-dex]'), dex = DS.legDex(DS.G.save); return b ? { t: b.innerText.replace(/\s+/g, ' '), n: dex.filter(function (x) { return x.found; }).length, all: dex.length, cap: (document.querySelector('.ov .lcount') || {}).textContent } : null; });
-  A(c && c.t.indexOf(c.n + ' / ' + c.all) >= 0 && /유니크·전설 \d+ \/ 40/.test(c.cap), 'bag: 「' + (c && c.t) + '」 opens the collection (the 「' + (c && c.cap) + '」 carry limit stays as it was)');
+  A(c && c.t.indexOf(c.n + ' / ' + c.all) >= 0 && /유니크·전설 \d+ \/ 60/.test(c.cap), 'bag: 「' + (c && c.t) + '」 opens the collection (the 「' + (c && c.cap) + '」 carry limit stays as it was)');
   await ev(() => document.querySelector('.ov [data-loot-dex]').scrollIntoView({ block: 'center' })); await sleep(200); await shot('bag_dex_button');
   await ev(() => document.querySelector('.ov [data-loot-dex]').click()); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov:not(.ghost)')).pop(), cell = function (id) { var e = o.querySelector('[data-dex="' + id + '"]'); return e ? { on: e.classList.contains('on'), t: e.innerText.replace(/\s+/g, ' '), sil: getComputedStyle(e.querySelector('.ico')).filter } : null; };

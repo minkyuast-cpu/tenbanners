@@ -120,7 +120,7 @@ DS.hallSnap = function (s, key) {
   var c = DS.hallCands(s).filter(function (x) { return x.key === key; })[0]; if (!c) return null;
   var u = DS.arenaSpec(s, key); if (!u) return null;
   var hero = heroOf(s), isH = key === 'h', ch = isH ? hero : c.ch, m = c.m;
-  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).slice(0, 8).join(',');
+  var sk = (u.skills || []).filter(function (id) { return typeof id === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(id); }).filter(function (id, i, a) { return i < 12 && a.slice(0, i + 1).join(',').length <= 200; }).join(',');
   var ul = u.ult && DS.ULTS && own(DS.ULTS, DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) ? (DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) : '';
   var cls = u.cls && own(DS.CLASSES, u.cls) ? u.cls : ch.cls;
   var hs = isH ? (s.lin && s.lin.hs && own(DS.CLASSES, s.lin.hs) ? s.lin.hs : hero.cls) : ch.cls;
@@ -215,8 +215,9 @@ function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 
 // 구경(live.js · watch.js): 전당 문서가 없는 사람은 칸을 고칠(update) 수 없다. 빈 문서를 한 번 만들면서 그 칸을 함께 싣는다
 DS.hallSeed = function (to, lv) {
   var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
-  d.lvTo = to || null; d.lv = lv || null;
-  try { return Promise.resolve(B.put(d)); } catch (e) { return Promise.reject(e); }
+  // 7.4.0: 저장소 규칙은 lv · lvTo 만 바꾸는 쓰기를 따로 허락한다. 문서를 먼저 만들고, 그다음에 두 칸을 싣는다
+  if (MOCK) { d.lvTo = to || null; d.lv = lv || null; }
+  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update({ lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
 };
 // 접속 목록(watch.js): 이 사람들의 전당 문서만 한 장씩 읽어 챔프가 있는지 안다 (전당 전체 200장을 읽지 않는다). 한 사람에 10분에 한 번
 var PEEK = {};
@@ -236,6 +237,7 @@ function sigOf(doc) { if (!doc) return ''; var d = {}; for (var k in doc) if (k 
 DS.hallPublish = function (now) {
   var s = sv(), b = s && box(s, false), B = be(); if (!b || !B || HS.werr === 'denied') return Promise.resolve(false);
   if (!b.c && !b.fr.length) return Promise.resolve(false);
+  if (DS.liveDoc && DS.liveDoc()) { clearTimeout(HS.later); HS.later = setTimeout(function () { DS.hallPublish(now); }, 3000); return Promise.resolve(false); }      // 7.4.0: 실시간 결투 중에는 문서를 통째로 쓰지 않는다 (신호가 지워진다). 끝난 뒤에 올린다
   var doc = myDoc(s); if (!doc) return Promise.resolve(false);
   var sig = sigOf(doc), t = Date.now();
   if (sig === HS.wSig && t - HS.wAt < H.stale) return Promise.resolve(false);

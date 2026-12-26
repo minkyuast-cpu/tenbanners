@@ -224,7 +224,9 @@ DS.ascUlts = function (w) {      // 그 사람이 가져온 필살기 셋 (옛 �
 };
 DS.ascSkills = function (ch) {
   var A = DS.ASC[ch.tk];
-  return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean));
+  var base = {}, k; for (k in ch) base[k] = ch[k]; base.L = 100; delete base.tk;
+  // 7.4.0 (주인의 말: 「10단 맹주의 기술들은 모두 가지고 올라오도록」): 대표가 10단까지 쓰던 기술을 하나도 잃지 않는다
+  return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean), DS.charSkills(base)).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
 };
 // ── 이름 · 모습: 11단은 그 짝의 것 ──
 var ln0 = DS.lookName;

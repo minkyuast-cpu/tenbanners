@@ -5,7 +5,7 @@ module.exports=async(p,shot,L)=>{
  await p.waitForSelector('#btnNew');
  const report=await p.evaluate(()=>{
   const D=DS,X=D.skfx,cv=document.createElement('canvas'),g=cv.getContext('2d'),v=new D.View(cv);
-  const titles=new Set(),pairs=new Set(),frames=new Map(),dupes=[],total={},signals={},before=JSON.stringify(D.G.save);
+  const titles=new Set(),pairs=new Set(),frames=new Map(),dupes=[],total={},signals={},before=JSON.stringify(D.G.save);let own=0;
   cv.width=176;cv.height=144;v.onScreen=()=>true;v.sfx=()=>{};
   for(const w of D.WI_LIST){
    const id=w.id,sid=D.wiUlt(id,true),sk=D.SKILLS[sid],r=D.skillSample(w.cls,w,sid,true),m=r.sim;
@@ -28,6 +28,7 @@ module.exports=async(p,shot,L)=>{
     if(!a || a.t<0)continue;
     fx=a;break;
    }
+   if(D.SKFX[sid].own){if(fx)throw Error('명품에 겹친 끝동작 '+id);own++;total[w.cls]=(total[w.cls]||0)+1;continue;}      // 7.4.0 명품 필살기(ultfx.js)는 제 마무리를 쓴다
    if(!fx)throw Error('끝동작 '+id);
    const t=D.awakeMotion(sk), key=fx.move?fx.move.path+'/'+fx.move.prop:fx.form;
    if(!t || titles.has(t) || pairs.has(key))throw Error('중복 '+id+' '+t+' '+key);
@@ -44,10 +45,10 @@ module.exports=async(p,shot,L)=>{
    frames.set(strip,id);
   }
   v.map=null;
-  return {total,n:frames.size,count:titles.size,dupes,signals,same:before===JSON.stringify(D.G.save),err:X.stat.err};
+  return {total,own,n:frames.size,count:titles.size,dupes,signals,same:before===JSON.stringify(D.G.save),err:X.stat.err};
  });
  console.log(JSON.stringify(report));
- A(!report.err && report.same && report.count>=390 && report.count===report.n && !report.dupes.length,'위인마다 다른 세 장면과 도감 설명');
+ A(!report.err && report.same && report.count+report.own>=390 && report.count===report.n && !report.dupes.length,'위인마다 다른 세 장면과 도감 설명');
  A(Object.keys(report.total).length===10 && Object.values(report.total).every(n=>n>=39),'열 병과 모두 확인');
  const a=report.signals;
  A(a.heojun===2 && a.janggeum===2 && a.nightingale.join()==='4,3' && a.narae===4 && a.honggildong===5,'실제로 기술이 닿은 자리');

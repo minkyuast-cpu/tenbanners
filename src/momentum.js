@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 DS.DUEL_PACE = 0.5;
-var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, dmg: 0.1, gain: 30, loss: 20, mp: 0.15, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
+var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, dmg: 0.1, gain: 30, loss: 20, mp: 0.15, wait: 6, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
 // 7.1.1 (주인의 말: 「도전에서 체력을 10배는 늘려야, 너무 금방 끝나 박진감이 없다」): 체력 10배. 대신 싸움이 늘어지지 않게 every 초(엔진)마다 두 사람의 피해가 한 배씩 커진다 (열기)
 var HT = DS.DUEL_HP = { mul: 10, every: 12, max: 20, tmax: 150 };
 // 7.1.1 (주인의 말: 「10단도 11단에 비벼질 만하게」): 전투력이 모자란 쪽의 「패기」. 단이 하나 차이까지면 모자란 만큼의 pull 몫을 체력과 피해로 메워 준다. 둘 차이면 절반, 셋부터는 없다 (단을 올린 보람은 남긴다)
@@ -76,7 +76,8 @@ DS.rpsAttach = function (D, o) {
   }
   sim.think = function (u) { if ((u === D.A || u === D.B) && !D.done) { turn(u); if (step(u)) return; } return think0.call(this, u); };
   function open(k) { D.rps = { n: D.rn, k: k, id: D.rn * 10 + k, t: 0, pick: { arA: null, arB: null }, res: null, wait: R.wait }; }
-  function limit(s) { if (D.fast) return 0; if (o.live) return D.live[s].man ? R.wait : R.auto; return s === o.me ? R.wait : R.foe; }
+  function limit(s) { if (D.fast) return 0; if (o.live) return R.wait;      // 7.4.0: 자동으로 싸워도 손은 사람이 고른다. 신호가 오가는 시간까지 넉넉히 (전에는 자동이면 3초였다)
+    return s === o.me ? R.wait : R.foe; }
   function tick(w) {
     var q = D.rps; q.t += w;
     if (q.res == null) {

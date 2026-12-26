@@ -101,6 +101,7 @@ module.exports = async function (page, shot, L) {
             if (v.W !== cv.clientWidth || v.H !== cv.clientHeight) v.resize();
             v.k0 = v.kb = v.k = v.W / 176; v.cam.x = 0; v.cam.y = (144 - v.H / v.k) / 2;
             now = 0; v.frame(1 / 30, r.sim.drain());
+            if (DS.SKFX[sid].own && v.skfx.length) { now += v.skfx.length; seen++; }      // 7.4.0 명품 필살기는 제 조각을 여럿 쓴다 (ultfx.js)
             if (now) { frames++; if (now > most) most = now; }
           }
         } catch (x) { thrown = thrown || String(x && x.message); }
@@ -157,7 +158,8 @@ module.exports = async function (page, shot, L) {
     if (aw) { await page.click('[data-sr="awake"]', { timeout: 5000 }); }
     await page.click('[data-sr="slow"]', { timeout: 5000 });
     await ev(function () { window.__gf = -1; });
-    await page.waitForFunction(function () { return window.__gf > .36 && window.__gf < .6; }, null, { timeout: 15000, polling: 16 });
+    if (await ev(function (a) { var F = DS.SKFX[DS.wiUlt(a[0], a[1])]; return !!(F && F.own); }, [id, aw])) await L.sleep(1500);      // 7.4.0 명품 필살기는 제 조각을 쓴다
+    else await page.waitForFunction(function () { return window.__gf > .36 && window.__gf < .6; }, null, { timeout: 15000, polling: 16 });
     await page.click('.sr-hold', { timeout: 5000 });
     await L.sleep(120);
     A(await ev(function (a) { return document.querySelector('.skill-room').dataset.skill === DS.wiUlt(a[0], a[1]); }, [id, aw]), 'skill hall shows ' + id + (aw ? ' awakened' : ''));

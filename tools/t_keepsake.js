@@ -46,7 +46,7 @@ module.exports=async function(page,shot,L){
     const c=old.chars[s.hero];c.asU=c.ps.asU=c.asU.map(id=>DS.skAlias(id));
     const fixed=DS.Save.read(JSON.stringify(old)),unit={tk:h.tk,id:'c'+s.hero};
     const name=v=>DS.ascSkills(v.chars[s.hero]).map(id=>DS.SKILLS[id].name);
-    const friends=DS.ascSkills(h).slice(-2).map(id=>DS.thirdFriend(saved,unit,id));
+    const friends=DS.ascSkills(h).slice(2,4).map(id=>DS.thirdFriend(saved,unit,id));
     return {pre:name(s),post:name(saved),legacy:name(fixed),friends,saw:Object.keys(s.ascSeen)};
   });
   A(result.pre.join()===result.post.join()&&result.pre.join()===result.legacy.join()&&result.saw.join()==='arc+cav+cle','새 저장과 옛 저장의 기술 보존 '+result.pre);
