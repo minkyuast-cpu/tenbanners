@@ -116,6 +116,7 @@
 | 명품 필살기 | 7.4.0 (주인의 말). `src/ultfx.js`. 한 사람의 필살기를 박자(`beats`)부터 그림까지 따로 짠다. 숫자와 밀림은 엔진의 박자에서, 그림은 `DS.ultfx` 의 붓(moon, slit, sweep, scar)으로. `own: 1` 이면 공용 각성 마무리를 얹지 않는다. 피해는 전과 같게 `tools/skdmg.js` 로 잰다. 영상은 `tools/ultfilm.js`. 첫 본보기는 미호크. 줄줄이 밀기는 eff knock 의 `row: 1`. |
 | 11단은 혼자 | 7.4.0 (주인의 말). 11단이 나가면 출전은 한 명이다. 맹주가 11단이면 맹주 혼자, 다른 가주가 11단이면 고른 동안 맹주도 쉰다. `meta.js` 의 `DS.ascSolo`, `DS.kinFight`, `save.sortieBack`(앞의 출전). 마지막 물결(모든 가문)과 주간 도전(모두 10단)은 이 규칙 밖이다. `tools/h_solo11.js`, `tools/t_solo11.js`. |
 | 가방 정리 · 유니크 제물 | 7.3.3 (주인의 말). 가방 60점, 가득하면 새것과 가방의 것 가운데 가장 나쁜 하나를 판다(`sellWorst`). 안 쓰는 유니크 30점 → 들판 전설 1점(`DS.uniqDraw`, `recast.js`). `tools/h_uniq.js`, `tools/t_uniq.js`. |
+| 이번엔 다 나왔어! | 7.3.4. 본편 보스의 예고부터 공격 직전까지 처음 붉은 칸에 있던 가주들의 발자국을 전장의 필름에 그린다. `src/reel.js`에서 예고 번호별로 관찰하고 `src/sidestep.js`가 직접 누른 지시를 표시한다. `src/gatebrief.js`의 지난 기록도 같은 저장의 필름 한 편에서만 읽는다. `node tools/h_roadbook.js`, `node tools/shot.js tools/t_roadbook.js`로 밀려남과 재도전, 누르기와 위로 밀기를 확인한다. |
 | 한 칸의 각도 | 5.43.1. 본편에서 적을 직접 누른 명령의 첫 평타는 `src/footing.js`가 마지막 한 걸음을 고른다. 미리 보기와 실제 걸음은 `DS.footPlan`, 관통은 엔진의 `pierceAt`을 함께 쓴다. `tools/h_footing.js`, `tools/t_footing.js`. |
 | 해준이를 찾습니다 | 5.43.2. `src/storytrail.js`의 `DS.storyTrail`은 본편 입구와 장면의 질문, 지도에서 보이는 단서를 맡는다. `DS.storySoFar`는 1화부터 이어서 깬 만큼만 요약한다. 전투 초상은 등급 칸 없이 병과색으로 그린다. |
 | 내 것 쓰고 가 | 5.43.3. `src/relaykit.js`의 `DS.relayPlan`은 부대 교체 때 양쪽에 맞는 장비와 짝을 본다. 선택한 한 칸만 `DS.relayWear`로 교환한다. 다음 본편 전투에서 실제로 발동한 짝을 연출과 귀환 대사에 쓴다. `tools/h_relaykit.js`, `tools/t_relaykit.js`. |

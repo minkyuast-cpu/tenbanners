@@ -11,7 +11,7 @@ function moves(b) {
     if (!body) return;
     function add(key, rage) {
       var s = DS.SKILLS[key];
-      if (s) list.push({ sk: s, body: body, tag: (phase ? '두 번째 몸 ' : '') + (rage ? '격노 ' : '') });
+      if (s) list.push({ key:key, sk: s, body: body, tag: (phase ? '두 번째 몸 ' : '') + (rage ? '격노 ' : '') });
     }
     (body.skills || []).forEach(function (k) { add(k, false); });
     if (body.enr) (body.enr.add || []).forEach(function (k) { add(k, true); });
@@ -71,7 +71,9 @@ function diagram(m) {
 }
 function detail(m) {
   var s = m.sk, grid = diagram(m);
+  var last = DS.reelLesson && DS.reelLesson(DS.G.save, here, m.key);
   return grid + '<div><b>' + esc(m.tag + s.name) + '</b><em>' + (s.cast ? '예고 ' + s.cast + '초' : '바로 사용') + '</em><p>' + esc(shape(s)) + '</p><p>' + esc(effects(s)) + '</p>' +
+    (last ? '<p class="gb-last">' + esc(last) + '</p>' : '') +
     (grid ? '<small>빨강은 맞는 칸' + (s.tg === 'dir' || s.tg === 'self' ? ' · 금빛은 보스' : ' · 흰 테는 목표') + '</small>' : '') + '</div>';
 }
 DS.gateBrief = function (b, s) {
