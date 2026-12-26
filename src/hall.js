@@ -6,7 +6,7 @@
 //   · 친구: 친구 코드(6글자)로 찾는다. 코드는 계정 번호에서 정해진다 (바뀌지 않는다). 친구는 20명까지.
 //   · 결투: 내 챔프 대 친구의 챔프. 연무장 엔진(DS.arenaDuel) 그대로 · 상대가 꺼져 있어도 그 챔프를 AI 가 움직인다 (비동기).
 //     전투력이 비슷하면(약한 쪽이 강한 쪽의 80% 이상) 공식 결투: 기록에 남고 상대에게도 알려진다. 아니면 연습 결투: 아무것도 남지 않는다.
-//     공식 결투는 한 상대에게 하루 3번까지 (한국 시간). 싸우다 창을 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다).
+//     7.3.2 (주인의 말): 도전 횟수에 끝이 없다 (전에는 한 상대에게 하루 세 번까지). 싸우다 창을 닫아도 그 판은 끝까지 돌려 기록한다 (지는 판을 닫아 피할 수 없다).
 //   · 떠나 있는 동안 생긴 일: 남이 내 챔프에게 도전한 결과를 그 사람의 전당 문서에서 읽어 와 알려 준다. 뚫린 판에는 복수전 한 번 (하루 횟수를 쓰지 않는다).
 //   · 저장소: hall/{uid} 한 문서 (공개 읽기 · 본인만 쓰기). 남이 쓴 것은 믿지 않는다: 이름은 거르개 · 챔프는 연무장의 거르개(DS.arenaChampRow)로 병과 · 레벨 기준치에 묶는다.
 //     결과는 도전한 쪽이 제 문서에 적는다 (남의 문서에는 못 쓴다). 지금은 친구끼리의 판이라 그 정도로 믿는다.
@@ -14,10 +14,10 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: 3, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
+var H = DS.HALL = { cost: 1000, reGap: 0, pt0: 1000, K: 32, KD: 16, firstWin: 300, listN: 30, tiers: [{ n: '돌패', at: 0, c: '#9a96a6' }, { n: '쇠패', at: 1050, c: '#b8c4d6', gold: 2000 }, { n: '은패', at: 1150, c: '#e6ecf5', tk: 1 }, { n: '금패', at: 1300, c: '#f6cf57', tk: 1 }, { n: '별패', at: 1450, c: '#c9a0ff', tk: 2 }], range: 0.8, up: 50, weakWin: 3, gap: 400, defCap: 40, dayIn: 4, keepSeen: 400, daily: Infinity, friends: 20, keepR: 10, keepLog: 40, scanN: 200, readGap: 120000, wGap: 15000, stale: 6 * 3600e3, rAge: 14 * 864e5 };
 var T = DS.HALL_TXT = {
   title: '전설의 전당', keeper: '전당지기', rowSub: '누구와나 챔프끼리 겨루기',
-  tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 한 상대와 공식 결투는 하루 세 번이다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
+  tabs: { foe: '상대', rank: '순위', fr: '친구', news: '소식' }, noFoe: '아직 다른 챔프가 없다. 누가 전당에 챔프를 올리면 여기에 뜬다.', foeHint: '전투력이 가까운 차례다. 몇 번이든 도전할 수 있다.', rankHint: '공식 결투로 점수를 주고받는다. 점수가 높을수록 위에 선다.', me: '나',
   pt: function (n) { return n.toLocaleString() + '점'; }, next: function (nm, n) { return nm + '까지 ' + n + '점'; }, top: '가장 높은 패다', stake: function (w, l) { return '이기면 +' + w + '점, 지면 -' + l + '점'; },
   firstWin: function (g) { return '오늘의 첫 승리. 골드 +' + g.toLocaleString(); }, tierUp: function (nm) { return nm + '에 올랐다'; }, tierGift: function (g, t) { return (g ? '골드 +' + g.toLocaleString() : '') + (g && t ? ', ' : '') + (t ? '모집권 ' + t + '장' : ''); },
   none: '아직 전당에 올린 사람이 없다.', noneSub: '맹주나 가주 한 사람을 지금 모습 그대로 올린다. 다른 사람들이 그 챔프와 겨룬다.',
@@ -28,7 +28,7 @@ var T = DS.HALL_TXT = {
   add: '친구 찾기', addPh: '친구 코드 6글자', addGo: '찾기', addBad: '친구 코드는 영어와 숫자 6글자다.', addMe: '내 코드다.', addNo: '그 코드의 전당을 찾지 못했다. 친구가 챔프를 올리고 게임을 켜 두었는지 물어본다.',
   addFull: '친구는 20명까지다.', addHas: '이미 친구다.', added: function (n) { return n + '의 전당을 친구로 등록했다.'; },
   friends: '친구의 전당', noFriends: '아직 친구가 없다. 친구 코드를 주고받는다.', gone: '오래 접속하지 않았다', noChamp: '아직 챔프를 올리지 않았다',
-  fight: '도전', practice: '연습', official: '공식', today: function (n) { return '오늘 ' + n + '/' + H.daily; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
+  fight: '도전', practice: '연습', official: '공식', today: function (n) { return n ? '오늘 ' + n + '번 겨뤘다' : '오늘 처음이다'; }, del: '지우기', delAgain: '한 번 더 누르면 지운다',
   news: '소식', noNews: '아직 소식이 없다.', rev: '복수전',
   off: '전당은 온라인에 로그인해야 열린다. 챔프는 지금도 올릴 수 있다.', load: '전당을 불러오는 중', err: '전당을 불러오지 못했다.', stale: '새로 불러오지 못했다. 조금 전 모습이다.', retry: '다시 불러오기', quitLose: '결투 도중에 나가서 진 것으로 적혔다.', shut: '전당 문이 아직 닫혀 있다 (저장소 준비 중).',
   needChamp: '먼저 내 챔프를 전당에 올린다.', limit: '이 상대와는 오늘 공식 결투를 다 했다. 연습 결투는 할 수 있다.',
@@ -348,7 +348,7 @@ DS.hallCan = function (s, id, revKey) {
   var dl = DS.hallDelta(b.pt, row.pt); out.pw = dl.win; out.pl = dl.lose; out.tp = row.pt;
   if (!powOK) out.pw = Math.min(out.pw, H.weakWin);      // 점수만 높고 챔프는 훨씬 약하다: 이겨도 조금만 얻는다 (약한 챔프를 세워 점수를 퍼 줄 수 없다)
   var g = revKey && revCount(b, id) < 1 ? b.lg.filter(function (x) { return x.k === revKey && x.id === id && x.w && !x.rv; })[0] : null;      // 복수전은 한 상대와 하루 한 번
-  out.left = Math.max(0, H.daily - dayCount(b, id));
+  out.n = dayCount(b, id); out.left = Math.max(0, H.daily - out.n);
   out.rev = !!g; out.off = inRange && (out.rev || out.left > 0); out.ok = true;
   out.why = !inRange ? T.rangeNo : !out.off ? T.limit : T.rangeOk;
   return out;
@@ -479,7 +479,7 @@ function foeRow(s, row, opt) {
   var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
   return '<li class="hlrow' + (opt.me ? ' me' : '') + '">' + (opt.n ? '<i class="hlno num">' + opt.n + '</i>' : '') + '<span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + (c && famOf(row) ? '<i class="hlfam">' + esc(famOf(row)) + '의</i> ' : '') + esc(c ? c.name : row.name || opt.fn || '???') + '</b><small>' +
     (c ? DS.hallFame(row.id, opt.me) + '</small><small>' + (opt.me ? T.me + ' · ' : '') + c.tier + '단 · 전투력 ' + fmt(c.pow) + (opt.me ? '' : ' · ' + T.wl(row.wl[0] + row.dr[0], row.wl[1] + row.dr[1])) : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + (opt.blank ? T.err : T.gone) : opt.blank ? T.err : T.gone)) + '</small>' +
-    (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(H.daily - can.left)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
+    (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(can.n)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
     '<span class="hlact">' + (can && can.ok ? '<button class="btn small' + (can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(row.id) + '">' + (can.off ? T.fight : T.practice) + '</button>' : '') +
     (can && can.ok && DS.liveReady && DS.liveReady() && (opt.fr || DS.liveOnline(row.id)) ? '<button class="btn small lvb' + (DS.liveOnline(row.id) ? ' on' : '') + '" data-hl="live" data-id="' + esc(row.id) + '">' + DS.LIVE_TXT.btn + '</button>' : '') +
     (opt.del ? '<button class="hlx" data-hl="del" data-id="' + esc(row.id) + '" aria-label="' + T.del + '">' + (FOLD.del === row.id ? T.delAgain : '✕') + '</button>' : '') + '</span></li>';
@@ -660,7 +660,7 @@ function letter(can, id, go) {
   var side = function (r, who, cls) { return '<div class="hlside ' + cls + '"><span class="hlcr2">' + crestOf(r, 26) + '</span><span class="hlsp2">' + sprOf(r, 3) + '</span><b>' + esc(whoOf(who, r.name)) + '</b><small>' + esc(cls === 'L' ? '나' : '상대') + '</small><small class="num">' + r.tier + '단 · ' + fmt(r.pow) + '</small></div>'; };
   var o = U().overlay('<div class="hlletter' + (quiet ? ' calm' : '') + '"><div class="hlscroll"><i class="hlrod T" aria-hidden="true"></i><div class="hlpaper"><p class="hltag3">' + T.letter + '</p>' +
     '<div class="hlvs">' + side(me, allyOf(sv()), 'L') + '<i class="hlvsx">VS</i>' + side(th, can.own || famOf(row), 'R') + '</div>' +
-    '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(H.daily - can.left) : can.rev ? ' 복수전이라 하루 횟수를 쓰지 않는다.' : '') + '</p>' +
+    '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(can.n) : can.rev ? ' 복수전이다.' : '') + '</p>' +
     (can.off ? '<p class="hlstake num">' + T.stake(can.pw, can.pl) + '</p>' : '') +
     '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.letter)) + '</p></div><i class="hlrod B" aria-hidden="true"></i></div>' +
     (can.lv ? '<button class="btn wide hllv" data-hl3="live"><i class="onl-dot"></i>지금 접속 중이다. 실시간으로 도전</button>' : '') +

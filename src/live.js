@@ -121,7 +121,7 @@ var T = DS.LIVE_TXT = {
   voidT: '두 기기의 싸움이 어긋나 무효가 됐다. 기록도 점수도 없다.', lostT: '상대의 소식이 끊겼다. 여기서부터는 따로 싸운다. 상대 챔프는 자동이다.', byeT: '상대가 나갔다.',
   awayT: '화면이 8초 넘게 멈춰 있었다. 나간 것으로 적혔다.', noOpen: '싸움터를 열지 못했다. 이 판은 없던 일이 된다.',
   quit: '나가기', quitAsk: '한 번 더 누르면 나간다. 나가면 진다.', meTag: '나',
-  auto: '자동', man: '직접', ult: '필살기', move: '이동', rsv: '준비', cd: function (n) { return n + '초'; }, mp: '마나', wait: '상대를 기다리는 중',
+  auto: '자동', man: '직접', ult: '필살기', move: '이동', rsv: '먼저 쓴다', noMp: '마나 부족', toMan: '눌러서 직접', toAuto: '눌러서 자동', isAuto: '이제 스스로 기술을 쓴다', isMan: '이제 누른 기술만 쓴다', cd: function (n) { return n + '초'; }, mp: '마나', wait: '상대를 기다리는 중',
   resOut: '상대가 나가서 이겼다', resVoid: '무효'
 };
 function U() { return DS.ui; }
@@ -389,9 +389,56 @@ function onBye() {
   var D = sess.D; if (!D) { sess.byeEarly = 1; return; }
   if (!D.done) { D.win = sess.role === 'host' ? 'arA' : 'arB'; D.how = 'out'; D.done = true; U().toast(T.byeT, 3200); }
 }
+// ── 기술 단추 줄 (7.3.2: 실시간과 기록 도전이 같이 쓴다) ──
+//   처음은 자동이다. 기술을 누르면 그것을 가장 먼저 쓰고, 「자동」을 누르면 「직접」이 되어 누른 기술만 쓴다. solo = 기록과 겨룰 때 (멈춤 · 결과만이 같은 줄에 선다)
+function Pad(side, solo) {
+  var hudAt = 0, pend = {}, my = function (D) { return side === 'arB' ? D.B : D.A; };
+  function bar(D, root) {
+    var el = root.querySelector('.lvbar'); if (!el) return;
+    var u = my(D), SKL = DS.SKILLS, h = '';
+    (u.skills || []).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult || i > 9) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
+    if (u.ult && SKL[u.ult]) h += '<button class="sy lvk lvu" data-ar="lv" data-op="u"><b>' + T.ult + '</b><small>&nbsp;</small></button>';
+    h += '<button class="sy lvk lva" data-ar="lv" data-op="a"><b>' + T.auto + '</b><small>&nbsp;</small></button>';
+    h += solo ? '<button class="sy lvk" data-ar="pause"><b>Ⅱ</b><small>멈춤</small></button><button class="sy lvk" data-ar="tskip"><b>»</b><small>결과만</small></button>' : '<button class="sy lvk lvq" data-ar="lv" data-op="q"><b>' + T.quit + '</b><small>&nbsp;</small></button>';
+    el.innerHTML = h; el.dataset.on = '1';
+    var hp = root.querySelector('.ar-hp.' + (side === 'arA' ? 'L' : 'R') + ' b'); if (!solo && hp && !hp.dataset.me) { hp.dataset.me = '1'; hp.insertAdjacentHTML('beforeend', ' <i class="lvme">' + T.meTag + '</i>'); }
+  }
+  return {
+    pend: pend,
+    hud: function (D, root, now) {
+      if (now - hudAt < 180) return false; hudAt = now;
+      var el = root.querySelector('.lvbar'); if (!el) return false; if (!el.dataset.on) bar(D, root);
+      var u = my(D), Lm = D.live[u.id], SKL = DS.SKILLS;
+      el.querySelectorAll('.lvk[data-op]').forEach(function (b) {
+        var op = b.dataset.op, sm = b.querySelector('small'), txt = '', on = false, dim = false;
+        if (op === 'k') {
+          var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
+          on = u.rsv === id && D.picked[u.id] === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.noMp : need ? T.mp + ' ' + Math.round(need) : '';
+        } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
+        else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = Lm.man ? T.toAuto : T.toMan; }
+        else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
+        if (pend[op + (b.dataset.i || '')] > now) on = true;
+        b.classList.toggle('on', on); b.classList.toggle('dim', dim && !on); if (sm && txt) sm.textContent = txt; else if (sm) sm.innerHTML = '&nbsp;';
+      });
+      return true;
+    },
+    press: function (t, D, send, ms) {
+      if (D.done) return; var op = t.dataset.op, Lm = D.live[side], ok = false;
+      if (op === 'k') { ok = send('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + ms; }
+      else if (op === 'u') { ok = send('u', 0, 0); pend.u = performance.now() + ms; }
+      else if (op === 'a') { ok = send('a', Lm.man ? 1 : 0, 0); if (ok) U().toast(Lm.man === (ms ? 1 : 0) ? T.isAuto : T.isMan, 2200); }
+      A(ok ? 'tap' : 'deny'); hudAt = 0;
+    },
+    tap: function (x, y, D, view, send) {
+      if (D.done || !D.sim.inb(x, y)) return;
+      if (send('m', x, y)) { A('tap'); try { view.float(x, y, T.move, '#9fd0ff', { dy: -6, life: 0.8, s: 0.9 }); } catch (e) {} }
+    }
+  };
+}
+DS.duelPad = { html: '<div class="lvbar"></div>', make: Pad };
 // ── 연무장이 부르는 것들 ──
 function hooks(sess) {
-  var my = function (D) { return sess.role === 'host' ? D.A : D.B; }, hudAt = 0, pend = {};
+  var pad = Pad(sess.role === 'host' ? 'arA' : 'arB'), pend = pad.pend;
   function ensure(D) {
     if (sess.core) return sess.core;
     sess.D = D; sess.core = new Core(sess.role, D, sess.kindCfg.dly);
@@ -400,31 +447,8 @@ function hooks(sess) {
     if (sess.byeEarly) { D.win = sess.role === 'host' ? 'arA' : 'arB'; D.how = 'out'; D.done = true; }
     return sess.core;
   }
-  function bar(D, root) {
-    var el = root.querySelector('.lvbar'); if (!el) return;
-    var u = my(D), SKL = DS.SKILLS, h = '';
-    (u.skills || []).slice(0, 8).forEach(function (id, i) { var K = SKL[id]; if (!K || K.ult) return; h += '<button class="sy lvk" data-ar="lv" data-op="k" data-i="' + i + '"><b>' + esc(K.name) + '</b><small>&nbsp;</small></button>'; });
-    if (u.ult && SKL[u.ult]) h += '<button class="sy lvk lvu" data-ar="lv" data-op="u"><b>' + T.ult + '</b><small>&nbsp;</small></button>';
-    h += '<button class="sy lvk lva" data-ar="lv" data-op="a"><b>' + T.man + '</b><small>조작</small></button>';
-    h += '<button class="sy lvk lvq" data-ar="lv" data-op="q"><b>' + T.quit + '</b><small>&nbsp;</small></button>';
-    el.innerHTML = h; el.dataset.on = '1';
-    var hp = root.querySelector('.ar-hp.' + (sess.role === 'host' ? 'L' : 'R') + ' b'); if (hp && !hp.dataset.me) { hp.dataset.me = '1'; hp.insertAdjacentHTML('beforeend', ' <i class="lvme">' + T.meTag + '</i>'); }
-  }
   function hud(D, root, now) {
-    if (now - hudAt < 180) return; hudAt = now;
-    var el = root.querySelector('.lvbar'); if (!el) return; if (!el.dataset.on) bar(D, root);
-    var u = my(D), Lm = D.live[u.id], SKL = DS.SKILLS;
-    el.querySelectorAll('.lvk').forEach(function (b) {
-      var op = b.dataset.op, sm = b.querySelector('small'), txt = '', on = false, dim = false;
-      if (op === 'k') {
-        var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
-        on = u.rsv === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.mp : need ? T.mp + ' ' + Math.round(need) : '';
-      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
-      else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = '조작'; }
-      else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
-      if (pend[op + (b.dataset.i || '')] > now) on = true;
-      b.classList.toggle('on', on); b.classList.toggle('dim', dim && !on); if (sm && txt) sm.textContent = txt; else if (sm) sm.innerHTML = '&nbsp;';
-    });
+    if (!pad.hud(D, root, now)) return;
     var cast = root.querySelector('.ar-tcast span');
     if (cast && sess.role === 'guest' && sess.core && !sess.core.solo && sess.core.tick > sess.core.hz && !D.done) { if (!sess.stall) sess.stall = now; if (now - sess.stall > 1200) cast.textContent = T.wait; } else sess.stall = 0;
   }
@@ -452,17 +476,10 @@ function hooks(sess) {
     },
     click: function (t, D) {
       var c = sess.core; if (!c || D.done) return;
-      var op = t.dataset.op, u = my(D), Lm = D.live[u.id], ok = false;
-      if (op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
-      if (op === 'k') { ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'u') { ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'a') ok = c.input('a', Lm.man ? 1 : 0, 0);
-      A(ok ? 'tap' : 'deny');
+      if (t.dataset.op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
+      pad.press(t, D, function (op, a, b) { return c.input(op, a, b); }, c.dly * LV.tick + 300);
     },
-    tap: function (x, y, D, view) {
-      var c = sess.core; if (!c || D.done || !D.sim.inb(x, y)) return;
-      if (c.input('m', x, y)) { A('tap'); try { view.float(x, y, T.move, '#9fd0ff', { dy: -6, life: 0.8, s: 0.9 }); } catch (e) {} }
-    },
+    tap: function (x, y, D, view) { var c = sess.core; if (c) pad.tap(x, y, D, view, function (op, a, b) { return c.input(op, a, b); }); },
     leave: leave
   };
 }
