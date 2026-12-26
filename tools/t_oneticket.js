@@ -30,7 +30,8 @@ module.exports = async function (page, shot, L) {
     for (let k = 0; k < 4; k++) { await ev(() => { if (DS.wiCutEnd) DS.wiCutEnd(); if (DS.cineSkip) DS.cineSkip(); document.querySelectorAll('.pullov [data-close]').forEach(b => b.click()); }); await L.sleep(350); }
   }
   c = await ev(() => { const s = DS.G.save, h = s.wi.h.slice(-3).map(x => x.id); return { h, par: h.slice(0, 2).every(id => DS.WI_PARODY_IDS.indexOf(id) >= 0), pwi: 'pwi' in s, tk: s.tickets, n: s.mercs.filter(m => m.wi).length }; });
-  A(c.par && !c.pwi && c.tk === 9 && c.n >= 3, 'the next two ticket pulls bring parody heroes (' + c.h.slice(0, 2).join(', ') + ') and then the mark is gone; three tickets spent');
+  A(c.par && !c.pwi && c.tk === 9 && c.h.length === 3 && c.n >= new Set(c.h).size,      // 같은 위인이 또 오면 사람은 늘지 않는다
+    'the next two ticket pulls bring parody heroes (' + c.h.slice(0, 2).join(', ') + ') and then the mark is gone; three tickets spent');
   await ev(() => DS.ui.closeAll()); await L.sleep(300);
   // ⑥ 가방에는 모집권 한 줄뿐
   c = await ev(() => { DS.ui.closeAll(); if (DS.ui.openMenu) DS.ui.openMenu('bag'); else if (DS.openMenu) DS.openMenu('bag'); const o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
