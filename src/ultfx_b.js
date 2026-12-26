@@ -94,7 +94,20 @@ X.kind('gwang_land', { L: 0, draw: function (g, p, f, time, V, x, y) {      // �
     if (el < t) return; q = out((el - t) / 0.24); r = 14 + (k + q) / p.ts.length * p.r;
     sd = k < p.ts.length - 1 && el > p.ts[k + 1] ? 1 - sg(el, p.ts[k + 1], p.ts[k + 1] + 0.2) : 1; if (sd <= 0) return; if (sd === 1) { g.globalAlpha = a * 0.2; g.fillStyle = GW.rim; pts(g, [[r, 0], [0, r * 0.8], [-r, 0], [0, -r * 0.8]]); g.fill(); }
     g.globalAlpha = a * sd; n = max(3, Math.round(r / 7));
-    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(function (d) { for (j = 0; j < n; j++) { u = (j + 0.5) / n; px = d[0] * r * (1 - u); py = d[1] * r * 0.8 * u; sd = (1 - (1 - q) * (1 - q)) * (4 + (k === p.ts.length - 1 ? 4 : 0)); g.fillStyle = GW.core; g.fillRect(px - 3, py - sd, 6, sd + 2); g.fillStyle = GW.rim; g.fillRect(px - 3, py - sd, 6, 1.8); g.fillStyle = GW.pale; g.fillRect(px - 1, py - sd - 1.4, 2, 1.4); } });
+    // 네 모서리에서 시작해 돌이 한 단씩 올라온다. 뒤쪽은 어둡게, 앞면에는 해의 빛을 받는다.
+    for (var side = 0; side < 4; side++) {
+      var sx = side === 1 || side === 2 ? -1 : 1, sy = side < 2 ? 1 : -1;
+      for (j = 0; j < n; j++) {
+        u = (j + 0.5) / n; px = sx * r * (1 - u); py = sy * r * 0.8 * u;
+        var z = out((el - t - u * 0.07) / 0.17) * (k === p.ts.length - 1 ? 6 : 3.5);
+        var dx = sx * r * 0.47 / n, dy = sy * r * 0.376 / n;
+        g.fillStyle = sy > 0 ? GW.core : '#351825';
+        pts(g, [[px + dx, py - dy], [px - dx, py + dy], [px - dx, py + dy - z], [px + dx, py - dy - z]]); g.fill();
+        g.fillStyle = j % 2 ? GW.rim : '#ffde83';
+        pts(g, [[px + dx, py - dy - z], [px - dx, py + dy - z], [px - dx, py + dy - z - 2], [px + dx, py - dy - z - 2]]); g.fill();
+        if (j % 2 === 0 && z > 2) { g.fillStyle = GW.pale; g.fillRect(px - 1, py - z - 3, 2, 2); }
+      }
+    }
   }); g.restore(); g.globalAlpha = 1;
 } });
 X.kind('gwang_rear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 앞발을 치켜든 개마무사의 말 → 내리밟는다
@@ -103,26 +116,43 @@ X.kind('gwang_rear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   pts(g, [[27, -29], [36, -20], [31, -20], [25, -25]]); g.fill(); g.fillStyle = GW.pale; g.fillRect(27, -24.5, 3, 1.4); g.restore(); g.globalAlpha = 1;
 } });
 X.kind('gwang_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 해에서 세발까마귀가 솟았다가 날개를 펴고 내려 덮친다
-  var up = out(f * 2.2), a, fl = V.calmN ? 0.6 : 0.5 + 0.5 * sin(f * p.dur * 7), cy = y - 30 * up - 8, R = 27 * up, i, b, w, el = f * p.dur, G = p.go, lift = X.ease(sg(el, G - 0.46, G - 0.18)), dv = sg(el, G - 0.18, G), aft = sg(el, G, p.dur), sp = lift, k; dv *= dv; a = 1 - sg(el, G - 0.1, G + 0.12);
+  var up = out(f * 2.2), a, fl = V.calmN ? 0.6 : 0.5 + 0.5 * sin(f * p.dur * 7), cy = y - 20 * up - 7, R = 21 * up, i, b, w, el = f * p.dur, G = p.go, lift = X.ease(sg(el, G - 0.46, G - 0.18)), dv = sg(el, G - 0.18, G), aft = sg(el, G, p.dur), sp = lift, k; dv *= dv; a = 1 - sg(el, G - 0.1, G + 0.12);
   g.globalAlpha = a * 0.22; g.fillStyle = GW.rim; ell(g, x, cy, R * 1.5, R * 1.5); g.fill(); g.globalAlpha = a * 0.9;
   for (i = 0; i < 12; i++) { b = i * PI / 6 + f * 0.8; g.save(); g.translate(x, cy); g.rotate(b); g.fillStyle = i % 2 ? GW.red : GW.rim; pts(g, [[R * 1.04, -3.4], [R * (1.3 + 0.7 * sp), 0], [R * 1.04, 3.4]]); g.fill(); g.restore(); }
   g.fillStyle = GW.red; ell(g, x, cy, R, R); g.fill(); g.fillStyle = GW.rim; ell(g, x, cy, R * 0.9, R * 0.9); g.fill();
-  a = el < G ? 1 : 0.85 * (1 - aft); k = up * (1 + lift * 0.2 + dv * 0.35 + out(aft) * 0.55); if (el > G - 0.4) fl = lift * (1 - dv) * 1.25 + (1 - lift) * fl - dv * 0.35 - out(aft) * 0.45; w = 34 + lift * 6 + dv * 12;
+  a = el < G ? 1 : 0.85 * (1 - aft); k = up * (1 + lift * 0.2 + dv * 0.35 + out(aft) * 0.55); if (el > G - 0.4) fl = lift * (1 - dv) * 1.25 + (1 - lift) * fl - dv * 0.35 - out(aft) * 0.45; w = 29 + lift * 6 + dv * 7;
+  // 착지할 때는 양 날개가 풀려나고, 세 발의 자국이 땅에 남는다.
+  if (aft > 0) {
+    a = 0.82 * (1 - out(aft * 1.2));
+    k *= 1 - 0.46 * out(aft);
+  }
   if (dv > 0 && !aft) { g.globalAlpha = 0.5; g.fillStyle = GW.rim; pts(g, [[x - 26 * k, cy - 34], [x, y + 6], [x + 26 * k, cy - 34]]); g.fill(); }
-  g.save(); g.translate(x, cy + 2 - lift * 16 + dv * (y - cy + 10)); g.scale(k, k);
+  g.save(); g.translate(x, cy + 2 - lift * 7 + dv * (y - cy + 4)); g.scale(k, k);
   if (lift > 0) { g.save(); g.scale(1.07, 1.1); wing(GW.rim); g.restore(); } wing('#2a0c10');
   function wing(col) { g.fillStyle = col; g.globalAlpha = a;
   [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(s * w * 0.5, -24 - fl * 12, s * w, -8 - fl * 16); for (i = 1; i <= 5; i++) { b = 1 - i / 5.5; g.lineTo(s * w * (b + 0.1), 7 - i * 0.6 - fl * 13 * b); g.lineTo(s * w * b, -1 - fl * 9 * b); } g.lineTo(0, 3); g.closePath(); g.fill(); }); }
-  pts(g, [[-1, -21], [4, -20], [13, -16], [5, -14], [6, 0], [2, 7], [-2, 7], [-6, 0], [-5, -13]]); g.fill(); [-1, 0, 1].forEach(function (d) { band(g, [[d * 2, 5], [d * 7, 13], [d * 7, 21]], function () { return 0.9; }); g.fill(); pts(g, [[d * 7 - 3.6, 23], [d * 7, 19.5], [d * 7 + 3.6, 23], [d * 7, 21.6]]); g.fill(); }); g.fillStyle = GW.pale; g.fillRect(3, -18, 2, 1.6); g.restore(); g.globalAlpha = 1;
+  pts(g, [[-1, -21], [4, -20], [13, -16], [5, -14], [6, 0], [2, 7], [-2, 7], [-6, 0], [-5, -13]]); g.fill(); [-1, 0, 1].forEach(function (d) { band(g, [[d * 2, 5], [d * 7, 13], [d * 7, 21]], function () { return 0.9; }); g.fill(); pts(g, [[d * 7 - 3.6, 23], [d * 7, 19.5], [d * 7 + 3.6, 23], [d * 7, 21.6]]); g.fill(); }); g.fillStyle = GW.pale; g.fillRect(3, -18, 2, 1.6); g.restore();
+  if (aft > 0) {
+    var ink = ['#230f1d', '#622631', '#d05521', '#ffcb53'];
+    for (i = -1; i <= 1; i++) {
+      var arc = i * 0.55 + PI / 2;
+      U.frame(g, x + cos(arc) * 14, y + 4 + sin(arc) * 14, arc, function () { U.slit(g, 9 + 19 * out(aft), 2.4, GW.pale, GW.rim, GW.red, 1 - aft); });
+    }
+    if (!V.calmN && !V.lite) for (i = 0; i < 10; i++) {
+      var q = out(aft), d = i % 2 ? -1 : 1, h = (14 + 26 * hs(i, 2)) * 4 * aft * (1 - aft);
+      U.facet(g, 0, ink, x + d * (9 + q * (18 + 33 * hs(i, 7))), y + i - h, 9 - aft * 4, d * (0.65 - q * 1.6), i * 0.1 + d * aft, 1 - aft * aft);
+    }
+  }
+  g.globalAlpha = 1;
 } });
 function gwang(sid, big) {
   var B = big ? [0.34, 0.5, 0.66, 0.82, 1.4] : [0.3, 0.48, 0.92];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2.6] : [1, 1, 2], k: big ? 1.18 : 1.08, desc: big ? '말발굽으로 땅을 울릴 때마다 국경이 넓어진다. 둘레 2칸 적을 다섯 번 쳐 모두 270%, 마지막에 2칸 밀어낸다. 둘레 4칸 아군의 게이지 +45. 약점: 둘레에 적이 많을수록 세고, 적이 하나뿐이면 약하다.' : '말발굽으로 땅을 울려 둘레 2칸 적을 세 번 친다. 모두 210%, 마지막에 1칸 밀어낸다. 둘레 3칸 아군의 게이지 +30. 약점: 둘레에 적이 많을수록 세고, 적이 하나뿐이면 약하다.' });
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'gwanggaeto', own: 1,
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'gwanggaeto', own: 1, motion: '성벽 위로 내리꽂는 삼족오',
     cast: function (c) {
       con(c); var s = c.v && c.v.u && c.v.u.face < 0 ? -1 : 1, n = B.length - 1; c.s0 = s; c.dim(B[n] + 0.4).castPose(GW.rim).sfx('shout');
       c.fx('gwang_land', { x: c.ux, y: c.uy, ts: B, r: 42, dur: B[n] + (big ? 1.5 : 1.1) });
-      if (big) c.fx('gwang_sun', { x: c.ux, y: c.uy, dur: B[n] + 0.5, go: B[n] });
+      if (big) c.fx('gwang_sun', { x: c.ux, y: c.uy, dur: B[n] + 0.82, go: B[n] });
       else c.fx('gwang_rear', { x: c.ux, y: c.uy, s: s, sz: 1, go: 0.38, d: B[1] + 0.06, dur: 0.6 });
       c.ring(c.ux, c.uy, 26, GW.rim, { inv: 1, dur: B[0] });
     },
