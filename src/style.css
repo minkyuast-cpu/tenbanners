@@ -11783,3 +11783,32 @@ html body #app#app#app .menu .hgrid.hk2 .hk.lord .hkduo .hkso { flex:1 1 0; widt
 html body #app#app#app .menu .hgrid.hk2 .hk.lord .hkpass { position:relative; isolation:isolate; flex:1 1 0; max-width:104px; display:grid; place-content:center; min-height:44px; color:#ffe6b0; font:700 13px/1 var(--f-ui); white-space:nowrap }
 html body #app#app#app .menu .hgrid.hk2 .hk.lord .hkpass::before { content:""; position:absolute; z-index:-1; inset:7px 0; border:1px solid #d9b66a; border-radius:15px; background:linear-gradient(#5a2230,#3a1420) }
 html body #app#app#app .menu .hgrid.hk2 .hk.lord .hkpass.dim { opacity:.55 }
+
+/* 7.0.0 명성 줄 · 현황의 「누구의 누구」 · 마지막 물결 뒤의 전당 물음 */
+html body #app#app .hlfm { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin: 2px 0; font: 600 14px/20px var(--f-ui); color: var(--bone); }
+html body #app#app .hlfm i { font-style: normal; }
+html body #app#app .hlfm .hlbd { margin: 0; padding: 0 8px; font-size: 13px; line-height: 20px; background: color-mix(in srgb, var(--c, #9a96a6) 18%, transparent); }
+html body #app#app .hlfm > b { color: #ffe08a; font-size: 15px; }
+html body #app#app .hlfm .hlhs { color: var(--c); }
+html body #app#app .hlfm .hlgn, html body #app#app .hlfm .hlno0 { color: var(--mute); font-weight: 500; }
+html body #app#app .orow .onm { color: #ffd98a; } html body #app#app .orow .oof { font-style: normal; font-weight: 500; color: var(--mute); }
+html body #app#app .orow .tx > b { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+html body #app#app .hlletter .hlpaper .hlrule.pr { color: #4a3816 !important; background: rgba(90, 74, 48, .14); font-size: 14px; opacity: 1; }
+html body #app#app .hllv { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; }
+html body #app#app .hlkeep { display: grid; justify-items: center; gap: 10px; padding: 14px 14px max(14px, env(safe-area-inset-bottom, 0px)); text-align: center; }
+html body #app#app .hlkeep h2 { margin: 0; font-size: 24px; line-height: 32px; color: #ffd75e; word-break: keep-all; }
+html body #app#app .hlkeep .hkline { margin: 0; font-size: 15px; line-height: 22px; word-break: keep-all; }
+html body #app#app .hkvs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+html body #app#app .hkcol { min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink2); }
+html body #app#app .hkcol.b { border-color: #c9a96a; } html body #app#app .hkcol.up { border-color: #ffd75e; box-shadow: 0 0 22px rgba(255, 205, 90, .4); background: linear-gradient(180deg, #4a3414, #231a10); animation: hkUp .6s cubic-bezier(.2, 1.6, .4, 1) .3s both; }
+@keyframes hkUp { from { transform: scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
+html body #app#app .hkcol small, html body #app#app .hkcol i { font-style: normal; font-size: 13px; line-height: 18px; color: var(--mute); }
+html body #app#app .hkcol .hlq { font-style: normal; font-size: 40px; line-height: 60px; color: var(--mute); }
+html body #app#app .hkcol .hkface { min-height: 76px; display: grid; place-items: end center; } html body #app#app .hkcol b { font-size: 16px; line-height: 21px; overflow-wrap: anywhere; }
+html body #app#app .hkcol strong { font-size: 24px; line-height: 30px; color: #ffe08a; }
+html body #app#app .hkcol .hkbar { width: 100%; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .45); overflow: hidden; } html body #app#app .hkcol .hkbar u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #d98a35, #ffe08a); }
+html body #app#app .hkcol em { font-style: normal; font-size: 12px; line-height: 17px; color: #cfe0ff; word-break: keep-all; }
+html body #app#app .hkar { font-style: normal; color: #ffd75e; font-size: 20px; }
+html body #app#app .hkdiff { margin: 0; font-size: 16px; line-height: 23px; font-weight: 700; color: #ffe08a; word-break: keep-all; } html body #app#app .hkdiff.dn { color: #b9d0f5; }
+html body #app#app .hkbt { grid-template-columns: 1fr 1fr; }
+html body #app#app .hlkeep.calm * { animation: none !important; }

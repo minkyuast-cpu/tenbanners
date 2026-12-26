@@ -8,8 +8,8 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var LV = DS.LIVE = { tick: 50, chk: 20, ask: 30000, askOld: 60000, lost: 8000, wait: 12000, room: { hb: 150, ghb: 450, dly: 6, gap: 90 }, db: { hb: 500, ghb: 2000, dly: 18, gap: 400 }, maxOut: 40, maxIn: 64 };
-var OPS = { k: 1, u: 1, m: 1, a: 1, s: 1 };
+var LV = DS.LIVE = { tick: 100, chk: 20, ask: 30000, askOld: 60000, lost: 8000, wait: 12000, room: { hb: 150, ghb: 450, dly: 4, gap: 90 }, db: { hb: 500, ghb: 2000, dly: 10, gap: 400 }, maxOut: 40, maxIn: 64 };
+var OPS = { k: 1, u: 1, m: 1, a: 1, s: 1, r: 1 };      // r: 가위바위보 (a = 무엇 · b = 몇 번째 판, momentum.js)
 function isOp(op) { return typeof op === 'string' && Object.prototype.hasOwnProperty.call(OPS, op); }
 // 통로에 싣는 모양: 배열 속의 배열을 쓰지 않는다 (웹 저장소 Firestore 가 받지 않는다). 명령 하나 = 「1,30,0,k,1,0,0」 꼴의 글 · 견줌 값 = 「20:1234」
 function enc(e) { return e.join(','); }
@@ -42,7 +42,8 @@ CP.input = function (op, a, b) {
 CP.step = function () {
   var c = this.q[this.tick], i, D = this.D;
   if (c) { for (i = 0; i < c.length; i++) D.cmd(c[i][0], c[i][1], c[i][2], c[i][3]); delete this.q[this.tick]; }
-  var ev = D.step(0, true); this.tick++;
+  var ev = D.step(0, true, LV.tick / 1000);      // 7.0.0: 한 틱(엔진 0.05초)이 실제로는 0.1초
+   this.tick++;
   if (this.tick % LV.chk === 0) { this.hs[this.tick] = D.hash(); this.check(this.tick); var old = this.tick - LV.chk * 12; if (this.hs[old] != null) { delete this.hs[old]; delete this.ph[old]; } }
   return ev;
 };
@@ -110,7 +111,7 @@ if (typeof window === 'undefined' || typeof document === 'undefined') return;
 var T = DS.LIVE_TXT = {
   btn: '실시간', title: '실시간 결투', hint: '지금 접속한 상대와 바로 겨룬다. 기술과 필살기는 직접 누른다.',
   asking: function (who) { return who + '에게 실시간 결투를 청했다.'; }, waitAns: '답을 기다리는 중', cancel: '그만두기',
-  asked: function (who, ch) { var j = ch; try { j = DS.ui.josa(ch, '이가'); } catch (x) { j = ch + '이'; } return who + '의 ' + j + ' 실시간 결투를 청했다.'; }, yes: '받는다', no: '거절',
+  asked: function (who, ch) { var j = ch; try { j = DS.ui.josa(ch, '이가'); } catch (x) { j = ch + '이'; } return String(who).replace(/ 가문$/, '') + '의 ' + j + ' 실시간 결투를 청했다.'; }, yes: '받는다', no: '거절',
   off: '공식 결투다. 이기면 점수를 얻고 지면 잃는다. 도중에 나가면 진다.', pr: '연습 결투다. 기록에 남지 않는다.',
   noAns: '답이 없다. 상대가 자리에 없는 듯하다.', refused: '상대가 거절했다.', busy: '상대가 지금 싸우는 중이다.', ver: '서로 게임 판이 다르다. 둘 다 새로 고친 뒤 다시 청한다.', gone: '상대가 청을 거두었다.',
   needChamp: '먼저 내 챔프를 전당에 올린다.', needNet: '실시간 결투는 온라인에 로그인해야 한다.', inUse: '이미 실시간 결투를 하는 중이다.', badChamp: '상대의 챔프 기록을 읽지 못했다.',
@@ -334,6 +335,7 @@ function runState(extra) { var o = S.core ? S.core.out() : (S.role === 'host' ? 
 // 싸움터를 연다 (두 쪽 모두)
 function startDuel(seed) {
   var H = HL(), host = S.role === 'host', mine = host ? H.row(S.mine.c, 'lvA') : H.row(S.mine.c, 'lvB');
+  mine.own = S.mine.al; S.peer.row.own = S.peer.fam;      // 「누구의 누구」
   var a = H.entry(host ? mine : S.peer.row, 'x:a', host), b = H.entry(host ? S.peer.row : mine, 'x:b', !host);
   var sess = S, can = H.can(S.peer); clearTimeout(S.tm); can.off = !!S.off;
   S.st = 'run'; S.seed = seed; S.can = can; S.lastIn = nowMs(); S.kindCfg = LV[net() && net().kind === 'db' ? 'db' : 'room'];
@@ -416,6 +418,8 @@ function hooks(sess) {
     D.win = sess.role === 'host' ? 'arB' : 'arA'; D.how = 'out'; D.done = true;
   }
   return {
+    side: sess.role === 'host' ? 'arA' : 'arB',
+    rps: function (a, id) { return !!(sess.core && sess.core.input('r', a, id)); },
     ctlHtml: function () { return '<div class="lvbar"></div>'; },
     begin: function (D) { var c = ensure(D); c.t0 = performance.now(); sess.lastPump = performance.now(); },
     pump: function (D, now, view, root) {

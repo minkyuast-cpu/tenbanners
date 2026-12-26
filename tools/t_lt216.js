@@ -175,7 +175,7 @@ module.exports = async function (page, shot, L) {
   await shot('visit_town');
   await ev(() => { const p = DS.G.zone.pois.filter(q => q.kind === 'visit')[0]; DS.visitOpen(p); }); await sleep(700);
   c = await ev(() => { const o = document.querySelector('.ov.vzov'); return { t: o.innerText.replace(/\s+/g, ' '), opts: [].map.call(o.querySelectorAll('[data-vzdo]'), b => b.dataset.vzdo + (b.disabled ? '-' : '+')).join() }; });
-  A(/길손/.test(c.t) && /한별/.test(c.t) && /그레인저 가문/.test(c.t) && /차 한 잔/.test(c.t) && c.opts === 'gift+,spar+,tip+' && (await sw()) <= 390, 'visitor sheet: name, house, class, banner line from the fixed list and three choices — ' + c.t.slice(0, 140));
+  A(/길손/.test(c.t) && /한별/.test(c.t) && /법사/.test(c.t) && /차 한 잔/.test(c.t) && c.opts === 'gift+,spar+,tip+' && (await sw()) <= 390, 'visitor sheet: name, house, class, banner line from the fixed list and three choices — ' + c.t.slice(0, 140));
   await shot('visit_sheet');
   await page.click('[data-vzdo="gift"]'); await sleep(400);
   c = await ev(() => ({ herb: DS.G.save.items.herb, g: DS.G.save.vz.g.length, t: document.querySelector('.ov.vzov').innerText.replace(/\s+/g, ' ') }));

@@ -87,11 +87,11 @@ module.exports = async function (page, shot, L) {
       A(!bad(s.t) && s.fit && s.sw !== 0 && c.sw <= (land ? 844 : 390), 'scene fits its box and has no empty slot: ' + s.cls + ' ' + JSON.stringify(s.rect) + ' ' + s.t.replace(/\s+/g, ' ').slice(0, 80));
       A(s.clip <= 2, 'scene text is not cut off (' + s.clip + 'px over) ' + s.cls + ' / ' + s.stg);
       if (birth && !got.birth) {
-        got.birth = 1; A(/태어난 아이/.test(s.t) && /(딸|아들)/.test(s.tags.join(' ')) && /가문/.test(s.tags.join(' ')) && /의 아이/.test(s.t) && s.por && s.chips >= 2 && /full/.test(s.cls) && /누르면 넘어간다/.test(s.t), 'birth scene: baby art, daughter or son, house, both parents as chips, a line of feeling — ' + s.t.replace(/\s+/g, ' ').slice(0, 160));
+        got.birth = 1; A(/태어난 아이/.test(s.t) && /(딸|아들)/.test(s.tags.join(' ')) && /가문|보병|기병|비병|해병|창병|궁병|승려|신관|법사|사교/.test(s.tags.join(' ')) && /의 아이/.test(s.t) && s.por && s.chips >= 2 && /full/.test(s.cls) && /누르면 넘어간다/.test(s.t), 'birth scene: baby art, daughter or son, house, both parents as chips, a line of feeling — ' + s.t.replace(/\s+/g, ' ').slice(0, 160));
         A(/태어난 아이 1/.test(c.cn), 'the born counter already shows the new child: ' + c.cn);
         await shot('birth_scene');
       } else if (head && !lord && !got.head) {
-        got.head = 1; A(/잠든 이/.test(s.t) && /가문/.test(s.tags.join(' ')) && /향년 \d+/.test(s.tags.join(' ')) && s.por && /「.+」/.test(s.t) && /깃발을 지켰다|자리에 앉은|자리를 지켰다|처음 든/.test(s.t) && /t-mid|t-full/.test(s.cls), 'death scene of a house head: portrait, house, age, years in the seat, last words — ' + s.t.replace(/\s+/g, ' ').slice(0, 200));
+        got.head = 1; A(/잠든 이/.test(s.t) && /가문|보병|기병|비병|해병|창병|궁병|승려|신관|법사|사교/.test(s.tags.join(' ')) && /향년 \d+/.test(s.tags.join(' ')) && s.por && /「.+」/.test(s.t) && /깃발을 지켰다|자리에 앉은|자리를 지켰다|처음 든/.test(s.t) && /t-mid|t-full/.test(s.cls), 'death scene of a house head: portrait, house, age, years in the seat, last words — ' + s.t.replace(/\s+/g, ' ').slice(0, 200));
         await shot('death_head_scene');
       } else if (head && calmOn && !got.calm) {
         got.calm = 1; A(/calm/.test(s.stg) && s.anim === 'none', 'calm: the scene still shows, with no motion (' + s.anim + ')');

@@ -640,6 +640,7 @@ DS.unitDress = function (u) {
   return o;
 };
 DS.unitSpriteName = function (u) {
+  if (u.arLook) return u.arLook;      // 7.0.0 도전 결투: 굳힌 모습 그대로 (hall.js)
   var sp = DS.unitSprite(u);
   if (sp[1] || u.side !== 'ally' || !DS.LOOKP) return sp[0];
   var o = DS.unitDress(u);

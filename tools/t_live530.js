@@ -23,7 +23,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(0, () => { const o = document.querySelector('#app .ov.lvov'); return o ? o.textContent.replace(/\s+/g, ' ') : ''; });
   A(/실시간 결투를 청했다/.test(c) && /기다리는 중/.test(c), 'A sees a waiting window (' + c.slice(0, 40) + ')');
   c = await until(1, () => { const o = document.querySelector('#app .ov.lvov'); return o && o.querySelector('[data-lv="yes"]') ? o.textContent.replace(/\s+/g, ' ') : ''; }, 5000);
-  A(c && /새벽 가문의 김하나/.test(c) && /공식 결투/.test(c) && /이기면 \+\d+점/.test(c), 'B is asked: who, which champ, and what is at stake (' + (c || '').slice(0, 70) + ')');
+  A(c && /새벽의 김하나/.test(c) && /공식 결투/.test(c) && /이기면 \+\d+점/.test(c), 'B is asked: who, which champ, and what is at stake (' + (c || '').slice(0, 70) + ')');
   await shot2('asked');
   await page2.click('#app .ov.lvov [data-lv="yes"]');
   c = await Promise.all([until(0, () => DS.arenaHallOn() && DS.liveState() && DS.liveState().st === 'run' ? DS.liveState() : null, 6000), until(1, () => DS.arenaHallOn() && DS.liveState() && DS.liveState().st === 'run' ? DS.liveState() : null, 6000)]);
