@@ -2571,6 +2571,13 @@ function finFall(u, e) {
   if (u.id === G.sel) { var nx = sim.cmds()[0]; if (nx) select(nx.id); }
   updateQuest(); if (left === 0 && !C.adv.first) pulseRetreat();
 }
+// 7.4.0 (final.js riseUp): 받아서 그 자리에 도로 세웠다. 화면(finEv)이 이 사건을 다 받으면 여기에는 오지 않는다
+function finRose(e) {
+  var sim = G.sim, u = sim && sim.byId[e.id], C = sim && sim.fin, T = DS.finText ? DS.finText() : DS.FINAL_TXT || {}; if (!u || !C) return;
+  var ch = G.save.chars[u.ch], nm = ch && u.ch === G.save.hero ? DS.charName(ch) : (u.mn || u.name || ''), H = T.hands && T.hands[(C.rope[e.i] || {}).who] || {}, W = T.caught || {}, t = e.left > 0 ? W.rise : W.rise0 || W.rise;
+  A('ward'); if (G.view) { G.view.float(u.x, u.y, H.catch ? '「' + H.catch + '」' : '', '#ffe9a8', { dy: -26, life: 2.4 }); if (!calm()) G.view.burst(u.x, u.y, ['#fff6d0', '#f6cf57', '#ffffff'], 16, { spd: 30, up: 20, life: 0.8 }); }
+  toast(String(t || (e.left > 0 ? '{a} · 줄 든 이가 일으켜 세웠다. 한 번 더 남았다' : '{a} · 줄 든 이가 일으켜 세웠다. 이번이 마지막이다')).replace('{a}', nm).replace('{who}', H.n || ''), 3400);
+}
 // 그 판(시나리오 한 판·들판의 한 싸움)에서 첫 지휘관이 쓰러졌다: 싸움을 멈추고 알린다. 둘째부터는 토스트.
 //   자동 사냥·자동 진행 중에도 멈춘다 — 영구 사망은 승급 창처럼 미뤄 둘 소식이 아니다. 들판에서는 자동 사냥을 끈다(자리를 비운 사이 줄줄이 쓰러지지 않게).
 //   자동 시험은 DS.G.quiet = true 로 끌 수 있다(토스트만).
@@ -3014,6 +3021,7 @@ function onEvents(evs) {
         if (sim.watch) DS.watchChime(sim,e);
         else if (!(sim.rear && sim.rear.sign>sim.t && $('#r2Hud'))) vban('wave', e.text || '증원!', '', 1400);
         A('warn'); break;
+      case 'finRise': finRose(e); break;      // 7.4.0 마지막 싸움: 줄 든 사람이 혼자 온 이를 일으켜 세웠다
       case 'shade': case 'shadeEnd': if (DS.shadeUI) DS.shadeUI.ev(e); break;      // 2.5.0 이름 부르기 (shade.js)
       case 'trio': case 'trioSet': case 'trioReady': case 'trioPhase': case 'trioFinPre': case 'trioFin': case 'trioBeat': case 'trioMark': case 'trioEnd': case 'trioGuard': case 'trioExec': case 'trioSteal': case 'trioSwap': if (DS.trioUI) DS.trioUI.ev(e, sim); break;      // 삼합기 (trio.js)
       case 'say': if (e.id === G.bossId && !(G.bcast && G.bcast.tid)) G.bcast = { name: e.text, until: performance.now() + 1500 }; break;

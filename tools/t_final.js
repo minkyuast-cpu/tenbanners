@@ -121,8 +121,15 @@ module.exports = async function (page, shot, L) {
   A(c.r === 'lose' && c.first && c.t && c.t.includes(d.head) && !/전멸|undefined|\{/.test(c.t) && d.down === 0 && d.same && d.f && d.f.n === 1, '모두 쓰러져도 첫 도전이면 아무도 떠나지 않는다: ' + c.t + ' ' + JSON.stringify(d.f));
   await page.click('.ov .finlost [data-close]'); c = await until(() => DS.G.zone && !DS.G.scn && DS.G.sim && DS.G.sim.mode === 'town', 9000); A(!!c, '마을로 돌아온다'); await L.settle(page, 12000); await L.closeAll(page);
   await startFin(); c = await ev(() => { var F = DS.G.sim.fin; return { first: F.adv.first, n: F.adv.n, hands: F.hands() }; }); A(!c.first && c.n === 1 && c.hands === 3, '다시 들어가면 지난번에 온 사람들이 먼저 와 있다 (' + c.hands + ')');
+  // ⑧-2 7.4.0 11단은 혼자 나온다: 쓰러지면 줄 든 사람이 그 자리에서 일으켜 세운다
+  await ev(() => { DS.G.quiet = true; if (DS.G.sim && !DS.G.sim.result) DS.G.scn = null; }); await L.settle(page, 12000); await L.closeAll(page);
+  await L.edit(page, function () { delete s.fin32; var h = s.chars[s.hero], k = Object.keys(DS.ASC).filter(function (q) { return q.split('+').indexOf(h.cls) >= 0; })[0]; h.ps.L = 105; h.ps.fz = 1; h.ps.tz = 1; h.ps.tk = k; DS.pSync(s); DS.partySync(s); });
+  c = await ev(() => { DS.openGate(DS.scn(32), null); var l = document.querySelectorAll('.fingate'); return { n: l.length, t: [].map.call(l, function (x) { return x.textContent; }).join(' / ') }; }); await sleep(300); await shot('solo_gate'); await ev(() => DS.ui.closeAll()); A(c.n === 3 && /일으켜/.test(c.t), '입구 창: ' + c.t);
+  await startFin(); await sleep(400); await clear(); await ev(() => { DS.finSkip(DS.G.sim, 3); }); await sleep(300); await clear();
+  c = await ev(() => { var sim = DS.G.sim, u = sim.cmds()[0], F = sim.fin, h = F.hands(); u._invT = 0; sim.kill(u, F.king(sim)); return { n: sim.cmds().length, dead: !!u.dead, hp: u.hp / u.mhp, h: F.hands(), was: h, res: sim.result, left: F.lives, down: DS.G.save.chars[u.ch].down }; }); await sleep(900); await shot('solo_rise');
+  A(c.n === 1 && !c.dead && c.hp === 0.5 && c.h === c.was - 1 && !c.res && c.left === 1 && !c.down, '혼자 온 11단이 쓰러지면 줄 하나를 놓고 일으켜 세운다. 싸움은 이어진다');
   // ⑨ 움직임 줄이기
-  await L.edit(page, function () { s.opt.calm = true; DS.applyCalm(); }); await startFin(); await sleep(400); await clear(); await freeze();
+  await ev(() => { DS.G.quiet = true; }); await L.edit(page, function () { s.opt.calm = true; DS.applyCalm(); }); await startFin(); await sleep(400); await clear(); await freeze();
   await ev(() => { DS.finSkip(DS.G.sim, 4); });
   c = await until(() => { var b = document.querySelector('#finband'); return b ? { calm: b.classList.contains('calm'), n: b.querySelectorAll('.fbq').length } : null; }, 6000); await shot('calm_band'); await clear();
   A(c && c.calm && c.n <= 1, '움직임 줄이기: 멈춘 짧은 띠'); await sleep(1500); await shot('calm_night');
