@@ -40,7 +40,7 @@ module.exports = async function (page, shot, L) {
   await ev(() => { DS.openMenu('bag'); }); await sleep(600);
   c = await st(); A(c.bulk === 'false' && !c.on && !c.foot, 'a freshly opened bag has nothing picked (' + JSON.stringify(c) + ')');
   await page.click('[data-loot-bulk]'); await sleep(300);
-  c = await st(); A(/잠근 것은 팔 수 없다\. 전설과 유품은 직접 고른다/.test(c.line), 'the hint says what cannot be sold (' + c.line + ')');
+  c = await st(); A(/전설을 누르면 강화한 전설까지 모두 고른다.*잠근 장비와 유품은 제외한다/.test(c.line), 'the hint says what cannot be sold (' + c.line + ')');
   await page.click('[data-loot-pg="1"]'); await sleep(300);
   await page.click('[data-loot-ck="lance.B"]'); await sleep(300);
   await page.click('[data-loot-pg="4"]'); await sleep(300);
@@ -66,7 +66,7 @@ module.exports = async function (page, shot, L) {
   await page.click('[data-loot-ck="lance.B"]'); await sleep(300);
   await page.click('.sfoot [data-loot-sellsel]'); await sleep(500);
   c = await ev(() => { var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(); return { t: o.innerText.replace(/\s+/g, ' '), w: [].map.call(o.querySelectorAll('.mwarn'), function (p) { return p.textContent; }) }; });
-  A(/4점을 팔까/.test(c.t) && c.w.some(function (t) { return /강화한 장비, 유품 3점/.test(t); }), 'the warning counts pieces, not kinds (' + c.w.join(' / ') + ')');
+  A(/4점을 팔까/.test(c.t) && c.w.some(function (t) { return /강화한 장비 3점/.test(t); }), 'the warning counts pieces, not kinds (' + c.w.join(' / ') + ')');
   A(c.w.some(function (t) { return /지금 입은 것보다 좋은 장비 \d+점/.test(t); }), 'it also warns about pieces better than what is worn (' + c.w.join(' / ') + ')');
   A(!bad(c.t), 'confirm text is clean');
   await shot('confirm');

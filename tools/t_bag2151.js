@@ -25,9 +25,9 @@ module.exports = async function (page, shot, L) {
   c = await st();
   const rows = () => ev(() => [].map.call(document.querySelectorAll('.lootbag .lrow [data-loot-ck]'), function (b) { return b.dataset.lootCk; }).sort().join(' '));
   // 4.1.0: 칩의 수 = 그 등급에서 팔 수 있는 것 모두 (잠근 것 · 유품만 뺀다). 빼기 칩은 없다
-  A(c.g1 && c.g4 && c.g5 && !c.old && !c.xe && !c.xu && c.sw <= 390, 'bag tools: 「보통」「유니크」 chips, manual legend chip, no exclude switches — ' + ids + ' ' + JSON.stringify(c));
+  A(c.g1 && c.g4 && c.g5 && !c.old && !c.xe && !c.xu && c.sw <= 390, 'bag tools: 「보통」「유니크」 chips, legend bulk chip, no exclude switches — ' + ids + ' ' + JSON.stringify(c));
   A(/^보통 4$/.test(c.g1.t) && /^유니크 3$/.test(c.g4.t) && !c.on && !c.foot && !c.g1.on && !c.g4.on, 'chip counts are everything sellable of the grade (enhanced too, locked and legend out): ' + c.g1.t + ' / ' + c.g4.t);
-  A(/등급을 누르면/.test(c.line || ''), 'a one-line hint tells what the chips do: ' + c.line);
+  A(/전설을 누르면.*보통·유니크는/.test(c.line || ''), 'a one-line hint tells what the chips do: ' + c.line);
   await shot('bag_tools');
   await page.click('[data-loot-pg="1"]'); await sleep(350); c = await st(); let rw = await rows();
   A(c.on === 'lance.A' && c.g1.on && !c.g4.on && /3점 판매/.test(c.foot), '「보통」 picks every plain piece except the enhanced and the locked: ' + c.on + ' → ' + c.foot);
