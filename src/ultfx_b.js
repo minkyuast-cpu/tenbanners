@@ -274,7 +274,7 @@ function thor(sid, big) {
     cast: function (c) { con(c); c.dim(big ? 1.6 : 1).castPose(TH.rim).sfx('whirl'); if (big) c.fx('thor_cloud', { x: c.cx, y: c.cy, dur: 1.75 }); },
     beat: function (c) {
       var x = c.cx, y = c.cy, st = big ? 0.085 : 0.11, n = 0; c.Q = [[x, y]]; c.hop = st;
-      c.fx('thor_ham', { x: c.o[0], y: c.o[1], x1: x, y1: y, s: big ? 1.05 : 0.85, h: 4, sp: 1, fly: 0.5, dur: 0.2 }); c.at(0.05, function () { c.boom('smash').shake(0.18).stop(0.05); c.burst(x, y, [TH.pale, TH.rim, W], 9, { spd: 110, up: 30, life: 0.35, size: 2 }); pill(c, x, y, big ? 4 : 3.4, 110, 0.32); });
+      c.fx('thor_ham', { x: c.o[0], y: c.o[1], x1: x, y1: y, s: big ? 1.05 : 0.85, h: 4, sp: 1, fly: 0.5, dur: 0.2 }); c.at(0.05, function () { c.boom('slam').shake(0.18).stop(0.05); c.burst(x, y, [TH.pale, TH.rim, W], 9, { spd: 110, up: 30, life: 0.35, size: 2 }); pill(c, x, y, big ? 4 : 3.4, 110, 0.32); });
       c.at(big ? 0.92 : 0.74, function () {      // 마지막 벼락
         var Q = c.Q, L = Q[Q.length - 1]; if (big) { L = [0, 0]; Q.forEach(function (q) { L[0] += q[0] / Q.length; L[1] += q[1] / Q.length; }); Q.slice(0, 5).forEach(function (q) { c.fx('thor_pill', { x: q[0], y: q[1], w: 3, h: 118, lean: 1, dur: 0.5 }); }); }
         pill(c, L[0], L[1], big ? 17 : 9, big ? 190 : 170, big ? 0.8 : 0.6); c.boom('thunderBig').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(TH.pale, big ? 0.1 : 0.08); if (big) c.wash(TH.rim, 0.1, 0.7);
@@ -327,12 +327,12 @@ function vege(sid, big) {
     beat: function (c) {
       var x = c.cx, y = c.cy, a = Math.atan2(y - c.o[1], x - c.o[0]);
       if (!big) {
-        c.boom('explode').shake(0.3).stop(0.07).flash(C[0], 0.08).light(x, y, 36, C[1], 0.75, 0.4).fx('ub_dome', { x: x, y: y, r: 42, C: C, cross: 1, dur: 0.75 }); boomBits(c, x, y, C, 16); c.fx('crack', { x: x, y: y + 0.3, r: 34, n: 9, c: C[1], dur: 2 });
-        c.at(0.32, function () { c.sfx('explode').shake(0.16).fx('ub_dome', { x: x, y: y, r: 24, C: C, dur: 0.5 }); boomBits(c, x, y, C, 8); }); return;
+        c.boom('boom').shake(0.3).stop(0.07).flash(C[0], 0.08).light(x, y, 36, C[1], 0.75, 0.4).fx('ub_dome', { x: x, y: y, r: 42, C: C, cross: 1, dur: 0.75 }); boomBits(c, x, y, C, 16); c.fx('crack', { x: x, y: y + 0.3, r: 34, n: 9, c: C[1], dur: 2 });
+        c.at(0.32, function () { c.sfx('boom').shake(0.16).fx('ub_dome', { x: x, y: y, r: 24, C: C, dur: 0.5 }); boomBits(c, x, y, C, 8); }); return;
       }
-      c.fx('vege_flash', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + sin(a) * 0.6, x1: x, y1: y, w: 19, go: 0.62, C: C, dur: 1.05 }); c.boom('beam').shake(0.25).stop(0.05).light(x, y, 44, C[1], 0.8, 0.9).streak(12, a, C[1], 0.5, 0.25);
-      [0.18, 0.36].forEach(function (t, i) { c.at(t, function () { c.shake(0.16).sfx('explode').fx('gohan_burst', { x: x + (i ? 1 : -1) * 1.1, y: y + (i ? 1 : -0.6), h: 42, C: C, dur: 0.4 }); boomBits(c, x, y, C, 6); }); });
-      c.at(0.72, function () { c.boom('explode').shake(0.45).stop(0.09).flash(C[0], 0.1).wash(C[1], 0.1, 0.8); c.fx('ub_dome', { x: x, y: y, r: 50, C: C, jag: 1, dur: 0.9 }); boomBits(c, x, y, C, 24); c.fx('crack', { x: x, y: y + 0.3, r: 46, n: 12, c: C[1], dur: 2.6 }); c.fx('uf_scar', { x: c.o[0] + cos(a), y: c.o[1] + sin(a) + 0.3, a: a, len: Math.hypot(x - c.o[0], y - c.o[1]) * 16, w: 4, c: C[2], c2: C[0], grow: 0.1, dur: 2.6 }); });
+      c.fx('vege_flash', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + sin(a) * 0.6, x1: x, y1: y, w: 19, go: 0.62, C: C, dur: 1.05 }); c.boom('thunder').shake(0.25).stop(0.05).light(x, y, 44, C[1], 0.8, 0.9).streak(12, a, C[1], 0.5, 0.25);
+      [0.18, 0.36].forEach(function (t, i) { c.at(t, function () { c.shake(0.16).sfx('boom').fx('gohan_burst', { x: x + (i ? 1 : -1) * 1.1, y: y + (i ? 1 : -0.6), h: 42, C: C, dur: 0.4 }); boomBits(c, x, y, C, 6); }); });
+      c.at(0.72, function () { c.boom('boom').shake(0.45).stop(0.09).flash(C[0], 0.1).wash(C[1], 0.1, 0.8); c.fx('ub_dome', { x: x, y: y, r: 50, C: C, jag: 1, dur: 0.9 }); boomBits(c, x, y, C, 24); c.fx('crack', { x: x, y: y + 0.3, r: 46, n: 12, c: C[1], dur: 2.6 }); c.fx('uf_scar', { x: c.o[0] + cos(a), y: c.o[1] + sin(a) + 0.3, a: a, len: Math.hypot(x - c.o[0], y - c.o[1]) * 16, w: 4, c: C[2], c2: C[0], grow: 0.1, dur: 2.6 }); });
     } });
 }
 function boomBits(c, x, y, C, n) { c.burst(x, y, [C[0], C[1], '#4a4038'], n, { spd: 120, up: 70, grav: 160, life: 0.6, size: 2.2 }); }
@@ -353,10 +353,10 @@ function gohan(sid, big) {
     cast: function (c) { con(c); c.dim(big ? 1.7 : 1).castPose(C[1]).sfx('charge'); var a = c.a0; c.fx('ub_orb', { x: c.o[0], y: c.o[1], x1: c.o[0] + cos(a) * 0.5, y1: c.o[1] + sin(a) * 0.5 - 1, ox: cos(a) * 4, oy: -20, r: 7, hold: 0.7, C: C, lean: c.lite, dur: 0.17 }); if (big) c.fx('gohan_dad', { x: c.o[0], y: c.o[1], s: cos(a) < -0.01 ? -1 : 1, C: C, dur: 1.75 }); },
     beat: function (c, i, last) {
       var a = c.a0, L = big ? 6 : 5, ex = c.o[0] + cos(a) * L, ey = c.o[1] + sin(a) * L, w = i ? (big ? 17 : 8) : big ? 6 : 5;
-      c.fx('gohan_ray', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + sin(a) * 0.6, up: i || !big ? 6 : 6, a: a, len: L * 16, w: w, grow: big && i, C: C, lean: c.lite, dur: i ? (big ? 0.95 : 0.62) : 0.36 }); c.boom('beam').shake(i ? 0.25 : 0.16).stop(i ? 0.06 : 0.04).light(c.o[0] + cos(a) * L * 0.6, c.o[1] + sin(a) * L * 0.6, 42, C[1], 0.75, i ? 0.6 : 0.3).streak(i ? 8 : 4, a, C[1], 0.35, 0.24);
+      c.fx('gohan_ray', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + sin(a) * 0.6, up: i || !big ? 6 : 6, a: a, len: L * 16, w: w, grow: big && i, C: C, lean: c.lite, dur: i ? (big ? 0.95 : 0.62) : 0.36 }); c.boom('thunder').shake(i ? 0.25 : 0.16).stop(i ? 0.06 : 0.04).light(c.o[0] + cos(a) * L * 0.6, c.o[1] + sin(a) * L * 0.6, 42, C[1], 0.75, i ? 0.6 : 0.3).streak(i ? 8 : 4, a, C[1], 0.35, 0.24);
       c.hits(function (x, y) { c.spray(x, y - 0.2, [C[1], C[0], C[2]], 4, a, 0.5, { spd: 130, up: 20, life: 0.35, size: 2 }); }, 5); if (!i) return;
       c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.8, y: c.o[1] + sin(a) * 0.8 + 0.3, a: a, len: L * 16, w: big ? 4 : 2.4, c: C[2], c2: C[1], grow: 0.15, dur: 2.6 });
-      c.at(big ? 0.46 : 0.3, function () { c.boom('explode').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.06).flash(C[0], big ? 0.1 : 0.07); if (big) c.wash(C[1], 0.1, 0.7); for (var j = 0; j < (big ? 5 : 3); j++) (function (j) { c.at(j * 0.06, function () { var q = 1 - j * 0.2; c.fx('gohan_burst', { x: c.o[0] + cos(a) * L * q, y: c.o[1] + sin(a) * L * q, h: (big ? 62 : 40) * (1 - j * 0.1), C: C, dur: 0.55 }); boomBits(c, c.o[0] + cos(a) * L * q, c.o[1] + sin(a) * L * q, C, 5); }); })(j); c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 34 : 24, n: 8, c: C[1], dur: 2.2 }); });
+      c.at(big ? 0.46 : 0.3, function () { c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.06).flash(C[0], big ? 0.1 : 0.07); if (big) c.wash(C[1], 0.1, 0.7); for (var j = 0; j < (big ? 5 : 3); j++) (function (j) { c.at(j * 0.06, function () { var q = 1 - j * 0.2; c.fx('gohan_burst', { x: c.o[0] + cos(a) * L * q, y: c.o[1] + sin(a) * L * q, h: (big ? 62 : 40) * (1 - j * 0.1), C: C, dur: 0.55 }); boomBits(c, c.o[0] + cos(a) * L * q, c.o[1] + sin(a) * L * q, C, 5); }); })(j); c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 34 : 24, n: 8, c: C[1], dur: 2.2 }); });
     } });
 }
 X.kind('gohan_burst', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지나간 자리에서 차례로 솟는 불꽃 갈기
@@ -399,13 +399,13 @@ function sup(sid, big) {
     beat: function (c) {
       var x = c.cx, y = c.cy, s = x < c.o[0] - 0.01 ? -1 : 1, C = [SM.pale, SM.hot, SM.deep], i;
       if (!big) {
-        c.boom('beam').shake(0.16).stop(0.04).light(x, y, 36, SM.hot, 0.7, 0.8).fx('uf_scar', { x: x - s * 2.3, y: y + 0.4, a: Math.atan2(-0.6, s * 4.6), len: 74, w: 3, c: SM.hot, c2: SM.pale, grow: 0.42, dur: 2.8 });
+        c.boom('thunder').shake(0.16).stop(0.04).light(x, y, 36, SM.hot, 0.7, 0.8).fx('uf_scar', { x: x - s * 2.3, y: y + 0.4, a: Math.atan2(-0.6, s * 4.6), len: 74, w: 3, c: SM.hot, c2: SM.pale, grow: 0.42, dur: 2.8 });
         for (i = 0; i < 5; i++) (function (i) { c.at(i * 0.09, function () { c.sfx('fire').burst(x - s * 2.3 + s * 4.6 * i / 4, y + 0.3 - 0.15 * i, [SM.hot, '#ffb040', '#4a3a34'], 5, { spd: 60, up: 60, grav: 150, life: 0.5, size: 2 }); }); })(i);
-        c.at(0.56, function () { c.boom('explode').shake(0.32).stop(0.07).flash(SM.hot, 0.07); c.fx('gohan_burst', { x: x + s * 2.2, y: y - 0.2, h: 56, C: C, dur: 0.6 }); c.fx('gohan_burst', { x: x + s * 1.1, y: y + 0.1, h: 34, C: C, dur: 0.5 }); boomBits(c, x + s * 2, y, C, 16); c.fx('crack', { x: x + s * 2, y: y + 0.2, r: 26, n: 8, c: SM.hot, dur: 2.2 }); }); return;
+        c.at(0.56, function () { c.boom('boom').shake(0.32).stop(0.07).flash(SM.hot, 0.07); c.fx('gohan_burst', { x: x + s * 2.2, y: y - 0.2, h: 56, C: C, dur: 0.6 }); c.fx('gohan_burst', { x: x + s * 1.1, y: y + 0.1, h: 34, C: C, dur: 0.5 }); boomBits(c, x + s * 2, y, C, 16); c.fx('crack', { x: x + s * 2, y: y + 0.2, r: 26, n: 8, c: SM.hot, dur: 2.2 }); }); return;
       }
       c.boom('quakeHit').shake(0.45).stop(0.09).flash(SM.pale, 0.08).light(x, y, 44, '#bcd8ff', 0.7, 0.4).ring(x, y, 46, '#dcecff', { dur: 0.4, w: 3 }).ring(x, y, 62, SM.red, { dur: 0.55, w: 2 }); c.burst(x, y, ['#86706a', '#3a3038', '#dcecff'], 24, { spd: 140, up: 90, grav: 180, life: 0.7, size: 2.6 }); c.fx('crack', { x: x, y: y + 0.3, r: 48, n: 13, c: '#1c1820', dur: 2.8 });
-      c.fx('sup_ring', { x: x, y: y, r: 42, a: s > 0 ? PI : 0, t0: 0.4, t1: 0.78, dur: 1.35 }); c.at(0.4, function () { c.sfx('beam').light(x, y, 44, SM.hot, 0.7, 0.45); });
-      c.at(0.8, function () { c.boom('explode').shake(0.4).stop(0.08).flash(SM.hot, 0.09).wash(SM.hot, 0.1, 0.7); for (i = 0; i < 6; i++) { var b = i / 6 * PI * 2 + 0.4; c.fx('gohan_burst', { x: x + cos(b) * 2.6, y: y + sin(b) * 1.3, h: 34 + (i % 2) * 12, C: C, dur: 0.6 }); } boomBits(c, x, y, C, 22); });
+      c.fx('sup_ring', { x: x, y: y, r: 42, a: s > 0 ? PI : 0, t0: 0.4, t1: 0.78, dur: 1.35 }); c.at(0.4, function () { c.sfx('thunder').light(x, y, 44, SM.hot, 0.7, 0.45); });
+      c.at(0.8, function () { c.boom('boom').shake(0.4).stop(0.08).flash(SM.hot, 0.09).wash(SM.hot, 0.1, 0.7); for (i = 0; i < 6; i++) { var b = i / 6 * PI * 2 + 0.4; c.fx('gohan_burst', { x: x + cos(b) * 2.6, y: y + sin(b) * 1.3, h: 34 + (i % 2) * 12, C: C, dur: 0.6 }); } boomBits(c, x, y, C, 22); });
     } });
 }
 
@@ -437,17 +437,17 @@ function toni(sid, big) {
     cast: function (c) { con(c); c.dim(big ? 1.7 : 1).castPose(C[1]).sfx('charge'); },
     mark: function (c, e) {
       var T = e.dur, a = Math.atan2(c.cy - c.o[1], c.cx - c.o[0]), i; c.am = a; c.fx('toni_aim', { x: c.cx, y: c.cy, r: big ? 34 : 26, dur: T + 0.08 }); if (!big) { c.fx('toni_hand', { x: c.o[0] + cos(a) * 1.1, y: c.o[1] + sin(a) * 1.1, a: a, sz: 1, rec: [T, T + 0.15, T + 0.3, T + 0.58], dur: T + 0.95 }); return; }
-      for (i = 0; i < (c.lite ? 5 : 8); i++) (function (i) { var b = i * 2.4, r = 0.8 + (i % 3) * 0.7, px = c.cx + cos(b) * r, py = c.cy + sin(b) * r * 0.8, d = T - 0.3 + i * 0.045; c.at(d, function () { c.fx('toni_dart', { x: c.o[0], y: c.o[1], x1: px, y1: py, mx: (c.o[0] * 0.55 + px * 0.45) * 16 + 8 + ((i % 4) - 1.5) * 26 * -sin(a), my: min(c.o[1], py) * 16 - 46 - (i % 3) * 18, dur: 0.32 }); if (i % 3 === 0) c.sfx('swoosh'); }); c.at(d + 0.31, function () { c.fx('toni_pop', { x: px, y: py, r: 13, n: 3, dur: 0.36 }); c.burst(px, py, ['#ffb060', TN.gold, '#4a4038'], 4, { spd: 80, up: 40, grav: 150, life: 0.4, size: 2 }); if (i % 2 === 0) c.sfx('explode').shake(0.12); }); })(i);
+      for (i = 0; i < (c.lite ? 5 : 8); i++) (function (i) { var b = i * 2.4, r = 0.8 + (i % 3) * 0.7, px = c.cx + cos(b) * r, py = c.cy + sin(b) * r * 0.8, d = T - 0.3 + i * 0.045; c.at(d, function () { c.fx('toni_dart', { x: c.o[0], y: c.o[1], x1: px, y1: py, mx: (c.o[0] * 0.55 + px * 0.45) * 16 + 8 + ((i % 4) - 1.5) * 26 * -sin(a), my: min(c.o[1], py) * 16 - 46 - (i % 3) * 18, dur: 0.32 }); if (i % 3 === 0) c.sfx('swoosh'); }); c.at(d + 0.31, function () { c.fx('toni_pop', { x: px, y: py, r: 13, n: 3, dur: 0.36 }); c.burst(px, py, ['#ffb060', TN.gold, '#4a4038'], 4, { spd: 80, up: 40, grav: 150, life: 0.4, size: 2 }); if (i % 2 === 0) c.sfx('boom').shake(0.12); }); })(i);
     },
     beat: function (c) {
       var x = c.cx, y = c.cy, a = c.am == null ? c.a0 : c.am, hx = c.o[0] + cos(a) * 1.2, hy = c.o[1] + sin(a) * 1.2, f = big ? 0.72 : 0.58;
-      if (!big) [0, 0.15, 0.3].forEach(function (t, i) { c.at(t, function () { c.sfx('beam').shake(0.14).fx('toni_ray', { x: hx, y: hy, x1: x + (i - 1) * 0.7, y1: y + (i % 2 ? -0.5 : 0.3), w: 3.4, n: 2, dur: 0.2 }); c.fx('toni_pop', { x: x + (i - 1) * 0.7, y: y + (i % 2 ? -0.5 : 0.3), r: 17, n: 3, dur: 0.35 }); }); });
-      else { c.boom('explode').shake(0.25).stop(0.05).light(x, y, 40, '#ffb060', 0.7, 0.4); c.at(f - 0.24, function () { c.sfx('charge').fx('toni_core', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + sin(a) * 0.7, a: a, dur: 0.95 }); }); }
+      if (!big) [0, 0.15, 0.3].forEach(function (t, i) { c.at(t, function () { c.sfx('thunder').shake(0.14).fx('toni_ray', { x: hx, y: hy, x1: x + (i - 1) * 0.7, y1: y + (i % 2 ? -0.5 : 0.3), w: 3.4, n: 2, dur: 0.2 }); c.fx('toni_pop', { x: x + (i - 1) * 0.7, y: y + (i % 2 ? -0.5 : 0.3), r: 17, n: 3, dur: 0.35 }); }); });
+      else { c.boom('boom').shake(0.25).stop(0.05).light(x, y, 40, '#ffb060', 0.7, 0.4); c.at(f - 0.24, function () { c.sfx('charge').fx('toni_core', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + sin(a) * 0.7, a: a, dur: 0.95 }); }); }
       if (!big) c.stop(0.04).light(x, y, 34, C[1], 0.7, 0.4);
       c.at(f, function () {
-        c.boom('beam').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(C[0], big ? 0.1 : 0.07).light(x, y, 44, C[1], 0.8, 0.5).streak(big ? 12 : 6, a, C[1], 0.4, 0.25); if (big) c.wash(C[1], 0.1, 0.7);
+        c.boom('thunder').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(C[0], big ? 0.1 : 0.07).light(x, y, 44, C[1], 0.8, 0.5).streak(big ? 12 : 6, a, C[1], 0.4, 0.25); if (big) c.wash(C[1], 0.1, 0.7);
         c.fx('toni_ray', { x: big ? c.o[0] + cos(a) * 0.7 : hx, y: big ? c.o[1] + sin(a) * 0.7 : hy, x1: x, y1: y, w: big ? 14 : 7, n: big ? 5 : 3, dur: big ? 0.75 : 0.42 }); c.fx('uf_scar', { x: hx, y: hy + 0.3, a: a, len: Math.hypot(x - hx, y - hy) * 16, w: big ? 3.4 : 2, c: C[2], c2: C[1], grow: 0.06, dur: 2.4 });
-        c.at(0.08, function () { c.boom('explode').fx('toni_pop', { x: x, y: y, r: big ? 46 : 31, n: big ? 10 : 6, dur: big ? 0.8 : 0.6 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 42 : 28, n: big ? 11 : 8, c: C[1], dur: 2.4 }); boomBits(c, x, y, [C[0], C[1]], big ? 22 : 14); });
+        c.at(0.08, function () { c.boom('boom').fx('toni_pop', { x: x, y: y, r: big ? 46 : 31, n: big ? 10 : 6, dur: big ? 0.8 : 0.6 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 42 : 28, n: big ? 11 : 8, c: C[1], dur: 2.4 }); boomBits(c, x, y, [C[0], C[1]], big ? 22 : 14); });
       });
     } });
 }
