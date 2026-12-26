@@ -258,6 +258,7 @@ module.exports = async function (page, shot, L) {
   for (let i = 0; i < 40; i++) { const st = await ev(() => { var G = DS.G, sim = G.sim; if (!G.scn || !sim || sim.result) return 1; sim.units.forEach(function (u) { if (u.side === 'enemy' && !u.dead) sim.kill(u, null); }); return 0; }); if (st) break; await L.skipStory(page, 3); await sleep(700); }
   await sleep(2500);
   await L.settle(page, 40000);
+  for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine, .ov') || DS.funeralDue()); i++) { if (await page.$('.cine')) await page.click('.cine').catch(() => {}); else { const b = await page.$('.ov [data-close], .ov .btn.gold'); if (b) await b.click().catch(() => {}); } await sleep(500); }      // 7.10.2: 쓰러진 가주의 추모 장면과 추도 창을 사람처럼 넘긴다
   c = await ev((zy) => {
     var T = zy.T, s = DS.G.save, f = (s.fallen || []).filter(function (x) { return x.wi === T; }).pop(), P = s.lin && s.lin.P, p = P && zy.pid ? P[zy.pid] : null;
     var fn = f && (f.fn || (p && p.fn)), dx = DS.wiDex(s).filter(function (r) { return r.w.id === T; })[0];

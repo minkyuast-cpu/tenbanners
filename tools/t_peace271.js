@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   A(c.fused && c.L === 88 && /^大 /.test(c.name), 'setup: a fused 大 house with an L88 head (' + c.name + ')');
   c = await ev(() => { var s = DS.G.save, st = DS.egStart(s); if (!st) return { err: (DS.egCanStart(s) || {}).why }; var y0 = DS.egYear;
     var n = 0; while (s.eg.pass && s.eg.pass.f === 'years' && n++ < 60) { var r = DS.egYear(s); if (r && r.stop) DS.egSeat(s, r.stop.ch, r.stop.heirs.filter(h => !h.young)[0] || null); if (r && r.done) break; }
-    DS.egKeep(s, {}); if (s.eg.pass && s.eg.pass.f === 'hand') DS.egHand && DS.egHand(s, {}); DS.egSkip(s);
+    DS.egKeep(s, {}); if (s.eg.pass && s.eg.pass.f === 'hand') DS.egHand && DS.egHand(s, {});
     var r2 = DS.egClose(s); window.__peace = r2 && r2.peace; var H = s.chars[window.__rep], b = DS.bearer(s, H, 1) || null;
     var Ls = []; DS.persons(s).forEach(function (p) { Ls.push(DS.pL(p.who)); });
     var fzAny = DS.persons(s).some(p => p.who.fz) || (s.mercs || []).some(m => m.fz || m.dx);
