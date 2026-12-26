@@ -5,8 +5,8 @@ var DS = globalThis.DS = globalThis.DS || {};
 var A = DS.ascAdd; if (!A) return;
 
 A('cav+mar+sha', {
-  t: '엘도라도',
-  fl: '온 거리가 금으로 덮였다는 전설의 황금 도시.',
+  t: '황금도시의왕',
+  fl: '황금 도시의 문을 열고 금빛 벼락을 쏟아 내는 왕.',
   role: ['cav', 'mar', 'sha'],
   lean: 'atk',
   sk: '황금 물결 질주',
@@ -18,7 +18,7 @@ A('cav+mar+sha', {
 });
 
 A('cav+mon+pike', {
-  t: '센추리온',
+  t: '불패의백인장',
   fl: '병사 백 명을 이끄는 붉은 깃털 투구의 지휘관.',
   role: ['pike', 'mon', 'cav'],
   lean: 'def',
@@ -31,14 +31,14 @@ A('cav+mon+pike', {
 });
 
 A('cav+mon+sha', {
-  t: '블랙마켓',
-  fl: '몰래 사고파는 밤 장터, 없는 물건이 없다.',
+  t: '그림자상왕',
+  fl: '밤마다 열리는 시장에서 천둥과 벼락까지 사들인 거상.',
   role: ['cav', 'sha', 'mon'],
   lean: 'res',
-  sk: '뒷골목 밀수 질주',
-  ul: '암시장 떨이 번개',
-  ulfl: '오늘만 떨이! 번개는 덤으로 드린다!',
-  say: '쉿. 값만 맞으면 뭐든 구해 드리죠.',
+  sk: '그림자 밀거래',
+  ul: '벼락 경매',
+  ulfl: '낙찰! 배달은 머리 위로 해 드리죠!',
+  say: '천둥은 다 팔렸고요. 벼락은 좀 남았습니다.',
   fx: 'dark', ufx: 'thunder', ic: 'drain', uic: 'hex',
   lk: { k: 'horse', head: 'darkhood', body: 'robe', wpn: 'kunai', sh: 0, wing: 0, cape: 1, scarf: 1, a: '#2a2a34', q: '#4a1a4a', m: '#9a9aa8', b: '#c89a30', Y: '#7a3aa0', mc: '#1a1a20', mm: '#5a4a60', horn: 0 }
 });
@@ -70,12 +70,12 @@ A('cle+fly+inf', {
 });
 
 A('cle+fly+mag', {
-  t: '텔레포터',
-  fl: '눈 깜짝할 사이에 어디든 나타나는 공간 술사.',
+  t: '차원권성',
+  fl: '두 지점을 맞접어 적의 코앞에 주먹을 꽂는 공간의 달인.',
   role: ['cle', 'mag', 'fly'],
   lean: 'atk',
-  sk: '순간이동 연타',
-  ul: '공간 접기 낙하',
+  sk: '허공 밟기',
+  ul: '차원 붕괴',
   ulfl: '여기? 아니, 벌써 네 머리 위다!',
   say: '거리는 숫자일 뿐. 바로 갑니다.',
   fx: 'fist', ufx: 'dive', ic: 'haste', uic: 'star',
@@ -96,7 +96,7 @@ A('cle+fly+mar', {
 });
 
 A('cle+fly+mon', {
-  t: '지니',
+  t: '소원의마신',
   fl: '낡은 램프를 문지르면 연기와 함께 나오는 정령.',
   role: ['cle', 'fly', 'mon'],
   lean: 'res',
@@ -109,25 +109,25 @@ A('cle+fly+mon', {
 });
 
 A('cle+fly+pike', {
-  t: '장승',
-  fl: '마을 어귀에서 눈을 부릅뜨고 나쁜 것을 막는 나무 지킴이.',
+  t: '천년장승신',
+  fl: '천 년 묵은 장승에 깃들어 마을 어귀를 지키는 수호신.',
   role: ['pike', 'cle', 'fly'],
   lean: 'res',
-  sk: '장승 눈 부릅뜨기',
-  ul: '나무 장승 쿵',
-  ulfl: '마을 지킴이가 내려간다. 쿵!',
-  say: '여기서부터는 우리 마을이다.',
+  sk: '장승의 눈',
+  ul: '천 년의 일격',
+  ulfl: '저 문턱은 넘지 못한다!',
+  say: '내가 여기 선 뒤로 이 마을엔 성벽이 없지.',
   fx: 'palm', ufx: 'quake', ic: 'ward', uic: 'dive',
   lk: { k: 'human', head: 'mask', body: 'robe', wpn: 'halberd', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#8a5a2a', q: '#c03a2a', m: '#5a3a1a', b: '#2a2a2a', Y: '#e0a050' }
 });
 
 A('cle+fly+sha', {
-  t: '콘도르',
-  fl: '높은 산 위를 맴도는, 날개가 가장 큰 새.',
+  t: '검은산의군주',
+  fl: '높은 산에서 날아올라 제 그림자로 골짜기를 덮는 거대한 새.',
   role: ['cle', 'sha', 'fly'],
   lean: 'res',
-  sk: '썩은 고기 쪼기',
-  ul: '안데스 그림자 낙하',
+  sk: '벼랑 끝의 발톱',
+  ul: '안데스의 그늘',
   ulfl: '빙글빙글 돌다가 한 번에 내려간다!',
   say: '기다리는 건 자신 있다. 아주 오래.',
   fx: 'poison', ufx: 'dive', ic: 'drain', uic: 'dive',
@@ -148,20 +148,20 @@ A('cle+inf+mag', {
 });
 
 A('cle+inf+mar', {
-  t: '커맨더',
-  fl: '맨 앞에 서서 모두를 이끄는 해병 지휘관.',
+  t: '칠해총사령관',
+  fl: '칼끝이 가리키는 곳에 모든 함대의 포화를 모으는 해병.',
   role: ['mar', 'cle', 'inf'],
   lean: 'hp',
   sk: '전열 호령',
-  ul: '전군 물대포',
-  ulfl: '악! 전원 돌격하라는 것이다!',
-  say: '지금부터 내 말이 곧 작전이다.',
+  ul: '칠해의 일제사격',
+  ulfl: '전 함대, 내 칼끝을 향해 쏴라!',
+  say: '악! 칼 한 번에 일곱 바다가 움직인다는 것이다!',
   fx: 'palm', ufx: 'water', ic: 'horn', uic: 'wave',
   lk: { k: 'human', head: 'tricorn', body: 'tunic', wpn: 'sword', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#1a3a7a', q: '#c02a2a', m: '#e0e0e0', b: '#e8c040', Y: '#5a8aff' }
 });
 
 A('cle+inf+mon', {
-  t: '해치',
+  t: '심판의해치',
   fl: '옳고 그름을 가려 나쁜 이를 뿔로 받는 상상의 짐승.',
   role: ['inf', 'cle', 'mon'],
   lean: 'def',
@@ -174,21 +174,21 @@ A('cle+inf+mon', {
 });
 
 A('cle+inf+pike', {
-  t: '센티넬',
-  fl: '밤에도 눈을 감지 않는 성문 앞 파수꾼.',
+  t: '불면의창귀',
+  fl: '해가 천 번 뜨는 동안 단 한 번도 성문을 내주지 않은 파수꾼.',
   role: ['inf', 'pike', 'cle'],
   lean: 'hp',
-  sk: '보초 창 돌리기',
-  ul: '잠 안 자는 연타',
-  ulfl: '여기는 못 지나간다. 한 발짝도!',
-  say: '보초 이상 없음. 다가오면 찌른다.',
+  sk: '불침의 창륜',
+  ul: '천야 연환격',
+  ulfl: '여기서 밤을 새운 건 나 하나로 족하다!',
+  say: '눈 좀 붙이라고? 자네 먼저 자게.',
   fx: 'thrust', ufx: 'fist', ic: 'pin', uic: 'shieldbash',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'halberd', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#7a8a9a', q: '#3a4a5a', m: '#e0e8f0', b: '#4ac0e0', Y: '#a0e0ff' }
 });
 
 A('cle+inf+sha', {
-  t: '언데드',
-  fl: '쓰러져도 쓰러져도 다시 일어나는 뼈 전사.',
+  t: '백골군주',
+  fl: '무너진 무덤에서 전우들의 뼈를 일으켜 세우는 불사의 기사.',
   role: ['inf', 'cle', 'sha'],
   lean: 'hp',
   sk: '무덤 흙 장풍',
@@ -200,14 +200,14 @@ A('cle+inf+sha', {
 });
 
 A('cle+mag+mar', {
-  t: '나이아가라',
-  fl: '천둥소리를 내며 쏟아지는 어마어마한 폭포.',
+  t: '폭포의무신',
+  fl: '절벽을 타고 쏟아지는 폭포를 손바닥 위에 거둬들인 무신.',
   role: ['mar', 'cle', 'mag'],
   lean: 'mag',
-  sk: '폭포 물줄기 장풍',
-  ul: '거대 폭포 쏟기',
-  ulfl: '악! 물은 위에서 아래로 떨어진다는 것이다!',
-  say: '무지개가 떴다. 이제 쏟아진다.',
+  sk: '폭포를 거스른 장',
+  ul: '하늘 쏟아붓기',
+  ulfl: '악! 하늘에 모아 둔 물을 몽땅 쏟겠습니다!',
+  say: '악! 폭포를 거꾸로 타고 올라왔습니다!',
   fx: 'chi', ufx: 'water', ic: 'gust', uic: 'wave',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'staff', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#4ab0e0', q: '#1a5a8a', m: '#e0f8ff', b: '#f0f8ff', Y: '#a0e8ff' }
 });
@@ -226,12 +226,12 @@ A('cle+mag+mon', {
 });
 
 A('cle+mag+pike', {
-  t: '알카트라즈',
-  fl: '아무도 빠져나가지 못한다던 바다 위 감옥섬.',
+  t: '무간옥주',
+  fl: '바다 한가운데 세운 감옥에 악귀들마저 가두는 옥사장.',
   role: ['pike', 'cle', 'mag'],
   lean: 'def',
-  sk: '쇠창살 솟구치기',
-  ul: '탈출 불가 감옥섬',
+  sk: '지옥의 쇠창살',
+  ul: '나갈 문 없는 섬',
   ulfl: '여기 들어오면 나가는 문은 없다.',
   say: '점호 시간이다. 한 명도 빠짐없이.',
   fx: 'thrust', ufx: 'ward', ic: 'skewer', uic: 'ward',
@@ -252,12 +252,12 @@ A('cle+mag+sha', {
 });
 
 A('cle+mar+mon', {
-  t: '호라이즌',
-  fl: '하늘과 바다가 맞닿는 저 먼 끝줄.',
+  t: '여명의권성',
+  fl: '수평선 너머 첫 햇살을 주먹에 담아 오는 바다의 권법가.',
   role: ['cle', 'mar', 'mon'],
   lean: 'res',
-  sk: '수평선 물주먹',
-  ul: '저 끝 해돋이',
+  sk: '수평선 가르기',
+  ul: '바다 위의 일출',
   ulfl: '하늘과 바다 사이, 다 끌어당긴다!',
   say: '저 끝까지 가 보자. 끝이 있다면.',
   fx: 'water', ufx: 'buffGold', ic: 'wave', uic: 'sun',
@@ -265,34 +265,34 @@ A('cle+mar+mon', {
 });
 
 A('cle+mar+pike', {
-  t: '스카우트',
-  fl: '누구보다 먼저 가서 길을 살피는 날쌘 척후병.',
+  t: '해룡무신',
+  fl: '창끝으로 바다를 가르고 여섯 번의 주먹질로 해일을 일으킨 무신.',
   role: ['mar', 'pike', 'cle'],
   lean: 'atk',
-  sk: '앞길 정찰 찌르기',
-  ul: '물길 열기 연타',
-  ulfl: '악! 길은 내가 먼저 뚫는다는 것이다!',
-  say: '앞은 안전합니다. 아마도요.',
+  sk: '파도를 가른 창',
+  ul: '해룡육연격',
+  ulfl: '악! 이번엔 바다가 물러설 차례다!',
+  say: '내 발자국만 밟아. 바다가 닫히기 전에.',
   fx: 'thrust', ufx: 'kick', ic: 'mark', uic: 'fist',
   lk: { k: 'human', head: 'hood', body: 'tunic', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#5a7a3a', q: '#3a4a2a', m: '#c0c0a0', b: '#a0c060', Y: '#c8f080' }
 });
 
 A('cle+mar+sha', {
-  t: '셈퍼파이',
-  fl: '늘 충성, 죽어서도 전우를 버리지 않는 해병.',
+  t: '불멸의해병',
+  fl: '바다에 잠긴 전우들까지 불러내 끝내 전원을 귀환시킨 해병.',
   role: ['cle', 'sha', 'mar'],
   lean: 'hp',
-  sk: '언제나 충성 주먹',
-  ul: '전우 다시 부르기',
-  ulfl: '악! 해병은 죽어도 해병이라는 것이다!',
-  say: '전우를 두고 가지 않는다. 절대.',
+  sk: '전우의 주먹',
+  ul: '끝나지 않은 점호',
+  ulfl: '악! 마지막 한 명까지 대답해라!',
+  say: '이름을 다 부르기 전엔 배 안 띄웁니다.',
   fx: 'dark', ufx: 'palm', ic: 'fist', uic: 'skull',
   lk: { k: 'human', head: 'bandage', body: 'gi', wpn: 'fists', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#2a4a2a', q: '#c02020', m: '#d0c080', b: '#ffd040', Y: '#8a3ab0' }
 });
 
 A('cle+mon+pike', {
-  t: '빅벤',
-  fl: '한 시간마다 종을 울려 때를 알리는 큰 시계탑.',
+  t: '시간의파수신',
+  fl: '시곗바늘이 겹치는 찰나를 지키는 거대한 종탑의 주인.',
   role: ['cle', 'pike', 'mon'],
   lean: 'res',
   sk: '시곗바늘 연타',
@@ -317,12 +317,12 @@ A('cle+mon+sha', {
 });
 
 A('cle+pike+sha', {
-  t: '체크메이트',
-  fl: '체스판 위 마지막 한 수, 왕이 갈 곳이 없다.',
+  t: '외통수의마왕',
+  fl: '전장을 체스판으로 삼아 적의 왕을 외통수로 몰아넣는 마왕.',
   role: ['sha', 'cle', 'pike'],
   lean: 'mag',
-  sk: '포위 장군 부르기',
-  ul: '외통수 십자',
+  sk: '왕의 퇴로',
+  ul: '최후의 한 수',
   ulfl: '장군이다. 이제 갈 곳은 없다.',
   say: '다음 한 수면 끝납니다. 체크.',
   fx: 'mark', ufx: 'dark', ic: 'mark', uic: 'skewer',
@@ -330,25 +330,25 @@ A('cle+pike+sha', {
 });
 
 A('fly+inf+mag', {
-  t: '스트라이크',
-  fl: '하늘에서 딱 한 곳만 노려 때리는 하늘의 저격수.',
+  t: '천벌집행자',
+  fl: '용을 타고 하늘에서 내려와 거대한 검으로 심판을 내리는 처형인.',
   role: ['inf', 'mag', 'fly'],
   lean: 'atk',
-  sk: '폭격 불바다',
-  ul: '하늘 정밀 타격',
-  ulfl: '목표 확인. 지금 내리꽂는다!',
-  say: '좌표 받았다. 바로 날아간다.',
+  sk: '용염 폭격',
+  ul: '천벌의 검',
+  ulfl: '내 검이 닿는 곳에 하늘이 무너진다!',
+  say: '구름에 가려도 네 그림자는 보인다.',
   fx: 'fire', ufx: 'meteor', ic: 'flame', uic: 'meteor',
   lk: { k: 'dragon', head: 'helm', body: 'armor', wpn: 'gsword', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#c03a2a', q: '#3a3a3a', m: '#ff9a40', b: '#ffc040', Y: '#ff5a2a', mc: '#a02a1a', mm: '#ffb070', horn: 1 }
 });
 
 A('fly+inf+mar', {
-  t: '뱅가드',
-  fl: '누구보다 먼저 적진에 뛰어드는 선봉대.',
+  t: '하늘의선봉장',
+  fl: '성문이 열리기도 전에 적의 성벽에 깃발을 꽂는 선봉장.',
   role: ['fly', 'inf', 'mar'],
   lean: 'hp',
-  sk: '맨 앞 낙하',
-  ul: '선봉 깃발 바람',
+  sk: '선봉 낙하',
+  ul: '천공의 군기',
   ulfl: '악! 선봉은 뒤를 보지 않는다는 것이다!',
   say: '제일 먼저 가겠습니다. 따라오십시오.',
   fx: 'dive', ufx: 'wind', ic: 'shieldbash', uic: 'gust',
@@ -356,8 +356,8 @@ A('fly+inf+mar', {
 });
 
 A('fly+inf+mon', {
-  t: '마에스트로',
-  fl: '손끝 하나로 모든 소리를 다스리는 지휘자.',
+  t: '폭풍지휘자',
+  fl: '바람을 현으로 삼아 천둥과 번개를 지휘하는 악사.',
   role: ['inf', 'fly', 'mon'],
   lean: 'res',
   sk: '지휘봉 바람결',
@@ -369,8 +369,8 @@ A('fly+inf+mon', {
 });
 
 A('fly+inf+pike', {
-  t: '시타델',
-  fl: '높은 언덕 위 가장 단단한 마지막 요새.',
+  t: '천공성의주인',
+  fl: '하늘에 뜬 마지막 성채의 창병들을 이끄는 수호자.',
   role: ['pike', 'fly', 'inf'],
   lean: 'def',
   sk: '성벽 창 숲',
@@ -382,8 +382,8 @@ A('fly+inf+pike', {
 });
 
 A('fly+inf+sha', {
-  t: '아리랑',
-  fl: '고개를 넘으며 부르는 우리 겨레의 오랜 노래.',
+  t: '열두고개산신',
+  fl: '열두 고개 너머까지 노랫소리를 실어 나르는 산신.',
   role: ['inf', 'sha', 'fly'],
   lean: 'hp',
   sk: '고개 넘는 가락',

@@ -71,9 +71,12 @@ function scene(w) {
   return '<svg class="ink-land" aria-hidden="true" viewBox="0 0 148 120" fill="#ffe8ac"><circle cx="54" cy="51" r="42" fill="' + pigment(p.b) + '"/><circle cx="54" cy="51" r="42" opacity=".5"/><circle cx="54" cy="51" r="46" fill="none" stroke="#ffdf99" opacity=".45"/>' + dots +
     '<path fill="#313744" d="M0 66L16 42L45 69L80 33L119 60L134 48L148 65V120H0Z"/><path fill="' + pigment(p.a) + '" fill-rule="evenodd" d="' + view[w.cls] + '"/><path fill="#111926" d="M0 84Q25 92 60 83T148 84V120H0Z"/></svg>';
 }
-DS.wiPortrait = function (w,portrait,caption,byline) {
+DS.wiTint = function (w) { return pigment(w.look.pal.a); };
+DS.wiPortrait = function (w,portrait,caption,byline,preview) {
   var e=DS.ui.esc;
-  return '<div class="widh ink-face" style="--tint:' + pigment(w.look.pal.a) + '">' + scene(w) + '<span class="wipor big">' + portrait + '</span><div><small>' + e(caption) + '</small><b>' + e(w.n) + '</b><em>' + e(byline) + '</em></div></div>';
+  var forms = preview ? '<span class="form-skill" aria-live="polite"></span>' +
+    '<span class="form-pick" role="group" aria-label="모습과 필살기 미리 보기"><button type="button" data-form-wi="0">기본 모습</button><button type="button" data-form-wi="1">각성 모습</button></span>' : '';
+  return '<div class="widh ink-face' + (preview ? ' exhibit-face' : '') + '" style="--tint:' + DS.wiTint(w) + '">' + scene(w) + '<span class="wipor big">' + portrait + '</span><div><small>' + e(caption) + '</small><b>' + e(w.n) + '</b><em>' + e(byline) + '</em>' + forms + '</div></div>';
 };
 DS.wiDeltas = function (w) {
   var s=DS.wiStat(w.id); if (!s) return '';

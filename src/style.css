@@ -11864,3 +11864,158 @@ html body #app#app .ar-ctl.lv .lvbar { display: grid; grid-template-columns: rep
 @keyframes egTrain { from { translate:var(--eg-from,-12px) 0 } to { translate:0 0 } }
 /* 7.4.0: 11단이 혼자 나간 동안 쉬는 맹주의 단추는 다른 가주의 「쉼」과 같은 꼴 */
 html body #app#app#app#app .menu .hgrid.hk2 .hk.lord .hkduo .hkso.rs { background: transparent; color: #d9d3c6; border: 1px solid #6b6275; box-shadow: none; }
+
+/* 위인 도감 · 작은 폰에서도 첫 줄의 얼굴부터 보이도록. 도감 탭 위치는 다섯 칸 공통이다. */
+html body #app#app#app .ov.dxhall>.sheet {height:min(96%,880px);max-height:96%}
+html body #app#app#app .ov.dxhall .sheet>.dxtab {padding-block:5px;gap:4px}
+html body #app#app#app .ov.dxhall .dxt {grid-template-columns:auto auto;justify-content:center;align-items:center;min-height:50px;gap:2px 4px}
+html body #app#app#app .ov.dxhall .dxt i,.ov.dxhall .dxt i svg {width:16px;height:16px}
+html body #app#app#app .ov.dxhall .dxt small {grid-column:1 / -1}
+html body #app#app#app .ov.dxhall .dxt b {font-size:13px}
+html body #app#app#app .dxhall .dxp-wi .wixh.counted {display:none}
+html body #app#app#app .dxhall.wiov>.sheet>.sb {padding-block:6px;scroll-padding-top:158px}
+html body #app#app#app .dxhall .wilist .brstrip {min-height:44px;gap:3px 6px;padding:5px 10px;margin:0;border-radius:8px}
+html body #app#app#app .dxhall .wilist .brstrip .brbar {height:3px}
+html body #app#app#app .ov.dxhall .dxp-wi .wifind {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:6px 0;margin:0;
+  border:none;background:var(--nav-night);border-radius:0;box-shadow:none
+}
+.wifind .wicls,.wifind .wipin {grid-column:1/-1;margin:0;gap:4px}
+.wifind .wicls {grid-row:2}
+.wifind .wiquery {position:relative;min-width:0}
+html body #app#app#app .ov.dxhall .wifind .wiquery input {width:100%;padding:0 34px 0 9px;background:#1c2639}
+.wifind .wiquery input::-webkit-search-cancel-button {display:none}
+html body #app#app#app .ov.dxhall .dxp-wi .wifind .wiquery [data-wireset] {position:absolute;right:0;min-width:36px;height:100%;font-size:20px;border:none;background:transparent;color:#becce1}
+.wifind .wifilters {min-width:0;margin:0;gap:4px}
+html body #app#app#app .ov.dxhall .wifilters>* {flex:none;font-size:12px;padding:0 4px}
+html body #app#app#app .ov.dxhall .wifilters select {width:86px}
+html body #app#app#app .ov.dxhall .wifind .wicls button {min-height:44px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 4px;padding:2px}
+.wifind .wicls button :is(svg,canvas,img) {width:16px;height:16px}
+html body #app#app#app .wifind .wicls small {grid-column:1/-1;color:#b2bfd2;letter-spacing:0}
+html body #app#app#app .ov.dxhall .wicls button[aria-pressed=false] {color:#e5eafa}
+html body #app#app#app .wifind .wicls .on small {color:inherit}
+.wilist.single-class .wiclass .wigh {display:none}
+.wilist .wiinfo {margin-bottom:4px;line-height:1}
+.wilist .wiinfo summary {line-height:32px}
+html body #app#app#app .ov.dxhall .wilist .wiclass .wicard {
+  --sky:#41536b;--sky:color-mix(in srgb,var(--enamel) 45%,#455579);
+  position:relative;isolation:isolate;overflow:hidden;gap:3px;border:1px solid #44516a;border-radius:10px;
+  padding:0 3px 6px;background:linear-gradient(to top,#151e30 36%,transparent 66%),radial-gradient(ellipse 85% 75% at 48% 28%,var(--sky),#1b263b);
+  box-shadow:inset 0 1px #ffffff12;color:#fff5dd
+}
+html body #app#app#app .dxhall .wiclass .wicard .wipor {position:relative;width:100%;height:76px;border-radius:0;background:none;isolation:isolate}
+html body #app#app#app .dxhall .wiclass .wicard .wipor::before {
+  content:'';position:absolute;z-index:-1;top:10px;width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(#fff2ba42,#fff2ba05);border:1px solid #fbe5b242;box-shadow:0 0 0 4px #ffffff09,0 0 0 5px #fff4d41f
+}
+html body #app#app#app .dxhall .wiclass .wicard .wipor::after {
+  content:'';position:absolute;z-index:-1;bottom:0;width:84%;height:9px;border-radius:50%;background:radial-gradient(ellipse,#070c19bb,transparent 72%)
+}
+html body #app#app#app .dxhall .wiclass .wicard .wipor canvas {width:72px;height:72px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #0c112578);image-rendering:auto}
+html body #app#app#app .dxhall .wiclass .wicard.st-dead canvas {filter:grayscale(.95);opacity:.76}
+html body #app#app#app .ov.dxhall .wilist .wiclass .wicard:is(.st-live,.aw) {border-color:#f4cc80;box-shadow:inset 0 0 0 2px #f4cc8030}
+html body #app#app#app .dxhall .wiclass .wicard.st-live .wist {color:#7af1d5}
+html body #app#app#app .dxhall .wiclass .wicard.st-none .wist {color:#b6bfd3;font-size:11px}
+html body #app#app#app .dxhall .wiclass .wicard b {font-size:14px;word-break:keep-all}
+html body #app#app#app .ov.dxhall .wilist .wiclass .wicard small {color:#ffe0a4;font-size:12px;line-height:1.25;overflow-wrap:anywhere;white-space:normal;word-break:keep-all}
+html body #app#app#app .dxhall .wiclass .wicard.wished::after {z-index:1}
+html body #app#app#app .dxhall .wiclass .wicard:focus-visible {outline:2px solid #83efed;outline-offset:-3px}
+html body #app#app#app .dxhall .winav {margin:0;padding:0 0 6px}
+html body #app#app#app .dxhall .winav button {min-width:56px;font-size:14px;color:#f4e4bf;background:#1c273b;border-color:#3a4961;border-radius:8px}
+html body #app#app#app .dxhall .winav small {font-size:13px;color:#becade}
+html body #app#app#app .dxhall .exhibit-face {
+  padding:10px 10px 10px 0;gap:4px;min-height:178px;border-radius:12px;
+  background:linear-gradient(110deg,#445371,#19243b 64%);background:linear-gradient(110deg,color-mix(in srgb,var(--tint) 72%,#48597c),#172438 66%);box-shadow:inset 0 0 0 1px #ffe6bb55
+}
+.exhibit-face .ink-land {width:222px;height:180px;inset:auto auto 0 -6px}
+.exhibit-face::after {background:linear-gradient(90deg,transparent 22%,#18233730 38%,#172438 62%),linear-gradient(0deg,#111b30 1%,transparent 48%)}
+html body #app#app#app .dxhall .exhibit-face .wipor.big {position:relative;width:46%;height:auto;aspect-ratio:1;isolation:isolate}
+.exhibit-face .wipor::before {content:'';position:absolute;bottom:0;width:82%;height:9%;background:radial-gradient(ellipse,#060717cc,transparent 70%);z-index:-1}
+.exhibit-face .wipor canvas.exhibit {width:100%;height:auto;max-width:184px;max-height:184px;image-rendering:auto}
+html body #app#app#app .dxhall .exhibit-face>div {flex:1;gap:4px}
+html body #app#app#app .dxhall .exhibit-face b {font:800 23px/1.16 var(--f-title,var(--f-ui));color:#fff4dc}
+html body #app#app#app .dxhall .exhibit-face small {font-size:12px;line-height:1.3;color:#ffdd9c}
+html body #app#app#app .dxhall .exhibit-face em {font-size:12px;color:#c9d3e6}
+.exhibit-face .form-skill {font-size:13px;line-height:1.35;color:#90eedc;margin:3px 0;font-weight:700}
+.exhibit-face .form-pick {display:flex;align-self:stretch;gap:3px;border-radius:9px;border:1px solid #4a5b72;padding:2px;background:#0d1729}
+.exhibit-face .form-pick button {flex:1;min-width:0;min-height:40px;padding:0 1px;border:1px solid transparent;border-radius:6px;font:700 14px/1.2 var(--f-body,sans-serif);color:#c8d5e6;background:transparent}
+.exhibit-face button[aria-pressed=true] {background:#174849;border-color:#58b4a9;color:#aaffee}
+html body #app#app#app .dxhall .exhibit-face.lit {box-shadow:inset 0 0 0 1px #e6b865,inset 0 0 22px #ed9b351d}
+.exhibit-face.lit :is(.form-skill,button[aria-pressed=true]) {color:#ffdf91}
+.exhibit-face.lit button[aria-pressed=true] {background:#49391f;border-color:#e6b865}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.calm) .exhibit-face.lit .wipor canvas.exhibit {animation:wiDawnLight .42s ease-out}
+  @keyframes wiDawnLight {
+    from {filter:brightness(1.2) drop-shadow(0 0 6px #ffdb80)}
+    to {filter:brightness(1) drop-shadow(0 0 0 transparent)}
+  }
+}
+.exhibit-face.lit .wipor::before {background:radial-gradient(ellipse,#ffd168b0,#ffb34c38 44%,transparent 72%)}
+html body #app#app#app .dxhall .widet .wiactions button {border-radius:8px;color:#f3eee0;border:1px solid #485770;background:#212d43;box-shadow:none}
+html body #app#app#app .dxhall .widet .wiactions [data-show-wi] {color:#241b10;background:linear-gradient(#f9e8bb,#d9b16e);border-color:#ffebc1;text-shadow:none}
+@media(max-width:360px){
+  html body #app#app#app .ov.dxhall .dxt i {display:none}
+  html body #app#app#app .ov.dxhall .dxt {grid-template-columns:auto;gap:2px}
+  html body #app#app#app .ov.dxhall .wifilters select {width:78px}
+  .wifind .wiquery input::placeholder {font-size:12px}
+  html body #app#app#app .dxhall .wiclass .wicard b {font-size:13px}
+  html body #app#app#app .dxhall .exhibit-face b {font-size:20px}
+  .exhibit-face .form-pick button {font-size:13px}
+}
+/* 첫 선택과 영웅을 만나는 자리 */
+.sdraw .sdbig canvas.exhibit,.wicut .wicpor canvas.exhibit,.ink-face:not(.exhibit-face) canvas.exhibit {width:100%;height:auto;max-width:100%;max-height:100%;image-rendering:auto}
+.sdraw .sdbig canvas.exhibit,.wicut .wicpor canvas.exhibit {position:relative;z-index:1;filter:drop-shadow(0 4px 3px #081021a6)}
+html body #app#app#app .ov.ngov .pick.ten .ncard .ncs canvas {width:42px!important;height:42px!important;max-width:100%;object-fit:contain}
+html body #app#app#app .ov.ngov .pick.ten .pcard.ncard {
+  background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--fc) 24%,#273148),#192338 80%);
+  padding:6px 1px;gap:5px;min-height:78px
+}
+html body #app#app#app .ov.ngov .pick.ten .pcard.ncard.on {
+  border:1px solid #8df3e1;box-shadow:inset 0 -3px #76dfcd;
+  background:radial-gradient(ellipse at 50% 38%,#357b76,#103139 80%)
+}
+html body #app#app#app .ov.ngov .pick.ten .ncard .ncs {height:42px}
+html body #app#app#app .ov.ngov .pick.ten .pcard.ncard.on::after {right:4px;top:4px;filter:drop-shadow(0 1px 1px #142536)}
+@media (max-width:699px) {
+  html body #app#app#app .ov.ngov .ngl {display:block}
+  html body #app#app#app .ov.ngov .ngl .fld {grid-template-columns:minmax(98px,auto) minmax(0,1fr);align-items:center;gap:10px}
+  html body #app#app#app .ov.ngov .ngl .fld small {margin:1px 0 0;display:block;font-size:12px}
+  html body #app#app#app .ov.ngov .ngl .fld input {font:700 16px var(--f-ui)}
+  html body #app#app#app .ov.ngov .ngl .hint.ngnm {margin:4px 2px 0;text-align:right;font-size:12px}
+  html body #app#app#app .ov.ngov .ngr>.hint {margin:4px 0 7px}
+}
+@media (max-height:640px) {
+  html body #app#app#app .ov.ngov .pick.ten .pcard.ncard {gap:2px;min-height:62px;padding:4px 0}
+  html body #app#app#app .ov.ngov .pick.ten .ncard .ncs {height:34px}
+  html body #app#app#app .ov.ngov .pick.ten .ncard .ncs canvas {width:34px!important;height:34px!important}
+  html body #app#app#app .ov.dxhall .wiclass .wicard .wipor {height:66px}
+  html body #app#app#app .ov.dxhall .wiclass .wicard .wipor canvas {width:64px;height:64px}
+  html body #app#app#app .ov.dxhall .wiclass .wicard .wipor::before {top:5px}
+}
+/* 성당의 셋째 자리와 초월을 결정하는 순간 */
+html body #app#app#app .third-now {border-color:#b99b65;background:linear-gradient(110deg,#403557,#182536 85%)}
+.third-now canvas.exhibit {width:48px;height:48px;flex:none;image-rendering:auto}
+html body #app#app#app .third-now b {font-size:18px;color:#ffe09c}
+.third-now b em {display:inline-block;font:500 12px/1.4 var(--f-ui);color:#e0d7f1;margin-left:4px}
+.asc-choice {width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html body #app#app#app .asc-choice .btn {margin:0;min-height:44px}
+html body #app#app#app .ascask .fuaskr .dn {opacity:.87}
+.asc-crown {
+  display:grid;grid-template-columns:38% 1fr;gap:8px;align-items:center;text-align:left;
+  margin:10px 0 16px;padding:8px 10px 8px 4px;border:1px solid #ab9460;border-radius:12px;
+  background:radial-gradient(ellipse at 20% 40%,#685587,#282343 47%,#152133);box-shadow:inset 0 0 0 3px #ffdc9410
+}
+html body #app#app#app .asc-crown .ascaskf {width:100%;height:auto;aspect-ratio:1;margin:0;background:radial-gradient(circle,#ffefbf60 54%,#ffe197b8 55%,transparent 57%)}
+.asc-crown canvas.exhibit {width:100%;height:auto;image-rendering:auto;filter:drop-shadow(0 3px 2px #0c0b1b99)}
+.asc-crown small {display:block;font-size:13px;color:#adefe2}
+.asc-crown b {display:block;font-size:clamp(19px,6vw,24px);color:#ffe1a1;line-height:1.28;margin:3px 0 6px}
+.asc-crown span {display:block;font-size:13px;line-height:1.45;color:#e8e5f8;word-break:keep-all;overflow-wrap:anywhere}
+html body #app#app#app .ascask .mnote {color:#e1e8f8;font-size:14px;margin:6px 0;overflow-wrap:anywhere}
+html body #app#app#app .ascask .mnote.loss {color:#ffcead}
+@media(max-height:640px) {
+  html body #app#app#app .ascask {padding:12px;gap:6px}
+  html body #app#app#app .ascask .fuaskr {margin:2px 0}
+  .asc-crown {margin:4px 0 6px;gap:5px;padding:6px}
+  .asc-crown span {font-size:12px}
+  html body #app#app#app .ascask .mnote {font-size:13px;margin:3px 0}
+}
