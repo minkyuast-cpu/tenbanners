@@ -484,20 +484,23 @@ function pickGear(chId, slot, parent) {
     var s = G.save, ch = s.chars[chId], cur = DS.gear(ch[slot]), html = '', bb = bestInBag(ch, slot);
     html += '<div class="gpk-cur">' + (cur ? (DS.iconHtml ? DS.iconHtml('gear', cur.id, { size: 40 }) : '') + '<div class="tx"><small class="gpk-now">지금 입은 것, 이 장비가 주는 수치</small>' + gearLine(cur, ch) + '</div><div class="gpk-b">' + (DS.enhRate(cur) ? enhBtn(cur, 'data-enh-' + slot + '="' + ch.id + '"') : '<span class="why">최고 단계</span>') + '<button class="btn small" data-off="1">해제</button></div>'
       : '<span class="gph" aria-hidden="true">' + W + '</span><div class="tx"><b>' + (slot === 'a' ? '맨몸' : '맨손') + '</b><small>' + esc(unitLabel(ch)) + '</small></div>') + '</div>';
-    html += '<button class="btn wide' + (bb ? ' gold' : '') + '" data-gbest="1"' + (bb ? '' : ' disabled') + '>' + (bb ? '가장 좋은 것 <small>' + esc(DS.gear(bb).name) + '</small>' : '지금 것이 가장 좋다') + '</button>';
+    var turns = DS.gearTurnHtml(s,chId,slot);
+    if (bb || !turns) html += '<button class="btn wide' + (bb ? ' gold' : '') + '" data-gbest="1"' + (bb ? '' : ' disabled') + '>' + (bb ? '가장 좋은 것 <small>' + esc(DS.gear(bb).name) + '</small>' : '지금 것이 가장 좋다') + '</button>';
+    html += turns;
     var list = Object.keys(s.gear).filter(function (id) { var g = DS.gear(id); return g && g.slot === slot && s.gear[id] > 0; }).sort(function (a, b) { return DS.gearScore(DS.gear(b), ch) - DS.gearScore(DS.gear(a), ch); });      // 2.1.0: 누구나 입는다 (맞지 않는 병과는 수치가 깎인다 — 2.6.0 −50%, 점수에 들어 있다)
-    html += '<h4>가방 <i class="own">' + list.length + '종</i></h4>';
-    if (!list.length) html += '<p class="hint">가방에 ' + W + '가 없다. 적에게서 얻는다</p>';
+    if (list.length || !turns) html += '<h4>가방 <i class="own">' + list.length + '종</i></h4>';
+    if (!list.length && !turns) html += '<p class="hint">가방에 ' + W + '가 없다. 적에게서 얻는다</p>';
     list.forEach(function (id) {
       var g = DS.gear(id), ok = DS.canEquip(ch, id), gr = Math.max(1, Math.min(5, +g.grade || 1));
       html += '<button class="gpk-r' + (ok ? '' : ' dim') + (id === bb ? ' best' : '') + '"' + (ok ? ' data-on="' + esc(id) + '"' : ' disabled') + ' style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') +
         '<span class="tx">' + gearRowName(g) + '<small class="gpk-m"><i class="lcnt">×' + s.gear[id] + '</i>' + offTag(ch, g) + (id === bb ? '<i class="gbest">가장 좋음</i>' : '') + '</small>' + (ok ? '<span class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</span>' : '<small class="why">입을 수 없다</small>') + '</span></button>';
     });
-    html += '<p class="hint sm">줄의 수는 입었을 때 바뀌는 능력치다 (지금→입은 뒤). 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
+    if (list.length || !turns) html += '<p class="hint sm">줄의 수는 입었을 때 바뀌는 능력치다 (지금→입은 뒤). 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
     return html;
   }, 'sub');
   o.addEventListener('click', function (e) {
     var s = G.save, ch = s.chars[chId], on = e.target.closest('[data-on]'), off = e.target.closest('[data-off]'), best = e.target.closest('[data-gbest]');
+    if (DS.gearTurnClick(e,s,chId,function () { o.close(); })) return;
     if (cmdGearClick(e, chId, o)) return;      // 강화 (대장간 창)
     var done = function (txt) { A('ok'); DS.refreshUnits(); U.persist(); if (txt) toast(txt, 1800); o.close(); };
     if (best) { var bid = bestInBag(ch, slot); if (bid && DS.equip(s, ch, bid)) done(DS.gear(bid).name + ' 장착'); return; }
