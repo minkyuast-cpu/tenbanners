@@ -147,8 +147,8 @@ function champRow(id, c) {
   if (r.wi && !(r.lk && r.lk[0].indexOf('wi=') >= 0)) { try { r.lk = [wiLook(r, r.wi, r.wa), '', 1]; } catch (x) {} }
   return r;
 }
-DS.hallChampRow = champRow;
-function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; } return u; }      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
+DS.hallChampRow = champRow; DS.hallSpec = function (r, key) { return specOfRow(r, key); };
+function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; u.wiSt = r.wi; } if (DS.gearKit && (r.w || r.a)) DS.gearKit(u, { cls: r.cls, L: r.L, w: r.w, a: r.a, tk: r.tk }); return u; }      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
 
 // ───────── 친구 코드 (계정 번호에서) ─────────
 var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

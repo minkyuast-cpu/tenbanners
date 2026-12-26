@@ -40,7 +40,8 @@ module.exports = async function (page, shot, L) {
   // ③ 소식이 끊기면 둘 다 따로 끝까지 간다 (무효로 닫히지 않는다)
   await ev(0, () => DS.liveAsk('uLiveB002')); await accept(1);
   c = await running(10); A(c[0] && c[1], 'second fight runs');
-  cut = true; await both(() => { document.querySelector('.ar-ctl.lv .lvk[data-op="a"]').click(); });
+  cut = true;
+
   c = await Promise.all([until(0, () => DS.liveDbg() && DS.liveDbg().core.solo, 22000), until(1, () => DS.liveDbg() && DS.liveDbg().core.solo, 22000)]);
   A(c[0] && c[1], 'the line goes dead: after 8 seconds both carry on alone');
   c = await Promise.all([card(0, 45000), card(1, 45000)]);

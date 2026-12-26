@@ -40,7 +40,6 @@ module.exports = async function (page, shot, L) {
     A(c[0].log.slice(1).join() === '1,0,1' && c[1].log.slice(1).join() === '1,0,1' && /이겼다/.test(say[0]) && /졌다/.test(say[1]) && c[0].mo.arA === n + 1 && c[1].mo.arB === -n - 1, 'throw ' + (n + 1) + ': both hands reach both phones, one wins and one loses ' + JSON.stringify(c.map(x => x.mo)));
     await Promise.all([0, 1].map(i => until(i, () => !document.querySelector('.ar-rps'), 6000)));
   }
-  await both(() => { const b = document.querySelector('.ar-ctl.lv .lvk[data-op="a"]'); if (b) b.click(); });
   c = await Promise.all([0, 1].map(i => until(i, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { t: r.textContent.replace(/\s+/g, ' '), w: r.classList.contains('hlwin') } : null; }, 100000)));
   A(c[0] && c[1] && c[0].w !== c[1].w && /연습 결투/.test(c[0].t), 'one wins, one loses, no record ' + (c[0] && c[0].t.slice(0, 90))); await shot('result');
   c = await both(() => ({ h: DS.liveDbg() ? DS.liveDbg().D.hash() : 0, e: window.__lvErr || '', rec: DS.G.save.hall ? (DS.G.save.hall.w | 0) + (DS.G.save.hall.l | 0) : 0, up: !!(DS.G.save.hall && DS.G.save.hall.c) }));

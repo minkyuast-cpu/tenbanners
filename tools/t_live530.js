@@ -29,7 +29,7 @@ module.exports = async function (page, shot, L) {
   c = await Promise.all([until(0, () => DS.arenaHallOn() && DS.liveState() && DS.liveState().st === 'run' ? DS.liveState() : null, 6000), until(1, () => DS.arenaHallOn() && DS.liveState() && DS.liveState().st === 'run' ? DS.liveState() : null, 6000)]);
   A(c[0] && c[1] && c[0].role === 'host' && c[1].role === 'guest' && c[0].seed === c[1].seed && c[0].seed > 0, 'both open the arena for the same fight (seed ' + (c[0] && c[0].seed) + ')');
   c = await Promise.all([until(0, () => document.querySelectorAll('.ar-ctl.lv .lvk').length >= 3 ? [...document.querySelectorAll('.ar-ctl.lv .lvk b')].map(b => b.textContent) : null, 8000), until(1, () => document.querySelectorAll('.ar-ctl.lv .lvk').length >= 3 ? [...document.querySelectorAll('.ar-ctl.lv .lvk b')].map(b => b.textContent) : null, 8000)]);
-  A(c[0] && c[1] && c[0].indexOf('직접') >= 0 && c[1].indexOf('직접') >= 0 && c[0].join() !== c[1].join(), 'each side gets buttons for its own champ: ' + JSON.stringify(c));
+  A(c[0] && c[1] && c[0].indexOf('자동') >= 0 && c[1].indexOf('자동') >= 0 && c[0].join() !== c[1].join(), 'each side gets buttons for its own champ: ' + JSON.stringify(c));
   await L.sleep(900);
   await shot('fight_a'); await shot2('fight_b');
   // ② 조작: 기술 예약 · 이동 · 자동. 두 창의 싸움이 같은 걸음으로 간다
@@ -39,7 +39,7 @@ module.exports = async function (page, shot, L) {
   await L.sleep(1500);
   c = await both(() => { const S = DS.liveDbg(), D = S.D; return { tick: S.core.tick, bad: S.core.bad, solo: S.core.solo, rsvA: D.A.rsv || '', bx: D.B.x, by: D.B.y, bord: !!D.B.order, lseq: S.core.lseq, seq: S.core.seq, on: [...document.querySelectorAll('.ar-ctl.lv .lvk.on')].length }; });
   A(!c[0].bad && !c[1].bad && !c[0].solo && !c[1].solo && c[0].seq >= 2 && c[1].lseq === c[0].seq && Math.abs(c[0].tick - c[1].tick) <= 12, 'commands went through the host to both machines (host ordered ' + c[0].seq + ', guest applied ' + c[1].lseq + '; ticks ' + c[0].tick + ' / ' + c[1].tick + ')');
-  await both(() => { document.querySelector('.ar-ctl.lv .lvk[data-op="a"]').click(); });      // 둘 다 자동: 빨리 끝난다
+
   c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { txt: r.textContent.replace(/\s+/g, ' '), win: r.classList.contains('hlwin') } : null; }, 75000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { txt: r.textContent.replace(/\s+/g, ' '), win: r.classList.contains('hlwin') } : null; }, 75000)]);
   if (!(c[0] && c[1])) console.log('DBG', JSON.stringify(c), JSON.stringify(await both(() => { const S = DS.liveDbg(); return S ? { st: S.st, tick: S.core && S.core.tick, hz: S.core && S.core.hz, lastH: S.core && S.core.lastH, solo: S.core && S.core.solo, bad: S.core && S.core.bad, done: S.D && S.D.done, win: S.D && S.D.win, err: window.__lvErr || '' } : { none: 1, on: DS.arenaHallOn(), err: window.__lvErr || '' }; })));
   A(c[0] && c[1] && c[0].win !== c[1].win && /공식 결투/.test(c[0].txt) && /공식 결투/.test(c[1].txt), 'the fight ends the same way on both: one wins, one loses (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ') ' + (c[0] ? c[0].txt.slice(0, 60) : '') + ' | B: ' + JSON.stringify(c[1]).slice(0, 200));
