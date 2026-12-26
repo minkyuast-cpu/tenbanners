@@ -81,7 +81,7 @@ function wednesday(sid, big) {
   ult(sid, big, 'wednesday', { col: WD.poison, pose: 'back', snd: 'dark',
     beat: function (c, i, last) {
       var s = c.dx < -0.01 ? -1 : 1;
-      if (!last) { c.fx('wd_hand', { x: c.ux, y: c.uy, s: s, len: (abs(c.cx - c.ux) + 3) * 16, dur: 0.75 }); c.sfx('step'); if (big) { c.fx('wd_raven', { x: c.cx, y: c.cy, s: s, dur: 1.4 }); c.at(0.5, function () { c.sfx('wind'); }); c.wash(WD.crow[1], 0.08, 1.4); } return; }
+      if (!last) { c.fx('wd_hand', { x: c.ux, y: c.uy, s: s, len: (abs(c.cx - c.ux) + 3) * 16, dur: 0.75 }); c.sfx('step'); if (big) { c.at(0.75, function () { c.fx('wd_raven', { x: c.cx, y: c.cy, s: s, dur: 1.3 }); c.sfx('wind'); }); c.wash(WD.crow[1], 0.08, 1.4); } return; }
       c.hits(function (x, y) { c.burst(x, y - 0.6, [WD.poison, WD.poisonD, '#d8ffc8'], 7, { spd: 34, up: 34, grav: 120, life: 0.7, size: 2.4 }); }, 8); c.sfx(big ? 'curse' : 'poison').shake(0.18).light(c.cx, c.cy, 56, WD.poison, 0.55, 0.5);
     } });
 }
