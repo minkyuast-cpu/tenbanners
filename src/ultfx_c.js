@@ -68,7 +68,7 @@ function yisunsin(sid, big) {
   var S = DS.SKILLS[sid]; if (!S || !S.beats) return;
   var B = S.beats, len = (S.len || 6) * 16, T = last(B) + 1.1;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'yisunsin', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(T - 0.4).castPose(YI.sea).pose('rise', 0.3, big ? 5 : 3).sfx('splash').light(c.ux, c.uy, 36, YI.sea, 0.5, 0.6); c.fx('yisunsin_fleet', { x: c.ux, y: c.uy, a: c.ang, big: big, fire: B[0] / T, dur: T }); },
+    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(T - 0.4).castPose(YI.sea).pose('rise', 0.3, big ? 5 : 3).sfx('water').light(c.ux, c.uy, 36, YI.sea, 0.5, 0.6); c.fx('yisunsin_fleet', { x: c.ux, y: c.uy, a: c.ang, big: big, fire: B[0] / T, dur: T }); },
     beat: function (c, i, L) {
       var o = c.o, cl = L ? [YI.f, YI.sea, W] : [YI.sea, YI.f, '#d8d2c4'];
       c.fx(L ? 'yisunsin_wave' : 'yisunsin_volley', { x: o[0], y: o[1], a: o[2], big: big, len: len, turtle: big, dur: L ? (big ? 1.2 : 1) : 0.9 });
@@ -122,7 +122,7 @@ function hunk(sid, big) {
   var B = S.beats || [0.3];
   X.reg(sid, { tier: big ? 5 : 4, guest: 'hunk', own: 1,
     cast: function (c) {
-      con(c); c.dim(last(B) + 0.5).castPose(HU.s).sfx('roar');
+      con(c); c.dim(last(B) + 0.5).castPose(HU.s).sfx('taunt');
       if (!c.calm) c.pose('hop', B[0] - 0.04, big ? 9 : 7);
       c.light(c.ux, c.uy, 30, HU.s, 0.5, B[0]);
       c.fx('hunk_body', { x: c.ux, y: c.uy, big: big, hit: B[0] / (B[0] + 0.3), dur: B[0] + 0.3 });
@@ -561,7 +561,7 @@ function hector(sid, big) {
   X.reg(sid, { tier: big ? 5 : 4, guest: 'hector', own: 1,
     cast: function (c) {
       con(c); var s = c.dx < -0.01 ? -1 : 1; c.o = [c.ux, c.uy, s];
-      c.dim(1.4).castPose(HC.b).sfx('quake').light(c.ux, c.uy, 30, HC.b, 0.5, 0.4); if (!c.calm) c.pose('back', 0.3, big ? 6 : 4);
+      c.dim(1.4).castPose(HC.b).sfx('quakeHit').light(c.ux, c.uy, 30, HC.b, 0.5, 0.4); if (!c.calm) c.pose('back', 0.3, big ? 6 : 4);
       c.fx('hector_orb', { x: c.ux, y: c.uy, s: s, big: big, dur: big ? 0.5 : 0.44 });
       if (big) c.at(0.1, function () { c.fx('hector_orb', { x: c.ux, y: c.uy, s: -s, big: 1, dur: 0.38 }); });
     },

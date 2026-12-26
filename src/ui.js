@@ -2080,14 +2080,14 @@ function showPerk(p, cb) {
 // 이어받은 저장에 쌓인 소식 (업데이트 선물 등)
 // 5.15.0 선물 우편. 봉투를 열어도 받기를 누르기 전에는 저장을 건드리지 않는다.
 function giftSummary(letters, mode) {
-  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', gold: '골드' }, parts = [];
+  var names = { tk: '영웅 모집권', ltk: '전설 모집권', wtk: '위인 모집권', prot: '강화 보호 부적', gold: '골드' }, parts = [];
   Object.keys(names).forEach(function (k) {
     var n = letters.reduce(function (a, m) { return a + (m[k] || 0); }, 0);
     if (!n) return;
     var label = names[k], qty = k === 'gold' ? fmtN(n) : '×' + n;
-    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml('misc', k === 'gold' ? 'gold' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
+    if (mode === 'total') parts.push('<span class="gift-sum ' + k + '">' + DS.iconHtml(k === 'prot' ? 'item' : 'misc', k === 'gold' ? 'gold' : k === 'prot' ? 'prot' : 'ticket', { size: 30 }) + '<b>' + (k === 'ltk' ? '전설 영웅 모집권' : label) + '</b><strong>' + qty + '</strong></span>');
     else if (mode === 'receipt') parts.push(k === 'gold' ? qty + '골드' : label + ' ' + n + '장');
-    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : label.split(' ')[0]) + ' ' + qty + '</i>');
+    else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : k === 'prot' ? '보호 부적' : label.split(' ')[0]) + ' ' + qty + '</i>');
   });
   return parts.join(mode === 'receipt' ? ', ' : '');
 }

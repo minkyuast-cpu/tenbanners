@@ -48,7 +48,7 @@ A('fly+mon+sha', { t: '흉가의주인', fl: '성을 통째로 들어 올렸다�
   fx: 'dive', ufx: 'curse', ic: 'hex', uic: 'mark',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'wand', sh: 0, wing: 1, cape: 0, scarf: 0,
         a: '#c8d0e8', q: '#7a6aa8', m: '#e8e0ff', b: '#b8a8ff', Y: '#9a8aff' } });
-A('fly+pike+sha', { t: '흡혈대공', fl: '밤에만 깨어나는 천 년 된 성의 백작.', role: ['fly', 'sha', 'pike'], lean: 'hp',
+A('fly+pike+sha', { t: '혈월백작', fl: '천 년 된 성의 주인. 달이 붉어지면 박쥐 떼와 함께 날아오른다.', role: ['fly', 'sha', 'pike'], lean: 'hp',
   sk: '박쥐 떼 낙하', ul: '핏빛 가시 숲', ulfl: '해가 뜨기 전에 끝내 주지.', say: '어서 오게. 저녁 먹을 시간이군.',
   fx: 'dark', ufx: 'thrust', ic: 'dive', uic: 'skewer',
   lk: { k: 'human', head: 'darkhood', body: 'armor', wpn: 'halberd', sh: 0, wing: 2, cape: 1, scarf: 0,

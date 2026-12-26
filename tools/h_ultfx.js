@@ -10,4 +10,7 @@ for(const w of Object.values(D.WI))for(const s of ['','_x']){
   if(w.id!=='mihawk')A.equal(rest(S.eff),rest(was.eff),id+' 효과');
   const last=S.beats?S.beats.length-1:0;S.eff.forEach(e=>A.ok((e.b||0)<=last,id+' 박자 밖의 효과'));if(S.beats)A.ok(S.beats.every((t,i)=>!i||t>S.beats[i-1])&&S.beats[last]<=2.6,id+' 박자');
 }
+// 소리 이름이 틀리면 오류 없이 조용하다: 있는 이름만 부른다
+const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../src');
+for(const f of fs.readdirSync(dir).filter(f=>/^ultfx/.test(f)))for(const m of fs.readFileSync(path.join(dir,f),'utf8').matchAll(/sfx\(([^()]*)\)/g))for(const q of m[1].matchAll(/'([a-zA-Z0-9_]+)'/g))A.ok(D.Audio.has(q[1]),f+' 없는 소리 '+q[1]);
 console.log('PASS 명품 필살기 '+n+'개');

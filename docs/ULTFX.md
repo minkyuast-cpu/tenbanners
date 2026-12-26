@@ -37,3 +37,6 @@ ONLY=w_soro,w_soro_x … node tools/shot.js tools/t_skfx.js ; python3 tools/font
 - 엔진 박자가 없는 기술은 쏘는 순간에 피해가 이미 들어간다. skdmg live 가 0.97 이상이면 `beats: [0.3]` 안팎으로 준비 동작의 틈을 둔다.
 - 사람과 적을 덮는 웅덩이와 막은 옅게, 1초 안에 걷는다. 피해 숫자를 가리지 않는다.
 - 조각에 `k`, `L`, `t`, `dur` 라는 칸을 제 값으로 주지 않는다. 틀이 쓰는 이름이라 덮어써지거나 안 그려진다 (크기는 `sz`, 층은 kind 의 `L`).
+
+- 소리는 `DS.Audio.has(이름)` 이 참인 것만 부른다. 없는 이름은 오류 없이 조용하다 (`node tools/h_ultfx.js` 가 잡는다). 폭발 boom, 빛줄기 thunder, 내리찍기 slam, 땅울림 quakeHit, 물 water.
+- 조각에 넘기는 이름 가운데 `t`(지난 시간), `d`(시작 지연), `k`, `L`, `dur` 는 틀이 쓴다. 방향이나 때는 다른 이름으로.

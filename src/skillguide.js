@@ -123,6 +123,75 @@ DS.skillShelf = function () {
   filter();
   return o;
 };
+// 한 번에 여럿을 맞힌 것과 한 사람을 거듭 맞힌 것을 나눠 읽는다.
+// 기술이 끝나면 세기를 멈춰 뒤늦은 화상이나 평타가 앞선 연격에 끼지 않게 한다.
+function playResult(sample,sid,slot) {
+  var sim=sample.sim, targets={}, hits={}, heal={}, shield={}, marks={}, pulled={}, boost={}, moved={};
+  sim.units.forEach(function(u){if (u.side==='enemy') targets[u.id]=[u.x,u.y];});
+  var effects={}, flight='', on=false, seq=null;
+  function effect(name,id) {
+    if (!name) return;
+    if (!effects[name]) effects[name]={};
+    effects[name][id]=1;
+  }
+  function count(set) { return Object.keys(set).length; }
+  function line() {
+    var n=count(hits), times=Object.keys(hits).map(function(id){return hits[id];});
+    var top=n ? Math.max.apply(null,times) : 0;
+    var first=n ? n+'명 명중' : '';
+    if (top>1) first=n===1 ? top+'연타' : n+'명 · '+(Math.min.apply(null,times)===top ? top+'타씩':'최대 '+top+'타');
+    if (count(heal)) first=count(heal)+'명 회복';
+    var extra='';
+    if (count(moved)) {
+      var ds=Object.keys(moved).map(function(id){return moved[id];}), max=Math.max.apply(null,ds);
+      extra=(ds.length===1?'':Math.min.apply(null,ds)===max?ds.length+'명 ':'최대 ')+max+'칸 밀침';
+    } else if (count(pulled)) extra=count(pulled)+'명 끌어당김';
+    else if (flight) extra=flight;
+    else if (count(shield)) extra=count(shield)+'명 보호막';
+    else if (count(boost)) extra=count(boost)+'명 공격 강화';
+    else if (count(marks)) extra=count(marks)+'명 표식';
+    // 공격에 딸린 상태도 실제로 걸렸을 때만 보여 준다. 전체 효과는 본문에 남는다.
+    if (!extra) {
+      var type=Object.keys(effects)[0];
+      if (type) extra=count(effects[type])+'명 '+type;
+    }
+    return [first,extra].filter(Boolean).join(' · ');
+  }
+  return function(events) {
+    if (seq===false || !events.length) return;
+    events.forEach(function(e){
+      if (e.t==='skill' && e.sk===sid && e.id===sim.heroId) { on=true; seq=e.qid; }
+      if (!on) return;
+      var id=e.id, pos=targets[id];
+      if (e.t==='wiMark' && e.k==='aloft' && id===sim.heroId && e.ids.length) {
+        flight=e.ids.length+'명 '+e.dur+'초 비행';
+      }
+      if (pos) {
+        if (e.t==='hit' && e.by===sim.heroId) hits[id]=(hits[id]||0)+1;
+        if (e.t==='status' && e.s==='mark') marks[id]=1;
+        if (e.t==='status') effect(({burn:'화상',slow:'둔화',wet:'젖음'})[e.s],id);
+        if (e.t==='buff' && e.p<0) effect(({atk:'공격 약화',def:'방어 약화'})[e.s],id);
+        if (e.t==='knock') {
+          var d=Math.abs(e.x-pos[0])+Math.abs(e.y-pos[1]);
+          if (d>0) { if (e.pull) pulled[id]=1; else moved[id]=d; }
+        }
+      } else {
+        if (e.t==='heal' && e.v>0) heal[id]=1;
+        if (e.t==='buff' && e.s==='def' && e.p>0) effect('방어 강화',id);
+        if (e.t==='buff' && e.s==='shd') shield[id]=1;
+        if (e.t==='buff' && e.s==='atk' && e.p>0) boost[id]=1;
+      }
+      if (e.t==='seqEnd' && e.qid===seq) { on=false; seq=false; }
+    });
+    if (!on && seq!==false) return;
+    var result=line();
+    if (result && result!==slot.textContent) {
+      slot.textContent=result;
+      slot.classList.add('sg-result');
+    }
+    if (!seq) seq=false;
+  };
+}
 // 각 창에 별도 모의 전장을 두되 두 쪽 모두 같은 순간에 기술을 건다. 피해량은 서로 다른 표적을 합산하지 않는다.
 DS.skillPair = function (id, other, awakened) {
   var a=DS.WI[id], b=other ? DS.WI[other] : a;
@@ -154,7 +223,9 @@ DS.skillPair = function (id, other, awakened) {
     if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
     v.k0=v.kb=v.k=Math.min(v.W/176,v.H/104);
     v.cam.x=(176-v.W/v.k)/2; v.cam.y=(144-v.H/v.k)/2;
-    v.frame(dt,p.sample.sim.drain());
+    var events=p.sample.sim.drain();
+    p.read(events);
+    v.frame(dt,events);
   }
   function advance(dt) {
     time=Math.min(5.5,time+dt);
@@ -179,7 +250,7 @@ DS.skillPair = function (id, other, awakened) {
     grid.innerHTML=[a,b].map(function(w,i){
       var up=same ? !!i : aw, sid=DS.wiUlt(w.id,up), s=DS.SKILLS[sid], title=same ? (up?'각성':'기본') : w.n;
       var tags=DS.wiSkillTags(w,up).join(' · ');
-      notes+='<p><b>'+esc(title)+'</b> '+(up ? '<em class="aw-action">'+esc(DS.awakeMotion(s))+'</em> ' : '')+esc(up?w.sk.aw.desc:w.sk.desc)+'</p>';
+      notes+='<p><b>'+esc(title)+'</b> '+(up ? '<em class="aw-action">'+esc(DS.awakeMotion(s))+'</em> ' : '')+esc(DS.wiSkillText(s))+'</p>';
       return '<section data-move="'+esc(sid)+'"><div><b>'+esc(title)+'</b><strong>'+esc(s.name)+'</strong></div>'+
         '<canvas class="px" aria-label="'+esc(w.n+' '+s.name)+'"></canvas><small>'+esc(tags || '공격')+'</small></section>';
     }).join('');
@@ -196,7 +267,7 @@ DS.skillPair = function (id, other, awakened) {
       var label=v.float;
       v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,Object.assign({},opt,{s:1,pk:1.15,big:false})) : {};};
       if(i) v.sfx=function(){};
-      return {view:v,sample:sample,fired:false};
+      return {view:v,sample:sample,fired:false,read:playResult(sample,cell.dataset.move,cell.querySelector('small'))};
     });
     if (window.ResizeObserver) {
       obs=new ResizeObserver(function(){ actors.forEach(function(p){ draw(p,0); }); });
