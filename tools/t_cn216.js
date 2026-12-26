@@ -329,8 +329,8 @@ module.exports = async function (page, shot, L, X) {
   A(got && c.bk.length === 1 && c.bk[0].sid === 10 && c.bk[0].g === 1 && c.bk[0].n === '한울' && c.bk[0].f && c.bk[0].f[3] === 1, 'killing blow on the scenario boss: cut-in fired and the kill is noted for the film (' + JSON.stringify(c.bk[0]) + ')');
   // 싸움이 끝난다: 조용한 시험이라 장례 장면은 없고 기록만 (쓰러진 가주 둘)
   await sleep(3500);
-  const ok = await L.settle(page, 40000);
-  let mourned = 0; for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine') || DS.funeralDue()); i++) { if (await page.$('.cine')) { mourned = 1; await page.click('.cine').catch(() => {}); } else { const b = await page.$('.ov [data-close], .ov .btn.gold'); if (b) await b.click().catch(() => {}); } await sleep(500); }      // 7.10.2: 쓰러진 가주의 추모 장면과 추도 창이 먼저 온다. 넘기면 장례 기록이 남는다
+  let ok = await L.settle(page, 40000), mourned = 0; for (let i = 0; i < 40 && await ev(() => !!document.querySelector('.cine') || DS.funeralDue()); i++) { if (await page.$('.cine')) { mourned = 1; await page.click('.cine').catch(() => {}); } else { const b = await page.$('.ov [data-close], .ov .btn.gold'); if (b) await b.click().catch(() => {}); } await sleep(500); }      // 7.10.2: 쓰러진 가주의 추모 장면과 추도 창이 먼저 온다. 넘기면 장례 기록이 남는다
+  ok = await L.settle(page, 20000);
   A(mourned === 1, 'the memorial scene comes first and lets go when tapped');
   c = await ev(() => { var s = DS.G.save, F = DS.filmBuild(s, 1), b = F ? F.sc.filter(function (x) { return x.k === 'boss' && x.x.sid === 10; })[0] : null, fs = s.fallen.filter(function (f) { return f.f; }); return { cleared: !!s.cleared[10], fun: fs.map(function (f) { return f.fn ? f.fn.in.length + '/' + f.fn.out.length : 'none'; }), b: b ? { n: b.n, l: null } : null, funov: !!document.querySelector('.ov.funov'), deaths: F ? F.sc.filter(function (x) { return x.k === 'death'; }).map(function (x) { return x.x.fn; }) : [] }; });
   A(ok && c.cleared && !c.funov && c.fun.length === 2 && c.fun.every(f => f !== 'none'), 'the fight is won and settles; both fallen 가주 got their funeral records without a scene in the quiet run (' + c.fun.join(', ') + ')');
