@@ -58,7 +58,7 @@ module.exports = async function (page, shot, L) {
   }));
   A(/^no:/.test(c.bad) && /^no:/.test(c.me) && /^no:/.test(c.none) && /^ok:/.test(c.f1) && /^no:/.test(c.dup) && /^ok:/.test(c.f2) && /^ok:/.test(c.f3) && c.fr.join() === 'uFr00001,uFr00002,uFr00003', 'friend codes: bad, my own, unknown and repeat are refused with a reason; lower case works ' + JSON.stringify(c));
   c = await ev(() => { var s = DS.G.save, a = DS.hallCan(s, 'uFr00001'), b = DS.hallCan(s, 'uFr00002'), e = DS.hallCan(s, 'uFr00003'); return { a: [a.ok, a.off, a.left, Math.round(a.mine.pow), Math.round(a.them.pow)], b: [b.ok, b.off, Math.round(b.them.pow)], bw: b.why, e: [e.ok, e.why] }; });
-  A(c.a[0] && c.a[1] && c.a[2] === 3, 'a friend near my power is an official duel with 3 tries today ' + JSON.stringify(c.a));
+  A(c.a[0] && c.a[1] && c.a[2] > 1e6, 'a friend near my power is an official duel, as many times as I like ' + JSON.stringify(c.a));
   A(c.b[0] && !c.b[1] && c.b[2] / c.a[3] < 0.8 && c.bw.length > 4, '5.2.0: a champ far weaker than mine (under 80%) is practice only, not recorded ' + JSON.stringify(c));
   c2 = await ev(() => { var s = DS.G.save, x = DS.hallCan(s, 'uFr00004'); return [x.ok, x.off, Math.round(x.them.pow), Math.round(x.mine.pow), x.pw, x.pl]; });
   A(c2[0] && c2[1] && c2[2] > c2[3] && c2[4] >= 1, '5.2.0: a far stronger champ is always an official duel, friend or not ' + JSON.stringify(c2));
@@ -72,12 +72,12 @@ module.exports = async function (page, shot, L) {
   // ── 연습 결투는 기록 안 됨 ──
   c = await ev(() => { var b = DS.G.save.hall, w0 = b.w + b.l, r = DS.hallQuick('uFr00002', null, 7); return { r: r, n: b.w + b.l - w0, rr: b.r.length, dy: JSON.stringify(b.dy) }; });
   A(c.r && !c.r.off && c.n === 0 && c.rr === 0 && c.dy === '{}', 'a practice duel runs but writes no record ' + JSON.stringify(c));
-  // ── 공식 결투 셋 → 넷째는 연습 ──
+  // ── 7.3.2 공식 결투는 몇 번이든 ──
   c = await ev(() => { var b = DS.G.save.hall, out = []; for (var i = 0; i < 4; i++) { var r = DS.hallQuick('uFr00001', null, 11 + i); out.push(r ? (r.off ? 'O' : 'P') + (r.win ? 'w' : 'l') : 'x'); } return { out: out, wl: b.w + b.l, r: b.r.length, t: b.r[0] && b.r[0].t, left: DS.hallCan(DS.G.save, 'uFr00001').left, lg: b.lg.filter(function (g) { return !g.d; }).length }; });
-  A(c.out.slice(0, 3).every(function (x) { return x[0] === 'O'; }) && c.out[3][0] === 'P' && c.wl === 3 && c.r === 3 && c.t === 'uFr00001' && c.left === 0 && c.lg === 3, 'three official duels a day per friend, the fourth is practice ' + JSON.stringify(c));
+  A(c.out.every(function (x) { return x[0] === 'O'; }) && c.wl === 4 && c.r === 4 && c.t === 'uFr00001' && c.left > 1e6 && c.lg === 4, '7.3.2: no daily limit, every duel is official ' + JSON.stringify(c));
   // 내 문서에 결과 r 이 실렸나 (친구가 읽을 것)
   c = await ev(() => { DS.hallRefresh(function () {}, true); return new Promise(function (res) { setTimeout(function () { var me = DS.hallRowOf('uMe00001'); res({ r: me ? me.r.length : -1, t: me && me.r[0] ? me.r[0].t : '', wl: me ? me.wl : null }); }, 300); }); });
-  A(c.r === 3 && c.t === 'uFr00001' && c.wl[0] + c.wl[1] === 3, 'my published doc carries the last results for the defender to find ' + JSON.stringify(c));
+  A(c.r === 4 && c.t === 'uFr00001' && c.wl[0] + c.wl[1] === 4, 'my published doc carries the last results for the defender to find ' + JSON.stringify(c));
   // ── 떠나 있는 동안: 친구가 나를 이겼다 → 소식 · 팝업 · 복수전 ──
   await ev(() => { DS.ui.closeAll(); }); await sleep(200);
   c = await ev(() => new Promise(function (res) {
@@ -113,7 +113,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => { var o = document.querySelector('#app .ov.arhall'), card = o && o.querySelector('.ar-rcard'); var b = DS.G.save.hall, g = b.lg.filter(function (x) { return x.d && x.w; })[0];
     return { card: card ? card.className : '', txt: card ? card.innerText.replace(/\s+/g, ' ').slice(0, 100) : '', back: !!(o && o.querySelector('[data-ar="x"]')), rv: g && g.rv, wl: b.w + b.l, dy: JSON.stringify(b.dy) }; });
   await shot('result');
-  A(/hl(win|lose)/.test(c.card) && c.back && c.rv === 1 && c.wl === 4 && /"uFr00001":\[\d+,3(,\d+)?\]/.test(c.dy), 'the result card shows, the revenge is used up, the record counts it, the daily count stays 3 ' + JSON.stringify(c));
+  A(/hl(win|lose)/.test(c.card) && c.back && c.rv === 1 && c.wl === 5 && /"uFr00001":\[\d+,4(,\d+)?\]/.test(c.dy), 'the result card shows, the revenge is used up, the record counts it, the daily count stays 4 ' + JSON.stringify(c));
   await page.click('#app .ov.arhall [data-ar="x"]'); await sleep(500);
   c = await ev(() => { var s = DS.G.save, g = s.hall.lg.filter(function (x) { return x.d && x.w; })[0]; return { can: DS.hallCan(s, 'uFr00001', g.k).rev, hall: !!document.querySelector('#app .ov.hallov') }; });
   A(c.can === false, 'a revenge cannot be used twice ' + JSON.stringify(c));

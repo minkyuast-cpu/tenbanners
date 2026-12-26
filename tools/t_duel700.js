@@ -49,6 +49,12 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ t: document.querySelector('.ar-rps').textContent, mo: DS.arenaState().D.mo })); A(/이겼다/.test(c.t) && /\+20%/.test(c.t) && c.mo.arA === 1 && c.mo.arB === -1, 'win: +20% for me, -20% for the other ' + JSON.stringify(c));
   await until(() => !document.querySelector('.ar-rps'), 5000); await sleep(500);
   c = await ev(() => [...document.querySelectorAll('.ar-mo')].map(x => [x.textContent, x.hidden, x.classList.contains('up')])); A(c.length === 2 && /\+20%/.test(c[0][0]) && !c[0][1] && c[0][2] && /-20%/.test(c[1][0]) && !c[1][1], 'the momentum stays on screen for both ' + JSON.stringify(c)); await shot('mo');
+  // 7.3.2 기술 고르기: 자동이 처음 · 누른 기술을 먼저 · 직접으로 바꾸면 누른 기술만
+  c = await ev(() => { const b = [...document.querySelectorAll('.lvbar button')], r = b.map(x => x.getBoundingClientRect()); return { n: b.map(x => x.querySelector('b').textContent), a: document.querySelector('.lvbar [data-op="a"]').textContent, fit: r.every(q => q.height >= 44 && q.right <= innerWidth && q.bottom <= innerHeight), man: DS.arenaState().D.live.arA.man, live: DS.arenaState().view.liveDuel }; });
+  A(c.n.length >= 5 && /자동/.test(c.a) && c.man === 0 && c.fit && !c.live, 'a record duel has the skill row too, automatic at first ' + JSON.stringify(c)); await shot('pad');
+  c = await ev(() => { const D = DS.arenaState().D, u = D.A, i = u.skills.findIndex(k => !DS.SKILLS[k].ult); u.mp = u.mmp; u.cd = {}; window.__cast = []; const st = D.step; D.step = function () { const e = st.apply(this, arguments); e.forEach(x => { if (x.t === 'skill' && x.id === 'arA') window.__cast.push(x.sk); }); return e; }; document.querySelector('.lvbar [data-op="k"][data-i="' + i + '"]').click(); return { sk: u.skills[i], rsv: u.rsv, pk: D.picked.arA }; });
+  A(c.rsv === c.sk && c.pk === c.sk, 'pressing a skill puts it first'); const pk = c.sk; A(await until(k => window.__cast.length && window.__cast[0] === k, 15000, pk), 'and it is the next skill used (' + pk + ' / ' + await ev(() => window.__cast.join()) + ')');
+  await ev(() => document.querySelector('.lvbar [data-op="a"]').click()); await sleep(300); c = await ev(() => ({ man: DS.arenaState().D.live.arA.man, t: document.querySelector('.lvbar [data-op="a"]').textContent })); A(c.man === 1 && /직접/.test(c.t), 'one press: only what I press ' + JSON.stringify(c)); await ev(() => document.querySelector('.lvbar [data-op="a"]').click());
   // 7.1.1 체력 10배 · 열기 · 패기
   c = await ev(() => { const D = DS.arenaState().D; D.rnAt = D.sim.t + 99; D.sim.t = Math.ceil(D.sim.t / 12) * 12 + 11.6; return { k: D.B.hpK, g: D.grit, t: D.sim.t }; }); A(c.k === 10 && c.g.arB > 1.05 && c.g.arA === 1, 'ten times the health, and the weaker side has grit ' + JSON.stringify(c));
   await until(() => document.querySelector('.ar-heat b.on') && /열기 [3-9]배/.test(document.querySelector('.ar-heat em').textContent), 6000); await sleep(250); await shot('heat');
@@ -57,7 +63,7 @@ module.exports = async function (page, shot, L) {
   // 아무것도 누르지 않으면 저절로 낸다 · 결과만 보기
   await ev(() => { const D = DS.arenaState().D; if (!D.done) D.A.hp = Math.min(D.A.hp, D.A.mhp * 0.39); });
   c = await until(() => { const D = DS.arenaState() && DS.arenaState().D; return !D || D.done || D.rlog.length > 1 ? { n: D ? D.rlog.length : 9 } : null; }, 14000); A(!!c, 'left alone, a hand is thrown for me ' + JSON.stringify(c));
-  await ev(() => { const b = document.querySelector('.ar-ctl [data-ar="tskip"]'); if (b) b.click(); });
+  await ev(() => { const b = document.querySelector('.lvbar [data-ar="tskip"]'); if (b) b.click(); });
   c = await until(() => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? r.textContent.replace(/\s+/g, ' ') : null; }, 9000); await sleep(300); await shot('result');
   A(c && /연습 결투/.test(c) && /기세/.test(c), 'the result card tells the momentum and that it was practice ' + (c || '').slice(0, 140));
   await ev(() => document.querySelector('.ar-res [data-ar="x"]').click()); await sleep(600);

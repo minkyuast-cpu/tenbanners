@@ -50,7 +50,7 @@ DS.rpsAttach = function (D, o) {
   function dist(x, y, f) { return Math.abs(x - f.x) + Math.abs(y - f.y); }
   function step(u) {      // 발놀림 하나. true = 이번 생각은 걸음에 썼다
     if (u.order && u.order.foot) { if (sim.runOrder(u)) return true; u.order = null; u.holdT = 0; }
-    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man)) return false;
+    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man && u.holdT > sim.t)) return false;      // 직접 고를 때도 발놀림은 스스로 한다 (찍은 자리에 막 섰으면 지킨다)
     var f = u === D.A ? D.B : D.A, far = sim.reach(u), d = dist(u.x, u.y, f), dz = sim.dz && sim.dz[u.side], list, i, x, y, k, C = [], want;
     foot[u.id] = sim.t + MV.foot[0] + sim.rand() * (MV.foot[1] - MV.foot[0]);
     if (d > far + 1) return false;      // 아직 다가가는 중이다
@@ -65,7 +65,9 @@ DS.rpsAttach = function (D, o) {
   }
   var show = { arA: { t: 3, n: {}, k: null, at: 0 }, arB: { t: 4.5, n: {}, k: null, at: 0 } };
   function turn(u) {      // 가진 기술을 돌아가며 꺼낸다: 덜 쓴 것 먼저, 같으면 앞의 것(높은 단의 큰 기술)
-    var w = show[u.id]; if (D.live && D.live[u.id].man) return;
+    var w = show[u.id], pk = D.picked; if (pk && pk[u.id] && u.rsv !== pk[u.id]) pk[u.id] = null;      // 고른 기술을 썼다
+    if (pk && pk[u.id] && w.k === pk[u.id]) w.k = null;
+    if (D.live && D.live[u.id].man) return;
     if (w.k && (u.rsv !== w.k || sim.t - w.at > MV.give)) { if (u.rsv === w.k) { sim.reserve(u.id, null); w.n[w.k] = (w.n[w.k] || 0) + 1; } w.k = null; w.t = sim.t + MV.turn * 0.5; }
     if (w.k || u.rsv || sim.t < w.t) return;
     var best = null; (u.skills || []).forEach(function (id) { var K = DS.SKILLS[id]; if (!K || K.ult || u.cd[id] > 0 || (u.mp || 0) < DS.skMpU(u, K)) return; if (best == null || (w.n[id] || 0) < (w.n[best] || 0)) best = id; });
