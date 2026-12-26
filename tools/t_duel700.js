@@ -49,6 +49,10 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => ({ t: document.querySelector('.ar-rps').textContent, mo: DS.arenaState().D.mo })); A(/이겼다/.test(c.t) && /\+20%/.test(c.t) && c.mo.arA === 1 && c.mo.arB === -1, 'win: +20% for me, -20% for the other ' + JSON.stringify(c));
   await until(() => !document.querySelector('.ar-rps'), 5000); await sleep(500);
   c = await ev(() => [...document.querySelectorAll('.ar-mo')].map(x => [x.textContent, x.hidden, x.classList.contains('up')])); A(c.length === 2 && /\+20%/.test(c[0][0]) && !c[0][1] && c[0][2] && /-20%/.test(c[1][0]) && !c[1][1], 'the momentum stays on screen for both ' + JSON.stringify(c)); await shot('mo');
+  // 7.3.3 싸움터가 눌리지 않는다: 그림의 크기 = 보이는 크기, 해설이 길어져도
+  { const q = () => ev(() => { const c = document.querySelector('.ar-cv'), V = DS.arenaState().view; return [V.W, V.H, c.clientWidth, c.clientHeight, c.width / c.clientWidth / (c.height / c.clientHeight)]; });
+    const a = await q(); await ev(() => { document.querySelector('.ar-cast span').textContent = '아주 긴 해설입니다. '.repeat(12); }); const b = await q();
+    A(a[0] === a[2] && a[1] === a[3] && Math.abs(a[4] - 1) < 0.01 && b[3] === a[3], 'the field is not squashed ' + JSON.stringify([a, b])); }
   // 7.3.2 기술 고르기: 자동이 처음 · 누른 기술을 먼저 · 직접으로 바꾸면 누른 기술만
   c = await ev(() => { const b = [...document.querySelectorAll('.lvbar button')], r = b.map(x => x.getBoundingClientRect()); return { n: b.map(x => x.querySelector('b').textContent), a: document.querySelector('.lvbar [data-op="a"]').textContent, fit: r.every(q => q.height >= 44 && q.right <= innerWidth && q.bottom <= innerHeight), man: DS.arenaState().D.live.arA.man, live: DS.arenaState().view.liveDuel }; });
   A(c.n.length >= 5 && /자동/.test(c.a) && c.man === 0 && c.fit && !c.live, 'a record duel has the skill row too, automatic at first ' + JSON.stringify(c)); await shot('pad');

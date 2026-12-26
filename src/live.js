@@ -116,7 +116,7 @@ var T = DS.LIVE_TXT = {
   off: '공식 결투다. 이기면 점수를 얻고 지면 잃는다. 도중에 나가면 진다.', pr: '연습 결투다. 기록에 남지 않는다.',
   noAns: '답이 없다. 상대가 자리에 없는 듯하다.', refused: '상대가 거절했다.', busy: '상대가 지금 싸우는 중이다.', ver: '서로 게임 판이 다르다. 둘 다 새로 고친 뒤 다시 청한다.', gone: '상대가 청을 거두었다.',
   needChamp: '먼저 내 챔프를 전당에 올린다.', needNet: '실시간 결투는 온라인에 로그인해야 한다.', inUse: '이미 실시간 결투를 하는 중이다.', badChamp: '상대의 챔프 기록을 읽지 못했다.',
-  dbNo: '저장소가 실시간 결투의 칸을 받지 않는다. 운영자가 저장소 규칙을 고쳐야 한다.',
+  dbNo: '실시간 도전은 아직 열리지 않았다. 「기록과 도전」으로는 지금 겨룰 수 있다.',
   noteHost: '체력은 10배, 시간이 갈수록 서로 더 아프다. 기술도 직접 누른다.',
   voidT: '두 기기의 싸움이 어긋나 무효가 됐다. 기록도 점수도 없다.', lostT: '상대의 소식이 끊겼다. 여기서부터는 따로 싸운다. 상대 챔프는 자동이다.', byeT: '상대가 나갔다.',
   awayT: '화면이 8초 넘게 멈춰 있었다. 나간 것으로 적혔다.', noOpen: '싸움터를 열지 못했다. 이 판은 없던 일이 된다.',
@@ -461,6 +461,7 @@ function hooks(sess) {
     side: sess.role === 'host' ? 'arA' : 'arB',
     rps: function (a, id) { return !!(sess.core && sess.core.input('r', a, id)); },
     ctlHtml: function () { return '<div class="lvbar"></div>'; },
+    bar: function (D, root) { pad.hud(D, root, performance.now()); },
     begin: function (D) { var c = ensure(D); c.t0 = performance.now(); sess.lastPump = performance.now(); },
     pump: function (D, now, view, root) {
       var c = ensure(D), t = nowMs(), was = sess.lastPump; sess.lastPump = now;

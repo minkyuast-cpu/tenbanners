@@ -131,4 +131,75 @@ DS.openRecast = function (s,redraw) {
   }
   render();
 };
+
+// ── 유니크 30점으로 전설 1점 (7.4.0 주인의 말) ──
+//   안 쓰는 유니크(DS.lootSpare: 잠금 · 유품 · 강화 · 지금 것보다 좋은 것은 뺀다)를 나쁜 것부터 30점 쓴다. 전설은 근린공원과 같은 후보(아직 없는 들판 전설 먼저)
+DS.UNIQ_DRAW = 30;
+DS.uniqPlan = function (s) {
+  var use = [], n = 0, all = 0;
+  DS.lootSpare(s,4).forEach(function (id) {
+    var have = s.gear[id], k = Math.min(have,DS.UNIQ_DRAW - n);
+    all += have;
+    if (k > 0) { use.push({ id:id, n:k }); n += k; }
+  });
+  return { all:all, use:use, ok:n === DS.UNIQ_DRAW, pool:DS.bladesLegPool(s) };
+};
+DS.uniqDraw = function (s,rnd,write) {
+  var p = DS.uniqPlan(s), out = p.ok && p.pool[Math.floor((rnd || Math.random)() * p.pool.length)];
+  if (!out) return null;
+  var old = {}, fields = ['gear','lock','gh'], ok = false;
+  fields.forEach(function (k) { old[k] = s[k]; });
+  try {
+    fields.forEach(function (k) { s[k] = Object.assign({},s[k]); });
+    p.use.forEach(function (x) { s.gear[x.id] -= x.n; if (!(s.gear[x.id] > 0)) delete s.gear[x.id]; });
+    DS.ghTidy(s);
+    if (!DS.lootPut(s,out,{ at:'유니크 제물' }) || !(s.gear[out] > 0)) return null;
+    ok = !write || write() === true;
+    return ok ? out : null;
+  } finally {
+    if (!ok) fields.forEach(function (k) { if (old[k] === undefined) delete s[k]; else s[k] = old[k]; });
+  }
+};
+DS.uniqEntry = function (s) {
+  var p = DS.uniqPlan(s), N = DS.UNIQ_DRAW;
+  return '<button class="rc-entry uq' + (p.ok ? ' ready' : '') + '" data-uniq><span aria-hidden="true"><i></i><i></i><i></i></span><span><b>유니크 제물</b><small>유니크 ' + N + '점으로 전설 1점 뽑기</small></span><strong>' + (p.ok ? '뽑기' : p.all + ' / ' + N) + ' ›</strong></button>';
+};
+DS.openUniqDraw = function (s,redraw) {
+  var U = DS.ui, esc = U.esc, N = DS.UNIQ_DRAW, done = false, start = performance.now();
+  if (DS.townBusy()) return U.toast(DS.townWorkWhy());
+  var o = U.overlay('<section class="rc"></section>', 'center rc-ov'), panel = o.querySelector('.rc'), p = DS.uniqPlan(s);
+  function icon(id,sz) { return DS.iconHtml('gear',id,{size:sz}); }
+  function header(t) { return '<header><h2>' + t + '</h2><button data-close>닫기</button></header>'; }
+  panel.innerHTML = header('유니크 제물') + '<div class="rc-list"><div class="uq-bar"><i style="width:' + Math.min(100,p.all / N * 100) + '%"></i><b>' + Math.min(p.all,N) + ' / ' + N + '</b></div>' +
+    '<p>안 쓰는 유니크 ' + N + '점을 바치면 전설 1점이 나와요. ' + (DS.bladesLegPool(s).some(function (id) { return DS.legFound(s,id) !== 2; }) ? '아직 없는 들판 전설부터 나와요.' : '들판 전설을 모두 갖고 있어서 그 가운데 하나가 나와요.') + '</p>' +
+    '<p>잠근 것, 유품, 강화한 것, 지금 입은 것보다 좋은 것은 세지 않고 쓰지도 않아요.</p>' +
+    (p.ok ? '<p class="rc-loss">아래 ' + N + '점이 사라져요.</p>' : '') +
+    p.use.map(function (x) { return '<div class="rc-item">' + icon(x.id,32) + '<span><b>' + esc(DS.gear(x.id).short) + '</b></span><strong>' + x.n + '점</strong></div>'; }).join('') +
+    '</div><footer><button class="btn wide gold" data-offer' + (p.ok ? '' : ' disabled') + '>' + (p.ok ? N + '점 바치고 뽑기' : (N - p.all) + '점 더 모으면 뽑을 수 있어요') + '</button></footer>';
+  U.hydrate(panel);
+  function prize(out) {
+    if (!o.isConnected || !panel.querySelector('.uq-melt')) return;
+    var best = DS.lootBetter(s,DS.gear(out));
+    U.A('rare');
+    panel.onclick = null;
+    panel.innerHTML = header('새 전설') + '<div class="rc-list rc-prize uq-prize"><div>' + icon(out,66) + '</div><article>' + DS.gearHtml(DS.gear(out),true) + '</article><p>' +
+      (best ? esc(DS.charName(best.ch,s)) + '에게 더 좋은 장비예요. ' : '') + '가방에 잠가 두었어요.</p></div><footer><button class="btn wide gold" data-close>가방으로</button></footer>';
+    U.hydrate(panel);
+  }
+  panel.onclick = function (e) {
+    if (!o.isConnected || done || !e.target.closest('[data-offer]') || !p.ok || performance.now() - start < 300) return;
+    var G = DS.G, live = DS.uniqPlan(s);
+    if (s !== G.save || G.saveStale || DS.townBusy() || JSON.stringify(live) !== JSON.stringify(p)) { o.close(); U.toast('가방과 전투 상태를 다시 확인해 주세요.'); return; }
+    done = true;
+    var out = DS.uniqDraw(s,null,U.persist);
+    if (!out) { done = false; U.toast('저장하지 못해 제물을 돌려놓았어요.'); return; }
+    if (redraw) redraw();
+    // 서른 점이 빛이 되어 한가운데로 모이고, 터지면 전설. 누르면 바로 넘어간다. 결과는 이미 저장되어 있다
+    var ids = [], k = 0; p.use.forEach(function (x) { for (var i = 0; i < x.n; i++) ids.push(x.id); });
+    panel.innerHTML = '<div class="uq-melt" role="status" aria-label="제물을 바치는 중">' + ids.map(function (id) { var a = k * 2.4, r = 70 + k * 2.6; return '<span style="--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r) + 'px;--d:' + (k++ * 34) + 'ms">' + icon(id,30) + '</span>'; }).join('') + '<i></i></div>';
+    U.hydrate(panel); U.A('ok');
+    var t = setTimeout(function () { prize(out); }, U.calm && U.calm() ? 60 : 2300);
+    panel.onclick = function () { clearTimeout(t); prize(out); };
+  };
+};
 })();

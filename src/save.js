@@ -336,6 +336,7 @@ DS.fixSave = function (s) {
   if (gone > 0) { s.gold = (+s.gold || 0) + gone; Object.defineProperty(s, '_goneGold', { value: gone, configurable: true }); }
   if (s.lock != null && (typeof s.lock !== 'object' || Array.isArray(s.lock))) s.lock = {};      // 장비 잠금: 배열이면 JSON 에 남지 않아 잠금이 사라진다
   var soNew = !Array.isArray(s.sortie);      // 2.2.8: 출전 칸이 없던 옛 저장 — 맨 끝(모든 정리 뒤)에 가장 센 둘로
+  if (s.sortieBack != null) { var sbk = s.sortieBack; if (!sbk || typeof sbk !== 'object' || !Array.isArray(sbk.h)) delete s.sortieBack; else s.sortieBack = { h: sbk.h.map(Number).filter(function (h) { return own(s.chars, h); }).slice(0, 2), g: Math.max(0, Math.min(2, Math.round(+sbk.g || 0))) }; }      // 7.4.0
   if (s.sortie != null) {      // 2.2.8 출전 (맹주 밖 가주 둘): [{ h: 가문 번호, m: 가주 번호, n: 이름 }] — 깨진 칸은 걷고, 없으면 DS.sortieFix 가 가장 센 둘로 (옛 저장)
     s.sortie = Array.isArray(s.sortie) ? s.sortie.filter(function (e) { return e && typeof e === 'object' && int(e.h) && own(s.chars, e.h); }).slice(0, 2).map(function (e) { var o = { h: +e.h, m: int(e.m) ? +e.m : 0 }; if (typeof e.n === 'string') o.n = e.n.slice(0, 24); return o; }) : [];
   }
