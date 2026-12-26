@@ -120,8 +120,10 @@ function pathAhead(s, goal) {
   var last = s.eg.roll && s.eg.roll[s.eg.roll.length - 1];
   var banner = '<div class="jr-road"><b>' + (r ? '두 번째 길' : '아는 길') + '</b><span>' +
     (last && last.g === g && last.y > 0 && last.y <= 60 ? esc(DS.standYW(+last.y)) + '의 평화 뒤 · ' : '') + '우리 ' + lv(DS.partyL(s)) + '</span></div>';
+  var sky = DS.egDawnGoal(s);
   return banner + stage(s, goal, (s.pin ? '고른 목표' : '다음 판') + ' · ' + DS.ZONES[goal.zone].name, pathNote(goal)) +
     (note ? '<p class="jr-tip">' + note + '</p>' : '') + grow(s, goal) +
+    '<p class="jr-tip"><b>' + esc(sky.title) + '</b><br>' + esc(sky.text) + '</p>' +
     (more.length ? '<section><h4>이어지는 길</h4>' + more.map(function (sc) {
       var x = DS.egScn(sc.id, g, s);
       return stage(s, x, DS.ZONES[x.zone].name, pathNote(x));
@@ -153,6 +155,8 @@ DS.storybook = function () {
   if (!done.length) return;
   var recap = DS.storySoFar(s);
   var n = progress(s), rows = n ? nightShelf(s) + '<h4>본편</h4>' : '', tabs = '', acts = DS.ACTS;
+  var dawn = DS.egDawn(s);
+  if (dawn) rows = '<button class="jr-end" data-dawn>' + dawn.g + '대째의 아침 · ' + esc(dawn.title) + ' ›</button>' + rows;
   rows += '<button class="jr-end dr-run" data-run-drama>첫 장면부터 이어 보기 ▷</button>';
   for (var i = 0; i < acts.length; i++) {
     var start = acts[i].a, end = acts[i].z;
@@ -179,6 +183,11 @@ DS.storybook = function () {
     var b = e.target.closest('button');
     if (!b || !o.isConnected || s !== G.save) return;
     var d = b.dataset;
+    if (b.hasAttribute('data-dawn') && dawn) {
+      U.A('tap');
+      U.story(dawn.lines, null, dawn.title, { shot: { id: 33, gen: dawn.g, dawn: dawn } });
+      return;
+    }
     if (d.night) {
       var page=nightPage(s,+d.night);
       if (page) {
