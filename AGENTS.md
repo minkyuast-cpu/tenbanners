@@ -150,6 +150,7 @@
 | 불 켜진 집 | 5.64.0. 서막의 이천 년은 6.0부터 `prolart.js` 의 `years` 가 그린다 (`daejeon.js` 의 `DS.daejeonYears` 는 서막에서는 쓰지 않는다 · `t_years` 가 본다). 고리와 불씨의 내력은 lore.js와 story2.js, 줄거리는 storytrail.js, 확인은 tools/t_prologue.js, tools/t_years.js와 tools/t_story.js. |
 | 줄 끝 좀 잡아 줘 | 5.64.0. outfit.js의 DS.outfitRoutes는 기본 장비 추천과 함께 실제 기술을 살리는 차림을 찾는다. game.js는 기술 봉인과 장비 교체를 반영하며 impact.js는 두 창의 궤적을 그린다. 확인은 tools/h_twohands.js, tools/t_twohands.js. |
 | 셋, 하면 흩어져! | 5.61.6. 본편의 비키기를 위로 밀면 sidestep.js의 DS.sideGroup이 같은 공격 예고에 걸린 동료의 길까지 견준다. 같은 비용과 노출 안에서 경로를 나누며 실제 이동은 평소의 명령을 쓴다. 확인은 tools/h_fieldcraft.js, tools/t_fieldcraft.js. |
+| 기차가 다시 간다 | 7.2.2. 33화에서 저쪽 별 둘이 켜진다. 그 뒤 서른두 곳을 모두 이길 때마다 하나씩 켠다. 끊긴 대와 마지막 물결은 세지 않는다. 열 개 뒤에는 교대한다. 끝난 장 하나만 선택과 함께 `eg.dawn`에 둔다(없어도 됨). `endgame.js`의 `egDawnGoal`은 이번 장의 예고, `egDawn`은 맺음과 다시 보기, `drama.js`의 `PIC.morning`은 그림. 글은 `docs/story6/ep/gen.js`에서 고친다. 시험은 `h_daybreak`, `t_daybreak`. |
 | 이제 우리 보여요? | 5.61.5. 다음 대의 「문 앞 식당」은 전민동 회관의 인형극. 지난 대와 이번 대의 답, 첫 승리 유품은 journey.js의 springChapter에서 읽고 homeward.js의 homeStage에서 그린다. 대마다 첫 입장은 endgame.js가 전투 전임을 drama.js에 알린다. 대사와 무대 검사는 tools/t_doorstep.js. |
 | 이번엔 내가 마중 갈게 | 5.61.4. 나루와 벨마르가 3화의 약속과 17화의 손짓을 기억한다. 6·17·20·32화와 엔딩은 `src/story2.js`, 실제 공격을 보낸 길은 `src/returnstage.js`의 `watchLines`에서 읽는다. `tools/t_reunion.js`로 갈림 24가지와 마중·저녁상 그림 14장을 확인한다. |
 | 파 뺀 거, 이거 네 거야 | 5.61.3. 29~32화와 엔딩. 수문에서 8화 빨간 배, 회관에서 4화 길을 기억한다. `src/story2.js`의 `seatEnding`이 후계 의식 전의 빈자리를 확인한다. `src/stage.js`의 첫 엔딩도 다시 보기와 같은 소품을 쓴다. `tools/t_lastseat.js`로 38장과 전사 기록, 갈림, 줄 수를 확인한다. |

@@ -72,6 +72,7 @@ DS.chSet = function (s, n, k, sc) {
     if (old) c.back = old;
   }
   c[n] = k; if (s.chPend && +s.chPend.n === +n) delete s.chPend;
+  if (DS.egDawnAnswer && completed(s, DS.egGen(s))) DS.egDawnAnswer(s, n, k);
   return give(s, n, k, sc || (DS.scn ? DS.scn(n) : null));
 };
 // 순서가 자유로운 장에서는 갈림길이 서른 번째 승리일 수 있다.
