@@ -50,7 +50,7 @@ module.exports = async function (page, shot, L) {
       const result = frame.apply(this,arguments);
       if (dt > 0 && this.sim && this.sim.expRound) {
         const key = document.querySelector('.xe-review:not(.ghost)') ? 'review' : 'battle';
-        tempo[key].push(Math.abs(elapsed / dt - 1.5) < 1e-6 && this.spd === 1.5);
+        tempo[key].push(Math.abs(elapsed / dt - 1) < 1e-6 && this.spd === 1);
       }
       return result;
     };
@@ -81,7 +81,7 @@ module.exports = async function (page, shot, L) {
   A(await ev(() => {
     restoreTempo();
     return [tempo.battle,tempo.review].every(group => group.length && group.every(Boolean));
-  }),'battle and replay simulation and visuals all run at 1.5x');
+  }),'battle and replay simulation and visuals all run at 1x');
   A(await ev(()=>[...document.querySelectorAll('.xe-review .ev-history polyline')].every(p=>p.points.length>2)),'both health curves drawn');
   await shot('replay');
   await play('again'); await play('back');

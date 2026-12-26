@@ -205,8 +205,8 @@ module.exports = async (page, shot, L, env) => {
   const cast0 = c.cast;
   A(await ev(() => {
     const keys = [...document.querySelectorAll('.ar-ctl [data-ar]')];
-    return keys.map(b => b.dataset.ar).join() === 'pause,quit' && DS.arenaState().view.spd === 1.5;
-  }), 'arena runs at 1.5x with pause and quit');
+    return keys.map(b => b.dataset.ar).join() === 'pause,quit' && DS.arenaState().view.spd === 1;      // 8.1.2: 1배속
+  }), 'arena runs at 1x with pause and quit');
   c = await waitFor(() => { var r = document.querySelector('.ar-res:not([hidden])'); return r ? { cast: document.querySelector('.ar-cast span').textContent, res: r.innerText.replace(/\s+/g, ' ').slice(0, 40) } : null; }, null, 120000);
   A(c && c.cast && c.cast !== cast0 && /(승리|이겼습니다|넘어졌습니다|판정)/.test(c.cast), 'the commentary follows the fight to the end: 「' + (c && c.cast) + '」 (' + (c && c.res) + ')');
   await shot('arena_result');

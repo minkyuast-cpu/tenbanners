@@ -32,10 +32,10 @@ module.exports = async function (p,shot,L) {
   });
   await tap('[data-homekit="0"]');await see('knot');
   const left=await state();
-  A(await fits() && left[2] && !left[5] && left[6] && left[7] && !left[8],'유품 착용과 실제 둔화 '+JSON.stringify(left));
+  A(await fits() && left[2] && !left[5] && left[6] && !left[7] && !left[8],'유품 착용과 실제 둔화 '+JSON.stringify(left));
   await tap('[data-homekit="1"]');await see('bag');
   const right=await state();
-  A(await fits() && !right[2] && right[4]===left[4] && right[5]===1 && right[6] && right[7] && right[8] && right[0]>left[0],'첫 칼과 가방에 남긴 유품 '+JSON.stringify(right));
+  A(await fits() && !right[2] && right[4]===left[4] && right[5]===1 && right[6] && !right[7] && right[8] && right[0]>left[0],'첫 칼과 가방에 남긴 유품 '+JSON.stringify(right));
   await tap('[data-tactics]');await wait(360);
   A(await ev(()=>{const r=document.querySelector('.tacrow').getBoundingClientRect();return r.top>=0 && r.top<innerHeight;}),'작전으로 바로 이동');
   await tap('[data-homekit="0"]');

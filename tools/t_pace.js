@@ -12,7 +12,7 @@ module.exports = async function (p,shot,L) {
     rates.push(DS.Save.read(JSON.stringify(s)).opt.speed);
     return {rates:rates,button:!!document.querySelector('#bSpeed,[data-ar="spd"],[data-ev="speed"]')};
   });
-  L.assert(!state.button && state.rates.every(function (x) { return x===1.5; }),'새 판과 이어 하기 '+JSON.stringify(state));
+  L.assert(!state.button && state.rates.every(function (x) { return x===1; }),'새 판과 이어 하기 '+JSON.stringify(state));
   await L.edit(p,function () {
     ['combat','tele','mdead','idle','autoTip','rest','stance','shade','trio'].forEach(function (k) { s.seen[k]=1; });
     s.opt.hunt=false; s.opt.fxq='full';
@@ -29,7 +29,7 @@ module.exports = async function (p,shot,L) {
     v.frame=function (dt) {
       var r=f.apply(this,arguments);
       if (elapsed && dt>0 && !g.hold) {
-        if (Math.abs(elapsed/dt-1.5)>0.00001 || v.spdV!==1.5) throw Error('걷기와 그림의 빠르기가 다르다');
+        if (Math.abs(elapsed/dt-1)>0.00001 || v.spdV!==1) throw Error('걷기와 그림의 빠르기가 다르다');
         elapsed=0;
         if (++seen>=8) { s.update=old; v.frame=f; g.pause=true; window.paceDone=seen; }
       }
