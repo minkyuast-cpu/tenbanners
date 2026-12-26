@@ -49,7 +49,7 @@ function ult(sid, big, who, o) {
 }
 
 // ───────── 나이트 킹 · 일어나는 망자 / 긴 밤 ─────────
-//   보통: 얼음 창을 한 바퀴 휘둘러 벤 뒤, 화면을 덮는 눈보라 벽이 밀려오고 그 안에 푸른 눈빛 수십 쌍이 켜진다. 앞줄 셋만 뼈와 해진 옷의 망자로 일어난다. 각성: 끝에 얼음 왕관을 쓴 큰 얼굴 그림자가 눈보라 위로 떠오른다
+//   보통: 얼음 창을 한 바퀴 휘둘러 벤 뒤, 화면을 덮는 눈보라 벽이 밀려오고 그 안에 푸른 눈빛 수십 쌍이 켜진다. 각성: 끝에 눈보라 속 어둠으로 얼굴이 떠오른다 (이마에서 솟은 얼음 가시 다섯, 움푹한 뺨, 푸른 두 눈만)
 var NK = { ice: '#bfe8ff', pale: '#f0fbff', shaft: '#3a4a5a', bone: '#c8ccd4', boneD: '#6a707a', rag: '#2a3038', ragL: '#4a5260', eye: '#7ae4ff', snow: ['#1a2438', '#4a5a78', '#b8c8e0'], night: '#0a1428' };
 X.kind('nk_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레를 한 바퀴 휘두르는 얼음 창과 그 자국
   var q = out(u01(f * 1.6)), a0 = p.a0 - PI * 0.6, an = a0 + q * TAU, a = f < 0.7 ? 1 : (1 - f) / 0.3, R = p.r;
@@ -70,26 +70,14 @@ X.kind('nk_storm', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화
     for (i = 0; i < m; i++) { exx = x + (hs(i, 9) - 0.5) * 170; eyy = y - 10 - hs(i, 11) * 56; var on = (V.calmN ? 1 : (sin(el * 3 + i) > -0.85 ? 1 : 0)); if (!on || hs(i, 13) * 0.4 > u01((el - 0.4) / 0.4)) continue; g.moveTo(exx - 0.8, eyy); g.arc(exx - 2.4, eyy, 1.6, 0, TAU); g.moveTo(exx + 4, eyy); g.arc(exx + 2.4, eyy, 1.6, 0, TAU); } g.fill(); }
   g.globalAlpha = 1;
 } });
-function wight(g, a, sw) {      // 앞줄의 망자: 해진 옷자락 · 해골 · 갈비 · 앙상한 두 팔 · 푸른 눈
-  g.globalAlpha = a; g.fillStyle = NK.rag; cv(g, [[-7, -22], [7, -22], [10, -8], [11, 2], [6, -2], [3, 3], [-1, -1], [-5, 3], [-9, -1], [-10, -8]]); g.fill();
-  g.fillStyle = NK.ragL; cv(g, [[-5, -21], [3, -21], [5, -8], [1, -4], [-4, -6]]); g.fill();
-  g.strokeStyle = NK.boneD; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -20); g.quadraticCurveTo(-13, -26 - sw * 3, -12, -34 - sw * 2); g.moveTo(6, -20); g.quadraticCurveTo(13, -27 + sw * 3, 11, -35 + sw * 2); g.stroke();
-  g.strokeStyle = NK.bone; g.lineWidth = 1.2; g.stroke(); g.beginPath(); for (var i = 0; i < 3; i++) { g.moveTo(-3.5, -18 + i * 2.6); g.quadraticCurveTo(0, -16.5 + i * 2.6, 3.5, -18 + i * 2.6); } g.stroke(); g.lineCap = 'butt';
-  g.fillStyle = NK.boneD; cv(g, [[-5, -30], [5, -30], [5, -24], [2, -21], [-2, -21], [-5, -24]]); g.fill(); g.fillStyle = NK.bone; cv(g, [[-4, -30], [4, -30], [4, -25], [1.5, -22], [-1.5, -22], [-4, -25]]); g.fill();
-  dot(g, -1.8, -26.5, 1.4, NK.eye, a); dot(g, 1.8, -26.5, 1.4, NK.eye, a);
-}
-X.kind('nk_dead', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 앞줄 셋이 땅에서 일어난다 (땅 밑은 가린다)
-  var el = f * p.dur, a = 1 - u01((el - p.dur + 0.35) / 0.35), i;
-  for (i = 0; i < 3; i++) { var up = out(u01((el - 0.08 * i) / 0.4)), wx = x + p.s * (22 - (i - 1) * 6), wy = y + (i - 1) * 12, sw = V.calmN ? 0 : sin(el * 7 + i);
-    if (up <= 0) continue; oval(g, wx, wy + 1, 10, 3.5, NK.night, 0.5 * a);
-    g.save(); g.beginPath(); g.rect(wx - 22, wy - 56, 44, 56); g.clip(); frame(g, wx, wy + (1 - up) * 44, 0, function () { g.scale(p.s * 1.35, 1.35); wight(g, a, sw); }); g.restore(); }
-  g.globalAlpha = 1;
-} });
-X.kind('nk_face', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 얼음 왕관을 쓴 큰 얼굴 그림자
-  var up = out(f * 2.5), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.8;
-  frame(g, x, y - 8 - up * 12, 0, function () { g.scale(up * 1.4, up * 1.4); g.globalAlpha = a; g.fillStyle = NK.night; cv(g, [[-14, -20], [14, -20], [16, -4], [11, 12], [4, 18], [-4, 18], [-11, 12], [-16, -4]]); g.fill(); g.strokeStyle = NK.ice; g.lineWidth = 1; g.stroke();
-    g.fillStyle = NK.ice; g.globalAlpha = a * 0.9; cv(g, [[-15, -18], [-12, -34], [-8, -22], [-4, -38], [0, -24], [4, -38], [8, -22], [12, -34], [15, -18], [0, -15]]); g.fill();
-    g.globalAlpha = a; g.fillStyle = NK.eye; cv(g, [[-9, -4], [-3, -6], [-3, -2], [-8, -1]]); g.fill(); cv(g, [[9, -4], [3, -6], [3, -2], [8, -1]]); g.fill(); dot(g, 0, -4, 16, NK.eye, a * 0.12); });
+X.kind('nk_face', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 눈보라 속 어둠으로 떠오르는 얼굴: 윤곽선 없이, 이마에서 솟은 얼음 가시 다섯 · 움푹한 뺨 · 푸른 두 눈
+  var up = out(f * 2.5), a = (f < 0.6 ? 1 : (1 - f) / 0.4), i;
+  frame(g, x, y - 14 - up * 10, 0, function () { g.scale(1.6, 1.6);
+    g.globalAlpha = a * 0.35; g.fillStyle = NK.night; cv(g, [[-18, -14], [18, -14], [19, 2], [13, 16], [0, 24], [-13, 16], [-19, 2]]); g.fill();
+    g.globalAlpha = a * 0.7; cv(g, [[-12, -12], [12, -12], [12, 0], [7, 12], [0, 18], [-7, 12], [-12, 0]]); g.fill();
+    g.globalAlpha = a * 0.5; g.fillStyle = '#000000'; cv(g, [[-11, 2], [-6, 4], [-5, 12], [-9, 8]]); g.fill(); cv(g, [[11, 2], [6, 4], [5, 12], [9, 8]]); g.fill();
+    for (i = 0; i < 5; i++) { var bx = (i - 2) * 5, h = (16 + (2 - abs(i - 2)) * 8) * up; g.globalAlpha = a * 0.85; g.fillStyle = NK.ice; cv(g, [[bx - 2.4, -11], [bx + (i - 2) * 1.2, -11 - h], [bx + 2.4, -11]]); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = NK.pale; cv(g, [[bx - 0.6, -12], [bx + (i - 2) * 1.2, -11 - h * 0.85], [bx + 1, -12]]); g.fill(); }
+    dot(g, -5, -3, 7, NK.eye, a * 0.2 * up); dot(g, 5, -3, 7, NK.eye, a * 0.2 * up); g.globalAlpha = a; g.fillStyle = NK.eye; cv(g, [[-8, -3], [-3, -4.4], [-2.4, -2], [-7, -1.4]]); g.fill(); cv(g, [[8, -3], [3, -4.4], [2.4, -2], [7, -1.4]]); g.fill(); });
   g.globalAlpha = 1;
 } });
 function nightking(sid, big) {
@@ -102,8 +90,8 @@ function nightking(sid, big) {
     beat: function (c, i, last) {
       c.hits(function (x, y) { c.burst(x, y - 0.3, [NK.pale, NK.ice, NK.bone], last ? 5 : 3, { spd: 50, up: 26, life: 0.45 }); }, 8);
       if (!last) { c.sfx('iceBreak').shake(0.16); return; }
-      var s = c.dx < -0.01 ? -1 : 1; c.fx('nk_dead', { x: c.ux, y: c.uy + 0.2, s: s, dur: 1.2 }); c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, NK.eye, 0.6, 0.6);
-      if (big) c.at(0.25, function () { c.fx('nk_face', { x: c.ux + s * 3, y: c.uy, dur: 1 }); });
+      var s = c.dx < -0.01 ? -1 : 1; c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, NK.eye, 0.6, 0.6);
+      if (big) c.at(0.15, function () { c.fx('nk_face', { x: c.ux + s * 3, y: c.uy, dur: 1.1 }); });
     } });
 }
 nightking('w_nightking', false); nightking('w_nightking_x', true);
@@ -267,24 +255,23 @@ function mcgonagall(sid, big) {
 mcgonagall('w_mcgonagall', false); mcgonagall('w_mcgonagall_x', true);
 
 // ───────── 벨라트릭스 레스트레인지 · 크루시오 / 미친 웃음 ─────────
-//   보통: 굵은 검보랏빛 번개가 가시덤불처럼 갈라져 적마다 뻗어 휘감고, 둘째 박자에 한 번 더. 그 뒤로 풀어헤친 머리의 그림자가 고개를 젖히고 웃는다. 각성: 번개가 더 굵고 가지가 많고, 웃음의 그림자가 더 크다
+//   보통: 적마다 굵은 검보랏빛 번개 한 줄기가 세 번 꺾여 꽂히고 그 자리에서 가시가 돋는다. 둘째 박자에 한 번 더. 그 위로 부풀어 오른 곱슬머리의 머리와 어깨가 턱을 젖히고 입을 벌려 웃는다. 각성: 번개가 더 굵고 웃는 얼굴이 더 크다
 var BL = { core: '#f0c8ff', mid: '#9a3ad8', deep: '#2a0838', glow: '#c86aff', hair: '#120814', hairL: '#3a1a44' };
-X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 가시덤불처럼 갈라지며 맞은 이에게 뻗어 휘감는 번개
-  var t = follow(V, p), x0 = x + p.s * 6, y0 = y - 14, dx = t[0] - x0, dy = t[1] - 10 - y0, D = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / D, ny = dx / D, go = out(f * 5), a = f < 0.55 ? 1 : (1 - f) / 0.45, k = V.calmN ? 0 : Math.floor(f * 14), P = [[x0, y0]], j, w, b;
-  for (j = 1; j <= 9; j++) { var q = j / 9 * go, o = j < 9 ? (hs(j + k * 7, p.sd) - 0.5) * 18 : 0; P.push([x0 + dx * q + nx * o, y0 + dy * q + ny * o]); }
-  for (w = 0; w < 3; w++) { g.globalAlpha = a * [0.35, 1, 1][w]; g.strokeStyle = [BL.glow, BL.deep, BL.core][w]; g.lineWidth = [9, 5, 1.6][w] * p.sz; g.lineJoin = 'round'; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (j = 1; j < P.length; j++) g.lineTo(P[j][0], P[j][1]);
-    if (w) for (j = 2; j < P.length - 1; j += 2) { b = (hs(j, p.sd + 3) - 0.5) * 2; g.moveTo(P[j][0], P[j][1]); g.lineTo(P[j][0] + nx * 12 * b + dx / D * 6, P[j][1] + ny * 12 * b + dy / D * 6); g.lineTo(P[j][0] + nx * 16 * b + dx / D * 3, P[j][1] + ny * 16 * b + dy / D * 3 - 3); } g.stroke(); }
-  if (go >= 1) for (w = 0; w < 2; w++) { g.globalAlpha = a; g.strokeStyle = w ? BL.core : BL.deep; g.lineWidth = w ? 1.4 : 4; g.beginPath(); for (j = 0; j <= 24; j++) { var th = j / 24 * TAU * 2 + f * 9, r = 9 - j * 0.15; g.lineTo(t[0] + cos(th) * r, t[1] - 4 - j * 0.9 + sin(th) * r * 0.35); } g.stroke(); }
-  g.lineJoin = 'miter'; g.globalAlpha = 1;
+X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적마다 굵은 한 줄기가 세 번 꺾여 꽂히고, 꽂힌 자리에서 가시가 돋는다
+  var t = follow(V, p), x0 = x + p.s * 6, y0 = y - 16, ex = t[0], ey = t[1] - 8, dx = ex - x0, dy = ey - y0, D = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / D, ny = dx / D, go = out(u01(f / 0.25)), a = f < 0.6 ? 1 : (1 - f) / 0.4, o = (hs(p.sd, 3) - 0.5) * 2;
+  var P = [[x0, y0], [x0 + dx * 0.33 + nx * 16 * o, y0 + dy * 0.33 + ny * 16 * o], [x0 + dx * 0.66 - nx * 14 * o, y0 + dy * 0.66 - ny * 14 * o], [ex, ey]], L = go * 3, j, w;
+  for (w = 0; w < 3; w++) { g.globalAlpha = a * [0.35, 1, 1][w]; g.strokeStyle = [BL.glow, BL.deep, BL.core][w]; g.lineWidth = [11, 6, 2][w] * p.sz; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0);
+    for (j = 1; j <= 3; j++) { var u = Math.min(1, L - (j - 1)); if (u <= 0) break; g.lineTo(P[j - 1][0] + (P[j][0] - P[j - 1][0]) * u, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * u); } g.stroke(); }
+  var th = u01((f - 0.22) / 0.2); if (th > 0) for (j = 0; j < 6; j++) { var an = -PI / 2 + (j - 2.5) * 0.45, l = (8 + hs(j, p.sd) * 7) * th * p.sz; frame(g, ex, ey + 6, an, function () { g.globalAlpha = a; g.fillStyle = BL.deep; pg(g, [[-2.6, 0], [0, -l], [2.6, 0]]); g.fill(); g.fillStyle = BL.core; pg(g, [[-0.8, -1], [0, -l * 0.85], [0.8, -1]]); g.fill(); }); }
+  g.lineJoin = 'miter'; g.lineCap = 'butt'; g.globalAlpha = 1;
 } });
-X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뒤에서 고개를 젖히고 웃는 옆얼굴의 그림자: 벌린 입 · 풀어헤친 머리
-  var up = out(f * 3), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.85, sh = V.calmN ? 0 : sin(f * 50) * 1.2, i;
-  frame(g, x + p.s * 2, y - 40 + sh, 0, function () { g.scale(p.s * p.sz * up, p.sz * up); g.globalAlpha = a;
-    g.strokeStyle = BL.hair; g.lineCap = 'round';
-    for (i = 0; i < 8; i++) { g.lineWidth = 4 - i * 0.3; g.beginPath(); var hx = -2 - i * 1.5, hy = -24 + i * 4; g.moveTo(hx, hy); g.bezierCurveTo(hx - 12, hy - 4 + sin(f * 10 + i) * 4, hx - 18, hy + 12, hx - 26 - i * 2, hy + 22 + (i % 3) * 4); g.stroke(); }
-    g.lineCap = 'butt'; var F = [[-4, 26], [6, 26], [7, 8], [14, 1], [16, -3], [9, -6], [17, -9], [19, -15], [16, -19], [11, -25], [0, -27], [-9, -19], [-7, 6]];
-    g.fillStyle = BL.hair; pg(g, F); g.fill(); g.strokeStyle = BL.glow; g.lineWidth = 1.2; g.stroke();
-    g.fillStyle = BL.hairL; cv(g, [[2, -24], [10, -22], [14, -17], [8, -14], [2, -16]]); g.fill(); g.fillStyle = BL.core; g.globalAlpha = a * 0.9; cv(g, [[10, -15], [14, -17], [13, -13]]); g.fill(); });
+X.kind('bl_laugh', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 떠오른 머리와 어깨: 부풀어 오른 곱슬머리 · 뒤로 젖힌 턱 · 벌린 입 (옆얼굴)
+  var up = out(f * 3), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.9, sh = V.calmN ? 0 : sin(f * 50) * 1.2, i;
+  frame(g, x + p.s * 18, y - 14 + sh, 0, function () { g.scale(p.s * p.sz * up, p.sz * up); g.globalAlpha = a; g.fillStyle = BL.hair;
+    g.beginPath(); for (i = 0; i < 11; i++) { var t = PI * 0.55 + i * PI * 1.25 / 10, r = 15 + (i % 2) * 4; g.moveTo(-4 + cos(t) * r + 7, -12 + sin(t) * r); g.arc(-4 + cos(t) * r, -12 + sin(t) * r, 7, 0, TAU); } g.fill(); g.strokeStyle = BL.glow; g.lineWidth = 1.2; g.globalAlpha = a * 0.7; g.stroke(); g.globalAlpha = a;
+    cv(g, [[-22, 30], [-14, 14], [-4, 10], [6, 12], [18, 18], [24, 30]]); g.fill();
+    g.fillStyle = BL.hairL; pg(g, [[-2, 12], [-4, -2], [-2, -14], [6, -20], [12, -24], [16, -20], [14, -16], [18, -13], [14, -10], [17, -6], [10, -8], [9, -2], [4, 4], [3, 12]]); g.fill(); g.strokeStyle = BL.core; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#05020a'; pg(g, [[12, -14], [17, -12.5], [14, -8.5]]); g.fill(); g.fillStyle = BL.core; dot(g, 9, -18.5, 1.3, BL.core, a); });
   g.globalAlpha = 1;
 } });
 function bellatrix(sid, big) {
@@ -294,7 +281,7 @@ function bellatrix(sid, big) {
       (c.ids || []).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('bl_bolt', { x: c.ux, y: c.uy, s: s, tid: id, lx: q[0], ly: q[1], sz: big ? 1.3 : 1.05, sd: 3 + j + i * 5, dur: 0.5 }); });
       c.hits(function (x, y) { c.burst(x, y - 0.4, [BL.core, BL.mid, BL.deep], 5, { spd: 50, up: 20, life: 0.4 }); }, 6);
       if (!last) { c.sfx('thunder').shake(0.18).flash(BL.glow, 0.05); return; }
-      c.fx('bl_laugh', { x: c.ux, y: c.uy, s: s, sz: big ? 1.5 : 1.2, dur: 0.9 }); c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, BL.glow, 0.6, 0.5);
+      c.fx('bl_laugh', { x: c.ux, y: c.uy, s: s, sz: big ? 1.25 : 1.05, dur: 0.95 }); c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, BL.glow, 0.6, 0.5);
     } });
 }
 bellatrix('w_bellatrix', false); bellatrix('w_bellatrix_x', true);
