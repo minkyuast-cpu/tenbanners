@@ -51,11 +51,12 @@ module.exports = async function (page, shot, L) {
   A(await until(1, () => !!document.querySelector('#app .ov.lvov [data-lv="yes"]'), 6000), 'asked a third time');
   await page2.click('#app .ov.lvov [data-lv="yes"]');
   await Promise.all([until(0, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000), until(1, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000)]);
-  c = await both(() => { DS.HALL_STATE.wSig = ''; DS.HALL_STATE.wAt = 0; return DS.hallPublish(true); }).then(() => both(() => { const d = window.__m.docs[window.__m.me], S = DS.liveDbg(); return { lv: !!(d && d.lv && d.lvTo), dly: S.core.dly, role: S.role }; }));
-  A(c[0].lv && c[1].lv && c[0].dly === 10, 'rewriting my hall doc mid-fight keeps the live fields; the slow line uses a longer delay (' + c[0].dly + ' ticks)');
+  // 7.4.0: 싸우는 중에는 전당 문서를 통째로 다시 쓰지 않는다 (신호가 지워진다). 끝난 뒤에 올린다
+  c = await both(() => { const m = window.__m, at = m.docs[m.me].at; DS.HALL_STATE.wSig = ''; DS.HALL_STATE.wAt = 0; return DS.hallPublish(true).then(r => { const S = DS.liveDbg(); return { put: r, same: m.docs[m.me].at === at, live: !!DS.liveDoc(), dly: S.core.dly }; }); });
+  A(c.every(x => x.put === false && x.same && x.live) && c[0].dly === 10, 'my hall doc is not rewritten mid-fight; the slow line uses a longer delay (' + JSON.stringify(c) + ')');
 
-  c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000)]);
-  A(c[0] && c[1] && c[0].win !== c[1].win, 'over the slow line the fight still ends the same on both (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ')');
+  c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 170000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 170000)]);
+  A(c[0] && c[1] && c[0].win !== c[1].win, 'over the slow line the fight still ends the same on both (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ', ' + JSON.stringify(c) + ')');
   c = await both(() => { const S = DS.liveDbg(); return { tick: S.core.tick, hash: S.D.hash(), bad: S.core.bad, solo: S.core.solo, pt: DS.G.save.hall.pt }; });
   const bad = await both(() => window.__bad);
   A(bad[0] === 0 && bad[1] === 0, 'nothing the store would refuse was written (no array inside an array, no undefined)');

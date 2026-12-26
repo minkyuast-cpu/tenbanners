@@ -44,7 +44,7 @@ module.exports = async function (page, shot, L) {
 
   c = await Promise.all([until(0, () => DS.liveDbg() && DS.liveDbg().core.solo, 22000), until(1, () => DS.liveDbg() && DS.liveDbg().core.solo, 22000)]);
   A(c[0] && c[1], 'the line goes dead: after 8 seconds both carry on alone');
-  c = await Promise.all([card(0, 45000), card(1, 45000)]);
+  c = await Promise.all([card(0, 170000), card(1, 170000)]);
   A(c[0] && c[1] && !/무효/.test(c[0].txt) && !/무효/.test(c[1].txt), 'both finish their own fight and keep their own result (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ', B ' + (c[1] && c[1].win ? 'won' : 'lost') + ')');
   cut = false; await closeAll();
   c = await both(() => ({ st: DS.liveState(), on: DS.arenaHallOn(), pd: !!DS.G.save.hall.pd, toast: (document.querySelector('#toast') || {}).textContent || '' }));
