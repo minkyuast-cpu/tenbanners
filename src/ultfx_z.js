@@ -51,7 +51,7 @@ function ult(sid, big, who, o) {
 }
 
 // ───────── 웬즈데이 아담스 · 손의 장난 / 네버모어 ─────────
-//   보통: 손목에서 잘린 커다란 하얀 손 하나가 옆모습으로 손가락을 다리 삼아 적들 앞을 달려 지나가며 하나씩 잡아채고, 둘째 박자에 초록 독 방울이 흩뿌려진다. 각성: 흩어져 날던 까마귀들이 적들 위에서 큰 까마귀 하나로 모여 날개를 펴고 운다
+//   보통: 손목에서 잘린 커다란 하얀 손 하나가 옆모습으로 손가락을 다리 삼아 적들 앞을 달려 지나가며 하나씩 잡아채고, 둘째 박자에 초록 독 방울이 흩뿌려진다. 각성: 옆으로 나는 큰 까마귀 하나가 날개를 두 번 치며 적들 위로 화면을 가로지른다
 var WD = { hand: ['#8a8478', '#e8e2d6', '#fffaf0'], cut: '#7a1a2a', poison: '#6ad84a', poisonD: '#1a4a1a', crow: ['#06050a', '#1c1824', '#4a4058'], eye: '#c8a8ff' };
 function hand(g, run, a) {      // 옆모습의 잘린 손: 손등 · 손가락 넷의 다리 · 엄지 · 손목의 잘린 면 (앞이 +x)
   g.globalAlpha = a; g.lineCap = 'round';
@@ -64,20 +64,24 @@ X.kind('wd_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰�
   var q = u01(f / 0.85), a = f < 0.85 ? 1 : (1 - f) / 0.15, bx = x + p.s * (-10 + q * p.len), by = y + 6 - abs(sin(q * PI * 5)) * 4, run = V.calmN ? 0 : f * 50;
   frame(g, bx, by, 0, function () { g.scale(p.s * 1.7, 1.7); hand(g, run, a); }); g.globalAlpha = 1;
 } });
-function crow(g, fl, a) { tone3(g, a, WD.crow, function (k) { cv(g, [[16, -2], [8, -6 * k], [-6, -4 * k], [-22, 2], [-8, 4 * k], [8, 4 * k]]); }); g.globalAlpha = a; g.fillStyle = WD.crow[1]; g.strokeStyle = WD.eye; g.lineWidth = 0.8;
-  for (var s = -1; s <= 1; s += 2) { cv(g, [[4, -2], [-2, -22 * fl * s - 4 * s + 2], [-14, -30 * fl * s], [-24, -20 * fl * s], [-10, -4 * s], [-2, 0]]); g.fill(); g.stroke(); }
-  g.fillStyle = WD.crow[0]; cv(g, [[16, -3], [24, -1], [16, 1]]); g.fill(); dot(g, 12, -3, 1.2, WD.eye, a); }
-X.kind('wd_raven', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 흩어진 까마귀들이 모여 큰 까마귀 하나가 된다
-  var el = f * p.dur, mg = out(u01((el - 0.2) / 0.45)), a = f < 0.82 ? 1 : (1 - f) / 0.18, fl = V.calmN ? 0.6 : sin(el * 9), i, cy = y - 26;
-  if (mg < 1) for (i = 0; i < (p.lean ? 5 : 8); i++) { var t = i * TAU / 8 + el * 3, r = 60 * (1 - mg); frame(g, x + cos(t) * r, cy + sin(t) * r * 0.4, 0, function () { g.scale(0.5, 0.5); crow(g, sin(el * 30 + i), a * (1 - mg)); }); }
-  if (mg > 0) frame(g, x, cy + (V.calmN ? 0 : sin(el * 4) * 2), 0, function () { g.scale(p.s * 1.3 * mg, 1.3 * mg); crow(g, fl, a); });
-  g.globalAlpha = 1;
+function crow(g, fl, a) {      // 옆으로 나는 까마귀 (앞이 +x): 둥근 머리 · 굵은 부리 · 몸 · 부채꼴 꼬리 · 깃 다섯의 펼친 날개 (fl: 1 위 · -1 아래)
+  g.globalAlpha = a; g.fillStyle = WD.crow[0]; pg(g, [[-14, 0], [-26, -5], [-28, 0], [-26, 5]]); g.fill();
+  for (var i = 0; i < 5; i++) { var t = -0.35 + i * 0.17; g.beginPath(); g.moveTo(-13, 0); g.lineTo(-13 - cos(t) * 15, sin(t) * 15); g.lineTo(-13 - cos(t + 0.15) * 15, sin(t + 0.15) * 15); g.fill(); }
+  tone3(g, a, WD.crow, function (k) { cv(g, [[14, -3], [8, -6 * k], [-4, -5 * k], [-15, -1], [-4, 4 * k], [8, 3 * k]]); }); g.globalAlpha = a; g.fillStyle = WD.crow[0]; g.beginPath(); g.arc(13, -4, 5, 0, TAU); g.fill();
+  pg(g, [[17, -6], [27, -3], [17, -1.4]]); g.fill(); dot(g, 14.6, -5, 1.1, WD.eye, a);
+  g.fillStyle = WD.crow[1]; g.strokeStyle = WD.crow[2]; g.lineWidth = 0.8;
+  for (i = 0; i < 5; i++) { var wx = 6 - i * 5, wy = -30 * fl - abs(fl) * (2 - abs(i - 1)) * 1.5 + i * 2 * fl; pg(g, [[8 - i * 3, -2], [wx + 3, wy], [wx - 3, wy + fl * 3], [3 - i * 3, -1]]); g.fill(); g.stroke(); }
+  g.fillStyle = WD.crow[1]; cv(g, [[10, -3], [6, -10 * fl - 3], [-8, -12 * fl - 3], [-6, -2]]); g.fill();
+}
+X.kind('wd_raven', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날개를 두 번 치며 화면을 가로지르는 까마귀 하나
+  var q = u01(f / 0.92), a = f < 0.9 ? 1 : (1 - f) / 0.1, fl = V.calmN ? 0.7 : cos(q * 4 * PI), bx = x - p.s * 80 + p.s * 190 * q, by = y - 4 - sin(q * PI) * 8 + fl * 3;
+  frame(g, bx, by, -p.s * 0.08 * fl, function () { g.scale(p.s * 1.5, 1.5); crow(g, fl, a); }); g.globalAlpha = 1;
 } });
 function wednesday(sid, big) {
   ult(sid, big, 'wednesday', { col: WD.poison, pose: 'back', snd: 'dark',
     beat: function (c, i, last) {
       var s = c.dx < -0.01 ? -1 : 1;
-      if (!last) { c.fx('wd_hand', { x: c.ux, y: c.uy, s: s, len: (abs(c.cx - c.ux) + 3) * 16, dur: 0.75 }); c.sfx('step'); if (big) { c.fx('wd_raven', { x: c.cx, y: c.cy, s: s, lean: c.lite, dur: 1.8 }); c.wash(WD.crow[1], 0.08, 1.4); } return; }
+      if (!last) { c.fx('wd_hand', { x: c.ux, y: c.uy, s: s, len: (abs(c.cx - c.ux) + 3) * 16, dur: 0.75 }); c.sfx('step'); if (big) { c.fx('wd_raven', { x: c.cx, y: c.cy, s: s, dur: 1.4 }); c.at(0.5, function () { c.sfx('wind'); }); c.wash(WD.crow[1], 0.08, 1.4); } return; }
       c.hits(function (x, y) { c.burst(x, y - 0.6, [WD.poison, WD.poisonD, '#d8ffc8'], 7, { spd: 34, up: 34, grav: 120, life: 0.7, size: 2.4 }); }, 8); c.sfx(big ? 'curse' : 'poison').shake(0.18).light(c.cx, c.cy, 56, WD.poison, 0.55, 0.5);
     } });
 }
