@@ -69,21 +69,23 @@ U.km = U.km || {}; U.km.thing = 1.08; U.km.thingx = 1.12;
 thing('w_thing', false); thing('w_thing_x', true);
 
 // ───────── 타노스 · 핑거 스냅 / 완벽한 균형 ─────────
-//   금빛 장갑을 낀 손의 옆모습: 엄지와 가운뎃손가락이 맞닿았다가 튕긴다. 소리가 멎고 색이 빠진 뒤, 적의 가장자리부터 재가 바람에 날린다. 장갑
+//   손등이 이쪽을 향한 금빛 장갑: 주먹을 쥐었다가 활짝 펴며 손가락 끝마다 빛이 튄다. 소리가 멎고 색이 빠진 뒤, 적의 가장자리부터 재가 바람에 날린다. 장갑
 var TN = { g: '#e8b83a', d: '#5a3a0a', l: '#fff0a8', m: '#b8862a', p: '#6a3a9a', v: '#b88aff', a: '#6a625a', A: '#9a8a78' }, GEM = ['#ff3a3a', '#ff9a2a', '#ffe03a', '#3aff7a', '#3a8aff', '#c83aff'];
 // 둥근 끝의 굵은 줄: 짙은 밑칠 위에 금빛을 얹는다 (빛깔마다 path 하나)
 function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.8], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 function lerpP(A, B, s) { return A.map(function (v, i) { return v + (B[i] - v) * s; }); }
-X.kind('tanosu_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손목이 원점, 손가락이 위. s: 0 = 맞닿음, 1 = 튕김 (가운뎃손가락이 손바닥으로)
-  var h = p.hit, a = f < h + 0.25 ? min(1, f / 0.1) : u01(1 - (f - h - 0.25) / 0.2), s = out(u01((f - h + 0.02) / 0.05)), S = (p.big ? 1.3 : 1.1) * (0.85 + 0.15 * out(u01(f / 0.2))), i, tip = lerpP([13, -27], [16, -31], s);
-  g.save(); g.translate(x + 12, y - 16 - 6 * out(u01(f / 0.3))); g.scale(S, S);
-  al(g, a); fp(g, [-8, 4, 8, 4, 11, 20, -11, 20], TN.d); fp(g, [-6.6, 5.4, 6.6, 5.4, 9.2, 18.6, -9.2, 18.6], TN.m); fp(g, [-8, 4, 8, 4, 8.6, 7.4, -8.6, 7.4], TN.g);
-  g.fillStyle = TN.d; g.beginPath(); g.ellipse(0, -2, 9.4, 9.6, 0, 0, PI * 2); g.fill(); g.fillStyle = TN.g; g.beginPath(); g.ellipse(0, -2, 8, 8.2, 0, 0, PI * 2); g.fill();
-  limb(g, [[-6, -6, -11, -13, -9, -18], [-4, -8, -7, -21, -6, -33], [-1, -9].concat(lerpP([4, -21, 12, -27], [6, -9, 2, -3], s)), [6, -3].concat(lerpP([13, -13, 13, -26], [15, -16, 16, -30], s))], 4.4, TN.d, TN.g);
-  g.fillStyle = TN.l; g.fillRect(-7, -31, 1.4, 8); g.fillRect(-5, -6, 6, 1.4); g.fillStyle = TN.m; g.beginPath(); g.ellipse(-2, 2, 4.5, 3, 0, 0, PI * 2); g.fill();
-  [[-4, -9], [-1, -10], [-6.5, -6], [6, -4], [-8, -14]].forEach(function (q, j) { g.fillStyle = GEM[j]; g.beginPath(); g.arc(q[0], q[1], 1.4, 0, PI * 2); g.fill(); });
-  g.fillStyle = TN.d; g.beginPath(); g.arc(1, -1, 3.2, 0, PI * 2); g.fill(); g.fillStyle = GEM[5]; g.beginPath(); g.arc(1, -1, 2.3, 0, PI * 2); g.fill(); g.fillStyle = W; g.fillRect(0, -2.4, 1.1, 1.1);
-  if (s > 0 && f < h + 0.2) { var q = u01((f - h) / 0.2); al(g, 1 - q); tri(g, burstT(tip[0], tip[1], 10, 1.5, 6 + 14 * q, 1, 0.3), TN.l); g.strokeStyle = TN.l; g.lineWidth = 1.4; g.beginPath(); g.arc(tip[0], tip[1], 4 + 24 * q, 0, PI * 2); g.stroke(); }
+X.kind('tanosu_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손등이 이쪽을 향한 금빛 장갑의 정면: 펴 있다가 → 주먹을 쥐고 (힘을 모은다) → p.hit 에 활짝 펴며 손가락 끝마다 빛이 튄다
+  var h = p.hit, a = f < h + 0.28 ? min(1, f / 0.1) : u01(1 - (f - h - 0.28) / 0.2), cl = f < h ? out(u01((f - h * 0.15) / (h * 0.55))) : 1 - out(u01((f - h) / 0.06)), S = (p.big ? 1.25 : 1.05) * (0.85 + 0.15 * out(u01(f / 0.2))), i, F = [[-9, 17], [-3, 21], [3, 20], [9, 16]], P = [], tips = [];
+  g.save(); g.translate(x + 10, y - 20 - 4 * cl); g.scale(S, S); g.rotate(sin(time * 40) * 0.02 * cl);
+  al(g, a); fp(g, [-10, 8, 10, 8, 12, 22, -12, 22], TN.d); fp(g, [-8.6, 9.4, 8.6, 9.4, 10.4, 20.6, -10.4, 20.6], TN.m); fp(g, [-10, 8, 10, 8, 10.6, 11, -10.6, 11], TN.g);
+  F.forEach(function (q) { var bx = q[0], ex = bx * (1 + 0.15 * (1 - cl)), ey = -12 - q[1] * (1 - cl) - 2 * cl, mx = bx * (1 + 0.08 * (1 - cl)), my = -12 - q[1] * 0.55 * (1 - cl) - 7 * cl; P.push([bx, -10, mx, my, ex + (cl > 0.5 ? 0 : 0), cl > 0.5 ? -4 : ey]); tips.push([ex, cl > 0.5 ? -4 : ey]); });
+  var th = [-11, 0, -16 - 6 * (1 - cl) + 10 * cl, -6 - 6 * (1 - cl), -20 * (1 - cl) - 4 * cl, -14 * (1 - cl) - 4 * cl]; P.push(th); tips.push([th[4], th[5]]);
+  g.fillStyle = TN.d; g.beginPath(); g.ellipse(0, -2, 13.4, 12, 0, 0, PI * 2); g.fill(); g.fillStyle = TN.g; g.beginPath(); g.ellipse(0, -2, 12, 10.6, 0, 0, PI * 2); g.fill();
+  limb(g, P, 5, TN.d, TN.g);
+  g.fillStyle = TN.l; for (i = 0; i < 4; i++) g.fillRect(F[i][0] - 0.7, -10 - (1 - cl) * F[i][1] * 0.5, 1.4, 4 + 3 * (1 - cl)); g.fillRect(-8, -8, 6, 1.4);
+  for (i = 0; i < 4; i++) { g.fillStyle = GEM[i]; g.beginPath(); g.arc(F[i][0], -10, 1.6, 0, PI * 2); g.fill(); } g.fillStyle = GEM[4]; g.beginPath(); g.arc(-10, -1, 1.6, 0, PI * 2); g.fill();
+  g.fillStyle = TN.d; g.beginPath(); g.arc(0, 0, 4, 0, PI * 2); g.fill(); g.fillStyle = GEM[5]; g.beginPath(); g.arc(0, 0, 3, 0, PI * 2); g.fill(); g.fillStyle = W; g.fillRect(-1.2, -1.6, 1.3, 1.3);
+  if (f >= h && f < h + 0.3) { var q = u01((f - h) / 0.3); al(g, 1 - q); tips.forEach(function (t2, j) { tri(g, burstT(t2[0], t2[1], 8, 1, 4 + 9 * q, 1, j), j === 2 ? W : TN.l); }); g.strokeStyle = TN.l; g.lineWidth = 1.2; g.beginPath(); g.arc(tips[2][0], tips[2][1], 3 + 26 * q, 0, PI * 2); g.stroke(); }
   g.restore(); al(g, 1);
 } });
 X.kind('tanosu_ash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적의 가장자리부터 재가 바람에 날려 흩어진다 (오른쪽 위로)
@@ -410,23 +412,22 @@ U.km.beast = 1.09; U.km.beastx = 1.14;
 beast('w_beast', false); beast('w_beast_x', true);
 
 // ───────── 콜로서스 · 패스트볼 스페셜 / 강철의 동무들 ─────────
-//   강철 윗몸의 옆모습이 두 팔로 동무를 머리 위로 들었다가 앞으로 던진다 (팔뚝과 주먹의 근육 결). 동무가 혜성처럼 떨어지면 강철빛이 땅에 번진다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 강철
+//   화면 아래에서 솟는 강철 두 팔(이두 · 팔뚝 덩어리, 가로 띠, 빛나는 모서리)이 동무를 받쳐 앞으로 던진다. 동무가 혜성처럼 떨어지면 강철빛이 땅에 번진다. 엔진이 한순간에 거는 기술이라 그 순간에 맞춘다. 강철
 var CO = { s: '#a8b0bc', d: '#262c36', l: '#eef2f8', m: '#6a7484', b: '#5ab0ff', r: '#c8322c' };
-X.kind('colossus_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 허리가 원점 · 앞이 +x. 팔이 머리 뒤(−2.4)에서 앞(0.35)으로 돈다
-  var k = f < 0.25 ? 0 : out(u01((f - 0.25) / 0.2)), th = -2.4 + 2.75 * k, a = f < 0.7 ? min(1, f / 0.1) : (1 - f) / 0.3, d = p.dr, S = p.sz, sx = 4, sy = -32, i;
-  var ex = sx + cos(th - 0.5) * 14, ey = sy + sin(th - 0.5) * 14, hx = ex + cos(th) * 13, hy = ey + sin(th) * 13;
-  g.save(); g.translate(x - d * 10, y + 8); g.scale(d * S, S); g.lineCap = 'round'; g.lineJoin = 'round';
-  [[CO.d, 9.4], [CO.s, 6.6]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; al(g, a); g.beginPath(); g.moveTo(-4, -2); g.lineTo(-8, 10); g.lineTo(-6, 20); g.moveTo(4, -2); g.lineTo(10, 9); g.lineTo(14, 20); g.stroke(); });
-  three(g, a, CO.s, CO.d, function (m) { pl(g, [[-10, 0], [-12, -14], [-10, -28], [-4, -36], [8, -36], [14, -30], [16, -20], [12, -8], [8, 0]], m, 2, -18); });
-  al(g, a); g.strokeStyle = CO.m; g.lineWidth = 1.2; g.beginPath(); g.moveTo(4, -30); g.quadraticCurveTo(12, -26, 12, -18); g.moveTo(-8, -18); g.lineTo(10, -18); g.moveTo(-8, -10); g.lineTo(9, -10); g.moveTo(1, -18); g.lineTo(1, -2); g.stroke();
-  g.fillStyle = CO.l; g.fillRect(-8, -30, 10, 1.6); g.fillRect(8, -26, 1.6, 8);
-  g.fillStyle = CO.d; g.beginPath(); g.arc(4, -42, 6.6, 0, PI * 2); g.fill(); g.fillStyle = CO.s; g.beginPath(); g.arc(4, -42, 5.2, 0, PI * 2); g.fill(); fp(g, [-2, -44, 0, -49, 9, -48, 10, -44, 4, -46], CO.d); g.fillStyle = CO.l; g.fillRect(6, -43, 3, 1.4);
-  if (k < 0.55) { g.fillStyle = CO.d; g.beginPath(); g.arc(hx, hy - 6, 6.6, 0, PI * 2); g.fill(); g.fillStyle = CO.b; g.beginPath(); g.arc(hx, hy - 6, 5.2, 0, PI * 2); g.fill(); g.fillStyle = CO.l; g.beginPath(); g.arc(hx + 2, hy - 12, 3, 0, PI * 2); g.fill(); }
-  for (i = 0; i < 2; i++) { var o = i ? -2 : 0; [[CO.d, 8.6], [CO.s, 5.8]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(sx + o, sy); g.lineTo(ex + o, ey); g.lineTo(hx + o, hy); g.stroke(); });
-    g.strokeStyle = CO.l; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ex + o + cos(th - PI / 2) * 1.5, ey + sin(th - PI / 2) * 1.5); g.lineTo(hx + o + cos(th - PI / 2) * 1.5, hy + sin(th - PI / 2) * 1.5); g.stroke();
-    g.strokeStyle = CO.m; g.beginPath(); for (var j = 1; j < 3; j++) { var mx = ex + (hx - ex) * j / 3 + o, my = ey + (hy - ey) * j / 3; g.moveTo(mx + cos(th + PI / 2) * 2.6, my + sin(th + PI / 2) * 2.6); g.lineTo(mx - cos(th + PI / 2) * 2.6, my - sin(th + PI / 2) * 2.6); } g.stroke();
-    g.fillStyle = CO.d; g.beginPath(); g.arc(hx + o, hy, 5, 0, PI * 2); g.fill(); g.fillStyle = CO.s; g.beginPath(); g.arc(hx + o, hy, 3.7, 0, PI * 2); g.fill(); }
-  g.lineCap = 'butt'; g.lineJoin = 'miter'; g.restore(); al(g, 1);
+X.kind('colossus_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면 아래에서 솟는 강철 두 팔: 이두 · 팔뚝의 덩어리, 가로 강철 띠, 빛나는 모서리. 두 손바닥에 동무를 받쳤다가 앞으로 던진다
+  var up = out(u01(f / 0.25)), k = out(u01((f - 0.3) / 0.15)), a = f < 0.7 ? 1 : (1 - f) / 0.3, d = p.dr, S = p.sz, i, s;
+  g.save(); g.translate(x, y + 30 + (1 - up) * 60); g.scale(S, S);
+  for (s = -1; s < 2; s += 2) {
+    var sx = s * 16, ex = s * 22 + d * 6 * k, ey = -36 - 4 * k, hx = s * 9 + d * 26 * k, hy = -66 + 16 * k;
+    var P1 = [[sx, 10], [(sx + ex) / 2 + s * 4, -14], [ex, ey]], P2 = [[ex, ey], [(ex + hx) / 2 + s * 3, (ey + hy) / 2], [hx, hy]];
+    three(g, a, CO.s, CO.l, function (m) { band(g, P1, function (u) { return (8 + 8 * sin(PI * u)) * m; }); });
+    three(g, a, CO.s, CO.l, function (m) { band(g, P2, function (u) { return (6 + 5.5 * sin(PI * (0.15 + 0.6 * u))) * m; }); });
+    al(g, a); g.strokeStyle = CO.d; g.lineWidth = 1.4; g.beginPath(); [[P1, 0.3, 10], [P1, 0.65, 11], [P2, 0.35, 8], [P2, 0.7, 7]].forEach(function (q) { var A = q[0][0], B = q[0][2], u = q[1], cx = A[0] + (B[0] - A[0]) * u, cy = A[1] + (B[1] - A[1]) * u, nx = -(B[1] - A[1]), ny = B[0] - A[0], L = Math.hypot(nx, ny) || 1; g.moveTo(cx + nx / L * q[2], cy + ny / L * q[2]); g.lineTo(cx - nx / L * q[2], cy - ny / L * q[2]); }); g.stroke();
+    g.strokeStyle = W; g.lineWidth = 1; g.beginPath(); g.moveTo(sx - s * 5, 4); g.quadraticCurveTo((sx + ex) / 2 - s * 8, -16, ex - s * 5, ey); g.stroke();
+    g.fillStyle = CO.d; g.beginPath(); g.arc(hx, hy, 7.6, 0, PI * 2); g.fill(); g.fillStyle = CO.s; g.beginPath(); g.arc(hx, hy, 6.2, 0, PI * 2); g.fill(); g.fillStyle = CO.l; g.fillRect(hx - 3, hy - 5, 6, 1.4);
+  }
+  if (k < 0.6) { var bx = d * 26 * k, by = -74 + 16 * k; g.fillStyle = CO.d; g.beginPath(); g.arc(bx, by, 8, 0, PI * 2); g.fill(); g.fillStyle = CO.b; g.beginPath(); g.arc(bx, by, 6.6, 0, PI * 2); g.fill(); g.fillStyle = CO.l; g.beginPath(); g.arc(bx + 2, by - 7, 3.6, 0, PI * 2); g.fill(); }
+  g.restore(); al(g, 1);
 } });
 X.kind('colossus_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 동무들이 혜성처럼 날아가 떨어지고, 강철빛이 땅에 번진다
   var k = u01(f / 0.4), b = u01((f - 0.4) / 0.6), n = p.n, i, j, P;
@@ -443,7 +444,7 @@ function colossus(sid, big) {
   X.reg(sid, { tier: big ? 5 : 4, guest: 'colossus', own: 1,
     cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(1.4).castPose(CO.l).sfx('swell'); c.fx('colossus_body', { x: c.ux, y: c.uy, dr: c.o[2], sz: big ? 1.0 : 0.88, dur: 0.9 }); },
     beat: function (c) {
-      var o = c.o; c.fx('colossus_throw', { x: o[0] + o[2] * 0.6, y: o[1], tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, n: big ? 4 : 3, dur: 1.1, d: 0.32 });
+      var o = c.o; c.fx('colossus_throw', { x: o[0] + o[2] * 1.4, y: o[1] - 1.2, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, n: big ? 4 : 3, dur: 1.1, d: 0.32 });
       c.at(0.32, function () { c.sfx('swoosh'); }); c.at(0.72, function () { c.boom('slam').shake(big ? 0.42 : 0.3).stop(0.05).light(c.cx, c.cy, 44, CO.l, 0.7, 0.3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 26 : 20, n: 7, c: CO.d, dur: 1.6 }); if (big) c.wash(CO.d, 0.08, 0.5); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [CO.s, CO.l, CO.b], c.lite ? 3 : 5, { spd: 60, up: 40, life: 0.45 }); }, 8); });
     } });
 }
