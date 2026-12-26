@@ -3,6 +3,7 @@
 module.exports = async (page, shot, L) => {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a);
   await L.newGame(page, { cls: 'inf', hero: 'musashi' }); await L.closeAll(page);
+  await page.evaluate(() => { DS.DUELPICK.on = false; });      // 8.4.0 비책은 t_duelpick.js 가 본다
   const open = async seed => {
     await ev(seed => {
       const D = DS, s = D.G.save, H = D.HALL_API || {}; D.recruitHero(s, null, { wi: 'jumong' }); D.wiSync(s);

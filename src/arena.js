@@ -572,6 +572,7 @@ function onClick(ev) {
   if (k === 'exp') { DS.expOpen(); return; }
   if (k === 'lv' && ST.hall && !ST.hall.live && ST.pad) { if (ST.phase === 'fight') ST.pad.press(t, ST.D, function (op, a, b) { return ST.D.cmd('arA', op, a, b); }, 0); return; }
   if (k === 'lv' && ST.hall && ST.hall.live) { if (ST.phase === 'fight') ST.hall.live.click(t, ST.D, ST.view); return; }
+  if (k === 'dpick') { if (ST.phase === 'fight' && ST.hall && DS.duelPickHit) DS.duelPickHit(funSt(), t); return; }      // 8.4.0 비책
   if (k === 'dfhit' || k === 'dfsay') { if (ST.phase === 'fight' && ST.hall && DS.duelFunHit) { if (k === 'dfhit') DS.duelFunHit(funSt()); else DS.duelFunSay(funSt(), t); } return; }      // 8.1.0
   if (k === 'rps') {      // 7.0.0 가위바위보를 낸다
     var Dr = ST.D, pr = +t.dataset.p, ir = +t.dataset.id; if (!Dr || !Dr.rps || Dr.rps.id !== ir || ST.rpk && ST.rpk.id === ir) return;
@@ -639,7 +640,7 @@ function loop(now) {
   var D = ST.D, evs = [], slow = 1;
   if (ST.koAt) { var kt = (now - ST.koAt) / 1000; slow = kt < 1.3 ? 0.28 : 1; }
   try {
-    ST.view.pace = !ST.hall ? 1 : (D.rps || D.clash) && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
+    ST.view.pace = !ST.hall ? 1 : (D.rps || D.clash || D.pk && !D.pk.over) && !D.done ? 0.02 : DS.DUEL_PACE || 1;      // 7.0.0: 도전 결투는 절반 빠르기 · 가위바위보 동안은 싸움이 멎는다
     if (ST.phase === 'fight' && !ST.pause) evs = ST.hall && ST.hall.live ? ST.hall.live.pump(D, now, ST.view, ST.root) || [] : ST.hall ? D.step(dt * DS.DUEL_PACE, false, dt) : D.step(dt);
     if (!ST || !ST.view || ST.D !== D) return;      // 실시간 결투가 무효가 되어 그사이 창이 닫혔다
     if (ST.view.W !== ST.view.cv.clientWidth || ST.view.H !== ST.view.cv.clientHeight) ST.view.resize();      // 7.3.3: 싸움터의 크기가 바뀌면 다시 잰다

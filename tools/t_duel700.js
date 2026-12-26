@@ -4,6 +4,7 @@ module.exports = async function (page, shot, L) {
   const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep, errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
   const until = async (f, ms, a) => { const t0 = Date.now(); for (;;) { const v = await ev(f, a); if (v) return v; if (Date.now() - t0 > ms) return null; await sleep(60); } };
   await L.newGame(page, { cls: 'inf', name: '김나나' }); await ev(() => { DS.G.quiet = true; }); await L.skipStory(page);
+  await page.evaluate(() => { DS.DUELPICK.on = false; });      // 8.4.0 비책은 t_duelpick.js 가 본다
   await ev(() => {
     const s = DS.G.save, now = Date.now(); s.gold = 90000; s.founder = '달래'; delete s.hall; DS.charList(s).forEach(c => { c.L = 45; }); DS.pSync(s); s.eg = Object.assign(s.eg || {}, { gen: 3 }); DS.lgFix(s); s.lg.pts = 1500;
     DS.hallMock({ me: 'uMe', docs: {} });

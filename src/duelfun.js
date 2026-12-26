@@ -91,6 +91,7 @@ DS.duelFun = function (D, o) {
     [C.id, C.n.arA, C.n.arB, q ? Math.round(q.t * 20) : -1, q && q.pick.arA != null ? q.pick.arA : 7, q && q.pick.arB != null ? q.pick.arB : 7, boost ? Math.round(boost.mul * 1000) : 0].forEach(function (n) { h = Math.imul(h ^ (n | 0), 16777619) >>> 0; });
     return h;
   };
+  if (DS.duelPick) DS.duelPick(D, o);      // 8.4.0 비책 싸움 (duelpick.js)
   return D;
 };
 // 바늘의 자리 (0~1): 왼쪽에서 오른쪽, 다시 왼쪽. t = 창이 뜬 뒤의 초
@@ -108,6 +109,7 @@ function pct(q, s) { var a = s === q.by, m = a ? F.atk[q.pick[s]] : F.def[q.pick
 // 매 프레임 (arena.js hud). st = { D, me, root, view, say, name, send(op,a,b), phase, live }
 DS.duelFunView = function (st) {
   var D = st.D, root = st.root, stage = root.querySelector('.ar-stage'); if (!stage || !D.field) return;
+  if (DS.duelPickView) DS.duelPickView(st);
   fieldView(st, stage); sayView(st, root);
   var q = D.done || D.rps ? null : D.clash, el = stage.querySelector('.df-cl');
   if (!q || st.phase !== 'fight') { if (el) el.remove(); return; }

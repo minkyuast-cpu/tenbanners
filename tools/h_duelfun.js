@@ -1,5 +1,6 @@
 // 8.1.0 도전 결투의 재미 셋 (duelfun.js): 필살 대결 · 싸움터 뽑기 · 한마디. node tools/h_duelfun.js → 마지막 줄 ALL OK
 const DS = require('./load.js')(), F = DS.DUELFUN; let fail = 0; const A = (c, m) => { if (!c) { fail++; console.log('FAIL ' + m); } else console.log('  ok ' + m); };
+DS.DUELPICK.on = false;      // 8.4.0 비책은 h_duelpick.js 가 본다
 const U = { inf: 'w_musashi', mag: 'w_merlin', arc: 'w_jumong', cav: 'w_guanyu', mar: 'w_yisunsin' };
 const SP = {}; for (const c in U) { const s = DS.newSave('시험', c); s.chars[s.hero].L = 60; DS.pSync(s); SP[c] = DS.arenaSpec(s, 'h'); SP[c].ult = U[c]; SP[c].ultP = SP[c].ultR = 1; }
 const mk = (a, b, seed, o) => DS.arenaDuel(JSON.parse(JSON.stringify(SP[a])), JSON.parse(JSON.stringify(SP[b])), Object.assign({ seed, ctl: 1, rps: { me: 'arA' } }, o));
