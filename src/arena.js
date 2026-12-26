@@ -177,7 +177,7 @@ DS.arenaDuel = function (a, b, o) {
     return kill0.call(this, v, by);
   };
   if (o.live) {
-    D.live = { arA: { man: 1, ult: 0 }, arB: { man: 1, ult: 0 } };
+    D.live = { arA: { man: 0, ult: 0 }, arB: { man: 0, ult: 0 } };      // 7.2.0: 처음부터 스스로 기술을 쓴다. 누른 기술이 언제나 먼저다
     var ais0 = sim.aiSkill;
     sim.aiSkill = function (u, foes, dry) { var Lm = D.live[u.id]; if (Lm && Lm.man && !dry) return false; return ais0.apply(this, arguments); };
     // 명령 하나 (두 기기가 같은 틱에 같은 차례로 넣는다). op: k 기술 예약(a = 몇 번째 기술) · u 필살기 · m 이동(a, b 칸) · a 자동(a = 1 켬) · s 예약 지우기
@@ -486,7 +486,7 @@ function pickHtml() {
 }
 function fightHtml() {
   var a = entry(ST.sel[0]), b = entry(ST.sel[1]);
-  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i><i class="ar-ub"><u></u></i></div>'; }
+  function bar(e, i) { return '<div class="ar-hp ' + (i ? 'R' : 'L') + '"><span class="ar-cr">' + crestOf(e, 18) + '</span><b>' + esc(e.name) + '</b><i class="ar-bar"><u></u><s></s></i>' + [['g', '행동'], ['m', '마나'], ['u', '필살']].map(function (v) { return '<i class="ar-vb ' + v[0] + '"><small>' + v[1] + '</small><q><u></u></q></i>'; }).join('') + '</div>'; }
   return '<div class="ar-fight"><div class="ar-hud">' + bar(a, 0) + '<b class="ar-clock num">0:00</b>' + bar(b, 1) + '</div>' +
     '<div class="ar-stage"><canvas class="px ar-cv"></canvas><i class="ar-std T" aria-hidden="true"></i><i class="ar-std B" aria-hidden="true"></i><div class="ar-cut" hidden></div><div class="ar-ko" hidden></div></div>' +
     '<p class="ar-tcast ar-cast" aria-live="polite"><i>해설</i><span></span></p>' +      // 2.6.1: 겨루는 화면에도 해설 한 줄 (무술대회의 것과 같은 꼴)
@@ -604,7 +604,9 @@ function hud() {
     bar.style.width = (f * 100).toFixed(1) + '%';
     var lw = parseFloat(lag.style.width || '100'); if (lw < f * 100) lw = f * 100; else lw = Math.max(f * 100, lw - 0.6); lag.style.width = lw.toFixed(1) + '%';
     el.classList.toggle('low', f < 0.3);
-    var ub = el.querySelector('.ar-ub'); ub.hidden = !u.ult; if (u.ult) { ub.querySelector('u').style.width = Math.min(100, u.uc || 0).toFixed(0) + '%'; ub.classList.toggle('full', (u.uc || 0) >= 100); }
+    [['.g', u.gauge], ['.m', u.mmp ? 100 * u.mp / u.mmp : null], ['.u', u.ult ? u.uc || 0 : null]].forEach(function (v) {      // 7.2.0 행동력 · 마나 · 필살기
+      var b = el.querySelector('.ar-vb' + v[0]), w = Math.max(0, Math.min(100, v[1] || 0)).toFixed(0); if (b.hidden !== (v[1] == null)) b.hidden = v[1] == null; if (b._w !== w) { b._w = w; b.querySelector('u').style.width = w + '%'; b.classList.toggle('full', w >= 100); }
+    });
   });
   if (D.mo && DS.rpsView && ST.phase !== 'done') {
     var me = ST.hall.live && ST.hall.live.side ? ST.hall.live.side : 'arA';

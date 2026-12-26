@@ -53,7 +53,7 @@ module.exports = async function (page, shot, L) {
   await Promise.all([until(0, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000), until(1, () => DS.liveDbg() && DS.liveDbg().core && DS.liveDbg().core.tick > 5, 12000)]);
   c = await both(() => { DS.HALL_STATE.wSig = ''; DS.HALL_STATE.wAt = 0; return DS.hallPublish(true); }).then(() => both(() => { const d = window.__m.docs[window.__m.me], S = DS.liveDbg(); return { lv: !!(d && d.lv && d.lvTo), dly: S.core.dly, role: S.role }; }));
   A(c[0].lv && c[1].lv && c[0].dly === 10, 'rewriting my hall doc mid-fight keeps the live fields; the slow line uses a longer delay (' + c[0].dly + ' ticks)');
-  await both(() => { document.querySelector('.ar-ctl.lv .lvk[data-op="a"]').click(); });
+
   c = await Promise.all([until(0, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000), until(1, () => { const r = document.querySelector('.ar-res .ar-rcard'); return r ? { win: r.classList.contains('hlwin') } : null; }, 60000)]);
   A(c[0] && c[1] && c[0].win !== c[1].win, 'over the slow line the fight still ends the same on both (A ' + (c[0] && c[0].win ? 'won' : 'lost') + ')');
   c = await both(() => { const S = DS.liveDbg(); return { tick: S.core.tick, hash: S.D.hash(), bad: S.core.bad, solo: S.core.solo, pt: DS.G.save.hall.pt }; });

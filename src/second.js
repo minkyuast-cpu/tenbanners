@@ -63,8 +63,10 @@ DS.secondInfo = function (id) {
   return {name:g.name, when:w, aim:aim, effect:effects[g.act], cd:CD};
 };
 function field(s) { return (s.mode === 'scn' || s.mode === 'zone') && s.expRound == null && !s.result; }
-function friend(a) { return a.side === 'ally' && !a.dead && !a.veil && !a.gone && !a.arena && (a.role === 'cmd' || a.role === 'merc'); }
-function foe(s, a) { return a && a.side === 'enemy' && a.hp > 0 && !a.dead && !a.veil && !a.gone && !a.arena && a.aggro && !(a.calmT > s.t || a._invT > s.t); }
+var ME = 'ally', VS = false;      // 7.2.0 도전 결투(sim.vs): 고유기를 쓰는 사람의 편에서 본다. 다른 싸움은 언제나 ally
+function see(s, side, f) { ME = s.vs ? side : 'ally'; VS = !!s.vs; try { return f(); } finally { ME = 'ally'; VS = false; } }
+function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc'); }
+function foe(s, a) { return a && (VS ? a.side !== ME && a.side !== 'neutral' : a.side === 'enemy') && a.hp > 0 && !a.dead && !a.veil && !a.gone && (VS || !a.arena && a.aggro) && !(a.calmT > s.t || a._invT > s.t); }
 function talent(u) { return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt]; }
 function memo(u) {
   if (!u._second || u._second.id !== u.wiSt) u._second = {id:u.wiSt, n:0, ready:0};
@@ -268,7 +270,7 @@ function fire(s,u,g,v,mate) {
   });
   if (!done.length) return;
   m.ready=s.t+CD;
-  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side==='ally'});
+  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME});
 }
 // 일회성 후속타. 새 고유기보다 먼저 꺼내야 심은 사람이 같은 칼질로 터뜨리지 않는다.
 function follow(s,u,v) {
@@ -284,8 +286,9 @@ function follow(s,u,v) {
     if (key==='firehand') s.addStatus(v,'burn',5,1.5,owner.id);
   });
 }
-DS.secondHit = function (s,u,v,before) {
-  if (!field(s) || !friend(u) || v.arena) return;
+DS.secondHit = function (s,u,v,before) { return see(s,u.side,function () { return hit2(s,u,v,before); }); };
+function hit2(s,u,v,before) {
+  if (!field(s) || !friend(u) || (v.arena && !VS)) return;
   var g=talent(u), t=g && g.when, m=g && memo(u), last=m && m.last, team=v._secondBy && v._secondBy!==u.id && s.t-v._secondAt<=4;
   v._secondBy=u.id; v._secondAt=s.t;
   if (m) { m.last=v.id; m.n++; }
@@ -317,7 +320,8 @@ DS.secondHit = function (s,u,v,before) {
   }
   if (ok) fire(s,u,g,v);
 };
-DS.secondHurt = function (s,v,src) {
+DS.secondHurt = function (s,v,src) { return see(s,v.side,function () { return hurt2(s,v,src); }); };
+function hurt2(s,v,src) {
   if (!field(s) || !friend(v) || !foe(s,src)) return;
   var close=dist(v,src)<=1, low=hp(v)<=0.5;
   allies(s).forEach(function (u) {
@@ -332,7 +336,8 @@ DS.secondHurt = function (s,v,src) {
     if (ok) fire(s,u,g,src,v);
   });
 };
-DS.secondCast = function (s,u) {
+DS.secondCast = function (s,u) { return see(s,u.side,function () { return cast2(s,u); }); };
+function cast2(s,u) {
   var g=talent(u);
   if (g && g.when==='cast' && field(s)) fire(s,u,g,null);
 };

@@ -1,14 +1,15 @@
 // 7.0.0 도전 결투의 기세 싸움 (주인의 말: 「속도를 절반으로, 체력 30퍼센트마다 가위바위보를 넣어 기세 ±20퍼센트씩 쌓이게」)
 //   · 도전 결투(전당 · 현황의 도전 · 실시간)에만 붙는다. 연무장의 집안 대결과 무술대회는 그대로다.
 //   · 둘 가운데 한 사람의 체력이 70% · 40% · 10% 아래로 내려가는 첫 순간마다 싸움이 멈추고 가위바위보를 한다 (한 판에 많아야 세 번).
-//     이긴 쪽은 주는 피해 +20%, 진 쪽은 -20%. 쌓인다 (세 번 다 이기면 +60%). 비기면 다시 한다 (두 번까지, 그래도 비기면 그대로 간다).
+//     이긴 쪽은 기세 +20%, 진 쪽은 -20%. 쌓인다 (세 번 다 이기면 +60%). 7.2.0 (주인의 말): 기세만큼 행동력과 마나가 빨리 차고, 피해는 그 절반만큼 오르내린다.
+//     이기는 순간 행동력 +30 · 마나 15%, 지는 쪽은 행동력 -20. 비기면 다시 한다 (두 번까지, 그래도 비기면 그대로 간다).
 //   · 시간이 다 되면 저절로 낸다. 실시간에서는 「무엇을 냈나」도 명령 하나(r)로 오간다: 두 기기가 같은 틱에 같은 결과를 본다. 엔진의 난수만 쓴다.
 //   · 결투의 속도(DS.DUEL_PACE)는 전의 절반이다. 엔진의 셈은 그대로고 흐르는 빠르기만 다르다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 DS.DUEL_PACE = 0.5;
-var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
+var R = DS.RPS = { at: [0.7, 0.4, 0.1], step: 0.2, dmg: 0.1, gain: 30, loss: 20, mp: 0.15, wait: 6, auto: 3, foe: 0.9, show: 2.3, showDraw: 1.7, gap: 2.5, again: 2, names: ['가위', '바위', '보'] };
 // 7.1.1 (주인의 말: 「도전에서 체력을 10배는 늘려야, 너무 금방 끝나 박진감이 없다」): 체력 10배. 대신 싸움이 늘어지지 않게 every 초(엔진)마다 두 사람의 피해가 한 배씩 커진다 (열기)
 var HT = DS.DUEL_HP = { mul: 10, every: 12, max: 20, tmax: 150 };
 // 7.1.1 (주인의 말: 「10단도 11단에 비벼질 만하게」): 전투력이 모자란 쪽의 「패기」. 단이 하나 차이까지면 모자란 만큼의 pull 몫을 체력과 피해로 메워 준다. 둘 차이면 절반, 셋부터는 없다 (단을 올린 보람은 남긴다)
@@ -18,6 +19,11 @@ DS.duelGrit = function (a, b) {
   var gap = Math.abs((a.tier || DS.tierOfL(a.L)) - (b.tier || DS.tierOfL(b.L))), e = GR.pull[gap] || 0, lo = p[0] < p[1] ? 0 : 1, F = Math.round(100 * Math.min(GR.cap, Math.pow(p[1 - lo] / p[lo], e))) / 100;
   return F < 1.03 ? [1, 1] : lo ? [1, F] : [F, 1];
 };
+// 7.2.0 (주인의 말: 「각자 가진 기술을 쓰고, 움직이면서 싸우게」)
+//   regen: 엔진 1초에 차는 마나의 몫 (두 편이 같다. 전에는 오른쪽 사람의 마나가 싸우는 동안 전혀 차지 않았다) · again: 같은 기술을 다시 쓰기까지 (여러 기술을 돌려 쓰게)
+//   foot: 발놀림의 틈 (엔진 초). 붙어 싸우는 이는 상대 둘레를 돌거나 물러났다 다시 붙고, 멀리 싸우는 이는 거리를 벌린다. 걸음 값은 돌려준다
+var MV = DS.DUEL_MOVE = { regen: 0.012, again: 7, foot: [2.2, 3.8], back: 0.35, refund: 14,
+  turn: 5, give: 4.5 };      // turn: 이 틈마다 아직 안 쓴 기술을 하나 골라 꺼낸다 (큰 기술부터 돌아가며) · give: 이만큼 기다려도 못 쓰면 거둔다
 // a 가 b 를 이기면 1, 지면 -1, 비기면 0 (0 가위 · 1 바위 · 2 보)
 DS.rpsWin = function (a, b) { return a === b ? 0 : (a - b + 3) % 3 === 1 ? 1 : -1; };
 DS.moPct = function (n) { var p = Math.round(n * R.step * 100); return (p > 0 ? '+' : p < 0 ? '-' : '') + Math.abs(p) + '%'; };
@@ -31,9 +37,42 @@ DS.rpsAttach = function (D, o) {
   function side(u) { return !u ? null : u === D.A || u === D.B ? u.id : u.owner === 'arA' || u.owner === 'arB' ? u.owner : null; }
   sim.hurt = function (v, dmg, src, ho) {
     var w = side(src), n = w && w !== side(v) ? D.mo[w] : 0;
-    if (w && w !== side(v) && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.step * n) * D.heat() * D.grit[w]));
+    if (w && w !== side(v) && dmg > 0) dmg = Math.max(1, Math.round(dmg * (1 + R.dmg * n) * D.heat() * D.grit[w]));
     return hurt0.call(this, v, dmg, src, ho);
   };
+  // 기세가 한 칸 움직인다: 행동력이 차는 빠르기가 그만큼 바뀌고, 그 자리에서 행동력과 마나도 오간다
+  function shift(u, d) {
+    var n = D.mo[u.id]; u.spd = u.spd / (1 + R.step * n) * (1 + R.step * (n + d)); D.mo[u.id] = n + d;
+    u.gauge = Math.max(0, Math.min(100, u.gauge + (d > 0 ? R.gain : -R.loss))); if (d > 0 && u.mmp) u.mp = Math.min(u.mmp, u.mp + Math.round(u.mmp * R.mp));
+  }
+  sim.vs = true;      // 고유기를 두 편이 저마다 쓴다 (second.js)
+  var foot = { arA: 1.5, arB: 2.2 }, think0 = sim.think;
+  function dist(x, y, f) { return Math.abs(x - f.x) + Math.abs(y - f.y); }
+  function step(u) {      // 발놀림 하나. true = 이번 생각은 걸음에 썼다
+    if (u.order && u.order.foot) { if (sim.runOrder(u)) return true; u.order = null; u.holdT = 0; }
+    if (sim.t < foot[u.id] || u.order || (u.rsv && u.gauge > 40) || u.saving || u.gauge < 24 || (D.live && D.live[u.id].man)) return false;
+    var f = u === D.A ? D.B : D.A, far = sim.reach(u), d = dist(u.x, u.y, f), dz = sim.dz && sim.dz[u.side], list, i, x, y, k, C = [], want;
+    foot[u.id] = sim.t + MV.foot[0] + sim.rand() * (MV.foot[1] - MV.foot[0]);
+    if (d > far + 1) return false;      // 아직 다가가는 중이다
+    var back = far > 1 || sim.rand() < MV.back; list = sim.flood(u, 4);
+    for (i = 0; i < list.length; i++) {
+      k = list[i]; x = k % sim.w; y = (k - x) / sim.w; if (sim.occ[k] || (dz && dz[k]) || (x === u.x && y === u.y)) continue; want = dist(x, y, f);
+      if (far > 1 ? want >= Math.max(2, far - 1) && want <= far && want >= d : back ? want >= 2 && want <= 3 : want === 1) C.push([x, y]);
+    }
+    if (!C.length) return false;
+    C = C[Math.min(C.length - 1, Math.floor(sim.rand() * C.length))]; u.order = { t: 'move', x: C[0], y: C[1], foot: 1 }; u.gauge = Math.min(100, u.gauge + MV.refund);
+    if (sim.runOrder(u)) return true; u.order = null; return false;
+  }
+  var show = { arA: { t: 3, n: {}, k: null, at: 0 }, arB: { t: 4.5, n: {}, k: null, at: 0 } };
+  function turn(u) {      // 가진 기술을 돌아가며 꺼낸다: 덜 쓴 것 먼저, 같으면 앞의 것(높은 단의 큰 기술)
+    var w = show[u.id]; if (D.live && D.live[u.id].man) return;
+    if (w.k && (u.rsv !== w.k || sim.t - w.at > MV.give)) { if (u.rsv === w.k) { sim.reserve(u.id, null); w.n[w.k] = (w.n[w.k] || 0) + 1; } w.k = null; w.t = sim.t + MV.turn * 0.5; }
+    if (w.k || u.rsv || sim.t < w.t) return;
+    var best = null; (u.skills || []).forEach(function (id) { var K = DS.SKILLS[id]; if (!K || K.ult || u.cd[id] > 0 || (u.mp || 0) < DS.skMpU(u, K)) return; if (best == null || (w.n[id] || 0) < (w.n[best] || 0)) best = id; });
+    if (best == null) { w.t = sim.t + 1; return; }
+    w.k = best; w.at = sim.t; w.t = sim.t + MV.turn; sim.reserve(u.id, best);
+  }
+  sim.think = function (u) { if ((u === D.A || u === D.B) && !D.done) { turn(u); if (step(u)) return; } return think0.call(this, u); };
   function open(k) { D.rps = { n: D.rn, k: k, id: D.rn * 10 + k, t: 0, pick: { arA: null, arB: null }, res: null, wait: R.wait }; }
   function limit(s) { if (D.fast) return 0; if (o.live) return D.live[s].man ? R.wait : R.auto; return s === o.me ? R.wait : R.foe; }
   function tick(w) {
@@ -42,7 +81,7 @@ DS.rpsAttach = function (D, o) {
       ['arA', 'arB'].forEach(function (s) { if (q.pick[s] == null && q.t >= limit(s) - 1e-6) { q.pick[s] = Math.min(2, Math.floor(sim.rand() * 3)); q.self = q.self || {}; q.self[s] = 1; } });
       if (q.pick.arA == null || q.pick.arB == null) return;
       q.res = DS.rpsWin(q.pick.arA, q.pick.arB); q.t = 0; D.rlog.push([q.n, q.pick.arA, q.pick.arB, q.res]);
-      if (q.res) { D.mo.arA += q.res; D.mo.arB -= q.res; }
+      if (q.res) { shift(D.A, q.res); shift(D.B, -q.res); }
       return;
     }
     if (!D.fast && q.t < (q.res ? R.show : R.showDraw) - 1e-6) return;
@@ -53,7 +92,9 @@ DS.rpsAttach = function (D, o) {
     if (wall == null) wall = (one ? 0.05 : dt) / DS.DUEL_PACE;
     if (D.rps && !D.done) { tick(wall); return sim.drain(); }
     if (!D.done) D.wt += wall;
-    var ev = step0(dt, one);
+    var was = sim.t, ev = step0(dt, one), el = sim.t - was;
+    if (el > 0) [D.A, D.B].forEach(function (u) { if (u.mmp && u.mp < u.mmp && !D.ko) u.mp = Math.min(u.mmp, u.mp + u.mmp * MV.regen * (1 + R.step * D.mo[u.id]) * el); });
+    ev.forEach(function (e) { var u = e.t === 'skill' && !e.item && (e.id === 'arA' ? D.A : e.id === 'arB' ? D.B : null), K = u && DS.SKILLS[e.sk]; if (K && !K.ult) { show[u.id].n[e.sk] = (show[u.id].n[e.sk] || 0) + 1; u.cd[e.sk] = Math.max(u.cd[e.sk] || 0, MV.again); } });
     if (!D.done && !D.ko && D.rn < R.at.length && sim.t >= D.rnAt && Math.min(D.A.hp / D.A.mhp, D.B.hp / D.B.mhp) <= R.at[D.rn]) { D.rn++; open(0); }
     return ev;
   };
@@ -74,7 +115,7 @@ DS.rpsAttach = function (D, o) {
 
 if (typeof document === 'undefined' || !DS.ui) return;
 // ───────── 화면 ─────────
-var U = DS.ui, esc = U.esc, T = { head: '가위바위보!', sub: '이기면 기세 +20%, 지면 기세 -20%', wait: '상대가 고르는 중', win: '이겼다!', lose: '졌다!', draw: '비겼다! 한 번 더!', drawEnd: '비겼다! 그대로 싸운다!', mo: '기세' };
+var U = DS.ui, esc = U.esc, T = { head: '가위바위보!', sub: '이기면 행동력과 마나가 빨리 찬다', wait: '상대가 고르는 중', win: '이겼다!', lose: '졌다!', draw: '비겼다! 한 번 더!', drawEnd: '비겼다! 그대로 싸운다!', mo: '기세' };
 function A(k) { try { U.A(k); } catch (x) {} }
 // 손 그림 (0 가위 · 1 바위 · 2 보): 장갑 낀 손을 큰 덩어리로만 그린다
 function hand(i) {
@@ -109,7 +150,7 @@ DS.rpsView = function (st) {
     } else {
       var r = me === 'arA' ? q.res : -q.res, L = q.pick.arA, Rr = q.pick.arB;
       el.innerHTML = '<div class="rp-c"><div class="rp-v"><span class="rp-h L"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(L) + '</i><b>' + esc(st.name('arA')) + '</b><small>' + R.names[L] + '</small></span><i class="rp-x">VS</i><span class="rp-h R"><i class="rp-f">' + hand(1) + '</i><i class="rp-o">' + hand(Rr) + '</i><b>' + esc(st.name('arB')) + '</b><small>' + R.names[Rr] + '</small></span></div>' +
-        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r) + '<small>지금 ' + DS.moPct(D.mo[me]) + '</small></p>' : '') + '</div>';
+        '<h3 class="rp-r ' + (r > 0 ? 'w' : r < 0 ? 'l' : 'd') + '">' + (r > 0 ? T.win : r < 0 ? T.lose : q.k < R.again ? T.draw : T.drawEnd) + '</h3>' + (r ? '<p class="rp-g ' + (r > 0 ? 'w' : 'l') + '">내 기세 ' + DS.moPct(r) + '<small>' + (r > 0 ? '행동력 +' + R.gain + ', 마나 +' + Math.round(R.mp * 100) + '%' : '행동력 -' + R.loss) + ' · 지금 기세 ' + (DS.moPct(D.mo[me]) || '0%') + '</small></p>' : '') + '</div>';
       el.dataset.r = r; A('tap');
     }
   }

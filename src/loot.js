@@ -571,6 +571,17 @@ DS.cmdSpec = function (ch, hero) {
   if (L) { if (L.at) { u.atk = Math.round(u.atk * L.at); u.mag = Math.round(u.mag * L.at); } if (L.def) u.def = Math.round(u.def * L.def); if (L.res) u.res = Math.round(u.res * L.res); if (L.spd) u.spd = u.spd * L.spd; if (L.hp) { u.hp = Math.round(u.hp * L.hp); u.mhp = u.hp; } }
   return u;
 };
+// 7.2.0 굳힌 챔프(전당 · 도전)에게 그 장비의 효과를 돌려준다. 능력치는 이미 굳힌 숫자에 들어 있으니 효과와 기술만 얹는다
+DS.gearKit = function (u, ch) {
+  var f = null; try { f = gearFx(ch); } catch (x) { f = null; } if (!f) return u;
+  if (f.trait) u.trait = f.trait; u.survX = !!f.surv; u.twin = !!f.twin;
+  if (f.passive && !u.passive) u.passive = f.passive;
+  if (f.dtype) u.dtype = f.dtype;
+  if (f.tags) f.tags.forEach(function (t) { if (u.tags.indexOf(t) < 0) u.tags = u.tags.concat([t]); });
+  if (f.skills) f.skills.forEach(function (k) { if (DS.SKILLS[k] && u.skills.indexOf(k) < 0) u.skills = u.skills.concat([k]); });
+  if (f.eng) u.fx = DS.fxMerge(u.fx || null, f.eng);
+  return u;
+};
 // ───────── 소모품 ─────────
 // sk = 아이템 기술 (DS.SKILLS.i_키 로 들어간다 — 엔진의 i_ 처리는 이미 일반적이다). ctl = 전투 밖에서 컨트롤러가 처리 (DS.useFieldItem)
 // max 소지 한도 · town 파는 마을(없으면 드랍 전용) · zone 그 지역의 적이 잘 떨어뜨린다

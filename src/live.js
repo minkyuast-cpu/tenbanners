@@ -419,8 +419,7 @@ function hooks(sess) {
       if (op === 'k') {
         var id = (u.skills || [])[+b.dataset.i], K = SKL[id], cd = u.cd && u.cd[id] > 0 ? Math.ceil(u.cd[id]) : 0, need = K ? DS.skMpU(u, K) : 0;
         on = u.rsv === id; dim = !!cd || (u.mp || 0) < need; txt = on ? T.rsv : cd ? T.cd(cd) : (u.mp || 0) < need ? T.mp : need ? T.mp + ' ' + Math.round(need) : '';
-        if (!Lm.man) dim = true;
-      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); if (!Lm.man) dim = true; }
+      } else if (op === 'u') { var full = (u.uc || 0) >= 100; on = !!Lm.ult; dim = !full && !on; txt = on ? T.rsv : full ? '가득' : Math.floor(u.uc || 0) + '%'; b.classList.toggle('full', full); }
       else if (op === 'a') { on = !Lm.man; b.querySelector('b').textContent = Lm.man ? T.man : T.auto; txt = '조작'; }
       else if (op === 'q') { b.classList.toggle('on', pend.q > now); return; }
       if (pend[op + (b.dataset.i || '')] > now) on = true;
@@ -455,8 +454,8 @@ function hooks(sess) {
       var c = sess.core; if (!c || D.done) return;
       var op = t.dataset.op, u = my(D), Lm = D.live[u.id], ok = false;
       if (op === 'q') { if (pend.q > performance.now()) { DS.arenaClose(); return; } pend.q = performance.now() + 3000; A('deny'); U().toast(T.quitAsk, 2600); return; }
-      if (op === 'k') { if (!Lm.man) { A('deny'); return; } ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
-      else if (op === 'u') { if (!Lm.man) { A('deny'); return; } ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
+      if (op === 'k') { ok = c.input('k', +t.dataset.i, 0); pend['k' + t.dataset.i] = performance.now() + c.dly * LV.tick + 300; }
+      else if (op === 'u') { ok = c.input('u', 0, 0); pend.u = performance.now() + c.dly * LV.tick + 300; }
       else if (op === 'a') ok = c.input('a', Lm.man ? 1 : 0, 0);
       A(ok ? 'tap' : 'deny');
     },
