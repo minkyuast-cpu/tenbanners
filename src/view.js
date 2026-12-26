@@ -1080,6 +1080,7 @@ V.frame = function (dt, evs) {
   if (this.snap) { this.cam.x = tx; this.cam.y = ty; this.snap = false; }
   else { var a = Math.min(1, dt * 8); this.cam.x += (tx - this.cam.x) * a; this.cam.y += (ty - this.cam.y) * a; }
   var sx = 0, sy = 0;
+  if (this.shake > 0 && calmFx()) this.shake = 0;      // 7.5.0: 움직임 줄이기에서는 맞는 흔들림도 없다
   if (this.shake > 0) { this.shake -= dt; sx = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); sy = (Math.random() - 0.5) * 3 * Math.min(1, this.shake * 4); }
   var s = this.dpr * k, ox = -Math.round((this.cam.x + sx) * s), oy = -Math.round((this.cam.y + sy) * s);
   g.setTransform(1, 0, 0, 1, 0, 0);

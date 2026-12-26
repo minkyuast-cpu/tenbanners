@@ -398,7 +398,14 @@ function face(g, S, cx, cy, sc) {      // 오른쪽 3/4 얼굴: 눈 둘 · 눈�
     [ex, ex2].forEach(function (e, i) {
       var w = i ? 0.8 : 1; g.beginPath(); E(g, e[0], e[1], rx * w, ry); g.fillStyle = '#2a2030'; g.fill();
       g.save(); g.beginPath(); E(g, e[0], e[1], rx * w, ry); g.clip(); g.beginPath(); E(g, e[0], e[1] + ry * 0.75, rx * 1.1, ry * 0.7); g.fillStyle = css(iris); g.fill(); g.restore();
-      dot(g, e[0] - 0.55 * w, e[1] - ry * 0.42, 0.75 * sc, 'rgba(255,250,240,.92)');
+      if (S.wi) {
+        // 동공 아래로 비치는 빛. 눈을 감거나 맞는 자세, 얼굴 위에 쓰는 투구는 제 그림을 쓴다.
+        var px = e[0], py = e[1];
+        curve(g, px - 1.1*w, py + ry*.55, px, py + ry*.98, px + 1.2*w, py + ry*.47,
+          S.wa ? '#ffe78d' : css(lt(iris, .54)), .6*sc);
+        dot(g, px + .8*w, py + .66*sc, .33*sc, '#fff2cb');
+      }
+      dot(g, e[0] - 0.55 * w, e[1] - ry * 0.42, (S.wi ? .9 : .75) * sc, S.wi ? '#fffaf0' : 'rgba(255,250,240,.92)');
       if (f) line(g, [e[0] + rx * w * 0.7, e[1] - ry * 0.75, e[0] + rx * w + 0.9, e[1] - ry - 0.2], '#2a2030', 0.6);
       var by = e[1] - ry - 1.4, tilt = pose === 'atk' ? 0.9 : 0;
       line(g, [e[0] - 1.8 * w, by - (i ? tilt : -tilt) * 0 - (i ? 0 : 0) + (i ? 0 : -tilt * 0.4), e[0] + 1.8 * w, by + (i ? -tilt : tilt)], el ? css(mute('#e6e2da')) : css(ink(hairCol(S))), 0.9);

@@ -316,8 +316,8 @@ function mount(g, M, H, S, maskOnly, at0) {
 }
 DS.WI_MOUNT = DS.WI_MOUNT || {};
 // 묘사 → 그림 층 (lw 단위)
-function paint(sp, opt, maskOnly) {
-  var lw = sp.lw || 16, cv = T.layer(lw), g = cv.getContext('2d'), S = sp.S, pose = opt.pose || '', step = opt.step || 0;
+function paint(sp, opt, maskOnly, scale, pad) {
+  var lw = sp.lw || 16, cv = T.layer(lw, scale || (sp.S && sp.S.wi ? 8 : 0), pad), g = cv.getContext('2d'), S = sp.S, pose = opt.pose || '', step = opt.step || 0;
   if (sp.draw) { sp.draw(g, pose, step, maskOnly); return cv; }
   if (lw !== 16) { g.translate(48, 95.5); g.scale(1.42, 1.42); g.translate(-32, -61.5); }
   if (S) { S.pose = pose; S.step = step; S.maskOnly = maskOnly; }
@@ -342,6 +342,48 @@ function paint(sp, opt, maskOnly) {
   else if (sp.kind === 'golem') { if (!maskOnly) golem(g, sp.P, step, pose, sp.gc); }
   return cv;
 }
+// 위인에게만 적용한다. 원화 안쪽 윗선에는 햇빛, 아래쪽에는 푸른 반사광을 한 겹 얹는다.
+// 투명한 곳과 그림의 바깥선, 타격 판정에 쓰는 크기는 손대지 않는다.
+function enamel(c, S) {
+  if (!S || !S.wi) return c;
+  var w = c.width, edge = T.mk(w), g = edge.getContext('2d'), h = c.getContext('2d');
+  g.drawImage(c,0,0);
+  g.globalCompositeOperation = 'source-in';
+  var light = g.createLinearGradient(0,0,w*.52,w);
+  light.addColorStop(0,'#fffcde');
+  light.addColorStop(.5,S.wa ? '#ffdf79' : '#ffedba');
+  light.addColorStop(1,'#8dcaff');
+  g.fillStyle=light; g.fillRect(0,0,w,w);
+  g.globalCompositeOperation='destination-out';
+  g.drawImage(c,w*.011,w*.016);
+  h.save(); h.globalCompositeOperation='source-atop'; h.globalAlpha=S.wa ? .74 : .48;
+  h.drawImage(edge,0,0); h.restore();
+  return c;
+}
+// 도감 그림은 원화에서 바로 그린다. 목록 전체를 열어도 큰 캔버스가 전투 캐시에 남지 않는다.
+DS.heroPlate = function (name, size) {
+  if (DS.ART !== 'new') return null;
+  var h = name.indexOf('#'), base = h>0 ? name.slice(0,h) : name;
+  var sp = specOf(base,null,h>0 ? name.slice(h+1) : '');
+  if (!sp || !sp.S || !(sp.S.wi || /^z[a-z]+_11$/.test(base))) return null;
+  // 날개와 창끝이 전투 칸 밖까지 나가는 경우가 있다. 넉넉하게 그려 한 번만 재고,
+  // 정지 그림 안에서만 중심을 맞춘다. 걷거나 공격하는 그림의 발밑 기준점은 고정이다.
+  var lw = sp.lw || 16, pad = size/4, c = paint(sp,{},false,size/lw,pad);
+  var w = c.width, l=w, r=0, t=w, b=0, data=c.getContext('2d').getImageData(0,0,w,w).data;
+  for (var y=0,k=3; y<w; y++) {
+    for (var x=0; x<w; x++,k+=4) {
+      if (data[k]<24) continue;
+      if (x<l) l=x; if (x>r) r=x;
+      if (y<t) t=y; if (y>b) b=y;
+    }
+  }
+  if (r<l) return null;
+  var d = Math.max(r-l+1,b-t+1), z = size*.92/d, fit=T.mk(size), g=fit.getContext('2d');
+  g.imageSmoothingQuality='high';
+  g.drawImage(c,(size-(l+r+1)*z)/2,(size-(t+b+1)*z)/2,w*z,w*z);
+  return withAura(T.finish(enamel(fit,sp.S),lw,{olw:sp.olw,rim:sp.S.wa?'g':'s'}),sp);
+};
+
 // ═════════ 굽기 + 캐시 (sprites.js hdCanvas 가 부른다) ═════════
 var AC = {}, specC = {};
 DS.artFlush = function () { AC = {}; specC = {}; };
@@ -364,7 +406,7 @@ DS.artCanvas = function (name, palKey, opt) {
     for (var i = 3; i < d.length; i += 16) if (d[i] > 96) { any = 1; break; }
     if (any) { mg.globalCompositeOperation = 'source-in'; mg.fillStyle = '#ffffff'; mg.fillRect(0, 0, W, W); out = T.tag(lay, sp.lw || 16); } else out = null;
   } else if (opt.bust) out = DS.artBust ? DS.artBust(sp, opt) : null;
-  else out = withAura(T.finish(paint(sp, opt, false), sp.lw || 16, { rim: opt.rim, olw: sp.olw }), sp);
+  else out = withAura(T.finish(enamel(paint(sp, opt, false), sp.S), sp.lw || 16, { rim: opt.rim, olw: sp.olw }), sp);
   if (out && !opt.tint && !opt.mask && !opt.step && !opt.pose && !opt.bust) reg(out, name, palKey, sp, !!opt.flip);
   T.stat.ms += performance.now() - t0;
   return (AC[key] = out);
@@ -388,13 +430,13 @@ function reg(cv, name, pal, sp, flip) { var k = sigOf(cv); if (k) SIG[k] = { nam
 DS.artLookup = function (cv) { if (DS.ART !== 'new' || !cv || !cv.width) return null; var k = sigOf(cv); return k ? SIG[k] || null : null; };
 DS.artBust = function (sp, opt) {
   if (sp.kind !== 'human') return null;
-  var Z = 144, s = Z / 50, cv = T.mk(Z), g = cv.getContext('2d');
+  var Z = sp.S.wi ? 192 : 144, s = Z / 50, cv = T.mk(Z), g = cv.getContext('2d');
   g.scale(s, s); g.translate(-7, -3);
   var S = sp.S; S.pose = ''; S.step = 0; S.maskOnly = false; S.bust = 1;
   DS.artHuman(g, S); S.bust = 0;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out';      // 가슴 아래는 부드럽게 스러진다
   var gr = g.createLinearGradient(0, Z * 0.8, 0, Z); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, Z * 0.8, Z, Z * 0.2);
-  var out = withAura(T.finish(cv, 16, { r: 1.3 * s }), sp, true);
+  var out = withAura(T.finish(enamel(cv,S), 16, { r: 1.3 * s }), sp, true);
   if (opt.flip) { var f = T.mk(Z), fg = f.getContext('2d'); fg.translate(Z, 0); fg.scale(-1, 1); fg.drawImage(out, 0, 0); out = T.tag(f, 16); }
   out.bust = 1; return out;
 };
