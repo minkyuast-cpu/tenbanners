@@ -636,6 +636,10 @@ function askSwap(ids, done, changed) {
 }
 // 7.8.0 영웅 교환(herodraw.js)이 막사와 같은 규칙을 쓴다
 U.fireMercs = fireMercs; U.fireWhy = fireWhy; U.famWarn = famWarn; U.workLoss = workLoss; U.gfM = gfM;
+document.addEventListener('click', function (e) {
+  var f = e.target && e.target.closest ? e.target.closest('.ov [data-wisk]') : null; if (!f) return;
+  A('tap'); DS.skillHall(f.dataset.wisk, f.dataset.aw === '1');
+});
 // 어느 창이든 [data-fire] 단추 하나로. 끝나면 그 창을 다시 그리거나(data-fclose 면) 닫는다
 document.addEventListener('click', function (e) {
   var f = e.target && e.target.closest ? e.target.closest('.ov [data-fire]') : null; if (!f) return;
@@ -670,8 +674,10 @@ function vitBars(u, hpF, mpF, who, more) {
   return h || more ? '<div class="vbs">' + h + (more || '') + '</div>' : '';
 }
 // 머리: o = { spr, g(테 색 — 사람 등급 · 가문은 깃발 색 fc), name(HTML), sn, tags(HTML), lv(사람 — 단·Lv 알약), pow, powLab, cls }
+// 7.8.2 (주인의 말): 위인의 얼굴을 누르면 바로 기술 구경. o.wm = 그 사람 { wi, wa }
 function sheetHead(o) {
-  return '<div class="ph2' + (o.cls ? ' ' + o.cls : '') + '" style="--gc:' + (o.fc || gcolOf(o.g)) + '"><div class="ppor ' + DS.gfrCls(o.g, { lord: o.lord, dead: o.dead }) + '"' + (o.who ? ' data-gp="' + o.who + '"' : '') + '>' + o.spr + '</div><div class="pid"><h2>' + o.name + (o.sn && !DS.classForHouse(o.sn) ? ' <small>' + esc(o.sn) + '</small>' : '') + '</h2>' + (o.sub ? '<p class="ptn">' + esc(o.sub) + '</p>' : '') +
+  var wi = o.wm && o.wm.wi && DS.skillHall && DS.wiOk && DS.wiOk(o.wm.wi) ? o.wm.wi : '', T = wi ? 'button' : 'div';
+  return '<div class="ph2' + (o.cls ? ' ' + o.cls : '') + '" style="--gc:' + (o.fc || gcolOf(o.g)) + '"><' + T + ' class="ppor ' + DS.gfrCls(o.g, { lord: o.lord, dead: o.dead }) + (wi ? ' pwis' : '') + '"' + (wi ? ' type="button" data-wisk="' + esc(wi) + '" data-aw="' + (o.wm.wa ? 1 : 0) + '" aria-label="' + esc(DS.WI[wi].n) + ' 기술 구경"' : '') + (o.who ? ' data-gp="' + o.who + '"' : '') + '>' + o.spr + (wi ? '<span class="pwk" aria-hidden="true">기술 ▸</span>' : '') + '</' + T + '><div class="pid"><h2>' + o.name + (o.sn && !DS.classForHouse(o.sn) ? ' <small>' + esc(o.sn) + '</small>' : '') + '</h2>' + (o.sub ? '<p class="ptn">' + esc(o.sub) + '</p>' : '') +
     '<p class="ptg">' + o.tags + '</p>' + (o.lv ? '<p class="plv">' + pTier(o.lv) + '</p>' : '') + '</div>' + (o.pow != null ? '<div class="ppw"><small>' + (o.powLab || '전투력') + '</small>' + pwNum(o.pow) + '</div>' : '') + '</div>';
 }
 // 능력치 막대: 같은 레벨의 다른 가문(가문원이면 같은 가문의 다른 종류)과 견준 자리(레이더와 같은 0~100) + 작은 실제 숫자
@@ -729,7 +735,7 @@ function mercInfo(id, parent) {
     var tag = DS.castTag ? DS.castTag(m) : '', pct = Math.round((DS.BAL.sbShare || 0) * 100);
     var pow = pl.k === 'bear' && ph ? DS.flagPower(s, ph, m) : pl.k === 'fol' && ph ? DS.power(DS.mercSpec(ph, m)) : seatPow(seat, m);
     var tags = '<i class="rtag r-' + (pl.k || 'bar') + '">' + esc(roleOf(m) || '자리 없음') + '</i>' + gbadge(m.g, m) + '<i class="ctag">' + esc(DS.MERCS[m.type].name) + '</i>' + (m.sx ? '<i class="ctag sx-' + esc(m.sx) + '">' + esc(lgSexTxt(m.sx)) + '</i>' : '') + agTag(m) + (tag ? '<i class="ctag">' + esc(tag) + '</i>' : '') + (ttl ? '<i class="ttl">' + esc(ttl) + '</i>' : '');
-    var html = sheetHead({ spr: mercSpr(m, 4), g: m.g, who: 'm' + m.id, name: esc(m.n || ''), sn: m.sn, tags: tags, lv: m, pow: pow, powLab: pl.k === 'sb' ? (ph ? '가주가 되면' : '전투력') : '전투력' });
+    var html = sheetHead({ wm: m, spr: mercSpr(m, 4), g: m.g, who: 'm' + m.id, name: esc(m.n || ''), sn: m.sn, tags: tags, lv: m, pow: pow, powLab: pl.k === 'sb' ? (ph ? '가주가 되면' : '전투력') : '전투력' });
     html += gearSlots(pl.k === 'bear' && ph ? ph : null);
     html += vitBars(u, m.hp, pl.k === 'bear' && ph ? ph.mp : 1, m);
     if (pl.k === 'sb') html += '<button class="row place pl2" data-goflag="' + pl.ch + '"' + (pl.ch ? '' : ' disabled') + '>' + (ph ? crestH(ph, 20) : '') + '<span class="tx"><b>막사에서 기다린다</b><small>' + esc((ph ? unitLabel(ph) + ' 자리가 비면 저절로 가주가 된다' : heroFits(s, m) ? '맹주와 같은 병과. 맹주가 쓰러지면 뒤를 이을 수 있다' : '같은 병과 가문이 없다') + '. 같은 병과 가주가 얻는 경험치의 ' + pct + '%를 함께 얻는다') + '</small></span>' + (pl.ch ? '<i class="go" aria-hidden="true">›</i>' : '') + '</button>';
@@ -764,7 +770,7 @@ function heroInfo(parent) {
     var s = G.save, ch = s.chars[s.hero]; if (!ch) return '';
     var p = ch.ps || {}, seat = { k: 'hero', ch: ch }, u = null; try { u = seatSpec(seat, p); } catch (x) { u = null; }
     var tags = '<i class="rtag r-hero">맹주</i>' + gbadge(p.g || 3, p) + '<i class="ctag">' + (p.type && DS.MERCS[p.type] ? DS.MERCS[p.type].name : '사람') + '</i>' + (ch.sx ? '<i class="ctag sx-' + esc(ch.sx) + '">' + esc(lgSexTxt(ch.sx)) + '</i>' : '') + agTag(ch);
-    var html = sheetHead({ spr: charSpr(ch, 4), g: p.g || 3, lord: 1, who: 'c' + ch.id, name: esc(DS.heroCall ? DS.heroCall(s) : DS.charName(ch)), tags: tags, lv: p, pow: DS.flagPower(s, ch, p) });
+    var html = sheetHead({ wm: p, spr: charSpr(ch, 4), g: p.g || 3, lord: 1, who: 'c' + ch.id, name: esc(DS.heroCall ? DS.heroCall(s) : DS.charName(ch)), tags: tags, lv: p, pow: DS.flagPower(s, ch, p) });
     html += gearSlots(ch);      // 2.2.0: 맹주 가문의 장비
     html += vitBars(u, ch.hp, ch.mp, p);
     html += '<button class="row place pl2" data-goflag="' + ch.id + '">' + crestH(ch, 20) + '<span class="tx"><b>' + esc(unitLabel(ch)) + ' 가주</b><small class="fx2">' + hFx(ch, false) + '</small></span><i class="go" aria-hidden="true">›</i></button>';
@@ -2340,7 +2346,7 @@ function charSheet(id, parent) {
     var r = DS.hRank(ch), st = ch.down ? ['dn', '쓰러짐'] : vacH ? ['dn', '빈 가문'] : inP ? ['ok', '싸운다'] : ['', '쉰다'];
     var tags = '<i class="rtag s-' + st[0] + '">' + st[1] + '</i><i class="ctag">' + esc(c.name) + '</i><i class="ctag mr">' + (DS.vetBadge ? DS.vetBadge(r) : '') + esc(DS.hName(r)) + '</i>' + (hero ? '<i class="tg">맹주</i>' : '') + fuTag(s, ch);
     var bt = bw && c.tiers ? DS.tierOfL(DS.pL(bw)) : 0, sub = bt ? bt + '단 ' + DS.tierName(ch.cls, bt, bw.tk) : '';      // 큰 이름 바로 밑에 작게 「1단 파이터」 (꼬리표로 한 번 더 적던 것은 뺐다)
-    var html = sheetHead({ sub: sub, spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(bw ? (hero ? DS.charName(ch) : bw.ttl || bw.n) : c.name + ' 빈자리'), tags: tags, lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
+    var html = sheetHead({ wm: hero ? ch.ps : bw, sub: sub, spr: bw && !hero ? mercSpr(bw, 4) : charSpr(ch, 4), g: DS.gradeOfCh(s, ch), lord: hero, who: hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', fc: DS.FLAG[ch.cls] || '#f6cf57', name: crestH(ch, 22) + esc(bw ? (hero ? DS.charName(ch) : bw.ttl || bw.n) : c.name + ' 빈자리'), tags: tags, lv: bw, pow: bw ? DS.cardPower(s, ch) : null, powLab: '가문 전투력', cls: 'hs2' + (vacH ? ' vac' : '') });
     html += gearSlots(ch);      // 2.2.0: 장비는 머리에 (누르면 고르기)
     if (bw) html += hero && inP ? '<div class="duty in so"><span><b>출전</b><small>' + (DS.ascSolo(s) ? '11단은 혼자 나간다' : '맹주는 늘 나간다') + '</small></span></div>' : inP ? '<div class="duty in so"><span><b>출전</b><small>' + (DS.ascSolo(s) ? '11단은 혼자 싸운다' : '맹주와 함께 싸운다') + '</small></span><button class="btn small" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>쉬기</button></div>' :
       '<div class="duty so"><span><b>쉰다</b><small>싸우지 않는다. 경험치 ' + Math.round((DS.BAL.sortieExp || 0) * 100) + '%</small></span><button class="btn small gold" data-sotg="1"' + (w === 'battle' ? ' disabled' : '') + '>출전</button></div>';      // 2.2.8: 출전 · 쉬기

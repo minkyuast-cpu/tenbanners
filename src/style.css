@@ -12091,3 +12091,8 @@ html body #app#app .ov.hdwov>.sheet {position:fixed;inset:0;max-width:none;width
 @media (max-height:640px) {.hdw-por {width:130px;height:118px}
 .hdw-por .spr,.hdw-por canvas {transform:scale(.72)}.hdw-front h2 {font-size:23px}.hdw-front {padding:10px 12px;gap:3px}}
 @media (max-width:350px) {.hx-tray i {width:36px}.hx-tray u {width:42px}.hdw-dots {gap:3px}.hdw-dots i {width:7px;height:7px}}
+
+/* ── 7.8.2 얼굴을 누르면 기술 구경 ── */
+#app#app button.ppor.pwis {position:relative;appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;color:inherit}
+#app#app button.ppor.pwis:active {transform:scale(.96)}
+.ppor.pwis .pwk {position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 0 4px;background:#17110cd9;color:#ffd98d;font:800 13px/1.1 var(--f-ui);text-align:center;white-space:nowrap;border-top:1px solid #a8803c}
