@@ -23,11 +23,112 @@ function member(r, u) {
   r.cast.push(m); r.by[u.id] = m;
   return m;
 }
+// 붉은 칸이 켜진 순간부터 걷는 발을 본다. 여러 걸음이 한 화면에 몰려도 밀려난 뒤의
+// 자리를 피한 자리로 잘못 세지 않도록 공격이 풀리기 직전(castEnd)에 끝을 찍는다.
+function inside(a,u) {
+  return a.tiles.some(function (p) { return DS.fpTile(p[0],p[1],u)===0; });
+}
+function point(p,u,t) {
+  var x=cx(u),y=cy(u),prev=p.path[p.path.length-1];
+  if(!prev || prev.x!==x || prev.y!==y) p.path.push({x:x,y:y,t:t});
+}
+function watch(r,s,e) {
+  var a,u;
+  if(e.t==='cast') {
+    var b=s.byId[e.id], sk=DS.SKILLS[e.sk];
+    if(!b || b.side!=='enemy' || b.role!=='boss' || !sk || !e.tiles || !e.tiles.length ||
+       !sk.eff.some(function(k){return k.t==='dmg';}))return;
+    a={tid:e.tid, sk:e.sk, start:s.t, tiles:e.tiles, team:[], from:member(r,b)};
+    s.cmds().forEach(function(v){
+      if(v.veil || !inside(a,v))return;
+      var p={id:v.id, who:member(r,v), cls:v.cls, path:[]};
+      if(p.who){point(p,v,s.t);a.team.push(p);}
+    });
+    if(a.team.length && a.from)r.aims[e.tid]=a;
+    return;
+  }
+  if(e.t==='move') {
+    u=s.byId[e.id];
+    if(!u || u.role!=='cmd' || u.side!=='ally')return;
+    for(var k in r.aims) {
+      a=r.aims[k];
+      for(var i=0;i<a.team.length;i++)if(a.team[i].id===u.id)point(a.team[i],u,s.t);
+    }
+    return;
+  }
+  a=r.aims[e.tid]; delete r.aims[e.tid];
+  if(!a || e.cancel || s.t<=a.start)return;
+  a.t=s.t;a.out=0;
+  for(var j=0;j<a.team.length;j++){
+    var v=a.team[j]; u=s.byId[v.id];
+    if(!u || u.dead || u.veil)return;
+    point(v,u,s.t); v.safe=!inside(a,u);
+    if(v.safe)a.out++;
+  }
+  r.roads.push(a);
+  if(r.roads.length>32)r.roads.shift();
+}
+// 손을 떼서 실제로 내린 지시만 구별한다. 뜻대로 갔는지는 마지막 위치로 따로 본다.
+DS.reelStep=function(s,u,tid){
+  var r=tapes.get(s);
+  if(!r || r.finished)return;
+  for(var k in r.aims){
+    var a=r.aims[k];
+    if(tid!=null && String(tid)!==k)continue;
+    var p=a.team.find(function(m){return m.id===u.id;});
+    if(!p || !inside(a,u))continue;
+    if(tid!=null || !a.lead){a.lead=p;a.call=s.t;a.group=tid!=null;}
+  }
+};
+function roadResult(a) {
+  var n=a.team.length;
+  return !a.out ? (n===1?'붉은 칸에 남았다':n+'명 모두 안에 남았다') :
+    n===1 ? '붉은 칸을 벗어났다' : a.out===n ? n+'명 모두 밖으로' : a.out+'명은 밖으로 · '+(n-a.out)+'명은 안에';
+}
+function bestRoad(r,sk) {
+  var pick=null,score=-1;
+  r.roads.forEach(function(a){
+    if(a.start<r.start || a.t>r.end || (sk && sk!==a.sk))return;
+    var w=(a.lead?10:0)+a.team.length+(a.out<a.team.length?1:0);
+    if(w>=score){pick=a;score=w;}
+  });
+  return pick;
+}
+function previous(s,sc,sk) {
+  var r=last.get(s);
+  return r && sc && !sc.pit && !sc.stand && r.sc===sc.id && bestRoad(r,sk);
+}
+DS.reelLesson=function(s,sc,sk) {
+  var a=previous(s,sc,sk);
+  if(!a)return '';
+  var n=a.team.length, left=n-a.out;
+  if(left)return '지난번엔 '+left+'명이 붉은 칸에 남았어요. '+(n>1?'함께 비킬 길이 보이면 비키기를 위로 밀어 보세요.':'붉은 칸이 켜질 때 비키기를 눌러 보세요.');
+  return n===1?'지난번엔 이 기술이 닿기 전에 빠져나왔어요.':
+    '지난번엔 '+(a.group?'함께 비키기로 ':'')+n+'명 모두 붉은 칸을 벗어났어요.';
+};
+DS.reelReply=function(sim,tid) {
+  var r=tapes.get(sim), now=r && r.roads.find(function(a){return a.tid===tid;});
+  if(!now || now.out!==now.team.length || now.team.length<2)return '';
+  var a=previous(G.save,G.scn,now.sk);
+  if(a && a.out<a.team.length)return now.lead && now.lead.cls==='mar'?'악! 이번엔 모두 빠졌습니다!':'이번엔 다 나왔어!';
+  return '';
+};
+
 // 한 번에 한 판, 마지막 60초. 좌표는 반 칸 단위, 체력은 비율로만 담는다.
 // 타임라인은 저장·실시간 대전·온라인 순위 어디에도 들어가지 않는다.
 DS.reelStart = function (sim, sc) {
   if (!sc || sc.pit || sc.stand || sim.mode !== 'scn' || !DS.scn(sc.id)) return;
-  tapes.set(sim, { sc:sc.id, name:sc.name, theme:sc.theme, tiles:sim.kind.slice(), w:sim.w, h:sim.h,
+  if(!tapes.has(sim)){
+    var send=sim.emit;
+    sim.emit=function(e){
+      if(e.t==='cast' || e.t==='castEnd' || e.t==='move'){
+        var r=tapes.get(this);
+        if(r && !r.finished)try{watch(r,this,e);}catch(x){if(DS.DEBUG)throw x;}
+      }
+      return send.call(this,e);
+    };
+  }
+  tapes.set(sim, { aims:Object.create(null), roads:[], sc:sc.id, name:sc.name, theme:sc.theme, tiles:sim.kind.slice(), w:sim.w, h:sim.h,
     by:Object.create(null), cast:[], frames:[], events:[], next:0, end:-1 });
   DS.reelFrame(sim, []);
 };
@@ -56,7 +157,7 @@ DS.reelFrame = function (sim, events) {
     if (t < r.next && !sim.result) return;
     var row = [];
     for (i = 0; i < sim.units.length; i++) {
-      u = sim.units[i]; if (u.dead) continue;
+      u = sim.units[i]; if (u.dead || (u.veil && u.side==='enemy')) continue;
       m = member(r, u); if (!m) continue;
       row.push(m.i, cx(u) * 2, cy(u) * 2, clamp(Math.round(u.hp / u.mhp * 255), 1, 255));
     }
@@ -85,13 +186,20 @@ function selectShots(r) {
       else if (e.from && e.from.side === 'ally') mark('hit', e, e.v, '가장 강한 한 방');
     }
   });
-  (lose ? ['fall','danger','hit','heal','last'] : ['last','fall','foot','hit','heal','danger']).forEach(function (k) {
+  var a=bestRoad(r);
+  if(a){
+    var m=a.lead || a.team[0], p=m.path[0], q=m.path[m.path.length-1];
+    var moment={kind:'road',road:a,from:a.from,who:m.who,t:a.t,x:q.x,y:q.y,sx:p.x,sy:p.y};
+    mark('road',moment,1,DS.SKILLS[a.sk].name+' · '+(a.lead?(a.group?'함께 비키기':'혼자 비키기'):'붉은 칸'));
+  }
+  (lose ? ['fall','road','danger','hit','heal','last'] : ['last','road','fall','foot','hit','heal','danger']).forEach(function (k) {
     var v = best[k];
     if (v && picks.length < 3 && !picks.some(function (p) { return Math.abs(p.e.t - v.e.t) < 0.85; })) picks.push(v);
   });
   r.shots = picks.sort(function (a,b) { return a.e.t - b.e.t; });
 }
 function caption(e) {
+  if (e.road) return roadResult(e.road);
   if (e.duet && e.duet.help) return e.duet.a+'  ›  '+e.duet.b+'  ·  '+e.duet.title;
   if (e.duet) return e.kind === 'heal' ? e.duet.a + ' › ' + e.duet.b + '  ·  체력 +' + e.v :
     e.duet.a + ' ' + e.duet.first + '  ›  ' + e.duet.b + ' ' + e.v;
@@ -120,6 +228,8 @@ DS.reelFinish = function (o, sim, lost) {
   }
   selectShots(r);
   if (!r.shots.length) return;
+  r.aims=null;
+  r.roads=r.roads.filter(function(a){return a.start>=r.start && a.t<=r.end;});
   last.set(G.save, r);
   var at = lost ? o.querySelector('.lose .rhead') : o.querySelector('.rbody .rlost') || o.querySelector('.rbody .rhead');
   if (!at) return;
@@ -287,11 +397,69 @@ function actorSprite(m, flip, tint) {
   var opt = {flip:flip,hd:1,tint:tint};
   return (m.dress && DS.artCanvas && DS.artCanvas(m.dress,m.pal,opt)) || DS.spriteCanvas(m.face,m.pal,opt);
 }
+// 마지막에 누가 어느 칸을 비웠는지 보여 준다. 멀리 밀리거나 뛰어넘은 칸 사이에 길을 꾸미지 않는다.
+function roadCamera(a) {
+  var l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  a.team.forEach(function(m){m.path.forEach(function(p){
+    var x=px(p.x,p.y),y=py(p.x,p.y);
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  });});
+  var x=(r+l)/78,y=(b+t)/40;
+  return {x:(y+x)/2,y:(y-x)/2,w:r-l,h:b-t};
+}
+function paintRoad(g,a,t) {
+  var done=t>=a.t;
+  g.save();
+  g.globalAlpha=clamp((a.t+.95-t)/.5,0,1);
+  g.lineWidth=1.5;g.strokeStyle=done?'#ffbf77':'#ffa597';
+  a.tiles.forEach(function(p){
+    var x=px(p[0],p[1]),y=py(p[0],p[1]);
+    poly(g,done?'#e953268f':'#d42e3aab',[x-36,y,x,y-18,x+36,y,x,y+18]);
+    g.stroke();
+    box(g,'#ffdaa7',x-3,y-1,6,2);
+  });
+  g.lineCap='round';g.lineJoin='round';
+  a.team.forEach(function(m){
+    var color=done&&!m.safe?'#ffb38f':m===a.lead?'#ffe48b':'#81fff0';
+    var last;
+    m.path.forEach(function(p){
+      if(p.t>t)return;
+      var x=px(p.x,p.y),y=py(p.x,p.y);
+      if(last && Math.abs(last.x-p.x)+Math.abs(last.y-p.y)===1){
+        g.beginPath();g.moveTo(px(last.x,last.y),py(last.x,last.y));g.lineTo(x,y);
+        g.strokeStyle='#132538';g.lineWidth=7;g.stroke();
+        g.strokeStyle=color;g.lineWidth=3;g.stroke();
+      }
+      oval(g,'#122437',x,y,6,4);oval(g,color,x,y,4,2.5);
+      last=p;
+    });
+  });
+  g.restore();
+}
+function activeRoad(r,spot,t) {
+  if(spot && spot.road && t>=spot.road.start && t<spot.t+.95)return spot.road;
+  for(var j=r.roads.length-1;j>=0;j--){
+    var a=r.roads[j];
+    if(a.t+.95<=t)break;
+    if(a.start<=t && a.start>=r.start)return a;
+  }
+}
+function roadWords(a,t) {
+  if(t>=a.t)return DS.SKILLS[a.sk].name+' · '+roadResult(a);
+  var warn=DS.SKILLS[a.sk].name+' · '+(Math.ceil((a.t-t)*10)/10).toFixed(1)+'초 뒤';
+  if(!a.lead || t<a.call || G.save.opt.bark===false || a.t-t<.5)return warn;
+  var say=a.group ? {inf:'방패 뒤에 붙지 마! 흩어져!',arc:'화살은 나중에 주워! 뛰어!',mag:'저건 내가 쏜 거 아냐!',mar:'악! 전원 흩어집니다!',
+    pike:'창은 내가 챙길게. 먼저 가!',mon:'다친 데는 나가서 보자.',cle:'한 사람씩, 숨 내쉬고!',cav:'말부터 빼자. 옆으로!',fly:'위에서 길 봐 줄게!',sha:'그림자까지 데리고 나와!'} :
+    {inf:'방패도 저건 못 막겠네.',arc:'쏘고 싶어도 일단 뛰자.',mag:'저 주문, 너무 잘 아는데.',mar:'악! 발부터 빼겠습니다!'};
+  return a.lead.who.name+' “'+(say[a.lead.cls] || (a.group?'다들 내 쪽 말고, 옆으로!':'저긴 내 자리였는데!'))+'”';
+}
+
 function stage(r) {
   var bg=ground(r), sprites={};
   track(r);
   return function (g,w,h,t,wide,spot) {
     var p=pose(r,t), ax=p.x, ay=p.y, zoom=wide?0.58:1, i, u;
+    var road=activeRoad(r,spot,t);
     var duo=spot && spot.duet && r.pair, one, two;
     if (duo) p.cast.forEach(function(a){ if(a.m===duo.first) one=a; if(a.m===duo.second) two=a; });
     if(spot) {
@@ -299,6 +467,11 @@ function stage(r) {
       f=f*f*(3-2*f);
       var tx=(spot.sx+spot.x)/2, ty=(spot.sy+spot.y)/2;
       var dist=Math.abs(px(spot.x-spot.sx,spot.y-spot.sy)), rise=Math.abs(py(spot.x-spot.sx,spot.y-spot.sy));
+      if(spot.road){
+        var cam=roadCamera(spot.road);
+        tx=cam.x;ty=cam.y;dist=cam.w;rise=cam.h;
+        f=clamp((t-spot.road.start+.45)/.45,0,1)*clamp((spot.t+1.5-t)/.65,0,1);
+      }
       if(spot.foot && spot.foot.bx!=null && !duo) {
         // 관통으로 맞은 뒤쪽 적과 한 걸음 곁으로 간 동료도 함께 담는다.
         var point=spot.foot;
@@ -316,7 +489,7 @@ function stage(r) {
         });
       }
       ax=mix(ax,tx,f); ay=mix(ay,ty,f);
-      zoom*=mix(1,Math.min(1.25,260/(dist+1),145/(rise+1)),f);
+      zoom*=mix(1,spot.road?Math.min(1,304/(dist+60),183/(rise+74)):Math.min(1.25,260/(dist+1),145/(rise+1)),f);
     }
     g.save(); box(g,'#0e1c2b',0,0,w,h);
     g.translate(w/2,h*0.55);
@@ -329,6 +502,7 @@ function stage(r) {
       var left=px(ax,ay)+i*106+Math.sin(t*0.4+i)*14, top=py(ax,ay)-220;
       poly(g,'rgba(255,242,157,.06)',[left,top,left+48,top,left-115,top+390,left-211,top+390]);
     }
+    if(road)paintRoad(g,road,t);
     var fx=[], focus=spot && Math.abs(t-spot.t)<1.7;
     p.events.forEach(function(e){
       var dt=t-e.t, victim=fx[e.who.i]||(fx[e.who.i]={});
@@ -466,6 +640,8 @@ function open(r) {
       var a=r.events[j]; if (a.t<=time) { if(time-a.t<1.1) e=a; break; }
     }
     var text=e?caption(e):'';
+    var road=activeRoad(r,key,time);
+    if(road && (!key || key.road))text=roadWords(road,time);
     if(key && key.foot && !key.duet && time>=key.t-2.6 && time<key.t) text=key.from.name+'  “'+key.foot.line+'”';
     if(key && key.duet && !key.duet.help && time>=r.pair.m.start && time<key.t) text=key.duet.a+' '+key.duet.first+'  ›  '+key.duet.b;
     if(live.textContent!==text) live.textContent=text;
@@ -473,7 +649,7 @@ function open(r) {
   function loop(now) {
     if(!on||!playing) return;
     var beat=index>=0 && shots[index].e;
-    var slow=beat && beat.duet && !reduced && speed===1 && Math.abs(time-beat.t)<0.25 && DS.cineMode()!=='off';
+    var slow=beat && (beat.duet || beat.road) && !reduced && speed===1 && Math.abs(time-beat.t)<0.25 && DS.cineMode()!=='off';
     if(!document.hidden && prev) time+=Math.min(0.1,(now-prev)/1000)*speed*(slow?0.42:1);
     prev=now;
     var end=index<0?r.end+0.5:shots[index].e.t+0.18;
@@ -497,7 +673,8 @@ function open(r) {
   }
   function choose(i,auto) {
     mark(i);
-    time=auto?Math.max(r.start,shots[i].e.duet ? Math.min(r.pair.m.start-0.4,shots[i].e.t-1.3) : shots[i].e.t-2.8):shots[i].e.t;
+    var a=shots[i].e.road;
+    time=auto?Math.max(r.start,a ? a.start-.3 : shots[i].e.duet ? Math.min(r.pair.m.start-0.4,shots[i].e.t-1.3) : shots[i].e.t-2.8):shots[i].e.t;
     paint(); play(auto);
   }
   function toggle() {
@@ -587,6 +764,10 @@ function open(r) {
   };
   resize();
   if (r.duet) index=shots.findIndex(function(s){return !!s.e.duet;});
+  else if(!r.lost){
+    var step=shots.findIndex(function(s){return s.e.road && s.e.road.lead;});
+    if(step>=0)index=step;
+  }
   choose(index,!reduced);
 }
 })();
