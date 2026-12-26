@@ -6967,7 +6967,7 @@ html body #app#app .wiclass .wicard:disabled { opacity: .5; border: 1px dashed v
 .wipin span { flex: 1; color: var(--ember); font-size: 13px; padding-left: 4px; overflow-wrap: anywhere; }
 .winav { margin: 8px 0 12px; }
 .winav button { min-width: 52px; }
-.winav button:first-child { margin-right: auto; color: var(--ember); }
+.winav button[data-wiback] { margin-left: auto; color: var(--ember); }
 .winav button:disabled { opacity: .45; }
 .winav small { min-width: 52px; text-align: center; color: var(--mute); font-size: 12px; }
 .wiactions .btn, .wipair .btn { flex: 1; padding-inline: 3px; font-size: 14px; }
@@ -9376,7 +9376,7 @@ html body #app#app#app .rl-copy > .sheet::after { pointer-events:none }
 .rl-copy img { width:100%; min-height:0; flex:1; object-fit:contain; user-select:auto; -webkit-user-select:auto; -webkit-touch-callout:default }
 .rl-copy .sheet > div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; flex:none }
 .rl-copy small { width:100%; text-align:center; font:500 13px/1.45 var(--f-ui) }
-html body #app#app#app .rl-copy button { min-height:44px; min-width:98px; border-radius:10px; font:700 15px var(--f-ui); color:#20180c; background:#ffd48a }
+html body #app#app#app .rl-copy button:not(.nav-exit) { min-height:44px; min-width:98px; border-radius:10px; font:700 15px var(--f-ui); color:#20180c; background:#ffd48a }
 html body #app#app#app .rl-copy [hidden] { display:none }
 @media (orientation:landscape) and (max-height:510px) {
   html body #app#app#app .rl-copy > .sheet { flex-direction:row; width:min(100%,690px) }
@@ -12096,3 +12096,60 @@ html body #app#app .ov.hdwov>.sheet {position:fixed;inset:0;max-width:none;width
 #app#app button.ppor.pwis {position:relative;appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;color:inherit}
 #app#app button.ppor.pwis:active {transform:scale(.96)}
 .ppor.pwis .pwk {position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 0 4px;background:#17110cd9;color:#ffd98d;font:800 13px/1.1 var(--f-ui);text-align:center;white-space:nowrap;border-top:1px solid #a8803c}
+
+/* 닫기와 한 단계 뒤로. 테두리 밖 여백까지 손가락으로 누를 수 있다. */
+#app .ov button.nav-exit {
+  display:grid; place-items:center; position:relative; order:99; flex:none; box-sizing:border-box;
+  width:44px; height:44px; padding:0; border:0; border-radius:12px; margin:0;
+  background:transparent; box-shadow:none; color:#f8e8c4; touch-action:manipulation;
+}
+#app .ov button.nav-exit::before {
+  content:""; position:absolute; inset:4px; border:1px solid #e2c18366; border-radius:10px;
+  background:linear-gradient(#30394a,#192132); box-shadow:inset 0 1px #ffffff10;
+}
+#app .ov button.nav-exit::after {
+  content:""; position:relative; width:18px; height:18px; transform:rotate(45deg);
+  background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;
+}
+#app .ov button.nav-back::after {
+  width:12px; height:12px; border:solid currentColor; border-width:0 0 2px 2px;
+  transform:translateX(2px) rotate(45deg); background:none;
+}
+#app .ov button.nav-exit:active::before {background:#55432e;border-color:#ffdf95}
+#app .ov button.nav-exit:focus-visible {outline:2px solid #ffdf95;outline-offset:-2px}
+#app .sg-layer header b, #app .mush > span {margin-right:auto}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {
+  padding-right:8px; gap:6px; min-height:46px; height:auto; padding-block:3px;
+}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3 {
+  flex:0 1 auto; min-width:0; margin:0 auto 0 0; padding:0; letter-spacing:0;
+  background:none; border:0; box-shadow:none; clip-path:none; justify-content:flex-start;
+  white-space:normal; overflow-wrap:anywhere; word-break:keep-all;
+}
+html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) h3::before {display:none}
+@media(max-width:380px) {
+  html body #app#app#app .ov > .sheet > .sh:has(.nav-exit) {padding-inline:10px 5px;gap:4px}
+  html body #app#app#app .ov .sh .findgo {width:44px; flex:none}
+  html body #app#app#app .ov .sh .gold .cur {gap:2px;padding-inline:2px 4px}
+  html body #app#app#app .ov .sh .gold .cur b {font-size:12px;letter-spacing:-.3px}
+  html body #app#app#app .ov .sh .findgo span {display:none}
+}
+html body #app#app#app .ov.mercs > .sheet > .sh h3 {flex:none}
+html body #app#app#app .ov.mercs > .sheet > .sh .gold {
+  display:flex; flex:0 1 auto; min-width:0; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:2px 4px;
+}
+.sh .gold .tkpill {margin:0}
+#app .ov button.nav-exit:disabled {opacity:.4}
+.skill-room .sr-end {display:block;width:100%;min-height:44px;margin-top:12px}
+.xe .xe-back {border:1px solid #485b72;background:#182539}
+.nav-title, .rl-copy header {display:flex; align-items:center; width:100%; gap:6px}
+#app .ov:is(.mvout,.lgateov) .nav-title h2 {font-size:18px; line-height:1.35; margin:0}
+.nav-title > :first-child {flex:1; min-width:0; overflow-wrap:anywhere}
+#app .ov .ascpop {position:relative}
+#app .ov .ascpop .nav-exit {position:absolute; right:6px; top:6px; z-index:1}
+.ascpop .asct {padding-right:36px}
+#app .ov .bldc.done > .nav-exit {position:absolute; top:max(8px,env(safe-area-inset-top)); right:10px; z-index:2}
+@media(orientation:landscape) {
+  .bldc.done .bctitle {padding-right:44px}
+}

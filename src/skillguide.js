@@ -6,7 +6,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 if (!DS.ui || typeof document === 'undefined') return;
 var U=DS.ui, esc=U.esc;
 function head(title) {
-  return '<header><button data-close aria-label="뒤로">‹ 뒤로</button><b>'+title+'</b></header>';
+  return '<header><b>'+title+'</b><button type="button" class="nav-exit nav-back" data-close aria-label="뒤로"></button></header>';
 }
 function options(keys,text) {
   return '<option value="">'+text+'</option>'+keys.map(function(k){

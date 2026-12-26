@@ -73,7 +73,7 @@ function sumLines(list) {
 function pct(x) { return Math.round((x - 1) * 100); }
 DS.dealList = function () {
   var run = G.pitRun, list = (run && run.deals) || [], m = DS.dealMul(list); if (!m.n) return null;
-  return U.overlay('<div class="result deal deal-list"><p class="eyebrow">바닥 없는 갱도</p><h2 class="deal-h">모은 거래 ' + m.n + '장</h2><ul class="deal-sum">' + sumLines(list) + '</ul>' +
+  return U.overlay('<div class="result deal deal-list">' + U.navTitle('<p class="eyebrow">바닥 없는 갱도</p>') + '<h2 class="deal-h">모은 거래 ' + m.n + '장</h2><ul class="deal-sum">' + sumLines(list) + '</ul>' +
     '<p class="deal-cost">적의 공격 +' + pct(m.e.atk) + '%, 체력 +' + pct(m.e.hp) + '%. 층 골드 +' + Math.round(D.gold * 100 * m.n) + '%</p>' +
     '<p class="deal-note">이번 갱도가 끝나면 모두 사라진다.</p><button class="btn gold wide" data-close>닫기</button></div>', 'center dealov');
 };

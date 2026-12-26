@@ -125,7 +125,7 @@ DS.menuShortcuts = function () {
 };
 DS.menuFindButton = function (o) {
   var hd = o.querySelector('.sh');
-  hd.querySelector('h3').insertAdjacentHTML('afterend','<button class="findgo" type="button">' + glass + '메뉴 찾기</button>');
+  hd.querySelector('h3').insertAdjacentHTML('afterend','<button class="findgo" type="button" aria-label="메뉴 찾기">' + glass + '<span>메뉴 찾기</span></button>');
   hd.querySelector('.findgo').addEventListener('click', function () { find(o); });
 };
 // 이름, 하는 일, 자주 쓰는 말. 잠긴 곳도 어디에 있는지와 언제 열리는지 보여 준다.

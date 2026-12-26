@@ -353,7 +353,7 @@ function onlReady() {
 M.open = function () {
   if (fighting()) { snd('cancel'); toast('싸움이 끝난 뒤에 옮기세요', 3200); return; }      // 쓰러진 지휘관이 받는 쪽에서 전사로 확정되지 않게 (review A-7)
   flush();
-  var q = ov('<h2>' + (WEB ? '공식 주소로 옮겨 가기' : '저장 가지고 이사하기') + '</h2><div id="mvBody" class="mvbody"><p class="dim">저장을 읽는 중…</p></div><button class="btn wide" data-close id="mvClose">닫기</button>', 'mvout');
+  var q = ov(U().navTitle('<h2>' + (WEB ? '공식 주소로 옮겨 가기' : '저장 가지고 이사하기') + '</h2>') + '<div id="mvBody" class="mvbody"><p class="dim">저장을 읽는 중…</p></div><button class="btn wide" data-close id="mvClose">닫기</button>', 'mvout');
   if (!q) return;
   snd('open');
   var body = q.querySelector('#mvBody'), o = onl(), lraw = lsGet(KEY);

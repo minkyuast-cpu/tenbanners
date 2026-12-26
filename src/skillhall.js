@@ -384,7 +384,7 @@ DS.skillHall = function (id, awakened) {
     box.dataset.group = side;
     stop();
     var army = side === 3, list = army ? skills(cls) : [], sid = army ? list[sel] : DS.wiUlt(w.id,aw);
-    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button aria-label="닫기" data-sr="close">✕</button></header>';
+    var sk = DS.SKILLS[sid], h = '<header><b>기술 구경</b><button data-sr="find">위인 찾기</button><button class="nav-exit" aria-label="닫기" data-sr="close"></button></header>';
     if (side !== 4) h += '<nav>' + groups.map(function (s,i) { return btn('group',i,s,i===side); }).join('') + '</nav>';
     if (army) {
       h += '<div class="sr-choose"><select aria-label="병과" data-sel="cls">' + classes.concat('persona').map(function (k) {
@@ -415,6 +415,7 @@ DS.skillHall = function (id, awakened) {
     h += '<p class="sr-desc">'+(!army && aw ? '<em class="aw-action">'+esc(DS.awakeMotion(sk))+'</em> ' : '')+esc(army ? sk.desc : DS.wiSkillText(sk))+'</p>';
     if (!army) h += DS.secondCard(w.id);
     if (!army) h += '<details class="sr-compare"><summary>'+(aw?'기본':'각성')+' 기술과 비교</summary><b>'+esc(DS.SKILLS[DS.wiUlt(w.id,!aw)].name)+'</b><p>'+esc(DS.wiSkillText(DS.SKILLS[DS.wiUlt(w.id,!aw)]))+'</p></details><p class="sr-con">약점 · '+esc(w.con.d)+'</p><p class="sr-note">'+esc(w.an[0].replace(/\{맹주\}/g,'맹주'))+'</p>';
+    h += '<button class="sr-end" data-sr="close">닫기</button>';
     box.innerHTML = h; U.hydrate(box); box.scrollTop = 0;
     box.dataset.skill = sid; show(sid);
   }
