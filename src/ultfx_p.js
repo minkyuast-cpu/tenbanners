@@ -266,7 +266,7 @@ function youngu(sid, big) {
 youngu('w_youngu', false); youngu('w_youngu_x', true);
 
 // ───────── 헤르미온느 · 윙가르디움 레비오사 / 페트리피쿠스 토탈루스 ─────────
-//   보통: 겨눈 자리 위로 흰 깃털 하나가 살랑 떠오르고 돌들이 금빛 반짝임을 끌며 떠올랐다가, 박자에 한꺼번에 떨어져 부서진다. 각성: 지팡이 끝에 은빛 나선이 크게 감긴 뒤 줄기가 닿고, 맞은 적마다 사람 모양의 돌로 굳었다가 금이 가 조각난다
+//   보통: 겨눈 자리 위로 흰 깃털 하나가 살랑 떠오르고 돌들이 금빛 반짝임을 끌며 떠올랐다가, 박자에 한꺼번에 떨어져 부서진다. 각성: 지팡이 끝에 은빛 나선이 크게 감긴 뒤 줄기가 닿고, 그 자리부터 땅이 회색 돌로 물들며 적들 발밑까지 번진다. 돌결이 또렷해진 뒤 한순간 멈추고, 금 사이로 은빛이 새며 돌바닥째 크게 들려 깨진다
 var HM = { w: '#ffffff', gold: '#ffe08a', silver: '#dfe6f4', stone: '#8a8e96', stoneL: '#b8bcc4', stoneD: '#4a4e56' };
 X.kind('hm_float', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠오르는 깃털과 돌 → p.tb 에 떨어진다
   var el = f * p.dur, up = out(el / p.tb), dn = u01((el - p.tb) / 0.12), a = 1 - u01((el - p.tb - 0.1) / 0.25), sw = V.calmN ? 0 : sin(el * 5), i;
@@ -276,16 +276,26 @@ X.kind('hm_float', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠
   if (!dn) frame(g, x + sw * 6, y - 8 - 26 * up, sw * 0.5 - 0.4, function () { g.globalAlpha = 1; g.fillStyle = HM.w; g.scale(1.4, 1.4); petal(g, 26, 5); g.fill(); g.strokeStyle = HM.silver; g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.moveTo(0, 4); g.lineTo(0, -24); g.stroke(); });
   g.globalAlpha = 1;
 } });
-function statue(g, a, cr) {      // 사람 모양으로 굳은 돌: 둥근 머리 · 어깨 · 몸에 붙인 두 팔 · 금
-  g.globalAlpha = a; g.fillStyle = HM.stoneD; pg(g, [[-9, 0], [-10, -16], [-8, -21], [8, -21], [10, -16], [9, 0]]); g.fill(); g.beginPath(); g.arc(0, -26, 6, 0, TAU); g.fill();
-  g.fillStyle = HM.stone; pg(g, [[-7.5, -1], [-8.5, -16], [-6.5, -19.5], [6.5, -19.5], [8.5, -16], [7.5, -1]]); g.fill(); g.beginPath(); g.arc(0, -26, 4.8, 0, TAU); g.fill();
-  g.fillStyle = HM.stoneL; g.fillRect(-6.5, -18, 2.5, 16); g.beginPath(); g.arc(-1.5, -27.5, 2, 0, TAU); g.fill(); g.strokeStyle = HM.stoneD; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-4, -18); g.lineTo(-4, -4); g.moveTo(4, -18); g.lineTo(4, -4); g.stroke();
-  if (cr) { g.strokeStyle = '#2a2c32'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, -31); g.lineTo(2 * cr, -24); g.lineTo(-2, -17 * cr); g.lineTo(3, -9 * cr); g.moveTo(2 * cr, -24); g.lineTo(7 * cr, -20); g.moveTo(-2, -17 * cr); g.lineTo(-8 * cr, -12); g.stroke(); }
-}
-X.kind('hm_stone', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이가 사람 모양의 돌로 굳고 → 금이 가고 → 조각난다
-  var t = follow(V, p), up = out(f * 6), cr = u01((f - 0.4) / 0.2), br = u01((f - 0.68) / 0.32), sx = t[0], sy = t[1] + 6, i;
-  if (!br) frame(g, sx, sy, 0, function () { g.scale(1.1, 1.1 * up); statue(g, 0.95, cr); });
-  else for (i = 0; i < 8; i++) frame(g, sx + (i % 3 - 1) * 6 * (1 + br * 2.5), sy - 6 - Math.floor(i / 3) * 10 + br * br * 18, br * (i - 3.5) * 1.5, function () { g.globalAlpha = 1 - br; g.fillStyle = i % 2 ? HM.stone : HM.stoneL; pg(g, [[-4, -3], [3, -4], [4, 2], [-2, 4]]); g.fill(); });
+X.kind('hm_floor', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅이 회색 돌로 물들며 번진다 → 돌결이 또렷해지고 한순간 멈춘다 → 금 사이로 은빛이 샌다
+  var el = f * p.dur, R = p.r * out(u01(el / 0.3)), gr = u01((el - 0.12) / 0.2), i;
+  g.globalAlpha = 0.9; g.fillStyle = HM.stoneD; g.beginPath(); g.ellipse(x, y, R * 1.04, R * 0.47, 0, 0, TAU); g.fill(); g.fillStyle = HM.stone; g.beginPath(); g.ellipse(x, y, R, R * 0.45, 0, 0, TAU); g.fill();
+  g.globalAlpha = 0.5; g.fillStyle = HM.stoneL; g.beginPath(); g.ellipse(x - R * 0.2, y - R * 0.08, R * 0.55, R * 0.2, 0, 0, TAU); g.fill();
+  g.globalAlpha = gr; g.strokeStyle = HM.stoneD; g.lineWidth = 1.6; g.beginPath();
+  for (i = 0; i < 7; i++) { var t = i * TAU / 7 + 0.3, r0 = R * 0.2, r1 = R * (0.7 + hs(i, 3) * 0.25); g.moveTo(x + cos(t) * r0, y + sin(t) * r0 * 0.45); g.quadraticCurveTo(x + cos(t + 0.3) * r1 * 0.6, y + sin(t + 0.3) * r1 * 0.27, x + cos(t + 0.15) * r1, y + sin(t + 0.15) * r1 * 0.45); } g.stroke();
+  g.globalAlpha = 1;
+} });
+X.kind('hm_crack', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돌바닥의 금 사이로 새는 은빛
+  var R = p.r, cr = out(u01(f / 0.6)), i;
+  if (cr) { for (var w = 0; w < 2; w++) { g.globalAlpha = cr * (w ? 1 : 0.5); g.strokeStyle = w ? HM.w : HM.silver; g.lineWidth = w ? 2 : 7; g.beginPath();
+    for (i = 0; i < 7; i++) { var t2 = i * TAU / 7, j; g.moveTo(x, y); for (j = 1; j <= 3; j++) { var rr = R * cr * j / 3, tw = t2 + (j % 2 ? 0.12 : -0.1); g.lineTo(x + cos(tw) * rr, y + sin(tw) * rr * 0.45); } } g.stroke(); } }
+  g.globalAlpha = 1;
+} });
+X.kind('hm_slab', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돌바닥째 크게 들려 두꺼운 돌 조각으로 깨진다 (윗면 · 옆면 · 은빛 테)
+  var up = out(u01(f / 0.3)), dn = u01((f - 0.3) / 0.7), a = 1 - dn * dn, n = p.lean ? 5 : 8, i;
+  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.2, d = p.r * (0.35 + hs(i, 2) * 0.4) * (1 + dn * 0.5), s = p.r * (0.22 + hs(i, 5) * 0.1), h = up * (16 + hs(i, 4) * 12) - dn * dn * 34;
+    frame(g, x + cos(t) * d, y + sin(t) * d * 0.45 - h, (hs(i, 6) - 0.5) * 0.8 * (up + dn * 2), function () { var P = [[-s, -s * 0.2], [-s * 0.3, -s * 0.45], [s * 0.8, -s * 0.35], [s, s * 0.1], [s * 0.2, s * 0.4], [-s * 0.7, s * 0.3]];
+      g.globalAlpha = a; g.fillStyle = HM.stoneD; g.save(); g.translate(0, 5); pg(g, P); g.fill(); g.restore(); g.fillStyle = HM.stone; pg(g, P); g.fill(); g.strokeStyle = HM.w; g.lineWidth = 1.2; g.globalAlpha = a * 0.9; g.stroke();
+      g.globalAlpha = a * 0.6; g.fillStyle = HM.stoneL; pg(g, [[-s * 0.6, -s * 0.15], [-s * 0.2, -s * 0.32], [s * 0.4, -s * 0.25], [0, -s * 0.05]]); g.fill(); }); }
   g.globalAlpha = 1;
 } });
 X.kind('hm_spiral', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지팡이 끝에서 크게 감기는 은빛 나선
@@ -303,7 +313,7 @@ function hermione(sid, big) {
     },
     beat: function (c) {
       var x = c.cx, y = c.cy; c.boom(big ? 'iceBreak' : 'slam').shake(big ? 0.3 : 0.26).stop(0.05).light(x, y, 54, big ? HM.silver : HM.gold, 0.7, 0.45);
-      if (big) (c.ids || []).slice(0, c.lite ? 3 : 6).forEach(function (id) { var q = c.pos(id); if (q) c.fx('hm_stone', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 1.3 }); });
+      if (big) { c.fx('hm_floor', { x: x, y: y + 0.2, r: 50, dur: 0.78 }); c.at(0.48, function () { c.fx('hm_crack', { x: x, y: y + 0.2, r: 50, dur: 0.3 }); }); c.at(0.75, function () { c.fx('hm_slab', { x: x, y: y + 0.2, r: 50, lean: c.lite, dur: 0.8 }); c.sfx('quakeHit').shake(0.36).flash(HM.w, 0.07).light(x, y, 64, HM.silver, 0.8, 0.4); }); }
       else { c.fx('crack', { x: x, y: y + 0.3, r: 30, c: HM.stoneD, dur: 1 }); c.burst(x, y - 0.2, [HM.stoneL, HM.stone, HM.gold], 12, { spd: 60, up: 40, grav: 140, life: 0.5 }); }
     } });
 }
