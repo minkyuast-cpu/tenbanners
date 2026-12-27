@@ -38,7 +38,7 @@ function foes(sim) { return sim.units.filter(function (v) { return v.side === 'e
 function nearest(sim, u) { var b = null, d0 = 99; foes(sim).forEach(function (v) { var d = Math.abs(v.x - u.x) + Math.abs(v.y - u.y); if (d < d0) { d0 = d; b = v; } }); return b; }
 var hurt0 = P.hurt;
 P.hurt = keep(function (v, dmg, src, o) {
-  if (this._jh && dmg > 0 && src && src.id === this._jh.by && v && v.side !== src.side && this.t < this._jh.t) dmg = Math.max(1, Math.round(dmg * J.k));
+  if (this._jh && dmg > 0 && src && src.id === this._jh.by && v && v.side !== src.side && this.t < this._jh.t) dmg = o && o.pool ? DS.tempoRound(o.pool,'joint',dmg*J.k) : Math.max(1, Math.round(dmg * J.k));
   return hurt0.call(this, v, dmg, src, o);
 }, hurt0);
 var up0 = P.ultUp;

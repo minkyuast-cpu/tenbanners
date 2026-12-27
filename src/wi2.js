@@ -277,10 +277,10 @@ P.hurt = function (v, dmg, src, o) {
   }
   // 대신 받는다
   var C = v._wCv;
-  if (C && C.t > t && !o.cov && src && dmg > 0) { var cu = this.byId[C.by]; if (cu && !cu.dead && cu !== v) { this.emit({ t: 'wiCover', id: cu.id, tid: v.id }); return this.hurt(cu, Math.max(1, Math.round(dmg * C.k)), src, { type: o.type, refl: true, cov: 1 }); } }
+  if (C && C.t > t && !o.cov && src && dmg > 0) { var cu = this.byId[C.by]; if (cu && !cu.dead && cu !== v) { this.emit({ t: 'wiCover', id: cu.id, tid: v.id }); return this.hurt(cu, o.pool ? DS.tempoRound(o.pool,'cover',dmg*C.k) : Math.max(1, Math.round(dmg * C.k)), src, { type: o.type, refl: true, cov: 1, repeat:o.repeat }); } }
   // 멀리서 온 공격을 되돌린다
   var F = v._wDf;
-  if (F && F.t > t && src && src.side !== v.side && !o.refl && !dot(o) && dist(src, v) > 1 && dmg > 0) { var back = Math.round(dmg * F.p); dmg -= back; if (back > 0 && !src.dead) { this.emit({ t: 'wiDeflect', id: v.id, tid: src.id }); this.hurt(src, back, v, { type: 'reflect', refl: true }); } if (dmg <= 0) return; }
+  if (F && F.t > t && src && src.side !== v.side && !o.refl && !dot(o) && dist(src, v) > 1 && dmg > 0) { var back = o.pool ? DS.tempoRound(o.pool,'deflect',dmg*F.p) : Math.round(dmg * F.p); dmg -= back; if (back > 0 && !src.dead) { this.emit({ t: 'wiDeflect', id: v.id, tid: src.id }); this.hurt(src, back, v, { type: 'reflect', refl: true }); } if (dmg <= 0) return; }
   // 몸에 붙은 약점 · 세기
   var pv = pas(v), ps = src ? pas(src) : null;
   if (ps && ps.dealK && src !== v) dmg *= ps.dealK;
@@ -292,7 +292,7 @@ P.hurt = function (v, dmg, src, o) {
     this._wDgL = this._wDgL.filter(function (a) { return !a.dead && a._wDg && a._wDg.t > t; });
     if (this._wDgL.some(function (a) { return a !== v && a.side === v.side && dist(a, v) <= 2; })) dmg *= 1 + Math.max.apply(null, this._wDgL.map(function (a) { return a._wDg.ex || 0; }));
   }
-  dmg = Math.round(dmg);
+  dmg = o.pool ? DS.tempoRound(o.pool,'weakness',dmg) : Math.round(dmg);
   // 한 번 버틴다
   if (v._wEnd > t && dmg >= v.hp && v.hp > 0 && !(v.buffs && v.buffs.shd && v.buffs.shd.p >= dmg)) { dmg = Math.max(0, v.hp - 1); v._wEnd = 0; this.say(v, '버틴다!'); this.emit({ t: 'wiMark', id: v.id, k: 'endured', ids: [v.id] }); }
   return hurt0.call(this, v, dmg, src, o);

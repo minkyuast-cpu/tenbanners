@@ -554,7 +554,7 @@ P.fxGuard = function (v, dmg, src, o) {
   if (f.manaShield && v.mmp && v.mp > 0) {
     var part = dmg * Math.min(0.4, f.manaShield), cost = part / (v.mhp || 1) * v.mmp * 2;
     if (cost > v.mp) { part *= v.mp / cost; cost = v.mp; }
-    v.mp = Math.max(0, v.mp - cost); dmg = Math.max(0, Math.round(dmg - part)); if (part >= 1) this.gfx(v, 'manaShield');
+    v.mp = Math.max(0, v.mp - cost); dmg = Math.max(0, o.pool ? DS.tempoRound(o.pool,'manaShield',dmg-part) : Math.round(dmg - part)); if (part >= 1) this.gfx(v, 'manaShield');
   }
   return dmg;
 };
@@ -563,9 +563,10 @@ P.fxShare = function (v, dmg, src, o) {
   var gl = this.fxNear('guardAlly', v.side);
   for (var i = 0; i < gl.length; i++) {
     var gd = gl[i]; if (gd === v || gd.dead || gd.role !== 'cmd' || dist(gd, v) > 2) continue;
-    var sh = Math.round(dmg * Math.min(0.3, gd.fx.guardAlly)); if (sh <= 0) break;
+    var share = dmg * Math.min(0.3, gd.fx.guardAlly);
+    var sh = o.pool ? DS.tempoRound(o.pool,'guard',share) : Math.round(share); if (sh <= 0) break;
     this.emit({ t: 'gearfx', id: gd.id, k: 'guardAlly', tid: v.id, v: sh });
-    this.hurt(gd, sh, src, { type: o.type, refl: true });
+    this.hurt(gd, sh, src, { type: o.type, refl: true, repeat:o.repeat });
     return dmg - sh;
   }
   return dmg;
@@ -619,9 +620,10 @@ P.rouse = function (e) {
 };
 // 7.1.1 hpK: 도전 결투에서 체력을 몇 배로 늘렸는가. 「최대 체력의 몇 %」로 듣는 독 · 화상 · 치유 · 보호막은 늘리기 전의 체력으로 센다 (다른 싸움에는 없다)
 P.hurt = function (v, dmg, src, o) {
+  if (o && (o.pool || o.cov) && dmg<=0) return;
   if (v.dead || v.veil) return;      // 2.9 veil: 막 사이에 물러나 있는 이 (30번 무릎 꿇은 김철수) — 맞지 않는다
   o = o || {};
-  if (this.tac && this.tac.a && this.tac.a.heroTake && v.id === this.heroId && dmg > 0 && !o.refl) dmg = Math.round(dmg * this.tac.a.heroTake);      // 3.3.0 작전 카드 「선봉」
+  if (this.tac && this.tac.a && this.tac.a.heroTake && v.id === this.heroId && dmg > 0 && !o.refl) dmg = o.pool ? DS.tempoRound(o.pool,'heroTake',dmg*this.tac.a.heroTake) : Math.round(dmg * this.tac.a.heroTake);      // 3.3.0 작전 카드 「선봉」
   if (v._invT > this.t) return;      // 전설 손질: 안개 수의 — 버틴 뒤 잠깐은 맞지 않는다
   if (src && !o.refl && v.side === 'ally' && v.role === 'cmd' && dmg > 1) dmg = this.fxShare(v, dmg, src, o);      // 맏이의 갑옷
   if (v.fx && dmg > 0) { dmg = this.fxGuard(v, dmg, src, o); if (dmg <= 0) return; }
@@ -629,43 +631,52 @@ P.hurt = function (v, dmg, src, o) {
   var sb = v.buffs && v.buffs.shd;      // 2.2.6 보호막 (버프 shd — p 가 남은 막는 양): 피해를 먼저 받아 낸다
   if (sb && dmg > 0 && dmg < v.mhp * 50) {
     var ab = Math.min(dmg, Math.max(0, sb.p)); sb.p -= ab; dmg -= ab;
-    if (ab > 0) this.emit({ t: 'shd', id: v.id, v: Math.round(ab), end: sb.p <= 0 });
+    if (ab > 0) this.emit({ t: 'shd', id: v.id, v: Math.round(ab), end: sb.p <= 0, repeated:!!o.repeat });
     if (sb.p <= 0) { delete v.buffs.shd; this.emit({ t: 'buffEnd', id: v.id, s: 'shd' }); }
-    if (dmg <= 0) { if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
+    if (dmg <= 0) { if (!o.repeat && src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
   }
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
-  if (this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
+  if (!o.repeat && this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
     if (v.fx.shieldLow && !v._slw && v.hp < v.mhp * 0.4) { v._slw = 1; var sla = Math.round(v.mhp / (v.hpK || 1) * Math.min(0.4, v.fx.shieldLow)), slo = v.buffs.shd; v.buffs.shd = { p: Math.max(sla, slo ? slo.p : 0), t: 10, mx: sla }; this.emit({ t: 'buff', id: v.id, s: 'shd', p: sla }); this.gfx(v, 'shieldLow'); }
-    if (v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
+    if (!o.repeat && v.fx.hurtGauge && src && src !== v && o.type !== 'poison' && o.type !== 'burn') { v.gauge = Math.min(100, v.gauge + Math.min(10, v.fx.hurtGauge)); this.gfx(v, 'hurtGauge'); }
   }
   if (v.fin && this.fin) this.fin.hurt(this, v);      // 2.9 마지막 싸움: 막의 문턱 (그 아래로는 다음 막이 와야 내려간다)
   if (v.enr && !v.enraged && v.hp > 0 && v.hp <= v.mhp * v.enr.th) this.enrage(v);      // 2.3.0 격노
   if (src && src.side === 'enemy' && v.side === 'ally') src.prov = this.t + 6;      // 우리를 때린 적은 멀어도 내버려 두지 않는다
   if (v.ult && dmg > 0) v.uc = Math.min(100, (v.uc || 0) + dmg / (v.mhp || 1) * DS.ULT.hurtGain * this.ultUp(v));      // r32: 맞으면 필살 게이지가 조금 더 찬다
-  if (src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src));
+  if (!o.repeat && src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src));
   var he = { t: 'hit', id: v.id, v: dmg, crit: !!o.crit, type: o.type || 'phys' };
+  if (o.series) {
+    var score = o.series[v.id] || (o.series[v.id] = {n:0,sum:0});
+    he.series = o.qid; he.strikes = ++score.n; he.sum = (score.sum += dmg);
+  }
+  if (o.heavy) he.heavy = true;
   if (src) he.by = src.id;      // 누가 때렸는가 (독·용암처럼 때린 이가 없으면 생략)
   if (v.hp <= 0 && dmg >= (v.hp + dmg) * 2 && dmg >= v.mhp * 0.2) he.over = 1;      // 2.14.0: 남은 체력의 두 배가 넘는 끝내기
   this.emit(he);
-  if (this.rear && this.rear.until>this.t) DS.rearHit(this,src,v,he);
-  if (this.duet) DS.duetHit(this, src, v, he, o.skill);
+  if (!o.repeat && this.rear && this.rear.until>this.t) DS.rearHit(this,src,v,he);
+  if (!o.repeat && this.duet) DS.duetHit(this, src, v, he, o.skill);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   if (v.side === 'enemy') this.rouse(v);
   if (v.hp <= 0) this.kill(v, src);
   if (src && v.fx && v.fx.reflect && !o.refl && src !== v && !src.dead && !this.result)      // 받은 피해의 일부를 되돌려 준다 (되돌린 피해는 다시 되돌아오지 않는다)
-    { this.gfx(v, 'reflect', src.id); this.hurt(src, Math.max(1, Math.round(dmg * Math.min(0.4, v.fx.reflect))), v, { type: 'reflect', refl: true }); }
-  if (src && v.fx && (v.fx.chillBack || v.fx.counter) && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1) {      // 전설 손질: 서리 비늘(둔화) · 띠 도복(되치기)
+    {
+      var ret = dmg * Math.min(0.4, v.fx.reflect);
+      ret = o.pool ? DS.tempoRound(o.pool,'reflect',ret) : Math.max(1, Math.round(ret));
+      if (ret) { this.gfx(v, 'reflect', src.id); this.hurt(src, ret, v, { type: 'reflect', refl: true }); }
+    }
+  if (!o.repeat && src && v.fx && (v.fx.chillBack || v.fx.counter) && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1) {      // 전설 손질: 서리 비늘(둔화) · 띠 도복(되치기)
     if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) { if (this.addStatus(src, 'slow', 4, 0, v.side === 'ally' ? v.id : null)) this.gfx(v, 'chillBack', src.id); }
     if (v.fx.counter && !src.dead && this.t - (v._cnT == null ? -9 : v._cnT) >= 0.6 && this.rand() < Math.min(0.4, v.fx.counter)) { v._cnT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id, g: 1 }); this.gfx(v, 'counter', src.id); this.hurt(src, this.calc(v, src, 0.6), v, { type: v.dtype || 'phys', refl: true }); }
   }
   // 2.2.5 되치기(버프 ctr — 승려의 「부동심」): 붙어서 때린 적에게 제 공격의 p% 로 한 번 되친다 (0.4초에 한 번까지 · 되친 피해는 다시 되치지 않는다)
-  if (src && v.buffs && v.buffs.ctr && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1 && this.t - (v.ctrT == null ? -9 : v.ctrT) >= 0.4) {
+  if (!o.repeat && src && v.buffs && v.buffs.ctr && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1 && this.t - (v.ctrT == null ? -9 : v.ctrT) >= 0.4) {
     v.ctrT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id });
     this.hurt(src, this.calc(v, src, v.buffs.ctr.p / 100), v, { type: v.dtype || 'phys', refl: true });
   }
-  if (DS.secondHurt && src && (this.vs ? src.side !== v.side : src.side === 'enemy' && v.side === 'ally') && !o.refl && dmg > 0 && !v.dead && !src.dead && !this.result) DS.secondHurt(this, v, src);
+  if (!o.repeat && DS.secondHurt && src && (this.vs ? src.side !== v.side : src.side === 'enemy' && v.side === 'ally') && !o.refl && dmg > 0 && !v.dead && !src.dead && !this.result) DS.secondHurt(this, v, src);
 };
 P.heal = function (v, amt, quiet, healer) {
   if (v.dead || amt <= 0 || v.role === 'shade') return 0;      // 2.5.0: 그림자는 고칠 수 없다
@@ -1004,13 +1015,27 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
     switch (e.t) {
       case 'dmg': T.forEach(function (v) {
         if (v.dead) return;
-        var d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
-        if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
-        if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
-        self.hurt(v, d, u, { type: e.type || u.dtype, skill: id });
-        if (e.drain) self.heal(u, d * e.drain);
-        else if (self.drainOf(u)) self.leech(u, d * self.drainOf(u));
-        if (e.share && !u.dead) { var st = self.mendTgt(u, 4); if (st) { self.emit({ t: 'mend', id: u.id, tid: st.id, dark: 1 }); self.heal(st, d * e.share * (u.side === 'ally' && !S.ult ? 1 : 1) * hup); } }      // 2.2.6 생기 나눔 (사교)
+        // 한 대상의 원래 한 박자마다 방어·약점·난수를 딱 한 번 계산한다.
+        // 아직 범위에 없었던 대상은 이미 지나간 몫을 받지 않는다.
+        var part = o && o.part, pool = part && o.pools[v.id], d;
+        if (pool) d = pool.total;
+        else {
+          d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
+          if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
+          if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
+          if (part) pool = o.pools[v.id] = {total:d};
+        }
+        if (part) d = Math.round(d*part.hi) - Math.round(d*part.lo);
+        if (d <= 0) return;
+        self.hurt(v, d, u, {type:e.type || u.dtype, skill:id, pool:pool, repeat:!!(pool && (pool.sent || (o.chase && o.chase.paid===bi))),
+          series:o && o.series, qid:o && o.qid, heavy:o && o.heavy});
+        if (pool) { pool.sent=true; if (o.chase) o.chase.paid=bi; }
+        if (e.drain) self.heal(u, DS.tempoRound(pool,'drain',d * e.drain));
+        else if (self.drainOf(u)) self.leech(u, DS.tempoRound(pool,'leech',d * self.drainOf(u)));
+        if (e.share && !u.dead) {
+          var st = self.mendTgt(u, 4), gift = DS.tempoRound(pool,'gift',d * e.share * hup);
+          if (st && gift) { self.emit({ t:'mend', id:u.id, tid:st.id, dark:1 }); self.heal(st,gift); }
+        }
       }); break;
       case 'chain':      // 2.2.6 연쇄 (법사의 번개): 맞은 적 둘레 r 칸에서 아직 안 맞은 적 n 에게 차례로 옮겨 간다
         var hit = vs.slice(), from = vs[vs.length - 1];
@@ -1023,7 +1048,9 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           from = nx;
         }
         break;
-      case 'heal': T.forEach(function (v) { self.healSay(v, (u.mag * e.m * pw + 8) * hup * hk0, u); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
+      case 'heal': T.forEach(function (v) { var amt=(u.mag * e.m * pw + 8) * hup * hk0;
+        if (o && o.part && o.healing) amt=DS.tempoHeal(o,v,amt);
+        self.healSay(v,amt,u); }); if (hup > 1 && T.length) self.gfx(u, 'healUp', null, T.length); break;      // healUp: 자비의 홀 등
       case 'buff': T.forEach(function (v) {
         if (v.dead) return;
         if (e.s === 'shd') { var amt = self.shdAmt(u, e, S, pw) * hup, ob = v.buffs.shd; v.buffs.shd = { p: Math.max(amt, ob ? ob.p : 0), t: e.dur, mx: amt }; self.emit({ t: 'buff', id: v.id, s: 'shd', p: Math.round(amt) }); return; }      // 2.2.6 보호막: 더 큰 쪽으로 (쌓이지 않는다)
@@ -1143,7 +1170,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
     }
   });
   this._dashD = dashD0;
-  if (o && o.eff) return;      // 자리의 맥박 · 끝 효과는 여기까지
+  if (o && o.eff && !o.part) return;      // 자리의 맥박 · 끝 효과는 여기까지
   if (S.zone && (!o || o.last) && !u._echo && !u.dead && !this.result) this.zoneStart(u, id, tiles);      // 남는 자리: 기술(마지막 박자)이 풀린 뒤에 깔린다
   if (o && !o.last) return;
   if (DS.secondCast && u.wiSt && !u._echo && !S.item && !S.trio && !S.ult && (!o || o.last)) DS.secondCast(this, u);
@@ -1168,27 +1195,59 @@ P.ZN = { max: 10 };
 P.seqStart = function (u, id, tiles, tgt, c, ride) {
   var S = SK[id], B = S.beats || [0], F = S.fall || null, d0 = F ? (F.delay == null ? 0.8 : F.delay) : 0;
   var Q = { id: ++this._qid, u: u, sk: id, tiles: tiles, tgt: tgt, c: c, t: 0, bi: 0, at: B, n: B.length, d0: d0, dz: !!(F && F.dz !== 0 && tiles), side: u.side, end: false, tele: !!this._teleQ || !!(F && tiles) };      // tele: 예고된(붉은 칸) 기술 — 박자마다 teleRes 가 듣는다
+  if (S.tempo && S.tempo.pieces) {
+    Q.tempo=S.tempo; Q.origin=[u.x,u.y];
+    if (!Q.tempo.heal && !Q.tempo.buff && Q.tempo.count>=5) Q.series=Object.create(null);
+  }
   // 직접 지시한 한 수인지 박자에 붙여 둔다. 나중에 다음 기술을 눌러도 원래 공격과 섞이지 않는다.
   if (this.duet && tgt && u.order && u.order.t==='skill' && u.order.id===id && u.order.tid===tgt.id && DS.triageSkill(this,u,id)) Q.help=true;
   // 모양을 잡은 순간의 길을 기억하고, 적이 움직여도 같은 길로 돌파한다.
   if (ride && ride.kind) Q.ride = ride;
   this.sq.push(Q);
   this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || this.victims(u, S, null).map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y], qid: Q.id, beats: Q.n, fall: d0, dur: d0 + B[B.length - 1] });
-  if (F && tiles) { this.emit({ t: 'mark', qid: Q.id, id: u.id, sk: id, tiles: tiles, dur: d0 + B[0], side: u.side }); if (Q.dz) this.reDanger(); }
+  var start = Q.tempo && DS.ultPart(Q);
+  if (F && tiles) { this.emit({ t: 'mark', qid: Q.id, id: u.id, sk: id, tiles: tiles, dur: d0 + (start ? start.at : B[0]), side: u.side }); if (Q.dz) this.reDanger(); }
   u.busy = F ? Math.max(0.55, F.hold || 0) : Math.max(0.55, B[B.length - 1] + 0.3);
+  if (Q.tempo && Q.tempo.channel) u.busy = d0 + B[B.length-1] + .3;
+  if (Q.tempo && (Q.tempo.kind==='p' || Q.tempo.kind==='w' || Q.tempo.heal && !Q.tempo.channel) && !S.dash && !S.back && !Q.ride) u.busy=.55;
   this.seqTick(0);      // 0초 박자는 바로
   return true;
 };
-P.seqBeat = function (Q) {
-  var u = Q.u, S = SK[Q.sk], i = Q.bi++, last = Q.bi >= Q.n, tiles = Q.tiles, vs;
+P.seqBeat = function (Q, part) {
+  var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
+  if (more) Q.sub=(Q.sub||0)+1;
+  else { Q.bi++; Q.sub=0; }
+  var last = Q.bi >= Q.n;
+  if (!u.dead && Q.tempo && (Q.tempo.kind==='f'||Q.tempo.kind==='j') && Q.tgt && Q.tgt.dead)
+    Q.tgt=DS.tempoNext(this,Q,S)||Q.tgt;
   if (u.dead || (Q.tgt && Q.tgt.dead)) { Q.end = true; Q.cancel = true; return; }
-  if (S.tg === 'self' && tiles && S.area !== 'all') tiles = Q.tiles = this.areaTiles(u, S, u.x, u.y);      // 제 둘레 기술은 박자마다 제 자리에서
+  if (S.tg === 'self' && tiles && S.area !== 'all' && !(Q.tempo && Q.tempo.kind==='p')) tiles = Q.tiles = this.areaTiles(u, S, u.x, u.y);      // 제 둘레 기술은 박자마다 제 자리에서
   if (Q.dz) { Q.dz = false; this.reDanger(); }
   vs = Q.tgt ? [Q.tgt] : this.victims(u, S, tiles);
-  this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
+  if (Q.tempo && Q.tempo.kind==='d') {
+    if (!Q.tagged) Q.tagged=vs;
+    vs=Q.tagged.filter(function(v){return !v.dead && !v.veil && v.side!==u.side;});
+    tiles=vs.map(function(v){return [v.x,v.y];});
+  }
+  if (more && (part.first || Q.t-Q.pulseAt>=.085)) {
+    Q.pulseAt=Q.t;
+    this.emit({ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] });
+  }
+  if (!more) this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
   var tl0 = this._tele; if (Q.tele) this._tele = true;
-  var helped=Q.help && !i && DS.triageBeat(this,Q);
-  this._at = Q.c; this.resolve(u, Q.sk, tiles, Q.tgt, { b: i, last: last, vs: vs, split: Q.ride && Q.ride.kind === 'split' && Q.ride }); this._at = null;
+  var helped=Q.help && !i && (!part || part.first) && DS.triageBeat(this,Q);
+  var opt = { b:i, last:last, vs:vs, split:Q.ride && Q.ride.kind==='split' && Q.ride };
+  if (Q.tempo) {
+    opt.series=Q.series; opt.qid=Q.id;
+    opt.heavy=Q.tempo.kind==='g' || (last && Q.tempo.kind==='b');
+    if (part) {
+      opt.part=part; opt.pools=Q.pools || (Q.pools=Object.create(null)); opt.healing=Q.tempo.heal; opt.triage=Q.tempo.kind==='m';
+      opt.eff=DS.ultEffects(S,Q.tempo,part);
+      if (Q.tempo.kind==='f') opt.chase=Q;
+    }
+  }
+  this._at = Q.c; this.resolve(u, Q.sk, tiles, Q.tgt, opt); this._at = null;
+  if (!more) Q.pools=null;
   if (helped) DS.triageStory(this,Q,helped);
   this._tele = tl0;
   if (!last) return;
@@ -1202,7 +1261,16 @@ P.seqTick = function (dt) {
   for (i = 0; i < sq.length; i++) {
     Q = sq[i]; Q.t += dt;
     if (Q.u.dead) { Q.end = true; Q.cancel = true; }
-    while (!Q.end && Q.bi < Q.n && Q.t + 1e-6 >= Q.d0 + Q.at[Q.bi]) this.seqBeat(Q);
+    if (Q.tempo && Q.tempo.channel && (Q.cut || Q.u.x!==Q.origin[0] || Q.u.y!==Q.origin[1])) {
+      Q.end=Q.cancel=true;
+      Q.u.busy=Math.min(.12,Q.u.busy);
+    }
+    while (!Q.end && Q.bi < Q.n) {
+      var part=Q.tempo && DS.ultPart(Q);
+      if (Q.t + 1e-6 < Q.d0 + (part ? part.at : Q.at[Q.bi])) break;
+      this.seqBeat(Q,part);
+      if (Q.tempo && (Q.u.dead || this.result)) { Q.end=true; Q.cancel=Q.bi<Q.n; }
+    }
     if (Q.end) { if (Q.dz) dzD = true; this.emit({ t: 'seqEnd', qid: Q.id, id: Q.u.id, sk: Q.sk, cancel: !!Q.cancel }); continue; }
     sq[n++] = Q;
   }
@@ -1493,7 +1561,10 @@ P.setOrder = function (id, o) {
   if (this.rear && o) delete this.rear.line[id];
   if (this.watch && this.watch.pick && this.watch.pick.id === id) this.watch.pick=null;      // 망루에서 새로 내린 명령이 다음 습격 예약보다 먼저다
   u.order = o;
-  if (o && o.t === 'move') u.holdT = 0;
+  if (o && o.t === 'move') {
+    u.holdT = 0;
+    this.sq.forEach(function(q){ if(q.u===u && q.tempo && q.tempo.channel) q.cut=true; });
+  }
   if (u.busy > 0 && !u.casting) u.busy = Math.min(u.busy, o && o.t === 'move' ? 0.12 : (u.busy < 0.3 ? 0.05 : u.busy));   // 이동 명령은 무엇보다 먼저
 };
 // 이동 명령의 길. 먼저 지형만 보고(적·아군이 비켜 준다고 치고) 가장 가까이 갈 수 있는 칸을 찾는다.

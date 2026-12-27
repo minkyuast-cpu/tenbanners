@@ -253,6 +253,7 @@ DS.wiSkillText = function (s) {
 DS.wiSkillTags = function (w, aw) {
   var s = DS.SKILLS[DS.wiUlt(w.id,aw)], out = [];
   function add(t) { if (t && out.indexOf(t)<0) out.push(t); }
+  if (s.tempo && s.tempo.kind!=="k") add(s.tempo.name);
   if (s.ride) add(DS.rideBook[s.ride].name);
   s.eff.forEach(function(e) {
     if (e.t==='buff') add(({shd:'보호막',atk:e.p<0?'공격 약화':'공격 강화',def:e.p<0?'방어 약화':'방어 강화'})[e.s]);

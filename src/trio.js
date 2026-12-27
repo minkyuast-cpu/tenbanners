@@ -535,7 +535,7 @@ P.hurt = function (v, dmg, src, o) {
       dmg = v.hp - 1; this.emit({ t: 'trioGuard', id: v.id });
     }
     if (!T.run && T.g < 100) {
-      if (sm && v.side !== src.side) T.g += CFG.hit * (T.gk || 1);
+      if (!(o && o.repeat) && sm && v.side !== src.side) T.g += CFG.hit * (T.gk || 1);
       if (vm && dmg > 0 && src && src.side !== v.side) T.g += dmg / (v.mhp || 1) * CFG.hurt * (T.gk || 1);
       if (T.g >= 100) { T.g = 100; if (!T.rdy) { T.rdy = true; this.emit({ t: 'trioReady', key: T.key }); } }
     }

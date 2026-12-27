@@ -140,7 +140,10 @@ function playResult(sample,sid,slot) {
     var top=n ? Math.max.apply(null,times) : 0;
     var first=n ? n+'명 명중' : '';
     if (top>1) first=n===1 ? top+'연타' : n+'명 · '+(Math.min.apply(null,times)===top ? top+'타씩':'최대 '+top+'타');
-    if (count(heal)) first=count(heal)+'명 회복';
+    if (count(heal)) {
+      var pulses = Math.max.apply(null,Object.keys(heal).map(function(id){return heal[id];}));
+      first=count(heal)+'명 회복'+(pulses>1?' · '+pulses+'회':'');
+    }
     var extra='';
     if (count(moved)) {
       var ds=Object.keys(moved).map(function(id){return moved[id];}), max=Math.max.apply(null,ds);
@@ -176,7 +179,7 @@ function playResult(sample,sid,slot) {
           if (d>0) { if (e.pull) pulled[id]=1; else moved[id]=d; }
         }
       } else {
-        if (e.t==='heal' && e.v>0) heal[id]=1;
+        if (e.t==='heal' && e.v>0) heal[id]=(heal[id]||0)+1;
         if (e.t==='buff' && e.s==='def' && e.p>0) effect('방어 강화',id);
         if (e.t==='buff' && e.s==='shd') shield[id]=1;
         if (e.t==='buff' && e.s==='atk' && e.p>0) boost[id]=1;

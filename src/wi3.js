@@ -86,7 +86,7 @@ FX.wFour = function (sim, u, e, T, pw) {
 // ── 몸에 붙은 약점: 받는 피해 ──
 var hurt0 = P.hurt;
 P.hurt = function (v, dmg, src, o) {
-  if (this._wOn && !v.dead && dmg > 0 && src && src !== v && !(o && (o.soft || o.hz))) { var pv = pas(v); if (pv && pv.hurtK) dmg = Math.round(dmg * pv.hurtK); }
+  if (this._wOn && !v.dead && dmg > 0 && src && src !== v && !(o && (o.soft || o.hz))) { var pv = pas(v); if (pv && pv.hurtK) dmg = o && o.pool ? DS.tempoRound(o.pool,'hurtK',dmg*pv.hurtK) : Math.round(dmg * pv.hurtK); }
   return hurt0.apply(this, [v, dmg, src, o]);
 };
 // ── 틱: 싸움이 붙은 때를 적는다 · 심어 둔 피해가 터진다 ──

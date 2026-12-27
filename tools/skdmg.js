@@ -38,7 +38,7 @@ if (process.env.NODZ) ids.forEach(id => { if (D.SKILLS[id].fall) D.SKILLS[id].fa
 console.log((live ? 'live ×' + N : 'dummies') + '   id            old dmg(hits) → new dmg(hits)   ratio    shield old → new');
 for (const id of ids) {
   const S = D.SKILLS[id], cur = JSON.parse(JSON.stringify(S)), was = D.skfx.DEFS[id].was, a = { dmg: 0, hits: 0, shd: 0 }, b = { dmg: 0, hits: 0, shd: 0 }, n = live ? N : 1;
-  const set = (o) => { for (const k of ['eff', 'beats', 'fall', 'zone']) { if (o[k] === undefined) delete S[k]; else S[k] = JSON.parse(JSON.stringify(o[k])); } };
+  const set = (o) => { for (const k of ['eff', 'beats', 'fall', 'zone', 'tempo']) { if (o[k] === undefined) delete S[k]; else S[k] = JSON.parse(JSON.stringify(o[k])); } };
   for (let i = 0; i < n; i++) { set(was); const r = run(id, 11 + i); a.dmg += r.dmg; a.hits += r.hits; a.shd += r.shd; set(cur); const q = run(id, 11 + i); b.dmg += q.dmg; b.hits += q.hits; b.shd += q.shd; if (q.left) console.log('  !! ' + id + ' left pending ' + q.left); }
   console.log(id.padEnd(14) + String(Math.round(a.dmg / n)).padStart(7) + '(' + (a.hits / n).toFixed(1) + ') → ' + String(Math.round(b.dmg / n)).padStart(7) + '(' + (b.hits / n).toFixed(1) + ')   ' + (a.dmg ? (b.dmg / a.dmg).toFixed(2) : '  - ') + '    ' + Math.round(a.shd / n) + ' → ' + Math.round(b.shd / n));
 }

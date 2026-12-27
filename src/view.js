@@ -6,7 +6,7 @@ var DIG = {
   '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
   '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
   '-': '000000111000000', '+': '000010111010000', '!': '010010010000010',
-  'M': '101111111101101', 'I': '111010010010111', 'S': '011100010001110'      // r26: 「MISS」도 픽셀 숫자처럼
+  '×': '000101010101000', 'M': '101111111101101', 'I': '111010010010111', 'S': '011100010001110'      // r26: 「MISS」도 픽셀 숫자처럼
 };
 function drawNum(g, str, cx, cy, s, col, out, ow) {
   var w = str.length * 4 * s - s, x0 = cx - w / 2, i, j; ow = ow || 0.5;      // r8: ow = 외곽선 두께(글자 칸의 배수). 붉은 땅의 아군 피해 숫자는 1
@@ -687,8 +687,8 @@ V.handle = function (evs) {
   var bi, be, bc = null, bg = null, bk, volley = null, hits = null;
   for (bi = 0; bi < evs.length; bi++) { be = evs[bi];
     // 이번 묶음의 실제 타격만 센다. 예고 칸, 빗나간 공격, 같은 사람의 다음 평타는 빼고 사건 원본은 그대로 둔다.
-    if (be.t === 'skill' || be.t === 'beat' || be.t === 'atk' || be.t === 'seqEnd') {
-      var fx = (be.t === 'beat' || (be.t === 'skill' && !be.qid)) && DS.SKFX && DS.SKFX[be.sk];
+    if (be.t === 'skill' || be.t === 'ultPulse' || be.t === 'beat' || be.t === 'atk' || be.t === 'seqEnd') {
+      var fx = (be.t === 'ultPulse' || be.t === 'beat' || (be.t === 'skill' && !be.qid)) && DS.SKFX && DS.SKFX[be.sk];
       volley = fx && fx.own ? { e: be, count: 0, tag: {}, delay: fx.numberDelay } : null;
     } else if (volley && be.t === 'hit' && be.by === volley.e.id && be.type !== 'reflect' && be.type !== 'poison' && be.type !== 'burn') {
       volley.count++; (hits || (hits = []))[bi] = volley;
@@ -778,6 +778,20 @@ V.handle1 = function (e, sim, volley) {
         break;
       case 'hit':
         if (!v) break;
+        // 초고속 연타도 체력을 실제로 깎은 횟수와 합계만 한 자리에 쓴다.
+        // 같은 대상이라도 다른 시전, 평타, 독 피해는 더하지 않는다.
+        if (e.series && on) {
+          var hitNum = self.floats.find(function(f){return f.series===e.series && f.victim===e.id;});
+          if (!hitNum) {
+            hitNum=self.float(ux,uy,e.sum,u.side==='ally'?'#ff8894':'#fff4cf',{num:true,big:true,s:1.38,pk:1.6,life:.8});
+            hitNum.ult=true; hitNum.series=e.series; hitNum.victim=e.id;
+          }
+          hitNum.text=String(e.sum); hitNum.strikes=e.strikes; hitNum.t=Math.min(.12,hitNum.t);
+          hitNum.x=ux*16+8; hitNum.y=uy*16-2;
+          if (!e.heavy && self.time-hitNum.tap<.075) break;
+          hitNum.tap=self.time;
+          if (e.heavy) {hitNum.s=2; hitNum.pk=2.5;}
+        }
         v.lastHt = e.type; v.flash = u.role === 'boss' ? 0.09 : 0.06;      // r8: 전신 흰 섬광을 절반으로 (3배속 난전의 흰 덩어리)
         // 밀림: 때린 쪽에서 멀어지는 방향 (엔진이 by 를 주면 그것을, 아니면 직전의 atk·기술에서)
         var src = e.by && sim.byId[e.by] ? sim.byId[e.by] : null, lh = self.lastAtk[u.id], kx = 0, ky = 0;
@@ -787,6 +801,9 @@ V.handle1 = function (e, sim, volley) {
         var kd = Math.sqrt(kx * kx + ky * ky);
         if (e.type !== 'poison' && e.type !== 'burn') v.hit = kd > 0 ? { dx: kx / kd, dy: ky / kd, t: -0.3, k: e.crit ? 4 : 2.5 } : { dx: 0, dy: -1, t: 0, k: 1.5 };
         if (!on) break;
+        if (e.heavy && !self.calmN && !calmFx() && self.lastHeavy!==self.time) {
+          self.lastHeavy=self.time; self.hitStop(.05); self.shake=Math.max(.12,self.shake);
+        }
         if (e.crit && self.takeBlow) self.takeBlow(v, 'crit', kx, ky);
         if (self.hfHit) self.hfHit(e, v);
         var ally = u.side === 'ally', fn = self.time - v.fnT < 0.5 ? v.fn + 1 : 0;      // 한 유닛에 숫자가 겹치지 않게 번갈아 비킨다
@@ -799,7 +816,7 @@ V.handle1 = function (e, sim, volley) {
         var uh = ultMark && e.by === ultMark.id && self.time - ultMark.t < 0.3;      // 2.2.5: 필살기가 맞힌 숫자는 크게 · 충격 빛
         var ovk = !!(e.over && mineHit), wkh = !ally && v.wkHit === self.time;      // 2.14.0: 넘치게 끝낸 한 방 · 맞물림이 터진 한 방은 숫자가 크다
         if (ovk) { nS *= 1.3; nP *= 1.4; if (!calmFx()) self.shake = Math.max(self.shake, 0.15); } else if (wkh && !e.crit) { nS *= 1.2; nP *= 1.3; }
-        if (uh) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: ultMark.c || '#ffd24a', r: u.big ? 12 : 9 }); }
+        if (uh || e.heavy) { nS *= 1.4; nP *= 1.5; self.shape({ k: 'impact', x: ux, y: uy, dur: 0.26, c: ultMark && ultMark.c || '#ffd24a', r: u.big ? 12 : 9 }); }
         // 여럿을 동시에 맞혀도 숫자가 첫 동작을 가리지 않게 한다. 치명타와 한 명에게 꽂는 한 방은 크게.
         var compact = volley && volley.count > 1, hang = 0;
         if (compact) {
@@ -813,9 +830,11 @@ V.handle1 = function (e, sim, volley) {
           lf.t = Math.max(lf.t, lf.life * 0.87); fn = 0;
         }
         // 배속 중 같은 타격을 묶더라도 서로 다른 기술이나 평타와는 합치지 않는다.
-        if (lf && (volley ? lf.batch === volley.tag : !lf.ult) && !e.crit && (!lf.big || uh) && lf.col === ncol && lf.t < (self.spd >= 2 ? 0.25 : 0.12) && self.floats.indexOf(lf) >= 0 && /^[0-9]+$/.test(lf.text) && typeof e.v === 'number') { lf.text = String(+lf.text + e.v); lf.t = Math.min(lf.t, 0.04); }
-        else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh || ovk, s: nS, pk: nP, delay: hang, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5 - (compact ? 5 : 0), ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
-        if (volley && v.lastNum) {
+        if (!e.series) {
+          if (lf && (volley ? lf.batch === volley.tag : !lf.ult) && !e.crit && (!lf.big || uh) && lf.col === ncol && lf.t < (self.spd >= 2 ? 0.25 : 0.12) && self.floats.indexOf(lf) >= 0 && /^[0-9]+$/.test(lf.text) && typeof e.v === 'number') { lf.text = String(+lf.text + e.v); lf.t = Math.min(lf.t, 0.04); }
+          else v.lastNum = self.float(ux, uy, e.crit ? e.v + '!' : e.v, ncol, { num: true, big: e.crit || uh || ovk, s: nS, pk: nP, delay: hang, vx: [0, -14, 14, -10, 10][fn % 5], out: e.crit ? '#5a2a00' : null, dx: [0, -4, 4, -2, 2][fn % 5] + Math.random() * 2 - 1, dy: -Math.min(fn, 3) * 5 - (compact ? 5 : 0), ow: self.hot && ally ? 0.75 : 0, life: e.crit ? 1.1 : 0.8 });
+        }
+        if (!e.series && volley && v.lastNum) {
           v.lastNum.ult = true; v.lastNum.seq = sequence; v.lastNum.critical = e.crit; v.lastNum.batch = volley.tag;
         }
         var firstPart = self.parts.length;
@@ -906,7 +925,7 @@ V.handle1 = function (e, sim, volley) {
         self.rings.push({ x: mv2.x, y: mv2.y, t: 0, dur: 0.4, c: mc[1], r: 8, rise: true }); break;
       case 'shd':      // 2.2.6 보호막이 받아 낸 피해: 옅은 푸른 숫자 (작게) · 다 깨지면 조각
         if (!v || !on) break;
-        if (self.takeBlow) self.takeBlow(v, e.end ? 'break' : 'block');
+        if (self.takeBlow && (!e.repeated || e.end)) self.takeBlow(v, e.end ? 'break' : 'block');
         if (u.role === 'cmd' && self.time - (v.shdT || -9) > 0.9) { v.shdT = self.time; self.float(ux, uy, '막음 ' + e.v, '#bfe8ff', { dy: -12, life: 0.7, s: 1 }); }      // 가주만 · 0.9초에 한 번 (난전에서 글자가 쌓이지 않게)
         if (e.end && self.fbShdBreak) self.fbShdBreak(v, u, ux, uy);      // 2.14.0: 조각 · 고리 · (가주) 글자와 소리
         else if (e.end) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.3, c: '#d6ecff', r: 10 }); self.burst(v.x, v.y, ['#d6ecff', '#ffffff'], 5, { spd: 30, life: 0.3 }); }
@@ -1219,10 +1238,24 @@ V.frame = function (dt, evs) {
   if (this.ultNums) this.ultNums.length = 0;
   this.drawFx(g, fdt);
   if (this.skDraw) this.skDraw(g, 1);      // 2.7 기술 연출: 공중의 겹
+  if (this.sim && this.sim.sq) {
+    for (i=0;i<this.sim.sq.length;i++) {
+      var cast=this.sim.sq[i], body=this.vu[cast.u.id];
+      if (!body || !cast.tempo || !cast.tempo.channel || cast.cut) continue;
+      var bx=Math.round(body.x*16), by=Math.round(body.y*16+14);
+      var left=1-cast.t/(cast.d0+cast.at[cast.n-1]);
+      g.fillStyle='#13152b';g.fillRect(bx-1,by,18,3);
+      g.fillStyle=cast.tempo.heal?'#97ffc3':'#78edff';g.fillRect(bx,by+1,Math.ceil(16*left),1);
+    }
+  }
   if (this.ultNums && this.ultNums.length) {
     for (i = 0; i < this.ultNums.length; i++) {
       var num = this.ultNums[i]; g.globalAlpha = num.numAlpha;
-      drawNum(g, num.text, num.numX, num.numY - num.numScale * 2.5, num.numScale, num.numInk, num.out || '#1b1626', num.ow || 0);
+      if (num.strikes) {
+        var hits = DS.LUX && DS.ART !== 'pixel' && DS.numSmooth !== false ? num.strikes+'타' : '×'+num.strikes;
+        drawNum(g,hits,num.numX,num.numY-4.15*num.numScale,1.07,'#79f8ff','#152137');
+      }
+      drawNum(g, num.text, num.numX, num.numY + (num.strikes?4:0) - num.numScale * 2.5, num.numScale, num.numInk, num.out || '#1b1626', num.ow || 0);
     }
     g.globalAlpha = 1;
   }
@@ -2723,6 +2756,7 @@ function drawShape(g, p, f, time) {
 function drawFloatNum(v, g, i, p, x, y, sc, col) {
   var mid = y + sc * 2.5;
   p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
+  if (p.strikes) { p.numH+=10; p.numW=Math.max(p.numW,21); }
   var top = v.cam.y + v.inset.top / v.k + p.numH / 2, limit = Math.max(top, mid - 36);
   var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
   var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);

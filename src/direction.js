@@ -101,6 +101,10 @@ A.read=function(V,events) {
           if(prev.ids.indexOf(events[b].id)>=0)bless(V,p,events[b]);
         }
       }
+    } else if(e.t==='ultPulse') {
+      // 첫 회복과 즉시 강화도 실제로 부여된 가호를 읽는다. 끝동작은 원래 마지막 박자에만.
+      p=locate(V,e);
+      if(p) { p.t=Math.max(p.t,e.at); p.mark=p.t; }
     } else if(e.t==='beat') {
       p=locate(V,e);
       if(!p)continue;

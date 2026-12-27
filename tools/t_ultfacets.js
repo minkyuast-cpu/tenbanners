@@ -59,8 +59,8 @@ module.exports = async function (page, shot, L) {
       if (impact) local++; else skipped.push(id);
       for (const num of v.floats) if (num.ult) durations.push(num.delay);
       if (w.id === 'jumong' && (marks.size !== 5 || durations.length !== 5 || new Set(durations).size < 4 || Math.max(...durations) > 0.161)) bad.push(id + ' 화살');
-      if (w.id === 'yisunsin' && (count !== 10 || !figs.has('yisunsin_wave') || !figs.has('yisunsin_volley'))) bad.push(id + ' 물결');
-      if (w.id === 'gwanggaeto' && (!figs.has(aw ? 'gwang_sun' : 'gwang_rear') || count !== marks.size * (aw ? 5 : 3))) bad.push(id + ' 국경');
+      if (w.id === 'yisunsin' && (count !== (aw ? 60 : 10) || !figs.has('yisunsin_wave') || !figs.has('yisunsin_volley'))) bad.push(id + ' 물결');
+      if (w.id === 'gwanggaeto' && (!figs.has(aw ? 'gwang_sun' : 'gwang_rear') || count !== marks.size * (aw ? 15 : 6))) bad.push(id + ' 국경');
       if (figs.size) seen[id] = [count, marks.size, ...figs];
       if (w.id === 'jumong' && aw) {
         const u = sim.units.find(u => u.side === 'enemy');

@@ -69,9 +69,9 @@ module.exports=async function(page,shot,L){
     await until(()=>parseFloat(document.querySelector('.sg-meter i').style.transform.slice(7))>.42);
     await tap('.sg-pair [data-hold]');
     const text=await pair();
-    const ok=id==='yisunsin'?text.every(x=>x.includes('5명') && x.includes('2타씩')) && text[1].includes('공격 강화'):
+    const ok=id==='yisunsin'?text[0].includes('5명 · 2타씩') && text[1].includes('5명 · 12타씩') && text[1].includes('공격 강화'):
       id==='heojun'?text.every(x=>x.includes('회복')) && !text[0].includes('보호막') && text[1].includes('보호막'):
-      text.every(x=>x.includes('3연타')) && !text[0].includes('밀침') && text[1].includes('2칸 밀침');
+      text[0].includes('3연타') && text[1].includes('5연타') && !text[0].includes('밀침') && text[1].includes('2칸 밀침');
     A(ok && await fit(),id+' 실제 시연 '+text);
     await shot(id);await tap('.sg-pair [data-close]');
   }
