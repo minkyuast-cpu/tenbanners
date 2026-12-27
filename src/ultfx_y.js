@@ -1,5 +1,5 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 나이팅게일 = 등불을 든 그림자, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
+//   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
 //   구미호 = 아홉 꼬리와 구슬, 나미 = 사자 머리 배, 프랑키 = 날아가는 쇠주먹, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -41,27 +41,6 @@ both(function (big) {
     chain: function (c, from, to) { DS.solstice.branch(c, from, to); },
     beat: function (c, i, last) { DS.solstice.bowBeat(c, i, last); },
     cancel: function (c) { DS.solstice.cancel(c); }
-  });
-});
-
-// ───────── 나이팅게일 · 등불을 든 그림자 ─────────
-var NT = { ink: '#2a3048', dress: '#55618c', white: '#f6f4ee', brass: '#d9a040', dark: '#5a3c18', flame: '#ffb03a', warm: '#ffe6a0', pale: '#fffbe6', moon: '#a9bcf0' };
-function lamp(g, w) {      // 주름 갓의 터키 등불. w = 불꽃의 떨림
-  col(g, NT.dark, [-7, 11, 7, 11, 9, 14, -9, 14]); col(g, NT.brass, [-6, 9, 6, 9, 7, 12, -7, 12]); g.fillStyle = NT.warm; g.globalAlpha *= 0.92; g.beginPath(); g.moveTo(-6, 9); g.quadraticCurveTo(-12, 0, -6, -9); g.lineTo(6, -9); g.quadraticCurveTo(12, 0, 6, 9); g.fill(); g.globalAlpha /= 0.92; for (var i = -1; i <= 1; i++) box(g, NT.brass, i * 4 - 0.4, -9, 0.8, 18); col(g, NT.flame, [-3, 5, -2.4, -1, w, -7, 2.6, -1, 3, 5]); col(g, NT.pale, [-1.4, 5, 0, -2 + w * 0.4, 1.5, 5]); col(g, NT.dark, [-8, -9, 0, -16, 8, -9]); col(g, NT.brass, [-6, -10, 0, -14.6, 6, -10]); g.strokeStyle = NT.dark; g.lineWidth = 1.4; g.beginPath(); g.arc(0, -17, 4, 0, 7); g.stroke();
-}
-function lady(g, c1, c2) {      // 모자와 긴 치마의 간호사 (+x 를 본다). 앞으로 뻗은 손에 등불
-  g.fillStyle = c1; g.beginPath(); g.moveTo(-5, -34); g.quadraticCurveTo(-6, -22, -5, -18); g.quadraticCurveTo(-17, -6, -19, 14); g.quadraticCurveTo(-2, 19, 15, 14); g.quadraticCurveTo(13, -6, 5, -18); g.lineTo(6, -33); g.closePath(); g.fill(); col(g, c1, [3, -33, 9, -31, 23, -29, 23, -25.4, 8, -25, 3, -26]); g.fillStyle = c2; g.beginPath(); g.moveTo(1, -30); g.lineTo(6, -30); g.quadraticCurveTo(7, -8, 11, 12); g.lineTo(-1, 14); g.quadraticCurveTo(1, -8, 1, -30); g.fill(); ball(g, c1, 1, -40, 5.6, 6.2); g.fillStyle = c2; g.beginPath(); g.moveTo(-6.4, -36); g.quadraticCurveTo(-9, -48, 1, -48.6); g.quadraticCurveTo(7, -48, 7, -42); g.quadraticCurveTo(0, -44, -2.4, -35); g.closePath(); g.fill();
-}
-// 밤의 병실: 등불을 든 그림자가 천천히 지나가고, 등불의 빛이 아군을 쓰다듬는다. 각성은 달빛 창 아래로 큰 그림자가 벽을 따라 흐른다
-X.kind('night_walk', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), q = X.ease(u01(el / (p.dur - 0.3))), s = p.s, D = s * (-44 + 78 * q), bob = V.calmN ? 0 : Math.abs(sin(el * 6)) * 1.6, i, w = V.calmN ? 0 : sin(el * 13) * 1.2, Y = y - 32; if (p.big) { for (i = 0; i < 3; i++) { var X0 = x + (i - 1) * 46; g.globalAlpha = a * 0.55; g.fillStyle = NT.ink; g.beginPath(); g.moveTo(X0 - 15, Y + 4); g.lineTo(X0 - 15, Y - 32); g.arc(X0, Y - 32, 15, PI, 0); g.lineTo(X0 + 15, Y + 4); g.fill(); g.globalAlpha = a * 0.8; g.fillStyle = NT.moon; [[-12.6, -1], [1, 12.6]].forEach(function (b) { g.beginPath(); g.moveTo(X0 + b[0], Y - 1); g.lineTo(X0 + b[0], Y - 33); g.quadraticCurveTo(X0 + (b[0] < 0 ? -11 : 1), Y - 44, X0 + (b[0] < 0 ? -1 : 11), Y - (b[0] < 0 ? 44.6 : 43)); g.lineTo(X0 + b[1], Y - 1); g.closePath(); g.fill(); }); box(g, NT.ink, X0 - 13, Y - 20, 26, 1.8); g.globalAlpha = a * 0.16; col(g, NT.moon, [X0 - 13, Y + 2, X0 + 13, Y + 2, X0 + 34, Y + 60, X0 - 2, Y + 60]); } g.globalAlpha = a * 0.34; at(g, x + D * 1.5 - s * 24, Y + 8, 0, [s * 1.75, 1.75], function () { lady(g, NT.ink, NT.ink); }); }
-  var lx = x + D + s * 25, ly = Y - 18 - bob; g.globalAlpha = a * 0.2; ball(g, NT.warm, lx, ly + 10, 62, 46); g.globalAlpha = a * 0.26; ball(g, NT.warm, lx, ly + 4, 36, 28); at(g, x + D, Y - bob, 0, [s * 0.95, 0.95], function () { g.globalAlpha = a; lady(g, NT.dress, NT.white); }); g.globalAlpha = min(1, a * 1.6); at(g, lx, ly + 7, V.calmN ? 0 : 0.12 * sin(el * 6), p.big ? 1.05 : 0.85, function () { lamp(g, w); }); g.globalAlpha = 1;
-} });
-X.kind('night_glow', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.12, 0.35), u = out(f * 4), Y = y - 17 + (V.calmN ? 0 : sin(f * 9) * 1.2) - 4 * u; g.globalAlpha = a * 0.22; ball(g, NT.warm, x, y - 4, 19 * u, 17 * u); g.globalAlpha = a; at(g, x, Y, 0, (p.sz || 0.5) * u, function () { lamp(g, V.calmN ? 0 : sin(f * 40)); }); g.globalAlpha = 1; } });
-both(function (big) {
-  reg('nightingale', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(NT.warm).sfx('chant').light(c.ux, c.uy - 1, 44, NT.warm, 0.5, 0.7); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.fx('night_walk', { x: x, y: y, s: c.s, big: big, dur: big ? 1.9 : 1.6 }); if (big) c.wash(NT.ink, 0.1, 1.2); [0.2, 0.5, 0.8].forEach(function (t) { c.at(t, function () { c.sfx('step'); }); }); c.at(0.7, function () { c.boom('heal'); }); gift(c, 0.55, [NT.warm, NT.pale, NT.flame], function (ax, ay, i) { c.fx('night_glow', { x: ax, y: ay, sz: big ? 0.66 : 0.5, dur: 1.05 }); }); }
   });
 });
 

@@ -1,5 +1,5 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 계백 = 등을 맞댄 결사대, 유비 = 세 잔과 초가집, 카이사르 = 강 건너기와 군단,
+//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 유비 = 세 잔과 초가집, 카이사르 = 강 건너기와 군단,
 //   존 스노우 = 흰 늑대와 긴 밤의 눈, 척준경 = 꺾이는 창의 숲, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -15,9 +15,6 @@ function sword(g, a, L, w, C) {      // 자루가 원점, 끝이 +x 인 칼. C =
   lay(g, a, C[0], C[1], C[2], function (m) { poly(g, [4, -w * m, L * 0.86, -w * 0.8 * m, L + 3 * m, 0, L * 0.86, w * 0.8 * m, 4, w * m]); });
   g.fillStyle = C[3]; g.fillRect(8, -0.7, L * 0.7, 1.4); g.fillStyle = C[4]; poly(g, [3, -w * 3, 7, -w * 2.6, 6, 0, 7, w * 2.6, 3, w * 3, 1, 0]); g.fillRect(-w * 2.6, -w * 0.4, w * 2.8, w * 0.8);
 }
-function man(g, body, metal, spear) {      // 창을 겨눈 병사의 그림자 (+x 를 본다)
-  col(g, body, [-7, 11, -6, -3, -3, -8, 4, -8, 7, -2, 5, 3, 8, 11, 3, 11, 0, 4, -3, 11]); g.beginPath(); g.arc(1, -12, 4.2, 0, 7); g.fill(); col(g, metal, [-4, -13, -2, -18, 1, -22, 4, -18, 6, -13]); if (spear) { g.fillRect(-9, -3.4, spear, 1.5); poly(g, [spear - 10, -5.6, spear - 1, -2.6, spear - 10, 0.2]); }
-}
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
 function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
@@ -30,33 +27,7 @@ function both(fn) { fn(false); fn(true); }
 
 // 아서 왕의 엑스칼리버와 원탁의 맹세는 roundtable.js에서 그린다.
 
-// ───────── 계백 · 등을 맞댄 결사대 ─────────
-var GY = { ink: '#2b1012', red: '#c8302c', ember: '#ff8a3c', steel: '#e9dccb', pale: '#fff0d0', dust: '#a8764a' };
-// 둘러선 병사들이 창을 내지르고, 하나씩 불티가 되어 사라진다 (p.stay = 땅에 꽂힌 창만 남는다)
-X.kind('gyebaek_men', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, n = p.lean ? 8 : 12, i, o = []; for (i = 0; i < n; i++) o.push([i / n * PI * 2 + 0.26, i]); o.sort(function (A, B) { return sin(A[0]) - sin(B[0]); });
-  o.forEach(function (O) { var z = O[0], st = out(el * 5), th = sin(PI * u01((el - 0.12) * 4)) * 9, gone = u01((el - 0.42 - hs(O[1], 4) * 0.4) * 4), R = p.r * (0.55 + 0.45 * st) + th, X0 = x + cos(z) * R, Y0 = y + 2 + sin(z) * R * 0.66, s = cos(z) < 0 ? -1 : 1, a = 1 - u01((el - p.dur + 0.25) * 4);
-    if (gone < 1) at(g, X0, Y0 - gone * 6, sin(z) * 0.5 * s, [s * 1.05, 1.05], function () { g.globalAlpha = st * (1 - gone); man(g, GY.ink, GY.red, 32); g.fillStyle = GY.red; g.fillRect(-5, -4, 10, 2); });
-    if (p.stay && gone > 0) at(g, X0, Y0 + 9, (hs(O[1], 7) - 0.5) * 0.8, 1, function () { g.globalAlpha = a * gone; g.fillStyle = GY.ink; g.fillRect(-0.9, -34, 1.8, 34); col(g, GY.steel, [-2.6, -33, 0, -42, 2.6, -33]); if (O[1] % 2) col(g, GY.red, [1, -31, 14, -28, 9, -24, 13, -19, 1, -21]); }); });
-  g.globalAlpha = 1;
-} });
-// 한 바퀴 큰 칼: 붉은 먹처럼 굵다가 끝에서 갈라지는 고리
-X.kind('gyebaek_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = X.ease(u01(f * 2.6)), a = f < 0.5 ? 1 : (1 - f) * 2, n = 40, m = Math.floor(n * q), i; if (m < 2) return; g.save(); g.translate(x, y - 1); g.scale(p.s, 0.66); g.rotate(-2.6);
-  lay(g, a, GY.ember, GY.red, GY.ink, function (w) { g.beginPath(); for (i = 0; i <= m; i++) { var z = i / n * 6.6, r = p.r + 5 * w * sin(PI * i / m) + hs(i, 3) * 1.6; g.lineTo(cos(z) * r, sin(z) * r); } for (i = m; i >= 0; i--) { z = i / n * 6.6; r = p.r - p.w * w * sin(PI * Math.pow(i / m, 1.4)) - hs(i, 8) * 1.6; g.lineTo(cos(z) * r, sin(z) * r); } g.closePath(); g.fill(); });
-  g.rotate(m / n * 6.6); g.globalAlpha = a; g.fillStyle = GY.pale; lens(g, 8, p.r + 12, 2.2); if (q < 1) g.fill(); g.restore(); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('gyebaek', big, {
-    cast: function (c) { open(c).dim(big ? 1.7 : 1.2).castPose(GY.red).sfx('charge'); },
-    beat: function (c) {
-      var x = c.ux, y = c.uy, cols = [GY.red, GY.ember, GY.pale];
-      c.fx('gyebaek_men', { x: x, y: y, r: big ? 40 : 32, stay: big, lean: c.lite, dur: big ? 1.75 : 1.05 }); c.sfx('slash').shake(0.2).stop(0.05); chips(c, cols); if (!c.calm) c.pose('spin', 0.3, 3); c.at(0.18, function () { c.sfx('slash').shake(0.14); });
-      c.at(0.45, function () { c.fx('emit', { x: x, y: y, rate: 14, n: 2, dur: 0.5, cols: cols, o: { spd: 34, up: 50, life: 0.7, grav: -20, size: 2 }, sp: 34 }); });
-      if (big) c.at(0.72, function () { c.pose('sink', 0.32, 6).sfx('charge').light(x, y, 40, GY.red, 0.6, 0.35); });
-      c.at(big ? 1.02 : 0.36, function () { c.fx('gyebaek_ring', { x: x, y: y, s: c.s, r: big ? 50 : 34, w: big ? 19 : 11, dur: big ? 0.8 : 0.62 }); if (big) { bang(c, true, 'yoruCut', x, y, GY.ember, cols, -PI / 2, 3); c.wash(GY.ink, 0.1, 0.9); c.fx('shock', { x: x, y: y + 0.2, r0: 10, r: 60, w: 5, c: GY.ember, dust: GY.dust, dur: 0.5 }); c.fx('stain', { x: x, y: y + 0.3, r: 34, c: GY.ink, c2: GY.red, dur: 2 }); } else c.sfx('soroCut').shake(0.24).light(x, y, 38, GY.ember, 0.6, 0.25); });
-    } });
-});
+// 황산벌의 고리자루칼과 홀로 남은 때의 되베기는 laststand.js에서 그린다.
 
 // 세 잔과 초가집. 문을 두드릴 때마다 받은 회복과 방어를 따로 그린다.
 X.sound && X.sound('liubeiKnock', function (tone, noise) { tone(210, 120, 0.09, 'triangle', 0.24); noise(0.04, 0.16, 900, 0.8, 0, 'lowpass'); }, 1.5);

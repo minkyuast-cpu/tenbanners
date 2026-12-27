@@ -1,7 +1,7 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   열 명은 얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
 //   큰 카세트와 테이프(스타로드) · 손수 만든 폭탄과 줄무늬 꼬리(로켓) · 털 난 두 팔과 울음(츄바카) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
-//   · 도는 봉과 노란 깃털(로빈) · 옅은 붉은 창문과 거미줄 같은 전기(블랙 위도우) · 하늘을 긁는 갈고리와 악어 이빨(후크 선장) · 세 번 감기는 연기와 별 구름(지니) · 해 아래 큰 눈송이(올라프).
+//   · 도는 봉과 노란 깃털(로빈) · 옅은 붉은 창문과 거미줄 같은 전기(블랙 위도우) · 쇠갈고리와 뱃전의 포문(후크 선장) · 세 번 감기는 연기와 별 구름(지니) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -254,39 +254,7 @@ function widow(sid, big) {
 }
 widow('w_widow', false); widow('w_widow_x', true);
 
-// ───────── 후크 선장 · 갈고리의 위협 / 졸리 로저의 대포: 하늘을 긁는 큰 갈고리와 땅에서 닫히는 악어 이빨 ─────────
-var HK = { steel: '#e8ecf2', sdk: '#5a5e68', cuff: '#8a1a2a', gold: '#e8c04a', cloth: '#f4ecd8', cdk: '#a89a7a', jaw: '#3a6a2a', jdk: '#1a3a14', tooth: '#fffbe8', gum: '#c83a4a' };
-// 큰 쇠갈고리 하나가 하늘에서 내려와 돛천을 찢듯 긁는다: 지나간 자리에 찢어진 천 조각이 벌어진다
-X.kind('hook_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.45)), a = fade(f, 0.8), cx = x + p.s * (-40 + 90 * q), cy = y - 70 + 40 * sin(q * PI), S = p.sz, i;
-  g.globalAlpha = a; g.fillStyle = HK.cdk; g.beginPath(); for (i = 0; i < 3; i++) { var sx0 = x - p.s * 40 + i * 4, sx1 = cx, oy = -70 + i * 9; g.moveTo(sx0, y + oy); for (var j = 1; j <= 6; j++) { var z = j / 6, xx = sx0 + (sx1 - sx0) * z, yy = y + oy + 40 * sin(z * q * PI) + (j % 2 ? -3 : 3); g.lineTo(xx, yy - 2); } for (j = 6; j >= 0; j--) { var z2 = j / 6, xx2 = sx0 + (sx1 - sx0) * z2, yy2 = y + oy + 40 * sin(z2 * q * PI) + (j % 2 ? -3 : 3); g.lineTo(xx2, yy2 + 2 + 4 * q); } g.closePath(); } g.fill();      // 찢어진 자국
-  at(g, cx, cy, p.s * (0.4 - q * 0.6), [p.s * S, S], function () {
-    col(g, HK.cuff, [-34, -10, -12, -12, -10, 12, -34, 10]); col(g, HK.gold, [-14, -12, -9, -12, -7, 12, -12, 12]);      // 붉은 소맷부리
-    g.fillStyle = HK.sdk; band(g, curve([-8, 0, 26, 0, 40, -30, 14, -40], 16), function (z) { return 6 * (1 - z) + 1; }); g.fillStyle = HK.steel; band(g, curve([-8, -1, 25, -1, 38, -29, 14, -39], 16), function (z) { return 3.4 * (1 - z) + 0.4; });      // 휜 쇠갈고리
-  });
-  g.globalAlpha = 1;
-} });
-// 째깍째깍 뒤에, 맞은 이들 발밑 땅에서 악어의 큰 두 턱이 솟아 이빨을 맞물린다
-X.kind('hook_croc', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(u01(f / 0.2)), sh = out(u01((f - 0.25) / 0.1)), a = fade(f, 0.7), Wd = p.sz, H = 40 * up, gap = 30 * (1 - sh) + 2, i;
-  g.globalAlpha = a; at(g, x, y + 6, 0, [1, 1], function () {
-    var lo = -6, hi = -H * 1.2 + gap * 0.6;      // 아래턱은 땅에, 위턱은 위에서 내려온다
-    col(g, HK.jdk, [-Wd, 0, -Wd * 0.96, lo - 10, Wd * 0.96, lo - 10, Wd, 0]); col(g, HK.jaw, [-Wd * 0.94, -2, -Wd * 0.9, lo - 8, Wd * 0.9, lo - 8, Wd * 0.94, -2]);      // 아래턱
-    col(g, HK.jdk, [-Wd, hi - 20, Wd, hi - 20, Wd * 0.96, hi, -Wd * 0.96, hi]); col(g, HK.jaw, [-Wd * 0.94, hi - 18, Wd * 0.94, hi - 18, Wd * 0.9, hi - 2, -Wd * 0.9, hi - 2]); ball(g, HK.gold, -Wd * 0.6, hi - 14, 3, 2.2); ball(g, HK.gold, Wd * 0.6, hi - 14, 3, 2.2);      // 위턱과 노란 눈
-    g.fillStyle = HK.tooth; g.beginPath(); for (i = 0; i < 9; i++) { var tx = -Wd * 0.8 + i * Wd * 0.2; pk(g, [tx - 4, lo - 8, tx + 4, lo - 8, tx, lo - 20]); pk(g, [tx - 4 + Wd * 0.1, hi - 2, tx + 4 + Wd * 0.1, hi - 2, tx + Wd * 0.1, hi + 10]); } g.fill();      // 맞물리는 이빨
-  });
-  g.globalAlpha = 1;
-} });
-function hook(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
-  reg(sid, big, 'captainhook', function (c) { c.o = [c.ux, c.uy, c.dx < -0.01 ? -1 : 1]; c.dim(B[1] + 1.0).castPose(HK.gold).sfx('sword'); }, function (c, i) {
-    if (i === 0) { c.fx('hook_claw', { x: c.ux, y: c.uy, s: c.o[2], sz: big ? 2.1 : 1.8, dur: 0.9 }); c.sfx('yoruCut').shake(0.24); c.at(0.15, function () { c.sfx('tellTick'); }); c.at(0.3, function () { c.sfx('tellTick'); }); return; }
-    var sx = 0, sy = 0, n = 0; c.hits(function (x, y) { sx += x; sy += y; n++; }, 8); n = max(1, n);
-    c.fx('hook_croc', { x: sx / n, y: sy / n, sz: big ? 60 : 50, dur: 0.9 });
-    c.at(0.25, function () { c.boom('slam').shake(big ? 0.46 : 0.34).stop(big ? 0.09 : 0.06); c.hits(function (x, y) { c.burst(x, y - 0.4, [HK.tooth, HK.jaw, HK.gum], 5, { spd: 70, up: 40, life: 0.5, size: 2 }); }, 8); if (big) c.fx('crack', { x: sx / n, y: sy / n + 0.3, r: 34, n: 9, c: HK.jdk, dur: 2 }); });
-  });
-}
-hook('w_captainhook', false); hook('w_captainhook_x', true);
+// 후크 선장의 위협과 포격은 chainshot.js에서 그린다.
 
 // ───────── 지니 · 소원 셋 / 나 같은 친구: 등잔에서 세 번 감기며 솟는 연기와 별 구름 ─────────
 var GN = { gold: '#f0c84a', gdk: '#8a6418', smoke: '#5ab8ff', sdk: '#2a6ad8', slt: '#bfe6ff', star: '#fff6c8' };

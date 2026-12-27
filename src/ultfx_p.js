@@ -60,32 +60,7 @@ zhugeliang('w_zhugeliang', false); zhugeliang('w_zhugeliang_x', true);
 
 // 을지문덕의 수문과 물살은 sluice.js에서 그린다.
 
-// ───────── 마리 퀴리 · 라듐 / 폴로늄 ─────────
-//   보통: 겨눈 자리 위에서 빛나는 유리 플라스크가 깨지며, 푸르스름한 초록 빛이 터지고 원자 궤도 셋이 돌며 번진다. 각성: 더 큰 원자와 사방으로 뻗는 빛살
-var CU = { glow: '#7af0c8', core: '#e8fff4', deep: '#1a8a6a', glass: '#dff4ff' };
-X.kind('cu_flask', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥근 플라스크: 빛을 담고 떠 있다가 깨진다
-  var br = u01((f * p.dur - 0.22) / 0.3), cy = y - 34, i;
-  if (br < 1) frame(g, x, cy, 0, function () { g.scale(1.6, 1.6); g.globalAlpha = 1 - br; oval(g, 0, 0, 9, 9, CU.glow, 1 - br); g.strokeStyle = CU.glass; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, 10, -PI * 0.35, PI * 1.35); g.lineTo(-3, -20); g.lineTo(3, -20); g.closePath(); g.stroke(); oval(g, -3, -3, 2.5, 3.5, CU.core, 1 - br); });
-  if (br > 0) for (i = 0; i < 8; i++) { var t = i * TAU / 8 + 0.3, d = br * 26; frame(g, x + cos(t) * d, cy + sin(t) * d + br * br * 20, t + br * 4, function () { g.globalAlpha = 1 - br; g.fillStyle = CU.glass; pg(g, [[-3, -1], [3, -2], [0, 3]]); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('cu_atom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 빛나는 원자: 가운데 빛 · 도는 궤도와 전자 · (각성) 빛살
-  var R = p.r * out(f * 3), a = f < 0.55 ? 1 : (1 - f) / 0.45, k = V.calmN ? 0.5 : time * 5, cy = y - 14, i;
-  if (p.m) { g.globalAlpha = a * 0.5; g.fillStyle = CU.glow; g.beginPath(); for (i = 0; i < 16; i++) { var t = i * TAU / 16 + 0.1, r = i % 2 ? R * 0.4 : R * 1.9; g.lineTo(x + cos(t) * r, cy + sin(t) * r * 0.7); } g.fill(); }
-  dot(g, x, cy, R * 0.45, CU.glow, a * 0.5); dot(g, x, cy, R * 0.22, CU.core, a);
-  for (i = 0; i < 3; i++) { var r0 = i * PI / 3; g.globalAlpha = a; g.strokeStyle = CU.glow; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, cy, R, R * 0.34, r0, 0, TAU); g.stroke();
-    var e = k + i * 2.1, ex = cos(e) * R, ey = sin(e) * R * 0.34; dot(g, x + ex * cos(r0) - ey * sin(r0), cy + ex * sin(r0) + ey * cos(r0), 2.6, CU.core, a); }
-  g.globalAlpha = 1;
-} });
-function curie(sid, big) {
-  ult(sid, big, 'curie', { col: CU.glow, pose: 'rise', snd: 'magic',
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.fx('cu_flask', { x: x, y: y, dur: 0.6 });
-      c.at(0.16, function () { c.fx('cu_atom', { x: x, y: y, r: big ? 30 : 22, m: big ? 1 : 0, dur: big ? 1.1 : 0.9 }); c.boom('poison').shake(big ? 0.34 : 0.22).light(x, y - 1, big ? 70 : 54, CU.glow, 0.85, 0.6); if (big) c.flash(CU.core, 0.08);
-        c.burst(x, y - 0.8, [CU.core, CU.glow, CU.deep], big ? 18 : 12, { spd: 60, up: 20, life: 0.6 }); c.fx('stain', { x: x, y: y + 0.3, r: 30, c: CU.deep, dur: 0.9 }); });
-    } });
-}
-curie('w_curie', false); curie('w_curie_x', true);
+// 마리 퀴리의 유리관과 빛의 자국은 cloudtrail.js에서 그린다.
 
 // ───────── 아이작 뉴턴 · 만유인력 / 프린키피아 ─────────
 // 첫 타격에 끌려온 길을 긋는다. 사과가 갈라지는 것은 두 번째 타격이 실제로 들어올 때뿐이다.

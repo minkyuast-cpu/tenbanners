@@ -7,7 +7,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 // 둥근 덩이 (네 굽이 곡선)
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
@@ -157,34 +157,7 @@ achilles('w_achilles', false); achilles('w_achilles_x', true);
 
 // 서산대사의 풍경과 산문은 templebell.js에서 첫 가호부터 따로 그린다.
 
-// ───────── 사명대사 · 등 뒤의 큰 종이 주먹마다 울리고, 울림이 둘레로 번진다. 마지막 주먹에 종이 크게 운다 (각성은 종에 금빛이 서린다) ─────────
-var SM = { bronze: '#7a8a5a', bdk: '#2a3220', bhi: '#c8d8a0', gold: '#ffd24a', skin: '#f2d6b0', robe: '#8a5a3a', ring: '#e8f0c8' };
-function bell(g, s, swing, gold) {      // 범종: 둥근 머리, 아래로 벌어진 몸, 띠 셋 (글자 없음)
-  g.save(); g.rotate(swing);
-  g.fillStyle = SM.bdk; g.fillRect(-2 * s, -20 * s, 4 * s, 4 * s); g.beginPath(); g.moveTo(-9 * s, -16 * s); g.quadraticCurveTo(0, -22 * s, 9 * s, -16 * s); g.lineTo(12 * s, 6 * s); g.lineTo(-12 * s, 6 * s); g.closePath(); g.fill();
-  g.fillStyle = gold ? '#c8a84a' : SM.bronze; g.beginPath(); g.moveTo(-8 * s, -15 * s); g.quadraticCurveTo(0, -20.6 * s, 8 * s, -15 * s); g.lineTo(10.8 * s, 5 * s); g.lineTo(-10.8 * s, 5 * s); g.closePath(); g.fill();
-  g.fillStyle = SM.bdk; [-11, -4, 3].forEach(function (yy) { g.fillRect(-10 * s, yy * s, 20 * s, 1.2 * s); }); g.fillStyle = gold ? SM.gold : SM.bhi; g.fillRect(-7 * s, -14 * s, 2 * s, 16 * s); blob(g, 0, -7.6 * s, 2.4 * s, 2.4 * s); g.fill();
-  g.restore();
-}
-X.kind('sam_bell', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.06, 0.2), i, e, sw = V.calmN ? 0 : sin(f * 30) * 0.08 * (1 - f);
-  g.globalAlpha = a; g.save(); g.translate(x - p.s * 6, y - 20); bell(g, p.big ? 1.6 : 1.35, sw, p.big); g.restore();
-  for (i = 0; i < p.rings.length; i++) { e = u01((f * p.dur - p.rings[i]) / 0.5); if (e <= 0 || e >= 1) continue; var R = (i === p.rings.length - 1 ? 56 : 32) * out(e), P = [], k;
-    for (k = 0; k <= 16; k++) P.push([x + cos(k * PI / 8) * R, y + 2 + sin(k * PI / 8) * R * 0.45]); band(g, P, 2.4 * (1 - e) + 0.6, 2.4 * (1 - e) + 0.6, SM.bdk, p.big ? SM.gold : SM.ring, 0, 1 - e); }      // 종소리의 울림
-  g.globalAlpha = 1;
-} });
-function samyeong(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'samyeong', own: 1,
-    cast: function (c) { cast0(c, SM.bronze, 'sink', B[0], 3); c.fx('sam_bell', { x: c.ux, y: c.uy, s: c.s0, big: big, rings: B.map(function (b) { return b; }), dur: B[B.length - 1] + 0.6 }); },
-    beat: function (c, i, last) {
-      if (!c.calm) c.lunge(c.dx, c.dy);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [SM.skin, W, SM.bronze], last ? 5 : 3, { spd: 70, up: 14, life: 0.3, size: 2 }); }, 6);
-      c.sfx(last ? 'holy' : 'punch').light(c.o[0], c.o[1] - 1, last ? 40 : 24, big ? SM.gold : SM.ring, last ? 0.75 : 0.45, 0.2);
-      if (last) c.shake(big ? 0.34 : 0.24).stop(big ? 0.07 : 0.05);
-    } });
-}
-samyeong('w_samyeong', false); samyeong('w_samyeong_x', true);
+// 사명대사의 범종과 대신 지킬 동료는 bronzepeal.js에서 실제 타격과 함께 그린다.
 
 // ───────── 왕건 · 함께 내린 사람과 방어가 오른 사람은 각각 전투에서 읽는다.
 [false,true].forEach(function(big){
@@ -199,42 +172,7 @@ samyeong('w_samyeong', false); samyeong('w_samyeong_x', true);
   });
 });
 
-// ───────── 권율 · 화면 너비의 산성 성벽 위로 행주치마에 돌을 담아 나르는 사람들이 오가고, 크고 작은 돌이 소나기처럼 세 번 쏟아진다 (각성은 돌에 불이 붙는다) ─────────
-var GW = { wall: '#8a8070', wdk: '#3a342c', whi: '#c8bca8', rock: '#7a6a58', rdk: '#2a241c', rhi: '#b8a890', flag: '#2f4f8a', fire: '#ff7a2a', man: '#2a2018', apron: '#e8dcc0' };
-X.kind('gwon_wall', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅 쪽에 그려 사람들이 그 앞에 선다
-  var a = X.env(f, 0.08, 0.2), up = out(u01(f / 0.2)), i, s = p.s, top = y - 6 - 16 * up, L = x - 170, R = x + 170;
-  g.globalAlpha = a; g.fillStyle = GW.wdk; g.fillRect(L, top - 1, R - L, y + 8 - top); g.fillStyle = GW.wall; g.fillRect(L, top, R - L, y + 6 - top);
-  g.fillStyle = GW.wdk; for (i = 0; i < 4; i++) { var yy = top + 5 + i * 6; if (yy > y + 4) break; g.fillRect(L, yy, R - L, 1); for (var j = 0; j < 22; j++) g.fillRect(L + j * 16 + (i % 2) * 8, yy - 6, 1, 6); }      // 엇갈린 돌 결
-  for (i = 0; i < 22; i++) { g.fillStyle = GW.wdk; g.fillRect(L + i * 16, top - 7, 10, 7); g.fillStyle = GW.whi; g.fillRect(L + i * 16 + 1, top - 6, 8, 1.4); }      // 성가퀴
-  g.fillStyle = GW.wdk; g.fillRect(x - s * 30, top - 40, 1.6, 34); g.fillStyle = GW.flag; poly(g, [[x - s * 30, top - 40], [x - s * 46, top - 35 + sin(f * 9) * 2], [x - s * 30, top - 29]]);
-  for (i = 0; i < (p.lean ? 3 : 6); i++) {      // 행주치마에 돌을 담아 나르는 사람들의 그림자
-    var ph = (f * 0.5 + i / 6 + hs(i, 3) * 0.1) % 1, mx = x - s * 70 + s * ph * 170 + (i % 2 ? 0 : s * 8), my = top + 3, bob = V.calmN ? 0 : Math.abs(sin(f * 22 + i)) * 1.6;
-    g.globalAlpha = a * u01((1 - Math.abs(ph - 0.5) * 2) * 4); g.save(); g.translate(mx, my); g.scale(1.6, 1.6); g.translate(-mx, -my); g.fillStyle = GW.man;
-    poly(g, [[mx - 3, my - 8 - bob], [mx + 3, my - 8 - bob], [mx + 5.5, my], [mx - 5.5, my]]); blob(g, mx, my - 11 - bob, 2.4, 2.4); g.fill(); blob(g, mx - s * 1.6, my - 13.4 - bob, 1.4, 1.2); g.fill();
-    g.fillStyle = GW.apron; blob(g, mx + s * 3.4, my - 5 - bob, 3.4, 2.6); g.fill(); g.fillStyle = GW.rock; blob(g, mx + s * 3.2, my - 6.4 - bob, 1.4, 1.1); g.fill(); blob(g, mx + s * 4.6, my - 6 - bob, 1.1, 0.9); g.fill(); g.restore();
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('gwon_stone', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 성에서 솟아 떨어지는 돌 소나기 (닿는 때가 박자와 같다)
-  var q = u01(f), sx = (p.x0 - p.x) * 16, sy = (p.y0 - p.y) * 16 - 18, i, n = p.lean ? 5 : p.big ? 16 : 13;
-  for (i = 0; i < n; i++) { var lag = hs(i + 30, p.sd) * 0.18, qq = u01((q - lag) / (1 - lag)); if (qq <= 0) continue;
-    var ox = (hs(i, p.sd) - 0.5) * 70, oy = (hs(i + 4, p.sd) - 0.5) * 34, bx = sx + (hs(i + 12, p.sd) - 0.5) * 80, px = x + bx * (1 - qq) + ox * qq, py = y - 6 + sy * (1 - qq) + oy * qq - sin(PI * qq) * 44, r = 2 + Math.pow(hs(i + 8, p.sd), 2) * 7;
-    if (p.big) { g.globalAlpha = 0.85; g.fillStyle = GW.fire; frame(g, px, py, Math.atan2(oy - sy - PI * 44 * cos(PI * qq), ox - bx) + PI, function () { lens(g, 0, r * 3.4, r * 0.9); g.fill(); }); }
-    g.globalAlpha = 1; g.fillStyle = GW.rdk; blob(g, px, py, r + 1.1, r * 0.85 + 1.1); g.fill(); g.fillStyle = GW.rock; blob(g, px, py, r, r * 0.85); g.fill(); g.fillStyle = GW.rhi; blob(g, px - r * 0.3, py - r * 0.3, r * 0.34, r * 0.24); g.fill(); }
-  g.globalAlpha = 1;
-} });
-function gwonyul(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'gwonyul', own: 1,
-    cast: function (c) { cast0(c, GW.whi, 'rise', 0.3, 3); c.sfx('shout'); c.fx('gwon_wall', { x: c.ux, y: c.uy, s: c.s0, lean: c.lite, dur: 2.2 }); },
-    mark: function (c, e) { var T = 0.55; B.forEach(function (b) { c.fx('gwon_stone', { x: c.cx, y: c.cy, x0: c.ux, y0: c.uy, big: big, lean: c.lite, d: max(0, e.dur + b - T), dur: T }); }); },
-    beat: function (c, i, last) {
-      c.boom('quakeHit').shake(last ? (big ? 0.4 : 0.3) : 0.18).light(c.cx, c.cy, 34, big ? GW.fire : GW.whi, 0.6, 0.2);
-      c.burst(c.cx, c.cy, [GW.rock, GW.rdk, big ? GW.fire : GW.rhi], last ? 12 : 8, { spd: 70, up: 60, life: 0.5, grav: 160, size: 3 });
-      if (last) c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 32, n: 8, c: big ? GW.fire : GW.whi, dur: 2 });
-    } });
-}
-gwonyul('w_gwonyul', false); gwonyul('w_gwonyul_x', true);
+// 행주치마와 돌팔매는 stoneapron.js에서 예고한 칸에 맞춰 그린다.
 
 // ───────── 양만춘 · 화살은 모으는 동안 떠나서 실제 판정과 동시에 닿는다.
 [false,true].forEach(function(big){

@@ -1,5 +1,5 @@
 // 명품 필살기 (o): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 줄지은 대포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 칼집에서 풀리는 붉은 비단, 강감찬 = 터지는 둑,
+//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 곡사포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 칼집에서 풀리는 붉은 비단, 강감찬 = 터지는 둑,
 //   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 켄파치 = 해골 기운과 큰 도끼칼, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
 //   기병의 전법(riding.js)은 치는 칸이 달라진다: 길은 c.tiles 를 따라 그리고, 돌진하는 기술의 엔진 값은 건드리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -32,40 +32,16 @@ function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, 
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
 
-// ───────── 나폴레옹 · 대포와 안개 속의 해 ─────────
-var NA = { ink: '#1c2030', bronze: '#b98a3c', gold: '#ffd76a', wood: '#5d4030', fire: '#ff8a2a', pale: '#fff4cf', smoke: '#8e8b94', fog: '#dfe3ea', sun: '#ffb347' };
-function cannon(g, kick, wheel) {      // 대포의 옆모습 (+x 로 쏜다)
-  at(g, -kick, 0, -0.34, 1, function () { g.fillStyle = NA.ink; poly(g, [-15, -7, 24, -5.4, 24, -7, 29, -7, 29, 5, 24, 5, 24, 3.6, -15, 6, -19, 3, -22, -0.5, -19, -4]); g.fillStyle = NA.bronze; poly(g, [-13, -5, 24, -3.8, 24, 1, -13, 2.4]); g.fillRect(-14, -6, 3, 11); g.fillRect(4, -5.5, 2.4, 10); }); col(g, NA.wood, [-30 - kick, 13, -4 - kick, -2, 3 - kick, 3, -26 - kick, 16]);
-  at(g, -kick, 7, wheel, 1, function () { ball(g, NA.ink, 0, 0, 11); ball(g, NA.bronze, 0, 0, 9.2); ball(g, NA.ink, 0, 0, 7.4); g.fillStyle = NA.bronze; for (var i = 0; i < 4; i++) { g.rotate(PI / 4); g.fillRect(-8, -0.8, 16, 1.6); } ball(g, NA.gold, 0, 0, 2.4); });
-}
-// 대포가 나와 서고, p.fire 에 불을 뿜고, 쇠공이 높이 떠서 p.hit 에 떨어진다 (T = 떨어질 자리)
-X.kind('napoleon_guns', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = 1 - u01((el - p.hit - 0.1) * 4), z = p.big ? 1.7 : 0.82, i, j; p.g.forEach(function (G, i) { var t = p.fire + i * 0.07, b = el - t, X0 = x + G[0], Y0 = y + G[1], q = out(el * 6 - i * 0.4); at(g, X0 - p.s * 30 * (1 - q), Y0, 0, [p.s * z, z], function () { g.globalAlpha = a * q; cannon(g, b > 0 ? 9 * (1 - u01(b * 3)) * u01(b * 20) : 0, -3 * (1 - q)); });
-    if (b > 0) { var mx = X0 + p.s * 28 * z, my = Y0 - 11 * z; g.globalAlpha = 1 - u01(b * 5); if (b < 0.2) at(g, mx, my, p.s > 0 ? -0.34 : PI + 0.34, z, function () { col(g, NA.fire, [0, -4, 14, -10, 12, -4, 27, 0, 12, 4, 14, 10, 0, 4]); col(g, NA.pale, [0, -2, 16, 0, 0, 2]); }); for (j = 0; j < 4; j++) { g.globalAlpha = 0.5 * (1 - u01(b * 1.8)); ball(g, NA.smoke, mx + p.s * (4 + j * 6 * z * out(b * 3)), my - 3 - 9 * b - j * 2, (4 + 6 * out(b * 3)) * (0.7 + 0.3 * z)); }
-      var u = u01(b / (p.hit - t + i * 0.02)), T = p.to[i], r = p.big ? 11 : 4.6; if (u < 1) { g.globalAlpha = 1; for (j = 3; j >= 0; j--) { var v = max(0, u - j * 0.035), bx = mx + (x + T[0] - mx) * v, by = my + (y + T[1] - my) * v - sin(PI * v) * p.h; g.globalAlpha = j ? 0.35 - j * 0.08 : 1; ball(g, j ? NA.smoke : NA.ink, bx, by, r * (j ? 0.9 - j * 0.12 : 1)); if (!j) ball(g, NA.fire, bx - r * 0.3, by - r * 0.35, r * 0.34); } } } }); g.globalAlpha = 1;
-} });
-// 아우스터리츠의 해: 안개 띠가 갈라지고, 그 뒤에서 납작한 해가 떠오른다
-X.kind('napoleon_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, u = out(el * 2.4), a = X.env(f, 0.08, 0.35), i, R = 23, Y = 2; g.save(); g.translate(x, y); g.scale(p.sz, p.sz); x = 0; g.save(); g.beginPath(); g.rect(x - 90, Y - 100, 180, 100); g.clip(); var cy = Y + 22 - 34 * u; g.globalAlpha = a * 0.55; g.fillStyle = NA.gold; for (i = 0; i < 11; i++) { var z = PI + (i + 0.5) * PI / 11; poly(g, [x + cos(z - 0.05) * R, cy + sin(z - 0.05) * R, x + cos(z) * (R + (i % 2 ? 22 : 38) * u), cy + sin(z) * (R + (i % 2 ? 22 : 38) * u), x + cos(z + 0.05) * R, cy + sin(z + 0.05) * R]); } g.globalAlpha = a * 0.95; ball(g, NA.fire, x, cy, R + 2); ball(g, NA.sun, x, cy, R); ball(g, NA.pale, x, cy, R * 0.72); g.restore();
-  for (i = 0; i < 6; i++) { var s = i % 2 ? 1 : -1; g.globalAlpha = a * 0.6; g.fillStyle = NA.fog; g.save(); g.translate(x + s * (12 + 44 * u + 8 * hs(i, 3)), Y - 5 + (i >> 1) * 6); lens(g, -34, 34, 5.5); g.fill(); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
-// 포탄이 박힌 자리: 불꽃이 낮게 옆으로 퍼지고, 흙먼지가 양쪽으로 밀려나며, 흙덩이가 튄다
-X.kind('napoleon_boom', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, u = out(el * 4.5), a = 1 - u01((el - 0.3) * 2.2), i, n = p.lean ? 7 : 12; g.save(); g.translate(x, y + 5);
-  for (i = 0; i < n; i++) { var s = i % 2 ? 1 : -1, m = (i >> 1) / (n / 2), X0 = s * (10 + 56 * m * out(el * 2.6)); g.globalAlpha = 0.62 * (1 - u01((el - 0.35 - m * 0.2) * 1.9)); ball(g, i % 3 ? '#a08a6c' : '#6e5a44', X0, -4 - 7 * hs(i, 3) * u, (12 + 6 * hs(i, 5)) * u, (8 + 4 * hs(i, 7)) * u); }
-  [[NA.fire, 1, 1], [NA.gold, 0.74, 0.72], [NA.pale, 0.42, 0.42]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-68 * C[1] * u, 3); for (i = 0; i <= 10; i++) { var z = i / 5 - 1, h = (11 + 13 * (1 - z * z) + 9 * hs(i, p.sd)) * C[2] * u; g.quadraticCurveTo((z - 0.1) * 60 * C[1] * u, -h * 0.35, (z * 1.12 + z * Math.abs(z) * 0.2) * 58 * C[1] * u, -h); } g.quadraticCurveTo(56 * C[1] * u, -2, 68 * C[1] * u, 3); g.quadraticCurveTo(0, 10 * C[1], -68 * C[1] * u, 3); g.fill(); });
-  for (i = 0; i < n + 3; i++) { var w = (hs(i, 2) - 0.5) * 2, v = 60 + 70 * hs(i, 4), r = 2.4 + 3.4 * hs(i, 6); at(g, w * v * 0.95 * el * 1.5, -v * 1.5 * el + 190 * el * el - 4, el * 9 * w, 1, function () { g.globalAlpha = 1 - u01((el - 0.55) * 3); col(g, i % 3 ? '#4c3826' : '#7a5d3e', [-r, r * 0.4, -r * 0.6, -r * 0.8, r * 0.5, -r, r, r * 0.2, r * 0.2, r]); }); } g.restore(); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('napoleon', big, {
-    cast: function (c) {
-      open(c).dim(1.3).castPose(NA.gold).sfx('gandalHorn'); var tx = (c.cx - c.ux) * 16, ty = (c.cy - c.uy) * 16, s = tx < -1 ? -1 : 1; c.fx('napoleon_guns', { x: c.ux, y: c.uy, s: s, big: big, hit: 0.8, fire: big ? 0.34 : 0.2, h: big ? 74 : 56, g: big ? [[-s * 12, -8]] : [[-s * 16, -20], [-s * 22, 2], [-s * 16, 24]], to: big ? [[tx, ty]] : [[tx - 14, ty - 8], [tx + 15, ty - 2], [tx, ty + 13]], dur: 1.1 });
-      (big ? [0.34] : [0.2, 0.27, 0.34]).forEach(function (t) { c.at(t, function () { c.boom('quakeHit').shake(big ? 0.3 : 0.14).light(c.ux, c.uy, 36, NA.fire, 0.6, 0.2); }); }); c.at(0.56, function () { c.sfx('fallWhistle'); });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, cols = [NA.fire, NA.gold, NA.ink, NA.smoke]; bang(c, big, 'meteorHit', x, y, NA.gold, cols, -PI / 2, 3); c.fx('shock', { x: x, y: y + 0.2, r0: 6, r: big ? 60 : 46, w: 5, c: NA.gold, dust: NA.smoke, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 34 : 26, n: 8, c: NA.fire, dur: 2 }); chips(c, cols);
-      if (big) { c.fx('napoleon_boom', { x: x, y: y, lean: c.lite, dur: 0.95 }); c.wash(NA.fire, 0.09, 0.7); } c.at(big ? 0.42 : 0.12, function () { c.fx('napoleon_sun', { x: x, y: y - (big ? 0.9 : 0.6), sz: big ? 1.5 : 1, dur: big ? 1.35 : 1.25 }); });
-    } });
+// 나폴레옹의 포탄은 예고가 끝날 때 땅에 닿는다. 이동 뒤에도 여진은 제자리에 남는다.
+both(function(big){
+  reg('napoleon',big,{
+    motion:big?'큰 포탄이 떨어지고 땅이 두 번 더 울린다':'안개를 가른 포탄 뒤에 해가 뜬다',
+    cast:function(c){DS.fogBattery.start(open(c),big);},
+    mark:function(c,e){DS.fogBattery.warn(c,e);},
+    pulse:function(c){DS.fogBattery.land(c,false);},
+    beat:function(c,i,last){DS.fogBattery.land(c,last);},
+    cancel:function(c){DS.fogBattery.cancel(c);}
+  });
 });
 
 // ───────── 알렉산드로스 · 매듭과 긴 창의 숲 ─────────
@@ -191,7 +167,7 @@ X.kind('gai_kick', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 // 밤 가이: 온몸의 김이 붉은 용이 된다. 휘어 달리다가 길 끝에서 하늘로 솟구친다
 X.kind('gai_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.12) * 3.2)), n = 46, i, P = [], G = p.P.length - 1, E = along(p.P, 1), k = V.calmN ? 0 : el * 9; function pt(t) { if (t < 0.55) { var A = along(p.P, t / 0.55); return [x + A[0] - sin(A[2]) * 13 * sin(t * 13 - k * 0.2) * min(1, t * 6), y - 6 + A[1] + cos(A[2]) * 13 * sin(t * 13 - k * 0.2) * min(1, t * 6)]; } var u = (t - 0.55) / 0.45, z = u * 4.4; return [x + E[0] + p.s * 24 * sin(z) * (1 - u * 0.25), y - 6 + E[1] - 92 * u + 9 * (1 - cos(z))]; }
+  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.12) * 3.2)), n = 46, i, P = [], E = along(p.P, 1), k = V.calmN ? 0 : el * 9; function pt(t) { if (t < 0.55) { var A = along(p.P, t / 0.55); return [x + A[0] - sin(A[2]) * 13 * sin(t * 13 - k * 0.2) * min(1, t * 6), y - 6 + A[1] + cos(A[2]) * 13 * sin(t * 13 - k * 0.2) * min(1, t * 6)]; } var u = (t - 0.55) / 0.45, z = u * 4.4; return [x + E[0] + p.s * 24 * sin(z) * (1 - u * 0.25), y - 6 + E[1] - 92 * u + 9 * (1 - cos(z))]; }
   for (i = 0; i <= n; i++) P.push(pt(max(0, q - 0.62 + 0.62 * i / n))); [[MG.hot, 1.5, 0.3], [MG.pale, 1.14, 1], [MG.red, 1, 1], [MG.dark, 0.5, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; band(g, P, function (v) { return (0.8 + 9.2 * Math.pow(v, 0.7)) * C[1]; }); }); g.fillStyle = MG.red; g.globalAlpha = a; for (i = 6; i < n; i += 4) { var A = P[i], B = P[i - 1], r = Math.atan2(A[1] - B[1], A[0] - B[0]), h = 6 + 9 * i / n; at(g, A[0], A[1], r, [1, p.s], function () { poly(g, [-5, -h * 0.55, -9, -h * 1.5, 5, -h * 0.55]); }); }
   var H = P[n], K = P[n - 2], R = Math.atan2(H[1] - K[1], H[0] - K[0]); at(g, H[0], H[1], R, [1.25, 1.25 * (cos(R) < -0.05 || (Math.abs(cos(R)) < 0.05 && p.s < 0) ? -1 : 1)], function () { function skull(o) { g.beginPath(); g.moveTo(-14, 9 + o); g.quadraticCurveTo(-15 - o, -10 - o, -2, -11 - o); g.quadraticCurveTo(8, -13 - o, 13, -7 - o); g.lineTo(28 + o, -6 - o); g.quadraticCurveTo(33 + o, -1, 27 + o, 2); g.lineTo(9, 2); g.lineTo(6, 6); g.lineTo(22 + o, 13); g.quadraticCurveTo(14, 18 + o, 2, 14 + o); g.quadraticCurveTo(-7, 14 + o, -14, 9 + o); g.fill(); } g.fillStyle = MG.pale; skull(1.8); [[-4, -9, -17, -17, -33, -17, -10, -3], [3, -10, -7, -21, -22, -26, 8, -10], [-9, 9, -22, 15, -4, 13]].forEach(function (h) { poly(g, h); }); g.fillStyle = MG.red; skull(0); g.fillStyle = MG.dark; poly(g, [8, 2.6, 27, 2.6, 21, 11.6, 5, 6.4]); g.fillStyle = W; poly(g, [23, 2, 27, 2, 25, 7.4]); poly(g, [15, 2, 18, 2, 16.4, 6]); poly(g, [18, 11.4, 20.6, 12.2, 20.6, 7]); poly(g, [3, -8.4, 13, -5, 5, -3.4]); g.fillStyle = MG.dark; g.fillRect(7, -6.6, 2, 2.2); }); g.globalAlpha = 1;
 } });
