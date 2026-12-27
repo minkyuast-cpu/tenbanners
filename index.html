@@ -12712,6 +12712,30 @@ html body #app#app#app .ov.menu > .field-clock {
   box-shadow:0 2px 7px #06091199;
 }
 html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:#ffe0c9;border-color:#ed866f}
+
+/* 전당 챔프의 기술 목록. 기본 공격과 필살은 스크롤 바깥에 둔다. */
+.sr-room .sr-hud section{display:flex;align-items:center;justify-content:space-between;gap:5px;height:21px}
+.sr-room .sr-hud b{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.sr-room .sr-hud small{color:#fde5ad;font-size:12px;white-space:nowrap}
+.sr-room .sun-gauges{display:flex;gap:3px;font-size:12px;color:#fff;text-shadow:0 1px 2px #080b15}
+.sr-room .sun-gauges div{flex:1;position:relative;display:flex;justify-content:space-between;align-items:center;height:23px;background:#090d1e;border:1px solid #51617b;border-radius:5px;padding:0 3px;overflow:hidden}
+.sun-gauges i{position:absolute;inset:0;background:linear-gradient(#318663,#115243);border-top:2px solid #76ffd2}
+.sun-gauges div:nth-child(2) i{background:linear-gradient(#28639c,#19386c);border-color:#8de4ff}
+.sun-gauges div:nth-child(3) i{background:linear-gradient(#946622,#643a1a);border-color:#ffd164}
+.sun-gauges div:nth-child(4) i{background:linear-gradient(#9e3476,#572a6e);border-color:#fb98c2}
+.sun-gauges span,.sun-gauges strong{position:relative}
+.sr-room .sr-keys{margin:6px 0 0;gap:4px}
+.sr-room .sr-keys button[data-sun-skill]{display:flex;flex:0 0 67px;flex-direction:column;height:72px;min-height:0;justify-content:flex-start;gap:2px;padding:4px 2px;line-height:1.16;font-size:12px;border-color:#8daacc;background:linear-gradient(#344d77,#15203b)}
+.sr-room .sr-keys button[data-light]{background:linear-gradient(#215f5f,#122d3e);border-color:#67e1c6}
+.sr-room .sr-keys button[data-sun-ult]{background:linear-gradient(#962e46,#421737);border-color:#ffbf66;box-shadow:inset 0 0 9px #ffc56866}
+.sr-room .sr-keys button[data-sun-skill]:disabled{opacity:.76;filter:saturate(.3)}
+.sr-room .sr-keys button[data-sun-skill] i{display:flex;align-items:center;justify-content:center;font-style:normal;gap:2px;min-height:19px}
+.sr-room .sr-keys button[data-sun-skill] span{flex:1;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.sr-room .sr-keys button[data-sun-skill] small{font-size:10px;color:#ffedb6}
+.sr-room .sun-skills{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;touch-action:var(--pan-x,pan-x);scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.sr-room .sun-skills::-webkit-scrollbar{display:none}
+.sr-room .sun-skills button[data-sun-skill]{flex:1 0 67px;scroll-snap-align:start}
+@media(max-width:350px){.sr-room .sun-gauges{font-size:11px}.sr-room .sr-keys button[data-sun-skill]{flex-basis:61px;font-size:11px}}
 html.lux svg.ic.ic-bag:not(.icsm){background:var(--bl-ic-bag) center/contain no-repeat}html.lux svg.ic.ic-bag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-church:not(.icsm){background:var(--bl-ic-church) center/contain no-repeat}html.lux svg.ic.ic-church:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-coin:not(.icsm){background:var(--bl-ic-coin) center/contain no-repeat}html.lux svg.ic.ic-coin:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-crown:not(.icsm){background:var(--bl-ic-crown) center/contain no-repeat}html.lux svg.ic.ic-crown:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-drop:not(.icsm){background:var(--bl-ic-drop) center/contain no-repeat}html.lux svg.ic.ic-drop:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-heart:not(.icsm){background:var(--bl-ic-heart) center/contain no-repeat}html.lux svg.ic.ic-heart:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-herb:not(.icsm){background:var(--bl-ic-herb) center/contain no-repeat}html.lux svg.ic.ic-herb:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-house:not(.icsm){background:var(--bl-ic-house) center/contain no-repeat}html.lux svg.ic.ic-house:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_camp:not(.icsm){background:var(--bl-ic-it-camp) center/contain no-repeat}html.lux svg.ic.ic-it_camp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_drum:not(.icsm){background:var(--bl-ic-it-drum) center/contain no-repeat}html.lux svg.ic.ic-it_drum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_endo:not(.icsm){background:var(--bl-ic-it-endo) center/contain no-repeat}html.lux svg.ic.ic-it_endo:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_firepot:not(.icsm){background:var(--bl-ic-it-firepot) center/contain no-repeat}html.lux svg.ic.ic-it_firepot:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_flag:not(.icsm){background:var(--bl-ic-it-flag) center/contain no-repeat}html.lux svg.ic.ic-it_flag:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_horn:not(.icsm){background:var(--bl-ic-it-horn) center/contain no-repeat}html.lux svg.ic.ic-it_horn:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_hush:not(.icsm){background:var(--bl-ic-it-hush) center/contain no-repeat}html.lux svg.ic.ic-it_hush:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_lamp:not(.icsm){background:var(--bl-ic-it-lamp) center/contain no-repeat}html.lux svg.ic.ic-it_lamp:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_mana:not(.icsm){background:var(--bl-ic-it-mana) center/contain no-repeat}html.lux svg.ic.ic-it_mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_salve:not(.icsm){background:var(--bl-ic-it-salve) center/contain no-repeat}html.lux svg.ic.ic-it_salve:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_smoke:not(.icsm){background:var(--bl-ic-it-smoke) center/contain no-repeat}html.lux svg.ic.ic-it_smoke:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-it_ward:not(.icsm){background:var(--bl-ic-it-ward) center/contain no-repeat}html.lux svg.ic.ic-it_ward:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-lock:not(.icsm){background:var(--bl-ic-lock) center/contain no-repeat}html.lux svg.ic.ic-lock:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-mana:not(.icsm){background:var(--bl-ic-mana) center/contain no-repeat}html.lux svg.ic.ic-mana:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-map:not(.icsm){background:var(--bl-ic-map) center/contain no-repeat}html.lux svg.ic.ic-map:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-party:not(.icsm){background:var(--bl-ic-party) center/contain no-repeat}html.lux svg.ic.ic-party:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-potion:not(.icsm){background:var(--bl-ic-potion) center/contain no-repeat}html.lux svg.ic.ic-potion:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-scroll:not(.icsm){background:var(--bl-ic-scroll) center/contain no-repeat}html.lux svg.ic.ic-scroll:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_item:not(.icsm){background:var(--bl-ic-shop-item) center/contain no-repeat}html.lux svg.ic.ic-shop_item:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_merc:not(.icsm){background:var(--bl-ic-shop-merc) center/contain no-repeat}html.lux svg.ic.ic-shop_merc:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-shop_weapon:not(.icsm){background:var(--bl-ic-shop-weapon) center/contain no-repeat}html.lux svg.ic.ic-shop_weapon:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-skull:not(.icsm){background:var(--bl-ic-skull) center/contain no-repeat}html.lux svg.ic.ic-skull:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-stamina:not(.icsm){background:var(--bl-ic-stamina) center/contain no-repeat}html.lux svg.ic.ic-stamina:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-star:not(.icsm){background:var(--bl-ic-star) center/contain no-repeat}html.lux svg.ic.ic-star:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tick:not(.icsm){background:var(--bl-ic-tick) center/contain no-repeat}html.lux svg.ic.ic-tick:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-ticket:not(.icsm){background:var(--bl-ic-ticket) center/contain no-repeat}html.lux svg.ic.ic-ticket:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_anvil:not(.icsm){background:var(--bl-ic-tw-anvil) center/contain no-repeat}html.lux svg.ic.ic-tw_anvil:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_book:not(.icsm){background:var(--bl-ic-tw-book) center/contain no-repeat}html.lux svg.ic.ic-tw_book:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_grave:not(.icsm){background:var(--bl-ic-tw-grave) center/contain no-repeat}html.lux svg.ic.ic-tw_grave:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_medal:not(.icsm){background:var(--bl-ic-tw-medal) center/contain no-repeat}html.lux svg.ic.ic-tw_medal:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_museum:not(.icsm){background:var(--bl-ic-tw-museum) center/contain no-repeat}html.lux svg.ic.ic-tw_museum:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_rings:not(.icsm){background:var(--bl-ic-tw-rings) center/contain no-repeat}html.lux svg.ic.ic-tw_rings:not(.icsm)>*{visibility:hidden}html.lux svg.ic.ic-tw_trophy:not(.icsm){background:var(--bl-ic-tw-trophy) center/contain no-repeat}html.lux svg.ic.ic-tw_trophy:not(.icsm)>*{visibility:hidden}
 </style>
 <script>document.getElementById('firstLight').step(3,'온라인 연결을 준비하는 중')</script>
@@ -13917,13 +13941,22 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.7.3';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.7.3';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.7.4';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.7.4';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.7.4', date: '2026-12-27', tag: '변경', title: '밤 10시, 한빛탑에서',
+    lead: '고대신 김썬규와의 전투를 한 시간 늦췄어요. 한국 시각 밤 9시 30분에 대기실이 열리고 밤 10시에 시작해요.',
+    items: [
+      ['안내', '전당에 챔프를 등록하고 첫 화면의 레이드 공지를 눌러 보세요. 미리 혼자 연습할 수 있어요. 토벌에 실패하면 다음 날 같은 시각에 다시 모여요.'],
+      ['변경', '연습과 실전에서 전당에 등록한 챔프의 기술과 필살기를 써요. 등록 전에는 천뢰무신으로 연습해요. 체력과 마나, 행동력과 필살 게이지를 보며 싸워 보세요.'],
+      ['안내', '공격으로 마나를 채우고, 아래 기술 칸을 옆으로 밀어 계승기를 찾아보세요. 붉은 칸을 피할 때는 행동력이 들지 않아요. 섬광은 행동력을, 두 겹의 불꽃은 마나를 깎아요.'],
+      ['변경', '11단 초월 직업 38개의 이름과 일부 기술명을 다듬었어요. 기병, 승려, 신관이 힘을 합치면 천뢰무신이 되어 천뢰육연각을 펼쳐요. 이미 초월한 영웅도 이름만 바뀌고 능력과 기술 효과는 그대로예요.']
+    ] },
+
   { ver: '8.7.3', date: '2026-12-27', tag: '전투', title: '어스름의 왕과 연습하기',
     lead: '김썬규와 싸우기 전에 어스름의 왕을 상대로 30초 동안 혼자 연습해 보세요.',
     items: [
@@ -13947,9 +13980,9 @@ DS.NOTES = [
       ['변경', '도전과 실시간 결투에서 비책을 고르는 동안 몇 초 남았는지 숫자로도 보여 줍니다.']
     ] },
   { ver: '8.7.0', date: '2026-12-27', tag: '토벌', title: '한빛탑 위의 검은 해',
-    lead: '밤 아홉 시, 고대신 김썬규가 한빛탑의 불빛을 삼킵니다. 전당에 올린 챔프로 함께 막아 주세요.',
+    lead: '밤 열 시, 고대신 김썬규가 한빛탑의 불빛을 삼킵니다. 전당에 올린 챔프로 함께 막아 주세요.',
     items: [
-      ['새로', '웹판에서 한국 시각 저녁 8시 30분부터 전당이나 현황에서 대기실에 들어오세요. 바닥을 눌러 걷고 다른 참가자와 이야기할 수 있어요.'],
+      ['새로', '웹판에서 한국 시각 밤 9시 30분부터 전당이나 현황에서 대기실에 들어오세요. 바닥을 눌러 걷고 다른 참가자와 이야기할 수 있어요.'],
       ['새로', '서막이 끝나면 5분 동안 직접 움직여 싸워요. 자동 전투와 물약은 쓸 수 없어요. 붉은 칸에서 벗어나면 다음 일격이 55% 강해져요. 쓰러져도 전당의 영웅은 무사해요.'],
       ['새로', '쓰러뜨리면 피해를 준 사람 중 한 명에게 아수라파천검이 돌아가요. 준 피해만큼 돌림판의 칸이 커져요. 칼무덤에는 없는 검이에요. 첫 화면에서 아수라파천무를 미리 보세요.'],
       ['고침', '전당에 올릴 때 강화 장비와 초월한 영웅의 행동 회복이 낮게 잡혀 전투력이 줄던 문제를 고쳤어요. 예전 기록에 빠진 개인 특성은 다시 등록하면 반영돼요.'],
@@ -72657,9 +72690,9 @@ A('arc+cav+mar', { t: '황금해적왕', fl: '일곱 바다에 흩어진 보물�
   lk: { k: 'horse', head: 'band', body: 'tunic', wpn: 'sword', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#c08a3a', q: '#3a6a8a', m: '#e0e0e0', b: '#ffc020', Y: '#ffe060', mc: '#a07040', mm: '#f0e0c0', horn: 0 } });
 A('arc+cav+mon', { t: '은월성기사', fl: '밤마다 은빛 말을 타고 달빛을 뿌리는 기사.', role: ['mon', 'cav', 'arc'], lean: 'res', sk: '은달 고리치기', ul: '보름달 내림', ulfl: '보름달이 떴다. 어둠은 물러가라.', say: '달이 뜨면 내 차례다.', fx: 'buffBlue', ufx: 'holy', ic: 'lamp', uic: 'star',
   lk: { k: 'horse', head: 'circlet', body: 'robe', wpn: 'staff', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#c8d0f0', q: '#3a3a8a', m: '#f0f0ff', b: '#a0b0ff', Y: '#e0e8ff', mc: '#f0f0f8', mm: '#b0b8e0', horn: 1 } });
-A('arc+cav+pike', { t: '운명의승부사', fl: '창을 던져 운명의 저울을 뒤집는 승부사.', role: ['pike', 'arc', 'cav'], lean: 'atk', sk: '운명의 창끝', ul: '황금 쇄도', ulfl: '던졌다! 하늘도 판돈을 걸어라!', say: '행운이 날 따라오느라 숨이 찰걸.', fx: 'thrust', ufx: 'charge', ic: 'skewer', uic: 'star',
+A('arc+cav+pike', { t: '운명창제', fl: '창을 던져 운명의 저울을 뒤집는 승부사.', role: ['pike', 'arc', 'cav'], lean: 'atk', sk: '운명의 창끝', ul: '황금 쇄도', ulfl: '던졌다! 하늘도 판돈을 걸어라!', say: '행운이 날 따라오느라 숨이 찰걸.', fx: 'thrust', ufx: 'charge', ic: 'skewer', uic: 'star',
   lk: { k: 'horse', head: 'plume', body: 'tunic', wpn: 'halberd', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#e0b020', q: '#c02060', m: '#f8f8f8', b: '#40e080', Y: '#fff468', mc: '#ffffff', mm: '#e0b020', horn: 0 } });
-A('arc+cav+sha', { t: '듀라한', fl: '제 머리를 옆구리에 끼고 밤길을 달리는 기사.', role: ['cav', 'sha', 'arc'], lean: 'atk', sk: '목없는 질주', ul: '검은 마차 행렬', ulfl: '검은 마차가 온다. 이름을 불러 주마.', say: '머리는 없어도 길은 안다.', fx: 'dark', ufx: 'curse', ic: 'drain', uic: 'skull',
+A('arc+cav+sha', { t: '흑야기황', fl: '제 목을 가져간 왕을 찾아 검은 마차를 몰고 달리는 기사.', role: ['cav', 'sha', 'arc'], lean: 'atk', sk: '참수의 질주', ul: '검은 마차 행렬', ulfl: '검은 마차가 온다. 이름을 불러 주마.', say: '왕의 목소리는 아직도 기억한다.', fx: 'dark', ufx: 'curse', ic: 'drain', uic: 'skull',
   lk: { k: 'horse', head: 'darkhood', body: 'armor', wpn: 'gsword', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#2a2a3a', q: '#4a1a5a', m: '#8090a0', b: '#60ff90', Y: '#30c060', mc: '#151515', mm: '#40ff80', horn: 0 } });
 A('arc+cle+fly', { t: '천공권신', fl: '구름을 뚫고 떨어져 주먹으로 적진을 여는 권법의 신.', role: ['fly', 'cle', 'arc'], lean: 'atk', sk: '구름 가른 주먹', ul: '천공의 화살비', ulfl: '고개 들어라! 하늘이 쏟아진다!', say: '난 뛰어내린 적 없어. 하늘을 박찼지.', fx: 'dive', ufx: 'wind', ic: 'dive', uic: 'gust',
   lk: { k: 'human', head: 'mask', body: 'gi', wpn: 'fists', sh: 0, wing: 1, cape: 0, scarf: 1, a: '#ff7020', q: '#2050c0', m: '#dcdce4', b: '#ffffff', Y: '#a0e0ff' } });
@@ -72669,11 +72702,11 @@ A('arc+cle+mag', { t: '무영살수', fl: '달빛 아래서도 그림자 하나 
   lk: { k: 'human', head: 'hood', body: 'tunic', wpn: 'kunai', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#2a2a30', q: '#601818', m: '#c0c8d0', b: '#a02020', Y: '#602060' } });
 A('arc+cle+mar', { t: '북해광전사', fl: '곰 가죽을 쓰고 아픔도 잊은 채 싸우는 북쪽 전사.', role: ['cle', 'arc', 'mar'], lean: 'hp', sk: '울부짖는 도끼', ul: '곰가죽 포효', ulfl: '악! 아픈 줄 모르는 것이다!', say: '피가 끓는다. 멈출 수 없다.', fx: 'slash', ufx: 'buffRed', ic: 'hook', uic: 'horn',
   lk: { k: 'human', head: 'horned', body: 'tunic', wpn: 'axe', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#7a4a2a', q: '#3a2a1a', m: '#b0b0b0', b: '#d02020', Y: '#ff3020' } });
-A('arc+cle+mon', { t: '오리온', fl: '밤하늘에 별 세 개 허리띠를 찬 사냥꾼.', role: ['mon', 'cle', 'arc'], lean: 'mag', sk: '별자리 사냥', ul: '세 별 허리띠', ulfl: '별빛 화살이다. 하늘이 쏜다.', say: '하늘에 내 자리가 있다.', fx: 'chi', ufx: 'holy', ic: 'hunt', uic: 'star',
+A('arc+cle+mon', { t: '성좌신궁', fl: '겨울밤 나란히 뜬 별 셋을 시위에 거는 사냥꾼.', role: ['mon', 'cle', 'arc'], lean: 'mag', sk: '별자리 사냥', ul: '세 별의 심판', ulfl: '저 세 별이 떨어지는 곳을 봐.', say: '하늘에 내 자리가 있다.', fx: 'chi', ufx: 'holy', ic: 'hunt', uic: 'star',
   lk: { k: 'human', head: 'band', body: 'tunic', wpn: 'lbow', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#1a2a5a', q: '#4a6ad0', m: '#ececfa', b: '#fafafa', Y: '#a0c0ff' } });
 A('arc+cle+pike', { t: '만수지왕', fl: '늑대와 곰을 친구로 둔 숲속 짐승의 왕.', role: ['cle', 'pike', 'arc'], lean: 'atk', sk: '늑대 이빨 물기', ul: '짐승 떼 부르기', ulfl: '얘들아, 나와라! 사냥 시간이다!', say: '혼자가 아니다. 숲이 다 내 편이다.', fx: 'slash', ufx: 'wind', ic: 'hunt', uic: 'horn',
   lk: { k: 'human', head: 'knot', body: 'tunic', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#6a5a3a', q: '#3a5a2a', m: '#c0a080', b: '#e0d0a0', Y: '#a0d060' } });
-A('arc+cle+sha', { t: '아수라', fl: '얼굴 셋에 팔 여섯, 싸움을 멈추지 않는 전사.', role: ['arc', 'sha', 'cle'], lean: 'atk', sk: '삼면 노려보기', ul: '여섯 팔 난타', ulfl: '팔이 여섯이다. 막아 볼 테냐!', say: '싸움이 끝나면 또 싸운다.', fx: 'curse', ufx: 'fist', ic: 'drain', uic: 'fist',
+A('arc+cle+sha', { t: '수라투신', fl: '얼굴 셋에 팔 여섯, 싸움을 멈추지 않는 전사.', role: ['arc', 'sha', 'cle'], lean: 'atk', sk: '삼면의 살기', ul: '육비난격', ulfl: '팔이 여섯이다. 막아 볼 테냐!', say: '싸움이 끝나면 또 싸운다.', fx: 'curse', ufx: 'fist', ic: 'drain', uic: 'fist',
   lk: { k: 'human', head: 'crown', body: 'gi', wpn: 'gaunt', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#c02a2a', q: '#e8a828', m: '#ffd85a', b: '#2a1a1a', Y: '#ff4040' } });
 A('arc+fly+inf', { t: '폭풍사냥꾼', fl: '돌아오는 곤봉에 회오리를 감아 던지는 하늘의 사냥꾼.', role: ['fly', 'inf', 'arc'], lean: 'def', sk: '역풍 강하', ul: '폭풍의 귀환', ulfl: '던졌다. 이제 돌아온다. 조심해라.', say: '갔다가 꼭 돌아온다. 나도 그렇다.', fx: 'dive', ufx: 'wind', ic: 'retreat', uic: 'gust',
   lk: { k: 'hawk', head: 'bald', body: 'tunic', wpn: 'club', sh: 1, wing: 2, cape: 0, scarf: 0, a: '#c07030', q: '#e0c080', m: '#8a5a2a', b: '#f4f4f4', Y: '#ffd488', mc: '#a06030', mm: '#e0b070', horn: 0 } });
@@ -72681,13 +72714,13 @@ A('arc+fly+mag', { t: '별의파괴자', fl: '하늘의 별을 깨뜨려 불비�
   lk: { k: 'dragon', head: 'wizhat', body: 'robe', wpn: 'wand', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#5a2a8a', q: '#ff6020', m: '#ffd080', b: '#ffc040', Y: '#ff8020', mc: '#8a2a1a', mm: '#ffa040', horn: 1 } });
 A('arc+fly+mar', { t: '천공함대제독', fl: '구름을 돛으로 삼아 하늘을 건너는 무적 함대의 지휘관.', role: ['arc', 'fly', 'mar'], lean: 'atk', sk: '돛대 갈고리살', ul: '무적 함대 포격', ulfl: '모든 배, 쏴라! 바다를 덮어라!', say: '수평선이 다 내 배다.', fx: 'arrow', ufx: 'water', ic: 'hook', uic: 'wave',
   lk: { k: 'human', head: 'tricorn', body: 'armor', wpn: 'sword', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#1a3a6a', q: '#c0a040', m: '#e8e8e8', b: '#ffd848', Y: '#60a0ff' } });
-A('arc+fly+mon', { t: '피닉스', fl: '불타 재가 되어도 다시 살아나는 불사조.', role: ['fly', 'arc', 'mon'], lean: 'res', sk: '불새 내리꽂기', ul: '재에서 날아오름', ulfl: '재가 되어도 나는 다시 난다!', say: '몇 번이라도 다시 태어난다.', fx: 'fire', ufx: 'fire', ic: 'flame', uic: 'sun',
+A('arc+fly+mon', { t: '홍련불사조', fl: '불타 재가 되어도 다시 살아나는 불사조.', role: ['fly', 'arc', 'mon'], lean: 'res', sk: '홍련강하', ul: '불사조의 비상', ulfl: '재가 되어도 나는 다시 난다!', say: '몇 번이라도 다시 태어난다.', fx: 'fire', ufx: 'fire', ic: 'flame', uic: 'sun',
   lk: { k: 'hawk', head: 'plume', body: 'robe', wpn: 'orb', sh: 0, wing: 2, cape: 0, scarf: 0, a: '#e04a2a', q: '#7a1a10', m: '#ffd27a', b: '#ffcc33', Y: '#ff8a2a', mc: '#e04020', mm: '#ffb020', horn: 0 } });
-A('arc+fly+pike', { t: '발키리', fl: '날개 달린 말을 타고 용감한 전사를 고르는 여전사.', role: ['fly', 'arc', 'pike'], lean: 'def', sk: '은날개 강림', ul: '고른 자의 창', ulfl: '용감했다. 이제 하늘로 데려간다.', say: '방패를 들어라. 내가 지켜본다.', fx: 'dive', ufx: 'thrust', ic: 'dive', uic: 'skewer',
+A('arc+fly+pike', { t: '은익전신', fl: '날개 달린 말을 타고 용감한 전사를 고르는 여전사.', role: ['fly', 'arc', 'pike'], lean: 'def', sk: '은날개 강림', ul: '전장의 심판', ulfl: '용감했다. 이제 하늘로 데려간다.', say: '방패를 들어라. 내가 지켜본다.', fx: 'dive', ufx: 'thrust', ic: 'dive', uic: 'skewer',
   lk: { k: 'peg', head: 'tiara', body: 'armor', wpn: 'spear', sh: 1, wing: 2, cape: 1, scarf: 0, a: '#d0d8e8', q: '#4a6ab0', m: '#f0f4ff', b: '#ffd860', Y: '#e0f0ff', mc: '#ffffff', mm: '#e8e8f8', horn: 0 } });
 A('arc+fly+sha', { t: '흑익군주', fl: '날개 한 번 펼쳐 검은 새 천 마리를 불러내는 밤의 군주.', role: ['arc', 'sha', 'fly'], lean: 'atk', sk: '까마귀 깃털바람', ul: '검은 날개의 밤', ulfl: '해를 가려라. 한 줄기 빛도 남기지 마!', say: '오늘은 해가 일찍 질 거다.', fx: 'dark', ufx: 'dive', ic: 'hex', uic: 'skull',
   lk: { k: 'hawk', head: 'darkhood', body: 'robe', wpn: 'sstaff', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#1a1a2a', q: '#3a2a4a', m: '#8080a0', b: '#a040e0', Y: '#62308e', mc: '#101018', mm: '#2a2a40', horn: 0 } });
-A('arc+inf+mag', { t: '신의방패', fl: '여신에게 마지막 방패를 물려받은 불멸의 수호자.', role: ['arc', 'mag', 'inf'], lean: 'def', sk: '달군 방패빛', ul: '여신의 철벽', ulfl: '이 방패 앞에서는 다 멈춘다!', say: '내 뒤에 서라. 다 막아 준다.', fx: 'fire', ufx: 'shield', ic: 'bulwark', uic: 'shieldbash',
+A('arc+inf+mag', { t: '불멸의수호신', fl: '여신에게 마지막 방패를 물려받은 불멸의 수호자.', role: ['arc', 'mag', 'inf'], lean: 'def', sk: '달군 방패빛', ul: '여신의 철벽', ulfl: '이 방패 앞에서는 다 멈춘다!', say: '내 뒤에 서라. 다 막아 준다.', fx: 'fire', ufx: 'shield', ic: 'bulwark', uic: 'shieldbash',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#e0c060', q: '#2a5a9a', m: '#f0e8c0', b: '#fffff0', Y: '#ffe080' } });
 A('arc+inf+mar', { t: '개벽의선봉', fl: '바다가 길을 가로막자 섬을 끌어와 다리를 놓은 선봉장.', role: ['arc', 'inf', 'mar'], lean: 'def', sk: '섬을 당기는 밧줄', ul: '첫 깃발', ulfl: '여기다! 깃발 꽂아라!', say: '길이 없으면 만들면 된다.', fx: 'hook', ufx: 'brace', ic: 'hook', uic: 'mark',
   lk: { k: 'human', head: 'band', body: 'tunic', wpn: 'axe', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#8a6a3a', q: '#4a6a3a', m: '#a0a0a0', b: '#e0c070', Y: '#c0e080' } });
@@ -72697,7 +72730,7 @@ A('arc+inf+pike', { t: '철벽창군', fl: '천 개의 창을 한 몸처럼 움�
   lk: { k: 'human', head: 'plume', body: 'armor', wpn: 'spear', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#b08040', q: '#3a5a8a', m: '#d8b878', b: '#8a3020', Y: '#e0c090' } });
 A('arc+inf+sha', { t: '진혼의악사', fl: '죽은 이를 달래는 노래로 망령을 다루는 자.', role: ['arc', 'inf', 'sha'], lean: 'hp', sk: '잠재우는 종소리', ul: '마지막 장송곡', ulfl: '쉬어라. 이 노래가 마지막이다.', say: '울지 마라. 노래로 보내 준다.', fx: 'curse', ufx: 'dark', ic: 'skull', uic: 'ward',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'staff', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3a3a4a', q: '#1a1a24', m: '#c0c0d0', b: '#8080c0', Y: '#6060a0' } });
-A('arc+mag+mar', { t: '풍랑의주인', fl: '뱃노래 한 소절로 폭풍을 불러내는 바다의 마법사.', role: ['mar', 'mag', 'arc'], lean: 'mag', sk: '뱃고동 불화살', ul: '폭풍의 뱃노래', ulfl: '어기여차! 파도야 밀어라!', say: '닻 올려라. 바다가 부른다.', fx: 'fire', ufx: 'water', ic: 'flame', uic: 'wave',
+A('arc+mag+mar', { t: '폭풍해황', fl: '뱃노래 한 소절로 폭풍을 불러내는 바다의 마법사.', role: ['mar', 'mag', 'arc'], lean: 'mag', sk: '뱃고동 불화살', ul: '폭풍의 뱃노래', ulfl: '어기여차! 파도야 밀어라!', say: '닻 올려라. 바다가 부른다.', fx: 'fire', ufx: 'water', ic: 'flame', uic: 'wave',
   lk: { k: 'human', head: 'band', body: 'tunic', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#f4f6fa', q: '#1a3a8a', m: '#c8c8c8', b: '#2060c0', Y: '#80c0ff' } });
 A('arc+mag+mon', { t: '칠광대현자', fl: '빛 한 줄기를 일곱 빛깔로 나누는 유리 수도사.', role: ['mon', 'arc', 'mag'], lean: 'mag', sk: '무지개 꺾기', ul: '일곱 빛 폭발', ulfl: '빨주노초파남보! 다 받아라!', say: '빛은 하나지만 색은 일곱이다.', fx: 'buffBlue', ufx: 'holy', ic: 'star', uic: 'lamp',
   lk: { k: 'human', head: 'circlet', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#a0e0f0', q: '#e060c0', m: '#fcfcfc', b: '#60f0a0', Y: '#f0a0ff' } });
@@ -72821,26 +72854,26 @@ A('cav+cle+mag', {
   lk: { k: 'horse', head: 'wizhat', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3aa060', q: '#5a2a7a', m: '#c8a050', b: '#ffdc60', Y: '#7aff9a', mc: '#8a5a3a', mm: '#3a2a1a', horn: 0 }
 });
 A('cav+cle+mar', {
-  t: '헤라클레스',
-  fl: '열두 가지 어려운 일을 해낸 힘센 영웅.',
+  t: '황금사자왕',
+  fl: '맨손으로 열두 시련을 이겨 내고 사자 가죽을 두른 왕.',
   role: ['cle', 'mar', 'cav'],
   lean: 'hp',
-  sk: '열두 과업 연타',
-  ul: '사자 가죽 돌진',
+  sk: '열두 시련',
+  ul: '사자왕의 돌격',
   ulfl: '악! 힘이면 다 된다는 것이다!',
   say: '무거운 거 있으면 다 가져와.',
   fx: 'fist', ufx: 'charge', ic: 'fist', uic: 'charge',
   lk: { k: 'human', head: 'circlet', body: 'tunic', wpn: 'club', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#c88a4a', q: '#8a5a20', m: '#7a5a3a', b: '#ffcc66', Y: '#ffb040' }
 });
 A('cav+cle+mon', {
-  t: '켄타우로스',
-  fl: '위는 사람, 아래는 말. 숲을 지키는 현명한 궁수.',
+  t: '천뢰무신',
+  fl: '다친 전우 앞에 뛰어들어 여섯 번의 발차기로 벼락을 부른다.',
   role: ['cav', 'mon', 'cle'],
   lean: 'res',
-  sk: '숲속 말발굽',
-  ul: '네 굽 여섯 차기',
-  ulfl: '네 다리가 다 무기다!',
-  say: '다친 친구는 내 등에 타.',
+  sk: '성광돌파',
+  ul: '천뢰육연각',
+  ulfl: '발끝에서 천둥이 여섯 번 울린다!',
+  say: '다친 사람은 내 뒤로. 길은 내가 연다.',
   fx: 'holy', ufx: 'kick', ic: 'hoof', uic: 'bolt',
   lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'bow', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#b07a4a', q: '#3a6a3a', m: '#c0b090', b: '#e8d8a0', Y: '#a0ffb0', mc: '#8a5a30', mm: '#3a2410', horn: 0 }
 });
@@ -72857,12 +72890,12 @@ A('cav+cle+pike', {
   lk: { k: 'horse', head: 'plume', body: 'armor', wpn: 'halberd', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#6a6a78', q: '#7a1a1a', m: '#c8ccd8', b: '#d8a83a', Y: '#ffe08a', mc: '#3a3a40', mm: '#1a1a1a', horn: 0 }
 });
 A('cav+cle+sha', {
-  t: '데스나이트',
+  t: '망자의검성',
   fl: '죽어서도 칼을 놓지 않은 검은 기사.',
   role: ['cav', 'sha', 'cle'],
   lean: 'atk',
   sk: '해골말 돌진',
-  ul: '죽음의 여섯 칼',
+  ul: '사령육참',
   ulfl: '살아 있는 것은 모두 멈춰라!',
   say: '나는 이미 죽었다. 그래서 겁도 없다.',
   fx: 'dark', ufx: 'slash', ic: 'drain', uic: 'skull',
@@ -72917,14 +72950,14 @@ A('cav+fly+mon', {
   lk: { k: 'peg', head: 'crown', body: 'robe', wpn: 'staff', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#ffb020', q: '#c84a10', m: '#fff0b0', b: '#ffffff', Y: '#ffe040', mc: '#fff4d0', mm: '#ffb040', horn: 0 }
 });
 A('cav+fly+pike', {
-  t: '히포그리프',
-  fl: '독수리의 날개에 말의 다리를 가진 하늘 짐승.',
+  t: '금익창황',
+  fl: '금빛 날개를 접고 먹구름을 뚫어 적진에 창을 꽂는 기사.',
   role: ['cav', 'fly', 'pike'],
   lean: 'atk',
-  sk: '반쪽 독수리 질주',
-  ul: '부리와 말굽 창',
-  ulfl: '발톱과 말굽, 둘 다 맛봐라!',
-  say: '하늘도 땅도 내 달리기 길이다.',
+  sk: '금빛 돌풍',
+  ul: '낙뢰십자창',
+  ulfl: '창끝에 벼락을 싣는다!',
+  say: '내 그림자가 보이면 벌써 늦었다.',
   fx: 'wind', ufx: 'thunder', ic: 'hunt', uic: 'skewer',
   lk: { k: 'hawk', head: 'helm', body: 'armor', wpn: 'spear', sh: 0, wing: 2, cape: 0, scarf: 0, a: '#b07838', q: '#5a3a1a', m: '#d0d0d8', b: '#f0f0f0', Y: '#ffd27a', mc: '#8a5a2a', mm: '#f4f0e8', horn: 0 }
 });
@@ -72953,12 +72986,12 @@ A('cav+inf+mag', {
   lk: { k: 'horse', head: 'mask', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#5a5a62', q: '#3a3a42', m: '#e07a2a', b: '#ffb030', Y: '#ff7a20', mc: '#4a4a52', mm: '#2a2a30', horn: 1 }
 });
 A('cav+inf+mar', {
-  t: '타이탄',
+  t: '태산거신',
   fl: '산보다 크고 바위보다 단단한 옛 거인.',
   role: ['inf', 'mar', 'cav'],
   lean: 'hp',
-  sk: '산만 한 발걸음',
-  ul: '하늘 떠받치기',
+  sk: '태산진각',
+  ul: '천지개벽',
   ulfl: '악! 하늘도 내가 들고 있다는 것이다!',
   say: '작아서 안 보였다. 미안하다.',
   fx: 'quake', ufx: 'brace', ic: 'wave', uic: 'bulwark',
@@ -73013,35 +73046,35 @@ A('cav+mag+mar', {
   lk: { k: 'horse', head: 'band', body: 'tunic', wpn: 'lbow', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#c8783a', q: '#2a6a8a', m: '#a08060', b: '#e8d0a0', Y: '#ffd090', mc: '#9a6a3a', mm: '#2a1a10', horn: 0 }
 });
 A('cav+mag+mon', {
-  t: '신검의장인',
+  t: '신검의창조자',
   fl: '신들의 무기를 벼리고 부러진 전설의 검을 다시 잇는 장인.',
   role: ['mon', 'mag', 'cav'],
   lean: 'mag',
-  sk: '불가마 망치질',
+  sk: '불꽃의 망치',
   ul: '신검의 탄생',
-  ulfl: '이게 바로 장인의 한 방이다!',
+  ulfl: '검이 운다. 이제 꺼낼 때다!',
   say: '대충은 없다. 다시 두드린다.',
   fx: 'fire', ufx: 'buffGold', ic: 'flame', uic: 'star',
   lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'mace', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#8a4a2a', q: '#3a2a20', m: '#d0d0d0', b: '#ffb040', Y: '#ff8030', mc: '#5a4030', mm: '#1a1410', horn: 0 }
 });
 A('cav+mag+pike', {
-  t: '베히모스',
-  fl: '땅을 울리며 걷는, 산만 한 짐승.',
+  t: '지축의파괴신',
+  fl: '성벽보다 높은 어깨로 산맥을 밀어내는 거대한 짐승.',
   role: ['pike', 'mag', 'cav'],
   lean: 'atk',
   sk: '땅울림 엄니',
-  ul: '큰 짐승의 진군',
+  ul: '대지진군',
   ulfl: '쿵! 쿵! 땅이 내 발에 운다!',
   say: '작은 것들은 밟히기 전에 비켜라.',
   fx: 'quake', ufx: 'charge', ic: 'horn', uic: 'hoof',
   lk: { k: 'horse', head: 'orc', body: 'armor', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#6a5a3a', q: '#3a2a1a', m: '#e8e0c8', b: '#a08050', Y: '#c06a2a', mc: '#5a4a3a', mm: '#2a2018', horn: 1 }
 });
 A('cav+mag+sha', {
-  t: '신기루술사',
+  t: '환영마황',
   fl: '사막 한복판에 유령 도시를 통째로 불러내는 환술사.',
   role: ['mag', 'cav', 'sha'],
   lean: 'mag',
-  sk: '가짜 오아시스',
+  sk: '사막의 신기루',
   ul: '타오르는 아지랑이',
   ulfl: '가까이 와 봐. 아무것도 없을걸?',
   say: '내가 보여? 그건 내가 아니야.',
@@ -73081,7 +73114,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var A = DS.ascAdd; if (!A) return;
 
 A('cav+mar+sha', {
-  t: '황금도시의왕',
+  t: '황금뇌제',
   fl: '황금 도시의 문을 열고 금빛 벼락을 쏟아 내는 왕.',
   role: ['cav', 'mar', 'sha'],
   lean: 'atk',
@@ -73094,11 +73127,11 @@ A('cav+mar+sha', {
 });
 
 A('cav+mon+pike', {
-  t: '불패의백인장',
+  t: '적관창성',
   fl: '병사 백 명을 이끄는 붉은 깃털 투구의 지휘관.',
   role: ['pike', 'mon', 'cav'],
   lean: 'def',
-  sk: '백 명 십자창',
+  sk: '적관십자창',
   ul: '독수리 깃발 돌격',
   ulfl: '깃발을 따르라! 한 줄로 뚫는다!',
   say: '백 명이 하나처럼. 대열 맞춰!',
@@ -73120,25 +73153,25 @@ A('cav+mon+sha', {
 });
 
 A('cav+pike+sha', {
-  t: '미노타우로스',
-  fl: '끝없는 미궁 깊은 곳에 사는 황소 머리 괴물.',
+  t: '미궁패왕',
+  fl: '침입자를 뿔로 꿰어 미궁의 벽에 내리꽂는 황소 왕.',
   role: ['sha', 'pike', 'cav'],
   lean: 'atk',
   sk: '미궁 뿔찌르기',
-  ul: '황소 미궁 돌진',
-  ulfl: '음머어! 미궁에서 나갈 길은 없다!',
-  say: '길을 잃었나? 여기가 막다른 끝이다.',
+  ul: '미궁붕괴',
+  ulfl: '문은 닫혔다. 이제 뛰어 봐라!',
+  say: '출구를 찾나? 네가 들어온 문을 봐라.',
   fx: 'thrust', ufx: 'charge', ic: 'horn', uic: 'charge',
   lk: { k: 'human', head: 'horned', body: 'armor', wpn: 'axe', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#6a3a20', q: '#3a1a10', m: '#a0a0a0', b: '#c04020', Y: '#c03020' }
 });
 
 A('cle+fly+inf', {
-  t: '아틀라스',
+  t: '하늘을진자',
   fl: '온 하늘을 두 어깨에 지고 버티는 거인.',
   role: ['inf', 'cle', 'fly'],
   lean: 'def',
   sk: '하늘 기둥 장풍',
-  ul: '하늘 내려놓기',
+  ul: '하늘의 추락',
   ulfl: '잠깐 내려놓겠다. 무거우니 비켜라!',
   say: '하늘이 무겁다고? 나한텐 딱 좋다.',
   fx: 'palm', ufx: 'quake', ic: 'brace', uic: 'dive',
@@ -73159,14 +73192,14 @@ A('cle+fly+mag', {
 });
 
 A('cle+fly+mar', {
-  t: '메갈로돈',
-  fl: '옛 바다를 휘젓던, 버스보다 큰 상어.',
+  t: '혈해의포식자',
+  fl: '핏빛 파도 아래서 함선을 한입에 가르는 심해의 사냥꾼.',
   role: ['fly', 'cle', 'mar'],
   lean: 'hp',
-  sk: '바다 밑 물어뜯기',
-  ul: '옛 상어 물보라',
+  sk: '침몰의 송곳니',
+  ul: '혈해의 아귀',
   ulfl: '악! 이 바다는 내 밥상이라는 것이다!',
-  say: '피 냄새가 난다. 배고프다.',
+  say: '피 한 방울이면 네가 어디 있든 찾는다.',
   fx: 'dive', ufx: 'water', ic: 'hook', uic: 'wave',
   lk: { k: 'dragon', head: 'bald', body: 'tunic', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#3a5a70', q: '#1a2a40', m: '#e8f0f0', b: '#80a0b0', Y: '#4ab0d0', mc: '#5a7a90', mm: '#dfe8ee', horn: 0 }
 });
@@ -73211,13 +73244,13 @@ A('cle+fly+sha', {
 });
 
 A('cle+inf+mag', {
-  t: '바실리스크',
+  t: '마안의사왕',
   fl: '눈만 마주쳐도 돌이 된다는 뱀들의 왕.',
   role: ['mag', 'cle', 'inf'],
   lean: 'mag',
   sk: '돌이 되는 눈빛',
-  ul: '독불 뱀 숨결',
-  ulfl: '내 눈을 봐라. 그리고 타올라라!',
+  ul: '맹독의 숨결',
+  ulfl: '눈을 뜨는 순간, 돌이 된다.',
   say: '눈을 감는 게 좋을 거다. 쉬익.',
   fx: 'curse', ufx: 'fire', ic: 'hex', uic: 'flame',
   lk: { k: 'human', head: 'hood', body: 'robe', wpn: 'wand', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3a8a3a', q: '#1a4a2a', m: '#c0e040', b: '#e0d040', Y: '#a0ff40' }
@@ -73289,12 +73322,12 @@ A('cle+mag+mar', {
 });
 
 A('cle+mag+mon', {
-  t: '이프리트',
+  t: '겁화마신',
   fl: '사막 모래 속 불길에서 태어난 불의 정령.',
   role: ['cle', 'mag', 'mon'],
   lean: 'atk',
-  sk: '불덩이 네 주먹',
-  ul: '사막 불폭풍',
+  sk: '겁화연권',
+  ul: '사막의 불폭풍',
   ulfl: '모래도 녹는다. 너도 녹아라!',
   say: '덥다고? 이제 시작이다.',
   fx: 'fist', ufx: 'fire', ic: 'flame', uic: 'sun',
@@ -73315,14 +73348,14 @@ A('cle+mag+pike', {
 });
 
 A('cle+mag+sha', {
-  t: '판도라',
-  fl: '열지 말라던 상자를 끝내 열어 버린 소녀.',
+  t: '재앙의성녀',
+  fl: '세상의 재앙을 상자에 가두고 마지막 희망을 지키는 성녀.',
   role: ['mag', 'sha', 'cle'],
   lean: 'mag',
-  sk: '상자 틈 검은 연기',
-  ul: '상자 뚜껑 활짝',
-  ulfl: '그래도 상자 바닥엔 희망이 남았다.',
-  say: '딱 한 번만 열어 볼게요. 딱 한 번만.',
+  sk: '봉인의 균열',
+  ul: '재앙의 해방',
+  ulfl: '희망만은 내 손에 남겨 둘게요.',
+  say: '다들 물러나요. 봉인이 갈라졌어요.',
   fx: 'dark', ufx: 'fire', ic: 'plague', uic: 'star',
   lk: { k: 'human', head: 'tiara', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#c04a8a', q: '#4a1a4a', m: '#f0d080', b: '#ffd0f0', Y: '#ff60c0' }
 });
@@ -73380,11 +73413,11 @@ A('cle+mon+pike', {
 });
 
 A('cle+mon+sha', {
-  t: '오르페우스',
+  t: '명계의악성',
   fl: '노래로 저승의 문까지 열었다는 수금 악사.',
   role: ['mon', 'cle', 'sha'],
   lean: 'res',
-  sk: '저승 수금 가락',
+  sk: '황천의 선율',
   ul: '돌아보지 않는 노래',
   ulfl: '뒤는 보지 않는다. 노래만 부른다.',
   say: '한 곡 들려 드리죠. 끝까지 들으세요.',
@@ -73393,13 +73426,13 @@ A('cle+mon+sha', {
 });
 
 A('cle+pike+sha', {
-  t: '외통수의마왕',
-  fl: '전장을 체스판으로 삼아 적의 왕을 외통수로 몰아넣는 마왕.',
+  t: '종말의책사',
+  fl: '전장을 체스판으로 삼아 적의 왕을 외통수로 몰아넣는 책사.',
   role: ['sha', 'cle', 'pike'],
   lean: 'mag',
   sk: '왕의 퇴로',
   ul: '최후의 한 수',
-  ulfl: '장군이다. 이제 갈 곳은 없다.',
+  ulfl: '왕을 눕히시죠. 갈 곳이 없습니다.',
   say: '다음 한 수면 끝납니다. 체크.',
   fx: 'mark', ufx: 'dark', ic: 'mark', uic: 'skewer',
   lk: { k: 'human', head: 'crown', body: 'robe', wpn: 'sstaff', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#1a1a1a', q: '#f4f4f4', m: '#c0c0c0', b: '#e8e8e8', Y: '#9a6ad0' }
@@ -73445,7 +73478,7 @@ A('fly+inf+mon', {
 });
 
 A('fly+inf+pike', {
-  t: '천공성의주인',
+  t: '천공성주',
   fl: '하늘에 뜬 마지막 성채의 창병들을 이끄는 수호자.',
   role: ['pike', 'fly', 'inf'],
   lean: 'def',
@@ -73507,18 +73540,18 @@ A('fly+mar+pike', { t: '심연사냥꾼', fl: '하늘에서 갈고리창을 던�
   fx: 'dive', ufx: 'hook', ic: 'hook', uic: 'pin',
   lk: { k: 'hawk', head: 'bald', body: 'tunic', wpn: 'halberd', sh: 0, wing: 2, cape: 0, scarf: 1,
         a: '#f6efe0', q: '#d88a2a', m: '#9aa8b8', b: '#ffb03a', Y: '#ffd8a0', mc: '#faf6ee', mm: '#f2a03a', horn: 0 } });
-A('fly+mar+sha', { t: '플라잉더치맨', fl: '영원히 항구에 닿지 못하고 떠도는 유령선의 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
-  sk: '유령 돛 바람', ul: '저주받은 뱃머리', ulfl: '악! 이 배는 절대 가라앉지 않는다는 것이다!', say: '항구는 없다. 하늘이 내 바다다.',
+A('fly+mar+sha', { t: '유령함대제독', fl: '영원히 항구에 닿지 못하고 떠도는 유령선의 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
+  sk: '망령의 순풍', ul: '저주받은 함대', ulfl: '악! 이 배는 절대 가라앉지 않는다는 것이다!', say: '항구는 없다. 하늘이 내 바다다.',
   fx: 'dark', ufx: 'dive', ic: 'plague', uic: 'skull',
   lk: { k: 'human', head: 'tricorn', body: 'bones', wpn: 'sword', sh: 0, wing: 1, cape: 1, scarf: 0,
         a: '#5a8a7a', q: '#1e3a34', m: '#a8c8b8', b: '#8affd0', Y: '#4affb0' } });
-A('fly+mon+pike', { t: '프로메테우스', fl: '하늘에서 불을 몰래 가져와 사람에게 준 거인.', role: ['mon', 'fly', 'pike'], lean: 'res',
-  sk: '훔친 불씨 휘돌기', ul: '첫 불의 선물', ulfl: '이 불은 모두의 것이다. 받아라!', say: '벌은 내가 받는다. 불은 너희가 가져라.',
+A('fly+mon+pike', { t: '불의해방자', fl: '하늘에서 불을 몰래 가져와 사람에게 준 거인.', role: ['mon', 'fly', 'pike'], lean: 'res',
+  sk: '태초의 불씨', ul: '첫 불의 선물', ulfl: '이 불은 모두의 것이다. 받아라!', say: '벌은 내가 받는다. 불은 너희가 가져라.',
   fx: 'buffRed', ufx: 'holy', ic: 'brace', uic: 'lamp',
   lk: { k: 'peg', head: 'circlet', body: 'robe', wpn: 'staff', sh: 0, wing: 2, cape: 1, scarf: 0,
         a: '#c87a3a', q: '#7a3a1a', m: '#ffd27a', b: '#ffa83a', Y: '#ff7a2a', mc: '#f2e6d0', mm: '#ff8a3a', horn: 0 } });
-A('fly+mon+sha', { t: '흉가의주인', fl: '성을 통째로 들어 올렸다가 떨어뜨리는 장난꾸러기 악령.', role: ['fly', 'sha', 'mon'], lean: 'atk',
-  sk: '빗장 부수기', ul: '성채 뒤집기', ulfl: '쿵쾅쿵쾅! 이 집은 이제 내 놀이터!', say: '불 끄지 마. 재미없잖아.',
+A('fly+mon+sha', { t: '악령대공', fl: '성문을 두드린 자의 머리 위에 성을 통째로 떨어뜨리는 악령.', role: ['fly', 'sha', 'mon'], lean: 'atk',
+  sk: '빗장 부수기', ul: '성채낙하', ulfl: '그리 탐나던 성이다. 받아라!', say: '손님이 왔군. 성문을 열어 드려라.',
   fx: 'dive', ufx: 'curse', ic: 'hex', uic: 'mark',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'wand', sh: 0, wing: 1, cape: 0, scarf: 0,
         a: '#c8d0e8', q: '#7a6aa8', m: '#e8e0ff', b: '#b8a8ff', Y: '#9a8aff' } });
@@ -73527,8 +73560,8 @@ A('fly+pike+sha', { t: '혈월백작', fl: '천 년 된 성의 주인. 달이 �
   fx: 'dark', ufx: 'thrust', ic: 'dive', uic: 'skewer',
   lk: { k: 'human', head: 'darkhood', body: 'armor', wpn: 'halberd', sh: 0, wing: 2, cape: 1, scarf: 0,
         a: '#2a0a12', q: '#9a0a1a', m: '#e8e8f0', b: '#ff2a3a', Y: '#c8102a' } });
-A('inf+mag+mar', { t: '레비아탄', fl: '바다 밑바닥에 사는, 섬보다 큰 괴물.', role: ['mar', 'mag', 'inf'], lean: 'def',
-  sk: '끓는 바다 숨', ul: '바다 뒤집기', ulfl: '악! 바다 전체가 내 몸이라는 것이다!', say: '배들아, 길을 비켜라.',
+A('inf+mag+mar', { t: '심연용황', fl: '꼬리를 한 번 휘둘러 섬을 뒤집는 바다 밑의 고대 용.', role: ['mar', 'mag', 'inf'], lean: 'def',
+  sk: '심연의 숨결', ul: '해룡의 역린', ulfl: '악! 바다 전체가 내 몸이라는 것이다!', say: '배들아, 길을 비켜라.',
   fx: 'fire', ufx: 'water', ic: 'flame', uic: 'wave',
   lk: { k: 'human', head: 'horned', body: 'armor', wpn: 'trident', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#1a4a6a', q: '#0a2a3a', m: '#7ae0ff', b: '#3affd8', Y: '#1a8aff' } });
@@ -73537,8 +73570,8 @@ A('inf+mag+mon', { t: '천기대현자', fl: '하늘의 별자리를 읽어 적�
   fx: 'fire', ufx: 'buffGold', ic: 'lamp', uic: 'star',
   lk: { k: 'human', head: 'wizhat', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#3a5ad8', q: '#f2f2f8', m: '#ffe85a', b: '#ffcc33', Y: '#7ac8ff' } });
-A('inf+mag+pike', { t: '스핑크스', fl: '사람 얼굴에 사자 몸으로 사막 길을 지키는 수수께끼꾼.', role: ['pike', 'mag', 'inf'], lean: 'def',
-  sk: '타는 모래 창', ul: '못 푼 수수께끼', ulfl: '틀렸다. 답은 너희가 진다는 것.', say: '지나가려면 내 질문에 답해라.',
+A('inf+mag+pike', { t: '사막의심판관', fl: '사람 얼굴에 사자 몸으로 사막 길을 지키는 수수께끼꾼.', role: ['pike', 'mag', 'inf'], lean: 'def',
+  sk: '타는 모래 창', ul: '모래무덤의 심판', ulfl: '오답이다. 모래 속에 잠들어라.', say: '한 번만 묻겠다. 목숨을 걸겠나?',
   fx: 'fire', ufx: 'wind', ic: 'sun', uic: 'hex',
   lk: { k: 'human', head: 'crown', body: 'armor', wpn: 'spear', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#d8b04a', q: '#2a5aa8', m: '#f2e2a0', b: '#1a3a8a', Y: '#ffd86a' } });
@@ -73547,8 +73580,8 @@ A('inf+mag+sha', { t: '악몽의광대', fl: '웃는 얼굴 뒤에 눈물을 그
   fx: 'poison', ufx: 'mark', ic: 'plague', uic: 'horn',
   lk: { k: 'human', head: 'mask', body: 'tunic', wpn: 'club', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#f2f2f2', q: '#d82a5a', m: '#ffe23a', b: '#2a2a2a', Y: '#ff5ac8' } });
-A('inf+mar+mon', { t: '철옹성의주인', fl: '밀려오는 파도를 성벽처럼 세워 항구를 지키는 수문장.', role: ['inf', 'mar', 'mon'], lean: 'def',
-  sk: '성벽 물벼락', ul: '무너지지 않는 성', ulfl: '악! 이 성문은 안 열린다는 것이다!', say: '내 뒤로 와라. 여기는 안전하다.',
+A('inf+mar+mon', { t: '불락의해신', fl: '밀려오는 파도를 성벽처럼 세워 항구를 지키는 수문장.', role: ['inf', 'mar', 'mon'], lean: 'def',
+  sk: '파도의 성벽', ul: '무너지지 않는 성', ulfl: '악! 이 성문은 안 열린다는 것이다!', say: '내 뒤로 와라. 여기는 안전하다.',
   fx: 'water', ufx: 'shield', ic: 'wave', uic: 'bulwark',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#8a8f9a', q: '#3a5a7a', m: '#c8ccd8', b: '#5a6a7a', Y: '#9ac8e8' } });
@@ -73562,8 +73595,8 @@ A('inf+mar+sha', { t: '망자군단장', fl: '바다에 잠든 병사들을 깨�
   fx: 'poison', ufx: 'dark', ic: 'drain', uic: 'skull',
   lk: { k: 'human', head: 'skull', body: 'bones', wpn: 'fists', sh: 0, wing: 0, cape: 0, scarf: 0,
         a: '#6a8a4a', q: '#4a3a2a', m: '#9aa88a', b: '#3a4a2a', Y: '#8aff5a' } });
-A('inf+mon+pike', { t: '케르베로스', fl: '머리 셋 달린 개, 저승 문을 지키는 문지기.', role: ['pike', 'mon', 'inf'], lean: 'def',
-  sk: '저승문 빗장', ul: '세 입 물어뜯기', ulfl: '세 머리가 다 너를 본다!', say: '왈! 왈! 왈! 셋 다 대답했다.',
+A('inf+mon+pike', { t: '명계수호신', fl: '세 쌍의 눈으로 산 자와 죽은 자의 경계를 지키는 파수꾼.', role: ['pike', 'mon', 'inf'], lean: 'def',
+  sk: '저승문 빗장', ul: '명계의 송곳니', ulfl: '세 갈래 길, 어느 쪽도 놓치지 않는다!', say: '한 번 지나간 자는 돌아갈 수 없다.',
   fx: 'sanct', ufx: 'slash', ic: 'sanct', uic: 'hunt',
   lk: { k: 'human', head: 'orc', body: 'armor', wpn: 'gaunt', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#3a2a2a', q: '#8a1a1a', m: '#c8c8c8', b: '#ff6a2a', Y: '#ff3a1a' } });
@@ -73572,8 +73605,8 @@ A('inf+mon+sha', { t: '천명의예언자', fl: '연기 속에서 내일 일을 
   fx: 'ward', ufx: 'curse', ic: 'ward', uic: 'hex',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'beads', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#e8e0c8', q: '#6a3a8a', m: '#c8a8ff', b: '#ffd86a', Y: '#b88aff' } });
-A('inf+pike+sha', { t: '그림리퍼', fl: '검은 옷에 큰 낫을 든 저승의 일꾼.', role: ['inf', 'sha', 'pike'], lean: 'res',
-  sk: '목숨 거두기', ul: '큰 낫의 시간', ulfl: '명단에 네 이름이 있다.', say: '시간 다 됐다. 가자.',
+A('inf+pike+sha', { t: '종언의사신', fl: '검은 옷자락이 스친 자의 마지막 숨을 거두는 사신.', role: ['inf', 'sha', 'pike'], lean: 'res',
+  sk: '영혼 수확', ul: '종언의 대낫', ulfl: '명단에 네 이름이 있다.', say: '시간 다 됐다. 가자.',
   fx: 'dark', ufx: 'slash', ic: 'skull', uic: 'mark',
   lk: { k: 'human', head: 'skull', body: 'bones', wpn: 'halberd', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#1a1a1e', q: '#0a0a10', m: '#d8dce8', b: '#5a5a6a', Y: '#6a3aaa' } });
@@ -73597,8 +73630,8 @@ A('mag+mon+pike', { t: '불멸의화룡', fl: '화염 속에서 허물을 벗을
   fx: 'fire', ufx: 'quake', ic: 'flame', uic: 'meteor',
   lk: { k: 'human', head: 'goblin', body: 'tunic', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#e05a1a', q: '#7a2a0a', m: '#ffd04a', b: '#ff9a2a', Y: '#ff6a1a' } });
-A('mag+mon+sha', { t: '크로노스', fl: '흐르는 시간을 손에 쥐고 다스리는 거인.', role: ['sha', 'mag', 'mon'], lean: 'res',
-  sk: '시곗바늘 불테', ul: '멈춘 시간', ulfl: '째깍. 너희 시간은 이제 끝났다.', say: '조금 늦었군. 아니, 내가 빨랐나.',
+A('mag+mon+sha', { t: '시간의절대자', fl: '흐르는 시간을 손에 쥐고 다스리는 거인.', role: ['sha', 'mag', 'mon'], lean: 'res',
+  sk: '시간의 화륜', ul: '영겁의 침식', ulfl: '째깍. 너희 시간은 이제 끝났다.', say: '조금 늦었군. 아니, 내가 빨랐나.',
   fx: 'buffGold', ufx: 'dark', ic: 'star', uic: 'hex',
   lk: { k: 'human', head: 'mitre', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#b8962a', q: '#3a2a5a', m: '#f2e8c0', b: '#ffe08a', Y: '#d8c8ff' } });
@@ -73612,13 +73645,13 @@ A('mar+mon+pike', { t: '강철함대군주', fl: '철갑 전함의 뱃머리에�
   fx: 'water', ufx: 'holy', ic: 'shieldbash', uic: 'sanct',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'gsword', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#5a6a7a', q: '#2a3440', m: '#b8c4d0', b: '#d82a2a', Y: '#8aa8c8' } });
-A('mar+mon+sha', { t: '세이렌', fl: '바위 위에서 노래해 뱃사람을 홀리는 바다 요정.', role: ['mar', 'sha', 'mon'], lean: 'mag',
-  sk: '홀리는 노랫말', ul: '바다 밑 합창', ulfl: '내 노래 들었지? 이제 이리 와.', say: '귀 막아도 소용없다. 들릴 테니까.',
+A('mar+mon+sha', { t: '심해의가희', fl: '바위 위에서 노래해 뱃사람을 홀리는 바다 요정.', role: ['mar', 'sha', 'mon'], lean: 'mag',
+  sk: '유혹의 선율', ul: '심해의 진혼곡', ulfl: '내 노래 들었지? 이제 이리 와.', say: '귀 막아도 소용없다. 들릴 테니까.',
   fx: 'curse', ufx: 'water', ic: 'hex', uic: 'wave',
   lk: { k: 'human', head: 'tiara', body: 'robe', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#2ac8b8', q: '#1a5a7a', m: '#f0e0ff', b: '#ff8ad8', Y: '#5affe8' } });
-A('mar+pike+sha', { t: '카론', fl: '죽은 사람을 태우고 저승 강을 건너는 뱃사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
-  sk: '저승 노 젓기', ul: '망자의 나룻배', ulfl: '악! 뱃삯은 미리 낸다는 것이다!', say: '동전 하나. 그것뿐이면 된다.',
+A('mar+pike+sha', { t: '황천인도자', fl: '죽은 사람을 태우고 저승 강을 건너는 뱃사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
+  sk: '황천의 물결', ul: '망자의 나룻배', ulfl: '악! 뱃삯은 미리 낸다는 것이다!', say: '동전 하나. 그것뿐이면 된다.',
   fx: 'dark', ufx: 'frost', ic: 'skewer', uic: 'skull',
   lk: { k: 'human', head: 'hood', body: 'robe', wpn: 'staff', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#3a3a4a', q: '#1a1a26', m: '#8a9a8a', b: '#5aff9a', Y: '#4a8a7a' } });
@@ -150577,7 +150610,7 @@ function intro(g,w,h,t,calm){
   if(!calm)g.globalAlpha*=1-.93*(rise(2.6,2.96,t)-rise(2.96,3.38,t)+rise(5.6,5.97,t)-rise(5.97,6.37,t));
   var idx=t<2.96?0:t<5.97?1:2,ym=.855*h,fs=Math.round(min(w*.043,17));
   var c=idx===2?'#ff9379':gold;
-  title(g,w,ym,idx===0?fs+3:fs+8,c,['대전 한빛탑 · 밤 아홉 시','고대신 김썬규','붉은 칸을 피하세요'][idx]);
+  title(g,w,ym,idx===0?fs+3:fs+8,c,['대전 한빛탑 · 밤 열 시','고대신 김썬규','붉은 칸을 피하세요'][idx]);
   title(g,w,ym+min(h*.085,37),fs,light,['탑 위에 검은 해가 떴다.','“내가 지킨 땅이다. 물러서라.”','바닥이 터지기 전에 직접 움직이세요.'][idx]);
   g.restore();
 }
@@ -150587,11 +150620,13 @@ D.sunArt={boss:boss,sky:sky,intro:intro};
 // 한빛탑 위의 검은 해. 각자 자기 챔프만 움직이고 장판은 같은 시각과 회차에서 계산한다.
 (function(D){
 'use strict';
-var R=D.sunRaid={}, first=Date.UTC(2026,11,27,12),day=86400000, intro=9000, length=300000;
+var R=D.sunRaid={}, midnight=Date.parse('2026-12-27T00:00:00+09:00'),day=86400000;
+var first=midnight+22*3600000,lobby=1800000, intro=9000, length=300000;
 var W=11,H=14,period=4800,offset=2000;
+R.midnight=midnight;R.day=day;R.lobby=lobby;
 R.hp=840000;R.first=first;R.intro=intro;R.length=length;R.period=period;
 R.schedule=function(ms){
-  var d=Math.max(0,Math.floor((ms-first+21*3600000)/day)),start=first+d*day,open=start-1800000,go=start+intro,end=go+length;
+  var d=Math.max(0,Math.floor((ms-midnight)/day)),start=first+d*day,open=start-lobby,go=start+intro,end=go+length;
   return {d:d,start:start,open:open,go:go,end:end,mode:ms<open?'early':ms<start?'hall':ms<go?'intro':ms<end?'fight':'over'};
 };
 R.stats=function(h){
@@ -150622,7 +150657,7 @@ R.hazard=function(d,elapsed){
 };
 R.red=function(p,u){return !!p&&!!p.mask[u.x+W*u.y];};
 R.inside=function(x,y){return x>=0&&x<W&&y>=4&&y<H;};
-R.bounds=function(u,elapsed){
+R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
   while(offset+i*period<=elapsed){
@@ -150631,25 +150666,19 @@ R.bounds=function(u,elapsed){
     if(u.dead)continue;
     if(R.red(p,u)){
       var hurt=460+48*p.phase+(p.k===4?130:0);
-      u.hp=Math.max(0,u.hp-hurt);u.dead=+!u.hp;u.focus=0;
+      if(combat)hurt=combat.hurt(hurt,p);
+      else u.hp=Math.max(0,u.hp-hurt);
+      u.dead=+!u.hp;u.focus=0;
       // 탑에서 바깥쪽으로 번지는 충격파. 같은 공격은 재접속해도 한 번만 민다.
       var push=u.dead?0:Math.min(p.push, H-1-u.y);
       u.y+=push;
       events.push({i:p.i,hurt:hurt,push:push});
     }else if(u.dodge===p.i){
+      if(combat)combat.advance(p.hit);
       u.focus=1;events.push({i:p.i,evade:true});
     }
   }
   return events;
-};
-R.strike=function(u,st,t,skill){
-  var key=skill?'heavy':'light';
-  if(u.dead||u.hp<=0||u.y>st.reach||t<0||t>=length||u[key]>t||u.busy>t)return 0;
-  var counter=!!u.focus;
-  var amount=Math.round(st.power*(st.near?1.09:1)*(skill?3.05:1)*(counter?1.55:1));
-  u.focus=0;u[key]=t+(skill?9400:st.time);u.busy=t+350;
-  u.dmg+=amount;u.kind=counter?3:skill?2:1;u.act=first+u.d*day+intro+t;
-  return amount;
 };
 R.contrib=function(rows,d){
   var unique=Object.create(null),arr=[],sum=0;
@@ -150692,12 +150721,139 @@ R.cleared=function(rows){
 };
 })(DS);
 
+// 전당의 확정된 챔프로 개인 전투를 계산한다. 공용 전장에는 확정된 누적 피해만 보낸다.
+// 발밑 좌표와 기술 판정 좌표는 분리한다. 거대한 적에 대한 돌진이 장판을 공짜로 피하게 하지 않는다.
+(function(D){
+'use strict';
+var R=D.sunRaid, SK=D.SKILLS;
+var rows=['FFFFFFFFFFF','F.........F','F.........F','F.........F','F.........F','F.........F','F.........F','F.........F','FFFFFFFFFFF'];
+R.demo=function(){
+  var tk='cav+cle+mon',a=D.ASC[tk],ch={cls:'cav',tk:tk,L:105};
+  D.stdGear(ch,11);
+  var st=D.charStats(ch);
+  return D.hallChampRow('trial',{name:a.t,cls:ch.cls,tk:tk,L:105,g:4,hp:st.hp,mp:st.mp,atk:st.atk,mag:st.mag,
+    spd:Math.round(st.spd*100),r0:1,r1:1,sk:[a.sk,'cav_trample','cav_hunt'].join(',')});
+};
+function whole(x,hi){return Number.isInteger(x)&&x>=0&&x<=hi;}
+R.readFight=function(f){
+  if(!f||!whole(f.t,R.length)||!whole(f.ap,10000)||!whole(f.uc,10000)||!whole(f.mp,100000000)||
+     !whole(f.slot,20)||!whole(f.used,R.length)||!whole(f.pool,5000)||!Array.isArray(f.cd)||f.cd.length>20||
+     !f.cd.every(function(x){return whole(x,600000);}))return null;
+  return {t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice()};
+};
+R.limit=function(elapsed){
+  return (1+Math.floor(elapsed/2400))*1116+(1+Math.floor(elapsed/9400))*3402;
+};
+R.combat=function(u,start,drill){
+  var h=u.hero,st=R.stats(h),unit=D.hallSpec(h,'c:hero'),monster=D.enemySpec('goblin',1,{x:5,y:2});
+  var old=R.readFight(u.fight),join=drill?0:Math.max(0,(u.joined||start)-start);
+  Object.assign(unit,{id:'fighter',x:5,y:3,auto:false,arena:1});
+  // 보스 본체는 방마다 하나다. 이 표적은 접근 판정과 기술별 타격, 약화와 흡혈을 계산할 때만 쓴다.
+  var edge=Math.max(unit.atk,unit.mag,1),body=Math.round(edge*12);
+  Object.assign(monster,{id:'sun',name:drill?'어스름의 왕':'김썬규',boss:true,hp:body,mhp:body,atk:1,mag:1,
+    def:Math.floor(edge*.17),res:Math.floor(edge*.17),skills:[],aggro:true});
+  var sim=new D.Sim({map:rows,units:[unit,monster],seed:713+u.d,mode:'scn',objective:'all',inv:{}});
+  var me=sim.byId.fighter,boss=sim.byId.sun,think=sim.think;
+  // 중독과 화상은 최대 체력에 비례한다. 공용 체력 대신 챔프 크기의 표적을 쓰고,
+  // 피해만 꺼낸 뒤 체력을 되돌려 혼자서 표적을 죽여 버리지 않게 한다.
+  var take=sim.hurt,pending=0;
+  sim.hurt=function(v,dmg,by,opt){
+    if(v!==boss)return take.call(sim,v,dmg,by,opt);
+    var before=v.hp;
+    take.call(sim,v,Math.min(dmg,before-1),by,opt);
+    pending+=Math.max(0,before-v.hp);v.hp=before;
+  };
+  sim.think=function(v){if(v!==me&&v!==boss)think.call(sim,v);};
+  boss.aggro=true;sim.combat=true;sim.heroId=sim.leader=me.id;
+  var kit=me.skills.filter(function(k,i,a){return SK[k]&&!SK[k].item&&!SK[k].ult&&a.indexOf(k)===i;});
+  var ids=[''].concat(kit);
+  if(me.ult&&SK[me.ult])ids.push(me.ult);
+  var time=old?old.t:join,slot=old?old.slot:0,used=old?old.used:-10000;
+  var amplified=false;
+  var pool=old?old.pool:st.power*6,events=[];
+  me.busy=0;me.gauge=old?old.ap/100:100;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
+  me.mp=old?Math.min(me.mmp,old.mp/100):me.mmp;
+  me.hp=u.dead?0:Math.max(1,Math.round(u.hp/st.hp*me.mhp));
+  if(old)ids.forEach(function(k,i){if(k&&old.cd[i])me.cd[k]=old.cd[i]/1000;});
+  sim.drain();
+  function keep(){
+    return {t:time,slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
+      uc:Math.round((me.uc||0)*100),pool:Math.floor(pool),
+      cd:ids.map(function(k){return Math.max(0,Math.round((me.cd[k]||0)*1000));})};
+  }
+  // 기술의 실제 박자에서만 피해를 더한다. 연타와 소환수도 한 사람의 공격 예산을 공유한다.
+  function collect(){
+    var raw=pending;pending=0;
+    var list=sim.drain();
+    for(var i=0;i<list.length;i++)if(events.length<160)events.push(list[i]);
+    if(u.dead)return;
+    u.hp=me.dead?0:Math.max(1,Math.round(me.hp*st.hp/me.mhp));
+    if(!u.hp){u.dead=1;return;}
+    if(!raw||time<join||time>=R.length)return;
+    var counter=u.focus||(amplified&&time-used<=2200);
+    var power=Math.min(st.power*(st.near?1.09:1)*raw/edge,pool);
+    var dmg=Math.min(Math.round(power*(counter?1.55:1)),R.limit(time-join)-u.dmg);
+    if(dmg>0){
+      amplified=counter;u.kind=counter?3:slot?2:1;u.focus=0;u.act=start+time;u.dmg+=dmg;pool-=power;
+    }
+  }
+  function anchor(){
+    if(boss.x===5&&boss.y===2&&me.x===5&&me.y===3)return;
+    sim.unplace(me);sim.unplace(boss);
+    boss.x=me.x=5;boss.y=2;me.y=3;sim.place(boss);sim.place(me);
+  }
+  function advance(t){
+    t=Math.min(R.length-1,Math.floor(t));
+    while(time<t&&!u.dead){
+      var dt=Math.min(50,t-time);
+      time+=dt;pool=Math.min(st.power*6,pool+st.power*.445*dt/1000);
+      sim.update(dt/1000);anchor();collect();
+    }
+  }
+  function hurt(n,p){
+    advance(p.hit);
+    if(u.dead)return 0;
+    var hp=u.hp,before=me.hp;
+    sim.hurt(me,Math.max(1,Math.round(me.mhp*n/st.hp)),boss,{type:'magic'});
+    // 방패로 피해를 다 막으면 섬광과 불꽃의 추가 효과도 막는다.
+    if(!me.dead&&me.hp<before){
+      if(p.k===2)me.gauge=Math.max(0,me.gauge-20);
+      if(p.k===5)me.mp=Math.max(0,me.mp-Math.ceil(me.mmp*.08));
+    }
+    collect();
+    return Math.max(0,hp-u.hp);
+  }
+  function state(i,t){
+    var k=ids[i],a=SK[k],mp=a?D.skMpU(me,a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
+    var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
+    var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
+    return {mp:mp,ap:ap,cd:cd,ult:!!ult,ready:!!(!lock&&u.y<=st.reach&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+  }
+  function use(i,t){
+    if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;
+    advance(t);
+    if(!state(i,t).ready)return false;
+    var k=ids[i],a=SK[k],target;
+    if(a){
+      target=a.tg==='enemy'?boss:a.tg==='ally'?me:a.tg==='dir'||a.tg==='tile'?{x:boss.x,y:boss.y}:null;
+      if(!sim.cast(me,k,target))return false;
+    }else{
+      if(!sim.attack(me,boss))return false;
+      me.mp=Math.min(me.mmp,me.mp+Math.ceil(me.mmp*.04));
+    }
+    slot=i;amplified=false;used=time;u.busy=time+350;anchor();collect();return true;
+  }
+  return {ids:ids,me:me,boss:boss,sim:sim,rows:rows,advance:advance,use:use,state:state,hurt:hurt,pack:keep,
+    drain:function(){var out=events;events=[];return out;}};
+};
+})(DS);
+
 // 고대신의 밤. 전당에 이미 올린 챔프와 자기 문서의 실시간 칸만 쓴다.
 // 한 사람의 누적 기록 하나를 교체한다. 뒤늦은 입장, 퇴장, 재접속도 합계에 한 번만 들어간다.
 (function (D) {
 'use strict';
-var N = D.sunNet = {}, KEY = 'sun261227', FIRST = Date.UTC(2026, 11, 27, 11, 30);
-var DAY = 86400000, clockGap = 0, checked = 0, clockJob = null, current = null, joining = false;
+var N = D.sunNet = {}, KEY = 'sun261227_22', FIRST = D.sunRaid.first - D.sunRaid.lobby;
+var DAY = D.sunRaid.day, clockGap = 0, checked = 0, clockJob = null, current = null, joining = false;
 function error(code) { return { code: code }; }
 function timeout(p, ms) {
   return new Promise(function (resolve, reject) {
@@ -150759,16 +150915,15 @@ function row(id, s) {
   // 서버 시각과 공격 간격으로도 나올 수 없는 기록은 공용 체력과 추첨 양쪽에서 뺀다.
   if (s.dmg) {
     var elapsed = s.act - Math.max(bounds.go, s.joined - 10000);
-    var fastest = D.sunRaid.stats(hero).time;
-    var limit = (1 + Math.floor(elapsed / fastest)) * 1116 + (1 + Math.floor(elapsed / 9400)) * 3402;
+    var limit = D.sunRaid.limit(elapsed);
     if (s.dmg > limit || s.act > N.now() + 10000) return null;
   }
   var ct = whole(s.ct, s.joined - 10000, at + 10000) ? s.ct : 0;
   return { id: id, hero: hero, d: s.d, joined: s.joined, at: at, x: s.x, y: s.y, hp: s.hp, dmg: s.dmg,
-    claimed: saveMarker(s.claim), heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
+    fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
     tick: s.tick, kind: s.kind, act: whole(s.act, s.joined - 10000, at + 10000) ? s.act : 0,
     dead: s.dead === 1 || s.hp === 0, active: s.active === 1 && at <= N.now() + 10000 && N.now() - at < 30000,
-    ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + 1800000, at + 10000) ? s.stop : 0 };
+    ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + D.sunRaid.lobby, at + 10000) ? s.stop : 0 };
 }
 function rows(snap) {
   var by = Object.create(null);
@@ -150835,7 +150990,12 @@ function assign(s, p) {
   if (whole(p.y, 4, 13)) s.y = p.y;
   if (whole(p.tick, -1, 250)) s.tick = Math.max(s.tick, p.tick);
   ['heavy', 'light', 'busy'].forEach(function (k) { s[k] = Math.max(readyAt(s[k]), readyAt(p[k])); });
-  if (whole(p.hp, 0, 20000) && !s.dead) s.hp = Math.min(s.hp, p.hp);
+  // 기술로 회복해도 쓰러진 기록은 되돌리지 않는다. 마나와 재사용도 같은 전송에 묶는다.
+  var f = D.sunRaid.readFight(p.fight);
+  if (f && !s.dead && !s.stop && !s.win && (!s.fight || f.t >= s.fight.t)) {
+    s.fight = f;
+    if (whole(p.hp, 0, 20000)) s.hp = Math.min(2592, p.hp);
+  } else if (whole(p.hp, 0, 20000) && !s.dead) s.hp = Math.min(s.hp, p.hp);
   if (!s.dead && !s.stop && !s.win && whole(p.dmg, s.dmg + 1, 1000000)) {
     // 마감 전에 누른 공격만, 느린 전송은 정산이 끝나기 전 10초까지만 받는다.
     var bounds = D.sunRaid.schedule(FIRST + s.d * DAY), now = N.now();
@@ -150845,9 +151005,9 @@ function assign(s, p) {
     }
   }
   if (p.dead || s.hp === 0) { s.dead = 1; s.hp = 0; }
-  if (N.now() >= FIRST + s.d * DAY + 1800000) { s.chat = ''; s.ct = 0; }
+  if (N.now() >= FIRST + s.d * DAY + D.sunRaid.lobby) { s.chat = ''; s.ct = 0; }
   else if (typeof p.chat === 'string') { s.chat = text(p.chat); s.ct = s.chat ? (whole(p.ct, 1, N.now() + 5000) ? p.ct : N.now()) : 0; }
-  if (!s.stop && whole(p.stop, FIRST + DAY * s.d + 1800000, N.now() + 5000)) s.stop = p.stop;
+  if (!s.stop && whole(p.stop, FIRST + DAY * s.d + D.sunRaid.lobby, N.now() + 5000)) s.stop = p.stop;
   if (p.win) s.win = 1;
   if (p.active != null) s.active = p.active ? 1 : 0;
 }
@@ -150966,7 +151126,7 @@ function listen(owner, first, onRows, onError) {
   if (ended) { clear(); throw error('offline'); }
   beat = setInterval(function () {
     if (ended || writing || batch || (session.me && session.me.stop)) return;
-    var delay = N.now() < FIRST + first.d * DAY + 1800000 ? 20000 : 7000;
+    var delay = N.now() < FIRST + first.d * DAY + D.sunRaid.lobby ? 20000 : 7000;
     if (Date.now() - last >= delay) session.send({}, true);
   }, 1000);
   return session;
@@ -151065,7 +151225,61 @@ function cut(g,x,y,c,v,dt,own){
   if(own&&k>.18){halo(g,0,0,.64,color);g.fillStyle='#fffffa';g.fillRect(-.035,-.6,.07,1.2);}
   g.restore();
 }
+// 시전자의 판정은 전당 엔진에서 난다. 기술 그림만 보스가 있는 네 줄에 겹쳐 경고 칸과 조작을 가리지 않는다.
+function effects(fight){
+  var v=new D.View(document.createElement('canvas')),last=0;
+  v.setScene(fight.sim,{rows:fight.rows,theme:'moon',seed:37,pois:[],decor:[]});
+  v.pace=v.spd=v.spdV=1;v.skillPreview=true;v.onScreen=function(){return true;};
+  v.float=function(){return {};};
+  return function(g,c,t,calm){
+    var dt=Math.max(0,Math.min(.1,(t-last)/1000));last=t;
+    v.W=11*c;v.H=9*c;v.k=v.k0=c/16;v.time+=dt;v.calmN=calm;v.lite=D.fxLite();v.fxK=v.lite?.55:1;
+    v.skClock();
+    var events=fight.drain().filter(function(e){return /^(skill|beat|ultPulse|atk|hit|buff|heal|shd|gearfx)$/.test(e.t);});
+    if(events.length)v.handle(events);
+    v.skFrame(dt);
+    g.save();g.beginPath();g.rect(0,0,11*c,4*c);g.clip();
+    g.scale(c/16,c/16);
+    v.skDraw(g,0);v.drawFx(g,dt);v.skDraw(g,1);
+    g.restore();
+  };
+}
+// 고대신의 여섯 기술. 예고와 타격 모두 실제 범위에만 그린다.
+function wrath(g,p,c,fire,t){
+  var f=1-fire,i,j,x,y,k=p.k;
+  g.save();g.beginPath();
+  for(y=4;y<14;y++)for(x=0;x<11;x++)if(p.mask[y*11+x])g.rect(x*c,y*c,c,c);
+  g.clip();g.globalAlpha=fire;g.lineJoin='round';
+  g.strokeStyle=k===0?'#abebff':'#ffed94';g.lineWidth=c*.13;
+  if(!k){
+    for(i=0;i<11;i++)if(p.mask[44+i]){
+      g.beginPath();g.moveTo((i+.5)*c,4*c);
+      for(j=0;j<28;j++)g.lineTo((i+.5+.37*Math.sin(j*7.6+f*21+i))*c,(4+j*.4)*c);
+      g.stroke();
+    }
+  }else if(k===1||k===5){
+    for(y=4;y<14;y++)for(x=0;x<11;x++)if(p.mask[y*11+x]){
+      g.save();g.translate((x+.5)*c,(y+1)*c);g.scale(c,c);
+      for(i=-1;i<=1;i++){
+        g.fillStyle=i===0?'#fff9af':k===5?'#cc304d':'#ff5d17';
+        g.beginPath();g.moveTo(i*.26-.21,0);g.lineTo(i*.32+.14*Math.sin(14*t+x+y+i),-.73-f*.82);
+        g.lineTo(i*.26+.21,0);g.fill();
+      }
+      g.restore();
+    }
+  }else if(k===2){
+    for(i=0;i<=28;i++){
+      g.beginPath();g.moveTo((i+f)*c,0);g.lineTo((i+f-15)*c,15*c);g.stroke();
+    }
+  }else if(k===3){
+    for(i=0;i<4;i++)circle(g,5.5*c,8.5*c,c*(i*1.6+f*4),i%2?'#ffeda4':'#5b1940');
+  }else{
+    for(i=0;i<11;i++){x=(i+.5)*c;g.fillStyle='#4c123a';g.fillRect(x-c*.3,4*c,.6*c,c*(10-7*f));}
+  }
+  g.restore();
+}
 R.field=function(cv){
+  var paintSkills=null;
   var g=cv.getContext('2d'),cache=Object.create(null),left,top,cell,w,h;
   function size(){
     w=cv.clientWidth;h=cv.clientHeight;
@@ -151111,6 +151325,15 @@ R.field=function(cv){
       }
     }
     if(a.battle){
+      if(a.fight){
+        if(!paintSkills)paintSkills=effects(a.fight);
+        paintSkills(g,c,a.time,calm);
+      }
+      if(fire&&!calm)wrath(g,p,c,fire,t);
+      if(warn){
+        g.fillStyle='#200817';g.fillRect(0,4*c-5,c*11,5);
+        g.fillStyle='#ffc369';g.fillRect(0,4*c-4,c*11*cast,3);
+      }
       g.fillStyle='#49261aab';g.fillRect(0,(a.reach+1)*c-2,11*c,4);
       g.fillStyle='#ffdc73';g.fillRect(0,(a.reach+1)*c-1,11*c,2);
       if(fire&&p.push&&!calm){
@@ -151164,6 +151387,9 @@ R.field=function(cv){
       g.fillStyle='#aefff3';g.fillRect(tx-2,ty-2,4,4);
     }
     player(u,true);
+    if(a.fight&&a.fight.me.buffs.shd){
+      g.lineWidth=2;circle(g,(u.x+.5)*c,(u.y+.5)*c,c*.64,'#82cfff');
+    }
     if(a.note&&a.note.until>a.now){
       label(g,a.note.msg,bossX,bossY-c*.55,16,a.note.color,10*c);
     }
@@ -151211,7 +151437,7 @@ function pop(name,html,cls){
   return U.overlay('<header class="sr-head"><b>'+name+'</b><span></span><button type="button" data-close aria-label="닫기">×</button></header>'+html,'modal sr-pop '+(cls||''));
 }
 function when(s){
-  return victory?'토벌 성공':s.mode==='early'?(N.now()<R.first-21*3600000?'12월 27일':'오늘')+' 밤 9시':s.mode==='hall'?'대기실 열림':s.mode==='over'?'내일 밤 9시':'전투 중';
+  return victory?'토벌 성공':s.mode==='early'?(N.now()<R.midnight?'12월 27일':'오늘')+' 밤 10시':s.mode==='hall'?'대기실 열림':s.mode==='over'?'내일 밤 10시':'전투 중';
 }
 R.entry=function(){
   return '<button class="sr-entry" data-sunentry><b>김썬규 레이드</b><span>'+when(R.schedule(N.now()))+'  〉</span></button>';
@@ -151245,7 +151471,7 @@ R.title=function(el){
 function later(a){
   var stop=0;
   a.list.forEach(function(r){if(r.stop&&(!stop||r.stop<stop))stop=r.stop;});
-  var s=R.first+86400000*a.day+R.intro+R.length;
+  var s=R.first+R.day*a.day+R.intro+R.length;
   return a.winner.claimed?0:Math.max(0,Math.min(s,stop||N.now())+settle-N.now());
 }
 function poster(){
@@ -151253,10 +151479,10 @@ function poster(){
   var info=prize.info(active()?G.save:U.load()),s=R.schedule(N.now());
   var o=pop('한빛탑 위의 검은 해',
     '<section class="sr-scroll"><div class="sr-cover"><canvas width="160" height="144"></canvas><div><small>고대신 레이드</small><strong>김썬규</strong><b></b></div></div>'+
-    '<div class="sr-details"><p>한국 시각 <b>20:30 대기실 · 21:00 개전</b><br>전당에 올린 챔프로 함께 걸으며 이야기해요.</p>'+
+    '<div class="sr-details"><p>한국 시각 <b>21:30 대기실 · 22:00 개전</b><br>전당에 올린 챔프로 함께 걸으며 이야기해요.</p>'+
     '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상 · 단 한 자루</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
     '<button class="btn wide" data-preview>'+info.skill+' 미리 보기  〉</button><p>'+esc(info.desc)+'</p><small>'+esc(info.cost)+'<br>'+esc(info.extra)+' · 칼무덤 제외</small></div>'+
-    '<p>11단 열 명 정도가 힘을 모아 5분 안에 쓰러뜨려요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나면 다음 타격이 55% 강해져요.</p>'+
+    '<p>11단 열 명 정도가 힘을 모아 5분 안에 쓰러뜨려요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 전당 챔프의 기술을 직접 눌러요. 공격은 행동력을 쓰고 마나를 회복해요. 기술은 옆으로 밀어서 더 볼 수 있어요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나면 다음 타격이 55% 강해져요.</p>'+
     '<p>승리하면 준 피해에 비례해 돌림판의 칸이 커져요. 쓰러지거나 나간 사람도 피해를 줬다면 추첨에 들어가요. 실패하면 다음 날 같은 시간에 다시 열려요.</p></div></section>'+
     '<footer><small></small><div class="sr-actions"><button class="btn" data-practice>혼자 연습하기</button><button class="btn gold" data-join></button></div></footer>');
   face(o.querySelector('canvas'));
@@ -151270,7 +151496,7 @@ function poster(){
     drill.hidden=!!victory||s.mode==='intro'||s.mode==='fight';
     var playing=active(),online=N.ready(),h=playing&&N.hero(),early=s.mode==='early',over=s.mode==='over';
     var message=!playing?'게임에 들어가 전당이나 현황에서 참여하세요.':!online?'웹판에서 로그인한 뒤 참여하세요.':
-      !h?'전당에 챔프를 먼저 올려 주세요.':h.name+' · '+h.tier+'단  /  '+(early?'20:30부터 입장':over?'이번 도전은 끝났어요.':'입장할 때의 챔프로 끝까지 싸워요.');
+      !h?'전당에 챔프를 먼저 올려 주세요.':h.name+' · '+h.tier+'단  /  '+(early?'21:30부터 입장':over?'이번 도전은 끝났어요.':'입장할 때의 챔프로 끝까지 싸워요.');
     var action=victory?'돌림판 결과 보기':!playing||!online?'닫기':!h?'전당으로':early?'대기실 열기 전':over?'결과 확인':s.mode==='hall'?'대기실 입장':'전투 합류';
     if(last!==action+message+error){
       last=action+message+error;note.textContent=error||message;
@@ -151297,7 +151523,7 @@ function poster(){
       if(win){o.close();return finish(win);}
       s=R.schedule(N.now());
       if(s.mode==='early'||s.mode==='over'||!active()){
-        error=s.mode==='over'?'시간이 다 됐어요. 내일 저녁 8시 30분에 다시 만나요.':'';
+        error=s.mode==='over'?'시간이 다 됐어요. 내일 밤 9시 30분에 다시 만나요.':'';
         last='';busy=false;update();return;
       }
       enter(o,s,rows,issue);
@@ -151358,7 +151584,7 @@ function finish(a){
       if(!o.isConnected)return;
       var win=findResult(rows);
       if(win){o.close();result(win);}
-      else msg.textContent='시간이 다 됐어요. 내일 저녁 8시 30분에 다시 모여요.';
+      else msg.textContent='시간이 다 됐어요. 내일 밤 9시 30분에 다시 모여요.';
     }).catch(function(){msg.textContent='연결이 끊겼어요. 전당에서 결과를 다시 확인하세요.';});
   }
   o.onclose=function(){clearTimeout(timer);};check();
@@ -151379,7 +151605,8 @@ function enter(poster,s,rows,issue){
 function practice(parent,champ){
   var now=N.now(),round=R.schedule(now);
   if(!parent.isConnected||document.querySelector('.sr-drill:not(.ghost)')||victory||round.mode==='intro'||round.mode==='fight')return;
-  var h=champ||(active()&&N.hero())||{cls:'inf',tier:11,hp:2800,atk:1300,rng:[1,1]};
+  var saved=active()?G.save:U.load(),snap=saved&&saved.hall&&saved.hall.c;
+  var h=champ||(active()&&N.hero())||(snap&&D.hallChampRow('trial',snap))||R.demo();
   var d=round.mode==='over'?round.d+1:round.d,x=5;
   var first=R.pattern(d,0);
   while(!R.red(first,{x:x,y:8}))x=(x+1)%11;
@@ -151391,9 +151618,10 @@ function play(net,s,rows,drill){
     '<div class="sr-life"><i></i><b></b></div><div class="sr-board"><canvas aria-label="바닥을 눌러 이동"></canvas></div>'+
     '<div class="sr-talk"><div role="log"></div><form><input maxlength="44" placeholder="대기실에 한마디" aria-label="채팅" autocomplete="off"><button>전송</button><button type="button" data-warmup>연습</button></form></div>'+
     '<div class="sr-fight" hidden><div class="sr-alert"></div><div class="sr-hud"></div>'+
-    '<div class="sr-keys"><button data-light>'+D.icon('sk_attack',24)+'<span>공격</span></button><button data-heavy>'+D.icon('sk_fist',24)+'<span>강타</span></button></div></div>',drill?'sr-room sr-drill':'sr-room');
+    '<div class="sr-keys"></div></div>',drill?'sr-room sr-drill':'sr-room');
   var $=function(q){return o.querySelector(q);},cv=$('canvas'),board=R.field(cv),chat=$('input'),log=$('[role=log]');
   var u=Object.assign({},drill?drill.me:net.me),st=R.stats(u.hero),seen=Object.create(null),sum=0,roster=[],note=null;
+  var fight=R.combat(u,s.go,!!drill),me=fight.me,buttons=[],bars=[],reported=u.dmg;
   var thrust=null,flashes=Object.create(null),mode='',target=null,nextStep=0,lastChat=0,lastFrame=0,frame,timer,lastHit=0,ended=0,finalizing=false,win,offline=false;
   function text(q,v){var el=$(q);if(el.textContent!==v)el.textContent=v;}
   function say(msg,color){
@@ -151426,7 +151654,7 @@ function play(net,s,rows,drill){
   function sync(urgent,last){
     if(drill){sum=u.dmg;return;}
     var patch={x:u.x,y:u.y,hp:u.hp,dmg:u.dmg,tick:u.tick,kind:u.kind,act:u.act,dead:u.dead?1:0,
-      light:u.light||0,heavy:u.heavy||0,busy:u.busy||0};
+      fight:fight.pack(),busy:u.busy||0};
     if(last){patch.stop=Math.min(ended,s.end);patch.win=win?1:0;}
     return net.send(patch,urgent).then(function(ok){offline=!ok;return ok;});
   }
@@ -151452,22 +151680,56 @@ function play(net,s,rows,drill){
     lastChat=now;chat.value='';
     net.send({chat:msg,ct:now},true).then(function(ok){if(!ok)message('보내지 못했어요. 연결을 확인하세요.');});
   };
-  function attack(heavy){
-    var now=N.now(),t=now-s.go;
-    if(t<0||now>=s.end||ended||u.dead)return;
-    if(!step(now))return;
-    var dmg=R.strike(u,st,t,heavy);
-    if(!dmg)return;
-    lastHit=now;u.shown=now;
-    say((u.kind===3?'반격  ':heavy?'강타  ':'')+fmt(dmg),u.kind===3?'#74ffff':'#ffe498');
-    sync(false);
+  function report(now){
+    if(u.dmg===reported)return false;
+    var gain=u.dmg-reported;reported=u.dmg;lastHit=u.shown=now;
+    say((u.kind===3?'반격  ':'')+fmt(gain),u.kind===3?'#74ffff':'#ffe498');
+    return true;
   }
-  $('[data-light]').onclick=function(){attack(false);};
-  $('[data-heavy]').onclick=function(){attack(true);};
-  function key(q,title,ready,t){
-    var left=Math.max(0,(ready||0)-t),disabled=!!(ended||u.dead||u.y>st.reach||left>0||u.busy>t);
-    var b=$(q);if(b.disabled!==disabled)b.disabled=disabled;
-    text(q+' span',title+(left?'  '+(Math.ceil(left/100)/10).toFixed(1)+'초':''));
+  function attack(i){
+    var now=N.now(),t=now-s.go;
+    if(t<0||now>=s.end||ended||u.dead||!step(now)||!fight.use(i,t))return;
+    if(!report(now))say(buttons[i].title,'#ffe9bd');
+    hud(t);sync(false);
+  }
+  var strip=document.createElement('div'),keys=$('.sr-keys');
+  strip.className='sun-skills';
+  fight.ids.forEach(function(id,i){
+    var a=D.SKILLS[id],b=document.createElement('button'),price=fight.state(i,0),name=a?a.name:'공격';
+    var icon=a&&a.ic&&D.ICONS.indexOf('sk_'+a.ic)>=0?'sk_'+a.ic:!a?'sk_attack':price.ult?'sk_star':'sk_fist';
+    b.title=name;b.setAttribute('aria-label',name);b.dataset.sunSkill=id;
+    if(!i)b.dataset.light='';
+    else if(price.ult)b.dataset.sunUlt='';
+    else if(i===1)b.dataset.heavy='';
+    b.innerHTML='<i>'+D.icon(icon,18)+'<small></small></i><span>'+esc(name)+'</span>';
+    b.onclick=function(){attack(i);};
+    if(!i){keys.appendChild(b);keys.appendChild(strip);}
+    else (price.ult?keys:strip).appendChild(b);
+    buttons.push(b);
+  });
+  if(!strip.childNodes.length)strip.hidden=true;
+  $('.sr-hud').innerHTML='<section><b></b><small></small></section><div class="sun-gauges"></div>';
+  ['체력','마나','행동','필살'].forEach(function(name,i){
+    if(i===3&&!me.ult)return;
+    var b=document.createElement('div');
+    b.innerHTML='<i></i><span>'+name+'</span><strong></strong>';
+    $('.sun-gauges').appendChild(b);bars.push(b);
+  });
+  function hud(t){
+    text('.sr-hud b',u.hero.name+' · '+u.hero.tier+'단');
+    text('.sr-hud small','내 피해 '+fmt(u.dmg)+(strip.scrollWidth>strip.clientWidth+2?'  ·  기술 ↔':''));
+    var vals=[me.hp,me.mp,me.gauge,me.uc],max=[me.mhp,me.mmp,100,100];
+    bars.forEach(function(b,i){
+      var n=Math.max(0,Math.floor(vals[i]||0)),pct=Math.min(100,Math.floor(n*100/(max[i]||1)));
+      b.firstChild.style.width=pct+'%';b.lastChild.textContent=n+(i>=2?'%':'');
+      b.title=b.children[1].textContent+' '+n+' / '+max[i];
+    });
+    buttons.forEach(function(b,i){
+      var q=fight.state(i,t);
+      b.disabled=!!ended||!q.ready;
+      var tag=q.cd>0?(Math.ceil(q.cd*10)/10).toFixed(1)+'초':q.ult?'필살':i?'마나 '+q.mp:'행동 '+Math.ceil(q.ap);
+      var cost=b.querySelector('small');if(cost.textContent!==tag)cost.textContent=tag;
+    });
   }
   function step(now){
     if(drill&&(!drill.parent.isConnected||now>=drill.until)){o.close();return;}
@@ -151484,13 +151746,15 @@ function play(net,s,rows,drill){
     if(!drill&&(!active()||!N.ready()||D.Online.uid!==u.id)){error({code:'account'});return;}
     if(!ended){
       var old=u.tick;
-      R.bounds(u,t).forEach(function(ev){
+      R.bounds(u,Math.min(t,s.end-s.go-1),fight).forEach(function(ev){
         if(ev.evade)say('회피! 다음 타격 +55%','#74ffff');
         if(ev.push){
           thrust={at:now,by:ev.push};target=null;nextStep=now+240;
         }
-        if(ev.hurt)say((ev.push?ev.push+'칸 밀림  ':'')+'피해 '+ev.hurt,'#ffa09a');
+        if(ev.hurt!=null)say((ev.push?ev.push+'칸 밀림  ':'')+(ev.hurt?'피해 '+Math.ceil(ev.hurt*me.mhp/st.hp):'방어!'),'#ffa09a');
       });
+      fight.advance(Math.min(t,s.end-s.go-1));
+      var changed=report(now);
       if(drill&&(now>=s.end||u.dead)){
         ended=now;target=null;
         $('.sr-keys').innerHTML='<button data-retry>다시 연습</button><button data-close>돌아가기</button>';
@@ -151504,7 +151768,7 @@ function play(net,s,rows,drill){
           nextStep=now+120;moved=true;
           if(target.x===u.x&&target.y===u.y)target=null;
         }
-        if(moved||old!==u.tick)sync(!!u.dead&&!u.sentDeath);
+        if(moved||changed||old!==u.tick)sync(!!u.dead&&!u.sentDeath);
         if(u.dead)u.sentDeath=true;
       }
     }else if(!drill&&now-ended>=settle&&!finalizing){
@@ -151520,20 +151784,19 @@ function play(net,s,rows,drill){
       return;
     }
     text('header span',ended?'집계 '+clock(settle-now+ended):mode==='hall'?'개전 '+clock(s.start-now):mode==='fight'?(!drill?(peers.length+1)+'명 · ':'')+clock(s.end-now):'');
-    text('.sr-life b',drill?'혼자 연습 중 · 기록과 보상 없음':mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 9시 시작':fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp));
-    $('.sr-life i').style.width=(drill?Math.max(0,100*(s.end-now)/30000):Math.max(0,100-sum/R.hp))+'%';
+    text('.sr-life b',drill?'어스름의 왕  '+fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp):mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 10시 시작':fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp));
+    $('.sr-life i').style.width=Math.max(0,100-sum/R.hp)+'%';
     if(mode==='fight'){
       var danger=warn&&R.red(p,u);
       $('.sr-alert').classList.toggle('hot',!!(danger&&!u.dead&&!ended));
       text('.sr-alert',ended?(win?'토벌 성공! 마지막 일격 확인 중':'시간 종료 · 피해 집계 중'):
         offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?'쓰러졌어요 · 준 피해는 남아요':
-        warn?(danger?(p.push?'밀치기! 붉은 칸 밖을 눌러요':'피하세요! '+p.name):'안전  '+p.name)+'  '+(Math.ceil((p.hit-t)/100)/10).toFixed(1)+'초':
+        warn?(danger?'피하세요!  ':'안전  ')+p.name+(p.push?' · 밀치기':p.k===2?' · 행동 감소':p.k===5?' · 마나 감소':'')+'  '+(Math.ceil((p.hit-t)/100)/10).toFixed(1)+'초':
         u.y>st.reach?'금색 선 위로 이동하면 공격할 수 있어요':u.focus?'반격 준비 · 다음 타격 +55%':
-        drill?(t<2000?'청록색이 나예요 · 공격이나 강타를 눌러요':'바닥을 눌러 이동하고 직접 공격하세요'):'붉은 칸을 벗어나 반격하세요');
-      text('.sr-hud','생명 '+u.hp+' / '+st.hp+'　·　내 피해 '+fmt(u.dmg));
-      key('[data-light]','공격',u.light,t);key('[data-heavy]','강타',u.heavy,t);
+        drill?(t<2000?'청록색이 나예요 · 아래 기술을 눌러요':'바닥을 눌러 이동하고 직접 공격하세요'):'붉은 칸을 벗어나 반격하세요');
+      hud(t);
     }
-    return {drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,reach:st.reach,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
+    return {fight:fight,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,reach:st.reach,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
       calm:U.calm(),battle:mode==='fight',intro:mode==='intro',note:note,fade:win?Math.min(1,(now-ended)/1300):0};
   }
   function loop(ms){
