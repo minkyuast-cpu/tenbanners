@@ -1,11 +1,13 @@
 // 한빛탑 위의 검은 해. 각자 자기 챔프만 움직이고 장판은 같은 시각과 회차에서 계산한다.
 (function(D){
 'use strict';
-var R=D.sunRaid={}, first=Date.UTC(2026,11,27,12),day=86400000, intro=9000, length=300000;
+var R=D.sunRaid={}, midnight=Date.parse('2026-12-27T00:00:00+09:00'),day=86400000;
+var first=midnight+22*3600000,lobby=1800000, intro=9000, length=300000;
 var W=11,H=14,period=4800,offset=2000;
+R.midnight=midnight;R.day=day;R.lobby=lobby;
 R.hp=840000;R.first=first;R.intro=intro;R.length=length;R.period=period;
 R.schedule=function(ms){
-  var d=Math.max(0,Math.floor((ms-first+21*3600000)/day)),start=first+d*day,open=start-1800000,go=start+intro,end=go+length;
+  var d=Math.max(0,Math.floor((ms-midnight)/day)),start=first+d*day,open=start-lobby,go=start+intro,end=go+length;
   return {d:d,start:start,open:open,go:go,end:end,mode:ms<open?'early':ms<start?'hall':ms<go?'intro':ms<end?'fight':'over'};
 };
 R.stats=function(h){
@@ -36,7 +38,7 @@ R.hazard=function(d,elapsed){
 };
 R.red=function(p,u){return !!p&&!!p.mask[u.x+W*u.y];};
 R.inside=function(x,y){return x>=0&&x<W&&y>=4&&y<H;};
-R.bounds=function(u,elapsed){
+R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
   while(offset+i*period<=elapsed){
@@ -45,25 +47,19 @@ R.bounds=function(u,elapsed){
     if(u.dead)continue;
     if(R.red(p,u)){
       var hurt=460+48*p.phase+(p.k===4?130:0);
-      u.hp=Math.max(0,u.hp-hurt);u.dead=+!u.hp;u.focus=0;
+      if(combat)hurt=combat.hurt(hurt,p);
+      else u.hp=Math.max(0,u.hp-hurt);
+      u.dead=+!u.hp;u.focus=0;
       // 탑에서 바깥쪽으로 번지는 충격파. 같은 공격은 재접속해도 한 번만 민다.
       var push=u.dead?0:Math.min(p.push, H-1-u.y);
       u.y+=push;
       events.push({i:p.i,hurt:hurt,push:push});
     }else if(u.dodge===p.i){
+      if(combat)combat.advance(p.hit);
       u.focus=1;events.push({i:p.i,evade:true});
     }
   }
   return events;
-};
-R.strike=function(u,st,t,skill){
-  var key=skill?'heavy':'light';
-  if(u.dead||u.hp<=0||u.y>st.reach||t<0||t>=length||u[key]>t||u.busy>t)return 0;
-  var counter=!!u.focus;
-  var amount=Math.round(st.power*(st.near?1.09:1)*(skill?3.05:1)*(counter?1.55:1));
-  u.focus=0;u[key]=t+(skill?9400:st.time);u.busy=t+350;
-  u.dmg+=amount;u.kind=counter?3:skill?2:1;u.act=first+u.d*day+intro+t;
-  return amount;
 };
 R.contrib=function(rows,d){
   var unique=Object.create(null),arr=[],sum=0;

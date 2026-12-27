@@ -33,18 +33,18 @@ A('fly+mar+pike', { t: '심연사냥꾼', fl: '하늘에서 갈고리창을 던�
   fx: 'dive', ufx: 'hook', ic: 'hook', uic: 'pin',
   lk: { k: 'hawk', head: 'bald', body: 'tunic', wpn: 'halberd', sh: 0, wing: 2, cape: 0, scarf: 1,
         a: '#f6efe0', q: '#d88a2a', m: '#9aa8b8', b: '#ffb03a', Y: '#ffd8a0', mc: '#faf6ee', mm: '#f2a03a', horn: 0 } });
-A('fly+mar+sha', { t: '플라잉더치맨', fl: '영원히 항구에 닿지 못하고 떠도는 유령선의 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
-  sk: '유령 돛 바람', ul: '저주받은 뱃머리', ulfl: '악! 이 배는 절대 가라앉지 않는다는 것이다!', say: '항구는 없다. 하늘이 내 바다다.',
+A('fly+mar+sha', { t: '유령함대제독', fl: '영원히 항구에 닿지 못하고 떠도는 유령선의 선장.', role: ['mar', 'sha', 'fly'], lean: 'hp',
+  sk: '망령의 순풍', ul: '저주받은 함대', ulfl: '악! 이 배는 절대 가라앉지 않는다는 것이다!', say: '항구는 없다. 하늘이 내 바다다.',
   fx: 'dark', ufx: 'dive', ic: 'plague', uic: 'skull',
   lk: { k: 'human', head: 'tricorn', body: 'bones', wpn: 'sword', sh: 0, wing: 1, cape: 1, scarf: 0,
         a: '#5a8a7a', q: '#1e3a34', m: '#a8c8b8', b: '#8affd0', Y: '#4affb0' } });
-A('fly+mon+pike', { t: '프로메테우스', fl: '하늘에서 불을 몰래 가져와 사람에게 준 거인.', role: ['mon', 'fly', 'pike'], lean: 'res',
-  sk: '훔친 불씨 휘돌기', ul: '첫 불의 선물', ulfl: '이 불은 모두의 것이다. 받아라!', say: '벌은 내가 받는다. 불은 너희가 가져라.',
+A('fly+mon+pike', { t: '불의해방자', fl: '하늘에서 불을 몰래 가져와 사람에게 준 거인.', role: ['mon', 'fly', 'pike'], lean: 'res',
+  sk: '태초의 불씨', ul: '첫 불의 선물', ulfl: '이 불은 모두의 것이다. 받아라!', say: '벌은 내가 받는다. 불은 너희가 가져라.',
   fx: 'buffRed', ufx: 'holy', ic: 'brace', uic: 'lamp',
   lk: { k: 'peg', head: 'circlet', body: 'robe', wpn: 'staff', sh: 0, wing: 2, cape: 1, scarf: 0,
         a: '#c87a3a', q: '#7a3a1a', m: '#ffd27a', b: '#ffa83a', Y: '#ff7a2a', mc: '#f2e6d0', mm: '#ff8a3a', horn: 0 } });
-A('fly+mon+sha', { t: '흉가의주인', fl: '성을 통째로 들어 올렸다가 떨어뜨리는 장난꾸러기 악령.', role: ['fly', 'sha', 'mon'], lean: 'atk',
-  sk: '빗장 부수기', ul: '성채 뒤집기', ulfl: '쿵쾅쿵쾅! 이 집은 이제 내 놀이터!', say: '불 끄지 마. 재미없잖아.',
+A('fly+mon+sha', { t: '악령대공', fl: '성문을 두드린 자의 머리 위에 성을 통째로 떨어뜨리는 악령.', role: ['fly', 'sha', 'mon'], lean: 'atk',
+  sk: '빗장 부수기', ul: '성채낙하', ulfl: '그리 탐나던 성이다. 받아라!', say: '손님이 왔군. 성문을 열어 드려라.',
   fx: 'dive', ufx: 'curse', ic: 'hex', uic: 'mark',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'wand', sh: 0, wing: 1, cape: 0, scarf: 0,
         a: '#c8d0e8', q: '#7a6aa8', m: '#e8e0ff', b: '#b8a8ff', Y: '#9a8aff' } });
@@ -53,8 +53,8 @@ A('fly+pike+sha', { t: '혈월백작', fl: '천 년 된 성의 주인. 달이 �
   fx: 'dark', ufx: 'thrust', ic: 'dive', uic: 'skewer',
   lk: { k: 'human', head: 'darkhood', body: 'armor', wpn: 'halberd', sh: 0, wing: 2, cape: 1, scarf: 0,
         a: '#2a0a12', q: '#9a0a1a', m: '#e8e8f0', b: '#ff2a3a', Y: '#c8102a' } });
-A('inf+mag+mar', { t: '레비아탄', fl: '바다 밑바닥에 사는, 섬보다 큰 괴물.', role: ['mar', 'mag', 'inf'], lean: 'def',
-  sk: '끓는 바다 숨', ul: '바다 뒤집기', ulfl: '악! 바다 전체가 내 몸이라는 것이다!', say: '배들아, 길을 비켜라.',
+A('inf+mag+mar', { t: '심연용황', fl: '꼬리를 한 번 휘둘러 섬을 뒤집는 바다 밑의 고대 용.', role: ['mar', 'mag', 'inf'], lean: 'def',
+  sk: '심연의 숨결', ul: '해룡의 역린', ulfl: '악! 바다 전체가 내 몸이라는 것이다!', say: '배들아, 길을 비켜라.',
   fx: 'fire', ufx: 'water', ic: 'flame', uic: 'wave',
   lk: { k: 'human', head: 'horned', body: 'armor', wpn: 'trident', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#1a4a6a', q: '#0a2a3a', m: '#7ae0ff', b: '#3affd8', Y: '#1a8aff' } });
@@ -63,8 +63,8 @@ A('inf+mag+mon', { t: '천기대현자', fl: '하늘의 별자리를 읽어 적�
   fx: 'fire', ufx: 'buffGold', ic: 'lamp', uic: 'star',
   lk: { k: 'human', head: 'wizhat', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#3a5ad8', q: '#f2f2f8', m: '#ffe85a', b: '#ffcc33', Y: '#7ac8ff' } });
-A('inf+mag+pike', { t: '스핑크스', fl: '사람 얼굴에 사자 몸으로 사막 길을 지키는 수수께끼꾼.', role: ['pike', 'mag', 'inf'], lean: 'def',
-  sk: '타는 모래 창', ul: '못 푼 수수께끼', ulfl: '틀렸다. 답은 너희가 진다는 것.', say: '지나가려면 내 질문에 답해라.',
+A('inf+mag+pike', { t: '사막의심판관', fl: '사람 얼굴에 사자 몸으로 사막 길을 지키는 수수께끼꾼.', role: ['pike', 'mag', 'inf'], lean: 'def',
+  sk: '타는 모래 창', ul: '모래무덤의 심판', ulfl: '오답이다. 모래 속에 잠들어라.', say: '한 번만 묻겠다. 목숨을 걸겠나?',
   fx: 'fire', ufx: 'wind', ic: 'sun', uic: 'hex',
   lk: { k: 'human', head: 'crown', body: 'armor', wpn: 'spear', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#d8b04a', q: '#2a5aa8', m: '#f2e2a0', b: '#1a3a8a', Y: '#ffd86a' } });
@@ -73,8 +73,8 @@ A('inf+mag+sha', { t: '악몽의광대', fl: '웃는 얼굴 뒤에 눈물을 그
   fx: 'poison', ufx: 'mark', ic: 'plague', uic: 'horn',
   lk: { k: 'human', head: 'mask', body: 'tunic', wpn: 'club', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#f2f2f2', q: '#d82a5a', m: '#ffe23a', b: '#2a2a2a', Y: '#ff5ac8' } });
-A('inf+mar+mon', { t: '철옹성의주인', fl: '밀려오는 파도를 성벽처럼 세워 항구를 지키는 수문장.', role: ['inf', 'mar', 'mon'], lean: 'def',
-  sk: '성벽 물벼락', ul: '무너지지 않는 성', ulfl: '악! 이 성문은 안 열린다는 것이다!', say: '내 뒤로 와라. 여기는 안전하다.',
+A('inf+mar+mon', { t: '불락의해신', fl: '밀려오는 파도를 성벽처럼 세워 항구를 지키는 수문장.', role: ['inf', 'mar', 'mon'], lean: 'def',
+  sk: '파도의 성벽', ul: '무너지지 않는 성', ulfl: '악! 이 성문은 안 열린다는 것이다!', say: '내 뒤로 와라. 여기는 안전하다.',
   fx: 'water', ufx: 'shield', ic: 'wave', uic: 'bulwark',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#8a8f9a', q: '#3a5a7a', m: '#c8ccd8', b: '#5a6a7a', Y: '#9ac8e8' } });
@@ -88,8 +88,8 @@ A('inf+mar+sha', { t: '망자군단장', fl: '바다에 잠든 병사들을 깨�
   fx: 'poison', ufx: 'dark', ic: 'drain', uic: 'skull',
   lk: { k: 'human', head: 'skull', body: 'bones', wpn: 'fists', sh: 0, wing: 0, cape: 0, scarf: 0,
         a: '#6a8a4a', q: '#4a3a2a', m: '#9aa88a', b: '#3a4a2a', Y: '#8aff5a' } });
-A('inf+mon+pike', { t: '케르베로스', fl: '머리 셋 달린 개, 저승 문을 지키는 문지기.', role: ['pike', 'mon', 'inf'], lean: 'def',
-  sk: '저승문 빗장', ul: '세 입 물어뜯기', ulfl: '세 머리가 다 너를 본다!', say: '왈! 왈! 왈! 셋 다 대답했다.',
+A('inf+mon+pike', { t: '명계수호신', fl: '세 쌍의 눈으로 산 자와 죽은 자의 경계를 지키는 파수꾼.', role: ['pike', 'mon', 'inf'], lean: 'def',
+  sk: '저승문 빗장', ul: '명계의 송곳니', ulfl: '세 갈래 길, 어느 쪽도 놓치지 않는다!', say: '한 번 지나간 자는 돌아갈 수 없다.',
   fx: 'sanct', ufx: 'slash', ic: 'sanct', uic: 'hunt',
   lk: { k: 'human', head: 'orc', body: 'armor', wpn: 'gaunt', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#3a2a2a', q: '#8a1a1a', m: '#c8c8c8', b: '#ff6a2a', Y: '#ff3a1a' } });
@@ -98,8 +98,8 @@ A('inf+mon+sha', { t: '천명의예언자', fl: '연기 속에서 내일 일을 
   fx: 'ward', ufx: 'curse', ic: 'ward', uic: 'hex',
   lk: { k: 'human', head: 'veil', body: 'robe', wpn: 'beads', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#e8e0c8', q: '#6a3a8a', m: '#c8a8ff', b: '#ffd86a', Y: '#b88aff' } });
-A('inf+pike+sha', { t: '그림리퍼', fl: '검은 옷에 큰 낫을 든 저승의 일꾼.', role: ['inf', 'sha', 'pike'], lean: 'res',
-  sk: '목숨 거두기', ul: '큰 낫의 시간', ulfl: '명단에 네 이름이 있다.', say: '시간 다 됐다. 가자.',
+A('inf+pike+sha', { t: '종언의사신', fl: '검은 옷자락이 스친 자의 마지막 숨을 거두는 사신.', role: ['inf', 'sha', 'pike'], lean: 'res',
+  sk: '영혼 수확', ul: '종언의 대낫', ulfl: '명단에 네 이름이 있다.', say: '시간 다 됐다. 가자.',
   fx: 'dark', ufx: 'slash', ic: 'skull', uic: 'mark',
   lk: { k: 'human', head: 'skull', body: 'bones', wpn: 'halberd', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#1a1a1e', q: '#0a0a10', m: '#d8dce8', b: '#5a5a6a', Y: '#6a3aaa' } });
@@ -123,8 +123,8 @@ A('mag+mon+pike', { t: '불멸의화룡', fl: '화염 속에서 허물을 벗을
   fx: 'fire', ufx: 'quake', ic: 'flame', uic: 'meteor',
   lk: { k: 'human', head: 'goblin', body: 'tunic', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#e05a1a', q: '#7a2a0a', m: '#ffd04a', b: '#ff9a2a', Y: '#ff6a1a' } });
-A('mag+mon+sha', { t: '크로노스', fl: '흐르는 시간을 손에 쥐고 다스리는 거인.', role: ['sha', 'mag', 'mon'], lean: 'res',
-  sk: '시곗바늘 불테', ul: '멈춘 시간', ulfl: '째깍. 너희 시간은 이제 끝났다.', say: '조금 늦었군. 아니, 내가 빨랐나.',
+A('mag+mon+sha', { t: '시간의절대자', fl: '흐르는 시간을 손에 쥐고 다스리는 거인.', role: ['sha', 'mag', 'mon'], lean: 'res',
+  sk: '시간의 화륜', ul: '영겁의 침식', ulfl: '째깍. 너희 시간은 이제 끝났다.', say: '조금 늦었군. 아니, 내가 빨랐나.',
   fx: 'buffGold', ufx: 'dark', ic: 'star', uic: 'hex',
   lk: { k: 'human', head: 'mitre', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#b8962a', q: '#3a2a5a', m: '#f2e8c0', b: '#ffe08a', Y: '#d8c8ff' } });
@@ -138,13 +138,13 @@ A('mar+mon+pike', { t: '강철함대군주', fl: '철갑 전함의 뱃머리에�
   fx: 'water', ufx: 'holy', ic: 'shieldbash', uic: 'sanct',
   lk: { k: 'human', head: 'helm', body: 'armor', wpn: 'gsword', sh: 1, wing: 0, cape: 0, scarf: 0,
         a: '#5a6a7a', q: '#2a3440', m: '#b8c4d0', b: '#d82a2a', Y: '#8aa8c8' } });
-A('mar+mon+sha', { t: '세이렌', fl: '바위 위에서 노래해 뱃사람을 홀리는 바다 요정.', role: ['mar', 'sha', 'mon'], lean: 'mag',
-  sk: '홀리는 노랫말', ul: '바다 밑 합창', ulfl: '내 노래 들었지? 이제 이리 와.', say: '귀 막아도 소용없다. 들릴 테니까.',
+A('mar+mon+sha', { t: '심해의가희', fl: '바위 위에서 노래해 뱃사람을 홀리는 바다 요정.', role: ['mar', 'sha', 'mon'], lean: 'mag',
+  sk: '유혹의 선율', ul: '심해의 진혼곡', ulfl: '내 노래 들었지? 이제 이리 와.', say: '귀 막아도 소용없다. 들릴 테니까.',
   fx: 'curse', ufx: 'water', ic: 'hex', uic: 'wave',
   lk: { k: 'human', head: 'tiara', body: 'robe', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 1,
         a: '#2ac8b8', q: '#1a5a7a', m: '#f0e0ff', b: '#ff8ad8', Y: '#5affe8' } });
-A('mar+pike+sha', { t: '카론', fl: '죽은 사람을 태우고 저승 강을 건너는 뱃사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
-  sk: '저승 노 젓기', ul: '망자의 나룻배', ulfl: '악! 뱃삯은 미리 낸다는 것이다!', say: '동전 하나. 그것뿐이면 된다.',
+A('mar+pike+sha', { t: '황천인도자', fl: '죽은 사람을 태우고 저승 강을 건너는 뱃사공.', role: ['pike', 'sha', 'mar'], lean: 'hp',
+  sk: '황천의 물결', ul: '망자의 나룻배', ulfl: '악! 뱃삯은 미리 낸다는 것이다!', say: '동전 하나. 그것뿐이면 된다.',
   fx: 'dark', ufx: 'frost', ic: 'skewer', uic: 'skull',
   lk: { k: 'human', head: 'hood', body: 'robe', wpn: 'staff', sh: 0, wing: 0, cape: 1, scarf: 0,
         a: '#3a3a4a', q: '#1a1a26', m: '#8a9a8a', b: '#5aff9a', Y: '#4a8a7a' } });

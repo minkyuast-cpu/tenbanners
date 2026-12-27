@@ -12330,3 +12330,27 @@ html body #app#app#app .ov.menu > .field-clock {
   box-shadow:0 2px 7px #06091199;
 }
 html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:#ffe0c9;border-color:#ed866f}
+
+/* 전당 챔프의 기술 목록. 기본 공격과 필살은 스크롤 바깥에 둔다. */
+.sr-room .sr-hud section{display:flex;align-items:center;justify-content:space-between;gap:5px;height:21px}
+.sr-room .sr-hud b{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.sr-room .sr-hud small{color:#fde5ad;font-size:12px;white-space:nowrap}
+.sr-room .sun-gauges{display:flex;gap:3px;font-size:12px;color:#fff;text-shadow:0 1px 2px #080b15}
+.sr-room .sun-gauges div{flex:1;position:relative;display:flex;justify-content:space-between;align-items:center;height:23px;background:#090d1e;border:1px solid #51617b;border-radius:5px;padding:0 3px;overflow:hidden}
+.sun-gauges i{position:absolute;inset:0;background:linear-gradient(#318663,#115243);border-top:2px solid #76ffd2}
+.sun-gauges div:nth-child(2) i{background:linear-gradient(#28639c,#19386c);border-color:#8de4ff}
+.sun-gauges div:nth-child(3) i{background:linear-gradient(#946622,#643a1a);border-color:#ffd164}
+.sun-gauges div:nth-child(4) i{background:linear-gradient(#9e3476,#572a6e);border-color:#fb98c2}
+.sun-gauges span,.sun-gauges strong{position:relative}
+.sr-room .sr-keys{margin:6px 0 0;gap:4px}
+.sr-room .sr-keys button[data-sun-skill]{display:flex;flex:0 0 67px;flex-direction:column;height:72px;min-height:0;justify-content:flex-start;gap:2px;padding:4px 2px;line-height:1.16;font-size:12px;border-color:#8daacc;background:linear-gradient(#344d77,#15203b)}
+.sr-room .sr-keys button[data-light]{background:linear-gradient(#215f5f,#122d3e);border-color:#67e1c6}
+.sr-room .sr-keys button[data-sun-ult]{background:linear-gradient(#962e46,#421737);border-color:#ffbf66;box-shadow:inset 0 0 9px #ffc56866}
+.sr-room .sr-keys button[data-sun-skill]:disabled{opacity:.76;filter:saturate(.3)}
+.sr-room .sr-keys button[data-sun-skill] i{display:flex;align-items:center;justify-content:center;font-style:normal;gap:2px;min-height:19px}
+.sr-room .sr-keys button[data-sun-skill] span{flex:1;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.sr-room .sr-keys button[data-sun-skill] small{font-size:10px;color:#ffedb6}
+.sr-room .sun-skills{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.sr-room .sun-skills::-webkit-scrollbar{display:none}
+.sr-room .sun-skills button[data-sun-skill]{flex:1 0 67px;scroll-snap-align:start}
+@media(max-width:350px){.sr-room .sun-gauges{font-size:11px}.sr-room .sr-keys button[data-sun-skill]{flex-basis:61px;font-size:11px}}

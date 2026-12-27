@@ -112,26 +112,26 @@ A('cav+cle+mag', {
   lk: { k: 'horse', head: 'wizhat', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3aa060', q: '#5a2a7a', m: '#c8a050', b: '#ffdc60', Y: '#7aff9a', mc: '#8a5a3a', mm: '#3a2a1a', horn: 0 }
 });
 A('cav+cle+mar', {
-  t: '헤라클레스',
-  fl: '열두 가지 어려운 일을 해낸 힘센 영웅.',
+  t: '황금사자왕',
+  fl: '맨손으로 열두 시련을 이겨 내고 사자 가죽을 두른 왕.',
   role: ['cle', 'mar', 'cav'],
   lean: 'hp',
-  sk: '열두 과업 연타',
-  ul: '사자 가죽 돌진',
+  sk: '열두 시련',
+  ul: '사자왕의 돌격',
   ulfl: '악! 힘이면 다 된다는 것이다!',
   say: '무거운 거 있으면 다 가져와.',
   fx: 'fist', ufx: 'charge', ic: 'fist', uic: 'charge',
   lk: { k: 'human', head: 'circlet', body: 'tunic', wpn: 'club', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#c88a4a', q: '#8a5a20', m: '#7a5a3a', b: '#ffcc66', Y: '#ffb040' }
 });
 A('cav+cle+mon', {
-  t: '켄타우로스',
-  fl: '위는 사람, 아래는 말. 숲을 지키는 현명한 궁수.',
+  t: '천뢰무신',
+  fl: '다친 전우 앞에 뛰어들어 여섯 번의 발차기로 벼락을 부른다.',
   role: ['cav', 'mon', 'cle'],
   lean: 'res',
-  sk: '숲속 말발굽',
-  ul: '네 굽 여섯 차기',
-  ulfl: '네 다리가 다 무기다!',
-  say: '다친 친구는 내 등에 타.',
+  sk: '성광돌파',
+  ul: '천뢰육연각',
+  ulfl: '발끝에서 천둥이 여섯 번 울린다!',
+  say: '다친 사람은 내 뒤로. 길은 내가 연다.',
   fx: 'holy', ufx: 'kick', ic: 'hoof', uic: 'bolt',
   lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'bow', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#b07a4a', q: '#3a6a3a', m: '#c0b090', b: '#e8d8a0', Y: '#a0ffb0', mc: '#8a5a30', mm: '#3a2410', horn: 0 }
 });
@@ -148,12 +148,12 @@ A('cav+cle+pike', {
   lk: { k: 'horse', head: 'plume', body: 'armor', wpn: 'halberd', sh: 1, wing: 0, cape: 1, scarf: 0, a: '#6a6a78', q: '#7a1a1a', m: '#c8ccd8', b: '#d8a83a', Y: '#ffe08a', mc: '#3a3a40', mm: '#1a1a1a', horn: 0 }
 });
 A('cav+cle+sha', {
-  t: '데스나이트',
+  t: '망자의검성',
   fl: '죽어서도 칼을 놓지 않은 검은 기사.',
   role: ['cav', 'sha', 'cle'],
   lean: 'atk',
   sk: '해골말 돌진',
-  ul: '죽음의 여섯 칼',
+  ul: '사령육참',
   ulfl: '살아 있는 것은 모두 멈춰라!',
   say: '나는 이미 죽었다. 그래서 겁도 없다.',
   fx: 'dark', ufx: 'slash', ic: 'drain', uic: 'skull',
@@ -208,14 +208,14 @@ A('cav+fly+mon', {
   lk: { k: 'peg', head: 'crown', body: 'robe', wpn: 'staff', sh: 0, wing: 2, cape: 1, scarf: 0, a: '#ffb020', q: '#c84a10', m: '#fff0b0', b: '#ffffff', Y: '#ffe040', mc: '#fff4d0', mm: '#ffb040', horn: 0 }
 });
 A('cav+fly+pike', {
-  t: '히포그리프',
-  fl: '독수리의 날개에 말의 다리를 가진 하늘 짐승.',
+  t: '금익창황',
+  fl: '금빛 날개를 접고 먹구름을 뚫어 적진에 창을 꽂는 기사.',
   role: ['cav', 'fly', 'pike'],
   lean: 'atk',
-  sk: '반쪽 독수리 질주',
-  ul: '부리와 말굽 창',
-  ulfl: '발톱과 말굽, 둘 다 맛봐라!',
-  say: '하늘도 땅도 내 달리기 길이다.',
+  sk: '금빛 돌풍',
+  ul: '낙뢰십자창',
+  ulfl: '창끝에 벼락을 싣는다!',
+  say: '내 그림자가 보이면 벌써 늦었다.',
   fx: 'wind', ufx: 'thunder', ic: 'hunt', uic: 'skewer',
   lk: { k: 'hawk', head: 'helm', body: 'armor', wpn: 'spear', sh: 0, wing: 2, cape: 0, scarf: 0, a: '#b07838', q: '#5a3a1a', m: '#d0d0d8', b: '#f0f0f0', Y: '#ffd27a', mc: '#8a5a2a', mm: '#f4f0e8', horn: 0 }
 });
@@ -244,12 +244,12 @@ A('cav+inf+mag', {
   lk: { k: 'horse', head: 'mask', body: 'armor', wpn: 'mace', sh: 1, wing: 0, cape: 0, scarf: 0, a: '#5a5a62', q: '#3a3a42', m: '#e07a2a', b: '#ffb030', Y: '#ff7a20', mc: '#4a4a52', mm: '#2a2a30', horn: 1 }
 });
 A('cav+inf+mar', {
-  t: '타이탄',
+  t: '태산거신',
   fl: '산보다 크고 바위보다 단단한 옛 거인.',
   role: ['inf', 'mar', 'cav'],
   lean: 'hp',
-  sk: '산만 한 발걸음',
-  ul: '하늘 떠받치기',
+  sk: '태산진각',
+  ul: '천지개벽',
   ulfl: '악! 하늘도 내가 들고 있다는 것이다!',
   say: '작아서 안 보였다. 미안하다.',
   fx: 'quake', ufx: 'brace', ic: 'wave', uic: 'bulwark',
@@ -304,35 +304,35 @@ A('cav+mag+mar', {
   lk: { k: 'horse', head: 'band', body: 'tunic', wpn: 'lbow', sh: 0, wing: 0, cape: 0, scarf: 1, a: '#c8783a', q: '#2a6a8a', m: '#a08060', b: '#e8d0a0', Y: '#ffd090', mc: '#9a6a3a', mm: '#2a1a10', horn: 0 }
 });
 A('cav+mag+mon', {
-  t: '신검의장인',
+  t: '신검의창조자',
   fl: '신들의 무기를 벼리고 부러진 전설의 검을 다시 잇는 장인.',
   role: ['mon', 'mag', 'cav'],
   lean: 'mag',
-  sk: '불가마 망치질',
+  sk: '불꽃의 망치',
   ul: '신검의 탄생',
-  ulfl: '이게 바로 장인의 한 방이다!',
+  ulfl: '검이 운다. 이제 꺼낼 때다!',
   say: '대충은 없다. 다시 두드린다.',
   fx: 'fire', ufx: 'buffGold', ic: 'flame', uic: 'star',
   lk: { k: 'horse', head: 'knot', body: 'tunic', wpn: 'mace', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#8a4a2a', q: '#3a2a20', m: '#d0d0d0', b: '#ffb040', Y: '#ff8030', mc: '#5a4030', mm: '#1a1410', horn: 0 }
 });
 A('cav+mag+pike', {
-  t: '베히모스',
-  fl: '땅을 울리며 걷는, 산만 한 짐승.',
+  t: '지축의파괴신',
+  fl: '성벽보다 높은 어깨로 산맥을 밀어내는 거대한 짐승.',
   role: ['pike', 'mag', 'cav'],
   lean: 'atk',
   sk: '땅울림 엄니',
-  ul: '큰 짐승의 진군',
+  ul: '대지진군',
   ulfl: '쿵! 쿵! 땅이 내 발에 운다!',
   say: '작은 것들은 밟히기 전에 비켜라.',
   fx: 'quake', ufx: 'charge', ic: 'horn', uic: 'hoof',
   lk: { k: 'horse', head: 'orc', body: 'armor', wpn: 'spear', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#6a5a3a', q: '#3a2a1a', m: '#e8e0c8', b: '#a08050', Y: '#c06a2a', mc: '#5a4a3a', mm: '#2a2018', horn: 1 }
 });
 A('cav+mag+sha', {
-  t: '신기루술사',
+  t: '환영마황',
   fl: '사막 한복판에 유령 도시를 통째로 불러내는 환술사.',
   role: ['mag', 'cav', 'sha'],
   lean: 'mag',
-  sk: '가짜 오아시스',
+  sk: '사막의 신기루',
   ul: '타오르는 아지랑이',
   ulfl: '가까이 와 봐. 아무것도 없을걸?',
   say: '내가 보여? 그건 내가 아니야.',

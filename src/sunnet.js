@@ -2,8 +2,8 @@
 // 한 사람의 누적 기록 하나를 교체한다. 뒤늦은 입장, 퇴장, 재접속도 합계에 한 번만 들어간다.
 (function (D) {
 'use strict';
-var N = D.sunNet = {}, KEY = 'sun261227', FIRST = Date.UTC(2026, 11, 27, 11, 30);
-var DAY = 86400000, clockGap = 0, checked = 0, clockJob = null, current = null, joining = false;
+var N = D.sunNet = {}, KEY = 'sun261227_22', FIRST = D.sunRaid.first - D.sunRaid.lobby;
+var DAY = D.sunRaid.day, clockGap = 0, checked = 0, clockJob = null, current = null, joining = false;
 function error(code) { return { code: code }; }
 function timeout(p, ms) {
   return new Promise(function (resolve, reject) {
@@ -65,16 +65,15 @@ function row(id, s) {
   // 서버 시각과 공격 간격으로도 나올 수 없는 기록은 공용 체력과 추첨 양쪽에서 뺀다.
   if (s.dmg) {
     var elapsed = s.act - Math.max(bounds.go, s.joined - 10000);
-    var fastest = D.sunRaid.stats(hero).time;
-    var limit = (1 + Math.floor(elapsed / fastest)) * 1116 + (1 + Math.floor(elapsed / 9400)) * 3402;
+    var limit = D.sunRaid.limit(elapsed);
     if (s.dmg > limit || s.act > N.now() + 10000) return null;
   }
   var ct = whole(s.ct, s.joined - 10000, at + 10000) ? s.ct : 0;
   return { id: id, hero: hero, d: s.d, joined: s.joined, at: at, x: s.x, y: s.y, hp: s.hp, dmg: s.dmg,
-    claimed: saveMarker(s.claim), heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
+    fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
     tick: s.tick, kind: s.kind, act: whole(s.act, s.joined - 10000, at + 10000) ? s.act : 0,
     dead: s.dead === 1 || s.hp === 0, active: s.active === 1 && at <= N.now() + 10000 && N.now() - at < 30000,
-    ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + 1800000, at + 10000) ? s.stop : 0 };
+    ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + D.sunRaid.lobby, at + 10000) ? s.stop : 0 };
 }
 function rows(snap) {
   var by = Object.create(null);
@@ -141,7 +140,12 @@ function assign(s, p) {
   if (whole(p.y, 4, 13)) s.y = p.y;
   if (whole(p.tick, -1, 250)) s.tick = Math.max(s.tick, p.tick);
   ['heavy', 'light', 'busy'].forEach(function (k) { s[k] = Math.max(readyAt(s[k]), readyAt(p[k])); });
-  if (whole(p.hp, 0, 20000) && !s.dead) s.hp = Math.min(s.hp, p.hp);
+  // 기술로 회복해도 쓰러진 기록은 되돌리지 않는다. 마나와 재사용도 같은 전송에 묶는다.
+  var f = D.sunRaid.readFight(p.fight);
+  if (f && !s.dead && !s.stop && !s.win && (!s.fight || f.t >= s.fight.t)) {
+    s.fight = f;
+    if (whole(p.hp, 0, 20000)) s.hp = Math.min(2592, p.hp);
+  } else if (whole(p.hp, 0, 20000) && !s.dead) s.hp = Math.min(s.hp, p.hp);
   if (!s.dead && !s.stop && !s.win && whole(p.dmg, s.dmg + 1, 1000000)) {
     // 마감 전에 누른 공격만, 느린 전송은 정산이 끝나기 전 10초까지만 받는다.
     var bounds = D.sunRaid.schedule(FIRST + s.d * DAY), now = N.now();
@@ -151,9 +155,9 @@ function assign(s, p) {
     }
   }
   if (p.dead || s.hp === 0) { s.dead = 1; s.hp = 0; }
-  if (N.now() >= FIRST + s.d * DAY + 1800000) { s.chat = ''; s.ct = 0; }
+  if (N.now() >= FIRST + s.d * DAY + D.sunRaid.lobby) { s.chat = ''; s.ct = 0; }
   else if (typeof p.chat === 'string') { s.chat = text(p.chat); s.ct = s.chat ? (whole(p.ct, 1, N.now() + 5000) ? p.ct : N.now()) : 0; }
-  if (!s.stop && whole(p.stop, FIRST + DAY * s.d + 1800000, N.now() + 5000)) s.stop = p.stop;
+  if (!s.stop && whole(p.stop, FIRST + DAY * s.d + D.sunRaid.lobby, N.now() + 5000)) s.stop = p.stop;
   if (p.win) s.win = 1;
   if (p.active != null) s.active = p.active ? 1 : 0;
 }
@@ -272,7 +276,7 @@ function listen(owner, first, onRows, onError) {
   if (ended) { clear(); throw error('offline'); }
   beat = setInterval(function () {
     if (ended || writing || batch || (session.me && session.me.stop)) return;
-    var delay = N.now() < FIRST + first.d * DAY + 1800000 ? 20000 : 7000;
+    var delay = N.now() < FIRST + first.d * DAY + D.sunRaid.lobby ? 20000 : 7000;
     if (Date.now() - last >= delay) session.send({}, true);
   }, 1000);
   return session;

@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var A = DS.ascAdd; if (!A) return;
 
 A('cav+mar+sha', {
-  t: '황금도시의왕',
+  t: '황금뇌제',
   fl: '황금 도시의 문을 열고 금빛 벼락을 쏟아 내는 왕.',
   role: ['cav', 'mar', 'sha'],
   lean: 'atk',
@@ -18,11 +18,11 @@ A('cav+mar+sha', {
 });
 
 A('cav+mon+pike', {
-  t: '불패의백인장',
+  t: '적관창성',
   fl: '병사 백 명을 이끄는 붉은 깃털 투구의 지휘관.',
   role: ['pike', 'mon', 'cav'],
   lean: 'def',
-  sk: '백 명 십자창',
+  sk: '적관십자창',
   ul: '독수리 깃발 돌격',
   ulfl: '깃발을 따르라! 한 줄로 뚫는다!',
   say: '백 명이 하나처럼. 대열 맞춰!',
@@ -44,25 +44,25 @@ A('cav+mon+sha', {
 });
 
 A('cav+pike+sha', {
-  t: '미노타우로스',
-  fl: '끝없는 미궁 깊은 곳에 사는 황소 머리 괴물.',
+  t: '미궁패왕',
+  fl: '침입자를 뿔로 꿰어 미궁의 벽에 내리꽂는 황소 왕.',
   role: ['sha', 'pike', 'cav'],
   lean: 'atk',
   sk: '미궁 뿔찌르기',
-  ul: '황소 미궁 돌진',
-  ulfl: '음머어! 미궁에서 나갈 길은 없다!',
-  say: '길을 잃었나? 여기가 막다른 끝이다.',
+  ul: '미궁붕괴',
+  ulfl: '문은 닫혔다. 이제 뛰어 봐라!',
+  say: '출구를 찾나? 네가 들어온 문을 봐라.',
   fx: 'thrust', ufx: 'charge', ic: 'horn', uic: 'charge',
   lk: { k: 'human', head: 'horned', body: 'armor', wpn: 'axe', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#6a3a20', q: '#3a1a10', m: '#a0a0a0', b: '#c04020', Y: '#c03020' }
 });
 
 A('cle+fly+inf', {
-  t: '아틀라스',
+  t: '하늘을진자',
   fl: '온 하늘을 두 어깨에 지고 버티는 거인.',
   role: ['inf', 'cle', 'fly'],
   lean: 'def',
   sk: '하늘 기둥 장풍',
-  ul: '하늘 내려놓기',
+  ul: '하늘의 추락',
   ulfl: '잠깐 내려놓겠다. 무거우니 비켜라!',
   say: '하늘이 무겁다고? 나한텐 딱 좋다.',
   fx: 'palm', ufx: 'quake', ic: 'brace', uic: 'dive',
@@ -83,14 +83,14 @@ A('cle+fly+mag', {
 });
 
 A('cle+fly+mar', {
-  t: '메갈로돈',
-  fl: '옛 바다를 휘젓던, 버스보다 큰 상어.',
+  t: '혈해의포식자',
+  fl: '핏빛 파도 아래서 함선을 한입에 가르는 심해의 사냥꾼.',
   role: ['fly', 'cle', 'mar'],
   lean: 'hp',
-  sk: '바다 밑 물어뜯기',
-  ul: '옛 상어 물보라',
+  sk: '침몰의 송곳니',
+  ul: '혈해의 아귀',
   ulfl: '악! 이 바다는 내 밥상이라는 것이다!',
-  say: '피 냄새가 난다. 배고프다.',
+  say: '피 한 방울이면 네가 어디 있든 찾는다.',
   fx: 'dive', ufx: 'water', ic: 'hook', uic: 'wave',
   lk: { k: 'dragon', head: 'bald', body: 'tunic', wpn: 'trident', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#3a5a70', q: '#1a2a40', m: '#e8f0f0', b: '#80a0b0', Y: '#4ab0d0', mc: '#5a7a90', mm: '#dfe8ee', horn: 0 }
 });
@@ -135,13 +135,13 @@ A('cle+fly+sha', {
 });
 
 A('cle+inf+mag', {
-  t: '바실리스크',
+  t: '마안의사왕',
   fl: '눈만 마주쳐도 돌이 된다는 뱀들의 왕.',
   role: ['mag', 'cle', 'inf'],
   lean: 'mag',
   sk: '돌이 되는 눈빛',
-  ul: '독불 뱀 숨결',
-  ulfl: '내 눈을 봐라. 그리고 타올라라!',
+  ul: '맹독의 숨결',
+  ulfl: '눈을 뜨는 순간, 돌이 된다.',
   say: '눈을 감는 게 좋을 거다. 쉬익.',
   fx: 'curse', ufx: 'fire', ic: 'hex', uic: 'flame',
   lk: { k: 'human', head: 'hood', body: 'robe', wpn: 'wand', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#3a8a3a', q: '#1a4a2a', m: '#c0e040', b: '#e0d040', Y: '#a0ff40' }
@@ -213,12 +213,12 @@ A('cle+mag+mar', {
 });
 
 A('cle+mag+mon', {
-  t: '이프리트',
+  t: '겁화마신',
   fl: '사막 모래 속 불길에서 태어난 불의 정령.',
   role: ['cle', 'mag', 'mon'],
   lean: 'atk',
-  sk: '불덩이 네 주먹',
-  ul: '사막 불폭풍',
+  sk: '겁화연권',
+  ul: '사막의 불폭풍',
   ulfl: '모래도 녹는다. 너도 녹아라!',
   say: '덥다고? 이제 시작이다.',
   fx: 'fist', ufx: 'fire', ic: 'flame', uic: 'sun',
@@ -239,14 +239,14 @@ A('cle+mag+pike', {
 });
 
 A('cle+mag+sha', {
-  t: '판도라',
-  fl: '열지 말라던 상자를 끝내 열어 버린 소녀.',
+  t: '재앙의성녀',
+  fl: '세상의 재앙을 상자에 가두고 마지막 희망을 지키는 성녀.',
   role: ['mag', 'sha', 'cle'],
   lean: 'mag',
-  sk: '상자 틈 검은 연기',
-  ul: '상자 뚜껑 활짝',
-  ulfl: '그래도 상자 바닥엔 희망이 남았다.',
-  say: '딱 한 번만 열어 볼게요. 딱 한 번만.',
+  sk: '봉인의 균열',
+  ul: '재앙의 해방',
+  ulfl: '희망만은 내 손에 남겨 둘게요.',
+  say: '다들 물러나요. 봉인이 갈라졌어요.',
   fx: 'dark', ufx: 'fire', ic: 'plague', uic: 'star',
   lk: { k: 'human', head: 'tiara', body: 'robe', wpn: 'orb', sh: 0, wing: 0, cape: 0, scarf: 0, a: '#c04a8a', q: '#4a1a4a', m: '#f0d080', b: '#ffd0f0', Y: '#ff60c0' }
 });
@@ -304,11 +304,11 @@ A('cle+mon+pike', {
 });
 
 A('cle+mon+sha', {
-  t: '오르페우스',
+  t: '명계의악성',
   fl: '노래로 저승의 문까지 열었다는 수금 악사.',
   role: ['mon', 'cle', 'sha'],
   lean: 'res',
-  sk: '저승 수금 가락',
+  sk: '황천의 선율',
   ul: '돌아보지 않는 노래',
   ulfl: '뒤는 보지 않는다. 노래만 부른다.',
   say: '한 곡 들려 드리죠. 끝까지 들으세요.',
@@ -317,13 +317,13 @@ A('cle+mon+sha', {
 });
 
 A('cle+pike+sha', {
-  t: '외통수의마왕',
-  fl: '전장을 체스판으로 삼아 적의 왕을 외통수로 몰아넣는 마왕.',
+  t: '종말의책사',
+  fl: '전장을 체스판으로 삼아 적의 왕을 외통수로 몰아넣는 책사.',
   role: ['sha', 'cle', 'pike'],
   lean: 'mag',
   sk: '왕의 퇴로',
   ul: '최후의 한 수',
-  ulfl: '장군이다. 이제 갈 곳은 없다.',
+  ulfl: '왕을 눕히시죠. 갈 곳이 없습니다.',
   say: '다음 한 수면 끝납니다. 체크.',
   fx: 'mark', ufx: 'dark', ic: 'mark', uic: 'skewer',
   lk: { k: 'human', head: 'crown', body: 'robe', wpn: 'sstaff', sh: 0, wing: 0, cape: 1, scarf: 0, a: '#1a1a1a', q: '#f4f4f4', m: '#c0c0c0', b: '#e8e8e8', Y: '#9a6ad0' }
@@ -369,7 +369,7 @@ A('fly+inf+mon', {
 });
 
 A('fly+inf+pike', {
-  t: '천공성의주인',
+  t: '천공성주',
   fl: '하늘에 뜬 마지막 성채의 창병들을 이끄는 수호자.',
   role: ['pike', 'fly', 'inf'],
   lean: 'def',

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const D = require('./load')(), src = fs.readFileSync(path.join(__dirname, '../src/sunnet.js'), 'utf8');
 const champ = D.hallSnap(D.newSave('새벽별', 'inf'), 'h');
 assert.ok(champ && D.hallChampRow('me', champ));
-const docs = {}, readers = new Set(), first = Date.UTC(2026, 11, 27, 11, 30);
+const docs = {}, readers = new Set(), first = Date.parse('2026-12-27T21:30:00+09:00');
 let now = first, writes = 0, queue = Promise.resolve(), metadata = {};
 const doc = id => ({ id, exists: !!docs[id], data: () => docs[id] });
 function snapshot() {
@@ -16,7 +16,7 @@ const db = {
   collection(name) {
     assert.equal(name, 'hall');
     return { where(k, op, v) {
-      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227');
+      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227_22');
       return {
         get: opt => { assert.equal(opt.source, 'server'); return Promise.resolve(snapshot()); },
         onSnapshot: (opt, cb, err) => {
@@ -85,11 +85,15 @@ async function run() {
   metadata = {};
   await party[0].send({ dmg: 1400, act: now }, true); assert.equal(two.rows[0].dmg, 0);
   now += 1815000;
-  await Promise.all(party.map((s, i) => s.send({ dmg: (i + 1) * 500, tick: 1, act: now, kind: 2, heavy: 15000, light: 6800, busy: 5200 }, true)));
+  const fight={t:5200,slot:1,used:5000,ap:4300,mp:400,uc:9700,pool:800,cd:[0,7600]};
+  assert.equal(D.sunRaid.readFight({...fight,cd:[-1]}),null);
+  assert.equal(D.sunRaid.readFight({...fight,uc:10001}),null);
+  await Promise.all(party.map((s, i) => s.send({ dmg: (i + 1) * 500, tick: 1, act: now, kind: 2, heavy: 15000, light: 6800, busy: 5200, fight }, true)));
   assert.equal(two.rows[0].chat, '');
   assert.equal(two.rows.reduce((t, r) => t + r.dmg, 0), 27500);
   const tab = client(0), other = await tab.join();
   assert.equal(one.error, 'replaced'); assert.equal(await party[0].send({dmg: 20000}, true), false);
+  assert.equal(JSON.stringify(other.me.fight),JSON.stringify(D.sunRaid.readFight(fight)));
   assert.ok(other.rejoined); assert.equal(other.me.dmg, 500); assert.equal(other.me.joined, first);
   assert.ok(await other.send({ hp: 0, tick: 2, dmg: 1200, act: now }, true));
   assert.ok(await other.close()); assert.equal(two.rows[0].active, false);

@@ -1,7 +1,7 @@
 // node tools/h_sunraid.js — 한국 시각·장판·피격·공격·기여 추첨과 11단 10인 기준 모의전.
 'use strict';
 const assert=require('assert').strict, D=require('./load')(), R=D.sunRaid;
-const day=86400000, start=Date.parse('2026-12-27T21:00:00+09:00');
+const day=86400000, start=Date.parse('2026-12-27T22:00:00+09:00');
 const tiles=[];
 for(let y=4;y<=13;y++)for(let x=0;x<11;x++) tiles.push({x,y});
 const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
@@ -14,11 +14,14 @@ function schedule(){
     assert.equal(s.open,t-1800000);
     assert.equal(s.go,t+R.intro);
     assert.equal(s.end,s.go+R.length);
-    for(const [ms,mode] of [[s.open-1,'early'],[s.open,'hall'],[t-1,'hall'],[t,'intro'],[s.go-1,'intro'],[s.go,'fight'],[s.end-1,'fight'],[s.end,'over']]) {
+    for(const [ms,mode] of [[t-3600000,'early'],[s.open-1,'early'],[s.open,'hall'],[t-1,'hall'],[t,'intro'],[s.go-1,'intro'],[s.go,'fight'],[s.end-1,'fight'],[s.end,'over']]) {
       assert.equal(R.schedule(ms).mode,mode);
       assert.equal(R.schedule(ms).d,d);
     }
-    assert.equal(R.schedule(t+3*3600000).d,d+1);
+    const midnight=t+2*3600000;
+    assert.equal(R.schedule(midnight-1).d,d);
+    assert.equal(R.schedule(midnight).d,d+1);
+    assert.equal(R.schedule(midnight).mode,'early');
   }
 }
 function hazards(){
@@ -78,26 +81,27 @@ function hazards(){
   assert.deepEqual(R.bounds(afk,R.length+2000),[]);
 }
 function attacks(){
-  const st=R.stats({tier:11,atk:1100,hp:2450,rng:[1,1]}),u={d:1,x:5,y:st.reach,hp:st.hp,dmg:0};
-  assert.equal(R.strike(u,st,-1,false),0);
-  u.y++;
-  assert.equal(R.strike(u,st,0,true),0);
-  u.y--;
-  const light=R.strike(u,st,0,false);
-  assert(light>0);
-  assert.equal(u.act,R.first+day+R.intro);
-  assert.equal(R.strike(u,st,349,true),0);
-  const heavy=R.strike(u,st,350,true);
-  assert(heavy>2*light);
-  assert.equal(R.strike(u,st,st.time-1,false),0);
-  u.focus=1;
-  assert(R.strike(u,st,st.time,false)>light);
-  assert.equal(u.focus,0);
-  assert.equal(R.strike(u,st,9749,true),0);
-  assert.equal(R.strike(u,st,9750,true),heavy);
-  assert.equal(R.strike(u,st,R.length,true),0);
-  u.dead=1;
-  assert.equal(R.strike(u,st,20000,false),0);
+  const hero=R.demo(),st=R.stats(hero);
+  const u={hero,d:1,x:5,y:st.reach+1,hp:st.hp,dmg:0,tick:-1},play=R.combat(u,start+day+R.intro,false);
+  assert.equal(play.ids[1],D.ASC[hero.tk].sk);
+  assert.equal(play.ids.at(-1),hero.ult);
+  assert(!play.use(0,-1));assert(!play.use(1,0));u.y--;
+  assert(play.use(0,0));assert(play.me.gauge<100);
+  assert(u.dmg>0);assert.equal(u.act,start+day+R.intro);
+  assert(!play.use(1,349));
+  assert(!play.use(play.ids.length-1,1200));
+  play.hurt(508,R.pattern(1,0));
+  const hp=u.hp;
+  u.focus=1;assert(play.use(1,4700));play.advance(5900);
+  assert(play.me.mp<hero.mp);assert(u.hp>hp);
+  assert.equal(u.kind,3);assert.equal(u.focus,0);
+  assert(!play.use(1,6000));
+  const save=play.pack(),again=R.combat({...u,fight:save},start+day+R.intro,false);
+  assert.deepEqual(again.pack(),save);assert(!again.use(1,6100));
+  play.advance(27000);
+  assert(play.use(play.ids.length-1,27000));play.advance(29300);
+  assert(play.me.uc<100);assert(!play.use(1,R.length));
+  u.dead=1;assert(!play.use(0,30000));
 }
 function draw(){
   const hi={id:'a',hero:{},d:0,joined:start-100,dmg:Math.floor(R.hp*.75)}, lo={...hi,id:'b',dmg:R.hp-hi.dmg};
@@ -125,16 +129,17 @@ function roster(){
     const cls=D.CLASSES[D.ascCls(tk)].role[0], ch={id:i+1,cls,L:105,tk};
     D.stdGear(ch,11);
     const st=D.charStats(ch),rng=D.cmdSpec(ch,true).rng;
-    const h=D.hallChampRow('h'+i,{name:'시험',cls,tk,L:105,g:3,hp:st.hp,atk:st.atk,mag:st.mag,r0:rng[0],r1:rng[1]});
+    const h=D.hallChampRow('h'+i,{name:'시험',cls,tk,L:105,g:3,hp:st.hp,atk:st.atk,mag:st.mag,mp:st.mp,spd:Math.round(st.spd*100),sk:D.charSkills(ch).join(','),r0:rng[0],r1:rng[1]});
     assert(h && h.tier===11,tk);
-    return R.stats(h);
+    return {...R.stats(h),hero:h};
   });
 }
-// 사람마다 공격과 강타를 평균 재사용 시간의 1/0.7배 간격으로 누른다.
+// 행동력·마나·재사용에 따라 평타, 초월 기술, 필살기를 섞어서 누른다.
 // 빨간 칸 위에서 실수할 때는 피하지 못하고, 사거리를 벗어나면 폭발 뒤 돌아온다.
 function battle(st,pats,mistakes,rng){
-  const u={x:Math.floor(rng()*11),y:Math.min(9,st.reach),tick:-1,d:0,hp:st.hp,dmg:0};
-  let light=rng()*1800,heavy=rng()*2500,moving=0,returning=0,miss=0,i=0,p=pats[i],alert=false;
+  const u={hero:st.hero,x:Math.floor(rng()*11),y:Math.min(9,st.reach),tick:-1,d:0,hp:st.hp,dmg:0};
+  const play=R.combat(u,start+R.intro,false);
+  let next=rng()*1800,moving=0,returning=0,miss=0,i=0,p=pats[i],alert=false;
   const record=[];
   for(let t=0;t<R.length && !u.dead;t+=50) {
     if(p && t>=p.at && !alert){
@@ -151,20 +156,22 @@ function battle(st,pats,mistakes,rng){
       }
     }
     if(p && t>=p.hit){
-      R.bounds(u,t);
+      R.bounds(u,t,play);
       if(u.y>st.reach)returning=t+500+(u.y-st.reach)*120;
       p=pats[++i];alert=false;
     }
     if(returning && t>=returning) {u.y=st.reach;returning=0;}
-    if(t<moving||returning||t<u.busy)continue;
-    const strong=t>=heavy;
-    if(!strong&&t<light)continue;
-    const hit=R.strike(u,st,t,strong);
-    if(!hit)continue;
-    record.push([t,hit]);
-    const gap=(.8+.4*rng())/.7;
-    if(strong)heavy=t+9400*gap;
-    else light=t+st.time*gap;
+    if(t<next)continue;
+    play.advance(t);
+    if(!((t<moving)||returning)){
+      const ult=play.ids.length-1;
+      const choice=play.state(ult,t).ready?ult:play.state(1,t).ready?1:0;
+      if(play.use(choice,t))next=t+1200+rng()*1100;
+      else next=t+300;
+    }
+    const delta=u.dmg-(u.prev||0);u.prev=u.dmg;
+    if(delta)record.push([t,delta]);
+    assert(u.dmg<=R.limit(t));
   }
   return {dmg:u.dmg,dead:u.dead||0,miss,record};
 }

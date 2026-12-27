@@ -1,0 +1,126 @@
+// 전당의 확정된 챔프로 개인 전투를 계산한다. 공용 전장에는 확정된 누적 피해만 보낸다.
+// 발밑 좌표와 기술 판정 좌표는 분리한다. 거대한 적에 대한 돌진이 장판을 공짜로 피하게 하지 않는다.
+(function(D){
+'use strict';
+var R=D.sunRaid, SK=D.SKILLS;
+var rows=['FFFFFFFFFFF','F.........F','F.........F','F.........F','F.........F','F.........F','F.........F','F.........F','FFFFFFFFFFF'];
+R.demo=function(){
+  var tk='cav+cle+mon',a=D.ASC[tk],ch={cls:'cav',tk:tk,L:105};
+  D.stdGear(ch,11);
+  var st=D.charStats(ch);
+  return D.hallChampRow('trial',{name:a.t,cls:ch.cls,tk:tk,L:105,g:4,hp:st.hp,mp:st.mp,atk:st.atk,mag:st.mag,
+    spd:Math.round(st.spd*100),r0:1,r1:1,sk:[a.sk,'cav_trample','cav_hunt'].join(',')});
+};
+function whole(x,hi){return Number.isInteger(x)&&x>=0&&x<=hi;}
+R.readFight=function(f){
+  if(!f||!whole(f.t,R.length)||!whole(f.ap,10000)||!whole(f.uc,10000)||!whole(f.mp,100000000)||
+     !whole(f.slot,20)||!whole(f.used,R.length)||!whole(f.pool,5000)||!Array.isArray(f.cd)||f.cd.length>20||
+     !f.cd.every(function(x){return whole(x,600000);}))return null;
+  return {t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice()};
+};
+R.limit=function(elapsed){
+  return (1+Math.floor(elapsed/2400))*1116+(1+Math.floor(elapsed/9400))*3402;
+};
+R.combat=function(u,start,drill){
+  var h=u.hero,st=R.stats(h),unit=D.hallSpec(h,'c:hero'),monster=D.enemySpec('goblin',1,{x:5,y:2});
+  var old=R.readFight(u.fight),join=drill?0:Math.max(0,(u.joined||start)-start);
+  Object.assign(unit,{id:'fighter',x:5,y:3,auto:false,arena:1});
+  // 보스 본체는 방마다 하나다. 이 표적은 접근 판정과 기술별 타격, 약화와 흡혈을 계산할 때만 쓴다.
+  var edge=Math.max(unit.atk,unit.mag,1),body=Math.round(edge*12);
+  Object.assign(monster,{id:'sun',name:drill?'어스름의 왕':'김썬규',boss:true,hp:body,mhp:body,atk:1,mag:1,
+    def:Math.floor(edge*.17),res:Math.floor(edge*.17),skills:[],aggro:true});
+  var sim=new D.Sim({map:rows,units:[unit,monster],seed:713+u.d,mode:'scn',objective:'all',inv:{}});
+  var me=sim.byId.fighter,boss=sim.byId.sun,think=sim.think;
+  // 중독과 화상은 최대 체력에 비례한다. 공용 체력 대신 챔프 크기의 표적을 쓰고,
+  // 피해만 꺼낸 뒤 체력을 되돌려 혼자서 표적을 죽여 버리지 않게 한다.
+  var take=sim.hurt,pending=0;
+  sim.hurt=function(v,dmg,by,opt){
+    if(v!==boss)return take.call(sim,v,dmg,by,opt);
+    var before=v.hp;
+    take.call(sim,v,Math.min(dmg,before-1),by,opt);
+    pending+=Math.max(0,before-v.hp);v.hp=before;
+  };
+  sim.think=function(v){if(v!==me&&v!==boss)think.call(sim,v);};
+  boss.aggro=true;sim.combat=true;sim.heroId=sim.leader=me.id;
+  var kit=me.skills.filter(function(k,i,a){return SK[k]&&!SK[k].item&&!SK[k].ult&&a.indexOf(k)===i;});
+  var ids=[''].concat(kit);
+  if(me.ult&&SK[me.ult])ids.push(me.ult);
+  var time=old?old.t:join,slot=old?old.slot:0,used=old?old.used:-10000;
+  var amplified=false;
+  var pool=old?old.pool:st.power*6,events=[];
+  me.busy=0;me.gauge=old?old.ap/100:100;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
+  me.mp=old?Math.min(me.mmp,old.mp/100):me.mmp;
+  me.hp=u.dead?0:Math.max(1,Math.round(u.hp/st.hp*me.mhp));
+  if(old)ids.forEach(function(k,i){if(k&&old.cd[i])me.cd[k]=old.cd[i]/1000;});
+  sim.drain();
+  function keep(){
+    return {t:time,slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
+      uc:Math.round((me.uc||0)*100),pool:Math.floor(pool),
+      cd:ids.map(function(k){return Math.max(0,Math.round((me.cd[k]||0)*1000));})};
+  }
+  // 기술의 실제 박자에서만 피해를 더한다. 연타와 소환수도 한 사람의 공격 예산을 공유한다.
+  function collect(){
+    var raw=pending;pending=0;
+    var list=sim.drain();
+    for(var i=0;i<list.length;i++)if(events.length<160)events.push(list[i]);
+    if(u.dead)return;
+    u.hp=me.dead?0:Math.max(1,Math.round(me.hp*st.hp/me.mhp));
+    if(!u.hp){u.dead=1;return;}
+    if(!raw||time<join||time>=R.length)return;
+    var counter=u.focus||(amplified&&time-used<=2200);
+    var power=Math.min(st.power*(st.near?1.09:1)*raw/edge,pool);
+    var dmg=Math.min(Math.round(power*(counter?1.55:1)),R.limit(time-join)-u.dmg);
+    if(dmg>0){
+      amplified=counter;u.kind=counter?3:slot?2:1;u.focus=0;u.act=start+time;u.dmg+=dmg;pool-=power;
+    }
+  }
+  function anchor(){
+    if(boss.x===5&&boss.y===2&&me.x===5&&me.y===3)return;
+    sim.unplace(me);sim.unplace(boss);
+    boss.x=me.x=5;boss.y=2;me.y=3;sim.place(boss);sim.place(me);
+  }
+  function advance(t){
+    t=Math.min(R.length-1,Math.floor(t));
+    while(time<t&&!u.dead){
+      var dt=Math.min(50,t-time);
+      time+=dt;pool=Math.min(st.power*6,pool+st.power*.445*dt/1000);
+      sim.update(dt/1000);anchor();collect();
+    }
+  }
+  function hurt(n,p){
+    advance(p.hit);
+    if(u.dead)return 0;
+    var hp=u.hp,before=me.hp;
+    sim.hurt(me,Math.max(1,Math.round(me.mhp*n/st.hp)),boss,{type:'magic'});
+    // 방패로 피해를 다 막으면 섬광과 불꽃의 추가 효과도 막는다.
+    if(!me.dead&&me.hp<before){
+      if(p.k===2)me.gauge=Math.max(0,me.gauge-20);
+      if(p.k===5)me.mp=Math.max(0,me.mp-Math.ceil(me.mmp*.08));
+    }
+    collect();
+    return Math.max(0,hp-u.hp);
+  }
+  function state(i,t){
+    var k=ids[i],a=SK[k],mp=a?D.skMpU(me,a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
+    var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
+    var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
+    return {mp:mp,ap:ap,cd:cd,ult:!!ult,ready:!!(!lock&&u.y<=st.reach&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+  }
+  function use(i,t){
+    if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;
+    advance(t);
+    if(!state(i,t).ready)return false;
+    var k=ids[i],a=SK[k],target;
+    if(a){
+      target=a.tg==='enemy'?boss:a.tg==='ally'?me:a.tg==='dir'||a.tg==='tile'?{x:boss.x,y:boss.y}:null;
+      if(!sim.cast(me,k,target))return false;
+    }else{
+      if(!sim.attack(me,boss))return false;
+      me.mp=Math.min(me.mmp,me.mp+Math.ceil(me.mmp*.04));
+    }
+    slot=i;amplified=false;used=time;u.busy=time+350;anchor();collect();return true;
+  }
+  return {ids:ids,me:me,boss:boss,sim:sim,rows:rows,advance:advance,use:use,state:state,hurt:hurt,pack:keep,
+    drain:function(){var out=events;events=[];return out;}};
+};
+})(DS);

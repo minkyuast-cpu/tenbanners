@@ -487,7 +487,7 @@ function intro(g,w,h,t,calm){
   if(!calm)g.globalAlpha*=1-.93*(rise(2.6,2.96,t)-rise(2.96,3.38,t)+rise(5.6,5.97,t)-rise(5.97,6.37,t));
   var idx=t<2.96?0:t<5.97?1:2,ym=.855*h,fs=Math.round(min(w*.043,17));
   var c=idx===2?'#ff9379':gold;
-  title(g,w,ym,idx===0?fs+3:fs+8,c,['대전 한빛탑 · 밤 아홉 시','고대신 김썬규','붉은 칸을 피하세요'][idx]);
+  title(g,w,ym,idx===0?fs+3:fs+8,c,['대전 한빛탑 · 밤 열 시','고대신 김썬규','붉은 칸을 피하세요'][idx]);
   title(g,w,ym+min(h*.085,37),fs,light,['탑 위에 검은 해가 떴다.','“내가 지킨 땅이다. 물러서라.”','바닥이 터지기 전에 직접 움직이세요.'][idx]);
   g.restore();
 }

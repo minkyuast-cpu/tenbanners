@@ -68,7 +68,61 @@ function cut(g,x,y,c,v,dt,own){
   if(own&&k>.18){halo(g,0,0,.64,color);g.fillStyle='#fffffa';g.fillRect(-.035,-.6,.07,1.2);}
   g.restore();
 }
+// 시전자의 판정은 전당 엔진에서 난다. 기술 그림만 보스가 있는 네 줄에 겹쳐 경고 칸과 조작을 가리지 않는다.
+function effects(fight){
+  var v=new D.View(document.createElement('canvas')),last=0;
+  v.setScene(fight.sim,{rows:fight.rows,theme:'moon',seed:37,pois:[],decor:[]});
+  v.pace=v.spd=v.spdV=1;v.skillPreview=true;v.onScreen=function(){return true;};
+  v.float=function(){return {};};
+  return function(g,c,t,calm){
+    var dt=Math.max(0,Math.min(.1,(t-last)/1000));last=t;
+    v.W=11*c;v.H=9*c;v.k=v.k0=c/16;v.time+=dt;v.calmN=calm;v.lite=D.fxLite();v.fxK=v.lite?.55:1;
+    v.skClock();
+    var events=fight.drain().filter(function(e){return /^(skill|beat|ultPulse|atk|hit|buff|heal|shd|gearfx)$/.test(e.t);});
+    if(events.length)v.handle(events);
+    v.skFrame(dt);
+    g.save();g.beginPath();g.rect(0,0,11*c,4*c);g.clip();
+    g.scale(c/16,c/16);
+    v.skDraw(g,0);v.drawFx(g,dt);v.skDraw(g,1);
+    g.restore();
+  };
+}
+// 고대신의 여섯 기술. 예고와 타격 모두 실제 범위에만 그린다.
+function wrath(g,p,c,fire,t){
+  var f=1-fire,i,j,x,y,k=p.k;
+  g.save();g.beginPath();
+  for(y=4;y<14;y++)for(x=0;x<11;x++)if(p.mask[y*11+x])g.rect(x*c,y*c,c,c);
+  g.clip();g.globalAlpha=fire;g.lineJoin='round';
+  g.strokeStyle=k===0?'#abebff':'#ffed94';g.lineWidth=c*.13;
+  if(!k){
+    for(i=0;i<11;i++)if(p.mask[44+i]){
+      g.beginPath();g.moveTo((i+.5)*c,4*c);
+      for(j=0;j<28;j++)g.lineTo((i+.5+.37*Math.sin(j*7.6+f*21+i))*c,(4+j*.4)*c);
+      g.stroke();
+    }
+  }else if(k===1||k===5){
+    for(y=4;y<14;y++)for(x=0;x<11;x++)if(p.mask[y*11+x]){
+      g.save();g.translate((x+.5)*c,(y+1)*c);g.scale(c,c);
+      for(i=-1;i<=1;i++){
+        g.fillStyle=i===0?'#fff9af':k===5?'#cc304d':'#ff5d17';
+        g.beginPath();g.moveTo(i*.26-.21,0);g.lineTo(i*.32+.14*Math.sin(14*t+x+y+i),-.73-f*.82);
+        g.lineTo(i*.26+.21,0);g.fill();
+      }
+      g.restore();
+    }
+  }else if(k===2){
+    for(i=0;i<=28;i++){
+      g.beginPath();g.moveTo((i+f)*c,0);g.lineTo((i+f-15)*c,15*c);g.stroke();
+    }
+  }else if(k===3){
+    for(i=0;i<4;i++)circle(g,5.5*c,8.5*c,c*(i*1.6+f*4),i%2?'#ffeda4':'#5b1940');
+  }else{
+    for(i=0;i<11;i++){x=(i+.5)*c;g.fillStyle='#4c123a';g.fillRect(x-c*.3,4*c,.6*c,c*(10-7*f));}
+  }
+  g.restore();
+}
 R.field=function(cv){
+  var paintSkills=null;
   var g=cv.getContext('2d'),cache=Object.create(null),left,top,cell,w,h;
   function size(){
     w=cv.clientWidth;h=cv.clientHeight;
@@ -114,6 +168,15 @@ R.field=function(cv){
       }
     }
     if(a.battle){
+      if(a.fight){
+        if(!paintSkills)paintSkills=effects(a.fight);
+        paintSkills(g,c,a.time,calm);
+      }
+      if(fire&&!calm)wrath(g,p,c,fire,t);
+      if(warn){
+        g.fillStyle='#200817';g.fillRect(0,4*c-5,c*11,5);
+        g.fillStyle='#ffc369';g.fillRect(0,4*c-4,c*11*cast,3);
+      }
       g.fillStyle='#49261aab';g.fillRect(0,(a.reach+1)*c-2,11*c,4);
       g.fillStyle='#ffdc73';g.fillRect(0,(a.reach+1)*c-1,11*c,2);
       if(fire&&p.push&&!calm){
@@ -167,6 +230,9 @@ R.field=function(cv){
       g.fillStyle='#aefff3';g.fillRect(tx-2,ty-2,4,4);
     }
     player(u,true);
+    if(a.fight&&a.fight.me.buffs.shd){
+      g.lineWidth=2;circle(g,(u.x+.5)*c,(u.y+.5)*c,c*.64,'#82cfff');
+    }
     if(a.note&&a.note.until>a.now){
       label(g,a.note.msg,bossX,bossY-c*.55,16,a.note.color,10*c);
     }

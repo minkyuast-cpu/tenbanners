@@ -6,6 +6,7 @@ module.exports=async(p,shot,L)=>{
   const go=async t=>{await p.evaluate(v=>window.now=DS.sunRaid.first+v,t);await sleep(240);};
   const fit=()=>ev(()=>[...document.querySelectorAll('.sr-pop:not(.ghost) .sr-scroll,.sr-banner,.sr-details')].every(el=>el.scrollWidth<=el.clientWidth+1));
   await sleep(1300);await shot('title');await tap('.sr-banner');A(await fit(),'시작 화면과 공지');
+  A(await ev(()=>document.querySelector('.sr-details').textContent.includes('21:30 대기실 · 22:00 개전')),'한국 시각 공지');
   await shot('notice');await tap('[data-preview]');await sleep(350);await shot('weapon');
   await tap('.asura-preview .nav-exit');await tap('.sr-head [data-close]');
   await L.newGame(p,{cls:'inf',plain:true,name:'한빛'});await L.closeAll(p);
@@ -51,6 +52,7 @@ module.exports=async(p,shot,L)=>{
     for(let n=0;n<10;n++){await ev(()=>{window.now+=129;});await sleep(125);}
   }
   await move(0,6);await sleep(1550);await shot('lobby');
+  A(await ev(()=>document.querySelector('.sr-life b').textContent.includes('밤 10시 시작')),'개전 시각');
   A(await ev(()=>fakeDocs.testHero.lv.sun.x===0&&fakeDocs.testHero.lv.sun.y===6),'탭으로 걸어서 이동');
   await tap('.sr-room [data-warmup]');
   await tap('.sr-drill [data-heavy]');
@@ -70,11 +72,13 @@ module.exports=async(p,shot,L)=>{
   });
   await sleep(340);await shot('red');
   A(await ev(()=>document.querySelector('.sr-room .sr-head span').textContent.includes('10명')),'내 칸에 동료가 겹친 열 명의 전투');await move(3,6);await go(13600);
-  await tap('[data-heavy]');await shot('counter');
-  A(await ev(()=>document.querySelector('[data-heavy]').disabled),'강타 재사용 금지');
-  await sleep(1550);
+  await tap('[data-heavy]');await go(14400);await shot('counter');
+  A(await ev(()=>document.querySelector('[data-heavy]').disabled),'전당 기술 재사용 금지');
+  await sleep(1750);
+  A(await ev(()=>fakeDocs.testHero.lv.sun.fight.mp<fakeDocs.testHero.c.mp*100&&
+    document.querySelector('[data-heavy]').dataset.sunSkill===DS.sunNet.hero().skills[0]),'전당 기술과 마나 사용량 동기화');
   A(await ev(()=>fakeDocs.testHero.lv.sun.kind===3&&fakeDocs.testHero.lv.sun.dmg>0),'회피 반격과 누적 전송');
-  await go(14100);await tap('[data-light]');await sleep(1700);
+  await go(15100);await tap('[data-light]');await sleep(1700);
   A(await ev(()=>fakeDocs.testHero.lv.sun.kind===1),'직접 일반 공격');
   await go(245000);await shot('down');await sleep(1500);
   A(await ev(()=>!!fakeDocs.testHero.lv.sun.dead),'가만히 있으면 쓰러짐');
