@@ -85,7 +85,8 @@ module.exports = async function (page, shot, L) {
   A(c.re.L === 110 && c.re.tz === 1 && c.re.tk === c.re.rowTk && c.re.rowL === 110 && c.re.u === 3 && c.re.ru === 3, 'save and load keep 11단 and its three ultimate skills');
   A(c.badKey.L === 100 && !c.badKey.tz && c.badKey.row === 100, 'an unknown pair key falls back to 10단 Lv10');
   // 120 짝의 기술 · 필살기가 진짜 판에서 오류 없이
-  await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.rebuildParty(); DS.enterZone('windy'); }); await sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
+  // 11단 저장에 5단 첫 필살기 안내가 다시 뜨면 삼합기를 쓰는 중에 전투가 멈춘다.
+  await ev(() => { DS.ui.closeAll(); DS.G.quiet = true; DS.ultRevealed(DS.G.save); DS.rebuildParty(); DS.enterZone('windy'); }); await sleep(1500); await L.skipStory(page, 3); await ev(() => DS.ui.closeAll());
   // 2.29.0 혼자 삼합: 11단은 하나가 되기 전 세 병과의 삼합기를 혼자 쓴다 (삼합 단추)
   c = await ev(() => {
     var sim = DS.G.sim, s = DS.G.save, u = sim && sim.units.filter(function (x) { return x.hero && !x.dead; })[0]; if (!u) return { err: 'no sim' };

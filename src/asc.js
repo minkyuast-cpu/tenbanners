@@ -203,6 +203,8 @@ DS.ascOf = function (w) { return DS.ascOk && DS.ascOk(w) ? DS.ASC[w.tk] : null; 
 // 11단 기술: 제 10단까지의 기술 + 다른 두 병과의 10단 고유 기술 + 11단 기술(맨 앞 — 자동 전투가 앞쪽부터 살핀다)
 // 2.28.3: 11단의 기술 = 11단 기술 + 하나가 된 세 사람의 필살기 (필살기 게이지가 아니라 마나 · 재사용 대기로 쓰는 기술)
 DS.ASC_UX = { mp: 30, cd: 10, tick: 45 };
+// 저장된 맹주가 아닌 실제로 나간 필살기에서 직업을 찾는다. 전당 상대와 옛 기록도 같은 이름을 쓴다.
+DS.ascUltJob = function (S) { var a = S && S.ult && S.asc && DS.ASC[S.zk]; return a ? a.t : ''; };
 DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].zk; };
 DS.ascUltSk = function (id) {      // 필살기 → 기술로 쓰는 짝 (xu_<필살기>)
   if (!DS.ascUltOk(id)) return null;

@@ -3345,7 +3345,7 @@ function ultFx(u, sk) {
   var now = performance.now(), own = u.role === 'cmd' ? u.id : u.owner, mine = own === G.sel, big = !u.shade && u.side === 'ally' && (u.role === 'cmd' || mine || now - (G.ultCutT || 0) > 7000);
   if (!G.view.onScreen(u.x, u.y) && !mine && u.role !== 'cmd') return;
   A('ult');
-  var asc = !u.shade && !!(S.asc && S.ult && DS.ascUltShow);      // 2.28.3: 11단 필살기 — 삼합기보다 큰 판
+  var asc = !u.shade && !!(S.asc && S.ult && DS.ascUltShow);
   if (asc) { G.ultCutT = now; ultCut(u, S); DS.ascUltShow(u, sk); }
   else if (big && now - (G.ultCutT || 0) > 1400) { G.ultCutT = now; ultCut(u, S); spotBig(u, S.grand ? 1.15 : 1.08, 1.5); }
   else G.view.float(u.x, u.y, S.name, '#f6cf57', { dy: -20, life: 1.3, call: true });
@@ -3375,7 +3375,7 @@ function bossCut(u, S) {
   el.innerHTML = '<div class="ucb"><i class="ucl"></i><span class="ucp"></span><span class="uct"><small>' + esc(u.name || '') + '</small><span class="ucn"><i>비기</i><b>' + esc(S.name) + '</b></span></span></div>';
   try { var pic = DS.bigPortrait ? DS.bigPortrait(u.type, u.fw || 1, u.fh || 1, 1) : null; if (pic) { var c2 = document.createElement('canvas'), Wc = 96; c2.width = Wc; c2.height = Wc; var g = c2.getContext('2d'), k = Math.min(Wc / pic.width, Wc / pic.height) * 1.25; g.imageSmoothingEnabled = true; g.drawImage(pic, (Wc - pic.width * k) / 2, Wc - pic.height * k * 0.92, pic.width * k, pic.height * k); $('.ucp', el).appendChild(c2); } } catch (x) {}
   var tp = $('#top'), sgr = sg.getBoundingClientRect(); if (tp) { var tr = tp.getBoundingClientRect(); el.style.top = Math.max(4, Math.round(tr.bottom - sgr.top + 4)) + 'px'; }
-  el.classList.remove('on', 'calm', 'grand', 'boss', 'lite'); void el.offsetWidth; if (calm()) el.classList.add('calm'); if (lite) el.classList.add('lite'); el.classList.add('boss', 'on');
+  el.classList.remove('on', 'calm', 'grand', 'boss', 'lite', 'asc'); void el.offsetWidth; if (calm()) el.classList.add('calm'); if (lite) el.classList.add('lite'); el.classList.add('boss', 'on');
   clearTimeout(G.ultCutTm); G.ultCutTm = setTimeout(function () { el.classList.remove('on'); }, ud + 30); G.ultCutT = performance.now();
   if (u.id === G.bossId) G.bcast = { name: S.name, until: performance.now() + 2600 };
 }
@@ -3388,16 +3388,18 @@ function ultCut(u, S) {
   var fc = ch ? (DS.FLAG[ch.cls] || '#c9a96a') : '#c9a96a', who = u.mn || u.name || '';
   var grand = !!(S.grand || (u.tier >= 8 && u.role === 'cmd'));      // 2.2.9: 8단 위 — 금 테 · 긴 이름 띠 · 더 큰 빛 (빠른 배속이면 그만큼 짧게)
   var spd = DS.spdOf ? DS.spdOf(sv.opt && sv.opt.speed) : 1, ud = Math.round((spd >= 2 ? 620 : spd >= 1.5 ? 720 : 850) * (grand ? 1.18 : 1));      // 2.2.5: 빠른 배속이면 더 짧게 (싸움은 멈추지 않는다)
+  var job = DS.ascUltJob(S), tn = grand && ch && !job ? u.tier + '단 ' + DS.tierName(ch.cls, u.tier, ch.tk) : '';
+  var title = job ? '11단 ' + job : [tn, troop && troop.name, who].filter(Boolean).join(' · ');
+  if (job) ud = Math.max(1100, Math.round(ud * 1.45));
   el.style.setProperty('--fc', fc); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = DS.ultCls ? DS.ultCls(S, u) : '';
-  var tn = grand && ch ? u.tier + '단 ' + DS.tierName(ch.cls, u.tier, ch.tk) : '';
-  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc([tn, troop && troop.name, who].filter(Boolean).join(' · ')) + '</small><span class="ucn"><i>' + (S.asc && S.ult ? '초월' : grand ? '오의' : '필살') + '</i><b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
+  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc(title) + '</small><span class="ucn">' + (job ? '' : '<i>' + (grand ? '오의' : '필살') + '</i>') + '<b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
   try {
     var sp = DS.unitSprite(u), cv = DS.spriteCanvas(sp[0], sp[1], { hd: 1 }), c2 = document.createElement('canvas'), W = 72;
     c2.width = W; c2.height = W; var g = c2.getContext('2d'); g.imageSmoothingEnabled = false; var hh = W * cv.height / cv.width; g.drawImage(cv, 0, 0, cv.width, cv.height, 0, W - hh, W, hh);
     $('.ucp', el).appendChild(c2);
   } catch (x) {}
   var tp = $('#top'), sgr = sg.getBoundingClientRect(); if (tp) { var tr = tp.getBoundingClientRect(); el.style.top = Math.max(4, Math.round(tr.bottom - sgr.top + 4)) + 'px'; }      // r38: 위 막대 바로 아래에 붙는다 (전장 가운데를 가리지 않는다) · 2.2.5: 좌우 끝까지
-  el.classList.remove('on', 'calm', 'grand'); void el.offsetWidth; if (calm()) el.classList.add('calm'); if (grand) el.classList.add('grand'); el.classList.add('on');
+  el.classList.remove('on', 'calm', 'grand', 'boss', 'lite'); el.classList.toggle('asc', !!job); void el.offsetWidth; if (calm()) el.classList.add('calm'); if (grand) el.classList.add('grand'); el.classList.add('on');
   clearTimeout(G.ultCutTm); G.ultCutTm = setTimeout(function () { el.classList.remove('on'); }, ud + 30);
 }
 DS.ultCut = ultCut;

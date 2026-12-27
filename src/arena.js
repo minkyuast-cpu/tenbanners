@@ -151,6 +151,8 @@ DS.arenaDuel = function (a, b, o) {
   D.seed = sim.seed0 | 0; D.sim = sim; D.A = sim.byId.arA; D.B = sim.byId.arB;
   if (!D.A || !D.B) return null;
   sim.hunt = true; sim.combat = true; sim.heroId = null;
+  // 전당의 기록·실시간 결투와 결과만 보는 판. 도감과 무술대회도 이 엔진을 쓴다.
+  if (o.rps || o.hall) sim.hallAscUltMul = 0.8;
   [D.A, D.B].forEach(function (u) { if (!o.raw) { u.mhp = u.hp = Math.max(1, Math.round(u.mhp * AR.hpMul * (o.hpk || 1))); } D.dmg[u.id] = 0; D.ults[u.id] = 0; u.uc = u.ult ? AR.ult0 : 0; u.gauge = 60; u.busy = 0.6 + sim.rand() * 0.3; });
   if (o.luck) { luckApply(D.A, o.luck[0], D.B); luckApply(D.B, o.luck[1], D.A); D.luck = o.luck; }      // r43 무술대회만: 기세 (1:1 대결은 o.luck 이 없어 그대로)
   var think0 = sim.think, kill0 = sim.kill;
@@ -212,6 +214,10 @@ DS.arenaDuel = function (a, b, o) {
       }
       if (D.win) D.done = true;
     }
+    return D.drainCombat();
+  };
+  // 필살 대결이 끝나는 순간에는 전투 시계가 멈춘 채로도 시전과 첫 타격이 나온다.
+  D.drainCombat = function () {
     var ev = sim.drain();
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
@@ -689,9 +695,11 @@ function cut(u, S) {
   // 연달아 써도 다른 쪽의 이름과 표시 시간을 덮어쓰지 않는다.
   var left = u.side === 'ally', el = ST.root.querySelector(left ? '.ar-cut.L' : '.ar-cut.R'); if (!el) return;
   el.classList.remove('on');
-  el.innerHTML = '<small>' + (left ? '청팀' : '홍팀') + ' 필살기</small><b>' + esc(S.name) + '</b>'; el.hidden = false;
+  var job = DS.ascUltJob(S);
+  el.classList.toggle('asc', !!job);
+  el.innerHTML = '<small>' + (left ? '청팀' : '홍팀') + (job ? ' · 11단 ' + esc(job) : ' 필살기') + '</small><b>' + esc(S.name) + '</b>'; el.hidden = false;
   void el.offsetWidth; el.classList.add('on'); A('ultReady');
-  clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; el.classList.remove('on'); }, 1200);
+  clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; el.classList.remove('on'); }, job ? 1450 : 1200);
 }
 function hud() {
   var D = ST.D, r = ST.root;
@@ -784,7 +792,7 @@ function hallSettle(D) {
 function hallResult(el, R) {
   var o = ST.hall, info = ST.hallRes || {}, me = entry('x:a'), th = entry('x:b'), meB = !!(o.b && o.b.mine && !(o.a && o.a.mine)), won = R.win === (meB ? ST.D.B : ST.D.A);      // 5.3.0: 실시간 결투의 손님은 홍 쪽이 나다
   var ko = ST.root.querySelector('.ar-ko'); if (ko) ko.hidden = true;
-  function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + (R.mo && R.mo[u.id] ? ' · 기세 ' + DS.moPct(R.mo[u.id]) : '') + '</span></li>'; }
+  function line(u, e) { return '<li><span class="ar-cr">' + crestOf(e, 16) + '</span><b>' + esc(e.name) + '</b><span>준 피해 <b class="num">' + fmt(R.dmg[u.id] || 0) + '</b>' + (R.ults[u.id] ? ' · 필살기 ' + R.ults[u.id] + '번' : '') + (R.mo && R.mo[u.id] != null ? ' · 기세 ' + DS.moPct(R.mo[u.id]) : '') + '</span></li>'; }
   var we = R.win === ST.D.A ? me : th;
   el.innerHTML = '<div class="ar-rcard ' + (won ? 'hlwin' : 'hllose') + '"><small class="ar-rk">' + (R.how === 'ko' ? '쓰러뜨려 끝났다' : R.how === 'out' ? '한쪽이 자리를 떠서 끝났다' : '판정으로 끝났다') + '</small><span class="ar-rsp">' + sprOf(we, 4) + '</span><span class="ar-rcr">' + crestOf(we, 28) + '</span>' +
     '<h2>' + (won ? '승리' : '패배') + '</h2><p class="ar-rsub">' + esc(we.name) + ' 승 · ' + esc(o.line ? o.line(info) : '') + '</p>' +

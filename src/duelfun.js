@@ -71,7 +71,7 @@ DS.duelFun = function (D, o) {
   }
   D.step = function (dt, one, wall) {
     if (wall == null) wall = (one ? 0.05 : dt) / DS.DUEL_PACE;
-    if (D.clash && !D.rps && !D.done) { D.wt += wall; tick(wall); return sim.drain(); }
+    if (D.clash && !D.rps && !D.done) { D.wt += wall; tick(wall); return D.drainCombat(); }
     var was = sim.t, ev = step0(dt, one, wall), el = sim.t - was;
     if (el > 0 && !D.done && !D.ko) { field(el); ev = ev.concat(sim.drain()); }
     return ev;

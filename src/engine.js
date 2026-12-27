@@ -993,6 +993,9 @@ P.shdAmt = function (u, e, S, pw) { var base = e.stat === 'atk' ? u.atk : u.mag;
 //   한 번에 맞히는 기병의 좌우 밀기(o.split)를 빼고 o 가 있으면 'skill' 사건은 내지 않는다 (걸 때 seqStart 가 한 번 냈다 · 자리의 맥박은 'zoneTick')
 P.resolve = function (u, id, tiles, unitTgt, o) {
   var S = SK[id], self = this, vs, pw = S.ult ? (u.ultP || 1) : 1, EF = o && o.eff ? o.eff : S.eff, bi = o && o.b != null ? o.b : -1;      // r32: 필살기의 세기 (별·등급)
+  // 11단 전용 필살기만 방어 계산 뒤, 연타로 나누기 전에 한 번 줄인다. 계승 기술과 회복량 계수는 그대로다.
+  var hallMul = S.ult && S.asc && this.hallAscUltMul;
+  function hallHit(d) { return hallMul && d > 0 ? Math.max(1, Math.round(d * hallMul)) : d; }
   if (o && o.vs) vs = o.vs;
   else if ((S.tg === 'enemy' || S.tg === 'ally') && unitTgt) vs = unitTgt.dead ? [] : [unitTgt];
   else vs = this.victims(u, S, tiles);
@@ -1025,6 +1028,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
           // 고정 방어를 먼저 뺀다. 방어가 높은 적에게도 같은 공격의 피해 배율을 지킨다.
           if (e.afterDef) d = Math.round(d * e.afterDef);
+          d = hallHit(d);
           if (part) pool = o.pools[v.id] = {total:d};
         }
         if (part) d = Math.round(d*part.hi) - Math.round(d*part.lo);
@@ -1046,7 +1050,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           for (var ci = 0; ci < self.units.length; ci++) { var cf = self.units[ci]; if (cf.dead || cf.side === u.side || cf.side === 'neutral' || hit.indexOf(cf) >= 0) continue; var cd = dist(from, cf); if (cd <= e.r && cd < nd) { nd = cd; nx = cf; } }
           if (!nx) break;
           hit.push(nx); self.emit({ t: 'chain', id: u.id, a: from.id, b: nx.id });
-          var cdm = self.calc(u, nx, e.m * pw * vsk(e, nx), e.type || null, e.stat, e.flat); self.hurt(nx, cdm, u, { type: e.type || u.dtype });
+          var cdm = self.calc(u, nx, e.m * pw * vsk(e, nx), e.type || null, e.stat, e.flat); self.hurt(nx, hallHit(cdm), u, { type: e.type || u.dtype });
           from = nx;
         }
         break;

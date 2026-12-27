@@ -427,7 +427,7 @@ DS.hallForfeit = forfeit;
 // 화면 없이 한 판 (시험 · 결과만). → { win, off, w, l } 또는 null
 DS.hallQuick = function (id, revKey, seed) {
   var s = sv(), can = DS.hallCan(s, id, revKey); if (!can.ok) return null;
-  var D = DS.arenaDuel(specOfRow(can.mine, 'x:a'), specOfRow(can.them, 'x:b'), { seed: seed || 1 + Math.floor(Math.random() * 65000) }); if (!D) return null;
+  var D = DS.arenaDuel(specOfRow(can.mine, 'x:a'), specOfRow(can.them, 'x:b'), { hall: 1, seed: seed || 1 + Math.floor(Math.random() * 65000) }); if (!D) return null;
   D.run(); return settle(s, id, can, { win: D.win === 'arA' }, revKey);
 };
 // 화면으로 한 판: 도전장 → 연무장 결투 → 결과
