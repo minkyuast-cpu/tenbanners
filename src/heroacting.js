@@ -47,6 +47,7 @@ DS.heroActName = function(name,v,t,pose,step,view) {
   if (view.calmN || view.lite || view.lowFx) return name.indexOf('wa=1')>=0 ? name+',act=still' : name;
   if (r && r.at<=t && t-r.at<.23 && (r.kind==='block'||r.kind==='break'||r.kind==='crit')) a=r.kind;
   else if (pose==='hit') a='hurt';
+  else if (DS.ultMotion && view.scenes && view.scenes.length && (a=DS.ultMotion.hand(view,v))) return name+',act='+a;
   else if (v.lunge) a=v.lunge.t<.24?'draw':v.lunge.t<.7?'strike':'trail';
   else if (pose==='cast' && v.cast) a=v.cast.t<.33?'chant':'spell';
   else if (step) a=step===1?'stride':'pass';
