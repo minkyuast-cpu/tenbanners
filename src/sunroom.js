@@ -117,6 +117,34 @@ function poster(){
   update();var tick=setInterval(update,650);o.onclose=function(){clearInterval(tick);};
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-sunentry]'))poster();});
+// 로그인과 이어하기 순서가 달라도 원래 수령한 계정과 저장을 둘 다 확인한다.
+function replacePrize(save) {
+  if (!prize.restore(save)) return false;
+  if (!U.persist()) return false;
+  if (D.refreshUnits) D.refreshUnits();
+  U.toast('토벌 보상을 바로잡았어요. 真아수라파천검을 확인하세요.',5000);
+  return true;
+}
+R.recover=function(save){
+  if(!save||!save.sunClaimKey||prize.owns(save,true))return;
+  var tries=0;
+  function check(){
+    if(G.save!==save||G.saveStale||prize.owns(save,true))return;
+    if(!active()||!N.ready()||pending){if(++tries<40)setTimeout(check,1500);return;}
+    var my=D.Online.uid,marker=save.sunClaimKey;
+    N.read().then(function(rows){
+      var a=R.cleared(rows);
+      if(!a||a.unconfirmed||!a.winner||a.winner.id!==my||a.winner.settled!==1||!a.winner.paid||
+          pending||G.save!==save||!active()||!N.ready()||D.Online.uid!==my)return;
+      victory=a;pending=true;
+      return N.claim(0,marker,true).then(function(ok){
+        pending=false;
+        if(ok&&active()&&G.save===save&&save.sunClaimKey===marker&&D.Online.uid===my&&!prize.owns(save,true))replacePrize(save);
+      },function(){pending=false;});
+    }).catch(function(){if(++tries<4)setTimeout(check,5000);});
+  }
+  setTimeout(check,900);
+};
 function result(a){
   var my=N.ready()?D.Online.uid:'',won=!!(a.winner&&a.winner.id===my);
   var me=a.list.find(function(r){return r.id===my;});
@@ -137,7 +165,9 @@ function result(a){
       extra.onclick=function(){prize.preview(true);};
       label.appendChild(extra);
     }
-    var receive=me&&active()&&!prize.has(G.save)&&!prize.has(G.save,true);
+    if(a.unconfirmed){label.textContent='당첨 기록을 확인할 수 없어요.';note.textContent='잠시 뒤 다시 확인해 주세요.';btn.textContent='닫기';btn.disabled=false;btn.onclick=function(){o.close();};return;}
+    var repair=won&&me&&me.settled===1&&me.paid;
+    var receive=me&&active()&&!prize.owns(G.save,true)&&(repair||!prize.has(G.save)&&!prize.has(G.save,true));
     note.textContent=!me?'이번 토벌의 참가 기록이 없어요.':!active()?'이어하기 후 전당에서 검을 받으세요.':
       !receive?'이미 받은 보상이에요.':won?'당첨자는 真아수라파천검 한 자루를 받아요.':'참가 보상으로 아수라파천검 한 자루를 받아요.';
     btn.disabled=false;btn.textContent=receive?(won?'真아수라파천검 받기':'아수라파천검 받기'):'닫기';
@@ -153,6 +183,10 @@ function result(a){
       }
       N.claim(a.day,save.sunClaimKey,won).then(function(ok){
         if(!ok||!active()||G.save!==save||D.Online.uid!==my)return fail();
+        if(repair){
+          if(!replacePrize(save))return fail();
+          pending=false;o.close();return;
+        }
         if(!prize.has(save,won)&&!prize.grant(save,won))return fail();
         if(!U.persist())return fail();
         pending=false;receive=false;btn.disabled=false;btn.textContent='닫기';

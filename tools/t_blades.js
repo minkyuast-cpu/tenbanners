@@ -27,10 +27,10 @@ module.exports = async (page, shot, L, X) => {
   A(opened, 'tapping the 근린공원 door opens its window');
   // ── 창 ──
   const odds0 = await ev(() => { var o = document.querySelector('.ov.bldsh'), b = o.querySelector('[data-pfold="bldodds"]'), r = { board: !!o.querySelector('.bldboard'), t: b ? b.innerText.replace(/\s+/g, ' ') : '', order: !!(o.querySelector('.bldbtns').compareDocumentPosition(b) & 4) }; b.click(); return r; }); await sleep(300);
-  A(!odds0.board && /일반 37%/.test(odds0.t) && /전설 25%/.test(odds0.t) && odds0.order, 'window: the draw buttons come first; the rate board is folded behind a one-line summary 「' + odds0.t + '」');
+  A(!odds0.board && /일반 41%/.test(odds0.t) && /전설 25%/.test(odds0.t) && odds0.order, 'window: the draw buttons come first; the rate board is folded behind a one-line summary 「' + odds0.t + '」');
   let w = await ev(() => { var o = document.querySelector('.ov.bldsh'); return { title: o.querySelector('header h3').textContent, line: o.querySelector('.bldline').textContent, fl: o.querySelector('.bldfl').textContent, pity: o.querySelector('.bldpity b').textContent, b1: o.querySelector('[data-bpull="1"]').innerText.replace(/\s+/g, ' '), b10: o.querySelector('[data-bpull="10"]').innerText.replace(/\s+/g, ' '), dis: [].map.call(o.querySelectorAll('[data-bpull]'), function (b) { return b.disabled; }), dex: !!o.querySelector('[data-bdex]'), keep: (o.querySelector('.f26keep') || {}).innerText || '', sw: document.documentElement.scrollWidth, txt: o.innerText }; });
   A(w.title === '근린공원' && w.fl === '하늘로 솟던 갑천이 떨어뜨린 칼을 동네 사람들이 이 나무 밑에 모아 뒀다.', 'window: title and flavour line');
-  A(w.line === '일반 장비 37%, 유니크 30%, 전설 25%, 강화 보호 부적 8%. 전설이 아홉 번 나오지 않으면 열 번째는 전설.', 'window: rate board 「' + w.line + '」');
+  A(w.line === '일반 장비 41%, 유니크 30%, 전설 25%, 강화 보호 부적 4%. 전설이 아홉 번 나오지 않으면 열 번째는 전설.', 'window: rate board 「' + w.line + '」');
   A(w.pity === '전설까지 10번' && /한 자루 뽑기 10,000골드/.test(w.b1) && /열 자루 뽑기 100,000골드/.test(w.b10) && !w.dis[0] && !w.dis[1] && w.dex, 'window: 「' + w.pity + '」, buttons 「' + w.b1 + '」 「' + w.b10 + '」, link to the 전설 도감');
   A(/공원지기 순임/.test(w.keep), 'window: keeper line 「' + w.keep.replace(/\n/g, ' ') + '」');
   A(w.sw <= 390 && !/undefined|NaN|위력/.test(w.txt) && !/—/.test(w.txt), 'window: fits 390 px, no undefined/NaN, no em-dash');
@@ -56,7 +56,7 @@ module.exports = async (page, shot, L, X) => {
     for (i = 0; i < 2000; i++) c2[DS.bladesRoll(sv2, rnd2).k]++;
     return { c: c, gr: gr, bad: bad.slice(0, 5), c2: c2, n: sv2.blades.n };
   });
-  const pc = (n) => n / 20, R = { plain: 37, uq: 30, leg: 25, prot: 8 };
+  const pc = (n) => n / 20, R = { plain: 41, uq: 30, leg: 25, prot: 4 };
   console.log('RATES flat ' + Object.keys(R).map(k => k + ' ' + pc(r.c[k]).toFixed(2) + '%').join(', ') + ' | uq grades 2/3/4 ' + [2, 3, 4].map(g => (r.gr[g] / r.c.uq * 100).toFixed(1) + '%').join(' / ') + ' | with pity ' + Object.keys(R).map(k => k + ' ' + pc(r.c2[k]).toFixed(2) + '%').join(', '));
   A(Object.keys(R).every(k => Math.abs(pc(r.c[k]) - R[k]) <= 3), '2,000 seeded rolls land within ±3%p of each rate (' + Object.keys(R).map(k => k + ' ' + pc(r.c[k]).toFixed(1)).join(', ') + ')');
   A(Math.abs(r.gr[2] / r.c.uq * 100 - 50) <= 6 && Math.abs(r.gr[3] / r.c.uq * 100 - 35) <= 6 && Math.abs(r.gr[4] / r.c.uq * 100 - 15) <= 5, 'unique rolls split 50/35/15 (' + [2, 3, 4].map(g => r.gr[g]).join('/') + ')');
@@ -71,7 +71,7 @@ module.exports = async (page, shot, L, X) => {
   r = await ev(() => {
     var sv = JSON.parse(JSON.stringify(DS.G.save)), dex = DS.legDex(sv), zone = dex.filter(function (d) { return d.kind === 'zone'; }).map(function (d) { return d.id; }), other = dex.filter(function (d) { return d.kind !== 'zone'; }).map(function (d) { return d.id; });
     var pool0 = DS.bladesLegPool(sv), keep = zone[3]; zone.forEach(function (id) { if (id !== keep) sv.gear[id] = 1; });
-    var pool1 = DS.bladesLegPool(sv), got = {}, rnd = DS.rng(5); for (var i = 0; i < 30; i++) { var x = DS.bladesRoll(sv, function () { return 0.7; }); got[x.id] = 1; }
+    var pool1 = DS.bladesLegPool(sv), got = {}, rnd = DS.rng(5); for (var i = 0; i < 30; i++) { var x = DS.bladesRoll(sv, function () { return 0.80; }); got[x.id] = 1; }
     var pool2 = DS.bladesLegPool(sv);
     return { zone: zone.length, other: other.length, pool0: pool0.length, inter: pool0.filter(function (id) { return other.indexOf(id) >= 0; }).length, pool1: pool1, keep: keep, first: Object.keys(got), pool2: pool2.length, otherIn: pool2.filter(function (id) { return other.indexOf(id) >= 0; }).length };
   });
@@ -91,7 +91,7 @@ module.exports = async (page, shot, L, X) => {
   // 가방이 가득: 유니크(높은 굴림 아님)는 그 자리에서 팔리고, 전설은 그래도 들어간다
   r = await ev(() => { var sv = JSON.parse(JSON.stringify(DS.G.save)), k = 0; sv.gold = 0; for (var i = 0; k < DS.DROP.bag + 2 && i < 4000; i++) { var id = DS.rollGear({ L: 30, grade: 3, save: sv }, DS.rng(900 + i)); if (!sv.gear[id]) { sv.gear[id] = 1; k++; } }
     var seq = [0.5, 0.0], j = 0, rr = function () { return j < 2 ? seq[j++] : 0.0; };      // 유니크 · 옵션 하나
-    var u = DS.bladesRoll(sv, rr), gold = sv.gold, before = Object.keys(sv.gear).length, l = DS.bladesRoll(sv, function () { return 0.68; });
+    var u = DS.bladesRoll(sv, rr), gold = sv.gold, before = Object.keys(sv.gear).length, l = DS.bladesRoll(sv, function () { return 0.80; });
     return { k: u.k, gr: u.gr, sold: u.sold, gold: gold, inBag: !!sv.gear[u.id], bt: !!(DS.lootBetter && u.id && DS.gear(u.id) && DS.lootBetter(sv, DS.gear(u.id))), lk: l.k, lIn: sv.gear[l.id] > 0, lLock: !!sv.lock[l.id], gh: sv.gh && sv.gh[l.id] && sv.gh[l.id].at };
   });
   A(r.k === 'uq' && r.gr === 2 && (r.bt ? r.inBag && !r.sold && r.gold === 0 : !r.inBag && r.sold > 0 && r.gold === r.sold), 'bag full: a unique is sold on the spot (' + r.sold + ' gold) unless it beats what is worn (kept: ' + r.inBag + ')');      // 4.2.0: 지금 것보다 좋으면 남긴다

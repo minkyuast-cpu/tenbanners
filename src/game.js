@@ -3392,7 +3392,7 @@ function ultCut(u, S) {
   var title = job ? '11단 ' + job : [tn, troop && troop.name, who].filter(Boolean).join(' · ');
   if (job) ud = Math.max(1100, Math.round(ud * 1.45));
   el.style.setProperty('--fc', fc); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = DS.ultCls ? DS.ultCls(S, u) : '';
-  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc(title) + '</small><span class="ucn">' + (job ? '' : '<i>' + (grand ? '오의' : '필살') + '</i>') + '<b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
+  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc(title) + '</small><span class="ucn' + (S.weaponUlt ? ' weapon' : '') + '">' + (job || S.weaponUlt ? '' : '<i>' + (grand ? '오의' : '필살') + '</i>') + '<b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
   try {
     var sp = DS.unitSprite(u), cv = DS.spriteCanvas(sp[0], sp[1], { hd: 1 }), c2 = document.createElement('canvas'), W = 72;
     c2.width = W; c2.height = W; var g = c2.getContext('2d'); g.imageSmoothingEnabled = false; var hh = W * cv.height / cv.width; g.drawImage(cv, 0, 0, cv.width, cv.height, 0, W - hh, W, hh);
@@ -3634,6 +3634,7 @@ function loop1(now) {
 }
 // 게임 화면 켜기
 DS.startGame = function () {
+  if (DS.sunRaid && DS.sunRaid.recover) DS.sunRaid.recover(G.save);
   G.hunt = null;      // 다른 저장의 같은 번호를 따라가지 않는다
   setTimeout(function () { if (DS.wakeSync) DS.wakeSync(); }, 0);      // 2.1.2: 화면 켜 두기
   G.ulwArm = !!(DS.ultNeedReveal && G.save && DS.ultNeedReveal(G.save));      // r38: 불러온 저장이 깨어남을 기다린다 (1.3.0 에서 고르지 않은 채 시나리오 3을 넘긴 저장 등)

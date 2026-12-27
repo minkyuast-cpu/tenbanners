@@ -234,7 +234,8 @@ function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
   out0 = { v: 1, fc: DS.hallCode(me), name: nm, house: clean(houseOf(s), 16), al: allyOf(s), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l], pt: b.pt,
     r: b.r.slice(0, H.keepR).map(function (e) { return { t: e.t, at: e.at, w: e.w ? 1 : 0, p: e.p | 0, q: e.q | 0, m: e.m | 0 }; }), t: b.r.slice(0, H.keepR).map(function (e) { return e.t; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), at: Date.now() };
-  if (lvp && lvp.to) { out0.lvTo = lvp.to; out0.lv = lvp; }
+  // 실시간 신호는 live.js가 별도 갱신한다. 전당 재등록이 lv.sun까지 덮지 않게 한다.
+  if (MOCK && lvp && lvp.to) { out0.lvTo = lvp.to; out0.lv = lvp; }
   return out0;
 }
 // 구경(live.js · watch.js): 전당 문서가 없는 사람은 칸을 고칠(update) 수 없다. 빈 문서를 한 번 만들면서 그 칸을 함께 싣는다
@@ -242,7 +243,7 @@ DS.hallSeed = function (to, lv) {
   var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
   // 7.4.0: 저장소 규칙은 lv · lvTo 만 바꾸는 쓰기를 따로 허락한다. 문서를 먼저 만들고, 그다음에 두 칸을 싣는다
   if (MOCK) { d.lvTo = to || null; d.lv = lv || null; }
-  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update({ lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
+  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update(DS.sunNet ? DS.sunNet.liveFields(O.db, to || null, lv) : { lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
 };
 // 접속 목록(watch.js): 이 사람들의 전당 문서만 한 장씩 읽어 챔프가 있는지 안다 (전당 전체 200장을 읽지 않는다). 한 사람에 10분에 한 번
 var PEEK = {};

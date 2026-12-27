@@ -54,7 +54,7 @@ module.exports = async function (page, shot, L) {
       h.w = w; h.a = ''; h.ps.t = 'survivor';
       const rebuilt = D.hallChampRow('test', D.hallSnap(s, 'h')), v = D.hallSpec(rebuilt, 'test');
       if (rebuilt.pow !== D.power(D.arenaSpec(s, 'h')) || !v.survX || rebuilt.w !== (D.gear(w) ? w : '')) throw Error('빈칸과 장비 ' + w);
-      if (D.asura && D.gear(w) && D.gear(w).core === D.asura.id && !v.skills.includes(D.asura.sid)) throw Error('전당 장비 기술');
+      if (D.asura && D.gear(w) && D.gear(w).core === D.asura.id && (v.ult!==D.asura.sid||v.skills.includes(D.asura.sid))) throw Error('전당 장비 기술');
     }
     h.w = 'lance.A~sharp8~twin+20'; h.a = 'heavy.A~light7~last+20';
     const list = D.hallCands(s);

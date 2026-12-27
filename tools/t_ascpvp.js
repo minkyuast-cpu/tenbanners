@@ -21,6 +21,29 @@ module.exports = async function (page, shot, L) {
       const r = D.hallChampRow('low', { ...snap, ...change, ul: row.ult });
       if (r && (r.tk || r.ult === row.ult)) throw Error('잘못된 초월 기록');
     }
+    // 옛 전당의 ul은 직업 필살기, sk에는 무기 기술이 남을 수 있다. 장비에서 한 칸만 복원한다.
+    for (const rare of [false, true]) {
+      const copy = JSON.parse(JSON.stringify(s)), h = copy.chars[copy.hero], blade = D.asura;
+      const id = rare ? blade.trueId : blade.id, sk = rare ? blade.trueSid : blade.sid;
+      if (!blade.grant(copy, rare) || !D.equip(copy, h, id)) throw Error('보상 검 장착');
+      const before = D.hallSnap(copy, 'h'), record = { ...before, ul: row.ult, sk: before.sk + ',' + sk };
+      for (const spec of [D.arenaSpec(copy, 'h'), D.hallSpec(D.hallChampRow('prev', record), 'x:a'),
+                          D.hallSpec(D.hallLive.row(record, 'peer'), 'x:b')]) {
+        if (spec.ult !== sk || spec.skills.includes(sk) ||
+            spec.skills.filter(k => k.startsWith('xu_')).join() !== row.skills.filter(k => k.startsWith('xu_')).join())
+          throw Error('무기와 계승기 중복 또는 누락 ' + id);
+        for (const left of [true, false]) {
+          const duel = D.arenaDuel(spec, spec, { seed: 401, live: spec.arKey === 'x:b' });
+          const sim = duel.sim, me = left ? duel.A : duel.B, target = left ? duel.B : duel.A;
+          sim.drain(); me.busy = 0; me.uc = me.gauge = 100;
+          sim.moveTo(target, me.x + (left ? 1 : -1), me.y);
+          if (!D.arenaUltTry(sim, me, target) || !sim.drain().some(e => e.t === 'ult' && e.sk === sk))
+            throw Error('무기 필살기 시전 ' + id);
+        }
+      }
+      D.unequip(copy, h, 'w');
+      if (D.arenaSpec(copy, 'h').ult !== row.ult) throw Error('직업 필살기 복원');
+    }
     const v = new D.View(document.createElement('canvas'));
     v.onScreen = () => true; v.sfx = () => {};
     let n = 0, flashes = 0, skills = 0;

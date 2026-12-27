@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 DS.BLADES = {
   price: 10000,                                   // 한 자루 값 (골드)
   many: 10,                                       // 「열 자루 뽑기」 수 (값은 그대로 열 배 · 덜어 주지 않는다)
-  rate: { plain: 37, uq: 30, leg: 25, prot: 8 },  // 나올 몫 (%)
+  rate: { plain: 41, uq: 30, leg: 25, prot: 4 },  // 나올 몫 (%)
   pity: 10,                                       // 전설이 이만큼째에는 반드시 (아홉 번 없으면 열 번째)
   uq: [[2, 50], [3, 35], [4, 15]],                // 유니크의 굴림: 옵션 하나 · 옵션 둘 · 높은 굴림 (DS.rollGear 의 grade)
   protN: 2,                                       // 부적이 나오면 몇 장

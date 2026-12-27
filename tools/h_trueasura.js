@@ -25,7 +25,7 @@ s.gear['sword.oath']=2;
 A(!D.recastPlan(s,[secret,'sword.oath','sword.oath'],[secret]));
 function check(ch,yes,no) {
   const u=D.cmdSpec(ch,true);
-  A(u.skills.includes(yes));A(!u.skills.includes(no));
+  A.equal(u.ult,yes);A(!u.skills.includes(yes));A(!u.skills.includes(no));
 }
 
 A(D.equip(s,c,secret));check(c,sid,base);

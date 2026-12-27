@@ -36,9 +36,27 @@ DS.FIELD_EN = { diff: 0.72, hm: 1.08, am: 1.35, zk: { dawn: 0, windy: 0.5 },
 //   재어 본 값 (tools/calib.js zone · 봇이 30번 직전에 닿은 부대 셋을 레벨 100 으로 옮겨, 무리 둘과 여섯 번씩 = 18판):
 //   끝의 땅 센 무리 18승 · 0명 쓰러짐 / 설원(5 × 4.5) 센 무리 16승 · 1.3명 / 별무덤(6 × 5) 약한 무리 10승 · 2.8명, 센 무리 5승 · 3.6명
 //   → 설원은 10단 끝 부대가 열에 아홉쯤 이기는 값, 별무덤은 그 부대로는 반도 못 이기는 값 (11단 부대는 재지 못했다)
+// 11단 혼자 사냥하는 끝 두 들판. 일반 무리만 태어날 때 한 번 정하고, 낮과 밤은 그대로 겹친다.
+// Lv101 +10, 36조합, 60초 무약 사냥. 낮 분당 처치 66.5→57.2 / 67.6→61.6, 경험치·골드 차이는 각각 2% 이내.
+// 천문대 붉은 달 120조합에서 55%를 더하면 전사 54→65. 이때 태어나는 무리만 40%로 줄인다.
+DS.OUTER_HUNT = {
+  beyond:   { hp: 1.50, exp: 1.19, gold: 1.17, drop: 1.19 },
+  starfall: { hp: 1.55, moonHp: 1.40, exp: 1.14, gold: 1.12, drop: 1.14 }
+};
+DS.outerHunt = function (save, zone) {
+  var k = DS.OUTER_HUNT[zone];
+  return k && DS.ascSolo(save) ? k : null;
+};
 DS.fieldSpec = function (type, L, o) {
   var F = DS.FIELD_EN; o = o || {}; var k = F.zk && o.zone in F.zk ? F.zk[o.zone] : 1;
   o.diff = F.diff; o.hm = (o.hm || 1) * (1 + (F.hm - 1) * k); o.am = (o.am || 1) * (1 + (F.am - 1) * k);
   var X = F.zx && F.zx[o.zone]; if (X) { o.hm *= X.hm; o.am *= X.am; }
-  return DS.enemySpec(type, L, o);
+  var u = DS.enemySpec(type, L, o);
+  // gi는 spawnGroup의 무리 안 순서다. 기습, 소환, 숙적, 필드 보스와 정예 소굴은 각자의 표를 지킨다.
+  var hunt = X && o.gi != null && !o.boss && u.elite == null && u.eliteCrew == null && DS.outerHunt(o.save, o.zone);
+  if (hunt) {
+    u.hp = u.mhp = Math.round(u.hp * (hunt.moonHp && DS.isBlood && DS.isBlood(o.save) ? hunt.moonHp : hunt.hp));
+    u.ek = hunt.exp; u.gk = hunt.gold; u.dk = hunt.drop;
+  }
+  return u;
 };

@@ -21,7 +21,8 @@ module.exports=async(p,shot,L)=>{
   await click('[data-asura-watch]');
   A(await ok(),'상세에서 시연');
   await L.sleep(520);await shot('rise');
-  await L.sleep(740);await shot('tide');
+  await L.sleep(740);await shot('rise_full');
+  await L.sleep(425);await shot('tide');
   await click('.asura-preview .nav-exit');
   await ev(()=>{DS.ui.closeAll();const s=DS.G.save;DS.equip(s,s.chars[s.hero],DS.asura.trueId);DS.charSheetOpen(s.hero);});
   await L.sleep(400);

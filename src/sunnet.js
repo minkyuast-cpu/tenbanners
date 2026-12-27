@@ -81,13 +81,32 @@ function row(id, s, hall) {
     dead: s.dead === 1 || s.hp === 0, active: s.active === 1 && at <= N.now() + 10000 && N.now() - at < 30000,
     ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + D.sunRaid.lobby, at + 10000) ? s.stop : 0 };
 }
+// 첫날 종료 뒤 늦은 전송으로 표의 합이 달라졌다. 확정된 한 좌석만 대조한다.
+// 표시 이름, 현재 챔프, 기여 순위와 무관하며 계정 번호나 저장 표를 코드에 싣지 않는다.
+var firstSeat = '';
+function ticket(r) { return KEY + '|' + r.d + '|' + r.id + '|' + r.joined; }
+function closedFirst(r) { return r.d === 0 && N.now() >= FIRST + D.sunRaid.lobby + D.sunRaid.intro + D.sunRaid.length + 12000; }
+function markFirst(r) {
+  if (closedFirst(r)) r.settled = firstSeat === ticket(r) ? 1 : -1;
+  return r;
+}
+function verifyFirst(list) {
+  return Promise.all(list.map(function (r) {
+    if (!closedFirst(r) || firstSeat) return markFirst(r);
+    var k = ticket(r);
+    return digest(k).then(function (tag) {
+      if (tag === '0972cfa551d6db0f53e95dcbb25faa8a2c9edc8eac363f0fd89a922fc66a8be1') firstSeat = k;
+      return markFirst(r);
+    });
+  }));
+}
 function rows(snap) {
   var by = Object.create(null);
   (snap.docs || []).forEach(function (doc) {
     var h = docData(doc), r = row(doc.id, h && h.lv && h.lv.sun, h);
     if (r && (!by[r.id] || by[r.id].at < r.at)) by[r.id] = r;
   });
-  return Object.keys(by).sort().map(function (k) { return by[k]; });
+  return Object.keys(by).sort().map(function (k) { return markFirst(by[k]); });
 }
 function query(db) { return db.collection('hall').where('lv.sun.key', '==', KEY); }
 N.read = function () {
@@ -95,7 +114,7 @@ N.read = function () {
   if (!valid(o)) return Promise.reject(error('offline'));
   return N.clock().then(function () { return timeout(query(o.db).get({ source: 'server' })); }).then(function (s) {
     if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) throw error('offline');
-    return rows(s);
+    return verifyFirst(rows(s));
   });
 };
 // 입장과 수정은 모두 해당 계정 한 장의 트랜잭션이다. 다른 창이 자리를 넘겨받으면 예전 창은 쓸 수 없다.
@@ -131,7 +150,7 @@ N.claim = function (day, saveKey, special) {
   var owner = { id: D.Online.uid, db: D.Online.db };
   function entitled(rows) {
     var result = D.sunRaid.cleared(rows);
-    if (!result || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
+    if (!result || result.unconfirmed || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
     if (result.list.filter(function (r) { return r.claimed; }).length > 1) return false;
     return !!(result.winner && result.winner.id === owner.id) === (special !== false);
   }
@@ -142,6 +161,11 @@ N.claim = function (day, saveKey, special) {
       var me = row(owner.id, old);
       if (!me || me.d !== day || !entitled(confirmed) || (old.prize && old.prize !== saveKey) ||
           (old.claim && old.claim !== saveKey)) throw error('claim');
+      // 일반 검 수령을 먼저 기록한 당첨자도 처음 받았던 저장에서만 교환한다.
+      if (special !== false && old.prize === saveKey && !old.claim &&
+          confirmed.some(function (r) { return r.id === owner.id && r.settled === 1; })) {
+        return Object.assign({}, old, { claim: saveKey });
+      }
       if (old.prize || old.claim) {
         if (!!old.claim !== (special !== false)) throw error('claim');
         return;
@@ -202,11 +226,15 @@ function date(s) {
   return s;
 }
 // 이번 회차의 추첨 제외 명단은 전당의 지휘관 이름을 기준으로 대조하고, 입장 기록에는 자격만 남긴다.
+function digest(s) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (data) {
+    return Array.from(new Uint8Array(data), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  });
+}
 function drawSeat(h) {
   var name = typeof h.name === 'string' ? h.name.trim().normalize('NFC') : '';
   if (!name) return Promise.resolve(0);
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(KEY + '|' + name)).then(function (data) {
-    var tag = Array.from(new Uint8Array(data), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  return digest(KEY + '|' + name).then(function (tag) {
     return tag === '02148a58d26b3d2762472ebd6e701f2e80ba6f33020890a0e94bc0dd3a6b161a' ? 1 : 0;
   });
 }

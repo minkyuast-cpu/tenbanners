@@ -4,11 +4,13 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var id = 'sword.asura', sid = 'asura_dance', key = 'raid:sun1227';
 var trueId = 'sword.trueasura', trueSid = 'asura_true', trueKey = 'raid:sun1227true';
-var beats = [.25,.39,.51,.62,.72,1.08];
+var beats = [.32,.48,.61,.72,.81,1.30];
+// 앞의 다섯 칼은 매번 방어를 뺀 한 타의 40%씩 나눠 쓴다. 마지막 검은 한 번에 친다.
+// tools/h_bladepower.js로 같은 공격·마공과 표적에서 직격 필살기들의 중앙값과 견준다.
 var skill = D.SKILLS[sid] = {
-  name:'아수라파천무', mp:12, tick:55, cd:13, rng:[1,3], tg:'enemy', fx:'slash', ic:'asura',
-  beats:beats, eff:beats.map(function (_,i) { return {t:'dmg',m:i===5?1.45:.38,b:i}; }).concat([{t:'gauge',v:-25,b:5}]),
-  desc:'세 칸 안의 적 하나를 다섯 번 벤다(각 38%). 마지막 한 칼로 내려쳐 145% 피해를 주고 행동 게이지를 25 깎는다.'
+  name:'아수라파천무', ult:true, weaponUlt:true, mp:0, tick:40, cd:0, rng:[1,3], tg:'enemy', fx:'slash', ic:'asura',
+  beats:beats, eff:beats.map(function (_,i) { return i===5 ? {t:'dmg',m:1.93,b:i} : {t:'dmg',m:.60,hitShare:.40,b:i}; }).concat([{t:'gauge',v:-25,b:5}]),
+  desc:'세 칸 안의 적 하나를 다섯 번 벤다. 검을 모아 한 번에 내려찍고 적의 행동 게이지를 25 깎는다.'
 };
 // 같은 여섯 박자를 쓴다. 마지막의 행동 게이지 감소는 피해 배율과 분리한다.
 var trueSkill = D.SKILLS[trueSid] = Object.assign({},skill,{
@@ -16,11 +18,11 @@ var trueSkill = D.SKILLS[trueSid] = Object.assign({},skill,{
   eff:skill.eff.map(function(e){return Object.assign({},e,e.t==='dmg'?{afterDef:1.5}:{});}),
   desc:'세 칸 안의 적 하나를 다섯 번 베고 내려친다. 여섯 번 모두 아수라파천무 피해의 1.5배. 마지막 한 칼로 행동 게이지를 25 깎는다.'
 });
-var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,skill:sid},from:key,
+var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,ult:sid},from:key,
   lore:'한빛탑 위로 검은 구름이 걷히자 칼 다섯 자루가 땅에 꽂혔다. 여섯 번째는 이미 내 손에 있었다.'};
 // 식별자로 찾아 입고 강화할 수 있지만 전설 뽑기·상점·드롭 목록을 만드는 열거에는 들어가지 않는다.
 Object.defineProperty(D.UNIQ.sword,'asura',{value:sword,enumerable:false});
-var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,skill:trueSid},from:trueKey,
+var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,ult:trueSid},from:trueKey,
   lore:'불꽃이 사그라든 뒤에도 칼날에 푸른빛이 감겼다. 검을 한 번 휘두르자 갑천에 비친 달이 여섯 조각으로 갈라졌다.'});
 Object.defineProperty(D.UNIQ.sword,'trueasura',{value:trueSword,enumerable:false});
 function has(s,rare) { return !!(s && s.chars && D.legFound(s,rare===true?trueId:id)); }
@@ -33,6 +35,36 @@ function grant(s,rare) {
   s.lock[item] = 1;
   return true;
 }
+// 서버가 원래 저장의 당첨을 확인한 뒤에만 호출한다. 도감의 발견 기록과 실물은 구분한다.
+function owns(s,rare) { return D.legFound(s,rare?trueId:id) === 2; }
+function restore(s) {
+  if (!s || !s.chars || !s.gear || !s.sunClaimKey) return false;
+  if (owns(s,true)) return true;
+  var slots=[];
+  function check(w,ch) {
+    var g=w && D.gear(w);
+    if (g && g.core===id) slots.push({w:w,ch:ch});
+  }
+  Object.keys(s.gear).forEach(function(w){ if(s.gear[w]>0)check(w,null); });
+  D.charList(s).forEach(function(c){ check(c.w,c); });
+  if (slots.length>1) return false;
+  var slot=slots[0], old=slot&&slot.w, next=old&&trueId+old.slice(id.length);
+  if (slot) {
+    if (!D.gear(next) || (!slot.ch && s.gear[old]!==1)) return false;
+    if (slot.ch) slot.ch.w=next;
+    else { delete s.gear[old]; s.gear[next]=1; }
+    if (s.gh && s.gh[old]) { s.gh[next]=s.gh[old]; delete s.gh[old]; }
+    if (s.lock) delete s.lock[old];
+  } else {
+    next=trueId;
+    var drop=D.lootPut(s,next,{at:'고대신 김썬규 토벌'});
+    if (!drop || drop.sold) return false;
+  }
+  (s.lock||(s.lock={}))[next]=1;
+  (s.lootGot||(s.lootGot={}))[trueKey]=1;
+  delete s.lootGot[key];
+  return true;
+}
 function info(s,rare) {
   var item=rare===true?trueSword:sword, move=rare===true?trueSkill:skill;
   var L = s && s.party && s.chars ? D.partyL(s) : 55, a = D.gearAt(D.gear(rare===true?trueId:id),L);
@@ -40,10 +72,21 @@ function info(s,rare) {
     stats:'공격력 +'+a.pow+' · 치명타 +'+Math.round(a.crit*100)+'% · 행동 회복 +'+Math.round(a.spd*100)+'% (Lv'+L+' 검 병과 기준)',
     level:L,pow:a.pow,crit:a.crit,spd:a.spd,
     extra:'강화 실패 시 파괴되지 않음 · 판매 및 제물 불가',
-    cost:'마나 '+D.skMp(move)+' · 기본 재사용 '+move.cd+'초',
+    cost:'필살 게이지 100% · 마나 소모 없음',
     desc:move.desc};
 }
-D.asura = {id:id,sid:sid,trueId:trueId,trueSid:trueSid,grant:grant,has:has,info:info,preview:preview};
+// 장착 중에만 바꾼다. 개인 필살기와 초월 때 넘겨줄 기술은 저장에 그대로 남긴다.
+function weaponUlt(w) {
+  var g=w&&D.gear(w);
+  return g&&g.fx&&g.fx.ult||null;
+}
+var cmd=D.cmdSpec;
+D.cmdSpec=function(ch){
+  var u=cmd.apply(this,arguments), k=ch && weaponUlt(ch.w);
+  if(u && k && D.BAL.ult!==false) u.ult=k;
+  return u;
+};
+D.asura = {weaponUlt:weaponUlt,id:id,sid:sid,trueId:trueId,trueSid:trueSid,grant:grant,has:has,owns:owns,restore:restore,info:info,preview:preview};
 
 // 실전과 같은 기술 표·시계·연출. 공지에서도 열리므로 저장과 본편 시뮬레이션은 참조만 한다.
 function preview(rare) {
@@ -68,8 +111,8 @@ function preview(rare) {
       if (!o.isConnected) return;
       var dt = Math.max(0,Math.min(.05,(now-last)/1000)); last = now;
       if (v.W !== cv.clientWidth || v.H !== cv.clientHeight) v.resize();
-      v.k0 = v.kb = v.k = v.W/176;
-      v.cam.x = 0; v.cam.y = (144-v.H/v.k)/2;
+      v.k0 = v.kb = v.k = Math.min(v.W/176,v.H/146);
+      v.cam.x = (176-v.W/v.k)/2; v.cam.y = (144-v.H/v.k)/2-9;
       r.sim.update(dt);
       if (!fired && r.sim.t >= .4) { fired = true; r.cast(); }
       v.frame(dt,r.sim.drain());
@@ -234,7 +277,7 @@ function blade(g,rare){
   g.save();g.imageSmoothingEnabled=true;g.rotate(Math.PI/2);g.drawImage(rare?trueSteel:steel,-28.3,-5.5,28.55,11);g.restore();
 }
 
-// 표적 둘레에 걸린 다섯 칼이 베는 박자마다 하나씩 사라지고 남은 자리에 한 자루가 떨어진다.
+// 표적을 향해 검을 하나씩 날리고 마지막 한 자루로 땅을 가른다.
 var X = D.skfx;
 if (!X) return;
 var gold = '#ffbc4c', red = '#ff4349', white = '#fff9ce', pi = Math.PI;
@@ -371,22 +414,85 @@ function tongue(g,x,y,h,w,z){
   }
   g.restore();
 }
-paint('asuraHalo',1,function(g,p,f,time,V,x,y){
+// 하늘에 걸린 검 다섯이 표적을 한 번씩 관통한다. 마지막 검은 다섯 번째 타격을 확인하고 빼낸다.
+paint('asuraEclipse',0,function(g,p,f,time,V){
+  var a=p.track;if(a.cancel||simple(V))return;
+  var done=a.end!=null,t=f*p.dur,fall=done?cap((V.gclk-a.end)/.65):0;
+  var draw=a.n===5?cap((V.gclk-a.at[4])/(beats[5]-beats[4])):done?1:0;
+  var r=cap(t/.29)*(15+a.n*.85+draw*5)*(1-cap((draw-.77)*4.35));
+  g.translate(a.x*16+8,a.y*16+7);
+  if(!done&&r>.1){
+    g.save();g.translate(0,-27+draw*4);
+    glow(g,0,0,r*1.85,a.rare?'#3b2cfef2':'#ef201ad9');
+    g.fillStyle='#100822';g.beginPath();g.arc(0,0,r,0,pi*2);g.fill();
+    g.strokeStyle=a.rare?'#a8fbff':rim;g.lineWidth=.9;g.stroke();
+    g.rotate(t*.7);
+    for(var i=0;i<5;i++){
+      g.rotate(pi*.4);
+      var lit=i<a.n;
+      g.strokeStyle=lit?white:'#bf566f';g.lineWidth=lit?1.2:.48;
+      g.beginPath();g.arc(0,0,r+2,.02,1.12);g.stroke();
+      if(lit)fill(g,a.rare?'#6bfaff':gold,[r-2,0,r+4,-1.8,r+11,0,r+4,1.8]);
+    }
+    g.restore();
+  }
+  if(!done||fall>=1)return;
+  // 충격파는 발밑에서만 퍼져 피해 숫자를 가리지 않는다.
+  g.scale(1,.36);g.globalAlpha*=1-fall*fall;
+  for(var j=0;j<(a.rare?3:2);j++){
+    var q=cap(fall*1.45-j*.17),dist=6+(1-Math.pow(1-q,3))*(55-j*9);
+    if(!q||q>=1)continue;
+    g.save();g.rotate(j+fall*.4);g.lineWidth=(1-q)*4+.4;
+    g.strokeStyle=j===2?'#8afbff':j?white:ember;
+    for(var k=0;k<6;k++){
+      g.rotate(pi/3);g.beginPath();g.arc(0,0,dist,.1,.95);g.stroke();
+      fill(g,g.strokeStyle,[dist-3,0,dist,-2,dist+8*(1-q),0,dist,2]);
+    }
+    g.restore();
+  }
+});
+paint('asuraHalo',1,function(g,p,f,time,V){
   var a=p.track;if(a.cancel||a.n===6)return;
-  var small=simple(V),t=f*p.dur,u=cap(t*7),r=V.calmN?18:19+10*(1-u);
-  g.translate(a.x*16+8,a.y*16+5);
-  g.globalAlpha*=u;
-  for(var i=a.n;i<5;i++){
-    g.save();g.rotate(((i*2)%5)*pi*.4+pi*.2+(V.calmN?0:(1-u)*.52));
-    g.translate(0,-r);g.scale(.64,.64);
-    if(!small)glow(g,0,-9,20,'#ee203ed0');
-    blade(g,a.rare);g.restore();
+  var small=simple(V),t=f*p.dur,u=cap(t*7);
+  g.translate(a.x*16+8,a.y*16+5);g.globalAlpha*=u;
+  if(!small){
+    for(var i=0;i<5;i++){
+      var age=i<a.n?V.gclk-a.at[i]:0;
+      if(age>.12)continue;
+      var angle=[-1.05,1.05,-.55,.55,0][i],swing=i<a.n?1:Math.pow(cap((t-beats[i]+.14)/.14),2);
+      g.save();g.rotate(angle*(1+.18*(1-u)));
+      var pos=(-30-(1-u)*12)*(1-swing)+swing*(10+age*147);
+      g.translate(0,pos);g.globalAlpha*=1-cap(age/.12);
+      if(swing>.01){
+        fill(g,a.rare?'#7affffd0':'#ff8031ce',[-2,-4,0,-34-25*swing,2,-4,0,1]);
+        fill(g,white,[-.45,0,0,-45,.45,0]);
+      }
+      g.scale(.74,.74);blade(g,a.rare);g.restore();
+    }
   }
   if(a.n===5){
-    var v=cap((t-beats[4])/(beats[5]-beats[4]));
-    g.translate(0,V.calmN?-13:-18+24*Math.pow(v,5));g.scale(1.33,1.33);
-    if(!small){glow(g,0,-12,30,'#f633149a');tongue(g,0,-15,21,6,Math.sin(t*12));}
-    blade(g,a.rare);
+    var v=cap((V.gclk-a.at[4])/(beats[5]-beats[4]));
+    var rise=V.calmN?0:Math.sin(pi*cap(v*1.22)*.5);
+    var chop=V.calmN?0:Math.pow(cap((v-.68)/.32),3);
+    g.translate(0,small?-13:-12-7*rise+26*chop);
+    if(!small){
+      var span=cap(v*3)*(1-chop);
+      glow(g,0,-12,30,a.rare?'#438affbf':'#f633149a');
+      // 검집처럼 맞물렸던 두 날개가 벌어졌다가 검끝으로 접힌다.
+      for(var h=-1;h<=1;h+=2){
+        g.save();g.scale(h,1);g.translate(0,-18);
+        for(var j=0;j<(a.rare?5:3);j++){
+          var w=span*(1-j*.11);
+          g.save();g.rotate(j*.21-.32*rise);g.scale(w,w);
+          fill(g,coal,[0,0,18,-6,44,-18,37,-5,17,2]);
+          fill(g,a.rare?'#2384ee':red,[1,0,16,-5,43,-17,31,-6,15,1]);
+          fill(g,a.rare?'#bcffff':white,[3,0,22,-8,43,-17,25,-8]);
+          g.restore();
+        }
+        g.restore();
+      }
+    }
+    g.scale(small?1:1.35+rise*.42,small?1.1:1.36+rise*.58);blade(g,a.rare);
   }
 });
 // 칼날이 지나간 면은 안쪽부터 식는다. 잔상은 다음 베기까지 짧게만 유지한다.
@@ -500,9 +606,10 @@ paint('asuraTide',1,function(g,p,f,time,V){
     g.restore();
   }
 });
-var swordFx=X.reg(sid,{tier:3,cast:function(c){
-  c.pose('back',.25,3);
+var swordFx=X.reg(sid,{tier:4,cast:function(c){
+  c.pose('back',beats[0],3);
   var a=c.asura={x:c.cx,y:c.cy,n:0,at:[],rare:c.id===trueSid};
+  if(!simple(c.V))c.fx('asuraEclipse',{x:a.x,y:a.y,track:a,dur:beats[5]+.68});
   if(a.rare&&!simple(c.V))c.fx('asuraTide',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
   c.fx('asuraRift',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
   if(!c.lite)c.fx('asuraScript',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
@@ -515,11 +622,12 @@ var swordFx=X.reg(sid,{tier:3,cast:function(c){
   c.fx('asuraEdge',{x:x,y:y,i:i,fin:last,rare:a&&a.rare,dur:last ? .84 : .21});
   if(!last){
     if(i===0||i===3)c.lunge().sfx('slash');
-    if(i===4)c.pose('hop',.36,6);
+    if(i===4)c.pose('hop',beats[5]-beats[4],6);
     return;
   }
   if(!simple(c.V))c.spray(x,y,[gold,red,white],20,-pi/2,1.35,{spd:64,grav:140,life:.6,size:1.5});
-  c.shake(.18).stop(.06).boom('quakeHit');
+  if(!simple(c.V))c.shake(.18).stop(.06);
+  c.boom('quakeHit');
 }});
-X.reg(trueSid,{tier:3,cast:swordFx.cast,beat:swordFx.beat,cancel:swordFx.cancel});
+X.reg(trueSid,{tier:4,cast:swordFx.cast,beat:swordFx.beat,cancel:swordFx.cancel});
 })(DS);

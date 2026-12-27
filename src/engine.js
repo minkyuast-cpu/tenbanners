@@ -1032,6 +1032,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
           if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
           // 고정 방어를 먼저 뺀다. 방어가 높은 적에게도 같은 공격의 피해 배율을 지킨다.
+          if (e.hitShare) d = Math.max(1, Math.round(d * e.hitShare));
           if (e.afterDef) d = Math.round(d * e.afterDef);
           d = hallHit(d);
           if (part) pool = o.pools[v.id] = {total:d};
@@ -1785,6 +1786,7 @@ P.estDmg = function (u, v, e, item) {
   if (u.fx && u.fx.bossDmg && v.role === 'boss') d *= 1 + u.fx.bossDmg;
   if (v.st && v.st.mark) d *= 1 + (v.st.mark.p || 20) / 100;      // 2.2.6 표식
   if (e.vs && vsHit(v, e.vs)) d *= e.vx || 1.5;      // 2.2.6 맞물림 (둔화 · 화상 · 젖음 · 표식 …)
+  if (e.hitShare) d = Math.max(1, Math.round(d * e.hitShare));
   return e.afterDef ? d * e.afterDef : d;
 };
 // 2.2.6: 화상 · 중독이 남은 시간 동안 깎을 어림 (보스는 4분의 1 · 시간도 절반)

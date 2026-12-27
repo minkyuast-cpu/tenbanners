@@ -248,7 +248,7 @@ function forgeOpen(ref, opt) {
   var offers = [];
   enhOpen = o;
   // 7.0.1 (주인의 말): 강화할 때마다 「부적 바르고」와 「그냥」을 고른다. 바른 부적은 성공해도 사라진다
-  function canProt(g) { return s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
+  function canProt(g) { return g.enh < DS.protMax && s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
   function twoBtns(g, w, ids, r) {      // [부적 바르고, 그냥] 두 단추 (부적이 없거나 부서지지 않는 장비면 하나)
     var c = enhCostOf(g), poor = s.gold < c, off = poor ? ' disabled' : '', pay = '<i>' + (poor ? '골드 부족 ' : '') + fmtN(c) + '골드</i>', step = '<i>+' + g.enh + ' → +' + (g.enh + 1) + '</i>';
     if (!canProt(g)) return '<button class="btn gold wide" id="' + ids[1] + '"' + off + '>' + w + ' <small class="bsub">' + step + '<i>' + r + '%</i>' + pay + '</small></button>';
@@ -268,7 +268,8 @@ function forgeOpen(ref, opt) {
   // 값 줄 + 강화 단추 (골드가 모자라면 단추를 끄고 까닭을 적는다)
   function enhPay(g) {
     var c = enhCostOf(g), r = DS.enhRate(g), poor = s.gold < c;
-    return '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
+    return (g.enh >= DS.protMax && !DS.enhSafe(g) ? '<p class="lock">+16부터는 보호 부적을 쓸 수 없어요. 실패하면 장비가 부서져요.</p>' : '') +
+      '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
       (poor ? '<p class="lock">골드가 모자라다</p>' : '') + twoBtns(g, '강화', ['protEnh', 'yesEnh'], r) + (canProt(g) ? '<p class="hint sm">바른 부적은 성공해도 사라진다.</p>' : '');
   }
   // 잠금·유니크·전설·고단계: 굴리기 전에 붉은 단추로 한 번 더 (2.8.0 에는 없던 확인 — audit F4)
@@ -378,6 +379,7 @@ DS.forgeOpen = forgeOpen;      // 가방 자세히 창(loot.js)이 쓴다
 function enhTag(g) { var r = DS.enhRate(g); return r ? '<small class="enht">다음 <b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b> 성공 <b>' + r + '%</b></small>' : '<small class="enht">최고 단계 +' + g.enh + '</small>'; }
 // 2.30.0: 한 줄에 「지금 → 다음」과 실패하면 어떻게 되는지를 바로 보인다
 function fgStep(g, pn) {
+  if (g.enh >= DS.protMax) pn = 0;
   var r = DS.enhRate(g); if (!r) return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><i class="fgk">끝까지 올렸어요</i></small>';
   var safe = DS.enhSafe && DS.enhSafe(g);
   return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><em aria-hidden="true">→</em><b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b><i class="fgk ' + (safe ? 'ok' : pn ? 'amb' : 'warn') + '">' + (safe ? '실패해도 남아요' : pn ? '부적 쓰면 남아요' : '실패하면 부서져요') + '</i></small>';
@@ -396,7 +398,7 @@ function forge(parent, sl0) {
     html += '<p class="mggist fggist"><i>' + W + '</i>한 단계마다 ' + (sl === 'a' ? '방어·마방' : '공격·마공') + ' <b>+' + per + '%</b>. ' + (DS.ENH.safe ? '+' + DS.ENH.safe + '까지는 실패해도 남아요.' : '실패하면 부서져요.') + '</p>';
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
-      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
+      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>+15까지 사용 가능. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
       '<p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
@@ -714,6 +716,10 @@ function trChips(who, bfl) {
 // 필살기: 이름 한 줄 (누르면 자세히)
 function ultChip(who, key) {
   var s = G.save; if (!who || !DS.ULT || !DS.ultFor) return '';
+  var ch = DS.asura && DS.charList(s).find(function(c){ return c.w && DS.asura.weaponUlt(c.w) && DS.bearer(s,c) === who; });
+  var blade = ch && DS.asura.weaponUlt(ch.w);
+  if (blade) return foldBtn('ult'+key,'<span class="ulc">✦ '+esc(DS.SKILLS[blade].name)+'</span>', '무기 필살기') +
+    (FOLD['ult'+key] ? '<div class="fold-in"><p>'+esc(DS.SKILLS[blade].desc)+' 검을 벗으면 원래 필살기로 돌아와요.</p>'+ultBlock(who)+'</div>' : '');
   var id = DS.ultFor(s, who), S = id && DS.SKILLS[id]; if (!S) return '';
   var on = !!(DS.ultAwake && DS.ultAwake(who)), fk = 'ult' + key;
   return foldBtn(fk, '<span class="ulc' + (on ? '' : ' lk') + '">✦ ' + esc(S.name) + '</span>', on ? '타고난 필살기' : '타고난 필살기. 개인 5단에 깨어난다') + (FOLD[fk] ? '<div class="fold-in">' + ultBlock(who) + '</div>' : '');
@@ -2391,13 +2397,13 @@ function charSheet(id, parent) {
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
     var t = DS.tierOfL(ch.L), skl = bw && DS.ascOk(bw) ? DS.charSkills(ch).map(function (k) { return [k, 1]; }) : c.skills, nHas = skl.filter(function (sk) { return t >= sk[1]; }).length;      // 7.4.0: 11단은 실제로 쓰는 기술을 모두 보인다
     var weapon = DS.gear(ch.w), asura = DS.asura && weapon && (weapon.core === DS.asura.id || weapon.core === DS.asura.trueId);
-    if (asura) { skl = [[weapon.fx.skills[0], 1]].concat(skl); nHas++; }
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
+    if (asura) auto.unshift('무기 필살기 · '+DS.SKILLS[weapon.fx.ult].name);
     html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
-      if (asura) html += '<button class="btn small" data-asura-watch>'+esc(weapon.name)+' · 기술 보기</button>';
+      if (asura) html += '<button class="btn small" data-asura-watch>'+esc(DS.SKILLS[weapon.fx.ult].name)+' · 필살기 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
@@ -3105,7 +3111,7 @@ function tabHelp() {
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 대화공단 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
+      '+15까지는 <b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
       '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. <b>골라서 팔기</b>에서 <b>전설</b>을 누르면 강화한 전설까지 모두 고른다. <b>보통</b>과 <b>유니크</b>는 강화했거나, 옵션이 아주 좋거나, 지금 입은 것보다 좋은 장비를 남긴다. <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 등급으로 고를 때는 잠근 장비와 유품이 빠진다. 남길 장비는 체크를 풀고 아래 붉은 단추로 목록과 금액을 확인한다.']],
     ['성장과 합일', 0, [

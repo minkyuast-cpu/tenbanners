@@ -60,7 +60,7 @@ module.exports = async function (page, shot, L) {
     var o = [].slice.call(document.querySelectorAll('#app .ov')).pop(), b = o.querySelector('[data-bpull="1"]'), od = o.querySelector('[data-pfold="bldodds"]'), lk = o.querySelector('.bldlink'), lr = lk.getBoundingClientRect();
     return { top: b.getBoundingClientRect().top, board: !!o.querySelector('.bldboard'), od: od ? od.innerText.replace(/\s+/g, ' ') : '', lkH: lr.height, lkTop: lr.top, vh: innerHeight, sw: document.documentElement.scrollWidth, txt: o.innerText };
   });
-  A(c.top < 620 && !c.board && /일반 37%/.test(c.od) && /유니크 30%/.test(c.od) && /전설 25%/.test(c.od) && /부적 8%/.test(c.od), 'blades: draw buttons on the first screen (top ' + Math.round(c.top) + '); the four rates stay on one line 「' + c.od + '」');
+  A(c.top < 620 && !c.board && /일반 41%/.test(c.od) && /유니크 30%/.test(c.od) && /전설 25%/.test(c.od) && /부적 4%/.test(c.od), 'blades: draw buttons on the first screen (top ' + Math.round(c.top) + '); the four rates stay on one line 「' + c.od + '」');
   A(c.lkH <= 64 && c.lkTop < c.vh && c.sw <= 390 && !bad(c.txt), 'blades: the 전설 도감 link is one row on the first screen (h ' + Math.round(c.lkH) + ')');
   await shot('blades');
   await ev(() => { [].slice.call(document.querySelectorAll('#app .ov')).pop().querySelector('[data-pfold="bldodds"]').click(); }); await sleep(300);

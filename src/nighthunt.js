@@ -33,7 +33,7 @@ DS.moonFix = function (s) {
 };
 DS.moonGold = function (save, step) { var M = DS.MOON; return Math.round((M.gold0[0] + M.gold0[1] * Math.max(1, DS.partyL(save))) * (M.pay[step] || 0)); };
 // 붉은 달 무리 하나를 잡았다 (순수). 돌려주는 것: null 또는 { k, step: 새로 넘은 단계(0부터) 또는 -1, gold, prot, tk }
-DS.moonKill = function (save) {
+DS.moonKill = function (save, rnd) {
   if (!DS.isBlood(save)) return null;
   DS.moonFix(save);
   var M = DS.MOON, n = DS.nightNo(save), m = save.moon;
@@ -44,7 +44,7 @@ DS.moonKill = function (save) {
     m.r |= 1 << i; out.step = i;
     var g = DS.moonGold(save, i); if (g) { save.gold = (+save.gold || 0) + g; out.gold += g; }
     if (i === M.steps.length - 1) {
-      if (DS.giveItem) out.prot += DS.giveItem(save, 'prot', 1) || 0;
+      if (DS.giveItem && (!m.tk || (rnd || Math.random)() < DS.protFieldChance)) out.prot += DS.giveItem(save, 'prot', 1) || 0;
       if (!m.tk) { m.tk = 1; save.tickets = (+save.tickets || 0) + 1; out.tk = 1; }
     }
   }
@@ -120,7 +120,7 @@ if (roll0) DS.rollDrop = function (save, e, rnd) {
   var hit = null;
   if (e && e.night && !e.boss) {
     var c = {}; for (var k in e) c[k] = e[k]; c.dk = (e.dk > 0 ? e.dk : 1) * (e.blood ? DS.MOON.drop : DS.NIGHT.drop);
-    if (e.blood && save && !e.sum) hit = DS.moonKill(save);
+    if (e.blood && save && !e.sum) hit = DS.moonKill(save, rnd);
     e = c;
   }
   var out = roll0.call(this, save, e, rnd);
@@ -175,7 +175,7 @@ DS.moonShow = function (hit) {
   if (hit.step < 0) return;
   var bits = []; if (hit.gold) bits.push('골드 +' + U.fmtN(hit.gold)); if (hit.prot) bits.push('강화 보호 부적 +' + hit.prot); if (hit.tk) bits.push('모집권 +1');
   var last = hit.step === DS.MOON.steps.length - 1;
-  band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · '), 3000);
+  band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · ') || '사냥 ' + hit.k + '마리 달성', 3000);
   U.A(last ? 'star' : 'rare');
   if (U.persist) U.persist();
 };

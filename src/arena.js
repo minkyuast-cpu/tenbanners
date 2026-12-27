@@ -294,6 +294,9 @@ DS.arenaChampRow = function (id, d) {
   // 초월 필살기는 일반 필살기 목록에 없어 옛 전당 기록의 ul이 비어 있다.
   // 위에서 병과와 레벨을 확인한 조합만으로 복원한다. 문서가 지정한 필살기는 쓰지 않는다.
   if (tk) row.ult = DS.ASC[tk].ul;
+  // 옛 전당 문서도 검사한 무기에서 필살기를 복원한다. 일반 기술로 중복 등록할 수 없다.
+  var blade = DS.asura && DS.asura.weaponUlt(row.w);
+  if (blade && DS.BAL.ult !== false) row.ult = blade;
   row.pow = DS.power(DS.arenaChampSpec(row));      // 올린 전투력은 믿지 않는다 — 걸러 낸 값으로 다시 잰다
   return row;
 };

@@ -4947,7 +4947,7 @@ html body #app#app .hk.none.fzw .hkn { color: #f6cf57; }
 #ultcut.grand .uct small { color: #ffe9a0; }
 #ultcut.asc .uct { gap: 4px; }
 #ultcut.asc .uct small { font-size: 14px; line-height: 1.15; }
-#ultcut.asc .ucn b { font-size: clamp(19px, 6vw, 25px); line-height: 1.15; }
+#ultcut .ucn.weapon b, #ultcut.asc .ucn b { font-size: clamp(19px, 6vw, 25px); line-height: 1.15; }
 @media (max-width: 359px) { #ultcut.asc .uci { display: none; } }
 #ultcut.grand .ucg { position: absolute; right: 52px; top: 50%; width: 90px; height: 90px; margin-top: -45px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 190, .55), rgba(246, 207, 87, .15) 45%, transparent 70%); opacity: 0; pointer-events: none; }
 #ultcut.grand.on .ucg { animation: ucGrand calc(var(--ud) * .8) calc(var(--ud) * .1) ease-out both; }

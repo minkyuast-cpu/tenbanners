@@ -9,7 +9,8 @@ module.exports = async function (p,shot,L) {
   A(await ev(()=>{const b=document.querySelector('.asura-preview .bagtrade'); return b.getBoundingClientRect().bottom<=innerHeight;}),'아래 닫기까지 한 화면');
   await shot('preview');
   await tap('.asura-preview [data-replay]');
-  await L.sleep(1250);
+  await L.sleep(1250);await shot('gather');
+  await L.sleep(570);
   await shot('impact');
   await tap('.asura-preview .nav-exit');
   A(await ev(()=>!document.querySelector('.asura-preview') && !DS.G.save),'시연 후 저장 없음');

@@ -181,6 +181,8 @@ DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
   if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || g.enh >= DS.ENH.max) return null;
   if (!ch && !(save.gear[id] > 0)) return null;
+  // 이전 화면의 보호 요청을 무방비 강화로 바꾸지 않는다.
+  if (ref.prot && g.enh >= DS.protMax) return null;
   var cost = DS.enhCost ? DS.enhCost(g) : 0;
   if (cost && !((save.gold || 0) >= cost)) return null;
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;

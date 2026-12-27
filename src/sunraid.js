@@ -165,8 +165,15 @@ R.draw=function(rows,d){
     if(ticket>=l&&ticket<from){a.winner=r;a.index=i;a.target=(l+r.dmg/2)/pool;}
     return {row:r,start:l/pool,end:from/pool};
   });
+  var settled=d===0&&a.list.some(function(r){return !!r.settled;});
+  if(settled){
+    // 명단이 일부만 왔거나 기존 특별 수령 기록과 충돌하면 다른 사람을 뽑지 않는다.
+    if(!tickets.some(function(r){return r.settled===1;})||a.list.some(function(r){return r.claimed&&r.settled!==1;})){
+      a.unconfirmed=true;a.winner=null;a.parts=[];return a;
+    }
+  }
   tickets.some(function(r,i){
-    if(!r.claimed)return false;
+    if(settled?r.settled!==1:!r.claimed)return false;
     a.index=i;a.winner=r;a.target=(a.parts[i].start+a.parts[i].end)/2;return true;
   });
   return a;

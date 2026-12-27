@@ -379,6 +379,7 @@ function build(id) {
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
+      else if (k === 'ult') { f.ult = X.ult; g.special.push('장착 중 필살기 교체 · ' + DS.SKILLS[X.ult].name); }
       else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
@@ -471,7 +472,7 @@ DS.gearScore = function (g, ch) {
   if (g.slot === 'w') s = (x.pow / 3.2) * 10 * (1 + (x.amp || 0) * 3) * (1 + (x.crit || 0) * 1.5) * (1 + (x.spd || 0) * 3) + (x.mp || 0) * 12 + (x.def || 0) * 0.5;
   else s = ((x.def || 0) + (x.res || 0) * 0.6 + (x.hp || 0) * 0.2) / 3.6 * 10 * (1 + (x.ad || 0) * 3) * (1 + (x.spd || 0) * 3) + (x.mp || 0) * 12;      // ad: 방어구 강화 (몸 전체의 방어·마방에 곱해지므로 무기 amp 처럼 무겁게)
   if (f) {
-    s += (f.drain || 0) * 60 + (f.rng ? 6 : 0) + (f.trait ? 5 : 0) + (f.passive ? 3 : 0) + (f.skills ? 5 : 0) + (f.mt ? 3 : 0) + ((f.hpm || 1) - 1) * 60 + (1 - (f.mvm || 1)) * 20 + (f.lead ? 4 : 0);
+    s += (f.drain || 0) * 60 + (f.rng ? 6 : 0) + (f.trait ? 5 : 0) + (f.passive ? 3 : 0) + (f.skills || f.ult ? 5 : 0) + (f.mt ? 3 : 0) + ((f.hpm || 1) - 1) * 60 + (1 - (f.mvm || 1)) * 20 + (f.lead ? 4 : 0);
     if ((e = f.eng)) s += (e.slay ? e.slay.undead * 16 : 0) + (e.hitSt ? ((e.hitSt.slow || 0) + (e.hitSt.poison || 0)) * 16 : 0) + (e.reflect || 0) * 20 + (e.killGauge || 0) * 0.15 + (e.teleRes || 0) * 20 + (e.bossDmg || 0) * 40 + (e.stRes || 0) * 6 + (e.mpRegen || 0) * 300
       + (e.killDrain || 0) * 250 + (e.pierce || 0) * 10 + (e.splash || 0) * 12 + (e.echo || 0) * 40 + (e.lone || 0) * 12 + (e.exec || 0) * 8 + (e.rage || 0) * 10 + (e.critX || 0) * 8 + (e.goldUp || 0) * 6
       + (e.healUp || 0) * 10 + (e.hpRegen || 0) * 600 + (e.killHp || 0) * 60 + (e.eva || 0) * 30 + (e.ultUp || 0) * 8 + (e.atkTick ? (1 - e.atkTick) * 40 : 0) + (e.immune ? 4 : 0) + (e.pair ? 3 : 0) - (e.curse || 0) * 800;
@@ -660,7 +661,7 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
   }
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
   //   얻는 곳: 붉은 달 · 깃술 조각 · 낮은 레벨로 이기기 · 근린공원 · 선물. 7.8.0 부터 팔지 않는다 (DS.protPrice 는 근린공원에서 넘친 부적을 골드로 돌려줄 때만 쓴다)
-  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
+  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '+15까지 강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 // 5.3.0: 마을이 전민동 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 전민동에 들어온다
@@ -967,12 +968,12 @@ DS.bountyReward = function (save, b, rnd) {
   out.push({ kind: 'bounty', id: 'bty' + b.id, n: 1, grade: 4, name: '현상금 달성', title: b.title || '', line: String(DS.BTY_TXT.done).replace('{title}', b.title || '') + (bits.length ? ', ' + bits.join(', ') : ''), gold: r.gold || 0, ticket: r.ticket || 0 });
   if (r.grade) { d = putGear(save, DS.rollGear({ L: b.L + 2, cat: r.cat, cats: rosterCats(save), grade: r.grade, boss: true, zone: b.z, save: save }, rnd), { at: zoneName(b.z) || b.title || '' }); if (d) { d.bounty = b.id; out.push(d); } }
   if (r.item) { d = rollItem(save, b.z, rnd, 2); if (d) out.push(d); }
-  var fid = DS.bountyFlag && DS.bountyFlag(save, rnd);      // 깃술 조각이 다 모였다 → 아직 없는 전설 장비 하나 + 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
+  var fid = DS.bountyFlag && DS.bountyFlag(save, rnd);      // 깃술 조각이 다 모였다 → 아직 없는 전설 장비 하나 + 절반 확률로 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
   if (fid) {
     var fg = DS.gear(fid);
     out.push({ kind: 'bounty', id: 'flag' + fid, n: 1, grade: 5, name: '깃술 조각', line: String(DS.BTY_TXT.flag).replace('{name}', fg ? fg.short : fid) });
     d = putGear(save, fid, { at: '깃술 조각' }); if (d) out.push(d);
-    var pn = DS.giveItem(save, 'prot', 2); if (pn) out.push({ kind: 'item', id: 'prot', n: pn, grade: 4, name: DS.ITEMS.prot.name });
+    var pn = rnd() < DS.protFieldChance && DS.giveItem(save, 'prot', 2); if (pn) out.push({ kind: 'item', id: 'prot', n: pn, grade: 4, name: DS.ITEMS.prot.name });
   }
   return out;
 };
@@ -1496,7 +1497,7 @@ function detail(id, redraw) {
     var rare = DS.asura && g.core === DS.asura.trueId, blade = DS.asura && (rare || g.core === DS.asura.id);
     var art = blade ? DS.asura.panel(rare) : DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '';
     var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + (blade ? ' asura-gear' : '') + '">' + U.navTitle('<h2>' + art + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
-    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.skills[0]].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.ult].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);

@@ -205,7 +205,7 @@ DS.ascOf = function (w) { return DS.ascOk && DS.ascOk(w) ? DS.ASC[w.tk] : null; 
 DS.ASC_UX = { mp: 30, cd: 10, tick: 45 };
 // 저장된 맹주가 아닌 실제로 나간 필살기에서 직업을 찾는다. 전당 상대와 옛 기록도 같은 이름을 쓴다.
 DS.ascUltJob = function (S) { var a = S && S.ult && S.asc && DS.ASC[S.zk]; return a ? a.t : ''; };
-DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].zk; };
+DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].weaponUlt && !DS.SKILLS[id].zk; };
 DS.ascUltSk = function (id) {      // 필살기 → 기술로 쓰는 짝 (xu_<필살기>)
   if (!DS.ascUltOk(id)) return null;
   var k = 'xu_' + id; if (own(DS.SKILLS, k)) return k;
