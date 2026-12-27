@@ -17,7 +17,7 @@ module.exports=async(p,shot,L)=>{
       try{
         for(const time of [0,90,190,320,490,690,900,1200,1720,2640]){
           f.advance(time);
-          b.paint({fight:f,time,now:start+time,u,peers:[],reach:8,hit:0,calm:false,battle:true,fade:0});
+          b.paint({fight:f,time,now:start+time,u,peers:[],radius:4,hit:0,calm:false,battle:true,fade:0});
         }
       }catch(e){errors.push([ul,e.stack.slice(0,240)])}
       if(!D.skfx.stat.runs[ul])missed.push(ul);

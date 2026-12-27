@@ -22,6 +22,13 @@ module.exports=async(p,shot,L)=>{
     const field=R.field;
     R.field=cv=>{
       const b=field(cv),paint=b.paint;
+      const g=cv.getContext('2d'),arc=g.arc;
+      g.arc=function(x,y,r){
+        const c=Math.min(cv.clientWidth/11,cv.clientHeight/14);
+        if(Math.abs(r-c*.53)<.01)window.artX=x/c-.5;
+        if(Math.abs(r-c*4)<.01)window.ringX=x/c-.5;
+        return arc.apply(this,arguments);
+      };
       b.paint=a=>{window.last=a;paint(a);};return b;
     };
   });
@@ -31,24 +38,33 @@ module.exports=async(p,shot,L)=>{
   A(await ev(()=>DS.sunRaid.red(last.p,last.u)&&last.p.push===2),'첫 낙뢰 경고');
   await at(4620);await shot('push');
   await at(5180);
-  A(await ev(()=>last.u.hp===DS.sunRaid.stats(last.u.hero).hp-508&&last.u.y===10&&document.querySelector('[data-heavy]').disabled),'두 칸 밀려 사거리 밖');
+  A(await ev(()=>last.u.hp===DS.sunRaid.stats(last.u.hero).hp-508&&last.u.y===10&&document.querySelector('[data-heavy]').classList.contains('dim')),'두 칸 밀려 사거리 밖');
   await move(5,8);await at(5440);await at(5650);
   await press('[data-light]');
-  A(await ev(()=>last.u.y===8&&last.u.kind===1&&last.u.dmg>0),'금색 선으로 돌아가 공격');
+  A(await ev(()=>last.u.y===8&&last.u.kind===1&&last.u.dmg>0),'금빛 원 안으로 돌아가 공격');
   await press('.sr-drill .sr-head button');await press('[data-practice]');
   await ev(()=>{window.base=now;});
-  await at(2120);await move(4,8);await at(2410);await at(4590);
+  await at(2120);await move(4,8);await at(2200);
+  A(await ev(()=>last.u.x===4&&last.fight.me.gauge<100&&artX>4&&artX<5),'이동 비용과 두 칸 사이 보행 프레임');
+  await at(2410);A(await ev(()=>Math.abs(artX-4)<.01),'한 칸 도착');
+  await at(4590);
   A(await ev(()=>last.u.focus===1&&last.u.dmg===0&&last.u.hp===DS.sunRaid.stats(last.u.hero).hp),'다시 시작해 직접 회피');
   await press('[data-heavy]');await at(4730);await shot('counter');
-  A(await ev(()=>last.u.kind===3&&last.u.dmg>0&&document.querySelector('[data-heavy]').disabled),'반격과 재사용 시간');
+  A(await ev(()=>last.u.kind===3&&last.u.dmg>0&&last.fight.state(1,4730).cd>0&&document.querySelector('[data-heavy]').classList.contains('dim')),'반격과 재사용 시간');
+  await at(6000);await shot('advance');
+  A(await ev(()=>ringX>2&&ringX<5),'보스가 이동하는 동안 사거리 원도 이동');
   for(let i=1;i<6;i++){
     await at(2100+4800*i);
+    if(i===1){await shot('second');A(await ev(()=>Math.abs(ringX-2)<.01),'경고에 맞춰 보스가 멈춤');}
     const safe=await ev(()=>{
-      for(let y=4;y<=8;y++)for(let x=1;x<10;x++)if(!DS.sunRaid.red(last.p,{x,y}))return [x,y,last.p.i];
+      const cells=[],u=last.u;
+      for(let y=4;y<14;y++)for(let x=0;x<11;x++)if(!DS.sunRaid.red(last.p,{x,y}))
+        cells.push([x,y,last.p.i,Math.hypot(x-u.x,y-u.y)]);
+      return cells.sort((a,b)=>a[3]-b[3])[0];
     });
     A(safe[2]===i,'실전과 같은 공격 '+(i+1));
     await move(...safe);
-    for(let j=1;j<=9;j++)await at(2100+4800*i+155*j);
+    for(let j=1;j<=9;j++)await at(2100+4800*i+180*j);
     await at(4600+4800*i);
     A(await ev(()=>!DS.sunRaid.red(last.p,last.u)&&last.u.hp===DS.sunRaid.stats(last.u.hero).hp),'안전한 칸에서 무피해');
   }

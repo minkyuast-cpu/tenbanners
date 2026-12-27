@@ -33,6 +33,7 @@ module.exports=async(p,shot,L)=>{
   });
   await sleep(450);await tap('.hallov .sr-entry');await tap('[data-join]');
   A(await ev(()=>!!document.querySelector('.sr-room')),'대기실 진입');
+  A(await ev(()=>document.querySelector('.sr-share').textContent.includes('기여율 0.00%')),'대기실 기여 표시');
   await ev(()=>{
     const d=fakeDocs.testHero,peer=JSON.parse(JSON.stringify(d));
     const c=JSON.parse(peer.lv.sun.c);c.name='갑천';
@@ -49,14 +50,14 @@ module.exports=async(p,shot,L)=>{
     const [l,t,w,h]=xy,c=Math.min(w/11,h/14);
     const pos=await p.evaluate(([a,b])=>DS.upright.toScreen(a,b),[l+w/2+(x-5)*c,t+h/2+(y-6.5)*c]);
     await p.touchscreen.tap(...pos);
-    for(let n=0;n<10;n++){await ev(()=>{window.now+=129;});await sleep(125);}
+    for(let n=0;n<10;n++){await ev(()=>{window.now+=187;});await sleep(125);}
   }
   await move(0,6);await sleep(1550);await shot('lobby');
   A(await ev(()=>document.querySelector('.sr-life b').textContent.includes('밤 10시 시작')),'개전 시각');
   A(await ev(()=>fakeDocs.testHero.lv.sun.x===0&&fakeDocs.testHero.lv.sun.y===6),'탭으로 걸어서 이동');
   await tap('.sr-room [data-warmup]');
   await tap('.sr-drill [data-heavy]');
-  A(await ev(()=>document.querySelector('.sr-drill [data-heavy]').disabled&&fakeDocs.testHero.lv.sun.dmg===0),'대기실에서 연습해도 실전 기여 없음');
+  A(await ev(()=>document.querySelector('.sr-drill [data-heavy]').classList.contains('dim')&&fakeDocs.testHero.lv.sun.dmg===0),'대기실에서 연습해도 실전 기여 없음');
   await go(3900);await shot('intro');
   A(await ev(()=>!document.querySelector('.sr-drill')&&document.querySelectorAll('.sr-room').length===1),'연습 중 개전해도 원래 방 서막으로 복귀');
   A(await ev(()=>document.querySelector('.sr-talk').hidden&&document.querySelector('.sr-fight').hidden),'서막에 채팅과 전투 버튼을 숨김');
@@ -73,7 +74,7 @@ module.exports=async(p,shot,L)=>{
   await sleep(340);await shot('red');
   A(await ev(()=>document.querySelector('.sr-room .sr-head span').textContent.includes('10명')),'내 칸에 동료가 겹친 열 명의 전투');await move(3,6);await go(13600);
   await tap('[data-heavy]');await go(14400);await shot('counter');
-  A(await ev(()=>document.querySelector('[data-heavy]').disabled),'전당 기술 재사용 금지');
+  A(await ev(()=>document.querySelector('[data-heavy]').classList.contains('dim')),'전당 기술 재사용 금지');
   await sleep(1750);
   A(await ev(()=>fakeDocs.testHero.lv.sun.fight.mp<fakeDocs.testHero.c.mp*100&&
     document.querySelector('[data-heavy]').dataset.sunSkill===DS.sunNet.hero().skills[0]),'전당 기술과 마나 사용량 동기화');
@@ -82,7 +83,28 @@ module.exports=async(p,shot,L)=>{
   A(await ev(()=>fakeDocs.testHero.lv.sun.kind===1),'직접 일반 공격');
   await go(245000);await shot('down');await sleep(1500);
   A(await ev(()=>!!fakeDocs.testHero.lv.sun.dead),'가만히 있으면 쓰러짐');
-  await go(309500);await go(322000);await sleep(400);await shot('failNight');
+  const death=await ev(()=>{
+    const v=fakeDocs.testHero.lv.sun;
+    return {dmg:v.dmg,ready:v.retryAt-DS.sunRaid.first};
+  });
+  A(death.ready>300000&&death.dmg>0,'사망 시각 기준 재도전');
+  await tap('.sr-room [data-close]');await tap('.hallov .sr-entry');await tap('[data-join]');
+  await go(death.ready-1);
+  A(await ev(()=>document.querySelector('[data-return]').disabled&&document.querySelector('.sr-share').textContent.includes('100.00%')),'재접속 후 남은 시간과 기여율 유지');
+  await ev(()=>{
+    const a=fakeDocs.testHero.lv.sun,b=fakeDocs.testPeer.lv.sun;
+    Object.assign(b,{dmg:a.dmg*3,act:now-300,at:now});broadcast();
+  });
+  await sleep(350);await shot('waiting');
+  A(await ev(()=>document.querySelector('.sr-share').textContent.includes('25.00%')),'대기실에서도 동료의 새 피해를 반영');
+  await go(death.ready);await tap('[data-return]');await shot('return');
+  A(await p.evaluate(n=>{
+    const v=fakeDocs.testHero.lv.sun;
+    return !v.dead&&v.dmg===n&&v.hp>0&&!document.querySelector('.sr-keys').hidden&&document.querySelector('.sr-share').textContent.includes('25.00%');
+  },death.dmg),'5분 뒤 내 기록 그대로 재합류');
+  await tap('[data-light]');await go(death.ready+900);await sleep(1750);
+  A(await p.evaluate(n=>fakeDocs.testHero.lv.sun.dmg>n,death.dmg),'복귀 후 기존 피해에 누적');
+  await go(1800000);await go(1813000);await sleep(400);await shot('failNight');
   A(await ev(()=>/다시 모여요/.test(document.querySelector('.sr-pop').textContent)&&!DS.asura.has(DS.G.save)),'실패하면 보상 없음');
   await tap('.sr-pop [data-close]');await go(86400000-60000);await tap('.hallov .sr-entry');await tap('[data-join]');
   A(await ev(()=>fakeDocs.testHero.lv.sun.d===1&&fakeDocs.testHero.lv.sun.dmg===0&&!fakeDocs.testHero.lv.sun.dead),'다음 날 다시 개방');

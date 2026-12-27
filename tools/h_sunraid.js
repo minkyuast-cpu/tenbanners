@@ -7,13 +7,13 @@ for(let y=4;y<=13;y++)for(let x=0;x<11;x++) tiles.push({x,y});
 const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 function schedule(){
   assert.equal(R.first,start);
-  assert.equal(R.length,300000);
+  assert.equal(R.length+R.intro,1800000);assert.equal(R.retryMs,300000);
   for(let d=0;d<3;d++) {
     const t=start+d*day, s=R.schedule(t);
     assert.equal(s.start,t);
     assert.equal(s.open,t-1800000);
     assert.equal(s.go,t+R.intro);
-    assert.equal(s.end,s.go+R.length);
+    assert.equal(s.end,s.go+R.length);assert.equal(s.end,t+1800000);
     for(const [ms,mode] of [[t-3600000,'early'],[s.open-1,'early'],[s.open,'hall'],[t-1,'hall'],[t,'intro'],[s.go-1,'intro'],[s.go,'fight'],[s.end-1,'fight'],[s.end,'over']]) {
       assert.equal(R.schedule(ms).mode,mode);
       assert.equal(R.schedule(ms).d,d);
@@ -29,8 +29,8 @@ function hazards(){
   for(const [x,y] of [[0,3],[0,14],[-1,4],[11,13]]) assert(!R.inside(x,y));
   assert.equal(R.hazard(0,0),null);
   assert.equal(R.hazard(0,R.length),null);
-  // 마지막 400ms에 새로 시작하면 끝나기 전에 맞을 수 없는 경고다.
-  assert.equal(R.hazard(0,R.length-1),null);
+  // 마지막 순간에 새로 시작하면 끝나기 전에 맞을 수 없는 경고다.
+  const last=R.hazard(0,R.length-1);assert(!last||last.hit<R.length);
   const seen=new Set(), max=Array(6).fill(0);
   // 가로 무늬와 원형 안팎을 모두 돌기까지 날짜와 회차가 정하는 나머지는 11개다.
   for(let d=0;d<11;d++)for(let i=0;;i++) {
@@ -39,12 +39,15 @@ function hazards(){
     assert.deepEqual(R.hazard(d,p.hit),p);
     assert(p.hit>p.at && p.hit<p.at+R.period);
     seen.add(p.k+':'+p.phase);
+    const back=R.spawn(d,p.hit-5);
+    assert(!R.red(p,back)&&back.tick===i-1&&R.inRange(back,p.origin,4));
+    assert.equal(R.spawn(d,p.hit).tick,i);
     const safe=tiles.filter(t=>!R.red(p,t)), hot=tiles.filter(t=>R.red(p,t));
     assert(hot.length && safe.length,p.name);
     for(const t of hot) {
       const steps=Math.min(...safe.map(n=>dist(n,t)));
       max[p.k]=Math.max(steps,max[p.k]);
-      assert(steps*120+450 < p.hit-p.at,p.name+' '+steps+'칸 회피');
+      assert(steps*230+450 < p.hit-p.at,p.name+' '+steps+'칸 회피');
     }
   }
   assert.equal(seen.size,18);
@@ -55,13 +58,21 @@ function hazards(){
   assert.equal(R.bounds(u,p.hit)[0].hurt,508);
   assert.equal(u.hp,1892);
   assert.equal(u.y,bad.y+2);
-  for(const i of [0,1,2,3,4,5,42,45]){
+  for(const i of [0,1,2,3,4,5,66,69,180,183]){
     const hit=R.pattern(0,i), push=[0,3].includes(i%6);
     assert.equal(hit.push,push?2:0);
+    for(const ms of [hit.at,hit.hit-1,hit.hit]){
+      const b=R.bossAt(0,ms);assert.equal(b.x,hit.origin.x);assert.equal(b.y,hit.origin.y);
+    }
     for(const t of tiles){
       const v={d:0,hp:2400,tick:i-1,...t};
       R.bounds(v,hit.hit);
-      const y=push&&R.red(hit,t)?Math.min(13,t.y+2):t.y;
+      const outward=hit.k===3;
+      const dx=outward?Math.sign(t.x-hit.origin.x):0;
+      const dy=outward&&(dx||t.y!==hit.origin.y)?Math.sign(t.y-hit.origin.y):1;
+      const n=push&&R.red(hit,t)?2:0;
+      const y=Math.min(13,Math.max(4,t.y+n*dy));
+      assert.equal(v.x,Math.min(10,Math.max(0,t.x+n*dx)));
       assert.equal(v.y,y);
       assert.deepEqual(R.bounds(v,hit.hit+1),[]);
       assert.equal(v.y,y);
@@ -82,7 +93,7 @@ function hazards(){
 }
 function attacks(){
   const hero=R.demo(),st=R.stats(hero);
-  const u={hero,d:1,x:5,y:st.reach+1,hp:st.hp,dmg:0,tick:-1},play=R.combat(u,start+day+R.intro,false);
+  const u={hero,d:1,x:5,y:9,hp:st.hp,dmg:0,tick:-1},play=R.combat(u,start+day+R.intro,false);
   assert.equal(play.ids[1],D.ASC[hero.tk].sk);
   assert.equal(play.ids.at(-1),hero.ult);
   assert(!play.use(0,-1));assert(!play.use(1,0));u.y--;
@@ -137,33 +148,47 @@ function roster(){
 // 행동력·마나·재사용에 따라 평타, 초월 기술, 필살기를 섞어서 누른다.
 // 빨간 칸 위에서 실수할 때는 피하지 못하고, 사거리를 벗어나면 폭발 뒤 돌아온다.
 function battle(st,pats,mistakes,rng){
-  const u={hero:st.hero,x:Math.floor(rng()*11),y:Math.min(9,st.reach),tick:-1,d:0,hp:st.hp,dmg:0};
-  const play=R.combat(u,start+R.intro,false);
-  let next=rng()*1800,moving=0,returning=0,miss=0,i=0,p=pats[i],alert=false;
+  const u={hero:st.hero,x:3+Math.floor(rng()*5),y:7,tick:-1,d:0,hp:st.hp,dmg:0};
+  let play=R.combat(u,start+R.intro,false),dead=0;
+  let next=rng()*1800,miss=0,i=0,p=pats[i],alert=false,target=null,moveAt=0;
   const record=[];
-  for(let t=0;t<R.length && !u.dead;t+=50) {
+  for(let t=0;t<R.length;t+=50) {
+    if(u.dead){
+      dead++;
+      t=u.fell+R.retryMs+1500;
+      if(t>=R.length)break;
+      Object.assign(u,R.spawn(0,t),{hp:st.hp,dead:0,returned:t,dodge:-1,busy:0});
+      play=R.combat(u,start+R.intro,false);target=null;alert=false;next=t+550;
+      i=u.tick+1;p=pats[i];
+    }
     if(p && t>=p.at && !alert){
       alert=true;
       if(R.red(p,u)) {
-        if(miss<mistakes && (p.i>=58 || rng()<(mistakes-miss)/Math.max(1,(62-p.i)*.6))) miss++;
-        else {
-          const safe=tiles.filter(n=>!R.red(p,n));
-          const best=safe.reduce((a,b)=>dist(b,u)<dist(a,u) || dist(b,u)===dist(a,u)&&Math.abs(b.y-st.reach)<Math.abs(a.y-st.reach)?b:a);
-          moving=t+450+120*dist(best,u);
-          assert(moving<=p.hit);
-          u.x=best.x;u.y=best.y;u.dodge=p.i;
+        target=null;
+        if(rng()>=mistakes/34){
+          const safe=tiles.filter(n=>!R.red(p,n)&&R.inRange(n,p.origin,st.radius));
+          const score=n=>dist(n,u)*10+dist(n,p.origin);
+          target=safe.reduce((a,b)=>score(b)<score(a)?b:a);
+          moveAt=t+450;
         }
       }
     }
     if(p && t>=p.hit){
-      R.bounds(u,t,play);
-      if(u.y>st.reach)returning=t+500+(u.y-st.reach)*120;
+      const ev=R.bounds(u,t,play);
+      if(ev.some(e=>e.hurt!=null)){miss++;target=null;}
       p=pats[++i];alert=false;
     }
-    if(returning && t>=returning) {u.y=st.reach;returning=0;}
+    if(!alert&&!target&&!R.inRange(u,R.bossAt(0,t),st.radius)){
+      const pos=R.bossAt(0,t);
+      target={x:Math.round(pos.x),y:Math.round(pos.y)+2};moveAt=t+300;
+    }
+    if(target&&t>=moveAt){
+      if(play.step(target.x,target.y,t)&&alert)u.dodge=p.i;
+      if(u.x===target.x&&u.y===target.y)target=null;
+    }
     if(t<next)continue;
     play.advance(t);
-    if(!((t<moving)||returning)){
+    if(!target){
       const ult=play.ids.length-1;
       const choice=play.state(ult,t).ready?ult:play.state(1,t).ready?1:0;
       if(play.use(choice,t))next=t+1200+rng()*1100;
@@ -173,7 +198,7 @@ function battle(st,pats,mistakes,rng){
     if(delta)record.push([t,delta]);
     assert(u.dmg<=R.limit(t));
   }
-  return {dmg:u.dmg,dead:u.dead||0,miss,record};
+  return {dmg:u.dmg,dead,miss,record};
 }
 function balance(){
   let seed=789;
@@ -181,10 +206,13 @@ function balance(){
   const all=roster(),pats=[];
   for(let i=0;R.pattern(0,i).hit<R.length;i++)pats.push(R.pattern(0,i));
   console.log('11단 Lv105 표준 장비',all.length,'종 / 평균 체력',Math.round(all.reduce((a,b)=>a+b.hp,0)/all.length),'공격',Math.round(all.reduce((a,b)=>a+b.power,0)/all.length));
-  for(const err of [2,4,6]) {
+  // 각 난도에서 같은 조합으로 싸운다. 사망 뒤에는 전당의 재입장 대기 시간까지 포함한다.
+  const groups=Array.from({length:20},()=>Array.from({length:10},()=>[all[Math.floor(rng()*all.length)],Math.floor(3*rng()),Math.floor(1e8*rng())]));
+  let better=groups.length+1;
+  for(const err of [2,4,7]) {
     const runs=[];
-    for(let i=0;i<60;i++){
-      const team=Array.from({length:10},()=>battle(all[Math.floor(rng()*all.length)],pats,err+Math.floor(3*rng()),rng));
+    for(let i=0;i<20;i++){
+      const team=groups[i].map(([hero,extra,roll])=>{seed=roll;return battle(hero,pats,err+extra,rng);});
       let total=0,at=0;
       for(const [t,n] of team.flatMap(u=>u.record).sort((a,b)=>a[0]-b[0])){
         total+=n;
@@ -194,13 +222,15 @@ function balance(){
     }
     const avg=k=>runs.reduce((a,r)=>a+r[k],0)/runs.length;
     const won=runs.filter(r=>r.at);
-    console.log('실수',err+'~'+(err+2),'평균 피격',(avg('miss')/10).toFixed(2),'전사',avg('dead').toFixed(2),'총 피해',Math.round(avg('total')),'평균 1인',Math.round(avg('total')/10),'승리',won.length+'/'+runs.length,'평균 격파',Math.round(won.reduce((n,r)=>n+r.at,0)/won.length/1000)||'-','초');
+    assert(won.length<better,'같은 팀이면 회피가 좋을수록 더 자주 격파한다');better=won.length;
+    console.log('교전 중 5분당 예상 실수',err+'~'+(err+2),'평균 피격',(avg('miss')/10).toFixed(2),'전사',avg('dead').toFixed(2),'총 피해',Math.round(avg('total')),'평균 1인',Math.round(avg('total')/10),'승리',won.length+'/'+runs.length,'평균 격파',Math.round(won.reduce((n,r)=>n+r.at,0)/won.length/1000)||'-','초');
+    if(err===2) assert(won.length>=runs.length*.75,'잘 피하는 11단 10명은 안정적으로 격파');
     if(err===4) {
-      console.log('10인 피해 10/50/90 분위', ...[6,30,54].map(i=>runs.slice().sort((a,b)=>a.total-b.total)[i].total));
-      assert(won.length>=runs.length*.75,'11단 10명이 네 번 정도 피격되어도 대부분 격파');
-      assert(won.every(r=>r.at>=R.pattern(0,42).at),'10인 기준 마지막 단계까지 진행');
+      console.log('10인 피해 10/50/90 분위', ...[2,10,18].map(i=>runs.slice().sort((a,b)=>a.total-b.total)[i].total));
+      assert(won.length>=runs.length*.35&&won.length<=runs.length*.70,'중간 숙련도 10인은 성공과 시간 초과 모두 가능');
+      assert(won.every(r=>r.at>=R.pattern(0,180).at),'10인 기준 마지막 단계까지 진행');
     }
-    if(err===6) assert(won.length<runs.length*.5,'회피를 소홀히 하면 대부분 시간 초과');
+    if(err===7) assert(won.length<runs.length*.5,'회피를 소홀히 하면 대부분 시간 초과');
   }
 }
 schedule();hazards();attacks();draw();balance();

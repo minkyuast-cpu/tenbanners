@@ -35,15 +35,20 @@ module.exports=async(p,shot,L)=>{
     const keys=[...document.querySelectorAll('.sr-drill [data-sun-skill]')];
     return a.ids.join()===['',...h.skills,h.ult].join()&&keys.map(b=>b.dataset.sunSkill).join()===a.ids.join()
       &&a.ids.filter(k=>k.startsWith('xu_')).length===3&&a.ids[1]==='zs_cavclemon'
+      &&keys[0].offsetTop===keys[3].offsetTop&&keys[4].offsetTop>keys[0].offsetTop
       &&keys.every(b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1)
       &&document.querySelector('.sr-drill .sun-gauges').children.length===4;
   }),'전당 확정 기술과 계승기 세 개, 네 게이지');
   await shot('start');
   await tap('[data-sun-skill="zs_cavclemon"]');await at(340);
-  A(await p.evaluate(()=>viewed.fight.me.mp<viewed.fight.me.mmp&&document.querySelector('[data-heavy]').disabled),'성광돌파 마나·재사용');
+  A(await p.evaluate(()=>viewed.fight.me.mp<viewed.fight.me.mmp-20&&viewed.fight.state(1,340).cd>0&&document.querySelector('[data-heavy]').classList.contains('dim')),'성광돌파 마나·재사용');
+  await tap('[data-heavy]');A(await p.evaluate(()=>!!document.querySelector('[data-heavy].booked')),'재사용 대기 중 예약');
+  await tap('[data-heavy]');A(await p.evaluate(()=>!document.querySelector('.sr-drill .booked')),'두 번째 터치로 취소');
   await at(1300);await tap('[data-light]');await at(1500);
   A(await p.evaluate(()=>viewed.fight.me.gauge<100&&viewed.u.dmg>0),'평타는 행동력을 소모한다');
-  await p.evaluate(()=>{viewed.fight.me.uc=100;});await at(2400);await tap('[data-sun-ult]');
+  await tap('[data-sun-ult]');A(await p.evaluate(()=>!!document.querySelector('[data-sun-ult].booked')),'필살기 예약');
+  await p.evaluate(()=>{viewed.fight.me.uc=100;});await at(2400);
+  A(await p.evaluate(()=>!document.querySelector('.sr-drill .booked')),'충전 후 한 번만 시전');
   for(let t=2450;t<4100;t+=100){
     await at(t);
     if(t===2850)await shot('lightning');

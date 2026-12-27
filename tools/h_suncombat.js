@@ -35,19 +35,34 @@ for(const a of Object.values(D.ASC)){
   const h=D.hallChampRow('ally',{name:'챔프',cls,tk,L,sk});
   A.equal(h.skills[0],a.sk);
   test(h,a.ul);
-  const {f}=actor(h);
+  const {f,u}=actor(h);
   for(let i=1;i<f.ids.length-1;i++){
     f.me.mp=f.me.mmp;f.me.gauge=100;
     const t=i*5000;
     f.advance(t);
+    const b=R.bossAt(0,t);u.x=Math.round(b.x);u.y=Math.round(b.y);
     A(f.use(i,t),f.ids[i]);
     f.advance(t+4000);f.drain();
     A(!f.sim.result&&Number.isFinite(f.me.mp)&&R.readFight(f.pack()),tk);
     casts++;
   }
 }
+{
+  const {f,u}=actor(R.demo()),cost=f.stepCost();
+  A.equal(f.me.gauge,60);A(cost>0);
+  A(f.step(2,4,0));A.equal(f.me.gauge,60-cost);
+  A.deepEqual([u.x,u.y],[4,5]);A(!f.step(2,4,f.stride()-1));
+  f.advance(1000);f.me.gauge=cost-1;A(!f.step(2,4,1000));A.equal(u.x,4);
+  A(f.step(2,4,2000));A.equal(u.x,3);
+  u.x=10;u.y=13;A(f.state(0,2000).far);A(!f.use(0,2000));
+  u.x=5;u.y=7;
+  const before=f.me.mp,mp=f.state(1,2000).mp;
+  A(mp>D.skMpU(f.me,D.SKILLS[f.ids[1]]));A(f.use(1,2000));
+  A.equal(f.me.mp,before-mp);A(!f.use(1,2350));
+}
 const {f,u}=actor(R.demo());
 for(const [k,stat] of [[2,'gauge'],[5,'mp']]){
+  f.advance(R.pattern(0,k).hit);
   const before=f.me[stat];
   f.hurt(5,R.pattern(0,k));
   A(f.me[stat]<before);

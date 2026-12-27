@@ -45,10 +45,10 @@ R.combat=function(u,start,drill){
   var kit=me.skills.filter(function(k,i,a){return SK[k]&&!SK[k].item&&!SK[k].ult&&a.indexOf(k)===i;});
   var ids=[''].concat(kit);
   if(me.ult&&SK[me.ult])ids.push(me.ult);
-  var time=old?old.t:join,slot=old?old.slot:0,used=old?old.used:-10000;
+  var time=old?old.t:Math.max(join,u.returned||0),slot=old?old.slot:0,used=old?old.used:-10000;
   var amplified=false;
   var pool=old?old.pool:st.power*6,events=[];
-  me.busy=0;me.gauge=old?old.ap/100:100;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
+  me.busy=0;me.gauge=old?old.ap/100:60;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
   me.mp=old?Math.min(me.mmp,old.mp/100):me.mmp;
   me.hp=u.dead?0:Math.max(1,Math.round(u.hp/st.hp*me.mhp));
   if(old)ids.forEach(function(k,i){if(k&&old.cd[i])me.cd[k]=old.cd[i]/1000;});
@@ -83,7 +83,7 @@ R.combat=function(u,start,drill){
     t=Math.min(R.length-1,Math.floor(t));
     while(time<t&&!u.dead){
       var dt=Math.min(50,t-time);
-      time+=dt;pool=Math.min(st.power*6,pool+st.power*.445*dt/1000);
+      time+=dt;pool=Math.min(st.power*6,pool+st.power*.455*dt/1000);
       sim.update(dt/1000);anchor();collect();
     }
   }
@@ -100,11 +100,34 @@ R.combat=function(u,start,drill){
     collect();
     return Math.max(0,hp-u.hp);
   }
+  // 전당과 같은 바닥 한 칸의 이동비와 보폭. 기병, 비병과 행동 소모 감소도 그대로 적용한다.
+  function stride(){return Math.round(200*Math.max(.8,Math.min(1.15,me.mv)));}
+  function stepCost(){return sim.stepCost(me,3*sim.w+4);}
+  var next=0;
+  function step(x,y,t){
+    if(t<time||t<join||t<next||t>=R.length||u.dead||!R.inside(x,y)||
+       !Number.isInteger(x)||!Number.isInteger(y)||(x===u.x&&y===u.y))return false;
+    advance(t);
+    var cost=stepCost();
+    if(me.gauge<cost||u.dead)return false;
+    me.gauge-=cost;
+    u.x+=Math.sign(x-u.x);u.y+=Math.sign(y-u.y);
+    next=t+stride();
+    return true;
+  }
+  // 큰 마나통에서도 싼 기술과 비싼 기술의 차이를 남긴다. 전당 원가와 장비의 마나 반환은 보존한다.
+  function price(a){
+    var base=D.skMpU(me,a);
+    if(!base||a.ult)return base;
+    return Math.max(base,Math.ceil(me.mmp*Math.min(.08,.022+base*.00125)));
+  }
   function state(i,t){
-    var k=ids[i],a=SK[k],mp=a?D.skMpU(me,a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
+    var k=ids[i],a=SK[k],mp=a?price(a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
     var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
-    return {mp:mp,ap:ap,cd:cd,ult:!!ult,ready:!!(!lock&&u.y<=st.reach&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+    var self=a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';}));
+    var far=!self&&!R.inRange(u,R.bossAt(u.d,t),st.radius);
+    return {mp:mp,ap:ap,cd:cd,ult:!!ult,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }
   function use(i,t){
     if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;
@@ -113,14 +136,16 @@ R.combat=function(u,start,drill){
     var k=ids[i],a=SK[k],target;
     if(a){
       target=a.tg==='enemy'?boss:a.tg==='ally'?me:a.tg==='dir'||a.tg==='tile'?{x:boss.x,y:boss.y}:null;
+      var before=me.mp;
       if(!sim.cast(me,k,target))return false;
+      if(me.mp<before)me.mp=Math.max(0,me.mp-(price(a)-D.skMpU(me,a)));
     }else{
       if(!sim.attack(me,boss))return false;
-      me.mp=Math.min(me.mmp,me.mp+Math.ceil(me.mmp*.04));
+      me.mp=Math.min(me.mmp,me.mp+Math.ceil(me.mmp*.0125));
     }
     slot=i;amplified=false;used=time;u.busy=time+350;anchor();collect();return true;
   }
-  return {ids:ids,me:me,boss:boss,sim:sim,rows:rows,advance:advance,use:use,state:state,hurt:hurt,pack:keep,
+  return {stride:stride,stepCost:stepCost,step:step,ids:ids,me:me,boss:boss,sim:sim,rows:rows,advance:advance,use:use,state:state,hurt:hurt,pack:keep,
     drain:function(){var out=events;events=[];return out;}};
 };
 })(DS);

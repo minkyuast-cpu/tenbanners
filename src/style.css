@@ -12278,6 +12278,10 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
 .sr-list b{overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 #app .ov.sr-room>.sheet{height:100%}
 .sr-room [hidden]{display:none!important}
+.sr-room .sr-share{flex:none;text-align:center;color:#a8eee3;background:linear-gradient(90deg,#111323,#18323c,#111323);border-block:1px solid #31515d;font-size:12px;font-variant-numeric:tabular-nums;line-height:22px}
+.sr-room .sr-return{padding:6px 10px 0}
+.sr-room .sr-return button{min-height:44px}
+.sr-room .sr-return button:disabled{background:#1d2435;color:#ffde97;opacity:1;border-color:#6d5838}
 .sr-life{background:#150d1b;color:#fff;position:relative;text-align:center;font-size:13px;line-height:22px;height:22px;flex:none}
 .sr-life i{position:absolute;inset:0;background:linear-gradient(#d8553b,#922238);border-bottom:2px solid #f69754}
 .sr-life b{position:relative;text-shadow:0 1px 3px #230811}
@@ -12331,7 +12335,7 @@ html body #app#app#app .ov.menu > .field-clock {
 }
 html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:#ffe0c9;border-color:#ed866f}
 
-/* 전당 챔프의 기술 목록. 기본 공격과 필살은 스크롤 바깥에 둔다. */
+/* 전당의 직접 조작과 같은 기술 배열. 전투 중에 전부 보이도록 한다. */
 .sr-room .sr-hud section{display:flex;align-items:center;justify-content:space-between;gap:5px;height:21px}
 .sr-room .sr-hud b{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .sr-room .sr-hud small{color:#fde5ad;font-size:12px;white-space:nowrap}
@@ -12342,15 +12346,22 @@ html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:
 .sun-gauges div:nth-child(3) i{background:linear-gradient(#946622,#643a1a);border-color:#ffd164}
 .sun-gauges div:nth-child(4) i{background:linear-gradient(#9e3476,#572a6e);border-color:#fb98c2}
 .sun-gauges span,.sun-gauges strong{position:relative}
-.sr-room .sr-keys{margin:6px 0 0;gap:4px}
-.sr-room .sr-keys button[data-sun-skill]{display:flex;flex:0 0 67px;flex-direction:column;height:72px;min-height:0;justify-content:flex-start;gap:2px;padding:4px 2px;line-height:1.16;font-size:12px;border-color:#8daacc;background:linear-gradient(#344d77,#15203b)}
-.sr-room .sr-keys button[data-light]{background:linear-gradient(#215f5f,#122d3e);border-color:#67e1c6}
-.sr-room .sr-keys button[data-sun-ult]{background:linear-gradient(#962e46,#421737);border-color:#ffbf66;box-shadow:inset 0 0 9px #ffc56866}
-.sr-room .sr-keys button[data-sun-skill]:disabled{opacity:.76;filter:saturate(.3)}
-.sr-room .sr-keys button[data-sun-skill] i{display:flex;align-items:center;justify-content:center;font-style:normal;gap:2px;min-height:19px}
-.sr-room .sr-keys button[data-sun-skill] span{flex:1;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
-.sr-room .sr-keys button[data-sun-skill] small{font-size:10px;color:#ffedb6}
-.sr-room .sun-skills{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
-.sr-room .sun-skills::-webkit-scrollbar{display:none}
-.sr-room .sun-skills button[data-sun-skill]{flex:1 0 67px;scroll-snap-align:start}
-@media(max-width:350px){.sr-room .sun-gauges{font-size:11px}.sr-room .sr-keys button[data-sun-skill]{flex-basis:61px;font-size:11px}}
+.sr-room .sun-skills{margin:5px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.sr-room .sun-skills button[data-sun-skill]{height:48px;min-height:44px;min-width:0;padding:1px;display:grid;align-content:center;justify-items:center;gap:2px;line-height:1.08;background:linear-gradient(#2b2930,#15151a);border:1px solid #716348;border-radius:5px;box-shadow:inset 0 1px #ffffff12,0 2px #040508;font-size:12px;color:#fff3da}
+.sr-room .sun-skills b{max-width:100%;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.sr-room .sun-skills small{font-size:10.5px;font-weight:500;color:#ffdf9e;white-space:nowrap}
+.sr-room .sun-skills .wide-end{grid-column:1/-1}
+.sr-room .sun-skills button[data-light]{background:linear-gradient(#144344,#11232d);border-color:#59bfb7}
+.sr-room .sun-skills button[data-sun-ult]{background:linear-gradient(#542341,#2e192a);border-color:#cc8552}
+.sr-room .sun-skills button.dim{color:#b3afab;box-shadow:none;border-color:#45424a}
+.sr-room .sun-skills button.dim small{color:#c0b7a6}
+.sr-room .sun-skills button.full{border-color:#ffc86e;box-shadow:0 0 6px #ffab54aa,inset 0 0 12px #ff90444d}
+.sr-room .sun-skills button.booked{border-color:#ffdd74;color:#fff1bd;background:linear-gradient(#574524,#312714);box-shadow:0 0 0 1px #ffdc72 inset}
+@media(max-width:350px),(max-height:640px){
+  .sr-room .sun-gauges{font-size:11px}
+  .sr-room .sun-skills{gap:3px}
+  .sr-room .sun-skills button[data-sun-skill]{height:44px;font-size:11px;gap:1px}
+  .sr-room .sun-skills small{font-size:10px}
+  .sr-room .sun-skills.dense{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sr-room .sun-skills.dense .wide-end{grid-column:auto}
+}

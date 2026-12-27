@@ -2,10 +2,11 @@
 (function(D){
 'use strict';
 var R=D.sunRaid={}, midnight=Date.parse('2026-12-27T00:00:00+09:00'),day=86400000;
-var first=midnight+22*3600000,lobby=1800000, intro=9000, length=300000;
+var first=midnight+22*3600000,lobby=1800000, intro=9000, length=1800000-intro;
 var W=11,H=14,period=4800,offset=2000;
 R.midnight=midnight;R.day=day;R.lobby=lobby;
-R.hp=840000;R.first=first;R.intro=intro;R.length=length;R.period=period;
+R.retryMs=300000;R.maxTick=Math.floor((length-offset)/period);
+R.hp=4250000;R.first=first;R.intro=intro;R.length=length;R.period=period;
 R.schedule=function(ms){
   var d=Math.max(0,Math.floor((ms-midnight)/day)),start=first+d*day,open=start-lobby,go=start+intro,end=go+length;
   return {d:d,start:start,open:open,go:go,end:end,mode:ms<open?'early':ms<start?'hall':ms<go?'intro':ms<end?'fight':'over'};
@@ -15,21 +16,40 @@ R.stats=function(h){
   var tier=Math.max(1,Math.min(11,h.tier||D.tierOfL(h.L||1)));
   var edge=Math.max(h.atk||1,h.mag||1),range=(h.rng||[1,1])[1];
   return {hp:Math.round(800+102*tier+Math.min(670,(h.hp||1)*.21)),
-    power:Math.round(64+36*tier+Math.min(200,edge*.13)),reach:range>=3?12:range>=2?10:8,
-    time:2400,near:range<2};
+    power:Math.round(64+36*tier+Math.min(200,edge*.13)),radius:range>=3?8:range>=2?6:4,near:range<2};
 };
 var titles=['세 갈래 낙뢰','불타는 다리','비스듬한 섬광','검은 해의 눈','일식의 틈','두 겹의 불꽃'];
+// 발밑이 사거리의 중심이다. 이동은 직전 공격의 여운 뒤부터 다음 예고 직전까지만 한다.
+// 참가자 위치나 통신 순서와 무관하게 같은 순간에는 모두 같은 보스를 본다.
+var route=[[5,5],[2,7],[7,6],[5,8],[8,5],[3,6]];
+function stand(d,i){
+  if(i<0)return {x:5,y:4};
+  var v=route[i%6],flip=(d+Math.floor(i/6))%2;
+  return {x:flip?10-v[0]:v[0],y:v[1]};
+}
+function stage(i){return i>=180?3:i>=66?2:1;}
+function windup(i){return stage(i)===3?1780:stage(i)===2?2110:2500;}
+R.bossAt=function(d,t){
+  var i=Math.max(0,Math.floor((t-offset)/period)+1),a=stand(d,i-1),b=stand(d,i);
+  var end=offset+i*period,begin=i?end-period+windup(i-1)+520:0;
+  var f=Math.max(0,Math.min(1,(t-begin)/(end-begin))),walk=f*f*(3-2*f);
+  return {x:a.x+(b.x-a.x)*walk,y:a.y+(b.y-a.y)*walk,
+    stride:walk>0&&walk<1?Math.sin(walk*Math.PI*Math.max(1,Math.abs(b.x-a.x))):0};
+};
+R.inRange=function(u,b,r){
+  return (u.x-b.x)*(u.x-b.x)+(u.y-b.y)*(u.y-b.y)<=r*r;
+};
 R.pattern=function(d,i){
-  var k=i%6,phase=i>=42?3:i>=21?2:1,b=(i*7+3*d+Math.floor(i/6))%11,mask=[],x,y,z;
+  var k=i%6,phase=stage(i),o=stand(d,i),b=Math.floor(i/6)+d,mask=[],x,y;
   for(y=4;y<H;y++)for(x=0;x<W;x++){
-    z=(b+x+2*y)%5;
-    var red=k===0?(x+b)%5<phase+1:k===1?(y+b)%5<(phase===3?4:3):
-      k===2?(x+y+b)%6<phase+2:k===3?((x-5)*(x-5)+(y-8)*(y-8)<(phase===3?17:11))===(b%2===0):
-      k===4?Math.abs(x-2-b%7)>(phase===1?2:1):z<(phase===1?2:3);
+    var dx=x-o.x,dy=y-o.y;
+    var red=k===0?(dx+15)%5<phase+1:k===1?(dy+10)%5<(phase===3?4:3):
+      k===2?(dx+(o.x<5?dy:-dy)+24)%6<phase+2:k===3?(dx*dx+dy*dy<(phase===3?15:10))===(b%2===0):
+      k===4?Math.min(Math.abs(dx),Math.abs(x-(10-o.x)))>(phase===1?2:1):(dx+2*dy+b+25)%5<(phase===1?2:3);
     mask[y*W+x]=red;
   }
   var at=offset+i*period;
-  return {i:i,phase:phase,k:k,name:titles[k],push:k===0||k===3?2:0,mask:mask,at:at,hit:at+[0,2500,2110,1780][phase]};
+  return {i:i,phase:phase,k:k,name:titles[k],push:k===0||k===3?2:0,origin:o,mask:mask,at:at,hit:at+windup(i)};
 };
 R.hazard=function(d,elapsed){
   var i=Math.floor((elapsed-offset)/period);
@@ -38,6 +58,18 @@ R.hazard=function(d,elapsed){
 };
 R.red=function(p,u){return !!p&&!!p.mask[u.x+W*u.y];};
 R.inside=function(x,y){return x>=0&&x<W&&y>=4&&y<H;};
+// 이미 맞은 공격은 반복하지 않는다. 복귀 직후에는 다음 장판을 눈으로 보고 피할 수 있는 칸에서 시작한다.
+R.spawn=function(d,t){
+  var p=R.hazard(d,t),b=R.bossAt(d,t),best=Infinity,pos;
+  for(var y=4;y<H;y++)for(var x=0;x<W;x++){
+    var tile={x:x,y:y};
+    if(p&&t<p.hit&&R.red(p,tile))continue;
+    var score=Math.hypot(x-b.x,y-b.y-2);
+    if(score<best){best=score;pos=tile;}
+  }
+  pos.tick=p?p.i-(t<p.hit?1:0):t<offset?-1:R.maxTick;
+  return pos;
+};
 R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
@@ -50,10 +82,14 @@ R.bounds=function(u,elapsed,combat){
       if(combat)hurt=combat.hurt(hurt,p);
       else u.hp=Math.max(0,u.hp-hurt);
       u.dead=+!u.hp;u.focus=0;
-      // 탑에서 바깥쪽으로 번지는 충격파. 같은 공격은 재접속해도 한 번만 민다.
-      var push=u.dead?0:Math.min(p.push, H-1-u.y);
-      u.y+=push;
-      events.push({i:p.i,hurt:hurt,push:push});
+      if(u.dead)u.fell=p.hit;
+      // 낙뢰는 다리 아래로, 검은 해는 보스에게서 바깥으로 밀어낸다.
+      var dx=p.k===3?Math.sign(u.x-p.origin.x):0,dy=p.k===3?Math.sign(u.y-p.origin.y):1;
+      if(!dx&&!dy)dy=1;
+      var beforeX=u.x,beforeY=u.y,dist=u.dead?0:p.push;
+      u.x=Math.max(0,Math.min(W-1,u.x+dx*dist));
+      u.y=Math.max(4,Math.min(H-1,u.y+dy*dist));
+      events.push({i:p.i,hurt:hurt,push:Math.max(Math.abs(u.x-beforeX),Math.abs(u.y-beforeY))});
     }else if(u.dodge===p.i){
       if(combat)combat.advance(p.hit);
       u.focus=1;events.push({i:p.i,evade:true});

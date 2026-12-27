@@ -16,7 +16,7 @@ const db = {
   collection(name) {
     assert.equal(name, 'hall');
     return { where(k, op, v) {
-      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227_22');
+      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227_2230');
       return {
         get: opt => { assert.equal(opt.source, 'server'); return Promise.resolve(snapshot()); },
         onSnapshot: (opt, cb, err) => {
@@ -137,6 +137,36 @@ async function run() {
   await retry.send({ dmg: 700, act: end - 20 }, true); assert.equal(retry.me.dmg, 500);
   await retry.close(); assert.equal(readers.size, 0);
   await assert.rejects(loser.join(1), e => e.code === 'day');
+  // 복귀 대기는 닫기, 다른 창, 늦은 쓰기로 초기화하거나 단축할 수 없다.
+  const R=D.sunRaid,d=2,round=R.schedule(first+86400000*d);
+  now=round.go+1000;
+  const person=client(13),life=await person.join(d),orig=life.me.joined;
+  const fell=R.pattern(d,8).hit;
+  now=round.go+fell+9000;
+  await life.send({hp:0,dead:1,dmg:1250,act:round.go+3000,kind:1,tick:8,fell},true);
+  const due=round.go+fell+300000;
+  assert.equal(life.me.retryAt,due);
+  await life.close();
+  now=due-1;
+  const next=await person.join(d);
+  await next.send({retry:true,hp:900},true);
+  assert(next.me.dead);assert.equal(next.me.retryAt,due);assert.equal(next.me.dmg,1250);
+  now++;
+  await next.send({retry:true},true);
+  assert.equal(next.me.returned,now-round.go);
+  assert(!next.me.dead&&next.me.hp===R.stats(next.me.hero).hp);
+  assert.equal(next.me.dmg,1250);assert.equal(next.me.joined,orig);assert.equal(next.me.retryAt,0);
+  const play=R.combat({...next.me},round.go,false);
+  assert.equal(play.pack().t,now-round.go);assert.equal(play.me.gauge,60);
+  assert.equal(play.me.mp,play.me.mmp);
+  await next.send({hp:450,retry:true},true);assert.equal(next.me.hp,450);
+  now=round.end-1;
+  await next.send({dmg:6260,act:now,tick:372,dead:1,hp:0},true);
+  assert.equal(next.me.tick,372);assert.equal(next.me.dmg,6260);
+  assert.equal(R.contrib(person.rows,d).list.length,1);assert.equal(R.contrib(person.rows,d).sum,6260);
+  now+=300000;
+  await next.send({retry:true},true);assert(next.me.dead);await next.close();
+  assert.equal(readers.size,0);
   console.log('sunnet OK · 전당 10명 · 묶음 전송 · 서버 확정 · 재접속 · 중복 차단 · 귀속 · 다음 회차');
 }
 run().catch(e => { console.error(e); process.exit(1); });
