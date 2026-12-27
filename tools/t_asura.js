@@ -41,7 +41,7 @@ module.exports = async function (p,shot,L) {
   });
   await L.sleep(420);
   const sk='[data-pfold="csk"]';
-  A(await p.locator(sk).first().evaluate(b=>b.textContent.includes('아수라차천무')),'장착 후 기술 목록');
+  A(await p.locator(sk).first().evaluate(b=>b.textContent.includes('아수라파천무')),'장착 후 기술 목록');
   if (await p.locator(sk).first().getAttribute('aria-expanded')==='false') await tap(sk);
   await tap('.cs2 [data-asura-watch]');
   A(await fit(),'장착한 무기의 기술 시연');

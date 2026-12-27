@@ -33,7 +33,14 @@ const db = {
       const value = await fn({
         get: id => Promise.resolve(doc(id)),
         update: (id, data) => {
+          assert.equal(id, this.caller);
           assert.equal(Object.keys(data).sort().join(','), 'lv,lvTo');
+          // Firestore의 전당 쓰기는 패치와 기존 값을 합친 문서로 검사한다. sun은 lv의 키 하나다.
+          const h = { ...docs[id], ...data };
+          assert.equal(h.v, 1);
+          assert(Object.keys(h).every(k => ['v','fc','name','house','al','c','dr','wl','pt','r','t','at','lv','lvTo'].includes(k)));
+          assert(h.lvTo == null || (typeof h.lvTo === 'string' && h.lvTo.length <= 128));
+          assert(h.lv.sun && Object.keys(h.lv).length <= 40);
           update = () => { Object.assign(docs[id], data); writes++; broadcast(); };
         }
       });
@@ -45,10 +52,10 @@ const db = {
 };
 function client(n) {
   const uid = 'player' + n;
-  if (!docs[uid]) docs[uid] = { c: champ, lvTo: null, lv: { st: 'off' } };
+  if (!docs[uid]) docs[uid] = { v: 1, c: champ, lvTo: null, lv: { st: 'off' } };
   const DS = {
     sunRaid: D.sunRaid, hallRow: D.hallRow, hallChampRow: D.hallChampRow, hallLive: { me: () => ({ c: champ }) },
-    Online: { st: 'ready', db, uid }, OnlineBE: { ts: () => { const t = now; return { toMillis: () => t }; } }
+    Online: { st: 'ready', db: { ...db, caller: uid }, uid }, OnlineBE: { ts: () => { const t = now; return { toMillis: () => t }; } }
   };
   const window = { firebase: { firestore: { FieldValue: { delete: () => 'deleted' } } } };
   class Clock extends Date { static now() { return now; } }

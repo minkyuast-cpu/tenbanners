@@ -45,8 +45,9 @@ M.pen={ramp:ramp,out:out,fade:fade,poly:poly,oval:oval,stroke:stroke,place:place
 M.prepare=function(p,S,e){
   var k=timing[p.kind]; if(!k)return;
   p.hands=k[+p.aw];
-  if(!p.aw)return;
   var solo=M.solo[p.id];
+  if(solo&&solo.scene)p.draw=solo.scene;
+  if(!p.aw)return;
   p.first=p.dur;
   p.motion=solo?solo.draw:finish(p,S);
   p.before=p.stop+(solo?solo.delay:k[2]);

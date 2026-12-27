@@ -1,5 +1,5 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 로빈 후드 = 큰 떡갈나무와 갈라지는 화살, 나이팅게일 = 등불을 든 그림자, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
+//   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 나이팅게일 = 등불을 든 그림자, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
 //   구미호 = 아홉 꼬리와 구슬, 나미 = 사자 머리 배, 프랑키 = 날아가는 쇠주먹, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -32,29 +32,15 @@ function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(
 function both(fn) { fn(false); fn(true); }
 
 // ───────── 로빈 후드 · 떡갈나무와 갈라지는 화살 ─────────
-var RB = { bark: '#6a4a2c', bark2: '#3d2918', leaf: '#4f9a3e', leaf2: '#2c6428', light: '#a4d864', gold: '#ffd24a', steel: '#eef3fa', red: '#d8362c', cream: '#fff4da', wood: '#c79a5a' };
-function shaft(g, half) {      // 초록 깃의 긴 화살. 촉이 원점, 몸은 -x. half = 반쪽만 (-1, 1)
-  g.save(); if (half) { g.beginPath(); g.rect(-60, half < 0 ? -9 : 0, 80, 9); g.clip(); } box(g, RB.bark2, -44, -1.7, 40, 3.4); box(g, RB.wood, -44, -1, 40, 2); col(g, RB.steel, [-8, -4.4, 5, 0, -8, 4.4, -5, 0]); col(g, RB.leaf2, [-48, -6, -34, -5, -28, 0, -34, 5, -48, 6, -42, 0]); col(g, RB.light, [-46, -4.4, -34, -3.6, -30, -0.8, -42, -0.8]); g.restore();
-}
-// 셔우드의 떡갈나무와 사람만 한 활: 나무 아래에서 시위를 한껏 당긴다
-X.kind('robin_oak', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 8) * (1 - u01((el - p.dur + 0.3) * 3.4)), u = out(el * 4), w = V.calmN ? 0 : sin(el * 3) * 1.5, i; at(g, x - p.s * 12, y - 6, 0, [u, u], function () { g.globalAlpha = a; col(g, RB.bark2, [-13, 8, -7, -8, -8, -26, -24, -42, -20, -46, -5, -34, -2, -50, 4, -50, 5, -33, 20, -44, 24, -40, 8, -25, 8, -8, 14, 8, 4, 4, -4, 7]); col(g, RB.bark, [-6, 4, -4, -10, -5, -28, 0, -34, 0, 3]); [[RB.leaf2, 2.2, 1.6], [RB.leaf, 0, 0], [RB.light, -7, -4]].forEach(function (C, j) { g.fillStyle = C[0]; g.globalAlpha = a * (j ? 0.95 : 1); g.beginPath(); [[-30, -48, 14], [-17, -62, 15], [2, -70, 17], [20, -61, 15], [32, -47, 13], [6, -52, 15], [-10, -50, 14]].forEach(function (B, k) { var r = max(2, B[2] + C[1]); if (j === 2 && k > 4) return; g.moveTo(B[0] + r + w, B[1]); g.arc(B[0] + w - (j === 2 ? 4 : 0), B[1] + C[2], r, 0, 7); }); g.fill(); }); });
-  var b = el - p.go, pull = b < 0 ? out(el * 3.2) : 0; at(g, x + cos(p.a) * 7, y - 6 + sin(p.a) * 7, p.a, 1, function () { g.globalAlpha = a; g.strokeStyle = RB.cream; g.lineWidth = 1; g.beginPath(); g.moveTo(-3, -31); g.lineTo(-4 - 15 * pull, 0); g.lineTo(-3, 31); g.stroke(); [[RB.bark2, 5.2], [RB.wood, 2.6]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(-5 - 2 * pull, -33); g.quadraticCurveTo(15 + 3 * pull, 0, -5 - 2 * pull, 33); g.stroke(); }); if (pull) { g.translate(30 - 16 * pull, 0); shaft(g); } }); g.globalAlpha = 1;
-} });
-// 날아가는 화살: 나뭇잎이 소용돌이로 따라간다. 닿으면 그 자리에 박힌다. p.sp 이면 앞의 화살을 세로로 가른다
-X.kind('robin_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.go), t = U.follow(V, p), D = [t[0] - x, t[1] - 5 - (y - 6)], L = Math.sqrt(D[0] * D[0] + D[1] * D[1]) || 1, A = Math.atan2(D[1], D[0]), b = max(0, el - p.go), a = 1 - u01((el - p.dur + 0.25) * 4), i, d = L * q; frame(g, x, y - 6, A, function () {
-    if (q > 0) { var P = []; for (i = 0; i <= 16; i++) P.push([max(0, d - 95 + 95 * i / 16), 0]); g.fillStyle = RB.light; g.globalAlpha = a * 0.4 * (1 - u01(b * 4)); band(g, P, function (v) { return 7 * v * v; }); g.fillStyle = RB.cream; g.globalAlpha = a * 0.8 * (1 - u01(b * 4)); band(g, P, function (v) { return 2.2 * v; }); for (i = 0; i < (p.lean ? 6 : 12); i++) { var u = i / 12, X0 = d - 8 - 78 * u, R = 7 + 9 * u; if (X0 < 0) continue; at(g, X0, sin(el * 22 + i * 1.1) * R, el * 9 + i, 1, function () { g.globalAlpha = a * (1 - u) * (1 - u01(b * 2.6)); g.fillStyle = i % 3 ? RB.leaf : RB.light; lens(g, -5, 5, 3); g.fill(); }); } }
-    g.globalAlpha = a; if (p.sp && b > 0) [-1, 1].forEach(function (s) { at(g, L, 0, s * 0.62 * out(b * 5), 1, function () { g.translate(-2, s * 5 * out(b * 5)); shaft(g, s); }); }); at(g, d + (q < 1 ? 0 : 4), V.calmN ? 0 : sin(b * 70) * 1.6 * (1 - u01(b * 4)), 0, p.sp ? 1.25 : 1, function () { shaft(g); }); }); g.globalAlpha = 1;
-} });
-// 과녁: 맞을 이를 감싸는 붉고 흰 둥근 고리
-X.kind('robin_mark', { L: 1, draw: function (g, p, f, time, V) { var t = U.follow(V, p), u = out(f * 5), a = X.env(f, 0.08, 0.25); at(g, t[0], t[1] - 5, 0, 1.5 - 0.5 * u, function () { [[RB.bark2, 30], [RB.cream, 28], [RB.red, 22], [RB.cream, 15], [RB.red, 8]].forEach(function (C, i) { g.globalAlpha = a * (i ? 0.62 : 0.5); g.fillStyle = C[0]; ring(g, 0, 0, C[1], C[1], i === 4 ? 7.8 : i ? 6.2 : 2.4); }); }); g.globalAlpha = 1; } });
 both(function (big) {
-  var B = big ? [0.52, 1.08] : [0.56], l0 = B.length - 1;
+  var B = big ? [0.52, 1.08] : [0.56];
   if (!U.combo('w_robinhood' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1.8], k: 1.03, desc: '최대 8칸. 화살을 꽂고, 그 화살을 가르는 화살을 또 쏜다. 적 하나에 모두 더해 450% (표식이면 1.4배), 갈라진 화살이 곁의 둘에게 70%. 둘레 3칸 아군의 게이지 +30.' } : { beats: B, w: [1], k: 1 })) return;
   reg('robinhood', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.5).castPose(RB.leaf).pose('back', B[0] - 0.2, 4).sfx('guard').light(c.ux, c.uy, 34, RB.light, 0.4, 0.4); var q = tgt(c), go = B[0] - 0.18; c.fx('robin_oak', { x: c.ux, y: c.uy, a: c.a0, s: c.s, go: go, dur: B[l0] + 0.45 }); if (big) c.fx('robin_mark', { x: c.cx, y: c.cy, tid: q.id, lx: c.cx, ly: c.cy, dur: B[1] + 0.35 }); B.forEach(function (t, i) { c.at(t - 0.18, function () { c.sfx('arrow').shake(0.1); c.fx('robin_arrow', { x: c.o[0], y: c.o[1], tid: q.id, lx: c.cx, ly: c.cy, go: 0.18, sp: i, lean: c.lite, dur: i === l0 ? 0.85 : 0.72 }); }); }); },
-    beat: function (c, i, last) { var q = tgt(c), a = c.a0, cols = [RB.light, RB.leaf, RB.gold]; chips(c, cols, 6); if (!last) { c.boom('slash').shake(0.2).stop(0.04); return; } bang(c, big, 'slash', q.x, q.y, RB.light, cols, a, 1); if (big) { c.sfx('crit').spray(q.x, q.y - 0.3, [RB.wood, RB.cream], 12, a + PI, 0.9, { spd: 105, up: 50, life: 0.6, grav: 160, size: 2 }); } c.near(q.x, q.y, 3, function (ex, ey) { if (Math.abs(ex - q.x) + Math.abs(ey - q.y) < 0.5) return; c.fx('robin_arrow', { x: q.x, y: q.y, lx: ex, ly: ey, go: 0.12, lean: 1, dur: 0.5 }); }, big ? 2 : 1); c.at(0.2, function () { c.sfx('coinTick'); c.who(true, function () {}, 0); c.fx('emit', { x: c.o[0], y: c.o[1] - 1.4, rate: 18, n: 2, dur: 0.35, cols: [RB.gold, RB.cream], o: { spd: 46, up: 40, life: 0.7, grav: 170, size: 3 }, sp: 40 }); c.ring(c.o[0], c.o[1], big ? 52 : 36, RB.gold, { dur: 0.55, rise: 6 }); }); }
+    motion: big ? '첫 화살을 뒤에서 갈라 두 쪽 내기' : '',
+    cast: function (c) { DS.solstice.bow(open(c), big); },
+    chain: function (c, from, to) { DS.solstice.branch(c, from, to); },
+    beat: function (c, i, last) { DS.solstice.bowBeat(c, i, last); },
+    cancel: function (c) { DS.solstice.cancel(c); }
   });
 });
 
@@ -145,28 +131,16 @@ both(function (big) {
 });
 
 // ───────── 구미호 · 아홉 꼬리와 구슬 ─────────
-var GU = { white: '#fbf6ee', shade: '#cbbfcb', red: '#e0344c', deep: '#5a1230', ink: '#1c1024', blue: '#6fd8ff', core: '#eafcff', violet: '#a06cff' };
-// 아홉 꼬리: 부채처럼 하나씩 벌어져 끝이 말린다. 각성은 그 앞에 큰 여우의 얼굴이 뜬다
-X.kind('gumi_tails', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 8) * (1 - u01((el - p.dur + 0.32) * 3.2)), i, j, k, tm = V.calmN ? 0 : el, sz = p.big ? 1.2 : 1, Y = y - 13, o = [0, 8, 1, 7, 2, 6, 3, 5, 4]; o.forEach(function (i) { var b = out((el - Math.abs(i - 4) * 0.045) * 4), z = -PI / 2 + (i - 4) * 0.33, P = [], L = (74 - Math.abs(i - 4) * 4) * sz * b, sg = i < 4 ? -1 : i > 4 ? 1 : 0.4, w = sin(tm * 3.2 + i * 0.8) * 0.12; if (b <= 0) return; for (j = 0; j <= 20; j++) { var t = j / 20, A = z + w * t + sg * 0.95 * t * t * t; P.push([x + cos(A) * L * t, Y + sin(A) * L * t * 0.98]); } function W0(m) { return function (v) { return (0.5 + 7.4 * Math.pow(sin(PI * Math.pow(v, 1.35)), 1.1)) * m * sz; }; }
-    g.globalAlpha = a; g.fillStyle = GU.deep; band(g, P, W0(1.16)); g.fillStyle = i % 2 ? GU.shade : GU.white; band(g, P, W0(0.98)); g.fillStyle = GU.red; var T = P.slice(14); k = W0(1); band(g, T, function (v) { return k(0.7 + v * 0.3) * 0.98; }); g.fillStyle = GU.shade; band(g, P.slice(4, 14), function (v) { return 1.3 * sin(PI * v); }); });
-  if (p.big) { var b = out((el - 0.25) * 3); if (b > 0) at(g, x, Y - 20 + 16 * (1 - b) + 1.6 * sin(tm * 3), 0, 1.15 * b, function () { g.globalAlpha = a; [[GU.deep, 1.08], [GU.white, 1]].forEach(function (C) { g.fillStyle = C[0]; g.save(); g.scale(C[1], C[1]); g.beginPath(); g.moveTo(0, 21); g.quadraticCurveTo(-8, 15, -13, 8); g.quadraticCurveTo(-25, 3, -25, -8); g.lineTo(-25, -31); g.lineTo(-10, -17); g.quadraticCurveTo(0, -20, 10, -17); g.lineTo(25, -31); g.lineTo(25, -8); g.quadraticCurveTo(25, 3, 13, 8); g.quadraticCurveTo(8, 15, 0, 21); g.fill(); g.restore(); }); [-1, 1].forEach(function (s) { col(g, GU.red, [s * 22, -25, s * 21, -12, s * 13, -16]); g.fillStyle = GU.ink; g.beginPath(); g.moveTo(s * 5, 0); g.quadraticCurveTo(s * 11, -9, s * 20, -9); g.quadraticCurveTo(s * 15, 1, s * 5, 0); g.fill(); ball(g, GU.blue, s * 12.4, -4.2, 2.6, 2.8); col(g, GU.red, [s * 13, 5, s * 22, 2, s * 16, 7]); }); col(g, GU.red, [0, -17, -2.6, -9, 0, -5, 2.6, -9]); ball(g, GU.ink, 0, 13, 3, 2); }); } g.globalAlpha = 1;
-} });
-// 여우 구슬: 둘레의 적에게서 푸른 기운이 실처럼 뽑혀 구슬로 감겨 든다
-X.kind('gumi_bead', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 8) * (1 - u01((el - p.hit - 0.18) * 5)), q = u01(el / p.hit), r = (p.big ? 7 + 10 * q : 5 + 7 * q), Y = y - (p.big ? 13 : 40), tm = V.calmN ? 0.3 : el, i, j; p.at.forEach(function (E, i) { var ex = E[0] * 16 + 8, ey = E[1] * 16, P = [], b = u01((el - 0.2) * 4); if (!b) return; for (j = 0; j <= 18; j++) { var t = 1 - b + b * j / 18, dx = ex + (x - ex) * t, dy = ey + (Y - ey) * t, s = sin(t * 9 - tm * 9 + i) * 7 * sin(PI * t); P.push([dx + s * 0.6, dy - 12 * sin(PI * t) + s]); } [[GU.violet, 4, 0.3], [GU.blue, 2.1, 0.9], [GU.core, 0.8, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; band(g, P, function (v) { return C[1] * (0.25 + 0.75 * Math.abs(sin(v * 7 - tm * 11))); }); }); });
-  [[GU.violet, 1.9, 0.25], [GU.blue, 1.3, 0.5], [GU.deep, 1.08, 1], [GU.blue, 0.95, 1], [GU.core, 0.6, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; ball(g, C[0], x, Y, r * C[1]); }); g.globalAlpha = a; g.fillStyle = W; for (i = 0; i < 3; i++) at(g, x, Y, tm * 5 + i * PI * 2 / 3, 1, function () { g.beginPath(); g.moveTo(r * 1.15, 0); g.quadraticCurveTo(r * 1.2, r * 0.9, r * 0.2, r * 1.35); g.quadraticCurveTo(r * 0.95, r * 0.8, r * 1.02, 0); g.fill(); }); g.globalAlpha = 1;
-} });
 both(function (big) {
-  var B = big ? [0.42, 0.6, 0.78, 0.96, 1.5] : [0.42, 0.62, 0.82, 1.2], l0 = B.length - 1;
+  var B = big ? [0.42, 0.6, 0.78, 0.96, 1.5] : [0.42, 0.62, 0.82, 1.2];
   if (!U.combo('w_gumiho' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 1, 3], k: 1.15, desc: '아홉 꼬리를 펴고 구슬로 둘레 2칸 적의 기운을 네 번 빨아들인 뒤, 가득 찬 구슬을 터뜨린다. 모두 더해 220%, 준 피해의 45%만큼 채운다. 공격 −35%, 둔화 (12초), 게이지를 깎는다.' } : { beats: B, w: [1, 1, 1, 2], k: 1.15, desc: '여우 구슬로 둘레 2칸 적의 기운을 세 번 빨고, 구슬을 터뜨린다. 모두 더해 170%, 준 피해의 35%만큼 내 체력을 채운다. 홀린 적은 공격 −25%, 둔화 (10초).' })) return;
   reg('gumiho', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.5).castPose(GU.blue).pose('rise', B[0], 4).sfx('dark').light(c.ux, c.uy - 1, 42, GU.blue, 0.5, 0.6); var T = []; c.who(false, function (x, y) { T.push([x, y]); }, 6); c.fx('gumi_tails', { x: c.ux, y: c.uy, big: big, dur: B[l0] + 0.6 }); c.fx('gumi_bead', { x: c.ux, y: c.uy, big: big, at: T, hit: B[l0], dur: B[l0] + 0.4 }); },
-    beat: function (c, i, last) { var x = c.ux, y = c.uy, cols = [GU.blue, GU.violet, GU.core]; if (!last) { c.sfx('heart').shake(0.12); c.hits(function (hx, hy) { c.burst(hx, hy - 0.2, cols, 3, { spd: 26, up: 34, life: 0.5, size: 2 }); }, 6); c.ring(x, y, 40, GU.blue, { inv: 1, dur: 0.3 }); return; } bang(c, big, 'boom', x, y, GU.core, cols, -PI / 2, 3); if (big) c.wash(GU.deep, 0.1, 0.9); c.fx('gumi_pop', { x: x, y: y - (big ? 0 : 1), r: big ? 58 : 44, dur: 0.7 }); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 44, w: 4, c: GU.blue, dust: GU.violet, dur: 0.5 }); c.at(0.25, function () { c.ring(c.ux, c.uy, 24, GU.red, { dur: 0.5, rise: 8 }).sfx('heal'); }); }
+    motion: big ? '여우가 구슬을 물고 돌아오기' : '',
+    cast: function (c) { DS.solstice.fox(open(c), big); },
+    beat: function (c, i, last) { DS.solstice.foxBeat(c, i, last); },
+    cancel: function (c) { DS.solstice.cancel(c); }
   });
 });
-// 구슬이 터지며 여우불 아홉 송이가 둥글게 번진다
-X.kind('gumi_pop', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 2.6), a = 1 - u01((f - 0.4) * 1.7), i; for (i = 0; i < 9; i++) { var z = i / 9 * PI * 2 + 0.2 + f * 1.2; at(g, x + cos(z) * p.r * u, y - 4 + sin(z) * p.r * 0.66 * u, sin(z * 3 + f * 9) * 0.2, 1 - 0.3 * f, function () { [[GU.violet, 1.25, 0.4], [GU.blue, 1, 1], [GU.core, 0.5, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.save(); g.scale(C[1], C[1]); g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(-11, 5, -6, -5); g.quadraticCurveTo(-4, -2, -2, -4); g.quadraticCurveTo(-4, -13, 3, -19); g.quadraticCurveTo(2, -11, 6, -7); g.quadraticCurveTo(11, 4, 0, 8); g.fill(); g.restore(); }); }); } g.globalAlpha = 1; } });
 
 // ───────── 나미 · 사자 머리 배 ─────────
 var NM = { hull: '#a8703c', hull2: '#6a4022', deck: '#d8a860', sail: '#fbf3dc', shade: '#d2c39c', gold: '#ffc93c', gold2: '#e88a1c', face: '#ffe9b0', ink: '#3a2414', leaf: '#4fa34a', tang: '#ff8f2a', blue: '#3a97d0', sky: '#a4e2f6', foam: '#f6fdff', deep: '#155078' };

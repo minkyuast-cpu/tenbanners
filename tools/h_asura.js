@@ -3,6 +3,8 @@
 const A = require('assert').strict, D = require('./load')(), R = D.asura;
 const id = R.id, sid = R.sid, s = D.newSave('시연','inf'), c = s.chars[s.hero];
 const other = D.newSave('미당첨','cav'), gold = s.gold;
+A.equal(R.info(s).skill,'아수라파천무');
+A.deepEqual(Array.from(D.SKILLS[sid].beats),[.25,.39,.51,.62,.72,1.08]);
 A.equal(R.has(s),false);
 A(!Object.keys(D.UNIQ.sword).includes('asura'));
 A(!D.legDex(s).some(x=>x.id===id));
@@ -69,4 +71,4 @@ A.equal(hits.length,6);
 A(hits.every(e=>e.id===target.id));
 A.deepEqual(beats.map(e=>e.i),[0,1,2,3,4,5]);
 A(out.some(e=>e.t==='gauge' && e.id===target.id && e.v===-25));
-console.log('PASS 아수라파천검 단독 지급, 도감, 칼무덤·제물 제외, 장착, 강화, 저장 복원, 아수라차천무 6타');
+console.log('PASS 아수라파천검 단독 지급, 도감, 칼무덤·제물 제외, 장착, 강화, 저장 복원, 아수라파천무 6타');
