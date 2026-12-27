@@ -12368,3 +12368,28 @@ html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:
   .sr-room .sun-skills.dense{grid-template-columns:repeat(5,minmax(0,1fr))}
   .sr-room .sun-skills.dense .wide-end{grid-column:auto}
 }
+/* 전장과 같은 기술별 문양, 마나 값, 남은 시간. 각 칸의 위치는 연습과 실전에서 동일하다. */
+.sr-room .sun-skills button[data-sun-skill]{
+  position:relative;touch-action:none;user-select:none;-webkit-touch-callout:none;
+  grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;
+  padding:1px 3px;border-radius:8px;column-gap:1px;
+}
+.sr-room .sun-skills .sun-sock{
+  width:28px;height:28px;grid-row:1/3;display:grid;place-items:center;
+  border:2px solid transparent;border-radius:50%;position:relative;
+  background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--k) 38%,#0a1121),#090c14) padding-box,
+    conic-gradient(var(--k) var(--charge,100%),#3d3a46 0) border-box;
+  box-shadow:0 1px 3px #000,inset 0 0 4px #000;pointer-events:none
+}
+.sr-room .sun-sock .ic{--ic-a:color-mix(in srgb,var(--k) 55%,white);width:17px;height:17px}
+.sr-room .sun-sock i:not(:empty){position:absolute;inset:0;display:grid;place-items:center;background:#0b0b18bd;border-radius:50%;color:white;font:700 13px system-ui}
+.sr-room .sun-skills button[data-sun-skill] b{font-size:11.5px;letter-spacing:-.45px;line-height:1.12}
+.sr-room .sun-skills button[data-sun-skill] small{font-size:10px;letter-spacing:-.45px;color:#acd9ff;white-space:normal}
+.sr-room .sun-skills button:is([data-light],[data-sun-ult],.booked) small{color:#ffe094}
+.sr-room .sun-skills button.aiming{border-color:#71ffeb;box-shadow:inset 0 0 13px #46fff87a}
+@media(max-width:370px),(max-height:640px){
+  .sr-room .sun-skills button[data-sun-skill]{grid-template-columns:20px minmax(0,1fr);padding:0 1px}
+  .sr-room .sun-skills button[data-sun-skill] b{font-size:10.5px}
+  .sr-room .sun-skills .sun-sock{width:20px;height:20px;border-width:1px}
+  .sr-room .sun-sock .ic{width:14px;height:14px}
+}

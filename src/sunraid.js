@@ -105,7 +105,9 @@ R.bounds=function(u,elapsed,combat){
       var beforeX=u.x,beforeY=u.y,dist=u.dead?0:p.push;
       u.x=Math.max(0,Math.min(W-1,u.x+dx*dist));
       u.y=Math.max(4,Math.min(H-1,u.y+dy*dist));
-      events.push({i:p.i,hurt:hurt,push:Math.max(Math.abs(u.x-beforeX),Math.abs(u.y-beforeY))});
+      var pushed=Math.max(Math.abs(u.x-beforeX),Math.abs(u.y-beforeY));
+      if(pushed&&combat)combat.sim.cutChannel(combat.me);
+      events.push({i:p.i,hurt:hurt,push:pushed});
     }else if(u.dodge===p.i){
       if(combat)combat.advance(p.hit);
       u.focus=1;events.push({i:p.i,evade:true});

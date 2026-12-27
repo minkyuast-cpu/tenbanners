@@ -1229,11 +1229,13 @@ P.seqBeat = function (Q, part) {
     vs=Q.tagged.filter(function(v){return !v.dead && !v.veil && v.side!==u.side;});
     tiles=vs.map(function(v){return [v.x,v.y];});
   }
-  if (more && (part.first || Q.t-Q.pulseAt>=.085)) {
+  // 키의 눈금, 고래의 별, 창과 말발굽의 위치는 한 타마다 달라진다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
+  var trace=S.wi==='baram'||S.wi==='dalma';
+  if (more && (part.first || Q.t-Q.pulseAt>=.085 || trace || S.wi==='haesol' || S.wi==='byeol')) {
     Q.pulseAt=Q.t;
     var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };
     // 여럿을 벨 때는 사이 타격도 실제로 닿은 사람을 알린다. 전당과 레이드는 화면의 칸이 다를 수 있다.
-    if (S.tg==='multi') pulse.ids=vs.map(function(v){return v.id;});
+    if (trace || S.tg==='multi') pulse.ids=vs.map(function(v){return v.id;});
     this.emit(pulse);
   }
   if (!more) this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
@@ -1558,6 +1560,9 @@ P.dodge = function (u) {
 };
 
 // ───────── 지휘관 ─────────
+P.cutChannel = function (u) {
+  this.sq.forEach(function(q){ if(q.u===u && q.tempo && q.tempo.channel) q.cut=true; });
+};
 P.setOrder = function (id, o) {
   var u = this.byId[id]; if (!u || u.dead || u.side !== 'ally') return;
   if (u.evadeAim) delete u.evadeAim;
@@ -1566,7 +1571,7 @@ P.setOrder = function (id, o) {
   u.order = o;
   if (o && o.t === 'move') {
     u.holdT = 0;
-    this.sq.forEach(function(q){ if(q.u===u && q.tempo && q.tempo.channel) q.cut=true; });
+    this.cutChannel(u);
   }
   if (u.busy > 0 && !u.casting) u.busy = Math.min(u.busy, o && o.t === 'move' ? 0.12 : (u.busy < 0.3 ? 0.05 : u.busy));   // 이동 명령은 무엇보다 먼저
 };

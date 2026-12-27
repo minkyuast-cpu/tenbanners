@@ -1864,6 +1864,7 @@ var ITEM_IC = { herb: 'herb', mana: 'mana', endo: 'stamina', camp: 'it_camp', sm
 var ITEM_COL = { camp: '#ffb36b', smoke: '#b9c2d6', flag: '#86d46a', salve: '#6fd4c0', horn: '#e8d6a8' };      // 2.14.0: 들판의 소모품 그림의 강조색 (--ic-a)
 function skIcon(S, ty) { var k = S && S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? 'sk_' + S.ic : 'sk_' + (ty || skType(S)); return k; }      // 2.2.6: 기술마다 그림 (없으면 종류 그림)
 DS.skIcon = skIcon;
+DS.skType = skType;
 function skType(S) {
   var ef = S.eff || [], t = function (k) { return ef.some(function (e) { return e.t === k; }); }, dmg = ef.filter(function (e) { return e.t === 'dmg'; })[0];
   if (S.fist) return 'fist';      // 2.2.5 승려(무투가)의 맨손 기술

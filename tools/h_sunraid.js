@@ -115,7 +115,14 @@ function attacks(){
   const u={hero,d:1,x:5,y:9,hp:st.hp,dmg:0,tick:-1},play=R.combat(u,start+day+R.intro,false);
   assert.equal(play.ids[1],D.ASC[hero.tk].sk);
   assert.equal(play.ids.at(-1),hero.ult);
-  assert(!play.use(0,-1));assert(!play.use(1,0));u.y--;
+  assert(!play.use(0,-1));
+  // 성광돌파는 평타 밖도 겨눈다. 평타로 닿지 않는 칸, 기술로도 닿지 않는 칸과 경계를 각각 확인한다.
+  const reach=play.state(1,0).radius;
+  assert(reach>st.radius&&reach<=8);
+  assert(!play.use(0,0));assert(play.state(1,0).ready);
+  u.y=4+reach+1;assert(!play.use(1,0));
+  u.y--;assert(play.state(1,0).ready);
+  u.y=8;
   assert(play.use(0,0));assert(play.me.gauge<100);
   assert(u.dmg>0);assert.equal(u.act,start+day+R.intro);
   assert(!play.use(1,349));

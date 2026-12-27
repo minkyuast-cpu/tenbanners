@@ -360,10 +360,16 @@ R.field=function(cv){
     cell=Math.min(w/11,h/14);left=(w-cell*11)/2;top=(h-cell*14)/2;
     return true;
   }
-  function point(e){
+  function point(e,boss){
     if(!cell)return null;
     var box=cv.getBoundingClientRect(),x=Math.floor(((e.clientX-box.left)*w/box.width-left)/cell);
     var y=Math.floor(((e.clientY-box.top)*h/box.height-top)/cell);
+    // 발밑과 겹친 칸은 회피용으로 남긴다. 몸통은 보이는 위치에서만 누를 수 있다.
+    if(boss){
+      var fx=((e.clientX-box.left)*w/box.width-left)/cell-boss.x-.5;
+      var fy=((e.clientY-box.top)*h/box.height-top)/cell-boss.y-.5;
+      if(Math.abs(fx)<=1.43&&fy<=-.38&&fy>=-3.55)return {boss:true};
+    }
     return R.inside(x,y)?{x:x,y:y}:null;
   }
   function paint(a){
@@ -395,6 +401,14 @@ R.field=function(cv){
     var slam=calm?0:Math.sin(Math.min(1,(1-fire)*2.65)*Math.PI)*fire;
     if(a.battle){
       g.save();g.beginPath();g.rect(0,4*c,11*c,10*c);g.clip();
+      // 실제로 시전할 수 있는 칸을 본편 조준처럼 비춘다. 경고 장판은 항상 이 위에 그린다.
+      if(a.aim&&!a.aim.self){
+        for(var gy=4;gy<14;gy++)for(var gx=0;gx<11;gx++){
+          if(R.inRange({x:gx,y:gy},boss,radius)){
+            g.fillStyle='#6df9f534';g.fillRect(gx*c+1,gy*c+1,c-2,c-2);
+          }
+        }
+      }
       g.lineWidth=3;circle(g,bossX,(boss.y+.5)*c,radius*c,'#2419219e');
       g.setLineDash([c*.34,c*.10]);g.lineWidth=1.65;circle(g,bossX,(boss.y+.5)*c,radius*c,'#ffe598');
       g.restore();
@@ -464,6 +478,22 @@ R.field=function(cv){
     Object.keys(cells).forEach(function(k){player(cells[k],false);});
     var dt=a.now-u.shown;
     if(a.battle&&!calm&&dt>=0&&dt<480)cut(g,bossX,bossY-c*1.72,c,u,dt,true);
+    if(a.aim&&!u.dead){
+      var ax=(mine.x+.5)*c,ay=(mine.y+.54)*c;
+      var bx=a.aim.self?ax:bossX,by=a.aim.self?ay:bossY-1.7*c;
+      var color=a.aim.on?'#ffdf76':'#97ffff';
+      g.save();
+      if(!a.aim.self){
+        g.strokeStyle=color;g.lineWidth=2;g.setLineDash([6,5]);
+        g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([]);
+      }
+      g.lineWidth=3;circle(g,bx,by,c*.73,'#171028');g.lineWidth=1.7;circle(g,bx,by,c*.73,color);
+      g.translate(bx,by);g.fillStyle=color;
+      for(var k=0;k<4;k++){
+        g.beginPath();g.moveTo(0,c*.54);g.lineTo(-.12*c,c*.93);g.lineTo(.12*c,c*.93);g.fill();g.rotate(tau/4);
+      }
+      g.restore();
+    }
     if(a.target){
       var tx=(a.target.x+.5)*c,ty=(a.target.y+.5)*c;
       var dx=u.x,dy=u.y;

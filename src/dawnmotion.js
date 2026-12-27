@@ -88,10 +88,10 @@ solo('narae',.49,1.24,'편지가 제비로 접혀 새 자리로 날아온다',fu
   if(h)swallow(g,p.x-24*h,p.y-6-30*h,pi+.69,1.4*h,sin(t*20),'#fd915e',ivory);
 });
 // 키를 꺾은 방향으로 물고기 두 마리가 수면을 깨고 서로를 넘는다.
-solo('haesol',.21,1.12,'거꾸로 도는 물살을 뛰어넘는 물고기 한 쌍',function(g,p,t){
+solo('haesol',.03,.8,'거꾸로 도는 물살을 뛰어넘는 물고기 한 쌍',function(g,p,t){
   for(var j=0;j<2;j++){
     var f=sat((t-.13*j)*1.23),h=36-14*j;
-    place(g,p.x,p.y+6,0,1);if(j)g.scale(-1,1);
+    place(g,p.x,p.y+6,0,.78);if(j)g.scale(-1,1);
     var x=94*f-47,y=-4*f*(1-f)*h;
     stroke(g,-47+Math.max(0,f-.55)*94,6,x,y,-25,8,j?'#307eb1':'#21668e',sea);
     for(var i=0;i<12;i++){
@@ -203,13 +203,10 @@ solo('onyu',.64,1.39,'동료들 발밑까지 자라서 꽃을 피우는 덩굴',
   }
 });
 // 별을 이은 선이 고래의 등으로 옮겨 붙는다. 꼬리, 지느러미, 물기둥은 한 박자씩 어긋난다.
-solo('byeol',.42,1.45,'별자리를 등에 지고 밤하늘을 뛰어넘는 고래',function(g,p,t){
-  var u=ramp(t*1.07),s=p.tx<p.x?-1:1;
-  place(g,p.tx+s*(u-.52)*76,p.ty+7-33*sin(u*pi),0,1);
-  g.scale(s,1);g.rotate(-.73*cos(u*pi));
-  var f=out(t*3.2)*sat((1-t)*4),a=sin(t*10),l='#a4f9ff',c='#27317e';
-  if(!f){g.restore();return;}
-  g.scale(f,f);
+M.whaleStars=[-20,1,-10,-1,-3,-7,5,0,12,-8,17,-7];
+M.whale=function(g,t){
+  g.save();
+  var a=sin(t*10),l='#a4f9ff',c='#27317e';
   B.glow(g,0,0,42,'#4141dc',.73);
   place(g,-19,1,.42*a,1);
   poly(g,c,[2,-6,-12,-1,-24,-11,-23,0,-18,4,-26,10,-17,10,-11,5,5,6]);
@@ -221,7 +218,7 @@ solo('byeol',.42,1.45,'별자리를 등에 지고 밤하늘을 뛰어넘는 고�
   for(var i=0;i<4;i++)stroke(g,1+i*4,10,28+i,3,4,1,c,'#5490df');
   oval(g,21,-2,2,2,ink);oval(g,21,-2.5,1.25,1.25,ivory);
   stroke(g,8,5,-11,18+6*a,-6,7,'#383992',l);
-  var stars=[-20,1,-10,-1,-3,-7,5,0,12,-8,17,-7];
+  var stars=M.whaleStars;
   for(i=0;i<stars.length;i+=2){
     if(i)B.line(g,stars[i-2],stars[i-1],stars[i],stars[i+1],.75,sea,.8);
     B.spark(g,stars[i],stars[i+1],i===4?5:2.7,ivory,1);
@@ -235,6 +232,15 @@ solo('byeol',.42,1.45,'별자리를 등에 지고 밤하늘을 뛰어넘는 고�
     }
   }
   g.restore();
+};
+// 마지막 별이 닿은 자리에 여섯 물줄기가 양쪽으로 퍼진다.
+solo('byeol',.015,.72,'여섯 별이 고래가 되어 마지막 한 방에 뛰어든다',function(g,p,t){
+  var f=out(t),h=sin(t*pi);
+  for(var i=0;i<6;i++){
+    var d=i%2?1:-1,j=i>>1,x=d*(16+12*j)*f,y=6*f-(32-10*j)*h;
+    stroke(g,p.tx+x*.4,p.ty+3,p.tx+x,p.ty+y,-d*(9+4*j)*h,4*(1-t),'#5361d4',sea);
+    B.spark(g,p.tx+x,p.ty+y,4*h,j===2?gold:ivory,1-t);
+  }
 });
 // 손가락이 접히면 남은 해가 한 줄로 좁아지고 그 틈에서 검은 새들이 날아간다.
 solo('muyeong',.33,1.17,'손 안에 갇힌 해가 갈라져 흩어지는 검은 새 떼',function(g,p,t){

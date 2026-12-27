@@ -266,12 +266,53 @@ function play(net,s,rows,drill){
     if(!o.isConnected)return;
     o.close();U.toast(e.code==='replaced'?'다른 창에서 이 챔프를 조작하고 있어요.':'접속이 끊겼어요. 전당에서 다시 입장하세요.');
   }
+  // 적의 몸을 한 번 찍거나 기술을 끌어 놓으면 한 번만 접근해 쓴다. 바닥 명령, 밀침, 위험한 다음 칸이 추격보다 우선한다.
+  var chase=false,aim=null,ground=null;
+  function bossPoint(e){return board.point(e,R.bossAt(u.d,N.now()-s.go));}
+  function order(i){
+    if(ended||u.dead||mode!=='fight')return;
+    var now=N.now(),t=now-s.go;
+    if(!step(now,true)||ended||u.dead)return;
+    if(!escaping(R.hazard(s.d,t),t))target=null;
+    queued=counterTurn=-1;chase=false;
+    if(!cast(i,t,now)){
+      queued=i;chase=counterTurn<0&&!fight.state(i,t).self;
+    }
+    hud(t);
+  }
+  function approach(t,p){
+    if(!chase||queued<0||!fight.state(queued,t).far)return null;
+    var b=R.bossAt(u.d,t),x=Math.round(b.x),y=Math.round(b.y);
+    var next={x:u.x+Math.sign(x-u.x),y:u.y+Math.sign(y-u.y)};
+    if(p&&t<p.hit&&(R.red(p,u)||R.red(p,next)))return null;
+    return next;
+  }
   function move(e){
     if(ended||u.dead||mode==='intro'||!mode)return;
-    var pos=board.point(e);if(pos){e.preventDefault();target=pos;}
+    var pos=board.point(e);
+    if(pos){
+      e.preventDefault();
+      if(chase){queued=counterTurn=-1;chase=false;}
+      target=pos;
+    }
   }
-  cv.onpointerdown=function(e){if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);move(e);};
-  cv.onpointermove=function(e){if(e.buttons)move(e);};
+  cv.onpointerdown=function(e){
+    if(!e.isPrimary)return;
+    aim=null;
+    if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);
+    var pos=mode==='fight'&&bossPoint(e);
+    ground=pos&&pos.boss?{x:e.clientX,y:e.clientY}:null;
+    if(!ground)move(e);
+  };
+  cv.onpointermove=function(e){
+    if(!e.isPrimary||!e.buttons)return;
+    if(ground&&Math.hypot(e.clientX-ground.x,e.clientY-ground.y)<12)return;
+    ground=null;move(e);
+  };
+  cv.onpointerup=function(e){
+    if(e.isPrimary&&ground){ground=null;var pos=bossPoint(e);if(pos&&pos.boss)order(queued>0?queued:0);}
+  };
+  cv.onpointercancel=function(){ground=null;};
   $('[data-warmup]').onclick=function(){if(!drill&&mode==='hall')practice(o,u.hero);};
   $('form').onsubmit=function(e){
     e.preventDefault();var now=N.now(),msg=chat.value.trim();
@@ -303,7 +344,7 @@ function play(net,s,rows,drill){
     counterTurn=-1;
     if(!fight.use(i,t))return false;
     // 이미 필살기를 기다리고 있다면 평타를 섞어도 그 예약은 살려 둔다.
-    if(i||queued===0)queued=-1;
+    if(i||queued===0){queued=-1;chase=false;}
     u.castAt=i?now:0;
     if(!report(now))say(buttons[i].title,'#ffe9bd');
     sync(false);
@@ -312,6 +353,7 @@ function play(net,s,rows,drill){
   function attack(i){
     var now=N.now(),t=now-s.go;
     if(t<0||now>=s.end||ended||u.dead||!step(now,true)||ended||u.dead)return;
+    chase=false;
     if(queued===i)queued=counterTurn=-1;
     else if(!cast(i,t,now))queued=i;
     hud(t);
@@ -325,8 +367,31 @@ function play(net,s,rows,drill){
     if(!i)b.dataset.light='';
     else if(price.ult)b.dataset.sunUlt='';
     else if(i===1)b.dataset.heavy='';
-    b.innerHTML='<b>'+esc(name)+'</b><small></small>';
-    b.onclick=function(){attack(i);};
+    var type=a?D.skType(a):'attack',ic=a?D.skIcon(a,type):'sk_attack';
+    b.style.setProperty('--k','var(--sk-'+type+',#ffce85)');
+    b.innerHTML='<span class="sun-sock" aria-hidden="true">'+D.icon(ic,20)+'<i></i></span><b>'+esc(name)+'</b><small></small>';
+    var drag=null,ignore=false;
+    b.onpointerdown=function(e){
+      if(!e.isPrimary||e.button!==0)return;
+      ignore=false;
+      drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+      if(b.setPointerCapture)b.setPointerCapture(e.pointerId);
+    };
+    b.onpointermove=function(e){
+      if(!drag||drag.id!==e.pointerId||!e.buttons)return;
+      if(!ignore&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;
+      ignore=true;
+      var q=fight.state(i,N.now()-s.go),pos=bossPoint(e);
+      aim={slot:i,self:q.self,radius:q.radius,on:!!(pos&&(q.self?!pos.boss&&Math.max(Math.abs(pos.x-u.x),Math.abs(pos.y-u.y))<=1:pos.boss))};
+    };
+    b.onpointercancel=b.onlostpointercapture=function(){if(drag){drag=null;aim=null;}};
+    b.onpointerup=function(e){
+      if(!drag||drag.id!==e.pointerId)return;
+      var fire=aim&&aim.slot===i&&aim.on;
+      drag=null;aim=null;
+      if(fire)order(i);
+    };
+    b.onclick=function(e){if(!ignore||!e.detail)attack(i);ignore=false;};
     keys.appendChild(b);buttons.push(b);
   });
   if(buttons.length%4===1)buttons[buttons.length-1].classList.add('wide-end');
@@ -361,6 +426,12 @@ function play(net,s,rows,drill){
         i?(me.mp<q.mp?'마나 부족':'마나 '+q.mp):'행동 '+Math.ceil(q.ap);
       if(active)tag='예약'+(q.far?' · 거리':q.cd>0?' '+tag:me.mp<q.mp?' · 마나':me.gauge<q.ap?' · 행동':'');
       if(active&&counterTurn>=0&&q.ready)tag='반격 예약';
+      var ratio=q.ult?me.uc:q.cd?100*(1-q.cd/Math.max(.01,fight.sim.skCd(me,D.SKILLS[fight.ids[i]]))):i?100:me.gauge*100/q.ap;
+      var pct=Math.max(0,Math.min(100,Math.round(ratio)))+'%';
+      if(b.style.getPropertyValue('--charge')!==pct)b.style.setProperty('--charge',pct);
+      var timer=b.firstChild.lastChild,left=q.cd?String(Math.ceil(q.cd)):'';
+      if(timer.textContent!==left)timer.textContent=left;
+      b.classList.toggle('aiming',!!aim&&aim.slot===i);
       var cost=b.lastChild;if(cost.textContent!==tag)cost.textContent=tag;
     });
   }
@@ -386,6 +457,7 @@ function play(net,s,rows,drill){
         }
         if(ev.evade)say('회피! 다음 타격 +55%','#74ffff');
         if(ev.push){
+          if(chase){chase=false;queued=-1;}
           thrust={at:now,by:ev.push};target=null;nextStep=now+240;
         }
         if(ev.hurt!=null)wound={at:now,msg:(ev.push?ev.push+'칸 밀림  ':'')+(ev.hurt?'-'+fmt(Math.ceil(ev.hurt*me.mhp/st.hp)):'방어!')};
@@ -402,17 +474,17 @@ function play(net,s,rows,drill){
         $('[data-retry]').onclick=function(){o.close();practice(drill.parent,u.hero);};
       }else if(now>=s.end)end(now);
       else{
-        var moved=false;
-        if(target&&!u.dead&&now>=nextStep){
+        var moved=false,dest=target||approach(t,p);
+        if(dest&&!u.dead&&now>=nextStep){
           var leave=warn&&R.red(p,u);
           if(mode==='hall'){
             u.x+=Math.sign(target.x-u.x);u.y+=Math.sign(target.y-u.y);
             nextStep=now+130;moved=true;
-          }else if(mode==='fight'&&fight.step(target.x,target.y,t)){
+          }else if(mode==='fight'&&fight.step(dest.x,dest.y,t)){
             nextStep=now+fight.stride();moved=true;
             if(leave)u.dodge=p.i;
           }
-          if(target.x===u.x&&target.y===u.y)target=null;
+          if(target&&target.x===u.x&&target.y===u.y)target=null;
         }
         if(queued>=0&&!press&&!u.dead&&mode==='fight'&&(!target||queued))cast(queued,t,now);
         if(u.dead&&!u.sentDeath&&now>=(u.retrySend||0)){
@@ -447,21 +519,24 @@ function play(net,s,rows,drill){
       keys.hidden=!!u.dead;
     }
     if(mode==='fight'){
-      var danger=warn&&R.red(p,u),far=fight.state(0,t).far,evading=escaping(p,t)&&!danger;
+      var selected=fight.state(aim?aim.slot:Math.max(0,queued),t);
+      var danger=warn&&R.red(p,u),far=selected.far,evading=escaping(p,t)&&!danger;
       var hint=warn?(p.k===4?'불길이 뒤따라와요':p.k===5?'마나가 줄어요':p.k===2?'행동력이 줄어요':p.push?'두 칸 밀려요':'불길이 덮쳐요'):'';
       $('.sr-alert').classList.toggle('evade',!!(evading&&!u.dead&&!ended));
       $('.sr-alert').classList.toggle('hot',!!(danger&&!u.dead&&!ended));
       text('.sr-alert',ended?(win?'토벌 성공! 마지막 일격 확인 중':'시간 종료 · 피해 집계 중'):
         offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?'대기실 · 전투를 지켜보며 기다려 주세요':
         danger?'피하세요!  '+hint:
+        aim?buttons[aim.slot].title+(aim.on?' · 놓으면 실행':aim.self?' · 나에게 끌기':' · 보스에게 끌기'):
+        chase&&far?(warn&&!approach(t,p)?'추격 대기 · 바닥을 눌러 이동':'사거리까지 접근 중 · 바닥을 누르면 취소'):
         evading?(far?'반격하려면 금빛 원 안으로 이동하세요':counterTurn>=0?'반격 예약 · 다시 누르면 취소':'지금 공격을 고르면 회피 후 반격'):
         warn?(p.k===4?'잠시 뒤 이 길에 불이 나요':far?'안전 · 금빛 원 안에서 공격하세요':'안전 · 지금 공격하세요'):
         p&&p.k===4?'보스가 건너뛰어요 · 두 길에서 나오세요':
         target&&me.gauge<fight.stepCost()?'행동력이 차면 계속 이동해요':far?'금빛 원 안으로 이동하세요':u.focus?'반격 준비 · 다음 타격 +55%':
-        queued>=0?buttons[queued].title+' 예약 · 다시 누르면 취소':drill&&t<2000?'바닥을 눌러 이동 · 기술을 눌러 공격':'붉은 칸을 벗어나 반격하세요');
+        queued>=0?buttons[queued].title+' 예약 · 다시 누르면 취소':drill&&t<2000?'바닥은 이동 · 보스는 공격 · 기술은 눌러 쓰거나 끌기':'붉은 칸을 벗어나 반격하세요');
       hud(t);
     }
-    return {fight:fight,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,radius:st.radius,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
+    return {fight:fight,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,radius:selected?selected.radius:st.radius,aim:aim,target:target||approach(t,p),p:p,hit:Math.max(0,1-(now-lastHit)/260),
       impact:impact,wound:wound,primed:counterTurn>=0,evading:evading,
       calm:U.calm(),battle:mode==='fight',intro:mode==='intro',note:note,fade:win?Math.min(1,(now-ended)/1300):0};
   }

@@ -60,6 +60,26 @@ for(const a of Object.values(D.ASC)){
   A(mp>D.skMpU(f.me,D.SKILLS[f.ids[1]]));A(f.use(1,2000));
   A.equal(f.me.mp,before-mp);A(!f.use(1,2350));
 }
+// 권역의 실제 좌표로 움직이거나 밀릴 때만 집중이 끊긴다. 행동력이 모자라면 그대로 이어진다.
+for(const mode of ['walk','push','wait']){
+  const cls='mar',wi='haesol',ul=D.wiUlt(wi,false),L=95;
+  const hero=D.hallChampRow('ally',{name:'챔프',cls,wi,L,ul,g:5,sk:D.charSkills({cls,L}).join(',')});
+  const {f,u}=actor(hero),hit=R.pattern(0,0).hit;
+  f.me.uc=100;
+  A(f.use(f.ids.length-1,hit-660));
+  f.advance(hit-5);
+  A(f.drain().some(e=>e.t==='ultPulse'));
+  if(mode==='push'){
+    A(R.bounds(u,hit,f)[0].push>0);
+  }else{
+    if(mode==='wait')f.me.gauge=0;
+    A.equal(f.step(6,6,hit-5),mode==='walk');
+  }
+  f.advance(hit+1400);
+  const events=f.drain();
+  A.equal(events.some(e=>e.t==='seqEnd'&&e.cancel),mode!=='wait',mode);
+  A.equal(events.some(e=>e.t==='beat'&&e.last),mode==='wait',mode);
+}
 const {f,u}=actor(R.demo());
 for(const [k,stat] of [[2,'gauge'],[5,'mp']]){
   f.advance(R.pattern(0,k).hit);

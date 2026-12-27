@@ -110,6 +110,8 @@ R.combat=function(u,start,drill){
     advance(t);
     var cost=stepCost();
     if(me.gauge<cost||u.dead)return false;
+    // 개인 전투의 표적은 고정되어 있으므로 공용 전장에서 실제로 움직인 순간을 전달한다.
+    sim.cutChannel(me);
     me.gauge-=cost;
     u.x+=Math.sign(x-u.x);u.y+=Math.sign(y-u.y);
     next=t+stride();
@@ -121,13 +123,18 @@ R.combat=function(u,start,drill){
     if(!base||a.ult)return base;
     return Math.max(base,Math.ceil(me.mmp*Math.min(.08,.022+base*.00125)));
   }
+  // 거대한 몸과 방패 너비는 평타 사거리에 이미 포함된다. 그보다 멀리 쏘는 기술만 여분의 칸을 더한다.
+  function reach(a){
+    var base=(h.rng||[1,1])[1],len=a&&(a.rng?a.rng[1]:a.tg==='dir'?a.len:0);
+    return Math.min(8,st.radius+Math.max(0,(len||0)-base));
+  }
   function state(i,t){
     var k=ids[i],a=SK[k],mp=a?price(a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
     var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
     var self=a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';}));
-    var far=!self&&!R.inRange(u,R.bossAt(u.d,t),st.radius);
-    return {mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+    var radius=reach(a),far=!self&&!R.inRange(u,R.bossAt(u.d,t),radius);
+    return {radius:radius,mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }
   function use(i,t){
     if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;

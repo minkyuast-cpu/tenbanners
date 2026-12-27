@@ -4,5 +4,9 @@
   {"id":"robinhood","cls":"arc","version":"8.7.2"},
   {"id":"gumiho","cls":"sha","version":"8.7.2"},
   {"id":"honggildong","cls":"fly","version":"8.7.6"},
-  {"id":"simcheong","cls":"mon","version":"8.7.6"}
+  {"id":"simcheong","cls":"mon","version":"8.7.6"},
+  {"id":"haesol","cls":"mar","version":"8.7.8"},
+  {"id":"byeol","cls":"mag","version":"8.7.8"},
+  {"id":"baram","cls":"pike","version":"8.7.8"},
+  {"id":"dalma","cls":"cav","version":"8.7.8"}
 ]
