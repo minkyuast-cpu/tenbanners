@@ -18,7 +18,7 @@ R.stats=function(h){
   return {hp:Math.round(800+102*tier+Math.min(670,(h.hp||1)*.21)),
     power:Math.round(64+36*tier+Math.min(200,edge*.13)),radius:range>=3?8:range>=2?6:4,near:range<2};
 };
-var titles=['세 갈래 낙뢰','불타는 다리','비스듬한 섬광','검은 해의 눈','일식의 틈','두 겹의 불꽃'];
+var titles=['세 갈래 낙뢰','불타는 다리','비스듬한 섬광','검은 해의 눈','일식의 틈','되돌아온 불길'];
 // 발밑이 사거리의 중심이다. 이동은 직전 공격의 여운 뒤부터 다음 예고 직전까지만 한다.
 // 참가자 위치나 통신 순서와 무관하게 같은 순간에는 모두 같은 보스를 본다.
 var route=[[5,5],[2,7],[7,6],[5,8],[8,5],[3,6]];
@@ -29,11 +29,24 @@ function stand(d,i){
 }
 function stage(i){return i>=180?3:i>=66?2:1;}
 function windup(i){return stage(i)===3?1780:stage(i)===2?2110:2500;}
+// 다섯째와 여섯째는 다리를 건너뛰며 이어 친다. 두 타격 사이의 빈 시간만 앞뒤로 나눈다.
+// 여섯 수의 길이는 같아서 중간 합류, 관전, 복귀도 같은 회차를 찾는다.
+// 11단 열 명씩 20팀, 5분에 2~4 / 4~6 / 7~9번 실수할 때 16 / 12 / 8팀 격파 (h_sunraid).
+function cue(i){
+  var k=i%6,shift=(period-windup(i)-1080)/2;
+  return offset+i*period+(k===4?shift:k===5?-shift:0);
+}
+function turn(t){
+  if(t<offset)return -1;
+  var i=Math.floor((t-offset)/period);
+  return t<cue(i)?i-1:t>=cue(i+1)?i+1:i;
+}
 R.bossAt=function(d,t){
-  var i=Math.max(0,Math.floor((t-offset)/period)+1),a=stand(d,i-1),b=stand(d,i);
-  var end=offset+i*period,begin=i?end-period+windup(i-1)+520:0;
+  var i=turn(t)+1,a=stand(d,i-1),b=stand(d,i);
+  var end=cue(i),begin=i?cue(i-1)+windup(i-1)+520:0;
   var f=Math.max(0,Math.min(1,(t-begin)/(end-begin))),walk=f*f*(3-2*f);
   return {x:a.x+(b.x-a.x)*walk,y:a.y+(b.y-a.y)*walk,
+    leap:i%6===5?(f>0&&f<1?Math.sin(Math.PI*f):0):0,
     stride:walk>0&&walk<1?Math.sin(walk*Math.PI*Math.max(1,Math.abs(b.x-a.x))):0};
 };
 R.inRange=function(u,b,r){
@@ -41,18 +54,21 @@ R.inRange=function(u,b,r){
 };
 R.pattern=function(d,i){
   var k=i%6,phase=stage(i),o=stand(d,i),b=Math.floor(i/6)+d,mask=[],x,y;
+  var across=b%2===1,shift=Math.floor(i/6);
   for(y=4;y<H;y++)for(x=0;x<W;x++){
     var dx=x-o.x,dy=y-o.y;
-    var red=k===0?(dx+15)%5<phase+1:k===1?(dy+10)%5<(phase===3?4:3):
-      k===2?(dx+(o.x<5?dy:-dy)+24)%6<phase+2:k===3?(dx*dx+dy*dy<(phase===3?15:10))===(b%2===0):
-      k===4?Math.min(Math.abs(dx),Math.abs(x-(10-o.x)))>(phase===1?2:1):(dx+2*dy+b+25)%5<(phase===1?2:3);
+    // 일식 때 열렸던 두 길을 다음 불길이 그대로 훑는다. 다음 차례에는 가로와 세로가 바뀐다.
+    var lane=across?Math.min(Math.abs(y-6),Math.abs(y-11)):Math.min(Math.abs(x-2),Math.abs(x-8));
+    var red=k===0?(dx+15+shift)%5<phase+1:k===1?(dy+10+shift)%5<(phase===3?4:3):
+      k===2?(dx+(o.x<5?dy:-dy)+24+shift)%6<phase+2:k===3?(dx*dx+dy*dy<(phase===3?15:10))===(b%2===0):
+      k===4?lane>(phase===3?0:1):lane<=1;
     mask[y*W+x]=red;
   }
-  var at=offset+i*period;
-  return {i:i,phase:phase,k:k,name:titles[k],push:k===0||k===3?2:0,origin:o,mask:mask,at:at,hit:at+windup(i)};
+  var at=cue(i);
+  return {i:i,phase:phase,k:k,across:across,name:titles[k],push:k===0||k===3?2:0,origin:o,mask:mask,at:at,hit:at+windup(i)};
 };
 R.hazard=function(d,elapsed){
-  var i=Math.floor((elapsed-offset)/period);
+  var i=turn(elapsed);
   var p=i<0||elapsed>=length?null:R.pattern(d,i);
   return p&&p.hit<length?p:null;
 };
@@ -73,7 +89,7 @@ R.spawn=function(d,t){
 R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
-  while(offset+i*period<=elapsed){
+  while(cue(i)<=elapsed){
     var p=R.pattern(u.d,i++);if(elapsed<p.hit||p.hit>=length)break;
     u.tick=p.i;
     if(u.dead)continue;

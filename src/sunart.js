@@ -491,5 +491,5 @@ function intro(g,w,h,t,calm){
   title(g,w,ym+min(h*.085,37),fs,light,['탑 위에 검은 해가 떴다.','“내가 지킨 땅이다. 물러서라.”','바닥이 터지기 전에 직접 움직이세요.'][idx]);
   g.restore();
 }
-D.sunArt={boss:boss,sky:sky,intro:intro};
+D.sunArt={boss:boss,sky:sky,intro:intro,eclipse:eclipse};
 })(DS);

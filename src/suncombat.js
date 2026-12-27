@@ -127,7 +127,7 @@ R.combat=function(u,start,drill){
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
     var self=a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';}));
     var far=!self&&!R.inRange(u,R.bossAt(u.d,t),st.radius);
-    return {mp:mp,ap:ap,cd:cd,ult:!!ult,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+    return {mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }
   function use(i,t){
     if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;

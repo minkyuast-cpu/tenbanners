@@ -37,6 +37,25 @@ function hazards(){
     let p=R.pattern(d,i);
     if(p.hit>=R.length)break;
     assert.deepEqual(R.hazard(d,p.hit),p);
+    assert.equal(R.hazard(d,p.at-1)?.i??-1,i-1);
+    assert.equal(R.hazard(d,p.at).i,i);
+    if(p.k===5){
+      const a=R.pattern(d,i-1),b=R.bossAt(d,p.at-280);
+      assert.equal(p.at-a.hit,1080);
+      assert.equal(a.across,p.across);
+      assert.equal(R.pattern(d,i+6).across,!p.across);
+      assert(b.leap>.99&&b.x>Math.min(a.origin.x,p.origin.x)&&b.x<Math.max(a.origin.x,p.origin.x));
+      // 일식의 길은 반드시 불타고, 근접 챔프가 두 칸 안에 다시 공격할 자리도 있다.
+      const way=tiles.filter(t=>!R.red(a,t));
+      assert(way.every(t=>R.red(p,t)));
+      assert(way.some(t=>R.inRange(t,a.origin,4)&&tiles.some(v=>
+        dist(t,v)<=2&&!R.red(p,v)&&R.inRange(v,p.origin,4))));
+      const fighter={...way[0],d,hp:2500,tick:i-2};
+      assert.deepEqual(R.bounds(fighter,p.hit-1),[]);
+      assert.equal(fighter.tick,i-1);
+      assert.equal(R.bounds(fighter,p.hit).length,1);
+      assert.deepEqual(R.bounds(fighter,p.hit+1),[]);
+    }
     assert(p.hit>p.at && p.hit<p.at+R.period);
     seen.add(p.k+':'+p.phase);
     const back=R.spawn(d,p.hit-5);
