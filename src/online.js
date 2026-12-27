@@ -353,7 +353,7 @@ function redraw() {
 O.ask = ask; O.T = T; O.esc = esc; O.redraw = redraw;
 O.sumOf = summary; O.sumBox = sumBox; O.upAsk = function () { upAsk(); }; O.canWrite = canWrite;      // r7 migrate: 이사 창이 같은 요약 상자·올리기 흐름을 쓴다
 O.cloudGet = function () { if (O.st !== 'ready' || !O.uid || !O.db) return Promise.resolve(null); return cget().then(function (d) { return d && typeof d.data === 'string' ? { raw: d.data, at: +d.at || 0, sum: cloudSum(d), old: d.src === 'old' } : null; }, function () { return null; }); };
-O.tab = function () { setTimeout(watch, 0); try { return '<div id="onlBox" class="onl">' + tabBody() + '</div>'; } catch (e) { if (DS.DEBUG) throw e; return NOPE; } };
+O.tab = function () { setTimeout(watch, 0); try { return (DS.sunRaid && DS.sunRaid.entry ? DS.sunRaid.entry() : '') + '<div id="onlBox" class="onl">' + tabBody() + '</div>'; } catch (e) { if (DS.DEBUG) throw e; return NOPE; } };
 O.opt = function () { if (O.st === 'ready' && O.uid && O.cloudState !== 'loading' && Date.now() - (O.checkAt || 0) > 30000) setTimeout(cloudCheck, 0);      // 설정을 열 때 클라우드 쪽을 다시 본다 (다른 기기에서 올렸는지)
   try { return '<h4>온라인</h4><div id="onlOpt" class="onl">' + optBody() + '</div>'; } catch (e) { return ''; } };
 

@@ -62,10 +62,16 @@ function nameOK(n) { try { return !!(n && DS.nameOK && DS.nameOK(n)); } catch (x
 function josa(n, j) { try { return U().josa(n, j); } catch (x) { return n + j; } }
 
 // ───────── 저장 칸 ─────────
+function validPowerParts(pc) {
+  return Array.isArray(pc) && pc.length === 5 && pc.slice(0, 3).every(function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; }) &&
+    pc[0] <= 100 && pc[1] <= 2 && pc[2] <= 1 && (pc[3] === '' || pc[3] === 'survivor' || pc[3] === 'brave') &&
+    (pc[4] === '' || (typeof pc[4] === 'string' && own(DS.MERCS, pc[4])));
+}
 function box(s, make) {
   var b = s && s.hall;
   if (!b || typeof b !== 'object' || Array.isArray(b)) { if (!make || !s) return null; b = s.hall = { v: 1 }; }
   if (b.c && typeof b.c !== 'object') b.c = null;
+  if (b.c && own(b.c, 'pc') && !validPowerParts(b.c.pc)) delete b.c.pc;
   ['w', 'l', 'dw', 'dl', 'at', 'ra'].forEach(function (k) { b[k] = Math.max(0, +b[k] || 0); });
   b.pt = b.pt == null ? H.pt0 : Math.max(0, Math.min(9999, Math.round(+b.pt || 0))); b.tr = Math.max(0, Math.min(H.tiers.length - 1, b.tr | 0)); b.fw = b.fw | 0;      // 5.2.0: 전당 점수 · 선물을 받은 가장 높은 패 · 첫 승리 골드를 받은 날
   if (!Array.isArray(b.fr)) b.fr = []; if (!Array.isArray(b.lg)) b.lg = []; if (!Array.isArray(b.r)) b.r = [];
@@ -131,6 +137,9 @@ DS.hallSnap = function (s, key) {
     sk: sk, ul: ul, up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: gearOf('w'), a: gearOf('a'), k: isH ? 'lord' : 'cmd', pl: clean(c.place, 16) };
   var lk = lookOf(s, key); if (lk && lookOK(lk[0])) d.lk = [lk[0], /^[A-Za-z0-9_#-]{0,24}$/.test(lk[1]) ? lk[1] : '', Math.max(0.5, Math.min(1, +lk[2] || 1))];
   var wp = isH ? hero.ps : m; if (wp && wp.wi && DS.WI && own(DS.WI, wp.wi)) { d.wi = wp.wi; if (wp.wa) d.wa = 1; }
+  // 옛 정수 칸을 그대로 두고, 전투력에 들어가는 소수와 사람의 특성만 새 기록에 넣는다.
+  var born = !isH && wp && wp.type && own(DS.MERCS, wp.type) && !DS.bnNative(ch.cls, wp) ? wp.type : '';
+  d.pc = [u.spd || 10, u.crit == null ? 0.06 : u.crit, u.drain || 0, wp && (wp.t === 'survivor' || wp.t === 'brave') ? wp.t : '', born];
   for (var dk in d) if (d[dk] === undefined) delete d[dk];      // 5.3.0: 빈 칸(tk 등)을 undefined 로 남기면 웹 저장소가 문서를 통째로 거절한다
   return d;
 };
@@ -145,10 +154,24 @@ function champRow(id, c) {
   if (typeof c.wi === 'string' && DS.WI && own(DS.WI, c.wi)) { r.wi = c.wi; if (c.wa) r.wa = 1; }
   else if (DS.WI && !(r.lk && r.lk[0].indexOf('wi=') >= 0)) { for (var wk in DS.WI) if (DS.WI[wk].n === r.name && DS.WI[wk].cls === r.cls) { r.wi = wk; break; } }      // 옛 문서: 이름과 병과로 알아본다
   if (r.wi && !(r.lk && r.lk[0].indexOf('wi=') >= 0)) { try { r.lk = [wiLook(r, r.wi, r.wa), '', 1]; } catch (x) {} }
+  var pc = c.pc;
+  if (validPowerParts(pc)) {
+    // 정수로 올린 값과 반올림이 일치하는 소수만 복원한다. 잘린 능력치를 되살리지 않는다.
+    var exact = function (v, n, k) { return Math.round(v * k) / k === n ? v : n; };
+    r.spd = exact(pc[0], r.spd, 100); r.crit = exact(pc[1], r.crit, 1000); r.drain = exact(pc[2], r.drain, 1000);
+    if (pc[3]) r.personal = pc[3];
+    if (r.k === 'cmd' && pc[4]) r.born = pc[4];
+  }
+  r.pow = DS.power(specOfRow(r, ''));      // 장비 기술과 특성까지 결투 때와 같은 사양으로 잰다. 문서의 pow는 쓰지 않는다.
   return r;
 }
 DS.hallChampRow = champRow; DS.hallSpec = function (r, key) { return specOfRow(r, key); };
-function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; u.wiSt = r.wi; } if (DS.gearKit && (r.w || r.a)) DS.gearKit(u, { cls: r.cls, L: r.L, w: r.w, a: r.a, tk: r.tk }); return u; }      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
+function specOfRow(r, key) { var u = DS.arenaChampSpec(r); u.arKey = key; if (r.lk && DS.hallLookOK(r.lk[0]) && (r.lk[2] || 1) === 1) u.arLook = r.lk[0]; if (r.wi) { u.wiShow = r.wi; if (r.wa) u.wiShowA = 1; u.wiSt = r.wi; } if (DS.gearKit && (r.w || r.a)) DS.gearKit(u, { cls: r.cls, L: r.L, w: r.w, a: r.a, tk: r.tk });
+  if (r.personal === 'survivor') u.survX = true;
+  if (r.personal === 'brave' && !u.trait) u.trait = 'brave';
+  if (r.born) { var M = DS.MERCS[r.born]; u.dtype = M.dtype; u.kind = M.kind; }
+  return u;
+}      // 7.0.0: 싸움터에서도 제 모습 · 제 평타로
 
 // ───────── 친구 코드 (계정 번호에서) ─────────
 var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -171,7 +194,8 @@ function onlineBE() {
   return {
     me: O.uid,
     list: function () { return to(O.db.collection('hall').orderBy('at', 'desc').limit(H.scanN).get()).then(function (snap) { return ((snap && snap.docs) || []).filter(function (d) { return d.exists !== false; }).map(function (d) { return { id: d.id, d: d.data() }; }); }); },
-    put: function (doc) { return to(O.db.doc('hall/' + O.uid).set(doc)); }
+    // 웹판은 전당을 다시 올릴 때 챔프와 기록만 교체한다. 실시간 칸에 남은 레이드 정산은 지우지 않는다.
+    put: function (doc) { var ref = O.db.doc('hall/' + O.uid); return to(O.db.runTransaction ? ref.set(doc, { mergeFields: Object.keys(doc) }) : ref.set(doc)); }
   };
 }
 function mockBE() {
@@ -504,7 +528,7 @@ function peakLine(label, rows, registered) {
 }
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
-  var h = '';
+  var h = DS.sunRaid && DS.sunRaid.entry ? DS.sunRaid.entry() : '';
   if (!on) h += '<p class="hlnote">' + T.off + '</p>';
   else if (HS.werr === 'denied' || HS.rerr === 'denied') h += '<p class="hlnote">' + T.shut + '</p>';
   // ① 내 챔프

@@ -12213,3 +12213,85 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
   #app .lootbag .ltools { gap: 3px; margin: 2px 0 6px; }
   html body #app#app .lootbag .lt1 .seg button, html body #app#app .lootbag .lt2 button { min-height: 36px; padding-block: 2px; }
 }
+
+/* 아수라파천검을 처음 볼 때와 장착한 뒤 같은 시연을 본다. */
+#app .asura-preview.result { gap: 9px; padding: 22px 18px 16px; }
+#app .asura-preview .nav-title h2 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 21px; margin: 0; }
+#app .asura-preview p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+#app .asura-preview .asura-note { font-size: 12px; color: #d4c9bb; }
+#app .asura-stats { width: 100%; display: grid; grid-template-columns: repeat(3,1fr); padding: 7px 0; border-block: 1px solid #eaa65c44; background: #100d1e99; font-size: 12px; }
+#app .asura-stats span + span { border-left: 1px solid #eaa65c44; }
+#app .asura-stats b { display: block; color: #ffde95; font-size: 17px; }
+#app .asura-preview .asura-name b { color: #ffde95; font-size: 15px; }
+#app .asura-preview canvas { display: block; width: 100%; height: clamp(112px, 27vh, 245px); border-radius: 7px; outline: 1px solid #eaa65c77; }
+#app .asura-preview .bagtrade { margin: 1px 0; }
+#app .asura-preview .bagtrade .btn { margin: 0; flex: 1 1 auto; min-height: 44px; }
+@media (max-height: 650px) {
+  #app .asura-preview.result { gap: 6px; padding: 15px 15px 12px; }
+  #app .asura-preview canvas { height: 23vh; }
+}
+
+/* 한빛탑 토벌. 공지는 시작 화면 안에 두어 하던 판을 바로 이어 갈 수 있다. */
+#s-title .sr-banner,.sr-entry{
+  display:flex;align-items:center;gap:8px;width:100%;padding:4px 10px;
+  color:#ffe1a3;background:linear-gradient(105deg,#361d37f5,#1d1227f5 68%,#572732f5);
+  border:1px solid #d38b4e;border-radius:10px;box-shadow:inset 0 0 0 2px #230e1d,0 3px 9px #04020b75;
+  font-size:14px;text-align:left;line-height:1.28;pointer-events:auto;
+}
+#s-title .sr-banner{position:relative;z-index:2;max-width:330px;margin:5px auto 0;letter-spacing:0}
+#s-title .sr-banner canvas{width:48px;height:44px;flex-shrink:0}
+#s-title .sr-banner small{display:block;font-size:12px;color:#ffe8d8;font-weight:400}
+#s-title .sr-banner i,.sr-entry span{margin-left:auto;font-size:12px;font-style:normal;color:#ffdd8e;white-space:nowrap}
+.sr-entry{justify-content:space-between;min-height:44px;margin-bottom:7px}
+@media(max-height:700px){
+  #s-title .sr-banner{margin-top:0;gap:5px;padding:3px 6px}
+  #s-title .sr-banner canvas{width:37px;height:34px}
+  #s-title .sr-banner small{font-size:11px}
+  #app #s-title .title-top:has(.sr-banner) .logo-gloss{display:none}
+}
+#app .ov.sr-pop{display:grid;place-items:center;padding:6px;background:#080616d9}
+#app .ov.sr-pop>.sheet{
+  box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;
+  width:min(100%,446px);min-width:0;height:auto;min-height:0;max-height:100%;overflow:hidden;
+  border:1px solid #9a6345;border-radius:15px;color:#fff1de;font-size:14px;
+  background:linear-gradient(#28162c,#0c1022 55%);padding:0;text-align:left;line-height:1.5;
+}
+#app .ov.sr-pop{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.sr-pop .sr-head{display:flex;align-items:center;gap:6px;flex:none;padding:0 5px 0 14px;color:#ffdd93;font-size:16px}
+.sr-head span{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
+.sr-pop .sr-head button{background:none;border:0;color:#ffefde;font-size:25px;margin-left:1px;width:44px;min-height:44px}
+.sr-pop .sr-scroll{flex:auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.sr-cover{display:flex;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 30% 55%,#b43c2e66,transparent 64%),linear-gradient(#130a22,#472132);border-block:1px solid #663131;padding:7px 0}
+.sr-cover canvas{width:44%;max-width:155px;height:auto}
+.sr-cover b,.sr-details b,.sr-pop strong,.sr-winner{color:#ffda8b}
+.sr-cover strong,.sr-prize strong{display:block;font-size:22px;margin-bottom:3px}
+.sr-cover strong{font-size:30px;color:#fff4d8}
+.sr-pop small{display:block;font-size:12px;color:#eac7b6}
+.sr-pop .sr-details{padding:12px 15px;word-break:keep-all}
+.sr-details p{margin:0 0 10px;color:#f0e3da}
+.sr-prize{border:1px solid #86543d;background:linear-gradient(120deg,#372333,#1c172c);padding:11px;border-radius:10px;margin-bottom:12px}
+.sr-prize .btn{margin-bottom:7px;font-size:14px;color:#ffdfae;border-color:#c58051}
+.sr-pop footer{flex:none;border-top:1px solid #583645;padding:8px 13px 12px;display:grid;gap:6px;text-align:center}
+.sr-wheel{display:block;width:min(91%,35vh);height:auto;margin:7px auto}
+.sr-winner{font-size:19px;text-align:center;font-weight:bold;margin:8px}
+.sr-list>div{display:grid;grid-template-columns:1fr 80px 72px;text-align:right;padding:6px 14px;border-top:1px solid #433249}
+.sr-list b{overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+#app .ov.sr-room>.sheet{height:100%}
+.sr-room [hidden]{display:none!important}
+.sr-life{background:#150d1b;color:#fff;position:relative;text-align:center;font-size:13px;line-height:22px;height:22px;flex:none}
+.sr-life i{position:absolute;inset:0;background:linear-gradient(#d8553b,#922238);border-bottom:2px solid #f69754}
+.sr-life b{position:relative;text-shadow:0 1px 3px #230811}
+.sr-board{flex:1;min-height:0;position:relative}
+.sr-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sr-fight,.sr-talk{padding:6px 9px 10px;flex:none}
+.sr-talk [role=log]{height:clamp(44px,11vh,94px);overflow:auto;touch-action:pan-y;overflow-wrap:anywhere;font-size:13px;color:#ffe1bf}
+.sr-talk form,.sr-keys{margin-top:4px;display:flex;gap:7px}
+.sr-talk input{box-sizing:border-box;flex:1;min-width:0;width:0;color:white;background:#15172b;border:1px solid #614452;border-radius:8px;font-size:16px;padding:7px}
+.sr-room .sr-talk button,.sr-keys button{color:#fff8ea;background:linear-gradient(#354a70,#172342);border:1px solid #7795be;border-radius:9px;min-height:44px;padding:5px 14px;font-size:15px;font-weight:bold}
+.sr-keys button{flex:1;min-height:52px;padding:5px}
+.sr-keys [data-heavy]{background:linear-gradient(#862e33,#411731);border-color:#f29964}
+.sr-keys button:disabled{opacity:.75;filter:saturate(.25)}
+.sr-alert,.sr-hud{text-align:center;font-variant-numeric:tabular-nums}
+.sr-alert{color:#ffdc8d;font-size:14px;font-weight:bold}
+.sr-alert.hot{background:#841929;color:#fff5c7}
+.sr-hud{color:#9eeae7;font-size:13px}

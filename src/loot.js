@@ -375,6 +375,7 @@ function build(id) {
   }
   g.id = id; g.base = q[0]; g.core = ax[0]; g.uniq = !!U; g.lore = U ? U.lore : ''; g.affix = []; g.special = []; g.from = U ? U.from : '';
   var f = {}, list = [], hi = false, big = false;
+  if (U && U.bound) { g.bound = true; g.special.push('토벌 전용 · 판매 및 제물 불가'); }
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
@@ -818,9 +819,12 @@ DS.legFound = function (save, id) {
 };
 // 도감의 줄: { id, name, lore, kind 'boss' | 'zone' | 'scn' | 'pit' | 'field'(2.14.0 들판 보스), scn 판 번호, zone 지역, boss 보스 이름, found 0 | 1 | 2 }
 DS.legDex = function (save) {
-  return legIds().map(function (id) {
+  // 토벌 한정품은 얻은 저장에서만 도감에 더한다. 일반 획득 목록과 미획득 수는 그대로.
+  var ids = legIds();
+  if (DS.asura && DS.asura.has(save)) ids = ids.concat(DS.asura.id);
+  return ids.map(function (id) {
     var L = legOf(id), f = L.from || '', p = f.split(':'), fz = fbZone(f), n = p[0] === 'scn' ? +p[1] : p[0] === 'zone' || fz ? 0 : bossScn(f), sc = n && DS.scn ? DS.scn(n) : null;
-    return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : fz ? 'field' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : fz ? fz : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
+    return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'raid' ? 'raid' : p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : fz ? 'field' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : fz ? fz : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
   });
 };
 DS.legPool = function (zone) { return legIds().filter(function (id) { return legOf(id).from === 'zone:' + zone; }); };
@@ -1306,7 +1310,7 @@ function bagIds(save) {
 var PICK_GRADES = [1, 4], pickG = 0, pickDone = {};      // pickDone = 이미 한 번 골라 준 등급 (4.2.0: 다시 돌아와도 손으로 뺀 것을 도로 고르지 않는다)      // pickG = 지금 모아 보는 등급 (0 = 모두)
 function sellIds(save, grade) {      // 그 등급에서 팔 수 있는 것 모두
   lootState(save);      // 7.4.0: 잠근 적이 없는 저장에는 이 칸이 없다
-  return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
+  return Object.keys(save.gear).filter(function (id) { var g = DS.gear(id); return !!g && !g.bound && save.gear[id] > 0 && !save.lock[id] && g.grade === grade && !(DS.hlOf && DS.hlOf(save, id)); });
 }
 function keepWhy(save, id) { var g = DS.gear(id); return !!g && ((g.enh || 0) >= 1 || !!g.hi || !!better(save, g)); }      // 쓸 만한 것: 강화했거나 옵션이 아주 좋거나(높은 굴림) 지금 것보다 좋다. 8.1.3: 새 장비를 잠그지 않게 되어, 한꺼번에 팔기와 유니크 30점 뽑기에 휩쓸리지 않게 여기서 지킨다
 function pickIds(save, grade) { if (grade === 5) return []; return sellIds(save, grade).filter(function (id) { return !keepWhy(save, id); }); }
@@ -1349,7 +1353,7 @@ function pickLine(save, si) {
   return h + (si.n ? '<span class="bpn"><b class="num">' + si.n + '</b>점 선택' + none + '</span>' : '<span class="bpn dim">전설을 누르면 강화한 전설까지 모두 고른다. 보통·유니크는 쓸 만한 것을 남긴다. 잠근 장비와 유품은 제외한다.</span>');
 }
 var BSEL = {};      // r12: 가방 여럿 고르기 (장비 id → 1). 이 판 동안만
-function bselCan(save, id) { var g = DS.gear(id); return !!g && save.gear[id] > 0 && !save.lock[id]; }
+function bselCan(save, id) { var g = DS.gear(id); return !!g && !g.bound && save.gear[id] > 0 && !save.lock[id]; }
 function bselInfo(save) { var ids = Object.keys(BSEL).filter(function (id) { return bselCan(save, id); }), n = 0, gold = 0; ids.forEach(function (id) { var g = DS.gear(id); n += save.gear[id]; gold += g.sell * save.gear[id]; }); return { ids: ids, n: n, gold: gold }; }
 function bagCapacity(save) {
   var n = fancyCount(save);
@@ -1385,14 +1389,14 @@ DS.lootUI = {
     }).join(''), chips, bo ? pickLine(save, si) : '');
     if (!bo) ids = ids.filter(function (id) { return matches(id, bagFilter); });
     var row = function (id) {
-      var g = DS.gear(id), bt = better(save, g), lk = !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
-      var lock = '<button class="baglock" data-bag-lock="' + esc(id) + '" aria-label="' + esc(g.name) + ' ' + (lk ? '잠금 해제' : '잠그기') + '" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>';
+      var g = DS.gear(id), bt = better(save, g), lk = !!g.bound || !!save.lock[id], on = !!BSEL[id] && !lk, ax = (g.affix || []).map(function (a) { return a.pre ? esc(a.name) : '〈' + esc(a.name) + '〉'; }).concat((g.special || []).length ? ['고유'] : []);
+      var lock = g.bound ? '<small>토벌 전용</small>' : '<button class="baglock" data-bag-lock="' + esc(id) + '" aria-label="' + esc(g.name) + ' ' + (lk ? '잠금 해제' : '잠그기') + '" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>';
       var check = '<button class="ck" data-loot-ck="' + esc(id) + '" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(g.name) + ' 판매 선택"' + (lk ? ' disabled' : '') + '></button>';
       return '<div class="row lrow grow baggear lr' + g.grade + (on ? ' on' : '') + '" data-loot-open="' + esc(id) + '">' +
         (DS.iconHtml ? DS.iconHtml('gear', id) : '') + '<div class="tx">' + DS.gearTitle(g) +
         DS.statChips(g.stat, '', ax.length ? '<span class="sch tag laxn">' + ax.join(' ') + '</span>' : '') +
         '<small class="lmeta">' + DS.valueChip(g) + '<i class="lcnt">×' + save.gear[id] + '</i>' +
-        (bo ? '<i class="bagprice">+' + (save.gear[id] * g.sell).toLocaleString() + '골드</i>' : '') +
+        (bo && !g.bound ? '<i class="bagprice">+' + (save.gear[id] * g.sell).toLocaleString() + '골드</i>' : '') +
         (bt ? '<em class="lup">▲ ' + esc(DS.charName(bt.ch)) + '에게 더 좋다</em>' : '') + '</small></div>' +
         '<div class="bagact">' + (bo ? check : '<button class="btn small' + (bt ? ' gold' : '') + '" data-wearpick="' + esc(id) + '">장착</button>') + lock + '</div></div>';
     };
@@ -1488,8 +1492,8 @@ function detail(id, redraw) {
   var U = DS.ui, s = DS.G.save;
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
-    var lk = !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
-    h += '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+    var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + '">' + U.navTitle('<h2>' + (DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '') + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
+    h += g.bound ? '<button class="btn gold wide" data-asura-watch>아수라차천무 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
@@ -1529,6 +1533,7 @@ function detail(id, redraw) {
       U.A('tap'); DS.forgeOpen({ id: id }, { done: function (res, ref) { if (ref && ref.id && s.gear[ref.id] > 0) id = ref.id; else if (res.ok && res.to && s.gear[res.to.id] > 0 && !(s.gear[id] > 0)) id = res.to.id; }, close: again });
       return;
     }
+    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(); return; }
     if (e.target.closest('[data-loot-lock]')) { if (s.lock[id]) delete s.lock[id]; else { s.lock[id] = 1; delete BSEL[id]; } U.A('tap'); U.persist(); again(); return; }
     if (e.target.closest('[data-loot-sell]')) {
       if (s.lock[id]) return;

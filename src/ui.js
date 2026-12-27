@@ -1500,6 +1500,7 @@ function gateLoot(s) {
 }
 // 2.6.1: 전설 도감 — 가방 탭의 「전설 도감」 단추가 연다. 찾은 것은 그림과 나온 곳, 못 찾은 것은 그림자와 나오는 곳
 function dexWhere(x) {
+  if (x.kind === 'raid') return '고대신 김썬규 토벌';
   var zn = x.zone && DS.ZONES[x.zone] ? DS.ZONES[x.zone].name : '', sc = x.scn ? DS.scn(x.scn) : null;
   if (x.kind === 'pit') return x.found ? '바닥 없는 갱도' : '바닥 없는 갱도 깊은 곳';
   if (x.kind === 'zone') return x.found ? zn + '의 적' : zn + '의 적이 드물게';
@@ -2388,11 +2389,14 @@ function charSheet(id, parent) {
     }
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
     var t = DS.tierOfL(ch.L), skl = bw && DS.ascOk(bw) ? DS.charSkills(ch).map(function (k) { return [k, 1]; }) : c.skills, nHas = skl.filter(function (sk) { return t >= sk[1]; }).length;      // 7.4.0: 11단은 실제로 쓰는 기술을 모두 보인다
+    var asura = DS.asura && ch.w && DS.gear(ch.w) && DS.gear(ch.w).core === DS.asura.id;
+    if (asura) { skl = [[DS.asura.sid, 1]].concat(skl); nHas++; }
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
     html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
+      if (asura) html += '<button class="btn small" data-asura-watch>아수라파천검 · 기술 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
@@ -2410,6 +2414,7 @@ function charSheet(id, parent) {
   });
   o.addEventListener('click', function (e) {
     var s = G.save, ch = s.chars[id];
+    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(); return; }
     var bnb = e.target.closest('[data-bn]');
     if (bnb) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return; } A('tap'); bnPick(id, o); return; }
     var hb = e.target.closest('[data-gohall]'); if (hb) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; } A('tap'); mercShop(); return; }
@@ -4578,6 +4583,7 @@ function renderTitle() {
     (stOk ? '<p class="title-note">저장은 이 브라우저에 남습니다.</p>' : '<p class="title-note warn">이 창에서는 저장할 수 없습니다. 창을 닫으면 진행이 사라집니다.</p>') + '</div>';      // 4.2.0: 저장이 막힌 창(사생활 보호 창 등)에서는 그렇다고 말한다
   if (s && DS.lgTitleRow) { try { DS.lgTitleRow(el, s); } catch (x) {} }      // r33 legacy: 가문 이름과 등급
   if (DS.titleArt) { try { DS.titleArt($('canvas', el)); } catch (x) { drawTitleArt($('canvas', el)); } } else drawTitleArt($('canvas', el)); if (DS.Audio && DS.Audio.bgm) DS.Audio.bgm('title');
+  if (DS.sunRaid && DS.sunRaid.title) DS.sunRaid.title(el);
   if (s) { U.hydrate($('#btnCont')); $('#btnCont').addEventListener('click', function () {
     if (G.titleStale) { G.titleStale = false; renderTitle(); toast('다른 창에서 저장이 바뀌어 다시 읽었습니다', 3200); return; }      // 4.2.0 (guard.js): 이 화면이 그려진 뒤 다른 창이 저장을 바꿨다. 옛 저장으로 이어 하지 않는다
     DS.Audio.unlock(); A('ok'); DS.Audio.set({ sfx: s.opt.sfx, bgm: s.opt.bgm });

@@ -6,7 +6,7 @@ function rows(s) {
   var list = [];
   Object.keys(s.gear || {}).forEach(function (id) {
     var g = DS.gear(id), n = s.gear[id];
-    if (!g || !g.uniq || g.grade !== 5 || !(n > 0 && n === Math.floor(n) && isFinite(n))) return;
+    if (!g || g.bound || !g.uniq || g.grade !== 5 || !(n > 0 && n === Math.floor(n) && isFinite(n))) return;
     list.push({ id:id, g:g, n:n, lock:!!(s.lock && s.lock[id]), heir:!!(DS.hlOf && DS.hlOf(s,id)) });
   });
   return list.sort(function (a,b) {

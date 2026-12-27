@@ -1,0 +1,131 @@
+// 서버에 접속하지 않고 계정 열 개로 입장, 재접속, 마감, 귀속과 결투 공존을 확인한다.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert').strict;
+const D = require('./load')(), src = fs.readFileSync(path.join(__dirname, '../src/sunnet.js'), 'utf8');
+const champ = D.hallSnap(D.newSave('새벽별', 'inf'), 'h');
+assert.ok(champ && D.hallChampRow('me', champ));
+const docs = {}, readers = new Set(), first = Date.UTC(2026, 11, 27, 11, 30);
+let now = first, writes = 0, queue = Promise.resolve(), metadata = {};
+const doc = id => ({ id, exists: !!docs[id], data: () => docs[id] });
+function snapshot() {
+  const list = Object.keys(docs).filter(id => docs[id].lv && docs[id].lv.sun).map(doc);
+  return { docs: list, metadata };
+}
+function broadcast() { readers.forEach(f => f(snapshot())); }
+const db = {
+  collection(name) {
+    assert.equal(name, 'hall');
+    return { where(k, op, v) {
+      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227');
+      return {
+        get: opt => { assert.equal(opt.source, 'server'); return Promise.resolve(snapshot()); },
+        onSnapshot: (opt, cb, err) => {
+          assert.equal(opt.includeMetadataChanges, true);
+          readers.add(cb); cb(snapshot()); return () => readers.delete(cb);
+        }
+      };
+    }};
+  },
+  doc: p => { assert.ok(/^hall\/player\d+$/.test(p)); return p.slice(5); },
+  runTransaction(fn) {
+    const p = queue.then(async () => {
+      let update;
+      const value = await fn({
+        get: id => Promise.resolve(doc(id)),
+        update: (id, data) => {
+          assert.equal(Object.keys(data).sort().join(','), 'lv,lvTo');
+          update = () => { Object.assign(docs[id], data); writes++; broadcast(); };
+        }
+      });
+      if (update) update();
+      return value;
+    });
+    queue = p.catch(() => {}); return p;
+  }
+};
+function client(n) {
+  const uid = 'player' + n;
+  if (!docs[uid]) docs[uid] = { c: champ, lvTo: null, lv: { st: 'off' } };
+  const DS = {
+    sunRaid: D.sunRaid, hallRow: D.hallRow, hallChampRow: D.hallChampRow, hallLive: { me: () => ({ c: champ }) },
+    Online: { st: 'ready', db, uid }, OnlineBE: { ts: () => { const t = now; return { toMillis: () => t }; } }
+  };
+  const window = { firebase: { firestore: { FieldValue: { delete: () => 'deleted' } } } };
+  class Clock extends Date { static now() { return now; } }
+  vm.runInNewContext(src, { DS, window, Date: Clock, setTimeout, clearTimeout, setInterval, clearInterval });
+  const result = { DS, net: DS.sunNet, rows: [], error: null };
+  result.join = (d = 0) => DS.sunNet.join(d, { x: 2, y: 8, hp: 1800 }, a => { result.rows = a; }, e => { result.error = e.code; });
+  return result;
+}
+async function run() {
+  const users = Array.from({length: 10}, (_, i) => client(i)), one = users[0], two = users[1];
+  const guest = client(10); guest.DS.hallLive.me = () => ({ c: champ, fr: 1 });
+  await assert.rejects(guest.join(), e => e.code === 'champ');
+  now--; await assert.rejects(one.join(), e => e.code === 'day'); now++;
+  const party = await Promise.all(users.map(u => u.join()));
+  assert.equal(party[0].me.hp, D.sunRaid.stats(party[0].me.hero).hp);
+  assert.equal(one.rows.length, 10); assert.equal(writes, 10);
+  await assert.rejects(one.join(), e => e.code === 'busy');
+  assert.equal(docs.player0.lv.st, 'off');
+  const a = party[0].send({ x: 9 }), b = party[0].send({ chat: '별<빛' + '달'.repeat(60), ct: now }, true);
+  assert.ok((await a) && (await b)); assert.equal(writes, 11);
+  assert.equal(two.rows[0].x, 9); assert.equal(two.rows[0].chat.length, 44); assert.ok(!two.rows[0].chat.includes('<'));
+  const before = one.rows;
+  for (metadata of [{fromCache: true}, {hasPendingWrites: true}]) {
+    broadcast(); assert.equal(one.rows, before);
+    await assert.rejects(one.net.read(), e => e.code === 'offline');
+  }
+  metadata = {};
+  await party[0].send({ dmg: 1400, act: now }, true); assert.equal(two.rows[0].dmg, 0);
+  now += 1815000;
+  await Promise.all(party.map((s, i) => s.send({ dmg: (i + 1) * 500, tick: 1, act: now, kind: 2, heavy: 15000, light: 6800, busy: 5200 }, true)));
+  assert.equal(two.rows[0].chat, '');
+  assert.equal(two.rows.reduce((t, r) => t + r.dmg, 0), 27500);
+  const tab = client(0), other = await tab.join();
+  assert.equal(one.error, 'replaced'); assert.equal(await party[0].send({dmg: 20000}, true), false);
+  assert.ok(other.rejoined); assert.equal(other.me.dmg, 500); assert.equal(other.me.joined, first);
+  assert.ok(await other.send({ hp: 0, tick: 2, dmg: 1200, act: now }, true));
+  assert.ok(await other.close()); assert.equal(two.rows[0].active, false);
+  docs.player0.c = Object.assign({}, champ, { name: '바뀐이름' });
+  const back = await one.join();
+  assert.equal(back.me.hero.name, party[0].me.hero.name);
+  assert.equal(back.me.heavy, 15000); assert.equal(back.me.light, 6800); assert.equal(back.me.busy, 5200);
+  assert.equal(back.me.dmg, 1200); assert.equal(back.me.hp, 0); assert.ok(back.me.dead);
+  assert.ok(await back.send({ hp: 999, tick: 1, dmg: 1100, win: 1, stop: now }, true));
+  assert.ok(await back.send({ dmg: 4000, act: now, stop: now + 500 }, true));
+  assert.equal(back.me.heavy, 15000); assert.equal(back.me.light, 6800); assert.equal(back.me.busy, 5200);
+  assert.equal(back.me.dmg, 1200); assert.equal(back.me.tick, 2); assert.equal(back.me.stop, now);
+  assert.ok(await back.close());
+  assert.equal(await one.net.claim(0, 'slot_1'), false);
+  // 작은 체력으로 같은 기여 비율을 적용한다. 수령 직전에 승자만 인정하고, 같은 계정의 다른 저장도 거절한다.
+  D.sunRaid.hp = 28000;
+  const win = D.sunRaid.draw(await one.net.read(), 0).winner;
+  const winner = users.find(u => u.DS.Online.uid === win.id), duel = client(users.indexOf(winner));
+  const loser = users.find(u => u !== one && u !== winner);
+  assert.equal(await loser.net.claim(0, 'slot_1'), false);
+  const keys = await Promise.all([winner.net.claim(0, 'slot_1'), duel.net.claim(0, 'slot_2')]);
+  assert.deepEqual(keys, [true, false]); assert.ok(await duel.net.claim(0, 'slot_1'));
+  assert.equal(await winner.net.claim(1, 'slot_1'), false);
+  const confirmed = (await loser.net.read()).filter(r => r.claimed);
+  assert.equal(confirmed.length, 1); assert.equal(confirmed[0].id, win.id); assert.equal(confirmed[0].claim, undefined);
+  docs.bad = { lv: { sun: Object.assign({}, docs.player0.lv.sun, { dmg: Infinity }) } };
+  assert.equal((await two.net.read()).length, 10);
+  const patch = one.net.liveFields(db, 'other', { st: 'play', sun: 'ignore' });
+  assert.ok(!('lv' in patch) && !('lv.sun' in patch)); assert.equal(patch['lv.st'], 'play'); assert.equal(patch['lv.c'], 'deleted');
+  await Promise.all(party.slice(1).map(s => s.close()));
+  now = first + 86400000;
+  await assert.rejects(one.join(1), e => e.code === 'finished');
+  const retry = await loser.join(1);
+  assert.equal(retry.rejoined, false); assert.equal(retry.me.dmg, 0); assert.equal(retry.me.tick, -1);
+  assert.equal(loser.rows[0].win, 1); assert.equal(loser.rows[0].dmg, 1200); assert.equal(docs[win.id].lv.sun.claim, 'slot_1');
+  const end = D.sunRaid.schedule(now).end;
+  now = end + 9000;
+  await retry.send({ dmg: 500, act: end - 100 }, true); assert.equal(retry.me.dmg, 500);
+  await retry.send({ dmg: 600, act: end }, true); assert.equal(retry.me.dmg, 500);
+  now = end + 10100;
+  await retry.send({ dmg: 700, act: end - 20 }, true); assert.equal(retry.me.dmg, 500);
+  await retry.close(); assert.equal(readers.size, 0);
+  await assert.rejects(loser.join(1), e => e.code === 'day');
+  console.log('sunnet OK · 전당 10명 · 묶음 전송 · 서버 확정 · 재접속 · 중복 차단 · 귀속 · 다음 회차');
+}
+run().catch(e => { console.error(e); process.exit(1); });

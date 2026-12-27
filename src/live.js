@@ -172,7 +172,8 @@ function net() {
       if (MOCK) { MOCK.send(JSON.stringify(o)); return; }
       if (kind === 'room') { Promise.resolve(O.room.presence({ lv: o })).then(null, function (e) { N.err = (e && e.code) || 'err'; }); return; }
       N.busy = true;
-      Promise.resolve(O.db.doc('hall/' + O.uid).update({ lvTo: o && !(show && !N.needTo) ? o.to : null, lv: o })).then(done, fail);
+      var target = o && !(show && !N.needTo) ? o.to : null;
+      Promise.resolve(O.db.doc('hall/' + O.uid).update(DS.sunNet && DS.sunNet.liveFields ? DS.sunNet.liveFields(O.db, target, o) : { lvTo: target, lv: o })).then(done, fail);
     } catch (x) { fail(x); }      // 쓰는 자리에서 바로 던지는 저장소도 있다 (모양이 맞지 않을 때)
   };
   N.close = function () { clearTimeout(N.tm); if (N.unsub) { try { N.unsub(); } catch (x) {} } };

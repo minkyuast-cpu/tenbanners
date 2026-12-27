@@ -1,0 +1,101 @@
+// 격리한 저장과 전당 두 자리로 입장부터 검 수령까지. 실제 게임 서버에는 쓰지 않는다.
+'use strict';
+module.exports=async(p,shot,L)=>{
+  const A=L.assert,ev=f=>p.evaluate(f),sleep=L.sleep;
+  const tap=async q=>{await p.locator(q).last().tap({timeout:4500});await sleep(340);};
+  const go=async t=>{await p.evaluate(v=>window.now=DS.sunRaid.first+v,t);await sleep(240);};
+  const fit=()=>ev(()=>[...document.querySelectorAll('.sr-pop:not(.ghost) .sr-scroll,.sr-banner,.sr-details')].every(el=>el.scrollWidth<=el.clientWidth+1));
+  await sleep(1300);await shot('title');await tap('.sr-banner');A(await fit(),'시작 화면과 공지');
+  await shot('notice');await tap('[data-preview]');await sleep(350);await shot('weapon');
+  await tap('.asura-preview .nav-exit');await tap('.sr-head [data-close]');
+  await L.newGame(p,{cls:'inf',plain:true,name:'한빛'});await L.closeAll(p);
+  await ev(()=>{
+    const D=DS,S=D.G.save;
+    D.G.quiet=true;const h=S.chars[S.hero];h.L=h.ps.L=95;D.pSync(S);
+    D.hallMock({me:'testHero',docs:{}});
+    S.hall={v:1,c:D.hallSnap(S,'h')};
+    const docs=window.fakeDocs={testHero:{c:S.hall.c}},readers=new Set();
+    window.now=D.sunRaid.first-1799000;D.sunNet.now=()=>window.now;
+    D.OnlineBE={ts:()=>null};
+    const doc=id=>({id,data:()=>docs[id],exists:!!docs[id]});
+    const snap=()=>({docs:Object.keys(docs).map(doc)});
+    window.broadcast=()=>readers.forEach(cb=>cb(snap()));
+    const db={doc:path=>path.split('/')[1],collection:()=>({where:()=>({
+      get:async()=>snap(),onSnapshot(...args){
+        const cb=args.length===3?args[1]:args[0];readers.add(cb);cb(snap());return ()=>readers.delete(cb);
+      }
+    })}),runTransaction:async fn=>{
+      const value=await fn({get:async id=>doc(id),update(id,d){Object.assign(docs[id],d);}});
+      window.broadcast();return value;
+    }};
+    D.Online={st:'ready',db,uid:'testHero'};D.hallOpen();
+  });
+  await sleep(450);await tap('.hallov .sr-entry');await tap('[data-join]');
+  A(await ev(()=>!!document.querySelector('.sr-room')),'대기실 진입');
+  await ev(()=>{
+    const d=fakeDocs.testHero,peer=JSON.parse(JSON.stringify(d));
+    const c=JSON.parse(peer.lv.sun.c);c.name='갑천';
+    Object.assign(peer.lv.sun,{x:8,y:10,c:JSON.stringify(c),ct:now,chat:'같이 피하자!'});
+    fakeDocs.testPeer=peer;broadcast();
+  });
+  await p.fill('.sr-room input','한빛탑에서 만나요');await tap('.sr-room form button');
+  A(await ev(()=>/같이 피하자/.test(document.querySelector('.sr-talk').textContent)&&fakeDocs.testHero.lv.sun.chat==='한빛탑에서 만나요'),'서로의 채팅을 봄');
+  async function move(x,y){
+    const xy=await ev(()=>{
+      const cv=document.querySelector('.sr-board canvas'),z=cv.getBoundingClientRect();
+      return [z.left,z.top,z.width,z.height];
+    });
+    const [l,t,w,h]=xy,c=Math.min(w/11,h/14);
+    const pos=await p.evaluate(([a,b])=>DS.upright.toScreen(a,b),[l+w/2+(x-5)*c,t+h/2+(y-6.5)*c]);
+    await p.touchscreen.tap(...pos);
+    for(let n=0;n<10;n++){await ev(()=>{window.now+=129;});await sleep(125);}
+  }
+  await move(0,6);await sleep(1550);await shot('lobby');
+  A(await ev(()=>fakeDocs.testHero.lv.sun.x===0&&fakeDocs.testHero.lv.sun.y===6),'탭으로 걸어서 이동');
+  await go(3900);await shot('intro');
+  A(await ev(()=>document.querySelector('.sr-talk').hidden&&document.querySelector('.sr-fight').hidden),'서막에 채팅과 전투 버튼을 숨김');
+  await go(11100);await shot('red');await move(3,6);await go(13600);
+  await tap('[data-heavy]');await shot('counter');
+  A(await ev(()=>document.querySelector('[data-heavy]').disabled),'강타 재사용 금지');
+  await sleep(1550);
+  A(await ev(()=>fakeDocs.testHero.lv.sun.kind===3&&fakeDocs.testHero.lv.sun.dmg>0),'회피 반격과 누적 전송');
+  await go(14100);await tap('[data-light]');await sleep(1700);
+  A(await ev(()=>fakeDocs.testHero.lv.sun.kind===1),'직접 일반 공격');
+  await go(245000);await shot('down');await sleep(1500);
+  A(await ev(()=>!!fakeDocs.testHero.lv.sun.dead),'가만히 있으면 쓰러짐');
+  await go(309500);await go(322000);await sleep(400);await shot('failNight');
+  A(await ev(()=>/다시 모여요/.test(document.querySelector('.sr-pop').textContent)&&!DS.asura.has(DS.G.save)),'실패하면 보상 없음');
+  await tap('.sr-pop [data-close]');await go(86400000-60000);await tap('.hallov .sr-entry');await tap('[data-join]');
+  A(await ev(()=>fakeDocs.testHero.lv.sun.d===1&&fakeDocs.testHero.lv.sun.dmg===0&&!fakeDocs.testHero.lv.sun.dead),'다음 날 다시 개방');
+  await go(86400000+16000);
+  await ev(()=>{
+    // 같은 비율의 축소 모형으로 마지막 두 타격만 전달한다.
+    DS.sunRaid.hp=6000;
+    const own=fakeDocs.testHero.lv.sun;
+    Object.assign(own,{dmg:Math.round(DS.sunRaid.hp*.8),act:now-1800,at:now});
+    const b=fakeDocs.testPeer.lv.sun;
+    Object.assign(b,{d:1,dmg:DS.sunRaid.hp-own.dmg,act:now-500,at:now,joined:own.joined});
+    // 서로 다른 두 분기에서 당첨자와 미당첨자의 수령 화면을 모두 검사한다.
+    const hero=DS.sunNet.hero();
+    for(let i=0;i<100;i++){
+      const fixture=[{id:'testHero',hero,...own},{id:'testPeer',hero,...b}];
+      if((DS.sunRaid.draw(fixture,1).winner.id==='testHero')===(innerWidth===320))break;
+      own.dmg--; b.dmg++;
+    }
+    broadcast();
+  });
+  await sleep(300);await go(86400000+30000);await sleep(1700);
+  await shot('wheel');await sleep(3600);
+  const mine=await ev(()=>document.querySelector('[data-claim]').textContent.indexOf('받기')>=0);
+  A(mine===await ev(()=>innerWidth===320),'기기마다 미리 정한 당첨 분기');
+  A(await fit(),'전투 결과와 당첨자 안내');
+  await shot('winner');await tap('[data-claim]');
+  A(await ev(()=>DS.asura.has(DS.G.save))===mine,'당첨 계정만 한 자루 지급');
+  if(mine){
+    A(await ev(()=>DS.asura.has(DS.ui.load())&&!!fakeDocs.testHero.lv.sun.claim),'귀속 및 저장');
+    await tap('[data-claim]');
+  }
+  await go(172800000);await tap('.hallov .sr-entry');
+  A(await ev(()=>document.querySelector('[data-join]').textContent.includes('결과')),'승리 후에는 다시 열리지 않음');
+  console.log('추첨 결과',mine?'나':'동료');
+};

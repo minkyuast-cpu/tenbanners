@@ -240,6 +240,29 @@ DS.arenaChampSnap = function (s) {
     spd: Math.round((+u.spd || 10) * 100), cr: Math.round((+u.crit || 0) * 1000), dr: Math.round((+u.drain || 0) * 1000), r0: (u.rng && u.rng[0]) | 0, r1: (u.rng && u.rng[1]) | 0, bs: Math.round((+u.basic || 1) * 100),
     sk: sk, ul: u.ult && own(DS.ULTS, DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) ? (DS.ultBaseOf ? DS.ultBaseOf(u.ult) : u.ult) : '', up: Math.round((+u.ultP || 1) * 100), ur: Math.round((+u.ultR || 1) * 100), w: clean(hero.w || '', 40), a: clean(hero.a || '', 40), ver: String(DS.VERSION || '').slice(0, 16) };
 };
+// 초월은 세 병과의 행동 회복을 쓰고 강화는 입은 장비에 붙는다. 예전 기본 장비 기준만으로는
+// 정상적인 11단의 힘도 잘렸다. 병과·레벨·초월 조합을 거른 뒤 실제 장비와 성장 한도를 함께 본다.
+function champGear(id, slot) {
+  var g = typeof id === 'string' && id.length <= 40 && DS.gear && DS.gear(id);
+  return g && g.slot === slot ? id : '';
+}
+function champLimits(d, ref, rs, g) {
+  var w = champGear(d.w, 'w'), a = champGear(d.a, 'a');
+  var eq = DS.charStats({ cls: ref.cls, L: ref.L, tk: ref.tk, w: w, a: a }), lead = eq.gearFx && eq.gearFx.lead || {};
+  // 등급 × 가문 공훈 × 기질과 성장. 여기에 위인별 배율, 특성, 유품·가호가 붙을 수 있다.
+  var wi = DS.wiStat && DS.wiStat(d.wi) || {}, T = DS.TEMPER, B = DS.BN;
+  var mul = DS.bnHeroGMul({ g: g }) * (1 + DS.HVET[DS.HVET.length - 1].pct / 100) * (1 + (T.span + T.cap) / 100);
+  var body = d.k === 'cmd' ? B.miss * B.clamp[1] : 1, growth = mul * body, relic = 1 + DS.HL.step * DS.HL.max;
+  var life = 1 + DS.LG_BOON.hp.v * DS.LG.boonMax / 100, speed = 1 + DS.LG_BOON.spd.v * DS.LG.boonMax / 100;
+  var swift = (1 + (T.span * T.spdK + T.cap) / 100) * (wi.sp || 1) * DS.TRAITS.swift.spd * speed;
+  // 옛 기록의 한도도 보존한다. 단계마다 정수로 반올림한 차이는 6 이내다.
+  return { w: w, a: a,
+    hp: Math.max(rs.hp * 2.5, eq.hp * (lead.hp || 1) * growth * (wi.hp || 1) * DS.TRAITS.tough.hp * life + 6),
+    attack: Math.max(Math.max(rs.atk, rs.mag) * 3.5 + 20, Math.max(eq.atk, eq.mag) * (lead.at || 1) * growth * (wi.at || 1) * DS.TRAITS.keen.at * relic + 6),
+    wall: Math.max(Math.max(rs.def, rs.res) * 4 + 30, Math.max(eq.def * (lead.def || 1) * (wi.df || 1) * DS.TRAITS.guard.def, eq.res * (lead.res || 1) * (wi.rs || 1) * DS.TRAITS.ward.res) * growth * relic + 6),
+    spd: Math.max(DS.CLASSES[ref.cls].spd * 1.6, eq.spd * (lead.spd || 1) * swift * (d.k === 'cmd' ? B.clamp[1] : 1)),
+    crit: Math.max(0.6, eq.crit + DS.TRAITS.deadeye.crit) };
+}
 // 남의 문서 → 안전한 줄 (모르는 병과·엉뚱한 칸이면 null, 숫자는 그 병과·레벨의 기준치로 묶는다)
 DS.arenaChampRow = function (id, d) {
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !d || typeof d !== 'object' || d.v !== 1) return null;
@@ -251,16 +274,16 @@ DS.arenaChampRow = function (id, d) {
   var tier = DS.tierOfL(Lv);
   if (C.start && tier < C.start) return null;
   var ref = { cls: d.cls, L: Lv, tk: tk }, rs; try { DS.stdGear(ref, tier); rs = DS.charStats(ref); } catch (x) { return null; }
-  var top = Math.max(rs.atk, rs.mag), wall = Math.max(rs.def, rs.res);
+  var g = Math.round(num(d.g, 1, 5, 3)), lim = champLimits(d, ref, rs, g);
   // 2.2.5 · 2.2.6: 옛 판이 올린 기록의 기술 → 그 병과의 새 기술 (DS.SK_OLD — 승려의 치유 · 정화 · 모두 치유도), 필살기 이름은 DS.skAlias
   var sk = (typeof d.sk === 'string' ? d.sk.slice(0, 200).split(',') : []).map(function (k) { return DS.skOld ? DS.skOld(k, d.cls) : k; }).filter(function (k, i, a) { return a.indexOf(k) === i && (skAllowed(k, tier) || !!(tk && /^xu_/.test(k) && DS.ascUltSk && DS.ascUltSk(k.slice(3)) === k)); }).slice(0, 12);      // 2.28.3: 11단은 세 사람의 필살기를 기술로
   var r1 = Math.round(num(d.r1, 1, 6, C.rng ? C.rng[1] : 1)), r0 = Math.round(num(d.r0, 0, r1, 1));
   var row = { id: id, name: clean(d.name, 12) || '이름 없는 맹주', house: clean(d.house, 16), cls: d.cls, hs: typeof d.hs === 'string' && own(DS.CLASSES, d.hs) ? d.hs : d.cls, L: Lv, tier: tier,
-    g: Math.round(num(d.g, 1, 5, 3)), hp: Math.round(num(d.hp, 1, rs.hp * 2.5, rs.hp)), mp: Math.round(num(d.mp, 0, Math.max(50, rs.mp * 3), rs.mp)),
-    atk: Math.round(num(d.atk, 1, top * 3.5 + 20, rs.atk)), mag: Math.round(num(d.mag, 1, top * 3.5 + 20, rs.mag)), def: Math.round(num(d.def, 0, wall * 4 + 30, rs.def)), res: Math.round(num(d.res, 0, wall * 4 + 30, rs.res)),
-    spd: num(+d.spd / 100, C.spd * 0.5, C.spd * 1.6, C.spd), crit: num(+d.cr / 1000, 0, 0.6, 0.06), drain: num(+d.dr / 1000, 0, 0.5, 0), rng: [r0, r1], basic: num(+d.bs / 100, 0.5, 3, C.basic || 1),
+    g: g, hp: Math.round(num(d.hp, 1, lim.hp, rs.hp)), mp: Math.round(num(d.mp, 0, Math.max(50, rs.mp * 3), rs.mp)),
+    atk: Math.round(num(d.atk, 1, lim.attack, rs.atk)), mag: Math.round(num(d.mag, 1, lim.attack, rs.mag)), def: Math.round(num(d.def, 0, lim.wall, rs.def)), res: Math.round(num(d.res, 0, lim.wall, rs.res)),
+    spd: num(+d.spd / 100, C.spd * 0.5, lim.spd, C.spd), crit: num(+d.cr / 1000, 0, lim.crit, 0.06), drain: num(+d.dr / 1000, 0, 0.5, 0), rng: [r0, r1], basic: num(+d.bs / 100, 0.5, 3, C.basic || 1),
     skills: sk, ult: typeof d.ul === 'string' && own(DS.ULTS, DS.skAlias(d.ul)) ? (DS.ultUp ? DS.ultUp(DS.skAlias(d.ul), Lv) : DS.skAlias(d.ul)) : null, ultP: num(+d.up / 100, 1, 2.5, 1), ultR: num(+d.ur / 100, 0.5, 2.5, 1),
-    tk: tk || undefined, at: +d.at || 0, w: typeof d.w === 'string' && DS.gear && DS.gear(d.w) ? d.w : '', a: typeof d.a === 'string' && DS.gear && DS.gear(d.a) ? d.a : '' };
+    tk: tk || undefined, at: +d.at || 0, w: lim.w, a: lim.a };
   if (!(row.at > 1.6e12 && row.at < Date.now() + 864e5)) row.at = 0;
   // 초월 필살기는 일반 필살기 목록에 없어 옛 전당 기록의 ul이 비어 있다.
   // 위에서 병과와 레벨을 확인한 조합만으로 복원한다. 문서가 지정한 필살기는 쓰지 않는다.
