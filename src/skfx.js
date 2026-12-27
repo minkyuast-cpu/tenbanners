@@ -572,6 +572,10 @@ VP.skDraw = function (g, layer) {
     try { DS.direction.draw(this,g,layer); } catch (x) { skErr(x,'direction'); this.scenes.length=0; this.blessings.length=0; }
   }
   for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit') continue; f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
+  if (DS.ultMotion && this.scenes && this.scenes.length && layer<2) {
+    try { DS.ultMotion.draw(this,g,layer); }
+    catch (x) { skErr(x,'ultMotion'); this.scenes.length=0; }
+  }
   if (layer === 2 && (w = this.skWash) && VX.hexA) { f = w.t / w.dur; g.fillStyle = VX.hexA(w.c, w.a * env(f, 0.2, 0.5)); g.fillRect(0, 0, this.W, this.H); }
   g.globalAlpha = 1;
 };

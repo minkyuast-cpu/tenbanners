@@ -56,6 +56,7 @@ function start(V,e) {
     for(var i=1;i<list.length;i++) if(list[i].f>list[k].f)k=i;
     list.splice(k,1);
   }
+  if (D.ultMotion) D.ultMotion.prepare(p,S,e);
   list.push(p);
   if(!e.qid){p.beat=0;p.mark=0;p.struck=true;}
   return p;
@@ -76,6 +77,7 @@ function bless(V,p,e) {
       (k.t==='wGather' && e.s==='def') || (k.t==='wWish' && e.s==='atk');
   }))return;
   if(p.friendly || p.kind==='buff') addTarget(p,e.id);
+  if(p.gifts)D.ultMotion.give(p,e.id,e.s);
   var rank=e.s==='shd'?3:e.s==='atk'||e.s==='mag'?2:1, marks=V.blessings;
   for(var i=0;i<marks.length;i++)if(marks[i].id===e.id) {
     if(marks[i].time===0 && marks[i].rank>=rank)return;
@@ -111,6 +113,8 @@ A.read=function(V,events) {
       }
       if(!p.self && e.tiles && e.tiles.length)aim(V,p,e.tiles,!!e.ids);
       if(e.last) {
+        p.landed=true;
+        if(e.tiles)p.tiles=e.tiles;
         p.t=p.mark=p.stop;
       }
     } else if(e.t==='seqEnd') {
@@ -120,6 +124,10 @@ A.read=function(V,events) {
       }
       p=null;
     } else if(e.t==='atk'||e.t==='zoneTick')p=null;
+    else if(p && e.t==='heal' && p.friendly && e.v>0){
+      addTarget(p,e.id);
+      if(p.gifts)D.ultMotion.give(p,e.id,'heal');
+    }
     else if(p && e.t==='buff' && e.p>0)bless(V,p,e);
     else if(p && e.t==='hit' && e.by===p.caster && !p.friendly)addTarget(p,e.id);
   }
@@ -140,9 +148,12 @@ function position(V,p) {
   p.len=Math.sqrt(dx*dx+dy*dy);
   if(p.len>1)p.a=Math.atan2(dy,dx);
 }
+// 기술 구경만 자동 절약으로 전환되기 전에 시작한 끝동작을 마저 그린다.
+// 효과 설정을 직접 바꾸면 즉시 멈춘다. 저속 상태에서 새 장면을 만들지는 않는다.
+A.finishPreview=function(V){return V.skillPreview&&V.lowFx&&V.fxK===1&&!V.calmN;};
 A.tick=function(V,d) {
   if(!V.scenes)return;
-  if(V.lite||V.calmN){V.scenes.length=V.blessings.length=0;return;}
+  if(V.calmN||(V.lite&&!A.finishPreview(V))){V.scenes.length=V.blessings.length=0;return;}
   var i,p,m,v;
   for(i=V.scenes.length-1;i>=0;i--){
     p=V.scenes[i];
@@ -150,7 +161,9 @@ A.tick=function(V,d) {
     if(!p.struck || !p.qid)p.t+=d;
     if(p.struck){p.mark=p.t;p.struck=false;}
     if(p.t>=p.dur){V.scenes.splice(i,1);continue;}
-    p.f=p.t/p.dur;p.h=sat(p.t/p.stop);p.tail=sat((p.t-p.stop)/(p.dur-p.stop));
+    // 첫 동작은 원래 길이로 끝낸다. 각성의 다음 동작은 마지막 판정이 난 뒤에만 열린다.
+    var first=p.first||p.dur;
+    p.f=sat(p.t/first);p.h=sat(p.t/p.stop);p.tail=sat((p.t-p.stop)/(first-p.stop));
     p.pulse=sat(1-(p.t-p.mark)/.16);
   }
   for(i=V.blessings.length-1;i>=0;i--){
@@ -182,12 +195,17 @@ function emblem(g,v,m) {
   g.restore();
 }
 A.draw=function(V,g,layer) {
-  if(!V.scenes||V.lite||V.calmN||layer>1)return;
+  if(!V.scenes||V.calmN||layer>1)return;
+  if(V.lite){
+    if(layer===0&&A.finishPreview(V))V.scenes.forEach(function(p){position(V,p);});
+    return;
+  }
   var i,p,m,v,alpha=V.scenes.length>1?.76:1;
   for(i=0;i<V.scenes.length;i++){
     p=V.scenes[i];
     if(layer!==(p.kind==='avatar'||p.kind==='field'||p.kind==='summon'?0:1))continue;
     position(V,p); // 밀림·돌진과 시전자의 몸짓까지 같은 프레임에서 읽는다.
+    if (p.tail>=1) continue;
     g.save();
     try {
       g.globalAlpha*=alpha*(p.aw?.96:.88)*sat(p.t*14)*sat((1-p.tail)*2.6);
