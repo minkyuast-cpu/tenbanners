@@ -1,5 +1,5 @@
 // 명품 필살기 (ac): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 푸른 불의 칼과 메밀밭으로 열리는 문, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
+//   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 첫눈을 부르는 북과 불꽃 부채, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
 //   신비 = 방망이와 아파트, 고니 = 화투 한 장, 아귀 = 어둠 속의 눈과 덮치는 손, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 타쿠미 = 미끄러지는 불빛과 두부, 링크 = 멈춘 시계와 모래
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -34,24 +34,14 @@ function way(c) { var P = [[0, 0]], T = c.tiles || [], i, L; for (i = 0; i < T.l
 function along(P, q) { var d = q * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16, (A[1] + (B[1] - A[1]) * u) * 16, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
 
 
-// ───────── 도깨비 · 푸른 불의 칼과 메밀밭 ─────────
-var DK = { blue: '#5fb8ff', deep: '#1f4a9a', pale: '#eaf6ff', steel: '#d9e2f0', dark: '#2b3350', gold: '#e2b04e', red: '#a83244', wood: '#7a2a2c', wood2: '#4a161c', green: '#6fae5c', sun: '#ffd77a', leaf: '#e0743a' };
-function flake(g, r) { for (var i = 0; i < 6; i++) { g.save(); g.rotate(i * PI / 3); g.fillRect(-0.55, 0, 1.1, r); g.translate(0, r * 0.58); g.rotate(0.8); g.fillRect(-0.4, 0, 0.8, r * 0.36); g.rotate(-1.6); g.fillRect(-0.4, 0, 0.8, r * 0.36); g.restore(); } }
-// 땅에 꽂힌 큰 칼에 푸른 불이 감기고, 첫눈이 천천히 내린다
-X.kind('dokk_sword', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), a2 = min(1, el * 5) * (1 - u01((el - p.dur + 0.3) * 3.4)), i, tm = V.calmN ? 0.3 : el, q = u01(el / 0.2), Y = y - 16; at(g, x, Y - 74 * (1 - q * q), 0, 1, function () { [[DK.deep, 1.2, 0.4], [DK.blue, 1, 0.75], [DK.pale, 0.5, 0.9]].forEach(function (C, j) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-13 * C[1], 4); for (i = 0; i < 6; i++) g.quadraticCurveTo(-17 * C[1] - 4 * sin(tm * 9 + i * 2 + j), -10 - i * 12, (-9 + (i % 2 ? 5 : -2)) * C[1], -16 - i * 12); g.lineTo(3 * sin(tm * 8), -96 * (0.75 + 0.25 * C[1])); for (i = 5; i >= 0; i--) g.quadraticCurveTo(17 * C[1] + 4 * sin(tm * 9 + i * 2 + 1 + j), -10 - i * 12, (9 - (i % 2 ? 5 : -2)) * C[1], -4 - i * 12); g.closePath(); g.fill(); }); g.globalAlpha = a; col(g, DK.dark, [-6, -50, 6, -50, 5.4, 0, 0, 7, -5.4, 0]); col(g, DK.steel, [-4.6, -50, 4.6, -50, 4, 0, 0, 5, -4, 0]); box(g, DK.blue, -0.9, -48, 1.8, 42); box(g, DK.dark, -15, -56, 30, 7); box(g, DK.gold, -14, -55, 28, 5); box(g, DK.dark, -3.4, -76, 6.8, 21); for (i = 0; i < 4; i++) box(g, DK.red, -2.6, -74 + i * 4.8, 5.2, 2.6); ball(g, DK.gold, 0, -78, 4.6); ball(g, DK.blue, 0, -78, 2); });
-  for (i = 0; i < (p.lean ? 9 : 17); i++) { var v = (tm * 0.42 + hs(i, 3)) % 1; at(g, x + (hs(i, 5) - 0.5) * 160 + 10 * sin(v * 5 + i), y - 74 + 104 * v, v * 3 + i, 1, function () { g.globalAlpha = a2 * sin(PI * v) * 0.55; g.fillStyle = DK.deep; flake(g, 4.4 + 3.2 * hs(i, 8)); g.globalAlpha = a2 * sin(PI * v); g.fillStyle = W; flake(g, 3.8 + 3 * hs(i, 8)); }); } g.globalAlpha = 1;
-} });
-// 붉은 문이 열리면 저편은 하얀 메밀밭. 문 위의 하늘은 비, 눈, 맑음으로 바뀐다
-X.kind('dokk_door', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), a2 = min(1, el * 6) * (1 - u01((el - p.dur + 0.3) * 3.4)), up = out(el * 6), o = X.ease(u01((el - 0.16) / 0.3)), i, tm = V.calmN ? 0.4 : el, Y = y - 17; at(g, x, Y, 0, [1, up], function () { g.globalAlpha = a; box(g, DK.wood2, -29, -72, 58, 75); g.save(); g.beginPath(); g.rect(-24, -67, 48, 68); g.clip(); var w = u01((el - 0.3) * 1.6); box(g, '#8fa6c8', -24, -67, 48, 68); g.globalAlpha = a * w; box(g, '#bfe2ff', -24, -67, 48, 68); ball(g, DK.sun, 9, -50, 11 * w); g.globalAlpha = a; ball(g, DK.green, -12, -6, 34, 20); ball(g, '#8cc474', 16, -2, 32, 19); for (i = 0; i < 30; i++) { ball(g, i % 4 ? W : '#ffd9e4', -23 + 46 * hs(i, 3) + 1.2 * sin(tm * 3 + i), -22 + 22 * hs(i, 5), 2.1); } g.restore(); [-1, 1].forEach(function (s) { var k = 1 - 0.82 * o; g.fillStyle = DK.wood; poly(g, [s * 24, -67, s * 24, 1, s * (24 - 24 * k), 1 + 7 * o, s * (24 - 24 * k), -67 - 6 * o]); g.fillStyle = DK.gold; ball(g, DK.gold, s * (24 - 20 * k), -32, 2.4 * k + 0.4, 2.4); }); });
-  for (i = 0; i < 26; i++) { var z = i / 26 * PI * 2, b = out((el - 0.42 - hs(i, 4) * 0.25) * 4), R = 1 + 0.12 * hs(i, 6); if (b <= 0) continue; var X0 = x + cos(z) * 78 * R, Y0 = y + 9 + sin(z) * 42 * R; g.globalAlpha = a2; box(g, DK.green, X0 - 0.6 + sin(tm * 3 + i), Y0 - 13 * b, 1.2, 13 * b); for (var j = 0; j < 4; j++) ball(g, j ? W : '#ffd9e4', X0 + sin(tm * 3 + i) + (j - 1.5) * 2.6, Y0 - 13 * b - (j % 2) * 2.4, 2.3 * b); } g.globalAlpha = 1;
-} });
-X.kind('dokk_leaf', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.12, 0.35), u = out(f * 3); at(g, x, y - 17 - 5 * u + (V.calmN ? 0 : 1.6 * sin(f * 9)), 0, 0.8 * u, function () { g.globalAlpha = a * 0.3; ball(g, DK.blue, 0, 0, 12); g.globalAlpha = a; g.fillStyle = DK.deep; g.beginPath(); g.moveTo(0, 9); g.quadraticCurveTo(-10, 5, -6, -4); g.quadraticCurveTo(-3, -2, -2, -5); g.quadraticCurveTo(-3, -13, 3, -18); g.quadraticCurveTo(2, -10, 6, -6); g.quadraticCurveTo(10, 4, 0, 9); g.fill(); g.fillStyle = DK.blue; g.beginPath(); g.moveTo(0, 7); g.quadraticCurveTo(-7, 4, -4, -3); g.quadraticCurveTo(-1, -5, 2, -13); g.quadraticCurveTo(2, -8, 5, -4); g.quadraticCurveTo(7, 4, 0, 7); g.fill(); ball(g, W, 0, 2, 2.2, 3); }); g.globalAlpha = 1; } });
+// ───────── 도깨비 · 회복이 커질 때마다 북을 치고 부채를 편다 ─────────
 both(function (big) {
   reg('dokkaebi', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(DK.blue).sfx('chant').light(c.ux, c.uy - 1, 42, DK.blue, 0.5, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.fx(big ? 'dokk_door' : 'dokk_sword', { x: x, y: y, lean: c.lite, dur: big ? 1.9 : 1.65 }); if (big) { c.at(0.16, function () { c.sfx('open').light(x, y - 2, 44, DK.sun, 0.6, 0.6); }); } else c.at(0.2, function () { c.boom('sword').shake(0.2); c.fx('crack', { x: x, y: y - 0.7, r: 18, n: 7, c: DK.blue, dur: 1.2 }); }); c.at(0.66, function () { c.boom('heal').sfx('shield'); }); gift(c, 0.58, [DK.blue, DK.pale, W], function (ax, ay) { c.fx('dokk_leaf', { x: ax, y: ay, dur: 0.95 }); }); }
+    motion: big ? '부채를 펴서 도깨비불 날리기' : '방망이로 북을 쳐 첫눈 부르기',
+    cast: function (c) { open(c); DS.clubFire.start(c, big); },
+    pulse: function (c) { DS.clubFire.tap(c, false); },
+    beat: function (c, i, last) { DS.clubFire.tap(c, last); },
+    cancel: function (c) { DS.clubFire.cancel(c); }
   });
 });
 

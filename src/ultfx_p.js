@@ -58,40 +58,7 @@ function zhugeliang(sid, big) {
 }
 zhugeliang('w_zhugeliang', false); zhugeliang('w_zhugeliang_x', true);
 
-// ───────── 을지문덕 · 살수대첩 / 살수의 물길 ─────────
-//   보통: 겨눈 자리 너머에 모래주머니 둑이 쌓이고 그 뒤로 물이 차오르며 적이 끌려 들어온다. 1초 뒤 둑이 터져 둑 너비만 한 물마루 셋이 겹쳐 화면을 가로질러 쓸고 가고, 통나무와 주머니가 실려 간다. 각성: 더 높은 둑과 더 큰 물마루
-var EU = { bag: '#a88a5a', bagD: '#6a5434', w1: '#2a6ac8', w2: '#5aa8f0', foam: '#eaf6ff' };
-X.kind('eu_dam', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둑: 쌓이고 → 물이 차오르고 → 주머니가 튀며 터진다
-  var el = f * p.dur, up = out(el / 0.3), br = u01((el - p.tb) / 0.4), n = p.m ? 7 : 5, H = p.m ? 4 : 3, i, j;
-  frame(g, x + p.dx * 26, y + p.dy * 12 - 4, 0, function () {
-    g.globalAlpha = (1 - br) * 0.85; g.fillStyle = EU.w1; g.fillRect(-n * 5, -H * 6 * up - 6 * u01(el / p.tb), n * 10, 8);
-    for (j = 0; j < H; j++) for (i = 0; i < n - (j % 2); i++) { var bx = -n * 5 + 5 + i * 10 + (j % 2) * 5 + br * (i - n / 2) * 18, by = -j * 6 * up - br * 20 + br * br * 50;
-      g.globalAlpha = 1 - br; g.fillStyle = EU.bagD; g.beginPath(); g.ellipse(bx, by, 5.2, 3.4, br * i, 0, TAU); g.fill(); g.fillStyle = EU.bag; g.beginPath(); g.ellipse(bx, by - 0.8, 4.4, 2.4, br * i, 0, TAU); g.fill(); } });
-  g.globalAlpha = 1;
-} });
-X.kind('eu_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둑 너비만 한 물마루 셋이 겹쳐 화면을 가로질러 쓸고 간다 · 통나무와 주머니가 실려 간다
-  var a = f < 0.75 ? 1 : (1 - f) / 0.25, sw = V.calmN ? 0 : sin(time * 10) * 2, j, i;
-  for (j = 2; j >= 0; j--) { var q = u01(f * 1.25 - j * 0.1), d = 70 - q * 160, H = p.h * (1 - j * 0.18) * sin(Math.min(1, q * 1.6) * PI * 0.5 + (q > 0.6 ? (q - 0.6) : 0)), W = p.w * (1 - j * 0.1); if (q <= 0 || H < 2) continue;
-    frame(g, x + p.sx * d, y - 6 + (j - 1) * 9, 0, function () { g.scale(-p.sx, 1); g.globalAlpha = a;
-      g.fillStyle = EU.w1; pg(g, [[-W, 6], [-W * 0.5, -H * 0.45], [-W * 0.1, -H * 0.92], [W * 0.15, -H], [W * 0.45, -H * 0.9], [W * 0.7, -H * 0.72], [W * 0.62, -H * 0.5], [W * 0.5, -H * 0.62], [W * 0.36, -H * 0.58], [W * 0.38, -H * 0.3], [W * 0.5, -H * 0.1], [W * 0.75, 6]]); g.fill();
-      g.fillStyle = EU.w2; pg(g, [[-W * 0.8, 4], [-W * 0.4, -H * 0.4], [-W * 0.05, -H * 0.8], [W * 0.2, -H * 0.86], [W * 0.1, -H * 0.6], [W * 0.18, -H * 0.25], [W * 0.3, 4]]); g.fill();
-      g.strokeStyle = EU.foam; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-W * 0.1, -H * 0.92); g.quadraticCurveTo(W * 0.4, -H * 1.02 + sw, W * 0.7, -H * 0.72); g.quadraticCurveTo(W * 0.66, -H * 0.5, W * 0.5, -H * 0.62); g.stroke();
-      for (i = 0; i < 6; i++) dot(g, W * 0.66 - i * W * 0.12, -H * (0.76 + (i % 2) * 0.12) + sw, 2.8, EU.foam, a);
-      if (j < 2) for (i = 0; i < 2; i++) frame(g, -W * (0.25 + i * 0.35), -H * (0.7 - i * 0.2) + sw, (q * 6 + i + j) * (i ? -1 : 1), function () { if ((i + j) % 2) { g.fillStyle = EU.bagD; g.beginPath(); g.ellipse(0, 0, 6, 4, 0, 0, TAU); g.fill(); g.fillStyle = EU.bag; g.beginPath(); g.ellipse(0, -1, 5, 2.8, 0, 0, TAU); g.fill(); }
-        else { g.fillStyle = '#6a4a2a'; g.fillRect(-11, -3, 22, 6); g.fillStyle = '#a8804a'; g.beginPath(); g.ellipse(11, 0, 2.4, 3, 0, 0, TAU); g.fill(); } }); }); }
-  g.globalAlpha = 1;
-} });
-function euljimundeok(sid, big) {
-  ult(sid, big, 'euljimundeok', { col: EU.w2, pose: 'back', snd: 'water',
-    beat: function (c, i, last, T, B, L) {
-      var x = c.cx, y = c.cy, sx = c.dx < -0.01 ? -1 : 1;
-      if (!last) { c.fx('eu_dam', { x: x, y: y, dx: c.dx, dy: c.dy, m: big ? 1 : 0, tb: B[L] - B[0], dur: B[L] + 0.5 }); c.fx('emit', { x: x, y: y, rate: 14, n: 1, dur: 0.9, cols: ['#c8b890', '#e8dcc0'], o: { spd: -50, up: 4, life: 0.5, size: 1.6 } }); c.sfx('water'); return; }
-      c.fx('eu_wave', { x: x, y: y + 0.3, sx: sx, h: big ? 50 : 42, w: big ? 66 : 56, dur: 1.2 });
-      c.boom('boom').shake(big ? 0.42 : 0.3).stop(0.06).light(x, y, 60, EU.w2, 0.75, 0.5); c.burst(x, y - 0.4, [EU.foam, EU.w2], big ? 20 : 14, { spd: 80, up: 50, grav: 120, life: 0.6 });
-      c.fx('stain', { x: x, y: y + 0.3, r: 34, c: EU.w1, dur: 1 });
-    } });
-}
-euljimundeok('w_euljimundeok', false); euljimundeok('w_euljimundeok_x', true);
+// 을지문덕의 수문과 물살은 sluice.js에서 그린다.
 
 // ───────── 마리 퀴리 · 라듐 / 폴로늄 ─────────
 //   보통: 겨눈 자리 위에서 빛나는 유리 플라스크가 깨지며, 푸르스름한 초록 빛이 터지고 원자 궤도 셋이 돌며 번진다. 각성: 더 큰 원자와 사방으로 뻗는 빛살

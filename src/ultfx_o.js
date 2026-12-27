@@ -144,30 +144,15 @@ both(function (big) {
     } });
 });
 
-// ───────── 뮬란 · 무너지는 눈산 ─────────
-var MU = { snow: '#f7fbff', shade: '#b9d0ea', deep: '#6f93bd', rock: '#4a5a74', fire: '#ff7a2e', gold: '#ffd45e', red: '#d8303a', pink: '#ffd3e2', rose: '#f08cb4' };
-// 등 뒤의 눈산: 불화살이 봉우리에 꽂히고, 눈 이불이 주저앉는다
-X.kind('mulan_peak', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 7), b = u01((el - p.hit) * 2.6), a = min(1, el * 10) * (1 - u01((el - 0.62) * 3)), X0 = x - cos(p.a) * 26, Y0 = y - 6 - sin(p.a) * 20, H = 64 * up; g.globalAlpha = a; col(g, MU.rock, [X0 - 50, Y0, X0 - 26, Y0 - H * 0.52, X0 - 17, Y0 - H * 0.46, X0, Y0 - H, X0 + 15, Y0 - H * 0.56, X0 + 24, Y0 - H * 0.6, X0 + 50, Y0]); col(g, MU.deep, [X0, Y0 - H, X0 + 15, Y0 - H * 0.56, X0 + 24, Y0 - H * 0.6, X0 + 50, Y0, X0 + 8, Y0]);
-  g.globalAlpha = a * (1 - b); var d = b * 30; g.save(); g.beginPath(); g.moveTo(X0 - 50, Y0 + 4); g.lineTo(X0, Y0 - H - 6); g.lineTo(X0 + 50, Y0 + 4); g.clip(); col(g, MU.snow, [X0 - 34, Y0 - H * 0.3 + d, X0 - 26, Y0 - H * 0.56 + d, X0 - 17, Y0 - H * 0.5 + d, X0, Y0 - H - 4 + d, X0 + 15, Y0 - H * 0.6 + d, X0 + 24, Y0 - H * 0.64 + d, X0 + 34, Y0 - H * 0.36 + d, X0 + 24, Y0 - H * 0.26 + d, X0 + 14, Y0 - H * 0.4 + d, X0 + 4, Y0 - H * 0.22 + d, X0 - 8, Y0 - H * 0.42 + d, X0 - 20, Y0 - H * 0.2 + d]); g.restore();
-  var u = u01(el / p.hit), ax = x + (X0 - x) * u, ay = y - 8 + (Y0 - H * 0.8 - y + 8) * u - 12 * sin(PI * u); if (el < p.hit + 0.16) { g.globalAlpha = 1; at(g, ax, ay, Math.atan2(Y0 - H * 0.8 - y, X0 - x), 1, function () { g.fillStyle = MU.red; g.fillRect(-20, -0.9, 20, 1.8); col(g, MU.fire, [-4, -5, 9, 0, -4, 5, -16, 0]); col(g, MU.gold, [-2, -2.6, 6, 0, -2, 2.6, -8, 0]); }); if (u >= 1) { ball(g, MU.fire, ax, ay, 13); ball(g, MU.gold, ax, ay, 8); } } g.globalAlpha = 1;
-} });
-// 눈사태: 뭉게뭉게 앞으로 구르는 눈의 머리. 각성은 그 속에서 눈으로 빚은 말 셋이 달려 나온다
-X.kind('mulan_snow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.12) * 3.2)), D = p.len * q, i, j, k = V.calmN ? 0 : el * 7, w = p.big ? 31 : 27, B = []; frame(g, x, y, p.a, function () { g.globalAlpha = a * 0.6; g.fillStyle = MU.shade; g.beginPath(); g.moveTo(2, -10); g.quadraticCurveTo(D * 0.5, -w * 1.1, D, -w * 0.9); g.lineTo(D, w * 0.9); g.quadraticCurveTo(D * 0.5, w * 1.1, 2, 10); g.fill(); });
-  for (j = 0; j < 3; j++) for (i = 0; i < 7; i++) { var s = (i - 3) / 3 * w * (1 - j * 0.12), d = D - j * 12 - Math.abs(i - 3) * 2.6 + 3 * sin(k + i * 2 + j); if (d < 4) continue; B.push([x + cos(p.a) * d - sin(p.a) * s, y - 4 + sin(p.a) * d + cos(p.a) * s - 5 * Math.abs(sin(k * 0.8 + i + j * 2)), 9.5 + 3.5 * hs(i + j * 7, p.sd)]); } B.sort(function (A, C) { return A[1] - C[1]; }); g.globalAlpha = a; [[MU.deep, 1.5, 3], [MU.shade, 0, 1.2], [MU.snow, -2, -1.8]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); B.forEach(function (b) { g.moveTo(b[0] + b[2], b[1]); g.arc(b[0], b[1] + C[2], max(2, b[2] + C[1]), 0, 7); }); g.fill(); });
-  if (p.big) for (i = 0; i < 3; i++) { d = D + 8 + (i === 1 ? 12 : 0); s = (i - 1) * 21; var S = cos(p.a) < -0.1 ? -1 : 1; at(g, x + cos(p.a) * d - sin(p.a) * s, y - 5 + sin(p.a) * d + cos(p.a) * s, 0, [S * 0.72, 0.72], function () { g.globalAlpha = a; at(g, 0, 0, 0, 1.08, function () { horse(g, [MU.deep, MU.deep], sin(k * 3 + i)); }); horse(g, [MU.snow, MU.shade], sin(k * 3 + i)); g.fillStyle = MU.deep; g.fillRect(31, -30, 2.4, 2); }); } g.globalAlpha = 1;
-} });
-// 목란꽃: 흰 꽃잎이 두 겹으로 벌어진다
-X.kind('mulan_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, j, a = X.env(f, 0.06, 0.35); at(g, x, y - 4, 0, [1, 0.78], function () { for (j = 0; j < 2; j++) for (i = 0; i < 6; i++) { var u = out(f * 4 - j * 0.3 - i * 0.05); if (u <= 0) continue; at(g, 0, 0, i * PI / 3 + j * PI / 6, 1, function () { var L = (j ? 26 : 42) * u, w = (j ? 11 : 15) * u; [[MU.rose, 1.08], [MU.pink, 1], [MU.snow, 0.84]].forEach(function (C) { g.globalAlpha = a * 0.96; g.fillStyle = C[0]; g.beginPath(); g.moveTo(1, 0); g.bezierCurveTo(L * 0.2, -w * 1.3 * C[1], L * 0.85, -w * 1.2 * C[1], L * C[1], 0); g.bezierCurveTo(L * 0.85, w * 1.2 * C[1], L * 0.2, w * 1.3 * C[1], 1, 0); g.fill(); }); }); } g.globalAlpha = a; ball(g, MU.gold, 0, 0, 6 * out(f * 5)); ball(g, MU.red, 0, 0, 3 * out(f * 5)); }); g.globalAlpha = 1; } });
+// 뮬란의 눈사태는 눈이 터지는 순간과 마지막 밀침을 따로 그린다.
 both(function (big) {
   reg('mulan', big, {
-    cast: function (c) { open(c).dim(1.4).castPose(MU.red).pose('back', 0.14, 4).sfx('swoosh').light(c.ux, c.uy, 34, MU.fire, 0.5, 0.3); c.fx('mulan_peak', { x: c.ux, y: c.uy, a: c.a0, hit: 0.15, dur: 1 }); c.at(0.24, function () { c.fx('mulan_snow', { x: c.o[0], y: c.o[1], a: c.a0, len: big ? 112 : 96, big: big, go: 0.56, dur: 1.05 }); c.sfx('quakeHit').shake(0.2); }); },
-    beat: function (c, i, last) {
-      var a = c.a0, e = on(c, big ? 6 : 5), m = on(c, 3.4), cols = [MU.snow, MU.shade, MU.pink]; chips(c, last ? cols : [MU.fire, MU.gold, MU.snow]); if (!last) { c.boom('fire').shake(0.14); return; }
-      bang(c, big, 'quakeHit', e[0], e[1], MU.snow, cols, a, 1.4); c.sfx('swoosh'); c.fx('stain', { x: m[0], y: m[1] + 0.3, r: big ? 40 : 34, c: MU.deep, c2: MU.snow, dur: 2 }); c.fx('emit', { x: m[0], y: m[1], rate: 14, n: 2, dur: 0.5, cols: cols, o: { spd: 34, up: 40, life: 0.9, grav: 30, size: 2 }, sp: 44 });
-      if (big) c.at(0.16, function () { c.fx('mulan_bloom', { x: m[0], y: m[1], dur: 1.15 }); c.sfx('buff').spray(m[0], m[1], [MU.pink, MU.snow, MU.rose], 14, -PI / 2, 3, { spd: 60, up: 40, life: 1, grav: 26, size: 2 }); });
-    } });
+    motion: big ? '눈말이 달린 자리에 목란꽃' : '',
+    cast: function (c) { open(c); DS.snowPass.cast(c, big); },
+    pulse: function (c) { DS.snowPass.strike(c, false); },
+    beat: function (c, i, last) { DS.snowPass.strike(c, last); },
+    cancel: function (c) { c.pass.cancel = true; }
+  });
 });
 
 // ───────── 키르아 · 무거운 요요와 튀는 발자국 ─────────

@@ -1225,6 +1225,11 @@ P.seqStart = function (u, id, tiles, tgt, c, ride) {
   this.seqTick(0);      // 0초 박자는 바로
   return true;
 };
+// 같은 순간에 여러 타가 들어와도 개별 신호와 대상이 필요한 연출만 등록한다.
+var traceWi = Object.create(null);
+['baram','dalma','seongdol','narae','nol','onyu','bitna','muyeong',
+ 'achilles','jeonwoochi','arthur','seonnyeo','jangbogo','jangyeongsil','heojun',
+ 'guanyu','liubei','dracula','zhugeliang','sunwukong','dokkaebi','aladdin','mulan','zhangfei'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;
@@ -1242,10 +1247,7 @@ P.seqBeat = function (Q, part) {
     tiles=vs.map(function(v){return [v.x,v.y];});
   }
   // 공격과 회복에 맞춰 움직이는 연출은 한 타씩 센다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
-  var trace=S.wi==='baram'||S.wi==='dalma'||S.wi==='seongdol'||S.wi==='narae'||S.wi==='nol'||S.wi==='onyu'||
-    S.wi==='bitna'||S.wi==='muyeong'||S.wi==='achilles'||S.wi==='jeonwoochi'||
-    S.wi==='arthur'||S.wi==='seonnyeo'||S.wi==='jangbogo'||
-    S.wi==='jangyeongsil'||S.wi==='heojun'||S.wi==='guanyu'||S.wi==='liubei'||S.wi==='dracula'||S.wi==='zhugeliang';
+  var trace=traceWi[S.wi];
   if (more && (part.first || Q.t-Q.pulseAt>=.085 || trace || S.wi==='haesol' || S.wi==='byeol')) {
     Q.pulseAt=Q.t;
     var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };

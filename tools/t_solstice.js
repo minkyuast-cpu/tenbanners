@@ -79,12 +79,14 @@ module.exports=async(p,shot,L)=>{
   console.log(JSON.stringify(report));
   L.assert(report.total===390&&report.kinds.includes('asuraScript')&&report.n>=4&&!report.errors&&report.same&&!report.bad.length,'개별 명단과 양쪽 시전, 절약, 추격과 중단');
   for(const id of ['robinhood','gumiho']){
-    await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
+    // 직전 창의 닫힘 애니메이션 복제본에는 클릭 처리기가 없다. 새로 연 도감만 멈춘다.
+    await p.evaluate(id=>DS.skillPair(id).querySelector('[data-hold]').click(),id);
     await L.sleep(380);
     let prev=0;
     for(const i of [8,12,16,22]){
       const frame=await p.evaluate(n=>{
-        const el=document.querySelector('.sg-pair'),step=el.querySelector('[data-step]');
+        const el=document.querySelector('.ov:not(.ghost) .sg-pair'),step=el.querySelector('[data-step]');
+        if(step.hidden)throw Error('도감 일시 정지 실패');
         for(let j=0;j<n;j++)step.click();
         return {text:el.innerText,lines:[...el.querySelectorAll('small')].map(v=>v.innerText),ok:el.scrollWidth<=el.clientWidth+1&&el.querySelectorAll('canvas').length>=2&&!DS.skfx.stat.err};
       },i-prev);
@@ -92,6 +94,6 @@ module.exports=async(p,shot,L)=>{
       if(i===12)L.assert(frame.lines[1].includes(id==='robinhood'?'2타':'9타'),'각성 명중 '+id);
       if(i===22)L.assert(frame.lines[0].includes(id==='robinhood'?'2명':'6타'),'기본 명중 '+id);
     }
-    await p.locator('.sg-pair [data-close]').tap();await L.sleep(360);
+    await p.locator('.ov:not(.ghost) .sg-pair [data-close]').tap();await L.sleep(360);
   }
 };

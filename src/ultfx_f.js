@@ -419,72 +419,13 @@ function uryu(sid, big) {
 }
 uryu('w_williamtell', false); uryu('w_williamtell_x', true);
 
-// ───────── 주몽 · 신궁 / 하늘의 활: 해를 건 활, 열 칸을 꿰는 한 대 ─────────
-var JU = { gold: '#ffd24a', hot: '#fff4c0', deep: '#a8601a', wood: '#7a4a22', sun: '#ff9a2a' };
-// 끝까지 당긴 큰 활: 휜 활대 가운데 해가 걸린다. 놓으면 시위가 튕겨 돌아온다
-X.kind('jumong_bow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - u01((f - 0.36) / 0.53), R = p.big ? 26 : 20, pull = -12 * (1 - out(f * 9)), sr = (p.big ? 11 : 8) * (0.58 + 0.42 * out(f * 7)), i, k = V.calmN ? 0 : time;
-  frame(g, x, y - 8, p.a, function () {
-    for (i = 0; i < 8; i++) frame(g, 5, 0, k + i * PI / 4, function () { g.globalAlpha = a * 0.5; g.fillStyle = JU.gold; U.lens(g, sr + 2, sr + 10, 1.4); g.fill(); });
-    g.globalAlpha = a * 0.35; g.fillStyle = JU.sun; disc(g, 5, 0, sr * 1.4, sr * 1.4); g.fill(); g.globalAlpha = a; g.fillStyle = JU.gold; disc(g, 5, 0, sr, sr); g.fill(); g.fillStyle = JU.hot; disc(g, 3.5, -1.5, sr * 0.5, sr * 0.5); g.fill();      // 활에 걸린 해
-    g.fillStyle = JU.deep; g.beginPath(); g.moveTo(0, -R - 1); g.quadraticCurveTo(R * 1.1, 0, 0, R + 1); g.quadraticCurveTo(R * 0.8, 0, 0, -R - 1); g.fill(); g.fillStyle = JU.gold; g.beginPath(); g.moveTo(0.5, -R); g.quadraticCurveTo(R * 1.0, 0, 0.5, R); g.quadraticCurveTo(R * 0.86, 0, 0.5, -R); g.fill();
-    g.fillStyle = JU.hot; g.beginPath(); g.moveTo(0, -R); g.lineTo(pull, 0); g.lineTo(0, R); g.lineTo(pull + 0.8, 0); g.closePath(); g.fill();
-  });
-  g.globalAlpha = 1;
-} });
-// 쏘는 순간에는 금빛 실 한 줄이 먼저 전장을 가른다. 화살촉 뒤로 맞힌 자리마다 깃이 펼쳐진다.
-var quill = ['#ba4f17', '#ef8b19', '#ffdb4e', '#fff8c4'];
-X.kind('jumong_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = f * p.dur, fly = u01(t / 0.16), L = 15 + (p.len - 15) * fly;
-  var a = 1 - u01((f - 0.27) / 0.44), w = p.big ? 4.5 : 3, lean = p.lean || V.lite || V.calmN;
-  frame(g, x, y - 5, p.a, function () {
-    if (fly < 1) { g.globalAlpha = 1 - fly; g.fillStyle = JU.hot; U.lens(g, 4, p.len, 1.9); g.fill(); }
-    if (a > 0) {
-      g.globalAlpha = a * 0.32; g.fillStyle = JU.sun; U.lens(g, 0, L + 7, w * 2.4); g.fill();
-      g.globalAlpha = a; g.fillStyle = JU.gold; U.lens(g, 0, L, w); g.fill(); g.fillStyle = JU.hot; U.lens(g, 5, L, w * 0.48); g.fill();
-      g.fillStyle = JU.wood; g.fillRect(L - 21, -1, 16, 2);
-      U.facet(g, 3, quill, L, 0, 10, 0, V.calmN ? 0 : fly, a);
-    }
-    for (var i = 0; i < p.marks.length; i++) {
-      var px = p.marks[i], u = u01((t - 0.16 * (px - 15) / (p.len - 15)) / (p.big ? 0.78 : 0.54));
-      if (u <= 0 || u >= 1) continue;
-      var op = 1 - u * u, fan = out(u * 2.6), h = fan * (p.big ? 16 : 9);
-      for (var s = -1; s <= 1; s += 2) {
-        var angle = s * (0.18 + fan * 0.82), dx = px + 8 * u;
-        g.save(); g.translate(dx, 0); g.rotate(angle);
-        g.globalAlpha = op * 0.66; g.fillStyle = JU.hot; U.lens(g, 0, h * 1.46, 1.55, -s * 2); g.fill();
-        U.facet(g, 0, quill, h * 0.96, 0, h * 0.7, -s * 0.14, lean ? 0 : s * u * 0.66, op);
-        if (p.big && !lean) {
-          // 표식에 남은 빛이 마지막에 바깥 깃으로 풀어진다.
-          var b = out((u - 0.23) / 0.58);
-          U.facet(g, 0, quill, h * (0.72 + b), -s * h * 0.46 * b, 7 * b, -s * b, u - 0.24, op);
-        }
-        g.restore();
-      }
-    }
-  });
-  g.globalAlpha = 1;
-} });
-function jumong(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'jumong', function (c) {
-    c.dim(1.3).castPose(JU.gold).pose('back', 0.12, big ? 5 : 3).sfx('arrow');
-    c.fx('jumong_bow', { x: c.ux + c.dx * 0.5, y: c.uy + c.dy * 0.5, a: c.ang, big: big, dur: 1.0 });
-  }, function (c) {
-    var a = c.ang, len = (c.S.len || 10) * 16, marks = [];
-    c.hits(function (x, y) {
-      var d = ((x - c.ux) * cos(a) + (y - c.uy) * sin(a)) * 16;
-      if (d > 0 && d <= len + 1) marks.push(d);
-    }, c.lite ? 4 : 8);
-    c.fx('jumong_arrow', { x: c.ux, y: c.uy, a: a, len: len, marks: marks, big: big, lean: c.lite, dur: big ? 1.0 : 0.85 });
-    c.boom('thunderBig').shake(big ? 0.3 : 0.2).stop(big ? 0.06 : 0.04).streak(big ? 10 : 6, a, JU.gold, 0.4, 0.22);
-    c.hits(function (x, y) { c.spray(x, y - 0.3, [JU.gold, JU.hot, JU.deep], 4, a, 0.5, { spd: 120, up: 10, life: 0.35, size: 2 }); }, 6);
-    c.fx('uf_scar', { x: c.ux + cos(a) * 0.6, y: c.uy + 0.3 + sin(a) * 0.6, a: a, len: len - 10, w: big ? 2.2 : 1.6, c: JU.gold, c2: JU.hot, grow: 0.25, dur: 1.8 });
-    if (big) c.flash(JU.hot, 0.07).light(c.ux + cos(a) * 5, c.uy + sin(a) * 5, 44, JU.gold, 0.7, 0.4);
-  });
-  DS.SKFX[sid].numberDelay = function (v, from) {
-    return 0.04 + 0.012 * min(10, Math.hypot(v.x - from[0], v.y - from[1]));
-  };
-}
-jumong('w_jumong', false); jumong('w_jumong_x', true);
+// 주몽의 활시위와 화살은 한 시계로 묶는다. 열 칸의 숫자도 화살촉과 함께 간다.
+[false,true].forEach(function(big){
+  var id=DS.wiUlt('jumong',big);
+  if(!DS.SKILLS[id])return;
+  reg(id,big,'jumong',function(c){DS.sunstring.start(c,big);},function(c){DS.sunstring.loose(c);});
+  DS.SKFX[id].motion=big?'해를 걸어 한 줄에 표식 남기기':'한 발로 열 칸 꿰뚫기';
+  DS.SKFX[id].numberDelay=function(v,from){return DS.sunstring.delay(v,from);};
+  DS.SKFX[id].cancel=function(c){DS.sunstring.cancel(c);};
+});
 })();

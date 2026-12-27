@@ -1,6 +1,6 @@
 // 명품 필살기 (d): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   주먹 열 사람. 주먹의 크기, 수, 방향, 멈춤이 저마다 다르다:
-//   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신이 사방에서 달려들고 회오리 구슬, 손오공 = 늘어나는 여의봉 한 바퀴,
+//   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신이 사방에서 달려들고 회오리 구슬, 손오공 = 여의봉과 구름,
 //   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
 //   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
 //   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개, 가로우 = 물살 같은 리본으로 감아 돌리다 한 점이 우주처럼 터진다
@@ -122,44 +122,19 @@ function naruto(sid, big) {
 }
 naruto('w_naruto', false); naruto('w_naruto_x', true);
 
-// ───────── 손오공 · 늘어나는 여의봉: 길게 뻗어 한 바퀴 휘두르고, 털을 불어 분신 (각성은 봉이 하늘에서 커져 내려찍는다) ─────────
-var WK = { gold: '#ffd24a', deep: '#a86a1c', red: '#d8342c', cloud: '#fff4d8' };
-X.kind('wukong_staff', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var grow = out(f / 0.22), sw = u01((f - 0.15) / 0.45), L = (p.big ? 58 : 44) * grow, an = p.a - 1.2 + sw * PI * 2.2, a = X.env(f, 0.03, 0.18), i, k;
-  if (sw > 0 && sw < 1) for (i = 0; i < 2; i++) {      // 휘두른 자리의 금빛 부채꼴 (바깥은 옅고 안쪽은 진하다)
-    k = i ? 0.45 : 1.1; g.globalAlpha = a * (i ? 0.5 : 0.22); g.fillStyle = i ? WK.gold : WK.cloud;
-    g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + cos(an - k) * L, y - 6 + sin(an - k) * L * 0.7); g.quadraticCurveTo(x + cos(an - k / 2) * L * 1.12, y - 6 + sin(an - k / 2) * L * 0.78, x + cos(an) * L, y - 6 + sin(an) * L * 0.7); g.closePath(); g.fill();
-  }
-  frame(g, x, y - 6, an, function () {
-    g.globalAlpha = a; g.fillStyle = WK.deep; g.fillRect(-6, -3.4, L + 6, 6.8); g.fillStyle = WK.gold; g.fillRect(-5, -2.4, L + 4, 4.8);
-    g.fillStyle = WK.red; g.fillRect(-8, -4, 6, 8); g.fillRect(L - 4, -4, 7, 8); g.fillStyle = W; g.fillRect(-4, -1.6, L, 1);
+// 여의봉은 여덟 타, 각성은 스물네 타씩 세 바퀴. 분신이 나온 자리는 마지막 사건에서 읽는다.
+[false,true].forEach(function(big){
+  X.reg(DS.wiUlt('sunwukong',big),{tier:big?5:4,guest:'sunwukong',own:1,
+    motion:big?'구름을 감는 여의봉 셋':'',
+    cast:function(c){
+      if(DS.WI_FXH&&DS.WI_FXH.con)DS.WI_FXH.con(c);
+      DS.cloudStaff.start(c,big);
+    },
+    pulse:function(c){DS.cloudStaff.hit(c,false);},
+    beat:function(c,i,last){DS.cloudStaff.hit(c,last);},
+    cancel:function(c){DS.cloudStaff.cancel(c);}
   });
-  g.globalAlpha = 1;
-} });
-X.kind('wukong_slam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var drop = out(f / 0.3), h = 90 * (1 - drop), a = X.env(f, 0.02, 0.25);
-  g.globalAlpha = a; g.fillStyle = WK.deep; g.fillRect(x - 7, y - 120 - h, 14, 116); g.fillStyle = WK.gold; g.fillRect(x - 5.5, y - 120 - h, 11, 114);
-  g.fillStyle = WK.red; g.fillRect(x - 8, y - 12 - h, 16, 9); g.fillStyle = W; g.fillRect(x - 3, y - 120 - h, 2, 110);
-  g.globalAlpha = 1;
-} });
-function wukong(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sunwukong', own: 1,
-    cast: function (c) { cast0(c, WK.gold, 'spin', 0.4, big ? 5 : 3); c.sfx('swoosh'); c.light(c.ux, c.uy - 0.5, 28, WK.gold, 0.5, 0.4); },
-    beat: function (c) {
-      c.fx('wukong_staff', { x: c.o[0], y: c.o[1], a: c.a0, big: big, dur: 0.9 });
-      c.at(0.2, function () { c.boom('whirl').shake(big ? 0.18 : 0.14).light(c.o[0], c.o[1], 32, WK.gold, 0.7, 0.3); c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 6, r: big ? 34 : 26, w: 3, c: WK.gold, dur: 0.5 }); c.fx('crack', { x: c.o[0], y: c.o[1] + 0.3, r: 22, n: 6, c: WK.gold, dur: 1.8 }); c.hits(function (x, y) { c.burst(x, y - 0.3, [WK.gold, W, WK.red], 4, { spd: 80, up: 18, life: 0.35, size: 2 }); }, 6); });
-      c.at(0.65, function () {      // 털을 불면 작은 분신이 구름에서 나온다
-        [-1, 1, 0].slice(0, big ? 3 : 2).forEach(function (s, k) { var px = c.o[0] + s * 1.1, py = c.o[1] + (k === 2 ? -1 : 0.6); c.burst(px, py - 0.3, [WK.cloud, WK.gold, W], 5, { spd: 30, up: 24, life: 0.5, size: 2 }); c.ring(px, py, 10, WK.gold, { dur: 0.35 }); });
-        c.sfx('star');
-      });
-      if (big) c.at(0.95, function () {
-        var T = tgt(c); c.fx('wukong_slam', { x: T.x, y: T.y, dur: 0.6 });
-        c.at(0.22, function () { c.boom('quakeHit').shake(0.45).stop(0.08).light(T.x, T.y, 40, WK.gold, 0.8, 0.3); c.fx('crack', { x: T.x, y: T.y + 0.3, r: 26, n: 7, c: WK.gold, dur: 2 }); c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 6, r: 34, w: 3, c: WK.cloud, dur: 0.5 }); c.burst(T.x, T.y, ['#8a7a5a', WK.gold, W], 10, { spd: 60, up: 60, life: 0.6, grav: 150, size: 2 }); });
-      });
-    } });
-}
-wukong('w_sunwukong', false); wukong('w_sunwukong_x', true);
+});
 
 // 힘을 모으는 동안에는 방향만 보여 주고, 주먹이 닿으면 그 자리에 바람길을 낸다.
 function saita(sid,big){
