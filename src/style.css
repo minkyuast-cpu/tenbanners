@@ -12295,3 +12295,38 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
 .sr-alert{color:#ffdc8d;font-size:14px;font-weight:bold}
 .sr-alert.hot{background:#841929;color:#fff5c7}
 .sr-hud{color:#9eeae7;font-size:13px}
+
+/* 연습과 실전은 같은 이동판과 공격 단추를 쓴다. */
+.sr-actions{display:flex;gap:6px}
+.sr-actions .btn{flex:1;padding:5px 2px;min-height:44px;font-size:14px}
+.sr-actions [hidden]{display:none}
+.sr-actions [data-practice],.sr-room .sr-talk [data-warmup]{color:#abfff0;border-color:#549b9e;background:linear-gradient(#1a4349,#152437)}
+.sr-drill .sr-life i{background:linear-gradient(#356c75,#163444);border-color:#64cdcd}
+.sr-keys button{display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.sr-keys .ic{color:#fff1c9;--ic-a:#ffc563}
+.sr-fight{background:linear-gradient(#20243a,#0a0f1e);border-top:1px solid #a58156}
+.sr-alert{min-height:21px;font-size:clamp(12px,3.67vw,14px)}
+.sr-alert.hot{border-radius:4px}
+.sr-hud{margin:2px 0}
+@media(max-height:640px){.sr-fight{padding:3px 5px 5px}.sr-keys button{min-height:44px}}
+
+/* 검 한 자루를 보여 주는 자리. 다른 전설의 날개 장식은 그대로 둔다. */
+#app .ldet.asura-gear.lr5 h2:before{display:none}
+#app .ldet.asura-gear.lr5 h2{background:radial-gradient(ellipse at 33% 40%,#5a192c77,transparent 65%);font-size:18px;gap:0}
+.asura-steel{display:block;width:100%;max-width:328px;height:auto;image-rendering:auto;pointer-events:none}
+.sr-weapon{display:flex;align-items:center;justify-content:space-between}
+.sr-weapon>div{flex:none}
+.sr-weapon .asura-steel{width:53%;min-width:0;transform:rotate(-9deg)}
+@media(max-width:350px){.sr-weapon .asura-steel{width:44%}.sr-weapon strong{font-size:19px}}
+
+/* 전투 중 메뉴를 열면 남는 윗자리에 현재 체력과 전장의 멈춤 단추를 둔다. */
+html body #app#app#app .ov.menu.with-clock > .sheet {
+  max-height:calc(100% - 44px - env(safe-area-inset-top,0px));
+}
+html body #app#app#app .ov.menu > .field-clock {
+  position:absolute;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  height:40px;white-space:pre;padding:0 16px;border:1px solid #508c87;border-radius:20px;
+  background:#0b1b26f5;color:#abf5df;font-size:14px;font-weight:bold;font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 7px #06091199;
+}
+html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:#ffe0c9;border-color:#ed866f}

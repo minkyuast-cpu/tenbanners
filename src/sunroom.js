@@ -29,7 +29,7 @@ R.title=function(el){
   if(el.querySelector('.sr-banner'))return;
   var b=document.createElement('button'),asked=false;
   b.className='sr-banner';b.setAttribute('data-sunentry','');
-  b.innerHTML='<canvas width="160" height="144"></canvas><span><b></b><small>고대신 김썬규 · 아수라파천검</small></span><i>보상 〉</i>';
+  b.innerHTML='<canvas width="160" height="144"></canvas><span><b></b><small>고대신 김썬규 · 아수라파천검</small></span><i>연습 · 보상 〉</i>';
   el.querySelector('.title-top').appendChild(b);face(b.firstChild);
   function update(){
     if(!b.isConnected||el.hidden)return;
@@ -54,17 +54,20 @@ function poster(){
   var o=pop('한빛탑 위의 검은 해',
     '<section class="sr-scroll"><div class="sr-cover"><canvas width="160" height="144"></canvas><div><small>고대신 레이드</small><strong>김썬규</strong><b></b></div></div>'+
     '<div class="sr-details"><p>한국 시각 <b>20:30 대기실 · 21:00 개전</b><br>전당에 올린 챔프로 함께 걸으며 이야기해요.</p>'+
-    '<div class="sr-prize"><small>토벌 보상 · 단 한 자루</small><strong>'+info.name+'</strong><p>'+esc(info.stats)+'</p>'+
+    '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상 · 단 한 자루</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
     '<button class="btn wide" data-preview>'+info.skill+' 미리 보기  〉</button><p>'+esc(info.desc)+'</p><small>'+esc(info.cost)+'<br>'+esc(info.extra)+' · 칼무덤 제외</small></div>'+
-    '<p>11단 열 명 정도가 힘을 모아 5분 안에 쓰러뜨려요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나면 다음 타격이 55% 강해져요.</p>'+
+    '<p>11단 열 명 정도가 힘을 모아 5분 안에 쓰러뜨려요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나면 다음 타격이 55% 강해져요.</p>'+
     '<p>승리하면 준 피해에 비례해 돌림판의 칸이 커져요. 쓰러지거나 나간 사람도 피해를 줬다면 추첨에 들어가요. 실패하면 다음 날 같은 시간에 다시 열려요.</p></div></section>'+
-    '<footer><small></small><button class="btn gold wide" data-join></button></footer>');
+    '<footer><small></small><div class="sr-actions"><button class="btn" data-practice>혼자 연습하기</button><button class="btn gold" data-join></button></div></footer>');
   face(o.querySelector('canvas'));
   var btn=o.querySelector('[data-join]'),note=o.querySelector('footer small'),busy=false,error='',last='';
+  var drill=o.querySelector('[data-practice]');
+  drill.onclick=function(){if(!busy&&!pending)practice(o);};
   o.querySelector('[data-preview]').onclick=function(){prize.preview();};
   function update(){
     if(!o.isConnected||busy)return;
     s=R.schedule(N.now());
+    drill.hidden=!!victory||s.mode==='intro'||s.mode==='fight';
     var playing=active(),online=N.ready(),h=playing&&N.hero(),early=s.mode==='early',over=s.mode==='over';
     var message=!playing?'게임에 들어가 전당이나 현황에서 참여하세요.':!online?'웹판에서 로그인한 뒤 참여하세요.':
       !h?'전당에 챔프를 먼저 올려 주세요.':h.name+' · '+h.tier+'단  /  '+(early?'20:30부터 입장':over?'이번 도전은 끝났어요.':'입장할 때의 챔프로 끝까지 싸워요.');
@@ -172,15 +175,26 @@ function enter(poster,s,rows,issue){
     poster.close();room=play(net,s,rows);
   }).catch(issue);
 }
-function play(net,s,rows){
-  var o=pop('김썬규',
+// 전당에 쓰지 않는 30초. 입장한 방은 그대로 두고 개전 시각이 오면 연습만 닫는다.
+function practice(parent,champ){
+  var now=N.now(),round=R.schedule(now);
+  if(!parent.isConnected||document.querySelector('.sr-drill:not(.ghost)')||victory||round.mode==='intro'||round.mode==='fight')return;
+  var h=champ||(active()&&N.hero())||{cls:'inf',tier:11,hp:2800,atk:1300,rng:[1,1]};
+  var d=round.mode==='over'?round.d+1:round.d,x=5;
+  var first=R.pattern(d,0);
+  while(!R.red(first,{x:x,y:8}))x=(x+1)%11;
+  var me={id:'practice',hero:h,x:x,y:8,d:d,hp:R.stats(h).hp,dmg:0,tick:-1};
+  play(null,{d:d,start:now,go:now,end:now+30000},[],{me:me,parent:parent,until:round.mode==='over'?Infinity:round.start});
+}
+function play(net,s,rows,drill){
+  var o=pop(drill?'연습 · 어스름의 왕':'김썬규',
     '<div class="sr-life"><i></i><b></b></div><div class="sr-board"><canvas aria-label="바닥을 눌러 이동"></canvas></div>'+
-    '<div class="sr-talk"><div role="log"></div><form><input maxlength="44" placeholder="대기실에 한마디" aria-label="채팅" autocomplete="off"><button>전송</button></form></div>'+
+    '<div class="sr-talk"><div role="log"></div><form><input maxlength="44" placeholder="대기실에 한마디" aria-label="채팅" autocomplete="off"><button>전송</button><button type="button" data-warmup>연습</button></form></div>'+
     '<div class="sr-fight" hidden><div class="sr-alert"></div><div class="sr-hud"></div>'+
-    '<div class="sr-keys"><button data-light>공격</button><button data-heavy>강타</button></div></div>','sr-room');
+    '<div class="sr-keys"><button data-light>'+D.icon('sk_attack',24)+'<span>공격</span></button><button data-heavy>'+D.icon('sk_fist',24)+'<span>강타</span></button></div></div>',drill?'sr-room sr-drill':'sr-room');
   var $=function(q){return o.querySelector(q);},cv=$('canvas'),board=R.field(cv),chat=$('input'),log=$('[role=log]');
-  var u=Object.assign({},net.me),st=R.stats(u.hero),seen=Object.create(null),sum=0,roster=[],note=null;
-  var flashes=Object.create(null),mode='',target=null,nextStep=0,lastChat=0,lastFrame=0,frame,timer,lastHit=0,ended=0,finalizing=false,win,offline=false;
+  var u=Object.assign({},drill?drill.me:net.me),st=R.stats(u.hero),seen=Object.create(null),sum=0,roster=[],note=null;
+  var thrust=null,flashes=Object.create(null),mode='',target=null,nextStep=0,lastChat=0,lastFrame=0,frame,timer,lastHit=0,ended=0,finalizing=false,win,offline=false;
   function text(q,v){var el=$(q);if(el.textContent!==v)el.textContent=v;}
   function say(msg,color){
     note={msg:msg,color:color||'#fff3bb',until:N.now()+940};
@@ -210,6 +224,7 @@ function play(net,s,rows){
     if(sum>=R.hp){win=findResult(arr);if(!ended)end(now);}
   }
   function sync(urgent,last){
+    if(drill){sum=u.dmg;return;}
     var patch={x:u.x,y:u.y,hp:u.hp,dmg:u.dmg,tick:u.tick,kind:u.kind,act:u.act,dead:u.dead?1:0,
       light:u.light||0,heavy:u.heavy||0,busy:u.busy||0};
     if(last){patch.stop=Math.min(ended,s.end);patch.win=win?1:0;}
@@ -224,25 +239,26 @@ function play(net,s,rows){
     o.close();U.toast(e.code==='replaced'?'다른 창에서 이 챔프를 조작하고 있어요.':'접속이 끊겼어요. 전당에서 다시 입장하세요.');
   }
   function move(e){
-    if(ended||u.dead||mode==='intro')return;
+    if(ended||u.dead||mode==='intro'||!mode)return;
     var pos=board.point(e);if(pos){e.preventDefault();target=pos;}
   }
   cv.onpointerdown=function(e){if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);move(e);};
   cv.onpointermove=function(e){if(e.buttons)move(e);};
+  $('[data-warmup]').onclick=function(){if(!drill&&mode==='hall')practice(o,u.hero);};
   $('form').onsubmit=function(e){
     e.preventDefault();var now=N.now(),msg=chat.value.trim();
-    if(now>=s.start||!msg)return;
+    if(drill||now>=s.start||!msg)return;
     if(now-lastChat<1800){say('잠시 뒤 보내세요.');return;}
     lastChat=now;chat.value='';
     net.send({chat:msg,ct:now},true).then(function(ok){if(!ok)message('보내지 못했어요. 연결을 확인하세요.');});
   };
   function attack(heavy){
     var now=N.now(),t=now-s.go;
-    if(t<0||t>=R.length||ended||u.dead)return;
+    if(t<0||now>=s.end||ended||u.dead)return;
     if(!step(now))return;
     var dmg=R.strike(u,st,t,heavy);
     if(!dmg)return;
-    lastHit=now;
+    lastHit=now;u.shown=now;
     say((u.kind===3?'반격  ':heavy?'강타  ':'')+fmt(dmg),u.kind===3?'#74ffff':'#ffe498');
     sync(false);
   }
@@ -251,27 +267,35 @@ function play(net,s,rows){
   function key(q,title,ready,t){
     var left=Math.max(0,(ready||0)-t),disabled=!!(ended||u.dead||u.y>st.reach||left>0||u.busy>t);
     var b=$(q);if(b.disabled!==disabled)b.disabled=disabled;
-    text(q,title+(left?'  '+(Math.ceil(left/100)/10).toFixed(1)+'초':''));
+    text(q+' span',title+(left?'  '+(Math.ceil(left/100)/10).toFixed(1)+'초':''));
   }
   function step(now){
+    if(drill&&(!drill.parent.isConnected||now>=drill.until)){o.close();return;}
     var t=now-s.go,p=R.hazard(s.d,t),next=now<s.start?'hall':t<0?'intro':'fight';
     if(next!==mode){
       mode=next;target=null;
       if(mode!=='hall')chat.blur();
       $('.sr-talk').hidden=mode!=='hall';$('.sr-fight').hidden=mode!=='fight';
       $('.sr-life').hidden=mode==='intro';
-      text('header b',mode==='hall'?'한빛탑 대기실':mode==='intro'?'서막 · 검은 해':'고대신 김썬규');
+      text('header b',drill?'연습 · 어스름의 왕':mode==='hall'?'한빛탑 대기실':mode==='intro'?'서막 · 검은 해':'고대신 김썬규');
       if(mode==='hall')log.scrollTop=log.scrollHeight;
     }
     var warn=p&&t<p.hit;
-    if(!active()||!N.ready()||D.Online.uid!==u.id){error({code:'account'});return;}
+    if(!drill&&(!active()||!N.ready()||D.Online.uid!==u.id)){error({code:'account'});return;}
     if(!ended){
       var old=u.tick;
       R.bounds(u,t).forEach(function(ev){
         if(ev.evade)say('회피! 다음 타격 +55%','#74ffff');
-        if(ev.hurt)say('피해 '+ev.hurt,'#ffa09a');
+        if(ev.push){
+          thrust={at:now,by:ev.push};target=null;nextStep=now+240;
+        }
+        if(ev.hurt)say((ev.push?ev.push+'칸 밀림  ':'')+'피해 '+ev.hurt,'#ffa09a');
       });
-      if(now>=s.end)end(now);
+      if(drill&&(now>=s.end||u.dead)){
+        ended=now;target=null;
+        $('.sr-keys').innerHTML='<button data-retry>다시 연습</button><button data-close>돌아가기</button>';
+        $('[data-retry]').onclick=function(){o.close();practice(drill.parent,u.hero);};
+      }else if(now>=s.end)end(now);
       else{
         var moved=false;
         if(target&&!u.dead&&now>=nextStep){
@@ -283,38 +307,48 @@ function play(net,s,rows){
         if(moved||old!==u.tick)sync(!!u.dead&&!u.sentDeath);
         if(u.dead)u.sentDeath=true;
       }
-    }else if(now-ended>=settle&&!finalizing){
+    }else if(!drill&&now-ended>=settle&&!finalizing){
       finalizing=true;o.close();finish(null);return;
     }
     var peers=roster.filter(function(v){return now-v.at<30000;});
-    text('header span',ended?'집계 '+clock(settle-now+ended):mode==='hall'?'개전 '+clock(s.start-now):mode==='fight'?clock(s.end-now):'');
-    text('.sr-life b',mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 9시 시작':fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp));
-    $('.sr-life i').style.width=Math.max(0,100-sum/R.hp)+'%';
+    if(drill&&ended){
+      text('header span','연습 끝');
+      $('.sr-life i').style.width='0%';
+      text('.sr-alert',u.dead?'쓰러졌어요 · 붉은 칸 밖을 눌러 피하세요':'연습 완료 · 실전에서는 동료와 함께 싸워요');
+      text('.sr-hud','내 피해 '+fmt(u.dmg)+'  ·  기록과 보상 없음');
+      $('.sr-alert').classList.remove('hot');
+      return;
+    }
+    text('header span',ended?'집계 '+clock(settle-now+ended):mode==='hall'?'개전 '+clock(s.start-now):mode==='fight'?(!drill?(peers.length+1)+'명 · ':'')+clock(s.end-now):'');
+    text('.sr-life b',drill?'혼자 연습 중 · 기록과 보상 없음':mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 9시 시작':fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp));
+    $('.sr-life i').style.width=(drill?Math.max(0,100*(s.end-now)/30000):Math.max(0,100-sum/R.hp))+'%';
     if(mode==='fight'){
       var danger=warn&&R.red(p,u);
       $('.sr-alert').classList.toggle('hot',!!(danger&&!u.dead&&!ended));
       text('.sr-alert',ended?(win?'토벌 성공! 마지막 일격 확인 중':'시간 종료 · 피해 집계 중'):
         offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?'쓰러졌어요 · 준 피해는 남아요':
-        warn?(danger?'피하세요! ':'안전  ')+p.name+'  '+(Math.ceil((p.hit-t)/100)/10).toFixed(1)+'초':
-        u.y>st.reach?'금색 선 위로 이동하면 공격할 수 있어요':u.focus?'반격 준비 · 다음 타격 +55%':'붉은 칸을 벗어나 반격하세요');
+        warn?(danger?(p.push?'밀치기! 붉은 칸 밖을 눌러요':'피하세요! '+p.name):'안전  '+p.name)+'  '+(Math.ceil((p.hit-t)/100)/10).toFixed(1)+'초':
+        u.y>st.reach?'금색 선 위로 이동하면 공격할 수 있어요':u.focus?'반격 준비 · 다음 타격 +55%':
+        drill?(t<2000?'청록색이 나예요 · 공격이나 강타를 눌러요':'바닥을 눌러 이동하고 직접 공격하세요'):'붉은 칸을 벗어나 반격하세요');
       text('.sr-hud','생명 '+u.hp+' / '+st.hp+'　·　내 피해 '+fmt(u.dmg));
       key('[data-light]','공격',u.light,t);key('[data-heavy]','강타',u.heavy,t);
     }
-    return {time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,reach:st.reach,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
+    return {drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,reach:st.reach,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
       calm:U.calm(),battle:mode==='fight',intro:mode==='intro',note:note,fade:win?Math.min(1,(now-ended)/1300):0};
   }
   function loop(ms){
     if(!o.isConnected)return;
     if(ms-lastFrame>32){
       lastFrame=ms;var a=step(N.now());if(a)board.paint(a);
+      if(!o.isConnected||(drill&&ended))return;
     }
     frame=requestAnimationFrame(loop);
   }
   o.onclose=function(){
-    cancelAnimationFrame(frame);clearInterval(timer);net.close();
+    cancelAnimationFrame(frame);clearInterval(timer);if(net)net.close();
   };
-  receive(rows);
-  timer=setInterval(function(){if(document.hidden)step(N.now());},350);
+  if(!drill)receive(rows);
+  timer=setInterval(function(){if(document.hidden||drill&&ended)step(N.now());},350);
   frame=requestAnimationFrame(loop);
   return {rows:receive,error:error};
 }

@@ -3555,7 +3555,8 @@ DS.iconCanvas = function (kind, id) {
   var key = keyOf(kind, id);
   if (cache[key] !== undefined) return cache[key] && cache[key].cv;
   var s = specOf(kind, id); if (!s || !T[s[0]] || typeof document === 'undefined') { cache[key] = null; return null; }
-  cache[key] = { cv: paint(s), cls: null };
+  var blade = DS.asura && key === 'gear:leg:' + DS.asura.id;
+  cache[key] = { cv: blade ? DS.asura.icon() : paint(s), cls: null };
   return cache[key].cv;
 };
 // 등급(1 일반 … 5 전설): 테두리 색
@@ -3588,6 +3589,7 @@ function cssClass(kind, id) {
     if (!sheet) { var st = document.createElement('style'); st.id = 'gfxIcons'; document.head.appendChild(st); sheet = st.sheet; }
     e.cls = 'gi-' + (++seq);
     sheet.insertRule('.gi.' + e.cls + ' { background-image: url(' + cv.toDataURL() + '); }', sheet.cssRules.length);
+    if (DS.asura && key === 'gear:leg:' + DS.asura.id) sheet.insertRule('#app .gi.' + e.cls + ' { image-rendering:auto }',sheet.cssRules.length);
     var b3 = bl3Of(kind, id); if (b3) sheet.insertRule('html.lux .gi.' + e.cls + ' { background-image: var(--bl-' + b3 + '); }', sheet.cssRules.length);      // 4.4.0: 3D 렌더가 있으면 고급 차림에서는 그것으로
   } catch (x) { e.cls = null; }
   return e.cls;

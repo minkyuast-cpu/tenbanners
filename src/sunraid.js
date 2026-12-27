@@ -27,7 +27,7 @@ R.pattern=function(d,i){
     mask[y*W+x]=red;
   }
   var at=offset+i*period;
-  return {i:i,phase:phase,k:k,name:titles[k],mask:mask,at:at,hit:at+[0,2500,2110,1780][phase]};
+  return {i:i,phase:phase,k:k,name:titles[k],push:k===0||k===3?2:0,mask:mask,at:at,hit:at+[0,2500,2110,1780][phase]};
 };
 R.hazard=function(d,elapsed){
   var i=Math.floor((elapsed-offset)/period);
@@ -46,7 +46,10 @@ R.bounds=function(u,elapsed){
     if(R.red(p,u)){
       var hurt=460+48*p.phase+(p.k===4?130:0);
       u.hp=Math.max(0,u.hp-hurt);u.dead=+!u.hp;u.focus=0;
-      events.push({i:p.i,hurt:hurt});
+      // 탑에서 바깥쪽으로 번지는 충격파. 같은 공격은 재접속해도 한 번만 민다.
+      var push=u.dead?0:Math.min(p.push, H-1-u.y);
+      u.y+=push;
+      events.push({i:p.i,hurt:hurt,push:push});
     }else if(u.dodge===p.i){
       u.focus=1;events.push({i:p.i,evade:true});
     }

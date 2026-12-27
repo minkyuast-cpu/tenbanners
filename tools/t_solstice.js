@@ -22,7 +22,7 @@ module.exports=async(p,shot,L)=>{
       }
       if(mode==='chase')sim.units.find(z=>z.side!==u.side).hp=1;
       v.setScene(sim,{rows:sample.rows,theme:'grass',seed:61,pois:[],decor:[]});
-      v.onScreen=()=>true;v.sfx=()=>{};v.vu={};v.spd=1;
+      v.W=can.width;v.H=can.height;v.onScreen=()=>true;v.sfx=()=>{};v.vu={};v.spd=1;
       v.lite=mode==='auto'||mode==='lite';v.lowFx=mode==='auto';
       v.calmN=mode==='calm';v.fxK=mode==='lite'?.55:1;
       sim.units.forEach(z=>v.vu[z.id]=v.mkVu(z,true));
@@ -51,6 +51,13 @@ module.exports=async(p,shot,L)=>{
           g.clearRect(0,0,can.width,can.height);
           D.skfx.KINDS[fx.k].draw(g,fx,fx.t/fx.dur,v.time,v,fx.x*16+8,fx.y*16+8);
           if(!g.getTransform().isIdentity||g.globalAlpha!==1)bad.push(key+' 그림 상태');
+          if(fx.k==='asuraScript'){
+            // 첫 타에 그림만 취소한 시험에서도 원래 모의전은 끝까지 흐른다. 글자 수는 첫 타에서 멈춰야 한다.
+            const expected=mode==='cancel'?Math.min(1,count.length):count.length;
+            if(fx.track.n!==expected||fx.L!==2)bad.push([mode,i,'검의 글자와 실제 타격',fx.track.n,expected,fx.L]);
+            if(mode==='full'&&expected>0&&!g.getImageData(0,0,can.width,can.height).data.some(n=>n))bad.push('한자 표시 누락 '+expected);
+            if(fx.track.cancel&&g.getImageData(0,0,can.width,can.height).data.some(n=>n))bad.push('중단된 검의 글자');
+          }
           if(fx.k==='solEcho'&&fx.t>.2&&fx.t<.26){
             const lit=g.getImageData(0,0,can.width,can.height).data.some(n=>n);
             if(lit!==(mode==='auto'))bad.push(key+' 자동 절약 '+mode);
@@ -70,7 +77,7 @@ module.exports=async(p,shot,L)=>{
     return {n:seen.size,total:D.WI_LIST.length,kinds:[...kinds],hits,ends,bad:bad.slice(0,10),errors:D.skfx.stat.err,same:before===JSON.stringify(D.G.save)};
   },progress);
   console.log(JSON.stringify(report));
-  L.assert(report.total===390&&report.n>=4&&!report.errors&&report.same&&!report.bad.length,'개별 명단과 양쪽 시전, 절약, 추격과 중단');
+  L.assert(report.total===390&&report.kinds.includes('asuraScript')&&report.n>=4&&!report.errors&&report.same&&!report.bad.length,'개별 명단과 양쪽 시전, 절약, 추격과 중단');
   for(const id of ['robinhood','gumiho']){
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     await L.sleep(380);

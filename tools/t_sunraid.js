@@ -38,7 +38,7 @@ module.exports=async(p,shot,L)=>{
     Object.assign(peer.lv.sun,{x:8,y:10,c:JSON.stringify(c),ct:now,chat:'같이 피하자!'});
     fakeDocs.testPeer=peer;broadcast();
   });
-  await p.fill('.sr-room input','한빛탑에서 만나요');await tap('.sr-room form button');
+  await p.fill('.sr-room input','한빛탑에서 만나요');await tap('.sr-room form button:not([data-warmup])');
   A(await ev(()=>/같이 피하자/.test(document.querySelector('.sr-talk').textContent)&&fakeDocs.testHero.lv.sun.chat==='한빛탑에서 만나요'),'서로의 채팅을 봄');
   async function move(x,y){
     const xy=await ev(()=>{
@@ -52,9 +52,24 @@ module.exports=async(p,shot,L)=>{
   }
   await move(0,6);await sleep(1550);await shot('lobby');
   A(await ev(()=>fakeDocs.testHero.lv.sun.x===0&&fakeDocs.testHero.lv.sun.y===6),'탭으로 걸어서 이동');
+  await tap('.sr-room [data-warmup]');
+  await tap('.sr-drill [data-heavy]');
+  A(await ev(()=>document.querySelector('.sr-drill [data-heavy]').disabled&&fakeDocs.testHero.lv.sun.dmg===0),'대기실에서 연습해도 실전 기여 없음');
   await go(3900);await shot('intro');
+  A(await ev(()=>!document.querySelector('.sr-drill')&&document.querySelectorAll('.sr-room').length===1),'연습 중 개전해도 원래 방 서막으로 복귀');
   A(await ev(()=>document.querySelector('.sr-talk').hidden&&document.querySelector('.sr-fight').hidden),'서막에 채팅과 전투 버튼을 숨김');
-  await go(11100);await shot('red');await move(3,6);await go(13600);
+  await go(11100);
+  await ev(()=>{
+    const copy=fakeDocs.testPeer;
+    for(let i=0;i<9;i++){
+      const id=i?'guest'+i:'testPeer';
+      const d=fakeDocs[id]=JSON.parse(JSON.stringify(copy));
+      Object.assign(d.lv.sun,{at:now,x:[0,1,3,3,4,5,7,8,9][i],y:[6,7,6,8,8,8,7,5,9][i],active:1,chat:'',ct:0});
+    }
+    broadcast();
+  });
+  await sleep(340);await shot('red');
+  A(await ev(()=>document.querySelector('.sr-room .sr-head span').textContent.includes('10명')),'내 칸에 동료가 겹친 열 명의 전투');await move(3,6);await go(13600);
   await tap('[data-heavy]');await shot('counter');
   A(await ev(()=>document.querySelector('[data-heavy]').disabled),'강타 재사용 금지');
   await sleep(1550);

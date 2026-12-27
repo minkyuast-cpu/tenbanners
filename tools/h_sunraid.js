@@ -51,6 +51,19 @@ function hazards(){
   assert.deepEqual(R.bounds(u,p.hit-1),[]);
   assert.equal(R.bounds(u,p.hit)[0].hurt,508);
   assert.equal(u.hp,1892);
+  assert.equal(u.y,bad.y+2);
+  for(const i of [0,1,2,3,4,5,42,45]){
+    const hit=R.pattern(0,i), push=[0,3].includes(i%6);
+    assert.equal(hit.push,push?2:0);
+    for(const t of tiles){
+      const v={d:0,hp:2400,tick:i-1,...t};
+      R.bounds(v,hit.hit);
+      const y=push&&R.red(hit,t)?Math.min(13,t.y+2):t.y;
+      assert.equal(v.y,y);
+      assert.deepEqual(R.bounds(v,hit.hit+1),[]);
+      assert.equal(v.y,y);
+    }
+  }
   assert.equal(u.focus,0);
   assert.deepEqual(R.bounds(u,p.hit+1),[]);
   const dodge={d:0,hp:2400,tick:-1,dodge:0,...good};

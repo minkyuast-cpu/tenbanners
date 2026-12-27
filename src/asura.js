@@ -71,23 +71,118 @@ function preview() {
   return o;
 }
 
+// 칼끝에서 자루까지 440. 작은 칸은 검폭과 날을 넓히고, 상세에서는 검은 해에 비치는 빛까지 그린다.
+var steel,card;
+function forge(g,tiny){
+  var ink='#090914',snow='#fff9ea',ruby='#ff4023';
+  function cut(color,d,line,w){
+    var path=new Path2D(d);
+    if(line){g.strokeStyle=line;g.lineWidth=w||2;g.stroke(path);}
+    g.fillStyle=color;g.fill(path);
+  }
+  function grad(a,b,c,d,list){
+    var f=g.createLinearGradient(a,b,c,d);
+    list.forEach(function(v,i){f.addColorStop(i/(list.length-1),v);});return f;
+  }
+  function circle(r,color){g.fillStyle=color;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();}
+  var silver=grad(0,-21,10,20,['#777896','#fffdf1','#9db2d4','#495675','#101629','#bbe5ff']);
+  var rim=grad(30,-8,230,34,['#9ba9d2','#f4fbff','#a6c9ee','#fffefb','#8095bf','#f0ffff','#afbddf']);
+  var warm=grad(0,-24,0,24,['#855739','#ffdd95','#fffddd','#ae6c3a','#472635','#edba78']);
+  var lava=grad(0,0,277,0,['#ffe3a1','#ff5533','#ac152d','#fc3926','#541034']);
+  g.lineJoin='round';
+  // 넓은 검면을 세 번 깎아 찬 날과 달아오른 홈 사이에 검은 등뼈를 남긴다.
+  g.save();if(tiny)g.scale(1,1.38);
+  cut(rim,'M0 -24L41 -24L57 -19L260 -13L326 0L253 16L70 22L49 27L0 23Z',ink,tiny?9:5);
+  cut(ink,'M1 -18L39 -18L59 -14L257 -10L310 0L247 9L57 15L41 19L0 18Z');
+  cut(grad(14,0,252,24,['#101126','#484967','#252940','#101526','#33314a','#161627']),
+    'M4 -16L41 -16L58 -12L257 -9L304 0L110 2L30 9L9 6Z');
+  cut(snow,'M43 -22L64 -18L264 -12L321 0L256 -9L68 -14Z');
+  cut('#697a99','M9 23L46 26L73 20L251 14L319 1L249 10L70 16Z');
+  cut('#edfaff','M52 25L70 19L248 13L316 2L253 16L69 22Z');
+  cut('#8996bb','M47 -15L59 -13L78 -8L213 -8L70 -6Z');
+  cut('#010411','M10 -9L95 -5L118 -2L276 0L117 4L57 10L22 7Z');
+  cut(lava,'M7 -7L63 -4L81 0L115 -3L108 0L274 0L101 4L105 1L77 6L56 2L18 8Z');
+  cut('#fff7b9','M7 0L65 -2L78 1L117 0L79 3L56 0Z');
+  if(!tiny){
+    cut('#ec4f36','M49 1L95 9L102 8L120 12L98 10L92 11Z M152 0L170 -5L176 -4L190 -9L176 -3L171 -4Z');
+    cut('#ffffff88','M127 -17L159 -16L129 -11L94 -12Z M152 14L185 13L165 18L126 19Z');
+    cut('#1b1d3a','M54 14L80 12L93 15L71 14L46 22Z M185 -16L190 -16L184 -12Z M238 13L231 12L241 9Z');
+  }
+  g.restore();
+  // 자루의 감은 가죽과 끝쇠
+  cut(silver,'M-114 0L-98 -14L-79 -10L-18 -10L-8 0L-18 11L-80 10L-98 14Z',ink,5);
+  cut('#12101d','M-83 -8H-15V9H-83Z');
+  for(var i=0;i<7;i++){
+    g.save();g.translate(-82+9*i,0);
+    cut('#352a40','M0 -8L10 -8L16 3L7 8Z');cut('#976454','M0 -8L3 -8L9 8L7 8Z');
+    cut('#110e1c','M1 8L9 -6L14 -8L6 8Z');g.restore();
+  }
+  cut(warm,'M-92 -10L-81 -11L-77 0L-81 11L-92 10L-87 0Z M-28 -11H-15V11H-28L-23 0Z');
+  cut(ink,'M-110 0L-97 -10L-88 0L-97 10Z');cut(ruby,'M-104 0L-96 -5L-93 0L-97 4Z');
+  // 두 갈래로 접혀 칼날을 감싸는 흑철 코등이
+  for(var side=-1;side<=1;side+=2){
+    g.save();g.scale(1,side);
+    cut(silver,'M-21 0L-25 -21Q-12 -46 43 -58L15 -32L47 -30L81 -10L36 -12L13 -4L-2 5Z',ink,5);
+    cut(ink,'M-20 -5L-20 -21Q-3 -44 35 -54L-2 -20L34 -25L64 -13L33 -16L14 -8Z');
+    cut(grad(0,-51,0,-14,['#fffceb','#b09072','#464464','#202137']),
+        'M-19 -21Q-6 -41 29 -51L0 -34L-8 -21L34 -26L54 -17L34 -21L1 -13Z');
+    cut(warm,'M-12 -21L-3 -35L34 -54L5 -32L-2 -21L42 -30L66 -16L41 -26Z');
+    cut('#d92720','M-11 -20L-3 -29L-6 -22L27 -24Z');
+    cut(ink,'M-21 -3L-3 -18L30 -19L53 -10L26 -9L14 0Z');
+    cut(warm,'M-12 -6L-2 -16L27 -16L50 -11L25 -12L15 -5Z');
+    g.restore();
+  }
+  cut(ink,'M5 0L36 -13L74 0L36 13Z');cut(warm,'M22 0L33 -10L72 0L34 9Z');
+  cut(ink,'M22 0L34 -6L61 0L34 6Z');cut(ruby,'M31 0L36 -3L55 0L36 3Z');
+  circle(23,ink);circle(20,warm);circle(17,ink);circle(14,ruby);circle(12,'#ffbc41');
+  g.save();g.translate(2,1);circle(11,ink);g.restore();
+  cut(snow,'M-18 -8L-11 -11L-9 -23L-8 -12L3 -12L-8 -9L-10 0L-11 -8Z');
+}
+function make(w,h,x,y,r,s,wide,mode){
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  var g=cv.getContext('2d');
+  g.translate(x,y);g.rotate(r);g.scale(s,s*wide);
+  if(mode){
+    var bg=g.createRadialGradient(0,0,5,0,0,mode===1?172:126);
+    bg.addColorStop(0,'#ff9553');bg.addColorStop(.36,'#ce263569');bg.addColorStop(1,'#98172d00');
+    g.fillStyle=bg;g.fillRect(-180,-180,520,360);
+  }
+  if(mode===2){
+    g.lineWidth=1;g.strokeStyle='#ffad654d';
+    [62,67].forEach(function(rad){g.beginPath();g.arc(0,0,rad,0,Math.PI*2);g.stroke();});
+    for(var i=1;i<=56;i++){
+      var tx=i*i*79%424-108,ty=(i*89)%131-65;
+      g.fillStyle=i%4?'#f6704899':'#ffdda1';
+      g.fillRect(tx,ty,i%4?1.6:4,1.1);
+    }
+  }
+  forge(g,mode===1);
+  if(mode===1){
+    g.strokeStyle='#fff2da';g.lineWidth=9;g.beginPath();g.moveTo(-104,-2);g.lineTo(-24,-2);
+    g.moveTo(42,-27);g.lineTo(252,-14);g.lineTo(310,0);g.stroke();
+    g.fillStyle='#ff6a28';g.fillRect(40,-5,185,9);
+    g.beginPath();g.arc(0,0,16,0,Math.PI*2);g.strokeStyle='#ffd28d';g.lineWidth=7;g.stroke();
+  }
+  return cv;
+}
+D.asura.icon=function(){return make(160,160,46,114,-Math.PI/4,.455,1.31,1);};
+D.asura.panel=function(){
+  if(!card)card=make(960,300,270,178,-.15,2,1,2).toDataURL();
+  return '<img class="asura-steel" alt="" src="'+card+'">';
+};
+function blade(g){
+  if(!steel)steel=make(900,248,234,124,0,2,1,0);
+  g.save();g.imageSmoothingEnabled=true;g.rotate(Math.PI/2);g.drawImage(steel,-28.3,-5.5,28.55,11);g.restore();
+}
+
 // 표적 둘레에 걸린 다섯 칼이 베는 박자마다 하나씩 사라지고 남은 자리에 한 자루가 떨어진다.
 var X = D.skfx;
 if (!X) return;
-var gold = '#ffbc4c', red = '#ff4349', dark = '#381737', jade = '#63ffe3', white = '#fff9ce', pi = Math.PI;
+var gold = '#ffbc4c', red = '#ff4349', white = '#fff9ce', pi = Math.PI;
 function fill(g,color,pts) {
   g.fillStyle = color; g.beginPath(); g.moveTo(pts[0],pts[1]);
   for (var i=2;i<pts.length;i+=2) g.lineTo(pts[i],pts[i+1]);
   g.closePath(); g.fill();
-}
-function blade(g) {
-  fill(g,dark,[0,0,-3,-10,-2,-20,-6,-23,-3,-23,-1,-22,-1,-28,1,-28,1,-22,3,-23,6,-23,2,-20,3,-10]);
-  fill(g,red,[0,-1,-2,-10,-1.5,-20,1.5,-20,2,-10]);
-  fill(g,white,[0,-1,-2,-10,-1.5,-20,-.5,-19]);
-  fill(g,dark,[0,-6,-.5,-13,0,-19,1,-14]);
-  fill(g,gold,[-5,-23,0,-21,5,-23,0,-18]);
-  fill(g,jade,[0,-23,1.3,-21,0,-19,-1.3,-21]);
-  g.fillStyle=gold; g.fillRect(-1,-28,2,2);
 }
 var ember='#ff641c',rim='#ffce51',coal='#11091e';
 function cap(n){return Math.max(0,Math.min(1,n));}
@@ -117,6 +212,68 @@ function paint(key,layer,fn){
     try{fn(g,p,f,time,V,x,y);}finally{g.restore();}
   }});
 }
+// 阿 修 羅 破 天 舞. 기기 글꼴에 없는 글자도 같은 굵기로 보이도록 먹을 놓는 길을 직접 정했다.
+// 각 획의 시작은 눌러 쓰고 끝은 들어 올린다. 복잡한 획은 한 번만 그려 둔다.
+var script=[
+  ['12,17 33,11 23,35 32,46 32,58 24,65 17,56','11,14 11,77 9,96','40,15 91,9','78,15 78,79 74,92 59,80','40,35 41,67','40,35 60,31 59,60','41,60 59,57'],
+  ['26,7 18,28 3,52','17,35 17,79 15,94','32,27 32,76','58,6 49,23 38,37','52,19 82,14 65,34 39,51','48,26 71,38 95,42','67,45 56,53 42,58','77,55 60,67 39,74','87,65 73,78 53,88 30,94'],
+  ['15,10 17,28','16,11 84,6 80,25','39,11 39,24','61,10 60,24','17,27 81,23','28,31 13,48 26,45','36,37 11,65 35,60','32,54 39,65','25,64 24,91','13,72 4,89','33,71 40,83','59,30 50,44 40,54','50,47 49,95','69,29 75,38','53,44 91,39','69,44 68,86','53,59 85,54','53,73 84,69','51,88 94,84'],
+  ['6,21 41,15','27,20 18,43 2,64','14,48 14,83','16,47 34,42 33,71','15,73 33,70','49,29 48,55 42,76 31,94','48,29 91,21 83,36','67,6 65,48','49,51 83,45 74,65 61,80 43,93','52,55 68,72 83,82 97,86'],
+  ['17,21 78,11','5,47 93,34','50,18 47,45 40,63 25,81 4,94','52,43 65,65 79,78 98,85'],
+  ['28,5 19,17 6,28','20,17 85,11','26,19 26,49','42,18 42,48','59,16 59,47','76,15 74,44','9,36 92,28','5,53 95,45','27,52 10,71','23,62 46,58 36,74 21,86 7,93','17,70 28,78','52,62 91,56','60,61 55,77 95,71','76,51 76,94']
+],inks=[];
+function letter(i){
+  if(inks[i])return inks[i];
+  var cv=document.createElement('canvas');cv.width=cv.height=256;
+  var b=cv.getContext('2d');b.setTransform(2.12,-.04,-.17,2.12,31,23);
+  var pen=new Path2D();
+  script[i].forEach(function(s,j){
+    var points=s.split(' ').map(function(a){return a.split(',').map(Number);});
+    for(var k=1;k<points.length;k++){
+      var from=points[k-1],to=points[k],dx=to[0]-from[0],dy=to[1]-from[1],l=Math.hypot(dx,dy);
+      var size=[4.7,4,3.15,4.15,6.6,3.4][i],tip=k===points.length-1;
+      var x=-dy/l*size,y=dx/l*size,r=tip&&l>19?.16:.71;
+      pen.moveTo(from[0]+x,from[1]+y);pen.lineTo(from[0]-x-2,from[1]-y-2);
+      pen.lineTo(to[0]-x*r+1,to[1]-y*r-1);pen.lineTo(to[0]+x*r,to[1]+y*r);
+      pen.lineTo(from[0]+x*1.22+dx*.23,from[1]+y*1.22+dy*.23);pen.closePath();
+      if(l>25){
+        pen.moveTo(from[0]+x*1.6,from[1]+y*1.6);pen.lineTo(from[0]+x,from[1]+y);
+        pen.lineTo(to[0]+x*.64,to[1]+y*.64);pen.closePath();
+      }
+    }
+  });
+  b.lineJoin='round';b.strokeStyle='#100712';b.lineWidth=6;b.stroke(pen);
+  var f=b.createLinearGradient(0,15,20,99);
+  f.addColorStop(0,'#ffffee');f.addColorStop(.57,'#ffe7aa');f.addColorStop(.86,'#ff914d');f.addColorStop(1,'#da2331');
+  b.fillStyle=f;b.fill(pen);
+  return inks[i]=cv;
+}
+paint('asuraScript',2,function(g,p,f,time,V){
+  var a=p.track;
+  if(a.cancel||!a.n||!V.W||!V.H||V.lite||V.lowFx||V.fxK<1)return;
+  var tall=V.H>V.W,calm=V.calmN,w=V.W,h=V.H;
+  var unit=Math.min(tall?42:34,(tall?h:w)/7,(tall?w:h)*.21);
+  // 실전은 적이 없는 쪽 가장자리, 시연은 아래쪽 여백이다.
+  if(a.right==null)a.right=(a.x*16+8-V.cam.x)*V.k<w*.5;
+  var x=tall?(a.right?w-unit*.7:unit*.7):w*.5-2.5*unit,y=tall?h*.5-2.5*unit:h-unit*.68;
+  g.globalAlpha=cap((1-f)*5);
+  g.translate(x,y);g.imageSmoothingEnabled=true;
+  for(var i=0;i<a.n;i++){
+    var age=V.gclk-a.at[i],z=calm?1:cap(age*12),s=unit*(i===5?1.26:1.12)*(1+(1-z)*.29);
+    g.save();g.translate(tall?0:i*unit,tall?i*unit:0);
+    if(!calm)glow(g,0,0,s*.8,age<.16?'#ff361ada':'#4008219c');
+    glow(g,0,0,s*.69,'#0d0713f2');
+    if(z<1){
+      g.save();g.rotate(-.4);g.beginPath();g.rect(-s,-s,s*(.45+z*1.55),2*s);g.clip();g.rotate(.4);
+    }
+    g.drawImage(letter(i),-s/2,-s/2,s,s);
+    if(z<1){
+      g.restore();g.rotate(-.4);g.translate(s*(z-.5),0);
+      fill(g,white,[-s*.69,0,0,-s*.045,s*.7,0,0,s*.04]);
+    }
+    g.restore();
+  }
+});
 paint('asuraRift',0,function(g,p,f,time,V,x,y){
   var a=p.track;if(a.cancel)return;
   var small=simple(V),t=a.end==null?0:cap((V.gclk-a.end)/.87);
@@ -231,6 +388,7 @@ X.reg(sid,{tier:3,cast:function(c){
   c.pose('back',.25,3);
   var a=c.asura={x:c.cx,y:c.cy,n:0,at:[]};
   c.fx('asuraRift',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
+  if(!c.lite)c.fx('asuraScript',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
   c.fx('asuraHalo',{x:a.x,y:a.y,track:a,dur:beats[5]+.09});
 },cancel:function(c){
   if(c.asura)c.asura.cancel=true;

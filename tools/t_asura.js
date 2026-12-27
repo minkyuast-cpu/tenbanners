@@ -28,6 +28,12 @@ module.exports = async function (p,shot,L) {
   await tap('[data-loot-bulk]');
   await tap(row+' .tx');
   A(await p.locator('[data-loot-sell]').count()===0,'낱개 판매 불가');
+  A(await ev(()=>{
+    const img=document.querySelector('.ldet.asura-gear .asura-steel'),id=DS.asura.id;
+    const icon=DS.iconCanvas('gear',id);
+    return img&&img.complete&&img.naturalWidth>=640&&img.clientWidth>154&&
+      icon.width>=128&&icon===DS.iconCanvas('gear',id+'+10')&&icon!==DS.iconCanvas('gear','sword.oath');
+  }),'상세 원화와 강화 전후의 전용 검 그림');
   await shot('sword');
   await tap('[data-asura-watch]');
   A(await fit(),'장비 상세에서 기술 확인');

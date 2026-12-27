@@ -240,7 +240,48 @@ DS.saveTick = function () { G.tickDue = performance.now() + 3000; };
 function wipeSave() { DS.Save.wipe(); }
 function root() { return app || (app = $('#app')); }
 function show(id) { $$('.screen', root()).forEach(function (s) { s.hidden = s.id !== id; }); }
-// 겹쳐 띄우는 창. 열려 있는 동안 게임 시간은 멈춘다.
+// 창 아래로 터치가 새지 않게 hold는 그대로 둔다. 열린 창이 모두 둘러보는 창일 때만
+// 전장 시계를 돌린다. 이야기·결정·독립 전투와 창 밖의 연출이 잡은 hold는 빼지 않는다.
+var panels = new Set();
+function fieldFree() {
+  return !G.hold || (G.hold === panels.size && !G.riteBusy && !G.mournOn);
+}
+function closePanels() {
+  Array.from(panels).reverse().forEach(function (o) { if (o.isConnected) o.close(); });
+}
+function panelClock(o) {
+  var sim = G.sim, b = o.clockBtn;
+  if (!sim || !G.save || !b) return;
+  if (o.panelGold !== G.save.gold) {
+    o.panelGold = G.save.gold;
+    var coin = $('.sh .gold .cur b', o);
+    if (coin) coin.textContent = fmtN(o.panelGold);
+  }
+  var show = !!(G.scn || sim.combat || (G.zone && !G.zone.town));
+  if (b.hidden === show) { b.hidden = !show; o.classList.toggle('with-clock', show); }
+  if (!show) return;
+  var me = sim.byId[G.sel], hp = me && !me.dead ? Math.ceil(100 * me.hp / me.mhp) : null;
+  var state = G.pause ? '일시정지' : G.pitRun && G.pitRun.rest ? '다음 층 준비' :
+    sim.combat ? '전투 중' : sim.hunt ? '자동 사냥' : me && me.order ? '이동 중' : '진행 중';
+  var label = state + (hp == null ? '' : ' · 체력 ' + hp + '%') + (G.pause ? '   ▶ 재개' : '   Ⅱ 멈춤');
+  if (b.textContent !== label) {
+    b.textContent = label;
+    b.classList.toggle('urgent', hp != null && hp <= 35);
+  }
+}
+function trackPanel(o) {
+  if (!G.running || o.matches('.story, .arena, .xe-ov, .modal:not(.gear-detail)')) return;
+  panels.add(o);
+  if (!o.classList.contains('menu')) return;
+  var b = o.clockBtn = h('<button type="button" class="field-clock" hidden></button>');
+  b.addEventListener('click', function () {
+    if (!fieldFree() || G.ending && !(G.pitRun && G.pitRun.rest)) return;
+    $('#bPause').click();
+    panelClock(o);
+  });
+  o.appendChild(b);
+  panelClock(o);
+}
 // 따로 머리글이 없는 정보 창. 확인이나 보상을 받는 창에는 붙이지 않는다.
 function navTitle(content) {
   return '<div class="nav-title">' + content + '<button type="button" class="nav-exit" data-close aria-label="닫기"></button></div>';
@@ -264,19 +305,19 @@ function overlay(html, cls) {
   var o = h('<div class="ov ' + (cls || '') + '"><div class="sheet">' + html + '</div></div>');
   o.born = performance.now();      // 창을 연 탭의 click 이 곧바로 새 창(바탕·이야기)에 떨어지는 것을 막는다 (마을 사람을 다시 누르면 창이 열리자마자 닫히던 결함)
   headerExit(o);
-  root().appendChild(o); G.hold++; toastPlace();
+  root().appendChild(o); G.hold++; trackPanel(o); toastPlace();
   var story0 = o.classList.contains('story');
   if (!story0 && !o.classList.contains('modal')) A('open');      // r26: 창 여는 소리 (안드로이드 「뒤로」는 histInit 이 맨 위 창을 닫는다)
   o.close = function () {
     if (!o.isConnected) return;
     if (!story0 && !calm()) ghostOut(o);      // r26: 닫히는 모습은 복제본이 보여 준다 (진짜 창은 바로 빠진다 — 창을 찾는 코드·시험이 그대로)
-    o.remove(); G.hold = Math.max(0, G.hold - 1); G.shutAt = performance.now(); toastPlace();
+    panels.delete(o); o.remove(); G.hold = Math.max(0, G.hold - 1); G.shutAt = performance.now(); toastPlace();
     if (o.onclose) o.onclose();
   };
   o.addEventListener('click', function (e) { if (e.target === o && !o.classList.contains('modal') && performance.now() - o.born > 250) { A('close'); o.close(); } var c = e.target.closest('[data-close]'); if (c && !(e.isTrusted && performance.now() - o.born < 250)) { A(story0 ? 'cancel' : 'close'); o.close(); } });      // 3차 ui: 「확인」 연타의 둘째 탭이 바로 뒤에 뜬 다음 창(승급 대기열 등)의 같은 자리 단추를 눌러 보지도 못하고 닫던 것
   return o;
 }
-function closeAll() { $$('.ov', root()).forEach(function (o) { if (o.close) o.close(); else o.remove(); }); G.hold = 0; }
+function closeAll() { $$('.ov', root()).forEach(function (o) { if (o.close) o.close(); else o.remove(); }); panels.clear(); G.hold = 0; }
 // r26: 닫히는 창의 복제본 (누를 수 없음 · id 없음 · .ghost). 다른 창들 맨 앞에 끼워 querySelector('.ov') 가 먼저 진짜 창을 찾게 한다
 function ghostOut(o) {
   try {
@@ -877,6 +918,7 @@ function standEv(e) {      // 돌려주는 것: 이 사건을 여기서 다 다�
     case 'stdHero': if (DS.standOnHero) DS.standOnHero(S.std, e); return true;      // 2.9.1 이름 잃은 영웅
     case 'stdFall': return true;
     case 'stdEnd':
+      closePanels();
       DS.standNote(sv, S.std); if (!S.fin) { S.fin = performance.now(); dangerOff(); if (DS.standFinale) DS.standFinale(sv, S.std, standLeave); updateQuest(); }
       return true;
   }
@@ -1008,13 +1050,14 @@ function pitWin(s) {
 }
 function pitNext(run) {
   if (G.pitRun !== run || run.fin) return;
-  if (G.pause || G.hold > 0 || $('.ov:not(.ghost)', root())) { run.timer = setTimeout(function () { pitNext(run); }, 300); return; }      // 창이 떠 있거나 멈췄으면 닫힌 뒤에
+  if (G.pause || !fieldFree()) { run.timer = setTimeout(function () { pitNext(run); }, 300); return; }      // 거래를 고르는 중이거나 직접 멈췄으면 기다린다
   var go = function () { if (G.pitRun !== run || run.fin) return; setInfo(''); startScenario(DS.pit(run.f + 1)); };
   if (DS.stageFade && !G.quiet) DS.stageFade(go, 360); else go();
 }
 // 끝: why = 'wipe' (모두 쓰러졌다) | 'quit' (그만두기). 한 판의 결과 창 하나 → 들어간 자리로
 function pitEnd(why) {
   var run = G.pitRun, sv = G.save; if (!run || run.fin) return;
+  closePanels();
   run.fin = why; clearTimeout(run.timer);
   G.ending = true; dangerOff(); toastOff(); setInfo('');
   if (!run.rest) { pitBank(run); pitLin(false); }      // 싸우던 층: 거기까지 얻은 경험치 · 골드 · 전리품은 남는다 (층은 깬 것으로 세지 않는다)
@@ -1074,6 +1117,7 @@ DS.battleLoss = function (g) {
 function onWin() {
   if (G.ending) return; G.ending = true;
   if (G.scn && G.scn.pit && G.pitRun && !G.pitRun.fin) { pitWin(G.scn); return; }      // 2.18.1: 갱도는 결과 창 없이 다음 층으로
+  closePanels();
   var s = G.scn, sv = G.save, before = DS.charList(sv).map(function (c) { return c.id; });
   if (G.lostScn && s && G.lostScn.id === s.id) G.lostScn = null;
   if (!(DS.finLast && DS.finLast())) { DS.Audio.bgm('victory'); if (!G.save.opt.bgm) A('win'); }      // 32화: 마지막 장면(final.js)의 고요를 깨지 않는다
@@ -1161,6 +1205,7 @@ function loseWhy() {
 }
 function lostMark() { var s = G.scn; if (s && !s.pit && !s.stand && s.id) G.lostScn = { sv: G.save, id: s.id, L: G.scnPL && G.scnPL.id === s.id ? G.scnPL.L : DS.partyL(G.save) }; }      // 진 판(전멸 · 퇴각): 목표 줄이 사냥을 먼저 권한다 (평균이 오르면 놓는다)
 function onLose() {
+  closePanels();
   if (G.scn && G.scn.pit && G.pitRun) { pitEnd('wipe'); return; }      // 2.18.1: 갱도의 전멸은 판의 끝일 뿐 (아무도 죽지 않는다 · 성당으로 가지 않는다)
   if (G.ending) return; G.ending = true; lostMark();
   var fin = G.sim && G.sim.fin && DS.finLose ? DS.finLose(G.sim) : null; if (fin) DS.finNote(G.save, G.sim, 'lose');
@@ -1569,7 +1614,7 @@ function openGateAt(p, want) {
     var b = e.target.closest('[data-gp]'); if (!b || +b.dataset.gp === sc.id) return;
     A('tap'); var o = sh.closest('.ov'); openGateAt(p, +b.dataset.gp);      // 2.14.0: 새 창을 먼저 올리고 옛 창은 그대로 뺀다 (닫혔다 다시 열리는 깜빡임이 없다)
     var all = document.querySelectorAll('.ov:not(.ghost)'), nw = all[all.length - 1]; if (nw && nw !== o) nw.classList.add('gswap');
-    if (o && o.isConnected) { o.remove(); G.hold = Math.max(0, G.hold - 1); if (o.onclose) o.onclose(); }
+    if (o && o.isConnected) { panels.delete(o); o.remove(); G.hold = Math.max(0, G.hold - 1); if (o.onclose) o.onclose(); }
   });
 }
 DS.openGateAt = openGateAt; DS.scnLock = scnLock;
@@ -2617,7 +2662,7 @@ function cmdFell(u, gone) {
   if (!sim.cmds().length || sim.result || G.ending) return;      // 마지막 깃발 유닛이면 곧 전멸 화면이 말한다
   var tail = gone ? '돌아오지 못한다. ' + DS.flagName(ch ? ch.cls : u.cls) + '은 남는다' : '싸움이 끝나면 돌아오지 못한다';
   if (!first || G.quiet || !ch) { toast(nm + ' 쓰러짐. ' + tail + (G.scn ? '. 위의 퇴각으로 물러난다' : ''), 4200); pulseRetreat(); return; }
-  A('mourn');
+  closePanels(); A('mourn');
   if (G.scn) { retreatAsk(ch, gone ? nm : null, gone || null).onclose = pulseRetreat; return; }
   var hunt = !!sim.hunt;
   if (hunt) { sim.hunt = false; sv.opt.hunt = false; renderSys(); }
@@ -2778,6 +2823,7 @@ function tripTick(sim) {
 function resumeGoal() {
   var g = G.goal, me = G.sim && G.sim.byId[G.sel];
   if (!g || g.trip) return;
+  if (G.hold && g.poi) { g.waitPanel = true; return; }
   if (!me || me.dead || G.scn || G.ending || g.zone !== G.zone.id) { G.goal = null; return; }
   if (g.scout != null && !G.sim.units.some(function (u) { return u.grp === g.scout && !u.dead && !u.gone && !u.summoned; })) { G.goal = null; return; }
   if (Math.abs(me.x - g.x) + Math.abs(me.y - g.y) <= 1) { G.goal = null; if (g.poi && !G.hold && !(G.sim.combat && pressed())) openPoi(g.poi); return; }      // 싸우다 보니 이미 닿아 있었다: 문을 열어 준다 (전엔 그냥 멈춰 섰다)
@@ -3035,6 +3081,9 @@ function onEvents(evs) {
         if (e.id === G.sel) {
           var me = sim.byId[G.sel], p = G.pendPoi, g = G.goal, at = function (q) { return me && Math.abs(me.x - q.x) + Math.abs(me.y - q.y) <= 1; };
           if (g && g.trip) { g.tries++; break; }      // 싸움과 창이 모두 끝난 뒤에 한 번만 연다
+          if (p && at(p) && G.hold) {
+            G.goal = { x: p.x, y: p.y, poi: p, zone: G.zone.id, tries: 0, waitPanel: true }; break;
+          }
           if (p && at(p) && pressed()) { G.goal = { x: p.x, y: p.y, poi: p, zone: G.zone.id, tries: 0 }; toast('적이 가까이 있다. 물리치면 들어간다', 2400); break; }      // 문 앞에서 싸움이 붙었다: 끝나면 연다(전엔 잊고 멈춰 섰다)
           if (p) { if (at(p)) { G.goal = g = null; openPoi(p); } else if (!g) G.pendPoi = null; }
           if (g) { if (at(g)) G.goal = null; else if (!sim.combat) setTimeout(function () { if (G.goal === g) resumeGoal(); }, 500); }      // 싸움 중이면 끝난 뒤에 다시 간다
@@ -3530,10 +3579,15 @@ function loop1(now) {
   var sim = G.sim, evs = [];
   if (!G.pause && !document.hidden) G.save.time = (G.save.time || 0) + Math.min(1, raw);      // 플레이 시간(초): 멈춤과 가려진 화면은 세지 않는다 (가게·부대 창을 보는 시간은 센다)
   if (G.softUntil && (now >= G.softUntil || !G.pause)) softResume();      // r8 hud: 첫 회 안내의 잠깐 멈춤은 저절로 풀린다
-  if (G.hold > 0) { G.banAt = G.campAt = G.laterAt = now + 350; }      // 창이 닫히고 한 박자 뒤에
-  else {
+  if (G.hold > 0) {
+    G.campAt = G.laterAt = now + 350;
+    if (!(G.scn && G.beatArm && fieldFree())) G.banAt = now + 350;
+  }
+  if (!G.hold || (G.scn && G.beatArm && fieldFree())) {      // 창이 닫히고 한 박자 뒤에
     if (G.pendBan && now >= G.banAt) { banner(G.pendBan[0], G.pendBan[1], G.pendBan[2]); G.banEnd = now + (G.pendBan[2] || 2400) - 300; G.pendBan = null; if (G.beatArm && G.scn) { G.beatArm = false; G.beatAt = now; G.beatT = now + (G.beatMs || BEAT_MS) - 120; A('slam'); } }      // 2.6: 시나리오 띠가 뜬 순간이 첫 박자의 0초
     if (G.beatArm && !G.pendBan) G.beatArm = false;
+  }
+  if (!G.hold) {
     if (G.laterQ.length && now >= (G.laterAt || 0)) { var lq = G.laterQ.shift(); toast(lq[0], lq[1]); G.laterAt = now + (lq[1] || 2200) + 300; }
     if (G.pendCamp && !G.quiet && now >= G.campAt && sim && !sim.combat && !G.scn && !G.ending && G.zone.town) {      // 막간 이야기 (자동 테스트는 DS.G.quiet = true 로 끌 수 있다)
       var camp = G.pendCamp; G.pendCamp = null; G.save.seen['camp_' + camp.id] = 1; persist();
@@ -3556,7 +3610,7 @@ function loop1(now) {
     if ((G.view && G.view.spotOn && G.view.spotOn()) || (sim.tri && sim.tri.run)) spdM = Math.min(spdM, 1);      // 2.12.1: 삼합기 · 필살기 · 비기를 쓰는 동안은 1배속 (연출이 제 빠르기로 보이게)
     if (G.stand && G.stand.fin) spdM = Math.min(spdM, calm() ? 0.5 : 0.25);      // 2.8: 마지막 사람이 쓰러진 뒤 잠깐, 세상이 느려진다      // r36: 1 · 1.5 · 2
     if (DS.Joy) { try { DS.Joy.tick(); } catch (x) { loopErr(x, 'joy'); } }      // r40: 조이스틱이 쥔 걸음을 한 칸 앞씩 고친다
-    if (!G.pause && G.hold === 0 && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
+    if (!G.pause && fieldFree() && !G.ending && !(G.scn && (G.beatArm || now < (G.beatT || 0)))) { try { sim.update(dt * slw * spdM); } catch (x) { loopErr(x, 'sim'); } hitSeen(sim); if (DS.ageAdvance) DS.ageAdvance(G.save, dt * slw * DS.spdOf(G.save.opt.speed)); }      // 나이: 세계 달력은 게임 속 시간(배속 포함)으로 흐른다
     else if (G.ending && sim.result) sim.acc = 0;
     evs = sim.drain();
     if (G.scn && !G.scn.pit && !G.stand && DS.reelFrame) DS.reelFrame(sim, evs);
@@ -3566,7 +3620,10 @@ function loop1(now) {
     if (sim.watch && sim===G.sim) DS.watchHud(sim);
     if (sim === G.sim && ((G.goal && G.goal.trip) || shownTrip)) tripTick(sim);
     if (DS.fieldFrame) { try { DS.fieldFrame(now, evs); } catch (x) { loopErr(x, 'field'); } }      // r47: 기습·필드 보스 연출 (field.js)
-    try { if (now - G.hudT > 90) { G.hudT = now; updateHud(now); } if (now - (G.barT || 0) > 1500 && DS.barBadge) { G.barT = now; DS.barBadge(); } } catch (x) { loopErr(x, 'hud'); }      // r38: 메뉴 단추의 막사 배지
+    try { if (now - G.hudT > 90) { G.hudT = now; updateHud(now); if (panels.size) panels.forEach(panelClock); } if (now - (G.barT || 0) > 1500 && DS.barBadge) { G.barT = now; DS.barBadge(); } } catch (x) { loopErr(x, 'hud'); }      // r38: 메뉴 단추의 막사 배지
+    if (G.goal && G.goal.waitPanel && !G.hold && !G.pause && !sim.combat && !pressed()) {
+      delete G.goal.waitPanel; resumeGoal();
+    }
     checkExit();
     if (G.mournOn) mournTick(now);
     if (!!G.riteBusy !== !!G.riteWas) { if (G.riteWas && !G.saveFailAt) savedTick(); G.riteWas = !!G.riteBusy; }      // 2.6: 의식이 끝나면 (그 끝에 저장한다 — lineageFlush) 「저장됨」
