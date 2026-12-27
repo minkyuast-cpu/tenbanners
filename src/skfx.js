@@ -296,6 +296,11 @@ VP.skEv = function (e, v, u) {
       if (c && F && F.mark) { try { F.mark(c, e); } catch (x) { skErr(x, e.sk); } }
       if (e.side === 'enemy' || !c) this.sfx('warn');
       break;
+    case 'ultPulse':
+      // 한 박자 안에서 따로 맞거나 회복한 순간. 본 박자의 시각과 연쇄 순서는 건드리지 않는다.
+      c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id];
+      if (F && F.pulse) { c.ids = e.ids; try { F.pulse(c, e); } catch (x) { skErr(x, e.sk); } }
+      break;
     case 'beat':
       if (e.i === 0) delete this.tele['q' + e.qid];
       c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id]; S = DS.SKILLS[e.sk];

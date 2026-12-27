@@ -1005,7 +1005,7 @@ V.handle1 = function (e, sim, volley) {
         self.light(v.x * 16 + 8, v.y * 16 + 4, 40, '#ff6a5a', 0.8, 1.2); self.sfx('bossIn');
         break;
       case 'split': if (on) { self.burst(ux, uy, ['#9ccc3c', '#6ab85a', '#d6ffb0'], 12, { spd: 36, up: 14, life: 0.5 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#9ccc3c', r: 12 }); self.float(ux, uy, '갈라진다', '#b6f5a0', { dy: -10, life: 0.8 }); } break;
-      case 'beat': case 'mark': case 'seqEnd': case 'zone': case 'zoneTick': case 'zoneEnd': if (self.skEv) self.skEv(e, v, u); break;      // 2.7 여러 박자 · 예고 낙하 · 남는 자리 (skfx.js)
+      case 'ultPulse': case 'beat': case 'mark': case 'seqEnd': case 'zone': case 'zoneTick': case 'zoneEnd': if (self.skEv) self.skEv(e, v, u); break;      // 2.7 여러 박자 · 예고 낙하 · 남는 자리 (skfx.js)
       case 'gearfx': self.legFx(e, v, u, on, sim); break;
       case 'gauge': case 'resist': case 'healFull': case 'cleanse': case 'statusEnd': case 'buffEnd': if (self.fb) self.fb(e, v, u, on, ux, uy, sim); break;      // 2.14.0 싸움 알림 (skfx_fb.js)      // 전설 느낌 (V.legFx)
       case 'auraFx': if (on && v && !self.lite && self.time - (v.auT || -9) > 2.5) { v.auT = self.time; self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.5, c: STC[e.s] || '#9ccc3c', r: 10 + (e.r || 1) * 10 }); } break;

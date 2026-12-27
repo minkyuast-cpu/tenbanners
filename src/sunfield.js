@@ -103,7 +103,7 @@ function effects(fight){
     v.vu.fighter.x=from.x;v.vu.fighter.y=from.y;
     v.vu.sun.x=to.x;v.vu.sun.y=to.y;
     v.skClock();
-    var events=fight.drain().filter(function(e){return /^(skill|beat|ultPulse|atk|hit|buff|heal|shd|gearfx)$/.test(e.t);});
+    var events=fight.drain().filter(function(e){return /^(skill|beat|ultPulse|seqEnd|atk|hit|buff|heal|shd|gearfx)$/.test(e.t);});
     if(events.length)v.handle(events.map(function(e){return locate(e,from,to);}));
     v.skFrame(dt);
     g.save();g.beginPath();g.rect(0,0,11*c,14*c);g.clip();if(warn)g.globalAlpha=.66;

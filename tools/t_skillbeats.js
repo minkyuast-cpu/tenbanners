@@ -29,8 +29,9 @@ module.exports=async function(page,shot,L){
     return {bad,count:moves.length,lines};
   });
   A(!check.bad.length && check.count>0 && check.lines.some(([a,b])=>a===5&&b===5),'두 모습 설명, 약화와 단일 대상 밀기 '+JSON.stringify(check));
-  await ev(()=>DS.wiDexOpen());await wait(700);await tap('[data-wiid=jumong]');
-  const save=()=>ev(()=>{const {time,...rest}=DS.G.save;return JSON.stringify(rest);});
+  // 창 뒤의 본편도 흐르므로 구경 자체가 저장에 손대지 않는지 검사하는 동안은 본편 시계만 멈춘다.
+  await ev(()=>{DS.G.pause=true;DS.wiDexOpen();});await wait(700);await tap('[data-wiid=jumong]');
+  const save=()=>ev(()=>JSON.stringify(DS.G.save));
   const start=await save();
   await tap('.widet [data-show-wi]');
   await until(()=>document.querySelector('.sr-quote').textContent.includes('한 발이면'));
@@ -56,7 +57,7 @@ module.exports=async function(page,shot,L){
   A(String(await pair())===String(a),'다시 볼 때 맞은 수가 쌓이지 않는다');
   await tap('.sg-pair [data-close]');await tap('[data-sr=close]');
   await tap('[data-wiback]');A(start===await save(),'구경을 끝내도 진행은 그대로');
-  await L.closeAll(page);
+  await ev(()=>{DS.G.pause=false;});await L.closeAll(page);
   const fit=()=>ev(()=>{
     const r=document.querySelector('.sg-pair');
     return r.scrollWidth<=r.clientWidth+1 && [...r.querySelectorAll('.sg-fields small, .sg-actions button:not([hidden])')].every(x=>{

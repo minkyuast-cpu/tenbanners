@@ -223,27 +223,42 @@ both(function (big) {
 });
 
 // ───────── 심청 · 바다와 연꽃 ─────────
-var SC = { deep: '#133a63', blue: '#2f7fba', sky: '#8fd4f0', foam: '#f6fdff', pink: '#ff9fc2', rose: '#e0628f', pale: '#ffeef5', gold: '#ffdf7a', white: '#fbf7ee', shade: '#cfc7ba', red: '#d23b4a', hair: '#1d1720', skin: '#f0c8a4', leaf: '#4c9a6a', leaf2: '#2d6a4c' };
-function girl(g, w) {      // 치마저고리의 심청. w = 치맛자락의 펄럭임
-  g.fillStyle = SC.shade; g.beginPath(); g.moveTo(-4, -18); g.quadraticCurveTo(-15, -4, -14 - w, 12); g.quadraticCurveTo(0, 17, 14 - w, 12); g.quadraticCurveTo(14, -4, 4, -18); g.fill(); g.fillStyle = SC.white; g.beginPath(); g.moveTo(-3.6, -18); g.quadraticCurveTo(-12, -4, -11 - w, 11); g.quadraticCurveTo(-3, 14, 5 - w, 13); g.quadraticCurveTo(5, -4, 3.6, -18); g.fill(); col(g, SC.pale, [-6, -28, 6, -28, 6, -17, -6, -17]); col(g, SC.pale, [-5, -27, -17, -16 + w * 0.5, -14, -12 + w * 0.5, -4, -20]); col(g, SC.pale, [5, -27, 17, -16 - w * 0.5, 14, -12 - w * 0.5, 4, -20]); col(g, SC.red, [-1, -25, 2, -25, 4 - w * 0.4, -6, 1 - w * 0.4, -6]); ball(g, SC.hair, 0, -34, 6); ball(g, SC.skin, 0.4, -33, 4.6); g.fillStyle = SC.hair; g.beginPath(); g.arc(0, -34.4, 5.6, PI, 6.3); g.fill(); col(g, SC.hair, [-6, -35, -4, -35, -7 - w, -14, -10 - w, -15]); col(g, SC.red, [-10 - w, -15, -6.6 - w, -14, -9 - w * 1.2, -6]);
+// 치맛자락은 물결에, 두 팔과 댕기는 떠오르는 높이에 맞춘다.
+function girl(g,w,rise){
+  var ink='#21172e',skin='#ffcf9c',red='#bf2145',gold='#fabc57',silk='#fffcf1';
+  g.fillStyle='#bc4866';g.beginPath();g.moveTo(-4,-19);
+  g.quadraticCurveTo(-15,-4,-14-w,12);g.quadraticCurveTo(-w,18,14-w,12);
+  g.quadraticCurveTo(14,-4,4,-19);g.fill();
+  col(g,'#fec2c0',[-4,-18,-12-w,11,-3-w,14,8-w,12,5,-16]);
+  col(g,silk,[-2,-18,-7-w,11,-1-w,13,3-w,11,2,-18]);
+  col(g,'#e68188',[4,-16,4-w,10,8-w,8]);
+  for(var s=-1;s<=1;s+=2){
+    var hand=-15-12*rise+s*w*.73;
+    ball(g,skin,s*18,hand,2);
+    col(g,'#caa6bd',[s*4,-27,s*18,hand-2,s*16,hand+4,s*8,hand+4,s*4,-17]);
+    col(g,silk,[s*4,-28,s*18,hand-2,s*16,hand+2,s*8,hand+2,s*4,-19]);
+    col(g,red,[s*16,hand-3,s*18,hand-2,s*16,hand+3,s*14,hand+2]);
+  }
+  col(g,silk,[-6,-28,6,-28,6,-17,-6,-17]);
+  col(g,'#1f6174',[-4,-28,0,-24,4,-28,6,-27,1,-22,-2,-22,-6,-27]);
+  col(g,red,[-6,-18,6,-18,6,-16,-6,-16]);
+  col(g,red,[0,-22,4,-24,3,-20,5-w,-11,2-w,-9]);
+  ball(g,gold,1,-22,1.4);
+  ball(g,ink,0,-34,6.7);ball(g,skin,.4,-33,4.9);
+  col(g,ink,[-6,-34,-3,-39,3,-39,6,-33,1,-36,-2,-34]);
+  box(g,ink,-2.7,-33,1.9,1);box(g,ink,1.4,-33,1.9,1);
+  for(var i=0;i<6;i++)ball(g,ink,-5-i*(.76+rise)-w*i/6,-33+i*3.3,2.4-i*.13);
+  var x=-9-w-5*rise;
+  col(g,red,[x-2,-18,x+2,-18,x+1,-11,x-4,-8]);
+  ball(g,red,-5,-37,2.6);ball(g,gold,-5,-37,1.3);
 }
-function sea(g, x, y, R, el, a, n) { [[SC.sky, 0, 1.1], [SC.blue, 5, 0.86], [SC.deep, 11, 0.64]].forEach(function (C, j) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(x - R, y + 20); g.lineTo(x - R, y + C[1]); for (var i = 0; i < n; i++) { var X0 = x - R + (i + 1) * R * 2 / n; g.quadraticCurveTo(X0 - R / n, y + C[1] - (11 + 3 * sin(el * 4 + i * 1.7 + j)) * C[2], X0, y + C[1] + 1.4 * sin(el * 3 + i + j)); } g.quadraticCurveTo(x + R * 0.9, y + 22, x, y + 24); g.quadraticCurveTo(x - R * 0.9, y + 22, x - R, y + 20); g.closePath(); g.fill(); }); }
-// 인당수: 뱃머리에서 치마를 감싸 쥐고 뛰어내리면, 물이 왕관처럼 솟고 바다 밑에서 빛이 올라온다
-X.kind('simch_leap', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.07, 0.2), tm = V.calmN ? 0 : el, q = u01((el - 0.25) / 0.42), b = el - 0.67, s = p.s, Y = y - 35, i, d; g.globalAlpha = a; at(g, x - s * 46, Y - 2 + sin(tm * 3) * 1.5, 0, [s, 1], function () { col(g, '#4b2f1e', [-32, -20, 6, -20, 26, -32, 18, 4, -32, 8]); col(g, '#8a5d38', [-32, -16, 8, -16, 22, -26, 16, -2, -32, 0]); box(g, '#4b2f1e', -32, -9, 47, 1.6); });
-  if (q < 1) at(g, x + s * (-32 + 40 * q), Y - 26 - 40 * sin(PI * min(1, q * 0.86 + 0.02)) + 46 * q * q, s * 1.1 * q * q, [s * 0.92, 0.92], function () { g.globalAlpha = a; girl(g, V.calmN ? 0 : 3 * sin(el * 13)); });
-  sea(g, x, Y, 74, tm, a * 0.94, 7); if (b > 0) { var X1 = x + s * 8, u = out(b * 4) * (1 - u01((b - 0.3) * 2.6)); g.globalAlpha = a; [[SC.foam, 1], [SC.sky, 0.72]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(X1 - 20, Y + 6); for (i = 0; i < 7; i++) { var d = (i - 3) / 3; g.quadraticCurveTo(X1 + d * 18, Y - 4, X1 + d * 31 * C[1], Y - (36 - 13 * d * d) * u * C[1]); g.quadraticCurveTo(X1 + d * 21 + 3, Y - 2, X1 + (d + 0.18) * 18, Y + 4); } g.lineTo(X1 + 20, Y + 6); g.closePath(); g.fill(); }); var v = u01((b - 0.22) * 2.6); g.globalAlpha = a * 0.55 * v; g.fillStyle = SC.gold; for (i = 0; i < 5; i++) { d = (i - 2) * 0.32; poly(g, [X1 - 4, Y + 8, X1 + 4, Y + 8, X1 + sin(d + 0.08) * 66 * v, Y - cos(d) * 58 * v, X1 + sin(d - 0.08) * 66 * v, Y - cos(d) * 58 * v]); } g.globalAlpha = a * v; ball(g, SC.pale, X1, Y + 5, 13 * v, 5 * v); } g.globalAlpha = 1;
-} });
-// 연꽃으로 돌아오다: 물 위로 봉오리가 솟고, 꽃잎이 겹겹이 벌어지면 그 안에 심청이 서 있다
-X.kind('simch_lotus', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.06, 0.18), tm = V.calmN ? 0 : el, up = out(el * 2.4), o = X.ease(u01((el - 0.55) / 0.55)), Y = y - 42, B = Y + 6 + 40 * (1 - up), i; g.save(); g.beginPath(); g.rect(x - 110, Y - 130, 220, 138); g.clip(); function petal(r, L, w, c1, c2) { at(g, x, B, r, 1, function () { [[c2, 1], [c1, 0.84]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(-w * 1.25 * C[1], -L * 0.3, -w * C[1], -L * 0.78, 0, -L * (0.94 + 0.06 * C[1])); g.bezierCurveTo(w * C[1], -L * 0.78, w * 1.25 * C[1], -L * 0.3, 0, 2); g.fill(); }); }); }
-  g.globalAlpha = a; if (o > 0) { g.globalAlpha = a * 0.4 * o; g.fillStyle = SC.gold; for (i = 0; i < 9; i++) { var z = (i - 4) * 0.34; poly(g, [x, B - 8, x + sin(z - 0.07) * 88 * o, B - 8 - cos(z - 0.07) * 88 * o, x + sin(z + 0.07) * 88 * o, B - 8 - cos(z + 0.07) * 88 * o]); } g.globalAlpha = a; } for (i = 0; i < 5; i++) petal((i - 2) * (0.14 + 0.32 * o), 52, 13, SC.pink, SC.rose); if (o > 0) at(g, x, B - 17 - 6 * o, 0, 0.95 * (0.5 + 0.5 * o), function () { g.globalAlpha = a * min(1, o * 2); girl(g, 1.6 * sin(tm * 4)); }); g.globalAlpha = a; [[-1, 1.05], [1, 1.05], [-1, 0.6], [1, 0.6]].forEach(function (P, i) { petal(P[0] * (0.1 + (P[1] + 0.12) * o), 42 - (i > 1 ? 4 : 0), 13, i > 1 ? SC.pale : SC.pink, SC.rose); }); if (o < 1) { g.globalAlpha = a * (1 - o); petal(0, 50, 14, SC.pale, SC.rose); } g.globalAlpha = a; petal(-0.22 - 0.1 * o, 30 - 9 * o, 11, SC.pale, SC.pink); petal(0.22 + 0.1 * o, 30 - 9 * o, 11, SC.pale, SC.pink); g.restore();
-  g.globalAlpha = a; [-1, 1].forEach(function (s) { ball(g, SC.leaf2, x + s * 50, Y + 6, 21 * up, 7 * up); ball(g, SC.leaf, x + s * 50, Y + 4.6, 20 * up, 6 * up); }); sea(g, x, Y + 8, 78, tm, a * 0.9, 8); for (i = 0; i < 9; i++) { var v = (tm * 0.5 + hs(i, 3)) % 1; g.globalAlpha = a * o * sin(PI * v); at(g, x + (hs(i, 5) - 0.5) * 150 + 9 * sin(v * 6 + i), Y - 62 + 74 * v, v * 5 + i, 1, function () { g.fillStyle = i % 2 ? SC.pink : SC.pale; lens(g, -4, 4, 3); g.fill(); }); } g.globalAlpha = 1;
-} });
 both(function (big) {
   reg('simcheong', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(SC.sky).pose('rise', 0.4, 4).sfx('water').light(c.ux, c.uy - 1, 42, SC.sky, 0.45, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy, cols = big ? [SC.pink, SC.pale, SC.gold] : [SC.sky, SC.foam, SC.gold]; c.fx(big ? 'simch_lotus' : 'simch_leap', { x: x, y: y, s: c.s, dur: big ? 2 : 1.7 }); if (big) { c.at(0.55, function () { c.sfx('buff').light(x, y - 2.4, 44, SC.pink, 0.6, 0.5); }); c.wash(SC.deep, 0.07, 0.8); } else c.at(0.67, function () { c.boom('water').shake(0.2).spray(x + c.s * 0.5, y - 2.2, [SC.foam, SC.sky], 14, -PI / 2, 0.9, { spd: 85, up: 50, life: 0.6, grav: 190, size: 2 }); }); c.at(1.02, function () { c.boom('heal'); }); gift(c, 1.02, cols); }
+    motion: big ? '네 번 피어나는 연꽃' : '',
+    cast: function (c) { open(c); DS.tales.start(c, big, c.s, girl); },
+    pulse: function (c) { DS.tales.tide(c, false); },
+    beat: function (c, i, last) { DS.tales.tide(c, last); },
+    cancel: function (c) { DS.tales.cancel(c); }
   });
 });
 })();

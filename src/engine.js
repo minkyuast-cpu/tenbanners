@@ -1231,7 +1231,10 @@ P.seqBeat = function (Q, part) {
   }
   if (more && (part.first || Q.t-Q.pulseAt>=.085)) {
     Q.pulseAt=Q.t;
-    this.emit({ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] });
+    var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };
+    // 여럿을 벨 때는 사이 타격도 실제로 닿은 사람을 알린다. 전당과 레이드는 화면의 칸이 다를 수 있다.
+    if (S.tg==='multi') pulse.ids=vs.map(function(v){return v.id;});
+    this.emit(pulse);
   }
   if (!more) this.emit({ t: 'beat', qid: Q.id, id: u.id, sk: Q.sk, i: i, n: Q.n, last: last, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), ids: vs.map(function (v) { return v.id; }), from: [u.x, u.y] });
   var tl0 = this._tele; if (Q.tele) this._tele = true;

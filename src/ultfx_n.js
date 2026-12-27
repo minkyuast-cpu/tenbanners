@@ -65,31 +65,17 @@ function davi(sid, big) {
     } });
 }
 
-// ───────── 홍길동 · 동에 번쩍 서에 번쩍 / 여덟 홍길동이 둘러섰다가 한꺼번에 ─────────
-var HG = { ink: '#141c34', coat: '#2f5fc0', lit: '#79a8ff', sash: '#e0483c', steel: '#eef6ff', skin: '#f0cca4', smoke: '#dfe6f2' };
-function hong(g, a, tint) {      // 갓을 쓰고 칼을 뻗은 채 내딛는 사람 (앞이 +x, 발이 0)
-  g.globalAlpha = a; [[HG.ink, 1.3],[tint, 0]].forEach(function (m) { var e = m[1]; poly(g, m[0],[[-6,-22 - e],[-24 - e, -13],[-17,-10],[-28 - e, -3],[-15,-4 + e],[-3,-13]]); poly(g, m[0],[[-20 - e, 1],[-13,1],[-2,-11],[8,-9],[12,1],[19 + e, 1],[16,-13],[8 + e, -18],[7 + e, -29],[-5 - e, -30],[-9,-17]]); poly(g, m[0],[[1,-28 - e],[16,-28 - e],[18,-23 + e],[2,-21 + e]]); }); poly(g, HG.sash, [[-7,-19],[8,-19],[7,-16],[-9,-15.5],[-19,-8],[-15,-16]]); disc(g, HG.skin, 3,-33,4.4); disc(g, HG.ink, 3,-36.4,11,2.3); poly(g, HG.ink, [[-2,-36],[-0.6,-45],[6.6,-45],[8,-36]]); poly(g, HG.ink, [[14,-26],[19,-29.5],[20,-27],[15,-23]]); poly(g, HG.steel, [[17,-28],[46,-37],[18,-25]]);
-}
-X.kind('hong_dash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 연기에서 튀어나와 맞은 이를 지나쳐 벤다
-  var q = out(f * 2.2), a = f > 0.6 ? (1 - f) / 0.4 : min(1, f * 10), s = cos(p.a) < -0.01 ? -1 : 1, i, d; for (i = p.lean ? 0 : 2; i >= 0; i--) { d = (max(0, q - i * 0.17) * 2 - 1) * p.len; put(g, x + cos(p.a) * d, y + 8 + sin(p.a) * d * 0.8, s * p.sz, p.sz, 0, function () { hong(g, a * (i ? 0.26 / i : 1), i ? HG.lit : HG.coat); }); }
-  U.frame(g, x, y - 8, p.a, function () { g.globalAlpha = a; g.fillStyle = HG.lit; U.lens(g, -p.len * 1.1, p.len * (q * 2 - 0.9) + 14,5); g.fill(); g.fillStyle = W; U.lens(g, -p.len, p.len * (q * 2 - 0.95) + 12,2); g.fill(); }); g.globalAlpha = 1;
-} });
-X.kind('hong_puff', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 도술 연기
-  var o = out(f * 3), a = (1 - f) * 0.75, i, b; [[HG.lit, 1.12],[HG.smoke, 1]].forEach(function (m) { g.globalAlpha = a; g.fillStyle = m[0]; g.beginPath(); for (i = 0; i < 6; i++) { b = i * PI / 3 + p.sd; var X1 = x + cos(b) * p.r * o * 0.7, Y1 = y - 8 + sin(b) * p.r * o * 0.5 - f * 6, R = p.r * 0.45 * (1 - f * 0.55) * m[1]; g.moveTo(X1 + R, Y1); g.arc(X1, Y1, R, 0, PI * 2); } g.fill(); }); g.globalAlpha = 1;
-} });
-X.kind('hong_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘러선 분신들이 한 박자 멈췄다가 가운데로 내닫는다
-  var el = f * p.dur, q = X.ease(sg(el, p.go - 0.12, p.go + 0.1)), a = el < 0.12 ? el / 0.12 : 1 - sg(el, p.go + 0.16, p.dur), i, b, d, A = [], n = p.n; for (i = 0; i < n; i++) A.push(PI * 2 * (i + 0.5) / n - PI / 2); A.sort(function (u, v) { return sin(u) - sin(v); }); if (q > 0.4) { A.forEach(function (b) { U.frame(g, x, y - 4, Math.atan2(sin(b) * 0.62, cos(b)), function () { g.globalAlpha = a; g.fillStyle = HG.lit; U.lens(g, -p.r * 1.15, p.r * 1.15 * (q * 2 - 1), 4.4); g.fill(); g.fillStyle = W; U.lens(g, -p.r * 1.1, p.r * 1.1 * (q * 2 - 1), 1.8); g.fill(); }); }); }
-  A.forEach(function (b) { d = p.r * (1 - 1.85 * q); put(g, x + cos(b) * d, y + 8 + sin(b) * d * 0.62, (cos(b) > 0 ? -1 : 1) * p.sz, p.sz, 0, function () { hong(g, a, HG.coat); }); });
-} });
+// ───────── 홍길동 · 동에 번쩍 서에 번쩍 / 분신 여덟이 번갈아 베기 ─────────
 function hong8(sid, big) {
-  var B = big ? [0.22,0.33,0.44,0.55,1.08] : [0.24,0.38,0.52,0.96], n = B.length - 1;
-  U.combo(sid, { beats: B, w: big ? [1,1,1,1,2] : [1,1,1,1.7], k: big ? 1.263 : 1.255, desc: big ? '분신들이 번쩍번쩍 나타나 적 여섯을 네 번 베고, 여덟이 둘러섰다가 한꺼번에 벤다. 모두 더해 220%, 표식(+25%). 다 벤 뒤 사라진다. 약점: 보통 적에게 세고, 강적에게는 약하다.' : '동에 번쩍 서에 번쩍, 적 넷을 네 번 베어 모두 더해 180%, 표식. 다 벤 뒤 다른 자리로 사라진다. 약점: 보통 적에게 세고, 강적에게는 약하다.' });
+  var B = big ? [0.22,0.33,0.44,0.55,1.08] : [0.24,0.38,0.52,0.96];
+  U.combo(sid, { beats: B, w: big ? [1,1,1,1,2] : [1,1,1,1.7], k: big ? 1.263 : 1.255, desc: big ? '분신 여덟이 사방에서 하나씩 뛰어들어 적 여섯을 벤다. 모두 더해 220%, 표식(+25%). 다 벤 뒤 사라진다. 약점: 보통 적에게 세고, 강적에게는 약하다.' : '동에 번쩍 서에 번쩍, 적 넷을 네 번 베어 모두 더해 180%, 표식. 다 벤 뒤 다른 자리로 사라진다. 약점: 보통 적에게 세고, 강적에게는 약하다.' });
   reg(sid, 'honggildong', big, {
-    cast: function (c) { con(c); var M = mid(marks(c), c); c.dim(big ? 1.5 : 1.2).castPose(HG.lit).sfx('swoosh').fx('hong_puff', { x: c.o[0], y: c.o[1], r: 24, dur: 0.5 }); var g = B[n] - (big ? 0.42 : 0.34); c.at(g, function () { c.sfx('whirl'); if (big) [0,2,4,6].forEach(function (i) { c.fx('hong_puff', { x: M[0] + cos(i * PI / 4 - 1.2) * 4, y: M[1] + sin(i * PI / 4 - 1.2) * 2.6, r: 15, dur: 0.4 }); }); c.fx('hong_ring', { x: M[0], y: M[1], n: big ? 8 : 4, r: big ? 66 : 48, sz: 0.72, go: B[n] - g, dur: B[n] - g + 0.55 }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); if (!last) { c.sfx('slash').shake(0.12); Q.slice(0,6).forEach(function (q, j) { if ((j + i) % 2 && Q.length > 2) return; var a = [0.1, PI - 0.3,0.7, PI + 0.5][(i + j) % 4]; c.fx('hong_dash', { x: q[0], y: q[1], a: a, len: 25, sz: 0.66, lean: c.lite || j > 2, dur: 0.36 }); c.burst(q[0], q[1],[W, HG.lit], 2, { spd: 90, up: 20, life: 0.3, size: 1.8 }); }); return; }
-      c.boom('slash').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(HG.steel, big ? 0.09 : 0.07).light(M[0], M[1], 44, HG.lit, 0.7,0.4); if (big) c.wash(HG.coat, 0.09,0.6); Q.slice(0,6).forEach(function (q) { bits(c, q[0], q[1],[W, HG.lit, HG.sash], 3); }); c.fx('uf_scar', { x: M[0] - 2.6, y: M[1] + 0.8, a: -0.3, len: 84, w: 2.2, c: HG.ink, c2: HG.lit, grow: 0.1, dur: 2 }); c.at(0.34, function () { c.fx('hong_puff', { x: M[0], y: M[1], r: big ? 26 : 18, dur: 0.45 }); });
-    } });
+    motion: big ? '분신 여덟이 번갈아 베기' : '',
+    cast: function (c) { con(c); DS.tales.start(c, big, c.s0); },
+    pulse: function (c) { DS.tales.cut(c, false); },
+    beat: function (c, i, last) { DS.tales.cut(c, last); },
+    cancel: function (c) { DS.tales.cancel(c); }
+  });
 }
 
 // ───────── 대너리스 · 낮게 나는 용이 길을 따라 불의 벽을 세운다 / 세 마리 ─────────
