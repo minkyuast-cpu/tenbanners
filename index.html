@@ -12807,6 +12807,8 @@ html body #app#app .ov.peaceov .sheet { max-width:420px; margin:auto; max-height
 .luck-eye::after { transform:rotate(180deg); }
 #app .luck-card h2 { margin:0; color:#ffefc9; font-size:23px; letter-spacing:.04em; }
 .luck-face { position:relative; width:min(100%,340px,calc(var(--vh,1vh)*45)); aspect-ratio:1; margin:0 auto; border-radius:50%; box-shadow:0 8px 24px #070c1b88; background:repeating-conic-gradient(#e7b14d12 0deg 2deg,transparent 2deg 9deg); }
+/* 회전하는 정사각형의 빈 모서리가 가로 스크롤을 만들지 않게 한다. 꽃가루는 바깥에서 날린다. */
+.luck-disc { position:absolute; inset:0; overflow:hidden; border-radius:50%; }
 .luck-face canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .luck-face canvas:first-child { will-change:transform; }
 .luck-card.won canvas:first-child { will-change:auto; }
@@ -14066,13 +14068,19 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.7.23';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.7.23';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.7.24';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.7.24';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.7.24', date: '2026-12-28', tag: '보상', title: '잭팟이 두 칸으로',
+    lead: '새 출발의 룰렛에서 20만 골드에 당첨될 기회가 두 배로 늘었어요.',
+    items: [
+      ['변경', '3만 골드 30%, 5만 골드 30%, 10만 골드 20%, 20만 골드 20%예요. 여기에 새 세대의 숫자를 곱해 받아요.'],
+      ['안내', '다음에 돌리는 룰렛부터 적용돼요. 이미 받은 골드와 지난 당첨 기록은 그대로예요.']
+    ] },
   { ver: '8.7.23', date: '2026-12-28', tag: '보상', title: '새 출발의 룰렛과 마지막 망치질',
     lead: '스무 해의 평화가 끝나면 새 세대가 쓸 골드를 뽑아요. 대장간에서는 마지막 한 번에 숨을 고릅니다.',
     items: [
@@ -59373,7 +59381,14 @@ function play(ev) {
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var cells = [20, 3, 5, 3, 10, 5, 3, 10, 3, 5], step = 360 / cells.length;
+
+var cells = [20, 3, 5, 3, 10, 5, 3, 10, 3, 5, 20];
+var wheel = [0, 1, 2, 3, 4, 5, 10, 7, 8, 9], step = 360 / wheel.length;
+var counts = {};
+wheel.forEach(function (id) { var n = cells[id]; counts[n] = (counts[n] || 0) + 1; });
+var odds = Object.keys(counts).map(function (n) {
+  return n + '만 ' + counts[n] * 100 / wheel.length + '%';
+}).join(' · ');
 function amount(g, i) {
   return Number.isSafeInteger(g) && g >= 2 && Number.isInteger(i) && i >= 0 && i < cells.length &&
     Number.isSafeInteger(g * 200000) ? g * cells[i] * 10000 : 0;
@@ -59385,7 +59400,7 @@ function last(s) {
 function reward(s, r) {
   var e = s.eg;
   if (e.roll.some(function (x) { return x.g === r.g; })) return;
-  var i = Math.floor(DS.hash2(e.seed, r.g, 3817) * cells.length), n = amount(r.g, i);
+  var i = wheel[Math.floor(DS.hash2(e.seed, r.g, 3817) * wheel.length)], n = amount(r.g, i);
   if (!n || !Number.isSafeInteger(s.gold + n)) return;
   r.slot = i;
   s.gold += n;
@@ -59397,7 +59412,7 @@ function tidy(r) {
 }
 function fmt(n) { return n.toLocaleString('ko-KR'); }
 function caption(r) { return (cells[r.slot] === 20 ? '잭팟' : '새 출발') + ' +' + fmt(amount(r.g, r.slot)) + '골드'; }
-DS.genWheel = { reward: reward, last: last, tidy: tidy, caption: caption, amount: amount };
+DS.genWheel = { reward: reward, last: last, tidy: tidy, caption: caption, amount: amount, odds: odds };
 if (typeof document === 'undefined') return;
 
 
@@ -59452,8 +59467,8 @@ function paint(canvas, rim) {
     3: ['#325179','#132644','#587aa0'], 5: ['#177468','#10363a','#47b99e'],
     10: ['#784d9c','#321e53','#df9fea'], 20: ['#e24d24','#7b1021','#ffcb61']
   };
-  cells.forEach(function (n) {
-    var p = palette[n], half = tau / cells.length / 2;
+  wheel.forEach(function (id) {
+    var n = cells[id], p = palette[n], half = tau / wheel.length / 2;
     c.beginPath(); c.moveTo(0,0); c.arc(0,0,149,-Math.PI/2-half,-Math.PI/2+half);
     c.closePath(); c.fillStyle = grad(-146,111,[p[0],p[1],p[0]]); c.fill();
     c.strokeStyle = '#edb960'; c.lineWidth = 1.7; c.stroke();
@@ -59462,7 +59477,7 @@ function paint(canvas, rim) {
     c.font = '900 23px sans-serif'; c.textAlign = 'center';
     c.fillStyle = '#120f21'; c.fillText(n+'만',0,-95);
     c.fillStyle = n === 20 ? '#fff9ad' : '#fff4db'; c.fillText(n+'만',0,-97);
-    c.rotate(tau/cells.length);
+    c.rotate(tau/wheel.length);
   });
 }
 
@@ -59471,16 +59486,18 @@ DS.genWheel.show = function (o, r, calm) {
   var el = document.createElement('div');
   el.className = 'result luck-card' + (win ? ' jackpot' : '');
   el.innerHTML = '<p class="luck-eye">제' + r.g + '대</p><h2>새 출발의 룰렛</h2>' +
-    '<div class="luck-face" aria-hidden="true"><canvas></canvas><canvas></canvas></div>' +
+    '<div class="luck-face" aria-hidden="true"><span class="luck-disc"><canvas></canvas><canvas></canvas></span></div>' +
     '<div class="luck-pay" role="status"><p>세대 수 × 당첨 금액</p><b>행운을 빌어요</b></div>' +
-    '<p class="luck-tip">3만 40% · 5만 30% · 10만 20% · 20만 10%</p>';
+    '<p class="luck-tip">' + odds + '</p>';
   var layer = el.querySelectorAll('canvas'), face = el.querySelector('.luck-face'), pay = el.querySelector('.luck-pay');
   paint(layer[0], false); paint(layer[1], true);
   old.parentNode.insertBefore(el, old); el.appendChild(go);
   old.hidden = true;
 
   if (calm) { old.hidden = false; el.appendChild(old); }
-  var finish = 360 * 5 - r.slot * step, since = performance.now(), frame = 0, then = -1, landed = false;
+  var position = wheel.indexOf(r.slot);
+  if (position < 0) position = wheel.findIndex(function (id) { return cells[id] === cells[r.slot]; });
+  var finish = 360 * 5 - position * step, since = performance.now(), frame = 0, then = -1, landed = false;
   function stop() {
     if (landed) return;
     landed = true; cancelAnimationFrame(frame);
@@ -60262,7 +60279,7 @@ function confirmHtml(S) {
   h += sec(DS.egT1('confirm.leaveH'), F.leave.length ? [lv] : T('confirm.leave.none', {}));
   if (F.grow.length) h += sec(DS.egT1('confirm.growH'), [F.grow.map(function (x) { return x.name; }).join(', ')]);
   h += sec(DS.PEACE_TXT.cH, DS.PEACE_TXT.cL);      // 2.7.1: 스무 해의 평화 — 모두 1레벨로
-  h += sec(g + '대 새 출발 룰렛', ['평화가 끝나면 한 번 돌아요. ' + g + ' × 3만, 5만, 10만, 20만 골드 중 하나를 받아요.', '당첨 확률은 차례로 40%, 30%, 20%, 10%예요.']);
+  h += sec(g + '대 새 출발 룰렛', ['평화가 끝나면 한 번 돌아요. 당첨 금액의 ' + g + '배를 받아요.', DS.genWheel.odds]);
   return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(sky.title + '. ' + sky.text, 'dim') + P_(DS.egT1('confirm.tail'), 'dim') +
     '<button class="btn gold wide" id="egYes">' + esc(DS.egT1('confirm.yes')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('confirm.no')) + '</button></div>';
 }
