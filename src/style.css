@@ -12425,6 +12425,8 @@ html body #app#app .ov.peaceov .sheet { max-width:420px; margin:auto; max-height
 .luck-eye::after { transform:rotate(180deg); }
 #app .luck-card h2 { margin:0; color:#ffefc9; font-size:23px; letter-spacing:.04em; }
 .luck-face { position:relative; width:min(100%,340px,45vh); aspect-ratio:1; margin:0 auto; border-radius:50%; box-shadow:0 8px 24px #070c1b88; background:repeating-conic-gradient(#e7b14d12 0deg 2deg,transparent 2deg 9deg); }
+/* 회전하는 정사각형의 빈 모서리가 가로 스크롤을 만들지 않게 한다. 꽃가루는 바깥에서 날린다. */
+.luck-disc { position:absolute; inset:0; overflow:hidden; border-radius:50%; }
 .luck-face canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .luck-face canvas:first-child { will-change:transform; }
 .luck-card.won canvas:first-child { will-change:auto; }

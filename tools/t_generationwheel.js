@@ -6,13 +6,14 @@ module.exports=async(p,shot,L)=>{
   const before=await ev(()=>{
     const D=DS,s=D.G.save;
     D.G.quiet=true;D.G.sim.combat=false;D.SCENARIOS.forEach(x=>s.cleared[x.id]=1);
-    let seed=1;while(D.hash2(seed,2,3817)>=.1)seed++;
+    let seed=1;while(Math.floor(D.hash2(seed,2,3817)*10)!==6)seed++;
     s.eg.seed=seed;
     D.egOpenStart();return s.gold;
   });
   if(await p.locator('.ov.sagaov').count())await p.locator('.ov.sagaov .sg-foot [data-close]').tap();
   await p.waitForSelector('.egconf');
-  A((await p.locator('.egconf').innerText()).includes('20만'),'보상 안내');
+  const odds='3만 30% · 5만 30% · 10만 20% · 20만 20%';
+  A((await p.locator('.egconf').innerText()).includes(odds),'보상 안내');
   await p.locator('.egconf > [data-close]').tap();
   await L.sleep(450);
   await ev(()=>{
@@ -26,6 +27,11 @@ module.exports=async(p,shot,L)=>{
   await shot('wheel');
   await p.waitForSelector('.luck-card.won');
   await L.sleep(650);await shot('jackpot');
+  A((await p.locator('.luck-tip').innerText())===odds,'실제 룰렛 확률');
+  A(await ev(()=>{
+    const angle=parseFloat(document.querySelector('.luck-face canvas').style.transform.slice(7));
+    return DS.genWheel.last(DS.G.save).slot===10&&(angle+6*36)%360===0;
+  }),'새 잭팟 칸에 멈춤');
   const win=await ev(()=>{
     const q=document.querySelector('.luck-card'),btn=q.querySelector('[data-pzgo]'),r=btn.getBoundingClientRect();
     return [q.innerText.includes('400,000'),!btn.disabled,q.scrollWidth-q.clientWidth,r.bottom<=innerHeight+1,DS.egPartyRow().includes('400,000')];

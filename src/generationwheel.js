@@ -3,7 +3,14 @@
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-var cells = [20, 3, 5, 3, 10, 5, 3, 10, 3, 5], step = 360 / cells.length;
+// 저장된 칸 번호의 값은 바꾸지 않는다. 8.7.23의 6번은 여전히 3만이고 새 20만 칸은 10번이다.
+var cells = [20, 3, 5, 3, 10, 5, 3, 10, 3, 5, 20];
+var wheel = [0, 1, 2, 3, 4, 5, 10, 7, 8, 9], step = 360 / wheel.length;
+var counts = {};
+wheel.forEach(function (id) { var n = cells[id]; counts[n] = (counts[n] || 0) + 1; });
+var odds = Object.keys(counts).map(function (n) {
+  return n + '만 ' + counts[n] * 100 / wheel.length + '%';
+}).join(' · ');
 function amount(g, i) {
   return Number.isSafeInteger(g) && g >= 2 && Number.isInteger(i) && i >= 0 && i < cells.length &&
     Number.isSafeInteger(g * 200000) ? g * cells[i] * 10000 : 0;
@@ -15,7 +22,7 @@ function last(s) {
 function reward(s, r) {
   var e = s.eg;
   if (e.roll.some(function (x) { return x.g === r.g; })) return;
-  var i = Math.floor(DS.hash2(e.seed, r.g, 3817) * cells.length), n = amount(r.g, i);
+  var i = wheel[Math.floor(DS.hash2(e.seed, r.g, 3817) * wheel.length)], n = amount(r.g, i);
   if (!n || !Number.isSafeInteger(s.gold + n)) return;
   r.slot = i;
   s.gold += n;
@@ -27,7 +34,7 @@ function tidy(r) {
 }
 function fmt(n) { return n.toLocaleString('ko-KR'); }
 function caption(r) { return (cells[r.slot] === 20 ? '잭팟' : '새 출발') + ' +' + fmt(amount(r.g, r.slot)) + '골드'; }
-DS.genWheel = { reward: reward, last: last, tidy: tidy, caption: caption, amount: amount };
+DS.genWheel = { reward: reward, last: last, tidy: tidy, caption: caption, amount: amount, odds: odds };
 if (typeof document === 'undefined') return;
 
 // 바퀴와 고정된 테두리를 한 번씩만 그린다. 회전할 때에는 아래 판의 각도만 바꾼다.
@@ -82,8 +89,8 @@ function paint(canvas, rim) {
     3: ['#325179','#132644','#587aa0'], 5: ['#177468','#10363a','#47b99e'],
     10: ['#784d9c','#321e53','#df9fea'], 20: ['#e24d24','#7b1021','#ffcb61']
   };
-  cells.forEach(function (n) {
-    var p = palette[n], half = tau / cells.length / 2;
+  wheel.forEach(function (id) {
+    var n = cells[id], p = palette[n], half = tau / wheel.length / 2;
     c.beginPath(); c.moveTo(0,0); c.arc(0,0,149,-Math.PI/2-half,-Math.PI/2+half);
     c.closePath(); c.fillStyle = grad(-146,111,[p[0],p[1],p[0]]); c.fill();
     c.strokeStyle = '#edb960'; c.lineWidth = 1.7; c.stroke();
@@ -92,7 +99,7 @@ function paint(canvas, rim) {
     c.font = '900 23px sans-serif'; c.textAlign = 'center';
     c.fillStyle = '#120f21'; c.fillText(n+'만',0,-95);
     c.fillStyle = n === 20 ? '#fff9ad' : '#fff4db'; c.fillText(n+'만',0,-97);
-    c.rotate(tau/cells.length);
+    c.rotate(tau/wheel.length);
   });
 }
 // 같은 평화 창에서 이어지고, 처음 정해 둔 금액 외에는 어떤 값도 바꾸지 않는다.
@@ -101,16 +108,18 @@ DS.genWheel.show = function (o, r, calm) {
   var el = document.createElement('div');
   el.className = 'result luck-card' + (win ? ' jackpot' : '');
   el.innerHTML = '<p class="luck-eye">제' + r.g + '대</p><h2>새 출발의 룰렛</h2>' +
-    '<div class="luck-face" aria-hidden="true"><canvas></canvas><canvas></canvas></div>' +
+    '<div class="luck-face" aria-hidden="true"><span class="luck-disc"><canvas></canvas><canvas></canvas></span></div>' +
     '<div class="luck-pay" role="status"><p>세대 수 × 당첨 금액</p><b>행운을 빌어요</b></div>' +
-    '<p class="luck-tip">3만 40% · 5만 30% · 10만 20% · 20만 10%</p>';
+    '<p class="luck-tip">' + odds + '</p>';
   var layer = el.querySelectorAll('canvas'), face = el.querySelector('.luck-face'), pay = el.querySelector('.luck-pay');
   paint(layer[0], false); paint(layer[1], true);
   old.parentNode.insertBefore(el, old); el.appendChild(go);
   old.hidden = true;
   // 연출을 줄여도 지난 세대의 변화와 보상은 둘 다 읽을 수 있다.
   if (calm) { old.hidden = false; el.appendChild(old); }
-  var finish = 360 * 5 - r.slot * step, since = performance.now(), frame = 0, then = -1, landed = false;
+  var position = wheel.indexOf(r.slot);
+  if (position < 0) position = wheel.findIndex(function (id) { return cells[id] === cells[r.slot]; });
+  var finish = 360 * 5 - position * step, since = performance.now(), frame = 0, then = -1, landed = false;
   function stop() {
     if (landed) return;
     landed = true; cancelAnimationFrame(frame);

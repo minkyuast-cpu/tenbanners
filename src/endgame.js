@@ -752,7 +752,7 @@ function confirmHtml(S) {
   h += sec(DS.egT1('confirm.leaveH'), F.leave.length ? [lv] : T('confirm.leave.none', {}));
   if (F.grow.length) h += sec(DS.egT1('confirm.growH'), [F.grow.map(function (x) { return x.name; }).join(', ')]);
   h += sec(DS.PEACE_TXT.cH, DS.PEACE_TXT.cL);      // 2.7.1: 스무 해의 평화 — 모두 1레벨로
-  h += sec(g + '대 새 출발 룰렛', ['평화가 끝나면 한 번 돌아요. ' + g + ' × 3만, 5만, 10만, 20만 골드 중 하나를 받아요.', '당첨 확률은 차례로 40%, 30%, 20%, 10%예요.']);
+  h += sec(g + '대 새 출발 룰렛', ['평화가 끝나면 한 번 돌아요. 당첨 금액의 ' + g + '배를 받아요.', DS.genWheel.odds]);
   return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(sky.title + '. ' + sky.text, 'dim') + P_(DS.egT1('confirm.tail'), 'dim') +
     '<button class="btn gold wide" id="egYes">' + esc(DS.egT1('confirm.yes')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('confirm.no')) + '</button></div>';
 }
