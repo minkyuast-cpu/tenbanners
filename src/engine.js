@@ -1231,8 +1231,10 @@ P.seqBeat = function (Q, part) {
     vs=Q.tagged.filter(function(v){return !v.dead && !v.veil && v.side!==u.side;});
     tiles=vs.map(function(v){return [v.x,v.y];});
   }
-  // 방패, 깃털, 불씨, 꽃송이도 저마다 한 타씩 센다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
-  var trace=S.wi==='baram'||S.wi==='dalma'||S.wi==='seongdol'||S.wi==='narae'||S.wi==='nol'||S.wi==='onyu';
+  // 공격과 회복에 맞춰 움직이는 연출은 한 타씩 센다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
+  var trace=S.wi==='baram'||S.wi==='dalma'||S.wi==='seongdol'||S.wi==='narae'||S.wi==='nol'||S.wi==='onyu'||
+    S.wi==='bitna'||S.wi==='muyeong'||S.wi==='achilles'||S.wi==='jeonwoochi'||
+    S.wi==='arthur'||S.wi==='seonnyeo'||S.wi==='jangbogo';
   if (more && (part.first || Q.t-Q.pulseAt>=.085 || trace || S.wi==='haesol' || S.wi==='byeol')) {
     Q.pulseAt=Q.t;
     var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };

@@ -1,7 +1,7 @@
 // 명품 필살기 (q): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
-//   장보고 = 바다를 메운 돛배, 레오니다스 = 낭떠러지 사이 좁은 길의 방패벽과 튕겨 나는 화살 비, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
-//   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 투구 깃의 전사와 금빛 큰 창, 서산대사 = 도는 염주와 피는 연꽃,
+//   장보고 = 항구를 잇는 돛배, 레오니다스 = 낭떠러지 사이 좁은 길의 방패벽과 튕겨 나는 화살 비, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
+//   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 청동 방패와 두 말, 서산대사 = 도는 염주와 피는 연꽃,
 //   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 말려 부서지는 파도를 가르는 뱃머리와 뒤따르는 배 셋, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 큰 활과 바람 길 끝의 섬광
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -36,33 +36,19 @@ function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.t
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 function wave3(g, x, y, Lw, a, c1, c2, ph) { var P = [], i; for (i = 0; i <= 12; i++) P.push([x - Lw / 2 + Lw * i / 12, y + sin(i * 1.3 + ph) * 2]); band(g, P, 1.6, 1.6, c2, c1, W, a); }
 
-// ───────── 장보고 · 바다를 메운 돛배들이 줄지어 지나가고, 아군의 몸에 금빛 바람이 든다 (각성은 배가 더 많고 해가 뜬다) ─────────
-var JB = { hull: '#5a3218', hdk: '#2a160a', sail: '#d8442c', sail2: '#f4e8c8', bat: '#7a2a1a', sea: '#3a8ad8', foam: '#d8f0ff', gold: '#ffd24a' };
-function junk(g, s, red) {      // 옆모습의 돛배: 굽은 몸통과 대나무 살의 돛 둘
-  g.fillStyle = JB.hdk; poly(g, [[-16 * s, -2 * s], [16 * s, -2 * s], [12 * s, 5 * s], [-11 * s, 5 * s]]); g.fillStyle = JB.hull; poly(g, [[-15 * s, -1 * s], [15 * s, -1 * s], [11.4 * s, 4 * s], [-10.4 * s, 4 * s]]);
-  [[-5, 15, 12], [6, 11, 9]].forEach(function (m) { var x0 = m[0] * s, h = m[1] * s, w = m[2] * s * 0.5; g.fillStyle = JB.hdk; g.fillRect(x0 - 0.6 * s, -h - 3 * s, 1.2 * s, h + 2 * s);
-    g.fillStyle = red ? JB.sail : JB.sail2; poly(g, [[x0 - w, -3 * s], [x0 - w * 0.7, -h - 2 * s], [x0 + w * 0.8, -h - 1 * s], [x0 + w, -3 * s]]);
-    g.fillStyle = JB.bat; for (var k = 1; k < 4; k++) g.fillRect(x0 - w * 0.9, -3 * s - (h - 1 * s) * k / 4, w * 1.8, 0.7 * s); });
-}
-X.kind('jang_fleet', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.12, 0.3), i, n = p.lean ? 4 : p.n, q, px, py, s;
-  for (i = 0; i < n; i++) {
-    q = f * (0.8 + hs(i, p.sd) * 0.4) + hs(i + 3, p.sd) * 0.3; px = x - 120 + q * 240; py = y - 30 + (i % 3) * 22 - (i % 2) * 6; s = 0.9 + (i % 3) * 0.2;
-    g.globalAlpha = a * 0.9; wave3(g, px - 4, py + 5 * s, 44 * s, a * 0.8, JB.sea, '#1a4a8a', f * 12 + i);
-    g.globalAlpha = a; g.save(); g.translate(px, py); junk(g, s, i % 2 === 0); g.restore();
-  }
-  if (p.big) { g.globalAlpha = a * 0.8; g.fillStyle = JB.gold; blob(g, x + 70, y - 70, 12, 12); g.fill(); }
-  g.globalAlpha = 1;
-} });
+// 첫 바람과 보호막의 순서가 서로 다르다. 항구와 배는 searoad.js에서 그린다.
 function jangbogo(sid, big) {
   if (!DS.SKILLS[sid]) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'jangbogo', own: 1,
-    cast: function (c) { cast0(c, JB.gold, 'rise', 0.3, 3); c.sfx('water'); },
-    beat: function (c) {
-      c.fx('jang_fleet', { x: c.ux, y: c.uy, n: big ? 8 : 6, big: big, lean: c.lite, dur: big ? 1.6 : 1.3 });
-      c.boom('buff').light(c.ux, c.uy, big ? 40 : 32, JB.gold, 0.65, 0.4); c.wash(JB.sea, 0.05, 0.6);
-      c.at(0.35, function () { c.who(true, function (x, y) { c.burst(x, y - 0.3, [JB.gold, W, JB.foam], 3, { spd: 20, up: 30, life: 0.5, size: 2 }); }, 8); });
-    } });
+    motion: big ? '세 항구를 잇는 붉은 돛' : '순풍을 탄 흰 돛',
+    cast: function (c) { cast0(c, '#ffd24a', 'rise', 0.3, 3); c.sfx('water'); DS.searoad.start(c, big); },
+    pulse: function (c) { DS.searoad.arrive(c, false); },
+    beat: function (c, i, last) {
+      DS.searoad.arrive(c, last);
+      c.boom('buff').light(c.ux, c.uy, big ? 40 : 32, '#ffd24a', 0.65, 0.4);
+    },
+    cancel: function (c) { DS.searoad.cancel(c); }
+  });
 }
 jangbogo('w_jangbogo', false); jangbogo('w_jangbogo_x', true);
 
@@ -201,49 +187,16 @@ function xiangyu(sid, big) {
 }
 xiangyu('w_xiangyu', false); xiangyu('w_xiangyu_x', true);
 
-// ───────── 아킬레우스 · 투구 깃이 선 전사가 옆으로 크게 서서 다섯 번 찌른다. 찌를 때마다 잔상이 겹치고, 마지막에 금빛 큰 창이 꿰뚫는다 (각성은 여섯 번, 창이 더 길다) ─────────
-var AC = { gold: '#e0a838', gdk: '#3a2206', ghi: '#fff0c0', bronze: '#a86a24', skin: '#e8b88a', shaft: '#6a4a2a', tip: '#e8ecf4', red: '#c8241e', rdk: '#5a0e0a' };
-function hoplite(g, s, t) {      // 옆모습(+x)의 전사: 뒤로 날리는 붉은 망토 · 등에 진 큰 둥근 방패 · 붉은 치마 · 청동 가슴판 · 뺨가리개 투구와 높이 선 붉은 깃 (문양 없음)
-  var o = AC.gdk;
-  band(g, [[-3 * s, -16 * s], [-12 * s, -8 * s + sin(t) * s], [-17 * s, 6 * s + sin(t + 1) * 2 * s]], 2 * s, 6 * s, o, AC.red, 0, g.globalAlpha);
-  g.fillStyle = o; g.fillRect(-4.6 * s, 3 * s, 3.6 * s, 12 * s); g.fillRect(1.4 * s, 3 * s, 3.6 * s, 12 * s); g.fillStyle = AC.skin; g.fillRect(-3.8 * s, 3.6 * s, 2 * s, 4 * s); g.fillRect(2.2 * s, 3.6 * s, 2 * s, 4 * s); g.fillStyle = AC.gold; g.fillRect(-3.8 * s, 8 * s, 2 * s, 6.4 * s); g.fillRect(2.2 * s, 8 * s, 2 * s, 6.4 * s);
-  g.fillStyle = o; poly(g, [[-6 * s, -1 * s], [6 * s, -1 * s], [8 * s, 6 * s], [-8 * s, 6 * s]]); g.fillStyle = AC.red; poly(g, [[-5 * s, 0], [5 * s, 0], [6.8 * s, 5 * s], [-6.8 * s, 5 * s]]);
-  g.fillStyle = o; blob(g, -7 * s, -8 * s, 7.6 * s, 11 * s); g.fill(); g.fillStyle = AC.gold; blob(g, -7 * s, -8 * s, 6.4 * s, 9.8 * s); g.fill(); g.fillStyle = AC.bronze; blob(g, -7 * s, -8 * s, 4.4 * s, 7 * s); g.fill(); g.fillStyle = AC.ghi; blob(g, -9 * s, -13 * s, 1.4 * s, 2.6 * s); g.fill();
-  g.fillStyle = o; poly(g, [[-5 * s, -15 * s], [5 * s, -15 * s], [5 * s, 0], [-5 * s, 0]]); g.fillStyle = AC.bronze; poly(g, [[-4 * s, -14 * s], [4 * s, -14 * s], [4 * s, -1 * s], [-4 * s, -1 * s]]); g.fillStyle = AC.ghi; g.fillRect(1 * s, -13 * s, 1.6 * s, 10 * s);
-  g.fillStyle = o; blob(g, 0.5 * s, -20 * s, 5.4 * s, 5.6 * s); g.fill(); g.fillStyle = AC.gold; blob(g, 0.5 * s, -20 * s, 4.4 * s, 4.6 * s); g.fill(); g.fillStyle = o; g.fillRect(1.6 * s, -21 * s, 4.2 * s, 1.2 * s); g.fillRect(2.6 * s, -21 * s, 1.2 * s, 5 * s);
-  band(g, [[5 * s, -24 * s], [1 * s, -30 * s], [-6 * s, -30 * s], [-11 * s, -24 * s]], 2.6 * s, 3.6 * s, o, AC.red, AC.ghi, g.globalAlpha);      // 앞에서 뒤로 높이 선 깃
-}
-X.kind('achi_war', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var A = aim(V, p, x + p.s * 14, y - 18), a = f < 0.85 ? u01(f / 0.06) : (1 - f) / 0.15, n = p.n, i, q = 0, cur = -1, s = p.s, k;
-  for (i = 0; i < n; i++) { var qq = u01((f - i * 0.75 / n - 0.02) / 0.15); if (qq > 0 && qq < 1) { q = qq; cur = i; } }
-  var lun = sin(PI * q) * 12;
-  for (k = 2; k >= 0; k--) { if (k && !(q > 0.15)) continue; var off = lun - k * 9;      // 찌를 때마다 겹치는 잔상
-    g.globalAlpha = a * (k ? 0.32 / k : 1); g.save(); g.translate(x + s * (12 + off), y); if (s < 0) g.scale(-1, 1); hoplite(g, 1.7, f * 9); g.restore();
-    frame(g, x + s * (14 + off), y - 16, A.a, function () { var ext = 4 + sin(PI * q) * max(0, A.D - 30); g.fillStyle = AC.gdk; g.fillRect(-20 + ext, -1.6, 54, 3.2); g.fillStyle = AC.shaft; g.fillRect(-19 + ext, -0.8, 52, 1.6); g.fillStyle = AC.gdk; poly(g, [[33 + ext, -5], [50 + ext, 0], [33 + ext, 5]]); g.fillStyle = AC.tip; poly(g, [[34 + ext, -3.4], [47 + ext, 0], [34 + ext, 3.4]]); });
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('achi_gold', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 마지막에 맞은 이를 뚫고 지나가는 금빛 큰 창
-  var A = aim(V, p, x, y - 18), q = out(u01(f / 0.25)), a = f < 0.5 ? 1 : (1 - f) / 0.5, L = (A.D + (p.big ? 70 : 50)) * q;
-  frame(g, x, y - 20, A.a, function () {
-    g.globalAlpha = a * 0.4; g.fillStyle = AC.gold; lens(g, 0, L + 10, p.big ? 16 : 12); g.fill();
-    g.globalAlpha = a; g.fillStyle = AC.gdk; lens(g, L * 0.1, L, 7); g.fill(); g.fillStyle = AC.gold; lens(g, L * 0.12, L - 2, 5.4); g.fill(); g.fillStyle = AC.ghi; lens(g, L * 0.2, L - 6, 2.2); g.fill();
-    g.fillStyle = AC.gdk; poly(g, [[L - 4, -10], [L + 24, 0], [L - 4, 10]]); g.fillStyle = AC.gold; poly(g, [[L - 2, -7.6], [L + 20, 0], [L - 2, 7.6]]); g.fillStyle = W; poly(g, [[L, -2.4], [L + 14, 0], [L, 2.4]]);
-  });
-  if (q >= 1) { var t = A.t, e = u01((f - 0.25) / 0.4); if (e < 1) { g.globalAlpha = 1 - e; g.fillStyle = AC.ghi; for (var i = 0; i < 6; i++) frame(g, t[0], t[1] - 10, i * PI / 3 + 0.3, function () { lens(g, 6, 12 + e * 34, 2.4); g.fill(); }); } }
-  g.globalAlpha = 1;
-} });
+// 기본은 한순간에 다섯 번, 각성은 따로 여섯 번. 창과 방패는 bronze.js에서 그린다.
 function achilles(sid, big) {
   if (!DS.SKILLS[sid]) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'achilles', own: 1,
-    cast: function (c) { cast0(c, AC.gold, 'back', 0.25, 3); c.sfx('swoosh'); },
-    beat: function (c) {
-      var T = tgt(c), n = big ? 6 : 5;
-      c.fx('achi_war', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, s: c.s0, n: n, big: big, dur: 1.2 });
-      for (var i = 0; i < n; i++) (function (i) { c.at(i * 0.9 / n + 0.12, function () { var p = T.id != null ? c.pos(T.id) : null, x = p ? p[0] : T.x, y = p ? p[1] : T.y;
-        if (i === n - 1) { c.fx('achi_gold', { x: c.o[0] + c.s0 * 0.9, y: c.o[1], tid: T.id, lx: x, ly: y, big: big, dur: 0.8 }); c.boom('crit').shake(big ? 0.4 : 0.3).stop(0.08).flash(AC.ghi, 0.25).light(x, y, 40, AC.gold, 0.85, 0.3); c.burst(x, y - 0.3, [AC.gold, AC.ghi, W], 10, { spd: 90, up: 20, life: 0.4, size: 3 }); }
-        else { c.sfx('slash').light(x, y, 22, AC.gold, 0.45, 0.1); c.burst(x, y - 0.3, [AC.gold, W, AC.tip], 3, { spd: 70, up: 12, life: 0.25, size: 2 }); } }); })(i);
-    } });
+    motion: big ? '두 말이 달려와 여섯 번 찌르기' : '창 다섯 자루를 한꺼번에 찌르기',
+    cast: function (c) { cast0(c, '#ffc54b', 'back', big ? .11 : .07, 3); c.sfx('swoosh'); DS.bronze.start(c, big); },
+    pulse: function (c) { DS.bronze.tap(c, false); },
+    beat: function (c, i, last) { DS.bronze.tap(c, last); },
+    cancel: function (c) { DS.bronze.cancel(c); }
+  });
 }
 achilles('w_achilles', false); achilles('w_achilles_x', true);
 

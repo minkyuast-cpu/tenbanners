@@ -1,5 +1,5 @@
 // 명품 필살기 (p): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   제갈량 · 을지문덕 · 전우치 · 마리 퀴리 · 아이작 뉴턴 · 요다 · 우영우 · 헤르미온느 · 진 그레이 · 사루만. 사람마다 한 장면을 따로 그린다
+//   제갈량 · 을지문덕 · 마리 퀴리 · 아이작 뉴턴 · 요다 · 우영우 · 헤르미온느 · 진 그레이 · 사루만. 사람마다 한 장면을 따로 그린다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -118,34 +118,6 @@ function euljimundeok(sid, big) {
     } });
 }
 euljimundeok('w_euljimundeok', false); euljimundeok('w_euljimundeok_x', true);
-
-// ───────── 전우치 · 부적 비 / 전우치전 ─────────
-//   보통: 노란 부적들이 팔랑팔랑 쏟아져 땅에 붙고, 0.8초 뒤 하나하나 붉게 터진다. 끝나면 전우치는 구름을 타고 옮긴다. 각성: 커다란 부적 한 장이 함께 내려와 마지막에 크게 터진다
-var JW = { pap: '#f4d860', papD: '#c8a830', ink: '#c8201c', cloud: '#f4f4f8', cloudD: '#b8bccc' };
-function card(g, k, a) { g.globalAlpha = a; g.fillStyle = JW.papD; g.fillRect(-3.4 * k, -6 * k, 6.8 * k, 12 * k); g.fillStyle = JW.pap; g.fillRect(-3 * k, -5.6 * k, 6 * k, 11.2 * k); g.strokeStyle = JW.ink; g.lineWidth = 0.9 * k; g.beginPath(); g.moveTo(0, -4.6 * k); g.lineTo(-1.6 * k, -2 * k); g.lineTo(1.6 * k, 0); g.lineTo(-1.6 * k, 2 * k); g.lineTo(0, 4.4 * k); g.moveTo(-2 * k, -4 * k); g.lineTo(2 * k, -4 * k); g.stroke(); }
-X.kind('jw_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 팔랑이며 내려와 땅에 붙는 부적 → p.tb 에 터진다
-  var el = f * p.dur, n = p.lean ? 8 : 14, i;
-  for (i = 0; i < n; i++) { var t0 = hs(i, 2) * 0.35, q = u01((el - t0) / 0.4), t = hs(i, 3) * TAU, d = p.r * Math.sqrt(hs(i, 5)), bx = x + cos(t) * d + sin(el * 6 + i) * 5 * (1 - q), by = y + sin(t) * d * 0.45 - 60 * (1 - q), bo = u01((el - p.tb - hs(i, 7) * 0.12) / 0.15);
-    if (q <= 0) continue; if (bo) { dot(g, bx, by - 3, 8 * bo, JW.ink, (1 - bo) * 0.8); dot(g, bx, by - 3, 4 * bo, JW.pap, 1 - bo); continue; }
-    frame(g, bx, by - 3, q < 1 ? sin(el * 9 + i) * 0.8 : (hs(i, 8) - 0.5) * 0.6, function () { if (q >= 1) g.scale(1, 0.5); card(g, 1.2, 1); }); }
-  if (p.m) { var q2 = out(u01(el / 0.6)), bo2 = u01((el - p.tb) / 0.35); if (!bo2) frame(g, x, y - 34 * (1 - q2) - 26, V.calmN ? 0 : sin(el * 3) * 0.15, function () { card(g, 4, q2); }); else { dot(g, x, y - 20, 44 * out(bo2), JW.ink, (1 - bo2) * 0.9); dot(g, x, y - 20, 28 * out(bo2), JW.pap, 1 - bo2); dot(g, x, y - 20, 12 * out(bo2), W, 1 - bo2); } }
-  g.globalAlpha = 1;
-} });
-X.kind('jw_cloud', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 발밑에 피어나는 구름
-  var q = out(f * 3), a = f < 0.6 ? 1 : (1 - f) / 0.4, t = follow(V, p), i; x = t[0]; y = t[1] + 4;
-  for (i = 0; i < 5; i++) { var cx = x + (i - 2) * 7 * q, cy = y + 2 - abs(i - 2) * -1.5 - f * 10; oval(g, cx, cy + 1.5, 7 * q, 4 * q, JW.cloudD, a); oval(g, cx, cy, 6.4 * q, 3.8 * q, JW.cloud, a); }
-  g.globalAlpha = 1;
-} });
-function jeonwoochi(sid, big) {
-  ult(sid, big, 'jeonwoochi', { col: JW.pap, pose: 'shake', snd: 'chant',
-    beat: function (c, i, last, T, B, L) {
-      var x = c.cx, y = c.cy;
-      if (!last) { c.fx('jw_rain', { x: x, y: y + 0.2, r: 34, m: big ? 1 : 0, tb: B[L] - B[0], lean: c.lite, dur: B[L] + 0.4 }); c.sfx('flip'); return; }
-      c.boom('boom').shake(big ? 0.4 : 0.26).stop(0.05).light(x, y, 60, JW.ink, 0.7, 0.45); if (big) c.flash(JW.pap, 0.08);
-      c.burst(x, y - 0.4, [JW.pap, JW.ink, '#ffffff'], big ? 18 : 12, { spd: 70, up: 30, life: 0.5 }); c.fx('jw_cloud', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, dur: 1 });
-    } });
-}
-jeonwoochi('w_jeonwoochi', false); jeonwoochi('w_jeonwoochi_x', true);
 
 // ───────── 마리 퀴리 · 라듐 / 폴로늄 ─────────
 //   보통: 겨눈 자리 위에서 빛나는 유리 플라스크가 깨지며, 푸르스름한 초록 빛이 터지고 원자 궤도 셋이 돌며 번진다. 각성: 더 큰 원자와 사방으로 뻗는 빛살

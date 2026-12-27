@@ -2,7 +2,9 @@
 'use strict';
 module.exports=async function(p,shot,L){
   await L.newGame(p,{cls:'inf',hero:'seongdol'});await L.closeAll(p);
-  const result=await p.evaluate(inherit=>{
+  const progress=require('../docs/ultimate-progress.json');
+  L.assert(new Set(progress.map(w=>w.id)).size===progress.length,'개별 작업 중복 없음');
+  const result=await p.evaluate(({inherit,progress})=>{
     const D=DS,M=D.ultMotion,A=D.direction,heroes=Object.values(D.WI),save=JSON.stringify(D.G.save),err=D.skfx.stat.err;
     const cv=document.createElement('canvas'),v=new D.View(cv),g=cv.getContext('2d',{willReadFrequently:true});
     cv.width=192;cv.height=160;v.onScreen=()=>true;v.sfx=()=>{};
@@ -71,11 +73,15 @@ module.exports=async function(p,shot,L){
         }
       }
     }
+    for(const w of progress){
+      if(!D.WI[w.id]||D.WI[w.id].cls!==w.cls||!M.solo[w.id]||!D.NOTES.some(n=>n.ver===w.version))
+        bad.push(w.id+' 기록과 기술 불일치');
+    }
     return {bad:bad.slice(0,15),n:heroes.length,shown,seq,counts,solo,draws:draws.size,pictures:pictures.size,
       errors:D.skfx.stat.err-err,stable:save===JSON.stringify(D.G.save)};
-  },process.env.INHERITED==='1');
+  },{inherit:process.env.INHERITED==='1',progress});
   console.log(JSON.stringify(result));
   L.assert(!result.bad.length&&result.n===result.shown&&result.n>=390&&result.seq>0,'기본과 각성, 마지막 타격, 중단, 가벼운 효과');
-  L.assert(result.solo===16&&result.pictures===16&&Object.keys(result.counts).length===10&&result.draws>=36,'열 가지 동작과 열여섯 사람의 서로 다른 연출');
+  L.assert(result.solo>=Math.max(16,progress.length)&&result.pictures===result.solo&&Object.keys(result.counts).length===10&&result.draws>=36,'열 가지 동작과 위인별로 서로 다른 연출');
   L.assert(!result.errors&&result.stable,'그림 오류와 저장 변경 없음');
 };

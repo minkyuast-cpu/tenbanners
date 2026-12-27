@@ -1,5 +1,5 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 아서 = 누운 큰 칼과 원탁, 계백 = 등을 맞댄 결사대, 유비 = 세 무기와 초가집, 카이사르 = 강 건너기와 군단,
+//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 계백 = 등을 맞댄 결사대, 유비 = 세 무기와 초가집, 카이사르 = 강 건너기와 군단,
 //   존 스노우 = 흰 늑대와 긴 밤의 눈, 척준경 = 꺾이는 창의 숲, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -60,28 +60,7 @@ both(function (big) {
     } });
 });
 
-// ───────── 아서 왕 · 누운 큰 칼과 원탁 ─────────
-var AR = { gold: '#ffd24f', pale: '#fffce6', blue: '#5f8dff', deep: '#28407f', wood: '#7b5230', dark: '#4a2f1b' }, ARC = [AR.gold, AR.gold, AR.pale, AR.blue, AR.deep];
-// 빛의 큰 칼이 길을 따라 쑥 뻗는다. p.sw 이면 뻗은 채로 위에서 내려긋는다
-X.kind('arthur_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(f * 4), a = f < 0.55 ? 1 : (1 - f) / 0.45, r = p.sw ? p.sw * (1 - X.ease(u01(f * 3.4))) : 0; at(g, x, y - 5, p.a + r, [1, 1], function () { if (r) { g.globalAlpha = 0.35 * a; g.fillStyle = AR.gold; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, p.len, 0, p.sw - r, p.sw < 0); g.fill(); } g.translate(9 + (p.sw ? 0 : (q - 1) * p.len * 0.5), 0); sword(g, a, p.len * (p.sw ? 1 : 0.4 + 0.6 * q), p.w, ARC); }); g.globalAlpha = 1;
-} });
-// 원탁: 둥근 상 둘레에 열두 자루. p.go 에 칼들이 길로 날아간다
-X.kind('arthur_table', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, u = out(el * 6), a = 1 - u01((el - 0.5) * 3), i, q = X.ease(u01((el - p.go) / 0.34)); g.save(); g.translate(x, y + 3); g.scale(1, 0.62); g.globalAlpha = a * 0.55; [[AR.dark, 40], [AR.gold, 37], [AR.wood, 35], [AR.gold, 14], [AR.dark, 12]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, C[1] * u, 0, 7); g.fill(); }); g.restore();
-  for (i = 0; i < 12; i++) { var z = i / 12 * PI * 2, X0 = cos(z) * 38 * u, Y0 = 3 + sin(z) * 24 * u - 8 * u, d = p.len * (0.45 + 0.6 * hs(i, 3)), X1 = cos(p.a) * d - sin(p.a) * (i - 5.5) * 3.4, Y1 = sin(p.a) * d + cos(p.a) * (i - 5.5) * 3.4, r = z + PI, dr = Math.atan2(sin(p.a - r), cos(p.a - r)); at(g, x + X0 + (X1 - X0) * q, y + Y0 + (Y1 - Y0) * q, r + dr * u01(q * 3), 1, function () { sword(g, (1 - u01((el - p.go - 0.28) * 6)) * u, 20, 1.7, ARC); }); } g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('arthur', big, {
-    cast: function (c) { open(c).dim(big ? 1.5 : 1.2).castPose(AR.gold).sfx('leap').light(c.ux, c.uy, 42, AR.gold, 0.65, 0.5); if (big) c.fx('arthur_table', { x: c.ux, y: c.uy, a: c.a0, len: 96, go: 0.12, dur: 0.85 }); else c.pose('back', 0.18, 6); },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, big ? 3.4 : 2.8), cols = [AR.gold, AR.pale, AR.blue], w = -c.s * 1.5; if (!c.calm) c.lunge(cos(a), sin(a));
-      if (!last) { if (!big) c.fx('arthur_blade', { x: c.o[0], y: c.o[1], a: a, len: 78, w: 6, dur: 0.42 }); c.sfx(big ? 'slash' : 'soroCut').shake(0.16); chips(c, cols); c.at(0.2, function () { c.pose('back', 0.2, 7); }); return; }
-      c.fx('arthur_blade', { x: c.o[0], y: c.o[1], a: a, sw: big ? 0 : w, len: big ? 98 : 84, w: big ? 11 : 8, dur: big ? 0.85 : 0.7 }); bang(c, big, 'yoruCut', m[0], m[1], AR.pale, cols, a, 1.2);
-      c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: big ? 96 : 76, w: 2.3, c: AR.gold, c2: AR.pale, grow: 0.12, dur: 2.2 }); if (big) c.wash(AR.deep, 0.08, 0.8).streak(8, a, AR.gold, 0.4, 0.25);
-      c.at(0.25, function () { c.ring(c.o[0], c.o[1], big ? 50 : 34, AR.blue, { dur: 0.5, rise: 6 }).sfx('shield'); });
-    } });
-});
+// 아서 왕의 엑스칼리버와 원탁의 맹세는 roundtable.js에서 그린다.
 
 // ───────── 계백 · 등을 맞댄 결사대 ─────────
 var GY = { ink: '#2b1012', red: '#c8302c', ember: '#ff8a3c', steel: '#e9dccb', pale: '#fff0d0', dust: '#a8764a' };

@@ -127,29 +127,7 @@ function pan(sid, big) {
     } });
 }
 
-// ───────── 선녀 · 하늘 춤의 긴 띠 / 날개옷을 되찾아 떠오른다 ─────────
-var SN = { pink: '#ff9cc0', rose: '#e0608c', jade: '#8fe8d0', white: '#fffafc', gold: '#ffe08a', hair: '#2a1c2c', skin: '#fbdcc4', lav: '#c8b4ff' };
-X.kind('sun_dance', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 치마가 도는 춤추는 사람 (얇게 비친다)
-  var el = f * p.dur, a = min(1, f * 6) * min(1, (1 - f) * 5) * 0.92, w = V.calmN ? 0.3 : sin(el * 5), up = p.up * X.ease(sg(f, 0.2,0.75)), i, fl = V.calmN ? 0 : sin(el * 7) * 0.12, s; put(g, x, y + 4 - up, p.sz, p.sz, w * 0.05, function () { g.globalAlpha = a;
-    if (p.wing) for (i = -1; i <= 1; i += 2) { g.save(); g.scale(i, 1); g.rotate(-fl); [[SN.lav, 1.08],[SN.white, 1]].forEach(function (m) { s = m[1]; g.globalAlpha = a * 0.85; g.fillStyle = m[0]; g.beginPath(); g.moveTo(3,-40); g.bezierCurveTo(24 * s, -84 * s, 64 * s, -82 * s, 74 * s, -58 * s); g.quadraticCurveTo(60,-56,62,-40); g.quadraticCurveTo(48,-42,47,-26); g.quadraticCurveTo(34,-30,30,-14); g.quadraticCurveTo(18,-24,3,-30); g.closePath(); g.fill(); }); g.strokeStyle = SN.pink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(5,-38); g.quadraticCurveTo(36,-66,66,-56); g.moveTo(5,-36); g.quadraticCurveTo(34,-48,54,-40); g.moveTo(5,-34); g.quadraticCurveTo(24,-36,38,-27); g.stroke(); g.restore(); }
-    g.globalAlpha = a; g.fillStyle = SN.rose; g.beginPath(); g.moveTo(-5,-28); g.quadraticCurveTo(-12,-10,-23 - w * 4,2); g.quadraticCurveTo(-10,8 + w * 2,0,3); g.quadraticCurveTo(12,8 - w * 2,23 - w * 4,2); g.quadraticCurveTo(12,-10,5,-28); g.fill(); g.fillStyle = SN.pink; g.beginPath(); g.moveTo(-3,-28); g.quadraticCurveTo(-7,-10,-14 - w * 4,3); g.lineTo(-3 - w * 3,4); g.quadraticCurveTo(0,-12,0,-28); g.moveTo(2,-28); g.quadraticCurveTo(3,-10,7 - w * 3,4); g.lineTo(16 - w * 4,3); g.quadraticCurveTo(8,-10,4,-28); g.fill();
-    for (i = -1; i <= 1; i += 2) { s = i * w; poly(g, SN.white, [[i * 4,-40],[i * 22,-46 - s * 9],[i * 32,-44 - s * 14],[i * 30,-32 - s * 12],[i * 18,-34 - s * 5],[i * 5,-31]]); poly(g, SN.jade, [[i * 30,-45 - s * 13],[i * 34,-44 - s * 14],[i * 32,-31 - s * 12],[i * 28,-32 - s * 12]]); } poly(g, SN.white, [[-6,-41],[6,-41],[6,-27],[-6,-27]]); poly(g, SN.rose, [[-1,-36],[2,-36],[4,-16],[0,-22],[-3,-15]]); g.strokeStyle = SN.hair; g.lineWidth = 3; ell(g, -6,-57,4,5.4); g.stroke(); ell(g, 6,-57,4,5.4); g.stroke(); disc(g, SN.hair, 0,-49,7.4,7.6); disc(g, SN.skin, 0,-47,5.4,6); poly(g, SN.hair, [[-6,-48],[-4,-54],[0,-55],[4,-54],[6,-48],[0,-52]]); disc(g, SN.gold, 0,-57,2.4); });
-} });
-X.kind('sun_silk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 몸 둘레를 감아 도는 긴 비단 띠
-  var el = f * p.dur, a = f > 0.72 ? (1 - f) / 0.28 : min(1, f * 8), r = p.r * out(f * 3.2), k = p.b + (V.calmN ? 0 : el * p.w), i, j, P, B, u; y -= 2; P = []; for (i = 0; i <= 18; i++) { u = i / 18; j = k - u * 4.4; P.push([x + cos(j) * r * (1 - u * 0.35), y + sin(j) * r * 0.5 * (1 - u * 0.35) - p.z - u * 26 + sin(u * 11 - el * 8) * 3]); } B = P.map(function (q) { return [q[0], q[1] + 3]; }); g.globalAlpha = a * 0.7; g.fillStyle = p.c2; band(g, B, function (v) { return p.h * (0.35 + 0.65 * Math.abs(cos(v * 6 + 0.5))) * (1 - v * 0.5); }); g.globalAlpha = a; g.fillStyle = p.c; band(g, P, function (v) { return p.h * (0.35 + 0.65 * Math.abs(cos(v * 6))) * (1 - v * 0.5); }); g.globalAlpha = 1;
-} });
-X.kind('sun_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 띠가 여덟 갈래로 고리를 지으며 꽃처럼 펴진다
-  var o = out(f * 2.6), a = f > 0.5 ? (1 - f) * 2 : 1, n = p.n, i, j, P, b, t, R, tw = V.calmN ? 0 : f * 0.5; y -= 4; for (i = 0; i < n; i++) { b = i / n * PI * 2 + p.b + tw; P = []; for (j = 0; j <= 10; j++) { t = j / 10; R = p.r * o * sin(PI * t) * 1.1; j === 10 && (R = 0); var c = b + (t - 0.5) * PI * 1.7 / n; P.push([x + cos(c) * R, y + sin(c) * R * 0.62]); } g.globalAlpha = a; g.fillStyle = [p.c, SN.white, SN.jade][p.mono ? 0 : i % 3]; band(g, P, function (v) { return p.h * (0.4 + 0.6 * sin(PI * v)) * (1 - f * 0.5); }); } g.globalAlpha = 1;
-} });
-function sun(sid, big) {
-  reg(sid, 'seonnyeo', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1.2).castPose(SN.pink).sfx('chant'); },
-    beat: function (c) {
-      var x = c.o[0], y = c.o[1], go = big ? 1.15 : 0.8, S = [[SN.pink, SN.rose, 0,0,1],[SN.jade, '#4cae98', 2.1,7,1],[SN.white, SN.lav, 4.2,14,1]]; c.shake(0.14).stop(0.03).light(x, y, 38, SN.pink, 0.6,0.6).sfx('swoosh').fx('sun_bloom', { x: x, y: y, r: 38, n: 5, b: 0.3, h: 3, c: SN.pink, mono: 1, dur: 0.42 }); c.fx('sun_dance', { x: x, y: y - 0.6, sz: big ? 1.15 : 0.95, up: big ? 42 : 12, wing: big, dur: go + (big ? 0.85 : 0.6) });
-      S.forEach(function (q, i) { c.at(0.12 + i * 0.08, function () { c.fx('sun_silk', { x: x, y: y, r: big ? 58 : 45, b: q[2], z: q[3], c: q[0], c2: q[1], h: big ? 5.4 : 4.4, w: 6.4 * c.s0, dur: go - 0.1 }); }); }); [0.3,0.55].forEach(function (t) { c.at(t, function () { c.sfx('swoosh'); c.hits(function (hx, hy) { c.burst(hx, hy - 0.4, [SN.pink, SN.white, SN.jade], 3, { spd: 60, up: 40, grav: 50, life: 0.6, size: 2 }); }, 5); }); });
-      c.at(go, function () { c.boom('heal').shake(big ? 0.3 : 0.22).stop(big ? 0.07 : 0.05).flash(SN.white, big ? 0.09 : 0.06).light(x, y, 44, SN.pink, 0.75,0.6); if (big) c.wash(SN.lav, 0.1,0.9); c.fx('sun_bloom', { x: x, y: y, r: big ? 70 : 50, n: 8, b: 0, h: big ? 5 : 4, c: SN.pink, dur: big ? 0.95 : 0.75 }); c.burst(x, y - 0.6, [SN.pink, SN.white, SN.jade, SN.gold], big ? 22 : 14, { spd: 90, up: 80, grav: 70, life: 0.9, size: 2.3 }); pals(c, 6).forEach(function (q) { c.burst(q[0], q[1] - 0.4, [SN.jade, SN.white], 3, { spd: 24, up: 50, grav: -10, life: 0.7, size: 2 }); }); });
-    } });
-}
+// 선녀의 하늘 춤과 날개옷은 silkdance.js에서 그린다.
 
 // ───────── 알라딘 · 양탄자가 길을 가르고, 등잔에서 지니가 솟는다 / 더 큰 지니가 두 번 ─────────
 var AL = { red: '#c42a50', deep: '#6e1236', gold: '#ffcf50', blue: '#3f86e8', dark: '#1c3f94', lit: '#8ec8ff', skin: '#d8a070', purp: '#7c50d0' };
@@ -282,6 +260,5 @@ function eom(sid, big) {
 }
 
 davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true); pan('w_peterpan', false); pan('w_peterpan_x', true);
-sun('w_seonnyeo', false); sun('w_seonnyeo_x', true);
 alad('w_aladdin', false); alad('w_aladdin_x', true); sera('w_sera', false); sera('w_sera_x', true); kara('w_kara', false); kara('w_kara_x', true); john('w_johnny', false); john('w_johnny_x', true); eom('w_eomer', false); eom('w_eomer_x', true);
 })();

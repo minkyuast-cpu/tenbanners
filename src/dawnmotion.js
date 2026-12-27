@@ -34,14 +34,6 @@ solo('dalma',.65,1.03,'달려온 길을 거슬러 동료에게 돌아가는 달�
     for(i=0;i<7;i++)B.spark(g,x+cos(i*2.7)*h*23,y-10+sin(i*2.7)*h*14,2,sea,h);
   }
 });
-function swallow(g,x,y,r,s,a,c,l){
-  place(g,x,y,r,s);
-  poly(g,c,[3,0,-6,-2,-14,-8,-10,0,-14,6,-4,2,9,0]);
-  poly(g,l,[9,0,-2,-2,-10,0,-4,2]);
-  poly(g,c,[4,-1,-10,12*a,-4,-2,-9,-12*a]);
-  poly(g,l,[4,-1,-9,-12*a,-3,-2]);
-  g.restore();
-}
 // 키를 꺾은 방향으로 물고기 두 마리가 수면을 깨고 서로를 넘는다.
 solo('haesol',.03,.8,'거꾸로 도는 물살을 뛰어넘는 물고기 한 쌍',function(g,p,t){
   for(var j=0;j<2;j++){
@@ -108,27 +100,6 @@ solo('nol',.72,1.37,'수평선의 불씨가 모여 날아오르는 불새',funct
   poly(g,ivory,[0,8,-3,-1,0,-10,3,-1]);poly(g,gold,[1,-13,10,-10,1,-9]);
   oval(g,0,-13,1,1,ink);
   g.restore();
-});
-// 종소리가 한 집씩 문을 열고 지붕 위의 새들을 깨운다.
-solo('bitna',.28,1.31,'차례로 문을 여는 이웃과 지붕에서 날아오르는 새들',function(g,p,t){
-  for(var i=0;i<7;i++){
-    var x=p.x+(i-3)*16,y=p.y-12+3*cos(i*7),f=out(5*t-.26*i),u=ramp((t-.052*i-.09)*4);
-    if(!f)continue;
-    place(g,x,y,0,f);
-    g.fillStyle=i%2?'#5e4563':'#354671';g.fillRect(-7,-13,14,13);
-    poly(g,ink,[-10,-12,-1,-21,10,-12,6,-10,-6,-10]);
-    poly(g,i%2?coral:'#a95d4e',[-9,-13,0,-20,9,-13,0,-15]);
-    B.line(g,-9,-13,0,-20,1,ivory,u);
-    g.fillStyle=gold;g.fillRect(-4*u,-9,8*u,9);
-    g.fillStyle=ivory;g.fillRect(-1.5*u,-8,3*u,8);
-    if(u) {
-      B.glow(g,0,-4,14,gold,u*.78);
-      poly(g,'#ffd17652',[-4*u,0,4*u,0,11*u,11*u,-9*u,11*u]);
-    }
-    g.restore();
-    var fly=sat((t-.21-i*.055)*2.1);
-    if(fly>0&&fly<1)swallow(g,x+19*fly,y-21-24*fly,-.56,.38*(1-.35*fly),sin(16*fly),ink,ivory);
-  }
 });
 // 별을 이은 선이 고래의 등으로 옮겨 붙는다. 꼬리, 지느러미, 물기둥은 한 박자씩 어긋난다.
 M.whaleStars=[-20,1,-10,-1,-3,-7,5,0,12,-8,17,-7];

@@ -688,6 +688,10 @@ V.handle = function (evs) {
   for (bi = 0; bi < evs.length; bi++) { be = evs[bi];
     // 이번 묶음의 실제 타격만 센다. 예고 칸, 빗나간 공격, 같은 사람의 다음 평타는 빼고 사건 원본은 그대로 둔다.
     if (be.t === 'skill' || be.t === 'ultPulse' || be.t === 'beat' || be.t === 'atk' || be.t === 'seqEnd') {
+      // 분노의 창은 다섯 타를 한순간에 낸다. 쓰러진 뒤 옮겨 꽂은 자리도 화면용 사본에만 적는다.
+      if (be.t === 'skill' && (be.sk === 'w_achilles' || be.sk === 'xu_w_achilles') && DS.bronze) {
+        evs = evs.slice(); evs[bi] = DS.bronze.flurry(evs, bi);
+      }
       var fx = (be.t === 'ultPulse' || be.t === 'beat' || (be.t === 'skill' && !be.qid)) && DS.SKFX && DS.SKFX[be.sk];
       volley = fx && fx.own ? { e: be, count: 0, tag: {}, delay: fx.numberDelay } : null;
     } else if (volley && be.t === 'hit' && be.by === volley.e.id && be.type !== 'reflect' && be.type !== 'poison' && be.type !== 'burn') {
@@ -698,7 +702,12 @@ V.handle = function (evs) {
     bk = bc + '|' + be.s; bg = bg || {}; (bg[bk] || (bg[bk] = [])).push(be);
   }
   if (bg) for (bk in bg) { if (bg[bk].length < 3) continue; try { this.buffAll(bk.split('|')[0], bk.split('|')[1], bg[bk]); } catch (x) {} }
-  evs.forEach(function (e, i) { try { self.handle1(e, sim, hits && hits[i]); } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fx:' + e.t); } });      // r30: 사건 하나의 그림 오류가 나머지를 막지 않게
+  evs.forEach(function (e, i) { try {
+    self.handle1(e, sim, hits && hits[i]);
+    // 선녀의 마지막 타격 뒤에 실제로 회복하거나 날아오른 동료만 잇는다.
+    if (e.t === 'beat' && e.last && self.skSeq && self.skSeq[e.qid] && self.skSeq[e.qid].silk)
+      DS.silkGifts(self.skSeq[e.qid], evs, i);
+  } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fx:' + e.t); } });      // r30: 사건 하나의 그림 오류가 나머지를 막지 않게
 };
 V.buffAll = function (cid, st, list) {
   var cv = this.vu[cid], cu = cv && cv.u, i, v, n = 0, sim = this.sim; if (!cu) return;

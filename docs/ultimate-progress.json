@@ -12,5 +12,12 @@
   {"id":"seongdol","cls":"inf","version":"8.7.9"},
   {"id":"narae","cls":"fly","version":"8.7.9"},
   {"id":"nol","cls":"arc","version":"8.7.9"},
-  {"id":"onyu","cls":"mon","version":"8.7.9"}
+  {"id":"onyu","cls":"mon","version":"8.7.9"},
+  {"id":"bitna","cls":"cle","version":"8.7.10"},
+  {"id":"muyeong","cls":"sha","version":"8.7.10"},
+  {"id":"achilles","cls":"pike","version":"8.7.10"},
+  {"id":"jeonwoochi","cls":"mag","version":"8.7.10"},
+  {"id":"arthur","cls":"inf","version":"8.7.10"},
+  {"id":"seonnyeo","cls":"fly","version":"8.7.10"},
+  {"id":"jangbogo","cls":"mar","version":"8.7.10"}
 ]
