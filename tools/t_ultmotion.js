@@ -76,6 +76,6 @@ module.exports=async function(p,shot,L){
   },process.env.INHERITED==='1');
   console.log(JSON.stringify(result));
   L.assert(!result.bad.length&&result.n===result.shown&&result.n>=390&&result.seq>0,'기본과 각성, 마지막 타격, 중단, 가벼운 효과');
-  L.assert(result.solo===10&&result.pictures===10&&Object.keys(result.counts).length===10&&result.draws>=34,'열 가지 동작과 새벽 열 사람의 서로 다른 연출');
+  L.assert(result.solo===12&&result.pictures===12&&Object.keys(result.counts).length===10&&result.draws>=34,'열 가지 동작과 열두 사람의 서로 다른 연출');
   L.assert(!result.errors&&result.stable,'그림 오류와 저장 변경 없음');
 };

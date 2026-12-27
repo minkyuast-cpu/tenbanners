@@ -36,5 +36,5 @@ DS.blWhen = function (names, cb) {
   wait.forEach(function (o) { o.cbs.push(function () { if (--left === 0 && cb) cb(); }); });
   return false;
 };
-if (typeof document !== 'undefined') setTimeout(function () { try { ['sc-moon', 'sc-castle', 'sc-cloud'].forEach(load); } catch (e) {} }, 0);      // 첫 화면 것은 미리 읽어 둔다
+if (typeof document !== 'undefined') setTimeout(function () { try { ['sc-moon', 'sc-castle', 'sc-cloud', 'fx-palmwind'].forEach(load); } catch (e) {} }, 0);      // 첫 화면 것은 미리 읽어 둔다
 })();

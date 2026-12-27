@@ -78,7 +78,7 @@ function guide(failed, then) {
   var title = failed ? '전체화면을 켤 수 없어요' : '앱으로 설치', out = outside(), to = ios ? 'Safari' : /KAKAOTALK/i.test(ua) ? '브라우저' : 'Chrome';
   var o = DS.ui.sheet(title, function () {
     var note = embedded ? '<p class="ph-inside">다른 앱 안에서 열었어요. 여기서는 설치할 수 없어요. '+(out ? '아래 단추를 누르면 '+to+'에서 열려요.' : '게임 주소를 복사해 '+(ios ? 'Safari' : 'Chrome')+'에서 열어 주세요.')+'</p>' : '';
-    return '<div class="ph-steps"><div class="ph-icon"><img src="icon-192.png" alt="" width="48" height="48"><div><b>따끄쎄이버</b><span>설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.</span></div></div>'+
+    return '<div class="ph-steps"><div class="ph-icon"><img src="icon-192.png?v=saber1" alt="" width="48" height="48"><div><b>따끄쎄이버</b><span>설치한 아이콘으로 열면 주소창 없이 즐길 수 있어요.</span></div></div>'+
       note+'<ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
       '<p class="ph-save">브라우저와 앱의 저장이 다를 수 있어요. 하던 판이 있다면 먼저 계정에 저장하고 같은 계정으로 로그인하세요.</p>'+
       '<input aria-label="게임 주소" readonly hidden></div>';

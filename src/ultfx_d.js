@@ -161,48 +161,25 @@ function wukong(sid, big) {
 }
 wukong('w_sunwukong', false); wukong('w_sunwukong_x', true);
 
-// ───────── 사이타마 · 오래 조용하다. 땀 한 방울. 그리고 단 한 방 (각성은 뒤의 하늘까지 갈라진다) ─────────
-var ST = { suit: '#ffe45c', glove: '#d8342c', cape: '#f4f0e8', sky: '#c8d4e8', cloud: '#e8ecf4' };
-X.kind('saita_wait', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01((f - 0.35) / 0.3), a = X.env(f, 0.1, 0.1), e;
-  if (q > 0 && q < 1) { g.globalAlpha = a * sin(PI * q); g.fillStyle = '#8ad0ff'; blob(g, x + p.s * 6, y - 18 + q * 4, 1.4, 2); g.fill(); g.fillRect(x + p.s * 6 - 0.5, y - 21 + q * 4, 1, 1.6); }
-  if (f > 0.72) { e = u01((f - 0.72) / 0.28); g.globalAlpha = a * e; g.fillStyle = W; g.fillRect(x + p.s * 2 - 4 * e, y - 11, 8 * e, 1); }
-  g.globalAlpha = 1;
-} });
-X.kind('saita_hit', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var A = aim(V, p, x, y), L = p.big ? 260 : 170, k = out(f / 0.12), w = (p.big ? 9 : 6) * (f < 0.3 ? 1 : 1 - (f - 0.3) / 0.7), a = f < 0.75 ? 1 : (1 - f) / 0.25;
-  frame(g, x, y - 6, A.a, function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = ST.sky; lens(g, 0, L * k, w * 3.2); g.fill();
-    g.globalAlpha = a; g.fillStyle = W; lens(g, 2, L * k, w); g.fill(); g.fillStyle = ST.suit; lens(g, 4, L * k * 0.8, w * 0.4); g.fill();
-    if (f < 0.4) { g.translate(A.D - 4, 0); fist(g, 2.2, ST.glove, '#6a1418', a * (1 - f / 0.4), W); }
+// 힘을 모으는 동안에는 방향만 보여 주고, 주먹이 닿으면 그 자리에 바람길을 낸다.
+function saita(sid,big){
+  var S=DS.SKILLS[sid];if(!S)return;
+  U.combo(sid,{beats:[big?1.15:.95],w:[1],desc:S.desc});
+  X.reg(sid,{tier:big?5:4,guest:'saita',own:1,
+    cast:function(c){cast0(c,'#ffe1bc','sink',.2,1);DS.palmWind.open(c,false);},
+    beat:function(c){
+      var T=tgt(c);
+      if(!c.calm)c.lunge(c.dx,c.dy);
+      DS.palmWind.land(c,T,false,big,true,0);
+      c.boom('punch').shake(big?.45:.32).stop(big?.09:.07).flash(W,big?.08:.05).light(T.x,T.y,big?36:26,W,.77,.21);
+      c.fx('crack',{x:T.x,y:T.y+.3,r:big?30:22,n:7,c:'#ffe45c',dur:1.45});
+      c.spray(T.x,T.y-.2,[W,'#d7e9ff','#da7a4a'],big?12:7,c.ang,.28,{spd:170,up:16,life:.5,size:2});
+      if(big)c.at(.2,function(){c.sfx('wind');});
+    },
+    cancel:function(c){DS.palmWind.cancel(c);}
   });
-  g.globalAlpha = 1;
-} });
-X.kind('saita_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var gap = out(u01((f - 0.05) / 0.4)) * 40, a = X.env(f, 0.05, 0.35), top = y - 58, i, cx;
-  g.globalAlpha = a * 0.9; g.fillStyle = ST.cloud;
-  for (i = 0; i < 6; i++) { cx = x - 130 + i * 52; blob(g, cx + (cx < x ? -gap : gap), top + (i % 2) * 6, 30, 12); g.fill(); }
-  g.globalAlpha = a * 0.8; g.fillStyle = '#7ab0ff'; g.fillRect(x - gap * 0.9, top - 14, gap * 1.8, 30);
-  g.globalAlpha = 1;
-} });
-function saita(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  U.combo(sid, { beats: [big ? 1.15 : 0.95], w: [1], desc: S.desc });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'saita', own: 1,
-    cast: function (c) { cast0(c, ST.cape, 'sink', 0.2, 1); c.fx('saita_wait', { x: c.ux, y: c.uy, s: c.s0, dur: B[0] }); },
-    beat: function (c) {
-      var T = tgt(c);
-      if (!c.calm) c.lunge(c.dx, c.dy).ghost(-c.dx * 0.5, -c.dy * 0.5, ST.cape, 0.25, 0.4);
-      c.fx('saita_hit', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, big: big, dur: big ? 0.9 : 0.65 });
-      c.boom('punch').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(W, big ? 0.1 : 0.08).light(T.x, T.y, big ? 44 : 36, W, 0.85, 0.3);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 40 : 28, w: 4, c: W, dur: 0.5 });
-      c.fx('crack', { x: T.x, y: T.y + 0.3, r: big ? 30 : 22, n: 7, c: ST.suit, dur: 2.2 });
-      c.spray(T.x, T.y - 0.2, [W, ST.sky, '#8a8a96'], big ? 14 : 9, c.ang, 0.35, { spd: 170, up: 16, life: 0.5, size: 2 });
-      if (big) { c.fx('saita_sky', { x: T.x, y: T.y, dur: 1.6 }); c.at(0.2, function () { c.sfx('wind'); }); }
-    } });
 }
-saita('w_saita', false); saita('w_saita_x', true);
+saita('w_saita',false);saita('w_saita_x',true);
 
 // ───────── 올마이트 · 김을 뿜으며 부풀고, 앞으로 큰 바람의 주먹 (각성은 하늘에서 한 번 더 내리꽂는다) ─────────
 var AM = { blue: '#2f5fb8', red: '#d8342c', gold: '#f2c84a', wind: '#e4f2ff', skin: '#f2d6b0' };
@@ -283,44 +260,27 @@ function jotaro(sid, big) {
 }
 jotaro('w_jotaro', false); jotaro('w_jotaro_x', true);
 
-// ───────── 네테로 · 두 손을 모으면 뒤에 금빛 큰 형상, 하늘에서 큰 손바닥 둘과 큰 주먹 하나 (각성은 손이 더 크고 마지막에 빛기둥) ─────────
-var NT = { gold: '#ffd24a', deep: '#a8701c', pale: '#fff4c8', robe: '#f4f0e8' };
-function palm(g, s, a, fistOn) {
-  g.globalAlpha = a * 0.3; g.fillStyle = NT.pale; blob(g, 0, 0, 9 * s, 8 * s); g.fill();
-  g.globalAlpha = a; g.fillStyle = NT.deep; blob(g, 0, 0, 6.4 * s, 6 * s); g.fill(); g.fillStyle = NT.gold; blob(g, 0, 0, 5.6 * s, 5.2 * s); g.fill();
-  if (fistOn) { g.fillStyle = NT.deep; [-3, 0, 3].forEach(function (k) { g.fillRect(-4 * s, k * s - 0.4 * s, 8 * s, 0.8 * s); }); return; }
-  [-3.9, -1.3, 1.3, 3.9, -6.4].forEach(function (k, i) { var L = i === 4 ? 9 : i === 1 || i === 2 ? 12.5 : 11; g.save(); g.translate(i === 4 ? 0 : 3 * s, k * s); if (i === 4) g.rotate(-0.8); g.fillStyle = NT.deep; lens(g, 0, L * s, 1.5 * s); g.fill(); g.fillStyle = NT.gold; lens(g, 0.6 * s, (L - 0.8) * s, 1 * s); g.fill(); g.restore(); });      // 앞으로 뻗은 손가락 넷과 엄지
+// 손바닥을 펼친 뒤 마지막 주먹은 마지막 판정에서만 내려온다. 그림은 palmwind.js.
+function netero(sid,big){
+  var S=DS.SKILLS[sid];if(!S||!S.beats)return;
+  X.reg(sid,{tier:big?5:4,guest:'ali',own:1,
+    cast:function(c){
+      cast0(c,'#ffcd55','sink',S.beats[1]-.1,2);
+      c.sfx('holy');DS.palmWind.open(c,true);
+    },
+    beat:function(c,i,last){
+      var T=tgt(c);
+      if(!i){c.light(c.o[0],c.o[1]-.6,24,'#ffd468',.43,.36);return;}
+      DS.palmWind.land(c,T,true,big,last,i);
+      if(!last){c.sfx('slam').shake(.13).light(T.x,T.y,18,'#ffe9a4',.44,.13);return;}
+      c.boom('quakeHit').shake(big?.45:.3).stop(big?.08:.06).light(T.x,T.y,big?34:25,'#ffe8ac',.62,.23);
+      c.fx('crack',{x:T.x,y:T.y+.3,r:big?30:22,n:7,c:'#ffbc47',dur:1.3});
+      c.burst(T.x,T.y,['#d57453','#ffd46e',W],big?9:5,{spd:48,up:55,life:.55,grav:150,size:2});
+    },
+    cancel:function(c){DS.palmWind.cancel(c);}
+  });
 }
-X.kind('netero_idol', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.12, 0.25) * 0.5, up = out(f / 0.3), i, h = (p.big ? 56 : 44) * up;
-  g.globalAlpha = a; g.fillStyle = NT.gold; blob(g, x - p.s * 4, y - h * 0.55, 13, h * 0.5); g.fill(); blob(g, x - p.s * 4, y - h - 6, 7, 7); g.fill();
-  for (i = 0; i < (p.big ? 6 : 4); i++) { var an = -PI / 2 + (i - (p.big ? 2.5 : 1.5)) * 0.42; g.save(); g.translate(x - p.s * 4, y - h * 0.6); g.rotate(an); lens(g, 6, 22 + (p.big ? 8 : 4), 3); g.fill(); g.restore(); }
-  g.globalAlpha = 1;
-} });
-X.kind('netero_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), drop = out(f / 0.3), sx = p.side * 40 * (1 - drop), sy = -60 * (1 - drop), a = f < 0.6 ? 1 : (1 - f) / 0.4;
-  frame(g, t[0] + sx, t[1] - 10 + sy, Math.atan2(-sy || 1, -sx) + (p.fist ? 0 : PI), function () { palm(g, p.big ? 2.3 : 1.8, a, p.fist); });
-  g.globalAlpha = 1;
-} });
-function netero(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'ali', own: 1,
-    cast: function (c) { cast0(c, NT.gold, 'sink', B[1] - 0.1, 2); c.sfx('holy'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (i === 0) { c.fx('netero_idol', { x: c.o[0], y: c.o[1], s: c.s0, big: big, dur: B[3] - B[0] + 0.5 }); c.light(c.o[0], c.o[1] - 1, 34, NT.gold, 0.6, B[1]); c.burst(c.o[0], c.o[1] - 0.6, [NT.gold, NT.pale], 6, { spd: 20, up: 30, life: 0.5, size: 2 }); return; }
-      c.fx('netero_hand', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, side: i === 1 ? -1 : 1, fist: last, big: big || last, dur: last ? 0.6 : 0.4 });
-      if (big && !last) c.fx('netero_hand', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, side: i === 1 ? 0.4 : -0.4, big: 0, d: 0.04, dur: 0.36 });
-      c.at(0.1, function () {
-        if (!last) { c.sfx('slam').shake(0.16).light(T.x, T.y, 26, NT.gold, 0.55, 0.15); c.burst(T.x, T.y - 0.3, [NT.gold, NT.pale, W], 4, { spd: 70, up: 16, life: 0.3, size: 2 }); return; }
-        c.boom('quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.06).light(T.x, T.y, big ? 44 : 36, NT.gold, 0.85, 0.35);
-        c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 6, r: big ? 38 : 28, w: 4, c: NT.gold, dur: 0.5 }); c.fx('crack', { x: T.x, y: T.y + 0.3, r: big ? 30 : 22, n: 7, c: NT.gold, dur: 2 });
-        if (big) c.fx('column', { x: T.x, y: T.y, w: 12, h: 90, c: NT.pale, dur: 0.6 });
-        c.burst(T.x, T.y, ['#8a7a5a', NT.gold, W], big ? 12 : 8, { spd: 60, up: 55, life: 0.55, grav: 150, size: 2 });
-      });
-    } });
-}
-netero('w_ali', false); netero('w_ali_x', true);
+netero('w_ali',false);netero('w_ali_x',true);
 
 // ───────── 아카자 · 발밑의 큰 눈꽃 나침반, 그 바늘을 따라 곧은 주먹과 푸른 충격줄기가 화면 끝까지 네 번 (각성은 나침반이 더 크고 마지막에 눈꽃이 터진다) ─────────
 var AK = { ice: '#8ae8ff', deep: '#163a7a', pink: '#ff6aa8', line: '#2a2a90', w: '#f0fcff' };

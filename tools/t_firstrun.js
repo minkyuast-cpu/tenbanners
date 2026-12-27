@@ -19,6 +19,7 @@ module.exports = async (page, shot) => {
       if (o.keep || !(await ev(() => !!document.querySelector('#btnCont')))) break;
     }
     await ev((o) => {
+      DS.loginGate = null;      // 첫걸음 안내만 따로 본다. 로그인 순서와 취소는 t_logingate에서 검사한다.
       DS.prologueForce = true; if (o.force !== false) DS.firstRunForce = true;
       if (o.off) DS.prologueOff = true; if (o.fail) DS.firstRunFail = o.fail;
       window.__fr = { full: 0, home: 0, ev: [] };
@@ -47,8 +48,8 @@ module.exports = async (page, shot) => {
       out.focus = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-fr') : '';
       out.fit = kids.every(e => { const r = e.getBoundingClientRect(); return r.left >= sr.left - 0.5 && r.right <= sr.right + 0.5 && r.top >= sr.top - 0.5 && r.bottom <= sr.bottom + 0.5; }) &&
         sr.left >= 0 && sr.right <= innerWidth + 0.5 && sr.top >= 0 && sr.bottom <= innerHeight + 0.5 && c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1 &&
-        bs.every(b => b.scrollWidth <= b.clientWidth + 1) && document.documentElement.scrollWidth <= innerWidth + 1;
-      out.rows = Array.from(new Set(bs.map(b => Math.round(b.getBoundingClientRect().top)))).length;
+        bs.every(b => b.scrollWidth <= b.clientWidth + 1) && (DS.upright.on() ? document.body : document.documentElement).scrollWidth <= innerWidth + 1;
+      out.turn = DS.upright.on(); out.rows = Array.from(new Set(bs.map(b => Math.round(b.getBoundingClientRect().top)))).length;
       out.top = (() => { const b = bs[0].getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && bs[0].contains(e); })();
       out.rule = /[\u2014\u2013]|\uC704\uB825|\uB300\uC7A5/.test(c.innerText);      // 긴 줄표와 쓰지 않기로 한 두 낱말
     }
@@ -183,7 +184,7 @@ module.exports = async (page, shot) => {
     await page.setViewportSize({ width: w, height: h }); await sleep(300);
     await fresh(); await press(); await sleep(250); c = await state();
     A(c.card && c.fit && c.top && c.minH >= 44 && c.btn.length === 3 && c.focus === 'full', 'at ' + w + 'x' + h + ' the card fits, three buttons, each at least 44px (' + Math.round(c.minH) + ')');
-    if (tag === 'land') A(c.rows === 2, 'lying down the two big buttons sit side by side');
+    if (tag === 'land') A(c.turn ? c.rows === 3 : c.rows === 2, 'rotated phones keep the three portrait rows, wide windows have two');
     await shot('card_' + tag);
     await page.click('[data-fr="skip"]'); c = await toName('at ' + w + 'x' + h);
     A(!c.card && c.name, 'and the name step comes');
