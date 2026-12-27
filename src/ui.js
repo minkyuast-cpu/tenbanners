@@ -245,7 +245,7 @@ function forgeOpen(ref, opt) {
   if (busy()) { no('전투 중', '싸우는 중에는 강화할 수 없다'); return null; }
   var s = G.save, first = enhGear(ref); if (!first || !DS.enhRate(first.g)) { A('cancel'); toast(first ? '최고 단계다' : '강화할 장비가 없다'); return null; }
   var o = overlay('', 'modal center enhov'), sh = $('.sheet', o), rolling = false, readyAt = 0;
-  var offers = [];
+  var offers = [], stopFx;
   enhOpen = o;
   // 7.0.1 (주인의 말): 강화할 때마다 「부적 바르고」와 「그냥」을 고른다. 바른 부적은 성공해도 사라진다
   function canProt(g) { return g.enh < DS.protMax && s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
@@ -296,16 +296,25 @@ function forgeOpen(ref, opt) {
     ref = Object.assign({}, ref, { prot: false });      // 다음 굴림 앞에 go() 가 다시 정한다
     DS.refreshUnits(); U.persist(); if (opt.done) opt.done(res, ref);
     var to = res.to, t = res.ok ? DS.enhTier(to.enh) : 0;
-    sh.innerHTML = '<div class="result forge"><p class="eyebrow">강화 <i class="esep"></i>성공 ' + res.rate + '%' + (res.cost ? '<i class="esep"></i>' + fmtN(res.cost) + '골드' : '') + '</p><div class="anvil"><span class="blade ' + enhCls(res.from.enh) + '">' + esc(res.from.name) + '</span><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div><h2 class="fr">…</h2><p class="rn fr2"></p><div class="fdone" hidden></div>' +
+    sh.innerHTML = '<div class="result forge"><p class="eyebrow">강화 <i class="esep"></i>성공률 ' + res.rate + '%' + (res.cost ? '<i class="esep"></i>' + fmtN(res.cost) + '골드' : '') + '</p><div class="anvil"><span class="blade ' + enhCls(res.from.enh) + '">' + esc(res.from.name) + '</span><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div><h2 class="fr">…</h2><p class="rn fr2"></p><div class="fdone" hidden></div>' +
       '<div class="enhag" hidden></div>' + (own && !res.ok ? '<button class="btn wide" id="swapEnh" hidden>교체</button>' : '') + '<button class="btn wide" data-close hidden>닫기</button></div>';
-    A('punch'); setTimeout(function () { A('punch'); }, 380); setTimeout(function () { A('punch'); }, 760);
-    setTimeout(function () {
+    if (stopFx) stopFx();
+    var box = $('.forge', o);
+    if (!res.prot && res.rate <= 50) {
+      stopFx = DS.forgeFire(box, res, reveal);
+    } else {
+      A('punch');
+      var a = setTimeout(function () { A('punch'); }, 380), b = setTimeout(function () { A('punch'); }, 760);
+      var end = setTimeout(reveal, 1250);
+      stopFx = function () { clearTimeout(a); clearTimeout(b); clearTimeout(end); };
+    }
+    function reveal() {
       if (!o.isConnected) return;
-      var box = $('.forge', o), blade = $('.blade', o), dn = $('.fdone', o);
+      var blade = $('.blade', o), dn = $('.fdone', o);
       if (res.ok) {
         box.classList.add('ok', 'ok' + t); blade.className = 'blade ' + enhCls(to.enh); blade.textContent = to.name;
         $('.fr', o).textContent = '+' + to.enh + ' 성공'; $('.fr2', o).innerHTML = DS.statChips ? DS.statChips(to.stat) : esc(to.stat);
-        A(t >= 3 ? 'sword' : t >= 2 ? 'level' : 'star'); if (t >= 2) setTimeout(function () { A('holy'); }, 250);
+        A(t >= 3 ? 'sword' : t >= 2 ? 'level' : 'star'); if (t >= 2) setTimeout(function () { if (box.isConnected) A('holy'); }, 250);
         dn.innerHTML = enhPv(res.from, own, true); dn.hidden = false;
         if (!own && to.enh >= 3) offers = DS.forgeHands(s,to);
         if (offers.length) {
@@ -336,7 +345,7 @@ function forgeOpen(ref, opt) {
       } else {
         box.classList.add('fail'); blade.classList.add('broken');
         $('.fr', o).textContent = '부서졌다'; $('.fr2', o).textContent = res.from.name + '. 산산조각 났다.' + (own ? ' ' + josa(DS.charName(own), '은는') + ' 지금 ' + enhBare(res.from) + '이다.' : '');
-        A('crit'); setTimeout(function () { A('lose'); }, 200);
+        A('crit'); setTimeout(function () { if (box.isConnected) A('lose'); }, 200);
         var sw = $('#swapEnh', o); if (sw) sw.hidden = false;
         if (!own && s.gear[ref.id] > 0) {      // 가방에 같은 장비가 더 있으면 그것으로 다시
           var rf = DS.enhRate(res.from);
@@ -347,7 +356,7 @@ function forgeOpen(ref, opt) {
       $('[data-close]', o).hidden = false;
       rolling = false; readyAt = performance.now() + 600;      // 결과가 뜨자마자 들어온 연타는 「한 번 더」로 받지 않는다 (잠깐 흐리게 보였다가 켜진다)
       $$('.enhag button', o).forEach(function (ag) { if (ag.disabled) return; ag.disabled = true; setTimeout(function () { ag.disabled = false; }, 600); });
-    }, 1250);
+    }
   }
   function again(w, g, r) { var b = $('.enhag', o); b.innerHTML = twoBtns(g, w, ['againProt', 'againEnh'], r); b.hidden = false; }
   ask();
@@ -371,7 +380,7 @@ function forgeOpen(ref, opt) {
     if (ab) { if (performance.now() < readyAt) return; A('tap'); go(ab.id === 'againProt'); return; }
     if (e.target.closest('#swapEnh')) { var cid = ref.ch; A('tap'); o.close(); if (cid) pickGear(cid, enhSl(ref), opt.parent || null); return; }
   }, true);
-  o.onclose = function () { if (enhOpen === o) enhOpen = null; if (opt.close) opt.close(); };
+  o.onclose = function () { if (stopFx) stopFx(); if (enhOpen === o) enhOpen = null; if (opt.close) opt.close(); };
   return o;
 }
 DS.forgeOpen = forgeOpen;      // 가방 자세히 창(loot.js)이 쓴다
@@ -2655,7 +2664,8 @@ function tabParty() {
   html += houseGrid(s);
   var near = fuNear(s), c = agCal(), eg = '';
   if (DS.egOn && DS.egPartyRow && DS.egOn(s) && DS.egActive && DS.egActive(s)) { var mm = /<b>([\s\S]*?)<\/b>/.exec(DS.egPartyRow(s) || ''); eg = mm ? mm[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : ''; }
-  var sub = [eg, c ? agCalText(c) : '', near, s.perk ? s.perk.rank + ' 특전: 경험치 +' + Math.round(s.perk.exp * 100) + '%' : ''].filter(Boolean);
+  var prize = eg && DS.genWheel.last(s);
+  var sub = [eg, prize && DS.genWheel.caption(prize), c ? agCalText(c) : '', near, s.perk ? s.perk.rank + ' 특전: 경험치 +' + Math.round(s.perk.exp * 100) + '%' : ''].filter(Boolean);
   html += '<div class="pstat"><span><small>부대 전투력</small>' + pwNum(DS.partyPower(s)) + '</span><span><small>싸우는 이</small><b class="num">' + (DS.partySpecs ? DS.partySpecs(s).length : s.party.length) + '</b></span>' +
     (sub.length ? '<dl class="kvr psub">' + sub.map(function (t) { var m = /^(합일|가문력|\S+ 특전)[:\s]\s*(.*)$/.exec(t) || /^(\d+대째의 장)\s*(.*)$/.exec(t); return m ? '<dt>' + esc(m[1]) + '</dt><dd>' + esc(m[2]) + '</dd>' : '<dt></dt><dd>' + esc(t) + '</dd>'; }).join('') + '</dl>' : '') + '</div>';      // r45 ui: 「·」 한 줄 → 이름/값 줄
   var bl = bounties(), bd = bl.filter(function (b) { return b.done; }).length, lin = lgOn();

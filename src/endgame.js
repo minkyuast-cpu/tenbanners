@@ -75,6 +75,7 @@ DS.egFix = function (s) {
   if (ps && (typeof ps !== 'object' || Array.isArray(ps) || +ps.g !== e.gen || !FACES[ps.f] || !e.on)) { delete e.pass; ps = null; }
   if (ps) { ps.years = +ps.years >= 1 && +ps.years <= 60 ? Math.round(+ps.years) : DS.EG.years; ps.y = Math.max(0, Math.min(ps.years, Math.round(+ps.y || 0))); if (!Array.isArray(ps.L)) ps.L = []; if (!Array.isArray(ps.dead)) ps.dead = []; ps.nl = Math.max(0, +ps.nl || 0); ps.na = Math.max(0, +ps.na || 0); }
   e.roll = (Array.isArray(e.roll) ? e.roll : []).filter(function (r) { return r && typeof r === 'object' && +r.g >= 1; });
+  e.roll.forEach(DS.genWheel.tidy);
   cleanDawn(e);
   if (DS.standFix) DS.standFix(s);      // 2.8 마지막 물결: 치르던 표는 그때까지 막은 물결로 끝낸다
   if (s.chars) s.need = '3.3.0';      // 이 저장을 읽을 최소 판 (앞으로의 판이 거른다 — save.js)
@@ -439,6 +440,7 @@ DS.egClose = function (s) {
   var how = ps.hand ? 'hand' : ps.hd ? 'nat' : 'keep';
   var r = { g: e.gen, head: DS.heroCall(s), how: how, left: ps.nl || 0, call: (e.call && e.call.used === 1 && e.call.pid) || 0, ok: e.call && e.call.used === 1 ? (e.call.ok ? 1 : 0) : 0, y: ps.years || DS.EG.years };
   var sh = (e.hist || []).filter(function (h) { return h.g === e.gen - 1 && h.w != null; })[0]; if (sh) r.sw = sh.w;      // 2.8: 이 창을 연 마지막 물결
+  DS.genWheel.reward(s, r);
   e.roll.push(r);
   delete e.pass;
   if (DS.linPrune) DS.linPrune(s);
@@ -633,7 +635,7 @@ DS.PEACE_TXT = {
   keep: '모두 1단 Lv1에서 다시 시작한다. 장비와 공훈, 가호는 그대로다.', go: '다시 칼을 든다',
   cH: '평화', cL: ['막은 물결만큼 평화가 이어진다.', '평화가 끝나면 모두 1단 Lv1에서 다시 시작한다.', '합일의 힘도 흩어진다. 장비와 공훈, 가호는 남는다.']
 };
-DS.egPeaceShow = function (s, rows, done) {
+DS.egPeaceShow = function (s, rows, done, prize) {
   var T = DS.PEACE_TXT, calm = !!(DS.calmFx && DS.calmFx()), show = rows.filter(function (r) { return r.head; }).slice(0, 6), rest = rows.length - show.length;
   var rl = ((s && s.eg && s.eg.roll) || []).slice(-1)[0] || {}, Y = +rl.y >= 1 ? Math.round(+rl.y) : DS.EG.years, fv = { yw: DS.standYW ? DS.standYW(Y) : '스무 해', ww: rl.sw != null && DS.standWW ? DS.standWW(rl.sw) : '' };      // 2.8: 이 평화의 해
   var L = (rl.sw != null ? [rl.sw > 0 ? T.waves : T.waves0] : []).concat(T.lines).map(function (t) { return fill(t, fv); }), b0 = 0.5 + L.length * 0.9 + 0.2;
@@ -654,9 +656,16 @@ DS.egPeaceShow = function (s, rows, done) {
     if (!calm && t < end && o.isConnected) raf = requestAnimationFrame(tick);
   }
   tick();
-  o.querySelector('.pz-go').disabled = !calm; if (!calm) setTimeout(function () { var b = o.isConnected && o.querySelector('.pz-go'); if (b) b.disabled = false; }, end * 1000);
+  var next = o.querySelector('.pz-go'), clearWheel, timer;
+  function ready() {
+    if (!o.isConnected) return;
+    next.disabled = false;
+    if (prize && prize === DS.genWheel.last(s)) clearWheel = DS.genWheel.show(o, prize, calm);
+  }
+  next.disabled = !calm;
+  if (calm) ready(); else timer = setTimeout(ready, end * 1000);
   o.addEventListener('click', function (e) { if (!e.target.closest('[data-pzgo]') || e.target.closest('[data-pzgo]').disabled) return; cancelAnimationFrame(raf); if (DS.ui.A) DS.ui.A('ok'); o.close(); });
-  o.onclose = function () { cancelAnimationFrame(raf); if (done) done(); };
+  o.onclose = function () { clearTimeout(timer); cancelAnimationFrame(raf); if (clearWheel) clearWheel(); if (done) done(); };
   return o;
 };
 // 부대 탭 맨 위 한 줄 (ui.js tabParty)
@@ -666,6 +675,8 @@ DS.egPartyRow = function (s) {
   if (e.pass) return '<div class="row lgentry egrow"><div class="tx"><b>' + e.gen + '대째, ' + esc(DS.egYW(s)) + '</b><small>가주 ' + esc(DS.heroCall(s)) + '</small></div><button class="btn small gold" data-eg="pass">평화의 창</button></div>';
   var title = act ? e.gen + '대째의 장 <i class="own">' + DS.egDone(s) + ' / ' + DS.SCENARIOS.length + '</i>' : (last ? last.g : 1) + '대째의 장을 마쳤다';
   var sub = '가주 ' + esc(DS.heroCall(s)) + (act ? ', 32화에서 이기면 이번 장을 마친다' : last ? ', ' + hms(last.t) + ' 걸림' : ', 다음 세대가 가문을 이을 차례다');
+  var prize = DS.genWheel.last(s);
+  if (prize) sub += ' · ' + DS.genWheel.caption(prize);
   return '<div class="row lgentry egrow"><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + (act ? '' : '<button class="btn small gold" data-eg="start">다음 세대의 장</button>') + '</div>';
 };
 // 목표 줄 (game.js updateQuest 의 「엔딩 뒤」): 장이 없을 때만
@@ -741,6 +752,7 @@ function confirmHtml(S) {
   h += sec(DS.egT1('confirm.leaveH'), F.leave.length ? [lv] : T('confirm.leave.none', {}));
   if (F.grow.length) h += sec(DS.egT1('confirm.growH'), [F.grow.map(function (x) { return x.name; }).join(', ')]);
   h += sec(DS.PEACE_TXT.cH, DS.PEACE_TXT.cL);      // 2.7.1: 스무 해의 평화 — 모두 1레벨로
+  h += sec(g + '대 새 출발 룰렛', ['평화가 끝나면 한 번 돌아요. ' + g + ' × 3만, 5만, 10만, 20만 골드 중 하나를 받아요.', '당첨 확률은 차례로 40%, 30%, 20%, 10%예요.']);
   return '<div class="result egcard egconf"><p class="eyebrow">' + esc(DS.egT1('confirm.eyebrow', { n: g })) + '</p><h2>' + esc(DS.egT1('confirm.title')) + '</h2>' + P_(DS.egT1('confirm.lead')) + h + P_(sky.title + '. ' + sky.text, 'dim') + P_(DS.egT1('confirm.tail'), 'dim') +
     '<button class="btn gold wide" id="egYes">' + esc(DS.egT1('confirm.yes')) + '</button><button class="btn wide" data-close>' + esc(DS.egT1('confirm.no')) + '</button></div>';
 }
@@ -850,7 +862,7 @@ DS.egPassOpen = function (S) {
     var r = DS.egClose(S); persist(); trace('close', 'pass');
     o.close();
     var go = function () { if (DS.enterZone) DS.enterZone(S.town, null, null); };
-    if (r && r.peace && r.peace.length && DS.egPeaceShow) DS.egPeaceShow(S, r.peace, go); else go();      // 2.7.1: 스무 해의 평화 연출
+    if (r && r.peace && DS.egPeaceShow) DS.egPeaceShow(S, r.peace, go, r); else go();      // 2.7.1: 스무 해의 평화 연출
     return r;
   }
   o.addEventListener('click', function (ev) {

@@ -175,6 +175,11 @@ function xOf() {
   if (out && meta().nwNo === String(DS.VERSION || '')) { delete out.nw; if (!Object.keys(out).length) out = null; }      // nw(구경 허락 끔) 칸만 막는 저장소에서는 그것만 뺀다 (주간 기록 · 길손은 그대로)
   if (out && out.sq && meta().sqNo === String(DS.VERSION || '')) { delete out.sq; if (!Object.keys(out).length) out = null; }      // 부대 칸만 막는 저장소 (squadview.js)
   try { if (out && out.sq && JSON.stringify(out).length > 400) { delete out.sq; if (!Object.keys(out).length) out = null; } if (out && JSON.stringify(out).length > 400) out = null; } catch (e) { out = null; }
+  // 기존 부대의 400자 예산은 그대로 두고, 공개 현황의 한시적인 소식에는 숫자 두 개만 더한다.
+  var win = BE.horn && DS.genWheel.last(G().save);
+  if (win && win.jackAt && win.jackAt > Date.now() - JACK_AGE && win.jackAt <= Date.now()) {
+    out = out || {}; out.jt = win.jackAt; out.jg = win.g;
+  }
   return out;
 }
 function sig(sm) { var x = sm ? xOf() : null; if (x) delete x.sq;      // 부대는 레벨이 오를 때마다 바뀐다: 그것만으로는 다시 올리지 않고 2분마다의 기록에 얹는다
@@ -538,7 +543,7 @@ function cloudBtn() {
 //   리스너를 붙일 때 받은 지난 소식은 가장 높은 한 건만 띠로. 띠로 못 낸 것은 현황 탭 「오늘의 소문」에 높은 순으로.
 DS.HORN = DS.HORN || { min: 4, big: 7, gap: 180000, day: 5, low: 3, show: 8, showLow: 3, lowGap: 600000, queue: 3, per: 2, age: 21600000, ms: 6000, rest: 20000, drop: 300000 };
 var HN = DS.HORN, HS = { unsub: null, st: 'idle', rows: {}, q: [], attachAt: 0, backUsed: false, backCand: null, band: null, bandT: null, nextAt: 0, hideT: null, pump: null, fold: false, sending: false };
-var HIDE_KEY = KEY + '_hornhide';
+var HIDE_KEY = KEY + '_hornhide', JACK_AGE = 600000;
 function kstDay(ms) { return Math.floor((ms + 32400000) / 86400000); }
 function hornOK() { return BE.horn === true && O.st === 'ready' && !!O.db; }
 function sopt() { var s = G().save; return (s && s.opt) || {}; }
@@ -608,9 +613,18 @@ function hornRow(id, d) {
   r.gid = d.gid; r.g = g;
   return r;
 }
-function hornRank(r) { return r.k === 'fuse' ? 65 : r.n * 10 + (r.k === 'up' ? 2 : 1); }      // +10 > … > +7 > 합일 > +6 > +5 > +4, 같은 단계면 성공이 부서짐보다
+// 세대 잭팟은 강화 횟수와 별개다. 공개 현황의 시각만 구독하고, 받은 문서는 보상이나 저장 판정에 쓰지 않는다.
+function jackRow(id, d) {
+  var x = d && d.x, now = Date.now();
+  if (!x || !rng(x.jt, now - JACK_AGE, now + 30000) || !rng(x.jg, 2, 99999) ||
+      !rng(d.at, x.jt, now + 60000) || typeof d.name !== 'string' || !row(id, d)) return null;
+  var name = clean(d.name, 8);
+  if (!name || (DS.nameOK && !DS.nameOK(name))) return null;
+  return { id: id, k: 'jack', n: x.jg, at: x.jt, name: name, me: id === O.uid };
+}
+function hornRank(r) { return r.k === 'jack' ? 210 : r.k === 'fuse' ? 65 : r.n * 10 + (r.k === 'up' ? 2 : 1); }      // +10 > … > +7 > 합일 > +6 > +5 > +4, 같은 단계면 성공이 부서짐보다
 function hornCmp(a, b) { return hornRank(b) - hornRank(a) || b.at - a.at; }
-function hornLow(r) { return r.k !== 'fuse' && r.n < HN.big; }
+function hornLow(r) { return r.k !== 'jack' && r.k !== 'fuse' && r.n < HN.big; }
 function hornKey(r) { return r.id + '@' + r.at; }
 function hornQ(r) {
   HS.q.push(r); HS.q.sort(hornCmp);
@@ -622,6 +636,7 @@ function hornTake(list) {
     var key = hornKey(r); if (HS.rows[key]) return;
     HS.rows[key] = r;
     if (r.me || hid.indexOf(r.id) >= 0) return;
+    if (r.k === 'jack' && (showState().jacks || []).indexOf(key) >= 0) return;
     if (r.at < HS.attachAt - 30000) {      // 붙이기 전에 있던 지난 소식: 가장 높은 한 건만 띠로
       if (HS.backUsed) return;
       if (HS.backCand && hornCmp(HS.backCand, r) <= 0) return;
@@ -643,15 +658,25 @@ function hornWatch() {
       HS.st = 'ok'; hornTake(list);
     }, function () { HS.st = 'err'; HS.unsub = null; redraw(); });
   } catch (e) { HS.st = 'err'; HS.unsub = null; }
+  if (!HS.jackOff) try {
+    HS.jackOff = O.db.collection('players').where('x.jt', '>', Date.now() - JACK_AGE).orderBy('x.jt', 'desc').limit(8).onSnapshot(function (snap) {
+      var list = [];
+      (snap.docs || []).forEach(function (d) {
+        try { var r = d.exists === false ? null : jackRow(d.id, d.data()); if (r && !HS.rows[hornKey(r)]) list.push(r); } catch (e) {}
+      });
+      if (list.length && hornInOn()) hornTake(list);
+    }, function () { HS.jackOff = null; });
+  } catch (e) { HS.jackOff = null; }
   if (!HS.pump) HS.pump = setInterval(hornPump, 1500);
 }
 function hornStop() {
+  if (HS.jackOff) { try { HS.jackOff(); } catch (e) {} HS.jackOff = null; }
   if (HS.unsub) { try { HS.unsub(); } catch (e) {} HS.unsub = null; }
   if (HS.pump) { clearInterval(HS.pump); HS.pump = null; }
   HS.q = []; HS.backCand = null; HS.st = 'idle';
 }
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { if (!HS.hideT && HS.unsub) HS.hideT = setTimeout(function () { HS.hideT = null; hornStop(); }, HN.drop); }
+  if (document.hidden) { if (!HS.hideT && (HS.unsub || HS.jackOff)) HS.hideT = setTimeout(function () { HS.hideT = null; hornStop(); }, HN.drop); }
   else { if (HS.hideT) { clearTimeout(HS.hideT); HS.hideT = null; } hornWatch(); }
 });
 
@@ -672,25 +697,33 @@ function hornPump() {
   var D = showState(), now = Date.now(), hid = hornHidden(), pick = null;
   HS.q = HS.q.filter(function (r) {
     if (pick) return true;
-    if (r.at < now - HN.age || hid.indexOf(r.id) >= 0 || D.n >= HN.show || (D.per[r.id] || 0) >= HN.per || (hornLow(r) && D.low >= HN.showLow)) { if (r === HS.backCand) { HS.backCand = null; HS.backUsed = true; } return false; }      // 오늘 몫이 끝났다 → 목록에만
+    if (r.me || r.id === O.uid || r.at < now - HN.age || hid.indexOf(r.id) >= 0 || D.n >= HN.show || (D.per[r.id] || 0) >= HN.per || (hornLow(r) && D.low >= HN.showLow)) { if (r === HS.backCand) { HS.backCand = null; HS.backUsed = true; } return false; }      // 오늘 몫이 끝났다 → 목록에만
     if (hornLow(r) && now - (+D.lowAt || 0) < HN.lowGap) return true;      // 파랑은 10분 간격 — 기다린다
     pick = r; return false;
   });
   if (!pick) return;
   if (pick === HS.backCand) { HS.backCand = null; HS.backUsed = true; }
   D.n++; D.per[pick.id] = (D.per[pick.id] || 0) + 1; if (hornLow(pick)) { D.low++; D.lowAt = now; }
+  if (pick.k === 'jack') D.jacks = (D.jacks || []).concat(hornKey(pick)).slice(-HN.show);
   setMeta({ hornShow: D });
   hornBand(pick);
 }
 function gearPlain(g) { return String(g.short || g.name || '').replace(' +' + g.enh, ''); }
 function hornHtml(r, band) {
   var who = '「' + esc(r.name) + '」';
+  if (r.k === 'jack') return '<b class="hpre">경사!</b> ' + who + ' ' + r.n + '대 잭팟 · <strong>' + (r.n * 20).toLocaleString('ko-KR') + '만 골드</strong>';
   if (r.k === 'fuse') { var un = (r.lord ? r.name + '의' : (DS.CLASSES[r.cls] || {}).name || '') + ' 대가문'; return '<b class="hpre">소문, </b> ' + who + '<i class="hj">' + josaOf(r.name, '이가') + '</i> 세 가문을 묶어 8단에 올렸다. 합체 성공. <span class="hfu">' + esc(un) + '</span>'; }
   var t = DS.enhTier(r.n), en = DS.enhClass ? DS.enhClass(r.n) : 'en en' + t, nm = gearPlain(r.g);      // r12: 그래픽 2차 강화 색
   if (r.k === 'up') return '<b class="hpre">소문, </b> ' + who + '<i class="hj">' + josaOf(r.name, '이가') + '</i> 〈<span class="' + en + '">' + esc(nm) + '</span>〉' + josaOf(nm, '을를') + ' <b class="' + en + ' hn">+' + r.n + '</b>' + (r.n % 10 === 3 || r.n % 10 === 6 || r.n % 10 === 0 ? '으로' : '로') + ' 벼려 냈다';
   return '<b class="hpre">소문, </b> ' + who + '의 <span class="' + en + '">+' + (r.n - 1) + ' ' + esc(nm) + '</span>' + josaOf(nm, '이가') + ' 망치 아래 <span class="hbrk">산산조각</span> 났다. 조의를 표한다';
 }
 function josaOf(w, pair) { var c = String(w).charCodeAt(String(w).length - 1), has = c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0; return has ? pair[0] : pair[1]; }
+function hornStyle(r) {
+  if (r.k === 'jack') return 'jack';
+  if (r.k === 'fuse') return 'f';
+  var step = DS.enhStep && DS.enhStep(r.n);
+  return DS.enhTier(r.n) + (step ? ' x' + step : '');
+}
 function hornBand(r) {
   var sg = document.getElementById('s-game'); if (!sg) return;
   var el = document.getElementById('hornBand');
@@ -702,7 +735,7 @@ function hornBand(r) {
   }
   var top = document.querySelector('#top .tbar'), y = top ? top.getBoundingClientRect().bottom - sg.getBoundingClientRect().top + 4 : 54;
   el.style.top = Math.max(0, Math.round(y)) + 'px';
-  el.className = 'hband t' + (r.k === 'fuse' ? 'f' : DS.enhTier(r.n)) + (r.k !== 'fuse' && DS.enhStep && DS.enhStep(r.n) ? ' x' + DS.enhStep(r.n) : '') + (r.k === 'up' && r.n >= 10 ? ' flash' : '');
+  el.className = 'hband t' + hornStyle(r) + (r.k === 'up' && r.n >= 10 ? ' flash' : '');
   el.innerHTML = '<span>' + hornHtml(r, true) + '</span>';
   HS.band = { r: r };
   void el.offsetWidth; el.classList.add('on');
@@ -735,17 +768,17 @@ function hornToday() {
 function hornTab() {
   if (BE.horn !== true) return '';
   var list = hornToday(), on = hornInOn();
-  var html = '<button class="pfold hfold' + (HS.fold ? ' on' : '') + '" data-onl="hornFold" aria-expanded="' + HS.fold + '"><b>오늘의 소문</b><small>' + (!on ? '대장간 소문 듣기가 꺼져 있다' : list.length ? '대장간에서 들려온 ' + list.length + '건' : '아직 들려온 소문이 없다. 대장간이 조용하다') + '</small><i aria-hidden="true">' + (HS.fold ? '▾' : '▸') + '</i></button>';
+  var html = '<button class="pfold hfold' + (HS.fold ? ' on' : '') + '" data-onl="hornFold" aria-expanded="' + HS.fold + '"><b>오늘의 소문</b><small>' + (!on ? '대장간 소문 듣기가 꺼져 있다' : list.length ? '오늘 들려온 ' + list.length + '건' : '아직 들려온 소문이 없다. 대장간이 조용하다') + '</small><i aria-hidden="true">' + (HS.fold ? '▾' : '▸') + '</i></button>';
   if (!HS.fold) return html;
   if (!on) return html + '<p class="hint">설정 「온라인」의 「대장간 소문 듣기」를 켜면 들린다.</p>';
   if (!list.length) return html + '<p class="hint">' + (HS.st === 'err' ? '소문을 불러오지 못했다.' : '지난 6시간 동안 들려온 소문이 없다.') + '</p>';
-  html += '<div class="hlist">' + list.map(function (r) { return '<div class="hrow t' + (r.k === 'fuse' ? 'f' : DS.enhTier(r.n)) + (r.k !== 'fuse' && DS.enhStep && DS.enhStep(r.n) ? ' x' + DS.enhStep(r.n) : '') + '" data-hid="' + esc(r.id) + '" data-hat="' + r.at + '"><span>' + hornHtml(r) + (r.me ? ' <i class="own">나</i>' : '') + '</span><small>' + ago(r.at) + '</small></div>'; }).join('') + '</div>';
+  html += '<div class="hlist">' + list.map(function (r) { return '<div class="hrow t' + hornStyle(r) + '" data-hid="' + esc(r.id) + '" data-hat="' + r.at + '"><span>' + hornHtml(r) + (r.me ? ' <i class="own">나</i>' : '') + '</span><small>' + ago(r.at) + '</small></div>'; }).join('') + '</div>';
   return html + '<p class="hint">소문은 반만 믿어라. 길게 누르면 그 사람 소문을 숨긴다.</p>';
 }
 function hornOpt() {
   if (BE.horn !== true) return '';
   var inOn = hornInOn(), canOut = pubOn() && canWrite(), outOn = canOut && hornOutWant(), nh = hornHidden().length;
-  return '<div class="row"><div class="tx"><b>대장간 소문 듣기</b><small>다른 모험가가 +4 이상 강화하거나 부수거나 합일하면 화면 위에 한 줄 뜹니다. 하루 8줄까지, 전투 중에는 미룹니다.' + (nh ? ' 숨긴 사람 ' + nh + '명.' : '') + '</small></div>' +
+  return '<div class="row"><div class="tx"><b>대장간 소문 듣기</b><small>강화와 합일 소식, 새 세대의 룰렛 잭팟을 화면 위에 알려요. 하루 8줄까지, 전투 중에는 미룹니다.' + (nh ? ' 숨긴 사람 ' + nh + '명.' : '') + '</small></div>' +
       '<div class="btns">' + (nh ? '<button class="btn small" data-onl="hornUnhide">숨김 풀기</button>' : '') + '<button class="btn small' + (inOn ? ' gold' : '') + '" data-onl="hornIn"' + (G().save ? '' : ' disabled') + '>' + (inOn ? '켬' : '끔') + '</button></div></div>' +
     '';
 }

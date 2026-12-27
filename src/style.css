@@ -12409,3 +12409,71 @@ html body #app#app#app .ov.menu > .field-clock.urgent {background:#321623;color:
   .sr-room .sun-skills .sun-sock{width:20px;height:20px;border-width:1px}
   .sr-room .sun-sock .ic{width:14px;height:14px}
 }
+
+/* 평화의 마지막 장면. 회전판만 돌고 바깥 눈금과 위쪽 바늘은 고정한다. */
+html body #app#app .ov.peaceov .sheet { max-width:420px; margin:auto; max-height:96%; border:0; }
+.ov.peaceov .peace[hidden] { display:none; }
+#app .peaceov .result.luck-card {
+  position:relative; isolation:isolate; width:100%; overflow:auto; align-content:start;
+  gap:6px; padding:20px 14px 14px; border:1px solid #bf9453; border-radius:15px;
+  background:radial-gradient(ellipse at 50% 42%, #2e6b68aa, transparent 60%),
+    linear-gradient(165deg,#12182b 8%,#102836 46%,#11172a 78%);
+  box-shadow:inset 0 0 0 4px #101629,inset 0 0 0 5px #a2783d70,0 16px 48px #05071188;
+}
+#app .luck-card .luck-eye { color:#f8ce82; font-weight:bold; letter-spacing:.2em; font-size:14px; margin:0; }
+.luck-eye::before,.luck-eye::after { content:""; display:inline-block; height:1px; width:40px; background:linear-gradient(90deg,transparent,#e5b569); margin:0 10px; vertical-align:middle; }
+.luck-eye::after { transform:rotate(180deg); }
+#app .luck-card h2 { margin:0; color:#ffefc9; font-size:23px; letter-spacing:.04em; }
+.luck-face { position:relative; width:min(100%,340px,45vh); aspect-ratio:1; margin:0 auto; border-radius:50%; box-shadow:0 8px 24px #070c1b88; background:repeating-conic-gradient(#e7b14d12 0deg 2deg,transparent 2deg 9deg); }
+.luck-face canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.luck-face canvas:first-child { will-change:transform; }
+.luck-card.won canvas:first-child { will-change:auto; }
+#app .luck-card .luck-pay p { margin:0; color:#aed6dc; font-size:14px; }
+#app .luck-pay b { display:block; font-weight:800; font-size:23px; line-height:1.5; color:#ffdf8b; font-variant-numeric:tabular-nums; }
+#app .luck-card .luck-tip { color:#bfccda; font-size:12px; line-height:1.4; margin:0 0 6px; }
+#app .luck-card.won.jackpot { background:radial-gradient(ellipse at 50% 44%,#b57327,#492038 52%,#131629 79%); }
+#app .luck-card.won.jackpot .luck-pay p,#app .luck-card.won.jackpot .luck-eye { color:#ffdc70; font-weight:bold; }
+.luck-card.won .luck-pay b { animation:luckStamp .45s ease-out; }
+.luck-card.won .luck-face { animation:luckFlare .7s ease-out; }
+.luck-card.won.jackpot .luck-face::after,.luck-card.won.jackpot .luck-face::before {
+  content:""; position:absolute; left:49%; top:49%; width:5px; height:9px; background:#ffcf52; opacity:0;
+  box-shadow:105px 85px #ffd876,-79px -90px #ffe09b,70px -63px #ffa437,-91px 50px #ffba39,20px -101px #ffbb53,-35px 90px #fff0ac,84px 6px #fee6a0,-99px -15px #f9ad64;
+  animation:luckPetals 1.2s ease-out;
+}
+.luck-card.won.jackpot .luck-face::after { animation-delay:.21s; }
+@keyframes luckPetals { 0% { opacity:0; transform:scale(.5) rotate(0); } 32% { opacity:1; } 100% { opacity:0; transform:scale(1.7) rotate(78deg); } }
+@keyframes luckStamp { 0% { transform:scale(.76); opacity:.2; } 68% { transform:scale(1.08); } }
+@keyframes luckFlare { 30% { box-shadow:0 0 24px 5px #ffad4299; } }
+@media (max-height:620px) { #app .peaceov .result.luck-card { gap:3px; padding:13px; } .luck-face { width:min(92%,43vh); } }
+.calm .luck-card *,.calm .luck-card *::before,.calm .luck-card *::after { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .luck-card *,.luck-card *::before,.luck-card *::after { animation:none !important; } }
+html body #app #hornBand.tjack, #app .hrow.tjack {
+  color:#fff2d3; border:1px solid #d4ad5e !important; background:linear-gradient(115deg,#5e2837,#302038 52%,#182239) !important;
+}
+.tjack .hpre, .tjack strong { color:#ffdb74; }
+
+/* 마지막 망치질 전까지 뒤에 있는 가방과 보유 골드로 결과가 먼저 보이지 않게 한다. */
+html body #app#app .ov.peaceov, html body #app#app .ov.enhov:has(.forge.hot) { background: radial-gradient(ellipse at 50% 45%,#2b3045,#090d18 85%); }
+#app .enhov .forge.hot:not(.fc-ready) { grid-template-columns:minmax(0,1fr); }
+#app .enhov .forge.hot .enhag { grid-column:1/-1; min-width:0; }
+#app .forge.hot .anvil { grid-template-columns:minmax(0,1fr); gap:4px; border:1px solid #745037; background:#161523; animation:none; overflow:hidden; }
+#app .forge.hot .spark { display:none; }
+#app .forge.hot .blade { font-size:15px; padding:2px 5px 7px; animation:none; }
+#app .forge.hot .anvil canvas { width:100%; height:auto; display:block; max-width:360px; }
+#app .forge.hot:not(.ok):not(.fail) .fr { color:#ffe1ad; font-variant-numeric:tabular-nums; }
+#app .forge.hot.quiet *, #app .forge.hot.quiet .anvil { animation:none !important; }
+#app .forge.hot.ok .anvil { border-color:#99ffe3; box-shadow:0 0 14px #73eacc33; }
+#app .forge.hot.fail:not(.kept) .anvil { border-color:#c95d52; }
+#app .forge.hot.kept .anvil { border-color:#819ecc; }
+@media (max-height:680px) { #app .forge.hot:is(.ok,.fail) .anvil canvas { max-width:216px; } }
+
+html body #app#app#app .enhov .forge.hot.fc-ready .anvil { grid-template-columns:30% minmax(0,1fr); gap:0; height:auto; }
+html body #app#app#app .enhov .forge.hot.fc-ready .anvil .blade { padding:3px 2px; font-size:15px; white-space:normal; line-height:1.2; }
+@media (max-width:360px) {
+  #app .enhov .forge.hot .eyebrow { gap:4px; letter-spacing:0; font-size:12px; }
+  #app .enhov .forge.hot .eyebrow::before, #app .enhov .forge.hot .eyebrow::after { display:none; }
+  html body #app#app .enhov .enhag .btn.enhp { padding-inline:4px; gap:4px; }
+  html body #app#app .enhov .enhag .enhp > span { min-width:0; }
+  html body #app#app .enhov .enhag .btn small.bsub { flex-wrap:wrap; justify-content:center; font-size:12px; }
+  html body #app#app .enhov .enhag .btn small.bsub > i + i::before { margin-inline:4px; }
+}
