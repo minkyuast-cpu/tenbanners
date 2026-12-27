@@ -34,10 +34,10 @@ module.exports=async function(page,shot,L) {
   await cls.selectOption('ride');
   A((await ids()).length===await ev(()=>DS.WI_LIST.filter(w=>DS.SKILLS[DS.wiUlt(w.id,true)].ride).length),'전법은 병과 칸에서 찾는다');
   await cls.selectOption('mon');
-  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent.includes('약초')),'신관의 각성 동작과 병과');
+  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='다섯 권씩 펴는 약책'),'신관의 각성 동작과 병과');
   await shot('mon');
-  await input.fill('따끈한 밥');
-  A((await ids()).join()==='janggeum','끝동작으로 찾기');
+  await input.fill('다섯 칸 찬합');
+  A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='다섯 칸 찬합이 열리고 홍시가 놓인다'),'끝동작으로 찾기');
   await tap(shelf+'[data-pin=janggeum]');
   await input.fill('약책');
   await tap(shelf+'[data-person=heojun]');

@@ -24,7 +24,6 @@ function horse(g, C, k) {      // 달리는 말의 옆모습 (+x). C = [몸, 갈
 }
 function rider(g, C) { col(g, C[0], [-7, -13, -10, -26, -5, -36, 5, -36, 9, -27, 8, -13]); ball(g, C[1], 1, -41, 5); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var t = c.tiles && c.tiles[0], x = t ? t[0] - c.ux : 0, y = t ? t[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
-function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function way(c) { var P = [[0, 0]], T = c.tiles || [], i, L; for (i = 0; i < T.length; i++) { L = P[P.length - 1]; var x = T[i][0] - c.o[0], y = T[i][1] - c.o[1]; if (Math.abs(x - L[0]) + Math.abs(y - L[1]) > 1.6) break; P.push([x, y]); } if (P.length < 3) P = [[0, 0], [cos(c.a0) * 2, sin(c.a0) * 2], [cos(c.a0) * 3, sin(c.a0) * 3]]; return P; }      // 달리는 길 (칸, 쓴 이가 원점)
 function along(P, q) { var d = q * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16, (A[1] + (B[1] - A[1]) * u) * 16, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
@@ -107,28 +106,14 @@ both(function(big){
 });
 
 // ───────── 강감찬 · 터지는 둑 ─────────
-var GK = { deep: '#123f63', blue: '#2f86c4', sky: '#8fd6f2', foam: '#f2fcff', wood: '#8a5f38', wood2: '#573820', hide: '#a98a62' };
-function wall(g, h, th, k, sd, a) {      // 앞으로 말리는 물마루 (+x 로 나아가는 단면을 위에서 본 모습: 너비 h, 두께 th)
-  var i, n = 9; [[GK.foam, 1.14, 0], [GK.blue, 1, -3], [GK.deep, 0.62, -9]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-th + C[2], -h * 0.8); for (i = 0; i <= n; i++) { var t = i / n * 2 - 1; g.quadraticCurveTo(th * 0.6 * (1 - t * t) * C[1] + C[2] + 9 * hs(i + k, sd), h * (t - 0.11), th * 0.45 * (1 - t * t) + C[2], h * t * C[1]); } g.lineTo(-th + C[2], h * 0.8); g.quadraticCurveTo(-th * 0.4, 0, -th + C[2], -h * 0.8); g.fill(); });
-}
-// 쇠가죽으로 이은 통나무 둑: 물이 새다가 터지고, 통나무가 물에 실려 구른다
-X.kind('gang_dam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, b = max(0, el - p.hit), a = min(1, el * 12) * (1 - u01((b - 0.4) * 3)), q = X.ease(u01(b / 0.42)), k = V.calmN ? 0 : Math.floor(el * 14), i, h = p.big ? 30 : 24, L = p.len; frame(g, x, y - 2, p.a, function () {
-    if (b > 0) { g.globalAlpha = a * 0.55; g.fillStyle = GK.blue; g.beginPath(); g.moveTo(8, -9); g.quadraticCurveTo(L * q * 0.4, -h * 0.9, L * q, -h * 0.8); g.lineTo(L * q, h * 0.8); g.quadraticCurveTo(L * q * 0.4, h * 0.9, 8, 9); g.fill(); for (i = 0; i < 8; i++) { g.save(); g.translate(14 + (L * q - 20) * hs(i, 5), (hs(i, 7) - 0.5) * h * 1.3); g.globalAlpha = a * 0.8; g.fillStyle = i % 2 ? GK.foam : GK.sky; lens(g, -11, 11, 1.4); g.fill(); g.restore(); } g.save(); g.translate(L * q, 0); wall(g, h, 24, k, p.sd, a); g.restore(); }
-    else for (i = 0; i < 3; i++) { var u = u01(el * 5 - i * 0.2); g.globalAlpha = a * 0.9; g.fillStyle = i % 2 ? GK.foam : GK.sky; g.save(); g.translate(14, (i - 1) * 11); lens(g, 0, L * 0.72 * u, 3); g.fill(); g.restore(); }
-    for (i = 0; i < 7; i++) { var s = (i - 3) * (h * 0.32), d = 12 + (b > 0 ? L * q * (0.55 + 0.4 * hs(i, 3)) : (V.calmN ? 0 : sin(el * 60 + i) * 0.7)), r = PI / 2 + (b > 0 ? b * 9 * (hs(i, 4) - 0.5) * 2 : 0); at(g, d, s, r, 1, function () { g.globalAlpha = a; g.fillStyle = GK.wood2; g.fillRect(-h * 0.24, -4, h * 0.48, 8); g.fillStyle = GK.wood; g.fillRect(-h * 0.24, -3, h * 0.48, 4); g.fillStyle = GK.hide; g.fillRect(-1.6, -4.4, 3.2, 8.8); }); } }); g.globalAlpha = 1;
-} });
-// 귀주의 물길: 길 양쪽에서 산만 한 물마루가 서서 가운데로 무너져 덮친다
-X.kind('gang_jaws', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 4), q = Math.pow(u01((el - p.hit + 0.18) / 0.2), 1.6), a = min(1, el * 8) * (1 - u01((el - p.hit - 0.25) * 3)), i, n = 8, k = V.calmN ? 0 : el * 7; frame(g, x, y - 2, p.a, function () { [-1, 1].forEach(function (s) { var B = 52 - 30 * q, H = (34 + 6 * up) * up; [[GK.foam, 1, 0], [GK.sky, 0.86, 2], [GK.blue, 0.74, 4], [GK.deep, 0.42, 8]].forEach(function (C) { g.globalAlpha = a * 0.95; g.fillStyle = C[0]; g.beginPath(); g.moveTo(6, s * (B + 10)); for (i = 0; i < n; i++) { var X1 = 8 + p.len * (i + 1) / n, w = H * C[1] * (0.8 + 0.25 * sin(i * 1.9 + k)); g.quadraticCurveTo(X1 - p.len / n * 0.2, s * (B + 6 - w * 1.25), X1, s * (B + 4 - w * 0.55)); } g.lineTo(14 + p.len, s * (B + 10)); g.closePath(); g.fill(); }); }); }); g.globalAlpha = 1;
-} });
 both(function (big) {
   reg('gangkamchan', big, {
-    cast: function (c) { open(c).dim(1.5).castPose(GK.sky).sfx('charge').light(c.ux, c.uy, 36, GK.sky, 0.5, 0.5); var L = big ? 108 : 92; if (big) c.fx('gang_jaws', { x: c.ux, y: c.uy, a: c.a0, len: L, hit: 0.7, dur: 1.35 }); else c.fx('gang_dam', { x: c.ux, y: c.uy, a: c.a0, len: L, hit: 0.62, dur: 1.4 }); },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 3.2), cols = [GK.foam, GK.sky, GK.blue]; chips(c, cols, big ? 4 : 5); if (!last) { c.sfx('swoosh').shake(0.14); c.at(0.3, function () { c.sfx('charge').shake(0.16); }); return; }
-      bang(c, big, 'quakeHit', m[0], m[1], GK.foam, cols, -PI / 2, 2.8); c.sfx('swoosh'); if (big) c.wash(GK.deep, 0.1, 0.9); c.fx('stain', { x: m[0], y: m[1] + 0.3, r: big ? 40 : 32, c: GK.deep, c2: GK.blue, dur: 2 }); c.fx('emit', { x: m[0], y: m[1], rate: 16, n: 2, dur: 0.5, cols: cols, o: { spd: 40, up: 80, life: 0.6, grav: 190, size: 2 }, sp: 40 }); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: big ? 104 : 88, w: 2, c: GK.blue, c2: GK.foam, grow: 0.2, dur: 2 });
-    } });
+    motion: big ? '두 물살이 만나 귀주의 별로' : '묶은 둑을 풀어 물길 열기',
+    cast: function (c) { open(c); DS.floodgate.start(c, big); },
+    pulse: function (c) { DS.floodgate.tap(c, false); },
+    beat: function (c, i, last) { DS.floodgate.tap(c, last); },
+    cancel: function (c) { DS.floodgate.cancel(c); }
+  });
 });
 
 // 뮬란의 눈사태는 눈이 터지는 순간과 마지막 밀침을 따로 그린다.

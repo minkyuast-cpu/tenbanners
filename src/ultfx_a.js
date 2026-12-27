@@ -493,43 +493,14 @@ function himmel(sid, big) {
 himmel('w_himmel', false); himmel('w_himmel_x', true);
 
 // ───────── 무사시 · 먹 ─────────
-var MU = { ink: '#0b0a0e', wash: '#4a4652', paper: '#f3ead6', red: '#c8322c' };
-// 붓 한 획: 눌러 시작해 마르며 갈라진다. 종이빛 번짐 위에 먹
-X.kind('musashi_stroke', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), q = out(f * p.dur / 0.13), a = f < 0.6 ? 1 : (1 - f) / 0.4, L = p.len, w = p.w, n = 16, i, z;
-  frame(g, t[0], t[1] - 3, p.a, function () { g.beginPath(); g.rect(-L / 2 - 12, -40, (L + 24) * q, 80); g.clip();
-    function hw(z) { return w * Math.sqrt(min(1, z * 7 + 0.04)) * (1.12 - 0.62 * z); }
-    function body(m, sd) { g.beginPath(); for (i = 0; i <= n; i++) { z = i / n; g.lineTo(-L / 2 + L * 0.82 * z, -hw(z) * m + (hs(i, sd) - 0.5) * 1.3 + p.bd * sin(PI * z)); } for (i = n; i >= 0; i--) { z = i / n; g.lineTo(-L / 2 + 3 + L * 0.8 * z, hw(z) * m * 0.85 + (hs(i + 20, sd) - 0.5) * 1.3 + p.bd * sin(PI * z)); } g.closePath(); g.fill(); }
-    g.globalAlpha = a * 0.62; g.fillStyle = MU.paper; body(1.4, 3); g.globalAlpha = a; g.fillStyle = MU.ink; body(1, 5);
-    for (i = 0; i < 6; i++) { z = (i - 2.5) / 2.5; g.fillStyle = i % 2 ? MU.wash : MU.ink; g.fillRect(L * 0.2, z * w * 0.6 - 0.8, L * (0.17 + 0.16 * hs(i, p.sd)), 1.5); g.globalAlpha = a * 0.8; g.fillStyle = MU.paper; g.fillRect(-L * 0.14 + i * 6, z * w * 0.55, L * 0.32, 0.6); g.globalAlpha = a; }
-  }); g.globalAlpha = 1;
-} });
-// 한 붓에 그린 동그라미. 다 그리고 나면 가운데가 하얗게 비고, 둘로 갈린다
-X.kind('musashi_ring', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, q = X.ease(u01(el / 0.36)), a = f < 0.75 ? 1 : (1 - f) / 0.25, n = 60, i, z, r, sl = max(0, el - 0.62) * 34, e = u01((el - 0.34) * 6), cut = u01((el - 0.58) * 12);
-  g.save(); g.translate(t[0], t[1] - 4); g.rotate(p.s * -0.32);
-  [-1, 1].forEach(function (h) { g.save(); g.beginPath(); g.rect(-120, h < 0 ? -120 : 0, 240, 120); g.clip(); g.translate(h * sl, h * sl * 0.35);
-    g.globalAlpha = a * (0.3 + 0.4 * e) * (1 - 0.5 * u01(sl / 8)); g.fillStyle = MU.paper; g.beginPath(); g.arc(0, 0, p.r * (q < 1 ? 0.92 * q : 0.95), 0, 7); g.fill();
-    // 붓을 댄 곳이 두껍고, 돌수록 얇아져 뾰족하게 떨어진다. o 는 마른 붓이 남긴 틈
-    function ring(m, col, o, i0) { g.fillStyle = col; g.beginPath(); var R0 = p.r * (1.1 - o), e2 = Math.floor(n * q); function wd(i) { return p.r * m * 0.38 * Math.sqrt(min(1, i / 5 + 0.03)) * Math.pow(1 - i / n, 0.6); } if (i0 >= e2) return; for (i = i0; i <= e2; i++) { z = 2.1 + i / n * 6.0; r = R0 + wd(i) * 0.4 + hs(i, 4) * 0.7; g.lineTo(cos(z) * r, sin(z) * r); } for (i = e2; i >= i0; i--) { z = 2.1 + i / n * 6.0; r = R0 - wd(i) * 0.6 - hs(i, 7) * 0.7; g.lineTo(cos(z) * r, sin(z) * r); } g.closePath(); g.fill(); }
-    g.globalAlpha = a; ring(1, MU.ink, 0, 0); ring(0.12, MU.paper, 0.04, 26); ring(0.09, MU.wash, -0.03, 14); ring(0.08, MU.paper, 0.1, 38); g.restore(); });
-  if (cut > 0) { g.globalAlpha = a; g.fillStyle = MU.ink; lens(g, -p.r * 1.8, -p.r * 1.8 + p.r * 3.6 * cut, 3.4); g.fill(); g.fillStyle = W; lens(g, -p.r * 1.7, -p.r * 1.7 + p.r * 3.4 * cut, 1.9); g.fill(); }
-  g.restore(); g.globalAlpha = 1;
-} });
 X.sound && X.sound('musashiInk', function (tone, noise) { noise(0.16, 0.24, 900, 0.7, 0, 'bandpass'); noise(0.1, 0.14, 2600, 0.8, 0.04, 'highpass'); tone(190, 90, 0.14, 'triangle', 0.1); }, 1.5);
 function musashi(sid, big) {
-  var cols = [MU.ink, MU.wash, MU.paper];
   X.reg(sid, { tier: big ? 5 : 4, guest: 'musashi', own: 1,
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.2).castPose(MU.paper).pose('back', 0.17, big ? 7 : 5).sfx('swoosh'); [-1, 1].forEach(function (s) { c.fx('uf_slit', { x: c.ux, y: c.uy, lx: c.ux, ly: c.uy, jx: s * 7, jy: -5, a: PI / 2 + s * 0.5, len: s > 0 ? 34 : 24, w: 1.8, core: MU.paper, c: MU.ink, dur: 0.24 }); }); },
-    beat: function (c, i, last) {
-      var t = tgt(c), a = c.a0, o = { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y };
-      function put(k, q) { for (var z in q) o[z] = q[z]; c.fx(k, o); o = { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y }; }
-      if (!c.calm) c.lunge(cos(a), sin(a));
-      if (!last) { put('musashi_stroke', { a: a + c.s * 0.62, len: big ? 118 : 96, w: big ? 8.5 : 7, bd: -5, dur: big ? 0.6 : 0.8 }); c.sfx('musashiInk').shake(0.16).stop(0.04).spray(t.x, t.y - 0.2, cols, 10, a + c.s * 0.62, 0.8, { spd: 110, up: 26, life: 0.5, grav: 160, size: 2 }); return; }
-      if (!big) { put('musashi_stroke', { a: a - c.s * 0.78, len: 72, w: 9, bd: 4, dur: 0.75 }); bang(c, false, 'musashiInk', t.x, t.y, MU.paper, cols, a - c.s * 0.78, 1); }
-      else { put('musashi_ring', { r: 34, s: c.s, dur: 1.35 }); c.sfx('musashiInk').shake(0.2).light(t.x, t.y, 40, MU.paper, 0.6, 0.4); c.at(0.6, function () { bang(c, true, 'yoruCut', t.x, t.y, MU.paper, cols, a, 2.6); c.fx('uf_scar', { x: t.x - cos(a) * 3, y: t.y + 0.3 - sin(a) * 3, a: a, len: 96, w: 2.2, c: MU.wash, c2: MU.paper, grow: 0.12, dur: 1.9 }); if (!c.calm) c.lunge(cos(a), sin(a)); }); }
-      c.fx('stain', { x: t.x, y: t.y + 0.3, r: big ? 28 : 20, c: MU.ink, c2: MU.wash, dur: 2.2 });
-    } });
+    motion: big ? '먹빛 고리를 가르고 두 칼로 막기' : '긴 칼과 짧은 칼로 엇갈려 베기',
+    cast: function (c) { open(c); DS.voidBlade.start(c, big); },
+    beat: function (c, i, last) { DS.voidBlade.tap(c, last); },
+    cancel: function (c) { DS.voidBlade.cancel(c); }
+  });
 }
 musashi('w_musashi', false); musashi('w_musashi_x', true);
 

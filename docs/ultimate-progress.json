@@ -47,5 +47,12 @@
   {"id":"zhaoyun","cls":"pike","version":"8.7.18"},
   {"id":"seosan","cls":"cle","version":"8.7.18"},
   {"id":"gwakjaeu","cls":"cav","version":"8.7.18"},
-  {"id":"davinci","cls":"fly","version":"8.7.18"}
+  {"id":"davinci","cls":"fly","version":"8.7.18"},
+  {"id":"janggeum","cls":"mon","version":"8.7.19"},
+  {"id":"gangkamchan","cls":"cav","version":"8.7.19"},
+  {"id":"wanggeon","cls":"mar","version":"8.7.19"},
+  {"id":"frank","cls":"sha","version":"8.7.19"},
+  {"id":"musashi","cls":"inf","version":"8.7.19"},
+  {"id":"yangmanchun","cls":"arc","version":"8.7.19"},
+  {"id":"jeongpyeonggu","cls":"fly","version":"8.7.19"}
 ]

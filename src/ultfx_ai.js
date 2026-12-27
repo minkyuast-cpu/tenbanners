@@ -303,28 +303,18 @@ function rai(sid, big) {
 }
 rai('w_rai', false); rai('w_rai_x', true);
 
-// ───────── 프랑켄슈타인 · 적 위로 보랏빛 어둠이 소용돌이치며 큰 창이 빚어지고 (준비 · 숨) 그 창이 떨어져 땅에 꽂히는 순간 (몰아치기) 보랏빛 울림과 검은 번개가 번진다 (마지막) ─────────
-var FK = { vio: '#8a3aff', vdk: '#1e0838', vhi: '#e0c8ff', dark: '#0a0412', mid: '#4a1a8a' };
-function dspear(g, L, w) { [[FK.dark, 1.3], [FK.mid, 1.1], [FK.vio, 0.85], [FK.vhi, 0.3]].forEach(function (k) { var m = k[1]; g.fillStyle = k[0]; poly(g, [[-L * 0.5, -w * 0.4 * m], [L * 0.3, -w * 0.5 * m], [L * 0.32, -w * m * 1.2], [L * 0.5 + 6 * m, 0], [L * 0.32, w * m * 1.2], [L * 0.3, w * 0.5 * m], [-L * 0.5, w * 0.4 * m]]); }); }
-X.kind('frank_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.03, 0.12), H = p.hit, el = f * p.dur, i, k, L = p.big ? 66 : 58, cy0 = y - 64, form = out(u01(el / (H * 0.7))), drop = u01((el - H + 0.12) / 0.12), aft = u01((el - H) / (p.dur - H));
-  if (el < H) { for (i = 0; i < (p.lean ? 4 : 10); i++) { var an = hs(i, p.sd) * PI * 2 + el * 6, d = (1 - form) * 40 + 10; g.globalAlpha = a * 0.7; g.fillStyle = i % 2 ? FK.vio : FK.dark; blob(g, x + cos(an) * d, cy0 + sin(an) * d * 0.5, 3, 3); g.fill(); }      // 소용돌이치는 어둠
-    g.globalAlpha = a * 0.4 * form; g.fillStyle = FK.vio; blob(g, x, cy0, 22, 14); g.fill(); }
-  if (aft < 0.75) { var sy = el < H ? cy0 + 64 * drop * drop : y - L * 0.3, shake = el < H && !V.calmN ? sin(el * 80) * form : 0; g.globalAlpha = a * form * (1 - u01((aft - 0.5) / 0.25)); g.save(); g.translate(x + shake, sy); g.rotate(PI / 2); dspear(g, L * (0.4 + 0.6 * form), p.big ? 8 : 7); g.restore(); }      // 빚어져 떨어지는 큰 창
-  if (aft > 0) { for (k = 0; k < 3; k++) { var q = u01(aft * 1.6 - k * 0.18); if (q <= 0 || q >= 1) continue; var R = 8 + q * 70; g.globalAlpha = a * (1 - q); g.strokeStyle = FK.vio; g.lineWidth = 4 * (1 - q) + 1; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.42, 0, 0, PI * 2); g.stroke(); }      // 보랏빛 울림과 검은 번개
-    for (i = 0; i < (p.lean ? 3 : 6); i++) { var an2 = i * PI / 3 + 0.4, e = u01(aft * 2); g.globalAlpha = a * (1 - aft) * (V.calmN ? 0.6 : 0.5 + 0.5 * sin(el * 50 + i)); g.strokeStyle = i % 2 ? FK.dark : FK.vio; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 2); for (k = 1; k <= 4; k++) g.lineTo(x + cos(an2) * 12 * k * e + (hs(k + i * 5, p.sd) - 0.5) * 8, y + 2 + sin(an2) * 5 * k * e + (hs(k + i * 7, p.sd) - 0.5) * 6); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
+// 보랏빛 창은 예고 칸 위에서만 움직이고 박자가 온 뒤에 꽂힌다.
 function frank(sid, big) {
   if (!DS.SKILLS[sid]) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'frank', own: 1,
-    cast: function (c) { cast0(c, FK.vio, 'rise', 0.3, 3); c.sfx('dark'); },
-    mark: function (c, e) { var T = e.dur || 0.6; c.fx('frank_spear', { x: c.cx, y: c.cy, hit: T, big: big, lean: c.lite, dur: T + 1.2 }); c.at(max(0, T - 0.15), function () { c.sfx('fallWhistle'); }); },
-    beat: function (c) {
-      c.boom('dark').sfx('quakeHit').shake(big ? 0.4 : 0.3).stop(0.07).flash(FK.vio, 0.16).light(c.cx, c.cy, 44, FK.vio, 0.8, 0.35);
-      c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 32 : 26, n: 8, c: FK.vio, dur: 2 }); c.burst(c.cx, c.cy - 0.3, [FK.vio, FK.vhi, FK.dark], big ? 12 : 9, { spd: 80, up: 50, life: 0.5, grav: 140, size: 2 });
-      c.at(0.4, function () { c.sfx('zap'); });
-    } });
+    motion: big ? '시계의 빗장을 깨뜨리는 창' : '갈고리를 펴고 떨어지는 창',
+    cast: function (c) {
+      cast0(c, '#9853ee', 'rise', big ? .5 : .3, 3);
+      DS.starSpike.start(c, big);
+    },
+    beat: function (c) { DS.starSpike.land(c); },
+    cancel: function (c) { c.spike.cut = true; DS.ultMotion.cancelPose(c, c.spike); }
+  });
 }
 frank('w_frank', false); frank('w_frank_x', true);
 })();

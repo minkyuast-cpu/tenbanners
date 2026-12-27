@@ -128,7 +128,8 @@ DS.skillShelf = function () {
 function playResult(sample,sid,slot) {
   var sim=sample.sim, targets={}, hits={}, heal={}, shield={}, marks={}, pulled={}, boost={}, moved={};
   sim.units.forEach(function(u){if (u.side==='enemy') targets[u.id]=[u.x,u.y];});
-  var effects={}, flight='', on=false, seq=null;
+  var effects={}, flight='', on=false, seq=null, pulse=0, healedAt={};
+  var addsHp=DS.SKILLS[sid].eff.some(function(e){return e.t==='wMhp';});
   function effect(name,id) {
     if (!name) return;
     if (!effects[name]) effects[name]={};
@@ -165,6 +166,7 @@ function playResult(sample,sid,slot) {
     events.forEach(function(e){
       if (e.t==='skill' && e.sk===sid && e.id===sim.heroId) { on=true; seq=e.qid; }
       if (!on) return;
+      if (addsHp && (e.t==='ultPulse'||e.t==='beat') && e.qid===seq) pulse++;
       var id=e.id, pos=targets[id];
       if (e.t==='wiMark' && e.k==='aloft' && id===sim.heroId && e.ids.length) {
         flight=e.ids.length+'명 '+e.dur+'초 비행';
@@ -179,7 +181,11 @@ function playResult(sample,sid,slot) {
           if (d>0) { if (e.pull) pulled[id]=1; else moved[id]=d; }
         }
       } else {
-        if (e.t==='heal' && e.v>0) heal[id]=(heal[id]||0)+1;
+        // 최대 체력을 늘리면서 같은 사람의 체력도 채운 한 박자는 한 번으로 읽는다.
+        if (e.t==='heal' && e.v>0 && (!pulse || healedAt[id]!==pulse)) {
+          healedAt[id]=pulse;
+          heal[id]=(heal[id]||0)+1;
+        }
         if (e.t==='buff' && e.s==='def' && e.p>0) effect('방어 강화',id);
         if (e.t==='buff' && e.s==='shd') shield[id]=1;
         if (e.t==='buff' && e.s==='atk' && e.p>0) boost[id]=1;
