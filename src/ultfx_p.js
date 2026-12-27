@@ -34,7 +34,7 @@ function ult(sid, big, who, o) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (o.combo) U.combo(sid, o.combo);
   var B = S.beats || [S.fall ? S.fall.delay : 0.45], L = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain,
+  X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain, motion: o.motion, cancel: o.cancel,
     cast: function (c) {
       if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
       c.s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang;
@@ -88,32 +88,14 @@ function curie(sid, big) {
 curie('w_curie', false); curie('w_curie_x', true);
 
 // ───────── 아이작 뉴턴 · 만유인력 / 프린키피아 ─────────
-//   보통: 땅에 소용돌이치는 끌림의 줄이 한가운데로 감겨 들고, 하늘에서 커다란 빨간 사과가 떨어져 쿵 하고 박힌다. 각성: 둘레를 도는 별의 궤도 둘, 더 큰 사과
-var NW = { red: '#d8282a', dark: '#8a1214', hi: '#ff8a7a', stem: '#6a4422', leaf: '#4aa83a', line: '#c8b8ff' };
-X.kind('nw_pull', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 한가운데로 감겨 드는 끌림의 줄 · (각성) 별의 궤도
-  var a = env(f, 0.15, 0.3) * 0.8, k = V.calmN ? 0 : time * 3, i, j;
-  g.strokeStyle = NW.line; g.lineWidth = 1.3;
-  for (i = 0; i < 5; i++) { g.globalAlpha = a; g.beginPath(); for (j = 0; j <= 10; j++) { var q = j / 10, t = i * TAU / 5 + q * 3 + k, r = p.r * (1 - q) ; g.lineTo(x + cos(t) * r, y + sin(t) * r * 0.45); } g.stroke(); }
-  if (p.m) for (i = 0; i < 2; i++) { var R = p.r * (1.1 + i * 0.35), t2 = k * (i ? -0.8 : 1.2); g.globalAlpha = a * 0.7; g.beginPath(); g.ellipse(x, y - 10, R, R * 0.3, i ? 0.25 : -0.2, 0, TAU); g.stroke(); dot(g, x + cos(t2) * R, y - 10 + sin(t2) * R * 0.3, 3, i ? '#f4d060' : '#8ac8ff', a); }
-  g.globalAlpha = 1;
-} });
-X.kind('nw_apple', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 떨어지는 사과 → 박혀 찌그러졌다가 흩어진다
-  var el = f * p.dur, q = u01(el / p.tb), h = (1 - q * q) * 110, sq = u01((el - p.tb) / 0.12), a = 1 - u01((el - p.tb - 0.25) / 0.3), R = p.r;
-  frame(g, x, y - R * 0.9 * (1 - sq * 0.3) - h, (1 - q) * 0.6, function () { g.scale(1 + sq * 0.25, 1 - sq * 0.3); g.globalAlpha = a;
-    g.fillStyle = NW.dark; g.beginPath(); g.arc(-R * 0.42, 0, R * 0.72, 0, TAU); g.arc(R * 0.42, 0, R * 0.72, 0, TAU); g.fill(); g.fillStyle = NW.red; g.beginPath(); g.arc(-R * 0.4, -R * 0.05, R * 0.64, 0, TAU); g.arc(R * 0.4, -R * 0.05, R * 0.64, 0, TAU); g.fill();
-    oval(g, -R * 0.5, -R * 0.3, R * 0.18, R * 0.28, NW.hi, a); g.fillStyle = NW.stem; g.fillRect(-1.2, -R * 1.05, 2.4, R * 0.45); g.fillStyle = NW.leaf; g.globalAlpha = a; petalH(g, R); });
-  g.globalAlpha = 1;
-} });
-function petalH(g, R) { g.beginPath(); g.moveTo(1, -R * 0.8); g.quadraticCurveTo(R * 0.5, -R * 1.25, R * 0.75, -R * 0.95); g.quadraticCurveTo(R * 0.4, -R * 0.7, 1, -R * 0.8); g.fill(); }
+// 첫 타격에 끌려온 길을 긋는다. 사과가 갈라지는 것은 두 번째 타격이 실제로 들어올 때뿐이다.
 function newton(sid, big) {
-  ult(sid, big, 'newton', { col: NW.line, pose: 'rise', snd: 'magic',
-    beat: function (c, i, last, T, B, L) {
-      var x = c.cx, y = c.cy;
-      if (!last) { c.fx('nw_pull', { x: x, y: y + 0.2, r: big ? 46 : 36, m: big ? 1 : 0, dur: B[L] + 0.3 }); c.fx('nw_apple', { x: x, y: y, r: big ? 20 : 15, tb: B[L] - B[0], dur: B[L] + 0.6 }); c.sfx('fallWhistle'); return; }
-      c.boom('meteorHit').shake(big ? 0.45 : 0.32).stop(big ? 0.08 : 0.05).light(x, y, 60, NW.hi, 0.7, 0.4);
-      c.fx('crack', { x: x, y: y + 0.3, r: big ? 40 : 30, c: '#5a4a3a', dur: 1.2 }); c.fx('shock', { x: x, y: y, r: big ? 50 : 38, c: '#c8b090', c2: '#ffffff', w: 3, dur: 0.45 });
-      c.burst(x, y - 0.3, ['#c8b090', NW.red, NW.leaf], big ? 16 : 10, { spd: 70, up: 50, grav: 160, life: 0.6 });
-    } });
+  ult(sid, big, 'newton', { col: '#ffd071', pose: 'rise', snd: 'magic',
+    motion: big ? '궤도를 벗어난 사과와 펼쳐지는 책' : '가지에서 떨어져 둘로 갈라지는 사과',
+    cast: function (c) { DS.applefall.start(c, big); },
+    beat: function (c, i, last) { DS.applefall.land(c, last); },
+    cancel: function (c) { c.gravity.cut = true; DS.ultMotion.cancelPose(c, c.gravity); }
+  });
 }
 newton('w_newton', false); newton('w_newton_x', true);
 // ───────── 요다 · 포스 / 포스와 함께하길 ─────────

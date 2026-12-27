@@ -3,6 +3,18 @@
 'use strict';
 var B=D.stellar.brush, sat=B.sat, sin=Math.sin,cos=Math.cos,pi=Math.PI,tau=pi*2;
 var M=D.ultMotion={solo:Object.create(null)};
+// 동작 줄이기와 절약 모드에서 같은 장식만 덜어 낸다. 움직임을 멈출지는 각 그림에서 calmN으로 정한다.
+M.compact=function(v){return v.calmN||v.lite||v.lowFx||v.fxK<1;};
+// 한 묶음 안에 이어진 평타나 다음 기술의 효과가 앞 박자에 섞이지 않게 한다.
+M.beatBoundary=function(t){
+  return t==='beat'||t==='ultPulse'||t==='skill'||t==='atk'||t==='zoneTick'||t==='seqEnd';
+};
+// 중단된 기술의 자세와 어둠만 걷고, 다음 시전이나 다른 아군의 화면은 남겨 둔다.
+M.cancelPose=function(c,a){
+  if(c.v&&c.v.cast&&c.v.cast!==a.cast)return;
+  if(c.v&&a.cast&&c.v.cast===a.cast)c.v.cast=null;
+  if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
+};
 var timing={ // 기본기 손짓, 각성 손짓, 마지막 박자 뒤 여백, 길이, 바닥에 그릴지
   rush:   ['draw strike trail','aim draw strike draw strike trail', .12,.65,0],
   strike: ['aim strike trail','draw hold strike trail', .09,.74,0],

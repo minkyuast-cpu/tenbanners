@@ -1,7 +1,7 @@
 // 명품 필살기 (q): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
 //   장보고 = 항구를 잇는 돛배, 레오니다스 = 창 사이에 맞물리는 청동 방패, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
-//   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 청동 방패와 두 말, 서산대사 = 도는 염주와 피는 연꽃,
+//   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 청동 방패와 두 말, 서산대사 = 물고기 풍경과 눈 덮인 산문,
 //   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 말려 부서지는 파도를 가르는 뱃머리와 뒤따르는 배 셋, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 큰 활과 바람 길 끝의 섬광
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -166,34 +166,7 @@ function achilles(sid, big) {
 }
 achilles('w_achilles', false); achilles('w_achilles_x', true);
 
-// ───────── 서산대사 · 큰 염주가 아군 둘레를 돌고, 가운데서 연꽃이 피어 잎이 내린다 (각성은 염주가 두 겹, 연꽃이 크다) ─────────
-var SS = { bead: '#7a4a2a', bhi: '#d8a86a', gold: '#ffd24a', lotus: '#ff9ac0', ldk: '#c84a7a', lhi: '#fff0f6', leaf: '#5aa84a' };
-X.kind('seosan_rosary', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.08, 0.25), i, k, R, n, an, sp = V.calmN ? 0 : f * 2;
-  for (k = 0; k < (p.big ? 2 : 1); k++) { R = (p.big ? 46 : 38) * out(f / 0.3) + k * 14; n = p.lean ? 12 : 18 + k * 6;
-    for (i = 0; i < n; i++) { an = (k ? -sp : sp) + i * PI * 2 / n; var bx = x + cos(an) * R, by = y + 2 + sin(an) * R * 0.45; g.globalAlpha = a; g.fillStyle = K; blob(g, bx, by, 3.4, 3); g.fill(); g.fillStyle = i % 9 ? SS.bead : SS.gold; blob(g, bx, by, 2.7, 2.3); g.fill(); g.fillStyle = SS.bhi; blob(g, bx - 0.9, by - 0.9, 0.8, 0.6); g.fill(); } }      // 큰 알이 아홉마다 하나
-  g.globalAlpha = 1;
-} });
-X.kind('seosan_lotus', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.45), a = f < 0.7 ? 1 : (1 - f) / 0.3, H = (p.big ? 24 : 18) * e, i, n = 8;
-  g.save(); g.translate(x, y - 4);
-  g.globalAlpha = a; g.fillStyle = SS.leaf; blob(g, 0, 4, H * 1.2, H * 0.3); g.fill();
-  for (i = 0; i < n; i++) { var an = -PI + (i + 0.5) * PI / n; g.save(); g.rotate(an + PI / 2); g.scale(1, 1); g.fillStyle = SS.ldk; g.beginPath(); g.moveTo(-H * 0.24, 0); g.quadraticCurveTo(-H * 0.3, -H * 0.7, 0, -H); g.quadraticCurveTo(H * 0.3, -H * 0.7, H * 0.24, 0); g.closePath(); g.fill(); g.fillStyle = i % 2 ? SS.lotus : SS.lhi; g.beginPath(); g.moveTo(-H * 0.18, 0); g.quadraticCurveTo(-H * 0.22, -H * 0.6, 0, -H * 0.86); g.quadraticCurveTo(H * 0.22, -H * 0.6, H * 0.18, 0); g.closePath(); g.fill(); g.restore(); }      // 위로 벌어지는 꽃잎
-  g.fillStyle = SS.gold; blob(g, 0, -1, H * 0.2, H * 0.14); g.fill();
-  g.restore(); g.globalAlpha = 1;
-} });
-function seosan(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'seosan', own: 1,
-    cast: function (c) { cast0(c, SS.gold, 'sink', 0.3, 2); c.sfx('holy'); },
-    beat: function (c) {
-      c.fx('seosan_rosary', { x: c.ux, y: c.uy, big: big, lean: c.lite, dur: big ? 1.5 : 1.2 });
-      c.fx('seosan_lotus', { x: c.ux, y: c.uy, big: big, dur: big ? 1.2 : 1 });
-      c.boom('heal').light(c.ux, c.uy, big ? 40 : 32, SS.gold, 0.6, 0.5);
-      c.at(0.4, function () { c.who(true, function (x, y) { c.burst(x, y - 0.4, [SS.lotus, SS.lhi, SS.gold], 3, { spd: 14, up: 26, life: 0.6, size: 2 }); }, 8); c.sfx('shieldUp'); });
-    } });
-}
-seosan('w_seosan', false); seosan('w_seosan_x', true);
+// 서산대사의 풍경과 산문은 templebell.js에서 첫 가호부터 따로 그린다.
 
 // ───────── 사명대사 · 등 뒤의 큰 종이 주먹마다 울리고, 울림이 둘레로 번진다. 마지막 주먹에 종이 크게 운다 (각성은 종에 금빛이 서린다) ─────────
 var SM = { bronze: '#7a8a5a', bdk: '#2a3220', bhi: '#c8d8a0', gold: '#ffd24a', skin: '#f2d6b0', robe: '#8a5a3a', ring: '#e8f0c8' };

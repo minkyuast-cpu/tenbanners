@@ -704,6 +704,9 @@ V.handle = function (evs) {
   if (bg) for (bk in bg) { if (bg[bk].length < 3) continue; try { this.buffAll(bk.split('|')[0], bk.split('|')[1], bg[bk]); } catch (x) {} }
   evs.forEach(function (e, i) { try {
     self.handle1(e, sim, hits && hits[i]);
+    // 회피가 실제로 일어난 뒤에만 붉은 옷의 매듭을 풀고 되친 방향을 잇는다.
+    if (e.t === 'miss' && self.vu[e.id] && self.vu[e.id].redTide && DS.redTide)
+      DS.redTide.dodge(self, evs, i);
     // 선녀의 마지막 타격 뒤에 실제로 회복하거나 날아오른 동료만 잇는다.
     if (e.t === 'beat' && e.last && self.skSeq && self.skSeq[e.qid] && self.skSeq[e.qid].silk)
       DS.silkGifts(self.skSeq[e.qid], evs, i);
@@ -1168,10 +1171,14 @@ V.frame = function (dt, evs) {
   if (this.slowF && this.slowF < 1) fdt *= this.slowF;      // r16 fx: 죽음 연출 동안 세상이 느려진다 (장면 자체는 실제 시간)
   if (this.finT > 0) { this.finT -= this.rdt || dt; fdt *= this.finK || 0.3; }      // 4.2.0 마지막 일격 (finish.js): 실제 시간으로 잠깐
   if (this.skFrame) this.skFrame(fdt);      // 2.7 기술 연출: 때가 된 안무 · 그림 조각의 시간
-  var id, v, i, k = this.k, g = this.g, sim = this.sim;
+  var id, v, i, k = this.k, g = this.g, sim = this.sim, guards;
   if (!sim) return;
   for (id in this.vu) {
     v = this.vu[id];
+    if (v.redTide) {
+      if (DS.redTide.active(this, v)) (guards || (guards = [])).push(v);
+      else v.redTide = null;
+    }
     if (v.skid && (v.skid.t += fdt * this.spdV) >= .62) v.skid = null;
     if (v.t < 1) {
       v.t = Math.min(1, v.t + fdt * this.spdV / Math.max(0.01, v.dur));
@@ -1260,6 +1267,7 @@ V.frame = function (dt, evs) {
   if (this.ultNums) this.ultNums.length = 0;
   this.drawFx(g, fdt);
   if (this.skDraw) this.skDraw(g, 1);      // 2.7 기술 연출: 공중의 겹
+  if (guards) for (i = 0; i < guards.length; i++) DS.redTide.draw(g, this, guards[i]);
   if (this.sim && this.sim.sq) {
     for (i=0;i<this.sim.sq.length;i++) {
       var cast=this.sim.sq[i], body=this.vu[cast.u.id];

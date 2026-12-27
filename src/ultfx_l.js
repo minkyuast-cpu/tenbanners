@@ -302,60 +302,17 @@ U.km.alphonse = 1.06; U.km.alphonsex = 1.08;
 alphonse('w_alphonse', false); alphonse('w_alphonse_x', true);
 
 // ───────── 조자룡 · 장판파 단기 / 일신시담 ─────────
-//   은빛 창끝이 맨 앞에서 붉은 술을 날리며 줄을 뚫고, 뒤로 물결이 두 줄로 갈라진다. 각성은 아기를 품은 사람이 흰 말을 타고 적진을 꿰뚫고 지나간다. 창
-var ZY = { k: '#3a4a5a', s: '#d8e0ea', p: '#ffffff', b: '#7ab8ff', r: '#d8323a', g: '#ffd24a' };
-var SPEAR = [[0, -3], [10, -9], [34, -7], [52, 0], [34, 7], [10, 9], [0, 3]];
-function spearhead(g, a, s) {      // 앞이 +x · 원점은 창날 뿌리
-  al(g, a); g.fillStyle = '#6a4a2a'; g.fillRect(-60, -2, 60, 4); g.fillStyle = ZY.g; g.fillRect(-6, -4, 5, 8);
-  tri(g, [-4, 0, -22, -10 - s, -16, 0, -4, 0, -24, 9 + s, -16, 0, -6, 0, -28, 2 - s, -18, 0], ZY.r);
-  three(g, a, ZY.k, ZY.s, function (m) { pl(g, SPEAR, m, 26, 0); });
-  al(g, a); g.fillStyle = ZY.p; g.fillRect(12, -1, 36, 1.6);
-}
-X.kind('zhaoyun_charge', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 창끝이 맨 앞, 그 뒤로 갈라져 흐르는 두 줄 물결
-  var L = p.len, k = out(u01(f / p.t1)), hx = -10 + L * 0.75 * k, a = f < 0.75 ? 1 : (1 - f) / 0.25, S = 0.95, sw = V.calmN ? 0 : sin(time * 30) * 3, i, s;
-  frame(g, x, y - 8, p.a, function () {
-    for (s = -1; s < 2; s += 2) { var P = []; for (i = 0; i <= 8; i++) { var q = i / 8, bx = hx + 40 * S - q * min(hx + 30, 120); P.push([bx, s * (3 + q * 26 * S) + sin(q * 8 - time * 18) * 2 * q]); } three(g, a * 0.8, ZY.p, ZY.b, function (m) { band(g, P, function (u) { return (3.2 - 2.6 * u) * m; }); }); }
-    al(g, a * 0.7); g.strokeStyle = ZY.p; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 4; i++) { var yy = (i - 1.5) * 4; g.moveTo(hx - 64 - i * 6, yy); g.lineTo(hx - 110 - i * 6, yy); } g.stroke();
-    g.translate(hx, 0); g.scale(S, S); spearhead(g, a, sw);
-  });
-  al(g, 1);
-} });
-// 흰 말을 탄 사람이 품에 아기를 안고 적진을 꿰뚫고 지나간다 (옆모습 · 앞이 +x)
-var HORSE = [[-24, -22], [-10, -26], [10, -26], [20, -25], [26, -31], [31, -41], [37, -45], [43, -43], [45, -38], [39, -35], [33, -27], [29, -18], [18, -14], [-14, -14], [-24, -16], [-28, -20]];
-X.kind('zhaoyun_rider', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var k = f, d = p.dr, px = x + (p.tx - x) * k, py = y + (p.ty - y) * k, a = f < 0.85 ? min(1, f / 0.08) : (1 - f) / 0.15, gp = V.calmN ? 0 : time * 22, i, S = 1.15;
-  g.save(); g.translate(px, py + 6); g.scale(d * S, S);
-  al(g, a * 0.35); g.fillStyle = ZY.p; g.fillRect(-70, -30, 40, 2); g.fillRect(-80, -20, 46, 2); g.fillRect(-64, -40, 30, 2);
-  g.strokeStyle = '#8a94a8'; g.lineCap = 'round';
-  [[-18, -16, 0], [-12, -16, 1.6], [14, -16, 3.1], [20, -16, 4.7]].forEach(function (L2) { var sw = sin(gp + L2[2]) * 0.7, kx = L2[0] + sin(sw) * 8, ky = L2[1] + 8, fx2 = kx + sin(sw + 0.6) * 8, fy2 = ky + 8; al(g, a); g.lineWidth = 5.5; g.beginPath(); g.moveTo(L2[0], L2[1]); g.lineTo(kx, ky); g.lineTo(fx2, fy2); g.stroke(); g.lineWidth = 3.4; g.strokeStyle = '#f4f4f0'; g.stroke(); g.strokeStyle = '#8a94a8'; });
-  g.lineCap = 'butt';
-  var T = []; for (i = 0; i < 5; i++) T.push(-26, -20, -40 - i * 2, -14 + i * 4 + sin(gp + i) * 2, -28, -16 + i * 0.5); al(g, a); tri(g, T, '#e8e8e4');
-  three(g, a, '#f8f8f4', '#8a94a8', function (m) { pl(g, HORSE, m, 8, -24); });
-  al(g, a); tri(g, [22, -27, 28, -38, 30, -30, 26, -33, 32, -43, 34, -35], '#c8ccd8'); g.fillStyle = ZY.k; g.fillRect(38, -42, 2.4, 2.4);
-  var cp = []; for (i = 0; i <= 6; i++) cp.push([-2 - i * 7, -44 + i * 2.6 + sin(gp * 0.6 + i) * 2]); three(g, a, ZY.r, '#7a1418', function (m) { band(g, cp, function (u) { return (3 + 3 * u) * m; }); });
-  three(g, a, ZY.s, ZY.k, function (m) { pl(g, [[-6, -26], [-6, -44], [-2, -48], [8, -48], [10, -42], [8, -26]], m, 2, -36); });
-  al(g, a); g.fillStyle = ZY.s; g.beginPath(); g.arc(3, -53, 5, 0, PI * 2); g.fill(); g.strokeStyle = ZY.k; g.lineWidth = 1.2; g.stroke(); tri(g, [1, -57, -8, -64, 3, -59], ZY.r);
-  g.fillStyle = '#f0e0c8'; g.beginPath(); g.ellipse(9, -38, 5, 4, 0.3, 0, PI * 2); g.fill(); g.strokeStyle = '#a89878'; g.stroke(); g.fillStyle = '#e8b890'; g.beginPath(); g.arc(11, -40, 2, 0, PI * 2); g.fill();
-  g.fillStyle = '#6a4a2a'; g.fillRect(4, -36, 48, 2.4); tri(g, [52, -38, 64, -34.8, 52, -31.6], ZY.s);
-  g.restore(); al(g, 1);
-} });
 function zhaoyun(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.28, 0.48, 0.85], w: [0.25, 0.25, 0.5], k: U.km.zhaoyunx, desc: '창끝으로 뚫고, 아기를 품에 안은 채 흰 말로 직선 8칸을 꿰뚫고 지나가 모두 280%, 내 방어 +60% (12초). 둘레 3칸 적은 나를 노린다. 약점: 적에게 둘러싸이면 세고, 아군이 넉넉하면 약하다.' }
     : { beats: [0.3, 0.55], w: [0.45, 0.55], k: U.km.zhaoyun, desc: '직선 6칸을 홀로 두 번 뚫고 달려 길 위의 적에게 모두 220%, 내 방어 +40% (10초). 둘레 2칸 적은 나를 노린다. 약점: 적에게 둘러싸이면 세고, 아군이 넉넉하면 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 6) * 16;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'zhaoyun', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(ZY.s).sfx('charge').light(c.ux, c.uy, 26, ZY.p, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 5); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      var ride = big && i === 1, ex = o[0] + Math.cos(o[2]) * (len / 16 + 2), ey = o[1] + Math.sin(o[2]) * (len / 16 + 2);
-      if (ride) { c.fx('zhaoyun_rider', { x: o[0] - Math.cos(o[2]) * 1.5, y: o[1] - Math.sin(o[2]) * 1.5, tx: ex * 16 + 8, ty: ey * 16 + 4, dr: Math.cos(o[2]) < 0 ? -1 : 1, dur: 0.75 }); c.sfx('charge'); }
-      else if (!(big && L)) c.fx('zhaoyun_charge', { x: o[0], y: o[1], a: o[2] + (i % 2 ? 0.06 : -0.06), len: len, big: false, t1: 0.5, dur: 0.5 });
-      if (!c.calm) c.lunge(c.dx, c.dy).ghost(-c.dx * 0.4, -c.dy * 0.4, ZY.s, 0.3, 0.4);
-      c.sfx(L ? 'sword' : 'swoosh').shake(L ? (big ? 0.36 : 0.24) : 0.12).light(c.cx, c.cy, 40, ZY.p, 0.6, 0.2);
-      if (L && big) { c.boom('slash').stop(0.05).wash('#2a3a5a', 0.08, 0.5); }
-      c.hits(function (tx, ty) { c.spray(tx, ty - 0.3, [ZY.p, ZY.s, ZY.r], c.lite ? 3 : 6, o[2], 0.6, { spd: 110, up: 15, life: 0.4, size: 2 }); }, 8);
-    } });
+    motion: big ? '열두 비늘을 모아 은빛 방패로' : '붉은 술 달린 창으로 두 번 돌파',
+    cast: function (c) { con(c); DS.dragonPath.start(c, big); },
+    pulse: function (c) { DS.dragonPath.tap(c, false); },
+    beat: function (c, i, last) { DS.dragonPath.tap(c, last); },
+    cancel: function (c) { DS.dragonPath.cancel(c); }
+  });
 }
 U.km.zhaoyun = 1.06; U.km.zhaoyunx = 1.06;
 zhaoyun('w_zhaoyun', false); zhaoyun('w_zhaoyun_x', true);

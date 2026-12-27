@@ -31,38 +31,16 @@ function flame(g, C, x, y, w, h, bend, a) {      // 끝이 휘는 불꽃 한 잎
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 
 // ───────── 다 빈치 · 종이에 그린 나는 기계가 정말로 난다 ─────────
-var DV = { ink: '#4a2c18', wood: '#8a5a30', sail: '#ecdcae', shade: '#c8ac74', fire: '#f08a30', hot: '#fff0c0' };
-X.kind('dav_plan', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅에 그어지는 갈색 잉크의 설계 그림: 원, 네모, 살
-  var o = out(f * 3), a = 0.85 * (f > 0.8 ? (1 - f) * 5 : 1), i, r = p.r; put(g, x, y, 1,0.62,0, function () { g.globalAlpha = a; g.strokeStyle = DV.sail; g.lineWidth = 1.5; g.beginPath(); g.arc(0,0, r, -PI / 2, -PI / 2 + PI * 2 * o); g.stroke(); g.beginPath(); g.arc(0,0, r * 0.62, PI / 2, PI / 2 - PI * 2 * o, true); g.stroke(); g.strokeRect(-r * 0.71 * o, -r * 0.71 * o, r * 1.42 * o, r * 1.42 * o); g.beginPath(); for (i = 0; i < 6; i++) { g.moveTo(0,0); g.lineTo(cos(i * PI / 3 + 0.26) * r * 1.16 * o, sin(i * PI / 3 + 0.26) * r * 1.16 * o); } g.stroke(); });
-} });
-function glider(g, fl, a) {      // 살이 비치는 천 날개와 나무 뼈대
-  g.globalAlpha = a; [-1,1].forEach(function (s) { g.save(); g.scale(s, 1); g.transform(1, -fl, 0,1,0,0); poly(g, DV.ink, [[2,-5],[30,-15],[62,-14],[74,-4],[61,0],[56,10],[43,4],[35,15],[24,7],[13,14],[2,9]]); poly(g, DV.sail, [[3,-3],[30,-12.5],[61,-11.6],[69,-4.4],[59,-2],[54,6.6],[43,1],[34,11.4],[24,4],[13,10.6],[3,6]]); poly(g, DV.shade, [[3,1],[40,-4],[59,-2],[54,6.6],[43,1],[34,11.4],[24,4],[13,10.6],[3,6]]); g.strokeStyle = DV.wood; g.lineWidth = 1.7; g.beginPath(); g.moveTo(2,-4); g.lineTo(30,-13.6); g.lineTo(71,-5); [[56,8],[35,13],[13,12]].forEach(function (q) { g.moveTo(26,-12); g.lineTo(q[0], q[1]); }); g.stroke(); g.restore(); });
-  poly(g, DV.ink, [[-4,-9],[4,-9],[5,8],[14,26],[0,21],[-14,26],[-5,8]]); poly(g, DV.shade, [[-2,8],[2,8],[10,23],[0,18],[-10,23]]); disc(g, '#e8b890', 0,-10,3.6); poly(g, '#8c2f2a', [[-5,-11],[5,-11],[4,-16],[-4,-15]]); g.fillStyle = DV.wood; g.fillRect(-8,-2,16,2.4);
-}
-X.kind('dav_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var P = p.P, b = at(P, f * (P.length - 1)), q = at(P, max(0, f - 0.03) * (P.length - 1)), a = min(1, f * 8) * min(1, (1 - f) * 8), fl = V.calmN ? 0.1 : 0.12 + sin(f * p.dur * 11 + p.sd) * 0.26; g.globalAlpha = 0.2 * a; disc(g, DV.ink, b[0], y + 10,40 * p.sz, 7 * p.sz); put(g, b[0], b[1], p.sz, p.sz, max(-0.35, min(0.35, (b[1] - q[1]) * 0.05 * (b[0] < q[0] ? -1 : 1))) + (b[0] < q[0] ? -0.14 : 0.14), function () { glider(g, fl, a); });
-} });
-X.kind('dav_bomb', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 심지가 타는 둥근 폭탄
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, bx = x + (tx - x) * f, by = p.h0 + (ty - p.h0) * f * f, r = p.r; put(g, bx, by, 1,1, V.calmN ? 0 : f * 5, function () { disc(g, DV.ink, 0,0, r + 1.4); disc(g, '#3a3a40', 0,0, r); disc(g, '#8a8a90', -r * 0.35, -r * 0.35, r * 0.28); g.fillStyle = DV.wood; g.fillRect(-1.5, -r - 5,3,6); star4(g, DV.hot, 0, -r - 6,4 + 2 * hs(kn(V, f * p.dur, 24), 3)); });
-} });
-X.kind('dav_boom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 갈색 잉크 구름과 튀어 나가는 톱니바퀴
-  var o = out(f * 4), a = f > 0.5 ? (1 - f) * 2 : 1, r = p.r * o, i, j, b, d, z = 1 - sg(f, 0.25,0.8); y -= p.r * 0.2; g.globalAlpha = a * 0.9; g.fillStyle = DV.ink; g.beginPath(); for (i = 0; i < 7; i++) { b = i / 7 * PI * 2 + p.sd; d = r * (0.62 + f * 0.25); g.moveTo(x + cos(b) * d + r * 0.42, y + sin(b) * d * 0.8); g.arc(x + cos(b) * d, y + sin(b) * d * 0.8, r * 0.42 * (1 - f * 0.3), 0, PI * 2); } g.fill(); g.globalAlpha = a; disc(g, DV.shade, x, y, r * 0.82 * z, r * 0.7 * z); disc(g, DV.fire, x, y, r * 0.66 * z, r * 0.56 * z); disc(g, DV.hot, x, y, r * 0.36 * z, r * 0.3 * z);
-  for (i = 0; i < p.n; i++) { b = i / p.n * PI * 2 + 0.5; d = p.r * (0.5 + o * 0.95); put(g, x + cos(b) * d, y + sin(b) * d * 0.7 - sin(PI * f) * 22,1,1, f * 7 + i, function () { var q = p.r * 0.13 + 2; g.globalAlpha = a; g.fillStyle = i % 2 ? DV.wood : '#c89a40'; g.beginPath(); for (j = 0; j < 28; j++) { var w = q * (j % 4 < 2 ? 1.35 : 1), e = j * PI / 14; g[j ? 'lineTo' : 'moveTo'](cos(e) * w, sin(e) * w); } g.closePath(); g.arc(0,0, q * 0.42,0, PI * 2, true); g.fill(); }); } g.globalAlpha = 1;
-} });
 function davi(sid, big) {
-  var B = big ? [0.42,0.56,0.7,0.84,1.34] : [0.42,0.58,0.74,1.16], n = B.length - 1;
+  var B = big ? [0.42,0.56,0.7,0.84,1.34] : [0.42,0.58,0.74,1.16];
   U.combo(sid, { beats: B, w: big ? [1,1,1,1,2.4] : [1,1,1,1.8], k: big ? 1.19 : 1.19, desc: big ? '나는 기계 셋이 2칸 반경에 폭탄을 다섯 번 떨어뜨려 모두 더해 210%와 긴 화상. 둘레 2칸 아군에게 보호막(공격의 120%). 약점: 발명품은 가끔 고장 난다. 셋에 하나는 절반만 나간다.' : '나는 기계로 날아올라 2칸 반경에 폭탄을 네 번 떨어뜨려 모두 더해 160%와 화상. 내려와서 보호막(공격의 100%). 약점: 발명품은 가끔 고장 난다. 셋에 하나는 절반만 나간다.' });
   reg(sid, 'davinci', big, {
-    cast: function (c) {
-      con(c); var x = c.cx, y = c.cy, s = c.s0; c.dim(big ? 1.5 : 1.2).castPose(DV.sail).sfx('swoosh'); c.fx('dav_plan', { x: x, y: y, r: big ? 46 : 38, dur: B[n] });
-      function fly(d, dy, sz, dur, back) { var z = back ? -s : s, P = trail((back ? [[x + s * 9, y - 5 + dy],[x + s * 4, y - 4.2 + dy],[x - s * 3, y - 4.4 + dy],[x - s * 9, y - 8 + dy]] : [[c.o[0], c.o[1] - 0.5],[c.o[0] + s * 0.8, c.o[1] - 3.4],[x - s * 1.4, y - 4.4 + dy],[x + s * 2.4, y - 4.1 + dy],[x + s * 9, y - 7 + dy]]).map(function (q) { return [q[0] * 16 + 8, q[1] * 16]; }), 6); c.at(d, function () { c.fx('dav_fly', { x: x, y: y, P: P, sz: sz, z: z, dur: dur }); }); }
-      fly(0.02,0, big ? 0.96 : 0.84, B[n] + 0.25); if (big) { fly(0.16,-1.7,0.56,1.2); fly(0.3,0.9,0.62,1.15,1); }
-      B.forEach(function (t, i) { var l = i === n, b = i * 2.3; c.at(t - 0.24, function () { var bx = l ? x : x + cos(b) * 1.4, by = l ? y : y + sin(b) * 1; c.fx('dav_bomb', { x: bx - s * 1.2, y: y, x1: bx, y1: by, h0: (y - 4) * 16, r: l ? (big ? 11 : 8) : 4.6, dur: 0.24 }); if (l) c.sfx('fallWhistle'); }); });
-    },
-    beat: function (c, i, last) {
-      var b = i * 2.3, x = c.cx + (last ? 0 : cos(b) * 1.4), y = c.cy + (last ? 0 : sin(b)); c.fx('dav_boom', { x: x, y: y, r: last ? (big ? 48 : 36) : 19, n: last ? (big ? 8 : 6) : 2, dur: last ? 0.72 : 0.42 }); if (!last) { c.sfx('boom').shake(0.14).burst(x, y, [DV.fire, DV.sail, DV.ink], 4, { spd: 90, up: 50, life: 0.4, size: 2 }); return; }
-      c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(DV.hot, big ? 0.1 : 0.07).light(x, y, 44, DV.fire, 0.8,0.5); if (big) c.wash(DV.fire, 0.08,0.7); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 32, n: 9, c: DV.fire, dur: 2.3 }); bits(c, x, y, [DV.fire, DV.wood, DV.sail], big ? 18 : 12);
-    } });
+    motion: big ? '날틀 셋이 날개를 접어 방패로' : '톱니 날틀의 두 겹 폭탄',
+    cast: function (c) { con(c); DS.wingMill.start(c, big); },
+    pulse: function (c) { DS.wingMill.tap(c, false); },
+    beat: function (c, i, last) { DS.wingMill.tap(c, last); },
+    cancel: function (c) { DS.wingMill.cancel(c); }
+  });
 }
 
 // ───────── 홍길동 · 동에 번쩍 서에 번쩍 / 분신 여덟이 번갈아 베기 ─────────

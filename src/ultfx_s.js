@@ -54,29 +54,17 @@ both(function (big) {
 // 선덕여왕의 첨성대와 별자리는 starlens.js에서 그린다.
 
 // ───────── 안용복 · 고깃배와 두 바위섬 ─────────
-var AY = { deep: '#0f3d5e', blue: '#2b87bf', sky: '#8fdcf0', foam: '#f4fdff', wood: '#8d6239', dark: '#4a301c', cloth: '#efe6d0', skin: '#dba078', rock: '#6f675f', rock2: '#474139', moss: '#5f8f55' };
-function boat(g, sw) {      // 노 젓는 고깃배 (+x)
-  col(g, AY.dark, [-31, -9, 22, -8, 36, -17, 30, 4, 20, 9, -22, 9, -30, 2]); col(g, AY.wood, [-29, -6, 22, -5, 32, -12, 28, 0, -28, 0]); box(g, AY.dark, -4, -44, 2.6, 38); g.fillStyle = AY.cloth; g.beginPath(); g.moveTo(0, -43); g.quadraticCurveTo(25, -30, 1, -12); g.fill(); box(g, AY.wood, 0, -33, 11, 1.3); box(g, AY.wood, 0, -23, 12, 1.3); col(g, AY.cloth, [-19, -7, -21, -20, -12, -21, -9, -7]); ball(g, AY.skin, -15, -25, 4.4); col(g, '#d8c9a0', [-24, -27, -15, -34, -6, -27]); at(g, -13, -16, 0.9 + sw * 0.35, 1, function () { box(g, AY.dark, -6, -1.2, 40, 2.4); col(g, AY.wood, [30, -3.4, 44, -3, 44, 3, 30, 3.4]); });
-}
-// 큰 물결을 타고 배가 길을 달린다. 각성은 길 끝에 두 바위섬이 솟고, 더 큰 물결이 섬 앞에서 부서진다
-X.kind('anyong_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.16) * 3.4)), D = p.len * q, i, n = 8, w = V.calmN ? 0 : el * 8, H = p.big ? 38 : 30, s = cos(p.a) < -0.1 ? -1 : 1, X0 = x + cos(p.a) * D, Y0 = y + sin(p.a) * D;
-  frame(g, x, y + 2, p.a, function () { g.globalAlpha = a * 0.5; g.fillStyle = AY.blue; g.beginPath(); g.moveTo(4, -8); g.quadraticCurveTo(D * 0.5, -H * 0.8, D, -H * 0.62); g.lineTo(D, H * 0.62); g.quadraticCurveTo(D * 0.5, H * 0.8, 4, 8); g.fill(); g.globalAlpha = a * 0.85; for (i = 0; i < 6; i++) { g.save(); g.translate(D * (0.15 + 0.13 * i), (i % 2 ? 1 : -1) * (5 + 3 * i) * 0.8); g.fillStyle = i % 2 ? AY.foam : AY.sky; lens(g, -13, 13, 1.5); g.fill(); g.restore(); } });
-  at(g, X0, Y0 + 8, 0, [s, 1], function () { [[AY.foam, 1.08], [AY.sky, 0.98], [AY.blue, 0.86], [AY.deep, 0.56]].forEach(function (C) { var h = H * C[1]; g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-46, 4); g.quadraticCurveTo(-26, -h * 0.35, -12, -h * 0.72); g.quadraticCurveTo(2, -h * 1.22, 24, -h * 0.94); g.quadraticCurveTo(35, -h * 0.72, 30, -h * 0.4 + 2 * sin(w)); g.quadraticCurveTo(21, -h * 0.72, 13, -h * 0.5); g.quadraticCurveTo(12, -h * 0.1, 34, 4); g.closePath(); g.fill(); }); g.fillStyle = AY.foam; for (i = 0; i < 6; i++) ball(g, AY.foam, 24 + 6 * hs(i, 3) + 3 * sin(w + i), -H * (0.92 - i * 0.09), 3.2 - i * 0.25); at(g, -8, -H * 0.86 - 4, -0.26 + 0.07 * sin(w * 0.8), 0.92, function () { boat(g, V.calmN ? 0 : sin(el * 13)); }); }); g.globalAlpha = 1;
-} });
-X.kind('anyong_isle', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 2.6), a = 1 - u01((el - p.dur + 0.35) * 3), i, w = V.calmN ? 0 : el * 5, b = u01((el - p.hit) * 3); g.save(); g.beginPath(); g.rect(x - 90, y - 110, 180, 118); g.clip(); at(g, x, y + 6 + 70 * (1 - up), 0, 1, function () { g.globalAlpha = a; [[-24, 1, 60], [24, 0.8, 48]].forEach(function (R) { var h = R[2], z = R[1]; col(g, AY.rock2, [R[0] - 25 * z, 2, R[0] - 19 * z, -h * 0.45, R[0] - 11 * z, -h * 0.62, R[0] - 5 * z, -h, R[0] + 4 * z, -h * 0.86, R[0] + 10 * z, -h * 0.55, R[0] + 18 * z, -h * 0.4, R[0] + 24 * z, 2]); col(g, AY.rock, [R[0] - 21 * z, 0, R[0] - 16 * z, -h * 0.42, R[0] - 9 * z, -h * 0.58, R[0] - 5 * z, -h * 0.94, R[0] - 1 * z, -h * 0.5, R[0] - 5 * z, -h * 0.2, R[0] - 3 * z, 0]); col(g, AY.moss, [R[0] - 10 * z, -h * 0.66, R[0] - 5 * z, -h, R[0] + 4 * z, -h * 0.86, R[0] + 1 * z, -h * 0.76, R[0] - 4 * z, -h * 0.8]); }); }); g.fillStyle = AY.foam; g.beginPath(); g.moveTo(x - 58, y + 9); for (i = 0; i < 8; i++) g.quadraticCurveTo(x - 51 + i * 14.5, y - 3 - 26 * sin(PI * b) * hs(i, 4) + 2 * sin(w + i), x - 43.5 + i * 14.5, y + 5); g.lineTo(x + 58, y + 9); g.fill(); g.restore();
-  g.strokeStyle = W; g.lineWidth = 1.6; g.globalAlpha = a; for (i = 0; i < 4; i++) { var X1 = x - 44 + i * 28 + 10 * sin(w * 0.35 + i), Y1 = y - 66 - 14 * hs(i, 3), k = 4 + 2 * sin(w * 1.8 + i); g.beginPath(); g.moveTo(X1 - 8, Y1 - k); g.quadraticCurveTo(X1 - 3, Y1 - k - 1, X1, Y1); g.quadraticCurveTo(X1 + 3, Y1 - k - 1, X1 + 8, Y1 - k); g.stroke(); } g.globalAlpha = 1;
-} });
 both(function (big) {
-  var B = big ? [0.4, 0.56, 0.72, 1.3] : [0.36, 0.52, 0.8], l0 = B.length - 1;
+  var B = big ? [0.4, 0.56, 0.72, 1.3] : [0.36, 0.52, 0.8];
   if (!U.combo('w_anyongbok' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3], k: 1.12, desc: '두 바위섬 앞에서 직선 6칸을 물결로 세 번 쓸고, 배를 탄 큰 파도로 한 번 더 덮친다. 모두 더해 240%, 3칸 밀어내고 젖게 하며 게이지를 깎는다.' } : { beats: B, w: [1, 1, 1.5], k: 1.1, desc: '「여기는 우리 바다다!」 큰 물결에 배를 태워 직선 5칸을 세 번 쓸어 간다. 모두 더해 180%, 2칸 밀어내고 젖게 한다.' })) return;
   reg('anyongbok', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.5).castPose(AY.sky).sfx('water').light(c.ux, c.uy, 36, AY.sky, 0.5, 0.5); var L = (big ? 6 : 5) * 16; if (big) { var e = on(c, 6.6); c.fx('anyong_isle', { x: e[0], y: e[1] - 0.8, hit: 1.3, dur: 2 }); [0.24, 0.4, 0.56].forEach(function (t, i) { c.at(t, function () { c.fx('anyong_low', { x: c.o[0], y: c.o[1], a: c.a0, len: L, dur: 0.5 }); }); }); c.at(0.9, function () { c.sfx('water'); c.fx('anyong_wave', { x: c.o[0], y: c.o[1], a: c.a0, len: L, big: 1, go: 0.46, dur: 0.98 }); }); } else c.at(0.2, function () { c.fx('anyong_wave', { x: c.o[0], y: c.o[1], a: c.a0, len: L, go: 0.6, dur: 1.1 }); }); },
-    beat: function (c, i, last) { var a = c.a0, e = on(c, big ? 5.4 : 4.6), m = on(c, 2.8), cols = [AY.foam, AY.sky, AY.blue]; chips(c, cols, 3); if (!last) { c.sfx('water').shake(0.16); return; } bang(c, big, 'quakeHit', e[0], e[1], AY.foam, cols, -PI / 2, 2.6); c.sfx('water'); if (big) c.wash(AY.deep, 0.1, 0.8); c.fx('stain', { x: m[0], y: m[1] + 0.3, r: big ? 40 : 32, c: AY.deep, c2: AY.blue, dur: 1.8 }); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: big ? 56 : 40, w: 5, c: AY.foam, dust: AY.sky, dur: 0.5 }); }
+    motion: big ? '두 섬 사이로 붉은 돛 펴기' : '세 물결에 흰 돛 띄우기',
+    cast: function (c) { DS.islandWake.start(open(c),big); },
+    pulse: function (c) { DS.islandWake.hit(c,false); },
+    beat: function (c,i,last) { DS.islandWake.hit(c,last); },
+    cancel: function (c) { DS.islandWake.cancel(c); }
   });
 });
-X.kind('anyong_low', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = X.ease(f), a = 1 - u01((f - 0.6) * 2.5), D = 12 + p.len * q; frame(g, x, y, p.a, function () { [[AY.foam, 26, 0], [AY.blue, 23, -4], [AY.deep, 17, -9]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(D - 16 + C[2], -C[1]); g.quadraticCurveTo(D + 16 + C[2], 0, D - 16 + C[2], C[1]); g.quadraticCurveTo(D - 2 + C[2], 0, D - 16 + C[2], -C[1]); g.fill(); }); }); g.globalAlpha = 1; } });
 
 // ───────── 정약용 · 거중기와 성문 ─────────
 var JO = { wood: '#94683c', dark: '#4f3420', rope: '#e2cfa0', stone: '#a8a297', stone2: '#5e5a54', light: '#d6d0c2', brass: '#d9a441', red: '#b8382c', green: '#3f7d62', tile: '#39424f', tile2: '#56616f', gold: '#ffd76a' };

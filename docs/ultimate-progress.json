@@ -40,5 +40,12 @@
   {"id":"sejong","cls":"mag","version":"8.7.17"},
   {"id":"gwanggaeto","cls":"cav","version":"8.7.17"},
   {"id":"choemuseon","cls":"arc","version":"8.7.17"},
-  {"id":"leonidas","cls":"pike","version":"8.7.17"}
+  {"id":"leonidas","cls":"pike","version":"8.7.17"},
+  {"id":"newton","cls":"mag","version":"8.7.18"},
+  {"id":"anyongbok","cls":"mar","version":"8.7.18"},
+  {"id":"jeanne","cls":"inf","version":"8.7.18"},
+  {"id":"zhaoyun","cls":"pike","version":"8.7.18"},
+  {"id":"seosan","cls":"cle","version":"8.7.18"},
+  {"id":"gwakjaeu","cls":"cav","version":"8.7.18"},
+  {"id":"davinci","cls":"fly","version":"8.7.18"}
 ]

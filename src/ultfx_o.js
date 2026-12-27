@@ -1,5 +1,5 @@
 // 명품 필살기 (o): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 줄지은 대포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 여럿으로 보이는 붉은 옷, 강감찬 = 터지는 둑,
+//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 줄지은 대포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 칼집에서 풀리는 붉은 비단, 강감찬 = 터지는 둑,
 //   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 켄파치 = 해골 기운과 큰 도끼칼, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
 //   기병의 전법(riding.js)은 치는 칸이 달라진다: 길은 c.tiles 를 따라 그리고, 돌진하는 기술의 엔진 값은 건드리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -95,28 +95,15 @@ both(function (big) {
     } });
 });
 
-// ───────── 곽재우 · 여럿으로 보이는 붉은 옷 ─────────
-var GJ = { red: '#e0283a', deep: '#7a0f1e', hot: '#ff6a4a', ink: '#1a1218', steel: '#f2ece4', gold: '#ffcf6a' };
-function hong(g, sw) {      // 붉은 옷의 장수: 갓, 너른 소매, 비껴 든 칼 (+x 를 본다)
-  col(g, GJ.red, [-6, -20, 6, -20, 9, -10, 11, 12, 3, 9, -4, 13, -13, 9, -9, -8]); col(g, GJ.red, [3, -19, 20, -13, 21, -3, 12, -8, 4, -10]); col(g, GJ.deep, [-5, -19, -18, -8, -20, 3, -12, -4, -4, -9]); g.fillStyle = GJ.gold; g.fillRect(-7, -7, 15, 2); ball(g, '#e8b48c', 1, -24, 4.6); col(g, GJ.ink, [-12, -26, -4, -28.4, -3.4, -36, 5, -36, 5.6, -28.4, 14, -26, 1, -24.6]); at(g, 20, -8, sw, 1, function () { col(g, GJ.steel, [0, -1.4, 26, -4, 31, -2, 25, 0.8, 0, 1.4]); g.fillStyle = GJ.gold; g.fillRect(-1.4, -3, 2.6, 6); });
-}
-// 분신들: 둘레 곳곳에 번갈아 나타나 베고 사라진다. 각성은 모두가 가운데로 모여든다
-X.kind('gwakjaeu_many', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, n = p.n, i, o = []; for (i = 0; i < n; i++) o.push(i); o.sort(function (A, B) { return sin(A / n * PI * 2) - sin(B / n * PI * 2); });
-  o.forEach(function (i) { var t = el - i * p.gap * (i % 2 ? 1 : 0.8), z = i / n * PI * 2 + 0.3, u = out(t * 7), m = p.in ? X.ease(u01((el - p.in) * 5)) : 0, a = u * (p.in ? 1 - u01((el - p.in - 0.2) * 6) : 1 - u01((t - 0.42) * 4)), R = p.r * (0.6 + 0.4 * u) * (1 - 0.8 * m), s = cos(z) < 0 ? -1 : 1; if (t <= 0 || a <= 0) return; at(g, x + cos(z) * R, y + 4 + sin(z) * R * 0.66, 0, [s * p.z, p.z], function () { g.globalAlpha = a * 0.3; g.fillStyle = GJ.hot; g.translate(-7 * s * (1 - u), 0); poly(g, [-34, -12, 6, -22, 10, 8, -30, 6]); g.globalAlpha = a; hong(g, -1.2 + 2 * u01(t * 6 - 0.6)); }); if (t < 0.3) at(g, x + cos(z) * (R + 14), y - 6 + sin(z) * R * 0.66, s > 0 ? 0 : PI, 1, function () { g.globalAlpha = a * (1 - u01((t - 0.16) * 7)); g.fillStyle = GJ.steel; g.beginPath(); g.arc(-6, 0, 24, -1.2, 0.9); g.quadraticCurveTo(12, -2, 2, -22); g.fill(); }); }); g.globalAlpha = 1;
-} });
-// 하늘에서 내려온 붉은 옷: 두 소매를 벌린 큰 옷자락이 펄럭이며 내려와 둘레를 감싼다
-X.kind('gwakjaeu_robe', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / 0.4)), a = min(1, el * 7) * (1 - u01((el - 0.62) * 4)), w = V.calmN ? 0 : sin(el * 10) * 3, i; at(g, x, y - 26 - 46 * (1 - q), 0, 1 + 0.12 * u01((el - 0.6) * 4), function () { [[GJ.gold, 1.05], [GJ.red, 1]].forEach(function (C) { g.save(); g.scale(C[1], C[1]); g.globalAlpha = a * 0.92; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-9, -30); g.lineTo(-40, -30 - w); g.quadraticCurveTo(-62, -26, -66, -10 + w); g.lineTo(-60, 12 - w); g.lineTo(-52, 2); g.lineTo(-42, 9 + w); g.lineTo(-34, -6); g.lineTo(-20, -8); g.lineTo(-30, 34); g.lineTo(-18, 27 + w); g.lineTo(-8, 37); g.lineTo(0, 28); g.lineTo(9, 37 - w); g.lineTo(18, 27); g.lineTo(30, 34); g.lineTo(20, -8); g.lineTo(34, -6); g.lineTo(42, 9 - w); g.lineTo(52, 2); g.lineTo(60, 12 + w); g.lineTo(66, -10 - w); g.quadraticCurveTo(62, -26, 40, -30 + w); g.lineTo(9, -30); g.lineTo(0, -20); g.closePath(); g.fill(); g.restore(); }); g.fillStyle = GJ.deep; for (i = -1; i < 2; i += 2) { poly(g, [i * 10, -29, i * 2, -14, i * 5, -14]); poly(g, [i * 22, -26, i * 56, -16, i * 50, -2]); poly(g, [i * 12, 0, i * 20, 26, i * 13, 24]); } col(g, GJ.steel, [-9, -30, 0, -18, 9, -30, 12, -30, 1, 6, -2, 6, -12, -30]); g.fillStyle = GJ.gold; g.fillRect(-20, -5, 40, 4); }); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('gwakjaeu', big, {
-    cast: function (c) { open(c).dim(big ? 1.5 : 1.1).castPose(GJ.red).sfx('swoosh').light(c.ux, c.uy, 40, GJ.red, 0.5, 0.5); },
-    beat: function (c) {
-      var x = c.ux, y = c.uy, cols = [GJ.red, GJ.hot, GJ.steel], i; chips(c, cols); c.sfx('slash').shake(0.18).stop(0.04); if (big) { c.fx('gwakjaeu_robe', { x: x, y: y, dur: 0.9 }); c.wash(GJ.deep, 0.09, 1); }
-      c.at(big ? 0.5 : 0.02, function () { c.fx('gwakjaeu_many', { x: x, y: y, r: big ? 48 : 38, n: big ? 8 : 6, gap: big ? 0.035 : 0.08, z: big ? 0.85 : 0.78, in: big ? 0.52 : 0, dur: big ? 0.95 : 1.1 }); }); for (i = 0; i < 4; i++) (function (i) { c.at((big ? 0.55 : 0.1) + i * 0.1, function () { c.sfx(i % 2 ? 'soroCut' : 'slash').shake(0.12); }); })(i);
-      if (big) c.at(1.1, function () { bang(c, true, 'yoruCut', x, y, GJ.hot, cols, -PI / 2, 3); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: 56, w: 5, c: GJ.red, dust: GJ.deep, dur: 0.5 }); c.hits(function (hx, hy, k) { c.fx('uf_slit', { x: hx, y: hy, lx: hx, ly: hy, jx: 0, jy: -3, a: 0.7 - k * 0.9, len: 46, w: 3, core: GJ.steel, c: GJ.red, dur: 0.35 }); }, 4); });
-    } });
+// ───────── 곽재우 · 베기가 끝나야 붉은 매듭이 생긴다.
+both(function(big){
+  reg('gwakjaeu',big,{
+    motion:big?'세 번 베어 홍의 펼치기':'칼집에서 붉은 띠 뽑기',
+    cast:function(c){DS.redTide.start(open(c),big);},
+    pulse:function(c){DS.redTide.slash(c,false);},
+    beat:function(c,i,last){DS.redTide.slash(c,last);},
+    cancel:function(c){DS.redTide.cancel(c);}
+  });
 });
 
 // ───────── 강감찬 · 터지는 둑 ─────────
