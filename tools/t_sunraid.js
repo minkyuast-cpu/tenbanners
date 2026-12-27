@@ -7,6 +7,7 @@ module.exports=async(p,shot,L)=>{
   const fit=()=>ev(()=>[...document.querySelectorAll('.sr-pop:not(.ghost) .sr-scroll,.sr-banner,.sr-details')].every(el=>el.scrollWidth<=el.clientWidth+1));
   await sleep(1300);await shot('title');await tap('.sr-banner');A(await fit(),'시작 화면과 공지');
   A(await ev(()=>document.querySelector('.sr-details').textContent.includes('21:30 대기실 · 22:00 개전')),'한국 시각 공지');
+  A(await ev(()=>!document.querySelector('.sr-pop').textContent.includes('真')&&!JSON.stringify(DS.NOTES[0]).includes('真')),'추첨 전에는 일반 검만 소개');
   await shot('notice');await tap('[data-preview]');await sleep(350);await shot('weapon');
   await tap('.asura-preview .nav-exit');await tap('.sr-head [data-close]');
   await L.newGame(p,{cls:'inf',plain:true,name:'한빛'});await L.closeAll(p);
@@ -127,15 +128,18 @@ module.exports=async(p,shot,L)=>{
   });
   await sleep(300);await go(86400000+30000);await sleep(1700);
   await shot('wheel');await sleep(3600);
-  const mine=await ev(()=>document.querySelector('[data-claim]').textContent.indexOf('받기')>=0);
+  const mine=await ev(()=>document.querySelector('[data-claim]').textContent.includes('真'));
   A(mine===await ev(()=>innerWidth===320),'기기마다 미리 정한 당첨 분기');
   A(await fit(),'전투 결과와 당첨자 안내');
-  await shot('winner');await tap('[data-claim]');
-  A(await ev(()=>DS.asura.has(DS.G.save))===mine,'당첨 계정만 한 자루 지급');
-  if(mine){
-    A(await ev(()=>DS.asura.has(DS.ui.load())&&!!fakeDocs.testHero.lv.sun.claim),'귀속 및 저장');
-    await tap('[data-claim]');
-  }
+  A(await ev(()=>document.querySelector('.sr-trophy').textContent.includes('真아수라파천검')),'추첨 후 특별 보상 공개');
+  await shot('winner');await tap('.sr-trophy');await sleep(320);
+  A(await ev(()=>document.querySelector('.asura-preview').textContent.includes('真아수라파천무')),'보상 시연');
+  await tap('.asura-preview .nav-exit');
+  await tap('[data-claim]');
+  A(await ev(()=>!!fakeDocs.testHero.lv.sun.prize),'참여한 저장에 검 수령');
+  A(await ev(()=>!!fakeDocs.testHero.lv.sun.claim)===mine,'당첨자만 추첨 기록');
+  A(await p.evaluate(won=>[DS.G.save,DS.ui.load()].every(s=>DS.asura.has(s,won)&&!DS.asura.has(s,!won)),mine),'각자 자기 검 한 자루만 가방과 저장에 남음');
+  await tap('[data-claim]');
   await go(172800000);await tap('.hallov .sr-entry');
   A(await ev(()=>document.querySelector('[data-join]').textContent.includes('결과')),'승리 후에는 다시 열리지 않음');
   console.log('추첨 결과',mine?'나':'동료');

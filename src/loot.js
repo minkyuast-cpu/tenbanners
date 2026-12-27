@@ -822,6 +822,7 @@ DS.legDex = function (save) {
   // 토벌 한정품은 얻은 저장에서만 도감에 더한다. 일반 획득 목록과 미획득 수는 그대로.
   var ids = legIds();
   if (DS.asura && DS.asura.has(save)) ids = ids.concat(DS.asura.id);
+  if (DS.asura && DS.asura.has(save,true)) ids = ids.concat(DS.asura.trueId);
   return ids.map(function (id) {
     var L = legOf(id), f = L.from || '', p = f.split(':'), fz = fbZone(f), n = p[0] === 'scn' ? +p[1] : p[0] === 'zone' || fz ? 0 : bossScn(f), sc = n && DS.scn ? DS.scn(n) : null;
     return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'raid' ? 'raid' : p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : fz ? 'field' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : fz ? fz : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
@@ -1492,10 +1493,10 @@ function detail(id, redraw) {
   var U = DS.ui, s = DS.G.save;
   function body() {
     var g = DS.gear(id); if (!g || !(s.gear[id] > 0)) return '';
-    var blade = DS.asura && g.core === DS.asura.id;
-    var art = blade ? DS.asura.panel() : DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '';
+    var rare = DS.asura && g.core === DS.asura.trueId, blade = DS.asura && (rare || g.core === DS.asura.id);
+    var art = blade ? DS.asura.panel(rare) : DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '';
     var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + (blade ? ' asura-gear' : '') + '">' + U.navTitle('<h2>' + art + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
-    h += g.bound ? '<button class="btn gold wide" data-asura-watch>아수라파천무 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.skills[0]].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
@@ -1535,7 +1536,7 @@ function detail(id, redraw) {
       U.A('tap'); DS.forgeOpen({ id: id }, { done: function (res, ref) { if (ref && ref.id && s.gear[ref.id] > 0) id = ref.id; else if (res.ok && res.to && s.gear[res.to.id] > 0 && !(s.gear[id] > 0)) id = res.to.id; }, close: again });
       return;
     }
-    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(); return; }
+    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(g.core===DS.asura.trueId); return; }
     if (e.target.closest('[data-loot-lock]')) { if (s.lock[id]) delete s.lock[id]; else { s.lock[id] = 1; delete BSEL[id]; } U.A('tap'); U.persist(); again(); return; }
     if (e.target.closest('[data-loot-sell]')) {
       if (s.lock[id]) return;

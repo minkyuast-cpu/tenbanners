@@ -70,7 +70,7 @@ function row(id, s) {
   }
   var ct = whole(s.ct, s.joined - 10000, at + 10000) ? s.ct : 0;
   return { id: id, hero: hero, d: s.d, joined: s.joined, at: at, x: s.x, y: s.y, hp: s.hp, dmg: s.dmg,
-    fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
+    fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), paid: saveMarker(s.prize), offDraw: s.offDraw === 1, heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
     retryAt: whole(s.retryAt, bounds.go, bounds.end + D.sunRaid.retryMs) ? s.retryAt : 0,
     returned: whole(s.returned, 0, D.sunRaid.length - 1) ? s.returned : 0,
     tick: s.tick, kind: s.kind, act: whole(s.act, s.joined - 10000, at + 10000) ? s.act : 0,
@@ -106,10 +106,13 @@ function change(owner, fn, peers) {
       if (Date.now() > until) throw error('timeout');
       var h = docData(doc);
       if (!h) throw error('not-found');
-      var old = h.lv && h.lv.sun, s = fn(h, old && old.key === KEY ? old : null, peers ? rows({ docs: docs }) : null);
-      if (!s) return true;
-      var lv = Object.assign({}, h.lv || {}, { sun: s });
-      return Promise.resolve(tx.update(ref, { lv: lv, lvTo: h.lvTo || null })).then(function () { return s; });
+      var old = h.lv && h.lv.sun;
+      return Promise.resolve(fn(h, old && old.key === KEY ? old : null, peers ? rows({ docs: docs }) : null)).then(function (s) {
+        if (!s) return true;
+        if (!N.ready() || D.Online.uid !== owner.id || D.Online.db !== owner.db) throw error('account');
+        var lv = Object.assign({}, h.lv || {}, { sun: s });
+        return Promise.resolve(tx.update(ref, { lv: lv, lvTo: h.lvTo || null })).then(function () { return s; });
+      });
     });
   }
   return timeout(owner.db.runTransaction ? owner.db.runTransaction(apply) : apply({
@@ -117,23 +120,31 @@ function change(owner, fn, peers) {
     update: function (r, data) { return r.update(data); }
   }));
 }
-// 트로피의 귀속 표시는 세이브의 임의 표식뿐이다. 같은 저장에 다시 시도해도 한 번만 귀속한다.
-N.claim = function (day, saveKey) {
+// prize는 참가 보상, claim은 추첨 당첨자만 기록한다. 수령 순서가 돌림판에 영향을 주지 않는다.
+// 두 검 중 한 자루만 계정과 저장에 묶고, 로컬 저장이 끊겨도 그 저장으로만 다시 받을 수 있다.
+N.claim = function (day, saveKey, special) {
   if (!N.ready() || !D.Online.db.runTransaction || !D.sunRaid || !saveMarker(saveKey)) return Promise.resolve(false);
   var owner = { id: D.Online.uid, db: D.Online.db };
-  function won(a) {
-    var taken = a.filter(function (r) { return r.d === day && r.claimed; });
-    if (taken.length) return taken.length === 1 && taken[0].id === owner.id;
-    var result = D.sunRaid.draw(a, day);
-    return !!(result && result.winner && result.winner.id === owner.id);
+  function entitled(rows) {
+    var result = D.sunRaid.cleared(rows);
+    if (!result || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
+    if (result.list.filter(function (r) { return r.claimed; }).length > 1) return false;
+    return !!(result.winner && result.winner.id === owner.id) === (special !== false);
   }
   return N.read().then(function (a) {
-    if (!won(a)) throw error('claim');
+    if (!entitled(a)) throw error('claim');
     var peers = a.filter(function (r) { return r.d === day && r.id !== owner.id; }).map(function (r) { return r.id; });
     return change(owner, function (h, old, confirmed) {
       var me = row(owner.id, old);
-      if (!me || me.d !== day || !me.dmg || !won(confirmed) || (old.claim && old.claim !== saveKey)) throw error('claim');
-      if (!old.claim) return Object.assign({}, old, { claim: saveKey, win: 1 });
+      if (!me || me.d !== day || !entitled(confirmed) || (old.prize && old.prize !== saveKey) ||
+          (old.claim && old.claim !== saveKey)) throw error('claim');
+      if (old.prize || old.claim) {
+        if (!!old.claim !== (special !== false)) throw error('claim');
+        return;
+      }
+      var next = Object.assign({}, old, { prize: saveKey, win: 1 });
+      if (special !== false) next.claim = saveKey;
+      return next;
     }, peers);
   }).then(function () { return true; }, function () { return false; });
 };
@@ -186,6 +197,15 @@ function date(s) {
   else delete s.server;
   return s;
 }
+// 이번 회차의 추첨 제외 명단은 전당의 지휘관 이름을 기준으로 대조하고, 입장 기록에는 자격만 남긴다.
+function drawSeat(h) {
+  var name = typeof h.name === 'string' ? h.name.trim().normalize('NFC') : '';
+  if (!name) return Promise.resolve(0);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(KEY + '|' + name)).then(function (data) {
+    var tag = Array.from(new Uint8Array(data), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+    return tag === '02148a58d26b3d2762472ebd6e701f2e80ba6f33020890a0e94bc0dd3a6b161a' ? 1 : 0;
+  });
+}
 function enter(owner, day, init) {
   return change(owner, function (h, old) {
     var t = N.now(), start = FIRST + day * DAY, s;
@@ -204,7 +224,8 @@ function enter(owner, day, init) {
       assign(s, { x: init.x, y: init.y, tick: init.tick });
     }
     s.active = 1; s.seat = owner.seat; s.serial = 0;
-    return date(s);
+    if (s.offDraw === 0 || s.offDraw === 1) return date(s);
+    return drawSeat(h).then(function (off) { s.offDraw = off; return date(s); });
   });
 }
 function listen(owner, first, onRows, onError) {

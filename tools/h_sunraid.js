@@ -155,6 +155,15 @@ function draw(){
   assert.equal(win.parts.filter(p=>win.target>p.start && win.target<p.end).length,1);
   assert.equal(win.parts[win.index].row.id,win.winner.id);
   assert.equal(R.draw([hi,{...lo,claimed:1}],0).winner.id,'b');
+  const support={...lo,id:'support',dmg:0,at:start+12000};
+  const joined=R.draw([{...hi,offDraw:true},lo,support,{...support,id:'lobby',at:start-1}],0);
+  assert.equal(joined.sum,R.hp);
+  assert.equal(joined.parts.length,1);
+  assert.equal(joined.parts[0].end,1);
+  assert.equal(joined.winner.id,lo.id);
+  assert.equal(joined.list.length,3);
+  assert.equal(R.draw([{...hi,offDraw:true,dmg:R.hp}],0).winner,null);
+  assert.equal(R.draw([{...lo,paid:true},hi],0).winner.id,win.winner.id);
   assert.equal(R.cleared([{...hi,d:1,dmg:R.hp},hi,lo]).day,0);
   let n=0;
   for(let i=0;i<3000;i++) if(R.draw([{...hi,joined:start-i},lo],0).winner.id==='a') n++;

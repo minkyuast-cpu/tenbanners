@@ -2390,14 +2390,14 @@ function charSheet(id, parent) {
     }
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
     var t = DS.tierOfL(ch.L), skl = bw && DS.ascOk(bw) ? DS.charSkills(ch).map(function (k) { return [k, 1]; }) : c.skills, nHas = skl.filter(function (sk) { return t >= sk[1]; }).length;      // 7.4.0: 11단은 실제로 쓰는 기술을 모두 보인다
-    var asura = DS.asura && ch.w && DS.gear(ch.w) && DS.gear(ch.w).core === DS.asura.id;
-    if (asura) { skl = [[DS.asura.sid, 1]].concat(skl); nHas++; }
+    var weapon = DS.gear(ch.w), asura = DS.asura && weapon && (weapon.core === DS.asura.id || weapon.core === DS.asura.trueId);
+    if (asura) { skl = [[weapon.fx.skills[0], 1]].concat(skl); nHas++; }
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
     html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
-      if (asura) html += '<button class="btn small" data-asura-watch>아수라파천검 · 기술 보기</button>';
+      if (asura) html += '<button class="btn small" data-asura-watch>'+esc(weapon.name)+' · 기술 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
@@ -2415,7 +2415,7 @@ function charSheet(id, parent) {
   });
   o.addEventListener('click', function (e) {
     var s = G.save, ch = s.chars[id];
-    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(); return; }
+    if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(DS.gear(ch.w).core===DS.asura.trueId); return; }
     var bnb = e.target.closest('[data-bn]');
     if (bnb) { if (busy()) { no('전투 중', '싸우는 중에는 바꿀 수 없다'); return; } A('tap'); bnPick(id, o); return; }
     var hb = e.target.closest('[data-gohall]'); if (hb) { if (DS.townBusy && DS.townBusy()) { A('cancel'); toast(DS.townWorkWhy(), 2600); return; } A('tap'); mercShop(); return; }

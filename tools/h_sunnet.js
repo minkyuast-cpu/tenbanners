@@ -59,7 +59,7 @@ function client(n) {
   };
   const window = { firebase: { firestore: { FieldValue: { delete: () => 'deleted' } } } };
   class Clock extends Date { static now() { return now; } }
-  vm.runInNewContext(src, { DS, window, Date: Clock, setTimeout, clearTimeout, setInterval, clearInterval });
+  vm.runInNewContext(src, { DS, window, Date: Clock, crypto: require("node:crypto").webcrypto, TextEncoder, setTimeout, clearTimeout, setInterval, clearInterval });
   const result = { DS, net: DS.sunNet, rows: [], error: null };
   result.join = (d = 0) => DS.sunNet.join(d, { x: 2, y: 8, hp: 1800 }, a => { result.rows = a; }, e => { result.error = e.code; });
   return result;
@@ -69,7 +69,10 @@ async function run() {
   const guest = client(10); guest.DS.hallLive.me = () => ({ c: champ, fr: 1 });
   await assert.rejects(guest.join(), e => e.code === 'champ');
   now--; await assert.rejects(one.join(), e => e.code === 'day'); now++;
+  docs.player1.name='새벽별';
   const party = await Promise.all(users.map(u => u.join()));
+  assert.equal(docs.player1.lv.sun.offDraw,0);
+  assert(!('name' in docs.player1.lv.sun));
   assert.equal(party[0].me.hp, D.sunRaid.stats(party[0].me.hero).hp);
   assert.equal(one.rows.length, 10); assert.equal(writes, 10);
   await assert.rejects(one.join(), e => e.code === 'busy');
@@ -108,17 +111,34 @@ async function run() {
   assert.equal(back.me.dmg, 1200); assert.equal(back.me.tick, 2); assert.equal(back.me.stop, now);
   assert.ok(await back.close());
   assert.equal(await one.net.claim(0, 'slot_1'), false);
-  // 작은 체력으로 같은 기여 비율을 적용한다. 수령 직전에 승자만 인정하고, 같은 계정의 다른 저장도 거절한다.
+  assert.equal(await one.net.claim(0, 'slot_1', false), false);
+  // 작은 체력으로 같은 기여 비율을 적용한다. 참가 보상이 먼저 지급돼도 당첨자는 바뀌지 않는다.
   D.sunRaid.hp = 28000;
   const win = D.sunRaid.draw(await one.net.read(), 0).winner;
   const winner = users.find(u => u.DS.Online.uid === win.id), duel = client(users.indexOf(winner));
   const loser = users.find(u => u !== one && u !== winner);
   assert.equal(await loser.net.claim(0, 'slot_1'), false);
+  const paid = users.find(u => u !== one && u !== winner && u !== loser);
+  const payId = paid.DS.Online.uid;
+  assert.deepEqual(await Promise.all(['slot_p','slot_q'].map(k=>paid.net.claim(0,k,false))), [true,false]);
+  assert(await paid.net.claim(0,'slot_p',false));
+  assert.equal(docs[payId].lv.sun.prize,'slot_p');
+  assert(!docs[payId].lv.sun.claim);
+  assert.equal(D.sunRaid.draw(await two.net.read(),0).winner.id,win.id);
+  assert.equal(await winner.net.claim(0,'slot_z',false),false);
   const keys = await Promise.all([winner.net.claim(0, 'slot_1'), duel.net.claim(0, 'slot_2')]);
   assert.deepEqual(keys, [true, false]); assert.ok(await duel.net.claim(0, 'slot_1'));
   assert.equal(await winner.net.claim(1, 'slot_1'), false);
   const confirmed = (await loser.net.read()).filter(r => r.claimed);
   assert.equal(confirmed.length, 1); assert.equal(confirmed[0].id, win.id); assert.equal(confirmed[0].claim, undefined);
+  assert.equal(docs[win.id].lv.sun.prize,docs[win.id].lv.sun.claim);
+  const healer=client(11);
+  assert.equal(await healer.net.claim(0,'slot_h',false),false);
+  docs.player11.lv.sun={...docs[payId].lv.sun,dmg:0,prize:null,claim:null,win:0};
+  assert.equal(await healer.net.claim(0,'slot_h',true),false);
+  assert(await healer.net.claim(0,'slot_h',false));
+  assert(!docs.player11.lv.sun.claim);
+  delete docs.player11;
   docs.bad = { lv: { sun: Object.assign({}, docs.player0.lv.sun, { dmg: Infinity }) } };
   assert.equal((await two.net.read()).length, 10);
   const patch = one.net.liveFields(db, 'other', { st: 'play', sun: 'ignore' });

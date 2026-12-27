@@ -38,6 +38,10 @@ R.title=function(el){
     if(!b.isConnected||el.hidden)return;
     var t=b.querySelector('b'),str=when(R.schedule(N.now()))+' 레이드';
     if(t.textContent!==str)t.textContent=str;
+    if(victory&&!later(victory)){
+      b.querySelector('small').textContent=victory.winner?'당첨 · '+victory.winner.hero.name:'토벌 성공';
+      b.querySelector('i').textContent='보상 확인 〉';
+    }
     if(!asked&&N.ready()&&N.now()>=R.first){
       asked=true;N.read().then(findResult).catch(function(){});
     }
@@ -49,7 +53,7 @@ function later(a){
   var stop=0;
   a.list.forEach(function(r){if(r.stop&&(!stop||r.stop<stop))stop=r.stop;});
   var s=R.first+R.day*a.day+R.intro+R.length;
-  return a.winner.claimed?0:Math.max(0,Math.min(s,stop||N.now())+settle-N.now());
+  return a.list.some(function(r){return r.paid||r.claimed;})?0:Math.max(0,Math.min(s,stop||N.now())+settle-N.now());
 }
 function poster(){
   if(document.querySelector('.sr-pop:not(.ghost)'))return;
@@ -57,10 +61,10 @@ function poster(){
   var o=pop('한빛탑 위의 검은 해',
     '<section class="sr-scroll"><div class="sr-cover"><canvas width="160" height="144"></canvas><div><small>고대신 레이드</small><strong>김썬규</strong><b></b></div></div>'+
     '<div class="sr-details"><p>한국 시각 <b>21:30 대기실 · 22:00 개전 · 22:30 종료</b><br>전당에 등록한 챔프로 도전하세요. 쓰러져도 5분 뒤 다시 합류할 수 있고, 그동안 준 피해는 남아요.</p>'+
-    '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상 · 단 한 자루</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
+    '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
     '<button class="btn wide" data-preview>'+info.skill+' 미리 보기  〉</button><p>'+esc(info.desc)+'</p><small>'+esc(info.cost)+'<br>'+esc(info.extra)+' · 칼무덤 제외</small></div>'+
     '<p>11단 열 명 정도가 힘을 모아 도전하세요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 보스를 따라 금빛 원 안으로 들어가세요. 걷기와 기본 공격에 행동력이 들어요. 기술은 마나를 쓰고 기본 공격은 마나를 조금 채워요. 아직 쓸 수 없는 기술을 누르면 예약하고 다시 누르면 취소해요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나 보스의 공격을 피하면 다음 타격이 55% 강해져요. 피하는 중에 공격을 골라 두면 회피 직후에 한 번 반격해요. 일식이 지나면 방금 피한 길에 불이 나요. 다시 움직이세요.</p>'+
-    '<p>승리하면 준 피해에 비례해 돌림판의 칸이 커져요. 쓰러지거나 나간 사람도 피해를 줬다면 추첨에 들어가요. 실패하면 다음 날 같은 시간에 다시 열려요.</p></div></section>'+
+    '<p>승리하면 전투에 참여한 사람은 전당에서 보상을 받을 수 있어요. 돌림판은 추첨 대상자가 준 피해에 비례해 칸이 커져요. 실패하면 다음 날 같은 시간에 다시 열려요.</p></div></section>'+
     '<footer><small></small><div class="sr-actions"><button class="btn" data-practice>혼자 연습하기</button><button class="btn gold" data-join></button></div></footer>');
   face(o.querySelector('canvas'));
   var btn=o.querySelector('[data-join]'),note=o.querySelector('footer small'),busy=false,error='',last='';
@@ -111,19 +115,29 @@ function poster(){
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-sunentry]'))poster();});
 function result(a){
-  var my=N.ready()?D.Online.uid:'',won=a.winner.id===my;
+  var my=N.ready()?D.Online.uid:'',won=!!(a.winner&&a.winner.id===my);
+  var me=a.list.find(function(r){return r.id===my;});
   var list=a.list.slice().sort(function(a,b){return b.dmg-a.dmg;});
   var o=pop('토벌 성공 · 아수라파천검',
-    '<section class="sr-scroll"><canvas class="sr-wheel" width="480" height="480"></canvas>'+
+    '<section class="sr-scroll">'+(a.winner?'<canvas class="sr-wheel" width="480" height="480"></canvas>':'')+
     '<p class="sr-winner">돌림판이 돌아갑니다</p><div class="sr-list">'+list.map(function(r){
       return '<div><b>'+esc(r.hero.name)+(r.id===my?' (나)':'')+'</b><span>'+fmt(r.dmg)+'</span><span>'+(100*r.dmg/a.sum).toFixed(2)+'%</span></div>';
     }).join('')+'</div></section><footer><small></small><button class="btn gold wide" data-claim disabled>추첨 중</button></footer>');
   var btn=o.querySelector('[data-claim]'),note=o.querySelector('footer small');
-  R.wheel(o.querySelector('canvas'),a,function(){
-    o.querySelector('.sr-winner').textContent='당첨  ·  '+a.winner.hero.name+(won?' (나)':'');
-    var receive=won&&active()&&!prize.has(G.save);
-    note.textContent=!won?'준 피해가 많을수록 당첨 확률이 높아요.':!active()?'이어하기 후 전당에서 검을 받으세요.':receive?'지금 플레이 중인 저장에 한 자루를 받아요.':'이미 받은 검이에요.';
-    btn.disabled=false;btn.textContent=receive?'아수라파천검 받기':'닫기';
+  function reveal(){
+    var label=o.querySelector('.sr-winner');
+    label.textContent=a.winner?'당첨  ·  '+a.winner.hero.name+(won?' (나)':''):'참가자 전원에게 검이 도착했어요.';
+    if(a.winner){
+      var extra=document.createElement('button');
+      extra.className='btn wide sr-trophy';
+      extra.innerHTML=D.iconHtml('gear',prize.trueId,{size:36})+' '+prize.info(G.save,true).name+' · 기술 보기 〉';
+      extra.onclick=function(){prize.preview(true);};
+      label.appendChild(extra);
+    }
+    var receive=me&&active()&&!prize.has(G.save)&&!prize.has(G.save,true);
+    note.textContent=!me?'이번 토벌의 참가 기록이 없어요.':!active()?'이어하기 후 전당에서 검을 받으세요.':
+      !receive?'이미 받은 보상이에요.':won?'당첨자는 真아수라파천검 한 자루를 받아요.':'참가 보상으로 아수라파천검 한 자루를 받아요.';
+    btn.disabled=false;btn.textContent=receive?(won?'真아수라파천검 받기':'아수라파천검 받기'):'닫기';
     btn.onclick=function(){
       if(!receive){o.close();return;}
       if(pending||!active()||!N.ready()||D.Online.uid!==my)return;
@@ -134,19 +148,17 @@ function result(a){
       function fail(){
         pending=false;btn.disabled=false;note.textContent='계정과 처음 받던 저장에서 다시 확인해 주세요.';
       }
-      N.read().then(function(rows){
-        var check=findResult(rows);
-        if(!check||check.winner.id!==my||!N.ready()||D.Online.uid!==my)throw Error('result');
-        return N.claim(check.day,save.sunClaimKey);
-      }).then(function(ok){
+      N.claim(a.day,save.sunClaimKey,won).then(function(ok){
         if(!ok||!active()||G.save!==save||D.Online.uid!==my)return fail();
-        if(!prize.has(save)&&!prize.grant(save))return fail();
+        if(!prize.has(save,won)&&!prize.grant(save,won))return fail();
         if(!U.persist())return fail();
         pending=false;receive=false;btn.disabled=false;btn.textContent='닫기';
-        note.textContent='아수라파천검 한 자루를 가방에 넣었어요.';U.toast(note.textContent);
+        note.textContent=won?'真아수라파천검 한 자루를 가방에 넣었어요.':'아수라파천검 한 자루를 가방에 넣었어요.';
+        U.toast(note.textContent);
       }).catch(fail);
     };
-  });
+  }
+  if(a.winner)R.wheel(o.querySelector('canvas'),a,reveal);else reveal();
 }
 // 마지막 타격 직후 전송 중인 기록을 기다린다. 닫아도 다음에 서버에서 결과를 다시 확인할 수 있다.
 function finish(a){

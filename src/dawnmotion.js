@@ -9,38 +9,9 @@ function solo(id,delay,span,words,draw){
   var a=D.SKFX[D.wiUlt(id,true)];
   if(a&&a.own&&!a.motion)a.motion=words;
 }
-// 발을 구른 곳에서 양쪽 성벽을 맞물린다.
-solo('seongdol',.29,1.2,'팔을 걸고 발을 구르면 양쪽 성벽이 맞물린다',function(g,p,t){
-  var x=p.x,y=p.y+11,latch=out((t-.39)*5);
-  for(var i=0;i<9;i++){
-    var j=i-4,d=Math.abs(j),f=out(t*4-(4-d)*.37),tower=d===4||!d;
-    if(!f)continue;
-    var a=x+j*(10+(1-latch)*1.4),b=y+3-d*d*.54,h=(tower?22:12)*f;
-    place(g,a,b,0,1);
-    poly(g,ink,[-6,0,-6,-h,6,-h,6,0,0,2]);
-    poly(g,'#42557e',[-5,0,-5,-h,5,-h,5,0,0,1]);
-    poly(g,'#8997b5',[-5,0,-5,-h,0,-h,0,1]);
-    for(var k=4;k<h;k+=4)B.line(g,-5,-k,5,-k,.76,ink,.63);
-    g.fillStyle=ink;g.fillRect(-1,-h+2,2,5);
-    g.fillStyle=gold;g.fillRect(-6,-h,12,1.5);
-    for(k=-5;k<=5;k+=5)g.fillRect(k-1.5,-h-3,3,3);
-    if(tower){
-      var z=out((t-.35)*4),m=-h-22*z,r=sin(14*t+j);
-      B.line(g,0,-h,0,m,1.3,gold,1);
-      place(g,0,m,0,z);
-      poly(g,'#2d58b6',[0,0,10,r*2-2,18,2,13,6,17,10,7,7+r*2,0,10]);
-      stroke(g,0,0,18,2,-4+r*3,2.5,gold,ivory);
-      poly(g,ivory,[3,5,6,2,9,5,6,7]);
-      g.restore();
-    }
-    g.restore();
-  }
-  if(latch){
-    place(g,x,y-6,0,latch);
-    poly(g,gold,[-9,-6,0,-10,9,-6,7,3,0,10,-7,3]);
-    poly(g,'#294887',[-7,-5,0,-8,7,-5,5,2,0,8,-5,2]);
-    B.spark(g,0,-1,7,ivory,1);g.restore();
-  }
+// 방패의 매듭을 풀면 작은 깃발 두 폭이 남는다.
+solo('seongdol',.02,.76,'방패 다섯이 모이면 다 함께 발을 구른다',function(g,p,t){
+  D.gatewatch.flags(g,p.x,p.y,t);
 });
 // 달빛은 말과 반대 방향으로 돌아가 출발점의 동료를 비춘다.
 solo('dalma',.65,1.03,'달려온 길을 거슬러 동료에게 돌아가는 달빛',function(g,p,t){
@@ -71,22 +42,6 @@ function swallow(g,x,y,r,s,a,c,l){
   poly(g,l,[4,-1,-9,-12*a,-3,-2]);
   g.restore();
 }
-// 편지를 접은 자리에 제비가 나타나 나래의 옮긴 자리를 찾는다.
-solo('narae',.49,1.24,'편지가 제비로 접혀 새 자리로 날아온다',function(g,p,t){
-  var n=p.targets.length||1;
-  for(var i=0;i<n;i++){
-    var q=p.targets[i]||{x:p.tx,y:p.ty},u=sat((t-.035*i)*1.14),k=ramp(u*5),f=ramp((u-.15)*1.22);
-    var x=q.x+(p.x-q.x)*f,y=q.y-6+(p.y-q.y)*f-(18+i*3)*sin(pi*f);
-    if(k<1) {
-      place(g,x,y,k*.4,1-k);
-      g.fillStyle=ivory;g.fillRect(-9,-6,18,12);poly(g,'#e4965c',[-9,-6,9,-6,0,2]);oval(g,0,1,2,2,coral);
-      g.restore();
-    }
-    if(k>0)swallow(g,x,y,p.x<q.x?pi+.36*cos(f*pi):-.36*cos(f*pi),k*(1-f*.4),.35+.76*sin(23*u+i),'#ec8955',ivory);
-  }
-  var h=out((t-.7)*4);
-  if(h)swallow(g,p.x-24*h,p.y-6-30*h,pi+.69,1.4*h,sin(t*20),'#fd915e',ivory);
-});
 // 키를 꺾은 방향으로 물고기 두 마리가 수면을 깨고 서로를 넘는다.
 solo('haesol',.03,.8,'거꾸로 도는 물살을 뛰어넘는 물고기 한 쌍',function(g,p,t){
   for(var j=0;j<2;j++){
@@ -173,33 +128,6 @@ solo('bitna',.28,1.31,'차례로 문을 여는 이웃과 지붕에서 날아오�
     g.restore();
     var fly=sat((t-.21-i*.055)*2.1);
     if(fly>0&&fly<1)swallow(g,x+19*fly,y-21-24*fly,-.56,.38*(1-.35*fly),sin(16*fly),ink,ivory);
-  }
-});
-function flower(g,x,y,r,t,c){
-  place(g,x,y,t,r);B.glow(g,0,0,11,c,.55);
-  for(var i=0;i<5;i++){
-    g.rotate(2*pi/5);oval(g,0,-4,3.1,4.5,c);oval(g,0,-3.1,1.55,3.1,ivory);
-  }
-  oval(g,0,0,2.45,'#d27c39');oval(g,0,-.4,1.75,gold);g.restore();
-}
-// 동료를 향해 뻗은 줄기에서 차례로 꽃이 핀다.
-solo('onyu',.64,1.39,'동료들 발밑까지 자라서 꽃을 피우는 덩굴',function(g,p,t,V){
-  var n=p.targets.length||1;
-  for(var i=0;i<n;i++){
-    var q=p.targets[i]||p,v=V.vu[q.id];
-    if(v&&(v.u.dead||v.u.side!==p.side))continue;
-    var f=out(t*2.4-i*.15),s=q.x>=p.x?1:-1,x=q.x+s*12,y=q.y+2;
-    var u=out((t-.28)*3.4-.18*i);
-    if(!f)continue;
-    stroke(g,p.x,p.y+6,p.x+(x-p.x)*f,p.y+6+(y-p.y-6)*f,s*14,3,'#198772','#b3ee71');
-    place(g,x,y,0,f);
-    stroke(g,-s*4,3,s*4,-16,6*s,2,'#268863','#aae575');
-    for(var j=-1;j<=1;j+=2){
-      stroke(g,0,-2,j*12,-7+sin(t*7)*3,4*j,5,'#47af66','#d4f880');
-    }
-    B.spark(g,10,-8-9*t,2,ivory,1);
-    if(u)flower(g,s*4,-16,u,1-u+t*.4,['#ff99be','#a894ff','#9ce6ff'][i%3]);
-    g.restore();
   }
 });
 // 별을 이은 선이 고래의 등으로 옮겨 붙는다. 꼬리, 지느러미, 물기둥은 한 박자씩 어긋난다.

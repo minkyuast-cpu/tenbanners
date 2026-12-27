@@ -3502,6 +3502,7 @@ var LEG = {
   'light.road': ['wood', ['.....yy.....', '..hh....hh..', '.h11h..h11h.', '.h111hh111h.', '..h111111h..', '..h11ll11h..', '..h1l11l1h..', '..hl1111lh..', '..hl1111lh..', '..h111111h..', '..hhhhhhhh..', '............'], {'h': '#5e3a22'}],
   'robe.moss': ['green', ['....3333....', '...3....3...', '...111111...', '..11E11111..', '..1111E111..', '..1E111111..', '..11111E1...', '.111E11111..', '.1E1111E11..', '.1111E11111.', '.2E22E22E22.', '............']]
 };
+LEG['sword.trueasura'] = LEG['sword.asura'];
 ICON.leg = {}; for (var lk in LEG) { T['leg:' + lk] = LEG[lk][1]; ICON.leg[lk] = P('leg:' + lk, LEG[lk][0], LEG[lk][2] || null); }
 var PAL0 = null, cache = {}, sheet = null, seq = 0;
 function pal(spec) {
@@ -3555,8 +3556,9 @@ DS.iconCanvas = function (kind, id) {
   var key = keyOf(kind, id);
   if (cache[key] !== undefined) return cache[key] && cache[key].cv;
   var s = specOf(kind, id); if (!s || !T[s[0]] || typeof document === 'undefined') { cache[key] = null; return null; }
-  var blade = DS.asura && key === 'gear:leg:' + DS.asura.id;
-  cache[key] = { cv: blade ? DS.asura.icon() : paint(s), cls: null };
+  var rare = DS.asura && key === 'gear:leg:' + DS.asura.trueId;
+  var blade = DS.asura && (rare || key === 'gear:leg:' + DS.asura.id);
+  cache[key] = { cv: blade ? DS.asura.icon(rare) : paint(s), cls: null };
   return cache[key].cv;
 };
 // 등급(1 일반 … 5 전설): 테두리 색
@@ -3589,7 +3591,7 @@ function cssClass(kind, id) {
     if (!sheet) { var st = document.createElement('style'); st.id = 'gfxIcons'; document.head.appendChild(st); sheet = st.sheet; }
     e.cls = 'gi-' + (++seq);
     sheet.insertRule('.gi.' + e.cls + ' { background-image: url(' + cv.toDataURL() + '); }', sheet.cssRules.length);
-    if (DS.asura && key === 'gear:leg:' + DS.asura.id) sheet.insertRule('#app .gi.' + e.cls + ' { image-rendering:auto }',sheet.cssRules.length);
+    if (DS.asura && (key === 'gear:leg:' + DS.asura.id || key === 'gear:leg:' + DS.asura.trueId)) sheet.insertRule('#app .gi.' + e.cls + ' { image-rendering:auto }',sheet.cssRules.length);
     var b3 = bl3Of(kind, id); if (b3) sheet.insertRule('html.lux .gi.' + e.cls + ' { background-image: var(--bl-' + b3 + '); }', sheet.cssRules.length);      // 4.4.0: 3D 렌더가 있으면 고급 차림에서는 그것으로
   } catch (x) { e.cls = null; }
   return e.cls;

@@ -1023,6 +1023,8 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           d = self.calc(u, v, e.m * pw * vsk(e, v), e.type || (S.item ? 'magic' : null), e.stat, e.flat);
           if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
           if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
+          // 고정 방어를 먼저 뺀다. 방어가 높은 적에게도 같은 공격의 피해 배율을 지킨다.
+          if (e.afterDef) d = Math.round(d * e.afterDef);
           if (part) pool = o.pools[v.id] = {total:d};
         }
         if (part) d = Math.round(d*part.hi) - Math.round(d*part.lo);
@@ -1229,8 +1231,8 @@ P.seqBeat = function (Q, part) {
     vs=Q.tagged.filter(function(v){return !v.dead && !v.veil && v.side!==u.side;});
     tiles=vs.map(function(v){return [v.x,v.y];});
   }
-  // 키의 눈금, 고래의 별, 창과 말발굽의 위치는 한 타마다 달라진다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
-  var trace=S.wi==='baram'||S.wi==='dalma';
+  // 방패, 깃털, 불씨, 꽃송이도 저마다 한 타씩 센다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
+  var trace=S.wi==='baram'||S.wi==='dalma'||S.wi==='seongdol'||S.wi==='narae'||S.wi==='nol'||S.wi==='onyu';
   if (more && (part.first || Q.t-Q.pulseAt>=.085 || trace || S.wi==='haesol' || S.wi==='byeol')) {
     Q.pulseAt=Q.t;
     var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };
@@ -1771,7 +1773,7 @@ P.estDmg = function (u, v, e, item) {
   if (u.fx && u.fx.bossDmg && v.role === 'boss') d *= 1 + u.fx.bossDmg;
   if (v.st && v.st.mark) d *= 1 + (v.st.mark.p || 20) / 100;      // 2.2.6 표식
   if (e.vs && vsHit(v, e.vs)) d *= e.vx || 1.5;      // 2.2.6 맞물림 (둔화 · 화상 · 젖음 · 표식 …)
-  return d;
+  return e.afterDef ? d * e.afterDef : d;
 };
 // 2.2.6: 화상 · 중독이 남은 시간 동안 깎을 어림 (보스는 4분의 1 · 시간도 절반)
 P.dotVal = function (v, e) { var bs = v.role === 'boss', n = Math.floor((bs ? e.dur * 0.5 : e.dur) / 2); return Math.min(v.hp, v.mhp * (e.p || 0) / 100 * (bs ? 0.25 : 1) * n); };

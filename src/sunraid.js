@@ -128,20 +128,34 @@ R.contrib=function(rows,d){
 R.draw=function(rows,d){
   var a=R.contrib(rows,d);
   if(a.sum<R.hp)return null;
-  var seed=(0x7463a8b1+d)>>>0;
+  // 토벌에 참가한 사람과 돌림판의 칸을 구분한다. 전투에 들어온 뒤 피해를 주지 못한 동료도 검을 받는다.
+  var go=first+d*day+intro,cut=go+length,seen=Object.create(null);
   a.list.forEach(function(r){
+    seen[r.id]=1;
+    if(r.stop)cut=Math.min(cut,r.stop);
+  });
+  var tickets=a.list.filter(function(r){return !r.offDraw;}),pool=0;
+  rows.forEach(function(r){
+    if(r.d===d&&r.hero&&r.id&&!seen[r.id]&&r.dmg===0&&r.at>=go&&r.joined<=cut){
+      seen[r.id]=1;a.list.push(r);
+    }
+  });
+  tickets.forEach(function(r){pool+=r.dmg;});
+  if(!pool){a.parts=[];a.winner=null;return a;}
+  var seed=(0x7463a8b1+d)>>>0;
+  tickets.forEach(function(r){
     var s=r.id+'|'+r.dmg+'|'+r.joined+';';
     for(var i=0;i<s.length;i++){seed=Math.imul(seed^s.charCodeAt(i),16777619)>>>0;}
   });
   seed=Math.imul(seed^(seed>>>16),0x7feb352d)>>>0;
   seed=Math.imul(seed^(seed>>>15),0x846ca68b)>>>0;
-  var point=(seed^(seed>>>16))>>>0,ticket=Math.floor(point/4294967296*a.sum),from=0;
-  a.parts=a.list.map(function(r,i){
+  var point=(seed^(seed>>>16))>>>0,ticket=Math.floor(point/4294967296*pool),from=0;
+  a.parts=tickets.map(function(r,i){
     var l=from;from+=r.dmg;
-    if(ticket>=l&&ticket<from){a.winner=r;a.index=i;a.target=(l+r.dmg/2)/a.sum;}
-    return {row:r,start:l/a.sum,end:from/a.sum};
+    if(ticket>=l&&ticket<from){a.winner=r;a.index=i;a.target=(l+r.dmg/2)/pool;}
+    return {row:r,start:l/pool,end:from/pool};
   });
-  a.list.some(function(r,i){
+  tickets.some(function(r,i){
     if(!r.claimed)return false;
     a.index=i;a.winner=r;a.target=(a.parts[i].start+a.parts[i].end)/2;return true;
   });

@@ -12240,7 +12240,8 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
 }
 #s-title .sr-banner{position:relative;z-index:2;max-width:330px;margin:5px auto 0;letter-spacing:0}
 #s-title .sr-banner canvas{width:48px;height:44px;flex-shrink:0}
-#s-title .sr-banner small{display:block;font-size:12px;color:#ffe8d8;font-weight:400}
+#s-title .sr-banner span{min-width:0}
+#s-title .sr-banner small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#ffe8d8;font-weight:400}
 #s-title .sr-banner i,.sr-entry span{margin-left:auto;font-size:12px;font-style:normal;color:#ffdd8e;white-space:nowrap}
 .sr-entry{justify-content:space-between;min-height:44px;margin-bottom:7px}
 @media(max-height:700px){
@@ -12274,6 +12275,7 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
 .sr-pop footer{flex:none;border-top:1px solid #583645;padding:8px 13px 12px;display:grid;gap:6px;text-align:center}
 .sr-wheel{display:block;width:min(91%,35vh);height:auto;margin:7px auto}
 .sr-winner{font-size:19px;text-align:center;font-weight:bold;margin:8px}
+.sr-winner .sr-trophy{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;min-height:46px;color:#fff1bc;border-color:#eda75e;background:linear-gradient(115deg,#321c35,#5a2838 55%,#2e223d);font-size:14px}
 .sr-list>div{display:grid;grid-template-columns:1fr 80px 72px;text-align:right;padding:6px 14px;border-top:1px solid #433249}
 .sr-list b{overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 #app .ov.sr-room>.sheet{height:100%}
