@@ -124,7 +124,7 @@ function makima(sid, big) {
     c.fx('makima_hand', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, a: c.dx < -0.01 ? c.ang + PI : c.ang, big: big, tq: T / (T + 0.7), dur: T + 0.7 });
   }, function (c) {
     var t = tgt(c);
-    c.boom('gun').shake(big ? 0.44 : 0.32).stop(big ? 0.09 : 0.06).light(t.x, t.y, 44, MK.red, 0.7, 0.35);
+    c.boom('boom').shake(big ? 0.44 : 0.32).stop(big ? 0.09 : 0.06).light(t.x, t.y, 44, MK.red, 0.7, 0.35);
     c.fx('beam', { x0: c.ux, y0: c.uy - 0.8, x1: t.x, y1: t.y - 0.4, w: 2.2, c: MK.red, c2: W, dur: 0.16 });
     c.at(0.06, function () { c.fx('makima_press', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, big: big, dur: big ? 1.1 : 0.95 }); });
     c.at(0.12, function () { c.sfx('quakeHit').shake(big ? 0.4 : 0.3); c.burst(t.x, t.y + 0.2, [MK.dirt, MK.dark, MK.red], big ? 16 : 10, { spd: 70, up: 60, grav: 160, life: 0.6, size: 3 }); });

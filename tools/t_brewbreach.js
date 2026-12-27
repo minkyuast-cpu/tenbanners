@@ -1,0 +1,77 @@
+// 첫 회복은 약장이 열리는 순간, 창대가 꺾일 때는 같은 적이 두 번 맞아도 자국은 하나.
+'use strict';
+module.exports=async(page,shot,L)=>{
+  await L.newGame(page,{cls:'mon',hero:'leejema'});await L.closeAll(page);
+  const result=await page.evaluate(()=>{
+    const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
+    let n=0;
+    for(const id of ['leejema','cheokjungyeong'])for(const big of [false,true])for(const right of [false,true])
+      for(const mode of ['full','inherit','cancel','batch','empty','calm','auto','lite']){
+        const w=D.WI[id],herb=id==='leejema',base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
+        const s=D.skillSample(w.cls,w,key,true),m=s.sim,u=m.byId[m.heroId],v=new D.View(cv);
+        const check=(ok,msg)=>{if(!ok)throw Error([key,right,mode,msg].join(' '));};
+        const friends=m.live('ally'),foes=m.live('enemy'),patient=friends.find(o=>o!==u);
+        if(mode==='empty'){
+          if(herb)friends.forEach(o=>o.hp=o.mhp);
+          else foes.slice(1).forEach((o,i)=>m.moveTo(o,i,0));
+        }else if(herb)patient.st.slow={t:5};
+        if(right)m.units.forEach(o=>o.side=o.side==='ally'?'enemy':'ally');
+        v.setScene(m,{rows:s.rows,theme:'grass',seed:82,pois:[],decor:[]});
+        v.W=cv.width=192;v.H=cv.height=144;v.k=v.spd=1;v.cam={x:0,y:0};v.onScreen=()=>true;v.sfx=()=>{};
+        v.lite=mode==='lite'||mode==='auto';v.lowFx=mode==='auto';v.calmN=mode==='calm';v.fxK=mode==='lite'?.55:1;
+        m.units.forEach(o=>v.vu[o.id]=v.mkVu(o,true));
+        m.drain();v.skClock();check(s.cast(),'시전');
+        const start=m.drain(),q=start.find(e=>e.t==='skill'&&e.sk===key).qid;
+        v.handle(start);const c=v.skSeq[q],a=herb?c.brew:c.breach;
+        check(a.big===big&&a.cast&&D.SKFX[base].motion,'첫 동작');
+        if(herb){
+          check(a.n===1&&a.count===(big?4:2),'첫 처방');
+          if(mode==='empty')check(!Object.keys(a.gifts).length,'빈 회복');
+          else check(!!a.gifts[patient.id]&&!!patient.st.slow===!big,'회복과 해제');
+        }else check(a.mark==null&&!a.hits.length&&!a.guard,'타격 전');
+        const fx=v.skfx.find(p=>p.a===a);check(fx,'그림 등록');
+        function paint(show){
+          g.clearRect(0,0,192,144);D.skfx.KINDS[fx.k].draw(g,fx,fx.t/fx.dur,v.time,v);
+          check(g.getTransform().isIdentity&&g.globalAlpha===1,'붓 복구');
+          check(show===g.getImageData(0,0,192,144).data.some(v=>v),'동작과 중단 '+m.t);
+        }
+        paint(true);
+        let count=herb?1:0,pending=[];
+        for(let j=1;j<=65;j++){
+          if(j===1&&mode==='cancel')u.dead=true;
+          m.t=j/20;m.seqTick(.05);pending.push(...m.drain());
+          if(mode==='batch'&&j%5)continue;
+          const events=pending;pending=[];
+          v.time=m.t;v.skClock();v.handle(events);v.skFrame(v.gdt);
+          const beats=events.filter(e=>e.qid===q&&(e.t==='beat'||e.t==='ultPulse'));
+          count+=beats.length;
+          if(herb)check(a.n===count,'약장 박자 '+a.n);
+          else if(beats.length){
+            const hits=events.filter(e=>e.t==='hit'&&e.by===u.id&&e.v>0);
+            const ids=[...new Set(hits.map(e=>e.id))];
+            check(ids.length===(mode==='empty'?1:2)&&hits.length===ids.length+1,'주 대상과 둘레');
+            check(ids.join()===a.hits.map(h=>h.id).join()&&a.guard===u.buffs.def&&a.guard.p===(big?35:25),'칼과 방어');
+          }
+          if(j===1||beats.length)paint(mode!=='cancel');
+        }
+        check(count===(mode==='cancel'?+herb:herb?big?4:2:1),'판정 수 '+count);
+        check(a.cut===(mode==='cancel')&&!v.skSeq[q]&&!v.scenes.length&&!v.skfx.some(f=>f.a===a),'마무리');
+        n++;
+      }
+    return [n,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+  });
+  L.assert(result.join()==='64,0,true','약탕기와 약장, 해제, 칼과 갑옷, 중단과 저장 '+result);
+  for(const id of ['leejema','cheokjungyeong']){
+    await page.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
+    let t=0;
+    for(const mark of [6,10,14,18,22]){
+      const fit=await page.evaluate(n=>{
+        const box=document.querySelector('.sg-pair'),step=box.querySelector('[data-step]');
+        for(let i=0;i<n;i++)step.click();
+        return box.scrollWidth<=box.clientWidth+1;
+      },mark-t);
+      t=mark;L.assert(fit,id+' 화면 너비 '+t);await shot(id+'-'+t);
+    }
+    await page.locator('.sg-pair [data-close]').click();
+  }
+};

@@ -1,6 +1,6 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
-//   구미호 = 아홉 꼬리와 구슬, 나미 = 사자 머리 배, 프랑키 = 날아가는 쇠주먹, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
+//   구미호 = 아홉 꼬리와 구슬, 프랑키 = 날아가는 쇠주먹, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -118,25 +118,6 @@ both(function (big) {
     cast: function (c) { DS.solstice.fox(open(c), big); },
     beat: function (c, i, last) { DS.solstice.foxBeat(c, i, last); },
     cancel: function (c) { DS.solstice.cancel(c); }
-  });
-});
-
-// ───────── 나미 · 사자 머리 배 ─────────
-var NM = { hull: '#a8703c', hull2: '#6a4022', deck: '#d8a860', sail: '#fbf3dc', shade: '#d2c39c', gold: '#ffc93c', gold2: '#e88a1c', face: '#ffe9b0', ink: '#3a2414', leaf: '#4fa34a', tang: '#ff8f2a', blue: '#3a97d0', sky: '#a4e2f6', foam: '#f6fdff', deep: '#155078' };
-function sunny(g, w) {      // 배의 옆모습 (+x): 해님 갈기의 사자 머리, 귤나무 셋, 두 돛
-  var i; [[-22, 50, 27, 22], [8, 60, 32, 27]].forEach(function (M) { box(g, NM.hull2, M[0] - 1.5, -M[1] - 10, 3, M[1]); [[NM.shade, 1.08], [NM.sail, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(M[0] - 9, -M[1] - 5); g.lineTo(M[0] + 9, -M[1] - 5); g.quadraticCurveTo(M[0] + M[3] * C[1] + w, -M[1] + 14, M[0] + 13, -16); g.lineTo(M[0] - 13, -16); g.quadraticCurveTo(M[0] + 5 + w, -M[1] + 14, M[0] - 9, -M[1] - 5); g.fill(); }); box(g, NM.gold2, M[0] - 6, -M[1] + 12, 22, 3); col(g, NM.tang, [M[0], -M[1] - 10, M[0] - 13, -M[1] - 14 + w, M[0], -M[1] - 18]); }); for (i = 0; i < 3; i++) { box(g, NM.hull2, -40 + i * 7, -20, 1.6, 8); ball(g, NM.leaf, -39 + i * 7, -23 - (i % 2) * 2, 5, 4.6); ball(g, NM.tang, -40.6 + i * 7, -23, 1.5); ball(g, NM.tang, -37 + i * 7, -21.4 - (i % 2) * 2, 1.5); }
-  g.fillStyle = NM.hull2; g.beginPath(); g.moveTo(-48, -20); g.lineTo(-30, -14); g.lineTo(30, -14); g.lineTo(44, -22); g.quadraticCurveTo(42, 4, 24, 13); g.lineTo(-30, 13); g.quadraticCurveTo(-46, 4, -48, -20); g.fill(); g.fillStyle = NM.hull; g.beginPath(); g.moveTo(-46, -16); g.lineTo(-30, -11); g.lineTo(30, -11); g.lineTo(41, -17); g.quadraticCurveTo(38, 2, 23, 10); g.lineTo(-29, 10); g.quadraticCurveTo(-43, 2, -46, -16); g.fill(); box(g, NM.deck, -32, -9, 62, 3); for (i = 0; i < 4; i++) { ball(g, NM.ink, -20 + i * 14, 0, 3.4); ball(g, NM.sky, -20 + i * 14, 0, 2.2); }
-  at(g, 50, -21, 0, 1, function () { for (i = 0; i < 11; i++) at(g, 0, 0, i * PI * 2 / 11, 1, function () { g.fillStyle = i % 2 ? NM.gold2 : NM.tang; lens(g, 5, 18, 5.6); g.fill(); }); ball(g, NM.gold, 0, 0, 10.6); ball(g, NM.face, 1, 1, 8); ball(g, NM.ink, -1.6, -2, 1.3, 1.8); ball(g, NM.ink, 5, -2, 1.3, 1.8); ball(g, NM.ink, 2.4, 1.6, 1.8, 1.3); g.strokeStyle = NM.ink; g.lineWidth = 1; g.beginPath(); g.arc(2.2, 2.6, 3.6, 0.2, 2.9); g.stroke(); });
-}
-X.kind('nami_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 10) * (1 - u01((el - p.go - 0.16) * 4)), D = -14 + (p.len + 8) * q, s = cos(p.a) < -0.1 ? -1 : 1, i, h = p.big ? sin(PI * min(1, q * 1.02)) * 44 : 2 * sin(el * 11), X0 = x + cos(p.a) * D, Y0 = y + sin(p.a) * D, tm = V.calmN ? 0 : el; frame(g, x, y + 3, p.a, function () { g.globalAlpha = a * 0.55; g.fillStyle = NM.blue; g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(D * 0.5, -23, D, -19); g.lineTo(D, 19); g.quadraticCurveTo(D * 0.5, 23, 0, 5); g.fill(); g.globalAlpha = a * 0.85; for (i = 0; i < 7; i++) { g.save(); g.translate(D * (0.1 + 0.12 * i), (i % 2 ? 1 : -1) * (4 + 2 * i)); g.fillStyle = i % 2 ? NM.foam : NM.sky; lens(g, -12, 12, 1.4); g.fill(); g.restore(); } });
-  if (p.big) { for (i = 0; i < 12; i++) { var t = i / 11 * q, r = (13 - 7 * i / 11) * out(el * 5) * (1 - 0.5 * u01(el - 0.5)); g.globalAlpha = a * (0.85 - 0.05 * i); var Dd = -14 + (p.len + 8) * t - 30 * s * s, hh = sin(PI * min(1, t * 1.02)) * 44; ball(g, i % 3 ? NM.foam : NM.sky, x + cos(p.a) * Dd, y + sin(p.a) * Dd - hh - 4, max(1, r)); } g.globalAlpha = a * 0.3; ball(g, '#0a1420', X0, Y0 + 8, 40, 9); }
-  at(g, X0, Y0 - 5 - h, s * (p.big ? -0.42 * cos(PI * min(1, q)) : 0.05 * sin(tm * 9)), [s * 0.95, 0.95], function () { g.globalAlpha = a; sunny(g, V.calmN ? 0 : 2 * sin(el * 9)); }); if (!p.big || q > 0.94) { g.globalAlpha = a; [[NM.foam, 1.1], [NM.sky, 0.9], [NM.blue, 0.68]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(X0 - s * 44, Y0 + 14); for (i = 0; i < 6; i++) g.quadraticCurveTo(X0 + s * (-38 + i * 17), Y0 + 8 - (i > 3 ? 17 : 7) * C[1], X0 + s * (-29 + i * 17), Y0 + 8 - (i > 3 ? 7 : 0) * C[1]); g.quadraticCurveTo(X0 + s * 68, Y0 - 8 * C[1], X0 + s * 62, Y0 + 14); g.closePath(); g.fill(); }); } g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('zhenghe', big, {
-    cast: function (c) { open(c).dim(big ? 1.5 : 1.2).castPose(NM.gold).sfx('water').light(c.ux, c.uy, 36, NM.gold, 0.45, 0.4); },
-    beat: function (c) { var a = c.a0, L = (big ? 7 : 6) * 16, go = big ? 0.72 : 0.52, e = on(c, (L - 12) / 16), cols = [NM.foam, NM.sky, NM.gold]; chips(c, cols); c.fx('nami_ship', { x: c.o[0], y: c.o[1], a: a, len: L, big: big, go: go, dur: go + 0.42 }); c.sfx('water').shake(0.2); if (big) c.boom('boom').spray(c.o[0], c.o[1], [NM.foam, NM.sky], 14, a + PI, 0.9, { spd: 120, up: 12, life: 0.6, size: 3 }); c.at(go * 0.5, function () { var m = on(c, L / 34); c.sfx('coinTick'); c.fx('emit', { x: m[0], y: m[1] - (big ? 2.4 : 0.8), rate: 20, n: 2, dur: 0.4, cols: [NM.gold, NM.tang, NM.face], o: { spd: 44, up: 44, life: 0.8, grav: 180, size: 3 }, sp: 50 }); }); c.at(go, function () { bang(c, big, big ? 'slam' : 'quakeHit', e[0], e[1], NM.foam, cols, -PI / 2, 2.6); c.sfx('water'); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: big ? 58 : 42, w: 5, c: NM.foam, dust: NM.sky, dur: 0.5 }); if (big) c.wash(NM.deep, 0.08, 0.7); }); c.at(go + 0.1, function () { c.sfx('coinLand').ring(c.o[0], c.o[1], 24, NM.gold, { dur: 0.5, rise: 6 }); }); }
   });
 });
 

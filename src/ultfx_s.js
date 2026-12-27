@@ -1,20 +1,16 @@
 // 명품 필살기 (s): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   우리 역사와 옛이야기의 열 사람, 저마다 그 이야기의 한 장면: 장영실 = 불화살 수레와 혼천의, 최무선 = 불꽃과 화포 배, 정평구 = 비거, 선덕여왕 = 첨성대와 별자리, 안용복 = 고깃배와 두 바위섬,
-//   정약용 = 거중기와 성문, 이제마 = 약장과 네 사람, 허준 = 펼친 책과 스물다섯 권, 장금 = 차려지는 밥상, 심청 = 바다와 연꽃
+//   우리 역사와 옛이야기의 인물들, 저마다 그 이야기의 한 장면: 장영실 = 불화살 수레와 혼천의, 최무선 = 불꽃과 화포 배, 정평구 = 비거, 선덕여왕 = 첨성대와 별자리, 안용복 = 고깃배와 두 바위섬,
+//   정약용 = 거중기와 성문, 허준 = 펼친 책과 스물다섯 권, 장금 = 차려지는 밥상, 심청 = 바다와 연꽃
 //   회복 기술은 쓰는 순간에 채워진다: 큰 그림은 사람들 뒤쪽 위에 세워 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens;
 // ── 함께 쓰는 붓 ──
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
 function box(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function ball(g, c, x, y, r, r2) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r2 || r, 0, 0, 7); g.fill(); }
-function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6.2832); g.moveTo(x + r - w, y); g.ellipse(x, y, r - w, max(0.1, r2 - w), 0, 0, -6.2832, true); g.fill(); }
-function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
-function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
@@ -52,34 +48,6 @@ both(function (big) {
 });
 
 // 정약용의 거중기와 성문은 liftgate.js에서 실제 낙하 시각에 맞춰 그린다.
-
-// ───────── 이제마 · 약장과 네 사람 ─────────
-var LJ = { wood: '#8b5a34', dark: '#452a18', light: '#b98352', brass: '#e2b14c', four: ['#ff6a52', '#ffce4a', '#6fd08a', '#6aaeff'], pale: '#fff8e4', ink: '#2a2230' };
-// 약장: 칸칸의 서랍 가운데 넷이 열려 네 빛깔이 새어 나온다
-X.kind('leej_chest', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.07, 0.2), up = out(el * 4), i, j, Y; g.save(); g.translate(x, y - 14); g.scale(p.sz, p.sz); x = 0; Y = 0; g.globalAlpha = a; at(g, x, Y, 0, [1, up], function () { box(g, LJ.dark, -45, -56, 90, 58); box(g, LJ.wood, -43, -54, 86, 53); box(g, LJ.dark, -49, -60, 98, 5); box(g, LJ.light, -48, -59.4, 96, 1.6); for (j = 0; j < 4; j++) for (i = 0; i < 6; i++) { var X0 = -41 + i * 13.9, Y0 = -52 + j * 12.9; box(g, LJ.dark, X0, Y0, 12.6, 11.4); box(g, LJ.light, X0 + 1, Y0 + 1, 10.6, 8.6); box(g, LJ.wood, X0 + 1, Y0 + 6.4, 10.6, 3.2); ball(g, LJ.brass, X0 + 6.3, Y0 + 6, 1.7); } });
-  [[1, 0], [4, 1], [0, 2], [3, 3]].forEach(function (D, i) { var b = out((el - 0.35 - i * 0.14) * 6); if (b <= 0) return; var X0 = x - 41 + D[0] * 13.9, Y0 = Y - 52 + D[1] * 12.9, c = LJ.four[i], w = V.calmN ? 0 : sin(el * 7 + i) * 3; g.globalAlpha = a * 0.5 * b; col(g, c, [X0 + 1, Y0 + 3, X0 + 11.6, Y0 + 3, X0 + 19 + w, Y0 - 34 * b, X0 - 6 + w, Y0 - 34 * b]); g.globalAlpha = a; box(g, LJ.dark, X0 - 1.4, Y0 + 4 * b, 15.4, 12); box(g, c, X0 - 0.2, Y0 + 1 + 4 * b, 13, 4); box(g, LJ.light, X0 - 0.2, Y0 + 5 + 4 * b, 13, 9.8); ball(g, LJ.brass, X0 + 6.3, Y0 + 10 + 4 * b, 2); at(g, X0 + 6.3, Y0 - 2 - 9 * b, 0, b, function () { g.fillStyle = c; for (j = 0; j < 5; j++) at(g, 0, 0, -PI / 2 + (j - 2) * 0.62, 1, function () { lens(g, 0, 13, 4); g.fill(); }); }); }); g.restore(); g.globalAlpha = 1;
-} });
-// 네 사람: 어깨 넓은 이, 배 두둑한 이, 가슴 큰 이, 엉덩이 넓은 이. 약장 뒤에 옅은 빛으로만 선다
-var LJB = [[14, 8, 7], [10, 15, 10], [12, 11, 7], [8, 9, 14]];      // [어깨, 배, 엉덩이]의 반 너비
-function body(g, B) {      // 머리와 상투, 벌린 두 팔, 두 다리를 한 획으로 (겹쳐도 얼룩지지 않는다)
-  var s = B[0], b = B[1], h = B[2], i; g.beginPath(); g.ellipse(0, -47, 5.4, 6.2, 0, 0, 7); g.moveTo(2.4, -55); g.ellipse(0, -55, 2.4, 2.6, 0, 0, 7); g.moveTo(-3, -42); g.lineTo(3, -42); g.lineTo(s, -38); g.quadraticCurveTo(b * 0.9, -31, b, -24); g.quadraticCurveTo(b, -17, h, -12); g.lineTo(h * 0.9, 6); g.lineTo(2, 6); g.lineTo(1, -8); g.lineTo(-1, -8); g.lineTo(-2, 6); g.lineTo(-h * 0.9, 6); g.lineTo(-h, -12); g.quadraticCurveTo(-b, -17, -b, -24); g.quadraticCurveTo(-b * 0.9, -31, -s, -38); g.closePath();
-  g.moveTo(s - 3, -38.6); g.lineTo(s + 2, -37); g.lineTo(s + 11, -20); g.lineTo(s + 7, -17.6); g.closePath(); g.moveTo(3 - s, -38.6); g.lineTo(-s - 7, -17.6); g.lineTo(-s - 11, -20); g.lineTo(-s - 2, -37); g.closePath(); g.fill();
-}
-X.kind('leej_four', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.06, 0.25), i; for (i = 0; i < 4; i++) { var b = out((el - 0.1 - i * 0.1) * 3), n = [-50, 50, -76, 76][i]; if (b > 0) at(g, x + n, y - (i > 1 ? 34 : 14), 0, [1.05, 1.05 * b], function () { g.fillStyle = LJ.four[i]; g.globalAlpha = a * 0.17; at(g, 0, -22, 0, 1.13, function () { g.translate(0, 22); body(g, LJB[i]); }); g.globalAlpha = a * 0.42; body(g, LJB[i]); g.globalAlpha = a * 0.85; g.fillStyle = LJ.pale; star(g, 0, [-36, -24, -31, -11][i], 6 + (V.calmN ? 0 : 1.5 * sin(el * 8 + i))); }); } g.globalAlpha = 1;
-} });
-// 약 김 한 줄기: 서랍에서 흘러나와 휘어 내려가 아군의 몸을 두 바퀴 감고 스민다
-X.kind('leej_steam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f * 1.7), a = f < 0.6 ? 1 : (1 - f) / 0.4, i, n = 34, P = [], sx = p.sx * 16 + 8, sy = p.sy * 16; for (i = 0; i <= n; i++) { var t = max(0, q - 0.6 + 0.6 * i / n), X1, Y1; if (t < 0.5) { var u = t * 2; X1 = sx + (x + 10 - sx) * u; Y1 = sy + (y - 14 - sy) * u * u - 16 * sin(PI * u) + 3 * sin(u * 9); } else { u = (t - 0.5) * 2; X1 = x + cos(u * 12.4) * (10 - 3 * u); Y1 = y - 14 + 19 * u + sin(u * 12.4) * 3.2; } P.push([X1, Y1]); } [[p.c1, 1.7, 0.3], [p.c1, 1, 0.85], [LJ.pale, 0.35, 0.9]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; ribbon(g, P, 3.2 * C[1]); }); g.globalAlpha = 1;
-} });
-function ribbon(g, P, w) { var n = P.length - 1, i, L = []; g.beginPath(); for (i = 0; i <= n; i++) { var A = P[max(0, i - 1)], B = P[min(n, i + 1)], d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1, q = w * sin(PI * (0.04 + 0.92 * i / n)); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); } for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill(); }
-both(function (big) {
-  reg('leejema', big, {
-    cast: function (c) { open(c).dim(big ? 1.8 : 1.5).castPose(LJ.brass).sfx('chant').light(c.ux, c.uy - 1, 42, LJ.brass, 0.45, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; if (big) c.fx('leej_four', { x: x, y: y, dur: 1.9 }); c.fx('leej_chest', { x: x, y: y - (big ? 0.4 : 0), sz: big ? 0.74 : 1, dur: big ? 1.8 : 1.65 }); [0, 1, 2, 3].forEach(function (i) { c.at((big ? 0.25 : 0.35) + i * 0.15, function () { c.sfx(big ? 'buff' : 'guard').light(x + (i - 1.5) * 1.6, y - 2, 30, LJ.four[i], 0.5, 0.3); }); }); c.at(1, function () { c.boom('heal'); }); if (big) c.at(0.6, function () { c.who(true, function (ax, ay, i) { c.at(i * 0.09, function () { var k = LJ.four[i % 4], D = [[-1.6, -3], [1.1, -3.1], [-2.2, -2.2], [0.3, -1.5]][i % 4]; c.fx('leej_steam', { x: ax, y: ay, sx: x + D[0], sy: y - 0.5 + D[1], c1: k, dur: 1.05 }); c.at(0.5, function () { c.burst(ax, ay - 0.3, [k, LJ.pale], 6, { spd: 26, up: 36, life: 0.8, grav: -8, size: 2 }).ring(ax, ay + 0.2, 14, k, { dur: 0.6, rise: 6 }); }); }); }, 8); }); else c.at(1, function () { c.who(true, function (ax, ay, i) { c.at(i * 0.07, function () { var k = LJ.four[i % 4]; c.fx('orb', { x: x + (i % 4 - 1.5) * 1.8, y: y - 3, x1: ax, y1: ay - 0.4, h: 14, head: 'star', s: 6, c: k, tr: 1, dur: 0.34 }); c.at(0.34, function () { c.burst(ax, ay - 0.3, [k, LJ.pale], 6, { spd: 26, up: 36, life: 0.8, grav: -8, size: 2 }).ring(ax, ay + 0.2, 14, k, { dur: 0.6, rise: 6 }); }); }); }, 6); }); }
-  });
-});
 
 // 허준. 회복을 받을 때마다 펴는 책과 약초는 apothecary.js에서 그린다.
 both(function (big) {

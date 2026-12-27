@@ -155,26 +155,6 @@ function ulq(sid, big) {
     } });
 }
 
-// ───────── 바쿠고 카츠키 · 폭발을 휘감고 돌며 떨어진다 / 잔 폭발이 모여 한 번에 ─────────
-var BK = { smoke: '#2c2422', deep: '#c23a0c', rim: '#ff8a1c', mid: '#ffd23a', core: '#fffbe0' };
-X.kind('baku_spin', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 위는 넓고 아래는 뾰족한 폭발의 소용돌이
-  var el = f * p.dur, dn = sg(f, 0, 0.78), H = p.h, top = y - H * (1.15 - 0.15 * dn), a = min(1, f * 8) * (f > 0.85 ? (1 - f) / 0.15 : 1), n = 7, i, u, r, yy, sp = V.calmN ? 0.7 : el * 22, b, tip = y - H * (1 - dn); for (i = 0; i < n; i++) { u = i / (n - 1); yy = top + (tip - top) * u; r = p.r * (1 - u * 0.86); [[1.16, BK.smoke, 0.95, 0], [1, i % 2 ? BK.rim : BK.deep, 1, 0.5], [0.72, BK.mid, 1, 1]].forEach(function (m) { b = sp - i * 0.9 + m[3]; g.globalAlpha = a * m[2]; g.fillStyle = m[1]; g.beginPath(); g.ellipse(x, yy, r * m[0], r * 0.36 * m[0] + 3, 0, b, b + 3.7); g.ellipse(x + cos(b) * r * 0.2, yy - 3, r * m[0] * 0.62, r * 0.17 * m[0], 0, b + 3.7, b, true); g.closePath(); g.fill(); }); } g.globalAlpha = a; poly(g, BK.core, [[x - 7, tip - 14], [x + 7, tip - 14], [x, tip + 3]]); g.globalAlpha = 1;
-} });
-X.kind('baku_boom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뭉게뭉게 번지는 검은 연기와 삐죽삐죽한 불꽃 별
-  var o = out(f * 4), r = p.r * o, a = f > 0.55 ? (1 - f) / 0.45 : 1, i, n = p.n, b, d, A = [], z = 1 - sg(f, 0.2, 0.75); y -= p.r * 0.16; [[BK.smoke, 0.84, 0.4, 1], [BK.deep, 0.66, 0.36, z], [BK.rim, 0.5, 0.33, z]].forEach(function (m, k) { if (!m[3]) return; g.globalAlpha = a * (k ? 1 : 0.92); g.fillStyle = m[0]; g.beginPath(); for (i = 0; i < n; i++) { b = i / n * PI * 2 + k * 0.4 + p.sd % 3; d = r * (m[1] + f * 0.22 * (k ? 0 : 1)); g.moveTo(x + cos(b) * d + r * m[2], y + sin(b) * d * 0.8); g.arc(x + cos(b) * d, y + sin(b) * d * 0.8, r * m[2] * (0.8 + hs(i, p.sd + k) * 0.35) * (k ? m[3] : 1 - f * 0.3), 0, PI * 2); } g.fill(); g.beginPath(); g.ellipse(x, y, r * m[1], r * m[1] * 0.8, 0, 0, PI * 2); g.fill(); });
-  if (z > 0) { for (i = 0; i < 20; i++) { b = i * PI / 10 + 0.1; d = r * (i % 2 ? 0.42 : 0.8 + hs(i, p.sd) * 0.7) * z; A.push([x + cos(b) * d, y + sin(b) * d * 0.85]); } g.globalAlpha = a; poly(g, BK.mid, A); poly(g, BK.core, A.map(function (q) { return [x + (q[0] - x) * 0.6, y + (q[1] - y) * 0.6]; })); } g.globalAlpha = 1;
-} });
-function baku(sid, big) {
-  reg(sid, 'icarus', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.6 : 1.1).castPose(BK.rim).sfx('boom'); c.fx('baku_boom', { x: c.o[0], y: c.o[1] + 0.2, r: 16, n: 6, dur: 0.4 }); },
-    beat: function (c) {
-      var q = marks(c)[0] || [c.cx, c.cy], x = q[0], y = q[1], i, go = big ? 1.02 : 0.52, t0 = big ? 0.56 : 0.06; c.shake(0.18).stop(0.05).fx('baku_boom', { x: x, y: y, r: 17, n: 6, dur: 0.36 }); c.burst(x, y, [BK.mid, BK.rim, BK.smoke], 8, { spd: 120, up: 40, life: 0.4, size: 2 });
-      if (big) for (i = 0; i < (c.lite ? 6 : 9); i++) (function (i) { c.at(0.08 + i * 0.055, function () { var b = i * 2.4, r = 3.2 - i * 0.26; if (i % 2 === 0) c.sfx('boom').shake(0.12); c.fx('baku_boom', { x: x + cos(b) * r, y: y + sin(b) * r * 0.6 - 0.2, r: 13 + i, n: 6, dur: 0.42 }); }); })(i);
-      c.at(t0, function () { c.sfx('whirl').fx('baku_spin', { x: x, y: y, r: big ? 48 : 36, h: big ? 112 : 88, dur: go - t0 + 0.06 }); });
-      c.at(go, function () { c.boom('boom').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(BK.mid, big ? 0.1 : 0.08).light(x, y, 44, BK.rim, 0.85, 0.5).streak(big ? 12 : 6, -PI / 2, BK.rim, 0.3, 0.25); if (big) c.wash(BK.rim, 0.1, 0.7); c.fx('baku_boom', { x: x, y: y, r: big ? 50 : 36, n: big ? 10 : 8, dur: big ? 0.85 : 0.72 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 48 : 32, n: big ? 12 : 9, c: BK.rim, dur: 2.6 }); bits(c, x, y, [BK.mid, BK.rim, BK.smoke], big ? 26 : 16, { spd: 150, up: 80, grav: 190, life: 0.65, size: 2.6 }); });
-    } });
-}
-
 // ───────── 리바이 · 줄을 타고 바퀴처럼 돌며 벤다 / 더 큰 소용돌이, 먼지 한 톨 없이 ─────────
 var RB = { ink: '#1c2a28', cloak: '#4a7a5c', steel: '#cfdbe2', rim: '#8fb0ba', core: '#ffffff' };
 X.kind('riba_wire', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 줄: 끝의 갈고리가 박히고 팽팽해진다
@@ -308,7 +288,7 @@ function denji(sid, big) {
 }
 
 frieza('w_frieza', false); frieza('w_frieza_x', true); toshi('w_hitsugaya', false); toshi('w_hitsugaya_x', true); roy('w_mustang', false); roy('w_mustang_x', true);
-ulq('w_ulquiorra', false); ulq('w_ulquiorra_x', true); baku('w_icarus', false); baku('w_icarus_x', true);
+ulq('w_ulquiorra', false); ulq('w_ulquiorra_x', true);
 riba('w_ribawi', false); riba('w_ribawi_x', true); mika('w_mikasa', false); mika('w_mikasa_x', true); storm('w_storm', false); storm('w_storm_x', true);
 tats('w_tatsumaki', false); tats('w_tatsumaki_x', true); denji('w_denji', false); denji('w_denji_x', true);
 })();

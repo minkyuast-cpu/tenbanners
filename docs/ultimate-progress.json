@@ -69,5 +69,13 @@
   {"id":"blackbeard","cls":"mar","version":"8.7.21"},
   {"id":"alexander","cls":"cav","version":"8.7.21"},
   {"id":"caesar","cls":"inf","version":"8.7.21"},
-  {"id":"xiangyu","cls":"pike","version":"8.7.21"}
+  {"id":"xiangyu","cls":"pike","version":"8.7.21"},
+  {"id":"leejema","cls":"mon","version":"8.7.22"},
+  {"id":"cheokjungyeong","cls":"inf","version":"8.7.22"},
+  {"id":"medusa","cls":"sha","version":"8.7.22"},
+  {"id":"wusong","cls":"cle","version":"8.7.22"},
+  {"id":"icarus","cls":"fly","version":"8.7.22"},
+  {"id":"genghis","cls":"arc","version":"8.7.22"},
+  {"id":"lubu","cls":"cav","version":"8.7.22"},
+  {"id":"zhenghe","cls":"mar","version":"8.7.22"}
 ]

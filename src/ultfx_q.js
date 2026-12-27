@@ -1,28 +1,13 @@
 // 명품 필살기 (q): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
-//   장보고 = 항구를 잇는 돛배, 레오니다스 = 창 사이에 맞물리는 청동 방패, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
+//   옛이야기에서 한 장면씩:
+//   장보고 = 항구를 잇는 돛배, 레오니다스 = 창 사이에 맞물리는 청동 방패,
 //   아킬레우스 = 청동 방패와 두 말, 서산대사 = 물고기 풍경과 눈 덮인 산문,
 //   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 상륙 널판과 아군이 달려온 물길, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 성루의 각궁과 봉화 아래 펼쳐지는 금빛 날개
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff';
-var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
-// 둥근 덩이 (네 굽이 곡선)
-function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
-// 굵은 띠: 점들을 따라 두께가 w0 → w1 로 바뀌는 매끈한 띠. 어두운 테 · 몸빛 · 밝은 심의 세 겹 (ribbon 은 한 겹)
-function ribbon(g, P, w0, w1) {
-  var n = P.length, L = [], R = [], i, a, b, dx, dy, m, w;
-  for (i = 0; i < n; i++) { a = P[i ? i - 1 : 0]; b = P[i < n - 1 ? i + 1 : n - 1]; dx = b[0] - a[0]; dy = b[1] - a[1]; m = Math.sqrt(dx * dx + dy * dy) || 1; w = w0 + (w1 - w0) * i / (n - 1 || 1); L.push([P[i][0] - dy / m * w, P[i][1] + dx / m * w]); R.push([P[i][0] + dy / m * w, P[i][1] - dx / m * w]); }
-  g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
-}
-function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
-// 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
-function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
-function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 
 // 첫 바람과 보호막의 순서가 서로 다르다. 항구와 배는 searoad.js에서 그린다.
 function jangbogo(sid, big) {
@@ -53,44 +38,6 @@ jangbogo('w_jangbogo', false); jangbogo('w_jangbogo_x', true);
     cancel:function(c){DS.shieldWall.cancel(c);}
   });
 });
-
-// ───────── 칭기즈 칸 · 지평선에서 말떼가 흙먼지를 일으키며 밀려오고, 말 위에서 쏜 화살이 적마다 꽂힌다 ─────────
-var GK = { horse: '#6a4228', hdk: '#2a180c', mane: '#1a120a', rider: '#3a4a6a', dust: '#c8b48a', arrow: '#2a2018', feather: '#e8e0d0' };
-function horse(g, s, ph) {      // 달리는 말의 옆모습 (앞이 +x) 과 탄 사람
-  var k = sin(ph);
-  [[-9, 1, 1], [-6, 1, -1], [7, 1, -1], [10, 1, 1]].forEach(function (L) { band(g, [[L[0] * s, 3 * s], [(L[0] + L[2] * k * 3) * s, 8 * s], [(L[0] + L[2] * k * 5) * s, 12 * s]], 1.4 * s, 1 * s, GK.hdk, GK.horse, 0, 1); });
-  band(g, [[-13 * s, -1 * s], [-18 * s, 2 * s + k * s], [-20 * s, 6 * s]], 2 * s, 0.8 * s, GK.mane, GK.mane, 0, 1);      // 꼬리
-  g.fillStyle = GK.hdk; blob(g, 0, 0, 14 * s, 5.6 * s); g.fill(); g.fillStyle = GK.horse; blob(g, 0, 0, 12.6 * s, 4.4 * s); g.fill();
-  band(g, [[9 * s, -1 * s], [13 * s, -7 * s], [17 * s, -9 * s]], 3.6 * s, 2.4 * s, GK.hdk, GK.horse, 0, 1);      // 목과 머리
-  g.fillStyle = GK.hdk; blob(g, 18.5 * s, -8.4 * s, 3.4 * s, 2.2 * s); g.fill(); g.fillStyle = GK.mane; poly(g, [[10 * s, -4 * s], [14 * s, -10 * s], [12 * s, -4 * s]]);
-  g.fillStyle = GK.rider; blob(g, -1 * s, -7 * s, 3.4 * s, 4.4 * s); g.fill(); g.fillStyle = GK.hdk; blob(g, -0.4 * s, -13 * s, 2.4 * s, 2.4 * s); g.fill();
-}
-X.kind('genghis_herd', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.06, 0.25), i, n = p.lean ? 4 : p.n, q, px, py, s = p.s, sc;
-  for (i = 0; i < n; i++) {
-    q = out(u01(f * 1.25 - hs(i, p.sd) * 0.2)); sc = 0.7 + (i % 3) * 0.22; px = x - s * 110 + s * q * 150 + s * (i % 2) * 14; py = y - 30 + (i % 3) * 16 + (hs(i + 4, p.sd) - 0.5) * 8;
-    g.globalAlpha = a * 0.45; g.fillStyle = GK.dust; blob(g, px - s * 22 * sc, py + 10 * sc, 14 * sc, 5 * sc); g.fill();
-    g.globalAlpha = a; g.save(); g.translate(px, py); if (s < 0) g.scale(-1, 1); horse(g, sc, V.calmN ? 0 : f * 26 + i); g.restore();
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('genghis_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), sx = t[0] - p.s * 60, sy = t[1] - 40, q = out(u01(f / 0.4)), px = sx + (t[0] - sx) * q, py = sy + (t[1] - 8 - sy) * q - sin(PI * q) * 10, a = f < 0.8 ? 1 : (1 - f) / 0.2;
-  frame(g, px, py, Math.atan2(t[1] - 8 - sy, t[0] - sx), function () { g.globalAlpha = a * 0.4; g.fillStyle = GK.feather; lens(g, -26 * q, 0, 1.4); g.fill(); g.globalAlpha = a; g.fillStyle = GK.arrow; g.fillRect(-12, -0.7, 14, 1.4); poly(g, [[2, -2.2], [6, 0], [2, 2.2]]); g.fillStyle = GK.feather; poly(g, [[-12, 0], [-15, -2.6], [-10, 0], [-15, 2.6]]); });
-  g.globalAlpha = 1;
-} });
-function genghis(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'genghis', own: 1,
-    cast: function (c) { cast0(c, GK.dust, 'back', 0.3, 3); c.sfx('charge'); c.fx('genghis_herd', { x: c.cx, y: c.cy, s: c.s0, n: big ? 9 : 7, lean: c.lite, dur: 1.3 }); },
-    beat: function (c) {
-      var k = 0;
-      c.hits(function (x, y, j, u) { c.fx('genghis_arrow', { x: x, y: y, tid: u && u.id, lx: x, ly: y, s: c.s0, d: k * 0.05, dur: 0.55 }); k++; }, big ? 6 : 4);
-      c.at(0.25, function () { c.boom('arrow').shake(big ? 0.28 : 0.2).stop(0.05); c.hits(function (x, y) { c.burst(x, y - 0.3, [GK.dust, W, GK.arrow], 3, { spd: 50, up: 14, life: 0.3, size: 2 }); }, 6); });
-      c.at(0.1, function () { c.sfx('step').shake(0.14); });
-    } });
-}
-genghis('w_genghis', false); genghis('w_genghis_x', true);
 
 // 항우의 역발산과 기개세는 mountainfall.js에서 그린다.
 // 기본은 한순간에 다섯 번, 각성은 따로 여섯 번. 창과 방패는 bronze.js에서 그린다.

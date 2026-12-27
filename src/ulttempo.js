@@ -144,7 +144,6 @@ function compose(s,code) {
     hint=hint.replace('모아 한 방','후 첫 타').replace('속공 한 방','속공').replace(/(\d+)타/,'본타 $1회');
   }
   if(s.wi==='junghyuk' && s.wa) desc[0]=desc[0].replace('세 차례 내리긋고','세 차례에 걸쳐 열두 번 긋고');
-  if(s.wi==='wusong' && s.wa) desc[0]=desc[0].replace('세 차례 때려','네 번 몰아치고 마지막 주먹까지');
   if(s.wi==='ali' && s.wa) desc[0]=desc[0].replace('손바닥 둘과 큰 주먹','백 번의 손바닥과 주먹');
   if(s.wi==='lubu') hint='모아 치기';
   s.desc=hint+'. '+desc.join(' 약점:');

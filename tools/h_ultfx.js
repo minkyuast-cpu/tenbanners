@@ -12,5 +12,10 @@ for(const w of Object.values(D.WI))for(const s of ['','_x']){
 }
 // 소리 이름이 틀리면 오류 없이 조용하다: 있는 이름만 부른다
 const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../src');
-for(const f of fs.readdirSync(dir).filter(f=>/^ultfx/.test(f)))for(const m of fs.readFileSync(path.join(dir,f),'utf8').matchAll(/sfx\(([^()]*)\)/g))for(const q of m[1].matchAll(/'([a-zA-Z0-9_]+)'/g))A.ok(D.Audio.has(q[1]),f+' 없는 소리 '+q[1]);
+for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){
+  const src=fs.readFileSync(path.join(dir,f),'utf8');
+  if(!/^ultfx/.test(f)&&!src.includes('M.bindCast('))continue;
+  for(const m of src.matchAll(/(?:sfx|boom)\(([^()]*)\)/g))
+    for(const q of m[1].matchAll(/'([a-zA-Z0-9_]+)'/g))A.ok(D.Audio.has(q[1]),f+' 없는 소리 '+q[1]);
+}
 console.log('PASS 명품 필살기 '+n+'개');

@@ -7,7 +7,6 @@ var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
 function sg(t, a, b) { return u01((t - a) / (b - a)); }      // 때 a 에서 b 까지 0 → 1
 function pts(g, P, m) { g.beginPath(); P.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0] * (m || 1), q[1] * (m || 1)); }); g.closePath(); }
-function curve(g, P) { var n = P.length, i, a, b; g.beginPath(); a = P[n - 1]; b = P[0]; g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); for (i = 0; i < n; i++) { a = P[i]; b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); }
 function ell(g, x, y, a, b) { g.beginPath(); g.ellipse(x, y, max(0, a), max(0, b), 0, 0, PI * 2); }
 // 굵기가 변하는 띠 (번개 · 광선의 몸). w(i / n) = 그 자리의 반폭
 function band(g, P, w) {
@@ -24,66 +23,6 @@ function three(g, a, core, rim, path) { g.globalAlpha = a * 0.26; g.fillStyle = 
 function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
 function reach(c) { var m = 1; (c.tiles || []).forEach(function (t) { m = max(m, (t[0] - c.ux) * c.dx + (t[1] - c.uy) * c.dy); }); return m; }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; }
-
-// ───────── 여포 · 적토마가 지나간 길, 그 끝에서 도는 방천화극 ─────────
-var LB = { core: '#2a060c', rim: '#ff5426', pale: '#ffdca0', gold: '#ffc23c' };
-var HORSE = [[21, -29], [22, -36], [25, -30], [29, -28], [38, -19], [38, -16], [34, -14], [28, -18], [24, -17], [21, -9], [21, -5], [29, -7], [38, -10], [43, -4], [40, -2], [36, -7], [29, -3], [20, 1], [27, 7], [36, 9], [37, 13], [33, 13], [25, 11], [14, 4], [2, 3], [-8, 0], [-14, 6], [-24, 9], [-32, 16], [-36, 14], [-27, 5], [-22, 1], [-32, 3], [-42, 8], [-44, 5], [-33, -2], [-24, -6], [-23, -12], [-17, -16], [-6, -14], [6, -15], [12, -20], [16, -28]];
-function horse(g, a, core, rim, k, mane, sd) {      // 달리는 말의 옆모습 (앞이 +x), 불길 같은 갈기와 꼬리
-  three(g, a, core, rim, function (m) { g.save(); g.scale(m, m); pts(g, HORSE); g.restore(); });
-  if (!mane) return; g.globalAlpha = a; for (var d = 0; d < 6; d++) { g.fillStyle = d % 2 ? mane : rim; pts(g, [[20 - d * 3, -31 + d * 2.6], [4 - d * 5 - hs(d + k, sd) * 7, -36 + d * 4], [14 - d * 2.6, -23 + d * 1.8]]); g.fill(); }
-  for (d = 0; d < 3; d++) { g.fillStyle = d % 2 ? mane : rim; pts(g, [[-20, -16 + d * 2], [-46 - hs(d + k, sd + 2) * 10, -20 + d * 7], [-22, -9 + d * 2]]); g.fill(); }
-}
-X.kind('lubu_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, go = out(el / 0.3), a = f > 0.6 ? (1 - f) / 0.4 : 1, k = kn(V, el, 20), i, d, s = p.big ? 1.35 : 1.08, fl = cos(p.a) < -0.01 ? -1 : 1;
-  U.frame(g, x, y - 5, p.a, function () {
-    g.scale(1, fl); U.sweep(g, 4, p.len * go, 1, p.big ? 13 : 9, LB.core, LB.rim, a * 0.95, k, p.sd);
-    for (i = p.lean ? 1 : 3; i >= 0; i--) {
-      d = p.len * go - i * 13 + 4; if (d < 0) continue;
-      g.save(); g.translate(d, sin(el * 34 - i) * (V.calmN ? 0 : 1.5)); g.scale(s, s);
-      horse(g, a * (1 - i * 0.24), i ? '#8a1c18' : LB.core, i ? '#c8381c' : LB.rim, k, i ? 0 : LB.gold, 3); if (!i) { g.fillStyle = LB.pale; pts(g, [[27, -24], [32, -21], [28, -21.5]]); g.fill(); }
-      g.restore();
-    }
-  }); g.globalAlpha = 1;
-} });
-function halberd(g, h, a) {      // 방천화극 (자루가 0,0 에서 위로)
-  g.globalAlpha = a; g.fillStyle = LB.rim; g.fillRect(-2.2, -h, 4.4, h); g.fillStyle = LB.core; g.fillRect(-1.2, -h, 2.4, h);
-  [[LB.rim, 1], [LB.pale, 0.72]].forEach(function (q) {
-    g.save(); g.translate(0, -h); g.scale(q[1], q[1]); g.fillStyle = q[0];
-    pts(g, [[-3.6, 2], [0, -24], [3.6, 2], [0, 6]]); g.fill();
-    g.beginPath(); g.moveTo(5, -14); g.quadraticCurveTo(26, -1, 5, 16); g.quadraticCurveTo(15, 1, 5, -14); g.fill(); g.fillRect(0, -3, 13, 2.4); g.fillRect(0, 4, 13, 2.4); g.restore();
-  });
-}
-X.kind('lubu_whirl', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = X.ease(u01(f / 0.55)), a = f > 0.6 ? (1 - f) / 0.4 : 1, an = p.a0 + p.sw * q, r = p.r, i, b, n = 12, P = [], Q = [], tail = min(Math.abs(p.sw) * q, 2.6) * (p.sw < 0 ? -1 : 1);
-  for (i = 0; i <= n; i++) { b = an - tail * i / n; P.push([cos(b) * r, sin(b) * r * 0.8]); Q.unshift([cos(b) * r * (0.5 + 0.48 * i / n), sin(b) * r * 0.8 * (0.5 + 0.48 * i / n)]); }
-  g.save(); g.translate(x, y - 5); three(g, a, LB.core, LB.rim, function (m) { pts(g, P.map(function (v) { return [v[0] * (m > 1 ? 1.1 : m < 1 ? 0.97 : 1), v[1] * (m > 1 ? 1.1 : m < 1 ? 0.97 : 1)]; }).concat(Q.map(function (v) { return [v[0] * (m < 1 ? 1.12 : 1), v[1] * (m < 1 ? 1.12 : 1)]; }))); });
-  g.scale(1, 0.8); g.rotate(an + PI / 2); halberd(g, r - 14, a); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('lubu_fall', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 떨어지는 큰 극
-  var q = u01(f / 0.22), a = f > 0.62 ? (1 - f) / 0.38 : 1, h = (1 - q * q) * 120; g.save(); g.translate(x, y + 4 - h); g.scale(1.7, -1.7);
-  g.globalAlpha = a * 0.3; g.fillStyle = LB.rim; pts(g, [[-11, 0], [0, -20], [11, 0], [5, 84], [-5, 84]]); g.fill(); g.translate(0, 26); halberd(g, 26, a); g.fillStyle = LB.core; g.fillRect(-1.2, 0, 2.4, 60); g.restore(); g.globalAlpha = 1;
-} });
-function lubu(sid, big) {
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'lubu', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.3 : 0.9).castPose(LB.rim).sfx('charge'); },
-    beat: function (c) {
-      var a = c.a0, L = reach(c), ex = c.o[0] + cos(a) * L, ey = c.o[1] + sin(a) * L, t = 0.34, s = cos(a) < 0 ? -1 : 1;
-      c.fx('lubu_ride', { x: c.o[0], y: c.o[1], a: a, len: L * 16, big: big, lean: c.lite, dur: 0.6 }); c.streak(big ? 10 : 6, a, LB.rim, 0.35, 0.24).shake(0.2).stop(0.04).sfx('fireRoar');
-      c.fx('uf_scar', { x: c.o[0], y: c.o[1] + 0.35, a: a, len: L * 16 + 8, w: big ? 2.8 : 2, c: LB.rim, c2: LB.pale, grow: 0.3, dur: big ? 3 : 2.2 });
-      c.hits(function (x, y, i) { c.fx('uf_slit', { x: x, y: y, tid: c.ids[i], lx: x, ly: y, jx: 0, jy: -3, a: a + (i % 2 ? 1 : -1) * 0.9, len: 34, w: 2.4, core: LB.core, c: LB.rim, dur: 0.26 }); c.spray(x, y - 0.2, [LB.rim, LB.gold, LB.core], 5, a, 0.6, { spd: 110, up: 26, life: 0.4, size: 2 }); }, 4);
-      function whirl(x, y, a0, sw, r, dur) { c.sfx('whirl').fx('lubu_whirl', { x: x, y: y, a0: a0, sw: sw, r: r, dur: dur }); }
-      c.at(t, function () { whirl(ex, ey, a - s * 2.6, s * 4.6, big ? 46 : 40, 0.5); c.shake(big ? 0.25 : 0.3).light(ex, ey, 40, LB.rim, 0.7, 0.4); if (!big) { c.boom('slash').flash(LB.pale, 0.06); c.fx('crack', { x: ex, y: ey + 0.3, r: 20, n: 7, c: LB.rim, dur: 1.8 }); c.burst(ex, ey, [LB.rim, LB.gold, LB.core], 12, { spd: 100, up: 40, life: 0.5, size: 2 }); } });
-      if (!big) return;
-      var mx = c.o[0] + cos(a) * L * 0.55, my = c.o[1] + sin(a) * L * 0.55;
-      c.at(0.62, function () { whirl(mx, my, a + s * 2.4, -s * 4.6, 44, 0.42); });
-      c.at(0.98, function () { c.fx('lubu_fall', { x: mx, y: my, dur: 0.75 }); c.sfx('fallWhistle'); });
-      c.at(1.14, function () {
-        c.boom('meteorHit').shake(0.45).stop(0.09).flash(LB.pale, 0.1).wash(LB.rim, 0.09, 0.7).light(mx, my, 44, LB.gold, 0.85, 0.5);
-        c.fx('shock', { x: mx, y: my + 0.3, r0: 6, r: 74, w: 4, c: LB.rim, dust: LB.gold, dur: 0.55 }); c.fx('crack', { x: mx, y: my + 0.4, r: 36, n: 9, c: LB.rim, dur: 2.4 });
-        c.burst(mx, my, ['#3b2a28', LB.rim, LB.gold, LB.core], 26, { spd: 130, up: 90, grav: 170, life: 0.8, size: 2.4 });
-      });
-    } });
-}
 
 // ───────── 광개토대왕 · 말발굽마다 넓어지는 땅, 해 속의 세발까마귀 ─────────
 function gwang(sid, big) {
@@ -381,7 +320,7 @@ X.kind('toni_core', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   var el = f * p.dur, o = out(el / 0.22), a = min(1, f * 8) * (f > 0.75 ? (1 - f) * 4 : 1), i, r = 40 - 18 * o, k = V.calmN ? 0 : el * 5; U.frame(g, x, y - 6, p.a, function () { g.scale(0.5, 1); [[TN.deep, 9], [TN.gold, 6], [TN.C[1], 2.2]].forEach(function (m) { g.strokeStyle = m[0]; g.lineWidth = m[1]; g.globalAlpha = a; for (i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, r, k + i * PI * 2 / 3, k + i * PI * 2 / 3 + 1.6); g.stroke(); } }); g.fillStyle = TN.C[1]; g.globalAlpha = a * 0.35; ell(g, 0, 0, r * o, r * o); g.fill(); g.globalAlpha = a; g.fillStyle = TN.C[0]; ell(g, 0, 0, 12 * o, 12 * o); g.fill(); }); g.globalAlpha = 1;
 } });
 
-lubu('w_lubu', false); lubu('w_lubu_x', true); gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
+gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
 zen('w_zenitsu', false); zen('w_zenitsu_x', true); kaka('w_kakashi', false); kaka('w_kakashi_x', true);
 vege('w_vegeta', false); vege('w_vegeta_x', true); gohan('w_gohan', false); gohan('w_gohan_x', true); sup('w_superman', false); sup('w_superman_x', true); toni('w_toni', false); toni('w_toni_x', true);
 })();

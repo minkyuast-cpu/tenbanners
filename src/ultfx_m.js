@@ -1,6 +1,6 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 유비 = 세 잔과 초가집,
-//   존 스노우 = 흰 늑대와 긴 밤의 눈, 척준경 = 꺾이는 창의 숲, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
+//   존 스노우 = 흰 늑대와 긴 밤의 눈, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -17,7 +17,6 @@ function sword(g, a, L, w, C) {      // 자루가 원점, 끝이 +x 인 칼. C =
 }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
 function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
@@ -72,33 +71,6 @@ both(function (big) {
     } });
 });
 X.sound && X.sound('wolfHowl', function (tone, noise) { tone(330, 620, 0.22, 'triangle', 0.12); tone(620, 540, 0.4, 'triangle', 0.12, 0.2); noise(0.6, 0.08, 1100, 0.7, 0, 'bandpass'); }, 1.4);
-
-// ───────── 척준경 · 꺾이는 창의 숲 ─────────
-var CK = { ink: '#15161f', iron: '#5d6478', steel: '#e4e9f2', red: '#c22a2a', gold: '#e8b64c', wood: '#7a5a38', pale: '#fff3d8' };
-// 사방에서 겨눈 창이 한 바퀴 칼에 모두 부러져 튄다
-X.kind('cheok_spears', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, n = p.lean ? 8 : 11, i, q = out(el * 7), b = max(0, el - p.cut), a = 1 - u01((b - 0.3) * 3), c = X.ease(u01(b * 6)), R = 38, x = t[0], y = t[1];
-  for (i = 0; i < n; i++) { var z = i / n * PI * 2 + 0.2, r0 = R - 14 + 30 * (1 - q); at(g, x + cos(z) * r0, y + sin(z) * r0 * 0.7, z, 1, function () { g.globalAlpha = a * q; g.fillStyle = CK.wood; g.fillRect(14 + 60 * b, -1.2 - 24 * b, 34, 2.4); g.save(); if (b > 0) { g.translate(-4 + 20 * b, 34 * b * (i % 2 ? 1 : -1)); g.rotate(b * 14 * (i % 2 ? 1 : -1)); } g.fillStyle = CK.wood; g.fillRect(4, -1.2, 11, 2.4); g.fillStyle = CK.red; g.fillRect(4, -2.4, 3, 4.8); col(g, CK.steel, [5, -2.6, -7, 0, 5, 2.6]); g.restore(); }); }
-  if (c > 0) { g.save(); g.translate(x, y); g.scale(p.s, 0.7); lay(g, a, CK.steel, c < 1 ? W : CK.steel, CK.ink, function (m) { g.beginPath(); for (i = 0; i <= 30; i++) { z = -2.4 + i / 30 * 6.4 * c; g.lineTo(cos(z) * (R + 4 * m), sin(z) * (R + 4 * m)); } for (i = 30; i >= 0; i--) { z = -2.4 + i / 30 * 6.4 * c; var k = R - 9 * m * sin(PI * Math.pow(i / 30, 1.5)); g.lineTo(cos(z) * k, sin(z) * k); } g.closePath(); g.fill(); }); g.restore(); } g.globalAlpha = 1;
-} });
-// 고려의 전신: 투구 쓴 장수의 큰 몸이 솟아 두 칼을 엇갈려 내리친다
-X.kind('cheok_god', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, up = out(el * 4), q = X.ease(u01((el - p.hit + 0.1) / 0.14)), a = min(1, el * 6) * (1 - u01((el - p.hit - 0.26) * 3.2)), s;
-  at(g, t[0], t[1] - 12, 0, [0.78, 0.78 * up], function () { [[CK.gold, 1.05, 0.5], [CK.ink, 1, 0.94]].forEach(function (C) { g.save(); g.translate(0, -34); g.scale(C[1], C[1]); g.translate(0, 34); g.globalAlpha = a * C[2]; g.fillStyle = C[0]; poly(g, [-13, -54, -30, -52, -44, -38, -40, -26, -28, -30, -24, 2, 24, 2, 28, -30, 40, -26, 44, -38, 30, -52, 13, -54]); g.restore(); }); g.globalAlpha = a;
-    [-1, 1].forEach(function (d) { col(g, CK.iron, [d * 14, -51, d * 30, -49, d * 42, -38, d * 38, -29, d * 26, -36]); col(g, CK.gold, [d * 27, -45, d * 40, -36, d * 38, -33, d * 26, -41]); }); g.fillStyle = CK.iron; for (s = 0; s < 4; s++) g.fillRect(-20, -34 + s * 9, 40, 6); g.fillStyle = CK.red; g.fillRect(-21, -10, 42, 4);
-    g.fillStyle = CK.ink; g.beginPath(); g.ellipse(0, -62, 11, 12, 0, 0, 7); g.fill(); col(g, CK.iron, [-17, -56, -14, -68, -8, -76, 0, -80, 8, -76, 14, -68, 17, -56, 11, -64, -11, -64]); g.fillStyle = CK.gold; g.fillRect(-14, -67, 28, 3); poly(g, [-2, -79, 0, -94, 2, -79]); col(g, CK.red, [0, -94, 9, -91, 14, -83, 6, -86, 1, -84]); col(g, CK.pale, [-8, -62, -2, -59.5, -7, -58.6]); col(g, CK.pale, [8, -62, 2, -59.5, 7, -58.6]); });
-  [-1, 1].forEach(function (d) { var A = -PI / 2 + d * (0.55 - q * 0.1) + d * q * -2.7 * 0.62, B = -PI / 2 + d * 0.55; at(g, t[0] + d * (30 - 22 * q), t[1] - 36 + 18 * q, 0, 1, function () { if (q > 0 && f < 0.95) { g.globalAlpha = a * 0.22; g.fillStyle = CK.pale; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 54, B, A, d > 0); g.closePath(); g.fill(); } g.rotate(A); sword(g, a, 52, 4, [CK.gold, CK.gold, CK.steel, CK.iron, CK.red]); }); }); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('cheokjungyeong', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.1).castPose(CK.red).sfx('leap'); if (!c.calm) c.ghost(-cos(c.a0) * 0.8, -sin(c.a0) * 0.8, CK.red, 0.4, 0.5); },
-    beat: function (c) {
-      var t = tgt(c), cols = [CK.steel, CK.gold, CK.wood], o = { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, s: c.s, cut: 0.26, lean: c.lite, dur: 0.95 }; chips(c, cols); c.sfx('slash').shake(0.2).stop(0.05); c.fx('cheok_spears', o);
-      c.at(0.26, function () { c.sfx('soroCut').shake(0.28).light(t.x, t.y, 38, CK.pale, 0.6, 0.25).burst(t.x, t.y - 0.3, [CK.wood, CK.steel, CK.red], 14, { spd: 95, up: 60, life: 0.6, grav: 180, size: 3 }); if (!c.calm) c.pose('spin', 0.22, 3); });
-      if (big) { c.at(0.5, function () { c.sfx('charge'); c.fx('cheok_god', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, hit: 0.56, dur: 1.15 }); }); c.at(1.06, function () { bang(c, true, 'yoruCut', t.x, t.y, CK.pale, [CK.gold, CK.red, CK.steel], -PI / 2, 3); c.wash(CK.ink, 0.1, 0.8); [-1, 1].forEach(function (d) { c.fx('uf_slit', { x: t.x, y: t.y, lx: t.x, ly: t.y, jx: 0, jy: -2, a: d * 0.62, len: 104, w: 4.4, core: CK.ink, c: CK.gold, dur: 0.5 }); }); c.fx('crack', { x: t.x, y: t.y + 0.3, r: 34, n: 9, c: CK.gold, dur: 2 }); }); }
-      else c.fx('stain', { x: t.x, y: t.y + 0.3, r: 22, c: CK.ink, c2: CK.red, dur: 1.6 });
-    } });
-});
 
 // ───────── 이그리트 · 임금 앞의 칼 ─────────
 var IG = { ink: '#0d0a14', red: '#e0243c', deep: '#5a0c1e', violet: '#7c5cff', steel: '#ffd9de', gold: '#e0a24a' }, IGC = [IG.red, IG.red, IG.ink, IG.red, IG.deep];
