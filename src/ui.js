@@ -2154,6 +2154,7 @@ function giftEarly() { var s = G.save; return !!(s && s.pmail && s.pmail.every(f
 DS.giftAuto = function () { if (giftAutoN > 0) return; if (giftEarly()) { setTimeout(DS.giftAuto, 4000); return; } if (!giftQuiet()) { if (G.save && G.save.pmail) setTimeout(DS.giftAuto, 2500); return; } giftAutoN = 1; DS.showGiftMail(null); };
 setInterval(function () {
   var app = document.getElementById('app'); if (!app) return;
+  if (DS.giftPrune) DS.giftPrune(G.save);      // 기한이 있는 편지
   var s = G.save, show = !!(s && Array.isArray(s.pmail) && s.pmail.length && G.running && !G.scn && !G.ending), b = document.getElementById('giftBtn');
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'giftBtn'; b.className = 'giftbtn'; b.setAttribute('aria-label', '우편 받기'); b.innerHTML = '<i class="gb-env" aria-hidden="true"></i><span>우편</span><b class="num"></b>'; b.addEventListener('click', function () { A('tap'); if (!document.querySelector('.ov.gmov')) DS.showGiftMail(null); }); app.appendChild(b); }

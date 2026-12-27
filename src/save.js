@@ -520,7 +520,11 @@ DS.GIFT_MAIL = [{ id: 'xmas26', t: '성탄 선물이 왔어요', b: '함께해 �
   // 7.4.2 (주인 요청): 한 사람에게만 가는 편지
   { id: 'to1226b', to: '1ywx18j', t: '선물이 도착했어요', b: '100만 골드와 영웅 모집권 30장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', gold: 1000000, tk: 30, before: '7.4.2' },
   { id: 'to1226c', to: '1ywx18j', t: '선물이 도착했어요', b: '강화 보호 부적 20장과 100만 골드를 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', gold: 1000000, prot: 20, before: '7.4.4' },
-  { id: 'to1226d', to: '1ggeg22', t: '선물이 도착했어요', b: '강화 보호 부적 5장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', prot: 5, before: '7.4.4' }];
+  { id: 'to1226d', to: '1ggeg22', t: '선물이 도착했어요', b: '강화 보호 부적 5장을 드려요. 즐겁게 놀다 가세요!', from: '전민동 회관', prot: 5, before: '7.4.4' },
+  // 8.7.1 (주인 요청): 한 사람에게만 가는 편지
+  { id: 'to1227a', to: 'xgntff', t: '개척자에게 온 유산', b: '누구보다 먼저 이 길을 걸어 준 개척자에게. 그대가 앞장서 걸은 길이 모두의 지도가 되었다! 이천 년 전 열 영웅의 하나, 나 쥬신형이 남긴 유산 100만 골드를 전한다. 악!', from: '고대의 열 영웅, 해병 쥬신형', gold: 1000000, before: '8.7.1' },
+  // 8.7.1 (주인 요청): 모두에게 가는 긴급 우편. due 가 붙은 편지는 그 시각(until)이 지나면 받지 않은 것도 사라진다
+  { id: 'war1227', all: 1, due: 1, t: '긴급! 전쟁 준비 지원금', b: '오늘 밤 한빛탑 위에 검은 해가 뜬다! 장비를 다지고 전당에 챔프를 올려 두자. 전쟁 준비 지원금 100만 골드를 보낸다. 오늘 저녁 8시 30분까지만 받을 수 있다. 늦으면 사라진다!', from: '전민동 회관', gold: 1000000, until: Date.parse('2026-12-27T20:30:00+09:00') }];
 DS.giftTo = function (n) { n = String(n == null ? '' : n).replace(/[\[\]\s]/g, '').toLowerCase(); var a = 2166136261; for (var i = 0; i < n.length; i++) { a ^= n.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(36); };
 function giftMine(g, s) { return !g.to || g.to === DS.giftTo(DS.playerName ? DS.playerName(s) : ''); }
 function giftLetter(g, fresh) {
@@ -529,6 +533,12 @@ function giftLetter(g, fresh) {
   if (fresh) m.nw = 1;
   return m;
 }
+function giftOver(g) { return !!(g.due && g.until && Date.now() >= g.until); }      // 기한이 지나 사라진 편지
+// 켜 둔 사이에 기한이 지난 편지를 걷는다 (ui.js 의 우편 단추가 부른다)
+DS.giftPrune = function (s) {
+  if (!s || !Array.isArray(s.pmail) || !s.pmail.some(function (m) { return DS.GIFT_MAIL.some(function (g) { return m && g.id === m.id && giftOver(g); }); })) return false;
+  s.pmail = DS.giftInbox(s); if (!s.pmail.length) delete s.pmail; return true;
+};
 DS.giftMail = function (s) {
   if (!s || !s.chars) return false;
   if (!DS.GIFT_MAIL.length && !s.pmail) return false;
@@ -543,7 +553,7 @@ DS.giftMail = function (s) {
 };
 DS.giftFresh = function (s) {      // 2.7.4: 새로 시작한 판 (화면의 「새로 시작」만 부른다 — 봇 · 시험의 DS.newSave 는 받지 않는다)
   if (!s) return false; var pm = DS.giftInbox(s), got = Array.isArray(s.gotMail) ? s.gotMail : [], add = false;
-  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && giftMine(g, s) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push(giftLetter(g, true)); add = true; } });
+  DS.GIFT_MAIL.forEach(function (g) { if ((g.fresh || g.all) && !(g.until && Date.now() >= g.until) && giftMine(g, s) && got.indexOf(g.id) < 0 && !pm.some(function (m) { return m && m.id === g.id; })) { pm.push(giftLetter(g, true)); add = true; } });
   if (pm.length) s.pmail = pm; else delete s.pmail; return add;
 };
 // 목록에서 내린 편지는 예전 저장에 남았어도 받을 수 없다.
@@ -553,7 +563,7 @@ DS.giftInbox = function (s) {
   if (s && Array.isArray(s.pmail)) s.pmail.forEach(function (m) {
     if (!m || seen.indexOf(m.id) >= 0) return;
     var g = DS.GIFT_MAIL.filter(function (x) { return x.id === m.id; })[0];
-    if (!g) return;
+    if (!g || giftOver(g)) return;
     list.push(giftLetter(g, m.nw === 1)); seen.push(g.id);
   });
   return list;

@@ -104,6 +104,7 @@ DS.duelPickView = function (st) {
   if (sig === 'p') {
     var lim = st.live ? P.live : P.me, mine = q.pick[me] != null || el._hit != null, sm = el.querySelector('small');
     el.querySelector('.dp-t u').style.width = Math.max(0, 100 - q.t / lim * 100).toFixed(1) + '%';
+    if (!mine) { var left = Math.max(0, Math.ceil(lim - q.t)); if (el._n !== left) { el._n = left; sm.textContent = left + '초 남았다'; } }
     if (mine && !el._w) { el._w = 1; el.classList.add('off'); sm.textContent = W.w; }
   }
 };
