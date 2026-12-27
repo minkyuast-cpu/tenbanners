@@ -19,5 +19,12 @@
   {"id":"jeonwoochi","cls":"mag","version":"8.7.10"},
   {"id":"arthur","cls":"inf","version":"8.7.10"},
   {"id":"seonnyeo","cls":"fly","version":"8.7.10"},
-  {"id":"jangbogo","cls":"mar","version":"8.7.10"}
+  {"id":"jangbogo","cls":"mar","version":"8.7.10"},
+  {"id":"jangyeongsil","cls":"arc","version":"8.7.11"},
+  {"id":"ondal","cls":"cav","version":"8.7.11"},
+  {"id":"heojun","cls":"mon","version":"8.7.11"},
+  {"id":"guanyu","cls":"pike","version":"8.7.11"},
+  {"id":"liubei","cls":"inf","version":"8.7.11"},
+  {"id":"dracula","cls":"sha","version":"8.7.11"},
+  {"id":"zhugeliang","cls":"mag","version":"8.7.11"}
 ]

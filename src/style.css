@@ -7149,7 +7149,7 @@ html body #app#app .hlfr, html body #app#app .hlnews, html body #app#app .hlpick
 html body #app#app .hlrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ink2); text-align: left; color: var(--bone); }
 html body #app#app .hlsp { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; }
 html body #app#app .hlq { font-style: normal; color: var(--mute); font-size: 20px; }
-html body #app#app .hltx { display: grid; gap: 2px; min-width: 0; }
+html body #app#app .hltx { display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 html body #app#app .hltx b { font-size: 14px; overflow-wrap: anywhere; } html body #app#app .hltx small { color: var(--mute); font-size: 12px; line-height: 1.4; }
 html body #app#app .hlsub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 html body #app#app .hltag { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid; }
@@ -12168,6 +12168,10 @@ html body #app#app .hlpeak small { flex:none; min-width:5em; font-size:12px; col
 html body #app#app .hlpeak span { flex:1; min-width:0; font-size:13px; overflow-wrap:anywhere; color:#fff6e0; }
 html body #app#app .hlpeak b { flex:none; font-size:17px; color:#ffda92; }
 html body #app#app .hlpeak + .hlpeak b { color:#a6f2ed; }
+html body #app#app .hljob { color:#93e0d1; font-size:12px; font-weight:600; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+html body #app#app .hlpeak .hljob { display:block; }
+html body #app#app .hlpaper .hljob { color:#21544e; }
+html body #app#app .hlstats { display:flex; flex-wrap:wrap; column-gap:9px; }
 html body #app#app i.gvalue, html body #app#app .lmeta > i.gvalue { display:inline-flex; width:max-content; max-width:100%; align-items:center; gap:6px; white-space:nowrap; font:600 11.5px/17px var(--f-ui); font-variant-numeric:tabular-nums; color:#ffe1a2; padding:1px 6px; border-radius:5px; background:#2e2830; box-shadow:inset 0 0 0 1px #765937; vertical-align:middle; }
 html body #app#app i.gvalue span { color:#c9cbdb; font-size:11.5px; }
 html body #app#app i.gvalue .gain { color:#a6ef9d; }

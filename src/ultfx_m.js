@@ -1,5 +1,5 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 계백 = 등을 맞댄 결사대, 유비 = 세 무기와 초가집, 카이사르 = 강 건너기와 군단,
+//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 계백 = 등을 맞댄 결사대, 유비 = 세 잔과 초가집, 카이사르 = 강 건너기와 군단,
 //   존 스노우 = 흰 늑대와 긴 밤의 눈, 척준경 = 꺾이는 창의 숲, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -90,41 +90,16 @@ both(function (big) {
     } });
 });
 
-// ───────── 유비 · 세 무기와 초가집 ─────────
-var LI = { pink: '#ff9fc0', rose: '#e5628f', pale: '#fff0f4', bark: '#5a3a2a', green: '#4f9c62', steel: '#e8eef6', gold: '#ffd873', straw: '#c9a058', straw2: '#8f6a34', wall: '#e9dcc0', warm: '#ffe9a8', snow: '#f4f8ff' };
-function petals(g, x, y, el, n, w, h, cl) { for (var i = 0; i < n; i++) { var t = (el * 0.55 + hs(i, 3)) % 1; at(g, x + (hs(i, 5) - 0.5) * w + sin(t * 6 + i) * 7, y - h + t * h * 1.1, t * 5 + i, 1, function () { g.fillStyle = i % 3 ? cl : LI.pale; lens(g, -2.8, 2.8, 2.4); g.fill(); }); } }
-// 복숭아꽃 아래의 맹세: 세 자루가 머리 위에서 한 점에 모인다 (긴 칼, 뱀 창, 쌍칼)
-X.kind('liubei_oath', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.06, 0.2), T = out(el * 3), i, q; g.globalAlpha = a;
-  at(g, x, y - 17, 0, [T, T], function () { col(g, LI.bark, [-5, 4, -4, -22, -20, -42, -16, -44, -2, -31, 2, -50, 6, -50, 5, -30, 20, -42, 23, -39, 6, -20, 6, 4]); [[LI.rose, 1.1, 1.5], [LI.pink, 1, 0], [LI.pale, 0.5, -3]].forEach(function (C) { g.fillStyle = C[0]; g.globalAlpha = a * 0.92; g.beginPath(); [[-28, -46, 14], [-14, -60, 15], [5, -68, 15], [22, -58, 15], [32, -43, 12], [-2, -48, 12]].forEach(function (B) { g.moveTo(B[0] + B[2], B[1]); g.arc(B[0], B[1] + C[2], B[2] * C[1], 0, 7); }); g.fill(); }); });
-  for (i = 0; i < 3; i++) { q = X.ease(u01((el - 0.16 - i * 0.12) * 5)); if (q <= 0) continue; var r = [-PI * 0.7, -PI * 0.5, -PI * 0.3][i], L = i === 1 ? 4 : 50; at(g, x + [38, 0, -38][i] * (2 - q), y + [8, -24, 8][i] + 26 * (1 - q), r, 1, function () { g.globalAlpha = a * q; g.fillStyle = [LI.bark, LI.gold, LI.bark][i]; g.fillRect(0, -1.1, L, 2.2); g.fillStyle = LI.gold; g.fillRect(L - 2, -2.6, 3, 5.2);
-      if (i === 0) { g.fillStyle = LI.green; g.beginPath(); g.moveTo(L, -2); g.quadraticCurveTo(L + 13, -12, L + 24, -3); g.quadraticCurveTo(L + 12, 4, L, 2.4); g.fill(); g.fillStyle = LI.steel; g.beginPath(); g.moveTo(L + 1, -2); g.quadraticCurveTo(L + 13, -9, L + 24, -3); g.quadraticCurveTo(L + 12, -1, L + 1, 0); g.fill(); }
-      else if (i === 1) { [-3.4, 3.4].forEach(function (d) { at(g, L, d, d * 0.03, 1, function () { sword(g, a * q, 24, 2, [LI.gold, LI.gold, LI.steel, LI.green, LI.gold]); }); }); }
-      else col(g, LI.steel, [L, -2.4, L + 5, 1, L + 10, -4, L + 15, 1, L + 24, -5, L + 25, 5, L + 15, 5.6, L + 10, 1.4, L + 5, 5.6, L, 2.4]); }); }
-  if (el > 0.55) { q = u01((el - 0.55) * 3); at(g, x, y - 44, 0, 1, function () { g.globalAlpha = a * (1 - q); g.fillStyle = LI.gold; for (i = 0; i < 8; i++) { g.rotate(PI / 4); lens(g, 6 + 10 * q, 14 + 26 * q, 1.8); g.fill(); } }); }
-  g.globalAlpha = a * 0.95; petals(g, x, y + 10, V.calmN ? 0.4 : el, p.lean ? 8 : 16, 120, 84, LI.pink); g.globalAlpha = 1;
-} });
-// 세 번 찾아간 초가집: 눈 내리는 문 앞에서 세 번 두드리면 문이 열리고, 따뜻한 빛과 함께 봄이 온다
-X.kind('liubei_hut', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.07, 0.18), o = X.ease(u01((el - p.go) * 3)), kn = 0, i, z = 0.86 + 0.05 * o; p.kn.forEach(function (t) { kn = max(kn, 1 - Math.abs(el - t - 0.03) * 14); });
-  if (o > 0) { g.globalAlpha = a * 0.34 * o; g.fillStyle = LI.warm; for (i = 0; i < 7; i++) { var A = PI / 2 + (i - 3) * 0.3; poly(g, [x, y - 26, x + cos(A - 0.09) * 100 * o, y - 26 + sin(A - 0.09) * 74 * o, x + cos(A + 0.09) * 100 * o, y - 26 + sin(A + 0.09) * 74 * o]); } }
-  at(g, x + (V.calmN ? 0 : kn * 1.2), y - 13, 0, z, function () { g.globalAlpha = a; g.fillStyle = LI.bark; g.fillRect(-35, -31, 70, 33); g.fillStyle = LI.wall; g.fillRect(-33, -30, 66, 31); g.fillStyle = LI.bark; [-33, -13, 11, 31].forEach(function (d) { g.fillRect(d, -30, 2.4, 31); }); g.fillStyle = o > 0 ? LI.warm : '#3c2c22'; g.fillRect(-10.6, -27, 21.6, 28); g.fillStyle = W; if (o > 0) g.fillRect(-10.6 * o, -27, 21.4 * o, 28);
-    [-1, 1].forEach(function (s) { g.save(); g.translate(s * 11, 0); g.scale(1 - o * 0.85, 1); g.fillStyle = LI.straw2; g.fillRect(s > 0 ? -11 : 0, -27, 11, 28); g.fillStyle = LI.pale; for (i = 0; i < 6; i++) g.fillRect((s > 0 ? -9.6 : 1.6) + (i % 2) * 4.3, -25 + (i >> 1) * 8.4, 3.6, 7); g.restore(); });
-    [[LI.straw2, 0], [LI.straw, -3]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(-47, -25 + C[1]); g.quadraticCurveTo(-34, -52 + C[1], -18, -58 + C[1]); g.lineTo(18, -58 + C[1]); g.quadraticCurveTo(34, -52 + C[1], 47, -25 + C[1]); for (i = 9; i >= 0; i--) g.lineTo(-47 + i * 9.4 + 4.7, (i % 2 ? -28 : -22) + C[1]); g.closePath(); g.fill(); });
-    g.globalAlpha = a * (1 - o); g.fillStyle = LI.snow; g.beginPath(); g.moveTo(-40, -38); g.quadraticCurveTo(-32, -55, -18, -62.5); g.lineTo(18, -62.5); g.quadraticCurveTo(32, -55, 40, -38); g.quadraticCurveTo(28, -44, 20, -46); g.quadraticCurveTo(0, -41, -20, -47); g.quadraticCurveTo(-30, -42, -40, -38); g.fill(); });
-  g.globalAlpha = a * (o < 0.5 ? 0.9 : 1); petals(g, x, y + 14, V.calmN ? 0.4 : el, p.lean ? 9 : 18, 130, 92, o < 0.4 ? LI.snow : LI.pink); g.globalAlpha = 1;
-} });
+// 세 잔과 초가집. 문을 두드릴 때마다 받은 회복과 방어를 따로 그린다.
 X.sound && X.sound('liubeiKnock', function (tone, noise) { tone(210, 120, 0.09, 'triangle', 0.24); noise(0.04, 0.16, 900, 0.8, 0, 'lowpass'); }, 1.5);
 both(function (big) {
-  var KN = [0.16, 0.42, 0.68];
   reg('liubei', big, {
-    cast: function (c) { open(c).dim(big ? 1.7 : 1.3).castPose(LI.pink).sfx('chant').light(c.ux, c.uy - 1, 40, LI.pink, 0.45, 0.6); },
-    beat: function (c) {
-      var x = c.ux, y = c.uy, cols = [LI.pink, LI.pale, LI.gold], g0 = big ? 0.92 : 0.5;
-      if (big) { c.fx('liubei_hut', { x: x, y: y, go: g0, kn: KN, lean: c.lite, dur: 1.8 }); KN.forEach(function (t) { c.at(t, function () { c.sfx('liubeiKnock').shake(0.08); }); }); }
-      else { c.fx('liubei_oath', { x: x, y: y, lean: c.lite, dur: 1.55 }); [0.2, 0.32, 0.44].forEach(function (t) { c.at(t, function () { c.sfx('guard'); }); }); }
-      c.at(g0, function () { c.boom('heal').light(x, y - 1, 44, big ? LI.warm : LI.gold, 0.7, 0.5).ring(x, y + 0.2, big ? 62 : 44, LI.pink, { dur: 0.7, w: 2 }).burst(x, y - (big ? 1.2 : 2.6), cols, big ? 18 : 12, { spd: 60, up: 26, life: 0.9, grav: 24, size: 2 }); if (big) c.flash(LI.warm, 0.08); c.who(true, function (ax, ay, i) { c.at(i * 0.06, function () { c.burst(ax, ay - 0.3, [LI.pink, LI.pale], 5, { spd: 24, up: 34, life: 0.8, grav: -8, size: 2 }).ring(ax, ay + 0.2, 13, LI.pink, { dur: 0.6, rise: 6 }); }); }, 6); });
-    } });
+    motion: big ? '세 번 두드려 여는 봄날의 문' : '복숭아꽃 아래 세 잔의 약속',
+    cast: function (c) { open(c); DS.oathGarden.start(c, big); },
+    pulse: function (c) { DS.oathGarden.tap(c, false); },
+    beat: function (c, i, last) { DS.oathGarden.tap(c, last); },
+    cancel: function (c) { DS.oathGarden.cancel(c); }
+  });
 });
 
 // ───────── 카이사르 · 강 건너기와 군단 ─────────

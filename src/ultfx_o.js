@@ -1,5 +1,5 @@
 // 명품 필살기 (o): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 줄지은 대포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 여럿으로 보이는 붉은 옷, 강감찬 = 터지는 둑, 온달 = 달리는 말과 산성,
+//   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 줄지은 대포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 여럿으로 보이는 붉은 옷, 강감찬 = 터지는 둑,
 //   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 켄파치 = 해골 기운과 큰 도끼칼, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
 //   기병의 전법(riding.js)은 치는 칸이 달라진다: 길은 c.tiles 를 따라 그리고, 돌진하는 기술의 엔진 값은 건드리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -141,38 +141,6 @@ both(function (big) {
     beat: function (c, i, last) {
       var a = c.a0, m = on(c, 3.2), cols = [GK.foam, GK.sky, GK.blue]; chips(c, cols, big ? 4 : 5); if (!last) { c.sfx('swoosh').shake(0.14); c.at(0.3, function () { c.sfx('charge').shake(0.16); }); return; }
       bang(c, big, 'quakeHit', m[0], m[1], GK.foam, cols, -PI / 2, 2.8); c.sfx('swoosh'); if (big) c.wash(GK.deep, 0.1, 0.9); c.fx('stain', { x: m[0], y: m[1] + 0.3, r: big ? 40 : 32, c: GK.deep, c2: GK.blue, dur: 2 }); c.fx('emit', { x: m[0], y: m[1], rate: 16, n: 2, dur: 0.5, cols: cols, o: { spd: 40, up: 80, life: 0.6, grav: 190, size: 2 }, sp: 40 }); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: big ? 104 : 88, w: 2, c: GK.blue, c2: GK.foam, grow: 0.2, dur: 2 });
-    } });
-});
-
-// ───────── 온달 · 달리는 말과 산성 ─────────
-var ON = { coat: '#6e4a2c', mane: '#2a1b12', robe: '#4f8a5a', skin: '#e0a878', gold: '#ffd05c', pale: '#fff6d8', dust: '#c8ad80', stone: '#a7a296', dark: '#5f5a52', wood: '#8a5a34' };
-// 나무칼: 감은 손잡이, 둥근 코등이, 나뭇결 진 넓은 날 (자루가 원점, 끝이 +x)
-function woodsword(g) { col(g, ON.mane, [7, -4.6, 40, -5.6, 50, 0, 40, 4.6, 7, 4]); col(g, ON.wood, [8, -3.4, 39, -4.3, 47, 0, 39, 3.4, 8, 2.8]); col(g, ON.dust, [8, -3.4, 39, -4.3, 44, -1.8, 8, -1.2]); g.fillStyle = ON.mane; for (var i = 0; i < 4; i++) g.fillRect(12 + i * 8, (i % 2 ? 1 : 0), 6, 0.8); g.fillRect(-9, -2.4, 15, 4.8); ball(g, ON.mane, 6, 0, 2.6, 6); ball(g, ON.gold, 6, 0, 1.6, 4.8); g.fillStyle = ON.gold; for (i = 0; i < 3; i++) g.fillRect(-7 + i * 4, -2.4, 1.6, 4.8); }
-// 위로 달릴 때는 뒷모습(up = 1), 아래로 달릴 때는 앞모습
-function rideV(g, up, k, C) { var i, b = C || [ON.coat, ON.mane, ON.robe, ON.skin, ON.wood]; [-1, 1].forEach(function (d) { var L = d * k; g.fillStyle = b[0]; poly(g, [d * 4, -2, d * 13, -4, d * 13.6, 9 + 6 * L, d * 11, 19 + 6 * L, d * 6, 19 + 6 * L, d * 6.4, 8]); g.fillStyle = b[1]; g.fillRect(d * 8.4 - 3.4, 18 + 6 * L, 6.8, 4); });
-  if (up) { ball(g, b[0], 0, -32, 5, 9); poly(g, [-5, -36, -7, -45, -1.6, -40, 1.6, -40, 7, -45, 5, -36]); } ball(g, b[0], 0, -8, 15.6, 14); if (up) { g.fillStyle = b[1]; g.beginPath(); g.moveTo(-3.6, -14); g.quadraticCurveTo(-8 + 3 * k, 2, -3 + 5 * k, 17); g.quadraticCurveTo(1 + 5 * k, 12, 3 + 5 * k, 17); g.quadraticCurveTo(8 + 3 * k, 2, 3.6, -14); g.fill(); }
-  g.fillStyle = b[2]; poly(g, [-9, -19, -8, -38, -4, -42, 4, -42, 8, -38, 9, -19]); poly(g, [-9, -20, -16, -8, -12, -2, -7, -12]); poly(g, [9, -20, 16, -8, 12, -2, 7, -12]); ball(g, b[3], 0, -47, 5.6); ball(g, b[1], 0, up ? -47.6 : -50.6, 5.8, up ? 5.8 : 3.4); ball(g, b[1], 0, -55, 2.7); if (!up && !C) { ball(g, ON.mane, -2, -46.4, 0.9); ball(g, ON.mane, 2, -46.4, 0.9); }
-  if (!up) { g.fillStyle = b[1]; poly(g, [-7, -24, 0, -33, 7, -24, 5, -8, -5, -8]); g.fillStyle = b[0]; poly(g, [-6, -25, -8, -34, -3, -29, 3, -29, 8, -34, 6, -25, 4.6, -5, 3, 0, -3, 0, -4.6, -5]); if (!C) { ball(g, ON.pale, 0, -18, 1.8, 5); ball(g, ON.mane, -4, -19, 1.2, 1.7); ball(g, ON.mane, 4, -19, 1.2, 1.7); ball(g, ON.mane, -1.6, -2.4, 0.8); ball(g, ON.mane, 1.6, -2.4, 0.8); } }
-}
-// 평강이 길러 준 말: 달리는 길을 그대로 따라 달린다 (꺾이면 함께 꺾인다). 지나간 길에는 흙먼지 뭉치와 발굽 자국만 남는다
-X.kind('ondal_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 12) * (1 - u01((el - p.go - 0.18) * 4)), i, k = V.calmN ? 0.4 : sin(el * 24), H = along(p.P, q), vt = Math.abs(cos(H[2])) < 0.4, up = sin(H[2]) < 0; for (i = 0; i < 12; i++) { var t = i / 12; if (t >= q) break; var A = along(p.P, t), b = u01((q - t) * 1.5 + max(0, el - p.go) * 1.6), n = i % 2 ? 1 : -1, dx = -sin(A[2]) * n * (5 + 9 * b), dy = cos(A[2]) * n * (5 + 7 * b); g.globalAlpha = a * 0.7; ball(g, ON.mane, x + A[0] - sin(A[2]) * n * 5, y + 11 + A[1] + cos(A[2]) * n * 4, 2.6, 1.7); g.globalAlpha = a * 0.62 * (1 - b); ball(g, ON.dust, x + A[0] + dx, y + 8 + A[1] + dy - 9 * b, 5 + 9 * b, 4 + 6 * b); }
-  var s = cos(H[2]) < -0.1 || (vt && p.s < 0) ? -1 : 1, z = p.big ? 1.05 : 0.92, sw = u01((q - 0.45) * 2.2); at(g, x + H[0], y - (vt ? 2 : 6) + H[1] - Math.abs(k) * 3, vt ? 0.03 * k : 0.06 * k, [s * z, z], function () { if (vt) { g.globalAlpha = a * 0.5; at(g, 0, 1, 0, 1.08, function () { rideV(g, up, k, [ON.gold, ON.gold, ON.gold, ON.gold]); }); g.globalAlpha = a; if (up) at(g, 14, -14, -PI / 2 - 0.9 + 1.3 * sw, 1, function () { woodsword(g); }); rideV(g, up, k); if (!up) at(g, 14, -14, -PI / 2 + 0.5 + 1.5 * sw, 1, function () { woodsword(g); }); return; }
-    g.globalAlpha = a * 0.55; at(g, 0, -1, 0, 1.07, function () { horse(g, [ON.gold, ON.gold], k); rider(g, [ON.gold, ON.gold]); }); g.globalAlpha = a; horse(g, [ON.coat, ON.mane], k); rider(g, [ON.robe, ON.skin]); g.fillStyle = ON.mane; g.beginPath(); g.arc(1, -42.4, 5.4, PI, 6.3); g.fill(); ball(g, ON.mane, -1, -49, 2.6); at(g, 10, -27, -1.15 + 1.5 * sw, 1, function () { woodsword(g); }); }); g.globalAlpha = 1;
-} });
-// 아차산의 성벽: 길이 어느 쪽이든 늘 가로로 넓은 돌담으로 선다. 들이받힌 데부터 무너져 옆으로 번진다 (옆으로 달릴 때는 적을 가리지 않게 길 끝 너머에)
-X.kind('ondal_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 6), a = min(1, el * 9) * (1 - u01((el - p.hit - 0.62) * 3.4)), i, j, sd0 = Math.abs(cos(p.a)) > 0.7, R = sd0 ? 3 : 5, ix = sd0 ? -cos(p.a) * 39 : 0; g.save(); g.translate(x, y + 8);
-  for (j = 0; j < 4; j++) for (i = -R; i <= R; i++) { if (j === 3 && (i + R) % 2) continue; var id = j * 11 + i + R, X0 = i * 13 + (j === 1 ? 5 : 0), Y0 = -j * 9.6 * up, b = max(0, el - p.hit - Math.abs(X0 - ix) * 0.0042 - (3 - j) * 0.012), v = 26 + 46 * hs(id, 3), sd = X0 - ix ? (X0 < ix ? -1 : 1) : (hs(id, 5) < 0.5 ? -1 : 1); at(g, X0 + (sd * v * 0.7 * hs(id, 6) + cos(p.a) * v * 1.3) * b, Y0 + sin(p.a) * v * 0.8 * b - 78 * b * (0.35 + hs(id, 7)) + 200 * b * b, b * 9 * (hs(id, 9) - 0.5), 1, function () { g.globalAlpha = a; g.fillStyle = ON.dark; g.fillRect(-7, -5.4, 14, 10.8); g.fillStyle = ON.stone; g.fillRect(-6, -4.5, 11.6, 8); g.globalAlpha = a * 0.5; g.fillStyle = ON.pale; g.fillRect(-6, -4.5, 11.6, 1.6); }); }
-  var d = el - p.hit; if (d > 0) for (i = 0; i < 7; i++) { g.globalAlpha = 0.5 * (1 - u01((d - 0.1) * 2)); ball(g, ON.dust, ix + (i - 3) * 19 * out(d * 3), -4 - 8 * hs(i, 3), 15 * out(d * 5), 9 * out(d * 5)); } g.restore(); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('ondal', big, {
-    cast: function (c) { open(c).dim(big ? 1.5 : 1.1).castPose(ON.gold).sfx('leap').light(c.ux, c.uy, 34, ON.gold, 0.5, 0.4); },
-    beat: function (c) {
-      var P = way(c), n = P.length - 1, e = [c.o[0] + P[n][0], c.o[1] + P[n][1]], a = Math.atan2(P[n][1] - P[n - 1][1], P[n][0] - P[n - 1][0]), go = big ? 0.5 : 0.42, cols = [ON.gold, ON.dust, ON.pale]; function wall() { c.fx('ondal_wall', { x: e[0] + cos(a) * 3.3, y: e[1] + sin(a) * 1.1, a: a, hit: go, dur: go + 0.9 }); } if (big && sin(a) <= 0.5) wall(); c.fx('ondal_ride', { x: c.o[0], y: c.o[1], P: P, s: c.s, big: big, go: go, dur: go + 0.45 }); chips(c, cols); c.sfx('quakeHit').shake(0.18);
-      [0.12, 0.24, 0.36].forEach(function (t) { c.at(t, function () { c.sfx('quakeHit').shake(0.12); }); }); if (big && sin(a) > 0.5) wall();
-      c.at(go, function () { bang(c, big, big ? 'meteorHit' : 'quakeHit', e[0], e[1], ON.pale, big ? [ON.stone, ON.dark, ON.gold] : cols, a, 1); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: big ? 56 : 38, w: 4, c: ON.gold, dust: ON.dust, dur: 0.5 }); c.fx('crack', { x: e[0], y: e[1] + 0.3, r: big ? 30 : 20, n: 7, c: ON.gold, dur: 1.8 }); if (!big) c.fx('uf_slit', { x: e[0], y: e[1], lx: e[0], ly: e[1], jx: 0, jy: -4, a: a + 0.9 * c.s, len: 66, w: 4.4, core: ON.pale, c: ON.gold, dur: 0.45 }); });
     } });
 });
 

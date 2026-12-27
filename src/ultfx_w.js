@@ -342,52 +342,41 @@ function galadriel(sid, big) {
 galadriel('w_galadriel', false); galadriel('w_galadriel_x', true);
 
 // ───────── 드라큘라 · 피의 밤 / 영원한 밤 ─────────
-//   보통: 먼저 큰 붉은 달이 뜨고, 그 앞을 박쥐 떼가 또렷한 검은 그림자로 줄지어 지나 적에게 모인다. 끝에는 핏빛 실 여러 가닥이 잔으로 모이듯 드라큘라의 머리 위 한 점으로 모였다가 그에게 흘러든다. 각성: 더 큰 달과 더 많은 박쥐, 등 뒤의 망토가 날개처럼 펼쳐진다
-var DR = { moon: ['#6a0a14', '#b81a28', '#ff6a5a'], bat: '#0a0608', batL: '#3a2a32', red: '#e01a2a', redL: '#ff7a7a', cape: '#1a0610', capeIn: '#7a0a1a' };
-X.kind('dr_moon', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이 뒤로 떠오르는 큰 붉은 달 (얼룩 진 세 단계 빛깔)
-  var up = out(f * 3), a = (f < 0.75 ? 1 : (1 - f) / 0.25) * 0.85, R = p.r * up, cx = x + p.s * 26, cy = y - 26;
-  tone3(g, a, DR.moon, function (k) { g.beginPath(); g.arc(cx - (1 - k) * R * 0.5, cy - (1 - k) * R * 0.5, R * k, 0, TAU); });
-  g.globalAlpha = a * 0.5; g.fillStyle = DR.moon[0]; cv(g, [[cx + R * 0.1, cy - R * 0.4], [cx + R * 0.5, cy - R * 0.2], [cx + R * 0.35, cy + R * 0.15], [cx, cy]]); g.fill(); cv(g, [[cx - R * 0.5, cy + R * 0.3], [cx - R * 0.1, cy + R * 0.35], [cx - R * 0.25, cy + R * 0.6]]); g.fill();
-  g.globalAlpha = 1;
-} });
-function bat(g, fl, a) { g.globalAlpha = a; g.fillStyle = DR.bat; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(-4, -4 - fl * 5, -10, -3 - fl * 6); g.quadraticCurveTo(-8, -1, -11, 1); g.quadraticCurveTo(-7, 0, -6, 3); g.quadraticCurveTo(-3, 1, 0, 3);
-  g.quadraticCurveTo(3, 1, 6, 3); g.quadraticCurveTo(7, 0, 11, 1); g.quadraticCurveTo(8, -1, 10, -3 - fl * 6); g.quadraticCurveTo(4, -4 - fl * 5, 0, -1); g.fill(); g.beginPath(); g.arc(0, 0, 2, 0, TAU); g.moveTo(-1.6, -1.4); g.lineTo(-1, -3.6); g.lineTo(-0.2, -1.6); g.moveTo(1.6, -1.4); g.lineTo(1, -3.6); g.lineTo(0.2, -1.6); g.fill(); dot(g, -0.8, -0.4, 0.5, DR.redL, a); dot(g, 0.8, -0.4, 0.5, DR.redL, a); }
-X.kind('dr_bats', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 달 앞을 줄지어 지나 둘레의 적 쪽으로 모이는 박쥐 떼
-  var el = f * p.dur, n = p.lean ? 7 : (p.m ? 14 : 11), mx = x + p.s * 26, my = y - 26, i;
-  for (i = 0; i < n; i++) { var q = u01((el - i * 0.03) / 0.6); if (q <= 0) continue; var t = hs(i, 3) * TAU, tx = x + cos(t) * p.r * (0.5 + hs(i, 5) * 0.5), ty = y - 8 + sin(t) * p.r * 0.4, sx = mx - p.s * 50, sy = my - 24 + hs(i, 7) * 36;
-    var u = q < 0.5 ? q * 2 : 1, bx = (1 - u) * (1 - u) * sx + 2 * u * (1 - u) * mx + u * u * tx, by = (1 - u) * (1 - u) * sy + 2 * u * (1 - u) * (my - 10) + u * u * ty, a = q < 0.5 ? 1 : 1 - (q - 0.5) * 2, fl = V.calmN ? 0.5 : sin(el * 28 + i * 1.7);
-    frame(g, bx + (q > 0.5 ? sin(el * 12 + i) * 4 : 0), by, 0, function () { g.scale(1.9 * (bx < tx ? 1 : -1), 1.9); bat(g, fl, a); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('dr_blood', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 핏빛 실 여러 가닥이 머리 위 한 점으로 모였다가 그에게 흘러든다
-  var q = out(u01(f / 0.55)), dn = u01((f - 0.5) / 0.4), a = f < 0.85 ? 1 : (1 - f) / 0.15, cx = x, cy = y - 30, T = p.T, i, j;
-  g.lineCap = 'round';
-  for (i = 0; i < T.length; i++) { var t = T[i], w = V.vu && V.vu[t[2]], tx = w ? w.x * 16 + 8 : t[0] * 16 + 8, ty = (w ? w.y * 16 + 4 : t[1] * 16 + 4) - 8;
-    g.globalAlpha = a * (1 - dn * 0.7); g.strokeStyle = i % 2 ? DR.red : DR.redL; g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx, ty);
-    for (j = 1; j <= 10; j++) { var u = j / 10 * q; g.lineTo(tx + (cx - tx) * u + sin(u * 7 + i + f * 8) * 5 * (1 - u), ty + (cy - ty) * u - sin(u * PI) * 16); } g.stroke(); }
-  dot(g, cx, cy, 5 * q * (1 - dn * 0.6), DR.red, a); dot(g, cx, cy, 2.4 * q, DR.redL, a);
-  if (dn) { g.globalAlpha = a; g.strokeStyle = DR.red; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy + 18 * dn); g.stroke(); }
-  g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-X.kind('dr_cape', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 등 뒤로 날개처럼 펼쳐지는 망토 (굽은 테 · 붉은 안감)
-  var up = out(f * 3) * 1.4, a = f < 0.7 ? 0.9 : (1 - f) / 0.3 * 0.9;
-  for (var s = -1; s <= 1; s += 2) { g.globalAlpha = a; g.fillStyle = DR.cape; cv(g, [[x, y - 18], [x + s * 16 * up, y - 34 * up], [x + s * 38 * up, y - 30 * up], [x + s * 32 * up, y - 16], [x + s * 40 * up, y - 6], [x + s * 24 * up, y - 4], [x + s * 20 * up, y + 4], [x, y - 2]]); g.fill();
-    g.fillStyle = DR.capeIn; cv(g, [[x, y - 15], [x + s * 15 * up, y - 27 * up], [x + s * 28 * up, y - 23 * up], [x + s * 18 * up, y - 6], [x, y - 4]]); g.fill(); }
-  g.globalAlpha = 1;
-} });
+// ultfx_end의 마법 피해 보정 전에 등록한다. 박쥐와 붉은 달은 batwing.js에서 그린다.
+function bite(c, last) {
+  var a = c.flock, hits = [];
+  c.hits(function (x, y, i, u) {
+    if (!u.veil) hits.push({ tid: u.id, lx: x, ly: y });
+  }, 13);
+  a.mark = c.V.gclk; a.fin = last;
+  a.waves.push({ at: a.mark, hits: hits });
+  if (hits.length) a.lit++;
+}
 function dracula(sid, big) {
-  ult(sid, big, 'dracula', { col: DR.red, pose: 'rise', snd: 'dark',
-    combo: { beats: [0.5, 0.7, 0.9], w: [1, 1, 1.3], k: big ? 1.29 : 1.38 },
-    cast: function (c, B, L) {
-      var s = c.dx < -0.01 ? -1 : 1; c.fx('dr_moon', { x: c.ux, y: c.uy, s: s, r: big ? 30 : 24, dur: B[L] + 0.9 }); c.wash(DR.cape, 0.08, B[L] + 0.8); if (big) c.fx('dr_cape', { x: c.ux, y: c.uy, dur: B[L] + 0.8 });
-      c.at(0.15, function () { c.sfx('wind'); c.fx('dr_bats', { x: c.ux, y: c.uy, s: s, r: 40, m: big ? 1 : 0, lean: c.lite, dur: B[L] + 0.2 }); });
+  U.combo(sid, { beats: [0.5, 0.7, 0.9], w: [1, 1, 1.3], k: big ? 1.29 : 1.38 });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'dracula', own: 1, motion: big ? '박쥐 날개로 붉은 달 감싸기' : '',
+    cast: function (c) {
+      if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
+      var b = c.S.beats, end = b[b.length - 1], t = c.V.gclk;
+      var a = c.flock = { big: big, waves: [], lit: 0, total: c.S.tempo.count, at: t, mark: t, fin: false, cancel: false };
+      c.dim(end + 0.5).castPose('#ed1646').sfx('dark').light(c.ux, c.uy - 1, big ? 38 : 28, '#ed1646', 0.55, b[0]);
+      if (!c.calm) { c.pose('rise', b[0], big ? 5 : 3); a.pose = c.v && c.v.skp; }
+      c.at(0.15, function () { if (!a.cancel) c.sfx('wind'); });
+      c.fx('batwing', { x: c.ux, y: c.uy, dur: end + 0.65, a: a });
+      c.fx('batbite', { x: c.ux, y: c.uy, dur: end + 0.65, a: a });
     },
+    pulse: function (c) { bite(c, false); },
     beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.4, [DR.redL, DR.red, DR.bat], last ? 5 : 3, { spd: 40, up: 20, life: 0.4 }); }, 8);
+      bite(c, last);
       if (!last) { c.sfx('hit').shake(0.1); return; }
-      var T = []; (c.ids || []).slice(0, c.lite ? 4 : 7).forEach(function (id) { var q = c.pos(id); if (q) T.push([q[0], q[1], id]); });
-      if (T.length) c.fx('dr_blood', { x: c.ux, y: c.uy, T: T, dur: 0.9 }); c.sfx('curse').shake(big ? 0.32 : 0.22).light(c.ux, c.uy, 54, DR.red, 0.7, 0.5);
-    } });
+      c.sfx('curse').shake(big ? 0.32 : 0.22).light(c.ux, c.uy, 54, '#ed1646', 0.7, 0.5);
+    },
+    cancel: function (c) {
+      c.flock.cancel = true;
+      if (c.v && c.v.skp === c.flock.pose) c.v.skp = null;
+      if (c.V.ultDim && c.V.ultDim.id === c.u.id) c.V.ultDim = null;
+    }
+  });
 }
 dracula('w_dracula', false); dracula('w_dracula_x', true);
 })();

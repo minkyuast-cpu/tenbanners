@@ -330,7 +330,7 @@ function onAsk(from, o) {
   if (onAsk.both) { onAsk.both = 0; if (!accept()) decline(); return; }      // 서로 청한 경우: 묻지 않고 받는다
   LASTP = t;
   var left = Math.round((LV.ask - 5000) / 1000);
-  var ov = U().overlay('<div class="result lvask"><h2>' + T.title + '</h2><p>' + esc(T.asked(famOfPeer(peer), peer.row.name)) + '</p><p class="hint sm">' + peer.row.tier + '단 · 전투력 ' + (+peer.row.pow || 0).toLocaleString() + '</p><p class="lvrule ' + (off ? 'off' : 'pr') + '">' + (off ? T.off + ' ' + DS.HALL_TXT.stake(can.pw, can.pl) : T.pr) + '</p><p class="lvwait"><b class="num">' + left + '</b></p>' +
+  var ov = U().overlay('<div class="result lvask"><h2>' + T.title + '</h2><p>' + esc(T.asked(famOfPeer(peer), peer.row.name)) + '</p><p class="hint sm">' + esc(DS.hallJobName(peer.row)) + ' · 전투력 ' + (+peer.row.pow || 0).toLocaleString() + '</p><p class="lvrule ' + (off ? 'off' : 'pr') + '">' + (off ? T.off + ' ' + DS.HALL_TXT.stake(can.pw, can.pl) : T.pr) + '</p><p class="lvwait"><b class="num">' + left + '</b></p>' +
     '<div class="hlbtn2"><button class="btn" data-lv="no">' + T.no + '</button><button class="btn gold" data-lv="yes">' + T.yes + '</button></div></div>', 'modal center lvov');
   S.ov = ov; ov.classList.add('nodismiss'); A('open'); try { U().haptic(40); } catch (x) {}
   S.iv = setInterval(function () { left--; var b = ov.querySelector('.lvwait b'); if (b) b.textContent = Math.max(0, left); if (left <= 0) decline(); }, 1000);

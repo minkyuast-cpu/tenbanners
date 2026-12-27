@@ -707,6 +707,12 @@ V.handle = function (evs) {
     // 선녀의 마지막 타격 뒤에 실제로 회복하거나 날아오른 동료만 잇는다.
     if (e.t === 'beat' && e.last && self.skSeq && self.skSeq[e.qid] && self.skSeq[e.qid].silk)
       DS.silkGifts(self.skSeq[e.qid], evs, i);
+    // 방어를 받은 동료와 실제로 체력이 오른 동료를 구별한다.
+    if ((e.t === 'beat' || e.t === 'ultPulse') && self.skSeq) {
+      var cast = self.skSeq[e.qid];
+      if (cast && cast.herbs) DS.apothecary.gifts(cast, evs, i);
+      if (cast && cast.oathGarden) DS.oathGarden.read(cast, evs, i);
+    }
   } catch (x) { if (DS.loopErr) DS.loopErr(x, 'fx:' + e.t); } });      // r30: 사건 하나의 그림 오류가 나머지를 막지 않게
 };
 V.buffAll = function (cid, st, list) {

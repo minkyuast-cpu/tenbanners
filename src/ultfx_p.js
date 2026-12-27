@@ -45,42 +45,16 @@ function ult(sid, big, who, o) {
 }
 
 // ───────── 제갈량 · 동남풍 / 적벽의 불바람 ─────────
-//   보통: 커다란 흰 깃털 부채를 크게 한 번 부치자, 굽이치는 바람 덩이들이 줄을 따라 굴러가며 불이 붙고 맨 앞에 불의 벽이 선다. 각성: 줄 위에 돛을 단 배들이 떠올라 불타는 적벽
-var ZG = { w: '#ffffff', grey: '#c8ccd4', wood: '#7a5a3a', red: '#e83a1a', org: '#ffa02a', yel: '#ffe680', hull: '#3a2618', sail: '#d8c8a0' };
-X.kind('zg_fan', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 깃털 아홉 장의 부채: 들었다가 크게 부친다
-  var sw = -0.9 + out(u01((f * p.dur - p.t0) / 0.2)) * 1.6, a = f < 0.8 ? 1 : (1 - f) / 0.2, k = p.kk, i;
-  frame(g, x + p.s * 6, y - 10, p.s * sw, function () { g.scale(p.s * k, k); g.globalAlpha = a; g.fillStyle = ZG.wood; g.fillRect(-1.2, 0, 2.4, 12);
-    for (i = 0; i < 9; i++) frame(g, 0, 0, (i - 4) * 0.17, function () { g.fillStyle = i % 2 ? ZG.grey : ZG.w; petal(g, 26, 5); g.fill(); g.strokeStyle = '#8a8e98'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24); g.stroke(); }); });
-  g.globalAlpha = 1;
-} });
-X.kind('zg_wind', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 구르는 바람 덩이 → 불이 붙는다 · 맨 앞의 불 벽
-  var el = f * p.dur, n = p.lean ? 4 : 6, sw = V.calmN ? 0 : sin(time * 26), i;
-  frame(g, x, y - 6, p.a, function () { if (p.s < 0) g.scale(1, -1);
-    for (i = 0; i < n; i++) { var q = u01(el / p.go - i * 0.12), d = q * p.len, b = u01(q * 2 - 0.5), a = q > 0 && q < 1 ? 1 : 0, r = 7 + i % 3 * 2; if (!a) continue;
-      g.globalAlpha = (1 - b) * 0.9; g.strokeStyle = ZG.w; g.lineWidth = 2; g.beginPath(); g.arc(d, (i % 3 - 1) * 7, r, el * 12, el * 12 + 4.2); g.stroke();
-      if (b) frame(g, d, (i % 3 - 1) * 7 + 4, -p.a * p.s, function () { tongue(g, 16 * b, 5, ZG.red, 1, sw * 2); tongue(g, 9 * b, 3, ZG.yel, 1, 0); }); }
-    var w = out(u01((el - p.go * 0.6) / 0.25)) * (1 - u01((el - p.dur + 0.3) / 0.3)); if (w) for (i = 0; i < 6; i++) frame(g, p.len * Math.min(1, el / p.go) + (i % 2) * 4, (i - 2.5) * 3, -p.a * p.s, function () { tongue(g, 26 * w * (0.8 + hs(i, 4) * 0.4), 5, i % 2 ? ZG.org : ZG.red, 1, sw * 3); });
-  }); g.globalAlpha = 1;
-} });
-X.kind('zg_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돛 단 배가 떠오르고 불탄다
-  var up = out(f * 4), a = f < 0.75 ? 1 : (1 - f) / 0.25, b = u01((f - 0.15) / 0.3), sw = V.calmN ? 0 : sin(time * 22 + p.sd);
-  frame(g, x, y + 4 - up * 4, 0, function () { g.scale(p.s, 1); g.globalAlpha = a; g.fillStyle = ZG.hull; pg(g, [[-18, -6], [18, -6], [13, 2], [-14, 2]]); g.fill(); g.fillStyle = ZG.wood; g.fillRect(-1, -30, 2, 24);
-    g.fillStyle = ZG.sail; g.fillRect(-11, -28, 10, 18); g.fillRect(2, -24, 9, 14); g.strokeStyle = ZG.wood; g.lineWidth = 0.8; g.beginPath(); for (var i = 0; i < 4; i++) { g.moveTo(-11, -26 + i * 5); g.lineTo(-1, -26 + i * 5); } g.stroke();
-    for (i = 0; i < 4; i++) frame(g, -12 + i * 8, -6 - (i % 2) * 14, 0, function () { tongue(g, 18 * b, 5, ZG.red, a, sw * 3); tongue(g, 10 * b, 3, ZG.yel, a, 0); }); });
-  g.globalAlpha = 1;
-} });
+// 마법 피해 보정 전에 등록한다. 그림은 eastwind.js에서 중간 타격까지 받아 그린다.
 function zhugeliang(sid, big) {
-  ult(sid, big, 'zhugeliang', { col: ZG.w, pose: 'back', snd: 'wind',
-    combo: { beats: big ? [0.45, 0.6, 0.75, 0.9, 1.25] : [0.4, 0.55, 0.7, 0.95], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.6], k: 1.36, push: big ? [4] : [3] },
-    cast: function (c, B, L) {
-      var len = c.tiles.length * 16; c.fx('zg_fan', { x: c.ux, y: c.uy, s: c.s, kk: big ? 1.4 : 1.1, t0: 0.12, dur: B[0] + 0.3 });
-      c.at(0.3, function () { c.sfx('wind').streak(4, c.ang, ZG.w, 0.5, 0.3); c.fx('zg_wind', { x: c.ux, y: c.uy, a: c.ang, s: c.dx < -0.01 ? -1 : 1, len: len, go: B[L] - 0.4, lean: c.lite, dur: B[L] + 0.1 }); });
-    },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [ZG.yel, ZG.org, ZG.red], last ? 5 : 3, { spd: 50, up: 30, life: 0.45 }); }, 8);
-      if (big && i < 3) { var n = c.tiles.length, t = c.tiles[Math.min(n - 1, 1 + i * 2)]; if (t) c.fx('zg_ship', { x: t[0], y: t[1], s: c.dx < -0.01 ? -1 : 1, sd: i, dur: 1.5 - i * 0.15 }); }
-      c.sfx(last ? 'fireRoar' : 'fire').shake(last ? (big ? 0.42 : 0.3) : 0.1); if (last) c.stop(0.06).light(c.cx, c.cy, 70, ZG.org, 0.8, 0.5);
-    } });
+  U.combo(sid, { beats: big ? [0.45, 0.6, 0.75, 0.9, 1.25] : [0.4, 0.55, 0.7, 0.95], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.6], k: 1.36, push: big ? [4] : [3] });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'zhugeliang', own: 1,
+    motion: big ? '불붙은 배 다섯 척이 바람을 타고 달린다' : '깃털 부채로 여덟 번 불바람을 보낸다',
+    cast: function (c) { DS.eastwind.start(c, big); },
+    pulse: function (c) { DS.eastwind.blow(c, false, false); },
+    beat: function (c, i, last) { DS.eastwind.blow(c, true, last); },
+    cancel: function (c) { DS.eastwind.cancel(c); }
+  });
 }
 zhugeliang('w_zhugeliang', false); zhugeliang('w_zhugeliang_x', true);
 

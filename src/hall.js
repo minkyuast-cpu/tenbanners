@@ -95,13 +95,13 @@ function whoOf(own1, nm) { own1 = String(own1 || '').replace(/ 가문$/, ''); re
 DS.hallWho = whoOf;
 DS.hallFam = famOf;
 function houseOf(s) { try { return String(DS.houseName ? DS.houseName(s) : '').replace(/ 가문$/, ''); } catch (x) { return ''; } }
-// 올릴 수 있는 사람: 맹주와 가주 (막사의 사람 · 가문원은 아니다). → [{ key, name, place, g, pow, tier, ch, m }]
+// 올릴 수 있는 사람: 맹주와 가주 (막사의 사람 · 가문원은 아니다). → [{ key, name, place, g, pow, tier, cls, tk, ch, m }]
 DS.hallCands = function (s) {
   var out = []; if (!s || !DS.arenaRoster) return out;
   DS.arenaRoster(s).forEach(function (e) {
     if (e.key !== 'h' && !(e.seat === 'bear' && e.place && !/막사/.test(e.place))) return;
     var u = DS.arenaSpec(s, e.key); if (!u) return;
-    out.push({ key: e.key, name: e.name, place: e.place, g: e.g, pow: Math.round(e.pow), tier: DS.tierOfL ? DS.tierOfL(u.L || 1) : 1, ch: e.ch, m: e.m, wi: !!(e.m && e.m.wi) });
+    out.push({ key: e.key, name: e.name, place: e.place, g: e.g, pow: Math.round(e.pow), tier: DS.tierOfL ? DS.tierOfL(u.L || 1) : 1, cls: u.cls || e.ch.cls, tk: e.ch.tk, ch: e.ch, m: e.m, wi: !!(e.m && e.m.wi) });
   });
   return out;
 };
@@ -382,8 +382,13 @@ DS.hallCan = function (s, id, revKey) {
   out.why = !inRange ? T.rangeNo : !out.off ? T.limit : T.rangeOk;
   return out;
 };
+// 후보는 현재 깃발, 등록한 챔프는 등록할 때의 병과와 11단 짝으로 직업을 찾는다.
+DS.hallJobName = function (r) {
+  return r.tier + '단 ' + DS.tierName(r.cls, r.tier, r.tk);
+};
+function job(r) { return '<span class="hljob">' + esc(DS.hallJobName(r)) + '</span>'; }
 function entryOf(r, key, mine) {
-  return { key: key, champ: r, lk: r.lk, name: whoOf(r.own, r.name), house: '', place: r.pl + ' · ' + r.tier + '단', g: r.g, pow: Math.round(r.pow), spec: specOfRow(r, key), mine: !!mine };
+  return { key: key, champ: r, lk: r.lk, name: whoOf(r.own, r.name), house: '', place: r.pl + ' · ' + DS.hallJobName(r), g: r.g, pow: Math.round(r.pow), spec: specOfRow(r, key), mine: !!mine };
 }
 // 결과 적기. res = { win: 내가 이겼나 }
 function settle(s, id, can, res, revKey, at) {
@@ -497,7 +502,7 @@ var SH = null, FOLD = { del: '' }, TAB = 'foe';
 function badge(pt) { var t = DS.hallTier(pt); return '<i class="hlbd" style="--c:' + t.c + '">' + esc(t.n) + '</i>'; }
 function statue(r, b) {
   var t = b ? DS.hallTier(b.pt) : null;
-  return '<div class="hlst"><div class="hlped"><span class="hlspr">' + sprOf(r, 4) + '</span><i class="hlbase"></i></div><div class="hlinfo"><small class="hlk">' + (b ? esc(allyOf(sv())) + ' · ' : '') + esc(r.pl) + ' · ' + r.tier + '단 ' + esc(DS.CLASSES[r.cls] ? DS.CLASSES[r.cls].name : '') + '</small>' +
+  return '<div class="hlst"><div class="hlped"><span class="hlspr">' + sprOf(r, 4) + '</span><i class="hlbase"></i></div><div class="hlinfo"><small class="hlk">' + (b ? esc(allyOf(sv())) + ' · ' : '') + esc(r.pl) + ' · ' + esc(DS.CLASSES[r.cls].name) + '</small>' + job(r) +
     '<b class="hlnm"><span class="hlcr">' + crestOf(r, 18) + '</span>' + esc(r.name) + '</b><span class="hlpw">전투력 <b class="num">' + fmt(r.pow) + '</b></span>' +
     (b ? '<span class="hlpt">' + badge(b.pt) + '<b class="num">' + T.pt(b.pt) + '</b><small>' + (t.next ? T.next(t.next, t.left) : T.top) + '</small></span>' +
       '<span class="hlrec"><i>' + T.def + ' <b class="num">' + T.wl(b.dw, b.dl) + '</b></i><i>' + T.rec + ' <b class="num">' + T.wl(b.w, b.l) + '</b></i></span>' : '') + '</div></div>';
@@ -508,7 +513,8 @@ function foeRow(s, row, opt) {
   var c = row.champ, can = !opt.me && c ? DS.hallCan(s, row.id) : null;
   var tag = can && can.ok ? '<i class="hltag ' + (can.off ? 'off' : 'pr') + '">' + (can.off ? T.official : T.practice) + '</i>' : '';
   return '<li class="hlrow' + (opt.me ? ' me' : '') + '">' + (opt.n ? '<i class="hlno num">' + opt.n + '</i>' : '') + '<span class="hlsp">' + (c ? sprOf(c, 2) : '<i class="hlq">?</i>') + '</span><span class="hltx"><b>' + (c && famOf(row) ? '<i class="hlfam">' + esc(famOf(row)) + '의</i> ' : '') + esc(c ? c.name : row.name || opt.fn || '???') + '</b><small>' +
-    (c ? DS.hallFame(row.id, opt.me) + '</small><small>' + (opt.me ? T.me + ' · ' : '') + c.tier + '단 · 전투력 ' + fmt(c.pow) + (opt.me ? '' : ' · ' + T.wl(row.wl[0] + row.dr[0], row.wl[1] + row.dr[1])) : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + (opt.blank ? T.err : T.gone) : opt.blank ? T.err : T.gone)) + '</small>' +
+    (c ? DS.hallFame(row.id, opt.me) + '</small>' + job(c) + '<small class="hlstats"><span>' + (opt.me ? T.me + ' · ' : '') + '전투력 ' + fmt(c.pow) + '</span>' +
+      (opt.me ? '' : ' <span>' + T.wl(row.wl[0] + row.dr[0], row.wl[1] + row.dr[1]) + '</span>') : esc(famOf(row) ? famOf(row) + ' · ' + T.noChamp : opt.fn ? opt.fn + ' · ' + (opt.blank ? T.err : T.gone) : opt.blank ? T.err : T.gone)) + '</small>' +
     (can && can.ok ? '<small class="hlsub">' + tag + (can.off ? T.stake(can.pw, can.pl) + (can.rev ? '' : ' · ' + T.today(can.n)) : '기록에 남지 않는다') + '</small>' : '') + '</span>' +
     '<span class="hlact">' + (can && can.ok ? '<button class="btn small' + (can.off ? ' gold' : '') + '" data-hl="fight" data-id="' + esc(row.id) + '">' + (can.off ? T.fight : T.practice) + '</button>' : '') +
     (can && can.ok && DS.liveReady && DS.liveReady() && (opt.fr || DS.liveOnline(row.id)) ? '<button class="btn small lvb' + (DS.liveOnline(row.id) ? ' on' : '') + '" data-hl="live" data-id="' + esc(row.id) + '">' + DS.LIVE_TXT.btn + '</button>' : '') +
@@ -524,7 +530,7 @@ function peakLine(label, rows, registered) {
     else if(c.pow===peak.pow)ties++;
   });
   if(!peak)return '';
-  return '<div class="hlpeak"><small>'+label+'</small><span>'+esc(peak.name)+(ties?' 외 '+ties+'명':'')+'</span><b class="num">'+fmt(peak.pow)+'</b></div>';
+  return '<div class="hlpeak"><small>'+label+'</small><span>'+esc(peak.name)+(ties?' 외 '+ties+'명':'')+job(peak)+'</span><b class="num">'+fmt(peak.pow)+'</b></div>';
 }
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
@@ -657,7 +663,7 @@ function pickSheet() {
     var L = DS.hallCands(sv());
     return '<p class="hint sm">' + T.pickHint + '</p><ul class="hlpick">' + L.map(function (c) {
       var cost = costOf(c);
-      return '<li><button class="hlrow hlpk" data-hp="' + esc(c.key) + '"><span class="hlsp">' + (c.key === 'h' ? U().charSpr(heroOf(s), 2) : c.ch ? U().charSpr(c.ch, 2, null, c.m) : '') + '</span><span class="hltx"><b>' + esc(c.name) + (c.wi ? ' <i class="hlwi">위인</i>' : '') + '</b><small>' + esc(c.place) + ' · ' + c.tier + '단 · 전투력 ' + fmt(c.pow) + '</small></span><span class="hlcost' + (s.gold < cost ? ' poor' : '') + '">' + fmt(cost) + '<small>골드</small></span></button></li>';
+      return '<li><button class="hlrow hlpk" data-hp="' + esc(c.key) + '"><span class="hlsp">' + (c.key === 'h' ? U().charSpr(heroOf(s), 2) : c.ch ? U().charSpr(c.ch, 2, null, c.m) : '') + '</span><span class="hltx"><b>' + esc(c.name) + (c.wi ? ' <i class="hlwi">위인</i>' : '') + '</b><small>' + esc(c.place) + ' · ' + job(c) + '<br>전투력 ' + fmt(c.pow) + '</small></span><span class="hlcost' + (s.gold < cost ? ' poor' : '') + '">' + fmt(cost) + '<small>골드</small></span></button></li>';
     }).join('') + '</ul>';
   }, 'sub hlpicko');
   o.addEventListener('click', function (e) {
@@ -668,7 +674,7 @@ function pickSheet() {
   });
 }
 function askInduct(c, cost, closePick) {
-  var q = U().overlay('<div class="result hlask"><h2>' + T.induct + '</h2><p>' + esc(T.ask(c.name, cost)) + '</p><button class="btn gold wide" data-hl2="yes">' + T.cost(cost) + '</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
+  var q = U().overlay('<div class="result hlask"><h2>' + T.induct + '</h2><p>' + esc(T.ask(c.name, cost)) + '</p>' + job(c) + '<button class="btn gold wide" data-hl2="yes">' + T.cost(cost) + '</button><button class="btn wide" data-close>취소</button></div>', 'modal center');
   q.addEventListener('click', function (e) {
     if (!e.target.closest('[data-hl2="yes"]')) return;
     q.close(); var r = DS.hallInduct(sv(), c.key); if (!r.ok) { A('deny'); U().toast(r.why); return; }
@@ -693,7 +699,7 @@ function cineInduct(s) {
   var o = U().overlay('<div class="hlcine' + (quiet ? ' calm' : '') + '"><i class="hlrays" aria-hidden="true"></i><p class="hltag2">' + T.cineTag + '</p>' +
     '<div class="hlped2"><span class="hlspr2">' + sprOf(r, 6) + '</span><i class="hlcloth" aria-hidden="true"></i><i class="hlbase2" aria-hidden="true"></i><i class="hldust" aria-hidden="true"></i></div>' +
     '<h2 class="hlnm2">' + Array.from(r.name).map(function (ch, i) { return '<span style="--i:' + i + '">' + esc(ch) + '</span>'; }).join('') + '</h2>' +
-    '<p class="hlsub2">' + esc(r.pl) + ' · ' + r.tier + '단 · 전투력 ' + fmt(r.pow) + '</p><p class="hldone">' + T.cineDone + '</p>' +
+    '<p class="hlsub2">' + esc(r.pl) + ' · ' + job(r) + ' · 전투력 ' + fmt(r.pow) + '</p><p class="hldone">' + T.cineDone + '</p>' +
     '<p class="hlsay"><b>' + T.keeper + '</b>' + esc(pick(T.say.induct)) + '</p><button class="btn gold wide" data-close>' + T.ok + '</button></div>', 'modal hlcov');
   A('slam'); setTimeout(function () { A('win'); }, quiet ? 0 : 1100);
   return o;
@@ -702,7 +708,7 @@ DS.hallCineInduct = cineInduct;
 // ── 연출: 도전장 ──
 function letter(can, id, go) {
   var row = rowOf(id), me = can.mine, th = can.them, quiet = calmOrOff();
-  var side = function (r, who, cls) { return '<div class="hlside ' + cls + '"><span class="hlcr2">' + crestOf(r, 26) + '</span><span class="hlsp2">' + sprOf(r, 3) + '</span><b>' + esc(whoOf(who, r.name)) + '</b><small>' + esc(cls === 'L' ? '나' : '상대') + '</small><small class="num">' + r.tier + '단 · ' + fmt(r.pow) + '</small></div>'; };
+  var side = function (r, who, cls) { return '<div class="hlside ' + cls + '"><span class="hlcr2">' + crestOf(r, 26) + '</span><span class="hlsp2">' + sprOf(r, 3) + '</span><b>' + esc(whoOf(who, r.name)) + '</b><small>' + esc(cls === 'L' ? '나' : '상대') + '</small>' + job(r) + '<small class="num">전투력 ' + fmt(r.pow) + '</small></div>'; };
   var o = U().overlay('<div class="hlletter' + (quiet ? ' calm' : '') + '"><div class="hlscroll"><i class="hlrod T" aria-hidden="true"></i><div class="hlpaper"><p class="hltag3">' + T.letter + '</p>' +
     '<div class="hlvs">' + side(me, allyOf(sv()), 'L') + '<i class="hlvsx">VS</i>' + side(th, can.own || famOf(row), 'R') + '</div>' +
     '<p class="hlrule ' + (can.off ? 'off' : 'pr') + '">' + esc(can.why) + (can.off && !can.rev ? ' ' + T.today(can.n) : can.rev ? ' 복수전이다.' : '') + '</p>' +
@@ -726,7 +732,7 @@ DS.hallAsk = function (done) {
   var s = sv(), b = box(s, true), now = lordRow(s), old = myRow(s), quiet = calmOrOff(), fin = function () { if (done) { var d = done; done = null; d(); } };
   if (!now) { fin(); return null; }
   var up = !old || now.pow > old.pow, df = old ? Math.round(now.pow - old.pow) : 0, n = HS.rows.filter(function (r) { return r.champ && r.id !== meId(); }).length + 1;
-  var col = function (r, t, cls) { return '<div class="hkcol ' + cls + '"><small>' + t + '</small><span class="hkface">' + (r ? sprOf(r, 3) : '<i class="hlq">?</i>') + '</span><b>' + esc(r ? r.name : '비어 있다') + '</b><i>' + (r ? r.tier + '단 ' + esc(DS.CLASSES[r.cls].name) : '') + '</i><strong class="num">' + (r ? fmt(Math.round(r.pow)) : '0') + '</strong><i class="hkbar"><u style="width:' + (r ? Math.max(6, Math.round(100 * r.pow / Math.max(now.pow, old ? old.pow : 1))) : 0) + '%"></u></i>' + (r && n > 1 ? '<em>전투력 ' + n + '명 가운데 ' + powRank(r.pow) + '위</em>' : '') + '</div>'; };
+  var col = function (r, t, cls) { return '<div class="hkcol ' + cls + '"><small>' + t + '</small><span class="hkface">' + (r ? sprOf(r, 3) : '<i class="hlq">?</i>') + '</span><b>' + esc(r ? r.name : '비어 있다') + '</b><i>' + (r ? job(r) : '') + '</i><strong class="num">' + (r ? fmt(Math.round(r.pow)) : '0') + '</strong><i class="hkbar"><u style="width:' + (r ? Math.max(6, Math.round(100 * r.pow / Math.max(now.pow, old ? old.pow : 1))) : 0) + '%"></u></i>' + (r && n > 1 ? '<em>전투력 ' + n + '명 가운데 ' + powRank(r.pow) + '위</em>' : '') + '</div>'; };
   var o = U().overlay('<div class="hlkeep' + (quiet ? ' calm' : '') + '"><p class="hltag2">' + T.cineTag + '</p><h2>지금 맹주를 전당에 올릴까?</h2><p class="hkline">마지막 물결까지 막아 낸 가장 강한 모습이다.<br>평화가 지나면 모두 1단부터 다시 시작한다.</p>' +
     '<div class="hkvs">' + col(old, '전당의 내 챔프', 'a') + '<i class="hkar">▶</i>' + col(now, '지금 맹주', 'b' + (up ? ' up' : '')) + '</div>' +
     '<p class="hkdiff ' + (up ? 'up' : 'dn') + '">' + (!old ? '첫 챔프다. 친구들이 도전할 수 있다.' : df === 0 ? '전투력이 같다.' : '전투력이 ' + fmt(Math.abs(df)) + (df > 0 ? ' 더 높다. 바꾸면 더 강한 챔프가 선다.' : ' 더 낮다. 그대로 두는 쪽이 강하다.')) + '</p>' +

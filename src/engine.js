@@ -1234,7 +1234,8 @@ P.seqBeat = function (Q, part) {
   // 공격과 회복에 맞춰 움직이는 연출은 한 타씩 센다. 한 프레임에 여러 타가 와도 그림 신호를 합치지 않는다.
   var trace=S.wi==='baram'||S.wi==='dalma'||S.wi==='seongdol'||S.wi==='narae'||S.wi==='nol'||S.wi==='onyu'||
     S.wi==='bitna'||S.wi==='muyeong'||S.wi==='achilles'||S.wi==='jeonwoochi'||
-    S.wi==='arthur'||S.wi==='seonnyeo'||S.wi==='jangbogo';
+    S.wi==='arthur'||S.wi==='seonnyeo'||S.wi==='jangbogo'||
+    S.wi==='jangyeongsil'||S.wi==='heojun'||S.wi==='guanyu'||S.wi==='liubei'||S.wi==='dracula'||S.wi==='zhugeliang';
   if (more && (part.first || Q.t-Q.pulseAt>=.085 || trace || S.wi==='haesol' || S.wi==='byeol')) {
     Q.pulseAt=Q.t;
     var pulse={ t:'ultPulse', qid:Q.id, id:u.id, sk:Q.sk, i:i, at:Q.d0+part.at, from:[u.x,u.y] };

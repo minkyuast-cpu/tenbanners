@@ -371,63 +371,16 @@ function sengoku(sid, big) {
 sengoku('w_sengoku', false); sengoku('w_sengoku_x', true);
 
 // ───────── 관우 · 청룡 언월도 / 오관을 지나며 ─────────
-//   넓게 휜 언월도의 반달 칼자국, 그리고 비취빛 물결 결로 꿰뚫고 가는 청룡 (뿔 · 벌린 턱 · 수염 · 갈기 · 등줄)
-var GY = { k: '#0f5a3c', j: '#5ff0b8', m: '#2fae7e', p: '#e8fff6', g: '#ffd24a', w: '#6a3a1a', r: '#d8323a' };
-var GHEAD = [[-2, -10], [8, -13], [16, -12], [24, -9], [34, -8], [42, -4], [40, 0], [18, 2], [36, 8], [38, 12], [24, 14], [10, 12], [-2, 10]];
-function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
-function glaive(g, R, a) {      // 언월도: 자루 끝에 넓게 휜 날 (원점이 손잡이, 앞이 +x)
-  al(g, a); g.fillStyle = GY.w; g.fillRect(-6, -1.8, R, 3.6); g.fillStyle = GY.g; g.fillRect(R - 10, -3.5, 4, 7); tri(g, [R - 9, 1, R - 18, 10, R - 13, 11, R - 2, 5, R - 10, 13, R + 4, 8], GY.r);
-  three(g, a, GY.k, GY.j, function (m) { g.beginPath(); g.moveTo(R - 4, 4 * m); g.lineTo(R - 4, -5 * m); g.quadraticCurveTo(R + 12 * m, -22 * m, R + 38 * m, -16 * m); g.quadraticCurveTo(R + 30 * m, 6 * m, R + 4, 9 * m); g.closePath(); });
-  al(g, a); g.strokeStyle = GY.p; g.lineWidth = 1.4; g.beginPath(); g.moveTo(R + 2, -6); g.quadraticCurveTo(R + 14, -19, R + 34, -15); g.stroke();
-}
-X.kind('guanyu_sweep', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a0 = p.a - p.s * 1.7, an = a0 + p.s * 3.4 * out(f / 0.3), a = f < 0.45 ? 1 : (1 - f) / 0.55, R = p.r, P = [], i, j, b;
-  for (i = 0; i < 30; i++) { j = i < 15 ? i : 29 - i; b = an - (an - a0) * j / 14; j = i < 15 ? R + 22 : R - 2 + j * 0.9; P.push([cos(b) * j, sin(b) * j * 0.8]); }
-  g.save(); g.translate(x, y - 6);
-  three(g, a * 0.75, GY.k, GY.j, function (m) { pl(g, P, m); });
-  if (f < 0.6) { g.scale(1, 0.8); g.rotate(an); glaive(g, R, 1); }
-  g.restore(); al(g, 1);
-} });
-X.kind('guanyu_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var hx = (p.len * 0.8 + 6) * out(f / 0.45), a = f < 0.65 ? 1 : (1 - f) / 0.35, A = p.big ? 16 : 12, ph = V.calmN ? 0 : time * 9, N = p.lean ? 12 : 18, W0 = p.big ? 18 : 15, i, t, q, P = [], T = [], C = [];
-  for (i = 0; i <= N; i++) { t = i / N; P.push([hx * t, sin(t * 6.5 - ph) * A * sin(PI * (0.15 + 0.7 * t))]); }
-  P = P.map(function (v, i) { var b = P[min(N, i + 1)], c = P[max(0, i - 1)], d = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1; return [v[0], v[1], (b[1] - c[1]) / d, (c[0] - b[0]) / d, W0 * (0.12 + 0.88 * Math.pow(min(1, i / N / 0.75), 0.8)), (b[0] - c[0]) / d]; });
-  function rib(u, v, z) { var L = [], R = []; P.forEach(function (o, i) { var s = z ? sin(i * 0.9 - ph) * z : 0; L.push([o[0] + o[2] * o[4] * (u + s), o[1] + o[3] * o[4] * (u + s)]); R.unshift([o[0] + o[2] * o[4] * (v + s), o[1] + o[3] * o[4] * (v + s)]); }); pl(g, L.concat(R)); g.fill(); }
-  frame(g, x, y - 8, p.a, function () {
-    if (cos(p.a) < 0) g.scale(1, -1);
-    al(g, a * 0.3); g.fillStyle = GY.j; rib(1.4, -1.4); al(g, a);
-    for (i = 2; i < N - 1; i++) { var o = P[i], e = P[i - 1], w = o[4]; T.push(o[0] + o[2] * w, o[1] + o[3] * w, e[0] + e[2] * (w + 6) - o[5] * 5, e[1] + e[3] * (w + 6), e[0] + e[2] * w * 0.9, e[1] + e[3] * w * 0.9); C.push(o[0] + o[2] * w * 0.5 - o[5] * 4, o[1] + o[3] * w * 0.5, o[0], o[1], o[0] - o[2] * w * 0.5 - o[5] * 4, o[1] - o[3] * w * 0.5); }
-    tri(g, T, GY.m);
-    g.fillStyle = GY.p; rib(1.1, -1.08); g.fillStyle = GY.k; rib(0.92, -0.94); g.fillStyle = GY.m; rib(-0.45, -0.85); g.fillStyle = GY.j; rib(0.72, 0.1, 0.18); g.fillStyle = GY.k; rib(0.42, 0.26, 0.2); g.fillStyle = GY.p; rib(0.84, 0.7);
-    if (!p.lean) { g.strokeStyle = GY.k; g.lineWidth = 1.2; g.beginPath(); for (i = 4; i < C.length; i += 6) { g.moveTo(C[i - 4], C[i - 3]); g.lineTo(C[i - 2], C[i - 1]); g.lineTo(C[i], C[i + 1]); } g.stroke(); }
-    var e = P[N], s = e[4] / 12; q = V.calmN ? 0 : sin(time * 7) * 3;
-    g.translate(e[0], e[1]); g.rotate(Math.atan2(e[2], e[5])); g.scale(s * 0.85, s);
-    tri(g, [0, -9, -16, -16 + q, 2, -4, 0, -3, -20, -6 - q, 2, 2, -2, 4, -15, 7 + q, 2, 8], GY.j); tri(g, [0, -6, -11, -11 - q, 2, 0, 0, 2, -11, 2 + q, 2, 6], GY.p);
-    three(g, a, GY.k, GY.j, function (m) { g.save(); g.translate(18, 0); g.scale(m, m); g.translate(-18, 0); pl(g, GHEAD); g.restore(); });
-    al(g, a * 0.8); fp(g, [6, -11, 24, -8, 41, -3, 24, -5, 8, -7], GY.j); fp(g, [10, 10, 34, 9.5, 22, 12.5], GY.m); al(g, a);
-    tri(g, [26, 1, 28, 4, 30, 1, 33, 0.6, 35, 3.6, 37, 0.4, 27, 6, 29.5, 3, 32, 7], GY.p); tri(g, [14, -7, 21, -9, 20, -6], GY.g); tri(g, [9, -12, 1, -18, 17, -11], GY.j);
-    g.strokeStyle = GY.p; g.lineWidth = 2; g.beginPath(); g.moveTo(10, -12); g.quadraticCurveTo(2, -22, -12, -24); g.moveTo(15, -12); g.quadraticCurveTo(9, -25, -4, -28); g.moveTo(4, -19); g.lineTo(7, -25);
-    g.moveTo(41, -2); g.quadraticCurveTo(26, 16, -10, 20 + q); g.moveTo(37, 1); g.quadraticCurveTo(22, 24, -2, 30 - q); g.lineWidth = 1.4; g.stroke();
-  });
-  al(g, 1);
-} });
+// 칼과 용은 crescent.js에서 중간 타격까지 받아 그린다.
 function guanyu(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.38, 0.6, 0.98], w: [0.26, 0.26, 0.48], k: U.km.guanyux, desc: '큰 칼을 두 번 휘두르고 칼바람 용을 보내 직선 5칸에 모두 350% (둔화된 적에게 1.3배). 밀어내고 게이지를 깎고 표식(+25%).' }
     : { beats: [0.4, 0.78], w: [0.45, 0.55], k: U.km.guanyu, desc: '큰 칼을 휘두르고 칼바람 용을 보내 직선 4칸에 모두 270% (둔화된 적에게 1.3배). 밀어내고 게이지를 깎는다.' });
-  var B = S.beats || [0.3], len = (S.len || 4) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'guanyu', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang, c.dx < -0.01 ? -1 : 1]; c.dim(last(B) + 0.6).castPose(GY.j).sfx('swoosh').light(c.ux, c.uy, 28, GY.j, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, big ? 6 : 4); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      if (!L) { c.fx('guanyu_sweep', { x: o[0], y: o[1], a: o[2], s: i % 2 ? -o[3] : o[3], r: big ? 44 : 38, dur: 0.5 }); c.sfx('slash').shake(0.16); if (!c.calm) c.lunge(c.dx, c.dy); }
-      else { c.fx('guanyu_dragon', { x: o[0], y: o[1], a: o[2], len: len, big: big, lean: c.lite, dur: big ? 1.15 : 0.95 }); c.boom('charge').shake(big ? 0.42 : 0.26).stop(big ? 0.06 : 0.03).light(c.cx, c.cy, 48, GY.j, 0.7, 0.4); if (big) c.wash(GY.k, 0.1, 0.8); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [GY.j, GY.p, GY.k], c.lite ? 3 : L ? 8 : 4, { spd: 80, up: 20, life: 0.45 }); }, 8);
-    } });
 }
 U.km.guanyu = 1.06; U.km.guanyux = 1.1;
 guanyu('w_guanyu', false); guanyu('w_guanyu_x', true);
 
+function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
 // ───────── 성진우 · 일어나라 / 임금의 땅 ─────────
 //   엇갈린 단검. 옮겨 간 자리에 옅은 그림자 웅덩이가 번지고, 투구 쓴 기사들이 차례로 일어나 한꺼번에 내달려 벤다
 var JW = { k: '#0c0814', d: '#3a2468', v: '#9a6aff', e: '#efe4ff' };
