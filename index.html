@@ -12693,6 +12693,9 @@ html body #app#app .bagact .ck[aria-checked="true"]::after { left: 16px; top: 10
 .sr-fight{background:linear-gradient(#20243a,#0a0f1e);border-top:1px solid #a58156}
 .sr-alert{min-height:21px;font-size:clamp(12px,calc(var(--vw,1vw)*3.67),14px)}
 .sr-alert.hot{border-radius:4px}
+.sr-room .sr-alert.evade{background:linear-gradient(90deg,transparent,#135354,transparent);color:#adfff3}
+.sr-room .sun-skills button.booked.riposte{border-color:#96ffee;background:linear-gradient(#186669,#0d2e38);box-shadow:inset 0 0 9px #7cffec55;color:#fff}
+.sr-room .sun-skills button.riposte small{color:#9ffff5}
 .sr-hud{margin:2px 0}
 @media(max-height:640px){.sr-fight{padding:3px 5px 5px}.sr-keys button{min-height:44px}}
 
@@ -13952,13 +13955,20 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.7.6';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.7.6';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.7.7';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.7.7';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.7.7', date: '2026-12-27', tag: '전투', title: '검은 해를 가르는 반격',
+    lead: '레이드에서 붉은 칸을 벗어날 때 공격을 골라 보세요. 피한 순간에 맞춰 챔프가 받아칩니다.',
+    items: [
+      ['변경', '회피 중에 누른 공격은 한 번만 예약돼요. 다시 누르면 취소해요. 사거리와 마나, 행동력이 맞아야 나가요. 치유와 방어는 기다리지 않고 쓸 수 있어요.'],
+      ['변경', '일식 때는 두 갈래 길로 피하세요. 보스가 다리를 건너뛰면 그 길에 불길이 돌아옵니다. 다음 일식은 길의 방향도 달라져요.'],
+      ['변경', '위험한 칸의 가장자리가 빛나고 밀려날 방향과 남은 시간이 보여요. 내가 연달아 입힌 피해는 보스 옆에 모아서 보여 줘요.']
+    ] },
   { ver: '8.7.6', date: '2026-12-27', tag: '전투', title: '바람에 남은 갓, 물 위에 핀 연꽃',
     lead: '위인 도감에서 홍길동과 심청의 기본 필살기와 각성기를 나란히 구경해 보세요.',
     items: [
@@ -150927,7 +150937,7 @@ function intro(g,w,h,t,calm){
   title(g,w,ym+min(h*.085,37),fs,light,['탑 위에 검은 해가 떴다.','“내가 지킨 땅이다. 물러서라.”','바닥이 터지기 전에 직접 움직이세요.'][idx]);
   g.restore();
 }
-D.sunArt={boss:boss,sky:sky,intro:intro};
+D.sunArt={boss:boss,sky:sky,intro:intro,eclipse:eclipse};
 })(DS);
 
 // 한빛탑 위의 검은 해. 각자 자기 챔프만 움직이고 장판은 같은 시각과 회차에서 계산한다.
@@ -150950,7 +150960,7 @@ R.stats=function(h){
   return {hp:Math.round(800+102*tier+Math.min(670,(h.hp||1)*.21)),
     power:Math.round(64+36*tier+Math.min(200,edge*.13)),radius:range>=3?8:range>=2?6:4,near:range<2};
 };
-var titles=['세 갈래 낙뢰','불타는 다리','비스듬한 섬광','검은 해의 눈','일식의 틈','두 겹의 불꽃'];
+var titles=['세 갈래 낙뢰','불타는 다리','비스듬한 섬광','검은 해의 눈','일식의 틈','되돌아온 불길'];
 // 발밑이 사거리의 중심이다. 이동은 직전 공격의 여운 뒤부터 다음 예고 직전까지만 한다.
 // 참가자 위치나 통신 순서와 무관하게 같은 순간에는 모두 같은 보스를 본다.
 var route=[[5,5],[2,7],[7,6],[5,8],[8,5],[3,6]];
@@ -150961,11 +150971,24 @@ function stand(d,i){
 }
 function stage(i){return i>=180?3:i>=66?2:1;}
 function windup(i){return stage(i)===3?1780:stage(i)===2?2110:2500;}
+// 다섯째와 여섯째는 다리를 건너뛰며 이어 친다. 두 타격 사이의 빈 시간만 앞뒤로 나눈다.
+// 여섯 수의 길이는 같아서 중간 합류, 관전, 복귀도 같은 회차를 찾는다.
+// 11단 열 명씩 20팀, 5분에 2~4 / 4~6 / 7~9번 실수할 때 16 / 12 / 8팀 격파 (h_sunraid).
+function cue(i){
+  var k=i%6,shift=(period-windup(i)-1080)/2;
+  return offset+i*period+(k===4?shift:k===5?-shift:0);
+}
+function turn(t){
+  if(t<offset)return -1;
+  var i=Math.floor((t-offset)/period);
+  return t<cue(i)?i-1:t>=cue(i+1)?i+1:i;
+}
 R.bossAt=function(d,t){
-  var i=Math.max(0,Math.floor((t-offset)/period)+1),a=stand(d,i-1),b=stand(d,i);
-  var end=offset+i*period,begin=i?end-period+windup(i-1)+520:0;
+  var i=turn(t)+1,a=stand(d,i-1),b=stand(d,i);
+  var end=cue(i),begin=i?cue(i-1)+windup(i-1)+520:0;
   var f=Math.max(0,Math.min(1,(t-begin)/(end-begin))),walk=f*f*(3-2*f);
   return {x:a.x+(b.x-a.x)*walk,y:a.y+(b.y-a.y)*walk,
+    leap:i%6===5?(f>0&&f<1?Math.sin(Math.PI*f):0):0,
     stride:walk>0&&walk<1?Math.sin(walk*Math.PI*Math.max(1,Math.abs(b.x-a.x))):0};
 };
 R.inRange=function(u,b,r){
@@ -150973,18 +150996,21 @@ R.inRange=function(u,b,r){
 };
 R.pattern=function(d,i){
   var k=i%6,phase=stage(i),o=stand(d,i),b=Math.floor(i/6)+d,mask=[],x,y;
+  var across=b%2===1,shift=Math.floor(i/6);
   for(y=4;y<H;y++)for(x=0;x<W;x++){
     var dx=x-o.x,dy=y-o.y;
-    var red=k===0?(dx+15)%5<phase+1:k===1?(dy+10)%5<(phase===3?4:3):
-      k===2?(dx+(o.x<5?dy:-dy)+24)%6<phase+2:k===3?(dx*dx+dy*dy<(phase===3?15:10))===(b%2===0):
-      k===4?Math.min(Math.abs(dx),Math.abs(x-(10-o.x)))>(phase===1?2:1):(dx+2*dy+b+25)%5<(phase===1?2:3);
+    // 일식 때 열렸던 두 길을 다음 불길이 그대로 훑는다. 다음 차례에는 가로와 세로가 바뀐다.
+    var lane=across?Math.min(Math.abs(y-6),Math.abs(y-11)):Math.min(Math.abs(x-2),Math.abs(x-8));
+    var red=k===0?(dx+15+shift)%5<phase+1:k===1?(dy+10+shift)%5<(phase===3?4:3):
+      k===2?(dx+(o.x<5?dy:-dy)+24+shift)%6<phase+2:k===3?(dx*dx+dy*dy<(phase===3?15:10))===(b%2===0):
+      k===4?lane>(phase===3?0:1):lane<=1;
     mask[y*W+x]=red;
   }
-  var at=offset+i*period;
-  return {i:i,phase:phase,k:k,name:titles[k],push:k===0||k===3?2:0,origin:o,mask:mask,at:at,hit:at+windup(i)};
+  var at=cue(i);
+  return {i:i,phase:phase,k:k,across:across,name:titles[k],push:k===0||k===3?2:0,origin:o,mask:mask,at:at,hit:at+windup(i)};
 };
 R.hazard=function(d,elapsed){
-  var i=Math.floor((elapsed-offset)/period);
+  var i=turn(elapsed);
   var p=i<0||elapsed>=length?null:R.pattern(d,i);
   return p&&p.hit<length?p:null;
 };
@@ -151005,7 +151031,7 @@ R.spawn=function(d,t){
 R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
-  while(offset+i*period<=elapsed){
+  while(cue(i)<=elapsed){
     var p=R.pattern(u.d,i++);if(elapsed<p.hit||p.hit>=length)break;
     u.tick=p.i;
     if(u.dead)continue;
@@ -151199,7 +151225,7 @@ R.combat=function(u,start,drill){
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
     var self=a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';}));
     var far=!self&&!R.inRange(u,R.bossAt(u.d,t),st.radius);
-    return {mp:mp,ap:ap,cd:cd,ult:!!ult,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
+    return {mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }
   function use(i,t){
     if(!Number.isInteger(i)||i<0||i>=ids.length||t<time||t>=R.length)return false;
@@ -151687,13 +151713,199 @@ function wrath(g,p,c,fire,t){
       g.restore();
     }
   }else if(k===2){
-    for(i=0;i<=28;i++){
-      g.beginPath();g.moveTo((i+f)*c,0);g.lineTo((i+f-15)*c,15*c);g.stroke();
+    var slope=p.origin.x<5?-1:1;
+    for(i=-14;i<=28;i++){
+      g.beginPath();g.moveTo((i+f)*c,0);g.lineTo((i+f+15*slope)*c,15*c);g.stroke();
     }
   }else if(k===3){
     for(i=0;i<4;i++)circle(g,(p.origin.x+.5)*c,(p.origin.y+.5)*c,c*(i*1.6+f*4),i%2?'#ffeda4':'#5b1940');
   }else{
-    for(i=0;i<11;i++){x=(i+.5)*c;g.fillStyle='#4c123a';g.fillRect(x-c*.3,4*c,.6*c,c*(10-7*f));}
+    g.fillStyle='#4c123a';g.strokeStyle='#fff8ad';g.lineWidth=c*.07;
+    for(i=0;i<14;i++){
+      x=(i+.5)*c;
+      if(p.across){g.fillRect(0,x-c*.42,11*c,.84*c);g.strokeRect(0,x,11*c,.02*c);}
+      else{g.fillRect(x-c*.42,4*c,.84*c,10*c);g.strokeRect(x,4*c,.02*c,10*c);}
+    }
+  }
+  g.restore();
+}
+// 낙뢰가 떨어질 줄마다 창 하나가 굳어 간다. 미리 보이는 가는 번개도 위험 칸 밖으로 나가지 않는다.
+function lances(g,p,cast){
+  for(var x=0;x<11;x++){
+    if(!p.mask[44+x])continue;
+    var start=x;
+    while(x<10&&p.mask[45+x])x++;
+    var cx=(x+start+1)/2;
+    g.save();g.translate(cx,4);
+    var w=x-start+1,beam=g.createLinearGradient(-.5*w,0,.5*w,0);
+    beam.addColorStop(0,'#47182800');beam.addColorStop(.5,'#fff3ac65');beam.addColorStop(1,'#47182800');
+    g.fillStyle=beam;g.fillRect(-.5*w,0,w,10);
+    g.beginPath();g.moveTo(0,0);
+    for(var j=1;j<=42;j++)g.lineTo(.14*Math.sin(67*j+x+cast*11)+.09*Math.sin(17*j+cast*33),j*.24);
+    g.strokeStyle='#ffe0b9bb';g.lineWidth=.038;g.stroke();
+    g.translate(0,.92+cast*.83);
+    g.fillStyle='#68152d';g.strokeStyle='#ffc689';g.lineWidth=.042;
+    g.beginPath();g.moveTo(0,.88);g.lineTo(-.32,-.32);g.lineTo(0,-.15);g.lineTo(.32,-.32);g.closePath();g.fill();g.stroke();
+    g.fillStyle='#fff9be';g.beginPath();g.moveTo(0,.88);g.lineTo(-.09,-.06);g.lineTo(0,-.9);g.lineTo(.09,-.06);g.fill();
+    g.restore();
+  }
+}
+function embers(g,cast){
+  g.fillStyle='#ff9e32ac';
+  for(var j=0;j<115;j++){
+    var x=(j*7.31)%11,y=4+(j*3.47+20-2.5*cast)%10;
+    var h=.06+.37*((j*7.13)%1);
+    g.beginPath();g.moveTo(x-.06,y);g.lineTo(x+.08,y-h);g.lineTo(x+.04,y+.04);g.fill();
+    g.fillStyle=j%3?'#fff6a5':'#ffa03c';
+  }
+}
+// 위험한 칸을 한 덩어리로 묶고 실제로 건너야 하는 경계를 굵게 그린다.
+function danger(g,p,c,cast,fire,still){
+  var k=p.k,o=p.origin,slash=o.x<5?-1:1;
+  g.save();g.scale(c,c);
+  var wall=new Path2D(),tiles=new Path2D(),seams=new Path2D();
+  function hot(x,y){return R.inside(x,y)&&p.mask[11*y+x];}
+  function edge(x,y,x1,y1,out){
+    var path=out?wall:seams;
+    path.moveTo(x,y);path.lineTo(x1,y1);
+  }
+  for(var y=4;y<14;y++)for(var x=0;x<11;x++){
+    if(!hot(x,y))continue;
+    tiles.rect(x,y,1,1);
+    edge(x,y,x+1,y,!hot(x,y-1));edge(x,y,x,y+1,!hot(x-1,y));
+    if(!hot(x+1,y))edge(x+1,y,x+1,y+1,true);
+    if(!hot(x,y+1))edge(x,y+1,x+1,y+1,true);
+  }
+  g.save();g.clip(tiles);
+  var danger=k===4?'#8f123e':k===3?'#a10e40':'#cb162d';
+  g.globalAlpha=fire?.38+.33*fire:.47+.25*cast;
+  // 몸 뒤로 이어지는 칸은 윤곽을 살리고 얼굴 위의 붉은 막만 걷는다.
+  var tint=g.createRadialGradient(o.x+.5,o.y-2.1,.42,o.x+.5,o.y-2.1,2.04);
+  tint.addColorStop(0,danger+'45');tint.addColorStop(1,danger);
+  g.fillStyle=tint;g.fillRect(0,4,11,10);
+  g.globalAlpha=1;g.lineWidth=.027;g.strokeStyle='#ffdaae65';g.stroke(seams);
+  g.lineWidth=.20;g.strokeStyle='#ff4339a5';g.stroke(wall);
+  // 칸 안의 날끝은 낙뢰와 넉백의 방향을, 불씨는 두 번째 공격의 경로를 가리킨다.
+  var slide=still?0:cast*cast;
+  if(!fire&&!still){
+    if(k===0)lances(g,p,cast);
+    if(k===1||k===5)embers(g,cast);
+  }
+  g.lineCap='round';
+  for(y=4;y<14;y++)for(x=0;x<11;x++){
+    if(!hot(x,y))continue;
+    if(k===0&&y%3!==1||k===0&&y===4||k===2&&(y+x)%3===0||k===4&&(y+x)%2===1)continue;
+    if((k===1||k===5)&&(x+y)%3!==0)continue;
+    g.save();g.translate(x+.5,y+.5);
+    if(Math.abs(o.x-x)<=1&&y<o.y)g.globalAlpha=.4;
+    if(k===0||k===3){
+      if(k===3&&(x!==o.x||y!==o.y))g.rotate(Math.atan2(o.x-x,y-o.y));
+      g.translate(0,(slide-.5)*.28);
+      g.fillStyle='#fff0bb';
+      g.beginPath();g.moveTo(-.21,-.06);g.lineTo(0,.22);g.lineTo(.21,-.06);
+      g.lineTo(0,.04);g.fill();
+      if(k===0){
+        g.strokeStyle='#ffe1b488';g.lineWidth=.039;g.beginPath();
+        g.moveTo(0,-.11);g.lineTo(0,-.47);g.stroke();
+      }
+    }else if(k===2){
+      g.rotate(-slash*Math.PI/4);
+      g.lineWidth=.055;g.strokeStyle='#fff2c5';g.beginPath();
+      g.moveTo(0,-.43);g.lineTo(0,.4);g.moveTo(.12,-.32);g.lineTo(.12,0);g.stroke();
+    }else if(k===4){
+      if(p.across)g.rotate(Math.PI/2);
+      g.fillStyle='#ffdc9a';
+      g.beginPath();g.moveTo(-.1,0);g.lineTo(0,-.32);g.lineTo(.1,0);g.lineTo(0,.32);g.fill();
+    }else{
+      var salt=(x*7+y*11)%13/13;
+      g.translate(0,still?0:.16-.34*((slide*2+salt)%1));
+      g.fillStyle='#ff933b';g.beginPath();
+      g.moveTo(-.24,.24);g.bezierCurveTo(-.4,-.03,-.1,-.1,-.12,-.45);
+      g.quadraticCurveTo(.12,-.3,.12,.01);g.lineTo(.25,-.15);
+      g.quadraticCurveTo(.31,.16,.18,.24);g.fill();
+      g.fillStyle='#ffdf87';g.beginPath();
+      g.moveTo(-.16,.18);g.quadraticCurveTo(.04,.03,-.02,-.28);
+      g.quadraticCurveTo(.29,.04,.12,.18);g.fill();
+      g.fillStyle='#fffbe3';g.fillRect(.01,.04,.068,.14);
+    }
+    g.restore();
+  }
+  g.restore();
+  g.lineWidth=.06;g.strokeStyle=fire||cast>.78?'#fff6be':'#ff9070';g.stroke(wall);
+  g.restore();
+}
+// 신호와 남은 시간은 보스가 움직이거나 연타가 들어와도 같은 자리에 둔다.
+function casting(g,p,c,cast,ms){
+  var w=Math.max(c*5.8,151),x=5.5*c,y=Math.max(12,.53*c),sec=Math.ceil(ms/100)/10;
+  var name=p.k===4?'일식의 틈  1/2':p.k===5?'되돌아온 불길  2/2':p.name;
+  g.save();g.translate(x,y);
+  g.fillStyle='#110d1eeb';g.beginPath();g.roundRect(-w/2,-11,w,23,5);g.fill();
+  g.fillStyle='#602333';g.fillRect(-w/2,10,w,4);
+  g.fillStyle=cast>.78?'#ff6653':'#ffcd70';g.fillRect(-w/2,10,w*(1-cast),4);
+  label(g,name+'   '+sec.toFixed(1)+'초',0,5,13,'#fff1d6',w-8);
+  g.restore();
+}
+// 날아갈 자리에 먼저 창끝이 꽂힌다. 착지 전에는 피해가 없어서 바닥을 붉게 칠하지 않는다.
+function jump(g,c,boss,land,f,still){
+  g.save();g.scale(c,c);g.translate(land.x+.5,land.y+.6);
+  g.lineWidth=.075;g.strokeStyle='#2a1836';g.beginPath();g.ellipse(0,0,1.26,.36,0,0,tau);g.stroke();
+  g.lineWidth=.039;g.strokeStyle='#ffda89';g.stroke();
+  if(!still){
+    var dx=boss.x-land.x,dy=boss.y-land.y;
+    for(var i=-2;i<=2;i++){
+      g.strokeStyle=i?'#ffc47a85':'#fff3ad';g.lineWidth=.04;
+      g.beginPath();g.moveTo(0,0);
+      g.quadraticCurveTo(dx*.55,dy*.5-1.8*f,dx+i*.28,dy-1.6*f-i*.16);g.stroke();
+    }
+    halo(g,0,0,.8,'#ffbb48cc');
+  }
+  g.fillStyle='#fff8bd';g.beginPath();g.moveTo(0,0);g.lineTo(-.12,-.53);g.lineTo(0,-1.55);g.lineTo(.12,-.53);g.fill();
+  g.restore();
+}
+function answer(g,c,x,y,bx,by,a){
+  var dt=a.impact?a.now-a.impact.at:Infinity,ready=a.primed||a.u.focus;
+  if(ready||a.evading){
+    g.save();g.translate(x,y);g.scale(c,c);
+    g.lineWidth=.065;g.strokeStyle=ready?'#85fffc':'#b9fff2';
+    for(var i=0;i<3;i++){
+      var rad=(a.calm?0:a.time/230)+i*tau/3;
+      g.beginPath();g.arc(0,0,.73,rad,rad+1.38);g.stroke();
+    }
+    if(ready&&!a.calm)halo(g,0,0,1.22,'#39ffff85');
+    g.restore();
+  }
+  if(!a.impact||a.impact.kind!==3||a.calm||dt<0||dt>=410)return;
+  // 실제로 반격 피해가 들어간 순간에만 두 줄기가 보스 쪽을 가른다.
+  g.save();g.translate(bx,by);g.rotate(Math.atan2(y-by,x-bx));g.scale(c,c);
+  var f=dt/410,d=Math.hypot(x-bx,y-by)/c;
+  g.globalAlpha=1-f;
+  for(var side=-1;side<=1;side+=2){
+    g.fillStyle='#42ffed';
+    g.beginPath();g.moveTo(d*(1-f),0);
+    g.quadraticCurveTo(d*.41,side*(.83+f),-.96,0);
+    g.quadraticCurveTo(d*.33,side*(.5+f),d*(1-f),0);g.fill();
+  }
+  halo(g,0,0,1.2,'#8fffee');
+  g.fillStyle='#e5ffff';
+  for(i=0;i<8;i++){
+    g.rotate(Math.PI/4);g.beginPath();g.moveTo(.05,0);g.lineTo(.6,-.085);
+    g.lineTo((i%2?1:1.65)+f,0);g.lineTo(.6,.085);g.fill();
+  }
+  g.restore();
+}
+function numbers(g,c,a,x,y,bx,by){
+  var e=a.impact,v=a.wound,still=a.calm;
+  g.save();
+  if(e&&a.now-e.at<850){
+    var f=(a.now-e.at)/850,strong=e.kind===3;
+    g.globalAlpha=Math.min(1,4*(1-f));
+    var pos=bx+(bx>5.5*c?-1:1)*1.78*c;
+    label(g,(strong?'반격  ':'')+e.total.toLocaleString('ko-KR'),pos,
+      Math.max(1.77*c,by-(still?2.8:2.4+f*.8)*c),strong?19:16,strong?'#8ffff3':'#ffe69b',3.7*c);
+  }
+  if(v&&a.now-v.at<1020){
+    g.globalAlpha=1;
+    label(g,v.msg,Math.max(2*c,Math.min(x,9*c)),y-c*1.04-23,15,'#ffb995',4*c);
   }
   g.restore();
 }
@@ -151743,17 +151955,32 @@ R.field=function(cv){
     terrace(g,c,sec,calm);
     var boss=R.bossAt(u.d,a.battle?a.time:0),bossX=(boss.x+.5)*c,bossY=(boss.y+.64)*c;
     var mine=glide(u,true,a),radius=a.radius||R.stats(u.hero).radius;
-    var drum=!calm?boss.stride:0;
+    var still=calm||D.fxLite();
+    var drum=!calm?boss.stride:0,leap=calm?0:boss.leap;
+    // 서막에서 손에 쥔 해가 다시 떠오르고 도약 뒤에 꺼진다.
+    if(a.battle&&(warn||fire||p&&p.k===4)){
+      g.save();
+      var dark=p.k>=3,glow=warn?cast:fire;
+      g.fillStyle=dark?'#10071e':'#200e20';g.globalAlpha=(dark?.28:.09)+.16*glow;
+      g.fillRect(-left,-top,w,h);
+      if(dark){
+        g.globalAlpha=warn?Math.min(1,.42+2*cast):p.k===4?1:fire;
+        A.eclipse(g,5.5*c,2.2*c,c*(still?.76:.41+.46*glow),p.k===3?cast*2.45:3+sec,still);
+      }
+      g.restore();
+    }
+    var slam=calm?0:Math.sin(Math.min(1,(1-fire)*2.65)*Math.PI)*fire;
     if(a.battle){
       g.save();g.beginPath();g.rect(0,4*c,11*c,10*c);g.clip();
       g.lineWidth=3;circle(g,bossX,(boss.y+.5)*c,radius*c,'#2419219e');
       g.setLineDash([c*.34,c*.10]);g.lineWidth=1.65;circle(g,bossX,(boss.y+.5)*c,radius*c,'#ffe598');
       g.restore();
     }
+    if(p&&p.k===4&&!warn)jump(g,c,boss,R.pattern(u.d,p.i+1).origin,leap,calm);
     g.fillStyle='#120f29a8';g.beginPath();g.ellipse(bossX,bossY,c*1.85,c*.42,0,0,tau);g.fill();
     if(Math.abs(drum)>.1)halo(g,bossX+Math.sign(drum)*.72*c,bossY,c*.72,'#edb57366');
-    g.save();g.translate(bossX,bossY);g.rotate(drum*.033);
-    var lift=-Math.abs(drum)*.12*c;
+    g.save();g.translate(bossX,bossY);g.rotate(drum*.033+(p&&p.k===2&&!calm?(p.origin.x<5?1:-1)*(.115*cast-.17*slam):0));
+    var lift=(-Math.abs(drum)*.12-leap*1.48+.26*slam-(calm?0:cast*cast*.29))*c;
     if(a.drill)shadowKing(g,0,lift,c,cast,a.hit,sec);
     else A.boss(g,0,lift,4*heroSize,sec,{phase:p?p.phase:1,cast:cast,calm:calm,hit:a.hit,dead:a.fade});
     g.restore();
@@ -151762,25 +151989,8 @@ R.field=function(cv){
         if(!paintSkills)paintSkills=effects(a.fight);
         paintSkills(g,c,a.time,calm,mine,{x:boss.x,y:boss.y-1.35},warn);
       }
-      if(warn||fire){
-        for(var y=4;y<14;y++)for(var x=0;x<11;x++){
-          if(!p.mask[y*11+x])continue;
-          var px=x*c,py=y*c;
-          // 보스 상체를 통과하는 장판도 테두리와 화살표는 선명하게 유지한다.
-          var behind=y<boss.y&&y>boss.y-4&&Math.abs(x-boss.x)<1.5;
-          g.globalAlpha=behind?.43:1;
-          g.fillStyle=fire?'#ffdc8cb0':cast>.75?'#ed271fc9':'#b70c24a8';g.fillRect(px+.5,py+.5,c-1,c-1);
-          g.globalAlpha=1;g.strokeStyle=cast>.75?'#ffcc83':'#ff765f';g.lineWidth=1;g.strokeRect(px+1,py+1,c-2,c-2);
-          g.strokeStyle='#fff2cb';g.lineWidth=1.5;
-          g.beginPath();g.moveTo(px+c*.33,py+c*.42);g.lineTo(px+c*.5,py+c*.6);g.lineTo(px+c*.67,py+c*.42);g.stroke();
-        }
-      }
+      if(warn||fire)danger(g,p,c,cast,fire,still);
       if(fire&&!calm)wrath(g,p,c,fire,t);
-      if(warn){
-        var m=2.8*c,ax=bossX-m/2,ay=bossY-3.73*c;
-        g.fillStyle='#210d17';g.fillRect(ax,ay,m,5);
-        g.fillStyle='#ffbe5d';g.fillRect(ax+1,ay+1,(m-2)*(1-cast),3);
-      }
       if(fire&&p.push&&!calm){
         g.save();g.beginPath();g.rect(0,4*c,c*11,c*10);g.clip();
         g.globalAlpha=fire;g.lineWidth=3;
@@ -151790,7 +152000,7 @@ R.field=function(cv){
     }
     function player(v,own){
       var path=own?mine:glide(v,false,a),x=(path.x+.5)*c,y=(path.y+1)*c;
-      var dt=a.now-(v.shown||v.act),r=own?heroSize:heroSize*.91;
+      var dt=a.now-Math.max(v.shown||v.act||0,own?v.castAt||0:0),r=own?heroSize:heroSize*.91;
       var walking=path.f<1&&!calm&&!path.push,fly=v.hero.cls==='fly';
       var step=walking&&!fly?(path.f<.5?1:2):0;
       var pose=calm?'':path.push?'hit':own&&a.now-v.castAt<235?'cast':dt>=0&&dt<235?(v.kind===1?'atk':'cast'):'';
@@ -151808,7 +152018,7 @@ R.field=function(cv){
         label(g,unsafe?'나!':'나',x,y-c-7,12,'#ffffff',23);
       }
       var s=spr(v.hero,cache,step,pose&&!path.push?x>bossX:path.flip,pose);
-      if(pose&&!path.push) {
+      if(pose&&!path.push&&dt>=0&&dt<235){
         var ang=Math.atan2(bossY-y-c,bossX-x),lunge=c*.22*Math.sin(dt/235*Math.PI);
         x+=lunge*Math.cos(ang);y+=lunge*Math.sin(ang);
       }
@@ -151843,12 +152053,18 @@ R.field=function(cv){
       g.lineWidth=4;circle(g,tx,ty,.31*c,'#0e1d2c');g.lineWidth=2;circle(g,tx,ty,.31*c,'#8affef');
       g.fillStyle='#aefff3';g.fillRect(tx-2,ty-2,4,4);
     }
+    var hx=(mine.x+.5)*c,hy=(mine.y+.54)*c;
+    if(a.battle&&!u.dead)answer(g,c,hx,hy,bossX,bossY-c*1.72,a);
     player(u,true);
     if(a.fight&&a.fight.me.buffs.shd){
       g.lineWidth=2;circle(g,(mine.x+.5)*c,(mine.y+.5)*c,c*.64,'#82cfff');
     }
+    if(a.battle){
+      numbers(g,c,a,hx,hy,bossX,bossY);
+      if(warn)casting(g,p,c,cast,p.hit-a.time);
+    }
     if(a.note&&a.note.until>a.now){
-      label(g,a.note.msg,Math.max(c*3,Math.min(c*8,bossX)),Math.max(c*.58,bossY-c*4.03),16,a.note.color,6*c);
+      label(g,a.note.msg,Math.max(c*3,Math.min(c*8,bossX)),Math.max(c*(warn?1.75:.65),bossY-c*4.03),16,a.note.color,6*c);
     }
     g.restore();
   }
@@ -151942,7 +152158,7 @@ function poster(){
     '<div class="sr-details"><p>한국 시각 <b>21:30 대기실 · 22:00 개전 · 22:30 종료</b><br>전당에 등록한 챔프로 도전하세요. 쓰러져도 5분 뒤 다시 합류할 수 있고, 그동안 준 피해는 남아요.</p>'+
     '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상 · 단 한 자루</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
     '<button class="btn wide" data-preview>'+info.skill+' 미리 보기  〉</button><p>'+esc(info.desc)+'</p><small>'+esc(info.cost)+'<br>'+esc(info.extra)+' · 칼무덤 제외</small></div>'+
-    '<p>11단 열 명 정도가 힘을 모아 도전하세요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 보스를 따라 금빛 원 안으로 들어가세요. 걷기와 기본 공격에 행동력이 들어요. 기술은 마나를 쓰고 기본 공격은 마나를 조금 채워요. 아직 쓸 수 없는 기술을 누르면 예약하고 다시 누르면 취소해요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나면 다음 타격이 55% 강해져요.</p>'+
+    '<p>11단 열 명 정도가 힘을 모아 도전하세요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 보스를 따라 금빛 원 안으로 들어가세요. 걷기와 기본 공격에 행동력이 들어요. 기술은 마나를 쓰고 기본 공격은 마나를 조금 채워요. 아직 쓸 수 없는 기술을 누르면 예약하고 다시 누르면 취소해요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나 보스의 공격을 피하면 다음 타격이 55% 강해져요. 피하는 중에 공격을 골라 두면 회피 직후에 한 번 반격해요. 일식이 지나면 방금 피한 길에 불이 나요. 다시 움직이세요.</p>'+
     '<p>승리하면 준 피해에 비례해 돌림판의 칸이 커져요. 쓰러지거나 나간 사람도 피해를 줬다면 추첨에 들어가요. 실패하면 다음 날 같은 시간에 다시 열려요.</p></div></section>'+
     '<footer><small></small><div class="sr-actions"><button class="btn" data-practice>혼자 연습하기</button><button class="btn gold" data-join></button></div></footer>');
   face(o.querySelector('canvas'));
@@ -152084,6 +152300,7 @@ function play(net,s,rows,drill){
   var u=Object.assign({},drill?drill.me:net.me),st=R.stats(u.hero),seen=Object.create(null),sum=0,roster=[],note=null;
   var fight=R.combat(u,s.go,!!drill),me=fight.me,buttons=[],bars=[],reported=u.dmg;
   var queued=-1,thrust=null,flashes=Object.create(null),mode='',target=null,nextStep=0,lastChat=0,lastFrame=0,frame,timer,lastHit=0,ended=0,finalizing=false,win,offline=false;
+  var counterTurn=-1,impact=null,wound=null;
   var retrying=false,myConfirmed=0,back=$('[data-return]');
   back.onclick=function(){
     var now=N.now();
@@ -152096,7 +152313,7 @@ function play(net,s,rows,drill){
       if(!ok||!net.me||net.me.dead)return;
       u=Object.assign({},net.me);
       fight=R.combat(u,s.go,false);me=fight.me;reported=u.dmg;
-      queued=-1;target=null;thrust=null;note=null;nextStep=0;
+      queued=counterTurn=-1;impact=wound=null;target=null;thrust=null;note=null;nextStep=0;
       board=R.field(cv);
       say('다시 합류했어요','#92ffff');
     });
@@ -152165,14 +152382,28 @@ function play(net,s,rows,drill){
   function report(now){
     if(u.dmg===reported)return false;
     var gain=u.dmg-reported;reported=u.dmg;lastHit=u.shown=now;
-    say((u.kind===3?'반격  ':'')+fmt(gain),u.kind===3?'#74ffff':'#ffe498');
+    // 연타는 마지막 한 점으로 덮지 않고 내가 실제로 준 피해를 모아 띄운다.
+    var combo=impact&&impact.kind===u.kind&&now-impact.at<420&&impact.used===u.castAt;
+    impact={kind:u.kind,at:now,used:u.castAt,total:gain+(combo?impact.total:0)};
+    note=null;
     return true;
   }
   // 전당의 수동 조작처럼 한 기술만 기다린다. 걷기는 예약에 막히지 않는다.
+  // 직접 피하는 도중에 고른 한 수만 기다린다. 치유와 방어는 그 자리에서 쓸 수 있다.
+  function escaping(p,t){
+    return !!(p&&t<p.hit&&!u.focus&&(u.dodge===p.i||target&&R.red(p,u)&&!R.red(p,target)));
+  }
   function cast(i,t,now){
+    var p=R.hazard(s.d,t);
+    if(escaping(p,t)&&!fight.state(i,t).self){
+      counterTurn=p.i;
+      return false;
+    }
+    counterTurn=-1;
     if(!fight.use(i,t))return false;
+    // 이미 필살기를 기다리고 있다면 평타를 섞어도 그 예약은 살려 둔다.
     if(i||queued===0)queued=-1;
-    if(i)u.castAt=now;
+    u.castAt=i?now:0;
     if(!report(now))say(buttons[i].title,'#ffe9bd');
     sync(false);
     return true;
@@ -152180,7 +152411,7 @@ function play(net,s,rows,drill){
   function attack(i){
     var now=N.now(),t=now-s.go;
     if(t<0||now>=s.end||ended||u.dead||!step(now,true)||ended||u.dead)return;
-    if(queued===i)queued=-1;
+    if(queued===i)queued=counterTurn=-1;
     else if(!cast(i,t,now))queued=i;
     hud(t);
   }
@@ -152221,12 +152452,14 @@ function play(net,s,rows,drill){
       var q=fight.state(i,t),active=i===queued;
       b.disabled=!!ended||!!u.dead;
       b.classList.toggle('booked',active);
+      b.classList.toggle('riposte',active&&counterTurn>=0);
       b.classList.toggle('dim',!q.ready&&!active);
       b.classList.toggle('full',q.ult&&q.ready);
       b.setAttribute('aria-pressed',String(active));
       var tag=q.cd>0?Math.ceil(q.cd)+'초':q.ult?(me.uc>=100?'준비':Math.floor(me.uc)+'%'):
         i?(me.mp<q.mp?'마나 부족':'마나 '+q.mp):'행동 '+Math.ceil(q.ap);
       if(active)tag='예약'+(q.far?' · 거리':q.cd>0?' '+tag:me.mp<q.mp?' · 마나':me.gauge<q.ap?' · 행동':'');
+      if(active&&counterTurn>=0&&q.ready)tag='반격 예약';
       var cost=b.lastChild;if(cost.textContent!==tag)cost.textContent=tag;
     });
   }
@@ -152246,16 +152479,20 @@ function play(net,s,rows,drill){
     if(!ended){
       var old=u.tick;
       if(!u.dead)R.bounds(u,Math.min(t,s.end-s.go-1),fight).forEach(function(ev){
+        if(ev.i===counterTurn){
+          if(!ev.evade)queued=-1;
+          counterTurn=-1;
+        }
         if(ev.evade)say('회피! 다음 타격 +55%','#74ffff');
         if(ev.push){
           thrust={at:now,by:ev.push};target=null;nextStep=now+240;
         }
-        if(ev.hurt!=null)say((ev.push?ev.push+'칸 밀림  ':'')+(ev.hurt?'피해 '+Math.ceil(ev.hurt*me.mhp/st.hp):'방어!'),'#ffa09a');
+        if(ev.hurt!=null)wound={at:now,msg:(ev.push?ev.push+'칸 밀림  ':'')+(ev.hurt?'-'+fmt(Math.ceil(ev.hurt*me.mhp/st.hp)):'방어!')};
       });
       fight.advance(Math.min(t,s.end-s.go-1));
       if(u.dead&&!drill&&!u.retryAt){
         u.retryAt=(u.fell!=null?s.go+u.fell:now)+R.retryMs;
-        target=null;queued=-1;
+        target=null;queued=counterTurn=-1;
       }
       var changed=report(now);
       if(drill&&(now>=s.end||u.dead)){
@@ -152309,16 +152546,22 @@ function play(net,s,rows,drill){
       keys.hidden=!!u.dead;
     }
     if(mode==='fight'){
-      var danger=warn&&R.red(p,u),far=fight.state(0,t).far;
+      var danger=warn&&R.red(p,u),far=fight.state(0,t).far,evading=escaping(p,t)&&!danger;
+      var hint=warn?(p.k===4?'불길이 뒤따라와요':p.k===5?'마나가 줄어요':p.k===2?'행동력이 줄어요':p.push?'두 칸 밀려요':'불길이 덮쳐요'):'';
+      $('.sr-alert').classList.toggle('evade',!!(evading&&!u.dead&&!ended));
       $('.sr-alert').classList.toggle('hot',!!(danger&&!u.dead&&!ended));
       text('.sr-alert',ended?(win?'토벌 성공! 마지막 일격 확인 중':'시간 종료 · 피해 집계 중'):
         offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?'대기실 · 전투를 지켜보며 기다려 주세요':
-        warn?(danger?'피하세요!  ':'안전  ')+p.name+(p.push?' · 밀치기':p.k===2?' · 행동 감소':p.k===5?' · 마나 감소':'')+'  '+(Math.ceil((p.hit-t)/100)/10).toFixed(1)+'초':
+        danger?'피하세요!  '+hint:
+        evading?(far?'반격하려면 금빛 원 안으로 이동하세요':counterTurn>=0?'반격 예약 · 다시 누르면 취소':'지금 공격을 고르면 회피 후 반격'):
+        warn?(p.k===4?'잠시 뒤 이 길에 불이 나요':far?'안전 · 금빛 원 안에서 공격하세요':'안전 · 지금 공격하세요'):
+        p&&p.k===4?'보스가 건너뛰어요 · 두 길에서 나오세요':
         target&&me.gauge<fight.stepCost()?'행동력이 차면 계속 이동해요':far?'금빛 원 안으로 이동하세요':u.focus?'반격 준비 · 다음 타격 +55%':
         queued>=0?buttons[queued].title+' 예약 · 다시 누르면 취소':drill&&t<2000?'바닥을 눌러 이동 · 기술을 눌러 공격':'붉은 칸을 벗어나 반격하세요');
       hud(t);
     }
     return {fight:fight,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,radius:st.radius,target:target,p:p,hit:Math.max(0,1-(now-lastHit)/260),
+      impact:impact,wound:wound,primed:counterTurn>=0,evading:evading,
       calm:U.calm(),battle:mode==='fight',intro:mode==='intro',note:note,fade:win?Math.min(1,(now-ended)/1300):0};
   }
   function loop(ms){
