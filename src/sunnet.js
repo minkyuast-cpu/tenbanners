@@ -54,14 +54,14 @@ function champ(id, c) {
 }
 function saveMarker(k) { return typeof k === 'string' && /^[a-zA-Z0-9_-]{6,80}$/.test(k); }
 function readyAt(v) { return whole(v, 0, D.sunRaid.length + 10000) ? v : 0; }
-function row(id, s) {
+function row(id, s, hall) {
   if (!okId(id) || !s || s.key !== KEY || !whole(s.d, 0, 36500)) return null;
-  var start = FIRST + s.d * DAY, at = stamp(s), hero = champ(id, s.c);
+  var start = FIRST + s.d * DAY, at = stamp(s), hero = champ(id, s.c), cap = D.sunRaid.maxHp(s.d);
   if (!hero || !whole(at, start - 30000, start + DAY * 2) || !whole(s.joined, start - 30000, at + 10000) ||
-      !whole(s.x, 0, 10) || !whole(s.y, 4, 13) || !whole(s.hp, 0, 20000) || !whole(s.dmg, 0, D.sunRaid.hp) ||
+      !whole(s.x, 0, 10) || !whole(s.y, 4, 13) || !whole(s.hp, 0, 20000) || !whole(s.dmg, 0, cap) ||
       !whole(s.tick, -1, D.sunRaid.maxTick) || !whole(s.kind, 0, 3)) return null;
   var bounds = D.sunRaid.schedule(start);
-  if (s.dmg && (!whole(s.act, Math.max(bounds.go, s.joined - 10000), Math.min(bounds.end - 1, at + 10000)) || s.dmg > D.sunRaid.hp)) return null;
+  if (s.dmg && !whole(s.act, Math.max(bounds.go, s.joined - 10000), Math.min(bounds.end - 1, at + 10000))) return null;
   // 서버 시각과 공격 간격으로도 나올 수 없는 기록은 공용 체력과 추첨 양쪽에서 뺀다.
   if (s.dmg) {
     var elapsed = s.act - Math.max(bounds.go, s.joined - 10000);
@@ -69,6 +69,10 @@ function row(id, s) {
     if (s.dmg > limit || s.act > N.now() + 10000) return null;
   }
   var ct = whole(s.ct, s.joined - 10000, at + 10000) ? s.ct : 0;
+  // 전당과 같은 이름 거르개. 입장 당시 챔프는 그대로 두고 공개 지휘관 이름만 읽는다.
+  var info = hall && D.hallRow(id, { v: 1, al: hall.al, name: hall.name });
+  var owner = info && D.hallFam(info);
+  hero.own = owner && owner !== hero.name ? owner : '';
   return { id: id, hero: hero, d: s.d, joined: s.joined, at: at, x: s.x, y: s.y, hp: s.hp, dmg: s.dmg,
     fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), paid: saveMarker(s.prize), offDraw: s.offDraw === 1, heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
     retryAt: whole(s.retryAt, bounds.go, bounds.end + D.sunRaid.retryMs) ? s.retryAt : 0,
@@ -80,7 +84,7 @@ function row(id, s) {
 function rows(snap) {
   var by = Object.create(null);
   (snap.docs || []).forEach(function (doc) {
-    var h = docData(doc), r = row(doc.id, h && h.lv && h.lv.sun);
+    var h = docData(doc), r = row(doc.id, h && h.lv && h.lv.sun, h);
     if (r && (!by[r.id] || by[r.id].at < r.at)) by[r.id] = r;
   });
   return Object.keys(by).sort().map(function (k) { return by[k]; });
@@ -174,7 +178,7 @@ function assign(s, p) {
     // 마감 전에 누른 공격만, 느린 전송은 정산이 끝나기 전 10초까지만 받는다.
     var bounds = D.sunRaid.schedule(FIRST + s.d * DAY), now = N.now();
     if (now < bounds.end + 10000 && whole(p.act, Math.max(bounds.go, s.act, s.joined - 10000), Math.min(bounds.end - 1, now + 5000))) {
-      s.dmg = Math.min(D.sunRaid.hp, p.dmg);
+      s.dmg = Math.min(D.sunRaid.maxHp(s.d), p.dmg);
       s.act = p.act; if (whole(p.kind, 0, 3)) s.kind = p.kind;
     }
   }

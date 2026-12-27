@@ -144,12 +144,21 @@ function draw(){
   const hi={id:'a',hero:{},d:0,joined:start-100,dmg:Math.floor(R.hp*.75)}, lo={...hi,id:'b',dmg:R.hp-hi.dmg};
   const board=[lo,hi,{...hi,dmg:1},{...hi,id:'c',d:1},{...lo,id:'d',dmg:0},
     {...hi,id:'e',dmg:Infinity},{...hi,id:'f',hero:null},{...hi,id:'g',dmg:R.hp+1}];
-  assert.equal(R.draw([{...hi,d:1},{...lo,d:1,dmg:lo.dmg-1}],1),null);
+  assert.equal(R.maxHp(0),4250000);
+  for(const d of [1,2,365]){
+    assert.equal(R.maxHp(d),637500);
+    const team=[{...hi,d,dmg:470000},{...lo,d,dmg:167499}];
+    assert.equal(R.draw(team,d),null);
+    team[1].dmg++;
+    assert.equal(R.draw(team,d).sum,637500);
+    assert.equal(R.draw(team,d).parts[0].end,470000/637500);
+    assert.equal(R.contrib([{...hi,d,dmg:637501}],d).sum,0);
+  }
   const base=R.boltBase, left=Math.round(R.hp/20);
   assert.equal(R.bossLife(0,base),left);
   assert.equal(R.bossLife(0,base+17),left-17);
-  assert.equal(R.bossLife(1,base),R.hp-base);
-  assert.equal(R.bossLife(null,base),R.hp-base);
+  assert.equal(R.bossLife(1,base),637500-base);
+  assert.equal(R.bossLife(null,base),637500-base);
   const before={...hi,dmg:base}, last={...lo,dmg:left};
   assert.equal(R.draw([before,before,{...last,dmg:left-1}],0),null);
   const clear=R.draw([last,before,before],0);
@@ -177,7 +186,7 @@ function draw(){
   assert.equal(joined.list.length,3);
   assert.equal(R.draw([{...hi,offDraw:true,dmg:R.hp}],0).winner,null);
   assert.equal(R.draw([{...lo,paid:true},hi],0).winner.id,win.winner.id);
-  assert.equal(R.cleared([{...hi,d:1,dmg:R.hp},hi,lo]).day,0);
+  assert.equal(R.cleared([{...hi,d:1,dmg:R.maxHp(1)},hi,lo]).day,0);
   let n=0;
   for(let i=0;i<3000;i++) if(R.draw([{...hi,joined:start-i},lo],0).winner.id==='a') n++;
   assert(Math.abs(n/3000-.75)<.035);
@@ -261,12 +270,13 @@ function balance(){
     const runs=[];
     for(let i=0;i<20;i++){
       const team=groups[i].map(([hero,extra,roll])=>{seed=roll;return battle(hero,pats,err+extra,rng);});
-      let total=0,at=0;
+      let total=0,at=0,nextAt=0;
       for(const [t,n] of team.flatMap(u=>u.record).sort((a,b)=>a[0]-b[0])){
         total+=n;
         if(!at && total>=R.hp)at=t;
+        if(!nextAt && total>=R.maxHp(1))nextAt=t;
       }
-      runs.push({total,at,dead:team.reduce((a,u)=>a+u.dead,0),miss:team.reduce((a,u)=>a+u.miss,0)});
+      runs.push({total,at,nextAt,dead:team.reduce((a,u)=>a+u.dead,0),miss:team.reduce((a,u)=>a+u.miss,0)});
     }
     const avg=k=>runs.reduce((a,r)=>a+r[k],0)/runs.length;
     const won=runs.filter(r=>r.at);
@@ -274,6 +284,7 @@ function balance(){
     console.log('교전 중 5분당 예상 실수',err+'~'+(err+2),'평균 피격',(avg('miss')/10).toFixed(2),'전사',avg('dead').toFixed(2),'총 피해',Math.round(avg('total')),'평균 1인',Math.round(avg('total')/10),'승리',won.length+'/'+runs.length,'평균 격파',Math.round(won.reduce((n,r)=>n+r.at,0)/won.length/1000)||'-','초');
     if(err===2) assert(won.length>=runs.length*.75,'잘 피하는 11단 10명은 안정적으로 격파');
     if(err===4) {
+      console.log('같은 기록에서 다음 토벌의 체력까지 걸린 초 10/50/90 분위', ...[2,10,18].map(i=>runs.map(r=>r.nextAt/1000).sort((a,b)=>a-b)[i]));
       console.log('10인 피해 10/50/90 분위', ...[2,10,18].map(i=>runs.slice().sort((a,b)=>a.total-b.total)[i].total));
       assert(won.length>=runs.length*.35&&won.length<=runs.length*.70,'중간 숙련도 10인은 성공과 시간 초과 모두 가능');
       assert(won.every(r=>r.at>=R.pattern(0,180).at),'10인 기준 마지막 단계까지 진행');

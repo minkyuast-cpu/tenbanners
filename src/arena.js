@@ -152,7 +152,7 @@ DS.arenaDuel = function (a, b, o) {
   if (!D.A || !D.B) return null;
   sim.hunt = true; sim.combat = true; sim.heroId = null;
   // 전당의 기록·실시간 결투와 결과만 보는 판. 도감과 무술대회도 이 엔진을 쓴다.
-  if (o.rps || o.hall) sim.hallAscUltMul = 0.8;
+  if (o.rps || o.hall) sim.hallAscUltMul = 0.6;
   [D.A, D.B].forEach(function (u) { if (!o.raw) { u.mhp = u.hp = Math.max(1, Math.round(u.mhp * AR.hpMul * (o.hpk || 1))); } D.dmg[u.id] = 0; D.ults[u.id] = 0; u.uc = u.ult ? AR.ult0 : 0; u.gauge = 60; u.busy = 0.6 + sim.rand() * 0.3; });
   if (o.luck) { luckApply(D.A, o.luck[0], D.B); luckApply(D.B, o.luck[1], D.A); D.luck = o.luck; }      // r43 무술대회만: 기세 (1:1 대결은 o.luck 이 없어 그대로)
   var think0 = sim.think, kill0 = sim.kill;

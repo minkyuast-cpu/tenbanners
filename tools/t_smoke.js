@@ -351,6 +351,10 @@ module.exports = async (page, shot, L) => {
   A(f225.allies === 3 && f225.t >= 4, '2.2.5 save fights in the field with 3 out (' + f225.allies + ' houses, ' + f225.t + ' s)');
   await ev(() => { DS.G.sim.hunt = false; DS.G.save.opt.hunt = false; DS.ui.closeAll(); });
   const notes = await ev(() => DS.NOTES[0].ver + ' ' + DS.NOTES[0].title + ' / ' + DS.VERSION + ' / ' + DS.BUILD);
-  A(/^8\.7\.13 [^/]+ \/ 8\.7\.13 \/ 13\.7\.13$/.test(notes), 'version ' + notes);
+  // 옛 빌드가 열려도 잡아내도록 실행 중인 화면과 원본 공지를 따로 읽는다.
+  const source = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../src/notes.js'), 'utf8'), source);
+  const {VERSION, BUILD, NOTES} = source.DS;
+  A(NOTES[0].ver === VERSION && NOTES[0].title && notes === VERSION + ' ' + NOTES[0].title + ' / ' + VERSION + ' / ' + BUILD, 'version ' + notes);
   console.log('smoke done');
 };

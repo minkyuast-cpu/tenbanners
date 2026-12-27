@@ -11,15 +11,36 @@ R.demo=function(){
   return D.hallChampRow('trial',{name:a.t,cls:ch.cls,tk:tk,L:105,g:4,hp:st.hp,mp:st.mp,atk:st.atk,mag:st.mag,
     spd:Math.round(st.spd*100),r0:1,r1:1,sk:[a.sk,'cav_trample','cav_hunt'].join(',')});
 };
+// 한 번의 전송에 두 기술이 겹쳐도 앞 기술을 잃지 않는다. 기술 이름·그림은 전당의 실제 슬롯으로만 복원한다.
+function recent(list,t){
+  var last=-1;
+  if(!Array.isArray(list)||list.length>4)return [];
+  return list.filter(function(e){
+    if(!e||!whole(e.t,t)||e.t<=last||t-e.t>4200||!whole(e.i,20)||!e.i||
+        !whole(e.x,10)||!whole(e.y,13)||e.y<4)return false;
+    last=e.t;return true;
+  }).map(function(e){
+    return {t:e.t,i:e.i,x:e.x,y:e.y,cut:whole(e.cut,t)&&e.cut>=e.t?e.cut:0};
+  });
+}
 function whole(x,hi){return Number.isInteger(x)&&x>=0&&x<=hi;}
 R.readFight=function(f){
   if(!f||!whole(f.t,R.length)||!whole(f.ap,10000)||!whole(f.uc,10000)||!whole(f.mp,100000000)||
      !whole(f.slot,20)||!whole(f.used,R.length)||!whole(f.pool,5000)||!Array.isArray(f.cd)||f.cd.length>20||
      !f.cd.every(function(x){return whole(x,600000);}))return null;
-  return {t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice()};
+  return {t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice(),casts:recent(f.casts,f.t)};
 };
 R.limit=function(elapsed){
   return (1+Math.floor(elapsed/2400))*1116+(1+Math.floor(elapsed/9400))*3402;
+};
+R.skillSlots=function(me){
+  var kit=me.skills.filter(function(k,i,a){return SK[k]&&!SK[k].item&&!SK[k].ult&&a.indexOf(k)===i;});
+  var ids=[''].concat(kit);
+  if(me.ult&&SK[me.ult])ids.push(me.ult);
+  return ids;
+};
+R.selfSkill=function(a){
+  return !!(a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';})));
 };
 R.combat=function(u,start,drill){
   var h=u.hero,st=R.stats(h),unit=D.hallSpec(h,'c:hero'),monster=D.enemySpec('goblin',1,{x:5,y:2});
@@ -42,11 +63,9 @@ R.combat=function(u,start,drill){
   };
   sim.think=function(v){if(v!==me&&v!==boss)think.call(sim,v);};
   boss.aggro=true;sim.combat=true;sim.heroId=sim.leader=me.id;
-  var kit=me.skills.filter(function(k,i,a){return SK[k]&&!SK[k].item&&!SK[k].ult&&a.indexOf(k)===i;});
-  var ids=[''].concat(kit);
-  if(me.ult&&SK[me.ult])ids.push(me.ult);
+  var ids=R.skillSlots(me);
   var time=old?old.t:Math.max(join,u.returned||0),slot=old?old.slot:0,used=old?old.used:-10000;
-  var amplified=false;
+  var amplified=false,casts=old?old.casts:[];
   var pool=old?old.pool:st.power*6,events=[];
   me.busy=0;me.gauge=old?old.ap/100:60;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
   me.mp=old?Math.min(me.mmp,old.mp/100):me.mmp;
@@ -54,7 +73,7 @@ R.combat=function(u,start,drill){
   if(old)ids.forEach(function(k,i){if(k&&old.cd[i])me.cd[k]=old.cd[i]/1000;});
   sim.drain();
   function keep(){
-    return {t:time,slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
+    return {t:time,casts:recent(casts,time),slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
       uc:Math.round((me.uc||0)*100),pool:Math.floor(pool),
       cd:ids.map(function(k){return Math.max(0,Math.round((me.cd[k]||0)*1000));})};
   }
@@ -62,7 +81,17 @@ R.combat=function(u,start,drill){
   function collect(){
     var raw=pending;pending=0;
     var list=sim.drain();
-    for(var i=0;i<list.length;i++)if(events.length<160)events.push(list[i]);
+    for(var i=0;i<list.length;i++){
+      var ev=list[i];
+      if(events.length<160)events.push(ev);
+      if(ev.id!==me.id)continue;
+      if(ev.t==='skill'&&ids.indexOf(ev.sk)>0){
+        casts.push({t:time,i:ids.indexOf(ev.sk),x:u.x,y:u.y,q:ev.qid});
+        if(casts.length>4)casts.shift();
+      }else if(ev.t==='seqEnd'&&ev.cancel){
+        casts.forEach(function(e){if(e.q===ev.qid)e.cut=time;});
+      }
+    }
     if(u.dead)return;
     u.hp=me.dead?0:Math.max(1,Math.round(me.hp*st.hp/me.mhp));
     if(!u.hp){u.dead=1;return;}
@@ -71,7 +100,7 @@ R.combat=function(u,start,drill){
     var power=Math.min(st.power*(st.near?1.09:1)*raw/edge,pool);
     var dmg=Math.min(Math.round(power*(counter?1.55:1)),R.limit(time-join)-u.dmg);
     if(dmg>0){
-      amplified=counter;u.kind=counter?3:slot?2:1;u.focus=0;u.act=start+time;u.dmg+=dmg;pool-=power;
+      amplified=counter;u.kind=counter?3:slot?2:1;u.focus=0;u.act=start+time;u.dmg=Math.min(R.maxHp(drill?null:u.d),u.dmg+dmg);pool-=power;
     }
   }
   function anchor(){
@@ -132,7 +161,7 @@ R.combat=function(u,start,drill){
     var k=ids[i],a=SK[k],mp=a?price(a):0,ap=a?sim.skCost(me,a):sim.atkCost(me);
     var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
-    var self=a&&(a.tg==='ally'||a.tg==='self'&&!a.eff.some(function(e){return e.t==='dmg';}));
+    var self=R.selfSkill(a);
     var radius=reach(a),far=!self&&!R.inRange(u,R.bossAt(u.d,t),radius);
     return {radius:radius,mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }

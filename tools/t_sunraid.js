@@ -16,7 +16,7 @@ module.exports=async(p,shot,L)=>{
     D.G.quiet=true;const h=S.chars[S.hero];h.L=h.ps.L=95;D.pSync(S);
     D.hallMock({me:'testHero',docs:{}});
     S.hall={v:1,c:D.hallSnap(S,'h')};
-    const docs=window.fakeDocs={testHero:{c:S.hall.c}},readers=new Set();
+    const docs=window.fakeDocs={testHero:{c:S.hall.c,al:'물결'}},readers=new Set();
     window.now=D.sunRaid.first-1799000;D.sunNet.now=()=>window.now;
     D.OnlineBE={ts:()=>null};
     const doc=id=>({id,data:()=>docs[id],exists:!!docs[id]});
@@ -37,12 +37,12 @@ module.exports=async(p,shot,L)=>{
   A(await ev(()=>document.querySelector('.sr-share').textContent.includes('기여율 0.00%')),'대기실 기여 표시');
   await ev(()=>{
     const d=fakeDocs.testHero,peer=JSON.parse(JSON.stringify(d));
-    const c=JSON.parse(peer.lv.sun.c);c.name='갑천';
+    const c=JSON.parse(peer.lv.sun.c);c.name='갑천';peer.al='단풍';
     Object.assign(peer.lv.sun,{x:8,y:10,c:JSON.stringify(c),ct:now,chat:'같이 피하자!'});
     fakeDocs.testPeer=peer;broadcast();
   });
   await p.fill('.sr-room input','한빛탑에서 만나요');await tap('.sr-room form button:not([data-warmup])');
-  A(await ev(()=>/같이 피하자/.test(document.querySelector('.sr-talk').textContent)&&fakeDocs.testHero.lv.sun.chat==='한빛탑에서 만나요'),'서로의 채팅을 봄');
+  A(await ev(()=>/단풍의 갑천.*같이 피하자/.test(document.querySelector('.sr-talk').textContent)&&fakeDocs.testHero.lv.sun.chat==='한빛탑에서 만나요'),'서로의 채팅을 봄');
   async function move(x,y){
     const xy=await ev(()=>{
       const cv=document.querySelector('.sr-board canvas'),z=cv.getBoundingClientRect();
@@ -67,7 +67,7 @@ module.exports=async(p,shot,L)=>{
     const copy=fakeDocs.testPeer;
     for(let i=0;i<9;i++){
       const id=i?'guest'+i:'testPeer';
-      const d=fakeDocs[id]=JSON.parse(JSON.stringify(copy));
+      const d=fakeDocs[id]=JSON.parse(JSON.stringify(copy));d.al=['단풍','소나무','맑은하늘','기린','들꽃','새벽별','바다','구름','별빛'][i];
       Object.assign(d.lv.sun,{at:now,x:[0,1,3,3,4,5,7,8,9][i],y:[6,7,6,8,8,8,7,5,9][i],active:1,chat:'',ct:0});
     }
     broadcast();
@@ -112,11 +112,12 @@ module.exports=async(p,shot,L)=>{
   await go(86400000+16000);
   await ev(()=>{
     // 같은 비율의 축소 모형으로 마지막 두 타격만 전달한다.
-    DS.sunRaid.hp=6000;
+    if(document.querySelector('.sr-life b').textContent!=='637,500 / 637,500')throw Error('다음 회차 체력');
+    DS.sunRaid.hp=40000;
     const own=fakeDocs.testHero.lv.sun;
-    Object.assign(own,{dmg:Math.round(DS.sunRaid.hp*.8),act:now-1800,at:now});
+    Object.assign(own,{dmg:Math.round(DS.sunRaid.maxHp(1)*.8),act:now-1800,at:now});
     const b=fakeDocs.testPeer.lv.sun;
-    Object.assign(b,{d:1,dmg:DS.sunRaid.hp-own.dmg,act:now-500,at:now,joined:own.joined});
+    Object.assign(b,{d:1,dmg:DS.sunRaid.maxHp(1)-own.dmg,act:now-500,at:now,joined:own.joined});
     // 서로 다른 두 분기에서 당첨자와 미당첨자의 수령 화면을 모두 검사한다.
     const hero=DS.sunNet.hero();
     for(let i=0;i<100;i++){
@@ -132,6 +133,7 @@ module.exports=async(p,shot,L)=>{
   A(mine===await ev(()=>innerWidth===320),'기기마다 미리 정한 당첨 분기');
   A(await fit(),'전투 결과와 당첨자 안내');
   A(await ev(()=>document.querySelector('.sr-trophy').textContent.includes('真아수라파천검')),'추첨 후 특별 보상 공개');
+  A(await ev(()=>[...document.querySelectorAll('.sr-list b')].some(b=>b.textContent.includes('단풍의갑천'))),'돌림판 기여 목록의 지휘관과 영웅');
   await shot('winner');await tap('.sr-trophy');await sleep(320);
   A(await ev(()=>document.querySelector('.asura-preview').textContent.includes('真아수라파천무')),'보상 시연');
   await tap('.asura-preview .nav-exit');
@@ -142,5 +144,11 @@ module.exports=async(p,shot,L)=>{
   await tap('[data-claim]');
   await go(172800000);await tap('.hallov .sr-entry');
   A(await ev(()=>document.querySelector('[data-join]').textContent.includes('결과')),'승리 후에는 다시 열리지 않음');
+  A(await ev(()=>document.querySelector('.sr-details p').textContent.includes('쓰러뜨렸어요')),'종료 후 전투 합류 안내 대신 승리 기록');
+  const paid=await ev(()=>JSON.stringify(fakeDocs));
+  await tap('[data-practice]');
+  A(await ev(()=>!!document.querySelector('.sr-drill')),'성공 뒤에도 연습 가능');
+  await tap('.sr-drill [data-close]');
+  A(paid===await ev(()=>JSON.stringify(fakeDocs)),'연습 후 수령 기록 유지');
   console.log('추첨 결과',mine?'나':'동료');
 };

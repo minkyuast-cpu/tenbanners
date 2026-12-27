@@ -857,7 +857,12 @@ P.victims = function (u, S, tiles) {
     return true;
   });
 };
-P.say = function (u, text) { if (u.shade) return; this.emit({ t: 'say', id: u.id, text: text }); };
+P.say = function (u, text, sk) {
+  if (u.shade) return;
+  var e = { t: 'say', id: u.id, text: text };
+  if (sk) e.sk = sk;      // 이름을 외치는 기술과 일반 대사를 구분한다.
+  this.emit(e);
+};
 // 기술 사용. tgt = 유닛 또는 {x,y}. 비용이 모자라면 false.
 P.cast = function (u, id, tgt, free) {
   var S = SK[id], c = this.skCost(u, S), self = this;
@@ -907,7 +912,7 @@ P.cast = function (u, id, tgt, free) {
     var ride = S.ride ? {} : null;
     tiles = this.areaTiles(u, S, tx, ty, ride);
   }
-  this.say(u, S.name);
+  this.say(u, S.name, id);
   if (S.bult && u.side === 'enemy') this.emit({ t: 'bossUlt', id: u.id, sk: id });      // 2.3.0: 큰 보스의 비기 — 화면이 보스 컷인을 띄운다
   if (S.cast) {
     var T = { id: this.nid++, u: u, sk: id, tiles: tiles, t: S.cast, dur: S.cast, c: [tx, ty] };

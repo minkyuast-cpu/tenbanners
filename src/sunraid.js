@@ -9,9 +9,11 @@ R.retryMs=300000;R.maxTick=Math.floor((length-offset)/period);
 R.hp=4250000;R.first=first;R.intro=intro;R.length=length;R.period=period;
 // 12월 27일 개입 시점에 서버가 확정한 총 피해. 개인 기록에 더하지 않고 그 뒤의 공격만 5%에서 뺀다.
 R.boltBase=365207;      // 2026-12-27T13:11:22.535Z
+// 첫날 추첨과 미수령 보상은 그날의 체력으로 다시 계산한다. 연습과 이후 회차는 처음 체력의 15%.
+R.maxHp=function(d){return d===0?R.hp:Math.round(R.hp*.15);};
 R.bossLife=function(d,sum){
   var hit=d===0&&sum>=R.boltBase?Math.max(0,R.hp-Math.round(R.hp/20)-R.boltBase):0;
-  return Math.max(0,R.hp-sum-hit);
+  return Math.max(0,R.maxHp(d)-sum-hit);
 };
 // 이전 판에서 이미 기다리던 사람도 첫날에는 같은 시각부터 다시 합류한다.
 R.returnAt=function(d,due){return d===0&&due?first+intro:due;};
@@ -39,7 +41,7 @@ function stage(i){return i>=180?3:i>=66?2:1;}
 function windup(i){return stage(i)===3?1780:stage(i)===2?2110:2500;}
 // 다섯째와 여섯째는 다리를 건너뛰며 이어 친다. 두 타격 사이의 빈 시간만 앞뒤로 나눈다.
 // 여섯 수의 길이는 같아서 중간 합류, 관전, 복귀도 같은 회차를 찾는다.
-// 11단 열 명씩 20팀, 5분에 2~4 / 4~6 / 7~9번 실수할 때 16 / 12 / 8팀 격파 (h_sunraid).
+// 첫날 개입 전 기준. 11단 열 명씩 20팀, 5분에 2~4 / 4~6 / 7~9번 실수할 때 16 / 12 / 8팀 격파 (h_sunraid).
 function cue(i){
   var k=i%6,shift=(period-windup(i)-1080)/2;
   return offset+i*period+(k===4?shift:k===5?-shift:0);
@@ -126,7 +128,7 @@ R.bounds=function(u,elapsed,combat){
 R.contrib=function(rows,d){
   var unique=Object.create(null),arr=[],sum=0;
   rows.forEach(function(r){
-    if(r.d!==d||!r.hero||!(r.dmg>0)||!r.id||!Number.isFinite(r.dmg)||r.dmg>R.hp)return;
+    if(r.d!==d||!r.hero||!(r.dmg>0)||!r.id||!Number.isFinite(r.dmg)||r.dmg>R.maxHp(d))return;
     if(!unique[r.id]||unique[r.id].dmg<r.dmg)unique[r.id]=r;
   });
   Object.keys(unique).sort().forEach(function(k){arr.push(unique[k]);sum+=unique[k].dmg;});

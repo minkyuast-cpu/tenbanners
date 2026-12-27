@@ -39,7 +39,7 @@ module.exports = async (page, shot, L) => {
         const ref = cast(r, {}, left);
         for (const mode of modes) {
           const got = cast(r, mode, left);
-          if (ref.length !== got.length || ref.some((n,i) => Math.max(1, Math.round(n*.8)) !== got[i])) {
+          if (ref.length !== got.length || ref.some((n,i) => Math.max(1, Math.round(n*.6)) !== got[i])) {
             throw Error([a.ul, left, JSON.stringify(mode), ref, got].join(' / '));
           }
           casts++; hits += got.length;
@@ -58,7 +58,7 @@ module.exports = async (page, shot, L) => {
       sim.combo = () => 1;
       sim.units.push({...B, id:'next', y:B.y+1});
       for (const id of [a.ul, a.sk, legacy, 'w_guanyu']) {
-        const want = hall && id === a.ul ? 802 : 1003, got = [];
+        const want = hall && id === a.ul ? 602 : 1003, got = [];
         sim.hurt = (t,n) => got.push([t.id,n]);
         const opt = {vs:[B], eff:[{t:'dmg',m:1}], pools:{}};
         const hit = (lo,hi) => sim.resolve(A, id, null, B, {...opt, part:{lo,hi}});

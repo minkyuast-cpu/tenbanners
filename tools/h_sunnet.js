@@ -54,7 +54,7 @@ function client(n) {
   const uid = 'player' + n;
   if (!docs[uid]) docs[uid] = { v: 1, c: champ, lvTo: null, lv: { st: 'off' } };
   const DS = {
-    sunRaid: D.sunRaid, hallRow: D.hallRow, hallChampRow: D.hallChampRow, hallLive: { me: () => ({ c: champ }) },
+    sunRaid: D.sunRaid, hallFam: D.hallFam, hallRow: D.hallRow, hallChampRow: D.hallChampRow, hallLive: { me: () => ({ c: champ }) },
     Online: { st: 'ready', db: { ...db, caller: uid }, uid }, OnlineBE: { ts: () => { const t = now; return { toMillis: () => t }; } }
   };
   const window = { firebase: { firestore: { FieldValue: { delete: () => 'deleted' } } } };
@@ -69,9 +69,11 @@ async function run() {
   const guest = client(10); guest.DS.hallLive.me = () => ({ c: champ, fr: 1 });
   await assert.rejects(guest.join(), e => e.code === 'champ');
   now--; await assert.rejects(one.join(), e => e.code === 'day'); now++;
-  docs.player1.name='새벽별';
+  docs.player1.name='새벽별';docs.player1.al='단풍';
   const party = await Promise.all(users.map(u => u.join()));
   assert.equal(docs.player1.lv.sun.offDraw,0);
+  assert.equal(one.rows.find(x=>x.id==='player1').hero.own,'단풍');
+  assert(!('al' in docs.player1.lv.sun)&&!('own' in docs.player1.lv.sun));
   assert(!('name' in docs.player1.lv.sun));
   assert.equal(party[0].me.hp, D.sunRaid.stats(party[0].me.hero).hp);
   assert.equal(one.rows.length, 10); assert.equal(writes, 10);
@@ -113,6 +115,7 @@ async function run() {
   assert.equal(await one.net.claim(0, 'slot_1'), false);
   assert.equal(await one.net.claim(0, 'slot_1', false), false);
   // 작은 체력으로 같은 기여 비율을 적용한다. 참가 보상이 먼저 지급돼도 당첨자는 바뀌지 않는다.
+  const originalHp=D.sunRaid.hp;
   D.sunRaid.hp = 28000;
   const win = D.sunRaid.draw(await one.net.read(), 0).winner;
   const winner = users.find(u => u.DS.Online.uid === win.id), duel = client(users.indexOf(winner));
@@ -144,6 +147,7 @@ async function run() {
   const patch = one.net.liveFields(db, 'other', { st: 'play', sun: 'ignore' });
   assert.ok(!('lv' in patch) && !('lv.sun' in patch)); assert.equal(patch['lv.st'], 'play'); assert.equal(patch['lv.c'], 'deleted');
   await Promise.all(party.slice(1).map(s => s.close()));
+  D.sunRaid.hp=originalHp;
   now = first + 86400000;
   await assert.rejects(one.join(1), e => e.code === 'finished');
   const retry = await loser.join(1);

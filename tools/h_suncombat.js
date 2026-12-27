@@ -19,7 +19,10 @@ function test(h,ultimate){
   f.advance(3500);
   A(f.drain().some(e=>e.t==='ult'&&e.sk===ultimate),ultimate);
   A(!f.sim.result&&Number.isFinite(u.dmg)&&u.dmg<=R.limit(3500),ultimate);
-  A(R.readFight(f.pack()),ultimate);
+  const snapshot=R.readFight(f.pack());
+  A(snapshot,ultimate);
+  const slots=R.skillSlots(D.hallSpec(h,'peer'));
+  A(snapshot.casts.some(e=>slots[e.i]===ultimate),'동료 기술 칸 '+ultimate);
   casts++;
 }
 for(const wi of Object.keys(D.WI)){

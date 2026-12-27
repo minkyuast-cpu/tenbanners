@@ -116,10 +116,11 @@ function locate(e,from,to){
   });
   return out;
 }
-function effects(fight){
+function effects(fight,peer){
   var v=new D.View(document.createElement('canvas')),last=0;
   v.setScene(fight.sim,{rows:fight.rows,theme:'moon',seed:37,pois:[],decor:[]});
   v.pace=v.spd=v.spdV=1;v.skillPreview=true;v.onScreen=function(){return true;};
+  if(peer)v.sfx=function(){};
   v.float=function(){return {};};
   return function(g,c,t,calm,from,to,warn){
     var dt=Math.max(0,Math.min(.1,(t-last)/1000));last=t;
@@ -130,7 +131,7 @@ function effects(fight){
     var events=fight.drain().filter(function(e){return /^(skill|beat|ultPulse|seqEnd|atk|hit|buff|heal|shd|gearfx)$/.test(e.t);});
     if(events.length)v.handle(events.map(function(e){return locate(e,from,to);}));
     v.skFrame(dt);
-    g.save();g.beginPath();g.rect(0,0,11*c,14*c);g.clip();if(warn)g.globalAlpha=.66;
+    g.save();g.beginPath();g.rect(0,0,11*c,14*c);g.clip();g.globalAlpha=peer?(warn?.36:.62):warn?.66:1;
     g.scale(c/16,c/16);
     v.skDraw(g,0);v.drawFx(g,dt);v.skDraw(g,1);
     g.restore();
@@ -356,6 +357,115 @@ function numbers(g,c,a,x,y,bx,by){
   }
   g.restore();
 }
+// 동료의 전당 사양으로 연출만 재생한다. 전송된 피해와 내 전투에는 손대지 않는다.
+// 한 묶음에 여러 번 시전해도 시각별로 한 번만 재생하고, 다시 들어온 순간의 지난 기술은 건너뛴다.
+function party(){
+  var seen=Object.create(null),live=[],started=false;
+  function receive(rows,t){
+    var current=Object.create(null);
+    rows.forEach(function(v){
+      if(!v.active||v.dead||v.stop||!v.fight)return;
+      current[v.id]=v;
+      var list=v.fight.casts||[],prev=seen[v.id];
+      // 전 판 동료는 마지막 기술 칸과 사용 시각만 보낸다.
+      if(!list.length&&v.fight.slot&&v.fight.used>0)
+        list=[{i:v.fight.slot,t:v.fight.used,x:v.x,y:v.y}];
+      list.forEach(function(e){
+        if(e.cut){
+          live.forEach(function(a){if(a.id===v.id&&a.t===e.t)a.cut=e.cut-e.t;});
+          return;
+        }
+        if(e.t<0||e.t>t+600||t-e.t>3400||prev!=null&&e.t<=prev)return;
+        seen[v.id]=prev=e.t;
+        if(!started)return;
+        var id=R.skillSlots(D.hallSpec(v.hero,'c:hero'))[e.i],sk=D.SKILLS[id];
+        if(!sk)return;
+        var self=R.selfSkill(sk);
+        live.push({id:v.id,hero:v.hero,t:e.t,start:t,i:e.i,x:e.x,y:e.y,sk:sk,self:self,
+          ink:self?'#7cffe4':sk.ult?'#ffda78':'#abdeff'});
+      });
+    });
+    started=true;
+    live=live.filter(function(a){return current[a.id]&&t-a.start<4000;});
+    // 동시 시전은 필살기와 가장 최근 기술부터. 각 동료에게 이름표는 한 개만 붙인다.
+    live.sort(function(a,b){return (+!!b.sk.ult)-(+!!a.sk.ult)||b.t-a.t;});
+  }
+  function paint(g,c,t,to,calm,warn){
+    var names=Object.create(null),full=0,lite=calm||D.fxLite();
+    live=live.filter(function(a){
+      var dt=t-a.start;
+      if(dt<0||dt>=4000||a.cut!=null&&dt>=a.cut)return false;
+      if(dt<1300&&!names[a.id])names[a.id]=a;
+      // 시전이 몰려도 적의 경고와 내 기술을 먼저 읽을 수 있게 한다.
+      if(!lite&&full<3){
+        if(a.paint===undefined){
+          var copy={hero:a.hero,d:0,x:5,y:5,hp:R.stats(a.hero).hp,dmg:0};
+          var f=R.combat(copy,0,true);
+          f.me.uc=f.me.gauge=100;
+          if(f.ids[a.i]&&D.SKILLS[f.ids[a.i]]===a.sk&&f.use(a.i,0)){
+            a.fight=f;a.paint=effects(f,true);
+          }else a.paint=false;
+        }
+        if(a.paint){
+          full++;
+          a.fight.advance(dt);
+          a.paint(g,c,dt,false,a,to,warn);
+        }
+      }
+      if(dt<720){
+        var x=(a.x+.5)*c,y=(a.y+.55)*c,k=calm?0:dt/720;
+        g.save();g.lineWidth=1.8;g.globalAlpha=(warn?.56:.88)*(1-k);
+        circle(g,x,y,c*(.5+k*.48),a.ink);
+        if(!calm&&!a.self&&!a.paint){
+          var bx=(to.x+.5)*c,by=(to.y+.5)*c;
+          g.strokeStyle=a.ink;g.beginPath();g.moveTo(x+(bx-x)*Math.max(0,k*2-1),y+(by-y)*Math.max(0,k*2-1));
+          g.lineTo(x+(bx-x)*Math.min(1,k*2),y+(by-y)*Math.min(1,k*2));g.stroke();
+        }
+        g.restore();
+      }
+      return true;
+    });
+    return names;
+  }
+  return {receive:receive,paint:paint};
+}
+// 이름표는 발밑과 내 위치를 비운다. 이웃한 이름표는 옆이나 위로 옮기고 짧은 선으로 잇는다.
+function tags(g,c,players,mine){
+  var blocks=[],w=11*c;
+  function box(x,y,r,h){return {x:x,y:y,r:r,h:h};}
+  function free(b){
+    return !blocks.some(function(a){return Math.abs(a.x-b.x)<a.r+b.r&&a.y<b.y+b.h&&b.y<a.y+a.h;});
+  }
+  blocks.push(box((mine.x+.5)*c,mine.y*c-21,.54*c+1,c+23));
+  players.forEach(function(p){blocks.push(box(p.x,p.y,.42*c,c));});
+  players.sort(function(a,b){return (+!!b.fx)-(+!!a.fx)||a.y-b.y;});
+  players.forEach(function(p){
+    var h=p.hero,fx=p.fx,lines=[];
+    if(h.own)lines.push([h.own+'의','#a3d5e9',10]);
+    lines.push([h.name,'#fff1c8',11]);
+    if(fx)lines.push([fx.sk.name,fx.ink,11]);
+    var width=0,height=lines.length*12+3;
+    lines.forEach(function(l){g.font='bold '+l[2]+'px sans-serif';width=Math.max(width,g.measureText(l[0]).width);});
+    var r=Math.min(46,Math.max(14,Math.ceil(width/2)+4)),b;
+    var offsets=[0,-1,1,-2,2];
+    for(var j=0;j<=2&&!b;j++)for(var i=0;i<offsets.length;i++){
+      var x=Math.max(r+1,Math.min(w-r-1,p.x+offsets[i]*r));
+      var rect=box(x,p.y-height-2-j*14,r+1,height+1);
+      if(rect.y>=27&&free(rect)){b=rect;break;}
+    }
+    if(!b)return;
+    blocks.push(b);
+    g.save();
+    if(Math.abs(b.x-p.x)>5||b.y+height<p.y-7){
+      g.strokeStyle='#f2d092a3';g.lineWidth=1;
+      g.beginPath();g.moveTo(p.x,p.y);g.lineTo(b.x,b.y+height);g.stroke();
+    }
+    g.fillStyle=fx?'#10182bf0':'#101329bd';
+    g.beginPath();g.roundRect(b.x-r,b.y,r*2,height,4);g.fill();
+    lines.forEach(function(l,i){label(g,l[0],b.x,b.y+11+12*i,l[2],l[1],r*2-5);});
+    g.restore();
+  });
+}
 R.field=function(cv){
   // 실제 판정 칸은 바뀌는 즉시 확정한다. 그림은 전장과 같은 보폭으로 직전 위치에서 따라간다.
   var walkers=Object.create(null);
@@ -374,7 +484,7 @@ R.field=function(cv){
     }
     return {x:x,y:y,flip:path.flip,f:f,push:path.push&&f<1};
   }
-  var paintSkills=null;
+  var paintSkills=null,team=party();
   var g=cv.getContext('2d'),cache=Object.create(null),left,top,cell,w,h;
   function size(){
     w=cv.clientWidth;h=cv.clientHeight;
@@ -445,7 +555,9 @@ R.field=function(cv){
     if(a.drill)shadowKing(g,0,lift,c,cast,a.hit,sec);
     else A.boss(g,0,lift,4*heroSize,sec,{phase:p?p.phase:1,cast:cast,calm:calm,hit:a.hit,dead:a.fade});
     g.restore();
+    var skillNames=Object.create(null),names=[];
     if(a.battle){
+      skillNames=team.paint(g,c,a.time,{x:boss.x,y:boss.y-1.35},calm,warn);
       bolt(g,c,bossX,bossY-c*1.4+lift,a.bolt,calm);
       if(a.fight){
         if(!paintSkills)paintSkills=effects(a.fight);
@@ -462,10 +574,11 @@ R.field=function(cv){
     }
     function player(v,own){
       var path=own?mine:glide(v,false,a),x=(path.x+.5)*c,y=(path.y+1)*c;
-      var dt=a.now-Math.max(v.shown||v.act||0,own?v.castAt||0:0),r=own?heroSize:heroSize*.91;
+      var fx=skillNames[v.id],castingNow=fx&&a.time-fx.start<235;
+      var dt=castingNow?a.time-fx.start:a.now-Math.max(v.shown||v.act||0,own?v.castAt||0:0),r=own?heroSize:heroSize*.91;
       var walking=path.f<1&&!calm&&!path.push,fly=v.hero.cls==='fly';
       var step=walking&&!fly?(path.f<.5?1:2):0;
-      var pose=calm?'':path.push?'hit':own&&a.now-v.castAt<235?'cast':dt>=0&&dt<235?(v.kind===1?'atk':'cast'):'';
+      var pose=calm?'':path.push?'hit':castingNow||own&&a.now-v.castAt<235?'cast':dt>=0&&dt<235?(v.kind===1?'atk':'cast'):'';
       var lift=calm?0:path.push?.4*Math.sin(path.f*Math.PI):walking?.072*Math.sin(path.f*Math.PI):0;
       g.save();
       if(v.dead)g.globalAlpha=.42;
@@ -489,7 +602,7 @@ R.field=function(cv){
         g.fillStyle='#100e20';g.fillRect(x-c*.43,y-3,c*.86,4);
         g.fillStyle=own?'#4bffdd':'#eac46e';g.fillRect(x-c*.4,y-2,c*.8*Math.min(1,v.hp/R.stats(v.hero).hp),2);
       }
-      if(!a.battle&&!own)label(g,v.hero.name,x,y-c*.94,10,'#ffe2b2',c*1.9);
+      if(!own&&!v.dead)names.push({hero:v.hero,x:x,y:y-r-c*lift,fx:fx});
       g.restore();
     }
     // 같은 칸의 동료는 한 번만 그린다. 경고, 이동 표식과 나는 동료의 그림보다 앞에 놓는다.
@@ -498,9 +611,10 @@ R.field=function(cv){
       var k=v.y*11+v.x,dt=a.now-(v.shown||v.act);
       if(a.battle&&!calm&&dt>=0&&dt<480)cut(g,bossX+(v.x-5)*.18*c,bossY-c*1.72,c,v,dt,false);
       if(v.x===u.x&&v.y===u.y){glide(v,false,a);return;}
-      if(!cells[k]||cells[k].dead)cells[k]=v;
+      if(!cells[k]||cells[k].dead||skillNames[v.id])cells[k]=v;
     });
     Object.keys(cells).forEach(function(k){player(cells[k],false);});
+    tags(g,c,names,mine);
     var dt=a.now-u.shown;
     if(a.battle&&!calm&&dt>=0&&dt<480)cut(g,bossX,bossY-c*1.72,c,u,dt,true);
     if(a.aim&&!u.dead){
@@ -546,7 +660,7 @@ R.field=function(cv){
     }
     g.restore();
   }
-  return {paint:paint,point:point};
+  return {paint:paint,point:point,receive:team.receive};
 };
 var colors=['#9c354b','#235683','#88602e','#28655c','#64418a','#356a94','#9e5333','#7e4075','#376047','#494787'];
 R.wheel=function(cv,a,done){
@@ -561,7 +675,10 @@ R.wheel=function(cv,a,done){
       g.beginPath();g.moveTo(0,0);g.arc(0,0,rad,l,r);g.closePath();
       g.fillStyle=colors[i%colors.length];g.fill();g.strokeStyle='#ffd784';g.lineWidth=1.5;g.stroke();
       if(r-l>.18){
-        g.save();g.rotate((r+l)/2);label(g,b.row.hero.name,133,8,23,'#fff6df',132);g.restore();
+        var hero=b.row.hero,owner=hero.own&&r-l>.32;
+        g.save();g.rotate((r+l)/2);
+        if(owner)label(g,hero.own+'의',133,-4,18,'#cdefff',126);
+        label(g,hero.name,133,owner?19:8,23,'#fff6df',132);g.restore();
       }
     });
     g.lineWidth=9;circle(g,0,0,218,'#efb958');g.lineWidth=3;circle(g,0,0,226,'#fff6c3');

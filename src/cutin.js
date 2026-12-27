@@ -134,11 +134,4 @@ DS.cutinDie = function (e, sim) {
     }
   } catch (x) { if (DS.DEBUG) throw x; }
 };
-// ── 삼합기 4단계: 끝수 바로 앞 (trio.js 의 화면 사건을 감싼다 — 원래 연출이 먼저) ──
-var TU = DS.trioUI, ev0 = TU && TU.ev;
-if (ev0) TU.ev = function (e, sim) {
-  var r = ev0.apply(this, arguments);
-  try { if (e && e.t === 'trioFinPre' && (e.st || (sim && sim.tri && sim.tri.st) || 1) >= 4 && G.sim === sim) DS.cutin('trio4', { e: e, sim: sim }); } catch (x) { if (DS.DEBUG) throw x; }
-  return r;
-};
 })();

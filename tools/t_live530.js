@@ -30,7 +30,12 @@ module.exports = async function (page, shot, L) {
   A(c[0] && c[1] && c[0].role === 'host' && c[1].role === 'guest' && c[0].seed === c[1].seed && c[0].seed > 0, 'both open the arena for the same fight (seed ' + (c[0] && c[0].seed) + ')');
   c = await Promise.all([until(0, () => document.querySelectorAll('.ar-ctl.lv .lvk').length >= 3 ? [...document.querySelectorAll('.ar-ctl.lv .lvk b')].map(b => b.textContent) : null, 8000), until(1, () => document.querySelectorAll('.ar-ctl.lv .lvk').length >= 3 ? [...document.querySelectorAll('.ar-ctl.lv .lvk b')].map(b => b.textContent) : null, 8000)]);
   A(c[0] && c[1] && c[0].indexOf('자동') >= 0 && c[1].indexOf('자동') >= 0 && c[0].join() !== c[1].join(), 'each side gets buttons for its own champ: ' + JSON.stringify(c));
-  await L.sleep(900);
+  // 단추는 입장 연출 때 먼저 생긴다. 실제 조작은 양쪽 begin()이 끝난 뒤에 보낸다.
+  const ready = await Promise.all([0, 1].map(i => until(i, () => {
+    const session = DS.liveDbg();
+    return !!(session && session.core && session.D && session.D.A && session.D.B);
+  }, 6000)));
+  A(ready.every(Boolean), 'both players have entered the fight');
   await shot('fight_a'); await shot2('fight_b');
   // ② 조작: 기술 예약 · 이동 · 자동. 두 창의 싸움이 같은 걸음으로 간다
   await page.click('.ar-ctl.lv .lvk[data-op="k"][data-i="1"]');

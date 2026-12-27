@@ -920,8 +920,10 @@ function cut(e, sim) {
   var sg = document.getElementById('s-game'); if (!sg) return;
   var el = document.getElementById('triocut'); if (!el) { el = document.createElement('div'); el.id = 'triocut'; el.setAttribute('aria-hidden', 'true'); sg.appendChild(el); }
   var ord = e.order || [], top = document.getElementById('top');
-  el.className = 'tc-' + (e.cut || 'row') + ' st' + e.st + (e.solo ? ' solo' : '');
-  el.innerHTML = '<div class="tcb"><span class="tcp">' + ord.map(function (c, i) { return '<i class="tcf" style="--c:' + PAL[c][0] + ';--i:' + i + '"></i>'; }).join('') + '</span><span class="tct"><small>' + esc(TT.skill + ' · ' + e.title + ' · ' + (e.solo ? '혼자' : e.st + '단계')) + '</small><b>' + esc(e.name) + '</b><em>' + esc(e.shout || '') + '</em></span></div>';
+  var solo = e.solo && soloAsc(sim.byId[e.solo]);
+  var label = solo ? '11단 ' + solo.t + ' · 혼자 삼합' : TT.skill + ' · ' + e.title + ' · ' + e.st + '단계';
+  el.className = (solo ? 'solo' : 'tc-' + (e.cut || 'row')) + ' st' + e.st;
+  el.innerHTML = '<div class="tcb"><span class="tcp">' + ord.map(function (c, i) { return '<i class="tcf" style="--c:' + PAL[c][0] + ';--i:' + i + '"></i>'; }).join('') + '</span><span class="tct"><small>' + esc(label) + '</small><b>' + esc(e.name) + '</b><em>' + esc(e.shout || '') + '</em></span></div>';
   var fs = el.querySelectorAll('.tcf'), us = sim.tri ? sim.tri.cls : [];
   ord.forEach(function (c, i) { var u = sim.trioMem(c), cv = u ? sprOf(u) : null; if (cv && fs[i]) fs[i].appendChild(cv); });
   if (top) { var tr = top.getBoundingClientRect(), sr = sg.getBoundingClientRect(); el.style.top = Math.max(4, Math.round(tr.bottom - sr.top + 4)) + 'px'; }
@@ -1041,7 +1043,14 @@ UI.ev = function (e, sim) {
       e.ids.forEach(function (id, i) { var p = posOf(V, sim, id); if (p) c.fx('beam', { x0: p[0], y0: p[1], x1: e.x, y1: e.y, w: 1 + (st >> 1), c: K.P[i] ? K.P[i][0] : '#ffffff', c2: '#ffffff', dur: e.dur + 0.1, d: i * 0.06 }); });
       c.fx('sigil', { x: e.x, y: e.y, r: 16 + st * 5, sides: st >= 3 ? 6 : 3, skip: st >= 3 ? 2 : 1, c: K.P[0][0], c2: K.P[1][1], spin: 2, dur: e.dur + 0.4 });
       c.light(e.x, e.y, 20 + st * 6, K.P[2][1], 0.5, e.dur + 0.3);
-      if (st >= 4) { plate(e); c.dim(e.dur + 0.6); c.shake(0.2); A('bossIn'); }
+      if (st >= 4) {
+        // 혼자 삼합은 시작할 때 위쪽에 한 번만. 세 사람의 끝수는 이름판과 컷인을 함께 띄운다.
+        if (!(T && T.solo)) {
+          plate(e);
+          if (DS.cutin && g.sim === sim) DS.cutin('trio4', { e: e, sim: sim });
+        }
+        c.dim(e.dur + 0.6); c.shake(0.2); A('bossIn');
+      }
       else if (st >= 3) c.streak(4, -0.6, K.P[0][1], 0.5, 0.25);
       break;
     case 'trioFin':

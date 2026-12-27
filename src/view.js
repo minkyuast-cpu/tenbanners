@@ -753,6 +753,10 @@ function skidMark(g,v) {
   }
   g.restore();
 }
+// 본편 11단 필살기는 위쪽 컷인에서 이름을 읽는다. 시전 외침과 타격 이름표 모두 같은 기준을 쓴다.
+function fieldCutName(view, u, S) {
+  return S && DS.G && view === DS.G.view && !u.shade && DS.ascUltJob(S);
+}
 V.handle1 = function (e, sim, volley) {
   var self = this;
   (function () {
@@ -887,7 +891,7 @@ V.handle1 = function (e, sim, volley) {
           var hostile = HOSTILE_FX[e.fx], cm = calmFx();
           if (!cm && !sg) { self.hitStop(hostile ? 0.05 : 0.03); self.shake = Math.max(self.shake, hostile ? 0.14 : 0.06); }      // 제 연출이 있는 기술은 멈칫 · 흔들림 · 번쩍임을 제 단계 예산으로 정한다
           if (!sg) { self.flashA = Math.max(self.flashA, (hostile ? 0.06 : 0.04) * (cm ? 0.5 : 1)); self.flashC = (FXC[e.fx] || FXC.slash)[0]; }
-          var SN = DS.SKILLS && DS.SKILLS[e.sk]; if (SN && SN.name) self.float(ux, uy, (echo ? echo+' · ' : '')+SN.name, '#fff3c4', { dy: -14, life: 1, call: true });
+          if (SU && SU.name && !fieldCutName(self, u, SU)) self.float(ux, uy, (echo ? echo+' · ' : '')+SU.name, '#fff3c4', { dy: -14, life: 1, call: true });
         }
         break;
       case 'ride':
@@ -907,7 +911,7 @@ V.handle1 = function (e, sim, volley) {
           }
         }
         break;
-      case 'say': if (on) self.float(ux, uy, e.text, u.side === 'ally' ? '#fff3c4' : '#ffb0bc', { dy: -8, life: 1.1 }); break;
+      case 'say': if (on && !fieldCutName(self, u, e.sk && DS.SKILLS[e.sk])) self.float(ux, uy, e.text, u.side === 'ally' ? '#fff3c4' : '#ffb0bc', { dy: -8, life: 1.1 }); break;
       case 'aura': if (v && on && (e.r || 2) < 2) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.4, c: '#9ef08a', r: 14 }); break; }      // 곁 1칸: 작은 고리만 (연환권마다 소리를 내지 않는다)
         if (v && on) { self.rings.push({ x: v.x, y: v.y, t: 0, dur: 0.55, c: '#9ef08a', r: (e.r || 2) * 15 }); self.rings.push({ x: v.x, y: v.y, t: -0.12, dur: 0.5, c: '#fff6d0', r: (e.r || 2) * 10 }); self.burst(v.x, v.y, ['#9ef08a', '#fff6d0'], 6, { up: 22, grav: -20, spd: 12, life: 0.7, spread: 20 }); self.sfx('heal'); } break;      // 2.2.5 기공: 둘레가 낫는다
       case 'tacShot':
