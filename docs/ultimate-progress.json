@@ -33,5 +33,12 @@
   {"id":"mulan","cls":"cav","version":"8.7.16"},
   {"id":"jumong","cls":"arc","version":"8.7.16"},
   {"id":"zhangfei","cls":"pike","version":"8.7.16"},
-  {"id":"euljimundeok","cls":"mag","version":"8.7.16"}
+  {"id":"euljimundeok","cls":"mag","version":"8.7.16"},
+  {"id":"yisunsin","cls":"mar","version":"8.7.17"},
+  {"id":"seondeok","cls":"mon","version":"8.7.17"},
+  {"id":"kimyusin","cls":"inf","version":"8.7.17"},
+  {"id":"sejong","cls":"mag","version":"8.7.17"},
+  {"id":"gwanggaeto","cls":"cav","version":"8.7.17"},
+  {"id":"choemuseon","cls":"arc","version":"8.7.17"},
+  {"id":"leonidas","cls":"pike","version":"8.7.17"}
 ]

@@ -33,6 +33,7 @@ function ult(sid, big, who, o) {
   if (o.combo) U.combo(sid, o.combo);
   var B = S.beats || [S.fall ? S.fall.delay : 0.45], L = B.length - 1;
   X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain,
+    pulse: o.pulse, cancel: o.cancel, motion: o.motion,
     cast: function (c) {
       if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
       c.s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang;
@@ -287,25 +288,15 @@ function gojo(sid, big) {
 gojo('w_merlin', false); gojo('w_merlin_x', true);
 
 // ───────── 세종대왕 · 훈민정음 / 집현전의 밤 ─────────
-//   글자의 모양과 종류는 그대로 (wi_fx.js 의 활자와 글자). 두루마리가 크게 펼쳐지고, 땅에 네모 판이 서며 활자 비가 쏟아지고, 같은 글자가 아군마다 내려앉는다
-var SJ = { gold: '#ffd870', red: '#c0303a', pale: '#fff6d8', ink: '#2a2228' };
-function sjPut(c, m, x, y, big, o) { o.x = x; o.y = y; o.m = m; o.up = big; o.still = c.calm; o.lean = c.lite; o.dx = c.dx; o.dy = c.dy; o.bx = (c.ux - x) * 16; o.by = (c.uy - y) * 16; o.tx = (c.cx - x) * 16; o.ty = (c.cy - y) * 16; o.reach = 16; return c.fx('wi_h_sejong', o); }
+// 글자가 찍히는 시각은 다음 타격이 실제로 들어오는 때다. 이동으로 집중이 깨지면 종이도 거둔다.
 function sejong(sid, big) {
-  ult(sid, big, 'sejong', { col: SJ.gold, pose: 'rise',
-    cast: function (c) {
-      sjPut(c, 0, c.ux, c.uy, big, { dur: big ? 2.2 : 1.7, sf: 0.5 });
-      c.ring(c.ux, c.uy, big ? 34 : 24, SJ.gold, { inv: 1, dur: 0.4 }).ring(c.ux, c.uy, big ? 46 : 32, SJ.red, { inv: 1, dur: 0.5, d: 0.1 });
-      if (big) c.wash('#2a1a3a', 0.1, 1.6);
-    },
-    beat: function (c, i, last, T) {
-      var x = c.cx, y = c.cy, k = 0, me = c.u, us = c.V && c.V.sim ? c.V.sim.units : [];
-      sjPut(c, 1, x, y, big, { dur: 1.7, sf: 0.62 }); if (big) sjPut(c, 1, x + 0.6, y - 0.3, 1, { dur: 1.7, d: 0.32, sf: 0.62 });
-      c.fx('sigil', { x: x, y: y, r: big ? 46 : 34, sides: 4, c: SJ.gold, dur: 1.6 }); c.fx('sigil', { x: x, y: y, r: big ? 30 : 22, sides: 4, c: SJ.red, spin: -1, dur: 1.4 });
-      c.fx('shock', { x: x, y: y, r: big ? 52 : 38, c: SJ.gold, c2: SJ.red, w: 2, dur: 0.6 }); c.boom('runeTick').shake(big ? 0.3 : 0.2).light(x, y, 50, SJ.gold, 0.85, 0.6);
-      c.at(0.45, function () { c.boom('holy').fx('shock', { x: x, y: y, r: big ? 64 : 46, c: SJ.pale, c2: SJ.gold, w: 1, thin: 1, dur: 0.6 }); c.burst(x, y - 0.4, [SJ.gold, SJ.pale, SJ.red], big ? 16 : 10, { spd: 40, up: 40, grav: -10, life: 0.8 }); });
-      for (var j = 0; j < us.length && k < 8; j++) { var v = us[j], p; if (v === me || v.dead || !me || v.side !== me.side || !(p = c.pos(v.id))) continue; c.fx('wi_glyph', { x: p[0], y: p[1], gi: k, h: 40, c: k % 2 ? SJ.gold : SJ.pale, d: 0.2 + k * 0.05, dur: 0.9 }); if (big) c.ring(p[0], p[1], 12, SJ.gold, { d: 0.6 + k * 0.05, dur: 0.4 }); k++; }
-      if (big) c.flash(SJ.pale, 0.08);
-    } });
+  ult(sid, big, 'sejong', { col: '#ffce61', pose: 'rise',
+    motion: big ? '스물여덟 활자를 맞춰 동료에게 나누기' : '네 번 찍어 완성하는 훈민정음',
+    cast: function (c) { DS.printshop.open(c, big); },
+    pulse: function (c) { DS.printshop.press(c, false); },
+    beat: function (c, i, last) { DS.printshop.press(c, last); },
+    cancel: function (c) { DS.printshop.stop(c); }
+  });
 }
 sejong('w_sejong', false); sejong('w_sejong_x', true);
 

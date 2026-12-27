@@ -1,6 +1,6 @@
 // 명품 필살기 (q): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
-//   장보고 = 항구를 잇는 돛배, 레오니다스 = 낭떠러지 사이 좁은 길의 방패벽과 튕겨 나는 화살 비, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
+//   장보고 = 항구를 잇는 돛배, 레오니다스 = 창 사이에 맞물리는 청동 방패, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
 //   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 청동 방패와 두 말, 서산대사 = 도는 염주와 피는 연꽃,
 //   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 말려 부서지는 파도를 가르는 뱃머리와 뒤따르는 배 셋, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 큰 활과 바람 길 끝의 섬광
 var DS = globalThis.DS = globalThis.DS || {};
@@ -52,53 +52,19 @@ function jangbogo(sid, big) {
 }
 jangbogo('w_jangbogo', false); jangbogo('w_jangbogo_x', true);
 
-// ───────── 레오니다스 · 위아래 층진 바위 낭떠러지 사이의 좁은 길을 둥근 방패벽이 막는다. 하늘에서 화살 비가 쏟아져 방패에 튕기고, 창벽이 한 걸음 내딛는다 (각성은 붉은 망토가 날린다) ─────────
-var LN = { bronze: '#a8702a', bdk: '#2e1a06', bhi: '#f0c070', red: '#b8241e', rock: '#6a5e52', rock2: '#86786a', rdk: '#221c18', rhi: '#c0b29c', arrow: '#2a2420', fea: '#e8e0d0' };
-X.kind('leo_pass', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅 쪽에 그려 사람들이 그 앞에 선다. 층마다 안쪽 끝이 들쭉날쭉한 바위 결
-  var a = X.env(f, 0.06, 0.25), gap = 52 - 26 * out(u01(f / 0.3)), k, j, i, P;
-  function fill(m, col, k) { g.fillStyle = col; g.beginPath(); g.moveTo(P[0][0], P[0][1] + m); for (var n = 1; n < P.length; n++) g.lineTo(P[n][0], P[n][1] + m); g.lineTo(x + 160, y + k * 150); g.lineTo(x - 160, y + k * 150); g.closePath(); g.fill(); }
-  for (k = -1; k <= 1; k += 2) for (j = 0; j < 4; j++) {
-    P = []; for (i = 0; i <= 16; i++) P.push([x - 160 + i * 20, y - 4 + k * (gap + j * 15 + (hs(i + j * 20 + k * 50, 7) - 0.5) * 8 + (i % 2) * 3)]);
-    g.globalAlpha = a; fill(-k * 1.8, LN.rdk, k); fill(k * 0.4, LN.rhi, k); fill(k * 2.4, j % 2 ? LN.rock : LN.rock2, k);
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('leo_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.06, 0.2), close = out(u01(f / 0.3)), step = out(u01((f - 0.66) / 0.1)) * 12, i, n = p.big ? 7 : 5, s = p.s, fx = x + s * (24 + step);
-  for (i = 0; i < n; i++) {      // 옆에서 본 길쭉한 둥근 방패, 그 위로 붉은 깃의 투구, 앞으로 내민 창 (문양 없음)
-    var t = u01(close * 1.4 - i * 0.07), oy = y - 2 + (i - (n - 1) / 2) * (44 / (n - 1)), ox = fx + s * (i % 2) * 7 + s * (1 - t) * 50;
-    g.globalAlpha = a * t; frame(g, ox - s * 2, oy - 12, s > 0 ? -0.18 : PI + 0.18, function () { g.fillStyle = LN.bdk; g.fillRect(-10 + step * 1.4, -1.2, 46, 2.4); g.fillStyle = LN.bhi; poly(g, [[36 + step * 1.4, -3.4], [45 + step * 1.4, 0], [36 + step * 1.4, 3.4]]); });
-    g.fillStyle = LN.bdk; blob(g, ox - s * 5, oy - 19, 6, 5.6); g.fill(); g.fillStyle = LN.bronze; blob(g, ox - s * 5, oy - 19, 4.8, 4.4); g.fill(); g.fillStyle = LN.bdk; g.fillRect(ox - s * 5 - 0.8, oy - 19, 1.6, 5);
-    g.fillStyle = LN.bdk; blob(g, ox, oy, 8.6, 15.6); g.fill(); g.fillStyle = LN.bronze; blob(g, ox, oy, 7.2, 14.2); g.fill(); g.fillStyle = LN.bdk; blob(g, ox, oy, 4.6, 10); g.fill(); g.fillStyle = LN.bronze; blob(g, ox, oy, 3.6, 8.8); g.fill(); g.fillStyle = LN.bhi; blob(g, ox - s * 3.6, oy - 7, 1.6, 3.4); g.fill();
-    band(g, [[ox - s * 10, oy - 20], [ox - s * 6, oy - 25.6], [ox - s * 1, oy - 23.4]], 1.2, 2.2, LN.bdk, LN.red, 0, a * t);
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('leo_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 비스듬히 쏟아진 화살이 방패에 부딪혀 튄다
-  var i, n = p.lean ? 14 : 44, s = p.s, fx = x + s * 22;
-  for (i = 0; i < n; i++) {
-    var t0 = hs(i, p.sd) * 0.5, q = (f - t0) / 0.2, hy = y - 24 + hs(i + 9, p.sd) * 44, hx = fx + s * 8, sx = hx + s * (30 + hs(i + 3, p.sd) * 50), sy = hy - 110, px, py, an, al = 1;
-    if (q < 0) continue;
-    if (q < 1) { px = sx + (hx - sx) * q; py = sy + (hy - sy) * q; an = Math.atan2(hy - sy, hx - sx); }
-    else { var b = (q - 1) * 0.2 / 0.35; if (b > 1) continue; px = hx + s * 30 * b; py = hy - 34 * b + 54 * b * b; an = b * 14 * s; al = 1 - b;
-      if (b < 0.2) { g.globalAlpha = 1 - b / 0.2; g.fillStyle = W; frame(g, hx, hy, i, function () { lens(g, -6, 6, 1.6); g.fill(); }); } }
-    g.globalAlpha = al; frame(g, px, py, an, function () { g.fillStyle = LN.arrow; g.fillRect(-13, -1.3, 22, 2.6); poly(g, [[8, -3.6], [14, 0], [8, 3.6]]); g.fillStyle = '#c8a070'; g.fillRect(-12, -0.6, 20, 1.2); g.fillStyle = '#e8ecf4'; poly(g, [[9, -2.2], [12.6, 0], [9, 2.2]]); g.fillStyle = LN.fea; poly(g, [[-13, 0], [-18, -3.6], [-9, 0], [-18, 3.6]]); });
-  }
-  g.globalAlpha = 1;
-} });
-function leonidas(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'leonidas', own: 1,
-    cast: function (c) { cast0(c, LN.bronze, 'sink', 0.3, 3); c.sfx('shieldUp'); },
-    beat: function (c) {
-      c.fx('leo_pass', { x: c.ux, y: c.uy, dur: 1.9 }); c.fx('leo_wall', { x: c.ux, y: c.uy, s: c.s0, big: big, dur: 1.7 });
-      c.fx('leo_rain', { x: c.ux, y: c.uy, s: c.s0, lean: c.lite, d: 0.25, dur: 1.1 });
-      c.at(0.3, function () { c.boom('shieldSlam').shake(0.2).stop(0.05).light(c.ux + c.s0, c.uy, 34, LN.bronze, 0.6, 0.3); });
-      c.at(0.4, function () { c.sfx('arrow'); }); c.at(0.7, function () { c.sfx('guard'); });
-      c.at(1.12, function () { c.boom('shieldSlam').sfx('shout').shake(big ? 0.34 : 0.24).stop(0.06); c.near(c.ux, c.uy, big ? 4 : 3, function (x, y) { c.burst(x, y - 0.6, [LN.red, W], 2, { spd: 20, up: 20, life: 0.4, size: 2 }); }, 6); });
-    } });
-}
-leonidas('w_leonidas', false); leonidas('w_leonidas_x', true);
+// ───────── 레오니다스 · 먼저 거는 강화에 따라 청동 방패와 창의 순서를 바꾼다.
+[false,true].forEach(function(big){
+  X.reg(DS.wiUlt('leonidas',big),{tier:big?5:4,guest:'leonidas',own:1,
+    motion:big?'붉은 창을 방패로 감싸기':'',
+    cast:function(c){
+      if(DS.WI_FXH&&DS.WI_FXH.con)DS.WI_FXH.con(c);
+      DS.shieldWall.start(c,big);
+    },
+    pulse:function(c){DS.shieldWall.ready(c,false);},
+    beat:function(c,i,last){DS.shieldWall.ready(c,last);},
+    cancel:function(c){DS.shieldWall.cancel(c);}
+  });
+});
 
 // ───────── 칭기즈 칸 · 지평선에서 말떼가 흙먼지를 일으키며 밀려오고, 말 위에서 쏜 화살이 적마다 꽂힌다 ─────────
 var GK = { horse: '#6a4228', hdk: '#2a180c', mane: '#1a120a', rider: '#3a4a6a', dust: '#c8b48a', arrow: '#2a2018', feather: '#e8e0d0' };

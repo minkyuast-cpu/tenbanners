@@ -1229,7 +1229,8 @@ P.seqStart = function (u, id, tiles, tgt, c, ride) {
 var traceWi = Object.create(null);
 ['baram','dalma','seongdol','narae','nol','onyu','bitna','muyeong',
  'achilles','jeonwoochi','arthur','seonnyeo','jangbogo','jangyeongsil','heojun',
- 'guanyu','liubei','dracula','zhugeliang','sunwukong','dokkaebi','aladdin','mulan','zhangfei'].forEach(function (id) { traceWi[id] = true; });
+ 'guanyu','liubei','dracula','zhugeliang','sunwukong','dokkaebi','aladdin','mulan','zhangfei',
+ 'yisunsin','seondeok','kimyusin','sejong','leonidas','gwanggaeto','choemuseon'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;

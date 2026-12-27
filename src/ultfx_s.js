@@ -13,7 +13,6 @@ function col(g, c, a) { g.fillStyle = c; poly(g, a); }
 function box(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function ball(g, c, x, y, r, r2) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r2 || r, 0, 0, 7); g.fill(); }
 function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6.2832); g.moveTo(x + r - w, y); g.ellipse(x, y, r - w, max(0.1, r2 - w), 0, 0, -6.2832, true); g.fill(); }
-function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
@@ -26,23 +25,7 @@ function both(fn) { fn(false); fn(true); }
 
 // 장영실의 신기전은 starclock.js에서 타격 시각에 맞춰 쏜다.
 
-// ───────── 최무선 · 불꽃과 화포 배 ─────────
-var CM = { iron: '#3c4254', dark: '#1a1c26', wood: '#7a4f2e', wood2: '#4e301c', sail: '#ece0c4', shade: '#b8a884', fire: '#ff6a2a', gold: '#ffd04e', pale: '#fff4cc', red: '#d22f2a', green: '#5fd08a', blue: '#6fb4ff', smoke: '#8c8a94' };
-// 화통: 세 개의 굵은 쇠통이 줄지어 불덩이를 쏘아 올린다
-X.kind('choem_tubes', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 9) * (1 - u01((el - p.dur + 0.25) * 4)), i, j; if (p.big) at(g, x - p.s * 4, y - 14 + (V.calmN ? 0 : sin(el * 4) * 1.4), 0, [p.s * out(el * 5), out(el * 5)], function () { g.globalAlpha = a; [[-15, 58, 30], [15, 50, 25]].forEach(function (M) { box(g, CM.wood2, M[0] - 1.4, -M[1] - 8, 2.8, M[1]); g.fillStyle = CM.shade; g.beginPath(); g.moveTo(M[0] - 3, -M[1] - 3); g.quadraticCurveTo(M[0] + M[2] + 5, -M[1] + 14, M[0] - 3, -14); g.closePath(); g.fill(); g.fillStyle = CM.sail; g.beginPath(); g.moveTo(M[0] - 3, -M[1] - 3); g.quadraticCurveTo(M[0] + M[2], -M[1] + 14, M[0] - 3, -16); g.closePath(); g.fill(); for (i = 1; i < 5; i++) { box(g, CM.wood, M[0] - 4, -M[1] + i * (M[1] - 12) / 5, M[2] * 0.62, 1.4); } col(g, CM.red, [M[0], -M[1] - 8, M[0] - 13, -M[1] - 12, M[0], -M[1] - 16]); }); col(g, CM.wood2, [-46, -16, 40, -14, 50, -22, 44, 6, 32, 14, -30, 14, -44, 2]); col(g, CM.wood, [-44, -13, 40, -11, 47, -18, 42, -2, -42, -2]); box(g, CM.wood2, -40, 2, 76, 1.6); for (i = 0; i < 4; i++) { ball(g, CM.dark, -24 + i * 17, 6, 4); } g.fillStyle = '#4d9ed0'; g.beginPath(); g.moveTo(-54, 15); for (i = 0; i < 6; i++) g.quadraticCurveTo(-45 + i * 18, 7, -36 + i * 18, 15); g.lineTo(-54, 19); g.fill(); });
-  else for (i = 0; i < 3; i++) at(g, x - p.s * (18 - i * 3), y + 2 + (i - 1) * 23, 0, [p.s, 1], function () { var b = el - p.go[i] + 0.5, kk = b > 0 ? 6 * (1 - u01(b * 4)) : 0; g.globalAlpha = a * out(el * 6 - i * 0.4); col(g, CM.wood2, [-12, 10, -4, -2, 4, 0, 6, 10]); at(g, -kk, 0, -0.6, 0.86, function () { box(g, CM.dark, -9, -7, 32, 14); box(g, '#5d6580', -8, -5.6, 30, 11); box(g, '#8f9ab8', -8, -4.4, 30, 3); for (j = 0; j < 3; j++) box(g, CM.dark, -3 + j * 8, -8, 3, 16); box(g, CM.dark, 21, -8.4, 5, 16.8); if (b > 0 && b < 0.18) { col(g, CM.fire, [26, -7, 48, 0, 26, 7, 36, 0]); col(g, CM.pale, [26, -4, 38, 0, 26, 4]); } }); });
-  for (i = 0; i < 3; i++) { var u = u01((el - p.go[i] + 0.5) / 0.5), T = p.to[i], y0 = p.big ? -10 : -20, x0 = p.big ? p.s * (-20 + i * 17) : -p.s * 4; if (u <= 0 || u >= 1) continue; for (j = 5; j >= 0; j--) { var v = max(0, u - j * 0.045), X1 = x + x0 + (T[0] - x0) * v, Y1 = y + y0 + (T[1] - y0) * v - sin(PI * v) * (p.big ? 40 : 66); g.globalAlpha = j ? 0.5 - j * 0.08 : 1; ball(g, j ? (j > 2 ? CM.smoke : CM.fire) : CM.dark, X1, Y1, (p.big ? 7 : 5.4) * (j ? 1 - j * 0.1 : 1)); if (!j) { g.fillStyle = CM.pale; star(g, X1, Y1, 9); } } if (u < 0.3 && p.big) { g.globalAlpha = 1 - u * 3; col(g, CM.fire, [x + x0, y - 14, x + x0 + p.s * 24, y - 8, x + x0, y - 3]); } } g.globalAlpha = 1;
-} });
-// 불꽃놀이처럼 피는 폭발: 가운데 둥근 불, 둘레로 휘어 떨어지는 가지. 빛깔이 저마다 다르다
-X.kind('choem_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 2.6), a = 1 - u01((f - 0.45) * 1.8), i, n = p.lean ? 9 : 14; at(g, x, y - 8, 0, 1, function () { for (i = 0; i < n; i++) { var z = i / n * PI * 2 + hs(i, 2) * 0.2, R = p.r * u * (0.8 + 0.3 * hs(i, p.sd)), dy = 16 * f * f; g.globalAlpha = a; [[p.c1, 3], [CM.pale, 1.2]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(cos(z) * R * 0.25, sin(z) * R * 0.25); g.quadraticCurveTo(cos(z - 0.08) * R * 0.7, sin(z - 0.08) * R * 0.7 - C[1], cos(z) * R, sin(z) * R * 0.85 + dy); g.quadraticCurveTo(cos(z + 0.08) * R * 0.7, sin(z + 0.08) * R * 0.7 + C[1], cos(z) * R * 0.25, sin(z) * R * 0.25); g.fill(); }); ball(g, p.c1, cos(z) * R, sin(z) * R * 0.85 + dy, 2.6 * (1 - f * 0.6)); } g.globalAlpha = a * (1 - f); ball(g, CM.fire, 0, 2, p.r * 0.5 * u); ball(g, CM.gold, 0, 2, p.r * 0.36 * u); ball(g, CM.pale, 0, 2, p.r * 0.2 * u); }); g.globalAlpha = 1; } });
-both(function (big) {
-  var O = [[-1, -0.5], [1, 0.2], [0, 0]], CL = [CM.green, CM.blue, CM.gold];
-  reg('choemuseon', big, {
-    cast: function (c) { open(c).dim(1.6).castPose(CM.fire).sfx('charge').light(c.ux, c.uy, 34, CM.fire, 0.5, 0.4); var tx = (c.cx - c.ux) * 16, ty = (c.cy - c.uy) * 16; c.fx('choem_tubes', { x: c.ux, y: c.uy, s: tx < -1 ? -1 : 1, big: big, go: [0.8, 1.0, 1.2], to: O.map(function (q) { return [tx + q[0] * 16, ty + q[1] * 16]; }), dur: 1.55 }); [0.3, 0.5, 0.7].forEach(function (t) { c.at(t, function () { c.boom('boom').shake(0.18); }); }); },
-    beat: function (c, i, last) { var x = c.cx + O[i % 3][0], y = c.cy + O[i % 3][1], cols = [CL[i % 3], CM.fire, CM.pale]; c.fx('choem_bloom', { x: x, y: y, r: (big ? 46 : 36) * (last ? 1.25 : 1), c1: CL[i % 3], lean: c.lite, dur: last ? 0.95 : 0.7 }); chips(c, cols, 3); if (!last) { c.boom('boom').shake(0.24).light(x, y, 40, CL[i % 3], 0.6, 0.25); return; } bang(c, big, 'boom', x, y, CM.gold, cols, -PI / 2, 3); c.fx('stain', { x: x, y: y + 0.3, r: big ? 36 : 30, c: '#1f0f0a', c2: CM.fire, dur: 2.2 }); if (big) { c.wash(CM.fire, 0.08, 0.7); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: 58, w: 5, c: CM.gold, dust: CM.smoke, dur: 0.5 }); } }
-  });
-});
+// 최무선의 화통과 화포 배는 firewheel.js에서 그린다.
 
 // ───────── 정평구 · 비거 ─────────
 var JP = { wood: '#8a6238', dark: '#4b3320', cloth: '#f3e8cc', shade: '#c7b48c', red: '#d2483a', blue: '#4f86c8', stone: '#8c8a86', stone2: '#5a5854', sky: '#bfe3ff', gold: '#ffd66a', warm: '#ffb648' };
@@ -68,23 +51,7 @@ both(function (big) {
   });
 });
 
-// ───────── 선덕여왕 · 첨성대와 별자리 ─────────
-var SD = { stone: '#b9b2a4', dark: '#6d6860', light: '#e2dccb', night: '#141b3c', blue: '#5c79d8', star: '#fff6c8', gold: '#ffdc72', sky: '#bcd0ff' };
-var DIP = [[-46, -10], [-29, -17], [-13, -13], [2, -3], [7, 13], [30, 17], [33, 0]];
-// 첨성대: 스물일곱 단의 돌이 아래부터 쌓인다. 창에서 빛이 나와 하늘의 별과 이어진다. 각성은 밤하늘이 펼쳐지고 국자별이 별빛을 따른다
-X.kind('seond_tower', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.06, 0.2), n = 13, i, Y = y - 13, w0; if (p.big) { var o = out(el * 2.2); g.globalAlpha = a * 0.62; g.fillStyle = SD.night; g.beginPath(); g.ellipse(x, Y - 45, 84 * o, 43 * o, 0, 0, 7); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = SD.blue; ring(g, x, Y - 45, 84 * o, 43 * o, 1.6); ring(g, x, Y - 45, 62 * o, 31 * o, 0.9); for (i = 0; i < 26; i++) { var z = i * 2.4 + (V.calmN ? 0 : el * 0.12), R = Math.sqrt((i + 1) / 27); g.globalAlpha = a * (0.5 + 0.5 * hs(i, 3)); g.fillStyle = SD.star; g.fillRect(x + cos(z) * R * 78 * o, Y - 45 + sin(z) * R * 39 * o, 1.6, 1.6); } }
-  for (i = 0; i < n; i++) { var u = out(el * 7 - i * 0.3); if (u <= 0) continue; var v = i / n, w = 17 - 9.4 * Math.pow(v, 0.75) + (i === 0 ? 3 : 0), y0 = Y - i * 3.7 - 26 * (1 - u); g.globalAlpha = a * u; box(g, SD.dark, x - w - 1, y0 - 4.8, w * 2 + 2, 5.4); box(g, SD.stone, x - w, y0 - 4, w * 2, 3.4); box(g, SD.light, x - w, y0 - 4, w * 0.9, 1.2); for (var j = 0; j < 3; j++) box(g, SD.dark, x - w + w * (0.4 + j * 0.6) + (i % 2 ? 3 : 0), y0 - 4, 0.8, 3.4); } var tp = Y - n * 3.7; if (el > 0.5) { g.globalAlpha = a; box(g, SD.dark, x - 10, tp - 4.6, 20, 5); box(g, SD.stone, x - 9, tp - 3.8, 18, 3.2); box(g, SD.dark, x - 4, Y - 33, 8, 9); box(g, SD.gold, x - 3, Y - 32, 6, 7); }
-  var b = el - 0.55; if (b > 0) { var D = p.big ? DIP : [[-34, -8], [-14, -20], [12, -14], [34, -22]], oy = tp - (p.big ? 18 : 7), q = u01(b * 1.8) * (D.length - 1); g.strokeStyle = SD.sky; g.lineWidth = 1.1; g.globalAlpha = a * 0.85; g.beginPath(); for (i = 0; i < D.length; i++) { if (i > q + 1) break; var t = min(1, q - i + 1), A = D[max(0, i - 1)]; g.lineTo(x + A[0] + (D[i][0] - A[0]) * t, oy + A[1] + (D[i][1] - A[1]) * t); } if (p.big && q >= 6) g.lineTo(x + 2, oy - 3); g.stroke(); g.fillStyle = SD.star; for (i = 0; i < D.length && i <= q; i++) star(g, x + D[i][0], oy + D[i][1], 6.4 + (V.calmN ? 0 : 1.6 * sin(el * 9 + i * 2))); g.globalAlpha = a * 0.3 * min(1, b * 4); col(g, SD.gold, [x - 3, Y - 30, x + 3, Y - 30, x + 17, oy, x - 17, oy]); } g.globalAlpha = 1;
-} });
-// 별 한 알이 긴 꼬리를 끌고 아군에게 내려와 머리 위에서 맴돈다
-X.kind('seond_star', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = u01(f * 2.6), a = 1 - u01((f - 0.72) * 3.6), X0 = p.sx * 16 + 8, Y0 = p.sy * 16, X1 = X0 + (x - X0) * X.ease(u), Y1 = Y0 + (y - 14 - Y0) * u * u; if (u < 1) { frame(g, X1, Y1, Math.atan2(y - 14 - Y0, x - X0), function () { lay(g, 0.9, SD.sky, SD.sky, SD.star, function (m) { lens(g, -34 * u - 4, 5, 2.6 * m); g.fill(); }); }); } else { g.globalAlpha = a * 0.8; g.fillStyle = SD.sky; ring(g, x, y - 14, 10, 3.4, 1.2); X1 = x + cos(f * 14) * 9; Y1 = y - 14 + sin(f * 14) * 3; } g.globalAlpha = a; g.fillStyle = SD.star; star(g, X1, Y1, 7); g.globalAlpha = 1; } });
-both(function (big) {
-  reg('seondeok', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(SD.gold).pose('rise', 0.6, 4).sfx('runeTick').light(c.ux, c.uy - 1, 44, SD.sky, 0.45, 0.7); },
-    beat: function (c) { var x = c.ux, y = c.uy, cols = [SD.star, SD.sky, SD.gold]; c.fx('seond_tower', { x: x, y: y, big: big, dur: big ? 2 : 1.65 }); [0.1, 0.24, 0.38].forEach(function (t) { c.at(t, function () { c.sfx('guard'); }); }); c.at(0.55, function () { c.sfx('starFall'); if (big) c.wash(SD.night, 0.1, 1.1); }); c.at(0.85, function () { c.boom('holy').light(x, y - 3, 44, SD.star, 0.7, 0.5); c.who(true, function (ax, ay, i) { c.at(i * 0.08, function () { c.fx('seond_star', { x: ax, y: ay, sx: x + (i % 2 ? 1.4 : -1.4), sy: y - 5.2, dur: 1.05 }); }); }, 6); }); gift(c, 1.25, cols); }
-  });
-});
+// 선덕여왕의 첨성대와 별자리는 starlens.js에서 그린다.
 
 // ───────── 안용복 · 고깃배와 두 바위섬 ─────────
 var AY = { deep: '#0f3d5e', blue: '#2b87bf', sky: '#8fdcf0', foam: '#f4fdff', wood: '#8d6239', dark: '#4a301c', cloth: '#efe6d0', skin: '#dba078', rock: '#6f675f', rock2: '#474139', moss: '#5f8f55' };

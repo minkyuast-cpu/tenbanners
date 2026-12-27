@@ -534,44 +534,17 @@ function musashi(sid, big) {
 musashi('w_musashi', false); musashi('w_musashi_x', true);
 
 // ───────── 김유신 · 갈라지는 산 ─────────
-var KM = [['#59627a', '#8792ad', '#3a4157'], ['#4d7a68', '#7fb39a', '#31523f'], ['#9a7440', '#d8ac62', '#65491f']], KG = { gold: '#ffdc6a', pale: '#fff8dc' };
-// 적의 등 뒤에서 솟는 봉우리 (한 칸 뒤에 세워 적을 가리지 않는다). 칼이 지나가면 윗동이 빗금을 따라 미끄러진다
-X.kind('kim_peak', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, u = out(el * 6), C = KM[p.pk], a = 0.9 * u01((p.dur - el) * 4), w = p.w, h = p.h * u, sl = max(0, el - p.cut) * 30, m = h * 0.5;
-  function rock() { g.fillStyle = C[2]; poly(g, [-w, 2, -w * 0.7, -h * 0.42, -w * 0.42, -h * 0.55, -w * 0.1, -h, w * 0.14, -h * 0.9, w * 0.4, -h * 0.5, w * 0.76, -h * 0.34, w, 2]); g.fillStyle = C[0]; poly(g, [-w * 0.86, 0, -w * 0.62, -h * 0.4, -w * 0.36, -h * 0.5, -w * 0.08, -h * 0.94, w * 0.06, -h * 0.5, -w * 0.05, 0]); g.fillStyle = C[1]; poly(g, [-w * 0.36, -h * 0.5, -w * 0.08, -h * 0.95, w * 0.02, -h * 0.62, -w * 0.18, -h * 0.4]); poly(g, [w * 0.3, -h * 0.4, w * 0.44, -h * 0.46, w * 0.6, -h * 0.16, w * 0.38, -h * 0.12]); }
-  g.save(); g.translate(x, y - 13); g.globalAlpha = a;
-  [0, 1].forEach(function (top) { g.save(); g.beginPath(); if (top) { g.moveTo(-90, -m + 90 * p.sl); g.lineTo(90, -m - 90 * p.sl); g.lineTo(90, -200); g.lineTo(-90, -200); } else { g.moveTo(-90, -m + 90 * p.sl); g.lineTo(90, -m - 90 * p.sl); g.lineTo(90, 30); g.lineTo(-90, 30); } g.closePath(); g.clip(); if (top) g.translate(-sl * p.s, sl * p.s * p.sl); rock(); g.restore(); });
-  if (el > p.cut) { g.translate(0, -m); g.rotate(-Math.atan(p.sl)); g.globalAlpha = a * (1 - u01((el - p.cut) * 2.5)); g.fillStyle = KG.pale; lens(g, -w * 1.2, w * 1.2, 2); g.fill(); }
-  g.restore(); g.globalAlpha = 1;
-} });
-// 산을 가르는 금빛 한 줄. 뒤로 긴 꼬리가 남아 길이 된다
-X.kind('kim_road', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(f * 7), a = f < 0.45 ? 1 : (1 - f) / 0.55, L = p.len;
-  frame(g, x, y - p.up, p.a, function () { lay(g, a, KG.gold, f < 0.12 ? W : KG.gold, KG.pale, function (m) { g.beginPath(); g.moveTo(-26, 3); g.quadraticCurveTo(L * q * 0.75, -p.w * 2.6 * m, L * q + 16, -5); g.quadraticCurveTo(L * q * 0.8, p.w * 0.9 * m, -26, 3); g.closePath(); g.fill(); }); });
-  g.globalAlpha = 1;
-} });
 function kim(sid, big) {
-  var B = big ? [0.45, 0.65, 0.85, 1.5] : [0.4, 0.58, 1.0], last0 = B.length - 1;
+  var B = big ? [0.45, 0.65, 0.85, 1.5] : [0.4, 0.58, 1.0];
   if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 4], k: 1.11, desc: '직선 5칸에 세 봉우리가 차례로 솟아 치고, 한 칼로 모두 가르며 달린다. 모두 더해 310%, 게이지를 크게 깎는다. 둘레 3칸 아군의 공격 +30% (14초). 약점: 다치지 않았을 때 세고, 체력이 절반 아래면 약하다.' }
     : { beats: B, w: [1, 1, 2.8], k: 1.1, desc: '직선 4칸에 바위가 솟아 두 번 치고, 그 바위를 가르며 달려 벤다. 모두 더해 250%, 게이지를 깎는다. 다 달린 뒤 둘레 2칸 아군의 공격 +20% (12초). 약점: 다치지 않았을 때 세고, 체력이 절반 아래면 약하다.' })) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'kimyusin', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(KG.gold).pose('sink', B[0], 4).sfx('quakeHit').light(c.ux, c.uy, 34, KG.gold, 0.5, B[0]);
-      c.at(B[last0] - 0.4, function () { c.pose('back', 0.38, 8).sfx('charge').light(c.o[0], c.o[1] - 1, 40, KG.gold, 0.7, 0.4).ring(c.o[0], c.o[1], 34, KG.gold, { inv: 1, dur: 0.36 }); c.fx('star', { x: c.o[0] + c.s * 0.2, y: c.o[1] - 1.1, s: 12, c: KG.gold, dur: 0.38 }); });
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, e = on(c, big ? 5 : 4), m = on(c, big ? 3 : 2.4);
-      if (!last) {
-        var k = big ? i : i ? 0 : 2, p = on(c, big ? 1.4 + i * 1.6 : 1.7 + i * 1.7);
-        c.fx('kim_peak', { x: p[0], y: p[1], pk: k, w: big ? 21 + i * 2 : 22, h: big ? 36 + i * 7 : 32 + i * 5, s: c.s, sl: 0.3 * c.s, cut: B[last0] - B[i] + 0.06, dur: B[last0] - B[i] + 0.5 });
-        c.sfx('quakeHit').shake(big ? 0.26 : 0.2).burst(p[0], p[1] + 0.3, ['#6b5a42', KM[k][1], KM[k][0]], big ? 9 : 8, { spd: 60, up: 76, life: 0.6, grav: 170, size: 3 }); return;
-      }
-      if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), KG.gold, 0.4, 0.5);
-      c.fx('kim_road', { x: c.o[0], y: c.o[1], a: a, up: 26, len: big ? 110 : 82, w: big ? 7 : 5, dur: big ? 0.9 : 0.65 });
-      bang(c, big, big ? 'yoruCut' : 'quakeHit', m[0], m[1], KG.pale, [KG.gold, KG.pale, KM[2][1], KM[0][1]], a, 1.2);
-      c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a, len: big ? 92 : 70, w: 2.2, c: KG.gold, c2: KG.pale, grow: 0.15, dur: 2.4 }); if (big) c.streak(8, a, KG.gold, 0.4, 0.25);
-      c.at(0.32, function () { c.ring(e[0], e[1], big ? 52 : 36, KG.gold, { dur: 0.55, rise: 6 }).sfx('buff').shake(0.14); });
-    } });
+    motion: big ? '세 깃발이 한 금관으로' : '고리자루칼로 두 바위 가르기',
+    cast: function (c) { open(c); DS.sillaBlade.start(c, big); },
+    pulse: function (c) { DS.sillaBlade.tap(c, false); },
+    beat: function (c, i, last) { DS.sillaBlade.tap(c, last); },
+    cancel: function (c) { DS.sillaBlade.cancel(c); }
+  });
 }
 kim('w_kimyusin', false); kim('w_kimyusin_x', true);
 })();

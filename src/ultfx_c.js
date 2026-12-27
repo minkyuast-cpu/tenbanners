@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 // 함께 쓰는 붓: 울퉁불퉁한 덩이(blob) · 점 목록으로 채운 다각형(fp)
@@ -17,129 +17,17 @@ function al(g, v) { g.globalAlpha = v; }
 function pl(g, P, m) { m = m || 1; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](P[i][0] * m, P[i][1] * m); g.closePath(); }
 // 굵기가 변하는 띠: 점들 P 를 따라 w(i/n) 의 반폭으로
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
-function bz(a, b, c, t) { return (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c; }
 
-// ───────── 이순신 · 학익진 / 열두 척의 바다 ─────────
-//   큰 배 셋, 용머리 배의 포, 화면 높이의 물마루. 물
-var YI = { h: '#3a2416', d: '#7a4a2a', s: '#efe4c8', sea: '#2f7fd0', f: '#e8f6ff', k: '#123a6a', r: '#ffb040' };
-var HULL = [[-14, -2], [-12, 5], [0, 7], [12, 6], [18, -2], [10, -1]], ROOF = [[-11, -2], [-6, -9], [4, -10], [10, -6], [12, -2]], DHEAD = [[12, -4], [16, -10], [22, -11], [26, -8], [22, -6], [18, -3]];
-function ship(g, s, tt) {
-  g.save(); g.scale(s, s); three(g, 1, YI.h, YI.d, function (m) { pl(g, HULL, m); });
-  if (tt) { three(g, 1, '#24402c', '#5a8a5a', function (m) { pl(g, ROOF, m); }); three(g, 1, '#5a1a0a', YI.r, function (m) { pl(g, DHEAD, m); }); g.fillStyle = '#c9d2e4'; for (var i = -2; i <= 2; i++) g.fillRect(i * 3.6 - 0.5, -9 + Math.abs(i), 1, 2.4); }
-  else { g.fillStyle = YI.d; g.fillRect(-1.2, -26, 2.4, 25); three(g, 1, '#c8b890', YI.s, function (m) { pl(g, [[0, -25], [10, -20], [12, -8], [0, -5]], m); }); }
-  g.restore();
-}
-var FLEET = [[-24, -17, 0.85], [-24, 17, 0.85], [-4, 0, 1]];
-X.kind('yisunsin_fleet', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(f * 4), a = X.env(f, 0.04, 0.14), sc = p.big ? 1.12 : 1;
-  frame(g, x, y, p.a, function () {
-    if (cos(p.a) < -0.01) g.scale(1, -1);
-    FLEET.forEach(function (o, i) {
-      var bx = o[0] * sc, by = o[1] * sc + (1 - up) * 10 + (V.calmN ? 0 : sin(time * 5 + i) * 1.2);
-      al(g, a * 0.55); g.fillStyle = YI.sea; g.beginPath(); g.ellipse(bx, by + 8, 30, 5, 0, 0, PI * 2); g.fill();
-      al(g, a * up); frame(g, bx, by, 0, function () { ship(g, o[2] * sc, i === 2); });
-    });
-    var q = u01((f - p.fire) / 0.12); if (q > 0 && q < 1) { al(g, a * (1 - q)); fp(g, [22 * sc, -8, 32 * sc + q * 10, -14, 34 * sc + q * 12, -6, 32 * sc + q * 10, 0], YI.r); }
+// 포구의 불꽃, 맞은 칸의 물보라, 공격을 올려 받은 동료의 깃발을 따로 잇는다.
+[false,true].forEach(function(big){
+  X.reg(DS.wiUlt('yisunsin',big),{tier:big?5:4,guest:'yisunsin',own:1,
+    motion:big?'열두 척이 번갈아 쏜다':'',
+    cast:function(c){con(c);DS.tideFleet.start(c,big);},
+    pulse:function(c){DS.tideFleet.hit(c,false);},
+    beat:function(c,i,last){DS.tideFleet.hit(c,last);},
+    cancel:function(c){DS.tideFleet.cancel(c);}
   });
-  al(g, 1);
-} });
-// 포탄 자리에 물이 솟은 뒤 양쪽으로 꺾여 떨어진다. 가운데는 비워 표적이 보인다.
-var seaGlass = ['#0468a1', '#10afcb', '#75e8fa', '#edffff'];
-function plume(g, x, y, t, h, seed, lean) {
-  if (t <= 0 || t >= 1) return;
-  var a = 1 - t * t, top = h * 4 * t * (1 - t), w = 3 + 9 * t;
-  g.save(); g.translate(x, y);
-  al(g, a * 0.65); g.fillStyle = YI.f; g.beginPath(); g.ellipse(0, 0, 4 + 10 * t, 1 + t * 2.5, 0, 0, PI * 2); g.fill();
-  for (var s = -1; s <= 1; s += 2) {
-    var z = top * (0.52 + hs(seed, s + 3) * 0.48);
-    g.save(); g.scale(s, 1);
-    al(g, a * 0.87); g.fillStyle = seaGlass[1]; g.beginPath(); g.moveTo(-2, 0);
-    g.quadraticCurveTo(0, -z, w + 2, -z); g.quadraticCurveTo(w * 0.4, -z * 0.55, w * 1.3, 0); g.fill();
-    al(g, a); g.fillStyle = YI.f; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(w * 0.2, -z, w + 2, -z);
-    g.quadraticCurveTo(w * 0.4, -z * 0.7, 2, -z * 0.12); g.fill(); g.restore();
-    if (!lean) U.facet(g, 2, seaGlass, s * (w + 6 * t), -z * 1.12, 2.8, Math.atan2(1 - 2 * t, -s * 0.45), t + seed, a);
-  }
-  g.restore();
-}
-X.kind('yisunsin_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.big ? 6 : 4, lean = V.lite || V.calmN;
-  frame(g, x, y, p.a, function () {
-    if (cos(p.a) < -0.01) g.scale(1, -1);
-    for (var i = 0; i < n; i++) {
-      var sx = 24, sy = -8, tx = p.len * (0.28 + 0.72 * i / (n - 1)), ty = (hs(i, p.sd) - 0.5) * 10;
-      var q = u01((f - i * 0.018) / 0.24), bx = sx + (tx - sx) * q, by = bz(sy, -38, ty, q);
-      if (q > 0 && q < 1) {
-        var prev = max(0, q - 0.3);
-        g.beginPath(); g.moveTo(sx + (tx - sx) * prev, bz(sy, -38, ty, prev));
-        g.quadraticCurveTo(bx - (q - prev) * (tx - sx) / 2, by - (q - prev) * (q * (ty + 38) - (1 - q) * 30), bx, by);
-        g.lineWidth = 1.4; g.strokeStyle = '#ffce7a'; al(g, 0.8); g.stroke();
-        al(g, 1); g.fillStyle = '#24172a'; g.beginPath(); g.arc(bx, by, 3.1, 0, PI * 2); g.fill();
-        g.fillStyle = YI.r; g.fillRect(bx - 1.5, by - 2, 2.5, 1.5);
-      } else plume(g, tx, ty, (f - 0.24 - i * 0.018) / 0.56, 18 + 9 * hs(i, 9), i, lean);
-    }
-  });
-  al(g, 1);
-} });
-// 파도 머리가 말린 뒤 부서진다. 먼 쪽 남빛, 앞쪽 비취색, 맨 위 흰 거품.
-X.kind('yisunsin_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var lean = V.lite || V.calmN, q = u01(f / 0.57), crash = out((f - 0.34) / 0.46);
-  var hx = 10 + (p.len - 4) * (1 - (1 - q) * (1 - q)), H = (p.big ? 47 : 34) * (0.45 + 0.55 * out(f / 0.22));
-  var a = 1 - u01((f - 0.52) / 0.46), k = V.calmN ? 0 : f * 13;
-  frame(g, x, y + 6, p.a, function () {
-    if (cos(p.a) < -0.01) g.scale(1, -1);
-    var i, s, z, b, u, lip = 9 + 11 * crash;
-    // 지나간 물길에는 짧은 포말만 남긴다.
-    for (i = 0; i < (lean ? 5 : 16); i++) {
-      u = hs(i, 7); s = 10 + u * (hx - 12); z = (hs(i, 9) - 0.5) * 14;
-      al(g, a * (0.3 + u * 0.6)); g.fillStyle = i % 3 ? seaGlass[1] : YI.f;
-      g.fillRect(s, z + sin(k + i), 5 + u * 10, i % 3 ? 2.2 : 1);
-    }
-    g.save(); g.translate(hx, 0);
-    function crest(dx, h, col, opacity) {
-      al(g, a * opacity); g.fillStyle = col; g.beginPath(); g.moveTo(dx - 67, 1);
-      g.bezierCurveTo(dx - 26, 1, dx - 36, -h * 0.94, dx - 4, -h);
-      g.bezierCurveTo(dx + 9, -h * 1.03, dx + lip + 3, -h * 0.81, dx + lip, -h * 0.49);
-      g.bezierCurveTo(dx + lip - 7, -h * 0.87, dx - 15, -h * 0.21, dx + 21, 2); g.fill();
-    }
-    var h = H * (1 - crash * 0.93);
-    crest(0, h, '#052c65', 0.92); crest(-4, h * 0.94, '#065da0', 0.92);
-    crest(-8, h * 0.83, '#048cbb', 0.87); crest(-13, h * 0.69, '#23ccd4', 0.8);
-    for (i = 0; i < (lean ? 3 : 7); i++) {
-      u = i / 7; al(g, a * (0.8 - u * 0.4)); g.beginPath(); g.moveTo(-60 + u * 51, 2);
-      g.quadraticCurveTo(-26 + u * 14, -h * 0.34, -10 + u * 12, -h * (0.89 - u * 0.27));
-      g.lineWidth = i % 2 ? 0.9 : 1.55; g.strokeStyle = i % 3 ? '#75f8ef' : '#fffef4'; g.stroke();
-    }
-    if (p.turtle) frame(g, -19 + 19 * crash, -h * 0.72 - 7, -0.35 + crash * 0.58, function () {
-      al(g, a); ship(g, 0.91, 1);
-    });
-    // 파도 머리를 따라 서로 다른 속도로 흐르는 잔물결과 튀는 방울.
-    for (i = 0; i < (lean ? 10 : 22); i++) {
-      u = i / (lean ? 9 : 21); b = -2.95 + 3.04 * u;
-      s = -4 + (lip + 4) * cos(b); z = -h * (0.58 - 0.42 * sin(b)) + 1.4 * sin(k + i);
-      al(g, a); g.fillStyle = i % 3 === 0 ? '#9aeeff' : '#f4ffff';
-      g.beginPath(); g.arc(s, z, (lean ? 4 : 2.1) + 1.5 * hs(i, 2), 0, PI * 2); g.fill();
-      if (!lean && i % 2) U.facet(g, 2, seaGlass, s + cos(b) * 8, z + sin(b) * (6 + 3 * sin(k + i)), 2.6, b + PI, f + i / 8, a);
-    }
-    if (f > 0.35) for (i = 0; i < (lean ? 2 : 5); i++)
-      plume(g, 22 - i * 12, 3, (f - 0.35 - i * 0.035) / 0.51, (p.big ? 29 : 21) - i * 3, i, lean);
-    g.restore();
-  });
-  al(g, 1);
-} });
-function yisunsin(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return;
-  var B = S.beats, len = (S.len || 6) * 16, T = last(B) + 1.1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'yisunsin', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(T - 0.4).castPose(YI.sea).pose('rise', 0.3, big ? 5 : 3).sfx('water').light(c.ux, c.uy, 36, YI.sea, 0.5, 0.6); c.fx('yisunsin_fleet', { x: c.ux, y: c.uy, a: c.ang, big: big, fire: B[0] / T, dur: T }); },
-    beat: function (c, i, L) {
-      var o = c.o, cl = L ? [YI.f, YI.sea, W] : [YI.sea, YI.f, '#d8d2c4'];
-      c.fx(L ? 'yisunsin_wave' : 'yisunsin_volley', { x: o[0], y: o[1], a: o[2], big: big, len: len, turtle: big, dur: L ? (big ? 1.2 : 1) : 0.9 });
-      c.boom(L ? 'water' : 'boom').shake(L ? (big ? 0.4 : 0.26) : (big ? 0.22 : 0.14));
-      if (L) { c.stop(big ? 0.06 : 0.03).light(c.cx, c.cy, 48, YI.f, 0.7, 0.4); if (big) c.wash(YI.k, 0.1, 0.8); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, cl, c.lite ? 3 : L ? 8 : 5, { spd: L ? 70 : 40, up: L ? 80 : 50, life: 0.6, grav: 150 }); }, 8);
-    } });
-}
-yisunsin('w_yisunsin', false); yisunsin('w_yisunsin_x', true);
+});
 
 // ───────── 헐크 · 헐크 스매시 / 화난 채로 박사 ─────────
 //   맞잡은 두 주먹, 꺼지는 땅과 솟는 바위판. 땅
