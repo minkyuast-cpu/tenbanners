@@ -152,7 +152,7 @@ N.claim = function (day, saveKey, special) {
 // 최초 입장, 챔프, 마지막 타격, 누적 피해는 그대로 두어 같은 사람 몫이 둘로 나뉘지 않는다.
 function retry(id, s) {
   var R = D.sunRaid, now = N.now(), b = R.schedule(FIRST + s.d * DAY), t = now - b.go;
-  if (!s.dead || s.stop || s.win || s.claim || !s.retryAt || now < s.retryAt || now >= b.end) return;
+  if (!s.dead || s.stop || s.win || s.claim || !s.retryAt || now < R.returnAt(s.d, s.retryAt) || now >= b.end) return;
   var hero = champ(id, s.c);
   if (!hero) return;
   Object.assign(s, R.spawn(s.d, t), { hp: R.stats(hero).hp, dead: 0, returned: t, retryAt: 0,

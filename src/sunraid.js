@@ -7,6 +7,14 @@ var W=11,H=14,period=4800,offset=2000;
 R.midnight=midnight;R.day=day;R.lobby=lobby;
 R.retryMs=300000;R.maxTick=Math.floor((length-offset)/period);
 R.hp=4250000;R.first=first;R.intro=intro;R.length=length;R.period=period;
+// 12월 27일 개입 시점에 서버가 확정한 총 피해. 개인 기록에 더하지 않고 그 뒤의 공격만 5%에서 뺀다.
+R.boltBase=365207;      // 2026-12-27T13:11:22.535Z
+R.bossLife=function(d,sum){
+  var hit=d===0&&sum>=R.boltBase?Math.max(0,R.hp-Math.round(R.hp/20)-R.boltBase):0;
+  return Math.max(0,R.hp-sum-hit);
+};
+// 이전 판에서 이미 기다리던 사람도 첫날에는 같은 시각부터 다시 합류한다.
+R.returnAt=function(d,due){return d===0&&due?first+intro:due;};
 R.schedule=function(ms){
   var d=Math.max(0,Math.floor((ms-midnight)/day)),start=first+d*day,open=start-lobby,go=start+intro,end=go+length;
   return {d:d,start:start,open:open,go:go,end:end,mode:ms<open?'early':ms<start?'hall':ms<go?'intro':ms<end?'fight':'over'};
@@ -127,7 +135,7 @@ R.contrib=function(rows,d){
 // 실제 확정한 기여량의 합 위에 한 점만 찍는다. 순서가 다른 기기와 재접속도 같은 칸에 멈춘다.
 R.draw=function(rows,d){
   var a=R.contrib(rows,d);
-  if(a.sum<R.hp)return null;
+  if(R.bossLife(d,a.sum)>0)return null;
   // 토벌에 참가한 사람과 돌림판의 칸을 구분한다. 전투에 들어온 뒤 피해를 주지 못한 동료도 검을 받는다.
   var go=first+d*day+intro,cut=go+length,seen=Object.create(null);
   a.list.forEach(function(r){

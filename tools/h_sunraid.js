@@ -144,7 +144,20 @@ function draw(){
   const hi={id:'a',hero:{},d:0,joined:start-100,dmg:Math.floor(R.hp*.75)}, lo={...hi,id:'b',dmg:R.hp-hi.dmg};
   const board=[lo,hi,{...hi,dmg:1},{...hi,id:'c',d:1},{...lo,id:'d',dmg:0},
     {...hi,id:'e',dmg:Infinity},{...hi,id:'f',hero:null},{...hi,id:'g',dmg:R.hp+1}];
-  assert.equal(R.draw([hi,{...lo,dmg:lo.dmg-1}],0),null);
+  assert.equal(R.draw([{...hi,d:1},{...lo,d:1,dmg:lo.dmg-1}],1),null);
+  const base=R.boltBase, left=Math.round(R.hp/20);
+  assert.equal(R.bossLife(0,base),left);
+  assert.equal(R.bossLife(0,base+17),left-17);
+  assert.equal(R.bossLife(1,base),R.hp-base);
+  assert.equal(R.bossLife(null,base),R.hp-base);
+  const before={...hi,dmg:base}, last={...lo,dmg:left};
+  assert.equal(R.draw([before,before,{...last,dmg:left-1}],0),null);
+  const clear=R.draw([last,before,before],0);
+  assert.equal(clear.sum,base+left);
+  assert.equal(clear.parts.length,2);
+  assert.equal(clear.parts[0].end,base/(base+left));
+  assert.equal(R.draw([before,last],0).winner.id,clear.winner.id);
+  assert.equal(R.returnAt(1,123456),123456);
   const win=R.draw(board,0);
   assert.equal(win.sum,R.hp);
   assert.equal(win.parts.length,2);

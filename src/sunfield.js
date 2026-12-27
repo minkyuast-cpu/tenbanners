@@ -60,6 +60,30 @@ function halo(g,x,y,r,color,a){
   f.addColorStop(0,a?color+Math.round(a*255).toString(16):color);f.addColorStop(1,color.slice(0,7)+'00');
   g.fillStyle=f;g.fillRect(x-r,y-r,2*r,2*r);
 }
+// 재입장 때 이미 확정된 일격을 보여 준다. 위험 칸과 내 캐릭터는 가리지 않는다.
+function bolt(g,c,x,y,ms,calm){
+  if(ms==null||ms<0||ms>=2050)return;
+  g.save();
+  g.globalAlpha=Math.min(1,(2050-ms)/450);
+  if(!calm&&ms<1050){
+    var f=ms/1050;
+    g.save();g.translate(x,y);g.scale(c,c);g.globalAlpha=1-f*f;
+    g.lineCap='round';g.lineJoin='round';
+    g.beginPath();
+    for(var side=-1;side<=1;side++){
+      var dx=side*.65;
+      g.moveTo(dx*2,-y/c-1);g.lineTo(dx-.25,-3.1);g.lineTo(dx+.23,-3.32);
+      g.lineTo(-.35+dx*.6,-1.9);g.lineTo(.33+dx*.4,-2.1);g.lineTo(0,0);
+    }
+    g.lineWidth=.34;g.strokeStyle='#fa341899';g.stroke();
+    g.lineWidth=.15;g.strokeStyle='#ffad37';g.stroke();
+    g.lineWidth=.055;g.strokeStyle='#ffffdb';g.stroke();
+    g.scale(1,.36);g.lineWidth=.08;circle(g,0,0,.5+1.9*f,'#ffdd7f');
+    g.restore();
+  }
+  label(g,'전능한 신 찡규민의 불벼락',5.5*c,1.25*c,Math.round(c*.55),'#ffdf83',9.5*c);
+  g.restore();
+}
 function shadowKing(g,x,y,c,cast,hit,t){
   var s=D.mon6.art('duskking',240,{pose:hit>.5?'hit':cast>.1?'cast':''});
   var h=c*(4.05+.06*Math.sin(t*2)),w=h*s.width/s.height;
@@ -422,6 +446,7 @@ R.field=function(cv){
     else A.boss(g,0,lift,4*heroSize,sec,{phase:p?p.phase:1,cast:cast,calm:calm,hit:a.hit,dead:a.fade});
     g.restore();
     if(a.battle){
+      bolt(g,c,bossX,bossY-c*1.4+lift,a.bolt,calm);
       if(a.fight){
         if(!paintSkills)paintSkills=effects(a.fight);
         paintSkills(g,c,a.time,calm,mine,{x:boss.x,y:boss.y-1.35},warn);

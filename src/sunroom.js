@@ -60,7 +60,7 @@ function poster(){
   var info=prize.info(active()?G.save:U.load()),s=R.schedule(N.now());
   var o=pop('한빛탑 위의 검은 해',
     '<section class="sr-scroll"><div class="sr-cover"><canvas width="160" height="144"></canvas><div><small>고대신 레이드</small><strong>김썬규</strong><b></b></div></div>'+
-    '<div class="sr-details"><p>한국 시각 <b>21:30 대기실 · 22:00 개전 · 22:30 종료</b><br>전당에 등록한 챔프로 도전하세요. 쓰러져도 5분 뒤 다시 합류할 수 있고, 그동안 준 피해는 남아요.</p>'+
+    '<div class="sr-details"><p>한국 시각 <b>21:30 대기실 · 22:00 개전 · 22:30 종료</b><br>전당에 등록한 챔프로 도전하세요. '+(s.d===0?'<b>전능한 신 찡규민의 불벼락!</b> 김썬규의 체력이 5%로 줄었어요. 오늘은 쓰러져도 바로 다시 합류할 수 있어요. 불벼락은 기여율과 추첨에서 빠져요.':'쓰러져도 5분 뒤 다시 합류할 수 있고, 그동안 준 피해는 남아요.')+'</p>'+
     '<div class="sr-prize"><div class="sr-weapon"><div><small>토벌 보상</small><strong>'+info.name+'</strong></div>'+prize.panel()+'</div><p>'+esc(info.stats)+'</p>'+
     '<button class="btn wide" data-preview>'+info.skill+' 미리 보기  〉</button><p>'+esc(info.desc)+'</p><small>'+esc(info.cost)+'<br>'+esc(info.extra)+' · 칼무덤 제외</small></div>'+
     '<p>11단 열 명 정도가 힘을 모아 도전하세요. 낙뢰와 검은 해에 맞으면 최대 두 칸 밀려요. 보스를 따라 금빛 원 안으로 들어가세요. 걷기와 기본 공격에 행동력이 들어요. 기술은 마나를 쓰고 기본 공격은 마나를 조금 채워요. 아직 쓸 수 없는 기술을 누르면 예약하고 다시 누르면 취소해요. 자동 전투와 물약은 쓸 수 없어요. <b>붉은 칸</b>을 벗어나 보스의 공격을 피하면 다음 타격이 55% 강해져요. 피하는 중에 공격을 골라 두면 회피 직후에 한 번 반격해요. 일식이 지나면 방금 피한 길에 불이 나요. 다시 움직이세요.</p>'+
@@ -214,10 +214,10 @@ function play(net,s,rows,drill){
   var fight=R.combat(u,s.go,!!drill),me=fight.me,buttons=[],bars=[],reported=u.dmg;
   var queued=-1,thrust=null,flashes=Object.create(null),mode='',target=null,nextStep=0,lastChat=0,lastFrame=0,frame,timer,lastHit=0,ended=0,finalizing=false,win,offline=false;
   var counterTurn=-1,impact=null,wound=null;
-  var retrying=false,myConfirmed=0,back=$('[data-return]');
+  var boltAt=0,retrying=false,myConfirmed=0,back=$('[data-return]');
   back.onclick=function(){
     var now=N.now();
-    if(drill||retrying||!u.dead||!u.retryAt||now<u.retryAt||now>=s.end||ended||win)return;
+    if(drill||retrying||!u.dead||!u.retryAt||now<R.returnAt(s.d,u.retryAt)||now>=s.end||ended||win)return;
     retrying=true;back.disabled=true;
     net.send({retry:true},true).then(function(ok){
       retrying=false;
@@ -260,7 +260,9 @@ function play(net,s,rows,drill){
     var my=all.find(function(v){return v.id===u.id;});
     myConfirmed=my?my.dmg:0;
     if(my&&u.dead&&my.dead&&my.retryAt)u.retryAt=my.retryAt;
-    if(sum>=R.hp){win=findResult(arr);if(!ended)end(now);}
+    var life=R.bossLife(s.d,sum);
+    if(!boltAt&&life>0&&life<R.hp-sum)boltAt=now;
+    if(!life){win=findResult(arr);if(!ended)end(now);}
   }
   function sync(urgent,last){
     if(drill){sum=u.dmg;return;}
@@ -517,16 +519,17 @@ function play(net,s,rows,drill){
       return;
     }
     text('header span',ended?'집계 '+clock(settle-now+ended):mode==='hall'?'개전 '+clock(s.start-now):mode==='fight'?(!drill?(peers.length+1)+'명 · ':'')+clock(s.end-now):'');
-    text('.sr-life b',drill?'어스름의 왕  '+fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp):mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 10시 시작':fmt(Math.max(0,R.hp-sum))+' / '+fmt(R.hp));
-    $('.sr-life i').style.width=Math.max(0,100-sum/R.hp)+'%';
+    var life=R.bossLife(drill?null:s.d,sum);
+    text('.sr-life b',mode==='hall'?'참가 '+(peers.length+1)+'명 · 밤 10시 시작':(drill?'어스름의 왕  ':'')+fmt(life)+' / '+fmt(R.hp));
+    $('.sr-life i').style.width=(100*life/R.hp)+'%';
     if(!drill){
-      var waiting=mode==='fight'&&u.dead&&!ended,remain=u.retryAt-now;
+      var waiting=mode==='fight'&&u.dead&&!ended,due=R.returnAt(s.d,u.retryAt),remain=due-now;
       $('.sr-share').hidden=mode==='intro';
       if(mode!=='intro')text('.sr-share',share(u.dmg,sum-myConfirmed+u.dmg));
       $('.sr-return').hidden=!waiting;
       if(waiting){
         back.disabled=retrying||!u.retryAt||remain>0||now>=s.end;
-        text('[data-return]',retrying?'합류 중…':u.retryAt>=s.end?'이번 전투는 관전만 가능해요':remain>0?'재도전까지 '+clock(remain):'다시 전투에 합류');
+        text('[data-return]',retrying?'합류 중…':due>=s.end?'이번 전투는 관전만 가능해요':remain>0?'재도전까지 '+clock(remain):'다시 전투에 합류');
       }
       keys.hidden=!!u.dead;
     }
@@ -537,7 +540,7 @@ function play(net,s,rows,drill){
       $('.sr-alert').classList.toggle('evade',!!(evading&&!u.dead&&!ended));
       $('.sr-alert').classList.toggle('hot',!!(danger&&!u.dead&&!ended));
       text('.sr-alert',ended?(win?'토벌 성공! 마지막 일격 확인 중':'시간 종료 · 피해 집계 중'):
-        offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?'대기실 · 전투를 지켜보며 기다려 주세요':
+        offline?'연결 확인 중 · 잠시 기다려 주세요':u.dead?(s.d===0?'기여 기록 유지 · 지금 다시 합류하세요':'대기실 · 전투를 지켜보며 기다려 주세요'):
         danger?'피하세요!  '+hint:
         aim?buttons[aim.slot].title+(aim.on?' · 놓으면 실행':aim.self?' · 나에게 끌기':' · 보스에게 끌기'):
         chase&&far?(warn&&!approach(t,p)?'추격 대기 · 바닥을 눌러 이동':'사거리까지 접근 중 · 바닥을 누르면 취소'):
@@ -548,7 +551,7 @@ function play(net,s,rows,drill){
         queued>=0?buttons[queued].title+' 예약 · 다시 누르면 취소':drill&&t<2000?'바닥은 이동 · 보스는 공격 · 기술은 눌러 쓰거나 끌기':'붉은 칸을 벗어나 반격하세요');
       hud(t);
     }
-    return {fight:fight,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,radius:selected?selected.radius:st.radius,aim:aim,target:target||approach(t,p),p:p,hit:Math.max(0,1-(now-lastHit)/260),
+    return {fight:fight,bolt:boltAt&&!ended?now-boltAt:null,drill:!!drill,thrust:thrust,time:mode==='intro'?now-s.start:t,now:now,u:u,peers:peers,radius:selected?selected.radius:st.radius,aim:aim,target:target||approach(t,p),p:p,hit:Math.max(0,1-(now-lastHit)/260),
       impact:impact,wound:wound,primed:counterTurn>=0,evading:evading,
       calm:U.calm(),battle:mode==='fight',intro:mode==='intro',note:note,fade:win?Math.min(1,(now-ended)/1300):0};
   }

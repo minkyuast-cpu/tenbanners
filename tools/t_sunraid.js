@@ -90,20 +90,20 @@ module.exports=async(p,shot,L)=>{
   });
   A(death.ready>300000&&death.dmg>0,'사망 시각 기준 재도전');
   await tap('.sr-room [data-close]');await tap('.hallov .sr-entry');await tap('[data-join]');
-  await go(death.ready-1);
-  A(await ev(()=>document.querySelector('[data-return]').disabled&&document.querySelector('.sr-share').textContent.includes('100.00%')),'재접속 후 남은 시간과 기여율 유지');
+  await go(246000);
+  A(await ev(()=>!document.querySelector('[data-return]').disabled&&document.querySelector('.sr-share').textContent.includes('100.00%')),'첫날은 재접속 후 5분을 기다리지 않고 기존 기여율 유지');
   await ev(()=>{
     const a=fakeDocs.testHero.lv.sun,b=fakeDocs.testPeer.lv.sun;
     Object.assign(b,{dmg:a.dmg*3,act:now-300,at:now});broadcast();
   });
   await sleep(350);await shot('waiting');
   A(await ev(()=>document.querySelector('.sr-share').textContent.includes('25.00%')),'대기실에서도 동료의 새 피해를 반영');
-  await go(death.ready);await tap('[data-return]');await shot('return');
+  await go(246500);await tap('[data-return]');await shot('return');
   A(await p.evaluate(n=>{
     const v=fakeDocs.testHero.lv.sun;
     return !v.dead&&v.dmg===n&&v.hp>0&&!document.querySelector('.sr-keys').hidden&&document.querySelector('.sr-share').textContent.includes('25.00%');
-  },death.dmg),'5분 뒤 내 기록 그대로 재합류');
-  await tap('[data-light]');await go(death.ready+900);await sleep(1750);
+  },death.dmg),'첫날 즉시 내 기록 그대로 재합류');
+  await tap('[data-light]');await go(247400);await sleep(1750);
   A(await p.evaluate(n=>fakeDocs.testHero.lv.sun.dmg>n,death.dmg),'복귀 후 기존 피해에 누적');
   await go(1800000);await go(1813000);await sleep(400);await shot('failNight');
   A(await ev(()=>/다시 모여요/.test(document.querySelector('.sr-pop').textContent)&&!DS.asura.has(DS.G.save)),'실패하면 보상 없음');
