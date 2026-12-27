@@ -1,5 +1,5 @@
 // 명품 필살기 (b): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   번개 셋을 다르게: 젠이츠 = 크게 접힌 금빛 한 줄, 카카시 = 손에서 땅을 긁는 가는 실타래와 짐승의 턱, 토르 = 하늘에서 내리꽂는 굵은 기둥
+//   번개 둘을 다르게: 젠이츠 = 크게 접힌 금빛 한 줄, 카카시 = 손에서 땅을 긁는 가는 실타래와 짐승의 턱
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -211,43 +211,6 @@ function kaka(sid, big) {
     } });
 }
 
-// ───────── 토르 · 돌며 나는 망치, 하늘에서 내리꽂는 굵은 기둥 ─────────
-var TH = { iron: '#2b3448', edge: '#cfdcf0', rim: '#5a9cff', pale: '#e8f6ff', deep: '#16306e', cloud: '#1a2238' };
-function hammer(g, s, a) {      // 네모난 머리와 짧은 자루, 손잡이 끈 (무늬는 넣지 않는다)
-  g.save(); g.scale(s, s); g.globalAlpha = a; g.fillStyle = '#6a4a30'; g.fillRect(-1.8, 2, 3.6, 21); g.fillStyle = TH.edge; g.fillRect(-2.6, 21, 5.2, 3); pts(g, [[-13, -10], [13, -10], [16, -6], [16, 4], [13, 8], [-13, 8], [-16, 4], [-16, -6]]); g.fill(); g.fillStyle = TH.iron; pts(g, [[-12, -7], [12, -7], [13.5, -4], [13.5, 3], [12, 6], [-12, 6], [-13.5, 3], [-13.5, -4]]); g.fill(); g.fillStyle = '#7c8cab'; g.fillRect(-10, -6, 20, 3); g.restore();
-}
-X.kind('thor_ham', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날아가는 망치. 꼬리는 푸른 빛 고리
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 2, q = min(1, f / p.fly), h = sin(PI * q) * p.h, px = x + (tx - x) * q, py = y - 4 + (ty - y) * q - h, a = f > p.fly ? 1 - sg(f, p.fly, 1) : 1, i, u, P = [], r = V.calmN ? 0.6 : f * p.dur * 30 * p.sp;
-  for (i = 0; i <= 6; i++) { u = max(0, q - 0.55 * i / 6); P.push([x + (tx - x) * u, y - 4 + (ty - y) * u - sin(PI * u) * p.h]); }
-  if (q > 0.05) { g.globalAlpha = a * 0.4; g.fillStyle = TH.rim; band(g, P, function (w) { return 11 * p.s * (1 - w); }); g.fill(); g.globalAlpha = a; g.fillStyle = TH.pale; band(g, P, function (w) { return 4 * p.s * (1 - w); }); g.fill(); }
-  g.save(); g.translate(px, py); g.rotate(r); g.globalAlpha = a * 0.3; g.fillStyle = TH.rim; ell(g, 0, 2, 22 * p.s, 22 * p.s); g.fill(); hammer(g, p.s, a); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('thor_pill', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 땅으로 곧게 꽂히는 기둥과 아래로 갈라지는 가지
-  var el = f * p.dur, dn = min(1, el / 0.05), a = f > 0.45 ? (1 - f) / 0.55 : 1, w = p.w * (f > 0.45 ? 0.35 + 0.65 * a : 1), k = kn(V, min(el, 0.24), 12), T = y - p.h, P = zig(x + (hs(2, p.sd) - 0.5) * p.w * 2, T, x, T + p.h * dn, 6, min(7, p.w * 0.75), p.sd, k), i, q, s;
-  [[2.5, TH.rim, 0.24], [1.35, TH.rim, 1], [0.95, TH.pale, 1], [0.4, W, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[1]; band(g, P, function (u) { return w * m[0] * (0.75 + 0.45 * u); }); g.fill(); });
-  if (dn >= 1) { for (i = 1; i < (p.lean ? 3 : 6); i++) { q = P[i]; s = i % 2 ? 1 : -1; volt(g, zig(q[0], q[1], q[0] + s * p.w * (3 + hs(i + k, 4) * 2.6), q[1] + p.h * 0.24, 4, 4, p.sd + i, k), max(1, w * 0.26), W, TH.rim, a, 1); } g.globalAlpha = a * 0.55; g.fillStyle = TH.rim; ell(g, x, y + 3, p.w * 3.2 * out(f * 3), p.w * 1.2 * out(f * 3)); g.fill(); g.globalAlpha = a; g.fillStyle = W; ell(g, x, y + 3, w * 1.7, w * 0.6); g.fill(); }
-  g.globalAlpha = 1;
-} });
-X.kind('thor_cloud', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 머리 위로 모여드는 먹구름
-  var o = out(f * 3.5), a = (f > 0.75 ? (1 - f) * 4 : o) * 0.9, i, Y = y - 92, b; [[1.12, TH.rim, 4], [1, TH.cloud, 0]].forEach(function (m) { g.globalAlpha = a * (m[2] ? 0.45 : 1); g.fillStyle = m[1]; for (i = 0; i < 7; i++) { b = (i - 3) * 22; ell(g, x + b * o + (i - 3) * (1 - o) * 40, Y + (i % 2) * 7 + m[2] - Math.abs(i - 3) * -2, (24 - Math.abs(i - 3) * 2.4) * m[0], (14 - Math.abs(i - 3)) * m[0]); g.fill(); } }); g.globalAlpha = 1;
-} });
-function thor(sid, big) {
-  function pill(c, x, y, w, h, dur) { c.fx('thor_pill', { x: x, y: y, w: w, h: h, lean: c.lite, dur: dur }); c.light(x, y, 44, TH.rim, 0.8, 0.3); }
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'thor', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.6 : 1).castPose(TH.rim).sfx('whirl'); if (big) c.fx('thor_cloud', { x: c.cx, y: c.cy, dur: 1.75 }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, st = big ? 0.085 : 0.11, n = 0; c.Q = [[x, y]]; c.hop = st;
-      c.fx('thor_ham', { x: c.o[0], y: c.o[1], x1: x, y1: y, s: big ? 1.05 : 0.85, h: 4, sp: 1, fly: 0.5, dur: 0.2 }); c.at(0.05, function () { c.boom('slam').shake(0.18).stop(0.05); c.burst(x, y, [TH.pale, TH.rim, W], 9, { spd: 110, up: 30, life: 0.35, size: 2 }); pill(c, x, y, big ? 4 : 3.4, 110, 0.32); });
-      c.at(big ? 0.92 : 0.74, function () {      // 마지막 벼락
-        var Q = c.Q, L = Q[Q.length - 1]; if (big) { L = [0, 0]; Q.forEach(function (q) { L[0] += q[0] / Q.length; L[1] += q[1] / Q.length; }); Q.slice(0, 5).forEach(function (q) { c.fx('thor_pill', { x: q[0], y: q[1], w: 3, h: 118, lean: 1, dur: 0.5 }); }); }
-        pill(c, L[0], L[1], big ? 17 : 9, big ? 190 : 170, big ? 0.8 : 0.6); c.boom('thunderBig').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(TH.pale, big ? 0.1 : 0.08); if (big) c.wash(TH.rim, 0.1, 0.7);
-        c.fx('crack', { x: L[0], y: L[1] + 0.3, r: big ? 44 : 28, n: big ? 11 : 8, c: TH.rim, dur: 2.4 }); c.burst(L[0], L[1], [TH.pale, TH.rim, '#4a4a58'], big ? 24 : 15, { spd: 130, up: 70, grav: 160, life: 0.6, size: 2.2 });
-        c.at(0.2, function () { c.sfx('swoosh').fx('thor_ham', { x: L[0], y: L[1], x1: c.o[0], y1: c.o[1], s: big ? 1.15 : 0.9, h: 34, sp: -0.8, fly: 0.8, dur: 0.42 }); }); c.at(0.55, function () { c.sfx('guard').burst(c.o[0], c.o[1] - 0.5, [TH.pale, TH.rim], 6, { spd: 60, up: 20, life: 0.3, size: 1.8 }); });
-      });
-    },
-    chain: function (c, a, b, n) { if (!c.Q) c.Q = []; c.Q.push(b); var st = c.hop || 0.1; c.at(0.1 + n * st, function () { c.fx('thor_ham', { x: a[0], y: a[1], x1: b[0], y1: b[1], s: big ? 1 : 0.85, h: 12, sp: 1.2, fly: 0.62, dur: st + 0.1 }); c.at(st * 0.8, function () { c.sfx('zap').burst(b[0], b[1], [TH.pale, TH.rim], 5, { spd: 90, up: 20, life: 0.3, size: 1.8 }); c.fx('thor_pill', { x: b[0], y: b[1], w: big ? 3.2 : 2.6, h: 92, lean: 1, dur: 0.3 }); }); }); } });
-}
-
 // ── 광선과 폭발 (베지터 · 손오반 · 토니가 저마다의 빛깔과 끝으로 쓴다) ──
 function ray(g, L, w, C, a, k, sd) {      // 앞이 +x 인 굵은 광선: 손끝에서 벌어지고 끝이 둥글다
   [[1.65, C[2], 0.3], [1.1, C[1], 1], [0.62, C[0], 1]].forEach(function (m, z) { var A = [], B = [], i, q, h; for (i = 0; i <= 7; i++) { q = i / 7; h = w * m[0] * (0.45 + 0.55 * min(1, q * 5)) * (i === 7 ? 0.45 : 1) + (hs(i + k * 9 + z, sd) - 0.5) * w * 0.2; A.push([L * q + (i === 7 ? w * 0.5 : 0), -h]); B.unshift([L * q + (i === 7 ? w * 0.5 : 0), h]); } g.globalAlpha = a * m[2]; g.fillStyle = m[1]; pts(g, A.concat(B)); g.fill(); });
@@ -419,6 +382,6 @@ X.kind('toni_core', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
 } });
 
 lubu('w_lubu', false); lubu('w_lubu_x', true); gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
-zen('w_zenitsu', false); zen('w_zenitsu_x', true); kaka('w_kakashi', false); kaka('w_kakashi_x', true); thor('w_thor', false); thor('w_thor_x', true);
+zen('w_zenitsu', false); zen('w_zenitsu_x', true); kaka('w_kakashi', false); kaka('w_kakashi_x', true);
 vege('w_vegeta', false); vege('w_vegeta_x', true); gohan('w_gohan', false); gohan('w_gohan_x', true); sup('w_superman', false); sup('w_superman_x', true); toni('w_toni', false); toni('w_toni_x', true);
 })();

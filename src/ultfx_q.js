@@ -1,7 +1,7 @@
 // 명품 필살기 (q): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   옛 이야기의 열 사람. 그 사람의 이야기에서 한 장면씩:
 //   장보고 = 항구를 잇는 돛배, 레오니다스 = 창 사이에 맞물리는 청동 방패, 칭기즈 칸 = 지평선에서 밀려오는 말떼,
-//   항우 = 솥을 깨고 뛰어올라 내리찍는 장수의 그림자, 아킬레우스 = 청동 방패와 두 말, 서산대사 = 물고기 풍경과 눈 덮인 산문,
+//   아킬레우스 = 청동 방패와 두 말, 서산대사 = 물고기 풍경과 눈 덮인 산문,
 //   사명대사 = 주먹마다 울리는 큰 종, 왕건 = 상륙 널판과 아군이 달려온 물길, 권율 = 행주치마로 나른 돌의 소나기, 양만춘 = 성루의 각궁과 봉화 아래 펼쳐지는 금빛 날개
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -23,7 +23,6 @@ function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle 
 // 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
 function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
-function wave3(g, x, y, Lw, a, c1, c2, ph) { var P = [], i; for (i = 0; i <= 12; i++) P.push([x - Lw / 2 + Lw * i / 12, y + sin(i * 1.3 + ph) * 2]); band(g, P, 1.6, 1.6, c2, c1, W, a); }
 
 // 첫 바람과 보호막의 순서가 서로 다르다. 항구와 배는 searoad.js에서 그린다.
 function jangbogo(sid, big) {
@@ -93,55 +92,7 @@ function genghis(sid, big) {
 }
 genghis('w_genghis', false); genghis('w_genghis_x', true);
 
-// ───────── 항우 · 뒤에서 배가 가라앉고 머리 위의 솥이 깨져 흩어진다. 큰 창을 든 장수의 그림자가 화면 높이로 뛰어올라 내리찍는다 ─────────
-var XY = { bronze: '#a8782a', bdk: '#4a3010', bhi: '#e8c06a', verd: '#4a8a6a', sea: '#2a6ab8', boat: '#5a3a1c', fire: '#ff6a2a', crack: '#2a1a10' };
-function ding(g, s) {      // 청동 솥: 둥근 배, 고리 손잡이 둘, 짧은 다리 셋
-  g.fillStyle = XY.bdk; [-7, 0, 7].forEach(function (lx) { poly(g, [[(lx - 2) * s, 6 * s], [(lx + 2) * s, 6 * s], [(lx + 1.2) * s, 13 * s], [(lx - 1.2) * s, 13 * s]]); });
-  band(g, [[-12 * s, -6 * s], [-17 * s, -11 * s], [-12 * s, -14 * s], [-9 * s, -8 * s]], 1.6 * s, 1.6 * s, XY.bdk, XY.bronze, 0, 1); band(g, [[12 * s, -6 * s], [17 * s, -11 * s], [12 * s, -14 * s], [9 * s, -8 * s]], 1.6 * s, 1.6 * s, XY.bdk, XY.bronze, 0, 1);
-  g.fillStyle = XY.bdk; g.beginPath(); g.moveTo(-14 * s, -7 * s); g.lineTo(14 * s, -7 * s); g.quadraticCurveTo(15 * s, 10 * s, 0, 10 * s); g.quadraticCurveTo(-15 * s, 10 * s, -14 * s, -7 * s); g.closePath(); g.fill();
-  g.fillStyle = XY.bronze; g.beginPath(); g.moveTo(-12.6 * s, -6 * s); g.lineTo(12.6 * s, -6 * s); g.quadraticCurveTo(13.4 * s, 8.6 * s, 0, 8.6 * s); g.quadraticCurveTo(-13.4 * s, 8.6 * s, -12.6 * s, -6 * s); g.closePath(); g.fill();
-  g.fillStyle = XY.verd; g.fillRect(-12 * s, -1.6 * s, 24 * s, 2.2 * s); g.fillStyle = XY.bhi; g.fillRect(-13 * s, -7 * s, 26 * s, 1.6 * s); blob(g, -7 * s, 3 * s, 2 * s, 1.4 * s); g.fill();
-}
-X.kind('xiang_vow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.05, 0.25), brk = u01((f - 0.32) / 0.4), i, s = p.s;
-  for (i = 0; i < 2; i++) { var sink = u01(f * 1.5 - i * 0.2), bx = x - s * (26 + i * 24), by = y - 16 + i * 8 + sink * 10;      // 뒤에서 가라앉는 배
-    g.save(); g.beginPath(); g.rect(bx - 30, by - 40, 60, 44 - sink * 6); g.clip(); g.globalAlpha = a; g.translate(bx, by); g.rotate(s * sink * 0.5); g.fillStyle = XY.boat; poly(g, [[-14, -2], [14, -2], [10, 4], [-10, 4]]); g.fillRect(-0.6, -14, 1.2, 12); g.restore();
-    wave3(g, bx, by + 4, 36, a, XY.sea, '#163a7a', f * 10 + i); }
-  g.save(); g.translate(x, y - 28);
-  if (brk <= 0) { g.globalAlpha = a * 0.3; g.fillStyle = XY.bhi; blob(g, 0, 0, 30, 22); g.fill(); g.globalAlpha = a; ding(g, p.big ? 2.1 : 1.8); }
-  else for (i = 0; i < 7; i++) { var an = -PI / 2 + (i - 3) * 0.6, d = out(brk) * 44; g.save(); g.translate(cos(an) * d, sin(an) * d * 0.6 + brk * brk * 34); g.rotate(brk * (i - 3)); g.globalAlpha = a * (1 - brk * 0.6); g.fillStyle = i % 2 ? XY.bronze : XY.bdk; poly(g, [[-7, -5], [7, -3], [4, 7], [-5, 5]]); g.fillStyle = XY.bhi; g.fillRect(-2, -2, 3, 1); g.restore(); }      // 깨져 흩어지는 솥
-  g.restore(); g.globalAlpha = 1;
-} });
-function warlord(g, s, down, col) {      // 큰 창을 든 장수의 그림자: 투구 깃 · 날리는 망토 · 접은 다리(공중) · 두 손의 긴 극 (down 이면 날이 아래)
-  g.fillStyle = col;
-  poly(g, [[-4 * s, -13 * s], [-18 * s, -10 * s - (down ? 10 * s : 0)], [-22 * s, 2 * s - (down ? 10 * s : 0)], [-12 * s, 4 * s], [-4 * s, -2 * s]]);      // 망토
-  poly(g, [[-7 * s, -15 * s], [7 * s, -15 * s], [6 * s, 3 * s], [-6 * s, 3 * s]]); blob(g, 0, -20 * s, 5.4 * s, 5.4 * s); g.fill();
-  poly(g, [[-2 * s, -24 * s], [-9 * s, -33 * s], [-6 * s, -35 * s], [2 * s, -25 * s]]);      // 투구 깃
-  if (down) { poly(g, [[-6 * s, 2 * s], [-1 * s, 2 * s], [-3 * s, 15 * s], [-8 * s, 15 * s]]); poly(g, [[1 * s, 2 * s], [6 * s, 2 * s], [8 * s, 15 * s], [3 * s, 15 * s]]); }
-  else { poly(g, [[-6 * s, 1 * s], [0, 1 * s], [-7 * s, 9 * s], [-11 * s, 6 * s]]); poly(g, [[0, 1 * s], [6 * s, 1 * s], [9 * s, 8 * s], [4 * s, 10 * s]]); }      // 공중에서는 무릎을 접는다
-  g.save(); g.translate(4 * s, -11 * s); g.rotate(down ? 0.08 : PI - 0.9); g.fillRect(-1.6 * s, -26 * s, 3.2 * s, 48 * s); poly(g, [[-4.4 * s, 20 * s], [4.4 * s, 20 * s], [0, 40 * s]]); poly(g, [[1.6 * s, 14 * s], [11 * s, 8 * s], [8 * s, 20 * s], [1.6 * s, 22 * s]]); g.restore();
-}
-X.kind('xiang_leap', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뛰어올라 (0 ~ 0.5) 가까이 커졌다가 잠깐 멈추고 (~ 0.6) 내리찍는다 (~ 0.8). 위가 좁으면 덜 오르고 더 커진다
-  var h = f < 0.5 ? out(f / 0.5) : f < 0.6 ? 1 : 1 - Math.pow(u01((f - 0.6) / 0.2), 2), down = f >= 0.55, H = V.cam ? Math.min(60, Math.max(10, y - V.cam.y - 40)) : 50, yy = y + 6 - H * h, a = u01(f / 0.08) * (f < 0.85 ? 1 : (1 - f) / 0.15), s = (p.big ? 0.82 : 0.74) * (1 + 0.3 * h), i;
-  if (f > 0.6 && f < 0.8) { g.globalAlpha = a * 0.5; g.fillStyle = W; for (i = 0; i < 4; i++) { g.save(); g.translate(x + (i - 1.5) * 8, yy - 40 * s); g.rotate(PI / 2); lens(g, -26, 10, 1.3); g.fill(); g.restore(); } }      // 떨어지는 빠르기의 줄
-  g.save(); g.translate(x, yy); g.globalAlpha = a * 0.6; g.save(); g.scale(1.12, 1.08); warlord(g, s, down, XY.fire); g.restore(); g.globalAlpha = a; warlord(g, s, down, '#1a0c06'); g.restore();
-  g.globalAlpha = 1;
-} });
-function xiangyu(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'xiangyu', own: 1,
-    cast: function (c) { cast0(c, XY.bronze, 'rise', 0.3, 4); c.sfx('shout'); c.fx('xiang_vow', { x: c.ux, y: c.uy, s: c.s0, big: big, dur: 1.4 }); },
-    beat: function (c) {
-      c.at(0.45, function () { c.boom('shieldSlam').shake(0.18).light(c.o[0], c.o[1] - 2, 30, XY.bhi, 0.6, 0.2); });
-      c.at(0.55, function () { c.sfx('leap'); c.fx('xiang_leap', { x: c.o[0], y: c.o[1], big: big, dur: 0.5 }); });
-      c.at(0.7, function () { if (!c.calm) c.pose('hop', 0.3, 7); c.sfx('fallWhistle');
-        c.at(0.25, function () { c.boom('quakeHit').shake(big ? 0.5 : 0.36).stop(big ? 0.09 : 0.07).flash(XY.fire, 0.25).light(c.o[0], c.o[1], big ? 48 : 38, XY.fire, 0.85, 0.35);
-          c.fx('crack', { x: c.o[0], y: c.o[1] + 0.3, r: big ? 40 : 32, n: 10, c: XY.fire, dur: 2.2 }); c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 6, r: big ? 46 : 36, w: 5, c: XY.bhi, dur: 0.5 });
-          c.burst(c.o[0], c.o[1], [XY.crack, XY.bronze, XY.fire], big ? 16 : 12, { spd: 80, up: 80, life: 0.6, grav: 160, size: 3 }); }); });
-    } });
-}
-xiangyu('w_xiangyu', false); xiangyu('w_xiangyu_x', true);
-
+// 항우의 역발산과 기개세는 mountainfall.js에서 그린다.
 // 기본은 한순간에 다섯 번, 각성은 따로 여섯 번. 창과 방패는 bronze.js에서 그린다.
 function achilles(sid, big) {
   if (!DS.SKILLS[sid]) return;

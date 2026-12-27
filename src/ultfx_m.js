@@ -1,5 +1,5 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 유비 = 세 잔과 초가집, 카이사르 = 강 건너기와 군단,
+//   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 유비 = 세 잔과 초가집,
 //   존 스노우 = 흰 늑대와 긴 밤의 눈, 척준경 = 꺾이는 창의 숲, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -39,36 +39,6 @@ both(function (big) {
     beat: function (c, i, last) { DS.oathGarden.tap(c, last); },
     cancel: function (c) { DS.oathGarden.cancel(c); }
   });
-});
-
-// ───────── 카이사르 · 강 건너기와 군단 ─────────
-var CA = { red: '#b8202a', dark: '#5a0e18', gold: '#ffd05a', pale: '#fff2cc', water: '#3f8fd0', foam: '#e8f8ff', deep: '#1c4c80', steel: '#dfe5ee' };
-// 길을 가로막은 강이 갈라져, 양쪽으로 물벽이 선다. 그 사이로 붉은 망토가 지나간다
-X.kind('caesar_river', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = f < 0.65 ? 1 : (1 - f) / 0.35, q = out(el * 4.5), k = V.calmN ? 0 : el, L = p.len, i, n = 9; frame(g, x, y, p.a, function () {
-    [-1, 1].forEach(function (s) { var x0 = 14, x1 = L, e = 10 + 7 * out(el * 3), far = 62; function edge(xx, d) { return xx + sin(d * 0.16 + xx - k * 5) * 3; }
-      g.globalAlpha = a * 0.62; g.fillStyle = CA.water; g.beginPath(); for (i = 0; i <= 6; i++) { var d = e + (far - e) * i / 6; g.lineTo(edge(x0, d), s * d); } for (i = 6; i >= 0; i--) { d = e + (far - e) * i / 6; g.lineTo(edge(x1, d), s * d); } g.closePath(); g.fill();
-      for (i = 0; i < 8; i++) { d = e + 6 + ((hs(i, 3) + (s > 0 ? k : 1 - k % 1) * 0.9) % 1) * (far - e - 14); g.save(); g.translate(x0 + 8 + (x1 - x0 - 16) * hs(i, 6), s * d); g.rotate(PI / 2); g.globalAlpha = a * 0.7; g.fillStyle = i % 2 ? CA.foam : CA.deep; lens(g, -8, 8, 1.6); g.fill(); g.restore(); }
-      [[CA.foam, 1], [CA.water, 0.62], [CA.deep, 0.3]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(x0 - 5, s * (e + 1)); for (i = 0; i < n; i++) { var u = (i + 1) / n, X1 = x0 + (x1 - x0) * u, h2 = (10 + 9 * hs(i, p.sd) + 3 * sin(k * 12 + i * 2)) * u01(q * 2 - u) * C[1]; g.quadraticCurveTo(X1 - 9, s * (e + h2 * 1.5), X1, s * (e + h2 * 0.45)); } g.lineTo(x1 + 5, s * e); g.quadraticCurveTo((x0 + x1) / 2, s * (e - 5), x0 - 5, s * (e + 1)); g.fill(); }); });
-    var h = L * q, cl = min(h + 4, 46) * (1 - u01(el * 1.6 - 0.5)); g.globalAlpha = a; [[CA.dark, 1.25], [CA.red, 0.9]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(h + 12, 0); for (i = 0; i <= 8; i++) g.lineTo(h + 10 - cl * i / 8, (-3 - 5 * i / 8) * C[1] + sin(i * 1.3 - k * 18) * 2.4 * i / 8); for (i = 8; i >= 0; i--) g.lineTo(h + 10 - cl * i / 8 - (i % 2 ? 5 : 0), (3 + 6 * i / 8) * C[1] + sin(i * 1.3 - k * 18) * 2.4 * i / 8); g.closePath(); g.fill(); }); }); g.globalAlpha = 1;
-} });
-// 발맞춘 군단: 큰 네모 방패가 벽을 이루고 창을 세워 밀고 나간다
-X.kind('caesar_legion', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 8) * (1 - u01((el - p.go - 0.12) * 3.5)), d = 6 + p.len * q, i, r, vert = Math.abs(sin(p.a)) > 0.7, st = V.calmN ? 0 : Math.abs(sin(el * 16)) * 2;
-  for (r = 2; r >= 0; r--) for (i = -1; i <= 1; i++) { var D = d - r * 21, S = i * 22; if (D < 2) continue; var X0 = x + cos(p.a) * D - sin(p.a) * S, Y0 = y - 4 + sin(p.a) * D + cos(p.a) * S - (r % 2 ? st : 2 - st), s = cos(p.a) < -0.1 ? -1 : 1; g.globalAlpha = a * (1 - r * 0.12); at(g, X0, Y0, 0, [s, 1], function () { g.fillStyle = CA.dark; g.fillRect(-9, -9, 9, 17); g.beginPath(); g.arc(-3, -14, 5, 0, 7); g.fill(); col(g, CA.gold, [-9, -13, -8, -19, -2, -21, 3, -18, 4, -13]); g.fillStyle = CA.red; g.beginPath(); g.arc(-2, -20, 6, PI, 6.3); g.fill(); g.fillStyle = CA.steel; if (!r) { g.fillRect(-4, -5, 30, 1.6); poly(g, [24, -7.4, 35, -4.2, 24, -1]); } else { g.fillRect(-10, -36, 1.5, 32); poly(g, [-12, -35, -9.2, -44, -6.6, -35]); }
-      var w = vert ? 14 : 9; g.fillStyle = CA.gold; g.fillRect(-2, -12, w + 2, 24); g.fillStyle = CA.red; g.fillRect(-0.8, -10.8, w - 0.4, 21.6); g.fillStyle = CA.gold; g.fillRect(-0.8, -1, w - 0.4, 2); g.beginPath(); g.arc(w * 0.42, 0, 3, 0, 7); g.fill(); }); } g.globalAlpha = 1;
-} });
-// 월계관: 잎이 양쪽에서 차례로 돋아 둥글게 닫힌다
-X.kind('caesar_laurel', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.05, 0.3), i, u; for (i = 0; i < 18; i++) { u = out(f * 6 - (i >> 1) * 0.32); if (u <= 0) continue; var s = i % 2 ? 1 : -1, z = PI / 2 + s * (0.22 + (i >> 1) * 0.3); at(g, x + cos(z) * p.r, y - 6 + sin(z) * p.r * 0.86, z + s * 0.95, u, function () { g.globalAlpha = a; g.fillStyle = CA.dark; g.beginPath(); lens(g, -3, 16, 7); g.fill(); g.fillStyle = CA.gold; lens(g, -2, 14.5, 5.4); g.fill(); g.fillStyle = CA.pale; lens(g, 1, 12, 1.2); g.fill(); }); } g.globalAlpha = 1; } });
-both(function (big) {
-  reg('caesar', big, {
-    cast: function (c) { open(c).dim(big ? 1.5 : 1.1).castPose(CA.red).sfx('gandalHorn').light(c.ux, c.uy, 36, CA.gold, 0.5, 0.4); },
-    beat: function (c) {
-      var a = c.a0, e = on(c, big ? 5.4 : 4.4), m = on(c, 2.8), cols = big ? [CA.red, CA.gold, CA.steel] : [CA.foam, CA.water, CA.red]; chips(c, cols); if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), CA.red, 0.4, 0.5);
-      if (!big) { c.fx('caesar_river', { x: c.o[0], y: c.o[1], a: a, len: 78, dur: 1.05 }); bang(c, false, 'quakeHit', m[0], m[1], CA.foam, cols, -PI / 2, 2.4); c.sfx('swoosh'); c.fx('stain', { x: m[0], y: m[1] + 0.3, r: 32, c: CA.deep, c2: CA.water, dur: 1.6 }); c.at(0.3, function () { c.fx('emit', { x: m[0], y: m[1], rate: 12, n: 2, dur: 0.4, cols: [CA.foam, CA.water], o: { spd: 30, up: 60, life: 0.5, grav: 170, size: 2 }, sp: 30 }); }); return; }
-      c.fx('caesar_legion', { x: c.o[0], y: c.o[1], a: a, len: 92, go: 0.55, dur: 1 }); c.sfx('quakeHit').shake(0.22); [0.14, 0.3, 0.46].forEach(function (t) { c.at(t, function () { c.sfx('quakeHit').shake(0.18); }); }); c.streak(8, a, CA.gold, 0.4, 0.25);
-      c.at(0.72, function () { c.fx('caesar_laurel', { x: e[0], y: e[1], r: 34, dur: 1.15 }); bang(c, true, 'gandalHorn', e[0], e[1], CA.gold, [CA.gold, CA.pale, CA.red], -PI / 2, 3); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 8, r: 50, w: 4, c: CA.gold, dust: CA.red, dur: 0.5 }); });
-    } });
 });
 
 // ───────── 존 스노우 · 흰 늑대와 긴 밤 ─────────

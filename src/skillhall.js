@@ -203,8 +203,12 @@ DS.skillHall = function (id, awakened) {
       held = !held;
       pause.setAttribute('aria-label',held ? '계속 보기' : '잠시 멈춤');
       pause.dataset.mode = held ? 'go' : 'wait';
-      if (held) cancelAnimationFrame(frame);
-      else { start = performance.now(); frame = requestAnimationFrame(tick); }
+      if (held) {
+        cancelAnimationFrame(frame);
+        // 브라우저가 단추만 보이게 스크롤한 경우 잘린 전장 윗부분까지 돌려놓는다.
+        var top = canvas.parentElement.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (top < 0) box.scrollTop += Math.floor(top);
+      } else { start = performance.now(); frame = requestAnimationFrame(tick); }
     };
     bar.style.transform = 'scaleX(0)';
     pause.dataset.mode = 'wait'; pause.setAttribute('aria-label','잠시 멈춤');

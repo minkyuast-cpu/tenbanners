@@ -1233,7 +1233,8 @@ var traceWi = Object.create(null);
  'yisunsin','seondeok','kimyusin','sejong','leonidas','gwanggaeto','choemuseon',
  'anyongbok','davinci','seosan','zhaoyun','jeanne','gwakjaeu',
  'janggeum','gangkamchan','jeongpyeonggu',
- 'samyeong','nightingale','curie','captainhook','gwonyul','napoleon'].forEach(function (id) { traceWi[id] = true; });
+ 'samyeong','nightingale','curie','captainhook','gwonyul','napoleon',
+ 'haewonmaek','hela','jeongyakyong','blackbeard','alexander'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;

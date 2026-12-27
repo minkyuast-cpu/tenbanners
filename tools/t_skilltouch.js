@@ -18,6 +18,18 @@ module.exports = async function (p,shot,L) {
     },sel);
   }
   await p.evaluate(() => { DS.skillHall(); });
+  // 브라우저가 단추만 보이도록 스크롤한 상황. 자동 스크롤 없이 같은 클릭 처리기를 부른다.
+  const shift = await p.evaluate(() => {
+    const box=document.querySelector('.skill-room'),field=box.querySelector('.sr-field'),hold=box.querySelector('.sr-hold');
+    const gap=()=>field.getBoundingClientRect().top-box.getBoundingClientRect().top;
+    box.scrollTop+=Math.floor(gap())+4;
+    const before=gap();
+    hold.click();
+    const after=gap();
+    hold.click();box.scrollTop=0;
+    return [before,after];
+  });
+  A(shift[0]<0&&shift[1]>=0&&shift[1]<1,'멈춤 단추 위 전장까지 복원 '+shift);
   await p.tap('.sr-hold');
   var bar = p.locator('.sr-track i'), frozen = await bar.getAttribute('style');
   await rotate(844,390);

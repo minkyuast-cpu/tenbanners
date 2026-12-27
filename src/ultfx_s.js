@@ -16,8 +16,6 @@ function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
-function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
-function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
 
@@ -53,24 +51,7 @@ both(function (big) {
   });
 });
 
-// ───────── 정약용 · 거중기와 성문 ─────────
-var JO = { wood: '#94683c', dark: '#4f3420', rope: '#e2cfa0', stone: '#a8a297', stone2: '#5e5a54', light: '#d6d0c2', brass: '#d9a441', red: '#b8382c', green: '#3f7d62', tile: '#39424f', tile2: '#56616f', gold: '#ffd76a' };
-function rock(g, z) { col(g, JO.stone2, [-17 * z, 4 * z, -14 * z, -9 * z, -4 * z, -14 * z, 9 * z, -13 * z, 17 * z, -4 * z, 15 * z, 9 * z, 3 * z, 14 * z, -11 * z, 12 * z]); col(g, JO.stone, [-14 * z, 2 * z, -11 * z, -8 * z, -3 * z, -12 * z, 8 * z, -11 * z, 13 * z, -4 * z, 4 * z, 1 * z, -3 * z, 9 * z]); col(g, JO.light, [-10 * z, -7 * z, -3 * z, -11 * z, 6 * z, -10 * z, -2 * z, -6 * z]); }
-function roof(g, w, h) { [[JO.tile, 0], [JO.tile2, 2.6]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-w + o * 1.6, 1 - o * 0.4); g.quadraticCurveTo(-w * 0.62, -h * 0.34, -w * 0.5, -h + o); g.lineTo(w * 0.5, -h + o); g.quadraticCurveTo(w * 0.62, -h * 0.34, w - o * 1.6, 1 - o * 0.4); g.quadraticCurveTo(0, -h * 0.3 - o, -w + o * 1.6, 1 - o * 0.4); g.fill(); }); g.fillStyle = JO.tile; for (var i = -3; i <= 3; i++) g.fillRect(i * w * 0.15 - 0.6, -h + 3, 1.2, h * 0.62); box(g, JO.light, -w * 0.52, -h - 2, w * 1.04, 3); }
-// 거중기: 네 다리 틀에 도르래 여덟. 줄이 감기며 큰 바위가 들리고, 0.9초에 놓는다. 각성은 성문의 돌 몸통을 들어 놓고 지붕이 차례로 얹힌다
-X.kind('jeongy_crane', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 5), a = up * (1 - u01((el - p.hit - (p.big ? 0.12 : 0.3)) * 4)), i, lift = X.ease(u01((el - 0.12) / 0.56)), dr = u01((el - p.hit + 0.13) / 0.13), H = 82, sw = V.calmN ? 0 : sin(el * 7) * 1.4 * (1 - dr), by = y + 6 - 46 * lift * (1 - dr * dr) , zz = p.big ? 1.2 : 1; at(g, x, y + 10, 0, [zz, zz * up], function () { g.globalAlpha = a; [-1, 1].forEach(function (s) { col(g, JO.dark, [s * 22, -H, s * 28, -H, s * 46, 2, s * 39, 2]); col(g, JO.wood, [s * 23, -H, s * 26, -H, s * 43, 1, s * 40.4, 1]); col(g, JO.dark, [s * 20, -H, s * 23, -H, s * 30, -6, s * 26, -6]); box(g, JO.dark, s > 0 ? 28 : -34, -40, 6, 3.4); at(g, s * 37, -20, (V.calmN ? 0 : s * el * 9 * (lift < 1 ? 1 : 0)), 1, function () { ball(g, JO.dark, 0, 0, 7); ball(g, JO.wood, 0, 0, 5.4); g.fillStyle = JO.dark; for (i = 0; i < 3; i++) { g.rotate(PI / 3); g.fillRect(-9, -0.9, 18, 1.8); } }); }); box(g, JO.dark, -33, -H - 6, 66, 9); box(g, JO.wood, -31, -H - 4.6, 62, 5); });
-  var tp = y + 10 - (H - 4) * zz * up, hk = min(y - 8, by - 24 * zz); g.globalAlpha = a; g.strokeStyle = JO.rope; g.lineWidth = 1.2; g.beginPath(); for (i = 0; i < 4; i++) { var X0 = x + (i - 1.5) * 10 * zz; g.moveTo(X0, tp + 4); g.lineTo(X0 + sw, hk); } g.stroke(); for (i = 0; i < 4; i++) { X0 = x + (i - 1.5) * 10 * zz; [tp + 5, hk].forEach(function (Y, j) { ball(g, JO.dark, X0 + (j ? sw : 0), Y, 4.4); ball(g, JO.brass, X0 + (j ? sw : 0), Y, 3); ball(g, JO.dark, X0 + (j ? sw : 0), Y, 0.9); }); } box(g, JO.dark, x + sw - 21 * zz, hk + 3, 42 * zz, 3.4);
-  if (!p.big) { g.globalAlpha = up * (1 - u01((el - p.hit - 0.35) * 5)); if (dr < 1) { g.fillStyle = JO.rope; poly(g, [x + sw - 17, hk + 5, x + sw - 15, hk + 5, x + sw - 9, by - 12, x + sw - 11, by - 12]); poly(g, [x + sw + 17, hk + 5, x + sw + 15, hk + 5, x + sw + 9, by - 12, x + sw + 11, by - 12]); } at(g, x + sw, by, 0, 1, function () { rock(g, 1.25); }); return void (g.globalAlpha = 1); }
-  var e2 = 1 - u01((el - p.dur + 0.3) * 3.4), W0 = 33; at(g, x + sw * (1 - dr), by + 8, 0, 1, function () { g.globalAlpha = up * e2; box(g, JO.stone2, -W0, -31, W0 * 2, 33); for (i = 0; i < 12; i++) box(g, JO.stone, -W0 + 1.5 + (i % 4) * 16.2, -29.6 + (i >> 2) * 10.4, 14.6, 8.8); g.fillStyle = JO.dark; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-10, -12); g.arc(0, -12, 10, PI, 0); g.lineTo(10, 2); g.fill(); box(g, JO.brass, -0.7, -20, 1.4, 22); });
-  [[1.08, 27, 9, 41, 16, -31], [1.24, 21, 8, 32, 15, -56]].forEach(function (R) { var b = u01((el - R[0]) / 0.13); if (b <= 0) return; at(g, x, y + 14 + R[5] - 46 * (1 - b * b), 0, 1, function () { g.globalAlpha = b * e2; box(g, JO.dark, -R[1], -R[2], R[1] * 2, R[2] + 1); for (i = 0; i < 5; i++) box(g, i % 2 ? JO.green : JO.red, -R[1] + 1 + i * (R[1] * 2 - 5) / 4, -R[2], 3, R[2]); g.translate(0, -R[2]); roof(g, R[3], R[4]); }); }); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('jeongyakyong', big, {
-    cast: function (c) { open(c).dim(big ? 1.8 : 1.4).castPose(JO.gold).sfx('charge').light(c.ux, c.uy, 32, JO.gold, 0.4, 0.4); c.fx('jeongy_crane', { x: c.cx, y: c.cy, big: big, hit: 0.9, dur: big ? 1.8 : 1.5 }); [0.18, 0.34, 0.5].forEach(function (t) { c.at(t, function () { c.sfx('guard'); }); }); c.at(0.74, function () { c.sfx('fallWhistle'); }); },
-    beat: function (c) { var x = c.cx, y = c.cy, cols = [JO.stone, JO.stone2, JO.light]; bang(c, big, 'slam', x, y, JO.gold, cols, -PI / 2, 2.8); chips(c, cols); c.fx('shock', { x: x, y: y + 0.4, r0: 8, r: big ? 58 : 44, w: 5, c: JO.light, dust: JO.stone, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.4, r: big ? 34 : 28, n: 9, c: JO.gold, dur: 2 }); if (big) [0.31, 0.47].forEach(function (t) { c.at(t, function () { c.boom('slam').shake(0.24).ring(x, y - 1, 34, JO.gold, { dur: 0.3 }).burst(x, y - 1.6, cols, 7, { spd: 60, up: 20, life: 0.5, grav: 160, size: 2 }); }); }); }
-  });
-});
+// 정약용의 거중기와 성문은 liftgate.js에서 실제 낙하 시각에 맞춰 그린다.
 
 // ───────── 이제마 · 약장과 네 사람 ─────────
 var LJ = { wood: '#8b5a34', dark: '#452a18', light: '#b98352', brass: '#e2b14c', four: ['#ff6a52', '#ffce4a', '#6fd08a', '#6aaeff'], pale: '#fff8e4', ink: '#2a2230' };

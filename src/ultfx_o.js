@@ -18,11 +18,6 @@ function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 �
   for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); }
   for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill();
 }
-function horse(g, C, k) {      // 달리는 말의 옆모습 (+x). C = [몸, 갈기]. k = 다리의 흔들림(-1~1)
-  function leg(x, y, r, a) { at(g, x, y, r, 1, function () { poly(g, a); }); } g.fillStyle = C[0]; leg(14, -8, k * 0.5, [-3, -3, 14, 5, 25, 11, 30, 18, 23, 16, 11, 10, -3, 5]); leg(-18, -9, -k * 0.5, [-4, -3, -14, 11, -26, 17, -30, 22, -22, 22, -9, 15, 6, 5]); leg(10, -7, -k * 0.6, [-4, -2, 9, 8, 3, 19, -2, 19, 3, 9, -5, 4]); leg(-12, -7, k * 0.6, [-4, -2, 4, 11, -5, 19, 1, 21, 10, 11, 6, 1]);
-  poly(g, [-27, -11, -19, -18, -4, -15, 10, -17, 17, -24, 22, -34, 26, -40, 28, -35, 37, -29, 41, -24, 37, -20, 29, -22, 25, -14, 22, -6, 12, -3, -6, -4, -16, -2, -25, -3]); g.fillStyle = C[1]; poly(g, [22, -36, 13, -35, 4, -26, 8, -25, 0, -18, 12, -18, 20, -26]); poly(g, [-25, -14, -38, -20, -50, -11, -41, -12, -46, -3, -26, -7]);
-}
-function rider(g, C) { col(g, C[0], [-7, -13, -10, -26, -5, -36, 5, -36, 9, -27, 8, -13]); ball(g, C[1], 1, -41, 5); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var t = c.tiles && c.tiles[0], x = t ? t[0] - c.ux : 0, y = t ? t[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
 function way(c) { var P = [[0, 0]], T = c.tiles || [], i, L; for (i = 0; i < T.length; i++) { L = P[P.length - 1]; var x = T[i][0] - c.o[0], y = T[i][1] - c.o[1]; if (Math.abs(x - L[0]) + Math.abs(y - L[1]) > 1.6) break; P.push([x, y]); } if (P.length < 3) P = [[0, 0], [cos(c.a0) * 2, sin(c.a0) * 2], [cos(c.a0) * 3, sin(c.a0) * 3]]; return P; }      // 달리는 길 (칸, 쓴 이가 원점)
 function along(P, q) { var d = q * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16, (A[1] + (B[1] - A[1]) * u) * 16, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
@@ -45,29 +40,10 @@ both(function(big){
 });
 
 // ───────── 알렉산드로스 · 매듭과 긴 창의 숲 ─────────
-var AL = { rope: '#c79a5a', rope2: '#7c5a30', gold: '#ffd25a', pale: '#fff8dc', steel: '#eaf0fa', ink: '#2a1c12', purple: '#7a3aa8', horse: '#1d1a26' };
-// 고르디우스 매듭: 굵은 밧줄이 겹겹이 엮여 적을 감싸고, 한 칼에 둘로 갈라져 풀려 나간다
-X.kind('alex_knot', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, q = X.ease(u01(el / 0.32)), b = max(0, el - p.cut), a = 1 - u01((b - 0.22) * 3), k, i, tg = 1 + 0.1 * (1 - q) * 6; at(g, t[0], t[1] - 4, 0, 1, function () { [-1, 1].forEach(function (h) { if (b <= 0 && h > 0) return; g.save(); if (b > 0) { g.rotate(-0.5); g.beginPath(); g.rect(-90, h < 0 ? -90 : 0, 180, 90); g.clip(); g.translate(h * b * 24, h * b * 46); g.rotate(0.5 + h * b * 1.3); }
-      for (k = 0; k < 2; k++) { var P = [], n = Math.floor(60 * q) + 2; for (i = 0; i <= n; i++) { var z = i / 60 * PI * 2 + k * 1.5, r = (21 + 11 * cos(z * 3 + k)) * tg; P.push([cos(z * 2 + k * 2.1) * r, sin(z * 2 + k * 2.1) * r * 0.86]); } g.globalAlpha = a; g.fillStyle = AL.rope2; band(g, P, function () { return 3.7; }); g.fillStyle = AL.rope; band(g, P, function () { return 2.4; }); g.fillStyle = AL.rope2; for (i = 2; i < n; i += 3) at(g, P[i][0], P[i][1], Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]) + 0.8, 1, function () { g.fillRect(-2.6, -0.5, 5.2, 1); }); } g.restore(); }); }); g.globalAlpha = 1;
-} });
-// 긴 창 여덟 자루가 나란히 내질러진다
-X.kind('alex_pikes', { L: 1, draw: function (g, p, f, time, V, x, y) { var n = 7, i, q = f < 0.4 ? out(f * 3.4) : 1 - (f - 0.4) * 0.7, a = f < 0.55 ? 1 : (1 - f) / 0.45; frame(g, x, y - 4, p.a, function () { for (i = 0; i < n; i++) { var s = (i - 3) * 8.5, d = p.len * q - Math.abs(i - 3) * 7 + (i % 2 ? 5 : 0); g.globalAlpha = a; g.fillStyle = AL.ink; g.fillRect(d - 92, s - 1.8, 86, 3.6); g.fillStyle = AL.rope; g.fillRect(d - 92, s - 1, 86, 2); g.fillStyle = AL.gold; g.fillRect(d - 9, s - 2.6, 4, 5.2); col(g, AL.steel, [d - 5, s - 3.4, d + 13, s, d - 5, s + 3.4]); } }); g.globalAlpha = 1; } });
-// 부케팔로스: 앞발을 들었다가 뛰어들며 긴 창으로 꿰뚫는다
-X.kind('alex_horse', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, q = Math.pow(u01((el - p.hit + 0.16) / 0.16), 2), a = min(1, el * 7) * (1 - u01((el - p.hit - 0.28) * 3.4)), d = -52 + 34 * q, k = V.calmN ? 0 : sin(el * 20) * (q ? 1 : 0.4); at(g, t[0] + p.s * d, t[1] - 2, p.s * (-0.62 * (1 - q)), [p.s * 1.35, 1.35], function () { g.globalAlpha = a * 0.6; at(g, 0, -1.4, 0, 1.07, function () { horse(g, [AL.gold, AL.gold], k); rider(g, [AL.gold, AL.gold]); }); g.globalAlpha = a; horse(g, [AL.horse, '#3a3348'], k); col(g, AL.purple, [-5, -34, -30, -30 + k * 3, -36, -14, -22, -18, -10, -12, 4, -20]); rider(g, [AL.gold, '#d8a070']); col(g, AL.gold, [-5, -43, -2, -48, 5, -47, 7, -42]); col(g, W, [-2, -47, -9, -54, 1, -54, 7, -48]);
-    g.fillStyle = AL.rope; g.fillRect(-26, -27, 78, 2.4); col(g, AL.steel, [51, -30, 72, -26, 51, -22]); }); g.globalAlpha = 1;
-} });
 both(function (big) {
-  var B = big ? [0.36, 0.54, 0.72, 1.3] : [0.34, 0.86], l0 = B.length - 1;
-  if (!U.combo('w_alexander' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.1, desc: '5칸 안의 적에게 달려들어 긴 창으로 세 번 찌르고, 말과 함께 뛰어들어 꿰뚫는다. 모두 더해 430%, 방어 −40% (14초), 게이지를 크게 깎는다. 약점: 강적과 큰 몸에게 세고, 보통 적에게는 약하다.' }
-    : { beats: B, w: [1, 2.8], k: 1.05, desc: '5칸 안의 적에게 달려들어 굵은 매듭으로 조인 뒤, 매듭째 한 칼에 벤다. 모두 더해 340%, 방어를 30% 깎는다 (12초). 약점: 강적과 큰 몸에게 세고, 보통 적에게는 약하다.' })) return;
-  reg('alexander', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.45).castPose(AL.gold).sfx('leap').light(c.ux, c.uy, 34, AL.gold, 0.5, 0.4); var t = tgt(c); if (!c.calm) c.ghost(-cos(c.a0) * 0.8, -sin(c.a0) * 0.8, AL.gold, 0.4, 0.5); if (!big) c.fx('alex_knot', { x: c.cx, y: c.cy, tid: t.id, lx: c.cx, ly: c.cy, cut: B[1], dur: B[1] + 0.6 }); else c.at(0.86, function () { c.sfx('charge'); c.fx('alex_horse', { x: c.cx, y: c.cy, tid: t.id, lx: c.cx, ly: c.cy, s: c.s, hit: 0.44, dur: 1.1 }); }); },
-    beat: function (c, i, last) {
-      var t = tgt(c), a = c.a0, cols = [AL.gold, AL.pale, big ? AL.steel : AL.rope]; if (!last) { chips(c, cols, 6); c.sfx(big ? 'slash' : 'guard').shake(0.18); if (big) c.fx('alex_pikes', { x: t.x - cos(a) * 3.4, y: t.y - sin(a) * 3.4, a: a, len: 68, dur: 0.3 }); return; }
-      if (!c.calm) c.lunge(cos(a), sin(a)); c.fx('uf_slit', { x: t.x, y: t.y, lx: t.x, ly: t.y, jx: 0, jy: -4, a: big ? a : -0.5, len: big ? 130 : 104, w: 4.6, core: AL.pale, c: AL.gold, dur: 0.5 }); bang(c, big, big ? 'quakeHit' : 'yoruCut', t.x, t.y, AL.pale, cols, big ? a : -PI / 2, big ? 0.9 : 3); if (big) { c.wash(AL.purple, 0.08, 0.8).streak(8, a, AL.gold, 0.4, 0.25); c.fx('shock', { x: t.x, y: t.y + 0.2, r0: 6, r: 48, w: 4, c: AL.gold, dust: AL.rope, dur: 0.5 }); } c.fx('crack', { x: t.x, y: t.y + 0.3, r: big ? 28 : 20, n: 7, c: AL.gold, dur: 1.8 });
-    } });
+  var B = big ? [0.36, 0.54, 0.72, 1.3] : [0.34, 0.86];
+  U.combo('w_alexander' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.1, desc: '5칸 안의 적에게 달려들어 긴 창으로 세 번 찌르고, 말과 함께 뛰어들어 꿰뚫는다. 모두 더해 430%, 방어 −40% (14초), 게이지를 크게 깎는다. 약점: 강적과 큰 몸에게 세고, 보통 적에게는 약하다.' }
+    : { beats: B, w: [1, 2.8], k: 1.05, desc: '5칸 안의 적에게 달려들어 굵은 매듭으로 조인 뒤, 매듭째 한 칼에 벤다. 모두 더해 340%, 방어를 30% 깎는다 (12초). 약점: 강적과 큰 몸에게 세고, 보통 적에게는 약하다.' });
 });
 
 // ───────── 곽재우 · 베기가 끝나야 붉은 매듭이 생긴다.

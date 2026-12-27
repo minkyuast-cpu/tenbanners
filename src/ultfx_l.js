@@ -1,5 +1,5 @@
 // 명품 필살기 (l): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 열 명: 아오키지 · 가프 · 후지토라 · 검은 수염 · 토도 · 알폰스 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 운석, 유령선, 손뼉, 돌손, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
+//   맡은 아홉 명: 아오키지 · 가프 · 후지토라 · 토도 · 알폰스 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 운석, 손뼉, 돌손, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
 //   엔진의 세기는 그대로 두고, 이미 박자가 있으면 그 박자에 그림을 맞춘다. 한 방을 나눌 때만 U.combo 로 박자를 만든다 (tools/skdmg.js 로 0.97~1.05배).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -165,50 +165,6 @@ function nelson(sid, big) {
     } });
 }
 nelson('w_nelson', false); nelson('w_nelson_x', true);
-
-// ───────── 검은 수염 · 연기 나는 수염 / 앤 여왕의 복수 ─────────
-//   수염의 불씨에서 검은 연기가 번지고 그 속에서 붉은 눈이 뜬다. 이어 권총이 불을 뿜는다. 각성은 연기 속에서 유령선이 옆구리로 포를 쏜다. 연기
-var BB = { k: '#16161c', g: '#4a4a56', l: '#9a9aa8', e: '#ff3a2a', f: '#ffb03a', y: '#fff0b0' };
-var SHIP = [[-66, -26], [-52, -26], [-50, -14], [40, -14], [60, -18], [86, -24], [62, -12], [50, 8], [-56, 8], [-64, -6]];
-X.kind('blackbeard_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var R = p.r, q = out(f / 0.35), a = f < 0.55 ? 1 : (1 - f) / 0.45, i, an, r, n = p.lean ? 6 : 10, dr = V.calmN ? 0 : time * 0.6;
-  for (i = 0; i < n; i++) { an = i / n * PI * 2 + dr; r = R * q * (0.55 + 0.3 * hs(i, p.sd)); g.save(); g.translate(x + cos(an) * r, y - 6 + sin(an) * r * 0.45 - 6 * q); g.scale(1, 0.75); three(g, a * (p.soft ? 0.3 : 0.5), BB.k, BB.g, function (m) { blob(g, (12 + 8 * hs(i + 3, p.sd)) * q * m, p.sd + i, i); }); g.restore(); }
-  if (f > 0.15 && f < 0.8) { al(g, a * u01((f - 0.15) / 0.1)); g.fillStyle = BB.e; for (i = 0; i < 4; i++) { an = i / 4 * PI * 2 + 0.4 + dr; r = R * 0.65 * q; var ex = x + cos(an) * r, ey = y - 12 + sin(an) * r * 0.45; g.fillRect(ex - 4, ey, 3, 1.6); g.fillRect(ex + 1, ey, 3, 1.6); } }
-  al(g, a); g.fillStyle = BB.f; for (i = 0; i < 6; i++) g.fillRect(x - 6 + hs(i, 3) * 12, y - 20 + hs(i + 4, 3) * 8 - ((f * 3 + i / 6) % 1) * 14, 2, 2);
-  al(g, 1);
-} });
-X.kind('blackbeard_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 유령선: 높은 고물 · 뱃머리의 긴 활대 · 찢긴 돛 셋 (밝은 테) · 포문 여섯이 차례로 번쩍인다 (p.fire 부터)
-  var up = out(f / 0.3), a = (f < 0.75 ? 1 : (1 - f) / 0.25) * up, d = p.dr, i, j, rk = V.calmN ? 0 : sin(time * 3) * 0.03, M = [[-30, 70], [4, 86], [34, 66]];
-  g.save(); g.translate(x - d * 18, y + 4 + (1 - up) * 16); g.scale(d * 0.66, 0.66); g.rotate(rk);
-  g.strokeStyle = BB.k; g.lineWidth = 3; g.beginPath(); M.forEach(function (m) { g.moveTo(m[0], -14); g.lineTo(m[0], -14 - m[1]); }); g.moveTo(86, -24); g.lineTo(4, -14 - 86); al(g, a); g.stroke();
-  M.forEach(function (m, n) { var t0 = -14 - m[1] * 0.92, b0 = -14 - m[1] * 0.3, w = 17, P = [[m[0] - w, t0], [m[0] + w, t0], [m[0] + w + 2, b0]]; for (j = 0; j < 4; j++) P.push([m[0] + w - (j + 0.5) * w / 2, b0 - (j % 2 ? 9 + 5 * hs(j + n, 3) : 0)]); P.push([m[0] - w - 2, b0]);
-    pl(g, P); al(g, a * 0.9); g.fillStyle = '#2a2a34'; g.fill(); al(g, a); g.strokeStyle = BB.y; g.lineWidth = 1.8; g.stroke(); });
-  pl(g, [[80, -22], [10, -92], [10, -24]]); al(g, a * 0.9); g.fillStyle = '#2a2a34'; g.fill(); al(g, a); g.stroke();
-  three(g, a, BB.k, '#e8dcc0', function (m) { pl(g, SHIP, m, 0, -8); });
-  al(g, a); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-54, -2); g.lineTo(50, -2); g.stroke();
-  for (i = 0; i < 6; i++) { var px = -40 + i * 16, q = p.fire != null ? u01((f - p.fire - i * 0.045) / 0.12) : 0; g.fillStyle = q > 0 && q < 1 ? BB.y : BB.f; g.fillRect(px - 2.5, -9, 5, 4);
-    if (q > 0 && q < 1) { al(g, a * (1 - q)); tri(g, [px - 4, -7, px, -7 + 26 * out(q), px + 4, -7, px - 7, -5, px + 7, -5, px, 14 * out(q)], BB.f); al(g, a * (1 - q) * 0.6); g.fillStyle = BB.l; g.beginPath(); g.arc(px, 4 + 14 * q, 5 + 8 * q, 0, PI * 2); g.fill(); al(g, a); } }
-  g.restore(); al(g, 1);
-} });
-X.kind('blackbeard_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 총구의 불꽃과 날아가는 탄
-  var t = U.follow(V, p), a = 1 - f, k = out(f / 0.25), dx = t[0] - x, dy = t[1] - 4 - (y - 10);
-  al(g, a); g.strokeStyle = BB.y; g.lineWidth = 2; g.beginPath(); g.moveTo(x + dx * k * 0.6, y - 10 + dy * k * 0.6); g.lineTo(x + dx * k, y - 10 + dy * k); g.stroke();
-  frame(g, x, y - 10, Math.atan2(dy, dx), function () { var s = 1 - f; fp(g, [0, -5 * s, 18 * s, 0, 0, 5 * s, 6 * s, 0], BB.f); fp(g, [0, -2 * s, 10 * s, 0, 0, 2 * s], BB.y); al(g, a); g.fillStyle = BB.k; g.fillRect(-14, -2, 14, 4); g.fillRect(-16, -1, 5, 8); });
-  al(g, 1);
-} });
-function blackbeard(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var B = S.beats || [0.1, 0.55];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'blackbeard', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(last(B) + 0.6).castPose(BB.f).sfx('fire').light(c.ux, c.uy, 24, BB.f, 0.5, B[0]); },
-    beat: function (c, i, L) {
-      var o = c.o, k = 0;
-      if (!L) { c.fx('blackbeard_smoke', { x: o[0], y: o[1], r: big ? 44 : 38, lean: c.lite, soft: big, dur: 1.1 }); if (big) c.fx('blackbeard_ship', { x: o[0], y: o[1], dr: o[2], fire: (B[1] - B[0]) / 1.4, dur: 1.4 }); c.sfx('dark').shake(0.1); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, [BB.g, BB.k, BB.e], c.lite ? 2 : 4, { spd: 30, up: 20, life: 0.5 }); }, 8); return; }
-      c.boom(big ? 'boom' : 'arrow').shake(big ? 0.34 : 0.2).stop(0.03);
-      c.hits(function (tx, ty, n, w) { if (k++ < (c.lite ? 3 : 6)) c.fx('blackbeard_shot', { x: big ? o[0] + ((n % 6) * 16 - 40) * 0.66 / 16 * o[2] - o[2] * 18 / 16 : o[0], y: big ? o[1] - 0.05 : o[1], tid: w && w.id, lx: tx, ly: ty, dur: 0.35, d: (n % 6) * 0.045 }); c.burst(tx, ty - 0.3, [BB.f, BB.y, BB.k], c.lite ? 3 : 5, { spd: 70, up: 20, life: 0.35 }); }, 8);
-    } });
-}
-blackbeard('w_blackbeard', false); blackbeard('w_blackbeard_x', true);
 
 // ───────── 토도 아오이 · 부기우기 / 흑섬 ─────────
 //   크게 마주치는 두 손바닥, 자리를 바꾸는 두 줄기, 그리고 주먹. 각성의 마지막은 검은 불꽃이 붉은 테를 두르고 튄다. 손뼉

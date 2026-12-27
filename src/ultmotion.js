@@ -15,6 +15,21 @@ M.cancelPose=function(c,a){
   if(c.v&&a.cast&&c.v.cast===a.cast)c.v.cast=null;
   if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
 };
+// 기술 그림과 각성 뒷동작이 한 시전의 기록을 공유한다. 간소화로 장면이 없어도 판정은 읽는다.
+M.bindCast=function(c,key,read,a){
+  a.at=c.V.gclk;a.id=c.u.id;a.cast=c.v&&c.v.cast;a.cut=false;
+  c.readBeat=read;c.motionState=c[key]=a;
+  var scenes=c.V.scenes;
+  if(scenes)for(var i=0;i<scenes.length;i++){
+    var p=scenes[i];
+    if(p.qid===c.qid&&p.caster===a.id)p[key]=a;
+  }
+  return a;
+};
+M.cancelCast=function(c){
+  var a=c.motionState;
+  if(a){a.cut=true;M.cancelPose(c,a);}
+};
 var timing={ // 기본기 손짓, 각성 손짓, 마지막 박자 뒤 여백, 길이, 바닥에 그릴지
   rush:   ['draw strike trail','aim draw strike draw strike trail', .12,.65,0],
   strike: ['aim strike trail','draw hold strike trail', .09,.74,0],

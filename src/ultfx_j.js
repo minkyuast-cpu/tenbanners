@@ -385,38 +385,4 @@ function palp(sid, big) {
   });
 }
 palp('w_palpatine', false); palp('w_palpatine_x', true);
-
-// ───────── 헬라 · 검은 칼 비 / 맏딸의 귀환: 검은 창 ─────────
-var HE = { blk: '#060608', edge: '#7ad8a8', dark: '#1e2a24', glow: '#3a8a64' };
-// 줄을 따라 땅에서 산처럼 솟는 검은 창 무더기: 가운데가 가장 높고 둘레가 낮다
-X.kind('hela_spikes', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.lean ? 3 : p.n, a = f > 0.75 ? (1 - f) / 0.25 : 1, i, j, S = [];
-  for (i = 0; i < n; i++) { var d = (i + 0.6) / n * p.len, q = out(u01((f - i * 0.02) / 0.1)), cx = x + cos(p.a) * d, cy = y + 6 + sin(p.a) * d, H = (p.big ? 58 : 46) * (0.75 + 0.35 * hs(i, 5)) * q;
-    for (j = -2; j <= 2; j++) S.push([cx + j * 6 + (hs(i, j + 9) - 0.5) * 3, cy + Math.abs(j) * 1.5, H * (1 - Math.abs(j) * 0.28), 3.6 - Math.abs(j) * 0.4, j * 0.12]); }
-  S.sort(function (A, B) { return A[1] - B[1]; });
-  g.globalAlpha = a * 0.45; g.fillStyle = HE.blk; g.beginPath(); S.forEach(function (s) { disc(g, s[0], s[1], s[3] * 2.4, s[3] * 0.8, 1); }); g.fill();      // 솟은 자리의 그늘
-  g.globalAlpha = a; g.fillStyle = HE.edge; g.beginPath(); S.forEach(function (s) { var tx = s[0] + s[4] * s[2]; g.moveTo(s[0] - s[3] - 0.8, s[1]); g.lineTo(tx, s[1] - s[2] - 2); g.lineTo(s[0] + s[3] + 0.8, s[1]); g.closePath(); }); g.fill();      // 날의 빛
-  g.fillStyle = HE.blk; g.beginPath(); S.forEach(function (s) { var tx = s[0] + s[4] * s[2]; g.moveTo(s[0] - s[3], s[1]); g.lineTo(tx, s[1] - s[2]); g.lineTo(s[0] + s[3], s[1]); g.closePath(); }); g.fill();
-  g.globalAlpha = 1;
-} });
-// 뿔 투구 (각성): 쓴 이 뒤로 짙고 큰 가지 뿔이 솟았다가 사라진다 (쏜 뒤 서 있는 1.5초)
-X.kind('hela_crown', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.22), a = f > 0.8 ? (1 - f) / 0.2 : 1, s, cy = y - 14, K = 1.35 * e;
-  g.globalAlpha = a;
-  [[HE.edge, 1.07], [HE.blk, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (s = -1; s <= 1; s += 2) { var k = K * C[1]; g.moveTo(x + s * 5, cy + 4); g.quadraticCurveTo(x + s * 14 * k, cy - 8 * k, x + s * 9 * k, cy - 34 * k); g.lineTo(x + s * 15 * k, cy - 19 * k); g.lineTo(x + s * 23 * k, cy - 40 * k); g.lineTo(x + s * 20 * k, cy - 14 * k); g.lineTo(x + s * 30 * k, cy - 26 * k); g.lineTo(x + s * 26 * k, cy - 6 * k); g.lineTo(x + s * 34 * k, cy - 12 * k); g.quadraticCurveTo(x + s * 22 * k, cy + 4, x + s * 6, cy + 9); g.closePath(); } g.fill(); });      // 초록 테 위에 검은 뿔
-  g.fillStyle = HE.blk; disc(g, x, cy + 4, 9, 6); g.fill();
-  g.globalAlpha = 1;
-} });
-function hela(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'hela', function (c) { c.dim(1.7).castPose(HE.edge).pose('rise', 0.15, 2).sfx('swoosh'); }, function (c) {
-    var L = c.tiles.length;
-    c.boom('quakeHit').shake(big ? 0.44 : 0.32).stop(big ? 0.08 : 0.06).light(c.ux + cos(c.ang) * L / 2, c.uy + sin(c.ang) * L / 2, 50, HE.glow, 0.5, 0.4);
-    c.fx('hela_spikes', { x: c.ux, y: c.uy, a: c.ang, len: L * 16, n: L, big: big, lean: c.lite, dur: 1.0 });
-    c.hits(function (x, y) { c.burst(x, y + 0.2, [HE.blk, HE.dark, HE.edge], 5, { spd: 50, up: 70, grav: 160, life: 0.5, size: 2 }); }, 7);
-    c.fx('crack', { x: c.ux + cos(c.ang) * L * 0.5, y: c.uy + sin(c.ang) * L * 0.5 + 0.2, r: 30, n: 7, c: HE.dark, dur: 1.6 });
-    if (big) { c.fx('hela_crown', { x: c.ux, y: c.uy, dur: 1.6 }); c.wash(HE.blk, 0.1, 0.7); }
-  });
-}
-hela('w_hela', false); hela('w_hela_x', true);
 })();
