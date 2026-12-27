@@ -5326,7 +5326,7 @@ html body #app#app .hk.none.fzw .hkn { color: var(--q14,#f6cf57); }
 #ultcut.grand .uct small { color: var(--qsi,#ffe9a0); }
 #ultcut.asc .uct { gap: 4px; }
 #ultcut.asc .uct small { font-size: 14px; line-height: 1.15; }
-#ultcut.asc .ucn b { font-size: clamp(19px, calc(var(--vw,1vw)*6), 25px); line-height: 1.15; }
+#ultcut .ucn.weapon b, #ultcut.asc .ucn b { font-size: clamp(19px, calc(var(--vw,1vw)*6), 25px); line-height: 1.15; }
 @media (max-width: 359px) { #ultcut.asc .uci { display: none; } }
 #ultcut.grand .ucg { position: absolute; right: 52px; top: 50%; width: 90px; height: 90px; margin-top: -45px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--qsj,255,240,190), .55), rgba(var(--q1y,246,207,87), .15) 45%, transparent 70%); opacity: 0; pointer-events: none; }
 #ultcut.grand.on .ucg { animation: ucGrand calc(var(--ud) * .8) calc(var(--ud) * .1) ease-out both; }
@@ -13593,7 +13593,7 @@ DS.CLS_GEAR = {
 DS.GEAR_ALSO = {};
 DS.GEAR_OFF = 0.5;      // 2.6.0: 병과에 맞지 않는 장비는 그 장비가 주는 덤(위력·방어·마방·HP·치명타·행동 회복·마나·강화 몫·옵션 수치)을 절반만 낸다 (2.1.0 ~ 2.5.0 은 0.9, 위력·방어·마방·HP 만). 깎는 값(대가)은 그대로, 기술·특성 같은 효과는 그대로 — meta.js DS.gearAt · loot.js fxOff
 // 강화(무기·방어구): 대장간에서 골드를 내고 한 번 굴린다. rate[n] = +n 으로 올릴 때의 성공 확률(%).
-//   +5~10은 50%. +11 도전부터 5%p씩 내려 +18~20은 10%. 실패하면 부서진다(강화 보호 부적이 있으면 그대로).
+//   +5~10은 50%. +11 도전부터 5%p씩 내려 +18~20은 10%. 실패하면 부서진다(+15까지 보호 부적 사용 가능).
 //   2.1.0: 장비에 단이 없어지고 강화가 장비를 키우는 길이다 — 끝을 +20 으로, 한 단계의 몫은 무기 공격·마공 +6%·치명타 +1% · 방어구 방어·마방·방어구 HP +6%.
 //   값 = cost.base × (지금 단계 + 1)^cost.pow × 등급(유니크 1.5 · 전설 2), 성공과 상관없이 든다 — 단이 아니라 단계만 본다.
 //   safe: +safe 까지는 실패해도 부서지지 않는다(골드만 든다). 0 = 늘 부서진다 (지금 값)
@@ -13608,6 +13608,8 @@ DS.enhCost = function (g) {
   var C = DS.ENH.cost, k = C.grade[Math.max(1, Math.min(5, g.grade || 1))] || 1;
   return Math.max(10, Math.round(C.base * Math.pow(g.enh + 1, C.pow) * k / 10) * 10);
 };
+DS.protFieldChance = .5;      // 깃술 조각을 모은 보상과 두 번째부터 붉은 달 완주
+DS.protMax = 15;      // +15까지 보호. +15 → +16부터 부적을 바를 수 없다.
 DS.enhSafe = function (g) { return !!g && (g.enh + 1 <= (DS.ENH.safe || 0) || !!g.nobrk); };      // 이번 굴림이 실패해도 부서지지 않는가 (nobrk: 「닳지 않는」 전설)
 // 무기: 한 단계마다 공격·마공 +6%, 치명타 +1% · 방어구(ad): 방어·마방·방어구 HP +6% (치명타 덤 없음)
 DS.enhTier = function (n) { return n >= 16 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0; };      // 이펙트 단계: 1~4 / 5~9 / 10~15 / 16~20
@@ -13667,7 +13669,7 @@ DS.BTY = {
   sweep: { n: [28, 40], gold: 10, drop: 1.6 },                     // drop: 출몰한 지역에서의 드랍 배율
   elite: { gold: 30, grade: 4, ticket: 0, merit: 20,      // r35: 정예 현상금의 모집권은 뺐다 (가솔은 귀하다)
     boss: { hp: 2.6, atk: 1.15, def: 1.15, res: 1.15, gold: 4 }, crew: { hp: 1.4, atk: 1.05, gold: 1.5 } },
-  shard: { need: 6, elite: 2 }      // 깃술 조각: 현상금마다 1(정예 2), need 개가 모이면 전설 장비 하나(아직 없는 것, 그 지역 것 먼저) + 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
+  shard: { need: 6, elite: 2 }      // 깃술 조각: 현상금마다 1(정예 2), need 개가 모이면 전설 장비 하나(아직 없는 것, 그 지역 것 먼저) + 절반 확률로 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
 };
 DS.BTY_TXT = {      // 게시판의 글(사냥 · 정예 · 출몰의 제목과 한 줄, 정예 우두머리의 칭호)은 lore.js 의 DS.LORE.bounty 에 있다. 여기는 달성 · 깃술 조각 알림
   done:  '「{title}」 해결',
@@ -13996,13 +13998,22 @@ for (var ux in DS.ULT_BASE) DS.SK_ALIAS[ux] = DS.ULT_BASE[ux];
 // 열 개의 깃발 — 판(버전)과 공지사항. 패치 노트는 이 파일 한 곳에서 관리하고, 빌드할 때 CHANGELOG.md 로도 뽑는다.
 // 새 판을 낼 때: ① DS.VERSION 을 올리고 ② DS.NOTES 맨 위에 항목을 더하고 ③ 저장 구조가 바뀌면 save.js 의 MIGRATE 에 한 단계를 더한다.
 var DS = globalThis.DS = globalThis.DS || {};
-DS.VERSION = '8.7.14';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
-DS.BUILD = '13.7.14';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
+DS.VERSION = '8.7.15';      // 공개 버전 (최초 배포). 패치마다 1.0.1, 1.1.0 … 으로 올린다
+DS.BUILD = '13.7.15';        // 내부 빌드 번호 — 저장 호환 비교(save.js needNewer)에만 쓴다. 공개 버전을 올릴 때 함께 올린다
 // 공지사항 맨 위의 환영 인사 (주인 결정 2026-12-24: 첫 번째 정식 배포임을 알린다). {S} 는 본편의 화 수로 바뀐다
 DS.WELCOME = { tag: '첫 번째 정식 배포', title: '환영합니다',
   lines: ['따끄쎄이버가 정식으로 문을 열었습니다.', '이천 년 전 문 앞의 싸움에서 시작해, 대전 전민동에서 {S}화의 이야기와 수많은 위인을 만나 보세요.', '즐겁게 해 주세요. 불편한 곳은 계속 고쳐 나가겠습니다.'] };
 // kind: 새로 | 변경 | 고침 | 선물 | 안내
 DS.NOTES = [
+  { ver: '8.7.15', date: '2026-12-27', tag: '전투', title: '검에 깃든 필살기',
+    lead: '첫 레이드에서 전투와 보상 처리에 불편을 드려 죄송합니다. 기존 이용자 모두에게 우편으로 50만 골드를 보내 드려요.',
+    items: [
+      ['고침', '첫 토벌의 당첨자가 뒤늦게 달라지던 문제를 고쳤어요. 처음 검을 받은 계정과 저장으로 이어 하면 보상을 대조해요.'],
+      ['변경', '아수라파천검을 들면 필살기가 아수라파천무로 바뀌어요. 다섯 번 베고 마지막 한 칼로 땅을 갈라요. 벗으면 원래 필살기로 돌아와요.'],
+      ['변경', '11단 단독 출전 때 식장산 눈길과 대전시민천문대의 일반 무리가 더 오래 버텨요. 처치 경험치와 골드, 전리품 확률도 올렸어요.'],
+      ['변경', '강화 보호 부적은 +15까지 쓸 수 있어요. +16에 도전할 때부터는 부적을 쓸 수 없어요. 부서지지 않는 장비는 그대로예요.'],
+      ['변경', '근린공원의 부적 확률을 8%에서 4%로 낮췄어요. 깃술 조각으로 전설을 얻을 때와 붉은 달 사냥을 두 번째로 마칠 때부터는 각각 50% 확률로 부적을 받아요.']
+    ] },
   { ver: '8.7.14', date: '2026-12-27', tag: '전투', title: '함께 싸우는 전장',
     lead: '레이드에서 동료가 쓴 기술과 필살기가 보여요. 영웅 이름 위에 지휘관 이름도 나와요.',
     items: [
@@ -16936,6 +16947,8 @@ DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
   if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || g.enh >= DS.ENH.max) return null;
   if (!ch && !(save.gear[id] > 0)) return null;
+  // 이전 화면의 보호 요청을 무방비 강화로 바꾸지 않는다.
+  if (ref.prot && g.enh >= DS.protMax) return null;
   var cost = DS.enhCost ? DS.enhCost(g) : 0;
   if (cost && !((save.gold || 0) >= cost)) return null;
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
@@ -18513,6 +18526,7 @@ function build(id) {
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
+      else if (k === 'ult') { f.ult = X.ult; g.special.push('장착 중 필살기 교체 · ' + DS.SKILLS[X.ult].name); }
       else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
       else if (k === 'hpm') { f.hpm = X.hpm; g.special.push('최대 HP ' + (X.hpm < 1 ? '−' : '+') + Math.abs(pct(X.hpm - 1)) + '%'); }
@@ -18605,7 +18619,7 @@ DS.gearScore = function (g, ch) {
   if (g.slot === 'w') s = (x.pow / 3.2) * 10 * (1 + (x.amp || 0) * 3) * (1 + (x.crit || 0) * 1.5) * (1 + (x.spd || 0) * 3) + (x.mp || 0) * 12 + (x.def || 0) * 0.5;
   else s = ((x.def || 0) + (x.res || 0) * 0.6 + (x.hp || 0) * 0.2) / 3.6 * 10 * (1 + (x.ad || 0) * 3) * (1 + (x.spd || 0) * 3) + (x.mp || 0) * 12;      // ad: 방어구 강화 (몸 전체의 방어·마방에 곱해지므로 무기 amp 처럼 무겁게)
   if (f) {
-    s += (f.drain || 0) * 60 + (f.rng ? 6 : 0) + (f.trait ? 5 : 0) + (f.passive ? 3 : 0) + (f.skills ? 5 : 0) + (f.mt ? 3 : 0) + ((f.hpm || 1) - 1) * 60 + (1 - (f.mvm || 1)) * 20 + (f.lead ? 4 : 0);
+    s += (f.drain || 0) * 60 + (f.rng ? 6 : 0) + (f.trait ? 5 : 0) + (f.passive ? 3 : 0) + (f.skills || f.ult ? 5 : 0) + (f.mt ? 3 : 0) + ((f.hpm || 1) - 1) * 60 + (1 - (f.mvm || 1)) * 20 + (f.lead ? 4 : 0);
     if ((e = f.eng)) s += (e.slay ? e.slay.undead * 16 : 0) + (e.hitSt ? ((e.hitSt.slow || 0) + (e.hitSt.poison || 0)) * 16 : 0) + (e.reflect || 0) * 20 + (e.killGauge || 0) * 0.15 + (e.teleRes || 0) * 20 + (e.bossDmg || 0) * 40 + (e.stRes || 0) * 6 + (e.mpRegen || 0) * 300
       + (e.killDrain || 0) * 250 + (e.pierce || 0) * 10 + (e.splash || 0) * 12 + (e.echo || 0) * 40 + (e.lone || 0) * 12 + (e.exec || 0) * 8 + (e.rage || 0) * 10 + (e.critX || 0) * 8 + (e.goldUp || 0) * 6
       + (e.healUp || 0) * 10 + (e.hpRegen || 0) * 600 + (e.killHp || 0) * 60 + (e.eva || 0) * 30 + (e.ultUp || 0) * 8 + (e.atkTick ? (1 - e.atkTick) * 40 : 0) + (e.immune ? 4 : 0) + (e.pair ? 3 : 0) - (e.curse || 0) * 800;
@@ -18794,7 +18808,7 @@ DS.GONE_ITEMS = { bomb: { name: '폭탄', price: 150 } };
   }
   // 2.1.0 강화 보호 부적: 대장간에서 강화할 때 하나 쓰면 실패해도 장비가 부서지지 않는다 (meta.js DS.enhance 의 ref.prot). 싸움에는 쓰지 않는다
   //   얻는 곳: 붉은 달 · 깃술 조각 · 낮은 레벨로 이기기 · 근린공원 · 선물. 7.8.0 부터 팔지 않는다 (DS.protPrice 는 근린공원에서 넘친 부적을 골드로 돌려줄 때만 쓴다)
-  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
+  DS.ITEMS.prot = { name: '강화 보호 부적', price: 3000, desc: '+15까지 강화할 때 바르면 실패해도 장비가 부서지지 않는다. 바른 부적은 성공해도 사라진다.', max: 20, town: null, forge: true };
 })();
 DS.protPrice = function (save) { var n = save && save.cleared ? Object.keys(save.cleared).length : 0; return Math.round((3000 + 400 * n) / 100) * 100; };
 // 5.3.0: 마을이 전민동 하나가 됐다. 예전에 도담 · 가온에서 팔던 물건은 그 마을에 닿던 때쯤부터 전민동에 들어온다
@@ -19101,12 +19115,12 @@ DS.bountyReward = function (save, b, rnd) {
   out.push({ kind: 'bounty', id: 'bty' + b.id, n: 1, grade: 4, name: '현상금 달성', title: b.title || '', line: String(DS.BTY_TXT.done).replace('{title}', b.title || '') + (bits.length ? ', ' + bits.join(', ') : ''), gold: r.gold || 0, ticket: r.ticket || 0 });
   if (r.grade) { d = putGear(save, DS.rollGear({ L: b.L + 2, cat: r.cat, cats: rosterCats(save), grade: r.grade, boss: true, zone: b.z, save: save }, rnd), { at: zoneName(b.z) || b.title || '' }); if (d) { d.bounty = b.id; out.push(d); } }
   if (r.item) { d = rollItem(save, b.z, rnd, 2); if (d) out.push(d); }
-  var fid = DS.bountyFlag && DS.bountyFlag(save, rnd);      // 깃술 조각이 다 모였다 → 아직 없는 전설 장비 하나 + 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
+  var fid = DS.bountyFlag && DS.bountyFlag(save, rnd);      // 깃술 조각이 다 모였다 → 아직 없는 전설 장비 하나 + 절반 확률로 강화 보호 부적 2 (2.1.0 — 옛 깃술 유물 자리)
   if (fid) {
     var fg = DS.gear(fid);
     out.push({ kind: 'bounty', id: 'flag' + fid, n: 1, grade: 5, name: '깃술 조각', line: String(DS.BTY_TXT.flag).replace('{name}', fg ? fg.short : fid) });
     d = putGear(save, fid, { at: '깃술 조각' }); if (d) out.push(d);
-    var pn = DS.giveItem(save, 'prot', 2); if (pn) out.push({ kind: 'item', id: 'prot', n: pn, grade: 4, name: DS.ITEMS.prot.name });
+    var pn = rnd() < DS.protFieldChance && DS.giveItem(save, 'prot', 2); if (pn) out.push({ kind: 'item', id: 'prot', n: pn, grade: 4, name: DS.ITEMS.prot.name });
   }
   return out;
 };
@@ -19630,7 +19644,7 @@ function detail(id, redraw) {
     var rare = DS.asura && g.core === DS.asura.trueId, blade = DS.asura && (rare || g.core === DS.asura.id);
     var art = blade ? DS.asura.panel(rare) : DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '';
     var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + (blade ? ' asura-gear' : '') + '">' + U.navTitle('<h2>' + art + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
-    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.skills[0]].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.ult].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
@@ -22619,11 +22633,29 @@ DS.FIELD_EN = { diff: 0.72, hm: 1.08, am: 1.35, zk: { dawn: 0, windy: 0.5 },
 //   재어 본 값 (tools/calib.js zone · 봇이 30번 직전에 닿은 부대 셋을 레벨 100 으로 옮겨, 무리 둘과 여섯 번씩 = 18판):
 //   끝의 땅 센 무리 18승 · 0명 쓰러짐 / 설원(5 × 4.5) 센 무리 16승 · 1.3명 / 별무덤(6 × 5) 약한 무리 10승 · 2.8명, 센 무리 5승 · 3.6명
 //   → 설원은 10단 끝 부대가 열에 아홉쯤 이기는 값, 별무덤은 그 부대로는 반도 못 이기는 값 (11단 부대는 재지 못했다)
+// 11단 혼자 사냥하는 끝 두 들판. 일반 무리만 태어날 때 한 번 정하고, 낮과 밤은 그대로 겹친다.
+// Lv101 +10, 36조합, 60초 무약 사냥. 낮 분당 처치 66.5→57.2 / 67.6→61.6, 경험치·골드 차이는 각각 2% 이내.
+// 천문대 붉은 달 120조합에서 55%를 더하면 전사 54→65. 이때 태어나는 무리만 40%로 줄인다.
+DS.OUTER_HUNT = {
+  beyond:   { hp: 1.50, exp: 1.19, gold: 1.17, drop: 1.19 },
+  starfall: { hp: 1.55, moonHp: 1.40, exp: 1.14, gold: 1.12, drop: 1.14 }
+};
+DS.outerHunt = function (save, zone) {
+  var k = DS.OUTER_HUNT[zone];
+  return k && DS.ascSolo(save) ? k : null;
+};
 DS.fieldSpec = function (type, L, o) {
   var F = DS.FIELD_EN; o = o || {}; var k = F.zk && o.zone in F.zk ? F.zk[o.zone] : 1;
   o.diff = F.diff; o.hm = (o.hm || 1) * (1 + (F.hm - 1) * k); o.am = (o.am || 1) * (1 + (F.am - 1) * k);
   var X = F.zx && F.zx[o.zone]; if (X) { o.hm *= X.hm; o.am *= X.am; }
-  return DS.enemySpec(type, L, o);
+  var u = DS.enemySpec(type, L, o);
+  // gi는 spawnGroup의 무리 안 순서다. 기습, 소환, 숙적, 필드 보스와 정예 소굴은 각자의 표를 지킨다.
+  var hunt = X && o.gi != null && !o.boss && u.elite == null && u.eliteCrew == null && DS.outerHunt(o.save, o.zone);
+  if (hunt) {
+    u.hp = u.mhp = Math.round(u.hp * (hunt.moonHp && DS.isBlood && DS.isBlood(o.save) ? hunt.moonHp : hunt.hp));
+    u.ek = hunt.exp; u.gk = hunt.gold; u.dk = hunt.drop;
+  }
+  return u;
 };
 
 // 열 개의 깃발 — 세계(마을·필드)와 시나리오
@@ -28219,7 +28251,8 @@ DS.GIFT_MAIL = [{ id: 'xmas26', t: '성탄 선물이 왔어요', b: '함께해 �
   // 8.7.1 (주인 요청): 한 사람에게만 가는 편지
   { id: 'to1227a', to: 'xgntff', t: '개척자에게 온 유산', b: '누구보다 먼저 이 길을 걸어 준 개척자에게. 그대가 앞장서 걸은 길이 모두의 지도가 되었다! 이천 년 전 열 영웅의 하나, 나 쥬신형이 남긴 유산 100만 골드를 전한다. 악!', from: '고대의 열 영웅, 해병 쥬신형', gold: 1000000, before: '8.7.1' },
   // 8.7.1 (주인 요청): 모두에게 가는 긴급 우편. due 가 붙은 편지는 그 시각(until)이 지나면 받지 않은 것도 사라진다
-  { id: 'war1227', all: 1, due: 1, t: '긴급! 전쟁 준비 지원금', b: '오늘 밤 한빛탑 위에 검은 해가 뜬다! 장비를 다지고 전당에 챔프를 올려 두자. 전쟁 준비 지원금 100만 골드를 보낸다. 오늘 저녁 8시 30분까지만 받을 수 있다. 늦으면 사라진다!', from: '전민동 회관', gold: 1000000, until: Date.parse('2026-12-27T20:30:00+09:00') }];
+  { id: 'war1227', all: 1, due: 1, t: '긴급! 전쟁 준비 지원금', b: '오늘 밤 한빛탑 위에 검은 해가 뜬다! 장비를 다지고 전당에 챔프를 올려 두자. 전쟁 준비 지원금 100만 골드를 보낸다. 오늘 저녁 8시 30분까지만 받을 수 있다. 늦으면 사라진다!', from: '전민동 회관', gold: 1000000, until: Date.parse('2026-12-27T20:30:00+09:00') },
+  { id: 'sun1227sorry', t: '첫 레이드에 불편을 드려 죄송합니다', b: '첫 레이드에서 전투가 불안정했고, 끝난 뒤에도 당첨자 표시가 바뀌어 혼란을 드렸습니다. 죄송합니다. 기다려 주신 모든 분께 50만 골드를 드립니다.', from: '전민동 회관', gold: 500000, before: '8.7.15' }];
 DS.giftTo = function (n) { n = String(n == null ? '' : n).replace(/[\[\]\s]/g, '').toLowerCase(); var a = 2166136261; for (var i = 0; i < n.length; i++) { a ^= n.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(36); };
 function giftMine(g, s) { return !g.to || g.to === DS.giftTo(DS.playerName ? DS.playerName(s) : ''); }
 function giftLetter(g, fresh) {
@@ -29333,6 +29366,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
           if (DS.BAL.combo) d = Math.max(1, Math.round(d * self.combo(u, v, S)));      // 3.4.0 연계
           if (self._tele && v.fx && v.fx.teleRes) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, v.fx.teleRes))));      // 예고(붉은 칸) 기술을 덜 아프게 받는다
           // 고정 방어를 먼저 뺀다. 방어가 높은 적에게도 같은 공격의 피해 배율을 지킨다.
+          if (e.hitShare) d = Math.max(1, Math.round(d * e.hitShare));
           if (e.afterDef) d = Math.round(d * e.afterDef);
           d = hallHit(d);
           if (part) pool = o.pools[v.id] = {total:d};
@@ -30086,6 +30120,7 @@ P.estDmg = function (u, v, e, item) {
   if (u.fx && u.fx.bossDmg && v.role === 'boss') d *= 1 + u.fx.bossDmg;
   if (v.st && v.st.mark) d *= 1 + (v.st.mark.p || 20) / 100;      // 2.2.6 표식
   if (e.vs && vsHit(v, e.vs)) d *= e.vx || 1.5;      // 2.2.6 맞물림 (둔화 · 화상 · 젖음 · 표식 …)
+  if (e.hitShare) d = Math.max(1, Math.round(d * e.hitShare));
   return e.afterDef ? d * e.afterDef : d;
 };
 // 2.2.6: 화상 · 중독이 남은 시간 동안 깎을 어림 (보스는 4분의 1 · 시간도 절반)
@@ -52983,7 +53018,7 @@ function ultCut(u, S) {
   var title = job ? '11단 ' + job : [tn, troop && troop.name, who].filter(Boolean).join(' · ');
   if (job) ud = Math.max(1100, Math.round(ud * 1.45));
   el.style.setProperty('--fc', fc); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = DS.ultCls ? DS.ultCls(S, u) : '';
-  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc(title) + '</small><span class="ucn">' + (job ? '' : '<i>' + (grand ? '오의' : '필살') + '</i>') + '<b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
+  el.innerHTML = '<div class="ucb"><i class="ucl"></i>' + (grand ? '<i class="ucg"></i>' : '') + '<span class="ucp"></span><span class="uct"><small>' + esc(title) + '</small><span class="ucn' + (S.weaponUlt ? ' weapon' : '') + '">' + (job || S.weaponUlt ? '' : '<i>' + (grand ? '오의' : '필살') + '</i>') + '<b>' + esc(S.name) + '</b></span></span>' + (S.ic && DS.ICONS.indexOf('sk_' + S.ic) >= 0 ? '<span class="uci">' + DS.icon('sk_' + S.ic, 30) + '</span>' : '') + '</div>';      // 2.2.6: 오른쪽 끝에 그 필살기의 그림      // 2.2.5: 위 막대 아래의 넓은 띠 — 큰 초상 · 병과와 이름 · 기술 이름 · 속도선
   try {
     var sp = DS.unitSprite(u), cv = DS.spriteCanvas(sp[0], sp[1], { hd: 1 }), c2 = document.createElement('canvas'), W = 72;
     c2.width = W; c2.height = W; var g = c2.getContext('2d'); g.imageSmoothingEnabled = false; var hh = W * cv.height / cv.width; g.drawImage(cv, 0, 0, cv.width, cv.height, 0, W - hh, W, hh);
@@ -53225,6 +53260,7 @@ function loop1(now) {
 }
 // 게임 화면 켜기
 DS.startGame = function () {
+  if (DS.sunRaid && DS.sunRaid.recover) DS.sunRaid.recover(G.save);
   G.hunt = null;      // 다른 저장의 같은 번호를 따라가지 않는다
   setTimeout(function () { if (DS.wakeSync) DS.wakeSync(); }, 0);      // 2.1.2: 화면 켜 두기
   G.ulwArm = !!(DS.ultNeedReveal && G.save && DS.ultNeedReveal(G.save));      // r38: 불러온 저장이 깨어남을 기다린다 (1.3.0 에서 고르지 않은 채 시나리오 3을 넘긴 저장 등)
@@ -53816,7 +53852,7 @@ function forgeOpen(ref, opt) {
   var offers = [];
   enhOpen = o;
   // 7.0.1 (주인의 말): 강화할 때마다 「부적 바르고」와 「그냥」을 고른다. 바른 부적은 성공해도 사라진다
-  function canProt(g) { return s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
+  function canProt(g) { return g.enh < DS.protMax && s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
   function twoBtns(g, w, ids, r) {      // [부적 바르고, 그냥] 두 단추 (부적이 없거나 부서지지 않는 장비면 하나)
     var c = enhCostOf(g), poor = s.gold < c, off = poor ? ' disabled' : '', pay = '<i>' + (poor ? '골드 부족 ' : '') + fmtN(c) + '골드</i>', step = '<i>+' + g.enh + ' → +' + (g.enh + 1) + '</i>';
     if (!canProt(g)) return '<button class="btn gold wide" id="' + ids[1] + '"' + off + '>' + w + ' <small class="bsub">' + step + '<i>' + r + '%</i>' + pay + '</small></button>';
@@ -53836,7 +53872,8 @@ function forgeOpen(ref, opt) {
   // 값 줄 + 강화 단추 (골드가 모자라면 단추를 끄고 까닭을 적는다)
   function enhPay(g) {
     var c = enhCostOf(g), r = DS.enhRate(g), poor = s.gold < c;
-    return '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
+    return (g.enh >= DS.protMax && !DS.enhSafe(g) ? '<p class="lock">+16부터는 보호 부적을 쓸 수 없어요. 실패하면 장비가 부서져요.</p>' : '') +
+      '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
       (poor ? '<p class="lock">골드가 모자라다</p>' : '') + twoBtns(g, '강화', ['protEnh', 'yesEnh'], r) + (canProt(g) ? '<p class="hint sm">바른 부적은 성공해도 사라진다.</p>' : '');
   }
   // 잠금·유니크·전설·고단계: 굴리기 전에 붉은 단추로 한 번 더 (2.8.0 에는 없던 확인 — audit F4)
@@ -53946,6 +53983,7 @@ DS.forgeOpen = forgeOpen;      // 가방 자세히 창(loot.js)이 쓴다
 function enhTag(g) { var r = DS.enhRate(g); return r ? '<small class="enht">다음 <b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b> 성공 <b>' + r + '%</b></small>' : '<small class="enht">최고 단계 +' + g.enh + '</small>'; }
 // 2.30.0: 한 줄에 「지금 → 다음」과 실패하면 어떻게 되는지를 바로 보인다
 function fgStep(g, pn) {
+  if (g.enh >= DS.protMax) pn = 0;
   var r = DS.enhRate(g); if (!r) return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><i class="fgk">끝까지 올렸어요</i></small>';
   var safe = DS.enhSafe && DS.enhSafe(g);
   return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><em aria-hidden="true">→</em><b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b><i class="fgk ' + (safe ? 'ok' : pn ? 'amb' : 'warn') + '">' + (safe ? '실패해도 남아요' : pn ? '부적 쓰면 남아요' : '실패하면 부서져요') + '</i></small>';
@@ -53964,7 +54002,7 @@ function forge(parent, sl0) {
     html += '<p class="mggist fggist"><i>' + W + '</i>한 단계마다 ' + (sl === 'a' ? '방어·마방' : '공격·마공') + ' <b>+' + per + '%</b>. ' + (DS.ENH.safe ? '+' + DS.ENH.safe + '까지는 실패해도 남아요.' : '실패하면 부서져요.') + '</p>';
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
-      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>바르면 부서지지 않는다. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
+      (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>+15까지 사용 가능. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
       '<p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
@@ -54282,6 +54320,10 @@ function trChips(who, bfl) {
 // 필살기: 이름 한 줄 (누르면 자세히)
 function ultChip(who, key) {
   var s = G.save; if (!who || !DS.ULT || !DS.ultFor) return '';
+  var ch = DS.asura && DS.charList(s).find(function(c){ return c.w && DS.asura.weaponUlt(c.w) && DS.bearer(s,c) === who; });
+  var blade = ch && DS.asura.weaponUlt(ch.w);
+  if (blade) return foldBtn('ult'+key,'<span class="ulc">✦ '+esc(DS.SKILLS[blade].name)+'</span>', '무기 필살기') +
+    (FOLD['ult'+key] ? '<div class="fold-in"><p>'+esc(DS.SKILLS[blade].desc)+' 검을 벗으면 원래 필살기로 돌아와요.</p>'+ultBlock(who)+'</div>' : '');
   var id = DS.ultFor(s, who), S = id && DS.SKILLS[id]; if (!S) return '';
   var on = !!(DS.ultAwake && DS.ultAwake(who)), fk = 'ult' + key;
   return foldBtn(fk, '<span class="ulc' + (on ? '' : ' lk') + '">✦ ' + esc(S.name) + '</span>', on ? '타고난 필살기' : '타고난 필살기. 개인 5단에 깨어난다') + (FOLD[fk] ? '<div class="fold-in">' + ultBlock(who) + '</div>' : '');
@@ -55959,13 +56001,13 @@ function charSheet(id, parent) {
     if (bw) html += '<h4>능력치</h4>' + statBars(seat, bw);
     var t = DS.tierOfL(ch.L), skl = bw && DS.ascOk(bw) ? DS.charSkills(ch).map(function (k) { return [k, 1]; }) : c.skills, nHas = skl.filter(function (sk) { return t >= sk[1]; }).length;      // 7.4.0: 11단은 실제로 쓰는 기술을 모두 보인다
     var weapon = DS.gear(ch.w), asura = DS.asura && weapon && (weapon.core === DS.asura.id || weapon.core === DS.asura.trueId);
-    if (asura) { skl = [[weapon.fx.skills[0], 1]].concat(skl); nHas++; }
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
+    if (asura) auto.unshift('무기 필살기 · '+DS.SKILLS[weapon.fx.ult].name);
     html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
-      if (asura) html += '<button class="btn small" data-asura-watch>'+esc(weapon.name)+' · 기술 보기</button>';
+      if (asura) html += '<button class="btn small" data-asura-watch>'+esc(DS.SKILLS[weapon.fx.ult].name)+' · 필살기 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
         html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
@@ -56673,7 +56715,7 @@ function tabHelp() {
       '무기에 적힌 수치는 입은 사람의 <b>공격</b>에 그대로 더해진다. 마법 병과는 <b>마공</b>에, 무투가는 둘 다에 더해진다. 장비 칸을 누르면 뜨는 창에서 줄마다 <b>지금→입은 뒤</b> 수치와 전투력을 미리 볼 수 있다.',
       '등급은 셋이다. <b class="lg lg1">보통</b>, <b class="lg lg4">유니크</b>(옵션 하나나 둘), <b class="lg lg5">전설</b>(이름과 대표 효과가 정해진 물건). 이름과 그림 테두리의 색으로 등급을 표시한다. 사람의 등급도 색 이름표로 보인다. 전설은 지역마다 다르니 여러 곳을 사냥해 본다.',
       '<b>강화</b>는 대화공단 대장간(「마을 일」에서는 어디서나)에서 골드를 내고 한 단계씩, +' + DS.ENH.max + '까지. +1 성공 ' + DS.ENH.rate[1] + '%, 단계마다 낮아져 +5부터는 ' + DS.ENH.rate[DS.ENH.max] + '%. 실패하면 부서진다. 값은 단계가 오를수록 비싸다. 터져도 대장장이는 「이븐하게 안 익었네요」 할 뿐이다.',
-      '<b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
+      '+15까지는 <b>강화 보호 부적</b>을 쓰면 강화에 실패해도 장비가 부서지지 않는다. 골드로는 살 수 없다. 붉은 달 사냥, 깃술 조각 모으기, 낮은 레벨로 이기기, 근린공원에서 얻는다.',
       '<b>근린공원</b>은 전민동 성당 오른쪽에 있다. ' + (DS.BLADES ? fmtN(DS.BLADES.price) : '10,000') + '골드를 바치고 칼 한 자루를 뽑는다. ' + (DS.bladesBoard ? esc(DS.bladesBoard()) : '') + ' 가방이 가득 차도 전설은 남는다. 더 약한 장비는 그 자리에서 팔릴 수 있다. 「마을 일」에서는 어디서나 뽑는다.',
       '가방의 <b>보통 팔기</b>와 <b>유니크 팔기</b>는 안 쓰는 장비를 한 번에 판다. 안 쓰는 유니크 30점은 <b>유니크 제물</b>로 전설 1점과 바꾼다. <b>골라서 팔기</b>에서 <b>전설</b>을 누르면 강화한 전설까지 모두 고른다. <b>보통</b>과 <b>유니크</b>는 강화했거나, 옵션이 아주 좋거나, 지금 입은 것보다 좋은 장비를 남긴다. <b>남긴 것도 고르기</b>를 누르면 함께 고른다. 등급으로 고를 때는 잠근 장비와 유품이 빠진다. 남길 장비는 체크를 풀고 아래 붉은 단추로 목록과 금액을 확인한다.']],
     ['성장과 합일', 0, [
@@ -63737,6 +63779,9 @@ DS.arenaChampRow = function (id, d) {
   // 초월 필살기는 일반 필살기 목록에 없어 옛 전당 기록의 ul이 비어 있다.
   // 위에서 병과와 레벨을 확인한 조합만으로 복원한다. 문서가 지정한 필살기는 쓰지 않는다.
   if (tk) row.ult = DS.ASC[tk].ul;
+  // 옛 전당 문서도 검사한 무기에서 필살기를 복원한다. 일반 기술로 중복 등록할 수 없다.
+  var blade = DS.asura && DS.asura.weaponUlt(row.w);
+  if (blade && DS.BAL.ult !== false) row.ult = blade;
   row.pow = DS.power(DS.arenaChampSpec(row));      // 올린 전투력은 믿지 않는다 — 걸러 낸 값으로 다시 잰다
   return row;
 };
@@ -68174,7 +68219,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 DS.BLADES = {
   price: 10000,                                   // 한 자루 값 (골드)
   many: 10,                                       // 「열 자루 뽑기」 수 (값은 그대로 열 배 · 덜어 주지 않는다)
-  rate: { plain: 37, uq: 30, leg: 25, prot: 8 },  // 나올 몫 (%)
+  rate: { plain: 41, uq: 30, leg: 25, prot: 4 },  // 나올 몫 (%)
   pity: 10,                                       // 전설이 이만큼째에는 반드시 (아홉 번 없으면 열 번째)
   uq: [[2, 50], [3, 35], [4, 15]],                // 유니크의 굴림: 옵션 하나 · 옵션 둘 · 높은 굴림 (DS.rollGear 의 grade)
   protN: 2,                                       // 부적이 나오면 몇 장
@@ -72743,7 +72788,7 @@ DS.ascOf = function (w) { return DS.ascOk && DS.ascOk(w) ? DS.ASC[w.tk] : null; 
 DS.ASC_UX = { mp: 30, cd: 10, tick: 45 };
 // 저장된 맹주가 아닌 실제로 나간 필살기에서 직업을 찾는다. 전당 상대와 옛 기록도 같은 이름을 쓴다.
 DS.ascUltJob = function (S) { var a = S && S.ult && S.asc && DS.ASC[S.zk]; return a ? a.t : ''; };
-DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].zk; };
+DS.ascUltOk = function (id) { return typeof id === 'string' && own(DS.SKILLS, id) && !!DS.SKILLS[id].ult && !DS.SKILLS[id].weaponUlt && !DS.SKILLS[id].zk; };
 DS.ascUltSk = function (id) {      // 필살기 → 기술로 쓰는 짝 (xu_<필살기>)
   if (!DS.ascUltOk(id)) return null;
   var k = 'xu_' + id; if (own(DS.SKILLS, k)) return k;
@@ -131059,7 +131104,8 @@ function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
   out0 = { v: 1, fc: DS.hallCode(me), name: nm, house: clean(houseOf(s), 16), al: allyOf(s), c: c, dr: [b.dw, b.dl], wl: [b.w, b.l], pt: b.pt,
     r: b.r.slice(0, H.keepR).map(function (e) { return { t: e.t, at: e.at, w: e.w ? 1 : 0, p: e.p | 0, q: e.q | 0, m: e.m | 0 }; }), t: b.r.slice(0, H.keepR).map(function (e) { return e.t; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), at: Date.now() };
-  if (lvp && lvp.to) { out0.lvTo = lvp.to; out0.lv = lvp; }
+  // 실시간 신호는 live.js가 별도 갱신한다. 전당 재등록이 lv.sun까지 덮지 않게 한다.
+  if (MOCK && lvp && lvp.to) { out0.lvTo = lvp.to; out0.lv = lvp; }
   return out0;
 }
 // 구경(live.js · watch.js): 전당 문서가 없는 사람은 칸을 고칠(update) 수 없다. 빈 문서를 한 번 만들면서 그 칸을 함께 싣는다
@@ -131067,7 +131113,7 @@ DS.hallSeed = function (to, lv) {
   var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
   // 7.4.0: 저장소 규칙은 lv · lvTo 만 바꾸는 쓰기를 따로 허락한다. 문서를 먼저 만들고, 그다음에 두 칸을 싣는다
   if (MOCK) { d.lvTo = to || null; d.lv = lv || null; }
-  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update({ lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
+  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update(DS.sunNet ? DS.sunNet.liveFields(O.db, to || null, lv) : { lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
 };
 // 접속 목록(watch.js): 이 사람들의 전당 문서만 한 장씩 읽어 챔프가 있는지 안다 (전당 전체 200장을 읽지 않는다). 한 사람에 10분에 한 번
 var PEEK = {};
@@ -139145,7 +139191,7 @@ DS.moonFix = function (s) {
 };
 DS.moonGold = function (save, step) { var M = DS.MOON; return Math.round((M.gold0[0] + M.gold0[1] * Math.max(1, DS.partyL(save))) * (M.pay[step] || 0)); };
 // 붉은 달 무리 하나를 잡았다 (순수). 돌려주는 것: null 또는 { k, step: 새로 넘은 단계(0부터) 또는 -1, gold, prot, tk }
-DS.moonKill = function (save) {
+DS.moonKill = function (save, rnd) {
   if (!DS.isBlood(save)) return null;
   DS.moonFix(save);
   var M = DS.MOON, n = DS.nightNo(save), m = save.moon;
@@ -139156,7 +139202,7 @@ DS.moonKill = function (save) {
     m.r |= 1 << i; out.step = i;
     var g = DS.moonGold(save, i); if (g) { save.gold = (+save.gold || 0) + g; out.gold += g; }
     if (i === M.steps.length - 1) {
-      if (DS.giveItem) out.prot += DS.giveItem(save, 'prot', 1) || 0;
+      if (DS.giveItem && (!m.tk || (rnd || Math.random)() < DS.protFieldChance)) out.prot += DS.giveItem(save, 'prot', 1) || 0;
       if (!m.tk) { m.tk = 1; save.tickets = (+save.tickets || 0) + 1; out.tk = 1; }
     }
   }
@@ -139232,7 +139278,7 @@ if (roll0) DS.rollDrop = function (save, e, rnd) {
   var hit = null;
   if (e && e.night && !e.boss) {
     var c = {}; for (var k in e) c[k] = e[k]; c.dk = (e.dk > 0 ? e.dk : 1) * (e.blood ? DS.MOON.drop : DS.NIGHT.drop);
-    if (e.blood && save && !e.sum) hit = DS.moonKill(save);
+    if (e.blood && save && !e.sum) hit = DS.moonKill(save, rnd);
     e = c;
   }
   var out = roll0.call(this, save, e, rnd);
@@ -139287,7 +139333,7 @@ DS.moonShow = function (hit) {
   if (hit.step < 0) return;
   var bits = []; if (hit.gold) bits.push('골드 +' + U.fmtN(hit.gold)); if (hit.prot) bits.push('강화 보호 부적 +' + hit.prot); if (hit.tk) bits.push('모집권 +1');
   var last = hit.step === DS.MOON.steps.length - 1;
-  band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · '), 3000);
+  band('amb', '붉은 달', last ? '붉은 달의 사냥꾼' : '사냥 ' + hit.k + '마리', bits.join(' · ') || '사냥 ' + hit.k + '마리 달성', 3000);
   U.A(last ? 'star' : 'rare');
   if (U.persist) U.persist();
 };
@@ -153786,11 +153832,13 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var id = 'sword.asura', sid = 'asura_dance', key = 'raid:sun1227';
 var trueId = 'sword.trueasura', trueSid = 'asura_true', trueKey = 'raid:sun1227true';
-var beats = [.25,.39,.51,.62,.72,1.08];
+var beats = [.32,.48,.61,.72,.81,1.30];
+// 앞의 다섯 칼은 매번 방어를 뺀 한 타의 40%씩 나눠 쓴다. 마지막 검은 한 번에 친다.
+// tools/h_bladepower.js로 같은 공격·마공과 표적에서 직격 필살기들의 중앙값과 견준다.
 var skill = D.SKILLS[sid] = {
-  name:'아수라파천무', mp:12, tick:55, cd:13, rng:[1,3], tg:'enemy', fx:'slash', ic:'asura',
-  beats:beats, eff:beats.map(function (_,i) { return {t:'dmg',m:i===5?1.45:.38,b:i}; }).concat([{t:'gauge',v:-25,b:5}]),
-  desc:'세 칸 안의 적 하나를 다섯 번 벤다(각 38%). 마지막 한 칼로 내려쳐 145% 피해를 주고 행동 게이지를 25 깎는다.'
+  name:'아수라파천무', ult:true, weaponUlt:true, mp:0, tick:40, cd:0, rng:[1,3], tg:'enemy', fx:'slash', ic:'asura',
+  beats:beats, eff:beats.map(function (_,i) { return i===5 ? {t:'dmg',m:1.93,b:i} : {t:'dmg',m:.60,hitShare:.40,b:i}; }).concat([{t:'gauge',v:-25,b:5}]),
+  desc:'세 칸 안의 적 하나를 다섯 번 벤다. 검을 모아 한 번에 내려찍고 적의 행동 게이지를 25 깎는다.'
 };
 // 같은 여섯 박자를 쓴다. 마지막의 행동 게이지 감소는 피해 배율과 분리한다.
 var trueSkill = D.SKILLS[trueSid] = Object.assign({},skill,{
@@ -153798,11 +153846,11 @@ var trueSkill = D.SKILLS[trueSid] = Object.assign({},skill,{
   eff:skill.eff.map(function(e){return Object.assign({},e,e.t==='dmg'?{afterDef:1.5}:{});}),
   desc:'세 칸 안의 적 하나를 다섯 번 베고 내려친다. 여섯 번 모두 아수라파천무 피해의 1.5배. 마지막 한 칼로 행동 게이지를 25 깎는다.'
 });
-var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,skill:sid},from:key,
+var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,ult:sid},from:key,
   lore:'한빛탑 위로 검은 구름이 걷히자 칼 다섯 자루가 땅에 꽂혔다. 여섯 번째는 이미 내 손에 있었다.'};
 // 식별자로 찾아 입고 강화할 수 있지만 전설 뽑기·상점·드롭 목록을 만드는 열거에는 들어가지 않는다.
 Object.defineProperty(D.UNIQ.sword,'asura',{value:sword,enumerable:false});
-var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,skill:trueSid},from:trueKey,
+var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,ult:trueSid},from:trueKey,
   lore:'불꽃이 사그라든 뒤에도 칼날에 푸른빛이 감겼다. 검을 한 번 휘두르자 갑천에 비친 달이 여섯 조각으로 갈라졌다.'});
 Object.defineProperty(D.UNIQ.sword,'trueasura',{value:trueSword,enumerable:false});
 function has(s,rare) { return !!(s && s.chars && D.legFound(s,rare===true?trueId:id)); }
@@ -153815,6 +153863,36 @@ function grant(s,rare) {
   s.lock[item] = 1;
   return true;
 }
+// 서버가 원래 저장의 당첨을 확인한 뒤에만 호출한다. 도감의 발견 기록과 실물은 구분한다.
+function owns(s,rare) { return D.legFound(s,rare?trueId:id) === 2; }
+function restore(s) {
+  if (!s || !s.chars || !s.gear || !s.sunClaimKey) return false;
+  if (owns(s,true)) return true;
+  var slots=[];
+  function check(w,ch) {
+    var g=w && D.gear(w);
+    if (g && g.core===id) slots.push({w:w,ch:ch});
+  }
+  Object.keys(s.gear).forEach(function(w){ if(s.gear[w]>0)check(w,null); });
+  D.charList(s).forEach(function(c){ check(c.w,c); });
+  if (slots.length>1) return false;
+  var slot=slots[0], old=slot&&slot.w, next=old&&trueId+old.slice(id.length);
+  if (slot) {
+    if (!D.gear(next) || (!slot.ch && s.gear[old]!==1)) return false;
+    if (slot.ch) slot.ch.w=next;
+    else { delete s.gear[old]; s.gear[next]=1; }
+    if (s.gh && s.gh[old]) { s.gh[next]=s.gh[old]; delete s.gh[old]; }
+    if (s.lock) delete s.lock[old];
+  } else {
+    next=trueId;
+    var drop=D.lootPut(s,next,{at:'고대신 김썬규 토벌'});
+    if (!drop || drop.sold) return false;
+  }
+  (s.lock||(s.lock={}))[next]=1;
+  (s.lootGot||(s.lootGot={}))[trueKey]=1;
+  delete s.lootGot[key];
+  return true;
+}
 function info(s,rare) {
   var item=rare===true?trueSword:sword, move=rare===true?trueSkill:skill;
   var L = s && s.party && s.chars ? D.partyL(s) : 55, a = D.gearAt(D.gear(rare===true?trueId:id),L);
@@ -153822,10 +153900,21 @@ function info(s,rare) {
     stats:'공격력 +'+a.pow+' · 치명타 +'+Math.round(a.crit*100)+'% · 행동 회복 +'+Math.round(a.spd*100)+'% (Lv'+L+' 검 병과 기준)',
     level:L,pow:a.pow,crit:a.crit,spd:a.spd,
     extra:'강화 실패 시 파괴되지 않음 · 판매 및 제물 불가',
-    cost:'마나 '+D.skMp(move)+' · 기본 재사용 '+move.cd+'초',
+    cost:'필살 게이지 100% · 마나 소모 없음',
     desc:move.desc};
 }
-D.asura = {id:id,sid:sid,trueId:trueId,trueSid:trueSid,grant:grant,has:has,info:info,preview:preview};
+// 장착 중에만 바꾼다. 개인 필살기와 초월 때 넘겨줄 기술은 저장에 그대로 남긴다.
+function weaponUlt(w) {
+  var g=w&&D.gear(w);
+  return g&&g.fx&&g.fx.ult||null;
+}
+var cmd=D.cmdSpec;
+D.cmdSpec=function(ch){
+  var u=cmd.apply(this,arguments), k=ch && weaponUlt(ch.w);
+  if(u && k && D.BAL.ult!==false) u.ult=k;
+  return u;
+};
+D.asura = {weaponUlt:weaponUlt,id:id,sid:sid,trueId:trueId,trueSid:trueSid,grant:grant,has:has,owns:owns,restore:restore,info:info,preview:preview};
 
 // 실전과 같은 기술 표·시계·연출. 공지에서도 열리므로 저장과 본편 시뮬레이션은 참조만 한다.
 function preview(rare) {
@@ -153850,8 +153939,8 @@ function preview(rare) {
       if (!o.isConnected) return;
       var dt = Math.max(0,Math.min(.05,(now-last)/1000)); last = now;
       if (v.W !== cv.clientWidth || v.H !== cv.clientHeight) v.resize();
-      v.k0 = v.kb = v.k = v.W/176;
-      v.cam.x = 0; v.cam.y = (144-v.H/v.k)/2;
+      v.k0 = v.kb = v.k = Math.min(v.W/176,v.H/146);
+      v.cam.x = (176-v.W/v.k)/2; v.cam.y = (144-v.H/v.k)/2-9;
       r.sim.update(dt);
       if (!fired && r.sim.t >= .4) { fired = true; r.cast(); }
       v.frame(dt,r.sim.drain());
@@ -154016,7 +154105,7 @@ function blade(g,rare){
   g.save();g.imageSmoothingEnabled=true;g.rotate(Math.PI/2);g.drawImage(rare?trueSteel:steel,-28.3,-5.5,28.55,11);g.restore();
 }
 
-// 표적 둘레에 걸린 다섯 칼이 베는 박자마다 하나씩 사라지고 남은 자리에 한 자루가 떨어진다.
+// 표적을 향해 검을 하나씩 날리고 마지막 한 자루로 땅을 가른다.
 var X = D.skfx;
 if (!X) return;
 var gold = '#ffbc4c', red = '#ff4349', white = '#fff9ce', pi = Math.PI;
@@ -154153,22 +154242,85 @@ function tongue(g,x,y,h,w,z){
   }
   g.restore();
 }
-paint('asuraHalo',1,function(g,p,f,time,V,x,y){
+// 하늘에 걸린 검 다섯이 표적을 한 번씩 관통한다. 마지막 검은 다섯 번째 타격을 확인하고 빼낸다.
+paint('asuraEclipse',0,function(g,p,f,time,V){
+  var a=p.track;if(a.cancel||simple(V))return;
+  var done=a.end!=null,t=f*p.dur,fall=done?cap((V.gclk-a.end)/.65):0;
+  var draw=a.n===5?cap((V.gclk-a.at[4])/(beats[5]-beats[4])):done?1:0;
+  var r=cap(t/.29)*(15+a.n*.85+draw*5)*(1-cap((draw-.77)*4.35));
+  g.translate(a.x*16+8,a.y*16+7);
+  if(!done&&r>.1){
+    g.save();g.translate(0,-27+draw*4);
+    glow(g,0,0,r*1.85,a.rare?'#3b2cfef2':'#ef201ad9');
+    g.fillStyle='#100822';g.beginPath();g.arc(0,0,r,0,pi*2);g.fill();
+    g.strokeStyle=a.rare?'#a8fbff':rim;g.lineWidth=.9;g.stroke();
+    g.rotate(t*.7);
+    for(var i=0;i<5;i++){
+      g.rotate(pi*.4);
+      var lit=i<a.n;
+      g.strokeStyle=lit?white:'#bf566f';g.lineWidth=lit?1.2:.48;
+      g.beginPath();g.arc(0,0,r+2,.02,1.12);g.stroke();
+      if(lit)fill(g,a.rare?'#6bfaff':gold,[r-2,0,r+4,-1.8,r+11,0,r+4,1.8]);
+    }
+    g.restore();
+  }
+  if(!done||fall>=1)return;
+  // 충격파는 발밑에서만 퍼져 피해 숫자를 가리지 않는다.
+  g.scale(1,.36);g.globalAlpha*=1-fall*fall;
+  for(var j=0;j<(a.rare?3:2);j++){
+    var q=cap(fall*1.45-j*.17),dist=6+(1-Math.pow(1-q,3))*(55-j*9);
+    if(!q||q>=1)continue;
+    g.save();g.rotate(j+fall*.4);g.lineWidth=(1-q)*4+.4;
+    g.strokeStyle=j===2?'#8afbff':j?white:ember;
+    for(var k=0;k<6;k++){
+      g.rotate(pi/3);g.beginPath();g.arc(0,0,dist,.1,.95);g.stroke();
+      fill(g,g.strokeStyle,[dist-3,0,dist,-2,dist+8*(1-q),0,dist,2]);
+    }
+    g.restore();
+  }
+});
+paint('asuraHalo',1,function(g,p,f,time,V){
   var a=p.track;if(a.cancel||a.n===6)return;
-  var small=simple(V),t=f*p.dur,u=cap(t*7),r=V.calmN?18:19+10*(1-u);
-  g.translate(a.x*16+8,a.y*16+5);
-  g.globalAlpha*=u;
-  for(var i=a.n;i<5;i++){
-    g.save();g.rotate(((i*2)%5)*pi*.4+pi*.2+(V.calmN?0:(1-u)*.52));
-    g.translate(0,-r);g.scale(.64,.64);
-    if(!small)glow(g,0,-9,20,'#ee203ed0');
-    blade(g,a.rare);g.restore();
+  var small=simple(V),t=f*p.dur,u=cap(t*7);
+  g.translate(a.x*16+8,a.y*16+5);g.globalAlpha*=u;
+  if(!small){
+    for(var i=0;i<5;i++){
+      var age=i<a.n?V.gclk-a.at[i]:0;
+      if(age>.12)continue;
+      var angle=[-1.05,1.05,-.55,.55,0][i],swing=i<a.n?1:Math.pow(cap((t-beats[i]+.14)/.14),2);
+      g.save();g.rotate(angle*(1+.18*(1-u)));
+      var pos=(-30-(1-u)*12)*(1-swing)+swing*(10+age*147);
+      g.translate(0,pos);g.globalAlpha*=1-cap(age/.12);
+      if(swing>.01){
+        fill(g,a.rare?'#7affffd0':'#ff8031ce',[-2,-4,0,-34-25*swing,2,-4,0,1]);
+        fill(g,white,[-.45,0,0,-45,.45,0]);
+      }
+      g.scale(.74,.74);blade(g,a.rare);g.restore();
+    }
   }
   if(a.n===5){
-    var v=cap((t-beats[4])/(beats[5]-beats[4]));
-    g.translate(0,V.calmN?-13:-18+24*Math.pow(v,5));g.scale(1.33,1.33);
-    if(!small){glow(g,0,-12,30,'#f633149a');tongue(g,0,-15,21,6,Math.sin(t*12));}
-    blade(g,a.rare);
+    var v=cap((V.gclk-a.at[4])/(beats[5]-beats[4]));
+    var rise=V.calmN?0:Math.sin(pi*cap(v*1.22)*.5);
+    var chop=V.calmN?0:Math.pow(cap((v-.68)/.32),3);
+    g.translate(0,small?-13:-12-7*rise+26*chop);
+    if(!small){
+      var span=cap(v*3)*(1-chop);
+      glow(g,0,-12,30,a.rare?'#438affbf':'#f633149a');
+      // 검집처럼 맞물렸던 두 날개가 벌어졌다가 검끝으로 접힌다.
+      for(var h=-1;h<=1;h+=2){
+        g.save();g.scale(h,1);g.translate(0,-18);
+        for(var j=0;j<(a.rare?5:3);j++){
+          var w=span*(1-j*.11);
+          g.save();g.rotate(j*.21-.32*rise);g.scale(w,w);
+          fill(g,coal,[0,0,18,-6,44,-18,37,-5,17,2]);
+          fill(g,a.rare?'#2384ee':red,[1,0,16,-5,43,-17,31,-6,15,1]);
+          fill(g,a.rare?'#bcffff':white,[3,0,22,-8,43,-17,25,-8]);
+          g.restore();
+        }
+        g.restore();
+      }
+    }
+    g.scale(small?1:1.35+rise*.42,small?1.1:1.36+rise*.58);blade(g,a.rare);
   }
 });
 // 칼날이 지나간 면은 안쪽부터 식는다. 잔상은 다음 베기까지 짧게만 유지한다.
@@ -154282,9 +154434,10 @@ paint('asuraTide',1,function(g,p,f,time,V){
     g.restore();
   }
 });
-var swordFx=X.reg(sid,{tier:3,cast:function(c){
-  c.pose('back',.25,3);
+var swordFx=X.reg(sid,{tier:4,cast:function(c){
+  c.pose('back',beats[0],3);
   var a=c.asura={x:c.cx,y:c.cy,n:0,at:[],rare:c.id===trueSid};
+  if(!simple(c.V))c.fx('asuraEclipse',{x:a.x,y:a.y,track:a,dur:beats[5]+.68});
   if(a.rare&&!simple(c.V))c.fx('asuraTide',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
   c.fx('asuraRift',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
   if(!c.lite)c.fx('asuraScript',{x:a.x,y:a.y,track:a,dur:beats[5]+.94});
@@ -154297,13 +154450,14 @@ var swordFx=X.reg(sid,{tier:3,cast:function(c){
   c.fx('asuraEdge',{x:x,y:y,i:i,fin:last,rare:a&&a.rare,dur:last ? .84 : .21});
   if(!last){
     if(i===0||i===3)c.lunge().sfx('slash');
-    if(i===4)c.pose('hop',.36,6);
+    if(i===4)c.pose('hop',beats[5]-beats[4],6);
     return;
   }
   if(!simple(c.V))c.spray(x,y,[gold,red,white],20,-pi/2,1.35,{spd:64,grav:140,life:.6,size:1.5});
-  c.shake(.18).stop(.06).boom('quakeHit');
+  if(!simple(c.V))c.shake(.18).stop(.06);
+  c.boom('quakeHit');
 }});
-X.reg(trueSid,{tier:3,cast:swordFx.cast,beat:swordFx.beat,cancel:swordFx.cancel});
+X.reg(trueSid,{tier:4,cast:swordFx.cast,beat:swordFx.beat,cancel:swordFx.cancel});
 })(DS);
 
 // 고대신 김썬규. 전장에서는 128칸 구도를 네 배로 구워, 작은 전장과 큰 서막에서 같은 금속 결을 쓴다.
@@ -154969,8 +155123,15 @@ R.draw=function(rows,d){
     if(ticket>=l&&ticket<from){a.winner=r;a.index=i;a.target=(l+r.dmg/2)/pool;}
     return {row:r,start:l/pool,end:from/pool};
   });
+  var settled=d===0&&a.list.some(function(r){return !!r.settled;});
+  if(settled){
+    // 명단이 일부만 왔거나 기존 특별 수령 기록과 충돌하면 다른 사람을 뽑지 않는다.
+    if(!tickets.some(function(r){return r.settled===1;})||a.list.some(function(r){return r.claimed&&r.settled!==1;})){
+      a.unconfirmed=true;a.winner=null;a.parts=[];return a;
+    }
+  }
   tickets.some(function(r,i){
-    if(!r.claimed)return false;
+    if(settled?r.settled!==1:!r.claimed)return false;
     a.index=i;a.winner=r;a.target=(a.parts[i].start+a.parts[i].end)/2;return true;
   });
   return a;
@@ -155255,13 +155416,32 @@ function row(id, s, hall) {
     dead: s.dead === 1 || s.hp === 0, active: s.active === 1 && at <= N.now() + 10000 && N.now() - at < 30000,
     ct: ct, chat: ct ? text(s.chat) : '', win: s.win === 1 ? 1 : 0, stop: whole(s.stop, start + D.sunRaid.lobby, at + 10000) ? s.stop : 0 };
 }
+// 첫날 종료 뒤 늦은 전송으로 표의 합이 달라졌다. 확정된 한 좌석만 대조한다.
+// 표시 이름, 현재 챔프, 기여 순위와 무관하며 계정 번호나 저장 표를 코드에 싣지 않는다.
+var firstSeat = '';
+function ticket(r) { return KEY + '|' + r.d + '|' + r.id + '|' + r.joined; }
+function closedFirst(r) { return r.d === 0 && N.now() >= FIRST + D.sunRaid.lobby + D.sunRaid.intro + D.sunRaid.length + 12000; }
+function markFirst(r) {
+  if (closedFirst(r)) r.settled = firstSeat === ticket(r) ? 1 : -1;
+  return r;
+}
+function verifyFirst(list) {
+  return Promise.all(list.map(function (r) {
+    if (!closedFirst(r) || firstSeat) return markFirst(r);
+    var k = ticket(r);
+    return digest(k).then(function (tag) {
+      if (tag === '0972cfa551d6db0f53e95dcbb25faa8a2c9edc8eac363f0fd89a922fc66a8be1') firstSeat = k;
+      return markFirst(r);
+    });
+  }));
+}
 function rows(snap) {
   var by = Object.create(null);
   (snap.docs || []).forEach(function (doc) {
     var h = docData(doc), r = row(doc.id, h && h.lv && h.lv.sun, h);
     if (r && (!by[r.id] || by[r.id].at < r.at)) by[r.id] = r;
   });
-  return Object.keys(by).sort().map(function (k) { return by[k]; });
+  return Object.keys(by).sort().map(function (k) { return markFirst(by[k]); });
 }
 function query(db) { return db.collection('hall').where('lv.sun.key', '==', KEY); }
 N.read = function () {
@@ -155269,7 +155449,7 @@ N.read = function () {
   if (!valid(o)) return Promise.reject(error('offline'));
   return N.clock().then(function () { return timeout(query(o.db).get({ source: 'server' })); }).then(function (s) {
     if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) throw error('offline');
-    return rows(s);
+    return verifyFirst(rows(s));
   });
 };
 // 입장과 수정은 모두 해당 계정 한 장의 트랜잭션이다. 다른 창이 자리를 넘겨받으면 예전 창은 쓸 수 없다.
@@ -155305,7 +155485,7 @@ N.claim = function (day, saveKey, special) {
   var owner = { id: D.Online.uid, db: D.Online.db };
   function entitled(rows) {
     var result = D.sunRaid.cleared(rows);
-    if (!result || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
+    if (!result || result.unconfirmed || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
     if (result.list.filter(function (r) { return r.claimed; }).length > 1) return false;
     return !!(result.winner && result.winner.id === owner.id) === (special !== false);
   }
@@ -155316,6 +155496,11 @@ N.claim = function (day, saveKey, special) {
       var me = row(owner.id, old);
       if (!me || me.d !== day || !entitled(confirmed) || (old.prize && old.prize !== saveKey) ||
           (old.claim && old.claim !== saveKey)) throw error('claim');
+      // 일반 검 수령을 먼저 기록한 당첨자도 처음 받았던 저장에서만 교환한다.
+      if (special !== false && old.prize === saveKey && !old.claim &&
+          confirmed.some(function (r) { return r.id === owner.id && r.settled === 1; })) {
+        return Object.assign({}, old, { claim: saveKey });
+      }
       if (old.prize || old.claim) {
         if (!!old.claim !== (special !== false)) throw error('claim');
         return;
@@ -155376,11 +155561,15 @@ function date(s) {
   return s;
 }
 // 이번 회차의 추첨 제외 명단은 전당의 지휘관 이름을 기준으로 대조하고, 입장 기록에는 자격만 남긴다.
+function digest(s) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (data) {
+    return Array.from(new Uint8Array(data), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  });
+}
 function drawSeat(h) {
   var name = typeof h.name === 'string' ? h.name.trim().normalize('NFC') : '';
   if (!name) return Promise.resolve(0);
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(KEY + '|' + name)).then(function (data) {
-    var tag = Array.from(new Uint8Array(data), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  return digest(KEY + '|' + name).then(function (tag) {
     return tag === '02148a58d26b3d2762472ebd6e701f2e80ba6f33020890a0e94bc0dd3a6b161a' ? 1 : 0;
   });
 }
@@ -156337,6 +156526,34 @@ function poster(){
   update();var tick=setInterval(update,650);o.onclose=function(){clearInterval(tick);};
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-sunentry]'))poster();});
+// 로그인과 이어하기 순서가 달라도 원래 수령한 계정과 저장을 둘 다 확인한다.
+function replacePrize(save) {
+  if (!prize.restore(save)) return false;
+  if (!U.persist()) return false;
+  if (D.refreshUnits) D.refreshUnits();
+  U.toast('토벌 보상을 바로잡았어요. 真아수라파천검을 확인하세요.',5000);
+  return true;
+}
+R.recover=function(save){
+  if(!save||!save.sunClaimKey||prize.owns(save,true))return;
+  var tries=0;
+  function check(){
+    if(G.save!==save||G.saveStale||prize.owns(save,true))return;
+    if(!active()||!N.ready()||pending){if(++tries<40)setTimeout(check,1500);return;}
+    var my=D.Online.uid,marker=save.sunClaimKey;
+    N.read().then(function(rows){
+      var a=R.cleared(rows);
+      if(!a||a.unconfirmed||!a.winner||a.winner.id!==my||a.winner.settled!==1||!a.winner.paid||
+          pending||G.save!==save||!active()||!N.ready()||D.Online.uid!==my)return;
+      victory=a;pending=true;
+      return N.claim(0,marker,true).then(function(ok){
+        pending=false;
+        if(ok&&active()&&G.save===save&&save.sunClaimKey===marker&&D.Online.uid===my&&!prize.owns(save,true))replacePrize(save);
+      },function(){pending=false;});
+    }).catch(function(){if(++tries<4)setTimeout(check,5000);});
+  }
+  setTimeout(check,900);
+};
 function result(a){
   var my=N.ready()?D.Online.uid:'',won=!!(a.winner&&a.winner.id===my);
   var me=a.list.find(function(r){return r.id===my;});
@@ -156357,7 +156574,9 @@ function result(a){
       extra.onclick=function(){prize.preview(true);};
       label.appendChild(extra);
     }
-    var receive=me&&active()&&!prize.has(G.save)&&!prize.has(G.save,true);
+    if(a.unconfirmed){label.textContent='당첨 기록을 확인할 수 없어요.';note.textContent='잠시 뒤 다시 확인해 주세요.';btn.textContent='닫기';btn.disabled=false;btn.onclick=function(){o.close();};return;}
+    var repair=won&&me&&me.settled===1&&me.paid;
+    var receive=me&&active()&&!prize.owns(G.save,true)&&(repair||!prize.has(G.save)&&!prize.has(G.save,true));
     note.textContent=!me?'이번 토벌의 참가 기록이 없어요.':!active()?'이어하기 후 전당에서 검을 받으세요.':
       !receive?'이미 받은 보상이에요.':won?'당첨자는 真아수라파천검 한 자루를 받아요.':'참가 보상으로 아수라파천검 한 자루를 받아요.';
     btn.disabled=false;btn.textContent=receive?(won?'真아수라파천검 받기':'아수라파천검 받기'):'닫기';
@@ -156373,6 +156592,10 @@ function result(a){
       }
       N.claim(a.day,save.sunClaimKey,won).then(function(ok){
         if(!ok||!active()||G.save!==save||D.Online.uid!==my)return fail();
+        if(repair){
+          if(!replacePrize(save))return fail();
+          pending=false;o.close();return;
+        }
         if(!prize.has(save,won)&&!prize.grant(save,won))return fail();
         if(!U.persist())return fail();
         pending=false;receive=false;btn.disabled=false;btn.textContent='닫기';
