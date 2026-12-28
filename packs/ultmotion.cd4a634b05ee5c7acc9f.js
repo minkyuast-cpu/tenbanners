@@ -85,6 +85,37 @@ M.wearWhile=function(c,keep,draw,size,buff){
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
 
+function taunting(a,w,v){
+  for(var i=0;i<a.calls.length;i++){
+    var h=a.calls[i],u=v.sim.byId[h.id];
+    if(u&&!u.dead&&u.hate===a.id&&u.hateT===h.until&&u.hateT>v.sim.t)return true;
+  }
+  return false;
+}
+M.readTaunt=function(c,h,ids,draw){
+  var a=c.motionState,v=c.V;
+  if(!h.sk||h.g||h.id!==a.id||!h.ids)return;
+  for(var j=0;j<h.ids.length;j++){
+    var u=v.sim.byId[h.ids[j]];
+    if(u&&(!ids||ids.indexOf(u.id)>=0)&&!u.dead&&u.hate===a.id&&u.hateT>v.sim.t)
+      a.calls.push({id:u.id,until:u.hateT});
+  }
+  if(draw&&a.calls.length)M.wearWhile(c,taunting,draw);
+};
+
+function swordAlive(a,w){return w.u.owner===a.id&&w.u.life>0&&w.u.type==='m_sword';}
+function equipSword(c,w,event){
+  var a=c.motionState;
+  if(event===a.issued[a.issued.length-1])c.onSpawn=null;
+  if(a.cut||w.u.dead||!swordAlive(a,w)||a.issued.indexOf(event)<0)return;
+  M.wearWhile({V:c.V,u:w.u,motionState:a},swordAlive,a.sword);
+}
+M.issueSword=function(c,event,draw){
+  var a=c.motionState,u=c.V.sim.byId[event.id];
+  if(!u||u.owner!==a.id||u.type!=='m_sword'||u.side!==c.u.side||u.role!=='summon')return;
+  a.issued.push(event);a.sword=draw;c.onSpawn=equipSword;
+};
+
 
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});

@@ -111,39 +111,11 @@ both(function (big) {
 });
 
 
-var GM = { ink: '#1a1714', iron: '#7e8798', steel: '#eef2f8', gold: '#e9b04a', wood: '#6f4626', fire: '#ff8a3a', stone: '#8d857a', dark: '#544c44' };
-function axe(g, L) {      // 양날 도끼: 자루 끝이 원점, 머리가 +x 끝
-  g.fillStyle = GM.ink; g.fillRect(-2, -2.6, L + 6, 5.2); g.fillStyle = GM.wood; g.fillRect(-1, -1.6, L + 4, 3.2); [-1, 1].forEach(function (s) { [[GM.ink, 1.5], [GM.iron, 0]].forEach(function (C) { var o = C[1], h = L * 0.68; g.fillStyle = C[0]; g.beginPath(); g.moveTo(L - 4 - o, 0); g.quadraticCurveTo(L - 3 - o, s * h * 0.56, L - h * 0.82 - o * 1.4, s * (h * 0.62)); g.quadraticCurveTo(L - h * 0.42, s * (h * 1.12 + o), L, s * (h * 1.1 + o)); g.quadraticCurveTo(L + h * 0.42, s * (h * 1.12 + o), L + h * 0.82 + o * 1.4, s * (h * 0.62)); g.quadraticCurveTo(L + 3 + o, s * h * 0.56, L + 4 + o, 0); g.closePath(); g.fill(); }); var h = L * 0.68; g.fillStyle = GM.steel; g.beginPath(); g.moveTo(L - h * 0.82, s * h * 0.62); g.quadraticCurveTo(L - h * 0.42, s * h * 1.12, L, s * h * 1.1); g.quadraticCurveTo(L + h * 0.42, s * h * 1.12, L + h * 0.82, s * h * 0.62); g.quadraticCurveTo(L, s * h * 1.05, L - h * 0.82, s * h * 0.62); g.fill(); }); g.fillStyle = GM.gold; g.fillRect(L - 5, -4, 10, 8); g.fillStyle = GM.ink; g.fillRect(L - 1.5, -1.5, 3, 3);
-}
-
-X.kind('gimli_roll', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.go), a = min(1, el * 9) * (1 - u01((el - p.go - 0.06) * 6)), d = 6 + p.len * (p.arc ? q : X.ease(q)), h = p.arc ? sin(PI * q) * p.arc : 5 + Math.abs(sin(q * PI * 3)) * 5, rot = p.s * (V.calmN ? q * 4 : el * 17), i; at(g, x + cos(p.a) * d, y - h + sin(p.a) * d, 0, 1, function () { for (i = 0; i < 2; i++) { var b = rot + i * PI; g.globalAlpha = a * 0.4; g.fillStyle = i ? GM.fire : GM.steel; g.beginPath(); g.arc(0, 0, p.r * 1.3, b, b - p.s * 1.7, p.s > 0); g.arc(0, 0, p.r * 0.7, b - p.s * 1.5, b, p.s < 0); g.closePath(); g.fill(); } g.globalAlpha = a; g.rotate(rot); g.translate(-p.r * 0.3, 0); axe(g, p.r * 1.25); }); g.globalAlpha = 1;
-} });
-
-X.kind('gimli_split', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = Math.pow(u01(el / p.hit), 2.4), b = max(0, el - p.hit), a = min(1, el * 9) * (1 - u01((b - 0.42) * 3)), i, s = cos(p.a) < -0.1 ? -1 : 1, X1 = x + cos(p.a) * p.len * 0.55, Y1 = y + sin(p.a) * p.len * 0.55;
-  if (b > 0) { var o = []; for (i = 0; i < 12; i++) { var d = 10 + p.len * (i >> 1) / 5.4, w = (i % 2 ? 1 : -1) * (15 + 5 * hs(i, 3)); o.push([x + cos(p.a) * d - sin(p.a) * w, y + 8 + sin(p.a) * d + cos(p.a) * w, i]); } frame(g, x, y + 5, p.a, function () { g.globalAlpha = a; [[GM.fire, 1.35], [GM.ink, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(8, 0); for (i = 1; i < 9; i++) g.lineTo(8 + p.len * i / 9, -(5 + 4 * hs(i, 6)) * C[1] * out(b * 7)); g.lineTo(14 + p.len, 0); for (i = 8; i > 0; i--) g.lineTo(8 + p.len * i / 9, (5 + 4 * hs(i, 9)) * C[1] * out(b * 7)); g.closePath(); g.fill(); }); });
-    o.sort(function (A, B) { return A[1] - B[1]; }); o.forEach(function (O) { var u = out((b - (O[2] >> 1) * 0.02) * 8), H = (15 + 16 * hs(O[2], 5)) * u; g.globalAlpha = a; g.fillStyle = GM.dark; g.fillRect(O[0] - 5, O[1] - H, 10, H); g.fillStyle = GM.stone; g.fillRect(O[0] - 4, O[1] - H, 5, H); g.fillRect(O[0] - 6.5, O[1] - H - 3, 13, 3.4); g.fillStyle = GM.gold; g.fillRect(O[0] - 2, O[1] - H * 0.7, 3, 3); }); }
-  at(g, X1 - s * 30 * (1 - q), Y1 + 2 - 74 * (1 - q), 0, [s, 1], function () { g.rotate(-1.9 + 2.75 * q); g.translate(-36, 0); g.globalAlpha = a; axe(g, 40); }); g.globalAlpha = 1;
-} });
 both(function (big) {
-  var B = big ? [0.66, 0.84, 1.0, 1.62] : [0.36, 0.52, 0.68, 1.06], l0 = B.length - 1;
-  if (!U.combo('w_gimli' + (big ? '_x' : ''), big ? { beats: B, w: [1.6, 1, 1, 3.6], k: 1.08, desc: '높이 던져져 직선 4칸에 떨어지며 도끼로 세 번 찍고, 땅이 갈라지도록 크게 내리찍는다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2], k: 1.1, desc: '도끼를 굴려 직선 4칸을 세 번 찍고, 달려들어 한 번 더 찍는다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 다리는 짧아도 먼저 닿는다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' })) return;
-  reg('gimli', big, {
-    cast: function (c) {
-      open(c).dim(B[l0] + 0.45).castPose(GM.gold).light(c.ux, c.uy, 34, GM.gold, 0.5, 0.4); var o = c.o, a = c.a0;
-      if (big) { c.pose('hop', 0.62, 26).sfx('leap'); c.at(0.06, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 19, len: 44, arc: 62, go: 0.6, dur: 0.76 }); }); c.at(0.8, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 19, len: 62, go: 0.24, dur: 0.4 }); }); c.at(1.22, function () { c.pose('hop', 0.42, 18).sfx('charge'); c.fx('gimli_split', { x: o[0], y: o[1], a: a, len: 74, hit: 0.4, dur: 1.2 }); }); }
-      else { c.pose('back', 0.28, 5).sfx('swoosh'); c.at(0.22, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 21, len: 62, go: 0.5, dur: 0.66 }); }); c.at(0.8, function () { c.pose('back', 0.24, 7); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, q = on(c, big ? [2.6, 1.6, 3.6][i] || 3 : 1.4 + i), m = on(c, 2.6), cols = [GM.steel, GM.gold, GM.stone];
-      if (!last) { c.sfx('quakeHit').shake(big && !i ? 0.3 : 0.18).burst(q[0], q[1] + 0.3, [GM.stone, GM.dark, GM.gold], 8, { spd: 66, up: 74, life: 0.5, grav: 190, size: 3 }); if (!i || !big) c.fx('crack', { x: q[0], y: q[1] + 0.3, r: 15, n: 5, c: GM.fire, dur: 1.5 }); return; }
-      if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), GM.gold, 0.4, 0.5); if (!big) { c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: 62, w: 3, c: GM.fire, c2: GM.gold, grow: 0.12, dur: 2 }); c.fx('gimli_chop', { x: m[0], y: m[1], s: c.s, dur: 0.6 }); }
-      bang(c, big, 'quakeHit', m[0], m[1], GM.gold, [GM.stone, GM.steel, GM.gold, GM.fire], -PI / 2, 2.6); c.fx('shock', { x: m[0], y: m[1] + 0.2, r0: 6, r: big ? 58 : 40, w: 5, c: GM.gold, dust: GM.stone, dur: 0.5 });
-    } });
+  var B = big ? [0.66, 0.84, 1.0, 1.62] : [0.36, 0.52, 0.68, 1.06];
+  U.combo('w_gimli' + (big ? '_x' : ''), big ? { beats: B, w: [1.6, 1, 1, 3.6], k: 1.08, desc: '높이 던져져 직선 4칸에 떨어지며 도끼로 세 번 찍고, 땅이 갈라지도록 크게 내리찍는다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2], k: 1.1, desc: '도끼를 굴려 직선 4칸을 세 번 찍고, 달려들어 한 번 더 찍는다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 다리는 짧아도 먼저 닿는다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' });
 });
-X.kind('gimli_chop', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = Math.pow(u01(f * 5), 2), a = 1 - u01((f - 0.55) * 2.3); at(g, x - p.s * 16, y + 4, 0, [p.s, 1], function () { var A = -2.2 + 2.3 * q; g.globalAlpha = a * 0.5; g.fillStyle = GM.steel; g.beginPath(); g.arc(0, 0, 52, -2.2, A); g.arc(0, 0, 28, A, -2.2, true); g.closePath(); g.fill(); g.rotate(A); g.globalAlpha = a; axe(g, 38); }); g.globalAlpha = 1; } });
 })();
 
 
@@ -2582,11 +2554,6 @@ function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6
 function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
-function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 굵기
-  var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath();
-  for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); }
-  for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill();
-}
 function veil(el, dur) { return min(1, el * 8) * (1 - 0.62 * u01((el - 0.8) * 4)) * (1 - u01((el - dur + 0.3) * 3.4)); }      // 회복 그림: 0.8초 뒤에는 비켜난다
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var q = c.tiles && c.tiles[0], x = q ? q[0] - c.ux : 0, y = q ? q[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
 function on(c, n, s) { return [c.o[0] + cos(c.a0) * n - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * n + cos(c.a0) * (s || 0)]; }      // 앞으로 n칸, 옆으로 s칸
@@ -2687,28 +2654,7 @@ both(function (big) {
 });
 
 
-var BR = { bone: '#f6f0de', shade: '#c6bca2', ink: '#17141f', coat: '#33264e', coat2: '#58407f', gold: '#ffcf5a', violin: '#b5622e', violin2: '#6e3216', soul: '#7dffd8', pale: '#eafff8', pink: '#ff8fc8', blue: '#7ab8ff' };
-function bones(g, bw) {      // 더벅머리와 높은 모자의 뼈 악사. bw = 활의 움직임(-1~1)
-  var i; col(g, BR.ink, [-13, -32, 13, -32, 18, 12, 10, 7, 4, 14, -4, 14, -10, 7, -18, 12]); col(g, BR.coat, [-11.6, -31, 11.6, -31, 16, 9, 10, 5, 3, 12, -3, 12, -10, 5, -16, 9]); col(g, BR.coat2, [-11, -31, -4, -31, -8, 4, -15, 7]); for (i = 0; i < 3; i++) { box(g, BR.bone, -5, -27 + i * 5, 10, 2); } box(g, BR.bone, -1, -28, 2, 17); ball(g, BR.gold, 0, -31, 4, 2.6);
-  ball(g, BR.ink, 0, -47, 19, 14); ball(g, BR.ink, -11, -44, 9, 10); ball(g, BR.ink, 11, -44, 9, 10); box(g, BR.ink, -9.4, -73, 18.8, 16); box(g, BR.coat2, -8.4, -72, 16.8, 13); box(g, BR.gold, -8.6, -62, 17.2, 2.6); ball(g, BR.ink, 0, -58, 14.6, 3); ball(g, BR.bone, 0, -43, 8, 8.6); col(g, BR.bone, [-5.4, -38, 5.4, -38, 4.2, -31.6, -4.2, -31.6]); ball(g, BR.ink, -3.2, -43.6, 2.5, 3); ball(g, BR.ink, 3.4, -43.6, 2.5, 3); col(g, BR.ink, [0, -40.4, -1.3, -38, 1.4, -38]); for (i = 0; i < 4; i++) box(g, BR.ink, -3.6 + i * 2.2, -36, 0.8, 3.4);
-  at(g, 8, -29, 0.24, 1, function () { ball(g, BR.violin2, 5, 0, 7.4, 6); ball(g, BR.violin2, 15, 0, 6, 5); ball(g, BR.violin, 5, 0, 6.2, 4.9); ball(g, BR.violin, 15, 0, 4.9, 3.9); box(g, BR.ink, 18, -1.4, 17, 2.8); box(g, BR.gold, 2, -0.5, 30, 1); ball(g, BR.ink, 36, 0, 2.6); g.lineCap = 'round'; g.strokeStyle = BR.bone; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-1, 9); g.lineTo(15, 14); g.lineTo(29, 3); g.stroke(); at(g, 10 + bw * 6, -2, -1.15, 1, function () { box(g, BR.violin2, -22, -1, 46, 2); box(g, BR.bone, -20, 1.4, 42, 0.9); }); g.strokeStyle = BR.bone; g.beginPath(); g.moveTo(-18, 3); g.lineTo(-12, 17); g.lineTo(2 + bw * 5, 19); g.stroke(); g.lineCap = 'butt'; });
-}
-function note(g, i) { ball(g, g.fillStyle, -2.6, 5, 3.4, 2.6); g.fillRect(-0.4, -8, 1.7, 13); if (i % 2) { ball(g, g.fillStyle, 6.4, 3, 3.4, 2.6); g.fillRect(8.6, -10, 1.7, 13); poly(g, [-0.4, -8, 10.3, -10.4, 10.3, -6.4, -0.4, -4]); } else poly(g, [1, -8, 7, -3, 5.6, 2, 5, -2, 1, -4]); }
-
-X.kind('brook_play', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), a2 = min(1, el * 6) * (1 - u01((el - p.dur + 0.3) * 3.4)), tm = V.calmN ? 0.3 : el, i, j, Y = y - 19, u = out(el * 4), q = X.ease(u01((el - 0.1) / 0.6)), N = 30; if (p.big) [-1, 1].forEach(function (s) { var sw = 0.12 * sin(tm * 2.2 + s); g.globalAlpha = a * 0.2; g.fillStyle = s < 0 ? BR.pink : BR.blue; poly(g, [x + s * 78, Y - 92, x + s * 70, Y - 96, x - s * (30 + 60 * sw), y + 20, x + s * (22 - 60 * sw), y + 26]); g.globalAlpha = a; at(g, x + s * 75, Y - 95, s * 0.6, 1, function () { box(g, BR.ink, -7, -8, 14, 13); box(g, BR.gold, -6, 4, 12, 2.4); }); });
-  function S(t, k) { var z = t * 1.9 * PI + 0.7, R = 0.35 + 0.65 * t; return [x + p.s * (cos(z) * (p.big ? 88 : 72) * R + 6), y - 8 + sin(z) * (p.big ? 46 : 36) * R - 22 * (1 - t) + (k - 2) * 3.2 + 3 * sin(t * 14 - tm * 6)]; } for (j = 0; j < 5; j++) { var P = []; for (i = 0; i <= N * q; i++) P.push(S(i / N, j)); g.globalAlpha = a2 * 0.75; g.fillStyle = p.big ? BR.soul : BR.gold; band(g, P, function (v) { return 0.8 * (0.4 + 0.6 * v); }); } for (i = 0; i < (p.big ? 9 : 7); i++) { var t = (i / 9 + tm * 0.16) % 1; if (t > q || t < 0.06) continue; var Q = S(t, i % 5); g.globalAlpha = a2 * min(1, t * 6) * min(1, (1 - t) * 8); at(g, Q[0], Q[1] - 4, 0.2 * sin(tm * 7 + i), 1.05, function () { g.save(); g.translate(1, 1.2); g.fillStyle = BR.ink; note(g, i); g.restore(); g.fillStyle = [BR.gold, BR.pink, BR.blue][i % 3]; note(g, i); }); }
-  if (p.big) for (i = 0; i < 6; i++) { var z = i / 6 * PI * 2 + tm * 1.3, X0 = x + cos(z) * 46, Y0 = Y - 40 + sin(z) * 20; at(g, X0, Y0, 0.2 * sin(tm * 6 + i), 0.9, function () { [[BR.soul, 1.25, 0.35], [BR.soul, 1, 0.85], [BR.pale, 0.5, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.save(); g.scale(C[1], C[1]); g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(-9, 4, -5, -4); g.quadraticCurveTo(-3, -11, 3, -17); g.quadraticCurveTo(3, -9, 6, -5); g.quadraticCurveTo(9, 4, 0, 8); g.fill(); g.restore(); }); }); }
-  at(g, x, Y + 10 * (1 - u) + (V.calmN ? 0 : 1.6 * sin(tm * 8)), V.calmN ? 0 : 0.05 * sin(tm * 4), [p.s * (p.big ? 1.12 : 0.95) * u, (p.big ? 1.12 : 0.95) * u], function () { g.globalAlpha = a; bones(g, V.calmN ? 0 : sin(el * 9)); }); g.globalAlpha = 1;
-} });
-X.kind('brook_note', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.1, 0.35), u = out(f * 3); for (var i = 0; i < 3; i++) { var z = f * 6 + i * 2.1; at(g, x + cos(z) * 12, y - 4 - 15 * u + sin(z) * 4 - i * 2, 0.2 * sin(f * 12 + i), 0.72 * u, function () { g.globalAlpha = a; g.save(); g.translate(1, 1.2); g.fillStyle = BR.ink; note(g, i); g.restore(); g.fillStyle = [BR.gold, BR.pink, BR.blue][i]; note(g, i); }); } g.globalAlpha = 1; } });
 X.sound && X.sound('brookFiddle', function (tone) { [[392, 0], [494, 0.11], [587, 0.22], [784, 0.33], [659, 0.5], [587, 0.62]].forEach(function (n) { tone(n[0], n[0] * 1.005, 0.17, 'sawtooth', 0.055, n[1]); tone(n[0] * 2, n[0] * 2.01, 0.13, 'triangle', 0.03, n[1]); }); }, 1.4);
-both(function (big) {
-  reg('brook', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(BR.gold).light(c.ux, c.uy - 1, 42, big ? BR.soul : BR.gold, 0.5, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.sfx('brookFiddle'); c.fx('brook_play', { x: x, y: y, s: c.s, big: big, dur: big ? 1.9 : 1.65 }); if (big) { c.wash(BR.coat, 0.1, 1.2); c.at(0.72, function () { c.boom('buff').light(x, y - 2, 44, BR.soul, 0.6, 0.4).ring(x, y, 62, BR.soul, { dur: 0.6, w: 2 }); }); } gift(c, 0.62, big ? [BR.soul, BR.pale, BR.gold] : [BR.gold, BR.pink, BR.pale], function (ax, ay) { c.fx('brook_note', { x: ax, y: ay, dur: 0.95 }); }); }
-  });
-});
 })();
 
 ;document.getElementById('firstLight').parts++;

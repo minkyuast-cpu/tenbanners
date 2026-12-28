@@ -1264,43 +1264,10 @@ U.km.jinwoo = 1.11; U.km.jinwoox = 1.16;
 jinwoo('w_jinwoo', false); jinwoo('w_jinwoo_x', true);
 
 
-
-var BY = { p: '#ffb8d8', d: '#c8487a', w: '#fff0f6', s: '#e0e8f0' };
-function petals(g, pts, r, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < pts.length; i++) { var o = pts[i], ca = cos(o[2]) * r, sa = sin(o[2]) * r; g.moveTo(o[0] + ca, o[1] + sa); g.lineTo(o[0] - sa * 0.4, o[1] + ca * 0.4); g.lineTo(o[0] - ca, o[1] - sa); g.lineTo(o[0] + sa * 0.4, o[1] - ca * 0.4); } g.fill(); }
-X.kind('byakuya_storm', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레를 도는 꽃잎 칼날 (한 길로 모아 그린다)
-  var n = p.lean ? 24 : 44, R = p.r, sq = p.fin ? (f < 0.45 ? 1 - 0.55 * out(f / 0.45) : 0.45 + 1.4 * out((f - 0.45) / 0.4)) : out(f / 0.3), a = f < 0.65 ? min(1, f / 0.1) : (1 - f) / 0.35, t = V.calmN ? 0.5 : time, A = [], B = [], i, an, rr;
-  for (i = 0; i < n; i++) { an = hs(i, p.sd) * PI * 2 + t * (2.2 + hs(i + 3, p.sd)) * (i % 2 ? 1 : -1); rr = R * sq * (0.35 + 0.65 * hs(i + 7, p.sd)); (i % 3 ? A : B).push([x + cos(an) * rr, y - 8 + sin(an) * rr * 0.5 - hs(i + 11, p.sd) * 10, an + PI / 2]); }
-  var SP = []; for (i = 0; i <= 22; i++) { an = i / 22 * PI * 3.4 + t * 3; rr = R * sq * (0.25 + 0.85 * i / 22); SP.push([x + cos(an) * rr, y - 10 + sin(an) * rr * 0.5]); }
-  three(g, a * 0.62, BY.d, BY.p, function (m) { band(g, SP, function (q) { return (2 + 7 * sin(PI * q)) * m; }); });
-  g.globalAlpha = a; petals(g, A, 4.6, BY.p); petals(g, B, 5.2, BY.d); petals(g, B, 2.4, BY.w);
-  g.globalAlpha = 1;
-} });
-X.kind('byakuya_pillar', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥글게 솟는 꽃잎 칼의 기둥
-  var n = p.n, R = p.r, a = f < 0.7 ? 1 : (1 - f) / 0.3, i, an, px, py, h;
-  for (i = 0; i < n; i++) {
-    an = i / n * PI * 2; px = x + cos(an) * R; py = y + 4 + sin(an) * R * 0.45; h = 58 * out(u01((f - i * 0.02) / 0.25));
-    if (h < 1) continue;
-    g.globalAlpha = a * 0.3; fp(g, [px - 7, py, px, py - h - 8, px + 7, py], BY.p);
-    g.globalAlpha = a; fp(g, [px - 3.6, py, px, py - h, px + 3.6, py], BY.d); fp(g, [px - 2, py, px, py - h + 5, px + 2, py], BY.s); fp(g, [px - 0.7, py, px, py - h + 9, px + 0.7, py], BY.w); g.fillStyle = BY.d; g.fillRect(px - 3.5, py - 2, 7, 2);
-  }
-  g.globalAlpha = 1;
-} });
 function byakuya(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.34, 0.56, 0.96], w: [0.27, 0.27, 0.46], k: U.km.byakuyax, desc: '칼날이 꽃잎으로 흩어져 둘레를 두 번 휘돌고 터져 둘레 적에게 모두 250%, 게이지를 30 깎는다. 22초 동안 싸울 꽃잎 칼 셋을 세우고 나는 다른 자리로 옮긴다.' }
     : { beats: [0.36, 0.76], w: [0.45, 0.55], k: U.km.byakuya, desc: '칼날이 꽃잎으로 흩어져 둘레를 휘돌고 터져 둘레 적에게 모두 190%. 18초 동안 싸울 꽃잎 칼 둘을 세우고 나는 다른 자리로 옮긴다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'byakuya', own: 1,
-    cast: function (c) {
-      con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.8).castPose(BY.p).sfx('swoosh').light(c.ux, c.uy, 30, BY.p, 0.5, 0.6);
-      c.fx('byakuya_storm', { x: c.ux, y: c.uy, r: big ? 44 : 38, lean: c.lite, dur: last(B) + 0.1 });
-    },
-    beat: function (c, i, L) {
-      var o = c.o;
-      c.sfx(L ? 'swoosh' : 'slash').shake(L ? (big ? 0.34 : 0.22) : 0.1);
-      if (L) { c.fx('byakuya_storm', { x: o[0], y: o[1], r: big ? 50 : 42, fin: 1, lean: c.lite, dur: 0.9 }); c.stop(0.04).light(o[0], o[1], 44, BY.p, 0.7, 0.4); if (big) { c.fx('byakuya_pillar', { x: o[0], y: o[1], r: 36, n: c.lite ? 6 : 10, dur: 1.4 }); c.wash(BY.d, 0.07, 0.8); } }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [BY.p, BY.w, BY.d], c.lite ? 3 : 6, { spd: 60, up: 30, life: 0.5 }); }, 8);
-    } });
 }
 U.km.byakuya = 1.05; U.km.byakuyax = 1.075;
 byakuya('w_byakuya', false); byakuya('w_byakuya_x', true);
