@@ -2382,43 +2382,11 @@ function luke(sid, big) {
 luke('w_luke', false); luke('w_luke_x', true);
 
 
-var ST = { navy: '#1c2f66', blue: '#3f72d8', steel: '#e6edf8', gray: '#9aa8c2', pale: '#cfe2ff', gold: '#ffe08a' };
-function disc(g, r, sq, rot) {      // 둥근 방패: 테 · 고리 · 가운데 배꼽. 글자와 문양은 없다
-  g.save(); g.rotate(rot); g.scale(1, sq); [[ST.navy, 1.1], [ST.steel, 1], [ST.blue, 0.8], [ST.steel, 0.58], [ST.navy, 0.38], [ST.gray, 0.2]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, r * C[1], 0, 7); g.fill(); }); g.globalAlpha *= 0.55; g.fillStyle = W; g.beginPath(); g.arc(0, 0, r * 0.94, -2.7, -1.7); g.arc(0, 0, r * 0.3, -1.7, -2.7, true); g.fill(); g.restore();
-}
-
-X.kind('stibu_throw', { L: 1, draw: function (g, p, f, time, V) {
-  var el = f * p.dur, Q = p.pts, n = Q.length, T = [], i, k;
-  function at(t) { t = max(Q[0][0], min(Q[n - 1][0], t)); for (var j = 1; j < n - 1 && t > Q[j][0]; j++); var A = Q[j - 1], B = Q[j], u = (t - A[0]) / (B[0] - A[0]); return [(A[1] + (B[1] - A[1]) * u) * 16 + 8, (A[2] + (B[2] - A[2]) * u) * 16 + 3]; }
-  for (i = 1; i < n; i++) { k = Q[i][0]; if (el <= Q[i - 1][0]) break; var A = at(max(Q[i - 1][0], el - 0.3)), B = at(min(k, el)); if (el - 0.3 > k) continue; T.push([A, B, i]); }
-  T.forEach(function (t) { var dx = t[1][0] - t[0][0], dy = t[1][1] - t[0][1], L = Math.sqrt(dx * dx + dy * dy); if (L < 1) return; frame(g, t[0][0], t[0][1], Math.atan2(dy, dx), function () { lay(g, 0.85, ST.blue, ST.blue, ST.pale, function (m) { poly(g, [0, -1.2 * m, L, -p.r * 0.72 * m, L, p.r * 0.72 * m, 0, 1.2 * m]); }); }); });
-  if (el < Q[n - 1][0] + 0.06) { k = at(el); g.save(); g.translate(k[0], k[1]); g.globalAlpha = 1; disc(g, p.r, 0.72, V.calmN ? 0 : sin(el * 26) * 0.5); g.restore(); } g.globalAlpha = 1;
-} });
-
-X.kind('stibu_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.12) * 4)), d = 8 + p.len * q, r = p.r * (0.7 + 0.3 * out(el * 6)), i;
-  frame(g, x, y - 6, p.a, function () { for (i = 0; i < 7; i++) { var yy = (i - 3) / 3.4 * r; g.globalAlpha = a * (i % 2 ? 0.75 : 0.45); g.fillStyle = i % 2 ? ST.pale : ST.blue; poly(g, [d - 4, yy - 2.6, d - 4, yy + 2.6, max(0, d - 34 - 30 * hs(i, p.sd)), yy]); }
-    g.globalAlpha = a; g.translate(d, 0); g.scale(0.42, 1); disc(g, r, 1, 0); g.scale(1 / 0.42, 1); g.globalAlpha = a * 0.9; g.fillStyle = W; g.beginPath(); g.moveTo(r * 0.2, -r * 1.08); g.quadraticCurveTo(r * 0.92, 0, r * 0.2, r * 1.08); g.quadraticCurveTo(r * 0.74, 0, r * 0.2, -r * 1.08); g.fill(); }); g.globalAlpha = 1;
-} });
 X.sound && X.sound('stibuClang', function (tone, noise) { tone(1320, 1250, 0.28, 'triangle', 0.12); tone(1990, 1900, 0.18, 'sine', 0.07); noise(0.04, 0.2, 3800, 0.8, 0, 'highpass'); }, 1.4);
 function stibu(sid, big) {
-  var B = big ? [0.36, 0.5, 0.64, 0.8, 1.5] : [0.36, 0.52, 0.86], last0 = B.length - 1;
+  var B = big ? [0.36, 0.5, 0.64, 0.8, 1.5] : [0.36, 0.52, 0.86];
   if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 3.8], k: 1.22, desc: '방패가 직선 5칸을 튕겨 다니며 네 번 때리고, 받아 든 방패로 밀고 나가 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
     : { beats: B, w: [1, 1, 1.3], k: 1.18, desc: '방패를 던져 직선 5칸을 가는 길에 두 번, 돌아오는 길에 한 번 때린다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 돌아온 방패로 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'stibu', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(ST.blue).pose('back', 0.28, 7).sfx('swoosh'); var o = c.o, s = c.s;
-      function P(t, d, w) { var q = on(c, d, w * s); return [t, q[0], q[1]]; }
-      c.at(0.2, function () { c.sfx('swoosh').fx('stibu_throw', { x: o[0], y: o[1], r: big ? 12 : 11, pts: big ? [P(0, 0, 0), P(0.16, 1.8, -1.1), P(0.3, 2.9, 1.1), P(0.44, 4, -1.1), P(0.6, 5.2, 0.4), P(0.86, 0, 0)] : [P(0, 0, 0), P(0.16, 2, -0.9), P(0.32, 5.1, 0.7), P(0.7, 0, 0)], dur: big ? 1.1 : 0.95 }); });
-      if (big) c.at(1.06, function () { c.pose('sink', 0.4, 5).sfx('stibuClang').light(o[0], o[1], 36, ST.pale, 0.6, 0.3); c.fx('stibu_wall', { x: o[0], y: o[1], a: c.a0, r: 24, len: 5, go: 0.34, dur: 0.38 }); });
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 3), cols = [ST.pale, ST.steel, ST.blue], d = big ? [1.8, 2.9, 4, 5.2][i] : [2, 5.1][i];
-      if (!last) { var q = on(c, d, big ? [-1.1, 1.1, -1.1, 0.4][i] * c.s : [-0.9, 0.7][i] * c.s); c.sfx('stibuClang').shake(0.16).stop(0.03); c.fx('star', { x: q[0], y: q[1], s: 11, c: ST.pale, dur: 0.22 }); chips(c, cols, 3); return; }
-      if (big) { c.fx('stibu_wall', { x: c.o[0], y: c.o[1], a: a, r: 42, len: 78, go: 0.3, dur: 0.72 }); if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a) * 0.8, sin(a) * 0.8, ST.blue, 0.4, 0.5); c.streak(8, a, ST.pale, 0.4, 0.25); }
-      bang(c, big, big ? 'quakeHit' : 'stibuClang', m[0], m[1], ST.pale, cols, a, big ? 1.2 : 2); if (big) c.sfx('stibuClang');
-      c.at(big ? 0.3 : 0.06, function () { c.ring(c.o[0], c.o[1], big ? 52 : 36, ST.pale, { dur: 0.55, rise: 6, w: 2 }).sfx('shield'); if (!big) c.light(c.o[0], c.o[1], 36, ST.pale, 0.6, 0.3); });
-    } });
 }
 stibu('w_stibu', false); stibu('w_stibu_x', true);
 
@@ -2761,7 +2729,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff', K = '#14121a';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 
 function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
@@ -2788,33 +2756,9 @@ function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.t
 U.mi = { sj: 1.15, sjx: 1.12, nz: 1.11, nzx: 1.09, mo: 1, mox: 1.03, sc: 1.06, scx: 1.04, po: 1, pox: 1, tl: 1.26, tlx: 1.2 };      // 박자로 나눈 기술의 배수 (tools/skdmg.js 로 잰다)
 
 
-var SJ = { fire: '#ff7a2a', hot: '#ffe27a', red: '#c8321e', pants: '#22222c', shoe: '#3a2a1c', blue: '#5ab8ff', bhot: '#e8f8ff', bdeep: '#1a4ab8' };
-X.kind('sanji_sweep', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.55), a = f < 0.6 ? 1 : (1 - f) / 0.4, R = p.r, an = p.a0 + p.dir * (e * p.sw), c1 = p.big ? SJ.blue : SJ.fire, c2 = p.big ? SJ.bhot : SJ.hot, c3 = p.big ? SJ.bdeep : SJ.red, i, P = [], q;
-  for (i = 0; i <= 10; i++) { q = an - p.dir * p.sw * 0.55 * (1 - i / 10); P.push([x + cos(q) * R, y - 5 + sin(q) * R * 0.62]); }
-  band(g, P, 1, p.big ? 9 : 7, c3, c1, c2, a * 0.9);      // 휘감는 불길
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { q = an - p.dir * 0.12 * i; g.globalAlpha = a * (1 - i * 0.14); g.fillStyle = i % 2 ? c2 : c1; frame(g, x + cos(q) * R, y - 5 + sin(q) * R * 0.62, q - PI / 2 * p.dir + PI, function () { lens(g, 0, 10 + hs(i + Math.floor(f * 20), p.sd) * 10, 3.4); g.fill(); }); }
-  frame(g, x, y - 6, an, function () {      // 다리: 바지와 구두
-    g.globalAlpha = a * 0.45; g.fillStyle = c1; lens(g, 2, R + 8, 10); g.fill();
-    g.globalAlpha = a; g.fillStyle = K; lens(g, 0, R + 1, 5.6); g.fill(); g.fillStyle = SJ.pants; lens(g, 1, R - 1, 4.2); g.fill(); g.fillStyle = '#4a4a58'; g.fillRect(4, -1, R - 10, 1);
-    g.fillStyle = K; blob(g, R + 1, 0, 6.4, 4.6); g.fill(); g.fillStyle = SJ.shoe; blob(g, R + 1, 0, 5.2, 3.6); g.fill(); g.fillStyle = c2; g.fillRect(R + 2, -2.4, 3, 1.2);
-  });
-  g.globalAlpha = 1;
-} });
 function sanji(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.35, 0.6, 0.95], w: [0.28, 0.28, 0.44], k: big ? U.mi.sjx : U.mi.sj, desc: S.desc.replace('둘레 2칸 적에게 기공', '불붙은 다리로 둘레 2칸 적을 세 번 휘감아 모두 기공') });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sanji', own: 1,
-    cast: function (c) { cast0(c, big ? SJ.blue : SJ.fire, 'sink', B[0], 3); c.sfx('fire'); c.light(c.ux, c.uy, 26, big ? SJ.blue : SJ.fire, 0.5, B[0]); c.burst(c.ux + c.s0 * 0.3, c.uy, [big ? SJ.blue : SJ.fire, big ? SJ.bhot : SJ.hot], 5, { spd: 20, up: 30, life: 0.4, size: 2 }); },
-    beat: function (c, i, last) {
-      c.fx('sanji_sweep', { x: c.o[0], y: c.o[1], a0: c.a0 + (i % 2 ? PI : 0), dir: i % 2 ? -1 : 1, sw: last ? PI * 2.2 : PI * 1.3, r: last ? (big ? 34 : 28) : 24, big: big, lean: c.lite, dur: last ? 0.65 : 0.4 });
-      if (!c.calm) c.pose('spin', 0.3, last ? 5 : 3);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [big ? SJ.blue : SJ.fire, big ? SJ.bhot : SJ.hot, K], last ? 4 : 2, { spd: 70, up: 20, life: 0.35, size: 2 }); }, 6);
-      if (!last) { c.sfx('kick').shake(0.12).light(c.o[0], c.o[1], 24, big ? SJ.blue : SJ.fire, 0.5, 0.15); return; }
-      c.boom('fireRoar').shake(big ? 0.4 : 0.28).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 42 : 34, big ? SJ.blue : SJ.fire, 0.8, 0.35);
-      c.fx('stain', { x: c.o[0], y: c.o[1] + 0.2, r: big ? 26 : 20, c: '#3a1a10', dur: 1 });
-    } });
 }
 sanji('w_sanji', false); sanji('w_sanji_x', true);
 
@@ -3659,7 +3603,6 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
-function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
 
 function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
 
@@ -3670,57 +3613,6 @@ function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPa
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
-
-
-
-var AO = { k: '#1a4a7a', m: '#4a9ad8', i: '#9ad8ff', p: '#eefaff' };
-var ICE = [[-30, -18], [-8, -34], [26, -28], [34, -4], [24, 22], [-14, 28], [-34, 8]];
-X.kind('sindbad_block', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, S = p.big ? 1.35 : 1, k = u01(f / h), fy = -170 * (1 - k * k), b = u01((f - h) / (1 - h)), a = f < h ? min(1, f / 0.08) : 1 - b, i, q, T = [];
-  al(g, min(1, k * 1.4) * 0.35 * (1 - b)); g.fillStyle = AO.k; g.beginPath(); g.ellipse(x, y + 4, 34 * S * (0.4 + 0.6 * k), 12 * S * (0.4 + 0.6 * k), 0, 0, PI * 2); g.fill();
-  if (b > 0) {      // 얼어붙은 바닥과 둘레의 얼음 가시
-    al(g, 0.5 * (1 - b)); g.fillStyle = AO.p; g.beginPath(); g.ellipse(x, y + 4, 44 * S * out(b * 4), 17 * S * out(b * 4), 0, 0, PI * 2); g.fill();
-    for (i = 0; i < 10; i++) { q = i / 10 * PI * 2; var r = 36 * S, hh = 18 * S * sin(PI * u01(b * 2.4 - i * 0.03)), cx = x + cos(q) * r, cy = y + 4 + sin(q) * r * 0.4; T.push(cx - 4, cy, cx + (cos(q) * 3), cy - hh, cx + 4, cy); }
-    al(g, 1 - b); tri(g, T, AO.i);
-  }
-  g.save(); g.translate(x, y - 10 + fy); g.scale(S, S * (f < h ? 1 + (1 - k) * 0.12 : 1 - 0.1 * sin(PI * min(1, b * 5))));
-  if (f < h) { al(g, a * 0.5); g.strokeStyle = AO.p; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 5; i++) { g.moveTo(-24 + i * 12, -30); g.lineTo(-24 + i * 12, -30 - 50 * (1 - k) - 10); } g.stroke(); }
-  if (b < 0.35) {
-    q = b / 0.35; al(g, a);
-    three(g, a * (1 - q), AO.m, AO.i, function (m) { pl(g, ICE, m); });
-    al(g, a * (1 - q) * 0.8); fp(g, [-30, -18, -8, -34, 26, -28, 4, -12], AO.p); fp(g, [4, -12, 26, -28, 34, -4, 24, 22], AO.k);
-    al(g, a * (1 - q)); g.strokeStyle = AO.p; g.lineWidth = 1.4; g.beginPath(); g.moveTo(4, -12); g.lineTo(-14, 28); g.moveTo(-6, 0); g.lineTo(-30, 2); if (b > 0) { g.moveTo(4, -12); g.lineTo(-20, -10); g.moveTo(8, 4); g.lineTo(22, 16); } g.stroke();
-  }
-  g.restore();
-  if (b > 0 && b < 0.7) {      // 깨져 흩어지는 얼음 조각
-    T = []; q = out(b / 0.7);
-    for (i = 0; i < (p.lean ? 6 : 12); i++) { var an = -PI * (0.1 + 0.8 * hs(i, p.sd)), sp = (30 + 40 * hs(i + 5, p.sd)) * S, sx = x + cos(an) * sp * q * (i % 2 ? 1.4 : -1.4), sy = y - 14 + sin(an) * sp * q + 60 * q * q, z = (5 + 5 * hs(i + 9, p.sd)) * S; T.push(sx, sy - z, sx + z * 0.7, sy + z * 0.3, sx - z * 0.6, sy + z * 0.5); }
-    al(g, 1 - b / 0.7); tri(g, T, AO.i);
-  }
-  al(g, 1);
-} });
-X.kind('sindbad_frost', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 쓴 이에서 과녁까지 땅이 얼고 얼음 가시가 차례로 솟는다
-  var dx = p.tx - x, dy = p.ty - y, a = f < 0.7 ? 1 : (1 - f) / 0.3, n = p.lean ? 6 : 11, i, t, h, T = [], Q = [], go = out(f / 0.35);
-  al(g, a * 0.45); g.strokeStyle = AO.p; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + dx * go, y + 4 + dy * go); g.stroke(); g.lineCap = 'butt';
-  for (i = 0; i < n; i++) { t = (i + 1) / n; if (t > go) break; h = (14 + 10 * hs(i, p.sd)) * sin(PI * u01((f - t * 0.35) / 0.6)); if (h <= 0) continue; var cx = x + dx * t + (hs(i + 3, p.sd) - 0.5) * 12, cy = y + 4 + dy * t; T.push(cx - 5, cy, cx + (hs(i, 7) - 0.5) * 6, cy - h, cx + 5, cy); Q.push(cx - 2, cy, cx + (hs(i, 7) - 0.5) * 6, cy - h, cx + 1, cy); }
-  al(g, a); tri(g, T, AO.m); tri(g, Q, AO.p);
-  al(g, 1);
-} });
-function sindbad(sid, big) {      // 엔진이 0.9초 뒤에 떨어뜨린다 (fall): 그 순간에 얼음덩이가 닿게 그린다
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sindbad', own: 1,
-    cast: function (c) {
-      var D = T0 + 0.75; con(c); c.dim(D).castPose(AO.i).sfx('freeze').light(c.ux, c.uy, 26, AO.i, 0.5, 0.5); if (!c.calm) c.pose('rise', 0.4, 3);
-      c.fx('sindbad_block', { x: c.cx, y: c.cy, big: big, lean: c.lite, hit: T0 / D, dur: D });
-      if (big) c.fx('sindbad_frost', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, lean: c.lite, dur: T0 + 0.4 });
-    },
-    beat: function (c) {
-      c.boom('iceBreak').shake(big ? 0.45 : 0.3).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 48, AO.p, 0.8, 0.35); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 32 : 24, n: 7, c: AO.i, dur: 1.6 }); if (big) c.wash(AO.k, 0.08, 0.7);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [AO.i, AO.p, AO.m], c.lite ? 3 : 7, { spd: 60, up: 40, life: 0.5, grav: 120 }); }, 8);
-    } });
-}
-sindbad('w_sindbad', false); sindbad('w_sindbad_x', true);
 
 
 

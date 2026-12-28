@@ -1806,32 +1806,6 @@ function ult(sid, big, who, o) {
 
 
 
-var PX = { dome: ['#2a2a4a', '#5a5a8a', '#b8b8e8'], wave: '#b88aff', wave2: '#e8d8ff', line: '#d8c8ff' };
-X.kind('px_dome', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 둥근 투구 모양의 수신기와 퍼지는 생각의 물결
-  var up = out(u01(f / 0.3)), a = (f < 0.8 ? 1 : (1 - f) / 0.2) * 0.8, cx = x, cy = y - 18, R = 30 * up, i;
-  for (i = 0; i < (p.m ? 5 : 3); i++) { var q = (f * 1.6 + i / 4) % 1, r = R + q * (p.m ? 140 : 90); g.globalAlpha = a * (1 - q) * 0.6; g.strokeStyle = i % 2 ? PX.wave : PX.wave2; g.lineWidth = 2.4; g.beginPath(); g.ellipse(cx, cy + 12, r, r * 0.5, 0, PI * 1.05, PI * 1.95); g.stroke(); }
-  tone3(g, a, PX.dome, function (k) { g.beginPath(); g.arc(cx, cy + 10, R * k, PI, 0); g.closePath(); });
-  g.globalAlpha = a; g.strokeStyle = PX.dome[2]; g.lineWidth = 1; g.beginPath(); for (i = 1; i < 4; i++) { g.moveTo(cx - R * i / 4, cy + 10); g.arc(cx, cy + 10, R * i / 4, PI, 0); } for (i = 0; i < 5; i++) { var t = PI + i * PI / 4; g.moveTo(cx, cy + 10); g.lineTo(cx + cos(t) * R, cy + 10 + sin(t) * R); } g.stroke();
-  g.globalAlpha = 1;
-} });
-X.kind('px_link', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 수신기에서 아군 머리 위로 이어지는 가는 빛줄 (옅게)
-  var t = follow(V, p), q = out(u01(f / 0.4)), a = sin(u01(f) * PI) * 0.6, ex = t[0], ey = t[1] - 22;
-  g.globalAlpha = a; g.strokeStyle = PX.line; g.lineWidth = 1; g.beginPath(); g.moveTo(p.ox, p.oy); g.quadraticCurveTo((p.ox + ex) / 2, Math.min(p.oy, ey) - 16, p.ox + (ex - p.ox) * q, p.oy + (ey - p.oy) * q); g.stroke();
-  if (q >= 1) { if (p.m) frame(g, ex, ey - 4, f * 3, function () { g.fillStyle = PX.wave2; cv(g, [[0, -4], [1.2, -1.2], [4, 0], [1.2, 1.2], [0, 4], [-1.2, 1.2], [-4, 0], [-1.2, -1.2]]); g.fill(); }); else dot(g, ex, ey, 2.2, PX.wave2, a); }
-  g.globalAlpha = 1;
-} });
-function profx(sid, big) {
-  ult(sid, big, 'profx', { col: PX.wave, pose: 'rise', snd: 'chant',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      var ox = c.ux * 16 + 8, oy = c.uy * 16 + 4 - 20; c.fx('px_dome', { x: c.ux, y: c.uy, m: big ? 1 : 0, dur: 1.9 }); c.sfx('magic').light(c.ux, c.uy - 2, 70, PX.wave, 0.5, 1.4);
-      c.at(0.35, function () { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 9).forEach(function (id) { var q = c.pos(id); if (q) c.fx('px_link', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], ox: ox, oy: oy, m: big ? 1 : 0, dur: 1.3 }); }); });
-    } });
-}
-profx('w_profx', false); profx('w_profx_x', true);
-
-
-
 var PG = { hat: ['#5a0a10', '#c81a24', '#ff6a6a'], band: '#1a1a20', map: ['#8a6a2a', '#e8d090', '#fff6d8'], case: ['#5a4a2a', '#c8a050', '#fff0b0'] };
 X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크게 떠서 기우는 붉은 챙 모자와 그 아래 펼쳐지는 작전 지도
   var up = out(u01(f / 0.3)), a = (f < 0.8 ? 1 : (1 - f) / 0.2) * 0.85, mp = out(u01((f - 0.15) / 0.3)), tilt = -0.25 + sin(u01(f / 0.6) * PI) * 0.12;

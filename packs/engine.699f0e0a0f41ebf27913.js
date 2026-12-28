@@ -1252,7 +1252,8 @@ var traceWi = Object.create(null);
  'trunks','hagrid','dende','saruman','goni','orm','hani',
  'himmel','seolhwa','pororo','snape','ppopa','garou','kamo',
  'ichigo','crong','stark','byunggu','kaitokid','mcgonagall','rak',
- 'wonder','kate','colossus','recoverygirl','wednesday','shuri','iida'].forEach(function (id) { traceWi[id] = true; });
+ 'wonder','kate','colossus','recoverygirl','wednesday','shuri','iida',
+ 'stibu','eomer','sanji','zatanna','sindbad','hange','profx'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;
