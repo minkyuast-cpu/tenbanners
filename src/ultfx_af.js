@@ -1,12 +1,12 @@
 // 명품 필살기 (af): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이야기와 화면에서 온 네 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
-//   오베린 = 도는 창과 큰 독사,
+//   오베린 = viperpole.js,
 //   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', K = '#14121a';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 // 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
 function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
@@ -24,56 +24,10 @@ function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 // 굵은 띠: 점들을 따라 두께가 w0 → w1 로 바뀌는 매끈한 띠. 어두운 테 · 몸빛 · 밝은 심의 세 겹 (ribbon 은 한 겹)
-function ribbon(g, P, w0, w1) {
-  var n = P.length, L = [], R = [], i, a, b, dx, dy, m, w;
-  for (i = 0; i < n; i++) { a = P[i ? i - 1 : 0]; b = P[i < n - 1 ? i + 1 : n - 1]; dx = b[0] - a[0]; dy = b[1] - a[1]; m = Math.sqrt(dx * dx + dy * dy) || 1; w = w0 + (w1 - w0) * i / (n - 1 || 1); L.push([P[i][0] - dy / m * w, P[i][1] + dx / m * w]); R.push([P[i][0] + dy / m * w, P[i][1] - dx / m * w]); }
-  g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
-}
-function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
 // 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
 function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 function ring(cx, cy, r, ry, n) { var P = [], k; for (k = 0; k <= n; k++) P.push([cx + cos(k * PI * 2 / n) * r, cy + sin(k * PI * 2 / n) * ry]); return P; }
-
-// ───────── 오베린 마르텔 · 긴 창을 원반처럼 빙글 돌리고 (준비) 줄을 따라 쉴 새 없이 찌르며 독방울을 뿌리고 (몰아치기) 멈춘 뒤 (숨) 똬리를 푼 굵은 독사가 줄 전체를 덮으며 솟아 입을 크게 벌린다 (마지막) ─────────
-var OB = { gn: '#3aa84a', gdk: '#0b3418', ghi: '#a8f070', belly: '#e8d890', eye: '#ffd24a', shaft: '#8a5a2a', tip: '#e8ecf4', poi: '#7aff6a', fang: '#ffffff', mouth: '#c8385a', tongue: '#ff4a6a' };
-function vhead(g, s, op) {      // 옆모습의 독사 머리: 위아래 턱의 곡선 · 입 안 · 송곳니 둘 · 갈라진 혀 · 눈
-  function jaw(sg, w) { g.beginPath(); g.moveTo(-2 * s, -sg * 4 * s); g.quadraticCurveTo(10 * s, -sg * (7 + w) * s, 22 * s, -sg * 2 * s); g.quadraticCurveTo(23 * s, sg * 0.6 * s, 20 * s, sg * 1 * s); g.quadraticCurveTo(9 * s, sg * 1.4 * s, -2 * s, sg * 2 * s); g.closePath(); g.fill(); }
-  g.fillStyle = OB.mouth; poly(g, [[0, 0], [cos(-op * 0.5) * 20 * s, sin(-op * 0.5) * 20 * s], [cos(op * 0.5) * 18 * s, sin(op * 0.5) * 18 * s]]);
-  band(g, [[2 * s, 0], [14 * s, sin(f0) * 2 * s], [24 * s, -1 * s]], 0.8 * s, 0.6 * s, OB.tongue, OB.tongue, 0, g.globalAlpha); g.fillStyle = OB.tongue; poly(g, [[23 * s, -1 * s], [28 * s, -3.6 * s], [25 * s, -0.6 * s], [28 * s, 2 * s]]);
-  g.save(); g.rotate(op * 0.5); g.fillStyle = OB.gdk; g.save(); g.scale(1.1, 1.3); jaw(-1, 1); g.restore(); g.fillStyle = OB.belly; jaw(-1, 1); g.fillStyle = OB.gdk; g.fillRect(0, 1.4 * s, 18 * s, 0.6 * s); g.restore();      // 아래턱
-  g.save(); g.rotate(-op * 0.5); g.fillStyle = OB.gdk; g.save(); g.scale(1.08, 1.2); jaw(1, 3); g.restore(); g.fillStyle = OB.gn; jaw(1, 3); g.fillStyle = OB.ghi; blob(g, 8 * s, -6 * s, 6 * s, 1.3 * s); g.fill();      // 위턱
-  g.fillStyle = OB.fang; [16, 12].forEach(function (fx) { poly(g, [[fx * s, 0.6 * s], [(fx + 1.4) * s, 7 * s], [(fx + 2.4) * s, 0.6 * s]]); });
-  g.fillStyle = OB.eye; blob(g, 5 * s, -5 * s, 2.4 * s, 1.8 * s); g.fill(); g.fillStyle = K; g.fillRect(4.6 * s, -6.6 * s, 0.9 * s, 3.2 * s); g.restore();
-  g.fillStyle = OB.gdk; blob(g, -3 * s, 0, 6.4 * s, 6 * s); g.fill(); g.fillStyle = OB.gn; blob(g, -3 * s, 0, 5.2 * s, 4.8 * s); g.fill();
-}
-var f0 = 0;
-X.kind('obe_viper', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), L = p.len, i, fin = u01((f - 0.5) / 0.24), fa = 1 - u01((f - 0.86) / 0.14), Bs = p.big ? 1.15 : 1; f0 = f * 40;
-  frame(g, x, y - 8, p.a, function () {
-    if (f < 0.22) { var sp = f * 40; for (i = 2; i >= 0; i--) { g.globalAlpha = a * (i ? 0.25 : 1); g.save(); g.translate(8, -6); g.rotate(sp - i * 0.5); g.fillStyle = K; g.fillRect(-20, -1.3, 40, 2.6); g.fillStyle = OB.shaft; g.fillRect(-19, -0.6, 38, 1.2); g.fillStyle = OB.tip; poly(g, [[20, -2.6], [28, 0], [20, 2.6]]); g.restore(); } }      // 원반처럼 도는 창
-    if (f >= 0.2 && f < 0.5) { var q = ((f - 0.2) * 9) % 1, ext = L * (0.3 + 0.7 * u01((f - 0.2) / 0.3)) * sin(PI * q);      // 쉴 새 없는 찌르기
-      g.globalAlpha = a; g.fillStyle = K; g.fillRect(ext - 34, -1.3, 34, 2.6); g.fillStyle = OB.shaft; g.fillRect(ext - 33, -0.6, 33, 1.2); g.fillStyle = K; poly(g, [[ext - 1, -3.6], [ext + 10, 0], [ext - 1, 3.6]]); g.fillStyle = OB.tip; poly(g, [[ext, -2.4], [ext + 8, 0], [ext, 2.4]]);
-      for (i = 0; i < 6; i++) { var d = (i / 6) * L, h = ((f * 3 + i * 0.37) % 1); g.globalAlpha = a * (1 - h); g.fillStyle = OB.poi; blob(g, d, h * 10, 1.8, 2.4); g.fill(); } }
-    if (fin > 0) { var P = [], n = 18, hd = L * out(fin), lift = out(u01((f - 0.62) / 0.12)), op = lift * 1.25;      // 똬리를 풀며 솟는 굵은 독사
-      if (fin < 1) { g.globalAlpha = a * (1 - fin); g.strokeStyle = OB.gdk; g.lineWidth = 12 * Bs; g.beginPath(); g.ellipse(0, 4, 14 * (1 - fin) + 4, 6 * (1 - fin) + 2, 0, 0, PI * 2); g.stroke(); g.strokeStyle = OB.gn; g.lineWidth = 9 * Bs; g.stroke(); }
-      for (i = 0; i <= n; i++) { var u = i / n, ux = u * hd; P.push([ux, sin(ux * 0.1 - f * 8) * 8 * (1 - u) - Math.pow(u, 3) * lift * 30]); }
-      band(g, P, 3 * Bs, 13 * Bs, OB.gdk, OB.gn, OB.ghi, a * fa); g.fillStyle = OB.gdk; for (i = 2; i < n - 1; i += 2) { g.globalAlpha = a * fa; poly(g, [[P[i][0] - 2.4, P[i][1]], [P[i][0], P[i][1] - 2 * Bs], [P[i][0] + 2.4, P[i][1]], [P[i][0], P[i][1] + 2 * Bs]]); }
-      var H = P[n], Hp = P[n - 1]; g.globalAlpha = a * fa; g.save(); g.translate(H[0] + 2, H[1]); g.rotate(Math.atan2(H[1] - Hp[1], H[0] - Hp[0]) * 0.5 - lift * 0.15); vhead(g, (p.big ? 1.45 : 1.3), op); g.restore(); }
-  });
-  g.globalAlpha = 1;
-} });
-function oberyn(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return; var Lt = (S.len || 5) * 16 + 8;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'oberyn', own: 1,
-    cast: function (c) { cast0(c, OB.gn, 'back', 0.2, 3); c.sfx('whirl'); c.fx('obe_viper', { x: c.ux, y: c.uy, a: c.a0, len: Lt, big: big, dur: 1.8 }); },
-    beat: function (c) {
-      c.boom('slash').shake(0.2).stop(0.04); c.hits(function (x, y) { c.burst(x, y - 0.3, [OB.poi, OB.ghi, W], 3, { spd: 60, up: 20, life: 0.4, size: 2 }); }, 6);
-      for (var i = 0; i < 4; i++) c.at(0.05 + i * 0.12, function () { c.sfx('slash'); });
-      c.at(1.15, function () { c.boom('poison').shake(big ? 0.34 : 0.26).stop(0.06).flash(OB.gn, 0.14); c.hits(function (x, y) { c.burst(x, y - 0.4, [OB.poi, OB.gn, OB.gdk], 4, { spd: 30, up: 24, life: 0.6, size: 2 }); }, 6); });
-    } });
-}
-oberyn('w_oberyn', false); oberyn('w_oberyn_x', true);
 
 // ───────── 프로도 · 온 화면이 잿빛으로 가라앉고 (준비) 큰 반지 하나가 천천히 돌며 내려와 (몰아치기 · 숨) 땅에 닿는 순간 금빛 고리가 크게 번진다 (마지막). 반지 안쪽의 불빛 띠에는 글자가 없다 ─────────
 var FR = { gold: '#ffc83a', gdk: '#6a3e06', ghi: '#fff4c0', fire: '#ff6a2a', ash: '#3a3a44', smoke: '#1a1028' };

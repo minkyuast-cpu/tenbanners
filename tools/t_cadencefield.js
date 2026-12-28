@@ -182,6 +182,12 @@ module.exports=async (page,shot,L)=>{
           if(id==='yor')traces.push([victim,'splinter']);
           if(id==='shoto')traces.push([victim,'snare']);
           if(id==='katakuri')traces.push([actor,'plate'],[victim,'snare']);
+          if(['jonsnow','kiyoung','sasha','oberyn'].includes(id))traces.push([victim,'snare']);
+          if(id==='reiner'||id==='kiyoung'||big&&id==='jonsnow')traces.push([actor,'attire']);
+          if(id==='sasha'&&big)traces.push([victim,'seam']);
+          if(id==='oberyn')traces.push([victim,'splinter']);
+          if(id==='bellatrix')traces.push([victim,'toxin']);
+          if(id==='anya')traces.push([actor,'plate']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -209,5 +215,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===300&&result.duels===600&&result.inherited===536&&!result.errors,'들판 300회, 전당 양쪽 600회와 계승 536회');
+  L.assert(result.fields===314&&result.duels===628&&result.inherited===564&&!result.errors,'들판 314회, 전당 양쪽 628회와 계승 564회');
 };

@@ -1,6 +1,6 @@
 // 명품 필살기 (ac): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 첫눈을 부르는 북과 불꽃 부채, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
-//   고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 링크 = 멈춘 시계와 모래
+//   고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = rubberstep.js, 링크 = 멈춘 시계와 모래
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -29,8 +29,7 @@ function gift(c, t0, cols, fn) { c.at(t0, function () { c.who(true, function (x,
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
 
-function way(c) { var P = [[0, 0]], T = c.tiles || [], i, L; for (i = 0; i < T.length; i++) { L = P[P.length - 1]; var x = T[i][0] - c.o[0], y = T[i][1] - c.o[1]; if (Math.abs(x - L[0]) + Math.abs(y - L[1]) > 1.6) break; P.push([x, y]); } if (P.length < 3) P = [[0, 0], [cos(c.a0) * 2, sin(c.a0) * 2], [cos(c.a0) * 3, sin(c.a0) * 3]]; return P; }      // 달리는 길 (칸, 쓴 이가 원점)
-function along(P, q) { var d = q * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16, (A[1] + (B[1] - A[1]) * u) * 16, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
+     // 달리는 길 (칸, 쓴 이가 원점)
 
 
 // ───────── 도깨비 · 회복이 커질 때마다 북을 치고 부채를 편다 ─────────
@@ -80,29 +79,6 @@ both(function (big) {
 both(function (big) {
   var B = big ? [0.5, 0.74, 1.3] : [0.46, 0.7, 1.12];
   if (!U.combo('w_agwi' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 3], k: 1.04, desc: '밑에서 빠지는 패를 노려보다 큰 손으로 덮친다. 5칸 안의 적 하나에게 모두 더해 마법 420%. 준 피해의 30%를 회복하고, 게이지를 80 깎고 공격을 10초 동안 30% 낮춘다.' } : { beats: B, w: [1, 1, 2], k: 1.04, desc: '판 너머로 지켜본다. 5칸 안의 적 하나에게 싸늘한 눈길을 세 번 보내 모두 더해 마법 340%, 게이지를 60 깎고 8초 동안 느리게 한다. 가슴에 찬 바람이 분다.' })) return;
-});
-
-// ───────── 기영이 · 검정 고무신과 바나나 ─────────
-var KY = { black: '#1b1c24', shine: '#6f7690', gray: '#3a3d4c', white: '#fffdf2', dust: '#c9b48c', yellow: '#ffd934', yel2: '#d99a1a', cream: '#fff4c4', brown: '#6a4420', red: '#e2443c' };
-function gomusin(g) {      // 검정 고무신 한 짝: 비스듬히 내려다본 모습. 코가 뾰족이 들리고(+x), 발 넣는 데가 훤히 뚫렸다
-  [[KY.white, 1.6], [KY.black, 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-22 - o, -1); g.quadraticCurveTo(-22 - o, -11 - o, -8, -10 - o); g.quadraticCurveTo(8, -12 - o, 18, -9 - o); g.quadraticCurveTo(25, -8 - o, 29 + o, -13 - o); g.quadraticCurveTo(31 + o, 1, 20, 8 + o); g.quadraticCurveTo(4, 13 + o, -10, 10 + o); g.quadraticCurveTo(-22 - o, 9 + o, -22 - o, -1); g.fill(); }); g.fillStyle = KY.shine; g.beginPath(); g.ellipse(-6, -2.4, 13.6, 6.6, 0.04, 0, 7); g.fill(); g.fillStyle = '#e9e2cf'; g.beginPath(); g.ellipse(-6, -1.4, 12, 5, 0.04, 0, 7); g.fill(); g.fillStyle = '#c9bfa4'; g.beginPath(); g.ellipse(-6, -3, 11.6, 3.2, 0.04, PI, 0); g.fill(); g.fillStyle = KY.shine; g.beginPath(); g.moveTo(11, -5); g.quadraticCurveTo(20, -5, 26, -9); g.quadraticCurveTo(22, -1, 12, -1); g.fill(); g.fillStyle = KY.gray; g.beginPath(); g.moveTo(-18, 5.4); g.quadraticCurveTo(2, 11, 20, 5); g.quadraticCurveTo(2, 8.4, -18, 5.4); g.fill();
-}
-function banana(g, peel) {      // 바나나 (peel = 벗긴 만큼)
-  var i; if (peel > 0) { g.fillStyle = KY.cream; g.beginPath(); g.moveTo(-9, 4); g.quadraticCurveTo(-7, -20, 6, -30); g.quadraticCurveTo(14, -26, 9, 4); g.fill(); [-1, 0, 1].forEach(function (s) { at(g, s * 6, 3, s * (0.5 + 1.2 * peel), 1, function () { g.fillStyle = KY.yel2; g.beginPath(); g.moveTo(-5, 0); g.quadraticCurveTo(-7, -14, 0, -25); g.quadraticCurveTo(7, -14, 5, 0); g.fill(); g.fillStyle = s ? KY.yellow : KY.cream; g.beginPath(); g.moveTo(-3.6, 0); g.quadraticCurveTo(-5, -13, 0, -22); g.quadraticCurveTo(5, -13, 3.6, 0); g.fill(); }); }); g.fillStyle = KY.yellow; g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(-13, 17, 1, 28); g.lineTo(6, 26); g.quadraticCurveTo(12, 14, 10, 0); g.closePath(); g.fill(); box(g, KY.brown, 0, 26, 6, 4); return; }
-  [[KY.yel2, 1.4], [KY.yellow, 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-26 - o, -8); g.quadraticCurveTo(-14, 15 + o, 14, 11 + o); g.quadraticCurveTo(25 + o, 8, 28 + o, -4); g.quadraticCurveTo(13, 3 - o, 0, 0 - o); g.quadraticCurveTo(-14, -2 - o, -21, -12 - o); g.closePath(); g.fill(); }); g.fillStyle = KY.cream; g.beginPath(); g.moveTo(-16, -1); g.quadraticCurveTo(0, 9, 18, 5); g.quadraticCurveTo(0, 5, -16, -1); g.fill(); box(g, KY.brown, -27, -14, 6, 5); ball(g, KY.brown, 28, -4, 2);
-}
-// 고무신 한 짝은 땅을 따라 타닥타닥 달리고, 다른 한 짝은 벗겨져 빙글빙글 날아간다. 각성은 바나나가 앞장서 돌고, 껍질에 미끄러진다
-X.kind('kiyo_run', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 12) * (1 - u01((el - p.dur + 0.26) * 4)), i, H = along(p.P, q), s = cos(H[2]) < -0.1 || (Math.abs(cos(H[2])) < 0.1 && p.s < 0) ? -1 : 1, b = max(0, el - p.go), rn = 1 - u01(b * 6); for (i = 0; i < 11; i++) { var t = i / 11; if (t >= q) break; var A = along(p.P, t), k = u01((q - t) * 1.5 + b * 1.7), n = i % 2 ? 1 : -1; g.globalAlpha = a * 0.65 * (1 - k); ball(g, KY.dust, x + A[0] - sin(A[2]) * n * 7, y + 9 + A[1] - 11 * k, 5 + 10 * k, 4 + 7 * k); } var w = V.calmN ? 0.6 : el * 19; [0, 1].forEach(function (k) { if (k && !p.big && el > p.fly) return; var z = w + k * PI; at(g, x + H[0] + s * cos(z) * 14 * rn, y + 5 + H[1] - max(0, sin(z)) * 15 * rn + (k ? 4 : -2), s * 0.6 * max(0, sin(z)) * rn, [s * 1.12, 1.12], function () { g.globalAlpha = a; gomusin(g); }); });
-  if (!p.big && el > p.fly) { var u = u01((el - p.fly) / (p.dur - p.fly - 0.28)), E = along(p.P, 1), S = along(p.P, 0.35); at(g, x + S[0] + (E[0] - S[0]) * u, y + S[1] + (E[1] - S[1]) * u - 62 * sin(PI * u) * 0.95 - 6, V.calmN ? 0 : s * el * 15, 1.35, function () { g.globalAlpha = a; gomusin(g); }); }
-  if (p.big) { var D = along(p.P, min(1, q * 1.12)), hp = 34 + 9 * Math.abs(sin(el * 9)); g.globalAlpha = a * 0.3; ball(g, KY.yellow, x + D[0], y + D[1] - hp, 34); at(g, x + D[0], y + D[1] - hp + (b > 0 ? hp * X.ease(u01(b * 5)) : 0), b > 0 ? 0 : (V.calmN ? 0 : s * el * 13), b > 0 ? 1.15 : 1.4, function () { g.globalAlpha = a; if (b > 0) at(g, 0, 0, PI, [1, 0.7], function () { banana(g, 1); }); else banana(g, 0); }); } g.globalAlpha = 1;
-} });
-X.kind('kiyo_bonk', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 4), a = 1 - u01((f - 0.4) * 1.7), i; [[KY.black, 1.12], [KY.yellow, 1], [KY.white, 0.55]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 20; i++) { var z = i / 10 * PI + 0.15, R = p.r * C[1] * u * (i % 2 ? 0.56 : 0.86 + 0.24 * hs(i, 3)); g.lineTo(x + cos(z) * R, y - 6 + sin(z) * R * 0.86); } g.closePath(); g.fill(); }); g.globalAlpha = 1; } });
-both(function (big) {
-  reg('kiyoung', big, {
-    cast: function (c) { open(c).dim(big ? 1.4 : 1.1).castPose(KY.yellow).sfx('leap').light(c.ux, c.uy, 34, KY.yellow, 0.45, 0.4); },
-    beat: function (c) { var P0 = way(c), n = P0.length - 1, e = [c.o[0] + P0[n][0], c.o[1] + P0[n][1]], go = big ? 0.62 : 0.46, hit = big ? 0.72 : 0.78, cols = big ? [KY.yellow, KY.cream, KY.brown] : [KY.dust, KY.white, KY.gray]; chips(c, cols); c.sfx('step').shake(0.16).stop(0.04); c.fx('kiyo_run', { x: c.o[0], y: c.o[1], P: P0, s: c.s, big: big, go: go, fly: 0.2, dur: big ? 1.35 : 1.06 }); [0.08, 0.18, 0.28, 0.38].forEach(function (t) { c.at(t, function () { c.sfx('step').shake(0.08); }); }); if (!big) c.at(0.2, function () { c.sfx('whirl'); }); c.at(hit, function () { bang(c, big, big ? 'slam' : 'punch', e[0], e[1], KY.yellow, cols, -PI / 2, 2.6); c.fx('kiyo_bonk', { x: e[0], y: e[1], r: big ? 46 : 30, dur: big ? 0.6 : 0.45 }); c.sfx('taunt'); if (big) c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: 52, w: 4, c: KY.yellow, dust: KY.dust, dur: 0.5 }); }); }
-  });
 });
 
 // ───────── 링크 · 멈춘 시계와 모래 ─────────

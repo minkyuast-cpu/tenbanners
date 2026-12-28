@@ -2,8 +2,8 @@
 'use strict';
 module.exports=async(page,L,hero)=>{
   const report=await page.evaluate(hero=>{
-    const beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx';
-    const gift=pace||radio,effect=pace?'quick':radio?'atk':'shd',slot=pace?'pace':radio?'rally':'vow';
+    const beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx',shell=hero==='anya';
+    const gift=pace||radio||shell,effect=pace?'quick':radio?'atk':shell?'def':'shd',slot=pace?'pace':radio?'rally':shell?'plate':'vow';
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=D.newSave('봄','mon'),before=JSON.stringify(save),views=[new D.View(cv),new D.View(cv)];
     const modes=['full','inherit','duel','live','batch','lite','auto','calm','top','off','cancel','move','healthy','filled','clean','block','later','strong','expire','reset','win','gone','dead'];
@@ -73,6 +73,7 @@ module.exports=async(page,L,hero)=>{
       check(JSON.stringify(a.party)===JSON.stringify(issued)&&!!gear(u)===ward&&!gear(foe),'첫 박자 가호 여부');
       if(pace)check(gear(u).buff===u.buffs.quick&&gear(u).buff.t===(big?14:12)&&m.q(u)===(big?.7:.8),'행동 소모와 시간');
       else if(radio)check(gear(u).buff===u.buffs.atk&&gear(u).buff.t===(big?12:10)&&gear(u).buff.p===(big?20:15),'공격 강화와 남은 시간');
+      else if(shell)check(gear(u).buff===u.buffs.def&&gear(u).buff.t===(big?12:10)&&gear(u).buff.p===(big?25:20),'방어 강화와 남은 시간');
       else if(ward)check(gear(u).shd===u.buffs.shd&&gear(u).shd.t===(beacon&&big?12:10),'보호 시간');
       function paint(fn){
         g.clearRect(0,0,v.W,v.H);fn();check(g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
@@ -90,7 +91,7 @@ module.exports=async(page,L,hero)=>{
         check(JSON.stringify(taps)===JSON.stringify(a.beats),'회복량과 게이지, 정화');
         if(i===2&&first)check((frame()===first)===v.calmN&&(!v.calmN||!v.shake),'첫 회복 동작');
         if(a.cut)check(!frame()&&!a.end&&!v.scenes.length&&!v.ultDim&&!v.vu[u.id].cast&&!!gear(pal)===ward,'중단과 이미 받은 가호');
-        if(big&&mode==='full'&&i===(gift?40:beacon?38:36)){
+        if(big&&mode==='full'&&i===(shell?26:gift?40:beacon?38:36)){
           const p=v.scenes[0],old=p.t;
           const shower=t=>paint(()=>{p.t=p.before+p.span*t;M.draw(v,g,0);p.t=old;});
           const q=shower(.37);check(q&&q!==shower(.68),'아군에게 닿는 끝동작');
@@ -98,7 +99,7 @@ module.exports=async(page,L,hero)=>{
           u.dead=true;check(!shower(.37)&&!frame()&&gear(pal),'이미 받은 가호');u.dead=false;
         }
       }
-      check(a.cut===(mode==='cancel'||(beacon||radio)&&big&&mode==='move')&&taps.length===(a.cut?1:gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
+      check(a.cut===(mode==='cancel'||(beacon||radio)&&big&&mode==='move')&&taps.length===(a.cut?1:shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
       if(mode==='full'&&beacon){
         const got=taps.map(t=>t.heal.find(h=>h.id===pal.id).n);
         if(big)check(taps[0].gauge.length>0&&taps.slice(1).every(t=>!t.gauge.length),'첫 박자 행동 게이지');
@@ -107,7 +108,7 @@ module.exports=async(page,L,hero)=>{
       if(mode==='healthy')check(taps.every(b=>!b.heal.length),'완쾌');
       if(mode==='filled')check(taps.every(b=>!b.gauge.length),'가득 찬 게이지');
       check(!v.skSeq[c.qid]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'끝');
-      if(mode==='full'&&radio){
+      if(mode==='full'&&(radio||shell)){
         check(taps[0].gauge.length&&taps.slice(1).every(b=>!b.gauge.length),'행동은 첫 회복에만');
         check(taps.every(b=>b.heal.length)&&a.party.length===team.length&&team.every(o=>gear(o)), '건강한 동료도 신호를 받음');
       }else if(mode==='full'&&pace){

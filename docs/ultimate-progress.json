@@ -227,5 +227,12 @@
   {"id":"zatanna","cls":"mag","version":"8.7.47"},
   {"id":"sindbad","cls":"mar","version":"8.7.47"},
   {"id":"hange","cls":"fly","version":"8.7.47"},
-  {"id":"profx","cls":"mon","version":"8.7.47"}
+  {"id":"profx","cls":"mon","version":"8.7.47"},
+  {"id":"jonsnow","cls":"inf","version":"8.7.48"},
+  {"id":"reiner","cls":"mar","version":"8.7.48"},
+  {"id":"kiyoung","cls":"cav","version":"8.7.48"},
+  {"id":"sasha","cls":"arc","version":"8.7.48"},
+  {"id":"oberyn","cls":"pike","version":"8.7.48"},
+  {"id":"bellatrix","cls":"sha","version":"8.7.48"},
+  {"id":"anya","cls":"mon","version":"8.7.48"}
 ]
