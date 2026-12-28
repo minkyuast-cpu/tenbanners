@@ -42,7 +42,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
-var GLOVE = ['.0000000.','022222220','022222220','022222220','000002220','022220220','.0333330.','.0000000.'];
 var PAW = ['..4.4.4..','.04040400','011111110','011111110','011111110','.0111110.','..00000..'];
 var HAETAE = ['.....5.....','.....5.....','.0..111..0.','.01111111..','0111111111.','01411111410','01111111110','.011666110.','..0111110..','...00000...'];
 var AXE = ['.000..','04440.','044440','04440.','.000..','..3...','..3...','..3...'];
@@ -94,20 +93,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
-
-// 하루노 사쿠라. 초록 빛이 모인 검은 장갑이 위에서 내리꽂히고, 바닥에 금이 별 모양으로 번진 뒤 돌 조각이 튄다.
-guest('sakura', ['#7fe0a0','#2e2e38','#c8343c','#b8ffd0','#9a5ad8','#8a7a6a'], 'punch', 'hop', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4), gy = y+4, i, n = p.lean ? 5 : 8;
-  if (q < 1) { var fy = y-34*s+28*s*q*q; stamp(g, GLOVE, c, x, fy, rnd(2*s)); ring(g, x, fy, 7*s, 7*s, 6, 2, c[1], f*9); return; }
-  var k = u01((f-.25)*3), L = rnd(22*s*k);
-  for (i = 0; i < n; i++) {
-    var a = i*T/n + .3, ex = x+cos(a)*L, ey = gy+sin(a)*L*.45;
-    dots(g, x, gy, ex, ey, 6, 2, K); R(g, ex-1, ey-1, 2, 2, c[3]);
-  }
-  R(g, x-4, gy-1, 8, 3, K);
-  if (f < .7) { for (i = 0; i < (p.lean ? 3 : 6); i++) { var b = i*1.05+.4, r = 10*s+40*s*(f-.25); B(g, x+cos(b)*r, gy-14*s*sin((f-.25)*PI*1.6)-abs(sin(b))*6, 3, 3, c[6]); } spark(g, x, y-6, rnd(6*s), c[1]); }
-  if (p.up) ring(g, x, y-6, 12*s, 12*s, 8, 2, c[5], -f*6);
-});
 
 // 타이그리스. 왼 주먹과 오른 주먹 자리에 주황 발톱 잔상 세 줄, 마지막 박자에는 위에서 아래로 세로 금이 쩍 갈라진다.
 guest('tigress', ['#ffb040','#7a1a28','#e8873a','#ffe0a0','#2a1e16'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {

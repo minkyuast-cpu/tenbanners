@@ -135,17 +135,6 @@ D.trick = function (g, p, f, x, y) {
   else if (p.v === 1) { disc(g, x - 6, y + 4, rnd(2 + 3 * q), '#2a5a2a'); disc(g, x - 6, y + 3, rnd(1 + 2 * q), '#9aff7a'); }
   else if (f < .5) { stamp(g, GLOVE, [K, '#d8342c'], x + 7 - p.dx * 8 * (1 - q), y - 12, 1); R(g, x + 7 - p.dx * 8 * (1 - q) - p.dx * 6, y - 10, 5, 1, '#c8c4b8'); }
 };
-// 둥근 조준경: 목표 둘레만 남기고 어둡게 (화면을 덮지 않는 테)
-D.scope = function (g, p, f, x, y) {
-  var q = ease(u01(f * 4)), r = rnd(38 - 14 * q), o = r + 26, i, yy = y - 6;
-  g.globalAlpha *= .42;
-  for (i = -o; i < o; i += 3) { var w = rnd(Math.sqrt(max(0, o * o - i * i))), v = abs(i) < r ? rnd(Math.sqrt(r * r - i * i)) : 0;
-    if (v) { R(g, x - w, yy + i, w - v, 3, K); R(g, x + v, yy + i, w - v, 3, K); } else R(g, x - w, yy + i, w * 2, 3, K); }
-  g.globalAlpha /= .42;
-  ring(g, x, yy, r, r, p.lean ? 16 : 28, 1, p.c, 0); R(g, x - r, yy, r - 4, 1, p.c); R(g, x + 5, yy, r - 4, 1, p.c); R(g, x, yy - r, 1, r - 4, p.c); R(g, x, yy + 5, 1, r - 4, p.c);
-};
-// 은빛 방패 무늬 (아군 방어 덤)
-D.ward = function (g, p, f, x, y) { var q = ease(u01(f * 3)), yy = y - 14 - 4 * q; B(g, x - 3, yy - 3, 6, 5, p.c); R(g, x - 2, yy + 2, 4, 2, p.c); R(g, x - 1, yy + 4, 2, 1, p.c); R(g, x - 1, yy - 2, 2, 3, W); };
 // 피가 손으로 모인다 → 바늘처럼 가늘어진다
 D.gather = function (g, p, f, x, y) {
   var q = ease(u01(f * 5)), n = p.big ? 5 : 3, i;
@@ -308,19 +297,6 @@ FX.greenarrow = {
     put0(c, 'wake', { x: c.ux, y: c.uy, r: up ? 40 : 30, c: '#9aff7a', dur: .9, fz: .8 });
   },
   chain: function (c, a, b) { c.line(a[0], a[1], b[0], b[1], '#9aff7a', { dur: .25, w: 1 }); c.burst(b[0], b[1] - .3, ['#9aff7a', W], 3, { spd: 28, life: .28 }); }
-};
-// 7. 아카이 슈이치: 엎드려 둥근 조준경 화면, 소리 없는 흰 줄 한 발. 각성하면 은빛 줄과 둘레 아군의 방패 무늬
-FX.akai = {
-  cast: function (c, up) { open(c, '#c8d8ff', up, 'sink', 3); },
-  beat: function (c, i, last, up) {
-    var t = aim(c), col = up ? '#dfe8ff' : '#ffffff';
-    put(c, 'scope', { x: t[0], y: t[1], c: up ? '#c8d8ff' : '#e8e8f0', dur: 1.1, out: .35, fz: .9 });
-    c.fx('beam', { x0: c.ux + c.dx * .3, y0: c.uy - .1, x1: t[0], y1: t[1] - .1, w: 2, c: col, c2: W, dur: .16 });
-    c.at(.04, function (c) { hit(c, t[0], t[1], [col, '#c8d8ff', '#8a9ab8'], 6, null, up); c.shake(up ? .22 : .16).stop(up ? .06 : .04); });
-    c.boom('iceShot');
-    if (up && c.u) { var me = c.u, s = c.V && c.V.sim, us = s && s.units || [], n = 0;
-      for (var k = 0; k < us.length && n < 6; k++) { var v = us[k]; if (v === me || v.dead || v.side !== me.side) continue; var p = c.pos(v.id); if (!p || abs(p[0] - c.ux) + abs(p[1] - c.uy) > 2) continue; n++; put(c, 'ward', { x: p[0], y: p[1], c: '#c8d8ff', d: .2 + n * .05, dur: 1.0, fz: .6 }); } }
-  }
 };
 // 8. 카모 노리토시: 두 손에 피를 모아 바늘처럼 가늘게, 직선 10칸으로 붉은 줄이 단숨에. 붉은 김이 남는다. 각성하면 굵고 방울이 더 모인다
 FX.kamo = {

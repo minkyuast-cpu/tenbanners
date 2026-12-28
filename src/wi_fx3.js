@@ -197,25 +197,6 @@ piece('lamp', 1, function (g, p, f, x, y, s) {
   }
 }, [0.06, 0.2, 0.55]);
 // ── 해병 · 창병 · 궁병 ──
-// 스모커: 연기 뱀이 구불구불 뻗어 물고는 끌어당긴다
-piece('smokesnake', 1, function (g, p, f, x, y, s) {
-  var D = Math.sqrt(p.tx * p.tx + p.ty * p.ty) || 1, ux = p.tx / D, uy = p.ty / D, ext = ease(u01(f / 0.3)) * (1 - 0.7 * ease(u01((f - 0.55) / 0.4))), n = p.lean ? 6 : 11, i, z, hx, hy;
-  for (i = 0; i < n; i++) {
-    var t = (i + 1) / n * ext, w = sin(t * 9 - f * 16) * 4 * s * (1 - t * 0.5), px = x + p.tx * t - uy * w, py = y - 7 + p.ty * t + ux * w; z = rnd((7 - t * 3) * s);
-    rect(g, px - z / 2 - 1, py - z / 2 - 1, z + 2, z + 2, '#6a6a78'); rect(g, px - z / 2, py - z / 2, z, z, i % 2 ? '#f4f4f0' : '#d0d4dc');
-  }
-  hx = x + p.tx * ext; hy = y - 7 + p.ty * ext; z = rnd(4 * s);
-  B(g, hx - z, hy - z, z * 2, z * 2 - 1, p.up ? '#ffffff' : '#f4f4f0'); rect(g, hx + ux * 2 - 2 - uy * 2, hy + uy * 2 - 2 + ux * 2, 2, 2, K); rect(g, hx + ux * 2 - 2 + uy * 2, hy + uy * 2 - 2 - ux * 2, 2, 2, K);
-  if (rnd(f * 14) % 2) rect(g, hx + ux * (z + 2) - 1, hy + uy * (z + 2), 3, 1, '#c8302e');
-}, [0.04, 0.2, 0.3]);
-// 스모커: 쇠몽둥이가 내리꽂히고 연기가 고리로 퍼진다
-piece('jitte', 1, function (g, p, f, x, y, s) {
-  var q = ease(u01(f / 0.16)), ty = y - 12 - (1 - q) * 34, L = rnd(22 * s), k = u01((f - 0.16) / 0.45), i;
-  B(g, x - 1, ty - L, 2, L, '#9aa4b8'); rect(g, x - 1, ty - L, 1, L, '#dfe6f4'); B(g, x - 2, ty - 4, 4, 4, '#4a5468');
-  B(g, x + 3, ty - L + 2, 2, 7, '#9aa4b8'); B(g, x + 1, ty - L + 7, 3, 2, '#9aa4b8');      // 곁가지
-  B(g, x - 1, ty - L - 7, 2, 7, '#3a2a2a'); rect(g, x - 1, ty - L - 5, 2, 1, '#e8e2d6'); rect(g, x - 1, ty - L - 2, 2, 1, '#e8e2d6');
-  if (k > 0 && k < 1) { for (i = 0; i < (p.lean ? 5 : 8); i++) { var a = i * T2 / 8, r = (5 + 16 * k) * s, z = rnd(5 - k * 3); rect(g, x + cos(a) * r - z / 2, y + 3 + sin(a) * r * 0.5 - z / 2 - k * 4, z, z, i % 2 ? '#f4f4f0' : '#c8ccd6'); } if (k < 0.5) spark(g, x, y - 10, rnd(5 * s), W); }
-}, [0.03, 0.3, 0.3]);
 // 아오키지: 큰 얼음덩이가 그림자를 키우며 떨어진다
 var ICEW = [8, 14, 20, 22, 22, 20, 16, 10];
 piece('iceblock', 1, function (g, p, f, x, y, s) {
@@ -639,7 +620,6 @@ var V = {
   jeongpyeonggu: { cast: function (c, gr) { rise(c, '#e8dcc0', gr); }, beat: function (c, i, l, gr) { var L = lineLen(c) + 14; put(c, 'bigeo', c.ux, c.uy, gr, 0.9, far(c)); c.each(function (x, y) { var d = abs(x - c.ux) + abs(y - c.uy); c.at(min(0.7, (0.8 * (d * 16 + 8) / L + 0.1) * 0.9), function () { c.burst(x, y - 0.2, ['#c8b890', '#8a8478', WHITE], 3, { spd: 30, life: 0.3 }); }); }, 8); c.light(c.cx, c.cy, 30, '#e8dcc0', 0.6, 0.3).shake(0.2).boom('quakeHit'); bless(c, 2, '#e8dcc0', '#8ab8e8', 'shieldUp', gr); } },
   seonnyeo: { cast: function (c, gr) { rise(c, '#f0b8c8', gr); c.pose('rise', 0.4, 5); put(c, 'robe', c.ux, c.uy, gr, 1.3); if (!c.lite) c.fx('wi_feather', { x: c.ux, y: c.uy, n: 8, c: '#f8e0e8', c2: '#cfe8f4', dur: 1.4 }); }, beat: function (c, i, l, gr) { c.fx('arc', { x: c.ux, y: c.uy, r: 26, a0: 0, sw: 6.28, w: 3, c: '#f0b8c8', c2: '#cfe8f4', dur: 0.6 }); impact(c, c.ux, c.uy, '#f0b8c8', '#cfe8f4', 40, 'holy', gr); bless(c, 2, '#cfe8f4', '#f0b8c8', 'heal', gr); } },
   aladdin: { cast: function (c, gr) { rise(c, '#8ab8f0', gr); put(c, 'carpet', c.ux, c.uy, gr, 0.8, far(c)); }, beat: function (c, i, l, gr) { put(c, 'lamp', c.ux, c.uy, gr, 1.6); sweep(c, '#8ab8f0', '#e2c058', 'swoosh', gr); c.streak(gr ? 8 : 6, c.ang, '#e2c058', 0.5, 0.25); } },
-  hook: { cast: function (c, gr) { rise(c, '#e8e8e8', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'smokesnake', c.ux, c.uy, gr, 0.6, to(c)); c.fx('cloud', { x: c.cx, y: c.cy, hgt: 0, w: 16, c: '#e8e8e8', dur: 0.8 }); c.burst(c.cx, c.cy - 0.3, ['#f0f0f0', '#c8ccd6'], 6, { spd: 24, life: 0.4 }); c.shake(0.14).boom('slash'); } else { put(c, 'jitte', c.cx, c.cy, gr, 0.7); oneHit(c, '#c8ccd6', '#a8202a', 'slash', gr); } } },
   sindbad: { cast: function (c, gr) { rise(c, '#8fd0ff', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 28, sides: 6, c: '#bfe8ff', dur: e.dur + 0.2 }); put(c, 'iceblock', c.cx, c.cy, gr, e.dur); }, beat: function (c, i, l, gr) { put(c, 'icefield', c.cx, c.cy, gr, 2.0); c.fx('crack', { x: c.cx, y: c.cy, r: 26, n: 8, c: '#bfe8ff', dur: 1.4 }); impact(c, c.cx, c.cy, '#bfe8ff', '#4aa8d8', 44, 'quakeHit', gr); } },
   popeye: { cast: function (c, gr) { rise(c, '#5ac8f0', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'cola', c.ux, c.uy, gr, 0.6); c.burst(c.ux, c.uy - 0.6, ['#7a4a2c', '#5ac8f0', WHITE], 8, { up: 40, spd: 20, life: 0.5 }); c.float(c.ux, c.uy - 1, '콜라!', '#5ac8f0', { life: 0.9 }); c.boom('heal'); } else { put(c, 'chainfist', c.ux, c.uy, gr, 0.6, to(c)); c.lunge(c.dx, c.dy); c.shape({ k: 'impact', x: c.cx, y: c.cy, dur: 0.25, c: WHITE, r: 11 }); impact(c, c.cx, c.cy, '#e8c090', '#2a3a6a', 34, 'punch', gr); c.streak(gr ? 8 : 6, c.ang, '#aab4c8', 0.4, 0.25); } } },
   anyongbok: { cast: function (c, gr) { rise(c, '#4aa8d8', gr); }, beat: function (c, i, l, gr) { put(c, 'wave', c.ux, c.uy, gr, 0.9, far(c)); sweep(c, '#4aa8d8', '#e8f4ff', 'water', gr, function (x, y) { c.spray(x, y, ['#bfe8ff', WHITE], 3, -1.57, 0.6, { spd: 34, grav: 60, life: 0.45 }); }); c.streak(gr ? 8 : 6, c.ang, '#bfe8ff', 0.5, 0.25); } },
@@ -667,6 +647,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'hook') return;       // 연기 뱀과 쇠몽둥이는 draftcoil.js에서 그린다.
   if (id === 'earhart') return;      // 세 차례의 깃털은 quillwind.js에서 그린다.
   if (id === 'odysseus') return;      // 신호탄과 병사는 signalflight.js에서 함께 맡는다.
   var w = DS.WI[id]; if (!w) return;

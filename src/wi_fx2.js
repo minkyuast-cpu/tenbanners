@@ -691,6 +691,9 @@ function wiEv(V, e) {
       if (c.rootArt && c.staff && V.vu[e.id] && c.staff.knots.some(function (k) {
         return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
       })) break;
+      // 번개 덫이 실제로 그려질 때만 발밑의 공용 고리를 뺀다.
+      if (c.fangArt && c.arc && c.arc.hold && c.arc.hold.id === e.id &&
+          c.arc.hold.until === V.vu[e.id].u._wHoldT) break;
       var hk = HOLD[c.id.replace(/^w_|_x$/g, '')], hd = Math.min(5, e.dur || 1.5);
       if (hk && hk[0]) put(c, hk[0], p[0], p[1], /_x$/.test(c.id), hd, { c: hk[1], d: hk[2] || 0 }); else c.fx('wi_bind', { x: p[0], y: p[1], dur: hd, c: hk ? hk[1] : '#d8e8ff' });
       break;

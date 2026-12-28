@@ -124,46 +124,8 @@ function maul(sid, big) {
 }
 maul('w_maul', false); maul('w_maul_x', true);
 
-// ───────── 세일러 새턴 · 사일런스 월 / 침묵의 글레이브 ─────────
-//   보통: 초승달 날의 낫창을 높이 들었다 땅에 꽂으면, 소리와 색이 사라진 듯 한순간 온 화면이 어두워지고, 땅에서 보랏빛 빛의 돔이 둥글게 부풀었다가 터진다. 각성: 머리 위에 고리 두른 별이 떴다가, 돔이 터질 때 그 고리가 땅으로 퍼진다
-var ST = { vio: '#a86ae8', pale: '#f0e4ff', deep: '#3a1a5a', shaft: '#6a5a8a', blade: '#e8ecf6', planet: '#c8a8f0', dome: ['#5a2a9a', '#9a6ae0', '#e8d8ff'] };
-X.kind('st_glaive', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 든 낫창 → 앞으로 내리꽂는다
-  var el = f * p.dur, dn = out(u01((el - p.tb + 0.12) / 0.12)), a = 1 - u01((el - p.tb - 0.7) / 0.3), an = -PI / 2 + p.s * dn * 2.1;
-  frame(g, x + p.s * 4, y - 10, an + PI / 2, function () { g.globalAlpha = a; g.strokeStyle = ST.shaft; g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, 10); g.lineTo(0, -40); g.stroke();
-    g.fillStyle = ST.vio; g.beginPath(); g.moveTo(0, -38); g.quadraticCurveTo(17 * p.s, -52, 19 * p.s, -32); g.quadraticCurveTo(11 * p.s, -42, 0, -34); g.fill();
-    g.fillStyle = ST.blade; g.beginPath(); g.moveTo(0, -39); g.quadraticCurveTo(15 * p.s, -50, 17 * p.s, -33); g.quadraticCurveTo(10 * p.s, -43, 0, -36); g.fill(); g.fillStyle = ST.vio; cv(g, [[0, -42], [-2.4, -50], [0, -54], [2.4, -50]]); g.fill(); });
-  g.globalAlpha = 1;
-} });
-X.kind('st_hush', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 소리와 색이 빠진 한순간: 온 화면이 어둡다
-  g.globalAlpha = (f < 0.2 ? f / 0.2 : f > 0.7 ? (1 - f) / 0.3 : 1) * 0.62; g.fillStyle = '#05030a'; g.fillRect(x - 320, y - 240, 640, 480); g.globalAlpha = 1;
-} });
-X.kind('st_dome', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅에서 둥글게 부풀어 오르는 보랏빛 빛의 돔 → 터진다
-  var sw = out(u01(f / 0.45)), br = u01((f - 0.45) / 0.55), R = p.r * sw * (1 + br * 0.5), a = (1 - br) * 0.45, i;
-  if (!br || br < 1) { tone3(g, a, ST.dome, function (k) { g.beginPath(); g.ellipse(x, y, R * k, R * 0.85 * k, 0, PI, 0); g.ellipse(x, y, R * k, R * 0.4 * k, 0, 0, PI); });
-    g.globalAlpha = a * 1.4; g.strokeStyle = ST.pale; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y, R, R * 0.85, 0, PI, 0); g.stroke(); }
-  if (br) for (i = 0; i < (p.lean ? 8 : 14); i++) { var t = PI + i * PI / 13, d = R * (1 + br * 0.4); frame(g, x + cos(t) * d, y + sin(t) * d * 0.85 + br * br * 16, t + br * 3, function () { g.globalAlpha = 1 - br; g.fillStyle = i % 2 ? ST.pale : ST.vio; cv(g, [[-4, 0], [0, -3], [5, 0], [0, 2]]); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('st_planet', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 고리 두른 별: 머리 위에 떴다가 → 고리가 땅으로 퍼진다
-  var el = f * p.dur, up = out(u01(el / 0.3)), go = u01((el - p.tb) / 0.5), a = 1 - go, cy = y - 32 * up + go * 22;
-  if (go < 1) { dot(g, x, cy, 8 * up * (1 - go), ST.planet, a); dot(g, x - 2, cy - 2, 3 * up * (1 - go), ST.pale, a); }
-  g.globalAlpha = a; g.strokeStyle = ST.pale; g.lineWidth = 2; g.beginPath(); g.ellipse(x, cy + go * 10, (15 + go * 60) * up, (5 + go * 20) * up, go ? 0 : -0.3, 0, TAU); g.stroke(); g.globalAlpha = 1;
-} });
-function saturn(sid, big) {
-  var P = 0.4;      // 꽂는 때. 그 뒤 0.3초는 어둡고 조용하다
-  ult(sid, big, 'saturn', { col: ST.vio, pose: 'rise', snd: 'dark',
-    combo: { beats: [0.92], w: [1], k: 1 },
-    cast: function (c, B) {
-      c.fx('st_glaive', { x: c.ux, y: c.uy, s: c.s, tb: P, dur: B[0] + 0.5 }); if (big) c.fx('st_planet', { x: c.ux, y: c.uy, tb: B[0], dur: B[0] + 0.5 });
-      c.at(P, function () { c.fx('st_hush', { x: c.ux, y: c.uy, dur: 0.34 }); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: 30, c: ST.deep, dur: 1.4 }); c.shake(0.12); });
-      c.at(P + 0.3, function () { c.fx('st_dome', { x: c.ux, y: c.uy + 0.2, r: big ? 52 : 42, lean: c.lite, dur: 0.6 }); c.sfx('magic'); });
-    },
-    beat: function (c) {
-      var x = c.ux, y = c.uy; c.boom('quakeHit').shake(big ? 0.4 : 0.3).stop(0.06).flash(ST.pale, 0.07).light(x, y, 70, ST.vio, 0.8, 0.5);
-      c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [ST.pale, ST.vio], 4, { spd: 60, up: 24, life: 0.4 }); }, 8);
-    } });
-}
-saturn('w_saturn', false); saturn('w_saturn_x', true);
+// 새턴의 한 번 내려치는 박자는 유지한다. 낫과 보호막은 nightfold.js 에서 그린다.
+['w_saturn','w_saturn_x'].forEach(function(sid){U.combo(sid,{beats:[.92],w:[1],k:1});});
 
 // ───────── 자타나 · 라어묶 두모 / 라져라사 두모 ─────────
 //   보통: 겨눈 자리 위에 화면의 삼분의 일만 한 실크해트가 거꾸로 떠서 휙 뒤집히고, 그 안에서 카드와 리본이 소용돌이로 쏟아져 적을 휩쓴다. 각성: 소용돌이에 흰 비둘기 떼가 섞여 날아오른다

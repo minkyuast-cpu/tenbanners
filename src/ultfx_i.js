@@ -1,9 +1,9 @@
 // 명품 필살기 (i): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   주먹이 아닌 것이 많은 아홉 사람. 서로 멀게:
+//   주먹이 아닌 것이 많은 여덟 사람. 서로 멀게:
 //   상디 = 불붙은 다리가 둘레를 휘감는 돌려차기, 네즈코 = 분홍 불꽃이 피었다 터지고 걷어차기, 록 리 = 붕대가 풀리며 하늘로 차올렸다 내리꽂기,
 //   진모리 = 앞으로 크게 도는 초승달 뒤돌려차기, 샹치 = 열 개의 고리가 돌다가 사방으로 날아갔다 돌아온다,
 //   포 = 새끼손가락 하나에 땅을 타고 번지는 금빛 물결과 복숭아 꽃잎, 타이렁 = 적마다 세 줄 발톱 자국과 굳는 몸,
-//   사쿠라 = 내리친 주먹에 땅이 들려 바위판이 솟는다, 이소룡 = 번개 같은 발차기 넷, 멈춤, 1인치 주먹에 물결이 퍼진다 (얼굴은 그리지 않는다)
+//   이소룡 = 번개 같은 발차기 넷, 멈춤, 1인치 주먹에 물결이 퍼진다 (얼굴은 그리지 않는다)
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -269,41 +269,6 @@ function tailung(sid, big) {
     } });
 }
 tailung('w_tailung', false); tailung('w_tailung_x', true);
-
-// ───────── 하루노 사쿠라 · 주먹에 차크라를 모아 땅을 내리치면, 땅이 들려 바위판이 사방으로 솟고 꽃잎이 날린다 (각성은 초록 무늬가 땅을 타고 번진다) ─────────
-var SK = { pk: '#ff9ac0', grn: '#6ae88a', rock: '#9a8a74', rdk: '#4a3a2c', rhi: '#d8ccb4', skin: '#f2d6b0', w: '#fff4f8' };
-X.kind('saku_slab', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.22), a = f < 0.45 ? 1 : (1 - f) / 0.55, i, an, r, h, w, n = p.lean ? 5 : p.n;
-  for (i = 0; i < n; i++) {
-    an = i * PI * 2 / n + hs(i, p.sd) * 0.4; r = (10 + hs(i + 3, p.sd) * p.r) * e; h = (8 + hs(i + 6, p.sd) * 12) * e * (p.big ? 1.3 : 1); w = 5 + hs(i + 9, p.sd) * 4;
-    var bx = x + cos(an) * r, by = y + 2 + sin(an) * r * 0.5, tilt = cos(an) * 5;
-    g.globalAlpha = a; g.fillStyle = SK.rdk; g.beginPath(); g.moveTo(bx - w - 1, by + 1); g.lineTo(bx - w * 0.6 + tilt, by - h - 1); g.lineTo(bx + w * 0.7 + tilt, by - h + 2); g.lineTo(bx + w + 1, by + 1); g.closePath(); g.fill();
-    g.fillStyle = SK.rock; g.beginPath(); g.moveTo(bx - w, by); g.lineTo(bx - w * 0.55 + tilt, by - h); g.lineTo(bx + w * 0.6 + tilt, by - h + 2.4); g.lineTo(bx + w, by); g.closePath(); g.fill();
-    g.fillStyle = SK.rhi; g.fillRect(bx - w * 0.5 + tilt, by - h + 0.6, w * 0.9, 1.4);
-  }
-  if (p.big) { g.globalAlpha = a * 0.8; g.fillStyle = SK.grn; for (i = 0; i < 8; i++) frame(g, x, y + 2, i * PI / 4 + 0.2, function () { g.scale(1, 0.5); lens(g, 6, p.r * 1.7 * e, 1.4); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('saku_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var drop = out(f / 0.25), a = f < 0.4 ? 1 : (1 - f) / 0.6, i;
-  frame(g, x, y - 8 - 34 * (1 - drop), PI / 2, function () { fist(g, p.big ? 2.2 : 1.8, SK.skin, '#5a2a1e', a, SK.grn); });
-  for (i = 0; i < (p.lean ? 4 : 9); i++) { var q = (f + hs(i, p.sd)) % 1; g.globalAlpha = a * (1 - q); g.fillStyle = i % 3 ? SK.pk : SK.w; frame(g, x + (hs(i + 4, p.sd) - 0.5) * 60, y - 20 - q * 20 + (hs(i + 8, p.sd) - 0.5) * 20, q * 6 + i, function () { lens(g, -5, 5, 2.6); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-function sakura(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sakura', own: 1,
-    cast: function (c) { cast0(c, SK.grn, 'hop', 0.3, big ? 6 : 5); c.sfx('charge'); c.light(c.ux, c.uy - 0.5, 26, SK.grn, 0.55, 0.3); },
-    beat: function (c) {
-      var T = tgt(c);
-      c.fx('saku_slab', { x: T.x, y: T.y, r: big ? 36 : 26, n: big ? 11 : 8, big: big, lean: c.lite, dur: 0.9 });
-      c.fx('saku_fist', { x: T.x, y: T.y, big: big, lean: c.lite, dur: 0.9 });
-      c.boom('quakeHit').shake(big ? 0.45 : 0.32).stop(big ? 0.08 : 0.06).light(T.x, T.y, big ? 44 : 34, SK.grn, 0.75, 0.3);
-      c.fx('crack', { x: T.x, y: T.y + 0.3, r: big ? 34 : 26, n: 8, c: SK.grn, dur: 2.2 });
-      c.burst(T.x, T.y, [SK.rock, SK.rdk, SK.pk], big ? 14 : 10, { spd: 70, up: 70, life: 0.65, grav: 160, size: 2 });
-    } });
-}
-sakura('w_sakura', false); sakura('w_sakura_x', true);
 
 // ───────── 이소룡 · 얼굴 없이 빠르기와 멈춤으로: 번개 같은 발차기 넷, 숨을 멈춘 틈, 1인치 주먹에 물결이 퍼진다 ─────────
 var BL = { y: '#ffd23a', blk: '#16141a', w: '#fffbe8', water: '#8ad8ff', deep: '#2a6ab8' };

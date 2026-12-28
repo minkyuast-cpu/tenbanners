@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async (page,shot,L)=>{
   await L.newGame(page,{cls:'pike',hero:'gambit'});await L.closeAll(page);
-  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28'||x.version==='8.7.30'||x.version==='8.7.31');
+  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28'||x.version==='8.7.30'||x.version==='8.7.31'||x.version==='8.7.32');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
@@ -13,7 +13,7 @@ module.exports=async (page,shot,L)=>{
       const spec=D.arenaSpec(G.save,'h');
       Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
       // 전당 양쪽에서 같은 기술을 11단 기술 칸으로도 시전한다. 사용 비용과 재사용 시간은 전당 규칙대로 검사한다.
-      const after=version==='8.7.30'||version==='8.7.31',extra=version==='8.7.28'||after;
+      const after=version==='8.7.30'||version==='8.7.31'||version==='8.7.32',extra=version==='8.7.28'||after;
       for(const inherit of extra?[false,true]:[false])for(const lane of inherit?['A','B']:['field','A','B']){
         const key=inherit?D.ascUltSk(base):base,S=D.SKILLS[key];
         const field=lane==='field',right=lane==='B';
@@ -22,6 +22,7 @@ module.exports=async (page,shot,L)=>{
           D.enterZone('windy');G.pause=true;
           m=G.sim;v=G.view;u=m.units.find(o=>o.hero);target=m.live('enemy')[0];
           Object.assign(u,{cls,ult:key,wiShow:id,wiShowA:big,name:w.n});
+          u.auto=false;
           m.rand=D.rng(483);m.hunt=false;m.combat=true;v.trans=null;v.resize();
         }else{
           const d=D.arenaDuel(spec,spec,{seed:483,hall:true,live:right});
@@ -50,6 +51,10 @@ module.exports=async (page,shot,L)=>{
           if(field&&(!i||ev.length||i%4===0))v.frame(.016,ev);
           else {v.time=m.t;v.skClock();v.handle(ev);v.skFrame(v.gdt);}
           if(!i){
+            if(field){
+              const names=v.floats.filter(f=>f.text.includes(S.name));
+              check(names.length===1&&names[0].call,'같은 이름 한 번 '+names.map(f=>f.text));
+            }
             const c=v.skLast[u.id];
             check(c&&c.e.sk===key,'첫 시전');
             check(c.id===base&&c.motionState&&D.SKFX[base].motion&&v.skfx.some(f=>f.a===c.motionState),'전용 그림');
@@ -75,6 +80,15 @@ module.exports=async (page,shot,L)=>{
             traces.push([victim,'spray']);
             if(big)traces.push([victim,'snare']);
           }
+          if(id==='saturn'||id==='brienne')traces.push([actor,'vow']);
+          if(id==='saturn'||id==='kakashi'&&big)traces.push([actor,'attire']);
+          if(id==='akai'){
+            traces.push([victim,'seam'],[victim,'smudge']);
+            if(big)traces.push([actor,'splinter']);
+          }
+          if(id==='doflamingo')traces.push([victim,'snare'],[victim,'splinter']);
+          if(id==='hook')traces.push([victim,'seam']);
+          if(id==='sakura')traces.push([victim,'splinter']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -102,5 +116,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===76&&result.duels===152&&result.inherited===88&&!result.errors,'들판 76회, 전당 양쪽 152회와 계승 88회');
+  L.assert(result.fields===90&&result.duels===180&&result.inherited===116&&!result.errors,'들판 90회, 전당 양쪽 180회와 계승 116회');
 };

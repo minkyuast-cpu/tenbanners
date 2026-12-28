@@ -1,6 +1,6 @@
 // 명품 필살기 (af): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이야기와 화면에서 온 다섯 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
-//   브리엔느 = 땅에 박은 방패와 도는 칼, 오베린 = 도는 창과 큰 독사,
+//   이야기와 화면에서 온 네 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
+//   오베린 = 도는 창과 큰 독사,
 //   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -31,41 +31,9 @@ function ribbon(g, P, w0, w1) {
 }
 function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
 // 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
-function face(c) { var ex = 0, en = 0; if (c.u) c.near(c.u.x, c.u.y, 40, function (x) { ex += x; en++; }, 12); return en ? (ex / en < c.ux ? -1 : 1) : c.s0; }      // 제 몸에 거는 기술: 적이 많은 쪽을 본다
 function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 function ring(cx, cy, r, ry, n) { var P = [], k; for (k = 0; k <= n; k++) P.push([cx + cos(k * PI * 2 / n) * r, cy + sin(k * PI * 2 / n) * ry]); return P; }
-
-// ───────── 타스의 브리엔느 · 긴 방패를 땅에 박고 (준비) 큰 칼이 둘레를 두 바퀴 가르고 (몰아치기) 칼을 세운 뒤 (숨) 등 뒤로 커다란 푸른 방패의 빛이 아군을 덮는다 (마지막) ─────────
-var BN = { blue: '#2f5fae', bdk: '#101c3a', bhi: '#7aa8f0', gold: '#e8b848', gdk: '#6a4a10', steel: '#d8e0ec', sdk: '#2a3040', glow: '#a8d0ff' };
-function kite(g, s) {      // 위가 둥글고 아래가 뾰족한 긴 방패 (테 · 몸 · 빛, 문양 없음)
-  function P(m) { g.beginPath(); g.moveTo(-9 * s - m, -12 * s - m); g.quadraticCurveTo(0, -15 * s - m * 1.4, 9 * s + m, -12 * s - m); g.quadraticCurveTo(10 * s + m, 6 * s, 0, 20 * s + m * 1.6); g.quadraticCurveTo(-10 * s - m, 6 * s, -9 * s - m, -12 * s - m); g.fill(); }
-  g.fillStyle = BN.gdk; P(2.4 * s); g.fillStyle = BN.gold; P(1.4 * s); g.fillStyle = BN.blue; P(0); g.fillStyle = BN.bhi; g.beginPath(); g.moveTo(-6 * s, -11 * s); g.quadraticCurveTo(-7 * s, 4 * s, -1 * s, 15 * s); g.lineTo(-3 * s, 2 * s); g.closePath(); g.fill();
-}
-X.kind('bri_oath', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), s = p.s, dn = out(u01(f / 0.16)), i, k, sw = u01((f - 0.2) / 0.3), fin = u01((f - 0.6) / 0.36), B = p.big ? 1.1 : 1;
-  if (fin > 0) { g.globalAlpha = a * sin(PI * fin) * 0.45; g.save(); g.translate(x, y - 20 - 10 * out(fin)); kite(g, 3.2 * B * (0.8 + 0.2 * out(fin))); g.restore(); g.globalAlpha = a * sin(PI * fin) * 0.6; g.fillStyle = BN.glow; g.beginPath(); g.ellipse(x, y + 4, 40 * B + 30 * fin, (40 * B + 30 * fin) * 0.45, 0, 0, PI * 2); g.fill(); }      // 아군을 덮는 큰 방패의 빛
-  g.globalAlpha = a; g.save(); g.translate(x + s * 14, y - 4 - 30 * (1 - dn)); kite(g, 1.5 * B); g.restore();      // 땅에 박는 방패
-  if (dn >= 1 && f < 0.3) { g.globalAlpha = a * (1 - u01((f - 0.16) / 0.12)); g.strokeStyle = BN.steel; g.lineWidth = 2; g.beginPath(); g.ellipse(x + s * 14, y + 26, 24 * u01((f - 0.16) / 0.12) + 6, 6, 0, 0, PI * 2); g.stroke(); }
-  if (sw > 0 && sw < 1) for (k = 0; k < 2; k++) { var e = u01(sw * 2 - k), R = (p.big ? 36 : 32) - k * 4; if (e <= 0 || e >= 1) continue;      // 둘레를 가르는 큰 칼 두 바퀴
-    var a0 = -PI / 2 + e * PI * 2 * s; g.globalAlpha = a * (1 - e * 0.3);
-    for (i = 0; i < 8; i++) { var an = a0 - s * i * 0.18; g.globalAlpha = a * (1 - i / 8) * 0.6; g.fillStyle = i ? BN.glow : W; frame(g, x, y - 8, an, function () { lens(g, R - 14 + i, R + 6 - i * 0.5, 3.4 - i * 0.3); g.fill(); }); }
-    g.globalAlpha = a; frame(g, x, y - 8, a0, function () { g.fillStyle = BN.sdk; g.fillRect(4, -2.2, R + 4, 4.4); g.fillStyle = BN.steel; g.fillRect(5, -1.3, R + 2, 2.6); poly(g, [[R + 6, -2.2], [R + 12, 0], [R + 6, 2.2]]); g.fillStyle = BN.gold; g.fillRect(2, -5, 2.4, 10); }); }
-  if (f >= 0.5 && f < 0.7) { g.globalAlpha = a * (1 - u01((f - 0.6) / 0.1)); g.save(); g.translate(x - s * 6, y - 8); g.fillStyle = BN.sdk; g.fillRect(-2.2, -34, 4.4, 34); g.fillStyle = BN.steel; g.fillRect(-1.3, -32, 2.6, 30); g.fillStyle = BN.gold; g.fillRect(-6, -2, 12, 3); g.fillRect(-1.4, 1, 2.8, 8); g.restore(); }      // 세운 칼
-  g.globalAlpha = 1;
-} });
-function brienne(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'brienne', own: 1,
-    cast: function (c) { cast0(c, BN.blue, 'sink', 0.3, 3); c.sfx('shieldSlam'); },
-    beat: function (c) {
-      c.fx('bri_oath', { x: c.ux, y: c.uy, s: face(c), big: big, dur: 1.8 });
-      c.at(0.28, function () { c.boom('shieldSlam').shake(0.22).stop(0.05); });
-      c.at(0.4, function () { c.sfx('whirl'); c.hits(function (x, y) { c.burst(x, y - 0.3, [BN.steel, W, BN.glow], 4, { spd: 70, up: 20, life: 0.35, size: 2 }); }, 6); }); c.at(0.66, function () { c.sfx('slash').shake(big ? 0.3 : 0.22).stop(0.05); });
-      c.at(1.1, function () { c.boom('shieldUp').flash(BN.glow, 0.14).light(c.ux, c.uy, 44, BN.glow, 0.7, 0.5); c.who(true, function (x, y) { c.fx('shock', { x: x, y: y + 0.2, r0: 3, r: 13, w: 2, c: BN.glow, dur: 0.5 }); }, 8); });
-    } });
-}
-brienne('w_brienne', false); brienne('w_brienne_x', true);
 
 // ───────── 오베린 마르텔 · 긴 창을 원반처럼 빙글 돌리고 (준비) 줄을 따라 쉴 새 없이 찌르며 독방울을 뿌리고 (몰아치기) 멈춘 뒤 (숨) 똬리를 푼 굵은 독사가 줄 전체를 덮으며 솟아 입을 크게 벌린다 (마지막) ─────────
 var OB = { gn: '#3aa84a', gdk: '#0b3418', ghi: '#a8f070', belly: '#e8d890', eye: '#ffd24a', shaft: '#8a5a2a', tip: '#e8ecf4', poi: '#7aff6a', fang: '#ffffff', mouth: '#c8385a', tongue: '#ff4a6a' };

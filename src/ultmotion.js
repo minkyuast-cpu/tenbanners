@@ -62,6 +62,19 @@ M.wearWhile=function(c,keep,draw,size,buff){
 // 같은 부위의 새 상태만 덮는다. 표시가 없는 병사는 추가 순회를 하지 않는다.
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
+// 동료에게 나눠 준 보호막은 맞을 때마다 얇아진다. 처음 받은 양과 같은 보호막인지 따로 기억한다.
+layers.push('vow');
+function hasWard(a,w){
+  var b=w.vow.shd;
+  return b===w.u.buffs.shd&&b.p>0&&b.t>0;
+}
+M.ward=function(c,w,e,draw){
+  if(!w||w.gone||w.u.dead||!c.motionState)return;
+  var b=w.u.buffs.shd;
+  if(!b||b.p<=0||b.t<=0||Math.round(b.mx)!==e.p)return;
+  w.traces=true;
+  return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
+};
 M.clasp=function(c,w,table,key,draw){
   if(!w||w.gone||w.u.dead||!c.motionState)return;
   var sign=w.u[table][key];

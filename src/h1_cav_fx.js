@@ -31,7 +31,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 }
 var HORN = ['....000','..00330','00333.0','0333..0','.00..00'];
 var NOTE = ['..00','..010','..0.0','000..','0110.','.00..'];
-var DOG = ['00..00','0300300','0333330','0343430','.03330.','..000..'];
 var FRUIT = ['...0..','.0000.','011110','011310','.0110.','..00..'];
 
 // 각성 필살기의 끝동작. 표에 없으면 awaken.js 가 기술 꼴(fx)로 공용 끝동작을 고르는데, 에오메르(quake → 바위 기둥)와
@@ -155,15 +154,5 @@ rider('grievous', ['#7ac8f8','#5a5a68','#7ae08a','#e8f8ff','#e8e4d8'], 'slash', 
   }
   if (f > .18) ring(g,x,y-6,r+4,(r+4)*.6,p.lean ? 8 : 14,1,c[5],f*6);
   if (f < .2) { R(g,x+4,y-24-f*20,2,2,'#c8c8c8aa'); R(g,x+6,y-27-f*24,3,2,'#c8c8c888'); }
-});
-// 하타케 카카시. 손에 하얀 번개가 모이고 적의 뒤로 번쩍 옮겨 찌른다. 땅이 갈라지며 작은 닌자견 셋이 튀어나와 문다. 각성하면 번개가 보랏빛.
-rider('kakashi', ['#cfeaff','#4a6a3a','#8a6a4a','#c8a8ff','#ffffff','#2a3448'], 'zap', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var i, n = p.lean ? 4 : 7, gather = u01(f*10), pop = u01((f-.16)*4);
-  if (f < .1) { var cx = x+p.bx, cy = y-10+p.by; for (i = 0; i < n; i++) { var a = i*T/n+f*20, rr = 8*(1-gather)+2; R(g,cx+cos(a)*rr-1,cy+sin(a)*rr-1,2,2,c[1]); } spark(g,cx,cy,rnd(3+gather*2),W); }
-  else if (f < .4) { var px = x+p.bx*.15, py = y-10; for (i = 0; i < 5; i++) R(g,px+(i%2 ? 2 : -2)+i*2-1,py+i*2-5,2,3,i%2 ? c[1] : W); spark(g,x,y-9,rnd(5*s),c[1]); }
-  if (pop > 0) {
-    R(g,x-8,y+4,16,1,c[6]); R(g,x-4,y+3,1,3,c[6]); R(g,x+3,y+3,1,3,c[6]);
-    for (i = 0; i < 3; i++) { var hy = y+2-ease(u01(pop*1.4-i*.2))*9; if (hy < y+2) stamp(g,DOG,[K,c[3],c[3],'#d8b890',K],x-9+i*9,hy,s > 1 ? 1.5 : 1.2); }
-  }
 });
 })();

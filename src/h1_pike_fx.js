@@ -42,7 +42,7 @@ var OWN_END = {
   okoye: ['plant', 'ring', '창을 꽂고 금빛 고리 퍼뜨리기'], oberyn: ['rain', 'vial', '독방울을 흩뿌리기'],
   katakuri: ['drop', 'bowl', '떡메로 떡 치듯 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
   renji: ['relay', 'chain', '마디 칼을 적마다 이어 감기'], orm: ['rise', 'wave', '발밑에서 물기둥 솟구치기'],
-  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'], saturn: ['cage', 'tower', '둘레에 조용한 벽 세우기'],
+  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'],
   polnareff: ['rake', 'star', '칼끝 별빛으로 여러 번 찌르기'], nightking: ['drop', 'ice', '얼음 창을 내리꽂기']
 };
 function ownEnd() {
@@ -138,17 +138,6 @@ guest('endorsi', ['#8ac8f0','#4a3a8a','#e8c64a','#c8f0ff','#7a5ab8'], 'kick', 'b
   for (i = -1; i <= 1; i++) { var o = i*4*s, st = l*(.2+abs(i)*.15); bar(g,x+p.dx*st-p.dy*o,y-6+p.dy*st+p.dx*o,hx-p.dy*o,hy+p.dx*o,i ? 1 : 2,i ? c[5] : c[1]); }
   disc(g,hx,hy,5*s,c[1]); disc(g,hx,hy,3*s,W);
   if (q >= 1 && f < .85) { var e = ease(u01((f-.28)*2.5)); spark(g,hx,hy,rnd((5+6*e)*s),c[3]); if (!p.lean) ring(g,hx,hy,12*e*s,6*e*s,8,2,c[1],0); }
-});
-// 세일러 새턴. 낫창을 땅에 찧자 보랏빛 물결이 퍼지고, 아군 둘레에 조용한 벽이 둥글게 선다.
-guest('saturn', ['#b89ae8','#3a1e5a','#e8d8ff','#d8c8ff','#9a8ab8'], 'ward', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var e = ease(u01(f*2.2)), r = 34*s*e, n = p.lean ? 10 : 18, i;
-  B(g,x-1,y-26,2,30,c[5]); R(g,x-8,y-26,8,2,c[3]); R(g,x-9,y-24,3,2,c[3]);
-  ring(g,x,y+4,r,r*.5,n,2,c[1],0); if (!p.lean) ring(g,x,y+4,r*.7,r*.35,n,1,c[2],.2);
-  if (f > .3) {
-    var w = ease(u01((f-.3)*2.4)), wr = 24*s;
-    for (i = 0; i < n; i++) { var a = i*T/n, hh = rnd(w*12*s*(.6+.4*sin(a))); if (sin(a) > -.2 || p.lean) R(g,x+cos(a)*wr-1,y+4+sin(a)*wr*.5-hh,2,hh,i%2 ? c[1] : c[3]); }
-  }
-  if (f < .3) spark(g,x,y+4,rnd(6*s),W);
 });
 // 폴나레프. 곁에 선 은빛 기사가 가는 칼로 한 적을 눈 깜짝할 새 다섯 번 찌른다.
 guest('polnareff', ['#d8dce8','#5a6078','#c8b8f0','#ffffff','#e8e8f0','#c8b8f0'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {

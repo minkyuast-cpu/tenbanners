@@ -15,43 +15,7 @@ function poly(g, P) { g.beginPath(); g.moveTo(P[0], P[1]); for (var i = 2; i < P
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 
 // ───────── 돈키호테 도플라밍고 · 새장 / 오색실: 실 ─────────
-var DO = { pink: '#ff6ab0', pale: '#ffe0f0', deep: '#7a1a4a', gold: '#ffd24a' };
-// 손끝에서 둘레의 적들에게 뻗는 실
-X.kind('dofla_threads', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f > 0.7 ? (1 - f) / 0.3 : 1, go = out(f * 4), i;
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (!w) continue; var tx = w.x * 16 + 8, ty = w.y * 16 - 2, sx = x + 4, sy = y - 10; g.globalAlpha = a; g.fillStyle = DO.pink; seg(g, sx, sy, sx + (tx - sx) * go, sy + (ty - sy) * go, 1.4); g.fillStyle = DO.pale; seg(g, sx, sy, sx + (tx - sx) * go, sy + (ty - sy) * go, 0.5); }
-  g.globalAlpha = 1;
-} });
-// 실로 짠 새장: 둘레를 덮은 휜 실 기둥들이 오므라든다. 마지막에 조여 끊긴다
-X.kind('dofla_cage', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.3), sq = f > p.t1 ? out((f - p.t1) / 0.12) : 0, a = f > p.t1 + 0.15 ? max(0, 1 - (f - p.t1 - 0.15) / 0.2) : 1, R = p.r * (1 - sq * 0.55), H = p.h * e, i, n = p.lean ? 8 : 14;
-  g.globalAlpha = a * 0.15; g.fillStyle = DO.pink; disc(g, x, y - H * 0.4, R, H * 0.5); g.fill();
-  for (i = 0; i < n; i++) {
-    var an = i / n * PI * 2, cx = x + cos(an) * R, back = sin(an) < 0; g.globalAlpha = a * (back ? 0.45 : 1); g.fillStyle = back ? DO.deep : DO.pink;
-    g.beginPath(); g.moveTo(cx - 0.7, y + sin(an) * R * 0.35); g.quadraticCurveTo(x + cos(an) * R * 1.15, y - H * 0.5, x - 0.7, y - H); g.lineTo(x + 0.7, y - H); g.quadraticCurveTo(x + cos(an) * R * 1.15 + 1.4, y - H * 0.5, cx + 0.7, y + sin(an) * R * 0.35); g.fill();
-  }
-  g.globalAlpha = a; g.fillStyle = DO.pink; hoop(g, x, y - H * 0.55, R * 0.95, R * 0.3, 1.2); hoop(g, x, y, R, R * 0.35, 1.4);
-  g.globalAlpha = 1;
-} });
 X.sound && X.sound('dof_str', function (tone, noise) { tone(1320, 660, 0.12, 'triangle', 0.04); noise(0.1, 0.12, 5200, 0.8, 0, 'highpass'); }, 1.3);
-function dofla(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats, gap = B[1] - B[0];
-  reg(sid, big, 'doflamingo', function (c) { c.dim(B[1] + 0.8).castPose(DO.pink).pose('rise', 0.2, 3).sfx('dof_str'); }, function (c, i) {
-    if (i === 0) {
-      var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 8);
-      c.fx('dofla_threads', { x: c.ux, y: c.uy, to: to, dur: gap + 0.2 });
-      c.fx('dofla_cage', { x: c.ux, y: c.uy, r: big ? 56 : 48, h: big ? 78 : 66, t1: gap / (gap + 0.6), lean: c.lite, dur: gap + 0.6 });
-      c.light(c.ux, c.uy - 1, 26, DO.pink, 0.45, gap);
-      return;
-    }
-    c.boom('yoruCut').shake(big ? 0.38 : 0.26).stop(big ? 0.07 : 0.05).light(c.ux, c.uy, 40, DO.pink, 0.7, 0.4);
-    if (big) [DO.pink, '#ffd24a', '#6ad8ff', '#8aff8a', '#c88aff'].forEach(function (col, k) { c.at(k * 0.04, function () { c.fx('uf_slit', { x: c.ux + (k - 2) * 1.1, y: c.uy - 0.5, lx: c.ux + (k - 2) * 1.1, ly: c.uy - 0.5, jx: 0, jy: -14, a: PI / 2 + (k - 2) * 0.08, len: 100, w: 3, core: DO.deep, c: col, dur: 0.4 }); }); });      // 다섯 가닥 실이 내리친다
-    c.hits(function (x, y, k, u) { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: 0, jy: -4, a: hs(k, 5) * PI, len: 30, w: 2, core: DO.deep, c: DO.pink, dur: 0.3 }); }, 6);
-    c.fx('crack', { x: c.ux, y: c.uy + 0.2, r: big ? 34 : 26, n: 8, c: DO.pink, dur: 2.2 });
-  });
-}
-dofla('w_doflamingo', false); dofla('w_doflamingo_x', true);
-
 // ───────── 사우론 · 불타는 눈 / 반지 하나: 눈 ─────────
 var SA = { fire: '#ff6a1a', hot: '#ffd070', dark: '#1a0a08', ember: '#c8321a', gold: '#ffd24a' };
 // 하늘에 뜬 불의 눈: 불꽃 테두리의 아몬드 꼴, 세로로 갈라진 검은 눈동자. 맞을 자리를 내려다본다

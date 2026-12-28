@@ -116,29 +116,6 @@ guest('orochimaru', ['#d8c8ff','#3a2052','#f2d25c','#f4eeff','#ece6e0'], 'swoosh
   if (a > 0) { g.globalAlpha *= a; ring(g, kx, ky, 4*s, 4*s, 9, 1, c[5]); dots(g, kx-4, ky+4, kx-5, ky+14, 6, 1, c[5]); dots(g, kx+4, ky+4, kx+5, ky+14, 6, 1, c[5]); g.globalAlpha /= a; }
   else for (i = 0; i < 6; i++) R(g, kx-6+i*2.4, ky+10-(f-.95)*60-i%2*3, 1, 2, c[5]);
 }, 1.3);
-// 돈키호테 도플라밍고. 첫 박자: 하늘의 한 점에서 하얀 실이 둘레 적에게 단숨에 꽂혀 팽팽히 떤다.
-//   둘째 박자: 실로 짠 새장의 창살이 솟아 안쪽으로 조여 든다. 각성하면 굵은 실 다섯 가닥이 위에서 내리친다 (모두 하양).
-guest('doflamingo', ['#fffbe8','#c84a8a','#f07ab0','#ffffff','#f07ab0'], 'hook', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var i, k, n = p.lean ? 6 : 10, R0 = 44*s, fade = 1-u01((f-.7)*3.3);
-  g.globalAlpha *= fade;
-  if (!p.beat) {
-    var top = y-58, q = ease(u01(f*6)), m = p.lean ? 10 : 18;
-    for (i = 0; i < n; i++) {
-      var a = i*T/n+.3, ex = x+cos(a)*R0*.85, ey = y-6+sin(a)*R0*.45, sw = f > .17 ? sin(f*40+i)*1.2 : 0;
-      for (k = 0; k <= m*q; k++) { var t = k/m; R(g, x+(ex-x)*t+sw*sin(t*PI), top+(ey-top)*t, 1, 2, k%4 ? c[1] : c[2]); }
-      if (q >= 1) { R(g, ex-1, ey-1, 3, 3, c[4]); R(g, ex-3, ey+2, 2, 1, c[1]); R(g, ex+2, ey+2, 2, 1, c[1]); }
-    }
-    spark(g, x, top, 3, c[1]);
-  } else {
-    var q2 = ease(u01(f*5)), r = R0*(1.05-.22*q2), h = 26*s*q2, nb = p.lean ? 10 : 16;
-    for (i = 0; i < nb; i++) { var b = i*T/nb, bx = x+cos(b)*r, by = y+sin(b)*r*.45, front = sin(b) > 0; R(g, bx-1, by-h, front ? 2 : 1, h, front ? c[1] : c[3]); }
-    ring(g, x, y-h, r, r*.45, nb*2, 2, c[1], 0); ring(g, x, y, r, r*.45, nb*2, 1, c[2], 0);
-    if (q2 >= 1) R(g, x-1, y-h-r*.45-6, 3, 6, c[1]);
-    if (p.up && f < .45) for (i = -2; i <= 2; i++) { var d = u01(f*4.5)*52; R(g, x+i*8-1, y-52, 3, d, c[4]); R(g, x+i*8-2, y-52+d-2, 5, 3, W); }
-  }
-  for (i = 0; i < 4; i++) { var fx = x-28+i*19+sin(f*5+i)*4, fy = y-38+f*40+i*4; B(g, fx, fy, 4, 2, c[5]); R(g, fx+1, fy-1, 2, 1, c[3]); }
-  g.globalAlpha /= fade || 1;
-}, 1.2);
 // 클로로 루실후르. 적 머리 위에 큰 책이 펼쳐지고, 맞는 순간 한 장에서 빛 덩어리가 터진다. 책장이 넘어가다 탁 덮이면
 //   검은 조각이 흩어진다 (자리 옮기기). 빛 덩어리의 빛깔은 박자 순번으로 정한다 (빨강 · 파랑 · 초록). 각성하면 책이 둘.
 guest('chrollo', ['#c8a0e8','#2a1a3a','#8a5a3a','#e8d8ff','#f4ecd8','#e0342c','#4a8ae8','#5ac85a'], 'curse', 'back', 'tile', function (g,p,f,x,y,s,c) {

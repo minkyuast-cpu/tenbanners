@@ -89,12 +89,14 @@ A.register('arc', {
         mesh(k * cos(b), k * sin(b), 4.5, b + pi, t + i / n, fade);
       } else if (i % 2 === 0) D.spark(g, k * cos(b), k * sin(b), 2.5, L, fade);
     }
-    d = [.38, .53, .55, .65, .72][v];
-    u = sat((t - d) / (1 - d));
-    h = -len * (1 - u * u) + out * 34;
-    D.line(g, -len + out * len, 0, h, 0, 2.8, C, fade * .65);
-    D.line(g, -len, 0, h, 0, .85, L, fade);
-    mesh(h, 0, 6 + 2 * u, 0, 1.6 * f, fade);
+    if (p.id !== 'akai') { // 조준경의 눈금만 남긴다. 은탄은 longglass.js가 발사한다.
+      d = [.38, .53, .55, .65, .72][v];
+      u = sat((t - d) / (1 - d));
+      h = -len * (1 - u * u) + out * 34;
+      D.line(g, -len + out * len, 0, h, 0, 2.8, C, fade * .65);
+      D.line(g, -len, 0, h, 0, .85, L, fade);
+      mesh(h, 0, 6 + 2 * u, 0, 1.6 * f, fade);
+    }
   } else if (mode === 'volley') {
     // 여러 가닥의 빛이 한곳에 모였다가 갈라진다. 첫 화살은 두 번째가 닿을 때까지 남겨 둔다.
     n = [6, 2, 5, 5, 4, 4, 5, 5][v];

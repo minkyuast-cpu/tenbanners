@@ -115,5 +115,12 @@
   {"id":"sooyoung","cls":"sha","version":"8.7.31"},
   {"id":"earhart","cls":"fly","version":"8.7.31"},
   {"id":"grut","cls":"mon","version":"8.7.31"},
-  {"id":"mumen","cls":"cav","version":"8.7.31"}
+  {"id":"mumen","cls":"cav","version":"8.7.31"},
+  {"id":"saturn","cls":"pike","version":"8.7.32"},
+  {"id":"akai","cls":"arc","version":"8.7.32"},
+  {"id":"doflamingo","cls":"sha","version":"8.7.32"},
+  {"id":"brienne","cls":"inf","version":"8.7.32"},
+  {"id":"hook","cls":"mar","version":"8.7.32"},
+  {"id":"kakashi","cls":"cav","version":"8.7.32"},
+  {"id":"sakura","cls":"cle","version":"8.7.32"}
 ]
