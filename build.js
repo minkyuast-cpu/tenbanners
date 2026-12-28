@@ -12,17 +12,34 @@ function inlineSource(t) {
   if (/`|\\[\r\n\u2028\u2029]|@license|copyright|SPDX-/i.test(t)) return t;
   return t.replace(/^[ \t]*\/\/(?![!#@]|\s*[*])(?!.*\*\/).*$/gm, '');
 }
-const js = '\n' + list.map(f => {
+const modules = list.map(f => {
   const t = fs.readFileSync(path.join(SRC, f + '.js'), 'utf8');
   if (f === 'notes') return t;
   if (up.stray(t)) console.log('주의: ' + f + '.js 에 숫자와 떨어진 vh · vw 가 있다 (upcss.js 가 못 바꾼다)');
   return inlineSource(up(t));
-}).join('\n');
+});
 const css = up(require('./tools/luxcss.js')(fs.readFileSync(path.join(SRC, 'style.css'), 'utf8')));      // 4.1.0 고급: 색 글자를 var() 로 바꾸고 html.lux 색 표를 붙인다
 // 4.4.0 블렌더 렌더: assets/bl/*.webp 를 CSS 변수(--bl-이름)로 끼운다. 그림은 파일에 한 번만 들어간다 (JS 는 DS.blUrl(이름) 으로 같은 것을 읽는다).
 const BLD = path.join(__dirname, 'assets', 'bl');
 const BLN = fs.existsSync(BLD) ? fs.readdirSync(BLD).filter(f => /\.webp$/.test(f)).sort() : [];
-const blCss = BLN.length ? ':root{' + BLN.map(f => '--bl-' + f.replace(/\.webp$/, '').replace(/_/g, '-') + ':url(data:image/webp;base64,' + fs.readFileSync(path.join(BLD, f)).toString('base64') + ')').join(';') + '}\n' : '';
+// 한 파일을 차례로 읽으면서 진행률을 알린다. 개별 파일·CSS 선언 안에서는 자르지 않는다.
+const light = "document.getElementById('firstLight')";
+const marker = n => '<script>' + light + '.advance(' + n + ')</script>';
+function sections(parts, from, to, boundary) {
+  const bytes = parts.map(t => Buffer.byteLength(t)), total = bytes.reduce((a,b) => a+b, 0);
+  let read=0, last=from;
+  return parts.map((part,i) => {
+    read += bytes[i];
+    const pct = from + Math.floor((to-from)*read/total);
+    if (i===parts.length-1 || pct<=last) return part;
+    last=pct;
+    return part+boundary(pct);
+  }).join('\n');
+}
+const styleBreak = n => '</style>'+marker(n)+'<style>';
+const blCss = BLN.length ? ':root{' + sections(BLN.map(f => '--bl-' + f.replace(/_/g, '-') +
+  ':url(data:image/webp;base64,' + fs.readFileSync(path.join(BLD, f)).toString('base64') + ');'),
+  8,22,n => '}'+styleBreak(n)+':root{') + '}' + styleBreak(22) : '';
 // ic_<아이콘 이름>.webp 가 있으면 고급 차림에서 그 선 아이콘(svg.ic-이름) 대신 3D 렌더를 보여 준다 (JS 는 그대로 — 선 그림은 숨기고 바탕에 렌더를 깐다)
 const blIcons = BLN.filter(f => /^ic_/.test(f) && !/^ic_star_off/.test(f)).map(f => f.replace(/\.webp$/, '').slice(3));
 const blIcCss = blIcons.map(n => 'html.lux svg.ic.ic-' + n + ':not(.icsm){background:var(--bl-ic-' + n.replace(/_/g, '-') + ') center/contain no-repeat}html.lux svg.ic.ic-' + n + ':not(.icsm)>*{visibility:hidden}').join('') + (blIcons.length ? '\n' : '');
@@ -33,6 +50,17 @@ html = html.replace('@FIRST@', () => '<style>\n' + fs.readFileSync(path.join(__d
 // 웹 판은 글꼴을 읽는 동안 온라인 파일도 미리 받는다. 실행 순서는 그대로 둔다.
 if (WEB) html = html.replace('@PRELOAD@', Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g), m => '<link rel="preload" as="script" href="' + m[1] + '">').join('\n'));
 html = html.replace(/@F:([A-Za-z0-9-]+)@/g, (m, n) => fs.readFileSync(path.join(__dirname, 'fonts', n + '.woff2')).toString('base64'));
+let face=1;
+html = html.replace(/\n@font-face\{/g, () => (face<6 ? styleBreak(++face) : '') + '\n@font-face{');
+if (WEB) {
+  let connected=30;
+  html = html.replace(/<script src="[^"]+"><\/script>/g, tag => tag+marker(connected+=2));
+}
+// 처음부터 차례로 실행하되 마지막 파일까지 도착한 뒤에만 첫 화면을 연다.
+let groups = 0;
+const js = sections(modules, WEB ? 38 : 30, 97,
+  n => '\n;if (++' + light + '.parts===' + (++groups) + ') ' + light + '.advance(' + n + ');</script><script>') +
+  '\n;if (' + light + '.parts===' + groups + ') {' + light + '.advance(97);' + light + '.loaded=true;}\n';
 html = html.split('@CSS@').join(blCss + css + blIcCss).split('@JS@').join(blJs + js);
 const OUT = path.join(__dirname, '..', 'dist');
 fs.mkdirSync(OUT, { recursive: true });
