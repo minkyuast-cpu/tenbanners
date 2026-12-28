@@ -1,6 +1,6 @@
 // 명품 필살기 (f): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   사교 다섯은 어둠의 결이 서로 다르다: 검은 불(이타치) · 운석(마다라) · 베는 선(스쿠나) · 멈춘 시간(디오) · 깨지는 허상(아이젠).
-//   궁병 넷은 화살의 수와 길이 다르다: 우솝은 높이 던지는 씨앗 다섯, 레골라스는 낮고 곧은 화살 두 벌, 우류는 빛 화살 비, 주몽은 열 칸을 꿰는 한 대.
+//   궁병 셋은 화살의 수와 길이 다르다: 레골라스는 낮고 곧은 화살 두 벌, 우류는 빛 화살 비, 주몽은 열 칸을 꿰는 한 대.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -262,38 +262,6 @@ function aizen(sid, big) {
   });
 }
 aizen('w_nostradamus', false); aizen('w_nostradamus_x', true);
-
-// ───────── 우솝 · 필살 초록별 / 불새 별: 높이 던지는 씨앗 다섯 ─────────
-var UO = { leaf: '#5ad85a', deep: '#1f6a2a', bud: '#ff6a8a', wood: '#a8743a', fire: '#ff8a2a', hot: '#ffe070' };
-// 새총의 씨앗: 높게 휘어 날아간다 (각성은 불새)
-X.kind('usopp_seed', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, px = x + (tx - x) * f, py = y - 6 + (ty - y + 6) * f - sin(PI * f) * p.h, i;
-  if (p.bird) { frame(g, px, py, Math.atan2(ty - y, tx - x) * 0.5, function () { g.fillStyle = UO.fire; bird(g, 0, 0, 7, V.calmN ? 0.5 : (sin(time * 30) + 1) / 2); g.fillStyle = UO.hot; bird(g, 0, 0.6, 4, 0.4); }); for (i = 1; i < 5; i++) { var q = max(0, f - i * 0.05); g.globalAlpha = 0.7 - i * 0.15; g.fillStyle = i % 2 ? UO.fire : UO.hot; g.fillRect(x + (tx - x) * q - 1, y - 6 + (ty - y + 6) * q - sin(PI * q) * p.h - 1, 2.4, 2.4); } }
-  else { g.fillStyle = UO.deep; disc(g, px, py, 3.4, 3.4); g.fill(); g.fillStyle = UO.leaf; disc(g, px - 0.6, py - 0.6, 2.3, 2.3); g.fill(); for (i = 1; i < 4; i++) { var q2 = max(0, f - i * 0.04); g.globalAlpha = 0.5 - i * 0.12; g.fillRect(x + (tx - x) * q2 - 0.6, y - 6 + (ty - y + 6) * q2 - sin(PI * q2) * p.h - 0.6, 1.4, 1.4); } }
-  g.globalAlpha = 1;
-} });
-// 맞은 자리에서 솟는 덩굴: 큰 잎 두 장이 입처럼 다문다
-X.kind('usopp_vine', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x = t[0], y = t[1] + 5, up = out(f * 4), a = f > 0.75 ? (1 - f) / 0.25 : 1, H = 24 * up, sn = f < 0.35 ? 0.6 : 0.6 - min(0.6, (f - 0.35) * 5);
-  g.globalAlpha = a; g.fillStyle = UO.deep; g.beginPath(); g.moveTo(x - 2.4, y); g.quadraticCurveTo(x - 6, y - H * 0.5, x - 1, y - H); g.lineTo(x + 1, y - H); g.quadraticCurveTo(x - 3, y - H * 0.5, x + 2.4, y); g.fill();
-  [-1, 1].forEach(function (s) { frame(g, x, y - H, s * (0.4 + sn), function () { g.fillStyle = UO.deep; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * 2, -12, s * 13, -10); g.quadraticCurveTo(s * 7, -2, 0, 0); g.fill(); g.fillStyle = UO.leaf; g.beginPath(); g.moveTo(0, -0.6); g.quadraticCurveTo(s * 2.4, -10.4, s * 11, -9); g.quadraticCurveTo(s * 6, -2.6, 0, -0.6); g.fill(); g.fillStyle = W; for (var k = 0; k < 3; k++) g.fillRect(s * (4 + k * 2.6) - 0.5, -6 - k * 0.8, 1, 1.6); }); });
-  g.globalAlpha = 1;
-} });
-function usopp(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.2;      // 엔진은 그대로(한순간에 맞는다): 박자를 두면 그 틈에 적이 비켜 실전에서 덜 맞았다 (live 0.94)
-  reg(sid, big, 'usopp', function (c) {
-    c.dim(T + 0.9).castPose(UO.leaf).pose('back', 0.24, 4).sfx('arrow');
-    c.each(function (x, y, i) { c.fx('usopp_seed', { x: c.ux, y: c.uy, x1: x, y1: y, h: 16 + i * 4, bird: big, dur: T + i * 0.02 }); }, 5);
-  }, function (c) {
-    c.boom(big ? 'fireRoar' : 'emberPop').shake(big ? 0.24 : 0.14).light(c.cx, c.cy, 30, big ? UO.fire : UO.leaf, 0.5, 0.4);
-    c.hits(function (x, y, i, u) {
-      if (big) { c.fx('stain', { x: x, y: y + 0.3, r: 12, a: 0.6, c: '#3a1a10', c2: UO.fire, dur: 1.6 }); c.burst(x, y - 0.3, [UO.fire, UO.hot, '#c8322c'], 6, { spd: 60, up: 40, life: 0.6, size: 2 }); }
-      c.fx('usopp_vine', { x: x, y: y, tid: u && u.id, lx: x, ly: y, d: T + i * 0.03, dur: 1.1 });
-      c.burst(x, y, [UO.leaf, UO.deep, UO.bud], 4, { spd: 40, up: 30, life: 0.5, size: 2 });
-    }, 5);
-  });
-}
-usopp('w_usopp', false); usopp('w_usopp_x', true);
 
 // ───────── 레골라스 · 쉬지 않는 화살 / 방패를 타고: 잔상마다 곧은 화살 ─────────
 var LE = { head: '#e8f0f8', fl: '#6ad890', glow: '#c8ffd8', wood: '#8a6a3a', shield: '#a87a3c', silver: '#e8f0ff' };

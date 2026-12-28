@@ -1,6 +1,6 @@
 // 명품 필살기 (ac): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 첫눈을 부르는 북과 불꽃 부채, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
-//   신비 = 방망이와 아파트, 고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 링크 = 멈춘 시계와 모래
+//   고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 링크 = 멈춘 시계와 모래
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -68,24 +68,6 @@ both(function (big) {
   reg('dukchun', big, {
     cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(DC.gold).sfx('chant').light(c.ux, c.uy - 1, 42, DC.gold, 0.5, 0.6); },
     beat: function (c) { var x = c.ux, y = c.uy; c.fx(big ? 'duk_river' : 'duk_hands', { x: x, y: y, dur: big ? 1.9 : 1.6 }); c.at(big ? 0.55 : 0.26, function () { c.boom('holy').light(x, y - 2, 44, DC.gold, 0.6, 0.4); }); if (big) c.wash(DC.night, 0.08, 1.1); c.at(0.66, function () { c.boom('shield').sfx('heal'); }); gift(c, 0.56, [DC.gold, DC.pink, DC.pale], function (ax, ay) { c.fx('duk_lamp', { x: ax, y: ay, dur: 1 }); }); }
-  });
-});
-
-// ───────── 신비 · 방망이와 아파트 ─────────
-var SB = { green: '#58d07a', deep: '#1e5a46', wood: '#a8683a', dark: '#4e2a18', light: '#dda066', gold: '#ffd23c', gold2: '#d98e1c', pale: '#fff7c8', wall: '#c9ced8', wall2: '#8b93a6', night: '#2a2f4c', violet: '#9a6cf0' };
-function club(g) { col(g, SB.dark, [-4, 26, 4, 26, 6, 2, 15, -22, 13, -42, 5, -50, -5, -50, -13, -42, -15, -22, -6, 2]); col(g, SB.wood, [-2.8, 25, 2.8, 25, 4.6, 2, 13.4, -22, 11.6, -41, 4.4, -48.4, -4.4, -48.4, -11.6, -41, -13.4, -22, -4.6, 2]); col(g, SB.light, [-3, 2, -11, -22, -9.6, -39, -5, -44, -6, -22, -1, 2]); [[-7, -36], [5, -39], [0, -28], [-9, -22], [9, -25], [-4, -13], [5, -14]].forEach(function (q) { ball(g, SB.dark, q[0], q[1], 3.2); ball(g, SB.gold, q[0], q[1] - 0.5, 2.3); }); ball(g, SB.dark, 0, 27, 5); ball(g, SB.gold, 0, 27, 3.6); }
-// 방망이가 뚝, 딱, 뚝딱 땅을 두드린다. 칠 때마다 초록 불꽃이 튀고, 각성은 뒤의 아파트 창이 켜지며 금이 쏟아진다
-X.kind('sinbi_club', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), a2 = min(1, el * 5) * (1 - u01((el - p.dur + 0.3) * 3.4)), i, j, tm = V.calmN ? 0.4 : el, Y = y - 16, r = -0.95; if (p.big) [[-52, 5, 3], [0, 7, 4], [54, 4, 3]].forEach(function (B, k) { var h = B[1] * 11, w = B[2] * 11 + 5, X0 = x + B[0], up = out(el * 4 - k * 0.25); if (up <= 0) return; g.save(); g.beginPath(); g.rect(X0 - 40, Y - 120, 80, 121); g.clip(); g.translate(0, h * (1 - up)); g.globalAlpha = a * 0.92; box(g, SB.night, X0 - w / 2 - 1, Y - h - 5, w + 2, h + 7); box(g, SB.wall2, X0 - w / 2, Y - h - 4, w, h + 5); box(g, SB.wall, X0 - w / 2, Y - h - 4, w * 0.8, h + 5); for (j = 0; j < B[1]; j++) for (i = 0; i < B[2]; i++) box(g, el > p.at[(i + j + k) % 3] ? ((i * 3 + j) % 4 ? SB.gold : SB.green) : SB.night, X0 - w / 2 + 4 + i * 11, Y - h + 2 + j * 11, 6.4, 6.4); g.restore(); });
-  p.at.forEach(function (T) { var b = el - T; r = b < -0.12 ? r : b < 0 ? -0.95 + 2.15 * Math.pow((b + 0.12) / 0.12, 2) : 1.2 - 2.15 * X.ease(u01(b / 0.12)) * (T === p.at[2] ? 0.35 : 1); if (b >= 0 && b < 0.3) { g.globalAlpha = a * (1 - b * 3.3); g.fillStyle = SB.green; for (i = 0; i < 7; i++) at(g, x + p.s * 34, Y + 2, -PI + i * PI / 6, 1, function () { lens(g, 7, 15 + 90 * b, 3); g.fill(); }); } }); at(g, x - p.s * 12, Y, p.s * r, [p.s, 1], function () { g.globalAlpha = a; g.translate(0, -20); club(g); });
-  if (p.big && el > p.at[2]) for (i = 0; i < (p.lean ? 12 : 24); i++) { var b2 = el - p.at[2] - hs(i, 7) * 0.12, z = -PI / 2 + (hs(i, 3) - 0.5) * 2.2, v = 80 + 90 * hs(i, 5); if (b2 < 0) continue; at(g, x + p.s * 30 + cos(z) * v * b2 * 1.2, Y + sin(z) * v * b2 * 1.3 + 150 * b2 * b2, 0, [Math.abs(cos(tm * 11 + i)) * 0.9 + 0.1, 1], function () { g.globalAlpha = a2 * (1 - u01((b2 - 0.55) * 3)); ball(g, SB.gold2, 0, 0, 5); ball(g, SB.gold, 0, 0, 4); box(g, SB.gold2, -1.2, -1.2, 2.4, 2.4); }); } g.globalAlpha = 1;
-} });
-X.kind('sinbi_wisp', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.12, 0.35), z = f * 7; [0, 1, 2].forEach(function (i) { at(g, x + cos(z + i * 2.1) * 13, y - 6 - 12 * f + sin(z + i * 2.1) * 4, 0, 0.62, function () { g.globalAlpha = a; g.fillStyle = [SB.green, SB.gold, SB.violet][i]; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(-9, 4, -5, -4); g.quadraticCurveTo(-2, -9, 2, -15); g.quadraticCurveTo(3, -8, 6, -4); g.quadraticCurveTo(9, 4, 0, 8); g.fill(); ball(g, SB.pale, 0, 2, 2.4, 3.4); }); }); g.globalAlpha = 1; } });
-both(function (big) {
-  var T = [0.2, 0.38, 0.58];
-  reg('sinbi', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.5).castPose(SB.green).sfx('ready').light(c.ux, c.uy - 1, 42, SB.green, 0.45, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.fx('sinbi_club', { x: x, y: y, s: c.s, big: big, at: T, lean: c.lite, dur: big ? 1.9 : 1.55 }); T.forEach(function (t, i) { c.at(t, function () { c.boom(i === 2 ? 'slam' : 'punch').shake(i === 2 ? 0.3 : 0.13); }); }); c.at(0.6, function () { c.sfx('buff').light(x, y - 1, 44, big ? SB.gold : SB.green, 0.6, 0.4); if (big) c.sfx('coinLand'); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 42, w: 4, c: big ? SB.gold : SB.green, dust: SB.pale, dur: 0.5 }); }); gift(c, 0.62, big ? [SB.gold, SB.pale, SB.green] : [SB.green, SB.pale, SB.gold], function (ax, ay) { c.fx('sinbi_wisp', { x: ax, y: ay, dur: 0.95 }); }); }
   });
 });
 

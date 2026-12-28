@@ -1,6 +1,6 @@
 // 명품 필살기 (o): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 곡사포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 칼집에서 풀리는 붉은 비단, 강감찬 = 터지는 둑,
-//   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
+//   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 마이트 가이 = 날아 차기와 붉은 용
 //   기병의 전법(riding.js)은 치는 칸이 달라진다: 길은 c.tiles 를 따라 그리고, 돌진하는 기술의 엔진 값은 건드리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -120,25 +120,4 @@ both(function (big) {
 });
 X.kind('gai_star', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 4), a = 1 - u01((f - 0.4) * 1.7), i; [[MG.deep, 1.15], [MG.orange, 1], [MG.white, 0.6]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 18; i++) { var z = i / 9 * PI + 0.2, R = p.r * C[1] * u * (i % 2 ? 0.45 : 0.85 + 0.35 * hs(i, 3)); g.lineTo(x + cos(z) * R, y - 5 + sin(z) * R * 0.86); } g.closePath(); g.fill(); }); g.globalAlpha = 1; } });
 
-// ───────── 그리버스 · 네 자루 ─────────
-var GR = { bone: '#e6e0d0', shade: '#9a9484', ink: '#16171c', iron: '#4e535e', blue: '#4aa8ff', green: '#52f07a', eye: '#ffd23a' }, GRC = [GR.blue, GR.green, GR.green, GR.blue];
-function rod(g, a, L, c) { [[c, 5.6, 0.3], [c, 3, 0.95], [W, 1.4, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(5, -C[1]); g.lineTo(L - 2, -C[1]); g.quadraticCurveTo(L + C[1], 0, L - 2, C[1]); g.lineTo(5, C[1]); g.closePath(); g.fill(); }); g.globalAlpha = a; g.fillStyle = GR.iron; g.fillRect(-4, -2, 9, 4); }
-// 두 짝의 칼이 서로 거꾸로 도는 바퀴
-X.kind('grievous_wheel', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.08, 0.25), u = out(el * 6), i; [0, 1].forEach(function (h) { var s = h ? 1 : -1; g.save(); g.translate(x + s * p.gap, y - 4); g.scale(1, 0.86); for (i = 0; i < 2; i++) { var z = s * (V.calmN ? el * 3 : el * 15) + i * PI + h * 0.8, c = GRC[h * 2 + i], L = p.r * u; g.globalAlpha = a * 0.34; g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, L, z, z - s * 1.5, s > 0); g.closePath(); g.fill(); g.globalAlpha = a * 0.7; g.beginPath(); g.arc(0, 0, L + 1, z, z - s * 1.7, s > 0); g.arc(0, 0, L * 0.88, z - s * 1.4, z, s < 0); g.closePath(); g.fill(); g.save(); g.rotate(z); rod(g, a, L, c); g.restore(); } g.restore(); }); g.globalAlpha = 1;
-} });
-// 큰 그림자: 뼈 가면, 구부정한 몸, 넷으로 갈라진 팔. 네 칼을 따로 돌리다 한꺼번에 내리꽂는다
-X.kind('grievous_body', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 4), q = Math.pow(u01((el - p.hit + 0.12) / 0.13), 1.6), a = min(1, el * 7) * (1 - u01((el - p.hit - 0.26) * 3.4)), i; at(g, x, y - 12, 0, [0.95, 0.95 * up], function () { g.globalAlpha = a * 0.94; col(g, GR.ink, [-12, -58, -34, -50, -44, -26, -52, 12, -34, 2, -26, 14, -14, -2, 14, -2, 26, 14, 34, 2, 52, 12, 44, -26, 34, -50, 12, -58]); col(g, GR.iron, [-9, -50, 9, -50, 13, -34, 5, -4, -5, -4, -13, -34]); g.fillStyle = GR.bone; for (i = 0; i < 4; i++) { poly(g, [-2, -46 + i * 9, -15 + i * 2.4, -49 + i * 9, -13 + i * 2.4, -43 + i * 9, -2, -41 + i * 9]); poly(g, [2, -46 + i * 9, 15 - i * 2.4, -49 + i * 9, 13 - i * 2.4, -43 + i * 9, 2, -41 + i * 9]); } });
-  for (i = 0; i < 4; i++) { var s = i < 2 ? -1 : 1, lo = i % 2, sx = x + s * 14, sy = y - (lo ? 42 : 58) * up, hx = x + s * ((lo ? 40 : 34) - 14 * q), hy = y + (lo ? -34 : -74) * up + (lo ? 22 : 48) * q, z0 = s > 0 ? 0 : PI, spin = V.calmN ? el * 2 : el * 13, z = q > 0 ? PI / 2 + s * (lo ? 0.75 : 0.3) * -1 : z0 + s * spin * (lo ? -1 : 1), L = 34 + 6 * q; g.lineCap = 'round'; [[GR.ink, 7], [GR.bone, 4.4]].forEach(function (C) { g.globalAlpha = a; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(sx, sy); g.lineTo(x + s * (lo ? 40 : 38), (sy + hy) / 2 - (lo ? 6 : 14)); g.lineTo(hx, hy); g.stroke(); }); g.lineCap = 'butt'; if (!q) { g.globalAlpha = a * 0.3; g.fillStyle = GRC[i]; g.beginPath(); g.moveTo(hx, hy); g.arc(hx, hy, L, z, z - s * (lo ? -1 : 1) * 1.8, s * (lo ? -1 : 1) > 0); g.closePath(); g.fill(); } at(g, hx, hy, z, 1, function () { rod(g, a, L, GRC[i]); }); }
-  at(g, x, y - 12 - 64 * up + 6 * q, 0, 1.05, function () { g.globalAlpha = a; col(g, GR.ink, [-14, -10, 0, -16, 14, -10, 12, 8, 6, 15, -6, 15, -12, 8]); col(g, GR.bone, [-10, -13, 0, -18, 10, -13, 11, -2, 7, 5, 5, 14, -5, 14, -7, 5, -11, -2]); g.fillStyle = GR.ink; poly(g, [-9, -5, -2, -2, -3, 2, -9, 0]); poly(g, [9, -5, 2, -2, 3, 2, 9, 0]); for (var j = 0; j < 4; j++) g.fillRect(-3.6 + j * 2.2, 6, 1, 7); g.fillRect(-0.6, -17, 1.2, 9); ball(g, GR.eye, -5, -1.4, 1.5); ball(g, GR.eye, 5, -1.4, 1.5); }); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('grievous', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.1).castPose(GR.blue).sfx('lukeHum').light(c.ux, c.uy, 40, GR.green, 0.55, 0.5); },
-    beat: function (c) {
-      var x = c.ux, y = c.uy, cols = [GR.blue, GR.green, W], i; chips(c, cols); c.sfx('slash').shake(0.18).stop(0.04); if (big) c.fx('grievous_body', { x: x, y: y, hit: 0.9, dur: 1.5 }); else c.fx('grievous_wheel', { x: x, y: y, r: 33, gap: 13, dur: 0.95 }); for (i = 1; i < 5; i++) (function (i) { c.at(i * 0.15, function () { c.sfx(i % 2 ? 'lukeHum' : 'soroCut').shake(0.1); }); })(i); if (big) c.wash(GR.ink, 0.1, 1.1);
-      c.at(big ? 0.9 : 0.62, function () { bang(c, big, big ? 'quakeHit' : 'soroCut', x, y, W, cols, -PI / 2, 3); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 56 : 40, w: 4, c: GR.green, dust: GR.blue, dur: 0.5 }); [0.5, 2.2, 0.9, 2.6].slice(0, big ? 3 : 2).forEach(function (z, k) { c.fx('uf_scar', { x: x - cos(z) * 1.6, y: y + 0.4 - sin(z) * 1.6 * 0.8, a: z, len: 50, w: 1.7, c: k % 2 ? GR.green : GR.blue, c2: W, grow: 0.08, dur: 1.8 }); }); });
-    } });
-});
 })();

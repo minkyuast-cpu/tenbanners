@@ -114,32 +114,6 @@ function sera(sid, big) {
     } });
 }
 
-// ───────── 슈퍼걸 · 구름을 뚫고 곧장 내려와 망토를 펼친다 / 땅이 층층이 꺼진다 ─────────
-var KA = { blue: '#2f62c8', dark: '#173578', red: '#e02a38', deep: '#861020', hair: '#ffd860', skin: '#f8d4b0', air: '#d8ecff' };
-X.kind('kara_fall', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 구름에 구멍을 내고 주먹부터 떨어진다. 붉고 푸른 꼬리
-  var el = f * p.dur, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 8, u = sg(el, 0,0.13), q = sg(el, 0.16, p.go), a = el > p.go ? 1 - sg(el, p.go, p.dur) : 1, i, b, k = kn(V, el, 18), Y = ty - 150, h; if (el < 0.16) { h = 170 * u; g.globalAlpha = 1 - u * 0.4; poly(g, KA.red, [[x - 6, y + 4],[x, y - h],[x, y + 4]]); poly(g, KA.blue, [[x, y + 4],[x, y - h],[x + 6, y + 4]]); } h = sg(el, 0.1, p.dur); if (h > 0) { g.globalAlpha = 0.85 * (1 - h); g.fillStyle = W; g.beginPath(); for (i = 0; i < 12; i++) { b = i * PI / 6; var d = 22 + 44 * out(h * 1.6), X1 = tx + cos(b) * d, Y1 = Y + sin(b) * d * 0.34; g.moveTo(X1 + 13, Y1); g.arc(X1, Y1,13 - (i % 3) * 2,0, PI * 2); } g.fill(); }
-  if (q > 0) { q *= q; h = Y + (ty - Y) * q; [[KA.red, -1],[KA.blue, 1]].forEach(function (m) { g.globalAlpha = a * 0.75; poly(g, m[0],[[tx, h],[tx + m[1] * 15, h - 34],[tx + m[1] * (9 + hs(k, m[1] + 3) * 5), max(Y, h - 170)],[tx, max(Y, h - 120)]]); }); if (el < p.go + 0.05) put(g, tx, h, p.sz, p.sz, 0, function () { g.globalAlpha = 1; poly(g, KA.red, [[-7,-34],[7,-34],[15 + hs(k, 2) * 5,-64],[9,-84],[0,-74],[-9,-86],[-15 - hs(k, 5) * 5,-62]]); poly(g, KA.blue, [[-7,-20],[7,-20],[6,-42],[4,-56],[-4,-56],[-6,-42]]); poly(g, KA.red, [[-5,-54],[5,-54],[3,-72],[-3,-72]]); poly(g, KA.blue, [[2,-22],[8,-24],[4,0],[0,0]]); disc(g, KA.skin, 2,0,4); disc(g, KA.skin, -5,-16,5); poly(g, KA.hair, [[-11,-14],[-9,-22],[0,-22],[-2,-36],[-8,-44],[-10,-34],[-15,-40],[-13,-26]]); }); } g.globalAlpha = 1;
-} });
-X.kind('kara_land', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 무릎을 꿇고 선 자리에서 망토가 둥글게 퍼진다
-  var el = f * p.dur, o = out(f * 3.4), a = f > 0.75 ? (1 - f) * 4 : 1, n = 6, i, b, k = V.calmN ? 0 : el * 5, r = p.r * o * (1 - sg(f, 0.5,1) * 0.5); [[KA.deep, 1.1,3],[KA.red, 1,0]].forEach(function (m) { g.globalAlpha = a * 0.9; g.fillStyle = m[0]; g.beginPath(); for (i = 0; i <= n * 2; i++) { b = i * PI / n + k * 0.4; var d = r * m[1] * (i % 2 ? 0.86 : 1 + 0.05 * sin(k * 2 + i)); g[i ? 'quadraticCurveTo' : 'moveTo'].apply(g, i ? [x + cos(b - PI / n / 2) * d * 1.02, y + m[2] + sin(b - PI / n / 2) * d * 0.54, x + cos(b) * d, y + m[2] + sin(b) * d * 0.5] : [x + cos(b) * d, y + m[2] + sin(b) * d * 0.5]); } g.fill(); }); g.globalAlpha = a * 0.55; g.strokeStyle = KA.deep; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < n; i++) { b = (i * 2 + 1) * PI / n + k * 0.4; g.moveTo(x + cos(b) * 8, y + sin(b) * 4); g.lineTo(x + cos(b) * r * 0.72, y + sin(b) * r * 0.36); } g.stroke();
-  put(g, x, y + 4, p.sz * p.s, p.sz, 0, function () { g.globalAlpha = a; poly(g, KA.blue, [[-9,-26],[5,-28],[9,-14],[6,-8],[-9,-8]]); poly(g, KA.dark, [[-9,-9],[6,-9],[13,-8],[14,1],[8,1],[7,-3],[-3,-2],[-15,1],[-17,-3],[-8,-6]]); poly(g, KA.red, [[8,-3],[14,-3],[16,3],[7,3]]); poly(g, KA.blue, [[4,-26],[12,-19],[17,-4],[13,-3],[7,-15],[2,-19]]); disc(g, KA.skin, 15,-1,4); disc(g, KA.skin, 1,-33,6); poly(g, KA.hair, [[7,-36],[3,-42],[-5,-41],[-9,-34],[-14,-20],[-7,-22],[-3,-27],[-3,-36]]); });
-} });
-X.kind('kara_pit', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 층층이 꺼지는 땅과 둥근 바람 물결
-  var o = out(f * 4), a = f > 0.7 ? (1 - f) / 0.3 : 1, i, r; y += 5; for (i = 0; i < p.n; i++) { r = p.r * (1 - i / p.n * 0.8) * out(f * 6 - i * 0.35); g.globalAlpha = a * 0.75; disc(g, ['#6a5444', '#4c3a32', '#34262a', '#1e1620'][i % 4], x, y + i * 2.6 * o, r, r * 0.5); g.globalAlpha = a * 0.6; g.strokeStyle = '#a48a70'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y + i * 2.6 * o, max(0, r), max(0, r * 0.5), 0, PI * 0.05, PI * 0.95); g.stroke(); } for (i = 0; i < 2; i++) { r = p.r * (1 + out(f * 1.8 - i * 0.2) * 0.8); g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = KA.air; g.lineWidth = 4 * (1 - f); ell(g, x, y, r, r * 0.5); g.stroke(); } g.globalAlpha = 1;
-} });
-X.kind('kara_rise', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 다시 솟구치며 남기는 붉고 푸른 두 가닥
-  var h = out(f * 2.2), t = sg(f, 0.45,1), i, s, P, a = 1 - t; for (s = 0; s < 2; s++) { P = []; for (i = 0; i <= 14; i++) { var u = t * 0.8 + (h - t * 0.8) * i / 14; P.push([x + sin(u * 11 + s * PI) * (30 - u * 20), y + 4 - u * 150 + cos(u * 11 + s * PI) * 7]); } g.globalAlpha = a * 0.5; g.fillStyle = KA.air; band(g, P, function (v) { return 8 * v; }); g.globalAlpha = a; g.fillStyle = s ? KA.blue : KA.red; band(g, P, function (v) { return 1 + 5 * v; }); } g.globalAlpha = 1;
-} });
-function kara(sid, big) {
-  reg(sid, 'kara', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.6 : 1.1).castPose(KA.red).sfx('swoosh'); },
-    mark: function (c, e) { c.sfx('fallWhistle').fx('kara_fall', { x: c.o[0], y: c.o[1], x1: c.cx, y1: c.cy, sz: big ? 1.05 : 0.9, go: e.dur, dur: e.dur + 0.24 }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, s = c.s0; c.boom('quakeHit').shake(big ? 0.4 : 0.32).stop(0.07).flash(KA.air, 0.08).light(x, y, 44, KA.air, 0.7,0.4).fx('kara_pit', { x: x, y: y, r: big ? 40 : 36, n: big ? 3 : 2, dur: big ? 0.8 : 1.3 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 34, n: 10, c: '#2a2024', dur: 2.6 }); bits(c, x, y, ['#a48a70', '#5a4840', KA.air], 14); c.at(0.06, function () { c.sfx('swoosh').fx('kara_land', { x: x, y: y, s: s, r: big ? 42 : 46, sz: big ? 1 : 0.95, dur: big ? 0.6 : 0.74 }); }); if (!big) return;
-      c.at(0.58, function () { c.boom('slam').shake(0.45).stop(0.09).flash(KA.air, 0.1).wash(KA.blue, 0.1,0.8).light(x, y, 44, KA.red, 0.8,0.5).fx('kara_pit', { x: x, y: y, r: 66, n: 4, dur: 1.35 }); c.fx('kara_rise', { x: x, y: y, dur: 0.75 }); bits(c, x, y, ['#a48a70', '#5a4840', KA.air, KA.red], 24, { spd: 150, up: 110, grav: 200, life: 0.8, size: 2.8 }); });
-    } });
-}
-
 // ───────── 조니 스톰 · 온몸에 불을 붙이고 둘레를 돈다 / 빛이 한 점으로 줄었다가 초신성 ─────────
 var JS = ['#a8200c', '#ff6a1c', '#ffc03a', '#fff6cc'];
 X.kind('john_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 불사람이 나선으로 돌며 불의 고리를 남긴다
@@ -192,5 +166,5 @@ function eom(sid, big) {
 }
 
 davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true);
-sera('w_sera', false); sera('w_sera_x', true); kara('w_kara', false); kara('w_kara_x', true); john('w_johnny', false); john('w_johnny_x', true); eom('w_eomer', false); eom('w_eomer_x', true);
+sera('w_sera', false); sera('w_sera_x', true); john('w_johnny', false); john('w_johnny_x', true); eom('w_eomer', false); eom('w_eomer_x', true);
 })();

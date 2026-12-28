@@ -1,5 +1,5 @@
 // 명품 필살기 (w): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   나이트 킹 · 다스 몰 · 세일러 새턴 · 자타나 · 스네이프 · 맥고나걸 · 벨라트릭스 · 갈라드리엘 · 드라큘라. 사람마다 한 장면을 따로 그린다
+//   다스 몰 · 세일러 새턴 · 자타나 · 스네이프 · 맥고나걸 · 벨라트릭스 · 갈라드리엘 · 드라큘라. 사람마다 한 장면을 따로 그린다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -48,53 +48,10 @@ function ult(sid, big, who, o) {
     beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
 }
 
-// ───────── 나이트 킹 · 일어나는 망자 / 긴 밤 ─────────
-//   보통: 얼음 창을 한 바퀴 휘둘러 벤 뒤, 화면을 덮는 눈보라 벽이 밀려오고 그 안에 푸른 눈빛 수십 쌍이 켜진다. 각성: 끝에 눈보라 속 어둠으로 얼굴이 떠오른다 (이마에서 솟은 얼음 가시 다섯, 움푹한 뺨, 푸른 두 눈만)
-var NK = { ice: '#bfe8ff', pale: '#f0fbff', shaft: '#3a4a5a', bone: '#c8ccd4', boneD: '#6a707a', rag: '#2a3038', ragL: '#4a5260', eye: '#7ae4ff', snow: ['#1a2438', '#4a5a78', '#b8c8e0'], night: '#0a1428' };
-X.kind('nk_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레를 한 바퀴 휘두르는 얼음 창과 그 자국
-  var q = out(u01(f * 1.6)), a0 = p.a0 - PI * 0.6, an = a0 + q * TAU, a = f < 0.7 ? 1 : (1 - f) / 0.3, R = p.r;
-  g.globalAlpha = a * 0.55; g.strokeStyle = NK.ice; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y - 6, R, R * 0.45, 0, max(a0, an - 2.4), an); g.stroke();
-  g.globalAlpha = a * 0.9; g.strokeStyle = NK.pale; g.lineWidth = 1.5; g.stroke();
-  frame(g, x, y - 8, 0, function () { var ex = cos(an) * R, ey = sin(an) * R * 0.45; g.globalAlpha = a; g.strokeStyle = NK.shaft; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-ex * 0.3, -ey * 0.3); g.lineTo(ex, ey); g.stroke();
-    frame(g, ex, ey, Math.atan2(ey, ex) + PI / 2, function () { g.fillStyle = NK.ice; cv(g, [[0, -10], [3, -2], [0, 3], [-3, -2]]); g.fill(); }); });
-  g.globalAlpha = 1;
-} });
-X.kind('nk_storm', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면을 덮으며 밀려오는 눈보라 벽 · 그 안에 켜지는 푸른 눈빛
-  var el = f * p.dur, q = out(u01(el / 0.5)), a = (1 - u01((el - p.dur + 0.4) / 0.4)) * 0.8, k = V.calmN ? 0 : el * 30, ox = x + p.s * (120 - q * 120), n = p.lean ? 14 : 26, i, j;
-  for (j = 0; j < 3; j++) { g.globalAlpha = a * [0.42, 0.32, 0.22][j]; g.fillStyle = NK.snow[j]; g.beginPath();
-    for (i = 0; i < n; i++) { var bx = ox + (hs(i, 2) - 0.5) * 230 - p.s * ((k + i * 13) % 50), by = y - 26 + (hs(i, 4) - 0.5) * 86, rx = (34 + hs(i, 6) * 30) * (1 - j * 0.25), ry = rx * 0.22; g.moveTo(bx + rx, by - j * 2); g.ellipse(bx, by - j * 2, rx, ry, 0, 0, TAU); } g.fill(); }
-  g.globalAlpha = a * 0.7; g.strokeStyle = NK.pale; g.lineWidth = 1; g.beginPath();
-  for (i = 0; i < n; i++) { var sx = ox + (hs(i, 15) - 0.5) * 230 - p.s * ((k * 3 + i * 17) % 80), sy = y - 60 + hs(i, 17) * 90; g.moveTo(sx, sy); g.lineTo(sx + p.s * 14, sy + 2); } g.stroke();
-  var ea = u01((el - 0.4) / 0.4) * a / 0.8, m = p.lean ? 12 : 28; if (ea > 0) { g.globalAlpha = ea * 0.16; g.fillStyle = NK.eye; g.beginPath();
-    for (i = 0; i < m; i++) { var exx = x + (hs(i, 9) - 0.5) * 170, eyy = y - 10 - hs(i, 11) * 56; g.moveTo(exx + 5, eyy); g.arc(exx, eyy, 5, 0, TAU); } g.fill(); g.globalAlpha = ea; g.beginPath();
-    for (i = 0; i < m; i++) { exx = x + (hs(i, 9) - 0.5) * 170; eyy = y - 10 - hs(i, 11) * 56; var on = (V.calmN ? 1 : (sin(el * 3 + i) > -0.85 ? 1 : 0)); if (!on || hs(i, 13) * 0.4 > u01((el - 0.4) / 0.4)) continue; g.moveTo(exx - 0.8, eyy); g.arc(exx - 2.4, eyy, 1.6, 0, TAU); g.moveTo(exx + 4, eyy); g.arc(exx + 2.4, eyy, 1.6, 0, TAU); } g.fill(); }
-  g.globalAlpha = 1;
-} });
-X.kind('nk_face', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 눈보라 속 어둠으로 떠오르는 얼굴: 윤곽선 없이, 이마에서 솟은 얼음 가시 다섯 · 움푹한 뺨 · 푸른 두 눈
-  var up = out(f * 2.5), a = (f < 0.6 ? 1 : (1 - f) / 0.4), i;
-  frame(g, x, y - 14 - up * 10, 0, function () { g.scale(1.6, 1.6);
-    g.globalAlpha = a * 0.35; g.fillStyle = NK.night; cv(g, [[-18, -14], [18, -14], [19, 2], [13, 16], [0, 24], [-13, 16], [-19, 2]]); g.fill();
-    g.globalAlpha = a * 0.7; cv(g, [[-12, -12], [12, -12], [12, 0], [7, 12], [0, 18], [-7, 12], [-12, 0]]); g.fill();
-    g.globalAlpha = a * 0.5; g.fillStyle = '#000000'; cv(g, [[-11, 2], [-6, 4], [-5, 12], [-9, 8]]); g.fill(); cv(g, [[11, 2], [6, 4], [5, 12], [9, 8]]); g.fill();
-    for (i = 0; i < 5; i++) { var bx = (i - 2) * 5, h = (16 + (2 - abs(i - 2)) * 8) * up; g.globalAlpha = a * 0.85; g.fillStyle = NK.ice; cv(g, [[bx - 2.4, -11], [bx + (i - 2) * 1.2, -11 - h], [bx + 2.4, -11]]); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = NK.pale; cv(g, [[bx - 0.6, -12], [bx + (i - 2) * 1.2, -11 - h * 0.85], [bx + 1, -12]]); g.fill(); }
-    dot(g, -5, -3, 7, NK.eye, a * 0.2 * up); dot(g, 5, -3, 7, NK.eye, a * 0.2 * up); g.globalAlpha = a; g.fillStyle = NK.eye; cv(g, [[-8, -3], [-3, -4.4], [-2.4, -2], [-7, -1.4]]); g.fill(); cv(g, [[8, -3], [3, -4.4], [2.4, -2], [7, -1.4]]); g.fill(); });
-  g.globalAlpha = 1;
-} });
-function nightking(sid, big) {
-  ult(sid, big, 'nightking', { col: NK.ice, pose: 'rise', snd: 'freeze',
-    combo: { beats: big ? [0.3, 0.9] : [0.3, 0.8], w: big ? [1, 1.4] : [1, 1.2], k: big ? 1.05 : 1.07 },
-    cast: function (c, B, L) {
-      var s = c.dx < -0.01 ? -1 : 1; c.fx('nk_spear', { x: c.ux, y: c.uy, r: 24, a0: c.ang, dur: 0.5 }); c.sfx('swoosh');
-      c.at(0.15, function () { c.sfx('wind'); c.fx('nk_storm', { x: c.ux + s * 2, y: c.uy, s: s, lean: c.lite, dur: B[L] + (big ? 1.1 : 0.8) }); }); c.wash(NK.night, 0.1, B[L] + 1);
-    },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [NK.pale, NK.ice, NK.bone], last ? 5 : 3, { spd: 50, up: 26, life: 0.45 }); }, 8);
-      if (!last) { c.sfx('iceBreak').shake(0.16); return; }
-      var s = c.dx < -0.01 ? -1 : 1; c.sfx('curse').shake(big ? 0.34 : 0.24).light(c.ux, c.uy, 60, NK.eye, 0.6, 0.6);
-      if (big) c.at(0.15, function () { c.fx('nk_face', { x: c.ux + s * 3, y: c.uy, dur: 1.1 }); });
-    } });
-}
-nightking('w_nightking', false); nightking('w_nightking_x', true);
+// 연출을 옮겨도 원래의 두 타와 피해 비율은 바꾸지 않는다.
+[false, true].forEach(function (big) {
+  U.combo('w_nightking' + (big ? '_x' : ''), { beats: big ? [0.3, 0.9] : [0.3, 0.8], w: big ? [1, 1.4] : [1, 1.2], k: big ? 1.05 : 1.07 });
+});
 
 // 새턴의 한 번 내려치는 박자는 유지한다. 낫과 보호막은 nightfold.js 에서 그린다.
 ['w_saturn','w_saturn_x'].forEach(function(sid){U.combo(sid,{beats:[.92],w:[1],k:1});});

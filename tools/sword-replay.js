@@ -8,6 +8,7 @@ module.exports=async(page,L,id)=>{
     const v=new D.View(cv);let count=0;
     const spec=D.arenaSpec(D.G.save,'h');
     const stats={
+      nightking:{beats:[2,6],units:[2,3],life:[18,22]},
       jinwoo:{beats:[4,9],units:[2,3],life:[18,22]},
       byakuya:{beats:[12,48],units:[2,3],life:[18,22]},
       tien:{beats:[4,8],units:[4,5],life:[10,12]}

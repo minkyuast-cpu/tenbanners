@@ -5,43 +5,13 @@ var M=D.ultMotion,X=D.skfx,P=M.pen,place=P.place,stroke=P.stroke,poly=P.poly,ova
 var sin=Math.sin,cos=Math.cos,pi=Math.PI,ramp=P.ramp,out=P.out,sat=D.stellar.brush.sat;
 var ink='#211427',bark='#572035',wood='#ac552a',sun='#ffb539',gold='#ffea96',white='#fffef0',
     pine='#084450',leaf='#009376',jade='#43f2a5',mist='#c4fff1',rose='#ce2157',pink='#ff859a',blush='#ffcfce';
-function keep(a,w,v){
-  var b=a.guard;
-  return b===w.u._wDg&&b.t>v.sim.t&&(b.n>0||!!(a.turn&&!v.calmN&&v.gclk-a.turn.at<.31));
-}
-// 빗나간 공격을 모두 되치지는 않는다. 남은 횟수가 줄고, 실제로 그 공격자가 맞은 경우만 지팡이를 뻗는다.
-function onMiss(v,ev,i){
-  var e=ev[i],w=v.vu[e.id],a=w.attire.a,b=a.guard;
-  if(w.u._wDg!==b||w.u.dead||b.t<=v.sim.t||a.left<=b.n)return;
-  var used=a.left-b.n,miss=1;
-  for(var j=i+1;j<ev.length;j++)if(ev[j].t==='miss'&&ev[j].id===e.id)miss++;
-  // 장비의 회피와 섞여 어느 적의 공격을 피했는지 모르면 꽃잎의 수만 맞춘다.
-  if(used!==miss){a.left=b.n;return;}
-  a.left--;
-  var q=v.vu[e.by],h=ev[i+1];
-  if(!q||q.gone||q.u.veil||w.u.veil||q.u.side===w.u.side)return;
-  var back=h&&h.t==='hit'&&h.by===a.id&&h.id===e.by&&h.v>0&&!h.series&&
-    D.fpDist(w.u,q.u)<=2;
-  a.turn={at:v.gclk,id:e.by,back:!!back,dx:(q.x-w.x)*16,dy:(q.y-w.y)*16};
-}
-function equip(c,ev,i){
-  var w=c.v,b=c.u._wDg,a=c.reed;
-  if(!w||w.gone||w.u.dead||!b||b.t<=c.V.sim.t)return;
-  for(var j=i+1;j<ev.length;j++){
-    var h=ev[j];if(h.t==='wiMark'&&h.k==='dodge'&&h.ids.indexOf(a.id)>=0)return;
-  }
-  var grant=c.S.eff.find(function(e){return e.t==='wDodge';});
-  if(!grant||b.ctr!==grant.ctr)return;
-  a.guard=b;a.left=grant.n;
-  M.wearWhile(c,keep,stance);w.attire.onMiss=onMiss;
-}
 function read(c,events,i){
   var a=c.reed,v=c.V,e=events[i],id=e.ids&&e.ids[0],w=v.vu[id];
   var b={at:v.gclk,id:id,group:e.i,hit:false};
   a.taps.push(b);a.tid=id;
   while(++i<events.length){
     var h=events[i];if(M.beatBoundary(h.t))break;
-    if(h.t==='wiMark'&&h.id===a.id&&h.k==='dodge'&&h.ids.indexOf(a.id)>=0)equip(c,events,i);
+    if(h.t==='wiMark'&&h.id===a.id&&h.k==='dodge'&&h.ids.indexOf(a.id)>=0)M.dodgeGear(c,events,i,stance);
     if(h.id!==id||!w||w.gone||w.u.veil)continue;
     if(h.t==='hit'&&h.by===a.id&&h.type==='phys'&&h.v>0&&h.series===c.qid)b.hit=true;
     if(h.t==='knock'&&(h.x!==w.tx||h.y!==w.ty))a.push={x:w.tx*16+8,y:w.ty*16+12,dx:(h.x-w.tx)*16,dy:(h.y-w.ty)*16};

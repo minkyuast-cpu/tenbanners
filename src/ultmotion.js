@@ -84,6 +84,36 @@ M.wearWhile=function(c,keep,draw,size,buff){
   var w=c.V.vu[c.u.id];
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
+function keepDodge(a,w,v){
+  var b=a.guard;
+  return b===w.u._wDg&&b.t>v.sim.t&&(b.n>0||!!(a.turn&&!v.calmN&&v.gclk-a.turn.at<.31));
+}
+// 빗나간 공격을 모두 되치지는 않는다. 남은 횟수가 줄고, 실제로 그 공격자가 맞은 경우만 무기를 뻗는다.
+function turnOnMiss(v,ev,i){
+  var e=ev[i],w=v.vu[e.id],a=w.attire.a,b=a.guard;
+  if(w.u._wDg!==b||w.u.dead||b.t<=v.sim.t||a.left<=b.n)return;
+  var used=a.left-b.n,miss=1;
+  for(var j=i+1;j<ev.length;j++)if(ev[j].t==='miss'&&ev[j].id===e.id)miss++;
+  // 장비의 회피와 섞여 어느 적의 공격을 피했는지 모르면 남은 회피 수만 맞춘다.
+  if(used!==miss){a.left=b.n;return;}
+  a.left--;
+  var q=v.vu[e.by],h=ev[i+1];
+  if(!q||q.gone||q.u.veil||w.u.veil||q.u.side===w.u.side)return;
+  var back=h&&h.t==='hit'&&h.by===a.id&&h.id===e.by&&h.v>0&&!h.series&&
+    D.fpDist(w.u,q.u)<=2;
+  a.turn={at:v.gclk,id:e.by,back:!!back,dx:(q.x-w.x)*16,dy:(q.y-w.y)*16};
+}
+M.dodgeGear=function(c,ev,i,draw){
+  var w=c.v,b=c.u._wDg,a=c.motionState;
+  if(!w||w.gone||w.u.dead||!b||b.t<=c.V.sim.t)return;
+  for(var j=i+1;j<ev.length;j++){
+    var h=ev[j];if(h.t==='wiMark'&&h.k==='dodge'&&h.ids.indexOf(a.id)>=0)return;
+  }
+  var grant=c.S.eff.find(function(e){return e.t==='wDodge';});
+  if(!grant||b.ctr!==grant.ctr)return;
+  a.guard=b;a.left=grant.n;
+  M.wearWhile(c,keepDodge,draw);w.attire.onMiss=turnOnMiss;
+};
 // 장비 도발은 거른다. 같은 적이 다시 도발에 걸리거나 마지막 적이 쓰러지면 손에 남은 무기도 거둔다.
 M.taunting=function(a,w,v){
   for(var i=0;i<a.calls.length;i++){
