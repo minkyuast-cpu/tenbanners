@@ -1671,7 +1671,7 @@ function wiEv(V, e) {
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
 
       var knots = c.rootArt && c.staff && c.staff.knots || c.rotorArt && c.rotor && c.rotor.pins || c.viseArt && c.vise && c.vise.pins ||
-        c.hemloomArt && c.hemloom && c.hemloom.pins;
+        c.hemloomArt && c.hemloom && c.hemloom.pins || c.chimeArt && c.chime && c.chime.pins;
       if (knots && V.vu[e.id] && knots.some(function (k) {
         return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
       })) break;
