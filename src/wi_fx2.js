@@ -687,6 +687,10 @@ function wiEv(V, e) {
   switch (e.t) {
     case 'wiHold':      // 묶인 적 위의 표시는 묶은 사람에 따라 다르다 (시계와 사슬 · 찌릿한 번개 · 느낌표 · 붙잡은 손)
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
+      // 밀려난 적을 따라가는 뿌리가 있으면 처음 맞은 빈칸에 올가미를 그리지 않는다.
+      if (c.rootArt && c.staff && V.vu[e.id] && c.staff.knots.some(function (k) {
+        return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
+      })) break;
       var hk = HOLD[c.id.replace(/^w_|_x$/g, '')], hd = Math.min(5, e.dur || 1.5);
       if (hk && hk[0]) put(c, hk[0], p[0], p[1], /_x$/.test(c.id), hd, { c: hk[1], d: hk[2] || 0 }); else c.fx('wi_bind', { x: p[0], y: p[1], dur: hd, c: hk ? hk[1] : '#d8e8ff' });
       break;
@@ -694,6 +698,8 @@ function wiEv(V, e) {
     case 'wiStEnd': c = ctxOf(V, e.by); p = pos(V, e.id); if (c && p) { c.fx('shock', { x: p[0], y: p[1], r: 20, c: '#7ad0ff', c2: WHITE, w: 2, dur: 0.4 }); c.burst(p[0], p[1] - 0.3, ['#7ad0ff', WHITE], 8, { spd: 40, life: 0.35 }); } break;
     case 'wiMark':
       c = ctxOf(V, e.id); if (!c) break;
+      // 마르코의 깃은 날아오른 동료를 따라간다. 출발한 칸에 날개를 한 벌 더 두지 않는다.
+      if (e.k === 'aloft' && c.flight && c.flight.aloft === e.ids) break;
       (e.ids || []).slice(0, 6).forEach(function (id) {
         var q = pos(V, id); if (!q) return;
         if (e.k === 'aloft') c.fx('wi_wing', { x: q[0], y: q[1], dur: Math.min(5, e.dur || 4), c: '#fff6c0' });

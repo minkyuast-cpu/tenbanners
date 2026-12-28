@@ -1,5 +1,5 @@
 // 명품 필살기 (l): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 아홉 명: 아오키지 · 가프 · 후지토라 · 토도 · 알폰스 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 운석, 손뼉, 돌손, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
+//   그림을 맡은 여덟 명: 아오키지 · 가프 · 후지토라 · 토도 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 운석, 손뼉, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
 //   엔진의 세기는 그대로 두고, 이미 박자가 있으면 그 박자에 그림을 맞춘다. 한 방을 나눌 때만 U.combo 로 박자를 만든다 (tools/skdmg.js 로 0.97~1.05배).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -213,46 +213,11 @@ function todo(sid, big) {
 U.km.todo = 1.06; U.km.todox = 1.1;
 todo('w_todo', false); todo('w_todo_x', true);
 
-// ───────── 알폰스 엘릭 · 갑옷 주먹 / 피로 쓴 연성진 ─────────
-//   땅에 그려지는 연성진과 푸른 연성 번개, 그리고 땅에서 솟구치는 돌주먹 기둥. 각성은 붉은 진과 더 큰 돌주먹. 연성
-var AL = { s: '#9aa4b8', k: '#3a3a44', r: '#8a7a64', R: '#4a3a2c', u: '#d8c8a8', b: '#7ad8ff', p: '#eaf8ff', e: '#ff3a3a' };
-var SFIST = [[-11, 0], [-11, -30], [-18, -36], [-19, -50], [-17, -55], [-13, -54], [-10, -58], [-5, -57], [-2, -60], [3, -59], [6, -61], [11, -59], [14, -56], [18, -55], [19, -50], [18, -36], [11, -30], [11, 0]];
-X.kind('alphonse_circle', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 연성진: 두 겹 원 · 두 세모 · 작은 원 넷 (그려지며 나타난다)
-  var R = p.r, k = out(f / 0.25), a = X.env(f, 0.02, 0.3), c1 = p.red ? AL.e : AL.b, i, an, fl = V.calmN ? 0 : Math.floor(time * 16);
-  g.save(); g.translate(x, y + 4); g.scale(1, 0.42);
-  al(g, a * 0.25); g.fillStyle = c1; g.beginPath(); g.arc(0, 0, R, 0, PI * 2); g.fill();
-  al(g, a); g.strokeStyle = c1; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, -PI / 2, -PI / 2 + PI * 2 * k); g.moveTo(R * 0.82, 0); g.arc(0, 0, R * 0.82, 0, PI * 2 * k);
-  for (i = 0; i < 6; i++) { an = -PI / 2 + i * PI / 3; var n2 = an + PI * 2 / 3; if (i / 6 < k) { g.moveTo(cos(an) * R * 0.82, sin(an) * R * 0.82); g.lineTo(cos(n2) * R * 0.82, sin(n2) * R * 0.82); } }
-  for (i = 0; i < 4; i++) { an = i * PI / 2 + PI / 4; g.moveTo(cos(an) * R * 0.91 + 6, sin(an) * R * 0.91); g.arc(cos(an) * R * 0.91, sin(an) * R * 0.91, 6 * k, 0, PI * 2); }
-  g.stroke(); g.restore();
-  if (!V.calmN && f < 0.8) { g.strokeStyle = p.red ? AL.e : AL.p; g.lineWidth = 1.6; al(g, a); g.beginPath(); for (i = 0; i < 4; i++) { an = hs(i + fl, p.sd) * PI * 2; var r = R * (0.3 + 0.6 * hs(i * 3 + fl, p.sd)); g.moveTo(x + cos(an) * r, y + 4 + sin(an) * r * 0.42); for (var j = 1; j < 4; j++) g.lineTo(x + cos(an) * r + (hs(j + i + fl, 5) - 0.5) * 14, y + 4 + sin(an) * r * 0.42 - j * 7); } g.stroke(); }
-  al(g, 1);
-} });
-X.kind('alphonse_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅에서 솟는 돌주먹 기둥: 아래팔 기둥 위에 손가락 마디가 위로 선 주먹
-  var S = p.s, up = out(f / 0.16), a = f < 0.6 ? 1 : (1 - f) / 0.4, i, T = [];
-  g.save(); g.beginPath(); g.rect(x - 40 * S, y + 4 - 140 * S, 80 * S, 140 * S); g.clip(); g.translate(x, y + 4 + (1 - up) * 62 * S); g.scale(S, S);
-  three(g, a, AL.r, AL.R, function (m) { pl(g, SFIST, m, 0, -30); });
-  al(g, a); g.strokeStyle = AL.R; g.lineWidth = 1.8; g.beginPath(); for (i = 0; i < 3; i++) { g.moveTo(-9.5 + i * 8, -57); g.lineTo(-9.5 + i * 8, -47); } g.moveTo(-6, -20); g.lineTo(2, -12); g.lineTo(-2, -4); g.stroke();
-  three(g, a, AL.r, AL.R, function (m) { g.beginPath(); g.ellipse(-2, -42, 13 * m, 4.5 * m, -0.1, 0, PI * 2); });
-  al(g, a); g.fillStyle = AL.u; g.fillRect(-15, -53, 6, 2); g.fillRect(-1, -58, 7, 2); g.fillRect(-10, -44, 12, 1.6);
-  g.restore();
-  for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2, r = (14 + 22 * out(f / 0.4)) * S; T.push(x + cos(an) * r - 4, y + 6 + sin(an) * r * 0.4, x + cos(an) * r, y + 6 + sin(an) * r * 0.4 - 10 * S * (1 - f), x + cos(an) * r + 4, y + 6 + sin(an) * r * 0.4); }
-  al(g, a); tri(g, T, AL.r); al(g, 1);
-} });
+// 박자와 배율은 여기에 두고 강철 팔은 rivetguard.js가 그린다.
 function alphonse(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.38, 0.62, 1.0], w: [0.26, 0.26, 0.48], k: U.km.alphonsex, desc: '피로 쓴 진에서 돌주먹을 세 번 솟구쳐 둘레 2칸 적에게 모두 310%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 내 방어가 10초 동안 30% 오른다. 약점: 체력이 90% 이상이면 세고 절반 아래면 약하다.' }
     : { beats: [0.4, 0.75], w: [0.45, 0.55], k: U.km.alphonse, desc: '연성진을 그리고 들이받은 뒤 땅에서 돌주먹을 솟구쳐 둘레 2칸 적에게 모두 240%, 한 칸 밀어낸다. 5초 동안 나를 노리게 한다. 약점: 체력이 90% 이상이면 세고 절반 아래면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'alphonse', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(big ? AL.e : AL.b).sfx('chant').light(c.ux, c.uy, 30, big ? AL.e : AL.b, 0.5, B[0]); c.fx('alphonse_circle', { x: c.ux, y: c.uy, r: big ? 46 : 40, red: big, dur: last(B) + 0.5 }); },
-    beat: function (c, i, L) {
-      var o = c.o, q = [0, 0, 0], k = 0;
-      c.hits(function (tx, ty) { q[0] += tx; q[1] += ty; q[2]++; c.burst(tx, ty - 0.2, [AL.r, AL.u, big ? AL.e : AL.b], c.lite ? 3 : 5, { spd: 50, up: 60, life: 0.5, grav: 160 }); }, 8);
-      q = q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy];
-      if (!L) { if (!c.calm) c.lunge(c.dx, c.dy); c.hits(function (tx, ty) { if (k++ < (c.lite ? 1 : 2)) c.fx('alphonse_fist', { x: tx, y: ty, s: 0.55, dur: 0.6 }); }, 8); c.boom('slam').shake(0.18); }
-      else { c.fx('alphonse_fist', { x: q[0], y: q[1], s: big ? 1.3 : 1, dur: big ? 1 : 0.85 }); c.boom('quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.06 : 0.04).light(q[0], q[1], 46, big ? AL.e : AL.p, 0.7, 0.3); c.fx('crack', { x: q[0], y: q[1] + 0.3, r: big ? 32 : 24, n: 7, c: AL.R, dur: 1.8 }); }
-    } });
 }
 U.km.alphonse = 1.06; U.km.alphonsex = 1.08;
 alphonse('w_alphonse', false); alphonse('w_alphonse_x', true);

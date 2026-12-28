@@ -194,29 +194,6 @@ function jinb(sid, big) {
     } });
 }
 
-// ───────── 마르코 · 푸른 불새가 날개로 둘레를 감싼다 / 동료를 등에 태우고 떠오른다 ─────────
-var MC = { blue: '#2ca8f0', deep: '#1454a8', pale: '#b8f0ff', gold: '#ffd048', gold2: '#ff9c28', core: '#f4feff' };
-X.kind('marc_bird', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 타오르는 푸른 날개, 금빛 볏, 길게 말린 세 꼬리
-  var el = f * p.dur, o = out(f * 4), up = p.up * X.ease(sg(f, 0.35,0.95)), a = min(1, f * 7) * min(1, (1 - f) * 5), fl = V.calmN ? 0.15 : sin(el * p.beat) * 0.34, s, i, k = kn(V, el, 14), wr = p.wrap ? X.ease(sg(el, 0.06,0.26)) * (1 - X.ease(sg(el, p.go - 0.1, p.go + 0.06))) : 0; put(g, x, y - 34 - up, p.sz * o, p.sz * o, 0, function () { for (i = -1; i <= 1; i++) { var P = []; for (var j = 0; j <= 9; j++) { var u = j / 9; P.push([i * (6 + u * 30) + sin(u * 6 - (V.calmN ? 0 : el * 7) + i) * 5,14 + u * 44 - (u > 0.75 ? (u - 0.75) * 44 : 0)]); } g.globalAlpha = a; bf(g, MC.gold2, P, function (v) { return 3.4 * (1 - v * 0.4); }); bf(g, MC.gold, P, function (v) { return 1.8 * (1 - v * 0.4); }); disc(g, MC.blue, P[9][0], P[9][1], 4.6); disc(g, MC.gold, P[9][0], P[9][1], 2); }
-    for (s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.translate(6,-4); g.rotate(-fl + wr * 1.75); [[MC.deep, 1.13,0.9],[MC.blue, 1,1],[MC.pale, 0.62,1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[0]; g.save(); g.scale(m[1], m[1]); g.beginPath(); g.moveTo(-4,6); g.quadraticCurveTo(14,-34,46,-40); for (i = 0; i < 6; i++) { var b = -0.72 + i * 0.36, l = 74 - i * 7 + hs(i + k, 3) * 9, e = b + 0.2; g.quadraticCurveTo(cos(b) * l * 0.7, sin(b) * l * 0.7 - 5, cos(b) * l, sin(b) * l); g.quadraticCurveTo(cos(e) * l * 0.72, sin(e) * l * 0.72, cos(e) * l * 0.56, sin(e) * l * 0.56); } g.quadraticCurveTo(12,24,-4,16); g.closePath(); g.fill(); g.restore(); }); g.globalAlpha = a; g.strokeStyle = MC.core; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 4; i++) { var c = -0.62 + i * 0.42; g.moveTo(cos(c) * 14, sin(c) * 14); g.lineTo(cos(c) * 40, sin(c) * 40); } g.stroke(); g.restore(); }
-    g.globalAlpha = a; poly(g, MC.deep, [[-10,-10],[0,-18],[10,-10],[9,10],[0,24],[-9,10]]); poly(g, MC.blue, [[-8,-9],[0,-15],[8,-9],[7,9],[0,20],[-7,9]]); poly(g, MC.gold, [[-4,2],[0,6],[4,2],[3,11],[0,17],[-3,11]]); disc(g, MC.deep, 0,-20,8,8.6); disc(g, MC.blue, 0,-20,6.6,7.2); for (i = -1; i <= 1; i++) poly(g, MC.gold, [[i * 3 - 2,-25],[i * 8 + sin(el * 9) * 1.5,-39 + Math.abs(i) * 4],[i * 3 + 2,-25]]); poly(g, MC.gold, [[-2.6,-18],[2.6,-18],[0,-10.4]]); disc(g, MC.core, -3,-21,1.5); disc(g, MC.core, 3,-21,1.5); }); g.globalAlpha = 1;
-} });
-X.kind('marc_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레로 번지는 푸른 불꽃 깃. 아픈 불이 아니라 낫는 불
-  var o = out(f * 2.2), a = f > 0.5 ? (1 - f) * 2 : 1, n = p.n, i, b, A = [], k = V.calmN ? 0 : f * p.dur * 10, r = p.r * (0.2 + 0.8 * o); for (i = 0; i < n; i++) A.push(i / n * PI * 2 + 0.2); A.sort(function (u, v) { return sin(u) - sin(v); }); A.forEach(function (b, i) { var h = p.h * (0.8 + 0.3 * sin(k + i * 2)), X1 = x + cos(b) * r, Y1 = y + 7 + sin(b) * r * 0.56, w = h * 0.3, bd = cos(b) * h * 0.5; [[MC.deep, 1.24,0.5],[MC.blue, 1,1],[MC.pale, 0.6,1],[i % 3 ? MC.core : MC.gold, 0.3,1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[0]; g.beginPath(); g.moveTo(X1 - w * m[1], Y1); g.quadraticCurveTo(X1 - w * 1.5 * m[1], Y1 - h * 0.5 * m[1], X1 + bd * m[1], Y1 - h * m[1]); g.quadraticCurveTo(X1 + w * 0.4 * m[1], Y1 - h * 0.45 * m[1], X1 + w * m[1], Y1); g.quadraticCurveTo(X1, Y1 + w * 0.9, X1 - w * m[1], Y1); g.fill(); }); }); g.globalAlpha = 1;
-} });
-X.kind('marc_heal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군의 몸을 감싸고 스며드는 작은 불꽃
-  var q = U.follow(V, p), a = sin(PI * f), i, k = V.calmN ? 0 : f * p.dur * 9; for (i = 0; i < 5; i++) { var X1 = q[0] + (i - 2) * 5.4, h = (13 + 5 * sin(k + i * 2)) * (1 - f * 0.4), Y1 = q[1] + 7 - f * 10; g.globalAlpha = a * 0.85; g.fillStyle = MC.blue; pts(g, [[X1 - 3.4, Y1],[X1 - 2.4, Y1 - h * 0.5],[X1 + 1, Y1 - h],[X1 + 3.4, Y1 - h * 0.4],[X1 + 3, Y1]]); g.fill(); g.fillStyle = i % 2 ? MC.gold : MC.core; pts(g, [[X1 - 1.6, Y1],[X1 + 0.6, Y1 - h * 0.6],[X1 + 1.6, Y1]]); g.fill(); } g.globalAlpha = 1;
-} });
-function marc(sid, big) {
-  reg(sid, 'marco', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1.3).castPose(MC.blue).sfx('fire'); },
-    beat: function (c) {
-      var o = c.o, x = o[0], y = o[1], go = big ? 1.12 : 0.76, Q = marks(c); c.shake(0.14).stop(0.03).light(x, y, 40, MC.blue, 0.7,0.6).sfx('swoosh').fx('marc_ring', { x: x, y: y, r: 34, n: 7, h: 16, dur: 0.46 }); Q.slice(0,6).forEach(function (q) { c.burst(q[0], q[1],[MC.blue, MC.pale, MC.gold], 3, { spd: 80, up: 40, life: 0.45, size: 2 }); }); c.at(0.08, function () { c.fx('marc_bird', { x: x, y: y, sz: big ? 1.12 : 0.86, up: big ? 40 : 8, wrap: 1, go: go - 0.08, beat: 8, dur: go + (big ? 0.75 : 0.5) }); });
-      [0.34, big ? 0.7 : 0.55].forEach(function (t) { c.at(t, function () { c.sfx('heal'); pals(c, 6).forEach(function (q) { c.fx('marc_heal', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: 0.6 }); }); }); });
-      c.at(go, function () { c.boom('heal').sfx('fireRoar').shake(big ? 0.32 : 0.22).stop(big ? 0.07 : 0.05).flash(MC.pale, big ? 0.09 : 0.06).light(x, y, 44, MC.blue, 0.85,0.6); if (big) c.wash(MC.blue, 0.1,0.9); c.fx('marc_ring', { x: x, y: y, r: big ? 64 : 48, n: c.lite ? 8 : big ? 13 : 11, h: big ? 34 : 25, dur: big ? 0.95 : 0.75 }); if (big) c.at(0.14, function () { c.fx('marc_ring', { x: x, y: y, r: 38, n: 7, h: 26, dur: 0.75 }); }); bits(c, x, y - 0.8, [MC.blue, MC.pale, MC.gold], big ? 22 : 14, { spd: 90, up: 90, grav: 40, life: 0.95, size: 2.4 }); });
-    } });
-}
-
 // ───────── 샬롯 카타쿠리 · 떡 고리에서 떨어지는 쫀득한 주먹 셋 / 땅까지 떡이 되어 일어선다 ─────────
 var KT = { mochi: '#fbf4ea', shade: '#dcc8bc', line: '#8c6c64', ink: '#2a2028', haki: '#3a2c3c', hakiL: '#7c6884', scarf: '#d8d0c8', hair: '#a83050', skin: '#e8b890', jam: '#e05878' };
 function gob(g, C, L) { g.fillStyle = C; puffs(g, L); }
@@ -269,5 +246,5 @@ function king(sid, big) {
 }
 
 edw('w_edward', false); edw('w_edward_x', true); erw('w_erwin', false); erw('w_erwin_x', true); rein('w_reiner', false); rein('w_reiner_x', true); armi('w_odysseus', false); armi('w_odysseus_x', true); hang('w_hange', false); hang('w_hange_x', true);
-sabo('w_sabo', false); sabo('w_sabo_x', true); jinb('w_jinbe', false); jinb('w_jinbe_x', true); marc('w_marco', false); marc('w_marco_x', true); kata('w_katakuri', false); kata('w_katakuri_x', true); king('w_king', false); king('w_king_x', true);
+sabo('w_sabo', false); sabo('w_sabo_x', true); jinb('w_jinbe', false); jinb('w_jinbe_x', true); kata('w_katakuri', false); kata('w_katakuri_x', true); king('w_king', false); king('w_king_x', true);
 })();

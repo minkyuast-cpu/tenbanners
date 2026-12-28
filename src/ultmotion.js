@@ -9,6 +9,15 @@ M.compact=function(v){return v.calmN||v.lite||v.lowFx||v.fxK<1;};
 M.beatBoundary=function(t){
   return t==='beat'||t==='ultPulse'||t==='skill'||t==='atk'||t==='zoneTick'||t==='seqEnd';
 };
+// 두 타 사이에 무기를 거두는 길이만 미리 잰다. 맞는 순간과 다음 표적은 반드시 사건에서 읽는다.
+M.beatTimes=function(s){
+  var list=[],t=s.tempo;
+  for(var i=0;i<s.beats.length;i++)for(var j=0;j<t.pieces[i];j++){
+    var part=D.ultPart({tempo:t,at:s.beats,bi:i,sub:j});
+    list.push(part?part.at:s.beats[i]);
+  }
+  return list;
+};
 // 중단된 기술의 자세와 어둠만 걷고, 다음 시전이나 다른 아군의 화면은 남겨 둔다.
 M.cancelPose=function(c,a){
   if(c.v&&c.v.cast&&c.v.cast!==a.cast)return;
@@ -37,6 +46,33 @@ M.bindCast=function(c,key,read,a){
 M.cancelCast=function(c){
   var a=c.motionState;
   if(a){a.cut=true;M.cancelPose(c,a);}
+};
+// 남아 있는 강화에만 옷과 무기를 붙인다. 그림은 전투 자료나 저장에 넣지 않는다.
+// 같은 종류의 다른 강화로 바뀌어도 예전 칼빛이 이어지지 않게 실제로 받은 가호를 기억한다.
+M.wear=function(c,key,draw,size){
+  var b=c.u.buffs[key];
+  if(!b||!(b.p>0))return;
+  M.wearWhile(c,function(a,w){return w.u.buffs[key]===b&&b.t>0&&b.p>0;},draw,size,b);
+};
+M.wearWhile=function(c,keep,draw,size,buff){
+  var w=c.V.vu[c.u.id];
+  if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
+};
+// 다른 사람이 나눠 준 날개는 내 기술로 입은 옷과 겹쳐 쓸 수 있다.
+M.worn=function(v,w,slot){
+  slot=slot||'attire';
+  var r=w[slot];
+  if(!r)return;
+  if(r.epoch!==v.wearEpoch||w.gone||w.u.dead||v.sim.result||!r.keep(r.a,w,v)){
+    w[slot]=null;return;
+  }
+  if(!w.u.veil)return r;
+};
+M.dress=function(g,r,w,v,x,y,front,spn,pose,step,scale){
+  g.save();
+  g.translate(x,y);g.scale(w.u.face<0?-scale:scale,scale);
+  r.draw(g,r.a,w,v,front,spn,pose,step);
+  g.restore();
 };
 var timing={ // 기본기 손짓, 각성 손짓, 마지막 박자 뒤 여백, 길이, 바닥에 그릴지
   rush:   ['draw strike trail','aim draw strike draw strike trail', .12,.65,0],

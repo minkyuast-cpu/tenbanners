@@ -5,15 +5,6 @@ var X=D.skfx,M=D.ultMotion,P=M.pen,B=D.stellar.brush;
 var place=P.place,poly=P.poly,oval=P.oval,stroke=P.stroke,ramp=P.ramp,out=P.out,sat=B.sat,pi=Math.PI;
 var ink='#181128',steel='#495478',blue='#208ed4',ice='#97ebff',white='#ffffeb',gold='#ffbf49';
 var wine='#8c1e34',red='#ec3325',fire='#ff791b',sun='#ffeb65';
-// 두 타 사이에 무기를 거두는 길이만 미리 잰다. 맞는 순간과 다음 표적은 반드시 사건에서 읽는다.
-function schedule(s){
-  var list=[],t=s.tempo;
-  for(var i=0;i<s.beats.length;i++)for(var j=0;j<t.pieces[i];j++){
-    var part=D.ultPart({tempo:t,at:s.beats,bi:i,sub:j});
-    list.push(part?part.at:s.beats[i]);
-  }
-  return list;
-}
 function read(c,events,i){
   var a=c.orbit,e=events[i],last=e.last,b={id:(e.ids||[])[0],at:c.V.gclk,axe:a.taps.length%2===1,hit:false};
   a.taps.push(b);a.tid=b.id;
@@ -42,7 +33,7 @@ function read(c,events,i){
       D.WI_FXH.con(c);
       c.dim(big?.48:.3).castPose(big?fire:ice);
       var from=c.e.from||[c.ux,c.uy];
-      var a=M.bindCast(c,'orbit',read,{big:big,tid:M.castTarget(c),plan:schedule(c.S),taps:[],hits:0,
+      var a=M.bindCast(c,'orbit',read,{big:big,tid:M.castTarget(c),plan:M.beatTimes(c.S),taps:[],hits:0,
         x:from[0]*16+8,y:from[1]*16+7,tx:c.cx*16+8,ty:c.cy*16+7});
       c.fx('ironOrbit',{a:a,x:from[0],y:from[1],x1:c.cx,y1:c.cy,dur:c.e.dur+.84});
     },cancel:M.cancelCast

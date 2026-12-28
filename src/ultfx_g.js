@@ -1,5 +1,5 @@
 // 명품 필살기 (g): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 기유 = 멎는 물결과 물의 용, 유타 = 등 뒤의 리카, 차해인 = 고리 짓는 칼춤과 백합, 트랭크스 = 지그재그 칼과 불덩이, 울버린 = 세 줄 발톱,
+//   저마다 실루엣이 하나씩: 유타 = 등 뒤의 리카, 차해인 = 고리 짓는 칼춤과 백합, 트랭크스 = 지그재그 칼과 불덩이, 울버린 = 세 줄 발톱,
 //   루크 = 빛의 부채, 스티브 = 튕기는 방패, 아라고른 = 깃발과 죽은 자들, 배트맨 = 망토와 박쥐 떼, 유중혁 = 깨지는 하늘
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -20,48 +20,10 @@ function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null;
 function bang(c, big, snd, x, y, col, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, col, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(col, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 
-// ───────── 기유 · 멎는 물결 ─────────
-var GI = { deep: '#123a6b', blue: '#3f8fe0', sky: '#a5dcff', pale: '#f0fbff' };
-function crest(g, w, h) { g.beginPath(); g.moveTo(-w * 1.5, 2); g.quadraticCurveTo(-w * 0.3, -h * 0.25, -w * 0.1, -h * 0.8); g.quadraticCurveTo(w * 0.5, -h * 1.25, w * 1.05, -h * 0.5); g.quadraticCurveTo(w * 0.5, -h * 0.8, w * 0.42, -h * 0.34); g.quadraticCurveTo(w * 0.6, 0, w * 1.2, 2); g.closePath(); g.fill(); }
-// 사방에서 밀려온 파도가 칼 앞에서 거울처럼 가라앉는다. 튀던 물방울도 그 자리에 멈춘다
-X.kind('giyu_still', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.hit), h = 27 * sin(PI * min(1, q * 0.62 + 0.08)) * (1 - Math.pow(q, 5)), R = p.r * (1.5 - 0.62 * X.ease(q)), a = min(1, q * 4), i, z, o = [], fd = 1 - u01((el - p.hit - 0.42) * 2.6), e = out((el - p.hit) * 3);
-  if (q < 1) { for (i = 0; i < 12; i++) o.push(i / 12 * PI * 2 + 0.26); o.sort(function (A, B) { return sin(A) - sin(B); });
-    o.forEach(function (z) { var s = cos(z) < 0 ? 1 : -1; g.save(); g.translate(x + cos(z) * R, y + 4 + sin(z) * R * 0.62); g.scale(s, 1); lay(g, a * 0.95, GI.blue, GI.pale, GI.blue, function (m) { crest(g, 12 * (0.7 + 0.3 * m), h * (0.78 + 0.22 * m)); }); g.fillStyle = GI.deep; crest(g, 8, h * 0.45); g.restore(); }); }
-  else { g.globalAlpha = fd * 0.4; g.fillStyle = GI.deep; g.beginPath(); g.ellipse(x, y + 4, p.r * 1.15, p.r * 0.74, 0, 0, 7); g.fill(); g.globalAlpha = fd * 0.85; g.fillStyle = GI.sky; for (i = 0; i < 5; i++) { g.save(); g.translate(x + (hs(i, 3) - 0.5) * p.r, y + 4 + (i - 2) * p.r * 0.24); lens(g, -p.r * 0.45 * e, p.r * 0.45 * e, 1); g.fill(); g.restore(); }
-    g.beginPath(); g.ellipse(x, y + 4, p.r * 1.15, p.r * 0.74, 0, 0, 6.2832); g.moveTo(x + p.r * 1.12, y + 4); g.ellipse(x, y + 4, p.r * 1.12, p.r * 0.71, 0, 0, -6.2832, true); g.fill(); g.fillStyle = W; g.globalAlpha = fd; g.save(); g.translate(x, y - 4); lens(g, -p.r * 1.5 * e, p.r * 1.5 * e, 2.6 * (1 - u01((el - p.hit) * 2)) + 0.5); g.fill(); g.restore(); }
-  for (i = 0; i < (p.lean ? 8 : 14); i++) { z = i * 2.4; var r = p.r * (0.35 + 0.8 * hs(i, 7)), up = (10 + 26 * hs(i, 9)) * out(q * 1.4) - 60 * Math.pow(u01((el - p.hit - 0.5) * 2.4), 2) * 0.6; g.globalAlpha = a * fd; g.fillStyle = i % 3 ? GI.sky : W; poly(g, [x + cos(z) * r, y - up - 3.4, x + cos(z) * r + 1.7, y - up, x + cos(z) * r, y - up + 2, x + cos(z) * r - 1.7, y - up]); }
-  g.globalAlpha = 1;
-} });
-// 돌수록 자라는 물의 용: 몸을 감고 올라가, 마지막에 풀려나며 쓸어 낸다
-X.kind('giyu_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.hit), b = out((el - p.hit) * 2.6), n = 44, m = Math.floor(n * (0.25 + 0.75 * q)), rot = p.s * (V.calmN ? q * 3 : el * 7.5), a = min(1, q * 6) * (1 - u01((el - p.hit - 0.25) * 2.8)), gr = 0.62 + 0.38 * q, i, z, P = [], S = [], cur, w = function (v) { return (1.5 + 9 * Math.pow(v, 0.8)) * gr; };
-  for (i = 0; i <= m; i++) { z = rot + p.s * i * 0.29; var v = i / n, R = (44 - 22 * v) * gr * (1 + 1.1 * b); P.push([x + cos(z) * R, y + 6 + sin(z) * R * 0.46 - 58 * v * gr * (1 - 0.75 * b), sin(z)]); }
-  for (i = 0; i <= m; i++) { if (!cur || (cur.f !== (P[i][2] > 0) && cur.p.length > 2)) { if (cur) cur.p.push(P[i]); cur = { f: P[i][2] > 0, p: [], i0: i }; S.push(cur); } cur.p.push(P[i]); }
-  S.sort(function (A, B) { return (A.f ? 1 : 0) - (B.f ? 1 : 0); });
-  S.forEach(function (s) { var k = s.p.length - 1, wd = function (mm, o) { return function (t) { return w((s.i0 + t * k) / n) * mm + (o || 0); }; }; if (k < 1) return; g.globalAlpha = a * (s.f ? 1 : 0.8); g.fillStyle = GI.pale; band(g, s.p, wd(1, 1.3)); g.fillStyle = GI.blue; band(g, s.p, wd(0.92)); g.fillStyle = GI.deep; band(g, s.p, wd(0.5)); g.fillStyle = GI.sky; band(g, s.p, wd(0.16)); });
-  var H = P[m], T = P[m - 1]; g.save(); g.translate(H[0], H[1]); z = Math.atan2(H[1] - T[1], H[0] - T[0]); g.rotate(z); g.scale(gr * 1.1, gr * 1.1 * (cos(z) < 0 ? -1 : 1)); g.globalAlpha = a;
-  function skull(o) { g.beginPath(); g.moveTo(-14, 8 + o); g.quadraticCurveTo(-16 - o, -9 - o, -2, -10 - o); g.quadraticCurveTo(6, -11 - o, 12, -6 - o); g.quadraticCurveTo(20, -8 - o, 27 + o, -4 - o); g.quadraticCurveTo(31 + o, 0, 26 + o, 3 + o * 0.5); g.lineTo(9, 2.5 + o * 0.5); g.lineTo(6, 5); g.lineTo(21 + o, 9 - o * 0.4); g.quadraticCurveTo(16, 14 + o, 4, 12 + o); g.quadraticCurveTo(-6, 13 + o, -14, 8 + o); g.fill(); }
-  g.fillStyle = GI.pale; skull(1.8); [[-5, -8, -30, -22, -11, -4], [0, -9, -16, -28, 5, -9], [-8, 9, -26, 19, -2, 11]].forEach(function (h) { poly(g, h); }); g.fillStyle = GI.blue; skull(0); poly(g, [-6, -7, -24, -18, -10, -4]);
-  g.fillStyle = GI.deep; poly(g, [8, 3, 25, 3.4, 20, 8.4, 5, 5]); g.fillStyle = GI.sky; g.beginPath(); g.moveTo(-10, 2); g.quadraticCurveTo(6, -5, 25, -2); g.quadraticCurveTo(8, 1, -10, 6); g.fill(); g.fillStyle = W; poly(g, [22, 3, 25, 3, 23.5, 7]); poly(g, [15, 3, 17.5, 3, 16, 6.4]); poly(g, [3, -7.5, 12, -4.6, 5, -3.2]); g.fillStyle = GI.deep; g.fillRect(6.5, -6, 2, 2);
-  g.strokeStyle = GI.pale; g.lineWidth = 1.2; g.beginPath(); g.moveTo(24, 0); g.quadraticCurveTo(34, -10, 20, -18); g.stroke();
-  g.restore(); g.globalAlpha = 1;
-} });
+// 기유의 피해 배분은 그대로 둔다. 그리기는 tideedge.js에서 실제 타격을 따라간다.
 function giyu(sid, big) {
-  var B = big ? [0.4, 0.6, 0.8, 1.0, 1.5] : [0.62], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 3.4], k: 1.24, desc: '돌수록 커지는 물의 용을 두르고 둘레 적을 네 번 벤 뒤 한꺼번에 쓸어 낸다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' } : { beats: B, w: [1], k: 1 })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'giyu', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(GI.blue).sfx(big ? 'swoosh' : 'chant').light(c.ux, c.uy, 40, GI.blue, 0.5, B[0]);
-      if (big) { c.pose('sink', 0.36, 4); c.fx('giyu_dragon', { x: c.ux, y: c.uy, s: c.s, hit: B[4], dur: B[4] + 0.6 }); }
-      else c.fx('giyu_still', { x: c.ux, y: c.uy, r: 42, hit: B[0], lean: c.lite, dur: B[0] + 0.95 });
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [GI.blue, GI.sky, W];
-      if (!last) { c.sfx('soroCut').shake(0.12 + i * 0.03); if (!c.calm) c.pose('spin', 0.18, 3); c.fx('uf_scar', { x: x + cos(i * 2.2) * 0.8, y: y + 0.4 + sin(i * 2.2) * 0.6, a: i * 2.2, len: 26, w: 1.4, c: GI.blue, c2: GI.sky, grow: 0.08, dur: 0.9 }); chips(c, cols); return; }
-      if (big) { bang(c, true, 'quakeHit', x, y, GI.sky, cols, -PI / 2, 3); c.wash(GI.deep, 0.1, 0.9); c.fx('shock', { x: x, y: y + 0.2, r0: 14, r: 62, w: 6, c: GI.sky, dust: GI.blue, dur: 0.55 }); c.fx('stain', { x: x, y: y + 0.3, r: 34, c: GI.deep, c2: GI.blue, dur: 1.6 }); }
-      else { c.boom('yoruTick').stop(0.07).light(x, y, 44, GI.pale, 0.6, 0.35); c.ring(x, y + 0.2, 46, GI.sky, { d: 0.12, dur: 0.8 }).ring(x, y + 0.2, 30, GI.pale, { d: 0.3, dur: 0.8 }); c.hits(function (hx, hy) { c.fx('uf_slit', { x: hx, y: hy, lx: hx, ly: hy, jx: 0, jy: -2, a: 0, len: 30, w: 1.7, core: W, c: GI.sky, dur: 0.6 }); }, 6); }
-    } });
+  var B = big ? [0.4, 0.6, 0.8, 1.0, 1.5] : [0.62];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 3.4], k: 1.24, desc: '물살을 감아 둘레 적을 점점 빠르게 벤다. 마지막 두 칼에 큰 힘을 싣는다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' } : { beats: B, w: [1], k: 1 });
 }
 giyu('w_giyu', false); giyu('w_giyu_x', true);
 

@@ -83,7 +83,7 @@ function bless(V,p,e) {
     if(marks[i].time===0 && marks[i].rank>=rank)return;
     marks.splice(i,1);break;
   }
-  if(marks.length<12 && V.onScreen(w.x,w.y))marks.push({id:e.id,b:b,k:e.s,rank:rank,time:0,c:p.light,hue:p.hue});
+  if(marks.length<12 && V.onScreen(w.x,w.y))marks.push({id:e.id,caster:p.caster,b:b,k:e.s,rank:rank,time:0,c:p.light,hue:p.hue});
 }
 A.read=function(V,events) {
   if (V.lite||V.calmN||!V.sim||!V.vu) return;
@@ -218,6 +218,8 @@ A.draw=function(V,g,layer) {
   }
   if(layer===1)for(i=0;i<V.blessings.length;i++){
     m=V.blessings[i];v=V.vu[m.id];
+    // 같은 강화가 몸과 무기에 보이는 동안만 발밑 문장이 옷을 가리지 않게 한다.
+    if(v&&v.attire&&m.caster===m.id&&v.attire.buff===m.b&&D.ultMotion.worn(V,v))continue;
     if(v&&V.onScreen(v.x,v.y))emblem(g,v,m);
   }
 };

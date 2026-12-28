@@ -195,9 +195,12 @@ X.kind('wingSeals',{L:1,draw:function(g,p,f,time,v){
 }});
 M.solo.valkyrie={floor:1,delay:.04,span:.87,
   scene:function(g,p){
-    var a=p.ranks;if(!a||a.cut||a.end!=null)return;
+    var a=p.ranks;if(!a||a.cut)return;
+    // 기본 창은 첫 화면을 그리기 전에 이미 맞는다. 창끝을 따라 흰 자국을 거둔다.
+    if(a.end!=null&&a.big)return;
+    var t=a.big?0:ramp(p.h);
     place(g,a.x,a.y,a.r,1);
-    stroke(g,0,0,a.len,0,0,4,blue,ice);g.restore();
+    stroke(g,a.len*t,0,a.len,0,0,4*(1-t),blue,ice);g.restore();
   },
   draw:function(g,p,t,v){
     var a=p.ranks;if(!a||a.cut||a.end==null)return;

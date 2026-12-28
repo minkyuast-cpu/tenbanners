@@ -254,7 +254,7 @@ X.Ctx = Ctx;
 function skErr(x, id) { X.stat.err++; X.lastErr = id + ': ' + (x && x.message); if (DS.loopErr) DS.loopErr(x, 'skfx:' + id); else if (typeof console !== 'undefined') console.error('skfx ' + id, x); }
 
 // ───────── 화면(View)에 얹는 것 ─────────
-VP.skReset = function () { this.scenes = []; this.blessings = []; this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this.gclk = null; this.gdt = 0; };
+VP.skReset = function () { this.wearEpoch = (this.wearEpoch || 0) + 1; this.scenes = []; this.blessings = []; this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this.gclk = null; this.gdt = 0; };
 // 게임 시계: 엔진 시간 + 아직 틱이 안 된 몫 — 멈춤 · 배속 · 느려짐을 그대로 따른다 (프레임마다 사건을 받기 전에 한 번)
 VP.skClock = function () {
   var s = this.sim, g = s ? s.t + (s.acc || 0) : 0;

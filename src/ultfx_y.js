@@ -1,5 +1,5 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔, 쵸파 = 커지는 순록,
+//   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔,
 //   구미호 = 아홉 꼬리와 구슬, 프랑키 = 날아가는 쇠주먹, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -83,29 +83,6 @@ both(function (big) {
   reg('schweitzer', big, {
     cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(WY.brass).sfx('ready').light(c.ux, c.uy - 1, 42, WY.warm, 0.45, 0.6); },
     beat: function (c) { var x = c.ux, y = c.uy; c.fx('winry_arm', { x: x, y: y, big: big, dur: big ? 1.8 : 1.6 }); [0.24, 0.34, 0.44, 0.54].forEach(function (t) { c.at(t, function () { c.sfx('guard').shake(0.06); }); }); c.at(0.6, function () { c.boom('shieldUp').shake(0.14).light(x, y - 2, 40, WY.spark, 0.6, 0.25).spray(x + 0.7, y - 2.4, [WY.spark, WY.brass], 10, -PI / 2, 2, { spd: 90, up: 30, life: 0.5, grav: 150, size: 2 }); }); c.at(0.78, function () { c.boom('heal'); }); gift(c, 0.66, [WY.brass, WY.warm, WY.steel], function (ax, ay) { c.fx('winry_bolt', { x: ax, y: ay, dur: 0.85 }); }); }
-  });
-});
-
-// ───────── 쵸파 · 커지는 순록 ─────────
-var CP = { fur: '#8a5a38', dark: '#4a2c1a', light: '#c99a6a', cream: '#f2dcb8', horn: '#d8b684', horn2: '#8a6a42', hat: '#f07fa8', hat2: '#c24a7a', nose: '#4f9be8', ball: '#ffd23a', ball2: '#e08a1a', pale: '#fff6d0', ink: '#221410', green: '#7fe08a' };
-function reindeer(g, m) {      // 순록: m = 0 작고 둥근 몸 ~ 1 털이 곤두선 큰 몸
-  var sh = 19 + 21 * m, h = 34 + 22 * m, i, hd = 15 - 2 * m, hy = -h - 7; [-1, 1].forEach(function (s) { g.strokeStyle = CP.horn2; g.lineCap = 'round'; [[CP.horn2, 5], [CP.horn, 2.8]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1] * (0.8 + 0.5 * m); g.beginPath(); g.moveTo(s * hd * 0.6, hy - 7); g.quadraticCurveTo(s * (hd + 9 + 9 * m), hy - 12, s * (hd + 9 + 10 * m), hy - 27 - 8 * m); g.moveTo(s * (hd + 5 + 5 * m), hy - 14); g.lineTo(s * (hd + 16 + 10 * m), hy - 17 - 3 * m); g.moveTo(s * (hd + 9 + 8 * m), hy - 20); g.lineTo(s * (hd + 1 + 4 * m), hy - 28 - 6 * m); g.stroke(); }); g.lineCap = 'butt'; });
-  [[CP.dark, 1.06], [CP.fur, 0.95]].forEach(function (C) { var k = C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-sh * 0.5 * k, -h * k); for (i = 0; i <= 6; i++) { var t = i / 6, X0 = sh * k * (0.62 + 0.5 * sin(PI * min(1, t * 1.15 + 0.1))); g.lineTo(-X0 - (i % 2 ? 5 * m : 0), -h * k + (h + 5) * t); } g.lineTo(-sh * 0.25, 6); g.lineTo(0, 0); g.lineTo(sh * 0.25, 6); for (i = 6; i >= 0; i--) { t = i / 6; X0 = sh * k * (0.62 + 0.5 * sin(PI * min(1, t * 1.15 + 0.1))); g.lineTo(X0 + (i % 2 ? 5 * m : 0), -h * k + (h + 5) * t); } g.lineTo(sh * 0.5 * k, -h * k); g.closePath(); g.fill(); }); ball(g, CP.light, 0, -h * 0.42, sh * 0.6, h * 0.34);
-  [-1, 1].forEach(function (s) { var X1 = s * (sh + 7 + 7 * m), Y1 = -h * 0.36 + 10 * m; g.lineCap = 'round'; [[CP.dark, 11 + 9 * m], [CP.fur, 8 + 7.6 * m]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(s * sh * 0.8, -h * 0.84); g.quadraticCurveTo(s * (sh + 9 + 9 * m), -h * 0.76, X1, Y1); g.stroke(); }); g.lineCap = 'butt'; ball(g, CP.dark, X1, Y1 + 3, 6 + 5 * m); });
-  ball(g, CP.dark, 0, hy, hd + 1.4, hd * 0.94 + 1.4); ball(g, CP.fur, 0, hy, hd, hd * 0.94); ball(g, CP.cream, 0, hy + 5, hd * 0.66, hd * 0.48); ball(g, CP.ink, 0, hy + 1.6, 3.9, 3.2); ball(g, CP.nose, 0, hy + 1.4, 3, 2.4); if (m < 0.5) { ball(g, CP.ink, -6, hy - 2, 2.2, 3); ball(g, CP.ink, 6, hy - 2, 2.2, 3); g.strokeStyle = CP.ink; g.lineWidth = 1.2; g.beginPath(); g.arc(0, hy + 6, 4, 0.3, 2.8); g.stroke(); } else { col(g, CP.pale, [-9, hy - 6, -2.4, hy - 2, -8, hy - 0.4]); col(g, CP.pale, [9, hy - 6, 2.4, hy - 2, 8, hy - 0.4]); col(g, CP.ink, [-6, hy + 6, 6, hy + 6, 4, hy + 11, -4, hy + 11]); col(g, W, [-5, hy + 6, -2, hy + 6, -3.6, hy + 10]); col(g, W, [5, hy + 6, 2, hy + 6, 3.6, hy + 10]); }
-  ball(g, CP.hat2, 0, hy - hd * 0.62, hd * 1.1, 3.6); box(g, CP.hat, -hd * 0.74, hy - hd * 0.62 - 12, hd * 1.48, 11.6); ball(g, CP.hat, 0, hy - hd * 0.62 - 12, hd * 0.74, 3); box(g, CP.hat2, -hd * 0.74, hy - hd * 0.62 - 4, hd * 1.48, 2.6);
-}
-// 노란 알을 던져 깨물면 몸이 두근, 두근, 두근 세 번에 걸쳐 커진다. 각성은 산만 한 몸이 발을 구른다
-X.kind('chopper_grow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), i, m = 0, sz = 0.55, Y = y - 16, q = u01(el / 0.24); p.st.forEach(function (S) { var u = u01((el - S[0]) * 8); if (u > 0) { m += (S[1] - m) * u; sz += (S[2] - sz) * (u + 0.35 * sin(PI * u)); } }); var hop = V.calmN ? 0 : p.st.reduce(function (v, S) { var b = el - S[0]; return b > 0 && b < 0.13 ? sin(b / 0.13 * PI) * 5 : v; }, 0); if (p.big) { g.globalAlpha = a * 0.2; ball(g, CP.ball, x, Y - 44, 66 * u01(el * 2), 60 * u01(el * 2)); } at(g, x, Y - hop, 0, [sz, sz], function () { g.globalAlpha = a * (p.big ? 0.94 : 1); reindeer(g, m); });
-  if (q < 1) { var X0 = x + p.s * 30 * (1 - q), Y0 = Y - 27 - 44 * sin(PI * (0.25 + 0.75 * q)); g.globalAlpha = 1; ball(g, CP.ball2, X0, Y0, 6.4); ball(g, CP.ball, X0 - 0.6, Y0 - 0.8, 5.2); ball(g, CP.pale, X0 - 2, Y0 - 2.4, 1.8); g.fillStyle = CP.pale; star(g, X0, Y0, 11); } p.st.forEach(function (S) { var b = el - S[0]; if (b < 0 || b > 0.4) return; g.globalAlpha = a * (1 - b * 2.5); g.fillStyle = CP.ball; ring(g, x, Y - 24 * S[2], 26 * S[2] + 90 * b, 24 * S[2] + 80 * b, 2.6); }); g.globalAlpha = 1;
-} });
-X.kind('chopper_kit', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 5), a = X.env(f, 0.08, 0.3), Y = y - 15 - 5 * u; at(g, x, Y, V.calmN ? 0 : 0.14 * sin(f * 12), u, function () { g.globalAlpha = a; box(g, CP.hat2, -7.4, -5.4, 14.8, 11.4); box(g, W, -6.4, -4.4, 12.8, 9.4); g.strokeStyle = CP.hat2; g.lineWidth = 1.4; g.strokeRect(-3, -8, 6, 3); box(g, '#4fc06a', -1.4, -3, 2.8, 7); box(g, '#4fc06a', -3.6, -0.9, 7.2, 2.8); }); g.globalAlpha = 1; } });
-both(function (big) {
-  var ST = big ? [[0.26, 0.35, 0.72], [0.4, 0.7, 0.9], [0.54, 1, 1.12]] : [[0.26, 0.2, 0.68], [0.4, 0.45, 0.76], [0.54, 0.75, 0.84]];
-  reg('chopper', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(CP.ball).pose('hop', 0.3, 6).sfx('charge').light(c.ux, c.uy - 1, 42, CP.ball, 0.45, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.fx('chopper_grow', { x: x, y: y, s: c.s, big: big, st: ST, dur: big ? 1.85 : 1.6 }); ST.forEach(function (S, i) { c.at(S[0], function () { c.boom('heart').shake(0.1 + 0.07 * i); }); }); if (big) c.at(0.66, function () { c.boom('slam').shake(0.42).stop(0.06); c.fx('shock', { x: x, y: y + 0.2, r0: 10, r: 62, w: 4, c: CP.ball, dust: CP.light, dur: 0.55 }); c.fx('crack', { x: x, y: y + 0.4, r: 32, n: 8, c: CP.ball, dur: 1.6 }); }); c.at(0.78, function () { c.boom('heal'); }); gift(c, 0.7, [CP.green, CP.pale, CP.hat], function (ax, ay) { c.fx('chopper_kit', { x: ax, y: ay, dur: 0.85 }); }); }
   });
 });
 

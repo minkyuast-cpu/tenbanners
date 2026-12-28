@@ -1,5 +1,5 @@
 // 명품 필살기 (w): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   나이트 킹 · 다스 몰 · 세일러 새턴 · 자타나 · 스네이프 · 맥고나걸 · 벨라트릭스 · 레이븐 · 갈라드리엘 · 드라큘라. 사람마다 한 장면을 따로 그린다
+//   나이트 킹 · 다스 몰 · 세일러 새턴 · 자타나 · 스네이프 · 맥고나걸 · 벨라트릭스 · 갈라드리엘 · 드라큘라. 사람마다 한 장면을 따로 그린다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -286,34 +286,6 @@ function bellatrix(sid, big) {
     } });
 }
 bellatrix('w_bellatrix', false); bellatrix('w_bellatrix_x', true);
-
-// ───────── 레이븐 · 감춰 둔 마음 / 네 개의 붉은 눈 ─────────
-//   보통: 등 뒤로 검은 망토 같은 큰 까마귀가 날개를 펴며 피어나고, 박자에 둘레를 발톱처럼 할퀸다. 각성: 까마귀 머리에 붉은 눈 넷이 켜지고 그림자가 더 크다
-var RV = { ink: '#120a1e', vio: '#5a2a8a', rim: '#a86ae8', red: '#ff2a2a', claw: '#d8c8ff' };
-X.kind('rv_bird', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날개를 편 검은 까마귀 (앞모습) → 할퀸 뒤 흩어진다
-  var el = f * p.dur, up = out(u01(el / 0.3)), go = u01((el - p.tb) / 0.4), a = (1 - go) * 0.92, fl = V.calmN ? 0 : sin(el * 7) * 0.1, k = p.sz * up * (1 + go * 0.4);
-  frame(g, x, y - 20, 0, function () { g.scale(k, k); g.globalAlpha = a;
-    for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.fillStyle = RV.ink; pg(g, [[3, -6], [16, -18], [34, -22], [44, -14], [36, -12], [42, -4], [32, -4], [36, 4], [24, 2], [8, 8]]); g.fill(); g.strokeStyle = RV.rim; g.lineWidth = 1; g.stroke(); g.restore(); }
-    g.fillStyle = RV.ink; pg(g, [[0, -16], [7, -8], [5, 14], [-5, 14], [-7, -8]]); g.fill(); g.beginPath(); g.arc(0, -15, 6, 0, TAU); g.fill(); pg(g, [[-2, -13], [0, -6], [2, -13]]); g.fill();
-    if (p.m) { dot(g, -3, -17, 1.3, RV.red, a); dot(g, 3, -17, 1.3, RV.red, a); dot(g, -2.2, -13.5, 1.1, RV.red, a); dot(g, 2.2, -13.5, 1.1, RV.red, a); dot(g, 0, -15, 9, RV.red, a * 0.2); }
-    else { dot(g, -2.5, -16, 1.2, W, a); dot(g, 2.5, -16, 1.2, W, a); } });
-  g.globalAlpha = 1;
-} });
-X.kind('rv_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둘레를 할퀴는 세 줄 발톱 자국
-  var q = out(f * 6), a = f < 0.4 ? 1 : (1 - f) / 0.6, n = p.lean ? 3 : 5, i, j;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.3; frame(g, x + cos(t) * 18, y - 6 + sin(t) * 8, t + PI / 2, function () { g.globalAlpha = a; g.strokeStyle = RV.claw; g.lineWidth = 1.8;
-    g.beginPath(); for (j = -1; j <= 1; j++) { g.moveTo(j * 4 - 8 * q, -6 * q); g.quadraticCurveTo(j * 4, 0, j * 4 + 8 * q, 6 * q); } g.stroke(); }); }
-  g.globalAlpha = 1;
-} });
-function raven(sid, big) {
-  ult(sid, big, 'raven', { col: RV.vio, pose: 'rise', snd: 'dark',
-    beat: function (c, i, last, T, B, L) {
-      if (!last) { c.fx('rv_bird', { x: c.ux, y: c.uy, sz: big ? 1.3 : 1, m: big ? 1 : 0, tb: B[L] - B[0], dur: B[L] + 0.4 }); c.sfx('dark'); if (big) c.wash(RV.ink, 0.08, 1); return; }
-      c.fx('rv_claw', { x: c.ux, y: c.uy, lean: c.lite, dur: 0.6 }); c.sfx('slash').shake(big ? 0.36 : 0.26).stop(0.06).light(c.ux, c.uy, 56, RV.rim, 0.6, 0.4);
-      c.hits(function (x, y) { c.burst(x, y - 0.4, [RV.claw, RV.vio, RV.ink], 5, { spd: 60, up: 20, life: 0.4 }); }, 8);
-    } });
-}
-raven('w_raven', false); raven('w_raven_x', true);
 
 // ───────── 갈라드리엘 · 별빛 병 / 거울 속의 내일 ─────────
 //   보통: 작은 유리병을 높이 들면 그 안의 별이 하얗게 피어 여덟 갈래로 반짝이고, 별빛 조각이 아군마다 내려앉는다. 각성: 발밑에 은빛 물동이 거울이 둥글게 비치고, 물결 위로 별빛이 흔들린다

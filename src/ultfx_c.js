@@ -1,5 +1,5 @@
 // 명품 필살기 (c): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 열 명: 이순신 · 헐크 · 아카이누 · 키자루 · 센고쿠 · 관우 · 성진우 · 뱌쿠야 · 카이도 · 흰 수염. 저마다 다른 물질(물, 땅, 용암, 빛, 금빛, 칼바람, 그림자, 꽃잎, 번개, 금 가는 하늘)이 산다.
+//   맡은 열 명: 이순신 · 헐크 · 아카이누 · 키자루 · 센고쿠 · 관우 · 성진우 · 뱌쿠야 · 카이도 · 흰 수염. 저마다 다른 물질(물, 땅, 용암, 빛, 금빛, 칼바람, 그림자, 꽃잎, 번개, 파도)이 산다.
 //   엔진의 세기(겨눔 · 거리 · 상태 · 게이지)는 그대로 두고, 이미 박자가 있으면 그 박자에 그림을 맞춘다. 한 방을 나눌 때만 U.combo 로 박자를 만든다 (tools/skdmg.js 로 0.97~1.05배).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -431,53 +431,10 @@ function kaido(sid, big) {
 U.km.kaido = 1.06; U.km.kaidox = 1.1;
 kaido('w_kaido', false); kaido('w_kaido_x', true);
 
-// ───────── 흰 수염 · 바다를 흔드는 주먹 / 등에는 상처가 없다 ─────────
-//   공기 방울 속 주먹, 유리처럼 금 가는 하늘
-var HC = { w: '#ffffff', p: '#e8f4ff', b: '#8ac8ff', d: '#2a3a5a' };
-var HFIST = [[-8, -9], [0, -11], [6, -11], [10, -9], [13, -8], [15, -5], [15, -1], [15, 3], [13, 7], [8, 9], [2, 9], [-2, 6], [-8, 8], [-20, 6], [-20, -6]];
-X.kind('hector_orb', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 내지르는 주먹과 그 둘레의 떨리는 공기 방울
-  var r = 6 + 9 * out(f / 0.8), j = V.calmN ? 0 : sin(time * 60) * 1.2, a = f < 0.85 ? min(1, f / 0.15) : (1 - f) / 0.15, pu = u01((f - 0.75) / 0.2), S = p.big ? 0.8 : 0.7;
-  frame(g, x + p.s * (10 + pu * 10) + j, y - 10, p.s < 0 ? PI : 0, function () {
-    g.globalAlpha = a * 0.22; g.fillStyle = HC.p; g.beginPath(); g.arc(4, 0, r * 1.25, 0, PI * 2); g.fill();
-    g.globalAlpha = a; g.strokeStyle = HC.w; g.lineWidth = 2.2; g.beginPath(); g.arc(4, 0, r, 0, PI * 2); g.stroke(); g.strokeStyle = HC.b; g.lineWidth = 1.2; g.beginPath(); g.arc(4, 0, r * 0.7, 0, PI * 2); g.stroke();
-    g.scale(S, S); three(g, a, '#e8c8a0', '#6a4a3a', function (m) { pl(g, HFIST, m); }); g.fillStyle = '#6a4a3a'; for (var i = 0; i < 3; i++) g.fillRect(9, -5 + i * 4.4, 5, 1.2); g.fillRect(-1, 1, 7, 1.4);
-  });
-  g.globalAlpha = 1;
-} });
-X.kind('hector_crack', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에 번지는 금: 길이가 다른 갈래와 그 사이의 짧은 금
-  var R = p.r * out(f / 0.15), a = f < 0.45 ? 1 : (1 - f) / 0.55, n = 11, i, j, q, an, r, P = [];
-  for (i = 0; i < n; i++) { an = i / n * PI * 2 + hs(i, p.sd) * 0.45; r = R * (0.45 + 0.55 * hs(i + 20, p.sd)); var pts = [[0, 0]]; for (j = 1; j <= 4; j++) pts.push([cos(an + (hs(i * 4 + j, p.sd) - 0.5) * 0.5) * r * j / 4, sin(an + (hs(i * 4 + j, p.sd) - 0.5) * 0.5) * r * j / 4 * 0.8]); P.push(pts); }
-  frame(g, x, y, 0, function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = HC.p; g.beginPath(); g.arc(0, 0, R * 0.35, 0, PI * 2); g.fill();
-    for (q = 0; q < 2; q++) {
-      g.globalAlpha = a; g.strokeStyle = q ? HC.w : HC.d; g.lineWidth = q ? 1.6 : 4.4; g.beginPath();
-      P.forEach(function (pts, i) { g.moveTo(0, 0); for (j = 1; j < pts.length; j++) g.lineTo(pts[j][0], pts[j][1]); var k = 1 + Math.floor(hs(i + 40, p.sd) * 2), b = P[(i + 1) % n]; if (hs(i + 60, p.sd) > 0.35) { g.moveTo(pts[k][0], pts[k][1]); g.lineTo((pts[k][0] + b[k + 1][0]) / 2, (pts[k][1] + b[k + 1][1]) / 2); } });
-      g.stroke();
-    }
-    var sh = u01((f - 0.1) / 0.6); if (sh > 0 && sh < 1) for (i = 0; i < (p.lean ? 4 : 8); i++) { an = hs(i, p.sd + 7) * PI * 2; g.globalAlpha = a * (1 - sh); fp(g, [cos(an) * R * (0.3 + sh), sin(an) * R * (0.3 + sh) * 0.8 + sh * sh * 30, cos(an) * R * (0.3 + sh) + 4, sin(an) * R * (0.3 + sh) * 0.8 + sh * sh * 30 + 2, cos(an) * R * (0.3 + sh) + 1, sin(an) * R * (0.3 + sh) * 0.8 + sh * sh * 30 + 5], i % 2 ? HC.w : HC.b); }
-  });
-  g.globalAlpha = 1;
-} });
+// 한 방의 박자는 여기서 만들고 창과 물결은 breakwater.js가 맡는다.
 function hector(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
-  if (!S.beats) U.combo(sid, { beats: [big ? 0.42 : 0.36], w: [1], k: 1 });      // 한 방 그대로, 주먹을 모을 틈만 둔다
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'hector', own: 1,
-    cast: function (c) {
-      con(c); var s = c.dx < -0.01 ? -1 : 1; c.o = [c.ux, c.uy, s];
-      c.dim(1.4).castPose(HC.b).sfx('quakeHit').light(c.ux, c.uy, 30, HC.b, 0.5, 0.4); if (!c.calm) c.pose('back', 0.3, big ? 6 : 4);
-      c.fx('hector_orb', { x: c.ux, y: c.uy, s: s, big: big, dur: big ? 0.5 : 0.44 });
-      if (big) c.at(0.1, function () { c.fx('hector_orb', { x: c.ux, y: c.uy, s: -s, big: 1, dur: 0.38 }); });
-    },
-    beat: function (c) {
-      var o = c.o, px = o[0] + o[2] * 1.6;
-      if (!c.calm) c.lunge(o[2], 0);
-      c.fx('hector_crack', { x: px, y: o[1] - 0.6, r: big ? 92 : 76, lean: c.lite, dur: big ? 1 : 0.85 });
-      if (big) c.at(0.18, function () { c.fx('hector_crack', { x: o[0] - o[2] * 1.6, y: o[1] - 0.4, r: 64, lean: c.lite, dur: 0.8 }); c.sfx('quakeHit').shake(0.3); });
-      c.boom('quakeHit').shake(big ? 0.55 : 0.38).stop(big ? 0.08 : 0.05).light(px, o[1], 50, HC.w, 0.8, 0.35);
-      c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 36 : 28, n: 9, c: HC.d, dur: 2.2 }); c.ring(o[0], o[1], big ? 46 : 36, HC.b, { dur: 0.6 });
-      if (big) c.wash(HC.d, 0.08, 0.8);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [HC.w, HC.b, HC.d], c.lite ? 3 : 6, { spd: 60, up: 40, life: 0.5 }); }, 8);
-    } });
+  if (!S.beats) U.combo(sid, { beats: [big ? 0.42 : 0.36], w: [1], k: 1 });
 }
 hector('w_hector', false); hector('w_hector_x', true);
 })();

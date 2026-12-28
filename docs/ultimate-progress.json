@@ -93,5 +93,13 @@
   {"id":"storm","cls":"fly","version":"8.7.27"},
   {"id":"boromir","cls":"inf","version":"8.7.27"},
   {"id":"riza","cls":"arc","version":"8.7.27"},
-  {"id":"edward","cls":"pike","version":"8.7.27"}
+  {"id":"edward","cls":"pike","version":"8.7.27"},
+  {"id":"giyu","cls":"inf","version":"8.7.28"},
+  {"id":"hector","cls":"pike","version":"8.7.28"},
+  {"id":"raven","cls":"sha","version":"8.7.28"},
+  {"id":"chopper","cls":"mon","version":"8.7.28"},
+  {"id":"alphonse","cls":"mar","version":"8.7.28"},
+  {"id":"ran","cls":"cle","version":"8.7.28"},
+  {"id":"gandalf","cls":"mag","version":"8.7.28"},
+  {"id":"marco","cls":"fly","version":"8.7.28"}
 ]

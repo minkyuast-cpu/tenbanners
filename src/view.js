@@ -2158,6 +2158,8 @@ V.drawUnit = function (g, v) {
   // r11 gfx: 아군은 옷차림(장비·나이)을 입힌 이름 — 1초에 한 번만 다시 읽는다. bearer = 깃발을 든 사람(4.0 u.flag, 없으면 지휘관)
   var spn = sp[0]; if ((u.side === 'ally' || u.arSide) && !sp[1] && DS.unitSpriteName) { if (!v.dn || t - v.dnT > 1) { try { v.dn = DS.unitSpriteName(u.arSide ? Object.assign(Object.create(u), { side: 'ally' }) : u); } catch (e0) { v.dn = sp[0]; } v.dnT = t; } spn = v.dn; }
   var BZ = v.bz = DS.wiBodyOf ? DS.wiBodyOf(spn) : 1;      // 6.6.0 덩치 (bodysize.js)
+  var wear = v.attire && DS.ultMotion.worn(this, v);
+  if (wear && wear.size) BZ = v.bz = BZ * wear.size(wear.a, v, this);
   var bearer = u.flag != null ? !!u.flag : cmd;
   var lx = 0, ly = 0, K = '#1b1626';
   if (v.lunge) { var q = Math.sin(v.lunge.t * Math.PI) * 4; lx = v.lunge.dx * q; ly = v.lunge.dy * q; }
@@ -2280,6 +2282,12 @@ V.drawUnit = function (g, v) {
     var ec2 = DS.spriteCanvas(spn, sp[1], { flip: u.face < 0, tint: u.nmk ? '#ff4d6d' : u.elite != null || u.pitElite ? '#ff9a3c' : '#ffd84a', hd: 1, step: step, pose: pose }), ex2 = Math.round(px + lx), ey2 = Math.round(py - 2 + ly + bob), ew2 = lwOf(ec2);
     g.globalAlpha = v.alpha * (0.4 + 0.25 * Math.sin(t * 4)); if (ec2.art) g.drawImage(rimOf(ec2), ex2 - 1, ey2 - 1, ew2 + 2, ew2 + 2); else { g.drawImage(ec2, ex2 - 1, ey2, ew2, ew2); g.drawImage(ec2, ex2 + 1, ey2, ew2, ew2); g.drawImage(ec2, ex2, ey2 - 1, ew2, ew2); g.drawImage(ec2, ex2, ey2 + 1, ew2, ew2); } g.globalAlpha = v.alpha;      // 2.15.0: 새 그림은 미리 부풀린 테 한 장
   }
+  // 같은 발밑에서 뒤와 앞을 나눠 그린다. 피격, 걸음, 몸집을 따라가고 체력 글씨는 마지막에 둔다.
+  var borrowed = v.borrowed && DS.ultMotion.worn(this, v, 'borrowed');
+  var dressed = (wear || borrowed) && !cpOn && !white && dq < 0, clad = dressed && wear;
+  var clothScale = dressed ? (big ? (merc ? 1.32 : 1.5) : merc ? 13/16 : 1) : 1;
+  if (dressed && borrowed) DS.ultMotion.dress(g, borrowed, v, this, sX+8, sY+16, false, spn, pose, step, clothScale);
+  if (clad) DS.ultMotion.dress(g, wear, v, this, sX+8, sY+16, false, spn, pose, step, clothScale);
   var sq = dq >= 0.3 && !boss ? 1 - (dq - 0.3) / 0.7 * 0.8 : 1;
   if (big) {
     var bs = merc ? 0.88 : 1, bx0 = Math.round(px - 4 + lx + 12 * (1 - bs)), by0 = Math.round(py - 9 + ly + bob + 24 * (1 - bs));
@@ -2304,6 +2312,7 @@ V.drawUnit = function (g, v) {
       if (wm && v.leg) legendGlint(g, v, wm, sX, sY, t);
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
+  if (clad) DS.ultMotion.dress(g, wear, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
   if (this.lightOnBody && dq < 0 && !white && !cpOn) {
     if (big) this.lightOnBody(g,v,cv,bx0,by0,24*bs,24*bs,breath,lean);
     else if (merc) this.lightOnBody(g,v,cv,sX+1.5,sY+3,13,13,breath,lean);

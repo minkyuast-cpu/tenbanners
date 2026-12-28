@@ -1,5 +1,5 @@
 // 명품 필살기 (k): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   쇼토 · 엔데버 · 루키아 · 엘사 · 간달프 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어 · 강림. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
+//   쇼토 · 엔데버 · 루키아 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어 · 강림. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -189,39 +189,6 @@ function elssa(sid, big) {
     } });
 }
 elssa('w_elssa', false); elssa('w_elssa_x', true);
-// ───────── 간달프 · 너는 지나갈 수 없다 / 백색의 마법사 ─────────
-//   보통: 빛나는 지팡이를 땅에 내리꽂자 금이 둘레로 달리고, 선 빛의 판들이 둥글게 일어나 적을 밀어내고 사라진다. 각성: 몸이 하얗게 빛나고 땅 위로 흰 햇살이 납작하게 퍼져 나간다 (위로 솟는 기둥은 없다)
-var GA = { w: '#ffffff', gold: '#ffe9a8', pale: '#f6f2e0', wood: '#8a6a44', grey: '#b8b8c0' };
-X.kind('gandalf_staff', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지팡이: 위에서 내리꽂히고 끝의 빛이 번진다
-  var d = out(f * 7), a = f < 0.7 ? 1 : (1 - f) / 0.3, sx = x + p.s * 7, top = y - 30 + (1 - d) * -10;
-  g.globalAlpha = a; g.strokeStyle = GA.wood; g.lineWidth = 2.2; g.beginPath(); g.moveTo(sx, top); g.lineTo(sx + p.s * 1.5, top + 30); g.stroke();
-  dot(g, sx, top - 1, 7 + d * 5, p.m ? GA.w : GA.gold, a * 0.35); dot(g, sx, top - 1, 3.5, GA.w, a); g.globalAlpha = 1;
-} });
-X.kind('gandalf_ward', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥글게 선 빛의 판: 뒤쪽은 옅고 앞쪽은 밝다
-  var up = out(f * 4), a = f < 0.45 ? 1 : 1 - (f - 0.45) / 0.55, n = p.lean ? 8 : 14, R = p.r * (0.6 + up * 0.4), i;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.1, px = x + cos(t) * R, py = y + sin(t) * R * 0.45, h = p.h * up * (0.8 + hs(i, 3) * 0.3), b = sin(t) > 0 ? 1 : 0.5;
-    g.globalAlpha = a * 0.45 * b; g.fillStyle = GA.gold; g.fillRect(px - 2.5, py - h, 5, h); g.globalAlpha = a * 0.9 * b; g.fillStyle = GA.w; g.fillRect(px - 0.7, py - h, 1.4, h); }
-  g.globalAlpha = a * 0.8; g.strokeStyle = GA.gold; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, R, R * 0.45, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
-} });
-X.kind('gandalf_sun', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅 위로 납작하게 퍼지는 흰 햇살
-  var R = p.r * out(f * 2.5), a = (f < 0.4 ? 1 : 1 - (f - 0.4) / 0.6) * 0.8, n = p.lean ? 10 : 18, i;
-  g.globalAlpha = a; g.fillStyle = GA.w;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.05, L = R * (i % 2 ? 0.7 : 1), w = 0.12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(t - w) * L, y + sin(t - w) * L * 0.45); g.lineTo(x + cos(t + w) * L, y + sin(t + w) * L * 0.45); g.fill(); }
-  oval(g, x, y, 12, 6, GA.gold, a); g.globalAlpha = 1;
-} });
-function gandalf(sid, big) {
-  ult(sid, big, 'gandalf', { col: big ? GA.w : GA.gold, pose: 'hop', snd: 'holy',
-    cast: function (c) { c.fx('gandalf_staff', { x: c.ux, y: c.uy, s: c.s, m: big ? 1 : 0, dur: 1 }); },
-    beat: function (c) {
-      var x = c.ux, y = c.uy; c.boom('boom').shake(big ? 0.4 : 0.3).stop(big ? 0.08 : 0.05).light(x, y - 1, big ? 70 : 54, GA.w, 0.85, 0.6);
-      c.fx('crack', { x: x, y: y + 0.3, r: 34, c: GA.grey, dur: 1.4 });
-      c.fx('gandalf_ward', { x: x, y: y + 0.2, r: 34, h: big ? 22 : 16, lean: c.lite, dur: big ? 1.1 : 0.9 });
-      c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [GA.w, GA.gold], 4, { spd: 40, up: 18, life: 0.4 }); }, 8);
-      if (big) { c.fx('gandalf_sun', { x: x, y: y + 0.2, r: 80, lean: c.lite, dur: 1 }); c.flash(GA.w, 0.1); c.at(0.25, function () { c.fx('emit', { x: x, y: y, rate: 16, n: 1, dur: 0.8, cols: [GA.w, GA.gold], o: { spd: 26, up: 24, grav: -10, life: 0.7, size: 1.6 } }); }); }
-      else c.fx('shock', { x: x, y: y, r: 40, c: GA.gold, c2: GA.w, w: 2, dur: 0.45 });
-    } });
-}
-gandalf('w_gandalf', false); gandalf('w_gandalf_x', true);
 // ───────── 매그니토 · 쇠붙이 걷어 가기 / 쇠는 내 말을 듣는다 ─────────
 //   보통: 자석의 결이 둘레 땅에 굽은 줄로 번지고, 나사와 쇳조각이 떠올라 몸 둘레를 돌다가 마지막에 바깥으로 내던져진다. 각성: 긴 쇠기둥들까지 떠올라 돌다가 사방으로 날아간다
 var MG = { iron: '#8a92a0', lite: '#d8e0ea', dark: '#3a404c', field: '#c86ae8', spark: '#bfe6ff' };

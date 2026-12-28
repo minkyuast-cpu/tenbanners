@@ -2,17 +2,20 @@
 'use strict';
 module.exports=async (page,shot,L)=>{
   await L.newGame(page,{cls:'pike',hero:'gambit'});await L.closeAll(page);
-  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27');
+  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
-    let fields=0,duels=0;
+    let fields=0,duels=0,inherited=0;
     const counts=[];
-    for(const {id,cls} of roster)for(const big of [false,true]){
-      const key=D.wiUlt(id,big),S=D.SKILLS[key],w=D.WI[id];
+    for(const {id,cls,version} of roster)for(const big of [false,true]){
+      const base=D.wiUlt(id,big),w=D.WI[id];
       const spec=D.arenaSpec(G.save,'h');
-      Object.assign(spec,{cls,ult:key,wiShow:id,wiShowA:big,name:w.n});
-      for(const lane of ['field','A','B']){
+      Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
+      // 전당 양쪽에서 같은 기술을 11단 기술 칸으로도 시전한다. 사용 비용과 재사용 시간은 전당 규칙대로 검사한다.
+      const extra=version==='8.7.28';
+      for(const inherit of extra?[false,true]:[false])for(const lane of inherit?['A','B']:['field','A','B']){
+        const key=inherit?D.ascUltSk(base):base,S=D.SKILLS[key];
         const field=lane==='field',right=lane==='B';
         let m,u,v,target;
         if(field){
@@ -35,7 +38,10 @@ module.exports=async (page,shot,L)=>{
         m.units.forEach(o=>v.vu[o.id]=v.mkVu(o,true));
         m.drain();v.skClock();
         const aim=S.tg==='enemy'?target:S.tg==='tile'?{x:target.x,y:target.y}:S.tg==='dir'?{x:u.x+(right?-1:1),y:u.y}:null;
-        check(m.cast(u,key,aim,true),'시전');
+        if(inherit)u.skills=[key];
+        const mana=D.skMpU(u,S),cost=m.skCost(u,S);
+        check(m.cast(u,key,aim,!inherit),'시전');
+        if(inherit)check(mana>0&&u.mp===999-mana&&u.gauge===100-cost&&u.cd[key]>0&&S.asx===base,'계승 기술 비용');
         let seen=0,hits=0;
         for(let i=0;i<=38;i++){
           if(i){m.t=i*.1;m.seqTick(.1);}
@@ -46,18 +52,30 @@ module.exports=async (page,shot,L)=>{
           if(!i){
             const c=v.skLast[u.id];
             check(c&&c.e.sk===key,'첫 시전');
-            check(c.motionState&&D.SKFX[key].motion&&v.skfx.some(f=>f.a===c.motionState),'전용 그림');
+            check(c.id===base&&c.motionState&&D.SKFX[base].motion&&v.skfx.some(f=>f.a===c.motionState),'전용 그림');
           }
           if(ev.some(e=>e.t==='skill'&&e.sk===key))seen++;
         }
         check(seen===1&&!Object.keys(v.skSeq).length,'마무리');
         if(S.eff.some(e=>e.t==='dmg'))check(hits>0,'명중');
+        if(extra&&!field){
+          const actor=v.vu[u.id],worn=D.ultMotion.worn(v,actor);
+          const expected=big||['hector','raven','chopper','gandalf'].includes(id);
+          check(!!worn===expected,'일대일 남은 강화');
+          const pen=cv.getContext('2d');
+          pen.save();pen.translate(100-actor.x*16,96-actor.y*16);
+          v.drawUnit(pen,actor);
+          pen.restore();
+          m.result='win';
+          check(!D.ultMotion.worn(v,actor),'결투 종료');
+        }
+        if(inherit){inherited++;continue;}
         counts.push(hits);
         if(field)fields++;else duels++;
       }
     }
-    return {fields,duels,errors:D.skfx.stat.err,counts};
+    return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===32&&result.duels===64&&!result.errors,'들판 32회와 전당 양쪽 64회');
+  L.assert(result.fields===48&&result.duels===96&&result.inherited===32&&!result.errors,'들판 48회, 전당 양쪽 96회와 계승 32회');
 };
