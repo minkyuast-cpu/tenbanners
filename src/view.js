@@ -718,6 +718,11 @@ V.handle = function (evs) {
     // 회피가 실제로 일어난 뒤에만 붉은 옷의 매듭을 풀고 되친 방향을 잇는다.
     if (e.t === 'miss' && self.vu[e.id] && self.vu[e.id].redTide && DS.redTide)
       DS.redTide.dodge(self, evs, i);
+    // 장비에 남은 회피가 실제로 줄었는지는 그 장비가 확인한다.
+    if (e.t === 'miss') {
+      var gear = self.vu[e.id] && self.vu[e.id].attire;
+      if (gear && gear.onMiss && gear.epoch === self.wearEpoch) gear.onMiss(self, evs, i);
+    }
     // 선녀의 마지막 타격 뒤에 실제로 회복하거나 날아오른 동료만 잇는다.
     if (e.t === 'beat' && e.last && self.skSeq && self.skSeq[e.qid] && self.skSeq[e.qid].silk)
       DS.silkGifts(self.skSeq[e.qid], evs, i);

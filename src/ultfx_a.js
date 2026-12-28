@@ -128,36 +128,11 @@ X.kind('shanks_gather', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.globalAlpha = 1;
 } });
 X.sound && X.sound('shanksHaki', function (tone, noise) { tone(58, 34, 0.5, 'sine', 0.24); noise(0.35, 0.16, 160, 0.8, 0, 'lowpass'); tone(1400, 300, 0.05, 'sawtooth', 0.03, 0.04); }, 1.5);
+// 타격과 설명은 여기에 둔다. 붉은 날개와 번개를 다시 쓰는 칼의 움직임은 plumesaber.js.
 function shanks(sid, big) {
-  var B = big ? [0.62, 0.78, 0.94, 1.1, 1.72] : [0.5, 0.68, 1.06], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4.6], k: 1.23, desc: '눈빛만으로 바다가 조용해진다. 직선 5칸을 기세로 네 번 짓누르고, 달려들어 한 칼로 벤다. 모두 더해 310%, 게이지를 50 깎는다. 둘레 3칸 아군의 공격 +30% (14초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' }
-    : { beats: B, w: [1, 1, 2.6], k: 1.14, desc: '한 팔로 칼을 들고 그리폰처럼 직선 4칸을 두 번 덮친 뒤 내려친다. 모두 더해 250%, 게이지를 40 깎는다. 다 달린 뒤 둘레 2칸 아군의 공격 +20% (12초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'shanks', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(SH.red).pose('rise', B[0], big ? 5 : 4).sfx(big ? 'dark' : 'leap');
-      if (!big) c.fx('shanks_wings', { x: c.ux, y: c.uy, r: 38, dur: B[0] + 0.12 });
-      else { c.light(c.ux, c.uy - 0.5, 40, SH.red, 0.5, B[0]).ring(c.ux, c.uy, 40, SH.red, { inv: 1, dur: B[0] }); c.at(0.38, function () { c.fx('star', { x: c.ux + c.s * 0.2, y: c.uy - 0.55, s: 9, c: SH.pale, dur: 0.24 }); c.sfx('guard'); }); c.at(1.24, function () { c.fx('shanks_gather', { x: c.o[0], y: c.o[1], a: -PI / 2 - c.s * 0.3, r: 66, dur: 0.52 }); c.pose('back', 0.44, 8).sfx('swoosh'); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, big ? 2.6 : 2.2), e = on(c, big ? 4.6 : 3.6);
-      if (!i) {
-        if (big) { c.fx('shanks_haki', { x: c.o[0], y: c.o[1], r: 92, lean: c.lite, dur: 0.86 }); c.wash(SH.deep, 0.1, 0.9); }
-        else { c.fx('shanks_dive', { x: c.o[0], y: c.o[1], a: a, len: 62, r: 34, dur: 0.44 }); c.sfx('swoosh'); if (!c.calm) c.lunge(cos(a), sin(a)); }
-      }
-      if (!last) {
-        if (big) c.sfx('shanksHaki').shake(0.24); else c.sfx('slash').shake(0.14);
-        c.hits(function (x, y) { c.burst(x, y - 0.2, [SH.red, SH.core, SH.gold], big ? 3 : 4, { spd: 55, up: 34, life: 0.4, size: 2 }); if (big) c.fx('stain', { x: x, y: y + 0.3, r: 9, c: SH.deep, c2: SH.red, dur: 0.5 }); }, big && i ? 1 : 3);
-        return;
-      }
-      if (!c.calm) c.pose('back', 0.2, 7).lunge(cos(a), sin(a)).ghost(cos(a), sin(a), SH.red, 0.4, 0.5);
-      if (big) { c.fx('shanks_line', { x: m[0], y: m[1], a: a - c.s * 0.16, len: 190, w: 9, dur: 0.95 }); c.flash(SH.pale, 0.1).streak(8, a, SH.red, 0.4, 0.25); }
-      else c.fx('shanks_fall', { x: e[0], y: e[1], s: c.s, r: 44, dur: 0.5 });
-      c.boom(big ? 'yoruCut' : 'quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).light(big ? m[0] : e[0], big ? m[1] : e[1], 44, SH.gold, 0.7, 0.3);
-      c.fx('crack', { x: e[0], y: e[1] + 0.3, r: big ? 26 : 22, n: 7, c: SH.red, dur: 2 });
-      c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a - (big ? c.s * 0.16 : 0), len: (big ? 7 : 4) * 16, w: 2.2, c: SH.red, c2: SH.gold, grow: 0.15, dur: 2.4 });
-      c.spray(e[0], e[1], [SH.red, SH.gold, SH.core], big ? 16 : 12, a, 0.9, { spd: 130, up: 46, life: 0.55, size: 2 });
-      c.at(0.3, function () { c.ring(c.v ? c.v.x : c.ux, c.v ? c.v.y : c.uy, big ? 52 : 36, SH.gold, { dur: 0.5, rise: 6 }).sfx('buff'); });
-    } });
+  var B = big ? [0.62, 0.78, 0.94, 1.1, 1.72] : [0.5, 0.68, 1.06];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4.6], k: 1.23, desc: '눈빛만으로 바다가 조용해진다. 직선 5칸을 기세로 네 번 짓누르고, 달려들어 한 칼로 벤다. 모두 더해 310%, 게이지를 50 깎는다. 둘레 3칸 아군의 공격 +30% (14초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' }
+    : { beats: B, w: [1, 1, 2.6], k: 1.14, desc: '한 팔로 칼을 들고 그리폰처럼 직선 4칸을 두 번 덮친 뒤 내려친다. 모두 더해 250%, 게이지를 40 깎는다. 달리기 전 둘레 2칸 아군의 공격 +20% (12초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' });
 }
 shanks('w_shanks', false); shanks('w_shanks_x', true);
 

@@ -102,37 +102,8 @@ function cassie(sid, big) {
 }
 cassie('w_cassie', false); cassie('w_cassie_x', true);
 
-// ───────── 존 워커 · 도는 방패 ─────────
-//   둥근 방패(겹 테, 가운데 은빛 · 문양 없음)를 던지면 돌며 줄을 쓸고 되돌아와 손에 붙는다. 보호막이 반짝인다. 방패
-var JW2 = { k: '#14182a', b: '#2a4a8a', r: '#c8322c', s: '#d8dce8', w: '#f4f6ff' };
-function shieldDisc(g, a, sq, spin) {      // 비스듬히 본 둥근 방패 (sq: 납작한 정도)
-  g.save(); g.scale(1, sq); g.rotate(spin);
-  solid(g, a, JW2.r, JW2.k, 2.4, function () { g.beginPath(); g.arc(0, 0, 16, 0, PI * 2); });
-  solid(g, a, JW2.s, JW2.k, 1.6, function () { g.beginPath(); g.arc(0, 0, 11.5, 0, PI * 2); });
-  solid(g, a, JW2.b, JW2.k, 1.4, function () { g.beginPath(); g.arc(0, 0, 7, 0, PI * 2); });
-  al(g, a); g.fillStyle = JW2.w; g.fillRect(-10, -9, 6, 2); g.restore();
-}
-X.kind('walker_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 던져서 줄 끝까지 → 돌아온다 (h 에 끝에 닿는다)
-  var L = p.len, h = p.hit, s = f < h ? out(f / h) : 1 - out(u01((f - h) / (1 - h - 0.1))), a = f < 0.9 ? 1 : (1 - f) / 0.1, i, px = x + Math.cos(p.a) * L * s, py = y - 10 + Math.sin(p.a) * L * s - sin(PI * s) * 6, sp = time * 30;
-  for (i = 1; i < 5; i++) { var s2 = max(0, s - i * 0.05 * (f < h ? 1 : -1)); al(g, a * (0.3 - i * 0.05)); g.fillStyle = JW2.s; g.beginPath(); g.ellipse(x + Math.cos(p.a) * L * s2, y - 10 + Math.sin(p.a) * L * s2, 14, 6, 0, 0, PI * 2); g.fill(); }
-  g.save(); g.translate(px, py); g.scale(p.sz, p.sz); shieldDisc(g, a, 0.45, sp); g.restore();
-  al(g, 1);
-} });
-X.kind('walker_guard', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 내 둘레에 반짝이는 보호막
-  var t = U.follow(V, p), q = out(u01(f / 0.3)), a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.7;
-  al(g, a * 0.25); g.fillStyle = JW2.b; g.beginPath(); g.arc(t[0], t[1] - 8, 15 * q, 0, PI * 2); g.fill(); al(g, a); g.strokeStyle = JW2.w; g.lineWidth = 1.8; g.stroke(); al(g, 1);
-} });
-function walker(sid, big) {
-  if (!DS.SKILLS[sid]) return; wait(sid, big ? 0.46 : 0.4);
-  var S = DS.SKILLS[sid], B = S.beats || [0.3], len = (S.len || 5) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'walker', own: 1,
-    cast: function (c) { con(c); c.dim(B[0] + 0.7).castPose(JW2.s).sfx('whirl').light(c.ux, c.uy, 22, JW2.s, 0.5, B[0]); if (!c.calm) c.pose('back', 0.2, 4); c.fx('walker_throw', { x: c.ux, y: c.uy, a: c.ang, len: len, sz: big ? 1.4 : 1.2, hit: B[0] / (B[0] + 0.6), dur: B[0] + 0.6 }); },
-    beat: function (c) {
-      c.boom('shieldSlam').shake(big ? 0.38 : 0.26).stop(big ? 0.05 : 0.03).light(c.cx, c.cy, 40, JW2.s, 0.6, 0.25); c.fx('walker_guard', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, dur: 0.9 });
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [JW2.s, JW2.r, JW2.w], c.lite ? 3 : 5, { spd: 70, up: 30, life: 0.4 }); }, 8);
-    } });
-}
-walker('w_walker', false); walker('w_walker_x', true);
+// 존 워커. 방패가 접히는 움직임은 cornerguard.js. 기본 시전 시간은 그대로 둔다.
+wait('w_walker', 0.4); wait('w_walker_x', 0.46);
 
 // ───────── 호아킨 토레스 · 작은 정찰기 ─────────
 //   좌우가 똑같은 쇠 날개 새 모양 정찰기(화면 1/3)가 날개를 기울이며 원을 그리고, 박자마다 붉은 빛 네 줄을 한꺼번에. 각성은 둘. 정찰기

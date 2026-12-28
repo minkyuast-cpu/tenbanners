@@ -106,7 +106,10 @@ module.exports=async (page,shot,L)=>{
           if(id==='spartacus'||id==='peggy')traces.push([actor,'rally']);
           if(id==='spartacus'&&big)traces.push([actor,'plate']);
           if(id==='hitsugaya')traces.push([victim,'smudge']);
-          if(id==='sam')traces.push([actor,'vow']);
+          if(['sam','walker','ochako'].includes(id))traces.push([actor,'vow']);
+          if(['sengoku','shifu','yoda'].includes(id))traces.push([actor,'attire']);
+          if(id==='shanks')traces.push([actor,'rally']);
+          if(id==='katakuri')traces.push([actor,'plate'],[victim,'snare']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -134,5 +137,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===132&&result.duels===264&&result.inherited===200&&!result.errors,'들판 132회, 전당 양쪽 264회와 계승 200회');
+  L.assert(result.fields===146&&result.duels===292&&result.inherited===228&&!result.errors,'들판 146회, 전당 양쪽 292회와 계승 228회');
 };

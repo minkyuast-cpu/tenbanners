@@ -1,7 +1,7 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
 //   말풍선과 발굽 자국(동키) · 펼친 날개(버즈) · 들어 올려 내리찍는 자동차(인크레더블) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
-//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시) · 올가미 밧줄(제시) · 복숭아 꽃잎과 지팡이(시푸).
+//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시) · 올가미 밧줄(제시).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -246,29 +246,4 @@ function jessie(sid, big) {
   });
 }
 jessie('w_jessie', false); jessie('w_jessie_x', true);
-
-// ───────── 시푸 사부 · 작은 몸의 가르침 / 내면의 기: 복숭아 꽃잎과 지팡이 ─────────
-var SF = { petal: '#ffb8c8', pdk: '#e86a8a', staff: '#a8784a', sdk: '#5a3a1a', jade: '#5ad8a0', jdk: '#1a8a5a', ink: '#2a1a14' };
-// 네 번의 발차기마다 적 둘레에 분홍 꽃잎이 소용돌이로 흩날리고, 마지막에 긴 나무 지팡이 끝이 내리찍혀 옥빛 고리가 퍼진다
-X.kind('shifu_petals', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), a = fade(f, 0.7), i, n = p.lean ? 8 : 14;
-  [[SF.pdk, 1.3], [SF.petal, 1]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n; i++) { var an = i / n * PI * 2 + f * 9 * (i % 2 ? 1 : -1), r = 10 + f * 40 + hs(i, 3) * 10, px = t[0] + cos(an) * r, py = t[1] - 10 + sin(an) * r * 0.55, z = 4 * C[1], b = an + PI / 2; g.moveTo(px - cos(b) * z, py - sin(b) * z); g.quadraticCurveTo(px - sin(b) * z * 0.7, py + cos(b) * z * 0.7, px + cos(b) * z, py + sin(b) * z); g.quadraticCurveTo(px + sin(b) * z * 0.7, py - cos(b) * z * 0.7, px - cos(b) * z, py - sin(b) * z); g.closePath(); } g.fill(); });      // 꽃잎
-  g.globalAlpha = 1;
-} });
-X.kind('shifu_staff', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), q = out(u01(f / 0.15)), a = fade(f, 0.6), rg = u01((f - 0.15) / 0.5), an = -PI / 2 - p.s * (1 - q) * 1.2, ex = t[0], ey = t[1] - 4, L = 70 * p.sz;
-  g.globalAlpha = a; at(g, ex, ey, an + PI, 1, function () { col(g, SF.sdk, [-L, -3.6, 0, -2.6, 0, 2.6, -L, 3.6]); col(g, SF.staff, [-L, -2.4, 0, -1.6, 0, 1.6, -L, 2.4]); col(g, SF.sdk, [-L - 6, -5, -L + 4, -5, -L + 4, 5, -L - 6, 5]); g.fillStyle = SF.ink; g.fillRect(-L * 0.4, -3, 2, 6); g.fillRect(-L * 0.6, -3, 2, 6); });      // 긴 나무 지팡이 (끝이 아래로)
-  if (rg > 0 && rg < 1) { g.globalAlpha = 1 - rg; g.strokeStyle = SF.jade; g.lineWidth = 6 * (1 - rg) + 1; g.beginPath(); g.ellipse(ex, ey + 4, 10 + rg * 60 * p.sz, (10 + rg * 60 * p.sz) * 0.4, 0, 0, PI * 2); g.stroke(); g.strokeStyle = SF.jdk; g.lineWidth = 2; g.beginPath(); g.ellipse(ex, ey + 4, 6 + rg * 40 * p.sz, (6 + rg * 40 * p.sz) * 0.4, 0, 0, PI * 2); g.stroke(); }      // 옥빛 고리
-  g.globalAlpha = 1;
-} });
-function shifu(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
-  reg(sid, big, 'shifu', function (c) { c.dim(B[4] + 0.9).castPose(SF.jade).pose('hop', 0.1, 4).sfx('leap'); var t = tgt(c); c.fx('shifu_petals', { tid: t.id, lx: t.x, ly: t.y, lean: c.lite, dur: B[4] + 0.6 }); }, function (c, i) {
-    var t = tgt(c), last = i === B.length - 1;
-    if (!last) { c.sfx('kick').shake(0.16).stop(0.02); c.burst(t.x, t.y - 0.6, [SF.petal, SF.pdk], 4, { spd: 70, up: 30, life: 0.35, size: 2 }); c.fx('shock', { x: t.x, y: t.y, r0: 2, r: 14 + i * 4, w: 2, c: SF.petal, dust: SF.pdk, dur: 0.25 }); return; }
-    c.fx('shifu_staff', { tid: t.id, lx: t.x, ly: t.y, s: t.x >= c.ux ? 1 : -1, sz: big ? 1.3 : 1.1, dur: 0.9 });
-    c.at(0.12, function () { c.boom('mon_judge').shake(big ? 0.44 : 0.34).stop(big ? 0.09 : 0.07).light(t.x, t.y, 50, SF.jade, 0.7, 0.4); c.burst(t.x, t.y - 0.4, [SF.jade, SF.petal, SF.staff], big ? 16 : 10, { spd: 90, up: 50, life: 0.5, size: 3 }); c.fx('crack', { x: t.x, y: t.y + 0.2, r: big ? 30 : 24, n: 8, c: SF.jdk, dur: 2 }); });
-  });
-}
-shifu('w_shifu', false); shifu('w_shifu_x', true);
 })();

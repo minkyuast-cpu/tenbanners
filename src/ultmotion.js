@@ -43,6 +43,12 @@ M.bindCast=function(c,key,read,a){
   }
   return a;
 };
+// 시전 도중 사라진 몸에는 손에 쥔 무기나 자세를 덧그리지 않는다.
+// 이미 건넨 가호는 받은 병사의 상태로 따로 판단한다.
+M.visibleCaster=function(v,a){
+  var w=v.vu[a.id];
+  if(!a.cut&&!v.sim.result&&w&&!w.gone&&!w.u.dead&&!w.u.veil)return w;
+};
 M.cancelCast=function(c){
   var a=c.motionState;
   if(a){a.cut=true;M.cancelPose(c,a);}

@@ -1,5 +1,5 @@
 // 명품 필살기 (aj): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   프로페서 X · 페기 카터 · 미스틱 · 우라라카 오차코 · 이이다 텐야 · 아스이 츠유 · 무면 라이더 · 페른 · 덴켄. 유명한 얼굴은 그리지 않고 물건 · 그림자 · 동작으로
+//   프로페서 X · 페기 카터 · 미스틱 · 이이다 텐야 · 아스이 츠유 · 무면 라이더 · 페른 · 덴켄. 유명한 얼굴은 그리지 않고 물건 · 그림자 · 동작으로
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -123,30 +123,6 @@ function mystique(sid, big) {
     } });
 }
 mystique('w_mystique', false); mystique('w_mystique_x', true);
-
-// ───────── 우라라카 오차코 · 유성 호우 / 전부 해제 ─────────
-//   보통: 겨눈 자리 위 하늘에 잿빛 바위 다섯이 서로 떨어져 떠 있고(저마다 분홍 빛 고리), 두 손을 맞대면 하나씩 쿵, 쿵 떨어진다. 각성: 바위가 더 크다
-var OC = { rock: ['#3a3c42', '#7a7c84', '#b8bac2'], pink: '#ff8ab8', pinkL: '#ffd0e4' };
-X.kind('oc_float', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 서로 떨어져 떠 있는 잿빛 바위 다섯 (분홍 빛 고리) → 하나씩 쿵, 쿵 떨어진다
-  var el = f * p.dur, rise = out(u01(el / 0.3)), n = 5, i;
-  for (i = 0; i < n; i++) { var td = p.tb - (n - 1 - i) * 0.07, dr = u01((el - td + 0.12) / 0.12), a = 1 - u01((el - td - 0.05) / 0.12), th = i * TAU / n + 0.3, R = p.r * 0.95, s = p.m ? 12 : 10, hy = 34 * rise * (1 - dr * dr) + (V.calmN ? 0 : sin(el * 3 + i) * 2), bx = x + cos(th) * R, gy = y + sin(th) * R * 0.45, by = gy - hy;
-    if (a <= 0) continue; g.globalAlpha = 0.25 * rise * a; g.fillStyle = '#000000'; g.beginPath(); g.ellipse(bx, gy + 2, s, s * 0.35, 0, 0, TAU); g.fill();
-    frame(g, bx, by, el * (V.calmN ? 0 : 0.8) + i, function () { tone3(g, a, OC.rock, function (k) { cv(g, [[-s * k, -s * 0.3 * k], [-s * 0.4 * k, -s * k], [s * 0.7 * k, -s * 0.7 * k], [s * k, s * 0.2 * k], [s * 0.3 * k, s * 0.8 * k], [-s * 0.8 * k, s * 0.5 * k]]); }); });
-    if (!dr) { g.globalAlpha = a * 0.85; g.strokeStyle = OC.pink; g.lineWidth = 1.6; g.beginPath(); g.ellipse(bx, by, s * 1.4, s * 0.5, 0, 0, TAU); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-X.kind('oc_pads', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞대는 두 손의 분홍 손끝 자국 다섯
-  var a = f < 0.7 ? 1 : (1 - f) / 0.3, cl = out(u01(f / 0.3)); for (var s = -1; s <= 1; s += 2) for (var i = 0; i < 5; i++) { var bx = x + s * (10 - cl * 5) + s * (i - 2) * 0.6, by = y - 18 - (i - 2) * 4; dot(g, bx, by, 2.4, OC.pink, a); dot(g, bx, by, 1.2, OC.pinkL, a); } g.globalAlpha = 1;
-} });
-function ochako(sid, big) {
-  ult(sid, big, 'ochako', { col: OC.pink, pose: 'rise', snd: 'whirl',
-    mark: function (c, e) { c.fx('oc_float', { x: c.cx, y: c.cy, r: big ? 32 : 26, m: big ? 1 : 0, tb: e.dur, lean: c.lite, dur: e.dur + 0.4 }); c.at(Math.max(0, e.dur - 0.4), function () { c.fx('oc_pads', { x: c.ux, y: c.uy, dur: 0.6 }); c.sfx('tap'); }); for (var i = 0; i < 4; i++) c.at(e.dur - (4 - i) * 0.07, function () { c.sfx('slam'); c.shake(0.1); }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('slam').shake(big ? 0.45 : 0.32).stop(big ? 0.08 : 0.05).light(x, y, 60, OC.pinkL, 0.6, 0.4);
-      c.fx('crack', { x: x, y: y + 0.3, r: big ? 42 : 32, c: OC.rock[0], dur: 1.3 }); c.burst(x, y - 0.3, OC.rock, big ? 22 : 14, { spd: 80, up: 50, grav: 160, life: 0.6 }); c.fx('shock', { x: x, y: y, r: big ? 54 : 40, c: OC.rock[2], c2: OC.pinkL, w: 3, dur: 0.5 });
-    } });
-}
-ochako('w_ochako', false); ochako('w_ochako_x', true);
 
 // ───────── 이이다 텐야 · 레시프로 버스트 / 레시프로 엑스텐드 ─────────
 //   보통: 종아리 엔진 두 개에서 푸른 불꽃이 뿜어지고, 자로 잰 듯 반듯한 한 줄의 빛 길(눈금이 새겨진)이 앞으로 뻗으며 지나간 자리를 찬다. 각성: 엔진 불꽃이 하얗게 길어지고 빛 길이 두 겹이다

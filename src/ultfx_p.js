@@ -10,7 +10,6 @@ function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P
 function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
 function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
 // 곧은 빛줄기: 옅은 번짐 · 밝은 테 · 흰 심지의 세 겹 (앞이 +x)
 function beam(g, x0, L, w, rim, glow, a) {
@@ -73,30 +72,14 @@ function newton(sid, big) {
 }
 newton('w_newton', false); newton('w_newton_x', true);
 // ───────── 요다 · 포스 / 포스와 함께하길 ─────────
-//   보통: 손을 들자 둘레의 바위들이 떠올라 잠깐 멈췄다가 사방으로 날아가고, 몸 둘레에 옅은 초록 결이 돌아 날아오는 것을 튕겨 낸다. 각성: 더 크고 많은 바위와 늪물 방울까지 떠오른다
-var YD = { rock: '#7a7468', rockL: '#a8a294', rockD: '#3e3a34', g: '#9af07a', w: '#e8ffe0', mud: '#6a8a5a' };
-function rock(g, s) { g.fillStyle = YD.rockD; pg(g, [[-s, s * 0.5], [-s * 1.05, -s * 0.3], [-s * 0.4, -s], [s * 0.6, -s * 0.85], [s, -s * 0.1], [s * 0.7, s * 0.6]]); g.fill(); g.fillStyle = YD.rock; pg(g, [[-s * 0.8, s * 0.3], [-s * 0.85, -s * 0.3], [-s * 0.3, -s * 0.8], [s * 0.5, -s * 0.65], [s * 0.75, 0], [s * 0.4, s * 0.35]]); g.fill(); g.fillStyle = YD.rockL; pg(g, [[-s * 0.6, -s * 0.35], [-s * 0.2, -s * 0.7], [s * 0.3, -s * 0.55], [-s * 0.1, -s * 0.35]]); g.fill(); }
-X.kind('yd_lift', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠오르고 → 멈추고 → 바깥으로 날아간다
-  var el = f * p.dur, up = out(el / 0.22), go = u01((el - 0.32) / 0.4), n = p.lean ? 5 : (p.m ? 10 : 7), i;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.3, R = p.r * (0.55 + hs(i, 3) * 0.3) * (1 + go * 2.4), s = (p.m ? 8 : 6.5) + hs(i, 5) * 3, h = (18 + hs(i, 7) * 14) * up * (1 - go * 0.5) + (V.calmN ? 0 : sin(el * 6 + i) * 1.5);
-    var rx = x + cos(t) * R, ry = y + sin(t) * R * 0.45; g.globalAlpha = 0.3 * (1 - go); oval(g, rx, ry + 2, s, s * 0.35, '#000000', 0.25 * (1 - go));
-    frame(g, rx, ry - h, hs(i, 9) * 3 + go * 6, function () { g.globalAlpha = 1 - u01((go - 0.6) / 0.4); rock(g, s); });
-    if (p.m && i % 2) dot(g, x + cos(t + 0.5) * R * 0.7, y + sin(t + 0.5) * R * 0.3 - h * 1.2, 2, YD.mud, 1 - go); }
-  g.globalAlpha = 1;
-} });
-X.kind('yd_ward', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 몸 둘레를 도는 옅은 초록 결
-  var a = env(f, 0.1, 0.5) * 0.6, k = V.calmN ? 0 : time * 2.5, i;
-  g.strokeStyle = YD.g; g.lineWidth = 1.5;
-  for (i = 0; i < 6; i++) { var t = i * TAU / 6 + k; g.globalAlpha = a * (sin(t) > 0 ? 1 : 0.45); g.beginPath(); g.ellipse(x, y - 8, 14, 12, 0, t, t + 0.7); g.stroke(); }
-  g.globalAlpha = 1;
-} });
+// 지층을 들어 올리는 박자와 반사 장비는 shale.js에서 실제 명중과 원거리 반사를 따라간다.
 function yoda(sid, big) {
-  ult(sid, big, 'yoda', { col: YD.g, pose: 'rise', snd: 'holy',
-    beat: function (c) {
-      var x = c.ux, y = c.uy; c.fx('yd_lift', { x: x, y: y + 0.2, r: 30, m: big ? 1 : 0, lean: c.lite, dur: 1 }); c.fx('yd_ward', { x: x, y: y, dur: 1 });
-      c.sfx('wind').light(x, y - 1, 50, YD.g, 0.6, 0.6);
-      c.at(0.32, function () { c.boom('slam').shake(big ? 0.36 : 0.24).stop(0.05); c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [YD.rockL, YD.rock, YD.g], 5, { spd: 60, up: 30, grav: 120, life: 0.5 }); }, 8); });
-    } });
+  ult(sid, big, 'yoda', { col: '#a8ffae', pose: 'rise', snd: 'holy',
+    motion: big ? '세 번 들썩인 돌을 접어 쌍날로' : '바위를 밀어내고 손등에 돌날을 붙이기',
+    cast: function (c) { DS.shale.start(c, big); },
+    beat: function (c) { c.boom('slam').shake(big ? 0.36 : 0.24).stop(0.05).light(c.cx, c.cy, 47, '#b6ff94', 0.55, 0.4); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 yoda('w_yoda', false); yoda('w_yoda_x', true);
 
