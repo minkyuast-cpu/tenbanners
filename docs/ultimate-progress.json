@@ -185,5 +185,12 @@
   {"id":"sinbi","cls":"mon","version":"8.7.41"},
   {"id":"kara","cls":"fly","version":"8.7.41"},
   {"id":"usopp","cls":"arc","version":"8.7.41"},
-  {"id":"ryuk","cls":"sha","version":"8.7.41"}
+  {"id":"ryuk","cls":"sha","version":"8.7.41"},
+  {"id":"naruto","cls":"cle","version":"8.7.42"},
+  {"id":"incredible","cls":"mar","version":"8.7.42"},
+  {"id":"king","cls":"mon","version":"8.7.42"},
+  {"id":"rai","cls":"mag","version":"8.7.42"},
+  {"id":"gandal","cls":"inf","version":"8.7.42"},
+  {"id":"rocket","cls":"arc","version":"8.7.42"},
+  {"id":"mystique","cls":"sha","version":"8.7.42"}
 ]

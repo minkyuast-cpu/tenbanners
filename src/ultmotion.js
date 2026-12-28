@@ -49,7 +49,14 @@ M.visibleCaster=function(v,a){
   var w=v.vu[a.id];
   if(!a.cut&&!v.sim.result&&w&&!w.gone&&!w.u.dead&&!w.u.veil)return w;
 };
+// 준비 자세를 이 시전에서 만들었을 때만 중단과 함께 거둔다.
+M.windup=function(c,kind,dur,amp){
+  if(c.calm||!c.v)return;
+  c.pose(kind,dur,amp);
+  c.windup=c.v.skp;
+};
 M.cancelCast=function(c){
+  if(c.windup&&c.v.skp===c.windup)c.v.skp=null;
   var a=c.motionState;
   if(a){a.cut=true;M.cancelPose(c,a);}
 };
@@ -147,7 +154,7 @@ M.issueSword=function(c,event,draw){
 };
 // 적에게 남긴 자국은 장비와 별개다. 같은 종류가 다른 기술로 바뀌거나 풀리면 함께 걷는다.
 // 같은 부위의 새 상태만 덮는다. 표시가 없는 병사는 추가 순회를 하지 않는다.
-var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 // 동료에게 나눠 준 보호막은 맞을 때마다 얇아진다. 처음 받은 양과 같은 보호막인지 따로 기억한다.
 layers.push('vow','rally','plate');
@@ -180,6 +187,11 @@ M.clasp=function(c,w,table,key,draw){
   w.traces=true;
   w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
+};
+// 같은 순간에 지워지거나 더 강한 약화에 밀린 자국은 새로 붙이지 않는다.
+M.claspLoss=function(c,w,events,i,draw){
+  var e=events[i],b=w.u.buffs[e.s];
+  if(e.p<0&&b&&b.p===e.p&&M.lastBuff(events,i))M.clasp(c,w,'buffs',e.s,draw);
 };
 M.drawTraces=function(g,w,v,x,y,spn,pose,step,scale){
   var active=false;

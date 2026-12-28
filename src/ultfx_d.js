@@ -1,6 +1,6 @@
 // 명품 필살기 (d): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   주먹 열 사람. 주먹의 크기, 수, 방향, 멈춤이 저마다 다르다:
-//   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신이 사방에서 달려들고 회오리 구슬, 손오공 = 여의봉과 구름,
+//   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신의 손목과 회오리(windspool.js), 손오공 = 여의봉과 구름,
 //   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
 //   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
 //   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개, 가로우 = 물살 같은 리본으로 감아 돌리다 한 점이 우주처럼 터진다
@@ -20,7 +20,6 @@ function fist(g, s, core, rim, a, glow) {
 }
 // 둥근 덩이 (네 굽이 곡선)
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
 // 쓴 이에서 맞은 이까지: 틀의 각도와 거리
 function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2; return { a: Math.atan2(dy, dx), D: max(10, Math.sqrt(dx * dx + dy * dy)), t: t }; }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
@@ -78,49 +77,6 @@ function luffy(sid, big) {
     } });
 }
 luffy('w_luffy', false); luffy('w_luffy_x', true);
-
-// ───────── 나루토 · 분신이 사방에서 달려들고, 한가운데에 회오리 구슬 (각성은 바람 칼날이 도는 구슬) ─────────
-var NR = { or: '#ff9a2a', bk: '#22222c', hair: '#ffe14a', sky: '#7ad8ff', deep: '#2f6ab8', smoke: '#f2f0ea' };
-X.kind('naruto_clone', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, an, q, r, px, py, a = X.env(f, 0.04, 0.2);
-  for (i = 0; i < p.n; i++) {
-    an = p.a + PI + (i - (p.n - 1) / 2) * 0.9; q = u01(f * 2.2 - i * 0.06); r = 34 - 30 * out(q); px = x + cos(an) * r; py = y - 6 + sin(an) * r * 0.6;
-    if (q < 1) { g.globalAlpha = a; g.fillStyle = NR.or; blob(g, px, py + 2, 3.2, 4.4); g.fill(); g.fillStyle = NR.bk; g.fillRect(px - 3, py + 1, 6, 1.5);
-      g.fillStyle = NR.hair; blob(g, px, py - 4, 3, 2.6); g.fill(); g.fillRect(px - 3.6, py - 7, 1.4, 2.6); g.fillRect(px + 2.2, py - 7, 1.4, 2.6); g.fillRect(px - 0.7, py - 8, 1.4, 2.6); }
-    else puff(g, px, py, 4 + (f - 0.45) * 10, NR.smoke, a * (1 - u01((f - 0.45) * 2)));
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('naruto_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var grow = out(f / 0.4), r = (p.big ? 13 : 10) * grow, bang = u01((f - 0.55) / 0.45), sp = V.calmN ? 0 : f * 30, i, a = f < 0.55 ? 1 : 1 - bang;
-  frame(g, x + p.s * 8, y - 8, 0, function () {
-    if (p.big) for (i = 0; i < 4; i++) { g.save(); g.rotate(sp * 0.6 + i * PI / 2); g.globalAlpha = a * 0.85; g.fillStyle = W; g.beginPath(); g.moveTo(r * 0.6, -2); g.quadraticCurveTo(r * 2.2, -r * 0.6, r * 2.8 * grow, r * 0.2); g.quadraticCurveTo(r * 1.6, 0, r * 0.6, 2); g.fill(); g.restore(); }
-    g.globalAlpha = a * 0.3; g.fillStyle = NR.sky; blob(g, 0, 0, r * 1.6 + bang * 26, r * 1.6 + bang * 20); g.fill();
-    g.globalAlpha = a; g.fillStyle = NR.deep; blob(g, 0, 0, r, r); g.fill(); g.fillStyle = NR.sky; blob(g, 0, 0, r * 0.82, r * 0.82); g.fill();
-    for (i = 0; i < 3; i++) { g.save(); g.rotate(sp + i * 2.1); g.fillStyle = i ? W : NR.deep; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r * 0.9, -r * 0.5, r * 0.75, r * 0.35); g.quadraticCurveTo(r * 0.5, 0, 0, 0); g.fill(); g.restore(); }
-    g.fillStyle = W; blob(g, 0, 0, r * 0.25, r * 0.25); g.fill();
-  });
-  g.globalAlpha = 1;
-} });
-function naruto(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'naruto', own: 1,
-    cast: function (c) { cast0(c, NR.or, 'rise', B[0] + 0.1, big ? 4 : 3); c.sfx('swoosh'); },
-    beat: function (c, i) {
-      if (i === 0) {
-        c.fx('naruto_clone', { x: c.o[0], y: c.o[1], a: c.a0, n: big ? 5 : 4, dur: 0.85 });
-        c.at(0.4, function () { c.sfx('punch').shake(0.12); c.hits(function (x, y) { c.burst(x, y - 0.3, [NR.or, NR.smoke, NR.hair], 3, { spd: 50, up: 18, life: 0.3, size: 2 }); }, 6); });
-        c.at(0.5, function () { c.fx('naruto_ball', { x: c.o[0], y: c.o[1], s: c.s0, big: big, dur: B[1] - B[0] - 0.4 + 0.45 }); c.light(c.o[0], c.o[1] - 0.5, 26, NR.sky, 0.55, 0.5).sfx('charge'); });
-        return;
-      }
-      c.boom(big ? 'wind' : 'water').shake(big ? 0.4 : 0.26).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 44 : 34, NR.sky, 0.8, 0.35);
-      c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 6, r: big ? 40 : 30, w: 3, c: NR.sky, dur: 0.55 });
-      if (big) c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 4, r: 30, w: 2, c: W, dur: 0.45, d: 0.08 });
-      c.fx('crack', { x: c.o[0], y: c.o[1] + 0.3, r: big ? 28 : 20, n: 6, c: NR.sky, dur: 1.8 });
-      c.hits(function (x, y) { c.burst(x, y - 0.2, [NR.sky, W, NR.deep], big ? 5 : 3, { spd: 90, up: 20, life: 0.4, size: 2 }); }, 6);
-    } });
-}
-naruto('w_naruto', false); naruto('w_naruto_x', true);
 
 // 여의봉은 여덟 타, 각성은 스물네 타씩 세 바퀴. 분신이 나온 자리는 마지막 사건에서 읽는다.
 [false,true].forEach(function(big){

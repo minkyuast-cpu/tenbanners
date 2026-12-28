@@ -1,6 +1,6 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
-//   말풍선과 발굽 자국(동키) · 들어 올려 내리찍는 자동차(인크레더블) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
+//   말풍선과 발굽 자국(동키) · 닻과 쇠사슬(keelguard.js) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
 //   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -56,29 +56,8 @@ function donkey(sid, big) {
 }
 donkey('w_donkey', false); donkey('w_donkey_x', true);
 
-// ───────── 인크레더블 · 아빠의 한 방 / 가족이 먼저다: 들어 올려 내리찍는 자동차 ─────────
-var IN = { car: '#3a6ac8', cdk: '#1a2a5a', glass: '#bfe0ff', tire: '#1a1a1e', hub: '#c8ccd4', red: '#e8402a', dust: '#c8b898', road: '#5a5650' };
-// 둥근 자동차 한 대가 뒤집힌 채 높이 들렸다가 쓴 이 둘레에 쾅 내리찍히고, 땅이 갈라진다 (사람은 그리지 않는다)
-X.kind('incred_car', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(u01(f / p.tq)), dn = Math.pow(u01((f - p.tq) / 0.1), 2), a = fade(f, 0.8), h = up * 50 * (1 - dn), S = p.sz, sq = dn >= 1 ? 1 - 0.25 * (1 - u01((f - p.tq - 0.1) / 0.15)) : 1, rot = PI * (0.5 + 0.5 * up) * (1 - dn) + PI * dn;
-  g.globalAlpha = a * 0.3; ball(g, '#000', x, y + 6, 40 * S * (0.6 + 0.4 * dn), 9 * S);
-  g.globalAlpha = a; at(g, x, y - 12 - h, rot, [S, S * sq], function () {
-    col(g, IN.cdk, [-38, 6, -36, -6, -24, -10, -14, -24, 14, -24, 24, -10, 38, -6, 40, 6]); col(g, IN.car, [-36, 4, -34, -5, -22, -8, -13, -21, 13, -21, 22, -8, 36, -5, 38, 4]);      // 둥근 차체
-    col(g, IN.glass, [-11, -19, -1, -19, -1, -9, -19, -9]); col(g, IN.glass, [2, -19, 11, -19, 18, -9, 2, -9]);      // 창
-    col(g, IN.red, [33, -4, 38, -4, 38, 0, 33, 0]); [-22, 22].forEach(function (wx) { ball(g, IN.tire, wx, 6, 8); ball(g, IN.hub, wx, 6, 3.6); });      // 등과 바퀴
-  });
-  g.globalAlpha = 1;
-} });
-function incred(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.32; wait(sid, T);
-  reg(sid, big, 'incredible', function (c) { c.dim(T + 1.2).castPose(IN.red).pose('rise', T, 3).sfx('quakeHit'); c.fx('incred_car', { x: c.ux, y: c.uy, sz: big ? 1.15 : 0.95, tq: T / (T + 0.8), dur: T + 0.8 }); }, function (c) {
-    c.boom('meteorHit').shake(big ? 0.5 : 0.4).stop(big ? 0.1 : 0.08).light(c.ux, c.uy, 56, IN.red, 0.7, 0.4);
-    c.fx('shock', { x: c.ux, y: c.uy, r0: 10, r: big ? 60 : 50, w: 6, c: IN.dust, dust: IN.road, dur: 0.55 }); c.fx('crack', { x: c.ux, y: c.uy + 0.2, r: big ? 40 : 32, n: 10, c: IN.road, dur: 2.4 });
-    c.burst(c.ux, c.uy, [IN.dust, IN.road, IN.glass, IN.car], big ? 20 : 14, { spd: 100, up: 80, grav: 160, life: 0.7, size: 3 });
-    c.hits(function (x, y) { c.burst(x, y, [IN.dust, IN.road], 4, { spd: 60, up: 50, grav: 150, life: 0.5, size: 2 }); }, 8);
-  });
-}
-incred('w_incredible', false); incred('w_incredible_x', true);
+// 닻을 들어 올리는 시간은 그대로 두고 쇠사슬은 keelguard에서 당긴다.
+wait('w_incredible', 0.32); wait('w_incredible_x', 0.32);
 
 // ───────── 주디 · 당근 펜 / 누구나 뭐든 될 수 있어: 당근 펜과 소리 물결 ─────────
 var JD = { car: '#ff8a2a', cdk: '#a84a0a', leaf: '#5ac83a', ldk: '#2a7a1a', rec: '#e8243a', wave: '#ffd27a', wdk: '#c88a2a' };

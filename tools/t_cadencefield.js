@@ -123,9 +123,16 @@ module.exports=async (page,shot,L)=>{
           if(id==='rengoku'||id==='kara')traces.push([actor,'vow']);
           if(id==='usopp'||id==='ryuk')traces.push([victim,'seam']);
           if(id==='ryuk'&&big)traces.push([victim,'splinter']);
-          if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'){
+          if(id==='king')traces.push([actor,'rally']);
+          if(id==='incredible'||id==='gandal')traces.push([actor,'attire']);
+          if(id==='incredible'&&big)traces.push([actor,'plate']);
+          if(id==='gandal')traces.push([actor,'vow']);
+          if(id==='rai')traces.push([victim,'splinter']);
+          if(id==='rocket')traces.push([victim,'cinder']);
+          if(id==='mystique')traces.push([victim,'smudge']);
+          if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
-            check(gang.length===(id==='tien'?(big?5:4):(big?3:2)),'소환된 검병 수');
+            check(gang.length===(id==='tien'||id==='naruto'?(big?5:4):(big?3:2)),'소환된 검병 수');
             for(const o of gang)traces.push([v.vu[o.id],'attire']);
           }
           if(id==='brook')traces.push([actor,'rally']);
@@ -163,5 +170,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===216&&result.duels===432&&result.inherited===368&&!result.errors,'들판 216회, 전당 양쪽 432회와 계승 368회');
+  L.assert(result.fields===230&&result.duels===460&&result.inherited===396&&!result.errors,'들판 230회, 전당 양쪽 460회와 계승 396회');
 };

@@ -88,41 +88,10 @@ X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크�
   g.globalAlpha = 1;
 } });
 
-// ───────── 미스틱 · 너인 척하기 / 누가 진짜게 ─────────
-//   보통: 쓰는 이의 몸을 파란 비늘 물결이 위에서 아래로 훑고, 적 둘레에 거울 조각 여섯이 떠올라 비늘이 물결치듯 뒤집히다가, 한 조각에서만 노란 두 눈이 번쩍 뜨이고 큰 발톱 자국 둘이 화면을 가른다
-var MS = { scale: ['#0a1a4a', '#1a4ab0', '#6aa0ff'], eye: '#ffd83a', claw: '#cfe0ff' };
-X.kind('ms_scale', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 위에서 아래로 몸을 훑는 파란 비늘 물결
-  var q = u01(f / 0.6), a = f < 0.7 ? 1 : (1 - f) / 0.3, i, j;
-  for (j = 0; j < 7; j++) for (i = -2; i <= 2; i++) { var yy = y - 30 + j * 5, on = u01((q * 8 - j) / 2); if (on <= 0) continue; frame(g, x + i * 4.5 + (j % 2) * 2.2, yy, 0, function () { g.scale(on, on); tone3(g, a * 0.85, MS.scale, function (k) { g.beginPath(); g.arc(0, 0, 2.6 * k, 0, PI); g.closePath(); }); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('ms_mirror', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적 둘레에 떠오르는 거울 조각 여섯: 비늘이 물결치듯 뒤집히다가, 한 조각에서만 노란 두 눈이 번쩍 뜨인다
-  var t = follow(V, p), up = out(u01(f / 0.25)), a = f < 0.8 ? 1 : (1 - f) / 0.2, eye = u01((f * p.dur - p.te) / 0.1), n = 6, i;
-  for (i = 0; i < n; i++) { var th = i * TAU / n + f * 0.6, bx = t[0] + cos(th) * 30 * up, by = t[1] - 12 + sin(th) * 14 * up, fl = V.calmN ? 1 : cos(f * 14 + i * 1.3);
-    frame(g, bx, by, (hs(i, 3) - 0.5) * 0.4, function () { g.scale(fl, 1); tone3(g, a, MS.scale, function (k) { pg(g, [[-6 * k, -10 * k], [5 * k, -12 * k], [7 * k, 8 * k], [-5 * k, 11 * k]]); });
-      g.globalAlpha = a; g.strokeStyle = MS.claw; g.lineWidth = 1; pg(g, [[-6, -10], [5, -12], [7, 8], [-5, 11]]); g.stroke();
-      g.globalAlpha = a * 0.6; g.strokeStyle = MS.scale[2]; g.beginPath(); for (var j = 0; j < 3; j++) { g.moveTo(-4, -6 + j * 6); g.arc(-2, -6 + j * 6, 2, PI, 0); g.moveTo(2, -3 + j * 6); g.arc(4, -3 + j * 6, 2, PI, 0); } g.stroke();
-      if (i === p.ei && eye > 0) { g.scale(1 / (fl || 1), 1); dot(g, 0, -1, 9 * eye, MS.eye, a * 0.3); g.globalAlpha = a; g.fillStyle = MS.eye; pg(g, [[-5, -2], [-1.4, -3.4 * eye], [-1, -0.6], [-4.4, 0]]); g.fill(); pg(g, [[5, -2], [1.4, -3.4 * eye], [1, -0.6], [4.4, 0]]); g.fill(); } }); }
-  g.globalAlpha = 1;
-} });
-X.kind('ms_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면을 가르는 큰 세 줄 발톱 자국
-  var t = follow(V, p), q = out(f * 5), a = f < 0.4 ? 1 : (1 - f) / 0.6, j, w;
-  frame(g, t[0], t[1] - 10, p.an, function () { g.lineCap = 'round'; for (w = 0; w < 2; w++) { g.globalAlpha = a * (w ? 1 : 0.5); g.strokeStyle = w ? '#ffffff' : MS.scale[2]; g.lineWidth = w ? 2.6 : 8; g.beginPath();
-    for (j = -1; j <= 1; j++) { g.moveTo(-60 * q, j * 9 - 20 * q); g.quadraticCurveTo(0, j * 9, 60 * q, j * 9 + 20 * q); } g.stroke(); } g.lineCap = 'butt'; }); g.globalAlpha = 1;
-} });
-function mystique(sid, big) {
-  ult(sid, big, 'mystique', { col: MS.scale[2], pose: 'shake', snd: 'dark',
-    combo: { beats: big ? [0.6, 0.8] : [0.5, 0.7], w: [1, 1.2], k: 1 },
-    cast: function (c, B) {
-      var T = tgt(c), sx = c.ux * 16 + 8, sy = c.uy * 16 + 4; c.fx('ms_scale', { x: c.ux, y: c.uy, dur: 0.5 }); c.sfx('whirl');
-      c.ms = [c.fx('ms_mirror', { x: c.cx, y: c.cy, lx: c.cx, ly: c.cy, ei: big ? 4 : 1, te: B[0] - 0.12, dur: B[1] + 0.3 })];
-    },
-    beat: function (c, i, last, T) {
-      if (T.id != null) (c.ms || []).forEach(function (m) { if (m) m.tid = T.id; });
-      if (T.id != null) c.fx('ms_claw', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, an: i ? 0.45 : -0.45, dur: 0.55 }); c.sfx('slash').shake(last ? 0.26 : 0.12); c.burst(T.x, T.y - 0.4, [MS.claw, MS.scale[2]], last ? 8 : 4, { spd: 50, up: 20, life: 0.4 }); if (last) c.stop(0.05);
-    } });
-}
-mystique('w_mystique', false); mystique('w_mystique_x', true);
+// 거울을 가르는 두 박자는 먼저 정하고, 맞은 사람의 무기는 mirrorscale에서 그린다.
+[false,true].forEach(function(big){
+  U.combo('w_mystique'+(big?'_x':''), { beats: big ? [0.6, 0.8] : [0.5, 0.7], w: [1, 1.2], k: 1 });
+});
 
 // ───────── 이이다 텐야 · 레시프로 버스트 / 레시프로 엑스텐드 ─────────
 //   보통: 종아리 엔진 두 개에서 푸른 불꽃이 뿜어지고, 자로 잰 듯 반듯한 한 줄의 빛 길(눈금이 새겨진)이 앞으로 뻗으며 지나간 자리를 찬다. 각성: 엔진 불꽃이 하얗게 길어지고 빛 길이 두 겹이다

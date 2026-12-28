@@ -1,8 +1,9 @@
 // 시전이 끝난 뒤에도 그때 불러낸 병사에게만 칼과 갑옷이 남는다.
 'use strict';
 module.exports=async(page,L,id)=>{
-  await L.newGame(page,{cls:id==='tien'?'cle':'pike',hero:id});await L.closeAll(page);
-  const result=await page.evaluate(id=>{
+  const early=id==='tien'||id==='naruto';
+  await L.newGame(page,{cls:early?'cle':'pike',hero:id});await L.closeAll(page);
+  const result=await page.evaluate(({id,early})=>{
     const D=DS,M=D.ultMotion,save=JSON.stringify(D.G.save);
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const v=new D.View(cv);let count=0;
@@ -11,10 +12,11 @@ module.exports=async(page,L,id)=>{
       nightking:{beats:[2,6],units:[2,3],life:[18,22]},
       jinwoo:{beats:[4,9],units:[2,3],life:[18,22]},
       byakuya:{beats:[12,48],units:[2,3],life:[18,22]},
+      naruto:{beats:[4,16],units:[4,5],life:[10,12]},
       tien:{beats:[4,8],units:[4,5],life:[10,12]}
     }[id];
     const modes=['full','inherit','auto','lite','calm','batch','cancel','cut','dead','expiry','gone','veil','other','issuer','reset','win','walk','strike','hit','absorb'];
-    if(id==='tien')modes.push('interrupted');
+    if(early)modes.push('interrupted');
     for(const big of [false,true])for(const enemy of [false,true])
       for(const mode of modes){
         const base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
@@ -41,10 +43,13 @@ module.exports=async(page,L,id)=>{
         check(a&&a.big===big&&!contacts()&&D.SKFX[base].motion,'첫 동작');
         let hits=0,beats=0;
         for(let i=1;i<=76;i++){
-          if(mode==='cancel'&&i===1||mode==='cut'&&i===10||mode==='interrupted'&&i===21)u.dead=true;
+          const stop=mode==='cancel'&&i===1||mode==='cut'&&i===(id==='naruto'?4:10)||
+            mode==='interrupted'&&!u.dead&&(id==='naruto'?a.issued.length>0:i===21);
+          if(stop)u.dead=true;
           const dt=i===1&&mode==='batch'?2:.05;
           m.t+=dt;m.seqTick(dt);const ev=m.drain();
           v.time=m.t;v.skClock();v.handle(ev);v.skFrame(dt);
+          if(stop&&id==='naruto')check(a.cut&&!v.ultDim&&!v.vu[u.id].cast&&!v.vu[u.id].skp,'중단 직후 자세');
           hits+=ev.filter(h=>h.t==='hit'&&h.by===u.id&&h.v>0).length;
           beats+=ev.filter(h=>h.qid===q&&(h.t==='beat'||h.t==='ultPulse')).length;
           check(contacts()===beats&&landed()===hits,'타격');
@@ -91,6 +96,6 @@ module.exports=async(page,L,id)=>{
         if(!['reset','win'].includes(mode))check(!!M.worn(v,v.vu[gang[1].id]),'옆 병사');
       }
     return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
-  },id);
-  L.assert(result.join()===(id==='tien'?'84,0,true':'80,0,true'),'병사의 칼과 걸음, 양쪽과 저장 '+result);
+  },{id,early});
+  L.assert(result.join()===(early?'84,0,true':'80,0,true'),'병사의 칼과 걸음, 양쪽과 저장 '+result);
 };

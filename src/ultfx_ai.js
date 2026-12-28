@@ -2,7 +2,7 @@
 //   만화와 웹툰에서 온 아홉 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
 //   오션 마스터 = 삼지창과 땅을 덮는 큰 물결, 엔도르시 = 신수를 두른 돌진과 큰 발차기 호, 밤 = 검은 신수의 바늘과 푸른 꽃잎,
 //   쿤 = 빛나는 네모 등대 넷과 계산의 그물, 라크 = 큰 창의 돌진과 꿰뚫린 바위, 베르 = 어둠 속 두 눈과 투명한 날개, 큰 발톱 자국, 최종인 = 불로 빚은 창과 불기둥,
-//   라이 = 붉게 번지는 핏빛 들판과 내리누르는 힘, 프랑켄슈타인 = 하늘에서 떨어지는 보랏빛 큰 창
+//   라이 = 갑옷을 찌그러뜨리는 힘(redpress.js), 프랑켄슈타인 = 하늘에서 떨어지는 보랏빛 큰 창
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -239,36 +239,6 @@ function jongin(sid, big) {
     } });
 }
 jongin('w_jongin', false); jongin('w_jongin_x', true);
-
-// ───────── 라이 · 붉은 기운이 몸 둘레로 감겨 모이고 (준비) 핏빛 들판이 둘레로 번져 물결치고 (몰아치기) 들판이 숨을 죽였다가 (숨) 위에서 붉은 힘이 내리눌러 땅이 갈라진다 (마지막) ─────────
-var RA = { red: '#c8142a', rdk: '#3a020a', rhi: '#ff6a7a', mist: '#ff2a4a', crack: '#1a0204' };
-X.kind('rai_field', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅 쪽에 그려 사람들이 그 위에 선다
-  var a = X.env(f, 0.04, 0.12), sp = out(u01((f - 0.18) / 0.3)), fin = u01((f - 0.6) / 0.32), R = (p.big ? 66 : 58) * sp, i, k;
-  if (R > 2) { g.globalAlpha = a * 0.45; g.fillStyle = RA.rdk; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.46, 0, 0, PI * 2); g.fill(); g.globalAlpha = a * 0.35; g.fillStyle = RA.red; g.beginPath(); g.ellipse(x, y + 4, R * 0.8, R * 0.37, 0, 0, PI * 2); g.fill();
-    for (k = 0; k < 3; k++) { var q = (f * 1.6 + k / 3) % 1; g.globalAlpha = a * (1 - q) * 0.8; g.strokeStyle = RA.rhi; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 4, R * q, R * q * 0.46, 0, 0, PI * 2); g.stroke(); }      // 물결치는 핏빛 들판
-    g.globalAlpha = a * 0.6; g.strokeStyle = RA.rdk; g.lineWidth = 1.4; for (i = 0; i < 10; i++) { var an = i * PI / 5 + 0.2; g.beginPath(); g.moveTo(x + cos(an) * R * 0.2, y + 4 + sin(an) * R * 0.09); g.quadraticCurveTo(x + cos(an + 0.3) * R * 0.6, y + 4 + sin(an + 0.3) * R * 0.28, x + cos(an) * R * 0.95, y + 4 + sin(an) * R * 0.44); g.stroke(); } }
-  if (fin > 0) { var e = out(u01(fin / 0.3)); g.globalAlpha = a * (1 - u01((fin - 0.6) / 0.4)); g.strokeStyle = RA.crack; g.lineWidth = 2.4; for (i = 0; i < 9; i++) { var an2 = i * PI * 2 / 9 + 0.3; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + cos(an2) * R * e * 0.6, y + 4 + sin(an2) * R * e * 0.28 + 2); g.lineTo(x + cos(an2 + 0.15) * R * e, y + 4 + sin(an2 + 0.15) * R * e * 0.46); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-X.kind('rai_press', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 모이는 붉은 기운과 위에서 내리누르는 붉은 힘
-  var a = X.env(f, 0.04, 0.12), i, gq = out(u01(f / 0.2)), fin = u01((f - 0.6) / 0.32), R = p.big ? 66 : 58;
-  if (f < 0.3) for (i = 0; i < (p.lean ? 4 : 10); i++) { var an = hs(i, p.sd) * PI * 2 + f * 9, d = (1 - gq) * 40 + 6; g.globalAlpha = a * 0.7; frame(g, x + cos(an) * d, y - 12 + sin(an) * d * 0.6, an + PI / 2, function () { g.fillStyle = RA.mist; lens(g, -6, 6, 1.6); g.fill(); }); }
-  if (fin > 0 && fin < 1) for (i = 0; i < (p.lean ? 8 : 22); i++) { var u = (hs(i, p.sd) - 0.5) * 2, q = u01(fin * 2 - hs(i + 4, p.sd) * 0.8), px = x + u * R, py = y + 4 + (hs(i + 7, p.sd) - 0.5) * R * 0.8 * (1 - Math.abs(u)); if (q <= 0 || q >= 1) continue;
-    g.globalAlpha = a * (1 - q); g.fillStyle = RA.red; g.save(); g.translate(px, py - 70 * (1 - q)); g.rotate(PI / 2); lens(g, -26, 0, 2); g.fill(); g.fillStyle = RA.rhi; lens(g, -14, 0, 0.8); g.fill(); g.restore(); }
-  if (fin > 0.1 && fin < 0.6) { g.globalAlpha = a * (1 - fin / 0.6) * 0.4; g.fillStyle = RA.red; g.fillRect(x - 200, y - 150, 400, 300); }
-  g.globalAlpha = 1;
-} });
-function rai(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'rai', own: 1,
-    cast: function (c) { cast0(c, RA.red, 'sink', 0.3, 2); c.sfx('dark'); },
-    beat: function (c) {
-      c.fx('rai_field', { x: c.ux, y: c.uy, big: big, dur: 1.8 }); c.fx('rai_press', { x: c.ux, y: c.uy, big: big, lean: c.lite, dur: 1.8 });
-      c.boom('dark').shake(0.2); c.hits(function (x, y) { c.burst(x, y - 0.3, [RA.red, RA.rhi], 3, { spd: 40, up: 20, life: 0.4, size: 2 }); }, 8);
-      c.at(1.1, function () { c.boom('quakeHit').shake(big ? 0.42 : 0.32).stop(0.08).flash(RA.red, 0.18); });
-    } });
-}
-rai('w_rai', false); rai('w_rai_x', true);
 
 // 보랏빛 창은 예고 칸 위에서만 움직이고 박자가 온 뒤에 꽂힌다.
 function frank(sid, big) {
